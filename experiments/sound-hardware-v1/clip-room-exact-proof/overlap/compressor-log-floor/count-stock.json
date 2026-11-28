@@ -1,0 +1,44 @@
+{
+  "302": {
+    "updates": 640,
+    "positive": 384,
+    "init_threshold": 384,
+    "admitted": 384,
+    "nonzero_gain_state": 0
+  },
+  "303": {
+    "updates": 640,
+    "positive": 539,
+    "init_threshold": 539,
+    "admitted": 539,
+    "nonzero_gain_state": 0
+  },
+  "304": {
+    "updates": 645,
+    "positive": 645,
+    "init_threshold": 645,
+    "admitted": 543,
+    "nonzero_gain_state": 0
+  },
+  "305": {
+    "updates": 640,
+    "positive": 640,
+    "init_threshold": 640,
+    "admitted": 294,
+    "nonzero_gain_state": 0
+  },
+  "306": {
+    "updates": 640,
+    "positive": 640,
+    "init_threshold": 640,
+    "admitted": 256,
+    "nonzero_gain_state": 44
+  },
+  "307": {
+    "updates": 640,
+    "positive": 640,
+    "init_threshold": 640,
+    "admitted": 217,
+    "nonzero_gain_state": 328
+  }
+}
