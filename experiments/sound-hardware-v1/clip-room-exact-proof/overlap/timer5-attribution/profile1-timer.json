@@ -1,0 +1,57 @@
+{
+  "audio": {
+    "halves": 340,
+    "in_audio": 1,
+    "nested_to_shot": 27245,
+    "parity_late": 50,
+    "peak_us": 15804,
+    "t5_irqs": 45422
+  },
+  "instrumented": {
+    "all_completed": {
+      "armed": 27149,
+      "c_handler_us": 123720.958,
+      "nested": 27149,
+      "scan_us": null,
+      "watch_us": null
+    },
+    "finished_blocks": 340,
+    "highest_nested_timer": {
+      "armed": 158,
+      "c_handler_us": 807.417,
+      "nested": 158,
+      "ordinal": 305,
+      "render_us": 15804,
+      "scan_us": null,
+      "watch_us": null
+    },
+    "last_completed": {
+      "armed": 143,
+      "c_handler_us": 762.417,
+      "nested": 143,
+      "ordinal": 339,
+      "render_us": 14295,
+      "scan_us": null,
+      "watch_us": null
+    },
+    "split": false,
+    "worst_render": {
+      "armed": 158,
+      "c_handler_us": 807.417,
+      "nested": 158,
+      "ordinal": 305,
+      "render_us": 15804,
+      "scan_us": null,
+      "watch_us": null
+    }
+  },
+  "watch": {
+    "armed_at_shot": 1,
+    "ble_dead": 0,
+    "c0_ready": 1,
+    "calls_including_non_nested": 45422,
+    "last_stage": 4,
+    "limit_open_at_shot": 0,
+    "repair_hits": 0
+  }
+}

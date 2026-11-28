@@ -1,0 +1,138 @@
+--- a/firmware/src/app/main_fm1.c
++++ b/firmware/src/app/main_fm1.c
+@@ -26,6 +26,37 @@
+     uint32_t crash_seen;                            /* the crash count already reported at a boot */
+ } x0x_dbg __attribute__((section(".noinit")));
+ static uint8_t safe_mode;
++#if DNBOX_TMR_PROFILE
++/* Diagnostic only: counts update only on IRQs inside the existing audio flag.
++ * Samples are captured at block boundaries without changing IRQ masks. */
++struct dn_tmr_totals {
++    uint32_t nested, ticks, scan, guard, armed;
++};
++struct dn_tmr_record {
++    uint32_t us, ordinal;
++    struct dn_tmr_totals time;
++};
++static volatile struct dn_tmr_totals dn_tmr;
++struct {
++    uint32_t magic, split, blocks;
++    struct dn_tmr_totals all;
++    struct dn_tmr_record worst_render, worst_timer, last;
++} dn_tmr_profile;
++static void dn_tmr_half(uint32_t us, struct dn_tmr_totals start)
++{
++    struct dn_tmr_totals q = {dn_tmr.nested-start.nested, dn_tmr.ticks-start.ticks,
++        dn_tmr.scan-start.scan, dn_tmr.guard-start.guard, dn_tmr.armed-start.armed};
++    const struct dn_tmr_record r = {us, x0x_dbg.halves - 1u, q};
++    dn_tmr_profile.magic = 0x544d5231u;
++    dn_tmr_profile.split = DNBOX_TMR_PROFILE > 1u;
++    ++dn_tmr_profile.blocks;
++    dn_tmr_profile.all = dn_tmr;
++    dn_tmr_profile.last = r;
++    if (us > dn_tmr_profile.worst_render.us) dn_tmr_profile.worst_render = r;
++    if (q.ticks > dn_tmr_profile.worst_timer.time.ticks) dn_tmr_profile.worst_timer = r;
++}
++#endif
++
+ #if X0X_DEBUG
+ /* development: the slowest block since boot, taken apart (read over USB: tools/fm1_debug.py) */
+ extern volatile uint32_t eng_dbg_wait, eng_dbg_nsub;
+@@ -38,6 +69,9 @@
+ static void render_block(int32_t *o)                /* ALNK0: one half, measured */
+ {
+     uint32_t t0 = fm1_ticks(), us, budget = HALF_FRAMES * 1000000u / FS;
++#if DNBOX_TMR_PROFILE
++    const struct dn_tmr_totals dn_before = dn_tmr;
++#endif
+     x0x_dbg.in_audio = 1;
+ #if FELUCCA_UAC
+     uac_render_start();
+@@ -92,6 +126,9 @@
+     if (us > x0x_dbg.max_us)
+         x0x_dbg.max_us = us;
+     x0x_dbg.in_audio = 0;
++#if DNBOX_TMR_PROFILE
++    dn_tmr_half(us, dn_before);
++#endif
+ }
+ 
+ void fm1_alnk0_irq(void)                            /* via isr_alnk0 (hal/fm1_isr.S) */
+@@ -132,6 +169,13 @@
+ static uint8_t usb_due;
+ void fm1_timer5_irq(void)
+ {
++#if DNBOX_TMR_PROFILE
++    const uint32_t dn_nested = x0x_dbg.in_audio;
++    const uint32_t dn_start = dn_nested ? fm1_ticks() : 0;
++#if DNBOX_TMR_PROFILE > 1
++    uint32_t dn_part = 0, dn_scan = 0, dn_guard = 0;
++#endif
++#endif
+     static uint32_t sub;
+ #if X0X_LCD_TRACE
+     uint32_t lcd_t5_started = fm1_ticks();
+@@ -141,17 +185,35 @@
+ #endif
+     fm1_timer5_ack();
+ #if X0X_BLE
++#if DNBOX_TMR_PROFILE > 1
++    if (dn_nested) dn_part = fm1_ticks();
++#endif
+     fm1_t5w_begin();                                /* test 22: who changes this frame */
++#if DNBOX_TMR_PROFILE > 1
++    if (dn_nested) dn_guard += fm1_ticks() - dn_part;
++#endif
+ #endif
+     x0x_dbg.timer_irqs++;
+     if (x0x_dbg.in_audio)
+         x0x_dbg.nested++;
++#if DNBOX_TMR_PROFILE > 1
++    if (dn_nested) dn_part = fm1_ticks();
++#endif
+     fm1_input_tick();
++#if DNBOX_TMR_PROFILE > 1
++    if (dn_nested) dn_scan = fm1_ticks() - dn_part;
++#endif
+ #if X0X_LCD_TRACE && BOARD_SMK37
+     lcd_trace_input_tick(fm1_in.keys, fm1_in.notes, mi_w);
+ #endif
+ #if X0X_BLE
++#if DNBOX_TMR_PROFILE > 1
++    if (dn_nested) dn_part = fm1_ticks();
++#endif
+     fm1_t5w_check(1u, fm1_ms);
++#if DNBOX_TMR_PROFILE > 1
++    if (dn_nested) dn_guard += fm1_ticks() - dn_part;
++#endif
+ #endif
+     /* 2 kHz: all USB SIE traffic lives here. This ISR now nests into the audio render (so the key
+      * matrix keeps its rhythm, below); USB shares the MIDI queues with the audio ISR, so a poll that
+@@ -191,8 +253,27 @@
+         }
+     }
+ #if X0X_BLE
++#if DNBOX_TMR_PROFILE > 1
++    if (dn_nested) dn_part = fm1_ticks();
++#endif
+     fm1_t5w_check(4u, fm1_ms);
+     fm1_t5w_end(fm1_ms);
++#if DNBOX_TMR_PROFILE > 1
++    if (dn_nested) dn_guard += fm1_ticks() - dn_part;
++#endif
++#endif
++#if DNBOX_TMR_PROFILE
++    if (dn_nested) {
++        dn_tmr.ticks += fm1_ticks() - dn_start;
++        ++dn_tmr.nested;
++#if X0X_BLE
++        dn_tmr.armed += !!fm1_t5w_arm;
++#endif
++#if DNBOX_TMR_PROFILE > 1
++        dn_tmr.scan += dn_scan;
++        dn_tmr.guard += dn_guard;
++#endif
++    }
+ #endif
+ #if X0X_DEBUG
+     if (x0x_dbg.in_audio)

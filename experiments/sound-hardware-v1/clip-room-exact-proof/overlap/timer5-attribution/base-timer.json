@@ -1,0 +1,19 @@
+{
+  "audio": {
+    "halves": 341,
+    "in_audio": 0,
+    "nested_to_shot": 27497,
+    "parity_late": 50,
+    "peak_us": 15430,
+    "t5_irqs": 45422
+  },
+  "watch": {
+    "armed_at_shot": 1,
+    "ble_dead": 0,
+    "c0_ready": 1,
+    "calls_including_non_nested": 45422,
+    "last_stage": 4,
+    "limit_open_at_shot": 0,
+    "repair_hits": 0
+  }
+}

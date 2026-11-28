@@ -1,0 +1,57 @@
+{
+  "audio": {
+    "halves": 340,
+    "in_audio": 1,
+    "nested_to_shot": 27540,
+    "parity_late": 50,
+    "peak_us": 16008,
+    "t5_irqs": 45422
+  },
+  "instrumented": {
+    "all_completed": {
+      "armed": 27444,
+      "c_handler_us": 127441.167,
+      "nested": 27444,
+      "scan_us": 50247.208,
+      "watch_us": 60821.375
+    },
+    "finished_blocks": 340,
+    "highest_nested_timer": {
+      "armed": 156,
+      "c_handler_us": 824.958,
+      "nested": 156,
+      "ordinal": 306,
+      "render_us": 15629,
+      "scan_us": 348.833,
+      "watch_us": 376.25
+    },
+    "last_completed": {
+      "armed": 145,
+      "c_handler_us": 764.167,
+      "nested": 145,
+      "ordinal": 339,
+      "render_us": 14424,
+      "scan_us": 342.333,
+      "watch_us": 326.875
+    },
+    "split": true,
+    "worst_render": {
+      "armed": 160,
+      "c_handler_us": 818.333,
+      "nested": 160,
+      "ordinal": 305,
+      "render_us": 16008,
+      "scan_us": 346.0,
+      "watch_us": 369.875
+    }
+  },
+  "watch": {
+    "armed_at_shot": 1,
+    "ble_dead": 0,
+    "c0_ready": 1,
+    "calls_including_non_nested": 45422,
+    "last_stage": 4,
+    "limit_open_at_shot": 0,
+    "repair_hits": 0
+  }
+}
