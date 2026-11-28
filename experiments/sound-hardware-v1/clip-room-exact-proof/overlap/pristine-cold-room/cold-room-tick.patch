@@ -1,0 +1,43 @@
+--- a/firmware/src/dsp/s1c/s1u.c
++++ b/firmware/src/dsp/s1c/s1u.c
+@@ -234,6 +234,11 @@
+     uint8_t *p = (uint8_t *)mem;
+     for (unsigned i = 0; i < words + words / 16 + 128; i++) p[i] = 0;
+     for (int n = 0; n < 4; n++) { r->bn[n] = 0; r->w[n] = 0; r->lp[n] = 0.0f; }
++#if DNBOX_S1_COLD_ROOM_TICK && S1C_RVB_NOMOD
++    /* The fixed-tap kernel never advances ph[]. Reserve the negative zero
++     * representation of this otherwise unused phase for pristine history. */
++    r->ph[0] = -0.0f;
++#endif
+ }
+ /* 8-bit block-float lines: one exponent per 16 writes, the block being written kept at 16 bits */
+ static float rb_get(const s1u_rvb *r, int n, int i, int w)
+@@ -292,6 +297,28 @@
+             r->d[n] = (1.0f - gn) / (1.0f + gn);
+         }
+     }
++#if DNBOX_S1_COLD_ROOM_TICK && S1C_RVB_NOMOD
++    s1u_fb cold;
++    cold.f = r->ph[0];
++    if (cold.u == 0x80000000u) {
++        if (il == 0.0f && ir == 0.0f && fb >= 0.0f && fb <= 1.0f &&
++            r->fit[0] > 0.0f && r->fit[0] <= 16.0f &&
++            r->fit[1] > 0.0f && r->fit[1] <= 16.0f &&
++            r->fit[2] > 0.0f && r->fit[2] <= 16.0f) {
++            for (n = 0; n < 4; n++) {
++                int end = r->off[n + 1], start = r->off[n], w = r->w[n];
++                if ((++r->bn[n] & 15u) == 0) {
++                    r->bn[n] = 0;
++                    r->e[(start + w) >> 4] = -128;
++                }
++                r->w[n] = w + 1 == end - start ? 0 : w + 1;
++            }
++            *ol = *or_ = 0.0f;
++            return;
++        }
++        r->ph[0] = 0.0f;
++    }
++#endif
+     for (n = 0; n < 4; n++) {
+         int len = r->off[n + 1] - r->off[n], w = r->w[n];
+ #if S1C_RVB_NOMOD   /* fixed taps */

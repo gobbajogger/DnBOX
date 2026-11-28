@@ -1,0 +1,120 @@
+
+# base-held
+c3599762675233b95a109cf8080fe4cfcf3a657857f997e7ffe59eef6a81c6a1  /tmp/dn-cold-results/base-pro.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-cold-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-cold-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+3098010cc12f23d1bf4ec8c1b1ddf35502792da3bdd93e38a21ba6a43f10d13b  /tmp/dn-cold-results/kits.bin
+f9cf134283fd98e2c6b79f326ae34bb1ea8df0112f17ac116ca991244a268635  /tmp/dn-cold-results/base-pro.elf
+
+# base-kit808
+c3599762675233b95a109cf8080fe4cfcf3a657857f997e7ffe59eef6a81c6a1  /tmp/dn-cold-results/base-pro.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-cold-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-cold-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+482921a936fc68d02e76f8ac93ec56b8a182166eaa2f11c4e35d2e046b402f76  /tmp/dn-cold-results/kit808.bin
+f9cf134283fd98e2c6b79f326ae34bb1ea8df0112f17ac116ca991244a268635  /tmp/dn-cold-results/base-pro.elf
+
+# base-kits
+c3599762675233b95a109cf8080fe4cfcf3a657857f997e7ffe59eef6a81c6a1  /tmp/dn-cold-results/base-pro.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-cold-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-cold-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+3098010cc12f23d1bf4ec8c1b1ddf35502792da3bdd93e38a21ba6a43f10d13b  /tmp/dn-cold-results/kits.bin
+f9cf134283fd98e2c6b79f326ae34bb1ea8df0112f17ac116ca991244a268635  /tmp/dn-cold-results/base-pro.elf
+
+# base-solo-blank
+c3599762675233b95a109cf8080fe4cfcf3a657857f997e7ffe59eef6a81c6a1  /tmp/dn-cold-results/base-pro.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-cold-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-cold-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+826478d8721a703fcfe0636a47569a3fb658f98eb55901fa45f1a398236f9c8a  /tmp/dn-cold-results/solo.bin
+f9cf134283fd98e2c6b79f326ae34bb1ea8df0112f17ac116ca991244a268635  /tmp/dn-cold-results/base-pro.elf
+
+# base-solo
+c3599762675233b95a109cf8080fe4cfcf3a657857f997e7ffe59eef6a81c6a1  /tmp/dn-cold-results/base-pro.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-cold-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-cold-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+826478d8721a703fcfe0636a47569a3fb658f98eb55901fa45f1a398236f9c8a  /tmp/dn-cold-results/solo.bin
+f9cf134283fd98e2c6b79f326ae34bb1ea8df0112f17ac116ca991244a268635  /tmp/dn-cold-results/base-pro.elf
+
+# cold-held
+3f8c3765ebac82a178ba35a3a57f3b71279dd0fe905b55c4508815bdac34d3a8  /tmp/dn-cold-results/cold-pro.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-cold-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-cold-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+3098010cc12f23d1bf4ec8c1b1ddf35502792da3bdd93e38a21ba6a43f10d13b  /tmp/dn-cold-results/kits.bin
+30869cb26e039691f020574a4f861c58a9ebeee61b9c2cd39c3f3de2b4f3d6f4  /tmp/dn-cold-results/cold-pro.elf
+
+# cold-kit808
+3f8c3765ebac82a178ba35a3a57f3b71279dd0fe905b55c4508815bdac34d3a8  /tmp/dn-cold-results/cold-pro.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-cold-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-cold-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+482921a936fc68d02e76f8ac93ec56b8a182166eaa2f11c4e35d2e046b402f76  /tmp/dn-cold-results/kit808.bin
+30869cb26e039691f020574a4f861c58a9ebeee61b9c2cd39c3f3de2b4f3d6f4  /tmp/dn-cold-results/cold-pro.elf
+
+# cold-kits
+3f8c3765ebac82a178ba35a3a57f3b71279dd0fe905b55c4508815bdac34d3a8  /tmp/dn-cold-results/cold-pro.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-cold-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-cold-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+3098010cc12f23d1bf4ec8c1b1ddf35502792da3bdd93e38a21ba6a43f10d13b  /tmp/dn-cold-results/kits.bin
+30869cb26e039691f020574a4f861c58a9ebeee61b9c2cd39c3f3de2b4f3d6f4  /tmp/dn-cold-results/cold-pro.elf
+
+# cold-solo-blank
+3f8c3765ebac82a178ba35a3a57f3b71279dd0fe905b55c4508815bdac34d3a8  /tmp/dn-cold-results/cold-pro.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-cold-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-cold-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+826478d8721a703fcfe0636a47569a3fb658f98eb55901fa45f1a398236f9c8a  /tmp/dn-cold-results/solo.bin
+30869cb26e039691f020574a4f861c58a9ebeee61b9c2cd39c3f3de2b4f3d6f4  /tmp/dn-cold-results/cold-pro.elf
+
+# cold-solo
+3f8c3765ebac82a178ba35a3a57f3b71279dd0fe905b55c4508815bdac34d3a8  /tmp/dn-cold-results/cold-pro.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-cold-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-cold-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+826478d8721a703fcfe0636a47569a3fb658f98eb55901fa45f1a398236f9c8a  /tmp/dn-cold-results/solo.bin
+30869cb26e039691f020574a4f861c58a9ebeee61b9c2cd39c3f3de2b4f3d6f4  /tmp/dn-cold-results/cold-pro.elf
+
+# tick-held
+7587745deeb08000020c67841e3f7df3aa8cfaffe51cbe44c4c5570df34057ae  /tmp/dn-cold-results/tick-pro.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-cold-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-cold-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+3098010cc12f23d1bf4ec8c1b1ddf35502792da3bdd93e38a21ba6a43f10d13b  /tmp/dn-cold-results/kits.bin
+b19a2555978d356de0e56d1ec666e9b1d1e4afb81f82e9b6c487ccdbfc7fdde8  /tmp/dn-cold-results/tick-pro.elf
+
+# tick-kit808
+7587745deeb08000020c67841e3f7df3aa8cfaffe51cbe44c4c5570df34057ae  /tmp/dn-cold-results/tick-pro.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-cold-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-cold-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+482921a936fc68d02e76f8ac93ec56b8a182166eaa2f11c4e35d2e046b402f76  /tmp/dn-cold-results/kit808.bin
+b19a2555978d356de0e56d1ec666e9b1d1e4afb81f82e9b6c487ccdbfc7fdde8  /tmp/dn-cold-results/tick-pro.elf
+
+# tick-kits
+7587745deeb08000020c67841e3f7df3aa8cfaffe51cbe44c4c5570df34057ae  /tmp/dn-cold-results/tick-pro.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-cold-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-cold-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+3098010cc12f23d1bf4ec8c1b1ddf35502792da3bdd93e38a21ba6a43f10d13b  /tmp/dn-cold-results/kits.bin
+b19a2555978d356de0e56d1ec666e9b1d1e4afb81f82e9b6c487ccdbfc7fdde8  /tmp/dn-cold-results/tick-pro.elf
+
+# tick-solo-blank
+7587745deeb08000020c67841e3f7df3aa8cfaffe51cbe44c4c5570df34057ae  /tmp/dn-cold-results/tick-pro.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-cold-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-cold-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+826478d8721a703fcfe0636a47569a3fb658f98eb55901fa45f1a398236f9c8a  /tmp/dn-cold-results/solo.bin
+b19a2555978d356de0e56d1ec666e9b1d1e4afb81f82e9b6c487ccdbfc7fdde8  /tmp/dn-cold-results/tick-pro.elf
+
+# tick-solo
+7587745deeb08000020c67841e3f7df3aa8cfaffe51cbe44c4c5570df34057ae  /tmp/dn-cold-results/tick-pro.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-cold-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-cold-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+826478d8721a703fcfe0636a47569a3fb658f98eb55901fa45f1a398236f9c8a  /tmp/dn-cold-results/solo.bin
+b19a2555978d356de0e56d1ec666e9b1d1e4afb81f82e9b6c487ccdbfc7fdde8  /tmp/dn-cold-results/tick-pro.elf

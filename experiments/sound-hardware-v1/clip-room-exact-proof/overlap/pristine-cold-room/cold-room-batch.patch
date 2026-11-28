@@ -1,0 +1,131 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -708,6 +708,10 @@
+     S1C_RVA(RVB_L0) + S1C_RVA(RVB_L1) + S1C_RVA(RVB_L2), S1C_RVA_WORDS};
+ float s1c_rvb_fit[3] = {1.0f, 1.0f, 1.0f};   /* host tools: fit applied at s1c_init */
+ #define FITV(s) ((s)->rv.fit)
++#if DNBOX_S1_COLD_ROOM && S1C_EXT && S1C_RVB_NOMOD && S1C_RVB_DEC == 2
++#define S1C_COLD_ROOM_PATH 1
++void s1u_rvb_cold_ticks(s1u_rvb *, float, float, unsigned);
++#endif
+ #define rvb_compact(s, il, ir, ol, or_) s1u_rvb_run(&(s)->rv, (s)->t[RVFB], il, ir, ol, or_, (s)->sr / (float)S1C_RVB_DEC)
+ #endif
+ static void param_dirty(s1c *s)
+@@ -844,6 +848,9 @@
+ void s1c_attach(s1c *s, void *rvb, uint16_t *wbuf, uint8_t *pool, int pool_bytes)
+ {
+     s1u_rvb_attach(&s->rv, rvb);
++#if S1C_COLD_ROOM_PATH
++    s->pad[0] = 1;                   /* Room history initialized to positive zero */
++#endif
+     s->wid.buf = wbuf; s->pool = pool; s->pool_bytes = pool_bytes & ~3;
+     memset(wbuf, 0, S1C_WAP_WORDS * 2);
+     s->ddec = 0;
+@@ -974,6 +981,16 @@
+     int split_live=0;
+     if (work && (n<16 || !split_eligible(s,c1,c2))) work=0;
+ #endif
++#if S1C_COLD_ROOM_PATH
++    unsigned cold_rvb_ticks = 0;
++    const float room_fb = s->t[RVFB];
++    const float room_sr = s->sr * .5f;
++    if (!(room_fb >= 0.0f && room_fb <= 1.0f &&
++          s->rv.fit[0] > 0.0f && s->rv.fit[0] <= 16.0f &&
++          s->rv.fit[1] > 0.0f && s->rv.fit[1] <= 16.0f &&
++          s->rv.fit[2] > 0.0f && s->rv.fit[2] <= 16.0f))
++        s->pad[0] = 0;
++#endif
+     for (f = 0; f < n; f++) {
+ #if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
+ #if DNBOX_S1_LAZY_PEER
+@@ -1319,7 +1336,24 @@
+         s->ra[0] += hl; s->ra[1] += hr;
+         if (++s->rk >= S1C_RVB_DEC) {
+             s->rk = 0; s->r0[0] = s->r1[0]; s->r0[1] = s->r1[1];
++#if S1C_COLD_ROOM_PATH
++            if (s->pad[0] && s->ra[0] == 0.0f && s->ra[1] == 0.0f) {
++                if (++cold_rvb_ticks == 128u) {
++                    s1u_rvb_cold_ticks(&s->rv, room_fb, room_sr, cold_rvb_ticks);
++                    cold_rvb_ticks = 0;
++                }
++                s->r1[0] = s->r1[1] = 0.0f;
++            } else {
++                if (cold_rvb_ticks) {
++                    s1u_rvb_cold_ticks(&s->rv, room_fb, room_sr, cold_rvb_ticks);
++                    cold_rvb_ticks = 0;
++                }
++                s->pad[0] = 0;       /* normal path from actual Room excitation */
++                rvb_compact(s, s->ra[0] * .5f, s->ra[1] * .5f, &s->r1[0], &s->r1[1]);
++            }
++#else
+             rvb_compact(s, s->ra[0] * (1.0f / S1C_RVB_DEC), s->ra[1] * (1.0f / S1C_RVB_DEC), &s->r1[0], &s->r1[1]);
++#endif
+             s->ra[0] = s->ra[1] = 0.0f;
+         }
+         { float u = (float)s->rk * (1.0f / S1C_RVB_DEC);
+@@ -1372,6 +1406,10 @@
+ #endif
+         outl[f] = L; outr[f] = R;
+     }
++#if S1C_COLD_ROOM_PATH
++    if (cold_rvb_ticks)
++        s1u_rvb_cold_ticks(&s->rv, room_fb, room_sr, cold_rvb_ticks);
++#endif
+ #if DNBOX_S1_ROOM_MONO_INPUT && !S1C_BUSFX && S1C_FAST
+     if (room_twin) {
+         memcpy(s->hp_y[1],s->hp_y[0],sizeof s->hp_y[0]);
+--- a/firmware/src/dsp/s1c/s1u.c
++++ b/firmware/src/dsp/s1c/s1u.c
+@@ -278,20 +278,48 @@
+         } else r->e[base >> 4] = -128;
+     }
+ }
+-void s1u_rvb_run(s1u_rvb *r, float fb, float il, float ir, float *ol, float *or_, float sr)
++static inline void rvb_feedback(s1u_rvb *r, float fb, float sr)
+ {
+-    float y[4];
+-    int n;
+     if (fb != r->fb) {                    /* per-line gains when feedback changes */
+         float lref = 0.068390f * sr, G = 0.70710678f;
+         r->fb = fb;
+-        for (n = 0; n < 4; n++) {
++        for (int n = 0; n < 4; n++) {
+             float q = (float)r->ln[n] / lref;
+             r->g[n] = fb > 0.0f ? powf(fb, q / r->fit[1]) : 0.0f;
+             float gn = powf(G, q * r->fit[2]);
+             r->d[n] = (1.0f - gn) / (1.0f + gn);
+         }
+     }
++}
++
++#if DNBOX_S1_COLD_ROOM && S1C_RVB_NOMOD
++/* Caller proves positive-zero LP, mantissas and staging, positive finite
++ * coefficients, full valid lines, and no input. At most 128 ticks per span. */
++void s1u_rvb_cold_ticks(s1u_rvb *r, float fb, float sr, unsigned ticks)
++{
++    if (!ticks) return;
++    rvb_feedback(r, fb, sr);
++    for (unsigned n = 0; n < 4; n++) {
++        unsigned base = r->off[n], len = r->off[n + 1] - base;
++        unsigned w = (unsigned)r->w[n], end = w + ticks;
++        unsigned limit = (r->off[n + 1] >> 4);
++        unsigned slot = (base + w) >> 4;
++        unsigned blocks = (ticks + r->bn[n]) >> 4;
++        while (blocks--) {
++            r->e[slot++] = -128;
++            if (slot == limit) slot = base >> 4;
++        }
++        r->bn[n] = (r->bn[n] + ticks) & 15u;
++        r->w[n] = end >= len ? end - len : end;
++    }
++}
++#endif
++
++void s1u_rvb_run(s1u_rvb *r, float fb, float il, float ir, float *ol, float *or_, float sr)
++{
++    float y[4];
++    int n;
++    rvb_feedback(r, fb, sr);
+     for (n = 0; n < 4; n++) {
+         int len = r->off[n + 1] - r->off[n], w = r->w[n];
+ #if S1C_RVB_NOMOD   /* fixed taps */

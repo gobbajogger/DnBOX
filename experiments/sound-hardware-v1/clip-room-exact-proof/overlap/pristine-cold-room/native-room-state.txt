@@ -1,0 +1,15 @@
+base-held room_pad 0 fixed_phase_bits 0x0 zero_exponents 0
+base-kit808 room_pad 0 fixed_phase_bits 0x0 zero_exponents 116
+base-kits room_pad 0 fixed_phase_bits 0x0 zero_exponents 116
+base-solo room_pad 0 fixed_phase_bits 0x0 zero_exponents 0
+base-solo-blank room_pad 0 fixed_phase_bits 0x0 zero_exponents 0
+cold-held room_pad 0 fixed_phase_bits 0x0 zero_exponents 0
+cold-kit808 room_pad 1 fixed_phase_bits 0x0 zero_exponents 116
+cold-kits room_pad 1 fixed_phase_bits 0x0 zero_exponents 116
+cold-solo room_pad 0 fixed_phase_bits 0x0 zero_exponents 0
+cold-solo-blank room_pad 0 fixed_phase_bits 0x0 zero_exponents 0
+tick-held room_pad 0 fixed_phase_bits 0x0 zero_exponents 0
+tick-kit808 room_pad 0 fixed_phase_bits 0x80000000 zero_exponents 116
+tick-kits room_pad 0 fixed_phase_bits 0x80000000 zero_exponents 116
+tick-solo room_pad 0 fixed_phase_bits 0x0 zero_exponents 0
+tick-solo-blank room_pad 0 fixed_phase_bits 0x0 zero_exponents 0
