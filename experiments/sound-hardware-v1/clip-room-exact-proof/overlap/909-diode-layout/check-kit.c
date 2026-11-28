@@ -1,0 +1,49 @@
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include "drum909.h"
+void trial_drum909_init(drum909_t *);
+void trial_drum909_trigger(drum909_t *,int,float);
+void trial_drum909_set(drum909_t *,int,int,int);
+void trial_drum909_render_st_masked(drum909_t *,float *,float *,float *,float *,int,uint16_t);
+void trial_drum909_all_off(drum909_t *);
+static drum909_t a,b;
+static const uint8_t *saved[4];
+static float aout[4][256],bout[4][256];
+static uint32_t uid=6053519;
+static uint32_t rand_u(void) { uid^=uid<<13; uid^=uid>>17; return uid^=uid<<5; }
+int main(void) {
+    unsigned long long frames=0;
+    unsigned long cases=0;
+    for (unsigned t=0;t<120;t++) {
+        drum909_init(&a);trial_drum909_init(&b);
+        for(unsigned j=0;j<194;j++){
+            if(j%7==0){
+                int v=rand_u()%DR_NUM, p=rand_u()%drum909_nparams(v), k=rand_u()&127;
+                drum909_set(&a,v,p,k);trial_drum909_set(&b,v,p,k);
+            }
+            if(j<158 && (j%3)!=2){
+                int v=rand_u()%DR_NUM;float vel=(rand_u()&127)/127.f;
+                drum909_trigger(&a,v,vel);trial_drum909_trigger(&b,v,vel);
+            }
+            if(j==166 && (t&1)){ drum909_all_off(&a);trial_drum909_all_off(&b); }
+            int n=(rand_u()&255)+1;
+            uint16_t mask=j%5==0?(rand_u()&0x7ffu):0x7ffu;
+            memset(aout,0,sizeof aout);memset(bout,0,sizeof bout);
+            drum909_render_st_masked(&a,aout[0],aout[1],aout[2],aout[3],n,mask);
+            trial_drum909_render_st_masked(&b,bout[0],bout[1],bout[2],bout[3],n,mask);
+            for (int i=0;i<4;i++) {
+                assert((a.smp[i].adpcm==0)==(b.smp[i].adpcm==0));
+                const uint8_t *ap=b.smp[i].adpcm;
+                b.smp[i].adpcm=a.smp[i].adpcm;
+                if (i==3) { assert(memcmp(&a,&b,sizeof a)==0); }
+                /* Restore from the array below after projecting all four pointers. */
+                saved[i]=ap;
+            }
+            for (int i=0;i<4;i++) b.smp[i].adpcm=saved[i];
+            assert(memcmp(aout,bout,sizeof aout)==0);
+            cases++; frames+=n;
+        }
+    }
+    printf("PASS %lu blocks, %llu frames across 4 buses and %zu state bytes (immutable asset pointers projected)\n",cases,frames,sizeof a);
+}

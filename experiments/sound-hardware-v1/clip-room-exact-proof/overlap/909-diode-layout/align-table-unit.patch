@@ -1,0 +1,11 @@
+--- a/tools/build.py
++++ b/tools/build.py
+@@ -494,6 +494,8 @@
+             unit_flags = [f if f != "-Os" else "-Oz" for f in flags]
+         if u in {"dsp/drum909.c", "dsp/master.c", "dsp/fxbus.c"}:
+             unit_flags = [f for f in unit_flags if f != "-flto"]
++        if os.environ.get("DNBOX_ALIGN_909") == "1" and u == "dsp/drum909.c":
++            unit_flags = [*unit_flags, "-mllvm", "-align-all-functions=5"]
+         units.append(("cc", *unit_flags, "-c", FW / "src" / u, "-o", o))
+         objs.append(o)
+     if original_synth:

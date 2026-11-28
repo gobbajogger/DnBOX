@@ -1,0 +1,27 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -34,15 +34,23 @@
+  * the tanh clamp. Folding exact powers of two into the float coordinate
+  * leaves the same rounded binary32 operations (there is no underflow). */
+ _Static_assert((int)X0X_TANH_SCALE == 128 && X0X_TANH_N > 256, "fixed-drive coordinates");
++#if DNBOX_D9_DIODE_TABLE
++#include "d9_diode_lerp_table.h"
++#endif
+ D9_INLINE float d9_diode_coord(float a, float norm)
+ {
+     fm_bits_t u = {.f=a};
+     const uint32_t sign = u.u & 0x80000000u;
+     u.u &= 0x7fffffffu;
+     const int32_t i = (int32_t)u.f;
+-    const float t0 = x0x_tanh_raw[(unsigned)i], t1 = x0x_tanh_raw[(unsigned)i + 1u];
+     const float fr = u.f - (float)i;
++#if DNBOX_D9_DIODE_TABLE
++    const unsigned k = (unsigned)i;
++    fm_bits_t y = {.f = D9_DIODE_START(k) + D9_DIODE_SLOPE(k) * fr};
++#else
++    const float t0 = x0x_tanh_raw[(unsigned)i], t1 = x0x_tanh_raw[(unsigned)i + 1u];
+     fm_bits_t y = {.f = t0 + (t1 - t0) * fr};
++#endif
+     y.u |= sign;
+     return y.f * norm;
+ }

@@ -1,0 +1,104 @@
+
+# align-held
+0fb7469d56db141c0e1dff53771ff19fe0a392f2be21d91ec0d028095c319c2a  /tmp/dn-tune-results/align.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-tune-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-tune-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+3098010cc12f23d1bf4ec8c1b1ddf35502792da3bdd93e38a21ba6a43f10d13b  /tmp/dn-tune-results/kits.bin
+da9508901dd24f482a651c803c4c75408df0c7d3fa23545ca95b68252f2c2c35  /tmp/dn-tune-results/align.elf
+
+# align-kit909
+0fb7469d56db141c0e1dff53771ff19fe0a392f2be21d91ec0d028095c319c2a  /tmp/dn-tune-results/align.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-tune-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-tune-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+58df8fd3e78fd6c5d00ebd3a33234ddf842de18ed467bd4dccbc3ac6b06f42dc  /tmp/dn-tune-results/kit909.bin
+da9508901dd24f482a651c803c4c75408df0c7d3fa23545ca95b68252f2c2c35  /tmp/dn-tune-results/align.elf
+
+# align-kits
+0fb7469d56db141c0e1dff53771ff19fe0a392f2be21d91ec0d028095c319c2a  /tmp/dn-tune-results/align.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-tune-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-tune-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+3098010cc12f23d1bf4ec8c1b1ddf35502792da3bdd93e38a21ba6a43f10d13b  /tmp/dn-tune-results/kits.bin
+da9508901dd24f482a651c803c4c75408df0c7d3fa23545ca95b68252f2c2c35  /tmp/dn-tune-results/align.elf
+
+# base-held
+c3599762675233b95a109cf8080fe4cfcf3a657857f997e7ffe59eef6a81c6a1  /tmp/dn-tune-results/base.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-tune-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-tune-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+3098010cc12f23d1bf4ec8c1b1ddf35502792da3bdd93e38a21ba6a43f10d13b  /tmp/dn-tune-results/kits.bin
+f9cf134283fd98e2c6b79f326ae34bb1ea8df0112f17ac116ca991244a268635  /tmp/dn-tune-results/base.elf
+
+# base-kit909
+c3599762675233b95a109cf8080fe4cfcf3a657857f997e7ffe59eef6a81c6a1  /tmp/dn-tune-results/base.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-tune-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-tune-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+58df8fd3e78fd6c5d00ebd3a33234ddf842de18ed467bd4dccbc3ac6b06f42dc  /tmp/dn-tune-results/kit909.bin
+f9cf134283fd98e2c6b79f326ae34bb1ea8df0112f17ac116ca991244a268635  /tmp/dn-tune-results/base.elf
+
+# base-kits
+c3599762675233b95a109cf8080fe4cfcf3a657857f997e7ffe59eef6a81c6a1  /tmp/dn-tune-results/base.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-tune-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-tune-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+3098010cc12f23d1bf4ec8c1b1ddf35502792da3bdd93e38a21ba6a43f10d13b  /tmp/dn-tune-results/kits.bin
+f9cf134283fd98e2c6b79f326ae34bb1ea8df0112f17ac116ca991244a268635  /tmp/dn-tune-results/base.elf
+
+# base-solo
+c3599762675233b95a109cf8080fe4cfcf3a657857f997e7ffe59eef6a81c6a1  /tmp/dn-tune-results/base.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-tune-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-tune-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+826478d8721a703fcfe0636a47569a3fb658f98eb55901fa45f1a398236f9c8a  /tmp/dn-tune-results/solo.bin
+f9cf134283fd98e2c6b79f326ae34bb1ea8df0112f17ac116ca991244a268635  /tmp/dn-tune-results/base.elf
+
+# pair-held
+f5b5e120240a6c1c6644c6f51a5a18fe9ffa534fb9669fbabc470072d3ae31c8  /tmp/dn-tune-results/pair.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-tune-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-tune-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+3098010cc12f23d1bf4ec8c1b1ddf35502792da3bdd93e38a21ba6a43f10d13b  /tmp/dn-tune-results/kits.bin
+eba964e603dfdee9cc2fea3aa0f49383314a760d25a5628eebb871ce0ed7087b  /tmp/dn-tune-results/pair.elf
+
+# pair-kit909
+f5b5e120240a6c1c6644c6f51a5a18fe9ffa534fb9669fbabc470072d3ae31c8  /tmp/dn-tune-results/pair.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-tune-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-tune-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+58df8fd3e78fd6c5d00ebd3a33234ddf842de18ed467bd4dccbc3ac6b06f42dc  /tmp/dn-tune-results/kit909.bin
+eba964e603dfdee9cc2fea3aa0f49383314a760d25a5628eebb871ce0ed7087b  /tmp/dn-tune-results/pair.elf
+
+# pair-kits
+f5b5e120240a6c1c6644c6f51a5a18fe9ffa534fb9669fbabc470072d3ae31c8  /tmp/dn-tune-results/pair.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-tune-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-tune-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+3098010cc12f23d1bf4ec8c1b1ddf35502792da3bdd93e38a21ba6a43f10d13b  /tmp/dn-tune-results/kits.bin
+eba964e603dfdee9cc2fea3aa0f49383314a760d25a5628eebb871ce0ed7087b  /tmp/dn-tune-results/pair.elf
+
+# slope-held
+fc81ac7195fa1b5a370581b192c44b2c8b10ab667310f7f08277603ce116d230  /tmp/dn-tune-results/slope.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-tune-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-tune-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+3098010cc12f23d1bf4ec8c1b1ddf35502792da3bdd93e38a21ba6a43f10d13b  /tmp/dn-tune-results/kits.bin
+bc274bdebb91a2c7cf6a9b295a3b47477086e1981cebe8ac6dd79618a06d6a90  /tmp/dn-tune-results/slope.elf
+
+# slope-kit909
+fc81ac7195fa1b5a370581b192c44b2c8b10ab667310f7f08277603ce116d230  /tmp/dn-tune-results/slope.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-tune-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-tune-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+58df8fd3e78fd6c5d00ebd3a33234ddf842de18ed467bd4dccbc3ac6b06f42dc  /tmp/dn-tune-results/kit909.bin
+bc274bdebb91a2c7cf6a9b295a3b47477086e1981cebe8ac6dd79618a06d6a90  /tmp/dn-tune-results/slope.elf
+
+# slope-kits
+fc81ac7195fa1b5a370581b192c44b2c8b10ab667310f7f08277603ce116d230  /tmp/dn-tune-results/slope.fwsc
+a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984  /tmp/dn-tune-results/ctl.bin
+f99bd12a368e142125539f5143047b061bd3138044caf46549a55ab5bbe8d7e4  /tmp/dn-tune-results/seed.bin
+fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017  /workspace/scratch/3a7051e761a0/restored-gate/fm1-live-ba83317a
+3098010cc12f23d1bf4ec8c1b1ddf35502792da3bdd93e38a21ba6a43f10d13b  /tmp/dn-tune-results/kits.bin
+bc274bdebb91a2c7cf6a9b295a3b47477086e1981cebe8ac6dd79618a06d6a90  /tmp/dn-tune-results/slope.elf

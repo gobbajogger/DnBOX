@@ -1,0 +1,18 @@
+base
+0205f93c 000000ee t d9_emit_block
+0205fcfa 000018c4 t d9_render
+0205fa2a 000002d0 t d9_render_clap
+slope
+02066620 00000404 t d9_diode_slope
+0205f93c 000000ee t d9_emit_block
+0205fcfa 000018e2 t d9_render
+0205fa2a 000002d0 t d9_render_clap
+pair
+02066600 00000808 t d9_diode_pair
+0205f93c 000000ee t d9_emit_block
+0205fcfa 000018c4 t d9_render
+0205fa2a 000002d0 t d9_render_clap
+align
+02001dc0 000000ee t d9_emit_block
+020021a0 000018c4 t d9_render
+02001ec0 000002d0 t d9_render_clap

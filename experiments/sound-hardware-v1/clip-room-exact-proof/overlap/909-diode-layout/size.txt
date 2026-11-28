@@ -1,0 +1,20 @@
+dn-tune-build.log
+XIP free: 4372 B
+pool margin: 27392 B
+  ok    no soft-double routines (single-precision FPU only)
+  ok    image 548300 B; RAM .data+.bss 96532 B of 98304; pool 308480 B of 344064
+build-align.log
+XIP free: 3748 B
+pool margin: 27392 B
+  ok    no soft-double routines (single-precision FPU only)
+  ok    image 548924 B; RAM .data+.bss 96532 B of 98304; pool 308480 B of 344064
+build-pair.log
+XIP free: 2308 B
+pool margin: 27392 B
+  ok    no soft-double routines (single-precision FPU only)
+  ok    image 550364 B; RAM .data+.bss 96532 B of 98304; pool 308480 B of 344064
+build-slope.log
+XIP free: 3300 B
+pool margin: 27392 B
+  ok    no soft-double routines (single-precision FPU only)
+  ok    image 549372 B; RAM .data+.bss 96532 B of 98304; pool 308480 B of 344064
