@@ -1,0 +1,1 @@
+{"coverage_histogram": {"4096": 399}, "equal": {"activation_cycles": 401, "ram_bytes": 1048576, "raw_frames": 233823}, "playing_bank_write_events": 0, "sha256": {"pcm": "c0d41532a123e45df60def33f2bbd2ae9f1fee5e4443b0471d24e07123469a25", "ram": "b7fb9e03702f2bdbeb684ff38aeb57666615719038e6983fc52d7aa0f3e5c22a"}}

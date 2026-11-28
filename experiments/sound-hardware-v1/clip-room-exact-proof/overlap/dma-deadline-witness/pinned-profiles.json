@@ -1,0 +1,470 @@
+{
+  "raw_sha256": "57f84d0d83f06a98a4d59a3b05badbc5a265d27a9e513271bdd7768c9e9e9c5b",
+  "stale": [
+    {
+      "first_frame": 174431,
+      "inferred_activation_ms": 3944,
+      "retirement_ms": 3955,
+      "inferred_activation_tick": 22718433874
+    },
+    {
+      "first_frame": 180063,
+      "inferred_activation_ms": 4071,
+      "retirement_ms": 4083,
+      "inferred_activation_tick": 23453747872
+    },
+    {
+      "first_frame": 181087,
+      "inferred_activation_ms": 4095,
+      "retirement_ms": 4106,
+      "inferred_activation_tick": 23587441225
+    },
+    {
+      "first_frame": 182111,
+      "inferred_activation_ms": 4118,
+      "retirement_ms": 4129,
+      "inferred_activation_tick": 23721134665
+    },
+    {
+      "first_frame": 183135,
+      "inferred_activation_ms": 4141,
+      "retirement_ms": 4153,
+      "inferred_activation_tick": 23854828351
+    },
+    {
+      "first_frame": 184159,
+      "inferred_activation_ms": 4164,
+      "retirement_ms": 4176,
+      "inferred_activation_tick": 23988521572
+    },
+    {
+      "first_frame": 185183,
+      "inferred_activation_ms": 4187,
+      "retirement_ms": 4199,
+      "inferred_activation_tick": 24122215045
+    },
+    {
+      "first_frame": 188255,
+      "inferred_activation_ms": 4257,
+      "retirement_ms": 4269,
+      "inferred_activation_tick": 24523295308
+    },
+    {
+      "first_frame": 189279,
+      "inferred_activation_ms": 4280,
+      "retirement_ms": 4292,
+      "inferred_activation_tick": 24656988751
+    },
+    {
+      "first_frame": 190303,
+      "inferred_activation_ms": 4303,
+      "retirement_ms": 4315,
+      "inferred_activation_tick": 24790682185
+    },
+    {
+      "first_frame": 191839,
+      "inferred_activation_ms": 4338,
+      "retirement_ms": 4350,
+      "inferred_activation_tick": 24991222378
+    },
+    {
+      "first_frame": 192863,
+      "inferred_activation_ms": 4361,
+      "retirement_ms": 4373,
+      "inferred_activation_tick": 25124915848
+    },
+    {
+      "first_frame": 196447,
+      "inferred_activation_ms": 4443,
+      "retirement_ms": 4454,
+      "inferred_activation_tick": 25592842846
+    },
+    {
+      "first_frame": 197471,
+      "inferred_activation_ms": 4466,
+      "retirement_ms": 4478,
+      "inferred_activation_tick": 25726536352
+    },
+    {
+      "first_frame": 198495,
+      "inferred_activation_ms": 4489,
+      "retirement_ms": 4501,
+      "inferred_activation_tick": 25860229705
+    },
+    {
+      "first_frame": 199519,
+      "inferred_activation_ms": 4512,
+      "retirement_ms": 4524,
+      "inferred_activation_tick": 25993923160
+    },
+    {
+      "first_frame": 200543,
+      "inferred_activation_ms": 4536,
+      "retirement_ms": 4547,
+      "inferred_activation_tick": 26127616582
+    },
+    {
+      "first_frame": 201567,
+      "inferred_activation_ms": 4559,
+      "retirement_ms": 4570,
+      "inferred_activation_tick": 26261310037
+    },
+    {
+      "first_frame": 202591,
+      "inferred_activation_ms": 4582,
+      "retirement_ms": 4594,
+      "inferred_activation_tick": 26395003471
+    },
+    {
+      "first_frame": 203615,
+      "inferred_activation_ms": 4605,
+      "retirement_ms": 4617,
+      "inferred_activation_tick": 26528702320
+    },
+    {
+      "first_frame": 204639,
+      "inferred_activation_ms": 4628,
+      "retirement_ms": 4640,
+      "inferred_activation_tick": 26662390432
+    },
+    {
+      "first_frame": 205663,
+      "inferred_activation_ms": 4652,
+      "retirement_ms": 4663,
+      "inferred_activation_tick": 26796083839
+    },
+    {
+      "first_frame": 206687,
+      "inferred_activation_ms": 4675,
+      "retirement_ms": 4686,
+      "inferred_activation_tick": 26929777483
+    },
+    {
+      "first_frame": 207711,
+      "inferred_activation_ms": 4698,
+      "retirement_ms": 4710,
+      "inferred_activation_tick": 27063470674
+    },
+    {
+      "first_frame": 208735,
+      "inferred_activation_ms": 4721,
+      "retirement_ms": 4733,
+      "inferred_activation_tick": 27197164639
+    },
+    {
+      "first_frame": 209759,
+      "inferred_activation_ms": 4744,
+      "retirement_ms": 4756,
+      "inferred_activation_tick": 27330857551
+    },
+    {
+      "first_frame": 210783,
+      "inferred_activation_ms": 4768,
+      "retirement_ms": 4779,
+      "inferred_activation_tick": 27464550982
+    },
+    {
+      "first_frame": 211807,
+      "inferred_activation_ms": 4791,
+      "retirement_ms": 4802,
+      "inferred_activation_tick": 27598244515
+    },
+    {
+      "first_frame": 212831,
+      "inferred_activation_ms": 4814,
+      "retirement_ms": 4826,
+      "inferred_activation_tick": 27731937889
+    },
+    {
+      "first_frame": 213855,
+      "inferred_activation_ms": 4837,
+      "retirement_ms": 4849,
+      "inferred_activation_tick": 27865631347
+    },
+    {
+      "first_frame": 214879,
+      "inferred_activation_ms": 4860,
+      "retirement_ms": 4872,
+      "inferred_activation_tick": 27999324832
+    },
+    {
+      "first_frame": 215903,
+      "inferred_activation_ms": 4884,
+      "retirement_ms": 4895,
+      "inferred_activation_tick": 28133018203
+    },
+    {
+      "first_frame": 216927,
+      "inferred_activation_ms": 4907,
+      "retirement_ms": 4919,
+      "inferred_activation_tick": 28266711652
+    },
+    {
+      "first_frame": 217951,
+      "inferred_activation_ms": 4930,
+      "retirement_ms": 4942,
+      "inferred_activation_tick": 28400405068
+    },
+    {
+      "first_frame": 218975,
+      "inferred_activation_ms": 4953,
+      "retirement_ms": 4965,
+      "inferred_activation_tick": 28534098508
+    },
+    {
+      "first_frame": 219999,
+      "inferred_activation_ms": 4977,
+      "retirement_ms": 4988,
+      "inferred_activation_tick": 28667791960
+    },
+    {
+      "first_frame": 221023,
+      "inferred_activation_ms": 5000,
+      "retirement_ms": 5011,
+      "inferred_activation_tick": 28801485457
+    },
+    {
+      "first_frame": 222047,
+      "inferred_activation_ms": 5023,
+      "retirement_ms": 5035,
+      "inferred_activation_tick": 28935178909
+    },
+    {
+      "first_frame": 223071,
+      "inferred_activation_ms": 5046,
+      "retirement_ms": 5058,
+      "inferred_activation_tick": 29068872274
+    },
+    {
+      "first_frame": 224095,
+      "inferred_activation_ms": 5069,
+      "retirement_ms": 5081,
+      "inferred_activation_tick": 29202565795
+    },
+    {
+      "first_frame": 225119,
+      "inferred_activation_ms": 5093,
+      "retirement_ms": 5104,
+      "inferred_activation_tick": 29336259265
+    },
+    {
+      "first_frame": 226143,
+      "inferred_activation_ms": 5116,
+      "retirement_ms": 5127,
+      "inferred_activation_tick": 29469952609
+    },
+    {
+      "first_frame": 227167,
+      "inferred_activation_ms": 5139,
+      "retirement_ms": 5151,
+      "inferred_activation_tick": 29603646037
+    },
+    {
+      "first_frame": 228191,
+      "inferred_activation_ms": 5162,
+      "retirement_ms": 5174,
+      "inferred_activation_tick": 29737339531
+    },
+    {
+      "first_frame": 229215,
+      "inferred_activation_ms": 5185,
+      "retirement_ms": 5197,
+      "inferred_activation_tick": 29871033013
+    },
+    {
+      "first_frame": 230239,
+      "inferred_activation_ms": 5209,
+      "retirement_ms": 5220,
+      "inferred_activation_tick": 30004726372
+    },
+    {
+      "first_frame": 231263,
+      "inferred_activation_ms": 5232,
+      "retirement_ms": 5243,
+      "inferred_activation_tick": 30138419842
+    },
+    {
+      "first_frame": 232287,
+      "inferred_activation_ms": 5255,
+      "retirement_ms": 5267,
+      "inferred_activation_tick": 30272113234
+    },
+    {
+      "first_frame": 233311,
+      "inferred_activation_ms": 5278,
+      "retirement_ms": 5290,
+      "inferred_activation_tick": 30405806695
+    }
+  ],
+  "stale_before_first_usb_note": 12,
+  "profile_range_ms": [
+    4520,
+    4560
+  ],
+  "counts": {
+    "0": [
+      [
+        "voice_run_kr",
+        497633
+      ],
+      [
+        "s1_part_render",
+        416459
+      ],
+      [
+        "lz_compress",
+        284148
+      ],
+      [
+        "lz_hash",
+        153974
+      ],
+      [
+        "px_blend",
+        150563
+      ],
+      [
+        "lz_match_len",
+        146331
+      ],
+      [
+        "s1u_env_step",
+        138681
+      ],
+      [
+        "s1u_ladder",
+        136918
+      ],
+      [
+        "lz_decompress",
+        127184
+      ],
+      [
+        "x0x_lcd_tile_hash",
+        113748
+      ],
+      [
+        "cv_rect",
+        106836
+      ],
+      [
+        "fm1_timer5_irq",
+        101746
+      ],
+      [
+        "s1u_comp",
+        92034
+      ],
+      [
+        "cv_text_clip",
+        73159
+      ],
+      [
+        "master_process_st",
+        71240
+      ],
+      [
+        "plat_cpu2_busy",
+        61327
+      ],
+      [
+        "(unmapped)",
+        60941
+      ],
+      [
+        "cv_begin",
+        53181
+      ],
+      [
+        "xl_tick",
+        51556
+      ],
+      [
+        "rounded_box",
+        49345
+      ]
+    ],
+    "1": [
+      [
+        "(unmapped)",
+        1587529
+      ],
+      [
+        "d9_render",
+        458341
+      ],
+      [
+        "voice_run_kr",
+        292992
+      ],
+      [
+        "fm1_c1_main",
+        228652
+      ],
+      [
+        "cy_run",
+        187751
+      ],
+      [
+        "bank_block",
+        99661
+      ],
+      [
+        "voice_run",
+        88273
+      ],
+      [
+        "fx_reverb",
+        83204
+      ],
+      [
+        "s1u_env_step",
+        76769
+      ],
+      [
+        "d9_emit_block",
+        56541
+      ],
+      [
+        "cp_run",
+        51815
+      ],
+      [
+        "d9_render_clap",
+        51000
+      ],
+      [
+        "s1u_ladder",
+        48764
+      ],
+      [
+        "lane_mix",
+        31791
+      ],
+      [
+        "cb_run",
+        30772
+      ],
+      [
+        "d8_render",
+        29158
+      ],
+      [
+        "run_job",
+        19541
+      ],
+      [
+        "split_upper",
+        19348
+      ],
+      [
+        "add_glide",
+        15048
+      ],
+      [
+        "s1u_sin",
+        12054
+      ]
+    ]
+  }
+}

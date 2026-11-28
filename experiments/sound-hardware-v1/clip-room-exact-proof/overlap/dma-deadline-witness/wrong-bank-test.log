@@ -1,0 +1,30 @@
+
+running 3 tests
+test tests::restart_and_geometry_reset_priming ... ok
+test tests::identical_refills_and_subword_stores_count_once ... FAILED
+test tests::partial_and_late_are_not_timely ... FAILED
+
+failures:
+
+---- tests::identical_refills_and_subword_stores_count_once stdout ----
+
+thread 'tests::identical_refills_and_subword_stores_count_once' (35) panicked at /tmp/dn-rust/mutant/dma_witness_tests.rs:24:5:
+assertion `left == right` failed
+  left: Some((1, 0, 0))
+ right: Some((1, 4096, 0))
+
+---- tests::partial_and_late_are_not_timely stdout ----
+
+thread 'tests::partial_and_late_are_not_timely' (36) panicked at /tmp/dn-rust/mutant/dma_witness_tests.rs:14:5:
+assertion `left == right` failed
+  left: Some((1, 0, 0))
+ right: Some((1, 2048, 0))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::identical_refills_and_subword_stores_count_once
+    tests::partial_and_late_are_not_timely
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,241 @@
+diff --git a/crates/fm1-soc/src/dma_witness.rs b/crates/fm1-soc/src/dma_witness.rs
+new file mode 100644
+index 0000000..33d4324
+--- /dev/null
++++ b/crates/fm1-soc/src/dma_witness.rs
+@@ -0,0 +1,79 @@
++//! Optional diagnostics for the exact DnBOX 2 × 1,024-word ALNK buffer.
++pub(crate) const WORDS: u32 = 1024;
++const BYTES: u32 = WORDS * 4;
++const BANK_LEN: usize = BYTES as usize;
++
++pub(crate) struct Witness {
++    base: u32,
++    conf: (bool, u32, u32),
++    active: Option<usize>,
++    retired: u8,
++    coverage: [[u8; BANK_LEN]; 2],
++    present: [u32; 2],
++    live_stores: [u32; 2],
++    invalid: u64,
++}
++
++impl Witness {
++    pub(crate) fn new(base: u32) -> Self {
++        assert!(base & 3 == 0 && base.checked_add(2 * BYTES).is_some());
++        Self {
++            base, conf: (false, 0, 0), active: None, retired: 0,
++            coverage: [[0; BANK_LEN]; 2], present: [0; 2], live_stores: [0; 2], invalid: 0,
++        }
++    }
++
++    pub(crate) fn config(&mut self, enabled: bool, base: u32, words: u32, half: u32) {
++        if (enabled, base, words) == self.conf { return; }
++        self.conf = (enabled, base, words);
++        self.active = (enabled && base == self.base && words == WORDS && half <= 1)
++            .then_some(half as usize);
++        self.retired = 0;
++        self.coverage = [[0; BANK_LEN]; 2];
++        self.present = [0; 2];
++        self.live_stores = [0; 2];
++    }
++
++    #[inline]
++    pub(crate) fn store(&mut self, addr: u32, width: u32) {
++        let o = addr.wrapping_sub(self.base);
++        if o >= 2 * BYTES { return; }
++        let Some(active) = self.active else { return; };
++        let mut seen = false;
++        for byte in o..(o + width).min(2 * BYTES) {
++            let i = (byte / BYTES) as usize;
++            if i == active { seen = true; continue; }
++            let mark = &mut self.coverage[i][(byte % BYTES) as usize];
++            if *mark == 0 {
++                *mark = 1;
++                self.present[i] += 1;
++            }
++        }
++        if seen { self.live_stores[active] += 1; }
++    }
++
++    // Event describes the bank just retired. Check the opposite bank now, not
++    // at the instant the emulator snapshots that bank after playback ends.
++    pub(crate) fn flip(&mut self, finished: u32, words: u32, new_half: u32) -> Option<(usize,u32,u32)> {
++        if words != WORDS || new_half > 1 || finished != self.base + (new_half ^ 1) * BYTES
++            || self.active != Some((new_half ^ 1) as usize) {
++            self.invalid += 1;
++            eprintln!("dma-witness invalid={} finished={:#x} words={} next={}", self.invalid, finished, words, new_half);
++            self.config(false, 0, 0, 0);
++            return None;
++        }
++        let next = new_half as usize;
++        let old = next ^ 1;
++        let row = (self.retired == 3).then_some((next, self.present[next], self.live_stores[old]));
++        self.coverage[old].fill(0);
++        self.present[old] = 0;
++        self.live_stores[old] = 0;
++        self.active = Some(next);
++        self.retired |= 1 << old;
++        row
++    }
++}
++
++#[cfg(test)]
++#[path = "dma_witness_tests.rs"]
++mod tests;
+diff --git a/crates/fm1-soc/src/dma_witness_tests.rs b/crates/fm1-soc/src/dma_witness_tests.rs
+new file mode 100644
+index 0000000..ddc6d6b
+--- /dev/null
++++ b/crates/fm1-soc/src/dma_witness_tests.rs
+@@ -0,0 +1,38 @@
++use super::*;
++const B: u32 = 0x20000;
++fn boot() -> Witness {
++    let mut w = Witness::new(B);
++    w.config(true, B, WORDS, 0);
++    assert!(w.flip(B, WORDS, 1).is_none());
++    assert!(w.flip(B+BYTES, WORDS, 0).is_none());
++    w
++}
++#[test]
++fn partial_and_late_are_not_timely() {
++    let mut w = boot();
++    for a in (B+BYTES..B+BYTES+BYTES/2).step_by(4) { w.store(a, 4); w.store(a, 4); }
++    assert_eq!(w.flip(B, WORDS, 1), Some((1, BYTES/2, 0)));
++    for a in (B+BYTES+BYTES/2..B+2*BYTES).step_by(4) {w.store(a,4);}
++    for a in (B..B+BYTES).step_by(4) {w.store(a,4);}
++    assert_eq!(w.flip(B+BYTES, WORDS, 0), Some((0, BYTES, BYTES/2 / 4)));
++    assert_eq!(w.flip(B, WORDS, 1), Some((1, 0, 0)));
++}
++#[test]
++fn identical_refills_and_subword_stores_count_once() {
++    let mut w = boot();
++    for a in B+BYTES..B+2*BYTES { w.store(a,1); w.store(a,1); }
++    assert_eq!(w.flip(B, WORDS, 1), Some((1, BYTES, 0)));
++}
++#[test]
++fn restart_and_geometry_reset_priming() {
++    let mut w = boot();
++    w.store(B+BYTES, 4);
++    w.config(false, B, WORDS, 0);
++    w.config(true, B, WORDS, 0);
++    assert!(w.flip(B, WORDS, 1).is_none());
++    assert!(w.flip(B+BYTES, WORDS, 0).is_none());
++    assert_eq!(w.flip(B, WORDS, 1), Some((1, 0, 0)));
++    w.config(true, B+4, WORDS, 1);
++    assert!(w.flip(B+4+BYTES, WORDS, 0).is_none());
++    assert_eq!(w.invalid, 1);
++}
+diff --git a/crates/fm1-soc/src/lib.rs b/crates/fm1-soc/src/lib.rs
+index 2ab57f5..02718b9 100644
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -37,6 +37,7 @@ pub mod machine;
+ pub mod p33;
+ pub mod periph;
+ mod ram;
++mod dma_witness;
+ pub mod refill;
+ pub mod smk;
+ mod spiflash;
+@@ -364,6 +365,7 @@ pub struct Soc {
+     pub cpu1_fault: Option<String>,
+     /// FM1_AUDIO_TRACE: log each audio half-buffer (debugging the DMA's pace).
+     audio_trace: bool,
++    dma_witness: Option<Box<dma_witness::Witness>>,
+     /// The audio halves the firmware did not refill in time (`fm1_starved`, `fm1-live --bench`).
+     pub refill: refill::Refill,
+     /// The CRC-16 unit's register (0x13504).
+@@ -561,6 +563,13 @@ impl Soc {
+             cpu1_idle: false,
+             cpu1_survives: false,
+             cpu1_fault: None,
++            dma_witness: std::env::var("FM1_DNBOX_DMA_BASE").ok().map(|v| {
++                assert!(std::env::var_os("FM1_STRICT").is_some(), "DMA witness requires strict interpreter stores");
++                let base = u32::from_str_radix(v.trim_start_matches("0x"), 16).expect("hex ELF abuf");
++                assert!(base >= RAM_BASE && (base - RAM_BASE) as u64 + 8192 <= ram_size as u64,
++                        "ELF abuf out of RAM");
++                Box::new(dma_witness::Witness::new(base))
++            }),
+             audio_trace: std::env::var_os("FM1_AUDIO_TRACE").is_some(),
+             refill: refill::Refill::default(),
+             xip_flash: true,
+@@ -636,6 +645,7 @@ impl Soc {
+         }
+         self.resets += 1;
+         self.periph.chip_reset();
++        if let Some(w) = self.dma_witness.as_mut() { w.config(false, 0, 0, 0); }
+         self.p33.chip_reset(cause);
+         let mut old = std::mem::take(&mut self.usb);
+         if old.cable {
+@@ -788,6 +798,13 @@ impl Soc {
+     /// bits — Felucca writes Q15 << 7, audio.c OUT_SHIFT — so >> 8 to i16).
+     pub fn advance(&mut self, n: u64) {
+         let due = self.periph.advance(n);
++        if let (Some(w), Some((adr, words))) = (self.dma_witness.as_mut(), due.audio_half) {
++            let (_, _, _, active) = self.periph.audio_dma_config();
++            if let Some((next, bytes, live)) = w.flip(adr, words, active) {
++                eprintln!("dma-witness cycle={} active={} timely_bytes={} retired_live_stores={}",
++                          self.periph.cycles, next, bytes, live);
++            }
++        }
+         if due.wdt {
+             self.reset_req.get_or_insert(p33::P33::RST_WDT);
+         }
+@@ -1301,6 +1318,7 @@ impl Bus for Soc {
+     fn write8(&mut self, addr: u32, value: u8) {
+         let o = addr.wrapping_sub(RAM_BASE);
+         if (o as usize) < self.ram.len() {
++            if let Some(w) = self.dma_witness.as_mut() { w.store(addr, 1); }
+             return self.ram.write8(o, value);
+         }
+         self.write8_slow(addr, value)
+@@ -1314,6 +1332,7 @@ impl Bus for Soc {
+         // merged at (addr & 2) within the aligned word, as the slow path does
+         let o = (addr & !1).wrapping_sub(RAM_BASE) as usize;
+         if o as u64 + 2 <= self.ram.len() as u64 && addr & 1 == 0 {
++            if let Some(w) = self.dma_witness.as_mut() { w.store(addr, 2); }
+             return self.ram.write16(o as u32, value);
+         }
+         self.write16_slow(addr, value)
+@@ -1326,9 +1345,11 @@ impl Bus for Soc {
+             // the whole word at the aligned-down address, as an FM-1 stores it (pi32v2-isa hw/fm1-2026-11-15-excprobe, group 1;
+             // RAM's last word too)
+             self.misaligned(addr, 4);
++            if let Some(w) = self.dma_witness.as_mut() { w.store(addr & !3, 4); }
+             return self.ram.write32((o & !3) as u32, value);
+         }
+         if o as u64 + 4 <= self.ram.len() as u64 {
++            if let Some(w) = self.dma_witness.as_mut() { w.store(addr, 4); }
+             return self.ram.write32(o as u32, value);
+         }
+         self.write32_slow(addr, value)
+@@ -1520,6 +1541,12 @@ impl Soc {
+                 if !self.periph.write(addr, value) {
+                     self.sfr_set(addr, value);
+                 }
++                if matches!(addr, 0x12e00 | 0x12e1c | 0x12e20) {
++                    if let Some(w) = self.dma_witness.as_mut() {
++                        let (enabled, base, words, half) = self.periph.audio_dma_config();
++                        w.config(enabled, base, words, half);
++                    }
++                }
+             }
+             Region::Spi0 => {
+                 self.flash.write(addr, value);
+diff --git a/crates/fm1-soc/src/periph.rs b/crates/fm1-soc/src/periph.rs
+index 9e03b6e..b55e358 100644
+--- a/crates/fm1-soc/src/periph.rs
++++ b/crates/fm1-soc/src/periph.rs
+@@ -477,6 +477,10 @@ pub struct Due {
+ }
+ 
+ impl Periph {
++    pub(crate) fn audio_dma_config(&self) -> (bool, u32, u32, u32) {
++        (self.alnk_con0 & 0x800 != 0, self.alnk_adr, self.alnk_len, self.alnk_half)
++    }
++
+     pub fn ms(&self) -> u64 {
+         self.cycles * 1000 / self.hz
+     }
