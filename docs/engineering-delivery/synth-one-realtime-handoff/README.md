@@ -15,6 +15,8 @@ The user wants sustained zero-dropout playback on stock Elite and Pro with six S
 
 ## Where to start
 
+The subsequent [guarded DSP experiments](guarded-dsp/README.md) contain complete source patches, both board receipts, and the same-executable flash control. Start there for the latest full-arrangement measurements.
+
 - [Source commit](evidence/source-commit.txt) identifies the exact fastest held diagnostic sources. Its parent `7892b3aa083a49011c0b69c97e1029f4338addc1` is the base for the [alternative source patches](variants/). Apply an alternative to that parent in a separate worktree. The branch descends from public integration commit `73749f55d17a0643f1ddd072114172d29eecc2ae`.
 - [51 independently re-scored replays](evidence/phase-zero-summary.txt) verify the full workload and 614 refill edges per run. All fail the timing gate. The saved source measures 14.915/14.919 ms with 307 misses each held, 169/184 misses on the original arp tape, and 16.686/16.665 ms with 252/252 misses on the sustained live chord. The alternative compact build reaches the fastest Elite live peak, 16.414 ms with 253 misses.
 - [Phase-zero replay configuration and model receipts](evidence/) pin the project, events, model-specific controller, seed, ELF, output and DMA hashes. The original panel tape and the supplemental sustained live six-note arp are separate test scenes. The live replay sends the added notes after transport starts. A capture of the source tree is not a reproduction of the binary hashes without the matching toolchain and fixtures.

@@ -20,7 +20,11 @@ parser.add_argument("--rescore", action="store_true", help="read the artifacts o
 parser.add_argument("--dma-witness", action="store_true", help="require independent DMA refill evidence")
 parser.add_argument("--diagnostic-full-tail", action="store_true",
                     help="score an image built with X0X_DIAG_DISABLE_LOAD_GUARD=1")
+parser.add_argument("--duration-ms", type=int, default=8000,
+                    help="shot duration including firmware boot, at least 8000 ms")
 args = parser.parse_args()
+if args.duration_ms < 8000:
+    parser.error("the complete live input tape requires at least 8000 ms")
 assert args.offsets and set(args.offsets) <= set(range(6))
 assert len(set(args.offsets)) == len(args.offsets)
 sys.path.insert(0, str(args.source / "experiments/sound-hardware-v1/selected-native"))
@@ -89,7 +93,7 @@ for offset in args.offsets:
                    FM1_DUMPRAM=str(out / "ram.bin"), FM1_DNBOX_PCM=str(out / "stereo.s16le"))
         if args.dma_witness:
             env.update(FM1_DNBOX_DMA_TRACE=str(dma_trace), FM1_DNBOX_ABUF=f"{abuf_address:x}")
-        command = [args.emulator, "--fwsc", package, "--mhz", "360", "--shot", "8000", "--flash", flash]
+        command = [args.emulator, "--fwsc", package, "--mhz", "360", "--shot", str(args.duration_ms), "--flash", flash]
         command.append("--usb")
         env["FM1_USB_SEND"] = ";".join(f"{5200 + offset + 3*i}:{midi_note_on:02x}{note:02x}58"
                                       for i, note in enumerate(notes))
@@ -97,7 +101,7 @@ for offset in args.offsets:
         with (out / "run.log").open("w") as log:
             subprocess.run(command, env=env, cwd=out, stdout=log, stderr=subprocess.STDOUT, check=True)
     assert keys.read_text() == ",".join(f"{t + offset}:{event}" for t, event in events) + "\n"
-    row = measure(args.elf, out, duration_ms=8000)
+    row = measure(args.elf, out, duration_ms=args.duration_ms)
     pcm = (out / "stereo.s16le").read_bytes()
     block_size = 512 * 2 * 2
     assert len(pcm) % block_size == 0
@@ -169,7 +173,7 @@ for offset in args.offsets:
     (out / "result.json").write_text(json.dumps(row, indent=2) + "\n")
     print(json.dumps(row), flush=True)
     results.append(row)
-    report = dict(inputs=manifest, emulator_sha256=digest(args.emulator.read_bytes()),
+    report = dict(duration_ms=args.duration_ms, inputs=manifest, emulator_sha256=digest(args.emulator.read_bytes()),
                   strict_clock_mhz=360, target_peak_us=10809, dma_witness=args.dma_witness,
                   diagnostic_full_tail=args.diagnostic_full_tail, results=results)
     (args.output / "report.json").write_text(json.dumps(report, indent=2) + "\n")

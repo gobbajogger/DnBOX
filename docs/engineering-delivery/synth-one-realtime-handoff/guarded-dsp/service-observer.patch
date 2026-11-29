@@ -1,0 +1,161 @@
+diff --git a/crates/fm1-soc/src/lib.rs b/crates/fm1-soc/src/lib.rs
+index 594f3ee0..63d2c67e 100644
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -27,6 +27,44 @@ use fm1_core::Bus;
+ 
+ pub mod script;
+ pub mod dnbox_dma;
++struct TimingWatch {
++    pc: Vec<u32>,
++    stores: Vec<u32>,
++    windows: Vec<(u64, u64)>,
++    core1_service: u64,
++    xip_service: [u64; 2],
++}
++impl TimingWatch {
++    fn env() -> Option<Self> {
++        let path = std::env::var_os("DNBOX_TIMING_MAP")?;
++        let map = std::fs::read_to_string(path).unwrap();
++        let mut watch = Self { pc: Vec::new(), stores: Vec::new(), windows: Vec::new(),
++                               core1_service: 0, xip_service: [0; 2] };
++        for line in map.lines().filter(|line| !line.is_empty() && !line.starts_with('#')) {
++            let fields: Vec<_> = line.split_whitespace().collect();
++            match fields[0] {
++                "pc" => watch.pc.push(u32::from_str_radix(fields[1], 16).unwrap()),
++                "store" => watch.stores.push(u32::from_str_radix(fields[1], 16).unwrap()),
++                "ms" => watch.windows.push((fields[1].parse::<u64>().unwrap() * 5_760_000,
++                                            fields[2].parse::<u64>().unwrap() * 5_760_000)),
++                _ => panic!("invalid timing watch line"),
++            }
++        }
++        watch.pc.sort_unstable();
++        watch.stores.sort_unstable();
++        Some(watch)
++    }
++    #[inline]
++    fn active(&self, now: u64) -> bool {
++        self.windows.iter().any(|&(begin,end)| begin <= now && now < end)
++    }
++
++    fn log(&self, kind: &str, now: u64, core: bool, addr: u32, value: u32) {
++        let c1 = self.core1_service + self.xip_service[1];
++        eprintln!("{kind} {now} {} {addr:08x} {value} {c1} {} {}",
++                  u8::from(core), self.xip_service[0], self.xip_service[1]);
++    }
++}
+ pub mod dnbox_observer;
+ pub mod flaky;
+ pub mod hwdsp;
+@@ -265,6 +303,7 @@ pub struct Soc {
+     pub dnbox_observer: Option<dnbox_observer::Observer>,
+     /// Strict, no-skip output bank witness, independent of the ISR observer.
+     pub dnbox_dma_witness: Option<dnbox_dma::Witness>,
++    dnbox_timing_watch: Option<TimingWatch>,
+     pub lcd: Lcd,
+     /// SPI0 + the external NOR flash (1 MiB; `--flash` image loaded at 0).
+     pub flash: SpiFlash,
+@@ -517,6 +556,7 @@ impl Soc {
+             ram: Ram::new(ram_size),
+             dnbox_observer: None,
+             dnbox_dma_witness: None,
++            dnbox_timing_watch: TimingWatch::env(),
+             ovl: Ram::new(512 * 1024),
+             sram2: Ram::new(256 * 1024),
+             lcd: Lcd::new(),
+@@ -911,6 +951,9 @@ impl Soc {
+     /// A flash cache miss's ticks: core 1's own time while it runs, else the clock's
+     #[inline(always)]
+     fn xip_charge(&mut self, t: u64) {
++        if let Some(watch) = self.dnbox_timing_watch.as_mut() {
++            watch.xip_service[self.core1_charging as usize] += t;
++        }
+         if self.core1_charging {
+             self.core1_ticks += t;
+         } else {
+@@ -918,6 +961,13 @@ impl Soc {
+         }
+     }
+ 
++    #[inline(always)]
++    pub(crate) fn observe_core1_instruction_time(&mut self, ticks: u64) {
++        if let Some(watch) = self.dnbox_timing_watch.as_mut() {
++            watch.core1_service += ticks;
++        }
++    }
++
+     /// The CPU's guards (as Felucca's and Dinghy's hal/fm1_guard.h arm them). A guard that trips
+     /// sets its cause in DBG_MSG and raises the CPU exception, interrupt 1 (fm1_irq.h's fault
+     /// report reads both); fm1-emu did not have them, so code that trips one on an FM-1 (a probe
+@@ -1246,6 +1296,12 @@ impl Bus for Soc {
+ 
+     #[inline(always)]
+     fn fetch_cost(&mut self, pc: u32) {
++        if let Some(watch) = &self.dnbox_timing_watch {
++            let now = self.periph.cycles;
++            if watch.active(now) && watch.pc.binary_search(&pc).is_ok() {
++                watch.log("pc", now, self.core1_charging, pc, 0);
++            }
++        }
+         if pc.wrapping_sub(XIP_BASE) < 0x0100_0000 {
+             if let Some(c) = self.xip_cache.as_mut() {
+                 let (m1, m2) = (c.access(pc), c.access(pc.wrapping_add(4)));   /* (a 6-byte one may cross a line) */
+@@ -1269,6 +1325,12 @@ impl Bus for Soc {
+ 
+     #[inline(always)]
+     fn write8(&mut self, addr: u32, value: u8) {
++        if let Some(watch) = &self.dnbox_timing_watch {
++            let now = self.periph.cycles;
++            if watch.stores.binary_search(&addr).is_ok() && watch.active(now) {
++                watch.log("store", now, self.core1_charging, addr, value as u32);
++            }
++        }
+         let o = addr.wrapping_sub(RAM_BASE);
+         if (o as usize) < self.ram.len() {
+             let old = self.dnbox_observer.as_ref().map(|_| self.ram.read8(o) as u32);
+@@ -1286,6 +1348,12 @@ impl Bus for Soc {
+ 
+     #[inline(always)]
+     fn write16(&mut self, addr: u32, value: u16) {
++        if let Some(watch) = &self.dnbox_timing_watch {
++            let now = self.periph.cycles;
++            if watch.stores.binary_search(&addr).is_ok() && watch.active(now) {
++                watch.log("store", now, self.core1_charging, addr, value as u32);
++            }
++        }
+         if addr & 1 != 0 && self.strict_align && (addr.wrapping_sub(RAM_BASE) as usize) < self.ram.len() {
+             self.misaligned(addr, 2);
+         }
+@@ -1307,6 +1375,12 @@ impl Bus for Soc {
+ 
+     #[inline(always)]
+     fn write32(&mut self, addr: u32, value: u32) {
++        if let Some(watch) = &self.dnbox_timing_watch {
++            let now = self.periph.cycles;
++            if watch.stores.binary_search(&addr).is_ok() && watch.active(now) {
++                watch.log("store", now, self.core1_charging, addr, value);
++            }
++        }
+         let o = addr.wrapping_sub(RAM_BASE) as usize;
+         if o + 4 <= self.ram.len() {
+             if addr & 3 != 0 && self.strict_align {
+diff --git a/crates/fm1-soc/src/machine.rs b/crates/fm1-soc/src/machine.rs
+index ef2d7d07..252ea5b2 100644
+--- a/crates/fm1-soc/src/machine.rs
++++ b/crates/fm1-soc/src/machine.rs
+@@ -75,6 +75,7 @@ impl Bus for Core1Bus<'_> {
+         self.stop_at_reset();
+     }
+     fn tick(&mut self) -> bool {
++        self.soc.observe_core1_instruction_time(1);
+         let stall = std::mem::take(&mut self.soc.core1_ticks);
+         self.spent += 1 + stall;
+         self.budget = self.budget.saturating_sub(1 + stall);
+@@ -103,6 +104,7 @@ impl Bus for Core1Bus<'_> {
+         self.budget.saturating_sub(1)
+     }
+     fn add_ticks(&mut self, n: u64) {
++        self.soc.observe_core1_instruction_time(n);
+         let stall = std::mem::take(&mut self.soc.core1_ticks);
+         self.spent += n + stall;
+         self.budget = self.budget.saturating_sub(n + stall);
