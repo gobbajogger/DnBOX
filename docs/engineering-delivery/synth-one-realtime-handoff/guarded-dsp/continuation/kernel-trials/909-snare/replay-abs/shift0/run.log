@@ -1,0 +1,104 @@
+[  1011 ms] usb: Configured { product: "DnBOX 0.0.0 SMK-37 Pro", vid: 4617, pid: 1 }
+[  4939 ms] usb in:  9f 5b 7f
+[  4952 ms] usb in:  fa
+[  4952 ms] usb in:  f8
+[  4963 ms] usb in:  f8
+[  4986 ms] usb in:  f8
+[  4998 ms] usb in:  8f 5b 00
+[  5011 ms] usb in:  f8
+[  5020 ms] usb in:  f8
+[  5042 ms] usb in:  f8
+[  5068 ms] usb in:  f8
+[  5091 ms] usb in:  f8
+[  5102 ms] usb in:  f8
+[  5125 ms] usb in:  f8
+[  5148 ms] usb in:  f8
+[  5160 ms] usb in:  f8
+[  5184 ms] usb in:  f8
+[  5200 ms] usb out: 91 32 58
+[  5203 ms] usb out: 91 36 58
+[  5206 ms] usb out: 91 39 58
+[  5207 ms] usb in:  f8
+[  5209 ms] usb out: 91 3d 58
+[  5212 ms] usb out: 91 40 58
+[  5215 ms] usb out: 91 43 58
+[  5230 ms] usb in:  f8
+[  5242 ms] usb in:  f8
+[  5265 ms] usb in:  f8
+[  5289 ms] usb in:  f8
+[  5316 ms] usb in:  f8
+[  5337 ms] usb in:  f8
+[  5384 ms] usb in:  f8
+[  5430 ms] usb in:  f8
+[  5453 ms] usb in:  f8
+[  5499 ms] usb in:  f8
+[  5546 ms] usb in:  f8
+[  5592 ms] usb in:  f8
+[  5615 ms] usb in:  f8
+[  5662 ms] usb in:  f8
+[  5708 ms] usb in:  f8
+[  5731 ms] usb in:  f8
+[  5780 ms] usb in:  f8
+[  5827 ms] usb in:  f8
+[  5872 ms] usb in:  f8
+[  5896 ms] usb in:  f8
+[  5941 ms] usb in:  f8
+[  5987 ms] usb in:  f8
+[  6036 ms] usb in:  f8
+[  6057 ms] usb in:  f8
+[  6103 ms] usb in:  f8
+[  6150 ms] usb in:  f8
+[  6172 ms] usb in:  f8
+[  6218 ms] usb in:  f8
+[  6267 ms] usb in:  f8
+[  6312 ms] usb in:  f8
+[  6335 ms] usb in:  f8
+[  6382 ms] usb in:  f8
+[  6428 ms] usb in:  f8
+[  6451 ms] usb in:  f8
+[  6498 ms] usb in:  f8
+[  6545 ms] usb in:  f8
+[  6591 ms] usb in:  f8
+[  6615 ms] usb in:  f8
+[  6660 ms] usb in:  f8
+[  6706 ms] usb in:  f8
+[  6754 ms] usb in:  f8
+[  6776 ms] usb in:  f8
+[  6823 ms] usb in:  f8
+[  6869 ms] usb in:  f8
+[  6892 ms] usb in:  f8
+[  6939 ms] usb in:  f8
+[  6987 ms] usb in:  f8
+[  7033 ms] usb in:  f8
+[  7056 ms] usb in:  f8
+[  7102 ms] usb in:  f8
+[  7148 ms] usb in:  f8
+[  7171 ms] usb in:  f8
+[  7218 ms] usb in:  f8
+[  7265 ms] usb in:  f8
+[  7311 ms] usb in:  f8
+[  7334 ms] usb in:  f8
+[  7380 ms] usb in:  f8
+[  7426 ms] usb in:  f8
+[  7474 ms] usb in:  f8
+[  7496 ms] usb in:  f8
+[  7542 ms] usb in:  f8
+[  7588 ms] usb in:  f8
+[  7611 ms] usb in:  f8
+[  7658 ms] usb in:  f8
+[  7705 ms] usb in:  f8
+[  7751 ms] usb in:  f8
+[  7774 ms] usb in:  f8
+[  7821 ms] usb in:  f8
+[  7867 ms] usb in:  f8
+[  7890 ms] usb in:  f8
+[  7938 ms] usb in:  f8
+usb: 24918 SIE accesses (24.9 ms of CPU at 5760 cycles each), 4 packets out, 87 in
+irq levels at the end: [], ie true, skipped 0 cycles
+last 40 ms: 56% of instructions in ISRs = 75.3 M ISR instructions per second (clock 5760 MHz)
+LCD: on the wire 13% of the run (1016 ms of 8000 ms)
+LED on-fractions: 
+SMK-37 pads (18 frames): 000000 000000 000000 000000 08191f 000000 000000 000000 000000 000000 000000 08191f 000000 000000 000000 000000
+SMK-37 button LEDs: 11:1.00 13:1.00
+work/panel.ppm at 8000 ms; LEDs lit: []; audio peak over the last 0.5 s: 13122
+flash: 0 erases / programs

@@ -1,0 +1,30 @@
+{
+  "profile_prefix": "pool-exact909",
+  "units": {
+    "chicago_drive": [
+      "-Oz"
+    ],
+    "drum808": [
+      "-fno-unroll-loops"
+    ],
+    "drum909": [
+      "-Os",
+      "-fno-jump-tables"
+    ],
+    "original_chicago_backend": [
+      "-Oz"
+    ],
+    "breaks": [
+      "-Oz"
+    ],
+    "master": [
+      "-fno-jump-tables"
+    ],
+    "s1u": [
+      "-fno-jump-tables"
+    ],
+    "s1c": [
+      "-Oz"
+    ]
+  }
+}

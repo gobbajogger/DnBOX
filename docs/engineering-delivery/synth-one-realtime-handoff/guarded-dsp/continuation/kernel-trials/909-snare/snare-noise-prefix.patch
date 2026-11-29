@@ -1,0 +1,72 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -980,6 +980,39 @@
+ }
+ #endif
+ 
++/* The snare's noise side is independent until its one additive join.
++ * Render exactly the prefix the original gate would process (including the
++ * sample that turns the gate off), retaining each filter's full state. */
++static __attribute__((noinline)) int d9_snare_noise(d9_bt_t *restrict v,
++        const float *restrict nz, float *restrict y, int m)
++{
++    if (!(v->snappy > 0.0f) || v->noise_gated)
++        return 0;
++    d9_biquad_t hp = v->noise_hpf, lp = v->noise_lpf;
++    const float snappy = v->snappy;
++    int i = 0;
++    do {
++        if (i >= m)
++            break;
++        if (v->noise_hold > 0 && --v->noise_hold == 0)
++            d9_env_exp(&v->noise_env, 0.00001f,
++                       (v->noise_decay > 0.0f ? v->noise_decay : 120.0f) * 0.7f * 0.001f * D9_SR);
++        float env = d9_env_tick(&v->noise_env);
++        if (v->noise_hold <= 0) {
++            env = d9_vca(env);
++            if (env <= 0.0f)
++                v->noise_gated = 1;
++        }
++        y[i] = d9_biquad_tick(&lp, d9_biquad_tick(&hp, nz[i])) * env * snappy * D9_SNAPPY_MIX;
++        ++i;
++    } while (!v->noise_gated);
++    v->noise_hpf.x1 = hp.x1; v->noise_hpf.x2 = hp.x2;
++    v->noise_hpf.y1 = hp.y1; v->noise_hpf.y2 = hp.y2;
++    v->noise_lpf.x1 = lp.x1; v->noise_lpf.x2 = lp.x2;
++    v->noise_lpf.y1 = lp.y1; v->noise_lpf.y2 = lp.y2;
++    return i;
++}
++
+ /* Snare (er99_bt_render, two shells + ENV4 noise). Its click path is pinned
+  * off (attack 0 at every trigger), so it is not computed: 0 either way. */
+ static void d9_render_sd(d9_bt_t *v, const float *nz, const d9_bus_t *bus, int n)
+@@ -1001,6 +1034,7 @@
+         d9_steady_snare_frames += m;
+     }
+ #endif
++    const int noise_count = d9_snare_noise(v, nz, bus->y, m);
+     for (int i = 0; i < m; ++i) {
+ #if DNBOX_DIAG_D9_STEADY_SYNTH
+         if (pitch_ramping) {
+@@ -1026,19 +1060,8 @@
+         o *= inv_mix;
+         float y = d9_shape_v(&v->shape, o, v->crush_st) * amp;
+ 
+-        if (v->snappy > 0.0f && !v->noise_gated) {
+-            if (v->noise_hold > 0 && --v->noise_hold == 0)
+-                d9_env_exp(&v->noise_env, 0.00001f,
+-                           (v->noise_decay > 0.0f ? v->noise_decay : 120.0f) * 0.7f * 0.001f * D9_SR);
+-            float env = d9_env_tick(&v->noise_env);
+-            if (v->noise_hold <= 0) {
+-                env = d9_vca(env);
+-                if (env <= 0.0f)
+-                    v->noise_gated = 1;
+-            }
+-            y += d9_biquad_tick(&v->noise_lpf, d9_biquad_tick(&v->noise_hpf, nz[i])) * env * v->snappy
+-               * D9_SNAPPY_MIX;
+-        }
++        if (i < noise_count)
++            y += bus->y[i];
+         bus->y[i] = y * v->out_gain;
+     }
+     d9_emit_block(bus, m);

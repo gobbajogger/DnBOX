@@ -1,0 +1,1 @@
+C3 full Pro snare noise staging: 15199 vs 14984 us, 116 XRUN /115 same-bank repeats unchanged. Host full engine exact 23280 spans at each level. Relocation-safe indirect absolute variant only; RAMHOT closure linker rejects. Passive traces directional only (different PCM after 6.4s). Reject.

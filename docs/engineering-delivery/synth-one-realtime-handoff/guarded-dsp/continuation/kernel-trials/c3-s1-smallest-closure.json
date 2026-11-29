@@ -1,0 +1,21 @@
+{
+  "code_bytes": 20188,
+  "reserved": 20352,
+  "inside_direct_transfers": 517,
+  "outside_or_unknown": [
+    "200149e:    82 ea 17 e9       \tcall 381486 <pole : 205e6d0 >",
+    "20014e2:    82 ea f5 e8       \tcall 381418 <pole : 205e6d0 >",
+    "2001514:    82 ea ec e8       \tcall 381400 <release_env : 205e6f0 >",
+    "2001524:    82 ea e4 e8       \tcall 381384 <release_env : 205e6f0 >",
+    "20015c8:    82 ea ca fa       \tcall 390548 <prepared_pulse_saw : 2060b60 >",
+    "20015d8:    82 ea c2 fa       \tcall 390532 <prepared_pulse_saw : 2060b60 >",
+    "20016ce:    82 ea 22 e8       \tcall 380996 <ph_inc_bounded : 205e716 >",
+    "2001788:    82 ea c5 e7       \tcall 380810 <ph_inc_bounded : 205e716 >",
+    "2001794:    82 ea bf e7       \tcall 380798 <ph_inc_bounded : 205e716 >",
+    "20017c2:    82 ea a8 e7       \tcall 380752 <ph_inc_bounded : 205e716 >",
+    "20017d0:    82 ea a1 e7       \tcall 380738 <ph_inc_bounded : 205e716 >",
+    "2001928:    82 ea f5 e6       \tcall 380394 <ph_inc_bounded : 205e716 >",
+    "200192e:    82 ea cb e7       \tcall 380822 <ph_inc : 205e8c8 >",
+    "2001bc4:    82 ea a7 e5       \tcall 379726 <ph_inc_bounded : 205e716 >"
+  ]
+}
