@@ -1220,7 +1220,7 @@ void s1c_attach(s1c *s, void *rvb, uint16_t *wbuf, uint8_t *pool, int pool_bytes
 #endif
 
 #define DNBOX_S1_ROOM_MONO_INPUT 1
-/* Experimental second-core assist, restricted to stable six-voice spans. */
+/* Experimental second-core assist for stable polyphonic spans. */
 #if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
 #include "../../app/plat.h"
 #if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE && !S1C_HFR
@@ -1308,7 +1308,8 @@ static int split_eligible(const s1c *s,float c1,float c2)
         return 0;
     unsigned active=0;
     for (unsigned j=0;j<S1C_VOICES;j++) {
-        if(s->v[j].stage==1 && s->v[j].root>=0) ++active;
+        /* Release voices stay live until the block-entry cleanup. */
+        if((s->v[j].stage==1 || s->v[j].stage==2) && s->v[j].root>=0) ++active;
         else if(s->v[j].stage || s->v[j].root>=0) return 0;
     }
     if(active<3) return 0;
