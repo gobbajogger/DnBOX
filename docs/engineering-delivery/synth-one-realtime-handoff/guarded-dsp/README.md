@@ -91,17 +91,18 @@ profile=$src/build/dual-island-wide2-elite
 elf=$profile/smk37-elite/x0x.elf
 python3 "$d/audit-prepared.py" "$elf"
 python3 "$d/audit-island.py" "$elf" wide
-sh "$fixture/build-project-builder.sh" "$src"
-sh "$d/build-layouts.sh" "$src" "$d/flags.txt"
+sh "$fixture/build-project-builder.sh" "$src" "$out/serializer-layout.bin"
+sh "$d/build-layouts.sh" "$src" "$d/flags.txt" "$out/native-layouts"
 python3 "$fixture/stage.py" "$src" elite "$out/held-stage" --build "$profile" --six-held
 python3 "$fixture/stage.py" "$src" elite "$out/live-stage" --build "$profile"
 python3 "$fixture/replay.py" "$src" "$FM1_LIVE" "$elf" "$out/held-stage" "$out/held" \
-  --layout "$fixture/target-layout.bin" --offsets 0 --dma-witness --diagnostic-full-tail
+  --layout "$out/native-layouts/target-layout.bin" --offsets 0 --dma-witness --diagnostic-full-tail
 python3 "$fixture/replay-live-arp.py" "$src" "$FM1_LIVE" "$elf" "$out/live-stage" "$out/live" \
-  --layout "$fixture/target-layout.bin" --offsets 0 --dma-witness --diagnostic-full-tail
+  --layout "$out/native-layouts/target-layout.bin" \
+  --live-arp-layout "$out/native-layouts/live-arp-layout.bin" --offsets 0 --dma-witness --diagnostic-full-tail
 ```
 
-Each known-failing diagnostic writes `report.json` and exits 1. The live runner also accepts `--duration-ms 24000` for sustained playback. [window-score.py](window-score.py) verifies the raw witness and reports failed edges inside the specified wall-clock interval. The equivalent Pro model directory ends in `smk37`, under `build/dual-island-wide2-pro`. The [flash control generator](make-flash-control.py) takes the patched source, native Elite model directory, and an unused output directory. It verifies the original package byte for byte before changing the single operand. Stage that output via `--model-build`.
+Each known-failing diagnostic writes `report.json` and exits 1. The live runner records both layout SHA-256 digests and also accepts `--duration-ms 24000` for sustained playback. Give each replay its own layout directory; the fixture copy is a compatibility default for older live commands. [window-score.py](window-score.py) verifies the raw witness and reports failed edges inside the specified wall-clock interval. The equivalent Pro model directory ends in `smk37`, under `build/dual-island-wide2-pro`. The [flash control generator](make-flash-control.py) takes the patched source, native Elite model directory, and an unused output directory. It verifies the original package byte for byte before changing the single operand. Stage that output via `--model-build`.
 
 After generating the native drum tables, run the 17,092 B variant's [exhaustive IMA oracle](test-ima.c) from its patched source root. The extended relocation check takes `stock909` as its second argument for this variant.
 

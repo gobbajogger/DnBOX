@@ -11,11 +11,15 @@ import sys
 
 from dma_score import score_dma_trace
 
+here = Path(__file__).resolve().parent
+
 parser = argparse.ArgumentParser(description=__doc__)
 for name in ("source", "emulator", "elf", "stage", "output"):
     parser.add_argument(name, type=lambda path: Path(path).resolve())
 parser.add_argument("--offsets", type=int, nargs="+", default=list(range(6)))
 parser.add_argument("--layout", type=Path, required=True, help="PI32 layout probe built from the matching source")
+parser.add_argument("--live-arp-layout", type=Path, default=here / "live-arp-layout.bin",
+                    help="matching live ARP layout probe (default: fixture/live-arp-layout.bin)")
 parser.add_argument("--rescore", action="store_true", help="read the artifacts of an existing run")
 parser.add_argument("--dma-witness", action="store_true", help="require independent DMA refill evidence")
 parser.add_argument("--diagnostic-full-tail", action="store_true",
@@ -30,7 +34,6 @@ assert len(set(args.offsets)) == len(args.offsets)
 sys.path.insert(0, str(args.source / "experiments/sound-hardware-v1/selected-native"))
 from run import measure
 
-here = Path(__file__).resolve().parent
 scene = here.parent / "direct-dma-startup/heavy.keys"
 digest = lambda data: hashlib.sha256(data).hexdigest()
 assert digest(scene.read_bytes()) == "d08718b1521119b252b5cca0c5e1db6981ea25a5a0b31b6ead60dceccb3f6271"
@@ -56,13 +59,23 @@ for line in subprocess.check_output(["nm", "-S", args.elf], text=True).splitline
         names[fields[-1]] = (int(fields[0], 16) - 0x1c00000, int(fields[1], 16))
     elif len(fields) == 3:
         names[fields[-1]] = (int(fields[0], 16) - 0x1c00000, None)
+# Read each input once; all offsets in this report refer to these exact bytes.
+target_layout = args.layout.read_bytes()
+live_arp_layout = args.live_arp_layout.read_bytes()
+if len(target_layout) != struct.calcsize("<17I") or len(live_arp_layout) != struct.calcsize("<5I"):
+    parser.error("unexpected native layout size")
 (part_size, kind, status, arp, number, parameters, voices, pool,
  gate, root, stage, voice_size, voice_count,
  room_on_id, room_mix_id, delay_on_id, delay_mix_id) = struct.unpack(
-    "<17I", args.layout.read_bytes()
+    "<17I", target_layout
 )
 owner_a, owners_size = names["original_bass"]
-assert owners_size == 2 * part_size, (owners_size, part_size)
+if owners_size != 2 * part_size:
+    parser.error("target layout owner size does not match ELF")
+source_bytes, arp_nheld, arp_fired, arp_count, count_size = struct.unpack("<5I", live_arp_layout)
+if (source_bytes != part_size or count_size not in (1, 2, 4)
+        or max(arp_nheld + 1, arp_fired + 1, arp_count + count_size) > part_size):
+    parser.error("live ARP layout does not match target owner")
 s1_address = owner_a + owner_index * part_size
 if args.dma_witness:
     abuf_offset, abuf_bytes = names["abuf"]
@@ -131,8 +144,6 @@ for offset in args.offsets:
                tail_evidence="runtime" if runtime_tails else "fixed_diagnostic" if fixed_tails else "missing_or_shed",
                full_drum_tails=runtime_tails or fixed_tails)
     part = ram[s1_address:s1_address+part_size]
-    source_bytes, arp_nheld, arp_fired, arp_count, count_size = struct.unpack('<5I', (here / "live-arp-layout.bin").read_bytes())
-    assert source_bytes == part_size
     row.update(live_arp_held=part[arp_nheld], live_arp_has_fired=bool(part[arp_fired]),
                live_arp_active_notes=int.from_bytes(part[arp_count:arp_count+count_size], 'little'))
     usb_events = re.findall(r'\[\s*(\d+) ms\] usb out: ([0-9a-f ]+)\n', (out/'run.log').read_text())
@@ -174,6 +185,7 @@ for offset in args.offsets:
     print(json.dumps(row), flush=True)
     results.append(row)
     report = dict(duration_ms=args.duration_ms, inputs=manifest, emulator_sha256=digest(args.emulator.read_bytes()),
+                  target_layout_sha256=digest(target_layout), live_arp_layout_sha256=digest(live_arp_layout),
                   strict_clock_mhz=360, target_peak_us=10809, dma_witness=args.dma_witness,
                   diagnostic_full_tail=args.diagnostic_full_tail, results=results)
     (args.output / "report.json").write_text(json.dumps(report, indent=2) + "\n")
