@@ -1,0 +1,16 @@
+prefix dense 10649.2 ns/block checksum=60839375
+base dense 13122.2 ns/block checksum=60839375
+prefix tails 11114.1 ns/block checksum=265311695
+base tails 13110.2 ns/block checksum=265311695
+base dense 13909.7 ns/block checksum=60839375
+prefix dense 9993.7 ns/block checksum=60839375
+base tails 13579.4 ns/block checksum=265311695
+prefix tails 10947.5 ns/block checksum=265311695
+prefix dense 10332.6 ns/block checksum=60839375
+base dense 13423.3 ns/block checksum=60839375
+prefix tails 11027.7 ns/block checksum=265311695
+base tails 13188.3 ns/block checksum=265311695
+base dense 13575.2 ns/block checksum=60839375
+prefix dense 10026.6 ns/block checksum=60839375
+base tails 13284.8 ns/block checksum=265311695
+prefix tails 10931.3 ns/block checksum=265311695

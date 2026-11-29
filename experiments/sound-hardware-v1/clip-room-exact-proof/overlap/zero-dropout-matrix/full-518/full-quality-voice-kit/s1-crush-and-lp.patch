@@ -1,0 +1,86 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -306,6 +306,20 @@
+     z[0] = q->b1 * x - q->a1 * y + z[1]; z[1] = q->b2 * x - q->a2 * y;
+     return y;
+ }
++#if DNBOX_S1_LP_EXACT && S1C_DLAA
++/* The low-pass coefficient generator always gives b0 and b2 equal bits. */
++static float bq_run_lp(const s1c_bq *q, float z[2], float x)
++{
++    float bx=q->b0*x;
++    float y=bx+z[0];
++    z[0]=q->b1*x-q->a1*y+z[1];
++    z[1]=bx-q->a2*y;
++    return y;
++}
++#define DNBOX_AA_RUN bq_run_lp
++#else
++#define DNBOX_AA_RUN bq_run
++#endif
+ static float hfr_noise(s1c *s) { s->rnd = s->rnd * 1664525u + 1013904223u; return (float)(int32_t)s->rnd * (1.0f / 2147483648.0f); }
+ static float bq_norm(s1c *s, const s1c_bq *q)   /* 1 / rms of high-passed uniform noise (load time) */
+ {
+@@ -1090,6 +1104,14 @@
+     else for (i = 0; i < S1C_VOICES; i++) if (s->v[i].stage == 2 && s->v[i].amp < 0.01f) voice_clear(&s->v[i]);
+     float c2 = s->port_c2, c1 = 1.0f - c2;
+     param_dirty(s);
++#if DNBOX_S1_FIXED_CRUSH && S1C_FAST && S1C_CSM && S1C_NO_SEQ
++    const float bcsr_now=P(BCSR), bcsr_next=c1*s->t[BCSR]+c2*bcsr_now;
++    const float phmix_now=P(PHMIX), phmix_next=c1*s->t[PHMIX]+c2*phmix_now;
++    const int bcsr_fixed=!memcmp(&bcsr_now,&bcsr_next,sizeof bcsr_now);
++    const int clock_fixed=bcsr_fixed && (int)P(LBC)==0;
++    const int phaser_off=phmix_now==0.0f && !memcmp(&phmix_now,&phmix_next,sizeof phmix_now);
++    float crush_log=0.0f;
++#endif
+ #if DNBOX_S1_SKIP_FIXED && S1C_FAST && S1C_CSM && S1C_NO_SEQ
+     /* Parameters and coefficients do not change within this render call.
+      * Omit only exact binary32 fixed points, including the sign of zero.
+@@ -1336,11 +1358,18 @@
+ #endif
+ 
+         /* bitcrush (sample-and-hold), tremolo */
+-#if S1C_FAST
++#if DNBOX_S1_FIXED_CRUSH && S1C_FAST && S1C_CSM && S1C_NO_SEQ
++        if ((f & 7) == 0 && (f==0 || !clock_fixed))
++#elif S1C_FAST
+         if ((f & 7) == 0)
+ #endif
+         {
++#if DNBOX_S1_FIXED_CRUSH && S1C_FAST && S1C_CSM && S1C_NO_SEQ
++            if(f==0 || !bcsr_fixed) crush_log=log2f(P(BCSR));
++            float bsr=crush_log+4.0f*lfo01(s,P(LBC));
++#else
+             float bsr = log2f(P(BCSR)) + 4.0f * lfo01(s, P(LBC));
++#endif
+             s1u_crush_clock(&s->crush, clampf(exp2f(bsr), 2048.0f, 48000.0f), s->sr);
+         }
+         y = s1u_crush_run(&s->crush, y);
+@@ -1349,6 +1378,9 @@
+         float L, R;
+         s1u_autopan(&s->pan_ph, y, P(PANF), P(PANA), s->sr, &L, &R);
+         /* phaser */
++#if DNBOX_S1_FIXED_CRUSH && S1C_FAST && S1C_CSM && S1C_NO_SEQ
++        if(!phaser_off)
++#endif
+         s1u_phaser_run(&s->ph, &L, &R, P(PHMIX), P(PHRATE), P(PHW), P(PHFB), s->sr);
+ #if !S1C_BUSFX
+         /* ping-pong delay with tracking low-pass on its input */
+@@ -1411,7 +1443,7 @@
+         /* lines run at sr / S1C_DLY_DEC: box-filtered input, linearly interpolated output */
+ #if S1C_DLAA
+         if (s->aa_dd != dd) { s->aa_dd = dd; bq_lp(&s->aa, S1C_DLAA * 0.01f * s->sr / (float)dd, s->sr); }
+-        dL = bq_run(&s->aa, s->zaa[0], dL); dR = bq_run(&s->aa, s->zaa[1], dR);
++        dL = DNBOX_AA_RUN(&s->aa, s->zaa[0], dL); dR = DNBOX_AA_RUN(&s->aa, s->zaa[1], dR);
+ #endif
+         s->da[0] += dL; s->da[1] += dR;
+ #if S1C_HFR
+@@ -1458,7 +1490,7 @@
+         { float u = (float)s->dk / (float)dd;
+           oL = s->d0[0] + (s->d1[0] - s->d0[0]) * u; oRR = s->d0[1] + (s->d1[1] - s->d0[1]) * u; }
+ #if S1C_DLAA
+-        oL = bq_run(&s->aa, s->zaa[2], oL); oRR = bq_run(&s->aa, s->zaa[3], oRR);
++        oL = DNBOX_AA_RUN(&s->aa, s->zaa[2], oL); oRR = DNBOX_AA_RUN(&s->aa, s->zaa[3], oRR);
+ #endif
+ #if S1C_HFR
+         if (s->dk == 0) {    /* one line tick just ran: HF energy through the same comb structure, in energy */

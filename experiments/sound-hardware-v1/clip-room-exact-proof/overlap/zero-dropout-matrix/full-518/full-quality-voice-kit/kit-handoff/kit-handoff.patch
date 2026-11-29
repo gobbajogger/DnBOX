@@ -1,0 +1,167 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -2442,6 +2442,13 @@
+ static uint32_t eng_job_arg;                           /* this stretch's n, 808 mask and window offset */
+ static uint8_t eng_job_solo;
+ static uint8_t eng_c1_waited;                          /* core 0 has called plat_cpu2_wait this stretch */
++#if DNBOX_KIT_HANDOFF
++static drum909_t kit_save_909 POOL;
++static drum808_t kit_save_808 POOL;
++static uint8_t kit_handoff;
++static volatile uint8_t kit_raw_909, kit_raw_808;
++static void kit_commit_ready(void);
++#endif
+ static uint8_t eng_brk_mark;                           /* brk_midi_count before core 1 could add any */
+ #if DNBOX_BREAK_PEER_JOURNAL
+ static struct {
+@@ -2499,6 +2506,39 @@
+     kit_sends(PART_808, left808, n);
+ }
+ 
++#if DNBOX_KIT_HANDOFF
++static void complete_909(unsigned n, uint8_t solo_parts)
++{
++    mix_targets(PART_909, mix_level[PART_909], solo_parts);
++    bfx_shape(PART_909, dry_l, dry_r, rev, dly, 4, (int)n);
++    for (unsigned i=0;i<n;++i)
++        mono[i]=(dry_l[i]+dry_r[i])*0.5f;
++    scale_glide(dry_l,&mix_glide[PART_909][GL_L],n);
++    scale_glide(dry_r,&mix_glide[PART_909][GL_R],n);
++    scale_glide(rev,&mix_glide[PART_909][GL_VREV],n);
++    scale_glide(dly,&mix_glide[PART_909][GL_VDLY],n);
++    kit_sends(PART_909,mono,n);
++}
++
++static void kit_commit_ready(void)
++{
++    unsigned n=eng_job_arg&255u; n=n?n:256u;
++    unsigned o=(eng_job_arg>>20)&255u;
++    if (!kit_handoff) return;
++    if (eng_stage==0u && kit_raw_909) {
++        eng_sync();  /* acquire: private kit render/state publishes before flag */
++        if (kit_raw_909==2u) complete_909(n,eng_job_solo);
++        eng_stage=1;
++    }
++    if (eng_stage==1u && kit_raw_808) {
++        eng_sync();
++        bfx_shape(PART_808,t0+o,tr+o,t1,t2,4,(int)n);
++        mix_808(t0+o,tr+o,n,eng_job_solo);
++        eng_stage=2;
++    }
++}
++#endif
++
+ /* wait for a stage. Core 1 spins (core 0 never stops). Core 0: 0 = reached, 1 = core 1
+  * will not reach it (it failed, or on the host it runs lazily): run its jobs here. */
+ static int stage_wait(uint32_t s, int core)
+@@ -2518,6 +2558,9 @@
+     t0 = plat_ticks24();
+     for (;;) {
+         eng_sync();
++#if DNBOX_KIT_HANDOFF
++        if (s <= 2u && eng_stage < s) kit_commit_ready();
++#endif
+         if (eng_stage >= s)
+             return 0;
+         if (plat_cpu2_busy() <= 0 || plat_ticks24() - t0 > 24000u * 24u) {
+@@ -2582,6 +2625,9 @@
+ #if DNBOX_S1_LAZY_PEER && DNBOX_S1_WORK_SPLIT && X0X_S1C
+ static int bass_b_claim_peer(void)
+ {
++#if DNBOX_KIT_HANDOFF
++    if (eng_stage<2u) kit_commit_ready();
++#endif
+     if (eng_stage < 2u || eng_c1_next != JB_N || !eng_808_body || plat_cpu2_busy() != 0)
+         return 0;
+     if (plat_cpu2_wait() != 0)
+@@ -2670,6 +2716,9 @@
+             drum909_pan_settle(&d909);                    /* silent: pans move at once, no glide */
+         } else {
+             drum909_render_st_masked(&d909, dry_l, dry_r, rev, dly, (int)n, smc_audible_drums(solo, PART_909));
++#if DNBOX_KIT_HANDOFF
++            if (!(core && kit_handoff)) complete_909(n,solo_parts);
++#else
+             mix_targets(PART_909, mix_level[PART_909], solo_parts);
+             bfx_shape(PART_909, dry_l, dry_r, rev, dly, 4, (int)n);
+             for (i = 0; i < n; i++)                       /* kit send: filtered sides, still centred */
+@@ -2679,7 +2728,14 @@
+             scale_glide(rev, &mix_glide[PART_909][GL_VREV], n);
+             scale_glide(dly, &mix_glide[PART_909][GL_VDLY], n);
+             kit_sends(PART_909, mono, n);
++#endif
++        }
++#if DNBOX_KIT_HANDOFF
++        if (core && kit_handoff) {
++            eng_sync(); kit_raw_909=active?2u:1u; eng_sync();
++            return 1;
+         }
++#endif
+         if (!core)
+             PROF_ADD(PR_909, p9);
+         eng_sync();
+@@ -2695,6 +2751,12 @@
+                     return 0;
+                 drum808_render_st_lanes(&d808, left808, right808, t1, t2, (int)n,
+                     (uint16_t)(arg >> 9 & 0x7FFu), D8_LANES_MID | D8_LANES_METAL);
++#if DNBOX_KIT_HANDOFF
++                if (core && kit_handoff) {
++                    eng_sync(); kit_raw_808=1u; eng_sync();
++                    return 1;
++                }
++#endif
+                 bfx_shape(PART_808, left808, right808, t1, t2, 4, (int)n);
+             } else if (eng_808_split) {
+                 /* If A renders on core 1, its mix must finish before that core
+@@ -2897,10 +2959,28 @@
+         (void)plat_cpu2_wait();
+     }
+     eng_sync();
++#if DNBOX_KIT_HANDOFF
++    kit_commit_ready();
++#endif
+     for (j = eng_c1_next; j < JB_N && eng_stage < s; j++) {
+         if (!(eng_c1_mask & (1u << j)))
+             continue;
+         eng_c1_next = (uint8_t)j;
++#if DNBOX_KIT_HANDOFF
++        if (kit_handoff && j <= JB_808) {
++            /* Failure can occur after raw seal but before eng_c1_next moves.
++             * A sealed job was committed above and must never rerender. */
++            if (eng_stage > (unsigned)j) { eng_c1_next=(uint8_t)(j+1); continue; }
++            if (j == JB_909) memcpy(&d909,&kit_save_909,sizeof d909);
++            else {
++                /* Unsealed peer work may also have damaged the prefix
++                 * sample planes. Recreate all four planes from before BD/SD
++                 * after the peer is held, not from partially mixed data. */
++                memcpy(&d808,&kit_save_808,sizeof d808);
++                eng_808_body=0; d808_body_run();
++            }
++        }
++#endif
+         if (j == JB_BRK) {
+ #if DNBOX_BREAK_PEER_JOURNAL
+             if (eng_brk_saved) {
+@@ -3062,9 +3142,23 @@
+         eng_808_split = 2u;  /* the planner put two active kits on core 1 */
+ #endif
+     eng_808_body = (uint8_t)!eng_808_split;
++#if DNBOX_KIT_HANDOFF
++    kit_handoff=0; kit_raw_909=kit_raw_808=0;
++#ifndef X0X_HOST
++    kit_handoff=(eng_808_split==2u &&
++        !(m & ((1u<<JB_A)|(1u<<JB_B))) && n >= 64);
++    if (kit_handoff) {
++        memcpy(&kit_save_909,&d909,sizeof d909);
++        memcpy(&kit_save_808,&d808,sizeof d808);
++    }
++#endif
++#endif
+     eng_sync();
+     if (m && !plat_cpu2_run(core2_jobs, 0u)) {
+         eng_c1_mask = 0;                              /* one core: all of it here */
++#if DNBOX_KIT_HANDOFF
++        kit_handoff=0;
++#endif
+         eng_808_split = 0;
+         eng_808_body = 1;
+     }

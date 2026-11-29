@@ -1,0 +1,47 @@
+--- a/firmware/src/dsp/drum808.c
++++ b/firmware/src/dsp/drum808.c
+@@ -2359,20 +2359,38 @@
+ 
+ /* Run one voice for up to m samples into buf; stops where 8W8 would stop calling
+  * it (the voice went inactive). Returns the samples written. */
++/* The output scratch is disjoint from the owned voice. Narrow each
++ * recurrence's alias set to its actual typed owner, without copying the
++ * voice or skipping any tail/guard transitions. */
++#define D8_BODY_SPAN(name, type) \
++static __attribute__((noinline)) int name##_span(type *restrict v, float *restrict buf, int m) \
++{ \
++    int i; \
++    for (i = 0; i < m && v->active; ++i) buf[i] = name##_tick(v); \
++    return i; \
++}
++D8_BODY_SPAN(bd, d8_bd_t)
++D8_BODY_SPAN(sd, d8_sd_t)
++D8_BODY_SPAN(tom, d8_tom_t)
++D8_BODY_SPAN(rs, d8_rim_t)
++D8_BODY_SPAN(cl, d8_clave_t)
++D8_BODY_SPAN(ma, d8_ma_t)
++#undef D8_BODY_SPAN
++
+ static __attribute__((noinline)) int voice_run(drum808_t *d, int l, float *buf, int m, const float *bus, const float *pair)
+ {
+     int i;
+     switch (l) {
+-    case L_BD: for (i = 0; i < m && d->bd.active; i++) buf[i] = bd_tick(&d->bd); break;
+-    case L_SD: for (i = 0; i < m && d->sd.active; i++) buf[i] = sd_tick(&d->sd); break;
++    case L_BD: i = bd_span(&d->bd, buf, m); break;
++    case L_SD: i = sd_span(&d->sd, buf, m); break;
+     case L_T0: case L_T1: case L_T2: {
+         d8_tom_t *t = &d->tom[l - L_T0];
+-        for (i = 0; i < m && t->active; i++) buf[i] = tom_tick(t);
++        i = tom_span(t, buf, m);
+         break;
+     }
+-    case L_RS: for (i = 0; i < m && d->rs.active; i++) buf[i] = rs_tick(&d->rs); break;
+-    case L_CL: for (i = 0; i < m && d->cl.active; i++) buf[i] = cl_tick(&d->cl); break;
+-    case L_MA: for (i = 0; i < m && d->ma.active; i++) buf[i] = ma_tick(&d->ma); break;
++    case L_RS: i = rs_span(&d->rs, buf, m); break;
++    case L_CL: i = cl_span(&d->cl, buf, m); break;
++    case L_MA: i = ma_span(&d->ma, buf, m); break;
+     case L_CP: i = cp_run(&d->cp, buf, m); break;
+     case L_CB: i = cb_run(&d->cb, buf, pair, m); break;
+     case L_CH: i = hat_run(&d->ch, buf, bus, m); break;

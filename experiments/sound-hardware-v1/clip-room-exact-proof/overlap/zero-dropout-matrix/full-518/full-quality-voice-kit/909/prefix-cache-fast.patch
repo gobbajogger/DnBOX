@@ -1,0 +1,117 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -11,6 +11,33 @@
+ #include "ima_adpcm.h"
+ #include "../x0x_cold.h"          /* X0X_COLD: init/set/get are boot/UI/MIDI — not d9_render */
+ 
++/* Build once before audio starts. CH and OH share the immutable HH prefix.
++ * Keep a byte of IMA index per sample so a cached seek preserves decoder state
++ * including at the end of the prefix and after pitch/transport changes. */
++#include "../app/plat.h"
++enum { D9_HH_CACHED = 4096, D9_CYM_CACHED = 1024 };
++static struct {
++    int16_t pcm[D9_HH_CACHED + 2 * D9_CYM_CACHED];
++    uint8_t idx[D9_HH_CACHED + 2 * D9_CYM_CACHED];
++} d9_prefix X0X_POOL;
++static int d9_prefix_ready;
++
++X0X_COLD static void d9_prefix_init(void)
++{
++    if (d9_prefix_ready) return;
++    const uint8_t *const src[] = { x0x_smp_hh, x0x_smp_ride, x0x_smp_crash };
++    const int offsets[] = { 0, D9_HH_CACHED, D9_HH_CACHED + D9_CYM_CACHED };
++    for (int k = 0; k < 3; ++k) {
++        int32_t pred = 0, idx = 0;
++        const int count = k == 0 ? D9_HH_CACHED : D9_CYM_CACHED;
++        for (int i = 0; i < count; ++i) {
++            d9_prefix.pcm[offsets[k] + i] = (int16_t)ima_decode(src[k], (uint32_t)i, &pred, &idx);
++            d9_prefix.idx[offsets[k] + i] = (uint8_t)idx;
++        }
++    }
++    d9_prefix_ready = 1;
++}
++
+ #define D9_VCA_VT 0.0002f
+ #define D9_VCA_NORM (1.0f / (1.0f - D9_VCA_VT))
+ 
+@@ -468,6 +495,7 @@
+ /* Boot only (engine_init). d9_render and drum909_trigger stay -O2. */
+ X0X_COLD void drum909_init(drum909_t *d)
+ {
++    d9_prefix_init();
+     uint8_t *p = (uint8_t *)d;
+     for (unsigned i = 0; i < sizeof(*d); ++i)
+         p[i] = 0;
+@@ -985,9 +1013,58 @@
+     const float pre = 1.0f + s->drive * 0.5f;
+     const uint8_t *adpcm = s->adpcm;
+     const uint32_t len = s->len;
++    unsigned cache_limit = 0, cache_offset = 0;
++    if (adpcm == x0x_smp_hh) cache_limit = D9_HH_CACHED;
++    else if (adpcm == x0x_smp_ride) {
++        cache_limit = D9_CYM_CACHED; cache_offset = D9_HH_CACHED;
++    } else if (adpcm == x0x_smp_crash) {
++        cache_limit = D9_CYM_CACHED; cache_offset = D9_HH_CACHED + D9_CYM_CACHED;
++    }
++    const int16_t *const pcm = d9_prefix.pcm + cache_offset;
++    const uint8_t *const ci = d9_prefix.idx + cache_offset;
+     uint32_t pos = s->pos, frac = s->frac, dk = s->dk;
+     int32_t pred = s->pred, idx = s->idx, h0 = s->h0, h1 = s->h1;
+     const uint32_t inc = s->inc, incf = s->incf;
++    /* Stay in the cached interior for the whole block. The upper bound
++     * assumes each fractional step carries, so false positives are impossible. */
++    const uint32_t stride_limit = inc + (incf != 0u);
++    if (m > 0 && cache_limit > 1u &&
++        pos + (uint32_t)(m - 1) * stride_limit < cache_limit - 1u) {
++        uint32_t last_pos = pos;
++#define D9_PREFIX_CORE \
++        last_pos = pos; \
++        const float a = (float)pcm[pos] * (1.0f / 32768.0f); \
++        const float b = (float)pcm[pos + 1u] * (1.0f / 32768.0f); \
++        const float fr = (float)frac * (1.0f / 4294967296.0f); \
++        float v = a + (b - a) * fr; \
++        const uint32_t f2 = frac + incf; \
++        pos += inc + (f2 < frac); \
++        frac = f2; \
++        v *= d9_env_tick(&s->out);
++        if (!drive) {
++            for (int i = 0; i < m; ++i) { D9_PREFIX_CORE; bus->y[i] = v; }
++        } else if (s->shape.type == 0) {
++            const float k = s->shape.k, g = s->shape.g;
++            for (int i = 0; i < m; ++i) {
++                D9_PREFIX_CORE;
++                bus->y[i] = d9_tanh_inline(k * (v * pre)) * g;
++            }
++        } else {
++            for (int i = 0; i < m; ++i) {
++                D9_PREFIX_CORE;
++                bus->y[i] = d9_shape_other(&s->shape, v * pre, s->crush_st);
++            }
++        }
++#undef D9_PREFIX_CORE
++        s->pos = pos;
++        s->frac = frac;
++        s->dk = last_pos + 2u;
++        s->h0 = pcm[last_pos];
++        s->h1 = s->pred = pcm[last_pos + 1u];
++        s->idx = ci[last_pos + 1u];
++        d9_emit_block(bus, m);
++        return;
++    }
+     /* Decode forward to sample pos+1 (to the last sample at the end): the same
+      * values as a fully decoded buffer. pos only goes up, so each sample is
+      * decoded once (up to 4 a sample at pitch x4). Drive and the shape type
+@@ -996,6 +1073,13 @@
+         float v = 0.0f; \
+         if (pos < len) { \
+             const uint32_t need = pos + 2 < len ? pos + 2 : len; \
++            if (dk < cache_limit && dk < need) { \
++                const uint32_t end = need < cache_limit ? need : cache_limit; \
++                h0 = end > 1u ? pcm[end - 2u] : h1; \
++                h1 = pred = pcm[end - 1u]; \
++                idx = ci[end - 1u]; \
++                dk = end; \
++            } \
+             while (dk < need) { \
+                 h0 = h1; \
+                 h1 = ima_decode(adpcm, dk++, &pred, &idx); \

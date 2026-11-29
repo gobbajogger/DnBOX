@@ -1,0 +1,737 @@
+[
+  {
+    "all_parts_state_witness": true,
+    "bench_pkg": "cd416bc3265a6f7b4ee39cf02969300bfcfc98748be63592dc104bef63d82607",
+    "break_voice": {
+      "decoder_index": 4,
+      "length": 88200,
+      "on": 1,
+      "running": 1,
+      "samples": [
+        1139.0,
+        1129.0
+      ],
+      "source_position": 23888,
+      "st_trigs": 11,
+      "trigger_count": 11
+    },
+    "chicago": {
+      "control_updates": 1048,
+      "held": {
+        "60": 0,
+        "63": 1,
+        "66": 0
+      },
+      "raw_note": 63,
+      "sample_counter": 27150
+    },
+    "delay": [
+      0.04528594762086868,
+      0.24719727039337158
+    ],
+    "elf": "5ce0d72232d54332c1c2627ead49ab9ba7267ec254c721e2c66e90a8622e3c0e",
+    "factory": 518,
+    "fd": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+    "fits": {
+      "XIP free": 1552,
+      "app_ram": 97060,
+      "pool margin": 27124
+    },
+    "frames": 352941,
+    "gates": [
+      [
+        48,
+        1
+      ],
+      [
+        52,
+        1
+      ],
+      [
+        55,
+        1
+      ],
+      [
+        59,
+        1
+      ],
+      [
+        62,
+        1
+      ],
+      [
+        65,
+        1
+      ]
+    ],
+    "halves": 443,
+    "in_render": 1,
+    "kinds": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "late": 172,
+    "load_guard_terminal_le": {},
+    "name": "unmodified no-shedding control",
+    "nor": "3c06d081ed91a4f3f7d3a87cb4b48a989a3527991abb631b45e23ffe15e9269f",
+    "pcm_sha256": "2e2c2d7b458d27472929c495c1f52833495eda694b30880a9c10d342ec82421f",
+    "peak_us": 20784,
+    "pkg": "d69c8c65ba99edd5279d6daf06964f306615e2f9c8083b16d6beb7e868e39afc",
+    "post_note_kit_rows": [
+      11,
+      11
+    ],
+    "room": [
+      -0.1486491709947586,
+      0.19906337559223175
+    ],
+    "stale_frames": 87552,
+    "stale_spans": 171,
+    "targets": {
+      "ARP": 0.0,
+      "DLMIX": 0.36250001192092896,
+      "DLON": 1.0,
+      "RVMIX": 0.5,
+      "RVON": 1.0
+    },
+    "timing_pass": false,
+    "wet_state_witness": true,
+    "xruns": 172
+  },
+  {
+    "all_parts_state_witness": true,
+    "bench_pkg": "7f58dfd92f7563040889ea6c4926fef60fad07d2fb6e5313f39ba7f99992374a",
+    "break_voice": {
+      "decoder_index": 0,
+      "length": 88200,
+      "on": 1,
+      "running": 1,
+      "samples": [
+        -1669.0,
+        -1673.0
+      ],
+      "source_position": 23267,
+      "st_trigs": 11,
+      "trigger_count": 11
+    },
+    "chicago": {
+      "control_updates": 1039,
+      "held": {
+        "60": 0,
+        "63": 1,
+        "66": 0
+      },
+      "raw_note": 63,
+      "sample_counter": 12810
+    },
+    "delay": [
+      0.045034341514110565,
+      0.23784594237804413
+    ],
+    "elf": "13f35ab9d06a6389c7cfd13d9d7acadc408613ac67b3a082cfd576937946ea04",
+    "factory": 518,
+    "fd": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+    "fits": {
+      "XIP free": 1568,
+      "app_ram": 97060,
+      "pool margin": 27124
+    },
+    "frames": 352941,
+    "gates": [
+      [
+        48,
+        1
+      ],
+      [
+        52,
+        1
+      ],
+      [
+        55,
+        1
+      ],
+      [
+        59,
+        1
+      ],
+      [
+        62,
+        1
+      ],
+      [
+        65,
+        1
+      ]
+    ],
+    "halves": 444,
+    "in_render": 1,
+    "kinds": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "late": 171,
+    "load_guard_terminal_le": {},
+    "name": "typed 808 bodies",
+    "nor": "60deea76df7b902e14bf0d5371d878dfe4ac3718cc512a7e205aa5cac4accada",
+    "pcm_sha256": "9fc6ced8a2c3fb4d15ba801ef65b9cae5b4a146d8e5ce229e13c04252460661d",
+    "peak_us": 20902,
+    "pkg": "9e481213984aa1a6c4299755a4aaf983f56b813200fa87bd215dfa65c9e80c5c",
+    "post_note_kit_rows": [
+      11,
+      11
+    ],
+    "room": [
+      -0.42478978633880615,
+      0.520057737827301
+    ],
+    "stale_frames": 87040,
+    "stale_spans": 170,
+    "targets": {
+      "ARP": 0.0,
+      "DLMIX": 0.36250001192092896,
+      "DLON": 1.0,
+      "RVMIX": 0.5,
+      "RVON": 1.0
+    },
+    "timing_pass": false,
+    "wet_state_witness": true,
+    "xruns": 171
+  },
+  {
+    "all_parts_state_witness": true,
+    "bench_pkg": "3bab9075b08f84b864e2630d2183fee1fdc8cfb0f5ea089bdc55d36bea5b71af",
+    "break_voice": {
+      "decoder_index": 4,
+      "length": 88200,
+      "on": 1,
+      "running": 1,
+      "samples": [
+        -272.0,
+        -262.0
+      ],
+      "source_position": 23534,
+      "st_trigs": 11,
+      "trigger_count": 11
+    },
+    "chicago": {
+      "control_updates": 1043,
+      "held": {
+        "60": 0,
+        "63": 1,
+        "66": 0
+      },
+      "raw_note": 63,
+      "sample_counter": 13050
+    },
+    "delay": [
+      0.1385296881198883,
+      0.06793377548456192
+    ],
+    "elf": "0a5d722e23a7dcc2aa3a9e13508c803a5e7ba200416d05314c0101ddb3ddc5da",
+    "factory": 518,
+    "fd": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+    "fits": {
+      "XIP free": 1096,
+      "app_ram": 97068,
+      "pool margin": 8692
+    },
+    "frames": 352941,
+    "gates": [
+      [
+        48,
+        1
+      ],
+      [
+        52,
+        1
+      ],
+      [
+        55,
+        1
+      ],
+      [
+        59,
+        1
+      ],
+      [
+        62,
+        1
+      ],
+      [
+        65,
+        1
+      ]
+    ],
+    "halves": 443,
+    "in_render": 1,
+    "kinds": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "late": 171,
+    "load_guard_terminal_le": {},
+    "name": "909 cymbal prefix",
+    "nor": "64a4148f97e6fffb0b7e06113d511b6342c53e1b35d031134d6196a6fae1e9a5",
+    "pcm_sha256": "4d56de0bc2b73f082b862982ce46569afca8284cc235d4beee05d91901d3c096",
+    "peak_us": 20818,
+    "pkg": "8b13bcdac63d9ebcd69da31aaa4330fc06439ae89fb00e85b1e5bd295336aa07",
+    "post_note_kit_rows": [
+      11,
+      11
+    ],
+    "room": [
+      0.02837155945599079,
+      -0.26768097281455994
+    ],
+    "stale_frames": 87552,
+    "stale_spans": 171,
+    "targets": {
+      "ARP": 0.0,
+      "DLMIX": 0.36250001192092896,
+      "DLON": 1.0,
+      "RVMIX": 0.5,
+      "RVON": 1.0
+    },
+    "timing_pass": false,
+    "wet_state_witness": true,
+    "xruns": 171
+  },
+  {
+    "all_parts_state_witness": true,
+    "bench_pkg": "0e902c6c025d5eac297efedea0a28d40a8b7158ff4b009b50e7cc0a79ddc5509",
+    "break_voice": {
+      "decoder_index": 0,
+      "length": 88200,
+      "on": 1,
+      "running": 1,
+      "samples": [
+        -1669.0,
+        -1673.0
+      ],
+      "source_position": 23267,
+      "st_trigs": 11,
+      "trigger_count": 11
+    },
+    "chicago": {
+      "control_updates": 1039,
+      "held": {
+        "60": 0,
+        "63": 1,
+        "66": 0
+      },
+      "raw_note": 63,
+      "sample_counter": 12810
+    },
+    "delay": [
+      0.045034341514110565,
+      0.23784594237804413
+    ],
+    "elf": "4eee8175498c19454b96a88c9c4205b7e0aade90e938cf0ef463bf36bcbc8823",
+    "factory": 518,
+    "fd": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+    "fits": {
+      "XIP free": 344,
+      "app_ram": 97068,
+      "pool margin": 8692
+    },
+    "frames": 352941,
+    "gates": [
+      [
+        48,
+        1
+      ],
+      [
+        52,
+        1
+      ],
+      [
+        55,
+        1
+      ],
+      [
+        59,
+        1
+      ],
+      [
+        62,
+        1
+      ],
+      [
+        65,
+        1
+      ]
+    ],
+    "halves": 444,
+    "in_render": 1,
+    "kinds": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "late": 171,
+    "load_guard_terminal_le": {},
+    "name": "909 direct prefix span",
+    "nor": "2ae74a5766b530c290f652d0dab0d00791944543475bef0a65a3bdbdddb61a7a",
+    "pcm_sha256": "320119c76cc274c2dc568844295c73af9e9ade35c4aed492148e3291e908bec2",
+    "peak_us": 20911,
+    "pkg": "0d7cb3bc28d87d675710dea57183709282f62487158e1e428779aff27d42d69a",
+    "post_note_kit_rows": [
+      11,
+      11
+    ],
+    "room": [
+      0.07750686258077621,
+      -0.22374750673770905
+    ],
+    "stale_frames": 87040,
+    "stale_spans": 170,
+    "targets": {
+      "ARP": 0.0,
+      "DLMIX": 0.36250001192092896,
+      "DLON": 1.0,
+      "RVMIX": 0.5,
+      "RVON": 1.0
+    },
+    "timing_pass": false,
+    "wet_state_witness": true,
+    "xruns": 171
+  },
+  {
+    "all_parts_state_witness": true,
+    "bench_pkg": "fea12964fbfd051919aefc489ebb8731bf08a394bf2c36f0f16bccf795814740",
+    "break_voice": {
+      "decoder_index": 0,
+      "length": 88200,
+      "on": 1,
+      "running": 1,
+      "samples": [
+        1577.0,
+        1576.0
+      ],
+      "source_position": 23800,
+      "st_trigs": 11,
+      "trigger_count": 11
+    },
+    "chicago": {
+      "control_updates": 1043,
+      "held": {
+        "60": 0,
+        "63": 1,
+        "66": 0
+      },
+      "raw_note": 63,
+      "sample_counter": 13050
+    },
+    "delay": [
+      0.04567211866378784,
+      0.10684811323881149
+    ],
+    "elf": "9d3dc6e53843c19c86e0bc701c743c192d77732f42928ff54597b4f1edefec7e",
+    "factory": 518,
+    "fd": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+    "fits": {
+      "XIP free": 1136,
+      "app_ram": 97060,
+      "pool margin": 19900
+    },
+    "frames": 352941,
+    "gates": [
+      [
+        48,
+        1
+      ],
+      [
+        52,
+        1
+      ],
+      [
+        55,
+        1
+      ],
+      [
+        59,
+        1
+      ],
+      [
+        62,
+        1
+      ],
+      [
+        65,
+        1
+      ]
+    ],
+    "halves": 443,
+    "in_render": 1,
+    "kinds": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "late": 171,
+    "load_guard_terminal_le": {},
+    "name": "Chicago predecoded table metadata",
+    "nor": "49be825741a7112dadc0f7d216dfc7975031d331141277f6c1634fe32d05e73e",
+    "pcm_sha256": "4988374b472620ffb7a24bbdc3b8ea224ed21ec2c05ce0e728f09ec9ec5068cb",
+    "peak_us": 20954,
+    "pkg": "e72f44295ec8f575b279a2df71d0e9ec2fde28b17f968bb4e7c4d16dab28b627",
+    "post_note_kit_rows": [
+      11,
+      11
+    ],
+    "room": [
+      0.4771486520767212,
+      0.21685895323753357
+    ],
+    "stale_frames": 87552,
+    "stale_spans": 171,
+    "targets": {
+      "ARP": 0.0,
+      "DLMIX": 0.36250001192092896,
+      "DLON": 1.0,
+      "RVMIX": 0.5,
+      "RVON": 1.0
+    },
+    "timing_pass": false,
+    "wet_state_witness": true,
+    "xruns": 171
+  },
+  {
+    "all_parts_state_witness": true,
+    "bench_pkg": "360f46f8d7a0ff3537fd9b639e32041031a7dedcee6a75ce86eafddc3af503e4",
+    "break_voice": {
+      "decoder_index": 4,
+      "length": 88200,
+      "on": 1,
+      "running": 1,
+      "samples": [
+        1139.0,
+        1129.0
+      ],
+      "source_position": 23888,
+      "st_trigs": 11,
+      "trigger_count": 11
+    },
+    "chicago": {
+      "control_updates": 1048,
+      "held": {
+        "60": 0,
+        "63": 1,
+        "66": 0
+      },
+      "raw_note": 63,
+      "sample_counter": 27150
+    },
+    "delay": [
+      0.04528594762086868,
+      0.24719727039337158
+    ],
+    "elf": "1ef908b7d9d966eeea02b56885e83b07945f8ec10769b794fb50e54559436e75",
+    "factory": 518,
+    "fd": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+    "fits": {
+      "XIP free": 1456,
+      "app_ram": 97060,
+      "pool margin": 27124
+    },
+    "frames": 352941,
+    "gates": [
+      [
+        48,
+        1
+      ],
+      [
+        52,
+        1
+      ],
+      [
+        55,
+        1
+      ],
+      [
+        59,
+        1
+      ],
+      [
+        62,
+        1
+      ],
+      [
+        65,
+        1
+      ]
+    ],
+    "halves": 443,
+    "in_render": 1,
+    "kinds": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "late": 172,
+    "load_guard_terminal_le": {},
+    "name": "settled Synth One FX control",
+    "nor": "6d1e58fedb5c0ae342f4c6f701621b3102d7e03d1f3c2551584aa30fd0e1680b",
+    "pcm_sha256": "c2fbed2c2169cb306cfda95a706de12c472563a51259284de41bd627ac21ff47",
+    "peak_us": 20922,
+    "pkg": "54eff91152ed876d117881c9e1a0adef223f4fb339d2a2489e508ee177a6fe06",
+    "post_note_kit_rows": [
+      11,
+      11
+    ],
+    "room": [
+      -0.1486491709947586,
+      0.19906337559223175
+    ],
+    "stale_frames": 87552,
+    "stale_spans": 171,
+    "targets": {
+      "ARP": 0.0,
+      "DLMIX": 0.36250001192092896,
+      "DLON": 1.0,
+      "RVMIX": 0.5,
+      "RVON": 1.0
+    },
+    "timing_pass": false,
+    "wet_state_witness": true,
+    "xruns": 172
+  },
+  {
+    "all_parts_state_witness": true,
+    "bench_pkg": "807a5e135a2fc096f078173aac5baf04aff1a3570aad84550fa71d5fe7d38af7",
+    "break_voice": {
+      "decoder_index": 4,
+      "length": 88200,
+      "on": 1,
+      "running": 1,
+      "samples": [
+        1139.0,
+        1129.0
+      ],
+      "source_position": 23888,
+      "st_trigs": 11,
+      "trigger_count": 11
+    },
+    "chicago": {
+      "control_updates": 1048,
+      "held": {
+        "60": 0,
+        "63": 1,
+        "66": 0
+      },
+      "raw_note": 63,
+      "sample_counter": 27150
+    },
+    "delay": [
+      0.04528594762086868,
+      0.24719727039337158
+    ],
+    "elf": "2731c561a81acc2d0ed817b4fd45ccaec646d89f8cd06cf3ed6160aff506f7cc",
+    "factory": 518,
+    "fd": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+    "fits": {
+      "XIP free": 1552,
+      "app_ram": 97060,
+      "pool margin": 27124
+    },
+    "frames": 352941,
+    "gates": [
+      [
+        48,
+        1
+      ],
+      [
+        52,
+        1
+      ],
+      [
+        55,
+        1
+      ],
+      [
+        59,
+        1
+      ],
+      [
+        62,
+        1
+      ],
+      [
+        65,
+        1
+      ]
+    ],
+    "halves": 443,
+    "in_render": 1,
+    "kinds": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "late": 172,
+    "load_guard_terminal_le": {},
+    "name": "3+3 voice partition",
+    "nor": "31d1e633b24dfa93774874d999853adbf97a62cfa382cf2db898cd5721c22996",
+    "pcm_sha256": "cb7c6894bb7bd7b42368c8c4f8904a612c97f702a810b5b4818a3beab2860d63",
+    "peak_us": 21191,
+    "pkg": "4411f5c5d4e6a96eaabcdf70a10e7b6ddb9a8116b0151db86250bfa90bf34b10",
+    "post_note_kit_rows": [
+      11,
+      11
+    ],
+    "room": [
+      -0.1486491709947586,
+      0.19906337559223175
+    ],
+    "stale_frames": 87552,
+    "stale_spans": 171,
+    "targets": {
+      "ARP": 0.0,
+      "DLMIX": 0.36250001192092896,
+      "DLON": 1.0,
+      "RVMIX": 0.5,
+      "RVON": 1.0
+    },
+    "timing_pass": false,
+    "wet_state_witness": true,
+    "xruns": 172
+  }
+]

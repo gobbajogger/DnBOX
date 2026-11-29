@@ -1,0 +1,92 @@
+--- a/firmware/src/app/main_fm1.c
++++ b/firmware/src/app/main_fm1.c
+@@ -2463,6 +2463,11 @@
+     if (flash_ok)
+         (void)s1_part_set_pack(fm1_xip_ptr(FL_FDATA_LO), FL_FDATA_SIZE);
+ #endif
++#if DNBOX_CHICAGO_BOOT_META && BOARD_SMK37
++    /* One-time immutable lookup preparation prior to audio start. */
++    extern void original_chicago_boot_metadata(void);
++    original_chicago_boot_metadata();
++#endif
+     engine_init(proj.pat, &proj.arr.song, proj.arr.lane, &proj.sound);
+     if (project_load() != 0)
+         project_defaults();                         /* nothing saved yet (or another format) */
+--- a/experiments/original_synth/chicago_packed.c
++++ b/experiments/original_synth/chicago_packed.c
+@@ -5,6 +5,60 @@
+ #include "p_e.h"
+ static uint16_t u16(const uint8_t *p){return (uint16_t)p[0]|(uint16_t)((uint16_t)p[1]<<8);}
+ static uint32_t u32(const uint8_t *p){return (uint32_t)u16(p)|((uint32_t)u16(p+2)<<16);}
++#if DNBOX_CHICAGO_BOOT_META && X0X_CHICAGO_FOLD_RESIDUAL_MIN
++enum { CHICAGO_PACKED_BLOCKS=129 };
++/* Immutable after early boot and before any use by either audio core. */
++typedef struct {
++    const uint8_t *residuals;
++    uint32_t base;
++    int32_t c[4];
++    uint8_t degree,width,q;
++} chicago_meta;
++static chicago_meta ch_meta[2][CHICAGO_PACKED_BLOCKS] __attribute__((section(".pool")));
++static uint8_t ch_meta_ready;
++
++static void ch_meta_load(chicago_meta *dest, const uint8_t *t)
++{
++    for(unsigned k=0;k<CHICAGO_PACKED_BLOCKS;k++){
++        const uint8_t *p=t+4+2*CHICAGO_PACKED_BLOCKS+u16(t+4+2*k);
++        chicago_meta *m=dest+k;
++        m->degree=p[0]>>5; m->width=p[0]&31u; m->q=p[5];
++        m->base=u32(p+1);
++        p+=6;
++        for(unsigned j=0;j<=m->degree;j++){
++            uint32_t z=0;
++            unsigned v,count=0;
++            do{v=*p++;z|=(v&127u)<<count;count+=7;}while(v&128u);
++            m->c[j]=(int32_t)((z>>1)^(0u-(z&1u)));
++        }
++        m->residuals=p;
++    }
++}
++void original_chicago_boot_metadata(void)
++{
++    if(u16(p_a+2)!=CHICAGO_PACKED_BLOCKS||u16(p_e+2)!=CHICAGO_PACKED_BLOCKS)return;
++    ch_meta_load(ch_meta[0],p_a);
++    ch_meta_load(ch_meta[1],p_e);
++    ch_meta_ready=1;
++}
++static __attribute__((noinline)) uint32_t ch_meta_lookup(const chicago_meta *m,unsigned i){
++    unsigned q=m->q,width=m->width,degree=m->degree;
++    int32_t v=m->c[degree];
++    for(unsigned j=degree;j>0;j--)v=m->c[j-1]+((v*(int32_t)i)>>7);
++    if(q)v=(v+(int32_t)(1u<<(q-1)))>>q;
++    unsigned bit=i*width,shift=bit&7,rem=width;
++    uint32_t z=0;
++    const uint8_t *p=m->residuals+(bit>>3);
++    if(rem){
++        unsigned take=8-shift;
++        if(take>rem)take=rem;
++        z=(unsigned)(*p++>>shift)&((1u<<take)-1u);
++        rem-=take;
++        while(rem){unsigned n=rem<8?rem:8;z|=((uint32_t)*p++&((1u<<n)-1u))<<take;take+=n;rem-=n;}
++    }
++    return m->base+(uint32_t)v+z;
++}
++#endif
+ static __attribute__((noinline)) uint32_t chicago_fast32_lookup(const unsigned char *t,unsigned idx){
+     unsigned i=idx&127,ns=u16(t+2);
+     const uint8_t *p=t+4+2*ns+u16(t+4+(idx>>7)*2);
+@@ -106,7 +160,13 @@
+  if(i0!=index||last_index!=i0){
+ #if defined(X0X_CHICAGO_FAST32) && X0X_CHICAGO_FAST32
+   if(index>16384u)return 0;
+-  ab=chicago_fast32_lookup(p_a,index);eb=chicago_fast32_lookup(p_e,index);
++#if DNBOX_CHICAGO_BOOT_META && X0X_CHICAGO_FOLD_RESIDUAL_MIN
++  if(ch_meta_ready){
++    ab=ch_meta_lookup(&ch_meta[0][index>>7],index&127u);
++    eb=ch_meta_lookup(&ch_meta[1][index>>7],index&127u);
++  }else
++#endif
++  { ab=chicago_fast32_lookup(p_a,index);eb=chicago_fast32_lookup(p_e,index); }
+ #elif defined(X0X_CHICAGO_COMPACT_HEADERS)
+   if(!chicago_compact_lookup(&original_chicago_packed_a,index,original_chicago_packed_a_prefix,&ab)||!chicago_compact_lookup(&original_chicago_packed_e,index,original_chicago_packed_e_prefix,&eb))return 0;
+ #else
