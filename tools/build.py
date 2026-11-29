@@ -508,8 +508,9 @@ def app_compile_commands(flags, original_synth, wobble):
                 uf = [f for f in uf if f != "-flto"]
             if S1C == "1" and Path(u).stem in S1C_OZ_UNITS:
                 uf = ["-Oz" if flag == "-Os" else flag for flag in uf]
-            if S1C == "1" and Path(u).stem in {"s1c","s1u"}:
-                uf = ["-O3" if flag in ("-Os","-Oz","-O2") else flag for flag in uf]
+            if S1C == "1" and Path(u).stem in {"s1c", "s1u"}:
+                optimization = "-O2" if Path(u).stem == "s1u" else "-O3"
+                uf = [optimization if flag in ("-Os", "-Oz", "-O2") else flag for flag in uf]
             if BOARD == "smk37" and MODEL in ("elite", "pro") and Path(u).stem == "chicago_packed":
                 uf = [*uf, "-DX0X_CHICAGO_FAST32=1", "-DX0X_CHICAGO_FOLD_RESIDUAL_MIN=1"]
             if SUPERJ6_FACTORY == "1" and synthone_patch == "1":
