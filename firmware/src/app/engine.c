@@ -2566,6 +2566,25 @@ static int body_wait(int core)
 /* 127 means B has not rendered. Reset before launching a stretch, used on core 0 only. */
 static int8_t eng_early_b;
 static uint32_t eng_early_b_cost;
+#if X0X_S1C && DNBOX_DIAG_CHICAGO_EARLY_B
+volatile uint32_t eng_chicago_early_b_frames;
+
+static int chicago_early_b_ok(void)
+{
+    const original_runtime_part *b = &original_bass[1];
+    /* The reverse 808 path does not borrow workspace B. An idle A cannot
+     * leave an upper-voice worker running against that workspace either. */
+    return eng_808_split == 2u && eng_808_body &&
+        original_bass[0].kind == ORIGINAL_SOUND_SYNTHONE &&
+        !original_runtime_owned(&original_bass[0]) &&
+        b->kind == ORIGINAL_SOUND_CHICAGO && b->status == ORIGINAL_RUNTIME_OK &&
+        !b->stale_timers && !b->dsp.chicago.block_open && !b->dsp.chicago.output.fx2.type_dirty
+#if X0X_ARP_ENGINE
+        && !b->arp.seq.sequencerLastNotesCount
+#endif
+        ;
+}
+#endif
 #if DNBOX_S1_LAZY_PEER && DNBOX_S1_WORK_SPLIT && X0X_S1C
 static int bass_claim_peer(void)
 {
@@ -2765,10 +2784,18 @@ static int run_job(int j, int core)
          * Never start an early B that can call back into the sequencer. */
 #ifndef DNBOX_NO_B_OVERLAP
         if (!bv && !core && eng_c1_mask == ((1u << JB_909) | (1u << JB_808))
-            && eng_stage < 2u && original_runtime_s1_early_ok(&original_bass[1])) {
+            && eng_stage < 2u && (original_runtime_s1_early_ok(&original_bass[1])
+#if X0X_S1C && DNBOX_DIAG_CHICAGO_EARLY_B
+                                  || chicago_early_b_ok()
+#endif
+                                  )) {
             uint32_t t_early = plat_ticks24();
             eng_early_b = (int8_t)bass_render_job(1, 0, (unsigned)n, eng_bass_buf[2], eng_bass_buf[3]);
             uint32_t b_cost = plat_ticks24() - t_early;
+#if X0X_S1C && DNBOX_DIAG_CHICAGO_EARLY_B
+            if (original_bass[1].kind == ORIGINAL_SOUND_CHICAGO && eng_early_b == ORIGINAL_RUNTIME_OK)
+                eng_chicago_early_b_frames += n;
+#endif
             /* Exclude early B from A's cost; charge it once when B mixes. */
             eng_early_b_cost = b_cost;
             tk += b_cost;
