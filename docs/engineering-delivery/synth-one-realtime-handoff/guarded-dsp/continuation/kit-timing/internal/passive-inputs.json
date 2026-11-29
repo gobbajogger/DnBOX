@@ -1,0 +1,27 @@
+{
+  "baseline_peak_us": 14984,
+  "passive_peak_us": 15002,
+  "firmware_underruns": 116,
+  "completed_callbacks": 497,
+  "pcm_sha256": "5f25ba995a5dd03be9efd057258c59100ca224377b137e91ec13bdcd6e110bfb",
+  "nor.bin_sha256": "b2dc0e9017d3882fa0b62e0995ee53a8ce992a9352aea9f883762f140c89567e",
+  "pc_sha256": "73c0dd01ca208cee0ff88ed2c67f57607361ce63fc563952720348600a774815",
+  "body_wait_run_inputs": {
+    "model": "pro",
+    "package_sha256": "2cad04a3a35e42a60f30b92740665adc8bc8c3f6e8d37782cb051b8591ba2665",
+    "emulator_package_sha256": "e8db05bd852895c0b0fe7698569b3e092c4b9dcd8a252adc37c50f9c108bc780",
+    "controller_template_sha256": "f188a7ebe611701ecb17f8ebee7ed36655c8d83d39e39312015f3d22b9523bb8",
+    "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+    "elf_sha256": "4e928cdc64f5796ba57fabbb1a58f7437d6a71f813cc14e104171da7da72b207",
+    "fdata_sha256": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+    "preset_a": 518,
+    "preset_b": 0,
+    "arp_a": true,
+    "s1_owner": "a",
+    "project_sha256": "00d6bccb723436d10a7fe50e0d6bd00442f3b02e1b079801fd75527575aa50ae",
+    "sample_frames": 88200,
+    "sample_rate": 44100,
+    "sample_sha256": "2168966f2a74152e7cc8342c2159eb17f05bef420ea4cfde7e357cbb905a7484",
+    "seed_sha256": "ced0f08a9e9d132096dc89c01a7b4fc7cbafe02288298bc4ab70e238e9e38ecf"
+  }
+}

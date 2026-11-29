@@ -1,0 +1,412 @@
+{
+  "0": {
+    "whole_window_pc_count": 53948351,
+    "focused": {
+      "d9_emit_block": 0,
+      "body_wait": 0,
+      "d9_render": 0,
+      "d9_tom_sweep_three": 0,
+      "d8_render": 234676,
+      "voice_run_prepared_edge": 2261522,
+      "voice_run_prepared": 5262623,
+      "split_upper": 0
+    },
+    "top_20": [
+      [
+        "s1_part_render",
+        6039637
+      ],
+      [
+        "voice_run_prepared",
+        5262623
+      ],
+      [
+        "cv_rect",
+        3677774
+      ],
+      [
+        "lz_compress",
+        2536679
+      ],
+      [
+        "cv_text_clip",
+        2298071
+      ],
+      [
+        "voice_run_prepared_edge",
+        2261522
+      ],
+      [
+        "voice_run",
+        2043090
+      ],
+      [
+        "voice_run_kr",
+        1941103
+      ],
+      [
+        "fm1_lcd_wait",
+        1661998
+      ],
+      [
+        "x0x_lcd_tile_hash",
+        1525045
+      ],
+      [
+        "lz_hash",
+        1333207
+      ],
+      [
+        "lz_match_len",
+        1330845
+      ],
+      [
+        "s1u_comp_st",
+        1124986
+      ],
+      [
+        "lz_decompress",
+        1121256
+      ],
+      [
+        "master_process_st",
+        1103260
+      ],
+      [
+        "breaks_render",
+        1027036
+      ],
+      [
+        "<unknown>",
+        790670
+      ],
+      [
+        "fm1_t5w_check",
+        730830
+      ],
+      [
+        "fm1_timer5_irq",
+        709914
+      ],
+      [
+        "cv_begin",
+        703309
+      ]
+    ]
+  },
+  "1": {
+    "whole_window_pc_count": 53948351,
+    "focused": {
+      "d9_emit_block": 798959,
+      "body_wait": 8090,
+      "d9_render": 6313382,
+      "d9_tom_sweep_three": 1286682,
+      "d8_render": 513391,
+      "voice_run_prepared_edge": 142492,
+      "voice_run_prepared": 346665,
+      "split_upper": 138339
+    },
+    "top_20": [
+      [
+        "<unknown>",
+        25115970
+      ],
+      [
+        "d9_render",
+        6313382
+      ],
+      [
+        "fm1_c1_main",
+        3539582
+      ],
+      [
+        "voice_run",
+        2500893
+      ],
+      [
+        "original_chicago_voice_span",
+        1446583
+      ],
+      [
+        "d9_tom_sweep_three",
+        1286682
+      ],
+      [
+        "fx_reverb",
+        1273627
+      ],
+      [
+        "cy_body",
+        865527
+      ],
+      [
+        "bank_block",
+        857401
+      ],
+      [
+        "d9_emit_block",
+        798959
+      ],
+      [
+        "cy_combine",
+        791722
+      ],
+      [
+        "cp_run",
+        788367
+      ],
+      [
+        "d9_render_clap",
+        716922
+      ],
+      [
+        "lane_mix",
+        710397
+      ],
+      [
+        "cy_sustain",
+        596104
+      ],
+      [
+        "d8_render",
+        513391
+      ],
+      [
+        "settled_output",
+        415282
+      ],
+      [
+        "cb_run",
+        406914
+      ],
+      [
+        "memcpy",
+        400112
+      ],
+      [
+        "voice_run_prepared",
+        346665
+      ]
+    ]
+  },
+  "m1": {
+    "whole_window_pc_count": 19697,
+    "focused": {
+      "d9_emit_block": 0,
+      "body_wait": 67,
+      "d9_render": 0,
+      "d9_tom_sweep_three": 0,
+      "d8_render": 55,
+      "voice_run_prepared_edge": 0,
+      "voice_run_prepared": 0,
+      "split_upper": 192
+    },
+    "top_20": [
+      [
+        "original_chicago_backend_render",
+        1658
+      ],
+      [
+        "original_chicago_voice_span",
+        1094
+      ],
+      [
+        "x0x_tanh_raw",
+        1057
+      ],
+      [
+        "voice_run",
+        987
+      ],
+      [
+        "run_job",
+        713
+      ],
+      [
+        "original_chicago_voice_control_admitted",
+        679
+      ],
+      [
+        "cy_combine",
+        648
+      ],
+      [
+        "<unknown>",
+        631
+      ],
+      [
+        "tail",
+        590
+      ],
+      [
+        "process_core",
+        437
+      ],
+      [
+        "original_fma_compact_bits",
+        434
+      ],
+      [
+        "original_voice_gain_prepare",
+        423
+      ],
+      [
+        "settled_output",
+        386
+      ],
+      [
+        "lane_mix",
+        339
+      ],
+      [
+        "original_chicago_global_mg_after_voices",
+        316
+      ],
+      [
+        "fxbus_process_st",
+        305
+      ],
+      [
+        "original_chicago_output_zero_state_ready",
+        300
+      ],
+      [
+        "bass_render_job",
+        273
+      ],
+      [
+        "original_chicago_scheduler_skip",
+        267
+      ],
+      [
+        "fx_delay",
+        244
+      ]
+    ]
+  },
+  "m0": {
+    "whole_window_pc_count": 49818,
+    "focused": {
+      "d9_emit_block": 0,
+      "body_wait": 36,
+      "d9_render": 0,
+      "d9_tom_sweep_three": 0,
+      "d8_render": 363,
+      "voice_run_prepared_edge": 0,
+      "voice_run_prepared": 0,
+      "split_upper": 3
+    },
+    "top_20": [
+      [
+        "s1_part_render",
+        4650
+      ],
+      [
+        "fm1_alnk0_irq",
+        2235
+      ],
+      [
+        "voice_run",
+        1692
+      ],
+      [
+        "render_sub",
+        1587
+      ],
+      [
+        "seq_advance",
+        1521
+      ],
+      [
+        "run_job",
+        1216
+      ],
+      [
+        "<unknown>",
+        1180
+      ],
+      [
+        "breaks_render",
+        1063
+      ],
+      [
+        "prepare_voice",
+        932
+      ],
+      [
+        "fm1_timer5_irq",
+        914
+      ],
+      [
+        "s1u_sin_table",
+        903
+      ],
+      [
+        "fm1_input_tick",
+        843
+      ],
+      [
+        "original_runtime_render",
+        733
+      ],
+      [
+        "draw_param_widget",
+        728
+      ],
+      [
+        "input",
+        666
+      ],
+      [
+        "orig_strip_glyph",
+        591
+      ],
+      [
+        "bass_render_job",
+        568
+      ],
+      [
+        "voice_controls_stable",
+        460
+      ],
+      [
+        "lane_mix",
+        429
+      ],
+      [
+        "smc_poll",
+        426
+      ]
+    ]
+  },
+  "ram_diff": {
+    "count": 611,
+    "head_offsets_hex": [
+      "0x76b4",
+      "0x76d0",
+      "0xcfc0",
+      "0xcfcc",
+      "0xcfcd",
+      "0xcfce",
+      "0xcfcf",
+      "0xd004",
+      "0xd518",
+      "0xd5bc",
+      "0xd5d0",
+      "0xd7e4",
+      "0xd7e8",
+      "0xd7e9",
+      "0xd7ec",
+      "0xd7ed",
+      "0xd7f0",
+      "0xd7f1",
+      "0xd7f4",
+      "0xd7f5",
+      "0xd8dc",
+      "0xd8dd",
+      "0xd8de",
+      "0xd8df",
+      "0xd8e0"
+    ]
+  }
+}

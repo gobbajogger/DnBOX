@@ -1,0 +1,9 @@
+# Separate the kit stage buckets
+
+Follow-up to the c3 original-delay Pro kit timing. No firmware candidate, installer or change to production.
+
+- **Passive instruction census:** FM1_TPROF on the original linked image over virtual 5,900–6,500 ms. Replaying the same 8-second shot matched PCM and NOR bytes, 497 completed callbacks and 116 firmware underruns. Full RAM differed in 611 bytes; peak changed 14,984 to 15,002 µs. This is not a cycle or independent DMA measurement. score.py maps the relocated SRAM functions back to their matching ELF symbols and keeps the runner's prefix categories separate. Core 1 counts: d9_render 6,313,382; d9_tom_sweep_three 1,286,682; d9_emit_block 798,959; body_wait 8,090. Emission is real in the renderer bucket but much smaller than active voice work in this window. The general render also contains inlined kernels and overhead. Unknown and idle addresses are not treated as paid DSP.
+- **808 native body-ready timer:** body-wait.patch applies after the original kit-timer patch. The separate wait was zero at the new worst callback (#443, 15.477 ms) and the last overdue callback (#496, 14.083 ms). The peer 808 render/body bucket was 3.862 ms and 3.738 ms respectively. The preceding peak was at #412; these are not aligned comparisons and do not prove zero body wait throughout the run. The separate post-render mix barrier took 20.8 and 8.0 µs. Stage timing changes the linked image and is not a speed benchmark.
+- **909 timer not promoted:** marker calls in the copied 909 emitter did not fit the protected SRAM code region. The existing linker check refused the image. It was kept intact and no enlarged island was tested. Use the passive instruction census above; it is not an elapsed-time measurement for the emitter.
+
+Priority remains active 909 kernels and Synth One voice/render work. Neither hidden bucket shows the multi-millisecond opportunity required to qualify.
