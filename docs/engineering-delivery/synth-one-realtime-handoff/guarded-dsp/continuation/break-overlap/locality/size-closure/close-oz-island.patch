@@ -1,0 +1,14 @@
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -46,7 +46,10 @@
+           .text.d9_render_clap .text.d9_shape_other .text.d9_tanh .text.d9_tom_partial
+           .text.d9_warm .text.memcpy .text.master_process_st
+           .text.djf_gsmooth .text.djf_tick .text.fm_db2lin .text.soft_knee .text.fx_reverb
+-          .text.s1u_lfo_tick .text.s1u_comp)
++          .text.s1u_lfo_tick .text.s1u_comp
++          .text.pole .text.pole.* .text.release_env .text.prepared_pulse_saw
++          .text.ph_inc .text.ph_inc_bounded .text.s1u_sin
++          .text.comp_detector .text.comp_refresh .text.comp_advance)
+         . = ALIGN(4);
+         _s1_hot_load_end = .;
+         *(.text*) *(.rodata*) . = ALIGN(4); _etext = .;

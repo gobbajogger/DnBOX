@@ -1,0 +1,34 @@
+d0-break
+19448/20352 B, 521 branch edges, 0 unresolved/escaping
+d0-oz
+18840/20352 B, 524 branch edges, 26 unresolved/escaping
+20012b2:    82 ea 8c db       	call 374552 <pole.1248 : 205c9ce >
+20012fa:    82 ea 68 db       	call 374480 <pole.1248 : 205c9ce >
+2001478:    82 ea fc e6       	call 380408 <pole : 205e274 >
+20014bc:    82 ea da e6       	call 380340 <pole : 205e274 >
+20014ee:    82 ea d1 e6       	call 380322 <release_env : 205e294 >
+20014fe:    82 ea c9 e6       	call 380306 <release_env : 205e294 >
+20015a2:    82 ea 5d f8       	call 389306 <prepared_pulse_saw : 2060660 >
+20015b2:    82 ea 55 f8       	call 389290 <prepared_pulse_saw : 2060660 >
+20016a8:    82 ea 07 e6       	call 379918 <ph_inc_bounded : 205e2ba >
+2001762:    82 ea aa e5       	call 379732 <ph_inc_bounded : 205e2ba >
+200176e:    82 ea a4 e5       	call 379720 <ph_inc_bounded : 205e2ba >
+200179c:    82 ea 8d e5       	call 379674 <ph_inc_bounded : 205e2ba >
+20017aa:    82 ea 86 e5       	call 379660 <ph_inc_bounded : 205e2ba >
+2001902:    82 ea da e4       	call 379316 <ph_inc_bounded : 205e2ba >
+2001908:    82 ea b0 e5       	call 379744 <ph_inc : 205e46c >
+2001b9e:    82 ea 8c e3       	call 378648 <ph_inc_bounded : 205e2ba >
+2001c6c:    82 ea e8 e3       	call 378832 <s1u_sin : 205e440 >
+2001cd6:    82 ea df f4       	call 387518 <comp_detector : 2060698 >
+2001cde:    82 ea f0 f4       	call 387552 <comp_refresh : 20606c2 >
+2001cec:    c2 ea 12 f5       	goto 387620 <comp_advance : 2060714 >
+2001cfc:    82 ea cc f4       	call 387480 <comp_detector : 2060698 >
+2001d0a:    82 ea c5 f4       	call 387466 <comp_detector : 2060698 >
+2001d16:    82 ea d4 f4       	call 387496 <comp_refresh : 20606c2 >
+2001d1e:    82 ea d0 f4       	call 387488 <comp_refresh : 20606c2 >
+2001d2a:    82 ea f3 f4       	call 387558 <comp_advance : 2060714 >
+2001d3a:    82 ea eb f4       	call 387542 <comp_advance : 2060714 >
+d0-os
+19448/20352 B, 522 branch edges, 0 unresolved/escaping
+d0-oz-closed
+19240/20352 B, 533 branch edges, 0 unresolved/escaping

@@ -1,0 +1,11 @@
+nm: warning: build/d0-oz-closed/smk37/x0x.elf has a program header with invalid alignment
+19240 code bytes in 20352 permanently protected bytes
+voice_run_prepared flash 0x02001b20 SRAM 0x01c099a0
+voice_run_prepared_edge flash 0x020014d8 SRAM 0x01c09358
+s1u_comp_st flash 0x02001e7e SRAM 0x01c09cfe
+bank_block flash 0x020002bc SRAM 0x01c0813c
+cy_body flash 0x02000f54 SRAM 0x01c08dd4
+cy_sustain flash 0x02000cdc SRAM 0x01c08b5c
+cp_run flash 0x020008b0 SRAM 0x01c08730
+cb_run flash 0x02000b48 SRAM 0x01c089c8
+d9_render flash 0x02002a6a SRAM 0x01c0a8ea

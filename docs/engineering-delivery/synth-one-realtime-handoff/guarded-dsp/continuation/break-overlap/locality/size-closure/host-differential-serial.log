@@ -1,0 +1,13 @@
+/tmp/d0-s1-oz/source/firmware/src/dsp/s1c/s1c.c:713:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  713 | {
+      | ^
+firmware/src/dsp/s1c/s1c.c:713:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  713 | {
+      | ^
+{"header": 32, "bank_table": 208, "index_tables": 348, "name_code_tables": 111, "column_codes": 581, "column_dictionaries": 4925, "global_values": 12794, "program_records": 42203, "total": 61208, "global_entries": 6151, "column_entries": 4029}
+PASS authored Irresistible Forces Pad: extended release tail bit exact
+PASS authored Dark Theater Organ: extended release tail bit exact
+PASS authored Irresistible Forces Pad: extended release tail bit exact
+worker: 0 submitted, 0 forced after an 8-frame tile
+deferred peer: 0 polls, 0 successful retirements
+PASS 694 factory programs plus INIT; 8966635 exact stereo samples and complete engine/arena state

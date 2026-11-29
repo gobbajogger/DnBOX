@@ -1,0 +1,491 @@
+{
+  "O2": {
+    "scope": "Strict no-skip fallback emulator; firmware XRUNs, not independent bank coverage.",
+    "emulator_sha256": "fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017",
+    "inputs": {
+      "model": "pro",
+      "package_sha256": "f813b47633aa41f9735c27090063140f654d4ceffb8996f7d1b1cc9021fb9de4",
+      "emulator_package_sha256": "39c5d2ff9cf96a7930fe2deccec4a08686df1dcf1b75f495832acd9787f8b1a2",
+      "controller_template_sha256": "f188a7ebe611701ecb17f8ebee7ed36655c8d83d39e39312015f3d22b9523bb8",
+      "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "elf_sha256": "107a25fa1332c90e72156e921d4e821d3a9783befc447cfb7f0ab233bbae7916",
+      "fdata_sha256": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+      "preset_a": 518,
+      "preset_b": 0,
+      "arp_a": true,
+      "s1_owner": "a",
+      "project_sha256": "00d6bccb723436d10a7fe50e0d6bd00442f3b02e1b079801fd75527575aa50ae",
+      "sample_frames": 88200,
+      "sample_rate": 44100,
+      "sample_sha256": "2168966f2a74152e7cc8342c2159eb17f05bef420ea4cfde7e357cbb905a7484",
+      "seed_sha256": "a7395930725a87a2fc0f132b3b1ad697d05919e58b5a9a439107b5dee9f15849"
+    },
+    "settings": {
+      "strict_clock_mhz": 360,
+      "duration_ms": 8000,
+      "target_peak_us": 10809,
+      "diagnostic_full_tail": true,
+      "dma_witness": false
+    },
+    "results": [
+      {
+        "bass_kinds": [
+          2,
+          0
+        ],
+        "runtime_status": [
+          1,
+          1
+        ],
+        "peak_meter_909_808_A_B_BREAK": [
+          32767,
+          16859,
+          32767,
+          6328,
+          28672
+        ],
+        "triggered_rows_909_808": [
+          11,
+          11
+        ],
+        "last_playhead_steps": [
+          14,
+          14,
+          14,
+          1,
+          14
+        ],
+        "user_zones": [
+          0,
+          1,
+          0
+        ],
+        "loop_count": 1,
+        "first_catalog_slot_zone": [
+          1,
+          0
+        ],
+        "sample_rate": 44100,
+        "stereo_frames": 314368,
+        "first_half_second_nonzero_words": 0,
+        "last_half_second_nonzero_words": 44055,
+        "peak_pcm16": 13139,
+        "pcm_sha256": "79a5f0f561b8abc819fda593a30bdce221b7a79760743fdc33c4bd54466a8e10",
+        "observed_halves": 503,
+        "peak_callback_us": 14540,
+        "raw_late": 110,
+        "audio_xruns": 110,
+        "physical_dac_halves": 614,
+        "nonzero_same_bank_repeats": 109,
+        "guard_activations": null,
+        "drum808_quiet": null,
+        "tail_evidence": "fixed_diagnostic",
+        "full_drum_tails": true,
+        "live_arp_held": 6,
+        "live_arp_has_fired": true,
+        "live_arp_active_notes": 6,
+        "actuated_live_arp": true,
+        "offset_ms": 0,
+        "physical_events": 922,
+        "synthone_pack_program": 517,
+        "arp_on": 1,
+        "room_on": 1.0,
+        "room_mix": 0.5,
+        "delay_on": 1.0,
+        "delay_mix": 0.36250001192092896,
+        "delay_pool_bytes": 2152,
+        "held_synthone_roots": [
+          47,
+          51,
+          58,
+          61,
+          64
+        ],
+        "seed_intact": true,
+        "scene_sha256": "d08718b1521119b252b5cca0c5e1db6981ea25a5a0b31b6ead60dceccb3f6271",
+        "load_verified": true,
+        "timing_pass": false,
+        "pass": false
+      },
+      {
+        "bass_kinds": [
+          2,
+          0
+        ],
+        "runtime_status": [
+          1,
+          1
+        ],
+        "peak_meter_909_808_A_B_BREAK": [
+          32767,
+          20298,
+          32767,
+          4560,
+          32767
+        ],
+        "triggered_rows_909_808": [
+          11,
+          11
+        ],
+        "last_playhead_steps": [
+          15,
+          15,
+          15,
+          25,
+          15
+        ],
+        "user_zones": [
+          0,
+          1,
+          0
+        ],
+        "loop_count": 1,
+        "first_catalog_slot_zone": [
+          1,
+          0
+        ],
+        "sample_rate": 44100,
+        "stereo_frames": 314368,
+        "first_half_second_nonzero_words": 0,
+        "last_half_second_nonzero_words": 44099,
+        "peak_pcm16": 13140,
+        "pcm_sha256": "b98f9a6bf7846206e0ad5e7e0dd8302216cb5e392747888bf5239d1527ee7964",
+        "observed_halves": 510,
+        "peak_callback_us": 14823,
+        "raw_late": 103,
+        "audio_xruns": 103,
+        "physical_dac_halves": 614,
+        "nonzero_same_bank_repeats": 102,
+        "guard_activations": null,
+        "drum808_quiet": null,
+        "tail_evidence": "fixed_diagnostic",
+        "full_drum_tails": true,
+        "live_arp_held": 6,
+        "live_arp_has_fired": true,
+        "live_arp_active_notes": 6,
+        "actuated_live_arp": true,
+        "offset_ms": 2,
+        "physical_events": 922,
+        "synthone_pack_program": 517,
+        "arp_on": 1,
+        "room_on": 1.0,
+        "room_mix": 0.5,
+        "delay_on": 1.0,
+        "delay_mix": 0.36250001192092896,
+        "delay_pool_bytes": 2152,
+        "held_synthone_roots": [
+          45,
+          49,
+          52,
+          56,
+          59,
+          62
+        ],
+        "seed_intact": true,
+        "scene_sha256": "80da80fbf0f851024f92d989af0e4d25f7a16c96bf5656339f85f0a59ed565d2",
+        "load_verified": true,
+        "timing_pass": false,
+        "pass": false
+      }
+    ]
+  },
+  "Os": {
+    "scope": "Strict no-skip fallback emulator; firmware XRUNs, not independent bank coverage.",
+    "emulator_sha256": "fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017",
+    "inputs": {
+      "model": "pro",
+      "package_sha256": "c5f997d5419bd0b09a50d66acdcf8fc0dc917879c8090538c61fa7e17f8e90e6",
+      "emulator_package_sha256": "c097efbf788c89ff31d2a02fdd90c1addd95562da89688d2abe560be08133d36",
+      "controller_template_sha256": "f188a7ebe611701ecb17f8ebee7ed36655c8d83d39e39312015f3d22b9523bb8",
+      "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "elf_sha256": "f67d24d764aaf0d1b72f2f4a5358f1ff38fc27fac432c7efb1e10c09696d19f9",
+      "fdata_sha256": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+      "preset_a": 518,
+      "preset_b": 0,
+      "arp_a": true,
+      "s1_owner": "a",
+      "project_sha256": "00d6bccb723436d10a7fe50e0d6bd00442f3b02e1b079801fd75527575aa50ae",
+      "sample_frames": 88200,
+      "sample_rate": 44100,
+      "sample_sha256": "2168966f2a74152e7cc8342c2159eb17f05bef420ea4cfde7e357cbb905a7484",
+      "seed_sha256": "b4046828f87bd5f112976627fcafc43fbf909f432d4673731c918de00d0006c7"
+    },
+    "settings": {
+      "strict_clock_mhz": 360,
+      "duration_ms": 8000,
+      "target_peak_us": 10809,
+      "diagnostic_full_tail": true,
+      "dma_witness": false
+    },
+    "results": [
+      {
+        "bass_kinds": [
+          2,
+          0
+        ],
+        "runtime_status": [
+          1,
+          1
+        ],
+        "peak_meter_909_808_A_B_BREAK": [
+          32767,
+          24773,
+          32180,
+          11662,
+          32767
+        ],
+        "triggered_rows_909_808": [
+          11,
+          11
+        ],
+        "last_playhead_steps": [
+          14,
+          14,
+          14,
+          9,
+          14
+        ],
+        "user_zones": [
+          0,
+          1,
+          0
+        ],
+        "loop_count": 1,
+        "first_catalog_slot_zone": [
+          1,
+          0
+        ],
+        "sample_rate": 44100,
+        "stereo_frames": 314368,
+        "first_half_second_nonzero_words": 0,
+        "last_half_second_nonzero_words": 44099,
+        "peak_pcm16": 13145,
+        "pcm_sha256": "f9d22973ed2fd6259a84a36af14edc2b0679a254b31e504d6930886d73e34cb1",
+        "observed_halves": 502,
+        "peak_callback_us": 15017,
+        "raw_late": 111,
+        "audio_xruns": 111,
+        "physical_dac_halves": 614,
+        "nonzero_same_bank_repeats": 110,
+        "guard_activations": null,
+        "drum808_quiet": null,
+        "tail_evidence": "fixed_diagnostic",
+        "full_drum_tails": true,
+        "live_arp_held": 6,
+        "live_arp_has_fired": true,
+        "live_arp_active_notes": 6,
+        "actuated_live_arp": true,
+        "offset_ms": 0,
+        "physical_events": 922,
+        "synthone_pack_program": 517,
+        "arp_on": 1,
+        "room_on": 1.0,
+        "room_mix": 0.5,
+        "delay_on": 1.0,
+        "delay_mix": 0.36250001192092896,
+        "delay_pool_bytes": 2152,
+        "held_synthone_roots": [
+          47,
+          51,
+          58,
+          61,
+          64
+        ],
+        "seed_intact": true,
+        "scene_sha256": "d08718b1521119b252b5cca0c5e1db6981ea25a5a0b31b6ead60dceccb3f6271",
+        "load_verified": true,
+        "timing_pass": false,
+        "pass": false
+      }
+    ]
+  },
+  "Oz corrected": {
+    "scope": "Strict no-skip fallback emulator; firmware XRUNs, not independent bank coverage.",
+    "emulator_sha256": "fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017",
+    "inputs": {
+      "model": "pro",
+      "package_sha256": "c203788b9624562009bdf7f18ad7a74514ce413bf87a58ce5327e1d5efc42326",
+      "emulator_package_sha256": "67c4ae54374a6743b9d45a416a63d562ab2dfcc63d4333607eb114a8eb559d43",
+      "controller_template_sha256": "f188a7ebe611701ecb17f8ebee7ed36655c8d83d39e39312015f3d22b9523bb8",
+      "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "elf_sha256": "35b116e32ba38bbaf470dbe18cfb187d22f3ed645aeb4ee182e7a792c561029f",
+      "fdata_sha256": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+      "preset_a": 518,
+      "preset_b": 0,
+      "arp_a": true,
+      "s1_owner": "a",
+      "project_sha256": "00d6bccb723436d10a7fe50e0d6bd00442f3b02e1b079801fd75527575aa50ae",
+      "sample_frames": 88200,
+      "sample_rate": 44100,
+      "sample_sha256": "2168966f2a74152e7cc8342c2159eb17f05bef420ea4cfde7e357cbb905a7484",
+      "seed_sha256": "b191eeef3bd149376351a49e1d984624bfb99f6bd077472bdf7d6e441e0a2dae"
+    },
+    "settings": {
+      "strict_clock_mhz": 360,
+      "duration_ms": 8000,
+      "target_peak_us": 10809,
+      "diagnostic_full_tail": true,
+      "dma_witness": false
+    },
+    "results": [
+      {
+        "bass_kinds": [
+          2,
+          0
+        ],
+        "runtime_status": [
+          1,
+          1
+        ],
+        "peak_meter_909_808_A_B_BREAK": [
+          32767,
+          22019,
+          32767,
+          7377,
+          32767
+        ],
+        "triggered_rows_909_808": [
+          11,
+          11
+        ],
+        "last_playhead_steps": [
+          14,
+          14,
+          14,
+          4,
+          14
+        ],
+        "user_zones": [
+          0,
+          1,
+          0
+        ],
+        "loop_count": 1,
+        "first_catalog_slot_zone": [
+          1,
+          0
+        ],
+        "sample_rate": 44100,
+        "stereo_frames": 314368,
+        "first_half_second_nonzero_words": 0,
+        "last_half_second_nonzero_words": 44068,
+        "peak_pcm16": 13116,
+        "pcm_sha256": "652ddf5819c8bc9a98107f1d80dfa92d21e7e5e06f3cefe995821e692a4e2a07",
+        "observed_halves": 496,
+        "peak_callback_us": 16177,
+        "raw_late": 118,
+        "audio_xruns": 118,
+        "physical_dac_halves": 614,
+        "nonzero_same_bank_repeats": 117,
+        "guard_activations": null,
+        "drum808_quiet": null,
+        "tail_evidence": "fixed_diagnostic",
+        "full_drum_tails": true,
+        "live_arp_held": 6,
+        "live_arp_has_fired": true,
+        "live_arp_active_notes": 6,
+        "actuated_live_arp": true,
+        "offset_ms": 0,
+        "physical_events": 922,
+        "synthone_pack_program": 517,
+        "arp_on": 1,
+        "room_on": 1.0,
+        "room_mix": 0.5,
+        "delay_on": 1.0,
+        "delay_mix": 0.36250001192092896,
+        "delay_pool_bytes": 2152,
+        "held_synthone_roots": [
+          47,
+          51,
+          58,
+          61,
+          64
+        ],
+        "seed_intact": true,
+        "scene_sha256": "d08718b1521119b252b5cca0c5e1db6981ea25a5a0b31b6ead60dceccb3f6271",
+        "load_verified": true,
+        "timing_pass": false,
+        "pass": false
+      },
+      {
+        "bass_kinds": [
+          2,
+          0
+        ],
+        "runtime_status": [
+          1,
+          1
+        ],
+        "peak_meter_909_808_A_B_BREAK": [
+          32767,
+          26021,
+          28119,
+          11665,
+          32767
+        ],
+        "triggered_rows_909_808": [
+          11,
+          11
+        ],
+        "last_playhead_steps": [
+          14,
+          14,
+          14,
+          9,
+          14
+        ],
+        "user_zones": [
+          0,
+          1,
+          0
+        ],
+        "loop_count": 1,
+        "first_catalog_slot_zone": [
+          1,
+          0
+        ],
+        "sample_rate": 44100,
+        "stereo_frames": 314368,
+        "first_half_second_nonzero_words": 0,
+        "last_half_second_nonzero_words": 44097,
+        "peak_pcm16": 13128,
+        "pcm_sha256": "582de1408bddcc056926fd127a7b20978a769428bb73e42da58d2d5535ca7236",
+        "observed_halves": 498,
+        "peak_callback_us": 15819,
+        "raw_late": 116,
+        "audio_xruns": 116,
+        "physical_dac_halves": 614,
+        "nonzero_same_bank_repeats": 115,
+        "guard_activations": null,
+        "drum808_quiet": null,
+        "tail_evidence": "fixed_diagnostic",
+        "full_drum_tails": true,
+        "live_arp_held": 6,
+        "live_arp_has_fired": true,
+        "live_arp_active_notes": 6,
+        "actuated_live_arp": true,
+        "offset_ms": 2,
+        "physical_events": 922,
+        "synthone_pack_program": 517,
+        "arp_on": 1,
+        "room_on": 1.0,
+        "room_mix": 0.5,
+        "delay_on": 1.0,
+        "delay_mix": 0.36250001192092896,
+        "delay_pool_bytes": 2152,
+        "held_synthone_roots": [
+          47,
+          51,
+          58,
+          61,
+          64
+        ],
+        "seed_intact": true,
+        "scene_sha256": "80da80fbf0f851024f92d989af0e4d25f7a16c96bf5656339f85f0a59ed565d2",
+        "load_verified": true,
+        "timing_pass": false,
+        "pass": false
+      }
+    ]
+  }
+}
