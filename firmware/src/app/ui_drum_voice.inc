@@ -1166,7 +1166,7 @@ static UI_DRAW int draw_drum_frame(void)
     if(!dv_capture(&z))return 0;
     int force=cv_claim_scene_footer();
     cv_draw_pair(z.ink.bg,&z,dv_paint_frame,0);
-    cv_draw_scene_footer(z.ink.bg,&z,dv_paint_frame,force);
+    cv_draw_scene_footer(z.ink.bg,&z,dv_paint_frame,force,3u*X0X_LCD_TILE_H);
     return 1;
 }
 #endif

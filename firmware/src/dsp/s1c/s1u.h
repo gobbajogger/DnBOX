@@ -17,6 +17,7 @@ typedef struct { float ph, sm, o01, o10; } s1u_lfo;
 void s1u_lfo_tick(s1u_lfo *l, float step, int shape, float amount, float smooth_c2);
 
 /* ---- table sine: ph is a 32-bit phase (one turn = 2^32) ---- */
+void s1u_sine_prepare(void);
 float s1u_sin(uint32_t ph);
 
 /* ---- filters ---- */
@@ -25,12 +26,15 @@ float s1u_ladder(float *h /* [5] */, float in, float A, float fb);  /* 4-pole la
 float s1u_hp2(float *z /* [2] */, float x, float a1, float a4, float a5);  /* biquad high-pass core */
 
 /* ---- compressor: per-block coefficients, per-sample run; upd: refresh the gain law (every 4th sample) ---- */
-typedef struct { float s1, s2, s3, s4, thr; } s1u_cc;
+typedef struct { float s1, s2, s3, s4, thr; int immediate; } s1u_cc;
 void s1u_comp_coef(s1u_cc *k, float ratio, float thr_db, float atk_s, float rel_s, float sr);
 float s1u_comp(float *st /* [4] */, float x, const s1u_cc *k, int upd);
 
 /* ---- phaser: four notch allpasses with feedback, notch sweep 100..800 Hz, stereo LFO (sin/cos) ---- */
 typedef struct { float ph, rec[2][4][3], out[2]; } s1u_phaser;
+/* Cache belongs to one render call at one fixed sample rate. */
+typedef struct { float width, f4, f5; } s1u_phaser_width;
+void s1u_phaser_block(s1u_phaser *p, float *l, float *r, float mix, float rate, float width_hz, float feedback, float sr, s1u_phaser_width *cache);
 void s1u_phaser_run(s1u_phaser *p, float *l, float *r, float mix, float rate, float width_hz, float feedback, float sr);
 
 /* ---- bit-crush: sample-and-hold at clock_hz (2048..48000), set the clock at block rate ---- */

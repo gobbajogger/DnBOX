@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
 """Offline Chicago filter table experiments: exact IEEE words, bounded random access."""
+import json
 import re
 import struct
 import sys
@@ -51,56 +52,71 @@ def gram_inverse(n, degree):
                 a[j]=[x-scale*y for x,y in zip(a[j],a[k])]
     return [row[m:] for row in a]
 
-def encoded_segment(words,nmax,fold_lo=False):
+def encoded_segment(words,nmax,fold_lo=False,hint=None):
     n=len(words)
     shift=nmax.bit_length()-1
     assert nmax==1<<shift
     base=words[0]
-    best=None
+    stock=None
+    shorter=[]
     rhs=[sum(i**j*(w-base) for i,w in enumerate(words)) for j in range(min(n,4))]
     for degree in range(min(n,4)):
         co=[sum(v*x for v,x in zip(row,rhs))*nmax**i for i,row in enumerate(gram_inverse(n,degree))]
         bound=sum(map(abs,co))
         q=next((q for q in range(18,-1,-1) if (bound*(1<<q)+degree+1)*nmax<=(1<<31)-1),0)
-        poly=tuple(round(c*(1<<q)) for c in co)
-        vals=[]
-        admissible=True
-        for i,word in enumerate(words):
-            v=poly[-1]
-            for a in reversed(poly[:-1]):
-                lim=(1<<31) if FAST else (1<<63)
-                if not -lim<=v*i<lim:
-                    admissible=False
-                    break
-                v=a+((v*i)>>shift)
-                if FAST and not -(1<<31)<=v+(1<<(max(q,1)-1))<(1<<31):
-                    admissible=False;break
-            if not admissible:break
-            vals.append(word-(base+(((v+(1<<(q-1)))>>q) if q else v)))
-        if not admissible:continue
-        lo=min(vals); hi=max(vals)
-        width=(hi-lo).bit_length()
-        if width>31 or not -(1<<31)<=lo<(1<<31):continue
-        bits=0
-        for i,d in enumerate(vals):bits|=(d-lo)<<(i*width)
-        # i32 coefficients when possible; exact escape i64 otherwise. Constant
-        # term is folded into the base except for the fractional component.
-        c=poly[0]>>q
-        base2=base+c
-        poly=(poly[0]-(c<<q),*poly[1:])
-        if not 0<=base2<=U32:continue
-        coeff=bytes([q]) if FAST else b''
-        for p in poly:
-            z=(p<<1) if p>=0 else ((-p<<1)-1)
-            while z>=128:
-                coeff+=bytes([(z&127)|128]);z>>=7
-            coeff+=bytes([z])
-        header=(struct.pack('<BI',(degree<<5)|width,(base2+lo)&U32) if fold_lo
-                else struct.pack('<BIi',(degree<<5)|width,base2,lo))
-        record=header+coeff+bits.to_bytes((n*width+7)//8,'little')
-        if best is None or len(record)<len(best):
+        max_q=q
+        for q in range(max_q,-1,-1):
+            poly=tuple(round(c*(1<<q)) for c in co)
+            vals=[]
+            admissible=True
+            for i,word in enumerate(words):
+                v=poly[-1]
+                for a in reversed(poly[:-1]):
+                    lim=(1<<31) if FAST else (1<<63)
+                    if not -lim<=v*i<lim:
+                        admissible=False
+                        break
+                    v=a+((v*i)>>shift)
+                    if FAST and not -(1<<31)<=v+(1<<(max(q,1)-1))<(1<<31):
+                        admissible=False;break
+                if not admissible:break
+                vals.append(word-(base+(((v+(1<<(q-1)))>>q) if q else v)))
+            if not admissible:continue
+            lo=min(vals); hi=max(vals)
+            width=(hi-lo).bit_length()
+            if width>31 or not -(1<<31)<=lo<(1<<31):continue
+            bits=0
+            for i,d in enumerate(vals):bits|=(d-lo)<<(i*width)
+            # i32 coefficients when possible; exact escape i64 otherwise. Constant
+            # term is folded into the base except for the fractional component.
+            c=poly[0]>>q
+            base2=base+c
+            poly=(poly[0]-(c<<q),*poly[1:])
+            if not 0<=base2<=U32:continue
+            coeff=bytes([q]) if FAST else b''
+            for p in poly:
+                z=(p<<1) if p>=0 else ((-p<<1)-1)
+                while z>=128:
+                    coeff+=bytes([(z&127)|128]);z>>=7
+                coeff+=bytes([z])
+            header=(struct.pack('<BI',(degree<<5)|width,(base2+lo)&U32) if fold_lo
+                    else struct.pack('<BIi',(degree<<5)|width,base2,lo))
+            record=header+coeff+bits.to_bytes((n*width+7)//8,'little')
+            cost=(degree,len(coeff)-int(FAST),bool(q),width)
+            if q==max_q and (stock is None or len(record)<len(stock[0])):
+                stock=(record,cost)
+            shorter.append((record,cost))
+    assert stock is not None
+    best, stock_cost=stock
+    for record,cost in shorter:
+        # Keep the existing decoder and reject codewords that add any
+        # polynomial, coefficient, rounding, or residual read work.
+        if len(record)<len(best) and all(new<=old for new,old in zip(cost,stock_cost)):
             best=record
-    assert best is not None
+    if hint is not None and len(hint) < len(best):
+        hint_cost = code_cost(hint, n)
+        if all(new <= old for new,old in zip(hint_cost, stock_cost)):
+            best=hint
     return best
 
 def one(data,start,i,seg,fold_lo=False):
@@ -132,10 +148,29 @@ def one(data,start,i,seg,fold_lo=False):
     else:val=0
     return (base+(((v+(1<<(q-1)))>>q) if q else v)+lo+val)&U32
 
-def trial(words,step,fold_lo=False):
+def code_cost(record, entries):
+    degree, width = record[0] >> 5, record[0] & 31
+    if degree > 3 or record[5] > 18:
+        raise ValueError("Invalid FAST32 hint header")
+    p = 6
+    for _ in range(degree + 1):
+        start = p
+        while record[p] & 128:
+            p += 1
+        if p - start > 4 or (p - start == 4 and record[p] > 15):
+            raise ValueError("Invalid FAST32 hint varint")
+        p += 1
+    if len(record) != p + (entries * width + 7) // 8:
+        raise ValueError("Invalid FAST32 hint length")
+    return degree, p - 6, bool(record[5]), width
+
+
+def trial(words,step,fold_lo=False,hints=None):
     payload=[];offs=[];prev=0
     for i in range(0,len(words),step):
-        b=encoded_segment(words[i:i+step],step,fold_lo)
+        hint_hex = hints.get(str(i // step)) if hints else None
+        hint = bytes.fromhex(hint_hex) if hint_hex is not None else None
+        b=encoded_segment(words[i:i+step],step,fold_lo,hint)
         offs.append(prev)
         payload.append(b);prev+=len(b)
     table=struct.pack('<HH',step,len(offs))+struct.pack('<%dH'%len(offs),*offs)+b''.join(payload)
@@ -149,9 +184,13 @@ def generate(source, dest, fold_lo=False):
     text=Path(source).read_text()
     out=Path(dest)
     out.mkdir(parents=True,exist_ok=True)
+    # Offline minimax hints are data, not a build dependency. They apply
+    # only to folded fixed-128 records. Every used record is decoded below.
+    hints_path = Path(__file__).with_name("chicago_fast32_minimax.json")
+    hints=json.loads(hints_path.read_text()) if fold_lo and hints_path.exists() else {}
     for name in ('a','e'):
         _,_,words=input_words(text,name)
-        data,_,_=trial(words,128,fold_lo)
+        data,_,_=trial(words,128,fold_lo,hints.get(name))
         (out/f'p_{name}.h').write_text('static const unsigned char p_'+name+'[]={\n'+
             ''.join(','.join(str(x) for x in data[i:i+32])+',\n' for i in range(0,len(data),32))+'};\n')
         print(f'Chicago FAST32 {name}: {len(words)} bit-exact coefficients in {len(data)} B')

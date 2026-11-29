@@ -23,7 +23,8 @@
 #else
 #define ref_fma fmaf
 #endif
-static unsigned quantize(float x,unsigned n){
+/* Shared by program mapping and routing at preset/control changes. */
+static __attribute__((noinline)) unsigned quantize(float x,unsigned n){
  int q=(int)ref_fma(x,(float)(n-1),.5f);
  return q<0?0:q>=(int)n?n-1:(unsigned)q;
 }

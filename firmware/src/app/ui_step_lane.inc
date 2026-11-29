@@ -151,25 +151,37 @@ static void step_lane_snapshot(step_lane_snapshot_t *snapshot,int kind)
     if(part==PART_BRK)plat_cq_unlock(guard);
 }
 
-static UI_DRAW void draw_step_lane(void)
+typedef struct {
+    step_lane_snapshot_t snapshot;
+    uint16_t part_ink;
+    uint8_t kind, phase, valid;
+} step_lane_scene_t;
+
+static void step_lane_capture(step_lane_scene_t *scene)
 {
 #if X0X_ARP_HOOKS
-    if(arp_seq_page())return;   /* ARP SEQ: the pattern's lane is not the arp's */
+    if (arp_seq_page()) return;   /* ARP SEQ: the pattern's lane is not the arp's */
 #endif
+    scene->valid=1;
+    scene->kind=ui_step_lane<UI_LANE_COUNT?ui_step_lane:UI_LANE_VELOCITY;
+    scene->part_ink=part_col();
+    scene->phase=ui.part==PART_BRK && seq.playing ? eng_step[TRK_BRK] : 255;
+    step_lane_snapshot(&scene->snapshot,scene->kind);
+}
+
+static UI_DRAW void step_lane_paint(const step_lane_scene_t *scene)
+{
+    if (!scene->valid) return;
     static const char *const labels[UI_LANE_COUNT]={"VELOCITY","CHANCE","PITCH","PAN"};
-    int kind=ui_step_lane<UI_LANE_COUNT?ui_step_lane:UI_LANE_VELOCITY;
-    step_lane_snapshot_t snapshot;step_lane_snapshot(&snapshot,kind);
+    int kind=scene->kind;
     cv_rect(0,69,240,13,SOUND_FACE); /* replace only the old footer, preserve four knobs */
     cv_text(4,69,&FONT_T,labels[kind],SOUND_GRAY);
     /* BREAK's playback position remains visible even when the step is a rest. */
-    if(ui.part==PART_BRK && seq.playing) {
-        unsigned phase=eng_step[TRK_BRK];
-        if(phase<16)cv_rect(67+phase*10,71,5,1,part_col());
-    }
+    if (scene->phase<16) cv_rect(67+scene->phase*10,71,5,1,scene->part_ink);
     for(int c=0;c<16;c++) {
-        int maximum=snapshot.maximum,value=snapshot.value[c];
+        int maximum=scene->snapshot.maximum,value=scene->snapshot.value[c];
         int x=69+c*10;
-        uint16_t ink=(snapshot.notes & (1u<<c))?part_col():SOUND_LINE;
+        uint16_t ink=(scene->snapshot.notes & (1u<<c))?scene->part_ink:SOUND_LINE;
         cv_rect(x,72,1,8,SOUND_LINE);
         if(value<0) {cv_rect(x-1,78,3,1,SOUND_GRAY);continue;}
         if(kind==UI_LANE_CHANCE && value>100) {box(x-2,72,5,7,ink);continue;}
@@ -178,3 +190,13 @@ static UI_DRAW void draw_step_lane(void)
         cv_rect(x-1,79-h,3,h+1,ink);
     }
 }
+
+
+#if !X0X_UI_SMALL_CANVAS || defined(X0X_HOST)
+static UI_DRAW void draw_step_lane(void)
+{
+    step_lane_scene_t scene={0};
+    step_lane_capture(&scene);
+    step_lane_paint(&scene);
+}
+#endif

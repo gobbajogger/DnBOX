@@ -1,0 +1,60 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* ---- phaser ---- */
+/* In this interval the original reducer subtracts three positive zeros and
+ * adding pi/2 cannot reach pi. Keep the original cosine at other angles. */
+static inline float phaser_product(float v, float angle)
+{
+#ifdef S1C_FASTMATH
+    if (fm_fabsf(angle) <= 1.0f)
+        return v == 0.0f ? v : v * fm_sin_pi(angle + 0.5f * FM_PI);
+#endif
+    return v * cosf(angle);
+}
+
+static float phaser_ch(float r[4][3], float *fb, float in, float lfo, float f4, float f5, float fbk, float sr)
+{
+    float w = 0.5f * (S1U_TWO_PI * 800.0f - S1U_TWO_PI * 100.0f) * (1.0f - lfo) + S1U_TWO_PI * 100.0f;
+    float m = 1.5f, t[4];
+    int k;
+    for (k = 0; k < 4; k++) { t[k] = phaser_product(r[k][1], m * w / sr); m *= 1.5f; }
+    float r40 = -((f5 * t[0] + f4 * r[0][2]) - (in + fbk * *fb));
+    float r30 = f5 * (t[0] - t[1]) + r[0][2] + f4 * (r40 - r[1][2]);
+    float r20 = f5 * (t[1] - t[2]) + r[1][2] + f4 * (r30 - r[2][2]);
+    float r10 = f5 * (t[2] - t[3]) + r[2][2] + f4 * (r20 - r[3][2]);
+    float out = f4 * r10 + f5 * t[3] + r[3][2];
+    float nw[4] = {r40, r30, r20, r10};
+    for (k = 0; k < 4; k++) { r[k][2] = r[k][1]; r[k][1] = nw[k]; }
+    *fb = out;
+    return out;
+}
+void s1u_phaser_block(s1u_phaser *p, float *l, float *r, float pm, float rate, float width, float fbk, float sr, s1u_phaser_width *cache)
+{
+    if (pm == 0.0f) return;
+    /* Both channels use the same width and sample rate for this sample. */
+    if (width != cache->width) {
+        const float g = expf(-3.14159f * width / sr);
+        cache->f4 = g * g;
+        cache->f5 = -2.0f * g;
+        cache->width = width;
+    }
+    const float f4 = cache->f4, f5 = cache->f5;
+#ifdef S1C_FASTMATH
+    float phase = fm_wrap_pi(p->ph), quadrature = phase + 0.5f * FM_PI;
+    if (quadrature >= FM_PI) quadrature -= FM_TWO_PI;
+    float sl = fm_sin_pi(phase), cl = fm_sin_pi(quadrature);
+#else
+    float sl = sinf(p->ph), cl = cosf(p->ph);
+#endif
+    p->ph += 0.10472f * rate / sr;
+    if (p->ph > S1U_TWO_PI) p->ph -= S1U_TWO_PI;
+    float pl = phaser_ch(p->rec[0], &p->out[0], *l, sl, f4, f5, fbk, sr);
+    float pr = phaser_ch(p->rec[1], &p->out[1], *r, cl, f4, f5, fbk, sr);
+    *l = (1.0f - pm) * *l + pm * pl; *r = (1.0f - pm) * *r + pm * pr;
+}
+
+void s1u_phaser_run(s1u_phaser *p, float *l, float *r, float pm, float rate, float width, float fbk, float sr)
+{
+    s1u_phaser_width cache = {__builtin_nanf("")};
+    s1u_phaser_block(p,l,r,pm,rate,width,fbk,sr,&cache);
+}
+

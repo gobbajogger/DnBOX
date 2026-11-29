@@ -83,7 +83,7 @@ const char *original_chicago_backend_factory_name(unsigned factory)
     return original_chicago_program_name(factory);
 }
 
-static int initialize(original_chicago_backend *s, unsigned factory,
+X0X_COLD __attribute__((noinline)) static int initialize(original_chicago_backend *s, unsigned factory,
     float bpm, unsigned fz, original_chicago_tuning *tuning,
     const original_chicago_fx2_owner *effects, const original_chicago_fx2_cold_owner *cold)
 {
@@ -190,7 +190,7 @@ int original_chicago_backend_init(original_chicago_backend *s, unsigned factory,
     return initialize(s, factory, bpm, fz, tuning, effects, NULL);
 }
 
-int original_chicago_backend_init_compact(original_chicago_backend *s, unsigned factory,
+X0X_COLD int original_chicago_backend_init_compact(original_chicago_backend *s, unsigned factory,
     float bpm, unsigned fz, original_chicago_tuning *tuning,
     const original_chicago_fx2_cold_owner *effects)
 {

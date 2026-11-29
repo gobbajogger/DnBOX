@@ -2119,7 +2119,7 @@ X0X_COLD int drum808_get(const drum808_t *d, int track, int i)
 
 enum { L_BD, L_SD, L_T0, L_T1, L_T2, L_RS, L_CL, L_MA, L_CP, L_CB, L_CH, L_OH, L_CY, L_NUM };
 
-void drum808_init(drum808_t *d)
+X0X_COLD void drum808_init(drum808_t *d)
 {
     int s, k;
     {

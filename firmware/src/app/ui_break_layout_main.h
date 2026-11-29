@@ -179,19 +179,35 @@ static void break_layout_main(int band)
     if(pg.n>1){q=put_i(t,cur_page()+1);put_i(put_s(q," / "),pg.n);text_r(230,vc(&FONT_T,147-off,10),&FONT_T,t,C_GRAY);}
 }
 #endif
-static void break_layout_footer(void)
+typedef struct {
+    uint16_t locks,steps,ink;
+    uint8_t slice[16], phase, sequence;
+} break_footer_scene_t;
+
+static void break_footer_capture(break_footer_scene_t *s)
 {
     const brkpart_t *bp=&cur_pat()->brk;
-    int ph=seq.playing?eng_step[TRK_BRK]:-1,count=engine_brk_count(0);
-    uint32_t locks=lock_marks(-1,-1,0);
-    int sequence=ui.view==V_SEQ;
-    if(count<1)count=1;
+    int count=engine_brk_count(0);
+    s->phase=seq.playing?eng_step[TRK_BRK]:255;
+    s->locks=(uint16_t)lock_marks(-1,-1,0);
+    s->sequence=ui.view==V_SEQ;
+    s->steps=(uint16_t)bp->steps;
+    s->ink=part_col();
+    if (count<1) count=1;
+    for (int i=0;i<16;i++) {
+        unsigned v=bp->slice[i];
+        s->slice[i]=(uint8_t)(v ? (v-1)%count+1 : 0);
+    }
+}
+static void break_footer_paint(const break_footer_scene_t *s)
+{
+    const int sequence=s->sequence;
     for(int i=0;i<16;i++){
-        int x=sequence?64+i*10:9+i*14,on=(bp->steps>>i)&1u;char t[4];
+        int x=sequence?64+i*10:9+i*14,on=(s->steps>>i)&1u;char t[4];
         put_i(t,i+1);text_c(x+5,vc(&FONT_T,(sequence?211:214)-KNOB_Y,9),&FONT_T,t,C_GRAY);
-        if(bp->slice[i])put_i(t,(bp->slice[i]-1)%count+1);else put_s(t,"-");
-        text_c(x+5,vc(&FONT_T,(sequence?219:224)-KNOB_Y,9),&FONT_T,t,bp->slice[i]?(on?C_HI:C_DIM):C_DIM);
-        if(!sequence)cv_rect(x,234-KNOB_Y,11,4,i==ph?C_WHITE:on?part_col():C_LINE);
-        if((locks>>i)&1u)cv_rect(x+4,238-KNOB_Y,3,2,C_AMB);
+        if(s->slice[i])put_i(t,s->slice[i]);else put_s(t,"-");
+        text_c(x+5,vc(&FONT_T,(sequence?219:224)-KNOB_Y,9),&FONT_T,t,s->slice[i]?(on?C_HI:C_DIM):C_DIM);
+        if(!sequence)cv_rect(x,234-KNOB_Y,11,4,i==s->phase?C_WHITE:on?s->ink:C_LINE);
+        if((s->locks>>i)&1u)cv_rect(x+4,238-KNOB_Y,3,2,C_AMB);
     }
 }

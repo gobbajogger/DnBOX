@@ -202,8 +202,10 @@ static inline void brk_barrier(void) { fm1_data_sync(); }
 #endif
 
 #if !defined(X0X_HOST)
-/* Immutable spare snapshots use pool; native qualification must retain the 8 KiB floor. */
-static brk_bank_t brk_side[2] X0X_POOL;
+/* Two unchanged spare snapshots. The first uses already-reserved ordinary
+ * app BSS slack; each remains a distinct, non-moving published bank. */
+static brk_bank_t brk_side_bss __attribute__((section(".app_bss_slack")));
+static brk_bank_t brk_side_pool X0X_POOL;
 #endif
 
 /* Set/drop path only — breaks_bank uses brk_side_slot_c (X0X_COLD) */
@@ -213,7 +215,7 @@ X0X_COLD static brk_bank_t *brk_side_slot(breaks_t *b, unsigned j)
     return &b->side[j];
 #else
     (void)b;
-    return &brk_side[j];
+    return j ? &brk_side_pool : &brk_side_bss;
 #endif
 }
 __attribute__((noinline)) static const brk_bank_t *brk_side_slot_c(const breaks_t *b, unsigned j)
@@ -222,7 +224,7 @@ __attribute__((noinline)) static const brk_bank_t *brk_side_slot_c(const breaks_
     return &b->side[j];
 #else
     (void)b;
-    return &brk_side[j];
+    return j ? &brk_side_pool : &brk_side_bss;
 #endif
 }
 

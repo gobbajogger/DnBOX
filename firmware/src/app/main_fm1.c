@@ -16,6 +16,9 @@ extern uint32_t _pool_start[], _pool_end[], _rt_start[], _rt_end[], _rt_load[], 
  * Twice the half averages a heavy step over twice the time, for one more half of latency. */
 #define HALF_FRAMES 512u                    /* I2S half buffer: 11.6 ms at 44.1 kHz */
 #define HALF_WORDS (HALF_FRAMES * 2u)
+/* TIMER4 timestamps resolve whole ticks. Round down to catch an interval
+ * spanning a whole half even when its measured duration lost a fractional tick. */
+#define ALNK_HALF_TICKS ((uint32_t)(HALF_FRAMES * 1000000ull * FM1_TICKS_PER_US / FS))
 #define REND_FRAMES 256u                    /* engine_render's most per call */
 #if FELUCCA_UAC
 _Static_assert(REND_FRAMES == UA_HALF, "usb.c sizes the USB audio ring band for this block");
@@ -102,14 +105,18 @@ void fm1_alnk0_irq(void)                            /* via isr_alnk0 (hal/fm1_is
     uint8_t p = fm1_audio_pending();
     fm1_audio_ack_aux(p);
     if (p & FM1_AUDIO_HALF) {
+        uint32_t start = fm1_ticks();
         uint32_t half = fm1_audio_free_half();
         render_block(&abuf[half * HALF_WORDS]);
         fm1_audio_ack_half();
-        if (fm1_audio_free_half() != half) {
+        uint32_t final_half = fm1_audio_free_half();
+        /* An even number of DMA transitions restores the initial half bit.
+         * Count each late service once, including time spent servicing nested IRQs. */
+        if (final_half != half || (uint32_t)(fm1_ticks() - start) >= ALNK_HALF_TICKS) {
 #if X0X_DEBUG
             x0x_worst.late_in++;
 #endif
-            x0x_dbg.late++;                         /* the DMA moved on while we rendered */
+            x0x_dbg.late++;
             audio_xruns++;
         }
     }
@@ -631,14 +638,15 @@ uint8_t smk_clip_wait(void)
     return (uint8_t)(!apc_link_host && !ck_page_on());
 }
 #if X0X_UI_SMALL_CANVAS
-/* Main-area global logical coordinates; physical store holds one 69-row band. */
+/* Two logical bands, rasterized in tile-aligned windows. */
 void cv_window(uint32_t w, uint32_t logical_h, uint32_t y0, uint32_t rows, uint16_t bg);
-void cv_commit_main_band(unsigned band);
+void cv_commit_main_window(unsigned band,unsigned row,unsigned rows);
 #define SMK_CLIP_BAND_ROWS 69u
+#define SMK_CLIP_SLICE_ROWS 48u
 typedef struct {
     uint32_t keys[2];
     uint8_t pg, value[9];
-    uint16_t black;
+    uint16_t black, gray, white;
 } ck_page_scene;
 static void ck_page_snapshot(ck_page_scene *scene);
 static void ck_page_draw(const ck_page_scene *scene, unsigned band);
@@ -687,10 +695,12 @@ uint8_t smk_clip_lcd_draw(uint32_t w, uint32_t h)
         ck_page_snapshot(&scene);
         last_ms = now;
         was_on = 0u;
-        for (unsigned band = 0; band < 2u; ++band) {
-            cv_window(w, h, band * SMK_CLIP_BAND_ROWS, SMK_CLIP_BAND_ROWS, scene.black);
-            ck_page_draw(&scene, band);
-            cv_commit_main_band(band);
+        for (unsigned band=0;band<2u;++band) for (unsigned row=0;row<SMK_CLIP_BAND_ROWS;row+=SMK_CLIP_SLICE_ROWS) {
+            unsigned rows=SMK_CLIP_BAND_ROWS-row;
+            if (rows>SMK_CLIP_SLICE_ROWS) rows=SMK_CLIP_SLICE_ROWS;
+            cv_window(w,h,band*SMK_CLIP_BAND_ROWS+row,rows,scene.black);
+            ck_page_draw(&scene,band);
+            cv_commit_main_window(band,row,rows);
         }
         return 1u;
     }
@@ -734,10 +744,12 @@ uint8_t smk_clip_lcd_draw(uint32_t w, uint32_t h)
     last_ms = now;
     const smk_apc40_lcd_map_t m = smk_apc40_lcd_map(scene.cols, scene.rows, scene.origin_col, scene.origin_row,
                                                     scene.has_clips, (uint16_t)w, (uint16_t)h);
-    for (unsigned band = 0; band < 2u; ++band) {
-        cv_window(w, h, band * SMK_CLIP_BAND_ROWS, SMK_CLIP_BAND_ROWS, scene.black);
-        smk_clip_grid_band(&scene, &m, band);
-        cv_commit_main_band(band);
+    for (unsigned band=0;band<2u;++band) for (unsigned row=0;row<SMK_CLIP_BAND_ROWS;row+=SMK_CLIP_SLICE_ROWS) {
+        unsigned rows=SMK_CLIP_BAND_ROWS-row;
+        if (rows>SMK_CLIP_SLICE_ROWS) rows=SMK_CLIP_SLICE_ROWS;
+        cv_window(w,h,band*SMK_CLIP_BAND_ROWS+row,rows,scene.black);
+        smk_clip_grid_band(&scene,&m,band);
+        cv_commit_main_window(band,row,rows);
 #else
 static void ck_page_draw(void);
 uint8_t smk_clip_lcd_draw(uint32_t w, uint32_t h)
@@ -1922,13 +1934,77 @@ uint8_t smk_ck_ext(void)
 /* The KEYS panel (ui.c draw_knobs, clip mode, no menu): the stage chips, one octave with the scale (the root
  * marked, the notes that sound lit), the scale and chord names, the arp line and its steps. *last: the last
  * drawing's signature; force: draw anyway. Return 1 when it drew on the canvas. */
+typedef struct {
+    settings_t set;
+    ck_chord_input_t chord;
+    uint32_t latched, snd, m, arp, rh, len, pos;
+    uint16_t black, white, gray, line, dim, amb;
+    uint8_t on, fl, pg;
+} ck_panel_scene;
+static void ck_panel_paint(const ck_panel_scene *sc)
+{
+    const settings_t *sp=&sc->set;
+    const uint32_t latched=sc->latched,snd=sc->snd,m=sc->m,arp=sc->arp,
+                   rh=sc->rh,len=sc->len,pos=sc->pos;
+    uint32_t i;
+    uint16_t col[12];
+    char t[64],*q;
+    cv_rect(0, 0, 240, 1, sc->line);
+    for (i = 0; i < 4u; i++) {                              /* SCALE CHORD ARP LATCH */
+        uint32_t on = i < 3u ? sc->on >> i & 1u : sc->fl & CK_F_LATCH;
+        uint16_t c = i < 3u ? CK_MODE_C[i] : sc->amb;
+        int32_t x = 3 + (int32_t)i * 59;
+        if (on)
+            rbox(x, 4, 55, 13, 4, c);
+        else
+            rframe(x, 4, 55, 13, 4, blend(sc->black,c,7));
+        text_c(x + 27, vc(&FONT_T, 4, 13), &FONT_T, i < 3u ? ck_nm(CK_MODE_N, i) : "LATCH", on ? sc->black : blend(sc->black,c,11));
+        if ((sc->pg & 3u) == i + 1u)                        /* the page on the screen */
+            cv_rect(x + 8, 18, 39, 2, sc->white);
+    }
+    for (i = 0; i < 12u; i++)                               /* one octave: the scale, the notes that sound */
+        col[i] = snd >> i & 1u ? sc->amb : ck_in(m, i) ? (CK_BLK(i) ? RGB(140, 140, 140) : RGB(220, 220, 220))
+                                                    : (CK_BLK(i) ? RGB(30, 30, 30) : RGB(70, 70, 70));
+#if X0X_UI_SMALL_CANVAS
+    ck_kbd(4, 23, 15, 36, 12u, col, sc->black);
+#else
+    ck_kbd(4, 23, 15, 36, 12u, col);
+#endif
+    cv_rect(ck_key_x(sp->ck_root, 4, 15) + 2, 23 + (CK_BLK(sp->ck_root) ? 15 : 31), 5, 3, CK_MODE_C[0]);
+    q = put_s(put_s(put_s(t, ck_nm(CK_ROOT_N, sp->ck_root)), " "), ck_nm(CK_SCALE_N, sp->ck_scale));
+    if (sp->ck_snap)
+        put_s(q, " FILTER");
+    cv_text(114, vc(&FONT_XS, 22, 12), &FONT_XS, t, sc->on & CK_M_SCALE ? CK_MODE_C[0] : sc->dim);
+    {
+        const felucca_font_t *font = &FONT_B;
+        ck_chord_text(&sc->chord, t);
+        if (tw(font, t) > 122)
+            font = &FONT_XS;
+        if (tw(font, t) > 122)
+            font = &FONT_T;
+        cv_text(114, vc(font, 35, 15), font, t, sc->chord.pcs ? CK_MODE_C[1] : sc->dim);
+    }
+    q = put_s(t, latched ? "LATCH " : "");
+    if ((sc->on & CK_M_CHORD) && (sp->ck_x2 >> 4))
+        ck_val_txt(CK_E_STRUM, sp->ck_x2 >> 4, put_s(q, "STRUM "));
+    cv_text(114, vc(&FONT_T, 51, 10), &FONT_T, t, sc->gray);
+    q = put_s(put_s(put_s(put_s(t, ck_nm(CK_ORD_N, sp->ck_ord)), " "), ck_nm(CK_RATE_N, sp->ck_rate)), " X");
+    q = put_s(put_s(put_i(q, sp->ck_oct + 1), " "), ck_val_txt(CK_E_GATE, sp->ck_gate, t + 52));
+    if (sp->ck_x1 & 7u)
+        q = put_s(put_s(q, " SW"), ck_val_txt(CK_E_SWING, sp->ck_x1 & 7u, t + 52));
+    if (sp->ck_x1 >> 3 & 7u)
+        q = put_i(put_s(q, " HUM"), sp->ck_x1 >> 3 & 7u);
+    if (rh)
+        put_s(put_s(q, " "), ck_nm(CK_RHY_N, rh));
+    cv_text(4, vc(&FONT_XS, 61, 12), &FONT_XS, t, arp ? CK_MODE_C[2] : sc->dim);
+    for (i = 0; i < len && arp; i++)                        /* the steps: hits, rests, the step now */
+        cv_rect(4 + (int32_t)i * 8, 76, 5, 4, i + 1u == pos ? sc->white : ck_rhy_hit(rh, i) ? blend(sc->black,CK_MODE_C[2],9) : sc->line);
+}
 uint8_t smk_ck_panel(uint32_t *last, uint32_t force)
 {
     CK_BASE;
     CK_SET;
     uint8_t out[CK_MAXN];
-    uint16_t col[12];
-    char t[64], *q;
     ck_chord_input_t chord;
     uint32_t latched = ck_chord_state(&chord);
     uint32_t k, i, n, snd = 0, sig = 2166136261u, m = ck_mask(sp->ck_scale, sp->ck_root);
@@ -1948,60 +2024,31 @@ uint8_t smk_ck_panel(uint32_t *last, uint32_t force)
     sig = (sig ^ ((uint32_t)chord.pcs | (uint32_t)chord.upper_pcs << 16)) * 16777619u;
     sig = (sig ^ (chord.bass | (uint32_t)chord.upper_bass << 8 | latched << 16)) * 16777619u;
     sig = (sig ^ pos) * 16777619u;
-    if (!force && sig == *last)
+    if (!(force & 1u) && sig == *last)
         return 0u;
     *last = sig;
-    cv_begin(240, 82, C_BLACK);
-    cv_rect(0, 0, 240, 1, C_LINE);
-    for (i = 0; i < 4u; i++) {                              /* SCALE CHORD ARP LATCH */
-        uint32_t on = i < 3u ? cp->on >> i & 1u : cp->fl & CK_F_LATCH;
-        uint16_t c = i < 3u ? CK_MODE_C[i] : C_AMB;
-        int32_t x = 3 + (int32_t)i * 59;
-        if (on)
-            rbox(x, 4, 55, 13, 4, c);
-        else
-            rframe(x, 4, 55, 13, 4, dim(c, 7));
-        text_c(x + 27, vc(&FONT_T, 4, 13), &FONT_T, i < 3u ? ck_nm(CK_MODE_N, i) : "LATCH", on ? C_BLACK : dim(c, 11));
-        if ((cp->pg & 3u) == i + 1u)                        /* the page on the screen */
-            cv_rect(x + 8, 18, 39, 2, C_WHITE);
-    }
-    for (i = 0; i < 12u; i++)                               /* one octave: the scale, the notes that sound */
-        col[i] = snd >> i & 1u ? C_AMB : ck_in(m, i) ? (CK_BLK(i) ? RGB(140, 140, 140) : RGB(220, 220, 220))
-                                                    : (CK_BLK(i) ? RGB(30, 30, 30) : RGB(70, 70, 70));
+    /* Capture the painter's inputs before the first SPI operation that may
+     * service keys, switch screens, or change the theme. */
+    const ck_panel_scene scene={
+        .set=*sp,.chord=chord,.latched=latched,.snd=snd,.m=m,.arp=arp,
+        .rh=rh,.len=len,.pos=pos,.black=C_BLACK,.white=C_WHITE,.gray=C_GRAY,
+        .line=C_LINE,.dim=C_DIM,.amb=C_AMB,.on=cp->on,.fl=cp->fl,.pg=cp->pg
+    };
 #if X0X_UI_SMALL_CANVAS
-    ck_kbd(4, 23, 15, 36, 12u, col, C_BLACK);
-#else
-    ck_kbd(4, 23, 15, 36, 12u, col);
-#endif
-    cv_rect(ck_key_x(sp->ck_root, 4, 15) + 2, 23 + (CK_BLK(sp->ck_root) ? 15 : 31), 5, 3, CK_MODE_C[0]);
-    q = put_s(put_s(put_s(t, ck_nm(CK_ROOT_N, sp->ck_root)), " "), ck_nm(CK_SCALE_N, sp->ck_scale));
-    if (sp->ck_snap)
-        put_s(q, " FILTER");
-    cv_text(114, vc(&FONT_XS, 22, 12), &FONT_XS, t, cp->on & CK_M_SCALE ? CK_MODE_C[0] : C_DIM);
-    {
-        const felucca_font_t *font = &FONT_B;
-        ck_chord_text(&chord, t);
-        if (tw(font, t) > 122)
-            font = &FONT_XS;
-        if (tw(font, t) > 122)
-            font = &FONT_T;
-        cv_text(114, vc(font, 35, 15), font, t, chord.pcs ? CK_MODE_C[1] : C_DIM);
+    if (force & 2u) {
+        /* 48 rows is an exact 3-row full-width DMA boundary. */
+        blit_hash[2]=1u;
+        cv_tile_valid[2]=0;
+        for (unsigned offset=0;offset<82u;offset+=48u) {
+            cv_window(240,82,offset,48,scene.black);
+            ck_panel_paint(&scene);
+            cv_lcd_full(0,KNOB_Y+offset);
+        }
+        return 0u;                         /* LCD already owns this frame */
     }
-    q = put_s(t, latched ? "LATCH " : "");
-    if ((cp->on & CK_M_CHORD) && (sp->ck_x2 >> 4))
-        ck_val_txt(CK_E_STRUM, sp->ck_x2 >> 4, put_s(q, "STRUM "));
-    cv_text(114, vc(&FONT_T, 51, 10), &FONT_T, t, C_GRAY);
-    q = put_s(put_s(put_s(put_s(t, ck_nm(CK_ORD_N, sp->ck_ord)), " "), ck_nm(CK_RATE_N, sp->ck_rate)), " X");
-    q = put_s(put_s(put_i(q, sp->ck_oct + 1), " "), ck_val_txt(CK_E_GATE, sp->ck_gate, t + 52));
-    if (sp->ck_x1 & 7u)
-        q = put_s(put_s(q, " SW"), ck_val_txt(CK_E_SWING, sp->ck_x1 & 7u, t + 52));
-    if (sp->ck_x1 >> 3 & 7u)
-        q = put_i(put_s(q, " HUM"), sp->ck_x1 >> 3 & 7u);
-    if (rh)
-        put_s(put_s(q, " "), ck_nm(CK_RHY_N, rh));
-    cv_text(4, vc(&FONT_XS, 61, 12), &FONT_XS, t, arp ? CK_MODE_C[2] : C_DIM);
-    for (i = 0; i < len && arp; i++)                        /* the steps: hits, rests, the step now */
-        cv_rect(4 + (int32_t)i * 8, 76, 5, 4, i + 1u == pos ? C_WHITE : ck_rhy_hit(rh, i) ? dim(CK_MODE_C[2], 9) : C_LINE);
+#endif
+    cv_begin(240,82,scene.black);
+    ck_panel_paint(&scene);
     return 1u;
 }
 /* The stage settings and a plain keybed. The keybed plays MIDI; its colours do not encode field values. */
@@ -2012,6 +2059,8 @@ static void ck_page_snapshot(ck_page_scene *scene)
      * here; all nine field values and the keybed are frozen before SPI. */
     scene->pg = ck.pg;
     scene->black = C_BLACK;
+    scene->gray = C_GRAY;
+    scene->white = C_WHITE;
     scene->keys[0] = ck.keys[0];
     scene->keys[1] = ck.keys[1];
     unsigned pg = (scene->pg & 3u) - 1u, count = pg == 2u ? 9u : 4u;
@@ -2030,9 +2079,9 @@ static void ck_page_draw(const ck_page_scene *scene, unsigned band)
             int32_t fx = 4 + (int32_t)(n / 5u) * 120, fy = 2 + (int32_t)(n % 5u) * 12;
             const char *nm = ck_nm(CK_FLD_N, f);
             if (f == (uint32_t)scene->pg >> 4)
-                rbox(fx - 2, fy, 116, 12, 3, dim(c, 4));
-            cv_text(fx, vc(&FONT_T, fy, 12), &FONT_T, nm, C_GRAY);
-            cv_text(fx + 44, vc(&FONT_XS, fy, 12), &FONT_XS, ck_val_txt(f, scene->value[n], t), C_WHITE);
+                rbox(fx - 2, fy, 116, 12, 3, blend(scene->black,c,4));
+            cv_text(fx, vc(&FONT_T, fy, 12), &FONT_T, nm, scene->gray);
+            cv_text(fx + 44, vc(&FONT_XS, fy, 12), &FONT_XS, ck_val_txt(f, scene->value[n], t), scene->white);
         }
     } else {
         uint16_t col[CK_NKEY];

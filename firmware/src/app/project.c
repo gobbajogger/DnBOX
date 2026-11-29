@@ -1,3 +1,8 @@
+#if defined(__clang__)
+#define PROJECT_COLD __attribute__((minsize, noinline))
+#else
+#define PROJECT_COLD
+#endif
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* X0X project: the settings, the sound, the 32 patterns, the song and the motion lanes.
  *
@@ -190,6 +195,7 @@ static int read_settings_payload(void)
 }
 
 /* Exact size only; an older settings object is unsupported (-9). */
+PROJECT_COLD
 static int load_settings(settings_t *dst)
 {
     int n = read_settings_payload();
@@ -241,6 +247,7 @@ void project_device_bt_set(int on)
     }
 }
 int project_device_bt_pending(void) { return device_bt_pending; }
+PROJECT_COLD
 int project_device_bt_save(void)
 {
     int n, rc;
@@ -349,6 +356,7 @@ static int measure_for_format(const project_t *pr, uint32_t *length, uint32_t fo
 static int measure_project(const project_t *pr, uint32_t *length)
 {return measure_for_format(pr,length,stream_format_of(pr));}
 
+PROJECT_COLD
 static int save_stream(uint32_t format)
 {
     const uint8_t *raw = (const uint8_t *)&proj + stream_offset(format);
@@ -377,6 +385,7 @@ typedef struct {
     uint8_t unsupported; /* a consumed segment must retain its format classification */
 } st_in_t;
 
+PROJECT_COLD
 static int load_stream_object(int k)
 {
     return plat_store_load(STREAM_OBJ[k] |
@@ -469,6 +478,7 @@ static void migrate_break_counts(project_t *pr, uint32_t format)
 #endif
 
 
+PROJECT_COLD
 static int load_stream(project_t *pr, int n, uint32_t format)
 {
     uint8_t *raw = (uint8_t *)pr + stream_offset(format);
@@ -503,6 +513,7 @@ static int load_stream(project_t *pr, int n, uint32_t format)
 
 /* Validation binds the correct sound to each attempted candidate. The
  * independent legacy sound is never consulted for a stream16 candidate. */
+PROJECT_COLD
 static int read_stream_candidate(project_t *pr,int n,uint32_t format,int validate)
 {
     if(format!=PROJ_STREAM_BASS_MOTION){
@@ -525,6 +536,7 @@ static void patterns_defaults(project_t *pr)
 
 /* Objects are read into the candidate project; the original profile admits only
  * a completely validated candidate and leaves safe defaults on every failure. */
+PROJECT_COLD
 static int read_project(project_t *pr)
 {
     uint8_t device_bt = proj.set.bt;
@@ -625,6 +637,7 @@ failed:
 }
 
 void project_defaults(void) { project_defaults_for(&proj, proj.set.bt); }
+PROJECT_COLD
 int project_load(void)
 {
     project_incompatible = 0;
@@ -644,6 +657,7 @@ void project_reset_stage(void) { stream_stage_recovered=0; project_defaults_for(
  * Unused sound cells and motion lanes are opaque, just as they are in storage.
  * Break slot indices are resolved against the companion's complete sample manifest:
  * a slot may not exist here yet, because sample restoration follows this check. */
+PROJECT_COLD
 static int project_validate_for(const project_t *p)
 {
     const settings_t *s = &p->set;
@@ -794,6 +808,7 @@ static int project_validate_for(const project_t *p)
 int project_validate_stage(void) { return project_validate_for(&project_stage); }
 
 
+PROJECT_COLD
 int project_load_stage(void)
 {
     uint32_t live_length = packed_len;
@@ -805,6 +820,7 @@ int project_load_stage(void)
     return rc;
 }
 
+PROJECT_COLD
 void project_commit_stage(void)
 {
     /* Device roles belong to this keyboard; loading music must not change its
@@ -858,6 +874,7 @@ void project_file_header(uint8_t *h)
 }
 
 
+PROJECT_COLD
 int project_file_validate(const uint8_t *h)
 {
     stream_stage_recovered=0; /* explicit validated import only, not loaded fallback */
@@ -916,6 +933,7 @@ void project_capture_stage(void)
 }
 
 /* 0 = saved and verified; -7 = the patterns, song and motion do not fit (nothing was written) */
+PROJECT_COLD
 int project_save(void)
 {
 #if X0X_BASS_TAGGED_SOUND
@@ -950,3 +968,5 @@ int project_save(void)
     return rc;
 }
 
+
+#undef PROJECT_COLD

@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+#include "x0x_cold.h"
 #include "juno6.h"
 #include "juno6_controls.h"
 #include <math.h>

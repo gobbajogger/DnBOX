@@ -7,6 +7,12 @@
 #ifdef X0X_S1C
 #include "s1c_config.h"     /* device build: fixed sizes */
 #endif
+#if defined(X0X_S1C) && (!defined(X0X_HOST) || defined(S1_VOICE_WORKER_TEST)) && S1C_FAST && S1C_CSM && S1C_NO_SEQ && S1C_KR > 1 && !S1C_HFR
+#define S1C_VOICE_WORKER 1
+extern uint8_t s1c_worker_allowed;
+#else
+#define S1C_VOICE_WORKER 0
+#endif
 #if !defined(S1C_NO_SEQ) || !S1C_NO_SEQ
 #include "sdbl.h"
 #endif
@@ -109,7 +115,8 @@ typedef struct {
     int8_t root, stage, pad[2];
 #if S1C_KR > 1
     int32_t kc;                         /* control-rate countdown */
-    float kf1, kf2, kfs, kff, kidx, kbal, kres, kkey, kA, kfb, ka1, ka4, ka5, kcut, kem;
+    uint32_t kstep[4]; /* osc1, osc2, sub, FM modulator */
+    float kdt1, kdt2, kff, kidx, kbal, kres, kkey, kA, kfb, ka1, ka4, ka5, kcut, kem;
 #endif
 } s1c_voice;
 #ifndef S1C_EXT

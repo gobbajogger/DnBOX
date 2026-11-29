@@ -33,9 +33,22 @@ static int break_groove_pips(pref_t r,int value,int cx,uint16_t col)
     }
     return 1;
 }
-static void break_layout_controls(void)
+static const int16_t break_control_centers[4]={32,90,149,207};
+typedef struct {
+    char num[16],unit[8];
+    uint16_t ink;
+    uint8_t on;
+} break_control_tail;
+#if X0X_UI_SMALL_CANVAS
+static void break_layout_control_tail(const break_control_tail *tail)
 {
-    static const int16_t centers[4]={32,90,149,207};
+    night_panel(3,146-KNOB_Y,234,64,0);
+    for(unsigned i=0;i<4;i++) if(tail[i].on)
+        cell_value(break_control_centers[i],vc(&FONT_B,39,13),tail[i].num,tail[i].unit,tail[i].ink);
+}
+#endif
+static void break_layout_controls(break_control_tail *tail)
+{
     int pgi=cur_page();
     night_panel(3,146-KNOB_Y,234,64,0);
     for(int i=0;i<4;i++){
@@ -44,7 +57,7 @@ static void break_layout_controls(void)
 #endif
         pref_t r=pg.r[pgi][i];const x0x_param_t *d=pref_desc(r);
         if(!d)continue;
-        int cx=centers[i],val=pref_get(r),touched=ui.touched==i;
+        int cx=break_control_centers[i],val=pref_get(r),touched=ui.touched==i;
         char num[16],unit[8];
         text_c(cx,vc(&FONT_T,0,12),&FONT_T,caps_of(pref_name(r)),touched?C_WHITE:C_GRAY);
         if(lock_step()>=0){
@@ -69,7 +82,12 @@ static void break_layout_controls(void)
         }
         cv_oy=old_oy;
         pref_value_of(r,val,num,unit);
-        cell_value(cx,vc(&FONT_B,39,13),num,unit,touched?C_WHITE:C_HI);
+        const uint16_t ink=touched?C_WHITE:C_HI;
+        if(tail) {
+            put_s(tail[i].num,num);put_s(tail[i].unit,unit);
+            tail[i].ink=ink;tail[i].on=1;
+        }
+        cell_value(cx,vc(&FONT_B,39,13),num,unit,ink);
     }
     if(ui.view==V_SEQ&&pgi==0){
         char t[20];

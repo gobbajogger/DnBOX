@@ -7,6 +7,7 @@
  * numeric capture endpoints: a segment approaches an asymptote beyond its
  * endpoint, with retention chosen to reach that endpoint in a stated duration.
  * See evidence/envelope_fit.json and README.md for observations and limits. */
+#include "x0x_cold.h"
 #include "dnbx_core.h"
 #include "fastmath.h"
 #include <string.h>
@@ -287,7 +288,7 @@ void dnbx_default_layer_params(dnbx_layer_params *p)
     p->waveform=2.0f/3.0f; p->pulse_width=.5f; p->gain=1;
     p->cutoff_hz=4000; p->resonance=.12f; p->filter_env_hz=4000;
 }
-int dnbx_init(dnbx_part *s,float sr)
+X0X_COLD __attribute__((noinline)) int dnbx_init(dnbx_part *s,float sr)
 {
     if (!s) return DNBX_E_ARGUMENT;
     if (!range(sr,8000,192000)) return DNBX_E_RANGE;

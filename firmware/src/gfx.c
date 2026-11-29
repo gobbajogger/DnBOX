@@ -86,13 +86,21 @@ static inline uint32_t font_bitmap_width(const felucca_font_t *f, uint32_t gi)
 #ifndef X0X_UI_SMALL_CANVAS
 #define X0X_UI_SMALL_CANVAS 0
 #endif
+#ifndef DNBOX_LCD_CANVAS_48
+#define DNBOX_LCD_CANVAS_48 0
+#endif
 #if X0X_UI_SMALL_CANVAS
-#define CV_ROWS 82u
+#if DNBOX_LCD_CANVAS_48
+#define CV_ROWS 48u
+#else
+#define CV_ROWS 69u
+#endif
 #else
 #define CV_ROWS 138u
 #endif
 #define CV_MAX (240u * CV_ROWS)
-_Static_assert(CV_ROWS >= 82u, "screen strip shorter than the knob row");
+_Static_assert(CV_ROWS >= (DNBOX_LCD_CANVAS_48 ? 48u : 69u),
+               "screen strip shorter than the maximum raster window");
 static uint16_t cv_px[CV_MAX] __attribute__((section(".pool")));
 static uint32_t cv_w, cv_h;
 #if X0X_UI_SMALL_CANVAS
@@ -145,12 +153,15 @@ static inline uint16_t swap16(uint32_t c) { return (uint16_t)(((c >> 8) & 0xFFu)
 /* Exact for every RGB565 blend numerator (0..63*15). */
 static inline uint32_t cv_div15(uint32_t x) { return (x * 0x8889u) >> 19; }
 
+volatile uint32_t bench_display_oversize;
 static void cv_begin(uint32_t w, uint32_t h, uint16_t bg)
 {
     uint32_t i, n;
     uint32_t fill = swap16(bg);
-    if (w * h > CV_MAX)
+    if (w * h > CV_MAX) {
+        ++bench_display_oversize;
         h = CV_MAX / w;
+    }
     lcd_sync();                     /* the last blit may still read cv_px */
 #if X0X_UI_SMALL_CANVAS
     cv_row_base = 0;
@@ -462,12 +473,14 @@ static void draw_boot_screen(const uint8_t *pay)
     int picture = custom && (pay[1] & BOOT_F_PIC);
     boot_lines(pay,title,subtitle);
 #if X0X_UI_SMALL_CANVAS
-    for (int band=0; band<3; ++band) {
-        cv_begin(240,80,C_BLACK);
-        if (picture) for (unsigned y=band?(unsigned)band*80u-20u:0u; y<BOOT_PIC_H && y+20u<(unsigned)(band+1)*80u; ++y)
+    /* The same RGB565 image, bounded by five 48-row transfers so the
+     * boot painter does not require an 80-row canvas. */
+    for (unsigned row=0;row<240u;row+=48u) {
+        cv_begin(240,48,C_BLACK);
+        if (picture) for (unsigned y=row>20u?row-20u:0u; y<BOOT_PIC_H && y+20u<row+48u; ++y)
             for (unsigned x=0; x<BOOT_PIC_W; ++x)
-                if (boot_pix(pay+BOOT_PAY_FIXED,x,y)) cv_pset((int)x,(int)y+20-band*80,C_HI);
-        cv_blit(0,(uint32_t)band*80u);
+                if (boot_pix(pay+BOOT_PAY_FIXED,x,y)) cv_pset((int)x,(int)(y+20u-row),C_HI);
+        cv_blit(0,row);
     }
 #else
     for (int band=0; band<2; ++band) {

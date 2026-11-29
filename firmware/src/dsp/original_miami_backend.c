@@ -31,7 +31,7 @@ static int completed(original_miami_backend *s, int result)
     return 1;
 }
 
-int original_miami_backend_init(original_miami_backend *s, unsigned factory, float bpm)
+X0X_COLD int original_miami_backend_init(original_miami_backend *s, unsigned factory, float bpm)
 {
     original_miami_program program;
     original_miami_voice_controls controls;

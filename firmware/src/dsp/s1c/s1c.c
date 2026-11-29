@@ -3,6 +3,7 @@
  * behaviour (control laws, envelope, voice allocation, arpeggiator, FX order). Judged by A/B only.
  * Host prototype: libm math; the device build maps these calls to fm_* helpers. */
 #define SDBL_IMPL
+#include "x0x_cold.h"
 #include "s1c.h"
 #include "s1u.h"
 #include <string.h>
@@ -252,18 +253,40 @@ static float shape(int k, float t, float dt, int bl)
     if (bl) { float u = t + 1.0f - w; if (u >= 1.0f) u -= 1.0f; y += blep(u, dt) - blep(t, dt); }
     return y;
 }
-static float morph(uint32_t *ph, float hz, float pos, int bl, float sr)
+typedef struct { int k; float frac; } s1c_morph;
+static inline s1c_morph morph_params(float pos)
 {
-    float t = (float)*ph * (1.0f / Q32), dt = hz / sr;
     if (pos > 1.0f) pos -= (int)pos;
     float f = pos * 3.0f; int k = (int)f; if (k > 2) k = 2;
-    f -= k;
+    return (s1c_morph){k, f - k};
+}
+static float morph_step(uint32_t *ph, float dt, int k, float f, int bl, uint32_t step)
+{
+    float t = (float)*ph * (1.0f / Q32);
+    if (k == 1 && !bl) {
+        /* Only the middle interval differs between the plain square and
+         * eighth pulse. Keep the original interpolation in that interval. */
+        float y = t < 0.125f ? -1.0f : t >= 0.5f ? 1.0f : -1.0f + f * 2.0f;
+        *ph += step;
+        return y;
+    }
     float y = shape(k, t, dt, bl);
     if (f > 0.0f) y += f * (shape(k + 1, t, dt, bl) - y);
-    *ph += ph_inc(dt);
+    *ph += step;
     return y;
 }
+static float morph(uint32_t *ph, float hz, float pos, int bl, float sr)
+{
+    float dt = hz / sr;
+    s1c_morph m = morph_params(pos);
+    return morph_step(ph, dt, m.k, m.frac, bl, ph_inc(dt));
+}
 static float sine_q(uint32_t ph) { return sinf((float)ph * (TWO_PI / Q32)); }
+
+#ifdef S1C_PHASE_SEPARATE
+#define S1U_TWO_PI 6.28318530718f
+#include "s1u_phaser.inc"
+#endif
 
 /* ---- filters ---- */
 #if S1C_HFR || S1C_DLAA
@@ -383,25 +406,47 @@ static float voice_run(s1c *s, s1c_voice *v)
 #if S1C_KR > 1
 /* Cheap voice: pitch, LFO, key-tracking and filter coefficients at control rate (every S1C_KR
  * samples), sines from a 256-point table, the filter envelope still per sample in the cutoff. */
-static float voice_run_kr(s1c *s, s1c_voice *v)
+static float voice_run_kr(s1c *s, s1c_voice *v, const s1c_morph *m, float adec, const float *semi)
 {
     int mono = P(MONO) > 0.0f, ft = (int)P(FTYPE);
-    v->amp = env_step(&v->ea, v->gate, P(AA), clampf(P(AD) * lfo10(s, P(LDEC)), 0.005f, 2.0f), P(AS), P(AR), s->sr);
-    v->fenv = env_step(&v->ef, v->gate, P(FA), P(FD), P(FS), P(FR), s->sr);
+    /* Stable gates keep their pole until an attack crosses 0.99. On
+     * that sample the ordinary helper updates the mode and decay pole. */
+    if (v->ea.prev == v->gate && v->ef.prev == v->gate &&
+        v->ea.mode != S1U_E_CLEAR && v->ef.mode != S1U_E_CLEAR) {
+        const int a_attack = v->ea.mode == S1U_E_ATK, f_attack = v->ef.mode == S1U_E_ATK;
+        const float ax = a_attack ? v->gate : v->gate * P(AS);
+        const float fx = f_attack ? v->gate : v->gate * P(FS);
+        const float ay = (1.0f - v->ea.a) * ax + v->ea.a * v->ea.y;
+        const float fy = (1.0f - v->ef.a) * fx + v->ef.a * v->ef.y;
+        if (!(a_attack && ay > 0.99f) && !(f_attack && fy > 0.99f)) {
+            v->amp = v->ea.y = ay;
+            v->fenv = v->ef.y = fy;
+        } else goto envelope_edge;
+    } else {
+envelope_edge:
+        v->amp = env_step(&v->ea, v->gate, P(AA), adec, P(AS), P(AR), s->sr);
+        v->fenv = env_step(&v->ef, v->gate, P(FA), P(FD), P(FS), P(FR), s->sr);
+    }
     if (--v->kc <= 0) {
         v->kc = S1C_KR;
         float base = mono ? s->monos : v->freq, half = 0.5f * s->sr;
         float plfo = 1.0f + lfo01(s, P(LPITCH)) * 0.0594630944f, k = P(DETM) * plfo;
-        v->kf1 = clampf(base * exp2f((int)P(SEMI1) / 12.0f) * k, 0.0f, half);
+        float f1 = clampf(base * (semi ? semi[0] : exp2f((int)P(SEMI1) / 12.0f)) * k, 0.0f, half);
         float det = P(DET2) * (v->freq / 261.6255653f);
         if ((int)P(LDET)) det *= lfo01(s, P(LDET));
-        v->kf2 = clampf(base * exp2f((int)P(SEMI2) / 12.0f) * k + det, 0.0f, half);
-        v->kfs = clampf(base * k / (2.0f * (1.0f + P(SUBOCT))), 0.0f, half);
+        float f2 = clampf(base * (semi ? semi[1] : exp2f((int)P(SEMI2) / 12.0f)) * k + det, 0.0f, half);
+        float fs = clampf(base * k / (2.0f * (1.0f + P(SUBOCT))), 0.0f, half);
         v->kff = clampf(base * k, 0.0f, half);
+        v->kdt1 = f1 / s->sr;
+        v->kdt2 = f2 / s->sr;
+        v->kstep[0] = ph_inc(v->kdt1);
+        v->kstep[1] = ph_inc(v->kdt2);
+        v->kstep[2] = ph_inc(fs / s->sr);
+        v->kstep[3] = ph_inc(v->kff / s->sr);
         v->kidx = clampf(P(FMA) * lfo10(s, P(LFM)), 0.0f, 15.0f);
         v->kbal = clampf(P(BAL) + lfo01(s, P(LMIX)), 0.0f, 1.0f);
         v->kres = clampf(P(RES) * lfo10(s, P(LRES)), 0.0f, 0.98f);
-        float pitch = log2f(v->kf1 > 0.0f ? v->kf1 : 261.0f), kt = 1.0f - clampf((pitch - 6.0f) / 5.0f, 0.0f, 1.0f);
+        float pitch = log2f(f1 > 0.0f ? f1 : 261.0f), kt = 1.0f - clampf((pitch - 6.0f) / 5.0f, 0.0f, 1.0f);
         float kf = 1.0f - P(KTRK);
         v->kkey = (1.0f - kf) * kt * kt + kf;
         v->kcut = P(CUT) * lfo10(s, P(LCUT)); v->kem = P(FENV) * lfo10(s, P(LFENV));
@@ -420,17 +465,35 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
         }
     }
     int bl = P(BLE) > 0.0f;
-    float o1 = morph(&v->ph[0], v->kf1, P(I1), bl, s->sr) * v->vamp * P(VOL1);
-    float o2 = morph(&v->ph[1], v->kf2, P(I2), bl, s->sr) * v->vamp * P(VOL2);
+    float wave1, wave2;
+    if (m[0].k == 0 && m[0].frac == 0.0f && m[1].k == 0 && m[1].frac == 0.0f) {
+        /* The triangle ignores BLEP. Use the original unsigned-to-float
+         * conversion and expression order on each oscillator independently. */
+        float t1 = (float)v->ph[0] * (1.0f / Q32);
+        float t2 = (float)v->ph[1] * (1.0f / Q32);
+        wave1 = t1 < 0.5f ? 4.0f * t1 - 1.0f : 3.0f - 4.0f * t1;
+        wave2 = t2 < 0.5f ? 4.0f * t2 - 1.0f : 3.0f - 4.0f * t2;
+        v->ph[0] += v->kstep[0];
+        v->ph[1] += v->kstep[1];
+    } else {
+        wave1 = morph_step(&v->ph[0], v->kdt1, m[0].k, m[0].frac, bl, v->kstep[0]);
+        wave2 = morph_step(&v->ph[1], v->kdt2, m[1].k, m[1].frac, bl, v->kstep[1]);
+    }
+    float o1 = wave1 * v->vamp * P(VOL1);
+    float o2 = wave2 * v->vamp * P(VOL2);
     float y = (1.0f - v->kbal) * o1 + v->kbal * o2;
     float sub = sine_t(v->ph[2]);
-    v->ph[2] += ph_inc(v->kfs / s->sr);
+    v->ph[2] += v->kstep[2];
     y += P(SUBSQ) != 0.0f ? (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
     if (P(FMV) != 0.0f) {
-        float mod = sine_t(v->mph) * v->kff * v->kidx;
-        v->mph += ph_inc(v->kff / s->sr);
+        uint32_t carrier_step = v->kstep[3];
+        if (v->kidx != 0.0f) {
+            float mod = sine_t(v->mph) * v->kff * v->kidx;
+            carrier_step = ph_inc((v->kff + mod) / s->sr);
+        }
+        v->mph += v->kstep[3];
         y += sine_t(v->cph) * v->vamp * P(FMV);
-        v->cph += ph_inc((v->kff + mod) / s->sr);
+        v->cph += carrier_step;
     }
     if (P(NOISEV) != 0.0f) {
         s->rnd = s->rnd * 1664525u + 1013904223u;
@@ -447,7 +510,7 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
     }
     return y + P(FMIX) * (fo - y);
 }
-#define voice_run voice_run_kr
+#define voice_run(s,v) voice_run_kr(s,v,morphs,adec,semis)
 #endif
 /* ---- FX ---- */
 typedef s1u_cc s1c_cc;
@@ -719,12 +782,13 @@ void s1c_set(s1c *s, unsigned id, float v)
 #endif
     if (id == PORT) s->port_c2 = exp2f(-1.0f / (s->sr * v));   /* 0.5^(1 / (sr v)) */
 }
-void s1c_init(s1c *s, float sr, const float init[150])
+X0X_COLD __attribute__((noinline)) void s1c_init(s1c *s, float sr, const float init[150])
 {
     int i;
 #if !S1C_BUSFX
     int n, off = 0;
 #endif
+    s1u_sine_prepare();
     memset(s, 0, sizeof *s);
 #if S1C_FAST
     s1c_nsm = 0; for (i = 0; i < 150; i++) if (smoothed((unsigned)i)) s1c_sm[s1c_nsm++] = (uint8_t)i;
@@ -798,7 +862,9 @@ static void dly_partition(s1c *s)
     float Tt = dt * s->sr * s->t[DLON];
     s->dmono = s->t[PANA] == 0.0f && s->t[PHMIX] == 0.0f;
     nl = s->dmono ? 2 : 3;
-    for (dd = 1; dd < 4096; dd++) {
+    int low = 1, high = 4095;
+    for (;;) {
+        dd = (low + high) / 2;
         float T = Tt / (float)dd;
         int la = ((int)(2.0f * T) + 3 + 15) & ~15, lc = ((int)T + 3 + 15) & ~15;
 #if S1C_HFR
@@ -808,7 +874,14 @@ static void dly_partition(s1c *s)
 #endif
         int samples = la * (nl - 1) + lc;
         int bytes = (fmt == 2 ? samples + samples / 16 : 2 * samples) + 3 * el * 2;
-        if (bytes <= s->pool_bytes || dd == 4095) {
+        /* Aligned lengths are nonincreasing with the divisor. Find the
+         * first fitting stride, retaining the original maximum fallback. */
+        if (low != high) {
+            if (bytes <= s->pool_bytes) high = dd;
+            else low = dd + 1;
+            continue;
+        }
+        {
             uint8_t *p = s->pool; int lens[4] = {la, nl == 3 ? la : 0, 0, lc};
             memset(s->pool, 0, (size_t)s->pool_bytes);
 #if S1C_HFR
@@ -831,7 +904,7 @@ static void dly_partition(s1c *s)
     for (i = 0; i < 3; i++) s->e_bacc[i] = s->e_out[i] = 0.0f;
 #endif
 }
-void s1c_attach(s1c *s, void *rvb, uint16_t *wbuf, uint8_t *pool, int pool_bytes)
+X0X_COLD __attribute__((noinline)) void s1c_attach(s1c *s, void *rvb, uint16_t *wbuf, uint8_t *pool, int pool_bytes)
 {
     s1u_rvb_attach(&s->rv, rvb);
     s->wid.buf = wbuf; s->pool = pool; s->pool_bytes = pool_bytes & ~3;
@@ -843,15 +916,46 @@ void s1c_attach(s1c *s, void *rvb, uint16_t *wbuf, uint8_t *pool, int pool_bytes
 #define ENV_GET(q, i) s->env[q][i]
 #endif
 
+#if S1C_VOICE_WORKER
+#include "../../app/plat.h"
+enum { S1_SERIAL, S1_EFFECTS, S1_VOICES, S1_REPLAY };
+enum { worker_voices = S1C_VOICES - 1 };
+typedef struct { float sum; uint32_t next_rng; } dry_prefix;
+static uint8_t worker_quarantined;
+static struct {
+    s1c seed, upper;
+    dry_prefix sample[256], recovery[256];
+    volatile unsigned ready;
+} voice_job X0X_POOL;
+uint8_t s1c_worker_allowed;
+volatile unsigned s1c_worker_stats[3];
+static void produce_voices(uint32_t n);
+static void recover_voices(unsigned n);
+static __attribute__((noinline,minsize)) void render_lane(s1c *s, float *outl, float *outr, unsigned n, unsigned lane)
+#else
 void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+#endif
 {
     unsigned f, i;
     int mono = s->t[MONO] > 0.0f;
     if (mono) { if (s->v[0].stage == 2 && s->v[0].amp < 0.01f) voice_clear(&s->v[0]); }
     else for (i = 0; i < S1C_VOICES; i++) if (s->v[i].stage == 2 && s->v[i].amp < 0.01f) voice_clear(&s->v[i]);
+#if S1C_VOICE_WORKER
+    /* This lane has no sequencer inside the block. Gate events arrive at
+     * block boundaries; the mono-mode reset below clears this list. */
+    const unsigned first = lane == S1_EFFECTS ? worker_voices : 0;
+    const unsigned last = mono ? 1 : lane == S1_VOICES || lane == S1_REPLAY ? worker_voices : S1C_VOICES;
+    unsigned count = 0;
+    uint8_t live[S1C_VOICES];
+    for (i = first; i < last; ++i)
+        if (s->v[i].root != -1 && s->v[i].stage) live[count++] = (uint8_t)i;
+#endif
     float c2 = s->port_c2, c1 = 1.0f - c2;
     param_dirty(s);
     s1c_cc cm, cr, cw;   /* compressor parameters are not smoothed: coefficients once per block */
+#if S1C_VOICE_WORKER
+    if (lane == S1_SERIAL || lane == S1_EFFECTS) {
+#endif
     comp_coef(&cm, P(CMR), P(CMT), P(CMA), P(CMREL), s->sr);
 #if !S1C_BUSFX
 #if !S1C_NO_RVCOMP
@@ -859,9 +963,14 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
     comp_coef(&cw, P(CWR), P(CWT), P(CWA), P(CWREL), s->sr);
 #endif
 #endif
+#if S1C_VOICE_WORKER
+    }
+#endif
     (void)cr; (void)cw;
     const float l1step = P(L1R) / s->sr, l2step = P(L2R) / s->sr;
     s1c_fb last_rvhp = {.u = UINT32_MAX};
+    s1u_phaser_width ph_width = {__builtin_nanf("")};
+    s1c_fb crush_source = {.u = UINT32_MAX};
 #if S1C_FAST && S1C_CSM && S1C_NO_SEQ
     /* Controls are block-owned in this build. If one exact smoothing step is
      * a binary32 fixed point, every remaining step would return those bits.
@@ -878,6 +987,14 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
             input[nmoving++] = x;
         }
     }
+#endif
+#if S1C_KR > 1
+#if S1C_FAST && S1C_CSM && S1C_NO_SEQ
+    /* These are unsmoothed controls; all voices share them for the block. */
+    const float semis[2] = {exp2f((int)P(SEMI1) / 12.0f), exp2f((int)P(SEMI2) / 12.0f)};
+#else
+    const float *semis = NULL;
+#endif
 #endif
     for (f = 0; f < n; f++) {
 #if S1C_FAST
@@ -903,6 +1020,9 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         if (P(MONO) != (float)s->mono_prev) {
             s->mono_prev = (uint8_t)P(MONO);
             for (i = 0; i < S1C_VOICES; i++) voice_clear(&s->v[i]);
+#if S1C_VOICE_WORKER
+            count = 0;
+#endif
             s->nlast = 0; s->prev_held = 0;
 #if !S1C_BUSFX
 #if S1C_EXT
@@ -921,16 +1041,76 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         sequencer(s);
 #endif
         float y = 0.0f;
+#if S1C_VOICE_WORKER
+        if (lane == S1_EFFECTS) {
+            /* The producer publishes eight ordered prefix sums and their next
+             * PRNG states. The foreground renders the final voice and all effects. */
+            if (!worker_quarantined && (f & 7u) == 0) {
+                if (voice_job.ready <= f) {
+                    uint32_t start = plat_ticks24();
+                    while (voice_job.ready <= f) {
+                        plat_cpu2_sync();
+                        if (plat_cpu2_busy() <= 0 || plat_ticks24() - start > 24000u * 24u) {
+                            const int failed = plat_cpu2_wait() < 0;
+                            if (failed || voice_job.ready <= f) {
+                                recover_voices(n);
+                                break;
+                            }
+                        }
+                    }
+                }
+                plat_cpu2_sync();
+            }
+            const dry_prefix prefix = worker_quarantined ? voice_job.recovery[f] : voice_job.sample[f];
+            y = prefix.sum;
+            s->rnd = prefix.next_rng;
+        }
+        if (count) {
+#endif
+#if S1C_KR > 1
+        const s1c_morph morphs[2] = {morph_params(P(I1)), morph_params(P(I2))};
+        const float adec = clampf(P(AD) * lfo10(s, P(LDEC)), 0.005f, 2.0f);
+#endif
+#if S1C_VOICE_WORKER
+            if (mono) y = voice_run(s, &s->v[0]);
+            else for (i = 0; i < count; ++i) y += voice_run(s, &s->v[live[i]]);
+        }
+#else
         if (P(MONO) > 0.0f) { if (s->v[0].root != -1 && s->v[0].stage) y = voice_run(s, &s->v[0]); }
         else for (i = 0; i < S1C_VOICES; i++) if (s->v[i].root != -1 && s->v[i].stage) y += voice_run(s, &s->v[i]);
-
+#endif
+#if S1C_VOICE_WORKER
+        if (lane == S1_VOICES || lane == S1_REPLAY) {
+            const dry_prefix prefix = {y, s->rnd};
+            /* The foreground renders the last slot. Only the noise generator
+             * is shared between slots, with one draw per live noisy voice. */
+            const s1c_voice *suffix = &s->v[worker_voices];
+            if (suffix->root != -1 && suffix->stage && P(NOISEV) != 0.0f)
+                s->rnd = s->rnd * 1664525u + 1013904223u;
+            if (lane == S1_REPLAY) {
+                voice_job.recovery[f] = prefix;
+            } else {
+                voice_job.sample[f] = prefix;
+                if ((f & 7u) == 7u || f + 1 == n) {
+                    plat_cpu2_sync();
+                    voice_job.ready = f + 1;
+                    plat_cpu2_sync();
+                }
+            }
+            continue;
+        }
+#endif
         /* bitcrush (sample-and-hold), tremolo */
 #if S1C_FAST
         if ((f & 7) == 0)
 #endif
         {
-            float bsr = log2f(P(BCSR)) + 4.0f * lfo01(s, P(LBC));
-            s1u_crush_clock(&s->crush, clampf(exp2f(bsr), 2048.0f, 48000.0f), s->sr);
+            const s1c_fb clock = {.f=P(BCSR)};
+            if (P(LBC) != 0.0f || clock.u != crush_source.u) {
+                const float bsr = log2f(clock.f) + 4.0f * lfo01(s, P(LBC));
+                s1u_crush_clock(&s->crush, clampf(exp2f(bsr), 2048.0f, 48000.0f), s->sr);
+                crush_source.u = P(LBC) != 0.0f ? UINT32_MAX : clock.u;
+            }
         }
         y = s1u_crush_run(&s->crush, y);
         y *= lfo10(s, P(LTREM));
@@ -938,7 +1118,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         float L, R;
         s1u_autopan(&s->pan_ph, y, P(PANF), P(PANA), s->sr, &L, &R);
         /* phaser */
-        s1u_phaser_run(&s->ph, &L, &R, P(PHMIX), P(PHRATE), P(PHW), P(PHFB), s->sr);
+        s1u_phaser_block(&s->ph, &L, &R, P(PHMIX), P(PHRATE), P(PHW), P(PHFB), s->sr, &ph_width);
 #if !S1C_BUSFX
         /* ping-pong delay with tracking low-pass on its input */
         float dL = L, dR = R;
@@ -1195,3 +1375,39 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         outl[f] = L; outr[f] = R;
     }
 }
+
+#if S1C_VOICE_WORKER
+static void produce_voices(uint32_t n)
+{
+    render_lane(&voice_job.upper, NULL, NULL, n, S1_VOICES);
+}
+/* A timed-out core can continue writing its original job. Keep that
+ * context and its samples quarantined, even if the HAL reports a hold. */
+static void recover_voices(unsigned n)
+{
+    worker_quarantined = 1;
+    ++s1c_worker_stats[1];
+    render_lane(&voice_job.seed, NULL, NULL, n, S1_REPLAY);
+}
+void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+{
+    if (!worker_quarantined && s1c_worker_allowed && plat_cpu2_busy() == 0 && n >= 16 && n <= 256 && P(MONO) == 0.0f &&
+        !s->mono_prev) {
+        voice_job.seed = *s;
+        voice_job.upper = *s;
+        voice_job.ready = 0;
+        if (plat_cpu2_run(produce_voices, n)) {
+            render_lane(s, outl, outr, n, S1_EFFECTS);
+            if (!worker_quarantined && plat_cpu2_wait() < 0)
+                recover_voices(n);
+            const s1c *done = worker_quarantined ? &voice_job.seed : &voice_job.upper;
+            memcpy(s->v, done->v, worker_voices * sizeof s->v[0]);
+            s->rnd = done->rnd;
+            ++s1c_worker_stats[0];
+            s1c_worker_stats[2] += n;
+            return;
+        }
+    }
+    render_lane(s, outl, outr, n, S1_SERIAL);
+}
+#endif

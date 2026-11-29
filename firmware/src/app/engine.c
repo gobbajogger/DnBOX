@@ -188,7 +188,7 @@ int engine_drum909_decay_view(int voice,engine_decay_view_t *out)
         sounding=snare->mute>0 && snare->snappy>0 && !snare->noise_gated;
     } else if(voice<=DR_HT) {
         const d9_tom_t *tom=&d909.tom[voice-DR_LT];
-        out->decay_ms=d909.bt[voice].decay;
+        out->decay_ms=d909.tom_panel[voice-DR_LT].decay;
         out->peak=1;
         ramp=&tom->env[0];
         sounding=tom->mute>0;
@@ -2695,48 +2695,26 @@ static int run_job(int j, int core)
              * gone, fade residual insert output over 512 samples. Cancellation or
              * a fresh owner ramps back smoothly; DSP histories keep advancing. */
             int fade = engine_bass_preset_pending(bv) == 2 && !original_runtime_owned(&original_bass[bv]);
-            if (fade || original_switch_gain[bv] != 512u)    /* else fused below */
-                bass_303_accent_makeup(bb[bv], bb[1-bv], (unsigned)n, &bass_accent_mk[bv], bass_accent_mk_to[bv]);
-            if (!fade && original_switch_gain[bv] == 512u) {
-                /* Settled gain 1.0: x * 1.0f == x for every float, so only the
-                 * quiet count runs (the same per-sample result). */
-                uint32_t q = original_quiet_samples[bv];
-                float g = bass_accent_mk[bv], t = bass_accent_mk_to[bv];
-                if (g == 1.0f && t == 1.0f) {
-                    for (i = 0; i < n; ++i) {
-                        if (fm_fabsf(bb[bv][i]) > 1.0f/65536.0f || fm_fabsf(bb[1-bv][i]) > 1.0f/65536.0f) q = 0;
-                        else if (q < 512u) ++q;
-                    }
-                } else {
-                    /* Accent make-up (bass_303_accent_makeup), fused into this
-                     * scan: one pass over the part, the same samples. */
-                    for (i = 0; i < n; ++i) {
-                        if (g != t) {
-                            float d = t - g;
-                            g = d > BASS_303_MAKEUP_SLEW ? g + BASS_303_MAKEUP_SLEW
-                              : d < -BASS_303_MAKEUP_SLEW ? g - BASS_303_MAKEUP_SLEW : t;
-                        }
-                        float l = bb[bv][i] * g, r = bb[1-bv][i] * g;
-                        bb[bv][i] = l; bb[1-bv][i] = r;
-                        if (fm_fabsf(l) > 1.0f/65536.0f || fm_fabsf(r) > 1.0f/65536.0f) q = 0;
-                        else if (q < 512u) ++q;
-                    }
-                    bass_accent_mk[bv] = g;
-                }
-                bass_quiet_next[bv] = q;
-            } else {
-                uint32_t q = original_quiet_samples[bv];
+            bass_303_accent_makeup(bb[bv], bb[1-bv], n, &bass_accent_mk[bv], bass_accent_mk_to[bv]);
+            if (fade || original_switch_gain[bv] != 512u) {
                 for (i = 0; i < n; ++i) {
                     if (fade) { if (original_switch_gain[bv]) --original_switch_gain[bv]; }
                     else if (original_switch_gain[bv] < 512u) ++original_switch_gain[bv];
                     float gain = (float)original_switch_gain[bv] * (1.0f/512.0f);
                     bb[bv][i] *= gain; bb[1-bv][i] *= gain;
-                    if (fm_fabsf(bb[bv][i]) > 1.0f/65536.0f || fm_fabsf(bb[1-bv][i]) > 1.0f/65536.0f)
-                        q = 0;
-                    else if (q < 512u) ++q;
                 }
-                bass_quiet_next[bv] = q;
             }
+            /* Only the final uninterrupted quiet run survives the last loud
+             * sample. If the entire stretch was quiet, carry its prior count. */
+            uint32_t quiet = 0;
+            while (quiet < n) {
+                unsigned pos = n - 1 - quiet;
+                if (fm_fabsf(bb[bv][pos]) > 1.0f/65536.0f ||
+                    fm_fabsf(bb[1-bv][pos]) > 1.0f/65536.0f) break;
+                ++quiet;
+            }
+            if (quiet == n) quiet += original_quiet_samples[bv];
+            bass_quiet_next[bv] = quiet < 512u ? quiet : 512u;
             bfx_shape(p, bb[bv], bb[1-bv], 0, 0, 2, (int)n);
         }
         w0 = plat_ticks24();
@@ -2754,16 +2732,18 @@ static int run_job(int j, int core)
             add_glide(dry_l, bb[bv], &mix_glide[p][GL_L], n);
             add_glide(dry_r, bb[1-bv], &mix_glide[p][GL_R], n);
             {
-                float pk = part_peak[p], g = mix_level[p];
+                /* Level is constant and nonnegative throughout this mix.
+                 * Scaling its greatest sample gives the same rounded peak. */
+                float peak = 0.0f;
                 for (i = 0; i < n; ++i) {
                     float l = bb[bv][i], r = bb[1-bv][i];
-                    float a = fm_fabsf(l) * g;
-                    if (a > pk) pk = a;
-                    a = fm_fabsf(r) * g;
-                    if (a > pk) pk = a;
+                    float a = fm_fabsf(l), b = fm_fabsf(r);
+                    if (a > peak) peak = a;
+                    if (b > peak) peak = b;
                     bb[bv][i] = .5f * (l + r);
                 }
-                part_peak[p] = pk;
+                peak *= mix_level[p];
+                if (peak > part_peak[p]) part_peak[p] = peak;
             }
             add_glide(rev, bb[bv], &mix_glide[p][GL_REV], n);
             add_glide(dly, bb[bv], &mix_glide[p][GL_DLY], n);
@@ -2975,11 +2955,37 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
     eng_c1_waited = 0;
     bass_render_ok[0] = bass_render_ok[1] = 0;
     original_rec_cancel_cut();                        /* both basses' recorder state: here, before the jobs */
+#if S1C_VOICE_WORKER
+    /* Reserve Core 1 for the sole active Synth One during this stretch.
+     * Both kits, the other instrument and BREAK still render in stage order. */
+    s1c_worker_allowed = 0;
+    /* At cold boot fewer than 512 prior frames exist. Require silence for
+     * every available frame, then the normal rolling 512-frame window. */
+    static unsigned observed_frames;
+    const unsigned quiet_window = observed_frames;
+    if (observed_frames < 512u) {
+        observed_frames += n;
+        if (observed_frames > 512u) observed_frames = 512u;
+    }
+    /* An empty/muted BREAK may still clock silent slices. Keep its normal
+     * render job but do not reserve the worker for that inaudible state. */
+    const int closed_break = brk.quiet && brk.gate == 0.0f && brk.gate_to == 0.0f &&
+        !brk.perf.count && !brk.restart && brk.keys == brk.keys_seen &&
+        brk.slices == brk.slices_seen;
+    if (!drum909_active(&d909) && !drum808_active(&d808) &&
+        (closed_break || breaks_silent(&brk))) {
+        for (unsigned b = 0; b < 2; ++b)
+            if (original_bass[b].kind == ORIGINAL_SOUND_SYNTHONE &&
+                original_bass[1-b].kind != ORIGINAL_SOUND_SYNTHONE &&
+                !original_runtime_owned(&original_bass[1-b]) &&
+                original_quiet_samples[1-b] >= quiet_window)
+                s1c_worker_allowed = 1;
+    }
+    m = s1c_worker_allowed ? 0 : plan_pick(n);
+#else
     m = plan_pick(n);
-    const int full808 = m == ((1u<<JB_909)|(1u<<JB_808)|(1u<<JB_B)) &&
-        original_bass[0].kind == ORIGINAL_SOUND_SYNTHONE &&
-        original_bass[1].kind == ORIGINAL_SOUND_CHICAGO &&
-        original_bass[0].status == ORIGINAL_RUNTIME_OK && original_bass[1].status == ORIGINAL_RUNTIME_OK;
+#endif
+    const int full808 = 0; /* Timing control: retain the normal planner decision. */
     if (full808) m &= ~(1u<<JB_808);
     eng_c1_mask = (uint8_t)m;
     /* 808 stays on core 0 and core 1 has other work: move the BD+SD prefix */

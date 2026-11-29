@@ -49,6 +49,12 @@ static void smk_inlog_reply(uint32_t arg);   /* main_fm1.c */
 /* ED_BT_TEST (SMK-37 with Bluetooth, for tools/ble_autotest.py): op 0 = query, 1 = clear the start
  * block (as BLUETOOTH OFF), 2 = restart the unit (a chip reset, as fm1_reboot; never the update
  * loader). Reply: op, BLUETOOTH setting, guard blocked, plat_ble_state(). */
+/* Request smaller code only for control-plane handlers, not audio/DSP. */
+#if defined(__clang__)
+#define ED_COLD __attribute__((minsize, noinline))
+#else
+#define ED_COLD
+#endif
 static uint32_t ed_reboot_at;                /* fm1_ms + 1 when a restart was asked for (0: none) */
 #define ED_READ_MAX 224u                     /* X0X: SMP_READ's bytes a frame (the break page draws the slots) */
 
@@ -73,6 +79,7 @@ static void ed_begin(uint32_t cmd)
     ed_header(cmd);
     ed_n = 5;
 }
+ED_COLD
 static void ed_b(uint32_t v)
 {
     if (ed_n < sizeof ed_out - 1u)
@@ -146,7 +153,7 @@ static void ed_put7(const uint8_t *src, uint32_t n)
     }
 }
 /* Offset is 21 bits; count is in byte pairs. Invalid offsets send no reply. */
-static int ed_read_area(const uint8_t *base, uint32_t size, const uint8_t *a)
+static int ED_COLD ed_read_area(const uint8_t *base, uint32_t size, const uint8_t *a)
 {
     uint32_t off = (uint32_t)a[0] | (uint32_t)a[1] << 7 | (uint32_t)a[2] << 14;
     uint32_t count = a[3] > ED_READ_MAX / 2u ? ED_READ_MAX : a[3] * 2u;
@@ -271,7 +278,7 @@ static uint32_t ed_project_rc(int rc)
 {
     return rc == 0 ? 0u : rc == UI_PROJECT_BUSY ? 2u : rc == -4 ? 4u : rc == -7 ? 6u : rc == -10 ? 9u : 5u;
 }
-static void ed_project_handle(const uint8_t *a, uint32_t na)
+static void ED_COLD ed_project_handle(const uint8_t *a, uint32_t na)
 {
     uint32_t op, rc = 0, off = 0, n = 0, i;
     if (!na)
@@ -421,7 +428,7 @@ static int ed_silence_erase4k(uint32_t off, uint32_t *took)
 }
 #if SMP_SEC0_BACKUP
 /* Erase 4 KiB at dst and program from src through ed_smp_buf (backup and restore). */
-static int ed_smp_copy_4k(uint32_t dst, const uint8_t *src)
+static int ED_COLD ed_smp_copy_4k(uint32_t dst, const uint8_t *src)
 {
     uint32_t i;
     if (ed_silence_erase4k(dst, 0))
@@ -503,7 +510,7 @@ static int ed_smp_begin(uint32_t k)
     smp_write_next[k] = SMP_USER_DATA;
     return 0;
 }
-static int ed_smp_erase(uint32_t k, uint32_t all)
+static int ED_COLD ed_smp_erase(uint32_t k, uint32_t all)
 {
     uint32_t i;
     int rc = 0;
@@ -558,7 +565,7 @@ static int ed_smp_erase_for_write(uint32_t k, uint32_t off, uint32_t *took)
     ed_smp_clear_backup(k);                           /* sec0-only shadow would lie after this */
     return 0;
 }
-static int ed_smp_end(uint32_t k, const uint8_t *a, uint32_t na)
+static int ED_COLD ed_smp_end(uint32_t k, const uint8_t *a, uint32_t na)
 {
     const smp_user_hdr_t *h = smp_hdr(ed_smp_buf);
     uint32_t n = ed_unpack_exact(a, na, ed_smp_buf, ED_SMP_BUF_SIZE);
@@ -624,7 +631,7 @@ static void ed_w35(uint32_t v)
     for (k = 0; k < 5u; k++)
         ed_b(v >> (7u * k));
 }
-static int ed_debug(uint32_t cmd, const uint8_t *a, uint32_t na)
+static int ED_COLD ed_debug(uint32_t cmd, const uint8_t *a, uint32_t na)
 {
     uint32_t addr, i;
 #if X0X_DEBUG > 1                                     /* the clock work's timing loop: level 2 (room) */
@@ -711,7 +718,7 @@ static void boot_finish(int rc)
         store_stage_unlock();
     ed_b((uint32_t)rc);
 }
-static void ed_boot(uint32_t cmd, const uint8_t *a, uint32_t na)
+static void ED_COLD ed_boot(uint32_t cmd, const uint8_t *a, uint32_t na)
 {
     int rc;
     if (cmd == ED_BOOT_INFO) {
@@ -827,7 +834,7 @@ static int ed_install_busy(void)
  * rc: 0 ok, 1 format, 2 busy, 3 stale/consumed, 4 changed, 5 exhausted.
  * Return true only for a consumed, valid COMMIT; caller must also enqueue its
  * entire ACK successfully before publishing the main-loop request. */
-static int ed_install_handle(const uint8_t *a, uint32_t na)
+static int ED_COLD ed_install_handle(const uint8_t *a, uint32_t na)
 {
     uint32_t op = na ? a[0] : 0, k, ticket = 0, rc = 0, any = 0;
     int same, start = 0;
@@ -870,7 +877,7 @@ static int ed_install_handle(const uint8_t *a, uint32_t na)
     return start;
 }
 
-static void ed_handle(const uint8_t *f, uint32_t n)
+static void ED_COLD ed_handle(const uint8_t *f, uint32_t n)
 {
     uint32_t cmd = f[3], i;
     const uint8_t *a = f + 4;
@@ -1170,6 +1177,7 @@ static void ed_handle(const uint8_t *f, uint32_t n)
 }
 
 /* Return 1 only when this check left a non-editor frame pending for OTA. */
+#undef ED_COLD
 static int ed_service(void)
 {
     const uint8_t *p;
@@ -1213,3 +1221,4 @@ static int ed_service(void)
     }
     return 0;
 }
+

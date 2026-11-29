@@ -377,9 +377,9 @@ static uint8_t bass_rec_pat[NBASS], bass_rec_playing[NBASS];
 static uint8_t kbd_held_key[NBASS];                  /* physical key + 1; survives octave and part changes */
 /* Original owners receive each physical key, independently of native voice allocation. */
 #define UI_BASS_HELD_MAX 37u
-static uint8_t kbd_arp_key[NBASS][UI_BASS_HELD_MAX] X0X_POOL;     /* physical key + 1 */
-static uint8_t kbd_arp_note[NBASS][UI_BASS_HELD_MAX] X0X_POOL;
-static uint8_t kbd_arp_n[NBASS] X0X_POOL;
+static uint8_t kbd_arp_key[NBASS][UI_BASS_HELD_MAX] __attribute__((section(".app_bss_slack")));     /* physical key + 1 */
+static uint8_t kbd_arp_note[NBASS][UI_BASS_HELD_MAX] __attribute__((section(".app_bss_slack")));
+static uint8_t kbd_arp_n[NBASS] __attribute__((section(".app_bss_slack")));
 static int chi_arp_on_part(int b)
 {
     (void)b; return 0; /* native owner receives every key; no external ARP */
@@ -468,9 +468,7 @@ static const s1_patch_snapshot *s1_draw_patch;
 #if X0X_UI_SMALL_CANVAS
 /* Painter-only, never installed across cv_commit_* / foreground service. */
 typedef struct {
-    s1_matrix_telemetry value;
     unsigned voice;
-    int ready;
     uint16_t palette[5], on, tie;
     uint8_t light, base, enabled, head, held;
     uint8_t page,first,n;
@@ -478,6 +476,11 @@ typedef struct {
     pref_t row[4][4];
     char title[4][12];
     char preset[FACTORY_NAME_MAX];
+} cv_matrix_layout;
+typedef struct {
+    cv_matrix_layout layout;
+    s1_matrix_telemetry value;
+    int ready;
     struct cv_s1_cell {
         char label[24],num[16],unit[8];
         int16_t raw;
@@ -486,10 +489,27 @@ typedef struct {
     float rate_hz;
     uint8_t cells_ready,rate_valid;
 } cv_s1_telemetry;
+#ifdef DNBOX_LAB_LEGACY_SEMANTIC_RENDER
+typedef struct {
+    cv_matrix_layout layout;
+    uint8_t sound[32], preview[22];
+    unsigned preview_mask, marks, gate, stage, held;
+    uint8_t showing_lock;
+    int8_t bank, pending, status, edited, requested, adsr_ok, voice_ok, env_ok, filter_ok, motion_ok;
+    int env_stage, active, index, selected;
+    float adsr[4], env[4], level, amp, mod, feg, depth, phase, bipolar, current, target, cutoff, glide;
+    int cutoff_unit;
+} cv_legacy_render;
+static const cv_legacy_render *legacy_scene;
+#define LEG(v) (legacy_scene!=NULL)
+#else
+#define LEG(v) 0
+#endif
 static const cv_s1_telemetry *s1_draw_frame;
+static const cv_matrix_layout *matrix_draw_layout;
 static void cv_capture_s1_telemetry(cv_s1_telemetry *s,unsigned voice);
 static int s1_draw_frozen(unsigned voice)
-{ return s1_draw_frame && s1_draw_frame->voice==voice; }
+{ return s1_draw_frame && s1_draw_frame->layout.voice==voice; }
 #endif
 static int s1_read(pref_t r, s1_patch_value *value)
 {
@@ -627,6 +647,77 @@ static void song_fill(int k)
     }
 }
 
+#ifdef DNBOX_LAB_LEGACY_SEMANTIC_RENDER
+static int legacy_voice_view(unsigned v,float * amp,float * mod,unsigned * stage,unsigned * held)
+{
+    if (LEG(v)) { const cv_legacy_render *l=legacy_scene;*amp=l->amp;*mod=l->mod;*stage=l->stage;*held=l->held; return l->voice_ok; }
+    return engine_bass_voice_view(v,amp,mod,stage,held);
+}
+#else
+#define legacy_voice_view engine_bass_voice_view
+#endif
+#ifdef DNBOX_LAB_LEGACY_SEMANTIC_RENDER
+static int legacy_adsr_view(unsigned v,float * z,unsigned * gate)
+{
+    if (LEG(v)) { const cv_legacy_render *l=legacy_scene;memcpy(z,l->adsr,sizeof l->adsr);*gate=l->gate; return l->adsr_ok; }
+    return engine_bass_adsr_view(v,z,gate);
+}
+#else
+#define legacy_adsr_view engine_bass_adsr_view
+#endif
+#ifdef DNBOX_LAB_LEGACY_SEMANTIC_RENDER
+static int legacy_env_view(unsigned v,float * z,float * level,int * state)
+{
+    if (LEG(v)) { const cv_legacy_render *l=legacy_scene;memcpy(z,l->env,sizeof l->env);*level=l->level;*state=l->env_stage; return l->env_ok; }
+    return engine_bass_env_view(v,z,level,state);
+}
+#else
+#define legacy_env_view engine_bass_env_view
+#endif
+#ifdef DNBOX_LAB_LEGACY_SEMANTIC_RENDER
+static int legacy_filter_view(unsigned v,float * feg,float * depth)
+{
+    if (LEG(v)) { const cv_legacy_render *l=legacy_scene;*feg=l->feg;*depth=l->depth; return l->filter_ok; }
+    return engine_bass_filter_view(v,feg,depth);
+}
+#else
+#define legacy_filter_view engine_bass_filter_view
+#endif
+#ifdef DNBOX_LAB_LEGACY_SEMANTIC_RENDER
+static int legacy_motion_view(unsigned v,float * phase,float * mg,float * cur,float * target,int * active)
+{
+    if (LEG(v)) { const cv_legacy_render *l=legacy_scene;*phase=l->phase;*mg=l->bipolar;*cur=l->current;*target=l->target;*active=l->active; return l->motion_ok; }
+    return engine_bass_motion_view(v,phase,mg,cur,target,active);
+}
+#else
+#define legacy_motion_view engine_bass_motion_view
+#endif
+#ifdef DNBOX_LAB_LEGACY_SEMANTIC_RENDER
+static __attribute__((noinline,minsize)) int LEG_DB(unsigned v)
+{ return LEG(v)?legacy_scene->bank:engine_bass_sound_bank(&proj.sound,v); }
+#define LEG_GET(field, fn, v) (LEG(v)?legacy_scene->field:fn(v))
+#else
+#define LEG_DB(v) engine_bass_sound_bank(&proj.sound,v)
+#define LEG_GET(field, fn, v) fn(v)
+#endif
+typedef struct { float from,to; uint8_t seen; } matrix_glide_history;
+static float matrix_glide_advance(matrix_glide_history *h,int known,float current,float target)
+{
+    float f=1.f;
+    if(known) {
+        if(!h->seen || target!=h->to) {
+            h->from=h->seen?current:target;
+            h->to=target;
+            h->seen=1;
+        }
+        if(h->to!=h->from)f=(current-h->from)/(h->to-h->from);
+    }
+    if(f<0.f)f=0.f;
+    if(f>1.f)f=1.f;
+    return f;
+}
+static matrix_glide_history matrix_glide[NBASS];
+
 static const x0x_param_t *pref_desc(pref_t r)
 {
     switch (r.kind) {
@@ -645,16 +736,20 @@ static const x0x_param_t *pref_desc(pref_t r)
     case R_BENGINE: return &BENGINE_P;
     case R_BPRESET:
         {
-            unsigned max = original_sound_factories((unsigned)engine_bass_requested_bank(r.b));
+            unsigned max = original_sound_factories((unsigned)LEG_GET(requested,engine_bass_requested_bank,r.b));
             BPRESET_P.max = max > 256u ? 255u : (uint8_t)(max ? max - 1u : 0u);
         }
         return &BPRESET_P;
     case R_BSTATUS: return &BSTATUS_P;
     case R_BPATSND:
-        PATSND_P.max = (uint8_t)original_sound_factories((unsigned)engine_bass_requested_bank(r.b));
+        PATSND_P.max = (uint8_t)original_sound_factories((unsigned)LEG_GET(requested,engine_bass_requested_bank,r.b));
         return &PATSND_P;
     case R_NOTELOCK: return &NOTELOCK_P;
-    case R_ENG: return engine_param(r.a, r.b, r.c);
+    case R_ENG:
+#ifdef DNBOX_LAB_LEGACY_SEMANTIC_RENDER
+        if(r.a==T_303 && r.c<22 && LEG(r.b))return original_sound_param(legacy_scene->bank,r.c);
+#endif
+        return engine_param(r.a, r.b, r.c);
     case R_GEN: return &GEN_P[r.c % NGEN];
     case R_BRKSET: return breaks_param(r.c);
     case R_SWING: return &SEQ_P[SQ_SWING];
@@ -764,9 +859,9 @@ static UI_DRAW int pref_get(pref_t r)
         return s1_read(r, &value) ? value.position : 0;
     }
 #endif
-    case R_BENGINE: return engine_bass_requested_bank(r.b);
-    case R_BPRESET: return engine_bass_requested_preset(r.b);
-    case R_BSTATUS: return engine_bass_preset_pending(r.b) * 4 + engine_bass_status(r.b);
+    case R_BENGINE: return LEG_GET(requested,engine_bass_requested_bank,r.b);
+    case R_BPRESET: return LEG_GET(selected,engine_bass_requested_preset,r.b);
+    case R_BSTATUS: return LEG_GET(pending,engine_bass_preset_pending,r.b) * 4 + LEG_GET(status,engine_bass_status,r.b);
     case R_ENG: return proj.sound.v[r.a][r.b][r.c];
     case R_SWING: return p->swing;
     case R_DLEN: return p->drum[r.a].len - 1;
@@ -1251,7 +1346,7 @@ static void display_ms(float ms,char *num,char *unit)
 static const char *original_status_name(int voice)
 {
     static const char *const pending[] = {"READY","WAIT","HELD","WHEEL","LOCKS","INPUT","WAIT"};
-    int status = engine_bass_status(voice), wait = engine_bass_preset_pending(voice);
+    int status = LEG_GET(status,engine_bass_status,voice), wait = LEG_GET(pending,engine_bass_preset_pending,voice);
     if (status != 1) return status == -1 ? "FX WAIT" : "DSP ERR";
     return wait > 0 && wait < 7 ? pending[wait] : "READY";
 }
@@ -1287,13 +1382,13 @@ static UI_DRAW int original_value_text(pref_t r, int value, char *num, char *uni
         if (value < 0) put_s(num,"USER");
         else {
             char *end = put_i(num,value+1);
-            if (!engine_bass_preset_pending(r.b) && engine_bass_preset_edited(r.b)) put_s(end,"*");
+            if (!LEG_GET(pending,engine_bass_preset_pending,r.b) && LEG_GET(edited,engine_bass_preset_edited,r.b)) put_s(end,"*");
         }
         return 1;
     }
     if (r.kind == R_BSTATUS) { put_s(num,original_status_name(r.b)); return 1; }
     if (r.kind != R_ENG || r.a != T_303) return 0;
-    int bank = engine_bass_sound_bank(&proj.sound,r.b);
+    int bank = LEG_DB(r.b);
     unsigned kind = (unsigned)bank, id = r.c;
     const ui_original_control_view *v = 0;
     /* a corrupt patch has no bank: never index a name table through a null view */
@@ -1308,7 +1403,13 @@ static UI_DRAW int original_value_text(pref_t r, int value, char *num, char *uni
     }
     if ((kind == ORIGINAL_SOUND_CHICAGO && id == 2) || (kind == ORIGINAL_SOUND_MIAMI && id == 9)) {
         float hz;                                     /* CUTOFF: the engine's base corner (Synths 91f6e4e9), else % */
-        if (engine_param_si(T_303, r.b, (int)id, value, &hz) == X0X_U_HZ) { unit_value(X0X_U_HZ, hz, num, unit); return 1; }
+        int u;
+#ifdef DNBOX_LAB_LEGACY_SEMANTIC_RENDER
+        if(LEG(r.b)){hz=legacy_scene->cutoff;u=legacy_scene->cutoff_unit;}
+        else
+#endif
+        u=engine_param_si(T_303,r.b,(int)id,value,&hz);
+        if (u == X0X_U_HZ) { unit_value(X0X_U_HZ, hz, num, unit); return 1; }
     }
     if (kind == ORIGINAL_SOUND_JUNO) { juno_value_text(id, value, num, unit); return 1; }
     if (kind == ORIGINAL_SOUND_SYNTHONE) { put_i(num,(value*100+63)/127); put_s(unit,"%"); return 1; }
@@ -3405,38 +3506,57 @@ static int original_display_value(pref_t r)
     else preview = motion_now(r);
     return preview >= 0 ? preview : value;
 }
-static const ui_original_control_view *original_text_view(pref_t r, int value)
+/* A single frozen/live projection for both text and waveform consumers. */
+static __attribute__((noinline,minsize)) uint32_t original_project_cell(
+    pref_t r,int value,int wave,const uint8_t **cell,uint8_t preview[22])
 {
-    const uint8_t *cell = proj.sound.v[T_303][r.b];
-    unsigned kind = (unsigned)engine_bass_sound_bank(&proj.sound,r.b);
-    uint32_t relevant = kind == ORIGINAL_SOUND_CHICAGO ? UI_ORIGINAL_CHICAGO_TEXT_MASK :
-        kind == ORIGINAL_SOUND_MIAMI ? UI_ORIGINAL_MIAMI_TEXT_MASK : 0u;
-    uint8_t preview[22] = {0}; uint32_t mask = 0;
-    for (unsigned id = 0; id < original_sound_count(kind); id++) if (relevant & (1u<<id)) {
-        pref_t ref = PR(R_ENG,T_303,r.b,id);
-        int q = lock_step() >= 0 ? lock_of(ref,lock_step()) : motion_now(ref);
-        if (q >= 0) { preview[id] = (uint8_t)q; mask |= 1u<<id; }
+    unsigned kind=(unsigned)LEG_DB(r.b);
+    uint32_t relevant;
+    *cell=proj.sound.v[T_303][r.b];
+#ifdef DNBOX_LAB_LEGACY_SEMANTIC_RENDER
+    if(LEG(r.b))*cell=legacy_scene->sound;
+#endif
+    if(kind==ORIGINAL_SOUND_CHICAGO)
+        relevant=wave?UI_ORIGINAL_CHICAGO_WAVE_MASK:UI_ORIGINAL_CHICAGO_TEXT_MASK;
+    else if(kind==ORIGINAL_SOUND_MIAMI)
+        relevant=wave?UI_ORIGINAL_MIAMI_WAVE_MASK:UI_ORIGINAL_MIAMI_TEXT_MASK;
+    else relevant=wave?UI_ORIGINAL_MIAMI_WAVE_MASK:0u;
+    uint32_t mask=0;
+#ifdef DNBOX_LAB_LEGACY_SEMANTIC_RENDER
+    if(LEG(r.b)) {
+        mask=legacy_scene->preview_mask&relevant;
+        for(unsigned id=0;id<22u;++id)if(mask&(1u<<id))preview[id]=legacy_scene->preview[id];
+    } else
+#endif
+    {
+        const int ls=lock_step();
+        for(unsigned id=0;id<original_sound_count(kind);id++)if(relevant&(1u<<id)){
+            const pref_t ref=PR(R_ENG,T_303,r.b,id);
+            int q=ls>=0?lock_of(ref,ls):motion_now(ref);
+            if(q>=0){preview[id]=(uint8_t)q;mask|=1u<<id;}
+        }
     }
-    if ((relevant & (1u<<r.c)) && value != cell[r.c]) { preview[r.c]=(uint8_t)value; mask |= 1u<<r.c; }
-    return ui_original_controls_update(&original_controls,r.b,cell,preview,mask) ? &original_controls.view : 0;
+    if((relevant&(1u<<r.c)) && value!=(*cell)[r.c]){
+        preview[r.c]=(uint8_t)value;
+        mask|=1u<<r.c;
+    }
+    return mask;
 }
-
-/* The engine waveform of an oscillator control, with the same lock/motion
- * preview as the text readout. 0 when the slot has no waveform. */
-static const ui_original_wave_cache *original_wave_view(pref_t r, int value)
+static const ui_original_control_view *original_text_view(pref_t r,int value)
 {
-    const uint8_t *cell = proj.sound.v[T_303][r.b];
-    unsigned kind = (unsigned)engine_bass_sound_bank(&proj.sound,r.b);
-    if (kind == ORIGINAL_SOUND_JUNO || kind == ORIGINAL_SOUND_SYNTHONE) return 0; /* Synth One has no Miami oscillator UI */
-    uint32_t relevant = kind == ORIGINAL_SOUND_CHICAGO ? UI_ORIGINAL_CHICAGO_WAVE_MASK : UI_ORIGINAL_MIAMI_WAVE_MASK;
-    uint8_t preview[22] = {0}; uint32_t mask = 0;
-    for (unsigned id = 0; id < original_sound_count(kind); id++) if (relevant & (1u<<id)) {
-        pref_t ref = PR(R_ENG,T_303,r.b,id);
-        int q = lock_step() >= 0 ? lock_of(ref,lock_step()) : motion_now(ref);
-        if (q >= 0) { preview[id] = (uint8_t)q; mask |= 1u<<id; }
-    }
-    if ((relevant & (1u<<r.c)) && value != cell[r.c]) { preview[r.c]=(uint8_t)value; mask |= 1u<<r.c; }
-    return ui_original_wave_update(&original_wave,r.b,cell,preview,mask) ? &original_wave : 0;
+    const uint8_t *cell;
+    uint8_t preview[22]={0};
+    const uint32_t mask=original_project_cell(r,value,0,&cell,preview);
+    return ui_original_controls_update(&original_controls,r.b,cell,preview,mask)?&original_controls.view:0;
+}
+static const ui_original_wave_cache *original_wave_view(pref_t r,int value)
+{
+    const unsigned kind=LEG_DB(r.b);
+    if(kind==ORIGINAL_SOUND_JUNO || kind==ORIGINAL_SOUND_SYNTHONE)return 0;
+    const uint8_t *cell;
+    uint8_t preview[22]={0};
+    const uint32_t mask=original_project_cell(r,value,1,&cell,preview);
+    return ui_original_wave_update(&original_wave,r.b,cell,preview,mask)?&original_wave:0;
 }
 
 static void lock_turn(pref_t r, int e, int role)
@@ -4935,8 +5055,8 @@ typedef struct {
     uint8_t pitch[37],accent[37],down[37],order[37],n;
     uint64_t suppressed;
 } ui_live_keys_t;
-static ui_live_keys_t live_keys[NBASS] X0X_POOL;
-static plat_outer_event_t live_outer[32] X0X_POOL;
+static ui_live_keys_t live_keys[NBASS] __attribute__((section(".app_bss_slack")));
+static plat_outer_event_t live_outer[32] __attribute__((section(".app_bss_slack")));
 static uint32_t live_epoch=1,live_generation,live_context,live_intent_generation[NBASS];
 static int8_t live_owner=-1,live_octave,live_arp;
 static uint8_t live_release_only;
@@ -5459,8 +5579,11 @@ static void input(void)
 /* gfx.c sizes the one screen strip (CV_ROWS) to this main area. The unity
  * build sees that macro; a host file that compiles ui.c alone does not. */
 #ifdef CV_ROWS
-_Static_assert((X0X_UI_SMALL_CANVAS ? 1u : 2u) * BAND_H <= CV_ROWS, "main area taller than the screen strip");
+_Static_assert((DNBOX_LCD_CANVAS_48 ? 48u : (X0X_UI_SMALL_CANVAS ? BAND_H : 2u*BAND_H)) <= CV_ROWS,
+               "main raster window taller than physical screen strip");
+#if !X0X_UI_SMALL_CANVAS
 _Static_assert(KNOB_H <= CV_ROWS, "knob row taller than the screen strip");
+#endif
 _Static_assert(HDR_H <= CV_ROWS, "header taller than the screen strip");
 _Static_assert(HDR_H + 2u * BAND_H + KNOB_H == 240u, "the three strips must tile the 240-row panel");
 #endif
@@ -5579,20 +5702,25 @@ static void cv_commit_rect(int region, uint32_t x, uint32_t y)
 #if X0X_UI_SMALL_CANVAS
 /* Separate hash rows per band. All other main owners in this build use the
  * same partition; whole-main invalidations still force both bands. */
-static void cv_commit_main_band(unsigned band)
+static void cv_commit_main_window(unsigned band, unsigned first, unsigned rows)
 {
     static uint8_t force;
-    cv_lcd_pos_t pos = {0, MAIN_Y + band * BAND_H};
-    if (!band) {
+    cv_lcd_pos_t pos = {0, MAIN_Y + band * BAND_H + first};
+    if (!band && !first) {
         force = !blit_hash[1] || !cv_tile_valid[1];
-        /* Preserve any invalidation issued by live input during either send. */
+        /* Preserve any invalidation issued by live input during any send. */
         blit_hash[1] = 1u;
         cv_tile_valid[1] = 1u;
     }
-    x0x_lcd_tile_commit(cv_px, BAND_H,
-        main_tileh + band * LCD_TILE_ROWS(BAND_H) * X0X_LCD_TILE_COLS,
+    x0x_lcd_tile_commit(cv_px, rows,
+        main_tileh + (band * LCD_TILE_ROWS(BAND_H) + first / X0X_LCD_TILE_H) * X0X_LCD_TILE_COLS,
         force, cv_lcd_emit, &pos);
 }
+static void cv_commit_main_band(unsigned band)
+{
+    cv_commit_main_window(band, 0, BAND_H);
+}
+
 #endif
 
 static void cv_commit_knobs(int region)
@@ -6799,27 +6927,30 @@ static UI_DRAW int matrix_touch_matches(pref_t r, int i)
 /* Only the matrix painter reads these aliases. A foreground edit during
  * DMA sees entirely normal UI globals after this frame context is removed. */
 #if X0X_SYNTHONE_PATCH && X0X_UI_SMALL_CANVAS
-#define SM_F (s1_draw_frame!=0)
-#define SM_REF(p) (SM_F?s1_draw_frame->row[(p)-s1_draw_frame->first]:pg.r[p])
-#define SM_TITLE(p) (SM_F?s1_draw_frame->title[(p)-s1_draw_frame->first]:pg.title[p])
-#define SM_N (SM_F?s1_draw_frame->n:pg.n)
-#define SM_PAGE (SM_F?s1_draw_frame->page:cur_page())
-#define SM_VOICE (SM_F?(int)s1_draw_frame->voice:bidx())
-#define SM_BANK (SM_F?ORIGINAL_SOUND_SYNTHONE:engine_bass_sound_bank(&proj.sound,bidx()))
+#define SM_LAYOUT matrix_draw_layout
+#define SM_S1 (s1_draw_frame!=NULL)
+#define SM_F (SM_LAYOUT!=NULL)
+#define SM_REF(p) (SM_F?SM_LAYOUT->row[(p)-SM_LAYOUT->first]:pg.r[p])
+#define SM_TITLE(p) (SM_F?SM_LAYOUT->title[(p)-SM_LAYOUT->first]:pg.title[p])
+#define SM_N (SM_F?SM_LAYOUT->n:pg.n)
+#define SM_PAGE (SM_F?SM_LAYOUT->page:cur_page())
+#define SM_VOICE (SM_F?(int)SM_LAYOUT->voice:bidx())
+#define SM_BANK (s1_draw_frame?ORIGINAL_SOUND_SYNTHONE:LEG_DB(SM_VOICE))
 #define SM_PART (SM_F||(ui.view==V_PART&&is_303()))
-#define SM_TOUCH (SM_F?s1_draw_frame->touched:matrix_live_touch())
-#define SM_DB(r) (s1_draw_frozen((r).b)?ORIGINAL_SOUND_SYNTHONE:engine_bass_sound_bank(&proj.sound,(r).b))
+#define SM_TOUCH (SM_F?SM_LAYOUT->touched:matrix_live_touch())
+#define SM_DB(r) (s1_draw_frozen((r).b)?ORIGINAL_SOUND_SYNTHONE:LEG_DB((r).b))
 #else
+#define SM_S1 0
 #define SM_F 0
 #define SM_REF(p) pg.r[p]
 #define SM_TITLE(p) pg.title[p]
 #define SM_N pg.n
 #define SM_PAGE cur_page()
 #define SM_VOICE bidx()
-#define SM_BANK engine_bass_sound_bank(&proj.sound,bidx())
+#define SM_BANK LEG_DB(bidx())
 #define SM_PART (ui.view==V_PART&&is_303())
 #define SM_TOUCH matrix_live_touch()
-#define SM_DB(r) engine_bass_sound_bank(&proj.sound,(r).b)
+#define SM_DB(r) LEG_DB((r).b)
 #endif
 /* Control rows share the existing main/knob strips; no framebuffer or UI state is added. */
 static UI_DRAW const char *matrix_group(int page)
@@ -6855,10 +6986,9 @@ static UI_DRAW const char *matrix_name(pref_t r);
 static const char *matrix_preset_name(int voice);
 #endif
 static void cv_capture_s1_cells(cv_s1_telemetry *s);
-static void cv_capture_s1_telemetry(cv_s1_telemetry *s,unsigned voice)
+static void cv_capture_matrix_layout(cv_matrix_layout *s,unsigned voice)
 {
     s->voice=voice;
-    s->ready=engine_s1_matrix_snapshot(voice,&s->value);
     memcpy(s->palette,pal,sizeof s->palette);
     s->light=ui_theme_light;
     s->page=cur_page();s->n=pg.n;s->first=(s->page/4)*4;
@@ -6881,44 +7011,66 @@ static void cv_capture_s1_telemetry(cv_s1_telemetry *s,unsigned voice)
         if(gate!=G_REST)s->on|=1u<<c;
         if(gate==G_TIE)s->tie|=1u<<c;
     }
+}
+static void cv_capture_s1_telemetry(cv_s1_telemetry *s,unsigned voice)
+{
+    s->ready=engine_s1_matrix_snapshot(voice,&s->value);
+    cv_capture_matrix_layout(&s->layout,voice);
     cv_capture_s1_cells(s);
 }
 #endif
-static UI_DRAW void sound_step_footer(void)
+typedef struct {
+    uint16_t on,tie,col;
+    int16_t ph,held;
+    uint8_t base,enabled;
+} sound_step_scene_t;
+
+#if X0X_UI_SMALL_CANVAS
+/* Painter-only observer; never live while input service runs. */
+static sound_step_scene_t *sound_step_record;
+#endif
+
+static UI_DRAW void sound_step_footer_paint(const sound_step_scene_t *s)
 {
-    const bpart_t *bp;
-    int ph,held,base,len;
-    uint16_t col;
-#if X0X_SYNTHONE_PATCH && X0X_UI_SMALL_CANVAS
-    const cv_s1_telemetry *scene=s1_draw_frame;
-    if(scene) {
-        bp=0;base=scene->base;len=base+scene->enabled;
-        ph=base+scene->head;held=base+scene->held;
-        col=PART_COL[PART_303A+scene->voice];
-    }else
-#endif
-    {
-        bp=&cur_pat()->bass[bidx()];base=step_of(0);len=bp->len;
-        ph=seq.playing?eng_step[TRK_BASS0+bidx()]:-1;
-        held=ui.held_step;col=part_col();
-    }
     for(int c=0;c<16;c++){
-        int step=base+c,x=8+c*14,enabled=step<len;
-        int gate=G_REST;
-        if(enabled){
-#if X0X_SYNTHONE_PATCH && X0X_UI_SMALL_CANVAS
-            if(scene)gate=(scene->on>>c)&1u?((scene->tie>>c)&1u?G_TIE:G_NOTE):G_REST;
-            else
-#endif
-            gate=bstep_gate(&bp->step[step]);
-        }
+        int step=s->base+c,x=8+c*14,enabled=c<s->enabled;
+        int gate=(s->on>>c)&1u?((s->tie>>c)&1u?G_TIE:G_NOTE):G_REST;
         char number[8];put_i(number,step+1);
         text_c(x+6,224-KNOB_Y,&FONT_T,number,enabled?SOUND_GRAY:SOUND_DIM);
         cv_rect(x,237-KNOB_Y,12,2,enabled?SOUND_LINE:SOUND_SIDE);
-        if(gate!=G_REST)cv_rect(x,237-KNOB_Y,12,gate==G_TIE?1:2,col);
-        if(enabled && step==held)cv_rect(x,236-KNOB_Y,12,1,SOUND_INK);
-        if(enabled && step==ph)cv_rect(x,239-KNOB_Y,12,1,SOUND_INK);
+        if(gate!=G_REST)cv_rect(x,237-KNOB_Y,12,gate==G_TIE?1:2,s->col);
+        if(enabled && step==s->held)cv_rect(x,236-KNOB_Y,12,1,SOUND_INK);
+        if(enabled && step==s->ph)cv_rect(x,239-KNOB_Y,12,1,SOUND_INK);
     }
+}
+
+static UI_DRAW void sound_step_footer(void)
+{
+    sound_step_scene_t v={0};
+#if X0X_SYNTHONE_PATCH && X0X_UI_SMALL_CANVAS
+    const cv_matrix_layout *scene=SM_LAYOUT;
+    if(scene) {
+        v.base=scene->base;v.enabled=scene->enabled;
+        v.ph=scene->base+scene->head;v.held=scene->base+scene->held;
+        v.col=PART_COL[PART_303A+scene->voice];v.on=scene->on;v.tie=scene->tie;
+    }else
+#endif
+    {
+        const bpart_t *bp=&cur_pat()->bass[bidx()];
+        v.base=step_of(0);
+        v.enabled=bp->len>v.base? (bp->len-v.base>16?16:bp->len-v.base):0;
+        v.ph=seq.playing?eng_step[TRK_BASS0+bidx()]:-1;
+        v.held=ui.held_step;v.col=part_col();
+        for(unsigned c=0;c<v.enabled;c++){
+            int gate=bstep_gate(&bp->step[v.base+c]);
+            if(gate!=G_REST)v.on|=1u<<c;
+            if(gate==G_TIE)v.tie|=1u<<c;
+        }
+    }
+#if X0X_UI_SMALL_CANVAS
+    if(sound_step_record)*sound_step_record=v;
+#endif
+    sound_step_footer_paint(&v);
 }
 
 #if X0X_SYNTHONE_PATCH
@@ -6965,12 +7117,12 @@ static UI_DRAW void draw_part_sound(int band)
         s1_draw_patch=s1_draw_frame->ready?&s1_draw_frame->value.patch:0;
     else
 #endif
-    if (engine_bass_bank(SM_VOICE) == ORIGINAL_SOUND_SYNTHONE &&
+    if (LEG_GET(bank,engine_bass_bank,SM_VOICE) == ORIGINAL_SOUND_SYNTHONE &&
         engine_s1_patch_snapshot(SM_VOICE, &patch)) s1_draw_patch = &patch;
 #endif
 #if !X0X_SYNTHONE_PATCH
     if (pg.r[cur_page()][0].kind == R_BENGINE &&
-        engine_bass_bank(SM_VOICE) == ORIGINAL_SOUND_SYNTHONE) {
+        LEG_GET(bank,engine_bass_bank,SM_VOICE) == ORIGINAL_SOUND_SYNTHONE) {
         draw_init_selector(band);
         return;
     }
@@ -6983,7 +7135,13 @@ static UI_DRAW void draw_part_sound(int band)
     int tail = SM_N >= rows && first + rows > SM_N;
     if (tail) first = SM_N - rows;
     uint16_t col=SM_F?(ui_theme_light?RGB(40,104,30):RGB(164,235,141)):matrix_col();
-    if(night) cv_rect(0,0,240,band==2?KNOB_H:BAND_H,SOUND_BASE);
+    if(night) {
+        int h=band==2?KNOB_H:BAND_H;
+#ifdef DNBOX_LAB_LEGACY_SEMANTIC_RENDER
+        if(band==2 && legacy_scene)h=69; /* old matrix raster ends before step tail */
+#endif
+        cv_rect(0,0,240,h,SOUND_BASE);
+    }
     for (row=0;row<rows;row++) {
         int p=first+row, y=4+row*step-off, active=p==page;
         uint16_t label=night?(active?SOUND_INK:SOUND_GRAY):(active?C_BLACK:C_GRAY);
@@ -7016,15 +7174,15 @@ static UI_DRAW void draw_part_sound(int band)
         }
 #if X0X_BASS_PRESET_PREVIEW
         if (!X0X_ORIGINAL_SYNTH && SM_REF(p)[0].kind==R_BENGINE) {
-            int b=SM_VOICE, pending=engine_bass_preset_pending(b), preset=engine_bass_preset_index(b);
-            int edited=engine_bass_preset_edited(b);
+            int b=SM_VOICE, pending=LEG_GET(pending,engine_bass_preset_pending,b), preset=LEG_GET(index,engine_bass_preset_index,b);
+            int edited=LEG_GET(edited,engine_bass_preset_edited,b);
             const char *status=pending?"WAIT":preset<0?"USER":edited?"EDITED":"ACTIVE";
             const char *reason=pending==2?"WAIT FOR NOTES/TAIL":pending==3?"RETURN WHEELS":
                 pending==5?"WAIT FOR INPUT":
                 pending==6?"WAIT FOR UPDATE":"WAIT FOR AUDIO";
             int iw=pending?9:edited?8:10, vy=y+(night?(pending?31:36):(pending?24:29));
 #if X0X_BASS_TAGGED_SOUND
-            if (engine_bass_sound_bank(&proj.sound,b)<0) {status="UNKNOWN";iw=0;}
+            if (LEG_DB(b)<0) {status="UNKNOWN";iw=0;}
 #endif
             /* K7/K8 stay unmapped. Their shared right half is a status display,
              * with a compact group measured from the actual text advance and
@@ -7632,24 +7790,24 @@ static UI_DRAW void draw_drum_mix(int band, int k)
 #endif
 /* WAVE page: mid-line plot of eng_scope (post-master L+R). Latch ≤10 Hz; skip if shape/write
  * index unchanged so SPI stays calm (Baud Girl FM-1+VA scope policy). No second audio tap. */
-static UI_DRAW void draw_master_wave(void)
+static int16_t wave_latched[SCOPE_N];
+static uint8_t wave_flat;
+static void cv_latch_master_wave(void)
 {
-    enum { X0=8,W=188,MID=34,AMP=26 };
-    static int16_t latched[SCOPE_N];
     static uint32_t last_ms, last_w, last_hash;
-    static uint8_t have, flat;
+    static uint8_t have;
     uint32_t now = plat_ms(), w = eng_scope_w, h, base;
-    int i, x, y0, y1;
+    int i;
     if (!have || (int32_t)(now - last_ms) >= 100) {
         base = w;
         h = 2166136261u;
         for (i = 0; i < (int)SCOPE_N; i++)
             h = (h ^ (uint32_t)(uint16_t)eng_scope[(base + (uint32_t)i) & (SCOPE_N - 1u)]) * 16777619u;
         if (!have || h != last_hash || w != last_w) {
-            flat = 1;
+            wave_flat = 1;
             for (i = 0; i < (int)SCOPE_N; i++) {
-                latched[i] = eng_scope[(base + (uint32_t)i) & (SCOPE_N - 1u)];
-                if (latched[i]) flat = 0;
+                wave_latched[i] = eng_scope[(base + (uint32_t)i) & (SCOPE_N - 1u)];
+                if (wave_latched[i]) wave_flat = 0;
             }
             last_hash = h;
             last_w = w;
@@ -7657,29 +7815,43 @@ static UI_DRAW void draw_master_wave(void)
         }
         last_ms = now;
     }
-    night_panel(3,1,198,66,0);
-    cv_rect(X0,MID,W,1,C_LINE);
-    if (flat) {
+}
+
+static UI_DRAW void cv_paint_master_wave(uint16_t line,uint16_t part,uint16_t face,uint16_t edge,uint16_t side)
+{
+    enum { X0=8,W=188,MID=34,AMP=26 };
+    int x,y0,y1;
+    surface_panel(3,1,198,66,0,face,edge,side);
+    cv_rect(X0,MID,W,1,line);
+    if (wave_flat) {
         /* Same inclusive horizontal pixels as 187 adjacent one-pixel spans. */
-        cv_line(X0, MID, X0 + W - 1, MID, part_col());
+        cv_line(X0, MID, X0 + W - 1, MID, part);
         return;
     }
-    y0 = MID - (int)latched[0] * AMP / 32768;
+    y0 = MID - (int)wave_latched[0] * AMP / 32768;
     if (y0 < 2)
         y0 = 2;
     if (y0 > BAND_H - 3)
         y0 = BAND_H - 3;
     for (x = 1; x < W; x++) {
         int si = x * (int)SCOPE_N / W;
-        y1 = MID - (int)latched[si] * AMP / 32768;
+        y1 = MID - (int)wave_latched[si] * AMP / 32768;
         if (y1 < 2)
             y1 = 2;
         if (y1 > BAND_H - 3)
             y1 = BAND_H - 3;
-        cv_line(X0 + x - 1, y0, X0 + x, y1, part_col());
+        cv_line(X0 + x - 1, y0, X0 + x, y1, part);
         y0 = y1;
     }
 }
+
+#if !X0X_UI_SMALL_CANVAS
+static UI_DRAW void draw_master_wave(void)
+{
+    cv_latch_master_wave();
+    cv_paint_master_wave(C_LINE,part_col(),SOUND_FACE,SOUND_EDGE,SOUND_SIDE);
+}
+#endif
 
 #if X0X_UI_SMALL_CANVAS
 enum { CV_MIX_PARTS, CV_MIX_909, CV_MIX_808, CV_MIX_MASTER, CV_MIX_WAVE };
@@ -7702,6 +7874,25 @@ typedef struct {
         } main;
     } body;
 } cv_mix_scene;
+
+enum { CV_MIX_HIST_N = 98 };
+static uint8_t cv_mix_hist[CV_MIX_HIST_N];
+static void cv_latch_mix_master(void)
+{
+    static uint32_t hw, hist_ms;
+    static uint16_t peak_hold;
+    uint32_t now = plat_ms();
+    unsigned pk = 0;
+    for (unsigned p=0;p<NPARTS;p++)
+        if (eng_peak[p]>pk) pk=eng_peak[p];
+    if (pk>peak_hold) peak_hold=(uint16_t)pk;
+    if (!hist_ms || (int32_t)(now-hist_ms)>=20) {
+        cv_mix_hist[hw % CV_MIX_HIST_N]=(uint8_t)(peak_hold*62/32768);
+        ++hw;
+        peak_hold=0;
+        hist_ms=now;
+    }
+}
 
 static void cv_capture_mix(cv_mix_scene *s)
 {
@@ -7734,6 +7925,8 @@ static void cv_capture_mix(cv_mix_scene *s)
     s->route=page==MIX_FIRST_KIT_PAGE+NKIT?CV_MIX_MASTER:page>MIX_FIRST_KIT_PAGE+NKIT?CV_MIX_WAVE:CV_MIX_PARTS;
     s->body.main.gr=engine_gr_db(); s->body.main.cpu=plat_cpu_pct();
     s->body.main.guard=(uint8_t)!!engine_guard_active();
+    if (s->route==CV_MIX_MASTER) cv_latch_mix_master();
+    if (s->route==CV_MIX_WAVE) cv_latch_master_wave();
     if (s->route==CV_MIX_PARTS) {
         /* part_display/part_s resolve to immutable literals even if engines change. */
         mix_strip_names(s->body.main.names);
@@ -7781,34 +7974,11 @@ static UI_DRAW void draw_mix_scene(int band,const cv_mix_scene *s)
     }
     const int master=s->route==CV_MIX_MASTER,wave=s->route==CV_MIX_WAVE;
     int p;
-    /* MASTER and WAVE latches execute only once in the frame, prior to any DMA. */
-    /* MASTER peak history: fixed 98 columns. A scrolling ring rewrote every column each
-     * frame, so cv_commit_rect sent nearly the whole main band (~18 ms SPI) — panel tear
-     * ("broken" hist) and knob-strip lag (draw_knobs waits on that blit). Write-head
-     * overwrite + wall-clock sample keeps geometry stable and dirties ~one column. */
-    if (band == 0 && master) {
-        enum { HIST_N = 98, HIST_MS = 20 };             /* ~2 s window; never shrink width */
-        static uint8_t hist[HIST_N];
-        static uint32_t hw, hist_ms;                    /* hw was uint8_t: ring broke every 256 */
-        static uint16_t peak_hold;
-        int x, pk = 0;
-        uint32_t now = plat_ms();
-        for (p = 0; p < NPARTS; p++)
-            pk = eng_peak[p] > pk ? eng_peak[p] : pk;
-        if ((uint16_t)pk > peak_hold)
-            peak_hold = (uint16_t)pk;
-        if (!hist_ms || (int32_t)(now - hist_ms) >= HIST_MS) {
-            hist[hw % (uint32_t)HIST_N] = (uint8_t)(peak_hold * 62 / 32768);
-            hw++;
-            peak_hold = 0;
-            hist_ms = now;                             /* one column per paint when overdue */
-        }
-        for (x = 0; x < HIST_N; x++) {
-            int h = hist[x];
-            cv_rect(4 + x * 2, 66 - h, 2, h + 1, s->part);
-        }
+    if (!band && master) for (int x=0;x<CV_MIX_HIST_N;x++) {
+        int h=cv_mix_hist[x];
+        cv_rect(4+x*2,66-h,2,h+1,s->part);
     }
-    if (!band && wave) draw_master_wave();
+    if (!band && wave) cv_paint_master_wave(s->line,s->part,s->face,s->edge,s->side);
     if (!band && !master && !wave) {
         for (int pos=0;pos<NPARTS;++pos) {
             p=part_at(pos);
@@ -8335,7 +8505,7 @@ static int peer_offset(const char *text,const plat_ble_peers_t *peers,int travel
 
 /* Lists share the body with the lower controls, except for full PART editors. */
 #if X0X_UI_SMALL_CANVAS
-enum { LIST_OP_MAX=166, LIST_TEXT_MAX=54, LIST_TEXT_BYTES=44, LIST_RASTER=240*BAND_H };
+enum { LIST_OP_MAX=166, LIST_TEXT_MAX=54, LIST_TEXT_BYTES=44, LIST_SLICE=2u*X0X_LCD_TILE_H, LIST_RASTER=240*LIST_SLICE };
 enum { LO_RECT, LO_BOX, LO_LINE, LO_PANEL, LO_ICON, LO_TOGGLE, LO_TEXT, LO_CLIP };
 typedef struct { int16_t x,y,a,b; uint16_t ink,edge; uint8_t kind,z,font,text; } cv_list_op;
 /* At most nine visible rows plus a row crossing each logical seam.
@@ -8343,7 +8513,7 @@ typedef struct { int16_t x,y,a,b; uint16_t ink,edge; uint8_t kind,z,font,text; }
  * fit the fixed backing area, even when the part list owns the footer. */
 typedef struct { unsigned n,cut[2],nt; uint16_t bg; uint8_t failed; } cv_list_scene;
 static uint8_t cv_scene_owns_knob_frame;
-_Static_assert(sizeof(cv_list_op)*LIST_OP_MAX+LIST_TEXT_BYTES*LIST_TEXT_MAX+2u*LIST_RASTER<=240u*82u*2u,
+_Static_assert(sizeof(cv_list_op)*LIST_OP_MAX+LIST_TEXT_BYTES*LIST_TEXT_MAX+2u*LIST_RASTER<=sizeof cv_px,
                "LIST scene exceeds bounded canvas");
 _Static_assert(PEER_TEXT_CAP<=LIST_TEXT_BYTES, "LIST peer text exceeds tape");
 static unsigned char *list_tape(void) { return (unsigned char *)(cv_px+LIST_RASTER); }
@@ -8507,12 +8677,11 @@ static int cv_claim_scene_footer(void)
 }
 
 static void cv_draw_scene_footer(uint16_t bg, const void *scene,
-                                void (*paint)(int,const void *),int force)
+                                void (*paint)(int,const void *),int force,unsigned slice)
 {
-    enum { SCENE_KNOB_SPLIT=4u*X0X_LCD_TILE_H };
-    for (unsigned row=0;row<KNOB_ROWS;row+=SCENE_KNOB_SPLIT) {
+    for (unsigned row=0;row<KNOB_ROWS;row+=slice) {
         cv_lcd_pos_t pos={0,KNOB_Y+row};
-        cv_window(240,KNOB_ROWS,row,SCENE_KNOB_SPLIT,bg);
+        cv_window(240,KNOB_ROWS,row,slice,bg);
         paint(2,scene);
         x0x_lcd_tile_commit(cv_px,cv_h,
             knob_tileh+row/X0X_LCD_TILE_H*X0X_LCD_TILE_COLS,
@@ -8533,13 +8702,15 @@ static UI_DRAW void draw_list_once(void)
     if(s.failed)return;
 
     int force=owns_footer ? cv_claim_scene_footer() : 0;
-    for(unsigned band=0;band<2;band++){
-        cv_window(240,MAIN_ROWS,band*BAND_H,BAND_H,s.bg);
+    for(unsigned band=0;band<2;band++) for(unsigned row=0;row<BAND_H;row+=LIST_SLICE){
+        unsigned rows=BAND_H-row;
+        if(rows>LIST_SLICE)rows=LIST_SLICE;
+        cv_window(240,MAIN_ROWS,band*BAND_H+row,rows,s.bg);
         cv_band(band*BAND_H,BAND_H);
         draw_list_scene(&s,band);
-        cv_commit_main_band(band);
+        cv_commit_main_window(band,row,rows);
     }
-    if (owns_footer) cv_draw_scene_footer(s.bg,&s,cv_paint_list,force);
+    if (owns_footer) cv_draw_scene_footer(s.bg,&s,cv_paint_list,force,LIST_SLICE);
 }
 #else
 static UI_DRAW void draw_list(int band)
@@ -8811,12 +8982,14 @@ static UI_DRAW void draw_clip_wait_small(void)
 {
     /* The first transfer services input and can change the palette. */
     const uint16_t bg = C_BLACK, fg = C_WHITE, muted = C_GRAY;
-    for (unsigned page = 0; page < 2u; ++page) {
-        cv_window(240, MAIN_ROWS, page * BAND_H, BAND_H, bg);
+    for (unsigned page=0;page<2u;++page) for(unsigned off=0;off<BAND_H;off+=48u) {
+        unsigned rows=BAND_H-off;
+        if(rows>48u)rows=48u;
+        cv_window(240,MAIN_ROWS,page*BAND_H+off,rows,bg);
         text_c(120, 34, &FONT_B, "WAITING FOR", fg);
         text_c(120, 56, &FONT_B, "LOOPY PRO", fg);
         text_c(120, 86, &FONT_XS, "USB OR BLUETOOTH", muted);
-        cv_commit_main_band(page);
+        cv_commit_main_window(page,off,rows);
     }
 }
 #endif
@@ -8837,33 +9010,97 @@ CV_PAINTER(fx)
 #if X0X_SYNTHONE_PATCH
 /* Scope frozen telemetry to synchronous painting; input serviced during DMA
  * must always address the real owner, never the display snapshot. */
+static __attribute__((noinline,minsize)) void cv_paint_locked_matrix(
+    int band,const cv_matrix_layout *layout)
+{
+    uint16_t saved[5];
+    const uint8_t light=ui_theme_light;
+    memcpy(saved,pal,sizeof saved);memcpy(pal,layout->palette,sizeof saved);
+    ui_theme_light=layout->light;
+    matrix_draw_layout=layout;
+    draw_part_sound(band);
+    matrix_draw_layout=NULL;
+    ui_theme_light=light;memcpy(pal,saved,sizeof saved);
+}
 static void cv_paint_s1_matrix(int band,const void *scene)
 {
     const cv_s1_telemetry *ctx=scene;
-    uint16_t saved[5];
-    const uint8_t light=ui_theme_light;
-    /* Only the synchronous painter sees this palette; restore it before
-     * any LCD commit, foreground service, or input callback. */
-    memcpy(saved,pal,sizeof saved);
-    memcpy(pal,ctx->palette,sizeof saved);
-    ui_theme_light=ctx->light;
     s1_draw_frame=ctx;
-    draw_part_sound(band);
+    cv_paint_locked_matrix(band,&ctx->layout);
     s1_draw_frame=0;
-    ui_theme_light=light;
-    memcpy(pal,saved,sizeof saved);
+}
+#endif
+#ifdef DNBOX_LAB_LEGACY_SEMANTIC_RENDER
+static int cv_capture_legacy_render(cv_legacy_render *l,unsigned v)
+{
+    const int bank=engine_bass_bank(v);
+    if(bank!=ORIGINAL_SOUND_CHICAGO && bank!=ORIGINAL_SOUND_MIAMI)return 0;
+    if(engine_bass_sound_bank(&proj.sound,v)!=bank)return 0;
+    l->bank=bank;
+    cv_capture_matrix_layout(&l->layout,v);
+    memcpy(l->sound,proj.sound.v[T_303][v],sizeof l->sound);
+    const unsigned count=original_sound_count(bank);
+    const int ls=lock_step();
+    l->preview_mask=l->marks=0;
+    l->showing_lock=ls>=0;
+    for(unsigned id=0;id<count;id++) {
+        const pref_t r=PR(R_ENG,T_303,v,id);
+        const int q=ls>=0?lock_of(r,ls):motion_now(r);
+        if(ls>=0?q>=0:has_motion(r))l->marks|=1u<<id;
+        if(q>=0){l->preview[id]=(uint8_t)q;l->preview_mask|=1u<<id;}
+    }
+    l->voice_ok=engine_bass_voice_view(v,&l->amp,&l->mod,&l->stage,&l->held);
+    l->adsr_ok=engine_bass_adsr_view(v,l->adsr,&l->gate);
+    l->env_ok=engine_bass_env_view(v,l->env,&l->level,&l->env_stage);
+    l->filter_ok=engine_bass_filter_view(v,&l->feg,&l->depth);
+    l->motion_ok=engine_bass_motion_view(v,&l->phase,&l->bipolar,&l->current,&l->target,&l->active);
+    l->glide=1.f;
+    const unsigned glide_id=bank==ORIGINAL_SOUND_CHICAGO?1:4;
+    for(unsigned y=0;y<4u && y+l->layout.first<l->layout.n;++y)
+        for(unsigned x=0;x<4u;++x){
+            const pref_t r=l->layout.row[y][x];
+            if(r.kind!=R_NONE && (r.a==T_303 || r.kind==R_BENGINE || r.kind==R_BPRESET || r.kind==R_BSTATUS) && r.b!=v)return 0;
+            if(r.kind==R_ENG && r.a==T_303 && r.c==glide_id)
+                l->glide=matrix_glide_advance(&matrix_glide[v],l->motion_ok,l->current,l->target);
+        }
+    l->pending=engine_bass_preset_pending(v);l->edited=engine_bass_preset_edited(v);
+    l->index=engine_bass_preset_index(v);l->status=engine_bass_status(v);
+    l->requested=engine_bass_requested_bank(v);l->selected=engine_bass_requested_preset(v);
+    const unsigned id=bank==ORIGINAL_SOUND_CHICAGO?2:9;
+    l->cutoff_unit=engine_param_si(T_303,v,id,(l->preview_mask&(1u<<id))?l->preview[id]:l->sound[id],&l->cutoff);
+#if X0X_BASS_PRESET_PREVIEW
+    put_s(l->layout.preset,preset_shown(matrix_preset_name(v)));
+#endif
+    return bank==engine_bass_bank(v) && !memcmp(l->sound,proj.sound.v[T_303][v],sizeof l->sound);
+}
+static void cv_paint_legacy_matrix(int band,const void *scene)
+{
+    const cv_legacy_render *l=scene;
+    legacy_scene=l;
+    cv_paint_locked_matrix(band,&l->layout);
+    legacy_scene=NULL;
 }
 #endif
 static UI_DRAW void cv_draw_pair(uint16_t bg,const void *scene,
                                   void (*paint)(int,const void *),const cv_readout_scene *note)
 {
-    for(unsigned page=0;page<2u;++page) {
-        cv_window(240,MAIN_ROWS,page*BAND_H,BAND_H,bg);
+    enum { SLICE = 3u * X0X_LCD_TILE_H };
+    for (unsigned page=0;page<2u;++page) for (unsigned row=0;row<BAND_H;row+=SLICE) {
+        const unsigned rows=BAND_H-row>SLICE ? SLICE : BAND_H-row;
+        cv_window(240,MAIN_ROWS,page*BAND_H+row,rows,bg);
         cv_band((int)page*BAND_H,BAND_H);
         paint((int)page,scene);
-        if(page && note) draw_readout_scene(note);
-        cv_commit_main_band(page);
+        if (page && note) draw_readout_scene(note);
+        cv_commit_main_window(page,row,rows);
     }
+}
+static void cv_paint_blank(int band,const void *scene)
+{ (void)band; (void)scene; }
+static void cv_paint_modal(int band,const void *scene)
+{
+    const cv_modal_scene *modal=scene;
+    if (modal->route==1) draw_help(band,modal);
+    else draw_ask(band,modal);
 }
 static UI_DRAW const cv_readout_scene *cv_pair_readout(cv_readout_scene *note,
                                                          int eligible)
@@ -8928,7 +9165,7 @@ static UI_DRAW void draw_main(void)
     }
 #endif
 #if X0X_UI_SMALL_CANVAS
-    if (ui.view == V_SEQ && is_drum() && ui.overlay == O_NONE && !ui.help) {
+    if (is_drum() && (ui.view==V_SEQ || ui.view==V_GEN) && ui.overlay==O_NONE && !ui.help) {
         cv_drum_scene s;
         cv_readout_scene note;
         cv_capture_drum(&s);
@@ -8944,7 +9181,11 @@ static UI_DRAW void draw_main(void)
     }
     cv_modal_scene modal;
     cv_capture_modal(&modal);
-    if (!modal.route && ui.overlay == O_LIST) {
+    if (modal.route) {
+        cv_draw_pair(modal.bg,&modal,cv_paint_modal,NULL);
+        return;
+    }
+    if (ui.overlay == O_LIST) {
         draw_list_once();
         return;
     }
@@ -8956,8 +9197,26 @@ static UI_DRAW void draw_main(void)
         cv_capture_s1_telemetry(&telemetry,(unsigned)bidx());
         const int force=cv_claim_scene_footer();
         cv_draw_pair(bg,&telemetry,cv_paint_s1_matrix,NULL);
-        cv_draw_scene_footer(bg,&telemetry,cv_paint_s1_matrix,force);
+        cv_draw_scene_footer(bg,&telemetry,cv_paint_s1_matrix,force,3u*X0X_LCD_TILE_H);
         return;
+    }
+#endif
+#ifdef DNBOX_LAB_LEGACY_SEMANTIC_RENDER
+    if (!modal.route && ui.overlay == O_NONE && ui.view == V_PART && is_303()) {
+        cv_legacy_render l={0};
+        if(cv_capture_legacy_render(&l,(unsigned)bidx())){
+            const uint16_t bg=C_BLACK;
+            const int force=cv_claim_scene_footer();
+            cv_draw_pair(bg,&l,cv_paint_legacy_matrix,NULL);
+            cv_draw_scene_footer(bg,&l,cv_paint_legacy_matrix,force,3u*X0X_LCD_TILE_H);
+            return;
+        }
+#if CV_ROWS < 69u
+        /* Mid-capture publication or unsupported bank. Neither band has
+         * been committed; keep the previous complete frame for this tick. */
+        cv_scene_owns_knob_frame=1;
+        return;
+#endif
     }
 #endif
     if (!modal.route && ui.view == V_SONG) {
@@ -9002,22 +9261,47 @@ static UI_DRAW void draw_main(void)
         cv_draw_pair(fx.bg,&fx,cv_paint_fx,cv_pair_readout(&note,readout && !envelope));
         return;
     }
+    /* Remaining drawer needs the legacy bass graph, or the opt-in PERF
+     * debug view. Everything else uses the same immutable fallback scene
+     * as its old direct wrapper; capture only before the first LCD service. */
+    if (!(ui.view==V_PART && is_303()) &&
+        !(X0X_UI_PERF && ui.view==V_PERF)) {
+        cv_readout_scene note;
+        const int eligible=readout && !envelope;
+        if (is_drum()) {
+            cv_drum_scene drum;
+            cv_capture_drum(&drum);
+            cv_draw_pair(drum.bg,&drum,cv_paint_drum,cv_pair_readout(&note,eligible));
+        } else if (is_303()) {
+            cv_303_scene roll;
+            cv_capture_303(&roll,ui.view==V_GEN);
+            cv_draw_pair(roll.bg,&roll,cv_paint_303,cv_pair_readout(&note,eligible));
+        } else {
+            cv_draw_pair(C_BLACK,NULL,cv_paint_blank,cv_pair_readout(&note,eligible));
+        }
+        return;
+    }
 #else
     cv_begin(240, 2 * BAND_H, C_BLACK);           /* both bands, then one transfer: no tear between them */
 #endif
+#if DNBOX_LCD_CANVAS_48
+    /* A legacy owner which cannot yet acquire a coherent snapshot must
+     * leave both regions unmodified. No native 69-row fallback exists
+     * in the 48-row binary. The next UI frame retries after input. */
+    cv_scene_owns_knob_frame=1;
+    (void)band;
+#else
     for (band = 0; band < 2; band++) {
 #if X0X_UI_SMALL_CANVAS
-        cv_window(240, MAIN_ROWS, (uint32_t)band * BAND_H, BAND_H,
-                  modal.route ? modal.bg : C_BLACK);
+        cv_window(240, MAIN_ROWS, (uint32_t)band * BAND_H, BAND_H, C_BLACK);
 #endif
         cv_band(band * BAND_H, BAND_H);
 #if X0X_UI_SMALL_CANVAS
-        if (modal.route) {
-            if (modal.route == 1) draw_help(band, &modal);
-            else draw_ask(band, &modal);
-            cv_commit_main_band((unsigned)band);
-            continue;
-        }
+#if X0X_UI_PERF
+        if (ui.view==V_PERF) draw_perf(band);
+        else
+#endif
+        draw_part_sound(band);
 #else
         if (ui.help)
             draw_help(band);
@@ -9026,7 +9310,6 @@ static UI_DRAW void draw_main(void)
         else if (ui.overlay == O_LIST)
             draw_list(band);
         else
-#endif
         if (ui.view == V_HOME)
             draw_home(band);
 #if !X0X_UI_SMALL_CANVAS
@@ -9053,7 +9336,6 @@ static UI_DRAW void draw_main(void)
             draw_drum(band);
         else if (is_303())
             draw_303(band, ui.view == V_GEN);
-#if !X0X_UI_SMALL_CANVAS
         else
             draw_break(band);
 #endif
@@ -9070,6 +9352,8 @@ static UI_DRAW void draw_main(void)
     cv_band(0, 2 * BAND_H);
     cv_commit_rect(1, 0, MAIN_Y);
 #endif
+#endif
+
 }
 
 /* -------------------------------------------------------------- knob strip --- */
@@ -9090,7 +9374,7 @@ static UI_DRAW int wave_shape(pref_t r, int v, int *mix)
     if (r.kind != R_ENG || r.a != T_303) return 0;
     /* Original control slots (ui_original_controls.h), never legacy IDs:
      * Chicago 0 WAVE; Miami 0/6 WAVE (TRI/SAW/SQR/PUL), 11 wobble SHAPE. */
-    unsigned kind = (unsigned)engine_bass_sound_bank(&proj.sound,r.b);
+    unsigned kind = (unsigned)LEG_DB(r.b);
     if (kind == ORIGINAL_SOUND_CHICAGO) {
         if (r.c == 0) { *mix = v; return 1; }
         return 0;
@@ -9178,8 +9462,8 @@ static const struct cv_s1_cell *s1_matrix_cell(pref_t r)
 {
     const cv_s1_telemetry *s=s1_draw_frame;
     if(s && s->cells_ready)
-        for(unsigned n=0;n<4 && n+s->first<s->n;n++)for(unsigned k=0;k<4;k++)
-            if(!memcmp(&r,&s->row[n][k],sizeof r))
+        for(unsigned n=0;n<4 && n+s->layout.first<s->layout.n;n++)for(unsigned k=0;k<4;k++)
+            if(!memcmp(&r,&s->layout.row[n][k],sizeof r))
                 return &s->cell[n][k];
     return 0;
 }
@@ -9190,7 +9474,7 @@ static UI_DRAW const char *matrix_name(pref_t r)
     const struct cv_s1_cell *cell=s1_matrix_cell(r);
     if(cell)return cell->label;
 #endif
-    if (r.kind==R_ENG && r.a==T_303) return ui_original_name((unsigned)engine_bass_sound_bank(&proj.sound,r.b),r.c);
+    if (r.kind==R_ENG && r.a==T_303) return ui_original_name((unsigned)LEG_DB(r.b),r.c);
     if (r.kind==R_ENG && r.a==T_303) {
         switch(r.c) {
         case BASS303_FATTACK: return "ATTACK";
@@ -9233,6 +9517,9 @@ static int matrix_value(pref_t r)
     const struct cv_s1_cell *cell=s1_matrix_cell(r);
     if(cell)return cell->raw;
 #endif
+#ifdef DNBOX_LAB_LEGACY_SEMANTIC_RENDER
+    if(r.a==T_303 && r.kind==R_ENG && r.c<22 && LEG(r.b))return (legacy_scene->preview_mask&(1u<<r.c))?legacy_scene->preview[r.c]:legacy_scene->sound[r.c];
+#endif
     int val = pref_get(r);
     if (lock_step() >= 0) {
         int lv = lock_of(r, lock_step());
@@ -9249,14 +9536,14 @@ static void cv_capture_s1_cells(cv_s1_telemetry *s)
 {
     const int ls=lock_step();
     s->cells_ready=0;s->rate_valid=0;
-    s1_draw_frame=s;
+    s1_draw_frame=s;matrix_draw_layout=&s->layout;
     s1_draw_patch=s->ready?&s->value.patch:0;
 #if X0X_BASS_PRESET_PREVIEW
-    put_s(s->preset,preset_shown(matrix_preset_name(s->voice)));
+    put_s(s->layout.preset,preset_shown(matrix_preset_name(s->layout.voice)));
 #endif
-    for(unsigned n=0;n<4 && n+s->first<s->n;n++)for(unsigned k=0;k<4;k++){
+    for(unsigned n=0;n<4 && n+s->layout.first<s->layout.n;n++)for(unsigned k=0;k<4;k++){
         struct cv_s1_cell *c=&s->cell[n][k];
-        pref_t r=s->row[n][k];
+        pref_t r=s->layout.row[n][k];
         const x0x_param_t *d=pref_desc(r);
         c->valid=d!=0;c->max=d?d->max:0;
         c->raw=d?matrix_value(r):0;
@@ -9268,7 +9555,7 @@ static void cv_capture_s1_cells(cv_s1_telemetry *s)
         if(r.kind==R_ENG && r.a==T_303 && r.c==ORIGINAL_SYNTHONE_CRUSH)
             s->rate_valid=engine_param_si(T_303,r.b,r.c,c->raw,&s->rate_hz)==X0X_U_HZ;
     }
-    s1_draw_frame=0;s1_draw_patch=0;
+    s1_draw_frame=0;matrix_draw_layout=0;s1_draw_patch=0;
     s->cells_ready=1;
 }
 static void matrix_format(pref_t r,int raw,char *num,char *unit)
@@ -9389,7 +9676,11 @@ static UI_DRAW void draw_preset_name(int voice,int cx,int y,int height,uint16_t 
 {
     const char *name;
 #if X0X_SYNTHONE_PATCH && X0X_UI_SMALL_CANVAS
-    if(s1_draw_frozen((unsigned)voice)) name=s1_draw_frame->preset;
+    if(s1_draw_frozen((unsigned)voice)) name=s1_draw_frame->layout.preset;
+    else
+#endif
+#ifdef DNBOX_LAB_LEGACY_SEMANTIC_RENDER
+    if(LEG(voice))name=legacy_scene->layout.preset;
     else
 #endif
     name=preset_shown(matrix_preset_name(voice));
@@ -9452,7 +9743,7 @@ static int matrix_voice_view(unsigned v,float *amp,float *mod,unsigned *stage,un
         return 1;
     }
 #endif
-    return engine_bass_voice_view(v,amp,mod,stage,held);
+    return legacy_voice_view(v,amp,mod,stage,held);
 }
 #endif
 static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int active, uint16_t col, int height, int night)
@@ -9552,7 +9843,7 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
         return;
     }
 #endif
-    if(!SM_F && r.kind==R_ENG && val>=0 && val<=d->max) shape=wave_shape(r,val,&mix);
+    if(!SM_S1 && r.kind==R_ENG && val>=0 && val<=d->max) shape=wave_shape(r,val,&mix);
     if(!shape && !unused && val>=0 && orig_strip_slot(r)) {
         /* Drum parts draw their own rows in draw_drum_voice. */
         matrix_format(r,val,num,unit);
@@ -9604,6 +9895,12 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
 #if X0X_SYNTHONE_PATCH && X0X_UI_SMALL_CANVAS
     if(cell){lv=cell->mark==1?0:-1; if(!cell->mark)return;}
     else
+#endif
+#ifdef DNBOX_LAB_LEGACY_SEMANTIC_RENDER
+    if (r.kind==R_ENG && r.a==T_303 && r.c<22 && LEG(r.b)) {
+        if (!(legacy_scene->marks&(1u<<r.c)))return;
+        lv=legacy_scene->showing_lock?0:-1;
+    } else
 #endif
     {
         lv=lock_of(r,lock_step());
@@ -9670,7 +9967,7 @@ static UI_DRAW void adsr_values(ui_adsr_t *e,int p)
         /* Native VCA EG controls exactly as the engine compiles them (macro
          * scaling included); q127 if the runtime view is unavailable. */
         float native[4]={0,0,0,0};unsigned gate=0;
-        int nv=engine_bass_adsr_view(SM_VOICE,native,&gate);
+        int nv=legacy_adsr_view(SM_VOICE,native,&gate);
         if(!nv){e->enabled=0;return;}
         e->sustain=native[2];e->gate=(int)gate;
         for(i=0;i<3;i++) {
@@ -10011,7 +10308,7 @@ static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
         float level=0,mod=0; unsigned state=6,held=0;
         int observed;
         if(e.enabled>=3) {level=e.live_level;held=e.live_gate;state=!e.live_active?6:e.live_stage==1?0:e.live_stage==4?3:1;observed=1;}
-        else observed=engine_bass_voice_view(SM_VOICE,&level,&mod,&state,&held);
+        else observed=legacy_voice_view(SM_VOICE,&level,&mod,&state,&held);
         if(observed && state!=6) {
             if(level<0)level=0; if(level>1)level=1;
             int stage=e.enabled>=3?(e.live_stage==1?0:e.live_stage==2?1:e.live_stage==3?2:3):
@@ -10040,7 +10337,7 @@ static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
         float adsr[4],lv=0; int st=6,px=-1;
         int observed;
         if(e.enabled>=3){lv=e.live_level;st=!e.live_active?6:e.live_stage==1?0:e.live_stage==4?3:1;observed=1;}
-        else observed=engine_bass_env_view(SM_VOICE,adsr,&lv,&st);
+        else observed=legacy_env_view(SM_VOICE,adsr,&lv,&st);
         if(observed && st!=6) {
             if(lv<0)lv=0; if(lv>1)lv=1;
             if(e.enabled>=3) {
@@ -10142,6 +10439,20 @@ static void tape_glyph_tick(void)
     tape_glyph_running = active;
 }
 static uint8_t tempo_glyph_view; /* latched once for signature + complete knob strip */
+#if X0X_UI_SMALL_CANVAS
+/* Store only semantic inputs for the portion below row 47. No raster spill. */
+enum { KT_NONE,KT_LINE,KT_TAPE,KT_TIMES,KT_SCALE,KT_COMP };
+typedef struct { uint16_t col; uint8_t type,val,rat,mix,threshold; } knob_tail_glyph;
+static knob_tail_glyph *knob_tail_target;
+static void knob_tail_note(unsigned type,int val,uint16_t col)
+{
+    knob_tail_glyph *const g=knob_tail_target;
+    if (g) { g->type=(uint8_t)type;g->val=(uint8_t)val;g->col=col; }
+}
+#else
+#define knob_tail_note(type,val,col) ((void)0)
+#endif
+
 static UI_DRAW int perform_glyph(pref_t r,int val,int cx,uint16_t col)
 {
     if(r.kind==R_TEMPO) {
@@ -10163,6 +10474,7 @@ static UI_DRAW int perform_glyph(pref_t r,int val,int cx,uint16_t col)
         cv_line(cx-18,31,cx-9,31,col);cv_line(cx-9,31,cx-6,31+depth,col);
         cv_line(cx-6,31+depth,cx+15,31,col);cv_rect(cx+15,31,4,1,col);
         cv_rect(cx-18,48,37,1,C_LINE);
+        knob_tail_note(KT_LINE,0,col);
     } else return 0;
     return 1;
 }
@@ -10180,32 +10492,45 @@ static UI_DRAW float comp_glyph_output(float over,float slope,int mix,float inpu
  /* Ratio and Blend shape, normalized before Makeup, not measured signal or PUMP. */
  return input+6.0205999f*fm_log2f(1.0f+(fm_db2lin(-gr)-1.0f)*mix/127.0f);
 }
-static UI_DRAW int semantic_amount_glyph(pref_t r,int val,int cx,uint16_t col)
+static UI_DRAW void paint_comp_glyph(int cx,uint16_t col,unsigned ratio,int mix,int threshold)
 {
- const x0x_param_t *d=pref_desc(r);int q=d&&d->max?(val*127+d->max/2)/d->max:0,left=cx-18;
- if(r.kind==R_ENG && r.a==T_MST && r.c==MST_COMP1) {
 #if X0X_UI_SMALL_CANVAS
   const float *ratios=x0x_master_ratios;
 #else
   static const float ratios[]={1,1.5f,2,3,4,6,8,12,20,1e6f};
 #endif
-  int py=48, ratio=engine_master_get(MST_RATIO), mix=engine_master_get(MST_MIX);
-  float t=-48.0f+48.0f*engine_master_get(MST_THRESH)/127.0f, slope=1.0f-1.0f/ratios[(unsigned)ratio<10u?ratio:0];
+  int left=cx-18,py=48;
+  float t=-48.0f+48.0f*threshold/127.0f, slope=1.0f-1.0f/ratios[ratio<10u?ratio:0];
   cv_line(left,48,cx+18,28,C_LINE);
   for(int i=1;i<=36;i++) {
    float input=-48.0f+48.0f*i/36.0f;
    int y=48-(int)((comp_glyph_output(input-t,slope,mix,input)+48)*20/48+0.5f);
-   cv_line(left+i-1,py,left+i,y,col);py=y;
+   cv_line(left+i-1,py,left+i,y,col);
+   py=y;
   }
+}
+
+static UI_DRAW int semantic_amount_glyph(pref_t r,int val,int cx,uint16_t col)
+{
+ const x0x_param_t *d=pref_desc(r);int q=d&&d->max?(val*127+d->max/2)/d->max:0,left=cx-18;
+ if(r.kind==R_ENG && r.a==T_MST && r.c==MST_COMP1) {
+  int ratio=engine_master_get(MST_RATIO), mix=engine_master_get(MST_MIX), threshold=engine_master_get(MST_THRESH);
+#if X0X_UI_SMALL_CANVAS
+  if(knob_tail_target) {
+      knob_tail_note(KT_COMP,0,col);
+      knob_tail_target->rat=ratio;knob_tail_target->mix=mix;knob_tail_target->threshold=threshold;
+  }
+#endif
+  paint_comp_glyph(cx,col,(unsigned)ratio,mix,threshold);
  } else if(r.kind==R_ENG && r.a==T_FX && r.c==FX_DL_FDBK) {
   float amp=10,feedback=(pref_get(PR(R_ENG,T_FX,0,FX_DL_TYPE))?1.15f:0.85f)*q/127.0f;
   for(int j=0;j<4;j++) {int h=(int)(amp+0.5f);if(h)cv_rect(left+3+j*10,47-h,2,h,col);amp*=feedback;}
-  cv_rect(left,48,37,1,C_LINE);
+  cv_rect(left,48,37,1,C_LINE);knob_tail_note(KT_LINE,0,col);
  } else if(r.kind==R_SREP) {
   for(int j=0;j<8;j++)cv_rect(left+j*5,34,3,9,j<=val?col:C_LINE);
  } else if(r.kind==R_ENG && ((r.a==T_FX && (r.c==FX_RV_LEVEL || r.c==FX_DL_LEVEL)) || (r.a==T_MIX && (r.c==MX_REV || r.c==MX_DLY)) || name_is(d,"Rev") || name_is(d,"Dly"))) {
   int delay=(r.a==T_FX && r.c==FX_DL_LEVEL)||(r.a==T_MIX && r.c==MX_DLY)||name_is(d,"Dly");
-  cv_rect(left,48,37,1,C_LINE);
+  cv_rect(left,48,37,1,C_LINE);knob_tail_note(KT_LINE,0,col);
   if(delay)for(int j=0;j<4;j++){int h=((16-j*3)*q+126)/127;if(h)cv_rect(left+3+j*10,47-h,2,h,col);}
   else for(int j=0;j<7;j++){int h=((2+j*2)*q+126)/127;if(h)cv_rect(left+j*6,38-h/2,2,h,col);}
  } else return 0;
@@ -10242,17 +10567,17 @@ static UI_DRAW int all_glyph_semantics(pref_t r,int val,int cx,uint16_t col){
   static const int gap[13]={2,3,4,4,5,5,6,6,7,8,8,9,10};int g=gap[val<13?val:0];
   cv_rect(l,48,37,1,C_LINE);cv_rect(l,29,2,18,col);
   for(int x=l+g;x<=cx+18;x+=g)cv_rect(x,35,1,12,col);
-  cv_line(l,50,l+g,50,col);
+  cv_line(l,50,l+g,50,col);knob_tail_note(KT_TIMES,g,col);
  }else if(r.kind==R_ENG&&r.a==T_FX&&r.c==FX_RV_DECAY){
   float a=18,fb=.2f+.73f*q/127;
-  cv_rect(l,48,37,1,C_LINE);
+  cv_rect(l,48,37,1,C_LINE);knob_tail_note(KT_LINE,0,col);
   for(int j=0;j<7;j++){int h=(int)(a+.5f);if(h)cv_rect(l+j*6,47-h,2,h,col);a*=fb;}
  }else if(r.kind==R_SPAT||r.kind==R_BRKSLOT||r.kind==R_SBAR){
   if(r.kind==R_BRKSLOT)loop_identity_glyph(engine_brk_nslots(),val,cx,col);
   else glyph_identity(d->max+1,val,l,col);
  }else if(r.kind==R_TAPE){
   if(val<16){cv_line(l,43,l+8,43,col);cv_line(l+8,43,l+8,33,col);cv_line(l+8,33,l+18,33,col);cv_line(l+18,33,l+18,43,col);cv_line(l+18,43,l+28,43,col);cv_line(l+28,43,l+28,33,col);cv_line(l+28,33,l+36,33,col);}
-  else{for(int s=-1;s<=1;s+=2){int x=cx+s*10;disc((float)x+0.5f,37.5f,7.0f,C_LINE);disc((float)x+0.5f,37.5f,5.0f,SOUND_FACE);cv_rect(x-1,36,3,3,col);static const int8_t dx[16]={0,2,3,4,4,4,3,2,0,-2,-3,-4,-4,-4,-3,-2};static const int8_t dy[16]={-4,-4,-3,-2,0,2,3,4,4,4,3,2,0,-2,-3,-4};cv_line(x,37,x+dx[tape_glyph_phase],37+dy[tape_glyph_phase],col);}cv_rect(l+2,48,33,1,C_LINE);int wear=(val-16)*32/111;cv_rect(l+2,47,1+wear,2,col);}
+  else{for(int s=-1;s<=1;s+=2){int x=cx+s*10;disc((float)x+0.5f,37.5f,7.0f,C_LINE);disc((float)x+0.5f,37.5f,5.0f,SOUND_FACE);cv_rect(x-1,36,3,3,col);static const int8_t dx[16]={0,2,3,4,4,4,3,2,0,-2,-3,-4,-4,-4,-3,-2};static const int8_t dy[16]={-4,-4,-3,-2,0,2,3,4,4,4,3,2,0,-2,-3,-4};cv_line(x,37,x+dx[tape_glyph_phase],37+dy[tape_glyph_phase],col);}cv_rect(l+2,48,33,1,C_LINE);int wear=(val-16)*32/111;cv_rect(l+2,47,1+wear,2,col);knob_tail_note(KT_TAPE,wear,col);}
  }else if(r.kind==R_ENG&&r.a==T_FX&&r.c==FX_DRIVE){
   drive_amount_glyph(val,cx,col);
  }else return 0;return 1;
@@ -10305,7 +10630,7 @@ static UI_DRAW int control_glyph(pref_t r,int val,int cx,uint16_t col)
             cv_rect(left+j*6,47-h,3,h,q && j*127/6<=q?col:C_LINE);
         }
         int at=left+q*36/127;
-        cv_rect(left,49,37,1,C_LINE);cv_rect(at,48,1,3,col);
+        cv_rect(left,49,37,1,C_LINE);cv_rect(at,48,1,3,col);knob_tail_note(KT_SCALE,q,col);
     }
     return 1;
 }
@@ -10494,7 +10819,7 @@ static UI_DRAW void juno_strip_glyph(pref_t r, float q, int gx, int gy, uint16_t
 {
     int bot = gy + OG_H, right = gx + OG_W - 1, mid = gy + OG_H / 2;
     float amp, mod; unsigned state, held;
-    int sounding = engine_bass_voice_view(r.b, &amp, &mod, &state, &held) && state != 6;
+    int sounding = legacy_voice_view(r.b, &amp, &mod, &state, &held) && state != 6;
     if (!sounding) amp = 0.f;
     if (r.c == 0 || r.c == 12) {
         /* A single unfiltered DCO cycle at its configured base duty. */
@@ -10548,6 +10873,9 @@ static UI_DRAW void juno_strip_glyph(pref_t r, float q, int gx, int gy, uint16_t
         if (wet) cv_rect(gx,bot-4,wet,3,col);
     }
 }
+/* A matrix snapshot can advance this once, then paint all LCD windows with
+ * the same fraction. Keep separate history for each synth part. */
+
 static UI_DRAW void orig_strip_glyph(pref_t r,int val,int gx,int gy,uint16_t col)
 {
     const x0x_param_t *d=pref_desc(r);
@@ -10563,7 +10891,7 @@ static UI_DRAW void orig_strip_glyph(pref_t r,int val,int gx,int gy,uint16_t col
     int top=gy+3,bot=gy+OG_H,mid=gy+OG_H/2,right=gx+OG_W-1;
     if(q<0)q=0; if(q>1)q=1;
     float amp=0,mod=0; unsigned state=6,held=0;
-    int sounding=engine_bass_voice_view(r.b,&amp,&mod,&state,&held) && state!=6;
+    int sounding=legacy_voice_view(r.b,&amp,&mod,&state,&held) && state!=6;
     if(amp<0)amp=0; if(amp>1)amp=1;
     if(c==(chi?2:9) || (chi && c==3)) {          /* CUTOFF / PEAK: lowpass response */
         float cq=q,pq=0;
@@ -10578,7 +10906,7 @@ static UI_DRAW void orig_strip_glyph(pref_t r,int val,int gx,int gy,uint16_t col
         pref_t cr=PR(R_ENG,T_303,r.b,2),pr=PR(R_ENG,T_303,r.b,3);
         const x0x_param_t *dc=pref_desc(cr),*dp=pref_desc(pr);
         float cq=dc&&dc->max?(float)matrix_value(cr)/dc->max:0,pq=dp&&dp->max?(float)matrix_value(pr)/dp->max:0;
-        float depth=2*q-1,eg=0,dd; if(engine_bass_filter_view(r.b,&eg,&dd)) depth=dd;
+        float depth=2*q-1,eg=0,dd; if(legacy_filter_view(r.b,&eg,&dd)) depth=dd;
         if(eg<0)eg=0; if(eg>1)eg=1; if(pq<0)pq=0; if(pq>1)pq=1;
         int pivot=env_knee_x(gx,cq+eg*depth),tgt=env_knee_x(gx,cq+depth),pass=top+3;
         int peak=pass-1-(int)(pq*5+.5f);         /* fixed by PEAK: 1..6 px above the passband */
@@ -10593,14 +10921,14 @@ static UI_DRAW void orig_strip_glyph(pref_t r,int val,int gx,int gy,uint16_t col
     } else if(c==(chi?1:4)) {                    /* GLIDE: sloped pitch line, slope widens */
         /* Live: a dot rides the slope as the oscillator pitch glides to the new
          * note (current -> target from the engine); the travelled part is lit. */
-        static float from[NBASS],to[NBASS]; static uint8_t seen[NBASS];
         int w=1+(int)(q*18+.5f),x0=gx+(OG_W-1-w)/2,b=r.b<NBASS?r.b:0,on=0;
-        float ph,bi,cu=0,tg=0,f=1;
-        if(engine_bass_motion_view(b,&ph,&bi,&cu,&tg,&on)) {
-            if(!seen[b] || tg!=to[b]) { from[b]=seen[b]?cu:tg; to[b]=tg; seen[b]=1; }
-            if(to[b]!=from[b]) f=(cu-from[b])/(to[b]-from[b]);
-        }
-        if(f<0)f=0; if(f>1)f=1;
+        float ph,bi,cu=0,tg=0;
+        const int known=legacy_motion_view(b,&ph,&bi,&cu,&tg,&on);
+        #ifdef DNBOX_LAB_LEGACY_SEMANTIC_RENDER
+        const float f=LEG(b)?legacy_scene->glide:matrix_glide_advance(&matrix_glide[b],known,cu,tg);
+#else
+        const float f=matrix_glide_advance(&matrix_glide[b],known,cu,tg);
+#endif
         int dx=x0+(int)(f*w+.5f),dy=bot-1-(int)(f*(bot-1-top)+.5f);
         if(f>=1) { cv_line(gx,bot-1,x0,bot-1,col);cv_line(x0,bot-1,x0+w,top,col);cv_line(x0+w,top,right,top,col); }
         else {
@@ -10641,7 +10969,7 @@ static UI_DRAW void orig_strip_glyph(pref_t r,int val,int gx,int gy,uint16_t col
             unsigned shape=o?o->shape[2]:0;
             float phase=-1,mg=0,cu,tg,b,u;
             int on=0,py=mid;
-            if(!engine_bass_motion_view(r.b,&phase,&mg,&cu,&tg,&on) || !on || !(phase>=-1 && phase<=1)) phase=-1;
+            if(!legacy_motion_view(r.b,&phase,&mg,&cu,&tg,&on) || !on || !(phase>=-1 && phase<=1)) phase=-1;
             for(int i=0;i<OG_W;i++) {
                 float t=phase+2.0f*i/(OG_W-1);
                 if(t>1) t-=2;
@@ -11059,6 +11387,127 @@ static UI_DRAW void knob_tag(char *t)
 
 #include "ui_chance_probe.h"
 #include "ui_break_layout_controls.h"
+
+#if X0X_UI_SMALL_CANVAS
+enum { ORDINARY_KNOB_FIRST=48, LEGACY_KNOB_FIRST=64 };
+_Static_assert(ORDINARY_KNOB_FIRST % X0X_LCD_TILE_H == 0, "keep footer tile seams");
+typedef struct {
+    uint16_t palette[5], bg;
+    uint8_t light, mix, is_break;
+    uint16_t label_ink;
+    char mix_label[24];
+    struct ordinary_value {
+        char num[16],unit[8];
+        uint16_t ink;
+        uint8_t painter;
+    } cells[4];
+    knob_tail_glyph glyphs[4];
+    break_control_tail break_cells[4];
+    step_lane_scene_t steps;
+    break_footer_scene_t breaks;
+} ordinary_knob_scene_t;
+enum { KV_NONE,KV_ORIGINAL,KV_NORMAL,KV_PUMP,KV_BIG };
+
+static void ordinary_knob_panel(int mix)
+{
+    if(mix)rbox(3,11,234,71,UI_PANEL_RADIUS,SOUND_FACE);
+    else night_panel(3,0,234,68,0);
+}
+static void ordinary_knob_value(int cx,unsigned painter,const char *num,const char *unit,uint16_t ink)
+{
+    if(painter==KV_BIG) text_c(cx,vc(&FONT_M,30,34),&FONT_M,num,ink);
+    else if(painter==KV_ORIGINAL) original_cell_value(cx,vc(&FONT_B,53,13),num,unit,ink);
+    else if(painter) cell_value(cx-(painter==KV_PUMP),vc(&FONT_B,53,13),num,unit,ink);
+}
+static void ordinary_knob_tiles(unsigned row,unsigned rows,int force)
+{
+    cv_lcd_pos_t pos={0,KNOB_Y+row};
+    x0x_lcd_tile_commit(cv_px,rows,knob_tileh+(row/X0X_LCD_TILE_H)*X0X_LCD_TILE_COLS,
+        force,cv_lcd_emit,&pos);
+}
+static int ordinary_knob_claim(void)
+{
+    int force=!blit_hash[3] || !cv_tile_valid[3];
+    blit_hash[3]=cv_tile_valid[3]=1u;
+    return force;
+}
+
+/* Legacy PART matrix cards end by local row 66. Keep their pixels and
+ * the first step-caption pixels through row 68 in the existing strip;
+ * all subsequent content is the frozen step footer. */
+#if !DNBOX_LCD_CANVAS_48
+static UI_DRAW void legacy_knob_commit(int paint)
+{
+    enum { MATRIX_ROWS=69 };
+    sound_step_scene_t steps;
+    const uint16_t bg=C_BLACK;
+    const uint8_t initial_light=ui_theme_light;
+    cv_window(240,KNOB_H,0,MATRIX_ROWS,bg);
+    if(paint) {
+        sound_step_record=&steps;
+        draw_part_sound(2);
+        sound_step_record=0;
+    }
+    const int force=ordinary_knob_claim();
+    ordinary_knob_tiles(0,LEGACY_KNOB_FIRST,force);
+
+    /* cv_window synchronizes the previous DMA. Its 18-row clear cannot
+     * touch the five staged rows at the end of the previous raster. */
+    cv_window(240,KNOB_H,LEGACY_KNOB_FIRST,KNOB_H-LEGACY_KNOB_FIRST,bg);
+    memcpy(cv_px,cv_px+240u*LEGACY_KNOB_FIRST,
+        (MATRIX_ROWS-LEGACY_KNOB_FIRST)*240u*sizeof(*cv_px));
+    if(paint) {
+        const uint8_t light=ui_theme_light;
+        ui_theme_light=initial_light;
+        cv_y0=MATRIX_ROWS;                  /* staged antialiased pixels already drawn */
+        sound_step_footer_paint(&steps);
+        ui_theme_light=light;
+    }
+    ordinary_knob_tiles(LEGACY_KNOB_FIRST,KNOB_H-LEGACY_KNOB_FIRST,force);
+}
+
+#endif
+
+static void paint_ordinary_tail(const knob_tail_glyph *g,int cx)
+{
+    int l=cx-18;
+    switch(g->type) {
+    case KT_LINE: cv_rect(l,48,37,1,C_LINE); break;
+    case KT_TAPE: cv_rect(l+2,48,33,1,C_LINE);cv_rect(l+2,47,1+g->val,2,g->col); break;
+    case KT_TIMES: cv_rect(l,48,37,1,C_LINE);cv_line(l,50,l+g->val,50,g->col); break;
+    case KT_SCALE: cv_rect(l,49,37,1,C_LINE);cv_rect(l+g->val*36/127,48,1,3,g->col); break;
+    case KT_COMP: paint_comp_glyph(cx,g->col,g->rat,g->mix,g->threshold); break;
+    }
+}
+static UI_DRAW void ordinary_knob_commit(const ordinary_knob_scene_t *s)
+{
+    const int force=ordinary_knob_claim();
+    ordinary_knob_tiles(0,ORDINARY_KNOB_FIRST,force);
+
+    /* Input ran during the first commit. Install the saved palette only
+     * during this local paint: never expose it to input during DMA. */
+    uint16_t saved[5]; memcpy(saved,pal,sizeof saved);
+    uint8_t light=ui_theme_light;
+    memcpy(pal,s->palette,sizeof saved);ui_theme_light=s->light;
+    cv_window(240,KNOB_H,ORDINARY_KNOB_FIRST,KNOB_H-ORDINARY_KNOB_FIRST,s->bg);
+    if(!s->is_break) {
+        ordinary_knob_panel(s->mix);
+        if(s->mix && s->mix_label[0])
+            text_c(30,vc(&FONT_XS,66,10),&FONT_XS,s->mix_label,s->label_ink);
+        else if(!s->mix) draw_footer();
+        for(int i=0;i<4;i++) {
+            const struct ordinary_value *v=&s->cells[i];
+            paint_ordinary_tail(&s->glyphs[i],i*60+30);
+            ordinary_knob_value(i*60+30,v->painter,v->num,v->unit,v->ink);
+        }
+    } else break_layout_control_tail(s->break_cells);
+    step_lane_paint(&s->steps);
+    if(s->is_break) break_footer_paint(&s->breaks);
+    memcpy(pal,saved,sizeof saved); ui_theme_light=light;
+    ordinary_knob_tiles(ORDINARY_KNOB_FIRST,KNOB_H-ORDINARY_KNOB_FIRST,force);
+}
+#endif
+
 static UI_DRAW void draw_knobs(void)
 {
     static uint32_t last_sig;
@@ -11073,8 +11522,12 @@ static UI_DRAW void draw_knobs(void)
         extern uint8_t smk_ck_panel(uint32_t *last, uint32_t force);
         if (smk_ck_knobs_owned()) {
             blit_hash[3] = 0;                         /* (the knob strip draws all again after it) */
+#if X0X_UI_SMALL_CANVAS
+            (void)smk_ck_panel(&last_sig, 2u | !blit_hash[2]);
+#else
             if (smk_ck_panel(&last_sig, !blit_hash[2]))
                 cv_commit(2, 0, KNOB_Y);
+#endif
             return;
         }
         blit_hash[2] = 0;
@@ -11100,18 +11553,21 @@ static UI_DRAW void draw_knobs(void)
 #endif
 #endif
         /* Continuation of the same 4x4 matrix, not a duplicate knob row. */
+#if X0X_UI_SMALL_CANVAS
+#if !DNBOX_LCD_CANVAS_48
+        legacy_knob_commit(ui.overlay==O_NONE && !ui.help);
+#endif
+        /* Input during MAIN may have just entered legacy PART. At 48 rows
+         * its footer is always owned by the next coherently captured MAIN. */
+#else
         cv_begin(240, KNOB_H, C_BLACK);
         if (ui.overlay==O_NONE && !ui.help) {
-#if !X0X_UI_SMALL_CANVAS
             if (is_drum()) draw_drum_voice(2);
-            else
-#endif
-            draw_part_sound(2);
+            else draw_part_sound(2);
         }
-#if !X0X_UI_SMALL_CANVAS
         else if (ui.overlay == O_LIST && !ui.help) draw_list(2);
-#endif
         cv_commit_knobs(3);
+#endif
         last_sig = 0;
         return;
     }
@@ -11121,18 +11577,41 @@ static UI_DRAW void draw_knobs(void)
     if (sig == last_sig && blit_hash[3])
         return;
     last_sig = sig;
+#if X0X_UI_SMALL_CANVAS
+    ordinary_knob_scene_t scene={0};
+    scene.bg=C_BLACK;scene.light=ui_theme_light;
+    memcpy(scene.palette,pal,sizeof scene.palette);
+    cv_window(240,KNOB_H,0,ORDINARY_KNOB_FIRST,scene.bg);
+#else
     cv_begin(240, KNOB_H, C_BLACK);
+#endif
     if(ui.part==PART_BRK && (ui.view==V_PART || ui.view==V_SEQ) && ui.overlay==O_NONE && !ui.help) {
-        break_layout_controls();
+#if X0X_UI_SMALL_CANVAS
+        break_layout_controls(scene.break_cells);
+        scene.is_break=1;
+        if(ui.view==V_SEQ)step_lane_capture(&scene.steps);
+        break_footer_capture(&scene.breaks);
+        break_footer_paint(&scene.breaks);
+        ordinary_knob_commit(&scene);
+#else
+        break_layout_controls(0);
         if(ui.view==V_SEQ)draw_step_lane();
-        break_layout_footer();
-        cv_commit_knobs(3); return;
+        break_footer_scene_t breaks;
+        break_footer_capture(&breaks);break_footer_paint(&breaks);
+        cv_commit_knobs(3);
+#endif
+        return;
     }
     /* One shared bounded parameter panel, including its context caption.
      * Touch/lock/motion remain content states, never separate raised tiles. */
     int mix_kit=drum_mix_page();
+#if X0X_UI_SMALL_CANVAS
+    scene.mix=mix_kit>=0;
+    ordinary_knob_panel(scene.mix);
+#else
     if(mix_kit>=0)rbox(3,11,234,71,UI_PANEL_RADIUS,SOUND_FACE);
     else night_panel(3,0,234,68,0);
+#endif
     {   /* the rule; at its right end, where you are: the tag, then the page dots */
         char t[36];                    /* room for "303A P-LOCK STEP 16 · WBL1 (1/2)" */
         int dots = mix_kit < 0 && pg.n > 1 && ui.view != V_GLO;
@@ -11163,9 +11642,18 @@ static UI_DRAW void draw_knobs(void)
             else
                 put_s(v, (((i == 1 ? held_arp.on_mask : held_arp.oct_mask) >> arp_held) & 1u) ? "ON" : "OFF");
             text_c(cx, vc(&FONT_XS, 13, 10), &FONT_XS, AN[i], C_GRAY);
+#if X0X_UI_SMALL_CANVAS
+            scene.cells[i].painter=KV_BIG;
+            scene.cells[i].ink=C_WHITE;
+            put_s(scene.cells[i].num,v);
+#endif
             text_c(cx, vc(&FONT_M, 30, 34), &FONT_M, v, C_WHITE);
         }
+#if X0X_UI_SMALL_CANVAS
+        ordinary_knob_commit(&scene);
+#else
         cv_commit_knobs(3);
+#endif
         return;
     }
 #endif
@@ -11184,10 +11672,20 @@ static UI_DRAW void draw_knobs(void)
             else
                 put_s(v, (st->flags & (i == 2 ? BS_ACCENT : BS_SLIDE)) ? "ON" : "OFF");
             text_c(cx, vc(&FONT_XS, 13, 10), &FONT_XS, SN[i], C_GRAY);
+#if X0X_UI_SMALL_CANVAS
+            scene.cells[i].painter=KV_BIG;
+            scene.cells[i].ink=C_WHITE;
+            put_s(scene.cells[i].num,v);
+#endif
             text_c(cx, vc(&FONT_M, 30, 34), &FONT_M, v, C_WHITE);
         }
+#if X0X_UI_SMALL_CANVAS
+        step_lane_capture(&scene.steps);
+        ordinary_knob_commit(&scene);
+#else
         draw_step_lane();
         cv_commit_knobs(3);
+#endif
         return;
     }
     uint16_t control_col=mix_kit>=0?DRUM_MIX_ACCENT:part_col();
@@ -11200,7 +11698,15 @@ static UI_DRAW void draw_knobs(void)
         if (!d)
             continue;
         /* Selection is the label/value color; no independent tile or relief. */
-        text_c(cx, vc(&FONT_XS, mix_kit >= 0 && i == 0 ? 66 : 13, 10), &FONT_XS, caps_of(pref_name(r)), touched ? C_WHITE : C_GRAY);
+        const char *label=caps_of(pref_name(r));
+        uint16_t label_ink=touched ? C_WHITE : C_GRAY;
+#if X0X_UI_SMALL_CANVAS
+        if(scene.mix && i==0) {
+            put_s(scene.mix_label,label);
+            scene.label_ink=label_ink;
+        }
+#endif
+        text_c(cx,vc(&FONT_XS,mix_kit>=0 && i==0?66:13,10),&FONT_XS,label,label_ink);
         val = pref_get(r);
         if (lock_step() >= 0) {                        /* a held step: its own value (amber mark: locked) */
             int lv = lock_of(r, lock_step());
@@ -11214,6 +11720,9 @@ static UI_DRAW void draw_knobs(void)
             if (mv >= 0)
                 val = mv;
         }
+#if X0X_UI_SMALL_CANVAS
+        knob_tail_target=&scene.glyphs[i];
+#endif
         if (mix_kit >= 0 && i == 0) {
             drum_mix_level(r, val);
         } else if(perform_glyph(r,val,cx,col) || control_glyph(r,val,cx,col)) {
@@ -11223,11 +11732,24 @@ static UI_DRAW void draw_knobs(void)
             for (k = 0; k < n; k++)
                 box(cx - w0 / 2 + k * (pw + gap), 33, pw, 9, k == val ? col : C_LINE);
         }
+#if X0X_UI_SMALL_CANVAS
+        knob_tail_target=0;
+#endif
         pref_value_of(r,val,num,unit);
         if(r.kind==R_ENG && r.a==T_MST && r.c==MST_DJF) {
             uint8_t mode,cut;int res;filter_display(&mode,&cut,&res);
             pref_value_of(PR(R_ENG,T_MST,0,MST_MODE),mode,num,unit);
         }
+#if X0X_UI_SMALL_CANVAS
+        struct ordinary_value *v=&scene.cells[i];
+        v->painter=((r.kind==R_ENG && r.a==T_303) || r.kind==R_BENGINE || r.kind==R_BPRESET || r.kind==R_BSTATUS)
+            ? KV_ORIGINAL : r.kind==R_BDIR ? KV_NONE :
+              r.kind==R_ENG && r.a==T_MST && r.c==MST_PUMP ? KV_PUMP : KV_NORMAL;
+        if(v->painter) {
+            put_s(v->num,num);put_s(v->unit,unit);v->ink=touched?C_WHITE:C_HI;
+            ordinary_knob_value(cx,v->painter,v->num,v->unit,v->ink);
+        }
+#else
         if ((r.kind == R_ENG && r.a == T_303) || r.kind == R_BENGINE || r.kind == R_BPRESET || r.kind == R_BSTATUS)
             original_cell_value(cx,vc(&FONT_B,53,13),num,unit,touched ? C_WHITE : C_HI);
         /* Existing FWD/REV/PING/RND pictures already show the direction.
@@ -11235,9 +11757,15 @@ static UI_DRAW void draw_knobs(void)
         else if(r.kind!=R_BDIR)
             cell_value(cx-(r.kind==R_ENG && r.a==T_MST && r.c==MST_PUMP),
                        vc(&FONT_B,53,13),num,unit,touched?C_WHITE:C_HI);
+#endif
     }
+#if X0X_UI_SMALL_CANVAS
+    if(ui.view==V_SEQ && ui.overlay==O_NONE && !ui.help)step_lane_capture(&scene.steps);
+    ordinary_knob_commit(&scene);
+#else
     if(ui.view==V_SEQ && ui.overlay==O_NONE && !ui.help)draw_step_lane();
     cv_commit_knobs(3);
+#endif
 }
 
 /* ===================================================================== LEDs === */

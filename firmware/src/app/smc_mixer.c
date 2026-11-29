@@ -1076,7 +1076,8 @@ typedef struct {
     uint8_t x,y,a,b,kind,bipolar,text,font;
 } smc_grid_op;
 typedef struct { unsigned n, nt; uint16_t black; uint8_t bad; } smc_grid_scene;
-enum { SMC_GRID_OPS=217, SMC_GRID_TEXTS=64, SMC_GRID_RASTER=240*BAND_H };
+enum { SMC_GRID_OPS=217, SMC_GRID_TEXTS=64, SMC_GRID_SLICE=32, SMC_GRID_RASTER=240*SMC_GRID_SLICE };
+_Static_assert(SMC_GRID_SLICE % X0X_LCD_TILE_H == 0, "SMC raster seam must preserve dirty-tile coordinates");
 _Static_assert(sizeof(smc_grid_op)==16, "SMC opcode ABI");
 _Static_assert(2u*SMC_GRID_RASTER+SMC_GRID_OPS*sizeof(smc_grid_op)+32u*SMC_GRID_TEXTS<=sizeof cv_px,"SMC tape in canvas tail");
 static unsigned char *smc_grid_storage(void)
@@ -1233,19 +1234,21 @@ static void smc_ui_grid_striped(void)
     lcd_sync();
     smc_ui_grid(&scene);
     if(scene.bad) return;
-    for(unsigned band=0;band<2u;++band) {
-        cv_window(240, MAIN_ROWS, band*BAND_H, BAND_H, scene.black);
+    for(unsigned band=0;band<2u;++band) for(unsigned off=0;off<BAND_H;off+=SMC_GRID_SLICE) {
+        unsigned rows=BAND_H-off;
+        if(rows>SMC_GRID_SLICE)rows=SMC_GRID_SLICE;
+        cv_window(240, MAIN_ROWS, band*BAND_H+off, rows, scene.black);
         for(unsigned i=0;i<scene.n;++i) {
             smc_grid_op op;
             memcpy(&op,smc_grid_storage()+i*sizeof(op),sizeof(op));
             switch(op.kind) {
             case 0: cv_rect(op.x,op.y,op.a,op.b,op.c); break;
-            case 1: if (!band) arc(op.x,op.y,op.a,op.v,op.c,op.fill,op.bipolar); break;
+            case 1: if (!band && off<48u) arc(op.x,op.y,op.a,op.v,op.c,op.fill,op.bipolar); break;
             case 2: ui_pictogram(op.x,op.y,op.a,op.b,op.c); break;
             case 3: text_c(op.x,op.y,op.font?&FONT_XS:&FONT_T,smc_grid_string(op.text),op.c); break;
             }
         }
-        cv_commit_main_band(band);
+        cv_commit_main_window(band,off,rows);
     }
 }
 #else
@@ -1383,46 +1386,135 @@ static int smc_fx_symbol(uint8_t fx)
     return fx < SMCFX_NFX ? symbols[fx] : UI_G_FX_EMPTY;
 }
 
+/* Captured once before any footer transfer; foreground input may change
+ * theme, buttons, fills or the remote target between the two DMA windows. */
+typedef struct {
+    char name[24], num[32], unit[12];
+    const char *status; /* Static captions only. */
+    int status_symbol, value_symbol, action_state, target_number, held_fx;
+    int fill, fill_req, fill_on, fill_lit;
+    uint8_t fill_under;
+    uint16_t bg, line, white, gray, hi;
+} smc_footer;
+
 /* #815 item6-after-fill: left, the fill (pattern, roll, play and eight step
  * bars that light as the bar passes; amber = waiting for the bar); right, the
  * effect this key no longer throws, greyed, between the arrows. */
-static void smc_fill_panel(int bus)
+static void smc_fill_panel(const smc_footer *f)
 {
     const uint16_t amber=RGB(255,190,77), bright=RGB(145,239,246);
     const uint16_t green=RGB(152,247,160), dim_ink=RGB(45,70,72);
-    int on = seq.fill_on && seq.fill_req, len = seq_part_len(&seq, TRK_DRUM);
-    int lit = on && len > 0 ? (seq.t[TRK_DRUM].pos * 8) / len : -1;
-    uint8_t under = smcfx_strip_get(&smc.fx_strip, smc.fx_page, bus, smcfx_button(SMC_FILL_NOTE));
+    const int on=f->fill_on, lit=f->fill_lit, req=f->fill_req;
+    const uint8_t under=f->fill_under;
     cv_rect(5,7,108,67,RGB(14,27,32));
-    cv_rect(5,7,108,1,seq.fill_req?C_WHITE:dim_ink);
+    cv_rect(5,7,108,1,req?f->white:dim_ink);
     cv_rect(5,73,108,1,RGB(68,76,64));
     cv_rect(125,7,110,67,RGB(15,32,37));
     cv_rect(125,7,110,1,bright);
     cv_rect(125,73,110,1,dim_ink);
     ui_pictogram(15,15,UI_G_PATTERN,2,amber);
-    ui_pictogram(49,14,UI_G_FX_STUTTER,2,seq.fill_req?C_WHITE:C_GRAY);
+    ui_pictogram(49,14,UI_G_FX_STUTTER,2,req?f->white:f->gray);
     ui_pictogram(84,19,on?UI_G_PLAY:UI_G_HOLD,1,on?green:amber);
     for(int k=0;k<8;k++) {
         int h=(k%3==0?12:k%3==1?7:16), x=12+k*12;
-        uint16_t c=on?(k<=lit?green:dim_ink):(seq.fill_req?amber:dim_ink);
+        uint16_t c=on?(k<=lit?green:dim_ink):(req?amber:dim_ink);
         cv_rect(x,64-h,7,h,c);
         cv_rect(x,65,7,2,dim_ink);
     }
     ui_pictogram(137,25,UI_G_PREV,2,bright);
-    ui_pictogram(166,21,under==SMCFX_EMPTY?UI_G_FX_EMPTY:smc_fx_symbol(under),3,C_GRAY);
+    ui_pictogram(166,21,under==SMCFX_EMPTY?UI_G_FX_EMPTY:smc_fx_symbol(under),3,f->gray);
     ui_pictogram(207,25,UI_G_NEXT,2,bright);
-    ui_pictogram(175,54,UI_G_HOLD,1,C_GRAY);
+    ui_pictogram(175,54,UI_G_HOLD,1,f->gray);
     cv_rect(157,65,55,2,dim_ink);
     cv_rect(173,65,24,2,amber);
 }
 
+static void smc_footer_paint(const smc_footer *f)
+{
+    cv_rect(0, 0, 240, 1, f->line);
+    if (f->fill) { smc_fill_panel(f); return; }
+    if (f->held_fx >= 0) {
+        /* #815 item 6 (approved): one panel; HOLD + effect glyph, FX + < >, the effect name large. */
+        const uint16_t bright=RGB(145,239,246), dim_ink=RGB(45,70,72), amber=RGB(255,190,77);
+        int symbol = f->held_fx == SMCFX_EMPTY ? UI_G_FX_EMPTY : smc_fx_symbol((uint8_t)f->held_fx);
+        cv_rect(5,5,230,72,RGB(13,31,36));
+        cv_rect(5,5,230,1,bright); cv_rect(5,76,230,1,dim_ink);
+        cv_rect(5,5,1,72,dim_ink); cv_rect(234,5,1,72,dim_ink);
+        cv_rect(11,9,51,18,RGB(22,61,64));
+        ui_pictogram(15,10,UI_G_HOLD,1,amber);
+        ui_pictogram(33,10,symbol,1,bright);
+        text_c(146,10,&FONT_B,"FX + < >",f->white);
+        cv_rect(12,30,216,1,dim_ink);
+        ui_pictogram(16,42,UI_G_PREV,2,bright);
+        ui_pictogram(206,42,UI_G_NEXT,2,bright);
+        text_c(120,34,tw(&FONT_M,f->num) > 174 ? &FONT_B : &FONT_M,f->num,f->white);
+        return;
+    }
+    text_c(120, 4, tw(&FONT_S, f->name) > 232 ? &FONT_XS : &FONT_S, caps_of(f->name), f->white);
+    if (f->action_state>=0) {
+        ui_pictogram(96,23,f->value_symbol,2,f->hi);
+        ui_state_toggle(126,28,f->action_state,f->hi);
+    } else { const felucca_font_t *font = &FONT_M;
+      int uw = f->unit[0] ? tw(&FONT_XS, f->unit) + 2 : 0;
+      if (tw(font, f->num) + uw > 228) font = &FONT_B;
+      int gw=f->value_symbol?22:0;
+      int x = 120 - (tw(font, f->num) + uw + gw) / 2;
+      if (f->value_symbol) {ui_pictogram(x,24,f->value_symbol,2,f->hi);x+=gw;}
+      x = cv_text(x, 22, font, f->num, f->hi);
+      if (f->unit[0]) cv_text(x + 2, base_y(font, 22, &FONT_XS), &FONT_XS, f->unit, f->gray);
+    }
+    if (f->status) {
+        int x=120-(12+tw(&FONT_XS,f->status))/2;
+        ui_pictogram(x,49,f->status_symbol,1,f->hi);
+        cv_text(x+12,49,&FONT_XS,f->status,f->hi);
+    } else if (f->status_symbol==UI_G_UP || f->status_symbol==UI_G_DOWN) {
+        ui_pictogram(108,49,f->status_symbol,1,f->hi);
+        ui_pictogram(123,49,UI_G_TARGET,1,f->white);
+    } else if (f->status_symbol) {
+        ui_pictogram(f->target_number?108:116,49,f->status_symbol,1,f->hi);
+        if (f->target_number) {char number[16];put_i(number,f->target_number);cv_text(121,49,&FONT_XS,number,f->hi);}
+    }
+}
+
+static void smc_footer_commit(const smc_footer *f)
+{
+#if X0X_UI_SMALL_CANVAS
+    enum { SLICE = 48 };
+    _Static_assert(SLICE % X0X_LCD_TILE_H == 0, "SMC footer seam must preserve tile rows");
+    const int force = !blit_hash[3] || !cv_tile_valid[3];
+    blit_hash[3] = 1;
+    cv_tile_valid[3] = 1;
+    popup_knob_full_hash = 0; /* Other owners don't inherit a full-canvas hash. */
+    for(unsigned off=0;off<KNOB_H;off+=SLICE) {
+        unsigned rows=KNOB_H-off;
+        if(rows>SLICE)rows=SLICE;
+        cv_window(240, KNOB_H, off, rows, f->bg);
+        smc_footer_paint(f);
+        uint32_t *hashes=knob_tileh+(off/X0X_LCD_TILE_H)*X0X_LCD_TILE_COLS;
+        if (force) {
+            /* Keep contiguous full-row DMA on a cold footer. Arm validity
+             * only once before any callbacks; live invalidations survive. */
+            for (unsigned y=0;y<rows;y+=X0X_LCD_TILE_H) {
+                unsigned h=rows-y < X0X_LCD_TILE_H ? rows-y : X0X_LCD_TILE_H;
+                for (unsigned col=0;col<X0X_LCD_TILE_COLS;++col)
+                    hashes[(y/X0X_LCD_TILE_H)*X0X_LCD_TILE_COLS+col] =
+                        x0x_lcd_tile_hash(cv_px,X0X_LCD_WIDTH,col*X0X_LCD_TILE_W,y,h);
+            }
+            cv_lcd_full(0,KNOB_Y+off);
+        } else {
+            cv_lcd_pos_t pos={0,KNOB_Y+off};
+            x0x_lcd_tile_commit(cv_px, rows, hashes, 0, cv_lcd_emit, &pos);
+        }
+    }
+#else
+    cv_begin(240, KNOB_H, f->bg);
+    smc_footer_paint(f);
+    cv_commit_popup_knobs();
+#endif
+}
 static void smc_ui_draw_peer(void)
 {
-    char name[24], num[32], unit[12], tag[80];
-    const char *status = 0;
-    int status_symbol=UI_G_CHECK, value_symbol=UI_G_NONE, action_state=-1, target_number=0;
-    int held_fx=-1;   /* M6: a held FX key's effect, drawn as the approved #815 item-6 footer */
-    pref_t r = smc_ui.kind == 1 ? smc_knob_target(smc_ui.strip) : smc_target(smc_ui.strip);
+    char tag[80];
     int kit = smc_drum_mix();
     int fx_note = smc_fx_header_note();
     cv_begin(240, HDR_H, C_BLACK);
@@ -1491,104 +1583,74 @@ static void smc_ui_draw_peer(void)
     smc_ui_grid();
     cv_commit_rect(1, 0, MAIN_Y);
 #endif
-    cv_begin(240, KNOB_H, C_BLACK);
-    cv_rect(0, 0, 240, 1, C_LINE);
+    /* The header/main transfers serviced input. Resolve all footer targets
+     * from the current state, not from the older header capture. */
+    pref_t r = smc_ui.kind == 1 ? smc_knob_target(smc_ui.strip) : smc_target(smc_ui.strip);
+    kit = smc_drum_mix();
+    smc_footer f = {.status_symbol=UI_G_CHECK, .value_symbol=UI_G_NONE,
+        .action_state=-1, .held_fx=-1, .bg=C_BLACK, .line=C_LINE,
+        .white=C_WHITE, .gray=C_GRAY, .hi=C_HI};
     if (smc_ui.kind == 2) {
-        put_s(name, smc_ui.name);
-        put_s(num, smc_ui.value); unit[0] = 0;
+        put_s(f.name, smc_ui.name);
+        put_s(f.num, smc_ui.value); f.unit[0] = 0;
     } else if (smc_ui.kind == 3) {
         int note = smc_ui.action;
         int bus = smc_fx_bus_now((uint8_t)note);
         if (bus >= 0 && note == SMC_FILL_NOTE) {
-            smc_fill_panel(bus);       /* #815 item6-after-fill */
-            goto commit;
+            const int len=seq_part_len(&seq,TRK_DRUM);
+            f.fill=1;
+            f.fill_req=seq.fill_req;
+            f.fill_on=seq.fill_on && f.fill_req;
+            f.fill_lit=f.fill_on && len>0 ? seq.t[TRK_DRUM].pos * 8 / len : -1;
+            f.fill_under=smcfx_strip_get(&smc.fx_strip,smc.fx_page,bus,smcfx_button(SMC_FILL_NOTE));
+            smc_footer_commit(&f);
+            return;
         }
         if (bus >= 0) {
             smc_fx_publish();
             int owned = note < 32 && smc.fx_strip.key_bus[note] < SMCFX_N;
             if (owned) bus = smc.fx_strip.key_bus[note];
             int page = owned ? smcfx_strip_key_page(&smc.fx_strip, (unsigned)note) : smc.fx_page;
-            put_s(name, bus < NPARTS ? part_name(bus) : SMCFX_BUS_NAME[bus]);
+            put_s(f.name, bus < NPARTS ? part_name(bus) : SMCFX_BUS_NAME[bus]);
             uint8_t fx = owned ? smc.fx_strip.held_fx[bus][note >> 3] :
                 smcfx_strip_get(&smc.fx_strip, page, bus, smcfx_button((uint8_t)note));
-            if (fx == SMCFX_EMPTY) put_s(num, "--");
-            else put_s(num, SMCFX_LONG[fx]);
-            status = SMCFX_PAGE_NAME[page];
-            status_symbol=(smc.fx_down & (uint8_t)(1u<<bus))?UI_G_HOLD:UI_G_PATTERN;
-            if (owned && (smc.held[note >> 3] & (1u << (note & 7)))) held_fx = fx;
+            if (fx == SMCFX_EMPTY) put_s(f.num, "--");
+            else put_s(f.num, SMCFX_LONG[fx]);
+            f.status = SMCFX_PAGE_NAME[page];
+            f.status_symbol=(smc.fx_down & (uint8_t)(1u<<bus))?UI_G_HOLD:UI_G_PATTERN;
+            if (owned && (smc.held[note >> 3] & (1u << (note & 7)))) f.held_fx = fx;
         } else {
             if (note < 24) {
                 if (kit < 0 && smc_ui.strip == 7) r = PR(R_ENG, T_FX, 0, FX_VOLUME);
-                smc_ui_label(r, name);
+                smc_ui_label(r, f.name);
                 if (note >= 16) {
-                    char *end = name;
+                    char *end = f.name;
                     while (*end && *end != ' ') end++;
                     *end=0; /* The picture carries MUTE; retain its destination name. */
                 }
-            } else name[0]=0;
-            value_symbol=note>=0x5D?(note==0x5F?UI_G_RECORD:seq.playing?UI_G_PLAY:UI_G_STOP):
+            } else f.name[0]=0;
+            f.value_symbol=note>=0x5D?(note==0x5F?UI_G_RECORD:seq.playing?UI_G_PLAY:UI_G_STOP):
                 note<8?UI_G_RECORD:note<16?UI_G_SOLO:UI_G_MUTE;
-            action_state=note>=0x5D?(note==0x5F?ui.rec:seq.playing):note<8?ui.rec:smc_led(note);
-            num[0]=0;
-            status_symbol=UI_G_NONE; /* Result is shown by the positional toggle. */
+            f.action_state=note>=0x5D?(note==0x5F?ui.rec:seq.playing):note<8?ui.rec:smc_led(note);
+            f.num[0]=0;
+            f.status_symbol=UI_G_NONE; /* Result is shown by the positional toggle. */
         }
-        unit[0] = 0;
+        f.unit[0] = 0;
     } else if (smc_ui.kind == 1 && r.kind == R_NONE) {
-        smc_ui_label(smc_page_target(smc_ui.strip), name);
-        target_number=smc_fader_of(smc_page_target(smc_ui.strip));
-        put_i(num,target_number);
-        value_symbol=status_symbol=UI_G_FADER;
-        unit[0] = 0;
+        smc_ui_label(smc_page_target(smc_ui.strip), f.name);
+        f.target_number=smc_fader_of(smc_page_target(smc_ui.strip));
+        put_i(f.num,f.target_number);
+        f.value_symbol=f.status_symbol=UI_G_FADER;
+        f.unit[0] = 0;
     } else {
-        smc_ui_label(r, name);
-        pref_value_of(r, pref_get(r), num, unit);
+        smc_ui_label(r, f.name);
+        pref_value_of(r, pref_get(r), f.num, f.unit);
         if (smc_ui.kind == 0 && !(smc.picked & (1u << smc_ui.strip)))
-            status_symbol=smc.last[smc_ui.strip]<smc_scaled(r)?UI_G_UP:UI_G_DOWN;
+            f.status_symbol=smc.last[smc_ui.strip]<smc_scaled(r)?UI_G_UP:UI_G_DOWN;
     }
-    if (held_fx >= 0) {
-        /* #815 item 6 (approved): one panel; HOLD + effect glyph, FX + < >, the effect name large. */
-        const uint16_t bright=RGB(145,239,246), dim_ink=RGB(45,70,72), amber=RGB(255,190,77);
-        int symbol = held_fx == SMCFX_EMPTY ? UI_G_FX_EMPTY : smc_fx_symbol((uint8_t)held_fx);
-        cv_rect(5,5,230,72,RGB(13,31,36));
-        cv_rect(5,5,230,1,bright); cv_rect(5,76,230,1,dim_ink);
-        cv_rect(5,5,1,72,dim_ink); cv_rect(234,5,1,72,dim_ink);
-        cv_rect(11,9,51,18,RGB(22,61,64));
-        ui_pictogram(15,10,UI_G_HOLD,1,amber);
-        ui_pictogram(33,10,symbol,1,bright);
-        text_c(146,10,&FONT_B,"FX + < >",C_WHITE);
-        cv_rect(12,30,216,1,dim_ink);
-        ui_pictogram(16,42,UI_G_PREV,2,bright);
-        ui_pictogram(206,42,UI_G_NEXT,2,bright);
-        text_c(120,34,tw(&FONT_M,num) > 174 ? &FONT_B : &FONT_M,num,C_WHITE);
-        goto commit;
-    }
-    text_c(120, 4, tw(&FONT_S, name) > 232 ? &FONT_XS : &FONT_S, caps_of(name), C_WHITE);
-    if (action_state>=0) {
-        ui_pictogram(96,23,value_symbol,2,C_HI);
-        ui_state_toggle(126,28,action_state,C_HI);
-    } else { const felucca_font_t *font = &FONT_M;
-      int uw = unit[0] ? tw(&FONT_XS, unit) + 2 : 0;
-      if (tw(font, num) + uw > 228) font = &FONT_B;
-      int gw=value_symbol?22:0;
-      int x = 120 - (tw(font, num) + uw + gw) / 2;
-      if (value_symbol) {ui_pictogram(x,24,value_symbol,2,C_HI);x+=gw;}
-      x = cv_text(x, 22, font, num, C_HI);
-      if (unit[0]) cv_text(x + 2, base_y(font, 22, &FONT_XS), &FONT_XS, unit, C_GRAY);
-    }
-    if (status) {
-        int x=120-(12+tw(&FONT_XS,status))/2;
-        ui_pictogram(x,49,status_symbol,1,C_HI);
-        cv_text(x+12,49,&FONT_XS,status,C_HI);
-    } else if (status_symbol==UI_G_UP || status_symbol==UI_G_DOWN) {
-        ui_pictogram(108,49,status_symbol,1,C_HI);
-        ui_pictogram(123,49,UI_G_TARGET,1,C_WHITE);
-    } else if (status_symbol) {
-        ui_pictogram(target_number?108:116,49,status_symbol,1,C_HI);
-        if (target_number) {put_i(tag,target_number);cv_text(121,49,&FONT_XS,tag,C_HI);}
-    }
-commit:
-    cv_commit_popup_knobs();
+    smc_footer_commit(&f);
 }
+
 /* Page-peek is a distinct presentation mode. Keep the full SMC overlay
  * for every other view, but let the real page paint its live meters while a
  * small control-feedback header remains visible during peek. */

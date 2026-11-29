@@ -188,7 +188,11 @@ ORIGINAL_SYNTH_O2_UNITS = {
 # Per-block dispatch, preset/arp control and views (no per-sample loop): -Oz, like OZ_UNITS.
 # The per-sample DSP stays in the backends at -O2. Perf lane: +864 B XIP with the arp hooks on;
 # tests/host/render_timing_regression_test.sh pins the per-block render timing.
-ORIGINAL_SYNTH_OZ_UNITS = {"original_runtime"}
+ORIGINAL_SYNTH_OZ_UNITS = {
+    "original_runtime", "original_sound", "chicago_control_owner", "miami_control_owner",
+    "chicago_program", "miami_program", "chicago_key_admission", "chicago_selector",
+    "chicago_arp_control", "chicago_note_context", "chicago_allocator",
+}
 ORIGINAL_SYNTH_FLAGS = ["-fno-fast-math", "-ffp-contract=off", "-DNDEBUG",
                         "-DORIGINAL_USE_SOFT_FMA", "-DMIAMI_FX_NO_HOST_FENV",
                         "-DX0X_FAST_FMA"]   # device: mul+add for the soft FMA (docs/perf/engine-load-20261031.md)
@@ -546,6 +550,10 @@ def app_compile_commands(flags, original_synth, wobble):
                       "-DX0X_CHICAGO_FOLD_RESIDUAL_MIN=" + chicago_fold_residual_min()]
             if SUPERJ6_FACTORY == "1" and synthone_patch == "1":
                 uf = ["-Oz" if flag == "-Os" else flag for flag in uf]
+            if S1C == "1" and Path(u).stem in {"s1c", "s1u"}:
+                uf = [*uf, "-DS1C_PHASE_SEPARATE=1"]
+            if Path(u).stem == "s1c":
+                uf = ["-O2" if flag == "-Oz" else flag for flag in uf]
             if SUPERJ6_FACTORY == "1" and Path(u).stem in {"dnbx_core", "juno6"}:
                 uf = ["-Oz" if flag == "-Os" else flag for flag in uf]
                 uf = [*uf, "-DDNBX_DIAGNOSTIC_COUNTERS=0"]
@@ -599,7 +607,7 @@ def build_app():
         flags.append(usb_name)  # app only: loader, VID/PID and package identity unchanged
     if VERSION and os.environ.get("X0X_DEBUG") == "1":
         raise SystemExit("X0X_DEBUG=1 (register peek / poke over USB) is for development builds only")
-    for flag in ("X0X_CDC", "X0X_DEBUG", "X0X_DEV_WOBBLE", "X0X_WOBBLE", "X0X_LCD_TRACE", "X0X_UI_SMALL_CANVAS", "DNBOX_LAB_D9_SUFFIX", "DNBOX_LAB_ARP_EVENTLESS"):
+    for flag in ("X0X_CDC", "X0X_DEBUG", "X0X_DEV_WOBBLE", "X0X_WOBBLE", "X0X_LCD_TRACE", "X0X_UI_SMALL_CANVAS", "DNBOX_LAB_D9_SUFFIX", "DNBOX_LAB_ARP_EVENTLESS", "DNBOX_LAB_LEGACY_SEMANTIC_RENDER", "DNBOX_LCD_CANVAS_48"):
         v = os.environ.get(flag)    # unset: the default in firmware headers / below
         if v in ("0", "1"):
             flags.append(f"-D{flag}={v}")

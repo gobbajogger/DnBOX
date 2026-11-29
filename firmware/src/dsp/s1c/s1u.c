@@ -44,6 +44,9 @@ float s1u_env_step(s1u_env *e, float gate, float atk, float dec, float sus, floa
 }
 
 /* ---- table sine ---- */
+/* Expand the shipped quarter wave once, before the first Synth One render.
+ * Standalone unit callers can read the same table values before preparation. */
+#include "../../app/plat.h"
 static const float sin_q[65] = {
     0.0f, 0.024541229f, 0.0490676761f, 0.0735645667f, 0.0980171412f, 0.122410677f, 0.146730468f, 0.170961887f,
     0.195090324f, 0.219101235f, 0.242980182f, 0.266712755f, 0.290284663f, 0.313681751f, 0.336889863f, 0.359895051f,
@@ -53,20 +56,30 @@ static const float sin_q[65] = {
     0.831469595f, 0.84485358f, 0.857728601f, 0.870086968f, 0.881921291f, 0.893224299f, 0.903989315f, 0.914209783f,
     0.923879504f, 0.932992816f, 0.941544056f, 0.949528158f, 0.956940353f, 0.963776052f, 0.970031261f, 0.975702107f,
     0.980785251f, 0.985277653f, 0.989176512f, 0.992479563f, 0.99518472f, 0.997290432f, 0.99879545f, 0.999698818f,
-    1.0f
+    1.0f,
 };
-static float sin_at(uint32_t i)                 /* sin(i * 2 pi / 256) for i in 0..256, from a quarter wave */
+static float sin_full[257] X0X_POOL;
+static const float *sin_prepared;
+static float sin_at(unsigned i)
 {
-    uint32_t k = i & 127u;
-    float v = sin_q[k <= 64u ? k : 128u - k];
+    const unsigned q = i & 63u;
+    const float v = sin_q[(i & 64u) ? 64u-q : q];
     return (i & 128u) ? -v : v;
+}
+void s1u_sine_prepare(void)
+{
+    if (sin_prepared) return;
+    for (unsigned i=0; i<=256; ++i) sin_full[i] = sin_at(i);
+    sin_prepared = sin_full;
 }
 float s1u_sin(uint32_t ph)
 {
-    uint32_t i = ph >> 24;
-    float f = (float)(ph & 0xFFFFFFu) * (1.0f / 16777216.0f);
-    float a = sin_at(i);
-    return a + f * (sin_at(i + 1u) - a);
+    const uint32_t i=ph>>24;
+    const float *t = sin_prepared;
+    const float a = t ? t[i] : sin_at(i);
+    const float b = t ? t[i+1] : sin_at(i+1);
+    const float f=(float)(ph&0xFFFFFFu)*(1.0f/16777216.0f);
+    return a+f*(b-a);
 }
 
 /* ---- LFO ---- */
@@ -87,14 +100,15 @@ float s1u_ladder_a(float x)
 }
 float s1u_ladder(float *h, float in, float A, float fb)
 {
-    float o = 0.0f;
-    for (int k = 0; k < 2; k++) {
-        float tmp = h[3], v = in - fb * 0.5f * (h[3] + h[4]);
-        float z1 = v + A * (h[0] - v), z2 = z1 + A * (h[1] - z1), z3 = z2 + A * (h[2] - z2), z4 = z3 + A * (h[3] - z3);
-        h[0] = z1; h[1] = z2; h[2] = z3; h[3] = z4; h[4] = tmp;
-        o += z4;
-    }
-    return 0.5f * o;
+    const float last = h[3], feedback=fb*0.5f;
+    float v = in-feedback*(last+h[4]);
+    const float z1=v+A*(h[0]-v), z2=z1+A*(h[1]-z1);
+    const float z3=z2+A*(h[2]-z2), z4=z3+A*(last-z3);
+    v = in-feedback*(z4+last);
+    const float w1=v+A*(z1-v), w2=w1+A*(z2-w1);
+    const float w3=w2+A*(z3-w2), w4=w3+A*(z4-w3);
+    h[0]=w1; h[1]=w2; h[2]=w3; h[3]=w4; h[4]=z4;
+    return 0.5f*((0.0f+z4)+w4);
 }
 float s1u_hp2(float *z, float x, float a1, float a4, float a5)
 {
@@ -109,10 +123,22 @@ void s1u_comp_coef(s1u_cc *k, float ratio, float thr, float atk, float rel, floa
     k->s1 = atk > 0.0f ? expf(-2.0f / (sr * atk)) : 0.0f; k->s3 = atk > 0.0f ? expf(-1.0f / (sr * atk)) : 0.0f;
     k->s4 = rel > 0.0f ? expf(-1.0f / (sr * rel)) : 0.0f; k->s2 = (1.0f - k->s1) * (1.0f / ratio - 1.0f);
     k->thr = thr;
+    k->immediate = ratio == 1.0f && atk <= 0.0f && rel <= 0.0f && thr >= 0.0f;
 }
 float s1u_comp(float *st, float x, const s1u_cc *k, int upd)
 {
-    float ax = fabsf(x), a = st[0] > ax ? k->s4 : k->s3;
+    const float ax = fabsf(x);
+    /* With instantaneous attack/release and unity ratio, all four poles
+     * are +0. The detector equals |x| and, below half scale with a
+     * nonnegative threshold, the original clamped gain detector is zero.
+     * Preserve its exact update phase and any gain carried from a preset. */
+    if (k->immediate && st[1] == 0.0f && ax <= 0.5f) {
+        st[0] = ax;
+        st[1] = 0.0f;
+        if (upd) { st[2] = 0.0f; st[3] = 1.0f; }
+        return x * st[3];
+    }
+    float a = st[0] > ax ? k->s4 : k->s3;
     st[0] = st[0] * a + (1.0f - a) * ax;
     if (upd) {
         float over = st[0] > 0.0f ? 6.02059991f * log2f(st[0]) - k->thr : 0.0f;
@@ -123,33 +149,9 @@ float s1u_comp(float *st, float x, const s1u_cc *k, int upd)
     return x * st[3];
 }
 
-/* ---- phaser ---- */
-static float phaser_ch(float r[4][3], float *fb, float in, float lfo, float width, float fbk, float sr)
-{
-    float w = 0.5f * (S1U_TWO_PI * 800.0f - S1U_TWO_PI * 100.0f) * (1.0f - lfo) + S1U_TWO_PI * 100.0f;
-    float g = expf(-3.14159f * width / sr), f4 = g * g, f5 = -2.0f * g, m = 1.5f, t[4];
-    int k;
-    for (k = 0; k < 4; k++) { t[k] = r[k][1] * cosf(m * w / sr); m *= 1.5f; }
-    float r40 = -((f5 * t[0] + f4 * r[0][2]) - (in + fbk * *fb));
-    float r30 = f5 * (t[0] - t[1]) + r[0][2] + f4 * (r40 - r[1][2]);
-    float r20 = f5 * (t[1] - t[2]) + r[1][2] + f4 * (r30 - r[2][2]);
-    float r10 = f5 * (t[2] - t[3]) + r[2][2] + f4 * (r20 - r[3][2]);
-    float out = f4 * r10 + f5 * t[3] + r[3][2];
-    float nw[4] = {r40, r30, r20, r10};
-    for (k = 0; k < 4; k++) { r[k][2] = r[k][1]; r[k][1] = nw[k]; }
-    *fb = out;
-    return out;
-}
-void s1u_phaser_run(s1u_phaser *p, float *l, float *r, float pm, float rate, float width, float fbk, float sr)
-{
-    if (pm == 0.0f) return;
-    float sl = sinf(p->ph), cl = cosf(p->ph);
-    p->ph += 0.10472f * rate / sr;
-    if (p->ph > S1U_TWO_PI) p->ph -= S1U_TWO_PI;
-    float pl = phaser_ch(p->rec[0], &p->out[0], *l, sl, width, fbk, sr);
-    float pr = phaser_ch(p->rec[1], &p->out[1], *r, cl, width, fbk, sr);
-    *l = (1.0f - pm) * *l + pm * pl; *r = (1.0f - pm) * *r + pm * pr;
-}
+#ifndef S1C_PHASE_SEPARATE
+#include "s1u_phaser.inc"
+#endif
 
 /* ---- bit-crush ---- */
 void s1u_crush_clock(s1u_crush *c, float hz, float sr)
@@ -223,13 +225,28 @@ void s1u_rvb_attach(s1u_rvb *r, void *mem)
     for (int n = 0; n < 4; n++) { r->bn[n] = 0; r->w[n] = 0; r->lp[n] = 0.0f; }
 }
 /* 8-bit block-float lines: one exponent per 16 writes, the block being written kept at 16 bits */
+/* The writer stores whole exponents. Scaling the rounded reciprocal by
+ * an exact power of two commutes with rounding throughout the normal
+ * range. Keep the shared unit's original behaviour at smaller exponents. */
+static float room_scale(int e)
+{
+#ifdef S1C_FASTMATH
+    if (e >= -119 && e <= 127) {
+        fm_bits_t b;
+        b.f = 1.0f / 127.0f;
+        b.u += (uint32_t)e << 23;
+        return b.f;
+    }
+#endif
+    return exp2f((float)e) / 127.0f;
+}
 static float rb_get(const s1u_rvb *r, int n, int i, int w)
 {
     int idx = r->off[n] + i;
     if ((i >> 4) == (w >> 4) && (i & 15) < r->bn[n]) return (float)r->st[n * 16 + (i & 15)] * (1.0f / 2048.0f);
     int e = r->e[idx >> 4];
     if (e == -128) return 0.0f;
-    return (float)r->m[idx] * (exp2f((float)e) / 127.0f);
+    return (float)r->m[idx] * room_scale(e);
 }
 static void rb_put(s1u_rvb *r, int n, int w, float x)
 {
@@ -237,7 +254,28 @@ static void rb_put(s1u_rvb *r, int n, int w, float x)
     float v = x * 2048.0f;
     st[w & 15] = (int16_t)(v > 32767.0f ? 32767.0f : v < -32768.0f ? -32768.0f : v);
     if (++r->bn[n] == 16) {
-        int base = r->off[n] + (w & ~15), i; float pk = 0.0f;
+        int base = r->off[n] + (w & ~15);
+#ifdef S1C_FASTMATH
+        unsigned peak = 0;
+        r->bn[n] = 0;
+        for (unsigned i = 0; i < 16; ++i) {
+            int v = st[i];
+            unsigned a = (unsigned)(v < 0 ? -v : v);
+            if (a > peak) peak = a;
+        }
+        if (peak) {
+            unsigned shift = peak == 1 ? 0 : 32u - (unsigned)__builtin_clz(peak - 1u);
+            unsigned half = (1u << shift) >> 1;
+            for (unsigned i = 0; i < 16; ++i) {
+                int v = st[i];
+                unsigned a = (unsigned)(v < 0 ? -v : v);
+                int q = (int)((127u * a + half) >> shift);
+                r->m[base+i] = (int8_t)(v < 0 ? -q : q);
+            }
+            r->e[base >> 4] = (int8_t)((int)shift - 11);
+        } else r->e[base >> 4] = -128;
+#else
+        int i; float pk = 0.0f;
         r->bn[n] = 0;
         for (i = 0; i < 16; i++) { float a = fabsf((float)st[i] * (1.0f / 2048.0f)); if (a > pk) pk = a; }
         if (pk > 0.0f) {
@@ -245,6 +283,7 @@ static void rb_put(s1u_rvb *r, int n, int w, float x)
             for (i = 0; i < 16; i++) r->m[base + i] = (int8_t)__builtin_roundf((float)st[i] * (1.0f / 2048.0f) / sc);
             r->e[base >> 4] = (int8_t)e;
         } else r->e[base >> 4] = -128;
+#endif
     }
 }
 void s1u_rvb_run(s1u_rvb *r, float fb, float il, float ir, float *ol, float *or_, float sr)
