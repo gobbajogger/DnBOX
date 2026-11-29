@@ -418,8 +418,27 @@ static float voice_run(s1c *s, s1c_voice *v)
 #if S1C_KR > 1
 /* Cheap voice: pitch, LFO, key-tracking and filter coefficients at control rate (every S1C_KR
  * samples), sines from a 256-point table, the filter envelope still per sample in the cutoff. */
-static float voice_run_kr(s1c *s, s1c_voice *v, const s1c_morph *m, float adec, const float *semi)
+typedef struct {
+    s1c_morph morphs[2];
+    float adec;
+    const float *semi;
+    const s1c_voice *first_kr;
+} s1c_voice_frame;
+
+/* These five expressions run only for the first control-rate tick in a lane
+ * on each frame. The size-oriented body shares the LFO selector helpers. */
+static __attribute__((noinline,minsize)) void first_kr_controls(const s1c *s, s1c_voice *v)
 {
+    v->kidx = clampf(P(FMA) * lfo10(s, P(LFM)), 0.0f, 15.0f);
+    v->kbal = clampf(P(BAL) + lfo01(s, P(LMIX)), 0.0f, 1.0f);
+    v->kres = clampf(P(RES) * lfo10(s, P(LRES)), 0.0f, 0.98f);
+    v->kcut = P(CUT) * lfo10(s, P(LCUT)); v->kem = P(FENV) * lfo10(s, P(LFENV));
+}
+
+static float voice_run_kr(s1c *s, s1c_voice *v, s1c_voice_frame *frame)
+{
+    const s1c_morph *m = frame->morphs;
+    const float *semi = frame->semi;
     int mono = P(MONO) > 0.0f, ft = (int)P(FTYPE);
     /* Stable gates keep their pole until an attack crosses 0.99. On
      * that sample the ordinary helper updates the mode and decay pole. */
@@ -436,7 +455,7 @@ static float voice_run_kr(s1c *s, s1c_voice *v, const s1c_morph *m, float adec, 
         } else goto envelope_edge;
     } else {
 envelope_edge:
-        v->amp = env_step(&v->ea, v->gate, P(AA), adec, P(AS), P(AR), s->sr);
+        v->amp = env_step(&v->ea, v->gate, P(AA), frame->adec, P(AS), P(AR), s->sr);
         v->fenv = env_step(&v->ef, v->gate, P(FA), P(FD), P(FS), P(FR), s->sr);
     }
     if (--v->kc <= 0) {
@@ -463,10 +482,30 @@ envelope_edge:
             float kf = 1.0f - P(KTRK);
             v->kkey = (1.0f - kf) * kt * kt + kf;
         }
-        v->kidx = clampf(P(FMA) * lfo10(s, P(LFM)), 0.0f, 15.0f);
-        v->kbal = clampf(P(BAL) + lfo01(s, P(LMIX)), 0.0f, 1.0f);
-        v->kres = clampf(P(RES) * lfo10(s, P(LRES)), 0.0f, 0.98f);
-        v->kcut = P(CUT) * lfo10(s, P(LCUT)); v->kem = P(FENV) * lfo10(s, P(LFENV));
+        /* Controls and LFO outputs are fixed between voices on this frame.
+         * Each lane owns its frame and visits every live voice at most once. */
+        const s1c_voice *first = frame->first_kr;
+        if (first) {
+            v->kidx = first->kidx;
+            v->kbal = first->kbal;
+            v->kres = first->kres;
+            v->kcut = first->kcut;
+            v->kem = first->kem;
+            if ((s1c_fb){.f = v->fenv}.u == (s1c_fb){.f = first->fenv}.u) {
+                if (ft == 0) {
+                    v->kA = first->kA;
+                    v->kfb = first->kfb;
+                } else {
+                    v->ka1 = first->ka1;
+                    v->ka4 = first->ka4;
+                    v->ka5 = first->ka5;
+                }
+                goto coefficients_ready;
+            }
+        } else {
+            frame->first_kr = v;
+            first_kr_controls(s, v);
+        }
         float cut = clampf(v->kcut - v->kcut * v->kem * (1.0f - v->fenv), 64.0f, 22050.0f);
         if (ft == 0) {
             float x = cut * (2.0f / s->sr); if (x > 1.0f) x = 1.0f;
@@ -481,6 +520,7 @@ envelope_edge:
             v->ka1 = a1; v->ka4 = 2.0f * (cc * cc - 1.0f) * a1; v->ka5 = (1.0f - 1.41421356f * cc + cc * cc) * a1;
         }
     }
+coefficients_ready: ;
     int bl = P(BLE) > 0.0f;
     float wave1, wave2;
     if (m[0].k == 0 && m[0].frac == 0.0f && m[1].k == 0 && m[1].frac == 0.0f) {
@@ -527,11 +567,7 @@ envelope_edge:
     }
     return y + P(FMIX) * (fo - y);
 }
-#if S1C_FAST && S1C_CSM && S1C_NO_SEQ
-#define voice_run(s,v) voice_run_kr(s,v,morphs,adec,f < pitch_frames ? semis : NULL)
-#else
-#define voice_run(s,v) voice_run_kr(s,v,morphs,adec,semis)
-#endif
+#define voice_run(s,v) voice_run_kr(s,v,&frame)
 #endif
 /* ---- FX ---- */
 typedef s1u_cc s1c_cc;
@@ -1094,8 +1130,15 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         if (count) {
 #endif
 #if S1C_KR > 1
-        const s1c_morph morphs[2] = {morph_params(P(I1)), morph_params(P(I2))};
-        const float adec = clampf(P(AD) * lfo10(s, P(LDEC)), 0.005f, 2.0f);
+        s1c_voice_frame frame = {
+            .morphs = {morph_params(P(I1)), morph_params(P(I2))},
+            .adec = clampf(P(AD) * lfo10(s, P(LDEC)), 0.005f, 2.0f),
+#if S1C_FAST && S1C_CSM && S1C_NO_SEQ
+            .semi = f < pitch_frames ? semis : NULL
+#else
+            .semi = semis
+#endif
+        };
 #endif
 #if S1C_VOICE_WORKER
             if (mono) y = voice_run(s, &s->v[0]);

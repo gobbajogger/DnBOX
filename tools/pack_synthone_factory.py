@@ -228,11 +228,14 @@ def main():
     ap.add_argument('--commands', type=Path, help='ORIGINAL-PRESET-COMMANDS.json (default: compile now)')
     a = ap.parse_args()
     if a.commands is None:
-        tmp = Path(tempfile.mkdtemp())
-        subprocess.run([sys.executable, str(ROOT / 'tools/compile-synthone-factory.py'), '--out', str(tmp)],
-                       check=True, stdout=subprocess.DEVNULL)
-        a.commands = tmp / 'ORIGINAL-PRESET-COMMANDS.json'
-    blob, sizes = pack(*load_programs(a.commands))
+        with tempfile.TemporaryDirectory() as temporary:
+            tmp = Path(temporary)
+            subprocess.run([sys.executable, str(ROOT / 'tools/compile-synthone-factory.py'), '--out', str(tmp)],
+                           check=True, stdout=subprocess.DEVNULL)
+            programs = load_programs(tmp / 'ORIGINAL-PRESET-COMMANDS.json')
+    else:
+        programs = load_programs(a.commands)
+    blob, sizes = pack(*programs)
     a.out.write_bytes(blob)
     print(json.dumps(sizes))
 
