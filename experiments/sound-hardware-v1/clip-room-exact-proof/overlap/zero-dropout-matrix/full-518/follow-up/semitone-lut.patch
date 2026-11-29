@@ -1,0 +1,43 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -388,6 +388,27 @@
+ #if S1C_KR > 1
+ /* Cheap voice: pitch, LFO, key-tracking and filter coefficients at control rate (every S1C_KR
+  * samples), sines from a 256-point table, the filter envelope still per sample in the cutoff. */
++#if DNBOX_S1_SEMI_LUT && defined(S1C_FASTMATH)
++/* Evaluated by the same target's strict binary32 fm_exp2f((float)n / 12.f).
++ * Shared by both voice cores. A control outside the small table is unchanged. */
++static const float s1_semi[49]={
++    0x1.000000p-2f, 0x1.0f38fap-2f, 0x1.1f59acp-2f, 0x1.306fe0p-2f, 0x1.428a30p-2f, 0x1.55b810p-2f,
++    0x1.6a09e8p-2f, 0x1.7f9110p-2f, 0x1.965feap-2f, 0x1.ae89fap-2f, 0x1.c823e2p-2f, 0x1.e3437ep-2f,
++    0x1.000000p-1f, 0x1.0f38f8p-1f, 0x1.1f59acp-1f, 0x1.306fe0p-1f, 0x1.428a30p-1f, 0x1.55b810p-1f,
++    0x1.6a09e8p-1f, 0x1.7f910ep-1f, 0x1.965feap-1f, 0x1.ae89fap-1f, 0x1.c823e0p-1f, 0x1.e3437ep-1f,
++    0x1.000000p0f, 0x1.0f38fap0f, 0x1.1f59acp0f, 0x1.306fe0p0f, 0x1.428a30p0f, 0x1.55b810p0f,
++    0x1.6a09e8p0f, 0x1.7f910ep0f, 0x1.965fecp0f, 0x1.ae89fap0f, 0x1.c823e0p0f, 0x1.e34380p0f,
++    0x1.000000p1f, 0x1.0f38fap1f, 0x1.1f59acp1f, 0x1.306fe0p1f, 0x1.428a30p1f, 0x1.55b810p1f,
++    0x1.6a09e8p1f, 0x1.7f9110p1f, 0x1.965feap1f, 0x1.ae89fap1f, 0x1.c823e2p1f, 0x1.e3437ep1f,
++    0x1.000000p2f
++};
++static inline float semitone_ratio(int n) {
++    unsigned i=(unsigned)n+24u;
++    return i<=48u ? s1_semi[i] : exp2f(n/12.0f);
++}
++#else
++static inline float semitone_ratio(int n){return n?exp2f(n/12.0f):1.0f;}
++#endif
+ static float voice_run_kr(s1c *s, s1c_voice *v)
+ {
+     int mono = P(MONO) > 0.0f, ft = (int)P(FTYPE);
+@@ -416,10 +437,10 @@
+         float base = mono ? s->monos : v->freq, half = 0.5f * s->sr;
+         float plfo = 1.0f + lfo01(s, P(LPITCH)) * 0.0594630944f, k = P(DETM) * plfo;
+         int sem1=(int)P(SEMI1), sem2=(int)P(SEMI2);
+-        v->kf1 = clampf(base * (sem1?exp2f(sem1 / 12.0f):1.0f) * k, 0.0f, half);
++        v->kf1 = clampf(base * semitone_ratio(sem1) * k, 0.0f, half);
+         float det = P(DET2) * (v->freq / 261.6255653f);
+         if ((int)P(LDET)) det *= lfo01(s, P(LDET));
+-        v->kf2 = clampf(base * (sem2?exp2f(sem2 / 12.0f):1.0f) * k + det, 0.0f, half);
++        v->kf2 = clampf(base * semitone_ratio(sem2) * k + det, 0.0f, half);
+         v->kfs = clampf(base * k / (2.0f * (1.0f + P(SUBOCT))), 0.0f, half);
+         v->kff = clampf(base * k, 0.0f, half);
+         v->kidx = clampf(P(FMA) * lfo10(s, P(LFM)), 0.0f, 15.0f);

@@ -1,0 +1,16 @@
+{
+  "edge_cycle_spacing_max": 66853902,
+  "edge_cycle_spacing_min": 66839592,
+  "long_completed": 434,
+  "long_edges": 616,
+  "long_late": 159,
+  "long_traced_matches_untraced": true,
+  "max_aligned_repeats": 169,
+  "min_aligned_repeats": 11,
+  "per_bank_write_coverage": false,
+  "short_completed": 293,
+  "short_edges": 323,
+  "short_late": 29,
+  "short_to_long_edge_prefix": false,
+  "short_to_long_pcm_prefix": false
+}

@@ -1,0 +1,19 @@
+{
+  "comparators": {
+    "elf": "645b7cf0b8fe39888617ee6e3e054f28fede78148b2146a16256f26b7d8e695f",
+    "git": "e41a5c4e"
+  },
+  "core1_total": 3547489,
+  "regions": {
+    "clap": 51393,
+    "clap_inline_dispatch": 1141,
+    "cymbals": 82985,
+    "emit": 52815,
+    "kick": 66234,
+    "rim": 45879,
+    "setup_noise": 8775,
+    "snare": 94333,
+    "toms": 166506,
+    "warm": 0
+  }
+}

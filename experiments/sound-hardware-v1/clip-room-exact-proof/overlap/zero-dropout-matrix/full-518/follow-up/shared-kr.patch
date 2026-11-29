@@ -1,0 +1,130 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -409,7 +409,19 @@
+ #else
+ static inline float semitone_ratio(int n){return n?exp2f(n/12.0f):1.0f;}
+ #endif
+-static float voice_run_kr(s1c *s, s1c_voice *v)
++#if DNBOX_S1_SHARED_KR
++typedef struct { unsigned ready; float pitch, index, cutoff; } s1_kr_small;
++#define S1_KR_DECLARE(h) s1_kr_small h={0}
++#define S1_KR_ARG(h) , &(h)
++#else
++#define S1_KR_DECLARE(h)
++#define S1_KR_ARG(h)
++#endif
++static float voice_run_kr(s1c *s, s1c_voice *v
++#if DNBOX_S1_SHARED_KR
++                         , s1_kr_small *share
++#endif
++                         )
+ {
+     int mono = P(MONO) > 0.0f, ft = (int)P(FTYPE);
+     /* Held attack and decay use the same recurrence as the generic envelope.
+@@ -435,7 +447,20 @@
+     if (--v->kc <= 0) {
+         v->kc = S1C_KR;
+         float base = mono ? s->monos : v->freq, half = 0.5f * s->sr;
++#if DNBOX_S1_SHARED_KR
++        float k, index, cutoff;
++        if (share && share->ready) {
++            k=share->pitch; index=share->index; cutoff=share->cutoff;
++        } else {
++            float plfo = 1.0f + lfo01(s, P(LPITCH)) * 0.0594630944f;
++            k=P(DETM)*plfo;
++            index=clampf(P(FMA)*lfo10(s,P(LFM)),0.0f,15.0f);
++            cutoff=P(CUT)*lfo10(s,P(LCUT));
++            if (share) *share=(s1_kr_small){1u,k,index,cutoff};
++        }
++#else
+         float plfo = 1.0f + lfo01(s, P(LPITCH)) * 0.0594630944f, k = P(DETM) * plfo;
++#endif
+         int sem1=(int)P(SEMI1), sem2=(int)P(SEMI2);
+         v->kf1 = clampf(base * semitone_ratio(sem1) * k, 0.0f, half);
+         float det = P(DET2) * (v->freq / 261.6255653f);
+@@ -443,7 +468,11 @@
+         v->kf2 = clampf(base * semitone_ratio(sem2) * k + det, 0.0f, half);
+         v->kfs = clampf(base * k / (2.0f * (1.0f + P(SUBOCT))), 0.0f, half);
+         v->kff = clampf(base * k, 0.0f, half);
++#if DNBOX_S1_SHARED_KR
++        v->kidx = index;
++#else
+         v->kidx = clampf(P(FMA) * lfo10(s, P(LFM)), 0.0f, 15.0f);
++#endif
+         v->kbal = clampf(P(BAL) + lfo01(s, P(LMIX)), 0.0f, 1.0f);
+         v->kres = clampf(P(RES) * lfo10(s, P(LRES)), 0.0f, 0.98f);
+         float kf = 1.0f - P(KTRK);
+@@ -453,7 +482,12 @@
+             float kt = 1.0f - clampf((pitch - 6.0f) / 5.0f, 0.0f, 1.0f);
+             v->kkey = (1.0f - kf) * kt * kt + kf;
+         }
+-        v->kcut = P(CUT) * lfo10(s, P(LCUT)); v->kem = P(FENV) * lfo10(s, P(LFENV));
++#if DNBOX_S1_SHARED_KR
++        v->kcut = cutoff;
++#else
++        v->kcut = P(CUT) * lfo10(s, P(LCUT));
++#endif
++        v->kem = P(FENV) * lfo10(s, P(LFENV));
+         float cut = clampf(v->kcut - v->kcut * v->kem * (1.0f - v->fenv), 64.0f, 22050.0f);
+         if (ft == 0) {
+             float x = cut * (2.0f / s->sr); if (x > 1.0f) x = 1.0f;
+@@ -496,8 +530,20 @@
+     }
+     return y + P(FMIX) * (fo - y);
+ }
++#if DNBOX_S1_SHARED_KR
++#define voice_run(s, v) voice_run_kr((s), (v), 0)
++#else
+ #define voice_run voice_run_kr
+ #endif
++#endif
++#if DNBOX_S1_SHARED_KR && S1C_KR > 1
++#define voice_run_small(s,v,h) voice_run_kr((s),(v) S1_KR_ARG(h))
++#else
++#ifndef S1_KR_DECLARE
++#define S1_KR_DECLARE(h)
++#endif
++#define voice_run_small(s,v,h) voice_run((s),(v))
++#endif
+ /* ---- FX ---- */
+ typedef s1u_cc s1c_cc;
+ #define comp_coef s1u_comp_coef
+@@ -1018,9 +1064,10 @@
+ #if S1CT_SPLIT_RNG
+             split_skip_rng(&w->copy,0,DNBOX_S1_SPLIT_START);
+ #endif
++            S1_KR_DECLARE(upper_share);
+             for(unsigned j=0;j<S1C_SPLIT_UPPER;++j) {
+                 s1c_voice *v=&w->copy.v[DNBOX_S1_SPLIT_START+j];
+-                if(v->stage) slot->term[k][j]=voice_run(&w->copy,v);
++                if(v->stage) slot->term[k][j]=voice_run_small(&w->copy,v,upper_share);
+             }
+             if(k==7u) S1CT_HOOK(0,f+k+1u);
+         }
+@@ -1222,8 +1269,9 @@
+                     memcpy(lower_lfo[k],s->lfo,sizeof s->lfo);
+                 }
+                 float term=0.0f;
++                S1_KR_DECLARE(lower_share);
+                 for(unsigned j=0;j<DNBOX_S1_SPLIT_START;++j)
+-                    if(s->v[j].stage) term+=voice_run(s,&s->v[j]);
++                    if(s->v[j].stage) term+=voice_run_small(s,&s->v[j],lower_share);
+                 lower_term[k]=term;
+ #if S1CT_SPLIT_RNG && DNBOX_S1_RNG_PREFILL
+                 /* On fallback the upper voices still consume their draws.
+@@ -1309,13 +1357,14 @@
+         }
+         if(!consumed) {
+ #endif
++        S1_KR_DECLARE(live_share);
+         if (P(MONO) > 0.0f) { if (s->v[0].root != -1 && s->v[0].stage) y = voice_run(s, &s->v[0]); }
+         else for (i =
+ #if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
+                   f<lower_end?DNBOX_S1_SPLIT_START:
+ #endif
+                   0; i < S1C_VOICES; i++)
+-            if (s->v[i].root != -1 && s->v[i].stage) y += voice_run(s, &s->v[i]);
++            if (s->v[i].root != -1 && s->v[i].stage) y += voice_run_small(s, &s->v[i],live_share);
+ #if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
+         }
+ #endif

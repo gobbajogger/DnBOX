@@ -1,0 +1,25 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -852,6 +852,7 @@
+     d9_emit_block(bus, m);
+ }
+ 
++uint32_t d9_tom_all_ticks, d9_tom_steady_ticks, d9_tom_steady_decay_ticks, d9_tom_steady_fixed_ticks;
+ /* Toms (er99_tom909_render): three VCOs on their own envelopes + stick noise.
+  * The two upper partials and the stick are attack features (110 / 70 / 8 ms);
+  * once their envelopes have run out (-100 dB) they are skipped. */
+@@ -869,6 +870,14 @@
+         d9_warm(&t->noise_bp, nz);
+         t->stick_warm = 0;
+     }
++    if (m > 0) {
++        d9_tom_all_ticks += (unsigned)m;
++        if (!t->pitch.left && !t->env[1].left && !t->env[2].left && !t->noise_env.left) {
++            d9_tom_steady_ticks += (unsigned)m;
++            if (t->env[0].left > m) d9_tom_steady_decay_ticks += (unsigned)m;
++            if (!t->env[0].left) d9_tom_steady_fixed_ticks += (unsigned)m;
++        }
++    }
+     for (int i = 0; i < m; ++i) {
+         const float f = d9_env_tick(&t->pitch);
+         float o = 0.0f;

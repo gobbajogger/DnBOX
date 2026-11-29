@@ -1,0 +1,48 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -852,6 +852,34 @@
+     d9_emit_block(bus, m);
+ }
+ 
++/* Tail span: no partial can wake until the next trigger, sweep has settled,
++ * and body decay cannot cross its endpoint in this span. All live state is
++ * committed at the same render boundary after exact per-sample arithmetic. */
++__attribute__((noinline)) static void d9_tom_body_span(d9_tom_t *t, const d9_bt_t *p,
++                                                       float *y, int m)
++{
++    const uint32_t inc = d9_inc(t->pitch.v);
++    const float rate = t->env[0].r;
++    uint32_t phase = t->ph[0];
++    float amp = t->env[0].v, cur = t->env[0].cur;
++    t->pitch.cur = t->pitch.v;
++    for (int i = 0; i < m; ++i) {
++        phase += inc;
++        float o = 0.0f;
++        o += d9_diode20_phase(phase) * amp;
++        o *= 0.55f;
++        cur = amp;
++        amp *= rate;
++        float a = d9_shape_v(&p->shape, o + 0.0f, t->crush_st);
++        a = d9_biquad_tick(&t->dc_block, a);
++        y[i] = a * t->out_gain;
++    }
++    t->ph[0] = phase;
++    t->env[0].v = amp;
++    t->env[0].cur = cur;
++    t->env[0].left -= m;
++}
++
+ /* Toms (er99_tom909_render): three VCOs on their own envelopes + stick noise.
+  * The two upper partials and the stick are attack features (110 / 70 / 8 ms);
+  * once their envelopes have run out (-100 dB) they are skipped. */
+@@ -869,6 +897,10 @@
+         d9_warm(&t->noise_bp, nz);
+         t->stick_warm = 0;
+     }
++    if (m > 0 && !t->pitch.left && !t->env[1].left && !t->env[2].left &&
++        !t->noise_env.left && t->env[0].left > m) {
++        d9_tom_body_span(t, p, bus->y, m);
++    } else
+     for (int i = 0; i < m; ++i) {
+         const float f = d9_env_tick(&t->pitch);
+         float o = 0.0f;
