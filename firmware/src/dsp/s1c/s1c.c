@@ -441,26 +441,31 @@ envelope_edge:
     }
     if (--v->kc <= 0) {
         v->kc = S1C_KR;
-        float base = mono ? s->monos : v->freq, half = 0.5f * s->sr;
-        float plfo = 1.0f + lfo01(s, P(LPITCH)) * 0.0594630944f, k = P(DETM) * plfo;
-        float f1 = clampf(base * (semi ? semi[0] : exp2f((int)P(SEMI1) / 12.0f)) * k, 0.0f, half);
-        float det = P(DET2) * (v->freq / 261.6255653f);
-        if ((int)P(LDET)) det *= lfo01(s, P(LDET));
-        float f2 = clampf(base * (semi ? semi[1] : exp2f((int)P(SEMI2) / 12.0f)) * k + det, 0.0f, half);
-        float fs = clampf(base * k / (2.0f * (1.0f + P(SUBOCT))), 0.0f, half);
-        v->kff = clampf(base * k, 0.0f, half);
-        v->kdt1 = f1 / s->sr;
-        v->kdt2 = f2 / s->sr;
-        v->kstep[0] = ph_inc(v->kdt1);
-        v->kstep[1] = ph_inc(v->kdt2);
-        v->kstep[2] = ph_inc(fs / s->sr);
-        v->kstep[3] = ph_inc(v->kff / s->sr);
+#if S1C_FAST && S1C_CSM && S1C_NO_SEQ
+        if (semi)
+#endif
+        {
+            float base = mono ? s->monos : v->freq, half = 0.5f * s->sr;
+            float plfo = 1.0f + lfo01(s, P(LPITCH)) * 0.0594630944f, k = P(DETM) * plfo;
+            float f1 = clampf(base * (semi ? semi[0] : exp2f((int)P(SEMI1) / 12.0f)) * k, 0.0f, half);
+            float det = P(DET2) * (v->freq / 261.6255653f);
+            if ((int)P(LDET)) det *= lfo01(s, P(LDET));
+            float f2 = clampf(base * (semi ? semi[1] : exp2f((int)P(SEMI2) / 12.0f)) * k + det, 0.0f, half);
+            float fs = clampf(base * k / (2.0f * (1.0f + P(SUBOCT))), 0.0f, half);
+            v->kff = clampf(base * k, 0.0f, half);
+            v->kdt1 = f1 / s->sr;
+            v->kdt2 = f2 / s->sr;
+            v->kstep[0] = ph_inc(v->kdt1);
+            v->kstep[1] = ph_inc(v->kdt2);
+            v->kstep[2] = ph_inc(fs / s->sr);
+            v->kstep[3] = ph_inc(v->kff / s->sr);
+            float pitch = log2f(f1 > 0.0f ? f1 : 261.0f), kt = 1.0f - clampf((pitch - 6.0f) / 5.0f, 0.0f, 1.0f);
+            float kf = 1.0f - P(KTRK);
+            v->kkey = (1.0f - kf) * kt * kt + kf;
+        }
         v->kidx = clampf(P(FMA) * lfo10(s, P(LFM)), 0.0f, 15.0f);
         v->kbal = clampf(P(BAL) + lfo01(s, P(LMIX)), 0.0f, 1.0f);
         v->kres = clampf(P(RES) * lfo10(s, P(LRES)), 0.0f, 0.98f);
-        float pitch = log2f(f1 > 0.0f ? f1 : 261.0f), kt = 1.0f - clampf((pitch - 6.0f) / 5.0f, 0.0f, 1.0f);
-        float kf = 1.0f - P(KTRK);
-        v->kkey = (1.0f - kf) * kt * kt + kf;
         v->kcut = P(CUT) * lfo10(s, P(LCUT)); v->kem = P(FENV) * lfo10(s, P(LFENV));
         float cut = clampf(v->kcut - v->kcut * v->kem * (1.0f - v->fenv), 64.0f, 22050.0f);
         if (ft == 0) {
@@ -522,7 +527,11 @@ envelope_edge:
     }
     return y + P(FMIX) * (fo - y);
 }
+#if S1C_FAST && S1C_CSM && S1C_NO_SEQ
+#define voice_run(s,v) voice_run_kr(s,v,morphs,adec,f < pitch_frames ? semis : NULL)
+#else
 #define voice_run(s,v) voice_run_kr(s,v,morphs,adec,semis)
+#endif
 #endif
 /* ---- FX ---- */
 typedef s1u_cc s1c_cc;
@@ -1003,6 +1012,11 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 #if S1C_KR > 1
 #if S1C_FAST && S1C_CSM && S1C_NO_SEQ
     /* These are unsmoothed controls; all voices share them for the block. */
+    /* Every live voice refreshes within its first KR frames. With a fixed
+     * polyphonic pitch and both pitch LFO routes off, subsequent refreshes
+     * would write identical pitch fields for the rest of this span. */
+    const unsigned pitch_frames = !nmoving && !mono && P(LPITCH) == 0.0f &&
+                                  P(LDET) == 0.0f ? S1C_KR : n;
     const float semis[2] = {exp2f((int)P(SEMI1) / 12.0f), exp2f((int)P(SEMI2) / 12.0f)};
 #else
     const float *semis = NULL;
