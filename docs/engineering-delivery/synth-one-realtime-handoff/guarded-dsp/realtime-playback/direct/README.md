@@ -119,3 +119,5 @@ one guard activation, verified arrangement. XIP free 1,716 B; pool margin
 688 B. No improvement over the size-only arm (11.815 ms, same four failed
 banks), so keep the size-only settings as the fit experiment and leave
 the combined variant unpromoted.
+
+The [guard trace](guard-observation.md) measures the sustained full-tail gap and shows when the normal image begins shedding work.
