@@ -2567,7 +2567,7 @@ static int body_wait(int core)
 static int8_t eng_early_b;
 static uint32_t eng_early_b_cost;
 #if DNBOX_S1_LAZY_PEER && DNBOX_S1_WORK_SPLIT && X0X_S1C
-static int bass_b_claim_peer(void)
+static int bass_claim_peer(void)
 {
     if (eng_stage < 2u || eng_c1_next != JB_N || !eng_808_body || plat_cpu2_busy() != 0)
         return 0;
@@ -2594,14 +2594,14 @@ static int bass_render_job(int bv, int core, unsigned n, float *bl, float *br)
         }
         if(can_split) s1c_split_enable(&original_workspace_b.s1_worker,sizeof original_workspace_b.s1_worker);
 #if DNBOX_S1_LAZY_PEER
-        /* A deferred B starts while the drum worker still owns the mailbox.
-         * Arm the later claim only on the map with no split 808 scratch. */
-        int lazy_split = !can_split && !core && bv == 1
+        /* With only the kits on the worker, both bass jobs run on core 0.
+         * Part B's workspace can host a voice job until this render returns. */
+        int lazy_split = !can_split && !core
             && eng_c1_mask == ((1u << JB_909) | (1u << JB_808))
-            && original_runtime_s1_early_ok(&original_bass[1]);
+            && original_runtime_s1_early_ok(&original_bass[bv]);
         if (lazy_split) {
             extern void s1c_split_arm(void *, unsigned, int (*)(void));
-            s1c_split_arm(&original_workspace_b.s1_worker, sizeof original_workspace_b.s1_worker, bass_b_claim_peer);
+            s1c_split_arm(&original_workspace_b.s1_worker, sizeof original_workspace_b.s1_worker, bass_claim_peer);
         }
 #endif
 #endif
