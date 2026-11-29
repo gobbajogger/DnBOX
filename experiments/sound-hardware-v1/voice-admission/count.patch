@@ -1,0 +1,130 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -757,8 +757,25 @@
+ }
+ #endif
+ 
++#if DNBOX_DIAG_VOICE_ADMISSION
++#if !DNBOX_DIAG_LOWCUT_KERNEL
++#error "Voice admission trace requires the pinned prepared renderer"
++#endif
++/* Two logical owners, never a shared increment in concurrently running DSP.
++ * 0=global reject, 1=edge-only route, 2+mask where bits are refresh/stage/pole. */
++volatile uint32_t s1c_voice_admission[2][10];
++static float voice_run_kr(s1c *s, s1c_voice *v, unsigned worker)
++{
++    const unsigned active = s->prepared_voice.active;
++    const unsigned reason = !active ? 0u : active != 2u ? 1u :
++        2u + (unsigned)(v->kc <= 1)
++           + 2u * (unsigned)(v->fold_stage != v->stage)
++           + 4u * (unsigned)(v->folded_pole <= 0.0f);
++    ++s1c_voice_admission[worker][reason];
++#else
+ static float voice_run_kr(s1c *s, s1c_voice *v)
+ {
++#endif
+     if (s->prepared_voice.active) {
+ #if DNBOX_DIAG_LOWCUT_KERNEL
+         if (s->prepared_voice.active != 2 || v->kc <= 1 || v->fold_stage != v->stage || v->folded_pole <= 0.0f)
+@@ -776,8 +793,13 @@
+     return voice_run_kernel(s, v, 0);
+ }
+ #endif
++#if DNBOX_DIAG_VOICE_ADMISSION
++#define voice_run(s,v) voice_run_kr((s),(v),0u)
++#define voice_run_worker(s,v) voice_run_kr((s),(v),1u)
++#else
+ #define voice_run voice_run_kr
+ #endif
++#endif
+ /* ---- FX ---- */
+ typedef s1u_cc s1c_cc;
+ #define comp_coef s1u_comp_coef
+@@ -1551,6 +1573,9 @@
+ #define S1CT_HOOK(kind,at) ((void)0)
+ #endif
+ #endif
++#ifndef voice_run_worker
++#define voice_run_worker(s,v) voice_run((s),(v))
++#endif
+ static void split_upper(uint32_t unused)
+ {
+     (void)unused;
+@@ -1578,7 +1603,7 @@
+ #endif
+             for(unsigned j=0;j<S1C_SPLIT_UPPER;++j) {
+                 s1c_voice *v=&w->copy.v[DNBOX_S1_SPLIT_START+j];
+-                if(v->stage) slot->term[k][j]=voice_run(&w->copy,v);
++                if(v->stage) slot->term[k][j]=voice_run_worker(&w->copy,v);
+             }
+             if(k==7u) S1CT_HOOK(0,f+k+1u);
+         }
+@@ -1600,7 +1625,7 @@
+          * adjacent steps of each voice together for instruction/data locality. */
+         for(unsigned j=0;j<S1C_SPLIT_UPPER;j++) {
+             s1c_voice *v=&w->copy.v[DNBOX_S1_SPLIT_START+j];
+-            if(v->stage) for(unsigned k=f;k<end;k++) w->term[k][j]=voice_run(&w->copy,v);
++            if(v->stage) for(unsigned k=f;k<end;k++) w->term[k][j]=voice_run_worker(&w->copy,v);
+         }
+         f=end;
+         plat_cpu2_sync();
+@@ -1614,7 +1639,7 @@
+         if (lfo_active) split_lfo_tick(s,s->lfo,l1_step,l2_step);
+         for(unsigned j=0;j<S1C_SPLIT_UPPER;j++) {
+             s1c_voice *v=&w->copy.v[DNBOX_S1_SPLIT_START+j];
+-            if(v->stage) w->term[f][j]=voice_run(&w->copy,v);
++            if(v->stage) w->term[f][j]=voice_run_worker(&w->copy,v);
+         }
+         if ((f&7u)==7u || f+1==w->len) {
+             plat_cpu2_sync();
+--- a/firmware/src/app/main_fm1.c
++++ b/firmware/src/app/main_fm1.c
+@@ -37,9 +37,23 @@
+ } x0x_worst;
+ #endif                           /* two failed boots: no audio, USB on (safe_main) */
+ 
++#if DNBOX_DIAG_VOICE_ADMISSION
++extern volatile uint32_t s1c_voice_admission[2][10];
++/* Peak and whole-window work in a readback symbol. The probe itself is not a timing gate. */
++volatile struct {
++    uint32_t us, ms, half, callbacks;
++    uint32_t peak[2][10], total[2][10];
++} s1c_admission_receipt;
++#endif
+ static void render_block(int32_t *o)                /* ALNK0: one half, measured */
+ {
+     uint32_t t0 = fm1_ticks(), us, budget = HALF_FRAMES * 1000000u / FS;
++#if DNBOX_DIAG_VOICE_ADMISSION
++    const uint32_t start_ms = fm1_ms;
++    for (unsigned lane=0;lane<2;++lane)
++        for (unsigned bin=0;bin<10;++bin)
++            s1c_voice_admission[lane][bin] = 0;
++#endif
+     x0x_dbg.in_audio = 1;
+ #if FELUCCA_UAC
+     uac_render_start();
+@@ -64,6 +78,24 @@
+     engine_diag_half(x0x_dbg.halves, x0x_dbg.late);
+ #endif
+     us = (fm1_ticks() - t0) / FM1_TICKS_PER_US;
++#if DNBOX_DIAG_VOICE_ADMISSION
++    if (start_ms >= 5240u && start_ms < 7800u) {
++        int record = us > s1c_admission_receipt.us;
++        s1c_admission_receipt.callbacks++;
++        for (unsigned lane=0;lane<2;++lane) {
++            for (unsigned bin=0;bin<10;++bin) {
++                const uint32_t count = s1c_voice_admission[lane][bin];
++                s1c_admission_receipt.total[lane][bin] += count;
++                if (record) s1c_admission_receipt.peak[lane][bin] = count;
++            }
++        }
++        if (record) {
++            s1c_admission_receipt.us = us;
++            s1c_admission_receipt.ms = start_ms;
++            s1c_admission_receipt.half = x0x_dbg.halves;
++        }
++    }
++#endif
+ #if X0X_LCD_TRACE
+     lcd_trace_record(LCD_T_AUDIO, us);
+ #endif
