@@ -1225,17 +1225,22 @@ __attribute__((noinline)) static void cy_combine(d8_cy_t *restrict v, float *res
 __attribute__((noinline)) static int cy_run(d8_cy_t *restrict v, float *restrict buf, const float *restrict bus, int m)
 {
     float strips[4][CHUNK];
+    /* The peer can be stopped before the owning job retires. Keep intermediate
+     * filter histories private until this voice chunk completes, as the scalar
+     * kernel did, so the caller can replay an interrupted chunk. */
+    d8_cy_t next = *v;
     int i = 0;
-    while (i < m && v->active) {
+    while (i < m && next.active) {
         /* A run of at most 400 quiet samples cannot end the voice. Near the
          * cutoff, advance one sample so later history cannot run past it. */
         const int remaining = m - i;
-        const int frames = v->quiet <= 400 - remaining ? remaining : 1;
-        cy_sustain(v, buf + i, strips[0], bus + i, frames);
-        cy_body(v, strips[1], strips[2], strips[3], bus + i, frames);
-        cy_combine(v, buf + i, strips, frames);
+        const int frames = next.quiet <= 400 - remaining ? remaining : 1;
+        cy_sustain(&next, buf + i, strips[0], bus + i, frames);
+        cy_body(&next, strips[1], strips[2], strips[3], bus + i, frames);
+        cy_combine(&next, buf + i, strips, frames);
         i += frames;
     }
+    *v = next;
     return i;
 }
 
