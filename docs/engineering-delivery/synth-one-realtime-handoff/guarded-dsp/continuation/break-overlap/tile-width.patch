@@ -1,0 +1,15 @@
+--- a/firmware/src/dsp/s1c/s1c.h
++++ b/firmware/src/dsp/s1c/s1c.h
+@@ -234,7 +234,11 @@
+ #endif
+ #define S1C_SPLIT_UPPER (6-DNBOX_S1_SPLIT_START)
+ #if DNBOX_S1_COMMIT_TILE
+-#if DNBOX_DIAG_SPLIT_LOWER == 1
++#if defined(DNBOX_DIAG_COMMIT_FRAMES) && DNBOX_S1_REPLAY_PREFIX
++#define S1C_COMMIT_N DNBOX_DIAG_COMMIT_FRAMES
++_Static_assert(S1C_COMMIT_N == 4u || S1C_COMMIT_N == 16u || S1C_COMMIT_N == 32u,
++              "unsupported replay-prefix commit width");
++#elif DNBOX_DIAG_SPLIT_LOWER == 1
+ #define S1C_COMMIT_N 8u
+ #else
+ #define S1C_COMMIT_N 16u

@@ -1,0 +1,45 @@
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -39,7 +39,7 @@
+         KEEP(*(.text.crt0))
+         . = ALIGN(64);
+         _s1_hot_load = .;
+-        *(.text.voice_run_prepared .text.s1u_env_step .text.s1u_ladder_a .text.fm_expf .text.fm_exp2_nf .text.fm_floorf
++        *(.text.voice_run_prepared_dispatch .text.voice_run_prepared .text.s1u_env_step .text.s1u_ladder_a .text.fm_expf .text.fm_exp2_nf .text.fm_floorf
+           .text.bank_block .text.bank_quiet_four .text.cb_run .text.cp_run .text.cy_body .text.cy_sustain
+           .text.fm_exp2f .text.fm_log2f .text.s1u_comp_st .text.s1u_ladder .text.voice_run_prepared_edge
+           .text.d9_bus .text.d9_emit_block .text.d9_env_exp .text.d9_noise_span .text.d9_render
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -759,9 +759,23 @@
+ }
+ #endif
+ 
++#if DNBOX_DIAG_PREPARED_SELECTOR
++static __attribute__((noinline)) float voice_run_prepared_dispatch(s1c *s,s1c_voice *v)
++{
++#if DNBOX_DIAG_LOWCUT_KERNEL
++    if(s->prepared_voice.active!=2 || v->kc<=1 ||
++       v->fold_stage!=v->stage || v->folded_pole<=0.0f)
++        return voice_run_prepared_edge(s,v);
++#endif
++    return voice_run_prepared(s,v);
++}
++#endif
+ static float voice_run_kr(s1c *s, s1c_voice *v)
+ {
+     if (s->prepared_voice.active) {
++#if DNBOX_DIAG_PREPARED_SELECTOR
++        return FM1_RENDER_ENTRY(voice_run_prepared_dispatch)(s,v);
++#else
+ #if DNBOX_DIAG_LOWCUT_KERNEL
+         if (s->prepared_voice.active != 2 || v->kc <= 1 || v->fold_stage != v->stage || v->folded_pole <= 0.0f)
+             return FM1_RENDER_ENTRY(voice_run_prepared_edge)(s, v);
+@@ -774,6 +788,7 @@
+ #else
+         return voice_run_prepared(s, v);
+ #endif
++#endif
+     }
+     return voice_run_kernel(s, v, 0);
+ }

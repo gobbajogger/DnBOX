@@ -1,0 +1,36 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -1151,6 +1151,24 @@
+     uint32_t pos = s->pos, frac = s->frac, dk = s->dk;
+     int32_t pred = s->pred, idx = s->idx, h0 = s->h0, h1 = s->h1;
+     const uint32_t inc = s->inc, incf = s->incf;
++    /* Read this block's immutable nibble interval in one pass. Staging
++     * preserves low/high nibble alignment (origin is always an even index).
++     * The conservative phase bound allows every fractional advance to carry.
++     * The old flash view handles spans outside the bounded stack window. */
++    uint8_t staged[512];
++    unsigned nibble_origin = 0;
++    if (m > 0 && pos < len && inc <= 4u) {
++        const uint32_t stride = inc + (incf != 0u);
++        const uint32_t last = pos + (uint32_t)(m - 1) * stride;
++        const uint32_t need = last + 2u < len ? last + 2u : len;
++        const uint32_t first = dk >> 1;
++        const uint32_t end = (need + 1u) >> 1;
++        if (end > first && end - first <= sizeof staged) {
++            __builtin_memcpy(staged, adpcm + first, end - first);
++            adpcm = staged;
++            nibble_origin = first << 1;
++        }
++    }
+     /* Decode forward to sample pos+1 (to the last sample at the end): the same
+      * values as a fully decoded buffer. pos only goes up, so each sample is
+      * decoded once (up to 4 a sample at pitch x4). Drive and the shape type
+@@ -1161,7 +1179,7 @@
+             const uint32_t need = pos + 2 < len ? pos + 2 : len; \
+             while (dk < need) { \
+                 h0 = h1; \
+-                h1 = d9_ima_decode(adpcm, dk++, &pred, &idx); \
++                h1 = d9_ima_decode(adpcm, dk++ - nibble_origin, &pred, &idx); \
+             } \
+             const int last = pos + 1 >= len; \
+             const float a = (float)(last ? h1 : h0) * (1.0f / 32768.0f); \
