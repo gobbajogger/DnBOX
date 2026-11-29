@@ -73,7 +73,17 @@ def disassemble(elf, objdump, lower, upper, functions):
     return rows
 
 
-def audit(elf, objdump, decoder):
+def check_audio_banks(symbols, ring_end, crt, expect_queue):
+    check(symbols["abuf"][1] == 8192, "Invalid physical DMA banks")
+    if not expect_queue:
+        check("audio_queued" not in symbols, "Direct build still contains a queued audio bank")
+        return 0
+    address, size = symbols["audio_queued"]
+    check(size == 4096 and ring_end <= address < address + size <= crt, "Invalid queued audio bank")
+    return size
+
+
+def audit(elf, objdump, decoder, expect_queue=True):
     symbols, functions = load_symbols(elf)
 
     def address(name):
@@ -82,14 +92,12 @@ def audit(elf, objdump, decoder):
     load, split, end = map(address, ("_s1_hot_load", "_s1_hot_load_end", "_delay_lease_load_end"))
     ram, permanent_end, lease_end = map(address, ("_s1_hot_start", "_s1_hot_limit", "_delay_lease_exec_end"))
     ring_start, ring_end, crt = map(address, ("_delay_ring_start", "_delay_ring_end", "_crt_status"))
-    queued, queued_size = symbols["audio_queued"]
     check(0x02000120 <= load < split < end <= address("_etext"), "Invalid code load range")
     check(address("_s1_hot_controller_end") == 0x01C07EE0 < ram == 0x01C08000, "Unexpected controller boundary")
     check(permanent_end == ram + split - load == ring_start, "Invalid permanent code range")
     check(lease_end == ram + end - load <= ring_end, "Code extends beyond delay storage")
     check(ring_end - ring_start == 158400, "Global delay must retain all 79,200 samples")
-    check(queued_size == 4096 and ring_end <= queued < queued + queued_size <= crt, "Invalid queued audio bank")
-    check(symbols["abuf"][1] == 8192, "Invalid physical DMA banks")
+    queued_size = check_audio_banks(symbols, ring_end, crt, expect_queue)
     check(crt < address("_data_start") < address("_bss_end") <= address("_pool_start"), "SRAM overlap")
     pool_margin = 0x01C74000 - address("_pool_end") - 8192
     check(pool_margin >= 512, "Pool margin is below 512 bytes")
@@ -123,9 +131,10 @@ def main():
     parser.add_argument("elf", type=Path)
     parser.add_argument("objdump", type=Path)
     parser.add_argument("decoder", type=Path)
+    parser.add_argument("--direct", action="store_true", help="Require direct DMA without a software queue")
     args = parser.parse_args()
     try:
-        audit(args.elf, args.objdump, args.decoder)
+        audit(args.elf, args.objdump, args.decoder, expect_queue=not args.direct)
     except (KeyError, ValueError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
 

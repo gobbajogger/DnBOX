@@ -59,3 +59,5 @@ done
 The replay writes its JSON even when the historical 10.809 ms render gate returns exit status 1. Check the full workload, zero guard activations, all tails, the input seed and the raw refills in each result. Recheck each trace with `fixture/replay_clock.py ELF SHIFT_DIR --duration-ms 24000 --coverage-start-ms 1000`. For held notes, stage with `--six-held --s1-owner a` or `--six-held --s1-owner b` and use `fixture/replay.py` with the same native target layout, duration and witness. The held scene’s input is independent of the live panel tape.
 
 The earlier cache-off observer also disabled instruction-cost accounting on core 1. Its 8.167 ms measurement is unsuitable for estimating placement gains. After preserving measured instruction costs on both cores, the cache-off control for the direct build peaked at 12.100 ms with 45 missed refills of 1,995. The normal-cache measurements use the pinned strict runner.
+
+The [direct-DMA continuation](direct/README.md) restores the witness source and records no-queue comparisons.

@@ -1,0 +1,42 @@
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -136,7 +136,8 @@
+         *(.text.rate)
+         *(.text.drum808_param)
+         *(.text.original_chicago_allocator_acquire)
+-        *(.text.put.1296)
++        *(.text.s1_front_hot_put .text.put.1296)
++        *(.text.s1u_rvb_committed_only)
+         *(.text.brk_midi_drain)
+         *(.text.set_pot)
+         *(.text.original_chicago_allocator_reset_lists)
+--- a/firmware/src/dsp/s1c/s1c_front.c
++++ b/firmware/src/dsp/s1c/s1c_front.c
+@@ -2,6 +2,7 @@
+ /* Helper laws follow AudioKit Synth One's S1Rate / setSynthParameter (MIT, AudioKit
+  * contributors); this is an independent C rewrite for the compact engine. */
+ #include "s1c_front.h"
++#include "../../../hal/fm_mac.h"
+ #include "s1c_tables.inc"
+ static float dict_f(uint8_t i) { union { uint32_t u; float f; } v; v.u = s1c_dict[i]; return v.f; }
+ #define MINV(id) dict_f(s1c_imin[id])
+@@ -31,7 +32,18 @@
+     float lo = MINV(id), hi = MAXV(id);
+     return x < lo ? lo : x > hi ? hi : x;
+ }
+-static void put(s1c *s, unsigned id, float x) { s1c_set(s, id, s1c_front_clamp(id, x)); }
++#if DNBOX_DIAG_S1_ROOM_COMMITTED && defined(__PI32V2__)
++/* Keep the leased callers' target stable when LTO renumbers locals. */
++__attribute__((section(".text.s1_front_hot_put")))
++#endif
++static void put(s1c *s, unsigned id, float x)
++{
++#if DNBOX_DIAG_S1_ROOM_COMMITTED
++    FM1_XIP_ENTRY(s1c_set)(s, id, s1c_front_clamp(id, x));
++#else
++    s1c_set(s, id, s1c_front_clamp(id, x));
++#endif
++}
+ static float nearest_frequency(float x, float bpm, float lo, float hi)
+ {
+     float best = 1.f / rate_time(bpm, 0), diff = 1e9f;
