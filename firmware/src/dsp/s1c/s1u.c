@@ -46,6 +46,9 @@ float s1u_env_step(s1u_env *e, float gate, float atk, float dec, float sus, floa
 
 /* ---- table sine ---- */
 #if DNBOX_DIAG_PREPARED_LEAVES
+#if defined(__PI32V2__) && DNBOX_DIAG_RAM_SINE
+__attribute__((section(".data.s1u_sin_table")))
+#endif
 const float s1u_sin_table[257] = {
 #else
 static const float sin_t256[257] = {

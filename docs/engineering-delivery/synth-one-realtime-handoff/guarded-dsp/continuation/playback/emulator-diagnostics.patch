@@ -1,0 +1,117 @@
+--- a/crates/fm1-live/src/main.rs
++++ b/crates/fm1-live/src/main.rs
+@@ -294,7 +294,9 @@
+         soc.lcd_timed = fm1_soc::lcd_timed_from_env();
+         if strict {
+             soc.loop_skip.enabled = false;
+-            soc.xip_cache = Some(fm1_soc::XipCache::default());
++            if std::env::var_os("DNBOX_IDEAL_XIP").is_none() {
++                soc.xip_cache = Some(fm1_soc::XipCache::default());
++            }
+         }
+         soc.periph.skip_idle = true;
+         soc.flaky_core1 = o.flaky_core1.map(|rate| fm1_soc::flaky::FlakyCore1::new(rate, o.seed.unwrap_or(1)));
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -33,13 +33,24 @@
+     windows: Vec<(u64, u64)>,
+     core1_service: u64,
+     xip_service: [u64; 2],
++    census: Option<(String, [Vec<u32>; 2])>,
++    miss: Option<(String, [Vec<u32>; 2])>,
++    last_pc: [u32; 2],
++    miss_targets: std::collections::HashMap<(bool, u32, u32), u32>,
+ }
+ impl TimingWatch {
+     fn env() -> Option<Self> {
+         let path = std::env::var_os("DNBOX_TIMING_MAP")?;
+         let map = std::fs::read_to_string(path).unwrap();
+         let mut watch = Self { pc: Vec::new(), stores: Vec::new(), windows: Vec::new(),
+-                               core1_service: 0, xip_service: [0; 2] };
++                               core1_service: 0, xip_service: [0; 2],
++            census: std::env::var("DNBOX_CENSUS").ok().map(|path|
++                (path, [vec![0; 0x240000], vec![0; 0x240000]])),
++            miss: std::env::var("DNBOX_MISS").ok().map(|path|
++                (path, [vec![0; 0x240000], vec![0; 0x240000]])),
++            last_pc: [0; 2],
++            miss_targets: Default::default(),
++        };
+         for line in map.lines().filter(|line| !line.is_empty() && !line.starts_with('#')) {
+             let fields: Vec<_> = line.split_whitespace().collect();
+             match fields[0] {
+@@ -63,6 +74,25 @@
+         let c1 = self.core1_service + self.xip_service[1];
+         eprintln!("{kind} {now} {} {addr:08x} {value} {c1} {} {}",
+                   u8::from(core), self.xip_service[0], self.xip_service[1]);
++    }
++}
++impl Drop for TimingWatch {
++    fn drop(&mut self) {
++        use std::io::Write;
++        for (path, counts) in [self.census.as_ref(), self.miss.as_ref()].into_iter().flatten() {
++            let mut w = std::io::BufWriter::new(std::fs::File::create(path).unwrap());
++            for (core, counts) in counts.iter().enumerate() {
++                for (i, &count) in counts.iter().enumerate().filter(|(_, n)| **n != 0) {
++                    writeln!(w, "{core} {:08x} {count}", 0x01c0_0000 + 2*i).unwrap();
++                }
++            }
++        }
++        if let Some((path, _)) = &self.miss {
++            let mut w = std::io::BufWriter::new(std::fs::File::create(format!("{path}.lines")).unwrap());
++            for (&(peer, pc, target), &count) in &self.miss_targets {
++                writeln!(w, "{} {pc:08x} {target:08x} {count}", u8::from(peer)).unwrap();
++            }
++        }
+     }
+ }
+ pub mod dnbox_observer;
+@@ -943,6 +973,12 @@
+     #[cold]
+     fn miss_note(&mut self, addr: u32) {
+         let core = self.core1_charging as u64;
++        if let Some(w) = self.dnbox_timing_watch.as_mut() {
++            if w.miss.is_some() && w.active(self.periph.cycles) {
++                let pc = w.last_pc[core as usize];
++                *w.miss_targets.entry((core != 0, pc, addr & !63)).or_default() += 1;
++            }
++        }
+         if let Some(h) = self.miss_hist.as_mut() {
+             *h.entry(core << 32 | (addr & !63) as u64).or_insert(0) += 1;
+         }
+@@ -952,7 +988,16 @@
+     #[inline(always)]
+     fn xip_charge(&mut self, t: u64) {
+         if let Some(watch) = self.dnbox_timing_watch.as_mut() {
+-            watch.xip_service[self.core1_charging as usize] += t;
++            let core = self.core1_charging as usize;
++            watch.xip_service[core] += t;
++            if watch.active(self.periph.cycles) {
++                if let Some((_, counts)) = &mut watch.miss {
++                    let i = (watch.last_pc[core].wrapping_sub(0x01c0_0000) >> 1) as usize;
++                    if let Some(count) = counts[core].get_mut(i) {
++                        *count += (t / XipCache::MISS_TICKS) as u32;
++                    }
++                }
++            }
+         }
+         if self.core1_charging {
+             self.core1_ticks += t;
+@@ -1296,8 +1341,17 @@
+
+     #[inline(always)]
+     fn fetch_cost(&mut self, pc: u32) {
+-        if let Some(watch) = &self.dnbox_timing_watch {
++        if let Some(watch) = &mut self.dnbox_timing_watch {
+             let now = self.periph.cycles;
++            watch.last_pc[self.core1_charging as usize] = pc;
++            if watch.active(now) {
++                if let Some((_, counts)) = &mut watch.census {
++                    let i = (pc.wrapping_sub(0x01c0_0000) >> 1) as usize;
++                    if let Some(count) = counts[self.core1_charging as usize].get_mut(i) {
++                        *count += 1;
++                    }
++                }
++            }
+             if watch.active(now) && watch.pc.binary_search(&pc).is_ok() {
+                 watch.log("pc", now, self.core1_charging, pc, 0);
+             }
