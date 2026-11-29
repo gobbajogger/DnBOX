@@ -126,18 +126,42 @@ float s1u_hp2(float *z, float x, float a1, float a4, float a5)
 }
 
 /* ---- compressor ---- */
+#if DNBOX_DIAG_COMP_DB_BOUND && defined(X0X_HOST)
+unsigned s1u_comp_bound_count;
+#endif
 void s1u_comp_coef(s1u_cc *k, float ratio, float thr, float atk, float rel, float sr)
 {
     k->s1 = atk > 0.0f ? expf(-2.0f / (sr * atk)) : 0.0f; k->s3 = atk > 0.0f ? expf(-1.0f / (sr * atk)) : 0.0f;
     k->s4 = rel > 0.0f ? expf(-1.0f / (sr * rel)) : 0.0f; k->s2 = (1.0f - k->s1) * (1.0f / ratio - 1.0f);
     k->thr = thr;
+#if DNBOX_DIAG_COMP_DB_BOUND
+    k->below = 0.0f;
+#ifdef S1C_FASTMATH
+    if (thr >= -120.0f && thr <= 120.0f) {
+        int exponent = (int)(thr / 6.02059991f);
+        if (6.02059991f * (float)exponent > thr) --exponent;
+        /* For inputs at most 2^exponent, fm_log2f cannot exceed exponent.
+         * Below the power-of-two endpoint its normalized correction is < 1,
+         * or nonpositive when normalization increments the exponent. */
+        union { uint32_t bits; float value; } bound = {(uint32_t)(127 + exponent) << 23};
+        k->below = bound.value;
+    }
+#endif
+#endif
 }
 float s1u_comp(float *st, float x, const s1u_cc *k, int upd)
 {
     float ax = fabsf(x), a = st[0] > ax ? k->s4 : k->s3;
     st[0] = fm_mac_add(st[0] * a, 1.0f - a, ax);
     if (upd) {
+#if DNBOX_DIAG_COMP_DB_BOUND
+#ifdef X0X_HOST
+        if (st[0] > 0.0f && st[0] <= k->below) ++s1u_comp_bound_count;
+#endif
+        float over = st[0] > k->below ? 6.02059991f * log2f(st[0]) - k->thr : 0.0f;
+#else
         float over = st[0] > 0.0f ? 6.02059991f * log2f(st[0]) - k->thr : 0.0f;
+#endif
         st[2] = over > 0.0f ? over : 0.0f;
         st[3] = st[1] != 0.0f ? exp2f(0.166096405f * st[1]) : 1.0f;
     }

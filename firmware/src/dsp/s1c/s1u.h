@@ -54,7 +54,12 @@ static inline __attribute__((always_inline)) float s1u_ladder_inline(float *h, f
 float s1u_hp2(float *z /* [2] */, float x, float a1, float a4, float a5);  /* biquad high-pass core */
 
 /* ---- compressor: per-block coefficients, per-sample run; upd: refresh the gain law (every 4th sample) ---- */
-typedef struct { float s1, s2, s3, s4, thr; } s1u_cc;
+typedef struct {
+    float s1, s2, s3, s4, thr;
+#if DNBOX_DIAG_COMP_DB_BOUND
+    float below;
+#endif
+} s1u_cc;
 void s1u_comp_coef(s1u_cc *k, float ratio, float thr_db, float atk_s, float rel_s, float sr);
 float s1u_comp(float *st /* [4] */, float x, const s1u_cc *k, int upd);
 
