@@ -14,6 +14,8 @@ The pinned native toolchain and original controller packages reproduced the arch
 | Elite live, mixer scans and closed sends | 15.038 | 230 |
 | Elite live, 909 tom partials | 15.365 | 230 |
 | Elite live, mixer plus opt-in PI32 MAC experiment | 14.971 | 224 |
+| Combined source, Elite live | 15.569 | 227 |
+| Combined source, Pro live | 15.658 | 227 |
 
 The mixer host comparison matched 50 output and state files across 17 scenarios. The 909 host comparison matched four buses and full kit state across two 23,280-block passes. The Synth One coefficient-cache comparison matched 10,786,292 bytes and passed the live delay edit suite. The physical test hosts were offline.
 
@@ -25,4 +27,4 @@ python3 "$d/build-diagnostic.py" elite --flags "$d/continuation/checkpoint-flags
 python3 "$d/build-diagnostic.py" pro --flags "$d/continuation/checkpoint-flags.txt" --settings "$d/continuation/five-settings.json"
 ```
 
-The larger protected SRAM and hardware EQ trials are in progress. Finish the combined held, live, and sustained tests against the raw DMA witness before considering the timing gate met.
+The larger protected SRAM and hardware EQ trials are in progress. The combined eight-second live trials still miss the deadline. The combined held and sustained measurements are pending.
