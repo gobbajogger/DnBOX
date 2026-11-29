@@ -2445,6 +2445,12 @@ static uint8_t eng_brk_mark;                           /* brk_midi_count before 
  * is visible. No added audio latency; the sums are the same bits. */
 static uint8_t eng_808_split;
 static volatile uint8_t eng_808_body;                  /* 1: BD+SD is in left808/right808 */
+#if DNBOX_DIAG_PRENOTE_TOMS
+_Static_assert(DNBOX_DIAG_PRENOTE_TOMS >= 1 && DNBOX_DIAG_PRENOTE_TOMS <= 3,
+    "the reverse 808 prefix may add up to three toms");
+static uint16_t eng_808_reverse_prefix;
+volatile uint32_t eng_pre_note_tom_prefix_frames;
+#endif
 static float eng_vol;                                  /* this callback's master volume (render_sub may master) */
 static uint8_t eng_master_done;                        /* 1: this stretch ran the master */
 static uint8_t eng_do_master;                          /* pipeline this stretch */
@@ -2520,11 +2526,16 @@ static void d808_body_run(void)
 {
     uint32_t arg = eng_job_arg, n = arg & 0xFFu ? arg & 0xFFu : 256u, i;
     uint32_t offset = (arg >> 20) & 0xFFu;
+    uint32_t lanes = D8_LANES_BODY;
+#if DNBOX_DIAG_PRENOTE_TOMS
+    if (eng_808_split == 2u)
+        lanes = eng_808_reverse_prefix;
+#endif
     float *left808 = t0 + offset, *right808 = tr + offset;
     for (i = 0; i < n; i++)
         left808[i] = right808[i] = t1[i] = t2[i] = 0.0f;
     drum808_render_st_lanes(&d808, left808, right808, t1, t2, (int)n,
-                            (uint16_t)(arg >> 9 & 0x7FFu), D8_LANES_BODY);
+                            (uint16_t)(arg >> 9 & 0x7FFu), lanes);
     eng_sync();
     eng_808_body = 1;
     eng_sync();
@@ -2713,8 +2724,13 @@ static int run_job(int j, int core)
                  * touch any 808 state until core 0 has published the prefix. */
                 if (body_wait(core))
                     return 0;
+#if DNBOX_DIAG_PRENOTE_TOMS
+                uint32_t lanes = D8_LANES_ALL ^ eng_808_reverse_prefix;
+#else
+                uint32_t lanes = D8_LANES_MID | D8_LANES_METAL;
+#endif
                 drum808_render_st_lanes(&d808, left808, right808, t1, t2, (int)n,
-                    (uint16_t)(arg >> 9 & 0x7FFu), D8_LANES_MID | D8_LANES_METAL);
+                    (uint16_t)(arg >> 9 & 0x7FFu), lanes);
                 bfx_shape(PART_808, left808, right808, t1, t2, 4, (int)n);
             } else if (eng_808_split) {
                 /* If A renders on core 1, its mix must finish before that core
@@ -3064,6 +3080,14 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
     if (m == ((1u << JB_909) | (1u << JB_808)))
         eng_808_split = 2u;  /* the planner put two active kits on core 1 */
 #endif
+#if DNBOX_DIAG_PRENOTE_TOMS
+    /* Publish one contiguous prefix for both cores before either renders it.
+     * Core 0 has spare time for the toms only with A and its arp idle. */
+    eng_808_reverse_prefix = D8_LANES_BODY;
+    if (eng_808_split == 2u && original_runtime_s1_early_ok(&original_bass[0]) &&
+        !original_runtime_owned(&original_bass[0]) && !engine_bass_preset_pending(0))
+        eng_808_reverse_prefix = D8_LANES_BODY | (((1u << DNBOX_DIAG_PRENOTE_TOMS) - 1u) << 2);
+#endif
     eng_808_body = (uint8_t)!eng_808_split;
     eng_sync();
     if (m && !plat_cpu2_run(core2_jobs, 0u)) {
@@ -3072,6 +3096,10 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
         eng_808_body = 1;
     }
     if (eng_808_split == 2u) {
+#if DNBOX_DIAG_PRENOTE_TOMS
+        if (eng_808_reverse_prefix != D8_LANES_BODY)
+            eng_pre_note_tom_prefix_frames += n;
+#endif
         d808_body_run();
 #if X0X_S1C && DNBOX_S1_WORK_SPLIT && DNBOX_DIAG_HELD_CHICAGO_FIRST && !defined(X0X_HOST)
         held_chicago_first(n);
