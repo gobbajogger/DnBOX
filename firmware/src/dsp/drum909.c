@@ -18,7 +18,7 @@
 #if DNBOX_DIAG_D9_STEADY_SYNTH
 #include "../../hal/fm_mac.h"
 #endif
-#if X0X_D9_IMA_PRECOMPUTE
+#if X0X_D9_IMA_PRECOMPUTE || X0X_TANH_BOOT_RESTORE
 #include "../app/plat.h"
 #endif
 #include "../x0x_cold.h"          /* X0X_COLD: init/set/get are boot/UI/MIDI — not d9_render */
@@ -513,8 +513,46 @@ static inline int32_t d9_ima_decode(const uint8_t *data, uint32_t i, int32_t *pr
 #define d9_ima_decode ima_decode
 #endif
 
+#if X0X_TANH_BOOT_RESTORE
+/* Once before audio and Core 1. Project reset never rewrites the live LUT. */
+float x0x_tanh_raw[X0X_TANH_N + 2] X0X_POOL;
+static uint8_t d9_tanh_ready;
+static X0X_COLD int d9_tanh_decode(const uint8_t *p, const uint8_t *end, float *out)
+{
+    uint32_t v = 0, d = 0, a = 0, check = 5381u;
+    for (unsigned i = 0; i < X0X_TANH_N + 2; ++i) {
+        unsigned shift = 0, b;
+        uint32_t z = 0;
+        do {
+            if (p == end) return 0;
+            b = *p++;
+            if (shift == 28 && b > 15) return 0;
+            z |= (uint32_t)(b & 127u) << shift;
+            shift += 7;
+        } while (b & 128u);
+        a += (z >> 1) ^ (0u - (z & 1u));
+        d += a;
+        const uint32_t next = v + d;
+        if (next < v || next > 0x3f800000u) return 0;
+        v = next;
+        check = (check * 33u) ^ v;
+        const fm_bits_t q = {.u = v};
+        out[i] = q.f;
+    }
+    return p == end && check == X0X_TANH_BOOT_TAG;
+}
+#endif
+
 X0X_COLD void drum909_init(drum909_t *d)
 {
+#if X0X_TANH_BOOT_RESTORE
+    if (!d9_tanh_ready) {
+        if (!d9_tanh_decode(x0x_tanh_uleb3, x0x_tanh_uleb3 + sizeof x0x_tanh_uleb3, x0x_tanh_raw))
+            for (unsigned i = 0; i < X0X_TANH_N + 2; ++i)
+                x0x_tanh_raw[i] = 0.0f; /* Malformed immutable image, bounded silent nonlinearity. */
+        d9_tanh_ready = 1;
+    }
+#endif
 #if X0X_D9_IMA_PRECOMPUTE
     d9_init_ima_transitions();
 #endif
