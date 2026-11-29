@@ -1,0 +1,33 @@
+--- a/firmware/src/app/main_fm1.c
++++ b/firmware/src/app/main_fm1.c
+@@ -16,6 +16,9 @@
+  * Twice the half averages a heavy step over twice the time, for one more half of latency. */
+ #define HALF_FRAMES 512u                    /* I2S half buffer: 11.6 ms at 44.1 kHz */
+ #define HALF_WORDS (HALF_FRAMES * 2u)
++/* TIMER4 timestamps resolve whole ticks. Round down to catch an interval
++ * spanning a whole half even when its measured duration lost a fractional tick. */
++#define ALNK_HALF_TICKS ((uint32_t)(HALF_FRAMES * 1000000ull * FM1_TICKS_PER_US / FS))
+ #define REND_FRAMES 256u                    /* engine_render's most per call */
+ #if FELUCCA_UAC
+ _Static_assert(REND_FRAMES == UA_HALF, "usb.c sizes the USB audio ring band for this block");
+@@ -102,14 +105,18 @@
+     uint8_t p = fm1_audio_pending();
+     fm1_audio_ack_aux(p);
+     if (p & FM1_AUDIO_HALF) {
++        uint32_t start = fm1_ticks();
+         uint32_t half = fm1_audio_free_half();
+         render_block(&abuf[half * HALF_WORDS]);
+         fm1_audio_ack_half();
+-        if (fm1_audio_free_half() != half) {
++        uint32_t final_half = fm1_audio_free_half();
++        /* An even number of DMA transitions restores the initial half bit.
++         * Count each late service once, including time spent servicing nested IRQs. */
++        if (final_half != half || (uint32_t)(fm1_ticks() - start) >= ALNK_HALF_TICKS) {
+ #if X0X_DEBUG
+             x0x_worst.late_in++;
+ #endif
+-            x0x_dbg.late++;                         /* the DMA moved on while we rendered */
++            x0x_dbg.late++;
+             audio_xruns++;
+         }
+     }

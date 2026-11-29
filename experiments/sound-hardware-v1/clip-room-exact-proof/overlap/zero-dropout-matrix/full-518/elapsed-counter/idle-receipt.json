@@ -1,0 +1,18 @@
+{
+  "unchanged": {
+    "completed": 615,
+    "peak_us": 10058,
+    "late": 0,
+    "in_render": 1,
+    "dma_edges": 616,
+    "nonzero_pcm": false
+  },
+  "timer": {
+    "completed": 615,
+    "peak_us": 10066,
+    "late": 0,
+    "in_render": 1,
+    "dma_edges": 616,
+    "nonzero_pcm": false
+  }
+}

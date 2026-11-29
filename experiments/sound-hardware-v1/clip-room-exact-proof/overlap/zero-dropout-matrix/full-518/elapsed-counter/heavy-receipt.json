@@ -1,0 +1,32 @@
+{
+  "edge_timestamps_equal": false,
+  "parity_and_elapsed": {
+    "aligned_repeats_max": 175,
+    "aligned_repeats_min": 0,
+    "completed_services": 439,
+    "dma_edges": 616,
+    "edge_minus_completion": 177,
+    "late_services": 175,
+    "pcm_sha256": "0727c23264a187d022e3c6367297b899eec9834f2ff3fba71dad78757f28ed3c",
+    "peak_us": 21335,
+    "repeated_frames": 89600,
+    "repeated_spans": 175,
+    "trace_noninterference": true
+  },
+  "parity_only": {
+    "aligned_repeats_max": 174,
+    "aligned_repeats_min": 0,
+    "completed_services": 441,
+    "dma_edges": 616,
+    "edge_minus_completion": 175,
+    "late_services": 175,
+    "pcm_sha256": "f5615c4324cf06e5d837628b9da5b13f6687c66158f0c34341d1942f73952d03",
+    "peak_us": 21397,
+    "repeated_frames": 89088,
+    "repeated_spans": 174,
+    "trace_noninterference": true
+  },
+  "pcm_equal": false,
+  "per_bank_write_coverage": false,
+  "release_gate_pass": false
+}

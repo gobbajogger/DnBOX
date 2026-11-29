@@ -1,0 +1,1 @@
+PASS actual IRQ: 0/1/2/3 DMA transitions, delayed entry, one count per service, threshold, ack time, TIMER4 wrap, aux-only IRQ
