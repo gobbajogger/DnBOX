@@ -572,11 +572,6 @@ coefficients_ready: ;
 /* ---- FX ---- */
 typedef s1u_cc s1c_cc;
 #define comp_coef s1u_comp_coef
-#if S1C_FAST
-#define comp(st, x, k) s1u_comp(st, x, k, cu)   /* gain law at quarter rate */
-#else
-#define comp(st, x, k) s1u_comp(st, x, k, 1)
-#endif
 #if !S1C_BUSFX
 #ifdef S1C_OPT_A
 #ifndef S1C_DLB
@@ -700,6 +695,8 @@ static float xl_read(const s1c_dline *d, float del)
         if (pos < 0.0f) pos += (float)len;
     }
     int i = (int)pos; float f = pos - (float)i;
+    /* Adding len to a tiny negative position can round up to len. */
+    if (i == len) i = 0;
     int j = i + 1 == len ? 0 : i + 1;
     const uint16_t *b = (const uint16_t *)d->buf;
     return h16_get(b[i]) * (1.0f - f) + h16_get(b[j]) * f;
@@ -1060,7 +1057,6 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 #endif
     for (f = 0; f < n; f++) {
 #if S1C_FAST
-        int cu = (f & 3) == 0;
 #if S1C_CSM
 #if S1C_NO_SEQ
         for (i = 0; i < nmoving; ++i) {
@@ -1168,6 +1164,12 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
             }
             continue;
         }
+#endif
+        /* All three stereo compressors use the same gain-refresh phase. */
+#if S1C_FAST
+        s1u_comp_pair *const compress = (f & 3) == 0 ? s1u_comp_refresh : s1u_comp_advance;
+#else
+        s1u_comp_pair *const compress = s1u_comp_refresh;
 #endif
         /* bitcrush (sample-and-hold), tremolo */
 #if S1C_FAST
@@ -1382,7 +1384,8 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         float hl = buthp(s->hp_y[0], mL, P(RVHP), s->sr) * 2.0f, hr = buthp(s->hp_y[1], mR, P(RVHP), s->sr) * 2.0f;
 #endif
 #if !S1C_NO_RVCOMP
-        hl = comp(s->cmp[1][0], hl, &cr) * P(CRG); hr = comp(s->cmp[1][1], hr, &cr) * P(CRG);
+        compress(s->cmp[1], &hl, &hr, &cr);
+        hl *= P(CRG); hr *= P(CRG);
 #endif
         float wl, wr;
 #if S1C_RVB
@@ -1415,7 +1418,8 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
           wl += g * bq_run(&s->hr, s->zrs[0], hfr_noise(s)); wr += g * bq_run(&s->hr, s->zrs[1], hfr_noise(s)); }
 #endif
 #if !S1C_NO_RVCOMP
-        wl = comp(s->cmp[2][0], wl, &cw) * P(CWG); wr = comp(s->cmp[2][1], wr, &cw) * P(CWG);
+        compress(s->cmp[2], &wl, &wr, &cw);
+        wl *= P(CWG); wr *= P(CWG);
 #endif
         float rm = P(RVMIX) * P(RVON) * lfo10(s, P(LRVMIX));
         L = ((1.0f - rm) * mL + rm * wl) * 2.0f * P(MVOL);
@@ -1426,7 +1430,8 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         s->send_rev = P(RVMIX) * P(RVON) * lfo10(s, P(LRVMIX));
         L *= 2.0f * P(MVOL); R *= 2.0f * P(MVOL);
 #endif
-        L = comp(s->cmp[0][0], L, &cm) * P(CMG); R = comp(s->cmp[0][1], R, &cm) * P(CMG);
+        compress(s->cmp[0], &L, &R, &cm);
+        L *= P(CMG); R *= P(CMG);
         /* widen: the right channel through three allpasses, crossfaded */
 #if WAP_L0
         R = s1u_widen_run(&s->wid, R, P(WIDEN));

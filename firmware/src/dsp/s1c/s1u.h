@@ -30,6 +30,8 @@ float s1u_hp2(float *z /* [2] */, float x, float a1, float a4, float a5);  /* bi
 typedef struct { float s1, s2, s3, s4, thr; int immediate; } s1u_cc;
 void s1u_comp_coef(s1u_cc *k, float ratio, float thr_db, float atk_s, float rel_s, float sr);
 float s1u_comp(float *st /* [4] */, float x, const s1u_cc *k, int upd);
+typedef void s1u_comp_pair(float state[2][4], float *left, float *right, const s1u_cc *k);
+s1u_comp_pair s1u_comp_refresh, s1u_comp_advance;
 
 /* ---- phaser: four notch allpasses with feedback, notch sweep 100..800 Hz, stereo LFO (sin/cos) ---- */
 typedef struct { float ph, rec[2][4][3], out[2]; } s1u_phaser;

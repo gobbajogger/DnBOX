@@ -135,7 +135,7 @@ void s1u_comp_coef(s1u_cc *k, float ratio, float thr, float atk, float rel, floa
     k->thr = thr;
     k->immediate = ratio == 1.0f && atk <= 0.0f && rel <= 0.0f && thr >= 0.0f;
 }
-float s1u_comp(float *st, float x, const s1u_cc *k, int upd)
+static inline __attribute__((always_inline)) float comp_sample(float *st, float x, const s1u_cc *k, int upd)
 {
     const float ax = fabsf(x);
     /* With instantaneous attack/release and unity ratio, all four poles
@@ -157,6 +157,30 @@ float s1u_comp(float *st, float x, const s1u_cc *k, int upd)
     }
     st[1] = k->s1 * st[1] + k->s2 * st[2];
     return x * st[3];
+}
+
+float s1u_comp(float *st, float x, const s1u_cc *k, int upd)
+{
+    return comp_sample(st, x, k, upd);
+}
+
+static inline __attribute__((always_inline)) void comp_pair(float st[2][4], float *l, float *r,
+                                                            const s1u_cc *k, int update)
+{
+    for (unsigned ch = 0; ch < 2; ++ch) {
+        float *out = ch == 0 ? l : r;
+        *out = comp_sample(st[ch], *out, k, update);
+    }
+}
+
+void s1u_comp_refresh(float st[2][4], float *l, float *r, const s1u_cc *k)
+{
+    comp_pair(st, l, r, k, 1);
+}
+
+void s1u_comp_advance(float st[2][4], float *l, float *r, const s1u_cc *k)
+{
+    comp_pair(st, l, r, k, 0);
 }
 
 #ifndef S1C_PHASE_SEPARATE
