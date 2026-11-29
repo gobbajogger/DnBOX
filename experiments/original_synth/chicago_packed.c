@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "chicago_packed.h"
+#include "binary32_math.h"
 #if defined(X0X_CHICAGO_FAST32) && X0X_CHICAGO_FAST32
 #include "p_a.h"
 #include "p_e.h"
@@ -114,5 +115,5 @@ int original_chicago_packed_lookup(const void *context,uint32_t index,float *a,f
 #endif
   last_index=UINT32_MAX;last_a=ab;last_e=eb;last_index=index;
  }
- memcpy(a,&ab,4);memcpy(e,&eb,4);return 1;
+ *a=original_math_float(ab);*e=original_math_float(eb);return 1;
 }

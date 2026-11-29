@@ -12,7 +12,7 @@ def build_check(symbols):
     return errors, out.getvalue()
 
 def symbols(raw):
-    return f'02000000 T _start\n01c08000 B _bss_end\n01c20000 B _pool_start\n{0x1c74000-raw:08x} B _pool_end\n'
+    return f'02000000 T _start\n01c08000 B _data_start\n01c08000 B _bss_end\n01c20000 B _pool_start\n{0x1c74000-raw:08x} B _pool_end\n'
 
 def gate_functions():
     s = (ROOT/'tools/dnbox-gate.sh').read_text()
@@ -21,6 +21,13 @@ def gate_functions():
     return parser + budget
 
 class PoolBudget(unittest.TestCase):
+    def test_ram_capacity_tracks_linked_origin(self):
+        valid = symbols(8704).replace('01c08000 B _data_start', '01c0d4c0 B _data_start')
+        valid = valid.replace('01c08000 B _bss_end', '01c24fc0 B _bss_end')
+        valid = valid.replace('01c20000 B _pool_start', '01c24fc0 B _pool_start')
+        self.assertFalse(build_check(valid)[0])
+        self.assertIn('RAM region overflow', build_check(valid.replace('01c24fc0 B _bss_end', '01c24fc4 B _bss_end'))[0])
+
     def test_reserve_boundaries(self):
         for raw, margin in [(8191,-1),(8192,0),(8364,172),(8703,511),(8704,512),(8984,792)]:
             with self.subTest(raw=raw):

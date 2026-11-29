@@ -762,7 +762,7 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
     if (s->prepared_voice.active) {
 #if DNBOX_DIAG_LOWCUT_KERNEL
         if (s->prepared_voice.active != 2 || v->kc <= 1 || v->fold_stage != v->stage || v->folded_pole <= 0.0f)
-            return voice_run_prepared_edge(s, v);
+            return FM1_RENDER_ENTRY(voice_run_prepared_edge)(s, v);
 #endif
 #ifdef __PI32V2__
         extern uintptr_t s1_hot_delta;
@@ -782,9 +782,9 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
 typedef s1u_cc s1c_cc;
 #define comp_coef s1u_comp_coef
 #if S1C_FAST
-#define comp(st, x, k) s1u_comp(st, x, k, cu)   /* gain law at quarter rate */
+#define comp(st, x, k) FM1_RENDER_ENTRY(s1u_comp)(st, x, k, cu)   /* gain law at quarter rate */
 #else
-#define comp(st, x, k) s1u_comp(st, x, k, 1)
+#define comp(st, x, k) FM1_RENDER_ENTRY(s1u_comp)(st, x, k, 1)
 #endif
 #if !S1C_BUSFX
 #ifdef S1C_OPT_A
@@ -1466,8 +1466,8 @@ static inline uint32_t noise_skip(uint32_t seed, s1c_noise_jump jump)
 static inline void split_lfo_tick(const s1c *s, s1u_lfo *lfo, float l1_step, float l2_step)
 {
     float lc2 = s->lfo_c2;
-    s1u_lfo_tick(&lfo[0], l1_step, (int)P(L1I), P(L1A), lc2);
-    s1u_lfo_tick(&lfo[1], l2_step, (int)P(L2I), P(L2A), lc2);
+    FM1_RENDER_ENTRY(s1u_lfo_tick)(&lfo[0], l1_step, (int)P(L1I), P(L1A), lc2);
+    FM1_RENDER_ENTRY(s1u_lfo_tick)(&lfo[1], l2_step, (int)P(L2I), P(L2A), lc2);
 }
 #if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
 static inline __attribute__((always_inline)) void copy_lfo_pair(s1u_lfo dst[2], const s1u_lfo src[2])
@@ -1711,8 +1711,8 @@ static X0X_COLD __attribute__((noinline)) void silent_advance(s1c *s, float *lef
         float gh = P(GLIDE);
         if (gh != s->glide_h) { s->glide_h = gh; s->glide_c2 = gh > 0.0f ? powf(0.5f, 1.0f / (s->sr * gh)) : 0.0f; }
         s->monos = fm_mac_add((1.0f - s->glide_c2) * s->monof, s->glide_c2, s->monos);
-        s1u_lfo_tick(&s->lfo[0], l1_step, (int)P(L1I), P(L1A), s->lfo_c2);
-        s1u_lfo_tick(&s->lfo[1], l2_step, (int)P(L2I), P(L2A), s->lfo_c2);
+        FM1_RENDER_ENTRY(s1u_lfo_tick)(&s->lfo[0], l1_step, (int)P(L1I), P(L1A), s->lfo_c2);
+        FM1_RENDER_ENTRY(s1u_lfo_tick)(&s->lfo[1], l2_step, (int)P(L2I), P(L2A), s->lfo_c2);
         if ((f & 7) == 0) {
             float bsr = log2f(P(BCSR)) + 4.0f * lfo01(s, P(LBC));
             s1u_crush_clock(&s->crush, clampf(exp2f(bsr), 2048.0f, 48000.0f), s->sr);
@@ -1988,8 +1988,8 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         else
 #endif
         {
-            s1u_lfo_tick(&s->lfo[0], l1_step, (int)P(L1I), P(L1A), lc2);
-            s1u_lfo_tick(&s->lfo[1], l2_step, (int)P(L2I), P(L2A), lc2);
+            FM1_RENDER_ENTRY(s1u_lfo_tick)(&s->lfo[0], l1_step, (int)P(L1I), P(L1A), lc2);
+            FM1_RENDER_ENTRY(s1u_lfo_tick)(&s->lfo[1], l2_step, (int)P(L2I), P(L2A), lc2);
         }
 #if !S1C_NO_SEQ
         sequencer(s);
@@ -2366,7 +2366,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 #endif
 #if !S1C_NO_RVCOMP
 #if DNBOX_DIAG_COMP_STEREO && S1C_FAST && !DNBOX_S1_ROOM_MONO_INPUT
-        s1u_comp_st(s->cmp[1], &hl, &hr, &cr, cu);
+        FM1_RENDER_ENTRY(s1u_comp_st)(s->cmp[1], &hl, &hr, &cr, cu);
         hl *= P(CRG); hr *= P(CRG);
 #else
         hl = comp(s->cmp[1][0], hl, &cr) * P(CRG);
@@ -2410,7 +2410,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 #endif
 #if !S1C_NO_RVCOMP
 #if DNBOX_DIAG_COMP_STEREO && S1C_FAST
-        s1u_comp_st(s->cmp[2], &wl, &wr, &cw, cu);
+        FM1_RENDER_ENTRY(s1u_comp_st)(s->cmp[2], &wl, &wr, &cw, cu);
         wl *= P(CWG); wr *= P(CWG);
 #else
         wl = comp(s->cmp[2][0], wl, &cw) * P(CWG); wr = comp(s->cmp[2][1], wr, &cw) * P(CWG);
@@ -2426,7 +2426,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         L *= 2.0f * P(MVOL); R *= 2.0f * P(MVOL);
 #endif
 #if DNBOX_DIAG_COMP_STEREO && S1C_FAST
-        s1u_comp_st(s->cmp[0], &L, &R, &cm, cu);
+        FM1_RENDER_ENTRY(s1u_comp_st)(s->cmp[0], &L, &R, &cm, cu);
         L *= P(CMG); R *= P(CMG);
 #else
         L = comp(s->cmp[0][0], L, &cm) * P(CMG); R = comp(s->cmp[0][1], R, &cm) * P(CMG);

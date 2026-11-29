@@ -225,12 +225,20 @@ typedef struct {
 #ifndef S1C_SPLIT_SPAN
 #define S1C_SPLIT_SPAN 128u
 #endif
+#if defined(DNBOX_DIAG_SPLIT_LOWER)
+#undef DNBOX_S1_SPLIT_START
+#define DNBOX_S1_SPLIT_START DNBOX_DIAG_SPLIT_LOWER
+#endif
 #ifndef DNBOX_S1_SPLIT_START
 #define DNBOX_S1_SPLIT_START 3
 #endif
 #define S1C_SPLIT_UPPER (6-DNBOX_S1_SPLIT_START)
 #if DNBOX_S1_COMMIT_TILE
+#if DNBOX_DIAG_SPLIT_LOWER == 1
+#define S1C_COMMIT_N 8u
+#else
 #define S1C_COMMIT_N 16u
+#endif
 typedef struct {
     float term[S1C_COMMIT_N][S1C_SPLIT_UPPER];
     s1c_voice post[S1C_SPLIT_UPPER];

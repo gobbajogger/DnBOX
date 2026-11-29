@@ -63,6 +63,13 @@ enum { FM1_BTN_OCT_DOWN = 4, FM1_BTN_OCT_UP = 5 };
 enum { SMK_BTN_KNOB_BANK = 0, SMK_BTN_FADER_BANK = 1, SMK_BTN_LEFT = 2, SMK_BTN_RIGHT = 3 };   /* (outside the FM-1 panel map) */
 #define FM1_OCT_BOTH (1u << FM1_BTN_OCT_DOWN | 1u << FM1_BTN_OCT_UP)
 
+#if DNBOX_INPUT_STEADY_FRAME
+#define SMK_MATRIX_SETTLE SMK_DEB_RELEASE
+_Static_assert(SMK_MATRIX_SETTLE >= SMK_DEB_PRESS && SMK_MATRIX_SETTLE >= SMK_KEY_REL &&
+               SMK_MATRIX_SETTLE >= 2u, "full key, button and encoder debounce window");
+static uint8_t smk_matrix_frames;
+#endif
+
 /* ---------------------------------------------------------------- tables --- */
 /* 595 word per column: active-low one-hot select (stock table) */
 #define SMK_COLW(c) (~((c) < 8u ? 0x01000000u << (c) : 0x00010000u << ((c) - 8u)))
@@ -309,6 +316,9 @@ static void fm1_input_init(void)
     for (i = 0; i < SMK_NPAD; i++)
         fm1_in.pad_base[i] = 100u;                               /* (stock init) */
     smk_col = 0;
+#if DNBOX_INPUT_STEADY_FRAME
+    smk_matrix_frames = 0;
+#endif
     smk__shift(0);                                               /* the first word: latched on the first tick */
 }
 
@@ -453,10 +463,21 @@ static void smk__leds(void)                        /* the next frame shows the o
 
 static void fm1__frame(void)
 {
-    uint32_t now = fm1_ticks();
-    smk__keys(now);
+#if DNBOX_INPUT_STEADY_FRAME
+    /* A row change restarts the window before this frame. After the complete
+     * window every debounce state is settled while the contacts stay put. */
+    if (smk_matrix_frames < SMK_MATRIX_SETTLE) {
+        smk_matrix_frames++;
+        uint32_t now = fm1_ticks();
+        smk__keys(now);
+        smk__buttons();
+        smk__encoders();
+    }
+#else
+    smk__keys(fm1_ticks());
     smk__buttons();
     smk__encoders();
+#endif
     smk__leds();
     fm1_in.frames++;
 }
@@ -596,6 +617,9 @@ FM1_INLINE void smk__adc_start(uint32_t ch)
 
 /* ------------------------------------------------------------------- tick --- */
 /* one column per call, from the 10 kHz timer ISR (the stock ISR's order, see top) */
+#if DNBOX_INPUT_STEADY_FRAME
+__attribute__((noinline))
+#endif
 static void fm1_input_tick(void)
 {
     static const uint8_t CH[3] = {SMK_ADC_PADA, SMK_ADC_PADB, SMK_ADC_MUXC};
@@ -611,7 +635,12 @@ static void fm1_input_tick(void)
         SMK_ADC_CON = 0;
         smk_adc_slot = 0xFF;
     }
-    fm1_in.raw[col] = (uint8_t)smk__rows();
+    uint8_t rows = (uint8_t)smk__rows();
+#if DNBOX_INPUT_STEADY_FRAME
+    if (rows != fm1_in.raw[col])
+        smk_matrix_frames = 0;
+#endif
+    fm1_in.raw[col] = rows;
     if (col == 0u)                                           /* a new frame: its LED group */
         smk__common(smk_grp);
     smk__latch();                                            /* the word shifted last tick */

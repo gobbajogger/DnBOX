@@ -30,7 +30,6 @@ from pathlib import Path
 APP_XIP = 0x02000120
 APP_CODE_MAX = 0x86EE0           # tools/fm1pkg_make.py APP_CODE_MAX (FL_BLE_LO - 0x4120)
 RAM_LO = 0x01C08000
-RAM_SIZE = 98304                 # tools/build.py check(): ".data+.bss ... of 98304"
 POOL_HI = 0x01C74000             # app.ld: the pool ends at Core 1's stacks
 POOL_RESERVE = 8192
 XDATA_XIP, XDATA_SIZE = 0x020A9000, 0x2000   # fm1_flash_map.h FL_XDATA_LO 0xAD000 via FM1_XIP; app.ld XDATA
@@ -115,7 +114,8 @@ def report(syms, marks, image_bytes=None):
         "pool_capacity": pool_capacity,
         "pool_margin": pool_capacity - pool_used - POOL_RESERVE,
         "ram_used": ram_used,
-        "ram_free": (RAM_SIZE - ram_used) if ram_used is not None else None,
+        "ram_capacity": pool_lo - ram_lo,
+        "ram_free": (pool_lo - bss_end) if bss_end is not None else None,
     }
 
 
@@ -130,10 +130,12 @@ def render(model, table, totals):
     out.append(f"XIP free: {totals['xip_free']} B (min {XIP_MIN})")
     out.append(f"pool margin: {totals['pool_margin']} B (min {POOL_MIN}; pool {totals['pool_used']} of {totals['pool_capacity']}, reserve {POOL_RESERVE})")
     if totals["ram_used"] is not None:
-        out.append(f"ordinary RAM: {totals['ram_used']} of {RAM_SIZE} B, {totals['ram_free']} B free")
+        out.append(f"ordinary RAM: {totals['ram_used']} of {totals['ram_capacity']} B, {totals['ram_free']} B free")
     if totals.get("xdata_used"):
         out.append(f"XDATA: {totals['xdata_used']} of {XDATA_SIZE} B (flash 0xAD000), {totals['xdata_free']} B free")
-    ok = totals["xip_free"] >= XIP_MIN and totals["pool_margin"] >= POOL_MIN and totals.get("xdata_free", 0) >= 0
+    ok = (totals["xip_free"] >= XIP_MIN and totals["pool_margin"] >= POOL_MIN
+          and totals.get("xdata_free", 0) >= 0
+          and (totals["ram_free"] is None or totals["ram_free"] >= 0))
     out.append(f"engine-memory: {'PASS' if ok else 'FAIL'} {model}")
     return "\n".join(out), ok
 

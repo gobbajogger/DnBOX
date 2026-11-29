@@ -856,12 +856,13 @@ def check(img, syms, dis, rt):
         errors.append(f"invalid pool bounds: {pool_start:#x}..{pool_end:#x}")
         return errors, notes
     pool = pool_end - 0x01C20000
-    notes.append(f"image {len(img)} B; RAM .data+.bss {bss} B of 98304; pool {pool_end - pool_start} B of {0x01C74000 - pool_start}")
+    ram_capacity = pool_start - sym("_data_start")
+    notes.append(f"image {len(img)} B; RAM .data+.bss {bss} B of {ram_capacity}; pool {pool_end - pool_start} B of {0x01C74000 - pool_start}")
     print(f"XIP free: {APP_CODE_MAX - len(img)} B")
     print(f"pool raw free: {0x54000 - pool} B")
     print("pool reserve: 8192 B")
     print(f"pool margin: {0x54000 - pool - 8192} B")
-    if bss > 96 * 1024:
+    if bss > ram_capacity:
         errors.append("RAM region overflow")
     if 0x54000 - pool < 8192:                     # keep >= 8 KiB of the pool spare
         errors.append(f"pool headroom {0x54000 - pool} B < 8192 B")

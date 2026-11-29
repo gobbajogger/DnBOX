@@ -69,6 +69,21 @@ class Attribution(unittest.TestCase):
         with patch.object(emr, "POOL_MIN", 512):
             self.assertFalse(emr.render("pro", table, totals)[1])
 
+    def test_ram_capacity_tracks_the_linked_region(self):
+        # Moving the data origin to enlarge protected code must reduce the
+        # reported writable capacity even though the pool stays fixed.
+        marks = {"_data_start": 0x01c0d4c0, "_bss_end": 0x01c24e20,
+                 "_pool_start": 0x01c24fc0, "_pool_end": 0x01c71db8}
+        table, totals = emr.report([], marks, image_bytes=550000)
+        self.assertEqual(totals["ram_capacity"], 97024)
+        self.assertEqual(totals["ram_used"], 96608)
+        self.assertEqual(totals["ram_free"], 416)
+        text, ok = emr.render("elite", table, totals)
+        self.assertTrue(ok)
+        self.assertIn("96608 of 97024 B, 416 B free", text)
+        marks["_bss_end"] = marks["_pool_start"] + 4
+        self.assertFalse(emr.render("elite", *emr.report([], marks, image_bytes=550000))[1])
+
     def test_xdata_region(self):
         # the SMK font region (flash 0xAD000 = XIP 0x020A9000): its own area, never app XIP; over 8 KiB fails
         syms, marks = emr.parse_nm(nm([

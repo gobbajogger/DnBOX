@@ -2,6 +2,7 @@
 /* Send reverb, synced delay and master stage: a port of 9W9's er99_verb_tick,
  * er99_dly_tick, master distortion and master_glue (GPL-3.0). See fxbus.h. */
 #include "fxbus.h"
+#include "../../hal/fm_mac.h"
 #include "fx_beat_table.h"
 #include "../x0x_cold.h"          /* X0X_COLD: fxbus_init is boot only, not the send/render */
 
@@ -468,7 +469,7 @@ void fxbus_process(fxbus_t *f, const float *dry, const float *rev, const float *
     if (n > 256)
         n = 256;
     __builtin_memcpy(out, dry, (unsigned)n * sizeof(float));
-    fx_reverb(f, rev, out, 0, n);
+    FM1_RENDER_ENTRY(fx_reverb)(f, rev, out, 0, n);
     fx_delay(f, dly, out, 0, n);
 
     if (f->dist_mode >= 1) {
@@ -501,7 +502,7 @@ void fxbus_process_st(fxbus_t *f, const float *dry_l, const float *dry_r, const 
         n = 256;
     __builtin_memcpy(out_l, dry_l, (unsigned)n * sizeof(float));
     __builtin_memcpy(out_r, dry_r, (unsigned)n * sizeof(float));
-    fx_reverb(f, rev, out_l, out_r, n);
+    FM1_RENDER_ENTRY(fx_reverb)(f, rev, out_l, out_r, n);
     fx_delay(f, dly, out_l, out_r, n);
     if (f->dist_mode >= 1) {
         const float k = f->drive;
