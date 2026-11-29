@@ -1,0 +1,40 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -1137,7 +1137,8 @@
+ }
+ 
+ /* Hats, ride, crash (render_sampler) */
+-static void d9_render_smp(d9_smp_t *s, const d9_bus_t *bus, int n)
++static volatile uint32_t d9_runway_stats[4][6]; /* TEST ONLY; indexed CH/OH/CR/RD */
++static void d9_render_smp(d9_smp_t *s, const d9_bus_t *bus, int n, unsigned slot)
+ {
+     if (!s->playing)
+         return;
+@@ -1151,6 +1152,18 @@
+     uint32_t pos = s->pos, frac = s->frac, dk = s->dk;
+     int32_t pred = s->pred, idx = s->idx, h0 = s->h0, h1 = s->h1;
+     const uint32_t inc = s->inc, incf = s->incf;
++    if (m > 0) {
++        volatile uint32_t *const stat = d9_runway_stats[slot];
++        const unsigned runway = incf ? 2u*(unsigned)m + 1u : (unsigned)m;
++        stat[0] += (unsigned)m;                       /* all active sampler frames */
++        if (!drive) stat[1] += (unsigned)m;           /* donor only touches this route */
++        if (inc == 1u) stat[2] += (unsigned)m;
++        if (!drive && inc == 1u && pos < len && len-pos > runway && dk >= pos && dk <= pos+2u) {
++            stat[3] += (unsigned)m;                   /* exact full donor predicate */
++            if (incf | frac) stat[4] += (unsigned)m;   /* fractional subset */
++            ++stat[5];
++        }
++    }
+     /* Decode forward to sample pos+1 (to the last sample at the end): the same
+      * values as a fully decoded buffer. pos only goes up, so each sample is
+      * decoded once (up to 4 a sample at pitch x4). Drive and the shape type
+@@ -1281,7 +1294,7 @@
+         d9_smp_t *s = &d->smp[order[k] - DR_CH];
+         if (s->mute > 0) {
+             d9_bus(&bus, d, order[k], dry, rev, dly, audible_tracks);
+-            d9_render_smp(s, &bus, n);
++            d9_render_smp(s, &bus, n, order[k] - DR_CH);
+         }
+     }
+ }

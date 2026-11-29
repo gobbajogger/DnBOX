@@ -1,0 +1,201 @@
+{
+  "scope": "Counts only from instrumented Pro 360 MHz full-tail replays. Do not compare their timing to an uninstrumented build.",
+  "duration_ms": {
+    "8000": {
+      "closed hat": {
+        "all": 13474,
+        "undriven": 0,
+        "inc1": 13474,
+        "eligible": 0,
+        "eligible_fractional": 0,
+        "eligible_calls": 0
+      },
+      "open hat": {
+        "all": 121141,
+        "undriven": 0,
+        "inc1": 121141,
+        "eligible": 0,
+        "eligible_fractional": 0,
+        "eligible_calls": 0
+      },
+      "crash": {
+        "all": 157952,
+        "undriven": 0,
+        "inc1": 157952,
+        "eligible": 0,
+        "eligible_fractional": 0,
+        "eligible_calls": 0
+      },
+      "ride": {
+        "all": 54180,
+        "undriven": 0,
+        "inc1": 54180,
+        "eligible": 0,
+        "eligible_fractional": 0,
+        "eligible_calls": 0
+      }
+    },
+    "12000": {
+      "closed hat": {
+        "all": 17979,
+        "undriven": 0,
+        "inc1": 17979,
+        "eligible": 0,
+        "eligible_fractional": 0,
+        "eligible_calls": 0
+      },
+      "open hat": {
+        "all": 213045,
+        "undriven": 0,
+        "inc1": 213045,
+        "eligible": 0,
+        "eligible_fractional": 0,
+        "eligible_calls": 0
+      },
+      "crash": {
+        "all": 249856,
+        "undriven": 0,
+        "inc1": 249856,
+        "eligible": 0,
+        "eligible_fractional": 0,
+        "eligible_calls": 0
+      },
+      "ride": {
+        "all": 146084,
+        "undriven": 0,
+        "inc1": 146084,
+        "eligible": 0,
+        "eligible_fractional": 0,
+        "eligible_calls": 0
+      }
+    },
+    "13000": {
+      "closed hat": {
+        "all": 19039,
+        "undriven": 0,
+        "inc1": 19039,
+        "eligible": 0,
+        "eligible_fractional": 0,
+        "eligible_calls": 0
+      },
+      "open hat": {
+        "all": 235573,
+        "undriven": 0,
+        "inc1": 235573,
+        "eligible": 0,
+        "eligible_fractional": 0,
+        "eligible_calls": 0
+      },
+      "crash": {
+        "all": 272384,
+        "undriven": 0,
+        "inc1": 272384,
+        "eligible": 0,
+        "eligible_fractional": 0,
+        "eligible_calls": 0
+      },
+      "ride": {
+        "all": 168612,
+        "undriven": 0,
+        "inc1": 168612,
+        "eligible": 0,
+        "eligible_fractional": 0,
+        "eligible_calls": 0
+      }
+    },
+    "24000": {
+      "closed hat": {
+        "all": 31759,
+        "undriven": 0,
+        "inc1": 31759,
+        "eligible": 0,
+        "eligible_fractional": 0,
+        "eligible_calls": 0
+      },
+      "open hat": {
+        "all": 485941,
+        "undriven": 0,
+        "inc1": 485941,
+        "eligible": 0,
+        "eligible_fractional": 0,
+        "eligible_calls": 0
+      },
+      "crash": {
+        "all": 522752,
+        "undriven": 0,
+        "inc1": 522752,
+        "eligible": 0,
+        "eligible_fractional": 0,
+        "eligible_calls": 0
+      },
+      "ride": {
+        "all": 418980,
+        "undriven": 0,
+        "inc1": 418980,
+        "eligible": 0,
+        "eligible_fractional": 0,
+        "eligible_calls": 0
+      }
+    }
+  },
+  "steady_12000_to_13000_ms": {
+    "closed hat": {
+      "all": 1060,
+      "undriven": 0,
+      "inc1": 1060,
+      "eligible": 0,
+      "eligible_fractional": 0,
+      "eligible_calls": 0
+    },
+    "open hat": {
+      "all": 22528,
+      "undriven": 0,
+      "inc1": 22528,
+      "eligible": 0,
+      "eligible_fractional": 0,
+      "eligible_calls": 0
+    },
+    "crash": {
+      "all": 22528,
+      "undriven": 0,
+      "inc1": 22528,
+      "eligible": 0,
+      "eligible_fractional": 0,
+      "eligible_calls": 0
+    },
+    "ride": {
+      "all": 22528,
+      "undriven": 0,
+      "inc1": 22528,
+      "eligible": 0,
+      "eligible_fractional": 0,
+      "eligible_calls": 0
+    }
+  },
+  "quality": {
+    "13000": {
+      "onboard_callbacks": 731,
+      "firmware_xruns": 314,
+      "physical_events": 922,
+      "loop_count": 1
+    },
+    "24000": {
+      "onboard_callbacks": 1220,
+      "firmware_xruns": 773,
+      "physical_events": 922,
+      "loop_count": 1
+    },
+    "8000": {
+      "onboard_callbacks": 507,
+      "firmware_xruns": 106,
+      "physical_events": 922,
+      "loop_count": 1
+    },
+    "12000": {
+      "onboard_callbacks": 687,
+      "firmware_xruns": 272,
+      "physical_events": 922,
+      "loop_count": 1
+    }
+  }
+}
