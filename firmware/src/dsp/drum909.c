@@ -9,6 +9,9 @@
 #include "drum909.h"
 #include "x0x_drum_samples.h"
 #include "ima_adpcm.h"
+#if X0X_D9_IMA_PRECOMPUTE
+#include "../app/plat.h"
+#endif
 #include "../x0x_cold.h"          /* X0X_COLD: init/set/get are boot/UI/MIDI — not d9_render */
 
 #define D9_VCA_VT 0.0002f
@@ -30,8 +33,31 @@ D9_INLINE float d9_vca(float x)
 
 /* 9W9's back-to-back diode rounding at the two fixed drives the circuits use */
 /* inline with their tanh: they run per sample in the voice loops (no call) */
-D9_INLINE float d9_diode16(float x) { return d9_tanh_inline(1.6f * x) * D9_INV_TANH_1_6; }
-D9_INLINE float d9_diode20(float x) { return d9_tanh_inline(2.0f * x) * D9_INV_TANH_2_0; }
+/* The input is always a triangle in [-1,1]: neither fixed drive reaches
+ * the tanh clamp. Folding exact powers of two into the float coordinate
+ * leaves the same rounded binary32 operations (there is no underflow). */
+_Static_assert((int)X0X_TANH_SCALE == 128 && X0X_TANH_N > 256, "fixed-drive coordinates");
+D9_INLINE float d9_diode_coord(float a, float norm)
+{
+    fm_bits_t u = {.f=a};
+    const uint32_t sign = u.u & 0x80000000u;
+    u.u &= 0x7fffffffu;
+    const int32_t i = (int32_t)u.f;
+    const float t0 = x0x_tanh_raw[(unsigned)i], t1 = x0x_tanh_raw[(unsigned)i + 1u];
+    const float fr = u.f - (float)i;
+    fm_bits_t y = {.f = t0 + (t1 - t0) * fr};
+    y.u |= sign;
+    return y.f * norm;
+}
+D9_INLINE float d9_diode16(float x)
+{
+    return d9_diode_coord((1.6f * X0X_TANH_SCALE) * x, D9_INV_TANH_1_6);
+}
+D9_INLINE float d9_diode20_phase(uint32_t ph)
+{
+    const uint32_t fold = ph ^ (uint32_t)((int32_t)ph >> 31);
+    return d9_diode_coord((float)(int32_t)fold * (1.0f / 4194304.0f) - 256.0f, D9_INV_TANH_2_0);
+}
 /* d9_shape with the diode (every voice's default type) inline, tanh included */
 D9_INLINE float d9_shape_v(const d9_shape_t *s, float x, float *st)
 {
@@ -443,8 +469,46 @@ X0X_COLD static void d9_bt_init(d9_bt_t *v)
 }
 
 /* Boot only (engine_init). d9_render and drum909_trigger stay -O2. */
+#if X0X_D9_IMA_PRECOMPUTE
+/* Pack the signed predictor delta above the seven-bit next index. The table
+ * uses pool RAM and is built before the audio workers can use the decoder. */
+static int32_t d9_ima_transition[89][16] X0X_POOL;
+
+X0X_COLD static void d9_init_ima_transitions(void)
+{
+    for (int index = 0; index < 89; ++index) {
+        const int step = IMA_STEP_T[index];
+        for (unsigned code = 0; code < 16; ++code) {
+            const unsigned magnitude = code & 7u;
+            const int delta = ((step * (int)(2u * magnitude + 1u)) >> 3)
+                - IMA_ROUND_CORR[((step & 7) << 3) | magnitude];
+            const int next = index + IMA_IDX_T[magnitude];
+            const int clamped = next < 0 ? 0 : next > 88 ? 88 : next;
+            d9_ima_transition[index][code] = ((code & 8u) ? -delta : delta) * 128 + clamped;
+        }
+    }
+}
+
+static inline int32_t d9_ima_decode(const uint8_t *data, uint32_t i, int32_t *pred, int32_t *index)
+{
+    const uint32_t byte = data[i >> 1];
+    const unsigned code = (i & 1u) ? (byte >> 4) : (byte & 15u);
+    const int32_t entry = d9_ima_transition[*index][code];
+    const int32_t sample = *pred + (entry >> 7);
+    *pred = sample < -32768 ? -32768 : sample > 32767 ? 32767 : sample;
+    *index = entry & 127;
+    return *pred;
+}
+
+#else
+#define d9_ima_decode ima_decode
+#endif
+
 X0X_COLD void drum909_init(drum909_t *d)
 {
+#if X0X_D9_IMA_PRECOMPUTE
+    d9_init_ima_transitions();
+#endif
     uint8_t *p = (uint8_t *)d;
     for (unsigned i = 0; i < sizeof(*d); ++i)
         p[i] = 0;
@@ -806,8 +870,8 @@ static void d9_render_sd(d9_bt_t *v, const float *nz, const d9_bus_t *bus, int n
 
         v->ph += d9_inc(f);
         v->ph2 += d9_inc(f * ratio);
-        float o = d9_diode20(d9_tri(v->ph));
-        o += d9_diode20(d9_tri(v->ph2)) * mix2;
+        float o = d9_diode20_phase(v->ph);
+        o += d9_diode20_phase(v->ph2) * mix2;
         o *= inv_mix;
         float y = d9_shape_v(&v->shape, o, v->crush_st) * amp;
 
@@ -850,14 +914,14 @@ static void d9_render_tom(d9_tom_t *t, const d9_bt_t *p, const float *nz, const 
         const float f = d9_env_tick(&t->pitch);
         float o = 0.0f;
         t->ph[0] += d9_inc(f);
-        o += d9_diode20(d9_tri(t->ph[0])) * d9_env_tick(&t->env[0]);
+        o += d9_diode20_phase(t->ph[0]) * d9_env_tick(&t->env[0]);
         if (t->env[1].left) {
             t->ph[1] += d9_inc(f * 1.50f);
-            o += d9_diode20(d9_tri(t->ph[1])) * d9_env_tick(&t->env[1]);
+            o += d9_diode20_phase(t->ph[1]) * d9_env_tick(&t->env[1]);
         }
         if (t->env[2].left) {
             t->ph[2] += d9_inc(f * 2.75f);
-            o += d9_diode20(d9_tri(t->ph[2])) * d9_env_tick(&t->env[2]);
+            o += d9_diode20_phase(t->ph[2]) * d9_env_tick(&t->env[2]);
         }
         o *= 0.55f;
         float stick = 0.0f;
@@ -962,26 +1026,29 @@ static void d9_render_smp(d9_smp_t *s, const d9_bus_t *bus, int n)
     const float pre = 1.0f + s->drive * 0.5f;
     const uint8_t *adpcm = s->adpcm;
     const uint32_t len = s->len;
+    uint32_t pos = s->pos, frac = s->frac, dk = s->dk;
+    int32_t pred = s->pred, idx = s->idx, h0 = s->h0, h1 = s->h1;
+    const uint32_t inc = s->inc, incf = s->incf;
     /* Decode forward to sample pos+1 (to the last sample at the end): the same
      * values as a fully decoded buffer. pos only goes up, so each sample is
      * decoded once (up to 4 a sample at pitch x4). Drive and the shape type
      * are constant for the block: one loop each, no per-sample branch. */
 #define D9_SMP_CORE \
         float v = 0.0f; \
-        if (s->pos < len) { \
-            const uint32_t need = s->pos + 2 < len ? s->pos + 2 : len; \
-            while (s->dk < need) { \
-                s->h0 = s->h1; \
-                s->h1 = ima_decode(adpcm, s->dk++, &s->pred, &s->idx); \
+        if (pos < len) { \
+            const uint32_t need = pos + 2 < len ? pos + 2 : len; \
+            while (dk < need) { \
+                h0 = h1; \
+                h1 = d9_ima_decode(adpcm, dk++, &pred, &idx); \
             } \
-            const int last = s->pos + 1 >= len; \
-            const float a = (float)(last ? s->h1 : s->h0) * (1.0f / 32768.0f); \
-            const float b = last ? 0.0f : (float)s->h1 * (1.0f / 32768.0f); \
-            const float fr = (float)s->frac * (1.0f / 4294967296.0f); \
+            const int last = pos + 1 >= len; \
+            const float a = (float)(last ? h1 : h0) * (1.0f / 32768.0f); \
+            const float b = last ? 0.0f : (float)h1 * (1.0f / 32768.0f); \
+            const float fr = (float)frac * (1.0f / 4294967296.0f); \
             v = a + (b - a) * fr; \
-            const uint32_t f2 = s->frac + s->incf; \
-            s->pos += s->inc + (f2 < s->frac); \
-            s->frac = f2; \
+            const uint32_t f2 = frac + incf; \
+            pos += inc + (f2 < frac); \
+            frac = f2; \
         } \
         v *= d9_env_tick(&s->out);
     if (!drive) {
@@ -1000,6 +1067,13 @@ static void d9_render_smp(d9_smp_t *s, const d9_bus_t *bus, int n)
             bus->y[i] = v;
         }
     }
+    s->pos = pos;
+    s->frac = frac;
+    s->dk = dk;
+    s->pred = pred;
+    s->idx = idx;
+    s->h0 = h0;
+    s->h1 = h1;
 #undef D9_SMP_CORE
     d9_emit_block(bus, m);
 }

@@ -30,7 +30,7 @@ def function(name):
 
 
 def case(name, following):
-    start = source.index("    case " + name + ":", source.index("static void ed_handle("))
+    start = source.index("    case " + name + ":", source.index("ed_handle(const uint8_t *f,"))
     end = source.index(following, start)
     return source[start:end]
 
@@ -40,6 +40,8 @@ unit = r'''
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
+#define ED_COLD
+#define ed_w21(v) ed_word((v), 3u)
 #define ED_READ_MAX 224u
 #define ED_SMP_READ 16
 #define ED_CTL_READ 37
@@ -60,7 +62,7 @@ static int ed_send(void) {
 '''
 # The frame header is shared production code too.
 unit += "\n#define ED_HDR0 0x7d\n#define ED_HDR1 0x46\n#define ED_HDR2 0x4c\n"
-for name in ("ed_begin", "ed_b", "ed_put7", "ed_read_area"):
+for name in ("ed_begin", "ed_b", "ed_word", "ed_put7", "ed_read_area"):
     unit += function(name) + "\n"
 unit += "static void dispatch(unsigned cmd, const uint8_t *a, unsigned na) {\ned_begin(cmd);\nswitch(cmd) {\n"
 unit += case("ED_SMP_READ", "    case ED_SMP_INFO:")

@@ -140,12 +140,6 @@ int engine_s1_patch_set(unsigned voice, uint32_t revision, unsigned factory_id, 
 }
 #endif
 
-static int bass_has_locks(int voice)
-{
-    if (mot.lane) for (int k = 0; k < NLANE; ++k)
-        if (mot.lane[k].used && mot.lane[k].t == T_303 && mot.lane[k].v == voice) return 1;
-    return 0;
-}
 static void bass_tag_set(sound_t *sound, int voice, int bank, int preset, int edited)
 {
     bass_sound_info_t info = {{original_sound_engine_id((unsigned)bank), ORIGINAL_SOUND_SCHEMA,
@@ -348,7 +342,14 @@ static void note_lock_stop(void)
 /* ISR, every sequenced bass onset (s_bon), before the key. */
 static void bass_onset(int v)
 {
-    if (bass_gate_pat[v] < NPAT && !bass_edit_depth) bass_preset_boundary_voice(v);
+    if (bass_gate_pat[v] < NPAT && !bass_edit_depth) {
+        uint32_t before=bass_applied[v];
+        bass_preset_boundary_voice(v);
+        if (mot_on && before!=bass_applied[v] && original_bass[v].status==ORIGINAL_RUNTIME_OK) {
+            int part=PART_303A+v, step=eng_step[part];
+            motion_bank_step(&mot,T_303,v,part,seq.ppat[part],step,seq_next_step(&seq,part,step));
+        }
+    }
 #if X0X_BASS_NOTE_SOUND
     note_lock_onset(v);
 #endif
@@ -411,9 +412,9 @@ int engine_bass_preset_pending(int v)
     if (!bass_request_snapshot(v, &request)) return 6;
     if (!(request.token & 0x80000000u) || request.token == bass_applied[v]) return 0;
     if (!plat_midi_passed(request.midi) || (int32_t)(cq_r - request.cq) < 0) return 5;
-    if (bass_has_locks(v)) return 4;
     if (bass_wheel_mask & (1u << v)) return 3;
-    if (original_runtime_owned(&original_bass[v]) || original_quiet_samples[v] < 512u) return 2;
+    if (live_key_owner[v].gate || (bass_held_src[v]==3 && bass_held_count[v]) || original_runtime_owned(&original_bass[v]) || original_quiet_samples[v] < 512u)
+        return 2;
     return 1;
 }
 X0X_COLD int engine_bass_requested_bank(int v)
@@ -438,10 +439,10 @@ X0X_COLD int engine_bass_base_ready(unsigned mask, const bass_base_state_t *targ
         memcpy(cell, target->cell[v], sizeof cell);
         if (bass_tagged_cell_validate(cell, &tag, &bank)) return -5;
         if (!engine_bass_bank_available(v, bank)) return -2;
-        if (bass_has_locks(v)) return -4;
         /* Typed history restore retains its existing admission contract. Only
          * factory requests own the measured fade/quiescence transition. */
-        if ((bass_wheel_mask & (1u << v)) || original_runtime_active(&original_bass[v])) return 2;
+        if ((bass_wheel_mask & (1u << v)) || live_key_owner[v].gate ||
+            original_runtime_active(&original_bass[v])) return 2;
     }
     return cq_r != cq_w || live_key_r != live_key_w || live_key_cancel ||
         !plat_midi_passed(plat_midi_mark()) ? 2 : 0;
@@ -451,7 +452,8 @@ X0X_COLD void engine_bass_base_restore(unsigned mask)
     for (int v = 0; v < NBASS; ++v) if (mask & (1u << v)) {
         engine_bass_cancel_preset(v);
         live_key_context_retire(v, 0);
-        (void)bass_restore_part(mot_base_snd, v);
+        if (bass_restore_part(mot_base_snd, v)==ORIGINAL_RUNTIME_OK)
+            motion_bank_change(&mot,T_303,v,original_bass[v].kind,original_bass[v].kind);
         for (int i = 0; i < MX_NPARAMS; ++i) apply_base(T_MIX, PART_303A + v, i);
     }
 }
@@ -460,7 +462,6 @@ X0X_COLD int engine_bass_select_preset_at(int v, int bank, int preset, sound_t *
     if ((unsigned)v >= NBASS || !sound || sound != mot_base_snd ||
         (unsigned)preset >= original_sound_factories((unsigned)bank)) return -1;
     if (!engine_bass_bank_available(v, bank)) return -2;
-    if (bass_has_locks(v)) return -4;
     bass_gate_pat[v] = (uint8_t)((unsigned)pat < NPAT ? pat : 0xFF);
     __asm__ volatile("" ::: "memory");
     uint32_t token = 0x80000000u | ((++bass_request_serial & BASS_REQ_SERIAL_MASK) << BASS_REQ_SERIAL_SHIFT) |
@@ -488,6 +489,7 @@ static void bass_preset_boundary_voice(int v)
         int bank = (int)((token >> BASS_REQ_PRESET_BITS) & 3u), preset = (int)(token & BASS_REQ_PRESET_MASK);
         uint8_t next[32];
         if (!engine_bass_bank_available(v, bank) || !original_sound_init(next, bank, preset)) return;
+        unsigned old_bank=original_bass[v].kind;
         live_key_context_retire(v, 1);
         if (original_runtime_retire(&original_bass[v]) != ORIGINAL_RUNTIME_OK) {
             bass_applied[v] = token;
@@ -501,6 +503,10 @@ static void bass_preset_boundary_voice(int v)
             bass_applied[v] = token;
             return;
         }
+        motion_bank_change(&mot,T_303,v,old_bank,original_bass[v].kind);
+#if X0X_BASS_NOTE_SOUND
+        note_lock_applied[v]=0;
+#endif
         original_switch_gain[v] = 512u; original_quiet_samples[v] = 0;
         sound_t *sound = (sound_t *)mot_base_snd;
         __builtin_memcpy(sound->v[T_303][v], next, sizeof next);

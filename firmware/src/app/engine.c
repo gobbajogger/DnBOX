@@ -414,9 +414,7 @@ int engine_live_key(int voice,uint32_t generation,int token,int pitch,int veloci
     uint32_t flags=plat_cq_lock();
     if(live_key_owner[voice].blocked){plat_cq_unlock(flags);return 0;}
     unsigned w=live_key_w,next=(w+1u)%LIVE_KEY_Q;
-    if(next==live_key_r) {
-        live_key_cancel|=(uint8_t)(1u<<voice);plat_cq_unlock(flags);return 0;
-    }
+    if(next==live_key_r) {plat_cq_unlock(flags);return 0;}
     live_key_q[w].generation=generation;
     live_key_q[w].word=(uint32_t)voice|((uint32_t)token<<1)|((uint32_t)pitch<<7)|
         ((uint32_t)velocity<<14)|((uint32_t)!!accent<<21)|((uint32_t)!!slide<<22);
@@ -676,7 +674,7 @@ static int cq_replace(uint32_t i, uint32_t w, uint32_t word)
     }
 }
 
-__attribute__((noinline)) static void cq_put(uint32_t type, uint32_t a, uint32_t b, uint32_t c)
+__attribute__((noinline)) static int cq_put(uint32_t type, uint32_t a, uint32_t b, uint32_t c)
 {
     uint32_t w = cq_w;
     uint32_t word = (type << 28) | ((a & 0xFFu) << 20) | ((b & 0xFFu) << 12) | (c & 0xFFFu);
@@ -688,29 +686,30 @@ retry:
          * press is rare but must not displace an already-queued release. */
         uint32_t i, keep = (type == C_BON) || (type == C_BOFF) || (type == C_BRK) || (type == C_DRUM) || (type == C_REC) || (type == C_BASE) || (type == C_MOD);
         if (!keep)
-            return;
+            return 0;
         uint32_t r = cq_r;
         for (i = r; i != w; i++) {
             uint32_t t = cq[i % CQ] >> 28;
             if (t < C_DRUM || t == C_DRUM) {
-                if (cq_replace(i, w, word)) return;
+                if (cq_replace(i, w, word)) return 1;
                 goto retry;
             }
         }
         for (i = cq_r; i != w; i++) {
             uint32_t tw = cq[i % CQ], t = tw >> 28, bb = (tw >> 12) & 0xFFu;
             if (t != C_BOFF && !(t == C_BRK && bb == 0u)) {
-                if (cq_replace(i, w, word)) return;
+                if (cq_replace(i, w, word)) return 1;
                 goto retry;
             }
         }
         if (cq_r != r) goto retry; /* consumer freed room during the scan */
-        return;
+        return 0;
     }
     cq[w % CQ] = word;
     cq_mark_fresh(w);
     __asm__ volatile("" ::: "memory");
     cq_w = w + 1;
+    return 1;
 }
 
 /* ------------------------------------------------------------ params --- */
@@ -1111,13 +1110,12 @@ X0X_COLD void engine_request_notes_off(void)
     notes_off_req = 1;
     plat_cq_unlock(flags);
 }
-void engine_bass_off_note(int part, int note)
+int engine_bass_off_note_try(int part,int note)
 {
-    if (note <= 0)
-        engine_bass_off(part);
-    else
-        cq_put(C_BOFF, (uint32_t)part, (uint32_t)(note & 127), 1u);
+    return cq_put(C_BOFF,(uint32_t)part,(uint32_t)(note>0?note&127:0),note>0);
 }
+void engine_bass_off_note(int part,int note)
+{ (void)engine_bass_off_note_try(part,note); }
 void engine_brk_live(int key, int down) { if (down && SEQ_PART_OFF(&seq, TRK_BRK)) return; cq_put(C_BRK, (uint32_t)key, (uint32_t)(down != 0), 0); }
 
 /* Opt-in bounded trace: ordinary RAM, never the audio pool. No raw struct
@@ -1537,7 +1535,7 @@ X0X_COLD void engine_motion_clear(int k)
      * removed ramp after the restoration or interleave DSP program writes. */
     if (k < 0 || k >= NLANE || !mot.lane) return;
     lane_t *lane = &mot.lane[k];
-    int restore = lane->used && lane->t != 0xfdu && lane->t != HELD_CHORD_TARGET;
+    int restore = lane->used && lane->t != 0xfdu && lane->t != HELD_CHORD_TARGET && !motion_parked_bass(lane->t);
     int t = lane->t, v = lane->v, i = lane->i;
     if (original_motion_performance(t, v, i)) restore = 0;
     /* BREAK velocity is a sequencer byte, so remove it and restore its owner
@@ -1624,23 +1622,12 @@ static void s_transport(void *ctx, int running)
 {
     (void)ctx;
     if (running) return;
-    /* Explicit firmware Stop policy: release existing notes, including pedal
-     * holds, through the original all-off lifecycle. New input after this
-     * event is accepted immediately; idle clocks and effect tails still run. */
-    for (int v = 0; v < NBASS; ++v) {
-        (void)original_runtime_all_off(&original_bass[v]);
-        /* Stop retires sounding keys, not the Free Play UI context. Its
-         * already accepted FIFO follows this transport boundary; changing
-         * generation here would discard the first new press after Stop.
-         * Modal/cancel boundaries still revoke generation separately. */
-        live_key_owner[v].gate = live_key_owner[v].token = 0;
-        live_key_owner[v].pitch = live_key_owner[v].arp = 0;
-        __builtin_memset(original_key_pitch[v], 0, sizeof original_key_pitch[v]);
-        original_seq_note[v] = -1;
-        bass_held[v] = bass_held_count[v] = 0;
-
+    /* Transport belongs only to the sequencer. Independent physical,
+     * external and pedal owners keep their gates and actual release edges. */
+    for(int v=0;v<NBASS;v++){
+        (void)original_runtime_release_source(&original_bass[v],ORIGINAL_INPUT_SEQUENCE);
+        original_seq_note[v]=-1;
     }
-    src_held[0] = src_held[1] = src_held[2] = 0;
 }
 #if BOARD_SMK37
 #include "app/smk_apc40.h"
@@ -1654,6 +1641,13 @@ void smk_ck_midi_stop(void);
 __attribute__((weak)) void smk_ck_midi_stop(void) {}
 #endif
 
+X0X_COLD int engine_physical_keys_pending(unsigned mask)
+{
+    if(live_key_r!=live_key_w || (live_key_cancel&mask) || cq_r!=cq_w)return 1;
+    for(int v=0;v<NBASS;v++)if((mask&(1u<<v)) &&
+        (live_key_owner[v].gate || (bass_held_src[v]==3 && bass_held_count[v])))return 1;
+    return 0;
+}
 X0X_COLD int engine_project_notes(void)
 {
     uint32_t r = cq_r;
@@ -2569,6 +2563,62 @@ static int body_wait(int core)
 }
 
 /* one job, render and mix; core 1: not timed by the cycle counter (core 0's) */
+/* 127 means B has not rendered. Reset before launching a stretch, used on core 0 only. */
+static int8_t eng_early_b;
+static uint32_t eng_early_b_cost;
+#if DNBOX_S1_LAZY_PEER && DNBOX_S1_WORK_SPLIT && X0X_S1C
+static int bass_b_claim_peer(void)
+{
+    if (eng_stage < 2u || eng_c1_next != JB_N || !eng_808_body || plat_cpu2_busy() != 0)
+        return 0;
+    if (plat_cpu2_wait() != 0)
+        return 0;
+    eng_c1_waited = 2;
+    return 1;
+}
+#endif
+static int bass_render_job(int bv, int core, unsigned n, float *bl, float *br)
+{
+        PROF_T(pb);
+        (void)original_runtime_prepare(&original_bass[bv], seq_tempo(&seq));
+        bass_adapt_pre(bv, (unsigned)n);
+#if DNBOX_S1_WORK_SPLIT && X0X_S1C
+        extern void s1c_split_enable(void *, unsigned);
+        int can_split = !core && original_bass[bv].kind==ORIGINAL_SOUND_SYNTHONE &&
+            plat_cpu2_busy()==0;
+        if(can_split && eng_c1_mask) {
+            /* Reuse the peer only after the previous whole job published all
+             * of its work, acknowledged its mailbox, and retired its stages. */
+            can_split=eng_c1_next==JB_N && eng_808_body && plat_cpu2_wait()==0;
+            if(can_split) eng_c1_waited=2;
+        }
+        if(can_split) s1c_split_enable(&original_workspace_b.s1_worker,sizeof original_workspace_b.s1_worker);
+#if DNBOX_S1_LAZY_PEER
+        /* A deferred B starts while the drum worker still owns the mailbox.
+         * Arm the later claim only on the map with no split 808 scratch. */
+        int lazy_split = !can_split && !core && bv == 1
+            && eng_c1_mask == ((1u << JB_909) | (1u << JB_808))
+            && original_runtime_s1_early_ok(&original_bass[1]);
+        if (lazy_split) {
+            extern void s1c_split_arm(void *, unsigned, int (*)(void));
+            s1c_split_arm(&original_workspace_b.s1_worker, sizeof original_workspace_b.s1_worker, bass_b_claim_peer);
+        }
+#endif
+#endif
+        int status = original_runtime_render(&original_bass[bv], bv ? &original_workspace_b : &original_workspace,
+                                             bl, br, n);
+#if DNBOX_S1_WORK_SPLIT && X0X_S1C
+#if DNBOX_S1_LAZY_PEER
+        if (lazy_split) s1c_split_enable(0,0);
+#endif
+        if(can_split) s1c_split_enable(0,0);
+#endif
+        bass_adapt_post(bv, bl, br, (unsigned)n);
+        if (!core)
+            PROF_ADD(2 + bv, pb);
+    return status;
+}
+
 static int run_job(int j, int core)
 {
     uint32_t arg = eng_job_arg, n = arg & 0xFFu ? arg & 0xFFu : 256u, i;
@@ -2603,9 +2653,17 @@ static int run_job(int j, int core)
         eng_stage = 1;
     } else if (j == JB_808) {
         PROF_T(p8);
-        d808_was_active = (uint8_t)drum808_active(&d808);
+        d808_was_active = (uint8_t)(eng_808_split == 2u || drum808_active(&d808));
         if (d808_was_active) {                            /* silent, it does nothing (and is not mixed) */
-            if (eng_808_split) {
+            if (eng_808_split == 2u) {
+                /* Core 0 owns the body while core 1 renders the 909. Do not
+                 * touch any 808 state until core 0 has published the prefix. */
+                if (body_wait(core))
+                    return 0;
+                drum808_render_st_lanes(&d808, left808, right808, t1, t2, (int)n,
+                    (uint16_t)(arg >> 9 & 0x7FFu), D8_LANES_MID | D8_LANES_METAL);
+                bfx_shape(PART_808, left808, right808, t1, t2, 4, (int)n);
+            } else if (eng_808_split) {
                 /* If A renders on core 1, its mix must finish before that core
                  * can start B. Otherwise core 0 runs A after this 808 job.
                  * The selected workspace is therefore free until the metal mix
@@ -2644,14 +2702,13 @@ static int run_job(int j, int core)
         float *bl = eng_bass_buf[2 * bv], *br = eng_bass_buf[2 * bv + 1];
         float *bb[NBASS];
         bb[bv] = bl; bb[1 - bv] = br;                     /* bass B renders right-left, as always */
-        PROF_T(pb);
-        (void)original_runtime_prepare(&original_bass[bv], seq_tempo(&seq));
-        bass_adapt_pre(bv, (unsigned)n);
-        int status = original_runtime_render(&original_bass[bv], bv ? &original_workspace_b : &original_workspace,
-                                             bb[bv], bb[1-bv], n);
-        bass_adapt_post(bv, bb[bv], bb[1-bv], (unsigned)n);
-        if (!core)
-            PROF_ADD(2 + bv, pb);
+        int status;
+        if (bv && !core && eng_early_b != 127) {
+            status = eng_early_b;
+            tk -= eng_early_b_cost;
+        } else {
+            status = bass_render_job(bv, core, (unsigned)n, bl, br);
+        }
         bass_render_ok[bv] = (uint8_t)(status == ORIGINAL_RUNTIME_OK);   /* recorder: core 0, after */
         if (status == ORIGINAL_RUNTIME_OK) {
             /* One coherent request decision per sub-block. Once note ownership is
@@ -2702,6 +2759,21 @@ static int run_job(int j, int core)
             }
             bfx_shape(p, bb[bv], bb[1-bv], 0, 0, 2, (int)n);
         }
+        /* On the both-kits-on-peer map no 808 split can borrow workspace B.
+         * Advance the B renderer only while A is blocked. Keep A and B's
+         * output preparation, metering, and bus sums in their original order.
+         * Never start an early B that can call back into the sequencer. */
+#ifndef DNBOX_NO_B_OVERLAP
+        if (!bv && !core && eng_c1_mask == ((1u << JB_909) | (1u << JB_808))
+            && eng_stage < 2u && original_runtime_s1_early_ok(&original_bass[1])) {
+            uint32_t t_early = plat_ticks24();
+            eng_early_b = (int8_t)bass_render_job(1, 0, (unsigned)n, eng_bass_buf[2], eng_bass_buf[3]);
+            uint32_t b_cost = plat_ticks24() - t_early;
+            /* Exclude early B from A's cost; charge it once when B mixes. */
+            eng_early_b_cost = b_cost;
+            tk += b_cost;
+        }
+#endif
         w0 = plat_ticks24();
         if (stage_wait((uint32_t)(2 + bv), core))         /* A mixes after the 808, B after A */
             return 0;
@@ -2755,7 +2827,7 @@ static void core2_jobs(uint32_t arg)
 {
     int j;
     (void)arg;
-    if (eng_808_split && !eng_808_body)
+    if (eng_808_split == 1u && !eng_808_body)
         d808_body_run();
     for (j = eng_c1_next; j < JB_N; j++) {
         if (!(eng_c1_mask & (1u << j)))
@@ -2917,12 +2989,17 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
     eng_stage = 0;
     eng_c1_next = 0;
     eng_c1_waited = 0;
+    eng_early_b = 127;
     bass_render_ok[0] = bass_render_ok[1] = 0;
     original_rec_cancel_cut();                        /* both basses' recorder state: here, before the jobs */
     m = plan_pick(n);
     eng_c1_mask = (uint8_t)m;
     /* 808 stays on core 0 and core 1 has other work: move the BD+SD prefix */
     eng_808_split = (uint8_t)(!(m & (1u << JB_808)) && m && drum808_active(&d808));
+#ifndef X0X_HOST
+    if (m == ((1u << JB_909) | (1u << JB_808)))
+        eng_808_split = 2u;  /* the planner put two active kits on core 1 */
+#endif
     eng_808_body = (uint8_t)!eng_808_split;
     eng_sync();
     if (m && !plat_cpu2_run(core2_jobs, 0u)) {
@@ -2930,6 +3007,8 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
         eng_808_split = 0;
         eng_808_body = 1;
     }
+    if (eng_808_split == 2u)
+        d808_body_run();
 #if X0X_DEBUG
     eng_dbg_nsub++;
     uint32_t w0 = plat_ticks24();

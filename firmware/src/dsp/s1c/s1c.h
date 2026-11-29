@@ -109,7 +109,8 @@ typedef struct {
     int8_t root, stage, pad[2];
 #if S1C_KR > 1
     int32_t kc;                         /* control-rate countdown */
-    float kf1, kf2, kfs, kff, kidx, kbal, kres, kkey, kA, kfb, ka1, ka4, ka5, kcut, kem;
+    float osc_dt[2], kff, kidx, kbal, kkey, kA, kfb, ka1, ka4, ka5;
+    uint32_t osc_step[2], sub_step, fm_step;
 #endif
 } s1c_voice;
 #ifndef S1C_EXT
@@ -198,6 +199,33 @@ typedef struct {
 #endif
 #endif
 } s1c;
+#if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
+#ifndef S1C_SPLIT_SPAN
+#define S1C_SPLIT_SPAN 128u
+#endif
+#ifndef DNBOX_S1_SPLIT_START
+#define DNBOX_S1_SPLIT_START 3
+#endif
+#define S1C_SPLIT_UPPER (6-DNBOX_S1_SPLIT_START)
+#if DNBOX_S1_COMMIT_TILE
+#define S1C_COMMIT_N 16u
+typedef struct {
+    float term[S1C_COMMIT_N][S1C_SPLIT_UPPER];
+    s1c_voice post[S1C_SPLIT_UPPER];
+} s1c_commit_tile;
+#endif
+typedef struct {
+    s1c copy;
+#if DNBOX_S1_COMMIT_TILE
+    s1c_commit_tile tile[2];
+    volatile unsigned released;
+#else
+    float term[S1C_SPLIT_SPAN][S1C_SPLIT_UPPER];
+#endif
+    volatile unsigned ready;
+    unsigned len;
+} s1c_split;
+#endif
 /* Public parameter ids (S1 parameter order) for the effects and master: set with s1c_set in
  * physical units. Bit-crush, auto-pan, widen, phaser, delay and reverb are all reachable here. */
 enum {

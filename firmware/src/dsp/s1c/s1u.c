@@ -44,7 +44,7 @@ float s1u_env_step(s1u_env *e, float gate, float atk, float dec, float sus, floa
 }
 
 /* ---- table sine ---- */
-static const float sin_q[65] = {
+static const float sin_t256[257] = {
     0.0f, 0.024541229f, 0.0490676761f, 0.0735645667f, 0.0980171412f, 0.122410677f, 0.146730468f, 0.170961887f,
     0.195090324f, 0.219101235f, 0.242980182f, 0.266712755f, 0.290284663f, 0.313681751f, 0.336889863f, 0.359895051f,
     0.382683426f, 0.405241311f, 0.427555084f, 0.449611336f, 0.471396744f, 0.492898196f, 0.514102757f, 0.534997642f,
@@ -53,26 +53,44 @@ static const float sin_q[65] = {
     0.831469595f, 0.84485358f, 0.857728601f, 0.870086968f, 0.881921291f, 0.893224299f, 0.903989315f, 0.914209783f,
     0.923879504f, 0.932992816f, 0.941544056f, 0.949528158f, 0.956940353f, 0.963776052f, 0.970031261f, 0.975702107f,
     0.980785251f, 0.985277653f, 0.989176512f, 0.992479563f, 0.99518472f, 0.997290432f, 0.99879545f, 0.999698818f,
-    1.0f
+    1.0f, 0.999698818f, 0.99879545f, 0.997290432f, 0.99518472f, 0.992479563f, 0.989176512f, 0.985277653f,
+    0.980785251f, 0.975702107f, 0.970031261f, 0.963776052f, 0.956940353f, 0.949528158f, 0.941544056f, 0.932992816f,
+    0.923879504f, 0.914209783f, 0.903989315f, 0.893224299f, 0.881921291f, 0.870086968f, 0.857728601f, 0.84485358f,
+    0.831469595f, 0.817584813f, 0.803207517f, 0.78834641f, 0.773010433f, 0.757208824f, 0.740951121f, 0.724247098f,
+    0.707106769f, 0.689540565f, 0.671558976f, 0.653172851f, 0.634393275f, 0.615231574f, 0.59569931f, 0.575808167f,
+    0.555570245f, 0.534997642f, 0.514102757f, 0.492898196f, 0.471396744f, 0.449611336f, 0.427555084f, 0.405241311f,
+    0.382683426f, 0.359895051f, 0.336889863f, 0.313681751f, 0.290284663f, 0.266712755f, 0.242980182f, 0.219101235f,
+    0.195090324f, 0.170961887f, 0.146730468f, 0.122410677f, 0.0980171412f, 0.0735645667f, 0.0490676761f, 0.024541229f,
+    -0.0f, -0.024541229f, -0.0490676761f, -0.0735645667f, -0.0980171412f, -0.122410677f, -0.146730468f, -0.170961887f,
+    -0.195090324f, -0.219101235f, -0.242980182f, -0.266712755f, -0.290284663f, -0.313681751f, -0.336889863f, -0.359895051f,
+    -0.382683426f, -0.405241311f, -0.427555084f, -0.449611336f, -0.471396744f, -0.492898196f, -0.514102757f, -0.534997642f,
+    -0.555570245f, -0.575808167f, -0.59569931f, -0.615231574f, -0.634393275f, -0.653172851f, -0.671558976f, -0.689540565f,
+    -0.707106769f, -0.724247098f, -0.740951121f, -0.757208824f, -0.773010433f, -0.78834641f, -0.803207517f, -0.817584813f,
+    -0.831469595f, -0.84485358f, -0.857728601f, -0.870086968f, -0.881921291f, -0.893224299f, -0.903989315f, -0.914209783f,
+    -0.923879504f, -0.932992816f, -0.941544056f, -0.949528158f, -0.956940353f, -0.963776052f, -0.970031261f, -0.975702107f,
+    -0.980785251f, -0.985277653f, -0.989176512f, -0.992479563f, -0.99518472f, -0.997290432f, -0.99879545f, -0.999698818f,
+    -1.0f, -0.999698818f, -0.99879545f, -0.997290432f, -0.99518472f, -0.992479563f, -0.989176512f, -0.985277653f,
+    -0.980785251f, -0.975702107f, -0.970031261f, -0.963776052f, -0.956940353f, -0.949528158f, -0.941544056f, -0.932992816f,
+    -0.923879504f, -0.914209783f, -0.903989315f, -0.893224299f, -0.881921291f, -0.870086968f, -0.857728601f, -0.84485358f,
+    -0.831469595f, -0.817584813f, -0.803207517f, -0.78834641f, -0.773010433f, -0.757208824f, -0.740951121f, -0.724247098f,
+    -0.707106769f, -0.689540565f, -0.671558976f, -0.653172851f, -0.634393275f, -0.615231574f, -0.59569931f, -0.575808167f,
+    -0.555570245f, -0.534997642f, -0.514102757f, -0.492898196f, -0.471396744f, -0.449611336f, -0.427555084f, -0.405241311f,
+    -0.382683426f, -0.359895051f, -0.336889863f, -0.313681751f, -0.290284663f, -0.266712755f, -0.242980182f, -0.219101235f,
+    -0.195090324f, -0.170961887f, -0.146730468f, -0.122410677f, -0.0980171412f, -0.0735645667f, -0.0490676761f, -0.024541229f,
+    0.0f,
 };
-static float sin_at(uint32_t i)                 /* sin(i * 2 pi / 256) for i in 0..256, from a quarter wave */
-{
-    uint32_t k = i & 127u;
-    float v = sin_q[k <= 64u ? k : 128u - k];
-    return (i & 128u) ? -v : v;
-}
 float s1u_sin(uint32_t ph)
 {
     uint32_t i = ph >> 24;
     float f = (float)(ph & 0xFFFFFFu) * (1.0f / 16777216.0f);
-    float a = sin_at(i);
-    return a + f * (sin_at(i + 1u) - a);
+    float a = sin_t256[i];
+    return a + f * (sin_t256[i + 1u] - a);
 }
 
 /* ---- LFO ---- */
-void s1u_lfo_tick(s1u_lfo *l, float rate_hz, int shape, float amount, float c2, float sr)
+void s1u_lfo_tick(s1u_lfo *l, float step, int shape, float amount, float c2)
 {
-    l->ph += rate_hz / sr; if (l->ph >= 1.0f) l->ph -= 1.0f;
+    l->ph += step; if (l->ph >= 1.0f) l->ph -= 1.0f;
     float ph = l->ph;
     float x = shape == 0 ? s1u_sin((uint32_t)(ph * 4294967296.0f)) :
               shape == 1 ? (ph > 0.5f ? 1.0f : -1.0f) : shape == 2 ? (ph - 0.5f) * 2.0f : (0.5f - ph) * 2.0f;
@@ -87,14 +105,21 @@ float s1u_ladder_a(float x)
 }
 float s1u_ladder(float *h, float in, float A, float fb)
 {
-    float o = 0.0f;
-    for (int k = 0; k < 2; k++) {
-        float tmp = h[3], v = in - fb * 0.5f * (h[3] + h[4]);
-        float z1 = v + A * (h[0] - v), z2 = z1 + A * (h[1] - z1), z3 = z2 + A * (h[2] - z2), z4 = z3 + A * (h[3] - z3);
-        h[0] = z1; h[1] = z2; h[2] = z3; h[3] = z4; h[4] = tmp;
-        o += z4;
-    }
-    return 0.5f * o;
+    /* Keep the first oversample in locals until the second has consumed it. */
+    float feedback = fb * 0.5f;
+    float previous = h[3], u = in - feedback * (previous + h[4]);
+    float a = u + A * (h[0] - u);
+    float b = a + A * (h[1] - a);
+    float c = b + A * (h[2] - b);
+    float d = c + A * (previous - c);
+    u = in - feedback * (d + previous);
+    float a2 = u + A * (a - u);
+    float b2 = a2 + A * (b - a2);
+    float c2 = b2 + A * (c - b2);
+    float d2 = c2 + A * (d - c2);
+    h[0] = a2; h[1] = b2; h[2] = c2; h[3] = d2;
+    h[4] = d;
+    return 0.5f * ((0.0f + d) + d2);
 }
 float s1u_hp2(float *z, float x, float a1, float a4, float a5)
 {
@@ -224,7 +249,12 @@ static float rb_get(const s1u_rvb *r, int n, int i, int w)
     if ((i >> 4) == (w >> 4) && (i & 15) < r->bn[n]) return (float)r->st[n * 16 + (i & 15)] * (1.0f / 2048.0f);
     int e = r->e[idx >> 4];
     if (e == -128) return 0.0f;
-    return (float)r->m[idx] * (exp2f((float)e) / 127.0f);
+    /* Valid exponents are -11..4 (or initial 0). Moving the exponent
+     * bits of 1/127 rounds identically to dividing 2^e by 127. */
+    s1u_fb scale;
+    scale.f = 1.0f / 127.0f;
+    scale.u += (uint32_t)e << 23;
+    return (float)r->m[idx] * scale.f;
 }
 static void rb_put(s1u_rvb *r, int n, int w, float x)
 {
@@ -232,13 +262,26 @@ static void rb_put(s1u_rvb *r, int n, int w, float x)
     float v = x * 2048.0f;
     st[w & 15] = (int16_t)(v > 32767.0f ? 32767.0f : v < -32768.0f ? -32768.0f : v);
     if (++r->bn[n] == 16) {
-        int base = r->off[n] + (w & ~15), i; float pk = 0.0f;
+        int base = r->off[n] + (w & ~15);
+        unsigned peak = 0;
         r->bn[n] = 0;
-        for (i = 0; i < 16; i++) { float a = fabsf((float)st[i] * (1.0f / 2048.0f)); if (a > pk) pk = a; }
-        if (pk > 0.0f) {
-            float e = __builtin_ceilf(log2f(pk)), sc = exp2f(e) / 127.0f;
-            for (i = 0; i < 16; i++) r->m[base + i] = (int8_t)__builtin_roundf((float)st[i] * (1.0f / 2048.0f) / sc);
-            r->e[base >> 4] = (int8_t)e;
+        for (int i = 0; i < 16; i++) {
+            int a = st[i];
+            unsigned mag = (unsigned)(a < 0 ? -a : a);
+            if (mag > peak) peak = mag;
+        }
+        if (peak) {
+            /* Q11 staging. A power-of-two scale gives the original signed
+             * mantissa, with exact round-to-nearest, ties away from zero. */
+            unsigned shift = 31u - (unsigned)__builtin_clz(((peak - 1u) << 1) | 1u);
+            unsigned step = 1u << shift;
+            for (int i = 0; i < 16; i++) {
+                int a = st[i];
+                unsigned mag = (unsigned)(a < 0 ? -a : a);
+                int q = (int)((254u * mag + step) >> (shift + 1u));
+                r->m[base + i] = (int8_t)(a < 0 ? -q : q);
+            }
+            r->e[base >> 4] = (int8_t)((int)shift - 11);
         } else r->e[base >> 4] = -128;
     }
 }

@@ -45,6 +45,11 @@ typedef union { float f; uint32_t u; } s1c_fb;
 /* phase increment in q32 for a cycles-per-sample value (any sign/size: wrapped to [0, 1)) */
 static uint32_t ph_inc(float dt) { dt -= fm_floorf(dt); return (uint32_t)(int32_t)(dt * 2147483520.0f) << 1; }
 
+/* A clamped oscillator only steps 0..0.5 cycles. Its integer part is
+ * zero, so discard the redundant floor call, not any phase bits. FM
+ * carrier uses the unrestricted function because modulation can cross 0. */
+static uint32_t ph_inc_bounded(float dt) { return (uint32_t)(int32_t)(dt * 2147483520.0f) << 1; }
+
 enum { I1, I2, BAL, SEMI1, SEMI2, VOL1, VOL2, SUBV, SUBOCT, SUBSQ, FMV, FMA, NOISEV, L1I, L1A, L1R,
        CUT, RES, FMIX, FENV, MONO, GLIDE, FA, FD, FS, FR, AA, AD, AS, AR, DET2, DETM, MVOL, BCD, BCSR,
        PANA, PANF, RVON, RVFB, RVHP, RVMIX, DLON, DLFB, DLT, DLMIX, L2I, L2A, L2R, LCUT, LRES, LMIX,
@@ -252,16 +257,21 @@ static float shape(int k, float t, float dt, int bl)
     if (bl) { float u = t + 1.0f - w; if (u >= 1.0f) u -= 1.0f; y += blep(u, dt) - blep(t, dt); }
     return y;
 }
-static float morph(uint32_t *ph, float hz, float pos, int bl, float sr)
+static float morph_step(uint32_t *ph, float dt, float pos, int bl, uint32_t step)
 {
-    float t = (float)*ph * (1.0f / Q32), dt = hz / sr;
+    float t = (float)*ph * (1.0f / Q32);
     if (pos > 1.0f) pos -= (int)pos;
     float f = pos * 3.0f; int k = (int)f; if (k > 2) k = 2;
     f -= k;
     float y = shape(k, t, dt, bl);
     if (f > 0.0f) y += f * (shape(k + 1, t, dt, bl) - y);
-    *ph += ph_inc(dt);
+    *ph += step;
     return y;
+}
+static float morph(uint32_t *ph, float hz, float pos, int bl, float sr)
+{
+    float dt = hz / sr;
+    return morph_step(ph, dt, pos, bl, ph_inc_bounded(dt));
 }
 static float sine_q(uint32_t ph) { return sinf((float)ph * (TWO_PI / Q32)); }
 
@@ -355,11 +365,11 @@ static float voice_run(s1c *s, s1c_voice *v)
     float o2 = morph(&v->ph[1], f2, P(I2), bl, s->sr) * v->vamp * P(VOL2);
     float y = (1.0f - bal) * o1 + bal * o2;
     float sub = sine_q(v->ph[2]);
-    v->ph[2] += ph_inc(fs / s->sr);
+    v->ph[2] += ph_inc_bounded(fs / s->sr);
     y += P(SUBSQ) != 0.0f ? (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
     if (P(FMV) != 0.0f) {
         float mod = sine_q(v->mph) * ff * idx;
-        v->mph += ph_inc(ff / s->sr);
+        v->mph += ph_inc_bounded(ff / s->sr);
         y += sine_q(v->cph) * v->vamp * P(FMV);
         v->cph += ph_inc((ff + mod) / s->sr);
     }
@@ -386,32 +396,63 @@ static float voice_run(s1c *s, s1c_voice *v)
 static float voice_run_kr(s1c *s, s1c_voice *v)
 {
     int mono = P(MONO) > 0.0f, ft = (int)P(FTYPE);
-    v->amp = env_step(&v->ea, v->gate, P(AA), clampf(P(AD) * lfo10(s, P(LDEC)), 0.005f, 2.0f), P(AS), P(AR), s->sr);
-    v->fenv = env_step(&v->ef, v->gate, P(FA), P(FD), P(FS), P(FR), s->sr);
+    /* Held attack and decay use the same recurrence as the generic envelope.
+     * Keep threshold changes in sample order and take the generic edge path. */
+    if (v->gate == 1.0f && v->ea.prev == 1.0f && v->ef.prev == 1.0f &&
+        (v->ea.mode == E_ATK || v->ea.mode == E_DEC) &&
+        (v->ef.mode == E_ATK || v->ef.mode == E_DEC)) {
+        int ea_atk = v->ea.mode == E_ATK, ef_atk = v->ef.mode == E_ATK;
+        v->amp = v->ea.y = (1.0f - v->ea.a) * (ea_atk ? 1.0f : P(AS)) + v->ea.a * v->ea.y;
+        if (ea_atk && v->ea.y > 0.99f) {
+            v->ea.mode = E_DEC;
+            v->ea.a = pole(clampf(P(AD) * lfo10(s, P(LDEC)), 0.005f, 2.0f), s->sr);
+        }
+        v->fenv = v->ef.y = (1.0f - v->ef.a) * (ef_atk ? 1.0f : P(FS)) + v->ef.a * v->ef.y;
+        if (ef_atk && v->ef.y > 0.99f) {
+            v->ef.mode = E_DEC;
+            v->ef.a = pole(P(FD), s->sr);
+        }
+    } else {
+        v->amp = env_step(&v->ea, v->gate, P(AA), clampf(P(AD) * lfo10(s, P(LDEC)), 0.005f, 2.0f), P(AS), P(AR), s->sr);
+        v->fenv = env_step(&v->ef, v->gate, P(FA), P(FD), P(FS), P(FR), s->sr);
+    }
     if (--v->kc <= 0) {
         v->kc = S1C_KR;
         float base = mono ? s->monos : v->freq, half = 0.5f * s->sr;
         float plfo = 1.0f + lfo01(s, P(LPITCH)) * 0.0594630944f, k = P(DETM) * plfo;
-        v->kf1 = clampf(base * exp2f((int)P(SEMI1) / 12.0f) * k, 0.0f, half);
+        int sem1=(int)P(SEMI1), sem2=(int)P(SEMI2);
+        float osc1_hz = clampf(base * (sem1?exp2f(sem1 / 12.0f):1.0f) * k, 0.0f, half);
         float det = P(DET2) * (v->freq / 261.6255653f);
         if ((int)P(LDET)) det *= lfo01(s, P(LDET));
-        v->kf2 = clampf(base * exp2f((int)P(SEMI2) / 12.0f) * k + det, 0.0f, half);
-        v->kfs = clampf(base * k / (2.0f * (1.0f + P(SUBOCT))), 0.0f, half);
+        float osc2_hz = clampf(base * (sem2?exp2f(sem2 / 12.0f):1.0f) * k + det, 0.0f, half);
+        float sub_hz = clampf(base * k / (2.0f * (1.0f + P(SUBOCT))), 0.0f, half);
         v->kff = clampf(base * k, 0.0f, half);
+        /* These frequencies only move on this voice's control tick. */
+        v->osc_dt[0] = osc1_hz / s->sr;
+        v->osc_dt[1] = osc2_hz / s->sr;
+        v->osc_step[0] = ph_inc_bounded(v->osc_dt[0]);
+        v->osc_step[1] = ph_inc_bounded(v->osc_dt[1]);
+        v->sub_step = ph_inc_bounded(sub_hz / s->sr);
+        v->fm_step = ph_inc_bounded(v->kff / s->sr);
         v->kidx = clampf(P(FMA) * lfo10(s, P(LFM)), 0.0f, 15.0f);
         v->kbal = clampf(P(BAL) + lfo01(s, P(LMIX)), 0.0f, 1.0f);
-        v->kres = clampf(P(RES) * lfo10(s, P(LRES)), 0.0f, 0.98f);
-        float pitch = log2f(v->kf1 > 0.0f ? v->kf1 : 261.0f), kt = 1.0f - clampf((pitch - 6.0f) / 5.0f, 0.0f, 1.0f);
+        float resonance = clampf(P(RES) * lfo10(s, P(LRES)), 0.0f, 0.98f);
         float kf = 1.0f - P(KTRK);
-        v->kkey = (1.0f - kf) * kt * kt + kf;
-        v->kcut = P(CUT) * lfo10(s, P(LCUT)); v->kem = P(FENV) * lfo10(s, P(LFENV));
-        float cut = clampf(v->kcut - v->kcut * v->kem * (1.0f - v->fenv), 64.0f, 22050.0f);
+        if (kf == 1.0f) v->kkey = 1.0f;
+        else {
+            float pitch = log2f(osc1_hz > 0.0f ? osc1_hz : 261.0f);
+            float kt = 1.0f - clampf((pitch - 6.0f) / 5.0f, 0.0f, 1.0f);
+            v->kkey = (1.0f - kf) * kt * kt + kf;
+        }
+        float cutoff = P(CUT) * lfo10(s, P(LCUT));
+        float env_amount = P(FENV) * lfo10(s, P(LFENV));
+        float cut = clampf(cutoff - cutoff * env_amount * (1.0f - v->fenv), 64.0f, 22050.0f);
         if (ft == 0) {
             float x = cut * (2.0f / s->sr); if (x > 1.0f) x = 1.0f;
             v->kA = ladder_a(x);
-            v->kfb = v->kres * (3.98720139f + x * (3.68178143f - x * 3.93633599f));
+            v->kfb = resonance * (3.98720139f + x * (3.68178143f - x * 3.93633599f));
         } else if (ft == 1) {
-            float bw = 0.0625f * s->sr * (exp2f(clampf(1.0f - v->kres, 0.0f, 1.0f)) - 1.0f);
+            float bw = 0.0625f * s->sr * (exp2f(clampf(1.0f - resonance, 0.0f, 1.0f)) - 1.0f);
             float cc = 1.0f / tanf(3.14159265f * bw / s->sr), d = 2.0f * cosf(TWO_PI * cut / s->sr), a1 = 1.0f / (1.0f + cc);
             v->ka1 = a1; v->ka4 = -cc * d * a1; v->ka5 = (cc - 1.0f) * a1;
         } else {
@@ -420,17 +461,23 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
         }
     }
     int bl = P(BLE) > 0.0f;
-    float o1 = morph(&v->ph[0], v->kf1, P(I1), bl, s->sr) * v->vamp * P(VOL1);
-    float o2 = morph(&v->ph[1], v->kf2, P(I2), bl, s->sr) * v->vamp * P(VOL2);
+    float o1 = morph_step(&v->ph[0], v->osc_dt[0], P(I1), bl, v->osc_step[0]) * v->vamp * P(VOL1);
+    float o2 = morph_step(&v->ph[1], v->osc_dt[1], P(I2), bl, v->osc_step[1]) * v->vamp * P(VOL2);
     float y = (1.0f - v->kbal) * o1 + v->kbal * o2;
     float sub = sine_t(v->ph[2]);
-    v->ph[2] += ph_inc(v->kfs / s->sr);
+    v->ph[2] += v->sub_step;
     y += P(SUBSQ) != 0.0f ? (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
     if (P(FMV) != 0.0f) {
-        float mod = sine_t(v->mph) * v->kff * v->kidx;
-        v->mph += ph_inc(v->kff / s->sr);
+        /* At zero modulation index the two oscillators advance by the same
+         * step. This includes FM patches that still mix the carrier. */
+        uint32_t carrier_step = v->fm_step;
+        if (!(v->kidx == 0.0f && v->kff > 0.0f && v->kff <= 0.5f * s->sr)) {
+            float mod = sine_t(v->mph) * v->kff * v->kidx;
+            carrier_step = ph_inc((v->kff + mod) / s->sr);
+        }
+        v->mph += v->fm_step;
         y += sine_t(v->cph) * v->vamp * P(FMV);
-        v->cph += ph_inc((v->kff + mod) / s->sr);
+        v->cph += carrier_step;
     }
     if (P(NOISEV) != 0.0f) {
         s->rnd = s->rnd * 1664525u + 1013904223u;
@@ -834,6 +881,174 @@ void s1c_attach(s1c *s, void *rvb, uint16_t *wbuf, uint8_t *pool, int pool_bytes
 #define ENV_GET(q, i) s->env[q][i]
 #endif
 
+#define DNBOX_S1_ROOM_MONO_INPUT 1
+/* Experimental second-core assist, restricted to stable six-voice spans. */
+#if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
+#include "../../app/plat.h"
+static s1c_split *split_area;
+#if DNBOX_S1_LAZY_PEER
+static int (*split_claim)(void);
+void s1c_split_arm(void *area, unsigned bytes, int (*claim)(void))
+{
+    split_area = bytes >= sizeof(s1c_split) ? area : 0;
+    split_claim = claim;
+}
+#endif
+void s1c_split_enable(void *area, unsigned bytes)
+{
+    split_area = bytes >= sizeof(s1c_split) ? area : 0;
+#if DNBOX_S1_LAZY_PEER
+    split_claim = 0;
+#endif
+}
+static int split_lfo_active(const s1c *s)
+{
+    /* Every voice-local route reads the same two LFOs. The private seed and
+     * the retained tile checkpoints already advance both in sample order. */
+    return (int)P(LCUT) || (int)P(LRES) || (int)P(LMIX) || (int)P(LDEC) ||
+           (int)P(LFM) || (int)P(LDET) || (int)P(LFENV) || (int)P(LPITCH);
+}
+static inline void split_lfo_tick(const s1c *s, s1u_lfo *lfo, float l1_step, float l2_step)
+{
+    float lc2 = s->lfo_c2;
+    s1u_lfo_tick(&lfo[0], l1_step, (int)P(L1I), P(L1A), lc2);
+    s1u_lfo_tick(&lfo[1], l2_step, (int)P(L2I), P(L2A), lc2);
+}
+#if !DNBOX_S1_COMMIT_TILE
+static void split_recover(s1c *s, unsigned frames, const s1u_lfo *seed)
+{
+    /* Main already advanced its live LFOs (also used by the serial inserts).
+     * Restore the original phase only while replaying missing voice history. */
+    s1u_lfo live[2];
+    const float l1_step = P(L1R) / s->sr, l2_step = P(L2R) / s->sr;
+    if (seed) {
+        memcpy(live, s->lfo, sizeof live);
+        memcpy(s->lfo, seed, sizeof live);
+    }
+    for (unsigned k=0; k<frames; ++k) {
+        if (seed) split_lfo_tick(s, s->lfo, l1_step, l2_step);
+        for (unsigned j=DNBOX_S1_SPLIT_START; j<6; ++j)
+            if (s->v[j].stage) (void)voice_run(s, &s->v[j]);
+    }
+    if (seed) memcpy(s->lfo, live, sizeof live);
+}
+#endif
+static int split_eligible(const s1c *s,float c1,float c2)
+{
+    static const uint8_t ids[] = {I1,I2,BAL,VOL1,VOL2,SUBV,SUBOCT,FMV,FMA,NOISEV,
+       CUT,RES,FMIX,FENV,FA,FD,FS,FR,AA,AD,AS,AR,DET2,DETM,KTRK};
+    if (S1C_VOICES != 6 || s->mono_prev || P(MONO) != 0.0f || P(NOISEV) != 0.0f)
+        return 0;
+    unsigned active=0;
+    for (unsigned j=0;j<S1C_VOICES;j++) {
+        if(s->v[j].stage==1 && s->v[j].root>=0) ++active;
+        else if(s->v[j].stage || s->v[j].root>=0) return 0;
+    }
+    if(active<3) return 0;
+    for (unsigned j=0;j<sizeof ids;j++) {
+        unsigned id=ids[j];
+        if (smoothed(id)) {
+            float a=P(id), b=c1*s->t[id]+c2*a;
+            if (memcmp(&a,&b,sizeof a)) return 0;
+        }
+    }
+    if (split_lfo_active(s)
+#if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
+        || 1
+#endif
+       ) {
+        static const uint8_t lfo_ids[] = {L1R, L1A, L2R, L2A};
+        for (unsigned i=0; i<sizeof lfo_ids; ++i) {
+            unsigned id=lfo_ids[i];
+            if (smoothed(id)) {
+                float a=P(id), b=c1*s->t[id]+c2*a;
+                if (memcmp(&a,&b,sizeof a)) return 0;
+            }
+        }
+    }
+    return 1;
+}
+#if DNBOX_S1_COMMIT_TILE
+#ifdef X0X_HOST
+#define S1CT_LOAD(x) __atomic_load_n(&(x),__ATOMIC_ACQUIRE)
+#define S1CT_STORE(x,v) __atomic_store_n(&(x),(v),__ATOMIC_RELEASE)
+#else
+#define S1CT_LOAD(x) (x)
+#define S1CT_STORE(x,v) ((x)=(v))
+#endif
+#if DNBOX_S1_COMMIT_TEST
+extern void s1ct_hook(unsigned, unsigned);
+#define S1CT_HOOK(kind,at) s1ct_hook(kind,at)
+#else
+#define S1CT_HOOK(kind,at) ((void)0)
+#endif
+#endif
+static void split_upper(uint32_t unused)
+{
+    (void)unused;
+    s1c_split *w=split_area;
+    s1c *s = &w->copy;
+    int lfo_active = split_lfo_active(s);
+    const float l1_step = P(L1R) / s->sr, l2_step = P(L2R) / s->sr;
+#if DNBOX_S1_COMMIT_TILE
+    for (unsigned f=0; f<w->len;) {
+        while (f-S1CT_LOAD(w->released)>=2u*S1C_COMMIT_N)
+            plat_cpu2_sync();
+        plat_cpu2_sync();
+        s1c_commit_tile *slot=&w->tile[(f/S1C_COMMIT_N)&1u];
+        unsigned m=w->len-f;
+        if(m>S1C_COMMIT_N)m=S1C_COMMIT_N;
+        for(unsigned k=0;k<m;++k) {
+            if(lfo_active) split_lfo_tick(s,s->lfo,l1_step,l2_step);
+            for(unsigned j=0;j<S1C_SPLIT_UPPER;++j) {
+                s1c_voice *v=&w->copy.v[DNBOX_S1_SPLIT_START+j];
+                if(v->stage) slot->term[k][j]=voice_run(&w->copy,v);
+            }
+            if(k==7u) S1CT_HOOK(0,f+k+1u);
+        }
+        memcpy(slot->post,w->copy.v+DNBOX_S1_SPLIT_START,sizeof slot->post);
+        f+=m;
+        S1CT_HOOK(1,f);
+        plat_cpu2_sync();
+        S1CT_STORE(w->ready,f);
+        plat_cpu2_sync();
+        S1CT_HOOK(2,f);
+    }
+#else
+#if DNBOX_S1_VOICE_MAJOR
+    if (!lfo_active) {
+    for(unsigned f=0;f<w->len;) {
+        unsigned end=f+(f==0?1:8);
+        if(end>w->len) end=w->len;
+        /* Independent voices, no shared RNG in this route. Keep eight
+         * adjacent steps of each voice together for instruction/data locality. */
+        for(unsigned j=0;j<S1C_SPLIT_UPPER;j++) {
+            s1c_voice *v=&w->copy.v[DNBOX_S1_SPLIT_START+j];
+            if(v->stage) for(unsigned k=f;k<end;k++) w->term[k][j]=voice_run(&w->copy,v);
+        }
+        f=end;
+        plat_cpu2_sync();
+        w->ready=f;
+        plat_cpu2_sync();
+    }
+        return;
+    }
+#endif
+    for(unsigned f=0;f<w->len;f++) {
+        if (lfo_active) split_lfo_tick(s,s->lfo,l1_step,l2_step);
+        for(unsigned j=0;j<S1C_SPLIT_UPPER;j++) {
+            s1c_voice *v=&w->copy.v[DNBOX_S1_SPLIT_START+j];
+            if(v->stage) w->term[f][j]=voice_run(&w->copy,v);
+        }
+        if ((f&7u)==7u || f+1==w->len) {
+            plat_cpu2_sync();
+            w->ready=f+1;
+            plat_cpu2_sync();
+        }
+    }
+#endif
+}
+#endif
 void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 {
     unsigned f, i;
@@ -842,6 +1057,19 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
     else for (i = 0; i < S1C_VOICES; i++) if (s->v[i].stage == 2 && s->v[i].amp < 0.01f) voice_clear(&s->v[i]);
     float c2 = s->port_c2, c1 = 1.0f - c2;
     param_dirty(s);
+    const float l1_step = P(L1R) / s->sr, l2_step = P(L2R) / s->sr;
+#if DNBOX_S1_SKIP_FIXED && S1C_FAST && S1C_CSM && S1C_NO_SEQ
+    /* Parameters and coefficients do not change within this render call.
+     * Omit only exact binary32 fixed points, including the sign of zero.
+     * Preserve the original expression and the order for every moving slot. */
+    uint8_t moving[sizeof s1c_smid];
+    unsigned moving_n = 0;
+    for (i = 0; i < sizeof s1c_smid; ++i) {
+        float next = c1 * s->t[s1c_smid[i]] + c2 * s->c[i];
+        if (memcmp(&next, &s->c[i], sizeof next) != 0)
+            moving[moving_n++] = (uint8_t)i;
+    }
+#endif
     s1c_cc cm, cr, cw;   /* compressor parameters are not smoothed: coefficients once per block */
     comp_coef(&cm, P(CMR), P(CMT), P(CMA), P(CMREL), s->sr);
 #if !S1C_BUSFX
@@ -851,10 +1079,70 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 #endif
 #endif
     (void)cr; (void)cw;
+#if DNBOX_S1_ROOM_MONO_INPUT && !S1C_BUSFX && S1C_FAST
+    int room_twin = !memcmp(s->hp_y[0], s->hp_y[1], sizeof s->hp_y[0])
+#if !S1C_NO_RVCOMP
+        && !memcmp(s->cmp[1][0], s->cmp[1][1], sizeof s->cmp[1][0])
+#endif
+        ;
+#endif
+#if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
+    s1c_split *work=split_area;
+    unsigned split_at=0, split_ready=0;
+#if DNBOX_S1_LAZY_PEER
+    unsigned split_next = 0;
+#endif
+    int split_live=0;
+#if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
+    unsigned lower_at=0, lower_end=0;
+    float lower_term[S1C_COMMIT_N];
+    s1u_lfo lower_lfo[S1C_COMMIT_N][2];
+#endif
+    if (work && (n<16 || !split_eligible(s,c1,c2))) work=0;
+#if !DNBOX_S1_COMMIT_TILE
+    const int split_mod = work && split_lfo_active(s);
+    s1u_lfo split_seed[2];
+#endif
+#endif
     for (f = 0; f < n; f++) {
+#if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
+#if DNBOX_S1_LAZY_PEER
+        if (work && !split_live && f == split_next) {
+            if (split_claim && (n-f<16 || !split_claim())) {
+                split_next = n-f<16 ? n : f+8;
+            } else {
+                split_claim = 0;
+#else
+        if (work && !split_live && (f%S1C_SPLIT_SPAN)==0) {
+#endif
+            split_at=f;
+#if !DNBOX_S1_COMMIT_TILE
+            if (split_mod) memcpy(split_seed, s->lfo, sizeof split_seed);
+#endif
+            memcpy(&work->copy,s,sizeof *s);
+            work->len=n-f<S1C_SPLIT_SPAN?n-f:S1C_SPLIT_SPAN;
+            work->ready=split_ready=0;
+#if DNBOX_S1_COMMIT_TILE
+            work->released=0;
+#endif
+            plat_cpu2_sync();
+            split_live=plat_cpu2_run(split_upper,0);
+            if (!split_live) work=0;
+#if DNBOX_S1_LAZY_PEER
+            split_next = f + (n-f<S1C_SPLIT_SPAN?n-f:S1C_SPLIT_SPAN);
+            }
+#endif
+        }
+#endif
+
 #if S1C_FAST
         int cu = (f & 3) == 0;
-#if S1C_CSM
+#if DNBOX_S1_SKIP_FIXED && S1C_CSM && S1C_NO_SEQ
+        for (unsigned k = 0; k < moving_n; ++k) {
+            i = moving[k];
+            s->c[i] = c1 * s->t[s1c_smid[i]] + c2 * s->c[i];
+        }
+#elif S1C_CSM
         for (i = 0; i < (int)sizeof s1c_smid; i++) s->c[i] = c1 * s->t[s1c_smid[i]] + c2 * s->c[i];
 #else
         for (i = 0; i < s1c_nsm; i++) { unsigned q = s1c_sm[i]; s->c[q] = c1 * s->t[q] + c2 * s->c[q]; }
@@ -880,14 +1168,116 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         /* LFOs */
         float x;
         float lc2 = s->lfo_c2;
-        s1u_lfo_tick(&s->lfo[0], P(L1R), (int)P(L1I), P(L1A), lc2, s->sr);
-        s1u_lfo_tick(&s->lfo[1], P(L2R), (int)P(L2I), P(L2A), lc2, s->sr);
+#if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
+        if (f<lower_end) memcpy(s->lfo,lower_lfo[f-lower_at],sizeof s->lfo);
+        else
+#endif
+        {
+            s1u_lfo_tick(&s->lfo[0], l1_step, (int)P(L1I), P(L1A), lc2);
+            s1u_lfo_tick(&s->lfo[1], l2_step, (int)P(L2I), P(L2A), lc2);
+        }
 #if !S1C_NO_SEQ
         sequencer(s);
 #endif
         float y = 0.0f;
+#if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
+        int consumed=0;
+#if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
+        /* Before waiting for the peer, advance only lower voices. Eligibility
+         * freezes all of their coefficient inputs, excludes shared voice RNG
+         * and mono, and admits no sequencer event within this render span.
+         * Preserve the official current LFO for the serial insert effects. */
+        if (split_live && f>=lower_end) {
+            unsigned left=work->len-(f-split_at);
+            unsigned count=left<S1C_COMMIT_N?left:S1C_COMMIT_N;
+            lower_at=f; lower_end=f+count;
+            memcpy(lower_lfo[0],s->lfo,sizeof s->lfo);
+            for(unsigned k=0;k<count;++k) {
+                if(k) {
+                    split_lfo_tick(s,s->lfo,l1_step,l2_step);
+                    memcpy(lower_lfo[k],s->lfo,sizeof s->lfo);
+                }
+                float term=0.0f;
+                for(unsigned j=0;j<DNBOX_S1_SPLIT_START;++j)
+                    if(s->v[j].stage) term+=voice_run(s,&s->v[j]);
+                lower_term[k]=term;
+            }
+            memcpy(s->lfo,lower_lfo[0],sizeof s->lfo);
+        }
+        if(f<lower_end) y=lower_term[f-lower_at];
+#endif
+        if (split_live) {
+            const unsigned q=f-split_at;
+            unsigned spin=0;
+            const uint32_t started=q<split_ready?0:plat_ticks24();
+            while (q>=split_ready) {
+                if ((++spin&15u)==0 && plat_ticks24()-started>24000u) break;
+                int busy=plat_cpu2_busy();
+#if DNBOX_S1_COMMIT_TILE
+                split_ready=S1CT_LOAD(work->ready);
+                plat_cpu2_sync();
+#else
+                split_ready=work->ready;
+#endif
+                if (q<split_ready) break;
+                if (busy<=0) break;
+            }
+            if(q>=split_ready) {
+                /* Re-run just the private upper voices from the untouched
+                 * original state; earlier consumed terms were equivalent. */
+                (void)plat_cpu2_wait();
+#if DNBOX_S1_COMMIT_TILE
+                if(q) {
+                    const s1c_commit_tile *prev=&work->tile[((q-1u)/S1C_COMMIT_N)&1u];
+                    memcpy(s->v+DNBOX_S1_SPLIT_START,prev->post,sizeof prev->post);
+                }
+#else
+                split_recover(s, q, split_mod ? split_seed : 0);
+#endif
+                split_live=0;
+                work=0;
+            }
+            if(split_live) {
+                consumed=1;
+#if !(DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE)
+                for(unsigned j=0;j<DNBOX_S1_SPLIT_START;j++)
+                    if(s->v[j].stage) y+=voice_run(s,&s->v[j]);
+#endif
+#if DNBOX_S1_COMMIT_TILE
+                const s1c_commit_tile *slot=&work->tile[(q/S1C_COMMIT_N)&1u];
+                if(q && !(q%S1C_COMMIT_N)) {
+                    plat_cpu2_sync(); S1CT_STORE(work->released,q); plat_cpu2_sync();
+                }
+                for(unsigned j=0;j<S1C_SPLIT_UPPER;j++)
+                    if(s->v[DNBOX_S1_SPLIT_START+j].stage) y+=slot->term[q%S1C_COMMIT_N][j];
+                if(q+1==work->len) {
+                    int finished=plat_cpu2_wait();
+                    memcpy(s->v+DNBOX_S1_SPLIT_START,slot->post,sizeof slot->post);
+#else
+                for(unsigned j=0;j<S1C_SPLIT_UPPER;j++)
+                    if(s->v[DNBOX_S1_SPLIT_START+j].stage) y+=work->term[q][j];
+                if(q+1==work->len) {
+                    int finished=plat_cpu2_wait();
+                    if (!finished) memcpy(s->v+DNBOX_S1_SPLIT_START,work->copy.v+DNBOX_S1_SPLIT_START,S1C_SPLIT_UPPER*sizeof *s->v);
+                    else split_recover(s, q+1, split_mod ? split_seed : 0);
+#endif
+                    split_live=0;
+                    if (finished) work=0;
+                }
+            }
+        }
+        if(!consumed) {
+#endif
         if (P(MONO) > 0.0f) { if (s->v[0].root != -1 && s->v[0].stage) y = voice_run(s, &s->v[0]); }
-        else for (i = 0; i < S1C_VOICES; i++) if (s->v[i].root != -1 && s->v[i].stage) y += voice_run(s, &s->v[i]);
+        else for (i =
+#if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
+                  f<lower_end?DNBOX_S1_SPLIT_START:
+#endif
+                  0; i < S1C_VOICES; i++)
+            if (s->v[i].root != -1 && s->v[i].stage) y += voice_run(s, &s->v[i]);
+#if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
+        }
+#endif
 
         /* bitcrush (sample-and-hold), tremolo */
 #if S1C_FAST
@@ -1091,12 +1481,32 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
             s->hpk[0] = a1; s->hpk[1] = 2.0f * (cc * cc - 1.0f) * a1; s->hpk[2] = (1.0f - 1.41421356f * cc + cc * cc) * a1;
         }
         float hl, hr;
-        hl = hp2(s->hp_y[0], mL, s->hpk[0] * 2.0f, s->hpk[1], s->hpk[2]); hr = hp2(s->hp_y[1], mR, s->hpk[0] * 2.0f, s->hpk[1], s->hpk[2]);
+#if DNBOX_S1_ROOM_MONO_INPUT && !S1C_BUSFX
+        union { float f; uint32_t u; } mkL={.f=mL},mkR={.f=mR};
+        if (room_twin && mkL.u != mkR.u) {
+            memcpy(s->hp_y[1],s->hp_y[0],sizeof s->hp_y[0]);
+#if !S1C_NO_RVCOMP
+            memcpy(s->cmp[1][1],s->cmp[1][0],sizeof s->cmp[1][0]);
+#endif
+            room_twin=0;
+        }
+#endif
+        hl = hp2(s->hp_y[0], mL, s->hpk[0] * 2.0f, s->hpk[1], s->hpk[2]);
+#if DNBOX_S1_ROOM_MONO_INPUT && !S1C_BUSFX
+        hr = room_twin ? hl : hp2(s->hp_y[1], mR, s->hpk[0] * 2.0f, s->hpk[1], s->hpk[2]);
+#else
+        hr = hp2(s->hp_y[1], mR, s->hpk[0] * 2.0f, s->hpk[1], s->hpk[2]);
+#endif
 #else
         float hl = buthp(s->hp_y[0], mL, P(RVHP), s->sr) * 2.0f, hr = buthp(s->hp_y[1], mR, P(RVHP), s->sr) * 2.0f;
 #endif
 #if !S1C_NO_RVCOMP
-        hl = comp(s->cmp[1][0], hl, &cr) * P(CRG); hr = comp(s->cmp[1][1], hr, &cr) * P(CRG);
+        hl = comp(s->cmp[1][0], hl, &cr) * P(CRG);
+#if DNBOX_S1_ROOM_MONO_INPUT && S1C_FAST
+        hr = room_twin ? hl : comp(s->cmp[1][1], hr, &cr) * P(CRG);
+#else
+        hr = comp(s->cmp[1][1], hr, &cr) * P(CRG);
+#endif
 #endif
         float wl, wr;
 #if S1C_RVB
@@ -1157,4 +1567,12 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 #endif
         outl[f] = L; outr[f] = R;
     }
+#if DNBOX_S1_ROOM_MONO_INPUT && !S1C_BUSFX && S1C_FAST
+    if (room_twin) {
+        memcpy(s->hp_y[1],s->hp_y[0],sizeof s->hp_y[0]);
+#if !S1C_NO_RVCOMP
+        memcpy(s->cmp[1][1],s->cmp[1][0],sizeof s->cmp[1][0]);
+#endif
+    }
+#endif
 }

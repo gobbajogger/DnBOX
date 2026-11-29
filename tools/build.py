@@ -314,9 +314,9 @@ def generate():
 def _generate_locked():
     """Body of generate(), called with GEN/.generate.lock held."""
     if BOARD == "smk37" and MODEL in ("elite", "pro"):
-        import gen_chicago_compact
-        gen_chicago_compact.generate(SRC / "experiments/original_synth/chicago_packed_private.h",
-                                     GEN / "chicago_compact_private.h")
+        import gen_chicago_fast32
+        gen_chicago_fast32.generate(SRC / "experiments/original_synth/chicago_packed_private.h",
+                                    GEN, fold_lo=True)
     if gen_cache.restore(GEN):
         print("generate: cached font, drums, and break bank")
         write_fittab_id()
@@ -508,8 +508,10 @@ def app_compile_commands(flags, original_synth, wobble):
                 uf = [f for f in uf if f != "-flto"]
             if S1C == "1" and Path(u).stem in S1C_OZ_UNITS:
                 uf = ["-Oz" if flag == "-Os" else flag for flag in uf]
+            if S1C == "1" and Path(u).stem in {"s1c","s1u"}:
+                uf = ["-O3" if flag in ("-Os","-Oz","-O2") else flag for flag in uf]
             if BOARD == "smk37" and MODEL in ("elite", "pro") and Path(u).stem == "chicago_packed":
-                uf = [*uf, "-DX0X_CHICAGO_COMPACT_HEADERS=1"]
+                uf = [*uf, "-DX0X_CHICAGO_FAST32=1", "-DX0X_CHICAGO_FOLD_RESIDUAL_MIN=1"]
             if SUPERJ6_FACTORY == "1" and synthone_patch == "1":
                 uf = ["-Oz" if flag == "-Os" else flag for flag in uf]
             if SUPERJ6_FACTORY == "1" and Path(u).stem in {"dnbx_core", "juno6"}:
@@ -556,7 +558,7 @@ def build_app():
         flags.append(usb_name)  # app only: loader, VID/PID and package identity unchanged
     if VERSION and os.environ.get("X0X_DEBUG") == "1":
         raise SystemExit("X0X_DEBUG=1 (register peek / poke over USB) is for development builds only")
-    for flag in ("X0X_CDC", "X0X_DEBUG", "X0X_DEV_WOBBLE", "X0X_WOBBLE", "X0X_LCD_TRACE"):
+    for flag in ("X0X_CDC", "X0X_DEBUG", "X0X_DEV_WOBBLE", "X0X_WOBBLE", "X0X_LCD_TRACE", "X0X_UI_SMALL_CANVAS"):
         v = os.environ.get(flag)    # unset: the default in firmware headers / below
         if v in ("0", "1"):
             flags.append(f"-D{flag}={v}")

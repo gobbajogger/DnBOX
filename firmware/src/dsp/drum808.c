@@ -240,7 +240,20 @@ D8_TICK float shaper(float *st, float gate)
     return v;
 }
 
-static inline __attribute__((always_inline)) float opamp_clip(float v, float rail, float irail) { return rail * fm_tanhf(v * irail); }
+static inline __attribute__((always_inline)) float opamp_clip(float v, float rail, float irail)
+{
+    const float x = v * irail, a = fm_fabsf(x);
+    if (a < 0.0004f) return rail * x;
+    /* The first rounded result changed by the omitted monomials is
+     * 0x1.760bd4p-5. Below this conservative bound the last three Horner
+     * pairs are redundant in binary32 (both signs checked exhaustively). */
+    if (a < 0x1.760000p-5f) {
+        const float z = x * x;
+        return rail * (x * (1.0f + z * (-0.333333333f +
+                        z * (0.133333333f + z * -0.0539682540f))));
+    }
+    return rail * fm_tanhf(x);
+}
 
 /* BridgedT::set: constant-peak bandpass, clamps as 8W8 */
 __attribute__((noinline)) static void bp_set(d8_bp_t *f, float hz, float q)
@@ -903,8 +916,12 @@ __attribute__((noinline)) static void bank_ratio(d8_bank_t *b, float r)
 {
     int i;
     r = r < 0.25f ? 0.25f : (r > 4.0f ? 4.0f : r);
-    for (i = 0; i < 6; i++)
-        b->inc[i] = ff_to_u32(ff_mulf(k_bank_inc[i], r));
+    for (i = 0; i < 6; i++) {
+        const uint32_t inc = ff_to_u32(ff_mulf(k_bank_inc[i], r));
+        if (inc != b->inc[i])
+            b->dt_valid = 0;
+        b->inc[i] = inc;
+    }
 }
 
 /* the two-sample polyBLEP edge correction, on fixed-point phases */
@@ -940,13 +957,63 @@ static inline __attribute__((always_inline)) uint32_t bank_dt1(const d8_bank_t *
     float p = (float)b->inc[i] * fm1;
     return b->inc[i] + (uint32_t)(int32_t)(p + (p >= 0.0f ? 0.5f : -0.5f));
 }
+/* Four frames share their output when all phases start at least five steps
+ * from the next edge. No wrap, jitter, or polyBLEP occurs in those frames.
+ * The original sums and the count of positive signs give the same exact
+ * multiple of 2.5, before the original output scaling. */
+#ifdef __clang__
+__attribute__((minsize))
+#endif
+__attribute__((noinline)) static int bank_quiet_four(d8_bank_t *b, float *bus, float *pair, int cb_on)
+{
+    if (b->drift_cnt <= 4 || b->pend_wrap)
+        return 0;
+    unsigned signs = 0;
+    unsigned count = 0;
+    for (unsigned i = 0; i < 6; ++i) {
+        const uint32_t phase = b->ph[i];
+        const uint32_t step = b->dt[i];
+        const unsigned positive = phase < BANK_DUTY;
+        const uint32_t distance = (positive ? BANK_DUTY : 0u) - phase;
+        /* Five steps fit in uint32_t at every supported oscillator tuning. */
+        if (distance < 5u * step)
+            return 0;
+        signs = (signs << 1) | positive;
+        count += positive;
+    }
+#ifdef __clang__
+#pragma clang loop unroll(disable)
+#endif
+    for (unsigned i = 0; i < 6; ++i)
+        b->ph[i] += b->dt[i] << 2;
+    b->drift_cnt -= 4;
+
+    const float sample = ((float)((int)(count << 1) - 6) * 2.5f) * (1.0f / 21.0f);
+    bus[0] = bus[1] = bus[2] = bus[3] = sample;
+    if (cb_on) {
+        const float two = (float)((int)((signs & 1u) + ((signs >> 1) & 1u)) - 1) * 2.5f;
+        pair[0] = pair[1] = pair[2] = pair[3] = two;
+    }
+    return 1;
+}
+
 __attribute__((noinline)) static void bank_block(d8_bank_t *b, float *bus, float *pair, int m, int cb_on)
 {
-    uint32_t dt[6];
+    uint32_t *dt = b->dt;
     int i, n;
-    for (i = 0; i < 6; i++)
-        dt[i] = bank_dt1(b, i);
+    /* Between chunks a step is unchanged unless drum808_trigger retuned
+     * the bank. Drift refresh and wrap still recompute the same step at
+     * the same sample below. No changes to float grouping or RNG order. */
+    if (!b->dt_valid) {
+        for (i = 0; i < 6; i++)
+            dt[i] = bank_dt1(b, i);
+        b->dt_valid = 1;
+    }
     for (n = 0; n < m; n++) {
+        if (!(n & 3) && n + 4 <= m && bank_quiet_four(b, bus + n, cb_on ? pair + n : pair, cb_on)) {
+            n += 3;
+            continue;
+        }
         float sum = 0.0f;
         if (D8_UNLIKELY(--b->drift_cnt <= 0)) {
             b->drift_cnt = 256;

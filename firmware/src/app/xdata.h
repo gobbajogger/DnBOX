@@ -7,7 +7,7 @@
 #ifndef X0X_XDATA_H
 #define X0X_XDATA_H
 #include <stdint.h>
-#include "../crc32_nibble.h"
+#include "asset_blob.h"
 
 #define XDATA_MAGIC 0x31445858u                 /* "XXD1" */
 #define XDATA_HDR   16u
@@ -15,20 +15,9 @@
 _Static_assert(FL_XDATA_MAGIC == XDATA_MAGIC && FL_XDATA_HDR == XDATA_HDR, "XDATA header: flash map and xdata.h agree");
 #endif
 
-static uint32_t xdata_rd32(const uint8_t *p)
-{
-    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
-}
-
 /* 1: the region at p (room bytes) holds exactly the blob of want_len bytes with build id want_id */
 static uint8_t xdata_valid(const uint8_t *p, uint32_t room, uint32_t want_len, uint32_t want_id)
 {
-    uint32_t len;
-    if (room < XDATA_HDR || xdata_rd32(p) != XDATA_MAGIC)
-        return 0;
-    len = xdata_rd32(p + 4);
-    if (len != want_len || len > room - XDATA_HDR || xdata_rd32(p + 12) != want_id)
-        return 0;
-    return x0x_crc32(p + XDATA_HDR, len) == xdata_rd32(p + 8) && xdata_rd32(p + 8) == want_id;
+    return (uint8_t)asset_blob_valid(p, room, XDATA_MAGIC, want_len, want_id);
 }
 #endif

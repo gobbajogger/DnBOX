@@ -686,6 +686,17 @@ int original_runtime_active(const original_runtime_part *p)
 }
 
 static int render_backend(original_runtime_part *, original_runtime_workspace *, float *, float *, unsigned);
+int original_runtime_s1_early_ok(const original_runtime_part *p)
+{
+    if (p->kind != ORIGINAL_SOUND_SYNTHONE || p->status != ORIGINAL_RUNTIME_OK || p->stale_timers)
+        return 0;
+#if X0X_ARP_ENGINE
+    if (arp_engaged(p) || p->arp.seq.sequencerLastNotesCount)
+        return 0;
+#endif
+    return 1;
+}
+
 int original_runtime_render(original_runtime_part *p, original_runtime_workspace *w,
     float *left, float *right, unsigned frames)
 {
