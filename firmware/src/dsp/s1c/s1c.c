@@ -1392,7 +1392,7 @@ static void split_recover(s1c *s, unsigned frames, const s1u_lfo *seed)
     if (seed) memcpy(s->lfo, live, sizeof live);
 }
 #endif
-static int split_eligible(const s1c *s,float c1,float c2)
+static int voice_controls_stable(const s1c *s, float c1, float c2, unsigned min_active)
 {
     static const uint8_t ids[] = {I1,I2,BAL,VOL1,VOL2,SUBV,SUBOCT,FMV,FMA,NOISEV,
        CUT,RES,FMIX,FENV,FA,FD,FS,FR,AA,AD,AS,AR,DET2,DETM,KTRK};
@@ -1405,7 +1405,7 @@ static int split_eligible(const s1c *s,float c1,float c2)
         if((s->v[j].stage==1 || s->v[j].stage==2) && s->v[j].root>=0) ++active;
         else if(s->v[j].stage || s->v[j].root>=0) return 0;
     }
-    if(active<3) return 0;
+    if (active < min_active) return 0;
     for (unsigned j=0;j<sizeof ids;j++) {
         unsigned id=ids[j];
         if (smoothed(id)) {
@@ -1664,8 +1664,7 @@ static __attribute__((noinline)) int prepare_voice(s1c *s, float c1, float c2)
 #ifdef X0X_HOST
     if (s1c_disable_prepared) return 0;
 #endif
-    /* These routes are evaluated differently only when split_eligible has
-     * proved that every smoothed voice control is at its exact fixed point. */
+    /* Keep the voice controls fixed for either serial or worker preparation. */
     if (P(FTYPE) != 0.0f || P(BLE) != 0.0f || P(SUBSQ) != 0.0f || P(FMV) == 0.0f || P(NOISEV) == 0.0f ||
         P(LPITCH) != 1.0f || P(LFM) != 3.0f || P(LCUT) != 3.0f || P(LDET) != 0.0f || P(LMIX) != 0.0f ||
         P(LRES) != 0.0f || P(LFENV) != 0.0f || P(LNOISE) != 0.0f || P(LDEC) != 0.0f || P(KTRK) != 0.0f)
@@ -1675,7 +1674,7 @@ static __attribute__((noinline)) int prepare_voice(s1c *s, float c1, float c2)
     for (unsigned i = 0; i < 2; ++i) {
         if (!(pos[i] <= 1.0f && blend[i] > 0.0f && semitone[i] >= -48.0f && semitone[i] <= 48.0f)) return 0;
     }
-    if (!split_eligible(s, c1, c2)) return 0;
+    if (!voice_controls_stable(s, c1, c2, 1u)) return 0;
     for (unsigned i = 0; i < 2; ++i) {
         int sem = (int)semitone[i];
         s->prepared_voice.blend[i] = blend[i];
@@ -1762,7 +1761,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
     float lower_term[S1C_COMMIT_N];
     s1u_lfo lower_lfo[S1C_COMMIT_N][2];
 #endif
-    if (work && (n<16 || !split_eligible(s,c1,c2))) work=0;
+    if (work && (n < 16 || !voice_controls_stable(s, c1, c2, 3u))) work = 0;
 #if S1C_SPLIT_NOISE
     const int split_noise = work && P(NOISEV) != 0.0f;
     s1c_noise_jump upper_jump;
