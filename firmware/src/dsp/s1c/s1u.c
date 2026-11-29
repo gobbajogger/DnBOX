@@ -149,25 +149,66 @@ void s1u_comp_coef(s1u_cc *k, float ratio, float thr, float atk, float rel, floa
 #endif
 #endif
 }
-float s1u_comp(float *st, float x, const s1u_cc *k, int upd)
+static inline void comp_detector(float *st, float x, const s1u_cc *k)
 {
     float ax = fabsf(x), a = st[0] > ax ? k->s4 : k->s3;
     st[0] = fm_mac_add(st[0] * a, 1.0f - a, ax);
-    if (upd) {
+}
+
+#if DNBOX_DIAG_COMP_STEREO && defined(X0X_HOST)
+unsigned s1u_comp_unity_count;
+#endif
+static inline void comp_refresh(float *st, const s1u_cc *k)
+{
 #if DNBOX_DIAG_COMP_DB_BOUND
 #ifdef X0X_HOST
-        if (st[0] > 0.0f && st[0] <= k->below) ++s1u_comp_bound_count;
+    if (st[0] > 0.0f && st[0] <= k->below) ++s1u_comp_bound_count;
 #endif
-        float over = st[0] > k->below ? 6.02059991f * log2f(st[0]) - k->thr : 0.0f;
+    float over = st[0] > k->below ? 6.02059991f * log2f(st[0]) - k->thr : 0.0f;
 #else
-        float over = st[0] > 0.0f ? 6.02059991f * log2f(st[0]) - k->thr : 0.0f;
+    float over = st[0] > 0.0f ? 6.02059991f * log2f(st[0]) - k->thr : 0.0f;
 #endif
-        st[2] = over > 0.0f ? over : 0.0f;
-        st[3] = st[1] != 0.0f ? exp2f(0.166096405f * st[1]) : 1.0f;
+    st[2] = over > 0.0f ? over : 0.0f;
+#if DNBOX_DIAG_COMP_STEREO && defined(S1C_FASTMATH)
+    /* The largest change in the final Horner addition is below the
+     * halfway point to the preceding float, including negative inputs. */
+    if (fabsf(st[1]) <= 0x1p-23f) {
+#ifdef X0X_HOST
+        if (st[1] != 0.0f) ++s1u_comp_unity_count;
+#endif
+        st[3] = 1.0f;
+        return;
     }
+#endif
+    st[3] = st[1] != 0.0f ? exp2f(0.166096405f * st[1]) : 1.0f;
+}
+
+static inline float comp_advance(float *st, float x, const s1u_cc *k)
+{
     st[1] = fm_mac_add(k->s1 * st[1], k->s2, st[2]);
     return x * st[3];
 }
+
+float s1u_comp(float *st, float x, const s1u_cc *k, int upd)
+{
+    comp_detector(st, x, k);
+    if (upd) comp_refresh(st, k);
+    return comp_advance(st, x, k);
+}
+
+#if DNBOX_DIAG_COMP_STEREO
+void s1u_comp_st(float st[2][4], float *l, float *r, const s1u_cc *k, int upd)
+{
+    comp_detector(st[0], *l, k);
+    comp_detector(st[1], *r, k);
+    if (upd) {
+        comp_refresh(st[0], k);
+        comp_refresh(st[1], k);
+    }
+    *l = comp_advance(st[0], *l, k);
+    *r = comp_advance(st[1], *r, k);
+}
+#endif
 
 /* ---- phaser ---- */
 static float phaser_ch(float r[4][3], float *fb, float in, float lfo, float width, float fbk, float sr)

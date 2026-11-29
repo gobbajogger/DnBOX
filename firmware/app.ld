@@ -5,7 +5,8 @@
  * 0x01C00000..0x01C01800 holds .ram_text (code that must run while the flash
  * is busy: the flash driver) and .c1_text (the second core's loop).
  * 0x01C01800..0x01C07F00 is the SMK-37's Bluetooth controller image RAM (hal/x0x_ble_abi.h);
- * 0x01C07F00.. holds crt0's status words.
+ * RAMHOT: copied Synth One prepared-voice code, executable only when it adjoins the
+ * checked Bluetooth controller. Its original bytes are also the XIP fallback.
  * RAM  : .data/.bss (96 KiB). Core 1's mailbox (fm1_c1_mb, 64-byte aligned) opens .data at the RAM
  *        start (a zero image copied at boot like the rest of .data): in .bss its alignment left a 60-byte hole.
  * POOL : big zero-initialised buffers (FX lines, canvases), section .pool
@@ -22,8 +23,10 @@ MEMORY
 {
     XIP    (rx)  : ORIGIN = 0x02000120, LENGTH = 0x8DFBC
     RAMTEXT (rwx): ORIGIN = 0x01C00000, LENGTH = 0x1800
-    RAM    (rwx) : ORIGIN = 0x01C08000, LENGTH = 96K
-    POOL   (rw)  : ORIGIN = 0x01C20000, LENGTH = 0x54000
+    RAMHOT (rx)  : ORIGIN = 0x01C08000, LENGTH = 0x8C0
+    STATUS (rw)  : ORIGIN = 0x01C088C0, LENGTH = 0x40
+    RAM    (rw)  : ORIGIN = 0x01C08900, LENGTH = 96K
+    POOL   (rw)  : ORIGIN = 0x01C20900, LENGTH = 0x53700
     C1STK  (rw)  : ORIGIN = 0x01C74000, LENGTH = 0x1200
     XPOOL  (rw)  : ORIGIN = 0x01C75200, LENGTH = 0x2400
     NOINIT (rw)  : ORIGIN = 0x01C7C000, LENGTH = 0x400
@@ -32,7 +35,21 @@ MEMORY
 }
 SECTIONS
 {
-    .text : { KEEP(*(.text.crt0)) *(.text*) *(.rodata*) . = ALIGN(4); _etext = .; } > XIP
+    .text : {
+        KEEP(*(.text.crt0))
+        . = ALIGN(64);
+        _s1_hot_load = .;
+        *(.text.voice_run_prepared .text.s1u_env_step .text.s1u_ladder_a .text.fm_expf .text.fm_exp2_nf .text.fm_floorf)
+        . = ALIGN(4);
+        _s1_hot_load_end = .;
+        *(.text*) *(.rodata*) . = ALIGN(4); _etext = .;
+    } > XIP
+    _s1_hot_start = ORIGIN(RAMHOT);
+    _s1_hot_limit = ORIGIN(RAMHOT) + LENGTH(RAMHOT);
+    _s1_hot_controller_end = 0x01C07EE0;
+    _crt_status = ORIGIN(STATUS);
+    ASSERT(_s1_hot_load_end - _s1_hot_load <= LENGTH(RAMHOT), "prepared voice code exceeds RAMHOT")
+    ASSERT(_s1_hot_limit == _crt_status, "RAMHOT reaches writable CRT status")
     /* 1 KiB at the start of RAM that nothing uses: the Bluetooth start checks whether the radio writes
      * there (src/ble.c ble_sink_*). The RAM code starts after it. */
     .ram_sink (NOLOAD) : { _ram_sink = .; . += 0x400; _ram_sink_end = .; } > RAMTEXT

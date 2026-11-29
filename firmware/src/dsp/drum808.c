@@ -40,6 +40,11 @@
 #ifndef D8_TICK
 #define D8_TICK static inline
 #endif
+#if DNBOX_DIAG_D8_COMPACT_CONTROL
+#define D8_CONTROL_SIZE X0X_COLD
+#else
+#define D8_CONTROL_SIZE
+#endif
 
 /* ---- fixed coefficients, exp() evaluated in double and rounded once ------- */
 #define D8_BD_ATK_C 9.962278430e-01f           /* exp(-1/(6 ms sr)) */
@@ -149,7 +154,7 @@ static const d8ff_t k_ln2 = {6.931471825e-01f, -1.904654212e-09f};
 
 /* 2^x, correctly rounded but for ties within ~1e-12: Taylor series of e^(f ln2)
  * in float-float. Set time only (~400 flops). */
-__attribute__((noinline)) static float d8_exp2_cr(float x)
+D8_CONTROL_SIZE __attribute__((noinline)) static float d8_exp2_cr(float x)
 {
     float n, f;
     d8ff_t r, s;
@@ -256,6 +261,17 @@ static inline __attribute__((always_inline)) float opamp_clip(float v, float rai
     return rail * fm_tanhf(x);
 }
 
+#if defined(DNBOX_DIAG_D8_SMALL_BP) && DNBOX_DIAG_D8_SMALL_BP
+static inline __attribute__((always_inline)) float bp_small_sine(float x)
+{
+    float x2 = x * x;
+    float p = fm_mac_add(8.333310417e-03f, -1.984015614e-04f, x2);
+    p = fm_mac_add(-1.666666459e-01f, p, x2);
+    p = fm_mac_add(1.0f, p, x2);
+    return p * x;
+}
+#endif
+
 /* BridgedT::set: constant-peak bandpass, clamps as 8W8 */
 __attribute__((noinline)) static void bp_set(d8_bp_t *f, float hz, float q)
 {
@@ -263,8 +279,18 @@ __attribute__((noinline)) static void bp_set(d8_bp_t *f, float hz, float q)
     hz = hz < 20.0f ? 20.0f : (hz > SR * 0.4f ? SR * 0.4f : hz);
     q = q < 0.3f ? 0.3f : (q > 60.0f ? 60.0f : q);
     w = TWO_PI_SR * hz;
-    s = fm_sin_pi(w);
-    sh = fm_sin_pi(0.5f * w);
+#if defined(DNBOX_DIAG_D8_SMALL_BP) && DNBOX_DIAG_D8_SMALL_BP
+    /* The short Horner form rounds identically for every binary32
+     * w and w/2 in the bounded bandpass range. */
+    if (w <= 0.09f) {
+        s = bp_small_sine(w);
+        sh = bp_small_sine(0.5f * w);
+    } else
+#endif
+    {
+        s = fm_sin_pi(w);
+        sh = fm_sin_pi(0.5f * w);
+    }
     alpha = s / (2.0f * q);
     inv = 1.0f / (1.0f + alpha);
     f->b0 = alpha * inv;
@@ -361,7 +387,7 @@ static inline __attribute__((always_inline)) float bq3_run(d8_bq3_t *f, const fl
 /* ---- SuperCollider EnvGen.kr (3.11.2), as sc_ugens.h ---- */
 #define CTRL_RATE 689.0625f                       /* 44100 / 64 */
 
-static void env_arm(d8_env_t *e)
+static D8_CONTROL_SIZE void env_arm(d8_env_t *e)
 {
     float end, a1;
     if (e->seg >= e->count) {
@@ -424,9 +450,17 @@ D8_TICK float env_next(d8_env_t *e)
 #define D8_QUIET_INIT 3.2e-5f
 #endif
 float drum808_quiet = D8_QUIET_INIT;
+/* An IEEE binary32 magnitude >= 50 also covers NaNs, as the two
+ * ordered range comparisons did. */
+static inline __attribute__((always_inline)) int d8_bad_output(float output)
+{
+    const fm_bits_t bits = {.f = output}, limit = {.f = 50.0f};
+    return (bits.u & 0x7fffffffu) >= limit.u;
+}
+
 #define QUIET(v, o, n)                                                    \
     do {                                                                  \
-        if (__builtin_expect((o) > drum808_quiet || (o) < -drum808_quiet, 1)) (v)->quiet = 0; \
+        if (__builtin_expect(fm_fabsf(o) > drum808_quiet, 1)) (v)->quiet = 0; \
         else if (++(v)->quiet > (n)) (v)->active = 0;                     \
     } while (0)
 
@@ -498,7 +532,7 @@ D8_TICK float bd_tick(d8_bd_t *v)
     v->tone_z = fm_mac_add(v->tone_z, ((y + click) - v->tone_z), v->tone_c);
     v->dc_z = fm_mac_add(v->dc_z, v->tone_z - v->dc_z, 0.0009f);
     out = v->tone_z - v->dc_z;
-    if (D8_UNLIKELY(!(out > -50.0f && out < 50.0f))) {
+    if (D8_UNLIKELY(d8_bad_output(out))) {
         bd_reset(v);
         return 0.0f;
     }
@@ -565,7 +599,7 @@ D8_TICK float sd_tick(d8_sd_t *v)
     noise = bq_run(&v->noise_hp, vca);
     out = fm_mac_add(shells * 0.1491f, noise, 1.4908f);
     out = bq_run(&v->out_hp, out);
-    if (D8_UNLIKELY(!(out > -50.0f && out < 50.0f))) {
+    if (D8_UNLIKELY(d8_bad_output(out))) {
         sd_reset(v);
         return 0.0f;
     }
@@ -639,7 +673,7 @@ D8_TICK float tom_tick(d8_tom_t *v)
     out = y * v->fwd;
     v->dc_z = fm_mac_add(v->dc_z, out - v->dc_z, 0.0009f);
     out -= v->dc_z;
-    if (D8_UNLIKELY(!(out > -50.0f && out < 50.0f))) {
+    if (D8_UNLIKELY(d8_bad_output(out))) {
         tom_reset(v);
         return 0.0f;
     }
@@ -676,7 +710,7 @@ D8_TICK float cl_tick(d8_clave_t *v)
     y0 = bp_run(&v->bt, shaper(&v->shp, gate) + v->g * opamp_clip(v->fb, 12.0f, 1.0f / 12.0f));
     v->fb = y0;
     y = y0 * 0.55f;
-    if (D8_UNLIKELY(!(y > -50.0f && y < 50.0f))) {
+    if (D8_UNLIKELY(d8_bad_output(y))) {
         v->bt.z1 = v->bt.z2 = 0.0f;
         v->fb = 0.0f;
         v->gate = 0;
@@ -734,7 +768,7 @@ D8_TICK float ma_tick(d8_ma_t *v)
 static const d8ff_t k_pul_inc = {3.006253711e+04f, -2.567672927e-04f};   /* 2^(-22/12) 1.1 2^32 / sr */
 #define PUL_DUTY 3435973837u                      /* phase < 0.8 */
 
-__attribute__((noinline)) static void rs_trigger(d8_rim_t *v, float hz, float decay, float hpf, float lpf)
+D8_CONTROL_SIZE __attribute__((noinline)) static void rs_trigger(d8_rim_t *v, float hz, float decay, float hpf, float lpf)
 {
     d8_env_t *e = &v->env;
     e->start = 1.0f;
@@ -913,7 +947,7 @@ static const d8ff_t k_bank_inc[6] = {             /* oscHz / sr * 2^32 */
     {7.821515200e+07f, 7.305577993e-01f}, {5.275700000e+07f, 1.910276651e+00f}};
 #define BANK_DUTY 2060725309u                     /* phase < 0.4798 */
 
-__attribute__((noinline)) static void bank_ratio(d8_bank_t *b, float r)
+D8_CONTROL_SIZE __attribute__((noinline)) static void bank_ratio(d8_bank_t *b, float r)
 {
     int i;
     r = r < 0.25f ? 0.25f : (r > 4.0f ? 4.0f : r);
@@ -1543,7 +1577,7 @@ __attribute__((noinline)) static int cb_run(d8_cb_t *restrict v, float *restrict
 /* the drive stage: sc808_shape.h                                          */
 /* ======================================================================= */
 
-static void shp_resolve(drum808_t *d, int s)
+static D8_CONTROL_SIZE void shp_resolve(drum808_t *d, int s)
 {
     d8_shp_t *p = &d->shp[s];
     static const float k_mk_exp[7] = {0.0f, 0.6f, 0.42f, 0.65f, 0.45f, 0.5f, 0.0f};
@@ -1677,7 +1711,7 @@ static const float k_base_note[D8S_NUM] = {
 
 #define SC808_FULL_VELOCITY_GAIN 1.9921260f
 
-static float pot_value(int s, int slot, int pot)
+static D8_CONTROL_SIZE float pot_value(int s, int slot, int pot)
 {
     const d8_spec_t *p = d8_kspec(s, slot);
     float t = (float)pot / 127.0f;
@@ -1686,7 +1720,7 @@ static float pot_value(int s, int slot, int pot)
     return p->min + (p->max - p->min) * t;
 }
 
-static void set_pot(drum808_t *d, int s, int slot, int v)
+static D8_CONTROL_SIZE void set_pot(drum808_t *d, int s, int slot, int v)
 {
     d->pot[s][slot] = (uint8_t)v;
     d->potv[s][slot] = slot == D8P_DIST ? (float)v : pot_value(s, slot, v);
@@ -2121,7 +2155,7 @@ X0X_COLD int drum808_get(const drum808_t *d, int track, int i)
 
 enum { L_BD, L_SD, L_T0, L_T1, L_T2, L_RS, L_CL, L_MA, L_CP, L_CB, L_CH, L_OH, L_CY, L_NUM };
 
-void drum808_init(drum808_t *d)
+D8_CONTROL_SIZE void drum808_init(drum808_t *d)
 {
     int s, k;
     {

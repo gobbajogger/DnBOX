@@ -62,6 +62,9 @@ typedef struct {
 } s1u_cc;
 void s1u_comp_coef(s1u_cc *k, float ratio, float thr_db, float atk_s, float rel_s, float sr);
 float s1u_comp(float *st /* [4] */, float x, const s1u_cc *k, int upd);
+#if DNBOX_DIAG_COMP_STEREO
+void s1u_comp_st(float st[2][4], float *l, float *r, const s1u_cc *k, int upd);
+#endif
 
 /* ---- phaser: four notch allpasses with feedback, notch sweep 100..800 Hz, stereo LFO (sin/cos) ---- */
 typedef struct { float ph, rec[2][4][3], out[2]; } s1u_phaser;

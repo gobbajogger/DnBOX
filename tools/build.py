@@ -841,7 +841,7 @@ def check(img, syms, dis, rt):
     def sym(name):
         mm = re.search(r"^([0-9a-f]+) .*\s" + name + r"$", syms, re.M)
         return int(mm.group(1), 16) if mm else 0
-    bss = sym("_bss_end") - 0x01C08000
+    bss = sym("_bss_end") - sym("_data_start")
     # Pool margin means free bytes AFTER the existing 8 KiB safety reserve.
     # Missing/duplicate/reversed/out-of-region linker symbols cannot prove fit.
     pool_symbols = []
@@ -852,11 +852,11 @@ def check(img, syms, dis, rt):
             return errors, notes
         pool_symbols.append(int(matches[0], 16))
     pool_start, pool_end = pool_symbols
-    if pool_start != 0x01C20000 or not pool_start <= pool_end <= 0x01C74000:
+    if not 0x01C20000 <= pool_start <= pool_end <= 0x01C74000:
         errors.append(f"invalid pool bounds: {pool_start:#x}..{pool_end:#x}")
         return errors, notes
-    pool = pool_end - pool_start
-    notes.append(f"image {len(img)} B; RAM .data+.bss {bss} B of 98304; pool {pool} B of {0x54000}")
+    pool = pool_end - 0x01C20000
+    notes.append(f"image {len(img)} B; RAM .data+.bss {bss} B of 98304; pool {pool_end - pool_start} B of {0x01C74000 - pool_start}")
     print(f"XIP free: {APP_CODE_MAX - len(img)} B")
     print(f"pool raw free: {0x54000 - pool} B")
     print("pool reserve: 8192 B")

@@ -2698,6 +2698,8 @@ void fm1_cstart(void)
         *d = *s;
     for (s = _c1_load, d = _c1_start; d < _c1_end; s++, d++)
         *d = *s;                                    /* the second core's loop (fm1_cpu1.h) */
+    for (s = _s1_hot_load, d = _s1_hot_start; s < _s1_hot_load_end; s++, d++)
+        *d = *s;
     fm1_mailbox_clear();
     fm1_guard_enable(FM1_GUARD_STACK | FM1_GUARD_WRITE | FM1_GUARD_BUS | FM1_GUARD_PC);
     safe_mode = (uint8_t)(p3 >> 8);

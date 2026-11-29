@@ -29,6 +29,8 @@
 #define FM1_WR_LIMIT_H(n) FM1_X2(0x280u + 4u * (n))
 #define FM1_WR_LIMIT_L(n) FM1_X2(0x2C0u + 4u * (n))
 #define FM1_C0_WR_LIMIT_EN FM1_X2(0x348u)
+#define FM1_C1_WR_LIMIT_EN FM1_X2(0x34Cu)
+#define FM1_PRP_WR_LIMIT_EN FM1_X2(0x350u)
 #define FM1_PC_LIMIT0_H FM1_X2(0x380u)
 #define FM1_PC_LIMIT0_L FM1_X2(0x384u)
 #define FM1_PC_LIMIT1_H FM1_X2(0x388u)
@@ -40,6 +42,8 @@
 
 extern char _guard0[], _ustack_lo[], _guard1[], _sstack_lo[], _sstack_top[], _etext[];
 extern uint32_t _rt_start[], _rt_end[];
+extern uint32_t _s1_hot_start[], _s1_hot_limit[], _s1_hot_load[], _s1_hot_load_end[], _s1_hot_controller_end[];
+uintptr_t s1_hot_delta;
 
 enum { FM1_GUARD_STACK = 1, FM1_GUARD_WRITE = 2, FM1_GUARD_BUS = 4, FM1_GUARD_PC = 8 };
 #define FM1_GUARD_BUS_BITS ((0x3Fu << 16) | (0x3u << 4))
@@ -86,10 +90,21 @@ static void fm1_guard_enable(uint32_t which)
         FM1_PC_LIMIT0_H = fm1_guard_xip_hi ? fm1_guard_xip_hi : (uint32_t)(uintptr_t)_etext;
         {   /* RAM code (.ram_text); with none, repeat the XIP window */
             volatile uint32_t rs = (uint32_t)(uintptr_t)_rt_start, re = (uint32_t)(uintptr_t)_rt_end;
+            uintptr_t delta = 0;
             if (fm1_guard_ram_hi > re)
                 re = fm1_guard_ram_hi;          /* a Bluetooth controller's RAM code follows */
+            if (re == (uint32_t)(uintptr_t)_s1_hot_controller_end) {
+                re = (uint32_t)(uintptr_t)_s1_hot_limit;
+                FM1_WR_LIMIT_L(5) = fm1_guard_ram_hi;
+                FM1_WR_LIMIT_H(5) = re - 1u;
+                FM1_C0_WR_LIMIT_EN |= 1u << 5;
+                FM1_C1_WR_LIMIT_EN |= 1u << 5;
+                FM1_PRP_WR_LIMIT_EN |= 1u << 5;
+                delta = (uintptr_t)_s1_hot_start - (uintptr_t)_s1_hot_load;
+            }
             FM1_PC_LIMIT1_L = re > rs ? rs : 0x02000120u;
             FM1_PC_LIMIT1_H = re > rs ? re - 1u : (uint32_t)(uintptr_t)_etext;
+            s1_hot_delta = delta;
         }
     }
     fm1__dbg_lock();
@@ -125,8 +140,6 @@ static void fm1_guard_lock_top(void)
  * peripheral; PRP_WR_LIMIT_ID names it). Core 0 is not limited by it (C0 enable bit 3 stays 0).
  * For the Bluetooth start (src/ble.c): a return address on core 0's interrupt stack lost bits
  * while core 1 ran the controller. */
-#define FM1_C1_WR_LIMIT_EN FM1_X2(0x34Cu)
-#define FM1_PRP_WR_LIMIT_EN FM1_X2(0x350u)
 static void fm1_guard_watch_c0_stacks(void)
 {
     fm1__dbg_unlock();

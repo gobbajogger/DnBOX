@@ -124,6 +124,9 @@ static float pole(float t, float sr) { return t <= 0.0f ? 0.0f : expf(-1.0f / (t
 static void voice_release(s1c *s, s1c_voice *v, int step)
 {
     v->stage = 2; v->gate = 0.0f;
+#if DNBOX_DIAG_LOWCUT_KERNEL
+    v->fold_stage = 0;
+#endif
     if (step) {
         env_step(&v->ea, 0.0f, P(AA), P(AD), P(AS), P(AR), s->sr);
         env_step(&v->ef, 0.0f, P(FA), P(FD), P(FS), P(FR), s->sr);
@@ -135,6 +138,9 @@ static void voice_start(s1c_voice *v, int note, int vel, float hz)
     v->freq = hz; v->vamp = a * a; v->stage = 1; v->gate = 1.0f; v->root = (int8_t)note;
 #if S1C_KR > 1
     v->kc = 0;
+#endif
+#if DNBOX_DIAG_LOWCUT_KERNEL
+    v->fold_stage = 0;
 #endif
 }
 static void voice_clear(s1c_voice *v) { v->gate = 0.0f; v->stage = 0; v->amp = 0.0f; v->root = -1; }
@@ -431,6 +437,22 @@ static inline float prepared_pulse_saw(uint32_t *phase, uint32_t step, float ble
 #endif
 }
 #endif
+#if DNBOX_DIAG_LOWCUT_KERNEL
+static inline __attribute__((always_inline)) float prepared_ladder_fold(float h[5], float x, float pole, float feedback)
+{
+    /* Four full-rate poles at A². The preceding terminal state compensates
+     * the low-frequency group delay of the two held-input substeps. */
+    float out = h[3];
+    float input = fm_mac_sub(x, feedback, out);
+    float a = fm_mac_add(input, pole, h[0] - input);
+    float b = fm_mac_add(a, pole, h[1] - a);
+    float c = fm_mac_add(b, pole, h[2] - b);
+    float d = fm_mac_add(c, pole, out - c);
+    h[0] = a; h[1] = b; h[2] = c; h[3] = d;
+    h[4] = (out + d) * 0.5f;
+    return out;
+}
+#endif
 /* Cheap voice: pitch, LFO, key-tracking and filter coefficients at control rate (every S1C_KR
  * samples), sines from a 256-point table, the filter envelope still per sample in the cutoff. */
 #if DNBOX_DIAG_STEADY_VOICE
@@ -487,6 +509,9 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
     }
     if (--v->kc <= 0) {
         v->kc = S1C_KR;
+#if DNBOX_DIAG_LOWCUT_KERNEL
+        v->folded_pole = 0.0f;
+#endif
         float base = mono ? s->monos : v->freq, half = 0.5f * s->sr;
 #if DNBOX_DIAG_STEADY_VOICE
 #if DNBOX_DIAG_PREPARED_MAC
@@ -570,6 +595,11 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
             else
 #endif
                 v->kfb = resonance * (3.98720139f + x * (3.68178143f - x * 3.93633599f));
+#if DNBOX_DIAG_LOWCUT_KERNEL
+            if (prepared && v->kA >= 0.9f && v->kA <= 1.0f && v->kfb >= 0.0f && v->kfb <= 1.25f &&
+                v->kff > 0.0f && v->kff <= 512.0f)
+                v->folded_pole = v->kA * v->kA;
+#endif
         } else if (ft == 1) {
             float bw = 0.0625f * s->sr * (exp2f(clampf(1.0f - resonance, 0.0f, 1.0f)) - 1.0f);
             float cc = 1.0f / tanf(3.14159265f * bw / s->sr), d = 2.0f * cosf(TWO_PI * cut / s->sr), a1 = 1.0f / (1.0f + cc);
@@ -655,7 +685,12 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
 #endif
     y *= v->amp * v->kkey;
     float fo;
-#if DNBOX_DIAG_INLINE_PREPARED_LADDER && DNBOX_DIAG_STEADY_VOICE
+#if DNBOX_DIAG_LOWCUT_KERNEL
+    if (prepared && v->folded_pole > 0.0f && s->prepared_voice.active == 2)
+        fo = prepared_ladder_fold(v->lp, y, v->folded_pole, v->kfb);
+    else
+#endif
+#if DNBOX_DIAG_INLINE_PREPARED_LADDER && DNBOX_DIAG_STEADY_VOICE && !DNBOX_DIAG_LOWCUT_KERNEL
     if (prepared) fo = s1u_ladder_inline(v->lp, y, v->kA, v->kfb);
     else
 #endif
@@ -669,14 +704,75 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
     return fm_mac_add(y, P(FMIX), fo - y);
 }
 #if DNBOX_DIAG_STEADY_VOICE
-static __attribute__((noinline)) float voice_run_prepared(s1c *s, s1c_voice *v)
+#if DNBOX_DIAG_LOWCUT_KERNEL
+#ifdef X0X_HOST
+volatile uint32_t s1c_half_frames;
+#endif
+
+static __attribute__((noinline, minsize)) float voice_run_prepared_edge(s1c *s, s1c_voice *v)
 {
     return voice_run_kernel(s, v, 1);
 }
 
+static __attribute__((noinline)) float voice_run_prepared(s1c *s, s1c_voice *v)
+{
+#ifdef X0X_HOST
+    __atomic_fetch_add(&s1c_half_frames, 1u, __ATOMIC_RELAXED);
+#endif
+    --v->kc;
+    v->amp = v->ea.y = fm_mac_add(v->amp_drive, v->ea.a, v->ea.y);
+    v->fenv = v->ef.y = fm_mac_add(v->filter_drive, v->ef.a, v->ef.y);
+
+    const uint32_t p0 = v->ph[0], p1 = v->ph[1];
+    v->ph[0] = p0 + v->osc_step[0];
+    v->ph[1] = p1 + v->osc_step[1];
+    const float t0 = (float)p0 * 0x1p-32f, t1 = (float)p1 * 0x1p-32f;
+    float mix = s->prepared_voice.osc_offset;
+    const float pulse0 = s->prepared_voice.pulse_gain[0];
+    const float pulse1 = s->prepared_voice.pulse_gain[1];
+    mix += t0 < 0.125f ? -pulse0 : pulse0;
+    mix += t1 < 0.125f ? -pulse1 : pulse1;
+    mix = fm_mac_add(mix, s->prepared_voice.osc_gain[0], t0);
+    mix = fm_mac_add(mix, s->prepared_voice.osc_gain[1], t1);
+    mix = fm_mac_add(mix, s->prepared_voice.sub_gain, s1u_sin_inline(v->ph[2]));
+    v->ph[2] += v->sub_step;
+
+    float mod = s1u_sin_inline(v->mph) * v->kff;
+    float dt = fm_mac_add(v->kff, mod, v->kidx) / 44100.0f;
+    if (dt < 0.0f) dt += 1.0f;
+    v->mph += v->fm_step;
+    mix = fm_mac_add(mix, P(FMV), s1u_sin_inline(v->cph));
+    v->cph += v->kidx == 0.0f ? v->fm_step : ph_inc_bounded(dt);
+
+    s->rnd = noise_next(s->rnd);
+    mix = fm_mac_add(mix, P(NOISEV), (float)(int32_t)s->rnd * 0x1p-31f);
+    const float dry = (mix * v->vamp) * v->amp;
+    const float filtered = prepared_ladder_fold(v->lp, dry, v->folded_pole, v->kfb);
+    return fm_mac_add(dry, P(FMIX), filtered - dry);
+}
+#else
+static __attribute__((noinline)) float voice_run_prepared(s1c *s, s1c_voice *v)
+{
+    return voice_run_kernel(s, v, 1);
+}
+#endif
+
 static float voice_run_kr(s1c *s, s1c_voice *v)
 {
-    if (s->prepared_voice.active) return voice_run_prepared(s, v);
+    if (s->prepared_voice.active) {
+#if DNBOX_DIAG_LOWCUT_KERNEL
+        if (s->prepared_voice.active != 2 || v->kc <= 1 || v->fold_stage != v->stage || v->folded_pole <= 0.0f)
+            return voice_run_prepared_edge(s, v);
+#endif
+#ifdef __PI32V2__
+        extern uintptr_t s1_hot_delta;
+        typedef float (*prepared_voice_fn)(s1c *, s1c_voice *);
+        prepared_voice_fn run = (prepared_voice_fn)((uintptr_t)voice_run_prepared + s1_hot_delta);
+        return run(s, v);
+#else
+        return voice_run_prepared(s, v);
+#endif
+    }
     return voice_run_kernel(s, v, 0);
 }
 #endif
@@ -1373,6 +1469,17 @@ static inline void split_lfo_tick(const s1c *s, s1u_lfo *lfo, float l1_step, flo
     s1u_lfo_tick(&lfo[0], l1_step, (int)P(L1I), P(L1A), lc2);
     s1u_lfo_tick(&lfo[1], l2_step, (int)P(L2I), P(L2A), lc2);
 }
+#if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
+static inline __attribute__((always_inline)) void copy_lfo_pair(s1u_lfo dst[2], const s1u_lfo src[2])
+{
+    for (unsigned i = 0; i < 2; ++i) {
+        dst[i].ph = src[i].ph;
+        dst[i].sm = src[i].sm;
+        dst[i].o01 = src[i].o01;
+        dst[i].o10 = src[i].o10;
+    }
+}
+#endif
 #if !DNBOX_S1_COMMIT_TILE
 static void split_recover(s1c *s, unsigned frames, const s1u_lfo *seed)
 {
@@ -1658,8 +1765,19 @@ volatile uint32_t s1c_prepared_frames;
 int s1c_disable_prepared;
 #endif
 
-static __attribute__((noinline)) int prepare_voice(s1c *s, float c1, float c2)
+#if DNBOX_DIAG_LOWCUT_KERNEL
+static int prepared_attack_stable(const s1u_env *env, unsigned frames)
 {
+    /* Upper bound on the increase even if the two-rounding MAC always rounds up.
+     * Threshold-near spans use the edge renderer at each original sample. */
+    return env->mode == E_DEC ||
+           (env->mode == E_ATK && env->a >= 0.0f && env->a <= 1.0f &&
+            env->y + (1.0f - env->a + 0x1p-23f) * (float)frames <= 0.9899f);
+}
+#endif
+static __attribute__((noinline)) int prepare_voice(s1c *s, float c1, float c2, unsigned frames)
+{
+    (void)frames;
     s->prepared_voice.active = 0;
 #ifdef X0X_HOST
     if (s1c_disable_prepared) return 0;
@@ -1681,6 +1799,34 @@ static __attribute__((noinline)) int prepare_voice(s1c *s, float c1, float c2)
         s->prepared_voice.semitone[i] = sem ? exp2f(sem / 12.0f) : 1.0f;
     }
     s->prepared_voice.active = 1;
+#if DNBOX_DIAG_LOWCUT_KERNEL
+    if (P(FMIX) < 0.99f || s->sr != 44100.0f) return 1;
+    const float bal = clampf(P(BAL), 0.0f, 1.0f);
+    const float osc_weight[2] = {(1.0f - bal) * P(VOL1), bal * P(VOL2)};
+    s->prepared_voice.osc_offset = 0.0f;
+    for (unsigned i = 0; i < 2; ++i) {
+        const float slope = osc_weight[i] * blend[i];
+        s->prepared_voice.osc_offset -= slope;
+        s->prepared_voice.osc_gain[i] = 2.0f * slope;
+        s->prepared_voice.pulse_gain[i] = osc_weight[i] * (1.0f - blend[i]);
+    }
+    s->prepared_voice.sub_gain = 3.0f * P(SUBV);
+    for (unsigned i = 0; i < S1C_VOICES; ++i) {
+        s1c_voice *v = &s->v[i];
+        v->fold_stage = 0;
+        const int hold = v->stage == 1 && v->gate == 1.0f && v->ea.prev == 1.0f && v->ef.prev == 1.0f &&
+                         prepared_attack_stable(&v->ea, frames) && prepared_attack_stable(&v->ef, frames);
+        const int release = v->stage == 2 && v->gate == 0.0f && v->ea.prev == 0.0f && v->ef.prev == 0.0f &&
+                            v->ea.mode == E_REL && v->ef.mode == E_REL;
+        if ((!hold && !release) || v->kbal != bal) continue;
+        const float amp_target = v->ea.mode == E_ATK ? 1.0f : v->gate * P(AS);
+        const float filter_target = v->ef.mode == E_ATK ? 1.0f : v->gate * P(FS);
+        v->amp_drive = (1.0f - v->ea.a) * amp_target;
+        v->filter_drive = (1.0f - v->ef.a) * filter_target;
+        v->fold_stage = v->stage;
+    }
+    s->prepared_voice.active = 2;
+#endif
     return 1;
 }
 #endif
@@ -1695,7 +1841,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
     else for (i = 0; i < S1C_VOICES; i++) if (s->v[i].stage == 2 && s->v[i].amp < 0.01f) voice_clear(&s->v[i]);
     float c2 = s->port_c2, c1 = 1.0f - c2;
 #if DNBOX_DIAG_STEADY_VOICE
-    if (prepare_voice(s, c1, c2)) s1c_prepared_frames += n;
+    if (prepare_voice(s, c1, c2, n)) s1c_prepared_frames += n;
 #endif
     param_dirty(s);
 #if S1C_LIVE_DELAY
@@ -1838,7 +1984,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         float x;
         float lc2 = s->lfo_c2;
 #if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
-        if (f<lower_end) memcpy(s->lfo,lower_lfo[f-lower_at],sizeof s->lfo);
+        if (f<lower_end) copy_lfo_pair(s->lfo, lower_lfo[f-lower_at]);
         else
 #endif
         {
@@ -1860,11 +2006,11 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
             unsigned left=work->len-(f-split_at);
             unsigned count=left<S1C_COMMIT_N?left:S1C_COMMIT_N;
             lower_at=f; lower_end=f+count;
-            memcpy(lower_lfo[0],s->lfo,sizeof s->lfo);
+            copy_lfo_pair(lower_lfo[0], s->lfo);
             for(unsigned k=0;k<count;++k) {
                 if(k) {
                     split_lfo_tick(s,s->lfo,l1_step,l2_step);
-                    memcpy(lower_lfo[k],s->lfo,sizeof s->lfo);
+                    copy_lfo_pair(lower_lfo[k], s->lfo);
                 }
                 float term=0.0f;
                 for(unsigned j=0;j<DNBOX_S1_SPLIT_START;++j)
@@ -1877,7 +2023,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
                 }
 #endif
             }
-            memcpy(s->lfo,lower_lfo[0],sizeof s->lfo);
+            copy_lfo_pair(s->lfo, lower_lfo[0]);
         }
         if (f < lower_end) {
             y = lower_term[f-lower_at];
@@ -2219,11 +2365,16 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         float hl = buthp(s->hp_y[0], mL, P(RVHP), s->sr) * 2.0f, hr = buthp(s->hp_y[1], mR, P(RVHP), s->sr) * 2.0f;
 #endif
 #if !S1C_NO_RVCOMP
+#if DNBOX_DIAG_COMP_STEREO && S1C_FAST && !DNBOX_S1_ROOM_MONO_INPUT
+        s1u_comp_st(s->cmp[1], &hl, &hr, &cr, cu);
+        hl *= P(CRG); hr *= P(CRG);
+#else
         hl = comp(s->cmp[1][0], hl, &cr) * P(CRG);
 #if DNBOX_S1_ROOM_MONO_INPUT && S1C_FAST
         hr = room_twin ? hl : comp(s->cmp[1][1], hr, &cr) * P(CRG);
 #else
         hr = comp(s->cmp[1][1], hr, &cr) * P(CRG);
+#endif
 #endif
 #endif
         float wl, wr;
@@ -2258,7 +2409,12 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
           wl += g * bq_run(&s->hr, s->zrs[0], hfr_noise(s)); wr += g * bq_run(&s->hr, s->zrs[1], hfr_noise(s)); }
 #endif
 #if !S1C_NO_RVCOMP
+#if DNBOX_DIAG_COMP_STEREO && S1C_FAST
+        s1u_comp_st(s->cmp[2], &wl, &wr, &cw, cu);
+        wl *= P(CWG); wr *= P(CWG);
+#else
         wl = comp(s->cmp[2][0], wl, &cw) * P(CWG); wr = comp(s->cmp[2][1], wr, &cw) * P(CWG);
+#endif
 #endif
         float rm = P(RVMIX) * P(RVON) * lfo10(s, P(LRVMIX));
         L = fm_mac_add((1.0f - rm) * mL, rm, wl) * 2.0f * P(MVOL);
@@ -2269,7 +2425,12 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         s->send_rev = P(RVMIX) * P(RVON) * lfo10(s, P(LRVMIX));
         L *= 2.0f * P(MVOL); R *= 2.0f * P(MVOL);
 #endif
+#if DNBOX_DIAG_COMP_STEREO && S1C_FAST
+        s1u_comp_st(s->cmp[0], &L, &R, &cm, cu);
+        L *= P(CMG); R *= P(CMG);
+#else
         L = comp(s->cmp[0][0], L, &cm) * P(CMG); R = comp(s->cmp[0][1], R, &cm) * P(CMG);
+#endif
         /* widen: the right channel through three allpasses, crossfaded */
 #if WAP_L0
         R = s1u_widen_run(&s->wid, R, P(WIDEN));

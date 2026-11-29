@@ -111,6 +111,10 @@ typedef struct {
     int32_t kc;                         /* control-rate countdown */
     float osc_dt[2], kff, kidx, kbal, kkey, kA, kfb, ka1, ka4, ka5;
     uint32_t osc_step[2], sub_step, fm_step;
+#if DNBOX_DIAG_LOWCUT_KERNEL
+    float folded_pole, amp_drive, filter_drive;
+    int fold_stage;
+#endif
 #endif
 } s1c_voice;
 #ifndef S1C_EXT
@@ -151,7 +155,13 @@ typedef struct {
 #endif
     uint32_t rnd;
 #if DNBOX_DIAG_STEADY_VOICE
-    struct { float blend[2], semitone[2]; uint8_t active; } prepared_voice;
+    struct {
+        float blend[2], semitone[2];
+#if DNBOX_DIAG_LOWCUT_KERNEL
+        float osc_gain[2], osc_offset, pulse_gain[2], sub_gain;
+#endif
+        uint8_t active;
+    } prepared_voice;
 #endif
     /* fx */
     s1u_crush crush; s1u_phaser ph; float pan_ph;
