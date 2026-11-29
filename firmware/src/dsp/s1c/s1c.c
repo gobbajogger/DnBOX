@@ -700,6 +700,8 @@ static float xl_read(const s1c_dline *d, float del)
         if (pos < 0.0f) pos += (float)len;
     }
     int i = (int)pos; float f = pos - (float)i;
+    /* Adding len to a tiny negative position can round up to len. */
+    if (i == len) i = 0;
     int j = i + 1 == len ? 0 : i + 1;
     const uint16_t *b = (const uint16_t *)d->buf;
     return h16_get(b[i]) * (1.0f - f) + h16_get(b[j]) * f;
@@ -976,12 +978,12 @@ X0X_COLD __attribute__((noinline)) void s1c_attach(s1c *s, void *rvb, uint16_t *
 #if S1C_VOICE_WORKER
 #include "../../app/plat.h"
 enum { S1_SERIAL, S1_EFFECTS, S1_VOICES, S1_REPLAY };
-enum { worker_voices = S1C_VOICES - 1 };
-typedef struct { float sum; uint32_t next_rng; } dry_prefix;
+typedef struct { float left, right; } frontend_sample;
+_Static_assert(sizeof(frontend_sample) == 8, "stereo worker publication must stay eight bytes");
 static uint8_t worker_quarantined;
 static struct {
     s1c seed, upper;
-    dry_prefix sample[256], recovery[256];
+    frontend_sample sample[256], recovery[256];
     volatile unsigned ready;
 } voice_job X0X_POOL;
 uint8_t s1c_worker_allowed;
@@ -1000,11 +1002,10 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 #if S1C_VOICE_WORKER
     /* This lane has no sequencer inside the block. Gate events arrive at
      * block boundaries; the mono-mode reset below clears this list. */
-    const unsigned first = lane == S1_EFFECTS ? worker_voices : 0;
-    const unsigned last = mono ? 1 : lane == S1_VOICES || lane == S1_REPLAY ? worker_voices : S1C_VOICES;
+    const unsigned last = lane == S1_EFFECTS ? 0 : mono ? 1 : S1C_VOICES;
     unsigned count = 0;
     uint8_t live[S1C_VOICES];
-    for (i = first; i < last; ++i)
+    for (i = 0; i < last; ++i)
         if (s->v[i].root != -1 && s->v[i].stage) live[count++] = (uint8_t)i;
 #endif
     float c2 = s->port_c2, c1 = 1.0f - c2;
@@ -1102,11 +1103,10 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 #if !S1C_NO_SEQ
         sequencer(s);
 #endif
-        float y = 0.0f;
+        float y = 0.0f, L, R;
 #if S1C_VOICE_WORKER
         if (lane == S1_EFFECTS) {
-            /* The producer publishes eight ordered prefix sums and their next
-             * PRNG states. The foreground renders the final voice and all effects. */
+            /* Each publication contains up to eight stereo frames through the phaser. */
             if (!worker_quarantined && (f & 7u) == 0) {
                 if (voice_job.ready <= f) {
                     uint32_t start = plat_ticks24();
@@ -1123,9 +1123,10 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
                 }
                 plat_cpu2_sync();
             }
-            const dry_prefix prefix = worker_quarantined ? voice_job.recovery[f] : voice_job.sample[f];
-            y = prefix.sum;
-            s->rnd = prefix.next_rng;
+            const frontend_sample sample = worker_quarantined ? voice_job.recovery[f] : voice_job.sample[f];
+            L = sample.left;
+            R = sample.right;
+            goto post_frontend;
         }
         if (count) {
 #endif
@@ -1148,27 +1149,6 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         if (P(MONO) > 0.0f) { if (s->v[0].root != -1 && s->v[0].stage) y = voice_run(s, &s->v[0]); }
         else for (i = 0; i < S1C_VOICES; i++) if (s->v[i].root != -1 && s->v[i].stage) y += voice_run(s, &s->v[i]);
 #endif
-#if S1C_VOICE_WORKER
-        if (lane == S1_VOICES || lane == S1_REPLAY) {
-            const dry_prefix prefix = {y, s->rnd};
-            /* The foreground renders the last slot. Only the noise generator
-             * is shared between slots, with one draw per live noisy voice. */
-            const s1c_voice *suffix = &s->v[worker_voices];
-            if (suffix->root != -1 && suffix->stage && P(NOISEV) != 0.0f)
-                s->rnd = s->rnd * 1664525u + 1013904223u;
-            if (lane == S1_REPLAY) {
-                voice_job.recovery[f] = prefix;
-            } else {
-                voice_job.sample[f] = prefix;
-                if ((f & 7u) == 7u || f + 1 == n) {
-                    plat_cpu2_sync();
-                    voice_job.ready = f + 1;
-                    plat_cpu2_sync();
-                }
-            }
-            continue;
-        }
-#endif
         /* bitcrush (sample-and-hold), tremolo */
 #if S1C_FAST
         if ((f & 7) == 0)
@@ -1184,10 +1164,26 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         y = s1u_crush_run(&s->crush, y);
         y *= lfo10(s, P(LTREM));
         /* autopan, equal power */
-        float L, R;
         s1u_autopan(&s->pan_ph, y, P(PANF), P(PANA), s->sr, &L, &R);
         /* phaser */
         s1u_phaser_block(&s->ph, &L, &R, P(PHMIX), P(PHRATE), P(PHW), P(PHFB), s->sr, &ph_width);
+#if S1C_VOICE_WORKER
+        if (lane == S1_VOICES || lane == S1_REPLAY) {
+            const frontend_sample sample = {L, R};
+            if (lane == S1_REPLAY) {
+                voice_job.recovery[f] = sample;
+            } else {
+                voice_job.sample[f] = sample;
+                if ((f & 7u) == 7u || f + 1 == n) {
+                    plat_cpu2_sync();
+                    voice_job.ready = f + 1;
+                    plat_cpu2_sync();
+                }
+            }
+            continue;
+        }
+post_frontend: ;
+#endif
 #if !S1C_BUSFX
         /* ping-pong delay with tracking low-pass on its input */
         float dL = L, dR = R;
@@ -1470,7 +1466,10 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
             if (!worker_quarantined && plat_cpu2_wait() < 0)
                 recover_voices(n);
             const s1c *done = worker_quarantined ? &voice_job.seed : &voice_job.upper;
-            memcpy(s->v, done->v, worker_voices * sizeof s->v[0]);
+            memcpy(s->v, done->v, sizeof s->v);
+            s->crush = done->crush;
+            s->pan_ph = done->pan_ph;
+            s->ph = done->ph;
             s->rnd = done->rnd;
             ++s1c_worker_stats[0];
             s1c_worker_stats[2] += n;

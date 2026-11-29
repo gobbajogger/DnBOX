@@ -353,10 +353,12 @@ run s1c-slot env X0X_S1C=1 X0X_HOST_DEFS="-DX0X_S1C=1 -DX0X_SYNTHONE_PATCH=1" SM
 run s1c-programs sh tests/host/s1c_programs_test.sh "$OUT/s1c-programs"
 run s1c-oscillator-exact sh tests/host/s1c_oscillator_exact.sh
 run s1c-pitch-invariants bash tests/host/s1c_pitch_invariants.sh
+run s1c-delay-ring sh tests/host/s1c_delay_ring.sh
 run s1c-phaser-zero sh tests/host/s1c_phaser_zero_test.sh "$OUT/s1c-phaser-zero"
 run s1c-preset-publication sh tests/host/s1c_preset_publication_test.sh "$OUT/s1c-preset-publication"
 run s1c-fx-controls sh tests/host/s1c_fx_controls_test.sh "$OUT/s1c-fx-controls"
 run s1c-shared-kr bash tests/host/s1c_shared_kr.sh
+run s1c-worker-recovery bash tests/host/s1c_worker_recovery.sh
 run synth-arp-hooks sh tests/host/synth_arp_hooks_test.sh "$OUT/synth-arp-hooks"
 run synthone-envelope-dnbx python3 -B tests/host/test_synthone_dnbx_envelope.py
 run juno-slot-integration env SMC_UI_TEST_FILE=tests/host/juno_slot_integration_test.c SMC_UI_OUT=build/host/juno-slot sh tests/host/smc_ui_test.sh
