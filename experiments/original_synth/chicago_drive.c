@@ -3,6 +3,11 @@
 #include "chicago_drive_private.h"
 #include <limits.h>
 #include <string.h>
+#if DNBOX_DIAG_CHICAGO_SETTLED_OUTPUT
+#include "chicago_engine_output.h"
+#include "binary32_math.h"
+#include "../wobble/miami_fx_conversion.h"
+#endif
 static int32_t si(uint32_t u){return u<=INT32_MAX?(int32_t)u:(int32_t)((int64_t)u-4294967296LL);}
 static int32_t add(int32_t a,int32_t b){return si((uint32_t)a+(uint32_t)b);}
 static int32_t sub(int32_t a,int32_t b){return si((uint32_t)a-(uint32_t)b);}
@@ -37,6 +42,41 @@ static inline __attribute__((always_inline)) int16_t chan_step(int32_t *pd,int32
  int32_t y=sub(v,asr(mul(z2,sign),15));*pd=driven;*pn=y;
  return low16((uint32_t)mul(y,g)>>15);
 }
+#if DNBOX_DIAG_CHICAGO_SETTLED_OUTPUT
+static inline int16_t settled_attenuate(int16_t sample)
+{
+ /* floor(sample*32767/32768), with the wrapper's signed16 floor clamp. */
+ int32_t scaled=sample-(sample>0);
+ return (int16_t)(scaled< -32767?-32767:scaled);
+}
+
+int original_chicago_drive_mono_output(original_chicago_drive *s,const original_chicago_output_workspace *w,
+ const original_chicago_fx2_workspace *fxw,uint32_t *left,uint32_t *right,uint32_t n,float master_gain)
+{
+ int32_t d=asr(s->drive,15),g=asr(s->gain,15),threshold=asr(s->threshold,15);
+ int32_t target=d<19660?19660-d:0;
+ int32_t pd=s->previous_driven[0],pn=s->previous_nonlinear[0];
+ if(d!=s->target_drive||g!=s->target_gain||threshold!=target||pd!=s->previous_driven[1]||pn!=s->previous_nonlinear[1])
+  return 0;
+ for(uint32_t i=0;i<n;++i)if(left[i]!=right[i])return 0;
+
+ int32_t fb=asr(mul(d,23919),15);
+ for(uint32_t i=0;i<n;++i){
+  int16_t input=(int16_t)miami_fx_input_fast(left[i]);
+  int16_t drive_output=settled_attenuate(chan_step(&pd,&pn,input,d,g,threshold,fb));
+  /* The bypass's input copy overwrites both Drive scratch planes. FX2 still
+   * applies its settled wet attenuation to the converted output. */
+  w->wet_left[i]=w->wet_right[i]=fxw->old_left[i]=fxw->old_right[i]=drive_output;
+  int16_t mixed=settled_attenuate(drive_output);
+  w->left[i]=w->right[i]=mixed;
+  float normalized=(float)mixed/32767.0f;
+  left[i]=right[i]=miami_fx_cleanup_fast(original_math_bits(master_gain*normalized));
+ }
+ s->previous_driven[0]=s->previous_driven[1]=pd;
+ s->previous_nonlinear[0]=s->previous_nonlinear[1]=pn;
+ return 1;
+}
+#endif
 int original_chicago_drive_process(original_chicago_drive *s,const int16_t *left,const int16_t *right,int16_t *ol,int16_t *orr,size_t count){
  if(!s)return 0;
  if(!count)return 1;

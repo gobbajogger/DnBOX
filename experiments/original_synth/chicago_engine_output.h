@@ -22,4 +22,9 @@ int original_chicago_engine_output_process(original_chicago_engine_output *,orig
 /* Serial idle-owner entry: both input buffers were just zero-filled by the
  * caller. Retains all state/geometry checks and the unsettled-state fallback. */
 int original_chicago_engine_output_process_zero(original_chicago_engine_output *,original_chicago_output_workspace *,original_chicago_fx2_workspace *,const original_chicago_routing *,const uint32_t *,const uint32_t *,uint32_t *,uint32_t *,uint32_t frames,unsigned fz);
+#if DNBOX_DIAG_CHICAGO_SETTLED_OUTPUT
+/* Private settled Drive and bypass output. A refusal leaves all buffers and state untouched. */
+int original_chicago_drive_mono_output(original_chicago_drive *,const original_chicago_output_workspace *,
+ const original_chicago_fx2_workspace *,uint32_t *,uint32_t *,uint32_t,float);
+#endif
 #endif

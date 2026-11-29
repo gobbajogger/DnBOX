@@ -49,6 +49,9 @@ typedef struct {
 int original_chicago_fx2_compact_init(original_chicago_fx2_compact *);
 int original_chicago_fx2_compact_supports(unsigned original_type);
 original_chicago_fx2_cold_owner original_chicago_fx2_compact_owner(original_chicago_fx2_compact *);
+#if DNBOX_DIAG_CHICAGO_SETTLED_OUTPUT
+int original_chicago_fx2_compact_active_bypass(const original_chicago_fx2_wrapper *);
+#endif
 
 /* Immutable, sorted, unsigned EFFECT-INVOCATION LOCAL offsets after the real
  * owner's retiming. The stream is separate from backend engine events. Bind

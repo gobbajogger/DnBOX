@@ -215,6 +215,17 @@ original_chicago_fx2_cold_owner original_chicago_fx2_compact_owner(original_chic
     return owner;
 }
 
+#if DNBOX_DIAG_CHICAGO_SETTLED_OUTPUT
+int original_chicago_fx2_compact_active_bypass(const original_chicago_fx2_wrapper *wrapper)
+{
+    if (!wrapper->cold_policy || wrapper->cold_owner.select_cold != select_cold)
+        return 0;
+    const original_chicago_fx2_compact *s = wrapper->cold_owner.context;
+    return live(s) && s->selected && !s->selected_type && wrapper->active == &s->kernel &&
+        s->kernel.context == s && s->kernel.process == process;
+}
+#endif
+
 int original_chicago_fx2_compact_events(original_chicago_fx2_compact *s,
     const original_chicago_drive_event *events,uint32_t n)
 {
