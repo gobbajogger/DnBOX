@@ -2578,7 +2578,8 @@ static int chicago_early_b_ok(void)
         original_bass[0].kind == ORIGINAL_SOUND_SYNTHONE &&
         !original_runtime_owned(&original_bass[0]) &&
         b->kind == ORIGINAL_SOUND_CHICAGO && b->status == ORIGINAL_RUNTIME_OK &&
-        !b->stale_timers && !b->dsp.chicago.block_open && !b->dsp.chicago.output.fx2.type_dirty
+        !b->stale_timers && !b->dsp.chicago.block_open && !b->dsp.chicago.output.fx2.type_dirty &&
+        !b->dsp.chicago.output.fx2.transitioning && !engine_bass_preset_pending(1)
 #if X0X_ARP_ENGINE
         && !b->arp.seq.sequencerLastNotesCount
 #endif
@@ -2646,7 +2647,7 @@ static __attribute__((noinline)) void held_chicago_first(unsigned n)
     const original_runtime_part *a = &original_bass[0];
     const original_runtime_part *b = &original_bass[1];
 
-    if (n < 64u || eng_stage >= 2u || !original_runtime_s1_early_ok(a) ||
+    if (n < 64u || eng_early_b != 127 || eng_stage >= 2u || !original_runtime_s1_early_ok(a) ||
         b->kind != ORIGINAL_SOUND_CHICAGO || b->status != ORIGINAL_RUNTIME_OK ||
         b->stale_timers || b->dsp.chicago.block_open || b->dsp.chicago.output.fx2.type_dirty ||
         b->dsp.chicago.output.fx2.transitioning || engine_bass_preset_pending(0) ||
@@ -2817,6 +2818,9 @@ static int run_job(int j, int core)
          * Never start an early B that can call back into the sequencer. */
 #ifndef DNBOX_NO_B_OVERLAP
         if (!bv && !core && eng_c1_mask == ((1u << JB_909) | (1u << JB_808))
+#if X0X_S1C && (DNBOX_DIAG_CHICAGO_EARLY_B || DNBOX_DIAG_HELD_CHICAGO_FIRST)
+            && eng_early_b == 127
+#endif
             && eng_stage < 2u && (original_runtime_s1_early_ok(&original_bass[1])
 #if X0X_S1C && DNBOX_DIAG_CHICAGO_EARLY_B
                                   || chicago_early_b_ok()
