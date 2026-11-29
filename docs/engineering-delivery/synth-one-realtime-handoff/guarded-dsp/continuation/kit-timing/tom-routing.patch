@@ -1,0 +1,27 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -2476,6 +2476,9 @@
+ _Static_assert(DNBOX_DIAG_PRENOTE_TOMS >= 1 && DNBOX_DIAG_PRENOTE_TOMS <= 3,
+     "the reverse 808 prefix may add up to three toms");
+ static uint16_t eng_808_reverse_prefix;
++#if DNBOX_DIAG_LIVE_TOM_ROUTING
++static volatile uint8_t eng_live_tom_routing = 1u; /* diagnostic data: 1..4 encodes 0..3 */
++#endif
+ volatile uint32_t eng_pre_note_tom_prefix_frames;
+ #endif
+ static float eng_vol;                                  /* this callback's master volume (render_sub may master) */
+@@ -3295,6 +3298,14 @@
+     if (eng_808_split == 2u && original_runtime_s1_early_ok(&original_bass[0]) &&
+         !original_runtime_owned(&original_bass[0]) && !engine_bass_preset_pending(0))
+         eng_808_reverse_prefix = D8_LANES_BODY | (((1u << DNBOX_DIAG_PRENOTE_TOMS) - 1u) << 2);
++#if DNBOX_DIAG_LIVE_TOM_ROUTING && X0X_ARP_ENGINE && DNBOX_S1_LAZY_PEER && DNBOX_DIAG_ARP_LAZY_WORKER
++    if (eng_808_split == 2u && synthone_arp_part(&original_bass[0]) &&
++        !engine_bass_preset_pending(0)) {
++        const unsigned rounds = (unsigned)eng_live_tom_routing - 1u;
++        if (rounds <= 3u && rounds != 0u)
++            eng_808_reverse_prefix = D8_LANES_BODY | (((1u << rounds) - 1u) << 2);
++    }
++#endif
+ #endif
+     eng_808_body = (uint8_t)!eng_808_split;
+ #if ENG_PEER_CHICAGO

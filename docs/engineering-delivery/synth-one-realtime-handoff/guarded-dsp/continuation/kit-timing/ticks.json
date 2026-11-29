@@ -1,0 +1,44 @@
+{
+  "kit_last_late": {
+    "callback": 496,
+    "wall_us": 13984,
+    "stage_ticks_hz": 24000000,
+    "main_us": {
+      "909_render_and_clear": 0.0,
+      "909_mix": 0.0,
+      "808_render_and_body_wait": 0.0,
+      "808_mix_stage_wait": 0.0,
+      "808_mix": 0.0,
+      "s1_job_excluding_mix_wait": 9810.625
+    },
+    "peer_us": {
+      "909_render_and_clear": 3971.125,
+      "909_mix": 200.95833333333334,
+      "808_render_and_body_wait": 3730.4583333333335,
+      "808_mix_stage_wait": 8.208333333333334,
+      "808_mix": 190.33333333333334,
+      "s1_job_excluding_mix_wait": 0.0
+    }
+  },
+  "kit_worst": {
+    "callback": 412,
+    "wall_us": 15096,
+    "stage_ticks_hz": 24000000,
+    "main_us": {
+      "909_render_and_clear": 0.0,
+      "909_mix": 0.0,
+      "808_render_and_body_wait": 0.0,
+      "808_mix_stage_wait": 0.0,
+      "808_mix": 0.0,
+      "s1_job_excluding_mix_wait": 9995.166666666666
+    },
+    "peer_us": {
+      "909_render_and_clear": 4311.458333333333,
+      "909_mix": 161.70833333333334,
+      "808_render_and_body_wait": 4057.8333333333335,
+      "808_mix_stage_wait": 0.0,
+      "808_mix": 160.41666666666666,
+      "s1_job_excluding_mix_wait": 0.0
+    }
+  }
+}

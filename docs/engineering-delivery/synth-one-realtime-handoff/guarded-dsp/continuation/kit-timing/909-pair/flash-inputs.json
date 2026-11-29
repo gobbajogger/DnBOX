@@ -1,0 +1,18 @@
+{
+  "model": "pro",
+  "package_sha256": "121384c88360de3e159013bc1770910c2cb2eaeafd66cf005ce397941f4fda52",
+  "emulator_package_sha256": "25e9e88a00725d422232b560e1b552d53a16e341a151f61523f449698261d5d1",
+  "controller_template_sha256": "f188a7ebe611701ecb17f8ebee7ed36655c8d83d39e39312015f3d22b9523bb8",
+  "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+  "elf_sha256": "0c8539e2e871fdacfbae11c52b89ec590677b6f7f2d4e40e46b191e5958dd92a",
+  "fdata_sha256": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+  "preset_a": 518,
+  "preset_b": 0,
+  "arp_a": true,
+  "s1_owner": "a",
+  "project_sha256": "00d6bccb723436d10a7fe50e0d6bd00442f3b02e1b079801fd75527575aa50ae",
+  "sample_frames": 88200,
+  "sample_rate": 44100,
+  "sample_sha256": "2168966f2a74152e7cc8342c2159eb17f05bef420ea4cfde7e357cbb905a7484",
+  "seed_sha256": "9f261c4b8721a09e2336778e5bc4f73b15fe06467c50fac32c24c7e94cf5c655"
+}

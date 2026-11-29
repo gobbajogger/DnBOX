@@ -1,0 +1,119 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -2863,6 +2863,11 @@
+ }
+ #endif
+ 
++#if DNBOX_DIAG_KIT_HANDOFF_TIMING
++/* The two workers own disjoint counters. Main resets/reads only outside the
++   completed callback, after any outstanding peer job has been retired. */
++volatile uint32_t eng_kit_ticks[2][6];
++#endif
+ static int run_job(int j, int core)
+ {
+     uint32_t arg = eng_job_arg, n = arg & 0xFFu ? arg & 0xFFu : 256u, i;
+@@ -2872,6 +2877,9 @@
+     int active = 1;
+     float *left808 = t0 + offset, *right808 = tr + offset;
+     if (j == JB_909) {
++#if DNBOX_DIAG_KIT_HANDOFF_TIMING
++        uint32_t stage_start = plat_ticks24();
++#endif
+         PROF_T(p9);
+         for (i = 0; i < n; i++)
+             dry_l[i] = dry_r[i] = rev[i] = dly[i] = 0.0f;
+@@ -2881,6 +2889,10 @@
+             drum909_pan_settle(&d909);                    /* silent: pans move at once, no glide */
+         } else {
+             drum909_render_st_masked(&d909, dry_l, dry_r, rev, dly, (int)n, smc_audible_drums(solo, PART_909));
++#if DNBOX_DIAG_KIT_HANDOFF_TIMING
++            const uint32_t stage_mix = plat_ticks24();
++            eng_kit_ticks[core][0] += stage_mix - stage_start;
++#endif
+             mix_targets(PART_909, mix_level[PART_909], solo_parts);
+             bfx_shape(PART_909, dry_l, dry_r, rev, dly, 4, (int)n);
+             for (i = 0; i < n; i++)                       /* kit send: filtered sides, still centred */
+@@ -2890,12 +2902,18 @@
+             scale_glide(rev, &mix_glide[PART_909][GL_VREV], n);
+             scale_glide(dly, &mix_glide[PART_909][GL_VDLY], n);
+             kit_sends(PART_909, mono, n);
++#if DNBOX_DIAG_KIT_HANDOFF_TIMING
++            eng_kit_ticks[core][1] += plat_ticks24() - stage_mix;
++#endif
+         }
+         if (!core)
+             PROF_ADD(PR_909, p9);
+         eng_sync();
+         eng_stage = 1;
+     } else if (j == JB_808) {
++#if DNBOX_DIAG_KIT_HANDOFF_TIMING
++        uint32_t stage_start = plat_ticks24();
++#endif
+         PROF_T(p8);
+         d808_was_active = (uint8_t)(eng_808_split == 2u || drum808_active(&d808));
+         if (d808_was_active) {                            /* silent, it does nothing (and is not mixed) */
+@@ -2940,7 +2958,15 @@
+         if (stage_wait(1, core))
+             return 0;
+         wt = plat_ticks24() - w0;
++#if DNBOX_DIAG_KIT_HANDOFF_TIMING
++        eng_kit_ticks[core][2] += w0 - stage_start;
++        eng_kit_ticks[core][3] += wt;
++        const uint32_t stage_mix = plat_ticks24();
++#endif
+         mix_808(left808, right808, n, solo_parts);
++#if DNBOX_DIAG_KIT_HANDOFF_TIMING
++        eng_kit_ticks[core][4] += plat_ticks24() - stage_mix;
++#endif
+         if (!core)
+             PROF_ADD(PR_808, p8);
+         eng_sync();
+@@ -3095,6 +3121,9 @@
+         if (!core)
+             PROF_ADD(PR_BRK, pk);
+     }
++#if DNBOX_DIAG_KIT_HANDOFF_TIMING
++    if(j == JB_A) eng_kit_ticks[core][5] += plat_ticks24() - tk - wt;
++#endif
+     if (active)
+         job_cost(j, plat_ticks24() - tk - wt, n);
+     return 1;
+--- a/firmware/src/app/main_fm1.c
++++ b/firmware/src/app/main_fm1.c
+@@ -37,10 +37,17 @@
+ } x0x_worst;
+ #endif                           /* two failed boots: no audio, USB on (safe_main) */
+ 
++#if DNBOX_DIAG_KIT_HANDOFF_TIMING
++extern volatile uint32_t eng_kit_ticks[2][6];
++struct {uint32_t half_no, us, ticks[2][6];} volatile kit_worst, kit_last_late;
++#endif
+ static void render_block(int32_t *o)                /* ALNK0: one half, measured */
+ {
+     uint32_t t0 = fm1_ticks(), us, budget = HALF_FRAMES * 1000000u / FS;
+     x0x_dbg.in_audio = 1;
++#if DNBOX_DIAG_KIT_HANDOFF_TIMING
++    for(unsigned c=0;c<2;c++)for(unsigned k=0;k<6;k++)eng_kit_ticks[c][k]=0;
++#endif
+ #if FELUCCA_UAC
+     uac_render_start();
+ #endif
+@@ -64,6 +71,18 @@
+     engine_diag_half(x0x_dbg.halves, x0x_dbg.late);
+ #endif
+     us = (fm1_ticks() - t0) / FM1_TICKS_PER_US;
++#if DNBOX_DIAG_KIT_HANDOFF_TIMING
++    if(us > kit_worst.us) {
++        kit_worst.half_no=x0x_dbg.halves;
++        kit_worst.us=us;
++        for(unsigned c=0;c<2;c++)for(unsigned k=0;k<6;k++)kit_worst.ticks[c][k]=eng_kit_ticks[c][k];
++    }
++    if(us > budget) {
++        kit_last_late.half_no=x0x_dbg.halves;
++        kit_last_late.us=us;
++        for(unsigned c=0;c<2;c++)for(unsigned k=0;k<6;k++)kit_last_late.ticks[c][k]=eng_kit_ticks[c][k];
++    }
++#endif
+ #if X0X_LCD_TRACE
+     lcd_trace_record(LCD_T_AUDIO, us);
+ #endif

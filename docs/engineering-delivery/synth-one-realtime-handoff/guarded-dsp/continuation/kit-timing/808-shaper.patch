@@ -1,0 +1,28 @@
+--- a/firmware/src/dsp/drum808.c
++++ b/firmware/src/dsp/drum808.c
+@@ -236,13 +236,25 @@
+ /* PulseShaper: high shelf, then a diode holding negative swings at one drop */
+ D8_TICK float shaper(float *st, float gate)
+ {
++#if DNBOX_DIAG_D8_SHAPER_EXACT
++    /* At exact rest the original clamp sets +0 for all four input zero signs. */
++    if (gate == 0.0f && *st == 0.0f) {
++        *st = 0.0f;
++        return 0.0f;
++    }
++#endif
+     float v;
+     *st = fm_mac_add(gate, SH_A, *st - gate);
+     if (gate == 0.0f && fm_fabsf(*st) < 1e-20f)
+         *st = 0.0f;                               /* 8W8 carries a -400 dB tail here */
+     v = fm_mac_add(gate - *st, SH_DC, *st);
+     if (v < 0.0f)
++#if DNBOX_DIAG_D8_SHAPER_EXACT
++        /* This Horner polynomial rounds to v itself on [-2^-24, 0). */
++        v = 0.71f * (v >= -0x1p-24f ? v : d8_expm1(v > -20.0f ? v : -20.0f));
++#else
+         v = 0.71f * d8_expm1(v > -20.0f ? v : -20.0f);
++#endif
+     return v;
+ }
+ 

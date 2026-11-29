@@ -1,0 +1,5 @@
+# 909 exact paired diode lookup, both forms rejected
+
+Original fixed diode interpolation loads two neighboring floats and subtracts to get the local rounded slope. This experiment precomputes the exact base and slope for all 257 possible fixed-diode cells. Both variants leave sample math and all authored tails in place. The normal table variant's compiler chose two independent loads; the aligned volatile uint64 variant's Pi32 disassembly confirmed a paired two-word load for each of the three tom partials. No permanent RAM added.
+
+Both variants passed the full 23,280-block host oracle at O0/O2 and checked all 257 exact base/slope pairs. With the matched heavy Pro project, original-delay checkpoint at 14,984 µs vs 15,362 µs (two loads) and 15,323 µs (native dual load). All three recorded 116 firmware underruns and 115 same-bank repeats. The dual version left only 440 B application flash, with 584 B pool margin unchanged. This is not a native PCM identity proof, and it is not independently scored DMA. Do not promote.
