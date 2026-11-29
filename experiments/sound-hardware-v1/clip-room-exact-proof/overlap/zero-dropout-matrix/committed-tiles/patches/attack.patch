@@ -1,0 +1,31 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -391,13 +391,22 @@
+ static float voice_run_kr(s1c *s, s1c_voice *v)
+ {
+     int mono = P(MONO) > 0.0f, ft = (int)P(FTYPE);
+-    /* Stable held decay: the generic ADSRs neither change mode/pole nor
+-     * need attack/decay/release settings. The live sustain still applies on
+-     * every sample, with the original floating-point recurrence. */
++    /* Held attack and decay use the same recurrence as the generic envelope.
++     * Keep threshold changes in sample order and take the generic edge path. */
+     if (v->gate == 1.0f && v->ea.prev == 1.0f && v->ef.prev == 1.0f &&
+-        v->ea.mode == E_DEC && v->ef.mode == E_DEC) {
+-        v->amp = v->ea.y = (1.0f - v->ea.a) * P(AS) + v->ea.a * v->ea.y;
+-        v->fenv = v->ef.y = (1.0f - v->ef.a) * P(FS) + v->ef.a * v->ef.y;
++        (v->ea.mode == E_ATK || v->ea.mode == E_DEC) &&
++        (v->ef.mode == E_ATK || v->ef.mode == E_DEC)) {
++        int ea_atk = v->ea.mode == E_ATK, ef_atk = v->ef.mode == E_ATK;
++        v->amp = v->ea.y = (1.0f - v->ea.a) * (ea_atk ? 1.0f : P(AS)) + v->ea.a * v->ea.y;
++        if (ea_atk && v->ea.y > 0.99f) {
++            v->ea.mode = E_DEC;
++            v->ea.a = pole(clampf(P(AD) * lfo10(s, P(LDEC)), 0.005f, 2.0f), s->sr);
++        }
++        v->fenv = v->ef.y = (1.0f - v->ef.a) * (ef_atk ? 1.0f : P(FS)) + v->ef.a * v->ef.y;
++        if (ef_atk && v->ef.y > 0.99f) {
++            v->ef.mode = E_DEC;
++            v->ef.a = pole(P(FD), s->sr);
++        }
+     } else {
+         v->amp = env_step(&v->ea, v->gate, P(AA), clampf(P(AD) * lfo10(s, P(LDEC)), 0.005f, 2.0f), P(AS), P(AR), s->sr);
+         v->fenv = env_step(&v->ef, v->gate, P(FA), P(FD), P(FS), P(FR), s->sr);

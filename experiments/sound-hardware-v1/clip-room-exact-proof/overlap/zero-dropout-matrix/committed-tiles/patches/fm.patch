@@ -1,0 +1,24 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -446,10 +446,17 @@
+     v->ph[2] += ph_inc_bounded(v->kfs / s->sr);
+     y += P(SUBSQ) != 0.0f ? (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
+     if (P(FMV) != 0.0f) {
+-        float mod = sine_t(v->mph) * v->kff * v->kidx;
+-        v->mph += ph_inc_bounded(v->kff / s->sr);
+-        y += sine_t(v->cph) * v->vamp * P(FMV);
+-        v->cph += ph_inc((v->kff + mod) / s->sr);
++        if (v->kidx == 0.0f && v->kff > 0.0f && v->kff <= 0.5f * s->sr) {
++            uint32_t step = ph_inc_bounded(v->kff / s->sr);
++            v->mph += step;
++            y += sine_t(v->cph) * v->vamp * P(FMV);
++            v->cph += step;
++        } else {
++            float mod = sine_t(v->mph) * v->kff * v->kidx;
++            v->mph += ph_inc_bounded(v->kff / s->sr);
++            y += sine_t(v->cph) * v->vamp * P(FMV);
++            v->cph += ph_inc((v->kff + mod) / s->sr);
++        }
+     }
+     if (P(NOISEV) != 0.0f) {
+         s->rnd = s->rnd * 1664525u + 1013904223u;

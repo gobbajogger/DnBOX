@@ -1,0 +1,150 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -709,6 +709,12 @@
+ float s1c_rvb_fit[3] = {1.0f, 1.0f, 1.0f};   /* host tools: fit applied at s1c_init */
+ #define FITV(s) ((s)->rv.fit)
+ #define rvb_compact(s, il, ir, ol, or_) s1u_rvb_run(&(s)->rv, (s)->t[RVFB], il, ir, ol, or_, (s)->sr / (float)S1C_RVB_DEC)
++#if S1C_RVB_NOMOD && S1C_RVB_DEC == 2 && RVB_DEPTH == 4
++#define S1U_RV_TILE_44100 1
++#define TILE_DELAY(sz) (((sz)*44100/48000)+RVB_DEPTH+1)
++#define TILE_SAFE(sz) ((S1C_RVA(sz)%16)==0 && TILE_DELAY(sz)>=S1U_RV_TILE+15u && S1C_RVA(sz)-TILE_DELAY(sz)>=S1U_RV_TILE+15u)
++_Static_assert(TILE_SAFE(RVB_L0)&&TILE_SAFE(RVB_L1)&&TILE_SAFE(RVB_L2)&&TILE_SAFE(RVB_L3),"tile intersects commit group");
++#endif
+ #endif
+ static void param_dirty(s1c *s)
+ {
+@@ -1016,6 +1022,11 @@
+     const int split_mod = work && split_lfo_active(s);
+     s1u_lfo split_seed[2];
+ #endif
++#if S1U_RV_TILE_44100 && !S1C_BUSFX
++    s1u_rv_tile room_tile;
++    room_tile.get = room_tile.count = 0;
++    const int tile_44100 = s->sr == 44100.0f;
++#endif
+     for (f = 0; f < n; f++) {
+ #if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
+ #if DNBOX_S1_LAZY_PEER
+@@ -1360,6 +1371,12 @@
+         s->ra[0] += hl; s->ra[1] += hr;
+         if (++s->rk >= S1C_RVB_DEC) {
+             s->rk = 0; s->r0[0] = s->r1[0]; s->r0[1] = s->r1[1];
++#if S1U_RV_TILE_44100
++            if (tile_44100)
++                s1u_rvb_tiled(&s->rv, s->t[RVFB], s->ra[0]*0.5f, s->ra[1]*0.5f,
++                             &s->r1[0], &s->r1[1], &room_tile, ((n-f)+1u)/2u);
++            else
++#endif
+             rvb_compact(s, s->ra[0] * (1.0f / S1C_RVB_DEC), s->ra[1] * (1.0f / S1C_RVB_DEC), &s->r1[0], &s->r1[1]);
+             s->ra[0] = s->ra[1] = 0.0f;
+         }
+--- a/firmware/src/dsp/s1c/s1u.c
++++ b/firmware/src/dsp/s1c/s1u.c
+@@ -260,9 +260,8 @@
+         } else r->e[base >> 4] = -128;
+     }
+ }
+-void s1u_rvb_run(s1u_rvb *r, float fb, float il, float ir, float *ol, float *or_, float sr)
++static inline __attribute__((always_inline)) void room_coefs(s1u_rvb *r, float fb, float sr)
+ {
+-    float y[4];
+     int n;
+     if (fb != r->fb) {                    /* per-line gains when feedback changes */
+         float lref = 0.068390f * sr, G = 0.70710678f;
+@@ -274,6 +273,28 @@
+             r->d[n] = (1.0f - gn) / (1.0f + gn);
+         }
+     }
++}
++static inline __attribute__((always_inline)) void room_write(s1u_rvb *r, const float y[4],
++    float il, float ir, float *ol, float *or_)
++{
++    int n;
++    /* Householder-style orthogonal mix (H4 / 2) back into the lines */
++    float h0 = 0.5f * (y[0] + y[1] + y[2] + y[3]), h1 = 0.5f * (y[0] - y[1] + y[2] - y[3]);
++    float h2 = 0.5f * (y[0] + y[1] - y[2] - y[3]), h3 = 0.5f * (y[0] - y[1] - y[2] + y[3]);
++    float x[4] = {h0 + il, h1 + ir, h2 + il, h3 + ir};
++    for (n = 0; n < 4; n++) {
++        int len = r->off[n + 1] - r->off[n], w = r->w[n];
++        rb_put(r, n, w, x[n]);
++        r->w[n] = w + 1 == len ? 0 : w + 1;
++    }
++    *ol = (y[0] + y[2]) * 0.35f * 2.0f * r->fit[0];
++    *or_ = (y[1] + y[3]) * 0.35f * 2.0f * r->fit[0];
++}
++void s1u_rvb_run(s1u_rvb *r, float fb, float il, float ir, float *ol, float *or_, float sr)
++{
++    float y[4];
++    int n;
++    room_coefs(r,fb,sr);
+     for (n = 0; n < 4; n++) {
+         int len = r->off[n + 1] - r->off[n], w = r->w[n];
+ #if S1C_RVB_NOMOD   /* fixed taps */
+@@ -294,15 +315,47 @@
+         r->lp[n] = v + r->d[n] * (r->lp[n] - v);
+         y[n] = r->lp[n];
+     }
+-    /* Householder-style orthogonal mix (H4 / 2) back into the lines */
+-    float h0 = 0.5f * (y[0] + y[1] + y[2] + y[3]), h1 = 0.5f * (y[0] - y[1] + y[2] - y[3]);
+-    float h2 = 0.5f * (y[0] + y[1] - y[2] - y[3]), h3 = 0.5f * (y[0] - y[1] - y[2] + y[3]);
+-    float x[4] = {h0 + il, h1 + ir, h2 + il, h3 + ir};
+-    for (n = 0; n < 4; n++) {
+-        int len = r->off[n + 1] - r->off[n], w = r->w[n];
+-        rb_put(r, n, w, x[n]);
+-        r->w[n] = w + 1 == len ? 0 : w + 1;
++    room_write(r,y,il,ir,ol,or_);
++}
++
++#if S1C_RVB_NOMOD
++void s1u_rvb_tiled(s1u_rvb *r,float fb,float il,float ir,float *ol,float *or_,s1u_rv_tile *tile,unsigned remain)
++{
++    if (tile->get == tile->count) {
++        unsigned count = remain < S1U_RV_TILE ? remain : S1U_RV_TILE;
++        tile->get = 0; tile->count = count;
++        room_coefs(r, fb, 22050.0f);
++        for (int n=0; n<4; ++n) {
++            int start = r->off[n], len = r->off[n+1] - start;
++            int tap = r->w[n] - r->ln[n] - RVB_DEPTH - 1;
++            if (tap < 0) tap += len;
++            float lp = r->lp[n], g = r->g[n], damping = r->d[n];
++            for (unsigned q=0; q<count;) {
++                unsigned run = 16u - ((unsigned)tap & 15u);
++                if (run > count-q) run = count-q;
++                int e = r->e[(start+tap)>>4];
++                const int8_t *m = r->m+start+tap;
++                if (e == -128) {
++                    float v = 0.0f*g;
++                    for (unsigned j=0; j<run; ++j) {
++                        lp = v + damping*(lp-v); tile->y[q+j][n]=lp;
++                    }
++                } else {
++                    s1u_fb scale;
++                    scale.f = 1.0f/127.0f;
++                    scale.u += (uint32_t)e << 23;
++                    for (unsigned j=0; j<run; ++j) {
++                        float v = (float)m[j]*scale.f;
++                        v *= g; lp = v + damping*(lp-v); tile->y[q+j][n]=lp;
++                    }
++                }
++                q += run; tap += (int)run;
++                if (tap == len) tap = 0;
++            }
++        }
+     }
+-    *ol = (y[0] + y[2]) * 0.35f * 2.0f * r->fit[0];
+-    *or_ = (y[1] + y[3]) * 0.35f * 2.0f * r->fit[0];
++    const float *y = tile->y[tile->get++];
++    for (int i=0; i<4; ++i) r->lp[i] = y[i];
++    room_write(r,y,il,ir,ol,or_);
+ }
++#endif
+--- a/firmware/src/dsp/s1c/s1u.h
++++ b/firmware/src/dsp/s1c/s1u.h
+@@ -61,3 +61,7 @@
+ void s1u_rvb_init(s1u_rvb *r, const uint16_t len48[4], const uint16_t off[5], float sr);
+ void s1u_rvb_attach(s1u_rvb *r, void *mem);   /* off[4] + off[4] / 16 + 128 bytes, zeroed */
+ void s1u_rvb_run(s1u_rvb *r, float feedback, float il, float ir, float *ol, float *or_, float sr);
++
++#define S1U_RV_TILE 16u
++typedef struct { float y[S1U_RV_TILE][4]; unsigned get, count; } s1u_rv_tile;
++void s1u_rvb_tiled(s1u_rvb *, float, float, float, float *, float *, s1u_rv_tile *, unsigned);

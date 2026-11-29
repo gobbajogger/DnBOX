@@ -1,0 +1,142 @@
+{
+  "attack-pro-dry": {
+    "peak_us": 15630,
+    "late": 42,
+    "stale": 41,
+    "halves": 348,
+    "timing_pass": false
+  },
+  "attack-pro-wet": {
+    "peak_us": 16879,
+    "late": 42,
+    "stale": 41,
+    "halves": 344,
+    "timing_pass": false
+  },
+  "base-pro-dry": {
+    "peak_us": 15825,
+    "late": 42,
+    "stale": 41,
+    "halves": 348,
+    "timing_pass": false
+  },
+  "base-pro-wet": {
+    "peak_us": 18192,
+    "late": 41,
+    "stale": 40,
+    "halves": 345,
+    "timing_pass": false
+  },
+  "fm-pro-dry": {
+    "peak_us": 15711,
+    "late": 42,
+    "stale": 41,
+    "halves": 348,
+    "timing_pass": false
+  },
+  "fm-pro-wet": {
+    "peak_us": 17700,
+    "late": 43,
+    "stale": 42,
+    "halves": 343,
+    "timing_pass": false
+  },
+  "prefill-attack-2-pro-dry": {
+    "peak_us": 16015,
+    "late": 41,
+    "stale": 40,
+    "halves": 349,
+    "timing_pass": false
+  },
+  "prefill-attack-2-pro-wet": {
+    "peak_us": 16503,
+    "late": 41,
+    "stale": 40,
+    "halves": 345,
+    "timing_pass": false
+  },
+  "prefill-attack-3-pro-dry": {
+    "peak_us": 16416,
+    "late": 41,
+    "stale": 40,
+    "halves": 349,
+    "timing_pass": false
+  },
+  "prefill-attack-3-pro-wet": {
+    "peak_us": 17043,
+    "late": 41,
+    "stale": 40,
+    "halves": 345,
+    "timing_pass": false
+  },
+  "prefill-attack-elite-dry": {
+    "peak_us": 15739,
+    "late": 42,
+    "stale": 41,
+    "halves": 348,
+    "timing_pass": false
+  },
+  "prefill-attack-elite-wet": {
+    "peak_us": 16747,
+    "late": 41,
+    "stale": 40,
+    "halves": 345,
+    "timing_pass": false
+  },
+  "prefill-attack-pro-dry": {
+    "peak_us": 15734,
+    "late": 42,
+    "stale": 41,
+    "halves": 348,
+    "timing_pass": false
+  },
+  "prefill-attack-pro-wet": {
+    "peak_us": 16810,
+    "late": 41,
+    "stale": 40,
+    "halves": 345,
+    "timing_pass": false
+  },
+  "prefill-pro-dry": {
+    "peak_us": 16193,
+    "late": 41,
+    "stale": 40,
+    "halves": 349,
+    "timing_pass": false
+  },
+  "prefill-pro-wet": {
+    "peak_us": 18620,
+    "late": 42,
+    "stale": 41,
+    "halves": 344,
+    "timing_pass": false
+  },
+  "ring-pro-dry": {
+    "peak_us": 16385,
+    "late": 42,
+    "stale": 41,
+    "halves": 348,
+    "timing_pass": false
+  },
+  "ring-pro-wet": {
+    "peak_us": 18796,
+    "late": 42,
+    "stale": 41,
+    "halves": 344,
+    "timing_pass": false
+  },
+  "room-pro-dry": {
+    "peak_us": 15722,
+    "late": 41,
+    "stale": 40,
+    "halves": 349,
+    "timing_pass": false
+  },
+  "room-pro-wet": {
+    "peak_us": 18079,
+    "late": 41,
+    "stale": 40,
+    "halves": 345,
+    "timing_pass": false
+  }
+}

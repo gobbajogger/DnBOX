@@ -1,0 +1,9 @@
+{"header": 32, "bank_table": 208, "index_tables": 348, "name_code_tables": 111, "column_codes": 581, "column_dictionaries": 4925, "global_values": 12794, "program_records": 42203, "total": 61208, "global_entries": 6151, "column_entries": 4029}
+PASS 143840 exact stereo frames and complete engine/arena state, including moving-LFO rejection
+fault mode 1: 84 injections
+fault mode 2: 84 injections
+fault mode 3: 84 injections
+fault mode 4: 84 injections
+fault mode 5: 84 injections
+fault mode 6: 84 injections
+fault mode 7: 70 injections

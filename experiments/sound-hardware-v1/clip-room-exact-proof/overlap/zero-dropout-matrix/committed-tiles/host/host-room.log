@@ -1,0 +1,7 @@
+{"header": 32, "bank_table": 208, "index_tables": 348, "name_code_tables": 111, "column_codes": 581, "column_dictionaries": 4925, "global_values": 12794, "program_records": 42203, "total": 61208, "global_entries": 6151, "column_entries": 4029}
+PASS authored Irresistible Forces Pad: extended release tail bit exact
+PASS authored Dark Theater Organ: extended release tail bit exact
+PASS authored Irresistible Forces Pad: extended release tail bit exact
+worker: 54 submitted, 10 forced after an 8-frame tile
+deferred peer: 212 polls, 32 successful retirements
+PASS 694 factory programs plus INIT; 8966635 exact stereo samples and complete engine/arena state
