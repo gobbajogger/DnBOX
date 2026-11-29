@@ -9,6 +9,9 @@
 #include "drum909.h"
 #include "x0x_drum_samples.h"
 #include "ima_adpcm.h"
+#if DNBOX_DIAG_D9_STEADY_SYNTH
+#include "../../hal/fm_mac.h"
+#endif
 #if X0X_D9_IMA_PRECOMPUTE
 #include "../app/plat.h"
 #endif
@@ -852,6 +855,54 @@ static void d9_render_bd(d9_bt_t *v, const float *nz, const d9_bus_t *bus, int n
     }
 }
 
+#if DNBOX_DIAG_D9_STEADY_SYNTH
+volatile uint32_t d9_steady_snare_frames, d9_steady_tom_frames;
+
+/* With an anchored amplitude ramp crossing no boundary, each tick returns
+ * the old product and advances exactly once. The authoritative envelope
+ * state can be written after the last output. */
+/* One oscillator remains after the two upper partials and the stick expire. */
+static void d9_tom_steady(d9_tom_t *t, const d9_shape_t *shape, float *restrict y, int m)
+{
+    const float f = t->pitch.v, r = t->env[0].r;
+    const uint32_t inc = d9_inc(f);
+    const float k = shape->k, g = shape->g, out_gain = t->out_gain;
+    const float b0 = t->dc_block.b0, b1 = t->dc_block.b1, b2 = t->dc_block.b2;
+    const float a1 = t->dc_block.a1, a2 = t->dc_block.a2;
+    float x1 = t->dc_block.x1, x2 = t->dc_block.x2;
+    float y1 = t->dc_block.y1, y2 = t->dc_block.y2;
+    uint32_t ph = t->ph[0];
+    float amp = t->env[0].v, cur = amp;
+    for (int i = 0; i < m; ++i) {
+        cur = amp;
+        amp *= r;
+        ph += inc;
+        float o = fm_mac_add(0.0f, d9_diode20_phase(ph), cur);
+        o *= 0.55f;
+        const float in = d9_tanh_inline(k * (o + 0.0f)) * g;
+        float out = fm_mac_add(b0 * in, b1, x1);
+        out = fm_mac_add(out, b2, x2);
+        out = fm_mac_sub(out, a1, y1);
+        out = fm_mac_sub(out, a2, y2);
+        x2 = x1;
+        x1 = in;
+        y2 = y1;
+        y1 = out;
+        y[i] = out * out_gain;
+    }
+    t->ph[0] = ph;
+    t->pitch.cur = f;
+    t->env[0].cur = cur;
+    t->env[0].v = amp;
+    t->env[0].left -= m;
+    t->dc_block.x1 = x1;
+    t->dc_block.x2 = x2;
+    t->dc_block.y1 = y1;
+    t->dc_block.y2 = y2;
+    d9_steady_tom_frames += m;
+}
+#endif
+
 /* Snare (er99_bt_render, two shells + ENV4 noise). Its click path is pinned
  * off (attack 0 at every trigger), so it is not computed: 0 either way. */
 static void d9_render_sd(d9_bt_t *v, const float *nz, const d9_bus_t *bus, int n)
@@ -863,13 +914,32 @@ static void d9_render_sd(d9_bt_t *v, const float *nz, const d9_bus_t *bus, int n
     d9_env_anchor(&v->noise_env);
     const float ratio = v->tune > 1.0f ? v->tune2 / v->tune : 1.0f;
     const float mix2 = v->osc2_mix, inv_mix = 1.0f / (1.0f + v->osc2_mix);
+#if DNBOX_DIAG_D9_STEADY_SYNTH
+    const int pitch_ramping = v->pitch.left != 0;
+    uint32_t inc1 = 0, inc2 = 0;
+    if (m > 0 && !pitch_ramping) {
+        v->pitch.cur = v->pitch.v;
+        inc1 = d9_inc(v->pitch.v);
+        inc2 = d9_inc(v->pitch.v * ratio);
+        d9_steady_snare_frames += m;
+    }
+#endif
     for (int i = 0; i < m; ++i) {
+#if DNBOX_DIAG_D9_STEADY_SYNTH
+        if (pitch_ramping) {
+            const float f = d9_env_tick(&v->pitch);
+            inc1 = d9_inc(f);
+            inc2 = d9_inc(f * ratio);
+        }
+#else
         const float f = d9_env_tick(&v->pitch);
+        const uint32_t inc1 = d9_inc(f), inc2 = d9_inc(f * ratio);
+#endif
         float amp = d9_env_tick(&v->amp);
         amp = d9_vca(amp);
 
-        v->ph += d9_inc(f);
-        v->ph2 += d9_inc(f * ratio);
+        v->ph += inc1;
+        v->ph2 += inc2;
         float o = d9_diode20_phase(v->ph);
         o += d9_diode20_phase(v->ph2) * mix2;
         o *= inv_mix;
@@ -910,6 +980,12 @@ static void d9_render_tom(d9_tom_t *t, const d9_bt_t *p, const float *nz, const 
         d9_warm(&t->noise_bp, nz);
         t->stick_warm = 0;
     }
+#if DNBOX_DIAG_D9_STEADY_SYNTH
+    if (m > 0 && !t->pitch.left && t->env[0].left > m && !t->env[1].left &&
+        !t->env[2].left && !t->noise_env.left && p->shape.type == 0)
+        d9_tom_steady(t, &p->shape, bus->y, m);
+    else
+#endif
     for (int i = 0; i < m; ++i) {
         const float f = d9_env_tick(&t->pitch);
         float o = 0.0f;
