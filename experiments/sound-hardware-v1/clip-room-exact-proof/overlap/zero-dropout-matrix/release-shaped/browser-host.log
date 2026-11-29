@@ -1,0 +1,1 @@
+PASS current browser accepts version 16 and retains opaque payload, legacy versions, and version/CRC rejection

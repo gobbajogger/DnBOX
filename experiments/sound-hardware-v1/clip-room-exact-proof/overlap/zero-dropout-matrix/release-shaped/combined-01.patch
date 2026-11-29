@@ -1,0 +1,882 @@
+diff --git a/docs/engineering-delivery/engine-owned-automation.md b/docs/engineering-delivery/engine-owned-automation.md
+new file mode 100644
+index 0000000..05d2c2f
+--- /dev/null
++++ b/docs/engineering-delivery/engine-owned-automation.md
+@@ -0,0 +1,7 @@
++# Engine-owned bass automation
++
++Automation never rejects a preset or engine request. A same-engine selection retains active lanes. A cross-engine selection parks the departing engine's lane metadata without editing step values, and activates any retained lanes belonging to the replacement. A queued pattern preset that adopts at the first note replays the incoming engine's locks before that note. Pattern copying and lock indicators do not mistake parked lanes for live controls. Reset and undo treat the sound and its associated lanes as one edit.
++
++Project stream 16 stores the exact sound and arrangement together under the existing whole-stream CRC. New-format saves leave the separate legacy sound object untouched. Existing revision 13–15 projects still load. A recovered previous-copy project remains exportable and is fenced from further saves; this prevents an interrupted retry from overwriting the last valid generation. A near-capacity older project may not fit the larger compressed tuple; preflight refuses before writing anything in that case.
++
++Focused host tests: `bass_automation_switch_test.sh`, `run_project_stage.sh`, `engine_automation_project_browser_test.mjs`. The storage fixture exercises 216 actual simulated erase/program cuts on the host (both first upgrade and subsequent saves), no-fit preflight, unknown format refusal, and exact fence/export recovery. A device still validates a browser import before it can replace samples. Both Elite and Pro link with the existing flash floor and pool reserve. No production release, flashing, or full combined performance gate is claimed.
+diff --git a/docs/engineering-delivery/smk-physical-input-regressions.md b/docs/engineering-delivery/smk-physical-input-regressions.md
+new file mode 100644
+index 0000000..74bd506
+--- /dev/null
++++ b/docs/engineering-delivery/smk-physical-input-regressions.md
+@@ -0,0 +1,12 @@
++# SMK-37 input and SOUND navigation regressions
++
++Base: consolidated firmware `73749f55d17a0643f1ddd072114172d29eecc2ae`.
++
++- K4 cues the pattern in part and global views, including the ENGINE/PRESET row. K6 remains the preset control there. A deliberately assigned PAT SOUND can still recall its sound when the cued pattern plays.
++- REC reads physically ordered events from all 37 keys. The stopped and running sequencer use the same pitch/step recording paths as before. Pad aliases, release ownership and press-time pitch are kept; a FIFO overflow invalidates the partial batch rather than recording a guessed note.
++- A held physical synth key keeps its original voice, part, pitch and press token across page, part, mode, REC and ordinary transport changes. Physical key-up releases that owner once. Preset, engine, and project changes that would destroy a held voice are deferred until key-up; incoming project transfers return busy. Explicit Panic remains separate.
++- Automation never refuses a preset or engine request. A different engine parks the departing automation instead of reinterpreting it. See [engine-owned automation](engine-owned-automation.md) for persistence and recovery tests.
++
++Focused tests: `tests/host/sound_input_hotfix_test.sh`, `tests/host/rec_37_keys_test.sh`, and `tests/host/freeplay_live_keys_test.sh` with the new REC route compiled in. Both stock builds link without PSRAM or a reserve change. No physical-device write, firmware release, or combined roadmap gate is claimed.
++
++Combined checkpoint: host held-note regression 18,001 checks; stopped/live 37-key REC 1,250 checks; engine switch, parked automation restore and sibling isolation passed. Stock Elite and Pro links leave 1,224 B and 1,236 B of XIP respectively; each leaves 584 B above its unchanged 8,192 B audio pool reserve. These are fit and focused host results, not audio-performance qualification.
+diff --git a/experiments/original_synth/chicago_modulation.c b/experiments/original_synth/chicago_modulation.c
+index 026d59e..3509b97 100644
+--- a/experiments/original_synth/chicago_modulation.c
++++ b/experiments/original_synth/chicago_modulation.c
+@@ -15,6 +15,17 @@
+ #else
+ #define ref_fma fmaf
+ #endif
++/* Exact arithmetic for all 128 production coordinates. Test/host builds can
++ * still inject independent measured coefficient tables. */
++static inline int32_t mod_linear_at(unsigned p)
++{
++#ifdef __PI32V2__
++    return p==127u ? 32767 : (int32_t)(258u*p);
++#else
++    return mod_linear[p];
++#endif
++}
++
+ static int32_t si(uint32_t u){return u<=INT32_MAX?(int32_t)u:(int32_t)((int64_t)u-4294967296LL);}
+ static int32_t add(int32_t a,int32_t b){return si((uint32_t)a+(uint32_t)b);}
+ static int32_t sub(int32_t a,int32_t b){return si((uint32_t)a-(uint32_t)b);}
+@@ -35,13 +46,13 @@ void original_chicago_ring_init(original_chicago_ring *s){
+  memset(s,0,sizeof *s);
+  s->edit1=s->edit2=64;
+  s->dirty=1;
+- s->pending_frequency=asr(mod_linear[64]*3,3);s->pending_wet=mod_linear[64];
++ s->pending_frequency=asr(mod_linear_at(64)*3,3);s->pending_wet=mod_linear_at(64);
+ }
+ void original_chicago_ring_reset(original_chicago_ring *s){if(s){s->frequency_acc=shl(s->frequency,15);s->wet_acc=shl(s->wet,15);s->phase=0;}}
+ int original_chicago_ring_set(original_chicago_ring *s,unsigned p,unsigned v){
+  if(!s||v>127||(p!=2&&p!=3))return 0;
+  if(p==2)s->edit1=(uint8_t)v;else s->edit2=(uint8_t)v;
+- s->pending_frequency=asr(mod_linear[s->edit1]*3,3);s->pending_wet=mod_linear[s->edit2];s->dirty=1;return 1;
++ s->pending_frequency=asr(mod_linear_at(s->edit1)*3,3);s->pending_wet=mod_linear_at(s->edit2);s->dirty=1;return 1;
+ }
+ int original_chicago_ring_process(original_chicago_ring *s,int16_t *l,int16_t *r,uint32_t n){
+  if(!s||(n&&(!l||!r||l==r)))return 0;
+@@ -110,8 +121,8 @@ void original_chicago_phaser_init(original_chicago_phaser *s){
+  s->edit1=30;
+  s->edit2=63;
+  s->speed=mod_speed[30];
+- s->modulation=asr(mul(mod_linear[63],16102),15);
+- int32_t x=asr(sub(shl(mod_linear[120],15),mod_linear[120]),15);s->depth=(int32_t)((uint32_t)mul(x,x)>>15);s->feedback=asr(mul(mod_ph_feedback[40],32440),15);s->wet=mod_linear[64];
++ s->modulation=asr(mul(mod_linear_at(63),16102),15);
++ int32_t x=asr(sub(shl(mod_linear_at(120),15),mod_linear_at(120)),15);s->depth=(int32_t)((uint32_t)mul(x,x)>>15);s->feedback=asr(mul(mod_ph_feedback[40],32440),15);s->wet=mod_linear_at(64);
+ }
+ void original_chicago_phaser_reset(original_chicago_phaser *s){
+  if(!s)return;
+@@ -124,7 +135,7 @@ void original_chicago_phaser_reset(original_chicago_phaser *s){
+ }
+ int original_chicago_phaser_set(original_chicago_phaser *s,unsigned p,unsigned v){
+  if(!s||v>127||(p!=2&&p!=3))return 0;
+- if(p==2){s->edit1=(uint8_t)v;s->speed=mod_speed[v];}else{s->edit2=(uint8_t)v;s->modulation=asr(mul(mod_linear[v],16102),15);}
++ if(p==2){s->edit1=(uint8_t)v;s->speed=mod_speed[v];}else{s->edit2=(uint8_t)v;s->modulation=asr(mul(mod_linear_at(v),16102),15);}
+  return 1;
+ }
+ int original_chicago_phaser_process(original_chicago_phaser *s,int16_t *l,int16_t *r,uint32_t n){
+diff --git a/experiments/original_synth/chicago_packed.c b/experiments/original_synth/chicago_packed.c
+index 9119df1..6dbe5d8 100644
+--- a/experiments/original_synth/chicago_packed.c
++++ b/experiments/original_synth/chicago_packed.c
+@@ -1,6 +1,52 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
+ #include "chicago_packed.h"
+-#ifdef X0X_CHICAGO_COMPACT_HEADERS
++#if defined(X0X_CHICAGO_FAST32) && X0X_CHICAGO_FAST32
++#include "p_a.h"
++#include "p_e.h"
++static uint16_t u16(const uint8_t *p){return (uint16_t)p[0]|(uint16_t)((uint16_t)p[1]<<8);}
++static uint32_t u32(const uint8_t *p){return (uint32_t)u16(p)|((uint32_t)u16(p+2)<<16);}
++static __attribute__((noinline)) uint32_t chicago_fast32_lookup(const unsigned char *t,unsigned idx){
++    unsigned i=idx&127,ns=u16(t+2);
++    const uint8_t *p=t+4+2*ns+u16(t+4+(idx>>7)*2);
++#if X0X_CHICAGO_FOLD_RESIDUAL_MIN
++    /* Fold the lossless residual minimum into the unsigned base offline.
++     * Base + lo was already reduced modulo 2^32 by the old decoder. */
++    unsigned degree=p[0]>>5,width=p[0]&31,q=p[5];
++    uint32_t base=u32(p+1);
++    p+=6;
++#else
++    unsigned degree=p[0]>>5,width=p[0]&31,q=p[9];
++    uint32_t base=u32(p+1),lo=u32(p+5);
++    p+=10;
++#endif
++    int32_t coefficients[4];
++    for(unsigned j=0;j<=degree;j++){
++        uint32_t z=0;
++        unsigned b,count=0;
++        do{b=*p++;z|=(b&127u)<<count;count+=7;}while(b&128u);
++        coefficients[j]=(int32_t)((z>>1)^(0u-(z&1u)));
++    }
++    int32_t v=coefficients[degree];
++    for(unsigned j=degree;j>0;j--)v=coefficients[j-1]+((v*(int32_t)i)>>7);
++    if(q)v=(v+(int32_t)(1u<<(q-1)))>>q;
++    unsigned bit=i*width,shift=bit&7,rem=width;
++    uint32_t z=0;
++    p+=bit>>3;
++    if(rem){
++        unsigned take=8-shift;
++        if(take>rem)take=rem;
++        z=(unsigned)(*p++>>shift)&((1u<<take)-1u);
++        rem-=take;
++        while(rem){unsigned n=rem<8?rem:8;z|=((uint32_t)*p++&((1u<<n)-1u))<<take;take+=n;rem-=n;}
++    }
++#if X0X_CHICAGO_FOLD_RESIDUAL_MIN
++    return base+(uint32_t)v+z;
++#else
++    return base+lo+(uint32_t)v+z;
++#endif
++}
++
++#elif defined(X0X_CHICAGO_COMPACT_HEADERS)
+ #include "chicago_compact_private.h"
+ static int chicago_compact_decode(const uint8_t *p,size_t bytes,uint32_t entries,uint32_t entry,uint32_t prefix,uint32_t *out){
+  if(bytes<7)return 0;
+@@ -58,7 +104,10 @@ int original_chicago_packed_lookup(const void *context,uint32_t index,float *a,f
+  uint32_t ab,eb,i0=last_index;
+  ab=last_a;eb=last_e;
+  if(i0!=index||last_index!=i0){
+-#ifdef X0X_CHICAGO_COMPACT_HEADERS
++#if defined(X0X_CHICAGO_FAST32) && X0X_CHICAGO_FAST32
++  if(index>16384u)return 0;
++  ab=chicago_fast32_lookup(p_a,index);eb=chicago_fast32_lookup(p_e,index);
++#elif defined(X0X_CHICAGO_COMPACT_HEADERS)
+   if(!chicago_compact_lookup(&original_chicago_packed_a,index,original_chicago_packed_a_prefix,&ab)||!chicago_compact_lookup(&original_chicago_packed_e,index,original_chicago_packed_e_prefix,&eb))return 0;
+ #else
+   if(!original_lossless_second16_lookup(&original_chicago_packed_a,index,&ab)||!original_lossless_second16_lookup(&original_chicago_packed_e,index,&eb))return 0;
+diff --git a/experiments/wobble/miami_decimator_adapter.c b/experiments/wobble/miami_decimator_adapter.c
+index 6b22779..60e86f3 100644
+--- a/experiments/wobble/miami_decimator_adapter.c
++++ b/experiments/wobble/miami_decimator_adapter.c
+@@ -11,7 +11,7 @@ int miami_decimator_adapter_init(miami_decimator_adapter_t *s)
+     (void)miami_decimator_seed(&next.kernel,0,0,0,0);
+     next.frequency_integer = 64;
+     next.wet_integer = 127;
+-    next.wet_gain = miami_decimator_wet[127];
++    next.wet_gain = 32767;
+     (void)miami_decimator_stage_step(&next.kernel,miami_decimator_frequency[63]);
+     *s = next;
+     return 1;
+@@ -29,7 +29,7 @@ int miami_decimator_adapter_set(miami_decimator_adapter_t *s, unsigned parameter
+     uint8_t p = (uint8_t)((uint32_t)value & UINT32_C(127));
+     if (parameter == 2) {
+         s->wet_integer = p;
+-        s->wet_gain = miami_decimator_wet[p];
++        s->wet_gain = p==127u ? 32767 : (int32_t)(258u*p);
+     } else {
+         if (parameter == 1) s->frequency_integer = p;
+         else s->bit_integer = p;
+diff --git a/firmware/hal/smk_input.h b/firmware/hal/smk_input.h
+index 46ac1cb..0db9cb1 100644
+--- a/firmware/hal/smk_input.h
++++ b/firmware/hal/smk_input.h
+@@ -160,6 +160,7 @@ static volatile struct {
+ 
+ /* key events beyond the FM-1's 27 (keybed keys 0..4 and 32..36): key << 8 | velocity (0 = release) */
+ #define SMK_EXTQ 32u
++static volatile uint64_t smk_extq_released; /* real key-up survives FIFO cutoff */
+ static volatile uint32_t smk_extq[SMK_EXTQ][2]; /* generation, physical/velocity/pitch */
+ static volatile uint8_t smk_extq_w, smk_extq_r, smk_extq_overflow, smk_ext_enabled;
+ static volatile uint32_t smk_ext_epoch;
+@@ -338,13 +339,13 @@ static void smk__key_event(uint32_t k, uint32_t vel)     /* vel 0 = release */
+             fm1_in.knotes &= ~bit;
+         }
+         fm1_in.notes = fm1_in.knotes | fm1_in.pnotes;
+-    } else {
+-        smk__extq(k, vel);
+     }
+-    if (vel)
+-        fm1_in.keys |= (uint64_t)1u << k;
+-    else
+-        fm1_in.keys &= ~((uint64_t)1u << k);
++    const uint64_t bit=(uint64_t)1u<<k;
++    if (!vel && (fm1_in.keys&bit)) smk_extq_released|=bit;
++    if (smk_ext_enabled && (smk_ext_enabled!=PLAT_PHYS_RELEASE || !vel))
++        smk__extq(k,vel);
++    if(vel) fm1_in.keys|=bit;
++    else fm1_in.keys&=~bit;
+ }
+ 
+ #if X0X_DIAG_STATE_TRACE
+diff --git a/firmware/src/app/asset_blob.h b/firmware/src/app/asset_blob.h
+new file mode 100644
+index 0000000..8f3b56a
+--- /dev/null
++++ b/firmware/src/app/asset_blob.h
+@@ -0,0 +1,22 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++#ifndef X0X_ASSET_BLOB_H
++#define X0X_ASSET_BLOB_H
++#include <stdint.h>
++#include "../crc32_nibble.h"
++
++static uint32_t asset_rd32(const uint8_t *p)
++{
++    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
++}
++
++/* Common 16-byte header: magic, length, CRC and content identity. */
++static __attribute__((noinline)) int asset_blob_valid(const uint8_t *p, uint32_t room,
++                                                     uint32_t magic, uint32_t size, uint32_t id)
++{
++    if (!p || room < 16u || size > room - 16u || asset_rd32(p) != magic ||
++        asset_rd32(p + 4) != size || asset_rd32(p + 12) != id ||
++        asset_rd32(p + 8) != id)
++        return 0;
++    return x0x_crc32(p + 16u, size) == id;
++}
++#endif
+diff --git a/firmware/src/app/boot_screen.h b/firmware/src/app/boot_screen.h
+index ac75a56..84722ba 100644
+--- a/firmware/src/app/boot_screen.h
++++ b/firmware/src/app/boot_screen.h
+@@ -105,11 +105,23 @@ static void boot_p32(uint8_t *p, uint32_t v)
+ #define boot_crc_upd x0x_crc32_upd
+ #define boot_crc     x0x_crc32
+ 
++/* Check source text and its zero-padded fixed field without duplicate loops. */
++static __attribute__((noinline)) int boot_line_ok(const uint8_t *line, uint32_t active, uint32_t cap)
++{
++    for (uint32_t i = 0; i < active; ++i)
++        if ((uint32_t)line[i] - 32u > 94u)
++            return 0;
++    for (uint32_t i = active; i < cap; ++i)
++        if (line[i])
++            return 0;
++    return 1;
++}
++
+ /* 1 = the bytes are a whole record the keyboard may store. Anything else
+  * (empty lines, a clipped line, a picture of the wrong size) is refused. */
+ static int boot_payload_ok(const uint8_t *p, uint32_t n)
+ {
+-    uint32_t i, n0, n1, kind, flags, w, h;
++    uint32_t n0, n1, kind, flags, w, h;
+     if (!p || n < BOOT_PAY_FIXED || n > BOOT_REC_MAX)
+         return 0;
+     kind = p[0];
+@@ -121,31 +133,15 @@ static int boot_payload_ok(const uint8_t *p, uint32_t n)
+     w = boot_u16(p + 40);
+     h = boot_u16(p + 42);
+     if (kind == BOOT_KIND_FACTORY) {
+-        if (flags || n0 || n1 || w || h || n != BOOT_PAY_FIXED)
++        if ((flags | n0 | n1 | w | h) || n != BOOT_PAY_FIXED)
+             return 0;
+-        for (i = 4; i < 37u; i++)
+-            if (p[i])
+-                return 0;
+-        return 1;
+-    }
+-    if (kind != BOOT_KIND_CUSTOM || (flags & ~BOOT_F_PIC))
+-        return 0;
+-    if (n0 < 1u || n0 > BOOT_LINE0_MAX || n1 < 1u || n1 > BOOT_LINE1_MAX)
++    } else if (kind != BOOT_KIND_CUSTOM || (flags & ~BOOT_F_PIC) ||
++               n0 - 1u >= BOOT_LINE0_MAX || n1 - 1u >= BOOT_LINE1_MAX) {
+         return 0;
+-    for (i = 0; i < BOOT_LINE0_MAX; i++) {
+-        if (i < n0) {
+-            if (p[4u + i] < 32u || p[4u + i] > 126u)
+-                return 0;
+-        } else if (p[4u + i])
+-            return 0;
+-    }
+-    for (i = 0; i < BOOT_LINE1_MAX; i++) {
+-        if (i < n1) {
+-            if (p[16u + i] < 32u || p[16u + i] > 126u)
+-                return 0;
+-        } else if (p[16u + i])
+-            return 0;
+     }
++    if (!boot_line_ok(p + 4, n0, BOOT_LINE0_MAX) ||
++        !boot_line_ok(p + 16, n1, BOOT_LINE1_MAX))
++        return 0;
+     if (flags & BOOT_F_PIC)
+         return w == BOOT_PIC_W && h == BOOT_PIC_H && n == BOOT_PAY_FIXED + BOOT_PIC_BYTES;
+     return !w && !h && n == BOOT_PAY_FIXED;
+@@ -156,6 +152,17 @@ static int boot_pix(const uint8_t *bits, uint32_t x, uint32_t y)
+     return (bits[y * BOOT_PIC_STRIDE + (x >> 3)] >> (7u - (x & 7u))) & 1;
+ }
+ 
++/* Common preflight for mapped and staged readers. */
++static __attribute__((noinline)) uint32_t boot_header_length(const uint8_t *h)
++{
++    if (boot_u32(h) != BOOT_MAGIC || boot_u16(h + 4) != BOOT_VERSION ||
++        boot_u32(h + 24) || boot_u32(h + 28) ||
++        boot_crc(h, 20) != boot_u32(h + 20))
++        return 0;
++    uint32_t len = boot_u32(h + 12);
++    return len >= BOOT_PAY_FIXED && len <= BOOT_REC_MAX ? len : 0u;
++}
++
+ /* 1 valid, 0 not a boot record, -1 the read failed (caller must not erase). */
+ static int boot_copy_state(boot_io_t *io, uint32_t sec, uint32_t *seq_out)
+ {
+@@ -163,14 +170,8 @@ static int boot_copy_state(boot_io_t *io, uint32_t sec, uint32_t *seq_out)
+     uint32_t len, c, off, n;
+     if (io->read(io->ctx, sec, h, BOOT_HDR))
+         return -1;
+-    if (boot_u32(h) != BOOT_MAGIC || boot_u16(h + 4) != BOOT_VERSION)
+-        return 0;
+-    if (boot_u32(h + 24) || boot_u32(h + 28))
+-        return 0;
+-    if (boot_crc(h, 20) != boot_u32(h + 20))
+-        return 0;
+-    len = boot_u32(h + 12);
+-    if (len < BOOT_PAY_FIXED || len > BOOT_REC_MAX)
++    len = boot_header_length(h);
++    if (!len)
+         return 0;
+     c = 0xFFFFFFFFu;
+     for (off = 0; off < len;) {
+@@ -374,14 +375,7 @@ static void boot_lines(const uint8_t *pay, char *a, char *b)
+ static int boot_image_state(const uint8_t *sec, uint32_t *seq_out)
+ {
+     uint32_t len;
+-    if (!sec || boot_u32(sec) != BOOT_MAGIC || boot_u16(sec + 4) != BOOT_VERSION)
+-        return 0;
+-    if (boot_u32(sec + 24) || boot_u32(sec + 28))
+-        return 0;
+-    if (boot_crc(sec, 20) != boot_u32(sec + 20))
+-        return 0;
+-    len = boot_u32(sec + 12);
+-    if (len < BOOT_PAY_FIXED || len > BOOT_REC_MAX)
++    if (!sec || !(len = boot_header_length(sec)))
+         return 0;
+     if (boot_crc(sec + BOOT_PAY_OFF, len) != boot_u32(sec + 16))
+         return 0;
+diff --git a/firmware/src/app/chicago_bpmdly.h b/firmware/src/app/chicago_bpmdly.h
+index d517fa9..28b30d0 100644
+--- a/firmware/src/app/chicago_bpmdly.h
++++ b/firmware/src/app/chicago_bpmdly.h
+@@ -43,15 +43,17 @@ static inline int16_t chi_bpmdly_q15(float x)
+ }
+ 
+ /* Same beat grid as fxbus DlTime 0..12. */
++#include "../dsp/fx_beat_table.h"
+ static inline float chi_bpmdly_beats(uint8_t div)
+ {
+-    static const float beats[13] = {
+-        0.125f, 1.0f / 6.0f, 0.25f, 1.0f / 3.0f, 0.375f, 0.5f, 2.0f / 3.0f,
+-        0.75f,  1.0f,        4.0f / 3.0f, 1.5f,  2.0f,  3.0f
+-    };
+     if (div > 12)
+         div = 12;
++#ifdef __PI32V2__
++    return x0x_fx_beats[div];
++#else
++    static const float beats[13] = X0X_FX_BEATS_VALUES;
+     return beats[div];
++#endif
+ }
+ 
+ static inline void chi_bpmdly_set_bpm(chi_bpmdly_t *d, uint8_t e1, uint8_t e2, float sr, float bpm)
+diff --git a/firmware/src/app/editor.c b/firmware/src/app/editor.c
+index 19456a7..980d327 100644
+--- a/firmware/src/app/editor.c
++++ b/firmware/src/app/editor.c
+@@ -52,6 +52,12 @@ static void smk_inlog_reply(uint32_t arg);   /* main_fm1.c */
+ static uint32_t ed_reboot_at;                /* fm1_ms + 1 when a restart was asked for (0: none) */
+ #define ED_READ_MAX 224u                     /* X0X: SMP_READ's bytes a frame (the break page draws the slots) */
+ 
++/* Use one body for cold editor-control operations. */
++#if defined(__clang__)
++#define ED_COLD __attribute__((minsize, noinline))
++#else
++#define ED_COLD
++#endif
+ static uint8_t ed_out[732];                  /* ED_INLOG with 64 entries: 732 B (tests/diag_size_test.py) */
+ static uint32_t ed_n;
+ 
+@@ -64,11 +70,20 @@ static void ed_begin(uint32_t cmd)
+     ed_out[4] = (uint8_t)cmd;
+     ed_n = 5;
+ }
+-static void ed_b(uint32_t v)
++static __attribute__((noinline)) void ed_b(uint32_t v)
+ {
+     if (ed_n < sizeof ed_out - 1u)
+         ed_out[ed_n++] = (uint8_t)(v & 0x7Fu);
+ }
++static __attribute__((noinline)) void ed_word(uint32_t v, unsigned digits)
++{
++    while (digits--) {
++        ed_b(v);
++        v >>= 7;
++    }
++}
++#define ed_w21(v) ed_word((v), 3u)
++
+ static void ed_str(const char *s, uint32_t max)
+ {
+     uint32_t i;
+@@ -130,7 +145,7 @@ static void ed_put7(const uint8_t *src, uint32_t n)
+     }
+ }
+ /* Offset is 21 bits; count is in byte pairs. Invalid offsets send no reply. */
+-static int ed_read_area(const uint8_t *base, uint32_t size, const uint8_t *a)
++static int ED_COLD ed_read_area(const uint8_t *base, uint32_t size, const uint8_t *a)
+ {
+     uint32_t off = (uint32_t)a[0] | (uint32_t)a[1] << 7 | (uint32_t)a[2] << 14;
+     uint32_t count = a[3] > ED_READ_MAX / 2u ? ED_READ_MAX : a[3] * 2u;
+@@ -138,9 +153,7 @@ static int ed_read_area(const uint8_t *base, uint32_t size, const uint8_t *a)
+         return 0;
+     if (count > size - off)
+         count = size - off;
+-    ed_b(off);
+-    ed_b(off >> 7);
+-    ed_b(off >> 14);
++    ed_w21(off);
+     ed_put7(base + off, count);
+     return 1;
+ }
+@@ -218,7 +231,6 @@ static uint32_t ed_u21(const uint8_t *a)
+ {
+     return (uint32_t)a[0] | (uint32_t)a[1] << 7 | (uint32_t)a[2] << 14;
+ }
+-static void ed_w21(uint32_t v) { ed_b(v); ed_b(v >> 7); ed_b(v >> 14); }
+ static uint8_t *ed_project_byte(uint32_t off)
+ {
+     return off < PROJECT_FILE_HDR ? &ed_project.header[off] : (uint8_t *)&project_stage + off - PROJECT_FILE_HDR;
+@@ -247,7 +259,7 @@ static uint32_t ed_project_rc(int rc)
+ {
+     return rc == 0 ? 0u : rc == UI_PROJECT_BUSY ? 2u : rc == -4 ? 4u : rc == -7 ? 6u : rc == -10 ? 9u : 5u;
+ }
+-static void ed_project_handle(const uint8_t *a, uint32_t na)
++static void ED_COLD ed_project_handle(const uint8_t *a, uint32_t na)
+ {
+     uint32_t op, rc = 0, off = 0, n = 0, i;
+     if (!na)
+@@ -397,7 +409,7 @@ static int ed_silence_erase4k(uint32_t off, uint32_t *took)
+ }
+ #if SMP_SEC0_BACKUP
+ /* Erase 4 KiB at dst and program from src through ed_smp_buf (backup and restore). */
+-static int ed_smp_copy_4k(uint32_t dst, const uint8_t *src)
++static int ED_COLD ed_smp_copy_4k(uint32_t dst, const uint8_t *src)
+ {
+     uint32_t i;
+     if (ed_silence_erase4k(dst, 0))
+@@ -479,7 +491,7 @@ static int ed_smp_begin(uint32_t k)
+     smp_write_next[k] = SMP_USER_DATA;
+     return 0;
+ }
+-static int ed_smp_erase(uint32_t k, uint32_t all)
++static int ED_COLD ed_smp_erase(uint32_t k, uint32_t all)
+ {
+     uint32_t i;
+     int rc = 0;
+@@ -534,7 +546,7 @@ static int ed_smp_erase_for_write(uint32_t k, uint32_t off, uint32_t *took)
+     ed_smp_clear_backup(k);                           /* sec0-only shadow would lie after this */
+     return 0;
+ }
+-static int ed_smp_end(uint32_t k, const uint8_t *a, uint32_t na)
++static int ED_COLD ed_smp_end(uint32_t k, const uint8_t *a, uint32_t na)
+ {
+     const smp_user_hdr_t *h = smp_hdr(ed_smp_buf);
+     uint32_t n = ed_unpack_exact(a, na, ed_smp_buf, ED_SMP_BUF_SIZE);
+@@ -594,13 +606,8 @@ static uint32_t ed_u35(const uint8_t *a)
+ {
+     return (uint32_t)a[0] | (uint32_t)a[1] << 7 | (uint32_t)a[2] << 14 | (uint32_t)a[3] << 21 | (uint32_t)a[4] << 28;
+ }
+-static void ed_w35(uint32_t v)
+-{
+-    uint32_t k;
+-    for (k = 0; k < 5u; k++)
+-        ed_b(v >> (7u * k));
+-}
+-static int ed_debug(uint32_t cmd, const uint8_t *a, uint32_t na)
++#define ed_w35(v) ed_word((v), 5u)
++static int ED_COLD ed_debug(uint32_t cmd, const uint8_t *a, uint32_t na)
+ {
+     uint32_t addr, i;
+ #if X0X_DEBUG > 1                                     /* the clock work's timing loop: level 2 (room) */
+@@ -687,7 +694,7 @@ static void boot_finish(int rc)
+         store_stage_unlock();
+     ed_b((uint32_t)rc);
+ }
+-static void ed_boot(uint32_t cmd, const uint8_t *a, uint32_t na)
++static void ED_COLD ed_boot(uint32_t cmd, const uint8_t *a, uint32_t na)
+ {
+     int rc;
+     if (cmd == ED_BOOT_INFO) {
+@@ -724,9 +731,7 @@ static void ed_boot(uint32_t cmd, const uint8_t *a, uint32_t na)
+         if (n > len - off)
+             n = len - off;
+         ed_b(0);
+-        ed_b(off);
+-        ed_b(off >> 7);
+-        ed_b(off >> 14);
++        ed_w21(off);
+         ed_put7(sec + BOOT_PAY_OFF + off, n);
+         return;
+     }
+@@ -768,9 +773,7 @@ static void ed_boot(uint32_t cmd, const uint8_t *a, uint32_t na)
+             off = (uint32_t)a[0] | (uint32_t)a[1] << 7 | (uint32_t)a[2] << 14;
+         n = na >= 3u ? ed_unpack_exact(a + 3, na - 3u, ed_smp_buf, 256u) : 0u;
+         rc = boot_write(&bst, off, n ? ed_smp_buf : 0, n, fm1_ms);
+-        ed_b(off);
+-        ed_b(off >> 7);
+-        ed_b(off >> 14);
++        ed_w21(off);
+         boot_finish(rc);
+         return;
+     }
+@@ -803,7 +806,7 @@ static int ed_install_busy(void)
+  * rc: 0 ok, 1 format, 2 busy, 3 stale/consumed, 4 changed, 5 exhausted.
+  * Return true only for a consumed, valid COMMIT; caller must also enqueue its
+  * entire ACK successfully before publishing the main-loop request. */
+-static int ed_install_handle(const uint8_t *a, uint32_t na)
++static int ED_COLD ed_install_handle(const uint8_t *a, uint32_t na)
+ {
+     uint32_t op = na ? a[0] : 0, k, ticket = 0, rc = 0, any = 0;
+     int same, start = 0;
+@@ -846,7 +849,7 @@ static int ed_install_handle(const uint8_t *a, uint32_t na)
+     return start;
+ }
+ 
+-static void ed_handle(const uint8_t *f, uint32_t n)
++static void ED_COLD ed_handle(const uint8_t *f, uint32_t n)
+ {
+     uint32_t cmd = f[3], i;
+     const uint8_t *a = f + 4;
+@@ -1011,9 +1014,7 @@ static void ed_handle(const uint8_t *f, uint32_t n)
+             }
+         }
+         ed_b(a[0]);
+-        ed_b(off);
+-        ed_b(off >> 7);
+-        ed_b(off >> 14);
++        ed_w21(off);
+         ed_b(rc);
+         break;
+     }
+diff --git a/firmware/src/app/engine.c b/firmware/src/app/engine.c
+index 4146b67..0f445be 100644
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -414,9 +414,7 @@ int engine_live_key(int voice,uint32_t generation,int token,int pitch,int veloci
+     uint32_t flags=plat_cq_lock();
+     if(live_key_owner[voice].blocked){plat_cq_unlock(flags);return 0;}
+     unsigned w=live_key_w,next=(w+1u)%LIVE_KEY_Q;
+-    if(next==live_key_r) {
+-        live_key_cancel|=(uint8_t)(1u<<voice);plat_cq_unlock(flags);return 0;
+-    }
++    if(next==live_key_r) {plat_cq_unlock(flags);return 0;}
+     live_key_q[w].generation=generation;
+     live_key_q[w].word=(uint32_t)voice|((uint32_t)token<<1)|((uint32_t)pitch<<7)|
+         ((uint32_t)velocity<<14)|((uint32_t)!!accent<<21)|((uint32_t)!!slide<<22);
+@@ -676,7 +674,7 @@ static int cq_replace(uint32_t i, uint32_t w, uint32_t word)
+     }
+ }
+ 
+-__attribute__((noinline)) static void cq_put(uint32_t type, uint32_t a, uint32_t b, uint32_t c)
++__attribute__((noinline)) static int cq_put(uint32_t type, uint32_t a, uint32_t b, uint32_t c)
+ {
+     uint32_t w = cq_w;
+     uint32_t word = (type << 28) | ((a & 0xFFu) << 20) | ((b & 0xFFu) << 12) | (c & 0xFFFu);
+@@ -688,29 +686,30 @@ retry:
+          * press is rare but must not displace an already-queued release. */
+         uint32_t i, keep = (type == C_BON) || (type == C_BOFF) || (type == C_BRK) || (type == C_DRUM) || (type == C_REC) || (type == C_BASE) || (type == C_MOD);
+         if (!keep)
+-            return;
++            return 0;
+         uint32_t r = cq_r;
+         for (i = r; i != w; i++) {
+             uint32_t t = cq[i % CQ] >> 28;
+             if (t < C_DRUM || t == C_DRUM) {
+-                if (cq_replace(i, w, word)) return;
++                if (cq_replace(i, w, word)) return 1;
+                 goto retry;
+             }
+         }
+         for (i = cq_r; i != w; i++) {
+             uint32_t tw = cq[i % CQ], t = tw >> 28, bb = (tw >> 12) & 0xFFu;
+             if (t != C_BOFF && !(t == C_BRK && bb == 0u)) {
+-                if (cq_replace(i, w, word)) return;
++                if (cq_replace(i, w, word)) return 1;
+                 goto retry;
+             }
+         }
+         if (cq_r != r) goto retry; /* consumer freed room during the scan */
+-        return;
++        return 0;
+     }
+     cq[w % CQ] = word;
+     cq_mark_fresh(w);
+     __asm__ volatile("" ::: "memory");
+     cq_w = w + 1;
++    return 1;
+ }
+ 
+ /* ------------------------------------------------------------ params --- */
+@@ -1111,13 +1110,12 @@ X0X_COLD void engine_request_notes_off(void)
+     notes_off_req = 1;
+     plat_cq_unlock(flags);
+ }
+-void engine_bass_off_note(int part, int note)
++int engine_bass_off_note_try(int part,int note)
+ {
+-    if (note <= 0)
+-        engine_bass_off(part);
+-    else
+-        cq_put(C_BOFF, (uint32_t)part, (uint32_t)(note & 127), 1u);
++    return cq_put(C_BOFF,(uint32_t)part,(uint32_t)(note>0?note&127:0),note>0);
+ }
++void engine_bass_off_note(int part,int note)
++{ (void)engine_bass_off_note_try(part,note); }
+ void engine_brk_live(int key, int down) { if (down && SEQ_PART_OFF(&seq, TRK_BRK)) return; cq_put(C_BRK, (uint32_t)key, (uint32_t)(down != 0), 0); }
+ 
+ /* Opt-in bounded trace: ordinary RAM, never the audio pool. No raw struct
+@@ -1537,7 +1535,7 @@ X0X_COLD void engine_motion_clear(int k)
+      * removed ramp after the restoration or interleave DSP program writes. */
+     if (k < 0 || k >= NLANE || !mot.lane) return;
+     lane_t *lane = &mot.lane[k];
+-    int restore = lane->used && lane->t != 0xfdu && lane->t != HELD_CHORD_TARGET;
++    int restore = lane->used && lane->t != 0xfdu && lane->t != HELD_CHORD_TARGET && !motion_parked_bass(lane->t);
+     int t = lane->t, v = lane->v, i = lane->i;
+     if (original_motion_performance(t, v, i)) restore = 0;
+     /* BREAK velocity is a sequencer byte, so remove it and restore its owner
+@@ -1624,23 +1622,12 @@ static void s_transport(void *ctx, int running)
+ {
+     (void)ctx;
+     if (running) return;
+-    /* Explicit firmware Stop policy: release existing notes, including pedal
+-     * holds, through the original all-off lifecycle. New input after this
+-     * event is accepted immediately; idle clocks and effect tails still run. */
+-    for (int v = 0; v < NBASS; ++v) {
+-        (void)original_runtime_all_off(&original_bass[v]);
+-        /* Stop retires sounding keys, not the Free Play UI context. Its
+-         * already accepted FIFO follows this transport boundary; changing
+-         * generation here would discard the first new press after Stop.
+-         * Modal/cancel boundaries still revoke generation separately. */
+-        live_key_owner[v].gate = live_key_owner[v].token = 0;
+-        live_key_owner[v].pitch = live_key_owner[v].arp = 0;
+-        __builtin_memset(original_key_pitch[v], 0, sizeof original_key_pitch[v]);
+-        original_seq_note[v] = -1;
+-        bass_held[v] = bass_held_count[v] = 0;
+-
++    /* Transport belongs only to the sequencer. Independent physical,
++     * external and pedal owners keep their gates and actual release edges. */
++    for(int v=0;v<NBASS;v++){
++        (void)original_runtime_release_source(&original_bass[v],ORIGINAL_INPUT_SEQUENCE);
++        original_seq_note[v]=-1;
+     }
+-    src_held[0] = src_held[1] = src_held[2] = 0;
+ }
+ #if BOARD_SMK37
+ #include "app/smk_apc40.h"
+@@ -1654,6 +1641,13 @@ void smk_ck_midi_stop(void);
+ __attribute__((weak)) void smk_ck_midi_stop(void) {}
+ #endif
+ 
++X0X_COLD int engine_physical_keys_pending(unsigned mask)
++{
++    if(live_key_r!=live_key_w || (live_key_cancel&mask) || cq_r!=cq_w)return 1;
++    for(int v=0;v<NBASS;v++)if((mask&(1u<<v)) &&
++        (live_key_owner[v].gate || (bass_held_src[v]==3 && bass_held_count[v])))return 1;
++    return 0;
++}
+ X0X_COLD int engine_project_notes(void)
+ {
+     uint32_t r = cq_r;
+@@ -2569,6 +2563,62 @@ static int body_wait(int core)
+ }
+ 
+ /* one job, render and mix; core 1: not timed by the cycle counter (core 0's) */
++/* 127 means B has not rendered. Reset before launching a stretch, used on core 0 only. */
++static int8_t eng_early_b;
++static uint32_t eng_early_b_cost;
++#if DNBOX_S1_LAZY_PEER && DNBOX_S1_WORK_SPLIT && X0X_S1C
++static int bass_b_claim_peer(void)
++{
++    if (eng_stage < 2u || eng_c1_next != JB_N || !eng_808_body || plat_cpu2_busy() != 0)
++        return 0;
++    if (plat_cpu2_wait() != 0)
++        return 0;
++    eng_c1_waited = 2;
++    return 1;
++}
++#endif
++static int bass_render_job(int bv, int core, unsigned n, float *bl, float *br)
++{
++        PROF_T(pb);
++        (void)original_runtime_prepare(&original_bass[bv], seq_tempo(&seq));
++        bass_adapt_pre(bv, (unsigned)n);
++#if DNBOX_S1_WORK_SPLIT && X0X_S1C
++        extern void s1c_split_enable(void *, unsigned);
++        int can_split = !core && original_bass[bv].kind==ORIGINAL_SOUND_SYNTHONE &&
++            plat_cpu2_busy()==0;
++        if(can_split && eng_c1_mask) {
++            /* Reuse the peer only after the previous whole job published all
++             * of its work, acknowledged its mailbox, and retired its stages. */
++            can_split=eng_c1_next==JB_N && eng_808_body && plat_cpu2_wait()==0;
++            if(can_split) eng_c1_waited=2;
++        }
++        if(can_split) s1c_split_enable(&original_workspace_b.s1_worker,sizeof original_workspace_b.s1_worker);
++#if DNBOX_S1_LAZY_PEER
++        /* A deferred B starts while the drum worker still owns the mailbox.
++         * Arm the later claim only on the map with no split 808 scratch. */
++        int lazy_split = !can_split && !core && bv == 1
++            && eng_c1_mask == ((1u << JB_909) | (1u << JB_808))
++            && original_runtime_s1_early_ok(&original_bass[1]);
++        if (lazy_split) {
++            extern void s1c_split_arm(void *, unsigned, int (*)(void));
++            s1c_split_arm(&original_workspace_b.s1_worker, sizeof original_workspace_b.s1_worker, bass_b_claim_peer);
++        }
++#endif
++#endif
++        int status = original_runtime_render(&original_bass[bv], bv ? &original_workspace_b : &original_workspace,
++                                             bl, br, n);
++#if DNBOX_S1_WORK_SPLIT && X0X_S1C
++#if DNBOX_S1_LAZY_PEER
++        if (lazy_split) s1c_split_enable(0,0);
++#endif
++        if(can_split) s1c_split_enable(0,0);
++#endif
++        bass_adapt_post(bv, bl, br, (unsigned)n);
++        if (!core)
++            PROF_ADD(2 + bv, pb);
++    return status;
++}
++
+ static int run_job(int j, int core)
+ {
+     uint32_t arg = eng_job_arg, n = arg & 0xFFu ? arg & 0xFFu : 256u, i;
+@@ -2644,14 +2694,13 @@ static int run_job(int j, int core)
+         float *bl = eng_bass_buf[2 * bv], *br = eng_bass_buf[2 * bv + 1];
+         float *bb[NBASS];
+         bb[bv] = bl; bb[1 - bv] = br;                     /* bass B renders right-left, as always */
+-        PROF_T(pb);
+-        (void)original_runtime_prepare(&original_bass[bv], seq_tempo(&seq));
+-        bass_adapt_pre(bv, (unsigned)n);
+-        int status = original_runtime_render(&original_bass[bv], bv ? &original_workspace_b : &original_workspace,
+-                                             bb[bv], bb[1-bv], n);
+-        bass_adapt_post(bv, bb[bv], bb[1-bv], (unsigned)n);
+-        if (!core)
+-            PROF_ADD(2 + bv, pb);
++        int status;
++        if (bv && !core && eng_early_b != 127) {
++            status = eng_early_b;
++            tk -= eng_early_b_cost;
++        } else {
++            status = bass_render_job(bv, core, (unsigned)n, bl, br);
++        }
+         bass_render_ok[bv] = (uint8_t)(status == ORIGINAL_RUNTIME_OK);   /* recorder: core 0, after */
+         if (status == ORIGINAL_RUNTIME_OK) {
+             /* One coherent request decision per sub-block. Once note ownership is
+@@ -2702,6 +2751,21 @@ static int run_job(int j, int core)
+             }
+             bfx_shape(p, bb[bv], bb[1-bv], 0, 0, 2, (int)n);
+         }
++        /* On the both-kits-on-peer map no 808 split can borrow workspace B.
++         * Advance the B renderer only while A is blocked. Keep A and B's
++         * output preparation, metering, and bus sums in their original order.
++         * Never start an early B that can call back into the sequencer. */
++#ifndef DNBOX_NO_B_OVERLAP
++        if (!bv && !core && eng_c1_mask == ((1u << JB_909) | (1u << JB_808))
++            && eng_stage < 2u && original_runtime_s1_early_ok(&original_bass[1])) {
++            uint32_t t_early = plat_ticks24();
++            eng_early_b = (int8_t)bass_render_job(1, 0, (unsigned)n, eng_bass_buf[2], eng_bass_buf[3]);
++            uint32_t b_cost = plat_ticks24() - t_early;
++            /* Exclude early B from A's cost; charge it once when B mixes. */
++            eng_early_b_cost = b_cost;
++            tk += b_cost;
++        }
++#endif
+         w0 = plat_ticks24();
+         if (stage_wait((uint32_t)(2 + bv), core))         /* A mixes after the 808, B after A */
+             return 0;
+@@ -2917,6 +2981,7 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
+     eng_stage = 0;
+     eng_c1_next = 0;
+     eng_c1_waited = 0;
++    eng_early_b = 127;
+     bass_render_ok[0] = bass_render_ok[1] = 0;
+     original_rec_cancel_cut();                        /* both basses' recorder state: here, before the jobs */
+     m = plan_pick(n);
+diff --git a/firmware/src/app/engine.h b/firmware/src/app/engine.h
+index f37f3c5..aec807f 100644
+--- a/firmware/src/app/engine.h
++++ b/firmware/src/app/engine.h
+@@ -259,6 +259,7 @@ void engine_render(int32_t *out_lr, uint32_t n);   /* ISR: n stereo frames, 24-b
+  * Releasing an aborted transaction preserves the sequencer and queued parameter commands. */
+ void engine_project_hold(int hold);
+ void engine_project_release(void);              /* end a transaction; discard MIDI received while held */
++int engine_physical_keys_pending(unsigned mask);
+ int engine_project_notes(void);                 /* held or queued notes: cannot begin a transfer */
+ void engine_project_flush(void);                /* held only: end old output notes and transport */
+ 
+@@ -303,6 +304,7 @@ void engine_bass_on_velocity(int part, int note, int accent, int slide, int velo
+ void engine_bass_record(int part, int note, int velocity, int flags); /* accepted live REC press, audio-owned */
+ void engine_bass_off(int part);
+ void engine_request_notes_off(void); /* all sounding notes off; transport keeps running */
++int engine_bass_off_note_try(int part,int note); /* false means retry this real key-up */
+ void engine_bass_off_note(int part, int note); /* Chicago arp: release one held pitch; 0 note = all */
+ void engine_brk_bend(int value); /* transient -8192..8191, +/-12 semitones */
+ #ifdef X0X_HOST
+diff --git a/firmware/src/app/engine_arp.inc b/firmware/src/app/engine_arp.inc
+index 61d554c..c3ce29c 100644
+--- a/firmware/src/app/engine_arp.inc
++++ b/firmware/src/app/engine_arp.inc
+@@ -72,6 +72,9 @@ static void arp_boundary(void)
+ {
+     for (unsigned v = 0; v < NBASS; ++v) {
+         if (!arp_pending_flag[v]) continue;
++        /* Applying a new mode calls Sequencer_reset. Do not repurpose the
++         * held physical chord before its genuine release. */
++        if(live_key_owner[v].gate || (bass_held_src[v]==3 && bass_held_count[v]))continue;
+         arp_pending_flag[v] = 0;
+         if (!arp_kind_ok(v)) continue;
+         engine_arp_cfg c = arp_pending[v];
+diff --git a/firmware/src/app/fittab.h b/firmware/src/app/fittab.h
+index 28bc94d..f6f722e 100644
+--- a/firmware/src/app/fittab.h
++++ b/firmware/src/app/fittab.h
+@@ -11,7 +11,7 @@
+ #ifndef X0X_FITTAB_H
+ #define X0X_FITTAB_H
+ #include <stdint.h>
+-#include "../crc32_nibble.h"
++#include "asset_blob.h"
+ 
+ #define FITTAB_MAGIC    0x31425446u             /* "FTB1" */
+ #define FITTAB_HDR      16u
+@@ -25,25 +25,12 @@ _Static_assert(FL_FITTAB_MAGIC == FITTAB_MAGIC && FL_FITTAB_HDR == FITTAB_HDR,
+ _Static_assert(FITTAB_LEN == FITTAB_BYTES, "FITTAB_LEN is 694 programs x 2 B");
+ #endif
+ 
+-static uint32_t fittab_rd32(const uint8_t *p)
+-{
+-    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+-}
+-
+ /* Pointer to the want_len-byte blob at p + FITTAB_HDR when the header is valid and matches
+  * want_len / want_id; otherwise NULL (absent: erased, damaged, or a different build). The
+  * caller falls back. Read only at program load, never on the audio path. */
+ static const uint8_t *fittab_blob(const uint8_t *p, uint32_t room, uint32_t want_len, uint32_t want_id)
+ {
+-    uint32_t len;
+-    if (p == 0 || room < FITTAB_HDR || fittab_rd32(p) != FITTAB_MAGIC)
+-        return 0;
+-    len = fittab_rd32(p + 4);
+-    if (len != want_len || len > room - FITTAB_HDR || fittab_rd32(p + 12) != want_id)
+-        return 0;
+-    if (x0x_crc32(p + FITTAB_HDR, len) != fittab_rd32(p + 8) || fittab_rd32(p + 8) != want_id)
+-        return 0;
+-    return p + FITTAB_HDR;
++    return asset_blob_valid(p, room, FITTAB_MAGIC, want_len, want_id) ? p + FITTAB_HDR : 0;
+ }
+ 
+ #if defined(FITTAB_LEN) && defined(FL_XIP) && BOARD_SMK37

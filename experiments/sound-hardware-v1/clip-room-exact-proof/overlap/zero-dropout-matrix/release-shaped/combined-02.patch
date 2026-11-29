@@ -1,0 +1,953 @@
+diff --git a/firmware/src/app/main_fm1.c b/firmware/src/app/main_fm1.c
+index 7ce4cf8..783c042 100644
+--- a/firmware/src/app/main_fm1.c
++++ b/firmware/src/app/main_fm1.c
+@@ -627,6 +627,115 @@ uint8_t smk_clip_wait(void)
+ {
+     return (uint8_t)(!apc_link_host && !ck_page_on());
+ }
++#if X0X_UI_SMALL_CANVAS
++/* Main-area global logical coordinates; physical store holds one 69-row band. */
++void cv_window(uint32_t w, uint32_t logical_h, uint32_t y0, uint32_t rows, uint16_t bg);
++void cv_commit_main_band(unsigned band);
++#define SMK_CLIP_BAND_ROWS 69u
++typedef struct {
++    uint32_t keys[2];
++    uint8_t pg, value[9];
++    uint16_t black;
++} ck_page_scene;
++static void ck_page_snapshot(ck_page_scene *scene);
++static void ck_page_draw(const ck_page_scene *scene, unsigned band);
++typedef struct {
++    uint8_t cols, rows, origin_col, origin_row, view, has_clips;
++    uint16_t white, black, dim;
++    uint8_t velocity[SMK_APC40_CLIP_COUNT];
++    uint8_t queued[SMK_APC40_CLIP_COUNT / 8];
++    uint8_t view_bits[SMK_APC40_CLIP_COUNT / 8];
++} smk_clip_lcd_scene;
++static void smk_clip_grid_band(const smk_clip_lcd_scene *s, const smk_apc40_lcd_map_t *m, unsigned band)
++{
++    int32_t p = m->pitch, gap = p >= 24 ? 3 : 2;
++    int32_t y0 = (int32_t)(band * SMK_CLIP_BAND_ROWS);
++    for (uint8_t row = 0; row < m->nrows; ++row) {
++        /* Absolute logical y, including cards that cross the physical seam. */
++        int32_t y = m->y0 + (int32_t)smk_apc40_lcd_screen_row(m, (uint8_t)(m->row0 + row)) * p;
++        if (y + p <= y0 || y >= y0 + (int32_t)SMK_CLIP_BAND_ROWS)
++            continue;
++        for (uint8_t col = 0; col < m->ncols; ++col) {
++            int32_t x = m->x0 + (int32_t)col * p, q = p / 4;
++            unsigned n = (m->row0 + row) * SMK_APC40_SOURCE_COLS + m->col0 + col;
++            unsigned bit = 1u << (n & 7u);
++            uint8_t v = s->velocity[n];
++            if (s->view_bits[n >> 3] & bit) cv_rect(x, y, p, p, s->white);
++            cv_rect(x + gap, y + gap, p - 2 * gap, p - 2 * gap, s->black);
++            if (v)
++                cv_rect(x + gap + 1, y + gap + 1, p - 2 * gap - 2, p - 2 * gap - 2, smk_clip_lcd565(v));
++            else
++                cv_rect(x + p / 2 - 2, y + p / 2 - 2, 4, 4, s->dim);
++            if (s->queued[n >> 3] & bit)
++                cv_rect(x + p / 2 - q / 2, y + p / 2 - q / 2, q, q, s->white);
++        }
++    }
++}
++uint8_t smk_clip_lcd_draw(uint32_t w, uint32_t h)
++{
++    static uint32_t last_ms, last_sig;
++    uint32_t now = fm1_ms;
++    if (h != 2u * SMK_CLIP_BAND_ROWS)
++        return 0u;
++    if (ck_page_on()) {
++        if (now - last_ms < SMK_CLIP_LCD_MIN_MS)
++            return 0u;
++        ck_page_scene scene;
++        ck_page_snapshot(&scene);
++        last_ms = now;
++        was_on = 0u;
++        for (unsigned band = 0; band < 2u; ++band) {
++            cv_window(w, h, band * SMK_CLIP_BAND_ROWS, SMK_CLIP_BAND_ROWS, scene.black);
++            ck_page_draw(&scene, band);
++            cv_commit_main_band(band);
++        }
++        return 1u;
++    }
++    if (was_on && now - last_ms < SMK_CLIP_LCD_MIN_MS)
++        return 0u;
++    smk_clip_lcd_scene scene = {.white=C_WHITE,.black=C_BLACK,.dim=C_DIM};
++    /* Capture all IRQ/BLE-mutated fields at once, restoring IRQ before any
++     * signature, layout, rendering, DMA, or existing LCD input service. */
++    uint32_t irq = irq_save();
++    scene.cols = apc_cols;
++    scene.rows = apc_rows;
++    scene.origin_col = apc_origin_col;
++    scene.origin_row = apc_origin_row;
++    scene.view = apc_view;
++    scene.has_clips = apc_view_has_clips;
++    for (unsigned n = 0; n < SMK_APC40_CLIP_COUNT; ++n) {
++        scene.velocity[n] = apc_led_velocity[n];
++        scene.queued[n >> 3] |= (uint8_t)((!!(apc_cell_flags[n] & SMK_APC40_CELL_QUEUED)) << (n & 7u));
++    }
++    irq_restore(irq);
++    for (uint8_t pad = 0; pad < SMK_APC40_PAD_COUNT; ++pad) {
++        uint8_t n = smk_apc40_note_for_pad_view(scene.cols, scene.rows, scene.origin_col,
++                                               scene.origin_row, scene.view, pad);
++        if (n < SMK_APC40_CLIP_COUNT)
++            scene.view_bits[n >> 3] |= (uint8_t)(1u << (n & 7u));
++    }
++    uint32_t sig = 2166136261u;
++    for (unsigned n = 0; n < SMK_APC40_CLIP_COUNT; ++n) {
++        sig = (sig ^ scene.velocity[n]) * 16777619u;
++        sig = (sig ^ ((scene.queued[n >> 3] >> (n & 7u) & 1u) ? SMK_APC40_CELL_QUEUED : 0u)) * 16777619u;
++    }
++    for (unsigned n = 0; n < SMK_APC40_CLIP_COUNT; ++n)
++        sig = (sig ^ (scene.view_bits[n >> 3] >> (n & 7u) & 1u)) * 16777619u;
++    sig = (sig ^ ((uint32_t)scene.cols | (uint32_t)scene.rows << 8 | (uint32_t)scene.origin_col << 16 |
++                  (uint32_t)scene.origin_row << 24)) * 16777619u;
++    sig = (sig ^ scene.has_clips) * 16777619u;
++    if (was_on && sig == last_sig && now - last_ms < 1000u)
++        return 0u;
++    was_on = 1u;
++    last_sig = sig;
++    last_ms = now;
++    const smk_apc40_lcd_map_t m = smk_apc40_lcd_map(scene.cols, scene.rows, scene.origin_col, scene.origin_row,
++                                                    scene.has_clips, (uint16_t)w, (uint16_t)h);
++    for (unsigned band = 0; band < 2u; ++band) {
++        cv_window(w, h, band * SMK_CLIP_BAND_ROWS, SMK_CLIP_BAND_ROWS, scene.black);
++        smk_clip_grid_band(&scene, &m, band);
++        cv_commit_main_band(band);
++#else
+ static void ck_page_draw(void);
+ uint8_t smk_clip_lcd_draw(uint32_t w, uint32_t h)
+ {
+@@ -692,6 +801,7 @@ uint8_t smk_clip_lcd_draw(uint32_t w, uint32_t h)
+                 if (apc_cell_flags[n] & SMK_APC40_CELL_QUEUED)
+                     cv_rect(x + p / 2 - q / 2, y + p / 2 - q / 2, q, q, C_WHITE);
+             }
++#endif
+     }
+     return 1u;
+ }
+@@ -1804,7 +1914,11 @@ CK_FN static int32_t ck_key_x(uint32_t k, int32_t x0, int32_t ww)
+     return x0 + (int32_t)(k / 12u * 7u + CK_WI[k % 12u]) * ww + (int32_t)CK_BLK(k) * (ww - ww * 3 / 10);
+ }
+ /* a keyboard of n keys from key 0 (C), the white keys ww wide and h high, key k in col[k] */
++#if X0X_UI_SMALL_CANVAS
++CK_FN static void ck_kbd(int32_t x0, int32_t y, int32_t ww, int32_t h, uint32_t n, const uint16_t *col, uint16_t black)
++#else
+ CK_FN static void ck_kbd(int32_t x0, int32_t y, int32_t ww, int32_t h, uint32_t n, const uint16_t *col)
++#endif
+ {
+     uint32_t k, pass;
+     for (pass = 0; pass < 2u; pass++)
+@@ -1813,7 +1927,11 @@ CK_FN static void ck_kbd(int32_t x0, int32_t y, int32_t ww, int32_t h, uint32_t
+             if (CK_BLK(k) != pass)
+                 continue;
+             if (pass) {
++#if X0X_UI_SMALL_CANVAS
++                cv_rect(x - 1, y, bw + 2, h * 3 / 5 + 1, black);
++#else
+                 cv_rect(x - 1, y, bw + 2, h * 3 / 5 + 1, C_BLACK);
++#endif
+                 cv_rect(x, y, bw, h * 3 / 5, col[k]);
+             } else {
+                 cv_rect(x, y, ww - 1, h, col[k]);
+@@ -1874,7 +1992,11 @@ uint8_t smk_ck_panel(uint32_t *last, uint32_t force)
+     for (i = 0; i < 12u; i++)                               /* one octave: the scale, the notes that sound */
+         col[i] = snd >> i & 1u ? C_AMB : ck_in(m, i) ? (CK_BLK(i) ? RGB(140, 140, 140) : RGB(220, 220, 220))
+                                                     : (CK_BLK(i) ? RGB(30, 30, 30) : RGB(70, 70, 70));
++#if X0X_UI_SMALL_CANVAS
++    ck_kbd(4, 23, 15, 36, 12u, col, C_BLACK);
++#else
+     ck_kbd(4, 23, 15, 36, 12u, col);
++#endif
+     cv_rect(ck_key_x(sp->ck_root, 4, 15) + 2, 23 + (CK_BLK(sp->ck_root) ? 15 : 31), 5, 3, CK_MODE_C[0]);
+     q = put_s(put_s(put_s(t, ck_nm(CK_ROOT_N, sp->ck_root)), " "), ck_nm(CK_SCALE_N, sp->ck_scale));
+     if (sp->ck_snap)
+@@ -1907,6 +2029,42 @@ uint8_t smk_ck_panel(uint32_t *last, uint32_t force)
+     return 1u;
+ }
+ /* The stage settings and a plain keybed. The keybed plays MIDI; its colours do not encode field values. */
++#if X0X_UI_SMALL_CANVAS
++static void ck_page_snapshot(ck_page_scene *scene)
++{
++    /* Only main-loop service mutates these fields. No such service runs
++     * here; all nine field values and the keybed are frozen before SPI. */
++    scene->pg = ck.pg;
++    scene->black = C_BLACK;
++    scene->keys[0] = ck.keys[0];
++    scene->keys[1] = ck.keys[1];
++    unsigned pg = (scene->pg & 3u) - 1u, count = pg == 2u ? 9u : 4u;
++    for (unsigned n = 0; n < count; ++n)
++        scene->value[n] = (uint8_t)ck_get(CK_PAGE_FIELDS[pg][n]);
++}
++static void ck_page_draw(const ck_page_scene *scene, unsigned band)
++{
++    uint32_t pg = (scene->pg & 3u) - 1u;
++    uint16_t c = CK_MODE_C[pg];
++    if (band == 0u) {
++        char t[12];
++        uint32_t count = pg == 2u ? 9u : 4u;
++        for (uint32_t n = 0; n < count; ++n) {
++            uint32_t f = CK_PAGE_FIELDS[pg][n];
++            int32_t fx = 4 + (int32_t)(n / 5u) * 120, fy = 2 + (int32_t)(n % 5u) * 12;
++            const char *nm = ck_nm(CK_FLD_N, f);
++            if (f == (uint32_t)scene->pg >> 4)
++                rbox(fx - 2, fy, 116, 12, 3, dim(c, 4));
++            cv_text(fx, vc(&FONT_T, fy, 12), &FONT_T, nm, C_GRAY);
++            cv_text(fx + 44, vc(&FONT_XS, fy, 12), &FONT_XS, ck_val_txt(f, scene->value[n], t), C_WHITE);
++        }
++    } else {
++        uint16_t col[CK_NKEY];
++        for (uint32_t k = 0; k < CK_NKEY; ++k)
++            col[k] = CK_BIT(scene->keys, k) ? c : CK_BLK(k) ? RGB(25, 25, 25) : RGB(60, 60, 60);
++        ck_kbd(10, 76, 10, 46, CK_NKEY, col, scene->black);
++    }
++#else
+ static void ck_page_draw(void)
+ {
+     CK_BASE;
+@@ -1926,6 +2084,7 @@ static void ck_page_draw(void)
+     for (k = 0; k < CK_NKEY; k++)
+         col[k] = CK_BIT(cp->keys, k) ? c : CK_BLK(k) ? RGB(25, 25, 25) : RGB(60, 60, 60);
+     ck_kbd(10, 76, 10, 46, CK_NKEY, col);
++#endif
+ }
+ /* every main loop pass (also between frames, for the arp timing) */
+ CK_FN void smk_ck_poll(void)
+diff --git a/firmware/src/app/original_presets.inc b/firmware/src/app/original_presets.inc
+index 964553c..13d0b3a 100644
+--- a/firmware/src/app/original_presets.inc
++++ b/firmware/src/app/original_presets.inc
+@@ -140,12 +140,6 @@ int engine_s1_patch_set(unsigned voice, uint32_t revision, unsigned factory_id,
+ }
+ #endif
+ 
+-static int bass_has_locks(int voice)
+-{
+-    if (mot.lane) for (int k = 0; k < NLANE; ++k)
+-        if (mot.lane[k].used && mot.lane[k].t == T_303 && mot.lane[k].v == voice) return 1;
+-    return 0;
+-}
+ static void bass_tag_set(sound_t *sound, int voice, int bank, int preset, int edited)
+ {
+     bass_sound_info_t info = {{original_sound_engine_id((unsigned)bank), ORIGINAL_SOUND_SCHEMA,
+@@ -348,7 +342,14 @@ static void note_lock_stop(void)
+ /* ISR, every sequenced bass onset (s_bon), before the key. */
+ static void bass_onset(int v)
+ {
+-    if (bass_gate_pat[v] < NPAT && !bass_edit_depth) bass_preset_boundary_voice(v);
++    if (bass_gate_pat[v] < NPAT && !bass_edit_depth) {
++        uint32_t before=bass_applied[v];
++        bass_preset_boundary_voice(v);
++        if (mot_on && before!=bass_applied[v] && original_bass[v].status==ORIGINAL_RUNTIME_OK) {
++            int part=PART_303A+v, step=eng_step[part];
++            motion_bank_step(&mot,T_303,v,part,seq.ppat[part],step,seq_next_step(&seq,part,step));
++        }
++    }
+ #if X0X_BASS_NOTE_SOUND
+     note_lock_onset(v);
+ #endif
+@@ -411,9 +412,9 @@ int engine_bass_preset_pending(int v)
+     if (!bass_request_snapshot(v, &request)) return 6;
+     if (!(request.token & 0x80000000u) || request.token == bass_applied[v]) return 0;
+     if (!plat_midi_passed(request.midi) || (int32_t)(cq_r - request.cq) < 0) return 5;
+-    if (bass_has_locks(v)) return 4;
+     if (bass_wheel_mask & (1u << v)) return 3;
+-    if (original_runtime_owned(&original_bass[v]) || original_quiet_samples[v] < 512u) return 2;
++    if (live_key_owner[v].gate || (bass_held_src[v]==3 && bass_held_count[v]) || original_runtime_owned(&original_bass[v]) || original_quiet_samples[v] < 512u)
++        return 2;
+     return 1;
+ }
+ X0X_COLD int engine_bass_requested_bank(int v)
+@@ -438,10 +439,10 @@ X0X_COLD int engine_bass_base_ready(unsigned mask, const bass_base_state_t *targ
+         memcpy(cell, target->cell[v], sizeof cell);
+         if (bass_tagged_cell_validate(cell, &tag, &bank)) return -5;
+         if (!engine_bass_bank_available(v, bank)) return -2;
+-        if (bass_has_locks(v)) return -4;
+         /* Typed history restore retains its existing admission contract. Only
+          * factory requests own the measured fade/quiescence transition. */
+-        if ((bass_wheel_mask & (1u << v)) || original_runtime_active(&original_bass[v])) return 2;
++        if ((bass_wheel_mask & (1u << v)) || live_key_owner[v].gate ||
++            original_runtime_active(&original_bass[v])) return 2;
+     }
+     return cq_r != cq_w || live_key_r != live_key_w || live_key_cancel ||
+         !plat_midi_passed(plat_midi_mark()) ? 2 : 0;
+@@ -451,7 +452,8 @@ X0X_COLD void engine_bass_base_restore(unsigned mask)
+     for (int v = 0; v < NBASS; ++v) if (mask & (1u << v)) {
+         engine_bass_cancel_preset(v);
+         live_key_context_retire(v, 0);
+-        (void)bass_restore_part(mot_base_snd, v);
++        if (bass_restore_part(mot_base_snd, v)==ORIGINAL_RUNTIME_OK)
++            motion_bank_change(&mot,T_303,v,original_bass[v].kind,original_bass[v].kind);
+         for (int i = 0; i < MX_NPARAMS; ++i) apply_base(T_MIX, PART_303A + v, i);
+     }
+ }
+@@ -460,7 +462,6 @@ X0X_COLD int engine_bass_select_preset_at(int v, int bank, int preset, sound_t *
+     if ((unsigned)v >= NBASS || !sound || sound != mot_base_snd ||
+         (unsigned)preset >= original_sound_factories((unsigned)bank)) return -1;
+     if (!engine_bass_bank_available(v, bank)) return -2;
+-    if (bass_has_locks(v)) return -4;
+     bass_gate_pat[v] = (uint8_t)((unsigned)pat < NPAT ? pat : 0xFF);
+     __asm__ volatile("" ::: "memory");
+     uint32_t token = 0x80000000u | ((++bass_request_serial & BASS_REQ_SERIAL_MASK) << BASS_REQ_SERIAL_SHIFT) |
+@@ -488,6 +489,7 @@ static void bass_preset_boundary_voice(int v)
+         int bank = (int)((token >> BASS_REQ_PRESET_BITS) & 3u), preset = (int)(token & BASS_REQ_PRESET_MASK);
+         uint8_t next[32];
+         if (!engine_bass_bank_available(v, bank) || !original_sound_init(next, bank, preset)) return;
++        unsigned old_bank=original_bass[v].kind;
+         live_key_context_retire(v, 1);
+         if (original_runtime_retire(&original_bass[v]) != ORIGINAL_RUNTIME_OK) {
+             bass_applied[v] = token;
+@@ -501,6 +503,10 @@ static void bass_preset_boundary_voice(int v)
+             bass_applied[v] = token;
+             return;
+         }
++        motion_bank_change(&mot,T_303,v,old_bank,original_bass[v].kind);
++#if X0X_BASS_NOTE_SOUND
++        note_lock_applied[v]=0;
++#endif
+         original_switch_gain[v] = 512u; original_quiet_samples[v] = 0;
+         sound_t *sound = (sound_t *)mot_base_snd;
+         __builtin_memcpy(sound->v[T_303][v], next, sizeof next);
+diff --git a/firmware/src/app/original_runtime.c b/firmware/src/app/original_runtime.c
+index 08b051d..422f64e 100644
+--- a/firmware/src/app/original_runtime.c
++++ b/firmware/src/app/original_runtime.c
+@@ -686,6 +686,17 @@ int original_runtime_active(const original_runtime_part *p)
+ }
+ 
+ static int render_backend(original_runtime_part *, original_runtime_workspace *, float *, float *, unsigned);
++int original_runtime_s1_early_ok(const original_runtime_part *p)
++{
++    if (p->kind != ORIGINAL_SOUND_SYNTHONE || p->status != ORIGINAL_RUNTIME_OK || p->stale_timers)
++        return 0;
++#if X0X_ARP_ENGINE
++    if (arp_engaged(p) || p->arp.seq.sequencerLastNotesCount)
++        return 0;
++#endif
++    return 1;
++}
++
+ int original_runtime_render(original_runtime_part *p, original_runtime_workspace *w,
+     float *left, float *right, unsigned frames)
+ {
+diff --git a/firmware/src/app/original_runtime.h b/firmware/src/app/original_runtime.h
+index e52ea4a..05873d2 100644
+--- a/firmware/src/app/original_runtime.h
++++ b/firmware/src/app/original_runtime.h
+@@ -51,10 +51,17 @@ typedef struct {
+     int8_t status;
+ } original_runtime_part;
+ typedef union {
++#if X0X_S1C && DNBOX_S1_WORK_SPLIT
++    s1c_split s1_worker;    /* shared XPOOL on native; only used after mailbox ownership retires */
++#endif
+     float metal[4][256]; /* split 808 render, before the owning bass uses this space */
+     struct { uint32_t left[256], right[256]; int16_t converted[2][256], scratch[4][256]; } chicago;
+     struct { uint32_t left[256], right[256]; int32_t dry[2][256]; int16_t scratch[2][256]; } miami;
+ } original_runtime_workspace;
++#if X0X_S1C && DNBOX_S1_WORK_SPLIT && !defined(X0X_HOST)
++_Static_assert(sizeof(original_runtime_workspace)==5120u,"worker cannot increase the shared workspace");
++#endif
++
+ 
+ /* Cold/adoption operations use the explicit seven-type Chicago selection
+  * policy. Its owner remains caller-owned at a stable address. Missing resources
+@@ -99,6 +106,7 @@ int original_runtime_arp_config(original_runtime_part *, const engine_arp_cfg *)
+ void original_runtime_arp_clock(original_runtime_part *, uint64_t pos_q8, uint32_t beat_q8, int start);
+ int original_runtime_arp_view(const original_runtime_part *, unsigned *step, uint32_t *frames);
+ #endif
++int original_runtime_s1_early_ok(const original_runtime_part *p);
+ int original_runtime_render(original_runtime_part *, original_runtime_workspace *,
+     float *left, float *right, unsigned frames);
+ 
+diff --git a/firmware/src/app/plat.h b/firmware/src/app/plat.h
+index b57f273..3c0ed37 100644
+--- a/firmware/src/app/plat.h
++++ b/firmware/src/app/plat.h
+@@ -50,9 +50,13 @@ static inline int plat_division_pad(unsigned owner) { (void)owner; return -1; }
+ #else
+ int plat_division_pad(unsigned owner);
+ #endif
+-/* Outer physical events retain their publication epoch and strike pitch.
++/* Outer (or all physical REC) events retain their publication epoch and strike pitch.
+  * Snapshot/cutoff includes the complete physical bitmap under an IRQ guard. */
+ typedef struct { uint32_t generation, word; } plat_outer_event_t;
++enum { PLAT_PHYS_OFF, PLAT_PHYS_OUTER, PLAT_PHYS_REC, PLAT_PHYS_RELEASE };
++#if BOARD_SMK37 && (!defined(X0X_HOST) || defined(X0X_REC_KEY_TEST))
++uint32_t plat_record_pad_keys(void); /* pad aliases only, not physical keybed */
++#endif
+ #define PLAT_OUTER_PACK(key, vel, pitch) \
+     ((uint32_t)(key) | ((uint32_t)(vel) << 7) | ((uint32_t)(pitch) << 14))
+ #define PLAT_OUTER_KEY(word) ((uint32_t)(word) & 127u)
+@@ -60,12 +64,12 @@ typedef struct { uint32_t generation, word; } plat_outer_event_t;
+ #define PLAT_OUTER_PITCH(word) ((uint32_t)(word) >> 14)
+ #if defined(X0X_HOST) && !defined(X0X_LIVE_KEY_TEST)
+ static inline uint64_t plat_physical_keys(void) { return (uint64_t)plat_keys()<<5; }
+-static inline int plat_outer_keys(plat_outer_event_t *events,uint64_t *keys,int *overflow,
++static inline int plat_outer_keys(plat_outer_event_t *events,uint64_t *keys,uint64_t *released,int *overflow,
+                                   uint32_t epoch,int enabled,int octave,int publish)
+-{ (void)events;(void)epoch;(void)enabled;(void)octave;(void)publish;*keys=plat_physical_keys();*overflow=0;return 0; }
++{ (void)events;(void)epoch;(void)enabled;(void)octave;(void)publish;*keys=plat_physical_keys();*released=0;*overflow=0;return 0; }
+ #else
+ uint64_t plat_physical_keys(void);
+-int plat_outer_keys(plat_outer_event_t *events,uint64_t *keys,int *overflow,
++int plat_outer_keys(plat_outer_event_t *events,uint64_t *keys,uint64_t *released,int *overflow,
+                     uint32_t epoch,int enabled,int octave,int publish);
+ #endif
+ uint8_t plat_key_velocity(int key);    /* last strike, 1..127; 100 without velocity sensing */
+diff --git a/firmware/src/app/plat_fm1.c b/firmware/src/app/plat_fm1.c
+index 0f81a4d..7fee1e5 100644
+--- a/firmware/src/app/plat_fm1.c
++++ b/firmware/src/app/plat_fm1.c
+@@ -61,6 +61,12 @@ int plat_division_pad(unsigned owner)
+ }
+ #endif
+ 
++#if BOARD_SMK37
++uint32_t plat_record_pad_keys(void)
++{
++    return fm1_in.pnotes & ((1u << NKEYS) - 1u);
++}
++#endif
+ uint64_t plat_physical_keys(void)
+ {
+ #if BOARD_SMK37
+@@ -69,13 +75,14 @@ uint64_t plat_physical_keys(void)
+     return (uint64_t)plat_keys()<<5;
+ #endif
+ }
+-int plat_outer_keys(plat_outer_event_t *events, uint64_t *keys, int *overflow,
++int plat_outer_keys(plat_outer_event_t *events, uint64_t *keys, uint64_t *released, int *overflow,
+                     uint32_t epoch, int enabled, int octave, int publish)
+ {
+     int n = 0;
+ #if BOARD_SMK37
+     uint32_t flags = irq_save();
+     *keys = fm1_in.keys;
++    *released=smk_extq_released;smk_extq_released=0;
+     *overflow = smk_extq_overflow;
+     if (publish || *overflow)
+         smk_extq_r = smk_extq_w;
+@@ -87,7 +94,7 @@ int plat_outer_keys(plat_outer_event_t *events, uint64_t *keys, int *overflow,
+     smk_extq_overflow = 0;
+     if (publish) {
+         smk_ext_epoch = epoch;
+-        smk_ext_enabled = (uint8_t)!!enabled;
++        smk_ext_enabled = (uint8_t)enabled;
+         smk_ext_oct = (int8_t)octave;
+     }
+     irq_restore(flags);
+@@ -98,6 +105,7 @@ int plat_outer_keys(plat_outer_event_t *events, uint64_t *keys, int *overflow,
+     (void)octave;
+     (void)publish;
+     *keys = plat_physical_keys();
++    *released=0;
+     *overflow = 0;
+ #endif
+     return n;
+diff --git a/firmware/src/app/project.c b/firmware/src/app/project.c
+index 5cb352c..29dd06e 100644
+--- a/firmware/src/app/project.c
++++ b/firmware/src/app/project.c
+@@ -26,17 +26,35 @@ project_t project_stage X0X_POOL;
+ #define PROJ_STREAM 13u                 /* compact Chicago schema2; current raw patterns/arrangement */
+ #define PROJ_STREAM_14 14u              /* 13 + per-pattern bass presets (pattern_t.rsv[0..1]) and note locks */
+ #define PROJ_STREAM_CHORD 15u /* same byte layout, sparse held-key chord metadata */
+-static int stream_known(uint32_t format) { return format == PROJ_STREAM || format == PROJ_STREAM_14 || format == PROJ_STREAM_CHORD; }
++/* Size the explicit storage and import/export control paths, not live I/O. */
++#if defined(__clang__)
++#define PROJECT_COLD __attribute__((minsize, noinline))
++#else
++#define PROJECT_COLD
++#endif
++
++#define PROJ_STREAM_BASS_MOTION 16u /* parked bass automation is tagged by engine */
++static int stream_known(uint32_t format)
++{
++    return format >= PROJ_STREAM && format <=
++        (X0X_BASS_TAGGED_SOUND?PROJ_STREAM_BASS_MOTION:PROJ_STREAM_CHORD);
++}
+ /* Revision 14 only when the project uses what 13 cannot hold, so a project without
+  * pattern presets or note locks stays byte-identical and loads on 0.0.24.x. */
+ static uint32_t stream_format_of(const project_t *pr)
+ {
+     for(int k=0;k<NLANE;k++)
+-        if(pr->arr.lane[k].used && pr->arr.lane[k].t==HELD_CHORD_TARGET)return PROJ_STREAM_CHORD;
++        if(pr->arr.lane[k].used && motion_parked_bass(pr->arr.lane[k].t))return PROJ_STREAM_BASS_MOTION;
++    int note_lock = 0;
++    for (int k = 0; k < NLANE; k++) {
++        const lane_t *l = &pr->arr.lane[k];
++        if (!l->used) continue;
++        if (l->t == HELD_CHORD_TARGET) return PROJ_STREAM_CHORD;
++        note_lock |= l->t == 0xfdu;
++    }
++    if (note_lock) return PROJ_STREAM_14;
+     for (int p = 0; p < NPAT; p++)
+         if (pr->pat[p].rsv[0] | pr->pat[p].rsv[1]) return PROJ_STREAM_14;
+-    for (int k = 0; k < NLANE; k++)
+-        if (pr->arr.lane[k].used && pr->arr.lane[k].t == 0xfdu) return PROJ_STREAM_14;
+     return PROJ_STREAM;
+ }
+ /* Revision 13 never stored these bytes: they load as 0 (no pattern preset). */
+@@ -52,14 +70,24 @@ static const uint8_t STREAM_OBJ[] = {OBJ_PAT0, OBJ_PAT1, OBJ_SONG, OBJ_MOTION};
+ #define STREAM_HDR 16u                  /* in the first object: format, raw length, raw CRC, packed length */
+ #define STREAM_CAP (NSTREAM * (PLAT_STORE_MAX - 4u) - (STREAM_HDR - 4u))
+ #define RAW_OFF __builtin_offsetof(project_t, pat)
++#define TUPLE_OFF __builtin_offsetof(project_t, sound)
++#define TUPLE_LEN (sizeof(project_t) - TUPLE_OFF)
+ #define RAW_LEN (sizeof(project_t) - RAW_OFF)   /* the patterns and the arrangement, contiguous */
+-typedef char raw_fits[(RAW_LEN < 0xFFFFu) ? 1 : -1];
++typedef char raw_fits[(RAW_LEN < 0xFFFFu && TUPLE_LEN < 0xFFFFu) ? 1 : -1];
++_Static_assert(TUPLE_OFF + sizeof(sound_t) == RAW_OFF, "tuple sound and patterns contiguous");
++static uint32_t stream_offset(uint32_t format)
++{return format==PROJ_STREAM_BASS_MOTION?TUPLE_OFF:RAW_OFF;}
++static uint32_t stream_raw_len(uint32_t format)
++{return format==PROJ_STREAM_BASS_MOTION?TUPLE_LEN:RAW_LEN;}
+ typedef char raw_contiguous[(__builtin_offsetof(project_t, arr) == RAW_OFF + sizeof proj.pat) ? 1 : -1];
+ 
+ static void arrange_defaults(project_t *pr);
+ static int project_validate_for(const project_t *pr);
+-/* 1: unsupported, 2: damaged. Both retain flash until validated staged adoption. */
++/* 1: unsupported, 2: damaged, 3: recovered complete read-only tuple.
++ * Retain on-flash data until explicit validated import/reset. */
+ static uint8_t project_incompatible;
++static uint8_t stream_tuple_authority; /* once observed/published 16, never rewrite legacy sound */
++static uint8_t stream_read_recovered, stream_stage_recovered;
+ static uint8_t stream_previous; /* per-object older-copy selection during recovery */
+ static uint8_t device_bt_pending;       /* independent of UI dirty/autosave and project reset/load */
+ static uint8_t settings_read_failed;    /* defaults must not replace unread stored settings */
+@@ -173,6 +201,7 @@ static int read_settings_payload(void)
+ }
+ 
+ /* Exact size only; an older settings object is unsupported (-9). */
++PROJECT_COLD
+ static int load_settings(settings_t *dst)
+ {
+     int n = read_settings_payload();
+@@ -224,6 +253,7 @@ void project_device_bt_set(int on)
+     }
+ }
+ int project_device_bt_pending(void) { return device_bt_pending; }
++PROJECT_COLD
+ int project_device_bt_save(void)
+ {
+     int n, rc;
+@@ -318,29 +348,34 @@ static int st_put(void *ctx, const uint8_t *p, uint32_t n)
+ }
+ 
+ /* Check capacity before any project object is changed, including settings and sound. */
+-static int measure_project(const project_t *pr, uint32_t *length)
++static int measure_for_format(const project_t *pr, uint32_t *length, uint32_t format)
+ {
+-    const uint8_t *raw = (const uint8_t *)pr + RAW_OFF;
+-    st_out_t o = {1, 0, 0, 0, 0, PROJ_STREAM};
++    const uint8_t *raw = (const uint8_t *)pr + stream_offset(format);
++    st_out_t o = {1, 0, 0, 0, 0, format};
+     lz_sink_t sink = {st_put, &o};
+-    if (lz_compress(raw, RAW_LEN, &sink))
++    if (lz_compress(raw, stream_raw_len(format), &sink))
+         return -7;
+     *length = o.total;
+     return 0;
+ }
+ 
+-static int save_stream(void)
++static int measure_project(const project_t *pr, uint32_t *length)
++{return measure_for_format(pr,length,stream_format_of(pr));}
++
++PROJECT_COLD
++static int save_stream(uint32_t format)
+ {
+-    const uint8_t *raw = (const uint8_t *)&proj + RAW_OFF;
+-    uint32_t crc = crc32_of(raw, RAW_LEN);
+-    st_out_t o = {0, 0, 0, 0, 0, stream_format_of(&proj)};
++    const uint8_t *raw = (const uint8_t *)&proj + stream_offset(format);
++    const uint32_t len=stream_raw_len(format);
++    uint32_t crc = crc32_of(raw, len);
++    st_out_t o = {0, 0, 0, 0, 0, format};
+     lz_sink_t sink = {st_put, &o};
+     o.fill = STREAM_HDR;
+     put32(io_buf, o.format);
+-    put32(io_buf + 4, RAW_LEN);
++    put32(io_buf + 4, len);
+     put32(io_buf + 8, crc);
+     put32(io_buf + 12, packed_len);
+-    if (lz_compress(raw, RAW_LEN, &sink) || o.err || st_flush(&o))
++    if (lz_compress(raw, len, &sink) || o.err || st_flush(&o))
+         return -3;
+     while (o.k < NSTREAM)                             /* the objects past the stream: empty */
+         if (st_flush(&o))
+@@ -356,6 +391,7 @@ typedef struct {
+     uint8_t unsupported; /* a consumed segment must retain its format classification */
+ } st_in_t;
+ 
++PROJECT_COLD
+ static int load_stream_object(int k)
+ {
+     return plat_store_load(STREAM_OBJ[k] |
+@@ -393,6 +429,19 @@ static int st_get(void *ctx)
+ 
+ /* No frozen snapshot layout is reinterpreted as ordinary motion or endpoints.
+  * Streams 1/2/3 never assigned the upper flags nibble. */
++/* Note-lock identity omits the parameter; held-chord identity includes it. */
++static __attribute__((noinline)) int project_lane_duplicate(const lane_t *lanes, int k, int match_parameter)
++{
++    const lane_t *l = &lanes[k];
++    for (int j = 0; j < k; ++j) {
++        const lane_t *a = &lanes[j];
++        if (a->used && a->t == l->t && a->pat == l->pat && a->part == l->part &&
++            a->v == l->v && (!match_parameter || a->i == l->i))
++            return 1;
++    }
++    return 0;
++}
++
+ static int stream_parts_ok(const pattern_t *pat,const arrange_t *arr,uint32_t format)
+ {
+     int p, b, k;
+@@ -415,18 +464,16 @@ static int stream_parts_ok(const pattern_t *pat,const arrange_t *arr,uint32_t fo
+         const lane_t *l=&arr->lane[k];
+         if(!l->used)continue;
+         if(l->t==HELD_CHORD_TARGET) {
+-            if(format!=PROJ_STREAM_CHORD || !held_chord_lane_valid(l))return 0;
+-            for(int j=0;j<k;j++)if(arr->lane[j].used && arr->lane[j].t==l->t &&
+-                arr->lane[j].pat==l->pat && arr->lane[j].part==l->part &&
+-                arr->lane[j].v==l->v && arr->lane[j].i==l->i)return 0;
++            if(format<PROJ_STREAM_CHORD || !held_chord_lane_valid(l))return 0;
++            if (project_lane_duplicate(arr->lane, k, 1)) return 0;
+         }
++        if(motion_parked_bass(l->t) && format!=PROJ_STREAM_BASS_MOTION)return 0;
+         if(l->t==0xfeu)return 0; /* frozen historical contract remains unsupported */
+         if(l->t==0xfdu) {
+ #if X0X_BASS_NOTE_SOUND
+             /* A lock on a step that is no longer a note is kept and never plays. */
+-            if((format!=PROJ_STREAM_14 && format!=PROJ_STREAM_CHORD) || engine_bass_note_validate(l))return 0;
+-            for(int j=0;j<k;j++)if(arr->lane[j].used && arr->lane[j].t==l->t &&
+-                arr->lane[j].pat==l->pat && arr->lane[j].part==l->part && arr->lane[j].v==l->v)return 0;
++            if(format<PROJ_STREAM_14 || engine_bass_note_validate(l))return 0;
++            if (project_lane_duplicate(arr->lane, k, 0)) return 0;
+ #else
+             return 0;
+ #endif
+@@ -447,11 +494,12 @@ static void migrate_break_counts(project_t *pr, uint32_t format)
+ #endif
+ 
+ 
++PROJECT_COLD
+ static int load_stream(project_t *pr, int n, uint32_t format)
+ {
+-    uint8_t *raw = (uint8_t *)pr + RAW_OFF;
++    uint8_t *raw = (uint8_t *)pr + stream_offset(format);
+     uint32_t crc = get32(io_buf + 8), plen = get32(io_buf + 12);
+-    uint32_t raw_len = RAW_LEN;
++    uint32_t raw_len = stream_raw_len(format);
+     st_in_t s = {0, n, STREAM_HDR, plen, format, 0};
+     lz_src_t src = {st_get, &s};
+     if (n < (int)STREAM_HDR || get32(io_buf + 4) != raw_len || plen > STREAM_CAP)
+@@ -472,13 +520,27 @@ static int load_stream(project_t *pr, int n, uint32_t format)
+ #if !X0X_ORIGINAL_SYNTH
+     migrate_break_counts(pr, format);
+ #endif
+-    if (format != stream_format_of(pr))
++    if (format != PROJ_STREAM_BASS_MOTION && format != stream_format_of(pr))
+         for (int k = 0; k < NSTREAM; k++) stored_known[STREAM_OBJ[k]] = 0;
+     packed_len = plen;
+     return 0;
+ }
+ 
+ 
++/* Validation binds the correct sound to each attempted candidate. The
++ * independent legacy sound is never consulted for a stream16 candidate. */
++static int read_stream_candidate(project_t *pr,int n,uint32_t format,int validate)
++{
++    if(format!=PROJ_STREAM_BASS_MOTION){
++        int rc=load_sound(&pr->sound);
++        if(rc)return rc;
++        n=load_stream_object(0); /* OBJ_SOUND used the single shared io_buf */
++        if(n<4)return n<0?n:-1;
++        if(get32(io_buf)!=format)return -9;
++    }
++    const int rc=load_stream(pr,n,format);
++    return rc||!validate?rc:project_validate_for(pr);
++}
+ static void patterns_defaults(project_t *pr)
+ {
+     int i;
+@@ -489,9 +551,11 @@ static void patterns_defaults(project_t *pr)
+ 
+ /* Objects are read into the candidate project; the original profile admits only
+  * a completely validated candidate and leaves safe defaults on every failure. */
++PROJECT_COLD
+ static int read_project(project_t *pr)
+ {
+     uint8_t device_bt = proj.set.bt;
++    stream_read_recovered=0;
+     project_defaults_for(pr, device_bt);
+     packed_len = 0;
+     settings_t set = pr->set;
+@@ -522,31 +586,34 @@ static int read_project(project_t *pr)
+             device_bt = (uint8_t)(1u | PROJ_BT_SMC_CENTRAL);
+ #endif
+     }
+-    rc = load_sound(&pr->sound);
+-    present |= rc != -1;
+-    transient |= rc == -2 || rc == -8;
+-    if (rc == -9) goto unsupported;
+-    if (rc) bad = 1;
+     stream_previous = 0;
+     int n = load_stream_object(0);
+     present |= n != -1;
+     transient |= n == -2 || n == -8;
+     if (n >= 0 && (n < 4 || !stream_known(get32(io_buf)))) goto unsupported;
+     if (n >= 4) {
+-        rc = load_stream(pr, n, get32(io_buf));
+-        if (rc == -9) goto unsupported;
+-        /* At most 16 A/B combinations, no second stream buffer. A cut can
+-         * leave only some newest objects changed (unchanged objects are not
+-         * written), so taking all older copies is not sufficient. */
++        const uint32_t newest=get32(io_buf);
++        if(newest==PROJ_STREAM_BASS_MOTION)stream_tuple_authority=1;
++        rc=read_stream_candidate(pr,n,newest,newest==PROJ_STREAM_BASS_MOTION);
++        if (rc == -9) goto unsupported; /* unknown latest feature or sound */
++        present |= rc != -1;
++        transient |= rc == -2 || rc == -8;
++        int saw_tuple=newest==PROJ_STREAM_BASS_MOTION;
++        /* At most 16 original combinations. A prior valid tuple is a
++         * recovery source, never permission to rewrite a newer/torn head. */
+         for (unsigned mask = 1; rc && mask < (1u << NSTREAM); ++mask) {
+             stream_previous = (uint8_t)mask;
+             n = load_stream_object(0);
+             if (n < (int)STREAM_HDR || !stream_known(get32(io_buf))) continue;
+-            rc = load_stream(pr, n, get32(io_buf));
+-            if (!rc) rc = project_validate_for(pr);
++            const uint32_t format=get32(io_buf);
++            if(format==PROJ_STREAM_BASS_MOTION)saw_tuple=stream_tuple_authority=1;
++            rc=read_stream_candidate(pr,n,format,1);
++            transient |= rc == -2 || rc == -8;
+         }
+-        if (!rc && stream_previous)
++        if (!rc && stream_previous) {
++            stream_read_recovered=(uint8_t)saw_tuple;
+             for (int k = 0; k < NSTREAM; ++k) stored_known[STREAM_OBJ[k]] = 0;
++        }
+         stream_previous = 0;
+         if (rc) {
+             patterns_defaults(pr);
+@@ -555,6 +622,10 @@ static int read_project(project_t *pr)
+         }
+     } else {
+         bad = 1;
++        rc=load_sound(&pr->sound);
++        present |= rc != -1;
++        transient |= rc == -2 || rc == -8;
++        if(rc==-9)goto unsupported;
+         /* PAT0 may itself be missing while later committed segments remain. */
+         for (int k = 1; k < NSTREAM; ++k)
+         {
+@@ -581,11 +652,12 @@ failed:
+ }
+ 
+ void project_defaults(void) { project_defaults_for(&proj, proj.set.bt); }
++PROJECT_COLD
+ int project_load(void)
+ {
+     project_incompatible = 0;
+     int rc = read_project(&proj);
+-    if (!rc) settings_load_failed = 0;
++    if (!rc) { settings_load_failed = 0; if(stream_read_recovered)project_incompatible=3; }
+     if (rc == -9
+ #if X0X_BASS_TAGGED_SOUND
+         || (!rc && engine_bass_sound_validate(&proj.sound))
+@@ -594,12 +666,13 @@ int project_load(void)
+     return rc;
+ }
+ int project_storage_unsupported(void) { return project_incompatible; }
+-void project_reset_stage(void) { project_defaults_for(&project_stage, proj.set.bt); }
++void project_reset_stage(void) { stream_stage_recovered=0; project_defaults_for(&project_stage, proj.set.bt); }
+ 
+ /* Validate indices before the UI, sequencer or DSP can see an imported project.
+  * Unused sound cells and motion lanes are opaque, just as they are in storage.
+  * Break slot indices are resolved against the companion's complete sample manifest:
+  * a slot may not exist here yet, because sample restoration follows this check. */
++PROJECT_COLD
+ static int project_validate_for(const project_t *p)
+ {
+     const settings_t *s = &p->set;
+@@ -610,9 +683,9 @@ static int project_validate_for(const project_t *p)
+     if(bass_status)return bass_status;
+ #endif
+     if (s->magic != PROJ_MAGIC || s->format != PROJ_FORMAT || s->stereo != PROJ_STEREO ||
+-        s->snd_rev != PROJ_SND_REV || s->palette > 5 || s->keyled > 2 || s->clk_out > 1 ||
+-        s->notes_out > 1 || s->bpm_x10 < 200 || s->bpm_x10 > 2750 || s->accent_q7 > 127 ||
+-        s->keysound > 1 || s->autosave_off > 1 || s->out_loud > 1 || s->usb_full > 1 ||
++        s->snd_rev != PROJ_SND_REV || s->palette > 5 || s->keyled > 2 ||
++        (uint32_t)s->bpm_x10 - 200u > 2550u || s->accent_q7 > 127 ||
++        (s->clk_out | s->notes_out | s->keysound | s->autosave_off | s->out_loud | s->usb_full) > 1 ||
+         (s->bt & 0xC0u) || !(s->bt & PROJ_BT_CLK_IN) || PROJ_CLK_SRC(s->bt) > SEQ_CLK_EXT ||
+         s->ck_ch < 2)
+         return -1;
+@@ -643,17 +716,17 @@ static int project_validate_for(const project_t *p)
+                 return -1;
+         }
+         for (b = 0; b < NKIT; b++)
+-            if (!pat->drum[b].len || pat->drum[b].len > NSTEPS || pat->drum[b].rate >= NRATES)
++            if ((uint32_t)pat->drum[b].len - 1u >= NSTEPS || pat->drum[b].rate >= NRATES)
+                 return -1;
+         for (b = 0; b < NBASS; b++) {
+             const bpart_t *bp = &pat->bass[b];
+             const tb3po_cfg_t *g = &bp->gen;
+-            if (!bp->len || bp->len > NSTEPS || bp->rate >= NRATES || bp->dir >= NDIRS || bp->transpose > 48 ||
+-                g->density > 100 || g->accent > 100 || g->slide > 100 || !g->oct_range || g->oct_range > 3 ||
++            if ((uint32_t)bp->len - 1u >= NSTEPS || bp->rate >= NRATES || bp->dir >= NDIRS || bp->transpose > 48 ||
++                g->density > 100 || g->accent > 100 || g->slide > 100 || (uint32_t)g->oct_range - 1u > 2u ||
+                 g->root > 11 || g->scale >= TB3PO_NSCALES || g->base_oct > 4 || g->mutate_bars > 16)
+                 return -1;
+             for (i = 0; i < NSTEPS; i++)
+-                if (bp->step[i].note > 127 || bp->step[i].velocity > 127 ||
++                if ((bp->step[i].note | bp->step[i].velocity) > 127 ||
+                     bstep_gate(&bp->step[i]) > G_TIE ||
+                     ((bp->step[i].flags >> BS_END_SHIFT) && bstep_gate(&bp->step[i]) == G_REST))
+                     return -1;
+@@ -683,18 +756,30 @@ static int project_validate_for(const project_t *p)
+ #if X0X_BASS_NOTE_SOUND
+         if(l->t==BASS_NOTE_TARGET) {
+             if(engine_bass_note_validate(l))return -1;
+-            for(int j=0;j<k;j++)if(p->arr.lane[j].used && p->arr.lane[j].t==l->t &&
+-                p->arr.lane[j].pat==l->pat && p->arr.lane[j].part==l->part && p->arr.lane[j].v==l->v)return -1;
++            if (project_lane_duplicate(p->arr.lane, k, 0)) return -1;
+             continue;
+         }
+ #endif
+         if(l->t==HELD_CHORD_TARGET) {
+             if(!held_chord_lane_valid(l))return -1;
+-            for(int j=0;j<k;j++)if(p->arr.lane[j].used && p->arr.lane[j].t==l->t &&
+-                p->arr.lane[j].pat==l->pat && p->arr.lane[j].part==l->part &&
+-                p->arr.lane[j].v==l->v && p->arr.lane[j].i==l->i)return -1;
++            if (project_lane_duplicate(p->arr.lane, k, 1)) return -1;
+             continue;
+         }
++#if X0X_BASS_TAGGED_SOUND
++        if (motion_parked_bass(l->t)) {
++            int kind = l->t - MOT_PARK_BASS;
++            if (l->v >= NBASS || l->part != PART_303A + l->v ||
++                kind == engine_bass_sound_bank(&p->sound,l->v)) return -1;
++            const x0x_param_t *desc = engine_bass_bank_param(kind,l->i);
++            if (!desc) return -1;
++            for (int j=0;j<k;j++) {
++                const lane_t *other=&p->arr.lane[j];
++                if (other->used && other->t==l->t && other->pat==l->pat &&
++                    other->part==l->part && other->v==l->v && other->i==l->i) return -1;
++            }
++            max = desc->max;
++        } else
++#endif
+         if (l->t == T_PROB) {
+             if ((l->v >> 4) != l->part || (l->v & 15) >= (l->part < NKIT ? NDRUM : 1) || l->i)
+                 return -1;
+@@ -735,16 +820,19 @@ static int project_validate_for(const project_t *p)
+ int project_validate_stage(void) { return project_validate_for(&project_stage); }
+ 
+ 
++PROJECT_COLD
+ int project_load_stage(void)
+ {
+     uint32_t live_length = packed_len;
+     int rc = read_project(&project_stage);
++    stream_stage_recovered=(uint8_t)(!rc && stream_read_recovered);
+     if (rc == -9) project_incompatible = 1;
+     packed_len = live_length;
+     rc=rc?rc:project_validate_stage();
+     return rc;
+ }
+ 
++PROJECT_COLD
+ void project_commit_stage(void)
+ {
+     /* Device roles belong to this keyboard; loading music must not change its
+@@ -752,7 +840,11 @@ void project_commit_stage(void)
+     project_stage.set.bt = (uint8_t)((project_stage.set.bt & ~PROJ_DEVICE_BT) | (proj.set.bt & PROJ_DEVICE_BT));
+     __builtin_memcpy(&proj, &project_stage, sizeof proj);
+     part_off_live = part_off_staged;
+-    project_incompatible = 0; /* explicitly validated import/reset is the recovery boundary */
++    /* Ordinary import/reset cannot turn a half-committed storage chain into
++     * a safe write base. Until an explicit transactional repair exists,
++     * keep a tuple-recovery fence even after an in-memory adoption. */
++    project_incompatible = (stream_stage_recovered || project_incompatible==3)?3:0;
++    stream_stage_recovered=0;
+     settings_load_failed = 0;
+     settings_read_failed = 0;
+     (void)measure_project(&proj, &packed_len);
+@@ -794,20 +886,22 @@ void project_file_header(uint8_t *h)
+ }
+ 
+ 
++PROJECT_COLD
+ int project_file_validate(const uint8_t *h)
+ {
++    const uint32_t format = get32(h + 20), part_off = get32(h + 28);
++    stream_stage_recovered=0; /* explicit validated import only, not loaded fallback */
+     if (get32(h) != 0x50583058u || get32(h + 4) != 1 || get32(h + 8) != sizeof project_stage ||
+-        !PROJ_FORMAT_OK(get32(h + 16)) ||
+-        !stream_known(get32(h + 20)) ||
+-        get32(h + 24) != PROJ_SND_REV || !PROJ_FILE_OFF_OK(get32(h + 28)))
++        !PROJ_FORMAT_OK(get32(h + 16)) || !stream_known(format) ||
++        get32(h + 24) != PROJ_SND_REV || !PROJ_FILE_OFF_OK(part_off))
+         return -1;
+     if (get32(h + 12) != crc32_of((const uint8_t *)&project_stage, sizeof project_stage))
+         return -4;
+-    if(!stream_layout_ok(&project_stage,get32(h+20)))return -9;
+-    stream_13_upgrade(&project_stage, get32(h+20));
+-    part_off_staged = (uint8_t)(get32(h + 28) & PROJ_PART_OFF_ALL);
++    if(!stream_layout_ok(&project_stage,format))return -9;
++    stream_13_upgrade(&project_stage, format);
++    part_off_staged = (uint8_t)(part_off & PROJ_PART_OFF_ALL);
+ #if !X0X_ORIGINAL_SYNTH
+-    migrate_break_counts(&project_stage, get32(h+20));
++    migrate_break_counts(&project_stage, format);
+ #endif
+     return project_validate_stage();
+ }
+@@ -845,11 +939,13 @@ static void capture_settings(settings_t *set, uint8_t *part_off)
+ 
+ void project_capture_stage(void)
+ {
++    stream_stage_recovered=0;
+     __builtin_memcpy(&project_stage, &proj, sizeof proj);
+     capture_settings(&project_stage.set, &part_off_staged);
+ }
+ 
+ /* 0 = saved and verified; -7 = the patterns, song and motion do not fit (nothing was written) */
++PROJECT_COLD
+ int project_save(void)
+ {
+ #if X0X_BASS_TAGGED_SOUND
+@@ -861,7 +957,8 @@ int project_save(void)
+ #elif X0X_BASS_PRESET_PREVIEW
+     if(engine_bass_preview_changed()) return -9; /* no untagged preview writes */
+ #endif
+-    if (project_incompatible || !stream_layout_ok(&proj, stream_format_of(&proj)))
++    const uint32_t format=stream_tuple_authority?PROJ_STREAM_BASS_MOTION:stream_format_of(&proj);
++    if (project_incompatible || !stream_layout_ok(&proj, format))
+         return -9; /* not one settings/sound/pattern object may be rewritten */
+     if (settings_read_failed || settings_load_failed) return -8; /* retry load before saving fallback defaults */
+ #ifndef X0X_HOST
+@@ -870,12 +967,16 @@ int project_save(void)
+         return -8;
+ #endif
+     capture_settings(&proj.set, &part_off_live);
+-    if (measure_project(&proj, &packed_len))
++    if (measure_for_format(&proj, &packed_len, format))
+         return -7;
+     if (save_settings(&proj.set, part_off_live))
+         return -1;
+-    if (save_obj(OBJ_SOUND, &proj.sound, sizeof proj.sound))
++    if(format==PROJ_STREAM_BASS_MOTION)
++        stream_tuple_authority=1; /* sticky even if interrupted or retagged */
++    else if(save_obj(OBJ_SOUND,&proj.sound,sizeof proj.sound))
+         return -2;
+-    return save_stream();
++    const int rc=save_stream(format);
++    if(rc && format==PROJ_STREAM_BASS_MOTION)project_incompatible=3;
++    return rc;
+ }
+ 

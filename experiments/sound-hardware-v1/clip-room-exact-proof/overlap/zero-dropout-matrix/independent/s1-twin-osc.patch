@@ -1,0 +1,27 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -439,8 +439,22 @@
+         }
+     }
+     int bl = P(BLE) > 0.0f;
+-    float o1 = morph(&v->ph[0], v->kf1, P(I1), bl, s->sr) * v->vamp * P(VOL1);
+-    float o2 = morph(&v->ph[1], v->kf2, P(I2), bl, s->sr) * v->vamp * P(VOL2);
++    /* Duplication can occur in INIT and any program with identical
++     * oscillator phase, exact control-rate pitch and morph position.
++     * Advance both phases and preserve the original gains and sum. */
++    const uint32_t ph0 = v->ph[0];
++    const float i1 = P(I1), i2 = P(I2);
++    const float a = morph(&v->ph[0], v->kf1, i1, bl, s->sr);
++    float b;
++    if (ph0 == v->ph[1] &&
++        (s1c_fb){.f=v->kf1}.u == (s1c_fb){.f=v->kf2}.u &&
++        (s1c_fb){.f=i1}.u == (s1c_fb){.f=i2}.u) {
++        v->ph[1] = v->ph[0];
++        b = a;
++    } else {
++        b = morph(&v->ph[1], v->kf2, i2, bl, s->sr);
++    }
++    float o1 = a * v->vamp * P(VOL1), o2 = b * v->vamp * P(VOL2);
+     float y = (1.0f - v->kbal) * o1 + v->kbal * o2;
+     float sub = sine_t(v->ph[2]);
+     v->ph[2] += ph_inc_bounded(v->kfs / s->sr);

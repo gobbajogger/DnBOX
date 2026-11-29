@@ -1,0 +1,2 @@
+PASS physical Pattern role never changes sound on ENGINE/PRESET row; K6 still changes presets
+PASS same-engine selection with empty and real lanes, per-engine switch and restore, sibling isolation, storage and unsafe downgrade refusal

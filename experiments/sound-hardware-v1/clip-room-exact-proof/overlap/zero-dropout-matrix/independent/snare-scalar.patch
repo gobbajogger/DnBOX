@@ -1,0 +1,67 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -822,33 +822,51 @@
+     d9_env_anchor(&v->noise_env);
+     const float ratio = v->tune > 1.0f ? v->tune2 / v->tune : 1.0f;
+     const float mix2 = v->osc2_mix, inv_mix = 1.0f / (1.0f + v->osc2_mix);
++    d9_env_t pitch = v->pitch;
++    d9_env_t amp_state = v->amp;
++    d9_env_t noise_env = v->noise_env;
++    uint32_t ph = v->ph;
++    uint32_t ph2 = v->ph2;
++    int noise_hold = v->noise_hold;
++    int noise_gated = v->noise_gated;
++    d9_biquad_t noise_lpf = v->noise_lpf;
++    d9_biquad_t noise_hpf = v->noise_hpf;
+     for (int i = 0; i < m; ++i) {
+-        const float f = d9_env_tick(&v->pitch);
+-        float amp = d9_env_tick(&v->amp);
++        const float f = d9_env_tick(&pitch);
++        float amp = d9_env_tick(&amp_state);
+         amp = d9_vca(amp);
+ 
+-        v->ph += d9_inc(f);
+-        v->ph2 += d9_inc(f * ratio);
+-        float o = d9_diode20_phase(v->ph);
+-        o += d9_diode20_phase(v->ph2) * mix2;
++        ph += d9_inc(f);
++        ph2 += d9_inc(f * ratio);
++        float o = d9_diode20_phase(ph);
++        o += d9_diode20_phase(ph2) * mix2;
+         o *= inv_mix;
+         float y = d9_shape_v(&v->shape, o, v->crush_st) * amp;
+ 
+-        if (v->snappy > 0.0f && !v->noise_gated) {
+-            if (v->noise_hold > 0 && --v->noise_hold == 0)
+-                d9_env_exp(&v->noise_env, 0.00001f,
++        if (v->snappy > 0.0f && !noise_gated) {
++            if (noise_hold > 0 && --noise_hold == 0)
++                d9_env_exp(&noise_env, 0.00001f,
+                            (v->noise_decay > 0.0f ? v->noise_decay : 120.0f) * 0.7f * 0.001f * D9_SR);
+-            float env = d9_env_tick(&v->noise_env);
+-            if (v->noise_hold <= 0) {
++            float env = d9_env_tick(&noise_env);
++            if (noise_hold <= 0) {
+                 env = d9_vca(env);
+                 if (env <= 0.0f)
+-                    v->noise_gated = 1;
++                    noise_gated = 1;
+             }
+-            y += d9_biquad_tick(&v->noise_lpf, d9_biquad_tick(&v->noise_hpf, nz[i])) * env * v->snappy
++            y += d9_biquad_tick(&noise_lpf, d9_biquad_tick(&noise_hpf, nz[i])) * env * v->snappy
+                * D9_SNAPPY_MIX;
+         }
+         bus->y[i] = y * v->out_gain;
+     }
++    v->pitch = pitch;
++    v->amp = amp_state;
++    v->noise_env = noise_env;
++    v->ph = ph;
++    v->ph2 = ph2;
++    v->noise_hold = noise_hold;
++    v->noise_gated = noise_gated;
++    v->noise_lpf = noise_lpf;
++    v->noise_hpf = noise_hpf;
+     d9_emit_block(bus, m);
+ }
+ 

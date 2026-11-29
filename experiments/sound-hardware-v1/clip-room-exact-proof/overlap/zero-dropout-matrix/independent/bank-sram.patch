@@ -1,0 +1,39 @@
+--- a/firmware/src/dsp/drum808.c
++++ b/firmware/src/dsp/drum808.c
+@@ -953,7 +953,7 @@
+     float p = (float)b->inc[i] * fm1;
+     return b->inc[i] + (uint32_t)(int32_t)(p + (p >= 0.0f ? 0.5f : -0.5f));
+ }
+-__attribute__((noinline)) static void bank_block(d8_bank_t *b, float *bus, float *pair, int m, int cb_on)
++__attribute__((noinline, section(".c1_text.d8_bank"))) static void bank_block(d8_bank_t *b, float *bus, float *pair, int m, int cb_on)
+ {
+     uint32_t dt[6];
+     int i, n;
+@@ -992,6 +992,9 @@
+     }
+ }
+ 
++/* SRAM is outside the native direct call relocation range. */
++static void (*volatile bank_block_call)(d8_bank_t *, float *, float *, int, int) = bank_block;
++
+ /* ---- metal envelope ---- */
+ static inline float menv_tick(d8_menv_t *e)
+ {
+@@ -2481,7 +2484,7 @@
+         /* the shared bank runs only while a metal voice of this call sounds */
+         if ((lanes & D8_LANES_METAL) &&
+             (cb_on || lane_on(d, L_CH) || lane_on(d, L_OH) || lane_on(d, L_CY))) {
+-            bank_block(&d->bank, bus, pair, m, cb_on);
++            bank_block_call(&d->bank, bus, pair, m, cb_on);
+         }
+         for (l = 0; l < L_NUM; l++) {
+             if (!(lanes & (1u << l)))
+@@ -2566,7 +2569,7 @@
+         int cb_on = lane_on(d, L_CB);
+         d8_pan_lanes(d, D8_LANES_METAL, m);
+         if (cb_on || lane_on(d, L_CH) || lane_on(d, L_OH) || lane_on(d, L_CY))
+-            bank_block(&d->bank, bus, pair, m, cb_on);
++            bank_block_call(&d->bank, bus, pair, m, cb_on);
+         for (l = L_CB; l <= L_CY; l++) {
+             d8_lane_t *ln = &d->lane[l];
+             int mm = m, got, k = l - L_CB;

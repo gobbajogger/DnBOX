@@ -1,0 +1,46 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -973,6 +973,10 @@
+     d9_emit_block(bus, m);
+ }
+ 
++#ifdef D9_CYMBAL_PROBE
++volatile unsigned d9_cymbal_linear_n, d9_cymbal_lut_n;
++#endif
++
+ /* Hats, ride, crash (render_sampler) */
+ static void d9_render_smp(d9_smp_t *s, const d9_bus_t *bus, int n)
+ {
+@@ -1011,11 +1015,32 @@
+         for (int i = 0; i < m; ++i) { D9_SMP_CORE; bus->y[i] = v; }
+     } else if (s->shape.type == 0) {
+         const float k = s->shape.k, g = s->shape.g;
++        /* The first LUT bin is exactly a straight line. For integer PCM the
++         * lerp remains in [-1,1]; the release envelope cannot grow while its
++         * multiplier is at most one, except its explicitly checked endpoint.
++         * Bound k*(sample*pre) in the same multiply order as the normal loop. */
++        const float emax = s->out.v > s->out.v1 ? s->out.v : s->out.v1;
++        if (s->out.v >= 0.0f && s->out.v1 >= 0.0f && s->out.r >= 0.0f &&
++            s->out.r <= 1.0f && k * (emax * pre) < 0.0078125f) {
++#ifdef D9_CYMBAL_PROBE
++            d9_cymbal_linear_n += m;
++#endif
++            for (int i = 0; i < m; ++i) {
++                D9_SMP_CORE;
++                const float u = k * (v * pre);
++                const float t = fm_fabsf(u) * 0x1.fffd56p-1f;
++                bus->y[i] = (u < 0.0f ? -t : t) * g;
++            }
++        } else {
++#ifdef D9_CYMBAL_PROBE
++            d9_cymbal_lut_n += m;
++#endif
+         for (int i = 0; i < m; ++i) {
+             D9_SMP_CORE;
+             v = d9_tanh_inline(k * (v * pre)) * g;
+             bus->y[i] = v;
+         }
++        }
+     } else {
+         for (int i = 0; i < m; ++i) {
+             D9_SMP_CORE;

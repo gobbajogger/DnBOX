@@ -1,0 +1,51 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -974,6 +974,12 @@
+     int split_live=0;
+     if (work && (n<16 || !split_eligible(s,c1,c2))) work=0;
+ #endif
++#if S1C_FAST && S1C_CSM && S1C_NO_SEQ && !S1C_BUSFX
++    /* A span has immutable targets. Re-use the exact coefficients as
++     * long as their smoothed values retain the same binary32 bits. */
++    uint32_t dl_cut_bits=0, dl_dict_bits=0, hp_bits=0;
++    int dl_have=0;
++#endif
+     for (f = 0; f < n; f++) {
+ #if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
+ #if DNBOX_S1_LAZY_PEER
+@@ -1105,10 +1111,18 @@
+         if (P(FTYPE) == 0.0f) {
+ #if S1C_FAST
+             if ((f & 7) == 0) {
++#if S1C_CSM && S1C_NO_SEQ
++                union { float f; uint32_t u; } cut_key={.f=P(CUT)}, dict_key={.f=P(DICT)};
++                if (!dl_have || cut_key.u!=dl_cut_bits || dict_key.u!=dl_dict_bits) {
++                    dl_have=1; dl_cut_bits=cut_key.u; dl_dict_bits=dict_key.u;
++#endif
+                 float pv = clampf(log2f(P(CUT)), 10.0f, 14.4284f);
+                 float pc = 1.0f + (pv - 10.0f) * (1.0f / 4.4284f) * (P(DICT) - 1.0f);
+                 float x = clampf(P(CUT) * pc, 64.0f, 22050.0f) * (2.0f / s->sr);
+                 s->dl_fc = ladder_a(x > 1.0f ? 1.0f : x);     /* the ladder coefficient, not Hz */
++#if S1C_CSM && S1C_NO_SEQ
++                }
++#endif
+             }
+             dL = ladder(s->dlp[0], L, s->dl_fc, 0.0f); dR = ladder(s->dlp[1], R, s->dl_fc, 0.0f);
+ #else
+@@ -1282,8 +1296,16 @@
+         /* reverb: high-pass, pre-gain, input compressor, network, wet compressor */
+ #if S1C_FAST
+         if ((f & 7) == 0) {
++#if S1C_CSM && S1C_NO_SEQ
++            union { float f; uint32_t u; } hp_key={.f=P(RVHP)};
++            if (!f || hp_key.u!=hp_bits) {
++                hp_bits=hp_key.u;
++#endif
+             float cc = tanf(3.14159265f * P(RVHP) / s->sr), a1 = 1.0f / (1.0f + 1.41421356f * cc + cc * cc);
+             s->hpk[0] = a1; s->hpk[1] = 2.0f * (cc * cc - 1.0f) * a1; s->hpk[2] = (1.0f - 1.41421356f * cc + cc * cc) * a1;
++#if S1C_CSM && S1C_NO_SEQ
++            }
++#endif
+         }
+         float hl, hr;
+ #if DNBOX_S1_ROOM_MONO_INPUT && !S1C_BUSFX

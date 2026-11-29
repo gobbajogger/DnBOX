@@ -1,0 +1,87 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -708,8 +708,14 @@
+     S1C_RVA(RVB_L0) + S1C_RVA(RVB_L1) + S1C_RVA(RVB_L2), S1C_RVA_WORDS};
+ float s1c_rvb_fit[3] = {1.0f, 1.0f, 1.0f};   /* host tools: fit applied at s1c_init */
+ #define FITV(s) ((s)->rv.fit)
++#if S1C_RVB_NOMOD && S1C_RVB_DEC == 2 && RVB_DEPTH == 4
++#define ROOM_SAFE(sz) ((((sz) * 44100 / 48000) + RVB_DEPTH + 1 >= 16) && (S1C_RVA(sz) - ((sz) * 44100 / 48000) - RVB_DEPTH - 1 >= 16))
++_Static_assert(ROOM_SAFE(RVB_L0) && ROOM_SAFE(RVB_L1) && ROOM_SAFE(RVB_L2) && ROOM_SAFE(RVB_L3), "Room committed read crosses staging");
++#define rvb_compact(s, il, ir, ol, or_) ((s)->sr == 44100.0f ? s1u_rvb_run_fixed44100(&(s)->rv, (s)->t[RVFB], il, ir, ol, or_, 22050.0f) : s1u_rvb_run(&(s)->rv, (s)->t[RVFB], il, ir, ol, or_, (s)->sr / (float)S1C_RVB_DEC))
++#else
+ #define rvb_compact(s, il, ir, ol, or_) s1u_rvb_run(&(s)->rv, (s)->t[RVFB], il, ir, ol, or_, (s)->sr / (float)S1C_RVB_DEC)
+ #endif
++#endif
+ static void param_dirty(s1c *s)
+ {
+ #if S1C_BUSFX || S1C_RVB
+--- a/firmware/src/dsp/s1c/s1u.c
++++ b/firmware/src/dsp/s1c/s1u.c
+@@ -236,10 +236,8 @@
+     for (int n = 0; n < 4; n++) { r->bn[n] = 0; r->w[n] = 0; r->lp[n] = 0.0f; }
+ }
+ /* 8-bit block-float lines: one exponent per 16 writes, the block being written kept at 16 bits */
+-static float rb_get(const s1u_rvb *r, int n, int i, int w)
++static inline float rb_get_committed(const s1u_rvb *r, int idx)
+ {
+-    int idx = r->off[n] + i;
+-    if ((i >> 4) == (w >> 4) && (i & 15) < r->bn[n]) return (float)r->st[n * 16 + (i & 15)] * (1.0f / 2048.0f);
+     int e = r->e[idx >> 4];
+     if (e == -128) return 0.0f;
+     /* Valid exponents are -11..4 (or initial 0). Moving the exponent
+@@ -249,6 +247,11 @@
+     scale.u += (uint32_t)e << 23;
+     return (float)r->m[idx] * scale.f;
+ }
++static inline float rb_get(const s1u_rvb *r, int n, int i, int w)
++{
++    if ((i >> 4) == (w >> 4) && (i & 15) < r->bn[n]) return (float)r->st[n * 16 + (i & 15)] * (1.0f / 2048.0f);
++    return rb_get_committed(r, r->off[n] + i);
++}
+ static void rb_put(s1u_rvb *r, int n, int w, float x)
+ {
+     int16_t *st = r->st + n * 16;
+@@ -278,7 +281,7 @@
+         } else r->e[base >> 4] = -128;
+     }
+ }
+-void s1u_rvb_run(s1u_rvb *r, float fb, float il, float ir, float *ol, float *or_, float sr)
++static inline __attribute__((always_inline)) void rb_run(s1u_rvb *r, float fb, float il, float ir, float *ol, float *or_, float sr, int fixed_committed)
+ {
+     float y[4];
+     int n;
+@@ -296,7 +299,7 @@
+         int len = r->off[n + 1] - r->off[n], w = r->w[n];
+ #if S1C_RVB_NOMOD   /* fixed taps */
+         int ip = w - r->ln[n] - RVB_DEPTH - 1; if (ip < 0) ip += len;
+-        float v = rb_get(r, n, ip, w);
++        float v = fixed_committed ? rb_get_committed(r, r->off[n] + ip) : rb_get(r, n, ip, w);
+ #else               /* taps swept by a slow triangle, cubic interpolation */
+         r->ph[n] += (0.6f + 0.37f * (float)n) / sr; if (r->ph[n] >= 1.0f) r->ph[n] -= 1.0f;
+         float tri = r->ph[n] < 0.5f ? 4.0f * r->ph[n] - 1.0f : 3.0f - 4.0f * r->ph[n];
+@@ -324,3 +327,17 @@
+     *ol = (y[0] + y[2]) * 0.35f * 2.0f * r->fit[0];
+     *or_ = (y[1] + y[3]) * 0.35f * 2.0f * r->fit[0];
+ }
++
++
++// For the device's canonical fixed Room network at 44.1kHz, each delay tap
++// stays more than one 16-value block from the write head in either direction.
++void s1u_rvb_run(s1u_rvb *r,float fb,float il,float ir,float *ol,float *or_,float sr)
++{
++    rb_run(r,fb,il,ir,ol,or_,sr,0);
++}
++#if S1C_RVB_NOMOD
++void s1u_rvb_run_fixed44100(s1u_rvb *r,float fb,float il,float ir,float *ol,float *or_,float sr)
++{
++    rb_run(r,fb,il,ir,ol,or_,sr,1);
++}
++#endif
+--- a/firmware/src/dsp/s1c/s1u.h
++++ b/firmware/src/dsp/s1c/s1u.h
+@@ -61,3 +61,5 @@
+ void s1u_rvb_init(s1u_rvb *r, const uint16_t len48[4], const uint16_t off[5], float sr);
+ void s1u_rvb_attach(s1u_rvb *r, void *mem);   /* off[4] + off[4] / 16 + 128 bytes, zeroed */
+ void s1u_rvb_run(s1u_rvb *r, float feedback, float il, float ir, float *ol, float *or_, float sr);
++
++void s1u_rvb_run_fixed44100(s1u_rvb *,float,float,float,float *,float *,float);

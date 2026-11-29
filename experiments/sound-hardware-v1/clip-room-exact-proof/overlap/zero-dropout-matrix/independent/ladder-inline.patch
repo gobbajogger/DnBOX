@@ -1,0 +1,29 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -386,6 +386,17 @@
+ #define sine_t s1u_sin
+ #endif
+ #if S1C_KR > 1
++static __attribute__((always_inline)) inline float voice_ladder(float *h, float in, float A, float fb)
++{
++    float o = 0.0f;
++    for (int k = 0; k < 2; k++) {
++        float tmp = h[3], v = in - fb * 0.5f * (h[3] + h[4]);
++        float z1 = v + A * (h[0] - v), z2 = z1 + A * (h[1] - z1), z3 = z2 + A * (h[2] - z2), z4 = z3 + A * (h[3] - z3);
++        h[0] = z1; h[1] = z2; h[2] = z3; h[3] = z4; h[4] = tmp;
++        o += z4;
++    }
++    return 0.5f * o;
++}
+ /* Cheap voice: pitch, LFO, key-tracking and filter coefficients at control rate (every S1C_KR
+  * samples), sines from a 256-point table, the filter envelope still per sample in the cutoff. */
+ static float voice_run_kr(s1c *s, s1c_voice *v)
+@@ -457,7 +468,7 @@
+     }
+     y *= v->amp * v->kkey;
+     float fo;
+-    if (ft == 0) fo = ladder(v->lp, y, v->kA, v->kfb);
++    if (ft == 0) fo = voice_ladder(v->lp, y, v->kA, v->kfb);
+     else if (ft == 2) fo = hp2(v->bq, y, v->ka1, v->ka4, v->ka5);
+     else {
+         float t = y - v->ka4 * v->bq[0] - v->ka5 * v->bq[1];

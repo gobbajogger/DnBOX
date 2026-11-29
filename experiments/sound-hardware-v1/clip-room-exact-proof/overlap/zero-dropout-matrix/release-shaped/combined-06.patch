@@ -1,0 +1,877 @@
+diff --git a/tests/host/display_canvas_ab_test.sh b/tests/host/display_canvas_ab_test.sh
+new file mode 100644
+index 0000000..5193172
+--- /dev/null
++++ b/tests/host/display_canvas_ab_test.sh
+@@ -0,0 +1,54 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-3.0-only
++# Compare the ordinary UI through the same simulator controls on both builds.
++# Clip/SMC snapshots and native audio/input service need separate tests.
++set -eu
++cd "$(dirname "$0")/../.."
++tmp=$(mktemp -d)
++trap 'rm -rf "$tmp"' EXIT HUP INT TERM
++X0X_HOST_OUT="$tmp/base" X0X_HOST_DEFS=-DX0X_UI_SMALL_CANVAS=0 sh host/build_host.sh >/dev/null
++X0X_HOST_OUT="$tmp/trial" X0X_HOST_DEFS=-DX0X_UI_SMALL_CANVAS=1 sh host/build_host.sh >/dev/null
++python3 - "$tmp" <<'PY'
++from pathlib import Path
++import sys
++tmp = Path(sys.argv[1])
++commands = ['wait 100']
++count = 0
++
++def shot(*actions):
++    global count
++    commands.extend((*actions, 'wait 50', f'shot {count:03d}.png'))
++    count += 1
++
++shot()
++for button in ('HOME', 'SEL', 'FX', 'ENV', 'LFO', 'EDIT', 'SEQ', 'ARP', 'GLO', 'HOME'):
++    shot(f'tap {button}')
++    for enc in ('SELECT','ALGO','PRESET','K1','K2','K3','K4'):
++        shot(f'turn {enc} 1 80')
++    for key in (2, 7, 14, 18):
++        shot(f'tapkey {key}')
++shot('tap PLAY')
++for _ in range(16):
++    shot('wait 50')
++shot('tap REC','tapkey 7')
++(tmp / 'routes.txt').write_text('\n'.join(commands) + '\n')
++PY
++mkdir "$tmp/original" "$tmp/compacted"
++X0X_HOST_LOAD=0 "$tmp/base" "$tmp/routes.txt" "$tmp/original" >/dev/null
++X0X_HOST_LOAD=0 "$tmp/trial" "$tmp/routes.txt" "$tmp/compacted" >/dev/null
++python3 - "$tmp" <<'PY'
++import hashlib
++from pathlib import Path
++import sys
++tmp = Path(sys.argv[1])
++a, b = tmp / 'original', tmp / 'compacted'
++frames = sorted(a.glob('*.png'))
++assert len(frames) == len(list(b.glob('*.png'))) == 139
++hashes = set()
++for p in frames:
++    data = p.read_bytes()
++    assert data == (b / p.name).read_bytes(), f'Different pixels: {p.name}'
++    hashes.add(hashlib.sha256(data).digest())
++assert len(hashes) >= 60, 'Insufficient distinct screens'
++print(f'PASS: {len(frames)} display frames byte-identical, {len(hashes)} unique')
++PY
+diff --git a/tests/host/editor_read_area_test.py b/tests/host/editor_read_area_test.py
+index aa823e8..86f58da 100644
+--- a/tests/host/editor_read_area_test.py
++++ b/tests/host/editor_read_area_test.py
+@@ -30,7 +30,7 @@ def function(name):
+ 
+ 
+ def case(name, following):
+-    start = source.index("    case " + name + ":", source.index("static void ed_handle("))
++    start = source.index("    case " + name + ":", source.index("ed_handle(const uint8_t *f,"))
+     end = source.index(following, start)
+     return source[start:end]
+ 
+@@ -40,6 +40,8 @@ unit = r'''
+ #include <stdio.h>
+ #include <string.h>
+ #include <assert.h>
++#define ED_COLD
++#define ed_w21(v) ed_word((v), 3u)
+ #define ED_READ_MAX 224u
+ #define ED_SMP_READ 16
+ #define ED_CTL_READ 37
+@@ -60,7 +62,7 @@ static int ed_send(void) {
+ '''
+ # The frame header is shared production code too.
+ unit += "\n#define ED_HDR0 0x7d\n#define ED_HDR1 0x46\n#define ED_HDR2 0x4c\n"
+-for name in ("ed_begin", "ed_b", "ed_put7", "ed_read_area"):
++for name in ("ed_begin", "ed_b", "ed_word", "ed_put7", "ed_read_area"):
+     unit += function(name) + "\n"
+ unit += "static void dispatch(unsigned cmd, const uint8_t *a, unsigned na) {\ned_begin(cmd);\nswitch(cmd) {\n"
+ unit += case("ED_SMP_READ", "    case ED_SMP_INFO:")
+diff --git a/tests/host/engine_automation_project_browser_test.mjs b/tests/host/engine_automation_project_browser_test.mjs
+new file mode 100644
+index 0000000..cc31385
+--- /dev/null
++++ b/tests/host/engine_automation_project_browser_test.mjs
+@@ -0,0 +1,23 @@
++// SPDX-License-Identifier: GPL-3.0-only
++import assert from 'node:assert/strict';
++import {parseProject} from '../../web/x0x_projects.js';
++import {crc32} from '../../web/x0x_breaks.js';
++
++const bytes=new Uint8Array(36452), view=new DataView(bytes.buffer);
++for(const [off,val] of [[0,0x50583058],[4,1],[8,bytes.length-32],[16,2],[24,13],[28,0x4f461701]])
++  view.setUint32(off,val,true);
++bytes[bytes.length-3]=0xe1; // application bytes remain opaque to the browser.
++view.setUint32(12,crc32(bytes.subarray(32)),true);
++for(const version of [13,14,15,16]){
++  view.setUint32(20,version,true);
++  const m=parseProject(bytes,bytes.length);
++  assert.equal(m.patternVersion,version);
++  assert.equal(m.partOffMask,1);
++  assert.equal(bytes[bytes.length-3],0xe1);
++}
++view.setUint32(20,17,true);
++assert.throws(()=>parseProject(bytes),e=>e.code==='version');
++view.setUint32(20,16,true);
++bytes[bytes.length-3]^=1;
++assert.throws(()=>parseProject(bytes),/CRC/);
++console.log('PASS current browser accepts version 16 and retains opaque payload, legacy versions, and version/CRC rejection');
+diff --git a/tests/host/freeplay_live_keys_cases.inc b/tests/host/freeplay_live_keys_cases.inc
+index cbe4fa1..63ae8e5 100644
+--- a/tests/host/freeplay_live_keys_cases.inc
++++ b/tests/host/freeplay_live_keys_cases.inc
+@@ -24,9 +24,7 @@ static void fresh_keys(int bank)
+     T(engine_bass_bank(0)==bank);
+     ui.part=PART_303A;set_view(V_PART);build_pages();ui.oct=0;
+     audio_block();ui.freeplay[0]=1;scan();scan();T(live_owner==0);
+-    /* Only the admitted voice acknowledges its cancellation here. An inactive
+-     * voice can retain its wait bit after audio has already released its keys. */
+-    T(!(live_wait&1u));
++
+ }
+ static void set_oct(int o){ui.oct=(int8_t)o;scan();}
+ static void every_key(int bank,const char *ctx)
+@@ -96,8 +94,7 @@ static void first_render_edges(int bank)
+         }
+     }
+ }
+-/* Every owner-loss path must release the old engine key before its physical
+- * key-up. A generation change without release used to abandon this key. */
++/* Admission contexts must not impersonate a true physical release. */
+ static void owner_switches(int bank)
+ {
+     for (int path=0;path<20;path++) {
+@@ -120,16 +117,17 @@ static void owner_switches(int bank)
+         case 12: test_smcui=1;break;
+         case 13: held_btn=1u<<B_HOME;break;
+         case 14: held_btn=1u<<B_SAVE;break;
+-        case 15: engine_live_key_force_serial(0,generation+1,context);break;
+-        case 16: engine_live_key_force_serial(0,generation+1,context+1);break;
++        case 15: engine_request_notes_off();break; /* explicit Panic exception */
++        case 16: smk_clip_enter_cleanup();test_clip_mode=1;break;
+         case 17: project_busy=1;break;
+         case 18: perf.test=0;perf.phase=1;break;
+         case 19: set_view(V_SEQ);ui.freeplay[0]=0;break;
+         }
+         scan();
+         if(path==0) { T(ui.part==PART_303B);T(live_owner==1); }
+-        T(!engine_live_key_probe(0,2));
+-        T(!(engine_bass_keys_held()&1));
++        int retained=path!=15;
++        T(!!engine_live_key_probe(0,2)==retained);
++        T(!!(engine_bass_keys_held()&1)==retained);
+         edge(17,0);T(!engine_live_key_probe(0,2));
+         test_clip_mode=test_padcal=test_smcui=0;held_btn=0;
+         project_busy=0;perf.test=-1;perf.phase=0;
+@@ -144,25 +142,80 @@ static void owner_switches(int bank)
+     edge(17,0);T(engine_bass_keys_held()&1); /* foreign MIDI source stays held */
+     midi3(0x80|ch,65,0);audio_block();T(!(engine_bass_keys_held()&1));
+ }
+-/* Cancellation acknowledgement belongs to each voice. Exercise the inactive
+- * wait bit that a global !live_wait assertion incorrectly rejected, and prove
+- * both the active voice and the cancelled voice accept fresh physical edges. */
+-static void cancelled_voice_reentry(int bank)
++static void selected_and_transport(int bank)
+ {
+-    fresh_keys(bank);enc_acc[EN_ALGO]=-1;scan();T(live_owner==1);
+-    edge(20,100);T(engine_live_key_probe(1,2));
++    fresh_keys(bank);
++    edge(17,100); T(engine_live_key_probe(0,2));
+     uint32_t before,after,context;int arp;
+-    engine_live_key_state(1,&before,&arp,&context);
+-    enc_acc[EN_ALGO]=1;scan();T(live_owner==0);
+-    engine_live_key_state(1,&after,&arp,&context);
+-    T(after!=before);T(!engine_live_key_probe(1,2));
+-    T(!(engine_bass_keys_held()&2));T(live_wait&2u);
+-    /* Selecting A must not need a visit to B to acknowledge B's cancellation. */
+-    fresh_keys(bank);T(live_wait&2u);
+-    edge(17,100);T(engine_live_key_probe(0,2));edge(17,0);
+-    enc_acc[EN_ALGO]=-1;scan();T(live_owner==1);T(!(live_wait&2u));
+-    edge(20,100);T(engine_live_key_probe(1,2));
+-    edge(20,0);T(!engine_live_key_probe(1,2));
++    engine_live_key_state(0,&before,&arp,&context);
++    enc_acc[EN_ALGO]=-1;scan();T(live_owner==1);
++    edge(19,100);T(engine_live_key_probe(0,2)&&engine_live_key_probe(1,2));
++    btn(B_PLAY,1);btn(B_PLAY,0);scan();T(seq.playing);
++    btn(B_PLAY,1);btn(B_PLAY,0);scan();T(!seq.playing);
++    T(engine_live_key_probe(0,2)&&engine_live_key_probe(1,2));
++    T(engine_live_key_probe(0,1)==53 && engine_live_key_probe(1,1)==55);
++    T(!engine_bass_select_preset(0,bank==0?1:0,0,&proj.sound));
++    tick(250);T(engine_bass_bank(0)==bank && engine_bass_preset_pending(0)==2);
++    edge(17,0);T(!engine_live_key_probe(0,2)&&engine_live_key_probe(1,2));
++    engine_live_key_state(0,&after,&arp,&context);T(before==after);
++    for(unsigned i=0;i<2200 && engine_bass_preset_pending(0);i++)audio_block();
++    if(engine_bass_bank(0)!=(bank==0?1:0))fprintf(stderr,"preset wait bank-old=%d actual=%d pending=%d gate=%u held=%u\n",bank,engine_bass_bank(0),engine_bass_preset_pending(0),engine_live_key_probe(0,2),engine_bass_keys_held());
++    T(engine_bass_bank(0)==(bank==0?1:0));
++    edge(19,0);T(!engine_live_key_probe(1,2));
++    /* HAL overflow and resync must remember real key-up even if the same
++       physical index is already back down before this input scan. */
++    fresh_keys(bank);edge(17,100);
++    for(unsigned i=0;i<40;i++)physical(0,(i&1)?0:96);
++    physical(17,0);physical(17,96);scan();
++    T(!engine_live_key_probe(0,2));
++    edge(17,0);edge(17,96);T(engine_live_key_probe(0,2));
++    /* The audio-side FIFO can be full even after the HAL reported release.
++       Retain the press-time off request and retry instead of cancelling A. */
++    engine_live_key_state(0,&before,&arp,&context);
++    unsigned pushed=0;
++    while(engine_live_key(0,before,1,122,0,0,0))++pushed;
++    T(pushed==31);
++    physical(17,0);ui_input_only();
++    T((live_keys[0].down[17]&4) && engine_live_key_probe(0,2));
++    audio_block();ui_input_only();audio_block();
++    T(!engine_live_key_probe(0,2) && !live_keys[0].down[17]);
++    engine_live_key_state(0,&after,&arp,&context);T(before==after);
++    edge(17,100);T(engine_live_key_probe(0,2));
++    /* User project reset stays pending; genuine release drains first. */
++    const unsigned rev=project_revision;
++    T(ui_project_reset()==UI_PROJECT_BUSY && !project_reset_wait);
++    run_action(ACT_RESET,0);T(project_reset_wait);
++    scan();T(project_revision==rev&&engine_live_key_probe(0,2));
++    edge(17,0);ui_frame();T(!project_reset_wait&&project_revision!=rev);
++}
++static void page_hold_release(int bank)
++{
++    static const unsigned keys[]={0,17,36};
++    for(unsigned i=0;i<3;++i){
++        fresh_keys(bank);
++        ui.freeplay[0]=0;scan();edge(keys[i],100);
++        const unsigned pitch=36+keys[i];
++        uint32_t gen,now,ctx;int arp;
++        engine_live_key_state(0,&gen,&arp,&ctx);
++        T(engine_live_key_probe(0,1)==pitch);
++        /* Real UI view action refuses new musical onsets in this context. */
++        btn(B_SEQ,1);btn(B_SEQ,0);scan();
++        T(ui.view==V_SEQ && live_release_only && engine_live_key_probe(0,2));
++        T(engine_live_key_probe(0,1)==pitch);
++        /* An outer press must not replace our earlier voice on the step page. */
++        const unsigned other=keys[i]==0?36:0;
++        edge(other,100); T(engine_live_key_probe(0,1)==pitch);
++        edge(other,0); T(engine_live_key_probe(0,1)==pitch);
++        ui.oct=1;scan();
++        T(engine_live_key_probe(0,1)==pitch);
++        /* A release followed by a fresh press within the same scan must
++         * release the old voice, but cannot admit the new press on SEQ. */
++        physical(keys[i],0);physical(keys[i],100);scan();
++        T(!engine_live_key_probe(0,2));
++        edge(keys[i],0);T(!engine_live_key_probe(0,2));
++        engine_live_key_state(0,&now,&arp,&ctx);
++        T(now==gen); /* normal one release, not a cancel/re-generation */
++    }
+ }
+ int main(int argc,char **argv)
+ {
+@@ -172,10 +225,14 @@ int main(int argc,char **argv)
+         edge_keys_intermittent(bank);
+         settings_do_not_swallow(bank);
+         first_render_edges(bank);
+-        owner_switches(bank);
+-        cancelled_voice_reentry(bank);
++        owner_switches(bank); page_hold_release(bank);
++        selected_and_transport(bank);
+     }
++#if defined(X0X_S1C) && X0X_S1C && defined(X0X_SUPERJ6_FACTORY) && X0X_SUPERJ6_FACTORY
++    selected_and_transport(ORIGINAL_SOUND_SYNTHONE);
++    selected_and_transport(ORIGINAL_SOUND_JUNO);
++#endif
+     T(!irq_depth);
+-    printf("PASS %u checks: 37 keys x 6 octaves x {Chicago, Miami} x {EDIT, SEQ, list, HELP}, edge keys x50; on/off in first render\n",checks);
++    printf("PASS %u checks: 37 keys x 6 octaves x {Chicago, Miami} x {EDIT, SEQ, list, HELP}, edge keys x50; first-render edges, modal/part/transport retention, preset deferral, overflow and project reset\n",checks);
+     return 0;
+ }
+diff --git a/tests/host/freeplay_live_keys_fixture.py b/tests/host/freeplay_live_keys_fixture.py
+index 8f1ed16..e71eeae 100644
+--- a/tests/host/freeplay_live_keys_fixture.py
++++ b/tests/host/freeplay_live_keys_fixture.py
+@@ -12,11 +12,13 @@ def fn(t,start):
+ s+='''\n#define SMK_KEY_F3 5u
+ #define SMK_EXTQ 32u
+ static struct { uint32_t notes,knotes,pnotes,notes_pressed; uint8_t key_vel[37]; uint64_t keys; } fm1_in;
+-'''+h[h.index('static volatile uint32_t smk_extq'):h.index('\nstatic uint8_t fm1_led')]
++'''+h[h.index('static volatile uint64_t smk_extq_released'):h.index('\nstatic uint8_t fm1_led')]
+ s+='\n'+fn(h,'static void smk__extq(')+'\n'+fn(h,'static void smk__key_event(')
+ s+='''\nstatic unsigned irq_depth;
+ static uint32_t irq_save(void){return irq_depth++;}
+ static void irq_restore(uint32_t f){irq_depth=f;}
+ '''+fn(p,'uint64_t plat_physical_keys(')+'\n'+fn(p,'int plat_outer_keys(')
++if os.environ.get('X0X_REC_KEY_TEST'):
++    s+='\n'+fn(p,'uint32_t plat_record_pad_keys(')
+ s+='\n'+(root/os.environ.get('X0X_LIVE_CASES','tests/host/freeplay_live_keys_cases.inc')).read_text()
+ (out/'probe.c').write_text(s)
+diff --git a/tests/host/freeplay_live_keys_test.sh b/tests/host/freeplay_live_keys_test.sh
+index ccccd98..361d3d9 100755
+--- a/tests/host/freeplay_live_keys_test.sh
++++ b/tests/host/freeplay_live_keys_test.sh
+@@ -7,9 +7,9 @@ cd "$(dirname "$0")/../.."
+ . tests/host/original_build.sh
+ OUT=${X0X_LIVE_TEST_OUT:-build/host/freeplay-live-keys}
+ mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
+-sh host/build_host.sh --generate-only >"$OUT/assets.log" 2>&1
++if [ "${DNBOX_TEST_PREGENERATED:-0}" != 1 ]; then sh host/build_host.sh --generate-only >"$OUT/assets.log" 2>&1; fi
+ X0X_LIVE_TEST_OUT="$OUT" python3 tests/host/freeplay_live_keys_fixture.py
+-${CC:-cc} ${SAN_FLAGS:-} -O1 -g -std=c99 -w -DX0X_HOST -DX0X_LIVE_KEY_TEST=1 -DBOARD_SMK37=1 \
++${CC:-cc} ${SAN_FLAGS:-} -O1 -g -std=c99 -w ${X0X_LIVE_EXTRA_FLAGS:-} -DX0X_HOST -DX0X_LIVE_KEY_TEST=1 -DBOARD_SMK37=1 \
+     -Ifirmware/src -Ifirmware/src/dsp -Ibuild/gen $ORIGINAL_FLAGS \
+     "$OUT/probe.c" $ORIGINAL_SOURCES -lm -o "$OUT/test"
+ "$OUT/test" "$OUT"
+diff --git a/tests/host/juno_slot_integration_test.c b/tests/host/juno_slot_integration_test.c
+index 5cdda53..48e2c39 100644
+--- a/tests/host/juno_slot_integration_test.c
++++ b/tests/host/juno_slot_integration_test.c
+@@ -163,7 +163,7 @@ static void check_panel_route(int owner)
+     CHECK(pref_desc(pg.r[cur_page()][1])->max == 3);
+     for (int preset = 0; preset < 4; ++preset) {
+         if (preset) {
+-            panel_turn(EN_PRESET, 1);
++            panel_turn(EN_K2, 1);
+             settle_selector(owner);
+         }
+         CHECK(engine_bass_preset_index(owner) == preset);
+diff --git a/tests/host/preset_navigation_noop_test.c b/tests/host/preset_navigation_noop_test.c
+index 24bee81..d20fa77 100644
+--- a/tests/host/preset_navigation_noop_test.c
++++ b/tests/host/preset_navigation_noop_test.c
+@@ -41,8 +41,8 @@ int main(void)
+     boot();run_ms(50);engine_guard_enable(0);
+     for(int v=0;v<2;v++)for(int bank=0;bank<=ORIGINAL_SOUND_JUNO;bank++)for(int last=0;last<2;last++) {
+         int target=last?(int)original_sound_factories(bank)-1:0,d=last?1:-1;
+-        for(int role=0;role<2;role++) {
+-            int encoder=role?EN_K2:EN_PRESET;
++        {
++            int encoder=EN_K2; /* SOUND K6 only; K4 belongs to patterns. */
+             selected(v,bank,target);sound_t before=proj.sound;
+             for(int i=0;i<3;i++)audio();
+             CHECK(!memcmp(&before,&proj.sound,sizeof before));
+diff --git a/tests/host/project_stage_test.c b/tests/host/project_stage_test.c
+index 4306626..a9bc7a6 100644
+--- a/tests/host/project_stage_test.c
++++ b/tests/host/project_stage_test.c
+@@ -14,6 +14,8 @@ static unsigned checks, failures, erases, programs, saves;
+ static const char *test_name;
+ static int settings_read_failure = -1; /* byte address; -2 fails every settings read */
+ static int cut_before_object = -1;
++static int tuple_fault_op=-1, tuple_fault_partial;
++static unsigned tuple_ops;
+ 
+ static void expect(int ok, const char *what, int line)
+ {
+@@ -47,6 +49,10 @@ static int st_read(uint32_t off, void *dst, uint32_t n)
+ static int st_erase(uint32_t off)
+ {
+     REQUIRE(!(off & 4095u) && project_range(off, 4096u));
++    if((int)tuple_ops++==tuple_fault_op) {
++        if(tuple_fault_partial) memset(nor+off,0xFF,2048u);
++        return -1;
++    }
+     erases++;
+     memset(nor + off, 0xFF, 4096u);
+     return 0;
+@@ -56,6 +62,10 @@ static int st_prog(uint32_t off, const void *src, uint32_t n)
+     const uint8_t *p = src;
+     uint32_t i;
+     REQUIRE((off & 255u) + n <= 256u && project_range(off, n));
++    if((int)tuple_ops++==tuple_fault_op) {
++        if(tuple_fault_partial) for(i=0;i<n/2u;i++)nor[off+i]&=p[i];
++        return -1;
++    }
+     programs++;
+     for (i = 0; i < n; i++)
+         nor[off + i] &= p[i];
+@@ -176,6 +186,8 @@ static void fixture(const char *name)
+     memcpy(protected_flash, nor, sizeof nor);
+     erases = programs = saves = 0;
+     cut_before_object = -1;
++    tuple_fault_op=-1; tuple_fault_partial=0; tuple_ops=0;
++    stream_tuple_authority=stream_read_recovered=stream_stage_recovered=0;
+     memset(stored_known, 0, sizeof stored_known);
+     memset(stored_hash, 0, sizeof stored_hash);
+     project_incompatible = 0; /* a new simulated boot, not an accepted old project */
+@@ -849,6 +861,161 @@ static void test_rates_format(void)
+     CHECK(get32(h + 16) == PROJ_FORMAT);
+ }
+ 
++#if X0X_BASS_TAGGED_SOUND
++static uint8_t tuple_saved_nor[sizeof nor], tuple_sound_slots[2*ST_SECTOR];
++static project_t tuple_old, tuple_new;
++static void tuple_boot(void)
++{
++    stream_tuple_authority=stream_read_recovered=stream_stage_recovered=0;
++    settings_read_failed=settings_load_failed=0;
++    memset(stored_known,0,sizeof stored_known);
++    memset(stored_hash,0,sizeof stored_hash);
++}
++static void tuple_park(void)
++{
++    int bank=engine_bass_sound_bank(&proj.sound,0)==0?1:0;
++    const x0x_param_t *d=engine_bass_bank_param(bank,0);
++    REQUIRE(d);
++    lane_t *l=&proj.arr.lane[0];
++    memset(l,0,sizeof *l);
++    l->used=1;l->t=MOT_PARK_BASS+bank;l->part=PART_303A;l->v=0;l->i=0;
++    for(unsigned i=0;i<NSTEPS;i++)l->val[i]=MOT_NONE;
++    l->val[0]=(uint8_t)(d->max/2u);
++}
++static void tuple_fixture(unsigned prior_tuple)
++{
++    fixture("stream16 sound/automation tuple, old/new coherent after each cut");
++    for(unsigned k=0;k<NPAT;k++) {
++        for(unsigned b=0;b<NKIT;b++)
++            for(unsigned v=0;v<NDRUM;v++)
++                for(unsigned i=0;i<NSW;i++)proj.pat[k].drum[b].hit[v][i]=next_random();
++        for(unsigned b=0;b<NBASS;b++)
++            for(unsigned i=0;i<NSTEPS;i++)
++                proj.pat[k].bass[b].step[i]=(bstep_t){next_random()%128u,G_NOTE,next_random()%128u};
++        REQUIRE(measure_project(&proj,&packed_len)==0);
++        if(packed_len>10500)break;
++    }
++    REQUIRE(project_save()==0);
++    memcpy(tuple_sound_slots,nor+st_sector(OBJ_SOUND,0),sizeof tuple_sound_slots);
++    if(prior_tuple) {
++        tuple_park();
++        proj.sound.v[T_FX][1][0]=13;
++        REQUIRE(project_save()==0);
++        proj.pat[0].bass[0].step[0].note=75;
++        proj.pat[10].bass[0].step[0]=(bstep_t){67,G_NOTE,79};
++        proj.sound.v[T_FX][1][0]=39;
++        REQUIRE(project_save()==0);
++    }
++    memcpy(&tuple_old,&proj,sizeof proj);
++    memcpy(tuple_saved_nor,nor,sizeof nor);
++    tuple_park();
++    proj.arr.lane[0].val[1]=proj.arr.lane[0].val[0];
++    proj.pat[0].bass[0].step[0].note=85;
++    proj.pat[5].bass[0].step[0]=(bstep_t){68,G_NOTE,80};
++    proj.pat[13].bass[0].step[0]=(bstep_t){69,G_NOTE,81};
++    proj.sound.v[T_FX][1][0]=57;
++    memcpy(&tuple_new,&proj,sizeof proj);
++}
++static void test_tuple_cut(void)
++{
++    unsigned cuts=0,recovered=0;
++    for(unsigned prior=0;prior<2;prior++) {
++        tuple_fixture(prior);
++        REQUIRE(project_validate_for(&proj)==0);
++        uint32_t legacy_size=0,tuple_size=0;
++        REQUIRE(measure_for_format(&proj,&legacy_size,PROJ_STREAM)==0);
++        REQUIRE(measure_for_format(&proj,&tuple_size,PROJ_STREAM_BASS_MOTION)==0);
++        printf("tuple sizes old16=%u raw_legacy=%u raw_tuple=%u packed_legacy=%u packed_tuple=%u cap=%u\n",
++               prior,(unsigned)RAW_LEN,(unsigned)TUPLE_LEN,legacy_size,tuple_size,(unsigned)STREAM_CAP);
++        for(unsigned partial=0;partial<2;partial++) {
++            for(unsigned fail=0;;fail++){
++                memcpy(nor,tuple_saved_nor,sizeof nor);
++                tuple_boot();
++                REQUIRE(project_load()==0);
++                memcpy(&proj,&tuple_new,sizeof proj);
++                tuple_ops=0; tuple_fault_op=(int)fail;tuple_fault_partial=(int)partial;
++                int rc=project_save();
++                tuple_fault_op=-1;
++                REQUIRE(!memcmp(tuple_sound_slots,nor+st_sector(OBJ_SOUND,0),sizeof tuple_sound_slots));
++                if(!rc)break;
++                ++cuts;
++                CHECK(rc==-3 && project_storage_unsupported()==3);
++                snapshot(); CHECK(project_save()==-9); check_no_writes();
++                tuple_boot();
++                snapshot(); REQUIRE(project_load()==0);
++                const int old=!memcmp(&proj,&tuple_old,sizeof proj),new=!memcmp(&proj,&tuple_new,sizeof proj);
++                REQUIRE(old || new);
++                if (project_storage_unsupported()==3) {
++                    ++recovered;
++                    CHECK(old || new); /* newest head may authenticate from an older continuation */
++                    uint8_t h[32];
++                    project_capture_stage(); project_file_header(h);
++                    CHECK(project_file_validate(h)==0);
++                    CHECK(!memcmp(&project_stage,&proj,sizeof proj));
++                    CHECK(project_load_stage()==0);
++                    project_commit_stage();
++                    CHECK(project_storage_unsupported()==3);
++                    CHECK(project_save()==-9);
++                    project_device_bt_set(!(proj.set.bt&1u));
++                    CHECK(project_device_bt_save()==-9);
++                    project_reset_stage();
++                    REQUIRE(project_validate_stage()==0);
++                    project_commit_stage();
++                    CHECK(project_storage_unsupported()==3 && project_save()==-9);
++                }
++                check_no_writes();
++            }
++        }
++        tuple_boot();REQUIRE(project_load()==0);
++        REQUIRE(!memcmp(&proj,&tuple_new,sizeof proj));
++        /* Independent legacy OBJ_SOUND damage cannot poison a good 16. */
++        memset(nor+st_sector(OBJ_SOUND,0),0,2u*ST_SECTOR);
++        tuple_boot();REQUIRE(project_load()==0);
++        REQUIRE(!memcmp(&proj,&tuple_new,sizeof proj));
++        /* Future writes remain tuple format even after last parked lane removed. */
++        proj.arr.lane[0].used=0;
++        REQUIRE(project_save()==0);
++        REQUIRE(st_load(OBJ_PAT0,io_buf,sizeof io_buf)>16 && get32(io_buf)==PROJ_STREAM_BASS_MOTION);
++        CHECK(!project_storage_unsupported());
++    }
++    /* A tuple may fit the audio/project RAM and old compressed limit but not
++     * the new image. Reject transparently before changing a single byte. */
++    tuple_fixture(0);
++    int found_capacity=0;
++    for(unsigned i=0;i<NPAT*NBASS*NSTEPS;i++){
++        bstep_t *st=&proj.pat[i/(NBASS*NSTEPS)].bass[(i/NSTEPS)%NBASS].step[i%NSTEPS];
++        *st=(bstep_t){next_random()%128u,G_NOTE,next_random()%128u};
++        if(i%19u)continue;
++        uint32_t packed=0;
++        if(measure_for_format(&proj,&packed,PROJ_STREAM_BASS_MOTION)!=-7)continue;
++        if(measure_for_format(&proj,&packed,PROJ_STREAM))break;
++        found_capacity=1;
++        snapshot();
++        CHECK(project_save()==-7);
++        check_no_writes();
++        tuple_boot();REQUIRE(project_load()==0);
++        REQUIRE(!memcmp(&proj,&tuple_old,sizeof proj));
++        printf("capacity seam legacy fits %u, tuple over cap untouched\n",packed);
++        break;
++    }
++    REQUIRE(found_capacity);
++    /* A future-format head is not an interrupted v16 and must not be
++     * adopted/re-written even with a complete known alternate. */
++    tuple_fixture(0);
++    REQUIRE(project_save()==0);
++    int n=st_load(OBJ_PAT0,io_buf,sizeof io_buf);
++    REQUIRE(n>16 && get32(io_buf)==PROJ_STREAM_BASS_MOTION);
++    put32(io_buf,PROJ_STREAM_BASS_MOTION+1);
++    REQUIRE(st_save(OBJ_PAT0,io_buf,(unsigned)n)==0);
++    tuple_boot();snapshot();
++    CHECK(project_load()==-9 && project_storage_unsupported()==1);
++    CHECK(project_save()==-9);
++    check_no_writes();
++    REQUIRE(cuts && recovered);
++    printf("tuple power cuts=%u, fenced/exportable recoveries=%u\n",cuts,recovered);
++}
++#endif
++
+ int main(void)
+ {
+     test_defaults();
+@@ -864,6 +1031,9 @@ int main(void)
+     test_settings_survive_sound_read_failure();
+     test_interobject_power_cut();
+     test_damaged_single_object();
++#if X0X_BASS_TAGGED_SOUND
++    test_tuple_cut();
++#endif
+     printf("project staging: %u checks, %u failures; real storage, defaults and sample metadata\n", checks, failures);
+     return failures ? 1 : 0;
+ }
+diff --git a/tests/host/rec_37_keys_cases.inc b/tests/host/rec_37_keys_cases.inc
+new file mode 100644
+index 0000000..aed27a0
+--- /dev/null
++++ b/tests/host/rec_37_keys_cases.inc
+@@ -0,0 +1,105 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++static unsigned checks;
++#define T(c) do{++checks;if(!(c)){fprintf(stderr,"FAIL %d %s\n",__LINE__,#c);exit(1);}}while(0)
++static void audio_block(void){int32_t out[512];engine_render(out,256);}
++static void physical(unsigned p,unsigned velocity)
++{
++    smk__key_event(p,velocity);held_keys=fm1_in.notes;
++    for(unsigned k=0;k<NKEYS;k++)key_velocity[k]=fm1_in.key_vel[k+5];
++}
++static void pad(unsigned k,int down)
++{
++    if(down)fm1_in.pnotes|=1u<<k;else fm1_in.pnotes&=~(1u<<k);
++    held_keys=fm1_in.notes=fm1_in.knotes|fm1_in.pnotes;
++}
++static void scan(void){ui_input_only();audio_block();ui_input_only();audio_block();}
++static void tap(unsigned p){physical(p,93);physical(p,0);}
++static void prep(void)
++{
++    ui.part=PART_303A;set_view(V_SEQ);build_pages();ui.oct=0;
++    ui.freeplay[0]=0;ui.rec=1;scan();scan();
++    T(live_rec && live_owner==0 && smk_ext_enabled==PLAT_PHYS_REC);
++}
++int main(void)
++{
++    boot();tick(300);prep();
++    bpart_t *bp=&proj.pat[seq.ppat[PART_303A]].bass[0];
++    bp->len=16;
++    for(unsigned p=0;p<37;p++){
++        ui.wpos[0]=0;memset(bp->step,0,sizeof bp->step);
++        tap(p);scan();T(bst(0)->note==36+p && bstep_gate(bst(0))==G_NOTE);
++        T(ui.wpos[0]==1 && !live_keys[0].n);
++    }
++    memset(bp->step,0,sizeof bp->step);ui.wpos[0]=0;
++    static const unsigned order[]={36,17,0,20};
++    for(unsigned p=0;p<4;p++)tap(order[p]);scan();
++    for(unsigned p=0;p<4;p++)T(bst(p)->note==36+order[p]);
++    T(ui.wpos[0]==4);
++    /* Full FIFO: discard the burst instead of writing guessed/reordered
++       notes; release/suppression and the next unambiguous tap recover. */
++    ui.wpos[0]=0;memset(bp->step,0,sizeof bp->step);
++    for(unsigned p=0;p<37;p++)physical(p,100);scan();
++    T(ui.wpos[0]==0 && !live_keys[0].n && !(engine_bass_keys_held()&1));
++    for(unsigned p=0;p<37;p++)physical(p,0);scan();
++    tap(36);scan();T(bst(0)->note==72&&ui.wpos[0]==1);
++    /* Pad alias still edits at its original pitch; same pitch remains owned
++       through a physical release while pad stays held. */
++    memset(bp->step,0,sizeof bp->step);ui.wpos[0]=0;
++    pad(10,1);scan();T(bst(0)->note==51 && kbd_held_key[0]==11);
++    physical(15,90);scan();T(kbd_held_key[0]==rec_key_token(15));
++    physical(15,0);scan();T(kbd_held_key[0]==11 && (engine_bass_keys_held()&1));
++    pad(10,0);scan();T(!(engine_bass_keys_held()&1));
++    /* Held pitch survives octave change, then owner cutover leaves A until its real release. */
++    physical(36,96);scan();T(kbd_held_note[0]==72 && live_keys[0].n==1);
++    ui.oct=1;scan();T(kbd_held_note[0]==72);
++    physical(36,0);scan();T(!(engine_bass_keys_held()&1));
++    ui.oct=0;scan();
++    physical(0,96);scan();T(kbd_held_note[0]==36);
++    ui.part=PART_303B;scan();T(live_owner==1 && (engine_bass_keys_held()&1));
++    physical(36,96);scan();T(kbd_held_note[1]==72 && (engine_bass_keys_held()&2));
++    physical(0,0);scan();T(engine_bass_keys_held()&2);
++    physical(36,0);scan();T(!(engine_bass_keys_held()&2));
++    prep();
++    /* Real audio-owned recorder under transport; every physical strike writes
++       its new note into a real project step and won't duplicate on release. */
++    btn(B_PLAY,1);btn(B_PLAY,0);tick(20);T(ui.rec&&seq.playing&&live_rec);
++    for(unsigned p=0;p<37;p++) {
++        at_step(TRK_BASS0,(int)(p%16),10);
++        physical(p,110);scan();
++        T(bst(p%16)->note==36+p && bstep_gate(bst(p%16))==G_NOTE);
++        T(kbd_held_note[0]==36+p);
++        physical(p,0);scan();T(!live_keys[0].n);
++    }
++    at_step(TRK_BASS0,5,10);tap(36);tap(17);tap(0);scan();T(bst(5)->note==36);
++    at_step(TRK_BASS0,8,10);held_btn|=1u<<B_ENV;physical(36,90);scan();
++    T(bst(8)->note==72 && (bst(8)->flags&BS_ACCENT));
++    held_btn&=~(1u<<B_ENV);physical(36,0);scan();T(ui.view==V_SEQ);
++    at_step(TRK_BASS0,9,10);physical(0,100);scan();
++    T(bst(9)->note==36 && kbd_held_key[0]==rec_key_token(0));
++    set_view(V_PART);scan();
++    T(live_release_only && kbd_held_key[0]==rec_key_token(0));
++    physical(0,0);scan();T(!kbd_held_key[0] && !live_keys[0].n);
++    set_view(V_SEQ);scan();
++    at_step(TRK_BASS0,10,10);pad(10,1);scan();T(bst(10)->note==51);
++    pad(10,0);scan();T(!(engine_bass_keys_held()&1));
++    /* REC, Stop and REC-off must not end an already admitted real key. */
++    at_step(TRK_BASS0,11,10);
++    physical(36,91);scan();
++    T(live_keys[0].n==1 && (engine_bass_keys_held()&1));
++    btn(B_PLAY,1);btn(B_PLAY,0);scan();T(!seq.playing);
++    T(live_keys[0].n==1 && (engine_bass_keys_held()&1));
++    btn(B_REC,1);btn(B_REC,0);scan();T(!ui.rec);
++    T(live_keys[0].n==1 && (engine_bass_keys_held()&1));
++    physical(36,0);scan();T(!live_keys[0].n && !(engine_bass_keys_held()&1));
++    prep();physical(36,93);scan();
++    T(live_keys[0].n==1 && (engine_bass_keys_held()&1));
++    unsigned filled=0;
++    while(engine_bass_off_note_try(1,121)) {++filled;T(filled<4096);}
++    physical(36,0);ui_input_only();
++    T((live_keys[0].down[36]&4) && (engine_bass_keys_held()&1));
++    for(unsigned i=0;i<20 && (live_keys[0].n || (engine_bass_keys_held()&1));i++)scan();
++    T(!live_keys[0].n && !(engine_bass_keys_held()&1));
++    T(!irq_depth);
++    printf("PASS %u checks: physical 37-key stopped + playing REC, exact 36–72 mapping, mixed FIFO ordering, alias/release/ownership\n",checks);
++    return 0;
++}
+diff --git a/tests/host/rec_37_keys_test.sh b/tests/host/rec_37_keys_test.sh
+new file mode 100644
+index 0000000..f77d79b
+--- /dev/null
++++ b/tests/host/rec_37_keys_test.sh
+@@ -0,0 +1,7 @@
++#!/bin/sh
++# Run the actual HAL key FIFOs and production UI/engine, not a UI model.
++set -eu
++cd "$(dirname "$0")/../.."
++X0X_LIVE_TEST_OUT=build/host/rec37 X0X_LIVE_CASES=tests/host/rec_37_keys_cases.inc \
++X0X_LIVE_EXTRA_FLAGS=-DX0X_REC_KEY_TEST=1 X0X_REC_KEY_TEST=1 \
++sh tests/host/freeplay_live_keys_test.sh
+diff --git a/tests/host/sound_input_hotfix_test.c b/tests/host/sound_input_hotfix_test.c
+new file mode 100644
+index 0000000..5b74bfb
+--- /dev/null
++++ b/tests/host/sound_input_hotfix_test.c
+@@ -0,0 +1,66 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++#define main simulator_main
++#include "../../host/x0x_host.c"
++#undef main
++#include "../../firmware/src/app/original_sound.h"
++
++#define CHECK(x) do { if (!(x)) { fprintf(stderr,"FAIL %d: %s\n",__LINE__,#x); exit(1); } } while (0)
++static void tick(void)
++{
++    int32_t audio[512];
++    engine_render(audio,256);
++}
++static void select_sound(int bank,int preset)
++{
++    CHECK(engine_bass_select_preset(0,bank,preset,&proj.sound)==0);
++    for(int i=0;i<4096 && engine_bass_preset_pending(0);++i)tick();
++    CHECK(!engine_bass_preset_pending(0));
++    CHECK(engine_bass_bank(0)==bank && engine_bass_preset_index(0)==preset);
++}
++int main(void)
++{
++    boot();
++    for(int i=0;i<15;++i)tick();
++    select_sound(ORIGINAL_SOUND_CHICAGO,0);
++    int empty=motion_alloc(proj.arr.lane,31,PART_303A,T_303,0,2);
++    CHECK(empty>=0);
++    select_sound(ORIGINAL_SOUND_CHICAGO,1);
++    CHECK(proj.arr.lane[empty].used);
++    select_sound(ORIGINAL_SOUND_MIAMI,0); /* off-pattern empty slot must not veto */
++    CHECK(proj.arr.lane[empty].used && proj.arr.lane[empty].t==MOT_PARK_BASS+ORIGINAL_SOUND_CHICAGO);
++    select_sound(ORIGINAL_SOUND_CHICAGO,1);
++    int same=motion_alloc(proj.arr.lane,31,PART_303A,T_303,0,2);
++    CHECK(same>=0);
++    proj.arr.lane[same].val[21]=47;
++    select_sound(ORIGINAL_SOUND_CHICAGO,2);
++    CHECK(proj.arr.lane[same].used && proj.arr.lane[same].val[21]==47);
++    select_sound(ORIGINAL_SOUND_MIAMI,0);
++    CHECK(proj.arr.lane[same].used && proj.arr.lane[same].t==MOT_PARK_BASS+ORIGINAL_SOUND_CHICAGO);
++    CHECK(proj.arr.lane[same].val[21]==47);
++    select_sound(ORIGINAL_SOUND_CHICAGO,2);
++    ui.part=PART_303A;
++    ui.view=V_PART;
++    ui.overlay=O_NONE;
++    build_pages();
++    int page=-1;
++    for(int i=0;i<pg.n;i++) if(pg.r[i][0].kind==R_BENGINE) { page=i; break; }
++    CHECK(page>=0);
++    *page_of(V_PART)=(uint8_t)page;
++    int p0=seq.ppat[PART_303A];
++    CHECK(p0>=0 && p0<NPAT-1);
++    proj.pat[p0+1].rsv[0]=0; /* no separate, deliberate PAT SOUND recall */
++    uint32_t serial=engine_bass_choice_serial();
++    sound_t before=proj.sound;
++    now_ms+=1000;enc_acc[EN_PRESET]=1;ui_input_only();
++    CHECK(seq.ppat[PART_303A]==p0+1 || seq_cue_of(&seq,PART_303A)==p0+1);
++    CHECK(engine_bass_choice_serial()==serial);
++    CHECK(!memcmp(&before,&proj.sound,sizeof before));
++    now_ms+=1000;enc_acc[EN_K2]=1;ui_input_only();
++    CHECK(engine_bass_choice_serial()==serial+1);
++    CHECK(engine_bass_requested_preset(0)==3);
++    for(int i=0;i<4096 && engine_bass_preset_pending(0);++i)tick();
++    CHECK(engine_bass_preset_index(0)==3);
++    puts("PASS physical Pattern role never changes sound on ENGINE/PRESET row; K6 still changes presets");
++    puts("PASS empty off-pattern lanes never veto; existing automation survives presets; another engine parks it");
++    return 0;
++}
+diff --git a/tests/host/sound_input_hotfix_test.sh b/tests/host/sound_input_hotfix_test.sh
+new file mode 100644
+index 0000000..23c7d2a
+--- /dev/null
++++ b/tests/host/sound_input_hotfix_test.sh
+@@ -0,0 +1,25 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-3.0-only
++set -eu
++cd "$(dirname "$0")/../.."
++OUT=${1:-build/sound-input-hotfix}
++mkdir -p "$OUT"
++DARWIN=
++[ "$(uname -s)" != Darwin ] || DARWIN=-D_DARWIN_C_SOURCE
++if [ "${DNBOX_TEST_PREGENERATED:-0}" != 1 ]; then sh host/build_host.sh --generate-only > "$OUT/assets.log" 2>&1; fi
++U=$(python3 - <<'PY'
++import importlib.util
++spec = importlib.util.spec_from_file_location('build', 'tools/build.py')
++b = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(b)
++u = ['firmware/src/' + p for p in b.O2_UNITS if p != 'dsp/bass303.c']
++u += ['firmware/src/app/factory_banks.c', *b.ORIGINAL_SYNTH_UNITS, *b.ORIGINAL_SYNTH_BACKENDS]
++print(' '.join(u))
++PY
++)
++${CC:-cc} -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -Wall -Wextra -Wno-unused-function -Wno-unused-parameter \
++    -D_POSIX_C_SOURCE=200809L $DARWIN -DX0X_HOST -DX0X_ORIGINAL_SYNTH=1 -DX0X_DEV_WOBBLE=0 -DX0X_WOBBLE=0 \
++    -DORIGINAL_USE_SOFT_FMA -DMIAMI_FX_NO_HOST_FENV -fno-fast-math -ffp-contract=off \
++    -Ifirmware/src -Ifirmware/src/dsp -Ibuild/gen -Iexperiments/original_synth -Iexperiments/wobble \
++    tests/host/sound_input_hotfix_test.c $U -lm -o "$OUT/test" > "$OUT/compile.log" 2>&1 || { cat "$OUT/compile.log"; exit 1; }
++"$OUT/test"
+diff --git a/tests/host/sound_matrix_test.c b/tests/host/sound_matrix_test.c
+index 056e570..f15fce0 100644
+--- a/tests/host/sound_matrix_test.c
++++ b/tests/host/sound_matrix_test.c
+@@ -103,7 +103,7 @@ static void mapping(int voice,int bank)
+     button_tap(B_EDIT);CHECK(cur_page()==1);select_row(-1);CHECK(cur_page()==0);
+     CHECK(!memcmp(&before,&proj.sound,sizeof before));
+     *page_of(V_PART)=sound_page();engine_bass_wheel_owners(1u<<voice);
+-    int n=engine_bass_requested_preset(voice);now_ms+=1000;enc_acc[EN_PRESET]=1;ui_input_only();
++    int n=engine_bass_requested_preset(voice);now_ms+=1000;enc_acc[EN_K2]=1;ui_input_only();
+     CHECK(engine_bass_requested_preset(voice)==n+1);CHECK(engine_bass_preset_pending(voice));
+     knob(2,1);knob(3,-1);CHECK(engine_bass_preset_pending(voice));
+     patch();CHECK(!engine_bass_preset_pending(voice));engine_bass_wheel_owners(0);
+diff --git a/tests/run_tests.sh b/tests/run_tests.sh
+index 8c7b649..7828351 100755
+--- a/tests/run_tests.sh
++++ b/tests/run_tests.sh
+@@ -112,12 +112,12 @@ test_class() {
+     s1c-slot|s1c-programs|s1c-delay-wrap|s1c-fx-controls|synth-arp-hooks) TEST_CLASS=G ;;
+     ui-synthone-patch|ui-synthone-frames) TEST_CLASS=G ;;   # SMK host fixtures regenerate build/gen
+     rec-live-smk) TEST_CLASS=S ;;   # these read build/gen from host-build (phase 1)
+-    save-note-quiet|original-release-integration|original-release-ui|freeplay-rate-pads|freeplay-live-keys|synth-bus-mute|storage-warning|freeplay-latency|pads-in-settings|boot-screen|ui-theme) TEST_CLASS=G ;;
++    save-note-quiet|original-release-integration|original-release-ui|freeplay-rate-pads|freeplay-live-keys|rec-37-physical-keys|synth-bus-mute|storage-warning|freeplay-latency|pads-in-settings|boot-screen|ui-theme) TEST_CLASS=G ;;
+     rec-held-duration|rec-endpoint-lifecycle|rec-endpoint-storage|rec-nonforward-guard|pattern-preset-notelock) TEST_CLASS=G ;;
+-    dsp-host-linkage|drum-pan|stereo|drum909-adpcm|drum909|copy-semantics|song-actions|home-globe-part|home-globe-part-matrix|seq-pad-led|seq-hit-light|seq-lane-label-tap|ui-feedback|home-overview|part-order|sound-matrix|sound-layout|chicago-presentation|chicago-readout|matrix-knob-caption|preset-navigation-noop|ui-303-entry|host-build|gen-nonfont-tables|project-protocol|project-runtime|project-stage|project-save-preflight|smp-begin-cancel|smc-fx-caption|smc-fx-page-port|smc-fx-two-page-strip|smc-fx-echo-page|smc-fx-peer-view|smc-fx-preset-preserve|smc-reachability|smc-ui|drum-page-contract|smc-ui-popup|ui-shared-glyph|ui-glyph-polish|ui-tape-reel|ui-perf-labels|ui-stock-no-perf|ui-chicago-env-motion|ui-drum-mix-material|smc-mixer-page|smc-ui-bounds|smc-ui-negative|smc-drum-mutes|smc-drum-rs|smc-performance-abort|smc-record-feedback|smc-lock|smc-lock-beat|smc-multi-peer|smc-multi-peer-negative|smc-select-mode|smc-pause-loss|smk-wheel-mode|perf-wheel-motion|miami-mw-wobble|smc-pickup-acceptance|roll-marks) TEST_CLASS=G ;;
++    dsp-host-linkage|drum-pan|stereo|drum909-adpcm|drum909|copy-semantics|song-actions|home-globe-part|home-globe-part-matrix|seq-pad-led|seq-hit-light|seq-lane-label-tap|ui-feedback|home-overview|part-order|sound-matrix|sound-layout|chicago-presentation|chicago-readout|matrix-knob-caption|preset-navigation-noop|sound-input-hotfix|bass-automation-switch|ui-303-entry|host-build|gen-nonfont-tables|project-protocol|project-runtime|project-stage|project-save-preflight|smp-begin-cancel|smc-fx-caption|smc-fx-page-port|smc-fx-two-page-strip|smc-fx-echo-page|smc-fx-peer-view|smc-fx-preset-preserve|smc-reachability|smc-ui|drum-page-contract|smc-ui-popup|ui-shared-glyph|ui-glyph-polish|ui-tape-reel|ui-perf-labels|ui-stock-no-perf|ui-chicago-env-motion|ui-drum-mix-material|smc-mixer-page|smc-ui-bounds|smc-ui-negative|smc-drum-mutes|smc-drum-rs|smc-performance-abort|smc-record-feedback|smc-lock|smc-lock-beat|smc-multi-peer|smc-multi-peer-negative|smc-select-mode|smc-pause-loss|smk-wheel-mode|perf-wheel-motion|miami-mw-wobble|smc-pickup-acceptance|roll-marks) TEST_CLASS=G ;;
+     adaptive-break-controls|adaptive-break-storage|audio-stress) TEST_CLASS=G ;;
+     perf-wheel-noise|ext-midi-rec-smk) TEST_CLASS=G ;;   # generates and reads shared build/gen headers
+-    dsp-host-linkage|drum-pan|stereo|drum909-adpcm|drum909|copy-semantics|song-actions|home-globe-part|home-globe-part-matrix|seq-pad-led|seq-hit-light|roll-marks|seq-lane-label-tap|ui-feedback|home-overview|part-order|sound-matrix|sound-layout|chicago-presentation|chicago-readout|matrix-knob-caption|preset-navigation-noop|ui-303-entry|host-build|gen-nonfont-tables|project-protocol|project-runtime|project-stage|project-save-preflight|smp-begin-cancel|smc-fx-caption|smc-fx-page-port|smc-fx-two-page-strip|smc-fx-echo-page|smc-fx-peer-view|smc-fx-preset-preserve|smc-reachability|smc-ui|drum-page-contract|smc-ui-popup|smc-remainder|smc-popup-engine|smc-audit-core|smc-audit-contract|ui-shared-glyph|ui-glyph-polish|ui-tape-reel|ui-perf-labels|ui-stock-no-perf|ui-chicago-env-motion|ui-drum-mix-material|smc-mixer-page|smc-ui-bounds|smc-ui-negative|smc-drum-mutes|smc-drum-rs|smc-performance-abort|smc-record-feedback|smc-lock|smc-lock-beat|smc-multi-peer|smc-multi-peer-negative|smc-select-mode|smc-pause-loss|smk-wheel-mode|perf-wheel-motion|miami-mw-wobble|smc-pickup-acceptance) TEST_CLASS=G ;;
++    dsp-host-linkage|drum-pan|stereo|drum909-adpcm|drum909|copy-semantics|song-actions|home-globe-part|home-globe-part-matrix|seq-pad-led|seq-hit-light|roll-marks|seq-lane-label-tap|ui-feedback|home-overview|part-order|sound-matrix|sound-layout|chicago-presentation|chicago-readout|matrix-knob-caption|preset-navigation-noop|sound-input-hotfix|bass-automation-switch|ui-303-entry|host-build|gen-nonfont-tables|project-protocol|project-runtime|project-stage|project-save-preflight|smp-begin-cancel|smc-fx-caption|smc-fx-page-port|smc-fx-two-page-strip|smc-fx-echo-page|smc-fx-peer-view|smc-fx-preset-preserve|smc-reachability|smc-ui|drum-page-contract|smc-ui-popup|smc-remainder|smc-popup-engine|smc-audit-core|smc-audit-contract|ui-shared-glyph|ui-glyph-polish|ui-tape-reel|ui-perf-labels|ui-stock-no-perf|ui-chicago-env-motion|ui-drum-mix-material|smc-mixer-page|smc-ui-bounds|smc-ui-negative|smc-drum-mutes|smc-drum-rs|smc-performance-abort|smc-record-feedback|smc-lock|smc-lock-beat|smc-multi-peer|smc-multi-peer-negative|smc-select-mode|smc-pause-loss|smk-wheel-mode|perf-wheel-motion|miami-mw-wobble|smc-pickup-acceptance) TEST_CLASS=G ;;
+     adaptive-break-controls|adaptive-break-storage) TEST_CLASS=G ;;
+     synth-param-jump|param-write-sources|ui-drum-glyph|ui-808-stage-rows|ui-drum-curve-axes|ui-midi-next-cancel|ui-selected-adsr-readout|ui-envelope-graph|ui-terse-action-copy|ui-terse-action-copy-sel|ui-fx-feedback-context|ui-no-loss-return|ui-song-empty-action|ui-key-sound-state|ui-drum-mix-selected|ui-synth-step-footer|ui-sound-footer-oracle|ui-release-footer-mutants|ui-pattern-sound-identity|ui-freeplay-state|ui-drum-tune-role|ui-snare-tone-law) TEST_CLASS=G ;;   # regenerates build/gen via smc_ui_test.sh
+     chicago-adsr-graph|ui-adsr-engine-graph|ui-drum-amp-graph|ui-drum-single-lane|ui-drum-kit-section|ui-list-feedback|ui-reverb-return|ui-settings-sections|ui-text-units|ui-arp-seq) TEST_CLASS=G ;;
+@@ -896,6 +896,16 @@ run ui-stock-no-perf env SMC_UI_TEST_FILE=tests/host/ui_stock_no_perf_test.c SMC
+ run ui-chicago-env-motion sh tests/host/ui_chicago_env_motion_test.sh
+ if [ "$PIL_SKIP" = 1 ]; then not_run matrix-knob-caption Pillow; else run matrix-knob-caption sh tests/host/matrix_knob_caption_test.sh; fi
+ if [ "$PIL_SKIP" = 1 ]; then not_run preset-navigation-noop Pillow; else run preset-navigation-noop sh tests/host/preset_navigation_noop_test.sh; fi
++if [ "$PIL_SKIP" = 1 ]; then
++  not_run sound-input-hotfix Pillow
++  not_run rec-37-physical-keys Pillow
++  not_run bass-automation-switch Pillow
++else
++  run sound-input-hotfix sh tests/host/sound_input_hotfix_test.sh
++  run rec-37-physical-keys sh tests/host/rec_37_keys_test.sh
++  run bass-automation-switch sh tests/host/bass_automation_switch_test.sh
++  run engine-automation-project-browser node tests/host/engine_automation_project_browser_test.mjs
++fi
+ if [ "$PIL_SKIP" = 1 ]; then not_run ui-303-entry Pillow; elif [ "$ASAN_SKIP" = 1 ]; then not_run ui-303-entry ASan; else run ui-303-entry sh tests/host/pro_303_entry_crash_test.sh; fi
+ # When X0X_TESTS selects scenarios alone, host-build is filtered out — build x0x_host here
+ # (same pattern as perf-scratch) so filtered-alone runs do not fail on a missing binary.
+diff --git a/tools/build.py b/tools/build.py
+index 712e13f..70efba1 100644
+--- a/tools/build.py
++++ b/tools/build.py
+@@ -314,9 +314,9 @@ def generate():
+ def _generate_locked():
+     """Body of generate(), called with GEN/.generate.lock held."""
+     if BOARD == "smk37" and MODEL in ("elite", "pro"):
+-        import gen_chicago_compact
+-        gen_chicago_compact.generate(SRC / "experiments/original_synth/chicago_packed_private.h",
+-                                     GEN / "chicago_compact_private.h")
++        import gen_chicago_fast32
++        gen_chicago_fast32.generate(SRC / "experiments/original_synth/chicago_packed_private.h",
++                                    GEN, fold_lo=True)
+     if gen_cache.restore(GEN):
+         print("generate: cached font, drums, and break bank")
+         write_fittab_id()
+@@ -508,8 +508,10 @@ def app_compile_commands(flags, original_synth, wobble):
+                 uf = [f for f in uf if f != "-flto"]
+             if S1C == "1" and Path(u).stem in S1C_OZ_UNITS:
+                 uf = ["-Oz" if flag == "-Os" else flag for flag in uf]
++            if S1C == "1" and Path(u).stem in {"s1c","s1u"}:
++                uf = ["-O3" if flag in ("-Os","-Oz","-O2") else flag for flag in uf]
+             if BOARD == "smk37" and MODEL in ("elite", "pro") and Path(u).stem == "chicago_packed":
+-                uf = [*uf, "-DX0X_CHICAGO_COMPACT_HEADERS=1"]
++                uf = [*uf, "-DX0X_CHICAGO_FAST32=1", "-DX0X_CHICAGO_FOLD_RESIDUAL_MIN=1"]
+             if SUPERJ6_FACTORY == "1" and synthone_patch == "1":
+                 uf = ["-Oz" if flag == "-Os" else flag for flag in uf]
+             if SUPERJ6_FACTORY == "1" and Path(u).stem in {"dnbx_core", "juno6"}:
+@@ -556,7 +558,7 @@ def build_app():
+         flags.append(usb_name)  # app only: loader, VID/PID and package identity unchanged
+     if VERSION and os.environ.get("X0X_DEBUG") == "1":
+         raise SystemExit("X0X_DEBUG=1 (register peek / poke over USB) is for development builds only")
+-    for flag in ("X0X_CDC", "X0X_DEBUG", "X0X_DEV_WOBBLE", "X0X_WOBBLE", "X0X_LCD_TRACE"):
++    for flag in ("X0X_CDC", "X0X_DEBUG", "X0X_DEV_WOBBLE", "X0X_WOBBLE", "X0X_LCD_TRACE", "X0X_UI_SMALL_CANVAS"):
+         v = os.environ.get(flag)    # unset: the default in firmware headers / below
+         if v in ("0", "1"):
+             flags.append(f"-D{flag}={v}")

@@ -1,0 +1,51 @@
+--- a/firmware/src/dsp/drum808.c
++++ b/firmware/src/dsp/drum808.c
+@@ -970,6 +970,7 @@
+             for (i = 0; i < 6; i++)
+                 dt[i] = bank_dt1(b, i);
+         }
++        #pragma clang loop unroll(full)
+         for (i = 0; i < 6; i++) {
+             const uint32_t d = dt[i], old = b->ph[i], t = old + d, u = t - BANK_DUTY;
+             float v;
+@@ -1106,9 +1107,9 @@
+  * do not alias the float output buf). Written back once at the end. */
+ __attribute__((noinline)) static int cy_run(d8_cy_t *restrict v, float *restrict buf, const float *restrict bus, int m)
+ {
+-    const float c10 = k_cy_bp1[0], c11 = k_cy_bp1[1], c12 = k_cy_bp1[2], c13 = k_cy_bp1[3];
++    const float c10 = k_cy_bp1[0], c11 = k_cy_bp1[1];
+     const float c14 = k_cy_bp1[4], c15 = k_cy_bp1[5], c16 = k_cy_bp1[6];
+-    const float c20 = k_cy_bp2[0], c21 = k_cy_bp2[1], c22 = k_cy_bp2[2], c23 = k_cy_bp2[3];
++    const float c20 = k_cy_bp2[0], c21 = k_cy_bp2[1];
+     const float c24 = k_cy_bp2[4], c25 = k_cy_bp2[5], c26 = k_cy_bp2[6];
+     const float sus1_b0 = v->sus1.b0, sus1_e1 = v->sus1.e1, sus1_e2 = v->sus1.e2;
+     const float sus2_b0 = v->sus2.b0, sus2_e1 = v->sus2.e1, sus2_e2 = v->sus2.e2;
+@@ -1146,16 +1147,20 @@
+         float b1, b2, g1, g2, g3, sus, body_pre, body_dk, body, top_in, top, c1, y;
+         float bx, yy;
+         /* bq3 bp1 + opamp: the same ops as bq3_run(&v->bp1, k_cy_bp1, bus) */
+-        y = c10 * bus_x + bp1z0;
+-        bp1z0 = c11 * bus_x - c14 * y + bp1z1;
+-        bp1z1 = c12 * bus_x - c15 * y + bp1z2;
+-        bp1z2 = c13 * bus_x - c16 * y;
++        bx = c10 * bus_x;
++        yy = c11 * bus_x;
++        y = bx + bp1z0;
++        bp1z0 = yy - c14 * y + bp1z1;
++        bp1z1 = -bx - c15 * y + bp1z2;
++        bp1z2 = -yy - c16 * y;
+         b1 = opamp_clip(y, 14.0f, 1.0f / 14.0f);
+         /* bq3 bp2 */
+-        y = c20 * bus_x + bp2z0;
+-        bp2z0 = c21 * bus_x - c24 * y + bp2z1;
+-        bp2z1 = c22 * bus_x - c25 * y + bp2z2;
+-        bp2z2 = c23 * bus_x - c26 * y;
++        bx = c20 * bus_x;
++        yy = c21 * bus_x;
++        y = bx + bp2z0;
++        bp2z0 = yy - c24 * y + bp2z1;
++        bp2z1 = -bx - c25 * y + bp2z2;
++        bp2z2 = -yy - c26 * y;
+         b2 = opamp_clip(y, 14.0f, 1.0f / 14.0f);
+         if (D8_UNLIKELY(e1t > 0.0f)) {
+             e1 += (e1t - e1) * atk_c;

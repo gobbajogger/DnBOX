@@ -1,0 +1,8 @@
+FAIL: pro/heavy: 16250 us exceeds 10809 us
+FAIL: pro/heavy: 49 stale spans / 50 late events
+FAIL: pro/heavy: render or worker not retired cleanly
+FAIL: pro/heavy: 340/391 complete audio halves, 233823/233823 frames
+FAIL: elite/heavy: 16224 us exceeds 10809 us
+FAIL: elite/heavy: 49 stale spans / 50 late events
+FAIL: elite/heavy: render or worker not retired cleanly
+FAIL: elite/heavy: 340/391 complete audio halves, 233823/233823 frames

@@ -1,0 +1,51 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -973,6 +973,34 @@
+     d9_emit_block(bus, m);
+ }
+ 
++/* At 1:1, an integer-aligned unshaped read needs no interpolation. Keep the
++ * same extra decoded sample and histories because a later pitch change can use it. */
++__attribute__((noinline)) static void d9_smp_unity(d9_smp_t *s, float *y, int n)
++{
++    uint32_t k = s->dk;
++    int32_t prior = s->h0, current = s->h1;
++    int32_t pred = s->pred, idx = s->idx;
++    const uint8_t *adpcm = s->adpcm;
++    d9_env_t out = s->out;
++    if (n && k == s->pos) {
++        prior = current;
++        current = ima_decode(adpcm, k++, &pred, &idx);
++    }
++    for (int i = 0; i < n; ++i) {
++        if (k < s->len) {
++            prior = current;
++            current = ima_decode(adpcm, k++, &pred, &idx);
++            y[i] = ((float)prior * (1.0f / 32768.0f)) * d9_env_tick(&out);
++        } else {
++            y[i] = ((float)current * (1.0f / 32768.0f)) * d9_env_tick(&out);
++        }
++    }
++    s->h0 = prior; s->h1 = current;
++    s->pred = pred; s->idx = idx;
++    s->dk = k; s->pos += (uint32_t)n;
++    s->out = out;
++}
++
+ /* Hats, ride, crash (render_sampler) */
+ static void d9_render_smp(d9_smp_t *s, const d9_bus_t *bus, int n)
+ {
+@@ -985,6 +1013,13 @@
+     const float pre = 1.0f + s->drive * 0.5f;
+     const uint8_t *adpcm = s->adpcm;
+     const uint32_t len = s->len;
++    if (!drive && s->inc == 1u && s->incf == 0u && s->frac == 0u &&
++        s->pos <= len && (uint32_t)m <= len - s->pos &&
++        (s->dk == s->pos || s->dk == s->pos + 1u)) {
++        d9_smp_unity(s, bus->y, m);
++        d9_emit_block(bus, m);
++        return;
++    }
+     /* Decode forward to sample pos+1 (to the last sample at the end): the same
+      * values as a fully decoded buffer. pos only goes up, so each sample is
+      * decoded once (up to 4 a sample at pitch x4). Drive and the shape type

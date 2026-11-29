@@ -1,0 +1,138 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -334,6 +334,22 @@
+     return o;
+ }
+ 
++#if DNBOX_S1_STATIONARY_VOICE
++#if !S1C_FAST || S1C_KR <= 1 || !S1C_CSM || !S1C_NO_SEQ || !DNBOX_S1_SKIP_FIXED
++#error "Stationary coefficients require immutable raw parameter reads and exact fixed-point admission"
++#endif
++/* All remaining inputs to the eight-tick coefficient update are now
++ * invariant for one render/worker invocation. P(FENV)==0 removes
++ * filter envelope dependence; positive CUT means signed zero cannot
++ * alter the subtraction. The per-sample envelopes/states still advance. */
++static int stationary_voice_params(const s1c *s)
++{
++    return !s->mono_prev && P(MONO)==0.0f && P(FENV)==0.0f &&
++       (int)P(LPITCH)==0 && (int)P(LDET)==0 && (int)P(LFM)==0 &&
++       (int)P(LMIX)==0 && (int)P(LRES)==0 && (int)P(LCUT)==0;
++}
++#endif
++
+ /* ---- one voice sample ---- */
+ static float voice_run(s1c *s, s1c_voice *v)
+ {
+@@ -388,7 +404,11 @@
+ #if S1C_KR > 1
+ /* Cheap voice: pitch, LFO, key-tracking and filter coefficients at control rate (every S1C_KR
+  * samples), sines from a 256-point table, the filter envelope still per sample in the cutoff. */
+-static float voice_run_kr(s1c *s, s1c_voice *v)
++static float voice_run_kr(s1c *s, s1c_voice *v
++#if DNBOX_S1_STATIONARY_VOICE
++                          , uint8_t *stationary_seen
++#endif
++                          )
+ {
+     int mono = P(MONO) > 0.0f, ft = (int)P(FTYPE);
+     /* Stable held decay: the generic ADSRs neither change mode/pole nor
+@@ -404,6 +424,9 @@
+     }
+     if (--v->kc <= 0) {
+         v->kc = S1C_KR;
++#if DNBOX_S1_STATIONARY_VOICE
++        if (!stationary_seen || !*stationary_seen) {
++#endif
+         float base = mono ? s->monos : v->freq, half = 0.5f * s->sr;
+         float plfo = 1.0f + lfo01(s, P(LPITCH)) * 0.0594630944f, k = P(DETM) * plfo;
+         int sem1=(int)P(SEMI1), sem2=(int)P(SEMI2);
+@@ -437,6 +460,10 @@
+             float cc = tanf(3.14159265f * cut / s->sr), a1 = 1.0f / (1.0f + 1.41421356f * cc + cc * cc);
+             v->ka1 = a1; v->ka4 = 2.0f * (cc * cc - 1.0f) * a1; v->ka5 = (1.0f - 1.41421356f * cc + cc * cc) * a1;
+         }
++#if DNBOX_S1_STATIONARY_VOICE
++            if (stationary_seen) *stationary_seen = 1;
++        }
++#endif
+     }
+     int bl = P(BLE) > 0.0f;
+     float o1 = morph(&v->ph[0], v->kf1, P(I1), bl, s->sr) * v->vamp * P(VOL1);
+@@ -466,8 +493,13 @@
+     }
+     return y + P(FMIX) * (fo - y);
+ }
++#if DNBOX_S1_STATIONARY_VOICE
++#define voice_run(s,v) voice_run_kr((s),(v),NULL)
++#define voice_stationary(s,v,seen) voice_run_kr((s),(v),(seen))
++#else
+ #define voice_run voice_run_kr
+ #endif
++#endif
+ /* ---- FX ---- */
+ typedef s1u_cc s1c_cc;
+ #define comp_coef s1u_comp_coef
+@@ -899,6 +931,14 @@
+ {
+     (void)unused;
+     s1c_split *w=split_area;
++#if DNBOX_S1_STATIONARY_VOICE
++    uint8_t seen[S1C_SPLIT_UPPER]={0};
++    /* split_eligible has already checked the voice fixed-point inputs. */
++    const int stationary=stationary_voice_params(&w->copy);
++#define split_voice(v,j) voice_stationary(&w->copy,(v),stationary?&seen[(j)]:NULL)
++#else
++#define split_voice(v,j) voice_run(&w->copy,(v))
++#endif
+ #if DNBOX_S1_VOICE_MAJOR
+     for(unsigned f=0;f<w->len;) {
+         unsigned end=f+(f==0?1:8);
+@@ -907,7 +947,7 @@
+          * adjacent steps of each voice together for instruction/data locality. */
+         for(unsigned j=0;j<S1C_SPLIT_UPPER;j++) {
+             s1c_voice *v=&w->copy.v[DNBOX_S1_SPLIT_START+j];
+-            if(v->stage) for(unsigned k=f;k<end;k++) w->term[k][j]=voice_run(&w->copy,v);
++            if(v->stage) for(unsigned k=f;k<end;k++) w->term[k][j]=split_voice(v,j);
+         }
+         f=end;
+         plat_cpu2_sync();
+@@ -918,7 +958,7 @@
+     for(unsigned f=0;f<w->len;f++) {
+         for(unsigned j=0;j<S1C_SPLIT_UPPER;j++) {
+             s1c_voice *v=&w->copy.v[DNBOX_S1_SPLIT_START+j];
+-            if(v->stage) w->term[f][j]=voice_run(&w->copy,v);
++            if(v->stage) w->term[f][j]=split_voice(v,j);
+         }
+         if ((f&7u)==7u || f+1==w->len) {
+             plat_cpu2_sync();
+@@ -958,6 +998,13 @@
+ #endif
+ #endif
+     (void)cr; (void)cw;
++#if DNBOX_S1_STATIONARY_VOICE
++    uint8_t voice_seen[S1C_VOICES]={0};
++    const int stationary=moving_n==0 && stationary_voice_params(s);
++#define main_voice(v,j) voice_stationary(s,(v),stationary?&voice_seen[(j)]:NULL)
++#else
++#define main_voice(v,j) voice_run(s,(v))
++#endif
+ #if DNBOX_S1_ROOM_MONO_INPUT && !S1C_BUSFX && S1C_FAST
+     int room_twin = !memcmp(s->hp_y[0], s->hp_y[1], sizeof s->hp_y[0])
+ #if !S1C_NO_RVCOMP
+@@ -1063,7 +1110,7 @@
+             if(split_live) {
+                 consumed=1;
+                 for(unsigned j=0;j<DNBOX_S1_SPLIT_START;j++)
+-                    if(s->v[j].stage) y+=voice_run(s,&s->v[j]);
++                    if(s->v[j].stage) y+=main_voice(&s->v[j],j);
+                 for(unsigned j=0;j<S1C_SPLIT_UPPER;j++)
+                     if(s->v[DNBOX_S1_SPLIT_START+j].stage) y+=work->term[q][j];
+                 if(q+1==work->len) {
+@@ -1079,7 +1126,7 @@
+         if(!consumed) {
+ #endif
+         if (P(MONO) > 0.0f) { if (s->v[0].root != -1 && s->v[0].stage) y = voice_run(s, &s->v[0]); }
+-        else for (i = 0; i < S1C_VOICES; i++) if (s->v[i].root != -1 && s->v[i].stage) y += voice_run(s, &s->v[i]);
++        else for (i = 0; i < S1C_VOICES; i++) if (s->v[i].root != -1 && s->v[i].stage) y += main_voice(&s->v[i],i);
+ #if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
+         }
+ #endif
