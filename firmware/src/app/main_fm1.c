@@ -13,6 +13,8 @@ extern uint32_t _pool_start[], _pool_end[], _rt_start[], _rt_end[], _rt_load[], 
  * Twice the half averages a heavy step over twice the time, for one more half of latency. */
 #define HALF_FRAMES 512u                    /* I2S half buffer: 11.6 ms at 44.1 kHz */
 #define HALF_WORDS (HALF_FRAMES * 2u)
+/* ALNK sends one stereo frame per 544 ticks of the stock 24 MHz TIMER4 clock. */
+#define HALF_DMA_TICKS (HALF_FRAMES * 544u)
 #define REND_FRAMES 256u                    /* engine_render's most per call */
 #if FELUCCA_UAC
 _Static_assert(REND_FRAMES == UA_HALF, "usb.c sizes the USB audio ring band for this block");
@@ -99,10 +101,14 @@ void fm1_alnk0_irq(void)                            /* via isr_alnk0 (hal/fm1_is
     uint8_t p = fm1_audio_pending();
     fm1_audio_ack_aux(p);
     if (p & FM1_AUDIO_HALF) {
+        uint32_t started = fm1_ticks();
         uint32_t half = fm1_audio_free_half();
         render_block(&abuf[half * HALF_WORDS]);
         fm1_audio_ack_half();
-        if (fm1_audio_free_half() != half) {
+        /* An even number of DMA flips restores the same half bit. The raw
+         * TIMER4 interval brackets both half reads and tolerates a rollover. */
+        if (fm1_audio_free_half() != half ||
+            (uint32_t)(fm1_ticks() - started) >= HALF_DMA_TICKS) {
 #if X0X_DEBUG
             x0x_worst.late_in++;
 #endif
