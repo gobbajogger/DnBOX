@@ -1634,6 +1634,9 @@ static __attribute__((noinline)) int prepare_voice(s1c *s, float c1, float c2)
     return 1;
 }
 #endif
+#if DNBOX_DIAG_CENTERED_FX && S1C_FAST && S1C_NO_SEQ && !S1C_BUSFX
+volatile uint32_t s1c_centered_frames, s1c_centered_twin_frames;
+#endif
 void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 {
     unsigned f, i;
@@ -1679,6 +1682,15 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 #if !S1C_BUSFX && S1C_FAST
     static const float silent_dlp[2][5] = {{0}};
     int delay_ladders_silent = memcmp(s->dlp, silent_dlp, sizeof s->dlp) == 0;
+#endif
+#if DNBOX_DIAG_CENTERED_FX && S1C_FAST && S1C_NO_SEQ && !S1C_BUSFX
+    /* Centered pan and bypassed phaser stay fixed until the next call.
+     * Their dry channels then share the same sample and phase advance. */
+    const int centered = P(PANA) == 0.0f && s->t[PANA] == 0.0f &&
+        P(PHMIX) == 0.0f && s->t[PHMIX] == 0.0f &&
+        s->pan_ph >= 0.0f && s->pan_ph < 1.0f && c2 >= 0.0f && c2 <= 1.0f;
+    const int delay_input_twin = centered && P(FTYPE) == 0.0f &&
+        !memcmp(s->dlp[0], s->dlp[1], sizeof s->dlp[0]);
 #endif
 #if DNBOX_S1_ROOM_MONO_INPUT && !S1C_BUSFX && S1C_FAST
     int room_twin = !memcmp(s->hp_y[0], s->hp_y[1], sizeof s->hp_y[0])
@@ -1913,9 +1925,18 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         y *= lfo10(s, P(LTREM));
         /* autopan, equal power */
         float L, R;
-        s1u_autopan(&s->pan_ph, y, P(PANF), P(PANA), s->sr, &L, &R);
-        /* phaser */
-        s1u_phaser_run(&s->ph, &L, &R, P(PHMIX), P(PHRATE), P(PHW), P(PHFB), s->sr);
+#if DNBOX_DIAG_CENTERED_FX && S1C_FAST && S1C_NO_SEQ && !S1C_BUSFX
+        if (centered) {
+            s->pan_ph += P(PANF) / s->sr;
+            if (s->pan_ph >= 1.0f) s->pan_ph -= 1.0f;
+            /* Exact table entries for angles pi/4 and 3pi/4. */
+            L = R = y * 0.707106769f;
+        } else
+#endif
+        {
+            s1u_autopan(&s->pan_ph, y, P(PANF), P(PANA), s->sr, &L, &R);
+            s1u_phaser_run(&s->ph, &L, &R, P(PHMIX), P(PHRATE), P(PHW), P(PHFB), s->sr);
+        }
 #if !S1C_BUSFX
 #if S1C_LIVE_DELAY
         float mL = L, mR = R;
@@ -1939,7 +1960,12 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
             s1c_fb left = {.f = L}, right = {.f = R};
             if (!delay_ladders_silent || (left.u | right.u)) {
                 delay_ladders_silent = 0;
-                dL = ladder(s->dlp[0], L, s->dl_fc, 0.0f); dR = ladder(s->dlp[1], R, s->dl_fc, 0.0f);
+                dL = ladder(s->dlp[0], L, s->dl_fc, 0.0f);
+#if DNBOX_DIAG_CENTERED_FX && S1C_FAST && S1C_NO_SEQ && !S1C_BUSFX
+                dR = delay_input_twin ? dL : ladder(s->dlp[1], R, s->dl_fc, 0.0f);
+#else
+                dR = ladder(s->dlp[1], R, s->dl_fc, 0.0f);
+#endif
             }
 #else
             float pv = clampf(log2f(P(CUT)), 10.0f, 14.4284f);
@@ -2210,6 +2236,13 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 #endif
         outl[f] = L; outr[f] = R;
     }
+#if DNBOX_DIAG_CENTERED_FX && S1C_FAST && S1C_NO_SEQ && !S1C_BUSFX
+    if (centered) s1c_centered_frames += n;
+    if (delay_input_twin) {
+        memcpy(s->dlp[1], s->dlp[0], sizeof s->dlp[0]);
+        s1c_centered_twin_frames += n;
+    }
+#endif
 #if DNBOX_S1_ROOM_MONO_INPUT && !S1C_BUSFX && S1C_FAST
     if (room_twin) {
         memcpy(s->hp_y[1],s->hp_y[0],sizeof s->hp_y[0]);
