@@ -13,8 +13,8 @@ static int runtime_result(original_runtime_part *p, int ok)
     return p->status;
 }
 
-X0X_COLD int original_runtime_init(original_runtime_part *p, const uint8_t cell[32], float bpm,
-    original_chicago_tuning *tuning, const original_chicago_fx2_cold_owner *fx)
+X0X_COLD int original_runtime_init_prepared(original_runtime_part *p, const uint8_t cell[32], float bpm,
+    original_chicago_tuning *tuning, const original_chicago_fx2_cold_owner *fx, const s1_dry_part *prepared)
 {
     if (!p || !cell) return ORIGINAL_RUNTIME_INVALID;
     (void)original_sound_adopt_legacy_cell((uint8_t *)cell);
@@ -31,17 +31,17 @@ X0X_COLD int original_runtime_init(original_runtime_part *p, const uint8_t cell[
         juno6_chorus_init(&p->dsp.juno.chorus,44100);
         rc=ORIGINAL_RUNTIME_OK;
     } else if (kind == ORIGINAL_SOUND_SYNTHONE) {
-        s1_part_init(&p->dsp.synthone);
 #if X0X_S1C
-        /* The part's Chicago FX2 object is idle while it plays Synth One: its
-         * reverb lines and delay pool live there (retire re-initialises it). */
         if (!fx || !fx->context) return p->status = ORIGINAL_RUNTIME_NEEDS_FX;
-        s1_part_bind(&p->dsp.synthone, fx->context);
-        {
+        if (prepared) p->dsp.synthone = *prepared;
+        else {
             unsigned program = original_sound_s1_program(cell);
-            /* A missing pack or program plays INIT: still a valid, selectable sound. */
-            if (program) (void)s1_part_program(&p->dsp.synthone, program - 1u);
+            (void)s1_part_program(&p->dsp.synthone, program ? program - 1u : S1_PART_INIT);
         }
+        s1_part_bind(&p->dsp.synthone, fx->context);
+#else
+        (void)prepared;
+        s1_part_init(&p->dsp.synthone);
 #endif
 #if X0X_SYNTHONE_PATCH
         if (original_sound_edit_mask(cell) & S1_PATCH_MASK) s1_part_apply_cell(&p->dsp.synthone, cell);
@@ -73,6 +73,12 @@ X0X_COLD int original_runtime_init(original_runtime_part *p, const uint8_t cell[
      * prepared instance so its first queued/sequence note never precedes the
      * threshold snapshot. Further prepare calls are explicitly idempotent. */
     return original_runtime_prepare(p, bpm);
+}
+
+X0X_COLD int original_runtime_init(original_runtime_part *p, const uint8_t cell[32], float bpm,
+    original_chicago_tuning *tuning, const original_chicago_fx2_cold_owner *fx)
+{
+    return original_runtime_init_prepared(p, cell, bpm, tuning, fx, NULL);
 }
 
 #if X0X_ARP_ENGINE

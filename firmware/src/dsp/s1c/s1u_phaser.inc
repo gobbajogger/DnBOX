@@ -14,9 +14,17 @@ static inline float phaser_product(float v, float angle)
 static float phaser_ch(float r[4][3], float *fb, float in, float lfo, float f4, float f5, float fbk, float sr)
 {
     float w = 0.5f * (S1U_TWO_PI * 800.0f - S1U_TWO_PI * 100.0f) * (1.0f - lfo) + S1U_TWO_PI * 100.0f;
-    float m = 1.5f, t[4];
+    float m = 1.5f, t[4] = {r[0][1], r[1][1], r[2][1], r[3][1]};
     int k;
-    for (k = 0; k < 4; k++) { t[k] = phaser_product(r[k][1], m * w / sr); m *= 1.5f; }
+    /* The largest multiplier is 1.5^4, below 8. With |w| < sr/8
+     * all four cosines are positive and preserve signed zero. */
+#ifdef S1C_FASTMATH
+    if (!(fm_fabsf(w) < sr * 0.125f && t[0] == 0.0f && t[1] == 0.0f &&
+          t[2] == 0.0f && t[3] == 0.0f))
+#endif
+    {
+        for (k = 0; k < 4; k++) { t[k] = phaser_product(t[k], m * w / sr); m *= 1.5f; }
+    }
     float r40 = -((f5 * t[0] + f4 * r[0][2]) - (in + fbk * *fb));
     float r30 = f5 * (t[0] - t[1]) + r[0][2] + f4 * (r40 - r[1][2]);
     float r20 = f5 * (t[1] - t[2]) + r[1][2] + f4 * (r30 - r[2][2]);

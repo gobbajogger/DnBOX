@@ -19,6 +19,7 @@ void s1u_lfo_tick(s1u_lfo *l, float step, int shape, float amount, float smooth_
 /* ---- table sine: ph is a 32-bit phase (one turn = 2^32) ---- */
 void s1u_sine_prepare(void);
 float s1u_sin(uint32_t ph);
+float s1u_sin_ready(uint32_t ph);
 
 /* ---- filters ---- */
 float s1u_ladder_a(float x);                                   /* x = cut * 2 / sr (<= 1) -> ladder coefficient */

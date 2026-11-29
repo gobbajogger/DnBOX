@@ -72,14 +72,24 @@ void s1u_sine_prepare(void)
     for (unsigned i=0; i<=256; ++i) sin_full[i] = sin_at(i);
     sin_prepared = sin_full;
 }
-float s1u_sin(uint32_t ph)
+static inline float sine_between(uint32_t ph, float a, float b)
 {
-    const uint32_t i=ph>>24;
-    const float *t = sin_prepared;
-    const float a = t ? t[i] : sin_at(i);
-    const float b = t ? t[i+1] : sin_at(i+1);
     const float f=(float)(ph&0xFFFFFFu)*(1.0f/16777216.0f);
     return a+f*(b-a);
+}
+
+/* s1c_init prepares the complete table before it starts either voice lane. */
+__attribute__((noinline)) float s1u_sin_ready(uint32_t ph)
+{
+    const unsigned i=ph>>24;
+    return sine_between(ph, sin_full[i], sin_full[i+1]);
+}
+
+float s1u_sin(uint32_t ph)
+{
+    if (sin_prepared) return s1u_sin_ready(ph);
+    const unsigned i=ph>>24;
+    return sine_between(ph, sin_at(i), sin_at(i+1));
 }
 
 /* ---- LFO ---- */

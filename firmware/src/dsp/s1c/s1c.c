@@ -260,9 +260,21 @@ static inline s1c_morph morph_params(float pos)
     float f = pos * 3.0f; int k = (int)f; if (k > 2) k = 2;
     return (s1c_morph){k, f - k};
 }
-static float morph_step(uint32_t *ph, float dt, int k, float f, int bl, uint32_t step)
+static __attribute__((noinline)) float morph_step(uint32_t *ph, float dt, int k, float f, int bl, uint32_t step)
 {
     float t = (float)*ph * (1.0f / Q32);
+    /* The selected 1/32-turn bins are at least 1/32 of a turn
+     * from all three square/pulse edges (0, 1/8 and 1/2).
+     * At dt <= 1/64 both BLEPs are exactly +0, including the
+     * rounding in t+1-width. Edges and higher pitches use shape. */
+    if (dt <= 0.015625f && ((0x7ffe7fe6u >> (*ph >> 27)) & 1u))
+        bl = 0;
+    if (k == 0 && !bl) {
+        const float tri = t < 0.5f ? 4.0f * t - 1.0f : 3.0f - 4.0f * t;
+        const float sq = t < 0.5f ? -1.0f : 1.0f;
+        *ph += step;
+        return f > 0.0f ? tri + f * (sq - tri) : tri;
+    }
     if (k == 1 && !bl) {
         /* Only the middle interval differs between the plain square and
          * eighth pulse. Keep the original interpolation in that interval. */
@@ -401,7 +413,7 @@ static float voice_run(s1c *s, s1c_voice *v)
 }
 
 #if S1C_KR > 1 || S1C_FAST
-#define sine_t s1u_sin
+#define sine_t s1u_sin_ready
 #endif
 #if S1C_KR > 1
 /* Cheap voice: pitch, LFO, key-tracking and filter coefficients at control rate (every S1C_KR

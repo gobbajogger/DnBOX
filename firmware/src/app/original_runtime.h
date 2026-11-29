@@ -62,6 +62,8 @@ typedef union {
  * remain a visible refusal. No old engine or bank is involved. */
 int original_runtime_init(original_runtime_part *, const uint8_t cell[32], float bpm,
     original_chicago_tuning *, const original_chicago_fx2_cold_owner *);
+int original_runtime_init_prepared(original_runtime_part *, const uint8_t cell[32], float bpm,
+    original_chicago_tuning *, const original_chicago_fx2_cold_owner *, const s1_dry_part *);
 /* Call on an initialized or zero-initialized part before cold replacement;
  * externally owned Chicago resources must be retired before overwriting it. */
 int original_runtime_retire(original_runtime_part *);

@@ -24,6 +24,11 @@ static void s1_patch_replaced(int voice)
 #endif
 
 static volatile uint32_t bass_request[NBASS], bass_applied[NBASS];
+#if X0X_S1C
+/* Foreground owns the inactive copy while publishing. No effect arena is
+ * attached until the audio boundary admits the corresponding request. */
+static s1_dry_part bass_prepared_s1[NBASS] POOL;
+#endif
 static uint32_t bass_request_serial;
 static volatile uint32_t bass_publish_seq[NBASS], bass_midi_mark[NBASS], bass_cq_mark[NBASS];
 typedef struct { uint32_t token, midi, cq; } bass_request_t;
@@ -47,11 +52,29 @@ static int bass_request_snapshot(int voice, bass_request_t *r)
     __asm__ volatile("" ::: "memory");
     return serial == bass_publish_seq[voice];
 }
-static void bass_publish_request(int voice, uint32_t token)
+#if X0X_S1C
+enum { BASS_REQ_PRESET_BITS = 10 };
+#else
+enum { BASS_REQ_PRESET_BITS = 7 };
+#endif
+#define BASS_REQ_PRESET_MASK ((1u << BASS_REQ_PRESET_BITS) - 1u)
+#define BASS_REQ_SERIAL_SHIFT (BASS_REQ_PRESET_BITS + 2)
+#define BASS_REQ_SERIAL_MASK ((1u << (31 - BASS_REQ_SERIAL_SHIFT)) - 1u)
+static void bass_publish_request(int voice, uint32_t token, uint8_t gate)
 {
     ++bass_publish_seq[voice];
     __asm__ volatile("" ::: "memory");
+    bass_gate_pat[voice] = gate;
     bass_midi_mark[voice] = plat_midi_mark(); bass_cq_mark[voice] = cq_w;
+#if X0X_S1C
+    if ((token & 0x80000000u) &&
+        ((token >> BASS_REQ_PRESET_BITS) & 3u) == ORIGINAL_SOUND_SYNTHONE) {
+        unsigned preset = token & BASS_REQ_PRESET_MASK;
+        s1_dry_part *next = &bass_prepared_s1[voice];
+        memset(next, 0, sizeof *next);
+        (void)s1_part_program(next, preset ? preset - 1u : S1_PART_INIT);
+    }
+#endif
     bass_request[voice] = token;
     __asm__ volatile("" ::: "memory");
     ++bass_publish_seq[voice];
@@ -208,14 +231,6 @@ static unsigned bass_cell_preset(const uint8_t *cell)
 #endif
     return cell[30];
 }
-#if X0X_S1C
-enum { BASS_REQ_PRESET_BITS = 10 };
-#else
-enum { BASS_REQ_PRESET_BITS = 7 };
-#endif
-#define BASS_REQ_PRESET_MASK ((1u << BASS_REQ_PRESET_BITS) - 1u)
-#define BASS_REQ_SERIAL_SHIFT (BASS_REQ_PRESET_BITS + 2)
-#define BASS_REQ_SERIAL_MASK ((1u << (31 - BASS_REQ_SERIAL_SHIFT)) - 1u)
 static int bass_tagged_cell_validate(uint8_t *cell, bass_sound_tag_t *tag, int *bank)
 {
     bass_sound_info_t info;
@@ -457,7 +472,7 @@ X0X_COLD int engine_bass_requested_bank(int v)
 X0X_COLD int engine_bass_requested_preset(int v)
 { bass_request_t r; return (unsigned)v < NBASS && bass_request_snapshot(v, &r) && engine_bass_preset_pending(v) ? (int)(r.token & BASS_REQ_PRESET_MASK) : engine_bass_preset_index(v); }
 X0X_COLD void engine_bass_cancel_preset(int v)
-{ if ((unsigned)v < NBASS) bass_publish_request(v, 0x40000000u | ((++bass_request_serial & 0x3fffffu) << 8)); }
+{ if ((unsigned)v < NBASS) bass_publish_request(v, 0x40000000u | ((++bass_request_serial & 0x3fffffu) << 8), bass_gate_pat[v]); }
 void engine_bass_edit_hold(int hold)
 {
     __asm__ volatile("" ::: "memory");
@@ -497,15 +512,14 @@ X0X_COLD int engine_bass_select_preset_at(int v, int bank, int preset, sound_t *
     if ((unsigned)v >= NBASS || !sound || sound != mot_base_snd ||
         (unsigned)preset >= original_sound_factories((unsigned)bank)) return -1;
     if (!engine_bass_bank_available(v, bank)) return -2;
-    bass_gate_pat[v] = (uint8_t)((unsigned)pat < NPAT ? pat : 0xFF);
-    __asm__ volatile("" ::: "memory");
+    uint8_t gate = (uint8_t)((unsigned)pat < NPAT ? pat : 0xFF);
     uint32_t token = 0x80000000u | ((++bass_request_serial & BASS_REQ_SERIAL_MASK) << BASS_REQ_SERIAL_SHIFT) |
         ((uint32_t)bank << BASS_REQ_PRESET_BITS) | (uint32_t)preset;
 #if X0X_SYNTHONE_PATCH
     s1_edit[v].pending = 0;
 #endif
     bass_preview_dirty = 1;
-    bass_publish_request(v, token);
+    bass_publish_request(v, token, gate);
     return 0;
 }
 int engine_bass_select_preset(int v, int bank, int preset, sound_t *sound)
@@ -530,8 +544,12 @@ static void bass_preset_boundary_voice(int v)
             bass_applied[v] = token;
             return;
         }
-        int rc = original_runtime_init(&original_bass[v], next, seq_tempo(&seq),
-            &original_tuning, &original_fx_owner[v]);
+        const s1_dry_part *prepared = NULL;
+#if X0X_S1C
+        if (bank == ORIGINAL_SOUND_SYNTHONE) prepared = &bass_prepared_s1[v];
+#endif
+        int rc = original_runtime_init_prepared(&original_bass[v], next, seq_tempo(&seq),
+            &original_tuning, &original_fx_owner[v], prepared);
         if (rc != ORIGINAL_RUNTIME_OK) {
             /* A failed adoption remains visible and needs a fresh explicit
              * request; do not rerun expensive initialization every block. */
