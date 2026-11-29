@@ -1,0 +1,26 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -924,9 +924,20 @@
+  * voice or any effect; no random values are consumed by this FX configuration. */
+ static inline void split_skip_rng(s1c *s, unsigned lo, unsigned hi)
+ {
+-    if (P(NOISEV) != 0.0f)
+-        for (unsigned j=lo; j<hi; ++j)
+-            if (s->v[j].stage) s->rnd=s->rnd*1664525u+1013904223u;
++    if (P(NOISEV) == 0.0f) return;
++#if DNBOX_S1_RNG_JUMP24 && DNBOX_S1_SPLIT_START == 2 && S1C_VOICES == 6
++    if (lo == 0 && hi == 2 && s->v[0].stage && s->v[1].stage) {
++        s->rnd=389569705u*s->rnd+1196435762u;
++        return;
++    }
++    if (lo == 2 && hi == 6 && s->v[2].stage && s->v[3].stage &&
++        s->v[4].stage && s->v[5].stage) {
++        s->rnd=158984081u*s->rnd+2868466484u;
++        return;
++    }
++#endif
++    for (unsigned j=lo; j<hi; ++j)
++        if (s->v[j].stage) s->rnd=s->rnd*1664525u+1013904223u;
+ }
+ #endif
+ static int split_lfo_active(const s1c *s)
