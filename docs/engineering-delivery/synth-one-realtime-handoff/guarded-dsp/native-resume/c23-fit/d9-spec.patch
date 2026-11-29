@@ -1,0 +1,204 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -82,15 +82,129 @@
+ enum { F_TUNE, F_ATTACK, F_DECAY, F_LEVEL, F_PDEPTH, F_PITCH, F_DRIVE, F_DIST, F_REV, F_DLY,
+        F_TONE, F_SNAPPY, F_TAIL, F_ACCENT, F_VEL, F_PAN };
+ 
++const char *const x0x_dist_names[8] = {
++    "Off", "Diode", "Clip", "SAT", "BFZ", "PDIST", "Fold", "Crush"
++};
++
++#if DNBOX_DIAG_D9_COMPACT_SPEC
++/* Linear ranges and pot maps share conversion and descriptor IDs. The
++ * public metadata remains in immutable objects with stable addresses. */
++enum {
++    D9_CV_UNIT = 0x80, D9_CV_BD_TUNE, D9_CV_LEVEL,
++    D9_CV_SD_DECAY, D9_CV_ACCENT, D9_CV_SWITCH
++};
++_Static_assert(X0X_EXP_COUNT <= D9_CV_UNIT,
++               "exponential table IDs must precede linear conversions");
++typedef struct { x0x_param_t ui; uint8_t field, convert; } d9_pspec_t;
++
++#define ITEM(name, field, def, convert) {{name, 127, def, 0}, field, convert}
++#define EXP(name, field, def, table) ITEM(name, field, def, X0X_EXP_##table)
++#define LEVEL(def) ITEM("Level", F_LEVEL, def, D9_CV_LEVEL)
++#define DRIVE(def) EXP("Drive", F_DRIVE, def, DRIVE)
++enum {
++    S_BD_TUNE, S_BD_ATTACK, S_BD_DECAY, S_BD_LVL, S_BD_PD, S_BD_PITCH, S_DRIVE0,
++    S_DIST, S_REV, S_DLY, S_PAN,
++    S_SD_TUNE, S_SD_TONE, S_SD_SNAPPY, S_SD_DECAY, S_SD_LVL, S_SD_DRIVE,
++    S_LT_TUNE, S_LT_DECAY, S_MT_TUNE, S_MT_DECAY, S_HT_TUNE, S_HT_DECAY,
++    S_TOM_LVL, S_TOM_ATTACK, S_TOM_DRIVE,
++    S_RS_LVL, S_RS_TUNE, S_RS_DRIVE,
++    S_CP_LVL, S_CP_TUNE, S_CP_TAIL, S_CP_DRIVE,
++    S_CH_DECAY, S_CH_LVL, S_OH_DECAY, S_OH_LVL, S_SMP_TUNE,
++    S_CR_LVL, S_RD_LVL, S_CY_DECAY, S_ACCENT, S_VEL
++};
++static const d9_pspec_t d9_pots[] = {
++    [S_BD_TUNE]    = ITEM("Tune", F_TUNE, 34, D9_CV_BD_TUNE),
++    [S_BD_ATTACK]  = ITEM("Attack", F_ATTACK, 13, D9_CV_UNIT),
++    [S_BD_DECAY]   = EXP("Decay", F_DECAY, 90, BD_DECAY),
++    [S_BD_LVL]     = LEVEL(94),
++    [S_BD_PD]      = ITEM("P.Dpth", F_PDEPTH, 0, D9_CV_UNIT),
++    [S_BD_PITCH]   = EXP("Pitch", F_PITCH, 45, BD_PITCH),
++    [S_DRIVE0]     = DRIVE(0),
++    [S_DIST]       = {{"Dist", 6, 0, &x0x_dist_names[1]}, F_DIST, D9_CV_SWITCH},
++    [S_REV]        = ITEM("Rev", F_REV, 0, D9_CV_UNIT),
++    [S_DLY]        = ITEM("Dly", F_DLY, 0, D9_CV_UNIT),
++    [S_PAN]        = ITEM("Pan", F_PAN, 64, D9_CV_SWITCH),
++    [S_SD_TUNE]    = EXP("Tune", F_TUNE, 64, SD_TUNE),
++    [S_SD_TONE]    = EXP("Tone", F_TONE, 68, SD_TONE),
++    [S_SD_SNAPPY]  = ITEM("Snappy", F_SNAPPY, 64, D9_CV_UNIT),
++    [S_SD_DECAY]   = ITEM("Decay", F_DECAY, 41, D9_CV_SD_DECAY),
++    [S_SD_LVL]     = LEVEL(58),
++    [S_SD_DRIVE]   = DRIVE(36),
++    [S_LT_TUNE]    = EXP("Tune", F_TUNE, 66, LT_TUNE),
++    [S_LT_DECAY]   = EXP("Decay", F_DECAY, 111, LT_DECAY),
++    [S_MT_TUNE]    = EXP("Tune", F_TUNE, 69, MT_TUNE),
++    [S_MT_DECAY]   = EXP("Decay", F_DECAY, 100, MT_DECAY),
++    [S_HT_TUNE]    = EXP("Tune", F_TUNE, 53, HT_TUNE),
++    [S_HT_DECAY]   = EXP("Decay", F_DECAY, 105, HT_DECAY),
++    [S_TOM_LVL]    = LEVEL(52),
++    [S_TOM_ATTACK] = ITEM("Attack", F_ATTACK, 23, D9_CV_UNIT),
++    [S_TOM_DRIVE]  = DRIVE(41),
++    [S_RS_LVL]     = LEVEL(103),
++    [S_RS_TUNE]    = EXP("Tune", F_TUNE, 62, RS_TUNE),
++    [S_RS_DRIVE]   = DRIVE(24),
++    [S_CP_LVL]     = LEVEL(122),
++    [S_CP_TUNE]    = EXP("Tune", F_TUNE, 63, CP_TUNE),
++    [S_CP_TAIL]    = EXP("Tail", F_TAIL, 63, CP_TAIL),
++    [S_CP_DRIVE]   = DRIVE(30),
++    [S_CH_DECAY]   = EXP("Decay", F_DECAY, 84, CH_DECAY),
++    [S_CH_LVL]     = LEVEL(89),
++    [S_OH_DECAY]   = EXP("Decay", F_DECAY, 97, OH_DECAY),
++    [S_OH_LVL]     = LEVEL(80),
++    [S_SMP_TUNE]   = EXP("Tune", F_TUNE, 64, SMP_PITCH),
++    [S_CR_LVL]     = LEVEL(47),
++    [S_RD_LVL]     = LEVEL(42),
++    [S_CY_DECAY]   = EXP("Decay", F_DECAY, 108, CY_DECAY),
++    [S_ACCENT]     = ITEM("Accent", F_ACCENT, 42, D9_CV_ACCENT),
++    [S_VEL]        = ITEM("Veloc", F_VEL, 127, D9_CV_UNIT)
++};
++#undef ITEM
++#undef EXP
++#undef LEVEL
++#undef DRIVE
++
++#define D9_FX S_DIST, S_REV, S_DLY, S_PAN
++#define D9_TOM S_TOM_LVL, S_TOM_ATTACK, S_TOM_DRIVE, D9_FX
++#define D9_ROWS(X) \
++    X(DR_BD, S_BD_TUNE, S_BD_ATTACK, S_BD_DECAY, S_BD_LVL, S_BD_PD, S_BD_PITCH, S_DRIVE0, D9_FX) \
++    X(DR_SD, S_SD_TUNE, S_SD_TONE, S_SD_SNAPPY, S_SD_DECAY, S_SD_LVL, S_SD_DRIVE, D9_FX) \
++    X(DR_LT, S_LT_TUNE, S_LT_DECAY, D9_TOM) \
++    X(DR_MT, S_MT_TUNE, S_MT_DECAY, D9_TOM) \
++    X(DR_HT, S_HT_TUNE, S_HT_DECAY, D9_TOM) \
++    X(DR_RS, S_RS_LVL, S_RS_TUNE, S_RS_DRIVE, D9_FX) \
++    X(DR_CP, S_CP_LVL, S_CP_TUNE, S_CP_TAIL, S_CP_DRIVE, D9_FX) \
++    X(DR_CH, S_CH_DECAY, S_CH_LVL, S_SMP_TUNE, S_DRIVE0, D9_FX) \
++    X(DR_OH, S_OH_DECAY, S_OH_LVL, S_SMP_TUNE, S_DRIVE0, D9_FX) \
++    X(DR_CR, S_SMP_TUNE, S_CR_LVL, S_CY_DECAY, S_DRIVE0, D9_FX) \
++    X(DR_RD, S_SMP_TUNE, S_RD_LVL, S_CY_DECAY, S_DRIVE0, D9_FX) \
++    X(DR_KIT, S_ACCENT, S_VEL)
++#define D9_ROW(voice, ...) [voice] = {__VA_ARGS__},
++static const uint8_t d9_spec_ids[DR_NUM + 1][DR_MAX_PARAMS] = {D9_ROWS(D9_ROW)};
++#undef D9_ROW
++#define D9_COUNT(voice, ...) [voice] = sizeof((uint8_t[]){__VA_ARGS__}),
++static const uint8_t d9_nspec[DR_NUM + 1] = {D9_ROWS(D9_COUNT)};
++#undef D9_COUNT
++#undef D9_ROWS
++#undef D9_TOM
++#undef D9_FX
++
++X0X_COLD static const d9_pspec_t *d9_spec(int voice, int i)
++{
++    return &d9_pots[d9_spec_ids[voice][i]];
++}
++
++static int d9_curve(const d9_pspec_t *s)
++{
++    if (s->convert < D9_CV_UNIT)
++        return CV_EXP;
++    return s->convert == D9_CV_SWITCH ? CV_SW : CV_LIN;
++}
++#else
+ typedef struct {
+     x0x_param_t ui;
+     uint8_t field, curve, exp;
+     float lo, hi;
+ } d9_pspec_t;
+ 
+-const char *const x0x_dist_names[8] = {
+-    "Off", "Diode", "Clip", "SAT", "BFZ", "PDIST", "Fold", "Crush"
+-};
+ 
+ #define LIN(nm, f, d, lo, hi) { { nm, 127, d, 0 }, f, CV_LIN, 0, lo, hi }
+ #define EXP(nm, f, d, tab)    { { nm, 127, d, 0 }, f, CV_EXP, X0X_EXP_##tab, 0.0f, 0.0f }
+@@ -252,6 +366,12 @@
+     return &d9_specs[voice][i];
+ }
+ 
++static int d9_curve(const d9_pspec_t *s)
++{
++    return s->curve;
++}
++#endif
++
+ int drum909_nparams(int voice)
+ {
+     return voice >= 0 && voice <= DR_KIT ? d9_nspec[voice] : 0;
+@@ -275,12 +395,28 @@
+ /* er99_pot_to_value */
+ static float d9_pot_value(const d9_pspec_t *s, int pot)
+ {
+-    if (s->curve == CV_EXP)
++    if (d9_curve(s) == CV_EXP)
++#if DNBOX_DIAG_D9_COMPACT_SPEC
++        return x0x_pot_exp_value(s->convert, pot);
++#else
+         return x0x_pot_exp_value(s->exp, pot);
+-    if (s->curve == CV_SW)
++#endif
++    if (d9_curve(s) == CV_SW)
+         return (float)pot;
+     const float t = (float)pot / 127.0f;
++#if DNBOX_DIAG_D9_COMPACT_SPEC
++    static const float ranges[][2] = {
++        [D9_CV_UNIT - D9_CV_UNIT] = {0.0f, 1.0f},
++        [D9_CV_BD_TUNE - D9_CV_UNIT] = {6.0f, 32.0f},
++        [D9_CV_LEVEL - D9_CV_UNIT] = {0.0f, 1.35f},
++        [D9_CV_SD_DECAY - D9_CV_UNIT] = {120.0f, 800.0f},
++        [D9_CV_ACCENT - D9_CV_UNIT] = {1.0f, 4.0f}
++    };
++    const float *range = ranges[s->convert - D9_CV_UNIT];
++    return range[0] + (range[1] - range[0]) * t;
++#else
+     return s->lo + (s->hi - s->lo) * t;
++#endif
+ }
+ 
+ /* UI readout: the engine value of a pot and its unit (X0X_U_*). BD Tune is a
+@@ -290,7 +426,7 @@
+     if (voice < 0 || voice > DR_KIT || i < 0 || i >= d9_nspec[voice])
+         return X0X_U_NONE;
+     const d9_pspec_t *s = d9_spec(voice, i);
+-    if (s->curve == CV_SW)
++    if (d9_curve(s) == CV_SW)
+         return X0X_U_NONE;
+     float v = d9_pot_value(s, pot);
+     *val = v;
+@@ -304,9 +440,13 @@
+     case F_TONE: /* SD noise decay: fixed 24 ms hold is separate. */
+         *val = v * 0.7f; return X0X_U_MS; /* admitted pot table is 300..4000 */
+     case F_TUNE:
+-        if (voice==DR_BD && s->curve==CV_LIN)return X0X_U_MS;
+-        if (s->curve != CV_EXP) return X0X_U_NONE;
++        if (voice==DR_BD && d9_curve(s)==CV_LIN)return X0X_U_MS;
++        if (d9_curve(s) != CV_EXP) return X0X_U_NONE;
++#if DNBOX_DIAG_D9_COMPACT_SPEC
++        return s->convert == X0X_EXP_SMP_PITCH ? X0X_U_RATIO : X0X_U_HZ;
++#else
+         return s->exp == X0X_EXP_SMP_PITCH ? X0X_U_RATIO : X0X_U_HZ;
++#endif
+     default: return X0X_U_NONE;
+     }
+ }
