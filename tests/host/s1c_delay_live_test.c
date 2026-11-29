@@ -208,6 +208,47 @@ static void invalid_delay(part *p)
     check("an absent pool bypasses the delay", s->ddec < 0 && isfinite(p->left[0]));
 }
 
+static void recover_multiple_delay_targets(part *p)
+{
+    start(p, 1.0f, 0.005f, 0.0f);
+    s1c *s = &p->owner.e;
+    float init[150];
+    memcpy(init, s->t, sizeof init);
+    init[DLT] = init[DLMIX] = NAN;
+
+    for (unsigned mix_first = 0; mix_first < 2; ++mix_first) {
+        s1c_init(s, SR, init);
+        s1c_attach(s, p->arena, p->owner.wbuf, p->arena + S1C_RVB_BYTES, 2 * WORDS);
+        render(p, 1);
+        check("two invalid initial targets bypass the delay", s->ddec < 0 && isfinite(p->left[0]));
+
+        if (mix_first) s1c_set(s, DLMIX, 0.5f);
+        s1c_set(s, DLT, 0.005f);
+        if (!mix_first) s1c_set(s, DLMIX, 0.5f);
+        render(p, 1);
+        int finite = 1;
+        for (unsigned j = 0; j < BLOCK; ++j)
+            finite &= isfinite(p->left[j]) && isfinite(p->right[j]);
+        check(mix_first ? "mix-then-time recovers both delay targets"
+                        : "time-then-mix recovers both delay targets",
+              finite && fits(p, 0.005f, 1) && P(DLT) > 0.0f && P(DLMIX) > 0.0f);
+    }
+}
+
+static void keep_valid_smoothing(part *p)
+{
+    start(p, 1.0f, 0.005f, 0.0f);
+    s1c *s = &p->owner.e;
+    const float time = P(DLT), mix = P(DLMIX);
+    s1c_set(s, DLT, 0.08f);
+    s1c_set(s, DLMIX, 0.5f);
+    check("valid time and mix edits retain the smoothed starting values",
+          P(DLT) == time && P(DLMIX) == mix);
+    render(p, 1);
+    check("valid time and mix continue to glide after the edit",
+          P(DLT) > time && P(DLT) < 0.08f && P(DLMIX) < mix && P(DLMIX) > 0.5f);
+}
+
 int main(void)
 {
     static part a, b;
@@ -218,5 +259,7 @@ int main(void)
     keep_ringing_stride(&a);
     reuse_banks(&b);
     invalid_delay(&a);
+    recover_multiple_delay_targets(&a);
+    keep_valid_smoothing(&b);
     return fails != 0;
 }

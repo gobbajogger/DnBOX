@@ -774,13 +774,16 @@ void s1c_set(s1c *s, unsigned id, float v)
 #if S1C_LIVE_DELAY
     if (id >= DLON && id <= DLMIX) {
         if (!dly_value_valid(id, v)) return;
-        if (s->ddec < 0 && s->t[id] != v) {
-            /* An invalid initial target can poison its smoothed value. */
+        if (s->ddec <= 0 && s->t[id] != v) {
+            /* Repair each invalid target even when an earlier edit in this
+             * block has already requested a new partition. */
+            if (!dly_value_valid(id, s->t[id])) {
 #if S1C_CSM
-            if (s1c_smap[id] >= 0) s->c[s1c_smap[id]] = 0.0f;
+                if (s1c_smap[id] >= 0) s->c[s1c_smap[id]] = 0.0f;
 #else
-            s->c[id] = 0.0f;
+                s->c[id] = 0.0f;
 #endif
+            }
             s->ddec = 0;
         }
     }
