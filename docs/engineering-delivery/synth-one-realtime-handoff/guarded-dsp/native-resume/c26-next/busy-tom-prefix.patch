@@ -1,0 +1,37 @@
+diff --git a/firmware/src/app/engine.c b/firmware/src/app/engine.c
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -2541,6 +2541,13 @@
+  * is visible. No added audio latency; the sums are the same bits. */
+ static uint8_t eng_808_split;
+ static volatile uint8_t eng_808_body;                  /* 1: BD+SD is in left808/right808 */
++#if DNBOX_DIAG_BUSY_808_TOMS
++#if !DNBOX_DIAG_PRENOTE_TOMS || !X0X_S1C || !X0X_ARP_ENGINE
++#error "busy 808 tom prefix requires PRENOTE_TOMS, Synth One and arp support"
++#endif
++_Static_assert(DNBOX_DIAG_BUSY_808_TOMS >= 1 && DNBOX_DIAG_BUSY_808_TOMS <= 3,
++    "the busy reverse 808 prefix may add one to three toms");
++#endif
+ #if DNBOX_DIAG_PRENOTE_TOMS
+ _Static_assert(DNBOX_DIAG_PRENOTE_TOMS >= 1 && DNBOX_DIAG_PRENOTE_TOMS <= 3,
+     "the reverse 808 prefix may add up to three toms");
+@@ -3382,10 +3389,18 @@
+ #endif
+ #if DNBOX_DIAG_PRENOTE_TOMS
+     /* Publish one contiguous prefix for both cores before either renders it.
+-     * Core 0 has spare time for the toms only with A and its arp idle. */
++     * Keep the original lane accumulation order when moving toms to core 0. */
+     eng_808_reverse_prefix = D8_LANES_BODY;
+     if (eng_808_split == 2u && original_runtime_s1_early_ok(&original_bass[0]) &&
+         !original_runtime_owned(&original_bass[0]) && !engine_bass_preset_pending(0))
+         eng_808_reverse_prefix = D8_LANES_BODY | (((1u << DNBOX_DIAG_PRENOTE_TOMS) - 1u) << 2);
++#if DNBOX_DIAG_BUSY_808_TOMS
++    else if (eng_808_split == 2u && n >= 128u &&
++        original_bass[0].kind == ORIGINAL_SOUND_SYNTHONE &&
++        original_bass[0].status == ORIGINAL_RUNTIME_OK &&
++        original_bass[0].arp.cfg.on && original_bass[0].arp.nheld &&
++        original_runtime_owned(&original_bass[0]) && !engine_bass_preset_pending(0))
++        eng_808_reverse_prefix = D8_LANES_BODY | (((1u << DNBOX_DIAG_BUSY_808_TOMS) - 1u) << 2);
+ #endif
++#endif
+     eng_808_body = (uint8_t)!eng_808_split;

@@ -2,6 +2,9 @@
 
 This is an unfinished, reproducible diagnostic source checkpoint from the user-selected c3f6a389 continuation. Apply the complete `candidate.patch` to e2baf84eb5eb51bf4f800fad38974c2785aa16e4. Real-time playback and installation qualification remain pending.
 
+
+A later workspace reached C24/C25 measurements before its executor became unavailable. The complete public patch here remains C23. See [the next source candidate and recovery instructions](c26-next/README.md) for the opt-in busy-ARP 808 prefix change and the exact limits of what was preserved.
+
 ## Current implementation
 
 An 8,192-byte bounded UI command tape retains the original raster fallback and pixel output. Rendering the fallback in six-row bands reduces its complete allocation to 11,072 bytes. Asynchronous DMA reads the inactive tape suffix only while it is owned by the transfer. BREAK checkpoints retain the original exact predictor and index values in separate arrays. Neither change alters project or sample formats.
