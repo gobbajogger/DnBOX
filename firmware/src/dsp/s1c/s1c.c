@@ -1145,7 +1145,13 @@ static X0X_COLD __attribute__((noinline)) void dly_move(s1c *s, s1c_delay_layout
         }
         next -= lens[i];
         const s1c_dline *old = i == 1 && s->dmono ? &s->dl[0] : d;
-        if (grow) dly_resample(next, lens[i], stride, old, old_stride);
+        if (grow) {
+            /* Mono expansion gives both long lines the same old history. */
+            if (i == 0 && s->dmono && !layout.mono)
+                memcpy(next, s->dl[1].buf, (size_t)lens[i] * sizeof *next);
+            else
+                dly_resample(next, lens[i], stride, old, old_stride);
+        }
         d->prev = grow ? old->prev : 0.0f;
         d->buf = (int16_t *)next;
         d->len = lens[i];
