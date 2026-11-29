@@ -655,6 +655,10 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
 #endif
     y *= v->amp * v->kkey;
     float fo;
+#if DNBOX_DIAG_INLINE_PREPARED_LADDER && DNBOX_DIAG_STEADY_VOICE
+    if (prepared) fo = s1u_ladder_inline(v->lp, y, v->kA, v->kfb);
+    else
+#endif
     if (ft == 0) fo = ladder(v->lp, y, v->kA, v->kfb);
     else if (ft == 2) fo = hp2(v->bq, y, v->ka1, v->ka4, v->ka5);
     else {

@@ -5,13 +5,13 @@
  * (see /workspace/synths/SHARED-CORE.md). Written from scratch for DnBOX. */
 #pragma once
 #include <stdint.h>
+#include "../../../hal/fm_mac.h"
 
 /* ---- ADSR: one-pole segments; attack aims at 1 with tau*0.6 and turns to decay at 0.99 ---- */
 typedef struct { float y, a, prev; uint8_t mode, pad[3]; } s1u_env;
 enum { S1U_E_CLEAR, S1U_E_ATK, S1U_E_DEC, S1U_E_REL };
 float s1u_env_step(s1u_env *e, float gate, float atk, float dec, float sus, float rel, float sr);
 #if DNBOX_DIAG_PREPARED_LEAVES
-#include "../../../hal/fm_mac.h"
 extern const float s1u_sin_table[257];
 static inline __attribute__((always_inline)) float s1u_sin_inline(uint32_t ph)
 {
@@ -33,6 +33,24 @@ float s1u_sin(uint32_t ph);
 /* ---- filters ---- */
 float s1u_ladder_a(float x);                                   /* x = cut * 2 / sr (<= 1) -> ladder coefficient */
 float s1u_ladder(float *h /* [5] */, float in, float A, float fb);  /* 4-pole ladder, 2x oversampled */
+static inline __attribute__((always_inline)) float s1u_ladder_inline(float *h, float in, float A, float fb)
+{
+    /* Keep the first oversample in locals until the second has consumed it. */
+    float feedback = fb * 0.5f;
+    float previous = h[3], u = fm_mac_sub(in, feedback, previous + h[4]);
+    float a = fm_mac_add(u, A, h[0] - u);
+    float b = fm_mac_add(a, A, h[1] - a);
+    float c = fm_mac_add(b, A, h[2] - b);
+    float d = fm_mac_add(c, A, previous - c);
+    u = fm_mac_sub(in, feedback, d + previous);
+    float a2 = fm_mac_add(u, A, a - u);
+    float b2 = fm_mac_add(a2, A, b - a2);
+    float c2 = fm_mac_add(b2, A, c - b2);
+    float d2 = fm_mac_add(c2, A, d - c2);
+    h[0] = a2; h[1] = b2; h[2] = c2; h[3] = d2;
+    h[4] = d;
+    return 0.5f * ((0.0f + d) + d2);
+}
 float s1u_hp2(float *z /* [2] */, float x, float a1, float a4, float a5);  /* biquad high-pass core */
 
 /* ---- compressor: per-block coefficients, per-sample run; upd: refresh the gain law (every 4th sample) ---- */

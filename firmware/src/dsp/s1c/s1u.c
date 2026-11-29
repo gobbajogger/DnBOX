@@ -115,21 +115,7 @@ float s1u_ladder_a(float x)
 }
 float s1u_ladder(float *h, float in, float A, float fb)
 {
-    /* Keep the first oversample in locals until the second has consumed it. */
-    float feedback = fb * 0.5f;
-    float previous = h[3], u = fm_mac_sub(in, feedback, previous + h[4]);
-    float a = fm_mac_add(u, A, h[0] - u);
-    float b = fm_mac_add(a, A, h[1] - a);
-    float c = fm_mac_add(b, A, h[2] - b);
-    float d = fm_mac_add(c, A, previous - c);
-    u = fm_mac_sub(in, feedback, d + previous);
-    float a2 = fm_mac_add(u, A, a - u);
-    float b2 = fm_mac_add(a2, A, b - a2);
-    float c2 = fm_mac_add(b2, A, c - b2);
-    float d2 = fm_mac_add(c2, A, d - c2);
-    h[0] = a2; h[1] = b2; h[2] = c2; h[3] = d2;
-    h[4] = d;
-    return 0.5f * ((0.0f + d) + d2);
+    return s1u_ladder_inline(h, in, A, fb);
 }
 float s1u_hp2(float *z, float x, float a1, float a4, float a5)
 {
