@@ -2577,6 +2577,31 @@ static int body_wait(int core)
 /* 127 means B has not rendered. Reset before launching a stretch, used on core 0 only. */
 static int8_t eng_early_b;
 static uint32_t eng_early_b_cost;
+#if X0X_S1C && DNBOX_DIAG_IDLE_BREAK_EARLY
+static uint8_t eng_break_decoded;
+static uint32_t eng_break_decode_cost;
+volatile uint32_t eng_break_early_frames;
+
+static __attribute__((noinline)) uint32_t break_decode_early(unsigned n)
+{
+    if (n < 128u || eng_808_split != 2u || eng_stage >= 2u ||
+        !original_runtime_s1_early_ok(&original_bass[0]) ||
+        original_runtime_owned(&original_bass[0]) || engine_bass_preset_pending(0) ||
+        breaks_silent(&brk))
+        return 0;
+
+    /* Only the private decoder and its scratch move. BREAK's effect, bus
+     * sums and deferred MIDI delivery keep their original job boundaries. */
+    const uint32_t started = plat_ticks24();
+    PROF_T(profile_started);
+    breaks_render(&brk, kbuf, (int)n);
+    PROF_ADD(PR_BRK, profile_started);
+    eng_break_decode_cost = plat_ticks24() - started;
+    eng_break_decoded = 1;
+    eng_break_early_frames += n;
+    return plat_ticks24() - started;
+}
+#endif
 #if X0X_S1C && DNBOX_DIAG_CHICAGO_EARLY_B
 volatile uint32_t eng_chicago_early_b_frames;
 
@@ -2854,6 +2879,10 @@ static int run_job(int j, int core)
             tk += b_cost;
         }
 #endif
+#if X0X_S1C && DNBOX_DIAG_IDLE_BREAK_EARLY
+        if (!bv && !core)
+            tk += break_decode_early(n);
+#endif
         w0 = plat_ticks24();
         if (stage_wait((uint32_t)(2 + bv), core))         /* A mixes after the 808, B after A */
             return 0;
@@ -2887,8 +2916,16 @@ static int run_job(int j, int core)
         eng_stage = (uint32_t)(3 + bv);
     } else {
         PROF_T(pk);
-        brk_silent_now = breaks_silent(&brk);             /* the render writes zeros: nothing to mix */
-        breaks_render(&brk, kbuf, (int)n);
+#if X0X_S1C && DNBOX_DIAG_IDLE_BREAK_EARLY
+        if (!core && eng_break_decoded) {
+            brk_silent_now = 0;
+            tk -= eng_break_decode_cost;
+        } else
+#endif
+        {
+            brk_silent_now = breaks_silent(&brk);         /* the render writes zeros: nothing to mix */
+            breaks_render(&brk, kbuf, (int)n);
+        }
         if (!brk_silent_now)
             bfx_shape(PART_BRK, kbuf, 0, 0, 0, 1, (int)n);
         else
@@ -3070,6 +3107,9 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
     eng_c1_next = 0;
     eng_c1_waited = 0;
     eng_early_b = 127;
+#if X0X_S1C && DNBOX_DIAG_IDLE_BREAK_EARLY
+    eng_break_decoded = 0;
+#endif
     bass_render_ok[0] = bass_render_ok[1] = 0;
     original_rec_cancel_cut();                        /* both basses' recorder state: here, before the jobs */
     m = plan_pick(n);
