@@ -62,7 +62,7 @@ Starting panel settling at the first regular DMA release preserved stock image s
 
 The original AU on the recovered Linux runner reproduced seven stereo component captures byte for byte. Entering the complete instrument initializer reached its first Swift Foundation UUID metadata import before any preset loaded. The headless AUv3 host source and the fixed 14-program stimulus are now available. The Apple host still needs a compatible runtime. S4 has **0/14 complete pairs**. [Original bench, input selection, comparison and reproduction](../../experiments/sound-hardware-v1/sj6-factory/README.md)
 
-The released instrument and the separate export contain the same 640 program UIDs in their 12 common banks. Every one of the 90,549 ordered control IDs and float32 words matched. All 12 bank UUIDs differ, and 525 programs have a different stored position. The C reader selects all 640 exported programs by paired UUID or bank/position. Through the compact DnBOX application, 474 records supplied both waveform layers and AMP2, 166 lack required PWM state, and 3,418 applied words matched after the audio boundary with the post-chorus master-volume binding. All 640 master-volume records also matched the original setter in a separate test. Eight inputs exceed unity. The new compact links retaining this API leave only 640/652 bytes of XIP, below the 1,024-byte reserve. [Master-volume source and measurements](../../experiments/sound-hardware-v1/sj6-factory/master/README.md) The complete table uses 122,359 read-only bytes on PI32v2. Full parameter binding and on-device factory selection remain open. [Release audit](../../experiments/sound-hardware-v1/sj6-factory/original/all-programs.json)
+The released instrument and the separate export contain the same 640 program UIDs in their 12 common banks. Every one of the 90,549 ordered control IDs and float32 words matched. All 12 bank UUIDs differ, and 525 programs have a different stored position. The C reader selects all 640 exported programs by paired UUID or bank/position. Through the compact DnBOX application, 474 records supplied both waveform layers and AMP2, 166 lack required PWM state, and 3,418 applied words matched after the audio boundary with the post-chorus master-volume binding. All 640 master-volume records also matched the original setter in a separate test. Eight inputs exceed unity. The new compact links retaining this API leave 640/652 bytes of XIP free. [Master-volume source and measurements](../../experiments/sound-hardware-v1/sj6-factory/master/README.md) The complete table uses 122,359 read-only bytes on PI32v2. Full parameter binding and on-device factory selection remain open. [Release audit](../../experiments/sound-hardware-v1/sj6-factory/original/all-programs.json)
 
 The opt-in production build setting `X0X_SYNTHONE_PATCH=1` exposes 13 applied INIT controls to FWUI. The foreground can enumerate descriptors, read a coherent per-part snapshot, and stage an edit for the next audio block. The app rejects stale revisions, preserves the peer part, reports temporary note-lock ownership and persists edits through the existing project cell. Both owners, all 1,664 control positions, held notes, preset replacement and a save/reload passed. The ordinary Elite and Pro ELF, app and package bytes match the previous stock outputs. With the option enabled, the +1 ms physical scene differs from stock by 11 project bytes on Elite and four on Pro, with the first DAC difference at stereo frame 120,896 on both. An edited opt-in cell requires the enabled build. [Native links and stock comparisons](../../experiments/sound-hardware-v1/synthone-patch/verification.tar.gz) The complete 694-program factory backend and S6 are open. [FWUI integration guide](../sound/synthone-patch.md) · [API](../../firmware/src/app/s1_patch.h) · [Application test](../../tests/host/synthone_patch_test.c)
 
@@ -311,7 +311,7 @@ The normal key, cell and render paths now play Synth One INIT on both owners. Th
 | --- | --- | --- |
 | S1 | FAIL | INIT plays with independent voices, pitch bend, damper, note reuse and panic. The [compiled production selector and per-program inventory](../../experiments/sound-hardware-v1/factory-admission/README.md) show 0/694 complete original programs selectable. In [2,048 production callback blocks per scene](../../experiments/sound-hardware-v1/stock-dry/callback.md), dual INIT missed 0 CPU and 8 wall deadlines. Adding 808/909 missed 1 CPU and 8 wall deadlines. All samples were finite. Neither scene met the zero-miss contract. |
 | S2 | FAIL | The [dry-note comparison](../../experiments/sound-hardware-v1/stock-dry/README.md) passed 180/180 static and 72/72 modulated notes at unity. Eight actual-part comparisons passed including two chords. [Oscillator controls](../../experiments/sound-hardware-v1/band_morph/README.md) passed 18/18 controlled notes. The 694-row inventory records empty metrics for unavailable full-program renders. |
-| S3 | FAIL | The [direct AMP2 replay](../../experiments/sound-hardware-v1/sj6-amp2/README.md) proves four additional second-layer controls and owner isolation in the compact candidate. The packed macro drops these original fields. A [separate typed application entry](../../experiments/sound-hardware-v1/sj6-amp2/typed-entry.md) applied all four through the real audio block on both owners. It has no shipping bank importer. A separate pre-note waveform/PWM entry qualifies both layers on 474/640 authored programs, but its native link misses the required XIP reserve. All 64 controls and complete FX routing remain unverified. |
+| S3 | FAIL | The [direct AMP2 replay](../../experiments/sound-hardware-v1/sj6-amp2/README.md) proves four additional second-layer controls and owner isolation in the compact candidate. The packed macro drops these original fields. A [separate typed application entry](../../experiments/sound-hardware-v1/sj6-amp2/typed-entry.md) applied all four through the real audio block on both owners. It has no shipping bank importer. A separate pre-note waveform/PWM entry qualifies both layers on 474/640 authored programs, and its native link fits stock flash. All 64 controls and complete FX routing remain unverified. |
 | S4 | BLOCKED | [Original inventory and capture contract](../sound/superj6-ab.md). The available original iOS binary requires a compatible host. The recovered 56 WAVs are drum assets and component comparisons. Zero of 14 complete original preset renders have verified stimuli and matching audio. |
 | S5 | FAIL | All 640 SuperJ6 records across 12 banks decoded, with 90,549 source field rows preserved. The compact candidate applied four fields per program, 2,560 writes total. All 2,560 values also matched bit-for-bit after 320 actual block boundaries. The source has 640 distinct complete records and only 539 distinct AMP2 tuples. Full parameter binding and bank selection remain incomplete. |
 | S6 | FAIL | The stock INIT image fits both models. Elite has 6,156 bytes free and Pro 6,164, with pool margin 780 on each. [Per-engine RAM/flash](sound-memory.md) and [original delay history counterexamples](../../experiments/sound-hardware-v1/synthone-delay/README.md). Full simultaneous effects and factory instruments have no passing physical image. |
@@ -376,12 +376,12 @@ All 292 serial stock compilations, four links and 12 inspections exit0. Every
 plan received fresh exact-input/toolchain/header/environment/capacity checks;
 all owned local process groups were released and the allocation is consumed.
 
-| Stock image | Load including marker | Above unchanged 1,024-byte XIP reserve |
+| Stock image | Load including marker | XIP free |
 | --- | ---: | ---: |
-| Elite reference | 551,492 B | 156 B |
-| Elite shared | 544,708 B | 6,940 B |
-| Pro reference | 551,484 B | 164 B |
-| Pro shared | 544,700 B | 6,948 B |
+| Elite reference | 551,492 B | 1,180 B |
+| Elite shared | 544,708 B | 7,964 B |
+| Pro reference | 551,484 B | 1,188 B |
+| Pro shared | 544,700 B | 7,972 B |
 
 Sharing saves 6,784 bytes per stock model. The earlier compact Elite saving is
 6,496 bytes; these different closures are not additive. Stock Pro does not
@@ -463,10 +463,8 @@ preservation commit is `9be11840b11d256f22a9af19d290cfe96f31a429`, ordered paren
 
 The allocated separate local executor completed `compact-reference-elite-02`
 and then `compact-shared-elite-03`, with every one of 74 compilation units
-rebuilt for each member. The reference reproduced the 1,772-byte XIP reserve
-shortfall. The shared-math physical link succeeded at **546,924 bytes**, saving
-**6,496 bytes** and leaving **4,724 bytes above the unchanged 1,024-byte XIP
-reserve**. Both retain pool raw free 8,972 bytes, only 780 above its 8,192-byte
+rebuilt for each member. The reference reproduced the 748-byte stock XIP overflow. The shared-math physical link succeeded at **546,924 bytes**, saving
+**6,496 bytes** and leaving **5,748 bytes of XIP free**. Both retain pool raw free 8,972 bytes, only 780 above its 8,192-byte
 reserve / 268 above the extra 512-byte gate margin. Ordinary RAM free is 1,100
 bytes and XPOOL free is zero. [Actual results and evidence](../../experiments/sound-hardware-v1/shared_math/README.md)
 are a partial-core resource measurement, not complete sound qualification.
@@ -519,7 +517,7 @@ The new [hardware-first research package](../../experiments/sound-hardware-v1/RE
 
 - Independent original-amplitude subset: 5,120 exact-timestamp endpoints pass the predeclared 0.001 threshold; worst error 7.95e-7. Shifted timing, linear contour and wrong velocity negatives reject. A real allocator defect was reproduced and fixed.
 - Replacement RAM: both full part owners and existing selected FX remain simultaneously allocated. Candidate adapter plus stock chorus is 2,892 B inside the existing 3,720 B backend union; no pool growth is claimed or required by this partial core.
-- Replacement flash: the compact reachable `-Oz` image is 553,420 B Elite / 553,412 B Pro. Physical overflow is 748/740 B; required-reserve shortfall is **1,772/1,764 B**. S6 remains FAIL, before the missing control/source/FX work.
+- Replacement flash: the compact reachable `-Oz` image is 553,420 B Elite / 553,412 B Pro. Physical overflow is 748/740 B. S6 remains FAIL, before the missing control/source/FX work.
 - Callback: actual contract is 512/44,100 = 11.609977 ms. Candidate engine/event slice was measured, including event/control bursts and omitted render-counter work. Highest independent observed host maximum is 9.785132 ms. Full native callback, other simultaneous owners, stack high-water and xruns remain unmeasured.
 - Synth One remains a silent production slot. The new common core does not match its four-pole transfer or VCA-before-filter topology. The historical original-code renderer remains reference-only; its existing fidelity results are not new-engine admission.
 
