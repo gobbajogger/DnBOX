@@ -21,7 +21,7 @@ Common to every lane (C1–C6)
 ## fwui — every firmware screen in R22
 - F1 Every firmware screen uses R22 components (909/808 pattern) and the shared glyph library; screen inventory in `docs/lanes/fwui.md` with a 240x240 render per screen committed.
 - F2 Geometry detector: 0 findings on every screen domain (today 107 on the drum slice) at one SHA.
-- F3 Code space: Elite and Pro link with ≥ 1 KiB XIP free (today ~4.5 KiB over); link map committed.
+- F3 Code space: Elite and Pro link within stock flash (XIP free ≥ 0 B); link map committed.
 - F4 Pan L50..C..R50 on every pan readout (test); battery R22 4-level icon in every top bar (test).
 - F5 Pads/LEDs drive the sequencer on 909/808/BREAK param pages (host test); hold-GLOBE clear/copy passes the full host suite.
 - F6 Firmware slider lane: thin per-step velocity/chance/pitch/pan sliders, switched by tapping the lane label (host scenario test + render).

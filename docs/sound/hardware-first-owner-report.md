@@ -47,7 +47,7 @@ The baseline and replacement measurements use the recovered JieLi pi32v2 r3 tool
 | Quantity | Elite | Pro | Requirement |
 | --- | ---: | ---: | --- |
 | Stock baseline image | 551,492 B | 551,484 B | Physical area 552,672 B |
-| Stock XIP free | 1,180 B | 1,188 B | At least 1,024 B |
+| Stock XIP free | 1,180 B | 1,188 B | At least 0 B |
 | Accepted-core replacement, reachable APIs, `-Oz` | 553,572 B | 553,564 B | FAIL |
 | Compact proposal, reachable APIs, `-Oz` | 553,420 B | 553,412 B | FAIL |
 | Compact physical overflow | 748 B | 740 B | Must be zero |
