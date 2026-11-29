@@ -424,7 +424,11 @@ static inline float prepared_pulse_saw(uint32_t *phase, uint32_t step, float ble
     float pulse = t < 0.125f ? -1.0f : 1.0f;
     float saw = 2.0f * t - 1.0f - 0.0f;
     *phase += step;
+#if DNBOX_DIAG_PREPARED_MAC
+    return fm_mac_add(pulse, blend, saw - pulse);
+#else
     return pulse + blend * (saw - pulse);
+#endif
 }
 #endif
 /* Cheap voice: pitch, LFO, key-tracking and filter coefficients at control rate (every S1C_KR
@@ -456,7 +460,12 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
             v->ea.a = pole(clampf(P(AD) * lfo10(s, P(LDEC)), 0.005f, 2.0f), s->sr);
 #endif
         }
-        v->fenv = v->ef.y = (1.0f - v->ef.a) * (ef_atk ? 1.0f : P(FS)) + v->ef.a * v->ef.y;
+#if DNBOX_DIAG_PREPARED_MAC && DNBOX_DIAG_STEADY_VOICE
+        if (prepared)
+            v->fenv = v->ef.y = fm_mac_add((1.0f - v->ef.a) * (ef_atk ? 1.0f : P(FS)), v->ef.a, v->ef.y);
+        else
+#endif
+            v->fenv = v->ef.y = (1.0f - v->ef.a) * (ef_atk ? 1.0f : P(FS)) + v->ef.a * v->ef.y;
         if (ef_atk && v->ef.y > 0.99f) {
             v->ef.mode = E_DEC;
             v->ef.a = pole(P(FD), s->sr);
@@ -480,7 +489,12 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
         v->kc = S1C_KR;
         float base = mono ? s->monos : v->freq, half = 0.5f * s->sr;
 #if DNBOX_DIAG_STEADY_VOICE
+#if DNBOX_DIAG_PREPARED_MAC
+        float plfo = prepared ? fm_mac_add(1.0f, s->lfo[0].o01, 0.0594630944f)
+                              : 1.0f + lfo01(s, P(LPITCH)) * 0.0594630944f;
+#else
         float plfo = 1.0f + (prepared ? s->lfo[0].o01 : lfo01(s, P(LPITCH))) * 0.0594630944f;
+#endif
         float k = P(DETM) * plfo;
         float ratio[2];
         if (prepared) {
@@ -494,7 +508,11 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
         float osc1_hz = clampf(base * ratio[0] * k, 0.0f, half);
         float det = P(DET2) * (v->freq / 261.6255653f);
         if (!prepared && (int)P(LDET)) det *= lfo01(s, P(LDET));
+#if DNBOX_DIAG_PREPARED_MAC
+        float osc2_hz = clampf(prepared ? fm_mac_add(det, base * ratio[1], k) : base * ratio[1] * k + det, 0.0f, half);
+#else
         float osc2_hz = clampf(base * ratio[1] * k + det, 0.0f, half);
+#endif
 #else
         float plfo = 1.0f + lfo01(s, P(LPITCH)) * 0.0594630944f, k = P(DETM) * plfo;
         int sem1=(int)P(SEMI1), sem2=(int)P(SEMI2);
@@ -537,11 +555,21 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
         float cutoff = P(CUT) * lfo10(s, P(LCUT));
         float env_amount = P(FENV) * lfo10(s, P(LFENV));
 #endif
+#if DNBOX_DIAG_PREPARED_MAC && DNBOX_DIAG_STEADY_VOICE
+        float cut = clampf(prepared ? fm_mac_sub(cutoff, cutoff * env_amount, 1.0f - v->fenv)
+                                    : cutoff - cutoff * env_amount * (1.0f - v->fenv), 64.0f, 22050.0f);
+#else
         float cut = clampf(cutoff - cutoff * env_amount * (1.0f - v->fenv), 64.0f, 22050.0f);
+#endif
         if (ft == 0) {
             float x = cut * (2.0f / s->sr); if (x > 1.0f) x = 1.0f;
             v->kA = ladder_a(x);
-            v->kfb = resonance * (3.98720139f + x * (3.68178143f - x * 3.93633599f));
+#if DNBOX_DIAG_PREPARED_MAC && DNBOX_DIAG_STEADY_VOICE
+            if (prepared)
+                v->kfb = resonance * fm_mac_add(3.98720139f, x, fm_mac_sub(3.68178143f, x, 3.93633599f));
+            else
+#endif
+                v->kfb = resonance * (3.98720139f + x * (3.68178143f - x * 3.93633599f));
         } else if (ft == 1) {
             float bw = 0.0625f * s->sr * (exp2f(clampf(1.0f - resonance, 0.0f, 1.0f)) - 1.0f);
             float cc = 1.0f / tanf(3.14159265f * bw / s->sr), d = 2.0f * cosf(TWO_PI * cut / s->sr), a1 = 1.0f / (1.0f + cc);
@@ -571,6 +599,11 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
     float sub = VOICE_SINE(v->ph[2]);
     v->ph[2] += v->sub_step;
 #if DNBOX_DIAG_STEADY_VOICE
+#if DNBOX_DIAG_PREPARED_MAC
+    if (prepared)
+        y = fm_mac_add(y, sub * v->vamp * P(SUBV), 3.0f);
+    else
+#endif
     y += !prepared && P(SUBSQ) != 0.0f ? (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
     if (prepared || P(FMV) != 0.0f) {
 #else
@@ -581,8 +614,12 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
          * step. This includes FM patches that still mix the carrier. */
         uint32_t carrier_step = v->fm_step;
         if (!(v->kidx == 0.0f && v->kff > 0.0f && v->kff <= 0.5f * s->sr)) {
-            float mod = VOICE_SINE(v->mph) * v->kff * v->kidx;
-            float dt = (v->kff + mod) / s->sr;
+            float mod = VOICE_SINE(v->mph) * v->kff;
+#if DNBOX_DIAG_PREPARED_MAC && DNBOX_DIAG_STEADY_VOICE
+            float dt = (prepared ? fm_mac_add(v->kff, mod, v->kidx) : v->kff + mod * v->kidx) / s->sr;
+#else
+            float dt = (v->kff + mod * v->kidx) / s->sr;
+#endif
 #if DNBOX_DIAG_PREPARED_LEAVES
             carrier_step = prepared ? prepared_phase_inc(dt) : ph_inc(dt);
 #else
@@ -590,7 +627,12 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
 #endif
         }
         v->mph += v->fm_step;
-        y += VOICE_SINE(v->cph) * v->vamp * P(FMV);
+        float carrier = VOICE_SINE(v->cph) * v->vamp;
+#if DNBOX_DIAG_PREPARED_MAC && DNBOX_DIAG_STEADY_VOICE
+        if (prepared) y = fm_mac_add(y, carrier, P(FMV));
+        else
+#endif
+            y += carrier * P(FMV);
         v->cph += carrier_step;
     }
 #undef VOICE_SINE
@@ -598,7 +640,12 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
     if (prepared || P(NOISEV) != 0.0f) {
         s->rnd = noise_next(s->rnd);
         float level = prepared ? 1.0f : lfo10(s, P(LNOISE));
-        y += ((float)(int32_t)s->rnd * (1.0f / 2147483648.0f)) * v->vamp * P(NOISEV) * level;
+        float noise = ((float)(int32_t)s->rnd * (1.0f / 2147483648.0f)) * v->vamp;
+#if DNBOX_DIAG_PREPARED_MAC
+        if (prepared) y = fm_mac_add(y, noise, P(NOISEV));
+        else
+#endif
+            y += noise * P(NOISEV) * level;
     }
 #else
     if (P(NOISEV) != 0.0f) {
