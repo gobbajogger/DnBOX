@@ -1,0 +1,24 @@
+# Full 909 renderer in permanent SRAM with the original mix delay
+
+The new allocator keeps the global effect's 79,200 signed samples (158,400 bytes), independent Synth One Delay and Room, both live drum kits, both bass owners, stock stack guards and permanent code protection on both processors and peripherals.
+
+In the measured full arrangement, the held-Synth-One-on-A plan may render Chicago on the peer only after both kit jobs finish. The reverse 808 split writes the normal dry and send buses, not the generic forward-split metal workspace. Held Synth One renders directly to its voice outputs and, when available, uses B’s independent worker. A’s 5,120-byte Chicago/Miami workspace can hold a 3,548-byte peer retry checkpoint for the entire Chicago job and its publication, cancellation or rollback. A linker-visible union and a native compile-time bounds check enforce the workspace capacity. A pending FX type, active transition, open block, unsettled held owner, outstanding arp release or unmatched FX owner refuses this peer path. The ordinary Chicago render still runs for all 12 FX types. Only a positively identified active compact Bypass takes the new peer path. Its only mutable external field during this event-free render is tempo. The owning Chicago backend and all the original shared tuning/adaptation fields remain checkpointed.
+
+The old peer backup occupied 7,796 permanent bytes. Removing that second allocation preserves every sample of both real Chicago insert owners. The 909 ADPCM table uses equal magnitudes and next indices for both signs. Storing one entry per magnitude cuts the table from 5,696 to 2,848 bytes. An exhaustive address- and undefined-behavior-sanitized host check matched the predictor and next-index outputs at every one of 93,323,264 legal combinations. A separate test classified all 12 compact insert types and exercised 361,856 bypass frames with changing tempo, controls, mute ramps, reset, silence advancement and old effect histories. Restoring its saved tempo recovered every byte of the original compact owner.
+
+The native map on both boards places a complete 17,092-byte code group in an 18,176-byte guarded area immediately above the checked controller. The group includes the 909 renderer, the 808 metal/clap/cowbell kernels, Synth One's prepared and edge voices and its stereo compressor. Two independent PI32 decoders agree on the 423 direct transfers. The additional closure check finds no unresolved jump tables, register jumps or immediate self-addresses. Remaining application flash is 2,676 B on Elite and 2,688 B on Pro. Each model retains 2,048 B above the 8 KiB pool reserve.
+
+[Complete candidate patch against 1c6f0ed9](stock-delay-lease.patch) · [Native diagnostic recipe](build.sh) · [Original IMA oracle](test-ima.c) · [Chicago admission and opaque-state check](bypass.c) · [Native one-byte control preparation](prove-publish.py) · [Full-load proof driver](proof-replay.sh) · [Independent DMA, workload and layout verifier](verify-runs.py)
+
+## Exact-delay timing and recovery
+
+The fixed eight-second shots produced 614 complete DAC halves and 612 independently scored edges after two priming edges. The changed startup/clock alignment must be kept in comparisons. Both boards met the project's XIP and pool reserve checks.
+
+| Board | Held peak | Failed edges | Sustained live arp peak | Failed edges |
+| --- | ---: | ---: | ---: | ---: |
+| Elite | 14.350 ms | 299/612 | 16.095 ms | 242/612 |
+| Pro | 14.299 ms | 299/612 | 15.731 ms | 243/612 |
+
+The same linked Elite image with the single four-byte dispatch operand changed ran held at 14.948 ms and 308/612 failed refills, and live at 16.615 ms and 251/612. Both links copied the same 17,092 code bytes. The tested SRAM runtime used a nonzero dispatch offset. The flash control had offset zero. Every musical stimulus, input tape, effect setting, controller and project/media region matched. The finite replay of both links still missed the 11.605333 ms physical period. [Raw timing checks](stock-memory-results.log) · [Matched placement witness](matched-placement.log)
+
+The same-text native retry proof changes one .data byte between modes. The peer path matched serial output on every one of 234 common complete pre-DMA stereo blocks. Forcing the peer to abandon every completed Chicago render and invoke ordinary recovery matched the 232 common stereo blocks. Of these, 157 and 155 respectively were fully held; all matched. 356 render recoveries completed within the compared held window. Physical wall-time captures finished at different logical callback indices. End-of-shot FX owner and shared tuning bytes matched, while the sustained backend had advanced by different numbers of samples. [Matched normal, serial and injected-failure outputs](proof/aligned-audio.json) · [Wall-time state comparison](terminal.log)

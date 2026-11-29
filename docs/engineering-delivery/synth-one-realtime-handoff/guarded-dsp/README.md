@@ -39,6 +39,8 @@ The exact deferred-quantization Room experiment matched 153,247,500 stereo frame
 
 ## Follow-up measurements
 
+The [continuation checkpoint](latest/README.md) preserves newer source, test receipts and experiments still in progress.
+
 The first wider configuration missed 1,579 of 1,993 refills during the 24-second live replay on each board. Both peaked at 15.550 ms. Both failed every deadline from 12 to 16 seconds after boot. This confirms sustained overload after the panel and MIDI input sequence has settled.
 
 Three further changes were measured in the original phase-zero scene. Every capture used 8,000 ms of wall time. The stock-delay and reverb links armed the DAC later and each scored 612 edges.

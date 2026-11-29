@@ -1,0 +1,85 @@
+--- a/firmware/src/dsp/fxbus.c
++++ b/firmware/src/dsp/fxbus.c
+@@ -253,6 +253,74 @@
+         if (!any)
+             return;                         /* silent in, silent lines: 0 out */
+     }
++#if DNBOX_DIAG_LINEAR_VERB
++    const float damp = f->rv_damp, fb = f->rv_decay;
++    const float lvl = f->muted & 1u ? 0.0f : f->rv_level;
++    int quiet = f->rv_quiet;
++    int offset = 0;
++    while (offset < n) {
++        int count = n - offset;
++        int16_t *comb[4];
++        int16_t *base = f->comb;
++        for (int c = 0; c < 4; ++c) {
++            int remaining = fx_cl[c] - f->cpos[c];
++            if (remaining < count) count = remaining;
++            comb[c] = base + f->cpos[c];
++            base += fx_cl[c];
++        }
++        for (int c = 0; c < 2; ++c) {
++            int left = fx_al[c] - f->apos[c];
++            if (left < count) count = left;
++            int right = fx_alr[c] - f->aposr[c];
++            if (out_r && right < count) count = right;
++        }
++        float *a0 = f->ap + f->apos[0], *a1 = f->ap + fx_al[0] + f->apos[1];
++        float *r0 = f->apr + f->aposr[0], *r1 = f->apr + fx_alr[0] + f->aposr[1];
++        for (int k = 0; k < count; ++k) {
++            const int i = offset + k;
++            const float x = d9_biquad_tick(&f->rv_hp, in[i]);
++            int sums[2] = {0, 0};
++            int wr = 0;
++            for (int c = 0; c < 4; ++c) {
++                const int q = comb[c][k];
++                const float y = q * (1.0f / 2048.0f);
++                f->cdmp[c] = y + (f->cdmp[c] - y) * damp;
++                wr |= sat12_store_i(&comb[c][k], x + f->cdmp[c] * fb);
++                sums[c & 1] += q;
++            }
++            /* Four Q11 words fit exactly in the binary32 mantissa after summing. */
++            float y = (sums[0] + sums[1]) * (1.0f / 8192.0f);
++            const float q0 = a0[k], q1 = a1[k];
++            a0[k] = y + q0 * 0.5f;
++            y = q0 - y * 0.5f;
++            a1[k] = y + q1 * 0.5f;
++            out[i] += (q1 - y * 0.5f) * lvl;
++            if (out_r) {
++                y = (sums[0] - sums[1]) * (1.0f / 8192.0f);
++                const float t0 = r0[k], t1 = r1[k];
++                r0[k] = y + t0 * 0.5f;
++                y = t0 - y * 0.5f;
++                r1[k] = y + t1 * 0.5f;
++                out_r[i] += (t1 - y * 0.5f) * lvl;
++            }
++            quiet = (wr == 0 && in[i] == 0.0f) ? quiet + 1 : 0;
++        }
++        for (int c = 0; c < 4; ++c) {
++            f->cpos[c] += count;
++            if (f->cpos[c] == fx_cl[c]) f->cpos[c] = 0;
++        }
++        for (int c = 0; c < 2; ++c) {
++            f->apos[c] += count;
++            if (f->apos[c] == fx_al[c]) f->apos[c] = 0;
++            if (out_r) {
++                f->aposr[c] += count;
++                if (f->aposr[c] == fx_alr[c]) f->aposr[c] = 0;
++            }
++        }
++        offset += count;
++    }
++    f->rv_quiet = quiet;
++#else
+     const float damp = f->rv_damp;
+     const float fb = f->rv_decay;
+     const float lvl = f->muted & 1u ? 0.0f : f->rv_level;
+@@ -286,6 +354,7 @@
+         quiet = (wr == 0 && in[i] == 0.0f) ? quiet + 1 : 0;
+     }
+     f->rv_quiet = quiet;
++#endif
+ }
+ 
+ /* ===================================================================== */
