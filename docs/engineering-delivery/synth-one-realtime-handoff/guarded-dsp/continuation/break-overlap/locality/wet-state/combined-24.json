@@ -1,0 +1,86 @@
+{
+  "scope": "Active wet layout and populated history at a passive stop only",
+  "elf_sha256": "0debb1e93aa6280576f4a276d509b3b04c4ea819e502f0426050ebccf9a7a61b",
+  "ram_sha256": "5a8ddcb1bc91f8b3b904e67b272f397146adbc2eb3c2ab89ea030939cf2bfe0b",
+  "layout_sha256": "9e9918714dc02678ef116907309c28cdeaa008d3905642b4d767b50ac57d0f63",
+  "duration_ms": 24000,
+  "offset_ms": 0,
+  "observed_halves": 1226,
+  "samplerate": 44100.0,
+  "delay": {
+    "mono": true,
+    "stride": 84,
+    "phase": 64,
+    "allocated": 2152,
+    "period_sec": 0.6664770841598511,
+    "target_sec": 0.6666666865348816,
+    "frames": 29391.638671875,
+    "long_max_frames": 59052,
+    "short_max_frames": 30828,
+    "lines": [
+      {
+        "length": 704,
+        "write_cursor": 432,
+        "nonzero_words": 704
+      },
+      {
+        "length": 16,
+        "write_cursor": 0,
+        "nonzero_words": 0
+      },
+      {
+        "length": 16,
+        "write_cursor": 0,
+        "nonzero_words": 0
+      },
+      {
+        "length": 368,
+        "write_cursor": 112,
+        "nonzero_words": 368
+      }
+    ],
+    "wet_return": [
+      0.36888977885246277,
+      0.7119051218032837
+    ],
+    "mix": 0.3624383807182312,
+    "enabled": 0.9998103976249695
+  },
+  "room": {
+    "decimation": 2,
+    "phase": 0,
+    "feedback": 0.5,
+    "lines": [
+      {
+        "length": 321,
+        "write_cursor": 320,
+        "block_fill": 0,
+        "nonzero_mantissas": 367
+      },
+      {
+        "length": 380,
+        "write_cursor": 224,
+        "block_fill": 0,
+        "nonzero_mantissas": 431
+      },
+      {
+        "length": 437,
+        "write_cursor": 384,
+        "block_fill": 0,
+        "nonzero_mantissas": 494
+      },
+      {
+        "length": 503,
+        "write_cursor": 256,
+        "block_fill": 0,
+        "nonzero_mantissas": 557
+      }
+    ],
+    "wet_return": [
+      0.5199032425880432,
+      -0.1439698487520218
+    ],
+    "mix": 0.49990519881248474,
+    "enabled": 0.9998103976249695
+  }
+}
