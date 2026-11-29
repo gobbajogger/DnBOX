@@ -1,0 +1,17 @@
+--- a/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py
++++ b/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py
+@@ -38,11 +38,11 @@
+ template = (here.parent / f"pinned-{args.model}.fwsc").read_bytes()
+ sha = lambda data: hashlib.sha256(data).hexdigest()
+ assert sha(template) == {
+-    "elite": "f5f025e9a7d5984760f4dcef38a2b15986f8d7859282f231357fc0e2fbfdf99d",
+-    "pro": "f188a7ebe611701ecb17f8ebee7ed36655c8d83d39e39312015f3d22b9523bb8",
++    "elite": "95b3195f4767ef5df33b365197b01203873e5eec3d7fa497c73e5e509484a4a6",
++    "pro": "ce67d560eebd03cb8b9087f7723b1e0b71fb7cca256184cdfdd55a8c27c708b8",
+ }[args.model]
+ controller = add_ctl.controller_of(add_ctl.logical_of(template)[1])
+-assert controller
++assert sha(controller) == "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984"
+ package = add_ctl.add(raw, controller)
+ protected = package_flash_image(package)
+ assert len(protected) == 0x9d000
