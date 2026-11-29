@@ -121,3 +121,5 @@ banks), so keep the size-only settings as the fit experiment and leave
 the combined variant unpromoted.
 
 The [guard trace](guard-observation.md) measures the sustained full-tail gap and shows when the normal image begins shedding work.
+
+The [renderer probes](renderer-probes/README.md) record exact Room and oscillator candidates against the normal and full-tail baselines.
