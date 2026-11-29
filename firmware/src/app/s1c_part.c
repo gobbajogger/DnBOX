@@ -62,10 +62,24 @@ const char *s1_part_program_name(unsigned program)
     return name;
 }
 
+#if S1C_LIVE_DELAY
+static int separate_from_arena(const s1_dry_part *part, const uint16_t *spare)
+{
+    const uintptr_t arena = (uintptr_t)part->arena, bank = (uintptr_t)spare;
+    if (bank & 1u) return 0;
+    if (!bank || !arena) return 1;
+    return bank >= arena ? bank - arena >= S1C_ARENA_BYTES
+                         : arena - bank >= S1C_DLY_WORDS * sizeof *spare;
+}
+#endif
+
 static void attach(s1_dry_part *part)
 {
     s1c_attach(&part->e, part->arena, part->wbuf, part->arena + S1C_RVB_BYTES, (int)(S1C_ARENA_BYTES - S1C_RVB_BYTES));
-    s1c_attach_delay_spare(&part->e, part->delay_spare);
+#if S1C_LIVE_DELAY
+    if (separate_from_arena(part, part->delay_spare))
+        s1c_attach_delay_spare(&part->e, part->delay_spare);
+#endif
 }
 
 int s1_part_program(s1_dry_part *part, unsigned program)
@@ -100,11 +114,14 @@ void s1_part_bind(s1_dry_part *part, void *arena)
     if (arena) attach(part);
 }
 
+#if S1C_LIVE_DELAY
 void s1_part_bind_delay_spare(s1_dry_part *part, uint16_t spare[S1C_DLY_WORDS])
 {
-    part->delay_spare = spare;
-    if (part->arena) s1c_attach_delay_spare(&part->e, spare);
+    if (spare == part->delay_spare || !separate_from_arena(part, spare)) return;
+    if (!part->arena || s1c_attach_delay_spare(&part->e, spare))
+        part->delay_spare = spare;
 }
+#endif
 
 void s1_part_all_off(s1_dry_part *part)
 {

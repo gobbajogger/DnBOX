@@ -11,7 +11,7 @@ enum { SR = 44100, BLOCK = 128, WORDS = S1C_DLY_WORDS };
 typedef struct {
     s1_dry_part owner;
     _Alignas(8) uint8_t arena[S1C_ARENA_BYTES];
-    uint16_t spare[WORDS];
+    uint16_t spare[WORDS + 1];
     float left[BLOCK], right[BLOCK];
 } part;
 
@@ -154,6 +154,60 @@ static void restore_mono(part *p)
           fits(p, 0.04f, 1) && p->owner.e.ddec < stereo_stride);
 }
 
+static void reuse_banks(part *p)
+{
+    start(p, 1.0f, 0.005f, 0.0f);
+    s1c *s = &p->owner.e;
+    uint8_t *home = p->arena + S1C_RVB_BYTES;
+    check("initial partition clears the entire lent delay pool", home[2 * WORDS - 1] == 0);
+    set(p, DLT, 0.08f);
+    render(p, 1);
+    check("the first resize switches to the lent bank", s->pool == (uint8_t *)p->spare);
+    s1_part_bind_delay_spare(&p->owner, p->spare);
+    check("repeated lending preserves the two distinct banks", s->dly_spare == home);
+    s1_part_bind_delay_spare(&p->owner, p->spare + 1);
+    check("a partially overlapping bank is rejected",
+          s->dly_spare == home && p->owner.delay_spare == p->spare);
+    set(p, DLT, 0.5f);
+    render(p, 1);
+    check("a second resize can reuse the original bank", s->pool == home && fits(p, 0.5f, 1));
+}
+
+static void invalid_delay(part *p)
+{
+    start(p, 1.0f, 0.005f, 0.0f);
+    s1c *s = &p->owner.e;
+    const float valid_time = s->t[DLT];
+    const float invalid[] = {NAN, INFINITY, -1.0f, 1.0e30f};
+    for (unsigned i = 0; i < sizeof invalid / sizeof invalid[0]; ++i)
+        s1c_set(s, DLT, invalid[i]);
+    check("invalid direct delay times are ignored", s->t[DLT] == valid_time);
+    s1c_set(s, DLT, INFINITY);
+    render(p, 1);
+    check("an invalid live delay edit leaves the admitted geometry usable", fits(p, 0.005f, 1));
+
+    float init[150];
+    memcpy(init, s->t, sizeof init);
+    init[DLT] = NAN;
+    s1c_init(s, SR, init);
+    s1c_attach(s, p->arena, p->owner.wbuf, p->arena + S1C_RVB_BYTES, 2 * WORDS);
+    render(p, 1);
+    check("invalid initial delay time bypasses the delay", s->ddec < 0 && isfinite(p->left[0]));
+
+    uint8_t short_pool[32];
+    memset(short_pool, 0x55, sizeof short_pool);
+    s1c_set(s, DLT, valid_time);
+    render(p, 1);
+    check("a valid time edit recovers from an invalid initial time", fits(p, 0.005f, 1));
+    s1c_attach(s, p->arena, p->owner.wbuf, short_pool, sizeof short_pool);
+    render(p, 1);
+    check("an undersized pool bypasses the delay without writing it",
+          s->ddec < 0 && short_pool[0] == 0x55 && short_pool[31] == 0x55 && isfinite(p->left[0]));
+    s1c_attach(s, p->arena, p->owner.wbuf, NULL, 2 * WORDS);
+    render(p, 1);
+    check("an absent pool bypasses the delay", s->ddec < 0 && isfinite(p->left[0]));
+}
+
 int main(void)
 {
     static part a, b;
@@ -162,5 +216,7 @@ int main(void)
     history_and_return(&a);
     restore_mono(&b);
     keep_ringing_stride(&a);
+    reuse_banks(&b);
+    invalid_delay(&a);
     return fails != 0;
 }

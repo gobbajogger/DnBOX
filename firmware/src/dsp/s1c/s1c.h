@@ -116,6 +116,11 @@ typedef struct {
 #ifndef S1C_EXT
 #define S1C_EXT 0             /* 1: device memory model - caller-owned buffers, exact-size delay lines */
 #endif
+#if !S1C_BUSFX && S1C_EXT && S1C_DL_H16 && !S1C_DLAA && !S1C_HFR
+#define S1C_LIVE_DELAY 1
+#else
+#define S1C_LIVE_DELAY 0
+#endif
 #if S1C_EXT
 /* h16 lines: buf = 16-bit fixed (1/2048). 8-bit block-float lines: m = mantissas, ex = one exponent per
  * 16 writes, stg = the block being written (kept full precision until it completes). */
@@ -175,7 +180,7 @@ typedef struct {
     int32_t dk, ddec, dmono;
 #if S1C_EXT
     uint8_t *pool; int32_t pool_bytes, dfmt;
-#if S1C_DL_H16 && !S1C_DLAA && !S1C_HFR
+#if S1C_LIVE_DELAY
     uint8_t *dly_spare;
     uint8_t dly_dirty, dly_wait;
 #endif
@@ -259,10 +264,11 @@ void s1c_render(s1c *s, float *l, float *r, unsigned n);
 #endif
 /* after s1c_init: reverb lines, widen allpasses, and the pool the delay lines and HF rings are carved from */
 void s1c_attach(s1c *s, void *rvb, uint16_t *wbuf, uint8_t *pool, int pool_bytes);
-#if !S1C_BUSFX && S1C_DL_H16 && !S1C_DLAA && !S1C_HFR
+#if S1C_LIVE_DELAY
 #define S1C_DLY_WORDS ((S1C_ARENA_BYTES - S1C_RVB_BYTES) / sizeof(uint16_t))
-/* Second owner-private bank, valid until the next s1c_attach. */
-void s1c_attach_delay_spare(s1c *s, uint16_t spare[S1C_DLY_WORDS]);
+/* Lend a separate bank until the next s1c_attach. Return 0 and keep
+ * the current bank on an invalid loan. */
+int s1c_attach_delay_spare(s1c *s, uint16_t spare[S1C_DLY_WORDS]);
 #endif
 #endif
 #endif

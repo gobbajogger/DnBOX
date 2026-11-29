@@ -46,9 +46,6 @@ typedef union { float f; uint32_t u; } s1c_fb;
 #ifndef S1C_DL_WET
 #define S1C_DL_WET 1.0f
 #endif
-#if !S1C_BUSFX && S1C_EXT && S1C_DL_H16 && !S1C_DLAA && !S1C_HFR
-#define S1C_LIVE_DELAY 1
-#endif
 /* phase increment in q32 for a cycles-per-sample value (any sign/size: wrapped to [0, 1)) */
 static uint32_t ph_inc(float dt) { dt -= fm_floorf(dt); return (uint32_t)(int32_t)(dt * 2147483520.0f) << 1; }
 
@@ -763,12 +760,32 @@ static void param_dirty(s1c *s)
 #endif
 }
 
+#if S1C_LIVE_DELAY
+static int dly_value_valid(unsigned id, float v)
+{
+    if (id == DLT) return v >= 16.0f / 44100.0f && v <= 2.5f;   /* frontend range */
+    return v >= 0.0f && v <= (id == DLFB ? 0.9f : 1.0f);
+}
+#endif
+
 void s1c_set(s1c *s, unsigned id, float v)
 {
     if (id >= 150) return;
 #if S1C_LIVE_DELAY
-    if (s->ddec && (id == DLT || id == DLON || id == PANA || id == PHMIX) && s->t[id] != v) {
-        s->dly_dirty = 1;
+    if (id >= DLON && id <= DLMIX) {
+        if (!dly_value_valid(id, v)) return;
+        if (s->ddec < 0 && s->t[id] != v) {
+            /* An invalid initial target can poison its smoothed value. */
+#if S1C_CSM
+            if (s1c_smap[id] >= 0) s->c[s1c_smap[id]] = 0.0f;
+#else
+            s->c[id] = 0.0f;
+#endif
+            s->ddec = 0;
+        }
+    }
+    if ((id == DLT || id == DLON || id == PANA || id == PHMIX) && s->t[id] != v) {
+        s->dly_dirty = s->ddec > 0;
         s->dly_wait = 0;
     }
 #endif
@@ -899,8 +916,17 @@ static int dly_length(float ticks)
 
 typedef struct { int stride, long_len, short_len, mono; } s1c_delay_layout;
 
+static int dly_span_valid(float frames)
+{
+    /* Leaves room for two taps, 16-sample alignment and the stride estimate. */
+    return frames >= 0.0f && frames <= 0x1p21f;
+}
+
 static X0X_COLD s1c_delay_layout dly_layout(const s1c *s, float frames, int mono, int min_stride)
 {
+    /* Bound both float-to-int conversions before computing the candidate. */
+    if (!s->pool || ((uintptr_t)s->pool & 1u) || s->pool_bytes < 32 * (3 - mono) ||
+        !dly_span_valid(frames)) return (s1c_delay_layout){0};
     int stride = (int)((mono ? 6.0f : 10.0f) * frames / (float)s->pool_bytes);
     if (stride < min_stride) stride = min_stride;
     for (; stride <= 4095; ++stride) {
@@ -975,6 +1001,7 @@ static X0X_COLD __attribute__((noinline)) void dly_move(s1c *s, s1c_delay_layout
     const int lens[4] = {layout.long_len, layout.mono ? 0 : layout.long_len, 0, layout.short_len};
     uint8_t *bank = grow ? s->dly_spare : s->pool;
     uint16_t *next = (uint16_t *)bank + lens[0] + lens[1] + lens[3];
+    if (!grow) memset(bank, 0, (size_t)s->pool_bytes);
     /* Move right before left so a new stereo line can read old mono history. */
     for (int i = 3; i >= 0; --i) {
         s1c_dline *d = &s->dl[i];
@@ -987,7 +1014,6 @@ static X0X_COLD __attribute__((noinline)) void dly_move(s1c *s, s1c_delay_layout
         next -= lens[i];
         const s1c_dline *old = i == 1 && s->dmono ? &s->dl[0] : d;
         if (grow) dly_resample(next, lens[i], stride, old, old_stride);
-        else memset(next, 0, (size_t)lens[i] * sizeof *next);
         d->prev = grow ? old->prev : 0.0f;
         d->buf = (int16_t *)next;
         d->len = lens[i];
@@ -1020,13 +1046,18 @@ static void dly_partition(s1c *s)
 {
     const float time = s->t[DLT] > P(DLT) ? s->t[DLT] : P(DLT);
     const int mono = s->t[PANA] == 0.0f && s->t[PHMIX] == 0.0f;
-    const s1c_delay_layout layout = dly_layout(s, time * s->sr * s->t[DLON], mono, 1);
-    dly_move(s, layout, 0);
+    s->ddec = -1;   /* Unusable pool or targets: bypass until edited or rebound. */
+    for (unsigned id = DLON; id <= DLMIX; ++id)
+        if (!dly_value_valid(id, s->t[id])) return;
+    const float frames = time * s->sr;
+    if (!dly_span_valid(frames)) return;
+    const s1c_delay_layout layout = dly_layout(s, frames * s->t[DLON], mono, 1);
+    if (layout.stride) dly_move(s, layout, 0);
 }
 
 static X0X_COLD __attribute__((noinline)) void dly_retime(s1c *s, unsigned frames)
 {
-    if (!s->dly_spare || !s->ddec) return;
+    if (!s->dly_spare || s->ddec <= 0) return;
     if (s->t[DLON] == 0.0f && P(DLON) == 0.0f) {
         s->dly_dirty = 0;
         return;
@@ -1039,7 +1070,10 @@ static X0X_COLD __attribute__((noinline)) void dly_retime(s1c *s, unsigned frame
     /* When reverting to centered pan during growth, preserve both histories. */
     const s1c_delay_layout layout = grow ? dly_layout(s, span, mono && s->dmono, s->ddec)
                                          : dly_layout(s, target, mono, 1);
-    if (!layout.stride) return;
+    if (!layout.stride) {
+        if (grow) s->ddec = -1;
+        return;
+    }
     if (!grow) {
         if (layout.stride >= s->ddec && mono == s->dmono) {
             s->dly_dirty = 0;
@@ -1060,10 +1094,17 @@ static X0X_COLD __attribute__((noinline)) void dly_retime(s1c *s, unsigned frame
     s->dly_dirty = (uint8_t)grow;
 }
 
-void s1c_attach_delay_spare(s1c *s, uint16_t spare[S1C_DLY_WORDS])
+int s1c_attach_delay_spare(s1c *s, uint16_t spare[S1C_DLY_WORDS])
 {
-    if (s->pool_bytes >= 96 && (unsigned)s->pool_bytes <= S1C_DLY_WORDS * sizeof *spare)
-        s->dly_spare = (uint8_t *)spare;
+    if (spare) {
+        const uintptr_t base = (uintptr_t)s->pool, other = (uintptr_t)spare;
+        const uintptr_t gap = base > other ? base - other : other - base;
+        if (!base || ((base | other) & 1u) || s->pool_bytes < 96 ||
+            (unsigned)s->pool_bytes > S1C_DLY_WORDS * sizeof *spare ||
+            gap < (unsigned)s->pool_bytes) return 0;
+    }
+    s->dly_spare = (uint8_t *)spare;
+    return 1;
 }
 #endif
 void s1c_attach(s1c *s, void *rvb, uint16_t *wbuf, uint8_t *pool, int pool_bytes)
@@ -1561,6 +1602,11 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         /* phaser */
         s1u_phaser_run(&s->ph, &L, &R, P(PHMIX), P(PHRATE), P(PHW), P(PHFB), s->sr);
 #if !S1C_BUSFX
+#if S1C_LIVE_DELAY
+        float mL = L, mR = R;
+        if (s->ddec == 0) dly_partition(s);
+        if (s->ddec > 0) {
+#endif
         /* ping-pong delay with tracking low-pass on its input */
         float dL = L, dR = R;
         if (P(FTYPE) == 0.0f) {
@@ -1589,7 +1635,9 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         }
 #ifdef S1C_OPT_A
 #if S1C_EXT
+#if !S1C_LIVE_DELAY
         if (s->ddec == 0) dly_partition(s);
+#endif
         if (0) {
 #else
         if (s->ddec == 0) {   /* fit 6T line samples (8-bit) into what the reverb leaves of 158,400 B */
@@ -1744,7 +1792,14 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         }
         float dm = P(DLMIX) * P(DLON);
         if (dd > 1) { oL *= S1C_DL_WET; oRR *= S1C_DL_WET; }
-        float mL = (1.0f - dm) * L + dm * oL, mR = (1.0f - dm) * R + dm * oRR;
+#if !S1C_LIVE_DELAY
+        float mL, mR;
+#endif
+        mL = (1.0f - dm) * L + dm * oL;
+        mR = (1.0f - dm) * R + dm * oRR;
+#if S1C_LIVE_DELAY
+        }
+#endif
         /* reverb: high-pass, pre-gain, input compressor, network, wet compressor */
 #if S1C_FAST
         if ((f & 7) == 0) {
