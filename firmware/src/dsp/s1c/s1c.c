@@ -1118,6 +1118,10 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 #endif
 #endif
     (void)cr; (void)cw;
+#if !S1C_BUSFX && S1C_FAST
+    static const float silent_dlp[2][5] = {{0}};
+    int delay_ladders_silent = memcmp(s->dlp, silent_dlp, sizeof s->dlp) == 0;
+#endif
 #if DNBOX_S1_ROOM_MONO_INPUT && !S1C_BUSFX && S1C_FAST
     int room_twin = !memcmp(s->hp_y[0], s->hp_y[1], sizeof s->hp_y[0])
 #if !S1C_NO_RVCOMP
@@ -1364,8 +1368,16 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
                 float pc = 1.0f + (pv - 10.0f) * (1.0f / 4.4284f) * (P(DICT) - 1.0f);
                 float x = clampf(P(CUT) * pc, 64.0f, 22050.0f) * (2.0f / s->sr);
                 s->dl_fc = ladder_a(x > 1.0f ? 1.0f : x);     /* the ladder coefficient, not Hz */
+                s1c_fb coefficient = {.f = s->dl_fc};
+                if (coefficient.u > 0x3f800000u) delay_ladders_silent = 0;
             }
-            dL = ladder(s->dlp[0], L, s->dl_fc, 0.0f); dR = ladder(s->dlp[1], R, s->dl_fc, 0.0f);
+            /* With positive-zero input and history, both ladder passes return
+             * positive zero and leave every history word positive zero. */
+            s1c_fb left = {.f = L}, right = {.f = R};
+            if (!delay_ladders_silent || (left.u | right.u)) {
+                delay_ladders_silent = 0;
+                dL = ladder(s->dlp[0], L, s->dl_fc, 0.0f); dR = ladder(s->dlp[1], R, s->dl_fc, 0.0f);
+            }
 #else
             float pv = clampf(log2f(P(CUT)), 10.0f, 14.4284f);
             float pc = 1.0f + (pv - 10.0f) * (1.0f / 4.4284f) * (P(DICT) - 1.0f);
