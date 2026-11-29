@@ -745,8 +745,10 @@ static __attribute__((noinline)) float voice_run_prepared(s1c *s, s1c_voice *v)
     v->cph += v->kidx == 0.0f ? v->fm_step : ph_inc_bounded(dt);
 
     s->rnd = noise_next(s->rnd);
-    mix = fm_mac_add(mix, P(NOISEV), (float)(int32_t)s->rnd * 0x1p-31f);
+    float noise = (float)(int32_t)s->rnd * 0x1p-31f;
+    mix = fm_mac_add(mix, P(NOISEV), noise);
     const float dry = (mix * v->vamp) * v->amp;
+
     const float filtered = prepared_ladder_fold(v->lp, dry, v->folded_pole, v->kfb);
     return fm_mac_add(dry, P(FMIX), filtered - dry);
 }
@@ -1480,12 +1482,21 @@ static inline __attribute__((always_inline)) void copy_lfo_pair(s1u_lfo dst[2], 
     }
 }
 #endif
-#if !DNBOX_S1_COMMIT_TILE
-static void split_recover(s1c *s, unsigned frames, const s1u_lfo *seed)
+#if !DNBOX_S1_COMMIT_TILE || DNBOX_S1_REPLAY_PREFIX
+static void split_recover(s1c *s, unsigned frames, const s1u_lfo *seed
+#if S1C_SPLIT_NOISE
+                          , uint32_t initial_rnd
+#endif
+                          )
 {
     /* Main already advanced its live LFOs (also used by the serial inserts).
      * Restore the original phase only while replaying missing voice history. */
     s1u_lfo live[2];
+#if S1C_SPLIT_NOISE
+    const uint32_t live_rnd = s->rnd;
+    const s1c_noise_jump lower = split_noise_jump(s, 0, DNBOX_S1_SPLIT_START);
+    s->rnd = initial_rnd;
+#endif
     const float l1_step = P(L1R) / s->sr, l2_step = P(L2R) / s->sr;
     if (seed) {
         memcpy(live, s->lfo, sizeof live);
@@ -1493,10 +1504,16 @@ static void split_recover(s1c *s, unsigned frames, const s1u_lfo *seed)
     }
     for (unsigned k=0; k<frames; ++k) {
         if (seed) split_lfo_tick(s, s->lfo, l1_step, l2_step);
+#if S1C_SPLIT_NOISE
+        if (P(NOISEV) != 0.0f) s->rnd = noise_skip(s->rnd, lower);
+#endif
         for (unsigned j=DNBOX_S1_SPLIT_START; j<6; ++j)
             if (s->v[j].stage) (void)voice_run(s, &s->v[j]);
     }
     if (seed) memcpy(s->lfo, live, sizeof live);
+#if S1C_SPLIT_NOISE
+    s->rnd = live_rnd;
+#endif
 }
 #endif
 static int voice_controls_stable(const s1c *s, float c1, float c2, unsigned min_active)
@@ -1582,7 +1599,9 @@ static void split_upper(uint32_t unused)
             }
             if(k==7u) S1CT_HOOK(0,f+k+1u);
         }
+#if !DNBOX_S1_REPLAY_PREFIX
         memcpy(slot->post,w->copy.v+DNBOX_S1_SPLIT_START,sizeof slot->post);
+#endif
         f+=m;
         S1CT_HOOK(1,f);
         plat_cpu2_sync();
@@ -1875,6 +1894,17 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 #endif
 #endif
     (void)cr; (void)cw;
+#if DNBOX_S1_CACHE_INSERT_COEFFICIENTS && S1C_FAST && S1C_CSM && S1C_NO_SEQ
+    /* Most insert controls settle for long periods. The coefficients still
+     * refresh at the original sample when a smoothed control is moving. */
+    float crush_hz = -1.0f, crush_lfo = -1.0f;
+#if !S1C_BUSFX
+    float delay_cut = -1.0f, delay_track = -1.0f;
+    float room_hp = -1.0f;
+    float delay_time = -1.0f, delay_frames = 0.0f;
+    int delay_stride = 0;
+#endif
+#endif
 #if !S1C_BUSFX && S1C_FAST
     static const float silent_dlp[2][5] = {{0}};
     int delay_ladders_silent = memcmp(s->dlp, silent_dlp, sizeof s->dlp) == 0;
@@ -1914,7 +1944,10 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
     uint32_t lower_rnd[S1C_COMMIT_N];
     if (split_noise) upper_jump = split_noise_jump(s, DNBOX_S1_SPLIT_START, S1C_VOICES);
 #endif
-#if !DNBOX_S1_COMMIT_TILE
+#if !DNBOX_S1_COMMIT_TILE || DNBOX_S1_REPLAY_PREFIX
+#if S1C_SPLIT_NOISE
+    uint32_t split_seed_rnd = 0;
+#endif
     const int split_mod = work && split_lfo_active(s);
     s1u_lfo split_seed[2];
 #endif
@@ -1931,7 +1964,10 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         if (work && !split_live && (f%S1C_SPLIT_SPAN)==0) {
 #endif
             split_at=f;
-#if !DNBOX_S1_COMMIT_TILE
+#if !DNBOX_S1_COMMIT_TILE || DNBOX_S1_REPLAY_PREFIX
+#if S1C_SPLIT_NOISE
+            split_seed_rnd = s->rnd;
+#endif
             if (split_mod) memcpy(split_seed, s->lfo, sizeof split_seed);
 #endif
             memcpy(&work->copy,s,sizeof *s);
@@ -2053,13 +2089,17 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
                 /* Re-run just the private upper voices from the untouched
                  * original state; earlier consumed terms were equivalent. */
                 (void)plat_cpu2_wait();
-#if DNBOX_S1_COMMIT_TILE
+#if DNBOX_S1_COMMIT_TILE && !DNBOX_S1_REPLAY_PREFIX
                 if(q) {
                     const s1c_commit_tile *prev=&work->tile[((q-1u)/S1C_COMMIT_N)&1u];
                     memcpy(s->v+DNBOX_S1_SPLIT_START,prev->post,sizeof prev->post);
                 }
 #else
-                split_recover(s, q, split_mod ? split_seed : 0);
+                split_recover(s, q, split_mod ? split_seed : 0
+#if S1C_SPLIT_NOISE
+                              , split_seed_rnd
+#endif
+                              );
 #endif
                 split_live=0;
                 work=0;
@@ -2082,7 +2122,14 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 #endif
                 if(q+1==work->len) {
                     int finished=plat_cpu2_wait();
+#if DNBOX_S1_REPLAY_PREFIX
+                    /* Publishing the last frame happens after the last voice mutation.
+                     * At intermediate boundaries an abort replays the consumed prefix. */
+                    memcpy(s->v + DNBOX_S1_SPLIT_START, work->copy.v + DNBOX_S1_SPLIT_START,
+                           S1C_SPLIT_UPPER * sizeof *s->v);
+#else
                     memcpy(s->v+DNBOX_S1_SPLIT_START,slot->post,sizeof slot->post);
+#endif
 #else
                 for(unsigned j=0;j<S1C_SPLIT_UPPER;j++)
                     if(s->v[DNBOX_S1_SPLIT_START+j].stage) y+=work->term[q][j];
@@ -2114,8 +2161,17 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         if ((f & 7) == 0)
 #endif
         {
-            float bsr = log2f(P(BCSR)) + 4.0f * lfo01(s, P(LBC));
-            s1u_crush_clock(&s->crush, clampf(exp2f(bsr), 2048.0f, 48000.0f), s->sr);
+            const float hz = P(BCSR), lfo = lfo01(s, P(LBC));
+#if DNBOX_S1_CACHE_INSERT_COEFFICIENTS && S1C_FAST && S1C_CSM && S1C_NO_SEQ
+            if (hz != crush_hz || lfo != crush_lfo) {
+                crush_hz = hz;
+                crush_lfo = lfo;
+#endif
+                float bsr = log2f(hz) + 4.0f * lfo;
+                s1u_crush_clock(&s->crush, clampf(exp2f(bsr), 2048.0f, 48000.0f), s->sr);
+#if DNBOX_S1_CACHE_INSERT_COEFFICIENTS && S1C_FAST && S1C_CSM && S1C_NO_SEQ
+            }
+#endif
         }
         y = s1u_crush_run(&s->crush, y);
         y *= lfo10(s, P(LTREM));
@@ -2144,12 +2200,21 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         if (P(FTYPE) == 0.0f) {
 #if S1C_FAST
             if ((f & 7) == 0) {
-                float pv = clampf(log2f(P(CUT)), 10.0f, 14.4284f);
-                float pc = 1.0f + (pv - 10.0f) * (1.0f / 4.4284f) * (P(DICT) - 1.0f);
-                float x = clampf(P(CUT) * pc, 64.0f, 22050.0f) * (2.0f / s->sr);
-                s->dl_fc = ladder_a(x > 1.0f ? 1.0f : x);     /* the ladder coefficient, not Hz */
-                s1c_fb coefficient = {.f = s->dl_fc};
-                if (coefficient.u > 0x3f800000u) delay_ladders_silent = 0;
+                const float cut = P(CUT), track = P(DICT);
+#if DNBOX_S1_CACHE_INSERT_COEFFICIENTS && S1C_CSM && S1C_NO_SEQ
+                if (cut != delay_cut || track != delay_track) {
+                    delay_cut = cut;
+                    delay_track = track;
+#endif
+                    float pv = clampf(log2f(cut), 10.0f, 14.4284f);
+                    float pc = 1.0f + (pv - 10.0f) * (1.0f / 4.4284f) * (track - 1.0f);
+                    float x = clampf(cut * pc, 64.0f, 22050.0f) * (2.0f / s->sr);
+                    s->dl_fc = ladder_a(x > 1.0f ? 1.0f : x);
+                    s1c_fb coefficient = {.f = s->dl_fc};
+                    if (coefficient.u > 0x3f800000u) delay_ladders_silent = 0;
+#if DNBOX_S1_CACHE_INSERT_COEFFICIENTS && S1C_CSM && S1C_NO_SEQ
+                }
+#endif
             }
             /* With positive-zero input and history, both ladder passes return
              * positive zero and leave every history word positive zero. */
@@ -2205,7 +2270,18 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 #define S1C_DL_FBMAX 0.97f
 #endif
         /* compact lines lose level per repeat (decimation, interpolation): feedback and wet trim, by ear */
-        float T = P(DLT) * s->sr / (float)dd, fbk = P(DLFB) * (1.0f + S1C_DL_FBK * (float)(dd > 1)), oL, oRR;
+#if DNBOX_S1_CACHE_INSERT_COEFFICIENTS && S1C_FAST && S1C_CSM && S1C_NO_SEQ
+        const float time = P(DLT);
+        if (time != delay_time || dd != delay_stride) {
+            delay_time = time;
+            delay_stride = dd;
+            delay_frames = time * s->sr / (float)dd;
+        }
+        float T = delay_frames;
+#else
+        float T = P(DLT) * s->sr / (float)dd;
+#endif
+        float fbk = P(DLFB) * (1.0f + S1C_DL_FBK * (float)(dd > 1)), oL, oRR;
         if (fbk > S1C_DL_FBMAX) fbk = S1C_DL_FBMAX;
         if (dd > 1) {
         /* lines run at sr / S1C_DLY_DEC: box-filtered input, linearly interpolated output */
@@ -2341,8 +2417,16 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         /* reverb: high-pass, pre-gain, input compressor, network, wet compressor */
 #if S1C_FAST
         if ((f & 7) == 0) {
-            float cc = tanf(3.14159265f * P(RVHP) / s->sr), a1 = 1.0f / (1.0f + 1.41421356f * cc + cc * cc);
-            s->hpk[0] = a1; s->hpk[1] = 2.0f * (cc * cc - 1.0f) * a1; s->hpk[2] = (1.0f - 1.41421356f * cc + cc * cc) * a1;
+            const float hp = P(RVHP);
+#if DNBOX_S1_CACHE_INSERT_COEFFICIENTS && S1C_CSM && S1C_NO_SEQ
+            if (hp != room_hp) {
+                room_hp = hp;
+#endif
+                float cc = tanf(3.14159265f * hp / s->sr), a1 = 1.0f / (1.0f + 1.41421356f * cc + cc * cc);
+                s->hpk[0] = a1; s->hpk[1] = 2.0f * (cc * cc - 1.0f) * a1; s->hpk[2] = (1.0f - 1.41421356f * cc + cc * cc) * a1;
+#if DNBOX_S1_CACHE_INSERT_COEFFICIENTS && S1C_CSM && S1C_NO_SEQ
+            }
+#endif
         }
         float hl, hr;
 #if DNBOX_S1_ROOM_MONO_INPUT && !S1C_BUSFX

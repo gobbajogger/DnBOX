@@ -241,7 +241,9 @@ typedef struct {
 #endif
 typedef struct {
     float term[S1C_COMMIT_N][S1C_SPLIT_UPPER];
+#if !DNBOX_S1_REPLAY_PREFIX
     s1c_voice post[S1C_SPLIT_UPPER];
+#endif
 } s1c_commit_tile;
 #endif
 typedef struct {

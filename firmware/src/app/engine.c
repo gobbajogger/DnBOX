@@ -2863,6 +2863,40 @@ static __attribute__((noinline)) void retire_peer_chicago(void)
 }
 #endif
 
+/* Only the last audible sample determines the quiet counter at the end of
+ * this stretch. Most sounding blocks therefore need just one stereo check. */
+static unsigned trailing_quiet(const float *l, const float *r, unsigned n, unsigned previous)
+{
+    for (unsigned i = n; i > 0; --i)
+        if (fm_fabsf(l[i - 1]) > 1.0f / 65536.0f || fm_fabsf(r[i - 1]) > 1.0f / 65536.0f)
+            return n - i;
+    return previous + n < 512u ? previous + n : 512u;
+}
+
+/* Unity dry gains and closed sends are common on the bass parts. The two
+ * buses, then the peak meter, are the only consumers of this scratch. */
+static int mix_unity_bass(int p, const float *l, const float *r, unsigned n)
+{
+    const glide_t *g = mix_glide[p];
+    if (g[GL_L].cur != 1.0f || g[GL_L].tgt != 1.0f ||
+        g[GL_R].cur != 1.0f || g[GL_R].tgt != 1.0f ||
+        g[GL_REV].cur != 0.0f || g[GL_REV].tgt != 0.0f ||
+        g[GL_DLY].cur != 0.0f || g[GL_DLY].tgt != 0.0f)
+        return 0;
+    float pk = 0.0f;
+    for (unsigned i = 0; i < n; ++i) {
+        float a = l[i], b = r[i];
+        dry_l[i] += a;
+        dry_r[i] += b;
+        if (fm_fabsf(a) > pk) pk = fm_fabsf(a);
+        if (fm_fabsf(b) > pk) pk = fm_fabsf(b);
+    }
+    /* All part levels are nonnegative, so scale the maximum once. */
+    pk *= mix_level[p];
+    if (pk > part_peak[p]) part_peak[p] = pk;
+    return 1;
+}
+
 static int run_job(int j, int core)
 {
     uint32_t arg = eng_job_arg, n = arg & 0xFFu ? arg & 0xFFu : 256u, i;
@@ -2968,48 +3002,17 @@ static int run_job(int j, int core)
              * gone, fade residual insert output over 512 samples. Cancellation or
              * a fresh owner ramps back smoothly; DSP histories keep advancing. */
             int fade = engine_bass_preset_pending(bv) == 2 && !original_runtime_owned(&original_bass[bv]);
-            if (fade || original_switch_gain[bv] != 512u)    /* else fused below */
-                bass_303_accent_makeup(bb[bv], bb[1-bv], (unsigned)n, &bass_accent_mk[bv], bass_accent_mk_to[bv]);
-            if (!fade && original_switch_gain[bv] == 512u) {
-                /* Settled gain 1.0: x * 1.0f == x for every float, so only the
-                 * quiet count runs (the same per-sample result). */
-                uint32_t q = original_quiet_samples[bv];
-                float g = bass_accent_mk[bv], t = bass_accent_mk_to[bv];
-                if (g == 1.0f && t == 1.0f) {
-                    for (i = 0; i < n; ++i) {
-                        if (fm_fabsf(bb[bv][i]) > 1.0f/65536.0f || fm_fabsf(bb[1-bv][i]) > 1.0f/65536.0f) q = 0;
-                        else if (q < 512u) ++q;
-                    }
-                } else {
-                    /* Accent make-up (bass_303_accent_makeup), fused into this
-                     * scan: one pass over the part, the same samples. */
-                    for (i = 0; i < n; ++i) {
-                        if (g != t) {
-                            float d = t - g;
-                            g = d > BASS_303_MAKEUP_SLEW ? g + BASS_303_MAKEUP_SLEW
-                              : d < -BASS_303_MAKEUP_SLEW ? g - BASS_303_MAKEUP_SLEW : t;
-                        }
-                        float l = bb[bv][i] * g, r = bb[1-bv][i] * g;
-                        bb[bv][i] = l; bb[1-bv][i] = r;
-                        if (fm_fabsf(l) > 1.0f/65536.0f || fm_fabsf(r) > 1.0f/65536.0f) q = 0;
-                        else if (q < 512u) ++q;
-                    }
-                    bass_accent_mk[bv] = g;
-                }
-                bass_quiet_next[bv] = q;
-            } else {
-                uint32_t q = original_quiet_samples[bv];
+            bass_303_accent_makeup(bl, br, n, &bass_accent_mk[bv], bass_accent_mk_to[bv]);
+            if (fade || original_switch_gain[bv] != 512u) {
                 for (i = 0; i < n; ++i) {
                     if (fade) { if (original_switch_gain[bv]) --original_switch_gain[bv]; }
                     else if (original_switch_gain[bv] < 512u) ++original_switch_gain[bv];
                     float gain = (float)original_switch_gain[bv] * (1.0f/512.0f);
-                    bb[bv][i] *= gain; bb[1-bv][i] *= gain;
-                    if (fm_fabsf(bb[bv][i]) > 1.0f/65536.0f || fm_fabsf(bb[1-bv][i]) > 1.0f/65536.0f)
-                        q = 0;
-                    else if (q < 512u) ++q;
+                    bl[i] *= gain;
+                    br[i] *= gain;
                 }
-                bass_quiet_next[bv] = q;
             }
+            bass_quiet_next[bv] = trailing_quiet(bl, br, n, original_quiet_samples[bv]);
             bfx_shape(p, bb[bv], bb[1-bv], 0, 0, 2, (int)n);
         }
         /* On the both-kits-on-peer map no 808 split can borrow workspace B.
@@ -3057,22 +3060,24 @@ static int run_job(int j, int core)
             original_quiet_samples[bv] = bass_quiet_next[bv];
             mix_targets(p, mix_level[p], solo_parts);
             if (solo_out) for (i = 0; i < GL_N; ++i) mix_glide[p][i].cur = 0.0f;
-            add_glide(dry_l, bb[bv], &mix_glide[p][GL_L], n);
-            add_glide(dry_r, bb[1-bv], &mix_glide[p][GL_R], n);
-            {
-                float pk = part_peak[p], g = mix_level[p];
-                for (i = 0; i < n; ++i) {
-                    float l = bb[bv][i], r = bb[1-bv][i];
-                    float a = fm_fabsf(l) * g;
-                    if (a > pk) pk = a;
-                    a = fm_fabsf(r) * g;
-                    if (a > pk) pk = a;
-                    bb[bv][i] = .5f * (l + r);
+            if (!mix_unity_bass(p, bl, br, n)) {
+                add_glide(dry_l, bb[bv], &mix_glide[p][GL_L], n);
+                add_glide(dry_r, bb[1-bv], &mix_glide[p][GL_R], n);
+                {
+                    float pk = part_peak[p], g = mix_level[p];
+                    for (i = 0; i < n; ++i) {
+                        float l = bb[bv][i], r = bb[1-bv][i];
+                        float a = fm_fabsf(l) * g;
+                        if (a > pk) pk = a;
+                        a = fm_fabsf(r) * g;
+                        if (a > pk) pk = a;
+                        bb[bv][i] = .5f * (l + r);
+                    }
+                    part_peak[p] = pk;
                 }
-                part_peak[p] = pk;
+                add_glide(rev, bb[bv], &mix_glide[p][GL_REV], n);
+                add_glide(dly, bb[bv], &mix_glide[p][GL_DLY], n);
             }
-            add_glide(rev, bb[bv], &mix_glide[p][GL_REV], n);
-            add_glide(dly, bb[bv], &mix_glide[p][GL_DLY], n);
         }
         eng_sync();
         eng_stage = (uint32_t)(3 + bv);

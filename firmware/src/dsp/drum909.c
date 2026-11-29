@@ -867,116 +867,56 @@ static void d9_render_bd(d9_bt_t *v, const float *nz, const d9_bus_t *bus, int n
 #if DNBOX_DIAG_D9_STEADY_SYNTH
 volatile uint32_t d9_steady_snare_frames, d9_steady_tom_frames;
 
-/* With an anchored amplitude ramp crossing no boundary, each tick returns
- * the old product and advances exactly once. The authoritative envelope
- * state can be written after the last output. */
-/* One oscillator remains after the two upper partials and the stick expire. */
-static void d9_tom_steady(d9_tom_t *t, const d9_shape_t *shape, float *restrict y, int m)
-{
-    const float f = t->pitch.v, r = t->env[0].r;
-    const uint32_t inc = d9_inc(f);
-    const float k = shape->k, g = shape->g, out_gain = t->out_gain;
-    const float b0 = t->dc_block.b0, b1 = t->dc_block.b1, b2 = t->dc_block.b2;
-    const float a1 = t->dc_block.a1, a2 = t->dc_block.a2;
-    float x1 = t->dc_block.x1, x2 = t->dc_block.x2;
-    float y1 = t->dc_block.y1, y2 = t->dc_block.y2;
-    uint32_t ph = t->ph[0];
-    float amp = t->env[0].v, cur = amp;
-    for (int i = 0; i < m; ++i) {
-        cur = amp;
-        amp *= r;
-        ph += inc;
-        float o = fm_mac_add(0.0f, d9_diode20_phase(ph), cur);
-        o *= 0.55f;
-        const float in = d9_tanh_inline(k * (o + 0.0f)) * g;
-        float out = fm_mac_add(b0 * in, b1, x1);
-        out = fm_mac_add(out, b2, x2);
-        out = fm_mac_sub(out, a1, y1);
-        out = fm_mac_sub(out, a2, y2);
-        x2 = x1;
-        x1 = in;
-        y2 = y1;
-        y1 = out;
-        y[i] = out * out_gain;
-    }
-    t->ph[0] = ph;
-    t->pitch.cur = f;
-    t->env[0].cur = cur;
-    t->env[0].v = amp;
-    t->env[0].left -= m;
-    t->dc_block.x1 = x1;
-    t->dc_block.x2 = x2;
-    t->dc_block.y1 = y1;
-    t->dc_block.y2 = y2;
-    d9_steady_tom_frames += m;
-}
 #endif
 
 #if DNBOX_DIAG_D9_TOM_TRIPLE
-/* The stick and shell only meet at their sample-wise sum. Preserve its
- * filtered prefix so both shell paths can use the same stick render. */
-D9_NOINLINE void d9_tom_stick(d9_tom_t *restrict t, const float *restrict nz,
-                             float *restrict output, int m, float gain)
+/* Play each partial across the block so its oscillator and amplitude stay
+ * in registers. The independent pitch copies all start at the same anchor.
+ * Only the fundamental advances the authoritative full-length pitch ramp. */
+D9_NOINLINE void d9_tom_partial(uint32_t *phase, d9_env_t *env, d9_env_t *pitch,
+                                float *restrict mix, int m, int partial)
 {
-    const int left = t->noise_env.left;
-    const int end = left > 0 && left < m ? left : m;
+    float ratio = partial == 1 ? 1.50f : partial == 2 ? 2.75f : 1.0f;
+    uint32_t ph = *phase;
     int i = 0;
-    for (; i < end; ++i)
-        output[i] = d9_biquad_tick(&t->noise_bp, nz[i]) * d9_env_tick(&t->noise_env) * gain;
-    for (; i < m; ++i)
-        output[i] = 0.0f;
-}
-
-/* The caller admits only uninterrupted anchored ramps. Retain the original
- * sample graph while keeping its four active ramps in local state. */
-D9_NOINLINE void d9_tom_sweep_three(d9_tom_t *restrict t, const d9_shape_t *restrict shape,
-                                    float *restrict output, int m, int has_stick)
-{
-    float f = t->pitch.v, amp0 = t->env[0].v, amp1 = t->env[1].v, amp2 = t->env[2].v;
-    const float fr = t->pitch.r, r0 = t->env[0].r, r1 = t->env[1].r, r2 = t->env[2].r;
-    float fc = f, cur0 = amp0, cur1 = amp1, cur2 = amp2;
-    uint32_t ph0 = t->ph[0], ph1 = t->ph[1], ph2 = t->ph[2];
-    d9_biquad_t dc = t->dc_block;
-    const float k = shape->k, g = shape->g, gain = t->out_gain;
-
-    for (int i = 0; i < m; ++i) {
-        fc = f;
-        f *= fr;
-        cur0 = amp0;
-        amp0 *= r0;
-        ph0 += d9_inc(fc);
-        float mix = D9_ACCUMULATE(0.0f, d9_diode20_phase(ph0), cur0);
-        cur1 = amp1;
-        amp1 *= r1;
-        ph1 += d9_inc(fc * 1.50f);
-        mix = D9_ACCUMULATE(mix, d9_diode20_phase(ph1), cur1);
-        cur2 = amp2;
-        amp2 *= r2;
-        ph2 += d9_inc(fc * 2.75f);
-        mix = D9_ACCUMULATE(mix, d9_diode20_phase(ph2), cur2);
-        const float stick = has_stick ? output[i] : 0.0f;
-        const float shaped = d9_tanh_inline(k * (mix * 0.55f + stick)) * g;
-        output[i] = d9_biquad_tick(&dc, shaped) * gain;
+    while (i < m) {
+        int n = m - i;
+        if (pitch->left && pitch->left < n) n = pitch->left;
+        if (env->left && env->left < n) n = env->left;
+        float f = pitch->v, amp = env->v;
+        const float ar = env->left ? env->r : 1.0f;
+        float cur = amp, fc = f;
+        if (pitch->left) {
+            const float fr = pitch->r;
+            for (int end = i+n; i < end; ++i) {
+                fc = f;
+                f *= fr;
+                ph += d9_inc(fc * ratio);
+                cur = amp;
+                amp *= ar;
+                float prior = partial ? mix[i] : 0.0f;
+                mix[i] = D9_ACCUMULATE(prior, d9_diode20_phase(ph), cur);
+            }
+            pitch->left -= n;
+            pitch->v = pitch->left ? f : pitch->v1;
+        } else {
+            const uint32_t inc = d9_inc(f * ratio);
+            for (int end = i+n; i < end; ++i) {
+                ph += inc;
+                cur = amp;
+                amp *= ar;
+                float prior = partial ? mix[i] : 0.0f;
+                mix[i] = D9_ACCUMULATE(prior, d9_diode20_phase(ph), cur);
+            }
+        }
+        env->cur = cur;
+        if (env->left) {
+            env->left -= n;
+            env->v = env->left ? amp : env->v1;
+        }
+        pitch->cur = fc;
     }
-    t->pitch.cur = fc;
-    t->pitch.v = f;
-    t->pitch.left -= m;
-    t->env[0].cur = cur0;
-    t->env[0].v = amp0;
-    t->env[0].left -= m;
-    t->ph[0] = ph0;
-    t->env[1].cur = cur1;
-    t->env[1].v = amp1;
-    t->env[1].left -= m;
-    t->ph[1] = ph1;
-    t->env[2].cur = cur2;
-    t->env[2].v = amp2;
-    t->env[2].left -= m;
-    t->ph[2] = ph2;
-    t->dc_block.x1 = dc.x1;
-    t->dc_block.x2 = dc.x2;
-    t->dc_block.y1 = dc.y1;
-    t->dc_block.y2 = dc.y2;
+    *phase = ph;
 }
 #endif
 
@@ -1062,29 +1002,35 @@ static void d9_render_tom(d9_tom_t *t, const d9_bt_t *p, const float *nz, const 
         t->stick_warm = 0;
     }
 #if DNBOX_DIAG_D9_TOM_TRIPLE
-    const int has_stick = t->noise_env.left != 0;
-    if (has_stick)
-        d9_tom_stick(t, nz, bus->y, m, stick_g);
-#endif
-#if DNBOX_DIAG_D9_STEADY_SYNTH
-    if (m > 0 && !t->pitch.left && t->env[0].left > m && !t->env[1].left &&
-        !t->env[2].left &&
-#if DNBOX_DIAG_D9_TOM_TRIPLE
-        !has_stick &&
+    d9_env_t initial_pitch = t->pitch;
+    d9_tom_partial(&t->ph[0], &t->env[0], &t->pitch, bus->y, m, 0);
+    for (int j = 1; j < 3; ++j) {
+        int active = t->env[j].left < m ? t->env[j].left : m;
+        if (active) {
+            d9_env_t pitch = initial_pitch;
+            d9_tom_partial(&t->ph[j], &t->env[j], &pitch, bus->y, active, j);
+        }
+    }
+    int stick_end = t->noise_env.left < m ? t->noise_env.left : m;
+    for (int i = 0; i < stick_end; ++i) {
+        float stick = d9_biquad_tick(&t->noise_bp, nz[i]) * d9_env_tick(&t->noise_env) * stick_g;
+        bus->y[i] = bus->y[i] * 0.55f + stick;
+    }
+    for (int i = stick_end; i < m; ++i)
+        bus->y[i] = bus->y[i] * 0.55f + 0.0f;
+    if (p->shape.type == 0) {
+        const float k = p->shape.k, g = p->shape.g;
+        for (int i = 0; i < m; ++i)
+            bus->y[i] = d9_tanh_inline(k * bus->y[i]) * g;
+    } else {
+        for (int i = 0; i < m; ++i)
+            bus->y[i] = d9_shape_other(&p->shape, bus->y[i], t->crush_st);
+    }
+    d9_biquad_t dc = t->dc_block;
+    for (int i = 0; i < m; ++i)
+        bus->y[i] = d9_biquad_tick(&dc, bus->y[i]) * t->out_gain;
+    t->dc_block = dc;
 #else
-        !t->noise_env.left &&
-#endif
-        p->shape.type == 0)
-        d9_tom_steady(t, &p->shape, bus->y, m);
-    else
-#endif
-#if DNBOX_DIAG_D9_TOM_TRIPLE
-    if (m >= 16 && t->pitch.left > m &&
-        p->shape.type == 0 && t->env[0].left > m &&
-        t->env[1].left > m && t->env[2].left > m)
-        d9_tom_sweep_three(t, &p->shape, bus->y, m, has_stick);
-    else
-#endif
     for (int i = 0; i < m; ++i) {
         const float f = d9_env_tick(&t->pitch);
         float o = 0.0f;
@@ -1099,17 +1045,14 @@ static void d9_render_tom(d9_tom_t *t, const d9_bt_t *p, const float *nz, const 
             o = D9_ACCUMULATE(o, d9_diode20_phase(t->ph[2]), d9_env_tick(&t->env[2]));
         }
         o *= 0.55f;
-#if DNBOX_DIAG_D9_TOM_TRIPLE
-        const float stick = has_stick ? bus->y[i] : 0.0f;
-#else
         float stick = 0.0f;
         if (t->noise_env.left)
             stick = d9_biquad_tick(&t->noise_bp, nz[i]) * d9_env_tick(&t->noise_env) * stick_g;
-#endif
         float y = d9_shape_v(&p->shape, o + stick, t->crush_st);
         y = d9_biquad_tick(&t->dc_block, y);
         bus->y[i] = y * t->out_gain;
     }
+#endif
     d9_emit_block(bus, m);
     if (!t->noise_env.left)
         t->stick_stale = 1;

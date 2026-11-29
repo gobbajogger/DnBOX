@@ -43,8 +43,8 @@ SECTIONS
           .text.bank_block .text.bank_quiet_four .text.cb_run .text.cp_run .text.cy_body .text.cy_sustain
           .text.fm_exp2f .text.fm_log2f .text.s1u_comp_st .text.s1u_ladder .text.voice_run_prepared_edge
           .text.d9_bus .text.d9_emit_block .text.d9_env_exp .text.d9_noise_span .text.d9_render
-          .text.d9_render_clap .text.d9_shape_other .text.d9_tanh .text.d9_tom_stick
-          .text.d9_tom_sweep_three .text.d9_warm .text.memcpy .text.master_process_st
+          .text.d9_render_clap .text.d9_shape_other .text.d9_tanh .text.d9_tom_partial
+          .text.d9_warm .text.memcpy .text.master_process_st
           .text.djf_gsmooth .text.djf_tick .text.fm_db2lin .text.soft_knee .text.fx_reverb
           .text.s1u_lfo_tick .text.s1u_comp)
         . = ALIGN(4);
