@@ -1,4 +1,4 @@
-# Native realtime continuation: C21
+# Native realtime continuation: C23
 
 This is an unfinished, reproducible diagnostic source checkpoint from the user-selected c3f6a389 continuation. Apply the complete `candidate.patch` to e2baf84eb5eb51bf4f800fad38974c2785aa16e4. Real-time playback and installation qualification remain pending.
 
@@ -10,7 +10,7 @@ Recovered SRAM holds closed 808 and Chicago renderers, Synth One setup and utili
 
 Private drum passes reduce register pressure without changing authoritative state-store order. The 909 engine can accumulate centered dry audio once only after proving its engine-owned disjoint outputs and exact equal stationary pan gains; ordinary API and asymmetric paths retain the original renderer. Sample decoding keeps ordered cursor publication. BREAK and 909 share the existing exact IMA transitions. No second transition table is allocated.
 
-Synth One uses bounded, dynamically validated non-control-tick dry tiles, a live folded-voice dispatch plan, packed stereo compressor results, and delay-coefficient refresh only on the original delay tick. Late admission to the existing folded renderer is a bounded sound approximation: all 695 factory/INIT records were exact in the archived compact test; edited six-note retrigger comparisons were inside the unchanged 1 dB level and 3 dB spectral limits. Candidate serial, worker and forced recovery outputs match. The KR16 and deferred Room experiments are not part of this C21 checkpoint.
+Synth One uses bounded, dynamically validated non-control-tick dry tiles, a live folded-voice dispatch plan, packed stereo compressor results, and delay-coefficient refresh only on the original delay tick. Late admission to the existing folded renderer is a bounded sound approximation: all 695 factory/INIT records were exact in the archived compact test; edited six-note retrigger comparisons were inside the unchanged 1 dB level and 3 dB spectral limits. Candidate serial, worker and forced recovery outputs match. C23 admits the 16-frame control interval only after a whole-call edge/wrap exclusion and bounded envelope, pitch-LFO and cutoff motion checks. The 695 factory/INIT records remained exact in the compact corpus; the edited preset and 110 directed cases stayed inside the unchanged level/spectral gates. An exact fixed Room span removes repeated parameter setup while retaining the moving-parameter fallback. The main-only BREAK forward path requires one forward voice with a settled gate and no due edge, and retains the general renderer otherwise. Directed spans and more than 4.7 million host frames matched full state and PCM. Master multiply/add lowering retains the native two-round arithmetic; finite native and host alias cases matched state and PCM. Cold endian helpers, shared gain mapping and exact boot-packed tanh seeds recover flash without changing serialized bytes.
 
 Chicago keeps the exact sparse oscillator routes, integer Drive shift, software FMA rounding/alignment and quiet scheduler. Sequencer, runtime and drum control roots plus Chicago's render wrapper are copied into guarded RAM. Cross-range calls load the final linked XIP symbol explicitly. The adjacent audit validates every such indirect control site with both instruction decoders and a conservative all-predecessor register-flow proof. Calls within the copied island remain relative. Unknown targets, cross-island relative transfers and absolute references into the copied island fail the audit.
 
@@ -20,16 +20,16 @@ Set `X0X_FITTAB_RODATA=1` when building. Cold Chicago and Miami preset data now 
 
 ## Verified limits and playback
 
-| Resource | C21 Elite usage | Capacity |
+| Resource | C23 Elite usage | Capacity |
 | --- | ---: | ---: |
-| Application flash | 552,456 B | 552,672 B |
+| Application flash | 552,624 B | 552,672 B |
 | Ordinary RAM | 99,224 B | 99,840 B |
-| Protected DSP code | 46,336 B | 51,200 B |
+| Protected DSP code | 46,796 B | 51,200 B |
 | Pool | 282,384 B | 291,264 B |
 
-The pool retains its 8,192-byte reserve plus 688 bytes. Stack allocations and guard locations are unchanged. Both instruction decoders agreed on 1,615 protected relative control transfers, with 94 explicit XIP target evidence records. The ordered 808 hat, 909 tom and 808 clap publications and the four bounded relative 808 dispatch tables passed their native audits.
+The pool retains its 8,192-byte reserve plus 688 bytes. Stack allocations and guard locations are unchanged. Both instruction decoders agreed on 1,676 protected relative control transfers, with 118 explicit XIP target evidence records. The ordered 808 hat, 909 tom and 808 clap publications and the four bounded relative 808 dispatch tables passed their native audits.
 
-The eight-second strict 360 MHz phase-zero scene still **fails**: **13,075 microseconds maximum callback and 59 of 614 failed physical refill edges**. The physical period is 66,846,720 emulator ticks, or 11.605333 ms; the engineering gate remains at most 10,809 microseconds and zero failed refills. Six live ARP keys, Delay and Room, eleven triggered rows of each kit, Chicago, BREAK and the complete authored tails were verified. The exact Elite ELF SHA-256 is `40fade8c7102cdb24232e678be49072228e80eeba1a54aabc5fcc0d11b83bf91`.
+The eight-second strict 360 MHz phase-zero scene still **fails**: **12,787 microseconds maximum callback and 31 of 614 failed physical refill edges**. The physical period is 66,846,720 emulator ticks, or 11.605333 ms; the engineering gate remains at most 10,809 microseconds and zero failed refills. Six live ARP keys, Delay and Room, eleven triggered rows of each kit, Chicago, BREAK and the complete authored tails were verified. The exact Elite ELF SHA-256 is `513ae3a3f627b68b92922beeaf460e5dc5822e38ef0ad838b3f9dc8c832fbe92`.
 
 | Candidate | Peak callback | Failed physical refill edges |
 | --- | ---: | ---: |
@@ -39,6 +39,10 @@ The eight-second strict 360 MHz phase-zero scene still **fails**: **13,075 micro
 | C19 | 12,921 us | 68/614 |
 | C20 | 13,334 us | 89/614 |
 | C21 | 13,075 us | 59/614 |
+| C22 | 12,973 us | 46/614 |
+| C23 | 12,787 us | 31/614 |
+
+A sustained 24-second C23 replay also fails: 13,258 microseconds maximum callback and 443 of 1,992 failed physical refill edges. Its full scene, six live notes and authored tails were verified. The longer result is the sustained baseline for further work.
 
 C17's lower measured peak was held because a computed internal dispatcher failed the relocation audit; C18 replaced it with direct calls. C20's initial host-killed attempt is excluded. Peak phases and scheduling differ between candidates, so these measurements do not assign a precise gain to any one edit.
 
@@ -52,4 +56,4 @@ C17's lower measured peak was held because a computed internal dispatcher failed
 
 ## Remaining qualification
 
-Further whole-scene improvement is required. A qualifying candidate still needs Pro, sustained playback, other phases and roles, normal load-guard operation and the remaining regression matrix. No device writes were performed. This is not an installable release or a real-time success claim.
+Further whole-scene improvement is required. A qualifying candidate still needs Pro, sustained playback with zero failed edges, other phases and roles, normal load-guard operation and the remaining regression matrix. No device writes were performed. This is not an installable release or a real-time success claim.
