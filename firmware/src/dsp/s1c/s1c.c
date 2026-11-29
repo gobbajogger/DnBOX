@@ -700,6 +700,8 @@ static float xl_read(const s1c_dline *d, float del)
         if (pos < 0.0f) pos += (float)len;
     }
     int i = (int)pos; float f = pos - (float)i;
+    /* Adding len to a tiny negative position can round up to len. */
+    if (i == len) i = 0;
     int j = i + 1 == len ? 0 : i + 1;
     const uint16_t *b = (const uint16_t *)d->buf;
     return h16_get(b[i]) * (1.0f - f) + h16_get(b[j]) * f;

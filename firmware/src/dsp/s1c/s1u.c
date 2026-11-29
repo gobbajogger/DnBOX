@@ -72,7 +72,7 @@ void s1u_sine_prepare(void)
     for (unsigned i=0; i<=256; ++i) sin_full[i] = sin_at(i);
     sin_prepared = sin_full;
 }
-static inline float sine_between(uint32_t ph, float a, float b)
+__attribute__((always_inline)) static inline float sine_between(uint32_t ph, float a, float b)
 {
     const float f=(float)(ph&0xFFFFFFu)*(1.0f/16777216.0f);
     return a+f*(b-a);
