@@ -150,6 +150,9 @@ typedef struct {
     uint32_t beat_step;
 #endif
     uint32_t rnd;
+#if DNBOX_DIAG_STEADY_VOICE
+    struct { float blend[2], semitone[2]; uint8_t active; } prepared_voice;
+#endif
     /* fx */
     s1u_crush crush; s1u_phaser ph; float pan_ph;
     float dlp[2][5], hp_y[2][2], cmp[3][2][4];

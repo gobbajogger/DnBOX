@@ -398,11 +398,30 @@ static float voice_run(s1c *s, s1c_voice *v)
 #define sine_t s1u_sin
 #endif
 #if S1C_KR > 1
+#if DNBOX_DIAG_STEADY_VOICE
+static inline float prepared_pulse_saw(uint32_t *phase, uint32_t step, float blend)
+{
+    float t = (float)*phase * (1.0f / Q32);
+    float pulse = t < 0.125f ? -1.0f : 1.0f;
+    float saw = 2.0f * t - 1.0f - 0.0f;
+    *phase += step;
+    return pulse + blend * (saw - pulse);
+}
+#endif
 /* Cheap voice: pitch, LFO, key-tracking and filter coefficients at control rate (every S1C_KR
  * samples), sines from a 256-point table, the filter envelope still per sample in the cutoff. */
+#if DNBOX_DIAG_STEADY_VOICE
+static inline __attribute__((always_inline)) float voice_run_kernel(s1c *s, s1c_voice *v, int prepared)
+#else
 static float voice_run_kr(s1c *s, s1c_voice *v)
+#endif
 {
+#if DNBOX_DIAG_STEADY_VOICE
+    int mono = prepared ? 0 : P(MONO) > 0.0f;
+    int ft = prepared ? 0 : (int)P(FTYPE);
+#else
     int mono = P(MONO) > 0.0f, ft = (int)P(FTYPE);
+#endif
     /* Held attack and decay use the same recurrence as the generic envelope.
      * Keep threshold changes in sample order and take the generic edge path. */
     if (v->gate == 1.0f && v->ea.prev == 1.0f && v->ef.prev == 1.0f &&
@@ -412,7 +431,11 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
         v->amp = v->ea.y = fm_mac_add((1.0f - v->ea.a) * (ea_atk ? 1.0f : P(AS)), v->ea.a, v->ea.y);
         if (ea_atk && v->ea.y > 0.99f) {
             v->ea.mode = E_DEC;
+#if DNBOX_DIAG_STEADY_VOICE
+            v->ea.a = pole(clampf(P(AD) * (prepared ? 1.0f : lfo10(s, P(LDEC))), 0.005f, 2.0f), s->sr);
+#else
             v->ea.a = pole(clampf(P(AD) * lfo10(s, P(LDEC)), 0.005f, 2.0f), s->sr);
+#endif
         }
         v->fenv = v->ef.y = (1.0f - v->ef.a) * (ef_atk ? 1.0f : P(FS)) + v->ef.a * v->ef.y;
         if (ef_atk && v->ef.y > 0.99f) {
@@ -420,18 +443,41 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
             v->ef.a = pole(P(FD), s->sr);
         }
     } else {
+#if DNBOX_DIAG_STEADY_VOICE
+        float decay = clampf(P(AD) * (prepared ? 1.0f : lfo10(s, P(LDEC))), 0.005f, 2.0f);
+        v->amp = env_step(&v->ea, v->gate, P(AA), decay, P(AS), P(AR), s->sr);
+#else
         v->amp = env_step(&v->ea, v->gate, P(AA), clampf(P(AD) * lfo10(s, P(LDEC)), 0.005f, 2.0f), P(AS), P(AR), s->sr);
+#endif
         v->fenv = env_step(&v->ef, v->gate, P(FA), P(FD), P(FS), P(FR), s->sr);
     }
     if (--v->kc <= 0) {
         v->kc = S1C_KR;
         float base = mono ? s->monos : v->freq, half = 0.5f * s->sr;
+#if DNBOX_DIAG_STEADY_VOICE
+        float plfo = 1.0f + (prepared ? s->lfo[0].o01 : lfo01(s, P(LPITCH))) * 0.0594630944f;
+        float k = P(DETM) * plfo;
+        float ratio[2];
+        if (prepared) {
+            ratio[0] = s->prepared_voice.semitone[0];
+            ratio[1] = s->prepared_voice.semitone[1];
+        } else {
+            int sem1 = (int)P(SEMI1), sem2 = (int)P(SEMI2);
+            ratio[0] = sem1 ? exp2f(sem1 / 12.0f) : 1.0f;
+            ratio[1] = sem2 ? exp2f(sem2 / 12.0f) : 1.0f;
+        }
+        float osc1_hz = clampf(base * ratio[0] * k, 0.0f, half);
+        float det = P(DET2) * (v->freq / 261.6255653f);
+        if (!prepared && (int)P(LDET)) det *= lfo01(s, P(LDET));
+        float osc2_hz = clampf(base * ratio[1] * k + det, 0.0f, half);
+#else
         float plfo = 1.0f + lfo01(s, P(LPITCH)) * 0.0594630944f, k = P(DETM) * plfo;
         int sem1=(int)P(SEMI1), sem2=(int)P(SEMI2);
         float osc1_hz = clampf(base * (sem1?exp2f(sem1 / 12.0f):1.0f) * k, 0.0f, half);
         float det = P(DET2) * (v->freq / 261.6255653f);
         if ((int)P(LDET)) det *= lfo01(s, P(LDET));
         float osc2_hz = clampf(base * (sem2?exp2f(sem2 / 12.0f):1.0f) * k + det, 0.0f, half);
+#endif
         float sub_hz = clampf(base * k / (2.0f * (1.0f + P(SUBOCT))), 0.0f, half);
         v->kff = clampf(base * k, 0.0f, half);
         /* These frequencies only move on this voice's control tick. */
@@ -441,18 +487,31 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
         v->osc_step[1] = ph_inc_bounded(v->osc_dt[1]);
         v->sub_step = ph_inc_bounded(sub_hz / s->sr);
         v->fm_step = ph_inc_bounded(v->kff / s->sr);
+#if DNBOX_DIAG_STEADY_VOICE
+        float group = 0.5f * (s->lfo[0].o10 + s->lfo[1].o10);
+        v->kidx = clampf(P(FMA) * (prepared ? group : lfo10(s, P(LFM))), 0.0f, 15.0f);
+        v->kbal = clampf(P(BAL) + (prepared ? 0.0f : lfo01(s, P(LMIX))), 0.0f, 1.0f);
+        float resonance = clampf(P(RES) * (prepared ? 1.0f : lfo10(s, P(LRES))), 0.0f, 0.98f);
+        float kf = prepared ? 1.0f : 1.0f - P(KTRK);
+#else
         v->kidx = clampf(P(FMA) * lfo10(s, P(LFM)), 0.0f, 15.0f);
         v->kbal = clampf(P(BAL) + lfo01(s, P(LMIX)), 0.0f, 1.0f);
         float resonance = clampf(P(RES) * lfo10(s, P(LRES)), 0.0f, 0.98f);
         float kf = 1.0f - P(KTRK);
+#endif
         if (kf == 1.0f) v->kkey = 1.0f;
         else {
             float pitch = log2f(osc1_hz > 0.0f ? osc1_hz : 261.0f);
             float kt = 1.0f - clampf((pitch - 6.0f) / 5.0f, 0.0f, 1.0f);
             v->kkey = (1.0f - kf) * kt * kt + kf;
         }
+#if DNBOX_DIAG_STEADY_VOICE
+        float cutoff = P(CUT) * (prepared ? group : lfo10(s, P(LCUT)));
+        float env_amount = P(FENV) * (prepared ? 1.0f : lfo10(s, P(LFENV)));
+#else
         float cutoff = P(CUT) * lfo10(s, P(LCUT));
         float env_amount = P(FENV) * lfo10(s, P(LFENV));
+#endif
         float cut = clampf(cutoff - cutoff * env_amount * (1.0f - v->fenv), 64.0f, 22050.0f);
         if (ft == 0) {
             float x = cut * (2.0f / s->sr); if (x > 1.0f) x = 1.0f;
@@ -468,13 +527,26 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
         }
     }
     int bl = P(BLE) > 0.0f;
+#if DNBOX_DIAG_STEADY_VOICE
+    float osc1 = prepared ? prepared_pulse_saw(&v->ph[0], v->osc_step[0], s->prepared_voice.blend[0])
+                          : morph_step(&v->ph[0], v->osc_dt[0], P(I1), bl, v->osc_step[0]);
+    float osc2 = prepared ? prepared_pulse_saw(&v->ph[1], v->osc_step[1], s->prepared_voice.blend[1])
+                          : morph_step(&v->ph[1], v->osc_dt[1], P(I2), bl, v->osc_step[1]);
+    float o1 = osc1 * v->vamp * P(VOL1), o2 = osc2 * v->vamp * P(VOL2);
+#else
     float o1 = morph_step(&v->ph[0], v->osc_dt[0], P(I1), bl, v->osc_step[0]) * v->vamp * P(VOL1);
     float o2 = morph_step(&v->ph[1], v->osc_dt[1], P(I2), bl, v->osc_step[1]) * v->vamp * P(VOL2);
+#endif
     float y = fm_mac_add((1.0f - v->kbal) * o1, v->kbal, o2);
     float sub = sine_t(v->ph[2]);
     v->ph[2] += v->sub_step;
+#if DNBOX_DIAG_STEADY_VOICE
+    y += !prepared && P(SUBSQ) != 0.0f ? (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
+    if (prepared || P(FMV) != 0.0f) {
+#else
     y += P(SUBSQ) != 0.0f ? (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
     if (P(FMV) != 0.0f) {
+#endif
         /* At zero modulation index the two oscillators advance by the same
          * step. This includes FM patches that still mix the carrier. */
         uint32_t carrier_step = v->fm_step;
@@ -486,10 +558,18 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
         y += sine_t(v->cph) * v->vamp * P(FMV);
         v->cph += carrier_step;
     }
+#if DNBOX_DIAG_STEADY_VOICE
+    if (prepared || P(NOISEV) != 0.0f) {
+        s->rnd = noise_next(s->rnd);
+        float level = prepared ? 1.0f : lfo10(s, P(LNOISE));
+        y += ((float)(int32_t)s->rnd * (1.0f / 2147483648.0f)) * v->vamp * P(NOISEV) * level;
+    }
+#else
     if (P(NOISEV) != 0.0f) {
         s->rnd = noise_next(s->rnd);
         y += ((float)(int32_t)s->rnd * (1.0f / 2147483648.0f)) * v->vamp * P(NOISEV) * lfo10(s, P(LNOISE));
     }
+#endif
     y *= v->amp * v->kkey;
     float fo;
     if (ft == 0) fo = ladder(v->lp, y, v->kA, v->kfb);
@@ -501,6 +581,18 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
     }
     return fm_mac_add(y, P(FMIX), fo - y);
 }
+#if DNBOX_DIAG_STEADY_VOICE
+static __attribute__((noinline)) float voice_run_prepared(s1c *s, s1c_voice *v)
+{
+    return voice_run_kernel(s, v, 1);
+}
+
+static float voice_run_kr(s1c *s, s1c_voice *v)
+{
+    if (s->prepared_voice.active) return voice_run_prepared(s, v);
+    return voice_run_kernel(s, v, 0);
+}
+#endif
 #define voice_run voice_run_kr
 #endif
 /* ---- FX ---- */
@@ -1463,6 +1555,42 @@ static X0X_COLD __attribute__((noinline)) void silent_advance(s1c *s, float *lef
 }
 #endif
 
+#if DNBOX_DIAG_STEADY_VOICE
+#if !(DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ && S1C_SPLIT_NOISE)
+#error "Prepared voice requires committed split and frozen noise-capable voice controls"
+#endif
+volatile uint32_t s1c_prepared_frames;
+#ifdef X0X_HOST
+int s1c_disable_prepared;
+#endif
+
+static __attribute__((noinline)) int prepare_voice(s1c *s, float c1, float c2)
+{
+    s->prepared_voice.active = 0;
+#ifdef X0X_HOST
+    if (s1c_disable_prepared) return 0;
+#endif
+    /* These routes are evaluated differently only when split_eligible has
+     * proved that every smoothed voice control is at its exact fixed point. */
+    if (P(FTYPE) != 0.0f || P(BLE) != 0.0f || P(SUBSQ) != 0.0f || P(FMV) == 0.0f || P(NOISEV) == 0.0f ||
+        P(LPITCH) != 1.0f || P(LFM) != 3.0f || P(LCUT) != 3.0f || P(LDET) != 0.0f || P(LMIX) != 0.0f ||
+        P(LRES) != 0.0f || P(LFENV) != 0.0f || P(LNOISE) != 0.0f || P(LDEC) != 0.0f || P(KTRK) != 0.0f)
+        return 0;
+    float pos[2] = {P(I1), P(I2)}, semitone[2] = {P(SEMI1), P(SEMI2)};
+    float blend[2] = {pos[0] * 3.0f - 2.0f, pos[1] * 3.0f - 2.0f};
+    for (unsigned i = 0; i < 2; ++i) {
+        if (!(pos[i] <= 1.0f && blend[i] > 0.0f && semitone[i] >= -48.0f && semitone[i] <= 48.0f)) return 0;
+    }
+    if (!split_eligible(s, c1, c2)) return 0;
+    for (unsigned i = 0; i < 2; ++i) {
+        int sem = (int)semitone[i];
+        s->prepared_voice.blend[i] = blend[i];
+        s->prepared_voice.semitone[i] = sem ? exp2f(sem / 12.0f) : 1.0f;
+    }
+    s->prepared_voice.active = 1;
+    return 1;
+}
+#endif
 void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 {
     unsigned f, i;
@@ -1470,6 +1598,9 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
     if (mono) { if (s->v[0].stage == 2 && s->v[0].amp < 0.01f) voice_clear(&s->v[0]); }
     else for (i = 0; i < S1C_VOICES; i++) if (s->v[i].stage == 2 && s->v[i].amp < 0.01f) voice_clear(&s->v[i]);
     float c2 = s->port_c2, c1 = 1.0f - c2;
+#if DNBOX_DIAG_STEADY_VOICE
+    if (prepare_voice(s, c1, c2)) s1c_prepared_frames += n;
+#endif
     param_dirty(s);
 #if S1C_LIVE_DELAY
     if (s->dly_dirty && n) dly_retime(s, n);
