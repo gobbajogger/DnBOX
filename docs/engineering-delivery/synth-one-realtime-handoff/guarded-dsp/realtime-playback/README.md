@@ -10,7 +10,7 @@ The recipe restores the C23 source from `7ce3e1ed03c82cf810db322700d83e2e32fb7ff
 
 ## Results
 
-Sixteen 24-second strict emulator runs completed with zero missed refills, active-bank writes, repeated active audio banks, or load-guard activations. Each run verified the original tails, Synth One’s wet Delay and Room, Chicago, all 11 triggered rows per kit, and BREAK. Live ARP used offsets 0 through 5 ms. The held scene exercised Synth One in each instrument slot.
+Sixteen 24-second strict emulator runs completed with zero missed refills, active-bank writes, repeated active audio banks, or load-guard activations. Each run verified the original tails, Synth One’s wet Delay and Room, Chicago, all 11 triggered rows per kit, and BREAK. Live ARP used offsets 0 through 5 ms. The held scene exercised Synth One in each instrument slot. [Per-run scores and hashes](measurements.json)
 
 | Model and scene | Failed refills | Peak render | Minimum time from final bank write to flip |
 | --- | ---: | ---: | ---: |

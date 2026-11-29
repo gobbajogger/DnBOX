@@ -4,7 +4,8 @@ This file is historical. It is not a live spec.
 
 Live specs:
 - `/workspace/dnbox-handoff/FINAL-GOAL.md` — product end state and dated user decisions
-- Hard limits (unchanged): no PSRAM; no force-push or history rewrite; no push or merge to main; no secrets, `.ipa` or AU files in Git; no device writes or flashing; no BTIF/USRTRIM/efuse/key_mac/bootloader changes; no Cursor cloud agents; no GitHub Actions; no evidence-only files in Git; never print the gh token.
+- Hard limits: no PSRAM; no force-push or history rewrite; no push or merge to main; no secrets, `.ipa` or AU files in Git; no device writes or flashing; no BTIF/USRTRIM/efuse/key_mac/bootloader changes; no Cursor cloud agents; no GitHub Actions; never print the gh token.
+- Standalone evidence files are allowed in Git when sanitized. The repository’s secret and binary limits apply. Approved 2026-11-29.
 
 DOT-BRIEF, G-FINAL and FWUI-REVIEW are not specs. Guidelines and reference GIFs help; FINAL-GOAL.md is the target.
 
