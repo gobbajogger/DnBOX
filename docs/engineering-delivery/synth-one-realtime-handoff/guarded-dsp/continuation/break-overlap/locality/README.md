@@ -53,7 +53,9 @@ stage script's build path and output prefixes accordingly.
 - Compiler: use the corresponding settings JSON with the parent's flags.
 - Combination: apply both ring and Room patches, use `combo-flags.txt` plus
   `chi-settings.json`. Display donation is excluded.
-- Display: apply `guarded-dsp/latest/canvas/dma-sharing.patch`; no additional
+- Display: apply `guarded-dsp/latest/canvas/dma-sharing.patch` plus the same
+  `room-hot.patch` linker layout, with no Room routing flag (direct calls stay
+  in flash). The ring patch was present but its only added option stayed off.
   settings or flags.
 - 909: apply either 909 patch to d0 without the early BREAK patch. See its
   paired host and native receipts. Do not stack these variants.

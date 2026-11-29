@@ -1,0 +1,14 @@
+{
+  "image_offset": 550676,
+  "elf_offset": 552232,
+  "arms": {
+    "0": {
+      "native_elf_sha256": "84dfaa7a37062aa948a123b24ddae8fb5d6ab3d85b7ee6a18a01128ec01dba5a",
+      "native_app_sha256": "23e0968a6c49cf4d040f4e8c57ce537cb1004aa34fb953bdf6dcbde64aa3ab65"
+    },
+    "1": {
+      "native_elf_sha256": "71e0adb9e66f150c1b4dd4aa1c05fa75711114aa0b2927fb7c7e544bffb8137e",
+      "native_app_sha256": "560cdd6cbaac4f879d6bdaf4c0bc19ddb1e71525507ddd479fa44dc1254131cc"
+    }
+  }
+}

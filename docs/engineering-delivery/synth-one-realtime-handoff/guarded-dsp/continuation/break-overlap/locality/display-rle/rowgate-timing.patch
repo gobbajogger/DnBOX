@@ -1,0 +1,11 @@
+--- a/firmware/src/app/ui.c
++++ b/firmware/src/app/ui.c
+@@ -7638,7 +7638,7 @@
+      * may not be touched during the PERF test's persistent scratch lease. */
+     if(perf_testing())return 0;
+ #if DNBOX_DIAG_STAGE_RLE
+-    if (cv_stage_routing == 2 && plat_ms() >= 11000u) {
++    if (plat_ms() >= 11000u && cv_stage_routing == 2) {
+         unsigned len = stage_rle_encode(cv_px,CV_STAGE_PIXELS,CV_STAGE_PACKED,CV_STAGE_BYTES);
+         if (len) { ++cv_stage_rle_ok; return CV_STAGE_RLE | len; }
+         ++cv_stage_rle_fallback;
