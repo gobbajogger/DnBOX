@@ -2577,6 +2577,11 @@ static int body_wait(int core)
 /* 127 means B has not rendered. Reset before launching a stretch, used on core 0 only. */
 static int8_t eng_early_b;
 static uint32_t eng_early_b_cost;
+#if X0X_S1C && DNBOX_S1_WORK_SPLIT && DNBOX_DIAG_HELD_CHICAGO_FIRST && DNBOX_DIAG_PEER_CHICAGO && !defined(X0X_HOST)
+#define ENG_PEER_CHICAGO 1
+#else
+#define ENG_PEER_CHICAGO 0
+#endif
 #if X0X_S1C && DNBOX_DIAG_IDLE_BREAK_EARLY
 static uint8_t eng_break_decoded;
 static uint32_t eng_break_decode_cost;
@@ -2696,7 +2701,7 @@ static int bass_render_job(int bv, int core, unsigned n, float *bl, float *br)
 #if X0X_S1C && DNBOX_S1_WORK_SPLIT && DNBOX_DIAG_HELD_CHICAGO_FIRST && !defined(X0X_HOST)
 volatile uint32_t eng_held_chicago_first_frames;
 
-static __attribute__((noinline)) void held_chicago_first(unsigned n)
+static inline __attribute__((always_inline)) int held_chicago_ok(unsigned n)
 {
     const original_runtime_part *a = &original_bass[0];
     const original_runtime_part *b = &original_bass[1];
@@ -2706,23 +2711,96 @@ static __attribute__((noinline)) void held_chicago_first(unsigned n)
         b->stale_timers || b->dsp.chicago.block_open || b->dsp.chicago.output.fx2.type_dirty ||
         b->dsp.chicago.output.fx2.transitioning || engine_bass_preset_pending(0) ||
         engine_bass_preset_pending(1))
-        return;
+        return 0;
 #if X0X_ARP_ENGINE
     if (b->arp.seq.sequencerLastNotesCount)
-        return;
+        return 0;
 #endif
     for (unsigned voice = 0; voice < S1C_VOICES; ++voice) {
         const s1c_voice *v = &a->dsp.synthone.e.v[voice];
         if (v->stage != 1 || v->root < 0)
-            return;
+            return 0;
     }
+    return 1;
+}
 
+static __attribute__((noinline)) void held_chicago_first(unsigned n)
+{
+    if (!held_chicago_ok(n))
+        return;
     /* Only private B rendering moves. It releases its workspace before the
      * A voice worker can use that union, and B still mixes after A. */
     const uint32_t start = plat_ticks24();
     eng_early_b = (int8_t)bass_render_job(1, 0, n, eng_bass_buf[2], eng_bass_buf[3]);
     eng_early_b_cost = plat_ticks24() - start;
     eng_held_chicago_first_frames += n;
+}
+#endif
+
+#if ENG_PEER_CHICAGO
+enum { CHICAGO_UNSTARTED, CHICAGO_CHECKPOINTED, CHICAGO_PUBLISHED };
+static struct {
+    original_chicago_backend backend;
+    original_chicago_fx2_compact inserts;
+    original_chicago_tuning tuning;
+    bass_adapt_saved_t adapt;
+    float makeup_target, accent_sweep;
+    int8_t status;
+} eng_chicago_checkpoint POOL;
+static uint8_t eng_peer_chicago;
+static volatile uint8_t eng_peer_chicago_phase;
+static volatile int8_t eng_peer_chicago_status;
+static volatile uint32_t eng_peer_chicago_cost;
+volatile uint32_t eng_peer_chicago_frames, eng_peer_chicago_rollbacks;
+
+static __attribute__((noinline)) void render_peer_chicago(unsigned n)
+{
+    /* The owner and its borrowed descriptors stay at their original
+     * addresses. Do not touch them until a retry snapshot is complete. */
+    original_runtime_part *b = &original_bass[1];
+    memcpy(&eng_chicago_checkpoint.backend, &b->dsp.chicago, sizeof b->dsp.chicago);
+    memcpy(&eng_chicago_checkpoint.inserts, &original_fx[1], sizeof original_fx[1]);
+    eng_chicago_checkpoint.tuning = original_tuning;
+    eng_chicago_checkpoint.adapt = bass_adapt_saved[1];
+    eng_chicago_checkpoint.makeup_target = bass_accent_mk_to[1];
+    eng_chicago_checkpoint.accent_sweep = bass_c13[1];
+    eng_chicago_checkpoint.status = b->status;
+    eng_sync();
+    eng_peer_chicago_phase = CHICAGO_CHECKPOINTED;
+    eng_sync();
+    const uint32_t started = plat_ticks24();
+    eng_peer_chicago_status = (int8_t)bass_render_job(1, 1, n, eng_bass_buf[2], eng_bass_buf[3]);
+    eng_peer_chicago_cost = plat_ticks24() - started;
+#if DNBOX_DIAG_PEER_CHICAGO_FAIL
+    /* Deliberately abandon even the fully mutated owner before publication. */
+    return;
+#endif
+    eng_peer_chicago_frames += n;
+    eng_sync();
+    eng_peer_chicago_phase = CHICAGO_PUBLISHED;
+}
+
+static __attribute__((noinline)) void retire_peer_chicago(void)
+{
+    if (!eng_c1_waited) {
+        eng_c1_waited = 1;
+        (void)plat_cpu2_wait();
+    }
+    eng_sync();
+    if (eng_peer_chicago_phase == CHICAGO_PUBLISHED) {
+        eng_early_b = eng_peer_chicago_status;
+        eng_early_b_cost = eng_peer_chicago_cost;
+    } else if (eng_peer_chicago_phase == CHICAGO_CHECKPOINTED) {
+        original_runtime_part *b = &original_bass[1];
+        memcpy(&b->dsp.chicago, &eng_chicago_checkpoint.backend, sizeof b->dsp.chicago);
+        memcpy(&original_fx[1], &eng_chicago_checkpoint.inserts, sizeof original_fx[1]);
+        original_tuning = eng_chicago_checkpoint.tuning;
+        bass_adapt_saved[1] = eng_chicago_checkpoint.adapt;
+        bass_accent_mk_to[1] = eng_chicago_checkpoint.makeup_target;
+        bass_c13[1] = eng_chicago_checkpoint.accent_sweep;
+        b->status = eng_chicago_checkpoint.status;
+        eng_peer_chicago_rollbacks++;
+    }
 }
 #endif
 
@@ -2815,6 +2893,10 @@ static int run_job(int j, int core)
         float *bb[NBASS];
         bb[bv] = bl; bb[1 - bv] = br;                     /* bass B renders right-left, as always */
         int status;
+#if ENG_PEER_CHICAGO
+        if (bv && !core && eng_peer_chicago)
+            retire_peer_chicago();
+#endif
         if (bv && !core && eng_early_b != 127) {
             status = eng_early_b;
             tk -= eng_early_b_cost;
@@ -2877,6 +2959,9 @@ static int run_job(int j, int core)
          * Never start an early B that can call back into the sequencer. */
 #ifndef DNBOX_NO_B_OVERLAP
         if (!bv && !core && eng_c1_mask == ((1u << JB_909) | (1u << JB_808))
+#if ENG_PEER_CHICAGO
+            && !eng_peer_chicago
+#endif
 #if X0X_S1C && (DNBOX_DIAG_CHICAGO_EARLY_B || DNBOX_DIAG_HELD_CHICAGO_FIRST)
             && eng_early_b == 127
 #endif
@@ -2980,6 +3065,12 @@ static void core2_jobs(uint32_t arg)
         eng_c1_next = (uint8_t)(j + 1);
         eng_sync();
     }
+#if ENG_PEER_CHICAGO
+    if (eng_peer_chicago) {
+        uint32_t frames = eng_job_arg & 0xFFu;
+        render_peer_chicago(frames ? frames : 256u);
+    }
+#endif
     eng_c1_next = JB_N;
     eng_sync();
 }
@@ -3147,11 +3238,19 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
         eng_808_reverse_prefix = D8_LANES_BODY | (((1u << DNBOX_DIAG_PRENOTE_TOMS) - 1u) << 2);
 #endif
     eng_808_body = (uint8_t)!eng_808_split;
+#if ENG_PEER_CHICAGO
+    eng_peer_chicago = eng_808_split == 2u && held_chicago_ok(n) &&
+        original_bass[1].dsp.chicago.output.fx2.cold_owner.context == &original_fx[1];
+    eng_peer_chicago_phase = CHICAGO_UNSTARTED;
+#endif
     eng_sync();
     if (m && !plat_cpu2_run(core2_jobs, 0u)) {
         eng_c1_mask = 0;                              /* one core: all of it here */
         eng_808_split = 0;
         eng_808_body = 1;
+#if ENG_PEER_CHICAGO
+        eng_peer_chicago = 0;
+#endif
     }
     if (eng_808_split == 2u) {
 #if DNBOX_DIAG_PRENOTE_TOMS
@@ -3160,9 +3259,15 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
 #endif
         d808_body_run();
 #if X0X_S1C && DNBOX_S1_WORK_SPLIT && DNBOX_DIAG_HELD_CHICAGO_FIRST && !defined(X0X_HOST)
+#if ENG_PEER_CHICAGO
+        if (!eng_peer_chicago) {
+#endif
         held_chicago_first(n);
 #if DNBOX_DIAG_IDLE_BREAK_EARLY && DNBOX_DIAG_HELD_BREAK_EARLY
         break_decode_before_synth(n);
+#endif
+#if ENG_PEER_CHICAGO
+        }
 #endif
 #endif
     }
