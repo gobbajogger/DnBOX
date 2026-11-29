@@ -1,0 +1,10 @@
+# Post-note and wet audio witnesses
+
+Continues the heavy matrix on the same exact strict emulator pin, at 360 MHz. No release or device writes.
+
+- Independent Pro composition of the mixer prefix, 909 sampler and twin-oscillator reuse hit 14,976 µs, 349/391 completed, 41 stale and 42 late. The trace replay preserved every PCM frame and fixes the attribution at four pre-note and 37 post-note spans with no crossing. The two-change comparison had three pre-note and the same 37 post-note spans. It saved worst-time but did not solve heavy cadence.
+- Release-shaped Pro (physical input and parked engine automation source included) with prefix+909 sampler hit 15,744 µs, 349/391, 40 stale and 41 late, with byte-identical raw seed/companions, controller and project from the release-shaped comparator. It is not a clean winner: corrected prefix alone had 15,636 µs, 346/391 and 43 stale.
+- The wet folder is a hydration-checked project-only fixture. Factory program 607 enables Delay and Room with both mixes at 0.5. Both wet paths had nonzero output in the unmodified target RAM along with six valid note gates. The measured 18,800 µs / 49 stale result does not pass. LCUT and LFENV are each configured for LFO routing 3, making the existing split guard reject it. Deleting that guard is not a fix. A correct safe worker must reproduce modulation by sample and use historical LFO state if it times out and replays work. The tapped Room is the compact path present in this exact binary, not an assertion of full Room8 equivalence.
+- The test-only held reset correction passes the three legacy project host subtests. It does not change the native image or imply release qualification.
+
+The separately authored route-free wet #281 fixture also enables and produces both wet paths, and the strict Pro firmware does share its synth voices (561 written scratch words). It still misses at 16,093 µs, 337 halves, and 49 stale / 49 late. Therefore modulated worker eligibility can only address the extra cost of #607; it does not explain all heavy-scene misses.

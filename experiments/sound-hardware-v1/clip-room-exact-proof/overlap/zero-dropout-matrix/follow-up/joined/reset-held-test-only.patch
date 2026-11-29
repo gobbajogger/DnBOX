@@ -1,0 +1,62 @@
+--- a/tests/host/project_runtime_test.c
++++ b/tests/host/project_runtime_test.c
+@@ -81,6 +81,29 @@
+     seq_start(&seq);
+     render();
+     assert(seq.playing && engine_midi_held() && seq.bass_out_valid[0]);
++    /* Exercise the production physical event consumer. The separate 37-key
++     * fixture tests transport from HAL input to this consumer. */
++    int arp = 0;
++    uint32_t context = 0;
++    live_owner = 0;
++    engine_live_key_state(0, &live_generation, &arp, &context);
++    live_release_only = 0;
++#if UI_ALL_KEY_REC
++    live_rec = 0;
++#endif
++    live_edge(11, 100, 48);
++    assert(ui_physical_owner_held(0));
++    render();
++    before = proj; seq_before = seq;
++    const unsigned revision = project_revision;
++    const uint32_t held_writes = store_writes, held_transports = transport_out_count;
++    assert(ui_project_reset() == UI_PROJECT_BUSY);
++    assert(!memcmp(&proj, &before, sizeof proj) && !memcmp(&seq, &seq_before, sizeof seq));
++    assert(project_revision == revision && store_writes == held_writes && transport_out_count == held_transports);
++    assert(ui_physical_owner_held(0) && !project_reset_wait);
++    live_edge(11, 0, 48);
++    render();
++    assert(!ui_physical_notes_pending(1));
+     for (int i = 0; i < NTRACKS; i++) seq.pcue[i] = (uint8_t)(i + 2);
+     seq.chain_a = 2; seq.chain_b = 8;
+     seq.song_on = seq.song_rec = 1;
+@@ -90,14 +113,14 @@
+     seq.t[TRK_BASS0].rec_skip = 1;
+     ui.rec = ui.freeplay[0] = 1;
+     ui.held_step = ui.hold_step = ui.brk_held = 3;
+-    kbd_held_note[0] = 48; kbd_held_key[0] = 7; bass_rec_step[0] = 1;
++    bass_rec_step[0] = 1;
+     held_keys = 1u << 6;
+     ui.keys = held_keys;
+     save_wait = 1;
+     engine_motion_rec(0);
+-    engine_bass_on(1, 72, 1, 0);       /* commands and MIDI queued before replacement must not replay */
+-    engine_drum(0, 0, 1.0f);
+-    min_q[mi_w++ % MQ] = 0xFA0Fu;
++    /* An undrained engine FIFO can still contain a physical REC edge, so it
++     * is intentionally not queued for a successful synchronous reset. */
++    min_q[mi_w++ % MQ] = 0xFA0Fu;       /* stale external MIDI must not replay */
+     uint32_t writes = store_writes, ons = note_ons, transports = transport_out_count;
+     assert(ui_project_reset() == 0);
+     check_stopped();
+--- a/tests/host/project_smc_runtime_test.c
++++ b/tests/host/project_smc_runtime_test.c
+@@ -77,6 +77,8 @@
+     smc.solo = 1;
+     engine_smc_solo(1);
+     assert(ui_project_begin() == UI_PROJECT_BUSY && smc.solo == 1);
++    /* Publish solo before reset; an undrained engine FIFO may contain REC. */
++    render();
+     smc.picked = smc.seen = 0xFF;
+     smc.fx_restore[0] = 89;
+     memset(smc.known, 1, sizeof smc.known);
