@@ -20,6 +20,7 @@
  * may be called with NaN; none returns a denormal for an in-range argument. */
 #pragma once
 #include <stdint.h>
+#include "../../hal/fm_mac.h"
 
 #if defined(X0X_HOST) || !defined(__clang__)
 /* Host C99 builds need a complete local definition when a call is not inlined.
@@ -64,12 +65,12 @@ FM_ONE float fm_exp2_nf(int32_t n, float f)
     if (n < -126)
         return 0.0f;                 /* flush instead of a denormal */
     p = 1.534580891e-04f;            /* 2^f on [-0.5, 0.5]: degree 6, fitted (tools/fit_fastmath.py) */
-    p = p * f + 1.339993158e-03f;
-    p = p * f + 9.618488972e-03f;
-    p = p * f + 5.550328776e-02f;
-    p = p * f + 2.402264689e-01f;
-    p = p * f + 6.931472057e-01f;
-    p = p * f + 1.0f;
+    p = fm_mac_add(1.339993158e-03f, p, f);
+    p = fm_mac_add(9.618488972e-03f, p, f);
+    p = fm_mac_add(5.550328776e-02f, p, f);
+    p = fm_mac_add(2.402264689e-01f, p, f);
+    p = fm_mac_add(6.931472057e-01f, p, f);
+    p = fm_mac_add(1.0f, p, f);
     b.f = p;
     /* Unsigned exponent adjustment: negative signed shifts are undefined in C.
      * The bit pattern is unchanged for the supported n range [-126, 127]. */
@@ -97,8 +98,8 @@ FM_ONE float fm_expf(float x)
         return 0.0f;
     if (x > 88.7f)
         x = 88.7f;
-    n = fm_floorf(x * FM_LOG2E + 0.5f);
-    x = (x - n * 0.693145752f) - n * 1.42860677e-6f;      /* ln2 split: hi has 16 bits */
+    n = fm_floorf(fm_mac_add(0.5f, x, FM_LOG2E));
+    x = fm_mac_sub(fm_mac_sub(x, n, 0.693145752f), n, 1.42860677e-6f);
     return fm_exp2_nf((int32_t)n, x * FM_LOG2E);            /* |x log2e| <= 0.5 */
 }
 
@@ -122,11 +123,11 @@ FM_ONE float fm_log2f(float x)
     t = (m - 1.0f) / (m + 1.0f);
     t2 = t * t;
     p = 3.428278367e-01f;                       /* odd polynomial in t, fitted */
-    p = p * t2 + 4.115337810e-01f;
-    p = p * t2 + 5.770866525e-01f;
-    p = p * t2 + 9.617966483e-01f;
-    p = p * t2 + 2.885390082e+00f;
-    return (float)e + p * t;
+    p = fm_mac_add(4.115337810e-01f, p, t2);
+    p = fm_mac_add(5.770866525e-01f, p, t2);
+    p = fm_mac_add(9.617966483e-01f, p, t2);
+    p = fm_mac_add(2.885390082e+00f, p, t2);
+    return fm_mac_add((float)e, p, t);
 }
 
 FM_ONE float fm_logf(float x) { return fm_log2f(x) * FM_LN2; }
@@ -149,8 +150,12 @@ static inline float fm_tanhf(float x)
         return x;                                /* tanh x = x - x^3/3: below float resolution here */
     if (a < 0.5f) {                              /* Taylor to x^13: the next term is 4e-8 at 0.5. No exp2, */
         float z = x * x;                         /* no divide: most clippers spend most samples here */
-        return x * (1.0f + z * (-0.333333333f + z * (0.133333333f + z * (-0.0539682540f + z * (0.0218694885f +
-                    z * (-0.00886323552f + z * 0.00359212803f))))));
+        float p = fm_mac_add(-0.00886323552f, z, 0.00359212803f);
+        p = fm_mac_add(0.0218694885f, z, p);
+        p = fm_mac_add(-0.0539682540f, z, p);
+        p = fm_mac_add(0.133333333f, z, p);
+        p = fm_mac_add(-0.333333333f, z, p);
+        return x * fm_mac_add(1.0f, z, p);
     }
     if (a > 9.0f)
         return x > 0.0f ? 1.0f : -1.0f;
@@ -164,19 +169,20 @@ FM_ONE float fm_sin_pi(float x)
 {
     float x2 = x * x, p;
     p = 1.345176048e-10f;                      /* degree 13, fitted */
-    p = p * x2 - 2.467706523e-08f;
-    p = p * x2 + 2.752946668e-06f;
-    p = p * x2 - 1.984015614e-04f;
-    p = p * x2 + 8.333310417e-03f;
-    p = p * x2 - 1.666666459e-01f;
-    p = p * x2 + 9.999999946e-01f;
+    p = fm_mac_add(-2.467706523e-08f, p, x2);
+    p = fm_mac_add(2.752946668e-06f, p, x2);
+    p = fm_mac_add(-1.984015614e-04f, p, x2);
+    p = fm_mac_add(8.333310417e-03f, p, x2);
+    p = fm_mac_add(-1.666666459e-01f, p, x2);
+    p = fm_mac_add(9.999999946e-01f, p, x2);
     return p * x;
 }
 
 FM_ONE float fm_wrap_pi(float x)                       /* to [-pi, pi), 2pi in three parts */
 {
-    float k = fm_floorf(x * (1.0f / FM_TWO_PI) + 0.5f);
-    return ((x - k * 6.28125f) - k * 1.9353071693331003e-3f) - k * 1.0253131561401567e-11f;
+    float k = fm_floorf(fm_mac_add(0.5f, x, 1.0f / FM_TWO_PI));
+    return fm_mac_sub(fm_mac_sub(fm_mac_sub(x, k, 6.28125f), k, 1.9353071693331003e-3f),
+                      k, 1.0253131561401567e-11f);
 }
 
 FM_ONE float fm_sinf(float x) { return fm_sin_pi(fm_wrap_pi(x)); }

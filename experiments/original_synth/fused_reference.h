@@ -17,7 +17,12 @@ float original_rne_fmaf(float a,float b,float c);
 /* X0X_FAST_FMA (device build): a multiply, then an add (two roundings) in place of the exact
  * software FMA. The AC79 has no FMA instruction. Measured difference: docs/perf/engine-load-20261031.md. */
 #if defined(X0X_FAST_FMA) && !defined(ORIGINAL_FUSED_REFERENCE_IMPL) && !defined(X0X_EXACT_FMA_HERE)
+#if defined(DNBOX_DIAG_FMAC) && DNBOX_DIAG_FMAC && defined(__PI32V2__)
+#include "../../firmware/hal/fm_mac.h"
+static inline float original_fast_fmaf(float a,float b,float c){return fm_mac_add(c,a,b);}
+#else
 static inline float original_fast_fmaf(float a,float b,float c){float p=a*b;return p+c;}
+#endif
 #define original_rne_fmaf(a,b,c) original_fast_fmaf((a),(b),(c))
 #endif
 #endif

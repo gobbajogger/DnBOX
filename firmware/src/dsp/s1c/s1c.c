@@ -4,6 +4,7 @@
  * Host prototype: libm math; the device build maps these calls to fm_* helpers. */
 #define SDBL_IMPL
 #include "s1c.h"
+#include "../../../hal/fm_mac.h"
 #include "s1u.h"
 #include "../../x0x_cold.h"
 #include <string.h>
@@ -390,7 +391,7 @@ static float voice_run(s1c *s, s1c_voice *v)
     float fo = ft == 0 ? moog(v->lp, y, cut, res, s->sr)
              : ft == 1 ? butbp(v->bq, y, cut, 0.0625f * s->sr * (exp2f(clampf(1.0f - res, 0.0f, 1.0f)) - 1.0f), s->sr)
              : buthp(v->bq, y, cut, s->sr);
-    return y + P(FMIX) * (fo - y);   /* filter mix glides in from dry at start-up, like the original */
+    return fm_mac_add(y, P(FMIX), fo - y);   /* filter mix glides in from dry at start-up */
 }
 
 #if S1C_KR > 1 || S1C_FAST
@@ -408,7 +409,7 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
         (v->ea.mode == E_ATK || v->ea.mode == E_DEC) &&
         (v->ef.mode == E_ATK || v->ef.mode == E_DEC)) {
         int ea_atk = v->ea.mode == E_ATK, ef_atk = v->ef.mode == E_ATK;
-        v->amp = v->ea.y = (1.0f - v->ea.a) * (ea_atk ? 1.0f : P(AS)) + v->ea.a * v->ea.y;
+        v->amp = v->ea.y = fm_mac_add((1.0f - v->ea.a) * (ea_atk ? 1.0f : P(AS)), v->ea.a, v->ea.y);
         if (ea_atk && v->ea.y > 0.99f) {
             v->ea.mode = E_DEC;
             v->ea.a = pole(clampf(P(AD) * lfo10(s, P(LDEC)), 0.005f, 2.0f), s->sr);
@@ -469,7 +470,7 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
     int bl = P(BLE) > 0.0f;
     float o1 = morph_step(&v->ph[0], v->osc_dt[0], P(I1), bl, v->osc_step[0]) * v->vamp * P(VOL1);
     float o2 = morph_step(&v->ph[1], v->osc_dt[1], P(I2), bl, v->osc_step[1]) * v->vamp * P(VOL2);
-    float y = (1.0f - v->kbal) * o1 + v->kbal * o2;
+    float y = fm_mac_add((1.0f - v->kbal) * o1, v->kbal, o2);
     float sub = sine_t(v->ph[2]);
     v->ph[2] += v->sub_step;
     y += P(SUBSQ) != 0.0f ? (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
@@ -498,7 +499,7 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
         fo = t * v->ka1 - v->ka1 * v->bq[1];
         v->bq[1] = v->bq[0]; v->bq[0] = t;
     }
-    return y + P(FMIX) * (fo - y);
+    return fm_mac_add(y, P(FMIX), fo - y);
 }
 #define voice_run voice_run_kr
 #endif
@@ -1350,7 +1351,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
     uint8_t moving[sizeof s1c_smid];
     unsigned moving_n = 0;
     for (i = 0; i < sizeof s1c_smid; ++i) {
-        float next = c1 * s->t[s1c_smid[i]] + c2 * s->c[i];
+        float next = fm_mac_add(c1 * s->t[s1c_smid[i]], c2, s->c[i]);
         if (memcmp(&next, &s->c[i], sizeof next) != 0)
             moving[moving_n++] = (uint8_t)i;
     }
@@ -1435,10 +1436,10 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 #if DNBOX_S1_SKIP_FIXED && S1C_CSM && S1C_NO_SEQ
         for (unsigned k = 0; k < moving_n; ++k) {
             i = moving[k];
-            s->c[i] = c1 * s->t[s1c_smid[i]] + c2 * s->c[i];
+            s->c[i] = fm_mac_add(c1 * s->t[s1c_smid[i]], c2, s->c[i]);
         }
 #elif S1C_CSM
-        for (i = 0; i < (int)sizeof s1c_smid; i++) s->c[i] = c1 * s->t[s1c_smid[i]] + c2 * s->c[i];
+        for (i = 0; i < (int)sizeof s1c_smid; i++) s->c[i] = fm_mac_add(c1 * s->t[s1c_smid[i]], c2, s->c[i]);
 #else
         for (i = 0; i < s1c_nsm; i++) { unsigned q = s1c_sm[i]; s->c[q] = c1 * s->t[q] + c2 * s->c[q]; }
 #endif
@@ -1722,7 +1723,8 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 #endif
         }
         { float u = (float)s->dk / (float)dd;
-          oL = s->d0[0] + (s->d1[0] - s->d0[0]) * u; oRR = s->d0[1] + (s->d1[1] - s->d0[1]) * u; }
+          oL = fm_mac_add(s->d0[0], s->d1[0] - s->d0[0], u);
+          oRR = fm_mac_add(s->d0[1], s->d1[1] - s->d0[1], u); }
 #if S1C_DLAA
         oL = bq_run(&s->aa, s->zaa[2], oL); oRR = bq_run(&s->aa, s->zaa[3], oRR);
 #endif
@@ -1798,8 +1800,8 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 #if !S1C_LIVE_DELAY
         float mL, mR;
 #endif
-        mL = (1.0f - dm) * L + dm * oL;
-        mR = (1.0f - dm) * R + dm * oRR;
+        mL = fm_mac_add((1.0f - dm) * L, dm, oL);
+        mR = fm_mac_add((1.0f - dm) * R, dm, oRR);
 #if S1C_LIVE_DELAY
         }
 #endif
@@ -1847,7 +1849,8 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
             s->ra[0] = s->ra[1] = 0.0f;
         }
         { float u = (float)s->rk * (1.0f / S1C_RVB_DEC);
-          wl = s->r0[0] + (s->r1[0] - s->r0[0]) * u; wr = s->r0[1] + (s->r1[1] - s->r0[1]) * u; }
+          wl = fm_mac_add(s->r0[0], s->r1[0] - s->r0[0], u);
+          wr = fm_mac_add(s->r0[1], s->r1[1] - s->r0[1], u); }
 #else
         rvb_compact(s, hl, hr, &wl, &wr);
 #endif
@@ -1871,8 +1874,8 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         wl = comp(s->cmp[2][0], wl, &cw) * P(CWG); wr = comp(s->cmp[2][1], wr, &cw) * P(CWG);
 #endif
         float rm = P(RVMIX) * P(RVON) * lfo10(s, P(LRVMIX));
-        L = ((1.0f - rm) * mL + rm * wl) * 2.0f * P(MVOL);
-        R = ((1.0f - rm) * mR + rm * wr) * 2.0f * P(MVOL);
+        L = fm_mac_add((1.0f - rm) * mL, rm, wl) * 2.0f * P(MVOL);
+        R = fm_mac_add((1.0f - rm) * mR, rm, wr) * 2.0f * P(MVOL);
 #else
         /* device: delay and reverb are the shared bus; the part glue reads these send levels */
         s->send_dly = P(DLMIX) * P(DLON);

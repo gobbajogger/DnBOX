@@ -23,6 +23,7 @@
  * tests/host/run_drum808.sh renders every sound against 8W8 itself. */
 #include "drum808.h"
 #include "fastmath.h"
+#include "../../hal/fm_mac.h"
 #include "../x0x_cold.h"          /* X0X_COLD: cy/hat/cb_init boot; set/get/param UI/MIDI — not render */
 
 #define SR 44100.0f
@@ -231,10 +232,10 @@ static inline __attribute__((always_inline)) float rng_frand2(d8_rng_t *r)
 D8_TICK float shaper(float *st, float gate)
 {
     float v;
-    *st = gate + SH_A * (*st - gate);
+    *st = fm_mac_add(gate, SH_A, *st - gate);
     if (gate == 0.0f && fm_fabsf(*st) < 1e-20f)
         *st = 0.0f;                               /* 8W8 carries a -400 dB tail here */
-    v = (gate - *st) + SH_DC * *st;
+    v = fm_mac_add(gate - *st, SH_DC, *st);
     if (v < 0.0f)
         v = 0.71f * d8_expm1(v > -20.0f ? v : -20.0f);
     return v;
@@ -275,16 +276,16 @@ static inline __attribute__((always_inline)) float bp_run(d8_bp_t *f, float x)
 {
     float bx = f->b0 * x;
     float y = bx + f->z1;
-    f->z1 = (y + y + f->z2) - f->e1 * y;
-    f->z2 = (-bx - y) - f->e2 * y;
+    f->z1 = fm_mac_sub(y + y + f->z2, f->e1, y);
+    f->z2 = fm_mac_sub(-bx - y, f->e2, y);
     return y;
 }
 
 static inline __attribute__((always_inline)) float bq_run(d8_bq_t *f, float x)
 {
-    float y = f->n0 * x + f->z1;
-    f->z1 = (f->n1 * x + (y + y + f->z2)) - f->e1 * y;
-    f->z2 = (f->n2 * x - y) - f->e2 * y;
+    float y = fm_mac_add(f->z1, f->n0, x);
+    f->z1 = fm_mac_sub(fm_mac_add(y + y + f->z2, f->n1, x), f->e1, y);
+    f->z2 = fm_mac_sub(f->n2 * x - y, f->e2, y);
     return y;
 }
 
@@ -350,10 +351,10 @@ static const float k_cy_bp2[7] = {-5.120760045e-01f, 4.815941287e-01f, 5.1207600
                                   -1.055101523e+00f, -5.886905868e-01f, 6.606506222e-01f};
 static inline __attribute__((always_inline)) float bq3_run(d8_bq3_t *f, const float *c, float x)
 {
-    float y = c[0] * x + f->z[0];
-    f->z[0] = c[1] * x - c[4] * y + f->z[1];
-    f->z[1] = c[2] * x - c[5] * y + f->z[2];
-    f->z[2] = c[3] * x - c[6] * y;
+    float y = fm_mac_add(f->z[0], c[0], x);
+    f->z[0] = fm_mac_sub(c[1] * x, c[4], y) + f->z[1];
+    f->z[1] = fm_mac_sub(c[2] * x, c[5], y) + f->z[2];
+    f->z[2] = fm_mac_sub(c[3] * x, c[6], y);
     return y;
 }
 
@@ -410,7 +411,7 @@ D8_TICK float env_next(d8_env_t *e)
     }
     t = (float)e->phase * (1.0f / 64.0f);
     e->phase++;
-    return e->prev + (e->cur - e->prev) * t;
+    return fm_mac_add(e->prev, e->cur - e->prev, t);
 }
 
 /* ======================================================================= */
@@ -483,19 +484,19 @@ D8_TICK float bd_tick(d8_bd_t *v)
     if (v->atk_env < 1e-6f)
         v->atk_env = 0.0f;
     mag = fm_fabsf(v->fb) * (1.0f / 1.35f);
-    v->sigh_env += (mag - v->sigh_env) * 0.0016f;
+    v->sigh_env = fm_mac_add(v->sigh_env, mag - v->sigh_env, 0.0016f);
     if (D8_UNLIKELY(--v->coef_age <= 0)) {
         float sigh = 1.0f + 0.16f * (v->sigh_env < 1.0f ? v->sigh_env : 1.0f);
         float lift = 1.0f + 2.0f * v->atk_amt * v->atk_env;
         v->coef_age = 16;
         bp_set(&v->bt, v->f0 * sigh * lift, BD_Q * lift);
     }
-    x = vplus * v->forward + v->loop_g * opamp_clip(v->fb, 12.0f, 1.0f / 12.0f);
+    x = fm_mac_add(vplus * v->forward, v->loop_g, opamp_clip(v->fb, 12.0f, 1.0f / 12.0f));
     y = bp_run(&v->bt, x);
     v->fb = y;
     click = vplus * v->atk_amt * 0.16f;
-    v->tone_z += ((y + click) - v->tone_z) * v->tone_c;
-    v->dc_z += (v->tone_z - v->dc_z) * 0.0009f;
+    v->tone_z = fm_mac_add(v->tone_z, ((y + click) - v->tone_z), v->tone_c);
+    v->dc_z = fm_mac_add(v->dc_z, v->tone_z - v->dc_z, 0.0009f);
     out = v->tone_z - v->dc_z;
     if (D8_UNLIKELY(!(out > -50.0f && out < 50.0f))) {
         bd_reset(v);
@@ -562,7 +563,7 @@ D8_TICK float sd_tick(d8_sd_t *v)
     n = rng_frand2(&v->rng);
     vca = (n > 0.0f ? n : 0.0f) * v->noise_env;
     noise = bq_run(&v->noise_hp, vca);
-    out = shells * 0.1491f + noise * 1.4908f;
+    out = fm_mac_add(shells * 0.1491f, noise, 1.4908f);
     out = bq_run(&v->out_hp, out);
     if (D8_UNLIKELY(!(out > -50.0f && out < 50.0f))) {
         sd_reset(v);
@@ -617,11 +618,11 @@ D8_TICK float tom_tick(d8_tom_t *v)
         v->gate--;
     }
     strike = shaper(&v->shp, gate) * 4.0f * (v->mode == 0 ? 1.0f : 0.80f);
-    v->strike_lp_z += (strike - v->strike_lp_z) * v->strike_lp_c;
+    v->strike_lp_z = fm_mac_add(v->strike_lp_z, strike - v->strike_lp_z, v->strike_lp_c);
     strike = v->strike_lp_z;
     if (v->skin_env > 1e-5f) {
         float n = rng_frand2(&v->rng) * v->skin_env * 0.095f * v->accent_v;
-        v->skin_lp_z += (n - v->skin_lp_z) * v->skin_lp_c;
+        v->skin_lp_z = fm_mac_add(v->skin_lp_z, n - v->skin_lp_z, v->skin_lp_c);
         skin = v->skin_lp_z;
         v->skin_env *= D8_TOM_SKIN_C;
     }
@@ -632,11 +633,11 @@ D8_TICK float tom_tick(d8_tom_t *v)
         v->coef_age = 16;
         bp_set(&v->bt, v->f0 * (1.0f + (v->mode == 0 ? 0.085f : 0.03f) * v->pitch_env), TOM_Q);
     }
-    x = strike + skin + v->loop_g * opamp_clip(v->fb, 12.0f, 1.0f / 12.0f);
+    x = fm_mac_add(strike + skin, v->loop_g, opamp_clip(v->fb, 12.0f, 1.0f / 12.0f));
     y = bp_run(&v->bt, x);
     v->fb = y;
     out = y * v->fwd;
-    v->dc_z += (out - v->dc_z) * 0.0009f;
+    v->dc_z = fm_mac_add(v->dc_z, out - v->dc_z, 0.0009f);
     out -= v->dc_z;
     if (D8_UNLIKELY(!(out > -50.0f && out < 50.0f))) {
         tom_reset(v);
@@ -821,7 +822,7 @@ D8_TICK float cp_tick(d8_cp_t *v)
     ctrl = v->tooth + v->main_level + v->floor_level;
     v->tooth *= v->tooth_d;
     if (v->main_target > 0.0f) {
-        v->main_level += (v->main_target - v->main_level) * v->main_atk;
+        v->main_level = fm_mac_add(v->main_level, v->main_target - v->main_level, v->main_atk);
         if (v->main_level > 0.98f)
             v->main_target = 0.0f;
     } else
@@ -867,7 +868,7 @@ __attribute__((noinline)) static int cp_run(d8_cp_t *restrict v, float *restrict
         ctrl = tooth + main_level + floor_level;
         tooth *= tooth_d;
         if (main_target > 0.0f) {
-            main_level += (main_target - main_level) * main_atk;
+            main_level = fm_mac_add(main_level, main_target - main_level, main_atk);
             if (main_level > 0.98f)
                 main_target = 0.0f;
         } else
@@ -882,13 +883,13 @@ __attribute__((noinline)) static int cp_run(d8_cp_t *restrict v, float *restrict
         /* bp_run(&v->bp, (n > 0 ? n : 0) * ctrl) * 0.62f */
         bx = bp_b0 * ((n > 0.0f ? n : 0.0f) * ctrl);
         y = bx + bp_z1;
-        bp_z1 = (y + y + bp_z2) - bp_e1 * y;
-        bp_z2 = (-bx - y) - bp_e2 * y;
+        bp_z1 = fm_mac_sub(y + y + bp_z2, bp_e1, y);
+        bp_z2 = fm_mac_sub(-bx - y, bp_e2, y);
         y = y * 0.62f;
         /* bq_run(&v->hp, y) */
-        hy = hp_n0 * y + hp_z1;
-        hp_z1 = (hp_n1 * y + (hy + hy + hp_z2)) - hp_e1 * hy;
-        hp_z2 = (hp_n2 * y - hy) - hp_e2 * hy;
+        hy = fm_mac_add(hp_z1, hp_n0, y);
+        hp_z1 = fm_mac_sub(fm_mac_add(hy + hy + hp_z2, hp_n1, y), hp_e1, hy);
+        hp_z2 = fm_mac_sub(hp_n2 * y - hy, hp_e2, hy);
         y = hy;
         if (__builtin_expect(y > drum808_quiet || y < -drum808_quiet, 1)) quiet = 0;
         else if (++quiet > 400) active = 0;
@@ -953,7 +954,7 @@ static inline __attribute__((always_inline)) float blep_fix(uint32_t t, uint32_t
  * v - 0.0f were no-ops (v is +-1 at the first; x - (+0) == x always). No new struct state. */
 static inline __attribute__((always_inline)) uint32_t bank_dt1(const d8_bank_t *b, int i)
 {
-    float fm1 = b->drift[i] + b->jm1[i] + b->drift[i] * b->jm1[i];
+    float fm1 = fm_mac_add(b->drift[i] + b->jm1[i], b->drift[i], b->jm1[i]);
     float p = (float)b->inc[i] * fm1;
     return b->inc[i] + (uint32_t)(int32_t)(p + (p >= 0.0f ? 0.5f : -0.5f));
 }
@@ -1038,7 +1039,7 @@ __attribute__((noinline)) static void bank_block(d8_bank_t *b, float *bus, float
                 v += blep_fix(t, d);
             if (D8_UNLIKELY(u + d - 1u < d + d - 1u))
                 v -= blep_fix(u, d);
-            sum += v * 2.5f;
+            sum = fm_mac_add(sum, v, 2.5f);
         }
         bus[n] = sum * (1.0f / 21.0f);
         if (cb_on)
@@ -1050,7 +1051,7 @@ __attribute__((noinline)) static void bank_block(d8_bank_t *b, float *bus, float
 static inline float menv_tick(d8_menv_t *e)
 {
     if (e->target > 0.0f) {
-        e->v = e->target + (e->v - e->target) * e->up;
+        e->v = fm_mac_add(e->target, e->v - e->target, e->up);
         if (e->v >= e->target * 0.995f)
             e->target = 0.0f;
     } else
@@ -1109,7 +1110,7 @@ static void cy_trigger(d8_cy_t *v, float decay_s, float accent_v)
 static inline __attribute__((always_inline)) void cy_envelopes(d8_cy_t *v)
 {
     if (D8_UNLIKELY(v->e1t > 0.0f)) {
-        v->e1 += (v->e1t - v->e1) * v->atk_c;
+        v->e1 = fm_mac_add(v->e1, v->e1t - v->e1, v->atk_c);
         if (v->e1 > v->e1t * 0.99f)
             v->e1t = 0.0f;
     } else {                                      /* linear discharge, as start - n step */
@@ -1119,7 +1120,7 @@ static inline __attribute__((always_inline)) void cy_envelopes(d8_cy_t *v)
             v->e1_n = 0;
         }
         if (v->e1 > 0.0f) {
-            v->e1 = v->e1_base - (float)(++v->e1_n) * v->d1;
+            v->e1 = fm_mac_sub(v->e1_base, (float)(++v->e1_n), v->d1);
             if (v->e1 < 0.0f)
                 v->e1 = 0.0f;
         }
@@ -1140,18 +1141,18 @@ D8_TICK float cy_tick(d8_cy_t *v, float bus)
     sus = (1.4f * bp_run(&v->sus1, b1) + bp_run(&v->sus2, b1)) * g1;
     body_pre = bq_run(&v->body_sk, hp1_run(&v->body_hpa, b2));
     body_dk = bp_run(&v->body_res, body_pre);
-    v->body_lp[0] += (body_dk - v->body_lp[0]) * D8_CY_BODY_LPC; body_dk = v->body_lp[0];
-    v->body_lp[1] += (body_dk - v->body_lp[1]) * D8_CY_BODY_LPC; body_dk = v->body_lp[1];
-    v->floor_lp[0] += (body_pre - v->floor_lp[0]) * D8_CY_FLOOR_LPC;
-    v->floor_lp[1] += (v->floor_lp[0] - v->floor_lp[1]) * D8_CY_FLOOR_LPC;
+    v->body_lp[0] = fm_mac_add(v->body_lp[0], body_dk - v->body_lp[0], D8_CY_BODY_LPC); body_dk = v->body_lp[0];
+    v->body_lp[1] = fm_mac_add(v->body_lp[1], body_dk - v->body_lp[1], D8_CY_BODY_LPC); body_dk = v->body_lp[1];
+    v->floor_lp[0] = fm_mac_add(v->floor_lp[0], body_pre - v->floor_lp[0], D8_CY_FLOOR_LPC);
+    v->floor_lp[1] = fm_mac_add(v->floor_lp[1], v->floor_lp[0] - v->floor_lp[1], D8_CY_FLOOR_LPC);
     body = body_dk * g2 + v->floor_lp[1] * (0.065f * g1);
     top_in = bq_run(&v->top_hp, body_pre);
-    v->top_lp += (top_in - v->top_lp) * D8_CY_TOP_LPC;
-    top = v->top_lp * (g3 + 0.005f * g1);
+    v->top_lp = fm_mac_add(v->top_lp, top_in - v->top_lp, D8_CY_TOP_LPC);
+    top = v->top_lp * fm_mac_add(g3, 0.005f, g1);
     c1 = hp1_run(&v->crash_hp, b1);
-    v->crash_lp[0] += (c1 - v->crash_lp[0]) * D8_CY_CRASH_LPC; c1 = v->crash_lp[0];
-    v->crash_lp[1] += (c1 - v->crash_lp[1]) * D8_CY_CRASH_LPC; c1 = v->crash_lp[1];
-    y = sus * 0.042f + body * 1.00f + top * 0.58f + c1 * (0.016f * g2);
+    v->crash_lp[0] = fm_mac_add(v->crash_lp[0], c1 - v->crash_lp[0], D8_CY_CRASH_LPC); c1 = v->crash_lp[0];
+    v->crash_lp[1] = fm_mac_add(v->crash_lp[1], c1 - v->crash_lp[1], D8_CY_CRASH_LPC); c1 = v->crash_lp[1];
+    y = fm_mac_add(fm_mac_add(sus * 0.042f + body * 1.00f, top, 0.58f), c1, 0.016f * g2);
     y = hp1_run(&v->dc, bq_run(&v->out_hp, y * 0.74f));
     if (y > 3.2e-5f || y < -3.2e-5f)
         v->quiet = 0;
@@ -1172,8 +1173,8 @@ __attribute__((noinline)) static void cy_sustain(d8_cy_t *restrict v, float *res
         const float b1 = sustain[i];
         sustain[i] = 1.4f * bp_run(&v->sus1, b1) + bp_run(&v->sus2, b1);
         const float high = hp1_run(&v->crash_hp, b1);
-        v->crash_lp[0] += (high - v->crash_lp[0]) * D8_CY_CRASH_LPC;
-        v->crash_lp[1] += (v->crash_lp[0] - v->crash_lp[1]) * D8_CY_CRASH_LPC;
+        v->crash_lp[0] = fm_mac_add(v->crash_lp[0], high - v->crash_lp[0], D8_CY_CRASH_LPC);
+        v->crash_lp[1] = fm_mac_add(v->crash_lp[1], v->crash_lp[0] - v->crash_lp[1], D8_CY_CRASH_LPC);
         crash[i] = v->crash_lp[1];
     }
 }
@@ -1189,14 +1190,14 @@ __attribute__((noinline)) static void cy_body(d8_cy_t *restrict v, float *restri
     for (int i = 0; i < n; ++i) {
         const float pre = body[i];
         const float ring = bp_run(&v->body_res, pre);
-        v->body_lp[0] += (ring - v->body_lp[0]) * D8_CY_BODY_LPC;
-        v->body_lp[1] += (v->body_lp[0] - v->body_lp[1]) * D8_CY_BODY_LPC;
+        v->body_lp[0] = fm_mac_add(v->body_lp[0], ring - v->body_lp[0], D8_CY_BODY_LPC);
+        v->body_lp[1] = fm_mac_add(v->body_lp[1], v->body_lp[0] - v->body_lp[1], D8_CY_BODY_LPC);
         body[i] = v->body_lp[1];
-        v->floor_lp[0] += (pre - v->floor_lp[0]) * D8_CY_FLOOR_LPC;
-        v->floor_lp[1] += (v->floor_lp[0] - v->floor_lp[1]) * D8_CY_FLOOR_LPC;
+        v->floor_lp[0] = fm_mac_add(v->floor_lp[0], pre - v->floor_lp[0], D8_CY_FLOOR_LPC);
+        v->floor_lp[1] = fm_mac_add(v->floor_lp[1], v->floor_lp[0] - v->floor_lp[1], D8_CY_FLOOR_LPC);
         floor[i] = v->floor_lp[1];
         const float edge = bq_run(&v->top_hp, pre);
-        v->top_lp += (edge - v->top_lp) * D8_CY_TOP_LPC;
+        v->top_lp = fm_mac_add(v->top_lp, edge - v->top_lp, D8_CY_TOP_LPC);
         top[i] = v->top_lp;
     }
 }
@@ -1211,8 +1212,9 @@ __attribute__((noinline)) static void cy_combine(d8_cy_t *restrict v, float *res
         const float g3 = knee_gate(v->e3);
         const float sus = sustain[i] * g1;
         const float body = strips[1][i] * g2 + strips[2][i] * (0.065f * g1);
-        const float top = strips[3][i] * (g3 + 0.005f * g1);
-        float y = sus * 0.042f + body * 1.00f + top * 0.58f + strips[0][i] * (0.016f * g2);
+        const float top = strips[3][i] * fm_mac_add(g3, 0.005f, g1);
+        float y = fm_mac_add(fm_mac_add(sus * 0.042f + body * 1.00f, top, 0.58f),
+                             strips[0][i], 0.016f * g2);
         y = hp1_run(&v->dc, bq_run(&v->out_hp, y * 0.74f));
         sustain[i] = y;
         if (y > 3.2e-5f || y < -3.2e-5f)
@@ -1304,7 +1306,7 @@ static inline __attribute__((always_inline)) float hat_tick(d8_hat_t *v, float b
     if (v->linear) {
         e = v->lin_level;
         if (D8_UNLIKELY(v->lin_target > 0.0f)) {
-            v->lin_level += (v->lin_target - v->lin_level) * v->lin_atk_c;
+            v->lin_level = fm_mac_add(v->lin_level, v->lin_target - v->lin_level, v->lin_atk_c);
             if (v->lin_level > v->lin_target * 0.99f)
                 v->lin_target = 0.0f;
         } else if (v->lin_hold > 0)
@@ -1326,7 +1328,7 @@ static inline __attribute__((always_inline)) float hat_tick(d8_hat_t *v, float b
     sv = bq_run(&v->skb, bq_run(&v->ska, hp * knee_gate(e)));
     np = v->mode == 1 ? 5 : 1;
     for (k = 0; k < np; k++) {
-        v->lp[k] += (sv - v->lp[k]) * v->lp_c;
+        v->lp[k] = fm_mac_add(v->lp[k], sv - v->lp[k], v->lp_c);
         sv = v->lp[k];
     }
     sv = hp1_run(&v->dc, sv * v->out_scale);
@@ -1370,7 +1372,7 @@ __attribute__((noinline)) static int hat_run(d8_hat_t *restrict v, float *restri
         if (linear) {
             e = lin_level;                        /* knee uses the level from before this sample's update */
             if (D8_UNLIKELY(lin_target > 0.0f)) {
-                lin_level += (lin_target - lin_level) * lin_atk_c;
+                lin_level = fm_mac_add(lin_level, lin_target - lin_level, lin_atk_c);
                 if (lin_level > lin_target * 0.99f)
                     lin_target = 0.0f;
             } else if (lin_hold > 0)
@@ -1382,14 +1384,14 @@ __attribute__((noinline)) static int hat_run(d8_hat_t *restrict v, float *restri
                     lin_n = 0;
                 }
                 if (lin_level > 0.0f) {
-                    lin_level = lin_base - (float)(++lin_n) * lin_step;
+                    lin_level = fm_mac_sub(lin_base, (float)(++lin_n), lin_step);
                     if (lin_level < 0.0f)
                         lin_level = 0.0f;
                 }
             }
         } else {
             if (env_target > 0.0f) {
-                env_v = env_target + (env_v - env_target) * env_up;
+                env_v = fm_mac_add(env_target, env_v - env_target, env_up);
                 if (env_v >= env_target * 0.995f)
                     env_target = 0.0f;
             } else
@@ -1398,19 +1400,19 @@ __attribute__((noinline)) static int hat_run(d8_hat_t *restrict v, float *restri
         }
         hp = hp * knee_gate(e);
         /* bq ska then skb, as bq_run(&skb, bq_run(&ska, ...)) */
-        yy = ska_n0 * hp + ska_z1;
-        ska_z1 = (ska_n1 * hp + (yy + yy + ska_z2)) - ska_e1 * yy;
-        ska_z2 = (ska_n2 * hp - yy) - ska_e2 * yy;
-        sv = skb_n0 * yy + skb_z1;
-        skb_z1 = (skb_n1 * yy + (sv + sv + skb_z2)) - skb_e1 * sv;
-        skb_z2 = (skb_n2 * yy - sv) - skb_e2 * sv;
+        yy = fm_mac_add(ska_z1, ska_n0, hp);
+        ska_z1 = fm_mac_sub(fm_mac_add(yy + yy + ska_z2, ska_n1, hp), ska_e1, yy);
+        ska_z2 = fm_mac_sub(ska_n2 * hp - yy, ska_e2, yy);
+        sv = fm_mac_add(skb_z1, skb_n0, yy);
+        skb_z1 = fm_mac_sub(fm_mac_add(sv + sv + skb_z2, skb_n1, yy), skb_e1, sv);
+        skb_z2 = fm_mac_sub(skb_n2 * yy - sv, skb_e2, sv);
         /* unrolled: the same cascade as the np-trip loop, no address taken */
-        lp0 += (sv - lp0) * lp_c; sv = lp0;
+        lp0 = fm_mac_add(lp0, sv - lp0, lp_c); sv = lp0;
         if (np == 5) {
-            lp1 += (sv - lp1) * lp_c; sv = lp1;
-            lp2 += (sv - lp2) * lp_c; sv = lp2;
-            lp3 += (sv - lp3) * lp_c; sv = lp3;
-            lp4 += (sv - lp4) * lp_c; sv = lp4;
+            lp1 = fm_mac_add(lp1, sv - lp1, lp_c); sv = lp1;
+            lp2 = fm_mac_add(lp2, sv - lp2, lp_c); sv = lp2;
+            lp3 = fm_mac_add(lp3, sv - lp3, lp_c); sv = lp3;
+            lp4 = fm_mac_add(lp4, sv - lp4, lp_c); sv = lp4;
         }
         sv = sv * out_scale;
         dc_y = dc_a * (dc_y + sv - dc_z);
@@ -1475,7 +1477,7 @@ D8_TICK float cb_tick(d8_cb_t *v, float pair)  /* pair = (o5 + o6) / 2 */
     v->clank *= v->clank_d;
     v->body *= v->body_d;
     sv = (x + 0.55f * hp1_run(&v->blb, hp1_run(&v->bla, pair))) * env;
-    sv = sv + 2.0f * sv * sv;
+    sv = fm_mac_add(sv, 2.0f * sv, sv);
     y = hp1_run(&v->hp, sv * 1.9f);
     if (y > 3.2e-5f || y < -3.2e-5f)
         v->quiet = 0;
@@ -1504,8 +1506,8 @@ __attribute__((noinline)) static int cb_run(d8_cb_t *restrict v, float *restrict
         /* bp_run(&v->bp, pair) */
         bx = bp_b0 * pair_x;
         x = bx + bp_z1;
-        bp_z1 = (x + x + bp_z2) - bp_e1 * x;
-        bp_z2 = (-bx - x) - bp_e2 * x;
+        bp_z1 = fm_mac_sub(x + x + bp_z2, bp_e1, x);
+        bp_z2 = fm_mac_sub(-bx - x, bp_e2, x);
         env = clank + body;
         clank *= clank_d;
         body *= body_d;
@@ -1514,8 +1516,8 @@ __attribute__((noinline)) static int cb_run(d8_cb_t *restrict v, float *restrict
         bla_z = pair_x;
         blb_y = blb_a * (blb_y + bla_y - blb_z);
         blb_z = bla_y;
-        sv = (x + 0.55f * blb_y) * env;
-        sv = sv + 2.0f * sv * sv;
+        sv = fm_mac_add(x, 0.55f, blb_y) * env;
+        sv = fm_mac_add(sv, 2.0f * sv, sv);
         /* hp1_run(&v->hp, sv * 1.9f) */
         hp_x = sv * 1.9f;
         hp_y = hp_a * (hp_y + hp_x - hp_z);
