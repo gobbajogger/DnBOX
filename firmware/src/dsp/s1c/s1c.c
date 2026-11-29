@@ -97,6 +97,8 @@ static const uint8_t s1c_smid[46] = {0,1,2,5,6,7,10,11,12,14,16,17,18,19,21,22,2
 #else
 #define P(i) (s->c[i])
 #endif
+#define S1C_NOISE_MUL 1664525u
+static inline uint32_t noise_next(uint32_t seed) { return seed * S1C_NOISE_MUL + 1013904223u; }
 static float clampf(float x, float a, float b) { return x < a ? a : x > b ? b : x; }
 static float note_hz(int n) { n = n < 0 ? 0 : n > 127 ? 127 : n; return 440.0f * exp2f((n - 69) / 12.0f); }
 static float lfo01(const s1c *s, float sel)
@@ -295,7 +297,7 @@ static float bq_run(const s1c_bq *q, float *z, float x)
     z[0] = q->b1 * x - q->a1 * y + z[1]; z[1] = q->b2 * x - q->a2 * y;
     return y;
 }
-static float hfr_noise(s1c *s) { s->rnd = s->rnd * 1664525u + 1013904223u; return (float)(int32_t)s->rnd * (1.0f / 2147483648.0f); }
+static float hfr_noise(s1c *s) { s->rnd = noise_next(s->rnd); return (float)(int32_t)s->rnd * (1.0f / 2147483648.0f); }
 static float bq_norm(s1c *s, const s1c_bq *q)   /* 1 / rms of high-passed uniform noise (load time) */
 {
     float z[2] = {0.0f, 0.0f}, e = 0.0f;
@@ -374,7 +376,7 @@ static float voice_run(s1c *s, s1c_voice *v)
         v->cph += ph_inc((ff + mod) / s->sr);
     }
     if (P(NOISEV) != 0.0f) {
-        s->rnd = s->rnd * 1664525u + 1013904223u;
+        s->rnd = noise_next(s->rnd);
         y += ((float)(int32_t)s->rnd * (1.0f / 2147483648.0f)) * v->vamp * P(NOISEV) * lfo10(s, P(LNOISE));
     }
     float pitch = log2f(f1 > 0.0f ? f1 : 261.0f), kt = 1.0f - clampf((pitch - 6.0f) / 5.0f, 0.0f, 1.0f);
@@ -480,7 +482,7 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
         v->cph += carrier_step;
     }
     if (P(NOISEV) != 0.0f) {
-        s->rnd = s->rnd * 1664525u + 1013904223u;
+        s->rnd = noise_next(s->rnd);
         y += ((float)(int32_t)s->rnd * (1.0f / 2147483648.0f)) * v->vamp * P(NOISEV) * lfo10(s, P(LNOISE));
     }
     y *= v->amp * v->kkey;
@@ -885,6 +887,11 @@ void s1c_attach(s1c *s, void *rvb, uint16_t *wbuf, uint8_t *pool, int pool_bytes
 /* Experimental second-core assist, restricted to stable six-voice spans. */
 #if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
 #include "../../app/plat.h"
+#if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE && !S1C_HFR
+#define S1C_SPLIT_NOISE 1
+#else
+#define S1C_SPLIT_NOISE 0
+#endif
 static s1c_split *split_area;
 #if DNBOX_S1_LAZY_PEER
 static int (*split_claim)(void);
@@ -906,8 +913,31 @@ static int split_lfo_active(const s1c *s)
     /* Every voice-local route reads the same two LFOs. The private seed and
      * the retained tile checkpoints already advance both in sample order. */
     return (int)P(LCUT) || (int)P(LRES) || (int)P(LMIX) || (int)P(LDEC) ||
-           (int)P(LFM) || (int)P(LDET) || (int)P(LFENV) || (int)P(LPITCH);
+           (int)P(LFM) || (int)P(LDET) || (int)P(LFENV) || (int)P(LPITCH) ||
+           (S1C_SPLIT_NOISE && P(NOISEV) != 0.0f && (int)P(LNOISE));
 }
+#if S1C_SPLIT_NOISE
+/* The held slots each draw once per frame. Compose their LCG steps once so
+ * a core can skip the other core's draws with one multiply and add. */
+typedef struct { uint32_t mul, add; } s1c_noise_jump;
+
+static s1c_noise_jump split_noise_jump(const s1c *s, unsigned first, unsigned end)
+{
+    s1c_noise_jump jump = {1u, 0u};
+    for (unsigned j = first; j < end; ++j) {
+        if (s->v[j].stage) {
+            jump.mul *= S1C_NOISE_MUL;
+            jump.add = noise_next(jump.add);
+        }
+    }
+    return jump;
+}
+
+static inline uint32_t noise_skip(uint32_t seed, s1c_noise_jump jump)
+{
+    return seed * jump.mul + jump.add;
+}
+#endif
 static inline void split_lfo_tick(const s1c *s, s1u_lfo *lfo, float l1_step, float l2_step)
 {
     float lc2 = s->lfo_c2;
@@ -937,7 +967,8 @@ static int split_eligible(const s1c *s,float c1,float c2)
 {
     static const uint8_t ids[] = {I1,I2,BAL,VOL1,VOL2,SUBV,SUBOCT,FMV,FMA,NOISEV,
        CUT,RES,FMIX,FENV,FA,FD,FS,FR,AA,AD,AS,AR,DET2,DETM,KTRK};
-    if (S1C_VOICES != 6 || s->mono_prev || P(MONO) != 0.0f || P(NOISEV) != 0.0f)
+    if (S1C_VOICES != 6 || s->mono_prev || P(MONO) != 0.0f ||
+        (!S1C_SPLIT_NOISE && P(NOISEV) != 0.0f))
         return 0;
     unsigned active=0;
     for (unsigned j=0;j<S1C_VOICES;j++) {
@@ -990,6 +1021,11 @@ static void split_upper(uint32_t unused)
     s1c *s = &w->copy;
     int lfo_active = split_lfo_active(s);
     const float l1_step = P(L1R) / s->sr, l2_step = P(L2R) / s->sr;
+#if S1C_SPLIT_NOISE
+    const int noise = P(NOISEV) != 0.0f;
+    s1c_noise_jump lower_jump;
+    if (noise) lower_jump = split_noise_jump(s, 0, DNBOX_S1_SPLIT_START);
+#endif
 #if DNBOX_S1_COMMIT_TILE
     for (unsigned f=0; f<w->len;) {
         while (f-S1CT_LOAD(w->released)>=2u*S1C_COMMIT_N)
@@ -1000,6 +1036,9 @@ static void split_upper(uint32_t unused)
         if(m>S1C_COMMIT_N)m=S1C_COMMIT_N;
         for(unsigned k=0;k<m;++k) {
             if(lfo_active) split_lfo_tick(s,s->lfo,l1_step,l2_step);
+#if S1C_SPLIT_NOISE
+            if (noise) s->rnd = noise_skip(s->rnd, lower_jump);
+#endif
             for(unsigned j=0;j<S1C_SPLIT_UPPER;++j) {
                 s1c_voice *v=&w->copy.v[DNBOX_S1_SPLIT_START+j];
                 if(v->stage) slot->term[k][j]=voice_run(&w->copy,v);
@@ -1099,6 +1138,12 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
     s1u_lfo lower_lfo[S1C_COMMIT_N][2];
 #endif
     if (work && (n<16 || !split_eligible(s,c1,c2))) work=0;
+#if S1C_SPLIT_NOISE
+    const int split_noise = work && P(NOISEV) != 0.0f;
+    s1c_noise_jump upper_jump;
+    uint32_t lower_rnd[S1C_COMMIT_N];
+    if (split_noise) upper_jump = split_noise_jump(s, DNBOX_S1_SPLIT_START, S1C_VOICES);
+#endif
 #if !DNBOX_S1_COMMIT_TILE
     const int split_mod = work && split_lfo_active(s);
     s1u_lfo split_seed[2];
@@ -1184,8 +1229,8 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         int consumed=0;
 #if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
         /* Before waiting for the peer, advance only lower voices. Eligibility
-         * freezes all of their coefficient inputs, excludes shared voice RNG
-         * and mono, and admits no sequencer event within this render span.
+         * freezes their coefficient inputs and excludes mono and sequencer
+         * events within this render span.
          * Preserve the official current LFO for the serial insert effects. */
         if (split_live && f>=lower_end) {
             unsigned left=work->len-(f-split_at);
@@ -1201,10 +1246,22 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
                 for(unsigned j=0;j<DNBOX_S1_SPLIT_START;++j)
                     if(s->v[j].stage) term+=voice_run(s,&s->v[j]);
                 lower_term[k]=term;
+#if S1C_SPLIT_NOISE
+                if (split_noise) {
+                    lower_rnd[k] = s->rnd;
+                    s->rnd = noise_skip(s->rnd, upper_jump);
+                }
+#endif
             }
             memcpy(s->lfo,lower_lfo[0],sizeof s->lfo);
         }
-        if(f<lower_end) y=lower_term[f-lower_at];
+        if (f < lower_end) {
+            y = lower_term[f-lower_at];
+#if S1C_SPLIT_NOISE
+            /* Serial fallback starts just after the lower draws for this frame. */
+            if (split_noise) s->rnd = lower_rnd[f-lower_at];
+#endif
+        }
 #endif
         if (split_live) {
             const unsigned q=f-split_at;
@@ -1250,6 +1307,9 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
                 }
                 for(unsigned j=0;j<S1C_SPLIT_UPPER;j++)
                     if(s->v[DNBOX_S1_SPLIT_START+j].stage) y+=slot->term[q%S1C_COMMIT_N][j];
+#if S1C_SPLIT_NOISE
+                if (split_noise) s->rnd = noise_skip(s->rnd, upper_jump);
+#endif
                 if(q+1==work->len) {
                     int finished=plat_cpu2_wait();
                     memcpy(s->v+DNBOX_S1_SPLIT_START,slot->post,sizeof slot->post);
