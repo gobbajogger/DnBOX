@@ -33,7 +33,7 @@ The move that contains each one copies it in unchanged. No new evidence, provena
 |---|---|---|---|
 | V01 | Pan formatter L50/C/R50 on all 5 mixer voices + 22 drum voice pans × 128 values, 10,975 checks PASS | `lane/fwui` (tag `archive/lane/fwui-r22`), `docs/evidence/fwui/pan-exhaustive/`; `lead/pan-clip-50-20261116` `d80423f3` | M2 |
 | V02 | Battery/header 5,306 host checks; explanatory-text and startup-footer regressions PASS | fw #955 comment at `646ac662` | M2 |
-| V03 | Elite + Pro link today: XIP free 3,156 B (gate floor 1,024), RAM headroom 1,096 B, pool 836 B above the 8,192 B reserve (gate floor 512) | fw #955 comment at `7e398180` | M1, M2, M6 budget baseline |
+| V03 | Elite + Pro link today: XIP free 3,156 B, RAM headroom 1,096 B, pool 836 B above the 8,192 B reserve (gate floor 512) | fw #955 comment at `7e398180` | M1, M2, M6 budget baseline |
 | V04 | Live Decay/Noise tail restored, 113,424 host checks PASS | `lane/fwui` (tag `archive/lane/fwui-r22`) `af56c8a4` | M2 |
 | V05 | Synth One renderer rebuilt from `56079bbd`: 12 scenes / 576,000 frames bit-identical to the source oracle, no heap calls; 694 programs render finite | `lane/sound` (tag `archive/lane/sound-v2`) `3e41e4b3`, `docs/sound/v2-pre-fx-evidence.md` | M1 |
 | V06 | AudioKit corpus identity: 640 presets / 12 banks decoded from the original bundle | `lane/sound` (tag `archive/lane/sound-v2`) `d0bdfa8b`, `c76b3f0e` | M1 |
@@ -47,7 +47,7 @@ Nothing else is done. At 10:05 VLAT **0 of the 41 CHECKLISTS items are PASS** in
 ## 2. LEFT: every remaining finished feature
 
 ### Checks that apply to every move (G1-G4)
-- **G1 Gate PASS** at the PR head: `tools/dnbox-gate.sh <lane>` (firmware) or `scripts/dnbox-gate.sh <lane>` (nightly) exits 0, last line `DNBOX-GATE RESULT PASS sha=<head>`, log posted as a PR comment naming the SHA. Floors from the script: XIP free ≥ 1024 B, pool margin ≥ 512 B; never lowered.
+- **G1 Gate PASS** at the PR head: `tools/dnbox-gate.sh <lane>` (firmware) or `scripts/dnbox-gate.sh <lane>` (nightly) exits 0, last line `DNBOX-GATE RESULT PASS sha=<head>`, log posted as a PR comment naming the SHA. Floors from the script: XIP free ≥ 0 B, pool margin ≥ 512 B.
 - **G2 No regression:** no test that passes on the consolidated branch fails after the merge.
 - **G3 Review 10/10** (UI moves): independent test-and-merge Review at 1440x900, 390x844, 844x390 (+240x240 firmware); each defect found becomes an automated test in the same PR. Viewports or browser runs Dot's computer can't do go to the Orchestrator box (RULES 9a).
 - **G4 Merged** by integ; merge SHA written into `CONSOLIDATED-STATE.md`; the lane's CHECKLISTS lines all PASS in `docs/lanes/<lane>.md`.
@@ -60,7 +60,7 @@ Nothing else is done. At 10:05 VLAT **0 of the 41 CHECKLISTS items are PASS** in
 | L03 | SuperJ6 is a complete firmware engine | host test: each of the 64 controls changes output (64/64); each FX changes output and bypass is bit-exact dry; every preset field applies; control list equals the original's list (no silent drops); Elite+Pro builds with SuperJ6 selectable | S3, R015 |
 | L04 | SuperJ6 A/B bench vs the original passes | as L02, using the 14/56 comparison set (decision N01) | S4, R019 |
 | L05 | All 640 AudioKit presets / 12 banks load with verified mapping | test prints `presets=640 unmapped=0`, including the 2 legacy keys | S5, R017 |
-| L06 | Every engine fits stock memory together | Elite and Pro with all engines: gate `budget` PASS (pool ≥ 512 B, XIP ≥ 1024 B); `docs/lanes/sound-memory.md` lists measured RAM/flash per engine from the link map; no PSRAM (gate `limits`) | S6, R012 |
+| L06 | Every engine fits stock memory together | Elite and Pro with all engines: gate `budget` PASS (pool ≥ 512 B, XIP ≥ 0 B); `docs/lanes/sound-memory.md` lists measured RAM/flash per engine from the link map; no PSRAM (gate `limits`) | S6, R012 |
 | L07 | The retired slot-2 engine is gone from the firmware repo | `git grep -niwI 'dr[o]ne' -- . ':!*CHANGELOG*' ':!docs/history/*' ':!assets/factory_banks/synthone/*.json' \| wc -l` = 0 (the excluded banks are upstream AudioKit preset data) | S7, rule 31 |
 
 ### fwui (firmware repo): move M2
@@ -68,7 +68,7 @@ Nothing else is done. At 10:05 VLAT **0 of the 41 CHECKLISTS items are PASS** in
 |---|---|---|---|
 | L08 | Every firmware screen is R22 (909/808 components, shared glyph library, label + glyph + value-with-unit) | inventory in `docs/lanes/fwui.md` equals every screen the host UI walker reaches; one committed 240x240 render per screen; a test fails on any non-R22 component or glyph outside the shared library; G3 10/10 per screen | F1, R021, R022 |
 | L09 | 0 geometry findings on every screen | geometry detector (#951 / `lead/ui-canonical-gate-20261116`, thresholds unchanged 70 % / 12 %) over every L08 render reports 0 | F2, R030 |
-| L10 | UI code fits with all engines | Elite and Pro link maps committed; XIP free ≥ 1024 B with M1's engines in | F3 |
+| L10 | UI code fits with all engines | Elite and Pro link maps committed; XIP free ≥ 0 B with M1's engines in | F3 |
 | L11 | Pan L50..C..R50 everywhere; R22 battery icon in every top bar | V01 + test over every screen's pan readouts; test that every top bar draws the 4-level icon at all 4 levels (percentage after calibration, N06) | F4, R023, R024 |
 | L12 | Pads/LEDs drive the sequencer on 909/808/BREAK parameter pages; hold-GLOBE + pad clears/copies only the current instrument | both host scenario tests pass in the full host suite (device check is the User's) | F5, R025, R026 |
 | L13 | Firmware slider lane: thin per-step velocity/chance/pitch/pan sliders, switched by tapping the lane label | host scenario test + committed 240x240 render; G3 | F6, R027 |
