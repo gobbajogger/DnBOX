@@ -1,0 +1,17 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -3057,6 +3057,14 @@
+     eng_c1_mask = (uint8_t)m;
+     /* 808 stays on core 0 and core 1 has other work: move the BD+SD prefix */
+     eng_808_split = (uint8_t)(!(m & (1u << JB_808)) && m && drum808_active(&d808));
++#if DNBOX_LOCAL_808_PIPE
++    /* Let peer 909 start immediately: keep 808 prefix and all subsequent
++     * 808 lanes on their serial owner; ordered mixes still require stage 1.
++     * Once 909/BREAK retires, A's existing claim may safely reuse C1. */
++    if ((m & ((1u << JB_909) | (1u << JB_808))) == (1u << JB_909) &&
++        original_runtime_s1_early_ok(&original_bass[0]))
++        eng_808_split = 0;
++#endif
+ #ifndef X0X_HOST
+     if ((m & ((1u << JB_909) | (1u << JB_808))) == ((1u << JB_909) | (1u << JB_808)))
+         eng_808_split = 2u;  /* the planner put two active kits on core 1 */

@@ -1,0 +1,1197 @@
+[
+  {
+    "all_parts_state_witness": true,
+    "bench_pkg": "8f3057a4ab7e10197132a298b87e6174c066f30db8df9f7c7f30f4e19bf044aa",
+    "break_voice": {
+      "decoder_index": 0,
+      "length": 88200,
+      "on": 1,
+      "running": 1,
+      "samples": [
+        -1579.0,
+        -1579.0
+      ],
+      "source_position": 23371,
+      "st_trigs": 11,
+      "trigger_count": 11
+    },
+    "chicago": {
+      "control_updates": 1039,
+      "held": {
+        "60": 0,
+        "63": 1,
+        "66": 0
+      },
+      "raw_note": 63,
+      "sample_counter": 12810
+    },
+    "delay": [
+      0.045034341514110565,
+      0.23784594237804413
+    ],
+    "elf": "565370e870ff0c654249660be316c96278cf43ee1b4345f552d4bdf29734769a",
+    "factory": 518,
+    "fd": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+    "fits": {
+      "XIP free": 1220,
+      "app_ram": 97076,
+      "pool margin": 27124
+    },
+    "frames": 352941,
+    "gates": [
+      [
+        48,
+        1
+      ],
+      [
+        52,
+        1
+      ],
+      [
+        55,
+        1
+      ],
+      [
+        59,
+        1
+      ],
+      [
+        62,
+        1
+      ],
+      [
+        65,
+        1
+      ]
+    ],
+    "halves": 444,
+    "in_render": 1,
+    "kinds": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "late": 171,
+    "load_guard_terminal_le": {
+      "drum808_quiet": "17b7513b",
+      "eng_guard_count": "01000000",
+      "guard_applied": "01"
+    },
+    "name": "wet baseline",
+    "nor": "1e35dd72ed70e677f8ed8974d1ab5c2fb1ab6a5b11ef2637940c6ba7bcd71af9",
+    "pcm_sha256": "94d883ab479c45a93d182c6add7e8779714ac8f3e7805160141976219c71eded",
+    "peak_us": 20795,
+    "pkg": "adc1c04b1f13e83ad1beb3fd27c8298e723402f628b7539d6a0719b5e956f225",
+    "post_note_kit_rows": [
+      11,
+      11
+    ],
+    "room": [
+      -0.3950269818305969,
+      0.5392860174179077
+    ],
+    "stale_frames": 87040,
+    "stale_spans": 170,
+    "targets": {
+      "ARP": 0.0,
+      "DLMIX": 0.36250001192092896,
+      "DLON": 1.0,
+      "RVMIX": 0.5,
+      "RVON": 1.0
+    },
+    "timing_pass": false,
+    "wet_state_witness": true,
+    "xruns": 171
+  },
+  {
+    "all_parts_state_witness": true,
+    "bench_pkg": "8f3057a4ab7e10197132a298b87e6174c066f30db8df9f7c7f30f4e19bf044aa",
+    "break_voice": {
+      "decoder_index": 8,
+      "length": 88200,
+      "on": 1,
+      "running": 1,
+      "samples": [
+        74.0,
+        60.0
+      ],
+      "source_position": 22200,
+      "st_trigs": 11,
+      "trigger_count": 11
+    },
+    "chicago": {
+      "control_updates": 1020,
+      "held": {
+        "60": 0,
+        "63": 1,
+        "66": 0
+      },
+      "raw_note": 60,
+      "sample_counter": 240
+    },
+    "delay": [
+      0.0,
+      0.0
+    ],
+    "elf": "565370e870ff0c654249660be316c96278cf43ee1b4345f552d4bdf29734769a",
+    "factory": 518,
+    "fd": "6a5846415ff5315feb1a8999f50ddf982cb5e4cb939c4b051bf0edd3191c9ae5",
+    "fits": {
+      "XIP free": 1220,
+      "app_ram": 97076,
+      "pool margin": 27124
+    },
+    "frames": 352941,
+    "gates": [
+      [
+        48,
+        1
+      ],
+      [
+        52,
+        1
+      ],
+      [
+        55,
+        1
+      ],
+      [
+        59,
+        1
+      ],
+      [
+        62,
+        1
+      ],
+      [
+        65,
+        1
+      ]
+    ],
+    "halves": 440,
+    "in_render": 1,
+    "kinds": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "late": 174,
+    "load_guard_terminal_le": {
+      "drum808_quiet": "17b7513b",
+      "eng_guard_count": "01000000",
+      "guard_applied": "01"
+    },
+    "name": "Room mix only",
+    "nor": "f68e56f83b0f50ae8c21d41b9d7034f21d1b0c0e8824f79bf6f014122917b339",
+    "pcm_sha256": "aaf0e728d61f11107c217a9039ecb6ac23a180d1414148a623da8de82653afee",
+    "peak_us": 20810,
+    "pkg": "adc1c04b1f13e83ad1beb3fd27c8298e723402f628b7539d6a0719b5e956f225",
+    "post_note_kit_rows": [
+      11,
+      11
+    ],
+    "room": [
+      -0.031631145626306534,
+      0.12532489001750946
+    ],
+    "stale_frames": 89088,
+    "stale_spans": 174,
+    "targets": {
+      "ARP": 0.0,
+      "DLMIX": 0.36250001192092896,
+      "DLON": 0.0,
+      "RVMIX": 0.5,
+      "RVON": 1.0
+    },
+    "timing_pass": false,
+    "wet_state_witness": false,
+    "xruns": 174
+  },
+  {
+    "all_parts_state_witness": true,
+    "bench_pkg": "8f3057a4ab7e10197132a298b87e6174c066f30db8df9f7c7f30f4e19bf044aa",
+    "break_voice": {
+      "decoder_index": 0,
+      "length": 88200,
+      "on": 1,
+      "running": 1,
+      "samples": [
+        -1669.0,
+        -1673.0
+      ],
+      "source_position": 23267,
+      "st_trigs": 11,
+      "trigger_count": 11
+    },
+    "chicago": {
+      "control_updates": 1039,
+      "held": {
+        "60": 0,
+        "63": 1,
+        "66": 0
+      },
+      "raw_note": 63,
+      "sample_counter": 12810
+    },
+    "delay": [
+      0.045034341514110565,
+      0.23784594237804413
+    ],
+    "elf": "565370e870ff0c654249660be316c96278cf43ee1b4345f552d4bdf29734769a",
+    "factory": 518,
+    "fd": "f2a4b82d5f567b4329a347e3fc911076653f2d6c925329dc5b598a2fcd1f049f",
+    "fits": {
+      "XIP free": 1220,
+      "app_ram": 97076,
+      "pool margin": 27124
+    },
+    "frames": 352941,
+    "gates": [
+      [
+        48,
+        1
+      ],
+      [
+        52,
+        1
+      ],
+      [
+        55,
+        1
+      ],
+      [
+        59,
+        1
+      ],
+      [
+        62,
+        1
+      ],
+      [
+        65,
+        1
+      ]
+    ],
+    "halves": 444,
+    "in_render": 1,
+    "kinds": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "late": 171,
+    "load_guard_terminal_le": {
+      "drum808_quiet": "17b7513b",
+      "eng_guard_count": "01000000",
+      "guard_applied": "01"
+    },
+    "name": "Delay mix only",
+    "nor": "ab4751cf8ec3496940df983ad4753529eec7b7f3b975185a616d8a7e5c595c97",
+    "pcm_sha256": "7518d777c74f1e33b9e9187ae4dbc0a3fced13eb2b1c485ff72ed65e9c4f75c4",
+    "peak_us": 20742,
+    "pkg": "adc1c04b1f13e83ad1beb3fd27c8298e723402f628b7539d6a0719b5e956f225",
+    "post_note_kit_rows": [
+      11,
+      11
+    ],
+    "room": [
+      -0.26071619987487793,
+      0.5457698106765747
+    ],
+    "stale_frames": 87040,
+    "stale_spans": 170,
+    "targets": {
+      "ARP": 0.0,
+      "DLMIX": 0.36250001192092896,
+      "DLON": 1.0,
+      "RVMIX": 0.5,
+      "RVON": 0.0
+    },
+    "timing_pass": false,
+    "wet_state_witness": true,
+    "xruns": 171
+  },
+  {
+    "all_parts_state_witness": true,
+    "bench_pkg": "8f3057a4ab7e10197132a298b87e6174c066f30db8df9f7c7f30f4e19bf044aa",
+    "break_voice": {
+      "decoder_index": 8,
+      "length": 88200,
+      "on": 1,
+      "running": 1,
+      "samples": [
+        74.0,
+        60.0
+      ],
+      "source_position": 22200,
+      "st_trigs": 11,
+      "trigger_count": 11
+    },
+    "chicago": {
+      "control_updates": 1020,
+      "held": {
+        "60": 0,
+        "63": 1,
+        "66": 0
+      },
+      "raw_note": 60,
+      "sample_counter": 240
+    },
+    "delay": [
+      0.0,
+      0.0
+    ],
+    "elf": "565370e870ff0c654249660be316c96278cf43ee1b4345f552d4bdf29734769a",
+    "factory": 518,
+    "fd": "0b56a562b12d9e02bcfbf7bc8a24e50e3cbb567d5c44377426ff0edbd46ceb13",
+    "fits": {
+      "XIP free": 1220,
+      "app_ram": 97076,
+      "pool margin": 27124
+    },
+    "frames": 352941,
+    "gates": [
+      [
+        48,
+        1
+      ],
+      [
+        52,
+        1
+      ],
+      [
+        55,
+        1
+      ],
+      [
+        59,
+        1
+      ],
+      [
+        62,
+        1
+      ],
+      [
+        65,
+        1
+      ]
+    ],
+    "halves": 440,
+    "in_render": 1,
+    "kinds": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "late": 174,
+    "load_guard_terminal_le": {
+      "drum808_quiet": "17b7513b",
+      "eng_guard_count": "01000000",
+      "guard_applied": "01"
+    },
+    "name": "both mixes off",
+    "nor": "654788fec347892f2d237053a33f40ed8af21c7de70f2c36987140da9d38cb28",
+    "pcm_sha256": "b2c0f93193fb586dae21b792d07682d2f7a06c54680b1523a05a1ab57e8025b6",
+    "peak_us": 20800,
+    "pkg": "adc1c04b1f13e83ad1beb3fd27c8298e723402f628b7539d6a0719b5e956f225",
+    "post_note_kit_rows": [
+      11,
+      11
+    ],
+    "room": [
+      0.5279178023338318,
+      0.06795863062143326
+    ],
+    "stale_frames": 89088,
+    "stale_spans": 174,
+    "targets": {
+      "ARP": 0.0,
+      "DLMIX": 0.36250001192092896,
+      "DLON": 0.0,
+      "RVMIX": 0.5,
+      "RVON": 0.0
+    },
+    "timing_pass": false,
+    "wet_state_witness": false,
+    "xruns": 174
+  },
+  {
+    "all_parts_state_witness": true,
+    "bench_pkg": "542f0cbda7452d307ca1c513a28a17c837f945d5bdaee345d8dc62017c60b726",
+    "break_voice": {
+      "decoder_index": 4,
+      "length": 88200,
+      "on": 1,
+      "running": 1,
+      "samples": [
+        1139.0,
+        1129.0
+      ],
+      "source_position": 23888,
+      "st_trigs": 11,
+      "trigger_count": 11
+    },
+    "chicago": {
+      "control_updates": 1048,
+      "held": {
+        "60": 0,
+        "63": 1,
+        "66": 0
+      },
+      "raw_note": 63,
+      "sample_counter": 27150
+    },
+    "delay": [
+      0.04528594762086868,
+      0.24719727039337158
+    ],
+    "elf": "16ed3adcce302e228cf70987a7846ee8d28452e778e1aef2be10ae985acafe06",
+    "factory": 518,
+    "fd": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+    "fits": {
+      "XIP free": 1220,
+      "app_ram": 97076,
+      "pool margin": 27124
+    },
+    "frames": 352941,
+    "gates": [
+      [
+        48,
+        1
+      ],
+      [
+        52,
+        1
+      ],
+      [
+        55,
+        1
+      ],
+      [
+        59,
+        1
+      ],
+      [
+        62,
+        1
+      ],
+      [
+        65,
+        1
+      ]
+    ],
+    "halves": 443,
+    "in_render": 1,
+    "kinds": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "late": 172,
+    "load_guard_terminal_le": {
+      "drum808_quiet": "17b7513b",
+      "eng_guard_count": "01000000",
+      "guard_applied": "01"
+    },
+    "name": "stage guard, wet",
+    "nor": "c96fe8346fb10aee25110a752cb328b1227e40d920695ac9ad7b0389d73dd0fd",
+    "pcm_sha256": "9d7a73e3ebb6849bace4117bd59d08dffafee04106a522426879168bf08d200a",
+    "peak_us": 20778,
+    "pkg": "4e2dc928ed87f4ff50c933d35355f5aa65eccf79d109727c7235591e47fc9427",
+    "post_note_kit_rows": [
+      11,
+      11
+    ],
+    "room": [
+      -0.09106230735778809,
+      0.23607224225997925
+    ],
+    "stale_frames": 87552,
+    "stale_spans": 171,
+    "targets": {
+      "ARP": 0.0,
+      "DLMIX": 0.36250001192092896,
+      "DLON": 1.0,
+      "RVMIX": 0.5,
+      "RVON": 1.0
+    },
+    "timing_pass": false,
+    "wet_state_witness": true,
+    "xruns": 172
+  },
+  {
+    "all_parts_state_witness": true,
+    "bench_pkg": "542f0cbda7452d307ca1c513a28a17c837f945d5bdaee345d8dc62017c60b726",
+    "break_voice": {
+      "decoder_index": 0,
+      "length": 88200,
+      "on": 1,
+      "running": 1,
+      "samples": [
+        1577.0,
+        1576.0
+      ],
+      "source_position": 23800,
+      "st_trigs": 11,
+      "trigger_count": 11
+    },
+    "chicago": {
+      "control_updates": 1043,
+      "held": {
+        "60": 0,
+        "63": 1,
+        "66": 0
+      },
+      "raw_note": 63,
+      "sample_counter": 0
+    },
+    "delay": [
+      0.0,
+      0.0
+    ],
+    "elf": "16ed3adcce302e228cf70987a7846ee8d28452e778e1aef2be10ae985acafe06",
+    "factory": 518,
+    "fd": "6a5846415ff5315feb1a8999f50ddf982cb5e4cb939c4b051bf0edd3191c9ae5",
+    "fits": {
+      "XIP free": 1220,
+      "app_ram": 97076,
+      "pool margin": 27124
+    },
+    "frames": 352941,
+    "gates": [
+      [
+        48,
+        1
+      ],
+      [
+        52,
+        1
+      ],
+      [
+        55,
+        1
+      ],
+      [
+        59,
+        1
+      ],
+      [
+        62,
+        1
+      ],
+      [
+        65,
+        1
+      ]
+    ],
+    "halves": 443,
+    "in_render": 1,
+    "kinds": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "late": 171,
+    "load_guard_terminal_le": {
+      "drum808_quiet": "17b7513b",
+      "eng_guard_count": "01000000",
+      "guard_applied": "01"
+    },
+    "name": "actual Room only",
+    "nor": "22a15ca0309a68d9b94462f6080e39296615c93494873b2b7e82e9d257a9b815",
+    "pcm_sha256": "d10c4b3a1ead4f60fa2684271fd05b65f2f74f39c0b7cbd3ceda06a218ec4c6c",
+    "peak_us": 19956,
+    "pkg": "4e2dc928ed87f4ff50c933d35355f5aa65eccf79d109727c7235591e47fc9427",
+    "post_note_kit_rows": [
+      11,
+      11
+    ],
+    "room": [
+      0.2944265305995941,
+      -0.10389482975006104
+    ],
+    "stale_frames": 87552,
+    "stale_spans": 171,
+    "targets": {
+      "ARP": 0.0,
+      "DLMIX": 0.36250001192092896,
+      "DLON": 0.0,
+      "RVMIX": 0.5,
+      "RVON": 1.0
+    },
+    "timing_pass": false,
+    "wet_state_witness": false,
+    "xruns": 171
+  },
+  {
+    "all_parts_state_witness": true,
+    "bench_pkg": "542f0cbda7452d307ca1c513a28a17c837f945d5bdaee345d8dc62017c60b726",
+    "break_voice": {
+      "decoder_index": 0,
+      "length": 88200,
+      "on": 1,
+      "running": 1,
+      "samples": [
+        -1669.0,
+        -1673.0
+      ],
+      "source_position": 23267,
+      "st_trigs": 11,
+      "trigger_count": 11
+    },
+    "chicago": {
+      "control_updates": 1039,
+      "held": {
+        "60": 0,
+        "63": 1,
+        "66": 0
+      },
+      "raw_note": 63,
+      "sample_counter": 12810
+    },
+    "delay": [
+      0.09026366472244263,
+      0.16671782732009888
+    ],
+    "elf": "16ed3adcce302e228cf70987a7846ee8d28452e778e1aef2be10ae985acafe06",
+    "factory": 518,
+    "fd": "f2a4b82d5f567b4329a347e3fc911076653f2d6c925329dc5b598a2fcd1f049f",
+    "fits": {
+      "XIP free": 1220,
+      "app_ram": 97076,
+      "pool margin": 27124
+    },
+    "frames": 352941,
+    "gates": [
+      [
+        48,
+        1
+      ],
+      [
+        52,
+        1
+      ],
+      [
+        55,
+        1
+      ],
+      [
+        59,
+        1
+      ],
+      [
+        62,
+        1
+      ],
+      [
+        65,
+        1
+      ]
+    ],
+    "halves": 444,
+    "in_render": 1,
+    "kinds": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "late": 171,
+    "load_guard_terminal_le": {
+      "drum808_quiet": "17b7513b",
+      "eng_guard_count": "01000000",
+      "guard_applied": "01"
+    },
+    "name": "actual Delay only",
+    "nor": "7ea1e7099adfee191ebc6beab59f8fcba6ab9557ec6715c7763b6af95ddd237d",
+    "pcm_sha256": "4a975da973e3de6c8772103a67f3edc97de91f05b3814b4edc7447e3e51b5e9b",
+    "peak_us": 19084,
+    "pkg": "4e2dc928ed87f4ff50c933d35355f5aa65eccf79d109727c7235591e47fc9427",
+    "post_note_kit_rows": [
+      11,
+      11
+    ],
+    "room": [
+      0.0,
+      0.0
+    ],
+    "stale_frames": 87040,
+    "stale_spans": 170,
+    "targets": {
+      "ARP": 0.0,
+      "DLMIX": 0.36250001192092896,
+      "DLON": 1.0,
+      "RVMIX": 0.5,
+      "RVON": 0.0
+    },
+    "timing_pass": false,
+    "wet_state_witness": false,
+    "xruns": 171
+  },
+  {
+    "all_parts_state_witness": true,
+    "bench_pkg": "542f0cbda7452d307ca1c513a28a17c837f945d5bdaee345d8dc62017c60b726",
+    "break_voice": {
+      "decoder_index": 4,
+      "length": 88200,
+      "on": 1,
+      "running": 1,
+      "samples": [
+        1139.0,
+        1129.0
+      ],
+      "source_position": 23888,
+      "st_trigs": 11,
+      "trigger_count": 11
+    },
+    "chicago": {
+      "control_updates": 1048,
+      "held": {
+        "60": 0,
+        "63": 1,
+        "66": 0
+      },
+      "raw_note": 63,
+      "sample_counter": 27150
+    },
+    "delay": [
+      0.0,
+      0.0
+    ],
+    "elf": "16ed3adcce302e228cf70987a7846ee8d28452e778e1aef2be10ae985acafe06",
+    "factory": 518,
+    "fd": "0b56a562b12d9e02bcfbf7bc8a24e50e3cbb567d5c44377426ff0edbd46ceb13",
+    "fits": {
+      "XIP free": 1220,
+      "app_ram": 97076,
+      "pool margin": 27124
+    },
+    "frames": 352941,
+    "gates": [
+      [
+        48,
+        1
+      ],
+      [
+        52,
+        1
+      ],
+      [
+        55,
+        1
+      ],
+      [
+        59,
+        1
+      ],
+      [
+        62,
+        1
+      ],
+      [
+        65,
+        1
+      ]
+    ],
+    "halves": 443,
+    "in_render": 1,
+    "kinds": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "late": 172,
+    "load_guard_terminal_le": {
+      "drum808_quiet": "17b7513b",
+      "eng_guard_count": "01000000",
+      "guard_applied": "01"
+    },
+    "name": "actual both bypassed",
+    "nor": "d463ae6b97a029a8d4cbfa46f3ca396c5fff2fb936c326d3704a92b96074baee",
+    "pcm_sha256": "40e6acff6eeba3a7f95d524328dfc87bcce8db474dbbd4ce5aac56ad7713b142",
+    "peak_us": 18676,
+    "pkg": "4e2dc928ed87f4ff50c933d35355f5aa65eccf79d109727c7235591e47fc9427",
+    "post_note_kit_rows": [
+      11,
+      11
+    ],
+    "room": [
+      0.0,
+      0.0
+    ],
+    "stale_frames": 87552,
+    "stale_spans": 171,
+    "targets": {
+      "ARP": 0.0,
+      "DLMIX": 0.36250001192092896,
+      "DLON": 0.0,
+      "RVMIX": 0.5,
+      "RVON": 0.0
+    },
+    "timing_pass": false,
+    "wet_state_witness": false,
+    "xruns": 172
+  },
+  {
+    "all_parts_state_witness": true,
+    "bench_pkg": "09015799bdcb511bac88ede9d4fa53b265638a1866fd87444c6ac186ded3b0f6",
+    "break_voice": {
+      "decoder_index": 4,
+      "length": 88200,
+      "on": 1,
+      "running": 1,
+      "samples": [
+        1139.0,
+        1129.0
+      ],
+      "source_position": 23888,
+      "st_trigs": 11,
+      "trigger_count": 11
+    },
+    "chicago": {
+      "control_updates": 1048,
+      "held": {
+        "60": 0,
+        "63": 1,
+        "66": 0
+      },
+      "raw_note": 63,
+      "sample_counter": 27150
+    },
+    "delay": [
+      0.04528594762086868,
+      0.24719727039337158
+    ],
+    "elf": "250a973f93c83d5691a510ed8201d7810d280e20fe5013eeda69a278a11b718f",
+    "factory": 518,
+    "fd": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+    "fits": {
+      "XIP free": 1252,
+      "app_ram": 97076,
+      "pool margin": 27124
+    },
+    "frames": 352941,
+    "gates": [
+      [
+        48,
+        1
+      ],
+      [
+        52,
+        1
+      ],
+      [
+        55,
+        1
+      ],
+      [
+        59,
+        1
+      ],
+      [
+        62,
+        1
+      ],
+      [
+        65,
+        1
+      ]
+    ],
+    "halves": 443,
+    "in_render": 1,
+    "kinds": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "late": 172,
+    "load_guard_terminal_le": {
+      "drum808_quiet": "17b7513b",
+      "eng_guard_count": "01000000",
+      "guard_applied": "01"
+    },
+    "name": "909 integer diff",
+    "nor": "c4f918a812cce921427365893b40027c025997947fa4200cb34aa2023a59f978",
+    "pcm_sha256": "9d7a73e3ebb6849bace4117bd59d08dffafee04106a522426879168bf08d200a",
+    "peak_us": 20754,
+    "pkg": "61982e64521737466338ef68bbd55575e407b5532c2fab548d4508d7304ba7b1",
+    "post_note_kit_rows": [
+      11,
+      11
+    ],
+    "room": [
+      -0.1486491709947586,
+      0.19906337559223175
+    ],
+    "stale_frames": 87552,
+    "stale_spans": 171,
+    "targets": {
+      "ARP": 0.0,
+      "DLMIX": 0.36250001192092896,
+      "DLON": 1.0,
+      "RVMIX": 0.5,
+      "RVON": 1.0
+    },
+    "timing_pass": false,
+    "wet_state_witness": true,
+    "xruns": 172
+  },
+  {
+    "all_parts_state_witness": true,
+    "bench_pkg": "5b6bc7224eaa0135428213084e096e67f67a8128fffacdd54065867a4759ed0c",
+    "break_voice": {
+      "decoder_index": 0,
+      "length": 88200,
+      "on": 1,
+      "running": 1,
+      "samples": [
+        1577.0,
+        1576.0
+      ],
+      "source_position": 23800,
+      "st_trigs": 11,
+      "trigger_count": 11
+    },
+    "chicago": {
+      "control_updates": 1043,
+      "held": {
+        "60": 0,
+        "63": 1,
+        "66": 0
+      },
+      "raw_note": 63,
+      "sample_counter": 13050
+    },
+    "delay": [
+      -0.014093097299337387,
+      0.24396158754825592
+    ],
+    "elf": "85f46f1f974a994b9f5500cd94984d25cf0ba7990d01cccb6f4a66bc9472cf76",
+    "factory": 518,
+    "fd": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+    "fits": {
+      "XIP free": 756,
+      "app_ram": 97076,
+      "pool margin": 27124
+    },
+    "frames": 352941,
+    "gates": [
+      [
+        48,
+        1
+      ],
+      [
+        52,
+        1
+      ],
+      [
+        55,
+        1
+      ],
+      [
+        59,
+        1
+      ],
+      [
+        62,
+        1
+      ],
+      [
+        65,
+        1
+      ]
+    ],
+    "halves": 443,
+    "in_render": 1,
+    "kinds": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "late": 171,
+    "load_guard_terminal_le": {
+      "drum808_quiet": "17b7513b",
+      "eng_guard_count": "01000000",
+      "guard_applied": "01"
+    },
+    "name": "quad post-Room",
+    "nor": "8534307283feee3655d9b131f33b8ba4287350d792d27dc7b3598ebba21d023d",
+    "pcm_sha256": "6a9dada41d6068298abbb8e4b48524526cc2a531ebd58c3b43f7dd8105921142",
+    "peak_us": 20541,
+    "pkg": "f7404c1692c9bb2ca7b912f48aca94ab36c87d2602ac3cdbfd8269a66e026c74",
+    "post_note_kit_rows": [
+      11,
+      11
+    ],
+    "room": [
+      0.26113009452819824,
+      -0.04380666837096214
+    ],
+    "stale_frames": 87552,
+    "stale_spans": 171,
+    "targets": {
+      "ARP": 0.0,
+      "DLMIX": 0.36250001192092896,
+      "DLON": 1.0,
+      "RVMIX": 0.5,
+      "RVON": 1.0
+    },
+    "timing_pass": false,
+    "wet_state_witness": true,
+    "xruns": 171
+  },
+  {
+    "all_parts_state_witness": true,
+    "bench_pkg": "cd416bc3265a6f7b4ee39cf02969300bfcfc98748be63592dc104bef63d82607",
+    "break_voice": {
+      "decoder_index": 4,
+      "length": 88200,
+      "on": 1,
+      "running": 1,
+      "samples": [
+        1139.0,
+        1129.0
+      ],
+      "source_position": 23888,
+      "st_trigs": 11,
+      "trigger_count": 11
+    },
+    "chicago": {
+      "control_updates": 1048,
+      "held": {
+        "60": 0,
+        "63": 1,
+        "66": 0
+      },
+      "raw_note": 63,
+      "sample_counter": 27150
+    },
+    "delay": [
+      0.04528594762086868,
+      0.24719727039337158
+    ],
+    "elf": "5ce0d72232d54332c1c2627ead49ab9ba7267ec254c721e2c66e90a8622e3c0e",
+    "factory": 518,
+    "fd": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+    "fits": {
+      "XIP free": 1552,
+      "app_ram": 97060,
+      "pool margin": 27124
+    },
+    "frames": 352941,
+    "gates": [
+      [
+        48,
+        1
+      ],
+      [
+        52,
+        1
+      ],
+      [
+        55,
+        1
+      ],
+      [
+        59,
+        1
+      ],
+      [
+        62,
+        1
+      ],
+      [
+        65,
+        1
+      ]
+    ],
+    "halves": 443,
+    "in_render": 1,
+    "kinds": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "late": 172,
+    "load_guard_terminal_le": {},
+    "name": "no adaptive 808 attenuation",
+    "nor": "3c06d081ed91a4f3f7d3a87cb4b48a989a3527991abb631b45e23ffe15e9269f",
+    "pcm_sha256": "2e2c2d7b458d27472929c495c1f52833495eda694b30880a9c10d342ec82421f",
+    "peak_us": 20784,
+    "pkg": "d69c8c65ba99edd5279d6daf06964f306615e2f9c8083b16d6beb7e868e39afc",
+    "post_note_kit_rows": [
+      11,
+      11
+    ],
+    "room": [
+      -0.1486491709947586,
+      0.19906337559223175
+    ],
+    "stale_frames": 87552,
+    "stale_spans": 171,
+    "targets": {
+      "ARP": 0.0,
+      "DLMIX": 0.36250001192092896,
+      "DLON": 1.0,
+      "RVMIX": 0.5,
+      "RVON": 1.0
+    },
+    "timing_pass": false,
+    "wet_state_witness": true,
+    "xruns": 172
+  }
+]

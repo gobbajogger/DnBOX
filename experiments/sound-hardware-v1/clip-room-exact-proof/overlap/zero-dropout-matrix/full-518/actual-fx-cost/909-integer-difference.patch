@@ -1,0 +1,16 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -1001,10 +1001,10 @@
+                 h1 = ima_decode(adpcm, dk++, &pred, &idx); \
+             } \
+             const int last = pos + 1 >= len; \
+-            const float a = (float)(last ? h1 : h0) * (1.0f / 32768.0f); \
+-            const float b = last ? 0.0f : (float)h1 * (1.0f / 32768.0f); \
++            const int a = last ? h1 : h0; \
++            const int b = last ? 0 : h1; \
+             const float fr = (float)frac * (1.0f / 4294967296.0f); \
+-            v = a + (b - a) * fr; \
++            v = ((float)a + (float)(b - a) * fr) * (1.0f / 32768.0f); \
+             const uint32_t f2 = frac + incf; \
+             pos += inc + (f2 < frac); \
+             frac = f2; \

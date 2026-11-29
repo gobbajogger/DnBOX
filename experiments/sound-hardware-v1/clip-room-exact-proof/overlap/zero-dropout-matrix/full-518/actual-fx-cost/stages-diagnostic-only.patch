@@ -1,0 +1,30 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1351,6 +1351,8 @@
+         /* phaser */
+         s1u_phaser_run(&s->ph, &L, &R, P(PHMIX), P(PHRATE), P(PHW), P(PHFB), s->sr);
+ #if !S1C_BUSFX
++        float mL=L, mR=R;
++        if (s->t[DLON] > 0.0f) {
+         /* ping-pong delay with tracking low-pass on its input */
+         float dL = L, dR = R;
+         if (P(FTYPE) == 0.0f) {
+@@ -1529,7 +1531,9 @@
+         }
+         float dm = P(DLMIX) * P(DLON);
+         if (dd > 1) { oL *= S1C_DL_WET; oRR *= S1C_DL_WET; }
+-        float mL = (1.0f - dm) * L + dm * oL, mR = (1.0f - dm) * R + dm * oRR;
++        mL = (1.0f - dm) * L + dm * oL; mR = (1.0f - dm) * R + dm * oRR;
++        }
++        if (s->t[RVON] > 0.0f) {
+         /* reverb: high-pass, pre-gain, input compressor, network, wet compressor */
+ #if S1C_FAST
+         if ((f & 7) == 0) {
+@@ -1600,6 +1604,7 @@
+         float rm = P(RVMIX) * P(RVON) * lfo10(s, P(LRVMIX));
+         L = ((1.0f - rm) * mL + rm * wl) * 2.0f * P(MVOL);
+         R = ((1.0f - rm) * mR + rm * wr) * 2.0f * P(MVOL);
++        } else { L = mL * 2.0f * P(MVOL); R = mR * 2.0f * P(MVOL); }
+ #else
+         /* device: delay and reverb are the shared bus; the part glue reads these send levels */
+         s->send_dly = P(DLMIX) * P(DLON);

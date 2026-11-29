@@ -1,0 +1,88 @@
+--- a/firmware/src/dsp/s1c/s1u.c
++++ b/firmware/src/dsp/s1c/s1u.c
+@@ -127,6 +127,29 @@
+     return x * st[3];
+ }
+ 
++#if DNBOX_S1_POST_TILE
++void s1u_comp_quad(float *x,unsigned n,float *st,const s1u_cc *k)
++{
++    float x0=x[0],ax=fabsf(x0);
++    float det=st[0],gr=st[1];
++    float a=det>ax?k->s4:k->s3;
++    det=det*a+(1.0f-a)*ax;
++    float over=det>0.f?6.02059991f*log2f(det)-k->thr:0.f;
++    over=over>0.f?over:0.f;
++    float gain=gr!=0.f?exp2f(0.166096405f*gr):1.f;
++    gr=k->s1*gr+k->s2*over;
++    x[0]=x0*gain;
++    for(unsigned i=1;i<n;++i){
++        float u=x[i],mag=fabsf(u);
++        float aa=det>mag?k->s4:k->s3;
++        det=det*aa+(1.0f-aa)*mag;
++        gr=k->s1*gr+k->s2*over;
++        x[i]=u*gain;
++    }
++    st[0]=det; st[1]=gr; st[2]=over; st[3]=gain;
++}
++#endif
++
+ /* ---- phaser ---- */
+ static float phaser_ch(float r[4][3], float *fb, float in, float lfo, float width, float fbk, float sr)
+ {
+--- a/firmware/src/dsp/s1c/s1u.h
++++ b/firmware/src/dsp/s1c/s1u.h
+@@ -28,6 +28,9 @@
+ typedef struct { float s1, s2, s3, s4, thr; } s1u_cc;
+ void s1u_comp_coef(s1u_cc *k, float ratio, float thr_db, float atk_s, float rel_s, float sr);
+ float s1u_comp(float *st /* [4] */, float x, const s1u_cc *k, int upd);
++#if DNBOX_S1_POST_TILE
++void s1u_comp_quad(float *,unsigned,float *,const s1u_cc *);
++#endif
+ 
+ /* ---- phaser: four notch allpasses with feedback, notch sweep 100..800 Hz, stereo LFO (sin/cos) ---- */
+ typedef struct { float ph, rec[2][4][3], out[2]; } s1u_phaser;
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1139,6 +1139,10 @@
+     s1u_lfo split_seed[2];
+ #endif
+ #endif
++#if DNBOX_S1_POST_TILE && S1C_FAST && S1C_CSM && S1C_NO_SEQ && S1C_EXT && !S1C_BUSFX && !S1C_NO_RVCOMP && WAP_L0
++#define POST_TILE_ACTIVE 1
++    float dry_l[4],dry_r[4],wet_l[4],wet_r[4],blend[4],mv[4],widen[4];
++#endif
+     for (f = 0; f < n; f++) {
+ #if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
+ #if DNBOX_S1_LAZY_PEER
+@@ -1594,6 +1598,30 @@
+           float g = s->rt_in > 1e-20f ? sqrtf(s->rt_out / s->rt_in * s->rt_hfin) * s->hr_norm * S1C_HFR_RG : 0.0f;
+           wl += g * bq_run(&s->hr, s->zrs[0], hfr_noise(s)); wr += g * bq_run(&s->hr, s->zrs[1], hfr_noise(s)); }
+ #endif
++#if POST_TILE_ACTIVE
++        unsigned z=f&3u;
++        dry_l[z]=mL; dry_r[z]=mR; wet_l[z]=wl; wet_r[z]=wr;
++        blend[z]=P(RVMIX)*P(RVON)*lfo10(s,P(LRVMIX));
++        mv[z]=P(MVOL); widen[z]=P(WIDEN);
++        if(z==3u || f+1u==n){
++            unsigned count=z+1u,base=f-z;
++            float cwg=P(CWG),cmg=P(CMG);
++            s1u_comp_quad(wet_l,count,s->cmp[2][0],&cw);
++            s1u_comp_quad(wet_r,count,s->cmp[2][1],&cw);
++            for(unsigned j=0;j<count;++j){
++                float rm=blend[j],wl=wet_l[j]*cwg,wr=wet_r[j]*cwg;
++                dry_l[j]=((1.f-rm)*dry_l[j]+rm*wl)*2.f*mv[j];
++                dry_r[j]=((1.f-rm)*dry_r[j]+rm*wr)*2.f*mv[j];
++            }
++            s1u_comp_quad(dry_l,count,s->cmp[0][0],&cm);
++            s1u_comp_quad(dry_r,count,s->cmp[0][1],&cm);
++            for(unsigned j=0;j<count;++j){
++                outl[base+j]=dry_l[j]*cmg;
++                outr[base+j]=s1u_widen_run(&s->wid,dry_r[j]*cmg,widen[j]);
++            }
++        }
++        continue;
++#endif
+ #if !S1C_NO_RVCOMP
+         wl = comp(s->cmp[2][0], wl, &cw) * P(CWG); wr = comp(s->cmp[2][1], wr, &cw) * P(CWG);
+ #endif

@@ -1,0 +1,71 @@
+--- a/firmware/src/dsp/drum808.c
++++ b/firmware/src/dsp/drum808.c
+@@ -446,6 +446,7 @@
+     v->quiet = 0;
+     v->coef_age = 0;
+     bp_set(&v->bt, v->f0, BD_Q);
++    v->coef_hz = 0.0f; /* invalidate after reset */
+ }
+ 
+ static void bd_trigger(d8_bd_t *v, float hz, float decay_k, float tone, float attack, float accent_v)
+@@ -469,6 +470,7 @@
+     v->active = 1;
+     v->quiet = 0;
+     v->coef_age = 0;
++    v->coef_hz = 0.0f; /* invalidate after triggering */
+ }
+ 
+ D8_TICK float bd_tick(d8_bd_t *v)
+@@ -488,7 +490,12 @@
+         float sigh = 1.0f + 0.16f * (v->sigh_env < 1.0f ? v->sigh_env : 1.0f);
+         float lift = 1.0f + 2.0f * v->atk_amt * v->atk_env;
+         v->coef_age = 16;
+-        bp_set(&v->bt, v->f0 * sigh * lift, BD_Q * lift);
++        const float hz = v->f0 * sigh * lift, q = BD_Q * lift;
++        if (hz != v->coef_hz || q != v->coef_q) {
++            bp_set(&v->bt, hz, q);
++            v->coef_hz = hz;
++            v->coef_q = q;
++        }
+     }
+     x = vplus * v->forward + v->loop_g * opamp_clip(v->fb, 12.0f, 1.0f / 12.0f);
+     y = bp_run(&v->bt, x);
+@@ -605,6 +612,7 @@
+     v->strike_lp_c = mode == 0 ? D8_TOM_STRIKE_LPC : c2f;
+     v->fwd = mode == 0 ? d8_pow(120.0f / v->f0, 0.224f) * 9.2f : d8_pow(120.0f / v->f0, 0.90f) * 6.7f;
+     v->coef_age = 0;
++    v->coef_hz = 0.0f; /* next exact boundary refreshes coefficients */
+     v->active = 1;
+     v->quiet = 0;
+ }
+@@ -630,7 +638,11 @@
+         v->pitch_env = 0.0f;
+     if (D8_UNLIKELY(--v->coef_age <= 0)) {
+         v->coef_age = 16;
+-        bp_set(&v->bt, v->f0 * (1.0f + (v->mode == 0 ? 0.085f : 0.03f) * v->pitch_env), TOM_Q);
++        const float hz = v->f0 * (1.0f + (v->mode == 0 ? 0.085f : 0.03f) * v->pitch_env);
++        if (hz != v->coef_hz) {
++            bp_set(&v->bt, hz, TOM_Q);
++            v->coef_hz = hz;
++        }
+     }
+     x = strike + skin + v->loop_g * opamp_clip(v->fb, 12.0f, 1.0f / 12.0f);
+     y = bp_run(&v->bt, x);
+--- a/firmware/src/dsp/drum808.h
++++ b/firmware/src/dsp/drum808.h
+@@ -64,6 +64,7 @@
+     d8_bp_t bt;
+     int32_t gate, coef_age, quiet;
+     uint8_t active;
++    float coef_hz, coef_q; /* Last exact Bridged-T key. */
+ } d8_bd_t;
+ 
+ typedef struct {
+@@ -82,6 +83,7 @@
+     d8_rng_t rng;
+     int32_t gate, coef_age, quiet;
+     uint8_t active, mode;
++    float coef_hz; /* Q is fixed for this voice. */
+ } d8_tom_t;
+ 
+ typedef struct {

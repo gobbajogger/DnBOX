@@ -1,0 +1,28 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -2720,6 +2720,25 @@
+             active = 0;
+             drum808_pan_settle(&d808);
+         }
++#if DNBOX_LOCAL_808_PIPE
++        /* Only render private Chicago B while the local 808 is waiting for
++         * peer 909's ordered mix. B's scratch is released before A can claim
++         * it for worker state; B's output, not its scratch, stays live.
++         * No transport/ARP/expiry work may move across the mixer barrier. */
++        if (!core && !eng_808_split && n >= 64u && eng_stage == 0u &&
++            (eng_c1_mask & ~(1u << JB_BRK)) == (1u << JB_909) &&
++            original_runtime_s1_early_ok(&original_bass[0]) &&
++            original_bass[1].kind == ORIGINAL_SOUND_CHICAGO && !original_bass[1].stale_timers &&
++#if X0X_ARP_ENGINE
++            !original_bass[1].arp.seq.sequencerLastNotesCount &&
++#endif
++            original_runtime_active(&original_bass[1])) {
++            uint32_t b0 = plat_ticks24();
++            eng_early_b = (int8_t)bass_render_job(1, 0, n, eng_bass_buf[2], eng_bass_buf[3]);
++            eng_early_b_cost = plat_ticks24() - b0;
++            tk += eng_early_b_cost;
++        }
++#endif
+         w0 = plat_ticks24();
+         if (stage_wait(1, core))
+             return 0;
