@@ -338,12 +338,25 @@ def chicago_factory_col():
     return flag
 
 
+def factory_in_fittab():
+    return BOARD == "smk37" and MODEL in ("elite", "pro") and S1C == "1" and chicago_factory_col() == "1"
+
+
+def factory_payload():
+    import fittab_factory
+    return fittab_factory.expected_payload(SRC / "experiments/original_synth")
+
+
 def _generate_locked():
     """Body of generate(), called with GEN/.generate.lock held."""
     if chicago_factory_col() == "1":
         import gen_chicago_factory_col
         gen_chicago_factory_col.generate(SRC / "experiments/original_synth/chicago_program_private.h",
                                         GEN / "original_chicago_factory_col.inc")
+
+    if factory_in_fittab():
+        import fittab_factory
+        fittab_factory.write_declarations(GEN)
 
     if miami_n513_boot() == "1":
         import gen_miami_n513
@@ -557,6 +570,8 @@ def app_compile_commands(flags, original_synth, wobble):
             if SUPERJ6_FACTORY == "1" and Path(u).stem in {"dnbx_core", "juno6"}:
                 uf = ["-Oz" if flag == "-Os" else flag for flag in uf]
                 uf = [*uf, "-DDNBX_DIAGNOSTIC_COUNTERS=0"]
+            if factory_in_fittab() and Path(u).stem in {"chicago_program", "miami_program"}:
+                uf = [*uf, "-include", GEN / (Path(u).stem + "_placement.h")]
             units.append(("cc", *uf, "-c", Path(u), "-o", o))
             objs.append(o)
     if chance_probe == "1":
@@ -684,6 +699,21 @@ def build_app():
                                ("common/bin/objdump", "-d", "-j", ".ram_text", elf))
     (OUT / "x0x.dis").write_text(dis)
 
+    if factory_in_fittab():
+        import fittab_factory
+        expected_address = 0x020FA590
+        for name, ctype, count in fittab_factory.ARRAYS:
+            width = {"uint8_t": 1, "uint16_t": 2, "uint32_t": 4}[ctype]
+            entry = re.search(r"^([0-9a-f]+) .*\s\.fittab_const\s+([0-9a-f]+)\s+" + name + r"$", syms, re.M)
+            if not entry or int(entry[1], 16) != expected_address or int(entry[2], 16) != width * count:
+                raise SystemExit("FITTAB factory symbol placement differs: " + name)
+            expected_address += width * count
+        target = OUT / "fittab-const.bin"
+        target.unlink(missing_ok=True)
+        tc("common/bin/objcopy", "-O", "binary", "-j", ".fittab_const", elf, target)
+        if target.read_bytes() != factory_payload():
+            raise SystemExit("linked FITTAB factory arrays do not match original bytes")
+
     def symv(name):
         return int(re.search(r"^([0-9a-f]+) .*\s" + name + r"$", syms, re.M).group(1), 16)
     img = bytearray((OUT / "text.bin").read_bytes())
@@ -757,7 +787,7 @@ FITTAB_BYTES = 1388                             # 694 programs x 2 B
 FITTAB_BLOB = FW / "src" / "app" / "fittab_blob.bin"
 
 
-def fittab_image():
+def fittab_image(payload=None):
     """the 4 KiB FITTAB region the loader writes (16 B header + 1,388 B blob, 0xFF tail). SMK only."""
     import zlib
     raw = FITTAB_BLOB.read_bytes()
@@ -765,10 +795,14 @@ def fittab_image():
         raise SystemExit(f"FITTAB blob is {len(raw)} B, expected {FITTAB_BYTES} B (694 programs x 2)")
     crc = zlib.crc32(raw) & 0xFFFFFFFF
     img = struct.pack("<IIII", FITTAB_MAGIC, len(raw), crc, crc) + raw
-    return img + b"\xff" * (FITTAB_HI - FITTAB_LO - len(img))
+    region = img + b"\xff" * (FITTAB_HI - FITTAB_LO - len(img))
+    if payload is not None:
+        import fittab_factory
+        return fittab_factory.extend(region, payload)
+    return region
 
 
-def fittab_problems(region):
+def fittab_problems(region, payload=None):
     """what is wrong with a FITTAB region image (16 B header + 1,388 B blob, 0xFF tail)"""
     import zlib
     errors = []
@@ -781,6 +815,10 @@ def fittab_problems(region):
         errors.append(f"FITTAB blob {n} B, expected {FITTAB_BYTES}")
     elif zlib.crc32(region[16:16 + n]) != crc or crc != ident:
         errors.append(f"FITTAB CRC {zlib.crc32(region[16:16 + n]):#x}, header {crc:#x} / build id {ident:#x}")
+    elif payload is not None:
+        import fittab_factory
+        if not fittab_factory.matches(region, payload):
+            errors.append("FITTAB factory section does not match expected payload")
     elif any(b != 0xFF for b in region[16 + n:]):
         errors.append("FITTAB tail after the blob is not erased")
     return errors
@@ -792,15 +830,17 @@ def write_fittab_id():
     if BOARD != "smk37":
         (GEN / "fittab_id.h").write_text("/* FITTAB is an SMK-37 region; this board has none */\n")
         return
-    img = fittab_image()
-    errs = fittab_problems(img)
+    payload = factory_payload() if factory_in_fittab() else None
+    img = fittab_image(payload)
+    errs = fittab_problems(img, payload)
     if errs:
         raise SystemExit("build: " + "; ".join(errs))
     n, crc = struct.unpack_from("<I", img, 4)[0], struct.unpack_from("<I", img, 8)[0]
     (GEN / "fittab_id.h").write_text(
         "/* generated by tools/build.py write_fittab_id from firmware/src/app/fittab_blob.bin */\n"
         f"#define FITTAB_LEN {n}u\n"
-        f"#define FITTAB_CRC32 0x{crc:08X}u\n")
+        f"#define FITTAB_CRC32 0x{crc:08X}u\n" +
+        (f"#define FITTAB_FACTORY_CRC 0x{struct.unpack_from('<I', img, 0x588)[0]:08X}u\n" if payload is not None else ""))
 
 
 FDATA_TYPE = 103                                # the package's fdata.bin UFW entry (loader/ldr_core.c LDR_FD_TYPE)
@@ -1112,12 +1152,14 @@ def main():
         n = struct.unpack_from("<I", xdata, 4)[0]
         print(f"XDATA: {16 + n} B of {XDATA_HI - XDATA_LO} (flash {XDATA_LO:#x}), {XDATA_HI - XDATA_LO - 16 - n} B spare")
         (OUT / "xdata.img").write_bytes(xdata)
-    fittab = fittab_image() if BOARD == "smk37" else None
+    payload = (OUT / "fittab-const.bin").read_bytes() if factory_in_fittab() else None
+    fittab = fittab_image(payload) if BOARD == "smk37" else None
     if fittab is not None:
-        errors += fittab_problems(fittab)
+        errors += fittab_problems(fittab, payload)
         n = struct.unpack_from("<I", fittab, 4)[0]
-        print(f"FITTAB: {16 + n} B of {FITTAB_HI - FITTAB_LO} (flash {FITTAB_LO:#x}), "
-              f"{FITTAB_HI - FITTAB_LO - 16 - n} B spare")
+        used = 0x590 + len(payload) if payload is not None else 16 + n
+        print(f"FITTAB: {used} B of {FITTAB_HI - FITTAB_LO} (flash {FITTAB_LO:#x}), "
+              f"{FITTAB_HI - FITTAB_LO - used} B spare")
         (OUT / "fittab.img").write_bytes(fittab)
     fdata = fdata_image()
     if fdata is not None:
@@ -1131,6 +1173,11 @@ def main():
         raise SystemExit("build: checks failed")
     pkg = fm1pkg_make.ufw(fm1pkg_make.flash_image(img, fm1pkg_make.KEY), ota, PRODUCT, xdata=xdata, fittab=fittab,
                           fdata=fdata)
+    if payload is not None:
+        import fm1_install
+        logical = fm1_install.logical_image(pkg)
+        if fm1_install.package_damage(logical) is not None or fm1_install.package_fittab(logical) != fittab:
+            raise SystemExit("full FWSC failed FITTAB readback")
     (pkg_dir / name).write_bytes(pkg)
     print(f"app      {OUT / 'x0x.bin'}  {len(img)} B")
     print(f"loader   {LDR / 'ota.bin'}  {len(ota)} B")

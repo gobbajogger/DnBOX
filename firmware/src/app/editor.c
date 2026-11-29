@@ -950,9 +950,13 @@ static void ED_COLD ed_handle(const uint8_t *f, uint32_t n)
                                                        * region's 16 B header as read now, each byte 2 x 7 bits, low
                                                        * first: the installers compare it with the package (read back) */
         const uint8_t *h = (const uint8_t *)FL_XIP(FL_FITTAB_LO);
-        const uint8_t *blob = fittab_blob(h, FL_FITTAB_HI - FL_FITTAB_LO, FITTAB_LEN, FITTAB_CRC32);
         uint32_t k;
-        ed_b(blob ? 1 : 0);
+#ifdef FITTAB_FACTORY_CRC
+        ed_b(fittab_factory_valid(h, FL_FITTAB_HI - FL_FITTAB_LO));
+        if (na == 1 && a[0] == 1) h += FITTAB_FACTORY_HEADER;
+#else
+        ed_b(fittab_blob(h, FL_FITTAB_HI - FL_FITTAB_LO, FITTAB_LEN, FITTAB_CRC32) != 0);
+#endif
         for (k = 0; k < FITTAB_HDR; k++) {
             ed_b(h[k]);
             ed_b(h[k] >> 7);

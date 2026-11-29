@@ -65,8 +65,10 @@ class Image(unittest.TestCase):
         imgs = sorted((ROOT / "build").glob("smk37*/fittab.img"))
         for p in imgs:
             with self.subTest(img=str(p.relative_to(ROOT))):
-                self.assertEqual(build.fittab_problems(p.read_bytes()), [])
-                self.assertEqual(p.read_bytes(), img)
+                installed = p.read_bytes()
+                payload = build.factory_payload() if installed[0x580:0x584] == b"FTR1" else None
+                self.assertEqual(build.fittab_problems(installed, payload), [])
+                self.assertEqual(installed, build.fittab_image(payload))
 
 
 class Package(unittest.TestCase):

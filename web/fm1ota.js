@@ -56,10 +56,20 @@ export async function xdataReadback(link, xdata, ms = 2000, tries = 2) {
 // (tools/fm1_install.py fittab_readback does the same).
 const ED_FITTAB = 51;
 export async function fittabReadback(link, fittab, ms = 2000, tries = 2) {
+  const legacy = await fittabHeader(link, fittab, 0, ms, tries);
+  if (fittab.slice(1404).some(byte => byte !== 0xff)) {
+    if (String.fromCharCode(...fittab.slice(0x580, 0x584)) !== "FTR1")
+      throw fail("fittab", "unrecognized factory table extension");
+    await fittabHeader(link, fittab, 0x580, ms, tries);
+  }
+  return legacy;
+}
+
+async function fittabHeader(link, fittab, offset, ms, tries) {
   let r = null;
   for (let t = 0; t < tries && !r; t++) {
     if (link.drain) link.drain();
-    if (!link.send([...ED_HDR, ED_FITTAB, 0xF7])) throw fail("fittab", "the USB connection was lost before the fit table read back");
+    if (!link.send([...ED_HDR, ED_FITTAB, ...(offset ? [1] : []), 0xF7])) throw fail("fittab", "the USB connection was lost before the fit table read back");
     const end = Date.now() + ms;
     while (Date.now() < end) {
       const p = await link.read(end - Date.now());
@@ -74,7 +84,7 @@ export async function fittabReadback(link, fittab, ms = 2000, tries = 2) {
   if (r.length !== 33) throw fail("fittab", `malformed fit table reply (${r.length} B): install again`);
   const hdr = [];
   for (let i = 0; i < 16; i++) hdr.push((r[1 + 2 * i] | (r[2 + 2 * i] << 7)) & 0xFF);
-  if (r[0] !== 1 || hdr.some((v, i) => v !== fittab[i]))
+  if (r[0] !== 1 || hdr.some((v, i) => v !== fittab[offset + i]))
     throw fail("fittab", "installed, but the fit table did not read back as the package's: install again");
   return hdr;
 }

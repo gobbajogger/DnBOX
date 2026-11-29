@@ -985,9 +985,9 @@ static volatile uint8_t worker_quarantined;
 static struct {
     float factors[16][8];
     uint8_t mask[16];
-    volatile uint32_t consumed;
-} phaser_job;
-_Static_assert(sizeof(phaser_job) == 532, "phaser coefficient workspace");
+} phaser_job __attribute__((section(".s1_phaser_data"), aligned(4)));
+static volatile uint32_t phaser_consumed __attribute__((section(".s1_phaser_ack"), aligned(4)));
+_Static_assert(sizeof(phaser_job) == 528 && sizeof(phaser_consumed) == 4, "phaser coefficient workspace");
 _Static_assert(sizeof(dry_prefix) == 8, "worker publication width");
 static struct {
     s1c seed, upper;
@@ -1170,7 +1170,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
                 voice_job.recovery[f] = prefix;
             } else {
                 if ((f & 7u) == 0) {
-                    while (f >= 16 && phaser_job.consumed < f - 8 && !worker_quarantined)
+                    while (f >= 16 && phaser_consumed < f - 8 && !worker_quarantined)
                         plat_cpu2_sync();
                     plat_cpu2_sync();
                     if (worker_quarantined) return;
@@ -1217,7 +1217,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
             }
             if ((f & 7u) == 7u || f + 1 == n) {
                 plat_cpu2_sync();
-                phaser_job.consumed = f + 1;
+                phaser_consumed = f + 1;
                 plat_cpu2_sync();
             }
         } else
@@ -1503,7 +1503,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         voice_job.seed = *s;
         voice_job.upper = *s;
         voice_job.ready = 0;
-        phaser_job.consumed = 0;
+        phaser_consumed = 0;
         plat_cpu2_sync();
         if (plat_cpu2_run(produce_voices, n)) {
             render_lane(s, outl, outr, n, S1_EFFECTS);

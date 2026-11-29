@@ -15,7 +15,7 @@ cat > "$work/candidate.c" <<SRC
 #include "$candidate/firmware/src/$unit/s1c.c"
 #if S1C_VOICE_WORKER
 unsigned test_ready(void){return voice_job.ready;}
-unsigned test_consumed(void){return phaser_job.consumed;}
+unsigned test_consumed(void){return phaser_consumed;}
 void test_ring(void *dst){
     memcpy(dst,phaser_job.factors,sizeof phaser_job.factors);
     memcpy((char *)dst+sizeof phaser_job.factors,phaser_job.mask,sizeof phaser_job.mask);

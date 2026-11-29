@@ -46,6 +46,26 @@ static const uint8_t *fittab_blob(const uint8_t *p, uint32_t room, uint32_t want
     return p + FITTAB_HDR;
 }
 
+#ifdef FITTAB_FACTORY_CRC
+#define FITTAB_FACTORY_HEADER 0x580u
+#define FITTAB_FACTORY_MAGIC  0x31525446u
+#define FITTAB_FACTORY_BYTES  2441u
+
+/* Startup and post-install readback must both see this build's exact cold tables. */
+static int fittab_factory_valid(const uint8_t *region, uint32_t room)
+{
+    if (!fittab_blob(region, room, FITTAB_LEN, FITTAB_CRC32) ||
+        room < FITTAB_FACTORY_HEADER + FITTAB_HDR + FITTAB_FACTORY_BYTES)
+        return 0;
+    const uint8_t *h = region + FITTAB_FACTORY_HEADER;
+    return fittab_rd32(h) == FITTAB_FACTORY_MAGIC &&
+           fittab_rd32(h + 4) == FITTAB_FACTORY_BYTES &&
+           fittab_rd32(h + 8) == FITTAB_FACTORY_CRC &&
+           fittab_rd32(h + 12) == FITTAB_FACTORY_CRC &&
+           x0x_crc32(h + FITTAB_HDR, FITTAB_FACTORY_BYTES) == FITTAB_FACTORY_CRC;
+}
+#endif
+
 #if defined(FITTAB_LEN) && defined(FL_XIP) && BOARD_SMK37
 /* Live region after fl_plain_window_init: the installed table, or NULL (absent). */
 static const uint8_t *fittab_load(void)

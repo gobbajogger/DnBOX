@@ -337,17 +337,25 @@ def xdata_readback(link, xdata, timeout=2.0):
 def fittab_readback(link, fittab, timeout=2.0):
     """after the reboot: the running firmware reads its FITTAB region back. Raises InstallError unless it
     reports the region present and the header there is the package's (magic, length, CRC-32, build id)."""
-    try:
-        r = EditorLink(link).req(ED_FITTAB, [], timeout)
-    except TimeoutError as e:
-        raise InstallError("fittab", "written, but the firmware did not report its fit table: reinstall") from e
-    if len(r) != 33:
-        raise InstallError("fittab", f"malformed fit table reply ({len(r)} B): reinstall")
-    hdr = bytes((r[1 + 2 * i] | (r[2 + 2 * i] << 7)) & 0xFF for i in range(16))
-    if hdr != bytes(fittab[:16]) or r[0] != 1:
-        raise InstallError("fittab", f"the fit table reads back {hdr.hex()} (present: {r[0]}), "
-                                    f"expected {bytes(fittab[:16]).hex()}: reinstall")
-    return hdr
+    def check(args, offset):
+        try:
+            r = EditorLink(link).req(ED_FITTAB, args, timeout)
+        except TimeoutError as e:
+            raise InstallError("fittab", "written, but the firmware did not report its fit table: reinstall") from e
+        if len(r) != 33:
+            raise InstallError("fittab", f"malformed fit table reply ({len(r)} B): reinstall")
+        hdr = bytes((r[1 + 2 * i] | (r[2 + 2 * i] << 7)) & 0xFF for i in range(16))
+        if hdr != bytes(fittab[offset:offset + 16]) or r[0] != 1:
+            raise InstallError("fittab", f"the fit table reads back {hdr.hex()} (present: {r[0]}), "
+                                        f"expected {bytes(fittab[offset:offset + 16]).hex()}: reinstall")
+        return hdr
+
+    legacy = check([], 0)
+    if any(b != 0xff for b in fittab[1404:]):
+        if fittab[0x580:0x584] != b'FTR1':
+            raise InstallError("fittab", "unrecognized factory table extension")
+        check([1], 0x580)
+    return legacy
 
 
 def fdata_readback(link, fdata, timeout=2.0):

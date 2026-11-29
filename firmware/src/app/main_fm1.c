@@ -2371,7 +2371,7 @@ static void draw_safe_mode(void)
     char b[24];
     lcd_fill(0, 0, 240, 240, C_BLACK);
     draw_text_box(0, 18, 240, &FONT_B, "DnBOX SAFE MODE", C_HI, 1);
-    draw_text_box(0, 52, 240, &FONT_S, "STARTUP CRASHES: 2", C_WHITE, 1);
+    draw_text_box(0, 52, 240, &FONT_S, safe_mode == 2 ? "FACTORY DATA INVALID" : "STARTUP CRASHES: 2", C_WHITE, 1);
     draw_text_box(0, 102, 240, &FONT_S, "AUDIO: OFF    USB: ON", C_WHITE, 1);
     draw_text_box(0, 142, 240, &FONT_S, "WEB INSTALLER: REINSTALL", C_WHITE, 1);
     draw_text_box(0, 172, 240, &FONT_S, "PLAY: RETRY", C_HI, 1);
@@ -2469,6 +2469,10 @@ static void fm1_main(void)
         memset(&x0x_dbg, 0, sizeof x0x_dbg);
         x0x_dbg.magic = DBG_MAGIC;
     }
+#ifdef FITTAB_FACTORY_CRC
+    if (!flash_ok || !fittab_factory_valid((const uint8_t *)FL_XIP(FL_FITTAB_LO), FL_FITTAB_HI - FL_FITTAB_LO))
+        safe_mode = 2;
+#endif
     if (safe_mode)
         safe_main();                                /* never returns */
     if (fm1_crash.magic == FM1_CRASH_MAGIC && fm1_crash.count != x0x_dbg.crash_seen) {

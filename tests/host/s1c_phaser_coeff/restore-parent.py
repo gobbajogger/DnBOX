@@ -11,6 +11,8 @@ manifest = json.loads((archive / "firmware-sha256.json").read_text())
 expected = manifest["files"]
 sources = ("s1c.c", "s1u.h", "s1u_phaser.inc")
 overlays = {"firmware/src/dsp/s1c/" + name for name in sources}
+overlays.update({"firmware/app.ld", "firmware/src/app/fittab.h", "firmware/src/app/editor.c",
+                 "firmware/src/app/main_fm1.c"})
 assert len(expected) == 311 and manifest["provenance"] == "cf8e717e78b0ba71352c02f6abc04fe1ea6c5dd9"
 
 def hashes():

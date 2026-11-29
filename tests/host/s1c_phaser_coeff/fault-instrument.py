@@ -4,7 +4,7 @@ import sys
 
 wrapper, engine, output = map(Path, sys.argv[1:])
 text = engine.read_text()
-wait = """while (f >= 16 && phaser_job.consumed < f - 8 && !worker_quarantined)
+wait = """while (f >= 16 && phaser_consumed < f - 8 && !worker_quarantined)
                         plat_cpu2_sync();"""
 store = """phaser_job.mask[slot] = s1u_phaser_factors(phaser_job.factors[slot], &s->ph.ph,
                                                               P(PHRATE), s->sr);"""

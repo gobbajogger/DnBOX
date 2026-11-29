@@ -28,6 +28,7 @@ MEMORY
     XPOOL  (rw)  : ORIGIN = 0x01C75200, LENGTH = 0x2400
     NOINIT (rw)  : ORIGIN = 0x01C7C000, LENGTH = 0x400
     BLERAM (rw)  : ORIGIN = 0x01C7C400, LENGTH = 0x1000
+    FTCONST (r)  : ORIGIN = 0x020FA590, LENGTH = 0xA70
     XDATA  (r)   : ORIGIN = 0x020A9000, LENGTH = 0x2000
 }
 SECTIONS
@@ -49,7 +50,16 @@ SECTIONS
     .data : { . = ALIGN(4); _data_start = .; KEEP(*(.bss.fm1_c1_mb)) *(.data*) *(.sdata*) . = ALIGN(4); _data_end = .; } > RAM AT > XIP
     _data_load = LOADADDR(.data);
     .c1stack (NOLOAD) : { *(.bss.c1stack) } > C1STK
-    .bss (NOLOAD) : { _bss_start = .; *(.bss*) *(.sbss*) *(COMMON) . = ALIGN(4); *(.app_bss_slack*) . = ALIGN(4); _bss_end = .; } > RAM
+    .bss (NOLOAD) : { _bss_start = .; *(.bss*) *(.sbss*) *(COMMON) . = ALIGN(4); *(.app_bss_slack*) . = ALIGN(4);
+        _s1_ack_start = .; *(.s1_phaser_ack) _s1_ack_end = .;
+        . = _s1_ack_end != _s1_ack_start ? ALIGN(64) : .;
+        _s1_data_start = .; *(.s1_phaser_data) _s1_data_end = .;
+        . = ALIGN(4); _bss_end = .; } > RAM
+    ASSERT((_s1_ack_end == _s1_ack_start && _s1_data_end == _s1_data_start) ||
+           (_s1_ack_end - _s1_ack_start == 4 && _s1_data_end - _s1_data_start == 528 &&
+            (_s1_data_start & 63) == 0 && (_s1_ack_start >> 6) < (_s1_data_start >> 6)),
+           "phaser workspace size or cache-line separation")
+    ASSERT(_bss_end <= ORIGIN(RAM) + LENGTH(RAM), "ordinary RAM exhausted")
     .pool (NOLOAD) : { _pool_start = .; *(.pool*) . = ALIGN(4); _pool_end = .; } > POOL
     .xpool (NOLOAD) : { _xpool_start = .; *(.xpool*) . = ALIGN(4); _xpool_end = .; } > XPOOL
     .noinit (NOLOAD) : { *(.noinit*) } > NOINIT
@@ -63,5 +73,13 @@ SECTIONS
     _guard1 = 0x01C7A000; _sstack_lo = 0x01C7A100; _sstack_top = 0x01C7C000;
     .xdata : { _xdata_start = .; KEEP(*(.xdata.0hdr)) KEEP(*(.xdata.font)) _xdata_end = .; } > XDATA
     ASSERT(_xdata_start == 0x020A9000, "XDATA must start at flash 0xAD000 (fm1_flash_map.h FL_XDATA_LO)")
+    .fittab_const : {
+        KEEP(*(.fittab_const.chi_factory_cols))
+        KEEP(*(.fittab_const.chi_factory_grid))
+        KEEP(*(.fittab_const.chi_factory_raw))
+        KEEP(*(.fittab_const.chi_factory_codes))
+        KEEP(*(.fittab_const.compact_miami_factory_codes))
+    } > FTCONST
+    ASSERT(SIZEOF(.fittab_const) == 0 || SIZEOF(.fittab_const) == 2441, "FITTAB factory layout size")
     /DISCARD/ : { *(.comment) *(.note*) }
 }
