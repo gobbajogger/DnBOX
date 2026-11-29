@@ -1,0 +1,74 @@
+--- a/firmware/src/dsp/master.c
++++ b/firmware/src/dsp/master.c
+@@ -362,9 +362,71 @@
+     return 1;
+ }
+ 
++/* Hot route with active linked compressor/PUMP and look-ahead, a settled
++ * MASTER volume, and DJF off. Keep only the ring cursor and compressor
++ * scalars local; preserve coefficient values, exact x+x operations, and
++ * each compressor/limiter update in sequential sample order. */
++static __attribute__((noinline)) void master_direct_comp_limit(master_t *m, float *xl, float *xr,
++                                                               int n, float vc)
++{
++    float a_det=m->a_det, det_in=1.0f-a_det,
++          a_att=m->a_att, att_in=1.0f-a_att,
++          a_rel=m->a_rel, rel_in=1.0f-a_rel,
++          a_pump=m->a_pump, pump_in=1.0f-a_pump;
++    float ms=m->ms, gr=m->gr, want=m->want, p=m->pump, tgt=m->pump_tgt;
++    float makeup=m->makeup, gl=m->g_lin, gs=m->g_step, mix=m->mix;
++    float max=0.0f;
++    int cr=m->cr, pos=m->la_pos;
++    for(int i=0;i<n;i++){
++        float l=xl[i], r=xr[i];
++        ms=fm_flush(a_det*ms+0.5f*(det_in*l*l + det_in*r*r));
++        if (!cr) {
++            float lv=2.0f*ms;
++            want=(lv>1e-12f && m->slope>0.0f) ? gr_of(m,3.0103f*fm_log2f(lv)) : 0.0f;
++        }
++        gr=want>gr ? a_att*gr+att_in*want : a_rel*gr+rel_in*want;
++        if (tgt>p) {
++            p=a_pump*p+pump_in*tgt;
++            if (tgt-p<0.05f) tgt=0.0f;
++        } else {
++            p=fm_flush(a_rel*p);
++        }
++        float total=gr+p;
++        if(total>max) max=total;
++        if(!cr) {
++            gs=(makeup*fm_db2lin(-total)-gl)*(1.0f/MST_CR);
++            cr=MST_CR;
++        }
++        --cr;
++        gl+=gs;
++        float wet=l*gl;
++        l=l+(wet-l)*mix;
++        wet=r*gl;
++        r=r+(wet-r)*mix;
++        l*=vc;
++        r*=vc;
++        limit_env(m,fm_maxf(fm_fabsf(l),fm_fabsf(r)));
++        float dl=m->la[pos], dr=m->la_r[pos];
++        m->la[pos]=l;
++        m->la_r[pos]=r;
++        pos=(pos+1)&(MST_LA-1);
++        xl[i]=soft_ceiling(dl*m->gain);
++        xr[i]=soft_ceiling(dr*m->gain);
++    }
++    m->ms=ms; m->gr=gr; m->want=want; m->pump=p; m->pump_tgt=tgt;
++    m->g_lin=gl; m->g_step=gs; m->cr=cr; m->la_pos=pos;
++    m->vol_cur=vc;
++    m->gr_view=max>m->gr_view ? max : m->gr_view*0.93f;
++}
++
+ void master_process_st(master_t *m, float *xl, float *xr, int n, float volume)
+ {
+     if (master_settled_zero(m, xl, xr, n, volume)) return;
++    if(n>=16 && m->comp_on && !m->pot[MST_MODE] && m->pot[MST_LIMIT] &&
++       m->vol_cur==volume) {
++        master_direct_comp_limit(m,xl,xr,n,volume);
++        return;
++    }
+     int i, mode = m->pot[MST_MODE], comp_on = m->comp_on, limit = m->pot[MST_LIMIT];
+     float k = m->k, grmax = 0.0f, vc = m->vol_cur < 0.0f ? volume : m->vol_cur;
+     float det_in = 0.0f, att_in = 0.0f, rel_in = 0.0f, pump_in = 0.0f;

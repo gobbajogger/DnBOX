@@ -1,0 +1,206 @@
+--- a/firmware/src/dsp/fxbus.c
++++ b/firmware/src/dsp/fxbus.c
+@@ -246,7 +246,69 @@
+ /* ===================================================================== */
+ /* Reverb (er99_verb_tick), adds its return into out                      */
+ /* ===================================================================== */
+-static void fx_reverb(fxbus_t *f, const float *in, float *out, float *out_r, int n)
++#if DNBOX_PARALLEL_RV_TAIL
++#include "../app/plat.h"
++/* All right allpass lines are longer than the 256-frame callback. A worker
++ * reads original cells once and publishes replacement cells into dead
++ * mixer scratch, so a partial/faulted worker cannot mutate the live line. */
++_Static_assert(256u<=457u, "right allpass journal must not revisit a cell");
++static struct {
++    const fxbus_t *fx;
++    float *right, *terms, *changes[2];
++    unsigned n;
++    float level;
++    volatile unsigned ready;
++} rv_tail;
++static void rv_tail_publish(unsigned ready)
++{
++    plat_cpu2_sync();
++    rv_tail.ready=ready;
++    plat_cpu2_sync();
++}
++static float rv_right_shadow(const float *ab, uint32_t *p, uint32_t len,
++                            float y, float *change)
++{
++    float b=ab[*p];
++    *change=y+b*0.5f;
++    *p=*p+1u>=len?0u:*p+1u;
++    return b-y*0.5f;
++}
++static void rv_tail_worker(uint32_t unused)
++{
++    (void)unused;
++    const fxbus_t *f=rv_tail.fx;
++    uint32_t a=(uint32_t)f->aposr[0], b=(uint32_t)f->aposr[1];
++    unsigned i=0;
++    while(i<rv_tail.n) {
++        plat_cpu2_sync();
++        const unsigned ready=rv_tail.ready;
++        while(i<ready) {
++            float y=rv_right_shadow(f->apr,&a,fx_alr[0],rv_tail.terms[i],&rv_tail.changes[0][i]);
++            y=rv_right_shadow(f->apr+fx_alr[0],&b,fx_alr[1],y,&rv_tail.changes[1][i]);
++            rv_tail.right[i]+=y*rv_tail.level;
++            ++i;
++        }
++    }
++}
++static void rv_tail_commit(fxbus_t *f, unsigned n)
++{
++    for(unsigned z=0; z<2; ++z) {
++        unsigned pos=(unsigned)f->aposr[z], len=fx_alr[z];
++        unsigned first=len-pos;
++        float *line=f->apr+(z?fx_alr[0]:0u);
++        if(first>n) first=n;
++        __builtin_memcpy(line+pos,rv_tail.changes[z],first*sizeof(float));
++        if(first<n) __builtin_memcpy(line,rv_tail.changes[z]+first,(n-first)*sizeof(float));
++        pos+=n;
++        f->aposr[z]=(int32_t)(pos>=len?pos-len:pos);
++    }
++}
++#endif
++static void fx_reverb(fxbus_t *f, const float *in, float *out, float *out_r, int n
++#if DNBOX_PARALLEL_RV_TAIL
++                      , float *terms
++#endif
++                     )
+ {
+     if (f->rv_quiet >= FX_RV_QUIET) {
+         int any = 0;
+@@ -258,6 +320,9 @@
+     const float damp = f->rv_damp;
+     const float fb = f->rv_decay;
+     const float lvl = f->muted & 1u ? 0.0f : f->rv_level;
++#if DNBOX_PARALLEL_RV_TAIL
++    if (terms) rv_tail.level=lvl;
++#endif
+     int16_t *cb[4];
+     cb[0] = f->comb;
+     cb[1] = cb[0] + fx_cl[0];
+@@ -279,6 +344,12 @@
+         y = rv_ap(ab0, &f->apos[0], fx_al[0], y);
+         y = rv_ap(ab1, &f->apos[1], fx_al[1], y);
+         out[i] += y * lvl;
++#if DNBOX_PARALLEL_RV_TAIL
++        if (terms) {
++            terms[i]=acc_r*0.25f;
++            if ((i&15)==15 || i+1==n) rv_tail_publish((unsigned)(i+1));
++        } else
++#endif
+         if (out_r) {                        /* the right: the combs, alternate signs, its own allpasses */
+             float yr = acc_r * 0.25f;
+             yr = rv_ap(ar0, &f->aposr[0], fx_alr[0], yr);
+@@ -290,6 +361,10 @@
+     f->rv_quiet = quiet;
+ }
+ 
++#if DNBOX_PARALLEL_RV_TAIL
++#define fx_reverb(f,in,out,out_r,n) fx_reverb(f,in,out,out_r,n,0)
++#endif
++
+ /* ===================================================================== */
+ /* Delay (er99_dly_tick), adds its return into out                        */
+ /* ===================================================================== */
+@@ -496,15 +571,8 @@
+ 
+ /* X0X stereo: 9W9's chain on L and R. The distortion runs on each side; the glue compressor reads
+  * the louder side and moves both together, so the image holds */
+-void fxbus_process_st(fxbus_t *f, const float *dry_l, const float *dry_r, const float *rev, const float *dly,
+-                      float *out_l, float *out_r, int n)
++static inline void fx_st_post(fxbus_t *f,float *out_l,float *out_r,int n)
+ {
+-    if (n > 256)
+-        n = 256;
+-    __builtin_memcpy(out_l, dry_l, (unsigned)n * sizeof(float));
+-    __builtin_memcpy(out_r, dry_r, (unsigned)n * sizeof(float));
+-    fx_reverb(f, rev, out_l, out_r, n);
+-    fx_delay(f, dly, out_l, out_r, n);
+     if (f->dist_mode >= 1) {
+         const float k = f->drive;
+         for (int i = 0; i < n; ++i) {
+@@ -532,3 +600,54 @@
+             out_r[i] *= vol;
+         }
+ }
++
++void fxbus_process_st(fxbus_t *f, const float *dry_l, const float *dry_r, const float *rev, const float *dly,
++                      float *out_l, float *out_r, int n)
++{
++    if (n > 256)
++        n = 256;
++    __builtin_memcpy(out_l, dry_l, (unsigned)n * sizeof(float));
++    __builtin_memcpy(out_r, dry_r, (unsigned)n * sizeof(float));
++    fx_reverb(f, rev, out_l, out_r, n);
++    fx_delay(f, dly, out_l, out_r, n);
++    fx_st_post(f,out_l,out_r,n);
++}
++#if DNBOX_PARALLEL_RV_TAIL
++#undef fx_reverb
++void fxbus_process_st_rv_tail(fxbus_t *f,const float *dry_l,const float *dry_r,
++                             const float *rev,const float *dly,float *out_l,float *out_r,
++                             int n,float *terms,float *tmp0,float *tmp1)
++{
++    if(n<64 || n>256 || f->rv_quiet>=FX_RV_QUIET) {
++        fxbus_process_st(f,dry_l,dry_r,rev,dly,out_l,out_r,n);
++        return;
++    }
++    __builtin_memcpy(out_l,dry_l,(unsigned)n*sizeof(float));
++    __builtin_memcpy(out_r,dry_r,(unsigned)n*sizeof(float));
++    rv_tail.fx=f;rv_tail.n=(unsigned)n;rv_tail.ready=0;
++    rv_tail.right=out_r;rv_tail.terms=terms;
++    rv_tail.changes[0]=tmp0;rv_tail.changes[1]=tmp1;
++    plat_cpu2_sync();
++    if(!plat_cpu2_run(rv_tail_worker,0)) {
++        fx_reverb(f,rev,out_l,out_r,n,0);
++    } else {
++        /* Main is sole writer of comb/left state; the peer only touches scratch. */
++        fx_reverb(f,rev,out_l,out_r,n,terms);
++        if(plat_cpu2_wait()==0) {
++            rv_tail_commit(f,(unsigned)n);
++        } else {
++            /* Right histories are still exactly at entry; replay all right
++             * samples from the producer's terms (no advancing the combs twice). */
++            const float lvl=rv_tail.level;
++            float *ar0=f->apr,*ar1=f->apr+fx_alr[0];
++            for(int i=0;i<n;++i) {
++                float y=rv_ap(ar0,&f->aposr[0],fx_alr[0],terms[i]);
++                y=rv_ap(ar1,&f->aposr[1],fx_alr[1],y);
++                out_r[i]=dry_r[i]+y*lvl;
++            }
++        }
++    }
++    fx_delay(f,dly,out_l,out_r,n);
++    fx_st_post(f,out_l,out_r,n);
++}
++#endif
+--- a/firmware/src/dsp/fxbus.h
++++ b/firmware/src/dsp/fxbus.h
+@@ -74,6 +74,10 @@
+  * are fxbus_process's out exactly */
+ void fxbus_process_st(fxbus_t *f, const float *dry_l, const float *dry_r, const float *rev, const float *dly,
+                       float *out_l, float *out_r, int n);
++#if DNBOX_PARALLEL_RV_TAIL
++void fxbus_process_st_rv_tail(fxbus_t *,const float *,const float *,const float *,const float *,
++                             float *,float *,int,float *,float *,float *);
++#endif
+ int fxbus_nparams(void);
+ const x0x_param_t *fxbus_param(int i);
+ int fxbus_param_si(int i, int pot, float *val);
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -3126,7 +3126,11 @@
+         eng_master_done = 1;
+     } else {
+         PROF_T(pf);
++#if DNBOX_PARALLEL_RV_TAIL && !defined(X0X_HOST)
++        fxbus_process_st_rv_tail(&fx,dry_l,dry_r,rev,dly,out_l,out_r,(int)n,t1,kbuf,mono);
++#else
+         fxbus_process_st(&fx, dry_l, dry_r, rev, dly, out_l, out_r, (int)n);
++#endif
+         tape_after_fx();
+         PROF_ADD(5, pf);
+         bfx_flt_shape(out_l, out_r, (int)n);

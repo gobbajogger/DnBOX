@@ -1,0 +1,25 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -735,9 +735,19 @@
+         float *dry_r = b->dry_r;
+         const float pl = b->pl, pr = b->pr, dpl = b->dpl, dpr = b->dpr;
+         if (dpl == 0.0f && dpr == 0.0f) {
+-            for (int i = 0; i < m; ++i) {
+-                dry[i] += y[i] * pl;
+-                dry_r[i] += y[i] * pr;
++            /* Settled panel center is exactly unity on both buses. Keep
++             * per-sample left/right order, including overlapping output spans. */
++            if (pl == 1.0f && pr == 1.0f) {
++                for (int i = 0; i < m; ++i) {
++                    const float mono = y[i];
++                    dry[i] += mono;
++                    dry_r[i] += mono;
++                }
++            } else {
++                for (int i = 0; i < m; ++i) {
++                    dry[i] += y[i] * pl;
++                    dry_r[i] += y[i] * pr;
++                }
+             }
+         } else {
+             for (int i = 0; i < m; ++i) {

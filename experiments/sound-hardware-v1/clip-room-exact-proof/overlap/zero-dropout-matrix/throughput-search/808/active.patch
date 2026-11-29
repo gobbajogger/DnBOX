@@ -1,0 +1,106 @@
+--- a/firmware/src/dsp/drum808.c
++++ b/firmware/src/dsp/drum808.c
+@@ -2468,31 +2468,59 @@
+     }
+ }
+ 
+-static void d8_render(drum808_t *d, float *dry, float *rev, float *dly, int n, uint16_t audible_tracks,
+-                      uint32_t lanes)
++static void d8_render(drum808_t *d, float *dry, float *rev, float *dly, int n,
++                      uint16_t audible_tracks, uint32_t lanes)
+ {
+     float buf[CHUNK], bus[CHUNK], pair[CHUNK];
+-    int off, l, i;
+-    for (off = 0; off < n; off += CHUNK) {
+-        int m = n - off < CHUNK ? n - off : CHUNK;
+-        int cb_on = (lanes & (1u << L_CB)) && lane_on(d, L_CB);
+-        if (d8_dry_r)                                 /* only the tracks this call owns (a split: each once) */
+-            d8_pan_lanes(d, lanes, m);
+-        /* the shared bank runs only while a metal voice of this call sounds */
+-        if ((lanes & D8_LANES_METAL) &&
+-            (cb_on || lane_on(d, L_CH) || lane_on(d, L_OH) || lane_on(d, L_CY))) {
+-            bank_block(&d->bank, bus, pair, m, cb_on);
++    const uint32_t valid = D8_LANES_ALL;
++    const uint32_t hatwatch = (1u << L_CH) | (1u << L_OH) | (1u << L_CY);
++    const uint32_t watch = ((lanes & D8_LANES_METAL) ? hatwatch : 0u);
++    uint32_t active = 0, moving_pan = 0, todo;
++    if (n <= 0) return;
++    for (todo = (lanes | watch) & valid; todo;) {
++        const int l = __builtin_ctz(todo);
++        const uint32_t bit = 1u << l;
++        todo ^= bit;
++        if (lane_on(d, l)) active |= bit;
++    }
++    if (d8_dry_r) {
++        uint32_t tracks = 0;
++        for (todo = lanes & valid; todo;) {
++            const int l = __builtin_ctz(todo);
++            todo &= todo - 1u;
++            tracks |= 1u << k_lane_track[l];
++        }
++        while (tracks) {
++            const int tr = __builtin_ctz(tracks);
++            const uint32_t bit = 1u << tr;
++            tracks ^= bit;
++            if (d->pan_lc[tr] != d->pan_l[tr] || d->pan_rc[tr] != d->pan_r[tr])
++                moving_pan |= bit;
++            else
++                d->pan_dl[tr] = d->pan_dr[tr] = 0.0f;
++        }
++    }
++    for (int off = 0; off < n; off += CHUNK) {
++        const int m = n - off < CHUNK ? n - off : CHUNK;
++        const int cb_on = (lanes & active & (1u << L_CB)) != 0;
++        for (todo = moving_pan; todo;) {
++            const int tr = __builtin_ctz(todo);
++            todo &= todo - 1u;
++            d->pan_dl[tr] = x0x_glide_block(&d->pan_lc[tr], d->pan_l[tr], m);
++            d->pan_dr[tr] = x0x_glide_block(&d->pan_rc[tr], d->pan_r[tr], m);
+         }
+-        for (l = 0; l < L_NUM; l++) {
+-            if (!(lanes & (1u << l)))
+-                continue;
++        if ((lanes & D8_LANES_METAL) && (cb_on || (active & hatwatch)))
++            bank_block(&d->bank, bus, pair, m, cb_on);
++
++        for (todo = active & lanes; todo;) {
++            const int l = __builtin_ctz(todo);
++            const uint32_t bit = 1u << l;
+             d8_lane_t *ln = &d->lane[l];
+-            int mm = m, got;
+-            if (!lane_on(d, l))
+-                continue;
+-            if (ln->cstep < 0.0f) {               /* 8W8 stops calling a voice whose choke ran out */
++            int mm = m;
++            todo ^= bit;
++            if (ln->cstep < 0.0f) {
+                 float c = ln->cg;
+-                for (i = 0; i < m; i++) {
++                for (int i = 0; i < m; i++) {
+                     c += ln->cstep;
+                     if (c <= 0.0f) {
+                         mm = i + 1;
+@@ -2500,14 +2528,16 @@
+                     }
+                 }
+             }
+-            got = voice_run(d, l, buf, mm, bus, pair);
+-            {
+-                float *dr = d8_dry_r;                     /* the chunk's slice of the right side */
+-                d8_dry_r = dr ? dr + off : 0;
+-                lane_mix(d, ln, buf, got, dry + off, rev + off, dly + off, audible_tracks);
+-                d8_dry_r = dr;
+-            }
++            const int got = voice_run(d, l, buf, mm, bus, pair);
++            float *dr = d8_dry_r;
++            d8_dry_r = dr ? dr + off : 0;
++            lane_mix(d, ln, buf, got, dry + off, rev + off, dly + off, audible_tracks);
++            d8_dry_r = dr;
+             lane_meter(ln, buf, got);
++            /* No disabled voice can be re-armed inside render. The next
++             * chunk reuses unchanged routes and only drops retired lanes. */
++            if (!lane_on(d, l))
++                active &= ~bit;
+         }
+     }
+ }

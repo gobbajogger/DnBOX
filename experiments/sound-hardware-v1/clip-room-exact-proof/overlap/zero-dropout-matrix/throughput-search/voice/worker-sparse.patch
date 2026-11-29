@@ -1,0 +1,25 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -6,6 +6,7 @@
+ #include "s1c.h"
+ #include "s1u.h"
+ #include <string.h>
++#include <stddef.h>
+ #ifndef S1C_NO_SEQ
+ #define S1C_NO_SEQ 0
+ #endif
+@@ -986,7 +987,13 @@
+         if (work && !split_live && (f%S1C_SPLIT_SPAN)==0) {
+ #endif
+             split_at=f;
+-            memcpy(&work->copy,s,sizeof *s);
++            /* Keep the work item layout, but copy only the input prefix and
++             * the voice states this worker owns. Current split admission
++             * rules exclude shared RNG, mono, and changing selected LFOs. */
++            memcpy(&work->copy, s, offsetof(s1c, v));
++            memcpy(work->copy.v + DNBOX_S1_SPLIT_START,
++                   s->v + DNBOX_S1_SPLIT_START,
++                   S1C_SPLIT_UPPER * sizeof *s->v);
+             work->len=n-f<S1C_SPLIT_SPAN?n-f:S1C_SPLIT_SPAN;
+             work->ready=split_ready=0;
+             plat_cpu2_sync();

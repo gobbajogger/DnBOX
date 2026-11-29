@@ -1,0 +1,758 @@
+{
+  "1-112-dry": {
+    "input_digests": [
+      "0cc2139d86efd25faa7c91d42f26cae8e307dd16e36b3dbbb0a6bad24175b29f",
+      "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "0a259cc89801f5045c8840d3e76790081032f46a80e763e2016d86bdf4b66f1f",
+      "fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017",
+      "3098010cc12f23d1bf4ec8c1b1ddf35502792da3bdd93e38a21ba6a43f10d13b",
+      "ac144feca2318f282bc9b8aa21daa8043094806ddb8a5316862aa5466701d535"
+    ],
+    "receipt": {
+      "halves": 330,
+      "in_render": 0,
+      "kind_status": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "last_completed_us": 16569,
+      "last_engine_worker_mask": 1,
+      "midi_notes": 6,
+      "nonzero_worker_words": 561,
+      "parity_late": 61,
+      "peak_us": 17937,
+      "raw_frames": 233823,
+      "raw_sha256": "f34573e03db1e742a9bfa11bca5ec6897176e893bfcd6f4c35364a8808c9b8d0",
+      "stale_frames": 30720,
+      "stale_spans": 60,
+      "synth_gates": [
+        [
+          48,
+          1
+        ],
+        [
+          52,
+          1
+        ],
+        [
+          55,
+          1
+        ],
+        [
+          59,
+          1
+        ],
+        [
+          62,
+          1
+        ],
+        [
+          67,
+          1
+        ]
+      ],
+      "synth_owner": 1,
+      "worker_gave_up": 0
+    },
+    "transport": "Transport started at 3583 ms; 50 clock events observed"
+  },
+  "1-112-wet": {
+    "input_digests": [
+      "0cc2139d86efd25faa7c91d42f26cae8e307dd16e36b3dbbb0a6bad24175b29f",
+      "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "0a259cc89801f5045c8840d3e76790081032f46a80e763e2016d86bdf4b66f1f",
+      "fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017",
+      "5fd609cd1f2fe9e4e70e08893a9760e287c2d37912812d09a3cb477c943945b6",
+      "ac144feca2318f282bc9b8aa21daa8043094806ddb8a5316862aa5466701d535"
+    ],
+    "receipt": {
+      "halves": 329,
+      "in_render": 1,
+      "kind_status": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "last_completed_us": 19480,
+      "last_engine_worker_mask": 1,
+      "midi_notes": 6,
+      "nonzero_worker_words": 561,
+      "parity_late": 57,
+      "peak_us": 19912,
+      "raw_frames": 233823,
+      "raw_sha256": "c225b3732fdb46ba93b8881c839cc972111e2e52e515af19e3a454206fe3620c",
+      "stale_frames": 28672,
+      "stale_spans": 56,
+      "synth_gates": [
+        [
+          48,
+          1
+        ],
+        [
+          52,
+          1
+        ],
+        [
+          55,
+          1
+        ],
+        [
+          59,
+          1
+        ],
+        [
+          62,
+          1
+        ],
+        [
+          67,
+          1
+        ]
+      ],
+      "synth_owner": 1,
+      "worker_gave_up": 0
+    },
+    "transport": "Transport started at 3574 ms; 53 clock events observed"
+  },
+  "2-112-dry": {
+    "input_digests": [
+      "ad43bbaaa0341c5ae3c1d988968b5f0d1a76d6ebbe9a032d78629a67f87ab26a",
+      "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "0a259cc89801f5045c8840d3e76790081032f46a80e763e2016d86bdf4b66f1f",
+      "fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017",
+      "3098010cc12f23d1bf4ec8c1b1ddf35502792da3bdd93e38a21ba6a43f10d13b",
+      "20dc94801c900e603432568b7de7776f0ca728921ef9b599813d4899994951b5"
+    ],
+    "receipt": {
+      "halves": 335,
+      "in_render": 0,
+      "kind_status": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "last_completed_us": 14303,
+      "last_engine_worker_mask": 2,
+      "midi_notes": 6,
+      "nonzero_worker_words": 561,
+      "parity_late": 56,
+      "peak_us": 17404,
+      "raw_frames": 233823,
+      "raw_sha256": "87898db30c5348f576c0176ca8adf99da32977ede3c5f459ee0496693077cd57",
+      "stale_frames": 28160,
+      "stale_spans": 55,
+      "synth_gates": [
+        [
+          48,
+          1
+        ],
+        [
+          52,
+          1
+        ],
+        [
+          55,
+          1
+        ],
+        [
+          59,
+          1
+        ],
+        [
+          62,
+          1
+        ],
+        [
+          67,
+          1
+        ]
+      ],
+      "synth_owner": 1,
+      "worker_gave_up": 0
+    },
+    "transport": "Transport started at 3605 ms; 52 clock events observed"
+  },
+  "2-112-wet": {
+    "input_digests": [
+      "ad43bbaaa0341c5ae3c1d988968b5f0d1a76d6ebbe9a032d78629a67f87ab26a",
+      "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "0a259cc89801f5045c8840d3e76790081032f46a80e763e2016d86bdf4b66f1f",
+      "fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017",
+      "5fd609cd1f2fe9e4e70e08893a9760e287c2d37912812d09a3cb477c943945b6",
+      "20dc94801c900e603432568b7de7776f0ca728921ef9b599813d4899994951b5"
+    ],
+    "receipt": {
+      "halves": 334,
+      "in_render": 1,
+      "kind_status": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "last_completed_us": 19528,
+      "last_engine_worker_mask": 2,
+      "midi_notes": 6,
+      "nonzero_worker_words": 561,
+      "parity_late": 52,
+      "peak_us": 19528,
+      "raw_frames": 233823,
+      "raw_sha256": "832b6bce0d24496354540ec09b11bcfacfaf3ee2b7472b6410872f13b04b10cf",
+      "stale_frames": 26112,
+      "stale_spans": 51,
+      "synth_gates": [
+        [
+          48,
+          1
+        ],
+        [
+          52,
+          1
+        ],
+        [
+          55,
+          1
+        ],
+        [
+          59,
+          1
+        ],
+        [
+          62,
+          1
+        ],
+        [
+          67,
+          1
+        ]
+      ],
+      "synth_owner": 1,
+      "worker_gave_up": 0
+    },
+    "transport": "Transport started at 3608 ms; 54 clock events observed"
+  },
+  "3-112-dry": {
+    "input_digests": [
+      "18ea8cb23d7471ce6235f88b80f6e03bc2d62558c82917272231a5aeca6a3d18",
+      "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "0a259cc89801f5045c8840d3e76790081032f46a80e763e2016d86bdf4b66f1f",
+      "fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017",
+      "3098010cc12f23d1bf4ec8c1b1ddf35502792da3bdd93e38a21ba6a43f10d13b",
+      "98632cc9fdc8d4450a48c219c1c23bdf680802f59ee81c2f645e1face3d4af58"
+    ],
+    "receipt": {
+      "halves": 348,
+      "in_render": 1,
+      "kind_status": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "last_completed_us": 15346,
+      "last_engine_worker_mask": 3,
+      "midi_notes": 6,
+      "nonzero_worker_words": 561,
+      "parity_late": 42,
+      "peak_us": 15825,
+      "raw_frames": 233823,
+      "raw_sha256": "4630227127f976c30fcff1ed58810b899e40d510fac3e8d7933477e774f157c1",
+      "stale_frames": 20992,
+      "stale_spans": 41,
+      "synth_gates": [
+        [
+          48,
+          1
+        ],
+        [
+          52,
+          1
+        ],
+        [
+          55,
+          1
+        ],
+        [
+          59,
+          1
+        ],
+        [
+          62,
+          1
+        ],
+        [
+          67,
+          1
+        ]
+      ],
+      "synth_owner": 1,
+      "worker_gave_up": 0
+    },
+    "transport": "Transport started at 3605 ms; 60 clock events observed"
+  },
+  "3-112-wet": {
+    "input_digests": [
+      "18ea8cb23d7471ce6235f88b80f6e03bc2d62558c82917272231a5aeca6a3d18",
+      "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "0a259cc89801f5045c8840d3e76790081032f46a80e763e2016d86bdf4b66f1f",
+      "fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017",
+      "5fd609cd1f2fe9e4e70e08893a9760e287c2d37912812d09a3cb477c943945b6",
+      "98632cc9fdc8d4450a48c219c1c23bdf680802f59ee81c2f645e1face3d4af58"
+    ],
+    "receipt": {
+      "halves": 345,
+      "in_render": 1,
+      "kind_status": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "last_completed_us": 17779,
+      "last_engine_worker_mask": 3,
+      "midi_notes": 6,
+      "nonzero_worker_words": 561,
+      "parity_late": 41,
+      "peak_us": 18192,
+      "raw_frames": 233823,
+      "raw_sha256": "ecd12ea07c54246f77ea0def7ab2636ad7615b882b933c9175e8a59369a31a69",
+      "stale_frames": 20480,
+      "stale_spans": 40,
+      "synth_gates": [
+        [
+          48,
+          1
+        ],
+        [
+          52,
+          1
+        ],
+        [
+          55,
+          1
+        ],
+        [
+          59,
+          1
+        ],
+        [
+          62,
+          1
+        ],
+        [
+          67,
+          1
+        ]
+      ],
+      "synth_owner": 1,
+      "worker_gave_up": 0
+    },
+    "transport": "Transport started at 3596 ms; 61 clock events observed"
+  },
+  "3-120-dry": {
+    "input_digests": [
+      "385b3b9df1019beeebcb840885fc5faedf46dfcef8f7c5bc2736a0ee71a07b4a",
+      "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "0a259cc89801f5045c8840d3e76790081032f46a80e763e2016d86bdf4b66f1f",
+      "fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017",
+      "3098010cc12f23d1bf4ec8c1b1ddf35502792da3bdd93e38a21ba6a43f10d13b",
+      "9424203a69ed299ed1ac52f5149c86e01e4af05fb6c81448553d3920755a19ef"
+    ],
+    "receipt": {
+      "halves": 348,
+      "in_render": 1,
+      "kind_status": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "last_completed_us": 15346,
+      "last_engine_worker_mask": 3,
+      "midi_notes": 6,
+      "nonzero_worker_words": 601,
+      "parity_late": 42,
+      "peak_us": 15746,
+      "raw_frames": 233823,
+      "raw_sha256": "4630227127f976c30fcff1ed58810b899e40d510fac3e8d7933477e774f157c1",
+      "stale_frames": 20992,
+      "stale_spans": 41,
+      "synth_gates": [
+        [
+          48,
+          1
+        ],
+        [
+          52,
+          1
+        ],
+        [
+          55,
+          1
+        ],
+        [
+          59,
+          1
+        ],
+        [
+          62,
+          1
+        ],
+        [
+          67,
+          1
+        ]
+      ],
+      "synth_owner": 1,
+      "worker_gave_up": 0
+    },
+    "transport": "Transport started at 3605 ms; 60 clock events observed"
+  },
+  "3-120-wet": {
+    "input_digests": [
+      "385b3b9df1019beeebcb840885fc5faedf46dfcef8f7c5bc2736a0ee71a07b4a",
+      "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "0a259cc89801f5045c8840d3e76790081032f46a80e763e2016d86bdf4b66f1f",
+      "fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017",
+      "5fd609cd1f2fe9e4e70e08893a9760e287c2d37912812d09a3cb477c943945b6",
+      "9424203a69ed299ed1ac52f5149c86e01e4af05fb6c81448553d3920755a19ef"
+    ],
+    "receipt": {
+      "halves": 345,
+      "in_render": 1,
+      "kind_status": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "last_completed_us": 17778,
+      "last_engine_worker_mask": 3,
+      "midi_notes": 6,
+      "nonzero_worker_words": 601,
+      "parity_late": 41,
+      "peak_us": 18184,
+      "raw_frames": 233823,
+      "raw_sha256": "ecd12ea07c54246f77ea0def7ab2636ad7615b882b933c9175e8a59369a31a69",
+      "stale_frames": 20480,
+      "stale_spans": 40,
+      "synth_gates": [
+        [
+          48,
+          1
+        ],
+        [
+          52,
+          1
+        ],
+        [
+          55,
+          1
+        ],
+        [
+          59,
+          1
+        ],
+        [
+          62,
+          1
+        ],
+        [
+          67,
+          1
+        ]
+      ],
+      "synth_owner": 1,
+      "worker_gave_up": 0
+    },
+    "transport": "Transport started at 3596 ms; 61 clock events observed"
+  },
+  "3-48-dry": {
+    "input_digests": [
+      "ec5765e95bd887f562439c3f3195c893d572263186d5a6aad3887a8a561328a0",
+      "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "0a259cc89801f5045c8840d3e76790081032f46a80e763e2016d86bdf4b66f1f",
+      "fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017",
+      "3098010cc12f23d1bf4ec8c1b1ddf35502792da3bdd93e38a21ba6a43f10d13b",
+      "36a73c193da63b00acead4c787ddaa75a43f0e168e6b7063095dac6f629a5ecc"
+    ],
+    "receipt": {
+      "halves": 349,
+      "in_render": 1,
+      "kind_status": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "last_completed_us": 14414,
+      "last_engine_worker_mask": 3,
+      "midi_notes": 6,
+      "nonzero_worker_words": 241,
+      "parity_late": 41,
+      "peak_us": 16311,
+      "raw_frames": 233823,
+      "raw_sha256": "46966ae21f91bbab5c126e58a18f351169eab724f5c077ddfdf5e024f703b67a",
+      "stale_frames": 20480,
+      "stale_spans": 40,
+      "synth_gates": [
+        [
+          48,
+          1
+        ],
+        [
+          52,
+          1
+        ],
+        [
+          55,
+          1
+        ],
+        [
+          59,
+          1
+        ],
+        [
+          62,
+          1
+        ],
+        [
+          67,
+          1
+        ]
+      ],
+      "synth_owner": 1,
+      "worker_gave_up": 0
+    },
+    "transport": "Transport started at 3605 ms; 60 clock events observed"
+  },
+  "3-48-wet": {
+    "input_digests": [
+      "ec5765e95bd887f562439c3f3195c893d572263186d5a6aad3887a8a561328a0",
+      "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "0a259cc89801f5045c8840d3e76790081032f46a80e763e2016d86bdf4b66f1f",
+      "fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017",
+      "5fd609cd1f2fe9e4e70e08893a9760e287c2d37912812d09a3cb477c943945b6",
+      "36a73c193da63b00acead4c787ddaa75a43f0e168e6b7063095dac6f629a5ecc"
+    ],
+    "receipt": {
+      "halves": 344,
+      "in_render": 1,
+      "kind_status": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "last_completed_us": 18420,
+      "last_engine_worker_mask": 3,
+      "midi_notes": 6,
+      "nonzero_worker_words": 241,
+      "parity_late": 42,
+      "peak_us": 18565,
+      "raw_frames": 233823,
+      "raw_sha256": "f6cd91ead1ad7b6be85b78b50d29d35d3212c6fde7c0c22bc79c301f4d10af36",
+      "stale_frames": 20992,
+      "stale_spans": 41,
+      "synth_gates": [
+        [
+          48,
+          1
+        ],
+        [
+          52,
+          1
+        ],
+        [
+          55,
+          1
+        ],
+        [
+          59,
+          1
+        ],
+        [
+          62,
+          1
+        ],
+        [
+          67,
+          1
+        ]
+      ],
+      "synth_owner": 1,
+      "worker_gave_up": 0
+    },
+    "transport": "Transport started at 3608 ms; 60 clock events observed"
+  },
+  "dynamic-112-dry": {
+    "input_digests": [
+      "493861863f176bd486cb869aa13168b0843d7081f7a31e9de02f4e630e7f66af",
+      "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "0a259cc89801f5045c8840d3e76790081032f46a80e763e2016d86bdf4b66f1f",
+      "fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017",
+      "3098010cc12f23d1bf4ec8c1b1ddf35502792da3bdd93e38a21ba6a43f10d13b",
+      "0c3172f645284b54fa832d081fe27621c5001733cd06252f91a569d1c25ae5e4"
+    ],
+    "receipt": {
+      "halves": 333,
+      "in_render": 1,
+      "kind_status": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "last_completed_us": 15170,
+      "last_engine_worker_mask": 2,
+      "midi_notes": 6,
+      "nonzero_worker_words": 561,
+      "parity_late": 57,
+      "peak_us": 17374,
+      "raw_frames": 233823,
+      "raw_sha256": "3b0a50921222e17066c30d655705ac7667c2ac2b7ab6e9a85fa35c7a45353eee",
+      "stale_frames": 28672,
+      "stale_spans": 56,
+      "synth_gates": [
+        [
+          48,
+          1
+        ],
+        [
+          52,
+          1
+        ],
+        [
+          55,
+          1
+        ],
+        [
+          59,
+          1
+        ],
+        [
+          62,
+          1
+        ],
+        [
+          67,
+          1
+        ]
+      ],
+      "synth_owner": 1,
+      "worker_gave_up": 0
+    },
+    "transport": "Transport started at 3571 ms; 53 clock events observed"
+  },
+  "dynamic-112-wet": {
+    "input_digests": [
+      "493861863f176bd486cb869aa13168b0843d7081f7a31e9de02f4e630e7f66af",
+      "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "0a259cc89801f5045c8840d3e76790081032f46a80e763e2016d86bdf4b66f1f",
+      "fdd1504d8801a69a95c24226357f4b202bbaa345565c80a1bbf861f69a287017",
+      "5fd609cd1f2fe9e4e70e08893a9760e287c2d37912812d09a3cb477c943945b6",
+      "0c3172f645284b54fa832d081fe27621c5001733cd06252f91a569d1c25ae5e4"
+    ],
+    "receipt": {
+      "halves": 333,
+      "in_render": 1,
+      "kind_status": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "last_completed_us": 17907,
+      "last_engine_worker_mask": 2,
+      "midi_notes": 6,
+      "nonzero_worker_words": 561,
+      "parity_late": 53,
+      "peak_us": 19652,
+      "raw_frames": 233823,
+      "raw_sha256": "4d1e7d18e1e2e5897ae6bcedc3381a40b58dc58d4dd4dcfcb96b5eeb52c09fd2",
+      "stale_frames": 26624,
+      "stale_spans": 52,
+      "synth_gates": [
+        [
+          48,
+          1
+        ],
+        [
+          52,
+          1
+        ],
+        [
+          55,
+          1
+        ],
+        [
+          59,
+          1
+        ],
+        [
+          62,
+          1
+        ],
+        [
+          67,
+          1
+        ]
+      ],
+      "synth_owner": 1,
+      "worker_gave_up": 0
+    },
+    "transport": "Transport started at 3574 ms; 55 clock events observed"
+  }
+}

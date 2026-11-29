@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+b=$(mktemp -d); trap 'rm -rf "$b"' EXIT
+for O in -O0 -O2; do
+ f=(-std=c11 -DX0X_HOST "$O" -ffp-contract=off -fno-fast-math -Ifirmware/src -Ifirmware/src/dsp -Ibuild/smk37/gen)
+ cc "${f[@]}" -c ../out/base.c -o "$b/base.o"
+ cc "${f[@]}" -c firmware/src/dsp/drum909.c -o "$b/test.o"
+ nm -g --defined-only "$b/test.o" | awk 'NF==3{print $3,"trial_"$3}' > "$b/names"
+ objcopy --redefine-syms "$b/names" "$b/test.o"
+ cc "${f[@]}" ../check-kit.c "$b/base.o" "$b/test.o" firmware/src/dsp/x0x_param.c -lm -o "$b/check"
+ "$b/check"
+done

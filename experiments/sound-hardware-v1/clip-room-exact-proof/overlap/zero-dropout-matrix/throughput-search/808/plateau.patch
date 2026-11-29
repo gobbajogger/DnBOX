@@ -1,0 +1,74 @@
+--- a/firmware/src/dsp/drum808.c
++++ b/firmware/src/dsp/drum808.c
+@@ -2468,7 +2468,7 @@
+     }
+ }
+ 
+-static void d8_render(drum808_t *d, float *dry, float *rev, float *dly, int n, uint16_t audible_tracks,
++static void d8_render_chunked(drum808_t *d, float *dry, float *rev, float *dly, int n, uint16_t audible_tracks,
+                       uint32_t lanes)
+ {
+     float buf[CHUNK], bus[CHUNK], pair[CHUNK];
+@@ -2512,6 +2512,62 @@
+     }
+ }
+ 
++/* In a settled pan/choke span the nonmetal voices are independent of
++ * each other and of the metal osc bank. The contribution order for any
++ * particular sample is unchanged by filling a longer per-lane strip. */
++static __attribute__((noinline)) void d8_render_plateau(drum808_t *d, float *dry,
++    float *rev, float *dly, int n, uint16_t audible, uint32_t lanes)
++{
++    float buf[256];
++    float *const dr = d8_dry_r;
++    uint32_t nonmetal = lanes & ~D8_LANES_METAL;
++    for (int l = 0; l < L_CB; l++) {
++        if (!(nonmetal & (1u << l))) continue;
++        d8_lane_t *const ln = &d->lane[l];
++        int got;
++        if (!lane_on(d, l)) continue;
++        got = voice_run(d, l, buf, n, 0, 0);
++        lane_mix(d, ln, buf, got, dry, rev, dly, audible);
++        for (int off = 0; off < got; off += CHUNK)
++            lane_meter(ln, buf + off, got - off < CHUNK ? got - off : CHUNK);
++    }
++    /* The hats require synchronized bank activity and their original 32-
++     * frame behavior; just let that portion run with the unchanged loop. */
++    if (lanes & D8_LANES_METAL)
++        d8_render_chunked(d, dry, rev, dly, n, audible, lanes & D8_LANES_METAL);
++    d8_dry_r = dr;
++}
++
++static void d8_render(drum808_t *d, float *dry, float *rev, float *dly, int n,
++                      uint16_t audible, uint32_t lanes)
++{
++    const uint32_t nonmetal = lanes & ~D8_LANES_METAL;
++    uint32_t tracks = 0;
++    if (n <= CHUNK || n > 256 || !nonmetal)
++        goto old;
++    for (int l = 0; l < L_CB; l++) {
++        if (!(nonmetal & (1u << l))) continue;
++        const int tr = k_lane_track[l];
++        if (d->lane[l].cstep != 0.0f) goto old;
++        if (d8_dry_r && (d->pan_lc[tr] != d->pan_l[tr] || d->pan_rc[tr] != d->pan_r[tr]))
++            goto old;
++        tracks |= 1u << tr;
++    }
++    if (d8_dry_r) {
++        for (int tr = 0; tr < D8_NUM; tr++) {
++            if (!(tracks & (1u << tr))) continue;
++            /* x0x_glide_block leaves the current value unchanged and
++             * returns positive zero on a settled block. */
++            d->pan_dl[tr] = 0.0f;
++            d->pan_dr[tr] = 0.0f;
++        }
++    }
++    d8_render_plateau(d, dry, rev, dly, n, audible, lanes);
++    return;
++old:
++    d8_render_chunked(d, dry, rev, dly, n, audible, lanes);
++}
++
+ void drum808_render(drum808_t *d, float *dry, float *rev, float *dly, int n)
+ {
+     d8_dry_r = 0;

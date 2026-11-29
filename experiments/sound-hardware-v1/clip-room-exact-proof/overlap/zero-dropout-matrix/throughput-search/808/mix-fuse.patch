@@ -1,0 +1,75 @@
+--- a/firmware/src/dsp/drum808.c
++++ b/firmware/src/dsp/drum808.c
+@@ -2451,6 +2451,56 @@
+     }
+ }
+ 
++/* Keep old lane_mix for drifts, sends and shape; fuse the usual settled
++ * dry lane with its parameter-independent peak charge. */
++static __attribute__((noinline)) void lane_mix_meter(drum808_t *d, int lane,
++    const float *buf, int m, float *dry, float *dry_r, float *rev, float *dly,
++    uint16_t audible)
++{
++    d8_lane_t *const l = &d->lane[lane];
++    const int tr = k_lane_track[lane], snd = l->snd;
++    const float dpl = d->pan_dl[tr], dpr = d->pan_dr[tr];
++    if (l->cstep == 0.0f && d->shp[snd].drive < 1.0e-3f
++        && !(d->potv[snd][D8P_REV] > 0.0f) && !(d->potv[snd][D8P_DLY] > 0.0f)
++        && (!dry_r || (dpl == 0.0f && dpr == 0.0f))) {
++        const float g = audible & (1u << tr) ? d->potv[snd][D8P_LEVEL] * l->hit * d->vol : 0.0f;
++        const float k = k_trim[snd] * g * l->cg;
++        const float kl = dry_r ? k * (d->pan_lc[tr] + dpl * 0.0f) : k;
++        const float kr = dry_r ? k * (d->pan_rc[tr] + dpr * 0.0f) : k;
++        const fm_bits_t bl = {.f=kl}, br = {.f=kr};
++        float peak = 0.0f;
++        if (dry_r && bl.u == br.u) {
++            for (int i = 0; i < m; i++) {
++                const float x = buf[i], level = fm_fabsf(x), y = x * kl;
++                dry[i] += y;
++                dry_r[i] += y;
++                if (level > peak) peak = level;
++            }
++        } else if (dry_r) {
++            for (int i = 0; i < m; i++) {
++                const float x = buf[i], level = fm_fabsf(x);
++                dry[i] += x * kl;
++                dry_r[i] += x * kr;
++                if (level > peak) peak = level;
++            }
++        } else {
++            for (int i = 0; i < m; i++) {
++                const float x = buf[i], level = fm_fabsf(x);
++                dry[i] += x * k;
++                if (level > peak) peak = level;
++            }
++        }
++        l->now = peak;
++        if (peak > l->pk) l->pk = peak;
++        return;
++    }
++    float *const dr = d8_dry_r;
++    d8_dry_r = dry_r;
++    lane_mix(d, l, buf, m, dry, rev, dly, audible);
++    d8_dry_r = dr;
++    lane_meter(l, buf, m);
++}
++
+ static void d8_pan_lanes(drum808_t *d, uint32_t lanes, int m)
+ {
+     uint16_t seen = 0;
+@@ -2501,13 +2551,8 @@
+                 }
+             }
+             got = voice_run(d, l, buf, mm, bus, pair);
+-            {
+-                float *dr = d8_dry_r;                     /* the chunk's slice of the right side */
+-                d8_dry_r = dr ? dr + off : 0;
+-                lane_mix(d, ln, buf, got, dry + off, rev + off, dly + off, audible_tracks);
+-                d8_dry_r = dr;
+-            }
+-            lane_meter(ln, buf, got);
++            lane_mix_meter(d, l, buf, got, dry + off, d8_dry_r ? d8_dry_r + off : 0,
++                           rev + off, dly + off, audible_tracks);
+         }
+     }
+ }

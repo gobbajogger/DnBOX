@@ -1,0 +1,69 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -11,6 +11,30 @@
+ #include "ima_adpcm.h"
+ #include "../x0x_cold.h"          /* X0X_COLD: init/set/get are boot/UI/MIDI — not d9_render */
+ 
++/* Cache the unchanged tanh data in the checked audio pool at kit init.
++ * The shared XIP table remains the canonical source and external users keep
++ * it; only the 909 hot voice/sample path reads this boot-time replica. */
++#ifdef X0X_HOST
++static float d9_tanh_hot[X0X_TANH_N + 2];
++#else
++static float d9_tanh_hot[X0X_TANH_N + 2] __attribute__((section(".pool"), aligned(32)));
++#endif
++
++D9_INLINE float d9_tanh_local(float u)
++{
++    const float a = fm_fabsf(u) * X0X_TANH_SCALE;
++    float t;
++    if (a >= (float)X0X_TANH_N) {
++        t = 1.0f;
++    } else {
++        const int32_t i = (int32_t)a;
++        const float fr = a - (float)i;
++        const float t0 = d9_tanh_hot[(unsigned)i], t1 = d9_tanh_hot[(unsigned)i+1u];
++        t = t0 + (t1 - t0) * fr;
++    }
++    return u < 0.0f ? -t : t;
++}
++
+ #define D9_VCA_VT 0.0002f
+ #define D9_VCA_NORM (1.0f / (1.0f - D9_VCA_VT))
+ 
+@@ -40,7 +64,7 @@
+     const uint32_t sign = u.u & 0x80000000u;
+     u.u &= 0x7fffffffu;
+     const int32_t i = (int32_t)u.f;
+-    const float t0 = x0x_tanh_raw[(unsigned)i], t1 = x0x_tanh_raw[(unsigned)i + 1u];
++    const float t0 = d9_tanh_hot[(unsigned)i], t1 = d9_tanh_hot[(unsigned)i + 1u];
+     const float fr = u.f - (float)i;
+     fm_bits_t y = {.f = t0 + (t1 - t0) * fr};
+     y.u |= sign;
+@@ -59,7 +83,7 @@
+ D9_INLINE float d9_shape_v(const d9_shape_t *s, float x, float *st)
+ {
+     if (s->type == 0)
+-        return d9_tanh_inline(s->k * x) * s->g;
++        return d9_tanh_local(s->k * x) * s->g;
+     return d9_shape_other(s, x, st);
+ }
+ 
+@@ -468,6 +492,8 @@
+ /* Boot only (engine_init). d9_render and drum909_trigger stay -O2. */
+ X0X_COLD void drum909_init(drum909_t *d)
+ {
++    for (unsigned i = 0; i < X0X_TANH_N + 2; ++i)
++        d9_tanh_hot[i] = x0x_tanh_raw[i];
+     uint8_t *p = (uint8_t *)d;
+     for (unsigned i = 0; i < sizeof(*d); ++i)
+         p[i] = 0;
+@@ -1013,7 +1039,7 @@
+         const float k = s->shape.k, g = s->shape.g;
+         for (int i = 0; i < m; ++i) {
+             D9_SMP_CORE;
+-            v = d9_tanh_inline(k * (v * pre)) * g;
++            v = d9_tanh_local(k * (v * pre)) * g;
+             bus->y[i] = v;
+         }
+     } else {
