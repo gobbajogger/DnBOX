@@ -933,13 +933,17 @@ static void d9_render_sd(d9_bt_t *v, const float *nz, const d9_bus_t *bus, int n
         }
 #else
         const float f = d9_env_tick(&v->pitch);
-        const uint32_t inc1 = d9_inc(f), inc2 = d9_inc(f * ratio);
 #endif
         float amp = d9_env_tick(&v->amp);
         amp = d9_vca(amp);
 
+#if DNBOX_DIAG_D9_STEADY_SYNTH
         v->ph += inc1;
         v->ph2 += inc2;
+#else
+        v->ph += d9_inc(f);
+        v->ph2 += d9_inc(f * ratio);
+#endif
         float o = d9_diode20_phase(v->ph);
         o += d9_diode20_phase(v->ph2) * mix2;
         o *= inv_mix;
