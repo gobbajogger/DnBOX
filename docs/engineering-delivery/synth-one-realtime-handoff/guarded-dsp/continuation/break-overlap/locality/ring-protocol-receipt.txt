@@ -1,0 +1,4 @@
+depth=2 lengths=1..128 states=16312 nonempty-aborts=960 wraps=6720
+depth=2 lengths=1..256 states=65400 nonempty-aborts=3968 wraps=29760
+depth=8 lengths=1..128 states=45024 nonempty-aborts=960 wraps=16128
+depth=8 lengths=1..256 states=217760 nonempty-aborts=3968 wraps=134400

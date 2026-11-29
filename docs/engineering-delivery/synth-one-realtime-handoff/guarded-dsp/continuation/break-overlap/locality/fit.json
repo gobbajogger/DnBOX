@@ -1,0 +1,67 @@
+{
+  "base": {
+    "XIP free": "2496 B",
+    "pool raw free": "8776 B",
+    "pool reserve": "8192 B",
+    "pool margin": "584 B",
+    "ok    image 550176 B; RAM .data+.bss 97632 B of 98304; pool 314872 B of 323648": "ok    image 550176 B; RAM .data+.bss 97632 B of 98304; pool 314872 B of 323648"
+  },
+  "ring": {
+    "XIP free": "2496 B",
+    "pool raw free": "8776 B",
+    "pool reserve": "8192 B",
+    "pool margin": "584 B",
+    "ok    image 550176 B; RAM .data+.bss 97632 B of 98304; pool 314872 B of 323648": "ok    image 550176 B; RAM .data+.bss 97632 B of 98304; pool 314872 B of 323648"
+  },
+  "room": {
+    "XIP free": "2480 B",
+    "pool raw free": "8776 B",
+    "pool reserve": "8192 B",
+    "pool margin": "584 B",
+    "ok    image 550192 B; RAM .data+.bss 97632 B of 98304; pool 314872 B of 323648": "ok    image 550192 B; RAM .data+.bss 97632 B of 98304; pool 314872 B of 323648"
+  },
+  "o3": {
+    "XIP free": "1896 B",
+    "pool raw free": "8776 B",
+    "pool reserve": "8192 B",
+    "pool margin": "584 B",
+    "ok    image 550776 B; RAM .data+.bss 97632 B of 98304; pool 314872 B of 323648": "ok    image 550776 B; RAM .data+.bss 97632 B of 98304; pool 314872 B of 323648"
+  },
+  "chi": {
+    "XIP free": "3856 B",
+    "pool raw free": "8776 B",
+    "pool reserve": "8192 B",
+    "pool margin": "584 B",
+    "ok    image 548816 B; RAM .data+.bss 97632 B of 98304; pool 314872 B of 323648": "ok    image 548816 B; RAM .data+.bss 97632 B of 98304; pool 314872 B of 323648"
+  },
+  "dma": {
+    "XIP free": "2480 B",
+    "pool raw free": "9888 B",
+    "pool reserve": "8192 B",
+    "pool margin": "1696 B",
+    "ok    image 550192 B; RAM .data+.bss 97632 B of 98304; pool 313760 B of 323648": "ok    image 550192 B; RAM .data+.bss 97632 B of 98304; pool 313760 B of 323648"
+  },
+  "combo": {
+    "XIP free": "3840 B",
+    "pool raw free": "8776 B",
+    "pool reserve": "8192 B",
+    "pool margin": "584 B",
+    "ok    image 548832 B; RAM .data+.bss 97632 B of 98304; pool 314872 B of 323648": "ok    image 548832 B; RAM .data+.bss 97632 B of 98304; pool 314872 B of 323648"
+  },
+  "combo-elite": {
+    "XIP free": "3828 B",
+    "pool raw free": "8776 B",
+    "pool reserve": "8192 B",
+    "pool margin": "584 B",
+    "ok    image 548844 B; RAM .data+.bss 97632 B of 98304; pool 314872 B of 323648": "ok    image 548844 B; RAM .data+.bss 97632 B of 98304; pool 314872 B of 323648"
+  },
+  "steady-profile": {
+    "sample_window_ms": [
+      12000,
+      13000
+    ],
+    "emulator_run_ms": 14000,
+    "raw_profile_sha256": "90cf6b34b73eb2b508719831a2f35a8243a41695b76fe5fb4d2feece4efeb206",
+    "note": "Flash-line counts across whole steady playback. Includes foreground UI and interrupt work, not an IRQ-only trace, and profiling is not a timing qualification."
+  }
+}

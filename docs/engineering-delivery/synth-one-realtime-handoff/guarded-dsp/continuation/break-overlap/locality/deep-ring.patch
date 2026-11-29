@@ -1,0 +1,59 @@
+--- a/firmware/src/dsp/s1c/s1c.h
++++ b/firmware/src/dsp/s1c/s1c.h
+@@ -234,6 +234,14 @@
+ #endif
+ #define S1C_SPLIT_UPPER (6-DNBOX_S1_SPLIT_START)
+ #if DNBOX_S1_COMMIT_TILE
++#if DNBOX_DIAG_S1_DEEP_RING
++#if !DNBOX_S1_REPLAY_PREFIX || DNBOX_DIAG_SPLIT_LOWER != 1
++#error "deep voice ring requires replay-prefix and a one-lower split"
++#endif
++#define S1C_COMMIT_DEPTH 8u
++#else
++#define S1C_COMMIT_DEPTH 2u
++#endif
+ #if DNBOX_DIAG_SPLIT_LOWER == 1
+ #define S1C_COMMIT_N 8u
+ #else
+@@ -249,7 +257,7 @@
+ typedef struct {
+     s1c copy;
+ #if DNBOX_S1_COMMIT_TILE
+-    s1c_commit_tile tile[2];
++    s1c_commit_tile tile[S1C_COMMIT_DEPTH];
+     volatile unsigned released;
+ #else
+     float term[S1C_SPLIT_SPAN][S1C_SPLIT_UPPER];
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1582,10 +1582,10 @@
+ #endif
+ #if DNBOX_S1_COMMIT_TILE
+     for (unsigned f=0; f<w->len;) {
+-        while (f-S1CT_LOAD(w->released)>=2u*S1C_COMMIT_N)
++        while (f-S1CT_LOAD(w->released)>=S1C_COMMIT_DEPTH*S1C_COMMIT_N)
+             plat_cpu2_sync();
+         plat_cpu2_sync();
+-        s1c_commit_tile *slot=&w->tile[(f/S1C_COMMIT_N)&1u];
++        s1c_commit_tile *slot=&w->tile[(f/S1C_COMMIT_N)&(S1C_COMMIT_DEPTH-1u)];
+         unsigned m=w->len-f;
+         if(m>S1C_COMMIT_N)m=S1C_COMMIT_N;
+         for(unsigned k=0;k<m;++k) {
+@@ -2091,7 +2091,7 @@
+                 (void)plat_cpu2_wait();
+ #if DNBOX_S1_COMMIT_TILE && !DNBOX_S1_REPLAY_PREFIX
+                 if(q) {
+-                    const s1c_commit_tile *prev=&work->tile[((q-1u)/S1C_COMMIT_N)&1u];
++                    const s1c_commit_tile *prev=&work->tile[((q-1u)/S1C_COMMIT_N)&(S1C_COMMIT_DEPTH-1u)];
+                     memcpy(s->v+DNBOX_S1_SPLIT_START,prev->post,sizeof prev->post);
+                 }
+ #else
+@@ -2111,7 +2111,7 @@
+                     if(s->v[j].stage) y+=voice_run(s,&s->v[j]);
+ #endif
+ #if DNBOX_S1_COMMIT_TILE
+-                const s1c_commit_tile *slot=&work->tile[(q/S1C_COMMIT_N)&1u];
++                const s1c_commit_tile *slot=&work->tile[(q/S1C_COMMIT_N)&(S1C_COMMIT_DEPTH-1u)];
+                 if(q && !(q%S1C_COMMIT_N)) {
+                     plat_cpu2_sync(); S1CT_STORE(work->released,q); plat_cpu2_sync();
+                 }

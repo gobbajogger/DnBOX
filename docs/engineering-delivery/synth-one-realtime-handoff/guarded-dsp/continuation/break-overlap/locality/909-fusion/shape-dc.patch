@@ -1,0 +1,30 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -1018,17 +1018,20 @@
+     }
+     for (int i = stick_end; i < m; ++i)
+         bus->y[i] = bus->y[i] * 0.55f + 0.0f;
++    d9_biquad_t dc = t->dc_block;
++    const float out_gain = t->out_gain;
+     if (p->shape.type == 0) {
+         const float k = p->shape.k, g = p->shape.g;
+-        for (int i = 0; i < m; ++i)
+-            bus->y[i] = d9_tanh_inline(k * bus->y[i]) * g;
++        for (int i = 0; i < m; ++i) {
++            const float shaped = d9_tanh_inline(k * bus->y[i]) * g;
++            bus->y[i] = d9_biquad_tick(&dc, shaped) * out_gain;
++        }
+     } else {
+-        for (int i = 0; i < m; ++i)
+-            bus->y[i] = d9_shape_other(&p->shape, bus->y[i], t->crush_st);
++        for (int i = 0; i < m; ++i) {
++            const float shaped = d9_shape_other(&p->shape, bus->y[i], t->crush_st);
++            bus->y[i] = d9_biquad_tick(&dc, shaped) * out_gain;
++        }
+     }
+-    d9_biquad_t dc = t->dc_block;
+-    for (int i = 0; i < m; ++i)
+-        bus->y[i] = d9_biquad_tick(&dc, bus->y[i]) * t->out_gain;
+     t->dc_block = dc;
+ #else
+     for (int i = 0; i < m; ++i) {

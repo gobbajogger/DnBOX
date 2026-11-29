@@ -1,0 +1,93 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -818,10 +818,23 @@
+         d9_biquad_tick(f, end[i]);
+ }
+ 
++/* Cur is published for the UI after this bounded render span. This
++ * variant keeps the last raw sample in a local and commits it once. */
++static inline float d9_tick_value(d9_env_t *e)
++{
++    const float last = e->v;
++    if (e->left) {
++        if (--e->left) e->v *= e->r;
++        else e->v = e->v1;
++    }
++    return last;
++}
++
+ /* Kick (er99_bt_render with the stock sweep, one shell) */
+ static void d9_render_bd(d9_bt_t *v, const float *nz, const d9_bus_t *bus, int n)
+ {
+     const int m = n < v->mute ? n : v->mute;
++    float last_amp = 0.0f;
+     v->mute -= m;
+     d9_env_anchor(&v->amp);
+     d9_env_anchor(&v->click_env);
+@@ -837,7 +850,7 @@
+         else { inc = d9_inc(v->bd_base + v->bd_df); v->bd_df *= v->bd_mult; }
+         if (v->amp_hold_left > 0 && --v->amp_hold_left == 0)
+             d9_env_exp(&v->amp, 0.00001f, v->decay * 0.001f * D9_SR);
+-        const float amp = d9_env_tick(&v->amp);
++        const float amp = last_amp = d9_tick_value(&v->amp);
+ 
+         v->ph += inc;
+         float o = d9_diode16(d9_tri(v->ph));
+@@ -855,6 +868,7 @@
+         }
+         bus->y[i] = (body + click) * v->out_gain;
+     }
++    if (m > 0) v->amp.cur = last_amp;
+     d9_emit_block(bus, m);
+     if (!(v->impulse > 0 || v->click_env.left))
+         v->click_stale = 1;
+@@ -925,6 +939,7 @@
+ static void d9_render_sd(d9_bt_t *v, const float *nz, const d9_bus_t *bus, int n)
+ {
+     const int m = n < v->mute ? n : v->mute;
++    float last_amp = 0.0f;
+     v->mute -= m;
+     d9_env_anchor(&v->pitch);
+     d9_env_anchor(&v->amp);
+@@ -951,7 +966,7 @@
+ #else
+         const float f = d9_env_tick(&v->pitch);
+ #endif
+-        float amp = d9_env_tick(&v->amp);
++        float amp = last_amp = d9_tick_value(&v->amp);
+         amp = d9_vca(amp);
+ 
+ #if DNBOX_DIAG_D9_STEADY_SYNTH
+@@ -981,6 +996,7 @@
+         }
+         bus->y[i] = y * v->out_gain;
+     }
++    if (m > 0) v->amp.cur = last_amp;
+     d9_emit_block(bus, m);
+ }
+ 
+@@ -1142,6 +1158,7 @@
+     if (!s->playing)
+         return;
+     const int m = n < s->mute ? n : s->mute;
++    float last_out = 0.0f;
+     s->mute -= m;
+     d9_env_anchor(&s->out);
+     const int drive = s->drive > 0.25f;
+@@ -1172,7 +1189,7 @@
+             pos += inc + (f2 < frac); \
+             frac = f2; \
+         } \
+-        v *= d9_env_tick(&s->out);
++        v *= (last_out = d9_tick_value(&s->out));
+     if (!drive) {
+         for (int i = 0; i < m; ++i) { D9_SMP_CORE; bus->y[i] = v; }
+     } else if (s->shape.type == 0) {
+@@ -1189,6 +1206,7 @@
+             bus->y[i] = v;
+         }
+     }
++    if (m > 0) s->out.cur = last_out;
+     s->pos = pos;
+     s->frac = frac;
+     s->dk = dk;

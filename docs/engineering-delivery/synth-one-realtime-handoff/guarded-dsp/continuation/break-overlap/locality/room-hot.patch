@@ -1,0 +1,51 @@
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -46,7 +46,7 @@
+           .text.d9_render_clap .text.d9_shape_other .text.d9_tanh .text.d9_tom_partial
+           .text.d9_warm .text.memcpy .text.master_process_st
+           .text.djf_gsmooth .text.djf_tick .text.fm_db2lin .text.soft_knee .text.fx_reverb
+-          .text.s1u_lfo_tick .text.s1u_comp)
++          .text.s1u_lfo_tick .text.s1u_comp .text.s1u_hp2 .text.s1u_crush_run)
+         . = ALIGN(4);
+         _s1_hot_load_end = .;
+         *(.text*) *(.rodata*) . = ALIGN(4); _etext = .;
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1894,6 +1894,13 @@
+ #endif
+ #endif
+     (void)cr; (void)cw;
++#if DNBOX_DIAG_RAMPATH_HP2 && S1C_FAST && !S1C_BUSFX
++    const __typeof__(&s1u_hp2) room_hp2 = FM1_RENDER_ENTRY(s1u_hp2);
++    const __typeof__(&s1u_crush_run) wet_crush = FM1_RENDER_ENTRY(s1u_crush_run);
++#else
++#define room_hp2 hp2
++#define wet_crush s1u_crush_run
++#endif
+ #if DNBOX_S1_CACHE_INSERT_COEFFICIENTS && S1C_FAST && S1C_CSM && S1C_NO_SEQ
+     /* Most insert controls settle for long periods. The coefficients still
+      * refresh at the original sample when a smoothed control is moving. */
+@@ -2173,7 +2180,7 @@
+             }
+ #endif
+         }
+-        y = s1u_crush_run(&s->crush, y);
++        y = wet_crush(&s->crush, y);
+         y *= lfo10(s, P(LTREM));
+         /* autopan, equal power */
+         float L, R;
+@@ -2439,11 +2446,11 @@
+             room_twin=0;
+         }
+ #endif
+-        hl = hp2(s->hp_y[0], mL, s->hpk[0] * 2.0f, s->hpk[1], s->hpk[2]);
++        hl = room_hp2(s->hp_y[0], mL, s->hpk[0] * 2.0f, s->hpk[1], s->hpk[2]);
+ #if DNBOX_S1_ROOM_MONO_INPUT && !S1C_BUSFX
+-        hr = room_twin ? hl : hp2(s->hp_y[1], mR, s->hpk[0] * 2.0f, s->hpk[1], s->hpk[2]);
++        hr = room_twin ? hl : room_hp2(s->hp_y[1], mR, s->hpk[0] * 2.0f, s->hpk[1], s->hpk[2]);
+ #else
+-        hr = hp2(s->hp_y[1], mR, s->hpk[0] * 2.0f, s->hpk[1], s->hpk[2]);
++        hr = room_hp2(s->hp_y[1], mR, s->hpk[0] * 2.0f, s->hpk[1], s->hpk[2]);
+ #endif
+ #else
+         float hl = buthp(s->hp_y[0], mL, P(RVHP), s->sr) * 2.0f, hr = buthp(s->hp_y[1], mR, P(RVHP), s->sr) * 2.0f;
