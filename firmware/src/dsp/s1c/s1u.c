@@ -45,7 +45,11 @@ float s1u_env_step(s1u_env *e, float gate, float atk, float dec, float sus, floa
 }
 
 /* ---- table sine ---- */
+#if DNBOX_DIAG_PREPARED_LEAVES
+const float s1u_sin_table[257] = {
+#else
 static const float sin_t256[257] = {
+#endif
     0.0f, 0.024541229f, 0.0490676761f, 0.0735645667f, 0.0980171412f, 0.122410677f, 0.146730468f, 0.170961887f,
     0.195090324f, 0.219101235f, 0.242980182f, 0.266712755f, 0.290284663f, 0.313681751f, 0.336889863f, 0.359895051f,
     0.382683426f, 0.405241311f, 0.427555084f, 0.449611336f, 0.471396744f, 0.492898196f, 0.514102757f, 0.534997642f,
@@ -82,10 +86,14 @@ static const float sin_t256[257] = {
 };
 float s1u_sin(uint32_t ph)
 {
+#if DNBOX_DIAG_PREPARED_LEAVES
+    return s1u_sin_inline(ph);
+#else
     uint32_t i = ph >> 24;
     float f = (float)(ph & 0xFFFFFFu) * (1.0f / 16777216.0f);
     float a = sin_t256[i];
     return fm_mac_add(a, f, sin_t256[i + 1u] - a);
+#endif
 }
 
 /* ---- LFO ---- */

@@ -398,6 +398,25 @@ static float voice_run(s1c *s, s1c_voice *v)
 #define sine_t s1u_sin
 #endif
 #if S1C_KR > 1
+#if DNBOX_DIAG_PREPARED_LEAVES
+#if !DNBOX_DIAG_STEADY_VOICE
+#error "Prepared DSP leaves require the guarded full-rate voice kernel"
+#endif
+static inline float release_env(s1u_env *e, float gate, float sustain)
+{
+    e->prev = gate;
+    return e->y = (1.0f - e->a) * (gate * sustain) + e->a * e->y;
+}
+
+static inline uint32_t prepared_phase_inc(float dt)
+{
+    /* This range has only two possible floor values. Keep the original
+     * phase wrapping and two-rounding conversion for every other value. */
+    if (dt >= 0.0f && dt < 1.0f) return ph_inc_bounded(dt);
+    if (dt < 0.0f && dt >= -1.0f) return ph_inc_bounded(dt + 1.0f);
+    return ph_inc(dt);
+}
+#endif
 #if DNBOX_DIAG_STEADY_VOICE
 static inline float prepared_pulse_saw(uint32_t *phase, uint32_t step, float blend)
 {
@@ -442,6 +461,12 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
             v->ef.mode = E_DEC;
             v->ef.a = pole(P(FD), s->sr);
         }
+#if DNBOX_DIAG_PREPARED_LEAVES
+    } else if (v->gate == 0.0f && v->ea.prev == 0.0f && v->ef.prev == 0.0f &&
+               v->ea.mode == E_REL && v->ef.mode == E_REL) {
+        v->amp = release_env(&v->ea, v->gate, P(AS));
+        v->fenv = release_env(&v->ef, v->gate, P(FS));
+#endif
     } else {
 #if DNBOX_DIAG_STEADY_VOICE
         float decay = clampf(P(AD) * (prepared ? 1.0f : lfo10(s, P(LDEC))), 0.005f, 2.0f);
@@ -538,7 +563,12 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
     float o2 = morph_step(&v->ph[1], v->osc_dt[1], P(I2), bl, v->osc_step[1]) * v->vamp * P(VOL2);
 #endif
     float y = fm_mac_add((1.0f - v->kbal) * o1, v->kbal, o2);
-    float sub = sine_t(v->ph[2]);
+#if DNBOX_DIAG_PREPARED_LEAVES
+#define VOICE_SINE(phase) (prepared ? s1u_sin_inline(phase) : sine_t(phase))
+#else
+#define VOICE_SINE(phase) sine_t(phase)
+#endif
+    float sub = VOICE_SINE(v->ph[2]);
     v->ph[2] += v->sub_step;
 #if DNBOX_DIAG_STEADY_VOICE
     y += !prepared && P(SUBSQ) != 0.0f ? (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
@@ -551,13 +581,19 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
          * step. This includes FM patches that still mix the carrier. */
         uint32_t carrier_step = v->fm_step;
         if (!(v->kidx == 0.0f && v->kff > 0.0f && v->kff <= 0.5f * s->sr)) {
-            float mod = sine_t(v->mph) * v->kff * v->kidx;
-            carrier_step = ph_inc((v->kff + mod) / s->sr);
+            float mod = VOICE_SINE(v->mph) * v->kff * v->kidx;
+            float dt = (v->kff + mod) / s->sr;
+#if DNBOX_DIAG_PREPARED_LEAVES
+            carrier_step = prepared ? prepared_phase_inc(dt) : ph_inc(dt);
+#else
+            carrier_step = ph_inc(dt);
+#endif
         }
         v->mph += v->fm_step;
-        y += sine_t(v->cph) * v->vamp * P(FMV);
+        y += VOICE_SINE(v->cph) * v->vamp * P(FMV);
         v->cph += carrier_step;
     }
+#undef VOICE_SINE
 #if DNBOX_DIAG_STEADY_VOICE
     if (prepared || P(NOISEV) != 0.0f) {
         s->rnd = noise_next(s->rnd);

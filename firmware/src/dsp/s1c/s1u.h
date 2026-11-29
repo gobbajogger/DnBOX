@@ -10,6 +10,17 @@
 typedef struct { float y, a, prev; uint8_t mode, pad[3]; } s1u_env;
 enum { S1U_E_CLEAR, S1U_E_ATK, S1U_E_DEC, S1U_E_REL };
 float s1u_env_step(s1u_env *e, float gate, float atk, float dec, float sus, float rel, float sr);
+#if DNBOX_DIAG_PREPARED_LEAVES
+#include "../../../hal/fm_mac.h"
+extern const float s1u_sin_table[257];
+static inline __attribute__((always_inline)) float s1u_sin_inline(uint32_t ph)
+{
+    uint32_t i = ph >> 24;
+    float f = (float)(ph & 0xFFFFFFu) * (1.0f / 16777216.0f);
+    float a = s1u_sin_table[i];
+    return fm_mac_add(a, f, s1u_sin_table[i + 1u] - a);
+}
+#endif
 
 /* ---- LFO: sine / square / saw up / saw down, smoothed, unipolar outputs ----
  * o01 = 0..amount (adds), o10 = 1-amount..1 (scales). */
