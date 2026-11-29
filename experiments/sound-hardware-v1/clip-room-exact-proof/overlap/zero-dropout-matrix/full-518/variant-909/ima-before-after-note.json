@@ -1,0 +1,22 @@
+{
+  "base-dry": {
+    "post": 37,
+    "pre": 4,
+    "total": 41
+  },
+  "base-wet": {
+    "post": 37,
+    "pre": 3,
+    "total": 40
+  },
+  "ima-dry": {
+    "post": 37,
+    "pre": 3,
+    "total": 40
+  },
+  "ima-wet": {
+    "post": 37,
+    "pre": 0,
+    "total": 37
+  }
+}

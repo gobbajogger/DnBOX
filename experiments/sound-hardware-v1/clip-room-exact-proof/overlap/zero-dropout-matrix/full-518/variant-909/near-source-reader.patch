@@ -1,0 +1,65 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -973,6 +973,49 @@
+     d9_emit_block(bus, m);
+ }
+ 
++/* Bounded forward read for a driven type-0 cymbal at a 1.x sample stride.
++ * Previous fractional carry is exactly whether the next output needs one
++ * additional decoded sample. Post all decoder and cursor state once, with no
++ * lookahead beyond what the generic loop would have touched. */
++#ifdef D9_NEAR_SAMPLE_PROBE
++uint32_t d9_near_sample_ticks, d9_near_extra_ticks;
++#endif
++static void d9_smp_near(d9_smp_t *s, const d9_bus_t *bus, int m, float pre)
++{
++    uint32_t pos = s->pos, frac = s->frac, dk = s->dk;
++    int32_t pred = s->pred, idx = s->idx, h0 = s->h0, h1 = s->h1;
++    const uint8_t *adpcm = s->adpcm;
++    const uint32_t incf = s->incf;
++    const float k = s->shape.k, g = s->shape.g;
++    unsigned extra = dk == pos;
++#ifdef D9_NEAR_SAMPLE_PROBE
++    d9_near_sample_ticks += (unsigned)m;
++#endif
++    for (int i = 0; i < m; ++i) {
++        if (extra) {
++            h1 = ima_decode(adpcm, dk++, &pred, &idx);
++#ifdef D9_NEAR_SAMPLE_PROBE
++            d9_near_extra_ticks++;
++#endif
++        }
++        h0 = h1;
++        h1 = ima_decode(adpcm, dk++, &pred, &idx);
++        const float a = (float)h0 * (1.0f / 32768.0f);
++        const float b = (float)h1 * (1.0f / 32768.0f);
++        const float fr = (float)frac * (1.0f / 4294967296.0f);
++        float v = a + (b - a) * fr;
++        const uint32_t f2 = frac + incf;
++        extra = f2 < frac;
++        pos += 1u + extra;
++        frac = f2;
++        v *= d9_env_tick(&s->out);
++        bus->y[i] = d9_tanh_inline(k * (v * pre)) * g;
++    }
++    s->pos = pos; s->frac = frac; s->dk = dk;
++    s->pred = pred; s->idx = idx; s->h0 = h0; s->h1 = h1;
++    d9_emit_block(bus, m);
++}
++
+ /* Hats, ride, crash (render_sampler) */
+ static void d9_render_smp(d9_smp_t *s, const d9_bus_t *bus, int n)
+ {
+@@ -983,6 +1026,12 @@
+     d9_env_anchor(&s->out);
+     const int drive = s->drive > 0.25f;
+     const float pre = 1.0f + s->drive * 0.5f;
++    if (drive && s->shape.type == 0 && m > 0 && s->inc == 1u &&
++        s->pos < s->len && s->len - s->pos >= 2u * (unsigned)m + 2u &&
++        (s->dk == s->pos || s->dk == s->pos + 1u)) {
++        d9_smp_near(s, bus, m, pre);
++        return;
++    }
+     const uint8_t *adpcm = s->adpcm;
+     const uint32_t len = s->len;
+     uint32_t pos = s->pos, frac = s->frac, dk = s->dk;

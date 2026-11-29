@@ -1,0 +1,66 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -973,6 +973,47 @@
+     d9_emit_block(bus, m);
+ }
+ 
++/* After the last source sample, the default shaper maps positive zero to
++ * positive zero and has no state. Keep the original multiply recurrence and
++ * exact endpoint/current envelope values, without the dead sample processing. */
++#ifdef D9_POST_SAMPLE_PROBE
++uint32_t d9_post_sample_ticks;
++#endif
++static inline int d9_post_sample_zero(const d9_smp_t *s, int drive, float pre)
++{
++    const d9_env_t *e = &s->out;
++    const fm_bits_t v = {.f=e->v}, v1 = {.f=e->v1}, r = {.f=e->r};
++    if (((v.u | v1.u | r.u) >> 31) || !(e->r <= 1.0f) ||
++        !(e->v <= 0x1.fffffep127f && e->v1 <= 0x1.fffffep127f) || e->left < 0)
++        return 0;
++    if (!drive) return 1;
++    return s->shape.type == 0 && pre > 0.0f && pre <= 0x1.fffffep127f &&
++           s->shape.k > 0.0f && s->shape.k <= 0x1.fffffep127f &&
++           s->shape.g > 0.0f && s->shape.g <= 0x1.fffffep127f;
++}
++static void d9_post_sample_advance(d9_env_t *e, int n)
++{
++    if (!e->left) {
++        e->cur = e->v;
++        return;
++    }
++    const int k = n < e->left ? n : e->left - 1;
++    float cur = e->cur, v = e->v;
++    for (int i = 0; i < k; ++i) {
++        cur = v;
++        v *= e->r;
++    }
++    if (n > k) {
++        cur = n == k + 1 ? v : e->v1;
++        v = e->v1;
++        e->left = 0;
++    } else {
++        e->left -= k;
++    }
++    e->cur = cur;
++    e->v = v;
++}
++
+ /* Hats, ride, crash (render_sampler) */
+ static void d9_render_smp(d9_smp_t *s, const d9_bus_t *bus, int n)
+ {
+@@ -983,6 +1024,15 @@
+     d9_env_anchor(&s->out);
+     const int drive = s->drive > 0.25f;
+     const float pre = 1.0f + s->drive * 0.5f;
++    if (m > 0 && s->pos >= s->len && d9_post_sample_zero(s, drive, pre)) {
++#ifdef D9_POST_SAMPLE_PROBE
++        d9_post_sample_ticks += (unsigned)m;
++#endif
++        d9_post_sample_advance(&s->out, m);
++        for (int i = 0; i < m; ++i) bus->y[i] = 0.0f;
++        d9_emit_block(bus, m);  /* preserve exact per-bus signed zero additions */
++        return;
++    }
+     const uint8_t *adpcm = s->adpcm;
+     const uint32_t len = s->len;
+     uint32_t pos = s->pos, frac = s->frac, dk = s->dk;

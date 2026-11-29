@@ -1,0 +1,45 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -2576,6 +2576,15 @@
+     eng_c1_waited = 2;
+     return 1;
+ }
++#if DNBOX_S1_LAZY_SLOT_A
++static volatile uint32_t eng_a_voice_claims;
++static int bass_a_claim_peer(void)
++{
++    int ok=bass_b_claim_peer();
++    if(ok) ++eng_a_voice_claims;
++    return ok;
++}
++#endif
+ #endif
+ static int bass_render_job(int bv, int core, unsigned n, float *bl, float *br)
+ {
+@@ -2596,12 +2605,23 @@
+ #if DNBOX_S1_LAZY_PEER
+         /* A deferred B starts while the drum worker still owns the mailbox.
+          * Arm the later claim only on the map with no split 808 scratch. */
+-        int lazy_split = !can_split && !core && bv == 1
++        int lazy_split = !can_split && !core &&
++#if DNBOX_S1_LAZY_SLOT_A
++            /* On this map neither kit owns workspace B. Slot A is the sole
++             * foreground renderer until its split joins, before B can start. */
++            (bv == 1 || (bv == 0 && eng_808_split == 2u))
++#else
++            bv == 1
++#endif
+             && eng_c1_mask == ((1u << JB_909) | (1u << JB_808))
+-            && original_runtime_s1_early_ok(&original_bass[1]);
++            && original_runtime_s1_early_ok(&original_bass[bv]);
+         if (lazy_split) {
+             extern void s1c_split_arm(void *, unsigned, int (*)(void));
+-            s1c_split_arm(&original_workspace_b.s1_worker, sizeof original_workspace_b.s1_worker, bass_b_claim_peer);
++            s1c_split_arm(&original_workspace_b.s1_worker, sizeof original_workspace_b.s1_worker,
++#if DNBOX_S1_LAZY_SLOT_A
++                          bv == 0 ? bass_a_claim_peer :
++#endif
++                          bass_b_claim_peer);
+         }
+ #endif
+ #endif

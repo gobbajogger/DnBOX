@@ -1,0 +1,85 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -882,9 +882,24 @@
+     split_claim = 0;
+ #endif
+ }
++#if DNBOX_S1_SPLIT_RNG && DNBOX_S1_COMMIT_TILE && !S1C_HFR
++#define S1CT_SPLIT_RNG 1
++/* Match the sequential LCG use by the opposite half without touching its
++ * voice or any effect; no random values are consumed by this FX configuration. */
++static inline void split_skip_rng(s1c *s, unsigned lo, unsigned hi)
++{
++    if (P(NOISEV) != 0.0f)
++        for (unsigned j=lo; j<hi; ++j)
++            if (s->v[j].stage) s->rnd=s->rnd*1664525u+1013904223u;
++}
++#endif
+ static int split_lfo_active(const s1c *s)
+ {
+-    return (int)P(LCUT) || (int)P(LFENV);
++    return (int)P(LCUT) || (int)P(LFENV)
++#if S1CT_SPLIT_RNG
++        || (int)P(LPITCH) || (int)P(LFM) || (P(NOISEV) != 0.0f && (int)P(LNOISE))
++#endif
++        ;
+ }
+ static inline void split_lfo_tick(const s1c *s, s1u_lfo *lfo)
+ {
+@@ -914,9 +929,12 @@
+ {
+     static const uint8_t ids[] = {I1,I2,BAL,VOL1,VOL2,SUBV,SUBOCT,FMV,FMA,NOISEV,
+        CUT,RES,FMIX,FENV,FA,FD,FS,FR,AA,AD,AS,AR,DET2,DETM,KTRK};
+-    if (S1C_VOICES != 6 || s->mono_prev || P(MONO) != 0.0f || P(NOISEV) != 0.0f ||
++    if (S1C_VOICES != 6 || s->mono_prev || P(MONO) != 0.0f ||
++#if !S1CT_SPLIT_RNG
++        P(NOISEV) != 0.0f || (int)P(LPITCH) || (int)P(LFM) ||
++#endif
+         (int)P(LRES) || (int)P(LMIX) || (int)P(LDEC) ||
+-        (int)P(LFM) || (int)P(LDET) || (int)P(LPITCH)) return 0;
++        (int)P(LDET)) return 0;
+     unsigned active=0;
+     for (unsigned j=0;j<S1C_VOICES;j++) {
+         if(s->v[j].stage==1 && s->v[j].root>=0) ++active;
+@@ -976,6 +994,9 @@
+         if(m>S1C_COMMIT_N)m=S1C_COMMIT_N;
+         for(unsigned k=0;k<m;++k) {
+             if(lfo_active) split_lfo_tick(&w->copy,w->copy.lfo);
++#if S1CT_SPLIT_RNG
++            split_skip_rng(&w->copy,0,DNBOX_S1_SPLIT_START);
++#endif
+             for(unsigned j=0;j<S1C_SPLIT_UPPER;++j) {
+                 s1c_voice *v=&w->copy.v[DNBOX_S1_SPLIT_START+j];
+                 if(v->stage) slot->term[k][j]=voice_run(&w->copy,v);
+@@ -1162,7 +1183,11 @@
+          * freezes all of their coefficient inputs, excludes shared voice RNG
+          * and mono, and admits no sequencer event within this render span.
+          * Preserve the official current LFO for the serial insert effects. */
+-        if (split_live && f>=lower_end) {
++        if (split_live && f>=lower_end
++#if S1CT_SPLIT_RNG
++            && P(NOISEV) == 0.0f
++#endif
++            ) {
+             unsigned left=work->len-(f-split_at);
+             unsigned count=left<S1C_COMMIT_N?left:S1C_COMMIT_N;
+             lower_at=f; lower_end=f+count;
+@@ -1214,11 +1239,17 @@
+             }
+             if(split_live) {
+                 consumed=1;
+-#if !(DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE)
++#if !(DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE) || S1CT_SPLIT_RNG
++#if DNBOX_S1_PREFILL_LOWER && S1CT_SPLIT_RNG
++                if(P(NOISEV) != 0.0f)
++#endif
+                 for(unsigned j=0;j<DNBOX_S1_SPLIT_START;j++)
+                     if(s->v[j].stage) y+=voice_run(s,&s->v[j]);
+ #endif
+ #if DNBOX_S1_COMMIT_TILE
++#if S1CT_SPLIT_RNG
++                split_skip_rng(s,DNBOX_S1_SPLIT_START,S1C_VOICES);
++#endif
+                 const s1c_commit_tile *slot=&work->tile[(q/S1C_COMMIT_N)&1u];
+                 if(q && !(q%S1C_COMMIT_N)) {
+                     plat_cpu2_sync(); S1CT_STORE(work->released,q); plat_cpu2_sync();

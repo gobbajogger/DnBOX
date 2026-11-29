@@ -1,0 +1,4 @@
+XIP free: 2388 B
+pool raw free: 29960 B
+pool reserve: 8192 B
+pool margin: 21768 B

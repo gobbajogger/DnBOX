@@ -1,0 +1,41 @@
+--- a/firmware/src/dsp/drum808.c
++++ b/firmware/src/dsp/drum808.c
+@@ -960,6 +960,38 @@
+     for (i = 0; i < 6; i++)
+         dt[i] = bank_dt1(b, i);
+     for (n = 0; n < m; n++) {
++        /* A lane starting in a square plateau has zero BLEP correction
++         * from old+d through old+4d iff we conservatively stay at least
++         * its next step away from that plateau's upper edge. No new
++         * wrap can happen in admitted runs; keep RNG order on fallback. */
++        if ((n & 3) == 0 && n + 4 <= m && b->drift_cnt > 4 && !b->pend_wrap) {
++            unsigned high = 0;
++            int count = 0;
++            for (i = 0; i < 6; ++i) {
++                const uint32_t p = b->ph[i], d = dt[i];
++                const int h = p < BANK_DUTY;
++                const uint32_t room = (h ? BANK_DUTY : 0u) - p;
++                if (d > UINT32_MAX / 5u || room < 5u * d)
++                    break;
++                high |= (unsigned)h << i;
++                count += h;
++            }
++            if (i == 6) {
++                const float level = (float)(count * 2 - 6)
++                                  * 2.5f * (1.0f / 21.0f);
++                b->drift_cnt -= 4;
++                for (i = 0; i < 6; ++i)
++                    b->ph[i] += 4u * dt[i];
++                bus[n] = bus[n+1] = bus[n+2] = bus[n+3] = level;
++                if (cb_on) {
++                    const float v = (high & 16u ? 2.5f : -2.5f)
++                                  + (high & 32u ? 2.5f : -2.5f);
++                    pair[n] = pair[n+1] = pair[n+2] = pair[n+3] = v * 0.5f;
++                }
++                n += 3;
++                continue;
++            }
++        }
+         float sum = 0.0f;
+         if (D8_UNLIKELY(--b->drift_cnt <= 0)) {
+             b->drift_cnt = 256;

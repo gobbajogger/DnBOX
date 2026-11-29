@@ -1,0 +1,60 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -11,6 +11,30 @@
+ #include "ima_adpcm.h"
+ #include "../x0x_cold.h"          /* X0X_COLD: init/set/get are boot/UI/MIDI — not d9_render */
+ 
++/* 909-only precomputed ADPCM transition. BREAK keeps the shared decoder. */
++#ifdef X0X_HOST
++static int32_t d9_ima_step[89][16];
++#else
++static int32_t d9_ima_step[89][16] __attribute__((section(".pool")));
++#endif
++static inline int32_t d9_ima_decode(const uint8_t *d, uint32_t i,
++                                    int32_t *pred, int32_t *idx)
++{
++    const uint32_t byte = d[i >> 1];
++    const uint32_t code = (i & 1u) ? byte >> 4 : byte & 15u;
++    const int32_t entry = d9_ima_step[*idx][code];
++    const int32_t p = *pred + (entry >> 7);
++    *pred = p < -32768 ? -32768 : p > 32767 ? 32767 : p;
++    *idx = entry & 127;
++    return *pred;
++}
++#ifdef DNBOX_D9_IMA_LEAF
++int32_t d9_ima_doc_leaf(const uint8_t *d, uint32_t i, int32_t *p, int32_t *idx)
++{
++    return d9_ima_decode(d,i,p,idx);
++}
++#endif
++
+ #define D9_VCA_VT 0.0002f
+ #define D9_VCA_NORM (1.0f / (1.0f - D9_VCA_VT))
+ 
+@@ -468,6 +492,17 @@
+ /* Boot only (engine_init). d9_render and drum909_trigger stay -O2. */
+ X0X_COLD void drum909_init(drum909_t *d)
+ {
++    for (int i = 0; i < 89; ++i) {
++        const int step = IMA_STEP_T[i];
++        for (int code = 0; code < 16; ++code) {
++            const int mag = code & 7;
++            const int delta = ((step * (2 * mag + 1)) >> 3)
++                            - IMA_ROUND_CORR[((step & 7) << 3) | mag];
++            const int ni = i + IMA_IDX_T[mag];
++            const int next = ni < 0 ? 0 : ni > 88 ? 88 : ni;
++            d9_ima_step[i][code] = ((code & 8) ? -delta : delta) * 128 + next;
++        }
++    }
+     uint8_t *p = (uint8_t *)d;
+     for (unsigned i = 0; i < sizeof(*d); ++i)
+         p[i] = 0;
+@@ -998,7 +1033,7 @@
+             const uint32_t need = pos + 2 < len ? pos + 2 : len; \
+             while (dk < need) { \
+                 h0 = h1; \
+-                h1 = ima_decode(adpcm, dk++, &pred, &idx); \
++                h1 = d9_ima_decode(adpcm, dk++, &pred, &idx); \
+             } \
+             const int last = pos + 1 >= len; \
+             const float a = (float)(last ? h1 : h0) * (1.0f / 32768.0f); \

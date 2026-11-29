@@ -1,0 +1,89 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -2407,6 +2407,57 @@
+     meter(b, m, mix_level[b], n);
+ }
+ 
++/* Use the original per-bus add/multiply order. Across buses, the operations
++ * are independent, so a fast settled span can load the kit samples just once.
++ * A moving glide always uses the normal shared progress and threshold path. */
++static int kit_mix_settled(const glide_t *g)
++{
++    for (unsigned q=0;q<GL_N;++q)
++        if(g[q].cur!=g[q].tgt) return 0;
++    return 1;
++}
++static void mix_909_settled(uint32_t n)
++{
++    const glide_t *g=mix_glide[PART_909];
++    const float a=g[GL_L].cur,b=g[GL_R].cur,c=g[GL_VREV].cur,d=g[GL_VDLY].cur;
++    const float mr=g[GL_REV].cur,md=g[GL_DLY].cur,v=mix_level[PART_909];
++    float pk=part_peak[PART_909];
++    for (uint32_t i=0;i<n;++i) {
++        float l=dry_l[i],r=dry_r[i],m=(l+r)*0.5f;
++        float vl=rev[i]*c,dl=dly[i]*d;
++        dry_l[i]=l*a; dry_r[i]=r*b;
++        if (mr!=0.0f) vl+=m*mr;
++        if (md!=0.0f) dl+=m*md;
++        rev[i]=vl; dly[i]=dl;
++        mono[i]=m;
++        float x=fm_fabsf(m)*v;
++        if (x>pk)pk=x;
++    }
++    part_peak[PART_909]=pk;
++}
++static void mix_808_settled(float *left808,float *right808,uint32_t n)
++{
++    const glide_t *g=mix_glide[PART_808];
++    const float a=g[GL_L].cur,b=g[GL_R].cur,c=g[GL_VREV].cur,d=g[GL_VDLY].cur;
++    const float mr=g[GL_REV].cur,md=g[GL_DLY].cur,v=mix_level[PART_808];
++    float pk=part_peak[PART_808];
++    for (uint32_t i=0;i<n;++i) {
++        float l=left808[i],r=right808[i],m=(l+r)*0.5f;
++        float vl=rev[i],dl=dly[i];
++        if(a!=0.0f) dry_l[i]+=l*a;
++        if(b!=0.0f) dry_r[i]+=r*b;
++        if(c!=0.0f) vl+=t1[i]*c;
++        if(d!=0.0f) dl+=t2[i]*d;
++        if(mr!=0.0f) vl+=m*mr;
++        if(md!=0.0f) dl+=m*md;
++        rev[i]=vl; dly[i]=dl;
++        left808[i]=m;
++        float x=fm_fabsf(m)*v;
++        if(x>pk)pk=x;
++    }
++    part_peak[PART_808]=pk;
++}
++
+ /* ---- the two cores' jobs, balanced per stretch ----
+  * Five jobs: the 909 (renders straight into dry_l..dly, the mix's first term), the 808
+  * (its L/R in the stretch's out_l/out_r window, its sends in t1/t2), bass A and bass B
+@@ -2477,6 +2528,10 @@
+     if (!d808_was_active)
+         return;
+     mix_targets(PART_808, mix_level[PART_808], solo_parts);
++    if(n>=32u && kit_mix_settled(mix_glide[PART_808])) {
++        mix_808_settled(left808,right808,n);
++        return;
++    }
+     add_glide(dry_l, left808, &mix_glide[PART_808][GL_L], n);
+     add_glide(dry_r, right808, &mix_glide[PART_808][GL_R], n);
+     add_glide(rev, t1, &mix_glide[PART_808][GL_VREV], n);
+@@ -2639,6 +2694,9 @@
+             drum909_render_st_masked(&d909, dry_l, dry_r, rev, dly, (int)n, smc_audible_drums(solo, PART_909));
+             mix_targets(PART_909, mix_level[PART_909], solo_parts);
+             bfx_shape(PART_909, dry_l, dry_r, rev, dly, 4, (int)n);
++            if(n>=32u && kit_mix_settled(mix_glide[PART_909])) {
++                mix_909_settled(n);
++            } else {
+             for (i = 0; i < n; i++)                       /* kit send: filtered sides, still centred */
+                 mono[i] = (dry_l[i] + dry_r[i]) * 0.5f;
+             scale_glide(dry_l, &mix_glide[PART_909][GL_L], n);   /* then the part's PAN over the kit */
+@@ -2646,6 +2704,7 @@
+             scale_glide(rev, &mix_glide[PART_909][GL_VREV], n);
+             scale_glide(dly, &mix_glide[PART_909][GL_VDLY], n);
+             kit_sends(PART_909, mono, n);
++            }
+         }
+         if (!core)
+             PROF_ADD(PR_909, p9);

@@ -1,0 +1,115 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -2566,6 +2566,59 @@
+ /* 127 means B has not rendered. Reset before launching a stretch, used on core 0 only. */
+ static int8_t eng_early_b;
+ static uint32_t eng_early_b_cost;
++#if DNBOX_CHICAGO_PEER && !defined(X0X_HOST)
++/* Addresses and self/arena references are kept live. Back up bytes but
++ * execute at the same addresses, then restore only if the peer fails. */
++static struct {
++    original_runtime_part part;
++    original_chicago_fx2_compact fx;
++    bass_adapt_saved_t adapt;
++    float c13,makeup_to;
++} chi_peer_save POOL;
++static uint8_t chi_peer_armed;
++static volatile uint8_t chi_peer_ready;
++static volatile uint32_t chi_peer_ok,chi_peer_fault,chi_peer_elapsed;
++static int chi_peer_eligible(uint32_t n, uint32_t mask)
++{
++    return n>=64u && mask==((1u<<JB_909)|(1u<<JB_808)) &&
++        original_runtime_s1_early_ok(&original_bass[0]) &&
++        original_bass[1].kind==ORIGINAL_SOUND_CHICAGO &&
++        original_bass[1].stale_timers==0 &&
++#if X0X_ARP_ENGINE
++        original_bass[1].arp.seq.sequencerLastNotesCount==0 &&
++#endif
++        original_fx_ready && original_runtime_active(&original_bass[1]);
++}
++static void chi_peer_backup(void)
++{
++    memcpy(&chi_peer_save.part,&original_bass[1],sizeof chi_peer_save.part);
++    memcpy(&chi_peer_save.fx,&original_fx[1],sizeof chi_peer_save.fx);
++    chi_peer_save.adapt=bass_adapt_saved[1];
++    chi_peer_save.c13=bass_c13[1]; chi_peer_save.makeup_to=bass_accent_mk_to[1];
++}
++static void chi_peer_join(void)
++{
++    int ok=0;
++    if(!eng_c1_waited) {
++        ok=plat_cpu2_wait()==0;
++        eng_c1_waited=1;
++    }
++    eng_sync();
++    if(ok && chi_peer_ready) {
++        ++chi_peer_ok;
++        chi_peer_elapsed+=eng_early_b_cost;
++        return;
++    }
++    /* Never let a partial Chicago worker advance its borrowed histories
++     * twice. Existing platform wait/hold has retired it before restore. */
++    memcpy(&original_bass[1],&chi_peer_save.part,sizeof chi_peer_save.part);
++    memcpy(&original_fx[1],&chi_peer_save.fx,sizeof chi_peer_save.fx);
++    bass_adapt_saved[1]=chi_peer_save.adapt;
++    bass_c13[1]=chi_peer_save.c13; bass_accent_mk_to[1]=chi_peer_save.makeup_to;
++    eng_early_b=127;
++    ++chi_peer_fault;
++}
++#endif
+ #if DNBOX_S1_LAZY_PEER && DNBOX_S1_WORK_SPLIT && X0X_S1C
+ static int bass_b_claim_peer(void)
+ {
+@@ -2586,6 +2639,9 @@
+         extern void s1c_split_enable(void *, unsigned);
+         int can_split = !core && original_bass[bv].kind==ORIGINAL_SOUND_SYNTHONE &&
+             plat_cpu2_busy()==0;
++#if DNBOX_CHICAGO_PEER && !defined(X0X_HOST)
++        if(chi_peer_armed) can_split=0; /* peer is reserved for B */
++#endif
+         if(can_split && eng_c1_mask) {
+             /* Reuse the peer only after the previous whole job published all
+              * of its work, acknowledged its mailbox, and retired its stages. */
+@@ -2703,6 +2759,9 @@
+         float *bb[NBASS];
+         bb[bv] = bl; bb[1 - bv] = br;                     /* bass B renders right-left, as always */
+         int status;
++#if DNBOX_CHICAGO_PEER && !defined(X0X_HOST)
++        if(bv && !core && chi_peer_armed) chi_peer_join();
++#endif
+         if (bv && !core && eng_early_b != 127) {
+             status = eng_early_b;
+             tk -= eng_early_b_cost;
+@@ -2845,6 +2904,14 @@
+         eng_c1_next = (uint8_t)(j + 1);
+         eng_sync();
+     }
++#if DNBOX_CHICAGO_PEER && !defined(X0X_HOST)
++    if(chi_peer_armed) {
++        uint32_t n=eng_job_arg&0xffu, started=plat_ticks24();
++        eng_early_b=(int8_t)bass_render_job(1,1,n?n:256u,eng_bass_buf[2],eng_bass_buf[3]);
++        eng_early_b_cost=plat_ticks24()-started;
++        eng_sync(); chi_peer_ready=1u; eng_sync();
++    }
++#endif
+     eng_c1_next = JB_N;
+     eng_sync();
+ }
+@@ -3001,9 +3068,17 @@
+         eng_808_split = 2u;  /* the planner put two active kits on core 1 */
+ #endif
+     eng_808_body = (uint8_t)!eng_808_split;
++#if DNBOX_CHICAGO_PEER && !defined(X0X_HOST)
++    chi_peer_ready=0;
++    chi_peer_armed=(uint8_t)chi_peer_eligible(n,m);
++    if(chi_peer_armed) chi_peer_backup();
++#endif
+     eng_sync();
+     if (m && !plat_cpu2_run(core2_jobs, 0u)) {
+         eng_c1_mask = 0;                              /* one core: all of it here */
++#if DNBOX_CHICAGO_PEER && !defined(X0X_HOST)
++        chi_peer_armed=0;
++#endif
+         eng_808_split = 0;
+         eng_808_body = 1;
+     }
