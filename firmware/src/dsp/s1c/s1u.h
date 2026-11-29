@@ -35,6 +35,9 @@ float s1u_comp(float *st /* [4] */, float x, const s1u_cc *k, int upd);
 typedef struct { float ph, rec[2][4][3], out[2]; } s1u_phaser;
 /* Cache belongs to one render call at one fixed sample rate. */
 typedef struct { float width, f4, f5; } s1u_phaser_width;
+uint8_t s1u_phaser_factors(float factors[8], float *phase, float rate, float sr);
+void s1u_phaser_apply(s1u_phaser *p, float *l, float *r, float mix, float rate, float width,
+                      float fbk, float sr, s1u_phaser_width *cache, const float factors[8], unsigned mask);
 void s1u_phaser_block(s1u_phaser *p, float *l, float *r, float mix, float rate, float width_hz, float feedback, float sr, s1u_phaser_width *cache);
 void s1u_phaser_run(s1u_phaser *p, float *l, float *r, float mix, float rate, float width_hz, float feedback, float sr);
 

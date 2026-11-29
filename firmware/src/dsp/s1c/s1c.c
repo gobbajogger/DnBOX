@@ -700,6 +700,8 @@ static float xl_read(const s1c_dline *d, float del)
         if (pos < 0.0f) pos += (float)len;
     }
     int i = (int)pos; float f = pos - (float)i;
+    /* Adding len to a tiny negative position can round up to len. */
+    if (i == len) i = 0;
     int j = i + 1 == len ? 0 : i + 1;
     const uint16_t *b = (const uint16_t *)d->buf;
     return h16_get(b[i]) * (1.0f - f) + h16_get(b[j]) * f;
@@ -978,7 +980,15 @@ X0X_COLD __attribute__((noinline)) void s1c_attach(s1c *s, void *rvb, uint16_t *
 enum { S1_SERIAL, S1_EFFECTS, S1_VOICES, S1_REPLAY };
 enum { worker_voices = S1C_VOICES - 1 };
 typedef struct { float sum; uint32_t next_rng; } dry_prefix;
-static uint8_t worker_quarantined;
+static volatile uint8_t worker_quarantined;
+/* Published with the matching dry prefix; two banks of eight frames. */
+static struct {
+    float factors[16][8];
+    uint8_t mask[16];
+    volatile uint32_t consumed;
+} phaser_job;
+_Static_assert(sizeof(phaser_job) == 532, "phaser coefficient workspace");
+_Static_assert(sizeof(dry_prefix) == 8, "worker publication width");
 static struct {
     s1c seed, upper;
     dry_prefix sample[256], recovery[256];
@@ -1159,6 +1169,17 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
             if (lane == S1_REPLAY) {
                 voice_job.recovery[f] = prefix;
             } else {
+                if ((f & 7u) == 0) {
+                    while (f >= 16 && phaser_job.consumed < f - 8 && !worker_quarantined)
+                        plat_cpu2_sync();
+                    plat_cpu2_sync();
+                    if (worker_quarantined) return;
+                }
+                if (P(PHMIX) != 0.0f) {
+                    unsigned slot = f & 15u;
+                    phaser_job.mask[slot] = s1u_phaser_factors(phaser_job.factors[slot], &s->ph.ph,
+                                                              P(PHRATE), s->sr);
+                }
                 voice_job.sample[f] = prefix;
                 if ((f & 7u) == 7u || f + 1 == n) {
                     plat_cpu2_sync();
@@ -1187,7 +1208,23 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         float L, R;
         s1u_autopan(&s->pan_ph, y, P(PANF), P(PANA), s->sr, &L, &R);
         /* phaser */
-        s1u_phaser_block(&s->ph, &L, &R, P(PHMIX), P(PHRATE), P(PHW), P(PHFB), s->sr, &ph_width);
+#if S1C_VOICE_WORKER
+        if (lane == S1_EFFECTS && !worker_quarantined) {
+            if (P(PHMIX) != 0.0f) {
+                unsigned slot = f & 15u;
+                s1u_phaser_apply(&s->ph, &L, &R, P(PHMIX), P(PHRATE), P(PHW), P(PHFB),
+                                 s->sr, &ph_width, phaser_job.factors[slot], phaser_job.mask[slot]);
+            }
+            if ((f & 7u) == 7u || f + 1 == n) {
+                plat_cpu2_sync();
+                phaser_job.consumed = f + 1;
+                plat_cpu2_sync();
+            }
+        } else
+#endif
+        {
+            s1u_phaser_block(&s->ph, &L, &R, P(PHMIX), P(PHRATE), P(PHW), P(PHFB), s->sr, &ph_width);
+        }
 #if !S1C_BUSFX
         /* ping-pong delay with tracking low-pass on its input */
         float dL = L, dR = R;
@@ -1455,6 +1492,7 @@ static void produce_voices(uint32_t n)
 static void recover_voices(unsigned n)
 {
     worker_quarantined = 1;
+    plat_cpu2_sync();
     ++s1c_worker_stats[1];
     render_lane(&voice_job.seed, NULL, NULL, n, S1_REPLAY);
 }
@@ -1465,6 +1503,8 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         voice_job.seed = *s;
         voice_job.upper = *s;
         voice_job.ready = 0;
+        phaser_job.consumed = 0;
+        plat_cpu2_sync();
         if (plat_cpu2_run(produce_voices, n)) {
             render_lane(s, outl, outr, n, S1_EFFECTS);
             if (!worker_quarantined && plat_cpu2_wait() < 0)
