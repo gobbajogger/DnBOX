@@ -10,7 +10,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def score_dma_trace(path, abuf_address, pcm_halves):
+def score_dma_trace(path, abuf_address, pcm_halves, *, include_failed_edges=False):
     trace = path.read_bytes()
     require(trace.endswith(b'\n'), 'Truncated DMA trace')
     records = [json.loads(line) for line in trace.splitlines()]
@@ -85,7 +85,7 @@ def score_dma_trace(path, abuf_address, pcm_halves):
     if end['active_write'] or end['active_fingerprint'] != previous['active_fingerprint']:
         modified.append(previous['seq'])
     failed = sorted(set(incomplete + late + modified))
-    return {
+    result = {
         'dma_refill_verified': not failed,
         'dma_traced_halves': received,
         'dma_scored_halves': scored,
@@ -95,3 +95,6 @@ def score_dma_trace(path, abuf_address, pcm_halves):
         'dma_failed_edge_count': len(failed),
         'dma_first_failed_edge': failed[0] if failed else None,
     }
+    if include_failed_edges:
+        result['failed_edges'] = failed
+    return result

@@ -1,0 +1,28 @@
+{
+  "candidate": {
+    "compared": 234,
+    "matched": 234,
+    "compared_held": 157,
+    "matched_held": 157,
+    "first_mismatches": [],
+    "chicago_frames": 79008,
+    "worker_frames": 52,
+    "control_worker_frames": 0,
+    "render_recoveries": 0,
+    "peak_us": 14373,
+    "control_peak_us": 14964
+  },
+  "rollback": {
+    "compared": 232,
+    "matched": 232,
+    "compared_held": 155,
+    "matched_held": 155,
+    "first_mismatches": [],
+    "chicago_frames": 0,
+    "worker_frames": 52,
+    "control_worker_frames": 0,
+    "render_recoveries": 356,
+    "peak_us": 16456,
+    "control_peak_us": 14964
+  }
+}
