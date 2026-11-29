@@ -23,6 +23,13 @@
 #include "fastmath.h"
 #include "x0x_drum_tables.h"
 
+/* Only drum909.c opts into the two-rounding PI32 instructions. The float
+ * operations and their order stay identical in all users of this header. */
+#ifndef D9_ACCUMULATE
+#define D9_ACCUMULATE(acc, a, b) ((acc) + (a) * (b))
+#define D9_SUBTRACT(acc, a, b) ((acc) - (a) * (b))
+#endif
+
 #if defined(__GNUC__) || defined(__clang__)
 #define D9_INLINE static inline __attribute__((always_inline))
 #define D9_NOINLINE static __attribute__((noinline, unused))   /* not every includer uses every helper */
@@ -184,7 +191,14 @@ static inline void d9_biquad_reset(d9_biquad_t *f) { f->x1 = f->x2 = f->y1 = f->
 
 static inline float d9_biquad_tick(d9_biquad_t *f, float in)
 {
+#if D9_PRIVATE_MAC
+    float y = D9_ACCUMULATE(f->b0 * in, f->b1, f->x1);
+    y = D9_ACCUMULATE(y, f->b2, f->x2);
+    y = D9_SUBTRACT(y, f->a1, f->y1);
+    y = D9_SUBTRACT(y, f->a2, f->y2);
+#else
     const float y = f->b0 * in + f->b1 * f->x1 + f->b2 * f->x2 - f->a1 * f->y1 - f->a2 * f->y2;
+#endif
     f->x2 = f->x1; f->x1 = in;
     f->y2 = f->y1; f->y1 = y;
     return y;
@@ -246,7 +260,7 @@ D9_INLINE float d9_tanh_inline(float u)
         const float fr = a - (float)i;
         const float t0 = x0x_tanh_raw[(unsigned)i];      /* 0e88652c0: one exact const float table */
         const float t1 = x0x_tanh_raw[(unsigned)i + 1u];
-        t = t0 + (t1 - t0) * fr;
+        t = D9_ACCUMULATE(t0, t1 - t0, fr);
     }
     return u < 0.0f ? -t : t;
 }

@@ -6,6 +6,12 @@
  * that explain WHY a constant is what it is live in 9W9 and are not repeated. */
 #define X0X_DRUM_TABLES_DEFINE              /* the shared lookup tables live here (x0x_drum_tables.h) */
 #define X0X_IMA_TABLES_DEFINE               /* one IMA step/index table for breaks + 909 + engine */
+#if DNBOX_DIAG_D9_FULL_MAC
+#include "../../hal/fm_mac.h"
+#define D9_PRIVATE_MAC 1
+#define D9_ACCUMULATE fm_mac_add
+#define D9_SUBTRACT fm_mac_sub
+#endif
 #include "drum909.h"
 #include "x0x_drum_samples.h"
 #include "ima_adpcm.h"
@@ -48,7 +54,7 @@ D9_INLINE float d9_diode_coord(float a, float norm)
     const int32_t i = (int32_t)u.f;
     const float t0 = x0x_tanh_raw[(unsigned)i], t1 = x0x_tanh_raw[(unsigned)i + 1u];
     const float fr = u.f - (float)i;
-    fm_bits_t y = {.f = t0 + (t1 - t0) * fr};
+    fm_bits_t y = {.f = D9_ACCUMULATE(t0, t1 - t0, fr)};
     y.u |= sign;
     return y.f * norm;
 }
@@ -780,20 +786,20 @@ __attribute__((noinline)) static void d9_emit_block(const d9_bus_t *b, int m)
         const float pl = b->pl, pr = b->pr, dpl = b->dpl, dpr = b->dpr;
         if (dpl == 0.0f && dpr == 0.0f) {
             for (int i = 0; i < m; ++i) {
-                dry[i] += y[i] * pl;
-                dry_r[i] += y[i] * pr;
+                dry[i] = D9_ACCUMULATE(dry[i], y[i], pl);
+                dry_r[i] = D9_ACCUMULATE(dry_r[i], y[i], pr);
             }
         } else {
             for (int i = 0; i < m; ++i) {
-                dry[i] += y[i] * (pl + dpl * (float)i);
-                dry_r[i] += y[i] * (pr + dpr * (float)i);
+                dry[i] = D9_ACCUMULATE(dry[i], y[i], D9_ACCUMULATE(pl, dpl, (float)i));
+                dry_r[i] = D9_ACCUMULATE(dry_r[i], y[i], D9_ACCUMULATE(pr, dpr, (float)i));
             }
         }
     } else
         for (int i = 0; i < m; ++i)
             dry[i] += y[i];
-    if (b->rev) { float *rev = b->rev; const float k = b->srev; for (int i = 0; i < m; ++i) rev[i] += y[i] * k; }
-    if (b->dly) { float *dly = b->dly; const float k = b->sdly; for (int i = 0; i < m; ++i) dly[i] += y[i] * k; }
+    if (b->rev) { float *rev = b->rev; const float k = b->srev; for (int i = 0; i < m; ++i) rev[i] = D9_ACCUMULATE(rev[i], y[i], k); }
+    if (b->dly) { float *dly = b->dly; const float k = b->sdly; for (int i = 0; i < m; ++i) dly[i] = D9_ACCUMULATE(dly[i], y[i], k); }
 }
 
 /* A filter on the shared noise that a voice stopped running (its envelope had
@@ -832,7 +838,7 @@ static void d9_render_bd(d9_bt_t *v, const float *nz, const d9_bus_t *bus, int n
 
         v->ph += inc;
         float o = d9_diode16(d9_tri(v->ph));
-        o += 0.05f * o * o;
+        o = D9_ACCUMULATE(o, 0.05f * o, o);
         o = d9_biquad_tick(&v->dc_block, o);
         const float body = d9_shape_v(&v->shape, o, v->crush_st) * amp;
 
@@ -945,7 +951,7 @@ static void d9_render_sd(d9_bt_t *v, const float *nz, const d9_bus_t *bus, int n
         v->ph2 += d9_inc(f * ratio);
 #endif
         float o = d9_diode20_phase(v->ph);
-        o += d9_diode20_phase(v->ph2) * mix2;
+        o = D9_ACCUMULATE(o, d9_diode20_phase(v->ph2), mix2);
         o *= inv_mix;
         float y = d9_shape_v(&v->shape, o, v->crush_st) * amp;
 
@@ -994,14 +1000,14 @@ static void d9_render_tom(d9_tom_t *t, const d9_bt_t *p, const float *nz, const 
         const float f = d9_env_tick(&t->pitch);
         float o = 0.0f;
         t->ph[0] += d9_inc(f);
-        o += d9_diode20_phase(t->ph[0]) * d9_env_tick(&t->env[0]);
+        o = D9_ACCUMULATE(o, d9_diode20_phase(t->ph[0]), d9_env_tick(&t->env[0]));
         if (t->env[1].left) {
             t->ph[1] += d9_inc(f * 1.50f);
-            o += d9_diode20_phase(t->ph[1]) * d9_env_tick(&t->env[1]);
+            o = D9_ACCUMULATE(o, d9_diode20_phase(t->ph[1]), d9_env_tick(&t->env[1]));
         }
         if (t->env[2].left) {
             t->ph[2] += d9_inc(f * 2.75f);
-            o += d9_diode20_phase(t->ph[2]) * d9_env_tick(&t->env[2]);
+            o = D9_ACCUMULATE(o, d9_diode20_phase(t->ph[2]), d9_env_tick(&t->env[2]));
         }
         o *= 0.55f;
         float stick = 0.0f;
@@ -1022,7 +1028,7 @@ static void d9_render_tom(d9_tom_t *t, const d9_bt_t *p, const float *nz, const 
 
 static inline float d9_rim_ring(d9_biquad_t *f)
 {
-    const float y = 0.0f - f->a1 * f->y1 - f->a2 * f->y2;
+    const float y = D9_SUBTRACT(D9_SUBTRACT(0.0f, f->a1, f->y1), f->a2, f->y2);
     f->y2 = f->y1; f->y1 = y;
     return y;
 }
@@ -1040,7 +1046,7 @@ static void d9_render_rim(d9_rim_t *v, const float *nz, const d9_bus_t *bus, int
     for (; i < warm; ++i) {
         float exc = 0.0f;
         if (v->impulse > 0) {
-            exc += 1.0f + nz[i] * noise_mix;
+            exc += D9_ACCUMULATE(1.0f, nz[i], noise_mix);
             v->impulse--;
         }
         const float a = d9_env_tick(&v->amp);
@@ -1125,7 +1131,7 @@ static void d9_render_smp(d9_smp_t *s, const d9_bus_t *bus, int n)
             const float a = (float)(last ? h1 : h0) * (1.0f / 32768.0f); \
             const float b = last ? 0.0f : (float)h1 * (1.0f / 32768.0f); \
             const float fr = (float)frac * (1.0f / 4294967296.0f); \
-            v = a + (b - a) * fr; \
+            v = D9_ACCUMULATE(a, b - a, fr); \
             const uint32_t f2 = frac + incf; \
             pos += inc + (f2 < frac); \
             frac = f2; \
