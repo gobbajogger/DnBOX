@@ -39,7 +39,7 @@ typedef struct {
 #endif
 typedef struct {
     original_runtime_backend dsp;
-#if X0X_S1C && S1C_LIVE_DELAY
+#if X0X_S1C && S1C_LIVE_DELAY && !DNBOX_DIAG_S1_SHARED_DELAY
     _Alignas(4) uint16_t s1_delay_spare[S1C_DLY_WORDS];  /* owner-local live delay migration */
 #endif
 #if X0X_ARP_ENGINE

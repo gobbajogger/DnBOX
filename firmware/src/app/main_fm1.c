@@ -20,6 +20,21 @@ extern uint32_t _pool_start[], _pool_end[], _rt_start[], _rt_end[], _rt_load[], 
 _Static_assert(REND_FRAMES == UA_HALF, "usb.c sizes the USB audio ring band for this block");
 #endif
 static int32_t abuf[2u * HALF_WORDS] __attribute__((aligned(4)));
+#if DNBOX_DIAG_QUEUED_DMA
+/* One half is ready before the next interrupt. A late software producer
+ * can finish while the previously submitted half is playing. */
+static int32_t audio_queued[HALF_WORDS] __attribute__((section(".audio_queued"), aligned(4)));
+/* TIMER4 and ALNK use the same 24 MHz base. Track the free-bank edge even
+ * when a render crosses it and the interrupt arrives after its deadline. */
+static uint32_t audio_edge_tick;
+static uint8_t audio_edge_valid, audio_edge_half;
+#define AUDIO_COPY_RESERVE (HALF_DMA_TICKS / 8u)
+#define AUDIO_DEBT_LIMIT (HALF_DMA_TICKS / 2u)
+#if DNBOX_DIAG_QUEUED_PRESSURE
+static uint32_t audio_queue_debt;
+#endif
+#endif
+
 
 #define DBG_MAGIC 0x44424731u                       /* "DBG1": read with `fm1t memr` */
 struct x0x_dbg {
@@ -28,6 +43,7 @@ struct x0x_dbg {
     uint32_t crash_seen;                            /* the crash count already reported at a boot */
 } x0x_dbg __attribute__((section(".noinit")));
 static uint8_t safe_mode;
+#define SAFE_MISSING_FACTORY_DATA 2u
 #if X0X_DEBUG
 /* development: the slowest block since boot, taken apart (read over USB: tools/fm1_debug.py) */
 extern volatile uint32_t eng_dbg_wait, eng_dbg_nsub;
@@ -88,7 +104,19 @@ static void render_block(int32_t *o)                /* ALNK0: one half, measured
     audio_cpu_pct = (x0x_dbg.cpu_q8 * 100u) >> 8;
     if (us * 100u / budget > audio_peak_pct)
         audio_peak_pct = us * 100u / budget;        /* the PERF screen's peak (read and reset) */
+#if DNBOX_DIAG_QUEUED_DMA && DNBOX_DIAG_QUEUED_PRESSURE
+    /* An isolated slow render can spend the lead held in the ready half.
+     * Ask the load guard to shed when the producer is half a period
+     * behind, before the copy reserve. PERF reports the true render time. */
+    const uint32_t normal_pct = us * 100u / budget;
+    const uint32_t pressure = audio_queue_debt >= AUDIO_DEBT_LIMIT ||
+        (int32_t)(fm1_ticks() - audio_edge_tick) >= (int32_t)AUDIO_DEBT_LIMIT
+        ? (normal_pct > 92u ? normal_pct : 93u)
+        : us * 100u / (budget + budget / 4u);
+    engine_load(pressure, HALF_FRAMES);
+#else
     engine_load(us * 100u / budget, HALF_FRAMES);
+#endif
     x0x_dbg.halves++;
     x0x_dbg.last_us = us;
     if (us > x0x_dbg.max_us)
@@ -96,18 +124,48 @@ static void render_block(int32_t *o)                /* ALNK0: one half, measured
     x0x_dbg.in_audio = 0;
 }
 
-void fm1_alnk0_irq(void)                            /* via isr_alnk0 (hal/fm1_isr.S) */
+__attribute__((noinline)) static void fm1_audio_irq_body(void)
 {
     uint8_t p = fm1_audio_pending();
     fm1_audio_ack_aux(p);
     if (p & FM1_AUDIO_HALF) {
         uint32_t started = fm1_ticks();
         uint32_t half = fm1_audio_free_half();
+#if DNBOX_DIAG_QUEUED_DMA
+        uint32_t late = 0;
+        int on_time = 1;
+        if (audio_edge_valid) {
+            int32_t delta = (int32_t)(started - audio_edge_tick);
+            if (delta > 0)
+                late = (uint32_t)delta;
+            if (half != audio_edge_half || late >= HALF_DMA_TICKS - AUDIO_COPY_RESERVE) {
+                /* The free bank may be about to flip. Skip this copy and
+                 * reacquire the schedule at the next interrupt. */
+                on_time = 0;
+                audio_edge_valid = 0;
+            }
+        } else {
+            audio_edge_tick = started;
+            audio_edge_valid = 1;
+        }
+        audio_edge_half = (uint8_t)(half ^ 1u);
+        audio_edge_tick += HALF_DMA_TICKS;
+#if DNBOX_DIAG_QUEUED_PRESSURE
+        audio_queue_debt = on_time ? late : HALF_DMA_TICKS;
+#endif
+        if (on_time)
+            memcpy(abuf + half * HALF_WORDS, audio_queued, sizeof audio_queued);
+#else
         render_block(&abuf[half * HALF_WORDS]);
+#endif
         fm1_audio_ack_half();
         /* An even number of DMA flips restores the same half bit. The raw
          * TIMER4 interval brackets both half reads and tolerates a rollover. */
-        if (fm1_audio_free_half() != half ||
+        if (
+#if DNBOX_DIAG_QUEUED_DMA
+            !on_time ||
+#endif
+            fm1_audio_free_half() != half ||
             (uint32_t)(fm1_ticks() - started) >= HALF_DMA_TICKS) {
 #if X0X_DEBUG
             x0x_worst.late_in++;
@@ -115,7 +173,14 @@ void fm1_alnk0_irq(void)                            /* via isr_alnk0 (hal/fm1_is
             x0x_dbg.late++;                         /* the DMA moved on while we rendered */
             audio_xruns++;
         }
+#if DNBOX_DIAG_QUEUED_DMA
+        render_block(audio_queued);
+#endif
     }
+}
+void fm1_alnk0_irq(void)
+{
+    FM1_RENDER_ENTRY(fm1_audio_irq_body)();
 }
 extern void isr_alnk0(void);
 
@@ -124,6 +189,10 @@ static void audio_init(void)
     uint32_t i;
     for (i = 0; i < 2u * HALF_WORDS; i++)
         abuf[i] = 0;
+#if DNBOX_DIAG_QUEUED_DMA
+    memset(audio_queued, 0, sizeof audio_queued);
+    audio_edge_valid = 0;
+#endif
     fm1_audio_init(abuf, HALF_WORDS, isr_alnk0, 3);
 }
 
@@ -132,11 +201,31 @@ static void audio_silence(void)                     /* IRQs off (flash erase): t
     uint32_t i;
     for (i = 0; i < sizeof abuf / sizeof abuf[0]; i++)
         abuf[i] = 0;
+#if DNBOX_DIAG_QUEUED_DMA
+    memset(audio_queued, 0, sizeof audio_queued);
+#endif
 }
 
 /* ------------------------------------------------------------ timer --- */
 static uint8_t usb_due;
-void fm1_timer5_irq(void)
+#if DNBOX_TIMER5_COLD_POLL
+/* Runs only on a due tick outside the audio callback. Keeping the polling
+ * frame separate reduces register saves on every nested scan tick. */
+__attribute__((noinline)) static void fm1_timer5_poll(void)
+{
+    usb_due = 0;
+    usb_poll();
+#if X0X_TRS
+    uart_midi_poll();                           /* the TRS jack: same context, same queue */
+#endif
+#if X0X_BLE
+    fm1_t5w_check(2u, fm1_ms);
+    ble_service();                              /* Bluetooth MIDI: same context, same queue */
+    fm1_t5w_check(3u, fm1_ms);
+#endif
+}
+#endif
+FM1_DELAY_CODE(fm1_timer5_body) static void fm1_timer5_body(void)
 {
     static uint32_t sub;
 #if X0X_LCD_TRACE
@@ -162,7 +251,12 @@ void fm1_timer5_irq(void)
     /* 2 kHz: all USB SIE traffic lives here. This ISR now nests into the audio render (so the key
      * matrix keeps its rhythm, below); USB shares the MIDI queues with the audio ISR, so a poll that
      * falls inside the render waits for the first tick outside it, as it did before the nesting. */
+#if DNBOX_INPUT_FAST_ADC_SLOT
+    /* sub cycles from zero through nine. */
+    if (sub == 0u || sub == 5u) {
+#else
     if (sub % 5u == 0u) {
+#endif
         usb_due = 1;
 #if FELUCCA_UAC
         /* the USB audio stream cannot wait for the render (one packet per 1 ms frame, a render takes
@@ -173,6 +267,9 @@ void fm1_timer5_irq(void)
 #endif
     }
     if (usb_due && !x0x_dbg.in_audio) {
+#if DNBOX_TIMER5_COLD_POLL
+        FM1_XIP_ENTRY(fm1_timer5_poll)();
+#else
         usb_due = 0;
         usb_poll();
 #if X0X_TRS
@@ -182,6 +279,7 @@ void fm1_timer5_irq(void)
         fm1_t5w_check(2u, fm1_ms);
         ble_service();                              /* Bluetooth MIDI: same context, same queue */
         fm1_t5w_check(3u, fm1_ms);
+#endif
 #endif
     }
     if (++sub == 10u)
@@ -208,6 +306,12 @@ void fm1_timer5_irq(void)
     lcd_trace_record(LCD_T_TIMER5, (fm1_ticks() - lcd_t5_started) / FM1_TICKS_PER_US);
 #endif
 }
+
+void fm1_timer5_irq(void)
+{
+    FM1_DELAY_ENTRY(fm1_timer5_body)();
+}
+
 extern void isr_timer5(void);
 
 #if BOARD_SMK37
@@ -2340,7 +2444,12 @@ static void draw_safe_mode(void)
     char b[24];
     lcd_fill(0, 0, 240, 240, C_BLACK);
     draw_text_box(0, 18, 240, &FONT_B, "DnBOX SAFE MODE", C_HI, 1);
-    draw_text_box(0, 52, 240, &FONT_S, "STARTUP CRASHES: 2", C_WHITE, 1);
+#if X0X_FITTAB_RODATA
+    if (safe_mode == SAFE_MISSING_FACTORY_DATA)
+        draw_text_box(0, 52, 240, &FONT_S, "FACTORY DATA: REINSTALL", C_WHITE, 1);
+    else
+#endif
+        draw_text_box(0, 52, 240, &FONT_S, "STARTUP CRASHES: 2", C_WHITE, 1);
     draw_text_box(0, 102, 240, &FONT_S, "AUDIO: OFF    USB: ON", C_WHITE, 1);
     draw_text_box(0, 142, 240, &FONT_S, "WEB INSTALLER: REINSTALL", C_WHITE, 1);
     draw_text_box(0, 172, 240, &FONT_S, "PLAY: RETRY", C_HI, 1);
@@ -2428,6 +2537,11 @@ static void fm1_main(void)
             ota_boot_cleanup();
         }
     }
+#if X0X_FITTAB_RODATA
+    if (!flash_ok || !fittab_rodata_valid(fm1_xip_ptr(FL_FITTAB_LO), FL_FITTAB_HI - FL_FITTAB_LO,
+                                         FITTAB_RODATA_LEN, FITTAB_RODATA_CRC32))
+        safe_mode = SAFE_MISSING_FACTORY_DATA;
+#endif
     lcd_init();
     palette_set(1);
     {
@@ -2494,6 +2608,7 @@ static void fm1_main(void)
     /* USB reset blocks for 25 ms with interrupts masked. Start the 11.6 ms
      * audio DMA after that wait so its first free bank gets a full deadline. */
     usb_start();
+    fm1_delay_lease_start();
     audio_init();
 #else
     audio_init();

@@ -9,7 +9,11 @@
 #undef original_miami_base
 #undef original_miami_factory_name
 #define ORIGINAL_PROGRAM_VALUES_MIAMI 1
+#if X0X_FITTAB_RODATA
+#include "fittab_program_values.h"
+#else
 #include "program_values_compact.h"
+#endif
 #include <math.h>
 #include <stddef.h>
 #include <string.h>

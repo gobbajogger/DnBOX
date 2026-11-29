@@ -237,7 +237,12 @@ FM1_INLINE void smk__latch(void)
 }
 
 /* analog slot s (0..23): mux address s / 3, channel {A, B, C}[s % 3] */
+#if DNBOX_INPUT_FAST_ADC_SLOT
+/* For an eight-bit slot, (171 * slot) >> 9 is exactly slot / 3. */
+FM1_INLINE uint32_t smk__slot_addr(uint8_t s) { return ((uint32_t)s * 171u) >> 9; }
+#else
 FM1_INLINE uint32_t smk__slot_addr(uint32_t s) { return s / 3u; }
+#endif
 
 /* -------------------------------------------------------------- velocity --- */
 static uint32_t smk_curve(const uint16_t *t, uint32_t x)   /* stock curve: 5 points -> 1..1023 */
@@ -575,7 +580,12 @@ static void smk__wheel(uint32_t wheel, uint32_t raw)
 
 static void smk__analog(uint32_t slot, uint32_t raw)
 {
-    uint32_t a = smk__slot_addr(slot), ch = slot % 3u;
+    uint32_t a = smk__slot_addr(slot);
+#if DNBOX_INPUT_FAST_ADC_SLOT
+    uint32_t ch = slot - 3u * a;
+#else
+    uint32_t ch = slot % 3u;
+#endif
     if (ch == 0u) {
         smk__pad(SMK_PADMUX[a], raw);
     } else if (ch == 1u) {
@@ -649,7 +659,12 @@ static void fm1_input_tick(void)
     /* the mux address for the slot after this one goes out with the next word */
     {
         uint32_t s = smk_slot, ns = s + 1u == 24u ? 0u : s + 1u;
-        smk__adc_start(CH[s % 3u]);                          /* this slot: its address was latched now */
+        /* This slot's address was latched now. */
+#if DNBOX_INPUT_FAST_ADC_SLOT
+        smk__adc_start(CH[s - 3u * smk__slot_addr(s)]);
+#else
+        smk__adc_start(CH[s % 3u]);
+#endif
         smk_adc_slot = (uint8_t)s;
         smk_slot = (uint8_t)ns;
         smk_muxw = 0xFFFFFFC7u | smk__slot_addr(ns) << 3;

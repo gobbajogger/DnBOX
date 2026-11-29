@@ -40,18 +40,14 @@ typedef struct {
 /* indices of breaks_param() past the per-pattern settings */
 enum { BRK_LEVEL = BRK_NSET, BRK_PITCH, BRK_REV, BRK_DLY, BRK_NPARAM };
 
-typedef struct {
-    int16_t pred;                     /* IMA state BEFORE decoding the nibble at that index */
-    uint8_t idx, rsv;
-} brk_ima_t;
-
 typedef struct brk_bank {
     const uint8_t *adpcm;
     uint32_t n;                       /* samples */
     float sp16;                       /* source samples per 16th note: n / (bars * 16) */
     uint32_t start[33];                /* exact max-32 boundaries, start[32] = n */
-    brk_ima_t at_start[32];            /* exact decoder state at each max-32 boundary */
-    brk_ima_t ck[BRK_NCK];            /* decoder state every 1 << ck_shift samples */
+    /* Parallel fields retain aligned reads without each checkpoint's padding byte. */
+    int16_t start_pred[32], ck_pred[BRK_NCK];
+    uint8_t start_idx[32], ck_idx[BRK_NCK];
     uint8_t ck_shift;
     volatile uint8_t valid;           /* 0 while this snapshot is being built; published only when 1 */
     uint8_t gen;                      /* bumped on every load of this snapshot */
@@ -157,6 +153,11 @@ void breaks_stop(breaks_t *b);
 void breaks_live(breaks_t *b, int key, int down);  /* 0-7 hold slice of A, 8 reverse, 9 jungle stretch, 10 stutter */
 void breaks_slice_on(breaks_t *b, int slice); /* hold slice0..31 and retrigger it; sounding voice crossfades */
 void breaks_render(breaks_t *b, float *out, int n);  /* WRITES mono, n <= 256 */
+#if DNBOX_DIAG_BREAK_FORWARD_SPAN
+void breaks_render_main(breaks_t *b, float *out, int n); /* main audio owner */
+#else
+#define breaks_render_main breaks_render
+#endif
 void breaks_set_quiet(breaks_t *b, int quiet);
 int breaks_silent(const breaks_t *b);               /* the next render writes zeros */
 int breaks_nparams(void);

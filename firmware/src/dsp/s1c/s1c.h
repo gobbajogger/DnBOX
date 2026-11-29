@@ -161,6 +161,12 @@ typedef struct {
         float osc_gain[2], osc_offset, pulse_gain[2], sub_gain;
 #endif
         uint8_t active;
+#if DNBOX_DIAG_S1_KR16
+        uint8_t kr16;
+#endif
+#if DNBOX_DIAG_S1_LATE_FOLD
+        uint16_t late_fold_frames;
+#endif
     } prepared_voice;
 #endif
     /* fx */
@@ -196,6 +202,9 @@ typedef struct {
 #if S1C_LIVE_DELAY
     uint8_t *dly_spare;
     uint8_t dly_dirty, dly_wait;
+#if DNBOX_DIAG_S1_SHARED_DELAY
+    uint8_t dly_shared;       /* in the existing tail padding */
+#endif
 #endif
 #else
     S1C_SAMPLE dbuf[4][S1C_DLY_LEN];
@@ -292,6 +301,11 @@ void s1c_attach(s1c *s, void *rvb, uint16_t *wbuf, uint8_t *pool, int pool_bytes
 /* Lend a separate bank until the next s1c_attach. Return 0 and keep
  * the current bank on an invalid loan. */
 int s1c_attach_delay_spare(s1c *s, uint16_t spare[S1C_DLY_WORDS]);
+#if DNBOX_DIAG_S1_SHARED_DELAY
+/* A transient loan. The caller serializes all renderers borrowing it.
+ * Every active line remains in its owner arena across calls. */
+int s1c_attach_delay_scratch(s1c *s, uint16_t scratch[S1C_DLY_WORDS]);
+#endif
 #endif
 #endif
 #endif

@@ -7,6 +7,23 @@
 #include "fastmath.h"
 #include <string.h>
 #include "x0x_cold.h"
+#if DNBOX_DIAG_CHICAGO_SCHED_SRAM || DNBOX_DIAG_CHICAGO_BACKEND_SRAM
+#include "../../hal/fm_mac.h"
+#endif
+
+#if DNBOX_DIAG_CHICAGO_BACKEND_SRAM
+#define CHICAGO_OUT(fn) FM1_XIP_ENTRY(fn)
+#define CHICAGO_HOT(fn) __attribute__((noinline, section(".text.realtime_control_sram." #fn)))
+#else
+#define CHICAGO_OUT(fn) (fn)
+#define CHICAGO_HOT(fn)
+#endif
+#if DNBOX_DIAG_CHICAGO_BACKEND_SRAM && DNBOX_DIAG_CHICAGO_SCHED_SRAM
+/* These two scheduler leaves already move with this same copied island. */
+#define CHICAGO_SCHEDULE_CALL(fn) (fn)
+#else
+#define CHICAGO_SCHEDULE_CALL(fn) CHICAGO_OUT(fn)
+#endif
 
 #define BACKEND_READY UINT32_C(0x43484231)
 
@@ -31,32 +48,32 @@ static int total_cold_fx(const original_chicago_fx2_cold_owner *owner)
     return 1;
 }
 
-static int running(const original_chicago_backend *s)
+CHICAGO_HOT(chicago_running) static int running(const original_chicago_backend *s)
 {
     return s && s->ready == BACKEND_READY && s->status == ORIGINAL_CHICAGO_BACKEND_OK;
 }
 
-static int unavailable(const original_chicago_backend *s)
+CHICAGO_HOT(chicago_unavailable) static int unavailable(const original_chicago_backend *s)
 {
     return s && s->ready == BACKEND_READY ? s->status : ORIGINAL_CHICAGO_BACKEND_INVALID;
 }
 
-static int fault(original_chicago_backend *s);
+static int chicago_fault(original_chicago_backend *s);
 
-static int healthy(original_chicago_backend *s)
+CHICAGO_HOT(chicago_healthy) static int healthy(original_chicago_backend *s)
 {
     if (s->voice_owner.status && s->note_context.status && s->global_stage.status &&
         s->control_owner.status) return ORIGINAL_CHICAGO_BACKEND_OK;
-    return fault(s);
+    return chicago_fault(s);
 }
 
-static int fault(original_chicago_backend *s)
+CHICAGO_HOT(chicago_fault) static int chicago_fault(original_chicago_backend *s)
 {
     s->status = ORIGINAL_CHICAGO_BACKEND_FAULT;
     s->workspace = NULL;
     s->block_open = s->block_prepared = 0;
     s->block_frames = 0;
-    memset(&s->events, 0, sizeof s->events);
+    CHICAGO_OUT(memset)(&s->events, 0, sizeof s->events);
     return s->status;
 }
 
@@ -233,7 +250,7 @@ int original_chicago_backend_set(original_chicago_backend *s, unsigned macro, fl
     if (!running(s)) return unavailable(s);
     if (s->block_open && s->events.next_frame >= s->block_frames) return ORIGINAL_CHICAGO_BACKEND_INVALID;
     if (!original_chicago_control_owner_edit(&s->control_owner, macro, normalized))
-        return s->control_owner.status ? ORIGINAL_CHICAGO_BACKEND_INVALID : fault(s);
+        return s->control_owner.status ? ORIGINAL_CHICAGO_BACKEND_INVALID : chicago_fault(s);
     return healthy(s);
 }
 
@@ -241,7 +258,7 @@ int original_chicago_backend_tempo(original_chicago_backend *s, float bpm)
 {
     if (!running(s)) return unavailable(s);
     if (s->block_open || !tempo_valid(bpm)) return ORIGINAL_CHICAGO_BACKEND_INVALID;
-    if (!original_chicago_fx2_wrapper_tempo(&s->output.fx2, (int32_t)(bpm * 10.0f))) return fault(s);
+    if (!original_chicago_fx2_wrapper_tempo(&s->output.fx2, (int32_t)(bpm * 10.0f))) return chicago_fault(s);
     s->voice_owner.bpm = s->clock_input.bpm = bpm;
     return ORIGINAL_CHICAGO_BACKEND_OK;
 }
@@ -252,7 +269,7 @@ int original_chicago_backend_note(original_chicago_backend *s, unsigned key, uns
     if ((!s->block_open && !s->block_prepared) ||
         (s->block_open && s->events.next_frame >= s->block_frames) ||
         key >= 128 || velocity >= 128) return ORIGINAL_CHICAGO_BACKEND_INVALID;
-    if (!original_chicago_scheduler_note(&s->scheduler, (int32_t)key, (int32_t)velocity)) return fault(s);
+    if (!original_chicago_scheduler_note(&s->scheduler, (int32_t)key, (int32_t)velocity)) return chicago_fault(s);
     return healthy(s);
 }
 
@@ -265,7 +282,7 @@ int original_chicago_backend_damper(original_chicago_backend *s, unsigned value)
 {
     if (!running(s)) return unavailable(s);
     if (value >= 128 || (s->block_open && s->events.next_frame >= s->block_frames)) return ORIGINAL_CHICAGO_BACKEND_INVALID;
-    if (!original_chicago_scheduler_damper(&s->scheduler, value)) return fault(s);
+    if (!original_chicago_scheduler_damper(&s->scheduler, value)) return chicago_fault(s);
     return healthy(s);
 }
 
@@ -314,13 +331,13 @@ int original_chicago_backend_active(const original_chicago_backend *s)
          s->voice.active || s->voice.awaiting_restart);
 }
 
-static int disjoint(const void *a, size_t an, const void *b, size_t bn)
+CHICAGO_HOT(chicago_disjoint) static int disjoint(const void *a, size_t an, const void *b, size_t bn)
 {
     uintptr_t x = (uintptr_t)a, y = (uintptr_t)b;
     return x <= UINTPTR_MAX - an && y <= UINTPTR_MAX - bn && (x + an <= y || y + bn <= x);
 }
 
-static int workspace_valid(const original_chicago_backend_workspace *w, uint32_t n)
+CHICAGO_HOT(chicago_workspace_valid) static int workspace_valid(const original_chicago_backend_workspace *w, uint32_t n)
 {
     if (!w || !n || n > w->capacity || w->capacity > ORIGINAL_CHICAGO_BACKEND_MAX_BLOCK) return 0;
     const void *p[8] = {w->core_left,w->core_right,w->converted_left,w->converted_right,
@@ -335,7 +352,7 @@ static int workspace_valid(const original_chicago_backend_workspace *w, uint32_t
     return 1;
 }
 
-static int outputs_valid(const original_chicago_backend_workspace *w,
+CHICAGO_HOT(chicago_outputs_valid) static int outputs_valid(const original_chicago_backend_workspace *w,
     const float *left, const float *right, uint32_t n)
 {
     size_t bytes = sizeof(float) * n;
@@ -359,33 +376,33 @@ int original_chicago_backend_prepare(original_chicago_backend *s)
     chicago_arp_clock_prepare(&s->clock2, 44100,
         s->controls.routing.arp_base_note, s->controls.routing.arp_times);
     if (!original_chicago_scheduler_prepare(&s->scheduler) || healthy(s) != ORIGINAL_CHICAGO_BACKEND_OK)
-        return fault(s);
+        return chicago_fault(s);
     s->block_prepared = 1;
     return ORIGINAL_CHICAGO_BACKEND_OK;
 }
 
-static int begin_admitted(original_chicago_backend *s,
+CHICAGO_HOT(chicago_begin_admitted) static int chicago_begin_admitted(original_chicago_backend *s,
     original_chicago_backend_workspace *w, const original_engine_event *events,
     uint32_t count, uint32_t frames)
 {
     original_engine_events next;
-    if (!original_engine_events_bind(&next, events, count, frames, NULL, &s->control_owner))
+    if (!CHICAGO_OUT(original_engine_events_bind)(&next, events, count, frames, NULL, &s->control_owner))
         return ORIGINAL_CHICAGO_BACKEND_INVALID;
     /* The generic queue validates syntax; this policy also admits each FX
      * type edit before prepare or any earlier event can mutate the backend. */
     if (s->output.fx2.cold_policy) {
         for (uint32_t i = 0; i < count; ++i) {
             if (events[i].kind != ORIGINAL_EVENT_MACRO || events[i].parameter != 17) continue;
-            float value = original_math_float(events[i].value);
+            float value = CHICAGO_OUT(original_math_float)(events[i].value);
             original_chicago_program program = s->program;
             original_chicago_routing routing;
-            if (!original_chicago_program_set(&program, 17, value) ||
-                !original_chicago_program_routing(&program, &routing) ||
-                !original_chicago_fx2_wrapper_supports(&s->output.fx2, routing.fx[1][0]))
+            if (!CHICAGO_OUT(original_chicago_program_set)(&program, 17, value) ||
+                !CHICAGO_OUT(original_chicago_program_routing)(&program, &routing) ||
+                !CHICAGO_OUT(original_chicago_fx2_wrapper_supports)(&s->output.fx2, routing.fx[1][0]))
                 return ORIGINAL_CHICAGO_BACKEND_INVALID;
         }
     }
-    int prepared = original_chicago_backend_prepare(s);
+    int prepared = CHICAGO_OUT(original_chicago_backend_prepare)(s);
     if (prepared != ORIGINAL_CHICAGO_BACKEND_OK) return prepared;
     s->events = next;
     s->workspace = w;
@@ -400,7 +417,7 @@ int original_chicago_backend_begin(original_chicago_backend *s,
 {
     if (!running(s)) return unavailable(s);
     if (s->block_open || !workspace_valid(w, frames)) return ORIGINAL_CHICAGO_BACKEND_INVALID;
-    return begin_admitted(s, w, events, count, frames);
+    return chicago_begin_admitted(s, w, events, count, frames);
 }
 
 int original_chicago_backend_frame(original_chicago_backend *s)
@@ -414,25 +431,36 @@ int original_chicago_backend_frame(original_chicago_backend *s)
         original_chicago_scheduler_after_events(&s->scheduler) <= 0 ||
         !original_chicago_voice_owner_control_all(&s->voice_owner) ||
         !original_chicago_voice_render_frame(&s->voice, &s->controls, &left, &right) ||
-        healthy(s) != ORIGINAL_CHICAGO_BACKEND_OK) return fault(s);
+        healthy(s) != ORIGINAL_CHICAGO_BACKEND_OK) return chicago_fault(s);
     s->workspace->core_left[i] = original_math_bits(left);
     s->workspace->core_right[i] = original_math_bits(right);
     return ORIGINAL_CHICAGO_BACKEND_OK;
 }
 
-static int end_admitted(original_chicago_backend *s, float *left, float *right, unsigned known_zero)
+CHICAGO_HOT(chicago_end_admitted) static int chicago_end_admitted(original_chicago_backend *s, float *left, float *right, unsigned known_zero)
 {
     original_chicago_backend_workspace *w = s->workspace;
     original_chicago_output_workspace ow = {w->converted_left,w->converted_right,
         w->scratch[0],w->scratch[1],w->capacity};
     original_chicago_fx2_workspace fw = {w->scratch[0],w->scratch[1],
         w->scratch[2],w->scratch[3],w->capacity};
+#if DNBOX_DIAG_CHICAGO_BACKEND_SRAM
+    int ok;
+    if (known_zero)
+        ok = CHICAGO_OUT(original_chicago_engine_output_process_zero)(&s->output, &ow, &fw,
+            &s->controls.routing, w->core_left, w->core_right, w->core_left, w->core_right, s->block_frames, s->fz);
+    else
+        ok = CHICAGO_OUT(original_chicago_engine_output_process)(&s->output, &ow, &fw,
+            &s->controls.routing, w->core_left, w->core_right, w->core_left, w->core_right, s->block_frames, s->fz);
+    if (!ok) return chicago_fault(s);
+#else
     int (*output)(original_chicago_engine_output *,original_chicago_output_workspace *,
         original_chicago_fx2_workspace *,const original_chicago_routing *,const uint32_t *,
         const uint32_t *,uint32_t *,uint32_t *,uint32_t,unsigned) = known_zero ?
         original_chicago_engine_output_process_zero : original_chicago_engine_output_process;
     if (!output(&s->output, &ow, &fw, &s->controls.routing,
-        w->core_left, w->core_right, w->core_left, w->core_right, s->block_frames, s->fz)) return fault(s);
+        w->core_left, w->core_right, w->core_left, w->core_right, s->block_frames, s->fz)) return chicago_fault(s);
+#endif
     memcpy(left, w->core_left, sizeof *left * s->block_frames);
     memcpy(right, w->core_right, sizeof *right * s->block_frames);
     s->block_open = 0;
@@ -447,9 +475,39 @@ int original_chicago_backend_end(original_chicago_backend *s, float *left, float
     if (!running(s)) return unavailable(s);
     if (!s->block_open || s->events.next_frame != s->block_frames ||
         !outputs_valid(s->workspace, left, right, s->block_frames)) return ORIGINAL_CHICAGO_BACKEND_INVALID;
-    return end_admitted(s, left, right, 0);
+    return chicago_end_admitted(s, left, right, 0);
 }
 
+#if DNBOX_DIAG_CHICAGO_SCHED_SRAM
+/* A quiet span touches only known owner state and the two exact clocks.
+ * Event dispatch, callbacks, voice samples and output remain at the caller. */
+__attribute__((section(".text.chicago_schedule_sram.quiet"),noinline))
+static uint32_t chicago_quiet_span(original_chicago_backend *s,
+    original_chicago_voice_owner *o, original_chicago_voice *v, uint32_t frames_left)
+{
+    uint32_t n = 0;
+    if (o->status && s->note_context.status && o->bpm == s->scheduler.clock_input->bpm && o->count == 1 && !v->awaiting_restart && s->global_stage.status &&
+        s->global_input.sample_rate_integer == 44100 &&
+        s->global_input.sample_rate == 44100 && s->global_input.tempo_sync2 == 1) {
+        n = frames_left;
+        uint32_t q = original_chicago_global_mg_quiet_frames(&s->global, &s->global_input);
+        if (q < n) n = q;
+        unsigned ticking = v->active && v->vca.state != 6;
+        if (ticking) {
+            q = v->counter < 44100u ? (44099u - v->counter) / 690u : 0;
+            if (q < n) n = q;
+        }
+        if (n) n = original_chicago_scheduler_skip(&s->scheduler, &s->clock1, n);
+        if (n) {
+            if (ticking) v->counter += 690u * n;
+            s->global.counter += (int32_t)(690u * n);
+            s->global_stage.helper_entries += n;
+        }
+    }
+    return n;
+}
+#endif
+CHICAGO_HOT(chicago_backend_render)
 int original_chicago_backend_render(original_chicago_backend *s,
     original_chicago_backend_workspace *w, const original_engine_event *events,
     uint32_t count, float *left, float *right, uint32_t frames)
@@ -461,42 +519,42 @@ int original_chicago_backend_render(original_chicago_backend *s,
         return ORIGINAL_CHICAGO_BACKEND_INVALID;
     /* The serial whole-block entry has already admitted workspace/output
      * geometry. Public begin/end remain checked for split-frame callers. */
-    int result = begin_admitted(s, w, events, count, frames);
+    int result = chicago_begin_admitted(s, w, events, count, frames);
     if (result != ORIGINAL_CHICAGO_BACKEND_OK) return result;
-    if (!count && !original_chicago_backend_active(s) &&
+    if (!count && !CHICAGO_OUT(original_chicago_backend_active)(s) &&
         s->allocator.voice_active.head < 0 && s->allocator.capacity == 1 &&
         s->voice.vca.state == 6 && !s->voice.awaiting_restart &&
         s->global_input.sample_rate_integer == 44100 &&
         s->global_input.sample_rate == 44100 && s->global_input.tempo_sync2 == 1 &&
         healthy(s) == ORIGINAL_CHICAGO_BACKEND_OK) {
         unsigned action;
-        if (!original_chicago_voice_control(&s->voice, &s->controls, &s->tables,
-                s->voice_owner.bpm, 0, &action) || action) return fault(s);
+        if (!CHICAGO_OUT(original_chicago_voice_control)(&s->voice, &s->controls, &s->tables,
+                s->voice_owner.bpm, 0, &action) || action) return chicago_fault(s);
         /* Disabled voices freeze oscillator/noise/ramp/filter state in the
          * original path. Only clocks, gate and global MG continue. Split at
          * each MG update so it sees the exact clocks of that sample. The
          * output owner still drains every nonzero history or unsettled ramp. */
         uint32_t remaining = frames;
         while (remaining) {
-            uint32_t n = original_chicago_global_mg_quiet_frames(&s->global, &s->global_input);
+            uint32_t n = CHICAGO_SCHEDULE_CALL(original_chicago_global_mg_quiet_frames)(&s->global, &s->global_input);
             if (n > remaining) n = remaining;
             if (n) {
-                if (!original_chicago_scheduler_quiet(&s->scheduler, &s->clock1, n)) return fault(s);
+                if (!CHICAGO_OUT(original_chicago_scheduler_quiet)(&s->scheduler, &s->clock1, n)) return chicago_fault(s);
                 s->global.counter += (int32_t)(690u * n);
                 s->global_stage.helper_entries += n;
                 remaining -= n;
             }
             if (remaining) {
-                if (original_chicago_scheduler_after_events(&s->scheduler) <= 0 ||
-                    !original_chicago_selected_global_exit(&s->global_stage)) return fault(s);
+                if (CHICAGO_OUT(original_chicago_scheduler_after_events)(&s->scheduler) <= 0 ||
+                    !CHICAGO_OUT(original_chicago_selected_global_exit)(&s->global_stage)) return chicago_fault(s);
                 --remaining;
             }
         }
-        if (healthy(s) != ORIGINAL_CHICAGO_BACKEND_OK) return fault(s);
-        memset(w->core_left, 0, sizeof *w->core_left * frames);
-        memset(w->core_right, 0, sizeof *w->core_right * frames);
+        if (healthy(s) != ORIGINAL_CHICAGO_BACKEND_OK) return chicago_fault(s);
+        CHICAGO_OUT(memset)(w->core_left, 0, sizeof *w->core_left * frames);
+        CHICAGO_OUT(memset)(w->core_right, 0, sizeof *w->core_right * frames);
         s->events.next_frame = frames;
-        return end_admitted(s, left, right, 1);
+        return chicago_end_admitted(s, left, right, 1);
     }
     if (!count && s->allocator.capacity == 1) {
         /* No event can edit controls or borrowed resources inside this call.
@@ -510,42 +568,56 @@ int original_chicago_backend_render(original_chicago_backend *s,
         original_chicago_voice *v = o->voices;
         uint32_t i = 0;
         while (i < frames) {
+#if DNBOX_DIAG_CHICAGO_SCHED_SRAM
+#if DNBOX_DIAG_CHICAGO_BACKEND_SRAM
+            uint32_t n = chicago_quiet_span(s, o, v, frames - i);
+#else
+            uint32_t n = FM1_RENDER_ENTRY(chicago_quiet_span)(s, o, v, frames - i);
+#endif
+            if (n) {
+                if (!original_chicago_voice_render_span(v, o->controls,
+                        w->core_left + i, w->core_right + i, n)) return chicago_fault(s);
+                i += n;
+                continue;
+            }
+#else
             uint32_t n = 0;
             if (o->status && s->note_context.status && o->bpm == s->scheduler.clock_input->bpm && o->count == 1 && !v->awaiting_restart && s->global_stage.status &&
                 s->global_input.sample_rate_integer == 44100 &&
                 s->global_input.sample_rate == 44100 && s->global_input.tempo_sync2 == 1) {
                 n = frames - i;
-                uint32_t q = original_chicago_global_mg_quiet_frames(&s->global, &s->global_input);
+                uint32_t q = CHICAGO_SCHEDULE_CALL(original_chicago_global_mg_quiet_frames)(&s->global, &s->global_input);
                 if (q < n) n = q;
                 unsigned ticking = v->active && v->vca.state != 6;
                 if (ticking) {
                     q = v->counter < 44100u ? (44099u - v->counter) / 690u : 0;
                     if (q < n) n = q;
                 }
-                if (n) n = original_chicago_scheduler_skip(&s->scheduler, &s->clock1, n);
+                if (n) n = CHICAGO_SCHEDULE_CALL(original_chicago_scheduler_skip)(&s->scheduler, &s->clock1, n);
                 if (n) {
                     if (ticking) v->counter += 690u * n;
                     s->global.counter += (int32_t)(690u * n);
                     s->global_stage.helper_entries += n;
                     if (!original_chicago_voice_render_span(v, o->controls,
-                            w->core_left + i, w->core_right + i, n)) return fault(s);
+                            w->core_left + i, w->core_right + i, n)) return chicago_fault(s);
                     i += n;
                     continue;
                 }
             }
-            if (!original_chicago_voice_owner_render_block(o, &s->scheduler,
-                    w->core_left + i, w->core_right + i, 1)) return fault(s);
+#endif
+            if (!CHICAGO_OUT(original_chicago_voice_owner_render_block)(o, &s->scheduler,
+                    w->core_left + i, w->core_right + i, 1)) return chicago_fault(s);
             ++i;
         }
-        if (healthy(s) != ORIGINAL_CHICAGO_BACKEND_OK) return fault(s);
+        if (healthy(s) != ORIGINAL_CHICAGO_BACKEND_OK) return chicago_fault(s);
         s->events.next_frame = frames;
-        return end_admitted(s, left, right, 0);
+        return chicago_end_admitted(s, left, right, 0);
     }
     for (uint32_t i = 0; i < frames; ++i) {
-        result = original_chicago_backend_frame(s);
+        result = CHICAGO_OUT(original_chicago_backend_frame)(s);
         if (result != ORIGINAL_CHICAGO_BACKEND_OK) return result;
     }
-    return end_admitted(s, left, right, 0);
+    return chicago_end_admitted(s, left, right, 0);
 }
 
 /* Display only (main loop): base cutoff of public macro 2 in Hz from the real

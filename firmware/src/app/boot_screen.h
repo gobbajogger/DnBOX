@@ -16,6 +16,7 @@
 #ifndef X0X_BOOT_SCREEN_H
 #define X0X_BOOT_SCREEN_H
 #include <stdint.h>
+#include "../x0x_endian.h"
 #include "../crc32_nibble.h"
 
 #define BOOT_MAGIC 0x42583058u              /* "X0XB" */
@@ -81,26 +82,14 @@ typedef struct boot_stage {
     uint8_t committed; /* END already committed; a lost reply may repeat END */
 } boot_stage_t;
 
-static uint32_t boot_u16(const uint8_t *p)
-{
-    return (uint32_t)p[0] | (uint32_t)p[1] << 8;
-}
-static uint32_t boot_u32(const uint8_t *p)
-{
-    return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
-}
+#define boot_u16 x0x_read_le16
+#define boot_u32 x0x_read_le32
 static void boot_p16(uint8_t *p, uint32_t v)
 {
     p[0] = (uint8_t)v;
     p[1] = (uint8_t)(v >> 8);
 }
-static void boot_p32(uint8_t *p, uint32_t v)
-{
-    p[0] = (uint8_t)v;
-    p[1] = (uint8_t)(v >> 8);
-    p[2] = (uint8_t)(v >> 16);
-    p[3] = (uint8_t)(v >> 24);
-}
+#define boot_p32 x0x_write_le32
 
 #define boot_crc_upd x0x_crc32_upd
 #define boot_crc     x0x_crc32

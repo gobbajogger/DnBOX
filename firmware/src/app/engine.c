@@ -82,6 +82,9 @@ typedef struct {
 } bass_adapt_saved_t;
 
 #if ENG_PEER_CHICAGO
+enum { CHICAGO_UNSTARTED, CHICAGO_CHECKPOINTED, CHICAGO_PUBLISHED };
+enum { CHICAGO_NONE, CHICAGO_A, CHICAGO_B };
+
 typedef struct {
     original_chicago_backend backend;
     int32_t insert_tempo;
@@ -92,16 +95,18 @@ typedef struct {
 } peer_chicago_checkpoint_t;
 _Static_assert(sizeof(peer_chicago_checkpoint_t) <= sizeof(original_runtime_workspace),
                "Chicago checkpoint must fit the unused Synth One workspace");
+static uint8_t eng_peer_chicago;
+static volatile uint8_t eng_peer_chicago_phase;
 #endif
-static union {
+typedef union {
     original_runtime_workspace render;
 #if ENG_PEER_CHICAGO
-    /* Both kits are on the peer and A is a held Synth One. Its renderer
-     * does not use its own Chicago/Miami workspace, even when upper
-     * voices acquire the independent B worker after Chicago publishes. */
+    /* Chicago uses its own workspace. Its checkpoint occupies the Synth
+     * One workspace until the peer publishes or the audio core restores it. */
     peer_chicago_checkpoint_t checkpoint;
 #endif
-} original_workspace POOL;
+} engine_render_workspace;
+static engine_render_workspace original_workspace POOL;
 static original_chicago_tuning original_tuning POOL;
 static original_chicago_fx2_compact original_fx[NBASS] POOL;
 static original_chicago_fx2_cold_owner original_fx_owner[NBASS];
@@ -386,7 +391,7 @@ int engine_bass_env_view(int v, float adsr[4], float *level, int *state)
 { return (unsigned)v < NBASS && original_runtime_env_view(&original_bass[v], adsr, level, state); }
 static void original_prepare_all(void)
 {
-    for (int v = 0; v < NBASS; ++v) (void)original_runtime_prepare(&original_bass[v], seq_tempo(&seq));
+    for (int v = 0; v < NBASS; ++v) (void)FM1_RUNTIME_CONTROL_ENTRY(original_runtime_prepare)(&original_bass[v], seq_tempo(&seq));
 }
 #ifdef X0X_HOST
 unsigned engine_original_keys(int v, int latched)
@@ -480,7 +485,11 @@ uint8_t engine_fx_muted(void) { return fx.muted; }
 static master_t mst POOL; /* was BSS; pool after Chicago-insert union frees headroom */
 /* Mix delay ring: 1.80 s @ 44.1 kHz (was 2.00 s / 88200). Recovers pool for product WBL1 + ≥8192 free. */
 #define DLY_LEN 79200
+#if defined(__PI32V2__)
+static int16_t dly_buf[DLY_LEN] __attribute__((section(".delay_ring")));
+#else
 static int16_t dly_buf[DLY_LEN] POOL;
+#endif
 static volatile uint8_t project_hold, project_midi_drop;
 void engine_project_hold(int hold)
 {
@@ -837,7 +846,7 @@ int engine_bass_is_wobble(int v)
 { return (unsigned)v < NBASS && original_bass[v].kind == ORIGINAL_SOUND_MIAMI; }
 
 /* Live/MIDI note-off: damper sustains the gate; pattern s_boff never calls this. */
-__attribute__((noinline)) static void chi_live_note_off(int v)
+__attribute__((noinline)) __attribute__((noinline)) static void chi_live_note_off(int v)
 {
     if ((unsigned)v >= NBASS)
         return;
@@ -1192,24 +1201,30 @@ static int s_drum_seq(void *x, int kit, int v, float vel)
 {
     if (prob_skip(kit, v))
         return 0;
-    s_drum(x, kit, v, vel);
+    FM1_DRUM_CONTROL_ENTRY(s_drum)(x, kit, v, vel);
     return 1;
 }
+#if DNBOX_DIAG_DRUM_CONTROL_SRAM
+#define DRUM_CONTROL_OUT(fn) FM1_XIP_ENTRY(fn)
+__attribute__((section(".text.realtime_control_sram.s_drum")))
+#else
+#define DRUM_CONTROL_OUT(fn) (fn)
+#endif
 __attribute__((noinline)) static void s_drum(void *x, int kit, int v, float vel)
 {
     (void)x;
 
     if (v == 0)                          /* BD (both kits' track 1): the master's PUMP key */
-        master_key(&mst, kit, vel);
+        DRUM_CONTROL_OUT(master_key)(&mst, kit, vel);
     if ((unsigned)kit < NKIT && (unsigned)v < NDRUM)   /* MIX's drum pages: the track's meter jumps */
     {
         eng_hit[kit][v] = (uint8_t)(vel >= 1.0f ? 255 : (int)(vel * 255.0f));
-        if(kit==1)d8_trigger_frame[drum808_clock_slot(v)]=d8_frame;
+        if(kit==1)d8_trigger_frame[DRUM_CONTROL_OUT(drum808_clock_slot)(v)]=d8_frame;
         eng_hit_step[kit][v] = eng_step[TRK_DRUM + kit];
-        eng_hit_ms[kit][v] = plat_ms() | 1u;          /* 0 = never hit */
+        eng_hit_ms[kit][v] = DRUM_CONTROL_OUT(plat_ms)() | 1u;          /* 0 = never hit */
     }
     if (kit == 0)
-        drum909_trigger(&d909, v, vel);
+        DRUM_CONTROL_OUT(drum909_trigger)(&d909, v, vel);
     else                                 /* the 808's unaccented hit sits at D8_VEL_NORMAL, not at our 909 level */
         drum808_trigger(&d808, v, vel >= 0.999f ? 1.0f : vel * (D8_VEL_NORMAL / (88.0f / 127.0f)));
 }
@@ -1939,7 +1954,7 @@ __attribute__((noinline)) static void midi_in(uint32_t pkt)
     /* Transport packets precede the next note for every part, including kits
      * whose dispatch returns before the bass path below. */
     if ((ty == 0x90 || ty == 0x80) && (seq.ext_pending || seq.req_start || seq.req_stop || seq.req_cont))
-        seq_advance(&seq, 0, &SINK);
+        FM1_SEQ_CONTROL_ENTRY(seq_advance)(&seq, 0, &SINK);
     if (ty == 0xe0 && seq.ch[TRK_BRK] == ch) {
         /* Physical gestures own bend until release, otherwise last external
          * source wins. BREAK consumes its channel without live MIDI echo. */
@@ -1965,7 +1980,7 @@ __attribute__((noinline)) static void midi_in(uint32_t pkt)
             if (ty == 0x90 && !SEQ_PART_OFF(&seq, k)) { /* machines on GM drum notes (GM_DRUM) */
                 for (v = 0; v < NDRUM; v++)
                     if (GM_DRUM[k][v] == d1) {
-                        s_drum(0, k, v, (float)d2 / 127.0f);
+                        FM1_DRUM_CONTROL_ENTRY(s_drum)(0, k, v, (float)d2 / 127.0f);
                         rec_ev_put(REC_EV(k, v, d2, seq_rec_step(&seq, TRK_DRUM + k)));
                     }
             }
@@ -2094,7 +2109,7 @@ static void drain(void)
     original_midi_context();
     /* A UI Stop precedes a newly queued manual press, just as a MIDI Stop
      * precedes the following MIDI note. Retire old owners before CQ notes. */
-    if (seq.req_stop) seq_advance(&seq, 0, &SINK);
+    if (seq.req_stop) FM1_SEQ_CONTROL_ENTRY(seq_advance)(&seq, 0, &SINK);
     uint32_t r = cq_r, pkt;
     int guard = 64;
     __asm__ volatile("" ::: "memory");
@@ -2113,7 +2128,7 @@ static void drain(void)
         if (seq.req_stop || ((seq.req_start || seq.req_cont) && seq.rec_mask) || (rec->active &&
             (!((seq.rec_mask | (rec->src < 3 ? seq.rec_ext_mask : 0u)) & (1u << k)) || rec->pat != seq.ppat[TRK_BASS0 + k])) ||
             (seq.t[TRK_BASS0 + k].to_off == 1 && bass_held_count[k])) {
-            seq_advance(&seq, 0, &SINK);
+            FM1_SEQ_CONTROL_ENTRY(seq_advance)(&seq, 0, &SINK);
             break;
         }
     }
@@ -2149,7 +2164,7 @@ static void drain(void)
 #if X0X_DIAG_STATE_TRACE
             diag_consume = plat_ticks24(); diag_command = c; diag_offset = engine_diag_render_offset;
 #endif
-            s_drum(0, (int)a, (int)b, (float)v / 4095.0f);
+            FM1_DRUM_CONTROL_ENTRY(s_drum)(0, (int)a, (int)b, (float)v / 4095.0f);
         }
         else if ((type == C_BON || type == C_REC) && a < NBASS) {
             int slide = type == C_REC ? live_rec_legato((int)a, 3) && bass_held[a] != b : (int)((v >> 1) & 1u);
@@ -2332,10 +2347,13 @@ volatile uint32_t eng_dbg_wait, eng_dbg_nsub;  /* 24 MHz ticks waiting for core 
 #endif
 
 /* the mix of one stretch between two events: dry left and right, the reverb and delay sends;
- * t0..tr the 808's scratch, kbuf the break's, mono the 909's kit send */
-static float dry_l[256], dry_r[256], rev[256], dly[256], t1[256], t2[256], kbuf[256], mono[256];
+ * t0..tr the 808's scratch, kbuf the break's */
+static float dry_l[256], dry_r[256], rev[256], dly[256], t1[256], t2[256], kbuf[256];
+#if !DNBOX_D9_MIX_MONO_DIRECT
+static float mono[256];
+#endif
 /* The 808's L/R scratch is the stretch's own out_l/out_r window (saves 2 KiB).
- * Lifetime: core 2 writes it while core 1 only touches dry_l..mono; core 1
+ * Lifetime: core 2 writes it while core 1 only touches job-local scratch; core 1
  * reads it after plat_cpu2_wait and before the 303s overwrite that window;
  * fxbus_process_st then writes the final mix there. A failed core 2 is held. */
 static float *t0, *tr;
@@ -2434,6 +2452,66 @@ __attribute__((noinline)) static void kit_sends(int b, const float *m, uint32_t 
     meter(b, m, mix_level[b], n);
 }
 
+#if DNBOX_D9_MIX_MONO_DIRECT
+/* The 909 stage owns dry_l/r, rev/dly and its glide states until publication.
+ * The kit sees the filtered L/R pair before pan and after voice-send scaling.
+ * These two glides are private until the original publication sequence. */
+__attribute__((noinline)) static float kit_mono_909(uint32_t n, glide_t *gr, glide_t *gd)
+{
+    float cr = gr->cur, trv = gr->tgt, cd = gd->cur, td = gd->tgt;
+    int ramp_r = cr != trv, ramp_d = cd != td;
+    int send_r = ramp_r || cr != 0.0f, send_d = ramp_d || cd != 0.0f;
+    float peak = part_peak[PART_909], level = mix_level[PART_909];
+
+    for (uint32_t i = 0; i < n; ++i) {
+        float mono_sample = (dry_l[i] + dry_r[i]) * 0.5f;
+        if (ramp_r)
+            cr += (trv - cr) * GLIDE_A;
+        if (ramp_d)
+            cd += (td - cd) * GLIDE_A;
+        if (send_r)
+            rev[i] += mono_sample * cr;
+        if (send_d)
+            dly[i] += mono_sample * cd;
+        float a = fm_fabsf(mono_sample) * level;
+        if (a > peak)
+            peak = a;
+    }
+    if (ramp_r)
+        gr->cur = fm_fabsf(trv - cr) < 1e-5f ? trv : cr;
+    if (ramp_d)
+        gd->cur = fm_fabsf(td - cd) < 1e-5f ? td : cd;
+    return peak;
+}
+
+static inline void publish_909_glide(int lane, float cur)
+{
+    glide_t *g = &mix_glide[PART_909][lane];
+    if (g->cur != g->tgt)
+        *(volatile float *)&g->cur = cur;
+}
+
+__attribute__((noinline)) static void mix_909_in_place(uint32_t n)
+{
+    glide_t voice_r = mix_glide[PART_909][GL_VREV], voice_d = mix_glide[PART_909][GL_VDLY];
+    glide_t kit_r = mix_glide[PART_909][GL_REV], kit_d = mix_glide[PART_909][GL_DLY];
+    scale_glide(rev, &voice_r, n);
+    scale_glide(dly, &voice_d, n);
+    const float peak = kit_mono_909(n, &kit_r, &kit_d);
+
+    /* None of the mix buffers is usable until stage 1. A failed peer can
+     * restart this stage with the same ordered prefix of authoritative
+     * glide and meter stores as in the mono-scratch path. */
+    scale_glide(dry_l, &mix_glide[PART_909][GL_L], n);
+    scale_glide(dry_r, &mix_glide[PART_909][GL_R], n);
+    publish_909_glide(GL_VREV, voice_r.cur);
+    publish_909_glide(GL_VDLY, voice_d.cur);
+    publish_909_glide(GL_REV, kit_r.cur);
+    publish_909_glide(GL_DLY, kit_d.cur);
+    *(volatile float *)&part_peak[PART_909] = peak;
+}
+#endif
+
 /* ---- the two cores' jobs, balanced per stretch ----
  * Five jobs: the 909 (renders straight into dry_l..dly, the mix's first term), the 808
  * (its L/R in the stretch's out_l/out_r window, its sends in t1/t2), bass A and bass B
@@ -2455,7 +2533,7 @@ static uint8_t d808_was_active;
 /* each bass's L/R, and bass B's own workspace (A keeps original_workspace): XPOOL, which
  * either core may write (core 0's stacks are closed to core 1's writes, fm1_guard.h) */
 static float eng_bass_buf[2 * NBASS][256] X0X_XPOOL;
-static original_runtime_workspace original_workspace_b X0X_XPOOL;
+static engine_render_workspace original_workspace_b X0X_XPOOL;
 static uint32_t bass_quiet_next[NBASS];               /* the quiet count after this stretch's render */
 static uint8_t bass_render_ok[NBASS];
 static volatile uint32_t eng_stage;                    /* mixes done this stretch: 1 909, 2 808, 3 basses */
@@ -2472,6 +2550,13 @@ static uint8_t eng_brk_mark;                           /* brk_midi_count before 
  * is visible. No added audio latency; the sums are the same bits. */
 static uint8_t eng_808_split;
 static volatile uint8_t eng_808_body;                  /* 1: BD+SD is in left808/right808 */
+#if DNBOX_DIAG_BUSY_808_TOMS
+#if !DNBOX_DIAG_PRENOTE_TOMS || !X0X_S1C || !X0X_ARP_ENGINE
+#error "busy 808 tom prefix requires PRENOTE_TOMS, Synth One and arp support"
+#endif
+_Static_assert(DNBOX_DIAG_BUSY_808_TOMS >= 1 && DNBOX_DIAG_BUSY_808_TOMS <= 3,
+    "the busy reverse 808 prefix may add one to three toms");
+#endif
 #if DNBOX_DIAG_PRENOTE_TOMS
 _Static_assert(DNBOX_DIAG_PRENOTE_TOMS >= 1 && DNBOX_DIAG_PRENOTE_TOMS <= 3,
     "the reverse 808 prefix may add up to three toms");
@@ -2615,7 +2700,7 @@ static inline __attribute__((always_inline)) uint32_t break_decode_now(unsigned 
      * sums and deferred MIDI delivery keep their original job boundaries. */
     const uint32_t started = plat_ticks24();
     PROF_T(profile_started);
-    breaks_render(&brk, kbuf, (int)n);
+    breaks_render_main(&brk, kbuf, (int)n);
     PROF_ADD(PR_BRK, profile_started);
     eng_break_decode_cost = plat_ticks24() - started;
     eng_break_decoded = 1;
@@ -2680,6 +2765,10 @@ volatile uint32_t eng_arp_lazy_armed_frames;
 #endif
 static int bass_claim_peer(void)
 {
+#if ENG_PEER_CHICAGO
+    if (eng_peer_chicago == CHICAGO_A && eng_peer_chicago_phase != CHICAGO_PUBLISHED)
+        return 0; /* Preserve A's checkpoint in the voice worker's workspace. */
+#endif
     if (eng_stage < 2u || eng_c1_next != JB_N || !eng_808_body || plat_cpu2_busy() != 0)
         return 0;
     if (plat_cpu2_wait() != 0)
@@ -2691,19 +2780,23 @@ static int bass_claim_peer(void)
 static int bass_render_job(int bv, int core, unsigned n, float *bl, float *br)
 {
         PROF_T(pb);
-        (void)original_runtime_prepare(&original_bass[bv], seq_tempo(&seq));
+        (void)FM1_RUNTIME_CONTROL_ENTRY(original_runtime_prepare)(&original_bass[bv], seq_tempo(&seq));
         bass_adapt_pre(bv, (unsigned)n);
 #if DNBOX_S1_WORK_SPLIT && X0X_S1C
         extern void s1c_split_enable(void *, unsigned);
         int can_split = !core && original_bass[bv].kind==ORIGINAL_SOUND_SYNTHONE &&
             plat_cpu2_busy()==0;
+#if ENG_PEER_CHICAGO
+        if (can_split && eng_peer_chicago == CHICAGO_A && eng_peer_chicago_phase != CHICAGO_PUBLISHED)
+            can_split = 0;
+#endif
         if(can_split && eng_c1_mask) {
             /* Reuse the peer only after the previous whole job published all
              * of its work, acknowledged its mailbox, and retired its stages. */
             can_split=eng_c1_next==JB_N && eng_808_body && plat_cpu2_wait()==0;
             if(can_split) eng_c1_waited=2;
         }
-        if(can_split) s1c_split_enable(&original_workspace_b.s1_worker,sizeof original_workspace_b.s1_worker);
+        if(can_split) s1c_split_enable(&original_workspace_b.render.s1_worker,sizeof original_workspace_b.render.s1_worker);
 #if DNBOX_S1_LAZY_PEER
         /* With only the kits on the worker, both bass jobs run on core 0.
          * Part B's workspace can host a voice job until this render returns. */
@@ -2718,7 +2811,7 @@ static int bass_render_job(int bv, int core, unsigned n, float *bl, float *br)
                 );
         if (lazy_split) {
             extern void s1c_split_arm(void *, unsigned, int (*)(void));
-            s1c_split_arm(&original_workspace_b.s1_worker, sizeof original_workspace_b.s1_worker, bass_claim_peer);
+            s1c_split_arm(&original_workspace_b.render.s1_worker, sizeof original_workspace_b.render.s1_worker, bass_claim_peer);
 #if X0X_ARP_ENGINE && DNBOX_DIAG_ARP_LAZY_WORKER
             if (synthone_arp_part(&original_bass[bv]))
                 eng_arp_lazy_armed_frames += n;
@@ -2726,7 +2819,7 @@ static int bass_render_job(int bv, int core, unsigned n, float *bl, float *br)
         }
 #endif
 #endif
-        int status = original_runtime_render(&original_bass[bv], bv ? &original_workspace_b : &original_workspace.render,
+        int status = FM1_RUNTIME_CONTROL_ENTRY(original_runtime_render)(&original_bass[bv], bv ? &original_workspace_b.render : &original_workspace.render,
                                              bl, br, n);
 #if DNBOX_S1_WORK_SPLIT && X0X_S1C
 #if DNBOX_S1_LAZY_PEER
@@ -2748,10 +2841,10 @@ volatile uint32_t eng_arp_chicago_first_frames;
 
 enum { EARLY_CHICAGO_NONE, EARLY_CHICAGO_HELD, EARLY_CHICAGO_ARP };
 
-static __attribute__((noinline)) int early_chicago_path(unsigned n)
+static __attribute__((noinline)) int early_chicago_path(unsigned n, unsigned synthone_part)
 {
-    const original_runtime_part *a = &original_bass[0];
-    const original_runtime_part *b = &original_bass[1];
+    const original_runtime_part *a = &original_bass[synthone_part];
+    const original_runtime_part *b = &original_bass[synthone_part ^ 1u];
 
     if (n < 64u || eng_early_b != 127 || eng_stage >= 2u ||
         b->kind != ORIGINAL_SOUND_CHICAGO || b->status != ORIGINAL_RUNTIME_OK ||
@@ -2779,7 +2872,7 @@ static __attribute__((noinline)) int early_chicago_path(unsigned n)
 
 static __attribute__((noinline)) void held_chicago_first(unsigned n)
 {
-    const int path = early_chicago_path(n);
+    const int path = early_chicago_path(n, 0);
     if (path == EARLY_CHICAGO_NONE)
         return;
     /* Only private B rendering moves. It releases its workspace before the
@@ -2797,13 +2890,10 @@ static __attribute__((noinline)) void held_chicago_first(unsigned n)
 #endif
 
 #if ENG_PEER_CHICAGO
-enum { CHICAGO_UNSTARTED, CHICAGO_CHECKPOINTED, CHICAGO_PUBLISHED };
-static uint8_t eng_peer_chicago;
 #if DNBOX_DIAG_PEER_CHICAGO_TEST
 /* Same native text for measured retry, ordinary owner and published worker. */
 static volatile uint8_t eng_peer_chicago_test = DNBOX_DIAG_PEER_CHICAGO_TEST;
 #endif
-static volatile uint8_t eng_peer_chicago_phase;
 static volatile int8_t eng_peer_chicago_status;
 static volatile uint32_t eng_peer_chicago_cost;
 volatile uint32_t eng_peer_chicago_frames, eng_peer_chicago_rollbacks;
@@ -2812,19 +2902,21 @@ static __attribute__((noinline)) void render_peer_chicago(unsigned n)
 {
     /* The owner and its borrowed descriptors stay at their original
      * addresses. Do not touch them until a retry snapshot is complete. */
-    original_runtime_part *b = &original_bass[1];
-    memcpy(&original_workspace.checkpoint.backend, &b->dsp.chicago, sizeof b->dsp.chicago);
-    original_workspace.checkpoint.insert_tempo = original_fx[1].tempo_times10;
-    original_workspace.checkpoint.tuning = original_tuning;
-    original_workspace.checkpoint.adapt = bass_adapt_saved[1];
-    original_workspace.checkpoint.makeup_target = bass_accent_mk_to[1];
-    original_workspace.checkpoint.accent_sweep = bass_c13[1];
-    original_workspace.checkpoint.status = b->status;
+    unsigned part = eng_peer_chicago - 1u;
+    original_runtime_part *b = &original_bass[part];
+    peer_chicago_checkpoint_t *saved = part ? &original_workspace.checkpoint : &original_workspace_b.checkpoint;
+    memcpy(&saved->backend, &b->dsp.chicago, sizeof b->dsp.chicago);
+    saved->insert_tempo = original_fx[part].tempo_times10;
+    saved->tuning = original_tuning;
+    saved->adapt = bass_adapt_saved[part];
+    saved->makeup_target = bass_accent_mk_to[part];
+    saved->accent_sweep = bass_c13[part];
+    saved->status = b->status;
     eng_sync();
     eng_peer_chicago_phase = CHICAGO_CHECKPOINTED;
     eng_sync();
     const uint32_t started = plat_ticks24();
-    eng_peer_chicago_status = (int8_t)bass_render_job(1, 1, n, eng_bass_buf[2], eng_bass_buf[3]);
+    eng_peer_chicago_status = (int8_t)bass_render_job((int)part, 1, n, eng_bass_buf[2 * part], eng_bass_buf[2 * part + 1]);
     eng_peer_chicago_cost = plat_ticks24() - started;
 #if DNBOX_DIAG_PEER_CHICAGO_TEST
     if (eng_peer_chicago_test == 3u)
@@ -2839,7 +2931,7 @@ static __attribute__((noinline)) void render_peer_chicago(unsigned n)
     eng_peer_chicago_phase = CHICAGO_PUBLISHED;
 }
 
-static __attribute__((noinline)) void retire_peer_chicago(void)
+static __attribute__((noinline)) int retire_peer_chicago(unsigned part)
 {
     if (!eng_c1_waited) {
         eng_c1_waited = 1;
@@ -2847,19 +2939,21 @@ static __attribute__((noinline)) void retire_peer_chicago(void)
     }
     eng_sync();
     if (eng_peer_chicago_phase == CHICAGO_PUBLISHED) {
-        eng_early_b = eng_peer_chicago_status;
-        eng_early_b_cost = eng_peer_chicago_cost;
+        return eng_peer_chicago_status;
     } else if (eng_peer_chicago_phase == CHICAGO_CHECKPOINTED) {
-        original_runtime_part *b = &original_bass[1];
-        memcpy(&b->dsp.chicago, &original_workspace.checkpoint.backend, sizeof b->dsp.chicago);
-        original_fx[1].tempo_times10 = original_workspace.checkpoint.insert_tempo;
-        original_tuning = original_workspace.checkpoint.tuning;
-        bass_adapt_saved[1] = original_workspace.checkpoint.adapt;
-        bass_accent_mk_to[1] = original_workspace.checkpoint.makeup_target;
-        bass_c13[1] = original_workspace.checkpoint.accent_sweep;
-        b->status = original_workspace.checkpoint.status;
+        original_runtime_part *b = &original_bass[part];
+        const peer_chicago_checkpoint_t *saved =
+            part ? &original_workspace.checkpoint : &original_workspace_b.checkpoint;
+        memcpy(&b->dsp.chicago, &saved->backend, sizeof b->dsp.chicago);
+        original_fx[part].tempo_times10 = saved->insert_tempo;
+        original_tuning = saved->tuning;
+        bass_adapt_saved[part] = saved->adapt;
+        bass_accent_mk_to[part] = saved->makeup_target;
+        bass_c13[part] = saved->accent_sweep;
+        b->status = saved->status;
         eng_peer_chicago_rollbacks++;
     }
+    return 127;
 }
 #endif
 
@@ -2897,7 +2991,7 @@ static int mix_unity_bass(int p, const float *l, const float *r, unsigned n)
     return 1;
 }
 
-static int run_job(int j, int core)
+FM1_DELAY_CODE(run_job) static int run_job(int j, int core)
 {
     uint32_t arg = eng_job_arg, n = arg & 0xFFu ? arg & 0xFFu : 256u, i;
     uint32_t offset = (arg >> 20) & 0xFFu, tk = plat_ticks24(), wt = 0, w0;
@@ -2914,9 +3008,17 @@ static int run_job(int j, int core)
             drum909_advance_noise(&d909, (int)n);       /* retain the exact restart noise/history */
             drum909_pan_settle(&d909);                    /* silent: pans move at once, no glide */
         } else {
+#if DNBOX_DIAG_D9_ENGINE_CENTER
+            drum909_render_engine_st_zeroed(&d909, dry_l, dry_r, rev, dly, (int)n,
+                                             smc_audible_drums(solo, PART_909));
+#else
             drum909_render_st_masked(&d909, dry_l, dry_r, rev, dly, (int)n, smc_audible_drums(solo, PART_909));
+#endif
             mix_targets(PART_909, mix_level[PART_909], solo_parts);
             bfx_shape(PART_909, dry_l, dry_r, rev, dly, 4, (int)n);
+#if DNBOX_D9_MIX_MONO_DIRECT
+            mix_909_in_place(n);
+#else
             for (i = 0; i < n; i++)                       /* kit send: filtered sides, still centred */
                 mono[i] = (dry_l[i] + dry_r[i]) * 0.5f;
             scale_glide(dry_l, &mix_glide[PART_909][GL_L], n);   /* then the part's PAN over the kit */
@@ -2924,6 +3026,7 @@ static int run_job(int j, int core)
             scale_glide(rev, &mix_glide[PART_909][GL_VREV], n);
             scale_glide(dly, &mix_glide[PART_909][GL_VDLY], n);
             kit_sends(PART_909, mono, n);
+#endif
         }
         if (!core)
             PROF_ADD(PR_909, p9);
@@ -2952,7 +3055,7 @@ static int run_job(int j, int core)
                  * The selected workspace is therefore free until the metal mix
                  * finishes, even when both bass jobs are on core 1. */
                 float (*raw)[256] = (eng_c1_mask & (1u << JB_A))
-                    ? original_workspace_b.metal : original_workspace.render.metal;
+                    ? original_workspace_b.render.metal : original_workspace.render.metal;
                 uint16_t aud = (uint16_t)(arg >> 9 & 0x7FFu);
                 drum808_metal_prepare(&d808, raw, (int)n, aud);
                 if (body_wait(core))
@@ -2985,16 +3088,29 @@ static int run_job(int j, int core)
         float *bl = eng_bass_buf[2 * bv], *br = eng_bass_buf[2 * bv + 1];
         float *bb[NBASS];
         bb[bv] = bl; bb[1 - bv] = br;                     /* bass B renders right-left, as always */
-        int status;
+        int status = 127;
 #if ENG_PEER_CHICAGO
-        if (bv && !core && eng_peer_chicago)
-            retire_peer_chicago();
+        if (!core && eng_peer_chicago == bv + 1) {
+#if X0X_S1C && DNBOX_DIAG_IDLE_BREAK_EARLY && DNBOX_DIAG_BREAK_CHICAGO_OVERLAP
+            /* The both-kits lease leaves BREAK and its MIDI queue on core 0.
+             * Decode into kbuf before joining Chicago. Its effect, mix and
+             * MIDI drain remain in their ordered jobs below. */
+            if (!eng_c1_waited && eng_peer_chicago_phase != CHICAGO_PUBLISHED &&
+                !eng_break_decoded && !breaks_silent(&brk))
+                tk += break_decode_now(n);
 #endif
-        if (bv && !core && eng_early_b != 127) {
-            status = eng_early_b;
-            tk -= eng_early_b_cost;
-        } else {
-            status = bass_render_job(bv, core, (unsigned)n, bl, br);
+            status = retire_peer_chicago((unsigned)bv);
+            if (status != 127)
+                tk -= eng_peer_chicago_cost;
+        }
+#endif
+        if (status == 127) {
+            if (bv && !core && eng_early_b != 127) {
+                status = eng_early_b;
+                tk -= eng_early_b_cost;
+            } else {
+                status = bass_render_job(bv, core, (unsigned)n, bl, br);
+            }
         }
         bass_render_ok[bv] = (uint8_t)(status == ORIGINAL_RUNTIME_OK);   /* recorder: core 0, after */
         if (status == ORIGINAL_RUNTIME_OK) {
@@ -3091,7 +3207,12 @@ static int run_job(int j, int core)
 #endif
         {
             brk_silent_now = breaks_silent(&brk);         /* the render writes zeros: nothing to mix */
-            breaks_render(&brk, kbuf, (int)n);
+#if DNBOX_DIAG_BREAK_FORWARD_SPAN
+            if (!core)
+                breaks_render_main(&brk, kbuf, (int)n);
+            else
+#endif
+                breaks_render(&brk, kbuf, (int)n);
         }
         if (!brk_silent_now)
             bfx_shape(PART_BRK, kbuf, 0, 0, 0, 1, (int)n);
@@ -3107,7 +3228,7 @@ static int run_job(int j, int core)
 
 /* core 1's share: its jobs in stage order (arg: unused, the plan is in eng_*).
  * eng_c1_next: the job it is on, then the one after it once that is done */
-static void core2_jobs(uint32_t arg)
+FM1_DELAY_CODE(core2_jobs) static void core2_jobs(uint32_t arg)
 {
     int j;
     (void)arg;
@@ -3235,8 +3356,10 @@ static uint32_t plan_pick(uint32_t n)
  * and the master on each chunk once it is visible. Same sample order, same
  * bits, same block, no added latency. A stretch of ENG_TAIL_CS or more is
  * pipelined when it continues the already-mastered prefix (sample order). */
+#ifndef ENG_TAIL_CS
 #define ENG_TAIL_CS 32u
-static void core2_fx(uint32_t arg)
+#endif
+FM1_DELAY_CODE(core2_fx) static void core2_fx(uint32_t arg)
 {
     uint32_t n = eng_fx_n, off = 0, cs = ENG_TAIL_CS;
     float *ol = eng_fx_ol, *orr = eng_fx_or;
@@ -3264,7 +3387,7 @@ static void tape_after_fx(void)
 }
 /* one stretch: the jobs split between the cores by plan_pick (see above), each mixed in the
  * order one core always used (909, 808, bass A, bass B, break): the same sums either way */
-__attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uint32_t n, uint32_t offset)
+FM1_DELAY_CODE(render_sub_jobs) static void render_sub_jobs(float *out_l, float *out_r, uint32_t n, uint32_t offset)
 {
     uint32_t solo = smc_solo_state, m;
     uint8_t solo_parts = (uint8_t)(solo & 0x1Fu);
@@ -3295,23 +3418,34 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
 #endif
 #if DNBOX_DIAG_PRENOTE_TOMS
     /* Publish one contiguous prefix for both cores before either renders it.
-     * Core 0 has spare time for the toms only with A and its arp idle. */
+     * Keep the original lane accumulation order when moving toms to core 0. */
     eng_808_reverse_prefix = D8_LANES_BODY;
     if (eng_808_split == 2u && original_runtime_s1_early_ok(&original_bass[0]) &&
         !original_runtime_owned(&original_bass[0]) && !engine_bass_preset_pending(0))
         eng_808_reverse_prefix = D8_LANES_BODY | (((1u << DNBOX_DIAG_PRENOTE_TOMS) - 1u) << 2);
+#if DNBOX_DIAG_BUSY_808_TOMS
+    else if (eng_808_split == 2u && n >= 128u &&
+        original_bass[0].kind == ORIGINAL_SOUND_SYNTHONE &&
+        original_bass[0].status == ORIGINAL_RUNTIME_OK &&
+        original_bass[0].arp.cfg.on && original_bass[0].arp.nheld &&
+        original_runtime_owned(&original_bass[0]) && !engine_bass_preset_pending(0))
+        eng_808_reverse_prefix = D8_LANES_BODY | (((1u << DNBOX_DIAG_BUSY_808_TOMS) - 1u) << 2);
+#endif
 #endif
     eng_808_body = (uint8_t)!eng_808_split;
 #if ENG_PEER_CHICAGO
     /* early_chicago_path excludes pending effects and active transitions.
      * The selected compact Bypass only mutates its tempo outside the
      * backend. History-bearing inserts retain the ordinary B render. */
-    eng_peer_chicago = eng_808_split == 2u && early_chicago_path(n) != EARLY_CHICAGO_NONE &&
+    unsigned synthone_part = original_bass[0].kind == ORIGINAL_SOUND_SYNTHONE ? 0u : 1u;
+    unsigned chicago_part = synthone_part ^ 1u;
+    eng_peer_chicago = eng_808_split == 2u && early_chicago_path(n, synthone_part) != EARLY_CHICAGO_NONE &&
 #if X0X_ARP_ENGINE
-        !original_bass[1].arp.cfg.on && !original_bass[1].arp.nheld &&
+        !original_bass[chicago_part].arp.cfg.on && !original_bass[chicago_part].arp.nheld &&
 #endif
-        original_bass[1].dsp.chicago.output.fx2.cold_owner.context == &original_fx[1] &&
-        original_chicago_fx2_compact_active_bypass(&original_bass[1].dsp.chicago.output.fx2);
+        original_bass[chicago_part].dsp.chicago.output.fx2.cold_owner.context == &original_fx[chicago_part] &&
+        original_chicago_fx2_compact_active_bypass(&original_bass[chicago_part].dsp.chicago.output.fx2)
+        ? (uint8_t)(chicago_part + 1u) : CHICAGO_NONE;
 #if DNBOX_DIAG_PEER_CHICAGO_TEST
     if (eng_peer_chicago_test == 2u)
         eng_peer_chicago = 0;
@@ -3319,7 +3453,7 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
     eng_peer_chicago_phase = CHICAGO_UNSTARTED;
 #endif
     eng_sync();
-    if (m && !plat_cpu2_run(core2_jobs, 0u)) {
+    if (m && !plat_cpu2_run(FM1_DELAY_ENTRY(core2_jobs), 0u)) {
         eng_c1_mask = 0;                              /* one core: all of it here */
         eng_808_split = 0;
         eng_808_body = 1;
@@ -3335,7 +3469,13 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
         d808_body_run();
 #if X0X_S1C && DNBOX_S1_WORK_SPLIT && DNBOX_DIAG_HELD_CHICAGO_FIRST && !defined(X0X_HOST)
 #if ENG_PEER_CHICAGO
-        if (!eng_peer_chicago) {
+        if (eng_peer_chicago == CHICAGO_A) {
+            /* Render the independent Synth One B in parallel. A and B
+             * still apply their outputs and sum into the buses in order. */
+            const uint32_t start = plat_ticks24();
+            eng_early_b = (int8_t)bass_render_job(1, 0, n, eng_bass_buf[2], eng_bass_buf[3]);
+            eng_early_b_cost = plat_ticks24() - start;
+        } else if (eng_peer_chicago == CHICAGO_NONE) {
 #endif
         held_chicago_first(n);
 #if DNBOX_DIAG_IDLE_BREAK_EARLY && DNBOX_DIAG_HELD_BREAK_EARLY
@@ -3352,7 +3492,7 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
 #endif
     for (j = 0; j < JB_N; j++)
         if (!(eng_c1_mask & (1u << j)))
-            (void)run_job(j, 0);
+            (void)FM1_DELAY_ENTRY(run_job)(j, 0);
     if (eng_c1_mask) {
         PROF_T(pt);
         if (!eng_c1_waited) {
@@ -3380,6 +3520,20 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
     }
     bfx_send_shape(0, rev, (int)n);
     bfx_send_shape(1, dly, (int)n);
+}
+
+__attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uint32_t n)
+{
+    FM1_DELAY_ENTRY(render_sub_jobs)(out_l, out_r, n, 0);
+#if defined(__PI32V2__)
+    if (fm1_delay_code_delta) {
+        unsigned i = 0;
+        while (i < n && dly[i] == 0.0f)
+            ++i;
+        if (i != n)
+            fm1_delay_lease_end();
+    }
+#endif
     if (eng_do_master && n >= ENG_TAIL_CS) {
         uint32_t done = 0, waited = 0, first = 1;
         PROF_T(pf);
@@ -3389,7 +3543,7 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
             uint32_t m = n - done;
             if (m > ENG_TAIL_CS)
                 m = ENG_TAIL_CS;
-            fxbus_process_st(&fx, dry_l + done, dry_r + done, rev + done, dly + done,
+            FM1_DELAY_ENTRY(fxbus_process_st)(&fx, dry_l + done, dry_r + done, rev + done, dly + done,
                              out_l + done, out_r + done, (int)m);
             if (first) { PROF_ADD(5, pf); first = 0; }
             bfx_flt_shape(out_l + done, out_r + done, (int)m);
@@ -3407,8 +3561,8 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
         eng_fx_n = n;
         eng_fx_done = 0;
         eng_sync();
-        if (!plat_cpu2_run(core2_fx, 0u)) {
-            fxbus_process_st(&fx, dry_l, dry_r, rev, dly, out_l, out_r, (int)n);
+        if (!plat_cpu2_run(FM1_DELAY_ENTRY(core2_fx), 0u)) {
+            FM1_DELAY_ENTRY(fxbus_process_st)(&fx, dry_l, dry_r, rev, dly, out_l, out_r, (int)n);
             PROF_ADD(5, pf);
             tape_after_fx();
             bfx_flt_shape(out_l, out_r, (int)n);
@@ -3432,7 +3586,7 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
                     }
                     ready = eng_fx_done;
                     if (ready < n) {
-                        fxbus_process_st(&fx, dry_l + ready, dry_r + ready, rev + ready, dly + ready,
+                        FM1_DELAY_ENTRY(fxbus_process_st)(&fx, dry_l + ready, dry_r + ready, rev + ready, dly + ready,
                                          out_l + ready, out_r + ready, (int)(n - ready));
                         eng_sync();
                         eng_fx_done = n;
@@ -3457,7 +3611,7 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
         eng_master_done = 1;
     } else {
         PROF_T(pf);
-        fxbus_process_st(&fx, dry_l, dry_r, rev, dly, out_l, out_r, (int)n);
+        FM1_DELAY_ENTRY(fxbus_process_st)(&fx, dry_l, dry_r, rev, dly, out_l, out_r, (int)n);
         tape_after_fx();
         PROF_ADD(5, pf);
         bfx_flt_shape(out_l, out_r, (int)n);
@@ -3478,24 +3632,8 @@ __attribute__((noinline, minsize)) void engine_diag_half(uint32_t half, uint32_t
 }
 #endif
 
-void engine_render(int32_t *out_lr, uint32_t n)
+FM1_DELAY_CODE(engine_render_setup) static void engine_render_setup(uint32_t n)
 {
-    static float out_l[256], out_r[256];
-    uint32_t done = 0, i;
-    float vol = usb_full ? 1.0f : (float)plat_master() / 4096.0f;   /* (FULL: engine_volume) */
-    int p;
-    if (n > 256u)
-        n = 256u;
-    if (!n) return;
-    eng_vol = vol;
-    eng_master_done = 0;
-    eng_mastered = 0;
-    if (project_hold) {
-        tape_signal_seen = 0;
-        for (i = 0; i < n * 2u; i++)
-            out_lr[i] = 0;
-        return;
-    }
     PROF_FRAMES(n);
 #if X0X_SYNTHONE_PATCH
     s1_patch_boundary();
@@ -3518,40 +3656,41 @@ void engine_render(int32_t *out_lr, uint32_t n)
         /* A final MIDI Stop may have no following MIDI note to consume it.
          * Complete transport before the independent physical-key FIFO. */
         if (seq.ext_pending || seq.req_start || seq.req_stop || seq.req_cont)
-            seq_advance(&seq, 0, &SINK);
+            FM1_SEQ_CONTROL_ENTRY(seq_advance)(&seq, 0, &SINK);
         live_key_drain();
 #if X0X_BASS_PRESET_PREVIEW
         bass_preset_boundary();
 #endif
         fxbus_set_bpm(&fx, seq_tempo(&seq));
-        seq_advance(&seq, 0, &SINK);
+        FM1_SEQ_CONTROL_ENTRY(seq_advance)(&seq, 0, &SINK);
         brk_midi_drain();
         if (mot_on && seq.playing && !seq_clock_waiting(&seq))
             motion_tick(&mot, n);
         PROF_ADD(7, pt);
     }
-    while (done < n) {
-        uint32_t k = seq_until_event(&seq, n - done);
-        brk_mute_boundary(); /* also follows song mutes at an in-buffer event */
+}
+
+FM1_DELAY_CODE(engine_render_next) static uint32_t engine_render_next(uint32_t remaining)
+{
+    uint32_t n = seq_until_event(&seq, remaining);
+    brk_mute_boundary(); /* also follows song mutes at an in-buffer event */
 #if X0X_ARP_ENGINE
-        arp_clock();
+    arp_clock();
 #endif
-        /* any stretch of ENG_TAIL_CS or more: pipeline. Mastered frames
-         * must be a prefix (the master's state is in sample order). */
-        eng_do_master = (k >= ENG_TAIL_CS && done == eng_mastered);
-        render_sub(out_l + done, out_r + done, k, 0);
-        d8_frame+=k;
-        if (eng_do_master && eng_master_done)
-            eng_mastered = done + k;
-        {
-            PROF_T(pt);
-            original_prepare_all(); /* next actual sequencer stretch, before its events */
-            seq_advance(&seq, k, &SINK);
-            brk_midi_drain();
-            PROF_ADD(7, pt);
-        }
-        done += k;
-    }
+    return n;
+}
+
+FM1_DELAY_CODE(engine_render_advance) static void engine_render_advance(uint32_t n)
+{
+    PROF_T(pt);
+    original_prepare_all(); /* next actual sequencer stretch, before its events */
+    FM1_SEQ_CONTROL_ENTRY(seq_advance)(&seq, n, &SINK);
+    brk_midi_drain();
+    PROF_ADD(7, pt);
+}
+
+FM1_DELAY_CODE(engine_render_finish) static void engine_render_finish(void)
+{
     if (mot_playing && !seq.playing) {                   /* stopped: every knob back to its own value */
         motion_release(&mot);
 #if X0X_BASS_NOTE_SOUND
@@ -3559,12 +3698,13 @@ void engine_render(int32_t *out_lr, uint32_t n)
 #endif
     }
     mot_playing = seq.playing;
-    if (eng_mastered < n) {
-        PROF_T(pt);
-        FM1_RENDER_ENTRY(master_process_st)(&mst, out_l + eng_mastered, out_r + eng_mastered,
-                          (int)(n - eng_mastered), vol);
-        PROF_ADD(6, pt);
-    }
+}
+
+FM1_DELAY_CODE(engine_render_output) static void engine_render_output(
+    int32_t *out_lr, uint32_t n, const float *out_l, const float *out_r)
+{
+    uint32_t i;
+    int p;
     {   /* globals in registers: the stores below cannot reload them per sample */
         const float lim = out_lim, scale = out_scale;
         for (i = 0; i < n; i++) {
@@ -3587,6 +3727,58 @@ void engine_render(int32_t *out_lr, uint32_t n)
             eng_peak[p] = (uint16_t)q;
         part_peak[p] = 0.0f;
     }
+}
+
+void engine_render(int32_t *out_lr, uint32_t n)
+{
+    static float out_l[256], out_r[256];
+    uint32_t done = 0, i;
+    float vol = usb_full ? 1.0f : (float)plat_master() / 4096.0f;   /* (FULL: engine_volume) */
+    if (n > 256u)
+        n = 256u;
+    if (!n) return;
+    eng_vol = vol;
+    eng_master_done = 0;
+    eng_mastered = 0;
+    if (project_hold) {
+        tape_signal_seen = 0;
+        for (i = 0; i < n * 2u; i++)
+            out_lr[i] = 0;
+        return;
+    }
+    FM1_DELAY_ENTRY(engine_render_setup)(n);
+    while (done < n) {
+        uint32_t k = FM1_DELAY_ENTRY(engine_render_next)(n - done);
+        /* any stretch of ENG_TAIL_CS or more: pipeline. Mastered frames
+         * must be a prefix (the master's state is in sample order). */
+#if DNBOX_DIAG_MASTER_EACH_SPAN
+        eng_do_master = done == eng_mastered;
+#else
+        eng_do_master = k >= ENG_TAIL_CS && done == eng_mastered;
+#endif
+        render_sub(out_l + done, out_r + done, k);
+        d8_frame+=k;
+#if DNBOX_DIAG_MASTER_EACH_SPAN
+        if (eng_do_master) {
+            if (k < ENG_TAIL_CS)
+                FM1_RENDER_ENTRY(master_process_st)(&mst, out_l + done, out_r + done, (int)k, vol);
+            eng_mastered = done + k;
+        }
+#else
+        if (eng_do_master && eng_master_done)
+            eng_mastered = done + k;
+#endif
+        FM1_DELAY_ENTRY(engine_render_advance)(k);
+        done += k;
+    }
+    FM1_DELAY_ENTRY(engine_render_finish)();
+    if (eng_mastered < n) {
+        PROF_T(pt);
+        FM1_RENDER_ENTRY(master_process_st)(&mst, out_l + eng_mastered, out_r + eng_mastered,
+                          (int)(n - eng_mastered), vol);
+        PROF_ADD(6, pt);
+    }
+    FM1_DELAY_ENTRY(engine_render_output)(out_lr, n, out_l, out_r);
 }
 
 /* -------------------------------------------------------------- loops --- */

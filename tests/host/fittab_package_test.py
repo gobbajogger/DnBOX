@@ -65,8 +65,29 @@ class Image(unittest.TestCase):
         imgs = sorted((ROOT / "build").glob("smk37*/fittab.img"))
         for p in imgs:
             with self.subTest(img=str(p.relative_to(ROOT))):
-                self.assertEqual(build.fittab_problems(p.read_bytes()), [])
-                self.assertEqual(p.read_bytes(), img)
+                contents = p.read_bytes()
+                rd = b"" if contents == img else build.fittab_rodata()
+                self.assertEqual(build.fittab_problems(contents, rd), [])
+                self.assertEqual(contents, build.fittab_image(rd))
+
+    def test_rodata_extension(self):
+        rd = build.fittab_rodata()
+        stock, image = build.fittab_image(), build.fittab_image(rd)
+        self.assertEqual(len(rd), 2485)
+        self.assertEqual(image[:16 + build.FITTAB_BYTES], stock[:16 + build.FITTAB_BYTES])
+        self.assertEqual(build.fittab_problems(image, rd), [])
+        self.assertTrue(build.fittab_problems(stock, rd))
+        self.assertTrue(build.fittab_problems(image))
+        for offset in (16 + build.FITTAB_BYTES, build.FITTAB_RODATA_OFFSET,
+                       build.FITTAB_RODATA_OFFSET + 16, len(image) - 1):
+            changed = bytearray(image)
+            changed[offset] ^= 1
+            self.assertTrue(build.fittab_problems(bytes(changed), rd))
+        flash, ota = bytes([0xA5]) * 0x9D000, bytes([0x3C]) * 64
+        package = fm1pkg_make.ufw(flash, ota, "SMK-37 Pro_900", fittab=image)
+        logical = fm1_install.logical_image(package)
+        self.assertIsNone(fm1_install.package_damage(logical))
+        self.assertEqual(fm1_install.package_fittab(logical), image)
 
 
 class Package(unittest.TestCase):

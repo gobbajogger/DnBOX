@@ -44,6 +44,9 @@
 
 typedef union { float f; uint32_t u; int32_t i; } fm_bits_t;
 
+#if DNBOX_DIAG_D8_RENDER_SRAM && defined(__PI32V2__)
+__attribute__((always_inline))
+#endif
 static inline float fm_fabsf(float x) { fm_bits_t b; b.f = x; b.u &= 0x7FFFFFFFu; return b.f; }
 static inline float fm_minf(float a, float b) { return a < b ? a : b; }
 static inline float fm_maxf(float a, float b) { return a > b ? a : b; }
@@ -81,26 +84,36 @@ FM_ONE float fm_exp2_nf(int32_t n, float f)
 /* 2^x. Split x = n + f, f in [-0.5, 0.5]; fitted polynomial for 2^f. */
 FM_ONE float fm_exp2f(float x)
 {
-    float fl;
     if (x < -126.0f)
         return 0.0f;
     if (x > 127.0f)
         x = 127.0f;
-    fl = fm_floorf(x + 0.5f);
+#if DNBOX_DIAG_NATIVE_EXP_FLOOR && defined(__PI32V2__)
+    int32_t n = fm_floor_i32(x + 0.5f);
+    return fm_exp2_nf(n, x - (float)n);
+#else
+    float fl = fm_floorf(x + 0.5f);
     return fm_exp2_nf((int32_t)fl, x - fl);
+#endif
 }
 
 /* e^x with Cody-Waite reduction: x = n ln2 + r, so |x| * eps never reaches the result */
 FM_ONE float fm_expf(float x)
 {
-    float n;
     if (x < -87.3f)
         return 0.0f;
     if (x > 88.7f)
         x = 88.7f;
-    n = fm_floorf(fm_mac_add(0.5f, x, FM_LOG2E));
+    float scaled = fm_mac_add(0.5f, x, FM_LOG2E);
+#if DNBOX_DIAG_NATIVE_EXP_FLOOR && defined(__PI32V2__)
+    int32_t ni = fm_floor_i32(scaled);
+    float n = (float)ni;
+#else
+    float n = fm_floorf(scaled);
+    int32_t ni = (int32_t)n;
+#endif
     x = fm_mac_sub(fm_mac_sub(x, n, 0.693145752f), n, 1.42860677e-6f);
-    return fm_exp2_nf((int32_t)n, x * FM_LOG2E);            /* |x log2e| <= 0.5 */
+    return fm_exp2_nf(ni, x * FM_LOG2E);            /* |x log2e| <= 0.5 */
 }
 
 /* log2(x), x > 0 (denormals and 0 return -126 / -127-ish, never NaN) */
@@ -143,7 +156,11 @@ static inline float fm_powf(float x, float y)
 /* 10^(db/20) */
 FM_ONE float fm_db2lin(float db) { return fm_exp2f(db * 0.166096405f); }
 
+#if DNBOX_DIAG_SHARE_TAN_MATH
+FM_ONE float fm_tanhf(float x)
+#else
 static inline float fm_tanhf(float x)
+#endif
 {
     float a = fm_fabsf(x), e, r;
     if (a < 0.0004f)
@@ -195,7 +212,11 @@ FM_ONE float fm_cosf(float x)
 }
 /* tan on (-pi/2, pi/2), the filter-coefficient range: cos(x) = sin(pi/2 - |x|), which keeps
  * its relative accuracy next to the pole where cos is small */
+#if DNBOX_DIAG_SHARE_TAN_MATH
+FM_ONE float fm_tanf(float x)
+#else
 static inline float fm_tanf(float x)
+#endif
 {
     float a = fm_fabsf(x), c = (1.57079637f - a) - 4.37113883e-8f;
     return fm_sin_pi(x) / fm_sin_pi(c);

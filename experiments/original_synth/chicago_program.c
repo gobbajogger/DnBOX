@@ -6,7 +6,11 @@
 #define ORIGINAL_PROGRAM_VALUES_CHICAGO 1
 #define original_chicago_base original_chicago_base_raw
 #endif
+#if X0X_FITTAB_RODATA && defined(ORIGINAL_PROGRAM_VALUES_CHICAGO)
+#include "fittab_chicago_program.h"
+#else
 #include ORIGINAL_CHICAGO_PROGRAM_METADATA
+#endif
 #ifdef ORIGINAL_PROGRAM_VALUES_CHICAGO
 #undef original_chicago_base
 #include "program_values_compact.h"

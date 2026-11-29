@@ -163,14 +163,20 @@ void fxbus_set_bpm(fxbus_t *f, float bpm)
     }
 }
 
-/* Boot only (engine_init). fxbus_process and the reverb/delay ticks stay -O2. */
+/* Boot and project reset. The render and delay ticks stay -O2. */
 X0X_COLD void fxbus_init(fxbus_t *f, int16_t *dly_buf, int dly_len)
 {
     uint8_t *p = (uint8_t *)f;
     for (unsigned i = 0; i < sizeof(*f); ++i)
         p[i] = 0;
-    for (int i = 0; i < dly_len; ++i)
-        dly_buf[i] = 0;
+#if defined(__PI32V2__)
+    extern int16_t _delay_ring_start[];
+    /* Before its first send, this ring is logically zero. Its unwritten
+     * suffix is already zero and the lease release clears the code prefix. */
+    if (!fm1_delay_code_delta || dly_buf != _delay_ring_start)
+#endif
+        for (int i = 0; i < dly_len; ++i)
+            dly_buf[i] = 0;
     f->dbuf = dly_buf;
     f->dlen = dly_len;
 
@@ -564,7 +570,7 @@ void fxbus_process(fxbus_t *f, const float *dry, const float *rev, const float *
 
 /* X0X stereo: 9W9's chain on L and R. The distortion runs on each side; the glue compressor reads
  * the louder side and moves both together, so the image holds */
-void fxbus_process_st(fxbus_t *f, const float *dry_l, const float *dry_r, const float *rev, const float *dly,
+FM1_DELAY_CODE(fxbus_process_st) void fxbus_process_st(fxbus_t *f, const float *dry_l, const float *dry_r, const float *rev, const float *dly,
                       float *out_l, float *out_r, int n)
 {
     if (n > 256)

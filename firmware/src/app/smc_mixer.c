@@ -1069,7 +1069,7 @@ static int smc_button_symbol(int note, const char *s)
 /* The encoder and fader use the same bounded native value rendering. Keeping
  * one outline avoids duplicating formatting and width trimming in every grid. */
 
-#if X0X_UI_SMALL_CANVAS
+#if X0X_UI_SMALL_CANVAS && !X0X_CANVAS_TAPE
 typedef struct {
     float v;
     uint16_t c, fill;
@@ -1483,13 +1483,17 @@ static void smc_ui_draw_peer(void)
     }
     dv_header_battery(219,5);
     cv_commit_header();
-#if X0X_UI_SMALL_CANVAS
+#if X0X_UI_SMALL_CANVAS && !X0X_CANVAS_TAPE
     smc_ui_grid_striped();
 #else
     cv_begin(240, 2 * BAND_H, C_BLACK);
     cv_band(0, 2 * BAND_H);
     smc_ui_grid();
+#if X0X_CANVAS_TAPE
+    cv_tape_commit_whole_main();
+#else
     cv_commit_rect(1, 0, MAIN_Y);
+#endif
 #endif
     cv_begin(240, KNOB_H, C_BLACK);
     cv_rect(0, 0, 240, 1, C_LINE);

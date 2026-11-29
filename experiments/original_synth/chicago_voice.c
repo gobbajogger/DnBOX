@@ -2,6 +2,9 @@
 #include "chicago_voice.h"
 #include "binary32_classify.h"
 #include "binary32_math.h"
+#if DNBOX_DIAG_CHICAGO_VOICE_SRAM || DNBOX_DIAG_CHICAGO_BACKEND_SRAM
+#include "../../firmware/hal/fm_mac.h"
+#endif
 #include <math.h>
 #include <string.h>
 #ifdef ORIGINAL_USE_SOFT_FMA
@@ -356,10 +359,19 @@ int original_chicago_voice_render_frame(original_chicago_voice *s,const original
 int original_chicago_voice_span(original_voice_gain *vg,original_oscillators *ph,const original_prepared_oscillators *p,
  original_ramp *noise_gain,uint32_t *noise_state,float vco_gain,original_chicago_mp4 *f,uint32_t *left,uint32_t *right,uint32_t n);
 /* n>=1 frames of render_frame with no control tick due inside. */
+#if DNBOX_DIAG_CHICAGO_BACKEND_SRAM
+__attribute__((noinline, section(".text.realtime_control_sram.chicago_voice_render_span")))
+#endif
 int original_chicago_voice_render_span(original_chicago_voice *s,const original_chicago_voice_controls *c,uint32_t *left,uint32_t *right,uint32_t n){
  if(!s||!c||!left||!right||left==right||!n||s->ready!=VOICE_READY||c->ready!=CONTROL_READY||s->awaiting_restart)return 0;
  if(!s->active){for(uint32_t i=0;i<n;i++)left[i]=right[i]=0;return 1;}
+#if DNBOX_DIAG_CHICAGO_BACKEND_SRAM && !DNBOX_DIAG_CHICAGO_VOICE_SRAM
+ return FM1_XIP_ENTRY(original_chicago_voice_span)(&s->gain,&s->pitch.oscillator,&s->prepared,&s->noise_gain,&s->noise,c->vco_gain,&s->filter,left,right,n);
+#elif DNBOX_DIAG_CHICAGO_VOICE_SRAM && !DNBOX_DIAG_CHICAGO_BACKEND_SRAM
+ return FM1_RENDER_ENTRY(original_chicago_voice_span)(&s->gain,&s->pitch.oscillator,&s->prepared,&s->noise_gain,&s->noise,c->vco_gain,&s->filter,left,right,n);
+#else
  return original_chicago_voice_span(&s->gain,&s->pitch.oscillator,&s->prepared,&s->noise_gain,&s->noise,c->vco_gain,&s->filter,left,right,n);
+#endif
 }
 int original_chicago_voice_sample(original_chicago_voice *s,const original_chicago_voice_controls *c,const original_chicago_voice_tables *t,float bpm,float *left,float *right,unsigned *action){
  if(!left||!right||left==right||!action||!valid(s,c,t,bpm)||s->awaiting_restart)return 0;

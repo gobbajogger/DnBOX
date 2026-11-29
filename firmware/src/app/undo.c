@@ -15,6 +15,9 @@
  * Entry: u16 run count, u16 first changed offset, u16 last, u16 pad, then per run u16 offset,
  * u16 length and its bytes, padded to 2. */
 #include <stdint.h>
+#include "../x0x_endian.h"
+#define ud_put16 x0x_write_le16
+#define ud_get16(p) ((uint16_t)x0x_read_le16(p))
 
 #ifndef UNDO_POOL
 /* 4 KiB history: tip after #606 links WBL1 with only ~868 B above the 8 KiB pool floor. */
@@ -31,13 +34,6 @@ typedef struct {
     uint32_t at[UNDO_MAX + 1];         /* entry k starts at pool[at[k]]; at[n] == used */
     int n, cur;                        /* entries kept; how many of them are applied */
 } undo_t;
-
-static uint16_t ud_get16(const uint8_t *p) { return (uint16_t)(p[0] | p[1] << 8); }
-static void ud_put16(uint8_t *p, uint32_t v)
-{
-    p[0] = (uint8_t)v;
-    p[1] = (uint8_t)(v >> 8);
-}
 
 /* shadow must have room for len bytes; the region as it is now is the starting point */
 static void undo_init(undo_t *u, void *region, void *shadow, uint32_t len)

@@ -196,6 +196,14 @@ static void dv_header_battery(int x, int y)
 
 static UI_DRAW void dv_body_pictogram(int t, int v, int x, int y, float scale, float env, uint16_t col)
 {
+#if X0X_CANVAS_TAPE
+    if (cv_tape_capturing) {
+        const int16_t args[]={t,v,x,y,col};
+        const float more[]={scale,env};
+        cv_tape_write(CVT_DRUM,cv_y0-cv_oy,cv_y1-cv_oy,args,sizeof args,more,sizeof more);
+        return;
+    }
+#endif
     if (v < 0 || v >= NDRUM) return;
     const dv_body_t *body=&DV_BODY[t==T_808][v];
     float s=3.0f * scale * (1.0f + 0.06f * env);

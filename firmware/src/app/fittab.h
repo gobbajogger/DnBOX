@@ -33,6 +33,17 @@ static const uint8_t *fittab_blob(const uint8_t *p, uint32_t room, uint32_t want
     return asset_blob_valid(p, room, FITTAB_MAGIC, want_len, want_id) ? p + FITTAB_HDR : 0;
 }
 
+/* FTR1 is independent of the program fit header. Its content identity is compiled into the app. */
+#define FITTAB_RODATA_OFFSET 0x580u
+#define FITTAB_RODATA_MAGIC  0x31525446u
+
+static inline int fittab_rodata_valid(const uint8_t *sector, uint32_t room, uint32_t len, uint32_t identity)
+{
+    return sector && room >= FITTAB_RODATA_OFFSET &&
+           asset_blob_valid(sector + FITTAB_RODATA_OFFSET, room - FITTAB_RODATA_OFFSET,
+                            FITTAB_RODATA_MAGIC, len, identity);
+}
+
 #if defined(FITTAB_LEN) && defined(FL_XIP) && BOARD_SMK37
 /* Live region after fl_plain_window_init: the installed table, or NULL (absent). */
 static const uint8_t *fittab_load(void)

@@ -14,6 +14,9 @@
  * patterns of 32 steps in OBJ_PAT0/1, the song and 32-step lanes in OBJ_SONG/OBJ_MOTION) is
  * converted as it loads: its steps land on steps 1-32, its patterns on 1-16. */
 #include "x0x.h"
+#include "../x0x_endian.h"
+#define put32 x0x_write_le32
+#define get32 x0x_read_le32
 #include "bass_pattern_preset.h"
 #include "../seq/held_chord.h"
 #include "lz.c"
@@ -161,18 +164,6 @@ __attribute__((noinline)) static uint64_t hash_of(const uint8_t *p, uint32_t n) 
     while (n--)
         h = (h ^ *p++) * UINT64_C(1099511628211);
     return h;
-}
-
-__attribute__((noinline)) static uint32_t get32(const uint8_t *p)
-{
-    return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
-}
-__attribute__((noinline)) static void put32(uint8_t *p, uint32_t v)
-{
-    p[0] = (uint8_t)v;
-    p[1] = (uint8_t)(v >> 8);
-    p[2] = (uint8_t)(v >> 16);
-    p[3] = (uint8_t)(v >> 24);
 }
 
 #define crc32_of x0x_crc32                               /* zlib CRC-32, 4 bits per step */
@@ -493,7 +484,6 @@ static void migrate_break_counts(project_t *pr, uint32_t format)
 }
 #endif
 
-
 PROJECT_COLD
 static int load_stream(project_t *pr, int n, uint32_t format)
 {
@@ -526,7 +516,6 @@ static int load_stream(project_t *pr, int n, uint32_t format)
     return 0;
 }
 
-
 /* Validation binds the correct sound to each attempted candidate. The
  * independent legacy sound is never consulted for a stream16 candidate. */
 static int read_stream_candidate(project_t *pr,int n,uint32_t format,int validate)
@@ -547,7 +536,6 @@ static void patterns_defaults(project_t *pr)
     for (i = 0; i < NPAT; i++)
         pattern_init(&pr->pat[i], 0x3B0u + (uint32_t)i * 977u, 0x5A1u + (uint32_t)i * 613u);
 }
-
 
 /* Objects are read into the candidate project; the original profile admits only
  * a completely validated candidate and leaves safe defaults on every failure. */
@@ -819,7 +807,6 @@ static int project_validate_for(const project_t *p)
 
 int project_validate_stage(void) { return project_validate_for(&project_stage); }
 
-
 PROJECT_COLD
 int project_load_stage(void)
 {
@@ -884,7 +871,6 @@ void project_file_header(uint8_t *h)
     put32(h + 24, PROJ_SND_REV);
     put32(h + 28, PROJ_FILE_OFF_WORD(part_off_staged & PROJ_PART_OFF_ALL));
 }
-
 
 PROJECT_COLD
 int project_file_validate(const uint8_t *h)

@@ -5415,9 +5415,13 @@ static void input(void)
 /* gfx.c sizes the one screen strip (CV_ROWS) to this main area. The unity
  * build sees that macro; a host file that compiles ui.c alone does not. */
 #ifdef CV_ROWS
+#if !X0X_CANVAS_TAPE || !X0X_CANVAS_TAPE_FINAL
 _Static_assert((X0X_UI_SMALL_CANVAS ? 1u : 2u) * BAND_H <= CV_ROWS, "main area taller than the screen strip");
 _Static_assert(KNOB_H <= CV_ROWS, "knob row taller than the screen strip");
+#endif
+#if !CV_TAPE_THIN
 _Static_assert(HDR_H <= CV_ROWS, "header taller than the screen strip");
+#endif
 _Static_assert(HDR_H + 2u * BAND_H + KNOB_H == 240u, "the three strips must tile the 240-row panel");
 #endif
 
@@ -5425,7 +5429,10 @@ _Static_assert(HDR_H + 2u * BAND_H + KNOB_H == 240u, "the three strips must tile
 /* Dirty-tile DMA uses a dedicated, bounded .bss buffer. Full-row DMA
  * reads the untouched canvas until lcd_sync. Pool capacity is unchanged (0.0.24.1 has only 136 bytes above its pool gate).
  * 48 x 16 x RGB565 = 1536 bytes, 1.024 ms at the SMK-37's 12 MHz SPI. */
+#define CV_TAPE_DMA_OVERLAY (X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL && DNBOX_UI_TAPE_DMA_OVERLAY)
+#if !CV_TAPE_DMA_OVERLAY
 static uint16_t cv_lcd_txbuf[X0X_LCD_MAX_DMA_BYTES / 2u];
+#endif
 static uint32_t blit_hash[4];
 static uint8_t part_header_snapshot_valid;
 static uint8_t cv_tile_valid[4];
@@ -5461,16 +5468,47 @@ static void cv_lcd_maybe_input(void)
         cv_lcd_input();
     }
 }
-typedef struct { uint32_t x, y; } cv_lcd_pos_t;
+typedef struct {
+    uint32_t x, y;
+#if CV_TAPE_DMA_OVERLAY
+    uint32_t tape_bytes;  /* zero for raster-only commits */
+#endif
+} cv_lcd_pos_t;
 static void cv_lcd_emit(void *context, const uint16_t *px, uint32_t stride,
                          uint32_t x, uint32_t y, uint32_t w, uint32_t h)
 {
     const cv_lcd_pos_t *pos = (const cv_lcd_pos_t *)context;
+#if CV_TAPE_DMA_OVERLAY
+    /* Every live scene starts in the tape prefix, even for a later band.
+     * The suffix is free during replay. Preserve a normal tile batch when
+     * it fits and split only a batch that would overwrite live commands. */
+    const uint32_t free_pixels = (sizeof cv_tape_words - pos->tape_bytes) / sizeof(uint16_t);
+    if (free_pixels >= X0X_LCD_TILE_W * h) {
+        uint32_t step = w;
+        while (step * h > free_pixels)
+            step -= X0X_LCD_TILE_W;
+        uint16_t *tx = cv_tape_words + sizeof cv_tape_words / sizeof(uint16_t) - step * h;
+        for (uint32_t dx = 0; dx < w; dx += step) {
+            const uint32_t width = w - dx < step ? w - dx : step;
+            lcd_sync();
+            x0x_lcd_tile_pack(tx, px, stride, x + dx, y, width, h);
+            lcd_blit(pos->x + x + dx, pos->y + y, width, h, tx);
+        }
+    } else {
+        /* A full tape still renders. Each source row is contiguous and stays
+         * live until lcd_sync; there is no need to pack into its commands. */
+        for (uint32_t dy = 0; dy < h; ++dy) {
+            lcd_sync();
+            lcd_blit(pos->x + x, pos->y + y + dy, w, 1u, px + (y + dy) * stride + x);
+        }
+    }
+#else
     /* The previous DMA can still read cv_lcd_txbuf: never overwrite it early.
      * This wait is bounded by the previous <=1536-byte pixel transfer. */
     lcd_sync();
     x0x_lcd_tile_pack(cv_lcd_txbuf, px, stride, x, y, w, h);
     lcd_blit(pos->x + x, pos->y + y, w, h, cv_lcd_txbuf);
+#endif
     cv_lcd_maybe_input();
 }
 /* A whole-strip repaint already has contiguous full-width rows in cv_px.
@@ -5486,9 +5524,20 @@ static void cv_lcd_full(uint32_t x, uint32_t y)
         cv_lcd_maybe_input();
     }
 }
+#if X0X_CANVAS_TAPE
+static void cv_tape_commit_full(int region, uint32_t x, uint32_t y);
+#endif
 static void cv_commit(int region, uint32_t x, uint32_t y)
 {
     if (region == 0) part_header_snapshot_valid = 0;
+#if X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL
+    /* The SMC peek banner is a raster header. Only Clip Keys starts a
+     * tape-backed full-strip capture before reaching this commit. */
+    if (cv_tape_capturing) {
+        cv_tape_commit_full(region, x, y);
+        return;
+    }
+#endif
     uint32_t h = cv_hash();
     if (h != blit_hash[region]) {
         blit_hash[region] = h;
@@ -5516,7 +5565,7 @@ static uint32_t header_full_hash, popup_knob_full_hash;
 static void cv_commit_rows(int region, uint32_t x, uint32_t y,
                            uint32_t rows, uint32_t *hashes)
 {
-    cv_lcd_pos_t pos = {x, y};
+    cv_lcd_pos_t pos = {.x = x, .y = y};
     int force = !blit_hash[region] || !cv_tile_valid[region];
     blit_hash[region] = 1u;
     cv_tile_valid[region] = 1u;
@@ -5531,25 +5580,45 @@ static void cv_commit_rect(int region, uint32_t x, uint32_t y)
 #if X0X_UI_SMALL_CANVAS
 /* Separate hash rows per band. All other main owners in this build use the
  * same partition; whole-main invalidations still force both bands. */
-static void cv_commit_main_band(unsigned band)
+#if X0X_CANVAS_TAPE
+static void cv_tape_commit_main_band(unsigned band);
+#endif
+#if !X0X_CANVAS_TAPE || !X0X_CANVAS_TAPE_FINAL
+static void cv_commit_main_slice(unsigned band)
 {
     static uint8_t force;
-    cv_lcd_pos_t pos = {0, MAIN_Y + band * BAND_H};
+    cv_lcd_pos_t pos = {.y = MAIN_Y + band * BAND_H};
     if (!band) {
         force = !blit_hash[1] || !cv_tile_valid[1];
         /* Preserve any invalidation issued by live input during either send. */
         blit_hash[1] = 1u;
         cv_tile_valid[1] = 1u;
     }
-    x0x_lcd_tile_commit(cv_px, BAND_H,
+    x0x_lcd_tile_commit(cv_px, cv_h,
         main_tileh + band * LCD_TILE_ROWS(BAND_H) * X0X_LCD_TILE_COLS,
         force, cv_lcd_emit, &pos);
 }
 #endif
+static void cv_commit_main_band(unsigned band)
+{
+#if X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL
+    cv_tape_commit_main_band(band);
+#else
+    cv_commit_main_slice(band);
+#endif
+}
+#endif
 
+#if X0X_CANVAS_TAPE
+static void cv_tape_commit_knobs(int region);
+#endif
 static void cv_commit_knobs(int region)
 {
+#if X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL
+    cv_tape_commit_knobs(region);
+#else
     cv_commit_rows(region, 0, KNOB_Y, KNOB_ROWS, knob_tileh);
+#endif
 }
 
 /* Full-band changes need no per-tile pixel packing. Send the same pixels
@@ -5572,9 +5641,15 @@ static void cv_commit_full_with_tiles(int region, uint32_t x, uint32_t y,
 
 /* Tiny beat, cue and status changes use dirty header tiles. Unchanged frames
  * pay only the same single whole-band hash as 0.0.24.3. */
+#if CV_TAPE_THIN
+static void cv_tape_commit_header(void);
+#endif
 static void cv_commit_header(void)
 {
     part_header_snapshot_valid = 0;
+#if CV_TAPE_THIN
+    cv_tape_commit_header();
+#else
     if (!blit_hash[0] || !cv_tile_valid[0]) {
         /* Cold full-band transfer already computes all tile hashes. Avoid
          * hashing the full canvas twice; learn its full hash next frame. */
@@ -5586,12 +5661,19 @@ static void cv_commit_header(void)
     if (h == header_full_hash) return;
     cv_commit_rows(0, 0, 0, HDR_H, header_tileh);
     header_full_hash = h;
+#endif
 }
 
 /* SMC details use small dirty tiles after a full redraw; the separate popup
  * full hash avoids repeated descriptor-band work in a stable frame. */
+#if X0X_CANVAS_TAPE
+static void cv_tape_commit_popup(void);
+#endif
 static void cv_commit_popup_knobs(void)
 {
+#if X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL
+    cv_tape_commit_popup();
+#else
     if (!blit_hash[3] || !cv_tile_valid[3]) {
         /* First popup redraw uses the established tile hashes for the whole
          * strip. Defer its duplicate full-canvas hash until the next frame. */
@@ -5603,6 +5685,7 @@ static void cv_commit_popup_knobs(void)
     if (h == popup_knob_full_hash) return;
     cv_commit_knobs(3);
     popup_knob_full_hash = h;
+#endif
 }
 
 static uint16_t blend(uint16_t a, uint16_t b, int t)  /* a..b, t of 16 */
@@ -5739,6 +5822,9 @@ static __attribute__((noinline)) uint32_t corner_coverage(uint32_t index)
  * The outline still paints its top, bottom and side pixels in that order. */
 static UI_DRAW void rounded_box(int x,int y,int w,int h,int r,uint16_t c,int border)
 {
+#if X0X_CANVAS_TAPE
+    if (cv_tape_capturing) { CV_RECORD(CVT_BOX, y-1, y+h+1, x,y,w,h,r,c,border); return; }
+#endif
     if(!border && (w<=0 || h<=0))return;
     if(r>w/2)r=w/2;
     if(r>h/2)r=h/2;
@@ -5774,6 +5860,9 @@ static void frame(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c) { rfra
 /* an anti-aliased disc of radius r (float) at (cx, cy) */
 static void disc(float cx, float cy, float r, uint16_t c)
 {
+#if X0X_CANVAS_TAPE
+    if (cv_tape_capturing) { CV_RECORD_FLOAT(CVT_DISC, (int)fm_floorf(cy-r-1), (int)(cy+r+2), c, cx,cy,r); return; }
+#endif
     int32_t x0 = (int32_t)fm_floorf(cx - r - 1.0f), x1 = (int32_t)(cx + r + 1.0f);
     int32_t y0 = (int32_t)fm_floorf(cy - r - 1.0f), y1 = (int32_t)(cy + r + 1.0f), x, y;
     for (y = y0; y <= y1; y++)
@@ -5804,6 +5893,16 @@ static float turns(float y, float x)
 #include "ui_arc8_geometry.h"
 static void arc(int32_t cx, int32_t cy, int32_t r, float v, uint16_t track, uint16_t fill, int bipolar)
 {
+#if X0X_CANVAS_TAPE
+    if (cv_tape_capturing) {
+#ifdef X0X_HOST
+        if(r!=8)__builtin_trap();
+#endif
+        const int16_t args[]={cx,cy,track,fill,bipolar};
+        cv_tape_write(CVT_ARC,cy-13,cy+14,args,sizeof args,&v,sizeof v);
+        return;
+    }
+#endif
     const float th = 3.4f, a0 = 0.375f, sweep = 0.75f;  /* start at 135 degrees, in turns */
     float ro = (float)r, ri = ro - th, rm = ro - th * 0.5f, fx = (float)cx + 0.5f, fy = (float)cy + 0.5f;
     float lo = bipolar ? (v < 0.5f ? v : 0.5f) : 0.0f, hi = bipolar ? (v < 0.5f ? 0.5f : v) : v;
@@ -5847,6 +5946,9 @@ static void arc(int32_t cx, int32_t cy, int32_t r, float v, uint16_t track, uint
 
 static void play_icon(int32_t x, int32_t y, uint16_t c)
 {
+#if X0X_CANVAS_TAPE
+    if (cv_tape_capturing) { CV_RECORD(CVT_PLAY, y, y+11, x,y,c); return; }
+#endif
     int32_t i, j;
     for (j = 0; j < 11; j++)                           /* a triangle, edges anti-aliased */
         for (i = 0; i < 9; i++) {
@@ -5871,6 +5973,9 @@ static int steps_len(void)
 /* Horizontal runs keep the small-cell atlas cheap to paint at either scale. */
 static UI_DRAW void ui_pictogram(int x,int y,int glyph,int scale,uint16_t ink)
 {
+#if X0X_CANVAS_TAPE
+    if (cv_tape_capturing) { CV_RECORD(CVT_ICON, y, y+9*scale, x,y,glyph,scale,ink); return; }
+#endif
     if ((unsigned)glyph>=UI_G_COUNT || scale<1 || scale>3) return;
     for (int row=0;row<9;row++) {
         uint16_t bits=ui_pictogram_row((unsigned)glyph,(unsigned)row);
@@ -6677,6 +6782,13 @@ static __attribute__((unused)) uint32_t pat_part_bits16(const pattern_t *pt, int
 /* 8 px wide row in a pattern glyph: each column is on when either of two 16th steps hits */
 static void pat_glyph_row(int32_t x, int32_t y, const uint8_t strength[8], uint16_t c, int current)
 {
+#if X0X_CANVAS_TAPE
+    if(cv_tape_capturing){
+        const int16_t args[]={x,y,c,current};
+        cv_tape_write(CVT_PAT_GLYPH,y,y+3,args,sizeof args,strength,8);
+        return;
+    }
+#endif
     int i;
     for (i = 0; i < 8; i++)
         if (strength[i])
@@ -6950,21 +7062,34 @@ static UI_DRAW void draw_master_wave(void)
         cv_line(X0, MID, X0 + W - 1, MID, part_col());
         return;
     }
+#if X0X_CANVAS_TAPE
+    int16_t points[W];
+    x=0;
+#else
     y0 = MID - (int)latched[0] * AMP / 32768;
     if (y0 < 2)
         y0 = 2;
     if (y0 > BAND_H - 3)
         y0 = BAND_H - 3;
-    for (x = 1; x < W; x++) {
+    x=1;
+#endif
+    for (; x < W; x++) {
         int si = x * (int)SCOPE_N / W;
         y1 = MID - (int)latched[si] * AMP / 32768;
         if (y1 < 2)
             y1 = 2;
         if (y1 > BAND_H - 3)
             y1 = BAND_H - 3;
+#if X0X_CANVAS_TAPE
+        points[x]=y1;
+#else
         cv_line(X0 + x - 1, y0, X0 + x, y1, part_col());
         y0 = y1;
+#endif
     }
+#if X0X_CANVAS_TAPE
+    cv_integer_trace(X0,points,W,part_col());
+#endif
 }
 
 static UI_DRAW void draw_mix(int band)
@@ -7602,7 +7727,7 @@ static UI_DRAW void draw_footer(void)
     segs(4, vc(&FONT_T, FOOT_Y, 9), &FONT_T, col, FOOT_GAP, a, b, c, 0);
 }
 
-#if X0X_UI_SMALL_CANVAS
+#if X0X_UI_SMALL_CANVAS && !X0X_CANVAS_TAPE
 /* A full 69-row raster occupies the head of cv_px. Its unused last 13
  * rows carry one lossless pixel transcript until both writes are finished. */
 #define CV_STAGE_PIXELS (240u * BAND_H)
@@ -7651,6 +7776,11 @@ static UI_DRAW int cv_stage_unpack(unsigned len)
 }
 #endif
 
+#if X0X_CANVAS_TAPE
+static void cv_tape_commit_main(const cv_tape_scene tape[2]);
+static void cv_tape_scene_begin(cv_tape_scene *scene);
+static void cv_tape_scene_end(cv_tape_scene *scene);
+#endif
 static UI_DRAW void draw_main(void)
 {
     int band, readout = ui.touched >= 0 && (int32_t)(ui.touch_until - plat_ms()) > 0 &&
@@ -7714,7 +7844,12 @@ static UI_DRAW void draw_main(void)
     cv_begin(240, 2 * BAND_H, C_BLACK);           /* both bands, then one transfer: no tear between them */
 #endif
 #if X0X_UI_SMALL_CANVAS
+#if X0X_CANVAS_TAPE
+    cv_tape_scene tape[2];
+    if (!modal.route) cv_tape_begin_capture();
+#else
     unsigned staged_len=0;
+#endif
     /* Nonmodal renderer has no input callback. Paint the later physical
      * band first and save its pixels BEFORE either band can fire input. */
     for (int pass=0;pass<2;++pass) {
@@ -7727,6 +7862,9 @@ static UI_DRAW void draw_main(void)
                   modal.route ? modal.bg : C_BLACK);
 #endif
         cv_band(band * BAND_H, BAND_H);
+#if X0X_CANVAS_TAPE
+        if (!modal.route) cv_tape_scene_begin(&tape[band]);
+#endif
 #if X0X_UI_SMALL_CANVAS
         if (modal.route) {
             if (modal.route == 1) draw_help(band, &modal);
@@ -7771,6 +7909,13 @@ static UI_DRAW void draw_main(void)
             !(ui.view == V_PART && (is_drum() || is_303())))
             draw_readout();
 #if X0X_UI_SMALL_CANVAS
+#if X0X_CANVAS_TAPE
+        cv_tape_scene_end(&tape[band]);
+        if (band==0) {
+            cv_tape_capturing=0;
+            if(!cv_tape_error) cv_tape_commit_main(tape);
+        }
+#else
         if (band==1) {
             if (!(staged_len=cv_stage_pack())) {
 #ifdef X0X_HOST
@@ -7782,6 +7927,7 @@ static UI_DRAW void draw_main(void)
             cv_commit_main_band(0);
             if(cv_stage_unpack(staged_len))cv_commit_main_band(1);
         }
+#endif
 #endif
     }
 #if !X0X_UI_SMALL_CANVAS
@@ -7851,6 +7997,9 @@ static float miami_wave_plot_y(int pulse, float v)
 }
 static UI_DRAW void draw_wave_glyph(int cx, int y, int shape, int mix, uint16_t col, uint16_t face)
 {
+#if X0X_CANVAS_TAPE
+    if (cv_tape_capturing) { CV_RECORD(CVT_WAVE, y-1, y+MIAMI_WAVE_HEIGHT+2, cx,y,shape,mix,col,face); return; }
+#endif
     if(shape==2 || shape==3) {
         /* Integrate line coverage in four horizontal subcolumns. Sample the
          * actual periodic function, never blur/average its amplitude or duty.
@@ -8442,14 +8591,25 @@ static UI_DRAW void draw_drum_amp_inline(int p,int active,int y,int h,int level_
     else if(level_time) { x0=33;top=y+21;y0-=7;span=193;
         cv_rect(x0,(top+y0)/2,194,1,SOUND_LINE);
     }
+#if X0X_CANVAS_TAPE
+    int16_t points[216]; points[0]=top;
+#else
     int prevx=x0,prevy=top;
+#endif
     cv_rect(x0,y0,span+1,1,SOUND_SELECT_SIDE);
     for(int x=1;x<=span;x++) {
         float ms=horizon*x/(float)span;
         float level=ms<=hold?1.0f:ms>=hold+decay?0.0f:fm_expf(fm_logf(.00001f)*(ms-hold)/decay);
         int yy=y0-(int)(level*(y0-top)+.5f);
+#if X0X_CANVAS_TAPE
+        points[x]=yy;
+#else
         cv_line(prevx,prevy,x0+x,yy,ink);prevx=x0+x;prevy=yy;
+#endif
     }
+#if X0X_CANVAS_TAPE
+    cv_integer_trace(x0,points,span+1,ink);
+#endif
     if(level_time<0)return; /* inactive KIT summary shares the curve without axes or a meter */
     if(level_time) {
         cv_text(142,y+3,&FONT_T,"LEVEL/TIME",SOUND_GRAY);
@@ -8508,19 +8668,36 @@ static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
     }
     cv_rect(x0,y0-off,215,1,SOUND_SELECT_SIDE);
     if(e.present&8u)cv_line(xs[3],top-off,xs[3],ys-2-off,SOUND_DIM); /* note-off only for release */
+#if X0X_CANVAS_TAPE
+    int16_t points[215];
+#endif
     for(k=0;k<3;k++) {
-        int stage=k==2?3:k, xa=xs[k==2?3:k], xb=xs[k==2?4:k+1], i, px=xa, py;
+        int stage=k==2?3:k, xa=xs[k==2?3:k], xb=xs[k==2?4:k+1], i;
+#if !X0X_CANVAS_TAPE
+        int px=xa,py;
+#endif
         if(!(e.present&(1u<<stage)))continue;
         float d=dur[k];
         float l0=stage==0?0.0f:stage==1?1.0f:e.sustain;
+#if X0X_CANVAS_TAPE
+        points[0]=y0-(int)(l0*(y0-top)+0.5f)-off;
+#else
         py=y0-(int)(l0*(y0-top)+0.5f);
+#endif
         int n=xb-xa; if(n<1) n=1;
         for(i=1;i<=n;i++) {
             float level=adsr_original_level(&e,k,d*(float)i/(float)n);
             if(k==2 && i==n) level=0.0f;
             int ny=y0-(int)(level*(y0-top)+0.5f);
+#if X0X_CANVAS_TAPE
+            points[i]=ny-off;
+#else
             cv_line(px,py-off,xa+i,ny-off,edited==stage?hi:col);px=xa+i;py=ny;
+#endif
         }
+#if X0X_CANVAS_TAPE
+        cv_integer_trace(xa,points,n+1,edited==stage?hi:col);
+#endif
     }
     if(e.present&4u)cv_line(xs[2],ys-off,xs[3],ys-off,edited==2?hi:col);
     for(k=0;k<4;k++) {
@@ -8721,9 +8898,8 @@ static UI_DRAW int semantic_amount_glyph(pref_t r,int val,int cx,uint16_t col)
 {
  const x0x_param_t *d=pref_desc(r);int q=d&&d->max?(val*127+d->max/2)/d->max:0,left=cx-18;
  if(r.kind==R_ENG && r.a==T_MST && r.c==MST_COMP1) {
-  static const float ratios[]={1,1.5f,2,3,4,6,8,12,20,1e6f};
   int py=48, ratio=engine_master_get(MST_RATIO), mix=engine_master_get(MST_MIX);
-  float t=-48.0f+48.0f*engine_master_get(MST_THRESH)/127.0f, slope=1.0f-1.0f/ratios[(unsigned)ratio<10u?ratio:0];
+  float t=-48.0f+48.0f*engine_master_get(MST_THRESH)/127.0f, slope=1.0f-1.0f/master_comp_ratios[(unsigned)ratio<10u?ratio:0];
   cv_line(left,48,cx+18,28,C_LINE);
   for(int i=1;i<=36;i++) {
    float input=-48.0f+48.0f*i/36.0f;
@@ -9583,6 +9759,9 @@ static UI_DRAW void knob_tag(char *t)
 
 #include "ui_chance_probe.h"
 #include "ui_break_layout_controls.h"
+#if X0X_CANVAS_TAPE
+#include "canvas_tape_replay.h"
+#endif
 static UI_DRAW void draw_knobs(void)
 {
     static uint32_t last_sig;

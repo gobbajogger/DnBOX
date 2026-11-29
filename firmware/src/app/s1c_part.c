@@ -77,8 +77,14 @@ static void attach(s1_dry_part *part)
 {
     s1c_attach(&part->e, part->arena, part->wbuf, part->arena + S1C_RVB_BYTES, (int)(S1C_ARENA_BYTES - S1C_RVB_BYTES));
 #if S1C_LIVE_DELAY
-    if (separate_from_arena(part, part->delay_spare))
-        s1c_attach_delay_spare(&part->e, part->delay_spare);
+    if (separate_from_arena(part, part->delay_spare)) {
+#if DNBOX_DIAG_S1_SHARED_DELAY
+        if (part->delay_shared)
+            s1c_attach_delay_scratch(&part->e, part->delay_spare);
+        else
+#endif
+            s1c_attach_delay_spare(&part->e, part->delay_spare);
+    }
 #endif
 }
 
@@ -117,10 +123,29 @@ void s1_part_bind(s1_dry_part *part, void *arena)
 #if S1C_LIVE_DELAY
 void s1_part_bind_delay_spare(s1_dry_part *part, uint16_t spare[S1C_DLY_WORDS])
 {
-    if (spare == part->delay_spare || !separate_from_arena(part, spare)) return;
-    if (!part->arena || s1c_attach_delay_spare(&part->e, spare))
+    if (
+#if DNBOX_DIAG_S1_SHARED_DELAY
+        !part->delay_shared &&
+#endif
+        spare == part->delay_spare) return;
+    if (!separate_from_arena(part, spare)) return;
+    if (!part->arena || s1c_attach_delay_spare(&part->e, spare)) {
         part->delay_spare = spare;
+#if DNBOX_DIAG_S1_SHARED_DELAY
+        part->delay_shared = 0;
+#endif
+    }
 }
+#if DNBOX_DIAG_S1_SHARED_DELAY
+void s1_part_bind_delay_scratch(s1_dry_part *part, uint16_t scratch[S1C_DLY_WORDS])
+{
+    if (!separate_from_arena(part, scratch)) return;
+    if (!part->arena || s1c_attach_delay_scratch(&part->e, scratch)) {
+        part->delay_spare = scratch;
+        part->delay_shared = scratch != NULL;
+    }
+}
+#endif
 #endif
 
 void s1_part_all_off(s1_dry_part *part)
@@ -270,5 +295,5 @@ void s1_part_render(s1_dry_part *part, float *left, float *right, unsigned frame
         memset(right, 0, frames * sizeof *right);
         return;
     }
-    s1c_render(&part->e, left, right, frames);
+    FM1_DELAY_ENTRY(s1c_render)(&part->e, left, right, frames);
 }

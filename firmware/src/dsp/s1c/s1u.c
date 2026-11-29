@@ -45,6 +45,39 @@ float s1u_env_step(s1u_env *e, float gate, float atk, float dec, float sus, floa
 }
 
 /* ---- table sine ---- */
+#if DNBOX_DIAG_S1_SINE_RAM
+#if !DNBOX_DIAG_PREPARED_LEAVES
+#error "RAM sine table requires the shared prepared-voice table"
+#endif
+/* The original full table is exactly quarter-wave symmetric, including -0 at
+ * index 128 and +0 at index 256. Expand its binary32 words once at cold init;
+ * the audio interpolator and every table value remain unchanged. */
+static const float sin_quarter[65] = {
+    0.0f, 0.024541229f, 0.0490676761f, 0.0735645667f, 0.0980171412f, 0.122410677f, 0.146730468f, 0.170961887f,
+    0.195090324f, 0.219101235f, 0.242980182f, 0.266712755f, 0.290284663f, 0.313681751f, 0.336889863f, 0.359895051f,
+    0.382683426f, 0.405241311f, 0.427555084f, 0.449611336f, 0.471396744f, 0.492898196f, 0.514102757f, 0.534997642f,
+    0.555570245f, 0.575808167f, 0.59569931f, 0.615231574f, 0.634393275f, 0.653172851f, 0.671558976f, 0.689540565f,
+    0.707106769f, 0.724247098f, 0.740951121f, 0.757208824f, 0.773010433f, 0.78834641f, 0.803207517f, 0.817584813f,
+    0.831469595f, 0.84485358f, 0.857728601f, 0.870086968f, 0.881921291f, 0.893224299f, 0.903989315f, 0.914209783f,
+    0.923879504f, 0.932992816f, 0.941544056f, 0.949528158f, 0.956940353f, 0.963776052f, 0.970031261f, 0.975702107f,
+    0.980785251f, 0.985277653f, 0.989176512f, 0.992479563f, 0.99518472f, 0.997290432f, 0.99879545f, 0.999698818f,
+    1.0f
+};
+float s1u_sin_table[257];
+static uint8_t sin_table_ready;
+void s1u_sin_init(void)
+{
+    if (sin_table_ready) return;
+    for (unsigned i = 0; i <= 256; ++i) {
+        unsigned j = i & 127u;
+        if (j > 64u) j = 128u - j;
+        union { float f; uint32_t u; } value = {.f = sin_quarter[j]};
+        value.u |= (i & 128u) << 24;
+        s1u_sin_table[i] = value.f;
+    }
+    sin_table_ready = 1;
+}
+#else
 #if DNBOX_DIAG_PREPARED_LEAVES
 #if defined(__PI32V2__) && DNBOX_DIAG_RAM_SINE
 __attribute__((section(".data.s1u_sin_table")))
@@ -87,6 +120,7 @@ static const float sin_t256[257] = {
     -0.195090324f, -0.170961887f, -0.146730468f, -0.122410677f, -0.0980171412f, -0.0735645667f, -0.0490676761f, -0.024541229f,
     0.0f,
 };
+#endif
 float s1u_sin(uint32_t ph)
 {
 #if DNBOX_DIAG_PREPARED_LEAVES
@@ -120,7 +154,7 @@ float s1u_ladder(float *h, float in, float A, float fb)
 {
     return s1u_ladder_inline(h, in, A, fb);
 }
-float s1u_hp2(float *z, float x, float a1, float a4, float a5)
+float S1_SETUP_CODE(s1u_hp2) s1u_hp2(float *z, float x, float a1, float a4, float a5)
 {
     float t = fm_mac_sub(fm_mac_sub(x, a4, z[0]), a5, z[1]);
     float o = (fm_mac_sub(t, 2.0f, z[0]) + z[1]) * a1;
@@ -132,7 +166,7 @@ float s1u_hp2(float *z, float x, float a1, float a4, float a5)
 #if DNBOX_DIAG_COMP_DB_BOUND && defined(X0X_HOST)
 unsigned s1u_comp_bound_count;
 #endif
-void s1u_comp_coef(s1u_cc *k, float ratio, float thr, float atk, float rel, float sr)
+void S1_SETUP_CODE(s1u_comp_coef) s1u_comp_coef(s1u_cc *k, float ratio, float thr, float atk, float rel, float sr)
 {
     k->s1 = atk > 0.0f ? expf(-2.0f / (sr * atk)) : 0.0f; k->s3 = atk > 0.0f ? expf(-1.0f / (sr * atk)) : 0.0f;
     k->s4 = rel > 0.0f ? expf(-1.0f / (sr * rel)) : 0.0f; k->s2 = (1.0f - k->s1) * (1.0f / ratio - 1.0f);
@@ -200,7 +234,8 @@ float s1u_comp(float *st, float x, const s1u_cc *k, int upd)
 }
 
 #if DNBOX_DIAG_COMP_STEREO
-void s1u_comp_st(float st[2][4], float *l, float *r, const s1u_cc *k, int upd)
+static inline __attribute__((always_inline)) void comp_st_step(float st[2][4], float *l, float *r,
+                                                                 const s1u_cc *k, int upd)
 {
     comp_detector(st[0], *l, k);
     comp_detector(st[1], *r, k);
@@ -211,6 +246,48 @@ void s1u_comp_st(float st[2][4], float *l, float *r, const s1u_cc *k, int upd)
     *l = comp_advance(st[0], *l, k);
     *r = comp_advance(st[1], *r, k);
 }
+
+void s1u_comp_st(float st[2][4], float *l, float *r, const s1u_cc *k, int upd)
+{
+    comp_st_step(st, l, r, k, upd);
+}
+#if DNBOX_DIAG_COMP_STEREO_SPLIT
+void s1u_comp_st_refresh(float st[2][4], float *l, float *r, const s1u_cc *k)
+{
+    comp_st_step(st, l, r, k, 1);
+}
+void s1u_comp_st_advance(float st[2][4], float *l, float *r, const s1u_cc *k)
+{
+    comp_st_step(st, l, r, k, 0);
+}
+
+#if DNBOX_DIAG_S1_PACKED_COMP
+static inline __attribute__((always_inline))
+uint64_t comp_pair(float st[2][4], float l, float r, const s1u_cc *k, int refresh)
+{
+    union { uint64_t words; float ch[2]; } out;
+    comp_detector(st[0], l, k);
+    comp_detector(st[1], r, k);
+    if (refresh) {
+        comp_refresh(st[0], k);
+        comp_refresh(st[1], k);
+    }
+    out.ch[0] = comp_advance(st[0], l, k);
+    out.ch[1] = comp_advance(st[1], r, k);
+    return out.words;
+}
+
+uint64_t s1u_comp_pair_refresh(float st[2][4], float l, float r, const s1u_cc *k)
+{
+    return comp_pair(st, l, r, k, 1);
+}
+
+uint64_t s1u_comp_pair_advance(float st[2][4], float l, float r, const s1u_cc *k)
+{
+    return comp_pair(st, l, r, k, 0);
+}
+#endif
+#endif
 #endif
 
 /* ---- phaser ---- */
@@ -242,11 +319,11 @@ void s1u_phaser_run(s1u_phaser *p, float *l, float *r, float pm, float rate, flo
 }
 
 /* ---- bit-crush ---- */
-void s1u_crush_clock(s1u_crush *c, float hz, float sr)
+void S1_SETUP_CODE(s1u_crush_clock) s1u_crush_clock(s1u_crush *c, float hz, float sr)
 {
     c->inc = sr / hz; if (c->inc < 1.0f) c->inc = 1.0f;
 }
-float s1u_crush_run(s1u_crush *c, float y)
+float S1_SETUP_CODE(s1u_crush_run) s1u_crush_run(s1u_crush *c, float y)
 {
     if (c->idx <= c->n) { c->v = y; c->idx += c->inc - c->n; c->n = 0.0f; } else y = c->v;
     c->n += 1.0f;
@@ -264,7 +341,7 @@ void s1u_autopan(float *ph, float y, float rate, float amount, float sr, float *
 
 /* ---- half floats ---- */
 typedef union { float f; uint32_t u; } s1u_fb;
-uint16_t s1u_h16_put(float x)
+static inline __attribute__((always_inline)) uint16_t h16_encode(float x)
 {
     s1u_fb b; b.f = x;
     uint32_t a = (b.u & 0x7FFFFFFFu) + 0x1000u;          /* round the dropped 13 bits */
@@ -273,20 +350,42 @@ uint16_t s1u_h16_put(float x)
     if (e > 142) a = 142u << 23 | 0x7FFFFFu;
     return (uint16_t)((b.u >> 16 & 0x8000u) | ((a >> 13) - (112u << 10)));
 }
-float s1u_h16_get(uint16_t h)
+static inline __attribute__((always_inline)) float h16_decode(uint16_t h)
 {
     s1u_fb b;
     b.u = h & 0x7FFFu ? (uint32_t)(h & 0x8000u) << 16 | ((uint32_t)(h & 0x7FFFu) + (112u << 10)) << 13 : 0u;
     return b.f;
 }
 
+uint16_t S1_SETUP_CODE(s1u_h16_put) s1u_h16_put(float x)
+{
+    return h16_encode(x);
+}
+
+float S1_SETUP_CODE(s1u_h16_get) s1u_h16_get(uint16_t h)
+{
+    return h16_decode(h);
+}
+
 /* ---- widen ---- */
-float s1u_widen_run(s1u_widen *wd, float r, float amount)
+float S1_SETUP_CODE(s1u_widen_run) s1u_widen_run(s1u_widen *wd, float r, float amount)
 {
     float d0 = r; uint16_t *wb = wd->buf;
+#if DNBOX_DIAG_S1_WIDEN_H16_INLINE && defined(__clang__)
+#pragma clang loop unroll(disable)
+#endif
     for (int q = 0; q < 3; q++) {            /* Schroeder allpass, g = WAP_G */
-        int w = wd->w[q]; float d = s1u_h16_get(wb[w]), v = fm_mac_add(d0, WAP_G, d);
-        wb[w] = s1u_h16_put(v); d0 = fm_mac_sub(d, WAP_G, v);
+        int w = wd->w[q];
+#if DNBOX_DIAG_S1_WIDEN_H16_INLINE
+        float d = h16_decode(wb[w]);
+        float v = fm_mac_add(d0, WAP_G, d);
+        wb[w] = h16_encode(v);
+#else
+        float d = s1u_h16_get(wb[w]);
+        float v = fm_mac_add(d0, WAP_G, d);
+        wb[w] = s1u_h16_put(v);
+#endif
+        d0 = fm_mac_sub(d, WAP_G, v);
         wd->w[q] = w + 1 == wd->len[q] ? 0 : w + 1; wb += wd->len[q];
     }
     return fm_mac_add(r, amount, d0 - r);
@@ -307,11 +406,48 @@ void s1u_rvb_attach(s1u_rvb *r, void *mem)
     for (unsigned i = 0; i < words + words / 16 + 128; i++) p[i] = 0;
     for (int n = 0; n < 4; n++) { r->bn[n] = 0; r->w[n] = 0; r->lp[n] = 0.0f; }
 }
+#if DNBOX_DIAG_S1_ROOM_COMMITTED
+int s1u_rvb_committed_only(const s1u_rvb *r)
+{
+#if S1C_RVB_NOMOD
+    for (int n = 0; n < 4; ++n) {
+        const int len = r->off[n + 1] - r->off[n];
+        /* Either distance around the ring keeps the fixed tap at least one
+         * complete block away from the write cursor, including after wrap. */
+        if (r->ln[n] < 16 - (RVB_DEPTH + 1) ||
+            r->ln[n] > len - 16 - (RVB_DEPTH + 1)) return 0;
+    }
+    return 1;
+#else
+    (void)r;
+    return 0;
+#endif
+}
+#ifdef X0X_HOST
+unsigned s1u_rvb_committed_reads, s1u_rvb_staged_reads;
+#endif
+#endif
+
 /* 8-bit block-float lines: one exponent per 16 writes, the block being written kept at 16 bits */
-static float rb_get(const s1u_rvb *r, int n, int i, int w)
+static float rb_get(const s1u_rvb *r, int n, int i, int w
+#if DNBOX_DIAG_S1_ROOM_COMMITTED
+                    , int committed_only
+#endif
+)
 {
     int idx = r->off[n] + i;
-    if ((i >> 4) == (w >> 4) && (i & 15) < r->bn[n]) return (float)r->st[n * 16 + (i & 15)] * (1.0f / 2048.0f);
+#if DNBOX_DIAG_S1_ROOM_COMMITTED
+#ifdef X0X_HOST
+    if (committed_only) ++s1u_rvb_committed_reads;
+#endif
+    if (!committed_only)
+#endif
+    if ((i >> 4) == (w >> 4) && (i & 15) < r->bn[n]) {
+#if DNBOX_DIAG_S1_ROOM_COMMITTED && defined(X0X_HOST)
+        ++s1u_rvb_staged_reads;
+#endif
+        return (float)r->st[n * 16 + (i & 15)] * (1.0f / 2048.0f);
+    }
     int e = r->e[idx >> 4];
     if (e == -128) return 0.0f;
     /* Valid exponents are -11..4 (or initial 0). Moving the exponent
@@ -350,7 +486,11 @@ static void rb_put(s1u_rvb *r, int n, int w, float x)
         } else r->e[base >> 4] = -128;
     }
 }
-void s1u_rvb_run(s1u_rvb *r, float fb, float il, float ir, float *ol, float *or_, float sr)
+void s1u_rvb_run(s1u_rvb *r, float fb, float il, float ir, float *ol, float *or_, float sr
+#if DNBOX_DIAG_S1_ROOM_COMMITTED
+                 , int committed_only
+#endif
+)
 {
     float y[4];
     int n;
@@ -368,7 +508,11 @@ void s1u_rvb_run(s1u_rvb *r, float fb, float il, float ir, float *ol, float *or_
         int len = r->off[n + 1] - r->off[n], w = r->w[n];
 #if S1C_RVB_NOMOD   /* fixed taps */
         int ip = w - r->ln[n] - RVB_DEPTH - 1; if (ip < 0) ip += len;
+#if DNBOX_DIAG_S1_ROOM_COMMITTED
+        float v = rb_get(r, n, ip, w, committed_only);
+#else
         float v = rb_get(r, n, ip, w);
+#endif
 #else               /* taps swept by a slow triangle, cubic interpolation */
         r->ph[n] += (0.6f + 0.37f * (float)n) / sr; if (r->ph[n] >= 1.0f) r->ph[n] -= 1.0f;
         float tri = r->ph[n] < 0.5f ? 4.0f * r->ph[n] - 1.0f : 3.0f - 4.0f * r->ph[n];
@@ -376,7 +520,13 @@ void s1u_rvb_run(s1u_rvb *r, float fb, float il, float ir, float *ol, float *or_
         if (rp < 0.0f) rp += (float)len;
         int i1 = (int)rp; float fr = rp - (float)i1;
         int i0 = i1 ? i1 - 1 : len - 1, i2 = i1 + 1 == len ? 0 : i1 + 1, i3 = i2 + 1 == len ? 0 : i2 + 1;
+#if DNBOX_DIAG_S1_ROOM_COMMITTED
+        (void)committed_only;
+        float a0 = rb_get(r, n, i0, w, 0), a1 = rb_get(r, n, i1, w, 0);
+        float a2 = rb_get(r, n, i2, w, 0), a3 = rb_get(r, n, i3, w, 0);
+#else
         float a0 = rb_get(r, n, i0, w), a1 = rb_get(r, n, i1, w), a2 = rb_get(r, n, i2, w), a3 = rb_get(r, n, i3, w);
+#endif
         float c1 = 0.5f * (a2 - a0), c2 = a0 - 2.5f * a1 + 2.0f * a2 - 0.5f * a3, c3 = 0.5f * (a3 - a0) + 1.5f * (a1 - a2);
         float v = ((c3 * fr + c2) * fr + c1) * fr + a1;
 #endif

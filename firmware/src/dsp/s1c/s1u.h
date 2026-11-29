@@ -7,12 +7,26 @@
 #include <stdint.h>
 #include "../../../hal/fm_mac.h"
 
+#if DNBOX_DIAG_S1_SETUP_SRAM && defined(__PI32V2__)
+#define S1_SETUP_CODE(name) __attribute__((noinline, section(".text.s1_setup_sram." #name)))
+#define S1_SETUP_ENTRY(name) FM1_RENDER_ENTRY(name)
+#else
+#define S1_SETUP_CODE(name)
+#define S1_SETUP_ENTRY(name) (name)
+#endif
+
 /* ---- ADSR: one-pole segments; attack aims at 1 with tau*0.6 and turns to decay at 0.99 ---- */
 typedef struct { float y, a, prev; uint8_t mode, pad[3]; } s1u_env;
 enum { S1U_E_CLEAR, S1U_E_ATK, S1U_E_DEC, S1U_E_REL };
 float s1u_env_step(s1u_env *e, float gate, float atk, float dec, float sus, float rel, float sr);
 #if DNBOX_DIAG_PREPARED_LEAVES
+#if DNBOX_DIAG_S1_SINE_RAM
+/* Filled once during cold Synth One initialization, before audio jobs run. */
+extern float s1u_sin_table[257];
+void s1u_sin_init(void);
+#else
 extern const float s1u_sin_table[257];
+#endif
 static inline __attribute__((always_inline)) float s1u_sin_inline(uint32_t ph)
 {
     uint32_t i = ph >> 24;
@@ -64,6 +78,10 @@ void s1u_comp_coef(s1u_cc *k, float ratio, float thr_db, float atk_s, float rel_
 float s1u_comp(float *st /* [4] */, float x, const s1u_cc *k, int upd);
 #if DNBOX_DIAG_COMP_STEREO
 void s1u_comp_st(float st[2][4], float *l, float *r, const s1u_cc *k, int upd);
+#if DNBOX_DIAG_COMP_STEREO_SPLIT
+void s1u_comp_st_refresh(float st[2][4], float *l, float *r, const s1u_cc *k);
+void s1u_comp_st_advance(float st[2][4], float *l, float *r, const s1u_cc *k);
+#endif
 #endif
 
 /* ---- phaser: four notch allpasses with feedback, notch sweep 100..800 Hz, stereo LFO (sin/cos) ---- */
@@ -97,4 +115,10 @@ typedef struct {
 } s1u_rvb;
 void s1u_rvb_init(s1u_rvb *r, const uint16_t len48[4], const uint16_t off[5], float sr);
 void s1u_rvb_attach(s1u_rvb *r, void *mem);   /* off[4] + off[4] / 16 + 128 bytes, zeroed */
+#if DNBOX_DIAG_S1_ROOM_COMMITTED
+int s1u_rvb_committed_only(const s1u_rvb *r);
+void s1u_rvb_run(s1u_rvb *r, float feedback, float il, float ir, float *ol, float *or_, float sr,
+                 int committed_only);
+#else
 void s1u_rvb_run(s1u_rvb *r, float feedback, float il, float ir, float *ol, float *or_, float sr);
+#endif

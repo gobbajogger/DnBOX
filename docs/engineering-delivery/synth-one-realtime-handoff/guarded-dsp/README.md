@@ -9,6 +9,8 @@ resume_focus: "Reduce full-arrangement service with original effects, then verif
 
 # Synth One under full arrangement
 
+The [queued playback continuation](realtime-playback/README.md) contains the current strict-emulator results and build recipe.
+
 Executing 45,032 bytes of the Synth One, 808, 909, global reverb and master renderers from permanently protected SRAM saved **1.616 ms at the Elite live peak**. An independent decoder and the raw DAC bank trace confirm the result. **Both boards still miss refills.** No build in the table qualifies for installation.
 
 Each 8-second shot includes boot at 360 MHz. The stereo DAC consumes 512 frames every 11.605333 ms. The engineering target is 10.809 ms with zero missed refills. The held project drives six simultaneous keys. The live tape presses six keys after transport starts with the arp running. Both keep program 518’s Delay and Room active, Chicago and BREAK audible, all 11 triggered rows of both kits, and the authored quiet-tail threshold. Two priming edges are excluded per shot. The table shows peak callback time and missed physical refills. Each row uses 614 scored refills per scene. [Input, ELF, app, raw DMA, PCM hashes and results](replay-receipts.json)

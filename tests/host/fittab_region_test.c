@@ -98,6 +98,28 @@ int main(void)
     assert(fittab_blob(region, 8, FITTAB_BYTES, crc) == 0);
     assert(fittab_blob(0, sizeof region, FITTAB_BYTES, crc) == 0);
 
+    /* Required RO data has its own identity and does not reinterpret the FTB1 prefix. */
+    memcpy(bad, region, sizeof bad);
+    assert(!fittab_rodata_valid(bad, sizeof bad, 2485, crc));  /* erased tail, valid FTB1 */
+    uint8_t *ext = bad + FITTAB_RODATA_OFFSET;
+    for (k = 0; k < 2485; ++k) ext[16 + k] = (uint8_t)(k * 73u + 17u);
+    uint32_t ext_crc = x0x_crc32(ext + 16, 2485);
+    put32(ext, FITTAB_RODATA_MAGIC);
+    put32(ext + 4, 2485);
+    put32(ext + 8, ext_crc);
+    put32(ext + 12, ext_crc);
+    assert(fittab_blob(bad, sizeof bad, FITTAB_BYTES, crc) == bad + FITTAB_HDR);
+    assert(fittab_rodata_valid(bad, sizeof bad, 2485, ext_crc));
+    assert(!fittab_rodata_valid(bad, sizeof bad, 2485, ext_crc ^ 1u));
+    assert(!fittab_rodata_valid(bad, sizeof bad, 2484, ext_crc));
+    assert(!fittab_rodata_valid(bad, FITTAB_RODATA_OFFSET - 1, 2485, ext_crc));
+    assert(!fittab_rodata_valid(0, sizeof bad, 2485, ext_crc));
+    for (k = 0; k < 16 + 2485; ++k) {
+        ext[k] ^= 1;
+        assert(!fittab_rodata_valid(bad, sizeof bad, 2485, ext_crc));
+        ext[k] ^= 1;
+    }
+
     puts("FITTAB region: 0xFE000-0xFEFFF, loader one sector only, key_mac 0xFF000 refused, "
          "header check returns absent PASS");
     return 0;

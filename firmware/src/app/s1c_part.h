@@ -24,6 +24,9 @@ typedef struct {
     uint16_t program;          /* pack program, or S1_PART_INIT */
     float detm;                /* program DETM: pitch bend scales it */
     uint8_t damper, held;      /* held: voices kept sounding by the damper */
+#if S1C_LIVE_DELAY && DNBOX_DIAG_S1_SHARED_DELAY
+    uint8_t delay_shared;       /* retain the loan kind across preset reloads */
+#endif
 } s1_dry_part;
 
 /* Original bitCrushSampleRate is 2048..48000 Hz. Turning up the crush
@@ -38,6 +41,9 @@ void s1_part_init(s1_dry_part *part);                    /* INIT program, no eff
 void s1_part_bind(s1_dry_part *part, void *arena);       /* lend S1C_ARENA_BYTES (or NULL) */
 #if S1C_LIVE_DELAY
 void s1_part_bind_delay_spare(s1_dry_part *part, uint16_t spare[S1C_DLY_WORDS]);
+#if DNBOX_DIAG_S1_SHARED_DELAY
+void s1_part_bind_delay_scratch(s1_dry_part *part, uint16_t scratch[S1C_DLY_WORDS]);
+#endif
 #endif
 int s1_part_program(s1_dry_part *part, unsigned program); /* pack program or S1_PART_INIT; 1 = loaded */
 unsigned s1_part_programs(void);                         /* programs in the mapped pack, 0 if none */

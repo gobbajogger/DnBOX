@@ -56,6 +56,13 @@ static void brk_config_unlock(uint32_t state) { (void)state; }
 #endif
 #include "fastmath.h"
 #include "ima_adpcm.h"
+#if DNBOX_DIAG_BREAK_IMA_TABLE
+#if !X0X_D9_IMA_PRECOMPUTE
+#error "Shared BREAK decoding requires the initialized 909 transition tables"
+#endif
+#include "ima_precomputed.h"
+#define ima_decode ima_precomputed_decode
+#endif
 #if X0X_SUPERJ6_FACTORY
 #include "break_retrigger_packed.h"
 #else
@@ -104,7 +111,7 @@ __attribute__((noinline)) static uint32_t brk_rand_u(breaks_t *b)
     b->rng = x;
     return x;
 }
-__attribute__((noinline)) static float brk_rand(breaks_t *b) { return (float)(brk_rand_u(b) >> 8) * (1.0f / 16777216.0f); }
+__attribute__((noinline)) __attribute__((noinline)) static float brk_rand(breaks_t *b) { return (float)(brk_rand_u(b) >> 8) * (1.0f / 16777216.0f); }
 
 /* ---- BB Gen's slice selection (slice_select.c) ------------------------------------------ */
 
@@ -300,12 +307,12 @@ X0X_COLD static void bank_fill(brk_bank_t *k, const brk_loop_t *loop)
         k->start[s] = (n >> 5) * s + ((n & 31u) * s >> 5);  /* n * s / 32 without overflow */
     for (i = 0, s = 0; i < n; i++) {                       /* one pass: record states, decode on */
         if (!(i & ((1u << sh) - 1u))) {
-            k->ck[i >> sh].pred = (int16_t)pred;
-            k->ck[i >> sh].idx = (uint8_t)idx;
+            k->ck_pred[i >> sh] = (int16_t)pred;
+            k->ck_idx[i >> sh] = (uint8_t)idx;
         }
         while (s < 32 && k->start[s] == i) {
-            k->at_start[s].pred = (int16_t)pred;
-            k->at_start[s].idx = (uint8_t)idx;
+            k->start_pred[s] = (int16_t)pred;
+            k->start_idx[s] = (uint8_t)idx;
             s++;
         }
         ima_decode(k->adpcm, i, &pred, &idx);
@@ -324,8 +331,8 @@ X0X_COLD static void pend_store(breaks_t *b, int which, const brk_loop_t *loop)
 static void bank_seek(const brk_bank_t *k, uint32_t p, int32_t *pred, int32_t *idx)
 {
     uint32_t c = p >> k->ck_shift, i = c << k->ck_shift;
-    *pred = k->ck[c].pred;
-    *idx = k->ck[c].idx;
+    *pred = k->ck_pred[c];
+    *idx = k->ck_idx[c];
     while (i < p)
         ima_decode(k->adpcm, i++, pred, idx);
 }
@@ -499,8 +506,8 @@ static void bank_seek_reverse(brk_voice_t *v, const brk_bank_t *k, uint32_t p, i
     }
     c = p >> k->ck_shift;
     i = c << k->ck_shift;
-    *pred = k->ck[c].pred;
-    *idx = k->ck[c].idx;
+    *pred = k->ck_pred[c];
+    *idx = k->ck_idx[c];
     /* rev_fetch passes a BRK_RCH-aligned base. If it is also an exact
      * checkpoint, no decoding or adjacent-state lookup is necessary. */
     if (i == p) {
@@ -610,7 +617,7 @@ __attribute__((noinline)) static int slice_start(breaks_t *b, int bk, int sl, fl
     sl %= k->slices;
     unsigned boundary = (unsigned)sl * (32u / k->slices);
     return voice_start_on(b, k, bk, sl, k->start[boundary], b->perf.reverse, 1,
-                   k->at_start[boundary].pred, k->at_start[boundary].idx, hit_gain);
+                   k->start_pred[boundary], k->start_idx[boundary], hit_gain);
 }
 
 /* ---- the generator ---------------------------------------------------------------------- */
@@ -890,6 +897,9 @@ void breaks_stop(breaks_t *b)
 /* Boot only (engine_init). The render, the step, and the live keys do not call it. */
 X0X_COLD void breaks_init(breaks_t *b)
 {
+#if DNBOX_DIAG_BREAK_IMA_TABLE
+    d9_init_ima_transitions();
+#endif
     uint8_t *p = (uint8_t *)b;
     uint32_t i;
     for (i = 0; i < sizeof(*b); i++)
@@ -922,6 +932,9 @@ int breaks_silent(const breaks_t *b)
            b->sub_count + 1 >= b->sub_div && b->keys == b->keys_seen && b->slices == b->slices_seen;
 }
 
+#if DNBOX_DIAG_BREAK_FORWARD_SPAN && DNBOX_DIAG_BREAK_SIZE_FALLBACK && defined(__PI32V2__)
+__attribute__((minsize))
+#endif
 void breaks_render(breaks_t *b, float *out, int n)
 {
     float inc[2], lvl, gstep = 1.0f / (float)BRK_FADE;
@@ -1068,3 +1081,66 @@ void breaks_render(breaks_t *b, float *out, int n)
         b->v[1].on = 0;
     }
 }
+
+#if DNBOX_DIAG_BREAK_FORWARD_SPAN
+/* Main-owner path only. Missed admission has no writes. With one settled forward lane and no scheduled or
+ * published edge, its interpolation and decoder states can stay local. */
+static int breaks_forward_span(int n, breaks_t *b, float *out)
+{
+    unsigned k = b->keys;
+    if (n <= 0 || b->restart || b->keys_seen != k || b->slices_seen != b->slices ||
+        (k & (3u << 8)) || b->perf.reverse || b->perf.jungle ||
+        b->perf.stutter != ((k >> 10) & 1) ||
+        b->sub_count + 1 < b->sub_div || (b->trig_left > 0 && b->trig_left <= n) ||
+        b->gate != 1.0f || b->gate_to != 1.0f)
+        return 0;
+    brk_voice_t *v = &b->v[b->cur];
+    const brk_bank_t *bank = v->snap;
+    if (!v->on || b->v[b->cur ^ 1u].on || !bank || v->rev || v->g != 1.0f || v->dg != 0.0f)
+        return 0;
+    float inc = brk_inc(b, bank);
+    float level = (float)b->set[BRK_LEVEL] * (1.0f / 127.0f);
+    level = level * level * (1.0f / 32768.0f);
+    float hit = v->g * v->hit_gain;
+    float frac = v->frac, s0 = v->s0, s1 = v->s1;
+    uint32_t pos = v->pos;
+    int32_t pred = v->pred, idx = v->idx;
+    uint32_t length = bank->n;
+    const uint8_t *data = bank->adpcm;
+    for (int i = 0; i < n; ++i) {
+        float y = 0.0f;
+        y += (s0 + (s1 - s0) * frac) * hit;
+        frac += inc;
+        while (frac >= 1.0f) {
+            frac -= 1.0f;
+            s0 = s1;
+            if (++pos >= length) {
+                pos = 0;
+                pred = 0;
+                idx = 0;
+            }
+            s1 = (float)ima_decode(data, pos, &pred, &idx);
+        }
+        out[i] = y * level;
+    }
+    v->pos = pos;
+    v->pred = pred;
+    v->idx = idx;
+    v->frac = frac;
+    v->s0 = s0;
+    v->s1 = s1;
+    v->dg = 0.0f; /* The serial loop writes positive zero at the steady 1.0 rail. */
+    if (b->trig_left > 0)
+        b->trig_left -= n;
+    return 1;
+}
+
+#if defined(__PI32V2__)
+__attribute__((minsize))
+#endif
+void breaks_render_main(breaks_t *b, float *out, int n)
+{
+    if (!breaks_forward_span(n, b, out))
+        breaks_render(b, out, n);
+}
+#endif
