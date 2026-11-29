@@ -71,78 +71,6 @@ static inline float ck_wave(unsigned shape,float p,float width,float correction,
 }
 static inline float ck_phase(uint32_t u){return (float)(int32_t)u*0x1p-31f;}
 static inline float ck_xadvance(original_ramp *r){float n=r->current+r->delta;if((r->delta>0)!=(r->target>n))n=r->target;r->current=n;return n;}
-static inline __attribute__((always_inline)) int ck_filter(float H[5], float input, float A, float E, float R, float *out)
-{
- float tmp=fm_mac_add(H[3],E,H[4]),d=fm_mac_sub(H[4],E,tmp);
- if(!original_binary32_isfinite(d))return 0;
- float u=original_binary32_abs(d)>=1?0:1-original_binary32_abs(d);float u2=u*u,u4=u2*u2,u5=u*u4;float v5=1-u5;float nonlinear=d>=0?v5:-v5;
- float v=fm_mac_sub(input,R,nonlinear),z1=fm_mac_add(v,A,H[0]-v),z2=fm_mac_add(z1,A,H[1]-z1);
- float z3=fm_mac_add(z2,A,H[2]-z2),z4=fm_mac_add(z3,A,H[3]-z3);
- if(!original_binary32_isfinite(z1)||!original_binary32_isfinite(z2)||!original_binary32_isfinite(z3)||!original_binary32_isfinite(z4)||!original_binary32_isfinite(tmp))return 0;
- H[0]=z1;H[1]=z2;H[2]=z3;H[3]=z4;H[4]=tmp;*out=z4;
- return 1;
-}
-/* One sample. Locals stand in for the voice state; the caller loads and
- * stores them once per span. Commit order matches the original: phases,
- * gain ramps and noise advance before the filter checks; the filter state
- * changes only when every filter value is finite. */
-static inline __attribute__((always_inline)) int ck_step(const original_prepared_oscillators *p,float vco_gain,
- uint32_t phase[4],original_ramp og[4],original_ramp st[2],original_ramp *ngr,uint32_t *nsp,
- float H[5],original_ramp *ra,original_ramp *re,original_ramp *rr,uint32_t *lo,uint32_t *ro){
- const original_osc_controls *c=&p->controls;float w[4],gain[4];
- for(unsigned i=0;i<4;i++)gain[i]=og[i].current;
- for(unsigned i=0;i<4;i+=2){
-  uint32_t old=phase[i];phase[i]-=c->increment[i];
-  float b=(float)c->increment[i+1]*0x1p-31f,step;
-  if(gain[i]!=0.0f||c->xmod!=0.0f){
-   w[i]=ck_wave(c->shape[i],ck_phase(phase[i]),c->width[i],p->correction[i],p->triangle[i]);
-   float a=w[i]*c->xmod;step=ck_clamp(a+b,-1,1)*0x1p31f;
-  }else{w[i]=0.0f;step=ck_clamp(b,-1,1)*0x1p31f;}
-  phase[i+1]-=(uint32_t)(step>=0x1p31f?INT32_MAX:(int32_t)step);
-  if((int32_t)phase[i]>(int32_t)old)phase[i+1]=0x7fffffffu;
-  w[i+1]=gain[i+1]!=0.0f?ck_wave(c->shape[i+1],ck_phase(phase[i+1]),c->width[i+1],p->correction[i+1],p->triangle[i+1]):0.0f;
- }
- float mix=gain[0]!=0.0f?w[0]*(gain[0]*.5f):0.0f;for(unsigned i=1;i<4;i++)if(gain[i]!=0.0f)mix=fm_mac_add(mix,w[i],gain[i]*.5f);
- for(unsigned i=0;i<4;i++)(void)ck_xadvance(&og[i]);
- float ng=ck_xadvance(ngr);uint32_t ns=*nsp;unsigned choose=(ns&0x40000000u)==0;*nsp=(ns+ns)^(choose?8393u:0);
- float input=ng*(choose?.5f:-.5f)+mix;input=vco_gain*input;
- if(!original_binary32_isfinite(input))return 0;
- original_ramp a2=*ra,e2=*re,r2=*rr;
- float A=advance(&a2),E=advance(&e2),R=advance(&r2);
- float z4;
- if(!ck_filter(H,input,A,E,R,&z4))return 0;
- *ra=a2;*re=e2;*rr=r2;
- float l=ck_xadvance(&st[0]),r=ck_xadvance(&st[1]);
- *lo=original_math_bits(z4*l);*ro=original_math_bits(z4*r);return 1;
-}
-/* Same operations as ck_step when every ramp is already at its target with
- * a zero delta: advance()/ck_xadvance return the held value and write it
- * back unchanged. Constants stay in registers; the ramps are not touched. */
-static inline __attribute__((always_inline)) int ck_step_hold(const original_prepared_oscillators *p,float vco_gain,
- uint32_t phase[4],const float gain[4],float ng,float A,float E,float R,float sl,float sr,
- uint32_t *nsp,float H[5],uint32_t *lo,uint32_t *ro){
- const original_osc_controls *c=&p->controls;float w[4];
- for(unsigned i=0;i<4;i+=2){
-  uint32_t old=phase[i];phase[i]-=c->increment[i];
-  float b=(float)c->increment[i+1]*0x1p-31f,step;
-  if(gain[i]!=0.0f||c->xmod!=0.0f){
-   w[i]=ck_wave(c->shape[i],ck_phase(phase[i]),c->width[i],p->correction[i],p->triangle[i]);
-   float a=w[i]*c->xmod;step=ck_clamp(a+b,-1,1)*0x1p31f;
-  }else{w[i]=0.0f;step=ck_clamp(b,-1,1)*0x1p31f;}
-  phase[i+1]-=(uint32_t)(step>=0x1p31f?INT32_MAX:(int32_t)step);
-  if((int32_t)phase[i]>(int32_t)old)phase[i+1]=0x7fffffffu;
-  w[i+1]=gain[i+1]!=0.0f?ck_wave(c->shape[i+1],ck_phase(phase[i+1]),c->width[i+1],p->correction[i+1],p->triangle[i+1]):0.0f;
- }
- float mix=gain[0]!=0.0f?w[0]*(gain[0]*.5f):0.0f;for(unsigned i=1;i<4;i++)if(gain[i]!=0.0f)mix=fm_mac_add(mix,w[i],gain[i]*.5f);
- unsigned choose=(*nsp&0x40000000u)==0;*nsp=(*nsp+*nsp)^(choose?8393u:0);
- float input=ng*(choose?.5f:-.5f)+mix;input=vco_gain*input;
- if(!original_binary32_isfinite(input))return 0;
- float z4;
- if(!ck_filter(H,input,A,E,R,&z4))return 0;
- *lo=original_math_bits(z4*sl);*ro=original_math_bits(z4*sr);return 1;
-}
-static inline int ramp_held(const original_ramp *r){return r->delta==0.0f&&r->current==r->target;}
-
 #if DNBOX_DIAG_CHICAGO_SPARSE
 uint32_t ck_diag_sparse_frames;
 
@@ -168,57 +96,103 @@ static void advance_pair(uint32_t phase[2],const uint32_t increment[2],uint32_t 
  }else phase[1]-=slave*frames;
 }
 
-static __attribute__((noinline)) int sparse_saw_span(original_voice_gain *vg,original_oscillators *ph,
- const original_prepared_oscillators *p,original_ramp *noise_gain,uint32_t *noise_state,
- float vco_gain,original_chicago_mp4 *f,uint32_t *left,uint32_t *right,uint32_t n)
-{
- original_oscillators phases=*ph;
- uint32_t phase=phases.phase[0],ns=*noise_state;
- original_ramp gain=vg->oscillator[0],sl=vg->stereo[0],sr=vg->stereo[1],ng=*noise_gain;
- original_ramp a=f->a,e=f->e,r=f->resonance;
- float H[5]={f->history[0],f->history[1],f->history[2],f->history[3],f->history[4]};
- const uint32_t step=p->controls.increment[0];
- const float correction=p->correction[0];
- uint32_t k=0;
- for(;k<n;k++){
-  phase-=step;
-  const float amp=gain.current;
-  (void)ck_xadvance(&gain);
-  const unsigned choose=(ns&0x40000000u)==0;
-  ns=(ns+ns)^(choose?8393u:0);
-  const float mix=amp!=0.0f?ck_saw(ck_phase(phase),correction)*(amp*.5f):0.0f;
-  const float input=vco_gain*(ck_xadvance(&ng)*(choose?.5f:-.5f)+mix);
-  if(!original_binary32_isfinite(input))break;
-  original_ramp next_a=a,next_e=e,next_r=r;
-  float A=advance(&next_a),E=advance(&next_e),R=advance(&next_r),z4;
-  if(!ck_filter(H,input,A,E,R,&z4))break;
-  a=next_a;e=next_e;r=next_r;
-  left[k]=original_math_bits(z4*ck_xadvance(&sl));
-  right[k]=original_math_bits(z4*ck_xadvance(&sr));
- }
- const uint32_t attempted=k+(k!=n);
- advance_pair(phases.phase,p->controls.increment,attempted);
- advance_pair(phases.phase+2,p->controls.increment+2,attempted);
- *ph=phases;vg->oscillator[0]=gain;vg->stereo[0]=sl;vg->stereo[1]=sr;*noise_gain=ng;*noise_state=ns;
- f->a=a;f->e=e;f->resonance=r;memcpy(f->history,H,sizeof H);
- ck_diag_sparse_frames+=attempted;
- return k==n;
-}
 #endif
+/* One sample. Locals stand in for the voice state; the caller loads and
+ * stores them once per span. Commit order matches the original: phases,
+ * gain ramps and noise advance before the filter checks; the filter state
+ * changes only when every filter value is finite. */
+static inline __attribute__((always_inline)) int ck_step(const original_prepared_oscillators *p,float vco_gain,
+ uint32_t phase[4],original_ramp og[4],original_ramp st[2],original_ramp *ngr,uint32_t *nsp,
+ float H[5],original_ramp *ra,original_ramp *re,original_ramp *rr,uint32_t *lo,uint32_t *ro
+#if DNBOX_DIAG_CHICAGO_SPARSE
+ ,int sparse
+#endif
+ ){
+#if DNBOX_DIAG_CHICAGO_SPARSE
+ float mix;
+ if(sparse){
+  phase[0]-=p->controls.increment[0];
+  const float gain=og[0].current;
+  mix=gain!=0.0f?ck_saw(ck_phase(phase[0]),p->correction[0])*(gain*.5f):0.0f;
+  (void)ck_xadvance(&og[0]);
+ }else{
+#endif
+ const original_osc_controls *c=&p->controls;float w[4],gain[4];
+ for(unsigned i=0;i<4;i++)gain[i]=og[i].current;
+ for(unsigned i=0;i<4;i+=2){
+  uint32_t old=phase[i];phase[i]-=c->increment[i];
+  float b=(float)c->increment[i+1]*0x1p-31f,step;
+  if(gain[i]!=0.0f||c->xmod!=0.0f){
+   w[i]=ck_wave(c->shape[i],ck_phase(phase[i]),c->width[i],p->correction[i],p->triangle[i]);
+   float a=w[i]*c->xmod;step=ck_clamp(a+b,-1,1)*0x1p31f;
+  }else{w[i]=0.0f;step=ck_clamp(b,-1,1)*0x1p31f;}
+  phase[i+1]-=(uint32_t)(step>=0x1p31f?INT32_MAX:(int32_t)step);
+  if((int32_t)phase[i]>(int32_t)old)phase[i+1]=0x7fffffffu;
+  w[i+1]=gain[i+1]!=0.0f?ck_wave(c->shape[i+1],ck_phase(phase[i+1]),c->width[i+1],p->correction[i+1],p->triangle[i+1]):0.0f;
+ }
+#if !DNBOX_DIAG_CHICAGO_SPARSE
+ float mix=gain[0]!=0.0f?w[0]*(gain[0]*.5f):0.0f;
+#else
+ mix=gain[0]!=0.0f?w[0]*(gain[0]*.5f):0.0f;
+#endif
+ for(unsigned i=1;i<4;i++)if(gain[i]!=0.0f)mix=fm_mac_add(mix,w[i],gain[i]*.5f);
+ for(unsigned i=0;i<4;i++)(void)ck_xadvance(&og[i]);
+#if DNBOX_DIAG_CHICAGO_SPARSE
+ }
+#endif
+ float ng=ck_xadvance(ngr);uint32_t ns=*nsp;unsigned choose=(ns&0x40000000u)==0;*nsp=(ns+ns)^(choose?8393u:0);
+ float input=ng*(choose?.5f:-.5f)+mix;input=vco_gain*input;
+ if(!original_binary32_isfinite(input))return 0;
+ original_ramp a2=*ra,e2=*re,r2=*rr;
+ float A=advance(&a2),E=advance(&e2),R=advance(&r2);
+ float tmp=fm_mac_add(H[3],E,H[4]),d=fm_mac_sub(H[4],E,tmp);
+ if(!original_binary32_isfinite(d))return 0;
+ float u=original_binary32_abs(d)>=1?0:1-original_binary32_abs(d);float u2=u*u,u4=u2*u2,u5=u*u4;float v5=1-u5;float nonlinear=d>=0?v5:-v5;
+ float v=fm_mac_sub(input,R,nonlinear),z1=fm_mac_add(v,A,H[0]-v),z2=fm_mac_add(z1,A,H[1]-z1);
+ float z3=fm_mac_add(z2,A,H[2]-z2),z4=fm_mac_add(z3,A,H[3]-z3);
+ if(!original_binary32_isfinite(z1)||!original_binary32_isfinite(z2)||!original_binary32_isfinite(z3)||!original_binary32_isfinite(z4)||!original_binary32_isfinite(tmp))return 0;
+ *ra=a2;*re=e2;*rr=r2;H[0]=z1;H[1]=z2;H[2]=z3;H[3]=z4;H[4]=tmp;
+ float l=ck_xadvance(&st[0]),r=ck_xadvance(&st[1]);
+ *lo=original_math_bits(z4*l);*ro=original_math_bits(z4*r);return 1;
+}
+/* Same operations as ck_step when every ramp is already at its target with
+ * a zero delta: advance()/ck_xadvance return the held value and write it
+ * back unchanged. Constants stay in registers; the ramps are not touched. */
+static inline __attribute__((always_inline)) int ck_step_hold(const original_prepared_oscillators *p,float vco_gain,
+ uint32_t phase[4],const float gain[4],float ng,float A,float E,float R,float sl,float sr,
+ uint32_t *nsp,float H[5],uint32_t *lo,uint32_t *ro){
+ const original_osc_controls *c=&p->controls;float w[4];
+ for(unsigned i=0;i<4;i+=2){
+  uint32_t old=phase[i];phase[i]-=c->increment[i];
+  float b=(float)c->increment[i+1]*0x1p-31f,step;
+  if(gain[i]!=0.0f||c->xmod!=0.0f){
+   w[i]=ck_wave(c->shape[i],ck_phase(phase[i]),c->width[i],p->correction[i],p->triangle[i]);
+   float a=w[i]*c->xmod;step=ck_clamp(a+b,-1,1)*0x1p31f;
+  }else{w[i]=0.0f;step=ck_clamp(b,-1,1)*0x1p31f;}
+  phase[i+1]-=(uint32_t)(step>=0x1p31f?INT32_MAX:(int32_t)step);
+  if((int32_t)phase[i]>(int32_t)old)phase[i+1]=0x7fffffffu;
+  w[i+1]=gain[i+1]!=0.0f?ck_wave(c->shape[i+1],ck_phase(phase[i+1]),c->width[i+1],p->correction[i+1],p->triangle[i+1]):0.0f;
+ }
+ float mix=gain[0]!=0.0f?w[0]*(gain[0]*.5f):0.0f;for(unsigned i=1;i<4;i++)if(gain[i]!=0.0f)mix=fm_mac_add(mix,w[i],gain[i]*.5f);
+ unsigned choose=(*nsp&0x40000000u)==0;*nsp=(*nsp+*nsp)^(choose?8393u:0);
+ float input=ng*(choose?.5f:-.5f)+mix;input=vco_gain*input;
+ if(!original_binary32_isfinite(input))return 0;
+ float tmp=fm_mac_add(H[3],E,H[4]),d=fm_mac_sub(H[4],E,tmp);
+ if(!original_binary32_isfinite(d))return 0;
+ float u=original_binary32_abs(d)>=1?0:1-original_binary32_abs(d);float u2=u*u,u4=u2*u2,u5=u*u4;float v5=1-u5;float nonlinear=d>=0?v5:-v5;
+ float v=fm_mac_sub(input,R,nonlinear),z1=fm_mac_add(v,A,H[0]-v),z2=fm_mac_add(z1,A,H[1]-z1);
+ float z3=fm_mac_add(z2,A,H[2]-z2),z4=fm_mac_add(z3,A,H[3]-z3);
+ if(!original_binary32_isfinite(z1)||!original_binary32_isfinite(z2)||!original_binary32_isfinite(z3)||!original_binary32_isfinite(z4)||!original_binary32_isfinite(tmp))return 0;
+ H[0]=z1;H[1]=z2;H[2]=z3;H[3]=z4;H[4]=tmp;
+ *lo=original_math_bits(z4*sl);*ro=original_math_bits(z4*sr);return 1;
+}
+static inline int ramp_held(const original_ramp *r){return r->delta==0.0f&&r->current==r->target;}
 
 /* n samples (n>=1) into bit-pattern outputs. Returns 0 at the first
  * nonfinite filter value, with state committed as the per-sample path. */
 int original_chicago_voice_span(original_voice_gain *vg,original_oscillators *ph,const original_prepared_oscillators *p,
  original_ramp *noise_gain,uint32_t *noise_state,float vco_gain,original_chicago_mp4 *f,uint32_t *left,uint32_t *right,uint32_t n){
  if(!p->ready||!f->prepared)return 0;
-#if DNBOX_DIAG_CHICAGO_SPARSE
- if(n>=8&&p->controls.xmod==0.0f&&p->controls.shape[0]==1&&p->correction[0]>=0.0f&&p->correction[0]<=1.0f&&
-    (!ramp_held(&f->a)||!ramp_held(&f->e)||!ramp_held(&f->resonance))&&
-    p->controls.increment[0]>0&&p->controls.increment[0]<=INT32_MAX&&
-    p->controls.increment[2]>0&&p->controls.increment[2]<=INT32_MAX&&
-    silent_ramp(&vg->oscillator[1])&&silent_ramp(&vg->oscillator[2])&&silent_ramp(&vg->oscillator[3]))
-  return sparse_saw_span(vg,ph,p,noise_gain,noise_state,vco_gain,f,left,right,n);
-#endif
  uint32_t phase[4]={ph->phase[0],ph->phase[1],ph->phase[2],ph->phase[3]};
  original_ramp og[4]={vg->oscillator[0],vg->oscillator[1],vg->oscillator[2],vg->oscillator[3]},st[2]={vg->stereo[0],vg->stereo[1]};
  original_ramp ngr=*noise_gain,ra=f->a,re=f->e,rr=f->resonance;uint32_t ns=*noise_state;
@@ -231,7 +205,25 @@ int original_chicago_voice_span(original_voice_gain *vg,original_oscillators *ph
   float A=ra.target,E=re.target,R=rr.target,sl=st[0].current,sr=st[1].current,ng=ngr.current;
   for(uint32_t k=0;k<n;k++)if(!ck_step_hold(p,vco_gain,phase,gain,ng,A,E,R,sl,sr,&ns,H,left+k,right+k)){ok=0;break;}
  }else{
+#if DNBOX_DIAG_CHICAGO_SPARSE
+  const int sparse=n>=8&&p->controls.xmod==0.0f&&p->controls.shape[0]==1&&p->correction[0]>=0.0f&&p->correction[0]<=1.0f&&
+    p->controls.increment[0]>0&&p->controls.increment[0]<=INT32_MAX&&
+    p->controls.increment[2]>0&&p->controls.increment[2]<=INT32_MAX&&
+    silent_ramp(&vg->oscillator[1])&&silent_ramp(&vg->oscillator[2])&&silent_ramp(&vg->oscillator[3]);
+  uint32_t k=0;
+  for(;k<n;k++)if(!ck_step(p,vco_gain,phase,og,st,&ngr,&ns,H,&ra,&re,&rr,left+k,right+k,sparse)){ok=0;break;}
+  if(sparse){
+   /* Undo the audible master's advances in unsigned arithmetic. Then apply
+    * both master/slave pairs exactly, including the faulting sample's phase. */
+   const uint32_t attempted=k+(k!=n);
+   phase[0]+=p->controls.increment[0]*attempted;
+   advance_pair(phase,p->controls.increment,attempted);
+   advance_pair(phase+2,p->controls.increment+2,attempted);
+   ck_diag_sparse_frames+=attempted;
+  }
+#else
   for(uint32_t k=0;k<n;k++)if(!ck_step(p,vco_gain,phase,og,st,&ngr,&ns,H,&ra,&re,&rr,left+k,right+k)){ok=0;break;}
+#endif
  }
  for(unsigned i=0;i<4;i++){ph->phase[i]=phase[i];vg->oscillator[i]=og[i];}
  vg->stereo[0]=st[0];vg->stereo[1]=st[1];*noise_gain=ngr;*noise_state=ns;
