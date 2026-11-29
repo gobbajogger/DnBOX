@@ -1,38 +1,38 @@
-# Native realtime continuation: C7
+# Native realtime continuation: C10b
 
-This is an unfinished, reproducible diagnostic source checkpoint from the user's c3f6a389 continuation. The complete patch applies to e2baf84eb5eb51bf4f800fad38974c2785aa16e4. Real-time playback and installation qualification remain pending.
+This is an unfinished, reproducible diagnostic source checkpoint from the user-selected c3f6a389 continuation. Apply the complete `candidate.patch` to e2baf84eb5eb51bf4f800fad38974c2785aa16e4. Real-time playback and installation qualification remain pending.
 
-## Saved implementation
+## Current implementation
 
-The candidate compresses the UI canvas into a replayable command buffer, including the SMC raster fallback correction. Its 8,192-byte command capacity has a conservative 7,600-byte bound; the complete canvas allocation is 15,872 bytes. Recovered SRAM holds closed native 808 and Chicago renderers, Synth One setup and utility leaves, and exact sine and tanh tables expanded at initialization.
+The bounded 8,192-byte UI command tape preserves the SMC raster fallback and complete pixel output. Its complete canvas allocation is 15,872 bytes. Recovered SRAM holds closed 808 and Chicago renderers, Synth One setup and utility leaves, and exact sine and tanh tables reconstructed at initialization. Global delay storage, authored drum tails, six voices and the full scene remain intact.
 
-Separate private passes reduce register pressure in the 808 hats and 909 toms. The sampler retains its ordered cursor publication; stereo compressor and master paths share identical calculations; compiler barriers shorten Synth One register lifetimes. Prepared-block rendering, Room committed-read and early-dry scheduling experiments are disabled in this checkpoint. Global delay storage and authored drum tails remain intact.
+Separate private passes reduce register pressure in the 808 hats and clap and the 909 toms. The 909 sampler preserves seven individual ordered cursor stores. Synth One retains exact native phase/exponent floor operations, fixed wet coefficients, control-refresh outlining and inline half-float widening. Chicago's additional sparse route preserves the original index-2 dual-saw waveform, accumulation order, ramps and both hard-sync pairs. TIMER5 retains the original scan and guard checks, with bounded slot arithmetic and explicit eight-word guard checks.
 
-## Measured limits
+Prepared-block rendering, Room committed-read, the snare compiler fence, early-dry scheduling and master multipass are disabled in the current flags. Their source remains available for comparison. The current SRAM boundary includes 256 bytes reclaimed from unused ordinary RAM; pool and stack boundaries stay fixed.
 
-| Resource | C7 Elite usage | Capacity |
+## Verified limits and playback
+
+| Resource | C10b Elite usage | Capacity |
 | --- | ---: | ---: |
-| Application flash | 549,576 B | 552,672 B |
-| Ordinary RAM | 101,776 B | 102,656 B |
-| Protected DSP code | 37,912 B | 39,424 B |
+| Application flash | 550,872 B | 552,672 B |
+| Ordinary RAM | 101,788 B | 102,400 B |
+| Protected DSP code | 38,952 B | 39,680 B |
 | Pool | 291,384 B | 300,224 B |
 
-The pool retains its 8,192-byte reserve plus 648 bytes. Stack boundaries are unchanged; the completed replay left 1,872 of the second core's 4,352 user-stack bytes untouched. Both instruction decoders agreed on 1,172 protected control transfers. All four relative 808 dispatch tables were bounded and internal. The 808 hat and 909 tom paths retained their original 23 and 19 ordered owner stores. All 1,026 tanh entries matched the original binary32 table in the linked image and completed replay RAM.
+The pool retains its 8,192-byte reserve plus 648 bytes. The replay left 1,872 of the second core's 4,352 user-stack bytes untouched. Both instruction decoders agreed on 1,185 protected control transfers. The 808 hat, 909 tom and 808 clap retained their original 23, 19 and 15 ordered owner writes. All four relative 808 dispatch tables remain bounded and internal.
 
-The complete eight-second strict 360 MHz phase-zero live shot still **fails**: the firmware peak was 14,051 microseconds, and 205 of 612 scored physical refill edges failed. The independent period is 66,846,720 emulator ticks, or 11.605333 ms. The engineering target remains at most 10,809 microseconds and zero failed refills. Six live held arp notes, wet Delay and Room, all eleven triggered rows of each kit, Chicago, BREAK and complete drum tails were observed.
+The eight-second strict 360 MHz live phase-zero shot still **fails**: 13,656 microseconds maximum callback and 164 of 612 failed physical refill edges. The physical period is 66,846,720 emulator ticks, or 11.605333 ms; the engineering target remains at most 10,809 microseconds and zero failed refills. All six live arp keys, Delay and Room, eleven triggered rows of both kits, Chicago, BREAK and complete authored tails were verified. The exact Elite ELF SHA-256 is `45f380651d816ebef7177c06124183b7192efb79cb49cd8b6f13fce81e46fb6d`.
 
-Passive replays reproduced unobserved PCM, DMA, complete RAM and NOR byte for byte. The worst traced IRQ began at 7,900.426958 ms and lasted 14.055223 ms including entry and return. Classified non-wait work totaled 25.200 core-ms, above the two cores' 23.210667 core-ms physical budget. Synth One voices and inserts led main-core work; the peer spent 2.541 ms in Chicago. These are measurements of one difficult callback, not longer-playback qualification.
+Passive probes reproduced the unobserved PCM, DMA, complete RAM and NOR byte for byte. The worst IRQ began at 6,368.561929 ms and lasted 13.659429 ms including entry and return. It included 492 attempted frames on the new Chicago sparse path, and the completed replay had zero Chicago rollbacks. Its 909 render included six triple-tom calls, unlike the earlier C7 peak. The current work therefore follows the new profile rather than extrapolating the old peak.
 
-Earlier B3 reached 13,954 microseconds with 220 failed edges but predates the UI fallback correction. Corrected C6b reached 13,956 microseconds with 220 failures. C7 reduces failures while its maximum remains higher. Prepared-block C6 reached 14,801 microseconds with 210 failures. Moving the whole Synth One dry renderer early to the peer regressed to 18,653 microseconds and is not enabled.
-
-Pro, longer playback, other phases and roles, normal load guard and physical playback remain pending. The first C7 replay was killed before capture and provides no timing evidence; the results above are from completed reruns. No device writes were performed.
+C8 measured 13,874 microseconds and 192 failed edges. C9, with master multipass, measured 14,153 microseconds and 175 failures. C10 exceeded protected code capacity and was not played. C10b removes master multipass and includes the explicit TIMER5 check implementation. Changes in maximum callback location mean these combined results do not attribute a precise gain to each individual edit.
 
 ## Reproduce
 
-Use the toolchain, SDK, controller templates and fixture setup in the parent handoff. Create a clean worktree at e2baf84 and apply `candidate.patch`; do not layer this complete delta over an older diagnostic patch. Run `build-diagnostic.py` from that worktree with model `elite` or `pro`, `continuation/five-settings.json`, and this directory's `flags.txt`. The settings retain the pinned 0.0.0 diagnostic identity and native profile name.
+Create a clean worktree at e2baf84 and apply `candidate.patch`; do not layer this complete delta over an older diagnostic patch. Use the toolchain, SDK, controller templates and fixture setup in the parent handoff. Run `build-diagnostic.py` from the patched worktree with model `elite` or `pro`, `continuation/five-settings.json`, and this directory's `flags.txt`. The settings retain the pinned 0.0.0 diagnostic identity and native profile name.
 
-After linking, run `audit-prepared.py ELF`, `audit-808-tables.py ELF OBJDUMP`, and `audit-drum-publication.py ELF OBJDUMP`. The latter checks copied drum helper targets and owner-store widths and order. Stage with `fixture/stage.py`, then run `fixture/replay-live-arp.py --offsets 0 --dma-witness --diagnostic-full-tail` using the matching target layout. A timing failure exits 1. Run `fixture/replay_clock.py` to verify complete physical cadence and shot coverage. The saved Elite ELF SHA-256 is `e5731cd0a23b51f5537e4c5bb773a3d605c6b24d79e2e231543b3ab6c49e33ce`.
+After linking, run `audit-prepared.py ELF`, `audit-808-tables.py ELF OBJDUMP`, and `audit-drum-publication.py ELF OBJDUMP`. Stage with `fixture/stage.py`, then run `fixture/replay-live-arp.py --offsets 0 --dma-witness --diagnostic-full-tail` using the matching target layout. A timing failure exits 1. `fixture/replay_clock.py` independently verifies physical cadence and complete shot coverage.
 
 ## Remaining work
 
-Reduce measured DSP work before treating scheduling as the remaining issue. Separate exact candidates target the 808 clap and cymbal, 909 snare, native exponent and phase reduction, fixed wet coefficients, Chicago output and master stage register pressure. Each needs its linked-code audit and full workload timing before inclusion in a qualifying build. Retain the sound, memory, DMA and recovery checks throughout.
+Reduce the full workload further. Current candidates cover serial voice dispatch, compressor update dispatch, additional sound-preserving RAM donors and the newly measured 909 hot paths. A qualifying build still needs Pro, longer playback, other phases and roles, the normal load guard and the remaining regression matrix. Physical endpoints were offline at handoff; no device writes were performed. This checkpoint is not an installable release or a real-time success claim.
