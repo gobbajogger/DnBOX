@@ -1,0 +1,122 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -404,11 +404,18 @@
+ #if S1C_KR > 1
+ /* Cheap voice: pitch, LFO, key-tracking and filter coefficients at control rate (every S1C_KR
+  * samples), sines from a 256-point table, the filter envelope still per sample in the cutoff. */
+-static float voice_run_kr(s1c *s, s1c_voice *v)
++static float voice_run_kr(s1c *s, s1c_voice *v
++#if DNBOX_S1_ENV_GROUP
++, const s1c_voice *leader
++#endif
++)
+ {
+     int mono = P(MONO) > 0.0f, ft = (int)P(FTYPE);
+     /* Held attack and decay use the same recurrence as the generic envelope.
+      * Keep threshold changes in sample order and take the generic edge path. */
++#if DNBOX_S1_ENV_GROUP
++    if(!leader){
++#endif
+     if (v->gate == 1.0f && v->ea.prev == 1.0f && v->ef.prev == 1.0f &&
+         (v->ea.mode == E_ATK || v->ea.mode == E_DEC) &&
+         (v->ef.mode == E_ATK || v->ef.mode == E_DEC)) {
+@@ -427,6 +434,12 @@
+         v->amp = env_step(&v->ea, v->gate, P(AA), clampf(P(AD) * lfo10(s, P(LDEC)), 0.005f, 2.0f), P(AS), P(AR), s->sr);
+         v->fenv = env_step(&v->ef, v->gate, P(FA), P(FD), P(FS), P(FR), s->sr);
+     }
++#if DNBOX_S1_ENV_GROUP
++    }
++    const s1c_voice *env=leader?leader:v;
++#else
++    const s1c_voice *env=v;
++#endif
+     if (--v->kc <= 0) {
+         v->kc = S1C_KR;
+         float base = mono ? s->monos : v->freq, half = 0.5f * s->sr;
+@@ -456,7 +469,10 @@
+             v->kkey = (1.0f - kf) * kt * kt + kf;
+         }
+         v->kcut = P(CUT) * lfo10(s, P(LCUT)); v->kem = P(FENV) * lfo10(s, P(LFENV));
+-        float cut = clampf(v->kcut - v->kcut * v->kem * (1.0f - v->fenv), 64.0f, 22050.0f);
++#if DNBOX_S1_ENV_GROUP
++        if(leader && ft==0) {v->kA=leader->kA; v->kfb=leader->kfb;} else {
++#endif
++        float cut = clampf(v->kcut - v->kcut * v->kem * (1.0f - env->fenv), 64.0f, 22050.0f);
+         if (ft == 0) {
+             float x = cut * (2.0f / s->sr); if (x > 1.0f) x = 1.0f;
+             v->kA = ladder_a(x);
+@@ -469,6 +485,9 @@
+             float cc = tanf(3.14159265f * cut / s->sr), a1 = 1.0f / (1.0f + 1.41421356f * cc + cc * cc);
+             v->ka1 = a1; v->ka4 = 2.0f * (cc * cc - 1.0f) * a1; v->ka5 = (1.0f - 1.41421356f * cc + cc * cc) * a1;
+         }
++#if DNBOX_S1_ENV_GROUP
++        }
++#endif
+     }
+     int bl = P(BLE) > 0.0f;
+ #if DNBOX_S1_PHASE_CACHE
+@@ -500,7 +519,7 @@
+         s->rnd = s->rnd * 1664525u + 1013904223u;
+         y += ((float)(int32_t)s->rnd * (1.0f / 2147483648.0f)) * v->vamp * P(NOISEV) * lfo10(s, P(LNOISE));
+     }
+-    y *= v->amp * v->kkey;
++    y *= env->amp * v->kkey;
+     float fo;
+     if (ft == 0) fo = ladder(v->lp, y, v->kA, v->kfb);
+     else if (ft == 2) fo = hp2(v->bq, y, v->ka1, v->ka4, v->ka5);
+@@ -511,8 +530,12 @@
+     }
+     return y + P(FMIX) * (fo - y);
+ }
++#if DNBOX_S1_ENV_GROUP
++#define voice_run(s,v) voice_run_kr((s),(v),NULL)
++#else
+ #define voice_run voice_run_kr
+ #endif
++#endif
+ /* ---- FX ---- */
+ typedef s1u_cc s1c_cc;
+ #define comp_coef s1u_comp_coef
+@@ -1021,6 +1044,21 @@
+     s1c_split *w=split_area;
+     int lfo_active = split_lfo_active(&w->copy);
+ #if DNBOX_S1_COMMIT_TILE
++#if DNBOX_S1_ENV_GROUP
++    const s1c_voice *group[S1C_SPLIT_UPPER]={0};
++    s1c_voice *voices=w->copy.v+DNBOX_S1_SPLIT_START;
++    for(unsigned j=1;j<S1C_SPLIT_UPPER;++j) {
++        const s1c_voice *v=&voices[j];
++        if(v->stage!=1 || v->root<0) continue;
++        for(unsigned l=0;l<j;++l) {
++            const s1c_voice *u=&voices[l];
++            if(group[l] || u->stage!=1 || u->root<0 || u->kc!=v->kc) continue;
++            if(!memcmp(&u->gate,&v->gate,sizeof v->gate) &&
++               !memcmp(&u->ea,&v->ea,sizeof v->ea) &&
++               !memcmp(&u->ef,&v->ef,sizeof v->ef)) {group[j]=u; break;}
++        }
++    }
++#endif
+     for (unsigned f=0; f<w->len;) {
+         while (f-S1CT_LOAD(w->released)>=2u*S1C_COMMIT_N)
+             plat_cpu2_sync();
+@@ -1035,10 +1073,20 @@
+ #endif
+             for(unsigned j=0;j<S1C_SPLIT_UPPER;++j) {
+                 s1c_voice *v=&w->copy.v[DNBOX_S1_SPLIT_START+j];
++#if DNBOX_S1_ENV_GROUP
++                if(v->stage) slot->term[k][j]=voice_run_kr(&w->copy,v,group[j]);
++#else
+                 if(v->stage) slot->term[k][j]=voice_run(&w->copy,v);
++#endif
+             }
+             if(k==7u) S1CT_HOOK(0,f+k+1u);
+         }
++#if DNBOX_S1_ENV_GROUP
++        for(unsigned j=1;j<S1C_SPLIT_UPPER;++j) if(group[j]) {
++            s1c_voice *v=&voices[j]; const s1c_voice *u=group[j];
++            v->amp=u->amp; v->fenv=u->fenv; v->ea=u->ea; v->ef=u->ef;
++        }
++#endif
+         memcpy(slot->post,w->copy.v+DNBOX_S1_SPLIT_START,sizeof slot->post);
+         f+=m;
+         S1CT_HOOK(1,f);

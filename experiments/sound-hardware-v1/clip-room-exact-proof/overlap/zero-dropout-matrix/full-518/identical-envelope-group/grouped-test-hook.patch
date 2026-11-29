@@ -1,0 +1,22 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1038,6 +1038,9 @@
+ #define S1CT_HOOK(kind,at) ((void)0)
+ #endif
+ #endif
++#if DNBOX_S1_COMMIT_TEST
++unsigned s1c_follower_calls;
++#endif
+ static void split_upper(uint32_t unused)
+ {
+     (void)unused;
+@@ -1074,6 +1077,9 @@
+             for(unsigned j=0;j<S1C_SPLIT_UPPER;++j) {
+                 s1c_voice *v=&w->copy.v[DNBOX_S1_SPLIT_START+j];
+ #if DNBOX_S1_ENV_GROUP
++#if DNBOX_S1_COMMIT_TEST
++                if(v->stage && group[j]) __atomic_fetch_add(&s1c_follower_calls,1u,__ATOMIC_RELAXED);
++#endif
+                 if(v->stage) slot->term[k][j]=voice_run_kr(&w->copy,v,group[j]);
+ #else
+                 if(v->stage) slot->term[k][j]=voice_run(&w->copy,v);
