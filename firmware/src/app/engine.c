@@ -2646,6 +2646,16 @@ static int chicago_early_b_ok(void)
 }
 #endif
 #if DNBOX_S1_LAZY_PEER && DNBOX_S1_WORK_SPLIT && X0X_S1C
+#if X0X_ARP_ENGINE && (DNBOX_DIAG_ARP_LAZY_WORKER || DNBOX_DIAG_ARP_CHICAGO_FIRST)
+static inline int synthone_arp_part(const original_runtime_part *part)
+{
+    return part->kind == ORIGINAL_SOUND_SYNTHONE && part->status == ORIGINAL_RUNTIME_OK &&
+        !part->stale_timers && (part->arp.cfg.on || part->arp.seq.sequencerLastNotesCount);
+}
+#endif
+#if X0X_ARP_ENGINE && DNBOX_DIAG_ARP_LAZY_WORKER
+volatile uint32_t eng_arp_lazy_armed_frames;
+#endif
 static int bass_claim_peer(void)
 {
     if (eng_stage < 2u || eng_c1_next != JB_N || !eng_808_body || plat_cpu2_busy() != 0)
@@ -2677,10 +2687,20 @@ static int bass_render_job(int bv, int core, unsigned n, float *bl, float *br)
          * Part B's workspace can host a voice job until this render returns. */
         int lazy_split = !can_split && !core
             && eng_c1_mask == ((1u << JB_909) | (1u << JB_808))
-            && original_runtime_s1_early_ok(&original_bass[bv]);
+            && (original_runtime_s1_early_ok(&original_bass[bv])
+#if X0X_ARP_ENGINE && DNBOX_DIAG_ARP_LAZY_WORKER
+                /* original_runtime_render joins each private synth span
+                 * before issuing another sample-timed arp event for A. */
+                || synthone_arp_part(&original_bass[bv])
+#endif
+                );
         if (lazy_split) {
             extern void s1c_split_arm(void *, unsigned, int (*)(void));
             s1c_split_arm(&original_workspace_b.s1_worker, sizeof original_workspace_b.s1_worker, bass_claim_peer);
+#if X0X_ARP_ENGINE && DNBOX_DIAG_ARP_LAZY_WORKER
+            if (synthone_arp_part(&original_bass[bv]))
+                eng_arp_lazy_armed_frames += n;
+#endif
         }
 #endif
 #endif
@@ -2700,39 +2720,56 @@ static int bass_render_job(int bv, int core, unsigned n, float *bl, float *br)
 
 #if X0X_S1C && DNBOX_S1_WORK_SPLIT && DNBOX_DIAG_HELD_CHICAGO_FIRST && !defined(X0X_HOST)
 volatile uint32_t eng_held_chicago_first_frames;
+#if X0X_ARP_ENGINE && DNBOX_S1_LAZY_PEER && DNBOX_DIAG_ARP_CHICAGO_FIRST
+volatile uint32_t eng_arp_chicago_first_frames;
+#endif
 
-static inline __attribute__((always_inline)) int held_chicago_ok(unsigned n)
+enum { EARLY_CHICAGO_NONE, EARLY_CHICAGO_HELD, EARLY_CHICAGO_ARP };
+
+static __attribute__((noinline)) int early_chicago_path(unsigned n)
 {
     const original_runtime_part *a = &original_bass[0];
     const original_runtime_part *b = &original_bass[1];
 
-    if (n < 64u || eng_early_b != 127 || eng_stage >= 2u || !original_runtime_s1_early_ok(a) ||
+    if (n < 64u || eng_early_b != 127 || eng_stage >= 2u ||
         b->kind != ORIGINAL_SOUND_CHICAGO || b->status != ORIGINAL_RUNTIME_OK ||
         b->stale_timers || b->dsp.chicago.block_open || b->dsp.chicago.output.fx2.type_dirty ||
         b->dsp.chicago.output.fx2.transitioning || engine_bass_preset_pending(0) ||
         engine_bass_preset_pending(1))
-        return 0;
+        return EARLY_CHICAGO_NONE;
 #if X0X_ARP_ENGINE
     if (b->arp.seq.sequencerLastNotesCount)
-        return 0;
+        return EARLY_CHICAGO_NONE;
 #endif
+#if X0X_ARP_ENGINE && DNBOX_S1_LAZY_PEER && DNBOX_DIAG_ARP_CHICAGO_FIRST
+    if (synthone_arp_part(a))
+        return EARLY_CHICAGO_ARP;
+#endif
+    if (!original_runtime_s1_early_ok(a))
+        return EARLY_CHICAGO_NONE;
     for (unsigned voice = 0; voice < S1C_VOICES; ++voice) {
         const s1c_voice *v = &a->dsp.synthone.e.v[voice];
         if (v->stage != 1 || v->root < 0)
-            return 0;
+            return EARLY_CHICAGO_NONE;
     }
-    return 1;
+    return EARLY_CHICAGO_HELD;
 }
 
 static __attribute__((noinline)) void held_chicago_first(unsigned n)
 {
-    if (!held_chicago_ok(n))
+    const int path = early_chicago_path(n);
+    if (path == EARLY_CHICAGO_NONE)
         return;
     /* Only private B rendering moves. It releases its workspace before the
      * A voice worker can use that union, and B still mixes after A. */
     const uint32_t start = plat_ticks24();
     eng_early_b = (int8_t)bass_render_job(1, 0, n, eng_bass_buf[2], eng_bass_buf[3]);
     eng_early_b_cost = plat_ticks24() - start;
+#if X0X_ARP_ENGINE && DNBOX_S1_LAZY_PEER && DNBOX_DIAG_ARP_CHICAGO_FIRST
+    if (path == EARLY_CHICAGO_ARP)
+        eng_arp_chicago_first_frames += n;
+    else
+#endif
     eng_held_chicago_first_frames += n;
 }
 #endif
@@ -3239,7 +3276,8 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
 #endif
     eng_808_body = (uint8_t)!eng_808_split;
 #if ENG_PEER_CHICAGO
-    eng_peer_chicago = eng_808_split == 2u && held_chicago_ok(n) &&
+    /* Arp spans keep Chicago on core 0 and reserve the retired peer for A. */
+    eng_peer_chicago = eng_808_split == 2u && early_chicago_path(n) == EARLY_CHICAGO_HELD &&
         original_bass[1].dsp.chicago.output.fx2.cold_owner.context == &original_fx[1];
     eng_peer_chicago_phase = CHICAGO_UNSTARTED;
 #endif
