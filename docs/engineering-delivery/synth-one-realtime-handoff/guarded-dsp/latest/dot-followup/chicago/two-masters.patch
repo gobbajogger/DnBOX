@@ -1,0 +1,69 @@
+--- a/experiments/original_synth/chicago_mp4.c
++++ b/experiments/original_synth/chicago_mp4.c
+@@ -73,6 +73,9 @@
+ static inline float ck_xadvance(original_ramp *r){float n=r->current+r->delta;if((r->delta>0)!=(r->target>n))n=r->target;r->current=n;return n;}
+ #if DNBOX_DIAG_CHICAGO_SPARSE
+ uint32_t ck_diag_sparse_frames;
++#if DNBOX_TEST_CHICAGO_TWO_MASTER
++volatile uint32_t ck_diag_two_master_frames;
++#endif
+ 
+ static int silent_ramp(const original_ramp *r)
+ {
+@@ -115,6 +118,17 @@
+   const float gain=og[0].current;
+   mix=gain!=0.0f?ck_saw(ck_phase(phase[0]),p->correction[0])*(gain*.5f):0.0f;
+   (void)ck_xadvance(&og[0]);
++#if DNBOX_DIAG_CHICAGO_TWO_MASTER
++  if(sparse==2) {
++   phase[2]-=p->controls.increment[2];
++   const float gain2=og[2].current;
++   if(gain2!=0.0f) {
++    const float w2=ck_wave(p->controls.shape[2],ck_phase(phase[2]),p->controls.width[2],p->correction[2],p->triangle[2]);
++    mix=fm_mac_add(mix,w2,gain2*.5f);
++   }
++   (void)ck_xadvance(&og[2]);
++  }
++#endif
+  }else{
+ #endif
+  const original_osc_controls *c=&p->controls;float w[4],gain[4];
+@@ -206,10 +220,22 @@
+   for(uint32_t k=0;k<n;k++)if(!ck_step_hold(p,vco_gain,phase,gain,ng,A,E,R,sl,sr,&ns,H,left+k,right+k)){ok=0;break;}
+  }else{
+ #if DNBOX_DIAG_CHICAGO_SPARSE
+-  const int sparse=n>=8&&p->controls.xmod==0.0f&&p->controls.shape[0]==1&&p->correction[0]>=0.0f&&p->correction[0]<=1.0f&&
++  int sparse=n>=8&&p->controls.xmod==0.0f&&p->controls.shape[0]==1&&p->correction[0]>=0.0f&&p->correction[0]<=1.0f&&
+     p->controls.increment[0]>0&&p->controls.increment[0]<=INT32_MAX&&
+     p->controls.increment[2]>0&&p->controls.increment[2]<=INT32_MAX&&
+     silent_ramp(&vg->oscillator[1])&&silent_ramp(&vg->oscillator[2])&&silent_ramp(&vg->oscillator[3]);
++#if DNBOX_DIAG_CHICAGO_TWO_MASTER
++  /* No oscillator crossmod: the two silent slaves only need phase bookkeeping.
++   * Keep both audible masters, their moving gain ramps, and exact mix order. */
++  if(!sparse&&n>=8&&p->controls.xmod==0.0f&&p->controls.shape[0]==1&&p->correction[0]>=0.0f&&p->correction[0]<=1.0f&&
++    p->controls.increment[0]>0&&p->controls.increment[0]<=INT32_MAX&&
++    p->controls.increment[2]>0&&p->controls.increment[2]<=INT32_MAX&&
++    silent_ramp(&og[1])&&silent_ramp(&og[3])&&
++    p->controls.width[2]>=0.0f&&p->controls.width[2]<=1.0f&&
++    p->correction[2]>=0.0f&&p->correction[2]<=1.0f&&
++    p->triangle[2]>=-1.0f&&p->triangle[2]<=1.0f)
++   sparse=2;
++#endif
+   uint32_t k=0;
+   for(;k<n;k++)if(!ck_step(p,vco_gain,phase,og,st,&ngr,&ns,H,&ra,&re,&rr,left+k,right+k,sparse)){ok=0;break;}
+   if(sparse){
+@@ -217,6 +243,14 @@
+     * both master/slave pairs exactly, including the faulting sample's phase. */
+    const uint32_t attempted=k+(k!=n);
+    phase[0]+=p->controls.increment[0]*attempted;
++#if DNBOX_DIAG_CHICAGO_TWO_MASTER
++   if(sparse==2) {
++    phase[2]+=p->controls.increment[2]*attempted;
++#if DNBOX_TEST_CHICAGO_TWO_MASTER
++    ck_diag_two_master_frames+=attempted;
++#endif
++   }
++#endif
+    advance_pair(phase,p->controls.increment,attempted);
+    advance_pair(phase+2,p->controls.increment+2,attempted);
+    ck_diag_sparse_frames+=attempted;

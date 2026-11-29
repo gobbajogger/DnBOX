@@ -1,0 +1,12 @@
+{
+  "ck_diag_sparse_frames": 2523,
+  "ck_hold_dense_frames": 0,
+  "ck_hold_sparse_frames": 0,
+  "ck_motion_dense_frames": 27335,
+  "ck_motion_sparse_frames": 2523,
+  "ck_reject_masks": {
+    "1": 95,
+    "32": 26630,
+    "33": 610
+  }
+}

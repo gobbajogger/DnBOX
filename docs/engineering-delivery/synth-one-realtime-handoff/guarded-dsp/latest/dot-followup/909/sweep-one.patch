@@ -1,0 +1,82 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -909,6 +909,60 @@
+ }
+ #endif
+ 
++#if DNBOX_DIAG_D9_SWEEP_ONE && DNBOX_DIAG_D9_FULL_MAC
++#if DNBOX_TEST_D9_SWEEP_ONE
++volatile uint32_t d9_test_sweep_one_frames;
++#endif
++/* Between the end of the upper partials and the end of the pitch sweep:
++ * one oscillator, no stick. Keep both ramps and the DC filter local; we
++ * defer their state stores only while both ramps remain uninterrupted. */
++D9_NOINLINE void d9_tom_sweep_one(d9_tom_t *t, const d9_shape_t *shape, float *restrict y, int m)
++{
++    float f = t->pitch.v, fc = f;
++    const float fr = t->pitch.r, r = t->env[0].r;
++    const float k = shape->k, g = shape->g, out_gain = t->out_gain;
++    const float b0 = t->dc_block.b0, b1 = t->dc_block.b1, b2 = t->dc_block.b2;
++    const float a1 = t->dc_block.a1, a2 = t->dc_block.a2;
++    float x1 = t->dc_block.x1, x2 = t->dc_block.x2;
++    float y1 = t->dc_block.y1, y2 = t->dc_block.y2;
++    uint32_t ph = t->ph[0];
++    float amp = t->env[0].v, cur = amp;
++    for (int i = 0; i < m; ++i) {
++        cur = amp;
++        amp *= r;
++        fc = f;
++        f *= fr;
++        ph += d9_inc(fc);
++        float o = fm_mac_add(0.0f, d9_diode20_phase(ph), cur);
++        o *= 0.55f;
++        const float in = d9_tanh_inline(k * (o + 0.0f)) * g;
++        float out = fm_mac_add(b0 * in, b1, x1);
++        out = fm_mac_add(out, b2, x2);
++        out = fm_mac_sub(out, a1, y1);
++        out = fm_mac_sub(out, a2, y2);
++        x2 = x1;
++        x1 = in;
++        y2 = y1;
++        y1 = out;
++        y[i] = out * out_gain;
++    }
++    t->ph[0] = ph;
++    t->pitch.cur = fc;
++    t->pitch.v = f;
++    t->pitch.left -= m;
++    t->env[0].cur = cur;
++    t->env[0].v = amp;
++    t->env[0].left -= m;
++    t->dc_block.x1 = x1;
++    t->dc_block.x2 = x2;
++    t->dc_block.y1 = y1;
++    t->dc_block.y2 = y2;
++#if DNBOX_TEST_D9_SWEEP_ONE
++    d9_test_sweep_one_frames += m;
++#endif
++}
++#endif
++
+ #if DNBOX_DIAG_D9_TOM_TRIPLE
+ /* The stick and shell only meet at their sample-wise sum. Preserve its
+  * filtered prefix so both shell paths can use the same stick render. */
+@@ -1075,6 +1129,18 @@
+         d9_tom_steady(t, &p->shape, bus->y, m);
+     else
+ #endif
++#if DNBOX_DIAG_D9_SWEEP_ONE && DNBOX_DIAG_D9_FULL_MAC
++    if (m >= 16 && t->pitch.left > m && t->env[0].left > m &&
++        !t->env[1].left && !t->env[2].left &&
++#if DNBOX_DIAG_D9_TOM_TRIPLE
++        !has_stick &&
++#else
++        !t->noise_env.left &&
++#endif
++        p->shape.type == 0)
++        d9_tom_sweep_one(t, &p->shape, bus->y, m);
++    else
++#endif
+ #if DNBOX_DIAG_D9_TOM_TRIPLE
+     if (m >= 16 && t->pitch.left > m &&
+         p->shape.type == 0 && t->env[0].left > m &&

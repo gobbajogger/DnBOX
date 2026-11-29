@@ -1,0 +1,11 @@
+ms 5200 8000
+store 01c7c0e8 audio
+store 01c0c748 mb_fn
+store 01c0c740 mb_job
+store 01c0c784 mb_done
+store 01c764f0 work_len
+store 01c764ec work_ready
+store 01c764e8 work_released
+store 01c0cd60 chicago
+store 01c0cd54 rollback
+# checker --split-fn 0x20606b6 --tile 16 --span 256; adjust split fn for any dispatch relocation

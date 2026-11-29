@@ -1,0 +1,214 @@
+[
+  {
+    "profile": "pool-exact-master-elite",
+    "scene": "live",
+    "duration_ms": 8000,
+    "emulator_sha256": "e687f2c5f8b88011f4190503281992e4c38f2c941f5bbbc000a5b85ca1ad18fb",
+    "app_sha256": "4eb29a6cc62b329f7e5e16d9d089e1d4d7344beee5023540a068c738ff8929e7",
+    "input": {
+      "model": "elite",
+      "package_sha256": "bc07fa7c86a97fb1ae35ab937f6f838a3e0baf6aebf76a5dde35be13f0cb37e0",
+      "emulator_package_sha256": "4e838f61d5c5e5228ddc22851464896a7c957176ff226bd8181c350f8b9ce5a9",
+      "controller_template_sha256": "f5f025e9a7d5984760f4dcef38a2b15986f8d7859282f231357fc0e2fbfdf99d",
+      "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "elf_sha256": "1ad96bd6fda33b7ee84f1d7c5309ebe03b2c4e8de2ff7dd910f12e8d44cae268",
+      "fdata_sha256": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+      "preset_a": 518,
+      "preset_b": 0,
+      "arp_a": true,
+      "s1_owner": "a",
+      "project_sha256": "00d6bccb723436d10a7fe50e0d6bd00442f3b02e1b079801fd75527575aa50ae",
+      "sample_frames": 88200,
+      "sample_rate": 44100,
+      "sample_sha256": "2168966f2a74152e7cc8342c2159eb17f05bef420ea4cfde7e357cbb905a7484",
+      "seed_sha256": "4892830e79021cad8470713e2172a9368ab6c37919766608f042e34da759263a"
+    },
+    "key_tape_sha256": "d08718b1521119b252b5cca0c5e1db6981ea25a5a0b31b6ead60dceccb3f6271",
+    "usb_tape_sha256": "788b983da8edac163650ba453f815e7f75b77997c99f930b224598c1dd692d26",
+    "result": {
+      "stereo_frames": 314368,
+      "peak_callback_us": 15809,
+      "dma_scored_halves": 612,
+      "dma_failed_edge_count": 242,
+      "dma_first_failed_edge": 352,
+      "audio_xruns": 121,
+      "pcm_sha256": "da19ee2f96b5ed2dbaca7cd8eb912eb41252b2fe6e0a659a91e8fbfb33afe067",
+      "dma_trace_sha256": "3e07d4f694add26be442ca7b773b2eacc21b6cd75c3de013b486ccb7ecb21ffb",
+      "held_synthone_roots": [
+        55,
+        58,
+        62,
+        65,
+        68
+      ],
+      "triggered_rows_909_808": [
+        11,
+        11
+      ],
+      "room_mix": 0.5,
+      "delay_mix": 0.36250001192092896,
+      "delay_pool_bytes": 2152,
+      "load_verified": true,
+      "timing_pass": false
+    }
+  },
+  {
+    "profile": "stock909-live-chicago-elite",
+    "scene": "live",
+    "duration_ms": 8000,
+    "emulator_sha256": "e687f2c5f8b88011f4190503281992e4c38f2c941f5bbbc000a5b85ca1ad18fb",
+    "app_sha256": "ae9a4293277823caefce518200191fb42e8961f3c7dfef442333439594f0c1d9",
+    "input": {
+      "model": "elite",
+      "package_sha256": "6b5835b71cca415ffe222029e0523e3584b0f96ae35a4bbb8cae25218101da5e",
+      "emulator_package_sha256": "5f9a4213d970141f33c64c20b6aaa8fdd084f0a7e3906c8176d72d6b586191d7",
+      "controller_template_sha256": "f5f025e9a7d5984760f4dcef38a2b15986f8d7859282f231357fc0e2fbfdf99d",
+      "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "elf_sha256": "ea33eb1324917ab6e8752f32aef2a6835c8d1e3025cb6291d54ae0ccb6ad35d0",
+      "fdata_sha256": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+      "preset_a": 518,
+      "preset_b": 0,
+      "arp_a": true,
+      "s1_owner": "a",
+      "project_sha256": "00d6bccb723436d10a7fe50e0d6bd00442f3b02e1b079801fd75527575aa50ae",
+      "sample_frames": 88200,
+      "sample_rate": 44100,
+      "sample_sha256": "2168966f2a74152e7cc8342c2159eb17f05bef420ea4cfde7e357cbb905a7484",
+      "seed_sha256": "ae3c8c75521da57ab05f3cf9a0dfd18b8cd1e17eb82caffd4a4fb27702261b97"
+    },
+    "key_tape_sha256": "d08718b1521119b252b5cca0c5e1db6981ea25a5a0b31b6ead60dceccb3f6271",
+    "usb_tape_sha256": "788b983da8edac163650ba453f815e7f75b77997c99f930b224598c1dd692d26",
+    "result": {
+      "stereo_frames": 314368,
+      "peak_callback_us": 15169,
+      "dma_scored_halves": 612,
+      "dma_failed_edge_count": 232,
+      "dma_first_failed_edge": 383,
+      "audio_xruns": 116,
+      "pcm_sha256": "6baee0492b915555e51ff09678a13cf850a96a76c1b73dc6b5ef4b9e36146edc",
+      "dma_trace_sha256": "41e0a10781aabc5aa6ff7ae287c1cec7dec07faf1c8912603f17a13ff916cebe",
+      "held_synthone_roots": [
+        47,
+        51,
+        58,
+        61,
+        64
+      ],
+      "triggered_rows_909_808": [
+        11,
+        11
+      ],
+      "room_mix": 0.5,
+      "delay_mix": 0.36250001192092896,
+      "delay_pool_bytes": 2152,
+      "load_verified": true,
+      "timing_pass": false
+    }
+  },
+  {
+    "profile": "pool-exact909-elite",
+    "scene": "live",
+    "duration_ms": 8000,
+    "emulator_sha256": "e687f2c5f8b88011f4190503281992e4c38f2c941f5bbbc000a5b85ca1ad18fb",
+    "app_sha256": "b719f6955234a0465363b8e6cd4de2a783334489ae8e038e2aadc3a6911c5583",
+    "input": {
+      "model": "elite",
+      "package_sha256": "2693146c5bb529660452b8e9d85dd7d1d46c81dd56f1cf9ba633948cbda9269d",
+      "emulator_package_sha256": "2febbf9d0e1b60442b335cb3c78e169b8d05b83890f5357bcf7a24ee5fa5f284",
+      "controller_template_sha256": "f5f025e9a7d5984760f4dcef38a2b15986f8d7859282f231357fc0e2fbfdf99d",
+      "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "elf_sha256": "b94a073618bb847cd38cbc285237d90da73cb3f1e1ed924706a665a6c4dd6c39",
+      "fdata_sha256": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+      "preset_a": 518,
+      "preset_b": 0,
+      "arp_a": true,
+      "s1_owner": "a",
+      "project_sha256": "00d6bccb723436d10a7fe50e0d6bd00442f3b02e1b079801fd75527575aa50ae",
+      "sample_frames": 88200,
+      "sample_rate": 44100,
+      "sample_sha256": "2168966f2a74152e7cc8342c2159eb17f05bef420ea4cfde7e357cbb905a7484",
+      "seed_sha256": "31bd411eec10da8a1b7c93467841ddd3d5f68b048d4b4c7dc207867cd7f1e830"
+    },
+    "key_tape_sha256": "d08718b1521119b252b5cca0c5e1db6981ea25a5a0b31b6ead60dceccb3f6271",
+    "usb_tape_sha256": "788b983da8edac163650ba453f815e7f75b77997c99f930b224598c1dd692d26",
+    "result": {
+      "stereo_frames": 314368,
+      "peak_callback_us": 16095,
+      "dma_scored_halves": 612,
+      "dma_failed_edge_count": 242,
+      "dma_first_failed_edge": 352,
+      "audio_xruns": 121,
+      "pcm_sha256": "d3d4c0bb2bebbbfc64f822bbb07fa8a07f21d9acbd99ee814f7f332d041cfcad",
+      "dma_trace_sha256": "c9b054dc32841b98141e9008792305dc5ba3f7c807ffa04b3c97e8f7eadee95c",
+      "held_synthone_roots": [
+        55,
+        58,
+        62,
+        65,
+        68
+      ],
+      "triggered_rows_909_808": [
+        11,
+        11
+      ],
+      "room_mix": 0.5,
+      "delay_mix": 0.36250001192092896,
+      "delay_pool_bytes": 2152,
+      "load_verified": true,
+      "timing_pass": false
+    }
+  },
+  {
+    "profile": "pool-exact909-pro",
+    "scene": "live",
+    "duration_ms": 8000,
+    "emulator_sha256": "e687f2c5f8b88011f4190503281992e4c38f2c941f5bbbc000a5b85ca1ad18fb",
+    "app_sha256": "af855ae814bebbef0123a74762fc3656a1eccc0e9fcaa405d31df6923fe5287e",
+    "input": {
+      "model": "pro",
+      "package_sha256": "562293070bd73db3b47b9c242358707fb06d79adcbf7d6bc9c197cca52535711",
+      "emulator_package_sha256": "fd86ae528d2955c7e13ac857cdf31208a7fb6f7bbb4936dea56c3c88654b33c3",
+      "controller_template_sha256": "f188a7ebe611701ecb17f8ebee7ed36655c8d83d39e39312015f3d22b9523bb8",
+      "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "elf_sha256": "76e55d0d83a31503f869de8ec4b9fac98b2f9f756613f2a61d48360cb352c3ba",
+      "fdata_sha256": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+      "preset_a": 518,
+      "preset_b": 0,
+      "arp_a": true,
+      "s1_owner": "a",
+      "project_sha256": "00d6bccb723436d10a7fe50e0d6bd00442f3b02e1b079801fd75527575aa50ae",
+      "sample_frames": 88200,
+      "sample_rate": 44100,
+      "sample_sha256": "2168966f2a74152e7cc8342c2159eb17f05bef420ea4cfde7e357cbb905a7484",
+      "seed_sha256": "78ef5570b89d0022fd118398dfe5fcbdad4020f536be8732bdcc078ab38a7923"
+    },
+    "key_tape_sha256": "d08718b1521119b252b5cca0c5e1db6981ea25a5a0b31b6ead60dceccb3f6271",
+    "usb_tape_sha256": "788b983da8edac163650ba453f815e7f75b77997c99f930b224598c1dd692d26",
+    "result": {
+      "stereo_frames": 314368,
+      "peak_callback_us": 15731,
+      "dma_scored_halves": 612,
+      "dma_failed_edge_count": 243,
+      "dma_first_failed_edge": 352,
+      "audio_xruns": 122,
+      "pcm_sha256": "efce85aef98eee6c3c70452249ae01f7c1cdabb0c98777443ef5f9ec9710ccf4",
+      "dma_trace_sha256": "ffeacdc383fa06c899b7146cdb3d13b529ba66cc4ab339f10a3946d6bff64d8d",
+      "held_synthone_roots": [
+        55,
+        58,
+        62,
+        65,
+        68
+      ],
+      "triggered_rows_909_808": [
+        11,
+        11
+      ],
+      "room_mix": 0.5,
+      "delay_mix": 0.36250001192092896,
+      "delay_pool_bytes": 2152,
+      "load_verified": true,
+      "timing_pass": false
+    }
+  }
+]

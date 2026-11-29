@@ -1,0 +1,51 @@
+--- a/experiments/original_synth/chicago_mp4.c
++++ b/experiments/original_synth/chicago_mp4.c
+@@ -73,6 +73,10 @@
+ static inline float ck_xadvance(original_ramp *r){float n=r->current+r->delta;if((r->delta>0)!=(r->target>n))n=r->target;r->current=n;return n;}
+ #if DNBOX_DIAG_CHICAGO_SPARSE
+ uint32_t ck_diag_sparse_frames;
++#if DNBOX_DIAG_CHICAGO_HOLD_COUNT
++volatile uint32_t ck_hold_sparse_frames, ck_hold_dense_frames, ck_motion_sparse_frames, ck_motion_dense_frames;
++volatile uint32_t ck_reject_masks[64], ck_secondary_masks[8];
++#endif
+ 
+ static int silent_ramp(const original_ramp *r)
+ {
+@@ -201,6 +205,14 @@
+  if(ramp_held(&ra)&&ramp_held(&re)&&ramp_held(&rr)&&
+     ramp_held(&og[0])&&ramp_held(&og[1])&&ramp_held(&og[2])&&ramp_held(&og[3])&&
+     ramp_held(&st[0])&&ramp_held(&st[1])&&ramp_held(&ngr)){
++#if DNBOX_DIAG_CHICAGO_HOLD_COUNT && DNBOX_DIAG_CHICAGO_SPARSE
++  int sparse_candidate = n>=8&&p->controls.xmod==0.0f&&p->controls.shape[0]==1&&p->correction[0]>=0.0f&&p->correction[0]<=1.0f&&
++    p->controls.increment[0]>0&&p->controls.increment[0]<=INT32_MAX&&
++    p->controls.increment[2]>0&&p->controls.increment[2]<=INT32_MAX&&
++    silent_ramp(&og[1])&&silent_ramp(&og[2])&&silent_ramp(&og[3]);
++  if(sparse_candidate) ck_hold_sparse_frames+=n;
++  else ck_hold_dense_frames+=n;
++#endif
+   float gain[4]={og[0].current,og[1].current,og[2].current,og[3].current};
+   float A=ra.target,E=re.target,R=rr.target,sl=st[0].current,sr=st[1].current,ng=ngr.current;
+   for(uint32_t k=0;k<n;k++)if(!ck_step_hold(p,vco_gain,phase,gain,ng,A,E,R,sl,sr,&ns,H,left+k,right+k)){ok=0;break;}
+@@ -210,6 +222,22 @@
+     p->controls.increment[0]>0&&p->controls.increment[0]<=INT32_MAX&&
+     p->controls.increment[2]>0&&p->controls.increment[2]<=INT32_MAX&&
+     silent_ramp(&vg->oscillator[1])&&silent_ramp(&vg->oscillator[2])&&silent_ramp(&vg->oscillator[3]);
++#if DNBOX_DIAG_CHICAGO_HOLD_COUNT
++  if(sparse) ck_motion_sparse_frames+=n;
++  else {
++   ck_motion_dense_frames+=n;
++   unsigned why=0;
++   if(n<8) why|=1u;
++   if(p->controls.xmod!=0.0f) why|=2u;
++   if(p->controls.shape[0]!=1) why|=4u;
++   if(!(p->correction[0]>=0.0f&&p->correction[0]<=1.0f)) why|=8u;
++   if(!(p->controls.increment[0]>0&&p->controls.increment[0]<=INT32_MAX&&p->controls.increment[2]>0&&p->controls.increment[2]<=INT32_MAX)) why|=16u;
++   if(!(silent_ramp(&vg->oscillator[1])&&silent_ramp(&vg->oscillator[2])&&silent_ramp(&vg->oscillator[3]))) why|=32u;
++   ck_reject_masks[why]+=n;
++   if((why & ~33u)==0)
++    ck_secondary_masks[(!silent_ramp(&og[1]))|((!silent_ramp(&og[2]))<<1)|((!silent_ramp(&og[3]))<<2)]+=n;
++  }
++#endif
+   uint32_t k=0;
+   for(;k<n;k++)if(!ck_step(p,vco_gain,phase,og,st,&ngr,&ns,H,&ra,&re,&rr,left+k,right+k,sparse)){ok=0;break;}
+   if(sparse){
