@@ -1,0 +1,894 @@
+diff --git a/experiments/original_synth/chicago_drive.c b/experiments/original_synth/chicago_drive.c
+index f5ecd388..92019ba4 100644
+--- a/experiments/original_synth/chicago_drive.c
++++ b/experiments/original_synth/chicago_drive.c
+@@ -13,10 +13,26 @@ static int32_t add(int32_t a,int32_t b){return si((uint32_t)a+(uint32_t)b);}
+ static int32_t sub(int32_t a,int32_t b){return si((uint32_t)a-(uint32_t)b);}
+ static int32_t mul(int32_t a,int32_t b){return si((uint32_t)a*(uint32_t)b);}
+ static int32_t shl(int32_t a,unsigned n){return si((uint32_t)a<<n);}
++#if DNBOX_DIAG_CHICAGO_DRIVE_SHIFT
++/* The portable expression below lowers to three native instructions. */
++_Static_assert((-1 >> 1) == -1, "Drive requires signed arithmetic shift");
++static inline int32_t asr(int32_t a,unsigned n){return a>>n;}
++#else
+ static int32_t asr(int32_t a,unsigned n){uint32_t u=(uint32_t)a;return si((u>>n)|(a<0?~(UINT32_MAX>>n):0));}
++#endif
+ static int16_t low16(uint32_t u){uint32_t v=u&65535u;return v<=32767u?(int16_t)v:(int16_t)((int32_t)v-65536);}
+ static int32_t smooth(int32_t current,int32_t target,int32_t k){return add(sub(current,mul(asr(current,15),k)),mul(k,target));}
+-static int32_t feedback(int32_t y){int32_t a=sub(shl(y,1),shl(y,15)),b=shl(asr(a,15),1);return asr(sub(b,si((uint32_t)a&0xffff8000u)),15);}
++static int32_t feedback(int32_t y){
++ int32_t a=sub(shl(y,1),shl(y,15));
++#if DNBOX_DIAG_CHICAGO_DRIVE_SHIFT
++ /* q is in [-65536,65535]. The original final signed shift gives
++  * floor((2*q-32768*q)/32768), with a numerator in signed32 range. */
++ int32_t q=asr(a,15);
++ return asr(q,14)-q;
++#else
++ int32_t b=shl(asr(a,15),1);return asr(sub(b,si((uint32_t)a&0xffff8000u)),15);
++#endif
++}
+ void original_chicago_drive_init(original_chicago_drive *s){if(!s)return;memset(s,0,sizeof *s);s->target_drive=16254;s->target_gain=20801;s->edit1=63;s->edit2=100;}
+ void original_chicago_drive_reset(original_chicago_drive *s){if(!s)return;s->drive=shl(s->target_drive,15);s->gain=shl(s->target_gain,15);s->threshold=0;memset(s->previous_driven,0,sizeof s->previous_driven);memset(s->previous_nonlinear,0,sizeof s->previous_nonlinear);}
+ int original_chicago_drive_set(original_chicago_drive *s,unsigned parameter,unsigned value){
+diff --git a/firmware/app.ld b/firmware/app.ld
+index 9de8fc75..1d4a7d76 100644
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -5,7 +5,8 @@
+  * 0x01C00000..0x01C01800 holds .ram_text (code that must run while the flash
+  * is busy: the flash driver) and .c1_text (the second core's loop).
+  * 0x01C01800..0x01C07F00 is the SMK-37's Bluetooth controller image RAM (hal/x0x_ble_abi.h);
+- * 0x01C07F00.. holds crt0's status words.
++ * RAMHOT: copied Synth One prepared-voice code, executable only when it adjoins the
++ * checked Bluetooth controller. Its original bytes are also the XIP fallback.
+  * RAM  : .data/.bss (96 KiB). Core 1's mailbox (fm1_c1_mb, 64-byte aligned) opens .data at the RAM
+  *        start (a zero image copied at boot like the rest of .data): in .bss its alignment left a 60-byte hole.
+  * POOL : big zero-initialised buffers (FX lines, canvases), section .pool
+@@ -22,8 +23,10 @@ MEMORY
+ {
+     XIP    (rx)  : ORIGIN = 0x02000120, LENGTH = 0x8DFBC
+     RAMTEXT (rwx): ORIGIN = 0x01C00000, LENGTH = 0x1800
+-    RAM    (rwx) : ORIGIN = 0x01C08000, LENGTH = 96K
+-    POOL   (rw)  : ORIGIN = 0x01C20000, LENGTH = 0x54000
++    RAMHOT (rx)  : ORIGIN = 0x01C08000, LENGTH = 0x8C0
++    STATUS (rw)  : ORIGIN = 0x01C088C0, LENGTH = 0x40
++    RAM    (rw)  : ORIGIN = 0x01C08900, LENGTH = 96K
++    POOL   (rw)  : ORIGIN = 0x01C20900, LENGTH = 0x53700
+     C1STK  (rw)  : ORIGIN = 0x01C74000, LENGTH = 0x1200
+     XPOOL  (rw)  : ORIGIN = 0x01C75200, LENGTH = 0x2400
+     NOINIT (rw)  : ORIGIN = 0x01C7C000, LENGTH = 0x400
+@@ -32,7 +35,21 @@ MEMORY
+ }
+ SECTIONS
+ {
+-    .text : { KEEP(*(.text.crt0)) *(.text*) *(.rodata*) . = ALIGN(4); _etext = .; } > XIP
++    .text : {
++        KEEP(*(.text.crt0))
++        . = ALIGN(64);
++        _s1_hot_load = .;
++        *(.text.voice_run_prepared .text.s1u_env_step .text.s1u_ladder_a .text.fm_expf .text.fm_exp2_nf .text.fm_floorf)
++        . = ALIGN(4);
++        _s1_hot_load_end = .;
++        *(.text*) *(.rodata*) . = ALIGN(4); _etext = .;
++    } > XIP
++    _s1_hot_start = ORIGIN(RAMHOT);
++    _s1_hot_limit = ORIGIN(RAMHOT) + LENGTH(RAMHOT);
++    _s1_hot_controller_end = 0x01C07EE0;
++    _crt_status = ORIGIN(STATUS);
++    ASSERT(_s1_hot_load_end - _s1_hot_load <= LENGTH(RAMHOT), "prepared voice code exceeds RAMHOT")
++    ASSERT(_s1_hot_limit == _crt_status, "RAMHOT reaches writable CRT status")
+     /* 1 KiB at the start of RAM that nothing uses: the Bluetooth start checks whether the radio writes
+      * there (src/ble.c ble_sink_*). The RAM code starts after it. */
+     .ram_sink (NOLOAD) : { _ram_sink = .; . += 0x400; _ram_sink_end = .; } > RAMTEXT
+diff --git a/firmware/crt0.S b/firmware/crt0.S
+index 5176548c..c38c46e6 100644
+--- a/firmware/crt0.S
++++ b/firmware/crt0.S
+@@ -12,7 +12,7 @@ _start:
+ 1:	r1 = icfg
+ 	r2 = psr
+ 	cli
+-	r3 = 0x1C07F00		/* STATUS (debug area) */
++	r3 = _crt_status		/* STATUS (debug area) */
+ 	[r3 + 0x20] = r1	/* icfg as handed over */
+ 	[r3 + 0x24] = r2	/* psr */
+ 	[r3 + 0x28] = r0	/* boot-parameter pointer */
+diff --git a/firmware/hal/fm1_guard.h b/firmware/hal/fm1_guard.h
+index 4a23dfed..92dc5dcb 100644
+--- a/firmware/hal/fm1_guard.h
++++ b/firmware/hal/fm1_guard.h
+@@ -29,6 +29,8 @@
+ #define FM1_WR_LIMIT_H(n) FM1_X2(0x280u + 4u * (n))
+ #define FM1_WR_LIMIT_L(n) FM1_X2(0x2C0u + 4u * (n))
+ #define FM1_C0_WR_LIMIT_EN FM1_X2(0x348u)
++#define FM1_C1_WR_LIMIT_EN FM1_X2(0x34Cu)
++#define FM1_PRP_WR_LIMIT_EN FM1_X2(0x350u)
+ #define FM1_PC_LIMIT0_H FM1_X2(0x380u)
+ #define FM1_PC_LIMIT0_L FM1_X2(0x384u)
+ #define FM1_PC_LIMIT1_H FM1_X2(0x388u)
+@@ -40,6 +42,8 @@
+ 
+ extern char _guard0[], _ustack_lo[], _guard1[], _sstack_lo[], _sstack_top[], _etext[];
+ extern uint32_t _rt_start[], _rt_end[];
++extern uint32_t _s1_hot_start[], _s1_hot_limit[], _s1_hot_load[], _s1_hot_load_end[], _s1_hot_controller_end[];
++uintptr_t s1_hot_delta;
+ 
+ enum { FM1_GUARD_STACK = 1, FM1_GUARD_WRITE = 2, FM1_GUARD_BUS = 4, FM1_GUARD_PC = 8 };
+ #define FM1_GUARD_BUS_BITS ((0x3Fu << 16) | (0x3u << 4))
+@@ -86,10 +90,21 @@ static void fm1_guard_enable(uint32_t which)
+         FM1_PC_LIMIT0_H = fm1_guard_xip_hi ? fm1_guard_xip_hi : (uint32_t)(uintptr_t)_etext;
+         {   /* RAM code (.ram_text); with none, repeat the XIP window */
+             volatile uint32_t rs = (uint32_t)(uintptr_t)_rt_start, re = (uint32_t)(uintptr_t)_rt_end;
++            uintptr_t delta = 0;
+             if (fm1_guard_ram_hi > re)
+                 re = fm1_guard_ram_hi;          /* a Bluetooth controller's RAM code follows */
++            if (re == (uint32_t)(uintptr_t)_s1_hot_controller_end) {
++                re = (uint32_t)(uintptr_t)_s1_hot_limit;
++                FM1_WR_LIMIT_L(5) = fm1_guard_ram_hi;
++                FM1_WR_LIMIT_H(5) = re - 1u;
++                FM1_C0_WR_LIMIT_EN |= 1u << 5;
++                FM1_C1_WR_LIMIT_EN |= 1u << 5;
++                FM1_PRP_WR_LIMIT_EN |= 1u << 5;
++                delta = (uintptr_t)_s1_hot_start - (uintptr_t)_s1_hot_load;
++            }
+             FM1_PC_LIMIT1_L = re > rs ? rs : 0x02000120u;
+             FM1_PC_LIMIT1_H = re > rs ? re - 1u : (uint32_t)(uintptr_t)_etext;
++            s1_hot_delta = delta;
+         }
+     }
+     fm1__dbg_lock();
+@@ -125,8 +140,6 @@ static void fm1_guard_lock_top(void)
+  * peripheral; PRP_WR_LIMIT_ID names it). Core 0 is not limited by it (C0 enable bit 3 stays 0).
+  * For the Bluetooth start (src/ble.c): a return address on core 0's interrupt stack lost bits
+  * while core 1 ran the controller. */
+-#define FM1_C1_WR_LIMIT_EN FM1_X2(0x34Cu)
+-#define FM1_PRP_WR_LIMIT_EN FM1_X2(0x350u)
+ static void fm1_guard_watch_c0_stacks(void)
+ {
+     fm1__dbg_unlock();
+diff --git a/firmware/src/app/main_fm1.c b/firmware/src/app/main_fm1.c
+index 81be1753..952c52a9 100644
+--- a/firmware/src/app/main_fm1.c
++++ b/firmware/src/app/main_fm1.c
+@@ -2698,6 +2698,8 @@ void fm1_cstart(void)
+         *d = *s;
+     for (s = _c1_load, d = _c1_start; d < _c1_end; s++, d++)
+         *d = *s;                                    /* the second core's loop (fm1_cpu1.h) */
++    for (s = _s1_hot_load, d = _s1_hot_start; s < _s1_hot_load_end; s++, d++)
++        *d = *s;
+     fm1_mailbox_clear();
+     fm1_guard_enable(FM1_GUARD_STACK | FM1_GUARD_WRITE | FM1_GUARD_BUS | FM1_GUARD_PC);
+     safe_mode = (uint8_t)(p3 >> 8);
+diff --git a/firmware/src/dsp/drum808.c b/firmware/src/dsp/drum808.c
+index 69cf220d..b244d346 100644
+--- a/firmware/src/dsp/drum808.c
++++ b/firmware/src/dsp/drum808.c
+@@ -40,6 +40,11 @@
+ #ifndef D8_TICK
+ #define D8_TICK static inline
+ #endif
++#if DNBOX_DIAG_D8_COMPACT_CONTROL
++#define D8_CONTROL_SIZE X0X_COLD
++#else
++#define D8_CONTROL_SIZE
++#endif
+ 
+ /* ---- fixed coefficients, exp() evaluated in double and rounded once ------- */
+ #define D8_BD_ATK_C 9.962278430e-01f           /* exp(-1/(6 ms sr)) */
+@@ -149,7 +154,7 @@ static const d8ff_t k_ln2 = {6.931471825e-01f, -1.904654212e-09f};
+ 
+ /* 2^x, correctly rounded but for ties within ~1e-12: Taylor series of e^(f ln2)
+  * in float-float. Set time only (~400 flops). */
+-__attribute__((noinline)) static float d8_exp2_cr(float x)
++D8_CONTROL_SIZE __attribute__((noinline)) static float d8_exp2_cr(float x)
+ {
+     float n, f;
+     d8ff_t r, s;
+@@ -256,6 +261,17 @@ static inline __attribute__((always_inline)) float opamp_clip(float v, float rai
+     return rail * fm_tanhf(x);
+ }
+ 
++#if defined(DNBOX_DIAG_D8_SMALL_BP) && DNBOX_DIAG_D8_SMALL_BP
++static inline __attribute__((always_inline)) float bp_small_sine(float x)
++{
++    float x2 = x * x;
++    float p = fm_mac_add(8.333310417e-03f, -1.984015614e-04f, x2);
++    p = fm_mac_add(-1.666666459e-01f, p, x2);
++    p = fm_mac_add(1.0f, p, x2);
++    return p * x;
++}
++#endif
++
+ /* BridgedT::set: constant-peak bandpass, clamps as 8W8 */
+ __attribute__((noinline)) static void bp_set(d8_bp_t *f, float hz, float q)
+ {
+@@ -263,8 +279,18 @@ __attribute__((noinline)) static void bp_set(d8_bp_t *f, float hz, float q)
+     hz = hz < 20.0f ? 20.0f : (hz > SR * 0.4f ? SR * 0.4f : hz);
+     q = q < 0.3f ? 0.3f : (q > 60.0f ? 60.0f : q);
+     w = TWO_PI_SR * hz;
+-    s = fm_sin_pi(w);
+-    sh = fm_sin_pi(0.5f * w);
++#if defined(DNBOX_DIAG_D8_SMALL_BP) && DNBOX_DIAG_D8_SMALL_BP
++    /* The short Horner form rounds identically for every binary32
++     * w and w/2 in the bounded bandpass range. */
++    if (w <= 0.09f) {
++        s = bp_small_sine(w);
++        sh = bp_small_sine(0.5f * w);
++    } else
++#endif
++    {
++        s = fm_sin_pi(w);
++        sh = fm_sin_pi(0.5f * w);
++    }
+     alpha = s / (2.0f * q);
+     inv = 1.0f / (1.0f + alpha);
+     f->b0 = alpha * inv;
+@@ -361,7 +387,7 @@ static inline __attribute__((always_inline)) float bq3_run(d8_bq3_t *f, const fl
+ /* ---- SuperCollider EnvGen.kr (3.11.2), as sc_ugens.h ---- */
+ #define CTRL_RATE 689.0625f                       /* 44100 / 64 */
+ 
+-static void env_arm(d8_env_t *e)
++static D8_CONTROL_SIZE void env_arm(d8_env_t *e)
+ {
+     float end, a1;
+     if (e->seg >= e->count) {
+@@ -424,9 +450,17 @@ D8_TICK float env_next(d8_env_t *e)
+ #define D8_QUIET_INIT 3.2e-5f
+ #endif
+ float drum808_quiet = D8_QUIET_INIT;
++/* An IEEE binary32 magnitude >= 50 also covers NaNs, as the two
++ * ordered range comparisons did. */
++static inline __attribute__((always_inline)) int d8_bad_output(float output)
++{
++    const fm_bits_t bits = {.f = output}, limit = {.f = 50.0f};
++    return (bits.u & 0x7fffffffu) >= limit.u;
++}
++
+ #define QUIET(v, o, n)                                                    \
+     do {                                                                  \
+-        if (__builtin_expect((o) > drum808_quiet || (o) < -drum808_quiet, 1)) (v)->quiet = 0; \
++        if (__builtin_expect(fm_fabsf(o) > drum808_quiet, 1)) (v)->quiet = 0; \
+         else if (++(v)->quiet > (n)) (v)->active = 0;                     \
+     } while (0)
+ 
+@@ -498,7 +532,7 @@ D8_TICK float bd_tick(d8_bd_t *v)
+     v->tone_z = fm_mac_add(v->tone_z, ((y + click) - v->tone_z), v->tone_c);
+     v->dc_z = fm_mac_add(v->dc_z, v->tone_z - v->dc_z, 0.0009f);
+     out = v->tone_z - v->dc_z;
+-    if (D8_UNLIKELY(!(out > -50.0f && out < 50.0f))) {
++    if (D8_UNLIKELY(d8_bad_output(out))) {
+         bd_reset(v);
+         return 0.0f;
+     }
+@@ -565,7 +599,7 @@ D8_TICK float sd_tick(d8_sd_t *v)
+     noise = bq_run(&v->noise_hp, vca);
+     out = fm_mac_add(shells * 0.1491f, noise, 1.4908f);
+     out = bq_run(&v->out_hp, out);
+-    if (D8_UNLIKELY(!(out > -50.0f && out < 50.0f))) {
++    if (D8_UNLIKELY(d8_bad_output(out))) {
+         sd_reset(v);
+         return 0.0f;
+     }
+@@ -639,7 +673,7 @@ D8_TICK float tom_tick(d8_tom_t *v)
+     out = y * v->fwd;
+     v->dc_z = fm_mac_add(v->dc_z, out - v->dc_z, 0.0009f);
+     out -= v->dc_z;
+-    if (D8_UNLIKELY(!(out > -50.0f && out < 50.0f))) {
++    if (D8_UNLIKELY(d8_bad_output(out))) {
+         tom_reset(v);
+         return 0.0f;
+     }
+@@ -676,7 +710,7 @@ D8_TICK float cl_tick(d8_clave_t *v)
+     y0 = bp_run(&v->bt, shaper(&v->shp, gate) + v->g * opamp_clip(v->fb, 12.0f, 1.0f / 12.0f));
+     v->fb = y0;
+     y = y0 * 0.55f;
+-    if (D8_UNLIKELY(!(y > -50.0f && y < 50.0f))) {
++    if (D8_UNLIKELY(d8_bad_output(y))) {
+         v->bt.z1 = v->bt.z2 = 0.0f;
+         v->fb = 0.0f;
+         v->gate = 0;
+@@ -734,7 +768,7 @@ D8_TICK float ma_tick(d8_ma_t *v)
+ static const d8ff_t k_pul_inc = {3.006253711e+04f, -2.567672927e-04f};   /* 2^(-22/12) 1.1 2^32 / sr */
+ #define PUL_DUTY 3435973837u                      /* phase < 0.8 */
+ 
+-__attribute__((noinline)) static void rs_trigger(d8_rim_t *v, float hz, float decay, float hpf, float lpf)
++D8_CONTROL_SIZE __attribute__((noinline)) static void rs_trigger(d8_rim_t *v, float hz, float decay, float hpf, float lpf)
+ {
+     d8_env_t *e = &v->env;
+     e->start = 1.0f;
+@@ -913,7 +947,7 @@ static const d8ff_t k_bank_inc[6] = {             /* oscHz / sr * 2^32 */
+     {7.821515200e+07f, 7.305577993e-01f}, {5.275700000e+07f, 1.910276651e+00f}};
+ #define BANK_DUTY 2060725309u                     /* phase < 0.4798 */
+ 
+-__attribute__((noinline)) static void bank_ratio(d8_bank_t *b, float r)
++D8_CONTROL_SIZE __attribute__((noinline)) static void bank_ratio(d8_bank_t *b, float r)
+ {
+     int i;
+     r = r < 0.25f ? 0.25f : (r > 4.0f ? 4.0f : r);
+@@ -1543,7 +1577,7 @@ __attribute__((noinline)) static int cb_run(d8_cb_t *restrict v, float *restrict
+ /* the drive stage: sc808_shape.h                                          */
+ /* ======================================================================= */
+ 
+-static void shp_resolve(drum808_t *d, int s)
++static D8_CONTROL_SIZE void shp_resolve(drum808_t *d, int s)
+ {
+     d8_shp_t *p = &d->shp[s];
+     static const float k_mk_exp[7] = {0.0f, 0.6f, 0.42f, 0.65f, 0.45f, 0.5f, 0.0f};
+@@ -1677,7 +1711,7 @@ static const float k_base_note[D8S_NUM] = {
+ 
+ #define SC808_FULL_VELOCITY_GAIN 1.9921260f
+ 
+-static float pot_value(int s, int slot, int pot)
++static D8_CONTROL_SIZE float pot_value(int s, int slot, int pot)
+ {
+     const d8_spec_t *p = d8_kspec(s, slot);
+     float t = (float)pot / 127.0f;
+@@ -1686,7 +1720,7 @@ static float pot_value(int s, int slot, int pot)
+     return p->min + (p->max - p->min) * t;
+ }
+ 
+-static void set_pot(drum808_t *d, int s, int slot, int v)
++static D8_CONTROL_SIZE void set_pot(drum808_t *d, int s, int slot, int v)
+ {
+     d->pot[s][slot] = (uint8_t)v;
+     d->potv[s][slot] = slot == D8P_DIST ? (float)v : pot_value(s, slot, v);
+@@ -2121,7 +2155,7 @@ X0X_COLD int drum808_get(const drum808_t *d, int track, int i)
+ 
+ enum { L_BD, L_SD, L_T0, L_T1, L_T2, L_RS, L_CL, L_MA, L_CP, L_CB, L_CH, L_OH, L_CY, L_NUM };
+ 
+-void drum808_init(drum808_t *d)
++D8_CONTROL_SIZE void drum808_init(drum808_t *d)
+ {
+     int s, k;
+     {
+diff --git a/firmware/src/dsp/s1c/s1c.c b/firmware/src/dsp/s1c/s1c.c
+index 68887e3e..2d2cc8a9 100644
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -124,6 +124,9 @@ static float pole(float t, float sr) { return t <= 0.0f ? 0.0f : expf(-1.0f / (t
+ static void voice_release(s1c *s, s1c_voice *v, int step)
+ {
+     v->stage = 2; v->gate = 0.0f;
++#if DNBOX_DIAG_LOWCUT_KERNEL
++    v->fold_stage = 0;
++#endif
+     if (step) {
+         env_step(&v->ea, 0.0f, P(AA), P(AD), P(AS), P(AR), s->sr);
+         env_step(&v->ef, 0.0f, P(FA), P(FD), P(FS), P(FR), s->sr);
+@@ -136,6 +139,9 @@ static void voice_start(s1c_voice *v, int note, int vel, float hz)
+ #if S1C_KR > 1
+     v->kc = 0;
+ #endif
++#if DNBOX_DIAG_LOWCUT_KERNEL
++    v->fold_stage = 0;
++#endif
+ }
+ static void voice_clear(s1c_voice *v) { v->gate = 0.0f; v->stage = 0; v->amp = 0.0f; v->root = -1; }
+ 
+@@ -431,6 +437,22 @@ static inline float prepared_pulse_saw(uint32_t *phase, uint32_t step, float ble
+ #endif
+ }
+ #endif
++#if DNBOX_DIAG_LOWCUT_KERNEL
++static inline __attribute__((always_inline)) float prepared_ladder_fold(float h[5], float x, float pole, float feedback)
++{
++    /* Four full-rate poles at A². The preceding terminal state compensates
++     * the low-frequency group delay of the two held-input substeps. */
++    float out = h[3];
++    float input = fm_mac_sub(x, feedback, out);
++    float a = fm_mac_add(input, pole, h[0] - input);
++    float b = fm_mac_add(a, pole, h[1] - a);
++    float c = fm_mac_add(b, pole, h[2] - b);
++    float d = fm_mac_add(c, pole, out - c);
++    h[0] = a; h[1] = b; h[2] = c; h[3] = d;
++    h[4] = (out + d) * 0.5f;
++    return out;
++}
++#endif
+ /* Cheap voice: pitch, LFO, key-tracking and filter coefficients at control rate (every S1C_KR
+  * samples), sines from a 256-point table, the filter envelope still per sample in the cutoff. */
+ #if DNBOX_DIAG_STEADY_VOICE
+@@ -487,6 +509,9 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
+     }
+     if (--v->kc <= 0) {
+         v->kc = S1C_KR;
++#if DNBOX_DIAG_LOWCUT_KERNEL
++        v->folded_pole = 0.0f;
++#endif
+         float base = mono ? s->monos : v->freq, half = 0.5f * s->sr;
+ #if DNBOX_DIAG_STEADY_VOICE
+ #if DNBOX_DIAG_PREPARED_MAC
+@@ -570,6 +595,11 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
+             else
+ #endif
+                 v->kfb = resonance * (3.98720139f + x * (3.68178143f - x * 3.93633599f));
++#if DNBOX_DIAG_LOWCUT_KERNEL
++            if (prepared && v->kA >= 0.9f && v->kA <= 1.0f && v->kfb >= 0.0f && v->kfb <= 1.25f &&
++                v->kff > 0.0f && v->kff <= 512.0f)
++                v->folded_pole = v->kA * v->kA;
++#endif
+         } else if (ft == 1) {
+             float bw = 0.0625f * s->sr * (exp2f(clampf(1.0f - resonance, 0.0f, 1.0f)) - 1.0f);
+             float cc = 1.0f / tanf(3.14159265f * bw / s->sr), d = 2.0f * cosf(TWO_PI * cut / s->sr), a1 = 1.0f / (1.0f + cc);
+@@ -655,7 +685,12 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
+ #endif
+     y *= v->amp * v->kkey;
+     float fo;
+-#if DNBOX_DIAG_INLINE_PREPARED_LADDER && DNBOX_DIAG_STEADY_VOICE
++#if DNBOX_DIAG_LOWCUT_KERNEL
++    if (prepared && v->folded_pole > 0.0f && s->prepared_voice.active == 2)
++        fo = prepared_ladder_fold(v->lp, y, v->folded_pole, v->kfb);
++    else
++#endif
++#if DNBOX_DIAG_INLINE_PREPARED_LADDER && DNBOX_DIAG_STEADY_VOICE && !DNBOX_DIAG_LOWCUT_KERNEL
+     if (prepared) fo = s1u_ladder_inline(v->lp, y, v->kA, v->kfb);
+     else
+ #endif
+@@ -669,14 +704,75 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
+     return fm_mac_add(y, P(FMIX), fo - y);
+ }
+ #if DNBOX_DIAG_STEADY_VOICE
++#if DNBOX_DIAG_LOWCUT_KERNEL
++#ifdef X0X_HOST
++volatile uint32_t s1c_half_frames;
++#endif
++
++static __attribute__((noinline, minsize)) float voice_run_prepared_edge(s1c *s, s1c_voice *v)
++{
++    return voice_run_kernel(s, v, 1);
++}
++
++static __attribute__((noinline)) float voice_run_prepared(s1c *s, s1c_voice *v)
++{
++#ifdef X0X_HOST
++    __atomic_fetch_add(&s1c_half_frames, 1u, __ATOMIC_RELAXED);
++#endif
++    --v->kc;
++    v->amp = v->ea.y = fm_mac_add(v->amp_drive, v->ea.a, v->ea.y);
++    v->fenv = v->ef.y = fm_mac_add(v->filter_drive, v->ef.a, v->ef.y);
++
++    const uint32_t p0 = v->ph[0], p1 = v->ph[1];
++    v->ph[0] = p0 + v->osc_step[0];
++    v->ph[1] = p1 + v->osc_step[1];
++    const float t0 = (float)p0 * 0x1p-32f, t1 = (float)p1 * 0x1p-32f;
++    float mix = s->prepared_voice.osc_offset;
++    const float pulse0 = s->prepared_voice.pulse_gain[0];
++    const float pulse1 = s->prepared_voice.pulse_gain[1];
++    mix += t0 < 0.125f ? -pulse0 : pulse0;
++    mix += t1 < 0.125f ? -pulse1 : pulse1;
++    mix = fm_mac_add(mix, s->prepared_voice.osc_gain[0], t0);
++    mix = fm_mac_add(mix, s->prepared_voice.osc_gain[1], t1);
++    mix = fm_mac_add(mix, s->prepared_voice.sub_gain, s1u_sin_inline(v->ph[2]));
++    v->ph[2] += v->sub_step;
++
++    float mod = s1u_sin_inline(v->mph) * v->kff;
++    float dt = fm_mac_add(v->kff, mod, v->kidx) / 44100.0f;
++    if (dt < 0.0f) dt += 1.0f;
++    v->mph += v->fm_step;
++    mix = fm_mac_add(mix, P(FMV), s1u_sin_inline(v->cph));
++    v->cph += v->kidx == 0.0f ? v->fm_step : ph_inc_bounded(dt);
++
++    s->rnd = noise_next(s->rnd);
++    mix = fm_mac_add(mix, P(NOISEV), (float)(int32_t)s->rnd * 0x1p-31f);
++    const float dry = (mix * v->vamp) * v->amp;
++    const float filtered = prepared_ladder_fold(v->lp, dry, v->folded_pole, v->kfb);
++    return fm_mac_add(dry, P(FMIX), filtered - dry);
++}
++#else
+ static __attribute__((noinline)) float voice_run_prepared(s1c *s, s1c_voice *v)
+ {
+     return voice_run_kernel(s, v, 1);
+ }
++#endif
+ 
+ static float voice_run_kr(s1c *s, s1c_voice *v)
+ {
+-    if (s->prepared_voice.active) return voice_run_prepared(s, v);
++    if (s->prepared_voice.active) {
++#if DNBOX_DIAG_LOWCUT_KERNEL
++        if (s->prepared_voice.active != 2 || v->kc <= 1 || v->fold_stage != v->stage || v->folded_pole <= 0.0f)
++            return voice_run_prepared_edge(s, v);
++#endif
++#ifdef __PI32V2__
++        extern uintptr_t s1_hot_delta;
++        typedef float (*prepared_voice_fn)(s1c *, s1c_voice *);
++        prepared_voice_fn run = (prepared_voice_fn)((uintptr_t)voice_run_prepared + s1_hot_delta);
++        return run(s, v);
++#else
++        return voice_run_prepared(s, v);
++#endif
++    }
+     return voice_run_kernel(s, v, 0);
+ }
+ #endif
+@@ -1373,6 +1469,17 @@ static inline void split_lfo_tick(const s1c *s, s1u_lfo *lfo, float l1_step, flo
+     s1u_lfo_tick(&lfo[0], l1_step, (int)P(L1I), P(L1A), lc2);
+     s1u_lfo_tick(&lfo[1], l2_step, (int)P(L2I), P(L2A), lc2);
+ }
++#if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
++static inline __attribute__((always_inline)) void copy_lfo_pair(s1u_lfo dst[2], const s1u_lfo src[2])
++{
++    for (unsigned i = 0; i < 2; ++i) {
++        dst[i].ph = src[i].ph;
++        dst[i].sm = src[i].sm;
++        dst[i].o01 = src[i].o01;
++        dst[i].o10 = src[i].o10;
++    }
++}
++#endif
+ #if !DNBOX_S1_COMMIT_TILE
+ static void split_recover(s1c *s, unsigned frames, const s1u_lfo *seed)
+ {
+@@ -1658,8 +1765,19 @@ volatile uint32_t s1c_prepared_frames;
+ int s1c_disable_prepared;
+ #endif
+ 
+-static __attribute__((noinline)) int prepare_voice(s1c *s, float c1, float c2)
++#if DNBOX_DIAG_LOWCUT_KERNEL
++static int prepared_attack_stable(const s1u_env *env, unsigned frames)
+ {
++    /* Upper bound on the increase even if the two-rounding MAC always rounds up.
++     * Threshold-near spans use the edge renderer at each original sample. */
++    return env->mode == E_DEC ||
++           (env->mode == E_ATK && env->a >= 0.0f && env->a <= 1.0f &&
++            env->y + (1.0f - env->a + 0x1p-23f) * (float)frames <= 0.9899f);
++}
++#endif
++static __attribute__((noinline)) int prepare_voice(s1c *s, float c1, float c2, unsigned frames)
++{
++    (void)frames;
+     s->prepared_voice.active = 0;
+ #ifdef X0X_HOST
+     if (s1c_disable_prepared) return 0;
+@@ -1681,6 +1799,34 @@ static __attribute__((noinline)) int prepare_voice(s1c *s, float c1, float c2)
+         s->prepared_voice.semitone[i] = sem ? exp2f(sem / 12.0f) : 1.0f;
+     }
+     s->prepared_voice.active = 1;
++#if DNBOX_DIAG_LOWCUT_KERNEL
++    if (P(FMIX) < 0.99f || s->sr != 44100.0f) return 1;
++    const float bal = clampf(P(BAL), 0.0f, 1.0f);
++    const float osc_weight[2] = {(1.0f - bal) * P(VOL1), bal * P(VOL2)};
++    s->prepared_voice.osc_offset = 0.0f;
++    for (unsigned i = 0; i < 2; ++i) {
++        const float slope = osc_weight[i] * blend[i];
++        s->prepared_voice.osc_offset -= slope;
++        s->prepared_voice.osc_gain[i] = 2.0f * slope;
++        s->prepared_voice.pulse_gain[i] = osc_weight[i] * (1.0f - blend[i]);
++    }
++    s->prepared_voice.sub_gain = 3.0f * P(SUBV);
++    for (unsigned i = 0; i < S1C_VOICES; ++i) {
++        s1c_voice *v = &s->v[i];
++        v->fold_stage = 0;
++        const int hold = v->stage == 1 && v->gate == 1.0f && v->ea.prev == 1.0f && v->ef.prev == 1.0f &&
++                         prepared_attack_stable(&v->ea, frames) && prepared_attack_stable(&v->ef, frames);
++        const int release = v->stage == 2 && v->gate == 0.0f && v->ea.prev == 0.0f && v->ef.prev == 0.0f &&
++                            v->ea.mode == E_REL && v->ef.mode == E_REL;
++        if ((!hold && !release) || v->kbal != bal) continue;
++        const float amp_target = v->ea.mode == E_ATK ? 1.0f : v->gate * P(AS);
++        const float filter_target = v->ef.mode == E_ATK ? 1.0f : v->gate * P(FS);
++        v->amp_drive = (1.0f - v->ea.a) * amp_target;
++        v->filter_drive = (1.0f - v->ef.a) * filter_target;
++        v->fold_stage = v->stage;
++    }
++    s->prepared_voice.active = 2;
++#endif
+     return 1;
+ }
+ #endif
+@@ -1695,7 +1841,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+     else for (i = 0; i < S1C_VOICES; i++) if (s->v[i].stage == 2 && s->v[i].amp < 0.01f) voice_clear(&s->v[i]);
+     float c2 = s->port_c2, c1 = 1.0f - c2;
+ #if DNBOX_DIAG_STEADY_VOICE
+-    if (prepare_voice(s, c1, c2)) s1c_prepared_frames += n;
++    if (prepare_voice(s, c1, c2, n)) s1c_prepared_frames += n;
+ #endif
+     param_dirty(s);
+ #if S1C_LIVE_DELAY
+@@ -1838,7 +1984,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+         float x;
+         float lc2 = s->lfo_c2;
+ #if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
+-        if (f<lower_end) memcpy(s->lfo,lower_lfo[f-lower_at],sizeof s->lfo);
++        if (f<lower_end) copy_lfo_pair(s->lfo, lower_lfo[f-lower_at]);
+         else
+ #endif
+         {
+@@ -1860,11 +2006,11 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+             unsigned left=work->len-(f-split_at);
+             unsigned count=left<S1C_COMMIT_N?left:S1C_COMMIT_N;
+             lower_at=f; lower_end=f+count;
+-            memcpy(lower_lfo[0],s->lfo,sizeof s->lfo);
++            copy_lfo_pair(lower_lfo[0], s->lfo);
+             for(unsigned k=0;k<count;++k) {
+                 if(k) {
+                     split_lfo_tick(s,s->lfo,l1_step,l2_step);
+-                    memcpy(lower_lfo[k],s->lfo,sizeof s->lfo);
++                    copy_lfo_pair(lower_lfo[k], s->lfo);
+                 }
+                 float term=0.0f;
+                 for(unsigned j=0;j<DNBOX_S1_SPLIT_START;++j)
+@@ -1877,7 +2023,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+                 }
+ #endif
+             }
+-            memcpy(s->lfo,lower_lfo[0],sizeof s->lfo);
++            copy_lfo_pair(s->lfo, lower_lfo[0]);
+         }
+         if (f < lower_end) {
+             y = lower_term[f-lower_at];
+@@ -2219,12 +2365,17 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+         float hl = buthp(s->hp_y[0], mL, P(RVHP), s->sr) * 2.0f, hr = buthp(s->hp_y[1], mR, P(RVHP), s->sr) * 2.0f;
+ #endif
+ #if !S1C_NO_RVCOMP
++#if DNBOX_DIAG_COMP_STEREO && S1C_FAST && !DNBOX_S1_ROOM_MONO_INPUT
++        s1u_comp_st(s->cmp[1], &hl, &hr, &cr, cu);
++        hl *= P(CRG); hr *= P(CRG);
++#else
+         hl = comp(s->cmp[1][0], hl, &cr) * P(CRG);
+ #if DNBOX_S1_ROOM_MONO_INPUT && S1C_FAST
+         hr = room_twin ? hl : comp(s->cmp[1][1], hr, &cr) * P(CRG);
+ #else
+         hr = comp(s->cmp[1][1], hr, &cr) * P(CRG);
+ #endif
++#endif
+ #endif
+         float wl, wr;
+ #if S1C_RVB
+@@ -2258,7 +2409,12 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+           wl += g * bq_run(&s->hr, s->zrs[0], hfr_noise(s)); wr += g * bq_run(&s->hr, s->zrs[1], hfr_noise(s)); }
+ #endif
+ #if !S1C_NO_RVCOMP
++#if DNBOX_DIAG_COMP_STEREO && S1C_FAST
++        s1u_comp_st(s->cmp[2], &wl, &wr, &cw, cu);
++        wl *= P(CWG); wr *= P(CWG);
++#else
+         wl = comp(s->cmp[2][0], wl, &cw) * P(CWG); wr = comp(s->cmp[2][1], wr, &cw) * P(CWG);
++#endif
+ #endif
+         float rm = P(RVMIX) * P(RVON) * lfo10(s, P(LRVMIX));
+         L = fm_mac_add((1.0f - rm) * mL, rm, wl) * 2.0f * P(MVOL);
+@@ -2269,7 +2425,12 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+         s->send_rev = P(RVMIX) * P(RVON) * lfo10(s, P(LRVMIX));
+         L *= 2.0f * P(MVOL); R *= 2.0f * P(MVOL);
+ #endif
++#if DNBOX_DIAG_COMP_STEREO && S1C_FAST
++        s1u_comp_st(s->cmp[0], &L, &R, &cm, cu);
++        L *= P(CMG); R *= P(CMG);
++#else
+         L = comp(s->cmp[0][0], L, &cm) * P(CMG); R = comp(s->cmp[0][1], R, &cm) * P(CMG);
++#endif
+         /* widen: the right channel through three allpasses, crossfaded */
+ #if WAP_L0
+         R = s1u_widen_run(&s->wid, R, P(WIDEN));
+diff --git a/firmware/src/dsp/s1c/s1c.h b/firmware/src/dsp/s1c/s1c.h
+index 427875e7..c7bd9a55 100644
+--- a/firmware/src/dsp/s1c/s1c.h
++++ b/firmware/src/dsp/s1c/s1c.h
+@@ -111,6 +111,10 @@ typedef struct {
+     int32_t kc;                         /* control-rate countdown */
+     float osc_dt[2], kff, kidx, kbal, kkey, kA, kfb, ka1, ka4, ka5;
+     uint32_t osc_step[2], sub_step, fm_step;
++#if DNBOX_DIAG_LOWCUT_KERNEL
++    float folded_pole, amp_drive, filter_drive;
++    int fold_stage;
++#endif
+ #endif
+ } s1c_voice;
+ #ifndef S1C_EXT
+@@ -151,7 +155,13 @@ typedef struct {
+ #endif
+     uint32_t rnd;
+ #if DNBOX_DIAG_STEADY_VOICE
+-    struct { float blend[2], semitone[2]; uint8_t active; } prepared_voice;
++    struct {
++        float blend[2], semitone[2];
++#if DNBOX_DIAG_LOWCUT_KERNEL
++        float osc_gain[2], osc_offset, pulse_gain[2], sub_gain;
++#endif
++        uint8_t active;
++    } prepared_voice;
+ #endif
+     /* fx */
+     s1u_crush crush; s1u_phaser ph; float pan_ph;
+diff --git a/firmware/src/dsp/s1c/s1u.c b/firmware/src/dsp/s1c/s1u.c
+index 4997fa34..8fa14ed1 100644
+--- a/firmware/src/dsp/s1c/s1u.c
++++ b/firmware/src/dsp/s1c/s1u.c
+@@ -149,26 +149,67 @@ void s1u_comp_coef(s1u_cc *k, float ratio, float thr, float atk, float rel, floa
+ #endif
+ #endif
+ }
+-float s1u_comp(float *st, float x, const s1u_cc *k, int upd)
++static inline void comp_detector(float *st, float x, const s1u_cc *k)
+ {
+     float ax = fabsf(x), a = st[0] > ax ? k->s4 : k->s3;
+     st[0] = fm_mac_add(st[0] * a, 1.0f - a, ax);
+-    if (upd) {
++}
++
++#if DNBOX_DIAG_COMP_STEREO && defined(X0X_HOST)
++unsigned s1u_comp_unity_count;
++#endif
++static inline void comp_refresh(float *st, const s1u_cc *k)
++{
+ #if DNBOX_DIAG_COMP_DB_BOUND
+ #ifdef X0X_HOST
+-        if (st[0] > 0.0f && st[0] <= k->below) ++s1u_comp_bound_count;
++    if (st[0] > 0.0f && st[0] <= k->below) ++s1u_comp_bound_count;
+ #endif
+-        float over = st[0] > k->below ? 6.02059991f * log2f(st[0]) - k->thr : 0.0f;
++    float over = st[0] > k->below ? 6.02059991f * log2f(st[0]) - k->thr : 0.0f;
+ #else
+-        float over = st[0] > 0.0f ? 6.02059991f * log2f(st[0]) - k->thr : 0.0f;
++    float over = st[0] > 0.0f ? 6.02059991f * log2f(st[0]) - k->thr : 0.0f;
+ #endif
+-        st[2] = over > 0.0f ? over : 0.0f;
+-        st[3] = st[1] != 0.0f ? exp2f(0.166096405f * st[1]) : 1.0f;
++    st[2] = over > 0.0f ? over : 0.0f;
++#if DNBOX_DIAG_COMP_STEREO && defined(S1C_FASTMATH)
++    /* The largest change in the final Horner addition is below the
++     * halfway point to the preceding float, including negative inputs. */
++    if (fabsf(st[1]) <= 0x1p-23f) {
++#ifdef X0X_HOST
++        if (st[1] != 0.0f) ++s1u_comp_unity_count;
++#endif
++        st[3] = 1.0f;
++        return;
+     }
++#endif
++    st[3] = st[1] != 0.0f ? exp2f(0.166096405f * st[1]) : 1.0f;
++}
++
++static inline float comp_advance(float *st, float x, const s1u_cc *k)
++{
+     st[1] = fm_mac_add(k->s1 * st[1], k->s2, st[2]);
+     return x * st[3];
+ }
+ 
++float s1u_comp(float *st, float x, const s1u_cc *k, int upd)
++{
++    comp_detector(st, x, k);
++    if (upd) comp_refresh(st, k);
++    return comp_advance(st, x, k);
++}
++
++#if DNBOX_DIAG_COMP_STEREO
++void s1u_comp_st(float st[2][4], float *l, float *r, const s1u_cc *k, int upd)
++{
++    comp_detector(st[0], *l, k);
++    comp_detector(st[1], *r, k);
++    if (upd) {
++        comp_refresh(st[0], k);
++        comp_refresh(st[1], k);
++    }
++    *l = comp_advance(st[0], *l, k);
++    *r = comp_advance(st[1], *r, k);
++}
++#endif
++
+ /* ---- phaser ---- */
+ static float phaser_ch(float r[4][3], float *fb, float in, float lfo, float width, float fbk, float sr)
+ {
+diff --git a/firmware/src/dsp/s1c/s1u.h b/firmware/src/dsp/s1c/s1u.h
+index 3019f2b7..7cc1934b 100644
+--- a/firmware/src/dsp/s1c/s1u.h
++++ b/firmware/src/dsp/s1c/s1u.h
+@@ -62,6 +62,9 @@ typedef struct {
+ } s1u_cc;
+ void s1u_comp_coef(s1u_cc *k, float ratio, float thr_db, float atk_s, float rel_s, float sr);
+ float s1u_comp(float *st /* [4] */, float x, const s1u_cc *k, int upd);
++#if DNBOX_DIAG_COMP_STEREO
++void s1u_comp_st(float st[2][4], float *l, float *r, const s1u_cc *k, int upd);
++#endif
+ 
+ /* ---- phaser: four notch allpasses with feedback, notch sweep 100..800 Hz, stereo LFO (sin/cos) ---- */
+ typedef struct { float ph, rec[2][4][3], out[2]; } s1u_phaser;
+diff --git a/tools/build.py b/tools/build.py
+index ffdde570..ac7efeb8 100644
+--- a/tools/build.py
++++ b/tools/build.py
+@@ -841,7 +841,7 @@ def check(img, syms, dis, rt):
+     def sym(name):
+         mm = re.search(r"^([0-9a-f]+) .*\s" + name + r"$", syms, re.M)
+         return int(mm.group(1), 16) if mm else 0
+-    bss = sym("_bss_end") - 0x01C08000
++    bss = sym("_bss_end") - sym("_data_start")
+     # Pool margin means free bytes AFTER the existing 8 KiB safety reserve.
+     # Missing/duplicate/reversed/out-of-region linker symbols cannot prove fit.
+     pool_symbols = []
+@@ -852,11 +852,11 @@ def check(img, syms, dis, rt):
+             return errors, notes
+         pool_symbols.append(int(matches[0], 16))
+     pool_start, pool_end = pool_symbols
+-    if pool_start != 0x01C20000 or not pool_start <= pool_end <= 0x01C74000:
++    if not 0x01C20000 <= pool_start <= pool_end <= 0x01C74000:
+         errors.append(f"invalid pool bounds: {pool_start:#x}..{pool_end:#x}")
+         return errors, notes
+-    pool = pool_end - pool_start
+-    notes.append(f"image {len(img)} B; RAM .data+.bss {bss} B of 98304; pool {pool} B of {0x54000}")
++    pool = pool_end - 0x01C20000
++    notes.append(f"image {len(img)} B; RAM .data+.bss {bss} B of 98304; pool {pool_end - pool_start} B of {0x01C74000 - pool_start}")
+     print(f"XIP free: {APP_CODE_MAX - len(img)} B")
+     print(f"pool raw free: {0x54000 - pool} B")
+     print("pool reserve: 8192 B")
+diff --git a/tools/engine_memory_report.py b/tools/engine_memory_report.py
+index 21c42444..ccfd5242 100644
+--- a/tools/engine_memory_report.py
++++ b/tools/engine_memory_report.py
+@@ -7,7 +7,7 @@
+ Reads the ELF symbol table (JieLi nm, `nm -S`) and attributes every sized symbol to an
+ engine by its name, and to a memory area by its address:
+   flash  XIP app code area  [APP_XIP, APP_XIP + APP_CODE_MAX)
+-  ram    ordinary RAM       .data + .bss, [0x01C08000, 0x01C20000)
++  ram    ordinary RAM       .data + .bss, [_data_start, _pool_start)
+   pool   the pool           [_pool_start, _pool_end)
+   xdata  SMK XDATA region   [XDATA_XIP, XDATA_XIP + XDATA_SIZE): flash 0xAD000, font bitmaps outside the app
+   other  core-1 stack, xpool, noinit, BLE RAM, RAM code
+@@ -29,9 +29,9 @@ from pathlib import Path
+ 
+ APP_XIP = 0x02000120
+ APP_CODE_MAX = 0x86EE0           # tools/fm1pkg_make.py APP_CODE_MAX (FL_BLE_LO - 0x4120)
+-RAM_LO, RAM_HI = 0x01C08000, 0x01C20000
++RAM_LO = 0x01C08000
+ RAM_SIZE = 98304                 # tools/build.py check(): ".data+.bss ... of 98304"
+-POOL_SIZE = 0x54000              # tools/build.py: pool raw free = 0x54000 - pool
++POOL_HI = 0x01C74000             # app.ld: the pool ends at Core 1's stacks
+ POOL_RESERVE = 8192
+ XDATA_XIP, XDATA_SIZE = 0x020A9000, 0x2000   # fm1_flash_map.h FL_XDATA_LO 0xAD000 via FM1_XIP; app.ld XDATA
+ XIP_MIN = int(os.environ.get("XIP_MIN", "0"))
+@@ -72,12 +72,12 @@ def parse_nm(text):
+     return syms, marks
+ 
+ 
+-def area_of(addr, pool_lo, pool_hi):
++def area_of(addr, ram_lo, pool_lo, pool_hi):
+     if APP_XIP <= addr < APP_XIP + APP_CODE_MAX:
+         return "flash"
+     if XDATA_XIP <= addr < XDATA_XIP + XDATA_SIZE:
+         return "xdata"
+-    if RAM_LO <= addr < RAM_HI:
++    if ram_lo <= addr < pool_lo:
+         return "ram"
+     if pool_lo <= addr < pool_hi:
+         return "pool"
+@@ -88,6 +88,7 @@ def report(syms, marks, image_bytes=None):
+     pool_lo, pool_hi = marks.get("_pool_start"), marks.get("_pool_end")
+     if pool_lo is None or pool_hi is None:
+         raise ValueError("missing _pool_start/_pool_end")
++    ram_lo = marks.get("_data_start", RAM_LO)
+     table = {}
+     # Aliases and overlapping symbols (unions, local labels) share bytes: count each byte once,
+     # for the first symbol (lowest address, then largest) that covers it.
+@@ -98,10 +99,10 @@ def report(syms, marks, image_bytes=None):
+             continue
+         covered = hi
+         row = table.setdefault(engine_of(name), {"flash": 0, "ram": 0, "pool": 0, "other": 0, "xdata": 0})
+-        row[area_of(addr, pool_lo, pool_hi)] += hi - lo
+-    pool_used = pool_hi - pool_lo
++        row[area_of(addr, ram_lo, pool_lo, pool_hi)] += hi - lo
++    pool_used, pool_capacity = pool_hi - pool_lo, POOL_HI - pool_lo
+     bss_end = marks.get("_bss_end")
+-    ram_used = (bss_end - RAM_LO) if bss_end is not None else None
++    ram_used = (bss_end - ram_lo) if bss_end is not None else None
+     if image_bytes is None:
+         image_bytes = sum(r["flash"] for r in table.values())
+     xs, xe = marks.get("_xdata_start"), marks.get("_xdata_end")
+@@ -111,7 +112,8 @@ def report(syms, marks, image_bytes=None):
+         "xdata_free": XDATA_SIZE - xdata_used,
+         "xip_free": APP_CODE_MAX - image_bytes,
+         "pool_used": pool_used,
+-        "pool_margin": POOL_SIZE - pool_used - POOL_RESERVE,
++        "pool_capacity": pool_capacity,
++        "pool_margin": pool_capacity - pool_used - POOL_RESERVE,
+         "ram_used": ram_used,
+         "ram_free": (RAM_SIZE - ram_used) if ram_used is not None else None,
+     }
+@@ -126,7 +128,7 @@ def render(model, table, totals):
+         if r:
+             out.append(f"  {n:<18}{r['flash']:>9}{r['ram']:>9}{r['pool']:>9}{r['other']:>9}")
+     out.append(f"XIP free: {totals['xip_free']} B (min {XIP_MIN})")
+-    out.append(f"pool margin: {totals['pool_margin']} B (min {POOL_MIN}; pool {totals['pool_used']} of {POOL_SIZE}, reserve {POOL_RESERVE})")
++    out.append(f"pool margin: {totals['pool_margin']} B (min {POOL_MIN}; pool {totals['pool_used']} of {totals['pool_capacity']}, reserve {POOL_RESERVE})")
+     if totals["ram_used"] is not None:
+         out.append(f"ordinary RAM: {totals['ram_used']} of {RAM_SIZE} B, {totals['ram_free']} B free")
+     if totals.get("xdata_used"):

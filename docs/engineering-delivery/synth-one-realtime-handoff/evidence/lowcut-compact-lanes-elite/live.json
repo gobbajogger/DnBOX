@@ -1,0 +1,116 @@
+{
+  "inputs": {
+    "model": "elite",
+    "package_sha256": "96f46e5e06e50ea25364da64b93ab003d4a78248b7a3c5c6864c50e81d88cd3f",
+    "emulator_package_sha256": "d1d21f023e02a8a5a61e18d451476dc49633f6532f94619e4c32e442bcf93398",
+    "controller_template_sha256": "f5f025e9a7d5984760f4dcef38a2b15986f8d7859282f231357fc0e2fbfdf99d",
+    "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+    "elf_sha256": "f60b29f884accf773193e597074fb4bd151642d6020a078bd9559da51266f5d7",
+    "fdata_sha256": "867381277802511def492ff43db13cc3b59510bc32bc409a49329bda531b7b44",
+    "preset_a": 518,
+    "preset_b": 0,
+    "arp_a": true,
+    "s1_owner": "a",
+    "project_sha256": "00d6bccb723436d10a7fe50e0d6bd00442f3b02e1b079801fd75527575aa50ae",
+    "sample_frames": 88200,
+    "sample_rate": 44100,
+    "sample_sha256": "2168966f2a74152e7cc8342c2159eb17f05bef420ea4cfde7e357cbb905a7484",
+    "seed_sha256": "c071ef7ab5c2854411343b0d3d6c2ae232b81f17944f72f10ae558776d110a76"
+  },
+  "emulator_sha256": "fe51223ea2d451e3f2cb0e2f96a202285910712d5ff6e223f415cfbdfdcde7b2",
+  "strict_clock_mhz": 360,
+  "target_peak_us": 10809,
+  "dma_witness": true,
+  "diagnostic_full_tail": true,
+  "results": [
+    {
+      "bass_kinds": [
+        2,
+        0
+      ],
+      "runtime_status": [
+        1,
+        1
+      ],
+      "peak_meter_909_808_A_B_BREAK": [
+        28672,
+        27210,
+        28672,
+        4572,
+        28672
+      ],
+      "triggered_rows_909_808": [
+        11,
+        11
+      ],
+      "last_playhead_steps": [
+        13,
+        13,
+        13,
+        20,
+        13
+      ],
+      "user_zones": [
+        0,
+        1,
+        0
+      ],
+      "loop_count": 1,
+      "first_catalog_slot_zone": [
+        1,
+        0
+      ],
+      "sample_rate": 44100,
+      "stereo_frames": 315392,
+      "first_half_second_nonzero_words": 0,
+      "last_half_second_nonzero_words": 44097,
+      "peak_pcm16": 13153,
+      "pcm_sha256": "504dad394b69004071663e8e02371af96009cdc3ae84bab586ec444064ae8bf9",
+      "observed_halves": 488,
+      "peak_callback_us": 16414,
+      "raw_late": 127,
+      "audio_xruns": 127,
+      "physical_dac_halves": 616,
+      "nonzero_same_bank_repeats": 126,
+      "dma_refill_verified": false,
+      "dma_traced_halves": 616,
+      "dma_scored_halves": 614,
+      "dma_incomplete_refills": 253,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 126,
+      "dma_failed_edge_count": 253,
+      "dma_first_failed_edge": 354,
+      "dma_trace_sha256": "22964db952c978ff5e45d68120db38d60106aa674e83ffacb1b3512c7cfaafe0",
+      "guard_activations": null,
+      "drum808_quiet": null,
+      "tail_evidence": "fixed_diagnostic",
+      "full_drum_tails": true,
+      "live_arp_held": 6,
+      "live_arp_has_fired": true,
+      "live_arp_active_notes": 6,
+      "actuated_live_arp": true,
+      "offset_ms": 0,
+      "physical_events": 922,
+      "synthone_pack_program": 517,
+      "arp_on": 1,
+      "room_on": 1.0,
+      "room_mix": 0.5,
+      "delay_on": 1.0,
+      "delay_mix": 0.36250001192092896,
+      "delay_pool_bytes": 2152,
+      "held_synthone_roots": [
+        51,
+        55,
+        58,
+        62,
+        65,
+        68
+      ],
+      "seed_intact": true,
+      "scene_sha256": "d08718b1521119b252b5cca0c5e1db6981ea25a5a0b31b6ead60dceccb3f6271",
+      "load_verified": true,
+      "timing_pass": false,
+      "pass": false
+    }
+  ]
+}
