@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "chicago_mp4.h"
 #include "binary32_classify.h"
+#include "../../firmware/hal/fm_mac.h"
 #include <math.h>
 #include "binary32_math.h"
 #include <string.h>
@@ -63,7 +64,7 @@ int original_chicago_mp4_sample(original_chicago_mp4 *s,float input,float *out){
 static inline float ck_clamp(float x,float lo,float hi){return x<lo?lo:x>hi?hi:x;}
 static inline float ck_saw(float p,float correction){return p-ck_clamp((p*correction)*128.0f,-1,1);}
 static inline float ck_wave(unsigned shape,float p,float width,float correction,float triangle){
- if(shape==0){float t=2.0f*(.5f-original_binary32_abs(p));float t2=t*t,t3=t*t2;return t+triangle*t3;}
+ if(shape==0){float t=2.0f*(.5f-original_binary32_abs(p));float t2=t*t,t3=t*t2;return fm_mac_add(t,triangle,t3);}
  float value=ck_saw(p,correction);
  if(shape>=2){float q=p+(width+width);if(q>1)q=q-2;value=value-ck_saw(q,correction);}
  return value;
@@ -90,17 +91,18 @@ static inline __attribute__((always_inline)) int ck_step(const original_prepared
   if((int32_t)phase[i]>(int32_t)old)phase[i+1]=0x7fffffffu;
   w[i+1]=gain[i+1]!=0.0f?ck_wave(c->shape[i+1],ck_phase(phase[i+1]),c->width[i+1],p->correction[i+1],p->triangle[i+1]):0.0f;
  }
- float mix=gain[0]!=0.0f?w[0]*(gain[0]*.5f):0.0f;for(unsigned i=1;i<4;i++)if(gain[i]!=0.0f)mix=mix+w[i]*(gain[i]*.5f);
+ float mix=gain[0]!=0.0f?w[0]*(gain[0]*.5f):0.0f;for(unsigned i=1;i<4;i++)if(gain[i]!=0.0f)mix=fm_mac_add(mix,w[i],gain[i]*.5f);
  for(unsigned i=0;i<4;i++)(void)ck_xadvance(&og[i]);
  float ng=ck_xadvance(ngr);uint32_t ns=*nsp;unsigned choose=(ns&0x40000000u)==0;*nsp=(ns+ns)^(choose?8393u:0);
  float input=ng*(choose?.5f:-.5f)+mix;input=vco_gain*input;
  if(!original_binary32_isfinite(input))return 0;
  original_ramp a2=*ra,e2=*re,r2=*rr;
  float A=advance(&a2),E=advance(&e2),R=advance(&r2);
- float tmp=H[3]+E*H[4],d=H[4]-E*tmp;
+ float tmp=fm_mac_add(H[3],E,H[4]),d=fm_mac_sub(H[4],E,tmp);
  if(!original_binary32_isfinite(d))return 0;
  float u=original_binary32_abs(d)>=1?0:1-original_binary32_abs(d);float u2=u*u,u4=u2*u2,u5=u*u4;float v5=1-u5;float nonlinear=d>=0?v5:-v5;
- float v=input-R*nonlinear,z1=v+A*(H[0]-v),z2=z1+A*(H[1]-z1),z3=z2+A*(H[2]-z2),z4=z3+A*(H[3]-z3);
+ float v=fm_mac_sub(input,R,nonlinear),z1=fm_mac_add(v,A,H[0]-v),z2=fm_mac_add(z1,A,H[1]-z1);
+ float z3=fm_mac_add(z2,A,H[2]-z2),z4=fm_mac_add(z3,A,H[3]-z3);
  if(!original_binary32_isfinite(z1)||!original_binary32_isfinite(z2)||!original_binary32_isfinite(z3)||!original_binary32_isfinite(z4)||!original_binary32_isfinite(tmp))return 0;
  *ra=a2;*re=e2;*rr=r2;H[0]=z1;H[1]=z2;H[2]=z3;H[3]=z4;H[4]=tmp;
  float l=ck_xadvance(&st[0]),r=ck_xadvance(&st[1]);
@@ -124,14 +126,15 @@ static inline __attribute__((always_inline)) int ck_step_hold(const original_pre
   if((int32_t)phase[i]>(int32_t)old)phase[i+1]=0x7fffffffu;
   w[i+1]=gain[i+1]!=0.0f?ck_wave(c->shape[i+1],ck_phase(phase[i+1]),c->width[i+1],p->correction[i+1],p->triangle[i+1]):0.0f;
  }
- float mix=gain[0]!=0.0f?w[0]*(gain[0]*.5f):0.0f;for(unsigned i=1;i<4;i++)if(gain[i]!=0.0f)mix=mix+w[i]*(gain[i]*.5f);
+ float mix=gain[0]!=0.0f?w[0]*(gain[0]*.5f):0.0f;for(unsigned i=1;i<4;i++)if(gain[i]!=0.0f)mix=fm_mac_add(mix,w[i],gain[i]*.5f);
  unsigned choose=(*nsp&0x40000000u)==0;*nsp=(*nsp+*nsp)^(choose?8393u:0);
  float input=ng*(choose?.5f:-.5f)+mix;input=vco_gain*input;
  if(!original_binary32_isfinite(input))return 0;
- float tmp=H[3]+E*H[4],d=H[4]-E*tmp;
+ float tmp=fm_mac_add(H[3],E,H[4]),d=fm_mac_sub(H[4],E,tmp);
  if(!original_binary32_isfinite(d))return 0;
  float u=original_binary32_abs(d)>=1?0:1-original_binary32_abs(d);float u2=u*u,u4=u2*u2,u5=u*u4;float v5=1-u5;float nonlinear=d>=0?v5:-v5;
- float v=input-R*nonlinear,z1=v+A*(H[0]-v),z2=z1+A*(H[1]-z1),z3=z2+A*(H[2]-z2),z4=z3+A*(H[3]-z3);
+ float v=fm_mac_sub(input,R,nonlinear),z1=fm_mac_add(v,A,H[0]-v),z2=fm_mac_add(z1,A,H[1]-z1);
+ float z3=fm_mac_add(z2,A,H[2]-z2),z4=fm_mac_add(z3,A,H[3]-z3);
  if(!original_binary32_isfinite(z1)||!original_binary32_isfinite(z2)||!original_binary32_isfinite(z3)||!original_binary32_isfinite(z4)||!original_binary32_isfinite(tmp))return 0;
  H[0]=z1;H[1]=z2;H[2]=z3;H[3]=z4;H[4]=tmp;
  *lo=original_math_bits(z4*sl);*ro=original_math_bits(z4*sr);return 1;

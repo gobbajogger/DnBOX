@@ -2,6 +2,7 @@
 /* Synth One shared units (see s1u.h). The control laws are the compact engine's; moving them here
  * changes no output (checked bit-exact against the inline versions on the device configuration). */
 #include "s1u.h"
+#include "../../../hal/fm_mac.h"
 #ifdef X0X_S1C
 #include "s1c_config.h"
 #endif
@@ -84,7 +85,7 @@ float s1u_sin(uint32_t ph)
     uint32_t i = ph >> 24;
     float f = (float)(ph & 0xFFFFFFu) * (1.0f / 16777216.0f);
     float a = sin_t256[i];
-    return a + f * (sin_t256[i + 1u] - a);
+    return fm_mac_add(a, f, sin_t256[i + 1u] - a);
 }
 
 /* ---- LFO ---- */
@@ -94,8 +95,9 @@ void s1u_lfo_tick(s1u_lfo *l, float step, int shape, float amount, float c2)
     float ph = l->ph;
     float x = shape == 0 ? s1u_sin((uint32_t)(ph * 4294967296.0f)) :
               shape == 1 ? (ph > 0.5f ? 1.0f : -1.0f) : shape == 2 ? (ph - 0.5f) * 2.0f : (0.5f - ph) * 2.0f;
-    l->sm = (1.0f - c2) * x + c2 * l->sm;
-    l->o01 = 0.5f * (1.0f + l->sm) * amount; l->o10 = 1.0f - 0.5f * (1.0f - l->sm) * amount;
+    l->sm = fm_mac_add((1.0f - c2) * x, c2, l->sm);
+    l->o01 = 0.5f * (1.0f + l->sm) * amount;
+    l->o10 = fm_mac_sub(1.0f, 0.5f * (1.0f - l->sm), amount);
 }
 
 /* ---- filters ---- */
@@ -107,23 +109,24 @@ float s1u_ladder(float *h, float in, float A, float fb)
 {
     /* Keep the first oversample in locals until the second has consumed it. */
     float feedback = fb * 0.5f;
-    float previous = h[3], u = in - feedback * (previous + h[4]);
-    float a = u + A * (h[0] - u);
-    float b = a + A * (h[1] - a);
-    float c = b + A * (h[2] - b);
-    float d = c + A * (previous - c);
-    u = in - feedback * (d + previous);
-    float a2 = u + A * (a - u);
-    float b2 = a2 + A * (b - a2);
-    float c2 = b2 + A * (c - b2);
-    float d2 = c2 + A * (d - c2);
+    float previous = h[3], u = fm_mac_sub(in, feedback, previous + h[4]);
+    float a = fm_mac_add(u, A, h[0] - u);
+    float b = fm_mac_add(a, A, h[1] - a);
+    float c = fm_mac_add(b, A, h[2] - b);
+    float d = fm_mac_add(c, A, previous - c);
+    u = fm_mac_sub(in, feedback, d + previous);
+    float a2 = fm_mac_add(u, A, a - u);
+    float b2 = fm_mac_add(a2, A, b - a2);
+    float c2 = fm_mac_add(b2, A, c - b2);
+    float d2 = fm_mac_add(c2, A, d - c2);
     h[0] = a2; h[1] = b2; h[2] = c2; h[3] = d2;
     h[4] = d;
     return 0.5f * ((0.0f + d) + d2);
 }
 float s1u_hp2(float *z, float x, float a1, float a4, float a5)
 {
-    float t = x - a4 * z[0] - a5 * z[1], o = (t - 2.0f * z[0] + z[1]) * a1;
+    float t = fm_mac_sub(fm_mac_sub(x, a4, z[0]), a5, z[1]);
+    float o = (fm_mac_sub(t, 2.0f, z[0]) + z[1]) * a1;
     z[1] = z[0]; z[0] = t;
     return o;
 }
@@ -138,13 +141,13 @@ void s1u_comp_coef(s1u_cc *k, float ratio, float thr, float atk, float rel, floa
 float s1u_comp(float *st, float x, const s1u_cc *k, int upd)
 {
     float ax = fabsf(x), a = st[0] > ax ? k->s4 : k->s3;
-    st[0] = st[0] * a + (1.0f - a) * ax;
+    st[0] = fm_mac_add(st[0] * a, 1.0f - a, ax);
     if (upd) {
         float over = st[0] > 0.0f ? 6.02059991f * log2f(st[0]) - k->thr : 0.0f;
         st[2] = over > 0.0f ? over : 0.0f;
         st[3] = st[1] != 0.0f ? exp2f(0.166096405f * st[1]) : 1.0f;
     }
-    st[1] = k->s1 * st[1] + k->s2 * st[2];
+    st[1] = fm_mac_add(k->s1 * st[1], k->s2, st[2]);
     return x * st[3];
 }
 
@@ -220,11 +223,11 @@ float s1u_widen_run(s1u_widen *wd, float r, float amount)
 {
     float d0 = r; uint16_t *wb = wd->buf;
     for (int q = 0; q < 3; q++) {            /* Schroeder allpass, g = WAP_G */
-        int w = wd->w[q]; float d = s1u_h16_get(wb[w]), v = d0 + WAP_G * d;
-        wb[w] = s1u_h16_put(v); d0 = d - WAP_G * v;
+        int w = wd->w[q]; float d = s1u_h16_get(wb[w]), v = fm_mac_add(d0, WAP_G, d);
+        wb[w] = s1u_h16_put(v); d0 = fm_mac_sub(d, WAP_G, v);
         wd->w[q] = w + 1 == wd->len[q] ? 0 : w + 1; wb += wd->len[q];
     }
-    return r + amount * (d0 - r);
+    return fm_mac_add(r, amount, d0 - r);
 }
 
 /* ---- reverb ---- */
@@ -316,7 +319,7 @@ void s1u_rvb_run(s1u_rvb *r, float fb, float il, float ir, float *ol, float *or_
         float v = ((c3 * fr + c2) * fr + c1) * fr + a1;
 #endif
         v *= r->g[n];
-        r->lp[n] = v + r->d[n] * (r->lp[n] - v);
+        r->lp[n] = fm_mac_add(v, r->d[n], r->lp[n] - v);
         y[n] = r->lp[n];
     }
     /* Householder-style orthogonal mix (H4 / 2) back into the lines */
