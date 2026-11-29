@@ -41,6 +41,11 @@ static void render(unsigned frames)
     while (frames) { unsigned n = fine ? 1 : frames > 256 ? 256 : frames; engine_render(buf, n); arp_t_frame += n; frames -= n; }
 }
 static void block(void) { render(256); }
+static void usb_note(unsigned part, unsigned key, unsigned velocity)
+{
+    unsigned status = (velocity ? 0x90u : 0x80u) | seq.ch[TRK_BASS0 + part];
+    host_midi_put((status >> 4) | (status << 8) | (key << 16) | (velocity << 24));
+}
 static void select_bank(unsigned part, unsigned bank, unsigned preset)
 {
     CHECK(engine_bass_select_preset(part, bank, preset, &proj.sound) == 0);
@@ -91,9 +96,20 @@ static void s1_arp(void)
     CHECK(!s.on && s.mode == ARP_UP && s.range == 1 && s.speed == ARP_SPEED_1_16 && s.length == 16 &&
           s.interval == 12 && s.gate == 100 && !s.note_locked);
     engine_arp_steps st; CHECK(engine_arp_steps_read(v, &st) && st.on_mask == 0xFFFF && !st.oct_mask);
-    /* OFF: held keys play directly. */
+    /* A physical key keeps its current owner until the key is released. */
+    unsigned pressed = nev;
+    engine_bass_on(v, 48, 0, 0); block();
+    CHECK(nev == pressed + 1 && ev[pressed].key == 48 && ev[pressed].vel);
+    uint32_t held_revision = settings(v).revision;
+    set(v, ARP_F_ON, 1);
+    CHECK(nev == pressed + 1 && settings(v).revision == held_revision);
+    engine_bass_off(v); block();
+    CHECK(nev == pressed + 2 && ev[pressed + 1].key == 48 && !ev[pressed + 1].vel);
+    CHECK(settings(v).on && settings(v).revision == held_revision + 1);
+    set(v, ARP_F_ON, 0);
+    /* OFF: held MIDI notes play directly. */
     unsigned from = nev;
-    engine_bass_on(v, 48, 0, 0); engine_bass_on(v, 52, 0, 0); block();
+    usb_note(v, 48, 100); usb_note(v, 52, 100); block();
     int got[64]; unsigned n = ons(from, got, NULL, 64);
     CHECK(n == 2 && got[0] == 48 && got[1] == 52);
     /* ON while held: direct notes end, the arp takes over from step 0. */
@@ -129,7 +145,7 @@ static void s1_arp(void)
     n = ons(from, got, NULL, 64);
     CHECK(n == 2 && got[0] == 48 && got[1] == 52);
     CHECK(!engine_arp_view(v, &step, &age));
-    engine_bass_off(v); render(512);
+    usb_note(v, 48, 0); usb_note(v, 52, 0); render(512);
     /* Modes, range and interval. */
     set(v, ARP_F_ON, 1);
     CHECK(!engine_arp_view(v, &step, &age));            /* on, but no keys held */
@@ -516,7 +532,7 @@ static void clock_sync(void)
     CHECK(lo >= (int64_t)(newlen / 256u) && hi <= (int64_t)(newlen / 256u) + 1);
     printf("synth-arp: tempo 120 -> 150 mid-run: steps %lld..%lld frames (grid %.2f), no double/drop\n", (long long)lo, (long long)hi, newlen / 256.0);
     seq_stop(&seq); render(4096);
-    engine_bass_on(v, 48, 0, 0); render(500);
+    usb_note(v, 48, 100); render(500);
     /* SEQ follows the bar: start restarts at step 1 of the pattern. */
     set(v, ARP_F_MODE, ARP_SEQ); set(v, ARP_F_LENGTH, 4);
     for (unsigned i = 0; i < 4; ++i) { step_set(v, i, ARP_S_ON, 1); step_set(v, i, ARP_S_OCT, 0); step_set(v, i, ARP_S_OFFSET, (int)i); }
@@ -537,6 +553,7 @@ static void clock_sync(void)
         engine_bass_on(v, 48, 0, 0); render(300);
     }
     puts("synth-arp: SEQ pattern restarts on the bar at transport start (x2), steps on the grid PASS");
+    usb_note(v, 48, 0);
     engine_bass_off(v); render(4096);
     set(v, ARP_F_ON, 0); set(v, ARP_F_GATE, 100);
     fine = 1;
