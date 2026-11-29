@@ -1332,6 +1332,137 @@ static void split_upper(uint32_t unused)
 #endif
 }
 #endif
+#if DNBOX_S1_SILENT_ADVANCE && DNBOX_S1_SKIP_FIXED && S1C_FAST && S1C_CSM && S1C_NO_SEQ && \
+    S1C_LIVE_DELAY && S1C_RVB_NOMOD && S1C_RVB_DEC == 2 && S1C_DLN == 5 && S1C_DLMONO && \
+    WAP_L0 && !S1C_NO_RVCOMP && !defined(S1C_DLCOMP)
+#define S1C_SILENT_ADVANCE 1
+unsigned dnbox_s1_silent_frames;
+
+static int zero_bytes(const void *ptr, unsigned len)
+{
+    const uint8_t *p = ptr;
+    while (len && ((uintptr_t)p & 3u)) {
+        if (*p++) return 0;
+        --len;
+    }
+    while (len >= sizeof(uint32_t)) {
+        uint32_t value;
+        __builtin_memcpy(&value, __builtin_assume_aligned(p, 4), sizeof value);
+        if (value) return 0;
+        p += sizeof value;
+        len -= sizeof value;
+    }
+    while (len) {
+        if (*p++) return 0;
+        --len;
+    }
+    return 1;
+}
+
+/* Only a blank, finite signal path may skip multiply-by-zero work. Keep
+ * signed zero and every phase visible to the regular sounding renderer. */
+static X0X_COLD __attribute__((noinline)) int silent_eligible(const s1c *s, float c1, float c2, unsigned n)
+{
+    if (!n || n > 512 || s->nheld || s->nlast || s->sr != 44100.0f ||
+        !(c1 >= 0.0f && c2 >= 0.0f && c1 + c2 == 1.0f) ||
+        P(MONO) != (float)s->mono_prev || P(FTYPE) != 0.0f ||
+        P(PHMIX) != 0.0f || s->t[PHMIX] != 0.0f || P(PANA) != 0.0f || s->t[PANA] != 0.0f ||
+        P(LRVMIX) != 0.0f || !s->dmono || s->ddec < 2 || s->dly_dirty ||
+        !s->rv.m || !s->wid.buf || s->rv.fb != s->t[RVFB]) return 0;
+    for (unsigned i = 0; i < S1C_VOICES; ++i) if (s->v[i].stage) return 0;
+    static const uint8_t units[] = {L1A, L2A, DLON, DLFB, DLMIX, RVON, RVMIX, WIDEN};
+    for (unsigned i = 0; i < sizeof units; ++i) {
+        unsigned id = units[i];
+        if (!(P(id) >= 0.0f && P(id) <= 1.0f && s->t[id] >= 0.0f && s->t[id] <= 1.0f)) return 0;
+    }
+    static const uint8_t knobs[] = {L1R, L2R, PANF, CMR, CRR, CWR, CMA, CRA, CWA,
+                                    CMREL, CRREL, CWREL, CUT, DICT, BCSR, DLT, RVHP};
+    for (unsigned i = 0; i < sizeof knobs; ++i) {
+        unsigned id = knobs[i];
+        if (!(P(id) >= 0.0f && P(id) <= 22050.0f && s->t[id] >= 0.0f && s->t[id] <= 22050.0f)) return 0;
+    }
+    if (!(P(DLT) > 0.0f && P(BCSR) > 0.0f && P(CMR) >= 1.0f && P(CRR) >= 1.0f && P(CWR) >= 1.0f &&
+          P(RVHP) <= 10000.0f && s->t[RVHP] <= 10000.0f &&
+          P(MVOL) > 0.0f && P(MVOL) < 2.0f && s->t[MVOL] > 0.0f && s->t[MVOL] < 2.0f &&
+          P(CMG) > 0.0f && P(CMG) < 16.0f && P(CRG) > 0.0f && P(CRG) < 16.0f && P(CWG) > 0.0f && P(CWG) < 16.0f &&
+          P(LTREM) >= 0.0f && P(LTREM) <= 3.0f && P(LBC) >= 0.0f && P(LBC) <= 3.0f &&
+          P(L1I) >= 0.0f && P(L1I) <= 3.0f && P(L2I) >= 0.0f && P(L2I) <= 3.0f &&
+          s->lfo_c2 >= 0.0f && s->lfo_c2 <= 1.0f &&
+          s->lfo[0].sm >= -1.0f && s->lfo[0].sm <= 1.0f && s->lfo[1].sm >= -1.0f && s->lfo[1].sm <= 1.0f)) return 0;
+    for (unsigned i = 0; i < 3; ++i)
+        if ((s1c_fb){.f = s->hpk[i]}.u << 1 >= 0xff000000u) return 0;
+    for (unsigned i = 0; i < 4; ++i)
+        if (!(s->rv.g[i] >= 0.0f && s->rv.g[i] <= 1.0f && s->rv.d[i] >= 0.0f && s->rv.d[i] <= 1.0f)) return 0;
+    if (!(s->rv.fit[0] > 0.0f && s->rv.fit[0] < 16.0f) ||
+        !zero_bytes(&s->crush.v, sizeof s->crush.v) || !zero_bytes(s->dlp, sizeof s->dlp) ||
+        !zero_bytes(s->hp_y, sizeof s->hp_y) || !zero_bytes(s->ra, 6u * sizeof(float)) ||
+        !zero_bytes(s->da, 6u * sizeof(float)) || !zero_bytes(s->rv.lp, sizeof s->rv.lp)) return 0;
+    for (unsigned i = 0; i < 3; ++i) for (unsigned c = 0; c < 2; ++c)
+        if (!zero_bytes(s->cmp[i][c], 3u * sizeof(float))) return 0;
+    for (unsigned i = 0; i < 4; i += 3) {
+        const s1c_dline *d = &s->dl[i];
+        if (!d->buf || !zero_bytes(&d->prev, sizeof d->prev) || !zero_bytes(d->buf, d->len * sizeof(uint16_t))) return 0;
+    }
+    return zero_bytes(s->rv.m, s->rv.off[4]) && zero_bytes(s->rv.st, 64u * sizeof *s->rv.st) &&
+           zero_bytes(s->wid.buf, (WAP_L0 + WAP_L1 + WAP_L2) * sizeof *s->wid.buf);
+}
+
+static X0X_COLD __attribute__((noinline)) void silent_advance(s1c *s, float *left, float *right, unsigned n,
+    float c1, float c2, float l1_step, float l2_step, const uint8_t *moving, unsigned moving_n)
+{
+    for (unsigned f = 0; f < n; ++f) {
+        for (unsigned k = 0; k < moving_n; ++k) {
+            unsigned i = moving[k];
+            s->c[i] = fm_mac_add(c1 * s->t[s1c_smid[i]], c2, s->c[i]);
+        }
+        float gh = P(GLIDE);
+        if (gh != s->glide_h) { s->glide_h = gh; s->glide_c2 = gh > 0.0f ? powf(0.5f, 1.0f / (s->sr * gh)) : 0.0f; }
+        s->monos = fm_mac_add((1.0f - s->glide_c2) * s->monof, s->glide_c2, s->monos);
+        s1u_lfo_tick(&s->lfo[0], l1_step, (int)P(L1I), P(L1A), s->lfo_c2);
+        s1u_lfo_tick(&s->lfo[1], l2_step, (int)P(L2I), P(L2A), s->lfo_c2);
+        if ((f & 7) == 0) {
+            float bsr = log2f(P(BCSR)) + 4.0f * lfo01(s, P(LBC));
+            s1u_crush_clock(&s->crush, clampf(exp2f(bsr), 2048.0f, 48000.0f), s->sr);
+            if (f + 8 >= n) {
+                float pv = clampf(log2f(P(CUT)), 10.0f, 14.4284f);
+                float pc = 1.0f + (pv - 10.0f) * (1.0f / 4.4284f) * (P(DICT) - 1.0f);
+                float x = clampf(P(CUT) * pc, 64.0f, 22050.0f) * (2.0f / s->sr);
+                s->dl_fc = ladder_a(x > 1.0f ? 1.0f : x);
+                float cc = tanf(3.14159265f * P(RVHP) / s->sr), a1 = 1.0f / (1.0f + 1.41421356f * cc + cc * cc);
+                s->hpk[0] = a1; s->hpk[1] = 2.0f * (cc * cc - 1.0f) * a1; s->hpk[2] = (1.0f - 1.41421356f * cc + cc * cc) * a1;
+            }
+        }
+        (void)s1u_crush_run(&s->crush, 0.0f);
+        s->pan_ph += P(PANF) / s->sr;
+        if (s->pan_ph >= 1.0f) s->pan_ph -= 1.0f;
+    }
+    unsigned dk = s->dk + n, dt = dk / (unsigned)s->ddec;
+    s->dk = dk - dt * s->ddec;
+    for (unsigned i = 0; i < 4; i += 3) s->dl[i].w = (s->dl[i].w + dt) % (unsigned)s->dl[i].len;
+    unsigned rk = s->rk + n, rt = rk >> 1;
+    s->rk = rk & 1u;
+    for (unsigned i = 0; i < 4; ++i) {
+        unsigned w = s->rv.w[i], len = s->rv.off[i + 1] - s->rv.off[i], remaining = rt;
+        while (remaining) {
+            unsigned span = remaining < len - w ? remaining : len - w;
+            unsigned end = w + span;
+            memset(s->rv.e + ((s->rv.off[i] + w) >> 4), 0x80, (end >> 4) - (w >> 4));
+            w = end == len ? 0 : end;
+            remaining -= span;
+        }
+        s->rv.w[i] = w;
+        s->rv.bn[i] = w & 15u;
+    }
+    for (unsigned i = 0; i < 3; ++i) {
+        s->wid.w[i] = (s->wid.w[i] + n) % (unsigned)s->wid.len[i];
+        s->cmp[i][0][3] = s->cmp[i][1][3] = 1.0f;
+    }
+    memset(left, 0, n * sizeof *left);
+    memset(right, 0, n * sizeof *right);
+    dnbox_s1_silent_frames += n;
+}
+#endif
+
 void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 {
     unsigned f, i;
@@ -1354,6 +1485,12 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
         float next = fm_mac_add(c1 * s->t[s1c_smid[i]], c2, s->c[i]);
         if (memcmp(&next, &s->c[i], sizeof next) != 0)
             moving[moving_n++] = (uint8_t)i;
+    }
+#endif
+#if S1C_SILENT_ADVANCE
+    if (silent_eligible(s, c1, c2, n)) {
+        silent_advance(s, outl, outr, n, c1, c2, l1_step, l2_step, moving, moving_n);
+        return;
     }
 #endif
     s1c_cc cm, cr, cw;   /* compressor parameters are not smoothed: coefficients once per block */
