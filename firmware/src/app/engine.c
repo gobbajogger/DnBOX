@@ -2582,14 +2582,8 @@ static uint8_t eng_break_decoded;
 static uint32_t eng_break_decode_cost;
 volatile uint32_t eng_break_early_frames;
 
-static __attribute__((noinline)) uint32_t break_decode_early(unsigned n)
+static inline __attribute__((always_inline)) uint32_t break_decode_now(unsigned n)
 {
-    if (n < 128u || eng_808_split != 2u || eng_stage >= 2u ||
-        !original_runtime_s1_early_ok(&original_bass[0]) ||
-        original_runtime_owned(&original_bass[0]) || engine_bass_preset_pending(0) ||
-        breaks_silent(&brk))
-        return 0;
-
     /* Only the private decoder and its scratch move. BREAK's effect, bus
      * sums and deferred MIDI delivery keep their original job boundaries. */
     const uint32_t started = plat_ticks24();
@@ -2601,6 +2595,30 @@ static __attribute__((noinline)) uint32_t break_decode_early(unsigned n)
     eng_break_early_frames += n;
     return plat_ticks24() - started;
 }
+
+static __attribute__((noinline)) uint32_t break_decode_early(unsigned n)
+{
+#if DNBOX_DIAG_HELD_BREAK_EARLY
+    if (eng_break_decoded)
+        return 0;
+#endif
+    if (n < 128u || eng_808_split != 2u || eng_stage >= 2u ||
+        !original_runtime_s1_early_ok(&original_bass[0]) ||
+        original_runtime_owned(&original_bass[0]) || engine_bass_preset_pending(0) ||
+        breaks_silent(&brk))
+        return 0;
+    return break_decode_now(n);
+}
+
+#if DNBOX_DIAG_HELD_BREAK_EARLY && DNBOX_DIAG_HELD_CHICAGO_FIRST && !defined(X0X_HOST)
+static __attribute__((noinline)) void break_decode_before_synth(unsigned n)
+{
+    /* Only the guarded held-note Chicago path can publish B here. Moving
+     * this work before A gives A more samples after the kits free the peer. */
+    if (n >= 128u && eng_early_b == ORIGINAL_RUNTIME_OK && eng_stage < 2u && !breaks_silent(&brk))
+        (void)break_decode_now(n);
+}
+#endif
 #endif
 #if X0X_S1C && DNBOX_DIAG_CHICAGO_EARLY_B
 volatile uint32_t eng_chicago_early_b_frames;
@@ -3143,6 +3161,9 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
         d808_body_run();
 #if X0X_S1C && DNBOX_S1_WORK_SPLIT && DNBOX_DIAG_HELD_CHICAGO_FIRST && !defined(X0X_HOST)
         held_chicago_first(n);
+#if DNBOX_DIAG_IDLE_BREAK_EARLY && DNBOX_DIAG_HELD_BREAK_EARLY
+        break_decode_before_synth(n);
+#endif
 #endif
     }
 #if X0X_DEBUG
