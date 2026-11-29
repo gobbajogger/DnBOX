@@ -1,0 +1,2 @@
+PASS d9_bus: exact native code copy 0x01c0111c (136 bytes), immutable function pointer 0x0206c0b0, digest b0d685e5808fdbd5bb43cdaa84d63922a8393bf6ddc12870e9048930fe42e5a6
+PASS d9_emit_block: exact native code copy 0x01c011a4 (238 bytes), immutable function pointer 0x0206c0b4, digest e5525eaeb01f7a0cef5d634aec92b5000f62a603cc313bf835a62d74dc23b10d

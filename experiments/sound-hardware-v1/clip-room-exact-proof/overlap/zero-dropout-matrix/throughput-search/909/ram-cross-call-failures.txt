@@ -1,3 +1,4 @@
 firmware/src/dsp/drum909.c:(.c1_text.d9+0x8e): relocation truncated to fit: R_PI32V2_LONG_JUMP_23M2 against `d9_biquad_reset'
 firmware/src/dsp/drum909.c:(.c1_text.d9+0xa2): relocation truncated to fit: R_PI32V2_LONG_JUMP_23M2 against `d9_biquad_tick'
 firmware/src/dsp/drum909.c:(.text.d9_render_clap+0x2c8): relocation truncated to fit: R_PI32V2_LONG_JUMP_23M2 against `d9_emit_block'
+firmware/src/dsp/drum909.c:(.text.d9_render_clap+0x2c8): relocation truncated to fit: R_PI32V2_LONG_JUMP_23M2 against `d9_emit_block'

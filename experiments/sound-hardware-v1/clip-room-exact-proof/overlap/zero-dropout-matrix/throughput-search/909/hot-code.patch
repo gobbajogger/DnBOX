@@ -1,6 +1,6 @@
 --- a/firmware/src/dsp/drum909.c
 +++ b/firmware/src/dsp/drum909.c
-@@ -715,6 +715,16 @@
+@@ -715,6 +715,14 @@
  /* ===================================================================== */
  /* Rendering                                                              */
  /* ===================================================================== */
@@ -8,39 +8,57 @@
 + * region, below fixed controller boundary 0x01c01800. */
 +#if defined(X0X_HOST)
 +#define D9_HOT_CODE
-+#define D9_KEEP_CALL
 +#else
 +#define D9_HOT_CODE __attribute__((section(".c1_text.d9")))
-+#define D9_KEEP_CALL __attribute__((disable_tail_calls))
 +#endif
 +
  typedef struct {
      float *dry, *rev, *dly;   /* rev / dly are 0 when the voice's send is 0 */
      float srev, sdly;
-@@ -726,7 +736,7 @@
+@@ -726,7 +734,7 @@
  /* a voice's block into the buses, after its sample loop: per sample the same products and
   * sums as one call a sample did (each bus element gets this voice's one addition, the voices
   * in the same order), the bus tests once a block instead of per sample */
 -__attribute__((noinline)) static void d9_emit_block(const d9_bus_t *b, int m)
-+D9_HOT_CODE __attribute__((noinline)) static void d9_emit_block(const d9_bus_t *b, int m)
++D9_HOT_CODE __attribute__((noinline)) static void d9_emit_block_ram(const d9_bus_t *b, int m)
  {
      const float *y = b->y;
      float *dry = b->dry;
-@@ -939,7 +949,7 @@
+@@ -752,6 +760,14 @@
+     if (b->dly) { float *dly = b->dly; const float k = b->sdly; for (int i = 0; i < m; ++i) dly[i] += y[i] * k; }
  }
  
- /* Hand clap (er99_clap909_render) */
--__attribute__((noinline)) static void d9_render_clap(d9_clap_t *v, const float *nz, const d9_bus_t *bus, int n)
-+D9_KEEP_CALL __attribute__((noinline)) static void d9_render_clap(d9_clap_t *v, const float *nz, const d9_bus_t *bus, int n)
- {
-     static const float amp[4] = { 1.22f, 1.35f, 1.68f, 1.0f };
-     const int m = n < v->mute ? n : v->mute;
-@@ -1029,7 +1039,7 @@
++/* XIP and RAM differ by more than the direct branch reach. Force the
++ * native indirect target; host does not require a veneer. */
++#ifdef X0X_HOST
++#define d9_emit_block d9_emit_block_ram
++#else
++static void (*const volatile d9_emit_block)(const d9_bus_t *, int) = d9_emit_block_ram;
++#endif
++
+ /* A filter on the shared noise that a voice stopped running (its envelope had
+  * run out) is brought back to the state 9W9's would have, by running it over
+  * the noise it missed. Both filters forget fast (the click LP's poles are at
+@@ -1029,7 +1045,7 @@
  
  static float *d9_dry_r;         /* the render in progress: its right side (0: mono) */
  static float d9_pl0[DR_NUM], d9_pr0[DR_NUM];   /* each voice's pan where this block starts */
 -__attribute__((noinline)) static void d9_bus(d9_bus_t *b, drum909_t *d, int voice, float *dry, float *rev, float *dly,
-+D9_HOT_CODE __attribute__((noinline)) static void d9_bus(d9_bus_t *b, drum909_t *d, int voice, float *dry, float *rev, float *dly,
++D9_HOT_CODE __attribute__((noinline)) static void d9_bus_ram(d9_bus_t *b, drum909_t *d, int voice, float *dry, float *rev, float *dly,
                            uint16_t audible_tracks)
  {
      b->dry = audible_tracks & (1u << voice) ? dry : 0;
+@@ -1048,6 +1064,13 @@
+     b->dly = b->sdly != 0.0f ? dly : 0;
+ }
+ 
++#ifdef X0X_HOST
++#define d9_bus d9_bus_ram
++#else
++static void (*const volatile d9_bus)(d9_bus_t *, drum909_t *, int,
++                                     float *, float *, float *, uint16_t) = d9_bus_ram;
++#endif
++
+ /* Identical noise/history transition for an active or silent span. */
+ static float *d9_noise_span(drum909_t *d, int n)
+ {
