@@ -1,49 +1,55 @@
-# Native realtime continuation: C13
+# Native realtime continuation: C21
 
 This is an unfinished, reproducible diagnostic source checkpoint from the user-selected c3f6a389 continuation. Apply the complete `candidate.patch` to e2baf84eb5eb51bf4f800fad38974c2785aa16e4. Real-time playback and installation qualification remain pending.
 
 ## Current implementation
 
-The bounded 8,192-byte UI command tape preserves the SMC raster fallback and pixel output. Its complete canvas allocation is 15,872 bytes. Recovered SRAM holds closed 808 and Chicago renderers, Synth One setup and utility leaves, and exact sine and tanh tables reconstructed at initialization. Global delay storage, authored drum tails, six voices and the full scene remain intact.
+An 8,192-byte bounded UI command tape retains the original raster fallback and pixel output. Rendering the fallback in six-row bands reduces its complete allocation to 11,072 bytes. Asynchronous DMA reads the inactive tape suffix only while it is owned by the transfer. BREAK checkpoints retain the original exact predictor and index values in separate arrays. Neither change alters project or sample formats.
 
-Private passes reduce register pressure in the 808 hats, clap and cymbal and the 909 toms. The 909 sampler keeps seven individual ordered cursor stores. Its outlined snare retains the original state publication. BREAK and 909 share the existing exact precomputed IMA transitions; exhaustive predictor/index/nibble checks cover 93,323,264 combinations, and 4,705,792 BREAK frames match the preceding renderer. No extra IMA table is allocated.
+Recovered SRAM holds closed 808 and Chicago renderers, Synth One setup and utility leaves, exact sine and tanh tables, and selected control dispatch bodies. The application retains the original global delay storage, authored drum tails, six Synth One voices, both complete kits and the full pinned scene. The shared Synth One delay-retime bank is temporary, main-core-only storage; each owner copies the resampled history back into its own arena before rendering or worker publication.
 
-Synth One retains native phase/exponent floor operations, fixed wet coefficients, control-refresh outlining and inline half-float widening. Stereo compressor update selection is shared across the three compressor points for each frame. Newly eligible held voices may enter the existing folded renderer after their original control tick. This last change is a sound approximation: all 695 factory/INIT records remained bit-exact under the existing compact test, while the edited six-note retrigger comparison measured at most 0.002914 dB level change and 0.517378 dB spectral RMS change, inside the unchanged 1/3 dB limits. Candidate serial, worker and 5,070 forced recovery cases agree.
+Private drum passes reduce register pressure without changing authoritative state-store order. The 909 engine can accumulate centered dry audio once only after proving its engine-owned disjoint outputs and exact equal stationary pan gains; ordinary API and asymmetric paths retain the original renderer. Sample decoding keeps ordered cursor publication. BREAK and 909 share the existing exact IMA transitions. No second transition table is allocated.
 
-Chicago's additional sparse route keeps the original index-2 dual-saw waveform, accumulation order, ramps and hard-sync pairs. The Drive integer shift/feedback simplification preserves wrapped arithmetic and the original signed output clamp. Compact software FMA alignment and full-reference rounding retain exact results in 3,008,000 host oracle cases. The 808 clip and expm1 polynomial changes retain their original finite-admitted Horner order and two-rounding arithmetic.
+Synth One uses bounded, dynamically validated non-control-tick dry tiles, a live folded-voice dispatch plan, packed stereo compressor results, and delay-coefficient refresh only on the original delay tick. Late admission to the existing folded renderer is a bounded sound approximation: all 695 factory/INIT records were exact in the archived compact test; edited six-note retrigger comparisons were inside the unchanged 1 dB level and 3 dB spectral limits. Candidate serial, worker and forced recovery outputs match. The KR16 and deferred Room experiments are not part of this C21 checkpoint.
 
-TIMER5 retains the original input scan and guard checks, with bounded slot arithmetic, explicit eight-word checks and an outlined deferred polling body. Prepared-block rendering, Room committed-read, static serial voice planning, the snare compiler fence, early all-dry scheduling and master multipass remain disabled.
+Chicago keeps the exact sparse oscillator routes, integer Drive shift, software FMA rounding/alignment and quiet scheduler. Sequencer, runtime and drum control roots plus Chicago's render wrapper are copied into guarded RAM. Cross-range calls load the final linked XIP symbol explicitly. The adjacent audit validates every such indirect control site with both instruction decoders and a conservative all-predecessor register-flow proof. Calls within the copied island remain relative. Unknown targets, cross-island relative transfers and absolute references into the copied island fail the audit.
+
+## Factory data packaging
+
+Set `X0X_FITTAB_RODATA=1` when building. Cold Chicago and Miami preset data now occupy the existing fixed FITTAB sector. The original 1,404-byte FTB1 prefix is unchanged; the added FTR1 header and 2,485-byte payload use 3,909 of 4,096 bytes in total. The builder checks linked payload bytes before packaging, and startup checks the expected length and checksum. A stale or missing tail enters the existing safe mode before engine startup. A raw application replacement with an old FITTAB asset is therefore insufficient; replay or installation must use the matching complete assets. No protected bootloader or calibration sectors were changed.
 
 ## Verified limits and playback
 
-| Resource | C13 Elite usage | Capacity |
+| Resource | C21 Elite usage | Capacity |
 | --- | ---: | ---: |
-| Application flash | 550,584 B | 552,672 B |
-| Ordinary RAM | 101,796 B | 102,400 B |
-| Protected DSP code | 39,176 B | 39,680 B |
-| Pool | 291,384 B | 300,224 B |
+| Application flash | 552,456 B | 552,672 B |
+| Ordinary RAM | 99,224 B | 99,840 B |
+| Protected DSP code | 46,336 B | 51,200 B |
+| Pool | 282,384 B | 291,264 B |
 
-The pool retains its 8,192-byte reserve plus 648 bytes. The replay left 1,872 of the second core's 4,352 user-stack bytes untouched. Both instruction decoders agreed on 1,201 protected control transfers. The 808 hat, 909 tom and 808 clap retained their original 23, 19 and 15 ordered owner writes. The signed relative 808 dispatch tables remain bounded and internal.
+The pool retains its 8,192-byte reserve plus 688 bytes. Stack allocations and guard locations are unchanged. Both instruction decoders agreed on 1,615 protected relative control transfers, with 94 explicit XIP target evidence records. The ordered 808 hat, 909 tom and 808 clap publications and the four bounded relative 808 dispatch tables passed their native audits.
 
-The eight-second strict 360 MHz phase-zero scene still **fails**: **13,168 microseconds maximum callback and 107 of 613 failed physical refill edges**. The physical period is 66,846,720 emulator ticks, or 11.605333 ms; the engineering target remains at most 10,809 microseconds and zero failed refills. Six live arp keys, Delay and Room, eleven triggered rows of both kits, Chicago, BREAK and complete authored tails were verified. The exact Elite ELF SHA-256 is `b3cda3b33b9cb89378c62389e425d02f8ef8b86ae1b18039da0b07a82be4354e`.
-
-Passive probes reproduced the unobserved PCM, DMA, complete RAM and NOR byte for byte. The worst IRQ began at 7,178.642954 ms and returned at 7,191.812809 ms. It included 484 attempted frames on the additional Chicago sparse path.
+The eight-second strict 360 MHz phase-zero scene still **fails**: **13,075 microseconds maximum callback and 59 of 614 failed physical refill edges**. The physical period is 66,846,720 emulator ticks, or 11.605333 ms; the engineering gate remains at most 10,809 microseconds and zero failed refills. Six live ARP keys, Delay and Room, eleven triggered rows of each kit, Chicago, BREAK and the complete authored tails were verified. The exact Elite ELF SHA-256 is `40fade8c7102cdb24232e678be49072228e80eeba1a54aabc5fcc0d11b83bf91`.
 
 | Candidate | Peak callback | Failed physical refill edges |
 | --- | ---: | ---: |
-| C10b | 13,656 us | 164/612 |
-| C11 | 13,592 us | 122/613 |
-| C12 | 13,466 us | 109/613 |
 | C13 | 13,168 us | 107/613 |
+| C16 | 13,161 us | 76/613 |
+| C18 | 13,139 us | 68/614 |
+| C19 | 12,921 us | 68/614 |
+| C20 | 13,334 us | 89/614 |
+| C21 | 13,075 us | 59/614 |
 
-Peak locations and scheduling change between candidates. These complete-scene measurements do not attribute a precise gain to each individual edit.
+C17's lower measured peak was held because a computed internal dispatcher failed the relocation audit; C18 replaced it with direct calls. C20's initial host-killed attempt is excluded. Peak phases and scheduling differ between candidates, so these measurements do not assign a precise gain to any one edit.
 
 ## Reproduce
 
-Create a clean worktree at e2baf84 and apply `candidate.patch`; do not layer this complete delta over an older diagnostic patch. Use the toolchain, SDK, controller templates and fixture setup in the parent handoff. Run `build-diagnostic.py` from the patched worktree with model `elite` or `pro`, `continuation/five-settings.json`, and this directory's `flags.txt`. The settings retain the pinned diagnostic identity and native profile name.
+1. Create a clean worktree at e2baf84 and apply `candidate.patch`. Do not layer this complete delta over an older diagnostic patch.
+2. Use the toolchain, SDK and pinned controller templates from the parent handoff. Set `X0X_FITTAB_RODATA=1` and run `build-diagnostic.py` from the candidate worktree with model `elite` or `pro`, `continuation/five-settings.json`, and this directory's `flags.txt`.
+3. Generate both probe layouts with `../build-layouts.sh CANDIDATE FLAGS OUTPUT`. The shared delay bank changed the private part size from 7,496 to 5,344 bytes; both the target and live-ARP layouts must match the compiled candidate.
+4. Run this directory's `audit-prepared.py ELF` with `JIELI_TOOLCHAIN` and `FM1_EMULATOR_DECODER` set, then `audit-808-tables.py ELF OBJDUMP` and `audit-drum-publication.py ELF OBJDUMP`.
+5. Stage into a new directory with `fixture/stage.py`. Run `fixture/replay-live-arp.py` with `--layout OUTPUT/target-layout.bin --arp-layout OUTPUT/live-arp-layout.bin --offsets 0 --dma-witness --diagnostic-full-tail`. A complete timing failure exits 1; a killed run or missing footer is invalid evidence.
 
-After linking, run `audit-prepared.py ELF`, `audit-808-tables.py ELF OBJDUMP`, and `audit-drum-publication.py ELF OBJDUMP`. Stage with `fixture/stage.py`, then run `fixture/replay-live-arp.py --offsets 0 --dma-witness --diagnostic-full-tail` using the matching target layout. A timing failure exits 1. The independent physical-clock reducer verifies cadence and complete shot coverage.
+## Remaining qualification
 
-## Remaining work
-
-Reduce the full workload further. Experiments in progress cover exact dispatch/control work, safe buffer reuse, SRAM placement and scheduling. A qualifying build still needs Pro, sustained playback, other phases and roles, the normal load guard and the remaining regression matrix. Physical endpoints were offline at handoff; no device writes were performed. This checkpoint is not an installable release or a real-time success claim.
+Further whole-scene improvement is required. A qualifying candidate still needs Pro, sustained playback, other phases and roles, normal load-guard operation and the remaining regression matrix. No device writes were performed. This is not an installable release or a real-time success claim.

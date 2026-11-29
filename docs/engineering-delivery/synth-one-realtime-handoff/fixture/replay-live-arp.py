@@ -16,6 +16,7 @@ for name in ("source", "emulator", "elf", "stage", "output"):
     parser.add_argument(name, type=lambda path: Path(path).resolve())
 parser.add_argument("--offsets", type=int, nargs="+", default=list(range(6)))
 parser.add_argument("--layout", type=Path, required=True, help="PI32 layout probe built from the matching source")
+parser.add_argument("--arp-layout", type=Path, help="matching PI32 live ARP layout; defaults to the archived layout")
 parser.add_argument("--rescore", action="store_true", help="read the artifacts of an existing run")
 parser.add_argument("--dma-witness", action="store_true", help="require independent DMA refill evidence")
 parser.add_argument("--diagnostic-full-tail", action="store_true",
@@ -131,7 +132,7 @@ for offset in args.offsets:
                tail_evidence="runtime" if runtime_tails else "fixed_diagnostic" if fixed_tails else "missing_or_shed",
                full_drum_tails=runtime_tails or fixed_tails)
     part = ram[s1_address:s1_address+part_size]
-    source_bytes, arp_nheld, arp_fired, arp_count, count_size = struct.unpack('<5I', (here / "live-arp-layout.bin").read_bytes())
+    source_bytes, arp_nheld, arp_fired, arp_count, count_size = struct.unpack('<5I', (args.arp_layout or here / "live-arp-layout.bin").read_bytes())
     assert source_bytes == part_size
     row.update(live_arp_held=part[arp_nheld], live_arp_has_fired=bool(part[arp_fired]),
                live_arp_active_notes=int.from_bytes(part[arp_count:arp_count+count_size], 'little'))

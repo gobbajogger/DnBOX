@@ -1,3 +1,17 @@
+diff --git a/experiments/original_synth/chicago_clock_span.h b/experiments/original_synth/chicago_clock_span.h
+index 43cbd15..e64a381 100644
+--- a/experiments/original_synth/chicago_clock_span.h
++++ b/experiments/original_synth/chicago_clock_span.h
+@@ -11,6 +11,9 @@
+  * supplies finite nonnegative accumulators and finite positive BPM/threshold.
+  * The literal path also handles negative accumulators left by borrowed state.
+  */
++#if DNBOX_DIAG_CHICAGO_SCHED_SRAM
++__attribute__((always_inline))
++#endif
+ static inline uint32_t original_chicago_clock_span(float *value,float bpm,float threshold,uint32_t frames){
+  float x=*value;uint32_t n=0;
+  while(n<frames){
 diff --git a/experiments/original_synth/chicago_drive.c b/experiments/original_synth/chicago_drive.c
 index f5ecd38..1061378 100644
 --- a/experiments/original_synth/chicago_drive.c
@@ -62,6 +76,20 @@ index f5ecd38..1061378 100644
  static inline int16_t settled_attenuate(int16_t sample)
  {
   /* floor(sample*32767/32768), with the wrapper's signed16 floor clamp. */
+diff --git a/experiments/original_synth/chicago_global_mg.c b/experiments/original_synth/chicago_global_mg.c
+index dce859f..1e8f9f0 100644
+--- a/experiments/original_synth/chicago_global_mg.c
++++ b/experiments/original_synth/chicago_global_mg.c
+@@ -56,6 +56,9 @@ unsigned original_chicago_global_mg_after_voices(original_chicago_global_mg *s,c
+  if(phase(&s->mg2,clock2,in->tempo_sync2,in->rate2,frames,in->sample_rate))step(context);
+  return 1;
+ }
++#if DNBOX_DIAG_CHICAGO_SCHED_SRAM
++__attribute__((section(".text.chicago_schedule_sram.mg_quiet"),noinline))
++#endif
+ uint32_t original_chicago_global_mg_quiet_frames(const original_chicago_global_mg *s,const original_chicago_global_mg_input *in){
+  if(s->counter<0||s->counter>=in->sample_rate_integer)return 0;
+  return (uint32_t)(in->sample_rate_integer-1-s->counter)/690u;
 diff --git a/experiments/original_synth/chicago_mp4.c b/experiments/original_synth/chicago_mp4.c
 index 10a5278..1d7982c 100644
 --- a/experiments/original_synth/chicago_mp4.c
@@ -196,25 +224,63 @@ index 10a5278..1d7982c 100644
 +#endif
   *left=original_math_float(l);*right=original_math_float(r);return 1;
  }
+diff --git a/experiments/original_synth/chicago_program.c b/experiments/original_synth/chicago_program.c
+index e58fd5c..559f2cb 100644
+--- a/experiments/original_synth/chicago_program.c
++++ b/experiments/original_synth/chicago_program.c
+@@ -6,7 +6,11 @@
+ #define ORIGINAL_PROGRAM_VALUES_CHICAGO 1
+ #define original_chicago_base original_chicago_base_raw
+ #endif
++#if X0X_FITTAB_RODATA && defined(ORIGINAL_PROGRAM_VALUES_CHICAGO)
++#include "fittab_chicago_program.h"
++#else
+ #include ORIGINAL_CHICAGO_PROGRAM_METADATA
++#endif
+ #ifdef ORIGINAL_PROGRAM_VALUES_CHICAGO
+ #undef original_chicago_base
+ #include "program_values_compact.h"
+diff --git a/experiments/original_synth/chicago_scheduler.c b/experiments/original_synth/chicago_scheduler.c
+index d8f9466..198d1d6 100644
+--- a/experiments/original_synth/chicago_scheduler.c
++++ b/experiments/original_synth/chicago_scheduler.c
+@@ -129,6 +129,9 @@ int original_chicago_scheduler_quiet(original_chicago_scheduler *s,chicago_arp_c
+  }
+  return 1;
+ }
++#if DNBOX_DIAG_CHICAGO_SCHED_SRAM
++__attribute__((section(".text.chicago_schedule_sram.skip"),noinline))
++#endif
+ uint32_t original_chicago_scheduler_skip(original_chicago_scheduler *s,chicago_arp_clock *c1,uint32_t frames){
+  original_chicago_allocator *a=s->allocator;chicago_arp_clock *c2=s->clock;
+  if(!frames||a->mg1_key_reset||a->mg2_key_reset)return 0;
 diff --git a/experiments/original_synth/chicago_voice.c b/experiments/original_synth/chicago_voice.c
-index 7dc7174..cf20411 100644
+index 7dc7174..7360009 100644
 --- a/experiments/original_synth/chicago_voice.c
 +++ b/experiments/original_synth/chicago_voice.c
 @@ -2,6 +2,9 @@
  #include "chicago_voice.h"
  #include "binary32_classify.h"
  #include "binary32_math.h"
-+#if DNBOX_DIAG_CHICAGO_VOICE_SRAM
++#if DNBOX_DIAG_CHICAGO_VOICE_SRAM || DNBOX_DIAG_CHICAGO_BACKEND_SRAM
 +#include "../../firmware/hal/fm_mac.h"
 +#endif
  #include <math.h>
  #include <string.h>
  #ifdef ORIGINAL_USE_SOFT_FMA
-@@ -359,7 +362,11 @@ int original_chicago_voice_span(original_voice_gain *vg,original_oscillators *ph
+@@ -356,10 +359,19 @@ int original_chicago_voice_render_frame(original_chicago_voice *s,const original
+ int original_chicago_voice_span(original_voice_gain *vg,original_oscillators *ph,const original_prepared_oscillators *p,
+  original_ramp *noise_gain,uint32_t *noise_state,float vco_gain,original_chicago_mp4 *f,uint32_t *left,uint32_t *right,uint32_t n);
+ /* n>=1 frames of render_frame with no control tick due inside. */
++#if DNBOX_DIAG_CHICAGO_BACKEND_SRAM
++__attribute__((noinline, section(".text.realtime_control_sram.chicago_voice_render_span")))
++#endif
  int original_chicago_voice_render_span(original_chicago_voice *s,const original_chicago_voice_controls *c,uint32_t *left,uint32_t *right,uint32_t n){
   if(!s||!c||!left||!right||left==right||!n||s->ready!=VOICE_READY||c->ready!=CONTROL_READY||s->awaiting_restart)return 0;
   if(!s->active){for(uint32_t i=0;i<n;i++)left[i]=right[i]=0;return 1;}
-+#if DNBOX_DIAG_CHICAGO_VOICE_SRAM
++#if DNBOX_DIAG_CHICAGO_BACKEND_SRAM && !DNBOX_DIAG_CHICAGO_VOICE_SRAM
++ return FM1_XIP_ENTRY(original_chicago_voice_span)(&s->gain,&s->pitch.oscillator,&s->prepared,&s->noise_gain,&s->noise,c->vco_gain,&s->filter,left,right,n);
++#elif DNBOX_DIAG_CHICAGO_VOICE_SRAM && !DNBOX_DIAG_CHICAGO_BACKEND_SRAM
 + return FM1_RENDER_ENTRY(original_chicago_voice_span)(&s->gain,&s->pitch.oscillator,&s->prepared,&s->noise_gain,&s->noise,c->vco_gain,&s->filter,left,right,n);
 +#else
   return original_chicago_voice_span(&s->gain,&s->pitch.oscillator,&s->prepared,&s->noise_gain,&s->noise,c->vco_gain,&s->filter,left,right,n);
@@ -304,11 +370,27 @@ index c1f9883..ec7ca83 100644
   product<<=sp;addend<<=sc;uint64_t magnitude;
   if(sign==csign)magnitude=product+addend;
   else if(product>=addend)magnitude=product-addend;
+diff --git a/experiments/original_synth/miami_program.c b/experiments/original_synth/miami_program.c
+index f007bf0..e3a32a9 100644
+--- a/experiments/original_synth/miami_program.c
++++ b/experiments/original_synth/miami_program.c
+@@ -9,7 +9,11 @@
+ #undef original_miami_base
+ #undef original_miami_factory_name
+ #define ORIGINAL_PROGRAM_VALUES_MIAMI 1
++#if X0X_FITTAB_RODATA
++#include "fittab_program_values.h"
++#else
+ #include "program_values_compact.h"
++#endif
+ #include <math.h>
+ #include <stddef.h>
+ #include <string.h>
 diff --git a/firmware/app.ld b/firmware/app.ld
-index 5827039..9d5cedc 100644
+index 5827039..8dc6e57 100644
 --- a/firmware/app.ld
 +++ b/firmware/app.ld
-@@ -23,10 +23,13 @@ MEMORY
+@@ -23,15 +23,23 @@ MEMORY
  {
      XIP    (rx)  : ORIGIN = 0x02000120, LENGTH = 0x8DFBC
      RAMTEXT (rwx): ORIGIN = 0x01C00000, LENGTH = 0x1800
@@ -318,20 +400,30 @@ index 5827039..9d5cedc 100644
 -    POOL   (rw)  : ORIGIN = 0x01C24FC0, LENGTH = 0x4f040
 +    /* The exact tanh table uses 0x1100 bytes of former guarded capacity.
 +     * The bounded 8192-byte canvas tape returns 0x780 pool bytes to code.
++     * In-place 909 sends and the tape's unused DMA suffix return 0xA00
++     * ordinary RAM bytes. Packed BREAK checkpoints and a six-row raster
++     * return another 0x1AC0 pool bytes. Sharing the transient delay
++     * migration bank returns 0x840 more, with 40 B left in the pool.
 +     * Pool reserves and both stack boundaries stay fixed. */
-+    RAMHOT (rx)  : ORIGIN = 0x01C08000, LENGTH = 0x9B00
-+    STATUS (rw)  : ORIGIN = 0x01C11B00, LENGTH = 0x40
-+    RAM    (rw)  : ORIGIN = 0x01C11B40, LENGTH = 0x19000
-+    POOL   (rw)  : ORIGIN = 0x01C2AB40, LENGTH = 0x494C0
++    RAMHOT (rx)  : ORIGIN = 0x01C08000, LENGTH = 0xC800
++    STATUS (rw)  : ORIGIN = 0x01C14800, LENGTH = 0x40
++    RAM    (rw)  : ORIGIN = 0x01C14840, LENGTH = 0x18600
++    POOL   (rw)  : ORIGIN = 0x01C2CE40, LENGTH = 0x471C0
      C1STK  (rw)  : ORIGIN = 0x01C74000, LENGTH = 0x1200
      XPOOL  (rw)  : ORIGIN = 0x01C75200, LENGTH = 0x2400
      NOINIT (rw)  : ORIGIN = 0x01C7C000, LENGTH = 0x400
-@@ -41,12 +44,16 @@ SECTIONS
+     BLERAM (rw)  : ORIGIN = 0x01C7C400, LENGTH = 0x1000
+     XDATA  (r)   : ORIGIN = 0x020A9000, LENGTH = 0x2000
++    FTCONST (r)  : ORIGIN = 0x020FA590, LENGTH = 0xA70
+ }
+ SECTIONS
+ {
+@@ -41,12 +49,18 @@ SECTIONS
          _s1_hot_load = .;
          *(.text.voice_run_prepared .text.s1u_env_step .text.s1u_ladder_a .text.fm_expf .text.fm_exp2_nf .text.fm_floorf
            .text.bank_block .text.bank_quiet_four .text.cb_run .text.cp_run .text.cy_body .text.cy_sustain
 -          .text.fm_exp2f .text.fm_log2f .text.s1u_comp_st .text.s1u_ladder .text.voice_run_prepared_edge
-+          .text.fm_exp2f .text.fm_log2f .text.s1u_comp_st .text.s1u_comp_st_refresh .text.s1u_comp_st_advance .text.s1u_ladder .text.voice_run_prepared_edge .text.voice_update_prepared_controls
++          .text.fm_exp2f .text.fm_log2f .text.s1u_comp_st .text.s1u_comp_st_refresh .text.s1u_comp_st_advance .text.s1u_comp_pair_refresh .text.s1u_comp_pair_advance .text.s1u_ladder .text.voice_run_prepared_edge .text.voice_update_prepared_controls
            .text.d9_bus .text.d9_emit_block .text.d9_env_exp .text.d9_noise_span .text.d9_render
 -          .text.d9_render_clap .text.d9_shape_other .text.d9_tanh .text.d9_tom_stick
 -          .text.d9_tom_sweep_three .text.d9_warm .text.memcpy .text.master_process_st
@@ -344,9 +436,21 @@ index 5827039..9d5cedc 100644
 +          .text.s1u_lfo_tick .text.s1u_comp .text.original_chicago_voice_span_guarded .text.voice_run_prepared_steady_edge .text.voice_run_prepared_block
 +          .text.d8_tom_body_guarded .text.d8_render_guarded)
 +        *(.text.s1_setup_sram.*)
++        *(.text.chicago_schedule_sram.*)
++        *(.text.realtime_control_sram.*)
          . = ALIGN(4);
          _s1_hot_load_end = .;
          *(.text*) *(.rodata*) . = ALIGN(4); _etext = .;
+@@ -82,5 +96,9 @@ SECTIONS
+     _guard1 = 0x01C7A000; _sstack_lo = 0x01C7A100; _sstack_top = 0x01C7C000;
+     .xdata : { _xdata_start = .; KEEP(*(.xdata.0hdr)) KEEP(*(.xdata.font)) _xdata_end = .; } > XDATA
+     ASSERT(_xdata_start == 0x020A9000, "XDATA must start at flash 0xAD000 (fm1_flash_map.h FL_XDATA_LO)")
++    /* FITTAB at 0xFE000 has the legacy fit prefix, then the extension header at +0x580. */
++    .fittab_const : { *(.fittab_const.chicago) *(.fittab_const.miami) } > FTCONST
++    ASSERT(ADDR(.fittab_const) == 0x020FA590, "FITTAB const address")
++    ASSERT(SIZEOF(.fittab_const) == 0 || SIZEOF(.fittab_const) == 2485, "FITTAB const span")
+     /DISCARD/ : { *(.comment) *(.note*) }
+ }
 diff --git a/firmware/hal/fm1_guard.h b/firmware/hal/fm1_guard.h
 index f8c49eb..4e57c49 100644
 --- a/firmware/hal/fm1_guard.h
@@ -441,10 +545,10 @@ index f8c49eb..4e57c49 100644
  static void fm1_t5w_end(uint32_t ms)
  {
 diff --git a/firmware/hal/fm_mac.h b/firmware/hal/fm_mac.h
-index c6c5c7b..01a06d6 100644
+index c6c5c7b..9136ead 100644
 --- a/firmware/hal/fm_mac.h
 +++ b/firmware/hal/fm_mac.h
-@@ -2,14 +2,48 @@
+@@ -2,12 +2,79 @@
  #ifndef DNBOX_FM_MAC_H
  #define DNBOX_FM_MAC_H
  
@@ -454,10 +558,33 @@ index c6c5c7b..01a06d6 100644
 +#ifdef __PI32V2__
  extern uintptr_t s1_hot_delta;
  #define FM1_RENDER_ENTRY(fn) ((__typeof__(&(fn)))((uintptr_t)(fn) + s1_hot_delta))
++/* Deliberately retain the final linked XIP address. A relative call emitted
++ * from copied code would move its out-of-island target as well. */
++#define FM1_XIP_ENTRY(fn) ({ \
++    __typeof__(&(fn)) target; \
++    __asm__ volatile("%0 = %1" : "=r"(target) : "i"(&(fn))); \
++    target; \
++})
  #else
  #define FM1_RENDER_ENTRY(fn) (fn)
- #endif
- 
++#define FM1_XIP_ENTRY(fn) (fn)
++#endif
++#if DNBOX_DIAG_SEQ_CONTROL_SRAM
++#define FM1_SEQ_CONTROL_ENTRY(fn) FM1_RENDER_ENTRY(fn)
++#else
++#define FM1_SEQ_CONTROL_ENTRY(fn) (fn)
++#endif
++#if DNBOX_DIAG_RUNTIME_CONTROL_SRAM
++#define FM1_RUNTIME_CONTROL_ENTRY(fn) FM1_RENDER_ENTRY(fn)
++#else
++#define FM1_RUNTIME_CONTROL_ENTRY(fn) (fn)
++#endif
++#if DNBOX_DIAG_DRUM_CONTROL_SRAM
++#define FM1_DRUM_CONTROL_ENTRY(fn) FM1_RENDER_ENTRY(fn)
++#else
++#define FM1_DRUM_CONTROL_ENTRY(fn) (fn)
++#endif
++
 +/* Compiler scheduling boundary for a float accumulator. No hardware
 + * instruction is emitted; later memory loads stay after the current stage. */
 +static inline __attribute__((always_inline)) float fm_stage_fence(float value)
@@ -491,10 +618,18 @@ index c6c5c7b..01a06d6 100644
 +}
 +#endif
 +
++#if DNBOX_DIAG_S1_NOKR_DRY_TILE
++/* Keep state loads for the next recurrence after the preceding stage. */
++static inline __attribute__((always_inline)) void fm_stage_memory_fence(void)
++{
++#ifdef __PI32V2__
++    __asm__ __volatile__("" ::: "memory");
++#endif
++}
+ #endif
+ 
  /* The strict PI32 model gives these instructions two roundings, as in a
-  * separate float multiply and add or subtract. Keep the machine instruction
-  * opt-in until the same behavior is verified on both physical models. */
-@@ -33,4 +67,14 @@ static inline __attribute__((always_inline)) float fm_mac_sub(float acc, float x
+@@ -33,4 +100,14 @@ static inline __attribute__((always_inline)) float fm_mac_sub(float acc, float x
  #endif
  }
  
@@ -556,10 +691,10 @@ index 7b81ceb..c148a74 100644
          smk_muxw = 0xFFFFFFC7u | smk__slot_addr(ns) << 3;
 diff --git a/firmware/src/app/canvas_tape_replay.h b/firmware/src/app/canvas_tape_replay.h
 new file mode 100644
-index 0000000..bc586eb
+index 0000000..4b619e5
 --- /dev/null
 +++ b/firmware/src/app/canvas_tape_replay.h
-@@ -0,0 +1,183 @@
+@@ -0,0 +1,271 @@
 +/* SPDX-License-Identifier: GPL-3.0-only */
 +static void cv_tape_scene_begin(cv_tape_scene *scene)
 +{
@@ -628,16 +763,89 @@ index 0000000..bc586eb
 +    }
 +    ui_theme_light=light;
 +}
-+static UI_DRAW void cv_tape_tiles(const cv_tape_scene *scene, unsigned first, unsigned rows,
-+                          unsigned panel_y, uint32_t *hashes,int force)
++#if CV_TAPE_THIN
++_Static_assert(CV_TAPE_ROWS <= X0X_LCD_TILE_H, "raster slice exceeds a hash tile");
++static void cv_tape_hash_slice(uint32_t next[X0X_LCD_TILE_COLS], unsigned rows)
 +{
++    for (unsigned col = 0; col < X0X_LCD_TILE_COLS; ++col) {
++        uint32_t hash = next[col];
++        for (unsigned row = 0; row < rows; ++row) {
++            const uint16_t *pixels = cv_px + row * X0X_LCD_WIDTH + col * X0X_LCD_TILE_W;
++            for (unsigned x = 0; x < X0X_LCD_TILE_W; ++x)
++                hash = (hash ^ pixels[x]) * 16777619u;
++        }
++        next[col] = hash;
++    }
++}
++
++static void cv_tape_emit_slice(uint32_t dirty, unsigned panel_y, unsigned rows)
++{
++    cv_lcd_pos_t pos = {.y = panel_y
++#if CV_TAPE_DMA_OVERLAY
++                        , .tape_bytes = cv_tape_used
++#endif
++    };
++    for (unsigned col = 0; col < X0X_LCD_TILE_COLS;) {
++        if (!(dirty & (1u << col))) { ++col; continue; }
++        const unsigned first = col++;
++        while (col < X0X_LCD_TILE_COLS && col - first < X0X_LCD_MAX_COLS_PER_DMA &&
++               (dirty & (1u << col)))
++            ++col;
++        cv_lcd_emit(&pos, cv_px, X0X_LCD_WIDTH, first * X0X_LCD_TILE_W, 0,
++                    (col - first) * X0X_LCD_TILE_W, rows);
++    }
++}
++
++/* Keep the existing 16x16 dirty tiles. Accumulate each tile's original
++ * row-major hash over up to three slices. A cold repaint can send on the
++ * first pass; a warm repaint replays only bands containing dirty tiles. */
++static UI_DRAW void cv_tape_tiles(const cv_tape_scene *scene, unsigned first, unsigned rows,
++                                unsigned panel_y, uint32_t *hashes, int force, int hash_only)
++{
++    for (unsigned tile = 0; tile < rows; tile += X0X_LCD_TILE_H) {
++        const unsigned height = rows - tile < X0X_LCD_TILE_H ? rows - tile : X0X_LCD_TILE_H;
++        uint32_t next[X0X_LCD_TILE_COLS];
++        uint32_t dirty = 0;
++        for (unsigned col = 0; col < X0X_LCD_TILE_COLS; ++col)
++            next[col] = 2166136261u;
++        for (unsigned row = 0; row < height; row += CV_TAPE_ROWS) {
++            const unsigned h = height - row < CV_TAPE_ROWS ? height - row : CV_TAPE_ROWS;
++            cv_tape_replay(scene, first + tile + row, h);
++            cv_tape_hash_slice(next, h);
++            if (force && !hash_only)
++                cv_tape_emit_slice((1u << X0X_LCD_TILE_COLS) - 1u, panel_y + tile + row, h);
++        }
++        for (unsigned col = 0; col < X0X_LCD_TILE_COLS; ++col) {
++            if (hashes[col] != next[col]) dirty |= 1u << col;
++            hashes[col] = next[col];
++        }
++        hashes += X0X_LCD_TILE_COLS;
++        if (dirty && !force && !hash_only)
++            for (unsigned row = 0; row < height; row += CV_TAPE_ROWS) {
++                const unsigned h = height - row < CV_TAPE_ROWS ? height - row : CV_TAPE_ROWS;
++                cv_tape_replay(scene, first + tile + row, h);
++                cv_tape_emit_slice(dirty, panel_y + tile + row, h);
++            }
++    }
++}
++#else
++static UI_DRAW void cv_tape_tiles(const cv_tape_scene *scene, unsigned first, unsigned rows,
++                          unsigned panel_y, uint32_t *hashes,int force,int hash_only)
++{
++    (void)hash_only;
 +    for(unsigned row=0;row<rows;row+=CV_TAPE_ROWS){
 +        unsigned h=rows-row<CV_TAPE_ROWS?rows-row:CV_TAPE_ROWS;
 +        cv_tape_replay(scene,first+row,h);
-+        cv_lcd_pos_t pos={0,panel_y+row};
++        cv_lcd_pos_t pos={.y = panel_y + row
++#if CV_TAPE_DMA_OVERLAY
++                            , .tape_bytes = cv_tape_used
++#endif
++        };
 +        x0x_lcd_tile_commit(cv_px,h,hashes+(row/CV_TAPE_ROWS)*X0X_LCD_TILE_COLS,force,cv_lcd_emit,&pos);
 +    }
 +}
++#endif
++
 +static void cv_tape_main_band(const cv_tape_scene *scene,unsigned band)
 +{
 +    static uint8_t force;
@@ -649,7 +857,7 @@ index 0000000..bc586eb
 +        cv_tile_valid[1]=1;
 +    }
 +    cv_tape_tiles(scene,first,BAND_H,MAIN_Y+first,
-+                  main_tileh+band*LCD_TILE_ROWS(BAND_H)*X0X_LCD_TILE_COLS,force);
++                  main_tileh+band*LCD_TILE_ROWS(BAND_H)*X0X_LCD_TILE_COLS,force, 0);
 +}
 +static int cv_tape_finish_single(cv_tape_scene *scene)
 +{
@@ -658,6 +866,17 @@ index 0000000..bc586eb
 +    scene->begin=0;
 +    return !cv_tape_error;
 +}
++#if CV_TAPE_THIN
++static void cv_tape_commit_header(void)
++{
++    cv_tape_scene scene;
++    if (!cv_tape_finish_single(&scene)) return;
++    int force = !blit_hash[0] || !cv_tile_valid[0];
++    blit_hash[0] = 1;
++    cv_tile_valid[0] = 1;
++    cv_tape_tiles(&scene, 0, HDR_H, 0, header_tileh, force, 0);
++}
++#endif
 +static void cv_tape_commit_main(const cv_tape_scene tape[2])
 +{
 +    for(unsigned band=0;band<2;band++)cv_tape_main_band(&tape[band],band);
@@ -680,7 +899,7 @@ index 0000000..bc586eb
 +    int force=!blit_hash[region] || !cv_tile_valid[region];
 +    blit_hash[region]=1;
 +    cv_tile_valid[region]=1;
-+    cv_tape_tiles(scene,0,KNOB_H,KNOB_Y,knob_tileh,force);
++    cv_tape_tiles(scene,0,KNOB_H,KNOB_Y,knob_tileh,force, 0);
 +}
 +static void cv_tape_commit_knobs(int region)
 +{
@@ -724,6 +943,9 @@ index 0000000..bc586eb
 +    cv_tape_scene scene;
 +    if(!cv_tape_finish_single(&scene))return;
 +    if(!blit_hash[3] || !cv_tile_valid[3]){
++#if CV_TAPE_THIN
++        cv_tape_tiles(&scene, 0, KNOB_H, KNOB_Y, knob_tileh, 0, 1);
++#else
 +        for(unsigned row=0;row<KNOB_H;row+=CV_TAPE_ROWS){
 +            unsigned h=KNOB_H-row<CV_TAPE_ROWS?KNOB_H-row:CV_TAPE_ROWS;
 +            cv_tape_replay(&scene,row,h);
@@ -731,6 +953,7 @@ index 0000000..bc586eb
 +                knob_tileh[(row/CV_TAPE_ROWS)*X0X_LCD_TILE_COLS+col]=
 +                    x0x_lcd_tile_hash(cv_px,240,col*X0X_LCD_TILE_W,0,h);
 +        }
++#endif
 +        blit_hash[3]=1;
 +        cv_tile_valid[3]=1;
 +        popup_knob_full_hash=0;
@@ -744,10 +967,228 @@ index 0000000..bc586eb
 +    }
 +}
 diff --git a/firmware/src/app/engine.c b/firmware/src/app/engine.c
-index 6c04d6f..3666cdc 100644
+index 6c04d6f..d0ed668 100644
 --- a/firmware/src/app/engine.c
 +++ b/firmware/src/app/engine.c
-@@ -2953,8 +2953,17 @@ static int run_job(int j, int core)
+@@ -386,7 +386,7 @@ int engine_bass_env_view(int v, float adsr[4], float *level, int *state)
+ { return (unsigned)v < NBASS && original_runtime_env_view(&original_bass[v], adsr, level, state); }
+ static void original_prepare_all(void)
+ {
+-    for (int v = 0; v < NBASS; ++v) (void)original_runtime_prepare(&original_bass[v], seq_tempo(&seq));
++    for (int v = 0; v < NBASS; ++v) (void)FM1_RUNTIME_CONTROL_ENTRY(original_runtime_prepare)(&original_bass[v], seq_tempo(&seq));
+ }
+ #ifdef X0X_HOST
+ unsigned engine_original_keys(int v, int latched)
+@@ -1192,24 +1192,30 @@ static int s_drum_seq(void *x, int kit, int v, float vel)
+ {
+     if (prob_skip(kit, v))
+         return 0;
+-    s_drum(x, kit, v, vel);
++    FM1_DRUM_CONTROL_ENTRY(s_drum)(x, kit, v, vel);
+     return 1;
+ }
++#if DNBOX_DIAG_DRUM_CONTROL_SRAM
++#define DRUM_CONTROL_OUT(fn) FM1_XIP_ENTRY(fn)
++__attribute__((section(".text.realtime_control_sram.s_drum")))
++#else
++#define DRUM_CONTROL_OUT(fn) (fn)
++#endif
+ __attribute__((noinline)) static void s_drum(void *x, int kit, int v, float vel)
+ {
+     (void)x;
+ 
+     if (v == 0)                          /* BD (both kits' track 1): the master's PUMP key */
+-        master_key(&mst, kit, vel);
++        DRUM_CONTROL_OUT(master_key)(&mst, kit, vel);
+     if ((unsigned)kit < NKIT && (unsigned)v < NDRUM)   /* MIX's drum pages: the track's meter jumps */
+     {
+         eng_hit[kit][v] = (uint8_t)(vel >= 1.0f ? 255 : (int)(vel * 255.0f));
+-        if(kit==1)d8_trigger_frame[drum808_clock_slot(v)]=d8_frame;
++        if(kit==1)d8_trigger_frame[DRUM_CONTROL_OUT(drum808_clock_slot)(v)]=d8_frame;
+         eng_hit_step[kit][v] = eng_step[TRK_DRUM + kit];
+-        eng_hit_ms[kit][v] = plat_ms() | 1u;          /* 0 = never hit */
++        eng_hit_ms[kit][v] = DRUM_CONTROL_OUT(plat_ms)() | 1u;          /* 0 = never hit */
+     }
+     if (kit == 0)
+-        drum909_trigger(&d909, v, vel);
++        DRUM_CONTROL_OUT(drum909_trigger)(&d909, v, vel);
+     else                                 /* the 808's unaccented hit sits at D8_VEL_NORMAL, not at our 909 level */
+         drum808_trigger(&d808, v, vel >= 0.999f ? 1.0f : vel * (D8_VEL_NORMAL / (88.0f / 127.0f)));
+ }
+@@ -1939,7 +1945,7 @@ __attribute__((noinline)) static void midi_in(uint32_t pkt)
+     /* Transport packets precede the next note for every part, including kits
+      * whose dispatch returns before the bass path below. */
+     if ((ty == 0x90 || ty == 0x80) && (seq.ext_pending || seq.req_start || seq.req_stop || seq.req_cont))
+-        seq_advance(&seq, 0, &SINK);
++        FM1_SEQ_CONTROL_ENTRY(seq_advance)(&seq, 0, &SINK);
+     if (ty == 0xe0 && seq.ch[TRK_BRK] == ch) {
+         /* Physical gestures own bend until release, otherwise last external
+          * source wins. BREAK consumes its channel without live MIDI echo. */
+@@ -1965,7 +1971,7 @@ __attribute__((noinline)) static void midi_in(uint32_t pkt)
+             if (ty == 0x90 && !SEQ_PART_OFF(&seq, k)) { /* machines on GM drum notes (GM_DRUM) */
+                 for (v = 0; v < NDRUM; v++)
+                     if (GM_DRUM[k][v] == d1) {
+-                        s_drum(0, k, v, (float)d2 / 127.0f);
++                        FM1_DRUM_CONTROL_ENTRY(s_drum)(0, k, v, (float)d2 / 127.0f);
+                         rec_ev_put(REC_EV(k, v, d2, seq_rec_step(&seq, TRK_DRUM + k)));
+                     }
+             }
+@@ -2094,7 +2100,7 @@ static void drain(void)
+     original_midi_context();
+     /* A UI Stop precedes a newly queued manual press, just as a MIDI Stop
+      * precedes the following MIDI note. Retire old owners before CQ notes. */
+-    if (seq.req_stop) seq_advance(&seq, 0, &SINK);
++    if (seq.req_stop) FM1_SEQ_CONTROL_ENTRY(seq_advance)(&seq, 0, &SINK);
+     uint32_t r = cq_r, pkt;
+     int guard = 64;
+     __asm__ volatile("" ::: "memory");
+@@ -2113,7 +2119,7 @@ static void drain(void)
+         if (seq.req_stop || ((seq.req_start || seq.req_cont) && seq.rec_mask) || (rec->active &&
+             (!((seq.rec_mask | (rec->src < 3 ? seq.rec_ext_mask : 0u)) & (1u << k)) || rec->pat != seq.ppat[TRK_BASS0 + k])) ||
+             (seq.t[TRK_BASS0 + k].to_off == 1 && bass_held_count[k])) {
+-            seq_advance(&seq, 0, &SINK);
++            FM1_SEQ_CONTROL_ENTRY(seq_advance)(&seq, 0, &SINK);
+             break;
+         }
+     }
+@@ -2149,7 +2155,7 @@ static void drain(void)
+ #if X0X_DIAG_STATE_TRACE
+             diag_consume = plat_ticks24(); diag_command = c; diag_offset = engine_diag_render_offset;
+ #endif
+-            s_drum(0, (int)a, (int)b, (float)v / 4095.0f);
++            FM1_DRUM_CONTROL_ENTRY(s_drum)(0, (int)a, (int)b, (float)v / 4095.0f);
+         }
+         else if ((type == C_BON || type == C_REC) && a < NBASS) {
+             int slide = type == C_REC ? live_rec_legato((int)a, 3) && bass_held[a] != b : (int)((v >> 1) & 1u);
+@@ -2332,10 +2338,13 @@ volatile uint32_t eng_dbg_wait, eng_dbg_nsub;  /* 24 MHz ticks waiting for core
+ #endif
+ 
+ /* the mix of one stretch between two events: dry left and right, the reverb and delay sends;
+- * t0..tr the 808's scratch, kbuf the break's, mono the 909's kit send */
+-static float dry_l[256], dry_r[256], rev[256], dly[256], t1[256], t2[256], kbuf[256], mono[256];
++ * t0..tr the 808's scratch, kbuf the break's */
++static float dry_l[256], dry_r[256], rev[256], dly[256], t1[256], t2[256], kbuf[256];
++#if !DNBOX_D9_MIX_MONO_DIRECT
++static float mono[256];
++#endif
+ /* The 808's L/R scratch is the stretch's own out_l/out_r window (saves 2 KiB).
+- * Lifetime: core 2 writes it while core 1 only touches dry_l..mono; core 1
++ * Lifetime: core 2 writes it while core 1 only touches job-local scratch; core 1
+  * reads it after plat_cpu2_wait and before the 303s overwrite that window;
+  * fxbus_process_st then writes the final mix there. A failed core 2 is held. */
+ static float *t0, *tr;
+@@ -2434,6 +2443,66 @@ __attribute__((noinline)) static void kit_sends(int b, const float *m, uint32_t
+     meter(b, m, mix_level[b], n);
+ }
+ 
++#if DNBOX_D9_MIX_MONO_DIRECT
++/* The 909 stage owns dry_l/r, rev/dly and its glide states until publication.
++ * The kit sees the filtered L/R pair before pan and after voice-send scaling.
++ * These two glides are private until the original publication sequence. */
++__attribute__((noinline)) static float kit_mono_909(uint32_t n, glide_t *gr, glide_t *gd)
++{
++    float cr = gr->cur, trv = gr->tgt, cd = gd->cur, td = gd->tgt;
++    int ramp_r = cr != trv, ramp_d = cd != td;
++    int send_r = ramp_r || cr != 0.0f, send_d = ramp_d || cd != 0.0f;
++    float peak = part_peak[PART_909], level = mix_level[PART_909];
++
++    for (uint32_t i = 0; i < n; ++i) {
++        float mono_sample = (dry_l[i] + dry_r[i]) * 0.5f;
++        if (ramp_r)
++            cr += (trv - cr) * GLIDE_A;
++        if (ramp_d)
++            cd += (td - cd) * GLIDE_A;
++        if (send_r)
++            rev[i] += mono_sample * cr;
++        if (send_d)
++            dly[i] += mono_sample * cd;
++        float a = fm_fabsf(mono_sample) * level;
++        if (a > peak)
++            peak = a;
++    }
++    if (ramp_r)
++        gr->cur = fm_fabsf(trv - cr) < 1e-5f ? trv : cr;
++    if (ramp_d)
++        gd->cur = fm_fabsf(td - cd) < 1e-5f ? td : cd;
++    return peak;
++}
++
++static inline void publish_909_glide(int lane, float cur)
++{
++    glide_t *g = &mix_glide[PART_909][lane];
++    if (g->cur != g->tgt)
++        *(volatile float *)&g->cur = cur;
++}
++
++__attribute__((noinline)) static void mix_909_in_place(uint32_t n)
++{
++    glide_t voice_r = mix_glide[PART_909][GL_VREV], voice_d = mix_glide[PART_909][GL_VDLY];
++    glide_t kit_r = mix_glide[PART_909][GL_REV], kit_d = mix_glide[PART_909][GL_DLY];
++    scale_glide(rev, &voice_r, n);
++    scale_glide(dly, &voice_d, n);
++    const float peak = kit_mono_909(n, &kit_r, &kit_d);
++
++    /* None of the mix buffers is usable until stage 1. A failed peer can
++     * restart this stage with the same ordered prefix of authoritative
++     * glide and meter stores as in the mono-scratch path. */
++    scale_glide(dry_l, &mix_glide[PART_909][GL_L], n);
++    scale_glide(dry_r, &mix_glide[PART_909][GL_R], n);
++    publish_909_glide(GL_VREV, voice_r.cur);
++    publish_909_glide(GL_VDLY, voice_d.cur);
++    publish_909_glide(GL_REV, kit_r.cur);
++    publish_909_glide(GL_DLY, kit_d.cur);
++    *(volatile float *)&part_peak[PART_909] = peak;
++}
++#endif
++
+ /* ---- the two cores' jobs, balanced per stretch ----
+  * Five jobs: the 909 (renders straight into dry_l..dly, the mix's first term), the 808
+  * (its L/R in the stretch's out_l/out_r window, its sends in t1/t2), bass A and bass B
+@@ -2691,7 +2760,7 @@ static int bass_claim_peer(void)
+ static int bass_render_job(int bv, int core, unsigned n, float *bl, float *br)
+ {
+         PROF_T(pb);
+-        (void)original_runtime_prepare(&original_bass[bv], seq_tempo(&seq));
++        (void)FM1_RUNTIME_CONTROL_ENTRY(original_runtime_prepare)(&original_bass[bv], seq_tempo(&seq));
+         bass_adapt_pre(bv, (unsigned)n);
+ #if DNBOX_S1_WORK_SPLIT && X0X_S1C
+         extern void s1c_split_enable(void *, unsigned);
+@@ -2726,7 +2795,7 @@ static int bass_render_job(int bv, int core, unsigned n, float *bl, float *br)
+         }
+ #endif
+ #endif
+-        int status = original_runtime_render(&original_bass[bv], bv ? &original_workspace_b : &original_workspace.render,
++        int status = FM1_RUNTIME_CONTROL_ENTRY(original_runtime_render)(&original_bass[bv], bv ? &original_workspace_b : &original_workspace.render,
+                                              bl, br, n);
+ #if DNBOX_S1_WORK_SPLIT && X0X_S1C
+ #if DNBOX_S1_LAZY_PEER
+@@ -2880,9 +2949,17 @@ static int run_job(int j, int core)
+             drum909_advance_noise(&d909, (int)n);       /* retain the exact restart noise/history */
+             drum909_pan_settle(&d909);                    /* silent: pans move at once, no glide */
+         } else {
++#if DNBOX_DIAG_D9_ENGINE_CENTER
++            drum909_render_engine_st_zeroed(&d909, dry_l, dry_r, rev, dly, (int)n,
++                                             smc_audible_drums(solo, PART_909));
++#else
+             drum909_render_st_masked(&d909, dry_l, dry_r, rev, dly, (int)n, smc_audible_drums(solo, PART_909));
++#endif
+             mix_targets(PART_909, mix_level[PART_909], solo_parts);
+             bfx_shape(PART_909, dry_l, dry_r, rev, dly, 4, (int)n);
++#if DNBOX_D9_MIX_MONO_DIRECT
++            mix_909_in_place(n);
++#else
+             for (i = 0; i < n; i++)                       /* kit send: filtered sides, still centred */
+                 mono[i] = (dry_l[i] + dry_r[i]) * 0.5f;
+             scale_glide(dry_l, &mix_glide[PART_909][GL_L], n);   /* then the part's PAN over the kit */
+@@ -2890,6 +2967,7 @@ static int run_job(int j, int core)
+             scale_glide(rev, &mix_glide[PART_909][GL_VREV], n);
+             scale_glide(dly, &mix_glide[PART_909][GL_VDLY], n);
+             kit_sends(PART_909, mono, n);
++#endif
+         }
+         if (!core)
+             PROF_ADD(PR_909, p9);
+@@ -2953,8 +3031,17 @@ static int run_job(int j, int core)
          bb[bv] = bl; bb[1 - bv] = br;                     /* bass B renders right-left, as always */
          int status;
  #if ENG_PEER_CHICAGO
@@ -766,11 +1207,66 @@ index 6c04d6f..3666cdc 100644
  #endif
          if (bv && !core && eng_early_b != 127) {
              status = eng_early_b;
+@@ -3513,13 +3600,13 @@ void engine_render(int32_t *out_lr, uint32_t n)
+         /* A final MIDI Stop may have no following MIDI note to consume it.
+          * Complete transport before the independent physical-key FIFO. */
+         if (seq.ext_pending || seq.req_start || seq.req_stop || seq.req_cont)
+-            seq_advance(&seq, 0, &SINK);
++            FM1_SEQ_CONTROL_ENTRY(seq_advance)(&seq, 0, &SINK);
+         live_key_drain();
+ #if X0X_BASS_PRESET_PREVIEW
+         bass_preset_boundary();
+ #endif
+         fxbus_set_bpm(&fx, seq_tempo(&seq));
+-        seq_advance(&seq, 0, &SINK);
++        FM1_SEQ_CONTROL_ENTRY(seq_advance)(&seq, 0, &SINK);
+         brk_midi_drain();
+         if (mot_on && seq.playing && !seq_clock_waiting(&seq))
+             motion_tick(&mot, n);
+@@ -3541,7 +3628,7 @@ void engine_render(int32_t *out_lr, uint32_t n)
+         {
+             PROF_T(pt);
+             original_prepare_all(); /* next actual sequencer stretch, before its events */
+-            seq_advance(&seq, k, &SINK);
++            FM1_SEQ_CONTROL_ENTRY(seq_advance)(&seq, k, &SINK);
+             brk_midi_drain();
+             PROF_ADD(7, pt);
+         }
+diff --git a/firmware/src/app/fittab.h b/firmware/src/app/fittab.h
+index f6f722e..96269b5 100644
+--- a/firmware/src/app/fittab.h
++++ b/firmware/src/app/fittab.h
+@@ -33,6 +33,17 @@ static const uint8_t *fittab_blob(const uint8_t *p, uint32_t room, uint32_t want
+     return asset_blob_valid(p, room, FITTAB_MAGIC, want_len, want_id) ? p + FITTAB_HDR : 0;
+ }
+ 
++/* FTR1 is independent of the program fit header. Its content identity is compiled into the app. */
++#define FITTAB_RODATA_OFFSET 0x580u
++#define FITTAB_RODATA_MAGIC  0x31525446u
++
++static inline int fittab_rodata_valid(const uint8_t *sector, uint32_t room, uint32_t len, uint32_t identity)
++{
++    return sector && room >= FITTAB_RODATA_OFFSET &&
++           asset_blob_valid(sector + FITTAB_RODATA_OFFSET, room - FITTAB_RODATA_OFFSET,
++                            FITTAB_RODATA_MAGIC, len, identity);
++}
++
+ #if defined(FITTAB_LEN) && defined(FL_XIP) && BOARD_SMK37
+ /* Live region after fl_plain_window_init: the installed table, or NULL (absent). */
+ static const uint8_t *fittab_load(void)
 diff --git a/firmware/src/app/main_fm1.c b/firmware/src/app/main_fm1.c
-index 952c52a..112d3e8 100644
+index 952c52a..2a0753b 100644
 --- a/firmware/src/app/main_fm1.c
 +++ b/firmware/src/app/main_fm1.c
-@@ -136,6 +136,23 @@ static void audio_silence(void)                     /* IRQs off (flash erase): t
+@@ -28,6 +28,7 @@ struct x0x_dbg {
+     uint32_t crash_seen;                            /* the crash count already reported at a boot */
+ } x0x_dbg __attribute__((section(".noinit")));
+ static uint8_t safe_mode;
++#define SAFE_MISSING_FACTORY_DATA 2u
+ #if X0X_DEBUG
+ /* development: the slowest block since boot, taken apart (read over USB: tools/fm1_debug.py) */
+ extern volatile uint32_t eng_dbg_wait, eng_dbg_nsub;
+@@ -136,6 +137,23 @@ static void audio_silence(void)                     /* IRQs off (flash erase): t
  
  /* ------------------------------------------------------------ timer --- */
  static uint8_t usb_due;
@@ -794,7 +1290,7 @@ index 952c52a..112d3e8 100644
  void fm1_timer5_irq(void)
  {
      static uint32_t sub;
-@@ -162,7 +179,12 @@ void fm1_timer5_irq(void)
+@@ -162,7 +180,12 @@ void fm1_timer5_irq(void)
      /* 2 kHz: all USB SIE traffic lives here. This ISR now nests into the audio render (so the key
       * matrix keeps its rhythm, below); USB shares the MIDI queues with the audio ISR, so a poll that
       * falls inside the render waits for the first tick outside it, as it did before the nesting. */
@@ -807,7 +1303,7 @@ index 952c52a..112d3e8 100644
          usb_due = 1;
  #if FELUCCA_UAC
          /* the USB audio stream cannot wait for the render (one packet per 1 ms frame, a render takes
-@@ -173,6 +195,9 @@ void fm1_timer5_irq(void)
+@@ -173,6 +196,9 @@ void fm1_timer5_irq(void)
  #endif
      }
      if (usb_due && !x0x_dbg.in_audio) {
@@ -817,7 +1313,7 @@ index 952c52a..112d3e8 100644
          usb_due = 0;
          usb_poll();
  #if X0X_TRS
-@@ -182,6 +207,7 @@ void fm1_timer5_irq(void)
+@@ -182,6 +208,7 @@ void fm1_timer5_irq(void)
          fm1_t5w_check(2u, fm1_ms);
          ble_service();                              /* Bluetooth MIDI: same context, same queue */
          fm1_t5w_check(3u, fm1_ms);
@@ -825,6 +1321,269 @@ index 952c52a..112d3e8 100644
  #endif
      }
      if (++sub == 10u)
+@@ -2340,7 +2367,12 @@ static void draw_safe_mode(void)
+     char b[24];
+     lcd_fill(0, 0, 240, 240, C_BLACK);
+     draw_text_box(0, 18, 240, &FONT_B, "DnBOX SAFE MODE", C_HI, 1);
+-    draw_text_box(0, 52, 240, &FONT_S, "STARTUP CRASHES: 2", C_WHITE, 1);
++#if X0X_FITTAB_RODATA
++    if (safe_mode == SAFE_MISSING_FACTORY_DATA)
++        draw_text_box(0, 52, 240, &FONT_S, "FACTORY DATA: REINSTALL", C_WHITE, 1);
++    else
++#endif
++        draw_text_box(0, 52, 240, &FONT_S, "STARTUP CRASHES: 2", C_WHITE, 1);
+     draw_text_box(0, 102, 240, &FONT_S, "AUDIO: OFF    USB: ON", C_WHITE, 1);
+     draw_text_box(0, 142, 240, &FONT_S, "WEB INSTALLER: REINSTALL", C_WHITE, 1);
+     draw_text_box(0, 172, 240, &FONT_S, "PLAY: RETRY", C_HI, 1);
+@@ -2428,6 +2460,11 @@ static void fm1_main(void)
+             ota_boot_cleanup();
+         }
+     }
++#if X0X_FITTAB_RODATA
++    if (!flash_ok || !fittab_rodata_valid(fm1_xip_ptr(FL_FITTAB_LO), FL_FITTAB_HI - FL_FITTAB_LO,
++                                         FITTAB_RODATA_LEN, FITTAB_RODATA_CRC32))
++        safe_mode = SAFE_MISSING_FACTORY_DATA;
++#endif
+     lcd_init();
+     palette_set(1);
+     {
+diff --git a/firmware/src/app/original_runtime.c b/firmware/src/app/original_runtime.c
+index ec76e1a..ff8fde3 100644
+--- a/firmware/src/app/original_runtime.c
++++ b/firmware/src/app/original_runtime.c
+@@ -7,6 +7,30 @@
+ #endif
+ #include <string.h>
+ 
++#if DNBOX_DIAG_CHICAGO_BACKEND_SRAM
++#include "../../hal/fm_mac.h"
++#define CHICAGO_BACKEND_ENTRY(fn) FM1_RENDER_ENTRY(fn)
++#else
++#define CHICAGO_BACKEND_ENTRY(fn) (fn)
++#endif
++
++#if DNBOX_DIAG_RUNTIME_CONTROL_SRAM
++#include "../../hal/fm_mac.h"
++#define RUNTIME_OUT(fn) FM1_XIP_ENTRY(fn)
++#define RUNTIME_CONTROL(fn) __attribute__((noinline, section(".text.realtime_control_sram." #fn)))
++#else
++#define RUNTIME_OUT(fn) (fn)
++#define RUNTIME_CONTROL(fn)
++#endif
++
++#if X0X_S1C && S1C_LIVE_DELAY && DNBOX_DIAG_S1_SHARED_DELAY
++#include "plat.h"
++/* Engine bass jobs keep Synth One on core 0. The optional second-core
++ * Chicago job cannot be a Synth One owner and split_upper renders only
++ * dry voices. Both owners therefore use this transient bank serially. */
++static _Alignas(4) uint16_t s1_delay_scratch[S1C_DLY_WORDS] X0X_POOL;
++#endif
++
+ static int runtime_result(original_runtime_part *p, int ok)
+ {
+     if (!ok) p->status = ORIGINAL_RUNTIME_FAULT;
+@@ -37,7 +61,11 @@ X0X_COLD int original_runtime_init(original_runtime_part *p, const uint8_t cell[
+          * reverb lines and delay pool live there (retire re-initialises it). */
+         if (!fx || !fx->context) return p->status = ORIGINAL_RUNTIME_NEEDS_FX;
+ #if S1C_LIVE_DELAY
++#if DNBOX_DIAG_S1_SHARED_DELAY
++        s1_part_bind_delay_scratch(&p->dsp.synthone, s1_delay_scratch);
++#else
+         s1_part_bind_delay_spare(&p->dsp.synthone, p->s1_delay_spare);
++#endif
+ #endif
+         s1_part_bind(&p->dsp.synthone, fx->context);
+         {
+@@ -81,26 +109,26 @@ X0X_COLD int original_runtime_init(original_runtime_part *p, const uint8_t cell[
+ #if X0X_ARP_ENGINE
+ static void arp_params(original_runtime_part *p);
+ #endif
+-int original_runtime_prepare(original_runtime_part *p, float bpm)
++RUNTIME_CONTROL(original_runtime_prepare) int original_runtime_prepare(original_runtime_part *p, float bpm)
+ {
+     if (!p || p->status != ORIGINAL_RUNTIME_OK) return p ? p->status : 0;
+     int ok;
+     if (p->kind == ORIGINAL_SOUND_JUNO || p->kind == ORIGINAL_SOUND_SYNTHONE) {
+ #if X0X_ARP_ENGINE
+         p->arp.bpm = bpm;   /* only the arp clock follows tempo: idempotent */
+-        arp_params(p);      /* engine_arp.h; defined with the arp below */
++        RUNTIME_OUT(arp_params)(p);      /* engine_arp.h; defined with the arp below */
+ #else
+         (void)bpm;          /* no tempo-dependent parameters: idempotent */
+ #endif
+         ok = 1;
+     } else if (p->kind == ORIGINAL_SOUND_MIAMI) {
+-        ok = original_miami_backend_set_tempo(&p->dsp.miami, bpm) &&
+-             original_miami_backend_prepare(&p->dsp.miami);
++        ok = RUNTIME_OUT(original_miami_backend_set_tempo)(&p->dsp.miami, bpm) &&
++             RUNTIME_OUT(original_miami_backend_prepare)(&p->dsp.miami);
+     } else {
+-        ok = original_chicago_backend_tempo(&p->dsp.chicago, bpm) == ORIGINAL_CHICAGO_BACKEND_OK &&
+-             original_chicago_backend_prepare(&p->dsp.chicago) == ORIGINAL_CHICAGO_BACKEND_OK;
++        ok = RUNTIME_OUT(original_chicago_backend_tempo)(&p->dsp.chicago, bpm) == ORIGINAL_CHICAGO_BACKEND_OK &&
++             RUNTIME_OUT(original_chicago_backend_prepare)(&p->dsp.chicago) == ORIGINAL_CHICAGO_BACKEND_OK;
+     }
+-    return runtime_result(p, ok);
++    return RUNTIME_OUT(runtime_result)(p, ok);
+ }
+ 
+ int original_runtime_retire(original_runtime_part *p)
+@@ -704,23 +732,23 @@ int original_runtime_s1_early_ok(const original_runtime_part *p)
+ volatile uint32_t s1c_arp_quiet_frames;
+ #endif
+ 
+-int original_runtime_render(original_runtime_part *p, original_runtime_workspace *w,
++RUNTIME_CONTROL(original_runtime_render) int original_runtime_render(original_runtime_part *p, original_runtime_workspace *w,
+     float *left, float *right, unsigned frames)
+ {
+     if (!p || !w || !left || !right || frames > 256) return 0;
+     if (p->status != ORIGINAL_RUNTIME_OK) return p->status;
+-    if (runtime_stale_tick(p, frames) != ORIGINAL_RUNTIME_OK) return p->status;
++    if (RUNTIME_OUT(runtime_stale_tick)(p, frames) != ORIGINAL_RUNTIME_OK) return p->status;
+ #if X0X_ARP_ENGINE
+-    if (arp_engaged(p) || p->arp.seq.sequencerLastNotesCount) {
++    if (RUNTIME_OUT(arp_engaged)(p) || p->arp.seq.sequencerLastNotesCount) {
+         /* S1Sequencer::process runs once per sample, as in S1DSPKernel; the
+          * block is split where it turns notes on or off. */
+         original_runtime_arp *a = &p->arp;
+         unsigned done = 0;
+-        if (a->clk_beat) arp_follow_clock(a);
++        if (a->clk_beat) RUNTIME_OUT(arp_follow_clock)(a);
+         for (unsigned i = 0; i < frames; ++i) {
+ #if DNBOX_DIAG_ARP_SKIP_QUIET
+             if (p->kind == ORIGINAL_SOUND_SYNTHONE) {
+-                unsigned quiet = S1Sequencer_skipQuiet(&a->seq, &a->prm, a->nheld, frames - i);
++                unsigned quiet = RUNTIME_OUT(S1Sequencer_skipQuiet)(&a->seq, &a->prm, a->nheld, frames - i);
+                 if (quiet) {
+                     a->age += quiet <= UINT32_MAX - a->age ? quiet : UINT32_MAX - a->age;
+                     s1c_arp_quiet_frames += quiet;
+@@ -729,21 +757,21 @@ int original_runtime_render(original_runtime_part *p, original_runtime_workspace
+                 }
+             }
+ #endif
+-            if (S1Sequencer_willFire(&a->seq, &a->prm, a->nheld)) {
+-                if (i > done && render_backend(p, w, left + done, right + done, i - done) != ORIGINAL_RUNTIME_OK)
++            if (RUNTIME_OUT(S1Sequencer_willFire)(&a->seq, &a->prm, a->nheld)) {
++                if (i > done && RUNTIME_OUT(render_backend)(p, w, left + done, right + done, i - done) != ORIGINAL_RUNTIME_OK)
+                     return p->status;
+                 done = i;
+                 int before = a->seq.mStepCounter, first = !a->seq.previousHeldNoteNumbersAECount && a->nheld;
+-                S1Sequencer_process(&a->seq, &a->prm, a->held, a->nheld, p, arp_key_on, arp_key_off);
++                RUNTIME_OUT(S1Sequencer_process)(&a->seq, &a->prm, a->held, a->nheld, p, arp_key_on, arp_key_off);
+                 if (p->status != ORIGINAL_RUNTIME_OK) return p->status;
+                 if (a->seq.gateOpen && (first || a->seq.mStepCounter != before)) { a->fired = 1; a->age = 0; }
+-            } else S1Sequencer_process(&a->seq, &a->prm, a->held, a->nheld, p, arp_key_on, arp_key_off);
++            } else RUNTIME_OUT(S1Sequencer_process)(&a->seq, &a->prm, a->held, a->nheld, p, arp_key_on, arp_key_off);
+             a->age += a->age < UINT32_MAX;
+         }
+-        return frames > done ? render_backend(p, w, left + done, right + done, frames - done) : p->status;
++        return frames > done ? RUNTIME_OUT(render_backend)(p, w, left + done, right + done, frames - done) : p->status;
+     }
+ #endif
+-    return render_backend(p, w, left, right, frames);
++    return RUNTIME_OUT(render_backend)(p, w, left, right, frames);
+ }
+ 
+ static int render_backend(original_runtime_part *p, original_runtime_workspace *w,
+@@ -778,7 +806,7 @@ static int render_backend(original_runtime_part *p, original_runtime_workspace *
+         original_chicago_backend_workspace workspace = {w->chicago.left, w->chicago.right,
+             w->chicago.converted[0], w->chicago.converted[1],
+             {w->chicago.scratch[0], w->chicago.scratch[1], w->chicago.scratch[2], w->chicago.scratch[3]}, 256};
+-        ok = original_chicago_backend_render(&p->dsp.chicago, &workspace, NULL, 0,
++        ok = CHICAGO_BACKEND_ENTRY(original_chicago_backend_render)(&p->dsp.chicago, &workspace, NULL, 0,
+             left, right, frames) == ORIGINAL_CHICAGO_BACKEND_OK;
+     }
+     return runtime_result(p, ok);
+diff --git a/firmware/src/app/original_runtime.h b/firmware/src/app/original_runtime.h
+index 5581859..cb639f6 100644
+--- a/firmware/src/app/original_runtime.h
++++ b/firmware/src/app/original_runtime.h
+@@ -39,7 +39,7 @@ typedef struct {
+ #endif
+ typedef struct {
+     original_runtime_backend dsp;
+-#if X0X_S1C && S1C_LIVE_DELAY
++#if X0X_S1C && S1C_LIVE_DELAY && !DNBOX_DIAG_S1_SHARED_DELAY
+     _Alignas(4) uint16_t s1_delay_spare[S1C_DLY_WORDS];  /* owner-local live delay migration */
+ #endif
+ #if X0X_ARP_ENGINE
+diff --git a/firmware/src/app/s1c_part.c b/firmware/src/app/s1c_part.c
+index 46d1449..60f943f 100644
+--- a/firmware/src/app/s1c_part.c
++++ b/firmware/src/app/s1c_part.c
+@@ -77,8 +77,14 @@ static void attach(s1_dry_part *part)
+ {
+     s1c_attach(&part->e, part->arena, part->wbuf, part->arena + S1C_RVB_BYTES, (int)(S1C_ARENA_BYTES - S1C_RVB_BYTES));
+ #if S1C_LIVE_DELAY
+-    if (separate_from_arena(part, part->delay_spare))
+-        s1c_attach_delay_spare(&part->e, part->delay_spare);
++    if (separate_from_arena(part, part->delay_spare)) {
++#if DNBOX_DIAG_S1_SHARED_DELAY
++        if (part->delay_shared)
++            s1c_attach_delay_scratch(&part->e, part->delay_spare);
++        else
++#endif
++            s1c_attach_delay_spare(&part->e, part->delay_spare);
++    }
+ #endif
+ }
+ 
+@@ -117,10 +123,29 @@ void s1_part_bind(s1_dry_part *part, void *arena)
+ #if S1C_LIVE_DELAY
+ void s1_part_bind_delay_spare(s1_dry_part *part, uint16_t spare[S1C_DLY_WORDS])
+ {
+-    if (spare == part->delay_spare || !separate_from_arena(part, spare)) return;
+-    if (!part->arena || s1c_attach_delay_spare(&part->e, spare))
++    if (
++#if DNBOX_DIAG_S1_SHARED_DELAY
++        !part->delay_shared &&
++#endif
++        spare == part->delay_spare) return;
++    if (!separate_from_arena(part, spare)) return;
++    if (!part->arena || s1c_attach_delay_spare(&part->e, spare)) {
+         part->delay_spare = spare;
++#if DNBOX_DIAG_S1_SHARED_DELAY
++        part->delay_shared = 0;
++#endif
++    }
+ }
++#if DNBOX_DIAG_S1_SHARED_DELAY
++void s1_part_bind_delay_scratch(s1_dry_part *part, uint16_t scratch[S1C_DLY_WORDS])
++{
++    if (!separate_from_arena(part, scratch)) return;
++    if (!part->arena || s1c_attach_delay_scratch(&part->e, scratch)) {
++        part->delay_spare = scratch;
++        part->delay_shared = scratch != NULL;
++    }
++}
++#endif
+ #endif
+ 
+ void s1_part_all_off(s1_dry_part *part)
+diff --git a/firmware/src/app/s1c_part.h b/firmware/src/app/s1c_part.h
+index 899b418..48bdeb3 100644
+--- a/firmware/src/app/s1c_part.h
++++ b/firmware/src/app/s1c_part.h
+@@ -24,6 +24,9 @@ typedef struct {
+     uint16_t program;          /* pack program, or S1_PART_INIT */
+     float detm;                /* program DETM: pitch bend scales it */
+     uint8_t damper, held;      /* held: voices kept sounding by the damper */
++#if S1C_LIVE_DELAY && DNBOX_DIAG_S1_SHARED_DELAY
++    uint8_t delay_shared;       /* retain the loan kind across preset reloads */
++#endif
+ } s1_dry_part;
+ 
+ /* Original bitCrushSampleRate is 2048..48000 Hz. Turning up the crush
+@@ -38,6 +41,9 @@ void s1_part_init(s1_dry_part *part);                    /* INIT program, no eff
+ void s1_part_bind(s1_dry_part *part, void *arena);       /* lend S1C_ARENA_BYTES (or NULL) */
+ #if S1C_LIVE_DELAY
+ void s1_part_bind_delay_spare(s1_dry_part *part, uint16_t spare[S1C_DLY_WORDS]);
++#if DNBOX_DIAG_S1_SHARED_DELAY
++void s1_part_bind_delay_scratch(s1_dry_part *part, uint16_t scratch[S1C_DLY_WORDS]);
++#endif
+ #endif
+ int s1_part_program(s1_dry_part *part, unsigned program); /* pack program or S1_PART_INIT; 1 = loaded */
+ unsigned s1_part_programs(void);                         /* programs in the mapped pack, 0 if none */
 diff --git a/firmware/src/app/smc_mixer.c b/firmware/src/app/smc_mixer.c
 index fc4a31c..b1a6c41 100644
 --- a/firmware/src/app/smc_mixer.c
@@ -858,10 +1617,10 @@ index fc4a31c..b1a6c41 100644
      cv_begin(240, KNOB_H, C_BLACK);
      cv_rect(0, 0, 240, 1, C_LINE);
 diff --git a/firmware/src/app/ui.c b/firmware/src/app/ui.c
-index 878b901..e49ef07 100644
+index 878b901..f179dff 100644
 --- a/firmware/src/app/ui.c
 +++ b/firmware/src/app/ui.c
-@@ -5415,8 +5415,10 @@ static void input(void)
+@@ -5415,9 +5415,13 @@ static void input(void)
  /* gfx.c sizes the one screen strip (CV_ROWS) to this main area. The unity
   * build sees that macro; a host file that compiles ui.c alone does not. */
  #ifdef CV_ROWS
@@ -869,10 +1628,73 @@ index 878b901..e49ef07 100644
  _Static_assert((X0X_UI_SMALL_CANVAS ? 1u : 2u) * BAND_H <= CV_ROWS, "main area taller than the screen strip");
  _Static_assert(KNOB_H <= CV_ROWS, "knob row taller than the screen strip");
 +#endif
++#if !CV_TAPE_THIN
  _Static_assert(HDR_H <= CV_ROWS, "header taller than the screen strip");
++#endif
  _Static_assert(HDR_H + 2u * BAND_H + KNOB_H == 240u, "the three strips must tile the 240-row panel");
  #endif
-@@ -5486,9 +5488,20 @@ static void cv_lcd_full(uint32_t x, uint32_t y)
+ 
+@@ -5425,7 +5429,10 @@ _Static_assert(HDR_H + 2u * BAND_H + KNOB_H == 240u, "the three strips must tile
+ /* Dirty-tile DMA uses a dedicated, bounded .bss buffer. Full-row DMA
+  * reads the untouched canvas until lcd_sync. Pool capacity is unchanged (0.0.24.1 has only 136 bytes above its pool gate).
+  * 48 x 16 x RGB565 = 1536 bytes, 1.024 ms at the SMK-37's 12 MHz SPI. */
++#define CV_TAPE_DMA_OVERLAY (X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL && DNBOX_UI_TAPE_DMA_OVERLAY)
++#if !CV_TAPE_DMA_OVERLAY
+ static uint16_t cv_lcd_txbuf[X0X_LCD_MAX_DMA_BYTES / 2u];
++#endif
+ static uint32_t blit_hash[4];
+ static uint8_t part_header_snapshot_valid;
+ static uint8_t cv_tile_valid[4];
+@@ -5461,16 +5468,47 @@ static void cv_lcd_maybe_input(void)
+         cv_lcd_input();
+     }
+ }
+-typedef struct { uint32_t x, y; } cv_lcd_pos_t;
++typedef struct {
++    uint32_t x, y;
++#if CV_TAPE_DMA_OVERLAY
++    uint32_t tape_bytes;  /* zero for raster-only commits */
++#endif
++} cv_lcd_pos_t;
+ static void cv_lcd_emit(void *context, const uint16_t *px, uint32_t stride,
+                          uint32_t x, uint32_t y, uint32_t w, uint32_t h)
+ {
+     const cv_lcd_pos_t *pos = (const cv_lcd_pos_t *)context;
++#if CV_TAPE_DMA_OVERLAY
++    /* Every live scene starts in the tape prefix, even for a later band.
++     * The suffix is free during replay. Preserve a normal tile batch when
++     * it fits and split only a batch that would overwrite live commands. */
++    const uint32_t free_pixels = (sizeof cv_tape_words - pos->tape_bytes) / sizeof(uint16_t);
++    if (free_pixels >= X0X_LCD_TILE_W * h) {
++        uint32_t step = w;
++        while (step * h > free_pixels)
++            step -= X0X_LCD_TILE_W;
++        uint16_t *tx = cv_tape_words + sizeof cv_tape_words / sizeof(uint16_t) - step * h;
++        for (uint32_t dx = 0; dx < w; dx += step) {
++            const uint32_t width = w - dx < step ? w - dx : step;
++            lcd_sync();
++            x0x_lcd_tile_pack(tx, px, stride, x + dx, y, width, h);
++            lcd_blit(pos->x + x + dx, pos->y + y, width, h, tx);
++        }
++    } else {
++        /* A full tape still renders. Each source row is contiguous and stays
++         * live until lcd_sync; there is no need to pack into its commands. */
++        for (uint32_t dy = 0; dy < h; ++dy) {
++            lcd_sync();
++            lcd_blit(pos->x + x, pos->y + y + dy, w, 1u, px + (y + dy) * stride + x);
++        }
++    }
++#else
+     /* The previous DMA can still read cv_lcd_txbuf: never overwrite it early.
+      * This wait is bounded by the previous <=1536-byte pixel transfer. */
+     lcd_sync();
+     x0x_lcd_tile_pack(cv_lcd_txbuf, px, stride, x, y, w, h);
+     lcd_blit(pos->x + x, pos->y + y, w, h, cv_lcd_txbuf);
++#endif
+     cv_lcd_maybe_input();
+ }
+ /* A whole-strip repaint already has contiguous full-width rows in cv_px.
+@@ -5486,9 +5524,20 @@ static void cv_lcd_full(uint32_t x, uint32_t y)
          cv_lcd_maybe_input();
      }
  }
@@ -893,7 +1715,16 @@ index 878b901..e49ef07 100644
      uint32_t h = cv_hash();
      if (h != blit_hash[region]) {
          blit_hash[region] = h;
-@@ -5531,7 +5544,11 @@ static void cv_commit_rect(int region, uint32_t x, uint32_t y)
+@@ -5516,7 +5565,7 @@ static uint32_t header_full_hash, popup_knob_full_hash;
+ static void cv_commit_rows(int region, uint32_t x, uint32_t y,
+                            uint32_t rows, uint32_t *hashes)
+ {
+-    cv_lcd_pos_t pos = {x, y};
++    cv_lcd_pos_t pos = {.x = x, .y = y};
+     int force = !blit_hash[region] || !cv_tile_valid[region];
+     blit_hash[region] = 1u;
+     cv_tile_valid[region] = 1u;
+@@ -5531,25 +5580,45 @@ static void cv_commit_rect(int region, uint32_t x, uint32_t y)
  #if X0X_UI_SMALL_CANVAS
  /* Separate hash rows per band. All other main owners in this build use the
   * same partition; whole-main invalidations still force both bands. */
@@ -905,8 +1736,11 @@ index 878b901..e49ef07 100644
 +static void cv_commit_main_slice(unsigned band)
  {
      static uint8_t force;
-     cv_lcd_pos_t pos = {0, MAIN_Y + band * BAND_H};
-@@ -5541,15 +5558,31 @@ static void cv_commit_main_band(unsigned band)
+-    cv_lcd_pos_t pos = {0, MAIN_Y + band * BAND_H};
++    cv_lcd_pos_t pos = {.y = MAIN_Y + band * BAND_H};
+     if (!band) {
+         force = !blit_hash[1] || !cv_tile_valid[1];
+         /* Preserve any invalidation issued by live input during either send. */
          blit_hash[1] = 1u;
          cv_tile_valid[1] = 1u;
      }
@@ -939,7 +1773,28 @@ index 878b901..e49ef07 100644
  }
  
  /* Full-band changes need no per-tile pixel packing. Send the same pixels
-@@ -5590,8 +5623,14 @@ static void cv_commit_header(void)
+@@ -5572,9 +5641,15 @@ static void cv_commit_full_with_tiles(int region, uint32_t x, uint32_t y,
+ 
+ /* Tiny beat, cue and status changes use dirty header tiles. Unchanged frames
+  * pay only the same single whole-band hash as 0.0.24.3. */
++#if CV_TAPE_THIN
++static void cv_tape_commit_header(void);
++#endif
+ static void cv_commit_header(void)
+ {
+     part_header_snapshot_valid = 0;
++#if CV_TAPE_THIN
++    cv_tape_commit_header();
++#else
+     if (!blit_hash[0] || !cv_tile_valid[0]) {
+         /* Cold full-band transfer already computes all tile hashes. Avoid
+          * hashing the full canvas twice; learn its full hash next frame. */
+@@ -5586,12 +5661,19 @@ static void cv_commit_header(void)
+     if (h == header_full_hash) return;
+     cv_commit_rows(0, 0, 0, HDR_H, header_tileh);
+     header_full_hash = h;
++#endif
+ }
  
  /* SMC details use small dirty tiles after a full redraw; the separate popup
   * full hash avoids repeated descriptor-band work in a stable frame. */
@@ -954,7 +1809,7 @@ index 878b901..e49ef07 100644
      if (!blit_hash[3] || !cv_tile_valid[3]) {
          /* First popup redraw uses the established tile hashes for the whole
           * strip. Defer its duplicate full-canvas hash until the next frame. */
-@@ -5603,6 +5642,7 @@ static void cv_commit_popup_knobs(void)
+@@ -5603,6 +5685,7 @@ static void cv_commit_popup_knobs(void)
      if (h == popup_knob_full_hash) return;
      cv_commit_knobs(3);
      popup_knob_full_hash = h;
@@ -962,7 +1817,7 @@ index 878b901..e49ef07 100644
  }
  
  static uint16_t blend(uint16_t a, uint16_t b, int t)  /* a..b, t of 16 */
-@@ -5739,6 +5779,9 @@ static __attribute__((noinline)) uint32_t corner_coverage(uint32_t index)
+@@ -5739,6 +5822,9 @@ static __attribute__((noinline)) uint32_t corner_coverage(uint32_t index)
   * The outline still paints its top, bottom and side pixels in that order. */
  static UI_DRAW void rounded_box(int x,int y,int w,int h,int r,uint16_t c,int border)
  {
@@ -972,7 +1827,7 @@ index 878b901..e49ef07 100644
      if(!border && (w<=0 || h<=0))return;
      if(r>w/2)r=w/2;
      if(r>h/2)r=h/2;
-@@ -5774,6 +5817,9 @@ static void frame(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c) { rfra
+@@ -5774,6 +5860,9 @@ static void frame(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c) { rfra
  /* an anti-aliased disc of radius r (float) at (cx, cy) */
  static void disc(float cx, float cy, float r, uint16_t c)
  {
@@ -982,7 +1837,7 @@ index 878b901..e49ef07 100644
      int32_t x0 = (int32_t)fm_floorf(cx - r - 1.0f), x1 = (int32_t)(cx + r + 1.0f);
      int32_t y0 = (int32_t)fm_floorf(cy - r - 1.0f), y1 = (int32_t)(cy + r + 1.0f), x, y;
      for (y = y0; y <= y1; y++)
-@@ -5804,6 +5850,16 @@ static float turns(float y, float x)
+@@ -5804,6 +5893,16 @@ static float turns(float y, float x)
  #include "ui_arc8_geometry.h"
  static void arc(int32_t cx, int32_t cy, int32_t r, float v, uint16_t track, uint16_t fill, int bipolar)
  {
@@ -999,7 +1854,7 @@ index 878b901..e49ef07 100644
      const float th = 3.4f, a0 = 0.375f, sweep = 0.75f;  /* start at 135 degrees, in turns */
      float ro = (float)r, ri = ro - th, rm = ro - th * 0.5f, fx = (float)cx + 0.5f, fy = (float)cy + 0.5f;
      float lo = bipolar ? (v < 0.5f ? v : 0.5f) : 0.0f, hi = bipolar ? (v < 0.5f ? 0.5f : v) : v;
-@@ -5847,6 +5903,9 @@ static void arc(int32_t cx, int32_t cy, int32_t r, float v, uint16_t track, uint
+@@ -5847,6 +5946,9 @@ static void arc(int32_t cx, int32_t cy, int32_t r, float v, uint16_t track, uint
  
  static void play_icon(int32_t x, int32_t y, uint16_t c)
  {
@@ -1009,7 +1864,7 @@ index 878b901..e49ef07 100644
      int32_t i, j;
      for (j = 0; j < 11; j++)                           /* a triangle, edges anti-aliased */
          for (i = 0; i < 9; i++) {
-@@ -5871,6 +5930,9 @@ static int steps_len(void)
+@@ -5871,6 +5973,9 @@ static int steps_len(void)
  /* Horizontal runs keep the small-cell atlas cheap to paint at either scale. */
  static UI_DRAW void ui_pictogram(int x,int y,int glyph,int scale,uint16_t ink)
  {
@@ -1019,7 +1874,7 @@ index 878b901..e49ef07 100644
      if ((unsigned)glyph>=UI_G_COUNT || scale<1 || scale>3) return;
      for (int row=0;row<9;row++) {
          uint16_t bits=ui_pictogram_row((unsigned)glyph,(unsigned)row);
-@@ -6677,6 +6739,13 @@ static __attribute__((unused)) uint32_t pat_part_bits16(const pattern_t *pt, int
+@@ -6677,6 +6782,13 @@ static __attribute__((unused)) uint32_t pat_part_bits16(const pattern_t *pt, int
  /* 8 px wide row in a pattern glyph: each column is on when either of two 16th steps hits */
  static void pat_glyph_row(int32_t x, int32_t y, const uint8_t strength[8], uint16_t c, int current)
  {
@@ -1033,7 +1888,7 @@ index 878b901..e49ef07 100644
      int i;
      for (i = 0; i < 8; i++)
          if (strength[i])
-@@ -6950,21 +7019,34 @@ static UI_DRAW void draw_master_wave(void)
+@@ -6950,21 +7062,34 @@ static UI_DRAW void draw_master_wave(void)
          cv_line(X0, MID, X0 + W - 1, MID, part_col());
          return;
      }
@@ -1069,7 +1924,7 @@ index 878b901..e49ef07 100644
  }
  
  static UI_DRAW void draw_mix(int band)
-@@ -7602,7 +7684,7 @@ static UI_DRAW void draw_footer(void)
+@@ -7602,7 +7727,7 @@ static UI_DRAW void draw_footer(void)
      segs(4, vc(&FONT_T, FOOT_Y, 9), &FONT_T, col, FOOT_GAP, a, b, c, 0);
  }
  
@@ -1078,7 +1933,7 @@ index 878b901..e49ef07 100644
  /* A full 69-row raster occupies the head of cv_px. Its unused last 13
   * rows carry one lossless pixel transcript until both writes are finished. */
  #define CV_STAGE_PIXELS (240u * BAND_H)
-@@ -7651,6 +7733,11 @@ static UI_DRAW int cv_stage_unpack(unsigned len)
+@@ -7651,6 +7776,11 @@ static UI_DRAW int cv_stage_unpack(unsigned len)
  }
  #endif
  
@@ -1090,7 +1945,7 @@ index 878b901..e49ef07 100644
  static UI_DRAW void draw_main(void)
  {
      int band, readout = ui.touched >= 0 && (int32_t)(ui.touch_until - plat_ms()) > 0 &&
-@@ -7714,7 +7801,12 @@ static UI_DRAW void draw_main(void)
+@@ -7714,7 +7844,12 @@ static UI_DRAW void draw_main(void)
      cv_begin(240, 2 * BAND_H, C_BLACK);           /* both bands, then one transfer: no tear between them */
  #endif
  #if X0X_UI_SMALL_CANVAS
@@ -1103,7 +1958,7 @@ index 878b901..e49ef07 100644
      /* Nonmodal renderer has no input callback. Paint the later physical
       * band first and save its pixels BEFORE either band can fire input. */
      for (int pass=0;pass<2;++pass) {
-@@ -7727,6 +7819,9 @@ static UI_DRAW void draw_main(void)
+@@ -7727,6 +7862,9 @@ static UI_DRAW void draw_main(void)
                    modal.route ? modal.bg : C_BLACK);
  #endif
          cv_band(band * BAND_H, BAND_H);
@@ -1113,7 +1968,7 @@ index 878b901..e49ef07 100644
  #if X0X_UI_SMALL_CANVAS
          if (modal.route) {
              if (modal.route == 1) draw_help(band, &modal);
-@@ -7771,6 +7866,13 @@ static UI_DRAW void draw_main(void)
+@@ -7771,6 +7909,13 @@ static UI_DRAW void draw_main(void)
              !(ui.view == V_PART && (is_drum() || is_303())))
              draw_readout();
  #if X0X_UI_SMALL_CANVAS
@@ -1127,7 +1982,7 @@ index 878b901..e49ef07 100644
          if (band==1) {
              if (!(staged_len=cv_stage_pack())) {
  #ifdef X0X_HOST
-@@ -7782,6 +7884,7 @@ static UI_DRAW void draw_main(void)
+@@ -7782,6 +7927,7 @@ static UI_DRAW void draw_main(void)
              cv_commit_main_band(0);
              if(cv_stage_unpack(staged_len))cv_commit_main_band(1);
          }
@@ -1135,7 +1990,7 @@ index 878b901..e49ef07 100644
  #endif
      }
  #if !X0X_UI_SMALL_CANVAS
-@@ -7851,6 +7954,9 @@ static float miami_wave_plot_y(int pulse, float v)
+@@ -7851,6 +7997,9 @@ static float miami_wave_plot_y(int pulse, float v)
  }
  static UI_DRAW void draw_wave_glyph(int cx, int y, int shape, int mix, uint16_t col, uint16_t face)
  {
@@ -1145,7 +2000,7 @@ index 878b901..e49ef07 100644
      if(shape==2 || shape==3) {
          /* Integrate line coverage in four horizontal subcolumns. Sample the
           * actual periodic function, never blur/average its amplitude or duty.
-@@ -8442,14 +8548,25 @@ static UI_DRAW void draw_drum_amp_inline(int p,int active,int y,int h,int level_
+@@ -8442,14 +8591,25 @@ static UI_DRAW void draw_drum_amp_inline(int p,int active,int y,int h,int level_
      else if(level_time) { x0=33;top=y+21;y0-=7;span=193;
          cv_rect(x0,(top+y0)/2,194,1,SOUND_LINE);
      }
@@ -1171,7 +2026,7 @@ index 878b901..e49ef07 100644
      if(level_time<0)return; /* inactive KIT summary shares the curve without axes or a meter */
      if(level_time) {
          cv_text(142,y+3,&FONT_T,"LEVEL/TIME",SOUND_GRAY);
-@@ -8508,19 +8625,36 @@ static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
+@@ -8508,19 +8668,36 @@ static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
      }
      cv_rect(x0,y0-off,215,1,SOUND_SELECT_SIDE);
      if(e.present&8u)cv_line(xs[3],top-off,xs[3],ys-2-off,SOUND_DIM); /* note-off only for release */
@@ -1209,7 +2064,7 @@ index 878b901..e49ef07 100644
      }
      if(e.present&4u)cv_line(xs[2],ys-off,xs[3],ys-off,edited==2?hi:col);
      for(k=0;k<4;k++) {
-@@ -9583,6 +9717,9 @@ static UI_DRAW void knob_tag(char *t)
+@@ -9583,6 +9760,9 @@ static UI_DRAW void knob_tag(char *t)
  
  #include "ui_chance_probe.h"
  #include "ui_break_layout_controls.h"
@@ -1393,7 +2248,7 @@ index 0000000..308b16e
 +    cv_tape_write(op,top,bottom,args,sizeof args,extra,sizeof extra); \
 +} while(0)
 diff --git a/firmware/src/dsp/breaks.c b/firmware/src/dsp/breaks.c
-index 6c1abaa..00d02f9 100644
+index 6c1abaa..0699499 100644
 --- a/firmware/src/dsp/breaks.c
 +++ b/firmware/src/dsp/breaks.c
 @@ -56,6 +56,13 @@ static void brk_config_unlock(uint32_t state) { (void)state; }
@@ -1410,6 +2265,54 @@ index 6c1abaa..00d02f9 100644
  #if X0X_SUPERJ6_FACTORY
  #include "break_retrigger_packed.h"
  #else
+@@ -300,12 +307,12 @@ X0X_COLD static void bank_fill(brk_bank_t *k, const brk_loop_t *loop)
+         k->start[s] = (n >> 5) * s + ((n & 31u) * s >> 5);  /* n * s / 32 without overflow */
+     for (i = 0, s = 0; i < n; i++) {                       /* one pass: record states, decode on */
+         if (!(i & ((1u << sh) - 1u))) {
+-            k->ck[i >> sh].pred = (int16_t)pred;
+-            k->ck[i >> sh].idx = (uint8_t)idx;
++            k->ck_pred[i >> sh] = (int16_t)pred;
++            k->ck_idx[i >> sh] = (uint8_t)idx;
+         }
+         while (s < 32 && k->start[s] == i) {
+-            k->at_start[s].pred = (int16_t)pred;
+-            k->at_start[s].idx = (uint8_t)idx;
++            k->start_pred[s] = (int16_t)pred;
++            k->start_idx[s] = (uint8_t)idx;
+             s++;
+         }
+         ima_decode(k->adpcm, i, &pred, &idx);
+@@ -324,8 +331,8 @@ X0X_COLD static void pend_store(breaks_t *b, int which, const brk_loop_t *loop)
+ static void bank_seek(const brk_bank_t *k, uint32_t p, int32_t *pred, int32_t *idx)
+ {
+     uint32_t c = p >> k->ck_shift, i = c << k->ck_shift;
+-    *pred = k->ck[c].pred;
+-    *idx = k->ck[c].idx;
++    *pred = k->ck_pred[c];
++    *idx = k->ck_idx[c];
+     while (i < p)
+         ima_decode(k->adpcm, i++, pred, idx);
+ }
+@@ -499,8 +506,8 @@ static void bank_seek_reverse(brk_voice_t *v, const brk_bank_t *k, uint32_t p, i
+     }
+     c = p >> k->ck_shift;
+     i = c << k->ck_shift;
+-    *pred = k->ck[c].pred;
+-    *idx = k->ck[c].idx;
++    *pred = k->ck_pred[c];
++    *idx = k->ck_idx[c];
+     /* rev_fetch passes a BRK_RCH-aligned base. If it is also an exact
+      * checkpoint, no decoding or adjacent-state lookup is necessary. */
+     if (i == p) {
+@@ -610,7 +617,7 @@ __attribute__((noinline)) static int slice_start(breaks_t *b, int bk, int sl, fl
+     sl %= k->slices;
+     unsigned boundary = (unsigned)sl * (32u / k->slices);
+     return voice_start_on(b, k, bk, sl, k->start[boundary], b->perf.reverse, 1,
+-                   k->at_start[boundary].pred, k->at_start[boundary].idx, hit_gain);
++                   k->start_pred[boundary], k->start_idx[boundary], hit_gain);
+ }
+ 
+ /* ---- the generator ---------------------------------------------------------------------- */
 @@ -890,6 +897,9 @@ void breaks_stop(breaks_t *b)
  /* Boot only (engine_init). The render, the step, and the live keys do not call it. */
  X0X_COLD void breaks_init(breaks_t *b)
@@ -1420,8 +2323,34 @@ index 6c1abaa..00d02f9 100644
      uint8_t *p = (uint8_t *)b;
      uint32_t i;
      for (i = 0; i < sizeof(*b); i++)
+diff --git a/firmware/src/dsp/breaks.h b/firmware/src/dsp/breaks.h
+index b02e407..70096a0 100644
+--- a/firmware/src/dsp/breaks.h
++++ b/firmware/src/dsp/breaks.h
+@@ -40,18 +40,14 @@ typedef struct {
+ /* indices of breaks_param() past the per-pattern settings */
+ enum { BRK_LEVEL = BRK_NSET, BRK_PITCH, BRK_REV, BRK_DLY, BRK_NPARAM };
+ 
+-typedef struct {
+-    int16_t pred;                     /* IMA state BEFORE decoding the nibble at that index */
+-    uint8_t idx, rsv;
+-} brk_ima_t;
+-
+ typedef struct brk_bank {
+     const uint8_t *adpcm;
+     uint32_t n;                       /* samples */
+     float sp16;                       /* source samples per 16th note: n / (bars * 16) */
+     uint32_t start[33];                /* exact max-32 boundaries, start[32] = n */
+-    brk_ima_t at_start[32];            /* exact decoder state at each max-32 boundary */
+-    brk_ima_t ck[BRK_NCK];            /* decoder state every 1 << ck_shift samples */
++    /* Parallel fields retain aligned reads without each checkpoint's padding byte. */
++    int16_t start_pred[32], ck_pred[BRK_NCK];
++    uint8_t start_idx[32], ck_idx[BRK_NCK];
+     uint8_t ck_shift;
+     volatile uint8_t valid;           /* 0 while this snapshot is being built; published only when 1 */
+     uint8_t gen;                      /* bumped on every load of this snapshot */
 diff --git a/firmware/src/dsp/drum808.c b/firmware/src/dsp/drum808.c
-index e31f04a..a91c53d 100644
+index e31f04a..b5134d0 100644
 --- a/firmware/src/dsp/drum808.c
 +++ b/firmware/src/dsp/drum808.c
 @@ -31,6 +31,20 @@
@@ -1624,8 +2553,7 @@ index e31f04a..a91c53d 100644
  
 -D8_TICK float tom_tick(d8_tom_t *v)
 +static inline __attribute__((always_inline)) float tom_finish(d8_tom_t *v, float strike, float skin)
- {
--    float gate = 0.0f, strike, skin = 0.0f, x, y, out;
++{
 +    float x = fm_mac_add(strike + skin, v->loop_g, opamp_clip(v->fb, 12.0f, 1.0f / 12.0f));
 +    float y = bp_run(&v->bt, x);
 +    v->fb = y;
@@ -1641,7 +2569,8 @@ index e31f04a..a91c53d 100644
 +}
 +
 +D8_RENDER_HOT D8_TICK float tom_tick(d8_tom_t *v)
-+{
+ {
+-    float gate = 0.0f, strike, skin = 0.0f, x, y, out;
 +    float gate = 0.0f, strike, skin = 0.0f;
      if (D8_UNLIKELY(v->gate > 0)) {
          gate = v->accent_v;
@@ -2096,8 +3025,180 @@ index e31f04a..a91c53d 100644
  {
      float v, u;
      int i;
-@@ -2319,7 +2662,7 @@ void drum808_trigger(drum808_t *d, int track, float vel)
+@@ -2219,6 +2562,12 @@ __attribute__((noinline)) static void choke_lane(d8_lane_t *l)
+ 
+ __attribute__((noinline)) static float lane_hz(int s, float tune) { return d8_midicps(k_base_note[s] + tune); }
+ 
++#if DNBOX_DIAG_DRUM_CONTROL_SRAM
++#define D8_TRIGGER_OUT(fn) FM1_XIP_ENTRY(fn)
++__attribute__((noinline, section(".text.realtime_control_sram.drum808_trigger")))
++#else
++#define D8_TRIGGER_OUT(fn) (fn)
++#endif
+ void drum808_trigger(drum808_t *d, int track, float vel)
+ {
+     int s, lane;
+@@ -2229,7 +2578,7 @@ void drum808_trigger(drum808_t *d, int track, float vel)
+         return;                                   /* drums are one-shots: no note-off */
+     if (vel > 1.0f)
+         vel = 1.0f;
+-    s = track_sound(d, track);
++    s = D8_TRIGGER_OUT(track_sound)(d, track);
+     pv = d->potv[s];
+     pot = d->pot[s];
+     tune = pv[D8P_TUNE];
+@@ -2243,6 +2592,14 @@ void drum808_trigger(drum808_t *d, int track, float vel)
+     if (volts > 14.0f) volts = 14.0f;
+     soft = vgain < 1.0f ? vgain : 1.0f;
+ 
++#if DNBOX_DIAG_DRUM_CONTROL_SRAM
++    static const uint8_t lanes[D8_NUM] = {
++        [D8_BD]=L_BD, [D8_SD]=L_SD, [D8_LT]=L_T0, [D8_MT]=L_T1, [D8_HT]=L_T2,
++        [D8_RS]=L_RS, [D8_CP]=L_CP, [D8_CB]=L_CB, [D8_CY]=L_CY, [D8_OH]=L_OH, [D8_CH]=L_CH,
++    };
++    lane = track == D8_RS && s == D8S_CL ? L_CL :
++           track == D8_CP && s == D8S_MA ? L_MA : lanes[track];
++#else
+     switch (track) {
+     case D8_LT: case D8_MT: case D8_HT: lane = L_T0 + (track - D8_LT); break;
+     case D8_RS: lane = s == D8S_CL ? L_CL : L_RS; break;
+@@ -2253,6 +2610,7 @@ void drum808_trigger(drum808_t *d, int track, float vel)
+     case D8_CH: lane = L_CH; break;
+     default: lane = track; break;                 /* BD, SD */
      }
++#endif
+     d->lane[lane].hit = vgain;
+     d->lane[lane].pk = 0.0f;
+     d->lane[lane].now = 0.0f;
+@@ -2261,12 +2619,60 @@ void drum808_trigger(drum808_t *d, int track, float vel)
+     d->lane[lane].snd = (uint8_t)s;
+ 
+     /* the hats share one metal source: CH cuts OH (Mutual: OH cuts CH too) */
+-    if (track == D8_CH && d->choke >= 1) { choke_lane(&d->lane[L_OH]); hat_choke(&d->oh); }
+-    if (track == D8_OH && d->choke == 2) { choke_lane(&d->lane[L_CH]); hat_choke(&d->ch); }
+-
++    if (track == D8_CH && d->choke >= 1) { D8_TRIGGER_OUT(choke_lane)(&d->lane[L_OH]); D8_TRIGGER_OUT(hat_choke)(&d->oh); }
++    if (track == D8_OH && d->choke == 2) { D8_TRIGGER_OUT(choke_lane)(&d->lane[L_CH]); D8_TRIGGER_OUT(hat_choke)(&d->ch); }
++
++#if DNBOX_DIAG_DRUM_CONTROL_SRAM
++    if (s <= D8S_HC) {
++        if (s == D8S_BD) {
++            D8_TRIGGER_OUT(bd_trigger)(&d->bd, D8_TRIGGER_OUT(lane_hz)(s, tune), (float)pot[D8P_DECAY] / 127.0f, (float)pot[D8P_X1] / 127.0f,
++                       (float)pot[D8P_X2] / 127.0f, volts);
++            d->lane[lane].hit = soft;
++        } else if (s == D8S_SD) {
++            /* Tone: the 808 panel's (8W8 fixes it at the centre, 0.5 = pot 64) */
++            int tp = pot[D8P_X2];
++            float tone = tp <= 64 ? (float)tp * (1.0f / 128.0f) : 0.5f + (float)(tp - 64) * (0.5f / 63.0f);
++            D8_TRIGGER_OUT(sd_trigger)(&d->sd, D8_TRIGGER_OUT(d8_exp2_cr)(tune / 12.0f), (float)pot[D8P_DECAY] / 127.0f, tone,
++                       (float)pot[D8P_X1] / 127.0f, volts);
++            d->lane[lane].hit = soft;
++        } else {
++            D8_TRIGGER_OUT(tom_trigger)(&d->tom[lane - L_T0], s >= D8S_LC, D8_TRIGGER_OUT(lane_hz)(s, tune), decay, volts);
++            d->lane[lane].hit = soft;
++        }
++    } else if (s < D8S_CB) {
++        if (s == D8S_RS) {
++            D8_TRIGGER_OUT(rs_trigger)(&d->rs, D8_TRIGGER_OUT(lane_hz)(s, tune), decay * 9.12f, D8_TRIGGER_OUT(d8_midicps)(63.0f + tune), D8_TRIGGER_OUT(d8_midicps)(118.0f + tune));
++        } else if (s == D8S_CL) {
++            D8_TRIGGER_OUT(cl_trigger)(&d->cl, D8_TRIGGER_OUT(d8_exp2_cr)(tune / 12.0f), (float)pot[D8P_DECAY] / 127.0f, volts);
++            d->lane[lane].hit = soft;
++        } else if (s == D8S_MA) {
++            D8_TRIGGER_OUT(ma_trigger)(&d->ma, D8_TRIGGER_OUT(d8_exp2_cr)(tune / 12.0f), decay, (float)pot[D8P_X1] / 127.0f, volts);
++            d->lane[lane].hit = soft;
++        } else if (s == D8S_CP) {
++            D8_TRIGGER_OUT(cp_trigger)(&d->cp, D8_TRIGGER_OUT(d8_exp2_cr)(tune / 12.0f), decay);
++        }
++    } else {
++        if (s == D8S_CB) {
++            D8_TRIGGER_OUT(bank_ratio)(&d->bank, tune);
++            D8_TRIGGER_OUT(cb_ratio)(&d->cb, tune);
++            D8_TRIGGER_OUT(cb_trigger)(&d->cb, decay, volts);
++            d->lane[lane].hit = soft;
++        } else if (s == D8S_CH) {
++            D8_TRIGGER_OUT(bank_ratio)(&d->bank, tune);
++            D8_TRIGGER_OUT(hat_trigger)(&d->ch, decay, 4.0f);
++        } else if (s == D8S_OH) {
++            D8_TRIGGER_OUT(bank_ratio)(&d->bank, tune);
++            D8_TRIGGER_OUT(hat_trigger)(&d->oh, decay, 4.0f);
++        } else {
++            D8_TRIGGER_OUT(bank_ratio)(&d->bank, tune);
++            D8_TRIGGER_OUT(cy_ratio)(&d->cy, tune);
++            D8_TRIGGER_OUT(cy_trigger)(&d->cy, decay, 4.0f);
++        }
++    }
++#else
+     switch (s) {
+     case D8S_BD:
+-        bd_trigger(&d->bd, lane_hz(s, tune), (float)pot[D8P_DECAY] / 127.0f, (float)pot[D8P_X1] / 127.0f,
++        D8_TRIGGER_OUT(bd_trigger)(&d->bd, D8_TRIGGER_OUT(lane_hz)(s, tune), (float)pot[D8P_DECAY] / 127.0f, (float)pot[D8P_X1] / 127.0f,
+                    (float)pot[D8P_X2] / 127.0f, volts);
+         d->lane[lane].hit = soft;
+         break;
+@@ -2274,52 +2680,53 @@ void drum808_trigger(drum808_t *d, int track, float vel)
+         /* Tone: the 808 panel's (8W8 fixes it at the centre, 0.5 = pot 64) */
+         int tp = pot[D8P_X2];
+         float tone = tp <= 64 ? (float)tp * (1.0f / 128.0f) : 0.5f + (float)(tp - 64) * (0.5f / 63.0f);
+-        sd_trigger(&d->sd, d8_exp2_cr(tune / 12.0f), (float)pot[D8P_DECAY] / 127.0f, tone,
++        D8_TRIGGER_OUT(sd_trigger)(&d->sd, D8_TRIGGER_OUT(d8_exp2_cr)(tune / 12.0f), (float)pot[D8P_DECAY] / 127.0f, tone,
+                    (float)pot[D8P_X1] / 127.0f, volts);
+         d->lane[lane].hit = soft;
+         break;
+     }
+     case D8S_LT: case D8S_MT: case D8S_HT: case D8S_LC: case D8S_MC: case D8S_HC:
+-        tom_trigger(&d->tom[lane - L_T0], s >= D8S_LC, lane_hz(s, tune), decay, volts);
++        D8_TRIGGER_OUT(tom_trigger)(&d->tom[lane - L_T0], s >= D8S_LC, D8_TRIGGER_OUT(lane_hz)(s, tune), decay, volts);
+         d->lane[lane].hit = soft;
+         break;
+     case D8S_RS:
+-        rs_trigger(&d->rs, lane_hz(s, tune), decay * 9.12f, d8_midicps(63.0f + tune), d8_midicps(118.0f + tune));
++        D8_TRIGGER_OUT(rs_trigger)(&d->rs, D8_TRIGGER_OUT(lane_hz)(s, tune), decay * 9.12f, D8_TRIGGER_OUT(d8_midicps)(63.0f + tune), D8_TRIGGER_OUT(d8_midicps)(118.0f + tune));
+         break;
+     case D8S_CL:
+-        cl_trigger(&d->cl, d8_exp2_cr(tune / 12.0f), (float)pot[D8P_DECAY] / 127.0f, volts);
++        D8_TRIGGER_OUT(cl_trigger)(&d->cl, D8_TRIGGER_OUT(d8_exp2_cr)(tune / 12.0f), (float)pot[D8P_DECAY] / 127.0f, volts);
+         d->lane[lane].hit = soft;
+         break;
+     case D8S_MA:
+-        ma_trigger(&d->ma, d8_exp2_cr(tune / 12.0f), decay, (float)pot[D8P_X1] / 127.0f, volts);
++        D8_TRIGGER_OUT(ma_trigger)(&d->ma, D8_TRIGGER_OUT(d8_exp2_cr)(tune / 12.0f), decay, (float)pot[D8P_X1] / 127.0f, volts);
+         d->lane[lane].hit = soft;
+         break;
+     case D8S_CP:
+-        cp_trigger(&d->cp, d8_exp2_cr(tune / 12.0f), decay);
++        D8_TRIGGER_OUT(cp_trigger)(&d->cp, D8_TRIGGER_OUT(d8_exp2_cr)(tune / 12.0f), decay);
+         break;
+     case D8S_CB:
+-        bank_ratio(&d->bank, tune);
+-        cb_ratio(&d->cb, tune);
+-        cb_trigger(&d->cb, decay, volts);
++        D8_TRIGGER_OUT(bank_ratio)(&d->bank, tune);
++        D8_TRIGGER_OUT(cb_ratio)(&d->cb, tune);
++        D8_TRIGGER_OUT(cb_trigger)(&d->cb, decay, volts);
+         d->lane[lane].hit = soft;
+         break;
+     case D8S_CH:                                  /* hats and cymbal: velocity is a gain */
+-        bank_ratio(&d->bank, tune);
+-        hat_trigger(&d->ch, decay, 4.0f);
++        D8_TRIGGER_OUT(bank_ratio)(&d->bank, tune);
++        D8_TRIGGER_OUT(hat_trigger)(&d->ch, decay, 4.0f);
+         break;
+     case D8S_OH:
+-        bank_ratio(&d->bank, tune);
+-        hat_trigger(&d->oh, decay, 4.0f);
++        D8_TRIGGER_OUT(bank_ratio)(&d->bank, tune);
++        D8_TRIGGER_OUT(hat_trigger)(&d->oh, decay, 4.0f);
+         break;
+     default:                                      /* CY */
+-        bank_ratio(&d->bank, tune);
+-        cy_ratio(&d->cy, tune);
+-        cy_trigger(&d->cy, decay, 4.0f);
++        D8_TRIGGER_OUT(bank_ratio)(&d->bank, tune);
++        D8_TRIGGER_OUT(cy_ratio)(&d->cy, tune);
++        D8_TRIGGER_OUT(cy_trigger)(&d->cy, decay, 4.0f);
+         break;
+     }
++#endif
  }
  
 -static int voice_active(const drum808_t *d, int l)
@@ -2105,7 +3206,7 @@ index e31f04a..a91c53d 100644
  {
      switch (l) {
      case L_BD: return d->bd.active;
-@@ -2338,7 +2681,7 @@ static int voice_active(const drum808_t *d, int l)
+@@ -2338,7 +2745,7 @@ static int voice_active(const drum808_t *d, int l)
  
  /* The panel reads the envelope. Each 8W8 voice owns its release and
   * choke, including the oscillator and noise state used on retrigger. */
@@ -2114,7 +3215,7 @@ index e31f04a..a91c53d 100644
  {
      float peak = 0.0f;
      for (int i = 0; i < n; i++) {
-@@ -2382,7 +2725,7 @@ int drum808_active(const drum808_t *d)
+@@ -2382,7 +2789,7 @@ int drum808_active(const drum808_t *d)
  
  /* Run one voice for up to m samples into buf; stops where 8W8 would stop calling
   * it (the voice went inactive). Returns the samples written. */
@@ -2123,7 +3224,7 @@ index e31f04a..a91c53d 100644
  {
      int i;
      switch (l) {
-@@ -2390,16 +2733,27 @@ static __attribute__((noinline)) int voice_run(drum808_t *d, int l, float *buf,
+@@ -2390,16 +2797,27 @@ static __attribute__((noinline)) int voice_run(drum808_t *d, int l, float *buf,
      case L_SD: for (i = 0; i < m && d->sd.active; i++) buf[i] = sd_tick(&d->sd); break;
      case L_T0: case L_T1: case L_T2: {
          d8_tom_t *t = &d->tom[l - L_T0];
@@ -2155,7 +3256,7 @@ index e31f04a..a91c53d 100644
      default: i = cy_run(&d->cy, buf, bus, m); break;
      }
      return i;
-@@ -2411,7 +2765,7 @@ static const uint8_t k_lane_track[L_NUM] = {D8_BD, D8_SD, D8_LT, D8_MT, D8_HT, D
+@@ -2411,7 +2829,7 @@ static const uint8_t k_lane_track[L_NUM] = {D8_BD, D8_SD, D8_LT, D8_MT, D8_HT, D
                                              D8_CB, D8_CH, D8_OH, D8_CY};
  static float *d8_dry_r;         /* the render in progress: its right side (0: mono) */
  
@@ -2164,7 +3265,7 @@ index e31f04a..a91c53d 100644
                       uint16_t audible_tracks)
  {
      const int tr = k_lane_track[l - d->lane];
-@@ -2474,7 +2828,7 @@ __attribute__((noinline)) static void lane_mix(drum808_t *d, d8_lane_t *l, const
+@@ -2474,7 +2892,7 @@ __attribute__((noinline)) static void lane_mix(drum808_t *d, d8_lane_t *l, const
      }
  }
  
@@ -2173,7 +3274,7 @@ index e31f04a..a91c53d 100644
  {
      uint16_t seen = 0;
      int l;
-@@ -2491,7 +2845,7 @@ static void d8_pan_lanes(drum808_t *d, uint32_t lanes, int m)
+@@ -2491,7 +2909,7 @@ static void d8_pan_lanes(drum808_t *d, uint32_t lanes, int m)
      }
  }
  
@@ -2182,7 +3283,7 @@ index e31f04a..a91c53d 100644
                        uint32_t lanes)
  {
      float buf[CHUNK], bus[CHUNK], pair[CHUNK];
-@@ -2504,7 +2858,7 @@ static void d8_render(drum808_t *d, float *dry, float *rev, float *dly, int n, u
+@@ -2504,7 +2922,7 @@ static void d8_render(drum808_t *d, float *dry, float *rev, float *dly, int n, u
          /* the shared bank runs only while a metal voice of this call sounds */
          if ((lanes & D8_LANES_METAL) &&
              (cb_on || lane_on(d, L_CH) || lane_on(d, L_OH) || lane_on(d, L_CY))) {
@@ -2191,7 +3292,7 @@ index e31f04a..a91c53d 100644
          }
          for (l = 0; l < L_NUM; l++) {
              if (!(lanes & (1u << l)))
-@@ -2538,7 +2892,7 @@ static void d8_render(drum808_t *d, float *dry, float *rev, float *dly, int n, u
+@@ -2538,7 +2956,7 @@ static void d8_render(drum808_t *d, float *dry, float *rev, float *dly, int n, u
  void drum808_render(drum808_t *d, float *dry, float *rev, float *dly, int n)
  {
      d8_dry_r = 0;
@@ -2200,7 +3301,7 @@ index e31f04a..a91c53d 100644
  }
  
  void drum808_pan_settle(drum808_t *d)
-@@ -2554,7 +2908,7 @@ void drum808_render_st_masked(drum808_t *d, float *dry_l, float *dry_r, float *r
+@@ -2554,7 +2972,7 @@ void drum808_render_st_masked(drum808_t *d, float *dry_l, float *dry_r, float *r
                               int n, uint16_t audible_tracks)
  {
      d8_dry_r = dry_r;
@@ -2209,7 +3310,7 @@ index e31f04a..a91c53d 100644
      d8_dry_r = 0;
  }
  
-@@ -2562,7 +2916,7 @@ void drum808_render_st_lanes(drum808_t *d, float *dry_l, float *dry_r, float *re
+@@ -2562,7 +2980,7 @@ void drum808_render_st_lanes(drum808_t *d, float *dry_l, float *dry_r, float *re
                               int n, uint16_t audible_tracks, uint32_t lanes)
  {
      d8_dry_r = dry_r;
@@ -2218,7 +3319,7 @@ index e31f04a..a91c53d 100644
      d8_dry_r = 0;
  }
  
-@@ -2613,7 +2967,7 @@ void drum808_metal_prepare(drum808_t *d, float raw[4][256], int n, uint16_t audi
+@@ -2613,7 +3031,7 @@ void drum808_metal_prepare(drum808_t *d, float raw[4][256], int n, uint16_t audi
                      }
                  }
              }
@@ -2227,7 +3328,7 @@ index e31f04a..a91c53d 100644
              for (i = 0; i < got; i++)
                  raw[k][off + i] = buf[i];
              d8_msnap.got[ch][k] = got;
-@@ -2658,7 +3012,7 @@ void drum808_finish_rest(drum808_t *d, const float raw[4][256],
+@@ -2658,7 +3076,7 @@ void drum808_finish_rest(drum808_t *d, const float raw[4][256],
              ln->cstep = d8_msnap.cstep[ch][k];
              dr = d8_dry_r;
              d8_dry_r = dr ? dr + off : 0;
@@ -2237,7 +3338,7 @@ index e31f04a..a91c53d 100644
          }
      }
 diff --git a/firmware/src/dsp/drum909.c b/firmware/src/dsp/drum909.c
-index b467216..b09b7a9 100644
+index b467216..4406e5e 100644
 --- a/firmware/src/dsp/drum909.c
 +++ b/firmware/src/dsp/drum909.c
 @@ -46,6 +46,9 @@ D9_INLINE float d9_vca(float x)
@@ -2342,7 +3443,32 @@ index b467216..b09b7a9 100644
  #if X0X_D9_IMA_PRECOMPUTE
      d9_init_ima_transitions();
  #endif
-@@ -927,6 +982,70 @@ D9_NOINLINE void d9_tom_stick(d9_tom_t *restrict t, const float *restrict nz,
+@@ -776,6 +831,11 @@ typedef struct {
+     float *y;                 /* the voice's samples this block, mixed after its loop (d9_emit_block) */
+ } d9_bus_t;
+ 
++#if DNBOX_DIAG_D9_ENGINE_CENTER
++/* Only the engine's stage-owned, cleared stereo buses may use one accumulator. */
++static uint8_t d9_engine_center;
++#endif
++
+ /* a voice's block into the buses, after its sample loop: per sample the same products and
+  * sums as one call a sample did (each bus element gets this voice's one addition, the voices
+  * in the same order), the bus tests once a block instead of per sample */
+@@ -787,6 +847,12 @@ __attribute__((noinline)) static void d9_emit_block(const d9_bus_t *b, int m)
+     if (b->dry_r) {
+         float *dry_r = b->dry_r;
+         const float pl = b->pl, pr = b->pr, dpl = b->dpl, dpr = b->dpr;
++#if DNBOX_DIAG_D9_ENGINE_CENTER
++        if (d9_engine_center) {
++            for (int i = 0; i < m; ++i)
++                dry[i] = D9_ACCUMULATE(dry[i], y[i], pl);
++        } else
++#endif
+         if (dpl == 0.0f && dpr == 0.0f) {
+             for (int i = 0; i < m; ++i) {
+                 dry[i] = D9_ACCUMULATE(dry[i], y[i], pl);
+@@ -927,6 +993,70 @@ D9_NOINLINE void d9_tom_stick(d9_tom_t *restrict t, const float *restrict nz,
          output[i] = 0.0f;
  }
  
@@ -2413,7 +3539,7 @@ index b467216..b09b7a9 100644
  /* The caller admits only uninterrupted anchored ramps. Retain the original
   * sample graph while keeping its four active ramps in local state. */
  D9_NOINLINE void d9_tom_sweep_three(d9_tom_t *restrict t, const d9_shape_t *restrict shape,
-@@ -936,53 +1055,107 @@ D9_NOINLINE void d9_tom_sweep_three(d9_tom_t *restrict t, const d9_shape_t *rest
+@@ -936,53 +1066,107 @@ D9_NOINLINE void d9_tom_sweep_three(d9_tom_t *restrict t, const d9_shape_t *rest
      const float fr = t->pitch.r, r0 = t->env[0].r, r1 = t->env[1].r, r2 = t->env[2].r;
      float fc = f, cur0 = amp0, cur1 = amp1, cur2 = amp2;
      uint32_t ph0 = t->ph[0], ph1 = t->ph[1], ph2 = t->ph[2];
@@ -2560,7 +3686,7 @@ index b467216..b09b7a9 100644
  {
      const int m = n < v->mute ? n : v->mute;
      v->mute -= m;
-@@ -1012,6 +1185,10 @@ static void d9_render_sd(d9_bt_t *v, const float *nz, const d9_bus_t *bus, int n
+@@ -1012,6 +1196,10 @@ static void d9_render_sd(d9_bt_t *v, const float *nz, const d9_bus_t *bus, int n
          const float f = d9_env_tick(&v->pitch);
  #endif
          float amp = d9_env_tick(&v->amp);
@@ -2571,7 +3697,7 @@ index b467216..b09b7a9 100644
          amp = d9_vca(amp);
  
  #if DNBOX_DIAG_D9_STEADY_SYNTH
-@@ -1211,7 +1388,7 @@ static void d9_render_smp(d9_smp_t *s, const d9_bus_t *bus, int n)
+@@ -1211,7 +1399,7 @@ static void d9_render_smp(d9_smp_t *s, const d9_bus_t *bus, int n)
      /* Decode forward to sample pos+1 (to the last sample at the end): the same
       * values as a fully decoded buffer. pos only goes up, so each sample is
       * decoded once (up to 4 a sample at pitch x4). Drive and the shape type
@@ -2580,7 +3706,7 @@ index b467216..b09b7a9 100644
  #define D9_SMP_CORE \
          float v = 0.0f; \
          if (pos < len) { \
-@@ -1230,6 +1407,19 @@ static void d9_render_smp(d9_smp_t *s, const d9_bus_t *bus, int n)
+@@ -1230,6 +1418,89 @@ static void d9_render_smp(d9_smp_t *s, const d9_bus_t *bus, int n)
              frac = f2; \
          } \
          v *= d9_env_tick(&s->out);
@@ -2589,6 +3715,76 @@ index b467216..b09b7a9 100644
 +     * buffer first, then shape the same samples before publishing the cursor. */
 +    if (!drive || s->shape.type == 0) {
 +        float *const output = bus->y;
++#if DNBOX_DIAG_D9_SAMPLE_STEP1
++#if DNBOX_DIAG_D9_SAMPLE_CARRY_RUNS
++        /* At a one-sample integer rate the fractional carry is the only way
++         * to advance by two. With enough source frames, the next predictor
++         * is always needed and at most one preceding nibble is missing. */
++        if (m > 0 && inc == 1u && pos < len && (uint32_t)m <= (len - pos) / 2u &&
++                dk - pos <= 1u && s->out.left > m) {
++            /* Count consecutive source frames through the carry frame.
++             * Its output still uses the current phase, and only the next
++             * frame needs the extra nibble. */
++            unsigned ahead = dk - pos;
++            volatile d9_env_t *const env = &s->out;
++            int i = 0;
++            while (i < m) {
++                const uint32_t remaining = (uint32_t)(m - i);
++                const uint32_t before_wrap = incf
++                    ? (UINT32_MAX - frac) / incf : UINT32_MAX;
++                const uint32_t carry = before_wrap < remaining;
++                const uint32_t count = carry ? before_wrap + 1u : remaining;
++                if (!ahead)
++                    h1 = d9_ima_decode(adpcm, pos, &pred, &idx);
++                uint32_t next = pos + 1u;
++                const int until = i + (int)count;
++                while (i < until) {
++                    h0 = h1;
++                    h1 = d9_ima_decode(adpcm, next++, &pred, &idx);
++                    const float a = (float)h0 * (1.0f / 32768.0f);
++                    const float b = (float)h1 * (1.0f / 32768.0f);
++                    const float fr = (float)frac * (1.0f / 4294967296.0f);
++                    float v = D9_ACCUMULATE(a, b - a, fr);
++                    frac += incf;
++                    const float amplitude = env->v;
++                    env->cur = amplitude;
++                    env->left -= 1;
++                    env->v = amplitude * s->out.r;
++                    v *= amplitude;
++                    output[i++] = v;
++                }
++                pos += count + carry;
++                ahead = 1u - carry;
++            }
++            dk = pos + ahead;
++#else
++        /* At a one-sample integer rate the fractional carry is the only way
++         * to advance by two. With enough source frames, the next predictor
++         * is always needed and at most one preceding nibble is missing. */
++        if (m > 0 && inc == 1u && pos < len && (uint32_t)m <= (len - pos) / 2u &&
++                dk - pos <= 1u) {
++            unsigned ahead = dk - pos;
++            for (int i = 0; i < m; ++i) {
++                if (!ahead)
++                    h1 = d9_ima_decode(adpcm, pos, &pred, &idx);
++                h0 = h1;
++                h1 = d9_ima_decode(adpcm, pos + 1u, &pred, &idx);
++                const float a = (float)h0 * (1.0f / 32768.0f);
++                const float b = (float)h1 * (1.0f / 32768.0f);
++                const float fr = (float)frac * (1.0f / 4294967296.0f);
++                float v = D9_ACCUMULATE(a, b - a, fr);
++                const uint32_t f2 = frac + incf;
++                const unsigned carry = f2 < frac;
++                pos += 1u + carry;
++                ahead = 1u - carry;
++                frac = f2;
++                v *= d9_env_tick(&s->out);
++                output[i] = v;
++            }
++            dk = pos + ahead;
++#endif
++        } else
++#endif
 +        for (int i = 0; i < m; ++i) { D9_SMP_CORE; output[i] = v; }
 +        if (drive) {
 +            const float k = s->shape.k, g = s->shape.g;
@@ -2600,7 +3796,7 @@ index b467216..b09b7a9 100644
      if (!drive) {
          for (int i = 0; i < m; ++i) { D9_SMP_CORE; bus->y[i] = v; }
      } else if (s->shape.type == 0) {
-@@ -1239,20 +1429,28 @@ static void d9_render_smp(d9_smp_t *s, const d9_bus_t *bus, int n)
+@@ -1239,20 +1510,28 @@ static void d9_render_smp(d9_smp_t *s, const d9_bus_t *bus, int n)
              v = d9_tanh_inline(k * (v * pre)) * g;
              bus->y[i] = v;
          }
@@ -2637,6 +3833,82 @@ index b467216..b09b7a9 100644
  #undef D9_SMP_CORE
      d9_emit_block(bus, m);
  }
+@@ -1349,19 +1628,56 @@ void drum909_render(drum909_t *d, float *dry, float *rev, float *dly, int n)
+     FM1_RENDER_ENTRY(d9_render)(d, dry, rev, dly, n, 0x7FFu);
+ }
+ 
+-void drum909_render_st_masked(drum909_t *d, float *dry_l, float *dry_r, float *rev, float *dly,
+-                             int n, uint16_t audible_tracks)
++static void d9_render_st_masked(drum909_t *d, float *dry_l, float *dry_r, float *rev, float *dly,
++                                int n, uint16_t audible_tracks, int engine_owned)
+ {
++#if DNBOX_DIAG_D9_ENGINE_CENTER
++    /* A failed peer may leave the flag set. Initialize it before taking a
++     * new span, and leave ordinary callers on their original stereo path. */
++    uint32_t reject_center = !engine_owned;
++#else
++    (void)engine_owned;
++#endif
+     d9_dry_r = dry_r;
+     for (int v = 0; v < DR_NUM; ++v) {             /* every voice's pan glides, sounding or not */
+         d9_pl0[v] = d->pan_lc[v];
+         d9_pr0[v] = d->pan_rc[v];
+         d->pan_dl[v] = x0x_glide_block(&d->pan_lc[v], d->pan_l[v], n > 256 ? 256 : n);
+         d->pan_dr[v] = x0x_glide_block(&d->pan_rc[v], d->pan_r[v], n > 256 ? 256 : n);
++#if DNBOX_DIAG_D9_ENGINE_CENTER
++        /* Raw-bit equality covers signed zero too. An accepted pair will
++         * take the same settled-pan adjustment in d9_bus on both sides. */
++        const uint32_t left = (fm_bits_t){.f = d9_pl0[v]}.u, right = (fm_bits_t){.f = d9_pr0[v]}.u;
++        const uint32_t ld = (fm_bits_t){.f = d->pan_dl[v]}.u, rd = (fm_bits_t){.f = d->pan_dr[v]}.u;
++        reject_center |= (left ^ right) | (ld ^ rd) | (ld << 1);
++#endif
+     }
++#if DNBOX_DIAG_D9_ENGINE_CENTER
++    const uint8_t centered = reject_center == 0u;
++    d9_engine_center = centered;
++#endif
+     FM1_RENDER_ENTRY(d9_render)(d, dry_l, rev, dly, n, audible_tracks);
+     d9_dry_r = 0;
++#if DNBOX_DIAG_D9_ENGINE_CENTER
++    d9_engine_center = 0;
++    if (centered && n > 0)
++        __builtin_memcpy(dry_r, dry_l, (unsigned)(n > 256 ? 256 : n) * sizeof *dry_l);
++#endif
++}
++
++void drum909_render_st_masked(drum909_t *d, float *dry_l, float *dry_r, float *rev, float *dly,
++                             int n, uint16_t audible_tracks)
++{
++    d9_render_st_masked(d, dry_l, dry_r, rev, dly, n, audible_tracks, 0);
++}
++
++#if DNBOX_DIAG_D9_ENGINE_CENTER
++void drum909_render_engine_st_zeroed(drum909_t *d, float *dry_l, float *dry_r, float *rev, float *dly,
++                                     int n, uint16_t audible_tracks)
++{
++    d9_render_st_masked(d, dry_l, dry_r, rev, dly, n, audible_tracks, 1);
+ }
++#endif
+ 
+ void drum909_render_st(drum909_t *d, float *dry_l, float *dry_r, float *rev, float *dly, int n)
+ {
+diff --git a/firmware/src/dsp/drum909.h b/firmware/src/dsp/drum909.h
+index 477fcd7..316315e 100644
+--- a/firmware/src/dsp/drum909.h
++++ b/firmware/src/dsp/drum909.h
+@@ -121,6 +121,12 @@ void drum909_render_st(drum909_t *d, float *dry_l, float *dry_r, float *rev, flo
+ /* Only selected tracks reach dry/send buses; every voice still advances normally. */
+ void drum909_render_st_masked(drum909_t *d, float *dry_l, float *dry_r, float *rev, float *dly,
+                              int n, uint16_t audible_tracks);
++#if DNBOX_DIAG_D9_ENGINE_CENTER
++/* Engine stage only: disjoint dry_l and dry_r cleared to positive zero.
++ * Neither dry bus is published to the next job before this call returns. */
++void drum909_render_engine_st_zeroed(drum909_t *d, float *dry_l, float *dry_r, float *rev, float *dly,
++                                     int n, uint16_t audible_tracks);
++#endif
+ void drum909_pan_settle(drum909_t *d);   /* every pan to its target at once (the kit is silent: no zipper) */
+ int drum909_nparams(int voice);
+ const x0x_param_t *drum909_param(int voice, int i);
 diff --git a/firmware/src/dsp/drum909_dsp.h b/firmware/src/dsp/drum909_dsp.h
 index 0aea334..0c3ef69 100644
 --- a/firmware/src/dsp/drum909_dsp.h
@@ -3017,11 +4289,393 @@ index ca26b9c..d35697a 100644
  /* UI text only (master_format). Audio paths never call this — build for size. */
  X0X_COLD static void put_num(char *b, float v, int decimals, const char *unit)
  {
+diff --git a/firmware/src/dsp/original_chicago_backend.c b/firmware/src/dsp/original_chicago_backend.c
+index 08d7269..c4a2bf0 100644
+--- a/firmware/src/dsp/original_chicago_backend.c
++++ b/firmware/src/dsp/original_chicago_backend.c
+@@ -7,6 +7,23 @@
+ #include "fastmath.h"
+ #include <string.h>
+ #include "x0x_cold.h"
++#if DNBOX_DIAG_CHICAGO_SCHED_SRAM || DNBOX_DIAG_CHICAGO_BACKEND_SRAM
++#include "../../hal/fm_mac.h"
++#endif
++
++#if DNBOX_DIAG_CHICAGO_BACKEND_SRAM
++#define CHICAGO_OUT(fn) FM1_XIP_ENTRY(fn)
++#define CHICAGO_HOT(fn) __attribute__((noinline, section(".text.realtime_control_sram." #fn)))
++#else
++#define CHICAGO_OUT(fn) (fn)
++#define CHICAGO_HOT(fn)
++#endif
++#if DNBOX_DIAG_CHICAGO_BACKEND_SRAM && DNBOX_DIAG_CHICAGO_SCHED_SRAM
++/* These two scheduler leaves already move with this same copied island. */
++#define CHICAGO_SCHEDULE_CALL(fn) (fn)
++#else
++#define CHICAGO_SCHEDULE_CALL(fn) CHICAGO_OUT(fn)
++#endif
+ 
+ #define BACKEND_READY UINT32_C(0x43484231)
+ 
+@@ -31,32 +48,32 @@ static int total_cold_fx(const original_chicago_fx2_cold_owner *owner)
+     return 1;
+ }
+ 
+-static int running(const original_chicago_backend *s)
++CHICAGO_HOT(chicago_running) static int running(const original_chicago_backend *s)
+ {
+     return s && s->ready == BACKEND_READY && s->status == ORIGINAL_CHICAGO_BACKEND_OK;
+ }
+ 
+-static int unavailable(const original_chicago_backend *s)
++CHICAGO_HOT(chicago_unavailable) static int unavailable(const original_chicago_backend *s)
+ {
+     return s && s->ready == BACKEND_READY ? s->status : ORIGINAL_CHICAGO_BACKEND_INVALID;
+ }
+ 
+-static int fault(original_chicago_backend *s);
++static int chicago_fault(original_chicago_backend *s);
+ 
+-static int healthy(original_chicago_backend *s)
++CHICAGO_HOT(chicago_healthy) static int healthy(original_chicago_backend *s)
+ {
+     if (s->voice_owner.status && s->note_context.status && s->global_stage.status &&
+         s->control_owner.status) return ORIGINAL_CHICAGO_BACKEND_OK;
+-    return fault(s);
++    return chicago_fault(s);
+ }
+ 
+-static int fault(original_chicago_backend *s)
++CHICAGO_HOT(chicago_fault) static int chicago_fault(original_chicago_backend *s)
+ {
+     s->status = ORIGINAL_CHICAGO_BACKEND_FAULT;
+     s->workspace = NULL;
+     s->block_open = s->block_prepared = 0;
+     s->block_frames = 0;
+-    memset(&s->events, 0, sizeof s->events);
++    CHICAGO_OUT(memset)(&s->events, 0, sizeof s->events);
+     return s->status;
+ }
+ 
+@@ -233,7 +250,7 @@ int original_chicago_backend_set(original_chicago_backend *s, unsigned macro, fl
+     if (!running(s)) return unavailable(s);
+     if (s->block_open && s->events.next_frame >= s->block_frames) return ORIGINAL_CHICAGO_BACKEND_INVALID;
+     if (!original_chicago_control_owner_edit(&s->control_owner, macro, normalized))
+-        return s->control_owner.status ? ORIGINAL_CHICAGO_BACKEND_INVALID : fault(s);
++        return s->control_owner.status ? ORIGINAL_CHICAGO_BACKEND_INVALID : chicago_fault(s);
+     return healthy(s);
+ }
+ 
+@@ -241,7 +258,7 @@ int original_chicago_backend_tempo(original_chicago_backend *s, float bpm)
+ {
+     if (!running(s)) return unavailable(s);
+     if (s->block_open || !tempo_valid(bpm)) return ORIGINAL_CHICAGO_BACKEND_INVALID;
+-    if (!original_chicago_fx2_wrapper_tempo(&s->output.fx2, (int32_t)(bpm * 10.0f))) return fault(s);
++    if (!original_chicago_fx2_wrapper_tempo(&s->output.fx2, (int32_t)(bpm * 10.0f))) return chicago_fault(s);
+     s->voice_owner.bpm = s->clock_input.bpm = bpm;
+     return ORIGINAL_CHICAGO_BACKEND_OK;
+ }
+@@ -252,7 +269,7 @@ int original_chicago_backend_note(original_chicago_backend *s, unsigned key, uns
+     if ((!s->block_open && !s->block_prepared) ||
+         (s->block_open && s->events.next_frame >= s->block_frames) ||
+         key >= 128 || velocity >= 128) return ORIGINAL_CHICAGO_BACKEND_INVALID;
+-    if (!original_chicago_scheduler_note(&s->scheduler, (int32_t)key, (int32_t)velocity)) return fault(s);
++    if (!original_chicago_scheduler_note(&s->scheduler, (int32_t)key, (int32_t)velocity)) return chicago_fault(s);
+     return healthy(s);
+ }
+ 
+@@ -265,7 +282,7 @@ int original_chicago_backend_damper(original_chicago_backend *s, unsigned value)
+ {
+     if (!running(s)) return unavailable(s);
+     if (value >= 128 || (s->block_open && s->events.next_frame >= s->block_frames)) return ORIGINAL_CHICAGO_BACKEND_INVALID;
+-    if (!original_chicago_scheduler_damper(&s->scheduler, value)) return fault(s);
++    if (!original_chicago_scheduler_damper(&s->scheduler, value)) return chicago_fault(s);
+     return healthy(s);
+ }
+ 
+@@ -314,13 +331,13 @@ int original_chicago_backend_active(const original_chicago_backend *s)
+          s->voice.active || s->voice.awaiting_restart);
+ }
+ 
+-static int disjoint(const void *a, size_t an, const void *b, size_t bn)
++CHICAGO_HOT(chicago_disjoint) static int disjoint(const void *a, size_t an, const void *b, size_t bn)
+ {
+     uintptr_t x = (uintptr_t)a, y = (uintptr_t)b;
+     return x <= UINTPTR_MAX - an && y <= UINTPTR_MAX - bn && (x + an <= y || y + bn <= x);
+ }
+ 
+-static int workspace_valid(const original_chicago_backend_workspace *w, uint32_t n)
++CHICAGO_HOT(chicago_workspace_valid) static int workspace_valid(const original_chicago_backend_workspace *w, uint32_t n)
+ {
+     if (!w || !n || n > w->capacity || w->capacity > ORIGINAL_CHICAGO_BACKEND_MAX_BLOCK) return 0;
+     const void *p[8] = {w->core_left,w->core_right,w->converted_left,w->converted_right,
+@@ -335,7 +352,7 @@ static int workspace_valid(const original_chicago_backend_workspace *w, uint32_t
+     return 1;
+ }
+ 
+-static int outputs_valid(const original_chicago_backend_workspace *w,
++CHICAGO_HOT(chicago_outputs_valid) static int outputs_valid(const original_chicago_backend_workspace *w,
+     const float *left, const float *right, uint32_t n)
+ {
+     size_t bytes = sizeof(float) * n;
+@@ -359,33 +376,33 @@ int original_chicago_backend_prepare(original_chicago_backend *s)
+     chicago_arp_clock_prepare(&s->clock2, 44100,
+         s->controls.routing.arp_base_note, s->controls.routing.arp_times);
+     if (!original_chicago_scheduler_prepare(&s->scheduler) || healthy(s) != ORIGINAL_CHICAGO_BACKEND_OK)
+-        return fault(s);
++        return chicago_fault(s);
+     s->block_prepared = 1;
+     return ORIGINAL_CHICAGO_BACKEND_OK;
+ }
+ 
+-static int begin_admitted(original_chicago_backend *s,
++CHICAGO_HOT(chicago_begin_admitted) static int chicago_begin_admitted(original_chicago_backend *s,
+     original_chicago_backend_workspace *w, const original_engine_event *events,
+     uint32_t count, uint32_t frames)
+ {
+     original_engine_events next;
+-    if (!original_engine_events_bind(&next, events, count, frames, NULL, &s->control_owner))
++    if (!CHICAGO_OUT(original_engine_events_bind)(&next, events, count, frames, NULL, &s->control_owner))
+         return ORIGINAL_CHICAGO_BACKEND_INVALID;
+     /* The generic queue validates syntax; this policy also admits each FX
+      * type edit before prepare or any earlier event can mutate the backend. */
+     if (s->output.fx2.cold_policy) {
+         for (uint32_t i = 0; i < count; ++i) {
+             if (events[i].kind != ORIGINAL_EVENT_MACRO || events[i].parameter != 17) continue;
+-            float value = original_math_float(events[i].value);
++            float value = CHICAGO_OUT(original_math_float)(events[i].value);
+             original_chicago_program program = s->program;
+             original_chicago_routing routing;
+-            if (!original_chicago_program_set(&program, 17, value) ||
+-                !original_chicago_program_routing(&program, &routing) ||
+-                !original_chicago_fx2_wrapper_supports(&s->output.fx2, routing.fx[1][0]))
++            if (!CHICAGO_OUT(original_chicago_program_set)(&program, 17, value) ||
++                !CHICAGO_OUT(original_chicago_program_routing)(&program, &routing) ||
++                !CHICAGO_OUT(original_chicago_fx2_wrapper_supports)(&s->output.fx2, routing.fx[1][0]))
+                 return ORIGINAL_CHICAGO_BACKEND_INVALID;
+         }
+     }
+-    int prepared = original_chicago_backend_prepare(s);
++    int prepared = CHICAGO_OUT(original_chicago_backend_prepare)(s);
+     if (prepared != ORIGINAL_CHICAGO_BACKEND_OK) return prepared;
+     s->events = next;
+     s->workspace = w;
+@@ -400,7 +417,7 @@ int original_chicago_backend_begin(original_chicago_backend *s,
+ {
+     if (!running(s)) return unavailable(s);
+     if (s->block_open || !workspace_valid(w, frames)) return ORIGINAL_CHICAGO_BACKEND_INVALID;
+-    return begin_admitted(s, w, events, count, frames);
++    return chicago_begin_admitted(s, w, events, count, frames);
+ }
+ 
+ int original_chicago_backend_frame(original_chicago_backend *s)
+@@ -414,25 +431,36 @@ int original_chicago_backend_frame(original_chicago_backend *s)
+         original_chicago_scheduler_after_events(&s->scheduler) <= 0 ||
+         !original_chicago_voice_owner_control_all(&s->voice_owner) ||
+         !original_chicago_voice_render_frame(&s->voice, &s->controls, &left, &right) ||
+-        healthy(s) != ORIGINAL_CHICAGO_BACKEND_OK) return fault(s);
++        healthy(s) != ORIGINAL_CHICAGO_BACKEND_OK) return chicago_fault(s);
+     s->workspace->core_left[i] = original_math_bits(left);
+     s->workspace->core_right[i] = original_math_bits(right);
+     return ORIGINAL_CHICAGO_BACKEND_OK;
+ }
+ 
+-static int end_admitted(original_chicago_backend *s, float *left, float *right, unsigned known_zero)
++CHICAGO_HOT(chicago_end_admitted) static int chicago_end_admitted(original_chicago_backend *s, float *left, float *right, unsigned known_zero)
+ {
+     original_chicago_backend_workspace *w = s->workspace;
+     original_chicago_output_workspace ow = {w->converted_left,w->converted_right,
+         w->scratch[0],w->scratch[1],w->capacity};
+     original_chicago_fx2_workspace fw = {w->scratch[0],w->scratch[1],
+         w->scratch[2],w->scratch[3],w->capacity};
++#if DNBOX_DIAG_CHICAGO_BACKEND_SRAM
++    int ok;
++    if (known_zero)
++        ok = CHICAGO_OUT(original_chicago_engine_output_process_zero)(&s->output, &ow, &fw,
++            &s->controls.routing, w->core_left, w->core_right, w->core_left, w->core_right, s->block_frames, s->fz);
++    else
++        ok = CHICAGO_OUT(original_chicago_engine_output_process)(&s->output, &ow, &fw,
++            &s->controls.routing, w->core_left, w->core_right, w->core_left, w->core_right, s->block_frames, s->fz);
++    if (!ok) return chicago_fault(s);
++#else
+     int (*output)(original_chicago_engine_output *,original_chicago_output_workspace *,
+         original_chicago_fx2_workspace *,const original_chicago_routing *,const uint32_t *,
+         const uint32_t *,uint32_t *,uint32_t *,uint32_t,unsigned) = known_zero ?
+         original_chicago_engine_output_process_zero : original_chicago_engine_output_process;
+     if (!output(&s->output, &ow, &fw, &s->controls.routing,
+-        w->core_left, w->core_right, w->core_left, w->core_right, s->block_frames, s->fz)) return fault(s);
++        w->core_left, w->core_right, w->core_left, w->core_right, s->block_frames, s->fz)) return chicago_fault(s);
++#endif
+     memcpy(left, w->core_left, sizeof *left * s->block_frames);
+     memcpy(right, w->core_right, sizeof *right * s->block_frames);
+     s->block_open = 0;
+@@ -447,9 +475,39 @@ int original_chicago_backend_end(original_chicago_backend *s, float *left, float
+     if (!running(s)) return unavailable(s);
+     if (!s->block_open || s->events.next_frame != s->block_frames ||
+         !outputs_valid(s->workspace, left, right, s->block_frames)) return ORIGINAL_CHICAGO_BACKEND_INVALID;
+-    return end_admitted(s, left, right, 0);
++    return chicago_end_admitted(s, left, right, 0);
+ }
+ 
++#if DNBOX_DIAG_CHICAGO_SCHED_SRAM
++/* A quiet span touches only known owner state and the two exact clocks.
++ * Event dispatch, callbacks, voice samples and output remain at the caller. */
++__attribute__((section(".text.chicago_schedule_sram.quiet"),noinline))
++static uint32_t chicago_quiet_span(original_chicago_backend *s,
++    original_chicago_voice_owner *o, original_chicago_voice *v, uint32_t frames_left)
++{
++    uint32_t n = 0;
++    if (o->status && s->note_context.status && o->bpm == s->scheduler.clock_input->bpm && o->count == 1 && !v->awaiting_restart && s->global_stage.status &&
++        s->global_input.sample_rate_integer == 44100 &&
++        s->global_input.sample_rate == 44100 && s->global_input.tempo_sync2 == 1) {
++        n = frames_left;
++        uint32_t q = original_chicago_global_mg_quiet_frames(&s->global, &s->global_input);
++        if (q < n) n = q;
++        unsigned ticking = v->active && v->vca.state != 6;
++        if (ticking) {
++            q = v->counter < 44100u ? (44099u - v->counter) / 690u : 0;
++            if (q < n) n = q;
++        }
++        if (n) n = original_chicago_scheduler_skip(&s->scheduler, &s->clock1, n);
++        if (n) {
++            if (ticking) v->counter += 690u * n;
++            s->global.counter += (int32_t)(690u * n);
++            s->global_stage.helper_entries += n;
++        }
++    }
++    return n;
++}
++#endif
++CHICAGO_HOT(chicago_backend_render)
+ int original_chicago_backend_render(original_chicago_backend *s,
+     original_chicago_backend_workspace *w, const original_engine_event *events,
+     uint32_t count, float *left, float *right, uint32_t frames)
+@@ -461,42 +519,42 @@ int original_chicago_backend_render(original_chicago_backend *s,
+         return ORIGINAL_CHICAGO_BACKEND_INVALID;
+     /* The serial whole-block entry has already admitted workspace/output
+      * geometry. Public begin/end remain checked for split-frame callers. */
+-    int result = begin_admitted(s, w, events, count, frames);
++    int result = chicago_begin_admitted(s, w, events, count, frames);
+     if (result != ORIGINAL_CHICAGO_BACKEND_OK) return result;
+-    if (!count && !original_chicago_backend_active(s) &&
++    if (!count && !CHICAGO_OUT(original_chicago_backend_active)(s) &&
+         s->allocator.voice_active.head < 0 && s->allocator.capacity == 1 &&
+         s->voice.vca.state == 6 && !s->voice.awaiting_restart &&
+         s->global_input.sample_rate_integer == 44100 &&
+         s->global_input.sample_rate == 44100 && s->global_input.tempo_sync2 == 1 &&
+         healthy(s) == ORIGINAL_CHICAGO_BACKEND_OK) {
+         unsigned action;
+-        if (!original_chicago_voice_control(&s->voice, &s->controls, &s->tables,
+-                s->voice_owner.bpm, 0, &action) || action) return fault(s);
++        if (!CHICAGO_OUT(original_chicago_voice_control)(&s->voice, &s->controls, &s->tables,
++                s->voice_owner.bpm, 0, &action) || action) return chicago_fault(s);
+         /* Disabled voices freeze oscillator/noise/ramp/filter state in the
+          * original path. Only clocks, gate and global MG continue. Split at
+          * each MG update so it sees the exact clocks of that sample. The
+          * output owner still drains every nonzero history or unsettled ramp. */
+         uint32_t remaining = frames;
+         while (remaining) {
+-            uint32_t n = original_chicago_global_mg_quiet_frames(&s->global, &s->global_input);
++            uint32_t n = CHICAGO_SCHEDULE_CALL(original_chicago_global_mg_quiet_frames)(&s->global, &s->global_input);
+             if (n > remaining) n = remaining;
+             if (n) {
+-                if (!original_chicago_scheduler_quiet(&s->scheduler, &s->clock1, n)) return fault(s);
++                if (!CHICAGO_OUT(original_chicago_scheduler_quiet)(&s->scheduler, &s->clock1, n)) return chicago_fault(s);
+                 s->global.counter += (int32_t)(690u * n);
+                 s->global_stage.helper_entries += n;
+                 remaining -= n;
+             }
+             if (remaining) {
+-                if (original_chicago_scheduler_after_events(&s->scheduler) <= 0 ||
+-                    !original_chicago_selected_global_exit(&s->global_stage)) return fault(s);
++                if (CHICAGO_OUT(original_chicago_scheduler_after_events)(&s->scheduler) <= 0 ||
++                    !CHICAGO_OUT(original_chicago_selected_global_exit)(&s->global_stage)) return chicago_fault(s);
+                 --remaining;
+             }
+         }
+-        if (healthy(s) != ORIGINAL_CHICAGO_BACKEND_OK) return fault(s);
+-        memset(w->core_left, 0, sizeof *w->core_left * frames);
+-        memset(w->core_right, 0, sizeof *w->core_right * frames);
++        if (healthy(s) != ORIGINAL_CHICAGO_BACKEND_OK) return chicago_fault(s);
++        CHICAGO_OUT(memset)(w->core_left, 0, sizeof *w->core_left * frames);
++        CHICAGO_OUT(memset)(w->core_right, 0, sizeof *w->core_right * frames);
+         s->events.next_frame = frames;
+-        return end_admitted(s, left, right, 1);
++        return chicago_end_admitted(s, left, right, 1);
+     }
+     if (!count && s->allocator.capacity == 1) {
+         /* No event can edit controls or borrowed resources inside this call.
+@@ -510,42 +568,56 @@ int original_chicago_backend_render(original_chicago_backend *s,
+         original_chicago_voice *v = o->voices;
+         uint32_t i = 0;
+         while (i < frames) {
++#if DNBOX_DIAG_CHICAGO_SCHED_SRAM
++#if DNBOX_DIAG_CHICAGO_BACKEND_SRAM
++            uint32_t n = chicago_quiet_span(s, o, v, frames - i);
++#else
++            uint32_t n = FM1_RENDER_ENTRY(chicago_quiet_span)(s, o, v, frames - i);
++#endif
++            if (n) {
++                if (!original_chicago_voice_render_span(v, o->controls,
++                        w->core_left + i, w->core_right + i, n)) return chicago_fault(s);
++                i += n;
++                continue;
++            }
++#else
+             uint32_t n = 0;
+             if (o->status && s->note_context.status && o->bpm == s->scheduler.clock_input->bpm && o->count == 1 && !v->awaiting_restart && s->global_stage.status &&
+                 s->global_input.sample_rate_integer == 44100 &&
+                 s->global_input.sample_rate == 44100 && s->global_input.tempo_sync2 == 1) {
+                 n = frames - i;
+-                uint32_t q = original_chicago_global_mg_quiet_frames(&s->global, &s->global_input);
++                uint32_t q = CHICAGO_SCHEDULE_CALL(original_chicago_global_mg_quiet_frames)(&s->global, &s->global_input);
+                 if (q < n) n = q;
+                 unsigned ticking = v->active && v->vca.state != 6;
+                 if (ticking) {
+                     q = v->counter < 44100u ? (44099u - v->counter) / 690u : 0;
+                     if (q < n) n = q;
+                 }
+-                if (n) n = original_chicago_scheduler_skip(&s->scheduler, &s->clock1, n);
++                if (n) n = CHICAGO_SCHEDULE_CALL(original_chicago_scheduler_skip)(&s->scheduler, &s->clock1, n);
+                 if (n) {
+                     if (ticking) v->counter += 690u * n;
+                     s->global.counter += (int32_t)(690u * n);
+                     s->global_stage.helper_entries += n;
+                     if (!original_chicago_voice_render_span(v, o->controls,
+-                            w->core_left + i, w->core_right + i, n)) return fault(s);
++                            w->core_left + i, w->core_right + i, n)) return chicago_fault(s);
+                     i += n;
+                     continue;
+                 }
+             }
+-            if (!original_chicago_voice_owner_render_block(o, &s->scheduler,
+-                    w->core_left + i, w->core_right + i, 1)) return fault(s);
++#endif
++            if (!CHICAGO_OUT(original_chicago_voice_owner_render_block)(o, &s->scheduler,
++                    w->core_left + i, w->core_right + i, 1)) return chicago_fault(s);
+             ++i;
+         }
+-        if (healthy(s) != ORIGINAL_CHICAGO_BACKEND_OK) return fault(s);
++        if (healthy(s) != ORIGINAL_CHICAGO_BACKEND_OK) return chicago_fault(s);
+         s->events.next_frame = frames;
+-        return end_admitted(s, left, right, 0);
++        return chicago_end_admitted(s, left, right, 0);
+     }
+     for (uint32_t i = 0; i < frames; ++i) {
+-        result = original_chicago_backend_frame(s);
++        result = CHICAGO_OUT(original_chicago_backend_frame)(s);
+         if (result != ORIGINAL_CHICAGO_BACKEND_OK) return result;
+     }
+-    return end_admitted(s, left, right, 0);
++    return chicago_end_admitted(s, left, right, 0);
+ }
+ 
+ /* Display only (main loop): base cutoff of public macro 2 in Hz from the real
 diff --git a/firmware/src/dsp/s1c/s1c.c b/firmware/src/dsp/s1c/s1c.c
-index 5a20087..4e16dca 100644
+index 5a20087..d11a540 100644
 --- a/firmware/src/dsp/s1c/s1c.c
 +++ b/firmware/src/dsp/s1c/s1c.c
-@@ -42,8 +42,8 @@
+@@ -42,18 +42,24 @@
  /* 16-bit float (1 sign, 5 exponent, 10 mantissa; tiny values flush to 0): delay storage whose
   * error follows the signal down into quiet tails, unlike fixed point */
  typedef union { float f; uint32_t u; } s1c_fb;
@@ -3032,7 +4686,24 @@ index 5a20087..4e16dca 100644
  #ifndef S1C_DL_WET
  #define S1C_DL_WET 1.0f
  #endif
-@@ -66,8 +66,13 @@ enum { I1, I2, BAL, SEMI1, SEMI2, VOL1, VOL2, SUBV, SUBOCT, SUBSQ, FMV, FMA, NOI
+ /* phase increment in q32 for a cycles-per-sample value (any sign/size: wrapped to [0, 1)) */
+ static uint32_t ph_inc(float dt) { dt -= fm_floorf(dt); return (uint32_t)(int32_t)(dt * 2147483520.0f) << 1; }
+ 
++#if DNBOX_DIAG_S1_NOKR_DRY_TILE
++#define S1_NOKR_LOCAL_INLINE __attribute__((always_inline))
++#else
++#define S1_NOKR_LOCAL_INLINE
++#endif
++
+ /* A clamped oscillator only steps 0..0.5 cycles. Its integer part is
+  * zero, so discard the redundant floor call, not any phase bits. FM
+  * carrier uses the unrestricted function because modulation can cross 0. */
+-static uint32_t ph_inc_bounded(float dt) { return (uint32_t)(int32_t)(dt * 2147483520.0f) << 1; }
++static S1_NOKR_LOCAL_INLINE uint32_t ph_inc_bounded(float dt) { return (uint32_t)(int32_t)(dt * 2147483520.0f) << 1; }
+ 
+ enum { I1, I2, BAL, SEMI1, SEMI2, VOL1, VOL2, SUBV, SUBOCT, SUBSQ, FMV, FMA, NOISEV, L1I, L1A, L1R,
+        CUT, RES, FMIX, FENV, MONO, GLIDE, FA, FD, FS, FR, AA, AD, AS, AR, DET2, DETM, MVOL, BCD, BCSR,
+@@ -66,8 +72,13 @@ enum { I1, I2, BAL, SEMI1, SEMI2, VOL1, VOL2, SUBV, SUBOCT, SUBSQ, FMV, FMA, NOI
  
  _Static_assert(MVOL == S1C_P_MVOL && BCSR == S1C_P_BCSR && PANA == S1C_P_PANA && RVMIX == S1C_P_RVMIX &&
                 DLMIX == S1C_P_DLMIX && PHMIX == S1C_P_PHMIX && PHW == S1C_P_PHW && WIDEN == S1C_P_WIDEN, "public ids");
@@ -3047,16 +4718,18 @@ index 5a20087..4e16dca 100644
  #if S1C_FAST
  static uint8_t s1c_sm[64]; static unsigned s1c_nsm;   /* ids of the smoothed parameters */
  #endif
-@@ -104,7 +109,7 @@ static const uint8_t s1c_smid[46] = {0,1,2,5,6,7,10,11,12,14,16,17,18,19,21,22,2
+@@ -103,8 +114,8 @@ static const uint8_t s1c_smid[46] = {0,1,2,5,6,7,10,11,12,14,16,17,18,19,21,22,2
+ #define P(i) (s->c[i])
  #endif
  #define S1C_NOISE_MUL 1664525u
- static inline uint32_t noise_next(uint32_t seed) { return seed * S1C_NOISE_MUL + 1013904223u; }
+-static inline uint32_t noise_next(uint32_t seed) { return seed * S1C_NOISE_MUL + 1013904223u; }
 -static float clampf(float x, float a, float b) { return x < a ? a : x > b ? b : x; }
++static inline S1_NOKR_LOCAL_INLINE uint32_t noise_next(uint32_t seed) { return seed * S1C_NOISE_MUL + 1013904223u; }
 +static S1_SETUP_LOCAL_INLINE float clampf(float x, float a, float b) { return x < a ? a : x > b ? b : x; }
  static float note_hz(int n) { n = n < 0 ? 0 : n > 127 ? 127 : n; return 440.0f * exp2f((n - 69) / 12.0f); }
  static float lfo01(const s1c *s, float sel)
  {
-@@ -319,7 +324,7 @@ static float bq_norm(s1c *s, const s1c_bq *q)   /* 1 / rms of high-passed unifor
+@@ -319,7 +330,7 @@ static float bq_norm(s1c *s, const s1c_bq *q)   /* 1 / rms of high-passed unifor
  
  #define ladder s1u_ladder
  #define ladder_a s1u_ladder_a
@@ -3065,11 +4738,11 @@ index 5a20087..4e16dca 100644
  static float moog(float *h, float in, float cut, float res, float sr)
  {
      /* four one-pole stages with resonance feedback, run twice per sample (2x oversampled) */
-@@ -414,12 +419,28 @@ static inline float release_env(s1u_env *e, float gate, float sustain)
+@@ -414,12 +425,28 @@ static inline float release_env(s1u_env *e, float gate, float sustain)
      return e->y = (1.0f - e->a) * (gate * sustain) + e->a * e->y;
  }
  
-+static inline float prepared_fold_wrap(float dt)
++static inline S1_NOKR_LOCAL_INLINE float prepared_fold_wrap(float dt)
 +{
 +#if DNBOX_DIAG_S1_NATIVE_FLOOR
 +    /* Folded admission bounds kff at 512 Hz and kidx at 15, with 44.1 kHz
@@ -3094,7 +4767,7 @@ index 5a20087..4e16dca 100644
      return ph_inc(dt);
  }
  #endif
-@@ -455,12 +476,196 @@ static inline __attribute__((always_inline)) float prepared_ladder_fold(float h[
+@@ -455,12 +482,196 @@ static inline __attribute__((always_inline)) float prepared_ladder_fold(float h[
  #endif
  /* Cheap voice: pitch, LFO, key-tracking and filter coefficients at control rate (every S1C_KR
   * samples), sines from a 256-point table, the filter envelope still per sample in the cutoff. */
@@ -3233,8 +4906,8 @@ index 5a20087..4e16dca 100644
 +#if defined(__PI32V2__) && !DNBOX_DIAG_S1_SETUP_SRAM
 +#error "Late folded admission requires its protected control closure"
 +#endif
-+#if DNBOX_DIAG_S1_PLANNED_SERIAL
-+#error "The serial voice plan assumes the fold stage remains fixed across the span"
++#if DNBOX_DIAG_S1_PLANNED_SERIAL && !DNBOX_DIAG_S1_DYNAMIC_SERIAL
++#error "The static serial voice plan assumes the fold stage remains fixed across the span"
 +#endif
 +_Static_assert(sizeof(((s1c *)0)->prepared_voice) == 44, "Late folded span fits the existing padding");
 +static S1_SETUP_LOCAL_INLINE int prepared_attack_stable(const s1u_env *env, unsigned frames);
@@ -3292,7 +4965,7 @@ index 5a20087..4e16dca 100644
  #if DNBOX_DIAG_STEADY_VOICE
      int mono = prepared ? 0 : P(MONO) > 0.0f;
      int ft = prepared ? 0 : (int)P(FTYPE);
-@@ -469,6 +674,20 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
+@@ -469,6 +680,20 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
  #endif
      /* Held attack and decay use the same recurrence as the generic envelope.
       * Keep threshold changes in sample order and take the generic edge path. */
@@ -3313,7 +4986,7 @@ index 5a20087..4e16dca 100644
      if (v->gate == 1.0f && v->ea.prev == 1.0f && v->ef.prev == 1.0f &&
          (v->ea.mode == E_ATK || v->ea.mode == E_DEC) &&
          (v->ef.mode == E_ATK || v->ef.mode == E_DEC)) {
-@@ -507,107 +726,20 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
+@@ -507,107 +732,20 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
  #endif
          v->fenv = env_step(&v->ef, v->gate, P(FA), P(FD), P(FS), P(FR), s->sr);
      }
@@ -3371,7 +5044,7 @@ index 5a20087..4e16dca 100644
 -        v->osc_step[1] = ph_inc_bounded(v->osc_dt[1]);
 -        v->sub_step = ph_inc_bounded(sub_hz / s->sr);
 -        v->fm_step = ph_inc_bounded(v->kff / s->sr);
--#if DNBOX_DIAG_STEADY_VOICE
+ #if DNBOX_DIAG_STEADY_VOICE
 -        float group = 0.5f * (s->lfo[0].o10 + s->lfo[1].o10);
 -        v->kidx = clampf(P(FMA) * (prepared ? group : lfo10(s, P(LFM))), 0.0f, 15.0f);
 -        v->kbal = clampf(P(BAL) + (prepared ? 0.0f : lfo01(s, P(LMIX))), 0.0f, 1.0f);
@@ -3389,7 +5062,7 @@ index 5a20087..4e16dca 100644
 -            float kt = 1.0f - clampf((pitch - 6.0f) / 5.0f, 0.0f, 1.0f);
 -            v->kkey = (1.0f - kf) * kt * kt + kf;
 -        }
- #if DNBOX_DIAG_STEADY_VOICE
+-#if DNBOX_DIAG_STEADY_VOICE
 -        float cutoff = P(CUT) * (prepared ? group : lfo10(s, P(LCUT)));
 -        float env_amount = P(FENV) * (prepared ? 1.0f : lfo10(s, P(LFENV)));
 +            voice_update_controls(s, v, prepared, mono, ft);
@@ -3429,7 +5102,7 @@ index 5a20087..4e16dca 100644
      }
      int bl = P(BLE) > 0.0f;
  #if DNBOX_DIAG_STEADY_VOICE
-@@ -626,6 +758,8 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
+@@ -626,6 +764,8 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
  #else
  #define VOICE_SINE(phase) sine_t(phase)
  #endif
@@ -3438,7 +5111,7 @@ index 5a20087..4e16dca 100644
      float sub = VOICE_SINE(v->ph[2]);
      v->ph[2] += v->sub_step;
  #if DNBOX_DIAG_STEADY_VOICE
-@@ -640,6 +774,8 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
+@@ -640,6 +780,8 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
      y += P(SUBSQ) != 0.0f ? (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
      if (P(FMV) != 0.0f) {
  #endif
@@ -3447,7 +5120,7 @@ index 5a20087..4e16dca 100644
          /* At zero modulation index the two oscillators advance by the same
           * step. This includes FM patches that still mix the carrier. */
          uint32_t carrier_step = v->fm_step;
-@@ -666,6 +802,7 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
+@@ -666,6 +808,7 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
          v->cph += carrier_step;
      }
  #undef VOICE_SINE
@@ -3455,7 +5128,7 @@ index 5a20087..4e16dca 100644
  #if DNBOX_DIAG_STEADY_VOICE
      if (prepared || P(NOISEV) != 0.0f) {
          s->rnd = noise_next(s->rnd);
-@@ -684,15 +821,20 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
+@@ -684,15 +827,20 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
      }
  #endif
      y *= v->amp * v->kkey;
@@ -3477,7 +5150,7 @@ index 5a20087..4e16dca 100644
  #endif
      if (ft == 0) fo = ladder(v->lp, y, v->kA, v->kfb);
      else if (ft == 2) fo = hp2(v->bq, y, v->ka1, v->ka4, v->ka5);
-@@ -704,6 +846,7 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
+@@ -704,6 +852,7 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
      return fm_mac_add(y, P(FMIX), fo - y);
  }
  #if DNBOX_DIAG_STEADY_VOICE
@@ -3485,7 +5158,7 @@ index 5a20087..4e16dca 100644
  #if DNBOX_DIAG_LOWCUT_KERNEL
  #ifdef X0X_HOST
  volatile uint32_t s1c_half_frames;
-@@ -714,6 +857,41 @@ static __attribute__((noinline, minsize)) float voice_run_prepared_edge(s1c *s,
+@@ -714,6 +863,41 @@ static __attribute__((noinline, minsize)) float voice_run_prepared_edge(s1c *s,
      return voice_run_kernel(s, v, 1);
  }
  
@@ -3527,7 +5200,7 @@ index 5a20087..4e16dca 100644
  static __attribute__((noinline)) float voice_run_prepared(s1c *s, s1c_voice *v)
  {
  #ifdef X0X_HOST
-@@ -734,12 +912,14 @@ static __attribute__((noinline)) float voice_run_prepared(s1c *s, s1c_voice *v)
+@@ -734,12 +918,14 @@ static __attribute__((noinline)) float voice_run_prepared(s1c *s, s1c_voice *v)
      mix += t1 < 0.125f ? -pulse1 : pulse1;
      mix = fm_mac_add(mix, s->prepared_voice.osc_gain[0], t0);
      mix = fm_mac_add(mix, s->prepared_voice.osc_gain[1], t1);
@@ -3543,7 +5216,7 @@ index 5a20087..4e16dca 100644
      v->mph += v->fm_step;
      mix = fm_mac_add(mix, P(FMV), s1u_sin_inline(v->cph));
      v->cph += v->kidx == 0.0f ? v->fm_step : ph_inc_bounded(dt);
-@@ -750,6 +930,7 @@ static __attribute__((noinline)) float voice_run_prepared(s1c *s, s1c_voice *v)
+@@ -750,6 +936,7 @@ static __attribute__((noinline)) float voice_run_prepared(s1c *s, s1c_voice *v)
      const float filtered = prepared_ladder_fold(v->lp, dry, v->folded_pole, v->kfb);
      return fm_mac_add(dry, P(FMIX), filtered - dry);
  }
@@ -3551,7 +5224,7 @@ index 5a20087..4e16dca 100644
  #else
  static __attribute__((noinline)) float voice_run_prepared(s1c *s, s1c_voice *v)
  {
-@@ -757,13 +938,30 @@ static __attribute__((noinline)) float voice_run_prepared(s1c *s, s1c_voice *v)
+@@ -757,13 +944,30 @@ static __attribute__((noinline)) float voice_run_prepared(s1c *s, s1c_voice *v)
  }
  #endif
  
@@ -3582,7 +5255,7 @@ index 5a20087..4e16dca 100644
  #ifdef __PI32V2__
          extern uintptr_t s1_hot_delta;
          typedef float (*prepared_voice_fn)(s1c *, s1c_voice *);
-@@ -773,14 +971,59 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
+@@ -773,14 +977,70 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
          return voice_run_prepared(s, v);
  #endif
      }
@@ -3594,15 +5267,16 @@ index 5a20087..4e16dca 100644
  }
  #endif
  #define voice_run voice_run_kr
-+#if DNBOX_DIAG_S1_PLANNED_SERIAL
++#if DNBOX_DIAG_S1_PLANNED_SERIAL || DNBOX_DIAG_S1_DYNAMIC_SERIAL
 +#if !(DNBOX_DIAG_S1_STEADY_EDGE && DNBOX_S1_WORK_SPLIT && DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE)
 +#error "The planned serial dispatcher requires prepared voices and committed split"
 +#endif
 +
-+enum { S1C_PLAN_EDGE = 1, S1C_PLAN_MARKED = 2 };
++enum { S1C_PLAN_EDGE = 1, S1C_PLAN_MARKED = 2, S1C_PLAN_DYNAMIC_EDGE = 3 };
 +
-+/* Prepared spans have no sequencer events or mono-mode changes. Stage and
-+ * fold_stage persist through both voice kernels and committed checkpoints. */
++/* Prepared spans have no sequencer events or mono-mode changes. Stage
++ * persists through both voice kernels and committed checkpoints. The dynamic
++ * plan reads fold_stage at each sample so late admission remains visible. */
 +static __attribute__((noinline, minsize)) uint32_t prepared_serial_plan(const s1c *s)
 +{
 +    if (!s->prepared_voice.active) return 0;
@@ -3610,26 +5284,36 @@ index 5a20087..4e16dca 100644
 +    for (unsigned i = 0; i < S1C_VOICES; ++i) {
 +        const s1c_voice *v = &s->v[i];
 +        if (v->root < 0 || !v->stage) continue;
++#if DNBOX_DIAG_S1_DYNAMIC_SERIAL
++        const unsigned route = s->prepared_voice.active == 2 ? v->stage : S1C_PLAN_DYNAMIC_EDGE;
++#else
 +        const unsigned route = s->prepared_voice.active == 2 && v->fold_stage == v->stage ?
 +                               S1C_PLAN_MARKED : S1C_PLAN_EDGE;
++#endif
 +        plan |= (uint32_t)route << (2 * i);
 +    }
 +    return plan;
 +}
 +
-+static __attribute__((noinline)) float render_serial_plan(s1c *s, s1c_voice *v, uint32_t plan, float y)
++static __attribute__((noinline)) S1_SETUP_CODE(render_serial_plan)
++float render_serial_plan(s1c *s, s1c_voice *v, uint32_t plan, float y)
 +{
-+    typedef float (*step_fn)(s1c *, s1c_voice *);
-+    const step_fn edge = FM1_RENDER_ENTRY(voice_run_prepared_edge);
-+    const step_fn steady = FM1_RENDER_ENTRY(voice_run_prepared_steady_edge);
-+    const step_fn folded = FM1_RENDER_ENTRY(voice_run_prepared);
 +    for (; plan; plan >>= 2, ++v) {
 +        unsigned route = plan & 3u;
 +        if (!route) continue;
-+        step_fn step = edge;
++#if DNBOX_DIAG_S1_DYNAMIC_SERIAL
++        if (route != S1C_PLAN_DYNAMIC_EDGE && v->kc > 1 && v->fold_stage == route)
++#else
 +        if (route == S1C_PLAN_MARKED && v->kc > 1)
-+            step = v->folded_pole <= 0.0f ? steady : folded;
-+        y += step(s, v);
++#endif
++        {
++            if (v->folded_pole <= 0.0f)
++                y += voice_run_prepared_steady_edge(s, v);
++            else
++                y += voice_run_prepared(s, v);
++        }
++        else
++            y += voice_run_prepared_edge(s, v);
 +    }
 +    return y;
 +}
@@ -3643,7 +5327,7 @@ index 5a20087..4e16dca 100644
  #if S1C_FAST
  #define comp(st, x, k) FM1_RENDER_ENTRY(s1u_comp)(st, x, k, cu)   /* gain law at quarter rate */
  #else
-@@ -891,7 +1134,7 @@ static float dl_tick_c(s1c_dline *d, float in, float del, float fb, float c)
+@@ -891,7 +1151,7 @@ static float dl_tick_c(s1c_dline *d, float in, float del, float fb, float c)
  
  #if S1C_EXT && S1C_DL_H16
  /* Device memory model (smallest): exact-size half-float lines carved from a caller-owned pool. */
@@ -3652,7 +5336,7 @@ index 5a20087..4e16dca 100644
  {
      float pos = (float)d->w - del;
      const float len = (float)d->len;
-@@ -908,17 +1151,17 @@ static float xl_read(const s1c_dline *d, float del)
+@@ -908,17 +1168,17 @@ static float xl_read(const s1c_dline *d, float del)
      int i = (int)pos; float f = pos - (float)i;
      int j = i + 1 == d->len ? 0 : i + 1;
      const uint16_t *b = (const uint16_t *)d->buf;
@@ -3674,7 +5358,7 @@ index 5a20087..4e16dca 100644
  #elif S1C_EXT
  /* Device memory model: exact-size lines carved from a caller-owned pool. h16 lines keep the host's
   * 16-bit fixed storage; 8-bit block-float lines keep a mantissa per sample and an exponent per 16
-@@ -1024,8 +1267,12 @@ static const uint16_t rva_off[5] = {0, S1C_RVA(RVB_L0), S1C_RVA(RVB_L0) + S1C_RV
+@@ -1024,8 +1284,12 @@ static const uint16_t rva_off[5] = {0, S1C_RVA(RVB_L0), S1C_RVA(RVB_L0) + S1C_RV
      S1C_RVA(RVB_L0) + S1C_RVA(RVB_L1) + S1C_RVA(RVB_L2), S1C_RVA_WORDS};
  float s1c_rvb_fit[3] = {1.0f, 1.0f, 1.0f};   /* host tools: fit applied at s1c_init */
  #define FITV(s) ((s)->rv.fit)
@@ -3687,7 +5371,7 @@ index 5a20087..4e16dca 100644
  static void param_dirty(s1c *s)
  {
  #if S1C_BUSFX || S1C_RVB
-@@ -1076,6 +1323,9 @@ void s1c_set(s1c *s, unsigned id, float v)
+@@ -1076,6 +1340,9 @@ void s1c_set(s1c *s, unsigned id, float v)
  }
  void s1c_init(s1c *s, float sr, const float init[150])
  {
@@ -3697,7 +5381,62 @@ index 5a20087..4e16dca 100644
      int i;
  #if !S1C_BUSFX
      int n, off = 0;
-@@ -1444,7 +1694,9 @@ static int split_lfo_active(const s1c *s)
+@@ -1317,8 +1584,21 @@ static X0X_COLD __attribute__((noinline)) void dly_move(s1c *s, s1c_delay_layout
+         }
+     }
+     if (grow) {
+-        s->dly_spare = s->pool;
+-        s->pool = bank;
++#if DNBOX_DIAG_S1_SHARED_DELAY
++        if (s->dly_shared) {
++            /* All reads of the old history are complete. Publish the rebuilt
++             * lines in the owner arena, before any wet frames or worker copy. */
++            size_t bytes = (size_t)(lens[0] + lens[1] + lens[3]) * sizeof *next;
++            memcpy(s->pool, bank, bytes);
++            for (unsigned i = 0; i < 4; ++i)
++                if (lens[i])
++                    s->dl[i].buf = (int16_t *)(s->pool + ((uint8_t *)s->dl[i].buf - bank));
++        } else
++#endif
++        {
++            s->dly_spare = s->pool;
++            s->pool = bank;
++        }
+     } else {
+         s->dk = 0;
+         s->da[0] = s->da[1] = s->d0[0] = s->d0[1] = s->d1[0] = s->d1[1] = 0.0f;
+@@ -1389,9 +1669,20 @@ int s1c_attach_delay_spare(s1c *s, uint16_t spare[S1C_DLY_WORDS])
+             gap < (unsigned)s->pool_bytes) return 0;
+     }
+     s->dly_spare = (uint8_t *)spare;
++#if DNBOX_DIAG_S1_SHARED_DELAY
++    s->dly_shared = 0;
++#endif
++    return 1;
++}
++#if DNBOX_DIAG_S1_SHARED_DELAY
++int s1c_attach_delay_scratch(s1c *s, uint16_t scratch[S1C_DLY_WORDS])
++{
++    if (!s1c_attach_delay_spare(s, scratch)) return 0;
++    s->dly_shared = scratch != NULL;
+     return 1;
+ }
+ #endif
++#endif
+ void s1c_attach(s1c *s, void *rvb, uint16_t *wbuf, uint8_t *pool, int pool_bytes)
+ {
+     s1u_rvb_attach(&s->rv, rvb);
+@@ -1401,6 +1692,9 @@ void s1c_attach(s1c *s, void *rvb, uint16_t *wbuf, uint8_t *pool, int pool_bytes
+ #if S1C_LIVE_DELAY
+     s->dly_spare = NULL;
+     s->dly_dirty = s->dly_wait = 0;
++#if DNBOX_DIAG_S1_SHARED_DELAY
++    s->dly_shared = 0;
++#endif
+ #endif
+ }
+ #else
+@@ -1444,9 +1738,11 @@ static int split_lfo_active(const s1c *s)
  #if S1C_SPLIT_NOISE
  /* The held slots each draw once per frame. Compose their LCG steps once so
   * a core can skip the other core's draws with one multiply and add. */
@@ -3705,12 +5444,167 @@ index 5a20087..4e16dca 100644
  typedef struct { uint32_t mul, add; } s1c_noise_jump;
 +#endif
  
- static s1c_noise_jump split_noise_jump(const s1c *s, unsigned first, unsigned end)
+-static s1c_noise_jump split_noise_jump(const s1c *s, unsigned first, unsigned end)
++static S1_NOKR_LOCAL_INLINE s1c_noise_jump split_noise_jump(const s1c *s, unsigned first, unsigned end)
  {
-@@ -1463,6 +1715,90 @@ static inline uint32_t noise_skip(uint32_t seed, s1c_noise_jump jump)
+     s1c_noise_jump jump = {1u, 0u};
+     for (unsigned j = first; j < end; ++j) {
+@@ -1458,11 +1754,241 @@ static s1c_noise_jump split_noise_jump(const s1c *s, unsigned first, unsigned en
+     return jump;
+ }
+ 
+-static inline uint32_t noise_skip(uint32_t seed, s1c_noise_jump jump)
++static inline S1_NOKR_LOCAL_INLINE uint32_t noise_skip(uint32_t seed, s1c_noise_jump jump)
+ {
      return seed * jump.mul + jump.add;
  }
  #endif
++#if DNBOX_DIAG_S1_NOKR_DRY_TILE
++#if !(DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE && DNBOX_S1_LAZY_PEER && S1C_SPLIT_NOISE && DNBOX_DIAG_STEADY_VOICE && DNBOX_DIAG_LOWCUT_KERNEL && DNBOX_DIAG_S1_STEADY_EDGE && DNBOX_DIAG_S1_INLINE_DISPATCH)
++#error "Dry tiles require the committed prepared renderer and its scalar fallback"
++#endif
++#if DNBOX_DIAG_S1_PREPARED_BLOCK || DNBOX_DIAG_S1_QUARTER_CONTINUOUS || S1C_HFR
++#error "Dry tiles require the full-rate oscillator and owner-local voice RNG"
++#endif
++#if defined(__PI32V2__) && !DNBOX_DIAG_S1_SETUP_SRAM
++#error "Dry tiles require guarded setup relocation"
++#endif
++#ifdef X0X_HOST
++int s1c_disable_nokr_dry_tile;
++unsigned s1c_nokr_dry_frames, s1c_nokr_steady_frames, s1c_nokr_edge_frames;
++#endif
++
++/* A non-control folded sample does not read the LFO state. Keep each
++ * independent recurrence in its own smaller register frame. */
++static __attribute__((noinline)) S1_SETUP_CODE(nokr_dry_voice)
++uint32_t nokr_dry_voice(const s1c *restrict s, s1c_voice *restrict v,
++                        float *restrict sum, unsigned count, uint32_t predecessor,
++                        s1c_noise_jump stride)
++{
++    float mix[S1C_KR];
++    uint32_t p0 = v->ph[0], p1 = v->ph[1], p2 = v->ph[2];
++    const float pulse0 = s->prepared_voice.pulse_gain[0], pulse1 = s->prepared_voice.pulse_gain[1];
++    for (unsigned f = 0; f < count; ++f) {
++        const float t0 = (float)p0 * 0x1p-32f, t1 = (float)p1 * 0x1p-32f;
++        float y = s->prepared_voice.osc_offset;
++        y += t0 < 0.125f ? -pulse0 : pulse0;
++        y += t1 < 0.125f ? -pulse1 : pulse1;
++        y = fm_mac_add(y, s->prepared_voice.osc_gain[0], t0);
++        y = fm_mac_add(y, s->prepared_voice.osc_gain[1], t1);
++        mix[f] = fm_mac_add(y, s->prepared_voice.sub_gain, s1u_sin_inline(p2));
++        p0 += v->osc_step[0];
++        p1 += v->osc_step[1];
++        p2 += v->sub_step;
++    }
++    v->ph[0] = p0; v->ph[1] = p1; v->ph[2] = p2;
++    fm_stage_memory_fence();
++    uint32_t mod_phase = v->mph, carrier = v->cph;
++    uint32_t draw = noise_next(predecessor);
++    for (unsigned f = 0; ; ) {
++        const float mod = s1u_sin_inline(mod_phase) * v->kff;
++        float dt = fm_mac_add(v->kff, mod, v->kidx) / 44100.0f;
++        dt = prepared_fold_wrap(dt);
++        mod_phase += v->fm_step;
++        float y = fm_mac_add(mix[f], P(FMV), s1u_sin_inline(carrier));
++        carrier += v->kidx == 0.0f ? v->fm_step : ph_inc_bounded(dt);
++        mix[f] = fm_mac_add(y, P(NOISEV), (float)(int32_t)draw * 0x1p-31f);
++        if (++f == count) break;
++        draw = noise_skip(draw, stride);
++    }
++    v->mph = mod_phase; v->cph = carrier;
++    fm_stage_memory_fence();
++    float amp = v->ea.y, env = v->ef.y;
++    float a = v->lp[0], b = v->lp[1], c = v->lp[2], d = v->lp[3];
++    float previous = d;
++    for (unsigned f = 0; f < count; ++f) {
++        amp = fm_mac_add(v->amp_drive, v->ea.a, amp);
++        env = fm_mac_add(v->filter_drive, v->ef.a, env);
++        const float dry = (mix[f] * v->vamp) * amp;
++        previous = d;
++        const float input = fm_mac_sub(dry, v->kfb, previous);
++        a = fm_mac_add(input, v->folded_pole, a - input);
++        b = fm_mac_add(a, v->folded_pole, b - a);
++        c = fm_mac_add(b, v->folded_pole, c - b);
++        d = fm_mac_add(c, v->folded_pole, previous - c);
++        sum[f] += fm_mac_add(dry, P(FMIX), previous - dry);
++    }
++    v->amp = v->ea.y = amp; v->fenv = v->ef.y = env;
++    v->lp[0] = a; v->lp[1] = b; v->lp[2] = c; v->lp[3] = d;
++    /* The folded substeps only read lp[0..3]; publish lp[4] for the next edge. */
++    v->lp[4] = (previous + d) * 0.5f;
++    v->kc -= (int)count;
++
++    return draw;
++}
++
++static __attribute__((noinline, minsize)) S1_SETUP_CODE(nokr_dry_span)
++int nokr_dry_span(const s1c *s, unsigned limit)
++{
++    unsigned count = limit < S1C_KR ? limit : S1C_KR - 1;
++    if (count > S1C_COMMIT_N) count = S1C_COMMIT_N;
++    unsigned first_tick = S1C_KR, folded = 0;
++    for (unsigned j = 0; j < S1C_VOICES; ++j) {
++        const s1c_voice *v = &s->v[j];
++        if (!v->stage) continue;
++        const unsigned kc = (unsigned)v->kc;
++        if (v->root < 0 || kc == 0 || kc > S1C_KR) return -1;
++        const float pole = v->folded_pole;
++        if (!(pole > 0.0f || pole <= 0.0f)) return -1;
++        folded += v->fold_stage == v->stage && pole > 0.0f;
++        if (kc < first_tick) first_tick = kc;
++        if (kc - 1 < count) count = kc - 1;
++    }
++    /* Smaller groups still run the original scalar dispatcher. */
++    return folded >= 3 && count >= 4 ? (int)count : -(int)first_tick;
++}
++
++static inline __attribute__((always_inline)) uint32_t nokr_dry_scalar(
++    s1c *s, s1c_voice *v, float *sum, unsigned count, uint32_t prior,
++    s1c_noise_jump stride, int steady)
++{
++    /* All lanes draw once per frame. The local predecessor starts one step
++     * before this lane and advances by the exact active-lane stride. */
++    for (unsigned f = 0; ; ) {
++        s->rnd = prior;
++        sum[f] += steady ? voice_run_prepared_steady_edge(s, v)
++                         : voice_run_prepared_edge(s, v);
++        if (++f == count) break;
++        prior = noise_skip(prior, stride);
++    }
++#ifdef X0X_HOST
++    if (steady) s1c_nokr_steady_frames += count;
++    else s1c_nokr_edge_frames += count;
++#endif
++    return s->rnd;
++}
++
++static __attribute__((noinline)) S1_SETUP_CODE(nokr_dry_tile)
++void nokr_dry_tile(s1c *s, float *sum, unsigned n)
++{
++    for (unsigned f = 0; f < n; ++f) sum[f] = 0.0f;
++    const s1c_noise_jump stride = split_noise_jump(s, 0, S1C_VOICES);
++    uint32_t predecessor = s->rnd, last = predecessor;
++    for (unsigned j = 0; j < S1C_VOICES; ++j) {
++        s1c_voice *v = &s->v[j];
++        if (!v->stage) continue;
++        const int steady = v->fold_stage == v->stage;
++        if (steady && v->folded_pole > 0.0f)
++            last = nokr_dry_voice(s, v, sum, n, predecessor, stride);
++        else if (steady)
++            last = nokr_dry_scalar(s, v, sum, n, predecessor, stride, 1);
++        else
++            last = nokr_dry_scalar(s, v, sum, n, predecessor, stride, 0);
++        predecessor = noise_next(predecessor);
++    }
++    /* Wet stages only consume the mixed dry terms. They never read the
++     * voice RNG, so publish the final draw of the last active slot once. */
++    s->rnd = last;
++#ifdef X0X_HOST
++    s1c_nokr_dry_frames += n;
++#endif
++}
++#endif
++
 +#if DNBOX_DIAG_S1_PREPARED_BLOCK
 +#if !DNBOX_DIAG_S1_STEADY_EDGE || !DNBOX_DIAG_S1_INLINE_DISPATCH || !DNBOX_S1_LAZY_PEER || !S1C_SPLIT_NOISE
 +#error "Prepared block requires the stable prepared renderer and the tiled split protocol"
@@ -3798,7 +5692,7 @@ index 5a20087..4e16dca 100644
  static inline void split_lfo_tick(const s1c *s, s1u_lfo *lfo, float l1_step, float l2_step)
  {
      float lc2 = s->lfo_c2;
-@@ -1480,6 +1816,51 @@ static inline __attribute__((always_inline)) void copy_lfo_pair(s1u_lfo dst[2],
+@@ -1480,6 +2006,51 @@ static inline __attribute__((always_inline)) void copy_lfo_pair(s1u_lfo dst[2],
      }
  }
  #endif
@@ -3850,7 +5744,7 @@ index 5a20087..4e16dca 100644
  #if !DNBOX_S1_COMMIT_TILE
  static void split_recover(s1c *s, unsigned frames, const s1u_lfo *seed)
  {
-@@ -1499,7 +1880,17 @@ static void split_recover(s1c *s, unsigned frames, const s1u_lfo *seed)
+@@ -1499,7 +2070,17 @@ static void split_recover(s1c *s, unsigned frames, const s1u_lfo *seed)
      if (seed) memcpy(s->lfo, live, sizeof live);
  }
  #endif
@@ -3869,7 +5763,7 @@ index 5a20087..4e16dca 100644
  {
      static const uint8_t ids[] = {I1,I2,BAL,VOL1,VOL2,SUBV,SUBOCT,FMV,FMA,NOISEV,
         CUT,RES,FMIX,FENV,FA,FD,FS,FR,AA,AD,AS,AR,DET2,DETM,KTRK};
-@@ -1517,7 +1908,7 @@ static int voice_controls_stable(const s1c *s, float c1, float c2, unsigned min_
+@@ -1517,7 +2098,7 @@ static int voice_controls_stable(const s1c *s, float c1, float c2, unsigned min_
          unsigned id=ids[j];
          if (smoothed(id)) {
              float a=P(id), b=c1*s->t[id]+c2*a;
@@ -3878,7 +5772,7 @@ index 5a20087..4e16dca 100644
          }
      }
      if (split_lfo_active(s)
-@@ -1530,7 +1921,7 @@ static int voice_controls_stable(const s1c *s, float c1, float c2, unsigned min_
+@@ -1530,7 +2111,7 @@ static int voice_controls_stable(const s1c *s, float c1, float c2, unsigned min_
              unsigned id=lfo_ids[i];
              if (smoothed(id)) {
                  float a=P(id), b=c1*s->t[id]+c2*a;
@@ -3887,7 +5781,7 @@ index 5a20087..4e16dca 100644
              }
          }
      }
-@@ -1715,7 +2106,7 @@ static X0X_COLD __attribute__((noinline)) void silent_advance(s1c *s, float *lef
+@@ -1715,7 +2296,7 @@ static X0X_COLD __attribute__((noinline)) void silent_advance(s1c *s, float *lef
          FM1_RENDER_ENTRY(s1u_lfo_tick)(&s->lfo[1], l2_step, (int)P(L2I), P(L2A), s->lfo_c2);
          if ((f & 7) == 0) {
              float bsr = log2f(P(BCSR)) + 4.0f * lfo01(s, P(LBC));
@@ -3896,7 +5790,7 @@ index 5a20087..4e16dca 100644
              if (f + 8 >= n) {
                  float pv = clampf(log2f(P(CUT)), 10.0f, 14.4284f);
                  float pc = 1.0f + (pv - 10.0f) * (1.0f / 4.4284f) * (P(DICT) - 1.0f);
-@@ -1725,7 +2116,7 @@ static X0X_COLD __attribute__((noinline)) void silent_advance(s1c *s, float *lef
+@@ -1725,7 +2306,7 @@ static X0X_COLD __attribute__((noinline)) void silent_advance(s1c *s, float *lef
                  s->hpk[0] = a1; s->hpk[1] = 2.0f * (cc * cc - 1.0f) * a1; s->hpk[2] = (1.0f - 1.41421356f * cc + cc * cc) * a1;
              }
          }
@@ -3905,7 +5799,7 @@ index 5a20087..4e16dca 100644
          s->pan_ph += P(PANF) / s->sr;
          if (s->pan_ph >= 1.0f) s->pan_ph -= 1.0f;
      }
-@@ -1766,7 +2157,7 @@ int s1c_disable_prepared;
+@@ -1766,7 +2347,7 @@ int s1c_disable_prepared;
  #endif
  
  #if DNBOX_DIAG_LOWCUT_KERNEL
@@ -3914,7 +5808,7 @@ index 5a20087..4e16dca 100644
  {
      /* Upper bound on the increase even if the two-rounding MAC always rounds up.
       * Threshold-near spans use the edge renderer at each original sample. */
-@@ -1775,10 +2166,13 @@ static int prepared_attack_stable(const s1u_env *env, unsigned frames)
+@@ -1775,10 +2356,13 @@ static int prepared_attack_stable(const s1u_env *env, unsigned frames)
              env->y + (1.0f - env->a + 0x1p-23f) * (float)frames <= 0.9899f);
  }
  #endif
@@ -3929,7 +5823,7 @@ index 5a20087..4e16dca 100644
  #ifdef X0X_HOST
      if (s1c_disable_prepared) return 0;
  #endif
-@@ -1826,6 +2220,11 @@ static __attribute__((noinline)) int prepare_voice(s1c *s, float c1, float c2, u
+@@ -1826,6 +2410,11 @@ static __attribute__((noinline)) int prepare_voice(s1c *s, float c1, float c2, u
          v->fold_stage = v->stage;
      }
      s->prepared_voice.active = 2;
@@ -3941,7 +5835,7 @@ index 5a20087..4e16dca 100644
  #endif
      return 1;
  }
-@@ -1833,6 +2232,15 @@ static __attribute__((noinline)) int prepare_voice(s1c *s, float c1, float c2, u
+@@ -1833,6 +2422,26 @@ static __attribute__((noinline)) int prepare_voice(s1c *s, float c1, float c2, u
  #if DNBOX_DIAG_CENTERED_FX && S1C_FAST && S1C_NO_SEQ && !S1C_BUSFX
  volatile uint32_t s1c_centered_frames, s1c_centered_twin_frames;
  #endif
@@ -3949,7 +5843,18 @@ index 5a20087..4e16dca 100644
 +#if !(DNBOX_DIAG_COMP_STEREO && S1C_FAST)
 +#error "Split stereo compression requires the fast stereo compressor"
 +#endif
++#if DNBOX_DIAG_S1_PACKED_COMP
++typedef uint64_t (*s1_comp_pair_fn)(float[2][4], float, float, const s1u_cc *);
++extern uint64_t s1u_comp_pair_refresh(float[2][4], float, float, const s1u_cc *);
++extern uint64_t s1u_comp_pair_advance(float[2][4], float, float, const s1u_cc *);
++#define S1C_COMP_ST(st,l,r,k) do { \
++    union { uint64_t words; float ch[2]; } p; \
++    p.words = comp_stereo((st), *(l), *(r), (k)); \
++    *(l) = p.ch[0]; *(r) = p.ch[1]; \
++} while (0)
++#else
 +#define S1C_COMP_ST(st,l,r,k) comp_stereo((st), (l), (r), (k))
++#endif
 +#else
 +#define S1C_COMP_ST(st,l,r,k) FM1_RENDER_ENTRY(s1u_comp_st)((st), (l), (r), (k), cu)
 +#endif
@@ -3957,19 +5862,19 @@ index 5a20087..4e16dca 100644
  void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
  {
      unsigned f, i;
-@@ -1841,7 +2249,10 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+@@ -1841,7 +2450,10 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
      else for (i = 0; i < S1C_VOICES; i++) if (s->v[i].stage == 2 && s->v[i].amp < 0.01f) voice_clear(&s->v[i]);
      float c2 = s->port_c2, c1 = 1.0f - c2;
  #if DNBOX_DIAG_STEADY_VOICE
 -    if (prepare_voice(s, c1, c2, n)) s1c_prepared_frames += n;
 +    if (S1_SETUP_ENTRY(prepare_voice)(s, c1, c2, n)) s1c_prepared_frames += n;
 +#endif
-+#if DNBOX_DIAG_S1_PLANNED_SERIAL
++#if DNBOX_DIAG_S1_PLANNED_SERIAL || DNBOX_DIAG_S1_DYNAMIC_SERIAL
 +    const uint32_t serial_plan = prepared_serial_plan(s);
  #endif
      param_dirty(s);
  #if S1C_LIVE_DELAY
-@@ -1865,6 +2276,13 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+@@ -1865,6 +2477,13 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
          silent_advance(s, outl, outr, n, c1, c2, l1_step, l2_step, moving, moving_n);
          return;
      }
@@ -3983,7 +5888,7 @@ index 5a20087..4e16dca 100644
  #endif
      s1c_cc cm, cr, cw;   /* compressor parameters are not smoothed: coefficients once per block */
      comp_coef(&cm, P(CMR), P(CMT), P(CMA), P(CMREL), s->sr);
-@@ -1875,6 +2293,9 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+@@ -1875,6 +2494,9 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
  #endif
  #endif
      (void)cr; (void)cw;
@@ -3993,12 +5898,20 @@ index 5a20087..4e16dca 100644
  #if !S1C_BUSFX && S1C_FAST
      static const float silent_dlp[2][5] = {{0}};
      int delay_ladders_silent = memcmp(s->dlp, silent_dlp, sizeof s->dlp) == 0;
-@@ -1904,10 +2325,13 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+@@ -1904,10 +2526,21 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
      int split_live=0;
  #if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
      unsigned lower_at=0, lower_end=0;
 +#if DNBOX_DIAG_S1_PREPARED_BLOCK
 +    int serial_tile = 0;
++#endif
++#if DNBOX_DIAG_S1_NOKR_DRY_TILE
++    unsigned dry_end = 0, dry_retry = 0;
++    const int dry_tile_enabled = s->prepared_voice.active == 2
++#ifdef X0X_HOST
++                                 && !s1c_disable_nokr_dry_tile
++#endif
++                                 ;
 +#endif
      float lower_term[S1C_COMMIT_N];
      s1u_lfo lower_lfo[S1C_COMMIT_N][2];
@@ -4008,18 +5921,50 @@ index 5a20087..4e16dca 100644
  #if S1C_SPLIT_NOISE
      const int split_noise = work && P(NOISEV) != 0.0f;
      s1c_noise_jump upper_jump;
-@@ -1952,6 +2376,10 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+@@ -1952,6 +2585,15 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
  
  #if S1C_FAST
          int cu = (f & 3) == 0;
 +#if DNBOX_DIAG_COMP_STEREO_SPLIT
++#if DNBOX_DIAG_S1_PACKED_COMP
++        const s1_comp_pair_fn comp_stereo =
++            cu ? FM1_RENDER_ENTRY(s1u_comp_pair_refresh) : FM1_RENDER_ENTRY(s1u_comp_pair_advance);
++#else
 +        void (*const comp_stereo)(float [2][4], float *, float *, const s1u_cc *) =
 +            cu ? FM1_RENDER_ENTRY(s1u_comp_st_refresh) : FM1_RENDER_ENTRY(s1u_comp_st_advance);
++#endif
 +#endif
  #if DNBOX_S1_SKIP_FIXED && S1C_CSM && S1C_NO_SEQ
          for (unsigned k = 0; k < moving_n; ++k) {
              i = moving[k];
-@@ -2002,7 +2430,24 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+@@ -1997,12 +2639,51 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+         float y = 0.0f;
+ #if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
+         int consumed=0;
++#if DNBOX_DIAG_S1_NOKR_DRY_TILE
++        if (dry_tile_enabled && !split_live && f >= lower_end && f >= dry_end && f >= dry_retry) {
++            /* The ordinary lazy lease is checked before each sample. A dry
++             * tile must retire before that original attempt can start. */
++            const unsigned end = work && split_next < n ? split_next : n;
++            const unsigned room = end - f;
++            if (room >= 4) {
++                const int span = S1_SETUP_ENTRY(nokr_dry_span)(s, room);
++                if (span >= 4) {
++                    lower_at = f;
++                    dry_end = f + (unsigned)span;
++                    S1_SETUP_ENTRY(nokr_dry_tile)(s, lower_term, (unsigned)span);
++                } else
++                    dry_retry = f + (unsigned)(-span);
++            } else
++                dry_retry = end;
++        }
++        if (f < dry_end) {
++            y = lower_term[f - lower_at];
++            consumed = 1;
++        }
++#endif
+ #if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
+         /* Before waiting for the peer, advance only lower voices. Eligibility
           * freezes their coefficient inputs and excludes mono and sequencer
           * events within this render span.
           * Preserve the official current LFO for the serial insert effects. */
@@ -4044,7 +5989,7 @@ index 5a20087..4e16dca 100644
              unsigned left=work->len-(f-split_at);
              unsigned count=left<S1C_COMMIT_N?left:S1C_COMMIT_N;
              lower_at=f; lower_end=f+count;
-@@ -2027,6 +2472,12 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+@@ -2027,6 +2708,12 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
          }
          if (f < lower_end) {
              y = lower_term[f-lower_at];
@@ -4057,20 +6002,20 @@ index 5a20087..4e16dca 100644
  #if S1C_SPLIT_NOISE
              /* Serial fallback starts just after the lower draws for this frame. */
              if (split_noise) s->rnd = lower_rnd[f-lower_at];
-@@ -2097,6 +2548,12 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+@@ -2097,6 +2784,12 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
              }
          }
          if(!consumed) {
 +#endif
-+#if DNBOX_DIAG_S1_PLANNED_SERIAL
++#if DNBOX_DIAG_S1_PLANNED_SERIAL || DNBOX_DIAG_S1_DYNAMIC_SERIAL
 +        if (serial_plan) {
 +            unsigned first = f < lower_end ? DNBOX_S1_SPLIT_START : 0;
-+            y = render_serial_plan(s, s->v + first, serial_plan >> (2 * first), y);
++            y = S1_SETUP_ENTRY(render_serial_plan)(s, s->v + first, serial_plan >> (2 * first), y);
 +        } else
  #endif
          if (P(MONO) > 0.0f) { if (s->v[0].root != -1 && s->v[0].stage) y = voice_run(s, &s->v[0]); }
          else for (i =
-@@ -2114,10 +2571,14 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+@@ -2114,10 +2807,14 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
          if ((f & 7) == 0)
  #endif
          {
@@ -4087,7 +6032,19 @@ index 5a20087..4e16dca 100644
          y *= lfo10(s, P(LTREM));
          /* autopan, equal power */
          float L, R;
-@@ -2143,7 +2604,13 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+@@ -2138,16 +2835,29 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+         float mL = L, mR = R;
+         if (s->ddec == 0) dly_partition(s);
+         if (s->ddec > 0) {
++#endif
++#if DNBOX_DIAG_S1_DELAY_LADDER_SRAM
++#define S1_DELAY_LADDER FM1_RENDER_ENTRY(s1u_ladder)
++#define S1_DELAY_LADDER_A FM1_RENDER_ENTRY(s1u_ladder_a)
++#else
++#define S1_DELAY_LADDER ladder
++#define S1_DELAY_LADDER_A ladder_a
+ #endif
+         /* ping-pong delay with tracking low-pass on its input */
          float dL = L, dR = R;
          if (P(FTYPE) == 0.0f) {
  #if S1C_FAST
@@ -4102,7 +6059,80 @@ index 5a20087..4e16dca 100644
                  float pv = clampf(log2f(P(CUT)), 10.0f, 14.4284f);
                  float pc = 1.0f + (pv - 10.0f) * (1.0f / 4.4284f) * (P(DICT) - 1.0f);
                  float x = clampf(P(CUT) * pc, 64.0f, 22050.0f) * (2.0f / s->sr);
-@@ -2340,7 +2807,11 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+-                s->dl_fc = ladder_a(x > 1.0f ? 1.0f : x);     /* the ladder coefficient, not Hz */
++                s->dl_fc = S1_DELAY_LADDER_A(x > 1.0f ? 1.0f : x);     /* the ladder coefficient, not Hz */
+                 s1c_fb coefficient = {.f = s->dl_fc};
+                 if (coefficient.u > 0x3f800000u) delay_ladders_silent = 0;
+             }
+@@ -2156,11 +2866,11 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+             s1c_fb left = {.f = L}, right = {.f = R};
+             if (!delay_ladders_silent || (left.u | right.u)) {
+                 delay_ladders_silent = 0;
+-                dL = ladder(s->dlp[0], L, s->dl_fc, 0.0f);
++                dL = S1_DELAY_LADDER(s->dlp[0], L, s->dl_fc, 0.0f);
+ #if DNBOX_DIAG_CENTERED_FX && S1C_FAST && S1C_NO_SEQ && !S1C_BUSFX
+-                dR = delay_input_twin ? dL : ladder(s->dlp[1], R, s->dl_fc, 0.0f);
++                dR = delay_input_twin ? dL : S1_DELAY_LADDER(s->dlp[1], R, s->dl_fc, 0.0f);
+ #else
+-                dR = ladder(s->dlp[1], R, s->dl_fc, 0.0f);
++                dR = S1_DELAY_LADDER(s->dlp[1], R, s->dl_fc, 0.0f);
+ #endif
+             }
+ #else
+@@ -2170,6 +2880,8 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+             dL = moog(s->dlp[0], L, fc, 0.0f, s->sr); dR = moog(s->dlp[1], R, fc, 0.0f, s->sr);
+ #endif
+         }
++#undef S1_DELAY_LADDER
++#undef S1_DELAY_LADDER_A
+ #ifdef S1C_OPT_A
+ #if S1C_EXT
+ #if !S1C_LIVE_DELAY
+@@ -2205,8 +2917,19 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+ #define S1C_DL_FBMAX 0.97f
+ #endif
+         /* compact lines lose level per repeat (decimation, interpolation): feedback and wet trim, by ear */
++#if DNBOX_DIAG_S1_DELAY_ON_TICK && !S1C_HFR
++        /* Only line ticks consume their delay time and feedback. The
++         * interpolating frames still accumulate both inputs and advance dk. */
++        float oL, oRR;
++#define S1_DELAY_TICK_PARAMS() \
++        float T = P(DLT) * s->sr / (float)dd; \
++        float fbk = P(DLFB) * (1.0f + S1C_DL_FBK * (float)(dd > 1)); \
++        if (fbk > S1C_DL_FBMAX) fbk = S1C_DL_FBMAX
++#else
+         float T = P(DLT) * s->sr / (float)dd, fbk = P(DLFB) * (1.0f + S1C_DL_FBK * (float)(dd > 1)), oL, oRR;
+         if (fbk > S1C_DL_FBMAX) fbk = S1C_DL_FBMAX;
++#define S1_DELAY_TICK_PARAMS() ((void)0)
++#endif
+         if (dd > 1) {
+         /* lines run at sr / S1C_DLY_DEC: box-filtered input, linearly interpolated output */
+ #if S1C_DLAA
+@@ -2233,6 +2956,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+         s->e_acc[0] += hA * hA; s->e_acc[1] += hB * hB;
+ #endif
+         if (++s->dk >= dd) {
++            S1_DELAY_TICK_PARAMS();
+             float iL = s->da[0] / (float)dd, iR = s->da[1] / (float)dd;
+             s->dk = 0; s->da[0] = s->da[1] = 0.0f; s->d0[0] = s->d1[0]; s->d0[1] = s->d1[1];
+ #ifdef S1C_DLCOMP
+@@ -2315,6 +3039,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+ #endif
+ #endif
+         } else {
++        S1_DELAY_TICK_PARAMS();
+         oL = DL_TICK(&s->dl[0], dL, 2.0f * T, fbk);
+         #if S1C_DLMONO
+         float oR = s->dmono ? oL : DL_TICK(&s->dl[1], dR, 2.0f * T, fbk);
+@@ -2328,6 +3053,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+         oRR = dl_tick(&s->dl[3], oR, T, fbk) + oF;
+ #endif
+         }
++#undef S1_DELAY_TICK_PARAMS
+         float dm = P(DLMIX) * P(DLON);
+         if (dd > 1) { oL *= S1C_DL_WET; oRR *= S1C_DL_WET; }
+ #if !S1C_LIVE_DELAY
+@@ -2340,7 +3066,11 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
  #endif
          /* reverb: high-pass, pre-gain, input compressor, network, wet compressor */
  #if S1C_FAST
@@ -4115,7 +6145,7 @@ index 5a20087..4e16dca 100644
              float cc = tanf(3.14159265f * P(RVHP) / s->sr), a1 = 1.0f / (1.0f + 1.41421356f * cc + cc * cc);
              s->hpk[0] = a1; s->hpk[1] = 2.0f * (cc * cc - 1.0f) * a1; s->hpk[2] = (1.0f - 1.41421356f * cc + cc * cc) * a1;
          }
-@@ -2365,9 +2836,17 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+@@ -2365,9 +3095,17 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
          float hl = buthp(s->hp_y[0], mL, P(RVHP), s->sr) * 2.0f, hr = buthp(s->hp_y[1], mR, P(RVHP), s->sr) * 2.0f;
  #endif
  #if !S1C_NO_RVCOMP
@@ -4136,7 +6166,7 @@ index 5a20087..4e16dca 100644
  #else
          hl = comp(s->cmp[1][0], hl, &cr) * P(CRG);
  #if DNBOX_S1_ROOM_MONO_INPUT && S1C_FAST
-@@ -2410,7 +2889,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+@@ -2410,7 +3148,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
  #endif
  #if !S1C_NO_RVCOMP
  #if DNBOX_DIAG_COMP_STEREO && S1C_FAST
@@ -4145,7 +6175,7 @@ index 5a20087..4e16dca 100644
          wl *= P(CWG); wr *= P(CWG);
  #else
          wl = comp(s->cmp[2][0], wl, &cw) * P(CWG); wr = comp(s->cmp[2][1], wr, &cw) * P(CWG);
-@@ -2426,14 +2905,14 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+@@ -2426,14 +3164,14 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
          L *= 2.0f * P(MVOL); R *= 2.0f * P(MVOL);
  #endif
  #if DNBOX_DIAG_COMP_STEREO && S1C_FAST
@@ -4162,7 +6192,7 @@ index 5a20087..4e16dca 100644
  #else
          {
  #if defined S1C_WIDEN_FLOAT
-@@ -2462,4 +2941,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+@@ -2462,4 +3200,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
  #endif
      }
  #endif
@@ -4171,7 +6201,7 @@ index 5a20087..4e16dca 100644
 +#endif
  }
 diff --git a/firmware/src/dsp/s1c/s1c.h b/firmware/src/dsp/s1c/s1c.h
-index e38d4da..01c5e5b 100644
+index e38d4da..7821938 100644
 --- a/firmware/src/dsp/s1c/s1c.h
 +++ b/firmware/src/dsp/s1c/s1c.h
 @@ -161,6 +161,9 @@ typedef struct {
@@ -4184,8 +6214,30 @@ index e38d4da..01c5e5b 100644
      } prepared_voice;
  #endif
      /* fx */
+@@ -196,6 +199,9 @@ typedef struct {
+ #if S1C_LIVE_DELAY
+     uint8_t *dly_spare;
+     uint8_t dly_dirty, dly_wait;
++#if DNBOX_DIAG_S1_SHARED_DELAY
++    uint8_t dly_shared;       /* in the existing tail padding */
++#endif
+ #endif
+ #else
+     S1C_SAMPLE dbuf[4][S1C_DLY_LEN];
+@@ -290,6 +296,11 @@ void s1c_attach(s1c *s, void *rvb, uint16_t *wbuf, uint8_t *pool, int pool_bytes
+ /* Lend a separate bank until the next s1c_attach. Return 0 and keep
+  * the current bank on an invalid loan. */
+ int s1c_attach_delay_spare(s1c *s, uint16_t spare[S1C_DLY_WORDS]);
++#if DNBOX_DIAG_S1_SHARED_DELAY
++/* A transient loan. The caller serializes all renderers borrowing it.
++ * Every active line remains in its owner arena across calls. */
++int s1c_attach_delay_scratch(s1c *s, uint16_t scratch[S1C_DLY_WORDS]);
++#endif
+ #endif
+ #endif
+ #endif
 diff --git a/firmware/src/dsp/s1c/s1u.c b/firmware/src/dsp/s1c/s1u.c
-index 8fa14ed..96d89a3 100644
+index 8fa14ed..a46ca54 100644
 --- a/firmware/src/dsp/s1c/s1u.c
 +++ b/firmware/src/dsp/s1c/s1u.c
 @@ -45,6 +45,39 @@ float s1u_env_step(s1u_env *e, float gate, float atk, float dec, float sus, floa
@@ -4264,7 +6316,7 @@ index 8fa14ed..96d89a3 100644
  {
      comp_detector(st[0], *l, k);
      comp_detector(st[1], *r, k);
-@@ -208,6 +243,21 @@ void s1u_comp_st(float st[2][4], float *l, float *r, const s1u_cc *k, int upd)
+@@ -208,6 +243,48 @@ void s1u_comp_st(float st[2][4], float *l, float *r, const s1u_cc *k, int upd)
      *l = comp_advance(st[0], *l, k);
      *r = comp_advance(st[1], *r, k);
  }
@@ -4282,11 +6334,38 @@ index 8fa14ed..96d89a3 100644
 +{
 +    comp_st_step(st, l, r, k, 0);
 +}
++
++#if DNBOX_DIAG_S1_PACKED_COMP
++static inline __attribute__((always_inline))
++uint64_t comp_pair(float st[2][4], float l, float r, const s1u_cc *k, int refresh)
++{
++    union { uint64_t words; float ch[2]; } out;
++    comp_detector(st[0], l, k);
++    comp_detector(st[1], r, k);
++    if (refresh) {
++        comp_refresh(st[0], k);
++        comp_refresh(st[1], k);
++    }
++    out.ch[0] = comp_advance(st[0], l, k);
++    out.ch[1] = comp_advance(st[1], r, k);
++    return out.words;
++}
++
++uint64_t s1u_comp_pair_refresh(float st[2][4], float l, float r, const s1u_cc *k)
++{
++    return comp_pair(st, l, r, k, 1);
++}
++
++uint64_t s1u_comp_pair_advance(float st[2][4], float l, float r, const s1u_cc *k)
++{
++    return comp_pair(st, l, r, k, 0);
++}
++#endif
 +#endif
  #endif
  
  /* ---- phaser ---- */
-@@ -239,11 +289,11 @@ void s1u_phaser_run(s1u_phaser *p, float *l, float *r, float pm, float rate, flo
+@@ -239,11 +316,11 @@ void s1u_phaser_run(s1u_phaser *p, float *l, float *r, float pm, float rate, flo
  }
  
  /* ---- bit-crush ---- */
@@ -4300,7 +6379,7 @@ index 8fa14ed..96d89a3 100644
  {
      if (c->idx <= c->n) { c->v = y; c->idx += c->inc - c->n; c->n = 0.0f; } else y = c->v;
      c->n += 1.0f;
-@@ -261,7 +311,7 @@ void s1u_autopan(float *ph, float y, float rate, float amount, float sr, float *
+@@ -261,7 +338,7 @@ void s1u_autopan(float *ph, float y, float rate, float amount, float sr, float *
  
  /* ---- half floats ---- */
  typedef union { float f; uint32_t u; } s1u_fb;
@@ -4309,7 +6388,7 @@ index 8fa14ed..96d89a3 100644
  {
      s1u_fb b; b.f = x;
      uint32_t a = (b.u & 0x7FFFFFFFu) + 0x1000u;          /* round the dropped 13 bits */
-@@ -270,20 +320,42 @@ uint16_t s1u_h16_put(float x)
+@@ -270,20 +347,42 @@ uint16_t s1u_h16_put(float x)
      if (e > 142) a = 142u << 23 | 0x7FFFFFu;
      return (uint16_t)((b.u >> 16 & 0x8000u) | ((a >> 13) - (112u << 10)));
  }
@@ -4356,7 +6435,7 @@ index 8fa14ed..96d89a3 100644
          wd->w[q] = w + 1 == wd->len[q] ? 0 : w + 1; wb += wd->len[q];
      }
      return fm_mac_add(r, amount, d0 - r);
-@@ -304,11 +376,48 @@ void s1u_rvb_attach(s1u_rvb *r, void *mem)
+@@ -304,11 +403,48 @@ void s1u_rvb_attach(s1u_rvb *r, void *mem)
      for (unsigned i = 0; i < words + words / 16 + 128; i++) p[i] = 0;
      for (int n = 0; n < 4; n++) { r->bn[n] = 0; r->w[n] = 0; r->lp[n] = 0.0f; }
  }
@@ -4407,7 +6486,7 @@ index 8fa14ed..96d89a3 100644
      int e = r->e[idx >> 4];
      if (e == -128) return 0.0f;
      /* Valid exponents are -11..4 (or initial 0). Moving the exponent
-@@ -347,7 +456,11 @@ static void rb_put(s1u_rvb *r, int n, int w, float x)
+@@ -347,7 +483,11 @@ static void rb_put(s1u_rvb *r, int n, int w, float x)
          } else r->e[base >> 4] = -128;
      }
  }
@@ -4420,7 +6499,7 @@ index 8fa14ed..96d89a3 100644
  {
      float y[4];
      int n;
-@@ -365,7 +478,11 @@ void s1u_rvb_run(s1u_rvb *r, float fb, float il, float ir, float *ol, float *or_
+@@ -365,7 +505,11 @@ void s1u_rvb_run(s1u_rvb *r, float fb, float il, float ir, float *ol, float *or_
          int len = r->off[n + 1] - r->off[n], w = r->w[n];
  #if S1C_RVB_NOMOD   /* fixed taps */
          int ip = w - r->ln[n] - RVB_DEPTH - 1; if (ip < 0) ip += len;
@@ -4432,7 +6511,7 @@ index 8fa14ed..96d89a3 100644
  #else               /* taps swept by a slow triangle, cubic interpolation */
          r->ph[n] += (0.6f + 0.37f * (float)n) / sr; if (r->ph[n] >= 1.0f) r->ph[n] -= 1.0f;
          float tri = r->ph[n] < 0.5f ? 4.0f * r->ph[n] - 1.0f : 3.0f - 4.0f * r->ph[n];
-@@ -373,7 +490,13 @@ void s1u_rvb_run(s1u_rvb *r, float fb, float il, float ir, float *ol, float *or_
+@@ -373,7 +517,13 @@ void s1u_rvb_run(s1u_rvb *r, float fb, float il, float ir, float *ol, float *or_
          if (rp < 0.0f) rp += (float)len;
          int i1 = (int)rp; float fr = rp - (float)i1;
          int i0 = i1 ? i1 - 1 : len - 1, i2 = i1 + 1 == len ? 0 : i1 + 1, i3 = i2 + 1 == len ? 0 : i2 + 1;
@@ -4514,15 +6593,18 @@ index b84beed..07acd64 100644
  {
      float c = *cur, e;
 diff --git a/firmware/src/gfx.c b/firmware/src/gfx.c
-index 84f37be..7416a9d 100644
+index 84f37be..fd495e8 100644
 --- a/firmware/src/gfx.c
 +++ b/firmware/src/gfx.c
-@@ -86,14 +86,38 @@ static inline uint32_t font_bitmap_width(const felucca_font_t *f, uint32_t gi)
+@@ -86,14 +86,46 @@ static inline uint32_t font_bitmap_width(const felucca_font_t *f, uint32_t gi)
  #ifndef X0X_UI_SMALL_CANVAS
  #define X0X_UI_SMALL_CANVAS 0
  #endif
 -#if X0X_UI_SMALL_CANVAS
-+#if X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL
++#define CV_TAPE_THIN (X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL && DNBOX_UI_TAPE_THIN_RASTER)
++#if CV_TAPE_THIN
++#define CV_ROWS 6u
++#elif X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL
 +#define CV_ROWS 20u
 +#elif X0X_UI_SMALL_CANVAS
  #define CV_ROWS 82u
@@ -4534,11 +6616,16 @@ index 84f37be..7416a9d 100644
  _Static_assert(CV_ROWS >= 82u, "screen strip shorter than the knob row");
 +#endif
 +#if X0X_CANVAS_TAPE
++#if CV_TAPE_THIN
++#define CV_TAPE_ROWS CV_ROWS
++#define CV_TAPE_EXTRA_BYTES 8192u
++#else
 +#define CV_TAPE_ROWS 16u
 +#define CV_TAPE_EXTRA_BYTES 6272u
++#endif
 +#if X0X_CANVAS_TAPE_FINAL
-+/* Full-height header/one-shot DMA owns the first 20 rows. Tape scenes use
-+ * at most 16 raster rows, so the remaining four can hold command bytes. */
++/* Tape capacity stays fixed. The tall-raster layout leases four
++ * extra rows for one-shot DMA and the direct header. */
 +static union {
 +    uint16_t pixels[CV_MAX];
 +    struct {
@@ -4557,7 +6644,7 @@ index 84f37be..7416a9d 100644
  static uint32_t cv_w, cv_h;
  #if X0X_UI_SMALL_CANVAS
  static uint32_t cv_row_base;
-@@ -102,6 +126,10 @@ static uint32_t cv_row_base;
+@@ -102,6 +134,10 @@ static uint32_t cv_row_base;
  #endif
  static int32_t cv_oy;            /* y offset for graph drawing */
  static int32_t cv_y0, cv_y1;     /* X0X: the rows drawing may touch (cv_band) */
@@ -4568,7 +6655,7 @@ index 84f37be..7416a9d 100644
  
  #define RGB(r, g, b) ((uint16_t)((((r) >> 3) << 11) | (((g) >> 2) << 5) | ((b) >> 3)))
  #include "ui_theme.h"
-@@ -147,6 +175,12 @@ static inline uint32_t cv_div15(uint32_t x) { return (x * 0x8889u) >> 19; }
+@@ -147,6 +183,12 @@ static inline uint32_t cv_div15(uint32_t x) { return (x * 0x8889u) >> 19; }
  
  static void cv_begin(uint32_t w, uint32_t h, uint16_t bg)
  {
@@ -4581,7 +6668,7 @@ index 84f37be..7416a9d 100644
      uint32_t i, n;
      uint32_t fill = swap16(bg);
      if (w * h > CV_MAX)
-@@ -207,6 +241,9 @@ static void cv_blit_from(uint32_t x, uint32_t y, uint32_t r0)
+@@ -207,6 +249,9 @@ static void cv_blit_from(uint32_t x, uint32_t y, uint32_t r0)
  
  static inline void cv_pset(int32_t x, int32_t y, uint16_t c)
  {
@@ -4591,7 +6678,7 @@ index 84f37be..7416a9d 100644
      y += cv_oy;
      if ((uint32_t)x < cv_w && y >= cv_y0 && y < cv_y1)
          cv_px[((uint32_t)y - cv_row_base) * cv_w + (uint32_t)x] = swap16(c);
-@@ -214,6 +251,15 @@ static inline void cv_pset(int32_t x, int32_t y, uint16_t c)
+@@ -214,6 +259,15 @@ static inline void cv_pset(int32_t x, int32_t y, uint16_t c)
  
  static void cv_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)
  {
@@ -4607,7 +6694,7 @@ index 84f37be..7416a9d 100644
      int32_t x1 = x + w, y1 = y + h + cv_oy, i;
      uint16_t sc = swap16(c);
      y += cv_oy;                             /* clipped once, then filled row by row */
-@@ -235,6 +281,9 @@ __attribute__((minsize, noinline))
+@@ -235,6 +289,9 @@ __attribute__((minsize, noinline))
  #endif
  static void px_blend(int32_t x, int32_t y, uint16_t c, uint32_t a)
  {
@@ -4617,7 +6704,7 @@ index 84f37be..7416a9d 100644
      uint16_t *q;
      uint32_t bg;
      y += cv_oy;
-@@ -260,6 +309,9 @@ __attribute__((minsize, noinline))
+@@ -260,6 +317,9 @@ __attribute__((minsize, noinline))
  #endif
  static void cv_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint16_t c)
  {
@@ -4627,7 +6714,7 @@ index 84f37be..7416a9d 100644
      int dx = x1 - x0, dy = y1 - y0;
      if (!dx || !dy) {
          cv_rect(dx < 0 ? x1 : x0, dy < 0 ? y1 : y0,
-@@ -292,6 +344,30 @@ static void cv_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint16_t c)
+@@ -292,6 +352,30 @@ static void cv_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint16_t c)
      }
  }
  
@@ -4658,7 +6745,7 @@ index 84f37be..7416a9d 100644
  /* glyph index of a character: lower case folds to upper case when the font
   * has none, anything missing (and C1 controls) draws as '?' */
  static uint32_t glyph(const felucca_font_t *f, uint32_t ch)
-@@ -323,8 +399,32 @@ static uint32_t font_crop_read(const uint8_t **gp)
+@@ -323,8 +407,32 @@ static uint32_t font_crop_read(const uint8_t **gp)
  
  /* text in colour c, each pixel's coverage blended over what is already on the canvas (an
   * anti-aliased face on a coloured box gets no dark fringe); returns the end x */
@@ -4691,7 +6778,7 @@ index 84f37be..7416a9d 100644
      uint32_t r = c >> 11, g = (c >> 5) & 63u, b = c & 31u;
      uint16_t sc = swap16(c);
      f = font_live(f);
-@@ -443,13 +543,24 @@ static void draw_text_box(uint32_t x, uint32_t y, uint32_t w, const felucca_font
+@@ -443,13 +551,24 @@ static void draw_text_box(uint32_t x, uint32_t y, uint32_t w, const felucca_font
                            uint16_t c, int align)
  {
      int32_t tw = text_w(f, s), tx = 0;
@@ -4716,7 +6803,7 @@ index 84f37be..7416a9d 100644
      lcd_sync();                     /* one-shots (boot, crash, UBOOT, update) finish here */
  }
  
-@@ -461,7 +572,16 @@ static void draw_boot_screen(const uint8_t *pay)
+@@ -461,7 +580,16 @@ static void draw_boot_screen(const uint8_t *pay)
      int custom = pay && pay[0] == BOOT_KIND_CUSTOM;
      int picture = custom && (pay[1] & BOOT_F_PIC);
      boot_lines(pay,title,subtitle);
@@ -4734,6 +6821,394 @@ index 84f37be..7416a9d 100644
      for (int band=0; band<3; ++band) {
          cv_begin(240,80,C_BLACK);
          if (picture) for (unsigned y=band?(unsigned)band*80u-20u:0u; y<BOOT_PIC_H && y+20u<(unsigned)(band+1)*80u; ++y)
+diff --git a/firmware/src/seq/sequencer.c b/firmware/src/seq/sequencer.c
+index f24c890..4d5824e 100644
+--- a/firmware/src/seq/sequencer.c
++++ b/firmware/src/seq/sequencer.c
+@@ -1015,44 +1015,51 @@ static void metro_advance(seq_t *s, uint32_t k)
+     s->metro_view = (uint8_t)(1u + phase * 32u / period);
+ }
+ 
++#if DNBOX_DIAG_SEQ_CONTROL_SRAM
++#include "../../hal/fm_mac.h"
++#define SEQ_CONTROL_OUT(fn) FM1_XIP_ENTRY(fn)
++__attribute__((noinline, section(".text.realtime_control_sram.seq_advance")))
++#else
++#define SEQ_CONTROL_OUT(fn) (fn)
++#endif
+ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
+ {
+     int t, guard;
+     uint32_t dq = k << 8;
+-    for(t=0;t<NBASS;t++) if(seq_bass_poly(s,t) && seq_part_muted(s,TRK_BASS0+t)) {
+-        seq_rec_cancel(s,t);
+-        bass_release(s,t,o);
++    for(t=0;t<NBASS;t++) if(SEQ_CONTROL_OUT(seq_bass_poly)(s,t) && SEQ_CONTROL_OUT(seq_part_muted)(s,TRK_BASS0+t)) {
++        SEQ_CONTROL_OUT(seq_rec_cancel)(s,t);
++        SEQ_CONTROL_OUT(bass_release)(s,t,o);
+     }
+     for (t = 0; t < NBASS; t++)
+         if (s->rec_bass[t].active && (s->req_stop || s->req_start ||
+             (!((s->rec_mask | s->rec_hold_mask | (s->rec_bass[t].src < 3 ? s->rec_ext_mask : 0u)) & (1u << t)) ||
+-             s->rec_bass[t].pat != s->ppat[TRK_BASS0 + t] || bpart(s, t)->dir >= DIR_PINGPONG)))
+-            seq_rec_cancel(s, t);
++             s->rec_bass[t].pat != s->ppat[TRK_BASS0 + t] || SEQ_CONTROL_OUT(bpart)(s, t)->dir >= DIR_PINGPONG)))
++            SEQ_CONTROL_OUT(seq_rec_cancel)(s, t);
+     if (s->ext_since < 2u * FS)   /* all modes: long idle must not wrap into a fake short tick */
+         s->ext_since += k;
+     s->ext_now += k;
+     for (t = 0; t < NBASS; t++)
+         if (s->bass_out_valid[t] && (!s->send_notes || s->ch[TRK_BASS0 + t] != s->bass_out_ch[t]))
+-            bass_midi_flush(s, t, o);    /* direct channel/settings edits cannot strand the old MIDI note */
++            SEQ_CONTROL_OUT(bass_midi_flush)(s, t, o);    /* direct channel/settings edits cannot strand the old MIDI note */
+     if (s->clk_cur != s->clk_src)
+-        clock_source(s, o);
++        SEQ_CONTROL_OUT(clock_source)(s, o);
+     if (s->clk_lock && s->ext_now - s->clk_lock_at > SEQ_LOCK_T)
+         s->clk_lock = 0;                              /* that input sends nothing: any input can get the clock */
+     if (s->clk_cur == SEQ_CLK_INT)
+         s->ext_pending = 0;
+     if (s->ext_pending) {
+         if (!s->ext && s->playing)                    /* playing on the internal clock: the first tick */
+-            rephase(s);                               /* is tick 0 of the step that plays (no step now) */
++            SEQ_CONTROL_OUT(rephase)(s);                               /* is tick 0 of the step that plays (no step now) */
+         s->ext = 1;
+         s->clk_lost = 0;
+     }
+     else if (s->ext && s->ext_since > FS / 2u) {    /* clock gone for 0.5 s */
+         if (s->clk_cur != SEQ_CLK_EXT)
+-            to_internal(s);                           /* back to internal */
++            SEQ_CONTROL_OUT(to_internal)(s);                           /* back to internal */
+         else if (!s->clk_lost) {                      /* EXTERNAL: pause, keep the place, wait for the clock */
+             s->clk_lost = 1;
+-            clock_lost(s);
+-            pause_sound(s, o);
++            SEQ_CONTROL_OUT(clock_lost)(s);
++            SEQ_CONTROL_OUT(pause_sound)(s, o);
+         }
+     }
+     if (s->req_stop) {                                /* (a Start after the Stop stays: seq_stop) */
+@@ -1060,7 +1067,7 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
+         s->req_stop = 0;
+         s->req_stop_rt = 0;
+         if (s->playing)
+-            do_stop(s, o, rt);
++            SEQ_CONTROL_OUT(do_stop)(s, o, rt);
+     }
+     if (s->req_start || s->req_cont) {
+         uint8_t rt = s->req_rt;
+@@ -1068,7 +1075,7 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
+         /* PLAY started X0X less than one step ago, and a MIDI Start or Continue comes (the host answers the
+          * PLAY note, MID-14): X0X already plays step 1, so it does not start again (no second step 1) */
+         if (rt && s->playing && s->start_local &&
+-            s->ext_now - s->start_at < (seq_step_q8(s, part_rate(s, TRK_DRUM)) >> 8))
++            s->ext_now - s->start_at < (SEQ_CONTROL_OUT(seq_step_q8)(s, SEQ_CONTROL_OUT(part_rate)(s, TRK_DRUM)) >> 8))
+             s->req_start = s->req_cont = 0;
+         else {
+             /* MIDI packets in one audio block may bracket Start/Continue.
+@@ -1078,11 +1085,11 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
+                 ? s->ext_pending - s->req_prior_ticks : 0;
+             if (s->req_start) {
+                 s->req_start = 0;
+-                do_start(s, 1, o, rt);
++                SEQ_CONTROL_OUT(do_start)(s, 1, o, rt);
+             }
+             if (s->req_cont) {
+                 s->req_cont = 0;
+-                do_start(s, 0, o, rt);
++                SEQ_CONTROL_OUT(do_start)(s, 0, o, rt);
+             }
+             s->start_local = (uint8_t)!rt;
+             s->start_at = s->ext_now;
+@@ -1090,8 +1097,8 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
+     }
+     s->midi_req = 0;                                  /* used only by the requests above */
+     if (s->ext_pending)
+-        ext_ticks(s);
+-    metro_advance(s, k);
++        SEQ_CONTROL_OUT(ext_ticks)(s);
++    SEQ_CONTROL_OUT(metro_advance)(s, k);
+     if (!s->playing) {
+         if (!s->ext)
+             s->clk_to_next = 0;
+@@ -1121,13 +1128,13 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
+         for (t = 0; t < NTRACKS; t++) {
+             seq_track_t *tr = &s->t[t];
+             if (tr->to_off && tr->to_off < 256u) {    /* gate falls (before a new step at the same time) */
+-                bass_release(s, t - TRK_BASS0, o);
++                SEQ_CONTROL_OUT(bass_release)(s, t - TRK_BASS0, o);
+                 fired = 1;
+             }
+             if (tr->to_next < 256u) {
+-                uint32_t ch = fire_step(s, t, o);
++                uint32_t ch = SEQ_CONTROL_OUT(fire_step)(s, t, o);
+                 if (ch)
+-                    restart(s, ch);                   /* a part's new pattern starts on step 1 */
++                    SEQ_CONTROL_OUT(restart)(s, ch);                   /* a part's new pattern starts on step 1 */
+                 fired = 1;
+             }
+         }
+@@ -1136,10 +1143,10 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
+     }
+     for (t = 0; t < NBASS; t++)
+         if (s->bass_slide_off[t] && s->bass_slide_off[t] < 256u)
+-            bass_slide_midi_off(s, t, o);
++            SEQ_CONTROL_OUT(bass_slide_midi_off)(s, t, o);
+     if (!s->ext && s->send_clock && s->clk_to_next < 256u) {
+-        midi(o, 0xF8, 0, 0);
+-        s->clk_to_next += seq_step_q8(s, RATE_16) / 6u;           /* 24 ppqn */
++        SEQ_CONTROL_OUT(midi)(o, 0xF8, 0, 0);
++        s->clk_to_next += SEQ_CONTROL_OUT(seq_step_q8)(s, RATE_16) / 6u;           /* 24 ppqn */
+     }
+ }
+ 
+diff --git a/tests/host/adaptive_break_dsp_test.c b/tests/host/adaptive_break_dsp_test.c
+index abfaa56..0008e13 100644
+--- a/tests/host/adaptive_break_dsp_test.c
++++ b/tests/host/adaptive_break_dsp_test.c
+@@ -23,7 +23,7 @@ int main(void)
+         CHECK(k->valid && k->slices==counts[ni]);
+         int32_t pred=0,idx=0;
+         for(unsigned pos=0, s=0;pos<l.nsamples;pos++) {
+-            if(s<32 && pos==k->start[s]) { CHECK(k->at_start[s].pred==pred);CHECK(k->at_start[s].idx==idx);s++; }
++            if(s<32 && pos==k->start[s]) { CHECK(k->start_pred[s]==pred);CHECK(k->start_idx[s]==idx);s++; }
+             ima_decode(data,pos,&pred,&idx);
+         }
+         for(unsigned sl=0;sl<counts[ni];sl++) {
+diff --git a/tests/host/fittab_package_test.py b/tests/host/fittab_package_test.py
+index 1711f90..6d10d55 100644
+--- a/tests/host/fittab_package_test.py
++++ b/tests/host/fittab_package_test.py
+@@ -65,8 +65,29 @@ class Image(unittest.TestCase):
+         imgs = sorted((ROOT / "build").glob("smk37*/fittab.img"))
+         for p in imgs:
+             with self.subTest(img=str(p.relative_to(ROOT))):
+-                self.assertEqual(build.fittab_problems(p.read_bytes()), [])
+-                self.assertEqual(p.read_bytes(), img)
++                contents = p.read_bytes()
++                rd = b"" if contents == img else build.fittab_rodata()
++                self.assertEqual(build.fittab_problems(contents, rd), [])
++                self.assertEqual(contents, build.fittab_image(rd))
++
++    def test_rodata_extension(self):
++        rd = build.fittab_rodata()
++        stock, image = build.fittab_image(), build.fittab_image(rd)
++        self.assertEqual(len(rd), 2485)
++        self.assertEqual(image[:16 + build.FITTAB_BYTES], stock[:16 + build.FITTAB_BYTES])
++        self.assertEqual(build.fittab_problems(image, rd), [])
++        self.assertTrue(build.fittab_problems(stock, rd))
++        self.assertTrue(build.fittab_problems(image))
++        for offset in (16 + build.FITTAB_BYTES, build.FITTAB_RODATA_OFFSET,
++                       build.FITTAB_RODATA_OFFSET + 16, len(image) - 1):
++            changed = bytearray(image)
++            changed[offset] ^= 1
++            self.assertTrue(build.fittab_problems(bytes(changed), rd))
++        flash, ota = bytes([0xA5]) * 0x9D000, bytes([0x3C]) * 64
++        package = fm1pkg_make.ufw(flash, ota, "SMK-37 Pro_900", fittab=image)
++        logical = fm1_install.logical_image(package)
++        self.assertIsNone(fm1_install.package_damage(logical))
++        self.assertEqual(fm1_install.package_fittab(logical), image)
+ 
+ 
+ class Package(unittest.TestCase):
+diff --git a/tests/host/fittab_region_test.c b/tests/host/fittab_region_test.c
+index 850c82a..f0b9c4f 100644
+--- a/tests/host/fittab_region_test.c
++++ b/tests/host/fittab_region_test.c
+@@ -98,6 +98,28 @@ int main(void)
+     assert(fittab_blob(region, 8, FITTAB_BYTES, crc) == 0);
+     assert(fittab_blob(0, sizeof region, FITTAB_BYTES, crc) == 0);
+ 
++    /* Required RO data has its own identity and does not reinterpret the FTB1 prefix. */
++    memcpy(bad, region, sizeof bad);
++    assert(!fittab_rodata_valid(bad, sizeof bad, 2485, crc));  /* erased tail, valid FTB1 */
++    uint8_t *ext = bad + FITTAB_RODATA_OFFSET;
++    for (k = 0; k < 2485; ++k) ext[16 + k] = (uint8_t)(k * 73u + 17u);
++    uint32_t ext_crc = x0x_crc32(ext + 16, 2485);
++    put32(ext, FITTAB_RODATA_MAGIC);
++    put32(ext + 4, 2485);
++    put32(ext + 8, ext_crc);
++    put32(ext + 12, ext_crc);
++    assert(fittab_blob(bad, sizeof bad, FITTAB_BYTES, crc) == bad + FITTAB_HDR);
++    assert(fittab_rodata_valid(bad, sizeof bad, 2485, ext_crc));
++    assert(!fittab_rodata_valid(bad, sizeof bad, 2485, ext_crc ^ 1u));
++    assert(!fittab_rodata_valid(bad, sizeof bad, 2484, ext_crc));
++    assert(!fittab_rodata_valid(bad, FITTAB_RODATA_OFFSET - 1, 2485, ext_crc));
++    assert(!fittab_rodata_valid(0, sizeof bad, 2485, ext_crc));
++    for (k = 0; k < 16 + 2485; ++k) {
++        ext[k] ^= 1;
++        assert(!fittab_rodata_valid(bad, sizeof bad, 2485, ext_crc));
++        ext[k] ^= 1;
++    }
++
+     puts("FITTAB region: 0xFE000-0xFEFFF, loader one sector only, key_mac 0xFF000 refused, "
+          "header check returns absent PASS");
+     return 0;
+diff --git a/tools/build.py b/tools/build.py
+index 25209f4..33b1f25 100644
+--- a/tools/build.py
++++ b/tools/build.py
+@@ -32,6 +32,7 @@ import struct
+ import subprocess
+ import sys
+ import tempfile
++import zlib
+ from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
+ 
+@@ -536,6 +537,8 @@ def build_app():
+         require_original_synth_sources()
+     flags = [*CFLAGS, *FPU, *BOARD_DEFS[BOARD], "-Ifirmware/hal", "-Ifirmware/src",
+              f"-I{GEN.relative_to(SRC)}"]
++    if fittab_rodata_enabled():
++        flags.append("-DX0X_FITTAB_RODATA=1")
+     factory_roots = []
+     if SUPERJ6_FACTORY == "1":
+         names = ["engine_superj6_factory_load"]
+@@ -633,6 +636,12 @@ def build_app():
+                                ("common/bin/objdump", "-t", elf),
+                                ("common/bin/objdump", "-d", elf),
+                                ("common/bin/objdump", "-d", "-j", ".ram_text", elf))
++    const_bin = OUT / "fittab-const.bin"
++    const_bin.unlink(missing_ok=True)
++    if fittab_rodata_enabled():
++        tc("common/bin/objcopy", "-O", "binary", "-j", ".fittab_const", elf, const_bin)
++        if not const_bin.is_file() or const_bin.read_bytes() != fittab_rodata():
++            raise SystemExit("FITTAB: linked constants differ from the app's expected payload")
+     (OUT / "x0x.dis").write_text(dis)
+ 
+     def symv(name):
+@@ -708,20 +717,62 @@ FITTAB_BYTES = 1388                             # 694 programs x 2 B
+ FITTAB_BLOB = FW / "src" / "app" / "fittab_blob.bin"
+ 
+ 
+-def fittab_image():
+-    """the 4 KiB FITTAB region the loader writes (16 B header + 1,388 B blob, 0xFF tail). SMK only."""
+-    import zlib
++FITTAB_RODATA_OFFSET = 0x580                    # fittab.h and firmware/app.ld
++FITTAB_RODATA_MAGIC = 0x31525446                 # "FTR1", independent of the legacy fit table
++FITTAB_RODATA_SOURCES = (
++    ("chicago_program_private.h", "original_chicago_factory_codes", 2005, "chicago", "fittab_chicago_program.h"),
++    ("program_values_compact.h", "compact_miami_factory_codes", 480, "miami", "fittab_program_values.h"),
++)
++
++
++def fittab_rodata_enabled():
++    flag = os.environ.get("X0X_FITTAB_RODATA", "0")
++    if flag not in ("0", "1"):
++        raise SystemExit("X0X_FITTAB_RODATA: 0 or 1")
++    if flag == "1" and BOARD != "smk37":
++        raise SystemExit("X0X_FITTAB_RODATA requires SMK-37")
++    return flag == "1"
++
++
++def fittab_rodata(*, generate_headers=False):
++    """Extract exact byte arrays and, for compilation, annotate copies of their source headers."""
++    payload = bytearray()
++    for header, symbol, size, section, output in FITTAB_RODATA_SOURCES:
++        source = (SRC / "experiments" / "original_synth" / header).read_text()
++        decl = re.search(rf"^static const uint8_t {symbol}\[{size}\]\s*=\s*\{{([0-9,\s]+)\}};", source, re.M)
++        if not decl:
++            raise SystemExit(f"FITTAB: expected a decimal byte array {symbol}[{size}] in {header}")
++        words = bytes(int(word) for word in decl[1].split(",") if word.strip())
++        if len(words) != size:
++            raise SystemExit(f"FITTAB: {symbol} is {len(words)} B, expected {size} B")
++        payload += words
++        if generate_headers:
++            attribute = f'__attribute__((section(".fittab_const.{section}"), aligned(1)))\n'
++            (GEN / output).write_text(source[:decl.start()] + attribute + source[decl.start():])
++    return bytes(payload)
++
++
++def fittab_rodata_entry(rodata):
++    crc = zlib.crc32(rodata)
++    return struct.pack("<IIII", FITTAB_RODATA_MAGIC, len(rodata), crc, crc) + rodata
++
++
++def fittab_image(rodata=b""):
++    """The unchanged FITTAB prefix, followed by optional app constants and erased space."""
+     raw = FITTAB_BLOB.read_bytes()
+     if len(raw) != FITTAB_BYTES:
+         raise SystemExit(f"FITTAB blob is {len(raw)} B, expected {FITTAB_BYTES} B (694 programs x 2)")
+     crc = zlib.crc32(raw) & 0xFFFFFFFF
+     img = struct.pack("<IIII", FITTAB_MAGIC, len(raw), crc, crc) + raw
++    if rodata:
++        img += b"\xff" * (FITTAB_RODATA_OFFSET - len(img)) + fittab_rodata_entry(rodata)
++    if len(img) > FITTAB_HI - FITTAB_LO:
++        raise SystemExit("FITTAB constants exceed the existing region")
+     return img + b"\xff" * (FITTAB_HI - FITTAB_LO - len(img))
+ 
+ 
+-def fittab_problems(region):
+-    """what is wrong with a FITTAB region image (16 B header + 1,388 B blob, 0xFF tail)"""
+-    import zlib
++def fittab_problems(region, rodata=b""):
++    """Check the legacy prefix and the exact expected extension or erased bytes."""
+     errors = []
+     if len(region) != FITTAB_HI - FITTAB_LO:
+         return [f"FITTAB image is {len(region)} B, not the {FITTAB_HI - FITTAB_LO} B region"]
+@@ -732,6 +783,13 @@ def fittab_problems(region):
+         errors.append(f"FITTAB blob {n} B, expected {FITTAB_BYTES}")
+     elif zlib.crc32(region[16:16 + n]) != crc or crc != ident:
+         errors.append(f"FITTAB CRC {zlib.crc32(region[16:16 + n]):#x}, header {crc:#x} / build id {ident:#x}")
++    elif rodata:
++        expected = fittab_rodata_entry(rodata)
++        end = FITTAB_RODATA_OFFSET + len(expected)
++        if region[FITTAB_RODATA_OFFSET:end] != expected:
++            errors.append("FITTAB constants do not match the app's expected payload")
++        if any(b != 0xFF for b in region[16 + n:FITTAB_RODATA_OFFSET] + region[end:]):
++            errors.append("FITTAB space outside the two payloads is not erased")
+     elif any(b != 0xFF for b in region[16 + n:]):
+         errors.append("FITTAB tail after the blob is not erased")
+     return errors
+@@ -740,18 +798,22 @@ def fittab_problems(region):
+ def write_fittab_id():
+     """Generated FITTAB_LEN / FITTAB_CRC32 for the app's fittab_load / ED_FITTAB."""
+     GEN.mkdir(parents=True, exist_ok=True)
++    rodata = fittab_rodata(generate_headers=True) if fittab_rodata_enabled() else b""
+     if BOARD != "smk37":
+         (GEN / "fittab_id.h").write_text("/* FITTAB is an SMK-37 region; this board has none */\n")
+         return
+-    img = fittab_image()
+-    errs = fittab_problems(img)
++    img = fittab_image(rodata)
++    errs = fittab_problems(img, rodata)
+     if errs:
+         raise SystemExit("build: " + "; ".join(errs))
+     n, crc = struct.unpack_from("<I", img, 4)[0], struct.unpack_from("<I", img, 8)[0]
+-    (GEN / "fittab_id.h").write_text(
+-        "/* generated by tools/build.py write_fittab_id from firmware/src/app/fittab_blob.bin */\n"
+-        f"#define FITTAB_LEN {n}u\n"
+-        f"#define FITTAB_CRC32 0x{crc:08X}u\n")
++    header = ("/* generated by tools/build.py write_fittab_id */\n"
++              f"#define FITTAB_LEN {n}u\n"
++              f"#define FITTAB_CRC32 0x{crc:08X}u\n")
++    if rodata:
++        header += (f"#define FITTAB_RODATA_LEN {len(rodata)}u\n"
++                   f"#define FITTAB_RODATA_CRC32 0x{zlib.crc32(rodata):08X}u\n")
++    (GEN / "fittab_id.h").write_text(header)
+ 
+ 
+ FDATA_TYPE = 103                                # the package's fdata.bin UFW entry (loader/ldr_core.c LDR_FD_TYPE)
+@@ -1064,12 +1126,13 @@ def main():
+         n = struct.unpack_from("<I", xdata, 4)[0]
+         print(f"XDATA: {16 + n} B of {XDATA_HI - XDATA_LO} (flash {XDATA_LO:#x}), {XDATA_HI - XDATA_LO - 16 - n} B spare")
+         (OUT / "xdata.img").write_bytes(xdata)
+-    fittab = fittab_image() if BOARD == "smk37" else None
++    rodata = (OUT / "fittab-const.bin").read_bytes() if fittab_rodata_enabled() else b""
++    fittab = fittab_image(rodata) if BOARD == "smk37" else None
+     if fittab is not None:
+-        errors += fittab_problems(fittab)
+-        n = struct.unpack_from("<I", fittab, 4)[0]
+-        print(f"FITTAB: {16 + n} B of {FITTAB_HI - FITTAB_LO} (flash {FITTAB_LO:#x}), "
+-              f"{FITTAB_HI - FITTAB_LO - 16 - n} B spare")
++        errors += fittab_problems(fittab, rodata)
++        used = FITTAB_RODATA_OFFSET + 16 + len(rodata) if rodata else 16 + FITTAB_BYTES
++        print(f"FITTAB: {used} B of {FITTAB_HI - FITTAB_LO} (flash {FITTAB_LO:#x}), "
++              f"{FITTAB_HI - FITTAB_LO - used} B spare")
+         (OUT / "fittab.img").write_bytes(fittab)
+     fdata = fdata_image()
+     if fdata is not None:
 diff --git a/tools/gen_drum_samples.py b/tools/gen_drum_samples.py
 index 2f2a63a..5ff2772 100644
 --- a/tools/gen_drum_samples.py
