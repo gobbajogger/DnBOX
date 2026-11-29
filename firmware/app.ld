@@ -23,10 +23,10 @@ MEMORY
 {
     XIP    (rx)  : ORIGIN = 0x02000120, LENGTH = 0x8DFBC
     RAMTEXT (rwx): ORIGIN = 0x01C00000, LENGTH = 0x1800
-    RAMHOT (rx)  : ORIGIN = 0x01C08000, LENGTH = 0x8C0
-    STATUS (rw)  : ORIGIN = 0x01C088C0, LENGTH = 0x40
-    RAM    (rw)  : ORIGIN = 0x01C08900, LENGTH = 96K
-    POOL   (rw)  : ORIGIN = 0x01C20900, LENGTH = 0x53700
+    RAMHOT (rx)  : ORIGIN = 0x01C08000, LENGTH = 0x4F80
+    STATUS (rw)  : ORIGIN = 0x01C0CF80, LENGTH = 0x40
+    RAM    (rw)  : ORIGIN = 0x01C0CFC0, LENGTH = 96K
+    POOL   (rw)  : ORIGIN = 0x01C24FC0, LENGTH = 0x4f040
     C1STK  (rw)  : ORIGIN = 0x01C74000, LENGTH = 0x1200
     XPOOL  (rw)  : ORIGIN = 0x01C75200, LENGTH = 0x2400
     NOINIT (rw)  : ORIGIN = 0x01C7C000, LENGTH = 0x400
@@ -39,7 +39,14 @@ SECTIONS
         KEEP(*(.text.crt0))
         . = ALIGN(64);
         _s1_hot_load = .;
-        *(.text.voice_run_prepared .text.s1u_env_step .text.s1u_ladder_a .text.fm_expf .text.fm_exp2_nf .text.fm_floorf)
+        *(.text.voice_run_prepared .text.s1u_env_step .text.s1u_ladder_a .text.fm_expf .text.fm_exp2_nf .text.fm_floorf
+          .text.bank_block .text.bank_quiet_four .text.cb_run .text.cp_run .text.cy_body .text.cy_sustain
+          .text.fm_exp2f .text.fm_log2f .text.s1u_comp_st .text.s1u_ladder .text.voice_run_prepared_edge
+          .text.d9_bus .text.d9_emit_block .text.d9_env_exp .text.d9_noise_span .text.d9_render
+          .text.d9_render_clap .text.d9_shape_other .text.d9_tanh .text.d9_tom_stick
+          .text.d9_tom_sweep_three .text.d9_warm .text.memcpy .text.master_process_st
+          .text.djf_gsmooth .text.djf_tick .text.fm_db2lin .text.soft_knee .text.fx_reverb
+          .text.s1u_lfo_tick .text.s1u_comp)
         . = ALIGN(4);
         _s1_hot_load_end = .;
         *(.text*) *(.rodata*) . = ALIGN(4); _etext = .;

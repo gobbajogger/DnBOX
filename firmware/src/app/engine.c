@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* X0X audio engine; see engine.h. */
 #include "engine.h"
+#include "../../hal/fm_mac.h"
 #include "ui_perf_profile.h"
 #include <string.h>
 #include "unit_control.h"
@@ -70,7 +71,37 @@ unsigned engine_original_tail_state(int v)
         (original_runtime_owned(&original_bass[v]) ? ENGINE_ORIGINAL_TAIL_OWNED : 0u) | ((unsigned)original_switch_gain[v] << 17) : UINT32_MAX;
 }
 #endif
-static original_runtime_workspace original_workspace POOL;
+#if X0X_S1C && DNBOX_S1_WORK_SPLIT && DNBOX_DIAG_HELD_CHICAGO_FIRST && DNBOX_DIAG_PEER_CHICAGO && !defined(X0X_HOST)
+#define ENG_PEER_CHICAGO 1
+#else
+#define ENG_PEER_CHICAGO 0
+#endif
+typedef struct {
+    uint8_t used, chicago;
+    float master_tune, cutoff, env_depth, portamento, output, vcf_decay;
+} bass_adapt_saved_t;
+
+#if ENG_PEER_CHICAGO
+typedef struct {
+    original_chicago_backend backend;
+    int32_t insert_tempo;
+    original_chicago_tuning tuning;
+    bass_adapt_saved_t adapt;
+    float makeup_target, accent_sweep;
+    int8_t status;
+} peer_chicago_checkpoint_t;
+_Static_assert(sizeof(peer_chicago_checkpoint_t) <= sizeof(original_runtime_workspace),
+               "Chicago checkpoint must fit the unused Synth One workspace");
+#endif
+static union {
+    original_runtime_workspace render;
+#if ENG_PEER_CHICAGO
+    /* Both kits are on the peer and A is a held Synth One. Its renderer
+     * does not use its own Chicago/Miami workspace, even when upper
+     * voices acquire the independent B worker after Chicago publishes. */
+    peer_chicago_checkpoint_t checkpoint;
+#endif
+} original_workspace POOL;
 static original_chicago_tuning original_tuning POOL;
 static original_chicago_fx2_compact original_fx[NBASS] POOL;
 static original_chicago_fx2_cold_owner original_fx_owner[NBASS];
@@ -1195,10 +1226,6 @@ static void bass_adapt_flags(int p, int acc, int sl)
     }
 }
 
-typedef struct {
-    uint8_t used, chicago;
-    float master_tune, cutoff, env_depth, portamento, output, vcf_decay;
-} bass_adapt_saved_t;
 static bass_adapt_saved_t bass_adapt_saved[NBASS];
 /* Accent make-up after the voice (run_job's quiet scan): current, target. */
 static float bass_accent_mk[NBASS] = {1.0f, 1.0f}, bass_accent_mk_to[NBASS] = {1.0f, 1.0f};
@@ -2577,11 +2604,6 @@ static int body_wait(int core)
 /* 127 means B has not rendered. Reset before launching a stretch, used on core 0 only. */
 static int8_t eng_early_b;
 static uint32_t eng_early_b_cost;
-#if X0X_S1C && DNBOX_S1_WORK_SPLIT && DNBOX_DIAG_HELD_CHICAGO_FIRST && DNBOX_DIAG_PEER_CHICAGO && !defined(X0X_HOST)
-#define ENG_PEER_CHICAGO 1
-#else
-#define ENG_PEER_CHICAGO 0
-#endif
 #if X0X_S1C && DNBOX_DIAG_IDLE_BREAK_EARLY
 static uint8_t eng_break_decoded;
 static uint32_t eng_break_decode_cost;
@@ -2704,7 +2726,7 @@ static int bass_render_job(int bv, int core, unsigned n, float *bl, float *br)
         }
 #endif
 #endif
-        int status = original_runtime_render(&original_bass[bv], bv ? &original_workspace_b : &original_workspace,
+        int status = original_runtime_render(&original_bass[bv], bv ? &original_workspace_b : &original_workspace.render,
                                              bl, br, n);
 #if DNBOX_S1_WORK_SPLIT && X0X_S1C
 #if DNBOX_S1_LAZY_PEER
@@ -2776,15 +2798,11 @@ static __attribute__((noinline)) void held_chicago_first(unsigned n)
 
 #if ENG_PEER_CHICAGO
 enum { CHICAGO_UNSTARTED, CHICAGO_CHECKPOINTED, CHICAGO_PUBLISHED };
-static struct {
-    original_chicago_backend backend;
-    original_chicago_fx2_compact inserts;
-    original_chicago_tuning tuning;
-    bass_adapt_saved_t adapt;
-    float makeup_target, accent_sweep;
-    int8_t status;
-} eng_chicago_checkpoint POOL;
 static uint8_t eng_peer_chicago;
+#if DNBOX_DIAG_PEER_CHICAGO_TEST
+/* Same native text for measured retry, ordinary owner and published worker. */
+static volatile uint8_t eng_peer_chicago_test = DNBOX_DIAG_PEER_CHICAGO_TEST;
+#endif
 static volatile uint8_t eng_peer_chicago_phase;
 static volatile int8_t eng_peer_chicago_status;
 static volatile uint32_t eng_peer_chicago_cost;
@@ -2795,19 +2813,23 @@ static __attribute__((noinline)) void render_peer_chicago(unsigned n)
     /* The owner and its borrowed descriptors stay at their original
      * addresses. Do not touch them until a retry snapshot is complete. */
     original_runtime_part *b = &original_bass[1];
-    memcpy(&eng_chicago_checkpoint.backend, &b->dsp.chicago, sizeof b->dsp.chicago);
-    memcpy(&eng_chicago_checkpoint.inserts, &original_fx[1], sizeof original_fx[1]);
-    eng_chicago_checkpoint.tuning = original_tuning;
-    eng_chicago_checkpoint.adapt = bass_adapt_saved[1];
-    eng_chicago_checkpoint.makeup_target = bass_accent_mk_to[1];
-    eng_chicago_checkpoint.accent_sweep = bass_c13[1];
-    eng_chicago_checkpoint.status = b->status;
+    memcpy(&original_workspace.checkpoint.backend, &b->dsp.chicago, sizeof b->dsp.chicago);
+    original_workspace.checkpoint.insert_tempo = original_fx[1].tempo_times10;
+    original_workspace.checkpoint.tuning = original_tuning;
+    original_workspace.checkpoint.adapt = bass_adapt_saved[1];
+    original_workspace.checkpoint.makeup_target = bass_accent_mk_to[1];
+    original_workspace.checkpoint.accent_sweep = bass_c13[1];
+    original_workspace.checkpoint.status = b->status;
     eng_sync();
     eng_peer_chicago_phase = CHICAGO_CHECKPOINTED;
     eng_sync();
     const uint32_t started = plat_ticks24();
     eng_peer_chicago_status = (int8_t)bass_render_job(1, 1, n, eng_bass_buf[2], eng_bass_buf[3]);
     eng_peer_chicago_cost = plat_ticks24() - started;
+#if DNBOX_DIAG_PEER_CHICAGO_TEST
+    if (eng_peer_chicago_test == 3u)
+        return;
+#endif
 #if DNBOX_DIAG_PEER_CHICAGO_FAIL
     /* Deliberately abandon even the fully mutated owner before publication. */
     return;
@@ -2829,13 +2851,13 @@ static __attribute__((noinline)) void retire_peer_chicago(void)
         eng_early_b_cost = eng_peer_chicago_cost;
     } else if (eng_peer_chicago_phase == CHICAGO_CHECKPOINTED) {
         original_runtime_part *b = &original_bass[1];
-        memcpy(&b->dsp.chicago, &eng_chicago_checkpoint.backend, sizeof b->dsp.chicago);
-        memcpy(&original_fx[1], &eng_chicago_checkpoint.inserts, sizeof original_fx[1]);
-        original_tuning = eng_chicago_checkpoint.tuning;
-        bass_adapt_saved[1] = eng_chicago_checkpoint.adapt;
-        bass_accent_mk_to[1] = eng_chicago_checkpoint.makeup_target;
-        bass_c13[1] = eng_chicago_checkpoint.accent_sweep;
-        b->status = eng_chicago_checkpoint.status;
+        memcpy(&b->dsp.chicago, &original_workspace.checkpoint.backend, sizeof b->dsp.chicago);
+        original_fx[1].tempo_times10 = original_workspace.checkpoint.insert_tempo;
+        original_tuning = original_workspace.checkpoint.tuning;
+        bass_adapt_saved[1] = original_workspace.checkpoint.adapt;
+        bass_accent_mk_to[1] = original_workspace.checkpoint.makeup_target;
+        bass_c13[1] = original_workspace.checkpoint.accent_sweep;
+        b->status = original_workspace.checkpoint.status;
         eng_peer_chicago_rollbacks++;
     }
 }
@@ -2896,7 +2918,7 @@ static int run_job(int j, int core)
                  * The selected workspace is therefore free until the metal mix
                  * finishes, even when both bass jobs are on core 1. */
                 float (*raw)[256] = (eng_c1_mask & (1u << JB_A))
-                    ? original_workspace_b.metal : original_workspace.metal;
+                    ? original_workspace_b.metal : original_workspace.render.metal;
                 uint16_t aud = (uint16_t)(arg >> 9 & 0x7FFu);
                 drum808_metal_prepare(&d808, raw, (int)n, aud);
                 if (body_wait(core))
@@ -3276,9 +3298,19 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
 #endif
     eng_808_body = (uint8_t)!eng_808_split;
 #if ENG_PEER_CHICAGO
-    /* Arp spans keep Chicago on core 0 and reserve the retired peer for A. */
-    eng_peer_chicago = eng_808_split == 2u && early_chicago_path(n) == EARLY_CHICAGO_HELD &&
-        original_bass[1].dsp.chicago.output.fx2.cold_owner.context == &original_fx[1];
+    /* early_chicago_path excludes pending effects and active transitions.
+     * The selected compact Bypass only mutates its tempo outside the
+     * backend. History-bearing inserts retain the ordinary B render. */
+    eng_peer_chicago = eng_808_split == 2u && early_chicago_path(n) != EARLY_CHICAGO_NONE &&
+#if X0X_ARP_ENGINE
+        !original_bass[1].arp.cfg.on && !original_bass[1].arp.nheld &&
+#endif
+        original_bass[1].dsp.chicago.output.fx2.cold_owner.context == &original_fx[1] &&
+        original_chicago_fx2_compact_active_bypass(&original_bass[1].dsp.chicago.output.fx2);
+#if DNBOX_DIAG_PEER_CHICAGO_TEST
+    if (eng_peer_chicago_test == 2u)
+        eng_peer_chicago = 0;
+#endif
     eng_peer_chicago_phase = CHICAGO_UNSTARTED;
 #endif
     eng_sync();
@@ -3358,7 +3390,7 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
             bfx_flt_shape(out_l + done, out_r + done, (int)m);
             {
                 PROF_T(pt);
-                master_process_st(&mst, out_l + done, out_r + done, (int)m, eng_vol);
+                FM1_RENDER_ENTRY(master_process_st)(&mst, out_l + done, out_r + done, (int)m, eng_vol);
                 PROF_ADD(6, pt);
             }
             done += m;
@@ -3377,7 +3409,7 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
             bfx_flt_shape(out_l, out_r, (int)n);
             {
                 PROF_T(pt);
-                master_process_st(&mst, out_l, out_r, (int)n, eng_vol);
+                FM1_RENDER_ENTRY(master_process_st)(&mst, out_l, out_r, (int)n, eng_vol);
                 PROF_ADD(6, pt);
             }
             eng_master_done = 1;
@@ -3408,7 +3440,7 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
             bfx_flt_shape(out_l + done, out_r + done, (int)(ready - done));
             {
                 PROF_T(pt);
-                master_process_st(&mst, out_l + done, out_r + done, (int)(ready - done), eng_vol);
+                FM1_RENDER_ENTRY(master_process_st)(&mst, out_l + done, out_r + done, (int)(ready - done), eng_vol);
                 PROF_ADD(6, pt);
             }
             done = ready;
@@ -3524,7 +3556,7 @@ void engine_render(int32_t *out_lr, uint32_t n)
     mot_playing = seq.playing;
     if (eng_mastered < n) {
         PROF_T(pt);
-        master_process_st(&mst, out_l + eng_mastered, out_r + eng_mastered,
+        FM1_RENDER_ENTRY(master_process_st)(&mst, out_l + eng_mastered, out_r + eng_mastered,
                           (int)(n - eng_mastered), vol);
         PROF_ADD(6, pt);
     }

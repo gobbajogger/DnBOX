@@ -2,6 +2,14 @@
 #ifndef DNBOX_FM_MAC_H
 #define DNBOX_FM_MAC_H
 
+#ifdef __PI32V2__
+#include <stdint.h>
+extern uintptr_t s1_hot_delta;
+#define FM1_RENDER_ENTRY(fn) ((__typeof__(&(fn)))((uintptr_t)(fn) + s1_hot_delta))
+#else
+#define FM1_RENDER_ENTRY(fn) (fn)
+#endif
+
 /* The strict PI32 model gives these instructions two roundings, as in a
  * separate float multiply and add or subtract. Keep the machine instruction
  * opt-in until the same behavior is verified on both physical models. */

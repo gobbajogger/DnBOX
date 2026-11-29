@@ -205,6 +205,9 @@ static void fm1_t5w_begin(void)
         fm1_t5w_armed = 1;
     }
 }
+#if DNBOX_INPUT_OUTLINE_WATCH
+__attribute__((noinline))
+#endif
 static void fm1_t5w_check(uint32_t tag, uint32_t ms)
 {
     uint32_t *f = (uint32_t *)(uintptr_t)fm1_t5_snap_sp;

@@ -6,8 +6,8 @@
  * that explain WHY a constant is what it is live in 9W9 and are not repeated. */
 #define X0X_DRUM_TABLES_DEFINE              /* the shared lookup tables live here (x0x_drum_tables.h) */
 #define X0X_IMA_TABLES_DEFINE               /* one IMA step/index table for breaks + 909 + engine */
-#if DNBOX_DIAG_D9_FULL_MAC
 #include "../../hal/fm_mac.h"
+#if DNBOX_DIAG_D9_FULL_MAC
 #define D9_PRIVATE_MAC 1
 #define D9_ACCUMULATE fm_mac_add
 #define D9_SUBTRACT fm_mac_sub
@@ -479,21 +479,22 @@ X0X_COLD static void d9_bt_init(d9_bt_t *v)
 
 /* Boot only (engine_init). d9_render and drum909_trigger stay -O2. */
 #if X0X_D9_IMA_PRECOMPUTE
-/* Pack the signed predictor delta above the seven-bit next index. The table
- * uses pool RAM and is built before the audio workers can use the decoder. */
-static int32_t d9_ima_transition[89][16] X0X_POOL;
+/* Predictor magnitude is at most 61436. The next index depends only on
+ * magnitude and current index, so both signs share each entry. */
+static uint16_t d9_ima_delta[89][8] X0X_POOL;
+static uint8_t d9_ima_index[89][8] X0X_POOL;
 
 X0X_COLD static void d9_init_ima_transitions(void)
 {
     for (int index = 0; index < 89; ++index) {
         const int step = IMA_STEP_T[index];
-        for (unsigned code = 0; code < 16; ++code) {
-            const unsigned magnitude = code & 7u;
+        for (unsigned magnitude = 0; magnitude < 8; ++magnitude) {
             const int delta = ((step * (int)(2u * magnitude + 1u)) >> 3)
                 - IMA_ROUND_CORR[((step & 7) << 3) | magnitude];
             const int next = index + IMA_IDX_T[magnitude];
             const int clamped = next < 0 ? 0 : next > 88 ? 88 : next;
-            d9_ima_transition[index][code] = ((code & 8u) ? -delta : delta) * 128 + clamped;
+            d9_ima_delta[index][magnitude] = (uint16_t)delta;
+            d9_ima_index[index][magnitude] = (uint8_t)clamped;
         }
     }
 }
@@ -502,10 +503,12 @@ static inline int32_t d9_ima_decode(const uint8_t *data, uint32_t i, int32_t *pr
 {
     const uint32_t byte = data[i >> 1];
     const unsigned code = (i & 1u) ? (byte >> 4) : (byte & 15u);
-    const int32_t entry = d9_ima_transition[*index][code];
-    const int32_t sample = *pred + (entry >> 7);
+    const unsigned magnitude = code & 7u;
+    const int32_t delta = d9_ima_delta[*index][magnitude];
+    const int32_t next = d9_ima_index[*index][magnitude];
+    const int32_t sample = *pred + ((code & 8u) ? -delta : delta);
     *pred = sample < -32768 ? -32768 : sample > 32767 ? 32767 : sample;
-    *index = entry & 127;
+    *index = next;
     return *pred;
 }
 
@@ -909,6 +912,74 @@ static void d9_tom_steady(d9_tom_t *t, const d9_shape_t *shape, float *restrict 
 }
 #endif
 
+#if DNBOX_DIAG_D9_TOM_TRIPLE
+/* The stick and shell only meet at their sample-wise sum. Preserve its
+ * filtered prefix so both shell paths can use the same stick render. */
+D9_NOINLINE void d9_tom_stick(d9_tom_t *restrict t, const float *restrict nz,
+                             float *restrict output, int m, float gain)
+{
+    const int left = t->noise_env.left;
+    const int end = left > 0 && left < m ? left : m;
+    int i = 0;
+    for (; i < end; ++i)
+        output[i] = d9_biquad_tick(&t->noise_bp, nz[i]) * d9_env_tick(&t->noise_env) * gain;
+    for (; i < m; ++i)
+        output[i] = 0.0f;
+}
+
+/* The caller admits only uninterrupted anchored ramps. Retain the original
+ * sample graph while keeping its four active ramps in local state. */
+D9_NOINLINE void d9_tom_sweep_three(d9_tom_t *restrict t, const d9_shape_t *restrict shape,
+                                    float *restrict output, int m, int has_stick)
+{
+    float f = t->pitch.v, amp0 = t->env[0].v, amp1 = t->env[1].v, amp2 = t->env[2].v;
+    const float fr = t->pitch.r, r0 = t->env[0].r, r1 = t->env[1].r, r2 = t->env[2].r;
+    float fc = f, cur0 = amp0, cur1 = amp1, cur2 = amp2;
+    uint32_t ph0 = t->ph[0], ph1 = t->ph[1], ph2 = t->ph[2];
+    d9_biquad_t dc = t->dc_block;
+    const float k = shape->k, g = shape->g, gain = t->out_gain;
+
+    for (int i = 0; i < m; ++i) {
+        fc = f;
+        f *= fr;
+        cur0 = amp0;
+        amp0 *= r0;
+        ph0 += d9_inc(fc);
+        float mix = D9_ACCUMULATE(0.0f, d9_diode20_phase(ph0), cur0);
+        cur1 = amp1;
+        amp1 *= r1;
+        ph1 += d9_inc(fc * 1.50f);
+        mix = D9_ACCUMULATE(mix, d9_diode20_phase(ph1), cur1);
+        cur2 = amp2;
+        amp2 *= r2;
+        ph2 += d9_inc(fc * 2.75f);
+        mix = D9_ACCUMULATE(mix, d9_diode20_phase(ph2), cur2);
+        const float stick = has_stick ? output[i] : 0.0f;
+        const float shaped = d9_tanh_inline(k * (mix * 0.55f + stick)) * g;
+        output[i] = d9_biquad_tick(&dc, shaped) * gain;
+    }
+    t->pitch.cur = fc;
+    t->pitch.v = f;
+    t->pitch.left -= m;
+    t->env[0].cur = cur0;
+    t->env[0].v = amp0;
+    t->env[0].left -= m;
+    t->ph[0] = ph0;
+    t->env[1].cur = cur1;
+    t->env[1].v = amp1;
+    t->env[1].left -= m;
+    t->ph[1] = ph1;
+    t->env[2].cur = cur2;
+    t->env[2].v = amp2;
+    t->env[2].left -= m;
+    t->ph[2] = ph2;
+    t->dc_block.x1 = dc.x1;
+    t->dc_block.x2 = dc.x2;
+    t->dc_block.y1 = dc.y1;
+    t->dc_block.y2 = dc.y2;
+}
+#endif
+
 /* Snare (er99_bt_render, two shells + ENV4 noise). Its click path is pinned
  * off (attack 0 at every trigger), so it is not computed: 0 either way. */
 static void d9_render_sd(d9_bt_t *v, const float *nz, const d9_bus_t *bus, int n)
@@ -990,10 +1061,28 @@ static void d9_render_tom(d9_tom_t *t, const d9_bt_t *p, const float *nz, const 
         d9_warm(&t->noise_bp, nz);
         t->stick_warm = 0;
     }
+#if DNBOX_DIAG_D9_TOM_TRIPLE
+    const int has_stick = t->noise_env.left != 0;
+    if (has_stick)
+        d9_tom_stick(t, nz, bus->y, m, stick_g);
+#endif
 #if DNBOX_DIAG_D9_STEADY_SYNTH
     if (m > 0 && !t->pitch.left && t->env[0].left > m && !t->env[1].left &&
-        !t->env[2].left && !t->noise_env.left && p->shape.type == 0)
+        !t->env[2].left &&
+#if DNBOX_DIAG_D9_TOM_TRIPLE
+        !has_stick &&
+#else
+        !t->noise_env.left &&
+#endif
+        p->shape.type == 0)
         d9_tom_steady(t, &p->shape, bus->y, m);
+    else
+#endif
+#if DNBOX_DIAG_D9_TOM_TRIPLE
+    if (m >= 16 && t->pitch.left > m &&
+        p->shape.type == 0 && t->env[0].left > m &&
+        t->env[1].left > m && t->env[2].left > m)
+        d9_tom_sweep_three(t, &p->shape, bus->y, m, has_stick);
     else
 #endif
     for (int i = 0; i < m; ++i) {
@@ -1010,9 +1099,13 @@ static void d9_render_tom(d9_tom_t *t, const d9_bt_t *p, const float *nz, const 
             o = D9_ACCUMULATE(o, d9_diode20_phase(t->ph[2]), d9_env_tick(&t->env[2]));
         }
         o *= 0.55f;
+#if DNBOX_DIAG_D9_TOM_TRIPLE
+        const float stick = has_stick ? bus->y[i] : 0.0f;
+#else
         float stick = 0.0f;
         if (t->noise_env.left)
             stick = d9_biquad_tick(&t->noise_bp, nz[i]) * d9_env_tick(&t->noise_env) * stick_g;
+#endif
         float y = d9_shape_v(&p->shape, o + stick, t->crush_st);
         y = d9_biquad_tick(&t->dc_block, y);
         bus->y[i] = y * t->out_gain;
@@ -1253,7 +1346,7 @@ static void d9_render(drum909_t *d, float *dry, float *rev, float *dly, int n, u
 void drum909_render(drum909_t *d, float *dry, float *rev, float *dly, int n)
 {
     d9_dry_r = 0;
-    d9_render(d, dry, rev, dly, n, 0x7FFu);
+    FM1_RENDER_ENTRY(d9_render)(d, dry, rev, dly, n, 0x7FFu);
 }
 
 void drum909_render_st_masked(drum909_t *d, float *dry_l, float *dry_r, float *rev, float *dly,
@@ -1266,7 +1359,7 @@ void drum909_render_st_masked(drum909_t *d, float *dry_l, float *dry_r, float *r
         d->pan_dl[v] = x0x_glide_block(&d->pan_lc[v], d->pan_l[v], n > 256 ? 256 : n);
         d->pan_dr[v] = x0x_glide_block(&d->pan_rc[v], d->pan_r[v], n > 256 ? 256 : n);
     }
-    d9_render(d, dry_l, rev, dly, n, audible_tracks);
+    FM1_RENDER_ENTRY(d9_render)(d, dry_l, rev, dly, n, audible_tracks);
     d9_dry_r = 0;
 }
 

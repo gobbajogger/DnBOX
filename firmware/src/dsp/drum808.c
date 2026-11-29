@@ -1271,8 +1271,8 @@ __attribute__((noinline)) static int cy_run(d8_cy_t *restrict v, float *restrict
          * cutoff, advance one sample so later history cannot run past it. */
         const int remaining = m - i;
         const int frames = next.quiet <= 400 - remaining ? remaining : 1;
-        cy_sustain(&next, buf + i, strips[0], bus + i, frames);
-        cy_body(&next, strips[1], strips[2], strips[3], bus + i, frames);
+        FM1_RENDER_ENTRY(cy_sustain)(&next, buf + i, strips[0], bus + i, frames);
+        FM1_RENDER_ENTRY(cy_body)(&next, strips[1], strips[2], strips[3], bus + i, frames);
         cy_combine(&next, buf + i, strips, frames);
         i += frames;
     }
@@ -2396,8 +2396,8 @@ static __attribute__((noinline)) int voice_run(drum808_t *d, int l, float *buf, 
     case L_RS: for (i = 0; i < m && d->rs.active; i++) buf[i] = rs_tick(&d->rs); break;
     case L_CL: for (i = 0; i < m && d->cl.active; i++) buf[i] = cl_tick(&d->cl); break;
     case L_MA: for (i = 0; i < m && d->ma.active; i++) buf[i] = ma_tick(&d->ma); break;
-    case L_CP: i = cp_run(&d->cp, buf, m); break;
-    case L_CB: i = cb_run(&d->cb, buf, pair, m); break;
+    case L_CP: i = FM1_RENDER_ENTRY(cp_run)(&d->cp, buf, m); break;
+    case L_CB: i = FM1_RENDER_ENTRY(cb_run)(&d->cb, buf, pair, m); break;
     case L_CH: i = hat_run(&d->ch, buf, bus, m); break;
     case L_OH: i = hat_run(&d->oh, buf, bus, m); break;
     default: i = cy_run(&d->cy, buf, bus, m); break;
@@ -2504,7 +2504,7 @@ static void d8_render(drum808_t *d, float *dry, float *rev, float *dly, int n, u
         /* the shared bank runs only while a metal voice of this call sounds */
         if ((lanes & D8_LANES_METAL) &&
             (cb_on || lane_on(d, L_CH) || lane_on(d, L_OH) || lane_on(d, L_CY))) {
-            bank_block(&d->bank, bus, pair, m, cb_on);
+            FM1_RENDER_ENTRY(bank_block)(&d->bank, bus, pair, m, cb_on);
         }
         for (l = 0; l < L_NUM; l++) {
             if (!(lanes & (1u << l)))
@@ -2589,7 +2589,7 @@ void drum808_metal_prepare(drum808_t *d, float raw[4][256], int n, uint16_t audi
         int cb_on = lane_on(d, L_CB);
         d8_pan_lanes(d, D8_LANES_METAL, m);
         if (cb_on || lane_on(d, L_CH) || lane_on(d, L_OH) || lane_on(d, L_CY))
-            bank_block(&d->bank, bus, pair, m, cb_on);
+            FM1_RENDER_ENTRY(bank_block)(&d->bank, bus, pair, m, cb_on);
         for (l = L_CB; l <= L_CY; l++) {
             d8_lane_t *ln = &d->lane[l];
             int mm = m, got, k = l - L_CB;
