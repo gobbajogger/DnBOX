@@ -62,6 +62,12 @@ const char *s1_part_program_name(unsigned program)
     return name;
 }
 
+static void attach(s1_dry_part *part)
+{
+    s1c_attach(&part->e, part->arena, part->wbuf, part->arena + S1C_RVB_BYTES, (int)(S1C_ARENA_BYTES - S1C_RVB_BYTES));
+    s1c_attach_delay_spare(&part->e, part->delay_spare);
+}
+
 int s1_part_program(s1_dry_part *part, unsigned program)
 {
     s1c *e = &part->e;
@@ -78,8 +84,7 @@ int s1_part_program(s1_dry_part *part, unsigned program)
     part->program = (uint16_t)program;
     part->detm = e->t[P_DETM];
     part->held = 0;
-    if (part->arena)
-        s1c_attach(e, part->arena, part->wbuf, part->arena + S1C_RVB_BYTES, (int)(S1C_ARENA_BYTES - S1C_RVB_BYTES));
+    if (part->arena) attach(part);
     return ok;
 }
 
@@ -92,8 +97,13 @@ void s1_part_init(s1_dry_part *part)
 void s1_part_bind(s1_dry_part *part, void *arena)
 {
     part->arena = (uint8_t *)arena;
-    if (arena)
-        s1c_attach(&part->e, part->arena, part->wbuf, part->arena + S1C_RVB_BYTES, (int)(S1C_ARENA_BYTES - S1C_RVB_BYTES));
+    if (arena) attach(part);
+}
+
+void s1_part_bind_delay_spare(s1_dry_part *part, uint16_t spare[S1C_DLY_WORDS])
+{
+    part->delay_spare = spare;
+    if (part->arena) s1c_attach_delay_spare(&part->e, spare);
 }
 
 void s1_part_all_off(s1_dry_part *part)

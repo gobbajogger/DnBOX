@@ -351,6 +351,7 @@ run synthone-slot env SMC_UI_TEST_FILE=tests/host/synthone_slot_test.c SMC_UI_OU
 run s1c-slot env X0X_S1C=1 X0X_HOST_DEFS="-DX0X_S1C=1 -DX0X_SYNTHONE_PATCH=1" SMC_UI_TEST_FILE=tests/host/synthone_slot_test.c SMC_UI_OUT=build/host/s1c-slot sh tests/host/smc_ui_test.sh
 run s1c-programs sh tests/host/s1c_programs_test.sh "$OUT/s1c-programs"
 run s1c-delay-wrap sh tests/host/s1c_delay_wrap_test.sh
+run s1c-delay-live sh tests/host/s1c_delay_live_test.sh
 run s1c-fx-controls sh tests/host/s1c_fx_controls_test.sh "$OUT/s1c-fx-controls"
 run synth-arp-hooks sh tests/host/synth_arp_hooks_test.sh "$OUT/synth-arp-hooks"
 run synthone-envelope-dnbx python3 -B tests/host/test_synthone_dnbx_envelope.py

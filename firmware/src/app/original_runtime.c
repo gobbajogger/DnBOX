@@ -36,6 +36,7 @@ X0X_COLD int original_runtime_init(original_runtime_part *p, const uint8_t cell[
         /* The part's Chicago FX2 object is idle while it plays Synth One: its
          * reverb lines and delay pool live there (retire re-initialises it). */
         if (!fx || !fx->context) return p->status = ORIGINAL_RUNTIME_NEEDS_FX;
+        s1_part_bind_delay_spare(&p->dsp.synthone, p->s1_delay_spare);
         s1_part_bind(&p->dsp.synthone, fx->context);
         {
             unsigned program = original_sound_s1_program(cell);

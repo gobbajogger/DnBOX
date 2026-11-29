@@ -17,6 +17,7 @@ enum { S1_CORE_VOICES = S1C_VOICES, S1_PART_INIT = 0xFFFFu };
 typedef struct {
     s1c e;
     uint16_t wbuf[S1C_WAP_WORDS];
+    uint16_t *delay_spare;     /* second bank lent by the runtime owner */
     uint8_t *arena;            /* S1C_ARENA_BYTES, or NULL: no delay/reverb */
     uint16_t program;          /* pack program, or S1_PART_INIT */
     float detm;                /* program DETM: pitch bend scales it */
@@ -33,6 +34,7 @@ unsigned s1_part_set_pack(const uint8_t *, uint32_t);
 
 void s1_part_init(s1_dry_part *part);                    /* INIT program, no effects arena */
 void s1_part_bind(s1_dry_part *part, void *arena);       /* lend S1C_ARENA_BYTES (or NULL) */
+void s1_part_bind_delay_spare(s1_dry_part *part, uint16_t spare[S1C_DLY_WORDS]);
 int s1_part_program(s1_dry_part *part, unsigned program); /* pack program or S1_PART_INIT; 1 = loaded */
 unsigned s1_part_programs(void);                         /* programs in the mapped pack, 0 if none */
 /* Display name of pack program n (cold path, one shared buffer): "S1 n+1" without a pack. */

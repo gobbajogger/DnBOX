@@ -5,6 +5,7 @@
 #define SDBL_IMPL
 #include "s1c.h"
 #include "s1u.h"
+#include "../../x0x_cold.h"
 #include <string.h>
 #ifndef S1C_NO_SEQ
 #define S1C_NO_SEQ 0
@@ -42,6 +43,12 @@
 typedef union { float f; uint32_t u; } s1c_fb;
 #define h16_put s1u_h16_put
 #define h16_get s1u_h16_get
+#ifndef S1C_DL_WET
+#define S1C_DL_WET 1.0f
+#endif
+#if !S1C_BUSFX && S1C_EXT && S1C_DL_H16 && !S1C_DLAA && !S1C_HFR
+#define S1C_LIVE_DELAY 1
+#endif
 /* phase increment in q32 for a cycles-per-sample value (any sign/size: wrapped to [0, 1)) */
 static uint32_t ph_inc(float dt) { dt -= fm_floorf(dt); return (uint32_t)(int32_t)(dt * 2147483520.0f) << 1; }
 
@@ -759,6 +766,12 @@ static void param_dirty(s1c *s)
 void s1c_set(s1c *s, unsigned id, float v)
 {
     if (id >= 150) return;
+#if S1C_LIVE_DELAY
+    if (s->ddec && (id == DLT || id == DLON || id == PANA || id == PHMIX) && s->t[id] != v) {
+        s->dly_dirty = 1;
+        s->dly_wait = 0;
+    }
+#endif
     s->t[id] = v;
 #if !S1C_CSM
     if (!smoothed(id)) s->c[id] = v;
@@ -831,6 +844,7 @@ void s1c_init(s1c *s, float sr, const float init[150])
 #ifndef S1C_EXT_EB
 #define S1C_EXT_EB 16
 #endif
+#if !S1C_LIVE_DELAY
 /* Carve the delay lines and HF envelope rings from the pool: the lowest decimation whose exact line
  * lengths (2T, 2T unless mono, T; +3, block-aligned) and rings fit. Clears every line. */
 static void dly_partition(s1c *s)
@@ -877,12 +891,191 @@ static void dly_partition(s1c *s)
     for (i = 0; i < 3; i++) s->e_bacc[i] = s->e_out[i] = 0.0f;
 #endif
 }
+#else
+static int dly_length(float ticks)
+{
+    return ((int)ticks + 3 + 15) & ~15;
+}
+
+typedef struct { int stride, long_len, short_len, mono; } s1c_delay_layout;
+
+static X0X_COLD s1c_delay_layout dly_layout(const s1c *s, float frames, int mono, int min_stride)
+{
+    int stride = (int)((mono ? 6.0f : 10.0f) * frames / (float)s->pool_bytes);
+    if (stride < min_stride) stride = min_stride;
+    for (; stride <= 4095; ++stride) {
+        const float ticks = frames / (float)stride;
+        int long_len = dly_length(2.0f * ticks), short_len = dly_length(ticks);
+        if (2 * (long_len * (2 - mono) + short_len) <= s->pool_bytes)
+            return (s1c_delay_layout){stride, long_len, short_len, mono};
+    }
+    return (s1c_delay_layout){0};
+}
+
+static int dly_fits(const s1c *s, float frames)
+{
+    return 2.0f * frames < (float)((s->dl[0].len - 1) * s->ddec) &&
+           frames < (float)((s->dl[3].len - 1) * s->ddec);
+}
+
+/* The packed lines can contain delayed audio even when neither tap currently
+ * emits it. A bank is idle only when its history and interpolation are zero. */
+static int dly_silent(const s1c *s)
+{
+    for (unsigned i = 0; i < 2; ++i)
+        if (s->da[i] != 0.0f || s->d0[i] != 0.0f || s->d1[i] != 0.0f) return 0;
+    for (unsigned i = 0; i < 4; ++i) {
+        const s1c_dline *d = &s->dl[i];
+        if (!d->buf) continue;
+        if (d->prev != 0.0f) return 0;
+        for (int j = 0; j < d->len; ++j)
+            if (((const uint16_t *)d->buf)[j] & 0x7fffu) return 0;
+    }
+    return 1;
+}
+
+/* Rebuild from newest to oldest with the time of the latest stored word
+ * unchanged. Average overlapping source intervals on stride growth so a
+ * transient between new sample positions still reaches the delayed signal. */
+static X0X_COLD __attribute__((noinline)) void dly_resample(uint16_t *out, int len, int stride, const s1c_dline *old, int old_stride)
+{
+    const uint16_t *in = (const uint16_t *)old->buf;
+    int at = old->w, n = old->len;
+    if (stride == old_stride) {
+        for (int j = len; j > 0;) {
+            if (at == 0) at = old->len;
+            out[--j] = n-- > 0 ? in[--at] : 0;
+        }
+        return;
+    }
+    const float inverse = 1.0f / (float)stride;
+    float value = 0.0f;
+    int available = 0;
+    for (int j = len; j > 0;) {
+        float sum = 0.0f;
+        for (int remain = stride; remain > 0;) {
+            if (available == 0) {
+                if (n-- <= 0) break;
+                if (at == 0) at = old->len;
+                value = h16_get(in[--at]);
+                available = old_stride;
+            }
+            const int used = available < remain ? available : remain;
+            sum += value * (float)used;
+            remain -= used;
+            available -= used;
+        }
+        out[--j] = h16_put(sum * inverse);
+    }
+}
+
+static X0X_COLD __attribute__((noinline)) void dly_move(s1c *s, s1c_delay_layout layout, int grow)
+{
+    const int old_stride = s->ddec, stride = layout.stride;
+    const int lens[4] = {layout.long_len, layout.mono ? 0 : layout.long_len, 0, layout.short_len};
+    uint8_t *bank = grow ? s->dly_spare : s->pool;
+    uint16_t *next = (uint16_t *)bank + lens[0] + lens[1] + lens[3];
+    /* Move right before left so a new stereo line can read old mono history. */
+    for (int i = 3; i >= 0; --i) {
+        s1c_dline *d = &s->dl[i];
+        if (!lens[i]) {
+            d->buf = NULL;
+            d->len = 16;
+            d->prev = 0.0f;
+            continue;
+        }
+        next -= lens[i];
+        const s1c_dline *old = i == 1 && s->dmono ? &s->dl[0] : d;
+        if (grow) dly_resample(next, lens[i], stride, old, old_stride);
+        else memset(next, 0, (size_t)lens[i] * sizeof *next);
+        d->prev = grow ? old->prev : 0.0f;
+        d->buf = (int16_t *)next;
+        d->len = lens[i];
+        d->w = 0;
+    }
+    if (grow && old_stride != stride) {
+        if (old_stride == 1) {
+            s->d0[0] = s->d1[0] = s->dl[0].prev * (1.0f / S1C_DL_WET);
+            s->d0[1] = s->d1[1] = s->dl[3].prev * (1.0f / S1C_DL_WET);
+        } else {
+            const float phase = (float)s->dk / (float)old_stride;
+            for (unsigned i = 0; i < 2; ++i) {
+                const float output = s->d0[i] + (s->d1[i] - s->d0[i]) * phase;
+                s->d0[i] = s->d1[i] = output;
+            }
+        }
+    }
+    if (grow) {
+        s->dly_spare = s->pool;
+        s->pool = bank;
+    } else {
+        s->dk = 0;
+        s->da[0] = s->da[1] = s->d0[0] = s->d0[1] = s->d1[0] = s->d1[1] = 0.0f;
+    }
+    s->dmono = layout.mono;
+    s->ddec = stride;
+}
+
+static void dly_partition(s1c *s)
+{
+    const float time = s->t[DLT] > P(DLT) ? s->t[DLT] : P(DLT);
+    const int mono = s->t[PANA] == 0.0f && s->t[PHMIX] == 0.0f;
+    const s1c_delay_layout layout = dly_layout(s, time * s->sr * s->t[DLON], mono, 1);
+    dly_move(s, layout, 0);
+}
+
+static X0X_COLD __attribute__((noinline)) void dly_retime(s1c *s, unsigned frames)
+{
+    if (!s->dly_spare || !s->ddec) return;
+    if (s->t[DLON] == 0.0f && P(DLON) == 0.0f) {
+        s->dly_dirty = 0;
+        return;
+    }
+    const float target = s->t[DLT] * s->sr;
+    const float current = P(DLT) * s->sr;
+    const float span = target > current ? target : current;
+    const int mono = s->t[PANA] == 0.0f && s->t[PHMIX] == 0.0f;
+    const int grow = !dly_fits(s, span) || (s->dmono && !mono);
+    /* When reverting to centered pan during growth, preserve both histories. */
+    const s1c_delay_layout layout = grow ? dly_layout(s, span, mono && s->dmono, s->ddec)
+                                         : dly_layout(s, target, mono, 1);
+    if (!layout.stride) return;
+    if (!grow) {
+        if (layout.stride >= s->ddec && mono == s->dmono) {
+            s->dly_dirty = 0;
+            return;
+        }
+        /* Check at most once per 128 rendered samples while waiting to
+         * recover a smaller stride and the single-channel history. */
+        if (s->dly_wait) {
+            s->dly_wait = frames < s->dly_wait ? (uint8_t)(s->dly_wait - frames) : 0;
+            return;
+        }
+        s->dly_wait = frames < 128 ? (uint8_t)(128 - frames) : 0;
+        if (2.0f * span >= (float)((layout.long_len - 1) * layout.stride) ||
+            span >= (float)((layout.short_len - 1) * layout.stride) ||
+            (mono && (P(PANA) > 0x1p-24f || P(PHMIX) > 0x1p-24f)) || !dly_silent(s)) return;
+    }
+    dly_move(s, layout, grow);
+    s->dly_dirty = (uint8_t)grow;
+}
+
+void s1c_attach_delay_spare(s1c *s, uint16_t spare[S1C_DLY_WORDS])
+{
+    if (s->pool_bytes >= 96 && (unsigned)s->pool_bytes <= S1C_DLY_WORDS * sizeof *spare)
+        s->dly_spare = (uint8_t *)spare;
+}
+#endif
 void s1c_attach(s1c *s, void *rvb, uint16_t *wbuf, uint8_t *pool, int pool_bytes)
 {
     s1u_rvb_attach(&s->rv, rvb);
     s->wid.buf = wbuf; s->pool = pool; s->pool_bytes = pool_bytes & ~3;
     memset(wbuf, 0, S1C_WAP_WORDS * 2);
     s->ddec = 0;
+#if S1C_LIVE_DELAY
+    s->dly_spare = NULL;
+    s->dly_dirty = s->dly_wait = 0;
+#endif
 }
 #else
 #define ENV_PUT(q, i, v) (s->env[q][i] = (v))
@@ -1102,6 +1295,9 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
     else for (i = 0; i < S1C_VOICES; i++) if (s->v[i].stage == 2 && s->v[i].amp < 0.01f) voice_clear(&s->v[i]);
     float c2 = s->port_c2, c1 = 1.0f - c2;
     param_dirty(s);
+#if S1C_LIVE_DELAY
+    if (s->dly_dirty && n) dly_retime(s, n);
+#endif
     const float l1_step = P(L1R) / s->sr, l2_step = P(L2R) / s->sr;
 #if DNBOX_S1_SKIP_FIXED && S1C_FAST && S1C_CSM && S1C_NO_SEQ
     /* Parameters and coefficients do not change within this render call.
@@ -1422,9 +1618,6 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 #endif
 #ifndef S1C_DL_FBMAX
 #define S1C_DL_FBMAX 0.97f
-#endif
-#ifndef S1C_DL_WET
-#define S1C_DL_WET 1.0f
 #endif
         /* compact lines lose level per repeat (decimation, interpolation): feedback and wet trim, by ear */
         float T = P(DLT) * s->sr / (float)dd, fbk = P(DLFB) * (1.0f + S1C_DL_FBK * (float)(dd > 1)), oL, oRR;

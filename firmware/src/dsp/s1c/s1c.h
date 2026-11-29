@@ -175,6 +175,10 @@ typedef struct {
     int32_t dk, ddec, dmono;
 #if S1C_EXT
     uint8_t *pool; int32_t pool_bytes, dfmt;
+#if S1C_DL_H16 && !S1C_DLAA && !S1C_HFR
+    uint8_t *dly_spare;
+    uint8_t dly_dirty, dly_wait;
+#endif
 #else
     S1C_SAMPLE dbuf[4][S1C_DLY_LEN];
 #endif
@@ -255,5 +259,10 @@ void s1c_render(s1c *s, float *l, float *r, unsigned n);
 #endif
 /* after s1c_init: reverb lines, widen allpasses, and the pool the delay lines and HF rings are carved from */
 void s1c_attach(s1c *s, void *rvb, uint16_t *wbuf, uint8_t *pool, int pool_bytes);
+#if !S1C_BUSFX && S1C_DL_H16 && !S1C_DLAA && !S1C_HFR
+#define S1C_DLY_WORDS ((S1C_ARENA_BYTES - S1C_RVB_BYTES) / sizeof(uint16_t))
+/* Second owner-private bank, valid until the next s1c_attach. */
+void s1c_attach_delay_spare(s1c *s, uint16_t spare[S1C_DLY_WORDS]);
+#endif
 #endif
 #endif
