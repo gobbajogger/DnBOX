@@ -1,0 +1,9 @@
+{
+  "eng_s1_claim_busy": 1,
+  "eng_s1_claim_grant": 203,
+  "eng_s1_claim_masks": {
+    "2": 939,
+    "3": 5923
+  },
+  "eng_s1_claim_wait": 0
+}

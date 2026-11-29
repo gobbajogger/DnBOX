@@ -1,0 +1,20 @@
+{
+  "total": 64310,
+  "no_area": 0,
+  "short": 90,
+  "mono": 0,
+  "noise": 0,
+  "lifecycle": 0,
+  "less_than_three_voices": 0,
+  "moving_control": 0,
+  "moving_lfo": 0,
+  "eligible": 64220,
+  "asked": 8792,
+  "launched_jobs": 198,
+  "denied": 0,
+  "aborts": 0,
+  "accepted": 8842,
+  "unconsumed_at_start": 50,
+  "unconsumed_at_end": 0,
+  "first_moving_control_frames": {}
+}
