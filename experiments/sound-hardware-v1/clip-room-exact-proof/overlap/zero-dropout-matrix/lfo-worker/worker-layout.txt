@@ -1,0 +1,14 @@
+crush_off 1884
+full_size 4956
+lfo_c2_off 2172
+lfo_off 792
+ready_off 4948
+rnd_off 1880
+s1c_size 2708
+small_t 3292
+small_term 1044
+sr_off 784
+t_off 184
+term_off 2708
+v_off 840
+v_size 168

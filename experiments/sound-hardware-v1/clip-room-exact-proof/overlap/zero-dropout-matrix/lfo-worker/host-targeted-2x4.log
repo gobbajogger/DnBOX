@@ -1,0 +1,9 @@
+{"header": 32, "bank_table": 208, "index_tables": 348, "name_code_tables": 111, "column_codes": 581, "column_dictionaries": 4925, "global_values": 12794, "program_records": 42203, "total": 61208, "global_entries": 6151, "column_entries": 4029}
+case 0: program 606; submitted 80, aborted after start 12, timed out 12, final handshake failed 12, refused 12
+case 1: program 65535; submitted 80, aborted after start 12, timed out 12, final handshake failed 12, refused 12
+case 2: program 65535; submitted 80, aborted after start 12, timed out 12, final handshake failed 12, refused 12
+case 3: program 65535; submitted 80, aborted after start 12, timed out 12, final handshake failed 12, refused 12
+case 4: program 65535; submitted 80, aborted after start 12, timed out 12, final handshake failed 12, refused 12
+case 5: program 65535; submitted 80, aborted after start 12, timed out 12, final handshake failed 12, refused 12
+case 6: program 65535; submitted 80, aborted after start 12, timed out 12, final handshake failed 12, refused 12
+PASS 99082 exact stereo frames and complete engine/arena state, including moving-LFO rejection

@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/dn-zero-dropout-final/check-transport.py", line 11, in <module>
+    assert starts and 3500 <= starts[0] < 4400, 'No sequencer start before held notes'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: No sequencer start before held notes

@@ -1,0 +1,1 @@
+These runs loaded the intended wet preset and six notes, but used the solo helper, not the panel transport helper. No MIDI Start or Clock was seen. Excluded from any heavy load results or speed attribution. The 0 full repeat spans in the old control do not show drop-out-free operation; the receipt recorded 38 late events and incomplete rendering even here.
