@@ -1,0 +1,36 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -2608,6 +2608,7 @@
+ static uint8_t eng_break_decoded;
+ #if DNBOX_DIAG_BREAK_EARLY_ARP
+ static volatile uint8_t eng_live_break_routing=1u;
++volatile uint32_t eng_site_eligible_frames, eng_site_kit_frames, eng_site_chicago_frames, eng_site_break_frames;
+ #endif
+ static uint32_t eng_break_decode_cost;
+ volatile uint32_t eng_break_early_frames;
+@@ -3321,6 +3322,13 @@
+ #endif
+     eng_peer_chicago_phase = CHICAGO_UNSTARTED;
+ #endif
++#if DNBOX_DIAG_BREAK_EARLY_ARP && ENG_PEER_CHICAGO && X0X_ARP_ENGINE && DNBOX_DIAG_IDLE_BREAK_EARLY && DNBOX_DIAG_ARP_LAZY_WORKER && DNBOX_S1_LAZY_PEER
++    if (n >= 128u && synthone_arp_part(&original_bass[0]) && !breaks_silent(&brk)) {
++        eng_site_eligible_frames += n;
++        if (eng_808_split == 2u) eng_site_kit_frames += n;
++        if (eng_peer_chicago) eng_site_chicago_frames += n;
++    }
++#endif
+     eng_sync();
+     if (m && !plat_cpu2_run(core2_jobs, 0u)) {
+         eng_c1_mask = 0;                              /* one core: all of it here */
+@@ -3339,8 +3347,10 @@
+ #if DNBOX_DIAG_BREAK_EARLY_ARP && ENG_PEER_CHICAGO && X0X_ARP_ENGINE && DNBOX_DIAG_IDLE_BREAK_EARLY && DNBOX_DIAG_ARP_LAZY_WORKER && DNBOX_S1_LAZY_PEER
+         if (eng_live_break_routing == 2u && eng_peer_chicago &&
+             n >= 128u && eng_stage < 2u && synthone_arp_part(&original_bass[0]) &&
+-            !eng_break_decoded && !breaks_silent(&brk))
++            !eng_break_decoded && !breaks_silent(&brk)) {
++            eng_site_break_frames += n;
+             (void)break_decode_now(n);
++        }
+ #endif
+ #if X0X_S1C && DNBOX_S1_WORK_SPLIT && DNBOX_DIAG_HELD_CHICAGO_FIRST && !defined(X0X_HOST)
+ #if ENG_PEER_CHICAGO
