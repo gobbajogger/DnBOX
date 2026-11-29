@@ -2638,6 +2638,39 @@ static int bass_render_job(int bv, int core, unsigned n, float *bl, float *br)
     return status;
 }
 
+#if X0X_S1C && DNBOX_S1_WORK_SPLIT && DNBOX_DIAG_HELD_CHICAGO_FIRST && !defined(X0X_HOST)
+volatile uint32_t eng_held_chicago_first_frames;
+
+static __attribute__((noinline)) void held_chicago_first(unsigned n)
+{
+    const original_runtime_part *a = &original_bass[0];
+    const original_runtime_part *b = &original_bass[1];
+
+    if (n < 64u || eng_stage >= 2u || !original_runtime_s1_early_ok(a) ||
+        b->kind != ORIGINAL_SOUND_CHICAGO || b->status != ORIGINAL_RUNTIME_OK ||
+        b->stale_timers || b->dsp.chicago.block_open || b->dsp.chicago.output.fx2.type_dirty ||
+        b->dsp.chicago.output.fx2.transitioning || engine_bass_preset_pending(0) ||
+        engine_bass_preset_pending(1))
+        return;
+#if X0X_ARP_ENGINE
+    if (b->arp.seq.sequencerLastNotesCount)
+        return;
+#endif
+    for (unsigned voice = 0; voice < S1C_VOICES; ++voice) {
+        const s1c_voice *v = &a->dsp.synthone.e.v[voice];
+        if (v->stage != 1 || v->root < 0)
+            return;
+    }
+
+    /* Only private B rendering moves. It releases its workspace before the
+     * A voice worker can use that union, and B still mixes after A. */
+    const uint32_t start = plat_ticks24();
+    eng_early_b = (int8_t)bass_render_job(1, 0, n, eng_bass_buf[2], eng_bass_buf[3]);
+    eng_early_b_cost = plat_ticks24() - start;
+    eng_held_chicago_first_frames += n;
+}
+#endif
+
 static int run_job(int j, int core)
 {
     uint32_t arg = eng_job_arg, n = arg & 0xFFu ? arg & 0xFFu : 256u, i;
@@ -3034,8 +3067,12 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
         eng_808_split = 0;
         eng_808_body = 1;
     }
-    if (eng_808_split == 2u)
+    if (eng_808_split == 2u) {
         d808_body_run();
+#if X0X_S1C && DNBOX_S1_WORK_SPLIT && DNBOX_DIAG_HELD_CHICAGO_FIRST && !defined(X0X_HOST)
+        held_chicago_first(n);
+#endif
+    }
 #if X0X_DEBUG
     eng_dbg_nsub++;
     uint32_t w0 = plat_ticks24();
