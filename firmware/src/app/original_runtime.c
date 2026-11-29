@@ -700,6 +700,10 @@ int original_runtime_s1_early_ok(const original_runtime_part *p)
     return 1;
 }
 
+#if X0X_ARP_ENGINE && DNBOX_DIAG_ARP_SKIP_QUIET
+volatile uint32_t s1c_arp_quiet_frames;
+#endif
+
 int original_runtime_render(original_runtime_part *p, original_runtime_workspace *w,
     float *left, float *right, unsigned frames)
 {
@@ -714,6 +718,17 @@ int original_runtime_render(original_runtime_part *p, original_runtime_workspace
         unsigned done = 0;
         if (a->clk_beat) arp_follow_clock(a);
         for (unsigned i = 0; i < frames; ++i) {
+#if DNBOX_DIAG_ARP_SKIP_QUIET
+            if (p->kind == ORIGINAL_SOUND_SYNTHONE) {
+                unsigned quiet = S1Sequencer_skipQuiet(&a->seq, &a->prm, a->nheld, frames - i);
+                if (quiet) {
+                    a->age += quiet <= UINT32_MAX - a->age ? quiet : UINT32_MAX - a->age;
+                    s1c_arp_quiet_frames += quiet;
+                    i += quiet - 1u;
+                    continue;
+                }
+            }
+#endif
             if (S1Sequencer_willFire(&a->seq, &a->prm, a->nheld)) {
                 if (i > done && render_backend(p, w, left + done, right + done, i - done) != ORIGINAL_RUNTIME_OK)
                     return p->status;
