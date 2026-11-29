@@ -112,3 +112,10 @@ target that full chain plus the roughly 2.9 ms preceding it per long span.
 The peer finishes kit mixes near the start of Room, but it can have a Chicago
 job next; trace that completion before claiming a safe transfer. Keep all
 existing mix order, wet state, controls, original tail handling and ownership.
+
+Combining the committed Room closure with the smaller Chicago objects was
+also measured: Pro, direct, 8 s, offset 0, 11.852 ms, 4/615 failed banks,
+one guard activation, verified arrangement. XIP free 1,716 B; pool margin
+688 B. No improvement over the size-only arm (11.815 ms, same four failed
+banks), so keep the size-only settings as the fit experiment and leave
+the combined variant unpromoted.
