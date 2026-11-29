@@ -1,0 +1,19 @@
+{"header": 32, "bank_table": 208, "index_tables": 348, "name_code_tables": 111, "column_codes": 581, "column_dictionaries": 4925, "global_values": 12794, "program_records": 42203, "total": 61208, "global_entries": 6151, "column_entries": 4029}
+case=0 accepted=96
+case=1 accepted=96
+case=2 accepted=96
+case=3 accepted=96
+case=4 accepted=96
+case=5 accepted=96
+case=6 accepted=96
+case=7 accepted=96
+case=8 accepted=96
+outputs-only LFO tape frames: 54792
+PASS 184864 exact stereo frames and complete engine/arena state, including moving-LFO rejection
+fault mode 1: 108 injections
+fault mode 2: 108 injections
+fault mode 3: 108 injections
+fault mode 4: 108 injections
+fault mode 5: 108 injections
+fault mode 6: 108 injections
+fault mode 7: 90 injections

@@ -1,0 +1,1 @@
+check-break-no-restore: ../check-break-journal.c:90: main: Assertion `!memcmp(&player,&expected,sizeof expected)' failed.

@@ -1,0 +1,33 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -275,6 +275,30 @@
+ static float morph_cached(uint32_t *ph, float dt, float pos, int bl, uint32_t step)
+ {
+     float t = (float)*ph * (1.0f / Q32);
++#if DNBOX_S1_PULSE_SAW
++    if (pos <= 1.0f) {
++        float g = pos * 3.0f;
++        if (g >= 2.0f) {
++            const float f = g - 2.0f;
++            float y = t < 0.125f ? -1.0f : 1.0f;
++            if (!bl) {
++                const float saw = 2.0f * t - 1.0f;
++                y += f * (saw - y);
++            } else {
++                const float wrap = blep(t, dt);
++                float u = t + 1.0f - 0.125f;
++                if (u >= 1.0f) u -= 1.0f;
++                y += blep(u, dt) - wrap;
++                if (f > 0.0f) {
++                    const float saw = (2.0f * t - 1.0f) - wrap;
++                    y += f * (saw - y);
++                }
++            }
++            *ph += step;
++            return y;
++        }
++    }
++#endif
+     if (pos > 1.0f) pos -= (int)pos;
+     float f = pos * 3.0f; int k = (int)f; if (k > 2) k = 2;
+     f -= k;

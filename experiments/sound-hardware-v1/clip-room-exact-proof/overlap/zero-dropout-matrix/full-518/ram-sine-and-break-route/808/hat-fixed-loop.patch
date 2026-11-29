@@ -1,0 +1,52 @@
+--- a/firmware/src/dsp/drum808.c
++++ b/firmware/src/dsp/drum808.c
+@@ -1352,7 +1352,8 @@
+ }
+ 
+ /* One stretch of a hat: the same ops as hat_tick, state in scalars. */
+-__attribute__((noinline)) static int hat_run(d8_hat_t *restrict v, float *restrict buf, const float *restrict bus, int m)
++static inline __attribute__((always_inline)) int hat_run_kind(d8_hat_t *restrict v,
++    float *restrict buf, const float *restrict bus, int m, const uint8_t linear, const int np)
+ {
+     const float ska_n0 = v->ska.n0, ska_n1 = v->ska.n1, ska_n2 = v->ska.n2;
+     const float ska_e1 = v->ska.e1, ska_e2 = v->ska.e2;
+@@ -1361,8 +1362,6 @@
+     const float dc_a = v->dc.a, lp_c = v->lp_c, out_scale = v->out_scale;
+     const float lin_atk_c = v->lin_atk_c, lin_step = v->lin_step;
+     const float env_up = v->env.up, env_down = v->env.down;
+-    const int np = v->mode == 1 ? 5 : 1;
+-    const uint8_t linear = v->linear;
+     float ska_z1 = v->ska.z1, ska_z2 = v->ska.z2;
+     float skb_z1 = v->skb.z1, skb_z2 = v->skb.z2;
+     float dc_y = v->dc.y, dc_z = v->dc.z;
+@@ -1449,6 +1448,19 @@
+     return i;
+ }
+ 
++/* Init pins mode from the owned lane; the only active setter (hat_trigger)
++ * simultaneously sets linear = (mode == 1). Hat choke does not change it.
++ * There are no imported hat filter snapshots. Therefore active CH and OH
++ * can run their actual topology without dispatch in each sample. */
++static __attribute__((noinline)) int hat_run_open(d8_hat_t *v, float *buf, const float *bus, int m)
++{
++    return hat_run_kind(v, buf, bus, m, 1, 5);
++}
++static __attribute__((noinline)) int hat_run_closed(d8_hat_t *v, float *buf, const float *bus, int m)
++{
++    return hat_run_kind(v, buf, bus, m, 0, 1);
++}
++
+ /* ---- cowbell: sc808_mt_circuit.h CowbellCircuit ---- */
+ /* Boot only (drum808_init). cb_tick / cb_trigger stay -O2. */
+ X0X_COLD static void cb_init(d8_cb_t *v)
+@@ -2375,8 +2387,8 @@
+     case L_MA: for (i = 0; i < m && d->ma.active; i++) buf[i] = ma_tick(&d->ma); break;
+     case L_CP: i = cp_run(&d->cp, buf, m); break;
+     case L_CB: i = cb_run(&d->cb, buf, pair, m); break;
+-    case L_CH: i = hat_run(&d->ch, buf, bus, m); break;
+-    case L_OH: i = hat_run(&d->oh, buf, bus, m); break;
++    case L_CH: i = hat_run_closed(&d->ch, buf, bus, m); break;
++    case L_OH: i = hat_run_open(&d->oh, buf, bus, m); break;
+     default: i = cy_run(&d->cy, buf, bus, m); break;
+     }
+     return i;

@@ -1,0 +1,126 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -13,6 +13,9 @@
+ #include "bass_303_adapt.h"
+ #include "../../../experiments/original_synth/chicago_fx2_compact.h"
+ #include "../dsp/breaks.h"
++#if DNBOX_BREAK_PEER_JOURNAL
++#include "../dsp/breaks_peer_journal.h"
++#endif
+ #include "../dsp/fxbus.h"
+ #include "../dsp/master.h"
+ #include "../dsp/fastmath.h"
+@@ -2440,6 +2443,16 @@
+ static uint8_t eng_job_solo;
+ static uint8_t eng_c1_waited;                          /* core 0 has called plat_cpu2_wait this stretch */
+ static uint8_t eng_brk_mark;                           /* brk_midi_count before core 1 could add any */
++#if DNBOX_BREAK_PEER_JOURNAL
++static struct {
++    breaks_peer_journal_t player;
++    busfx_t filter;
++    uint32_t cost;
++    int16_t stut[BFX_RING];
++    uint8_t stut_w;
++} eng_brk_save POOL;
++static uint8_t eng_brk_saved;
++#endif
+ /* same-block 808 split: BD+SD (a prefix of the mix, about 1.2 ms) on core 1,
+  * metals' voices on core 0 in parallel, mid lanes and metal mix after the body
+  * is visible. No added audio latency; the sums are the same bits. */
+@@ -2862,6 +2875,10 @@
+ #endif
+         if (!run_job(j, 1))
+             return;
++#if DNBOX_BREAK_PEER_JOURNAL
++        /* Publish completion only once state, kbuf and descriptors are visible. */
++        if (j == JB_BRK && eng_brk_saved) eng_sync();
++#endif
+         eng_c1_next = (uint8_t)(j + 1);
+         eng_sync();
+     }
+@@ -2884,8 +2901,19 @@
+         if (!(eng_c1_mask & (1u << j)))
+             continue;
+         eng_c1_next = (uint8_t)j;
+-        if (j == JB_BRK)
++        if (j == JB_BRK) {
++#if DNBOX_BREAK_PEER_JOURNAL
++            if (eng_brk_saved) {
++                breaks_peer_restore(&eng_brk_save.player, &brk);
++                bfx_st[PART_BRK] = eng_brk_save.filter;
++                eng_job_cost[JB_BRK] = eng_brk_save.cost;
++                memcpy(bfx_stut_hub.ring[BFX_STUT_BRK], eng_brk_save.stut, sizeof eng_brk_save.stut);
++                bfx_stut_hub.ring_w[BFX_STUT_BRK] = eng_brk_save.stut_w;
++                eng_brk_saved = 0;
++            }
++#endif
+             brk_midi_count = eng_brk_mark;               /* drop a failed remote job's descriptors */
++        }
+         (void)run_job(j, 0);
+         eng_c1_next = (uint8_t)(j + 1);
+     }
+@@ -3013,6 +3041,19 @@
+     bass_render_ok[0] = bass_render_ok[1] = 0;
+     original_rec_cancel_cut();                        /* both basses' recorder state: here, before the jobs */
+     m = plan_pick(n);
++#if DNBOX_BREAK_PEER_JOURNAL
++    eng_brk_saved = 0;
++    if (m & (1u << JB_BRK)) {
++        if (breaks_peer_admissible(&brk)) {
++            breaks_peer_save(&eng_brk_save.player, &brk);
++            eng_brk_save.filter = bfx_st[PART_BRK];
++            eng_brk_save.cost = eng_job_cost[JB_BRK];
++            memcpy(eng_brk_save.stut, bfx_stut_hub.ring[BFX_STUT_BRK], sizeof eng_brk_save.stut);
++            eng_brk_save.stut_w = bfx_stut_hub.ring_w[BFX_STUT_BRK];
++            eng_brk_saved = 1;
++        } else m &= ~(1u << JB_BRK);
++    }
++#endif
+     eng_c1_mask = (uint8_t)m;
+     /* 808 stays on core 0 and core 1 has other work: move the BD+SD prefix */
+     eng_808_split = (uint8_t)(!(m & (1u << JB_808)) && m && drum808_active(&d808));
+--- /dev/null
++++ b/firmware/src/dsp/breaks_peer_journal.h
+@@ -0,0 +1,42 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++#pragma once
++#include <stddef.h>
++#include <string.h>
++#include "breaks.h"
++
++/* A forward-only audio span cannot write the reverse cache. Live ingress and
++ * sequencer events run on core 0 outside the worker's run/wait interval.
++ * Keep asynchronous publication inputs (keys, slices, restart, local_guard),
++ * and the immutable flash snapshots, outside the rollback. */
++typedef struct {
++    unsigned char voice[2][offsetof(brk_voice_t, rbuf)];
++    uint32_t seek_pos[2], slices_seen;
++    unsigned char controls[offsetof(breaks_t,local_guard)-offsetof(breaks_t,cur)];
++    unsigned char perf[offsetof(breaks_t,restart)-offsetof(breaks_t,keys_seen)];
++} breaks_peer_journal_t;
++
++static inline int breaks_peer_admissible(const breaks_t *b)
++{
++    return !b->restart && !b->perf.reverse && !(b->keys & 0x100u) &&
++           (!b->v[0].on || !b->v[0].rev) && (!b->v[1].on || !b->v[1].rev);
++}
++static inline void breaks_peer_save(breaks_peer_journal_t *j, const breaks_t *b)
++{
++    for (unsigned i = 0; i < 2; ++i) {
++        memcpy(j->voice[i], &b->v[i], sizeof j->voice[i]);
++        j->seek_pos[i] = b->v[i].seek_pos;
++    }
++    j->slices_seen = b->slices_seen;
++    memcpy(j->controls, (const unsigned char *)b + offsetof(breaks_t,cur), sizeof j->controls);
++    memcpy(j->perf, (const unsigned char *)b + offsetof(breaks_t,keys_seen), sizeof j->perf);
++}
++static inline void breaks_peer_restore(const breaks_peer_journal_t *j, breaks_t *b)
++{
++    for (unsigned i = 0; i < 2; ++i) {
++        memcpy(&b->v[i], j->voice[i], sizeof j->voice[i]);
++        b->v[i].seek_pos = j->seek_pos[i];
++    }
++    b->slices_seen = j->slices_seen;
++    memcpy((unsigned char *)b + offsetof(breaks_t,cur), j->controls, sizeof j->controls);
++    memcpy((unsigned char *)b + offsetof(breaks_t,keys_seen), j->perf, sizeof j->perf);
++}

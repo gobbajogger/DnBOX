@@ -1,0 +1,19 @@
+{
+  "base": {
+    "peak": 11326,
+    "late": 0,
+    "completed": 615,
+    "render_in_flight": 1,
+    "frames": 352941,
+    "pcm_sha256": "16fef4e1fe3ca85ee5fb590db2add22db66d0cc0654e4b431cc28a83040ff59f"
+  },
+  "fullramdata": {
+    "peak": 10890,
+    "late": 0,
+    "completed": 615,
+    "render_in_flight": 1,
+    "frames": 352941,
+    "pcm_sha256": "16fef4e1fe3ca85ee5fb590db2add22db66d0cc0654e4b431cc28a83040ff59f"
+  },
+  "raw_pcm_equal": true
+}

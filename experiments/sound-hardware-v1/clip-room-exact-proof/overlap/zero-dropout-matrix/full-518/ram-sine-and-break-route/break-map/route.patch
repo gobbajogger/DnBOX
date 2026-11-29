@@ -1,0 +1,29 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -2613,7 +2613,7 @@
+ #else
+             bv == 1
+ #endif
+-            && eng_c1_mask == ((1u << JB_909) | (1u << JB_808))
++            && (eng_c1_mask & ((1u << JB_909) | (1u << JB_808))) == ((1u << JB_909) | (1u << JB_808))
+             && original_runtime_s1_early_ok(&original_bass[bv]);
+         if (lazy_split) {
+             extern void s1c_split_arm(void *, unsigned, int (*)(void));
+@@ -2784,7 +2784,7 @@
+          * output preparation, metering, and bus sums in their original order.
+          * Never start an early B that can call back into the sequencer. */
+ #ifndef DNBOX_NO_B_OVERLAP
+-        if (!bv && !core && eng_c1_mask == ((1u << JB_909) | (1u << JB_808))
++        if (!bv && !core && (eng_c1_mask & ((1u << JB_909) | (1u << JB_808))) == ((1u << JB_909) | (1u << JB_808))
+             && eng_stage < 2u && original_runtime_s1_early_ok(&original_bass[1])) {
+             uint32_t t_early = plat_ticks24();
+             eng_early_b = (int8_t)bass_render_job(1, 0, (unsigned)n, eng_bass_buf[2], eng_bass_buf[3]);
+@@ -3017,7 +3017,7 @@
+     /* 808 stays on core 0 and core 1 has other work: move the BD+SD prefix */
+     eng_808_split = (uint8_t)(!(m & (1u << JB_808)) && m && drum808_active(&d808));
+ #ifndef X0X_HOST
+-    if (m == ((1u << JB_909) | (1u << JB_808)))
++    if ((m & ((1u << JB_909) | (1u << JB_808))) == ((1u << JB_909) | (1u << JB_808)))
+         eng_808_split = 2u;  /* the planner put two active kits on core 1 */
+ #endif
+     eng_808_body = (uint8_t)!eng_808_split;

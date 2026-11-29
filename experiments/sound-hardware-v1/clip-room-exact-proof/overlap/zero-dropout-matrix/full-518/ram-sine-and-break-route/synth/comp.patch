@@ -1,0 +1,52 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -516,7 +516,10 @@
+ /* ---- FX ---- */
+ typedef s1u_cc s1c_cc;
+ #define comp_coef s1u_comp_coef
+-#if S1C_FAST
++#if S1C_FAST && DNBOX_S1_COMP_EPOCH
++extern float s1u_comp_epoch(float *, float, const s1u_cc *, unsigned);
++#define comp(st, x, k) s1u_comp_epoch(st, x, k, comp_epoch_steps)
++#elif S1C_FAST
+ #define comp(st, x, k) s1u_comp(st, x, k, cu)   /* gain law at quarter rate */
+ #else
+ #define comp(st, x, k) s1u_comp(st, x, k, 1)
+@@ -1172,6 +1175,9 @@
+ 
+ #if S1C_FAST
+         int cu = (f & 3) == 0;
++#if DNBOX_S1_COMP_EPOCH
++        const unsigned comp_epoch_steps=cu ? (n-f<4u ? n-f : 4u) : 0u;
++#endif
+ #if DNBOX_S1_SKIP_FIXED && S1C_CSM && S1C_NO_SEQ
+         for (unsigned k = 0; k < moving_n; ++k) {
+             i = moving[k];
+--- a/firmware/src/dsp/s1c/s1u.c
++++ b/firmware/src/dsp/s1c/s1u.c
+@@ -123,6 +123,25 @@
+     return x * st[3];
+ }
+ 
++#if DNBOX_S1_COMP_EPOCH
++float s1u_comp_epoch(float *st, float x, const s1u_cc *k, unsigned steps)
++{
++    float ax = fabsf(x), a = st[0] > ax ? k->s4 : k->s3;
++    st[0] = st[0] * a + (1.0f - a) * ax;
++    if (steps) {
++        float over = st[0] > 0.0f ? 6.02059991f * log2f(st[0]) - k->thr : 0.0f;
++        st[2] = over > 0.0f ? over : 0.0f;
++        float g = st[1];
++        st[3] = g != 0.0f ? exp2f(0.166096405f * g) : 1.0f;
++        const float f = k->s2 * st[2], p = k->s1;
++        if (steps == 4u) { g = p*g+f; g = p*g+f; g = p*g+f; g = p*g+f; }
++        else do { g = p*g+f; } while (--steps);
++        st[1] = g;
++    }
++    return x * st[3];
++}
++#endif
++
+ /* ---- phaser ---- */
+ static float phaser_ch(float r[4][3], float *fb, float in, float lfo, float width, float fbk, float sr)
+ {

@@ -1,0 +1,56 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1128,7 +1128,9 @@
+ #if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
+     unsigned lower_at=0, lower_end=0;
+     float lower_term[S1C_COMMIT_N];
+-    s1u_lfo lower_lfo[S1C_COMMIT_N][2];
++    /* Inside a prepared tile, the readers need only the LFO outputs.
++     * Keep ph/sm live at the end of the tile for the next generator tick. */
++    float lower_lfo[S1C_COMMIT_N][4];
+ #if S1CT_SPLIT_RNG && DNBOX_S1_RNG_PREFILL
+     uint32_t lower_rng[S1C_COMMIT_N];
+ #endif
+@@ -1204,8 +1206,11 @@
+         float x;
+         float lc2 = s->lfo_c2;
+ #if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
+-        if (f<lower_end) memcpy(s->lfo,lower_lfo[f-lower_at],sizeof s->lfo);
+-        else
++        if (f<lower_end) {
++            const float *o=lower_lfo[f-lower_at];
++            s->lfo[0].o01=o[0]; s->lfo[0].o10=o[1];
++            s->lfo[1].o01=o[2]; s->lfo[1].o10=o[3];
++        } else
+ #endif
+         {
+             s1u_lfo_tick(&s->lfo[0], P(L1R), (int)P(L1I), P(L1A), lc2, s->sr);
+@@ -1230,12 +1235,11 @@
+             unsigned left=work->len-(f-split_at);
+             unsigned count=left<S1C_COMMIT_N?left:S1C_COMMIT_N;
+             lower_at=f; lower_end=f+count;
+-            memcpy(lower_lfo[0],s->lfo,sizeof s->lfo);
+             for(unsigned k=0;k<count;++k) {
+-                if(k) {
+-                    split_lfo_tick(s,s->lfo);
+-                    memcpy(lower_lfo[k],s->lfo,sizeof s->lfo);
+-                }
++                if(k) split_lfo_tick(s,s->lfo);
++                float *o=lower_lfo[k];
++                o[0]=s->lfo[0].o01; o[1]=s->lfo[0].o10;
++                o[2]=s->lfo[1].o01; o[3]=s->lfo[1].o10;
+                 float term=0.0f;
+                 for(unsigned j=0;j<DNBOX_S1_SPLIT_START;++j)
+                     if(s->v[j].stage) term+=voice_run(s,&s->v[j]);
+@@ -1247,7 +1251,10 @@
+                 split_skip_rng(s, DNBOX_S1_SPLIT_START, S1C_VOICES);
+ #endif
+             }
+-            memcpy(s->lfo,lower_lfo[0],sizeof s->lfo);
++            /* Original per-frame output state also for serial fallback.
++             * Nothing here reads the generator's phase or smoothing history. */
++            s->lfo[0].o01=lower_lfo[0][0]; s->lfo[0].o10=lower_lfo[0][1];
++            s->lfo[1].o01=lower_lfo[0][2]; s->lfo[1].o10=lower_lfo[0][3];
+         }
+         if (f<lower_end) {
+             y=lower_term[f-lower_at];
