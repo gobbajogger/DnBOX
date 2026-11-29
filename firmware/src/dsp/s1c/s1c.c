@@ -260,32 +260,37 @@ static inline s1c_morph morph_params(float pos)
     float f = pos * 3.0f; int k = (int)f; if (k > 2) k = 2;
     return (s1c_morph){k, f - k};
 }
+/* The two direct waveforms need no nested calls. Keep the values that must
+ * survive shape() in the general path's frame. */
+static __attribute__((noinline)) float morph_shapes(int k, float t, float dt, int bl, float f)
+{
+    float y = shape(k, t, dt, bl);
+    if (f > 0.0f) y += f * (shape(k + 1, t, dt, bl) - y);
+    return y;
+}
 static __attribute__((noinline)) float morph_step(uint32_t *ph, float dt, int k, float f, int bl, uint32_t step)
 {
-    float t = (float)*ph * (1.0f / Q32);
+    const uint32_t phase = *ph;
+    const float t = (float)phase * (1.0f / Q32);
+    *ph = phase + step;
     /* The selected 1/32-turn bins are at least 1/32 of a turn
      * from all three square/pulse edges (0, 1/8 and 1/2).
      * At dt <= 1/64 both BLEPs are exactly +0, including the
      * rounding in t+1-width. Edges and higher pitches use shape. */
-    if (dt <= 0.015625f && ((0x7ffe7fe6u >> (*ph >> 27)) & 1u))
+    if (dt <= 0.015625f && ((0x7ffe7fe6u >> (phase >> 27)) & 1u))
         bl = 0;
     if (k == 0 && !bl) {
         const float tri = t < 0.5f ? 4.0f * t - 1.0f : 3.0f - 4.0f * t;
         const float sq = t < 0.5f ? -1.0f : 1.0f;
-        *ph += step;
         return f > 0.0f ? tri + f * (sq - tri) : tri;
     }
     if (k == 1 && !bl) {
         /* Only the middle interval differs between the plain square and
          * eighth pulse. Keep the original interpolation in that interval. */
         float y = t < 0.125f ? -1.0f : t >= 0.5f ? 1.0f : -1.0f + f * 2.0f;
-        *ph += step;
         return y;
     }
-    float y = shape(k, t, dt, bl);
-    if (f > 0.0f) y += f * (shape(k + 1, t, dt, bl) - y);
-    *ph += step;
-    return y;
+    return morph_shapes(k, t, dt, bl, f);
 }
 static float morph(uint32_t *ph, float hz, float pos, int bl, float sr)
 {
@@ -700,6 +705,8 @@ static float xl_read(const s1c_dline *d, float del)
         if (pos < 0.0f) pos += (float)len;
     }
     int i = (int)pos; float f = pos - (float)i;
+    /* Adding len to a tiny negative position can round up to len. */
+    if (i == len) i = 0;
     int j = i + 1 == len ? 0 : i + 1;
     const uint16_t *b = (const uint16_t *)d->buf;
     return h16_get(b[i]) * (1.0f - f) + h16_get(b[j]) * f;
