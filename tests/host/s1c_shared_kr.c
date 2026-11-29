@@ -98,6 +98,42 @@ static void filter_case(int filter)
     compare(17);
 }
 
+#if S1C_VOICE_WORKER
+static void suffix_noise_case(unsigned mask)
+{
+    enum { NOISEV = 12, COMPACT_NOISEV = 8 };
+    assert(s1_part_program(&part, S1_PART_INIT));
+    s1c_set(&part.e, MONO, 0.f);
+    compare(1);
+    for (int i = 0; i < S1C_VOICES; ++i) s1_part_note(&part, 42 + i, 100);
+    unsigned live = S1C_VOICES - 2;
+    for (unsigned j = 0; j < 2; ++j) {
+        s1c_voice *v = &part.e.v[S1C_VOICES - 2 + j];
+        assert(v->stage && v->root >= 0);
+        if (mask & (1u << j)) {
+            ++live;
+        } else {
+            v->stage = 2;
+            v->amp = 0.f;
+        }
+    }
+    /* Exactly zero on frame zero, then nonzero on each remaining frame. */
+    part.e.port_c2 = .5f;
+    part.e.c[COMPACT_NOISEV] = -1.f;
+    s1c_set(&part.e, NOISEV, 1.f);
+    uint32_t want_rng = part.e.rnd;
+    for (unsigned i = 0; i < (MAX_FRAMES - 1) * live; ++i)
+        want_rng = 1664525u * want_rng + 1013904223u;
+    unsigned jobs = candidate_s1c_worker_stats[0];
+    compare(MAX_FRAMES);
+    assert(candidate_s1c_worker_stats[0] == jobs + 1 && part.e.rnd == want_rng);
+    part.e.port_c2 = 0.f;
+    s1c_set(&part.e, NOISEV, -0.f);
+    compare(MAX_FRAMES);
+    assert(part.e.rnd == want_rng);
+}
+#endif
+
 int main(int argc, char **argv)
 {
     static uint8_t pack[262144];
@@ -121,6 +157,7 @@ int main(int argc, char **argv)
     }
     for (int ft = 0; ft < 3; ++ft) filter_case(ft);
 #if S1C_VOICE_WORKER
+    for (unsigned mask = 0; mask < 4; ++mask) suffix_noise_case(mask);
     fail_job = 1;
     filter_case(0);
     assert(s1c_worker_stats[0] > 0 && s1c_worker_stats[1] == 1);

@@ -700,6 +700,8 @@ static float xl_read(const s1c_dline *d, float del)
         if (pos < 0.0f) pos += (float)len;
     }
     int i = (int)pos; float f = pos - (float)i;
+    /* Adding len to a tiny negative position can round up to len. */
+    if (i == len) i = 0;
     int j = i + 1 == len ? 0 : i + 1;
     const uint16_t *b = (const uint16_t *)d->buf;
     return h16_get(b[i]) * (1.0f - f) + h16_get(b[j]) * f;
@@ -976,8 +978,9 @@ X0X_COLD __attribute__((noinline)) void s1c_attach(s1c *s, void *rvb, uint16_t *
 #if S1C_VOICE_WORKER
 #include "../../app/plat.h"
 enum { S1_SERIAL, S1_EFFECTS, S1_VOICES, S1_REPLAY };
-enum { worker_voices = S1C_VOICES - 1 };
+enum { worker_voices = S1C_VOICES > 2 ? S1C_VOICES - 2 : 0 };
 typedef struct { float sum; uint32_t next_rng; } dry_prefix;
+_Static_assert(sizeof(dry_prefix) == 8, "worker publication must stay eight bytes");
 static uint8_t worker_quarantined;
 static struct {
     s1c seed, upper;
@@ -1006,6 +1009,17 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
     uint8_t live[S1C_VOICES];
     for (i = first; i < last; ++i)
         if (s->v[i].root != -1 && s->v[i].stage) live[count++] = (uint8_t)i;
+    /* Live slots stay fixed within an admitted poly span. Compose one unsigned
+     * LCG step per foreground slot, to apply after publishing each noisy prefix. */
+    uint32_t suffix_mul = 1, suffix_add = 0;
+    if (lane == S1_VOICES || lane == S1_REPLAY) {
+        for (i = worker_voices; i < S1C_VOICES; ++i) {
+            if (s->v[i].root != -1 && s->v[i].stage) {
+                suffix_mul *= 1664525u;
+                suffix_add = suffix_add * 1664525u + 1013904223u;
+            }
+        }
+    }
 #endif
     float c2 = s->port_c2, c1 = 1.0f - c2;
     param_dirty(s);
@@ -1106,7 +1120,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 #if S1C_VOICE_WORKER
         if (lane == S1_EFFECTS) {
             /* The producer publishes eight ordered prefix sums and their next
-             * PRNG states. The foreground renders the final voice and all effects. */
+             * PRNG states. The foreground renders the last two voices and all effects. */
             if (!worker_quarantined && (f & 7u) == 0) {
                 if (voice_job.ready <= f) {
                     uint32_t start = plat_ticks24();
@@ -1151,11 +1165,8 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
 #if S1C_VOICE_WORKER
         if (lane == S1_VOICES || lane == S1_REPLAY) {
             const dry_prefix prefix = {y, s->rnd};
-            /* The foreground renders the last slot. Only the noise generator
-             * is shared between slots, with one draw per live noisy voice. */
-            const s1c_voice *suffix = &s->v[worker_voices];
-            if (suffix->root != -1 && suffix->stage && P(NOISEV) != 0.0f)
-                s->rnd = s->rnd * 1664525u + 1013904223u;
+            if (P(NOISEV) != 0.0f)
+                s->rnd = s->rnd * suffix_mul + suffix_add;
             if (lane == S1_REPLAY) {
                 voice_job.recovery[f] = prefix;
             } else {
