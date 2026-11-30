@@ -68,6 +68,25 @@ static UI_DRAW void cv_tape_replay(const cv_tape_scene *scene, uint32_t y, uint3
 }
 #if CV_TAPE_THIN
 _Static_assert(CV_TAPE_ROWS <= X0X_LCD_TILE_H, "raster slice exceeds a hash tile");
+/* Pixels are a pure replay of these records and this rendering context.
+ * Reject unchanged bands before decoding their fonts and drawing them again. */
+static uint32_t cv_tape_commands_hash(const cv_tape_scene *scene, unsigned y, unsigned rows)
+{
+    uint32_t hash = 2166136261u ^ scene->bg ^ ((uint32_t)scene->light << 16) ^
+                    ((uint32_t)gfx_xdata_ok << 24);
+    hash = (hash ^ y ^ (rows << 8)) * 16777619u;
+    for (unsigned i = scene->begin; i < scene->end;) {
+        const uint16_t *words = cv_tape_words + i / sizeof *words;
+        cv_tape_record record;
+        memcpy(&record, words, sizeof record);
+        i += record.size;
+        if (record.top >= y + rows || record.bottom <= y) continue;
+        for (unsigned n = 0; n < record.size / sizeof *words; ++n)
+            hash = (hash ^ words[n]) * 16777619u;
+    }
+    return hash;
+}
+
 static void cv_tape_hash_slice(uint32_t next[X0X_LCD_TILE_COLS], unsigned rows)
 {
     for (unsigned col = 0; col < X0X_LCD_TILE_COLS; ++col) {
@@ -99,14 +118,20 @@ static void cv_tape_emit_slice(uint32_t dirty, unsigned panel_y, unsigned rows)
     }
 }
 
-/* Keep the existing 16x16 dirty tiles. Accumulate each tile's original
- * row-major hash over up to three slices. A cold repaint can send on the
- * first pass; a warm repaint replays only bands containing dirty tiles. */
+/* Unchanged commands need no raster work. Changed bands retain the existing
+ * 16x16 pixel hashes and bounded transfers, including when two different
+ * command streams produce the same pixels. */
 static UI_DRAW void cv_tape_tiles(const cv_tape_scene *scene, unsigned first, unsigned rows,
                                 unsigned panel_y, uint32_t *hashes, int force, int hash_only)
 {
     for (unsigned tile = 0; tile < rows; tile += X0X_LCD_TILE_H) {
         const unsigned height = rows - tile < X0X_LCD_TILE_H ? rows - tile : X0X_LCD_TILE_H;
+        const uint32_t commands = cv_tape_commands_hash(scene, first + tile, height);
+        if (!force && !hash_only && hashes[X0X_LCD_TILE_COLS] == commands) {
+            hashes += LCD_TILE_HASH_COLS;
+            continue;
+        }
+        hashes[X0X_LCD_TILE_COLS] = commands;
         uint32_t next[X0X_LCD_TILE_COLS];
         uint32_t dirty = 0;
         for (unsigned col = 0; col < X0X_LCD_TILE_COLS; ++col)
@@ -122,7 +147,7 @@ static UI_DRAW void cv_tape_tiles(const cv_tape_scene *scene, unsigned first, un
             if (hashes[col] != next[col]) dirty |= 1u << col;
             hashes[col] = next[col];
         }
-        hashes += X0X_LCD_TILE_COLS;
+        hashes += LCD_TILE_HASH_COLS;
         if (dirty && !force && !hash_only)
             for (unsigned row = 0; row < height; row += CV_TAPE_ROWS) {
                 const unsigned h = height - row < CV_TAPE_ROWS ? height - row : CV_TAPE_ROWS;
@@ -160,7 +185,7 @@ static void cv_tape_main_band(const cv_tape_scene *scene,unsigned band)
         cv_tile_valid[1]=1;
     }
     cv_tape_tiles(scene,first,BAND_H,MAIN_Y+first,
-                  main_tileh+band*LCD_TILE_ROWS(BAND_H)*X0X_LCD_TILE_COLS,force, 0);
+                  main_tileh+band*LCD_TILE_ROWS(BAND_H)*LCD_TILE_HASH_COLS,force, 0);
 }
 static int cv_tape_finish_single(cv_tape_scene *scene)
 {
@@ -263,9 +288,14 @@ static void cv_tape_commit_popup(void)
         cv_tape_lcd_full(&scene,KNOB_H,0,KNOB_Y);
         return;
     }
+#if CV_TAPE_THIN
+    /* The command keys already reject unchanged rows before raster work. */
+    cv_tape_commit_knob_scene(&scene,3);
+#else
     uint32_t hash=cv_tape_full_hash(&scene,KNOB_H);
     if(hash!=popup_knob_full_hash){
         cv_tape_commit_knob_scene(&scene,3);
         popup_knob_full_hash=hash;
     }
+#endif
 }

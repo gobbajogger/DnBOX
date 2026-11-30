@@ -5812,15 +5812,21 @@ static void cv_commit(int region, uint32_t x, uint32_t y)
 #define MAIN_ROWS (2 * BAND_H)
 #define KNOB_ROWS KNOB_H
 #define LCD_TILE_ROWS(n) (((n) + X0X_LCD_TILE_H - 1u) / X0X_LCD_TILE_H)
+#if CV_TAPE_THIN
+/* One command key precedes raster work; the 15 pixel keys still bound DMA. */
+#define LCD_TILE_HASH_COLS (X0X_LCD_TILE_COLS + 1u)
+#else
+#define LCD_TILE_HASH_COLS X0X_LCD_TILE_COLS
+#endif
 static uint32_t main_tileh[
 #if X0X_UI_SMALL_CANVAS
     (2u * LCD_TILE_ROWS(BAND_H))
 #else
     LCD_TILE_ROWS(MAIN_ROWS)
 #endif
-    * X0X_LCD_TILE_COLS];
-static uint32_t knob_tileh[LCD_TILE_ROWS(KNOB_ROWS) * X0X_LCD_TILE_COLS];
-static uint32_t header_tileh[LCD_TILE_ROWS(HDR_H) * X0X_LCD_TILE_COLS];
+    * LCD_TILE_HASH_COLS];
+static uint32_t knob_tileh[LCD_TILE_ROWS(KNOB_ROWS) * LCD_TILE_HASH_COLS];
+static uint32_t header_tileh[LCD_TILE_ROWS(HDR_H) * LCD_TILE_HASH_COLS];
 static uint32_t header_full_hash, popup_knob_full_hash;
 static void cv_commit_rows(int region, uint32_t x, uint32_t y,
                            uint32_t rows, uint32_t *hashes)

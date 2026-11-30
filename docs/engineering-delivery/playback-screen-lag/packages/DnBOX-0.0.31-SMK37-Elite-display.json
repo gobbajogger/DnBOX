@@ -1,0 +1,64 @@
+{
+  "published": {
+    "schema": "x0x37-bundled-controller-v1",
+    "model": "elite",
+    "product": "SMK-37 Elite_900",
+    "firmware_version": "0.0.31",
+    "release_display": "0.0.31_openbeta",
+    "size": 857761,
+    "sha256": "e1234af807acd0c8720197359b4c469db00bc07cf1afb1b7210f83c45f93e840",
+    "controller_strategy": "bundled",
+    "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+    "controller_size": 61552,
+    "controller": {
+      "strategy": "bundled",
+      "bundled": true,
+      "size": 61552,
+      "sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "crc32": "564a8f55",
+      "block_size": 65536,
+      "block_crc32": "297cc0a4",
+      "flash_offset": 569344,
+      "header_version": 2,
+      "abi": 2
+    }
+  },
+  "candidate": {
+    "schema": "x0x37-bundled-controller-v1",
+    "model": "elite",
+    "product": "SMK-37 Elite_900",
+    "firmware_version": "0.0.31",
+    "release_display": "0.0.31_openbeta",
+    "size": 857761,
+    "sha256": "d3549d8ed4907e7eedd4d3a3462b14680fd3cf81d12ea61cf0b5bac047e90282",
+    "controller_strategy": "bundled",
+    "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+    "controller_size": 61552,
+    "controller": {
+      "strategy": "bundled",
+      "bundled": true,
+      "size": 61552,
+      "sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "crc32": "564a8f55",
+      "block_size": 65536,
+      "block_crc32": "297cc0a4",
+      "flash_offset": 569344,
+      "header_version": 2,
+      "abi": 2
+    }
+  },
+  "native_package_sha256": "e590d13af9b1c56e3086b7c73f4dc076d3ca970a93ad6e677232318e6d2f2c84",
+  "app_region_sha256": "6369b0e6b7afc40158bf4e10d983ffd2bfdac2e2d14793b324a352259527b55e",
+  "preserved_sections_sha256": {
+    "ota.bin": "800c5ea56487f85c047466ed4e3970b2d070c4f73551582c926e3de82622d4fa",
+    "xdata.bin": "287ad97fbe933727b44cfd6865912b14c8a5854b450ca342441d0f16497153b1",
+    "s1-head.bin": "1577d38450d79ffcf2935332e78ac289b3f1315256a1770c2b6d672febc7a74d",
+    "s1-tail.bin": "23206eb8ad6acc86cb10ba5468bf8f05589792cc462ca063f512c927fd902057",
+    "break1.bin": "77ae0a208740797b35f5a92164980e8a48b1529e5c003ff9e706481719500cf8",
+    "break2.bin": "5c87d668124fff63d092acb0493c94515a9010463c148c0fc9bf522bea0ee947"
+  },
+  "controller_preserved": true,
+  "matches_emulated_flash": true,
+  "hardware_tested": false,
+  "catalog_updated": false
+}
