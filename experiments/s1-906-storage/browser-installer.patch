@@ -1,0 +1,382 @@
+diff --git a/tools/package_nightly.py b/tools/package_nightly.py
+index 738c6a25..82dfbc22 100644
+--- a/tools/package_nightly.py
++++ b/tools/package_nightly.py
+@@ -109,14 +109,15 @@ def _package(raw, model, expected_version=None, ledger=None):
+     if struct.unpack_from("<I", hdr, 4)[0] != len(logical):
+         raise add_ctl.PkgError("package declared length does not match its bytes")
+     count = struct.unpack_from("<H", hdr, 8)[0]
+-    if not 2 <= count <= 5:
++    if not 2 <= count <= 6:
+         raise add_ctl.PkgError("NIGHTLY package must contain flash.bin, ota.bin, and only reviewed optional regions")
+     previous_end = 0x40 + count * 0x50
+     flash = None
+     extras = {}
+     specs = {0: (b"flash.bin", None), 100: (b"ota.bin", None),
+              101: (b"xdata.bin", 0x2000), 102: (b"fittab.bin", 0x1000),
+-             103: (b"fdata.bin", pm.FDATA_SIZE)}
++             103: (b"fdata.bin", pm.FDATA_SIZE),
++             104: (b"s1-head.bin", pm.S1_SPLIT_SIZES[0]), 105: (b"s1-tail.bin", pm.S1_SPLIT_SIZES[1])}
+     previous_type = -1
+     for i in range(count):
+         entry = add_ctl._dec(logical[0x40 + i * 0x50:0x40 + (i + 1) * 0x50])
+@@ -170,7 +171,7 @@ def _package(raw, model, expected_version=None, ledger=None):
+     if pm.crc16(area[0x120:0x120 + add_ctl.SMK_SLOT]) != struct.unpack_from("<H", area, 34)[0]:
+         raise add_ctl.PkgError("app.bin data CRC")
+     selected_map = None
+-    for slots in pm.SLOTMAP_ALLOWED:
++    for slots in (*pm.SLOTMAP_ALLOWED, pm.S1_SPLIT_MAP):
+         blob = pm.slotmap_blob(slots)
+         if st["flash"][pm.SLOTMAP_OFF:pm.SLOTMAP_OFF + len(blob)] == blob:
+             selected_map = slots
+@@ -180,6 +181,12 @@ def _package(raw, model, expected_version=None, ledger=None):
+     has_fdata = pm.FDATA_SIZE != 0 and selected_map == tuple(pm.SLOTMAP["smk37"])
+     if has_fdata != (103 in extras) or has_fdata and not pm.valid_fdata(extras[103]):
+         raise add_ctl.PkgError("NIGHTLY FDATA requires the reserved slot map and checked pack structure")
++    try:
++        split = fm1_install.package_split_bank(logical)
++    except fm1_install.InstallError as exc:
++        raise add_ctl.PkgError(str(exc)) from exc
++    if (split is not None) != (selected_map == pm.S1_SPLIT_MAP):
++        raise add_ctl.PkgError("NIGHTLY split bank and sample map must agree")
+     app_version = _app_version(st)
+     if version is not None and version != app_version:
+         raise add_ctl.PkgError("package identity does not match app firmware version")
+diff --git a/web/fm1ota.js b/web/fm1ota.js
+index 2ba98f3a..d44d9043 100644
+--- a/web/fm1ota.js
++++ b/web/fm1ota.js
+@@ -6,7 +6,7 @@
+ // loader. Step 2: the loader reads the whole image and writes it. In both steps
+ // the device sends cmd 0x30 read requests on the logical image and we answer.
+ 
+-import { packageXdata, packageFittab, packageFdata } from "./fm1pkg.js";
++import { packageXdata, packageFittab, packageFdata, packageSplitBank } from "./fm1pkg.js";
+ 
+ const HS_QUERY = [0xF0, 0x00, 0x32, 0x45, 0x00, 0x00, 0x00, 0x40, 0x7F, 0xF7];
+ const UPGRADE = [0xF0, 0x22, 0x24, 0x35, 0x7F, 0xF7];
+@@ -380,6 +380,8 @@ export class Updater {
+ 
+   // full install: running firmware -> loader -> new firmware
+   async install(image, product, onStep, { beforeUpgrade } = {}) {
++    const split = await packageSplitBank(image);
++    if (split && !beforeUpgrade) throw fail("slotbackup", "The split bank requires a verified sample backup.");
+     const step = onStep || (() => {});
+     const dev = await this.find((id) => !IS_OTA(id));
+     if (!dev) throw fail("notfound", "FM-1 not found (USB cable, and no other app using it?)");
+@@ -387,7 +389,8 @@ export class Updater {
+     if (!sameKeyboard(dev.id.model, model)) { dev.link.close(); throw fail("model", `the device is ${dev.id.text}, the package is for ${product}`); }
+     const beforeLoaders = await this.matchingPorts(IS_OTA, dev.name);
+     try {
+-      if (beforeUpgrade) await beforeUpgrade(dev);
++      const backed = beforeUpgrade && await beforeUpgrade(dev);
++      if (split && backed !== true) throw fail("slotbackup", "The split bank requires a verified sample backup.");
+       if (dev.link.lost) throw fail("lost", "The keyboard connection changed before OTA. Nothing was written.");
+     } catch (e) { dev.link.close(); throw e; }
+     step("start", dev.id.text);
+@@ -406,7 +409,10 @@ export class Updater {
+       ota.link.close();
+       throw fail("model", `the loader is ${ota.id.text}, the package is for ${product}`, ota.id.text);
+     }
+-    const s2 = await this.write(ota, image, step);
++    this._splitWriteImage = split ? image : null;
++    let s2;
++    try { s2 = await this.write(ota, image, step); }
++    finally { this._splitWriteImage = null; }
+     if (!s2.finished) throw fail(s2.lost ? "lost" : "stopped", `the loader ${s2.lost ? "was disconnected" : "stopped"} after ${s2.served} requests. Replug and press Install again to resume.`);
+     const beforeRunning = this._beforeRunning || [];
+     step("reboot");
+@@ -422,7 +428,7 @@ export class Updater {
+       if (xd) { step("xdata"); await xdataReadback(back.link, xd); }
+       const ft = packageFittab(image);
+       if (ft) { step("fittab"); await fittabReadback(back.link, ft); }
+-      const fd = packageFdata(image);
++      const fd = split || packageFdata(image);
+       if (fd) { step("fdata"); await fdataReadback(back.link, fd); }
+     } finally { back.link.close(); }
+     step("done", back.id.text);
+@@ -431,6 +437,10 @@ export class Updater {
+ 
+   // step 2 with the loader found by find()/waitFor()
+   async write(ota, image, step) {
++    if (await packageSplitBank(image) && this._splitWriteImage !== image) {
++      ota.link.close();
++      throw fail("slotbackup", "The split bank requires the verified installation flow.");
++    }
+     // Snapshot other running keyboards while this unit is still in the loader.
+     this._beforeRunning = await this.matchingPorts((id) => !IS_OTA(id), ota.name);
+     ota.link.send(UPGRADE);
+@@ -444,6 +454,8 @@ export class Updater {
+   // package's identity; the loader's model must match it by install()'s rule (sameKeyboard): an SMK's loader
+   // never gets an FM-1 image, and without the identity nothing is written
+   async resume(image, onStep, product = "") {
++    if (await packageSplitBank(image))
++      throw fail("slotbackup", "Split bank recovery needs a verified matching backup; unattended resume is not supported.");
+     const ota = await this.find(IS_OTA);
+     if (!ota) return false;
+     if (!product || !sameKeyboard(ota.id.model.replace(/^ota-/i, ""), product.split("_")[0])) {
+diff --git a/web/fm1pkg.js b/web/fm1pkg.js
+index 7cf9278c..e03f592f 100644
+--- a/web/fm1pkg.js
++++ b/web/fm1pkg.js
+@@ -100,6 +100,51 @@ export function packageFdata(logical) {
+   return null;
+ }
+ 
++// Verified split-bank envelope; returns the authenticated program image.
++export const SPLIT_SAMPLE_MAP = Object.freeze([[0xc2000,65536],[0xd6000,53248],[0xb3000,32768]].map(Object.freeze));
++export async function packageSplitBank(logical) {
++  const hdr = logical.slice(0, 0x40);
++  if (hdr.length !== 0x40) return null;
++  pkEnc(hdr, 0, 0x40);
++  const count = pkU16(hdr, 8);
++  if (count < 1 || count > 8 || logical.length < 0x40 + count * 0x50) return null;
++  const lst = logical.slice(0x40, 0x40 + count * 0x50);
++  const pieces = new Map();
++  let legacy = false, flash = null;
++  for (let i = 0; i < count; i++) {
++    const e = lst.slice(i * 0x50, (i + 1) * 0x50);
++    pkEnc(e, 0, 0x50);
++    const t = pkU16(e, 0), off = pkU32(e, 8), n = pkU32(e, 12);
++    if (t === 0) flash = logical.slice(off, off + n);
++    if (t === 103) legacy = true;
++    if (t !== 104 && t !== 105) continue;
++    if (pieces.has(t) || off < 0x400 || (off & 255) || off + n > logical.length || n !== (t === 104 ? 69632 : 16384))
++      throw new Error("Invalid Synth One bank extent");
++    const piece = logical.slice(off, off + n);
++    if (pkCrc16(piece) !== pkU16(e, 4)) throw new Error("Damaged Synth One bank extent");
++    pieces.set(t, piece);
++  }
++  let splitMap = false;
++  if (flash && flash.length === 0x9d000) {
++    const at = 0x9cf00, end = at + 44;
++    splitMap = CTL_SLOTMAP.every((b, i) => flash[at+i] === b) && pkU32(flash, at+16) === 3
++      && pkU32(flash, end) === pkCrc32(flash, at, end)
++      && SPLIT_SAMPLE_MAP.every(([off, size], i) => pkU32(flash, at+20+i*8) === off && pkU32(flash, at+24+i*8) === size);
++  }
++  if (!pieces.size && !splitMap) return null;
++  if (pieces.size !== 2 || legacy || !splitMap || pkCrc16(hdr, 2, 0x40) !== pkU16(hdr, 0) || pkCrc16(lst) !== pkU16(hdr, 2))
++    throw new Error("Incomplete Synth One bank or wrong sample map");
++  const pack = new Uint8Array(85380);
++  const tail = pieces.get(105), used = pack.length - 69632;
++  if (tail.subarray(used).some((b) => b !== 255)) throw new Error("Unexpected Synth One bank padding");
++  pack.set(pieces.get(104)); pack.set(tail.subarray(0, used), 69632);
++  const hash = new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", pack));
++  if ([...hash].map((b) => b.toString(16).padStart(2, "0")).join("") !==
++      "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43")
++    throw new Error("The 906-preset bank digest is not recognized");
++  return pack;
++}
++
+ // ---- the SMK-37 Bluetooth controller image (ctl.img, built by the user: ble/ctl) ----
+ // insertCtl puts it into the Bluetooth block of a package's logical image (flash 0x8B000, inside
+ // the encrypted app area) and writes the checksums again, as tools/add_ctl.py does (the same bytes:
+diff --git a/web/test_install_backup_selection.mjs b/web/test_install_backup_selection.mjs
+index e4c94074..30378759 100644
+--- a/web/test_install_backup_selection.mjs
++++ b/web/test_install_backup_selection.mjs
+@@ -1,6 +1,7 @@
+ // SPDX-License-Identifier: GPL-3.0-only
+ // Exact-source synthetic backup/approval regression. Run: node web/test_install_backup_selection.mjs
+ import assert from 'node:assert/strict';
++import { packageSplitBank } from "./fm1pkg.js";
+ import { readFileSync } from 'node:fs';
+ const html = readFileSync(new URL('./x0x_installer.html', import.meta.url), 'utf8');
+ const src = readFileSync(new URL('./x0x_breaks.js', import.meta.url), 'utf8');
+@@ -15,6 +16,7 @@ assert.match(html, /step, sameKeyboard, beforeFirmwareWrite: selectionValid/);
+ assert.match(html, /selectionstale: /);
+ function build(source, state) {
+   const deps = {
++    packageSplitBank,
+     readSlotLayout: async () => ({count: 1, slots: [{nz: state.risk ? 1 : 0}]}),
+     flashMap: () => [1], packageSlotMap: () => [2], atRisk: () => state.risk ? [0] : [],
+     backupSlots: async () => ({layout: {count: 1}, images: [Uint8Array.of(3)]}),
+diff --git a/web/test_install_nightly_ota_model.mjs b/web/test_install_nightly_ota_model.mjs
+index 762754b2..05b6e76e 100644
+--- a/web/test_install_nightly_ota_model.mjs
++++ b/web/test_install_nightly_ota_model.mjs
+@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
+ import { readFileSync } from "node:fs";
+ import { Script } from "node:vm";
+ import { sameKeyboard, xdataReadback, fittabReadback, fdataReadback } from "./fm1ota.js";
+-import { packageXdata, packageFittab, packageFdata } from "./fm1pkg.js";
++import { packageXdata, packageFittab, packageFdata, packageSplitBank } from "./fm1pkg.js";
+ 
+ const path = process.argv[2] || new URL("./fm1ota.js", import.meta.url);
+ const text = readFileSync(path, "utf8");
+@@ -18,7 +18,7 @@ const install = new Script("({" + method + "}).install").runInNewContext({
+   sleep: async () => {},
+   IS_OTA: (id) => /^ota-/i.test(id.model),
+   sameKeyboard,
+-  packageXdata, packageFittab, packageFdata,
++  packageXdata, packageFittab, packageFdata, packageSplitBank,
+   xdataReadback, fittabReadback, fdataReadback,
+   fail: (code, message, detail = "") => Object.assign(new Error(message), { code, detail }),
+ });
+diff --git a/web/test_install_stock_model_preflight.mjs b/web/test_install_stock_model_preflight.mjs
+index 1c0cfcb7..4c2b8e7b 100644
+--- a/web/test_install_stock_model_preflight.mjs
++++ b/web/test_install_stock_model_preflight.mjs
+@@ -2,6 +2,7 @@
+ // Real Git-source stock-model aliases and stale-selection negatives (mock UI only).
+ // Run: node web/test_install_stock_model_preflight.mjs
+ import assert from "node:assert/strict";
++import { packageSplitBank } from "./fm1pkg.js";
+ import { readFileSync } from "node:fs";
+ import { Script, createContext } from "node:vm";
+ const html = readFileSync(new URL("./x0x_installer.html", import.meta.url), "utf8");
+@@ -94,7 +95,7 @@ const prewriteCases = [
+ let prewritePass = 0;
+ for (const [label, model, accepted, expected, familyOK] of prewriteCases) {
+   let writes=0, closed=0, asked=0, code=null;
+-  const ctx = createContext({readSlotLayout:async()=>({slots:[]})});
++  const ctx = createContext({packageSplitBank, readSlotLayout:async()=>({slots:[]})});
+   new Script(helperBody+"\nglobalThis.perform=installKeepingSlots;").runInContext(ctx);
+   const dev = model ? {id:{model,text:model},link:{close(){closed++;}}} : null;
+   const up = {find:async()=>dev,install:async()=>{writes++;return "simulated";}};
+diff --git a/web/test_split_bank_prewrite.mjs b/web/test_split_bank_prewrite.mjs
+new file mode 100644
+index 00000000..903e00c7
+--- /dev/null
++++ b/web/test_split_bank_prewrite.mjs
+@@ -0,0 +1,59 @@
++// SPDX-License-Identifier: GPL-3.0-only
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {logicalImage, packageSplitBank, SPLIT_SAMPLE_MAP} from "./fm1pkg.js";
++import {Updater} from "./fm1ota.js";
++
++const paths = process.argv.slice(2);
++assert.equal(paths.length, 2);
++const src = readFileSync(new URL("./x0x_breaks.js", import.meta.url), "utf8");
++const i = src.indexOf("export async function installKeepingSlots(");
++const j = src.indexOf("\n}\n\n// A break pack",i);
++const body = src.slice(i, j + 2).replace(/^export /, "");
++for (const path of paths) {
++  const image = logicalImage(new Uint8Array(readFileSync(path)));
++  const pack = await packageSplitBank(image);
++  assert.equal(pack.length,85380);
++  const damaged = image.slice();
++  const prefix = Buffer.from(pack.slice(0,69632));
++  const offset = Buffer.from(image).indexOf(prefix);
++  assert.ok(offset>0);
++  damaged[offset+100] ^= 1;
++  await assert.rejects(packageSplitBank(damaged), /Damaged|digest/);
++  await assert.rejects(new Updater(null).resume(image), /verified matching backup/);
++  await assert.rejects(new Updater(null).install(image,"SMK-37 Pro_900"), /verified sample backup/);
++  for (const mode of ["good", "too-big", "not-verified", "changed-after"]) {
++    const state = {saves:0, writes:0, reads:0};
++    const layout = {slots:SPLIT_SAMPLE_MAP.map(([off,size])=>({off,size,nz:1}))};
++    const snapshot = {layout,images:[new Uint8Array(mode==="too-big"?65537:60237),new Uint8Array(50061),null]};
++    const deps = {
++      packageSplitBank, SPLIT_SAMPLE_MAP,
++      readSlotLayout: async()=>layout,
++      flashMap: ()=>layout.slots,
++      packageSlotMap: ()=>layout.slots,
++      atRisk: ()=>[],
++      backupSlots: async()=>{
++        state.reads++;
++        if (mode==="changed-after" && state.reads===2) return {...snapshot,images:[Uint8Array.of(2), ...snapshot.images.slice(1)]};
++        return snapshot;
++      },
++      makeArchive:()=>Uint8Array.of(1), readArchive:()=>true,
++      archiveStamp:()=>({created:"test",name:"test.x0xslots"}),
++    };
++    const install = new Function(...Object.keys(deps),body+"\nreturn installKeepingSlots;")(...Object.values(deps));
++    const dev = {name:"test",id:{model:"SMK-37 Pro",text:"SMK-37 Pro_900"},link:{close(){}}};
++    const up = {find:async()=>dev,install:async(_i,_p,_s,{beforeUpgrade})=>{
++      assert.equal(await beforeUpgrade(dev), true);
++      state.writes++; return "ok";
++    }};
++    const go = install(up,image,dev.id.text,"smk",{save:async()=>{state.saves++;return mode==="not-verified"?undefined:true;}});
++    if (mode==="good") {
++      assert.deepEqual(await go,{product:"ok",move:null});
++      assert.deepEqual(state,{saves:1,writes:1,reads:2});
++    } else {
++      await assert.rejects(go,/preserved in place|not confirmed|changed after backup/);
++      assert.equal(state.writes,0);
++    }
++  }
++}
++console.log("PASS both packages: exact split bank, corrupt payload refusal, no resume/bypass, preserved verified backups only");
+diff --git a/web/x0x_breaks.js b/web/x0x_breaks.js
+index 1002ee4f..684870df 100644
+--- a/web/x0x_breaks.js
++++ b/web/x0x_breaks.js
+@@ -1,4 +1,5 @@
+ import { watchDeviceSession } from "./device_session.js";
++import { packageSplitBank, SPLIT_SAMPLE_MAP } from "./fm1pkg.js";
+ // SPDX-License-Identifier: GPL-3.0-only
+ // X0X break loops in the browser: tools/upload_breaks.py and its helpers (tools/sampleio.py,
+ // Felucca's encoder; tools/import_breaks.py's bar guess) as plain functions, so the page
+@@ -738,13 +739,14 @@ export function archiveStamp(t = new Date()) {
+ export async function installKeepingSlots(up, image, product, board, hooks) {
+   const h = Object.assign({ step() {}, say() {}, save() {}, progress() {}, sameKeyboard: () => true }, hooks);
+   const fail = (code, msg, detail = "") => Object.assign(new Error(msg), { code, detail });
++  const split = await packageSplitBank(image);
+   let move = null, checkedLayout = null, checkedSnapshot = null;
+   const dev = await up.find((id) => !/^ota-/i.test(id.model));
+   const session = dev && up.access && dev.link.input && dev.link.output
+     ? watchDeviceSession(up.access, dev.link.input, dev.link.output, () => {}) : null;
+   try {
+   // Require a freshly detected device and an informed physical-model decision for published DEV.
+-  if (!dev && h.confirmModel) throw fail("notfound", "Verify the keyboard model before DEV installation.");
++  if (!dev && (h.confirmModel || split)) throw fail("notfound", "Verify the keyboard model before DEV installation.");
+   if (dev) {
+     try {
+       if (!h.sameKeyboard(dev.id.model, product.split("_")[0])) throw fail("model", "Device family mismatch.");
+@@ -757,20 +759,26 @@ export async function installKeepingSlots(up, image, product, board, hooks) {
+         // unclassified firmware must NEVER bypass the prewrite backup gate.
+         const knownStockNoReply = dev.id && dev.id.text === "SMK-37 Pro_016" &&
+           e && e.message === "The keyboard did not answer (slot command 15).";
+-        if (!knownStockNoReply)
++        if (!knownStockNoReply || split)
+           throw fail("slotlayout", "Cannot verify the current sample layout before install: " + (e && e.message || e));
+       }
+       checkedLayout = layout;
+-      if (layout && layout.slots.some((sl) => sl.nz)) {
++      if (layout && (split || layout.slots.some((sl) => sl.nz))) {
+         const oldMap = flashMap(layout, board), newMap = packageSlotMap(image, board);
+         const risk = atRisk(layout, oldMap, newMap);
+-        if (risk.length) {
++        if (risk.length || split) {
+           h.say("slotsave", risk.map((k) => k + 1).join(", "));
+           let saved;
+           try {
+             saved = await backupSlots(dev.link, (k, d, n) => h.progress((k + d / n) / layout.count));
+           } catch (e) { throw fail("slotbackup", e.message); }
+           checkedSnapshot = saved;
++          if (split) {
++            const savedMap = flashMap(saved.layout, board);
++            if (savedMap.length !== 3 || saved.images.length !== 3 ||
++                SPLIT_SAMPLE_MAP.some(([off, cap], k) => savedMap[k].off !== off || (saved.images[k]?.length || 0) > cap))
++              throw fail("slotbackup", "An existing sample slot cannot be preserved in place. Nothing was installed.");
++          }
+           const st = archiveStamp(), file = makeArchive(saved.layout, saved.images, st.created);
+           readArchive(file);                                  // what was saved reads back
+           // Do not start destructive OTA while an asynchronous backup export is
+@@ -779,14 +787,14 @@ export async function installKeepingSlots(up, image, product, board, hooks) {
+           // the browser's current download-click fallback is NOT durability proof.
+           try {
+             const savedOut = await h.save(file, st.name);
+-            if (savedOut === false) throw new Error("Backup export was not confirmed.");
++            if (split ? savedOut !== true : savedOut === false) throw new Error("Backup export was not confirmed.");
+           } catch (e) {
+             throw fail("slotbackup", "Backup export failed: " + (e && e.message || e), st.name);
+           }
+           // SMP_INFO can change while the backup is read. Use the exact verified
+           // snapshot for preservation, just as the Python SlotMove.backup does.
+           const savedMap = flashMap(saved.layout, board);
+-          move = { risk: atRisk(saved.layout, savedMap, newMap), oldMap: savedMap, newMap,
++          if (!split) move = { risk: atRisk(saved.layout, savedMap, newMap), oldMap: savedMap, newMap,
+             layout: saved.layout, images: saved.images, name: st.name, todo: [], skipped: [] };
+         }
+       }
+@@ -816,6 +824,7 @@ export async function installKeepingSlots(up, image, product, board, hooks) {
+       throw fail("selectionstale", "Firmware selection changed before writing; nothing was installed.");
+     session?.assert();
+     session?.close(); // The intentional OTA transition starts only after this guard.
++    return split ? Boolean(checkedSnapshot) : undefined;
+   } });
+   if (!move || !move.newMap.length) return { product: ran, move };
+   h.say("slotback");

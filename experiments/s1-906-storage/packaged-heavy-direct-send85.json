@@ -1,0 +1,282 @@
+{
+  "elite": {
+    "duration_ms": 24000,
+    "inputs": {
+      "model": "elite",
+      "package_sha256": "316fb1195caff2647e3c437b95ae14105e30a04edb491fb2f9a33b828691ae8d",
+      "emulator_package_sha256": "ba4aeb7e2f48605053523e74c8c9ef2c5c229463291a899544a4bd2cbf2becdb",
+      "controller_template_sha256": "95b3195f4767ef5df33b365197b01203873e5eec3d7fa497c73e5e509484a4a6",
+      "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "elf_sha256": "4a23ba496a388461ccdb889f619bed740efc8176608cd7ddf322ded79ccafaa7",
+      "fdata_sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43",
+      "mixer_delay_909": 85,
+      "preset_a": 518,
+      "preset_b": 0,
+      "arp_a": true,
+      "s1_owner": "a",
+      "project_sha256": "08075e2798f87b3daa48e9c7a527239961f46f1a0964989e64f7199f543516f8",
+      "sample_frames": 88200,
+      "sample_rate": 44100,
+      "sample_sha256": "2168966f2a74152e7cc8342c2159eb17f05bef420ea4cfde7e357cbb905a7484",
+      "seed_sha256": "9cd18f26ebd9136bd321f2b10b3b4d1ebaa404d012234ec700e200064fd7230b"
+    },
+    "emulator_sha256": "0e84e939b908bf46d2437e0d8903117e26f8e89fbf4fa3c03711b61a200d033d",
+    "strict_clock_mhz": 360,
+    "target_peak_us": 10809,
+    "dma_witness": true,
+    "diagnostic_full_tail": false,
+    "results": [
+      {
+        "bass_kinds": [
+          2,
+          0
+        ],
+        "runtime_status": [
+          1,
+          1
+        ],
+        "peak_meter_909_808_A_B_BREAK": [
+          28672,
+          17989,
+          28672,
+          8658,
+          28672
+        ],
+        "triggered_rows_909_808": [
+          11,
+          11
+        ],
+        "max_drum_hit_age_ms": 705,
+        "last_playhead_steps": [
+          14,
+          6,
+          14,
+          7,
+          14
+        ],
+        "user_zones": [
+          0,
+          1,
+          0
+        ],
+        "loop_count": 1,
+        "first_catalog_slot_zone": [
+          1,
+          0
+        ],
+        "sample_rate": 44100,
+        "stereo_frames": 1028096,
+        "first_half_second_nonzero_words": 0,
+        "last_half_second_nonzero_words": 44038,
+        "peak_pcm16": 13134,
+        "pcm_sha256": "15e7328cb1ebcc25fdab5f636520471ae854a8b6d6e5d6dc570a721e7fad4555",
+        "observed_halves": 2007,
+        "peak_callback_us": 10042,
+        "raw_late": 0,
+        "audio_xruns": 0,
+        "mixer_delay_code_active": false,
+        "mixer_delay_909_send": 0.6692913174629211,
+        "mixer_delay_history_bytes": 158400,
+        "mixer_delay_verified": true,
+        "physical_dac_halves": 2008,
+        "nonzero_same_bank_repeats": 0,
+        "dma_refill_verified": true,
+        "dma_traced_halves": 2008,
+        "dma_scored_halves": 2006,
+        "dma_incomplete_refills": 0,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 0,
+        "dma_failed_edge_count": 0,
+        "dma_first_failed_edge": null,
+        "dma_trace_sha256": "f2001689a728c89368a567f41d7c0fae787dbfb1d6aac4cc68a24aad39ee38c7",
+        "guard_activations": 0,
+        "drum808_quiet": 3.199999991920777e-05,
+        "tail_evidence": "runtime",
+        "full_drum_tails": true,
+        "live_arp_held": 6,
+        "live_arp_has_fired": true,
+        "live_arp_active_notes": 6,
+        "actuated_live_arp": true,
+        "offset_ms": 0,
+        "physical_events": 922,
+        "synthone_pack_program": 517,
+        "arp_on": 1,
+        "room_on": 1.0,
+        "room_mix": 0.5,
+        "delay_on": 1.0,
+        "delay_mix": 0.36250001192092896,
+        "delay_pool_bytes": 2152,
+        "held_synthone_roots": [
+          47,
+          51,
+          58,
+          61,
+          64
+        ],
+        "seed_intact": true,
+        "scene_sha256": "d08718b1521119b252b5cca0c5e1db6981ea25a5a0b31b6ead60dceccb3f6271",
+        "load_verified": true,
+        "timing_pass": true,
+        "pass": true
+      }
+    ],
+    "clock_coverage": {
+      "dma_refill_verified": true,
+      "dma_traced_halves": 2008,
+      "dma_scored_halves": 2006,
+      "dma_incomplete_refills": 0,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 0,
+      "dma_failed_edge_count": 0,
+      "dma_first_failed_edge": null,
+      "dma_period_ticks": 33423360,
+      "first_edge_tick": 2039176189,
+      "last_edge_tick": 69119859709,
+      "shot_overshoot_ticks": 2336,
+      "duration_ms": 24000,
+      "coverage_start_ms": 1000,
+      "loaded_audio_halves": 1551,
+      "loaded_silent_halves": 0
+    }
+  },
+  "pro": {
+    "duration_ms": 24000,
+    "inputs": {
+      "model": "pro",
+      "package_sha256": "ebcdcd10c708a9fb67ebe8f6808128133335de333bdefa461eedfc6c25fe3afa",
+      "emulator_package_sha256": "78ae3bf0cbe0316b08ed40503e95cd940ed5337036cbcf34e38e96a65a3c1e75",
+      "controller_template_sha256": "ce67d560eebd03cb8b9087f7723b1e0b71fb7cca256184cdfdd55a8c27c708b8",
+      "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "elf_sha256": "4dfe1b3e8c45d3933fc972cfca00fcde8e967f4fc99cd14d2c58974c8ad0070c",
+      "fdata_sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43",
+      "mixer_delay_909": 85,
+      "preset_a": 518,
+      "preset_b": 0,
+      "arp_a": true,
+      "s1_owner": "a",
+      "project_sha256": "08075e2798f87b3daa48e9c7a527239961f46f1a0964989e64f7199f543516f8",
+      "sample_frames": 88200,
+      "sample_rate": 44100,
+      "sample_sha256": "2168966f2a74152e7cc8342c2159eb17f05bef420ea4cfde7e357cbb905a7484",
+      "seed_sha256": "23d594cf4a02bd529869732e5036f631d97a612329192a92bf6fc36dfa142f5a"
+    },
+    "emulator_sha256": "0e84e939b908bf46d2437e0d8903117e26f8e89fbf4fa3c03711b61a200d033d",
+    "strict_clock_mhz": 360,
+    "target_peak_us": 10809,
+    "dma_witness": true,
+    "diagnostic_full_tail": false,
+    "results": [
+      {
+        "bass_kinds": [
+          2,
+          0
+        ],
+        "runtime_status": [
+          1,
+          1
+        ],
+        "peak_meter_909_808_A_B_BREAK": [
+          32767,
+          25068,
+          32767,
+          6839,
+          28672
+        ],
+        "triggered_rows_909_808": [
+          11,
+          11
+        ],
+        "max_drum_hit_age_ms": 705,
+        "last_playhead_steps": [
+          14,
+          14,
+          14,
+          21,
+          14
+        ],
+        "user_zones": [
+          0,
+          1,
+          0
+        ],
+        "loop_count": 1,
+        "first_catalog_slot_zone": [
+          1,
+          0
+        ],
+        "sample_rate": 44100,
+        "stereo_frames": 1028096,
+        "first_half_second_nonzero_words": 0,
+        "last_half_second_nonzero_words": 44090,
+        "peak_pcm16": 13165,
+        "pcm_sha256": "73c54c173102b93eaf4cf76f8e8331814632c46d3209f0fa66d1b4f267fbbefc",
+        "observed_halves": 2007,
+        "peak_callback_us": 9978,
+        "raw_late": 0,
+        "audio_xruns": 0,
+        "mixer_delay_code_active": false,
+        "mixer_delay_909_send": 0.6692913174629211,
+        "mixer_delay_history_bytes": 158400,
+        "mixer_delay_verified": true,
+        "physical_dac_halves": 2008,
+        "nonzero_same_bank_repeats": 0,
+        "dma_refill_verified": true,
+        "dma_traced_halves": 2008,
+        "dma_scored_halves": 2006,
+        "dma_incomplete_refills": 0,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 0,
+        "dma_failed_edge_count": 0,
+        "dma_first_failed_edge": null,
+        "dma_trace_sha256": "e40500838273de7c91e669c0bcaf355c1d6390578b80b61b9d3437ca505e4902",
+        "guard_activations": 0,
+        "drum808_quiet": 3.199999991920777e-05,
+        "tail_evidence": "runtime",
+        "full_drum_tails": true,
+        "live_arp_held": 6,
+        "live_arp_has_fired": true,
+        "live_arp_active_notes": 6,
+        "actuated_live_arp": true,
+        "offset_ms": 0,
+        "physical_events": 922,
+        "synthone_pack_program": 517,
+        "arp_on": 1,
+        "room_on": 1.0,
+        "room_mix": 0.5,
+        "delay_on": 1.0,
+        "delay_mix": 0.36250001192092896,
+        "delay_pool_bytes": 2152,
+        "held_synthone_roots": [
+          47,
+          51,
+          58,
+          61,
+          64
+        ],
+        "seed_intact": true,
+        "scene_sha256": "d08718b1521119b252b5cca0c5e1db6981ea25a5a0b31b6ead60dceccb3f6271",
+        "load_verified": true,
+        "timing_pass": true,
+        "pass": true
+      }
+    ],
+    "clock_coverage": {
+      "dma_refill_verified": true,
+      "dma_traced_halves": 2008,
+      "dma_scored_halves": 2006,
+      "dma_incomplete_refills": 0,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 0,
+      "dma_failed_edge_count": 0,
+      "dma_first_failed_edge": null,
+      "dma_period_ticks": 33423360,
+      "first_edge_tick": 2039173310,
+      "last_edge_tick": 69119856830,
+      "shot_overshoot_ticks": 26,
+      "duration_ms": 24000,
+      "coverage_start_ms": 1000,
+      "loaded_audio_halves": 1551,
+      "loaded_silent_halves": 0
+    }
+  }
+}
