@@ -1,0 +1,66 @@
+diff --git a/firmware/loader/ldr_core.c b/firmware/loader/ldr_core.c
+--- a/firmware/loader/ldr_core.c
++++ b/firmware/loader/ldr_core.c
+@@ -307,8 +307,17 @@
+         return rc;
+     /* 4. finish: the host confirms, the record goes, the SPL boots the app */
+     for (i = 0; i < 4u; i++)
+-        if (!ota_read(0xF0000000u, sec, 8))
++        if (!ota_read(0xF0000000u, sec, 8)
++#if DNBOX_INSTALL_S1_906
++            && ota_memeq(sec, (const uint8_t *)"success", 8)
++#endif
++        )
+             break;
++#if DNBOX_INSTALL_S1_906
++    /* Without the host's acknowledgement, keep the record. A retry will
++     * compare the already-verified sectors and skip their erase/program. */
++    if (i == 4u) return -21;
++#endif
+     ldr_record_clear();
+     for (s = LDR_REC_HI; s > LDR_REC_LO; s -= 0x1000u) {   /* flash records: 4K boundary - 256 */
+         uint8_t r[80];
+diff --git a/tests/ldr_test.c b/tests/ldr_test.c
+--- a/tests/ldr_test.c
++++ b/tests/ldr_test.c
+@@ -31,7 +31,7 @@
+ static uint8_t nor[0x100000], *logical;
+ static size_t logical_len;
+ #if DNBOX_INSTALL_S1_906
+-static uint32_t tear_at;
++static uint32_t tear_at, finish_fault;
+ #define SPLIT_WRITE(off,n) (((off)>=0xD2000u && (off)+(n)<=0xD6000u) || \
+                             ((off)>=0xE3000u && (off)+(n)<=0xF4000u))
+ #else
+@@ -79,6 +79,10 @@
+         f0_asked += addr == 0xF0000000u;
+         memset(m + 14, 0, len);
+         memcpy(m + 14, "success", 8);
++#if DNBOX_INSTALL_S1_906
++        if (addr == 0xF0000000u && finish_fault == 1) return 0; /* unplugged */
++        if (addr == 0xF0000000u && finish_fault == 2) m[14] ^= 1;
++#endif
+     } else {
+         if (addr + len > logical_len) { printf("read past the package %#x\n", addr); exit(1); }
+         memcpy(m + 14, logical + addr, len);
+@@ -291,7 +295,19 @@
+         assert(!memcmp(nor+0xD2000u, logical + to, tlen));
+         sample_ok();
+     }
+-    puts("PASS: 21 interrupted-sector resumes; unchanged five BREAKs, recovery shadows and protected regions; corrupt, missing and oversized inputs refused before writes");
++    for (unsigned fault = 1; fault <= 2; fault++) {
++        memcpy(nor, baseline, sizeof nor);
++        reset_counters();
++        finish_fault = fault;
++        assert(ldr_session() != 0 && f0_asked && !record_cleared);
++        assert(!memcmp(nor + T_REC, baseline + T_REC, 112));
++        sample_ok();
++        finish_fault = 0;
++        reset_counters();
++        assert(ldr_session() == 0 && f0_asked && record_cleared && erases == 1);
++        sample_ok();
++    }
++    puts("PASS: 21 interrupted-sector and 2 final-handshake resumes; unchanged five BREAKs, recovery shadows and protected regions; corrupt, missing and oversized inputs refused before writes");
+     return 0;
+ }
+ #else
