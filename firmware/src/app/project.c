@@ -675,7 +675,7 @@ static int project_validate_for(const project_t *p)
         (uint32_t)s->bpm_x10 - 200u > 2550u || s->accent_q7 > 127 ||
         (s->clk_out | s->notes_out | s->keysound | s->autosave_off | s->out_loud | s->usb_full) > 1 ||
         (s->bt & 0xC0u) || !(s->bt & PROJ_BT_CLK_IN) || PROJ_CLK_SRC(s->bt) > SEQ_CLK_EXT ||
-        s->ck_ch < 2)
+        !s->ck_ch)
         return -1;
     for (i = 0; i < 12; i++)
         if ((&s->ck_ch)[i] > CK_MAX[i])
