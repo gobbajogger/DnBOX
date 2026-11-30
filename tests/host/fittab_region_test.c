@@ -120,6 +120,26 @@ int main(void)
         ext[k] ^= 1;
     }
 
+    /* Compact in-app readback validates the legacy identity and the relocated names. */
+    memcpy(bad, region, FITTAB_HDR);
+    ext = bad + FITTAB_HDR;
+    const uint32_t table_len = 0x570u + 2485u;
+    for (k = 0; k < table_len; ++k) ext[16 + k] = (uint8_t)(k * 171u + 13u);
+    ext_crc = x0x_crc32(ext + 16, table_len);
+    put32(ext, FITTAB_RODATA_MAGIC);
+    put32(ext + 4, table_len);
+    put32(ext + 8, ext_crc);
+    put32(ext + 12, ext_crc);
+    assert(fittab_in_app_valid(bad, sizeof bad, crc, table_len, ext_crc));
+    assert(!fittab_in_app_valid(bad, sizeof bad, crc ^ 1u, table_len, ext_crc));
+    assert(!fittab_in_app_valid(bad, sizeof bad, crc, table_len, ext_crc ^ 1u));
+    assert(!fittab_in_app_valid(bad, FITTAB_HDR * 2 + table_len - 1, crc, table_len, ext_crc));
+    for (k = 0; k < FITTAB_HDR * 2 + table_len; ++k) {
+        bad[k] ^= 1;
+        assert(!fittab_in_app_valid(bad, sizeof bad, crc, table_len, ext_crc));
+        bad[k] ^= 1;
+    }
+
     puts("FITTAB region: 0xFE000-0xFEFFF, loader one sector only, key_mac 0xFF000 refused, "
          "header check returns absent PASS");
     return 0;

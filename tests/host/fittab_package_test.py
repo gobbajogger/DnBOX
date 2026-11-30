@@ -15,6 +15,7 @@ import tempfile
 import unittest
 import zlib
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -24,6 +25,7 @@ import fm1pkg_make  # noqa: E402
 
 HDR = ROOT / "firmware/hal/fm1_flash_map.h"
 BLOB = ROOT / "firmware/src/app/fittab_blob.bin"
+IN_APP = {"X0X_FITTAB_RODATA": "1", "X0X_FITTAB_IN_APP": "1"}
 
 
 def region(blob=None):
@@ -88,6 +90,37 @@ class Image(unittest.TestCase):
         logical = fm1_install.logical_image(package)
         self.assertIsNone(fm1_install.package_damage(logical))
         self.assertEqual(fm1_install.package_fittab(logical), image)
+
+    def test_in_app_keeps_legacy_identity_and_preset_data(self):
+        stock = build.fittab_image()
+        codes = build.fittab_rodata()
+        original_miami = codes[-480:]
+        with patch.dict(build.os.environ, IN_APP), patch.object(build, "BOARD", "smk37"), tempfile.TemporaryDirectory() as d:
+            with patch.object(build, "GEN", Path(d)):
+                packed = build.fittab_rodata(generate_headers=True)
+            image = build.fittab_image(packed)
+            self.assertEqual(image[:16], stock[:16])
+            self.assertEqual(image[16:20], b"FTR1")
+            self.assertEqual(image[0x20:0x22], b"\0\0")  # first Miami name offset
+            self.assertIn(b"Bite Bass\0", image[0x20:0x590])
+            self.assertEqual(image[0xD65:0xF45], original_miami)
+            self.assertEqual(build.fittab_problems(image, packed), [])
+            for offset in (0, 16, 0x20, 0x590, len(image) - 1):
+                corrupt = bytearray(image)
+                corrupt[offset] ^= 1
+                self.assertTrue(build.fittab_problems(corrupt, packed))
+
+    def test_in_app_rejects_real_fitting_values(self):
+        with tempfile.TemporaryDirectory() as d:
+            modified = bytearray(BLOB.read_bytes())
+            modified[42] ^= 1
+            path = Path(d) / "fittab.bin"
+            path.write_bytes(modified)
+            with patch.object(build, "FITTAB_BLOB", path):
+                self.assertEqual(build.fittab_image()[:16 + len(modified)], region(modified)[:16 + len(modified)])
+                with patch.dict(build.os.environ, IN_APP), patch.object(build, "BOARD", "smk37"), \
+                        self.assertRaisesRegex(SystemExit, "placeholder"):
+                    build.fittab_image(build.fittab_rodata())
 
 
 class Package(unittest.TestCase):
