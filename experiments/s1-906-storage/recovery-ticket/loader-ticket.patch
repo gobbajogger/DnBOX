@@ -1,0 +1,113 @@
+diff --git a/firmware/loader/loader.c b/firmware/loader/loader.c
+--- a/firmware/loader/loader.c
++++ b/firmware/loader/loader.c
+@@ -67,6 +67,20 @@
+ static int ota_fread(uint32_t off, void *p, uint32_t n) { return fl_read_ram(off, p, n); }
+ static void ota_show(uint32_t step, int32_t code) { (void)step; (void)code; }
+ static void ota_commit(const uint8_t *parm) { (void)parm; }
++#if DNBOX_INSTALL_S1_906
++/* Fixed-length data, not executable instructions. The packer proves that a
++ * per-install replacement affects no other decoded bytes. */
++__attribute__((used, section(".dnbox_recovery_ticket"), aligned(4)))
++const uint8_t dnbox_recovery_ticket[32] = {
++    0x1b, 0x62, 0xa1, 0x9f, 0xbe, 0x17, 0x92, 0x16,
++    0x6e, 0x27, 0x7a, 0x50, 0xa7, 0x7c, 0x91, 0x69,
++    0xf8, 0x3e, 0xfc, 0x26, 0x52, 0xad, 0x49, 0x58,
++    0xb3, 0x7c, 0x17, 0x42, 0xc7, 0x29, 0xdd, 0xea,
++};
++/* The linker symbol keeps template contents out of optimizer analysis. */
++extern const uint8_t staged_ticket[32];
++#define OTA_RECOVERY_TICKET staged_ticket
++#endif
+ #include "../src/ota.c"
+ 
+ /* ---- ldr_core.c hooks: interrupts are off for the whole loader ---- */
+diff --git a/firmware/loader/loader.ld b/firmware/loader/loader.ld
+--- a/firmware/loader/loader.ld
++++ b/firmware/loader/loader.ld
+@@ -12,7 +12,8 @@
+ {
+     .text : {
+         KEEP(*(.text.crt0)) *(.text*) *(.ram_text*) *(.rodata*) *(.data*) *(.sdata*)
+-        . = ALIGN(4); _image_end = .;
++        . = ALIGN(4); staged_ticket = .;
++        KEEP(*(.dnbox_recovery_ticket)) _image_end = .;
+     } > LDR
+     .bss (NOLOAD) : { _bss_start = .; *(.bss*) *(.sbss*) *(COMMON) . = ALIGN(4); _bss_end = .; } > LDR
+     _stack_top = 0x01C70000;
+diff --git a/firmware/src/ota.c b/firmware/src/ota.c
+--- a/firmware/src/ota.c
++++ b/firmware/src/ota.c
+@@ -188,6 +188,10 @@
+     d = ota_take();
+     if (d == 7u && ota_dec[2] == 0x11)
+         ota_reply_identity();
++#ifdef OTA_RECOVERY_TICKET
++    if (d == 7u && ota_dec[2] == 0x12)
++        ota_send_msg(0x12, OTA_RECOVERY_TICKET, 32);
++#endif
+ }
+ 
+ /* one read request (3 tries x 5 s); data -> dst */
+diff --git a/tests/ldr_test.c b/tests/ldr_test.c
+--- a/tests/ldr_test.c
++++ b/tests/ldr_test.c
+@@ -32,6 +32,10 @@
+ static size_t logical_len;
+ #if DNBOX_INSTALL_S1_906
+ static uint32_t tear_at, finish_fault;
++static uint8_t recovery_ticket[32];
++static uint8_t ticket_reply[32];
++static uint32_t ticket_replies;
++#define OTA_RECOVERY_TICKET recovery_ticket
+ #define SPLIT_WRITE(off,n) (((off)>=0xD2000u && (off)+(n)<=0xD6000u) || \
+                             ((off)>=0xE3000u && (off)+(n)<=0xF4000u))
+ #else
+@@ -68,6 +72,14 @@
+     uint32_t addr, len, i, s = 0;
+     unpack7h(p + 1, n - 2, u);
+     if (u[2] == 0x11) return 0;
++#if DNBOX_INSTALL_S1_906
++    if (u[2] == 0x12) {
++        if (u[3] != sizeof ticket_reply || n < 45) return -1;
++        memcpy(ticket_reply, u + 6, sizeof ticket_reply);
++        ticket_replies++;
++        return 0;
++    }
++#endif
+     addr = u[7] | u[8] << 8 | u[9] << 16 | (uint32_t)u[10] << 24;
+     len = u[11] | u[12] << 8 | u[13] << 16;
+     requests++;
+@@ -265,6 +277,17 @@
+     sample_from_file(argv[4],0xD6000u,50061u);
+     put_record_at(T_REC);
+     memcpy(baseline, nor, sizeof nor);
++    {
++        const uint8_t query[] = {0, 0x59, 0x12, 0, 0, 0, 0xff};
++        for (unsigned i = 0; i < sizeof recovery_ticket; ++i) recovery_ticket[i] = (uint8_t)i;
++        for (unsigned twice = 0; twice < 2u; ++twice) { /* before/after a new browser link */
++            rx_len = pack7(query, sizeof query, rx);
++            rx_full = 1;
++            ota_service();
++        }
++        assert(ticket_replies == 2 && !memcmp(ticket_reply, recovery_ticket, sizeof recovery_ticket));
++        assert(!erases && !record_cleared && !memcmp(nor, baseline, sizeof nor));
++    }
+     logical[to+31] ^= 1;
+     assert(ldr_session() == -19 && !erases && !memcmp(nor, baseline, sizeof nor));
+     logical[to+31] ^= 1;
+diff --git a/tests/ota_test.c b/tests/ota_test.c
+--- a/tests/ota_test.c
++++ b/tests/ota_test.c
+@@ -206,7 +206,10 @@
+         uint32_t k, zero = 1;
+         for (k = 8u + sizeof T_PARM_ID - 1u; k < 0x28u; k++)
+             zero &= p[k] == 0;
+-        bad += check("staged body == the package's loader", !memcmp(nor + T_AREA + 0x20u, logical + ota_body_off(), 64));
++        uint32_t body = ota_body_off(), length = body < logical_len ? ota_rd32(logical + body - 24u) : 0;
++        bad += check("entire staged body == the package's loader",
++                     body >= 32u && length && length <= 0x4e00u && body + length <= logical_len &&
++                     !memcmp(nor + T_AREA + 0x20u, logical + body, length));
+         bad += check("LOADER.BIN head CRC",
+                      (h[0] | h[1] << 8) == ota_crc16(h + 2, 30, 0) && !memcmp(h + 16, "LOADER.BIN", 10));
+         bad += check("record at the area end - 256 == RAM record", !memcmp(nor + T_AREA_HI - 0x100u, p, 112));

@@ -1,0 +1,6 @@
+# Split-bank transaction receipt prototype
+- Use a random 32-byte local transaction identifier, not the name of a MIDI port.
+- Browser persists the verified backup hash, canonical approved package SHA-256, exact product, and ticket before generation of any write-triggering MIDI packet.
+- The first running-app stage transports an exact-length OTA wrapper with only the checked non-executable marker and CRCs changed. The SPL stages and executes it normally; the split loader reports the embedded ticket without writing. No extra flash journal or shader, and no application memory cost.
+- Before sending an upgrade request on the returned link, match all values against the saved receipt and fail closed if multiple MIDI pairs report matching tickets. Do not use the family alias, UI labels, or the presence of any saved .x0xslots alone as proof. Never treat a stale status reply as proof for another link; drain queue, bind checks and writes to the live Link and guard against lost transport.
+- Explicitly verify stock/starting-app stage, UFW packaged CRCs, SPL boot, wrong controller/backup/package, finish, and interrupted link before beginning or resuming any destructive phase. Capability is not the same as proof; no browser resume should ship until all phases tested.
