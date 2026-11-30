@@ -1,0 +1,3 @@
+# Browser prototype pieces
+
+Apply the transport and query patches after `browser-installer.patch` and `browser-model-bind.patch`. These helpers are not wired into the installer. The transport is byte-identical to the Python golden outputs on both packages. The query issues no write and fails on dead links or corrupt frames. The storage adapter round-trips structured receipts across newly created store handles and fails on missing/corrupt storage or quota exhaustion. The storage adapter test is a mock, not a real page-reload run. Never lift the split resume refusal without end-to-end flow verification. See TESTS-NEXT.md.

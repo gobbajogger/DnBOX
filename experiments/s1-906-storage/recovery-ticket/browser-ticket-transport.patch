@@ -1,0 +1,118 @@
+diff --git a/web/fm1pkg.js b/web/fm1pkg.js
+--- a/web/fm1pkg.js
++++ b/web/fm1pkg.js
+@@ -344,3 +344,88 @@
+     placeBreakPack(area.subarray(0x120, 0x120 + codeMax), pack);
+   });
+ }
++
++// Experimental: produce the temporary loader-stage transport, not a new
++// approved package. Callers must approve and retain the canonical input.
++const RECOVERY_TEMPLATE = Uint8Array.of(
++  0x1b,0x62,0xa1,0x9f,0xbe,0x17,0x92,0x16,0x6e,0x27,0x7a,0x50,0xa7,0x7c,0x91,0x69,
++  0xf8,0x3e,0xfc,0x26,0x52,0xad,0x49,0x58,0xb3,0x7c,0x17,0x42,0xc7,0x29,0xdd,0xea);
++const ticketEqual = (a,b) => a.length === b.length && a.every((v,i)=>v===b[i]);
++
++function decodeRecoveryLoader(ota) {
++  const n = pkU32(ota,36);
++  if (ota.length < 73 || ota.length > 0x4e20 || n < 1 || n > 0x14000 ||
++      pkU32(ota,4) !== 32 || pkU32(ota,8) !== ota.length-32 ||
++      pkU32(ota,40) !== 0x01c0a800 || ota[12] !== 0x41) throw new Error("Bad loader dimensions");
++  let at=64, used=0;
++  const out=new Uint8Array(n);
++  while (at<ota.length) {
++    if (at+8>ota.length) throw new Error("Truncated loader block");
++    const c=pkU32(ota,at), d=pkU32(ota,at+4);
++    at+=8;
++    const end=at+c, limit=used+d, start=used;
++    if (c<1 || c>4096 || d<1 || d>4096 || end>ota.length || limit>n ||
++        (end<ota.length && d!==4096)) throw new Error("Bad loader block dimensions");
++    const length = (v) => {
++      if (v!==15) return v;
++      for (;;) {
++        if (at>=end) throw new Error("Truncated loader block count");
++        const add=ota[at++]; v+=add;
++        if (add!==255) return v;
++      }
++    };
++    while (at<end) {
++      const tok=ota[at++], lit=length(tok>>>4);
++      if (at+lit>end || used+lit>limit) throw new Error("Bad loader literal run");
++      out.set(ota.subarray(at,at+lit),used); at+=lit; used+=lit;
++      if (at===end) break;
++      if (at+2>end) throw new Error("Bad loader match");
++      const off=pkU16(ota,at); at+=2;
++      const m=length(tok&15)+4;
++      if (!off || off>used-start || used+m>limit) throw new Error("Bad loader match range");
++      for (let k=0;k<m;k++,used++) out[used]=out[used-off];
++    }
++    if (used!==limit) throw new Error("Bad decoded loader block length");
++  }
++  if (used!==n) throw new Error("Bad decoded loader length");
++  return out;
++}
++
++export function recoveryTicketTransport(logical,ticket) {
++  if (!(ticket instanceof Uint8Array) || ticket.length!==32 || !ticket.some(Boolean) ||
++      ticketEqual(ticket,RECOVERY_TEMPLATE)) throw new Error("Invalid recovery ticket");
++  const image=logical.slice(), h=image.slice(0,64);
++  pkEnc(h,0,64);
++  const count=pkU16(h,8);
++  if (h.length!==64 || count<2 || count>11 || pkU32(h,4)!==image.length ||
++      pkU16(h,0)!==pkCrc16(h,2)) throw new Error("Bad package header");
++  const table=image.slice(64,64+80*count);
++  if (table.length!==80*count || pkU16(h,2)!==pkCrc16(table)) throw new Error("Bad package table");
++  let otaEntry=null, end=64+table.length;
++  for (let p=0;p<table.length;p+=80) {
++    const e=table.slice(p,p+80); pkEnc(e,0,80);
++    const start=pkU32(e,8), size=pkU32(e,12);
++    if (start<end || !size || start+size>image.length) throw new Error("Bad package region");
++    end=start+size;
++    if (pkU16(e,0)===100) {
++      if (otaEntry || !pkStarts(e,64,"ota.bin\0")) throw new Error("Invalid loader entry");
++      otaEntry={e,p, start,end};
++    }
++  }
++  if (!otaEntry) throw new Error("Missing loader entry");
++  const {e,p,start,end:stop}=otaEntry, ota=image.subarray(start,stop), original=decodeRecoveryLoader(ota);
++  if (pkCrc16(ota)!==pkU16(e,4) || pkCrc16(ota,2,32)!==pkU16(ota,0) ||
++      pkCrc16(ota,32)!==pkU16(ota,2) || pkCrc16(ota,34,64)!==pkU16(ota,32) ||
++      pkCrc16(original)!==pkU16(ota,34)) throw new Error("Bad loader checksum");
++  if (!ticketEqual(original.subarray(-32),RECOVERY_TEMPLATE) ||
++      !ticketEqual(ota.subarray(-32),RECOVERY_TEMPLATE)) throw new Error("No literal recovery ticket field");
++  ota.set(ticket,ota.length-32);
++  original.set(ticket,original.length-32);
++  if (!ticketEqual(original,decodeRecoveryLoader(ota))) throw new Error("Recovery ticket changes loader code");
++  pkPut16(ota,34,pkCrc16(original)); pkPut16(ota,32,pkCrc16(ota,34,64));
++  pkPut16(ota,2,pkCrc16(ota,32)); pkPut16(ota,0,pkCrc16(ota,2,32));
++  pkPut16(e,4,pkCrc16(ota)); pkEnc(e,0,80); table.set(e,p);
++  pkPut16(h,2,pkCrc16(table)); pkPut16(h,0,pkCrc16(h,2)); pkEnc(h,0,64);
++  image.set(h,0); image.set(table,64);
++  return image;
++}
+diff --git a/web/test_s1_ticket_transport.mjs b/web/test_s1_ticket_transport.mjs
+new file mode 100644
+--- /dev/null
++++ b/web/test_s1_ticket_transport.mjs
+@@ -0,0 +1,21 @@
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import { createHash } from "node:crypto";
++import { logicalImage, packageSplitBank, recoveryTicketTransport } from "./fm1pkg.js";
++
++const paths = process.argv.slice(2);
++assert.equal(paths.length,3);
++for (const [i, model] of ["elite","pro"].entries()) {
++  const raw = new Uint8Array(readFileSync(paths[i]));
++  const base = logicalImage(raw);
++  const expected = logicalImage(new Uint8Array(readFileSync(paths[2]+"/"+model+"-ticket.fwsc")));
++  const ticket = Uint8Array.from(createHash("sha256").update("offline fixture "+model+" 3").digest());
++  assert.deepEqual(recoveryTicketTransport(base,ticket),expected);
++  assert.deepEqual(await packageSplitBank(expected),await packageSplitBank(base));
++  assert.deepEqual(base,logicalImage(raw));
++  assert.throws(()=>recoveryTicketTransport(expected,ticket),/literal/);
++  assert.throws(()=>recoveryTicketTransport(base,new Uint8Array(32)),/ticket/);
++  const corrupt=base.slice(); corrupt[0]^=1;
++  assert.throws(()=>recoveryTicketTransport(corrupt,ticket),/header/);
++}
++console.log("PASS: both native packages produce byte-identical browser/Python recovery transports");

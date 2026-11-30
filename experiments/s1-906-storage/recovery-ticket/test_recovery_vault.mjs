@@ -1,0 +1,22 @@
+import assert from "node:assert/strict";
+import { makeReceipt, matchReceipt } from "./recovery_receipt.mjs";
+import { persistReceipt, loadReceipt } from "./recovery_vault.mjs";
+
+const p="SMK-37 Elite_900", input=Uint8Array.of(1), bytes=Uint8Array.of(5,6,7);
+const {record,ticket}=await makeReceipt(p,input,bytes);
+const m=new Map();
+const storage={setItem:(k,v)=>m.set(k,v),getItem:(k)=>m.get(k)??null};
+assert.equal(loadReceipt(storage,ticket),null);
+persistReceipt(storage,ticket,record);
+const back=loadReceipt({getItem:storage.getItem},ticket);
+assert.equal(await matchReceipt(back,p,input,ticket),true);
+const other=await makeReceipt(p,input,bytes);
+persistReceipt(storage,other.ticket,other.record);
+assert.equal(m.size,2);
+assert.equal(await matchReceipt(loadReceipt(storage,other.ticket),p,input,ticket),false);
+const key=m.keys().next().value;
+m.set(key,'ignored bad receipt');
+assert.equal(loadReceipt(storage,ticket),null);
+assert.throws(()=>persistReceipt({getItem:()=>null,setItem:()=>{}},ticket,record),/read back/);
+assert.throws(()=>persistReceipt({getItem:()=>null,setItem:()=>{throw new Error("full")}},ticket,record),/full/);
+console.log("PASS: browser-storage receipt round trip, same-model isolation, loss/corruption and quota fail closed");

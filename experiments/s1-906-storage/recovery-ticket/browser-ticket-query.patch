@@ -1,0 +1,67 @@
+diff --git a/web/fm1ota.js b/web/fm1ota.js
+--- a/web/fm1ota.js
++++ b/web/fm1ota.js
+@@ -474,3 +474,29 @@
+ 
+ // Test-only handle for the bounded receive queue (web/test_ota_request_guards.mjs).
+ export const __test_Link = Link;
++
++// Experimental, strictly read-only. Callers must check against the durable
++// receipt before sending UPGRADE to this very same link.
++export async function readRecoveryTicket(link, timeout=2000) {
++  if (link.lost) throw fail("lost","The loader connection was lost.");
++  if (link.drain) link.drain();
++  const query = [0xf0,...pack7([0,0x59,0x12,0,0,0,0xff]),0xf7];
++  if (!link.send(query)) throw fail("lost","The loader connection was lost.");
++  const end=Date.now()+timeout;
++  while (Date.now()<end) {
++    const p=await link.read(end-Date.now());
++    if (link.lost) throw fail("lost","The loader connection was lost.");
++    if (!p) break;
++    if (p[0]!==0xf0 || p.at(-1)!==0xf7) continue;
++    const wire=p.slice(1,-1);
++    if (wire.some(b=>b&0x80)) continue;
++    const data=unpack7(wire);
++    if (data.length!==39 || data[0]!==0 || data[1]!==0x59 || data[2]!==0x12 ||
++        data[3]!==32 || data[4]!==0 || data[5]!==0 ||
++        !pack7(data).every((b,i)=>b===wire[i])) continue;
++    const value=data.slice(6,38);
++    const sum=value.reduce((a,b)=>a+b,0);
++    if ((~sum&255)===data[38]) return Uint8Array.from(value);
++  }
++  throw fail("slotbackup","The update recovery ticket could not be verified.");
++}
+diff --git a/web/test_s1_ticket_query.mjs b/web/test_s1_ticket_query.mjs
+new file mode 100644
+--- /dev/null
++++ b/web/test_s1_ticket_query.mjs
+@@ -0,0 +1,29 @@
++import assert from "node:assert/strict";
++import {pack7,readRecoveryTicket} from "./fm1ota.js";
++
++const ticket=Uint8Array.from({length:32},(_,i)=>i+1);
++function frame() {
++ const sum=ticket.reduce((a,v)=>a+v,0);
++ return [0xf0,...pack7([0,0x59,0x12,32,0,0,...ticket,~sum&255]),0xf7];
++}
++class MockLink {
++ constructor(scripts, lost=false) { this.scripts=scripts; this.lost=lost; this.sent=0; }
++ drain() { this.drained=true; }
++ send(packet) {
++   assert.ok(this.drained);
++   assert.deepEqual(packet,[0xf0,...pack7([0,0x59,0x12,0,0,0,0xff]),0xf7]);
++   this.sent++;
++   return !this.lost;
++ }
++ async read() { return this.scripts.shift() || null; }
++}
++const bad=frame(); bad[10]^=1;
++const other=[0x90,0x20,0x60];
++let l=new MockLink([bad,other,frame()]);
++assert.deepEqual(await readRecoveryTicket(l,20),ticket);
++assert.equal(l.sent,1);
++l=new MockLink([bad]);
++await assert.rejects(readRecoveryTicket(l,20),/not be verified/);
++l=new MockLink([frame()],true);
++await assert.rejects(readRecoveryTicket(l,20),/lost/);
++console.log("PASS: read-only loader query rejects incorrect framing and dead links");
