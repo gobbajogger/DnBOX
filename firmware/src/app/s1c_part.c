@@ -155,7 +155,6 @@ int s1_part_program(s1_dry_part *part, unsigned program)
     /* The engine clears its voices when mono changes; a program load is not a change. */
     e->mono_prev = (uint8_t)e->t[P_MONO];
     part->program = (uint16_t)program;
-    part->held = 0;
     if (part->arena) attach(part);
     return ok;
 }
@@ -203,8 +202,6 @@ void s1_part_bind_delay_scratch(s1_dry_part *part, uint16_t scratch[S1C_DLY_WORD
 void s1_part_all_off(s1_dry_part *part)
 {
     s1c_stop_all(&part->e);
-    part->held = 0;
-    part->damper = 0;
     FM1_XIP_ENTRY(s1c_set)(&part->e, S1C_P_PB, 8192.0f);
 }
 
@@ -360,30 +357,15 @@ int s1_part_param(s1_dry_part *part, unsigned id, float value)
         FM1_XIP_ENTRY(s1c_set)(&part->e, S1C_P_PB, (float)(unsigned)(bend + 0.5f));
         return 1;
     }
-    part->damper = value >= 0.5f;
-    if (!part->damper && part->held) {
-        for (unsigned i = 0; i < S1C_VOICES; ++i)
-            if (part->held & (1u << i)) s1c_stop(&part->e, part->e.v[i].root);
-        part->held = 0;
-    }
+    FM1_XIP_ENTRY(s1c_damper)(&part->e, value >= 0.5f);
     return 1;
 }
 
 int s1_part_note(s1_dry_part *part, unsigned key, unsigned velocity)
 {
     if (key > 127 || velocity > 127) return 0;
-    if (velocity) {
-        for (unsigned i = 0; i < S1C_VOICES; ++i)
-            if (part->e.v[i].root == (int)key) part->held &= (uint8_t)~(1u << i);
-        s1c_start(&part->e, (int)key, (int)velocity);
-        return 1;
-    }
-    if (part->damper) {
-        for (unsigned i = 0; i < S1C_VOICES; ++i)
-            if (part->e.v[i].root == (int)key && part->e.v[i].stage == 1) part->held |= (uint8_t)(1u << i);
-        return 1;
-    }
-    s1c_stop(&part->e, (int)key);
+    if (velocity) s1c_start(&part->e, (int)key, (int)velocity);
+    else s1c_stop(&part->e, (int)key);
     return 1;
 }
 
@@ -402,7 +384,7 @@ static int loudest(const s1_dry_part *part, unsigned *key_down)
         const s1c_voice *v = &part->e.v[i];
         if (v->root != -1 && v->stage && (sel < 0 || v->ea.y > part->e.v[sel].ea.y)) sel = (int)i;
     }
-    if (sel >= 0) *key_down = part->e.v[sel].stage == 1 && !(part->held & (1u << sel));
+    if (sel >= 0) *key_down = part->e.v[sel].stage == 1 && !part->e.v[sel].sustained;
     return sel;
 }
 

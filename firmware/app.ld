@@ -124,6 +124,7 @@ SECTIONS
         *(.text.seq_bass_chord_set)
         *(.text.original_runtime_init)
         *(.text.s1c_stop)
+        *(.text.voice_release)
         *(.text.fxbus_set)
         *(.text.original_chicago_program_routing)
         *(.text.juno6_set)

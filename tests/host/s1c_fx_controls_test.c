@@ -28,7 +28,8 @@ static void render(unsigned id, float value, unsigned id2, float value2)
     s1_part_note(&part, 60, 100);
     for (unsigned at = 0; at < N; at += 128) {
         if (at == NOTE) s1_part_note(&part, 60, 0);
-        s1_part_render(&part, L + at, R + at, 128);
+        unsigned frames = N - at < 128 ? N - at : 128;
+        s1_part_render(&part, L + at, R + at, frames);
     }
 }
 static double energy(unsigned a, unsigned b)
@@ -95,6 +96,65 @@ static void check_pitch_controls(void)
     }
 }
 
+static void check_damper(const char *name, int ok)
+{
+    printf("s1c damper %-28s %s\n", name, ok ? "ok" : "FAIL");
+    fails += !ok;
+}
+
+static int note_gated(int note)
+{
+    for (unsigned i = 0; i < S1C_VOICES; ++i)
+        if (part.e.v[i].root == note && part.e.v[i].stage == 1) return 1;
+    return 0;
+}
+
+static int sounding_key_down(void)
+{
+    float level, modulation;
+    unsigned state, down = 0;
+    return s1_part_voice_view(&part, &level, &modulation, &state, &down) && down;
+}
+
+static void check_damper_notes(void)
+{
+    s1_part_init(&part);
+    s1_part_bind(&part, arena);
+    s1c_front_set(&part.e, 20, 1.0f);  /* Mono */
+    s1_part_render(&part, L, R, 1);
+    s1_part_param(&part, 1, 1.0f);
+    s1_part_note(&part, 60, 100);
+    s1_part_note(&part, 60, 0);
+    check_damper("mono release sustains", note_gated(60) && !sounding_key_down());
+    s1_part_note(&part, 62, 100);
+    check_damper("mono next key is physical", note_gated(62) && sounding_key_down());
+    s1_part_param(&part, 1, 0.0f);
+    check_damper("mono pedal lift keeps key", note_gated(62));
+    s1_part_note(&part, 62, 0);
+    check_damper("mono no released-key fallback", !note_gated(60) && !note_gated(62));
+
+    s1_part_param(&part, 1, 1.0f);
+    s1_part_note(&part, 60, 100);
+    s1_part_note(&part, 62, 100);
+    s1_part_note(&part, 62, 0);
+    check_damper("mono falls back to held key", note_gated(60) && sounding_key_down());
+    s1_part_note(&part, 60, 0);
+    s1_part_param(&part, 1, 0.0f);
+    check_damper("mono lift releases final key", !note_gated(60) && !note_gated(62));
+
+    s1_part_init(&part);
+    s1_part_bind(&part, arena);
+    s1_part_param(&part, 1, 1.0f);
+    s1_part_note(&part, 60, 100);
+    s1_part_note(&part, 60, 0);
+    for (int note = 61; note <= 60 + S1C_VOICES; ++note)
+        s1_part_note(&part, (unsigned)note, 100);
+    check_damper("poly voice really stolen", !note_gated(60) && note_gated(60 + S1C_VOICES));
+    s1_part_note(&part, 61, 0);
+    s1_part_param(&part, 1, 0.0f);
+    check_damper("poly lift releases only own", !note_gated(61) && note_gated(60 + S1C_VOICES));
+}
+
 static void check(const char *name, double lo, double hi, int up)
 {
     int ok = up ? hi > lo * 1.05 : hi < lo * 0.95;
@@ -120,6 +180,7 @@ int main(void)
     render(S1C_P_PANA, 0.1f, S1C_P_PANF, 4.0f); a = panvar(); render(S1C_P_PANA, 1.0f, S1C_P_PANF, 4.0f); b = panvar(); check("auto-pan amount", a, b, 1);
     render(S1C_P_MVOL, 0.3f, 0, 0); a = energy(0, NOTE); render(S1C_P_MVOL, 1.2f, 0, 0); b = energy(0, NOTE); check("master volume", a, b, 1);
     check_pitch_controls();
+    check_damper_notes();
     printf("s1c controls: %d failed\n", fails);
     return fails != 0;
 }

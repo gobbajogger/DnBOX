@@ -134,9 +134,10 @@ static float lfo10(const s1c *s, float sel)
 enum { E_CLEAR = S1U_E_CLEAR, E_ATK = S1U_E_ATK, E_DEC = S1U_E_DEC, E_REL = S1U_E_REL };
 static float pole(float t, float sr) { return t <= 0.0f ? 0.0f : expf(-1.0f / (t * sr)); }
 #define env_step s1u_env_step
-static void voice_release(s1c *s, s1c_voice *v, int step)
+static X0X_COLD __attribute__((noinline)) void voice_release(s1c *s, s1c_voice *v, int step)
 {
     v->stage = 2; v->gate = 0.0f;
+    v->sustained = 0;
 #if DNBOX_DIAG_LOWCUT_KERNEL
     v->fold_stage = 0;
 #endif
@@ -149,6 +150,7 @@ static void voice_start(s1c_voice *v, int note, int vel, float hz)
 {
     float a = vel / 127.0f;
     v->freq = hz; v->vamp = a * a; v->stage = 1; v->gate = 1.0f; v->root = (int8_t)note;
+    v->sustained = 0;
 #if S1C_KR > 1
     v->kc = 0;
 #endif
@@ -181,23 +183,31 @@ static void key_on(s1c *s, int note, int vel)
     s->play_idx = (uint8_t)idx;
     voice_start(&s->v[idx], note, vel, hz);
 }
+
+static inline __attribute__((always_inline)) void voice_note_off(s1c *s, s1c_voice *v, int step)
+{
+    if (s->damper && v->stage == 1) v->sustained = 1;
+    else if (v->stage) voice_release(s, v, step);
+}
+
 static void key_off(s1c *s, int note)
 {
     int i;
     if (s->t[MONO] > 0.0f) {
-        if (ARP_ON(s) || !s->nheld) { if (s->v[0].stage) voice_release(s, &s->v[0], 0); }
+        s1c_voice *v = &s->v[0];
+        if (s->damper && v->root != note) return;
+        if (ARP_ON(s) || !s->nheld) voice_note_off(s, v, 0);
         else {
-            s1c_voice *v = &s->v[0];
             int h = s->held[0][0], vel = s->held[0][1];
             v->root = (int8_t)h; v->vamp = (vel / 127.0f) * (vel / 127.0f);
             s->monof = v->freq = note_hz(s, h + (int)s->t[TRANS]);
             if (s->t[LEGATO] == 0.0f) voice_release(s, v, 1);
-            v->stage = 1; v->gate = 1.0f;
+            v->stage = 1; v->gate = 1.0f; v->sustained = 0;
         }
         return;
     }
     for (i = 0; i < S1C_VOICES; i++)
-        if (s->v[i].root == note) { if (s->v[i].stage) voice_release(s, &s->v[i], 1); return; }
+        if (s->v[i].root == note) { voice_note_off(s, &s->v[i], 1); return; }
 }
 void s1c_start(s1c *s, int note, int vel)
 {
@@ -218,9 +228,20 @@ void s1c_stop(s1c *s, int note)
 void s1c_stop_all(s1c *s)
 {
     int i;
+    s->damper = 0;
     s->nheld = 0;
     if (s->t[MONO] > 0.0f) s1c_stop(s, 60);
     else for (i = 0; i < 128; i++) s1c_stop(s, i);
+}
+void s1c_damper(s1c *s, int down)
+{
+    s->damper = down != 0;
+    if (down) return;
+    const int step = !(s->t[MONO] > 0.0f);
+    for (unsigned i = 0; i < S1C_VOICES; ++i) {
+        s1c_voice *v = &s->v[i];
+        if (v->stage == 1 && v->sustained) voice_release(s, v, step);
+    }
 }
 void s1c_reset_seq(s1c *s) { s->nlast = 0; }
 

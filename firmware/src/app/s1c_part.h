@@ -22,7 +22,6 @@ typedef struct {
 #endif
     uint8_t *arena;            /* S1C_ARENA_BYTES, or NULL: no delay/reverb */
     uint16_t program;          /* pack program, or S1_PART_INIT */
-    uint8_t damper, held;      /* held: voices kept sounding by the damper */
 #if S1C_LIVE_DELAY && DNBOX_DIAG_S1_SHARED_DELAY
     uint8_t delay_shared;       /* retain the loan kind across preset reloads */
 #endif
