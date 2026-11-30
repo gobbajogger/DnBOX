@@ -28,6 +28,9 @@
 #include "miami_ms20.h"
 #endif
 #include "bass_pattern_preset.h"
+#if X0X_S1C
+#include "s1c_part.h"
+#endif
 
 /* Keep screen renderers out of their callers on SMK to reduce code size.
  * Drawing operations, fonts and audio code stay unchanged. */
@@ -444,6 +447,9 @@ enum { R_NONE, R_ENG, R_SWING, R_DLEN, R_DRATE, R_BLEN, R_BRATE, R_BDIR, R_BTRAN
 #if X0X_SYNTHONE_PATCH
 enum { R_S1PATCH = R_NOTELOCK + 1 };
 #endif
+#if X0X_S1C
+enum { R_S1BANK = R_NOTELOCK + 3 };
+#endif
 #if X0X_ARP_HOOKS
 enum { R_ARP = R_NOTELOCK + 2 };          /* a: ARP_F_* field, b: bass voice */
 static const x0x_param_t *arp_desc(unsigned field);
@@ -488,6 +494,22 @@ static const char *const BENGINE_N[] = {"CHICAGO", "MIAMI", "SYNTH ONE", "SUPERJ
 static const x0x_param_t BENGINE_P = {"ENGINE",3,0,BENGINE_N};
 static x0x_param_t BPRESET_P = {"PRESET",54,0,0};
 static const x0x_param_t BSTATUS_P = {"STATUS",0,0,0};
+#if X0X_S1C
+static x0x_param_t S1BANK_P = {"BANK",0,0,0};
+
+/* Factory 0 is INIT. The named banks partition the immutable global IDs. */
+static X0X_COLD int s1_sound_bank(int preset, s1_factory_bank *bank)
+{
+    for (unsigned i = 0; preset > 0 && s1_part_bank(i, bank); ++i) {
+        if ((unsigned)(preset - 1) - bank->first < bank->count) {
+            ++bank->first;
+            return (int)i + 1;
+        }
+    }
+    *bank = (s1_factory_bank){"INIT", 0, 1};
+    return 0;
+}
+#endif
 /* per-pattern preset recall (owner 2026-11-12 02:42): 0 OFF, else the preset number in the
  * part's current engine. Codes 1..81=Chicago, 129..158=Miami and
  * 193..196=historical slot-2 (all load as Synth One init). Reuse the original pattern byte without migration. */
@@ -575,6 +597,15 @@ static const x0x_param_t SONG_P[] = {
 static int pref_read_only(pref_t r)
 {
     if (r.kind == R_BSTATUS) return 1;
+#if X0X_S1C
+    if ((r.kind == R_S1BANK || (r.kind == R_BPRESET && r.c)) &&
+        engine_bass_requested_bank(r.b) != ORIGINAL_SOUND_SYNTHONE) return 1;
+    if (r.kind == R_BPRESET && engine_bass_requested_bank(r.b) == ORIGINAL_SOUND_SYNTHONE) {
+        s1_factory_bank bank;
+        s1_sound_bank(engine_bass_requested_preset(r.b), &bank);
+        return bank.count <= 1;
+    }
+#endif
     /* A bank with a single preset (Synth One INIT) has nothing to choose. */
     if (r.kind == R_BPRESET && original_sound_factories((unsigned)engine_bass_requested_bank(r.b)) <= 1u) return 1;
     if (r.kind == R_ENG && r.a == T_303 && original_sound_is_performance(
@@ -617,9 +648,21 @@ static const x0x_param_t *pref_desc(pref_t r)
     }
 #endif
     case R_BENGINE: return &BENGINE_P;
+#if X0X_S1C
+    case R_S1BANK:
+        S1BANK_P.max = (uint8_t)s1_part_banks();
+        return &S1BANK_P;
+#endif
     case R_BPRESET:
         {
             unsigned max = original_sound_factories((unsigned)engine_bass_requested_bank(r.b));
+#if X0X_S1C
+            if (r.c) {
+                s1_factory_bank bank;
+                s1_sound_bank(engine_bass_requested_preset(r.b), &bank);
+                max = bank.count;
+            }
+#endif
             BPRESET_P.max = max > 256u ? 255u : (uint8_t)(max ? max - 1u : 0u);
         }
         return &BPRESET_P;
@@ -732,7 +775,23 @@ static UI_DRAW int pref_get(pref_t r)
     }
 #endif
     case R_BENGINE: return engine_bass_requested_bank(r.b);
-    case R_BPRESET: return engine_bass_requested_preset(r.b);
+#if X0X_S1C
+    case R_S1BANK: {
+        s1_factory_bank bank;
+        return s1_sound_bank(engine_bass_requested_preset(r.b), &bank);
+    }
+#endif
+    case R_BPRESET: {
+        int preset = engine_bass_requested_preset(r.b);
+#if X0X_S1C
+        if (r.c) {
+            s1_factory_bank bank;
+            s1_sound_bank(preset, &bank);
+            preset -= (int)bank.first;
+        }
+#endif
+        return preset;
+    }
     case R_BSTATUS: return engine_bass_preset_pending(r.b) * 4 + engine_bass_status(r.b);
     case R_ENG: return proj.sound.v[r.a][r.b][r.c];
     case R_SWING: return p->swing;
@@ -841,14 +900,30 @@ X0X_COLD static void pref_set_impl(pref_t r, int v, int from_keyboard)
     }
     int vmax = d->max;
 #if X0X_S1C
-    if (r.kind == R_BPRESET)
+    if (r.kind == R_BPRESET && !r.c)
         vmax = (int)original_sound_factories((unsigned)engine_bass_requested_bank(r.b)) - 1;
 #endif
     v = v < 0 ? 0 : v > vmax ? vmax : v;
-    if (r.kind == R_BENGINE || r.kind == R_BPRESET) {
+    if (r.kind == R_BENGINE || r.kind == R_BPRESET
+#if X0X_S1C
+        || r.kind == R_S1BANK
+#endif
+        ) {
         if (v == pref_get(r)) return;
         int bank = r.kind == R_BENGINE ? v : engine_bass_requested_bank(r.b);
         int preset = r.kind == R_BENGINE ? 0 : v;
+#if X0X_S1C
+        if (r.kind == R_S1BANK) {
+            s1_factory_bank entry;
+            if (v && !s1_part_bank((unsigned)v - 1u, &entry)) return;
+            preset = v ? (int)entry.first + 1 : 0;
+        } else if (r.kind == R_BPRESET && r.c) {
+            s1_factory_bank entry;
+            s1_sound_bank(engine_bass_requested_preset(r.b), &entry);
+            if ((unsigned)v >= entry.count) return;
+            preset += (int)entry.first;
+        }
+#endif
         int rc = engine_bass_select_preset(r.b,bank,preset,&proj.sound);
         if (rc) {
             say(rc == -2 ? "ENGINE UNAVAILABLE" :
@@ -1374,6 +1449,23 @@ X0X_COLD static void pref_value_of(pref_t r, int v, char *num, char *unit)
     if (!d || r.kind == R_ACT)
         return;
 #if X0X_ARP_HOOKS
+#if X0X_S1C && X0X_ARP_ENGINE
+    if (r.kind == R_ARP && r.a == ARP_F_SPEED) {
+        engine_arp_settings arp;
+        if (engine_arp_settings_read(r.b, &arp) && arp.s1_rate) {
+            static const uint8_t whole[] = {8, 6, 4, 3, 2};
+            unsigned rate = arp.s1_rate - 1u;
+            if (rate < sizeof whole) {
+                put_i(num, whole[rate]);
+                put_s(unit, "beats");
+            } else {
+                rate -= sizeof whole;
+                put_s(put_i(put_s(num, "1/"), 4 << (rate / 2u)), rate & 1u ? "T" : "");
+            }
+            return;
+        }
+    }
+#endif
     if (r.kind == R_ARP && r.a == ARP_F_GATE) {
         put_i(num, v + 1); put_s(unit, "%"); return;
     }
@@ -1914,7 +2006,12 @@ static void describe_pages(pages_t *out, page_query_t *query, int view, int p, i
                 add_page(emit, "ARPEGGIATOR", PR(R_ARP, ARP_F_ON, b, 0), PR(R_ARP, ARP_F_RANGE, b, 0),
                          PR(R_ARP, ARP_F_MODE, b, 0), PR(R_ARP, ARP_F_SPEED, b, 0));
 #endif
-            add_page(emit, "SOUND",PR(R_BENGINE,0,b,0),PR(R_BPRESET,0,b,0),PR(R_BSTATUS,0,b,0),NONE);
+#if X0X_S1C
+            if (engine_bass_requested_bank(b) == ORIGINAL_SOUND_SYNTHONE && s1_part_banks())
+                add_page(emit, "SOUND", PR(R_BENGINE,0,b,0), PR(R_S1BANK,0,b,0), PR(R_BPRESET,0,b,1), PR(R_BSTATUS,0,b,0));
+            else
+#endif
+                add_page(emit, "SOUND",PR(R_BENGINE,0,b,0),PR(R_BPRESET,0,b,0),PR(R_BSTATUS,0,b,0),NONE);
         } else {
             emit->group = GR_PAT;                           /* (its groove and retrigs: SEQ) */
             do { static const pref_t refs[4] = {PR(R_BRKSLOT, 0, 0, 0), PR(R_BRKSLOT, 1, 0, 0), PR(R_BRKSET, 0, 0, BRK_BCHANCE), PR(R_ENG, T_BRK, 0, 1)};
@@ -3627,6 +3724,9 @@ static void turn_ref(pref_t r, int e, int knob)
     if (d->names || d->max < 24
 #if X0X_BASS_PRESET_PREVIEW
         || r.kind == R_BPRESET || r.kind == R_BPATSND
+#endif
+#if X0X_S1C
+        || r.kind == R_S1BANK
 #endif
        )
         e = e > 0 ? 1 : -1;                          /* a switch: one detent, one position */
@@ -6653,6 +6753,9 @@ static UI_DRAW void draw_part_sound(int band)
 #endif
 #if !X0X_SYNTHONE_PATCH
     if (pg.r[cur_page()][0].kind == R_BENGINE &&
+#if X0X_S1C
+        pg.r[cur_page()][1].kind != R_S1BANK &&
+#endif
         engine_bass_bank(bidx()) == ORIGINAL_SOUND_SYNTHONE) {
         draw_init_selector(band);
         return;
@@ -6698,7 +6801,7 @@ static UI_DRAW void draw_part_sound(int band)
             draw_param_widget(pg.r[p][k],x,y,cell_width,active,col,height,night);
         }
 #if X0X_BASS_PRESET_PREVIEW
-        if (!X0X_ORIGINAL_SYNTH && pg.r[p][0].kind==R_BENGINE) {
+        if (!X0X_ORIGINAL_SYNTH && pg.r[p][0].kind==R_BENGINE && pg.r[p][3].kind==R_NONE) {
             int b=bidx(), pending=engine_bass_preset_pending(b), preset=engine_bass_preset_index(b);
             int edited=engine_bass_preset_edited(b);
             const char *status=pending?"WAIT":preset<0?"USER":edited?"EDITED":"ACTIVE";
@@ -7383,8 +7486,15 @@ static UI_DRAW void draw_readout(void)
         const char *name = original_sound_name((unsigned)engine_bass_requested_bank(r.b),
                                                (unsigned)engine_bass_requested_preset(r.b));
         put_s(num,caps_of(name ? name : "USER"));
-        put_i(put_s(t,"PRESET "),engine_bass_requested_preset(r.b)+1); nm=t;
+        put_i(put_s(t,"PRESET "),pref_get(r)+1); nm=t;
     }
+#if X0X_S1C
+    if (r.kind == R_S1BANK) {
+        s1_factory_bank bank;
+        s1_sound_bank(engine_bass_requested_preset(r.b), &bank);
+        put_s(num, caps_of(bank.name));
+    }
+#endif
     {   /* one row: the name on the left, the value (+ unit) on the right, both on the box's middle */
         const int32_t bx = 8, by = 14, bw = 224, bh = 50;
         const felucca_font_t *vf = &FONT_M;           /* (the 31 px face for numbers was dropped: 7.6 KB of flash) */
@@ -7544,6 +7654,13 @@ static UI_DRAW void draw_list(int band)
                                                    (unsigned)engine_bass_requested_preset(r.b));
             put_s(num,caps_of(name ? name : "USER"));
         }
+#if X0X_S1C
+        if (r.kind == R_S1BANK) {
+            s1_factory_bank bank;
+            s1_sound_bank(engine_bass_requested_preset(r.b), &bank);
+            put_s(num, caps_of(bank.name));
+        }
+#endif
         {
             const felucca_font_t *nf = sel ? &FONT_B : &FONT_S;
             if ((r.kind == R_ENG && r.a == T_303) || r.kind == R_BENGINE || r.kind == R_BPRESET || r.kind == R_BSTATUS) {
@@ -8152,6 +8269,9 @@ static const char *matrix_preset_name(int voice)
     if(!pending && engine_bass_sound_bank(&proj.sound,voice)<0) return "UNKNOWN";
 #endif
     int bank=engine_bass_requested_bank(voice), preset=engine_bass_requested_preset(voice);
+#if X0X_S1C
+    if (bank == ORIGINAL_SOUND_SYNTHONE && preset > (int)s1_part_programs()) return "INIT";
+#endif
     const char *name=preset>=0?
         original_sound_name((unsigned)bank,(unsigned)preset)
         :"USER";
@@ -8210,9 +8330,9 @@ static UI_DRAW void preset_text(preset_text_t *out,const char *name,int tall)
     }
 }
 
-static UI_DRAW void draw_preset_name(int voice,int cx,int y,int height,uint16_t ink)
+static UI_DRAW void draw_selector_name(const char *name,int cx,int y,int height,uint16_t ink)
 {
-    preset_text_t text;preset_text(&text,preset_shown(matrix_preset_name(voice)),height>49);
+    preset_text_t text;preset_text(&text,name,height>49);
     int top=height>49?(text.lines==2?28:35):(text.lines==2?21:26);
     for(int i=0;i<text.lines;i++) text_c(cx,y+top+i*text.font->h,text.font,text.line[i],ink);
 }
@@ -8310,8 +8430,21 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
         else text_c(cx, yy, &FONT_T, matrix_name(r), label);
     }
 #if X0X_BASS_PRESET_PREVIEW
-    if(r.kind==R_BPRESET) {
-        draw_preset_name(r.b,cx,y,height,ink);
+    if(r.kind==R_BPRESET
+#if X0X_S1C
+       || r.kind==R_S1BANK
+#endif
+       ) {
+        const char *name;
+#if X0X_S1C
+        if (r.kind==R_S1BANK) {
+            s1_factory_bank bank;
+            s1_sound_bank(engine_bass_requested_preset(r.b), &bank);
+            name = bank.name;
+        } else
+#endif
+            name = preset_shown(matrix_preset_name(r.b));
+        draw_selector_name(name,cx,y,height,ink);
         cv_rect(x+8,y+bar_y,width-17,1,night?(active?SOUND_SELECT_SIDE:SOUND_LINE):(active?dim(col,3):C_LINE));
         if(val>0 && d->max) cv_rect(x+8,y+bar_y,1+(width-18)*(val>d->max?d->max:val)/d->max,1,ink);
         return;

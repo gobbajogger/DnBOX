@@ -43,7 +43,7 @@ static double panvar(void)
     m /= n; return v / n - m * m + 1e-30; }
 static unsigned first_echo(void)   /* first sample after the dry note where the output rises again */
 {   double pk = 0; for (unsigned i = 0; i < NOTE; ++i) if (fabs(L[i]) > pk) pk = fabs(L[i]);
-    for (unsigned i = NOTE + SR / 50; i < N; ++i) if (fabs(L[i]) > 0.2 * pk) return i;
+    for (unsigned i = NOTE + SR / 50; i < N; ++i) if (fabs(L[i]) > 0.05 * pk) return i;
     return N; }
 
 static double diff_from(const float *ref)

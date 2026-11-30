@@ -49,12 +49,61 @@ int original_chicago_program_set(original_chicago_program *p,unsigned parameter,
   p->target[i]=mapped(value,&original_chicago_mappings[i]);
  p->macro[parameter]=value;p->revision++;return 1;
 }
+#if X0X_CHI_FACTORY_COL && defined(ORIGINAL_PROGRAM_VALUES_CHICAGO) && !defined(ORIGINAL_CHICAGO_EXPANDED_FACTORY)
+#define CHICAGO_FACTORY_COL_ACTIVE 1
+#include "binary32_math.h"
+
+static unsigned chi_col_u16(const uint8_t *p)
+{
+ return (unsigned)p[0] | ((unsigned)p[1] << 8);
+}
+static uint32_t chi_col_u32(const uint8_t *p)
+{
+ return chi_col_u16(p) | ((uint32_t)chi_col_u16(p + 2) << 16);
+}
+static unsigned chi_col_bits(const uint8_t *p, unsigned bit, unsigned width)
+{
+ unsigned at=bit>>3;
+ return (chi_col_u16(p + at) >> (bit & 7u)) & ((1u << width) - 1u);
+}
+__attribute__((noinline)) static float chi_col_factory(unsigned factory, unsigned parameter)
+{
+ const uint8_t *blob = original_chicago_factory_codes;
+ unsigned d=chi_col_u16(blob + 2u * parameter), w=d>>12;
+ const uint8_t *p=blob + CHICAGO_CODES_OFFSET + (d&4095u);
+ unsigned rank;
+ if(w==9) rank=chi_col_bits(p,factory*9u,9);
+ else {
+  unsigned at=w?chi_col_bits(p+1u+2u*p[0],factory*w,w):0;
+  p+=1u+2u*at;
+  rank=chi_col_u16(p);
+ }
+ if(rank<128u) return (float)rank/127.0f;
+ rank-=128u;
+ if(rank<CHICAGO_GRID1000_N) {
+  unsigned bit = rank * 10u, shift = bit & 7u;
+  const uint8_t *grid = blob + CHICAGO_GRID_OFFSET + (bit >> 3);
+  uint32_t z = chi_col_u32(grid);
+  return (float)((z >> shift) & 1023u) / 1000.0f;
+ }
+ return original_math_float(chi_col_u32(blob + CHICAGO_RAW_OFFSET +
+                                       4u * (rank - CHICAGO_GRID1000_N)));
+}
+int original_chicago_factory_value(unsigned factory, unsigned parameter, float *out)
+{
+ if(!out||factory>=81||parameter>=22)return 0;
+ *out=chi_col_factory(factory,parameter);
+ return 1;
+}
+#endif
 int original_chicago_program_init(original_chicago_program *p,unsigned factory){
  if(!p||factory>=81)return 0;
  original_chicago_program next;memset(&next,0,sizeof next);
  for(unsigned i=0;i<22;i++){
 #ifdef ORIGINAL_CHICAGO_EXPANDED_FACTORY
   float x=original_chicago_factory_macro[factory][i];
+#elif CHICAGO_FACTORY_COL_ACTIVE
+  float x=chi_col_factory(factory,i);
 #else
   unsigned bit=(factory*22+i)*9,byte=bit>>3;
   unsigned code=((unsigned)original_chicago_factory_codes[byte]|((unsigned)original_chicago_factory_codes[byte+1]<<8))>>(bit&7);

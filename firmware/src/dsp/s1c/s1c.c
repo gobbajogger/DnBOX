@@ -2718,7 +2718,13 @@ FM1_DELAY_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, uns
         if (s->v[i].kc > S1C_KR) s->v[i].kc -= S1C_KR;
 #endif
     int mono = s->t[MONO] > 0.0f;
-    if (mono) { if (s->v[0].stage == 2 && s->v[0].amp < 0.01f) voice_clear(&s->v[0]); }
+    if (mono) {
+        s1c_voice *voice = &s->v[0];
+        /* The mono voice is reused. Both envelopes must observe the falling
+         * gate before a quiet voice is cleared, so the next key can attack. */
+        if (voice->stage == 2 && voice->amp < 0.01f && !voice->ea.prev && !voice->ef.prev)
+            voice_clear(voice);
+    }
     else for (i = 0; i < S1C_VOICES; i++) if (s->v[i].stage == 2 && s->v[i].amp < 0.01f) voice_clear(&s->v[i]);
     float c2 = s->port_c2, c1 = 1.0f - c2;
 #if DNBOX_DIAG_STEADY_VOICE

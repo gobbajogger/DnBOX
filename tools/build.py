@@ -546,7 +546,7 @@ def build_app():
     if fittab_rodata_enabled():
         flags.append("-DX0X_FITTAB_RODATA=1")
     if fittab_in_app():
-        flags.append("-DX0X_FITTAB_IN_APP=1")
+        flags.extend(("-DX0X_FITTAB_IN_APP=1", "-DX0X_CHI_FACTORY_COL=1"))
     factory_roots = []
     if SUPERJ6_FACTORY == "1":
         names = ["engine_superj6_factory_load"]
@@ -763,10 +763,18 @@ def fittab_rodata(*, generate_headers=False):
         words = bytes(int(word) for word in decl[1].split(",") if word.strip())
         if len(words) != size:
             raise SystemExit(f"FITTAB: {symbol} is {len(words)} B, expected {size} B")
+        layout = ""
+        declaration = decl[0]
+        if section == "chicago" and fittab_in_app():
+            import gen_chicago_factory_col
+            words, layout = gen_chicago_factory_col.fittab_payload(source, size)
+            rows = (",".join(map(str, words[i:i + 32])) for i in range(0, size, 32))
+            declaration = f"static const uint8_t {symbol}[{size}] = {{\n" + ",\n".join(rows) + "\n};"
         payload += words
         if generate_headers:
             attribute = f'__attribute__((section(".fittab_const.{section}"), aligned(1)))\n'
-            (GEN / output).write_text(source[:decl.start()] + attribute + source[decl.start():])
+            (GEN / output).write_text(source[:decl.start()] + layout + attribute +
+                                      declaration + source[decl.end():])
     return bytes(payload)
 
 

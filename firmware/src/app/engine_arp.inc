@@ -24,7 +24,16 @@ static void arp_store(unsigned v, const engine_arp_cfg *c)
 static void arp_adopt(int v, const sound_t *sound, int preset_change)
 {
     engine_arp_cfg c;
-    (void)engine_arp_block_decode(sound ? ARP_SLOT(sound, v) : NULL, &c);
+    int stored = engine_arp_block_decode(sound ? ARP_SLOT(sound, v) : NULL, &c);
+#if X0X_S1C
+    const original_runtime_part *runtime = &original_bass[v];
+    if (runtime->kind == ORIGINAL_SOUND_SYNTHONE && (preset_change || !stored)) {
+        c = runtime->arp.cfg;
+        if (preset_change) arp_store((unsigned)v, &c);
+    }
+#else
+    (void)stored;
+#endif
     if (preset_change && c.amp2_mask) { c.amp2_mask = 0; arp_store((unsigned)v, &c); }
     arp_pending_flag[v] = 0;
     (void)original_runtime_arp_config(&original_bass[v], &c);
@@ -102,7 +111,7 @@ int engine_arp_settings_read(unsigned v, engine_arp_settings *out)
 {
     engine_arp_cfg c; uint32_t rev;
     if (!out || !arp_snapshot(v, &c, &rev)) return 0;
-    *out = (engine_arp_settings){rev, c.on, c.mode, c.range, c.speed, c.length, c.interval, 0, c.gate};
+    *out = (engine_arp_settings){rev, c.on, c.mode, c.range, c.speed, c.length, c.interval, 0, c.gate, c.s1_rate};
     return 1;
 }
 int engine_arp_steps_read(unsigned v, engine_arp_steps *out)
@@ -140,6 +149,7 @@ static int arp_edit(unsigned v, uint32_t revision, unsigned step, unsigned field
             } else {
                 uint8_t *f[ARP_NF] = {&c->on, &c->mode, &c->range, &c->speed, &c->length, &c->interval, &c->gate};
                 *f[field] = (uint8_t)value;
+                if (field == ARP_F_SPEED) c->s1_rate = 0;
             }
             arp_pending_flag[v] = 1;
             status = S1_EDIT_QUEUED;

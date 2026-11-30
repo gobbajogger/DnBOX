@@ -461,6 +461,9 @@ X0X_COLD int engine_bass_select_preset_at(int v, int bank, int preset, sound_t *
 {
     if ((unsigned)v >= NBASS || !sound || sound != mot_base_snd ||
         (unsigned)preset >= original_sound_factories((unsigned)bank)) return -1;
+#if X0X_S1C
+    if (bank == ORIGINAL_SOUND_SYNTHONE && (unsigned)preset > s1_part_programs()) return -1;
+#endif
     if (!engine_bass_bank_available(v, bank)) return -2;
     bass_gate_pat[v] = (uint8_t)((unsigned)pat < NPAT ? pat : 0xFF);
     __asm__ volatile("" ::: "memory");

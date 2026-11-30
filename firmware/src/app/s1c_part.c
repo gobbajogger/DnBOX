@@ -22,11 +22,11 @@ static uint32_t s1_split_at;
 _Static_assert(S1C_RVB_BYTES % 4u == 0u && S1C_RVB_BYTES + 1024u <= S1C_ARENA_BYTES,
                "reverb lines leave at least 1 KiB of delay pool in the Chicago FX2 arena");
 
-/* Effects need the same behaviour, not an exact match: one fixed reverb fit for every program
- * (no per-program table). Delay lines are half floats. */
+/* The four-line room uses half wet gain. Preserve the authored decay and
+ * damping scale instead of extending every preset's tail by 50 percent. */
 static void fit_apply(s1c *e)
 {
-    e->rv.fit[0] = 0.5f; e->rv.fit[1] = 1.5f; e->rv.fit[2] = 1.0f; e->dfmt = 0;
+    e->rv.fit[0] = 0.5f; e->rv.fit[1] = 1.0f; e->rv.fit[2] = 1.0f; e->dfmt = 0;
 }
 
 static void emit(void *context, unsigned id, float physical) { (void)s1c_front_set((s1c *)context, id, physical); }
@@ -75,6 +75,12 @@ static int s1_part_read(unsigned n, char *name, s1pack_emit_fn write, void *ctx)
 }
 
 unsigned s1_part_programs(void) { return s1_part_pack_count; }
+unsigned s1_part_banks(void) { return s1_part_pack ? s1pack_banks(s1_part_pack) : 0; }
+
+int s1_part_bank(unsigned bank, s1_factory_bank *out)
+{
+    return s1_part_pack && s1pack_bank(s1_part_pack, bank, &out->name, &out->first, &out->count);
+}
 
 const char *s1_part_program_name(unsigned program)
 {

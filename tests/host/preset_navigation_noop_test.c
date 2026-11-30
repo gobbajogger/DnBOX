@@ -1,5 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Real input/audio paths: an unchanged navigation target must not reload edits. */
+#if X0X_S1C && DNBOX_DIAG_S1_906_SPLIT
+#define _POSIX_C_SOURCE 200809L
+#define BOARD_SMK37 1
+#include "../../firmware/hal/fm1_flash_map.h"
+#include "app/s1c_part.h"
+#endif
 #define CHICAGO_PRESENTATION_NO_MAIN
 #include "chicago_presentation_test.c"
 static void detent(int role,int direction)
@@ -36,9 +42,120 @@ static void unchanged_detent(int v,int role,int direction,int pending)
     CHECK(engine_bass_preset_pending(v)==pending);CHECK(!memcmp(&before,&proj.sound,sizeof before));
     CHECK(engine_bass_preset_edited(v)==edited);
 }
+#if X0X_S1C && DNBOX_DIAG_S1_906_SPLIT
+static unsigned char split_pack[84 * 1024];
+
+static void load_synthone_banks(void)
+{
+    const char *path = getenv("S1_PACK");
+    CHECK(path);
+    FILE *file = fopen(path, "rb");
+    CHECK(file);
+    memset(split_pack, 255, sizeof split_pack);
+    CHECK(fread(split_pack, 1, sizeof split_pack, file) == 85380 && !ferror(file));
+    CHECK(fclose(file) == 0);
+    CHECK(s1_part_set_split_pack(split_pack, 68 * 1024, split_pack + 68 * 1024, 16 * 1024) == 906);
+}
+
+static void synthone_banks(void)
+{
+    static const int first[] = {1, 136, 182, 210, 253, 279, 367,
+                                467, 518, 619, 680, 695, 737};
+    for (int voice = 0; voice < 2; ++voice) {
+        fixture(voice, ORIGINAL_SOUND_SYNTHONE);
+        engine_bass_wheel_owners(1u << voice);
+        for (unsigned bank = 0; bank < sizeof first / sizeof first[0]; ++bank) {
+            detent(EN_K2, 1);
+            CHECK(engine_bass_requested_preset(voice) == first[bank]);
+            CHECK(engine_bass_preset_index(voice) == 0);
+        }
+        detent(EN_K2, 1);
+        CHECK(engine_bass_requested_preset(voice) == 737);
+        detent(EN_K3, 1);
+        CHECK(engine_bass_requested_preset(voice) == 738);
+        engine_bass_cancel_preset(voice);
+        CHECK(engine_bass_requested_preset(voice) == 0);
+        detent(EN_K2, 1);
+        CHECK(engine_bass_requested_preset(voice) == 1);
+        engine_bass_wheel_owners(0);
+        await_ready(voice);
+        CHECK(original_sound_s1_program(proj.sound.v[T_303][voice]) == 1);
+
+        CHECK(!engine_bass_select_preset(voice, ORIGINAL_SOUND_SYNTHONE, 135, &proj.sound));
+        await_ready(voice);
+        detent(EN_K3, 1);
+        CHECK(engine_bass_requested_preset(voice) == 135);
+        CHECK(!engine_bass_preset_pending(voice));
+        detent(EN_K2, 1);
+        await_ready(voice);
+        CHECK(engine_bass_preset_index(voice) == 136);
+        CHECK(!engine_bass_select_preset(voice, ORIGINAL_SOUND_SYNTHONE, 906, &proj.sound));
+        await_ready(voice);
+        detent(EN_K3, 1);
+        CHECK(engine_bass_requested_preset(voice) == 906);
+        CHECK(!engine_bass_preset_pending(voice));
+        const char *capture = getenv("S1_CAPTURE");
+        if (capture && !voice) shot(capture, "synth-one-banks");
+    }
+    split_pack[85379] ^= 1;
+    CHECK(!s1_part_set_split_pack(split_pack, 68 * 1024, split_pack + 68 * 1024, 16 * 1024));
+    fixture(0, ORIGINAL_SOUND_SYNTHONE);
+    detent(EN_K2, 1);
+    detent(EN_K3, 1);
+    CHECK(engine_bass_requested_preset(0) == 0 && !engine_bass_preset_pending(0));
+}
+
+static void synthone_preset_arp(void)
+{
+    fixture(0, ORIGINAL_SOUND_SYNTHONE);
+    proj.set.bpm_x10 = 1200;
+    seq.bpm = 120.0f;
+    CHECK(!engine_bass_select_preset(0, ORIGINAL_SOUND_SYNTHONE, 906, &proj.sound));
+    await_ready(0);
+    engine_arp_settings settings;
+    engine_arp_steps steps;
+    CHECK(engine_arp_settings_read(0, &settings));
+    CHECK(settings.on && settings.mode == ARP_SEQ && settings.length == 8 && settings.range == 2);
+    CHECK(engine_arp_steps_read(0, &steps) && steps.offset[0] == 12 && steps.offset[1] == 7);
+    CHECK(seq_tempo(&seq) == 120);
+    unsigned step;
+    uint32_t age;
+    engine_bass_on(0, 48, 0, 0);
+    audio();
+    CHECK(engine_arp_view(0, &step, &age) && step == 0);
+    audio();
+    CHECK(engine_arp_view(0, &step, &age) && step == 1);
+    engine_bass_off(0);
+    audio();
+    CHECK(engine_arp_set(0, settings.revision, ARP_F_LENGTH, 5) == S1_EDIT_QUEUED);
+    audio();
+    CHECK(project_save() == 0);
+    CHECK(project_load() == 0);
+    engine_apply_sound(&proj.sound);
+    audio();
+    CHECK(engine_arp_settings_read(0, &settings) && settings.on && settings.length == 5);
+    CHECK(engine_arp_steps_read(0, &steps) && steps.offset[1] == 7);
+    engine_bass_on(0, 48, 0, 0);
+    audio();
+    audio();
+    CHECK(engine_arp_view(0, &step, &age) && step == 1);
+    engine_bass_off(0);
+    audio();
+    CHECK(!engine_bass_select_preset(0, ORIGINAL_SOUND_SYNTHONE, 2, &proj.sound));
+    await_ready(0);
+    CHECK(engine_arp_settings_read(0, &settings) && !settings.on);
+}
+#endif
 int main(void)
 {
     boot();run_ms(50);engine_guard_enable(0);
+#if X0X_S1C && DNBOX_DIAG_S1_906_SPLIT
+    load_synthone_banks();
+    synthone_preset_arp();
+    synthone_banks();
+    printf("PASS %u bank, preset and factory arp checks\n", checks);
+    return 0;
+#endif
     for(int v=0;v<2;v++)for(int bank=0;bank<=ORIGINAL_SOUND_JUNO;bank++)for(int last=0;last<2;last++) {
         int target=last?(int)original_sound_factories(bank)-1:0,d=last?1:-1;
         {

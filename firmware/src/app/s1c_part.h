@@ -48,6 +48,12 @@ void s1_part_bind_delay_scratch(s1_dry_part *part, uint16_t scratch[S1C_DLY_WORD
 int s1_part_program(s1_dry_part *part, unsigned program); /* pack program or S1_PART_INIT; 1 = loaded */
 unsigned s1_part_set_split_pack(const uint8_t *, uint32_t, const uint8_t *, uint32_t);
 unsigned s1_part_programs(void);                         /* programs in the mapped pack, 0 if none */
+typedef struct {
+    const char *name;
+    unsigned first, count;       /* zero-based pack program range */
+} s1_factory_bank;
+unsigned s1_part_banks(void);
+int s1_part_bank(unsigned bank, s1_factory_bank *out);
 /* Display name of pack program n (cold path, one shared buffer): "S1 n+1" without a pack. */
 const char *s1_part_program_name(unsigned program);
 void s1_part_all_off(s1_dry_part *part);
