@@ -220,8 +220,8 @@ int original_sound_valid(const uint8_t cell[ORIGINAL_SOUND_BYTES])
 #endif
 #if X0X_SYNTHONE_PATCH
     uint32_t mask = original_sound_edit_mask(cell);
-    if (cell[29] == ORIGINAL_SOUND_SYNTHONE && (mask & S1_PATCH_MASK)) {
-        if (mask & ~(S1_PATCH_MASK | 7u)) return 0;
+    if (cell[29] == ORIGINAL_SOUND_SYNTHONE && (mask & (S1_PATCH_MASK | S1_EXTRA_MASK))) {
+        if (mask & ~(S1_PATCH_MASK | S1_EXTRA_MASK | 7u)) return 0;
         for (unsigned i = 0; i < 22; ++i) {
             if (cell[i] > 127u || (i >= 2 && !(mask & (UINT32_C(1) << i)) && cell[i])) return 0;
         }

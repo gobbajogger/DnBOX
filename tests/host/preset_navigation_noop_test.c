@@ -109,9 +109,73 @@ static void synthone_banks(void)
     CHECK(engine_bass_requested_preset(0) == 0 && !engine_bass_preset_pending(0));
 }
 
+static void synthone_full_patch(void)
+{
+    fixture(0, ORIGINAL_SOUND_SYNTHONE);
+    CHECK(!engine_bass_select_preset(1, ORIGINAL_SOUND_SYNTHONE, 0, &proj.sound));
+    await_ready(1);
+    s1_patch_value a, b;
+    CHECK(engine_s1_patch_read(0, 44, &a));
+    CHECK(engine_s1_patch_read(1, 44, &b));
+    undo_start();
+    CHECK(engine_s1_patch_set(0, a.revision, 44, 98) == S1_EDIT_QUEUED);
+    audio();
+    CHECK(engine_s1_patch_read(0, 44, &a) && a.position == 98);
+    s1_patch_value other;
+    CHECK(engine_s1_patch_read(1, 44, &other) && other.physical == b.physical);
+    CHECK(engine_bass_preset_edited(0) && !engine_bass_preset_edited(1));
+    CHECK(!engine_bass_sound_validate(&proj.sound));
+    CHECK(undo_commit_stable() == 1);
+    do_undo(0);
+    audio();
+    CHECK(engine_s1_patch_read(0, 44, &a) && a.physical == b.physical);
+    do_undo(1);
+    audio();
+    CHECK(engine_s1_patch_read(0, 44, &a) && a.position == 98);
+    CHECK(!project_save());
+    CHECK(!engine_bass_select_preset(0, ORIGINAL_SOUND_SYNTHONE, 0, &proj.sound));
+    await_ready(0);
+    CHECK(engine_s1_patch_read(0, 44, &a) && a.physical == b.physical);
+    CHECK(!project_load());
+    engine_apply_sound(&proj.sound);
+    audio();
+    CHECK(engine_s1_patch_read(0, 44, &a) && a.position == 98);
+    CHECK(!engine_bass_sound_validate(&proj.sound));
+}
+
+static void synthone_editor_menu(void)
+{
+    fixture(0, ORIGINAL_SOUND_SYNTHONE);
+    open_list_of_pages();
+    unsigned group = 0;
+    while (group < ui.list_n && (list_rows[group].kind != R_SECTION ||
+           strcmp(pref_name(list_rows[group]), "DELAY"))) ++group;
+    CHECK(group < ui.list_n);
+    ui.list_sel = (uint8_t)group;
+    list_enter();
+    unsigned control = 0;
+    while (control < ui.list_n && strcmp(pref_name(list_rows[control]), "MIX")) ++control;
+    CHECK(control < ui.list_n);
+    ui.list_sel = (uint8_t)control;
+    s1_patch_value before, after;
+    CHECK(engine_s1_patch_read(0, 44, &before));
+    detent(EN_ALGO, 1);
+    audio();
+    CHECK(engine_s1_patch_read(0, 44, &after) && after.position == before.position + 1);
+    CHECK(ui_menu_arrow(-1) && list_rows[ui.list_sel].kind == R_SECTION);
+}
+
 static void synthone_preset_arp(void)
 {
     fixture(0, ORIGINAL_SOUND_SYNTHONE);
+    const pref_t speed = PR(R_ARP, ARP_F_SPEED, 0, 0);
+    CHECK(pref_desc(speed)->max == ARP_S1_RATE_COUNT - 1);
+    for (unsigned rate = 0; rate < ARP_S1_RATE_COUNT; ++rate) {
+        engine_arp_settings edited;
+        pref_set(speed, (int)rate);
+        audio();
+        CHECK(engine_arp_settings_read(0, &edited) && edited.s1_rate == rate + 1);
+    }
     proj.set.bpm_x10 = 1200;
     seq.bpm = 120.0f;
     CHECK(!engine_bass_select_preset(0, ORIGINAL_SOUND_SYNTHONE, 906, &proj.sound));
@@ -180,6 +244,8 @@ int main(void)
     boot();run_ms(50);engine_guard_enable(0);
 #if X0X_S1C && DNBOX_DIAG_S1_906_SPLIT
     load_synthone_banks();
+    synthone_full_patch();
+    synthone_editor_menu();
     synthone_preset_arp();
     synthone_banks();
     printf("PASS %u bank, preset and factory arp checks\n", checks);

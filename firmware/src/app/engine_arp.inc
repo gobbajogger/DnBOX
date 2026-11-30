@@ -128,7 +128,8 @@ int engine_arp_steps_read(unsigned v, engine_arp_steps *out)
 /* field < 16: step field (step << 4 | ARP_S_*) + 16; else settings field. */
 static int arp_edit(unsigned v, uint32_t revision, unsigned step, unsigned field, int value)
 {
-    static const uint8_t lo[ARP_NF] = {0, 0, 1, 0, 1, 0, 1}, hi[ARP_NF] = {1, ARP_NMODES - 1, 4, 9, 16, 12, 100};
+    static const uint8_t lo[ARP_NF] = {0, 0, 1, 0, 1, 0, 1, 1};
+    static const uint8_t hi[ARP_NF] = {1, ARP_NMODES - 1, 4, 9, 16, 12, 100, ARP_S1_RATE_COUNT};
     if (v >= NBASS) return S1_EDIT_REJECTED;
     if (step == 0xFFu ? (field >= ARP_NF || value < lo[field] || value > hi[field])
                       : (step >= ARP_STEPS || field > ARP_S_OCT ||
@@ -137,7 +138,8 @@ static int arp_edit(unsigned v, uint32_t revision, unsigned step, unsigned field
     uint32_t lock = plat_cq_lock();
     int status = S1_EDIT_REJECTED;
     uint32_t request = bass_request[v];
-    if (arp_kind_ok(v) && revision == arp_revision[v]) {
+    if (arp_kind_ok(v) && revision == arp_revision[v] &&
+        (step != 0xFFu || field != ARP_F_S1_RATE || original_bass[v].kind == ORIGINAL_SOUND_SYNTHONE)) {
         if (project_hold || ((request & 0x80000000u) && request != bass_applied[v])) status = S1_EDIT_BUSY;
         else {
             engine_arp_cfg *c = &arp_pending[v];
@@ -148,8 +150,10 @@ static int arp_edit(unsigned v, uint32_t revision, unsigned step, unsigned field
                 if (field == ARP_S_OFFSET) c->offset[step] = (int8_t)(value < -lim ? -lim : value > lim ? lim : value);
                 else if (field == ARP_S_ON) c->on_mask = (uint16_t)(value ? c->on_mask | bit : c->on_mask & ~bit);
                 else c->oct_mask = (uint16_t)(value ? c->oct_mask | bit : c->oct_mask & ~bit);
+            } else if (field == ARP_F_S1_RATE) {
+                engine_arp_s1_select(c, (unsigned)value);
             } else {
-                uint8_t *f[ARP_NF] = {&c->on, &c->mode, &c->range, &c->speed, &c->length, &c->interval, &c->gate};
+                uint8_t *f[] = {&c->on, &c->mode, &c->range, &c->speed, &c->length, &c->interval, &c->gate};
                 *f[field] = (uint8_t)value;
                 if (field == ARP_F_SPEED) c->s1_rate = 0;
             }

@@ -471,10 +471,26 @@ static void build_pages(void);
 /* A matrix band takes one coherent snapshot. Input handlers always read the
  * owner immediately before queuing a change against its revision. */
 static const s1_patch_snapshot *s1_draw_patch;
+#if X0X_S1C
+#include "ui_synthone_controls.h"
+static uint8_t s1_control_group;
+
+static const uint8_t *s1_editor_row(pref_t r)
+{
+    return (const uint8_t *)&s1_editor_controls + (r.a - 1u) * 256u + r.c;
+}
+#endif
+static unsigned s1_ref_id(pref_t r)
+{
+#if X0X_S1C
+    if (r.a) return s1_editor_row(r)[0];
+#endif
+    const s1_patch_descriptor *d = s1_patch_at(r.c);
+    return d ? d->factory_id : 255u;
+}
 static int s1_read(pref_t r, s1_patch_value *value)
 {
-    const s1_patch_descriptor *d = s1_patch_at(r.c);
-    return d && engine_s1_patch_read(r.b, d->factory_id, value);
+    return engine_s1_patch_read(r.b, s1_ref_id(r), value);
 }
 static void s1_edit(pref_t r, int value, int relative)
 {
@@ -482,9 +498,12 @@ static void s1_edit(pref_t r, int value, int relative)
     if (!s1_read(r, &owner)) return;
     if (relative) value += owner.position;
     if (value < 0) value = 0;
-    if (value > S1_PATCH_STEPS) value = S1_PATCH_STEPS;
-    const s1_patch_descriptor *d = s1_patch_at(r.c);
-    int status = engine_s1_patch_set(r.b, owner.revision, d->factory_id, (unsigned)value);
+    unsigned id = s1_ref_id(r), maximum = S1_PATCH_STEPS;
+#if X0X_S1C
+    if (r.a) maximum = s1_extra_steps(id);
+#endif
+    if ((unsigned)value > maximum) value = (int)maximum;
+    int status = engine_s1_patch_set(r.b, owner.revision, id, (unsigned)value);
     if (status == S1_EDIT_QUEUED) mark_dirty();
     else say(status == S1_EDIT_BUSY ? (owner.note_locked ? "NOTE LOCK" : "EDIT BUSY - RETRY") :
              "PATCH CHANGED", 0);
@@ -636,14 +655,30 @@ static const x0x_param_t *pref_desc(pref_t r)
 {
     switch (r.kind) {
 #if X0X_ARP_HOOKS
-    case R_ARP: return arp_desc(r.a);
+    case R_ARP:
+#if X0X_S1C && X0X_ARP_ENGINE
+        if (r.a == ARP_F_SPEED && engine_bass_bank(r.b) == ORIGINAL_SOUND_SYNTHONE) {
+            static const x0x_param_t divisions = {"SPEED", ARP_S1_RATE_COUNT - 1, 13, 0};
+            return &divisions;
+        }
+#endif
+        return arp_desc(r.a);
 #endif
 #if X0X_SYNTHONE_PATCH
     case R_S1PATCH: {
-        const s1_patch_descriptor *d = s1_patch_at(r.c);
         static x0x_param_t pot = {0, S1_PATCH_STEPS, 0, 0};
+#if X0X_S1C
+        if (r.a) {
+            const uint8_t *row = s1_editor_row(r);
+            pot.name = (const char *)row + 2;
+            pot.max = (uint8_t)s1_extra_steps(row[0]);
+            return &pot;
+        }
+#endif
+        const s1_patch_descriptor *d = s1_patch_at(r.c);
         if (!d) return 0;
         pot.name = d->label;
+        pot.max = S1_PATCH_STEPS;
         return &pot;
     }
 #endif
@@ -767,7 +802,7 @@ static UI_DRAW int pref_get(pref_t r)
 #if X0X_SYNTHONE_PATCH
     case R_S1PATCH: {
         const s1_patch_descriptor *d = s1_patch_at(r.c);
-        if (d && s1_draw_patch && bidx() == r.b)
+        if (!r.a && d && s1_draw_patch && bidx() == r.b)
             return (int)((s1_draw_patch->physical[r.c] - d->minimum) *
                          (S1_PATCH_STEPS / (d->maximum - d->minimum)) + .5f);
         s1_patch_value value;
@@ -1188,6 +1223,9 @@ static const char *preset_shown(const char *name)
 static int list_naming;   /* set while a SEL list row is named: full names there */
 static const char *pref_name(pref_t r)
 {
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if (r.kind == R_SECTION && r.b) return (const char *)s1_editor_row(r) + 2;
+#endif
     if(r.kind==R_SECTION)return GLOBAL_SECTIONS[r.a<6?r.a:0];
     if ((r.kind == R_PARTON || r.kind == R_SPAT) && part_is_303(r.a % NPARTS))
         return part_name(r.a % NPARTS);                /* the engine, never "303" for Miami */
@@ -1450,9 +1488,10 @@ X0X_COLD static void pref_value_of(pref_t r, int v, char *num, char *unit)
         return;
 #if X0X_ARP_HOOKS
 #if X0X_S1C && X0X_ARP_ENGINE
-    if (r.kind == R_ARP && r.a == ARP_F_SPEED) {
+    if (r.kind == R_ARP && r.a == ARP_F_SPEED && d->max == ARP_S1_RATE_COUNT - 1) {
         engine_arp_settings arp;
-        if (engine_arp_settings_read(r.b, &arp) && arp.s1_rate) {
+        if (engine_arp_settings_read(r.b, &arp)) {
+            if (!arp.s1_rate) { put_s(num, arp_desc(ARP_F_SPEED)->names[arp.speed]); return; }
             static const uint8_t whole[] = {8, 6, 4, 3, 2};
             unsigned rate = arp.s1_rate - 1u;
             if (rate < sizeof whole) {
@@ -1472,6 +1511,34 @@ X0X_COLD static void pref_value_of(pref_t r, int v, char *num, char *unit)
 #endif
 #if X0X_SYNTHONE_PATCH
     if (r.kind == R_S1PATCH) {
+#if X0X_S1C
+        if (r.a) {
+            const unsigned format = s1_editor_row(r)[1];
+            s1_patch_value owner;
+            if (!s1_read(r, &owner)) return;
+            if (format == S1_UI_SWITCH) put_s(num, ONOFF_N[v != 0]);
+            else if (format == S1_UI_LFO) {
+                static const char *const waves[] = {"SINE", "TRI", "SQR", "SAW"};
+                put_s(num, waves[v & 3]);
+            } else if (format == S1_UI_ROUTE) {
+                static const char *const routes[] = {"OFF", "LFO 1", "LFO 2", "BOTH"};
+                put_s(num, routes[v & 3]);
+            } else if (format == S1_UI_FILTER) {
+                static const char *const filters[] = {"LOW PASS", "HIGH PASS", "BAND PASS"};
+                put_s(num, filters[v <= 2 ? v : 0]);
+            } else if (format == X0X_U_NONE || format == S1_UI_DB) {
+                put_d1(num, owner.physical, 0);
+                if (format == S1_UI_DB) put_s(unit, "dB");
+            } else if (format == X0X_U_HZ && owner.physical < 10.0f) {
+                put_d1(num, owner.physical, 0);
+                put_s(unit, "Hz");
+            } else {
+                unit_value(format, format == X0X_U_PCT ? owner.physical * 100.0f : owner.physical,
+                           num, unit);
+            }
+            return;
+        }
+#endif
         const s1_patch_descriptor *patch = s1_patch_at(r.c);
         float physical;
         if (s1_draw_patch && bidx() == r.b)
@@ -1825,7 +1892,14 @@ static int arp_get(unsigned voice, unsigned field)
     case ARP_F_ON: return s.on;
     case ARP_F_MODE: return s.mode;
     case ARP_F_RANGE: return s.range ? s.range - 1 : 0;
-    case ARP_F_SPEED: return s.speed;
+    case ARP_F_SPEED:
+#if X0X_S1C && X0X_ARP_ENGINE
+        if (engine_bass_bank(voice) == ORIGINAL_SOUND_SYNTHONE) {
+            static const uint8_t nearest[ARP_NSPEED] = {4, 5, 5, 5, 6, 6, 7, 8, 9, 11};
+            return s.s1_rate ? s.s1_rate - 1 : nearest[s.speed];
+        }
+#endif
+        return s.speed;
     case ARP_F_LENGTH: return s.length ? s.length - 1 : 0;
     case ARP_F_INTERVAL: return s.interval;
     case ARP_F_GATE: return s.gate ? s.gate - 1 : 0;
@@ -1836,6 +1910,12 @@ static void arp_set(unsigned voice, unsigned field, int v)
 {
     engine_arp_settings s;
     if (!engine_arp_settings_read(voice, &s)) return;
+#if X0X_S1C && X0X_ARP_ENGINE
+    if (field == ARP_F_SPEED && engine_bass_bank(voice) == ORIGINAL_SOUND_SYNTHONE) {
+        field = ARP_F_S1_RATE;
+        ++v;
+    }
+#endif
     if (field == ARP_F_RANGE || field == ARP_F_LENGTH || field == ARP_F_GATE) v++;
     if (engine_arp_set(voice, s.revision, field, v) == S1_EDIT_REJECTED) say("ARP NOT CHANGED", 0);
 }
@@ -2176,11 +2256,44 @@ static void hdr_name(int g, char *t)
 
 static int list_skip(int i) { return i < ui.list_n && list_rows[i].kind == R_HDR; }
 
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+static void s1_list_controls(const uint8_t *group, unsigned voice)
+{
+    const uint8_t *const catalog = (const uint8_t *)&s1_editor_controls;
+    const uint8_t *const end = catalog + sizeof s1_editor_controls;
+    const uint8_t *row = group ? group + 3 + strlen((const char *)group + 2) : catalog;
+    for (; row < end; row += 3 + strlen((const char *)row + 2)) {
+        const unsigned index = (unsigned)(row - catalog), id = row[0];
+        if (!group && id == 255)
+            list_add(PR(R_SECTION, 1u + index / 256u, voice + 1u, index % 256u));
+        else if (group) {
+            if (id == 255) break;
+            if (id == S1C_P_BCSR) list_add(PR(R_ENG, T_303, voice, ORIGINAL_SYNTHONE_CRUSH));
+            else list_add(PR(R_S1PATCH, 1u + index / 256u, voice, index % 256u));
+        }
+    }
+}
+
+static void s1_enter_group(pref_t r)
+{
+    const uint8_t *group = s1_editor_row(r);
+    ui.list_n = ui.list_sel = ui.list_top = 0;
+    s1_list_controls(group, r.b - 1u);
+    put_s(list_title, (const char *)group + 2);
+    s1_control_group = 1;
+}
+#endif
+
 static void open_list_of_pages(void)
 {
     if (ui.view == V_PART && is_303()) original_list_bank = original_page_bank;
     int p, k, last = -1, groups = 0;
     ui.list_n = 0;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    s1_control_group = 0;
+    if (ui.view == V_PART && is_303() && original_list_bank == ORIGINAL_SOUND_SYNTHONE)
+        s1_list_controls(NULL, (unsigned)bidx());
+#endif
     for (p = 0; p < pg.n; p++)
         if (pg.group[p] != (p ? pg.group[p - 1] : GR_NONE))
             groups++;
@@ -2691,6 +2804,14 @@ static void do_undo(int redo)
             undo_peek(&undo,entry,tag,target.tag[v].bytes,BASS_SOUND_TAG_BYTES);
             if(memcmp(target.cell[v],proj.sound.v[T_303][v],NPARAMS_MAX) ||
                memcmp(&target.tag[v],&proj.sound.bass[v],sizeof target.tag[v]))undo_bass_mask|=1u<<v;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+            else if (original_sound_edit_mask(target.cell[v]) & S1_EXTRA_MASK) {
+                uint8_t extra[S1_EXTRA_BYTES];
+                undo_peek(&undo, entry, cell - v * NPARAMS_MAX + S1_EXTRA_OFFSET(v), extra, sizeof extra);
+                if (memcmp(extra, s1_sound_extra(&proj.sound, (unsigned)v), sizeof extra))
+                    undo_bass_mask |= 1u << v;
+            }
+#endif
         }
         if(undo_bass_mask) {
             engine_project_hold(1);
@@ -3696,7 +3817,11 @@ static uint32_t lock_marks(int t, int v, int base)
 static void turn_ref(pref_t r, int e, int knob)
 {
 #if X0X_SYNTHONE_PATCH
-    if (r.kind == R_S1PATCH) { s1_edit(r, accel(knob, e, S1_PATCH_STEPS), 1); return; }
+    if (r.kind == R_S1PATCH) {
+        const x0x_param_t *d = pref_desc(r);
+        if (d) s1_edit(r, d->max < S1_PATCH_STEPS ? (e > 0 ? 1 : -1) : accel(knob, e, d->max), 1);
+        return;
+    }
 #endif
     if (r.kind == R_BRKSLOT && !r.b) { (void)brk_choice_turn(r, e); return; }
     brk_choice_cancel();
@@ -4574,6 +4699,9 @@ static void list_move(int d)
 static void list_enter(void)
 {
     pref_t r = list_rows[ui.list_sel];
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if (r.kind == R_SECTION && r.b) { s1_enter_group(r); return; }
+#endif
     if (r.kind == R_SECTION) {global_section(r.a);return;}
     if (r.kind != R_ACT)
         return;
@@ -4597,7 +4725,7 @@ static int ui_menu_open(void) { return ui.overlay == O_LIST && !perf_testing(); 
 static int list_sub_arrow(pref_t r, int d)
 {
     if(r.kind!=R_SECTION)return 0;
-    if(d>0)global_section(r.a);
+    if (d > 0) list_enter();
     return 1;
 }
 /* "<" (d = -1) or ">" (d = +1) in a menu: the value of the selected row one step down or up, as ALGORITHM
@@ -4609,6 +4737,12 @@ static int ui_menu_arrow(int d)
     smc_ui_cancel();
 #endif
     pref_t r = list_rows[ui.list_sel];
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if (d < 0 && ui.view == V_PART && s1_control_group) {
+        open_list_of_pages();
+        return 1;
+    }
+#endif
     if (d < 0 && ui.view == V_GLO && ui.glo_section >= 0) {
         global_back();                                /* "<" leaves a settings section, as HOME */
         return 1;                                     /* the held "<" must not edit the section index */
@@ -4750,6 +4884,9 @@ X0X_COLD static void button_tap(int b)
         say(ui.rec ? "RECORD ON: KEYS + KNOBS" : "RECORD OFF", 0);
         break;
     case B_HOME:                                      /* the pattern; again: the song (a list: back) */
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+        if (ui.view == V_PART && ui.overlay == O_LIST && s1_control_group) { open_list_of_pages(); break; }
+#endif
         if(ui.view==V_GLO && ui.overlay==O_LIST && ui.glo_section>=0) {global_back();break;}
         if (ui.overlay != O_NONE || ui.view == V_GLO)
             close_overlay();

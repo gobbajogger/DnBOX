@@ -240,6 +240,77 @@ void s1_part_apply_cell(s1_dry_part *part, const uint8_t cell[32])
             (void)s1c_front_set(&part->e, patch_parameters[i].factory_id, s1_patch_physical(&patch_parameters[i], cell[byte]));
     }
 }
+
+/* Arp, pitch-wheel input and Crush Rate have their own live edit paths.
+ * Three original IDs are unused by the source signal path. */
+int s1_extra_index(unsigned id)
+{
+    if (id < 60) return id == 33 || id == S1C_P_BCSR ? -1 : (int)id;
+    if (id < 115 || id >= 150 || id == 138 || id == 140 || id == 145 || id == 147)
+        return -1;
+    return (int)id - 55;
+}
+
+static float s1_extra_bound(unsigned id, int upper)
+{
+    return s1c_front_clamp(id, upper ? 0x1p127f : -0x1p127f);
+}
+
+unsigned s1_extra_steps(unsigned id)
+{
+    if (s1_extra_index(id) < 0) return 0;
+    switch (id) {
+    case 3: case 4: case 8: case 9: case 13: case 20: case 37: case 41: case 45:
+    case 48: case 49: case 50: case 51: case 52: case 53: case 54: case 55:
+    case 56: case 57: case 58: case 59: case 115: case 120: case 139:
+    case 141: case 142: case 143: case 146: case 148:
+        return (unsigned)(s1_extra_bound(id, 1) - s1_extra_bound(id, 0));
+    default:
+        return S1_PATCH_STEPS;
+    }
+}
+
+unsigned s1_extra_position(unsigned id, float physical)
+{
+    const float minimum = s1_extra_bound(id, 0), maximum = s1_extra_bound(id, 1);
+    return (unsigned)((physical - minimum) * (float)s1_extra_steps(id) / (maximum - minimum) + .5f);
+}
+
+void s1_part_set_extra(s1_dry_part *part, unsigned id, unsigned position)
+{
+    const float minimum = s1_extra_bound(id, 0), maximum = s1_extra_bound(id, 1);
+    const unsigned steps = s1_extra_steps(id);
+    const float value = steps == S1_PATCH_STEPS
+        ? minimum + (maximum - minimum) * ((float)position / (float)S1_PATCH_STEPS)
+        : minimum + (float)position;
+    (void)s1c_front_set(&part->e, id, value);
+    if (id == P_DETM) part->detm = part->e.t[P_DETM];
+}
+
+int s1_extra_valid(const uint8_t extra[S1_EXTRA_BYTES])
+{
+    if (extra[S1_EXTRA_VALUES]) return 0;
+    int edited = 0;
+    for (unsigned i = 0; i < S1_EXTRA_VALUES; ++i) {
+        const unsigned id = i < 60 ? i : i + 55;
+        if (!extra[i]) continue;
+        const unsigned steps = s1_extra_steps(id);
+        if (!steps || s1_patch_slot(id) >= 0 || (unsigned)extra[i] > steps + 1u) return 0;
+        edited = 1;
+    }
+    return edited;
+}
+
+void s1_part_apply_extra(s1_dry_part *part, const uint8_t extra[S1_EXTRA_BYTES])
+{
+    /* Apply the sync switch before applying any saved synchronized rates. */
+    const unsigned sync = 139 - 55;
+    if (extra[sync]) s1_part_set_extra(part, 139, extra[sync] - 1u);
+    for (unsigned i = 0; i < S1_EXTRA_VALUES; ++i) {
+        if (i != sync && extra[i])
+            s1_part_set_extra(part, i < 60 ? i : i + 55, extra[i] - 1u);
+    }
+}
 #endif
 
 int s1_part_param(s1_dry_part *part, unsigned id, float value)

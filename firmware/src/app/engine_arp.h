@@ -44,7 +44,8 @@ typedef struct {
     uint16_t oct_mask;              /* bit n: +1 octave */
 } engine_arp_steps;
 
-enum { ARP_F_ON, ARP_F_MODE, ARP_F_RANGE, ARP_F_SPEED, ARP_F_LENGTH, ARP_F_INTERVAL, ARP_F_GATE, ARP_NF };
+enum { ARP_F_ON, ARP_F_MODE, ARP_F_RANGE, ARP_F_SPEED, ARP_F_LENGTH, ARP_F_INTERVAL,
+       ARP_F_GATE, ARP_F_S1_RATE, ARP_NF };
 enum { ARP_S_OFFSET, ARP_S_ON, ARP_S_OCT };    /* per-step field */
 
 /* Persistent block, explicit bytes (layout in engine_arp_block_* below). */
@@ -65,6 +66,7 @@ void engine_arp_block_encode(const engine_arp_cfg *, uint8_t block[ARP_BLOCK_BYT
 /* Preset field decoders (pure). Return 1 when the id is an arp/seq/AMP2 field. */
 int engine_arp_from_sj6(engine_arp_cfg *, unsigned id, float value);
 int engine_arp_from_s1(engine_arp_cfg *, unsigned id, float value);
+void engine_arp_s1_select(engine_arp_cfg *, unsigned rate);   /* 1..19 */
 /* Frames (44.1 kHz) per arp step at bpm for a SPEED index. */
 uint32_t engine_arp_step_frames(float bpm, unsigned speed);
 

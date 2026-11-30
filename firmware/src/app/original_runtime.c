@@ -331,16 +331,10 @@ static const uint16_t s1_rate_ticks[ARP_S1_RATE_COUNT] = {
 };
 static const uint8_t arp_ticks[ARP_NSPEED] = {48, 36, 32, 24, 18, 16, 12, 8, 6, 3};
 
-static void s1_arp_rate(engine_arp_cfg *c, float beats)
+void engine_arp_s1_select(engine_arp_cfg *c, unsigned rate)
 {
-    unsigned rate = 0, speed = ARP_SPEED_1_16;
-    float gap = 1e9f;
-    for (unsigned i = ARP_S1_RATE_COUNT; i; --i) {
-        float delta = beats * 192.0f - (float)s1_rate_ticks[i - 1];
-        if (delta < 0) delta = -delta;
-        if (delta < gap) { gap = delta; rate = i; }
-    }
-    if (!rate) return;
+    if (!rate || rate > ARP_S1_RATE_COUNT) return;
+    unsigned speed = ARP_SPEED_1_16;
     int best = 1000;
     for (unsigned i = ARP_NSPEED; i; --i) {
         int delta = (int)s1_rate_ticks[rate - 1] - 8 * (int)arp_ticks[i - 1];
@@ -349,6 +343,18 @@ static void s1_arp_rate(engine_arp_cfg *c, float beats)
     }
     c->s1_rate = (uint8_t)rate;
     c->speed = (uint8_t)speed;
+}
+
+static void s1_arp_rate(engine_arp_cfg *c, float beats)
+{
+    unsigned rate = 0;
+    float gap = 1e9f;
+    for (unsigned i = ARP_S1_RATE_COUNT; i; --i) {
+        float delta = beats * 192.0f - (float)s1_rate_ticks[i - 1];
+        if (delta < 0) delta = -delta;
+        if (delta < gap) { gap = delta; rate = i; }
+    }
+    engine_arp_s1_select(c, rate);
 }
 
 /* Synth One parameter ids (S1Parameter.h): 60 arpDirection (0 up, 1 up/down,

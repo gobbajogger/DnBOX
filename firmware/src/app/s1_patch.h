@@ -11,6 +11,19 @@
  * OS11 INIT and historical eight-control cells use no bits in this range. */
 enum { S1_PATCH_FIRST_BYTE = 8, S1_PATCH_COUNT = 13, S1_PATCH_STEPS = 127 };
 #define S1_PATCH_MASK (((UINT32_C(1) << S1_PATCH_COUNT) - 1) << S1_PATCH_FIRST_BYTE)
+#if X0X_S1C
+/* Two independent banks of three existing 32-byte sound rows. The marker
+ * makes older readers reject a patch whose added controls they cannot restore. */
+enum { S1_EXTRA_FIRST_ROW = 4, S1_EXTRA_BYTES = 96, S1_EXTRA_VALUES = 95 };
+#define S1_EXTRA_MASK (UINT32_C(1) << 31)
+#define S1_EXTRA_OFFSET(voice) (S1_EXTRA_FIRST_ROW * 32u + (voice) * S1_EXTRA_BYTES)
+int s1_extra_index(unsigned factory_id);
+unsigned s1_extra_steps(unsigned factory_id);
+unsigned s1_extra_position(unsigned factory_id, float physical);
+int s1_extra_valid(const uint8_t extra[S1_EXTRA_BYTES]);
+#else
+#define S1_EXTRA_MASK UINT32_C(0)
+#endif
 
 typedef struct {
     const char *label;
