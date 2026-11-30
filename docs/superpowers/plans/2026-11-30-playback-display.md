@@ -32,11 +32,11 @@
 
 **Interfaces:** Existing drawing, UI and LCD interfaces remain unchanged. The thin-raster tile arrays reserve one command fingerprint beside each row of 15 pixel fingerprints. Non-thin rendering keeps its existing layout.
 
-- [ ] Write and run the real-UI regression against the published source. Expect failure because unchanged scenes still replay raster slices.
-- [ ] Hash only records intersecting the tile band, including immutable replay context. Keep the existing dirty pixel check and emit behavior.
-- [ ] Run the regression through unchanged scenes, playback, mutations, forced refresh, themes, font state and popup restoration. Expect zero stale pixels and bounded transfer sizes.
-- [ ] Run existing bounded LCD and affected UI tests. Compare before/after framebuffers and record fresh output.
-- [ ] Build both models using the reproduced Nightly settings, inspect flash/pool/RAM. If the added command cache does not fit, first reduce duplicated hash work in this same rendering path; do not remove product features or reduce reserves.
+- [x] Write and run the real-UI regression against the published source. Expect failure because unchanged scenes still replay raster slices.
+- [x] Hash only records intersecting the tile band, including immutable replay context. Keep the existing dirty pixel check and emit behavior.
+- [x] Run the regression through unchanged scenes, playback, mutations, forced refresh, themes, font state and popup restoration. Expect zero stale pixels and bounded transfer sizes.
+- [x] Run existing bounded LCD and affected UI tests. Compare before/after framebuffers and record fresh output.
+- [x] Build both models using the reproduced Nightly settings, inspect flash/pool/RAM. If the added command cache does not fit, first reduce duplicated hash work in this same rendering path; do not remove product features or reduce reserves.
 
 ## Task 2: Measure, independently review and checkpoint
 
@@ -44,7 +44,13 @@
 
 **Interfaces:** Task 1 produces a host-tested candidate and Elite/Pro linked packages; this task compares them to identical baseline inputs.
 
-- [ ] Compare strict-emulator frame cadence and audio counters using the same package inputs, project, keys, timing model and duration as baseline. Expected: faster screen refresh with no increased audio misses. Record limits of each model.
-- [ ] Run the project test command once, classify any failures against the unchanged base, and resolve introduced failures.
-- [ ] Obtain independent whole-diff review; fix material findings with regression evidence.
-- [ ] Commit source, tests and concise measurements to the isolated firmware branch and push a durable checkpoint. Link exact code and available candidate builds; make no unmeasured device claim.
+- [x] Compare strict-emulator frame cadence and audio counters using the same package inputs, project, keys, timing model and duration as baseline. Expected: faster screen refresh with no increased audio misses. Record limits of each model.
+- [x] Run the project test command once, classify any failures against the unchanged base, and resolve introduced failures.
+- [x] Obtain independent whole-diff review; fix material findings with regression evidence.
+- [x] Commit source, tests and concise measurements to the isolated firmware branch and push a durable checkpoint. Link exact code and available candidate builds; make no unmeasured device claim.
+
+## Result
+
+The bounded display fix, both 0.0.31 native builds, preserved candidate packages, strict playback/audio comparison and independent review are complete. [PR #1020](https://github.com/gobbajogger/DnBOX/pull/1020) contains the implementation and evidence.
+
+The full host command completed: 493 pass, 64 fail and 2 explicit not-runs. All 59 scenarios passed. All failing registrations also fail on the unchanged baseline; see [host-suite accounting](../../engineering-delivery/playback-screen-lag/host-suite.md) for environment gaps, the scheduler flake and the identical host timing executable. This is not a passing full product gate. Physical display latency remains unmeasured.

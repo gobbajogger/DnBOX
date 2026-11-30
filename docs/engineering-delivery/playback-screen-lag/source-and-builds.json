@@ -21,6 +21,10 @@
     {
       "path": "tests/host/ui_playback_raster_test.sh",
       "sha256": "5470c66a4f691eeda80ee899b0255ebb4d7903a27e55f916710fa81b1c7e9a47"
+    },
+    {
+      "path": "tests/run_tests.sh",
+      "sha256": "d1fdeb6a5dba0322f0c3e488e8c982f6eafcca5ccbf4309eae603b37bd0ad354"
     }
   ],
   "models": {

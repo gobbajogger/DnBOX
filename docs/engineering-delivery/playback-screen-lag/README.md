@@ -28,7 +28,7 @@ Both models ran the same six held notes, Synth One program 518 with Delay and Ro
 | Valid scored refills in each 24-second run | **2,005 / 2,005** in both | **2,005 / 2,005** in both |
 | Late/incomplete refills, writes to active banks, firmware xruns, load guards | **0** in both | **0** in both |
 
-All 1,550 completed audio banks beginning after six seconds contained audio in each candidate run. Idle cadence was unchanged, and idle screen images were byte-identical. Elite's modeled LCD wire occupation was 1,719 ms in both 24-second runs. The improvement is in foreground rendering work. Dense playback can still produce an occasional longer frame interval; this is not a claim of constant 60 fps.
+All 1,550 completed audio banks beginning after six seconds contained audio in each candidate run. Idle median and 95th-percentile intervals remained 16 and 17 ms on both models, and idle screen images were byte-identical. Elite's modeled LCD wire occupation was 1,719 ms in both 24-second runs. The improvement is in foreground rendering work. Dense playback can still produce an occasional longer frame interval; this is not a claim of constant 60 fps.
 
 [Machine-readable measurements](measurements.json) include runner, observer, ELF, PCM and trace hashes. [Raw DMA witnesses and logs](emulator-evidence.tar.xz) retain the four 24-second runs and shorter observed comparisons. The host-only counter observer produced identical guest RAM, PCM and DMA output to the unmodified emulator on the comparison input. Timestamp measurements count firmware frame starts at millisecond resolution, not completion of the physical LCD scan.
 
@@ -53,7 +53,7 @@ sh tests/host/ui_playback_raster_test.sh
 sh tests/host/lcd_bounded_test.sh
 ```
 
-The broader host-suite run is tracked separately in `host-suite.md`; its pre-existing failures do not establish a passing full product gate.
+The broader host suite completed with **493 passed, 64 failed and 2 explicit not-runs**. All 59 scenarios passed. Every failing registration also fails on the unchanged baseline, including an intermittent scheduler fixture. The host timing probe uses identical executable code on both trees; its initial extra late samples did not recur in an isolated candidate run. [Full accounting and evidence](host-suite.md) distinguish these results from skipped prerequisites and advisory timing checks. This is not a passing full product gate.
 
 ## Native fit and candidate packages
 
