@@ -25,7 +25,8 @@ def instrument(root):
 '''+a);p.write_text(s)
     p=root/'firmware/src/app/ui.c';s=p.read_text()
     s=once(s,'static void cv_lcd_full(uint32_t x, uint32_t y)\n{','static void cv_lcd_full(uint32_t x, uint32_t y)\n{\n    geo_blit(x,y);')
-    s=once(s,'    cv_lcd_pos_t pos = {x, y};','    geo_blit(x,y);\n    cv_lcd_pos_t pos = {x, y};')
+    a='static void cv_commit_rows(int region, uint32_t x, uint32_t y,\n                           uint32_t rows, uint32_t *hashes)\n{'
+    s=once(s,a,a+'\n    geo_blit(x,y);')
     # Current parameter names are rendered once in their semantic face ink.
     p.write_text(s)
 

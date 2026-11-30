@@ -59,8 +59,10 @@ static void check_tie_boundary(int owner, int wrap, int enforce)
     reach_step(owner, 15);
     int y = MAIN_Y + note_y(60, 58, 72) + 2;
     capture("tie-out", owner, wrap);
-    if (enforce)
+    if (enforce) {
+        CHECK(fb[y * 240 + seq_col_x(15) + SEQ_CELL_W] == swap16(dim(part_col(), 9)));
         CHECK(fb[y * 240 + 239] == swap16(dim(part_col(), 9)));
+    }
     if (!wrap) {
         button_tap(B_SEQ);
         button_tap(B_OCTUP);
@@ -73,8 +75,8 @@ static void check_tie_boundary(int owner, int wrap, int enforce)
     uint16_t key_row[18];
     memcpy(key_row, fb + y * 240 + 5, sizeof key_row);
     if (enforce) {
-        CHECK(fb[y * 240 + 23] == swap16(dim(part_col(), 9)));
-        CHECK(fb[y * 240 + 26] == swap16(dim(part_col(), 9)));
+        CHECK(fb[y * 240 + SEQ_GRID_X - 4] == swap16(dim(part_col(), 9)));
+        CHECK(fb[y * 240 + SEQ_GRID_X - 1] == swap16(dim(part_col(), 9)));
     }
     bp->step[next].flags = G_REST;
     capture("tie-in-control", owner, wrap);
@@ -99,7 +101,7 @@ static void check_slide_and_range(int owner, int enforce)
     if (enforce) {
         int y = MAIN_Y + note_y(60, 58, 72) + 2;
         CHECK(!memcmp(before_fb, fb, sizeof before_fb));
-        CHECK(fb[y * 240 + col_x(4) + 14] == swap16(C_WHITE));
+        CHECK(fb[y * 240 + seq_col_x(5)] == swap16(C_WHITE));
     }
     bp->step[5] = (bstep_t){127, G_TIE, 96};
     capture("gen-slide-tie", owner, 0);
@@ -114,8 +116,8 @@ static void check_slide_and_range(int owner, int enforce)
     if (enforce) {
         int bottom = MAIN_Y + note_y(0, -2, 129) + 2;
         int top = MAIN_Y + note_y(127, -2, 129) + 2;
-        CHECK(fb[bottom * 240 + col_x(0) + 4] == swap16(dim(part_col(), 9)));
-        CHECK(fb[top * 240 + col_x(15) + 4] == swap16(dim(part_col(), 9)));
+        CHECK(fb[bottom * 240 + seq_col_x(0) + 4] == swap16(dim(part_col(), 9)));
+        CHECK(fb[top * 240 + seq_col_x(15) + 4] == swap16(dim(part_col(), 9)));
     }
     /* A legal 0..127 pitch span must not paint away time when it becomes
      * denser than the raster. Exercise the real sequencer, not a fake index. */
@@ -132,9 +134,9 @@ static void check_slide_and_range(int owner, int enforce)
         if(enforce) {
             unsigned beat=0,subdivision=0,playhead=0;
             for(int y=33;y<57;y++) { /* clear of seeded note and tie rectangles */
-                beat+=fb[y*240+col_x(4)-1]==swap16(C_DIM);
-                subdivision+=fb[y*240+col_x(5)-1]==swap16(C_LINE);
-                playhead+=fb[y*240+col_x(4)+6]==swap16(dim(part_col(),2));
+                beat+=fb[y*240+seq_col_x(4)-1]==swap16(C_DIM);
+                subdivision+=fb[y*240+seq_col_x(5)-1]==swap16(C_LINE);
+                playhead+=fb[y*240+seq_col_x(4)+SEQ_CELL_W/2]==swap16(dim(part_col(),2));
             }
             printf("PITCH SPACING owner=%d high=%d beat=%u subdivisions=%u cursor=%u\n",
                    owner,high,beat,subdivision,playhead);
@@ -189,8 +191,8 @@ int main(void)
             if (!baseline) {
                 int pitch_y = 20 + note_y(49, 46, 62);
                 CHECK(fb[pitch_y * 240 + 6] != fb[pitch_y * 240 + 21]);
-                CHECK(fb[(pitch_y + 2) * 240 + col_x(phase) + 1] == swap16(C_LINE));
-                CHECK(fb[25 * 240 + col_x(phase) - 1] == swap16((phase & 3) ? C_LINE : C_DIM));
+                CHECK(fb[(pitch_y + 2) * 240 + seq_col_x(phase) + 1] == swap16(C_LINE));
+                CHECK(fb[25 * 240 + seq_col_x(phase) - 1] == swap16((phase & 3) ? C_LINE : C_DIM));
             }
         }
         const char *title = owner ? "CHICAGO TB-3PO" : "MIAMI";

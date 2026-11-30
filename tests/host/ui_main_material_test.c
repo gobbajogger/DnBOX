@@ -2,7 +2,78 @@
 #define SMC_UI_MAIN unused_smc_ui_main
 #include "smc_ui_test.c"
 static void snap(const char *name){project_t *b=malloc(sizeof proj);CHECK(b);memcpy(b,&proj,sizeof proj);ui_frame();CHECK(!memcmp(b,&proj,sizeof proj));free(b);shot(name);}
+static void drum_rows_use_r22_pictograms(void)
+{
+    for (int kit = 0; kit < NKIT; ++kit) {
+        for (int light = 0; light < 2; ++light) {
+            setup(V_SEQ,kit);
+            palette_set(light ? 5 : 0);
+            ui.sel[kit] = 0;
+            dpart_t *drum = &cur_pat()->drum[kit];
+            drum->len = 16;
+            for (int v = 0; v < NDRUM; ++v)
+                for (int step = v % 4; step < 16; step += 4)
+                    sm_set(drum->hit[v],step);
+            sm_set(drum->accent,0);
+            ui_frame();
+
+            for (int v = 0; v <= NDRUM; ++v) {
+                cv_begin(240,11,C_BLACK);
+                if (v == 0) {
+                    uint16_t col = PART_COL[kit];
+                    surface_panel(0,0,32,11,1,col,col,dim(col,5));
+                }
+                if (v == NDRUM)
+                    ui_pictogram(11,1,UI_G_UP,1,C_WHITE);
+                else
+                    dv_body_pictogram(kit ? T_808 : T_909,v,-18,-11,.23f,0,v ? C_GRAY : C_BLACK);
+                for (int y = 0; y < 11; ++y) {
+                    int row = MAIN_Y + v * 11 + y;
+                    if (memcmp(&cv_px[y*240],&fb[row*240],32 * sizeof(uint16_t)))
+                        fprintf(stderr,"DRUM_SEQ_PICTOGRAM_MISMATCH kit=%d light=%d voice=%d row=%d\n",kit,light,v,y);
+                    CHECK(!memcmp(&cv_px[y*240],&fb[row*240],32 * sizeof(uint16_t)));
+                }
+            }
+            char name[48];
+            snprintf(name,sizeof name,"seq-%s-%s",kit ? "808" : "909",light ? "light" : "dark");
+            shot(name);
+        }
+    }
+}
+
+static void mute_marks_are_visible(void)
+{
+    const unsigned themes[] = {0, 5};
+    for (unsigned i = 0; i < sizeof themes / sizeof themes[0]; ++i) {
+        for (int part = PART_909; part <= PART_808; ++part) {
+            setup(V_SEQ,part);
+            palette_set(themes[i]);
+            memset(cur_pat()->drum[part].hit,0,sizeof cur_pat()->drum[part].hit);
+            ui.sel[part] = 0;
+            seq.vmute = 3u << (part * NDRUM);
+            ui_frame();
+            CHECK(fb[(MAIN_Y+4)*240+2] == swap16(C_BLACK));
+            CHECK(fb[(MAIN_Y+DROW+4)*240+2] == swap16(C_GRAY));
+            shot(themes[i] ? (part == PART_909 ? "mute-909-light" : "mute-808-light") :
+                             (part == PART_909 ? "mute-909-dark" : "mute-808-dark"));
+            seq.vmute = 0;
+            ui_frame();
+            CHECK(fb[(MAIN_Y+DROW+4)*240+2] != swap16(C_GRAY));
+        }
+        setup(V_MIX,PART_909);
+        palette_set(themes[i]);
+        seq.mute = MUTE_MASK[PART_808];
+        ui_frame();
+        CHECK(fb[(MAIN_Y+33)*240+45] == swap16(C_GRAY));
+        shot(themes[i] ? "mute-mix-light" : "mute-mix-dark");
+        seq.mute = 0;
+        ui_frame();
+        CHECK(fb[(MAIN_Y+33)*240+45] != swap16(C_GRAY));
+    }
+}
+
 int main(void){
+ drum_rows_use_r22_pictograms();
  /* Compare every pixel of the actual first two sequencer cells to their flat
   * roundrects, including the antialiased corners and hit/empty semantics. */
  setup(V_SEQ,PART_909);
@@ -13,18 +84,18 @@ int main(void){
  sm_set(drum->hit[0],0);
  seq.playing=0;
  const uint16_t bg=RGB(3,7,11);
- uint16_t expected[2][DROW-2][12];
+ uint16_t expected[2][DROW-2][SEQ_CELL_W];
  cv_begin(240,BAND_H,bg);
  for(int c=0;c<2;c++) {
-  box(col_x(c),1,12,DROW-2,c==0?part_col():C_LINE);
+  box(seq_col_x(c),1,SEQ_CELL_W,DROW-2,c==0?part_col():C_LINE);
   for(int y=0;y<DROW-2;y++)
-   memcpy(expected[c][y],&cv_px[(1+y)*240+col_x(c)],sizeof expected[c][y]);
+   memcpy(expected[c][y],&cv_px[(1+y)*240+seq_col_x(c)],sizeof expected[c][y]);
  }
  cv_begin(240,BAND_H,bg);
  draw_drum(0);
  for(int c=0;c<2;c++)
   for(int y=0;y<DROW-2;y++)
-   CHECK(!memcmp(expected[c][y],&cv_px[(1+y)*240+col_x(c)],sizeof expected[c][y]));
+   CHECK(!memcmp(expected[c][y],&cv_px[(1+y)*240+seq_col_x(c)],sizeof expected[c][y]));
  setup(V_HOME,PART_909);open_global();snap("main-global-selected");
  ui.list_sel=ui.list_n-1;ui.list_top=ui.list_sel>5?ui.list_sel-5:0;snap("main-global-last-row");
  ask(ACT_RESET,0,"RESET PROJECT?","SAMPLES ARE KEPT");snap("main-reset-confirmation-no-action");
@@ -39,5 +110,6 @@ int main(void){
  setup(V_MIX,PART_909);for(int p=0;p<NPARTS;p++)eng_peak[p]=5000+p*5000;seq.mute=MUTE_MASK[PART_808];CHECK(part_muted(PART_808));CHECK(!part_muted(PART_909));snap("active-mix-muted");
  setup(V_MIX,PART_909);*page_of(V_MIX)=1;build_pages();for(int v=0;v<NDRUM;v++)eng_hit[0][v]=20+20*v;snap("active-mix909");
  setup(V_MIX,PART_303B);*page_of(V_MIX)=4;build_pages();now_ms=5000;for(int i=0;i<SCOPE_N;i++)eng_scope[i]=(int16_t)(20000*sinf(i*.12f));eng_scope_w+=SCOPE_N;snap("active-wave-fixture");
+ mute_marks_are_visible();
  printf("main_material PASS %u checks; synthetic engine telemetry, no hardware\n",checks);return 0;
 }

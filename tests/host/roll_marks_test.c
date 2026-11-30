@@ -13,7 +13,6 @@ static void tick(uint32_t n) { while (n--) run_ms(1); }
 static const uint8_t NOTE[16] = {48, 55, 52, 60, 48, 57, 50, 59, 53, 48, 55, 60, 51, 58, 49, 56};
 #define ACC_MASK  ((1u << 1) | (1u << 5) | (1u << 9) | (1u << 13))
 #define SLIDE_MASK ((1u << 2) | (1u << 6) | (1u << 10) | (1u << 15))
-static int sx(int c) { return GX + 13 * c + c / 4; }
 static uint16_t px(int x, int y) { return fb[y * 240 + x]; }
 static uint16_t shot_a[240 * 240];
 
@@ -50,14 +49,17 @@ int main(void)
         pattern(1);
         int acc_ok = 0, plain_ok = 0, slide_ok = 0, noslide_ok = 0;
         for (int c = 0; c < 16; c++) {
-            int x = sx(c), y = HDR_H + note_y(NOTE[c], lo, hi);
-            uint16_t body = px(x + 6, y + 2);
+            int x = seq_col_x(c), y = HDR_H + note_y(NOTE[c], lo, hi);
+            uint16_t body = px(x + SEQ_CELL_W / 2, y + 2);
             if (ACC_MASK >> c & 1u) { acc_ok += body == col; CHECK(body == col, "%s step %d: accent is not carried by its note (body %04x, want %04x)", NAME[kind], c + 1, body, col); }
             else { plain_ok += body == dimc; CHECK(body == dimc, "%s step %d: unaccented note body %04x, want dim %04x", NAME[kind], c + 1, body, dimc); }
             /* the gap after the note bar: a slide line, or nothing */
             int ny = c < 15 ? HDR_H + note_y(NOTE[c + 1], lo, hi) : y;
             int y0 = (y < ny ? y : ny), y1 = (y > ny ? y : ny) + 4, w = 0;
-            for (int yy = y0; yy <= y1; yy++) for (int xx = x + 12; xx <= x + 13; xx++) w += px(xx, yy) == white;
+            int end = c < 15 ? seq_col_x(c + 1) : x + SEQ_CELL_W + 2;
+            for (int yy = y0; yy <= y1; yy++)
+                for (int xx = x + SEQ_CELL_W - 1; xx <= end; xx++)
+                    w += px(xx, yy) == white;
             if (SLIDE_MASK >> c & 1u) { slide_ok += w >= 2; CHECK(w >= 2, "%s step %d: slide not drawn from its note toward the next (%d px)", NAME[kind], c + 1, w); }
             else { noslide_ok += w == 0; CHECK(w == 0, "%s step %d: a non-slide step draws a slide mark (%d px)", NAME[kind], c + 1, w); }
         }
@@ -65,7 +67,7 @@ int main(void)
         int outside = 0, inside = 0;
         for (int yy = 0; yy < 240; yy++) for (int xx = 0; xx < 240; xx++) {
             if (fb[yy * 240 + xx] == shot_a[yy * 240 + xx]) continue;
-            int in_roll = yy >= HDR_H + ROLL_TOP - 4 && yy <= HDR_H + ROLL_BOT + 5 && xx >= GX - 8;
+            int in_roll = yy >= HDR_H + ROLL_TOP - 4 && yy <= HDR_H + ROLL_BOT + 5 && xx >= SEQ_GRID_X - 8;
             if (in_roll) inside++; else outside++;
         }
         CHECK(inside > 0, "%s: accent/slide flags changed nothing on the roll", NAME[kind]);

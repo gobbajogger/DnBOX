@@ -24,6 +24,6 @@ PY
     echo "mutant killed: $3"
 }
 mut '(st->flags & BS_ACCENT) ? col : dim(col, 9);' 'dim(col, 9);' "accent not on the note"
-mut 'cv_line(x + 11, y + 2, x + 14, ny + 2, C_WHITE);' 'cv_rect(x + 2, ROLL_BOT + 8 - o, 8, 1, C_WHITE);' "slide as a separate row"
-mut 'cv_line(x + 12, y + 2, x + 14, y + 2 + ((ny > y) - (ny < y)) * 2, C_WHITE);' ';' "no boundary cue on step 16"
+mut 'cv_line(x + SEQ_CELL_W - 1, y + 2, seq_col_x(c + 1), ny + 2, C_WHITE);' 'cv_rect(x + 2, ROLL_BOT + 8 - o, 8, 1, C_WHITE);' "slide as a separate row"
+mut 'cv_line(x + SEQ_CELL_W, y + 2, x + SEQ_CELL_W + 2, y + 2 + ((ny > y) - (ny < y)) * 2, C_WHITE);' ';' "no boundary cue on step 16"
 echo "roll-marks: mutants killed"
