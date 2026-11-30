@@ -196,11 +196,42 @@ static void synthone_editor_menu(void)
     CHECK(ui_menu_arrow(-1) && list_rows[ui.list_sel].kind == R_SECTION);
 }
 
+static void synthone_panel_controls(void)
+{
+    for (int voice = 0; voice < NBASS; ++voice) {
+        fixture(voice, ORIGINAL_SOUND_SYNTHONE);
+        unsigned seen = 0;
+        for (unsigned page = 0; page < pg.n; ++page) {
+            *page_of(V_PART) = (uint8_t)page;
+            for (unsigned knob = 0; knob < 4; ++knob) {
+                const pref_t ref = pg.r[page][knob];
+                if (ref.kind != R_S1PATCH) continue;
+                const s1_patch_descriptor *patch = s1_patch_at(ref.c);
+                CHECK(patch && ref.b == voice && !ref.a);
+                CHECK(!(seen & (1u << ref.c)));
+                seen |= 1u << ref.c;
+                CHECK(s1_ref_id(ref) == patch->factory_id);
+                CHECK(!strcmp(pref_desc(ref)->name, patch->label));
+                s1_patch_value before, after;
+                CHECK(engine_s1_patch_read((unsigned)voice, patch->factory_id, &before));
+                const int delta = before.position == S1_PATCH_STEPS ? -1 : 1;
+                detent(EN_K1 + (int)knob, delta);
+                audio();
+                CHECK(engine_s1_patch_read((unsigned)voice, patch->factory_id, &after));
+                CHECK(after.position == before.position + delta);
+            }
+        }
+        CHECK(seen == (1u << S1_PATCH_COUNT) - 1u);
+    }
+}
+
 static void synthone_all_controls(void)
 {
     for (unsigned voice = 0; voice < NBASS; ++voice) {
         fixture((int)voice, ORIGINAL_SOUND_SYNTHONE);
-        open_list_of_pages();
+        edges(1u << B_SEL, 0);
+        edges(0, 0);
+        CHECK(ui.overlay == O_LIST);
         pref_t groups[14];
         unsigned group_count = 0, control_count = 0;
         uint8_t seen[150] = {0};
@@ -371,6 +402,7 @@ int main(void)
 #if X0X_S1C && DNBOX_DIAG_S1_906_SPLIT
     load_synthone_banks();
     synthone_full_patch();
+    synthone_panel_controls();
     synthone_editor_menu();
     synthone_all_controls();
     synthone_sync_rates();

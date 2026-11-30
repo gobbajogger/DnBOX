@@ -8,7 +8,6 @@
 #include "app/original_sound.h"
 
 static struct { uint32_t frames; int32_t wheel[2]; uint16_t wheel_mod_seq; } fm1_in;
-uint8_t smk_clip_mode_on(void) { return 0; }
 /* Exact native utility from firmware/src/x0x.c, absent in the host unity. */
 static inline int32_t clamp(int32_t v, int32_t lo, int32_t hi) { return v < lo ? lo : v > hi ? hi : v; }
 /* This fixture uses the synth parts, not the hardware clip page. */

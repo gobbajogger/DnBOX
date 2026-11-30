@@ -2079,7 +2079,8 @@ static void describe_pages(pages_t *out, page_query_t *query, int view, int p, i
                 /* The final EFFECT row uses the engine's independent control slot. */
                 if (kind == ORIGINAL_SOUND_SYNTHONE && row + 1 < count) {
                     for (int col=0; col<4; ++col)
-                        if (refs[col].kind != R_NONE) refs[col].kind = R_S1PATCH;
+                        if (refs[col].kind != R_NONE)
+                            refs[col] = PR(R_S1PATCH, 0, b, refs[col].c);
                 }
 #endif
 #if X0X_ARP_HOOKS
@@ -4962,6 +4963,9 @@ X0X_COLD static void button_tap(int b)
         }
         break;
     case B_SEQ:                                       /* the part's steps; again: the next page */
+#if X0X_ARP_HOOKS
+        arp_held = -1;
+#endif
         if (ui.view == V_SEQ && ui.overlay == O_NONE)
             *page_of(V_SEQ) = (uint8_t)((cur_page() + 1) % pg.n);
         else
@@ -5534,6 +5538,9 @@ X0X_COLD static void input_body(void)
         } else if (ui.overlay == O_LIST) {
             list_move(e > 0 ? 1 : -1);
         } else {
+#if X0X_ARP_HOOKS
+            arp_held = -1;
+#endif
             int p = cur_page() + (e > 0 ? 1 : -1);
             if (ui.view == V_MIX || ui.view == V_FX ||
                 (ui.view == V_PART && (is_drum() || is_303()))) /* #63 safe browsing. */
