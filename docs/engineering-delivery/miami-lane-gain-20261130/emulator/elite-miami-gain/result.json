@@ -1,0 +1,65 @@
+{
+  "source_commit": "c48859111f0eb7bcc5877ad6f7290847a199a93d",
+  "model": "elite",
+  "scenario": "miami-gain",
+  "duration_ms": 24000,
+  "wall_seconds": 149.94,
+  "ui_frame_starts": 686,
+  "max_audio_render_us": 9207,
+  "firmware_late": 0,
+  "xruns": 0,
+  "guard_activations": 0,
+  "xdata_fonts": 1,
+  "hardware_tested": false,
+  "engine_kinds": [
+    1,
+    0
+  ],
+  "lane_gain_multipliers": [
+    3.981071949005127,
+    3.981071949005127,
+    3.981071949005127,
+    3.981071949005127,
+    3.981071949005127
+  ],
+  "rows_triggered": [
+    11,
+    11
+  ],
+  "dma_refill_verified": true,
+  "dma_traced_halves": 2010,
+  "dma_scored_halves": 2008,
+  "dma_incomplete_refills": 0,
+  "dma_late_refills": 0,
+  "dma_modified_active_banks": 0,
+  "dma_failed_edge_count": 0,
+  "dma_first_failed_edge": null,
+  "dma_period_ticks": 33423360,
+  "first_edge_tick": 1961226576,
+  "last_edge_tick": 69108756816,
+  "shot_overshoot_ticks": 474,
+  "coverage_start_ms": 1000,
+  "min_refill_margin_us": 2405.2326388888887,
+  "completed_banks_nonzero_after_6s": [
+    1550,
+    1550
+  ],
+  "criteria": {
+    "all_scored_dma_refills_valid": true,
+    "no_firmware_late_xruns_guards": true,
+    "peak_render_under_10809us": true,
+    "fonts_valid": true,
+    "all_kit_rows_played": true,
+    "all_loaded_banks_nonzero": true,
+    "expected_engine_kinds": true,
+    "gain_values_loaded": true
+  },
+  "status": "PASS",
+  "artifact_sha256": {
+    "run.log": "5cf36f7c7e7405edaa02aa188261a50de54c4a828b3a773a34017a3a75662307",
+    "ram.bin": "0e4bfffe779d48fb18b8365b10208d572fb0adba0dbd029cae48e2a729b207c8",
+    "stereo.s16le": "ac2a786e5b36dc5a9d9e8f68ec406543f07600094dacb95e057e16a90548f25b",
+    "dma.jsonl": "82118ae5a07b1489573d282f18460d3d0e6b4a66127155a0cd486935af215bfb",
+    "work/lcd.ppm": "3db23aeb8bbe5277cff5a3445fda5ba12e52e0af7ecb2d16e8fbaf2c01226d69"
+  }
+}

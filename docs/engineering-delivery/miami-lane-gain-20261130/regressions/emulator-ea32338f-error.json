@@ -1,0 +1,26 @@
+{
+  "elite-loaded": {
+    "model": "elite",
+    "scenario": "loaded",
+    "status": "ERROR",
+    "error": "DMA was reconfigured during playback"
+  },
+  "pro-loaded": {
+    "model": "pro",
+    "scenario": "loaded",
+    "status": "ERROR",
+    "error": "DMA was reconfigured during playback"
+  },
+  "pro-miami-gain": {
+    "model": "pro",
+    "scenario": "miami-gain",
+    "status": "ERROR",
+    "error": "DMA was reconfigured during playback"
+  },
+  "elite-miami-gain": {
+    "model": "elite",
+    "scenario": "miami-gain",
+    "status": "ERROR",
+    "error": "DMA was reconfigured during playback"
+  }
+}

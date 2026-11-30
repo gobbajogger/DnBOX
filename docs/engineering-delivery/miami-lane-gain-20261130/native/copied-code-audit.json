@@ -1,0 +1,86 @@
+{
+  "decoder_sha256": "49cf0a9750a0d4aa014cb77b5668f9e6eafc8c13eb901bc984f8290731de577c",
+  "objdump_sha256": "f7e449e2c8001d5ed4493a45d1f5f304c8910418e4074acdc8715079ef64e08a",
+  "models": {
+    "ea32338f-elite": {
+      "source_commit": "ea32338fe12a88987ebef9bb80321b103556e5b7",
+      "model": "elite",
+      "status": "FAIL",
+      "exit": 2,
+      "command": [
+        "python3",
+        "-B",
+        "/home/agent/dnbox-lane-gain-builds/native-ea32338f/source/docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/realtime-playback/audit-layout.py",
+        "/home/agent/dnbox-lane-gain-builds/native-ea32338f/source/build/lane-gain-elite/smk37-elite/x0x.elf",
+        "/workspace/scratch/5783b5fcc0f0/build-inputs/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "/home/agent/dnbox-lane-gain-builds/native-audit-tools/fm1-emu",
+        "--direct"
+      ],
+      "elf_sha256": "64c997bd1aa6b4422ab2644fe0b88b6a744362c5b7700a74b66150049cf5e22f",
+      "script_sha256": "93141e8cc01ff773fa91f38b4c6a0a2fa54b3402440b6969fd440657589baec8",
+      "log": "/home/agent/dnbox-lane-gain-builds/copied-code-audit/ea32338f-elite.log",
+      "log_sha256": "184c825dc11c2c29ec6ae59ab8d5ea108fe3245772dda31fc5df203b4d94b7c3",
+      "output": "usage: audit-layout.py [-h] [--direct] elf objdump decoder\naudit-layout.py: error: run_job at 0x2009a40 branches out of copied code to 0x205ba28\n"
+    },
+    "ea32338f-pro": {
+      "source_commit": "ea32338fe12a88987ebef9bb80321b103556e5b7",
+      "model": "pro",
+      "status": "FAIL",
+      "exit": 2,
+      "command": [
+        "python3",
+        "-B",
+        "/home/agent/dnbox-lane-gain-builds/native-ea32338f/source/docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/realtime-playback/audit-layout.py",
+        "/home/agent/dnbox-lane-gain-builds/native-ea32338f/source/build/lane-gain-pro/smk37/x0x.elf",
+        "/workspace/scratch/5783b5fcc0f0/build-inputs/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "/home/agent/dnbox-lane-gain-builds/native-audit-tools/fm1-emu",
+        "--direct"
+      ],
+      "elf_sha256": "a52d1b58f2bff6ae4ce35a62aa22b479eee1ba60fbd0672e8e97e476684fe5f4",
+      "script_sha256": "93141e8cc01ff773fa91f38b4c6a0a2fa54b3402440b6969fd440657589baec8",
+      "log": "/home/agent/dnbox-lane-gain-builds/copied-code-audit/ea32338f-pro.log",
+      "log_sha256": "184c825dc11c2c29ec6ae59ab8d5ea108fe3245772dda31fc5df203b4d94b7c3",
+      "output": "usage: audit-layout.py [-h] [--direct] elf objdump decoder\naudit-layout.py: error: run_job at 0x2009a40 branches out of copied code to 0x205ba28\n"
+    },
+    "c4885911-elite": {
+      "source_commit": "c48859111f0eb7bcc5877ad6f7290847a199a93d",
+      "model": "elite",
+      "status": "PASS",
+      "exit": 0,
+      "command": [
+        "python3",
+        "-B",
+        "/home/agent/dnbox-lane-gain-builds/native-c4885911/source/docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/realtime-playback/audit-layout.py",
+        "/home/agent/dnbox-lane-gain-builds/native-c4885911/source/build/lane-gain-elite/smk37-elite/x0x.elf",
+        "/workspace/scratch/5783b5fcc0f0/build-inputs/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "/home/agent/dnbox-lane-gain-builds/native-audit-tools/fm1-emu",
+        "--direct"
+      ],
+      "elf_sha256": "260de69ee8cec844746998dfa5b319e0d27a2488b52e7e3abbf0b84bd47a1136",
+      "script_sha256": "93141e8cc01ff773fa91f38b4c6a0a2fa54b3402440b6969fd440657589baec8",
+      "log": "/home/agent/dnbox-lane-gain-builds/copied-code-audit/c4885911-elite.log",
+      "log_sha256": "5693eb2db72e9d553c8078c03e358ed2349b1b07d1e45f1fa0e3b42ca4f40baa",
+      "output": "Permanent code 36888 B, delay-backed code 98440 B, audio queue 0 B\nPool margin 688 B, 7046 independently decoded relative transfers\n"
+    },
+    "c4885911-pro": {
+      "source_commit": "c48859111f0eb7bcc5877ad6f7290847a199a93d",
+      "model": "pro",
+      "status": "PASS",
+      "exit": 0,
+      "command": [
+        "python3",
+        "-B",
+        "/home/agent/dnbox-lane-gain-builds/native-c4885911/source/docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/realtime-playback/audit-layout.py",
+        "/home/agent/dnbox-lane-gain-builds/native-c4885911/source/build/lane-gain-pro/smk37/x0x.elf",
+        "/workspace/scratch/5783b5fcc0f0/build-inputs/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "/home/agent/dnbox-lane-gain-builds/native-audit-tools/fm1-emu",
+        "--direct"
+      ],
+      "elf_sha256": "0c7a434755dad7ace7a13ac94e5350c8a871f852900e42dec61ad4eab3f7b2d4",
+      "script_sha256": "93141e8cc01ff773fa91f38b4c6a0a2fa54b3402440b6969fd440657589baec8",
+      "log": "/home/agent/dnbox-lane-gain-builds/copied-code-audit/c4885911-pro.log",
+      "log_sha256": "5693eb2db72e9d553c8078c03e358ed2349b1b07d1e45f1fa0e3b42ca4f40baa",
+      "output": "Permanent code 36888 B, delay-backed code 98440 B, audio queue 0 B\nPool margin 688 B, 7046 independently decoded relative transfers\n"
+    }
+  }
+}

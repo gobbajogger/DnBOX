@@ -52,6 +52,8 @@ enum { PART_909, PART_808, PART_303A, PART_303B, PART_BRK, NPARTS };
 /* T_MIX, per part: level, reverb send, delay send, pan (64 = centre),
  * channel cutoff (127 = open, before the master filter). */
 enum { MX_LEVEL, MX_REV, MX_DLY, MX_PAN, MX_CUT, MX_NPARAMS };
+/* Settings trim has reserved storage and a separate queue index, never a motion pot. */
+enum { MX_GAIN = MX_NPARAMS, LANE_GAIN_ZERO = 12, LANE_GAIN_MAX = 24, LANE_GAIN_TAG_OFFSET = 8, LANE_GAIN_VALUES_OFFSET = 12 };
 #define NVOICES_MAX 12                 /* a drum machine: 11 tracks + the kit */
 #define NPARAMS_MAX 32                 /* fixed sound cell, including original factory/edit metadata */
 
@@ -204,6 +206,31 @@ typedef struct {
     bass_sound_tag_t bass[NBASS]; /* explicit LE bytes; never native ABI encoding */
 #endif
 } sound_t;
+/* Versioned use of previously opaque spare mixer cells; old projects stay at
+ * unity even when their unused bytes are nonzero. Row NPARTS bytes 0..4 hold
+ * SMC cutoff presets; the gain marker uses bytes 8..11 and five gains use 12..16. */
+_Static_assert((int)LANE_GAIN_TAG_OFFSET >= (int)NPARTS && LANE_GAIN_TAG_OFFSET + 4 <= LANE_GAIN_VALUES_OFFSET &&
+               LANE_GAIN_VALUES_OFFSET + NPARTS <= NPARAMS_MAX,
+               "lane gains and saved cutoff presets must have disjoint storage");
+static inline __attribute__((always_inline)) int engine_lane_gain_tagged(const sound_t *s)
+{
+    if (!s) return 0;
+    uint32_t actual, expected;
+    __builtin_memcpy(&actual, s->v[T_MIX][NPARTS] + LANE_GAIN_TAG_OFFSET, 4);
+    __builtin_memcpy(&expected, "LG01", 4);
+    return actual == expected;
+}
+static inline int engine_lane_gain_validate(const sound_t *s)
+{
+    if (!s) return -1;
+    if (engine_lane_gain_tagged(s))
+        for (int p=0; p<NPARTS; ++p)
+            if (s->v[T_MIX][NPARTS][LANE_GAIN_VALUES_OFFSET+p] > LANE_GAIN_MAX) return -1;
+    return 0;
+}
+int engine_lane_gain_get(const sound_t *s, int part);
+int engine_lane_gain_set(sound_t *s, int part, int position);
+void engine_lane_gain_reload(const sound_t *s);
 #if X0X_S1C && X0X_SYNTHONE_PATCH
 _Static_assert(NPARAMS_MAX == 32 && S1_EXTRA_OFFSET(NBASS) <= sizeof(((sound_t *)0)->v[T_303]),
                "Synth One patch extensions must fit the spare bass rows");
