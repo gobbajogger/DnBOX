@@ -12,6 +12,7 @@
 
 static uint8_t recovery_pristine[sizeof nor], recovery_before[sizeof nor];
 static unsigned recovery_failures;
+static unsigned recovery_refusal_reads, recovery_success_reads;
 
 static void recovery_reset(void)
 {
@@ -42,7 +43,7 @@ static void recovery_refused(const char *name)
 {
     memcpy(recovery_before, nor, sizeof nor);
     int rc = ldr_session();
-    recovery_failures += check(name, rc == -20 && requests == 27u && !erases &&
+    recovery_failures += check(name, rc == -20 && requests == recovery_refusal_reads && !erases &&
         !bad_range && !record_cleared && !f0_asked && !memcmp(nor, recovery_before, sizeof nor));
 }
 
@@ -55,6 +56,12 @@ int main(int argc, char **argv)
     unsigned len;
     assert(entry_of(logical, 104, &len) && len == 69632u);
     assert(entry_of(logical, 105, &len) && len == 16384u);
+    /* The complete package moves FITTAB into flash.bin and removes type 102:
+     * eight fewer preflight reads and sixteen fewer write-pass reads. */
+    unsigned fittab = entry_of(logical, 102, &len);
+    assert(!fittab || len == 4096u);
+    recovery_refusal_reads = fittab ? 27u : 19u;
+    recovery_success_reads = fittab ? 1804u : 1780u;
     memset(nor, 255, sizeof nor);
     assert(flash_off(old) + T_APP_HI <= old_len);
     memcpy(nor, old + flash_off(old), T_APP_HI);
@@ -75,7 +82,7 @@ int main(int argc, char **argv)
     memcpy(recovery_before, nor, sizeof nor);
     int rc = ldr_session();
     recovery_failures += check("recovery completes with user-data update signatures",
-        rc == 0 && requests == 1804u && !bad_range && record_cleared && f0_asked);
+        rc == 0 && requests == recovery_success_reads && !bad_range && record_cleared && f0_asked);
     recovery_failures += check("project, boot, owner, shadows and all user slots preserved",
         recovery_data_unchanged());
     int staging_erased = 1;
@@ -91,7 +98,8 @@ int main(int argc, char **argv)
         char name[96];
         recovery_reset();
         nor[slot ? 0xD6000u : 0xC2000u] = 0;
-        snprintf(name, sizeof name, "invalid active %u still refuses at 27 with every byte intact", slot + 1u);
+        snprintf(name, sizeof name, "invalid active %u still refuses at %u with every byte intact",
+                 slot + 1u, recovery_refusal_reads);
         recovery_refused(name);
 
         recovery_reset();

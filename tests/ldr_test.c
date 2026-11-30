@@ -282,6 +282,46 @@ int main(int argc, char **argv)
         assert(ldr_session() == -20 && !erases && !record_cleared);
         memcpy(nor+off, baseline+off, 512);
     }
+    /* The application never treats non-FSMP shadow bytes as a recovery image.
+     * Exercise install with leftover non-sample metadata and preserve it exactly. */
+    for (unsigned slot = 0; slot < 2; slot++) {
+        const uint32_t shadow = 0xB0000u + slot * 4096u;
+        memcpy(nor, baseline, sizeof nor);
+        memcpy(nor + shadow, "OLD!", 4);
+        reset_counters();
+        requests = 0;
+        const int rc = ldr_session();
+        if (rc) fprintf(stderr,"unused shadow %u blocked: rc=%d after %u requests\n", slot+1,rc,requests);
+        assert(rc == 0 && record_cleared && f0_asked);
+        assert(!memcmp(nor + shadow, "OLD!", 4));
+        assert(!memcmp(nor + shadow+4, baseline + shadow+4, 4092u));
+        uint32_t fitlen;
+        const uint32_t fit = entry_of(logical, 102, &fitlen);
+        if (fit) assert(fitlen == 4096u && !memcmp(nor+0xFE000u, logical+fit, fitlen));
+        else {
+            uint8_t hdrfit[32];
+            memcpy(hdrfit, nor + 0x9C380u, sizeof hdrfit);
+            uint32_t key;
+            assert(!ldr_chip_key(&key));
+            ldr_sfc(hdrfit, sizeof hdrfit, 0x9C380u - LDR_APP_LO, key);
+            assert(!memcmp(hdrfit, "FTR1", 4));
+        }
+        assert(!memcmp(nor+0xC2000u, baseline+0xC2000u, 65536u));
+        assert(!memcmp(nor+0xD6000u, baseline+0xD6000u, 53248u));
+        assert(protect_ok() && bad_range == 0);
+    }
+    for (unsigned slot = 0; slot < 2; slot++) {
+        const uint32_t shadow = 0xB0000u + slot * 4096u;
+        memcpy(nor, baseline, sizeof nor);
+        memcpy(nor + shadow, baseline + 0xC2000u, 32);
+        nor[shadow+17] = 255;
+        reset_counters();
+        assert(ldr_session() == -20 && !erases && !record_cleared);
+    }
+    memcpy(nor, baseline, sizeof nor);
+    memcpy(nor + 0xC2000u, "OLD!", 4);
+    reset_counters();
+    assert(ldr_session() == -20 && !erases && !record_cleared);
     for (unsigned sector = 0; sector < 21; sector++) {
         memcpy(nor, baseline, sizeof nor);
         reset_counters();

@@ -545,6 +545,8 @@ def build_app():
              f"-I{GEN.relative_to(SRC)}"]
     if fittab_rodata_enabled():
         flags.append("-DX0X_FITTAB_RODATA=1")
+    if fittab_in_app():
+        flags.append("-DX0X_FITTAB_IN_APP=1")
     factory_roots = []
     if SUPERJ6_FACTORY == "1":
         names = ["engine_superj6_factory_load"]
@@ -620,7 +622,10 @@ def build_app():
         if txt.count("LENGTH = 0x8DFBC") != 1:
             raise SystemExit("app.ld: the XIP LENGTH line was not found")
         ld = OUT / "app.ld"
-        ld.write_text(txt.replace("LENGTH = 0x8DFBC", f"LENGTH = {APP_CODE_MAX:#X}".replace("0X", "0x")))
+        txt = txt.replace("LENGTH = 0x8DFBC", f"LENGTH = {APP_CODE_MAX:#X}".replace("0X", "0x"))
+        if fittab_in_app():
+            txt = txt.replace("0x020FA590", "0x02098390")
+        ld.write_text(txt)
     # Keep the 591 table policy: 10a coalescing regressed strict Pro timing.
     # Do not re-enable it without exact-image timing qualification.
     lto_link = []
@@ -738,6 +743,13 @@ def fittab_rodata_enabled():
     if flag == "1" and BOARD != "smk37":
         raise SystemExit("X0X_FITTAB_RODATA requires SMK-37")
     return flag == "1"
+
+
+def fittab_in_app():
+    enabled = os.environ.get("X0X_FITTAB_IN_APP", "0") == "1"
+    if enabled and not fittab_rodata_enabled():
+        raise SystemExit("in-app FITTAB requires FITTAB rodata on SMK-37")
+    return enabled
 
 
 def fittab_rodata(*, generate_headers=False):
@@ -1154,10 +1166,14 @@ def main():
         raise SystemExit("build: checks failed")
     split_path = os.environ.get("DNBOX_LOCAL_S1_906_PACK")
     split = Path(split_path).read_bytes() if split_path else None
-    if split is not None:
+    if split is not None or (fittab_in_app() and "-DDNBOX_DIAG_S1_906_SPLIT=1" in CFLAGS):
         fm1pkg_make.SLOTMAP["smk37"] = list(fm1pkg_make.S1_SPLIT_MAP)
-    pkg = fm1pkg_make.ufw(fm1pkg_make.flash_image(img, fm1pkg_make.KEY), ota, PRODUCT, xdata=xdata, fittab=fittab,
-                          fdata=fdata, s1_split=split)
+    break_dir = os.environ.get("DNBOX_LOCAL_FIVE_BREAKS")
+    breaks = tuple((Path(break_dir) / f"slot{i}.img").read_bytes() for i in (1, 2)) if break_dir else None
+    app_fittab = fittab if fittab_in_app() else None
+    pkg = fm1pkg_make.ufw(fm1pkg_make.flash_image(img, fm1pkg_make.KEY, app_fittab), ota, PRODUCT, xdata=xdata,
+                          fittab=None if app_fittab is not None else fittab,
+                          fdata=fdata, s1_split=split, break_images=breaks)
     (pkg_dir / name).write_bytes(pkg)
     print(f"app      {OUT / 'x0x.bin'}  {len(img)} B")
     print(f"loader   {LDR / 'ota.bin'}  {len(ota)} B")

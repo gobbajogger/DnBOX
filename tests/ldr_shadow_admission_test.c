@@ -14,6 +14,7 @@
 static uint8_t shadow_pristine[sizeof nor], shadow_before[sizeof nor];
 static unsigned shadow_failures, shadow_cases;
 static unsigned retired_shadow_sector;
+static unsigned shadow_refusal_reads, shadow_success_reads;
 
 static void shadow_reset(void)
 {
@@ -42,7 +43,7 @@ static void shadow_result(const char *name, int expected)
 {
     memcpy(shadow_before, nor, sizeof nor);
     int rc = ldr_session();
-    unsigned want_reads = expected ? 27u : 1804u;
+    unsigned want_reads = expected ? shadow_refusal_reads : shadow_success_reads;
     int ok = rc == expected && requests == want_reads && !bad_range && protect_ok();
     if (expected) {
         ok = ok && !erases && !record_cleared && !f0_asked &&
@@ -77,6 +78,13 @@ int main(int argc, char **argv)
     unsigned len;
     assert(entry_of(logical, 104, &len) && len == 69632u);
     assert(entry_of(logical, 105, &len) && len == 16384u);
+    /* Golden request counts for the original external FITTAB package and the
+     * complete package with FITTAB inside flash.bin. The latter omits the
+     * eight preflight reads and sixteen write-pass reads of type 102. */
+    unsigned fittab = entry_of(logical, 102, &len);
+    assert(!fittab || len == 4096u);
+    shadow_refusal_reads = fittab ? 27u : 19u;
+    shadow_success_reads = fittab ? 1804u : 1780u;
     memset(nor, 255, sizeof nor);
     assert(flash_off(old) + T_APP_HI <= old_len);
     memcpy(nor, old + flash_off(old), T_APP_HI);
@@ -173,11 +181,17 @@ int main(int argc, char **argv)
     }
 
     shadow_reset();
-    unsigned fittab = entry_of(logical, 102, &len);
-    assert(fittab && len == 4096u);
-    logical[fittab + 2048u] ^= 1;
-    shadow_result("damaged FITTAB still refuses before writes", -15);
-    logical[fittab + 2048u] ^= 1;
+    if (fittab) {
+        logical[fittab + 2048u] ^= 1;
+        shadow_result("damaged FITTAB still refuses before writes", -15);
+        logical[fittab + 2048u] ^= 1;
+    } else {
+        unsigned xdata = entry_of(logical, 101, &len);
+        assert(xdata && len == 8192u);
+        logical[xdata + 2048u] ^= 1;
+        shadow_result("damaged XDATA still refuses before writes", -13);
+        logical[xdata + 2048u] ^= 1;
+    }
 
     free(old);
     free(logical);

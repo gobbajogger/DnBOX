@@ -918,7 +918,7 @@ static void ED_COLD ed_handle(const uint8_t *f, uint32_t n)
     case ED_FITTAB: {                                 /* read only: FITTAB present (1) or absent (0), then the
                                                        * region's 16 B header as read now, each byte 2 x 7 bits, low
                                                        * first: the installers compare it with the package (read back) */
-        const uint8_t *h = (const uint8_t *)FL_XIP(FL_FITTAB_LO);
+        const uint8_t *h = (const uint8_t *)FL_XIP(FITTAB_READ_OFF);
         const uint8_t *blob = fittab_blob(h, FL_FITTAB_HI - FL_FITTAB_LO, FITTAB_LEN, FITTAB_CRC32);
         uint32_t k;
         ed_b(blob ? 1 : 0);
