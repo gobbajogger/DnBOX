@@ -228,6 +228,13 @@ static void synthone_all_controls(void)
                 CHECK(pref_desc(r) && pref_desc(r)->max && *pref_name(r));
                 ui.list_sel = (uint8_t)i;
                 int position = pref_get(r), delta = position == pref_desc(r)->max ? -1 : 1;
+                if (r.kind == R_S1PATCH && (position == 0 || position == pref_desc(r)->max)) {
+                    const sound_t before = proj.sound;
+                    ui.dirty = 0;
+                    detent(EN_ALGO, -delta);
+                    CHECK(!engine_s1_patch_pending() && !ui.dirty);
+                    CHECK(!memcmp(&before, &proj.sound, sizeof before));
+                }
                 detent(EN_ALGO, delta);
                 audio();
                 CHECK(pref_get(r) == position + delta);
@@ -235,10 +242,10 @@ static void synthone_all_controls(void)
             }
             CHECK(ui_menu_arrow(-1));
         }
-        CHECK(control_count == 90);
+        CHECK(control_count == 91);
         for (unsigned id = 0; id < sizeof seen; ++id) {
             const int expected = (id < 60 && id != 33) ||
-                (id >= 115 && id <= 137) || id == S1_EXTRA_TEMPO_SYNC ||
+                (id >= 115 && id <= 137) || id == S1_EXTRA_TEMPO_SYNC || id == S1_EXTRA_SYNC_BPM ||
                 (id >= 141 && id <= 144) || id == 146 || id >= 148;
             CHECK(seen[id] == expected);
         }
@@ -256,6 +263,29 @@ static void synthone_all_controls(void)
     }
 }
 
+static void synthone_sync_rates(void)
+{
+    fixture(0, ORIGINAL_SOUND_SYNTHONE);
+    CHECK(!engine_bass_select_preset(0, ORIGINAL_SOUND_SYNTHONE, 17, &proj.sound));
+    await_ready(0);
+    s1_patch_value sync, original, changed, restored;
+    CHECK(engine_s1_patch_read(0, S1_EXTRA_TEMPO_SYNC, &sync) && sync.position == 0);
+    CHECK(engine_s1_patch_read(0, 43, &original));
+    CHECK(engine_s1_patch_set(0, sync.revision, S1_EXTRA_TEMPO_SYNC, 1) == S1_EDIT_QUEUED);
+    audio();
+    CHECK(engine_s1_patch_read(0, 43, &changed));
+    CHECK(engine_s1_patch_set(0, sync.revision, S1_EXTRA_SYNC_BPM, 17) == S1_EDIT_QUEUED);
+    audio();
+    CHECK(engine_s1_patch_read(0, 43, &restored) && restored.physical != changed.physical);
+    CHECK(engine_s1_patch_set(0, sync.revision, S1_EXTRA_TEMPO_SYNC, 0) == S1_EDIT_QUEUED);
+    audio();
+    CHECK(engine_s1_patch_read(0, 43, &restored) && restored.physical == original.physical);
+    CHECK(!project_save() && !project_load());
+    engine_apply_sound(&proj.sound);
+    audio();
+    CHECK(engine_s1_patch_read(0, 43, &restored) && restored.physical == original.physical);
+}
+
 static void synthone_preset_arp(void)
 {
     fixture(0, ORIGINAL_SOUND_SYNTHONE);
@@ -263,9 +293,13 @@ static void synthone_preset_arp(void)
     CHECK(pref_desc(speed)->max == ARP_S1_RATE_COUNT - 1);
     for (unsigned rate = 0; rate < ARP_S1_RATE_COUNT; ++rate) {
         engine_arp_settings edited;
+        ui.dirty = 0;
         pref_set(speed, (int)rate);
+        CHECK(ui.dirty && engine_arp_pending());
+        CHECK(project_save() == -8 && ui_project_begin() == UI_PROJECT_BUSY);
         audio();
         CHECK(engine_arp_settings_read(0, &edited) && edited.s1_rate == rate + 1);
+        if (!rate) CHECK(edited.speed == 0);  /* the longest legacy fallback */
     }
     proj.set.bpm_x10 = 1200;
     seq.bpm = 120.0f;
@@ -338,6 +372,7 @@ int main(void)
     synthone_full_patch();
     synthone_editor_menu();
     synthone_all_controls();
+    synthone_sync_rates();
     synthone_preset_arp();
     synthone_banks();
     printf("PASS %u bank, preset and factory arp checks\n", checks);

@@ -1284,7 +1284,7 @@ static void smk_wheels(void)
         bend_now = (int16_t)bend;
     }
     if (mw != mw_now) {
-        if (cut_part < 0 && mw && is_303())
+        if (cut_part < 0 && mw && is_303() && engine_bass_mod_param(bidx()) >= 0)
             cut_part = (int8_t)bidx();
         if (cut_part >= 0) {
             /* mw 0 is down (closed / min depth). mw 127 is up (open / max depth). */
@@ -1302,7 +1302,10 @@ static void smk_wheels(void)
     for (int v = 0; v < NBASS; ++v) {
         int t = engine_bass_ext_touch(v);
         if (t & 1) motion_touch(PR(R_ENG, T_303, v, original_sound_bend_id((unsigned)engine_bass_bank(v))));
-        if (t & 2) motion_touch(PR(R_ENG, T_303, v, engine_bass_mod_param(v)));
+        if (t & 2) {
+            int param = engine_bass_mod_param(v);
+            if (param >= 0) motion_touch(PR(R_ENG, T_303, v, param));
+        }
     }
 #if X0X_BASS_PRESET_PREVIEW
     engine_bass_wheel_owners((uint8_t)((bend_part >= 0 && bend_part < NBASS ? 1u << bend_part : 0u) |

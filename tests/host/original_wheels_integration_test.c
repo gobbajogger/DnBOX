@@ -114,6 +114,23 @@ static void synthone_wheels(int voice)
         }
     macro_is(peer, ORIGINAL_CHICAGO_PITCH_BEND, 0.5f);
     CHECK(memcmp(&saved, &proj.sound, sizeof saved) == 0);
+    ui.part = (uint8_t)(PART_303A + voice);
+    seq.clk_src = SEQ_CLK_AUTO;
+    seq_start(&seq);
+    audio(128);
+    CHECK(seq.playing);
+    ui.rec = 1;
+    lane_t saved_lanes[NLANE];
+    memcpy(saved_lanes, proj.arr.lane, sizeof saved_lanes);
+    physical(550, 690);
+    CHECK(wheel_probe_queue() == 0 && wheel_probe_owners() == 0);
+    audio(128);
+    for (unsigned source = 0; source < 3; ++source) {
+        midi(source, (unsigned)(2 + voice), 0xb0u, 1, 127);
+        audio(128);
+        physical(550, 690);
+        CHECK(!memcmp(saved_lanes, proj.arr.lane, sizeof saved_lanes));
+    }
     printf("PASS voice=%d kind=Synth One checks=%u physical-CQ-runtime=real PCM=%016llx\n",
            voice, checks, (unsigned long long)pcm_hash);
 }

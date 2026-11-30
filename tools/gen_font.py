@@ -465,6 +465,9 @@ def main(out, compressed=True, codec=None):
         if name in xdata_indexes:
             lines.append(f"#define FONT_{name}_OFF (FONT_XDATA_STORAGE.index_{name})")
         else:
+            if name == "M":
+                lines += ["#if X0X_FITTAB_IN_APP && X0X_S1C && X0X_SYNTHONE_PATCH",
+                          '__attribute__((section(".app_tail.font_index")))', "#endif"]
             lines.append(f"static const uint16_t FONT_{name}_OFF[{len(offs)}] = {{" + ", ".join(map(str, offs)) + "};")
         # A packed font may omit a redundant width array, never its metrics.
         # Some BDF/custom faces have independent advances: retain their table.

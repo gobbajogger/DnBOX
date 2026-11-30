@@ -2,6 +2,7 @@
 /* Helper laws follow AudioKit Synth One's S1Rate / setSynthParameter (MIT, AudioKit
  * contributors); this is an independent C rewrite for the compact engine. */
 #include "s1c_front.h"
+#include "../../../hal/fm_mac.h"
 #include "s1c_tables.inc"
 static float dict_f(uint8_t i) { union { uint32_t u; float f; } v; v.u = s1c_dict[i]; return v.f; }
 #define MINV(id) dict_f(s1c_imin[id])
@@ -31,7 +32,11 @@ float s1c_front_clamp(unsigned id, float x)
     float lo = MINV(id), hi = MAXV(id);
     return x < lo ? lo : x > hi ? hi : x;
 }
-static void put(s1c *s, unsigned id, float x) { s1c_set(s, id, s1c_front_clamp(id, x)); }
+/* Preset recall can call this from the copied delay lease. */
+static void put(s1c *s, unsigned id, float x)
+{
+    FM1_XIP_ENTRY(s1c_set)(s, id, s1c_front_clamp(id, x));
+}
 static float nearest_frequency(float x, float bpm, float lo, float hi)
 {
     float best = 1.f / rate_time(bpm, 0), diff = 1e9f;

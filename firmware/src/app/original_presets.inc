@@ -298,6 +298,9 @@ int engine_bass_note_validate(const lane_t *l)
     if(l->used!=1 || l->t!=BASS_NOTE_TARGET || l->pat>=NPAT ||
        l->part<PART_303A || l->part>PART_303B || l->v>=NSTEPS ||
        l->i!=BASS_NOTE_VERSION || l->rsv)return -1;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if (original_sound_edit_mask(l->val) & S1_EXTRA_MASK) return -1;
+#endif
     for(int i=BASS_NOTE_USED;i<NSTEPS;i++)if(l->val[i])return -1;
     int rc=bass_tagged_cell_validate(mut->val,(bass_sound_tag_t *)(mut->val+BASS_NOTE_TAG),&bank);
     if(rc)return rc;

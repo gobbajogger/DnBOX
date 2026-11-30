@@ -9,6 +9,8 @@ static volatile uint32_t arp_revision[NBASS];
 static engine_arp_cfg arp_pending[NBASS];
 static volatile uint8_t arp_pending_flag[NBASS];
 
+int engine_arp_pending(void) { return arp_pending_flag[0] || arp_pending_flag[1]; }
+
 static int arp_kind_ok(unsigned v)
 {
     const original_runtime_part *p = &original_bass[v];

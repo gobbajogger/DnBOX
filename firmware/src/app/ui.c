@@ -503,6 +503,7 @@ static void s1_edit(pref_t r, int value, int relative)
     if (r.a) maximum = s1_extra_steps(id);
 #endif
     if ((unsigned)value > maximum) value = (int)maximum;
+    if (relative && value == owner.position) return;
     int status = engine_s1_patch_set(r.b, owner.revision, id, (unsigned)value);
     if (status == S1_EDIT_QUEUED) mark_dirty();
     else say(status == S1_EDIT_BUSY ? (owner.note_locked ? "NOTE LOCK" : "EDIT BUSY - RETRY") :
@@ -1526,9 +1527,10 @@ X0X_COLD static void pref_value_of(pref_t r, int v, char *num, char *unit)
             } else if (format == S1_UI_FILTER) {
                 static const char *const filters[] = {"LOW PASS", "BAND PASS", "HIGH PASS"};
                 put_s(num, filters[v <= 2 ? v : 0]);
-            } else if (format == X0X_U_NONE || format == S1_UI_DB) {
+            } else if (format == X0X_U_NONE || format == S1_UI_DB || format == S1_UI_BPM) {
                 put_d1(num, owner.physical, 0);
                 if (format == S1_UI_DB) put_s(unit, "dB");
+                else if (format == S1_UI_BPM) put_s(unit, "bpm");
             } else if (format == X0X_U_HZ && owner.physical < 10.0f) {
                 put_d1(num, owner.physical, 0);
                 put_s(unit, "Hz");
@@ -1906,6 +1908,12 @@ static int arp_get(unsigned voice, unsigned field)
     }
     return 0;
 }
+static void arp_edited_status(int status)
+{
+    if (status == S1_EDIT_QUEUED) mark_dirty();
+    else say(status == S1_EDIT_BUSY ? "EDIT BUSY - RETRY" : "ARP NOT CHANGED", 0);
+}
+
 static void arp_set(unsigned voice, unsigned field, int v)
 {
     engine_arp_settings s;
@@ -1917,7 +1925,7 @@ static void arp_set(unsigned voice, unsigned field, int v)
     }
 #endif
     if (field == ARP_F_RANGE || field == ARP_F_LENGTH || field == ARP_F_GATE) v++;
-    if (engine_arp_set(voice, s.revision, field, v) == S1_EDIT_REJECTED) say("ARP NOT CHANGED", 0);
+    arp_edited_status(engine_arp_set(voice, s.revision, field, v));
 }
 /* SEQ page 4: SEQUENCE, PRESET, KEYS, ARP SEQ. */
 static int arp_seq_page(void)
@@ -1927,9 +1935,8 @@ static int arp_seq_page(void)
 static void arp_step_edit(unsigned step, unsigned field, int v)
 {
     engine_arp_settings s;
-    if (engine_arp_settings_read((unsigned)bidx(), &s) &&
-        engine_arp_step_set((unsigned)bidx(), s.revision, step, field, v) == S1_EDIT_REJECTED)
-        say("ARP NOT CHANGED", 0);
+    if (engine_arp_settings_read((unsigned)bidx(), &s))
+        arp_edited_status(engine_arp_step_set((unsigned)bidx(), s.revision, step, field, v));
 }
 static void arp_step_by(int by)                /* K5: one semitone; OCT: twelve */
 {
@@ -10426,6 +10433,9 @@ X0X_COLD static int project_acquire(int reset)
         (!reset && (seq.playing || seq.req_start || seq.req_cont || seq.req_stop || engine_project_notes()
 #if X0X_SYNTHONE_PATCH
                     || engine_s1_patch_pending()
+#endif
+#if X0X_ARP_ENGINE
+                    || engine_arp_pending()
 #endif
                     ))) {
         engine_project_hold(0);

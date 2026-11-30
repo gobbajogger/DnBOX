@@ -29,12 +29,24 @@ static void fit_apply(s1c *e)
     e->rv.fit[0] = 0.5f; e->rv.fit[1] = 1.0f; e->rv.fit[2] = 1.0f; e->dfmt = 0;
 }
 
-static void emit(void *context, unsigned id, float physical) { (void)s1c_front_set((s1c *)context, id, physical); }
+#if X0X_SYNTHONE_PATCH
+static const uint8_t synced_rates[] = {15, 47, 36, 43};
+#endif
 
-static void load_init(s1c *e)
+static void emit(void *context, unsigned id, float physical)
 {
-    s1c_init(e, S1C_SR, NULL);
-    for (unsigned i = 0; i < 150u; ++i) (void)s1c_front_set(e, i, s1c_front_init(i));
+    s1_dry_part *part = context;
+#if X0X_SYNTHONE_PATCH
+    for (unsigned i = 0; i < sizeof synced_rates; ++i)
+        if (id == synced_rates[i]) part->factory_rates[i] = physical;
+#endif
+    (void)s1c_front_set(&part->e, id, physical);
+}
+
+static void load_init(s1_dry_part *part)
+{
+    s1c_init(&part->e, S1C_SR, NULL);
+    for (unsigned i = 0; i < 150u; ++i) emit(part, i, s1c_front_init(i));
 }
 
 unsigned s1_part_set_pack(const uint8_t *p, uint32_t bytes)
@@ -128,11 +140,17 @@ int s1_part_program(s1_dry_part *part, unsigned program)
     s1c *e = &part->e;
     int ok = 1;
     if (program != S1_PART_INIT && program >= s1_part_programs()) { program = S1_PART_INIT; ok = 0; }
-    load_init(e);
+    load_init(part);
     if (program != S1_PART_INIT) {
         char name[S1PACK_NAME_MAX];
-        if (s1_part_read(program, name, emit, e) < 0) { load_init(e); program = S1_PART_INIT; ok = 0; }
+        if (s1_part_read(program, name, emit, part) < 0) { load_init(part); program = S1_PART_INIT; ok = 0; }
     }
+#if X0X_SYNTHONE_PATCH
+    /* Keep the factory's original audible rates when a program starts unsynced. */
+    if (!e->t[S1_EXTRA_TEMPO_SYNC])
+        for (unsigned i = 0; i < sizeof synced_rates; ++i)
+            part->factory_rates[i] = e->t[synced_rates[i]];
+#endif
     fit_apply(e);
     /* The engine clears its voices when mono changes; a program load is not a change. */
     e->mono_prev = (uint8_t)e->t[P_MONO];
@@ -244,6 +262,7 @@ void s1_part_apply_cell(s1_dry_part *part, const uint8_t cell[32])
  * Three original IDs are unused by the source signal path. */
 int s1_extra_index(unsigned id)
 {
+    if (id == S1_EXTRA_SYNC_BPM) return S1_EXTRA_BYTES - 1;
     if (id < 60) return id == 33 || id == S1C_P_BCSR ? -1 : (int)id;
     if (id < 115 || id >= 150 || id == 138 || id == 140 || id == 145 || id == 147)
         return -1;
@@ -285,40 +304,46 @@ static void s1_part_set_position(s1_dry_part *part, unsigned id, unsigned positi
     (void)s1c_front_set(&part->e, id, value);
 }
 
+static unsigned s1_extra_id(unsigned index)
+{
+    if (index < 60) return index;
+    return index == S1_EXTRA_BYTES - 1 ? S1_EXTRA_SYNC_BPM : index + 55;
+}
+
 int s1_extra_valid(const uint8_t extra[S1_EXTRA_BYTES])
 {
-    if (extra[S1_EXTRA_VALUES]) return 0;
     int edited = 0;
-    for (unsigned i = 0; i < S1_EXTRA_VALUES; ++i) {
-        const unsigned id = i < 60 ? i : i + 55;
+    for (unsigned i = 0; i < S1_EXTRA_BYTES; ++i) {
         if (!extra[i]) continue;
-        const unsigned steps = s1_extra_steps(id);
+        const unsigned id = s1_extra_id(i), steps = s1_extra_steps(id);
         if (!steps || s1_patch_slot(id) >= 0 || (unsigned)extra[i] > steps + 1u) return 0;
         edited = 1;
     }
     return edited;
 }
 
+static void s1_part_sync_rates(s1_dry_part *part, const uint8_t extra[S1_EXTRA_BYTES])
+{
+    for (unsigned i = 0; i < sizeof synced_rates; ++i) {
+        const unsigned id = synced_rates[i];
+        if (extra[id]) s1_part_set_position(part, id, extra[id] - 1u);
+        else (void)s1c_front_set(&part->e, id, part->factory_rates[i]);
+    }
+}
+
 void s1_part_set_extra(s1_dry_part *part, const uint8_t extra[S1_EXTRA_BYTES], unsigned id)
 {
     s1_part_set_position(part, id, extra[s1_extra_index(id)] - 1u);
-    if (id == S1_EXTRA_TEMPO_SYNC) {
-        /* Snap from each requested position so a live toggle matches a reload. */
-        static const uint8_t rates[] = {15, 47, 36, 43};
-        for (unsigned i = 0; i < sizeof rates; ++i)
-            if (extra[rates[i]]) s1_part_set_position(part, rates[i], extra[rates[i]] - 1u);
-    }
+    if (id == S1_EXTRA_TEMPO_SYNC || id == S1_EXTRA_SYNC_BPM)
+        s1_part_sync_rates(part, extra);
 }
 
 void s1_part_apply_extra(s1_dry_part *part, const uint8_t extra[S1_EXTRA_BYTES])
 {
-    /* Apply the sync switch before applying any saved synchronized rates. */
-    const unsigned sync = S1_EXTRA_TEMPO_SYNC - 55;
-    if (extra[sync]) s1_part_set_position(part, S1_EXTRA_TEMPO_SYNC, extra[sync] - 1u);
-    for (unsigned i = 0; i < S1_EXTRA_VALUES; ++i) {
-        if (i != sync && extra[i])
-            s1_part_set_position(part, i < 60 ? i : i + 55, extra[i] - 1u);
-    }
+    for (unsigned i = 0; i < S1_EXTRA_BYTES; ++i)
+        if (extra[i]) s1_part_set_position(part, s1_extra_id(i), extra[i] - 1u);
+    if (extra[S1_EXTRA_TEMPO_SYNC - 55] || extra[S1_EXTRA_BYTES - 1])
+        s1_part_sync_rates(part, extra);
 }
 #endif
 

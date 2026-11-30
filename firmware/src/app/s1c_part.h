@@ -26,6 +26,9 @@ typedef struct {
 #if S1C_LIVE_DELAY && DNBOX_DIAG_S1_SHARED_DELAY
     uint8_t delay_shared;       /* retain the loan kind across preset reloads */
 #endif
+#if X0X_SYNTHONE_PATCH
+    float factory_rates[4];     /* before LFO, pan and delay rates are tempo-snapped */
+#endif
 } s1_dry_part;
 
 /* Original bitCrushSampleRate is 2048..48000 Hz. Turning up the crush

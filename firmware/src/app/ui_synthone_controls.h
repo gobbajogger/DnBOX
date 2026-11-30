@@ -3,7 +3,7 @@
  * nibbles, and a terminated label.
  * Group rows use id 255. The list holds offsets into the catalog so an open
  * group can reuse the regular parameter list without larger UI buffers. */
-enum { S1_UI_SWITCH = 8, S1_UI_DB, S1_UI_LFO, S1_UI_ROUTE, S1_UI_FILTER };
+enum { S1_UI_SWITCH = 8, S1_UI_DB, S1_UI_LFO, S1_UI_ROUTE, S1_UI_FILTER, S1_UI_BPM };
 #define S1_EDITOR_CONTROLS(GROUP, CONTROL) \
     GROUP(0, "OSCILLATORS") \
     CONTROL(0, X0X_U_PCT, "OSC 1 MORPH") \
@@ -86,9 +86,10 @@ enum { S1_UI_SWITCH = 8, S1_UI_DB, S1_UI_LFO, S1_UI_ROUTE, S1_UI_FILTER };
     CONTROL(44, X0X_U_PCT, "MIX") \
     CONTROL(137, X0X_U_PCT, "FILTER TRACK") \
     CONTROL(S1_EXTRA_TEMPO_SYNC, S1_UI_SWITCH, "TEMPO SYNC") \
+    CONTROL(S1_EXTRA_SYNC_BPM, S1_UI_BPM, "FX SYNC TEMPO") \
     GROUP(10, "PHASER") \
     CONTROL(116, X0X_U_PCT, "MIX") \
-    CONTROL(117, X0X_U_NONE, "RATE") \
+    CONTROL(117, S1_UI_BPM, "RATE") \
     CONTROL(118, X0X_U_PCT, "FEEDBACK") \
     CONTROL(119, X0X_U_HZ, "NOTCH WIDTH") \
     GROUP(11, "MAIN COMP") \
@@ -122,7 +123,11 @@ S1_EDITOR_CONTROLS(S1_LABEL_FITS, S1_CONTROL_FITS)
 #define S1_CONTROL_RECORD(id, unit, label) {id, (sizeof(label) << 4) | (unit), label},
 static const struct {
     S1_EDITOR_CONTROLS(S1_GROUP_MEMBER, S1_CONTROL_MEMBER)
-} s1_editor_controls = {
+} s1_editor_controls
+#if X0X_FITTAB_IN_APP
+__attribute__((section(".app_tail.synthone_editor")))
+#endif
+= {
     S1_EDITOR_CONTROLS(S1_GROUP_RECORD, S1_CONTROL_RECORD)
 };
 #undef S1_GROUP_MEMBER

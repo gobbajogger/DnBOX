@@ -74,6 +74,7 @@ uint32_t engine_arp_step_frames(float bpm, unsigned speed);
 #if !X0X_SYNTHONE_PATCH
 enum { S1_EDIT_REJECTED, S1_EDIT_QUEUED, S1_EDIT_BUSY };
 #endif
+int engine_arp_pending(void);
 int engine_arp_settings_read(unsigned voice, engine_arp_settings *out);
 int engine_arp_set(unsigned voice, uint32_t revision, unsigned field, int value);
 int engine_arp_steps_read(unsigned voice, engine_arp_steps *out);

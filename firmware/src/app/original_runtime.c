@@ -6,6 +6,7 @@
 #if X0X_S1C
 #include "chicago_fx2_compact.h"
 #endif
+#include <limits.h>
 #include <string.h>
 
 #if DNBOX_DIAG_CHICAGO_BACKEND_SRAM
@@ -335,7 +336,7 @@ void engine_arp_s1_select(engine_arp_cfg *c, unsigned rate)
 {
     if (!rate || rate > ARP_S1_RATE_COUNT) return;
     unsigned speed = ARP_SPEED_1_16;
-    int best = 1000;
+    int best = INT_MAX;
     for (unsigned i = ARP_NSPEED; i; --i) {
         int delta = (int)s1_rate_ticks[rate - 1] - 8 * (int)arp_ticks[i - 1];
         if (delta < 0) delta = -delta;
