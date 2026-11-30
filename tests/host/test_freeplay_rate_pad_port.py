@@ -35,8 +35,8 @@ def compile_and_run():
     signatures = (
         'static int __attribute__((noinline)) physical_page_owner(void)',
         'static int division_pad_owner(void)',
-        'static int division_value_index(int v, int steps)',
         'static pref_t division_pad_ref(int pad)',
+        'static const uint8_t *division_pad_values(void)',
         'static int division_pad_value(pref_t r, int pad)',
         'static int division_pad_index(void)',
         'static int division_shape_index(void)',
@@ -176,6 +176,24 @@ int main(void) {
             if(kind==0)pots[voice][16]=14;else arp[voice][ARP_F_SPEED]=kind==2?0:1;
             assert(division_pad_index()==-1);leds(&lit,&dim);assert(!(lit&255u));
         }
+        /* Every knob/CC value retains its native quantized rate and LED.
+         * This also covers all rates that are valid but absent from pads. */
+        pref_t rate_ref=division_pad_ref(0);
+        int saved=pref_get(rate_ref);
+        for(int raw=0;raw<128;raw++) {
+            if(rate_ref.kind==R_ENG)pots[voice][rate_ref.c]=raw;
+            else arp[voice][rate_ref.a]=raw;
+            int expected=-1,steps=kind==1?7:9;
+            for(int pad=0;pad<8;pad++) {
+                int current=kind<2?(raw*steps+63)/127:raw;
+                int selected=kind<2?(rate[kind][pad]*steps+63)/127:rate[kind][pad];
+                if(current==selected)expected=pad;
+            }
+            assert(division_pad_index()==expected);leds(&lit,&dim);
+            assert((lit&255u)==(expected<0?0u:1u<<expected));
+        }
+        if(rate_ref.kind==R_ENG)pots[voice][rate_ref.c]=saved;
+        else arp[voice][rate_ref.a]=saved;
     }
     assert(!note_down && !note_up);
     ui.part=0;banks[0]=1;++serial;

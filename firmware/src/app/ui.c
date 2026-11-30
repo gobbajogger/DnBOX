@@ -5171,10 +5171,6 @@ static int division_pad_owner(void)
     return 0;
 #endif
 }
-static int division_value_index(int v, int steps)
-{
-    return v < 0 ? 0 : v > 127 ? steps : (v * steps + 63) / 127;
-}
 /* Miami keeps its eight wobble rates and four shapes. Other engines use
  * their actual arpeggiator speed/direction; pad 13 toggles it explicitly. */
 enum { DIVISION_SHAPE_PADS = 4 };
@@ -5192,37 +5188,39 @@ static pref_t division_pad_ref(int pad)
     return NONE;
 #endif
 }
+static const uint8_t *division_pad_values(void)
+{
+    /* Canonical knob/ARP values serve both edits and selected-pad readback. */
+    static const uint8_t values[4][12] = {
+        [ORIGINAL_SOUND_CHICAGO] = {0,42,85,113,28,71,99,127,64,0,127,127},
+        [ORIGINAL_SOUND_MIAMI] = {0,18,36,54,73,91,109,127,0,42,85,127},
+#if X0X_S1C && X0X_ARP_ENGINE
+        [ORIGINAL_SOUND_SYNTHONE] = {4,5,7,9,6,8,10,11,0,1,2,3},
+#else
+        [ORIGINAL_SOUND_SYNTHONE] = {0,3,6,8,2,5,7,9,0,1,2,3},
+#endif
+        [ORIGINAL_SOUND_JUNO] = {0,3,6,8,2,5,7,9,0,1,2,3}
+    };
+    return values[engine_bass_bank(bidx())];
+}
 static int division_pad_value(pref_t r, int pad)
 {
-    static const uint8_t speed[8] = {0,3,6,8,2,5,7,9};
-#if X0X_S1C && X0X_ARP_ENGINE
-    static const uint8_t s1_speed[8] = {4,5,7,9,6,8,10,11};
-#endif
-    int kind = engine_bass_bank(bidx());
     if (pad == 12) return !pref_get(r) * (r.kind == R_ENG ? 127 : 1);
-    if (kind == ORIGINAL_SOUND_MIAMI)
-        return pad < 8 ? (pad * 127 + 3) / 7 : ((pad - 8) * 127 + 1) / 3;
-    if (kind == ORIGINAL_SOUND_CHICAGO)
-        return pad < 8 ? (speed[pad] * 127 + 4) / 9 : pad == 8 ? 64 : pad == 9 ? 0 : 127;
-#if X0X_S1C && X0X_ARP_ENGINE
-    if (pad < 8 && kind == ORIGINAL_SOUND_SYNTHONE) return s1_speed[pad];
-#endif
-    return pad < 8 ? speed[pad] : pad - 8;
+    return division_pad_values()[pad];
 }
 static int division_pad_index(void)
 {
     pref_t r = division_pad_ref(0);
     int current = original_display_value(r);
-    int steps = engine_bass_bank(bidx()) == ORIGINAL_SOUND_MIAMI ? 7 : 9;
     if (r.kind == R_ENG) {
         const ui_original_control_view *v = original_text_view(r,current);
-        current = v ? (v->kind == ORIGINAL_SOUND_MIAMI ? v->wobble_rate : v->arp_speed) : -1;
+        if (!v) return -1;
+        current = v->kind == ORIGINAL_SOUND_MIAMI ?
+            (v->wobble_rate * 127 + 3) / 7 : (v->arp_speed * 127 + 4) / 9;
     }
-    for (int pad = 0; pad < 8; ++pad) {
-        int value = division_pad_value(r,pad);
-        if (r.kind == R_ENG) value = division_value_index(value,steps);
-        if (current == value) return pad;
-    }
+    const uint8_t *values = division_pad_values();
+    for (int pad = 0; pad < 8; ++pad)
+        if (current == values[pad]) return pad;
     return -1; /* valid dotted/native rates outside the pad bank stay unlit */
 }
 static int division_shape_index(void)
