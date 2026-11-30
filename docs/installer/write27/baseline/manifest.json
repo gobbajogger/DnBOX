@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "source_repository": "https://github.com/gobbajogger/DnBOX",
+  "source_commit": "d42b93372037b3e7735ce94f38ac7d5494b563ac",
+  "source_blobs": {
+    "firmware/loader/ldr_core.c": "8d47246c6123e4425688b9b491f3f26305690a58",
+    "firmware/loader/ldr_sample_bound.h": "2ba2b63212916ede87141cb9a215a7ffa97cf405",
+    "firmware/hal/fm1_flash_map.h": "0746664352f077828d7dd933c520c1c15d485b78",
+    "firmware/src/ota.c": "d4720d1a4752dd926ffaa43452346e98093ad41b",
+    "tests/ldr_test.c": "86f79f00f50fce38e32557ee4bda5f273ef6bcfd",
+    "firmware/hal/fm1_cc.h": "7243d70064bae9001e0eedd88565b84da76b6e69",
+    "firmware/src/x0x_endian.h": "4c4787b273aa6a2c8cd83c18d393ed2e44995a69"
+  },
+  "package_repository": "https://github.com/gobbajogger/DnBOX-nightly",
+  "package_commit": "e3fa6cd679a5df666984a51ef38a25456068bc89",
+  "package_pairs": {
+    "elite": {
+      "old": {
+        "version": "0.0.26",
+        "sha256": "95b3195f4767ef5df33b365197b01203873e5eec3d7fa497c73e5e509484a4a6",
+        "size": 651732
+      },
+      "new": {
+        "version": "0.0.28",
+        "sha256": "ba43e0646e760a4381bfa3883845bba51a6e9451297a06cdc362634583450cb2",
+        "size": 751124
+      }
+    },
+    "pro": {
+      "old": {
+        "version": "0.0.26",
+        "sha256": "ce67d560eebd03cb8b9087f7723b1e0b71fb7cca256184cdfdd55a8c27c708b8",
+        "size": 651730
+      },
+      "new": {
+        "version": "0.0.28",
+        "sha256": "8e1527fa9bc680fc0484c1d61d6d4071e38b4b198baf184b0f6a39b392909a20",
+        "size": 751124
+      }
+    }
+  },
+  "parser_sha256": "9b0401318a7d208a794270f13b4c72088f8e9d0cdc06a8d83a2b90ffdf514c68",
+  "expected": {
+    "rejected_local_header": {
+      "return_code": -20,
+      "requests": 27,
+      "erases": 0,
+      "record_cleared": 0,
+      "finish": 0,
+      "entire_nor_unchanged": true
+    },
+    "corrupt_fittab": {
+      "return_code": -15,
+      "requests": 27,
+      "erases": 0,
+      "record_cleared": 0,
+      "finish": 0,
+      "entire_nor_unchanged": true
+    },
+    "erased_or_fitting_headers": {
+      "return_code": 0,
+      "requests": 1804,
+      "protected_flash_unchanged": true
+    }
+  }
+}

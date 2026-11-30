@@ -231,7 +231,9 @@ static int ldr_906(const uint8_t *hdr, uint8_t *sec, uint8_t *cur, unsigned writ
         const uint32_t sample[] = {0xC2000u, 0xD6000u, 0xB0000u, 0xB1000u};
         for (unsigned i = 0; i < 4u; i++) {
             const uint32_t cap = i & 1u ? DNBOX_S1_906_BREAK2_SIZE : DNBOX_S1_906_BREAK1_SIZE;
-            if (ldr_fread(sample[i], sec, 32u) || !ldr_sample_header_fits(sec, cap)) return -20;
+            if (ldr_fread(sample[i], sec, 32u)) return -20;
+            if (!(i < 2u ? ldr_sample_header_fits(sec, cap) : ldr_shadow_header_fits(sec, cap)))
+                return -20;
         }
     }
     /* Tail first on write, then the head. The existing updater
