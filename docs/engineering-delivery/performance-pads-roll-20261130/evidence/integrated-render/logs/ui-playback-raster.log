@@ -1,0 +1,153 @@
+In file included from tests/host/../../host/x0x_host.c:342,
+                 from tests/host/smc_ui_test.c:8,
+                 from tests/host/ui_playback_raster_test.c:9:
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c: In function ‘pref_set_impl’:
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:1060:57: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 1060 |     case R_MIDICH: seq.ch[r.a % NPARTS] = (uint8_t)(v ? v - 1 : SEQ_CH_OFF); break;
+      |                                                         ^~~~~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c: In function ‘original_value_text’:
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:1382:40: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]
+ 1382 |         put_s(num, value >= 0 && value <= ORIGINAL_SOUND_JUNO ? BENGINE_N[value] : "INVALID");
+      |                                        ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c: In function ‘prob_turn’:
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:3873:43: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 3873 |         l->val[s] = (uint8_t)(nv != 100 ? nv : MOT_NONE);
+      |                                           ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c: In function ‘bass_key_press’:
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:4213:37: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 4213 |                                     velocity : BASS_VELOCITY_DEFAULT);
+      |                                     ^~~~~~~~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c: In function ‘draw_master_wave’:
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:7466:15: warning: unused variable ‘y0’ [-Wunused-variable]
+ 7466 |     int i, x, y0, y1;
+      |               ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c: In function ‘draw_adsr_inline’:
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:9295:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9295 |             if(level<0)level=0; if(level>1)level=1;
+      |             ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:9295:33: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9295 |             if(level<0)level=0; if(level>1)level=1;
+      |                                 ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:9324:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9324 |             if(lv<0)lv=0; if(lv>1)lv=1;
+      |             ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:9324:27: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9324 |             if(lv<0)lv=0; if(lv>1)lv=1;
+      |                           ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c: In function ‘og_wave_width’:
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:9672:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9672 |         if(v>1)v=1; if(v<-1)v=-1;
+      |         ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:9672:21: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9672 |         if(v>1)v=1; if(v<-1)v=-1;
+      |                     ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c: In function ‘og_gnaw’:
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:9683:5: warning: this ‘while’ clause does not guard... [-Wmisleading-indentation]
+ 9683 |     while(v>1||v<-1) v=v>1?2-v:-2-v; return v;}             /* wavefolder */
+      |     ^~~~~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:9683:38: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘while’
+ 9683 |     while(v>1||v<-1) v=v>1?2-v:-2-v; return v;}             /* wavefolder */
+      |                                      ^~~~~~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c: In function ‘orig_strip_glyph’:
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:9826:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9826 |     if(q<0)q=0; if(q>1)q=1;
+      |     ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:9826:17: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9826 |     if(q<0)q=0; if(q>1)q=1;
+      |                 ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:9829:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9829 |     if(amp<0)amp=0; if(amp>1)amp=1;
+      |     ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:9829:21: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9829 |     if(amp<0)amp=0; if(amp>1)amp=1;
+      |                     ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:9844:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9844 |         if(eg<0)eg=0; if(eg>1)eg=1; if(pq<0)pq=0; if(pq>1)pq=1;
+      |         ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:9844:23: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9844 |         if(eg<0)eg=0; if(eg>1)eg=1; if(pq<0)pq=0; if(pq>1)pq=1;
+      |                       ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:9865:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9865 |         if(f<0)f=0; if(f>1)f=1;
+      |         ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:9865:21: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9865 |         if(f<0)f=0; if(f>1)f=1;
+      |                     ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:9934:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9934 |             if(mod<0)mod=0; if(mod>1)mod=1;
+      |             ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:9934:29: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9934 |             if(mod<0)mod=0; if(mod>1)mod=1;
+      |                             ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c: In function ‘dg_tail’:
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:9995:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9995 |     if(xe<2)xe=2; if(xe>OG_W-1)xe=OG_W-1;
+      |     ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:9995:19: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9995 |     if(xe<2)xe=2; if(xe>OG_W-1)xe=OG_W-1;
+      |                   ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c: In function ‘drum_strip_glyph’:
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:10092:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+10092 |     if(q<0)q=0; if(q>1)q=1;
+      |     ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:10092:17: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+10092 |     if(q<0)q=0; if(q>1)q=1;
+      |                 ^~
+In file included from /tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:10171:
+firmware/src/app/ui_drum_voice.inc: In function ‘dv_sweep_level’:
+firmware/src/app/ui_drum_voice.inc:260:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  260 |     if(level<0)level=0;if(level>1)level=1;
+      |     ^~
+firmware/src/app/ui_drum_voice.inc:260:24: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  260 |     if(level<0)level=0;if(level>1)level=1;
+      |                        ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c: In function ‘ui_frame’:
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:10948:26: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+10948 |     else { int visible=0;for(unsigned row=ui.list_top;row<ui.list_n && row<ui.list_top+6u;row++)
+      |                          ^~~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:10950:9: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+10950 |         if(!visible)peer_scroll.active=0; }
+      |         ^~
+tests/host/../../host/x0x_host.c: In function ‘simulator_main’:
+tests/host/../../host/x0x_host.c:1110:44: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 1110 |             seq.ch[part] = (uint8_t)(chn ? chn - 1 : SEQ_CH_OFF);
+      |                                            ^~~~~~~
+tests/host/smc_ui_test.c: At top level:
+tests/host/smc_ui_test.c:11:9: warning: "CK_FN" redefined
+   11 | #define CK_FN __attribute__((unused))
+      |         ^~~~~
+In file included from tests/host/../../host/../firmware/src/app/smk_clip_arp_share.c:5,
+                 from tests/host/../../host/x0x_host.c:336:
+tests/host/../../host/../firmware/src/app/smk_clip_keys.h:16:9: note: this is the location of the previous definition
+   16 | #define CK_FN __attribute__((X0X_MINSIZE noinline, unused))   /* small code: the app area is almost full */
+      |         ^~~~~
+In file included from tests/host/smc_ui_test.c:59:
+/tmp/dnbox-pads-roll-20261130/integrated-render/firmware/src/app/smc_mixer.c: In function ‘smc_fx_bus’:
+/tmp/dnbox-pads-roll-20261130/integrated-render/firmware/src/app/smc_mixer.c:2021:44: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 2021 |     int strip = note < 32u ? (note & 7u) : -1;
+      |                                            ^~
+/tmp/dnbox-pads-roll-20261130/integrated-render/firmware/src/app/smc_mixer.c: At top level:
+/tmp/dnbox-pads-roll-20261130/integrated-render/firmware/src/app/smc_mixer.c:2486:5: warning: missing initializer for field ‘pending’ of ‘smc_panic_peer_t’ [-Wmissing-field-initializers]
+ 2486 |     {{0, 0}, 0, -1}
+      |     ^
+/tmp/dnbox-pads-roll-20261130/integrated-render/firmware/src/app/smc_mixer.c:2483:13: note: ‘pending’ declared here
+ 2483 |     uint8_t pending;              /* single BANK action waits for its physical release */
+      |             ^~~~~~~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c: In function ‘unit_value’:
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:1489:25: warning: this statement may fall through [-Wimplicit-fallthrough=]
+ 1489 |     case X0X_U_RATIO: x = 12.0f * fm_log2f(x); /* fall through: semitones */
+      |                       ~~^~~~~~~~~~~~~~~~~~~~~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:1490:5: note: here
+ 1490 |     case X0X_U_ST: put_d1(num, x, 1); put_s(unit, "st"); return;
+      |     ^~~~
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c: At top level:
+/tmp/dnbox-pads-roll-20261130/integrated-render/build/host/ui-playback-raster/ui.c:4347:38: warning: ‘smk_mute_known’ defined but not used [-Wunused-variable]
+ 4347 | static uint8_t smk_mute_intended[4], smk_mute_known, smk_mute_active, smk_mute_edit, smk_mute_bank;
+      |                                      ^~~~~~~~~~~~~~
+stable 909 panel: 0 raster rows, 0 LCD writes
+playing view 1 part 0: 100 frames, 608 raster rows, 12032 LCD pixels
+playing view 1 part 2: 100 frames, 244 raster rows, 4192 LCD pixels
+playing view 8 part 0: 100 frames, 3650 raster rows, 69040 LCD pixels
+stable SMC popup: 0 raster rows, 0 LCD writes
+PASS playback raster: 45 checks
+PASS 300 playback framebuffers match forced repaint

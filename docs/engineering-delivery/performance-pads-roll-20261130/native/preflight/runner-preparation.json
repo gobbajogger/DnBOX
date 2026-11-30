@@ -1,0 +1,46 @@
+{
+  "candidate_packages_composed": false,
+  "emulator_runs_executed": false,
+  "immutable_input_preflight": {
+    "bytes": 2493,
+    "path": "/tmp/dnbox-pads-roll-20261130/validation/composition-inputs.json",
+    "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/composition-inputs.json",
+    "sha256": "45016440f018da5fe14da6d61616a891c5f287902fa33f9ec54fda97593cbb51"
+  },
+  "native_builds_executed": false,
+  "prepared_only_native_rejected": true,
+  "rejection": "Both native models must pass before candidate composition/emulation",
+  "scripts": {
+    "candidate_artifacts.py": {
+      "bytes": 4276,
+      "path": "/tmp/dnbox-pads-roll-20261130/validation/candidate_artifacts.py",
+      "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/candidate_artifacts.py",
+      "sha256": "bb48ec84556350f166c50aed0569171a5e922cd5601e204be8eb93a9fc42c0f5"
+    },
+    "compose_candidate.py": {
+      "bytes": 12630,
+      "path": "/tmp/dnbox-pads-roll-20261130/validation/compose_candidate.py",
+      "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/compose_candidate.py",
+      "sha256": "71789dfff16c8b890deac0968c531259101d10114d97572f080180d9a5f09d8d"
+    },
+    "native_trace.py": {
+      "bytes": 2265,
+      "path": "/tmp/dnbox-pads-roll-20261130/validation/native_trace.py",
+      "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/native_trace.py",
+      "sha256": "921f58e1dbdb350e13ae713f9cc8b68ad2b2587ee2f54864fa69bf63bd43471e"
+    },
+    "run_emulator.py": {
+      "bytes": 13160,
+      "path": "/tmp/dnbox-pads-roll-20261130/validation/run_emulator.py",
+      "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/run_emulator.py",
+      "sha256": "566d1c67d81dc3678f0d7cbeeae19e131da7320ff4640f93cad6bf099722c00e"
+    },
+    "run_native.py": {
+      "bytes": 18214,
+      "path": "/tmp/dnbox-pads-roll-20261130/validation/run_native.py",
+      "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/run_native.py",
+      "sha256": "9a96376922335138618bc9dfc39c67f5e9a8d48cbe4ef178b13963393bf48be4"
+    }
+  },
+  "status": "PASS"
+}

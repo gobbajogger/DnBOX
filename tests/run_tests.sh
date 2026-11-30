@@ -110,7 +110,7 @@ test_class() {
     smk-clip-ble-clear|smk-clip-ble-notify|installer-ctl|ctl-read-framing|installer-backup-snapshot) TEST_CLASS=S ;;
     composed-features|composed-panic-cutover|panic-clear|panic-order|panic-mutants|live-key-epoch|midi-epoch-step|composed-ui-identity|synthone-slot|juno-slot-integration|held-chord-integration|poly-chord-integration|project-rates-companion|composed-smc-panic) TEST_CLASS=G ;;
     s1c-slot|s1c-programs|s1c-delay-wrap|s1c-fx-controls|s1c-silent-advance|s1c-idle-matrix|s1c-idle-engine|s1c-idle-tail|synth-arp-hooks) TEST_CLASS=G ;;
-    ui-synthone-patch|ui-synthone-patch-compact|ui-synthone-frames|ui-synthone-direct|ui-synthone-tape|ui-playback-raster) TEST_CLASS=G ;;   # SMK host fixtures regenerate build/gen
+    ui-synthone-patch|ui-synthone-patch-compact|ui-synthone-frames|ui-synthone-direct|ui-synthone-tape|ui-playback-raster|ui-seq-piano-roll|ui-performance-controls) TEST_CLASS=G ;;   # SMK host fixtures regenerate build/gen
     rec-live-smk) TEST_CLASS=S ;;   # these read build/gen from host-build (phase 1)
     save-note-quiet|original-release-integration|original-release-ui|freeplay-rate-pads|freeplay-live-keys|rec-37-physical-keys|synth-bus-mute|storage-warning|freeplay-latency|pads-in-settings|boot-screen|ui-theme) TEST_CLASS=G ;;
     rec-held-duration|rec-endpoint-lifecycle|rec-endpoint-storage|rec-nonforward-guard|pattern-preset-notelock) TEST_CLASS=G ;;
@@ -589,6 +589,8 @@ run ui-list-feedback python3 tests/host/ui_list_feedback_test.py
 run ui-reverb-return python3 tests/host/ui_reverb_return_test.py
 run ui-text-units sh tests/host/ui_text_units_test.sh
 run ui-arp-seq sh tests/host/ui_arp_seq_test.sh
+run ui-seq-piano-roll sh tests/host/ui_seq_piano_roll_test.sh "$OUT/ui-seq-piano-roll"
+run ui-performance-controls sh tests/host/ui_performance_controls_test.sh "$OUT/ui-performance-controls"
 run ui-arp-engine sh tests/host/ui_arp_engine_test.sh
 run ui-arp-engine-compact env X0X_S1C=1 X0X_HOST_DEFS="${X0X_HOST_DEFS:-} -DX0X_S1C=1" sh tests/host/ui_arp_engine_test.sh "$OUT/ui-arp-engine-compact"
 run smc-ui-bounds sh tests/host/smc_ui_bounds_test.sh

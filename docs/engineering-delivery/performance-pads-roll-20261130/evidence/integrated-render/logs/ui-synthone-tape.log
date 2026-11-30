@@ -1,0 +1,26 @@
+{
+  "panels": 124,
+  "banks": 31,
+  "parts": 2,
+  "themes": 2,
+  "frames": 1488,
+  "live_edits": 392,
+  "cached_matches_forced": true,
+  "tape_rejects": 0,
+  "raster_rows": {
+    "warm": 89322,
+    "forced": 357360,
+    "stale": 240
+  },
+  "negative_control_mismatches": 1488,
+  "first_negative_mismatch": {
+    "line": 1,
+    "expected": "0 0 0 0 19a5731b265f22cd",
+    "stale": "0 0 0 0 00c37afaab76a07a"
+  },
+  "frame_sha256": "70b0d54483fd5b1d4fd9c5812d4cf79ec868b136f9f2a08924b44753a7fcd46b"
+}
+PASS 124 direct Synth One tape panels; 1488 frames; 392 live edits; 3655 checks; 89322 raster rows; 6856128 LCD pixels; 0 tape rejects
+PASS 124 direct Synth One tape panels; 1488 frames; 392 live edits; 3655 checks; 357360 raster rows; 85766400 LCD pixels; 0 tape rejects
+PASS 124 direct Synth One tape panels; 1488 frames; 392 live edits; 3655 checks; 240 raster rows; 57600 LCD pixels; 0 tape rejects
+PASS 1488 direct Synth One cached framebuffers match forced repaint; stale-command negative control detected

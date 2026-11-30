@@ -1,0 +1,1432 @@
+{
+  "baseline_source": "8c92eaa1ea45924d7f121b9de7d7db2be8247b0f",
+  "basis": "Retained linker maps; failing linker did not emit application ELFs or binary images",
+  "models": {
+    "elite": {
+      "baseline_map": {
+        "bytes": 287294,
+        "path": "/workspace/scratch/97e11fc05be8/validation-final/native-elite.map",
+        "resolved_path": "/workspace/scratch/97e11fc05be8/validation-final/native-elite.map",
+        "sha256": "20a502ce3cbd52036cc7b4c32c7c9c9236a598e641559b80a4d068e4ec330da8"
+      },
+      "baseline_xip_load_span_bytes": 552116,
+      "candidate_map": {
+        "bytes": 470104,
+        "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/f52b50459626f3bf5e0c24dced773b858638b1ab/native-elite.map",
+        "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/f52b50459626f3bf5e0c24dced773b858638b1ab/native-elite.map",
+        "sha256": "2a8a026059f6a53a338a5a1bcd59cdc7ffcc69a610ae155ed9382ac436f9c3eb"
+      },
+      "changed_input_sections": [
+        {
+          "after_bytes": 0,
+          "before_bytes": 3528,
+          "delta_bytes": -3528,
+          "section": ".text.process.933"
+        },
+        {
+          "after_bytes": 3528,
+          "before_bytes": 0,
+          "delta_bytes": 3528,
+          "section": ".text.process.935"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 514,
+          "delta_bytes": -514,
+          "section": ".text.note.1048"
+        },
+        {
+          "after_bytes": 514,
+          "before_bytes": 0,
+          "delta_bytes": 514,
+          "section": ".text.note.1050"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 330,
+          "delta_bytes": -330,
+          "section": ".text.inputs.1049"
+        },
+        {
+          "after_bytes": 330,
+          "before_bytes": 0,
+          "delta_bytes": 330,
+          "section": ".text.inputs.1051"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 322,
+          "delta_bytes": -322,
+          "section": ".text.shape.1179"
+        },
+        {
+          "after_bytes": 322,
+          "before_bytes": 0,
+          "delta_bytes": 322,
+          "section": ".text.shape.1181"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 270,
+          "delta_bytes": -270,
+          "section": ".text.decimate.1024"
+        },
+        {
+          "after_bytes": 270,
+          "before_bytes": 0,
+          "delta_bytes": 270,
+          "section": ".text.decimate.1026"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 254,
+          "delta_bytes": -254,
+          "section": ".text.draw_gen_roll"
+        },
+        {
+          "after_bytes": 254,
+          "before_bytes": 0,
+          "delta_bytes": 254,
+          "section": ".text.draw_piano_roll"
+        },
+        {
+          "after_bytes": 168,
+          "before_bytes": 0,
+          "delta_bytes": 168,
+          "section": ".text.division_pad_value"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 158,
+          "delta_bytes": -158,
+          "section": ".text.parameter.934"
+        },
+        {
+          "after_bytes": 158,
+          "before_bytes": 0,
+          "delta_bytes": 158,
+          "section": ".text.parameter.936"
+        },
+        {
+          "after_bytes": 136,
+          "before_bytes": 0,
+          "delta_bytes": 136,
+          "section": ".text.division_pad_ref"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 134,
+          "delta_bytes": -134,
+          "section": ".text.reset.935"
+        },
+        {
+          "after_bytes": 134,
+          "before_bytes": 0,
+          "delta_bytes": 134,
+          "section": ".text.reset.937"
+        },
+        {
+          "after_bytes": 174,
+          "before_bytes": 58,
+          "delta_bytes": 116,
+          "section": ".text.division_pad_index"
+        },
+        {
+          "after_bytes": 104,
+          "before_bytes": 4,
+          "delta_bytes": 100,
+          "section": ".text.engine_set"
+        },
+        {
+          "after_bytes": 1700,
+          "before_bytes": 1602,
+          "delta_bytes": 98,
+          "section": ".text.leds"
+        },
+        {
+          "after_bytes": 1930,
+          "before_bytes": 1834,
+          "delta_bytes": 96,
+          "section": ".text.draw_303"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 94,
+          "delta_bytes": -94,
+          "section": ".text.valid.1033"
+        },
+        {
+          "after_bytes": 94,
+          "before_bytes": 0,
+          "delta_bytes": 94,
+          "section": ".text.valid.1035"
+        },
+        {
+          "after_bytes": 90,
+          "before_bytes": 0,
+          "delta_bytes": 90,
+          "section": ".text.original_display_value"
+        },
+        {
+          "after_bytes": 26,
+          "before_bytes": 114,
+          "delta_bytes": -88,
+          "section": ".text.matrix_value"
+        },
+        {
+          "after_bytes": 1284,
+          "before_bytes": 1202,
+          "delta_bytes": 82,
+          "section": ".text.pref_get"
+        },
+        {
+          "after_bytes": 108,
+          "before_bytes": 188,
+          "delta_bytes": -80,
+          "section": ".text.pref_value"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 75,
+          "delta_bytes": -75,
+          "section": ".rodata.division_pad_label.labels"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 74,
+          "delta_bytes": -74,
+          "section": ".text.state.1047"
+        },
+        {
+          "after_bytes": 74,
+          "before_bytes": 0,
+          "delta_bytes": 74,
+          "section": ".text.state.1049"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 72,
+          "delta_bytes": -72,
+          "section": ".text.lookup.1036"
+        },
+        {
+          "after_bytes": 72,
+          "before_bytes": 0,
+          "delta_bytes": 72,
+          "section": ".text.lookup.1038"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 64,
+          "delta_bytes": -64,
+          "section": ".rodata.X0X_CRC32_NIBBLE_T.1111"
+        },
+        {
+          "after_bytes": 64,
+          "before_bytes": 0,
+          "delta_bytes": 64,
+          "section": ".rodata.X0X_CRC32_NIBBLE_T.1113"
+        },
+        {
+          "after_bytes": 288,
+          "before_bytes": 224,
+          "delta_bytes": 64,
+          "section": ".text.division_pad_input"
+        },
+        {
+          "after_bytes": 58,
+          "before_bytes": 0,
+          "delta_bytes": 58,
+          "section": ".text.roll_notes"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 48,
+          "delta_bytes": -48,
+          "section": ".text.original_sound_is_performance.1269"
+        },
+        {
+          "after_bytes": 48,
+          "before_bytes": 0,
+          "delta_bytes": 48,
+          "section": ".text.original_sound_is_performance.1271"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 46,
+          "delta_bytes": -46,
+          "section": ".text.canonical.1027"
+        },
+        {
+          "after_bytes": 46,
+          "before_bytes": 0,
+          "delta_bytes": 46,
+          "section": ".text.canonical.1029"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 44,
+          "delta_bytes": -44,
+          "section": ".text.x0x_crc32_upd.1110"
+        },
+        {
+          "after_bytes": 44,
+          "before_bytes": 0,
+          "delta_bytes": 44,
+          "section": ".text.x0x_crc32_upd.1112"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 40,
+          "delta_bytes": -40,
+          "section": ".rodata..Lswitch.table.926"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 40,
+          "delta_bytes": -40,
+          "section": ".rodata.division_shape_label.labels"
+        },
+        {
+          "after_bytes": 44,
+          "before_bytes": 12,
+          "delta_bytes": 32,
+          "section": ".rodata..Lswitch.table.923"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 32,
+          "delta_bytes": -32,
+          "section": ".text.tune.1020"
+        },
+        {
+          "after_bytes": 32,
+          "before_bytes": 0,
+          "delta_bytes": 32,
+          "section": ".text.tune.1022"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 30,
+          "delta_bytes": -30,
+          "section": ".text.put.1328"
+        },
+        {
+          "after_bytes": 30,
+          "before_bytes": 0,
+          "delta_bytes": 30,
+          "section": ".text.put.1330"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 30,
+          "delta_bytes": -30,
+          "section": ".text.quantize.1030"
+        },
+        {
+          "after_bytes": 30,
+          "before_bytes": 0,
+          "delta_bytes": 30,
+          "section": ".text.quantize.1032"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 30,
+          "delta_bytes": -30,
+          "section": ".text.seed.1021"
+        },
+        {
+          "after_bytes": 30,
+          "before_bytes": 0,
+          "delta_bytes": 30,
+          "section": ".text.seed.1023"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 28,
+          "delta_bytes": -28,
+          "section": ".text.enabled.1045"
+        },
+        {
+          "after_bytes": 28,
+          "before_bytes": 0,
+          "delta_bytes": 28,
+          "section": ".text.enabled.1047"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 28,
+          "delta_bytes": -28,
+          "section": ".text.unit_control.1204"
+        },
+        {
+          "after_bytes": 28,
+          "before_bytes": 0,
+          "delta_bytes": 28,
+          "section": ".text.unit_control.1206"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 28,
+          "delta_bytes": -28,
+          "section": ".text.vca.1046"
+        },
+        {
+          "after_bytes": 28,
+          "before_bytes": 0,
+          "delta_bytes": 28,
+          "section": ".text.vca.1048"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 26,
+          "delta_bytes": -26,
+          "section": ".text.division_pad_label"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 26,
+          "delta_bytes": -26,
+          "section": ".text.division_value_index"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 22,
+          "delta_bytes": -22,
+          "section": ".text.fl.1035"
+        },
+        {
+          "after_bytes": 22,
+          "before_bytes": 0,
+          "delta_bytes": 22,
+          "section": ".text.fl.1037"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 20,
+          "delta_bytes": -20,
+          "section": ".rodata..Lswitch.table.27.892"
+        },
+        {
+          "after_bytes": 20,
+          "before_bytes": 0,
+          "delta_bytes": 20,
+          "section": ".rodata..Lswitch.table.27.894"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 20,
+          "delta_bytes": -20,
+          "section": ".text.clamp.1034"
+        },
+        {
+          "after_bytes": 20,
+          "before_bytes": 0,
+          "delta_bytes": 20,
+          "section": ".text.clamp.1036"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 16,
+          "delta_bytes": -16,
+          "section": ".rodata.callbacks.1044"
+        },
+        {
+          "after_bytes": 16,
+          "before_bytes": 0,
+          "delta_bytes": 16,
+          "section": ".rodata.callbacks.1046"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 16,
+          "delta_bytes": -16,
+          "section": ".text.stage.1037"
+        },
+        {
+          "after_bytes": 16,
+          "before_bytes": 0,
+          "delta_bytes": 16,
+          "section": ".text.stage.1039"
+        },
+        {
+          "after_bytes": 2810,
+          "before_bytes": 2824,
+          "delta_bytes": -14,
+          "section": ".text.draw_header"
+        },
+        {
+          "after_bytes": 12,
+          "before_bytes": 0,
+          "delta_bytes": 12,
+          "section": ".rodata..L.str.856"
+        },
+        {
+          "after_bytes": 12,
+          "before_bytes": 0,
+          "delta_bytes": 12,
+          "section": ".rodata..Lswitch.table.920"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 12,
+          "delta_bytes": -12,
+          "section": ".rodata..Lswitch.table.921"
+        },
+        {
+          "after_bytes": 12,
+          "before_bytes": 0,
+          "delta_bytes": 12,
+          "section": ".rodata..Lswitch.table.922"
+        },
+        {
+          "after_bytes": 96,
+          "before_bytes": 108,
+          "delta_bytes": -12,
+          "section": ".text.division_pad_owner"
+        },
+        {
+          "after_bytes": 36,
+          "before_bytes": 44,
+          "delta_bytes": -8,
+          "section": ".rodata..Lswitch.table.924"
+        },
+        {
+          "after_bytes": 80,
+          "before_bytes": 72,
+          "delta_bytes": 8,
+          "section": ".rodata.cst8"
+        },
+        {
+          "after_bytes": 7,
+          "before_bytes": 14,
+          "delta_bytes": -7,
+          "section": ".rodata..L.str.858"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 7,
+          "delta_bytes": -7,
+          "section": ".rodata..L.str.859"
+        },
+        {
+          "after_bytes": 8285,
+          "before_bytes": 8291,
+          "delta_bytes": -6,
+          "section": ".rodata.str1.1"
+        },
+        {
+          "after_bytes": 40,
+          "before_bytes": 36,
+          "delta_bytes": 4,
+          "section": ".rodata..Lswitch.table.925"
+        },
+        {
+          "after_bytes": 36,
+          "before_bytes": 40,
+          "delta_bytes": -4,
+          "section": ".rodata.cst4"
+        },
+        {
+          "after_bytes": 48,
+          "before_bytes": 44,
+          "delta_bytes": 4,
+          "section": ".text.plat_division_pad"
+        },
+        {
+          "after_bytes": 14,
+          "before_bytes": 12,
+          "delta_bytes": 2,
+          "section": ".rodata..L.str.857"
+        },
+        {
+          "after_bytes": 42,
+          "before_bytes": 40,
+          "delta_bytes": 2,
+          "section": ".text.engine_out_loud"
+        },
+        {
+          "after_bytes": 52,
+          "before_bytes": 54,
+          "delta_bytes": -2,
+          "section": ".text.read_settings_payload"
+        },
+        {
+          "after_bytes": 210,
+          "before_bytes": 208,
+          "delta_bytes": 2,
+          "section": ".text.smk__padq"
+        }
+      ],
+      "ordinary_ram_free_bytes": 748,
+      "ordinary_ram_used_bytes": 99092,
+      "pool_margin_bytes": 688,
+      "pool_raw_free_bytes": 8880,
+      "pool_reserve_bytes": 8192,
+      "pool_used_bytes": 123984,
+      "sections": {
+        ".app_tail": {
+          "after": {
+            "address": 34172928,
+            "bytes": 1266,
+            "load_address": 34172928
+          },
+          "before": {
+            "address": 34172928,
+            "bytes": 1266,
+            "load_address": 34172928
+          },
+          "delta_bytes": 0
+        },
+        ".bss": {
+          "after": {
+            "address": 29603200,
+            "bytes": 98452,
+            "load_address": 29603200
+          },
+          "before": {
+            "address": 29603200,
+            "bytes": 98452,
+            "load_address": 29603200
+          },
+          "delta_bytes": 0
+        },
+        ".c1_text": {
+          "after": {
+            "address": 29363900,
+            "bytes": 608,
+            "load_address": 34106244
+          },
+          "before": {
+            "address": 29363900,
+            "bytes": 608,
+            "load_address": 34105592
+          },
+          "delta_bytes": 0
+        },
+        ".data": {
+          "after": {
+            "address": 29602560,
+            "bytes": 636,
+            "load_address": 34106852
+          },
+          "before": {
+            "address": 29602560,
+            "bytes": 636,
+            "load_address": 34106200
+          },
+          "delta_bytes": 0
+        },
+        ".fittab_const": {
+          "after": {
+            "address": 34177424,
+            "bytes": 3393,
+            "load_address": 34177424
+          },
+          "before": {
+            "address": 34177424,
+            "bytes": 3393,
+            "load_address": 34177424
+          },
+          "delta_bytes": 0
+        },
+        ".fittab_names": {
+          "after": {
+            "address": 34176032,
+            "bytes": 1278,
+            "load_address": 34176032
+          },
+          "before": {
+            "address": 34176032,
+            "bytes": 1278,
+            "load_address": 34176032
+          },
+          "delta_bytes": 0
+        },
+        ".pool": {
+          "after": {
+            "address": 29702400,
+            "bytes": 123984,
+            "load_address": 29702400
+          },
+          "before": {
+            "address": 29702400,
+            "bytes": 123984,
+            "load_address": 29702400
+          },
+          "delta_bytes": 0
+        },
+        ".ram_text": {
+          "after": {
+            "address": 29361152,
+            "bytes": 2748,
+            "load_address": 34103496
+          },
+          "before": {
+            "address": 29361152,
+            "bytes": 2748,
+            "load_address": 34102844
+          },
+          "delta_bytes": 0
+        },
+        ".text": {
+          "after": {
+            "address": 33554720,
+            "bytes": 548776,
+            "load_address": 33554720
+          },
+          "before": {
+            "address": 33554720,
+            "bytes": 548124,
+            "load_address": 33554720
+          },
+          "delta_bytes": 652
+        },
+        ".xdata": {
+          "after": {
+            "address": 34246656,
+            "bytes": 8078,
+            "load_address": 34246656
+          },
+          "before": {
+            "address": 34246656,
+            "bytes": 8078,
+            "load_address": 34246656
+          },
+          "delta_bytes": 0
+        },
+        ".xpool": {
+          "after": {
+            "address": 29839872,
+            "bytes": 9216,
+            "load_address": 29839872
+          },
+          "before": {
+            "address": 29839872,
+            "bytes": 9216,
+            "load_address": 29839872
+          },
+          "delta_bytes": 0
+        }
+      },
+      "xip_load_span_bytes": 552768,
+      "xip_load_span_delta_bytes": 652,
+      "xip_overflow_bytes": 96,
+      "xip_region_bytes": 552672
+    },
+    "pro": {
+      "baseline_map": {
+        "bytes": 283621,
+        "path": "/workspace/scratch/97e11fc05be8/validation-final/native-pro.map",
+        "resolved_path": "/workspace/scratch/97e11fc05be8/validation-final/native-pro.map",
+        "sha256": "926036f8b54f5c430c77763fd048ca0476c72f8c27ab6fe1e27f3e58397e710e"
+      },
+      "baseline_xip_load_span_bytes": 552108,
+      "candidate_map": {
+        "bytes": 466384,
+        "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/f52b50459626f3bf5e0c24dced773b858638b1ab/native-pro.map",
+        "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/f52b50459626f3bf5e0c24dced773b858638b1ab/native-pro.map",
+        "sha256": "26e73b5d34cb10747ef178cc09a5321e700cda226496640ca485760e1572ad4d"
+      },
+      "changed_input_sections": [
+        {
+          "after_bytes": 0,
+          "before_bytes": 3528,
+          "delta_bytes": -3528,
+          "section": ".text.process.933"
+        },
+        {
+          "after_bytes": 3528,
+          "before_bytes": 0,
+          "delta_bytes": 3528,
+          "section": ".text.process.935"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 514,
+          "delta_bytes": -514,
+          "section": ".text.note.1048"
+        },
+        {
+          "after_bytes": 514,
+          "before_bytes": 0,
+          "delta_bytes": 514,
+          "section": ".text.note.1050"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 330,
+          "delta_bytes": -330,
+          "section": ".text.inputs.1049"
+        },
+        {
+          "after_bytes": 330,
+          "before_bytes": 0,
+          "delta_bytes": 330,
+          "section": ".text.inputs.1051"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 322,
+          "delta_bytes": -322,
+          "section": ".text.shape.1179"
+        },
+        {
+          "after_bytes": 322,
+          "before_bytes": 0,
+          "delta_bytes": 322,
+          "section": ".text.shape.1181"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 270,
+          "delta_bytes": -270,
+          "section": ".text.decimate.1024"
+        },
+        {
+          "after_bytes": 270,
+          "before_bytes": 0,
+          "delta_bytes": 270,
+          "section": ".text.decimate.1026"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 254,
+          "delta_bytes": -254,
+          "section": ".text.draw_gen_roll"
+        },
+        {
+          "after_bytes": 254,
+          "before_bytes": 0,
+          "delta_bytes": 254,
+          "section": ".text.draw_piano_roll"
+        },
+        {
+          "after_bytes": 168,
+          "before_bytes": 0,
+          "delta_bytes": 168,
+          "section": ".text.division_pad_value"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 158,
+          "delta_bytes": -158,
+          "section": ".text.parameter.934"
+        },
+        {
+          "after_bytes": 158,
+          "before_bytes": 0,
+          "delta_bytes": 158,
+          "section": ".text.parameter.936"
+        },
+        {
+          "after_bytes": 136,
+          "before_bytes": 0,
+          "delta_bytes": 136,
+          "section": ".text.division_pad_ref"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 134,
+          "delta_bytes": -134,
+          "section": ".text.reset.935"
+        },
+        {
+          "after_bytes": 134,
+          "before_bytes": 0,
+          "delta_bytes": 134,
+          "section": ".text.reset.937"
+        },
+        {
+          "after_bytes": 174,
+          "before_bytes": 58,
+          "delta_bytes": 116,
+          "section": ".text.division_pad_index"
+        },
+        {
+          "after_bytes": 104,
+          "before_bytes": 4,
+          "delta_bytes": 100,
+          "section": ".text.engine_set"
+        },
+        {
+          "after_bytes": 1700,
+          "before_bytes": 1602,
+          "delta_bytes": 98,
+          "section": ".text.leds"
+        },
+        {
+          "after_bytes": 1930,
+          "before_bytes": 1834,
+          "delta_bytes": 96,
+          "section": ".text.draw_303"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 94,
+          "delta_bytes": -94,
+          "section": ".text.valid.1033"
+        },
+        {
+          "after_bytes": 94,
+          "before_bytes": 0,
+          "delta_bytes": 94,
+          "section": ".text.valid.1035"
+        },
+        {
+          "after_bytes": 90,
+          "before_bytes": 0,
+          "delta_bytes": 90,
+          "section": ".text.original_display_value"
+        },
+        {
+          "after_bytes": 26,
+          "before_bytes": 114,
+          "delta_bytes": -88,
+          "section": ".text.matrix_value"
+        },
+        {
+          "after_bytes": 1284,
+          "before_bytes": 1202,
+          "delta_bytes": 82,
+          "section": ".text.pref_get"
+        },
+        {
+          "after_bytes": 108,
+          "before_bytes": 188,
+          "delta_bytes": -80,
+          "section": ".text.pref_value"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 75,
+          "delta_bytes": -75,
+          "section": ".rodata.division_pad_label.labels"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 74,
+          "delta_bytes": -74,
+          "section": ".text.state.1047"
+        },
+        {
+          "after_bytes": 74,
+          "before_bytes": 0,
+          "delta_bytes": 74,
+          "section": ".text.state.1049"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 72,
+          "delta_bytes": -72,
+          "section": ".text.lookup.1036"
+        },
+        {
+          "after_bytes": 72,
+          "before_bytes": 0,
+          "delta_bytes": 72,
+          "section": ".text.lookup.1038"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 64,
+          "delta_bytes": -64,
+          "section": ".rodata.X0X_CRC32_NIBBLE_T.1111"
+        },
+        {
+          "after_bytes": 64,
+          "before_bytes": 0,
+          "delta_bytes": 64,
+          "section": ".rodata.X0X_CRC32_NIBBLE_T.1113"
+        },
+        {
+          "after_bytes": 288,
+          "before_bytes": 224,
+          "delta_bytes": 64,
+          "section": ".text.division_pad_input"
+        },
+        {
+          "after_bytes": 58,
+          "before_bytes": 0,
+          "delta_bytes": 58,
+          "section": ".text.roll_notes"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 48,
+          "delta_bytes": -48,
+          "section": ".text.original_sound_is_performance.1269"
+        },
+        {
+          "after_bytes": 48,
+          "before_bytes": 0,
+          "delta_bytes": 48,
+          "section": ".text.original_sound_is_performance.1271"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 46,
+          "delta_bytes": -46,
+          "section": ".text.canonical.1027"
+        },
+        {
+          "after_bytes": 46,
+          "before_bytes": 0,
+          "delta_bytes": 46,
+          "section": ".text.canonical.1029"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 44,
+          "delta_bytes": -44,
+          "section": ".text.x0x_crc32_upd.1110"
+        },
+        {
+          "after_bytes": 44,
+          "before_bytes": 0,
+          "delta_bytes": 44,
+          "section": ".text.x0x_crc32_upd.1112"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 40,
+          "delta_bytes": -40,
+          "section": ".rodata..Lswitch.table.926"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 40,
+          "delta_bytes": -40,
+          "section": ".rodata.division_shape_label.labels"
+        },
+        {
+          "after_bytes": 44,
+          "before_bytes": 12,
+          "delta_bytes": 32,
+          "section": ".rodata..Lswitch.table.923"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 32,
+          "delta_bytes": -32,
+          "section": ".text.tune.1020"
+        },
+        {
+          "after_bytes": 32,
+          "before_bytes": 0,
+          "delta_bytes": 32,
+          "section": ".text.tune.1022"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 30,
+          "delta_bytes": -30,
+          "section": ".text.put.1328"
+        },
+        {
+          "after_bytes": 30,
+          "before_bytes": 0,
+          "delta_bytes": 30,
+          "section": ".text.put.1330"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 30,
+          "delta_bytes": -30,
+          "section": ".text.quantize.1030"
+        },
+        {
+          "after_bytes": 30,
+          "before_bytes": 0,
+          "delta_bytes": 30,
+          "section": ".text.quantize.1032"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 30,
+          "delta_bytes": -30,
+          "section": ".text.seed.1021"
+        },
+        {
+          "after_bytes": 30,
+          "before_bytes": 0,
+          "delta_bytes": 30,
+          "section": ".text.seed.1023"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 28,
+          "delta_bytes": -28,
+          "section": ".text.enabled.1045"
+        },
+        {
+          "after_bytes": 28,
+          "before_bytes": 0,
+          "delta_bytes": 28,
+          "section": ".text.enabled.1047"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 28,
+          "delta_bytes": -28,
+          "section": ".text.unit_control.1204"
+        },
+        {
+          "after_bytes": 28,
+          "before_bytes": 0,
+          "delta_bytes": 28,
+          "section": ".text.unit_control.1206"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 28,
+          "delta_bytes": -28,
+          "section": ".text.vca.1046"
+        },
+        {
+          "after_bytes": 28,
+          "before_bytes": 0,
+          "delta_bytes": 28,
+          "section": ".text.vca.1048"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 26,
+          "delta_bytes": -26,
+          "section": ".text.division_pad_label"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 26,
+          "delta_bytes": -26,
+          "section": ".text.division_value_index"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 22,
+          "delta_bytes": -22,
+          "section": ".text.fl.1035"
+        },
+        {
+          "after_bytes": 22,
+          "before_bytes": 0,
+          "delta_bytes": 22,
+          "section": ".text.fl.1037"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 20,
+          "delta_bytes": -20,
+          "section": ".rodata..Lswitch.table.27.892"
+        },
+        {
+          "after_bytes": 20,
+          "before_bytes": 0,
+          "delta_bytes": 20,
+          "section": ".rodata..Lswitch.table.27.894"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 20,
+          "delta_bytes": -20,
+          "section": ".text.clamp.1034"
+        },
+        {
+          "after_bytes": 20,
+          "before_bytes": 0,
+          "delta_bytes": 20,
+          "section": ".text.clamp.1036"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 16,
+          "delta_bytes": -16,
+          "section": ".rodata.callbacks.1044"
+        },
+        {
+          "after_bytes": 16,
+          "before_bytes": 0,
+          "delta_bytes": 16,
+          "section": ".rodata.callbacks.1046"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 16,
+          "delta_bytes": -16,
+          "section": ".text.stage.1037"
+        },
+        {
+          "after_bytes": 16,
+          "before_bytes": 0,
+          "delta_bytes": 16,
+          "section": ".text.stage.1039"
+        },
+        {
+          "after_bytes": 2810,
+          "before_bytes": 2824,
+          "delta_bytes": -14,
+          "section": ".text.draw_header"
+        },
+        {
+          "after_bytes": 12,
+          "before_bytes": 0,
+          "delta_bytes": 12,
+          "section": ".rodata..L.str.856"
+        },
+        {
+          "after_bytes": 12,
+          "before_bytes": 0,
+          "delta_bytes": 12,
+          "section": ".rodata..Lswitch.table.920"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 12,
+          "delta_bytes": -12,
+          "section": ".rodata..Lswitch.table.921"
+        },
+        {
+          "after_bytes": 12,
+          "before_bytes": 0,
+          "delta_bytes": 12,
+          "section": ".rodata..Lswitch.table.922"
+        },
+        {
+          "after_bytes": 96,
+          "before_bytes": 108,
+          "delta_bytes": -12,
+          "section": ".text.division_pad_owner"
+        },
+        {
+          "after_bytes": 36,
+          "before_bytes": 44,
+          "delta_bytes": -8,
+          "section": ".rodata..Lswitch.table.924"
+        },
+        {
+          "after_bytes": 80,
+          "before_bytes": 72,
+          "delta_bytes": 8,
+          "section": ".rodata.cst8"
+        },
+        {
+          "after_bytes": 7,
+          "before_bytes": 14,
+          "delta_bytes": -7,
+          "section": ".rodata..L.str.858"
+        },
+        {
+          "after_bytes": 0,
+          "before_bytes": 7,
+          "delta_bytes": -7,
+          "section": ".rodata..L.str.859"
+        },
+        {
+          "after_bytes": 8279,
+          "before_bytes": 8285,
+          "delta_bytes": -6,
+          "section": ".rodata.str1.1"
+        },
+        {
+          "after_bytes": 40,
+          "before_bytes": 36,
+          "delta_bytes": 4,
+          "section": ".rodata..Lswitch.table.925"
+        },
+        {
+          "after_bytes": 36,
+          "before_bytes": 40,
+          "delta_bytes": -4,
+          "section": ".rodata.cst4"
+        },
+        {
+          "after_bytes": 48,
+          "before_bytes": 44,
+          "delta_bytes": 4,
+          "section": ".text.plat_division_pad"
+        },
+        {
+          "after_bytes": 14,
+          "before_bytes": 12,
+          "delta_bytes": 2,
+          "section": ".rodata..L.str.857"
+        },
+        {
+          "after_bytes": 42,
+          "before_bytes": 40,
+          "delta_bytes": 2,
+          "section": ".text.engine_out_loud"
+        },
+        {
+          "after_bytes": 52,
+          "before_bytes": 54,
+          "delta_bytes": -2,
+          "section": ".text.read_settings_payload"
+        },
+        {
+          "after_bytes": 210,
+          "before_bytes": 208,
+          "delta_bytes": 2,
+          "section": ".text.smk__padq"
+        }
+      ],
+      "ordinary_ram_free_bytes": 748,
+      "ordinary_ram_used_bytes": 99092,
+      "pool_margin_bytes": 688,
+      "pool_raw_free_bytes": 8880,
+      "pool_reserve_bytes": 8192,
+      "pool_used_bytes": 123984,
+      "sections": {
+        ".app_tail": {
+          "after": {
+            "address": 34172928,
+            "bytes": 1266,
+            "load_address": 34172928
+          },
+          "before": {
+            "address": 34172928,
+            "bytes": 1266,
+            "load_address": 34172928
+          },
+          "delta_bytes": 0
+        },
+        ".bss": {
+          "after": {
+            "address": 29603200,
+            "bytes": 98452,
+            "load_address": 29603200
+          },
+          "before": {
+            "address": 29603200,
+            "bytes": 98452,
+            "load_address": 29603200
+          },
+          "delta_bytes": 0
+        },
+        ".c1_text": {
+          "after": {
+            "address": 29363900,
+            "bytes": 608,
+            "load_address": 34106236
+          },
+          "before": {
+            "address": 29363900,
+            "bytes": 608,
+            "load_address": 34105584
+          },
+          "delta_bytes": 0
+        },
+        ".data": {
+          "after": {
+            "address": 29602560,
+            "bytes": 636,
+            "load_address": 34106844
+          },
+          "before": {
+            "address": 29602560,
+            "bytes": 636,
+            "load_address": 34106192
+          },
+          "delta_bytes": 0
+        },
+        ".fittab_const": {
+          "after": {
+            "address": 34177424,
+            "bytes": 3393,
+            "load_address": 34177424
+          },
+          "before": {
+            "address": 34177424,
+            "bytes": 3393,
+            "load_address": 34177424
+          },
+          "delta_bytes": 0
+        },
+        ".fittab_names": {
+          "after": {
+            "address": 34176032,
+            "bytes": 1278,
+            "load_address": 34176032
+          },
+          "before": {
+            "address": 34176032,
+            "bytes": 1278,
+            "load_address": 34176032
+          },
+          "delta_bytes": 0
+        },
+        ".pool": {
+          "after": {
+            "address": 29702400,
+            "bytes": 123984,
+            "load_address": 29702400
+          },
+          "before": {
+            "address": 29702400,
+            "bytes": 123984,
+            "load_address": 29702400
+          },
+          "delta_bytes": 0
+        },
+        ".ram_text": {
+          "after": {
+            "address": 29361152,
+            "bytes": 2748,
+            "load_address": 34103488
+          },
+          "before": {
+            "address": 29361152,
+            "bytes": 2748,
+            "load_address": 34102836
+          },
+          "delta_bytes": 0
+        },
+        ".text": {
+          "after": {
+            "address": 33554720,
+            "bytes": 548768,
+            "load_address": 33554720
+          },
+          "before": {
+            "address": 33554720,
+            "bytes": 548116,
+            "load_address": 33554720
+          },
+          "delta_bytes": 652
+        },
+        ".xdata": {
+          "after": {
+            "address": 34246656,
+            "bytes": 8078,
+            "load_address": 34246656
+          },
+          "before": {
+            "address": 34246656,
+            "bytes": 8078,
+            "load_address": 34246656
+          },
+          "delta_bytes": 0
+        },
+        ".xpool": {
+          "after": {
+            "address": 29839872,
+            "bytes": 9216,
+            "load_address": 29839872
+          },
+          "before": {
+            "address": 29839872,
+            "bytes": 9216,
+            "load_address": 29839872
+          },
+          "delta_bytes": 0
+        }
+      },
+      "xip_load_span_bytes": 552760,
+      "xip_load_span_delta_bytes": 652,
+      "xip_overflow_bytes": 88,
+      "xip_region_bytes": 552672
+    }
+  },
+  "source_commit": "f52b50459626f3bf5e0c24dced773b858638b1ab",
+  "source_tree": "ffa6acd81caf371b56ebafb577fe52fe03280ab2"
+}

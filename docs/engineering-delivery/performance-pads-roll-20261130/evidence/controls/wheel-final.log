@@ -1,0 +1,228 @@
+In file included from /tmp/dnbox-pads-roll-20261130/controls/host/x0x_host.c:342,
+                 from /tmp/dnbox-pads-roll-20261130/controls/tests/host/smk_wheel_mode_test.c:7:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘pref_set_impl’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:1060:57: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 1060 |     case R_MIDICH: seq.ch[r.a % NPARTS] = (uint8_t)(v ? v - 1 : SEQ_CH_OFF); break;
+      |                                                         ^~~~~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘original_value_text’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:1382:40: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]
+ 1382 |         put_s(num, value >= 0 && value <= ORIGINAL_SOUND_JUNO ? BENGINE_N[value] : "INVALID");
+      |                                        ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘prob_turn’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:3873:43: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 3873 |         l->val[s] = (uint8_t)(nv != 100 ? nv : MOT_NONE);
+      |                                           ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘bass_key_press’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:4213:37: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 4213 |                                     velocity : BASS_VELOCITY_DEFAULT);
+      |                                     ^~~~~~~~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘draw_adsr_inline’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9284:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9284 |             if(level<0)level=0; if(level>1)level=1;
+      |             ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9284:33: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9284 |             if(level<0)level=0; if(level>1)level=1;
+      |                                 ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9313:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9313 |             if(lv<0)lv=0; if(lv>1)lv=1;
+      |             ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9313:27: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9313 |             if(lv<0)lv=0; if(lv>1)lv=1;
+      |                           ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘og_wave_width’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9661:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9661 |         if(v>1)v=1; if(v<-1)v=-1;
+      |         ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9661:21: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9661 |         if(v>1)v=1; if(v<-1)v=-1;
+      |                     ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘og_gnaw’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9672:5: warning: this ‘while’ clause does not guard... [-Wmisleading-indentation]
+ 9672 |     while(v>1||v<-1) v=v>1?2-v:-2-v; return v;}             /* wavefolder */
+      |     ^~~~~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9672:38: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘while’
+ 9672 |     while(v>1||v<-1) v=v>1?2-v:-2-v; return v;}             /* wavefolder */
+      |                                      ^~~~~~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘orig_strip_glyph’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9815:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9815 |     if(q<0)q=0; if(q>1)q=1;
+      |     ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9815:17: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9815 |     if(q<0)q=0; if(q>1)q=1;
+      |                 ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9818:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9818 |     if(amp<0)amp=0; if(amp>1)amp=1;
+      |     ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9818:21: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9818 |     if(amp<0)amp=0; if(amp>1)amp=1;
+      |                     ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9833:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9833 |         if(eg<0)eg=0; if(eg>1)eg=1; if(pq<0)pq=0; if(pq>1)pq=1;
+      |         ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9833:23: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9833 |         if(eg<0)eg=0; if(eg>1)eg=1; if(pq<0)pq=0; if(pq>1)pq=1;
+      |                       ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9854:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9854 |         if(f<0)f=0; if(f>1)f=1;
+      |         ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9854:21: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9854 |         if(f<0)f=0; if(f>1)f=1;
+      |                     ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9923:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9923 |             if(mod<0)mod=0; if(mod>1)mod=1;
+      |             ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9923:29: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9923 |             if(mod<0)mod=0; if(mod>1)mod=1;
+      |                             ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘dg_tail’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9984:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9984 |     if(xe<2)xe=2; if(xe>OG_W-1)xe=OG_W-1;
+      |     ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9984:19: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9984 |     if(xe<2)xe=2; if(xe>OG_W-1)xe=OG_W-1;
+      |                   ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘drum_strip_glyph’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:10081:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+10081 |     if(q<0)q=0; if(q>1)q=1;
+      |     ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:10081:17: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+10081 |     if(q<0)q=0; if(q>1)q=1;
+      |                 ^~
+In file included from /tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:10160:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui_drum_voice.inc: In function ‘dv_sweep_level’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui_drum_voice.inc:260:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  260 |     if(level<0)level=0;if(level>1)level=1;
+      |     ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui_drum_voice.inc:260:24: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  260 |     if(level<0)level=0;if(level>1)level=1;
+      |                        ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘ui_frame’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:10937:26: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+10937 |     else { int visible=0;for(unsigned row=ui.list_top;row<ui.list_n && row<ui.list_top+6u;row++)
+      |                          ^~~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:10939:9: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+10939 |         if(!visible)peer_scroll.active=0; }
+      |         ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/x0x_host.c: In function ‘simulator_main’:
+/tmp/dnbox-pads-roll-20261130/controls/host/x0x_host.c:1110:44: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 1110 |             seq.ch[part] = (uint8_t)(chn ? chn - 1 : SEQ_CH_OFF);
+      |                                            ^~~~~~~
+In file included from /tmp/dnbox-pads-roll-20261130/controls/tests/host/smk_wheel_mode_test.c:75:
+/tmp/dnbox-pads-roll-20261130/controls/firmware/src/app/smc_mixer.c: In function ‘smc_fx_bus’:
+/tmp/dnbox-pads-roll-20261130/controls/firmware/src/app/smc_mixer.c:2021:44: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 2021 |     int strip = note < 32u ? (note & 7u) : -1;
+      |                                            ^~
+/tmp/dnbox-pads-roll-20261130/controls/firmware/src/app/smc_mixer.c: At top level:
+/tmp/dnbox-pads-roll-20261130/controls/firmware/src/app/smc_mixer.c:2486:5: warning: missing initializer for field ‘pending’ of ‘smc_panic_peer_t’ [-Wmissing-field-initializers]
+ 2486 |     {{0, 0}, 0, -1}
+      |     ^
+/tmp/dnbox-pads-roll-20261130/controls/firmware/src/app/smc_mixer.c:2483:13: note: ‘pending’ declared here
+ 2483 |     uint8_t pending;              /* single BANK action waits for its physical release */
+      |             ^~~~~~~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘unit_value’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:1489:25: warning: this statement may fall through [-Wimplicit-fallthrough=]
+ 1489 |     case X0X_U_RATIO: x = 12.0f * fm_log2f(x); /* fall through: semitones */
+      |                       ~~^~~~~~~~~~~~~~~~~~~~~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:1490:5: note: here
+ 1490 |     case X0X_U_ST: put_d1(num, x, 1); put_s(unit, "st"); return;
+      |     ^~~~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: At top level:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:4347:38: warning: ‘smk_mute_known’ defined but not used [-Wunused-variable]
+ 4347 | static uint8_t smk_mute_intended[4], smk_mute_known, smk_mute_active, smk_mute_edit, smk_mute_bank;
+      |                                      ^~~~~~~~~~~~~~
+PASS play=0 locks=0 SMC=0 part=0 gesture=0 audio=14fb0bf1883d1ace live=3e71e3c8 base=30 commands=0
+PASS play=0 locks=0 SMC=0 part=0 gesture=1 audio=c163a05c3ae04124 live=3ee5cb97 base=30 commands=0
+PASS play=0 locks=0 SMC=0 part=0 gesture=2 audio=85e64ce4deee9c04 live=3e71e3c8 base=30 commands=0
+PASS play=0 locks=0 SMC=0 part=0 gesture=3 audio=79c2d26a4cd6cd23 live=3ee5cb97 base=30 commands=0
+PASS play=0 locks=0 SMC=0 part=1 gesture=0 audio=470518c352e462b9 live=3ea14285 base=40 commands=0
+PASS play=0 locks=0 SMC=0 part=1 gesture=1 audio=60972f78fd766379 live=3ee5cb97 base=40 commands=0
+PASS play=0 locks=0 SMC=0 part=1 gesture=2 audio=a93191aebea0584d live=3ea14285 base=40 commands=0
+PASS play=0 locks=0 SMC=0 part=1 gesture=3 audio=0b1bdd1516f7b52b live=3ee5cb97 base=40 commands=0
+PASS play=0 locks=0 SMC=1 part=0 gesture=0 audio=14fb0bf1883d1ace live=3e71e3c8 base=30 commands=0
+PASS play=0 locks=0 SMC=1 part=0 gesture=1 audio=c163a05c3ae04124 live=3ee5cb97 base=30 commands=0
+PASS play=0 locks=0 SMC=1 part=0 gesture=2 audio=85e64ce4deee9c04 live=3e71e3c8 base=30 commands=0
+PASS play=0 locks=0 SMC=1 part=0 gesture=3 audio=79c2d26a4cd6cd23 live=3ee5cb97 base=30 commands=0
+PASS play=0 locks=0 SMC=1 part=1 gesture=0 audio=470518c352e462b9 live=3ea14285 base=40 commands=0
+PASS play=0 locks=0 SMC=1 part=1 gesture=1 audio=60972f78fd766379 live=3ee5cb97 base=40 commands=0
+PASS play=0 locks=0 SMC=1 part=1 gesture=2 audio=a93191aebea0584d live=3ea14285 base=40 commands=0
+PASS play=0 locks=0 SMC=1 part=1 gesture=3 audio=0b1bdd1516f7b52b live=3ee5cb97 base=40 commands=0
+PASS play=0 locks=1 SMC=0 part=0 gesture=0 audio=14fb0bf1883d1ace live=3e71e3c8 base=30 commands=0
+PASS play=0 locks=1 SMC=0 part=0 gesture=1 audio=c163a05c3ae04124 live=3ee5cb97 base=30 commands=0
+PASS play=0 locks=1 SMC=0 part=0 gesture=2 audio=85e64ce4deee9c04 live=3e71e3c8 base=30 commands=0
+PASS play=0 locks=1 SMC=0 part=0 gesture=3 audio=79c2d26a4cd6cd23 live=3ee5cb97 base=30 commands=0
+PASS play=0 locks=1 SMC=0 part=1 gesture=0 audio=470518c352e462b9 live=3ea14285 base=40 commands=0
+PASS play=0 locks=1 SMC=0 part=1 gesture=1 audio=60972f78fd766379 live=3ee5cb97 base=40 commands=0
+PASS play=0 locks=1 SMC=0 part=1 gesture=2 audio=a93191aebea0584d live=3ea14285 base=40 commands=0
+PASS play=0 locks=1 SMC=0 part=1 gesture=3 audio=0b1bdd1516f7b52b live=3ee5cb97 base=40 commands=0
+PASS play=0 locks=1 SMC=1 part=0 gesture=0 audio=14fb0bf1883d1ace live=3e71e3c8 base=30 commands=0
+PASS play=0 locks=1 SMC=1 part=0 gesture=1 audio=c163a05c3ae04124 live=3ee5cb97 base=30 commands=0
+PASS play=0 locks=1 SMC=1 part=0 gesture=2 audio=85e64ce4deee9c04 live=3e71e3c8 base=30 commands=0
+PASS play=0 locks=1 SMC=1 part=0 gesture=3 audio=79c2d26a4cd6cd23 live=3ee5cb97 base=30 commands=0
+PASS play=0 locks=1 SMC=1 part=1 gesture=0 audio=470518c352e462b9 live=3ea14285 base=40 commands=0
+PASS play=0 locks=1 SMC=1 part=1 gesture=1 audio=60972f78fd766379 live=3ee5cb97 base=40 commands=0
+PASS play=0 locks=1 SMC=1 part=1 gesture=2 audio=a93191aebea0584d live=3ea14285 base=40 commands=0
+PASS play=0 locks=1 SMC=1 part=1 gesture=3 audio=0b1bdd1516f7b52b live=3ee5cb97 base=40 commands=0
+PASS play=0 locks=2 SMC=0 part=0 gesture=0 audio=14fb0bf1883d1ace live=3e71e3c8 base=30 commands=0
+PASS play=0 locks=2 SMC=0 part=0 gesture=1 audio=c163a05c3ae04124 live=3ee5cb97 base=30 commands=0
+PASS play=0 locks=2 SMC=0 part=0 gesture=2 audio=85e64ce4deee9c04 live=3e71e3c8 base=30 commands=0
+PASS play=0 locks=2 SMC=0 part=0 gesture=3 audio=79c2d26a4cd6cd23 live=3ee5cb97 base=30 commands=0
+PASS play=0 locks=2 SMC=0 part=1 gesture=0 audio=470518c352e462b9 live=3ea14285 base=40 commands=0
+PASS play=0 locks=2 SMC=0 part=1 gesture=1 audio=60972f78fd766379 live=3ee5cb97 base=40 commands=0
+PASS play=0 locks=2 SMC=0 part=1 gesture=2 audio=a93191aebea0584d live=3ea14285 base=40 commands=0
+PASS play=0 locks=2 SMC=0 part=1 gesture=3 audio=0b1bdd1516f7b52b live=3ee5cb97 base=40 commands=0
+PASS play=0 locks=2 SMC=1 part=0 gesture=0 audio=14fb0bf1883d1ace live=3e71e3c8 base=30 commands=0
+PASS play=0 locks=2 SMC=1 part=0 gesture=1 audio=c163a05c3ae04124 live=3ee5cb97 base=30 commands=0
+PASS play=0 locks=2 SMC=1 part=0 gesture=2 audio=85e64ce4deee9c04 live=3e71e3c8 base=30 commands=0
+PASS play=0 locks=2 SMC=1 part=0 gesture=3 audio=79c2d26a4cd6cd23 live=3ee5cb97 base=30 commands=0
+PASS play=0 locks=2 SMC=1 part=1 gesture=0 audio=470518c352e462b9 live=3ea14285 base=40 commands=0
+PASS play=0 locks=2 SMC=1 part=1 gesture=1 audio=60972f78fd766379 live=3ee5cb97 base=40 commands=0
+PASS play=0 locks=2 SMC=1 part=1 gesture=2 audio=a93191aebea0584d live=3ea14285 base=40 commands=0
+PASS play=0 locks=2 SMC=1 part=1 gesture=3 audio=0b1bdd1516f7b52b live=3ee5cb97 base=40 commands=0
+PASS play=1 locks=0 SMC=0 part=0 gesture=0 audio=81f652ed2c6998d9 live=3e71e3c8 base=30 commands=0
+PASS play=1 locks=0 SMC=0 part=0 gesture=1 audio=32e6fe11beee0f6c live=3ee5cb97 base=30 commands=0
+PASS play=1 locks=0 SMC=0 part=0 gesture=2 audio=f34a94e987c789df live=3e71e3c8 base=30 commands=0
+PASS play=1 locks=0 SMC=0 part=0 gesture=3 audio=117fffb981e71951 live=3ee5cb97 base=30 commands=0
+PASS play=1 locks=0 SMC=0 part=1 gesture=0 audio=f53fbb2a53f363d7 live=3ea14285 base=40 commands=0
+PASS play=1 locks=0 SMC=0 part=1 gesture=1 audio=6968e3690577ae79 live=3ee5cb97 base=40 commands=0
+PASS play=1 locks=0 SMC=0 part=1 gesture=2 audio=35e652f1889fa9d7 live=3ea14285 base=40 commands=0
+PASS play=1 locks=0 SMC=0 part=1 gesture=3 audio=d9531473b1b7cc03 live=3ee5cb97 base=40 commands=0
+PASS play=1 locks=0 SMC=1 part=0 gesture=0 audio=81f652ed2c6998d9 live=3e71e3c8 base=30 commands=0
+PASS play=1 locks=0 SMC=1 part=0 gesture=1 audio=32e6fe11beee0f6c live=3ee5cb97 base=30 commands=0
+PASS play=1 locks=0 SMC=1 part=0 gesture=2 audio=f34a94e987c789df live=3e71e3c8 base=30 commands=0
+PASS play=1 locks=0 SMC=1 part=0 gesture=3 audio=117fffb981e71951 live=3ee5cb97 base=30 commands=0
+PASS play=1 locks=0 SMC=1 part=1 gesture=0 audio=f53fbb2a53f363d7 live=3ea14285 base=40 commands=0
+PASS play=1 locks=0 SMC=1 part=1 gesture=1 audio=6968e3690577ae79 live=3ee5cb97 base=40 commands=0
+PASS play=1 locks=0 SMC=1 part=1 gesture=2 audio=35e652f1889fa9d7 live=3ea14285 base=40 commands=0
+PASS play=1 locks=0 SMC=1 part=1 gesture=3 audio=d9531473b1b7cc03 live=3ee5cb97 base=40 commands=0
+PASS play=1 locks=1 SMC=0 part=0 gesture=0 audio=3884e42b60b54809 live=3f1b366d base=30 commands=0
+PASS play=1 locks=1 SMC=0 part=0 gesture=1 audio=3884e42b60b54809 live=3f1b366d base=30 commands=0
+PASS play=1 locks=1 SMC=0 part=0 gesture=2 audio=4db2e0e607a544f5 live=3f1b366d base=30 commands=0
+PASS play=1 locks=1 SMC=0 part=0 gesture=3 audio=4db2e0e607a544f5 live=3f1b366d base=30 commands=0
+PASS play=1 locks=1 SMC=0 part=1 gesture=0 audio=76d5a044a27cb6c7 live=3f1b366d base=40 commands=0
+PASS play=1 locks=1 SMC=0 part=1 gesture=1 audio=76d5a044a27cb6c7 live=3f1b366d base=40 commands=0
+PASS play=1 locks=1 SMC=0 part=1 gesture=2 audio=9372ecf031b78a03 live=3f1b366d base=40 commands=0
+PASS play=1 locks=1 SMC=0 part=1 gesture=3 audio=9372ecf031b78a03 live=3f1b366d base=40 commands=0
+PASS play=1 locks=1 SMC=1 part=0 gesture=0 audio=3884e42b60b54809 live=3f1b366d base=30 commands=0
+PASS play=1 locks=1 SMC=1 part=0 gesture=1 audio=3884e42b60b54809 live=3f1b366d base=30 commands=0
+PASS play=1 locks=1 SMC=1 part=0 gesture=2 audio=4db2e0e607a544f5 live=3f1b366d base=30 commands=0
+PASS play=1 locks=1 SMC=1 part=0 gesture=3 audio=4db2e0e607a544f5 live=3f1b366d base=30 commands=0
+PASS play=1 locks=1 SMC=1 part=1 gesture=0 audio=76d5a044a27cb6c7 live=3f1b366d base=40 commands=0
+PASS play=1 locks=1 SMC=1 part=1 gesture=1 audio=76d5a044a27cb6c7 live=3f1b366d base=40 commands=0
+PASS play=1 locks=1 SMC=1 part=1 gesture=2 audio=9372ecf031b78a03 live=3f1b366d base=40 commands=0
+PASS play=1 locks=1 SMC=1 part=1 gesture=3 audio=9372ecf031b78a03 live=3f1b366d base=40 commands=0
+PASS play=1 locks=2 SMC=0 part=0 gesture=0 audio=28bedab24a4bc0d2 live=3f1b366d base=30 commands=0
+PASS play=1 locks=2 SMC=0 part=0 gesture=1 audio=28bedab24a4bc0d2 live=3f1b366d base=30 commands=0
+PASS play=1 locks=2 SMC=0 part=0 gesture=2 audio=c1b60f0b4644f248 live=3f1b366d base=30 commands=0
+PASS play=1 locks=2 SMC=0 part=0 gesture=3 audio=c1b60f0b4644f248 live=3f1b366d base=30 commands=0
+PASS play=1 locks=2 SMC=0 part=1 gesture=0 audio=3caac60a11cf65fe live=3f1b366d base=40 commands=0
+PASS play=1 locks=2 SMC=0 part=1 gesture=1 audio=3caac60a11cf65fe live=3f1b366d base=40 commands=0
+PASS play=1 locks=2 SMC=0 part=1 gesture=2 audio=ea699777f570b2b0 live=3f1b366d base=40 commands=0
+PASS play=1 locks=2 SMC=0 part=1 gesture=3 audio=ea699777f570b2b0 live=3f1b366d base=40 commands=0
+PASS play=1 locks=2 SMC=1 part=0 gesture=0 audio=28bedab24a4bc0d2 live=3f1b366d base=30 commands=0
+PASS play=1 locks=2 SMC=1 part=0 gesture=1 audio=28bedab24a4bc0d2 live=3f1b366d base=30 commands=0
+PASS play=1 locks=2 SMC=1 part=0 gesture=2 audio=c1b60f0b4644f248 live=3f1b366d base=30 commands=0
+PASS play=1 locks=2 SMC=1 part=0 gesture=3 audio=c1b60f0b4644f248 live=3f1b366d base=30 commands=0
+PASS play=1 locks=2 SMC=1 part=1 gesture=0 audio=3caac60a11cf65fe live=3f1b366d base=40 commands=0
+PASS play=1 locks=2 SMC=1 part=1 gesture=1 audio=3caac60a11cf65fe live=3f1b366d base=40 commands=0
+PASS play=1 locks=2 SMC=1 part=1 gesture=2 audio=ea699777f570b2b0 live=3f1b366d base=40 commands=0
+PASS play=1 locks=2 SMC=1 part=1 gesture=3 audio=ea699777f570b2b0 live=3f1b366d base=40 commands=0

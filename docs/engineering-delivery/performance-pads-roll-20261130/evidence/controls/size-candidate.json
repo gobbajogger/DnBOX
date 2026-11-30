@@ -1,0 +1,28 @@
+{
+  "commit": "7ad8b701ebc8212acc0c98f6ef5f412a2408bcf0",
+  "tree": "0b795fad516e0611cc09c89fa44c8e3e14b653a4",
+  "parent": "f52b50459626f3bf5e0c24dced773b858638b1ab",
+  "status": "",
+  "checks": [
+    {
+      "command": [
+        "python",
+        "tests/host/test_freeplay_rate_pad_port.py"
+      ],
+      "exit_code": 0,
+      "log": "/tmp/dnbox-pads-roll-20261130/evidence/controls/size-pads.log",
+      "coverage": "four DEV_WOBBLE/ARP_HOOKS configurations; exact maps and exhaustive raw 0..127 inverse/LED states on both voices"
+    },
+    {
+      "command": [
+        "sh",
+        "tests/host/ui_performance_controls_test.sh",
+        "/tmp/dnbox-pads-roll-20261130/evidence/controls/size-native-exact"
+      ],
+      "exit_code": 0,
+      "log": "/tmp/dnbox-pads-roll-20261130/evidence/controls/size-native-exact.log",
+      "coverage": "895 production performance-pad, DSP, wheel/MIDI, lock, LED and cache checks"
+    }
+  ],
+  "native_size_status": "independent measurement pending"
+}

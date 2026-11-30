@@ -1,0 +1,49 @@
+{
+  "candidate_built": false,
+  "created_utc": "2026-11-30T13:34:16.052238+00:00",
+  "inputs": {
+    "emulator": {
+      "bytes": 5185592,
+      "path": "/tmp/dnbox-pads-roll-20261130/validation/fixtures/emulator",
+      "resolved_path": "/workspace/scratch/c97819977719/emu-baseline/public-build/release/fm1-live",
+      "sha256": "ed2f411031677c8b0b1d576b5ab23091e607e5b605edfb26fca3f73af612d0e9"
+    },
+    "packages": {
+      "elite": {
+        "bytes": 857761,
+        "path": "/tmp/dnbox-pads-roll-20261130/validation/fixtures/package-archive/e1234af807acd0c8720197359b4c469db00bc07cf1afb1b7210f83c45f93e840/DnBOX-0.0.31-SMK37-Elite.fwsc",
+        "resolved_path": "/workspace/scratch/617ee0d9cd97/nightly/artifacts/nightly-dev/e1234af807acd0c8720197359b4c469db00bc07cf1afb1b7210f83c45f93e840/DnBOX-0.0.31-SMK37-Elite.fwsc",
+        "sha256": "e1234af807acd0c8720197359b4c469db00bc07cf1afb1b7210f83c45f93e840"
+      },
+      "pro": {
+        "bytes": 857761,
+        "path": "/tmp/dnbox-pads-roll-20261130/validation/fixtures/package-archive/c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f/DnBOX-0.0.31-SMK37-Pro.fwsc",
+        "resolved_path": "/workspace/scratch/617ee0d9cd97/nightly/artifacts/nightly-dev/c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f/DnBOX-0.0.31-SMK37-Pro.fwsc",
+        "sha256": "c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f"
+      }
+    },
+    "seeds": {
+      "elite": {
+        "bytes": 1048576,
+        "path": "/tmp/dnbox-pads-roll-20261130/validation/fixtures/emulator-fixtures/stage/seed.bin",
+        "resolved_path": "/workspace/scratch/c97819977719/emu-baseline/stage/seed.bin",
+        "sha256": "cc558aaa37c3610a78cecdff0473c31e5b0fec2a9edb764a90ecefe8f2716afb"
+      },
+      "pro": {
+        "bytes": 1048576,
+        "path": "/tmp/dnbox-pads-roll-20261130/validation/fixtures/emulator-fixtures/stage-pro/seed.bin",
+        "resolved_path": "/workspace/scratch/c97819977719/emu-baseline/stage-pro/seed.bin",
+        "sha256": "2414682cc3dfcf7f466d928744da8cc5c104d13cac60742054ac220bf303dd48"
+      }
+    }
+  },
+  "operation": "immutable-input-preflight",
+  "runner": {
+    "bytes": 12630,
+    "path": "/tmp/dnbox-pads-roll-20261130/validation/compose_candidate.py",
+    "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/compose_candidate.py",
+    "sha256": "71789dfff16c8b890deac0968c531259101d10114d97572f080180d9a5f09d8d"
+  },
+  "shared_inputs_written": false,
+  "status": "PASS"
+}

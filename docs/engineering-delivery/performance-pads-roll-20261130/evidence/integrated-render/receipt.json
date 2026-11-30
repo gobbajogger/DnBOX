@@ -1,0 +1,37 @@
+{
+  "repository": "gobbajogger/DnBOX",
+  "sha": "fdef56f1a4669f485af826413f26b44f168e3f0b",
+  "tree": "ffa6acd81caf371b56ebafb577fe52fe03280ab2",
+  "command": [
+    "sh",
+    "tests/run_tests.sh",
+    "ui-synthone-direct",
+    "ui-synthone-tape",
+    "ui-playback-raster",
+    "ui-key-sound-state",
+    "ui-freeplay-state",
+    "ui-synth-step-footer",
+    "roll-marks",
+    "seq-lane-label-tap"
+  ],
+  "environment": {
+    "X0X_TEST_JOBS": "1"
+  },
+  "started_at": "2026-11-30T13:36:47.860203+00:00",
+  "status": "pass",
+  "finished_at": "2026-11-30T13:41:52.019032+00:00",
+  "elapsed_seconds": 304.159,
+  "exit_code": 0,
+  "passed": [
+    "ui-playback-raster",
+    "roll-marks",
+    "seq-lane-label-tap",
+    "ui-synthone-direct",
+    "ui-synthone-tape",
+    "ui-key-sound-state",
+    "ui-synth-step-footer",
+    "ui-freeplay-state"
+  ],
+  "missing_passes": [],
+  "git_status": ""
+}
