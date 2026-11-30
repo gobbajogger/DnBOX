@@ -1,0 +1,663 @@
+Command  X0X_TEST_JOBS=4 sh tests/run_tests.sh
+Exit  1
+Tested source commit  9550dec1d0b8841710fc7f9a3851e387f7362e96
+Clean baseline commit  2743ed2dd109fb4ae555466b6134ef437923bef7
+Complete runner transcript SHA-256  205d11c3b04536483ef531f7e7ab14a1d87ee804533ba1818ed6368576596f7e
+Six source SHA-256 fingerprints matched before and after the run
+06616d71b72a79c6e1b89fcb1e14cb21b899003713e117a541d0dd73ac4306a9  firmware/src/canvas_tape.h
+3f00ea312260dc56d72f33c68d2ad75ddc708aadcb275b913dae9103c707abed  firmware/src/app/canvas_tape_replay.h
+7b879cbddebbacda9d0c28210a13d46e0ebca0c4dcd3e006a5de281f1aa7d712  firmware/src/app/ui.c
+d1fdeb6a5dba0322f0c3e488e8c982f6eafcca5ccbf4309eae603b37bd0ad354  tests/run_tests.sh
+23f991b3e1aa10de855922f6b181f1ad66c862bd0994aaf7aae93fe4283898dd  tests/host/ui_playback_raster_test.c
+5470c66a4f691eeda80ee899b0255ebb4d7903a27e55f916710fa81b1c7e9a47  tests/host/ui_playback_raster_test.sh
+
+Runner result lines in reported order
+  ok   composed-features
+  ok   juno6-runtime
+  ok   superj6-controls
+  ok   synthone-init-audio
+  ok   juno6-slot
+  ok   legacy-slot2-map
+  ok   juno6-dsp
+  ok   juno6-factory
+  ok   superj6-factory-load
+  ok   usb-retry
+  ok   drum909-tanh-pair
+  ok   composed-smc-panic
+  ok   composed-panic-cutover
+  FAIL panic-clear (see build/host/panic-clear.log)
+  ok   composed-ui-identity
+  ok   synthone-slot
+  ok   s1c-slot
+  ok   s1c-programs
+  ok   s1c-delay-wrap
+  ok   s1c-delay-live
+  ok   s1c-fx-controls
+  ok   synth-arp-hooks
+  ok   synthone-envelope-dnbx
+  ok   juno-slot-integration
+  ok   poly-chord-integration
+  FAIL project-rates-companion (see build/host/project-rates-companion.log)
+  FAIL composed-midi-epoch (see build/host/composed-midi-epoch.log)
+  ok   break-retrigger-lut
+  ok   break-retrigger-law
+  ok   dsp-host-linkage
+  ok   fastmath
+  ok   fastmath-ubsan
+  ok   home-tie-semantics
+  ok   sequencer
+  ok   seq-chain-atomic
+  ok   chain-longest-playing
+  ok   bass-prob-midi
+  ok   bass-303-adapt
+  ok   seq-tb3po-bars
+  ok   seq-random-swing
+  ok   seq-random-clock-handoff
+  ok   seq-eighth-quarter
+  ok   held-chords
+  ok   held-chord-integration
+  ok   queued-mutes
+  ok   break-rate
+  ok   seq-long-notes
+  ok   seq-pingpong-resize
+  ok   clk-lock
+  ok   seq-random-tie-preview
+  ok   encoder
+  ok   bass-midi-pending-native
+  ok   usb-product-names
+  ok   nightly-version
+  ok   nightly-package
+  ok   uac
+  ok   uac-out
+  ok   uac-out-irq
+  ok   usb-audio-descriptors
+  ok   trs
+  ok   undo
+  ok   undo-capacity
+  ok   lz
+  ok   motion
+  ok   motion-pattern-handoff
+  ok   host-build
+  FAIL original-release-integration (see build/host/original-release-integration.log)
+  FAIL chicago-fx2-inserts (see build/host/chicago-fx2-inserts.log)
+  FAIL original-sound-cell (see build/host/original-sound-cell.log)
+  FAIL original-release-ui (see build/host/original-release-ui.log)
+  FAIL original-build (see build/host/original-build.log)
+  ok   engine-memory-report
+  ok   flashmap-fdata
+  ok   load-guard-diagnostic
+  FAIL state-trace-diagnostic (see build/host/state-trace-diagnostic.log)
+  ok   play-question
+  ok   play-question-ui
+  ok   engine-public-header
+  FAIL sound-reset (see build/host/sound-reset.log)
+  ok   held-step-release
+  ok   lz-max-match
+  ok   panic-chord
+  FAIL panic-notes (see build/host/panic-notes.log)
+  FAIL drum-fill (see build/host/drum-fill.log)
+  FAIL cq-reclaim (see build/host/cq-reclaim.log)
+  ok   cq-shift-preempt
+  ok   panic-order
+  ok   panic-mutants
+  ok   panic-mutants-runner
+  ok   live-key-epoch
+  ok   midi-epoch-step
+  ok   roadmap-generation
+  ok   roadmap-current
+  FAIL optimization-equivalence (see build/host/optimization-equivalence.log)
+  ok   sdk-pin
+  ok   native-nightly-probe
+  ok   freeplay-rate-pads
+  ok   freeplay-live-keys
+  ok   synth-bus-mute
+  FAIL storage-warning (see build/host/storage-warning.log)
+  ok   freeplay-latency
+  ok   lcd-bounded-tiles
+  ok   ui-playback-raster
+  ok   pads-in-settings
+  ok   boot-screen
+  FAIL ui-theme (see build/host/ui-theme.log)
+  ok   project-protocol
+  ok   project-save-preflight
+  ok   editor-ota-dispatch
+  ok   editor-read-area
+  ok   sample-header-alignment
+  ok   editor-diagnostic-count
+  ok   storage-scratch
+  ok   project-stage
+  ok   ui-clip-channel1
+  FAIL pattern-preset-notelock (see build/host/pattern-preset-notelock.log)
+  FAIL project-runtime (see build/host/project-runtime.log)
+  ok   save-note-quiet
+  ok   font-pack
+  ok   font-cap-metrics
+  ok   smc-protocol
+  ok   smc-fader
+  ok   smc-buttons
+  ok   smc-select-mode
+  ok   smc-fx
+  ok   smc-mixer-edges
+  ok   smc-action-source
+  ok   smc-fx-caption
+  ok   smc-fx-page-port
+  ok   smc-fx-two-page-strip
+  ok   smc-fx-echo-page
+  ok   smc-fx-peer-view
+  ok   smc-fx-preset-preserve
+  ok   smc-queue
+  ok   smc-solo-overflow
+  ok   engine-cq-rec-overflow
+  ok   engine-cq-isr-preemption
+  ok   engine-cq-boff-overflow
+  ok   engine-cq-brk-overflow
+  ok   engine-cq-bon-overflow
+  ok   engine-cq-drum-overflow
+  FAIL engine-808-scratch-alias (see build/host/engine-808-scratch-alias.log)
+  ok   midi-mq-noteoff-overflow
+  ok   midi-mq-rt-overflow
+  ok   midi-overflow-order
+  ok   midi-out-mq-noteoff-overflow
+  ok   ble-out-noteoff-overflow
+  ok   ble-out-rt-overflow
+  ok   usb-sxq-sticky-apc
+  ok   usb-live-update
+  ok   live-a-mix-report
+  ok   smc-host-data7
+  ok   smc-host-overflow-data7
+  ok   smc-sender-isolation
+  ok   ble-ctl-fail-return
+  ok   smc-ble-payload
+  ok   smc-link
+  ok   smc-reconnect-epoch
+  FAIL smc-boot-saved-roles (see build/host/smc-boot-saved-roles.log)
+  ok   ble-central-first-notification
+  ok   ble-active-peer-contract
+  ok   ble-smc-outbound-slots
+  ok   ble-one-peer-command
+  ok   ble-single-peer-status
+  ok   ble-dual-peer
+  ok   ble-command-credit
+  ok   ble-controller-heap
+  FAIL ble-midi-receive (see build/host/ble-midi-receive.log)
+  FAIL ble-capture-replay (see build/host/ble-capture-replay.log)
+  ok   ble-acl-start-flags
+  ok   ble-hci-completed
+  ok   ble-acl-zero-credit
+  ok   ble-zero-conn
+  ok   ble-link-epoch-reset
+  ok   ble-disconnect-status
+  ok   smc-reachability
+  ok   smc-pickup-acceptance
+  ok   smc-lock
+  ok   smc-lock-beat
+  ok   smc-multi-peer
+  ok   ui-peer-names
+  ok   ble-peer-name-bounds
+  ok   irq-state
+  ok   outer-pack
+  ok   usb-sysex-parser
+  ok   midi-ring-displace
+  ok   midi-ingress-busy
+  ok   midi-mq-pb-overflow
+  ok   midi-out-mq-pb-overflow
+  ok   ble-out-pb-overflow
+  FAIL ble-device-setting-flow (see build/host/ble-device-setting-flow.log)
+  FAIL ble-toggle-persistence-gate (see build/host/ble-toggle-persistence-gate.log)
+  ok   smc-pause-loss
+  ok   smk-wheel-mode
+  ok   miami-table-interpolation
+  ok   miami-coef-cache
+  FAIL drum909-tune-pitch (see build/host/drum909-tune-pitch.log)
+  ok   legacy-303-project
+  ok   corner-coverage
+  FAIL part-order (see build/host/part-order.log)
+  ok   synthone-short-label
+  FAIL synthone-pack (see build/host/synthone-pack.log)
+  ok   superj6-presets
+  ok   smc-ui
+  ok   drum-page-contract
+  ok   ui-adsr-engine-graph
+  ok   ui-drum-amp-graph
+  ok   ui-drum-single-lane
+  ok   ui-drum-kit-section
+  ok   smc-ui-popup
+  ok   ui-overlay-battery
+  ok   ui-toast-battery
+  ok   ui-midi-next-cancel
+  FAIL ui-selected-adsr-readout (see build/host/ui-selected-adsr-readout.log)
+  ok   ui-terse-action-copy
+  ok   ui-terse-action-copy-sel
+  FAIL ui-envelope-graph (see build/host/ui-envelope-graph.log)
+  ok   ui-shared-parameter-panel
+  ok   ui-held-target-visibility
+  ok   ui-overlay-battery-registration
+  ok   smc-remainder
+  ok   smc-popup-engine
+  ok   smc-audit-core
+  ok   smc-audit-contract
+  ok   smc-mode-page
+  ok   smc-mixer-page
+  ok   ui-shared-glyph
+  ok   ui-drum-mix-material
+  ok   ui-waveform-truth
+  ok   ui-page-wrap
+  ok   chicago-adsr-graph
+  ok   ui-settings-sections
+  ok   ui-list-feedback
+  ok   ui-reverb-return
+  ok   ui-text-units
+  ok   ui-arp-seq
+  ok   ui-arp-engine
+  ok   smc-ui-bounds
+  ok   smc-mapping
+  ok   smc-drum-mutes
+  ok   smc-drum-rs
+  ok   smc-performance-abort
+  ok   smc-filter
+  ok   smc-feedback
+  ok   smc-record-feedback
+  ok   smc-part-select
+  ok   smc-clip-visibility
+  ok   drum-pan
+  ok   stereo
+  ok   master
+  ok   drum-kit-identity
+  ok   drum909-adpcm
+  not-run drum909 (../schwung-9W9/src/dsp/er99_engine.c)
+  not-run drum808 (../schwung-8W8/src/dsp/sc808_engine.cpp)
+  ok   breaks
+  ok   break-suite-registration
+  ok   adaptive-break-dsp
+  FAIL adaptive-break-controls (see build/host/adaptive-break-controls.log)
+  ok   adaptive-break-storage
+  ok   adaptive-break-midi-pair
+  ok   break-performance
+  ok   break-preview-snapshot
+  ok   break-preview-ui
+  ok   break-preview-visibility
+  FAIL break-held-edit-journey (see build/host/break-held-edit-journey.log)
+  ok   break-family-layout
+  ok   break-context-label
+  ok   break-outline-snapshot
+  ok   ui-chance-framebuffer
+  ok   break-preview-decoder
+  ok   break-preview-integration
+  ok   break-hit-gain
+  ok   break-step-velocity-engine
+  FAIL engine-brk-mute (see build/host/engine-brk-mute.log)
+  ok   brk-loops-seamless
+  ok   brk-outline
+  ok   brk-outline-gate
+  ok   chicago-fx-bridge
+  ok   au-compare-align
+  ok   au-compare-battery
+  ok   install-gate-guard
+  ok   queue-guard
+  ok   install-guards
+  ok   install-head
+  ok   release-tree
+  ok   prepush-trim
+  ok   prepush-allow
+  ok   gate-configs
+  FAIL gate-trap (see build/host/gate-trap.log)
+  ok   quickcheck-plan
+  ok   host-failure-summary
+  ok   ctl-compile
+  ok   host-setup
+  ok   gen-nonfont-tables
+  ok   stereo-alone-gen
+  FAIL runner-admission (see build/host/runner-admission.log)
+  ok   update-names
+  ok   gate-reason
+  FAIL validation-inputs (see build/host/validation-inputs.log)
+  ok   stage-handoff
+  FAIL dev-validate (see build/host/dev-validate.log)
+  FAIL dev-validate-composed (see build/host/dev-validate-composed.log)
+  ok   nightly-publish
+  ok   scheduler-capacity
+  ok   gen-cache
+  ok   smk-update-contract
+  ok   gen-order
+  ok   quickcheck-devbug
+  ok   status-lanes
+  ok   status-isolation
+  ok   loop-bars
+  ok   installer
+  ok   installer-f02-bind
+  ok   installer-f02-bind-web
+  ok   ota-request-guards-web
+  ok   installer-six-stage-web
+  ok   locked-settings
+  ok   xdata-region
+  ok   xdata-font-fallback
+  ok   xdata-package
+  ok   fittab-region
+  ok   fittab-package
+  ok   fdata-package
+  ok   smk-update-protection
+  ok   smk-vendor-update-gate
+  ok   smk-flash
+  ok   smk-storage
+  ok   smk-apc40-map
+  FAIL smk-apc40 (see build/host/smk-apc40.log)
+  ok   smk-clip-ble-clear
+  ok   smk-clip-keys
+  ok   smk-chord-recognize
+  ok   smk-clip-chord-display
+  ok   smk-ck-page-layout
+  ok   smk-arrows
+  ok   smk-arrows-owner
+  ok   apc40-tables
+  FAIL smk-clip-idle (see build/host/smk-clip-idle.log)
+  ok   smk-clip-idle-pad
+  ok   apc40-pad-owner
+  FAIL ui-source-extraction (see build/host/ui-source-extraction.log)
+  ok   pad-placement-doc
+  ok   apc40-lcd565-csv
+  ok   apc-palette
+  ok   installer-targets
+  ok   diag-size
+  ok   smk-inlog
+  ok   ble-central-diag
+  FAIL ble-role-switch (see build/host/ble-role-switch.log)
+  ok   smk-inlog-profile
+  ok   inlog-tool
+  FAIL smk-pad-inputs (see build/host/smk-pad-inputs.log)
+  ok   smk-clip-ble-notify
+  ok   smk-clip-dark
+  ok   smk-clip-usb-clear
+  ok   smk-clip-isolation
+  ok   smk-clip-knob
+  ok   smk-fader-pickup
+  ok   smk-clip-wait
+  ok   smk-apc40-violet
+  skip SMK-37 Pro package tests (needs build/smk37 app/loader and AC79_SDK; run ./build.sh --board smk37)
+  ok   ble-sysex-bounds
+  ok   ble
+  ok   ble-model-identity
+  ok   upload-images
+  ok   default-breaks
+  ok   upload-tools
+  ok   builtin-break-output
+  ok   break-pack
+  ok   break-pack-web
+  ok   breaks-web
+  ok   breaks-page
+  FAIL project-adoption-identities (see build/host/project-adoption-identities.log)
+  ok   offline-sequencer
+  ok   compact-programs
+  ok   offline-browser-safety
+  FAIL offline-sequencer-browser (see build/host/offline-sequencer-browser.log)
+  ok   offline-touchosc-pack
+  ok   offline-touchosc-identity
+  FAIL offline-touchosc-lua (see build/host/offline-touchosc-lua.log)
+  FAIL projects-web (see build/host/projects-web.log)
+  ok   installer-project-handoff
+  ok   projects-page
+  ok   site-generation-web
+  ok   install-slots-web
+  ok   installer-backup-selection
+  ok   slot-build-safe
+  ok   wav-import-integrity
+  ok   slot-backup
+  ok   slot-begin-cancel
+  ok   smp-begin-cancel
+  ok   sample-integrity-dispatch
+  ok   slot-backup-durable
+  ok   slot-archive-zone
+  ok   slot-verify-order
+  ok   slot-read-reply
+  ok   slot-ack-integrity
+  ok   slot-echo-7bit
+  ok   slot-migration-matching
+  ok   slot-break-menu-migration
+  ok   installer-slots
+  FAIL installer-restore-status (see build/host/installer-restore-status.log)
+  ok   installer-ota-finish-ack
+  ok   installer-backup-snapshot
+  ok   installer-ctl
+  ok   ctl-read-framing
+  ok   ctl-publish-atomic
+  ok   rec-held-duration
+  ok   original-stale-release
+  FAIL rec-endpoint-lifecycle (see build/host/rec-endpoint-lifecycle.log)
+  FAIL rec-endpoint-storage (see build/host/rec-endpoint-storage.log)
+  ok   rec-nonforward-guard
+  FAIL rec-live-smk (see build/host/rec-live-smk.log)
+  ok   ext-midi-rec-smk
+  ok   copy-semantics
+  ok   song-actions
+  ok   home-globe-part
+  ok   home-globe-part-matrix
+  ok   seq-pad-led
+  ok   seq-hit-light
+  ok   roll-marks
+  ok   seq-lane-label-tap
+  ok   ui-feedback
+  ok   remaining-feature-proof-selftest
+  ok   home-pattern-glyph
+  FAIL home-overview (see build/host/home-overview.log)
+  ok   sound-matrix
+  ok   sound-layout
+  ok   perf-wheel-motion
+  ok   perf-wheel-noise
+  ok   control-recompile
+  FAIL chicago-span-hold (see build/host/chicago-span-hold.log)
+  FAIL fma-exact-identity (see build/host/fma-exact-identity.log)
+  ok   chicago-coef-cache
+  FAIL fxbus-coef-cache (see build/host/fxbus-coef-cache.log)
+  FAIL reverb-bank-mapping (see build/host/reverb-bank-mapping.log)
+  FAIL chicago-peaking-coef-cache (see build/host/chicago-peaking-coef-cache.log)
+  ok   vca-sustain
+  FAIL chicago-ens-hoist (see build/host/chicago-ens-hoist.log)
+  FAIL chicago-modulation-hoist (see build/host/chicago-modulation-hoist.log)
+  ok   audio-stress
+  ok   alnk-dma-xrun
+  ok   stock-render-profiling
+  ok   render-timing-repetitions
+  FAIL render-timing (see build/host/render-timing.log)
+  ok   synth-param-jump
+  ok   param-write-sources
+  ok   chicago-presentation
+  FAIL chicago-readout (see build/host/chicago-readout.log)
+  ok   ui-synthone-patch
+  FAIL ui-synthone-frames (see build/host/ui-synthone-frames.log)
+  ok   ui-drum-glyph
+  ok   ui-808-stage-rows
+  ok   ui-drum-curve-axes
+  ok   ui-no-loss-return
+  ok   ui-song-empty-action
+  ok   ui-key-sound-state
+  ok   ui-synth-step-footer
+  ok   ui-sound-footer-oracle
+  ok   ui-release-footer-mutants
+  ok   ui-freeplay-state
+  ok   ui-pattern-sound-identity
+  ok   ui-clock-comp
+  FAIL smc-caption-geometry (see build/host/smc-caption-geometry.log)
+  ok   ui-layer-restoration
+  ok   ui-808-accent
+  ok   ui-drum-tune-role
+  ok   ui-snare-tone-law
+  ok   ui-drum-mix-selected
+  ok   ui-glyph-storage
+  ok   ui-fx-feedback-context
+  ok   ui-owner-copy
+  ok   ui-home-r22
+  ok   ui-owner-units
+  ok   ui-drum-shared-glyph
+  ok   ui-battery-levels
+  ok   ui-pan-units
+  ok   ui-synth-layout
+  ok   ui-menu-layout
+  ok   ui-screen-index
+  ok   ui-native-routes
+  ok   ui-startup-loop
+  ok   ui-wave-fallback-frame
+  ok   ui-step-lane
+  ok   ui-step-lane-edit
+  ok   ui-step-lane-transaction
+  ok   ui-break-seq-phase
+  ok   ui-break-seq-metadata
+  ok   ui-glyph-polish
+  ok   ui-tape-reel
+  ok   ui-perf-labels
+  ok   ui-stock-no-perf
+  ok   ui-chicago-env-motion
+  ok   matrix-knob-caption
+  ok   preset-navigation-noop
+  FAIL sound-input-hotfix (see build/host/sound-input-hotfix.log)
+  ok   rec-37-physical-keys
+  FAIL bass-automation-switch (see build/host/bass-automation-switch.log)
+  ok   engine-automation-project-browser
+  ok   ui-303-entry
+  ok   scenario-arrows
+  ok   scenario-autosave
+  ok   scenario-bleclock
+  ok   scenario-blenotes
+  ok   scenario-brkslice
+  ok   scenario-brkslice_mode_toggle
+  ok   scenario-brkslice_trs_overlap
+  ok   scenario-clip-arrow-menu
+  ok   scenario-clklock
+  ok   scenario-clkmove
+  ok   scenario-clocksrc
+  ok   scenario-default_breaks
+  ok   scenario-drum_bass_ch_consume
+  ok   scenario-edit_midi_rec_guard
+  ok   scenario-edit_oct_no_hidden
+  ok   scenario-extclock
+  ok   scenario-freeplay
+  ok   scenario-getting_started
+  ok   scenario-groove
+  ok   scenario-guard
+  ok   scenario-help
+  ok   scenario-jam
+  ok   scenario-keysound
+  ok   scenario-knobs
+  ok   scenario-midiowner
+  ok   scenario-migrate
+  ok   scenario-migrate0102
+  ok   scenario-patterns
+  ok   scenario-perf
+  ok   scenario-perfsave
+  ok   scenario-plock
+  ok   scenario-prob
+  ok   scenario-probcond
+  ok   scenario-probreset
+  ok   scenario-roll_continuation
+  ok   scenario-roll_short_tie
+  ok   scenario-savefeedback
+  ok   scenario-savewait
+  ok   scenario-showcase
+  ok   scenario-slices
+  ok   scenario-song
+  ok   scenario-song_live_mute_save
+  ok   scenario-songrep
+  ok   scenario-sound_matrix_chicago
+  ok   scenario-sound_matrix_chicago_idle
+  ok   scenario-sound_matrix_drum
+  ok   scenario-sound_matrix_lock
+  ok   scenario-sound_matrix_miami
+  ok   scenario-sound_page_split
+  ok   scenario-step303
+  ok   scenario-steps64
+  ok   scenario-stereo
+  ok   scenario-tb3po
+  ok   scenario-tour
+  ok   scenario-trackmute
+  ok   scenario-undo
+  ok   scenario-upload
+  ok   scenario-upload44
+  ok   scenario-usbnotes
+  ok   perf-scratch
+TESTS FAILED
+
+Scoped baseline comparisons
+Registration | Comparison | Failure category | Observed diagnostic
+panic-clear | reproduced on both | Sanitizer runtime | LeakSanitizer aborts before a result
+project-rates-companion | reproduced on both | Existing behavior assertion | Embedded web test fails the historical project-layout and import expectations
+composed-midi-epoch | reproduced on both | Sanitizer runtime | All four ASan/UBSan subprocesses hit the LeakSanitizer abort
+original-release-integration | reproduced on both | Existing behavior assertion | Original synth Stop assertion fails at line 283
+chicago-fx2-inserts | reproduced on both | Sanitizer runtime | LeakSanitizer abort follows successful DSP checks
+original-sound-cell | reproduced on both | Sanitizer runtime | LeakSanitizer aborts
+original-release-ui | reproduced on both | Sanitizer runtime | LeakSanitizer aborts in the sanitized UI subprocess
+original-build | reproduced on both | Existing fixture mismatch | Existing compact-Chicago and compiler flag assertions fail
+state-trace-diagnostic | reproduced on both | Existing fixture mismatch | Extracted fixture lacks the FM1_DELAY_CODE macro used by the current engine code
+sound-reset | reproduced on both | Sanitizer runtime | LeakSanitizer abort follows a successful sound-reset assertion
+panic-notes | reproduced on both | Sanitizer runtime | LeakSanitizer abort after 142 assertions pass
+drum-fill | reproduced on both | Sanitizer runtime | LeakSanitizer abort after 100 checks
+cq-reclaim | reproduced on both | Sanitizer runtime | LeakSanitizer aborts
+optimization-equivalence | reproduced on both | Sanitizer runtime | LeakSanitizer abort in the BREAK silent-skip subprocess
+storage-warning | reproduced on both | Existing behavior assertion | ui_project_reset() expected to return zero
+ui-theme | reproduced on both | Sanitizer runtime | LeakSanitizer aborts in the sanitized UI subprocess
+pattern-preset-notelock | reproduced on both | Sanitizer runtime | LeakSanitizer aborts
+project-runtime | reproduced on both | Existing behavior assertion | Reset during playback assertion fails at line 102
+engine-808-scratch-alias | reproduced on both | Historical Git inputs | Required reference refs/tags/archive/build/0.0.22 is unavailable
+smc-boot-saved-roles | reproduced on both | Existing fixture mismatch | Source extraction cannot find the expected load_sound call
+ble-midi-receive | reproduced on both | Sanitizer runtime | LeakSanitizer aborts
+ble-capture-replay | reproduced on both | Sanitizer runtime | The sanitized child exits 1 with captured output, and both trees pass with leak detection disabled
+ble-device-setting-flow | reproduced on both | Existing fixture mismatch | Source extraction returns None for a requested fixture function
+ble-toggle-persistence-gate | reproduced on both | Sanitizer runtime | LeakSanitizer aborts
+drum909-tune-pitch | reproduced on both | Historical Git inputs | Git cannot read drum909.c at pinned object 76040daa
+part-order | reproduced on both | Existing fixture mismatch | Fixture calls the outdated two-argument key_event signature
+synthone-pack | reproduced on both | Sanitizer runtime | The positive checks pass but the sanitized child returns 1, and both trees pass with leak detection disabled
+ui-selected-adsr-readout | reproduced on both | Existing behavior assertion | Synth One ADSR RGB565 snapshot hashes differ from fixture expectations
+ui-envelope-graph | reproduced on both | Existing behavior assertion | Synth One FILTER and AMP ADSR graphs fail the fixture predicate
+adaptive-break-controls | reproduced on both | Existing fixture mismatch | Fixture calls the outdated two-argument key_event signature
+break-held-edit-journey | reproduced on both | Existing fixture mismatch | Fixture calls the outdated two-argument key_event signature
+engine-brk-mute | reproduced on both | Existing fixture mismatch | Source extraction cannot find an expected function signature
+gate-trap | reproduced on both | Local dependencies | NumPy distribution metadata references a missing _core/tests/_locales.py
+runner-admission | see timed comparison | Scheduler timing flake | Selected host-build and smc-reachability overlap intermittently on both trees
+validation-inputs | reproduced on both | Local dependencies | NumPy distribution metadata references a missing _core/tests/_locales.py
+dev-validate | reproduced on both | Local dependencies | NumPy distribution metadata references a missing _core/tests/_locales.py
+dev-validate-composed | reproduced on both | Local dependencies | NumPy distribution metadata references a missing _core/tests/_locales.py
+smk-apc40 | reproduced on both | Existing behavior assertion | Expected exact smk_clip_lcd565(v) draw call is absent
+smk-clip-idle | reproduced on both | Existing behavior assertion | Expected exact smk_clip_lcd565(v) draw call is absent
+ui-source-extraction | reproduced on both | Existing fixture mismatch | Source extraction expects the outdated two-argument key_event signature
+ble-role-switch | reproduced on both | Sanitizer runtime | LeakSanitizer aborts
+smk-pad-inputs | reproduced on both | Existing fixture mismatch | Source extraction cannot find the expected ed_b definition
+project-adoption-identities | reproduced on both | Existing behavior assertion | Legacy bass adoption import expectation fails
+offline-sequencer-browser | reproduced on both | Local dependencies | Playwright's managed Chromium headless shell is absent
+offline-touchosc-lua | reproduced on both | Local dependencies | lua5.1 is absent
+projects-web | reproduced on both | Existing behavior assertion | Historical project-layout and import expectations fail
+installer-restore-status | reproduced on both | Existing fixture mismatch | The mock fixture raises NameError for package_split_bank
+rec-endpoint-lifecycle | reproduced on both | Existing behavior assertion | Voice release/cancel and subsequent note-off assertions fail
+rec-endpoint-storage | reproduced on both | Existing fixture mismatch | Fixture calls an outdated save_stream signature
+rec-live-smk | reproduced on both | Existing behavior assertion | Free-play exit and clip entry fail to release the held note
+home-overview | reproduced on both | Existing fixture mismatch | Fixture calls the outdated two-argument key_event signature
+chicago-span-hold | reproduced on both | Sanitizer runtime | LeakSanitizer aborts
+fma-exact-identity | reproduced on both | Sanitizer runtime | LeakSanitizer aborts
+fxbus-coef-cache | reproduced on both | Historical Git inputs | Git cannot read fxbus.h at pinned object a06e201
+reverb-bank-mapping | reproduced on both | Existing behavior assertion | Production mapping passes, but the omitted-low-cut mutant survives
+chicago-peaking-coef-cache | reproduced on both | Historical Git inputs | Git cannot read chicago_dynamics.c at pinned object a06e201
+chicago-ens-hoist | reproduced on both | Historical Git inputs | Git cannot read chicago_ens.h at pinned object a06e201
+chicago-modulation-hoist | reproduced on both | Historical Git inputs | Git cannot read chicago_modulation.c at pinned object a06e201
+render-timing | reproduced on both | Host timing variability | Normalized Synth One mean exceeds 0.134 on candidate 0.154, baseline 0.152 and isolated candidate 0.149. Three late host blocks in the initial run disappear on isolated repeat. Normalized host executables match byte for byte.
+chicago-readout | reproduced on both | Existing behavior assertion | Preset status readout assertion fails at line 23
+ui-synthone-frames | reproduced on both | Existing behavior assertion | Synth One rendered-row assertion fails at line 180
+smc-caption-geometry | reproduced on both | Existing fixture mismatch | Positive geometry checks pass, then a nonunique pattern-sound mutation anchor aborts the negative test
+sound-input-hotfix | reproduced on both | Sanitizer runtime | LeakSanitizer aborts
+bass-automation-switch | reproduced on both | Sanitizer runtime | LeakSanitizer aborts
+
+Runner-admission timing fixture repeats (four jobs per fixture, six attempts on each source)
+Only transformed diff is unused ui-playback-raster classification
+1 candidate FAIL AssertionError()
+[["host-build", "start", 0], ["smc-reachability", "start", 33593787], ["smc-reachability", "end", 43785482], ["fastmath", "start", 72071862], ["host-build", "end", 151643782], ["fastmath", "end", 222270441], ["stereo", "start", 272782968], ["stereo", "end", 343250156]]
+1 baseline PASS
+2 candidate PASS
+2 baseline PASS
+3 candidate PASS
+3 baseline FAIL AssertionError()
+[["host-build", "start", 0], ["smc-reachability", "start", 52148225], ["smc-reachability", "end", 65952782], ["fastmath", "start", 148225116], ["host-build", "end", 154124665], ["fastmath", "end", 301654241], ["stereo", "start", 311249493], ["stereo", "end", 381439472]]
+4 candidate PASS
+4 baseline PASS
+5 candidate PASS
+5 baseline FAIL AssertionError()
+[["host-build", "start", 0], ["smc-reachability", "start", 10230245], ["smc-reachability", "end", 38214825], ["fastmath", "start", 75817637], ["host-build", "end", 192524302], ["fastmath", "end", 226040798], ["stereo", "start", 395243239], ["stereo", "end", 471370352]]
+6 candidate PASS
+6 baseline PASS
+Recorded times (UTC)
+2026-11-30 10:10:49.869347528 +0000  full-host-suite-start.sha256
+2026-11-30 10:47:27.469704734 +0000  full-host-suite.exit

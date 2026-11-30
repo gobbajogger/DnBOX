@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/c97819977719/firmware/docs/engineering-delivery/playback-screen-lag/compose-package.py", line 95, in <module>
+    main()
+  File "/workspace/scratch/c97819977719/firmware/docs/engineering-delivery/playback-screen-lag/compose-package.py", line 41, in main
+    raise RuntimeError("Package verification requires Python assertions; omit -O")
+RuntimeError: Package verification requires Python assertions; omit -O

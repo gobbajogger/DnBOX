@@ -47,6 +47,7 @@ static void cv_tape_write(unsigned kind,int top,int bottom,const void *args,unsi
     }
     cv_tape_record r={size,cv_oy,kind,top,bottom,0};
     uint8_t *dst=(uint8_t *)cv_tape_words+cv_tape_used;
+    dst[size-1u]=0; /* Deterministic alignment byte, including after DMA scratch. */
     memcpy(dst,&r,sizeof r);
     memcpy(dst+sizeof r,args,n);
     if(extra)memcpy(dst+sizeof r+n,more,extra);

@@ -1,0 +1,72 @@
+Full-suite candidate host timing
+render-timing: pair=0,1 build/host/render-timing/01-1.csv: blocks=240 mean=644.0us max=1182.5us late=0 (limit 3869.7us = 11609/3) chicago=63.1us miami=89.2us rest=491.7us
+render-timing: pair=0,1 build/host/render-timing/01-2.csv: blocks=240 mean=674.0us max=981.1us late=0 (limit 3869.7us = 11609/3) chicago=71.5us miami=89.7us rest=512.9us
+render-timing: pair=0,1 build/host/render-timing/01-3.csv: blocks=240 mean=598.7us max=2848.2us late=0 (limit 3869.7us = 11609/3) chicago=57.7us miami=78.3us rest=462.8us
+render-timing: pair=0,1 build/host/render-timing/01-4.csv: blocks=240 mean=583.7us max=7859.5us late=2 (limit 3869.7us = 11609/3) chicago=50.1us miami=70.1us rest=463.5us
+render-timing: pair=2,3 build/host/render-timing/23-1.csv: blocks=240 mean=542.5us max=7330.3us late=1 (limit 3869.7us = 11609/3) synthone=67.8us superj6=46.3us rest=428.3us
+render-timing: pair=2,3 build/host/render-timing/23-2.csv: blocks=240 mean=521.4us max=932.9us late=0 (limit 3869.7us = 11609/3) synthone=65.5us superj6=47.4us rest=408.5us
+render-timing: pair=2,3 build/host/render-timing/23-3.csv: blocks=240 mean=487.8us max=833.0us late=0 (limit 3869.7us = 11609/3) synthone=60.2us superj6=47.6us rest=380.0us
+render-timing: pair=2,3 build/host/render-timing/23-4.csv: blocks=240 mean=459.8us max=760.1us late=0 (limit 3869.7us = 11609/3) synthone=55.3us superj6=44.9us rest=359.7us
+render-timing: pair=0,1 chicago mean: ratio 0.108 (baseline 0.094, limit 0.122) ok
+render-timing: pair=0,1 miami mean: ratio 0.151 (baseline 0.139, limit 0.181) ok
+render-timing: pair=0,1 block max: ratio 1.913 (baseline 1.987, limit 3.974) ok
+render-timing: pair=2,3 synthone mean: ratio 0.154 (baseline 0.103, limit 0.134) REGRESSED
+render-timing: pair=2,3 superj6 mean: ratio 0.108 (baseline 0.095, limit 0.123) ok
+render-timing: pair=2,3 block max: ratio 2.113 (baseline 1.789, limit 3.577) ok
+FAIL render-timing: pair 0,1: 2 late blocks over 3869.7 us
+FAIL render-timing: pair 2,3: 1 late blocks over 3869.7 us
+FAIL render-timing: pair 2,3 synthone mean: ratio 0.154 > 0.134
+
+Scoped clean baseline host timing
+render-timing: pair=0,1 build/host/render-timing/01-1.csv: blocks=240 mean=479.0us max=933.5us late=0 (limit 3869.7us = 11609/3) chicago=42.7us miami=62.6us rest=373.6us
+render-timing: pair=0,1 build/host/render-timing/01-2.csv: blocks=240 mean=514.7us max=812.3us late=0 (limit 3869.7us = 11609/3) chicago=46.8us miami=67.3us rest=400.6us
+render-timing: pair=0,1 build/host/render-timing/01-3.csv: blocks=240 mean=545.9us max=941.2us late=0 (limit 3869.7us = 11609/3) chicago=50.7us miami=70.3us rest=425.0us
+render-timing: pair=0,1 build/host/render-timing/01-4.csv: blocks=240 mean=573.7us max=2598.2us late=0 (limit 3869.7us = 11609/3) chicago=53.4us miami=72.0us rest=448.3us
+render-timing: pair=2,3 build/host/render-timing/23-1.csv: blocks=240 mean=515.7us max=1489.2us late=0 (limit 3869.7us = 11609/3) synthone=66.6us superj6=49.9us rest=399.2us
+render-timing: pair=2,3 build/host/render-timing/23-2.csv: blocks=240 mean=477.6us max=716.0us late=0 (limit 3869.7us = 11609/3) synthone=57.5us superj6=44.4us rest=375.8us
+render-timing: pair=2,3 build/host/render-timing/23-3.csv: blocks=240 mean=469.2us max=712.9us late=0 (limit 3869.7us = 11609/3) synthone=56.0us superj6=44.5us rest=368.7us
+render-timing: pair=2,3 build/host/render-timing/23-4.csv: blocks=240 mean=535.9us max=1317.7us late=0 (limit 3869.7us = 11609/3) synthone=67.7us superj6=49.3us rest=418.9us
+render-timing: pair=0,1 chicago mean: ratio 0.114 (baseline 0.094, limit 0.122) ok
+render-timing: pair=0,1 miami mean: ratio 0.161 (baseline 0.139, limit 0.181) ok
+render-timing: pair=0,1 block max: ratio 2.028 (baseline 1.987, limit 3.974) ok
+render-timing: pair=2,3 synthone mean: ratio 0.152 (baseline 0.103, limit 0.134) REGRESSED
+render-timing: pair=2,3 superj6 mean: ratio 0.118 (baseline 0.095, limit 0.123) ok
+render-timing: pair=2,3 block max: ratio 1.905 (baseline 1.789, limit 3.577) ok
+FAIL render-timing: pair 2,3 synthone mean: ratio 0.152 > 0.134
+
+Isolated candidate host timing (same command with separate output directory)
+render-timing: pair=0,1 candidate-isolated-render-timing/01-1.csv: blocks=240 mean=516.5us max=1073.2us late=0 (limit 3869.7us = 11609/3) chicago=47.1us miami=67.1us rest=402.3us
+render-timing: pair=0,1 candidate-isolated-render-timing/01-2.csv: blocks=240 mean=464.4us max=680.2us late=0 (limit 3869.7us = 11609/3) chicago=39.9us miami=61.0us rest=363.5us
+render-timing: pair=0,1 candidate-isolated-render-timing/01-3.csv: blocks=240 mean=477.9us max=857.1us late=0 (limit 3869.7us = 11609/3) chicago=41.6us miami=63.2us rest=373.2us
+render-timing: pair=0,1 candidate-isolated-render-timing/01-4.csv: blocks=240 mean=610.9us max=1363.9us late=0 (limit 3869.7us = 11609/3) chicago=66.2us miami=79.1us rest=465.6us
+render-timing: pair=2,3 candidate-isolated-render-timing/23-1.csv: blocks=240 mean=467.5us max=841.6us late=0 (limit 3869.7us = 11609/3) synthone=55.0us superj6=44.1us rest=368.4us
+render-timing: pair=2,3 candidate-isolated-render-timing/23-2.csv: blocks=240 mean=469.5us max=749.1us late=0 (limit 3869.7us = 11609/3) synthone=57.8us superj6=43.8us rest=367.9us
+render-timing: pair=2,3 candidate-isolated-render-timing/23-3.csv: blocks=240 mean=591.5us max=964.9us late=0 (limit 3869.7us = 11609/3) synthone=78.1us superj6=52.5us rest=460.9us
+render-timing: pair=2,3 candidate-isolated-render-timing/23-4.csv: blocks=240 mean=476.2us max=874.2us late=0 (limit 3869.7us = 11609/3) synthone=57.6us superj6=45.4us rest=373.2us
+render-timing: pair=0,1 chicago mean: ratio 0.110 (baseline 0.094, limit 0.122) ok
+render-timing: pair=0,1 miami mean: ratio 0.167 (baseline 0.139, limit 0.181) ok
+render-timing: pair=0,1 block max: ratio 1.871 (baseline 1.987, limit 3.974) ok
+render-timing: pair=2,3 synthone mean: ratio 0.149 (baseline 0.103, limit 0.134) REGRESSED
+render-timing: pair=2,3 superj6 mean: ratio 0.114 (baseline 0.095, limit 0.123) ok
+render-timing: pair=2,3 block max: ratio 2.036 (baseline 1.789, limit 3.577) ok
+FAIL render-timing: pair 2,3 synthone mean: ratio 0.149 > 0.134
+exit=1
+
+Candidate and baseline ELF comparison
+   text	   data	    bss	    dec	    hex	filename
+1188715	  16616	1132352	2337683	 23ab93	native-playback-baseline/source/build/host/render-timing/stress
+1188715	  16616	1132352	2337683	 23ab93	firmware/build/host/render-timing/stress
+cf0d7ea73d184e75aaaa54cf4a4bd9c8d0f06cf428ebcbb8aed104520ba8b9ef  baseline-stress.text
+cf0d7ea73d184e75aaaa54cf4a4bd9c8d0f06cf428ebcbb8aed104520ba8b9ef  candidate-stress.text
+text comparison exit=0
+eaf90e04bfbc10dcce82d1c4d25011b4395de88200d878f0cd0a32fc80ebbbd1  baseline-stress.rodata
+eaf90e04bfbc10dcce82d1c4d25011b4395de88200d878f0cd0a32fc80ebbbd1  candidate-stress.rodata
+rodata comparison exit=0
+f3dd0f9741115a1e5e74f9986b8b8ea40d97893ee30e85d80308650c39ec46a3  baseline-stress.data
+f3dd0f9741115a1e5e74f9986b8b8ea40d97893ee30e85d80308650c39ec46a3  candidate-stress.data
+data comparison exit=0
+  [27] .bss              NOBITS          0000000000128460 127450 114740 00  WA  0   0 32
+  [27] .bss              NOBITS          0000000000128460 127450 114740 00  WA  0   0 32
+bb3ed732ad692556aa670e8b1305e9591079cb9a595faedaf1c613f367a8df8f  candidate-stress.normalized
+bb3ed732ad692556aa670e8b1305e9591079cb9a595faedaf1c613f367a8df8f  baseline-stress.normalized
+Normalized ELF comparison exit=0
