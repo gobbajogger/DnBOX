@@ -157,6 +157,8 @@ void engine_bass_wheel_owners(uint8_t mask);
 #endif
 void engine_bass_mod(int v, int val);       /* mod wheel: Chicago cutoff / Miami wobble depth, recordable */
 int engine_bass_mod_param(int v);
+/* Live wheel/CC1 value for its current parameter, or -1 after knob takeover. */
+int engine_bass_mod_value(int v, int parameter);
 int engine_bass_ext_touch(int v);           /* bit0 bend, bit1 mod moved by ext MIDI since last call */
 
 /* Review-only runtime and separately guarded tagged-storage units; defaults OFF. */

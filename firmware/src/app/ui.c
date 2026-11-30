@@ -279,7 +279,7 @@ static uint8_t any_button;             /* a button has been pressed since power-
 static uint16_t footer_text(const char **a, const char **b, const char **c);
 static int division_pad_owner(void);
 static int division_pad_index(void);
-static const char *division_pad_label(void);
+static int physical_page_owner(void);
 
 /* something the project keeps changed: SAVE (or the autosave) has work to do */
 static void mark_dirty(void) { ui.dirty = 1; }
@@ -837,7 +837,10 @@ static UI_DRAW int pref_get(pref_t r)
         return preset;
     }
     case R_BSTATUS: return engine_bass_preset_pending(r.b) * 4 + engine_bass_status(r.b);
-    case R_ENG: return proj.sound.v[r.a][r.b][r.c];
+    case R_ENG: {
+        int live = r.a == T_303 ? engine_bass_mod_value(r.b, r.c) : -1;
+        return live >= 0 ? live : proj.sound.v[r.a][r.b][r.c];
+    }
     case R_SWING: return p->swing;
     case R_DLEN: return p->drum[r.a].len - 1;
     case R_DRATE: return p->drum[r.a].rate;
@@ -5145,81 +5148,120 @@ static unsigned keyboard_panic(uint32_t btn, uint32_t changed)
     return (result & X0X_PANIC_CONSUME) ? 1u : 0u;
 }
 
-/* Physical Free Play rate pads, ported from 6ae0928's division_pad_* route.
- * Original Miami keeps its native macro13/division order. Shape pads untouched. */
+/* Performance pads share the keybed's page ownership. Sound pages play
+ * directly; SEQ still requires Free Play and keeps held/ARP steps as editors. */
 static int division_pad_owner(void)
 {
-#if BOARD_SMK37 && X0X_DEV_WOBBLE && X0X_ORIGINAL_SYNTH
-    extern uint8_t smk_clip_mode_on(void);
-    /* A settings list or HELP on the synth page does not take the pads: they keep
-     * the rates they show. Only a question (O_ASK) waits for an answer. */
-    if (project_busy || perf_testing() || ui.rec || ui.overlay == O_ASK ||
-        (ui.btn & ((1u << B_HOME) | (1u << B_SAVE))) ||
-        (ui.view != V_SEQ && ui.view != V_PART) || !is_303() ||
-        !ui.freeplay[bidx()] || engine_bass_bank(bidx()) != ORIGINAL_SOUND_MIAMI ||
-        smk_clip_mode_on() || smc_ui_active())
-        return 0;
-    return bidx() + 1;
+#if BOARD_SMK37 && X0X_ORIGINAL_SYNTH
+    int owner = physical_page_owner();
+    if (!owner || ui.rec || ui.held_step >= 0 ||
+        (ui.view != V_PART && !ui.freeplay[owner - 1])) return 0;
+    int kind = engine_bass_bank(owner - 1);
+#if X0X_ARP_HOOKS
+    if (arp_seq_page() || (kind != ORIGINAL_SOUND_MIAMI &&
+        kind != ORIGINAL_SOUND_CHICAGO && !arp_engine(owner - 1))) return 0;
+#else
+    if (kind != ORIGINAL_SOUND_MIAMI && kind != ORIGINAL_SOUND_CHICAGO) return 0;
+#endif
+    /* A queued hit belongs to this sound selection, not a later bank/preset
+     * on the same voice. Low bits retain voice and bank; zero means unowned.
+     * The 28-bit epoch repeats only after 268 million selection requests. */
+    return (int)((engine_bass_choice_serial() << 4) | ((unsigned)kind << 2) | (unsigned)owner);
 #else
     return 0;
 #endif
 }
-/* Both controls use the same rounded 0..127 read-back quantiser. */
 static int division_value_index(int v, int steps)
 {
     return v < 0 ? 0 : v > 127 ? steps : (v * steps + 63) / 127;
 }
+/* Miami keeps its eight wobble rates and four shapes. Other engines use
+ * their actual arpeggiator speed/direction; pad 13 toggles it explicitly. */
+enum { DIVISION_SHAPE_PADS = 4 };
+static pref_t division_pad_ref(int pad)
+{
+    int kind = engine_bass_bank(bidx());
+    if (pad < 0 || pad > 12) return NONE;
+    if (kind == ORIGINAL_SOUND_MIAMI)
+        return pad < 12 ? PR(R_ENG,T_303,bidx(),pad < 8 ? ORIGINAL_MIAMI_WOBBLE_RATE : ORIGINAL_MIAMI_WOBBLE_SHAPE) : NONE;
+    if (kind == ORIGINAL_SOUND_CHICAGO)
+        return pad != 11 ? PR(R_ENG,T_303,bidx(),pad < 8 ? 16 : pad < 12 ? 14 : 13) : NONE;
+#if X0X_ARP_HOOKS
+    return PR(R_ARP,pad < 8 ? ARP_F_SPEED : pad < 12 ? ARP_F_MODE : ARP_F_ON,bidx(),0);
+#else
+    return NONE;
+#endif
+}
+static int division_pad_value(pref_t r, int pad)
+{
+    static const uint8_t speed[8] = {0,3,6,8,2,5,7,9};
+#if X0X_S1C && X0X_ARP_ENGINE
+    static const uint8_t s1_speed[8] = {4,5,7,9,6,8,10,11};
+#endif
+    int kind = engine_bass_bank(bidx());
+    if (pad == 12) return !pref_get(r) * (r.kind == R_ENG ? 127 : 1);
+    if (kind == ORIGINAL_SOUND_MIAMI)
+        return pad < 8 ? (pad * 127 + 3) / 7 : ((pad - 8) * 127 + 1) / 3;
+    if (kind == ORIGINAL_SOUND_CHICAGO)
+        return pad < 8 ? (speed[pad] * 127 + 4) / 9 : pad == 8 ? 64 : pad == 9 ? 0 : 127;
+#if X0X_S1C && X0X_ARP_ENGINE
+    if (pad < 8 && kind == ORIGINAL_SOUND_SYNTHONE) return s1_speed[pad];
+#endif
+    return pad < 8 ? speed[pad] : pad - 8;
+}
 static int division_pad_index(void)
 {
-#if BOARD_SMK37 && X0X_DEV_WOBBLE && X0X_ORIGINAL_SYNTH
-    return division_value_index(pref_get(PR(R_ENG, T_303, bidx(), ORIGINAL_MIAMI_WOBBLE_RATE)), 7);
-#else
-    return 0;
-#endif
+    pref_t r = division_pad_ref(0);
+    int current = original_display_value(r);
+    int steps = engine_bass_bank(bidx()) == ORIGINAL_SOUND_MIAMI ? 7 : 9;
+    if (r.kind == R_ENG) {
+        const ui_original_control_view *v = original_text_view(r,current);
+        current = v ? (v->kind == ORIGINAL_SOUND_MIAMI ? v->wobble_rate : v->arp_speed) : -1;
+    }
+    for (int pad = 0; pad < 8; ++pad) {
+        int value = division_pad_value(r,pad);
+        if (r.kind == R_ENG) value = division_value_index(value,steps);
+        if (current == value) return pad;
+    }
+    return -1; /* valid dotted/native rates outside the pad bank stay unlit */
 }
-/* A packed cue saves eight repeated "PADS: " prefixes and a pointer table.
- * The same "RATE ..." string is spoken and shown after the header's "PADS ". */
-static const char *division_pad_label(void)
-{
-    static const char labels[] = "RATE 1/2\0RATE 1/4\0RATE 1/8\0RATE 1/16\0"
-        "RATE 1/3\0RATE 1/6\0RATE 1/12\0RATE 1/24";
-    static const uint8_t offset[8] = {0, 9, 18, 27, 37, 46, 55, 65};
-    return labels + offset[division_pad_index()];
-}
-/* Free Play bottom row: pads 9-12 pick the wobble SHAPE (control 11: TRI, DOWN,
- * UP, SQR); pads 13-16 are empty: dark, and a press does nothing. */
-enum { DIVISION_SHAPE_PADS = 4 };
 static int division_shape_index(void)
 {
-#if BOARD_SMK37 && X0X_DEV_WOBBLE && X0X_ORIGINAL_SYNTH
-    return division_value_index(pref_get(PR(R_ENG, T_303, bidx(), ORIGINAL_MIAMI_WOBBLE_SHAPE)), 3);
-#else
-    return 0;
-#endif
-}
-static const char *division_shape_label(int index)
-{
-    static const char labels[] = "SHAPE TRI\0SHAPE DOWN\0SHAPE UP\0SHAPE SQR";
-    static const uint8_t offset[DIVISION_SHAPE_PADS] = {0, 10, 21, 30};
-    return labels + offset[index];
+    pref_t r = division_pad_ref(8);
+    int value = original_display_value(r);
+    if (r.kind == R_ENG) {
+        const ui_original_control_view *v = original_text_view(r,value);
+        if (!v) return -1;
+        return v->kind == ORIGINAL_SOUND_MIAMI ? v->shape[2] : v->arp_mode == 2 ? 0 : v->arp_mode == 1 ? 1 : 2;
+    }
+    return value;
 }
 static void division_pad_input(void)
 {
+    /* Freeze the sound through input ownership, reference creation and edit,
+     * just as knob edits and wheel onset do across audio publication. */
+    engine_bass_edit_hold(1);
     int owner = division_pad_owner();
     int pad = plat_division_pad((unsigned)owner);
-#if BOARD_SMK37 && X0X_DEV_WOBBLE && X0X_ORIGINAL_SYNTH
-    if (owner && pad >= 0 && pad < 8) {
-        pref_set(PR(R_ENG, T_303, owner - 1, ORIGINAL_MIAMI_WOBBLE_RATE), (pad * 127 + 3) / 7);
-        mark_dirty(); ui.act_t = plat_ms();
-        say("WOBBLE ", division_pad_label());
-    } else if (owner && pad >= 8 && pad < 8 + DIVISION_SHAPE_PADS) {
-        pref_set(PR(R_ENG, T_303, owner - 1, ORIGINAL_MIAMI_WOBBLE_SHAPE), ((pad - 8) * 127 + 1) / 3);
-        mark_dirty(); ui.act_t = plat_ms();
-        say("WOBBLE ", division_shape_label(pad - 8));
-    }   /* pads 13-16: empty, nothing */
-#else
-    (void)pad;
-#endif
+    if (owner && pad >= 0) {
+        pref_t r = division_pad_ref(pad);
+        if (r.kind != R_NONE) {
+            int value = division_pad_value(r,pad);
+            pref_set(r,value);
+            motion_touch(r);
+            ui.act_t = plat_ms();
+            if (pref_get(r) == value) {
+                char msg[48], num[16], unit[8];
+                char *q = put_s(msg,engine_bass_bank(bidx()) == ORIGINAL_SOUND_MIAMI ? "WOBBLE " : "ARP ");
+                q = put_s(put_s(q,pref_name(r))," ");
+                pref_value(r,num,unit);
+                q = put_s(q,num);
+                if (unit[0]) put_s(put_s(q," "),unit);
+                say(msg,0);
+            }
+        }
+    }
+    engine_bass_edit_hold(0);
 }
 
 /* 37 physical identities, not indices into the legacy 27-key tables. */
@@ -6474,10 +6516,9 @@ static UI_DRAW void draw_header(void)
     int edit_step = lock_step();
     int pickup = ui.msg[0] == 'P' && ui.msg[1] == 'I' && ui.msg[2] == 'C' &&
                  ui.msg[3] == 'K' && ui.msg[4] == ' ';
-    int div_owner = division_pad_owner();
     part_header_snapshot_t snapshot = {0};
     int cacheable = edit_step < 0 && !seq.ext && !ui.msg_until && ui.view == V_PART && (is_drum() || is_303()) &&
-        ui.overlay == O_NONE && !ui.help && !div_owner &&
+        ui.overlay == O_NONE && !ui.help &&
         seq_cue_of(&seq, ui.part) < 0
 #if BOARD_SMK37
         && !smk_clip_mode_on()
@@ -6584,20 +6625,16 @@ static UI_DRAW void draw_header(void)
                 text_c(left+5,vc(&FONT_XS,3,13),&FONT_XS,ss==SAVE_FAILED?"!":ss==SAVE_QUEUED?"Q":"*",C_BLACK);
             }
         }
-        if (div_owner && !pickup && !clip_mode) {
-            int dx = 4 + tw(&FONT_B, name) + 8;
-            dx = cv_text(dx, 6, &FONT_T, "PADS ", C_AMB);
-            cv_text(dx, 6, &FONT_T, division_pad_label(), C_AMB);
-        }
+
 #if BOARD_SMK37
         if(clip_mode) {
             extern uint8_t smk_ck_ext(void);
             cv_text(132,4,&FONT_T,smk_ck_ext()?"EXT":"INT",smk_ck_ext()?C_AMB:SOUND_GRAY);
         } else
 #endif
-        if(cancel_pattern_cue() && edit_step<0 && !div_owner)
+        if(cancel_pattern_cue() && edit_step<0)
             cv_text_clip(128,4,&FONT_T,ui.msg,C_AMB,126,168);
-        else if(pickup || !div_owner) {
+        else {
             char pattern[16];
             int header_part=part_view()?ui.part:PART_909;
             int cue=seq_cue_of(&seq,header_part);
@@ -6715,8 +6752,8 @@ static int held_note_of(const bpart_t *bp, int s)
     return bp->step[start >= 0 ? start : s].note;
 }
 
-/* GEN uses the same pitch and step positions as the notes drawn above it. */
-static UI_DRAW void draw_gen_roll(int active, int lo, int hi, int o)
+/* SEQ and GEN share the keyed pitch/time backdrop. */
+static UI_DRAW void draw_piano_roll(int active, int lo, int hi, int o)
 {
     if ((unsigned)active < 16)
         cv_rect(seq_col_x(active), ROLL_TOP - 4 - o, SEQ_CELL_W, ROLL_BOT - ROLL_TOP + 10, dim(part_col(), 2));
@@ -6740,9 +6777,24 @@ static UI_DRAW void draw_gen_roll(int active, int lo, int hi, int o)
     } while (n++ < hi);
 }
 
+/* The sparse lanes are resolved once per draw, then reused for every step's
+ * range and note bars. Keep held_chord_get's ordered, valid-prefix semantics. */
+static int roll_notes(int root, int step, const uint8_t *const *chord, uint8_t *notes)
+{
+    if ((unsigned)root > 127) return 0;
+    notes[0] = (uint8_t)root;
+    int count = 1;
+    for (int i = 0; i < HELD_CHORD_NOTES - 1 && chord[i]; ++i) {
+        int note = chord[i][step];
+        if (note > 127 || note <= notes[count - 1]) break;
+        notes[count++] = (uint8_t)note;
+    }
+    return count;
+}
+
 static UI_DRAW void draw_303(int band, int gen)
 {
-    int b = bidx(), c, o = band * BAND_H, n;       /* o: drawn in the screen's rows, minus the band's */
+    int b = bidx(), c, o = band * BAND_H;          /* o: drawn in the screen's rows, minus the band's */
     const bpart_t *bp = &cur_pat()->bass[b];
     int held = ui.held_step, arp = 0;
 #if X0X_ARP_HOOKS
@@ -6773,14 +6825,21 @@ static UI_DRAW void draw_303(int band, int gen)
 #endif
     uint16_t col = part_col();
     uint32_t lmarks = gen || arp ? 0 : lock_marks(-1, -1, ui.spage * 16);
+    const uint8_t *chord[HELD_CHORD_NOTES - 1] = {0};
+    uint8_t notes[HELD_CHORD_NOTES];
+    if (!arp) for (c = 0; c < HELD_CHORD_NOTES - 1; ++c) {
+        int lane = held_chord_find(proj.arr.lane, seq.ppat[ui.part], b, c);
+        if (lane < 0) break;
+        chord[c] = proj.arr.lane[lane].val;
+    }
     char t[40], *q = t;
     for (c = 0; c < len; c++) {
         if (bstep_gate(&bp->step[c]) == G_NOTE) {
-            int pitch = bp->step[c].note;
-            if (pitch < lo)
-                lo = pitch;
-            if (pitch > hi)
-                hi = pitch;
+            int count = roll_notes(bp->step[c].note, c, chord, notes);
+            for (int i = 0; i < count; ++i) {
+                if (notes[i] < lo) lo = notes[i];
+                if (notes[i] > hi) hi = notes[i];
+            }
         }
     }
     if (lo > hi)
@@ -6789,19 +6848,7 @@ static UI_DRAW void draw_303(int band, int gen)
     hi += 2;
     if (hi - lo < 14)
         hi = lo + 14;
-    if (gen) {
-        draw_gen_roll(ph < len ? ph - step_of(0) : -1, lo, hi, o);
-        ph = -1;
-    } else {
-        /* Eleven octaves keep the root offset positive over the MIDI range. */
-        n = lo + (int)((unsigned)(12 * 11 + bp->gen.root - lo) % 12u);
-        for (; n <= hi; n += 12) {
-            int y = note_y(n, lo, hi) - o;
-            put_note(t, n);
-            cv_rect(SEQ_GRID_X, y + 2, 240 - SEQ_GRID_X, 1, C_LINE);
-            cv_text(1, y - 4, &FONT_XS, t, C_DIM);
-        }
-    }
+    draw_piano_roll(ph < len ? ph - step_of(0) : -1, lo, hi, o);
     for (c = 0; c < 16; c++) {
         int s = step_of(c), x = seq_col_x(c);
         if (s >= len) {
@@ -6809,43 +6856,44 @@ static UI_DRAW void draw_303(int band, int gen)
             continue;
         }
         const bstep_t *st = &bp->step[s];
-        if (s == ph)
-            cv_rect(x, ROLL_TOP - 4 - o, SEQ_CELL_W, ROLL_BOT - ROLL_TOP + 10, dim(col, 2));
         int start = note_start_of(bp, s);
         if (start >= 0) {
-            int y = note_y(bp->step[start].note, lo, hi) - o;
             uint16_t fc = s == held ? C_WHITE : (st->flags & BS_ACCENT) ? col : dim(col, 9);
             int end = st->flags >> BS_END_SHIFT;
             int width = end ? (end * SEQ_CELL_W + 14) / 15 : SEQ_CELL_W;
-            box(x, y, width, 5, fc); /* captured 1..15 release fraction of this step */
-            if (s == held && (st->flags & BS_ACCENT)) {
-                int inset = width > 2;
-                cv_rect(x + inset, y + 1, width - 2 * inset, 3, col);
-            }
-            if ((lmarks >> c) & 1u)                  /* the step's own values (p-locks): a notch */
-                cv_rect(x + SEQ_CELL_W / 2 - 1, y - 3, 3, 2, C_WHITE);
-            if (bstep_gate(st) == G_TIE) {
-                if (c > 0) {                         /* continued from previous visible step */
-                    int lead = x - seq_col_x(c - 1) - SEQ_CELL_W + 6;
-                    cv_rect(x - lead, y, lead + (width < 6 ? width : 6), 5, fc);
-                } else {                               /* page 16→17 or loop last→first */
-                    cv_rect(SEQ_GRID_X - 4, y + 1 + gen, 4, gen ? 1 : 3, fc);
-                    if (!gen)
-                        cv_rect(SEQ_GRID_X - 7, y + 2, 3, 1, fc);
+            int count = roll_notes(bp->step[start].note, start, chord, notes);
+            for (int i = 0; i < count; ++i) {
+                int y = note_y(notes[i], lo, hi) - o;
+                box(x, y, width, 5, fc); /* captured 1..15 release fraction of this step */
+                if (s == held && (st->flags & BS_ACCENT)) {
+                    int inset = width > 2;
+                    cv_rect(x + inset, y + 1, width - 2 * inset, 3, col);
                 }
-            }
-            const bstep_t *next = &bp->step[s + 1 == len ? 0 : s + 1];
-            if (c == 15 && bstep_gate(next) == G_TIE) {
-                cv_rect(x + SEQ_CELL_W, y + 1, 239 - x - SEQ_CELL_W, 3, fc);
-                cv_rect(239, y + 2, 1, 1, fc);
-            }
-            if (st->flags & BS_SLIDE) {
-                /* A rest or tie has no new pitch. Keep the GEN slide cue on its note. */
-                int ny = gen && bstep_gate(next) != G_NOTE ? y : note_y(next->note, lo, hi) - o;
-                if (c < 15)
-                    cv_line(x + SEQ_CELL_W - 1, y + 2, seq_col_x(c + 1), ny + 2, C_WHITE);
-                else
-                    cv_line(x + SEQ_CELL_W, y + 2, x + SEQ_CELL_W + 2, y + 2 + ((ny > y) - (ny < y)) * 2, C_WHITE);
+                if ((lmarks >> c) & 1u)                  /* the step's own values (p-locks): a notch */
+                    cv_rect(x + SEQ_CELL_W / 2 - 1, y - 3, 3, 2, C_WHITE);
+                if (bstep_gate(st) == G_TIE) {
+                    if (c > 0) {                         /* continued from previous visible step */
+                        int lead = x - seq_col_x(c - 1) - SEQ_CELL_W + 6;
+                        cv_rect(x - lead, y, lead + (width < 6 ? width : 6), 5, fc);
+                    } else {                               /* page 16→17 or loop last→first */
+                        cv_rect(SEQ_GRID_X - 4, y + 1 + gen, 4, gen ? 1 : 3, fc);
+                        if (!gen)
+                            cv_rect(SEQ_GRID_X - 7, y + 2, 3, 1, fc);
+                    }
+                }
+                const bstep_t *next = &bp->step[s + 1 == len ? 0 : s + 1];
+                if (c == 15 && bstep_gate(next) == G_TIE) {
+                    cv_rect(x + SEQ_CELL_W, y + 1, 239 - x - SEQ_CELL_W, 3, fc);
+                    cv_rect(239, y + 2, 1, 1, fc);
+                }
+                if (!i && (st->flags & BS_SLIDE)) {
+                    /* The anchor owns the slide. A rest or tie has no new pitch. */
+                    int ny = bstep_gate(next) != G_NOTE ? y : note_y(next->note, lo, hi) - o;
+                    if (c < 15)
+                        cv_line(x + SEQ_CELL_W - 1, y + 2, seq_col_x(c + 1), ny + 2, C_WHITE);
+                    else
+                        cv_line(x + SEQ_CELL_W, y + 2, x + SEQ_CELL_W + 2, y + 2 + ((ny > y) - (ny < y)) * 2, C_WHITE);
+                }
             }
         }
     }
@@ -8482,15 +8530,7 @@ static UI_DRAW const char *matrix_name(pref_t r)
 
 static int matrix_value(pref_t r)
 {
-    int val = pref_get(r);
-    if (lock_step() >= 0) {
-        int lv = lock_of(r, lock_step());
-        if (lv >= 0) val = lv;
-    } else if (has_motion(r)) {
-        int mv = motion_now(r);
-        if (mv >= 0) val = mv;
-    }
-    return val;
+    return original_display_value(r);
 }
 
 static UI_DRAW int adsr_touch_active(void)
@@ -10586,8 +10626,13 @@ static UI_DRAW void leds(void)
     if (division_pad_owner()) {
         k = d = 0; /* no fake keybed notes from physical pad LEDs */
         if (proj.set.keyled) {
-            for (i = 0; i < 8 + DIVISION_SHAPE_PADS; i++) d |= 1u << WHITE_KEY[i];
-            k = 1u << WHITE_KEY[division_pad_index()] | 1u << WHITE_KEY[8 + division_shape_index()];
+            int rate = division_pad_index(), shape = division_shape_index();
+            for (i = 0; i <= 12; ++i)
+                if (division_pad_ref((int)i).kind != R_NONE) d |= 1u << WHITE_KEY[i];
+            if (rate >= 0 && rate < 8) k |= 1u << WHITE_KEY[rate];
+            if (shape >= 0 && shape < DIVISION_SHAPE_PADS) k |= 1u << WHITE_KEY[8 + shape];
+            pref_t on = division_pad_ref(12);
+            if (on.kind != R_NONE && pref_get(on)) k |= 1u << WHITE_KEY[12];
         }
     }
     plat_keys_dim(d & ~k);

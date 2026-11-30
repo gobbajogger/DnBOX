@@ -938,7 +938,16 @@ static void apply_param(int t, int v, int i, int val)    /* ISR */
     }
 }
 
-void engine_set(int t, int v, int i, int val) { cq_put((uint32_t)t, (uint32_t)v, (uint32_t)i, (uint32_t)val); }
+void engine_set(int t, int v, int i, int val)
+{
+    /* A knob takes over its displayed value when its command is published.
+     * Waiting for audio would collapse two detents onto the same wheel value.
+     * Keep publication and takeover together against MIDI/audio interrupts. */
+    uint32_t lock = plat_cq_lock();
+    if (cq_put((uint32_t)t, (uint32_t)v, (uint32_t)i, (uint32_t)val) &&
+        t == T_303 && (unsigned)v < NBASS && i == mod_param(v)) mod_ctl[v] = -1;
+    plat_cq_unlock(lock);
+}
 void engine_set_base(int t, int v, int i) { cq_put(C_BASE, (uint32_t)t, (uint32_t)v, (uint32_t)i); }
 static void apply_base(int t, int v, int i)
 {
@@ -1484,6 +1493,8 @@ void engine_bass_mod(int v, int val) { cq_put(C_MOD, (uint32_t)v, 0, (uint32_t)v
 int engine_bass_ext_touch(int v)                   /* UI: take the ext-MIDI bend/mod moves */
 { if ((unsigned)v >= NBASS) return 0; int t = ext_touch[v]; ext_touch[v] = 0; return t; }
 int engine_bass_mod_param(int v) { return (unsigned)v < NBASS ? mod_param(v) : -1; }
+int engine_bass_mod_value(int v, int parameter)
+{ return (unsigned)v < NBASS && parameter == mod_param(v) ? mod_ctl[v] : -1; }
 #ifdef X0X_HOST
 int engine_bass_perf(int v, int which, int live) /* host test: 0 bend, 1 damper, 2 mod; last applied or live */
 {
