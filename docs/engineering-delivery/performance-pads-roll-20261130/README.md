@@ -84,14 +84,19 @@ This task changes firmware source on an isolated development branch. Physical
 device validation, installer publication, and production promotion are separate
 states; no such outcome is asserted by this design document.
 
-## Current state
+## Verified source and results
 
-The source changes are integrated. Independent source and native-size visual
-review found no blocker in the pad ownership, live control readback, or shared
-roll implementation. Wheel-to-knob takeover occurs when the knob command is
-published, so multiple detents before the next audio callback accumulate.
+The implementation is published in [PR #1025](https://github.com/gobbajogger/DnBOX/pull/1025).
+The exact built source is `67688064b1dbc02b4ee5652b57cac03038019ede`, full tree
+`0b795fad516e0611cc09c89fa44c8e3e14b653a4`. Subsequent evidence-only commits do
+not change the compiled firmware. Version remains **0.0.31 TEST**.
 
-The isolated implementations pass these focused checks:
+Independent source and native-size visual review found no blocker in the pad
+ownership, live control readback, or shared roll implementation. Wheel-to-knob
+takeover occurs when the knob command is published, so multiple detents before
+the next audio callback accumulate. See [the review](REVIEW.md).
+
+The focused runtime and framebuffer checks pass:
 
 - Performance controls: 895 checks through the real engines and production
   thin/tape renderer, including both voices, wheel/MIDI readback, repeated knob
@@ -107,13 +112,70 @@ The isolated implementations pass these focused checks:
   chords, ties and release fractions, nonzero independent patterns, distinct
   peer timing, actual ARP notes/playhead, and unchanged pattern/chord data after
   drawing and navigation.
+- All eight combined editor/roll regressions pass: Synth One direct and tape
+  editing, playback raster, key sound state, free-play state, synth step footer,
+  roll marks, and lane-label taps. The tape check includes 1,488 matching cached
+  frames and 392 live edits; playback raster adds 300 matching frames.
+- Nine of the ten combined input/control registrations pass in the standard
+  runner. The remaining `sound-input-hotfix` run encounters LeakSanitizer's
+  ptrace incompatibility on both candidate and unchanged baseline. Both same
+  ASan/UBSan binaries pass their functional assertions with runtime leak
+  detection disabled. The original runner failure is retained, not relabeled.
+- The final exact pad-value table passes an exhaustive 0..127 readback/LED sweep
+  on both voices in all four feature configurations, plus the 895 production
+  control checks. Its four retained control previews are pixel-identical to
+  the preceding implementation.
 
 Baseline reproduction logs establish the missing direct sound-page pads and
 stale wheel readback. The existing build-composition suite has three failures
 on both the baseline and candidate: two obsolete compact-Chicago header
 expectations (Elite and Pro), and an obsolete `-Os` expectation where the
-current profile uses `-Oz`. Its pad-related cases pass.
+current profile uses `-Oz`. Its pad-related cases pass. The full product suite
+was not run; this is a focused qualification of the requested change.
 
-Combined-source host validation, Elite/Pro native fit, and finite emulator
-checks remain pending at this source checkpoint. No hardware, installer, or
-production pass is asserted.
+### Native fit and finite playback
+
+The first integrated builds exceeded XIP by 96/88 B. Sharing the exact pad-value
+table with LED readback recovered 128 B in both linker maps. The final public
+source builds and packages pass with the existing profile and memory floors:
+
+| Measurement | Elite | Pro |
+|---|---:|---:|
+| Application bytes | 552,644 | 552,636 |
+| XIP free | 28 B | 36 B |
+| Ordinary RAM free | 748 B | 748 B |
+| Pool margin above unchanged 8,192 B reserve | 688 B | 688 B |
+| XDATA / FITTAB free | 114 / 47 B | 114 / 47 B |
+| Fresh editor tail | 1,266 / 1,312 B | 1,266 / 1,312 B |
+| Strict playback scene | PASS, 24,000 ms | PASS, 24,000 ms |
+| Valid scored DMA refills | 2,005 / 2,005 | 2,005 / 2,005 |
+| Peak audio rendering (limit 10,809 us) | 9,832 us | 9,833 us |
+| Firmware late / xruns / guards | 0 / 0 / 0 | 0 / 0 / 0 |
+
+Flash headroom is narrow. The minimum pool margin remains 512 B; it was not
+lowered. Composition verifies the new application **and tail** exactly, while
+preserving pinned loader/controller/fonts/FITTAB/sample-bank regions. Both
+strict/no-skip 360 MHz replays retain the same loaded six-note Synth One,
+Chicago, drum-kit and BREAK fixture. Fonts and UI frames are valid, all 11+11
+drum rows trigger, and all 1,550 loaded output banks contain audio on each model.
+
+This finite scene establishes its measured behavior; it is not an all-preset
+or full product gate. Hardware was not flashed or tested, and no installer or
+production release was published. See [native evidence](native/README.md).
+
+### Evidence and previews
+
+- [Implementation evidence and hashes](evidence/implementation-evidence.json)
+- [Combined input report](evidence/integrated-controls/report.md)
+- [Combined display receipt](evidence/integrated-render/receipt.json)
+- [Native and emulator evidence index](native/retained-evidence.json)
+- [Miami wheel before](previews/miami-wheel-before-dark.png) /
+  [after](previews/miami-wheel-after-dark.png)
+- [Synth One chord roll](previews/chord-part0-bank2-dark.png) /
+  [SuperJ6 chord roll, second part](previews/chord-part1-bank3-light.png)
+
+The retained logs distinguish unchanged-baseline failures from candidate
+results. PNG previews use lossless compression; decoded framebuffer pixels are
+unchanged. Large map/command/DMA files use gzip, with compressed and original
+SHA-256 values in the evidence index. Firmware binaries remain local validation
+artifacts; their hashes and exact build commands are retained in the receipts.

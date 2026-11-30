@@ -1,0 +1,125 @@
+{
+  "artifacts": {
+    "dma.jsonl": {
+      "bytes": 956450,
+      "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/dma.jsonl",
+      "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/dma.jsonl",
+      "sha256": "169b896285761ab9e81079b53b78e3ecda7ccdaad9d877a146ad88712aa1b676"
+    },
+    "invocation.json": {
+      "bytes": 6352,
+      "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/invocation.json",
+      "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/invocation.json",
+      "sha256": "8dd45fde46712a84693a29dc73cc362a6a6c8b421406a9825f8764524ffe2115"
+    },
+    "ram.bin": {
+      "bytes": 1048576,
+      "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/ram.bin",
+      "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/ram.bin",
+      "sha256": "61bd274c455f81f72a37cb102b002284639f782b09523d4d519fcb183acdc9e8"
+    },
+    "run.log": {
+      "bytes": 25379,
+      "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/run.log",
+      "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/run.log",
+      "sha256": "9bc034bb218dd169ae698947490a70838e1ed653a0743adc887c764577389f3e"
+    },
+    "stereo.s16le": {
+      "bytes": 4110336,
+      "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/stereo.s16le",
+      "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/stereo.s16le",
+      "sha256": "bf34c594796d2314d416d56980985541b3ac4c14a686f668cf358545d0cebdd6"
+    },
+    "symbols.txt": {
+      "bytes": 110575,
+      "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/symbols.txt",
+      "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/symbols.txt",
+      "sha256": "c85d5ae1ba2bd9b305d9fc285dd23b0eaec4b84ccc729e0f4eea1f3c317e9eb5"
+    },
+    "virtual-nor.bin": {
+      "bytes": 1048576,
+      "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/virtual-nor.bin",
+      "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/virtual-nor.bin",
+      "sha256": "9924a345d9128fedff2290fb4fa1729aecf173495000e0da10e67c27a46a5347"
+    },
+    "work/lcd.ppm": {
+      "bytes": 172815,
+      "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/work/lcd.ppm",
+      "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/work/lcd.ppm",
+      "sha256": "3028b4fabb0e7c898e7e1a3db9600ecb11188ee0b4f76bf7d02568df9cbbfeb3"
+    }
+  },
+  "completed_banks_nonzero_after_6s": [
+    1550,
+    1550
+  ],
+  "coverage_start_ms": 1000,
+  "criteria": {
+    "all_kit_rows_played": true,
+    "all_loaded_banks_nonzero": true,
+    "all_scored_dma_refills_valid": true,
+    "fonts_valid": true,
+    "no_firmware_late_xruns_guards": true,
+    "peak_render_under_10809us": true,
+    "ui_frames_present": true
+  },
+  "dma_failed_edge_count": 0,
+  "dma_first_failed_edge": null,
+  "dma_incomplete_refills": 0,
+  "dma_late_refills": 0,
+  "dma_modified_active_banks": 0,
+  "dma_period_ticks": 33423360,
+  "dma_refill_verified": true,
+  "dma_scored_halves": 2005,
+  "dma_traced_halves": 2007,
+  "drum_last_hit_ms": [
+    23471,
+    23595,
+    23713,
+    23831,
+    23955,
+    23353,
+    23473,
+    23595,
+    23713,
+    23831,
+    23955,
+    23473,
+    23595,
+    23713,
+    23831,
+    23955,
+    23353,
+    23473,
+    23595,
+    23713,
+    23831,
+    23955
+  ],
+  "duration_ms": 24000,
+  "exit": 0,
+  "firmware_late": 0,
+  "first_edge_tick": 2040344906,
+  "guard_activations": 0,
+  "hardware_tested": false,
+  "last_edge_tick": 69087605066,
+  "max_audio_render_us": 9833,
+  "min_refill_margin_us": 1778.6208333333334,
+  "model": "pro",
+  "rows_triggered": [
+    11,
+    11
+  ],
+  "runner_sha256": "ed2f411031677c8b0b1d576b5ab23091e607e5b605edfb26fca3f73af612d0e9",
+  "shot_overshoot_ticks": 53,
+  "source": {
+    "commit": "67688064b1dbc02b4ee5652b57cac03038019ede",
+    "status": "",
+    "tree": "0b795fad516e0611cc09c89fa44c8e3e14b653a4"
+  },
+  "status": "PASS",
+  "ui_frame_starts": 694,
+  "wall_seconds": 175.809,
+  "xdata_fonts": 1,
+  "xruns": 0
+}

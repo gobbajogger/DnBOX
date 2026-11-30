@@ -1,0 +1,208 @@
+{
+  "source": {
+    "commit": "8c92eaa1ea45924d7f121b9de7d7db2be8247b0f",
+    "tree": "45e6321b7e99c43173737cabb97be6b2b861be08",
+    "status": ""
+  },
+  "scope": "Read-only inspection of the actual prior final ELF/map and retained build invocation; no rebuild",
+  "baseline_manifest": {
+    "path": "/workspace/scratch/97e11fc05be8/validation-final/native-build.json",
+    "sha256": "ff4c92e08d341895a02a3cb06453b31555bdf371f83261ba50ecbfd4394e56ea"
+  },
+  "models": {
+    "elite": {
+      "elf": {
+        "path": "/workspace/scratch/97e11fc05be8/validation-final/source/build/nightly-direct-elite/smk37-elite/x0x.elf",
+        "sha256": "b87773200efc57dd2086bc4f6d77839711a6287566b0e773b1b342b82ae49df0"
+      },
+      "map": {
+        "path": "/workspace/scratch/97e11fc05be8/validation-final/native-elite.map",
+        "sha256": "20a502ce3cbd52036cc7b4c32c7c9c9236a598e641559b80a4d068e4ec330da8",
+        "excerpts": [
+          {
+            "line": 2504,
+            "text": " .text.plat_division_pad\n                0x000000000202ce22       0x2c /tmp/lto-llvm-1dcea3.o\n .text.bidx     0x000000000202ce4e       0x12 /tmp/lto-llvm-1dcea3.o"
+          },
+          {
+            "line": 3221,
+            "text": " .text.division_pad_owner\n                0x000000000203dcc2       0x6c /tmp/lto-llvm-1dcea3.o\n .text.division_value_index"
+          },
+          {
+            "line": 3225,
+            "text": " .text.division_pad_index\n                0x000000000203dd48       0x3a /tmp/lto-llvm-1dcea3.o\n .text.division_pad_label"
+          },
+          {
+            "line": 3229,
+            "text": " .text.division_pad_input\n                0x000000000203dd9c       0xe0 /tmp/lto-llvm-1dcea3.o\n .text.save_state"
+          },
+          {
+            "line": 4994,
+            "text": " .rodata.division_pad_label.labels\n                0x00000000020729c5       0x4b /tmp/lto-llvm-1dcea3.o\n .rodata.division_shape_label.labels"
+          },
+          {
+            "line": 4996,
+            "text": " .rodata.division_shape_label.labels\n                0x0000000002072a10       0x28 /tmp/lto-llvm-1dcea3.o\n .rodata.KEY_BLACK"
+          }
+        ]
+      },
+      "linker_argv": {
+        "path": "/workspace/scratch/97e11fc05be8/validation-final/native-elite.argv.json",
+        "sha256": "074449948ed0a350b762da49ffa7202e54a635bc33c78b6813e5d93c8a00623d"
+      },
+      "linked_symbols": {
+        "division_pad_index": {
+          "address": "0203dd48",
+          "bytes": 58,
+          "type": "t"
+        },
+        "division_pad_input": {
+          "address": "0203dd9c",
+          "bytes": 224,
+          "type": "t"
+        },
+        "division_pad_label.labels": {
+          "address": "020729c5",
+          "bytes": 75,
+          "type": "t"
+        },
+        "division_pad_owner": {
+          "address": "0203dcc2",
+          "bytes": 108,
+          "type": "t"
+        },
+        "division_shape_label.labels": {
+          "address": "02072a10",
+          "bytes": 40,
+          "type": "t"
+        },
+        "plat_division_pad": {
+          "address": "0202ce22",
+          "bytes": 44,
+          "type": "t"
+        },
+        "smk_div_held": {
+          "address": "01c3b622",
+          "bytes": 2,
+          "type": "b"
+        },
+        "smk_div_owner": {
+          "address": "01c3b585",
+          "bytes": 1,
+          "type": "b"
+        },
+        "smk_div_pending": {
+          "address": "01c3b586",
+          "bytes": 1,
+          "type": "b"
+        }
+      }
+    },
+    "pro": {
+      "elf": {
+        "path": "/workspace/scratch/97e11fc05be8/validation-final/source/build/nightly-direct-pro/smk37/x0x.elf",
+        "sha256": "a6e7da33dc4b8687e4080928ab4e78f186d01d30879225db5e6ff5a4205cd994"
+      },
+      "map": {
+        "path": "/workspace/scratch/97e11fc05be8/validation-final/native-pro.map",
+        "sha256": "926036f8b54f5c430c77763fd048ca0476c72f8c27ab6fe1e27f3e58397e710e",
+        "excerpts": [
+          {
+            "line": 2504,
+            "text": " .text.plat_division_pad\n                0x000000000202ce22       0x2c /tmp/lto-llvm-0da5b3.o\n .text.bidx     0x000000000202ce4e       0x12 /tmp/lto-llvm-0da5b3.o"
+          },
+          {
+            "line": 3221,
+            "text": " .text.division_pad_owner\n                0x000000000203dcc2       0x6c /tmp/lto-llvm-0da5b3.o\n .text.division_value_index"
+          },
+          {
+            "line": 3225,
+            "text": " .text.division_pad_index\n                0x000000000203dd48       0x3a /tmp/lto-llvm-0da5b3.o\n .text.division_pad_label"
+          },
+          {
+            "line": 3229,
+            "text": " .text.division_pad_input\n                0x000000000203dd9c       0xe0 /tmp/lto-llvm-0da5b3.o\n .text.save_state"
+          },
+          {
+            "line": 4994,
+            "text": " .rodata.division_pad_label.labels\n                0x00000000020729bb       0x4b /tmp/lto-llvm-0da5b3.o\n .rodata.division_shape_label.labels"
+          },
+          {
+            "line": 4996,
+            "text": " .rodata.division_shape_label.labels\n                0x0000000002072a06       0x28 /tmp/lto-llvm-0da5b3.o\n .rodata.KEY_BLACK"
+          }
+        ]
+      },
+      "linker_argv": {
+        "path": "/workspace/scratch/97e11fc05be8/validation-final/native-pro.argv.json",
+        "sha256": "5bbc9b981ebddbc47e6611d05e6b887e0e63ded5b61a405c6c5cadb7ddf5254e"
+      },
+      "linked_symbols": {
+        "division_pad_index": {
+          "address": "0203dd48",
+          "bytes": 58,
+          "type": "t"
+        },
+        "division_pad_input": {
+          "address": "0203dd9c",
+          "bytes": 224,
+          "type": "t"
+        },
+        "division_pad_label.labels": {
+          "address": "020729bb",
+          "bytes": 75,
+          "type": "t"
+        },
+        "division_pad_owner": {
+          "address": "0203dcc2",
+          "bytes": 108,
+          "type": "t"
+        },
+        "division_shape_label.labels": {
+          "address": "02072a06",
+          "bytes": 40,
+          "type": "t"
+        },
+        "plat_division_pad": {
+          "address": "0202ce22",
+          "bytes": 44,
+          "type": "t"
+        },
+        "smk_div_held": {
+          "address": "01c3b622",
+          "bytes": 2,
+          "type": "b"
+        },
+        "smk_div_owner": {
+          "address": "01c3b585",
+          "bytes": 1,
+          "type": "b"
+        },
+        "smk_div_pending": {
+          "address": "01c3b586",
+          "bytes": 1,
+          "type": "b"
+        }
+      }
+    }
+  },
+  "conclusion": "Both final native models enable the original-engine Miami pad UI (X0X_DEV_WOBBLE=1); the runtime owner still requires ui.freeplay for V_PART as well as V_SEQ.",
+  "compiler_argv_limitation": "Previous receipt retained linker argv, not every compiler argv. Actual linked guard-exclusive symbols prove the enabled feature; pinned build source and its recorded sanitized environment resolve the emitted numeric definition to 1. The new runner records all actual compiler argv.",
+  "guard_source": {
+    "ui_path": "/workspace/scratch/97e11fc05be8/validation-final/source/firmware/src/app/ui.c",
+    "ui_sha256": "dd35c7e846b367355bcb6de53b347701ff5a3a10271c9d9e397ea41b929e66de",
+    "ui_owner_definition_line": 5150,
+    "hal_path": "/workspace/scratch/97e11fc05be8/validation-final/source/firmware/hal/smk_input.h",
+    "hal_sha256": "2e738f5cc653565d3e8107ac9be8f21c0cdd1e3906f514ce25f794193589e8bf",
+    "hal_guard_line": 114,
+    "guard": "BOARD_SMK37 && X0X_ORIGINAL_SYNTH && X0X_DEV_WOBBLE",
+    "runtime_owner_requirement": "!ui.freeplay[bidx()] returns 0 even in V_PART",
+    "build_source": "/workspace/scratch/97e11fc05be8/validation-final/source/tools/build.py",
+    "build_source_sha256": "7e1c2b8d6d7d407d38e266ae2e2b96e6a98e9d41c8e9dca8bdfdde31d411602d",
+    "recorded_environment_override": null,
+    "build_definition_lines": [
+      590,
+      594,
+      595
+    ]
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "app": {
+    "bytes": 552636,
+    "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/source/build/nightly-direct-pro/smk37/x0x.bin",
+    "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/source/build/nightly-direct-pro/smk37/x0x.bin",
+    "sha256": "5dc2b2e313831555394c8b850486a9d12b4717292708bb5568aedcc9ae590b5c"
+  },
+  "app_region_sha256": "aa0f97fb412486e9b09ba34be686390f6f202b6ba1d9a7374c519407a5cd0b43",
+  "app_tail": {
+    "bytes": 1266,
+    "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/source/build/nightly-direct-pro/smk37/app-tail.bin",
+    "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/source/build/nightly-direct-pro/smk37/app-tail.bin",
+    "sha256": "0cbeeaf7073693a0d5fa9ac6fd3252de669120fceef49720edd0e3c61e0690b0"
+  },
+  "app_tail_capacity": 1312,
+  "candidate": {
+    "controller": {
+      "abi": 2,
+      "block_crc32": "297cc0a4",
+      "block_size": 65536,
+      "bundled": true,
+      "crc32": "564a8f55",
+      "flash_offset": 569344,
+      "header_version": 2,
+      "sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "size": 61552,
+      "strategy": "bundled"
+    },
+    "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+    "controller_size": 61552,
+    "controller_strategy": "bundled",
+    "firmware_version": "0.0.31",
+    "model": "pro",
+    "product": "SMK-37 Pro_900",
+    "release_display": "0.0.31_openbeta",
+    "schema": "x0x37-bundled-controller-v1",
+    "sha256": "4d159776aa049f40696ceb0bafd7bc581fc0e79269248865b87648d53477bc30",
+    "size": 857761
+  },
+  "controller_preserved": true,
+  "embedded_fittab_preserved": true,
+  "hardware_tested": false,
+  "native_app_and_tail_exact": true,
+  "native_loader_sha256": "ff559f708faaf956dec352ae4ee015dc7f2240404d887627186582c0bf16575c",
+  "native_package": {
+    "bytes": 857761,
+    "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/source/build/nightly-direct-pro/x0x-smk37.fwsc",
+    "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/source/build/nightly-direct-pro/x0x-smk37.fwsc",
+    "sha256": "d09b5506c2a8704a4ccafad86a188b5b02262a2377249c18c605087d739a0b54"
+  },
+  "other_nonapp_bytes_preserved": true,
+  "package": {
+    "bytes": 857761,
+    "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/packages/DnBOX-0.0.31-SMK37-Pro.fwsc",
+    "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/packages/DnBOX-0.0.31-SMK37-Pro.fwsc",
+    "sha256": "4d159776aa049f40696ceb0bafd7bc581fc0e79269248865b87648d53477bc30"
+  },
+  "preserved_sections": {
+    "break1.bin": {
+      "bytes": 60237,
+      "crc16": "cfc9",
+      "sha256": "77ae0a208740797b35f5a92164980e8a48b1529e5c003ff9e706481719500cf8"
+    },
+    "break2.bin": {
+      "bytes": 50061,
+      "crc16": "88ff",
+      "sha256": "5c87d668124fff63d092acb0493c94515a9010463c148c0fc9bf522bea0ee947"
+    },
+    "ota.bin": {
+      "bytes": 8718,
+      "crc16": "5e93",
+      "sha256": "67ffe2a63fc555e0462f0e0ab783f510cecb7a64fa870a4d3a1a007644a6b9b4"
+    },
+    "s1-head.bin": {
+      "bytes": 69632,
+      "crc16": "6b71",
+      "sha256": "1577d38450d79ffcf2935332e78ac289b3f1315256a1770c2b6d672febc7a74d"
+    },
+    "s1-tail.bin": {
+      "bytes": 16384,
+      "crc16": "2375",
+      "sha256": "23206eb8ad6acc86cb10ba5468bf8f05589792cc462ca063f512c927fd902057"
+    },
+    "xdata.bin": {
+      "bytes": 8192,
+      "crc16": "b21f",
+      "sha256": "287ad97fbe933727b44cfd6865912b14c8a5854b450ca342441d0f16497153b1"
+    }
+  },
+  "protected_flash_matches_native_plus_controller": true,
+  "protected_flash_sha256": "92898226bec3d0163a14f0663308f685ff6e40a1a56cedc8bc3dc0106185af8d",
+  "published": false,
+  "published_loader_preserved": true,
+  "published_package": {
+    "bytes": 857761,
+    "path": "/tmp/dnbox-pads-roll-20261130/validation/fixtures/package-archive/c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f/DnBOX-0.0.31-SMK37-Pro.fwsc",
+    "resolved_path": "/workspace/scratch/617ee0d9cd97/nightly/artifacts/nightly-dev/c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f/DnBOX-0.0.31-SMK37-Pro.fwsc",
+    "sha256": "c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f"
+  },
+  "sdk_boot_head_preserved": true,
+  "source_commit": "67688064b1dbc02b4ee5652b57cac03038019ede",
+  "source_tree": "0b795fad516e0611cc09c89fa44c8e3e14b653a4"
+}
