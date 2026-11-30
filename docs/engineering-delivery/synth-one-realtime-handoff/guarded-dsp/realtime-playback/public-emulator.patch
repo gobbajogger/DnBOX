@@ -1,0 +1,194 @@
+diff --git a/crates/fm1-live/src/main.rs b/crates/fm1-live/src/main.rs
+index 69555b5..6ccfd96 100644
+--- a/crates/fm1-live/src/main.rs
++++ b/crates/fm1-live/src/main.rs
+@@ -327,0 +328,27 @@ impl Machine {
++        let dma_witness = match (
++            std::env::var_os("FM1_DNBOX_ABUF"),
++            std::env::var_os("FM1_DNBOX_DMA_TRACE"),
++        ) {
++            (None, None) => None,
++            (Some(address), Some(trace)) => {
++                let forbidden = ["FM1_NO_BLOCKS", "FM1_WATCH_LEDPUT", "FM1_TPROF", "FM1_TRACE",
++                    "FM1_LCD_INSTANT", "FM1_SKIP_FROM", "FM1_SUPERVISOR_START", "FM1_USB_SIE_NS",
++                    "FM1_FLASH_CUT"];
++                if std::env::var("FM1_STRICT").ok().as_deref() != Some("1") ||
++                    std::env::var("FM1_NO_SKIP").ok().as_deref() != Some("1") ||
++                    o.mhz != 360 || o.shot.is_none() || o.fwsc.is_none() || o.syx.is_some() ||
++                    o.flaky_core1.is_some() || o.cpu1_survives ||
++                    forbidden.iter().any(|name| std::env::var_os(name).is_some()) {
++                    return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput,
++                        "DnBOX DMA witness requires FM1_STRICT=1 FM1_NO_SKIP=1 --mhz 360 --shot --fwsc, without timing/fault overrides"));
++                }
++                let address = address.to_str().and_then(|hex| {
++                    let hex = hex.strip_prefix("0x").or_else(|| hex.strip_prefix("0X")).unwrap_or(hex);
++                    u32::from_str_radix(hex, 16).ok()
++                }).ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidInput,
++                    "FM1_DNBOX_ABUF must be a hexadecimal ELF symbol address"))?;
++                Some((address, trace))
++            }
++            _ => return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput,
++                "FM1_DNBOX_ABUF and FM1_DNBOX_DMA_TRACE must be supplied together")),
++        };
+@@ -392,0 +420,7 @@ impl Machine {
++        if let Some((address, trace_path)) = dma_witness {
++            let file = std::fs::OpenOptions::new().write(true).create_new(true).open(trace_path)?;
++            soc.dnbox_dma_witness = Some(fm1_soc::dnbox_dma::Witness::new(
++                address, soc.ram.len(), soc.periph.hz, soc.periph.cycle_ticks,
++                Box::new(std::io::BufWriter::new(file)),
++            )?);
++        }
+@@ -1083,0 +1118,18 @@ fn shot(o: &Opts, ms: u64, theme: &'static panel::Theme) {
++    if let Some(path) = std::env::var_os("FM1_DNBOX_PCM") {
++        use std::io::Write;
++        let result = (|| -> std::io::Result<()> {
++            let mut output = std::io::BufWriter::new(std::fs::File::create(path)?);
++            for sample in &m.soc.periph.audio {
++                output.write_all(&sample.to_le_bytes())?;
++            }
++            output.flush()
++        })();
++        if let Err(e) = result {
++            eprintln!("DnBOX PCM: {e}");
++            std::process::exit(1);
++        }
++    }
++    if let Err(e) = m.soc.finish_dnbox_dma_witness() {
++        eprintln!("DnBOX DMA witness: {e}");
++        std::process::exit(1);
++    }
+diff --git a/crates/fm1-soc/src/dnbox_dma.rs b/crates/fm1-soc/src/dnbox_dma.rs
+index 01233ca..d75ede3 100644
+--- a/crates/fm1-soc/src/dnbox_dma.rs
++++ b/crates/fm1-soc/src/dnbox_dma.rs
+@@ -3 +3 @@
+-use crate::{dnbox_observer::DmaEdge, periph::AudioDmaConfig, Ram, RAM_BASE};
++use crate::{periph::{AudioDmaConfig, DmaEdge}, Ram, RAM_BASE};
+diff --git a/crates/fm1-soc/src/lib.rs b/crates/fm1-soc/src/lib.rs
+index 8a1097c..ad00989 100644
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -28,0 +29 @@ pub mod script;
++pub mod dnbox_dma;
+@@ -263,0 +265 @@ pub struct Soc {
++    pub dnbox_dma_witness: Option<dnbox_dma::Witness>,
+@@ -531,0 +534 @@ impl Soc {
++            dnbox_dma_witness: None,
+@@ -638,0 +642,3 @@ impl Soc {
++        if let Some(witness) = &mut self.dnbox_dma_witness {
++            witness.configure(self.periph.audio_dma_config(), self.periph.cycles, true);
++        }
+@@ -790,0 +797,3 @@ impl Soc {
++        if let (Some(witness), Some(edge)) = (&mut self.dnbox_dma_witness, due.audio_edge) {
++            witness.edge(&self.ram, edge);
++        }
+@@ -818,0 +828,14 @@ impl Soc {
++    pub fn finish_dnbox_dma_witness(&mut self) -> std::io::Result<()> {
++        if let Some(witness) = self.dnbox_dma_witness.take() {
++            witness.finish(&self.ram, self.periph.cycles, self.periph.audio_halves)?;
++        }
++        Ok(())
++    }
++
++    #[inline(always)]
++    fn observe_dma_store(&mut self, addr: u32, width: u32) {
++        if let Some(witness) = &mut self.dnbox_dma_witness {
++            witness.store(self.periph.cycles, addr, width);
++        }
++    }
++
+@@ -1301 +1324,3 @@ impl Bus for Soc {
+-            return self.ram.write8(o, value);
++            self.ram.write8(o, value);
++            self.observe_dma_store(addr, 1);
++            return;
+@@ -1314 +1339,3 @@ impl Bus for Soc {
+-            return self.ram.write16(o as u32, value);
++            self.ram.write16(o as u32, value);
++            self.observe_dma_store(addr, 2);
++            return;
+@@ -1326 +1353,3 @@ impl Bus for Soc {
+-            return self.ram.write32((o & !3) as u32, value);
++            self.ram.write32((o & !3) as u32, value);
++            self.observe_dma_store(addr & !3, 4);
++            return;
+@@ -1329 +1358,3 @@ impl Bus for Soc {
+-            return self.ram.write32(o as u32, value);
++            self.ram.write32(o as u32, value);
++            self.observe_dma_store(addr, 4);
++            return;
+@@ -1519,0 +1551,5 @@ impl Soc {
++                if matches!(addr, 0x12e00 | 0x12e04 | 0x12e0c | 0x12e1c | 0x12e20) {
++                    if let Some(witness) = &mut self.dnbox_dma_witness {
++                        witness.configure(self.periph.audio_dma_config(), self.periph.cycles, false);
++                    }
++                }
+@@ -2126,0 +2163,3 @@ impl usb::Dma for Soc {
++
++#[cfg(test)]
++mod dnbox_dma_tests;
+diff --git a/crates/fm1-soc/src/periph.rs b/crates/fm1-soc/src/periph.rs
+index 24d5ac8..97672a8 100644
+--- a/crates/fm1-soc/src/periph.rs
++++ b/crates/fm1-soc/src/periph.rs
+@@ -464,0 +465,34 @@ impl Default for Periph {
++/// Host view of the registers and scheduled half of the modeled ALNK DMA.
++#[derive(Clone, Copy, Default)]
++pub(crate) struct AudioDmaConfig {
++    con0: u32,
++    con1: u32,
++    con3: u32,
++    pub address: u32,
++    pub words: u32,
++    pub active_half: Option<u32>,
++    pub next_tick: Option<u64>,
++}
++
++impl AudioDmaConfig {
++    pub fn enabled(self) -> bool {
++        self.next_tick.is_some()
++    }
++
++    pub fn same_registers(self, other: Self) -> bool {
++        self.con0 == other.con0 && self.con1 == other.con1 && self.con3 == other.con3
++            && self.address == other.address && self.words == other.words
++    }
++}
++
++#[derive(Clone, Copy, Debug)]
++pub(crate) struct DmaEdge {
++    pub seq: u64,
++    pub half: u32,
++    pub address: u32,
++    pub words: u32,
++    pub scheduled_cycle: u64,
++    pub observed_cycle: u64,
++    pub deadline_cycle: u64,
++}
++
+@@ -470,0 +505 @@ pub struct Due {
++    pub(crate) audio_edge: Option<DmaEdge>,
+@@ -542,0 +578,13 @@ impl Periph {
++    pub(crate) fn audio_dma_config(&self) -> AudioDmaConfig {
++        let enabled = self.alnk_next != u64::MAX;
++        AudioDmaConfig {
++            con0: self.alnk_con0,
++            con1: self.alnk_con1,
++            con3: self.alnk_con3,
++            address: self.alnk_adr,
++            words: self.alnk_len,
++            active_half: enabled.then_some(self.alnk_half),
++            next_tick: enabled.then_some(self.alnk_next),
++        }
++    }
++
+@@ -624,0 +673,9 @@ impl Periph {
++            due.audio_edge = Some(DmaEdge {
++                seq: self.audio_halves + 1,
++                half: self.alnk_half,
++                address: self.alnk_adr.wrapping_add(self.alnk_half * words * 4),
++                words,
++                scheduled_cycle: self.alnk_next,
++                observed_cycle: self.cycles,
++                deadline_cycle: self.alnk_next + self.half_period(),
++            });

@@ -2,6 +2,8 @@
 #include <stdint.h>
 #include <stdio.h>
 
+#include "../../firmware/hal/fm_mac.h"
+
 /* Stock 512 stereo frames, each 544 cycles of TIMER4's 24 MHz clock. */
 enum { HALF_PERIOD = 278528, FM1_AUDIO_HALF = 0x80 };
 #define X0X_DEBUG 1

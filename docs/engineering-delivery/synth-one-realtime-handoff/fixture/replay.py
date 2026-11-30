@@ -100,7 +100,7 @@ for offset in args.offsets:
         with (out / "run.log").open("w") as log:
             subprocess.run(command, env=env, cwd=out, stdout=log, stderr=subprocess.STDOUT, check=True)
     assert keys.read_text() == ",".join(f"{t + offset}:{event}" for t, event in events) + "\n"
-    row = measure(args.elf, out, duration_ms=args.duration_ms)
+    row = measure(args.elf, out, duration_ms=args.duration_ms, mixer_delay=manifest.get("mixer_delay_909"))
     pcm = (out / "stereo.s16le").read_bytes()
     block_size = 512 * 2 * 2
     assert len(pcm) % block_size == 0
@@ -150,12 +150,13 @@ for offset in args.offsets:
         row["d9_suffix_adoptions"] = struct.unpack_from("<I", ram, names["d9_suffix_adoptions"][0])[0]
     row["load_verified"] = (
         row["bass_kinds"] == ([2, 0] if owner_index == 0 else [0, 2]) and row["runtime_status"] == [1, 1]
-        and row["triggered_rows_909_808"] == [11, 11]
+        and row["triggered_rows_909_808"] == [11, 11] and row["max_drum_hit_age_ms"] <= 2500
         and all(row["peak_meter_909_808_A_B_BREAK"]) and row["last_half_second_nonzero_words"] > 0
         and row["loop_count"] == 1 and row["first_catalog_slot_zone"] == [1, 0]
         and program == s1_preset - 1 and row["arp_on"] == int(manifest["arp_a"])
         and all(row[k] > 0 for k in ("room_on", "room_mix", "delay_on", "delay_mix", "delay_pool_bytes"))
         and (manifest["arp_a"] or row["held_synthone_roots"] == list(notes))
+        and row.get("mixer_delay_verified", True)
     )
     row["timing_pass"] = (row["raw_late"] == 0 and row["audio_xruns"] == 0 and refill_verified
                           and row["peak_callback_us"] <= 10809)

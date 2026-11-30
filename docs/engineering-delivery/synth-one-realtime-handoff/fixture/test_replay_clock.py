@@ -31,6 +31,17 @@ class ReplayClockTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "clock"):
             self.validate()
 
+    def test_scores_public_emulator_clock_at_the_same_dma_rate(self):
+        self.records[0].update(hz=2_880_000_000, cycle_ticks=8)
+        for record in self.records[1:]:
+            for field in ("tick", "scheduled_tick", "observed_tick", "next_scheduled_tick"):
+                if field in record:
+                    record[field] //= 2
+        report = self.validate()
+        self.assertEqual(report["first_edge_tick"], 70_923_360)
+        self.assertEqual(report["dma_period_ticks"], 33_423_360)
+        self.assertEqual(report["shot_overshoot_ticks"], 8)
+
     def test_rejects_relaxed_period_even_when_timestamps_increase(self):
         for index, delta in enumerate((0, 1000, 2000), start=2):
             self.records[index]["scheduled_tick"] += delta

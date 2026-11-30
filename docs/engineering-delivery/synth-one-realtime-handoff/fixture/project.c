@@ -12,7 +12,7 @@
 
 int main(int argc, char **argv)
 {
-    assert(argc == 8);
+    assert(argc == 8 || argc == 9);
     const unsigned kind[2] = {(unsigned)atoi(argv[1]), (unsigned)atoi(argv[2])};
     const int kit = atoi(argv[3]); /* -1 bass/BREAK, 0/1 isolated kit, 2 all parts. */
     assert(kit >= -1 && kit <= 2);
@@ -87,6 +87,11 @@ int main(int argc, char **argv)
     pat->brk.steps = notes ? 0xffff : 0;
     pat->brk.slot_a = pat->brk.slot_b = 0;
     pat->brk.set[BRK_COMPLEX] = 0;
+    if (argc == 9) {
+        const int delay_send = atoi(argv[8]);
+        assert(delay_send > 0 && delay_send <= 127);
+        proj.sound.v[T_MIX][PART_909][MX_DLY] = (uint8_t)delay_send;
+    }
     assert(project_save() == 0);
 
     FILE *f = fopen(argv[4], "wbx");

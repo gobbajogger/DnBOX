@@ -20,7 +20,11 @@ parser.add_argument("--s1-owner", choices=("a", "b"), default="a")
 parser.add_argument("--preset", type=int, choices=(21, 518, 607), default=518)
 parser.add_argument("--seed", type=Path, help="optional model-matched warm NOR for retained calibration/settings")
 parser.add_argument("--fdata-only", action="store_true", help="prepare a factory-bank boot seed without test project or sample")
+parser.add_argument("--mixer-delay", type=int, metavar="1..127",
+                    help="enable the 909's global mixer delay send at this pot value")
 args = parser.parse_args()
+if args.mixer_delay is not None and (args.fdata_only or not 1 <= args.mixer_delay <= 127):
+    parser.error("--mixer-delay needs a project and a pot value from 1 through 127")
 if not args.six_held and (args.s1_owner != "a" or args.preset != 518):
     parser.error("the archived arp tape requires preset 518 on part A")
 source, output = args.source.resolve(), args.output.resolve()
@@ -73,11 +77,12 @@ manifest = dict(
 if not args.fdata_only:
     objects = output / "project.objects"
     kinds = ("2", "0") if args.s1_owner == "a" else ("0", "2")
-    subprocess.run(
-        [here / "project-builder", *kinds, "2", objects, model_dir / "fdata.img",
-         "1" if args.six_held else "0", str(args.preset)],
-        check=True,
-    )
+    command = [here / "project-builder", *kinds, "2", objects, model_dir / "fdata.img",
+               "1" if args.six_held else "0", str(args.preset)]
+    if args.mixer_delay is not None:
+        command.append(str(args.mixer_delay))
+        manifest["mixer_delay_909"] = args.mixer_delay
+    subprocess.run(command, check=True)
     saved = objects.read_bytes()
     pos = 0
     for object_id in range(7):

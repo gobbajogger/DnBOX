@@ -3,6 +3,7 @@ import json
 
 
 BANK_BYTES = 4096
+CPU_HZ = 360_000_000
 
 
 def require(condition, message):
@@ -16,9 +17,12 @@ def score_dma_trace(path, abuf_address, pcm_halves, *, include_failed_edges=Fals
     records = [json.loads(line) for line in trace.splitlines()]
     require(len(records) >= 5, 'Incomplete DMA trace')
     header, *events, end = records
+    # The public model counts eighths of a cycle. The archived lab runner
+    # counts sixteenths. Both must simulate a 360 MHz CPU clock.
+    scale = header['cycle_ticks']
     require(header['event'] == 'dma_witness' and header['schema'] == 1
-            and header['clock_unit'] == 'emulator_tick' and header['cycle_ticks'] == 16
-            and header['hz'] == 360_000_000 * 16, 'Unexpected DMA witness clock or schema')
+            and header['clock_unit'] == 'emulator_tick' and scale in (8, 16)
+            and header['hz'] == CPU_HZ * scale, 'Unexpected DMA witness clock or schema')
     require(header['abuf_address'] == abuf_address and header['bank_bytes'] == BANK_BYTES,
             'DMA witness did not use the matching ELF output buffer')
     require(end['event'] == 'dma_end', 'DMA trace is missing the end record')
@@ -57,9 +61,10 @@ def score_dma_trace(path, abuf_address, pcm_halves, *, include_failed_edges=Fals
                     and row['scheduled_tick'] > previous['scheduled_tick']
                     and row['observed_tick'] >= previous['observed_tick'],
                     f'Nonconsecutive DMA flip {seq}')
-            if not previous['priming'] and (row['retired_active_write']
-                                            or row['retired_fingerprint'] != previous['active_fingerprint']):
-                modified.append(previous['seq'])
+        # Priming relaxes refill coverage only. Edge zero denotes the initial
+        # bank that played from arm until the first flip.
+        if row['retired_active_write'] or (previous and row['retired_fingerprint'] != previous['active_fingerprint']):
+            modified.append(seq - 1)
         if not row['priming']:
             scored += 1
             coverage = row['covered_bytes']

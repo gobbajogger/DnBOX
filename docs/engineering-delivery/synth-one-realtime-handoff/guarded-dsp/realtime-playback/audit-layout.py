@@ -73,7 +73,7 @@ def disassemble(elf, objdump, lower, upper, functions):
     return rows
 
 
-def audit(elf, objdump, decoder):
+def audit(elf, objdump, decoder, *, direct=False):
     symbols, functions = load_symbols(elf)
 
     def address(name):
@@ -82,15 +82,23 @@ def audit(elf, objdump, decoder):
     load, split, end = map(address, ("_s1_hot_load", "_s1_hot_load_end", "_delay_lease_load_end"))
     ram, permanent_end, lease_end = map(address, ("_s1_hot_start", "_s1_hot_limit", "_delay_lease_exec_end"))
     ring_start, ring_end, crt = map(address, ("_delay_ring_start", "_delay_ring_end", "_crt_status"))
-    queued, queued_size = symbols["audio_queued"]
+    queued, queued_size = symbols.get("audio_queued", (ring_end, 0))
     check(0x02000120 <= load < split < end <= address("_etext"), "Invalid code load range")
     check(address("_s1_hot_controller_end") == 0x01C07EE0 < ram == 0x01C08000, "Unexpected controller boundary")
     check(permanent_end == ram + split - load == ring_start, "Invalid permanent code range")
     check(lease_end == ram + end - load <= ring_end, "Code extends beyond delay storage")
     check(ring_end - ring_start == 158400, "Global delay must retain all 79,200 samples")
-    check(queued_size == 4096 and ring_end <= queued < queued + queued_size <= crt, "Invalid queued audio bank")
-    check(symbols["abuf"][1] == 8192, "Invalid physical DMA banks")
-    check(crt < address("_data_start") < address("_bss_end") <= address("_pool_start"), "SRAM overlap")
+    if direct:
+        check("audio_queued" not in symbols, "Direct DMA must have no software audio bank")
+    else:
+        check(queued_size == 4096 and ring_end <= queued < queued + queued_size <= crt,
+              "Invalid queued audio bank")
+    banks, banks_size = symbols["abuf"]
+    check(banks_size == 8192 and banks % 4 == 0
+          and address("_bss_start") <= banks < banks + banks_size <= address("_bss_end"),
+          "Invalid physical DMA banks")
+    check(ring_end <= crt < address("_data_start") < address("_bss_end") <= address("_pool_start"),
+          "SRAM overlap")
     pool_margin = 0x01C74000 - address("_pool_end") - 8192
     check(pool_margin >= 512, "Pool margin is below 512 bytes")
     check(address("_xpool_end") <= address("_guard0") == 0x01C77600 and address("_guard1") == 0x01C7A000,
@@ -123,9 +131,10 @@ def main():
     parser.add_argument("elf", type=Path)
     parser.add_argument("objdump", type=Path)
     parser.add_argument("decoder", type=Path)
+    parser.add_argument("--direct", action="store_true", help="require a build without a software DMA half")
     args = parser.parse_args()
     try:
-        audit(args.elf, args.objdump, args.decoder)
+        audit(args.elf, args.objdump, args.decoder, direct=args.direct)
     except (KeyError, ValueError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
 

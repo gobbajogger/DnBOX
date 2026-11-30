@@ -1,5 +1,7 @@
 # Full-arrangement playback with a queued DMA half
 
+The follow-up [direct DMA profile](direct-playback.md) uses the stock two DMA banks and includes a repeatable public-emulator witness.
+
 The optional playback profile keeps the stock 360 MHz clock and 512-frame stereo DMA banks. One 4,096-byte software buffer holds the next rendered half. The interrupt copies that half into the inactive bank before rendering its successor. This adds 11.605 ms of DAC latency. The software buffer is outside the mixer’s 158,400-byte global delay ring and both stack reservations.
 
 The load guard remains active. With a queued half it measures backlog as well as render cost. It asks the DSP to shed load when work gets half a DMA period behind and leaves one eighth of a period reserved for the bank copy. The PERF display and the replay report still measure the whole render. The original 10.809 ms render target and physical-device qualification remain open.

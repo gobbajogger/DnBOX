@@ -1,0 +1,36 @@
+{
+  "profile_prefix": "realtime-direct",
+  "units": {
+    "chicago_drive": [
+      "-Oz"
+    ],
+    "drum808": [
+      "-fno-unroll-loops"
+    ],
+    "drum909": [
+      "-Oz",
+      "-fno-jump-tables"
+    ],
+    "original_chicago_backend": [
+      "-Oz"
+    ],
+    "breaks": [
+      "-Oz"
+    ],
+    "master": [
+      "-fno-jump-tables"
+    ],
+    "s1u": [
+      "-fno-jump-tables"
+    ],
+    "s1c": [
+      "-fno-unroll-loops"
+    ],
+    "engine": [
+      "-fno-unroll-loops"
+    ],
+    "fxbus": [
+      "-Os"
+    ]
+  }
+}
