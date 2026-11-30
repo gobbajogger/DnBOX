@@ -275,7 +275,7 @@ unsigned s1_extra_position(unsigned id, float physical)
     return (unsigned)((physical - minimum) * (float)s1_extra_steps(id) / (maximum - minimum) + .5f);
 }
 
-void s1_part_set_extra(s1_dry_part *part, unsigned id, unsigned position)
+static void s1_part_set_position(s1_dry_part *part, unsigned id, unsigned position)
 {
     const float minimum = s1_extra_bound(id, 0), maximum = s1_extra_bound(id, 1);
     const unsigned steps = s1_extra_steps(id);
@@ -283,7 +283,6 @@ void s1_part_set_extra(s1_dry_part *part, unsigned id, unsigned position)
         ? minimum + (maximum - minimum) * ((float)position / (float)S1_PATCH_STEPS)
         : minimum + (float)position;
     (void)s1c_front_set(&part->e, id, value);
-    if (id == P_DETM) part->detm = part->e.t[P_DETM];
 }
 
 int s1_extra_valid(const uint8_t extra[S1_EXTRA_BYTES])
@@ -300,14 +299,25 @@ int s1_extra_valid(const uint8_t extra[S1_EXTRA_BYTES])
     return edited;
 }
 
+void s1_part_set_extra(s1_dry_part *part, const uint8_t extra[S1_EXTRA_BYTES], unsigned id)
+{
+    s1_part_set_position(part, id, extra[s1_extra_index(id)] - 1u);
+    if (id == S1_EXTRA_TEMPO_SYNC) {
+        /* Snap from each requested position so a live toggle matches a reload. */
+        static const uint8_t rates[] = {15, 47, 36, 43};
+        for (unsigned i = 0; i < sizeof rates; ++i)
+            if (extra[rates[i]]) s1_part_set_position(part, rates[i], extra[rates[i]] - 1u);
+    }
+}
+
 void s1_part_apply_extra(s1_dry_part *part, const uint8_t extra[S1_EXTRA_BYTES])
 {
     /* Apply the sync switch before applying any saved synchronized rates. */
-    const unsigned sync = 139 - 55;
-    if (extra[sync]) s1_part_set_extra(part, 139, extra[sync] - 1u);
+    const unsigned sync = S1_EXTRA_TEMPO_SYNC - 55;
+    if (extra[sync]) s1_part_set_position(part, S1_EXTRA_TEMPO_SYNC, extra[sync] - 1u);
     for (unsigned i = 0; i < S1_EXTRA_VALUES; ++i) {
         if (i != sync && extra[i])
-            s1_part_set_extra(part, i < 60 ? i : i + 55, extra[i] - 1u);
+            s1_part_set_position(part, i < 60 ? i : i + 55, extra[i] - 1u);
     }
 }
 #endif

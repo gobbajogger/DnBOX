@@ -60,7 +60,7 @@ void s1_part_all_off(s1_dry_part *part);
 int s1_patch_slot(unsigned factory_id);
 float s1_part_patch_value(const s1_dry_part *, unsigned slot);
 void s1_part_apply_cell(s1_dry_part *, const uint8_t cell[32]);
-void s1_part_set_extra(s1_dry_part *, unsigned id, unsigned position);
+void s1_part_set_extra(s1_dry_part *, const uint8_t extra[S1_EXTRA_BYTES], unsigned id);
 void s1_part_apply_extra(s1_dry_part *, const uint8_t extra[S1_EXTRA_BYTES]);
 #endif
 int s1_part_param(s1_dry_part *part, unsigned id, float value);

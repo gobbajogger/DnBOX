@@ -1513,18 +1513,18 @@ X0X_COLD static void pref_value_of(pref_t r, int v, char *num, char *unit)
     if (r.kind == R_S1PATCH) {
 #if X0X_S1C
         if (r.a) {
-            const unsigned format = s1_editor_row(r)[1];
+            const unsigned format = s1_editor_row(r)[1] & 15u;
             s1_patch_value owner;
             if (!s1_read(r, &owner)) return;
             if (format == S1_UI_SWITCH) put_s(num, ONOFF_N[v != 0]);
             else if (format == S1_UI_LFO) {
-                static const char *const waves[] = {"SINE", "TRI", "SQR", "SAW"};
+                static const char *const waves[] = {"SINE", "SQUARE", "RAMP UP", "RAMP DOWN"};
                 put_s(num, waves[v & 3]);
             } else if (format == S1_UI_ROUTE) {
                 static const char *const routes[] = {"OFF", "LFO 1", "LFO 2", "BOTH"};
                 put_s(num, routes[v & 3]);
             } else if (format == S1_UI_FILTER) {
-                static const char *const filters[] = {"LOW PASS", "HIGH PASS", "BAND PASS"};
+                static const char *const filters[] = {"LOW PASS", "BAND PASS", "HIGH PASS"};
                 put_s(num, filters[v <= 2 ? v : 0]);
             } else if (format == X0X_U_NONE || format == S1_UI_DB) {
                 put_d1(num, owner.physical, 0);
@@ -2261,8 +2261,8 @@ static void s1_list_controls(const uint8_t *group, unsigned voice)
 {
     const uint8_t *const catalog = (const uint8_t *)&s1_editor_controls;
     const uint8_t *const end = catalog + sizeof s1_editor_controls;
-    const uint8_t *row = group ? group + 3 + strlen((const char *)group + 2) : catalog;
-    for (; row < end; row += 3 + strlen((const char *)row + 2)) {
+    const uint8_t *row = group ? group + 2 + (group[1] >> 4) : catalog;
+    for (; row < end; row += 2 + (row[1] >> 4)) {
         const unsigned index = (unsigned)(row - catalog), id = row[0];
         if (!group && id == 255)
             list_add(PR(R_SECTION, 1u + index / 256u, voice + 1u, index % 256u));
@@ -10423,7 +10423,11 @@ X0X_COLD static int project_acquire(int reset)
 #endif
     engine_project_hold(1);
     if ((reset && ui_physical_notes_pending((1u<<NBASS)-1u)) ||
-        (!reset && (seq.playing || seq.req_start || seq.req_cont || seq.req_stop || engine_project_notes()))) {
+        (!reset && (seq.playing || seq.req_start || seq.req_cont || seq.req_stop || engine_project_notes()
+#if X0X_SYNTHONE_PATCH
+                    || engine_s1_patch_pending()
+#endif
+                    ))) {
         engine_project_hold(0);
         return UI_PROJECT_BUSY;
     }

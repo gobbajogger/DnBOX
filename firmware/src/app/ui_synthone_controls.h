@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Catalog records hold the factory ID, display unit and a terminated label.
+/* Catalog records hold the factory ID, the label length and unit in two
+ * nibbles, and a terminated label.
  * Group rows use id 255. The list holds offsets into the catalog so an open
  * group can reuse the regular parameter list without larger UI buffers. */
 enum { S1_UI_SWITCH = 8, S1_UI_DB, S1_UI_LFO, S1_UI_ROUTE, S1_UI_FILTER };
@@ -84,7 +85,7 @@ enum { S1_UI_SWITCH = 8, S1_UI_DB, S1_UI_LFO, S1_UI_ROUTE, S1_UI_FILTER };
     CONTROL(43, X0X_U_S, "TIME") \
     CONTROL(44, X0X_U_PCT, "MIX") \
     CONTROL(137, X0X_U_PCT, "FILTER TRACK") \
-    CONTROL(139, S1_UI_SWITCH, "TEMPO SYNC") \
+    CONTROL(S1_EXTRA_TEMPO_SYNC, S1_UI_SWITCH, "TEMPO SYNC") \
     GROUP(10, "PHASER") \
     CONTROL(116, X0X_U_PCT, "MIX") \
     CONTROL(117, X0X_U_NONE, "RATE") \
@@ -109,10 +110,16 @@ enum { S1_UI_SWITCH = 8, S1_UI_DB, S1_UI_LFO, S1_UI_ROUTE, S1_UI_FILTER };
     CONTROL(133, X0X_U_S, "RELEASE") \
     CONTROL(136, X0X_U_GAIN, "MAKEUP")
 
-#define S1_GROUP_MEMBER(index, label) struct { uint8_t id, unit; char name[sizeof(label)]; } g##index;
-#define S1_CONTROL_MEMBER(id, unit, label) struct { uint8_t id_, unit_; char name[sizeof(label)]; } f##id;
-#define S1_GROUP_RECORD(index, label) {255, 0, label},
-#define S1_CONTROL_RECORD(id, unit, label) {id, unit, label},
+#define S1_GROUP_MEMBER(index, label) struct { uint8_t id, size_unit; char name[sizeof(label)]; } g##index;
+#define S1_CONTROL_MEMBER(id, unit, label) struct { uint8_t id_, size_unit; char name[sizeof(label)]; } f##id;
+#define S1_LABEL_FITS(id, label) _Static_assert(sizeof(label) <= 15, "Synth One label length");
+#define S1_CONTROL_FITS(id, unit, label) S1_LABEL_FITS(id, label) \
+    _Static_assert(unit <= 15, "Synth One label unit");
+S1_EDITOR_CONTROLS(S1_LABEL_FITS, S1_CONTROL_FITS)
+#undef S1_LABEL_FITS
+#undef S1_CONTROL_FITS
+#define S1_GROUP_RECORD(index, label) {255, sizeof(label) << 4, label},
+#define S1_CONTROL_RECORD(id, unit, label) {id, (sizeof(label) << 4) | (unit), label},
 static const struct {
     S1_EDITOR_CONTROLS(S1_GROUP_MEMBER, S1_CONTROL_MEMBER)
 } s1_editor_controls = {

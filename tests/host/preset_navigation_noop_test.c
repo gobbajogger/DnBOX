@@ -141,6 +141,36 @@ static void synthone_full_patch(void)
     audio();
     CHECK(engine_s1_patch_read(0, 44, &a) && a.position == 98);
     CHECK(!engine_bass_sound_validate(&proj.sound));
+
+    undo_start();
+    CHECK(engine_s1_patch_set(0, a.revision, 44, 24) == S1_EDIT_QUEUED);
+    CHECK(ui_project_begin() == UI_PROJECT_BUSY);
+    audio();
+    CHECK(engine_s1_patch_read(0, 44, &a) && a.position == 24);
+    CHECK(undo_commit_stable() == 1);
+    do_undo(0);
+    audio();
+    CHECK(engine_s1_patch_read(0, 44, &a) && a.position == 98);
+    do_undo(1);
+    audio();
+    CHECK(engine_s1_patch_read(0, 44, &a) && a.position == 24);
+
+    sound_t legacy = proj.sound;
+    uint8_t *extra = (uint8_t *)s1_sound_extra(&legacy, 0);
+    extra[s1_extra_index(44)] = 129;
+    CHECK(engine_bass_sound_validate(&legacy) < 0);
+    legacy.v[T_303][0][25] &= (uint8_t)~(S1_EXTRA_MASK >> 24);
+    engine_bass_sound_refresh(&legacy, 0);
+    memset(extra, 0xa5, S1_EXTRA_BYTES);
+    CHECK(!engine_bass_sound_validate(&legacy));
+    proj.sound = legacy;
+    engine_apply_sound(&proj.sound);
+    audio();
+    CHECK(engine_s1_patch_read(0, 44, &a) && a.physical == b.physical);
+    CHECK(engine_s1_patch_set(0, a.revision, 44, 67) == S1_EDIT_QUEUED);
+    audio();
+    CHECK(!engine_bass_sound_validate(&proj.sound));
+    CHECK(s1_sound_extra(&proj.sound, 0)[s1_extra_index(44)] == 68);
 }
 
 static void synthone_editor_menu(void)
@@ -163,6 +193,67 @@ static void synthone_editor_menu(void)
     audio();
     CHECK(engine_s1_patch_read(0, 44, &after) && after.position == before.position + 1);
     CHECK(ui_menu_arrow(-1) && list_rows[ui.list_sel].kind == R_SECTION);
+}
+
+static void synthone_all_controls(void)
+{
+    for (unsigned voice = 0; voice < NBASS; ++voice) {
+        fixture((int)voice, ORIGINAL_SOUND_SYNTHONE);
+        open_list_of_pages();
+        pref_t groups[14];
+        unsigned group_count = 0, control_count = 0;
+        uint8_t seen[150] = {0};
+        for (unsigned i = 0; i < ui.list_n; ++i) {
+            if (list_rows[i].kind != R_SECTION) continue;
+            CHECK(group_count < sizeof groups / sizeof groups[0]);
+            groups[group_count++] = list_rows[i];
+        }
+        CHECK(group_count == sizeof groups / sizeof groups[0]);
+        for (unsigned group = 0; group < group_count; ++group) {
+            for (unsigned i = 0; i < ui.list_n; ++i) {
+                if (list_rows[i].kind == R_SECTION && list_rows[i].a == groups[group].a &&
+                    list_rows[i].c == groups[group].c) {
+                    ui.list_sel = (uint8_t)i;
+                    break;
+                }
+            }
+            CHECK(ui_menu_arrow(1));
+            for (unsigned i = 0; i < ui.list_n; ++i) {
+                const pref_t r = list_rows[i];
+                CHECK(r.b == voice);
+                CHECK(r.kind == R_S1PATCH ||
+                      (r.kind == R_ENG && r.a == T_303 && r.c == ORIGINAL_SYNTHONE_CRUSH));
+                unsigned id = r.kind == R_S1PATCH ? s1_ref_id(r) : S1C_P_BCSR;
+                CHECK(id < sizeof seen && !seen[id]++);
+                CHECK(pref_desc(r) && pref_desc(r)->max && *pref_name(r));
+                ui.list_sel = (uint8_t)i;
+                int position = pref_get(r), delta = position == pref_desc(r)->max ? -1 : 1;
+                detent(EN_ALGO, delta);
+                audio();
+                CHECK(pref_get(r) == position + delta);
+                ++control_count;
+            }
+            CHECK(ui_menu_arrow(-1));
+        }
+        CHECK(control_count == 90);
+        for (unsigned id = 0; id < sizeof seen; ++id) {
+            const int expected = (id < 60 && id != 33) ||
+                (id >= 115 && id <= 137) || id == S1_EXTRA_TEMPO_SYNC ||
+                (id >= 141 && id <= 144) || id == 146 || id >= 148;
+            CHECK(seen[id] == expected);
+        }
+        s1_patch_value disabled, restored;
+        const unsigned rate = 15;
+        CHECK(engine_s1_patch_read(voice, rate, &disabled));
+        CHECK(engine_s1_patch_set(voice, disabled.revision, S1_EXTRA_TEMPO_SYNC, 0) == S1_EDIT_QUEUED);
+        audio();
+        CHECK(engine_s1_patch_read(voice, rate, &disabled));
+        CHECK(!project_save() && !project_load());
+        engine_apply_sound(&proj.sound);
+        audio();
+        CHECK(engine_s1_patch_read(voice, rate, &restored));
+        CHECK(restored.position == disabled.position && restored.physical == disabled.physical);
+    }
 }
 
 static void synthone_preset_arp(void)
@@ -246,6 +337,7 @@ int main(void)
     load_synthone_banks();
     synthone_full_patch();
     synthone_editor_menu();
+    synthone_all_controls();
     synthone_preset_arp();
     synthone_banks();
     printf("PASS %u bank, preset and factory arp checks\n", checks);
