@@ -11,6 +11,7 @@ parser.add_argument("model", choices=["elite", "pro"])
 parser.add_argument("--profile", help="build directory name used in the ELF symbol strings")
 parser.add_argument("--settings", type=Path, default=Path(__file__).with_name("settings.json"))
 parser.add_argument("--flags", type=Path, default=Path(__file__).with_name("flags.txt"))
+parser.add_argument("--nightly-version", help="Use this version and the checked-out source commit")
 args = parser.parse_args()
 if not (Path.cwd() / "firmware/app.ld").is_file():
     parser.error("Run this script from the root of the patched firmware checkout")
@@ -51,6 +52,8 @@ def compile_units(flags, original_synth, wobble):
     return commands, objects
 
 build.app_compile_commands = compile_units
-sys.argv[1:] = ["--board", "smk37", "--model", args.model, "--nightly-version", "0.0.0",
-                "--git-sha", "e00f689dcab38f396dc23325e0f8eef515925489"]
+sys.argv[1:] = ["--board", "smk37", "--model", args.model, "--nightly-version",
+                args.nightly_version or "0.0.0"]
+if args.nightly_version is None:
+    sys.argv[1:] += ["--git-sha", "e00f689dcab38f396dc23325e0f8eef515925489"]
 raise SystemExit(build.main())

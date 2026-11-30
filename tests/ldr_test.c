@@ -300,11 +300,18 @@ int main(int argc, char **argv)
         if (fit) assert(fitlen == 4096u && !memcmp(nor+0xFE000u, logical+fit, fitlen));
         else {
             uint8_t hdrfit[32];
-            memcpy(hdrfit, nor + 0x9C380u, sizeof hdrfit);
             uint32_t key;
             assert(!ldr_chip_key(&key));
-            ldr_sfc(hdrfit, sizeof hdrfit, 0x9C380u - LDR_APP_LO, key);
-            assert(!memcmp(hdrfit, "FTR1", 4));
+            const uint32_t embedded_fit = 0x9BC00u;
+            memcpy(hdrfit, nor + embedded_fit, sizeof hdrfit);
+            ldr_sfc(hdrfit, sizeof hdrfit, embedded_fit - LDR_APP_LO, key);
+            assert(!memcmp(hdrfit, "FTB1", 4));
+            if (memcmp(hdrfit + 16, "FTR1", 4)) {
+                const uint32_t legacy_tables = embedded_fit + 0x580u;
+                memcpy(hdrfit, nor + legacy_tables, sizeof hdrfit);
+                ldr_sfc(hdrfit, sizeof hdrfit, legacy_tables - LDR_APP_LO, key);
+                assert(!memcmp(hdrfit, "FTR1", 4));
+            }
         }
         assert(!memcmp(nor+0xC2000u, baseline+0xC2000u, 65536u));
         assert(!memcmp(nor+0xD6000u, baseline+0xD6000u, 53248u));
