@@ -265,6 +265,8 @@ static ui_t ui;
  * keyboard's remembered page. Keep a SOUND-page selection effective across the
  * asynchronous bank change; only physical keyboard input accepts the new page. */
 static uint8_t bass_layout_pending_mask, bass_layout_on_sound_page;
+
+
 static void bass_layout_note_remote_edit(int voice);
 static void bass_layout_accept(void);
 /* SMC is a presentation layer; its implementation follows this file in the unity build. */
@@ -468,25 +470,29 @@ static int original_display_value(pref_t r);
 static const ui_original_control_view *original_text_view(pref_t r, int value);
 static void build_pages(void);
 #if X0X_SYNTHONE_PATCH
-/* A matrix band takes one coherent snapshot. Input handlers always read the
- * owner immediately before queuing a change against its revision. */
+#if !X0X_S1C
+/* The smaller Synth One build draws its patch from one coherent snapshot. */
 static const s1_patch_snapshot *s1_draw_patch;
-#if X0X_S1C
+#else
 #include "ui_synthone_controls.h"
-static uint8_t s1_control_group;
+static uint8_t s1_panel_group[NBASS];
+
+static int s1_direct_editor(void)
+{ return ui.view == V_PART && is_303() && engine_bass_bank(bidx()) == ORIGINAL_SOUND_SYNTHONE; }
 
 static const uint8_t *s1_editor_row(pref_t r)
 {
-    return (const uint8_t *)&s1_editor_controls + (r.a - 1u) * 256u + r.c;
+    return s1_editor_controls[r.c];
 }
 #endif
 static unsigned s1_ref_id(pref_t r)
 {
 #if X0X_S1C
-    if (r.a) return s1_editor_row(r)[0];
-#endif
+    return s1_editor_row(r)[0];
+#else
     const s1_patch_descriptor *d = s1_patch_at(r.c);
     return d ? d->factory_id : 255u;
+#endif
 }
 static int s1_read(pref_t r, s1_patch_value *value)
 {
@@ -498,9 +504,11 @@ static void s1_edit(pref_t r, int value, int relative)
     if (!s1_read(r, &owner)) return;
     if (relative) value += owner.position;
     if (value < 0) value = 0;
-    unsigned id = s1_ref_id(r), maximum = S1_PATCH_STEPS;
+    unsigned id = s1_ref_id(r);
 #if X0X_S1C
-    if (r.a) maximum = s1_extra_steps(id);
+    unsigned maximum = s1_extra_steps(id);
+#else
+    unsigned maximum = S1_PATCH_STEPS;
 #endif
     if ((unsigned)value > maximum) value = (int)maximum;
     if (relative && value == owner.position) return;
@@ -670,17 +678,14 @@ static const x0x_param_t *pref_desc(pref_t r)
     case R_S1PATCH: {
         static x0x_param_t pot = {0, S1_PATCH_STEPS, 0, 0};
 #if X0X_S1C
-        if (r.a) {
-            const uint8_t *row = s1_editor_row(r);
-            pot.name = (const char *)row + 2;
-            pot.max = (uint8_t)s1_extra_steps(row[0]);
-            return &pot;
-        }
-#endif
+        const uint8_t *row = s1_editor_row(r);
+        pot.name = s1_editor_name(row);
+        pot.max = (uint8_t)s1_extra_steps(row[0]);
+#else
         const s1_patch_descriptor *d = s1_patch_at(r.c);
         if (!d) return 0;
         pot.name = d->label;
-        pot.max = S1_PATCH_STEPS;
+#endif
         return &pot;
     }
 #endif
@@ -803,10 +808,12 @@ static UI_DRAW int pref_get(pref_t r)
 #endif
 #if X0X_SYNTHONE_PATCH
     case R_S1PATCH: {
+#if !X0X_S1C
         const s1_patch_descriptor *d = s1_patch_at(r.c);
         if (!r.a && d && s1_draw_patch && bidx() == r.b)
             return (int)((s1_draw_patch->physical[r.c] - d->minimum) *
                          (S1_PATCH_STEPS / (d->maximum - d->minimum)) + .5f);
+#endif
         s1_patch_value value;
         return s1_read(r, &value) ? value.position : 0;
     }
@@ -1226,7 +1233,7 @@ static int list_naming;   /* set while a SEL list row is named: full names there
 static const char *pref_name(pref_t r)
 {
 #if X0X_S1C && X0X_SYNTHONE_PATCH
-    if (r.kind == R_SECTION && r.b) return (const char *)s1_editor_row(r) + 2;
+    if (r.kind == R_SECTION && r.b) return s1_editor_name(s1_editor_controls[s1_editor_family_rows[r.a]]);
 #endif
     if(r.kind==R_SECTION)return GLOBAL_SECTIONS[r.a<6?r.a:0];
     if ((r.kind == R_PARTON || r.kind == R_SPAT) && part_is_303(r.a % NPARTS))
@@ -1515,34 +1522,31 @@ X0X_COLD static void pref_value_of(pref_t r, int v, char *num, char *unit)
 #if X0X_SYNTHONE_PATCH
     if (r.kind == R_S1PATCH) {
 #if X0X_S1C
-        if (r.a) {
-            const unsigned format = s1_editor_row(r)[1] & 15u;
-            s1_patch_value owner;
-            if (!s1_read(r, &owner)) return;
-            if (format == S1_UI_SWITCH) put_s(num, ONOFF_N[v != 0]);
-            else if (format == S1_UI_LFO) {
-                static const char *const waves[] = {"SINE", "SQUARE", "RAMP UP", "RAMP DOWN"};
-                put_s(num, waves[v & 3]);
-            } else if (format == S1_UI_ROUTE) {
-                static const char *const routes[] = {"OFF", "LFO 1", "LFO 2", "BOTH"};
-                put_s(num, routes[v & 3]);
-            } else if (format == S1_UI_FILTER) {
-                static const char *const filters[] = {"LOW PASS", "BAND PASS", "HIGH PASS"};
-                put_s(num, filters[v <= 2 ? v : 0]);
-            } else if (format == X0X_U_NONE || format == S1_UI_DB || format == S1_UI_BPM) {
-                put_d1(num, owner.physical, 0);
-                if (format == S1_UI_DB) put_s(unit, "dB");
-                else if (format == S1_UI_BPM) put_s(unit, "bpm");
-            } else if (format == X0X_U_HZ && owner.physical < 10.0f) {
-                put_d1(num, owner.physical, 0);
-                put_s(unit, "Hz");
-            } else {
-                unit_value(format, format == X0X_U_PCT ? owner.physical * 100.0f : owner.physical,
-                           num, unit);
-            }
-            return;
+        const unsigned format = s1_editor_row(r)[1] & 15u;
+        s1_patch_value owner;
+        if (!s1_read(r, &owner)) return;
+        if (format == S1_UI_SWITCH) put_s(num, ONOFF_N[v != 0]);
+        else if (format == S1_UI_LFO) {
+            static const char *const waves[] = {"SINE", "SQUARE", "RISE", "FALL"};
+            put_s(num, waves[v & 3]);
+        } else if (format == S1_UI_ROUTE) {
+            static const char *const routes[] = {"OFF", "LFO 1", "LFO 2", "BOTH"};
+            put_s(num, routes[v & 3]);
+        } else if (format == S1_UI_FILTER) {
+            static const char *const filters[] = {"LP", "BP", "HP"};
+            put_s(num, filters[v <= 2 ? v : 0]);
+        } else if (format == X0X_U_NONE || format == S1_UI_DB || format == S1_UI_BPM) {
+            put_d1(num, owner.physical, 0);
+            if (format == S1_UI_DB) put_s(unit, "dB");
+            else if (format == S1_UI_BPM) put_s(unit, "bpm");
+        } else if (format == X0X_U_HZ && owner.physical < 10.0f) {
+            put_d1(num, owner.physical, 0);
+            put_s(unit, "Hz");
+        } else {
+            unit_value(format, format == X0X_U_PCT ? owner.physical * 100.0f : owner.physical,
+                       num, unit);
         }
-#endif
+#else
         const s1_patch_descriptor *patch = s1_patch_at(r.c);
         float physical;
         if (s1_draw_patch && bidx() == r.b)
@@ -1553,6 +1557,7 @@ X0X_COLD static void pref_value_of(pref_t r, int v, char *num, char *unit)
             physical = owner.physical;
         }
         unit_value(patch->unit, s1_patch_display(patch, physical), num, unit);
+#endif
         return;
     }
 #endif
@@ -1745,45 +1750,70 @@ static void more(page_emitter_t *emit, pref_t r)
         pages->more[pages->nmore++] = r;
 }
 
-static void title(pages_t *pages, int i, const char *s)
+static void page_title(char dst[12], const char *name)
 {
-    int k = 0;
-    while (s[k] && k < 11) {
-        pages->title[i][k] = s[k];
-        k++;
-    }
-    pages->title[i][k] = 0;
+    unsigned n=0;
+    while (n<11 && name[n]) { dst[n]=name[n]; ++n; }
+    dst[n]=0;
 }
 
-static void add_page(page_emitter_t *emit, const char *t,
-                     pref_t a, pref_t b, pref_t c, pref_t d)
+static void add_page_row(page_emitter_t *emit, const char *name, const pref_t refs[4])
 {
-    page_query_t *query = emit->query;
-    pages_t *pages = emit->pages;
+    page_query_t *query=emit->query;
+    pages_t *pages=emit->pages;
     if (query) {
-        if (query->n == query->page) {
-            query->r[0] = a;
-            query->r[1] = b;
-            query->r[2] = c;
-            query->r[3] = d;
-            unsigned i = 0;
-            for (; t[i] && i < 11; i++)
-                query->title[i] = t[i];
-            query->title[i] = 0;
+        if (query->n++ == query->page) {
+            memcpy(query->r,refs,sizeof query->r);
+            page_title(query->title,name);
         }
-        query->n++;
         return;
     }
-    if (pages->n >= MAXPAGES)
-        return;
-    pages->r[pages->n][0] = a;
-    pages->r[pages->n][1] = b;
-    pages->r[pages->n][2] = c;
-    pages->r[pages->n][3] = d;
-    title(pages, pages->n, t);
-    pages->group[pages->n] = emit->group;
-    pages->n++;
+    if (pages->n >= MAXPAGES) return;
+    int page=pages->n++;
+    memcpy(pages->r[page],refs,sizeof pages->r[page]);
+    page_title(pages->title[page],name);
+    pages->group[page]=emit->group;
 }
+
+#if X0X_ARP_HOOKS
+static void add_page_refs(page_emitter_t *, const char *, const pref_t *, int, uint8_t);
+
+static void add_arpeggiator_page(page_emitter_t *emit, unsigned voice)
+{
+    static const pref_t refs[4]={PR(R_ARP,ARP_F_ON,0,0), PR(R_ARP,ARP_F_RANGE,0,0),
+        PR(R_ARP,ARP_F_MODE,0,0), PR(R_ARP,ARP_F_SPEED,0,0)};
+    add_page_refs(emit,"ARPEGGIATOR",refs,2,voice);
+}
+
+static void add_arp_step_page(page_emitter_t *emit, const char *name, unsigned voice)
+{
+    static const pref_t refs[4]={PR(R_ARP,ARP_F_LENGTH,0,0), PR(R_ARP,ARP_F_INTERVAL,0,0),
+        PR(R_ARP,ARP_F_GATE,0,0), NONE};
+    add_page_refs(emit,name,refs,2,voice);
+}
+#endif
+
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+static void s1_family_pages(page_emitter_t *emit, unsigned voice, unsigned family)
+{
+#if X0X_ARP_HOOKS
+    if (family == S1_UI_ARP) {
+        add_arpeggiator_page(emit,voice);
+        add_arp_step_page(emit,"ARP STEPS",voice);
+        return;
+    }
+#endif
+    unsigned i=s1_editor_family_rows[family]+1u;
+    while (i<S1_EDITOR_ROWS && s1_editor_controls[i][0]==254) {
+        const char *name=s1_editor_name(s1_editor_controls[i++]);
+        pref_t refs[4]={NONE,NONE,NONE,NONE};
+        for (unsigned k=0; k<4 && i<S1_EDITOR_ROWS && s1_editor_controls[i][0]<254; ++k,++i)
+            refs[k]=s1_editor_controls[i][0]==S1C_P_BCSR ? PR(R_ENG,T_303,voice,ORIGINAL_SYNTHONE_CRUSH) :
+                PR(R_S1PATCH,1,voice,i);
+        add_page_row(emit,name,refs);
+    }
+}
+#endif
 
 static int name_is(const x0x_param_t *d, const char *n)
 {
@@ -1828,7 +1858,7 @@ static int drum_amp_ref(pref_t r)
 X0X_COLD static void add_track_pages(page_emitter_t *emit, int t, int v)
 {
     const char *nm = engine_voice_name(t, v);
-    pref_t snd[NPARAMS_MAX];
+    pref_t snd[(NPARAMS_MAX+3)/4*4];
     int rank[NPARAMS_MAX];
     int n = 0, i, j;
     pref_t amp=NONE;
@@ -1854,9 +1884,12 @@ X0X_COLD static void add_track_pages(page_emitter_t *emit, int t, int v)
         rank[j] = rx;
     }
     emit->group = GR_TRACK;
-    for (i = 0; i < n; i += 4)
-        add_page(emit, nm, snd[i], i + 1 < n ? snd[i + 1] : NONE, i + 2 < n ? snd[i + 2] : NONE, i + 3 < n ? snd[i + 3] : NONE);
-    if(amp.kind!=R_NONE)add_page(emit,"AMP ENVELOPE",amp,NONE,NONE,NONE);
+    for (i=n; i%4; ++i) snd[i]=NONE;
+    for (i=0; i<n; i+=4) add_page_row(emit,nm,snd+i);
+    if (amp.kind!=R_NONE) {
+        const pref_t refs[4]={amp,NONE,NONE,NONE};
+        add_page_row(emit,"AMP ENVELOPE",refs);
+    }
 }
 
 /* where a screen's page is kept: per part on the part's screens (and TB-3PO), else one per screen */
@@ -1982,6 +2015,7 @@ static void arp_step_knob(int knob, int e)
  * NONE retains its all-zero record. This runs only during UI page construction. */
 X0X_COLD __attribute__((noinline)) static void add_page_refs(page_emitter_t *emit, const char *t, const pref_t *refs, int axis, uint8_t value)
 {
+    if (!axis) { add_page_row(emit,t,refs); return; }
     pref_t row[4];
     for (int i = 0; i < 4; i++) {
         row[i] = refs[i];
@@ -1990,7 +2024,7 @@ X0X_COLD __attribute__((noinline)) static void add_page_refs(page_emitter_t *emi
             if (axis == 2) row[i].b = value;
         }
     }
-    add_page(emit, t, row[0], row[1], row[2], row[3]);
+    add_page_row(emit,t,row);
 }
 
 X0X_COLD __attribute__((noinline)) static void more_refs(page_emitter_t *emit, const pref_t *refs, unsigned n, int axis, uint8_t value)
@@ -2028,14 +2062,15 @@ static void describe_pages(pages_t *out, page_query_t *query, int view, int p, i
             int b = p - PART_303A;
             do { static const pref_t refs[4] = {PR(R_BLEN, 0, 0, 0), PR(R_BRATE, 0, 0, 0), PR(R_BDIR, 0, 0, 0), PR(R_BTRANS, 0, 0, 0)};
             add_page_refs(emit, "SEQUENCE", refs, 1, b); } while (0);
-            add_page(emit, "PRESET", PR(R_BPATSND, 0, b, 0), NONE, NONE, NONE);   /* 0.0.25: this pattern's bass preset */
+            static const pref_t preset_refs[4]={PR(R_BPATSND,0,0,0), NONE, NONE, NONE};
+            add_page_refs(emit,"PRESET",preset_refs,2,b);
             emit->group = GR_NONE;                          /* (not the pattern's: no P1 in its name) */
             do { static const pref_t refs[4] = {PR(R_FREEPLAY, 0, 0, 0), NONE, NONE, NONE};
             add_page_refs(emit, "KEYS", refs, 1, b); } while (0);
 #if X0X_ARP_HOOKS
             if (arp_engine(b)) {                       /* 4: the 16 arp steps on the pads; K7/K8 stay empty */
                 emit->group = GR_PAT;
-                add_page(emit, "ARP SEQ", PR(R_ARP, ARP_F_LENGTH, b, 0), PR(R_ARP, ARP_F_INTERVAL, b, 0), PR(R_ARP, ARP_F_GATE, b, 0), NONE);
+                add_arp_step_page(emit,"ARP SEQ",b);
                 emit->group = GR_NONE;
             }
 #endif
@@ -2066,6 +2101,20 @@ static void describe_pages(pages_t *out, page_query_t *query, int view, int p, i
             int b = p - PART_303A;
             emit->group = GR_SOUND;
             int kind = engine_bass_bank(b), chicago = kind == ORIGINAL_SOUND_CHICAGO;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+            if (kind == ORIGINAL_SOUND_SYNTHONE) {
+                /* Controllers query an independent, stable complete table.
+                 * The keyboard materializes only its current family. */
+                if (query) {
+                    for (unsigned family=0; family<S1_UI_SOUND; ++family)
+                        s1_family_pages(emit,(unsigned)b,family);
+                } else if (s1_panel_group[b] != S1_UI_SOUND) {
+                    s1_family_pages(emit,(unsigned)b,s1_panel_group[b]);
+                    break;
+                }
+            } else
+#endif
+            {
             const int8_t (*rows)[4] = kind == ORIGINAL_SOUND_JUNO ? ui_original_juno_rows : kind == ORIGINAL_SOUND_SYNTHONE ? ui_original_synthone_rows :
                 chicago ? ui_original_chicago_rows : ui_original_miami_rows;
             const char *const *titles = kind == ORIGINAL_SOUND_JUNO ? ui_original_juno_titles : kind == ORIGINAL_SOUND_SYNTHONE ? ui_original_synthone_titles :
@@ -2075,7 +2124,7 @@ static void describe_pages(pages_t *out, page_query_t *query, int view, int p, i
             for (int row = 0; row < count; row++) {
                 pref_t refs[4];
                 for (int col = 0; col < 4; col++) refs[col] = rows[row][col] < 0 ? NONE : PR(R_ENG,T_303,b,rows[row][col]);
-#if X0X_SYNTHONE_PATCH
+#if X0X_SYNTHONE_PATCH && !X0X_S1C
                 /* The final EFFECT row uses the engine's independent control slot. */
                 if (kind == ORIGINAL_SOUND_SYNTHONE && row + 1 < count) {
                     for (int col=0; col<4; ++col)
@@ -2086,22 +2135,22 @@ static void describe_pages(pages_t *out, page_query_t *query, int view, int p, i
 #if X0X_ARP_HOOKS
                 /* ARPEGGIATOR before EFFECT (Chicago order); SJ6 has no EFFECT group. */
                 if (kind == ORIGINAL_SOUND_SYNTHONE && row == count - 1 && arp_engine(b))
-                    add_page(emit, "ARPEGGIATOR", PR(R_ARP, ARP_F_ON, b, 0), PR(R_ARP, ARP_F_RANGE, b, 0),
-                             PR(R_ARP, ARP_F_MODE, b, 0), PR(R_ARP, ARP_F_SPEED, b, 0));
+                    add_arpeggiator_page(emit,b);
 #endif
                 add_page_refs(emit, titles[row],refs,0,0);
             }
 #if X0X_ARP_HOOKS
             if (kind == ORIGINAL_SOUND_JUNO && arp_engine(b))
-                add_page(emit, "ARPEGGIATOR", PR(R_ARP, ARP_F_ON, b, 0), PR(R_ARP, ARP_F_RANGE, b, 0),
-                         PR(R_ARP, ARP_F_MODE, b, 0), PR(R_ARP, ARP_F_SPEED, b, 0));
+                add_arpeggiator_page(emit,b);
 #endif
+            }
+            static const pref_t sound_refs[4]={PR(R_BENGINE,0,0,0), PR(R_BPRESET,0,0,0), PR(R_BSTATUS,0,0,0), NONE};
+            const pref_t *sound=sound_refs;
 #if X0X_S1C
-            if (engine_bass_requested_bank(b) == ORIGINAL_SOUND_SYNTHONE && s1_part_banks())
-                add_page(emit, "SOUND", PR(R_BENGINE,0,b,0), PR(R_S1BANK,0,b,0), PR(R_BPRESET,0,b,1), PR(R_BSTATUS,0,b,0));
-            else
+            static const pref_t bank_refs[4]={PR(R_BENGINE,0,0,0), PR(R_S1BANK,0,0,0), PR(R_BPRESET,0,0,1), PR(R_BSTATUS,0,0,0)};
+            if (engine_bass_requested_bank(b) == ORIGINAL_SOUND_SYNTHONE && s1_part_banks()) sound=bank_refs;
 #endif
-                add_page(emit, "SOUND",PR(R_BENGINE,0,b,0),PR(R_BPRESET,0,b,0),PR(R_BSTATUS,0,b,0),NONE);
+            add_page_refs(emit,"SOUND",sound,2,b);
         } else {
             emit->group = GR_PAT;                           /* (its groove and retrigs: SEQ) */
             do { static const pref_t refs[4] = {PR(R_BRKSLOT, 0, 0, 0), PR(R_BRKSLOT, 1, 0, 0), PR(R_BRKSET, 0, 0, BRK_BCHANCE), PR(R_ENG, T_BRK, 0, 1)};
@@ -2133,8 +2182,10 @@ static void describe_pages(pages_t *out, page_query_t *query, int view, int p, i
             add_page_refs(emit, "PARTS", refs, 2, mixsel); } while (0);
         for (p = 0; p < NKIT; p++) {                    /* each drum machine's tracks: LEVEL, PAN, REV, DLY */
             int t = p ? T_808 : T_909, v = selection[p];
-            add_page(emit, p ? "808 MIX" : "909 MIX", find_ref(t, v, "Level"), find_ref(t, v, "Pan"), find_ref(t, v, "Rev"),
-                     find_ref(t, v, "Dly"));
+            static const char *const names[4]={"Level","Pan","Rev","Dly"};
+            pref_t refs[4];
+            for (unsigned i=0; i<4; ++i) refs[i]=find_ref(t,v,names[i]);
+            add_page_row(emit,p ? "808 MIX" : "909 MIX",refs);
         }
         do { static const pref_t refs[4] = {PR(R_ENG, T_FX, 0, FX_DRIVE), PR(R_ENG, T_MST, 0, MST_COMP1), PR(R_ENG, T_MST, 0, MST_PUMP), PR(R_ENG, T_MST, 0, MST_DJF)};
             add_page_refs(emit, "MASTER", refs, 0, 0); } while (0);
@@ -2171,6 +2222,12 @@ static void build_pages(void)
     int keep_sound=ui.view==V_PART && is_303() && oldpage<pg.n &&
         pg.r[oldpage][0].kind==R_BENGINE && pg.r[oldpage][0].b==b;
 #endif
+#if X0X_S1C && X0X_SYNTHONE_PATCH && X0X_BASS_PRESET_PREVIEW
+    if (keep_sound && s1_direct_editor()) {
+        if (original_page_bank != ORIGINAL_SOUND_SYNTHONE) s1_panel_group[b] = S1_UI_SOUND;
+        else keep_sound = s1_panel_group[b] == S1_UI_SOUND;
+    }
+#endif
     describe_pages(&pg, 0, ui.view, ui.part, ui.mixsel, ui.sel);
     if (ui.view == V_PART && is_303()) original_page_bank = (uint8_t)engine_bass_bank(bidx());
 #if X0X_BASS_PRESET_PREVIEW
@@ -2191,6 +2248,27 @@ static int cur_page(void)
         return pg.n - 1;
     return page < pg.n ? page : pg.n - 1;
 }
+
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+static int s1_move_panel(int direction)
+{
+    if (!s1_direct_editor()) return 0;
+    int page = cur_page() + direction;
+    if (page < 0 || page >= pg.n) {
+        uint8_t *group = &s1_panel_group[bidx()];
+        *group = (uint8_t)((*group + direction) & (S1_UI_GROUPS - 1u));
+#if !X0X_ARP_HOOKS
+        if (*group==S1_UI_ARP) *group=(uint8_t)((*group+direction)&(S1_UI_GROUPS-1u));
+#endif
+        *page_of(V_PART) = 0;
+        build_pages();
+        page = direction < 0 ? pg.n - 1 : 0;
+    }
+    *page_of(V_PART) = (uint8_t)page;
+    ui.touched = -1;
+    return 1;
+}
+#endif
 
 static void bass_layout_note_remote_edit(int voice)
 {
@@ -2268,30 +2346,13 @@ static void hdr_name(int g, char *t)
 static int list_skip(int i) { return i < ui.list_n && list_rows[i].kind == R_HDR; }
 
 #if X0X_S1C && X0X_SYNTHONE_PATCH
-static void s1_list_controls(const uint8_t *group, unsigned voice)
-{
-    const uint8_t *const catalog = (const uint8_t *)&s1_editor_controls;
-    const uint8_t *const end = catalog + sizeof s1_editor_controls;
-    const uint8_t *row = group ? group + 2 + (group[1] >> 4) : catalog;
-    for (; row < end; row += 2 + (row[1] >> 4)) {
-        const unsigned index = (unsigned)(row - catalog), id = row[0];
-        if (!group && id == 255)
-            list_add(PR(R_SECTION, 1u + index / 256u, voice + 1u, index % 256u));
-        else if (group) {
-            if (id == 255) break;
-            if (id == S1C_P_BCSR) list_add(PR(R_ENG, T_303, voice, ORIGINAL_SYNTHONE_CRUSH));
-            else list_add(PR(R_S1PATCH, 1u + index / 256u, voice, index % 256u));
-        }
-    }
-}
-
 static void s1_enter_group(pref_t r)
 {
-    const uint8_t *group = s1_editor_row(r);
-    ui.list_n = ui.list_sel = ui.list_top = 0;
-    s1_list_controls(group, r.b - 1u);
-    put_s(list_title, (const char *)group + 2);
-    s1_control_group = 1;
+    s1_panel_group[r.b - 1u] = r.a;
+    *page_of(V_PART) = 0;
+    ui.overlay = O_NONE;
+    ui.touched = -1;
+    build_pages();
 }
 #endif
 
@@ -2301,9 +2362,26 @@ static void open_list_of_pages(void)
     int p, k, last = -1, groups = 0;
     ui.list_n = 0;
 #if X0X_S1C && X0X_SYNTHONE_PATCH
-    s1_control_group = 0;
-    if (ui.view == V_PART && is_303() && original_list_bank == ORIGINAL_SOUND_SYNTHONE)
-        s1_list_controls(NULL, (unsigned)bidx());
+    if (s1_direct_editor()) {
+        unsigned voice=(unsigned)bidx();
+        for (unsigned family=0; family<S1_UI_GROUPS; ++family) {
+            unsigned row=family;
+#if !X0X_ARP_HOOKS
+            if (family==S1_UI_ARP) continue;
+            if (family>S1_UI_ARP) --row;
+#endif
+            list_rows[row]=PR(R_SECTION,family,voice+1,0);
+        }
+        ui.list_n=S1_UI_GROUPS-!X0X_ARP_HOOKS;
+        put_s(list_title, "SYNTH ONE");
+        ui.list_sel = s1_panel_group[voice];
+#if !X0X_ARP_HOOKS
+        if (ui.list_sel>S1_UI_ARP) --ui.list_sel;
+#endif
+        ui.list_top = ui.list_sel > 8 ? ui.list_sel - 8 : 0;
+        ui.overlay = O_LIST;
+        return;
+    }
 #endif
     for (p = 0; p < pg.n; p++)
         if (pg.group[p] != (p ? pg.group[p - 1] : GR_NONE))
@@ -4749,8 +4827,8 @@ static int ui_menu_arrow(int d)
 #endif
     pref_t r = list_rows[ui.list_sel];
 #if X0X_S1C && X0X_SYNTHONE_PATCH
-    if (d < 0 && ui.view == V_PART && s1_control_group) {
-        open_list_of_pages();
+    if (d < 0 && s1_direct_editor()) {
+        ui.overlay = O_NONE;
         return 1;
     }
 #endif
@@ -4895,9 +4973,6 @@ X0X_COLD static void button_tap(int b)
         say(ui.rec ? "RECORD ON: KEYS + KNOBS" : "RECORD OFF", 0);
         break;
     case B_HOME:                                      /* the pattern; again: the song (a list: back) */
-#if X0X_S1C && X0X_SYNTHONE_PATCH
-        if (ui.view == V_PART && ui.overlay == O_LIST && s1_control_group) { open_list_of_pages(); break; }
-#endif
         if(ui.view==V_GLO && ui.overlay==O_LIST && ui.glo_section>=0) {global_back();break;}
         if (ui.overlay != O_NONE || ui.view == V_GLO)
             close_overlay();
@@ -4927,8 +5002,12 @@ X0X_COLD static void button_tap(int b)
             pg.r[cur_page()][0].kind == R_BENGINE && engine_bass_preset_pending(bidx())) {
             engine_bass_cancel_preset(bidx()); say("SOUND CHANGE CANCELLED",0); break;
         }
-        if (ui.view == V_PART && ui.overlay == O_NONE)
-            *page_of(V_PART) = (uint8_t)((cur_page() + 1) % pg.n);
+        if (ui.view == V_PART && ui.overlay == O_NONE) {
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+            if (!s1_move_panel(1))
+#endif
+                *page_of(V_PART) = (uint8_t)((cur_page() + 1) % pg.n);
+        }
         else
             set_view(V_PART);
         break;
@@ -5541,12 +5620,18 @@ X0X_COLD static void input_body(void)
 #if X0X_ARP_HOOKS
             arp_held = -1;
 #endif
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+            if (!s1_move_panel(e > 0 ? 1 : -1)) {
+#endif
             int p = cur_page() + (e > 0 ? 1 : -1);
             if (ui.view == V_MIX || ui.view == V_FX ||
                 (ui.view == V_PART && (is_drum() || is_303()))) /* #63 safe browsing. */
                 *page_of(ui.view) = (uint8_t)(p < 0 ? pg.n-1 : p >= pg.n ? 0 : p);
             else
                 *page_of(ui.view) = (uint8_t)(p < 0 ? 0 : p >= pg.n ? pg.n - 1 : p);
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+            }
+#endif
         }
     }
     if ((e = enc(EN_ALGO)) != 0) {               /* ALGORITHM: part, or held 303 step's velocity */
@@ -5556,7 +5641,10 @@ X0X_COLD static void input_body(void)
             ui.btn_used|=1u<<B_SEQ;
             (void)step_lane_turn(e);
         } else if (ui.overlay == O_LIST) {
-            turn_ref(list_rows[ui.list_sel], e, EN_ALGO);
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+            if (!s1_direct_editor())
+#endif
+                turn_ref(list_rows[ui.list_sel], e, EN_ALGO);
         } else if (ui.view == V_SEQ && is_303() && ui.held_step >= 0) {
             bstep_t *st = &cur_pat()->bass[bidx()].step[ui.held_step];
             int v = (int)bstep_velocity(st) + e;
@@ -5601,6 +5689,9 @@ X0X_COLD static void input_body(void)
     for (i = 0; i < 4; i++) {
         if ((e = enc(EN_K1 + (int)i)) == 0)
             continue;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+        if (ui.overlay == O_LIST && s1_direct_editor()) continue;
+#endif
         if (lock_step() >= 0) {                         /* EDIT, a step held: its p-lock */
 #if X0X_BASS_PRESET_PREVIEW
             int bass_edit = is_303();
@@ -6849,7 +6940,15 @@ static UI_DRAW const char *matrix_group(int page)
 /* Describe only mapped slots; sparse rows keep their physical knob numbers. */
 static UI_DRAW void matrix_knob_caption(char *text, int page)
 {
-    (void)page; text[0]=0;
+    text[0]=0;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if(s1_direct_editor()) {
+        int last=3;while(last && pg.r[page][last].kind==R_NONE)last--;
+        put_s(text,"K5");if(last)put_i(put_s(text+2,"-K"),5+last);
+    }
+#else
+    (void)page;
+#endif
 }
 
 static UI_DRAW void draw_drum_voice(int band);
@@ -6908,7 +7007,7 @@ static UI_DRAW void draw_init_selector(int band)
 #endif
 static UI_DRAW void draw_part_sound(int band)
 {
-#if X0X_SYNTHONE_PATCH
+#if X0X_SYNTHONE_PATCH && !X0X_S1C
     s1_patch_snapshot patch;
     if (engine_bass_bank(bidx()) == ORIGINAL_SOUND_SYNTHONE &&
         engine_s1_patch_snapshot(bidx(), &patch)) s1_draw_patch = &patch;
@@ -6926,6 +7025,9 @@ static UI_DRAW void draw_part_sound(int band)
     int page=cur_page(), first=page/4*4, row, k, off=band*BAND_H;
     int three=matrix_three_rows(), night=three || X0X_ORIGINAL_SYNTH;
     int rows=three?3:4, height=three?66:49, step=three?67:50;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if (s1_direct_editor()) { first=0; rows=pg.n; step=201/rows; height=step-1; }
+#endif
     /* A partial final bank shares preceding rows with the previous view.
      * Keep the selected page and its physical encoder bindings unchanged. */
     int tail = pg.n >= rows && first + rows > pg.n;
@@ -6995,7 +7097,7 @@ static UI_DRAW void draw_part_sound(int band)
     }
     if(band==2)sound_step_footer();
 
-#if X0X_SYNTHONE_PATCH
+#if X0X_SYNTHONE_PATCH && !X0X_S1C
     s1_draw_patch = 0;
 #endif
 }
@@ -8504,7 +8606,7 @@ static UI_DRAW void draw_selector_name(const char *name,int cx,int y,int height,
 static UI_DRAW void orig_strip_glyph(pref_t r,int val,int gx,int gy,uint16_t col);
 static UI_DRAW void s1_rate_glyph(pref_t r,int val,int x,int y,int width,uint16_t ink);
 #if X0X_SYNTHONE_PATCH
-static UI_DRAW void filter_glyph(int cx,int y,int mode,int cutoff,int resonance,uint16_t col);
+static UI_DRAW void filter_glyph(int cx,int y,int mode,int cutoff,int resonance,uint16_t col,int floor_depth);
 #endif
 static UI_DRAW int orig_strip_slot(pref_t r);
 /* Selected envelope readouts pass the physical caption separately. Keep the
@@ -8543,6 +8645,75 @@ static UI_DRAW void strip_value_fit(int x, int y, char *num, const char *unit, u
     int e = cv_text(l, f == &FONT_T ? y : base_y(&FONT_T, y, &FONT_XS), f, num, ink);
     if (wu) cv_text(e + 1, base_y(&FONT_T, y, &FONT_XS), &FONT_XS, unit, C_GRAY);
 }
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+/* Value-driven controls share the R22 stroke and native fonts. A fader is a
+ * position indicator; the oscillator sketch is the configured unfiltered
+ * cycle, not a fabricated audio trace or a wall-clock animation. */
+static void s1_panel_value(pref_t r,int val,int cx,int y,int width,uint16_t ink)
+{
+    char num[16],unit[8],text[24];
+    pref_value_of(r,val,num,unit);
+    put_s(put_s(put_s(text,num),unit[0]?" ":""),unit);
+    const felucca_font_t *font=tw(&FONT_B,text)<=width-6?&FONT_B:&FONT_XS;
+    text_c(cx,y,font,text,ink);
+}
+static float s1_wave_shape(unsigned shape,float phase)
+{
+    if(!shape)return phase<.5f?4.f*phase-1.f:3.f-4.f*phase;
+    if(shape==3)return 2.f*phase-1.f;
+    return phase<(shape==1?.5f:.125f)?-1.f:1.f;
+}
+static UI_DRAW void draw_s1_control(pref_t r,int val,int x,int y,int width,int height,int active)
+{
+    const x0x_param_t *d=pref_desc(r);
+    unsigned id=r.kind==R_S1PATCH?s1_ref_id(r):255;
+    unsigned format=r.kind==R_S1PATCH?(s1_editor_row(r)[1]&15u):0;
+    int cx=x+width/2, gy=y+(height<=66?28:height/2-13), gh=height<=66?12:26;
+    uint16_t ink=active?SOUND_INK:SOUND_WHITE;
+    float q=d->max?(float)val/d->max:0;
+    text_c(cx,y+(height<=100?14:29),&FONT_T,matrix_name(r),active?SOUND_INK:SOUND_GRAY);
+    if(format==S1_UI_SWITCH
+#if X0X_ARP_HOOKS
+       || (r.kind==R_ARP && r.a==ARP_F_ON)
+#endif
+       ) {
+        matrix_glyph(cx-5,gy+gh/2-5,GL_POWER,ink,active?SOUND_SELECT:SOUND_FACE);
+        if(val)cv_rect(cx-9,gy+gh+2,18,2,ink);
+    } else if(format==S1_UI_ROUTE) {
+        for(int n=0;n<4;n++) {
+            int gx=cx-16+n*10;
+            frame(gx,gy+gh/2-3,5,6,ink);
+            if(n==val)cv_rect(gx+1,gy+gh/2-2,3,4,ink);
+        }
+    } else if(id==0 || id==1 || format==S1_UI_LFO) {
+        float points[64];
+        unsigned a=(unsigned)(q*3.f);if(a>2)a=2;
+        float mix=q*3.f-a;
+        for(int n=0;n<32;n++) {
+            float t=(float)n/31.f, sample;
+            if(format==S1_UI_LFO) sample=val==0?fm_sinf(t*6.2831853f):val==1?(t<.5f?1.f:-1.f):val==2?2.f*t-1.f:1.f-2.f*t;
+            else sample=s1_wave_shape(a,t)*(1.f-mix)+s1_wave_shape(a+1,t)*mix;
+            points[2*n]=cx-16+n;points[2*n+1]=gy+gh*.5f-sample*(gh*.5f-1);
+        }
+        cv_poly_aa(points,32,ink);
+    } else if(id==16 || id==17 || id==115) {
+        s1_patch_value cut,res,type;
+        if(engine_s1_patch_read(r.b,16,&cut) && engine_s1_patch_read(r.b,17,&res) &&
+           engine_s1_patch_read(r.b,115,&type))
+            filter_glyph(cx,gy-3,(int)type.position+1,cut.position,res.position,ink,14);
+    } else if(r.kind==R_ENG) {
+        s1_rate_glyph(r,val,cx-18,gy,36,ink);
+    } else {
+        /* A single physical-position rail, with a visible thumb at zero too. */
+        int left=cx-18, cy=gy+gh/2, thumb=left+(int)(36*q+.5f);
+        cv_rect(left,cy,37,1,SOUND_LINE);
+        cv_rect(left,cy-2,1,5,ink);cv_rect(left+36,cy-2,1,5,ink);
+        if(thumb>left)cv_rect(left,cy,thumb-left,1,ink);
+        cv_rect(thumb-1,cy-4,3,9,ink);
+    }
+    s1_panel_value(r,val,cx,y+height-22,width,ink);
+}
+#endif
 static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int active, uint16_t col, int height, int night)
 {
     const x0x_param_t *d=pref_desc(r);
@@ -8555,6 +8726,16 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
     int rate_row = width == 232 && r.kind == R_ENG && r.a == T_303 &&
         r.c == ORIGINAL_SYNTHONE_CRUSH && engine_bass_sound_bank(&proj.sound,r.b) == ORIGINAL_SOUND_SYNTHONE;
     val=matrix_value(r);
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if(s1_direct_editor() && (r.kind==R_S1PATCH
+#if X0X_ARP_HOOKS
+       || r.kind==R_ARP
+#endif
+       || (r.kind==R_ENG && r.a==T_303 && r.c==ORIGINAL_SYNTHONE_CRUSH))) {
+        draw_s1_control(r,val,x,y,width,height,active);
+        return;
+    }
+#endif
     if(r.kind==R_ENG && r.a==T_303 &&
        engine_bass_sound_bank(&proj.sound,r.b)==ORIGINAL_SOUND_CHICAGO) {
         /* Original Chicago slots: 13 ON, 14 MODE, 16 SPEED; readout text stays original. */
@@ -8613,8 +8794,8 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
         return;
     }
 #endif
-#if X0X_SYNTHONE_PATCH
-    if (r.kind == R_S1PATCH && s1_draw_patch && r.c < 2) {
+#if X0X_SYNTHONE_PATCH && !X0X_S1C
+    if (r.kind == R_S1PATCH && !r.a && s1_draw_patch && r.c < 2) {
         /* Both controls scale oscillator 1 in Sound's admitted INIT voice.
          * These bars show that source's configured and gated amplitudes. */
         const float *params = s1_draw_patch->physical;
@@ -8633,7 +8814,7 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
         strip_value(cx, y+35, num, unit, ink,0);
         return;
     }
-    if (r.kind == R_S1PATCH && s1_draw_patch && r.c >= 2 && r.c <= 4) {
+    if (r.kind == R_S1PATCH && !r.a && s1_draw_patch && r.c >= 2 && r.c <= 4) {
         const float *params = s1_draw_patch->physical;
         float amp, env = 0, observed; unsigned stage, held;
         if (engine_bass_voice_view(r.b, &amp, &observed, &stage, &held) && stage != 6)
@@ -8641,7 +8822,7 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
         float hz = params[2] * (1.f - params[4] * (1.f - env));
         hz = fm_minf(22050.f, fm_maxf(64.f, hz));
         int knee = (int)((hz-64.f) * (127.f / (22050.f-64.f)) + .5f);
-        filter_glyph(cx, y+21, 1, knee, (int)(params[3]*(127.f/.98f)+.5f), ink);
+        filter_glyph(cx, y+21, 1, knee, (int)(params[3]*(127.f/.98f)+.5f), ink,14);
         pref_value_of(r, val, num, unit);
         strip_value(cx, y+36, num, unit, ink,0);
         return;
@@ -8714,15 +8895,25 @@ static unsigned adsr_stage_slots(int p,int slot[4])
     int bank=engine_bass_sound_bank(&proj.sound,bidx());
     int first=bank==ORIGINAL_SOUND_CHICAGO?7:bank==ORIGINAL_SOUND_JUNO?5:-1,kind=R_ENG;
 #if X0X_SYNTHONE_PATCH
-    /* Synth One FILTER ADSR slots 5..8 and AMP ADSR slots 9..12. */
-    if(bank==ORIGINAL_SOUND_SYNTHONE){kind=R_S1PATCH;first=pg.r[p][0].c<9?5:9;}
+    if (bank==ORIGINAL_SOUND_SYNTHONE) {
+        pref_t r=pg.r[p][0];
+        if (r.kind!=R_S1PATCH) return 0;
+        kind=R_S1PATCH;first=s1_ref_id(r)<26?22:26;
+    }
 #endif
     if(first<0)return 0;
     unsigned present=0;
     for(int k=0;k<4;k++) {
         pref_t r=pg.r[p][k];if(r.kind==R_NONE)continue;
-        if(r.kind!=kind || r.a!=T_303 || r.b!=bidx() || r.c<first || r.c>first+3)return 0;
-        unsigned stage=(unsigned)(r.c-first);
+        if(r.kind!=kind || r.b!=bidx())return 0;
+        unsigned id=r.c;
+#if X0X_SYNTHONE_PATCH
+        if(kind==R_S1PATCH) id=s1_ref_id(r);
+        else
+#endif
+        if(r.a!=T_303)return 0;
+        if(id<(unsigned)first || id>(unsigned)(first+3))return 0;
+        unsigned stage=id-(unsigned)first;
         if(present&(1u<<stage))return 0;
         present|=1u<<stage;if(slot)slot[stage]=k;
     }
@@ -8775,8 +8966,10 @@ static UI_DRAW void adsr_values(ui_adsr_t *e,int p)
          * the loudest started voice's own amp or filter envelope. */
         s1_patch_snapshot v;float lv=0;unsigned st=0,held=0;
         int first=-1;
-        for(i=0;i<4;i++)if(e->slot[i]>=0){first=pg.r[p][e->slot[i]].c-i;break;}
-        if(first<0 || !engine_s1_patch_snapshot(bidx(),&v)){e->enabled=0;return;}
+        for(i=0;i<4;i++)if(e->slot[i]>=0){first=(int)s1_ref_id(pg.r[p][e->slot[i]])-i;break;}
+        if(first!=22 && first!=26){e->enabled=0;return;}
+        first=first==22?5:9;
+        if(!engine_s1_patch_snapshot(bidx(),&v)){e->enabled=0;return;}
         e->attack=v.physical[first];e->decay=v.physical[first+1];
         e->sustain=v.physical[first+2];e->release=fm_maxf(v.physical[first+3],1e-4f);
         e->live_active=engine_s1_envelope_view(bidx(),first==5,&lv,&st,&held)&&st;
@@ -8966,9 +9159,17 @@ static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
     float dur[3];
     adsr_values(&e,p);
     if(!e.enabled)return;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    int direct=e.enabled==4;
+    if(direct)top=y+47;
+#endif
     for(k=0;k<4;k++)if(e.slot[k]>=0 && e.slot[k]==touched)edited=k;
     adsr_layout(&e,x0,214,xs,dur);
     int ys=y0-(int)(e.sustain*(y0-top)+0.5f);
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if(direct && active) { char knobs[20];matrix_knob_caption(knobs,p);text_r(232,y-off,&FONT_T,knobs,SOUND_INK); }
+    if(!direct)
+#endif
     if(edited>=0) { /* the selected or turned stage and its live value */
         char num[16],unit[8],t[32];
         pref_value_of(pg.r[p][e.slot[edited]],matrix_value(pg.r[p][e.slot[edited]]),num,unit);
@@ -9014,6 +9215,15 @@ static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
          * turns. Same quantisation as the native Chicago value readout. */
         if(!(e.present&(1u<<k)))continue;
         char label[20];
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+        if(direct) {
+            pref_t r=pg.r[p][e.slot[k]];
+            int cx=31+e.slot[k]*59;
+            text_c(cx,y+14-off,&FONT_T,names[k],active?SOUND_INK:SOUND_GRAY);
+            s1_panel_value(r,matrix_value(r),cx,y+28-off,59,edited==k?SOUND_INK:SOUND_WHITE);
+            continue;
+        }
+#endif
         if (e.enabled >= 3) {
             char num[16], unit[8];
             pref_t r = pg.r[p][e.slot[k]];
@@ -9130,14 +9340,10 @@ static void filter_display(uint8_t *mode,uint8_t *cut,int *res)
     *cut=(uint8_t)engine_master_get(MST_CUTOFF);
     *res=engine_master_get(MST_RESO);
 }
-static UI_DRAW void filter_glyph(int cx,int y,int mode,int cutoff,int resonance,uint16_t col)
+static UI_DRAW void filter_glyph(int cx,int y,int mode,int cutoff,int resonance,uint16_t col,int floor_depth)
 {
     int left=cx-19,right=cx+19,pivot=left+7+cutoff*24/127;
-    int pass=y+8,floor=y+18,peak=pass-resonance*7/127;
-#if X0X_SYNTHONE_PATCH
-    /* In the four-row patch matrix the lower line belongs to the unit readout. */
-    if (s1_draw_patch) floor=y+14;
-#endif
+    int pass=y+8,floor=y+floor_depth,peak=pass-resonance*7/127;
     cv_rect(left,floor,39,1,C_LINE);
     if(!mode) {cv_rect(left,y+10,39,1,C_DIM);return;}
     if(mode==1) {
@@ -9180,7 +9386,7 @@ static UI_DRAW int perform_glyph(pref_t r,int val,int cx,uint16_t col)
         cv_rect(cx-18,43,37,1,C_LINE);
         cv_rect(cx-18,30,3,14,col);cv_rect(middle,34,3,10,col);cv_rect(cx+16,30,3,14,col);
     } else if(r.kind==R_ENG && r.a==T_MST && r.c==MST_DJF) {
-        uint8_t mode,cut;int res;filter_display(&mode,&cut,&res);filter_glyph(cx,28,mode,cut,res,col);
+        uint8_t mode,cut;int res;filter_display(&mode,&cut,&res);filter_glyph(cx,28,mode,cut,res,col,18);
     } else if(r.kind==R_ENG && r.a==T_MST && r.c==MST_PUMP) {
         int depth=val*14/127;
         cv_line(cx-18,31,cx-9,31,col);cv_line(cx-9,31,cx-6,31+depth,col);
@@ -10395,6 +10601,9 @@ X0X_COLD void ui_init(void)
     int i;
     bass_layout_pending_mask = bass_layout_on_sound_page = 0;
     memset(&ui, 0, sizeof ui);
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    memset(s1_panel_group, 0, sizeof s1_panel_group);
+#endif
     (void)plat_division_pad(0);
     original_controls.valid = 0;
     original_wave.valid = 0;

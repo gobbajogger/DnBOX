@@ -13,6 +13,60 @@ static void tap_pad(int w){pad_down(w);pad_up();}
 static void turn(int k,int e){enc_acc[EN_K1+k]=e;++now_ms;input();render(4);ui_frame();}
 static void tap_panel(int b){held_btn=1u<<b;++now_ms;input();held_btn=0;++now_ms;input();render(4);}
 static int page_named(const char *t){for(int i=0;i<pg.n;i++)if(!strcmp(pg.title[i],t))return i;return -1;}
+#if X0X_S1C
+static void select_bank(int direction)
+{
+    enc_acc[EN_SELECT] = direction;
+    now_ms += 100;
+    input();
+}
+
+static int compact_arp_controls(int voice)
+{
+    tap_panel(B_SEL);
+    EXPECT(ui.overlay == O_LIST);
+    int family = -1;
+    for (int i = 0; i < ui.list_n; ++i)
+        if (!strcmp(pref_name(list_rows[i]), "ARPEGGIATOR")) family = i;
+    EXPECT(family >= 0);
+    if (family < 0) return 0;
+    for (int i = 0; i < ui.list_n && ui.list_sel != family; ++i)
+        select_bank(family > ui.list_sel ? 1 : -1);
+    EXPECT(ui.list_sel == family);
+    tap_panel(B_SEL);
+    EXPECT(ui.overlay == O_NONE && pg.n == 2 && cur_page() == 0);
+    if (ui.overlay != O_NONE || pg.n != 2 || cur_page() != 0) return 0;
+
+    engine_arp_settings before, after;
+    if (!engine_arp_settings_read(voice, &before)) return 0;
+    const int range_step = before.range == 4 ? -1 : 1;
+    turn(1, range_step); /* K6 Range */
+    EXPECT(engine_arp_settings_read(voice, &after) && after.range == before.range + range_step);
+
+    const int rate = pref_get(pg.r[0][3]);
+    const int rate_step = rate == ARP_S1_RATE_COUNT - 1 ? -1 : 1;
+    turn(3, rate_step); /* K8 Speed, the Synth One division rather than legacy SPEED */
+    EXPECT(engine_arp_settings_read(voice, &after) && after.s1_rate == rate + rate_step + 1);
+
+    select_bank(1);
+    EXPECT(cur_page() == 1 && !strcmp(pg.title[1], "ARP STEPS"));
+    if (!engine_arp_settings_read(voice, &before)) return 0;
+    const int length_step = before.length == 16 ? -1 : 1;
+    const int interval_step = before.interval == 12 ? -1 : 1;
+    const int gate_step = before.gate == 100 ? -1 : 1;
+    turn(0, length_step); /* K5 Steps */
+    turn(1, interval_step); /* K6 Interval */
+    turn(2, gate_step); /* K7 Gate */
+    EXPECT(engine_arp_settings_read(voice, &after) &&
+           after.length == before.length + length_step &&
+           after.interval == before.interval + interval_step &&
+           after.gate == before.gate + gate_step);
+    select_bank(-1);
+    EXPECT(cur_page() == 0 && !strcmp(pg.title[0], "ARPEGGIATOR"));
+    return 1;
+}
+#endif
+
 static void engine_case(int voice,int kind,const char *tag)
 {
     engine_arp_settings s; engine_arp_steps st; char name[64];
@@ -70,7 +124,15 @@ static void engine_case(int voice,int kind,const char *tag)
     }
     for(int n=0;n<4;n++){turn(0,-1);}
     EXPECT(engine_arp_settings_read(voice,&s)&&s.length==12);
-    set_view(V_PART);build_pages();int a=page_named("ARPEGGIATOR");EXPECT(a>=0);
+    set_view(V_PART);build_pages();
+#if X0X_S1C
+    if (kind == ORIGINAL_SOUND_SYNTHONE) {
+        int reached = compact_arp_controls(voice);
+        EXPECT(reached);
+        if (!reached) return;
+    }
+#endif
+    int a=page_named("ARPEGGIATOR");EXPECT(a>=0);
     *page_of(V_PART)=(uint8_t)(a<0?0:a);build_pages();ui_frame();
     turn(0,1);for(int n=0;n<3;n++){turn(2,1);}
     EXPECT(engine_arp_settings_read(voice,&s)&&s.on==1&&s.mode==ARP_SEQ);

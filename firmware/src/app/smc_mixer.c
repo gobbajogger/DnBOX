@@ -40,6 +40,9 @@ struct smc_peek_state {
     /* Every mapped or locked PAGE preview must leave remembered pages intact,
      * including a per-part cursor and repeated MIX/FX peeks. */
     uint8_t n_cursors;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    uint8_t saved_s1_family[NBASS];
+#endif
     struct smc_peek_cursor cursors[SMC_PEEK_CURSORS];
     /* A peek is presentation only: preserve each peer's control destinations. */
     pref_t fader[SMC_PEERS][8], knob[SMC_PEERS][8];
@@ -68,6 +71,9 @@ static int smc_peek_save_cursor(int view, int part)
 }
 static void smc_peek_restore_cursors(void)
 {
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    memcpy(s1_panel_group,smc_peek->saved_s1_family,sizeof s1_panel_group);
+#endif
     for (unsigned i = 0; i < smc_peek->n_cursors; i++) {
         const struct smc_peek_cursor *c = &smc_peek->cursors[i];
         ui.page[c->view][c->part_slot] = c->page;
@@ -1645,15 +1651,26 @@ static __attribute__((noinline)) void smc_peek_page(int view, int page, int mix,
 {
     if (ui.overlay || ui.help || smk_clip_mode_on() || perf_testing() || ui_project_busy())
         return;
+    int same_family=1;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    int family=-1;
+    if (view==V_PART && part_is_303(part) &&
+        engine_bass_bank(part-PART_303A)==ORIGINAL_SOUND_SYNTHONE) {
+        family=S1_UI_SOUND;
+        while (family && page<s1_editor_first_page[family]) --family;
+        page-=s1_editor_first_page[family];
+        same_family=s1_panel_group[part-PART_303A]==family;
+    }
+#endif
     if (smc_peek->on) {
         if (smc_peek->peer != smc_slot) return;
-        if (smc_peek->view == view && smc_peek->page == page &&
+        if (same_family && smc_peek->view == view && smc_peek->page == page &&
             smc_peek->mixsel == mix && smc_peek->part == part) {
             smc_peek->until = plat_ms() + SMC_PEEK_MS;
             return;
         }
     } else {
-        if (ui.view == view && cur_page() == page && ui.mixsel == mix && ui.part == part)
+        if (same_family && ui.view == view && cur_page() == page && ui.mixsel == mix && ui.part == part)
             return;  /* already there; never create a nested restore point */
         smc_peek->saved_view = ui.view;
         smc_peek->saved_page = (uint8_t)cur_page();
@@ -1661,6 +1678,9 @@ static __attribute__((noinline)) void smc_peek_page(int view, int page, int mix,
         smc_peek->saved_prev = ui.prev_view;
         smc_peek->saved_part = ui.part;
         smc_peek->n_cursors = 0;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+        memcpy(smc_peek->saved_s1_family,s1_panel_group,sizeof s1_panel_group);
+#endif
         /* Cache before changing the UI; peers continue editing their
          * originally visible destinations even when the real peek page differs. */
         uint8_t saved_slot = smc_slot;
@@ -1678,6 +1698,9 @@ static __attribute__((noinline)) void smc_peek_page(int view, int page, int mix,
     /* Save before build_pages(), which can itself clamp the target cursor.
      * If the small bounded snapshot fills, leave the current peek unchanged. */
     if (!smc_peek_save_cursor(view, part)) return;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if (family>=0) s1_panel_group[part-PART_303A]=(uint8_t)family;
+#endif
     ui.view = (uint8_t)view;
     ui.part = (uint8_t)part;
     ui.mixsel = (uint8_t)mix;
@@ -1688,10 +1711,10 @@ static __attribute__((noinline)) void smc_peek_page(int view, int page, int mix,
         ui.part = smc_peek->saved_part;
         ui.mixsel = smc_peek->saved_mixsel;
         ui.prev_view = smc_peek->saved_prev;
+        smc_peek_restore_cursors();
         build_pages();
         if (smc_peek->saved_page < pg.n)
             *page_of(ui.view) = smc_peek->saved_page;
-        smc_peek_restore_cursors();
         smc_peek_cancel();
         return;
     }

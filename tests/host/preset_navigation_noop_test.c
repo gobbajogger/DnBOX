@@ -10,6 +10,43 @@
 #include "chicago_presentation_test.c"
 static void detent(int role,int direction)
 {now_ms+=1000;enc_acc[role]=direction;ui_input_only();}
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+static void synthone_open_chooser(void)
+{
+    CHECK(ui.overlay == O_NONE);
+    edges(1u << B_SEL, 0);
+    edges(0, 0);
+    CHECK(ui.overlay == O_LIST && ui.list_n == 16);
+    for (unsigned i = 0; i < ui.list_n; ++i)
+        CHECK(list_rows[i].kind == R_SECTION);
+}
+
+static void synthone_jump_family(const char *name)
+{
+    synthone_open_chooser();
+    int target = -1;
+    for (int i = 0; i < ui.list_n; ++i)
+        if (!strcmp(pref_name(list_rows[i]), name)) target = i;
+    CHECK(target >= 0);
+    for (int i = 0; ui.list_sel != target && i < ui.list_n; ++i)
+        detent(EN_SELECT, target > ui.list_sel ? 1 : -1);
+    CHECK(ui.list_sel == target);
+    edges(1u << B_SEL, 0);
+    edges(0, 0);
+    CHECK(ui.overlay == O_NONE && cur_page() == 0);
+}
+#endif
+
+static void sound_fixture(int voice, int bank)
+{
+    fixture(voice, bank);
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if (bank == ORIGINAL_SOUND_SYNTHONE)
+        synthone_jump_family("SOUND");
+#endif
+    CHECK(pg.r[cur_page()][0].kind == R_BENGINE);
+}
+
 static void await_ready(int v)
 {
     for(int i=0;i<5000 && engine_bass_preset_pending(v);i++)audio();
@@ -17,7 +54,7 @@ static void await_ready(int v)
 }
 static void selected(int v,int bank,int preset)
 {
-    fixture(v,bank);CHECK(!engine_bass_select_preset(v,bank,preset,&proj.sound));await_ready(v);
+    sound_fixture(v,bank);CHECK(!engine_bass_select_preset(v,bank,preset,&proj.sound));await_ready(v);
     CHECK(!engine_bass_preset_pending(v));CHECK(engine_bass_preset_index(v)==preset);
     int param=bank?1:ORIGINAL_CHICAGO_CUTOFF;
     pref_t ref=PR(R_ENG,T_303,v,param);int value=pref_get(ref);
@@ -62,7 +99,7 @@ static void synthone_banks(void)
     static const int first[] = {1, 136, 182, 210, 253, 279, 367,
                                 467, 518, 619, 680, 695, 737};
     for (int voice = 0; voice < 2; ++voice) {
-        fixture(voice, ORIGINAL_SOUND_SYNTHONE);
+        sound_fixture(voice, ORIGINAL_SOUND_SYNTHONE);
         engine_bass_wheel_owners(1u << voice);
         for (unsigned bank = 0; bank < sizeof first / sizeof first[0]; ++bank) {
             detent(EN_K2, 1);
@@ -103,7 +140,7 @@ static void synthone_banks(void)
     split_pack[85379] ^= 1;
     CHECK(!s1_part_set_split_pack(split_pack, 68 * 1024, split_pack + 68 * 1024, 16 * 1024));
     CHECK(engine_bass_preset_index(1) == 906 && !strcmp(matrix_preset_name(1), "INIT"));
-    fixture(0, ORIGINAL_SOUND_SYNTHONE);
+    sound_fixture(0, ORIGINAL_SOUND_SYNTHONE);
     detent(EN_K2, 1);
     detent(EN_K3, 1);
     CHECK(engine_bass_requested_preset(0) == 0 && !engine_bass_preset_pending(0));
@@ -173,107 +210,68 @@ static void synthone_full_patch(void)
     CHECK(s1_sound_extra(&proj.sound, 0)[s1_extra_index(44)] == 68);
 }
 
-static void synthone_editor_menu(void)
+static void synthone_editor_panel(void)
 {
     fixture(0, ORIGINAL_SOUND_SYNTHONE);
-    open_list_of_pages();
-    unsigned group = 0;
-    while (group < ui.list_n && (list_rows[group].kind != R_SECTION ||
-           strcmp(pref_name(list_rows[group]), "DELAY"))) ++group;
-    CHECK(group < ui.list_n);
-    ui.list_sel = (uint8_t)group;
-    list_enter();
-    unsigned control = 0;
-    while (control < ui.list_n && strcmp(pref_name(list_rows[control]), "MIX")) ++control;
-    CHECK(control < ui.list_n);
-    ui.list_sel = (uint8_t)control;
+    synthone_jump_family("DELAY");
+    const pref_t mix = pg.r[cur_page()][3];
+    CHECK(mix.kind == R_S1PATCH && s1_ref_id(mix) == 44);
     s1_patch_value before, after;
     CHECK(engine_s1_patch_read(0, 44, &before));
-    detent(EN_ALGO, 1);
-    detent(EN_ALGO, 1);
+    detent(EN_K4, 1);
+    detent(EN_K4, 1);
     audio();
     CHECK(engine_s1_patch_read(0, 44, &after) && after.position == before.position + 2);
-    CHECK(ui_menu_arrow(-1) && list_rows[ui.list_sel].kind == R_SECTION);
-}
-
-static void synthone_panel_controls(void)
-{
-    for (int voice = 0; voice < NBASS; ++voice) {
-        fixture(voice, ORIGINAL_SOUND_SYNTHONE);
-        unsigned seen = 0;
-        for (unsigned page = 0; page < pg.n; ++page) {
-            *page_of(V_PART) = (uint8_t)page;
-            for (unsigned knob = 0; knob < 4; ++knob) {
-                const pref_t ref = pg.r[page][knob];
-                if (ref.kind != R_S1PATCH) continue;
-                const s1_patch_descriptor *patch = s1_patch_at(ref.c);
-                CHECK(patch && ref.b == voice && !ref.a);
-                CHECK(!(seen & (1u << ref.c)));
-                seen |= 1u << ref.c;
-                CHECK(s1_ref_id(ref) == patch->factory_id);
-                CHECK(!strcmp(pref_desc(ref)->name, patch->label));
-                s1_patch_value before, after;
-                CHECK(engine_s1_patch_read((unsigned)voice, patch->factory_id, &before));
-                const int delta = before.position == S1_PATCH_STEPS ? -1 : 1;
-                detent(EN_K1 + (int)knob, delta);
-                audio();
-                CHECK(engine_s1_patch_read((unsigned)voice, patch->factory_id, &after));
-                CHECK(after.position == before.position + delta);
-            }
-        }
-        CHECK(seen == (1u << S1_PATCH_COUNT) - 1u);
-    }
+    synthone_open_chooser();
+    detent(EN_SELECT, 1);
+    CHECK(ui_menu_arrow(-1) && ui.overlay == O_NONE && cur_page() == 0);
+    CHECK(s1_ref_id(pg.r[cur_page()][3]) == 44);
 }
 
 static void synthone_all_controls(void)
 {
     for (unsigned voice = 0; voice < NBASS; ++voice) {
         fixture((int)voice, ORIGINAL_SOUND_SYNTHONE);
-        edges(1u << B_SEL, 0);
-        edges(0, 0);
-        CHECK(ui.overlay == O_LIST);
-        pref_t groups[14];
-        unsigned group_count = 0, control_count = 0;
+        synthone_jump_family("OSCILLATORS");
+        unsigned control_count = 0, storage_slots = 0;
         uint8_t seen[150] = {0};
-        for (unsigned i = 0; i < ui.list_n; ++i) {
-            if (list_rows[i].kind != R_SECTION) continue;
-            CHECK(group_count < sizeof groups / sizeof groups[0]);
-            groups[group_count++] = list_rows[i];
-        }
-        CHECK(group_count == sizeof groups / sizeof groups[0]);
-        for (unsigned group = 0; group < group_count; ++group) {
-            for (unsigned i = 0; i < ui.list_n; ++i) {
-                if (list_rows[i].kind == R_SECTION && list_rows[i].a == groups[group].a &&
-                    list_rows[i].c == groups[group].c) {
-                    ui.list_sel = (uint8_t)i;
-                    break;
-                }
-            }
-            CHECK(ui_menu_arrow(1));
-            for (unsigned i = 0; i < ui.list_n; ++i) {
-                const pref_t r = list_rows[i];
+        for (unsigned bank = 0; bank < 28; ++bank) {
+            for (unsigned knob = 0; knob < 4; ++knob) {
+                const pref_t r = pg.r[cur_page()][knob];
+                if (r.kind == R_NONE) continue;
                 CHECK(r.b == voice);
                 CHECK(r.kind == R_S1PATCH ||
                       (r.kind == R_ENG && r.a == T_303 && r.c == ORIGINAL_SYNTHONE_CRUSH));
                 unsigned id = r.kind == R_S1PATCH ? s1_ref_id(r) : S1C_P_BCSR;
                 CHECK(id < sizeof seen && !seen[id]++);
                 CHECK(pref_desc(r) && pref_desc(r)->max && *pref_name(r));
-                ui.list_sel = (uint8_t)i;
-                int position = pref_get(r), delta = position == pref_desc(r)->max ? -1 : 1;
-                if (r.kind == R_S1PATCH && (position == 0 || position == pref_desc(r)->max)) {
+                int encoder = EN_K1 + (int)knob;
+                int position = pref_get(r), maximum = pref_desc(r)->max;
+                int delta = position == maximum ? -1 : 1;
+                if (r.kind == R_S1PATCH && (position == 0 || position == maximum)) {
                     const sound_t before = proj.sound;
                     ui.dirty = 0;
-                    detent(EN_ALGO, -delta);
+                    detent(encoder, -delta);
                     CHECK(!engine_s1_patch_pending() && !ui.dirty);
                     CHECK(!memcmp(&before, &proj.sound, sizeof before));
                 }
-                detent(EN_ALGO, delta);
+                detent(encoder, delta);
                 audio();
                 CHECK(pref_get(r) == position + delta);
+                int slot = s1_patch_slot(id);
+                if (slot >= 0) {
+                    CHECK(!(storage_slots & (1u << slot)));
+                    storage_slots |= 1u << slot;
+                    const uint8_t *cell = proj.sound.v[T_303][voice];
+                    unsigned byte = S1_PATCH_FIRST_BYTE + (unsigned)slot;
+                    CHECK((original_sound_edit_mask(cell) & (1u << byte)) && cell[byte] == position + delta);
+                }
                 ++control_count;
             }
-            CHECK(ui_menu_arrow(-1));
+            detent(EN_SELECT, 1);
         }
+        CHECK(!strcmp(pg.title[cur_page()], "ARPEGGIATOR"));
+        CHECK(storage_slots == (1u << S1_PATCH_COUNT) - 1u);
         CHECK(control_count == 91);
         for (unsigned id = 0; id < sizeof seen; ++id) {
             const int expected = (id < 60 && id != 33) ||
@@ -321,7 +319,9 @@ static void synthone_sync_rates(void)
 static void synthone_preset_arp(void)
 {
     fixture(0, ORIGINAL_SOUND_SYNTHONE);
-    const pref_t speed = PR(R_ARP, ARP_F_SPEED, 0, 0);
+    synthone_jump_family("ARPEGGIATOR");
+    const pref_t speed = pg.r[cur_page()][3];
+    CHECK(speed.kind == R_ARP && speed.a == ARP_F_SPEED && speed.b == 0);
     CHECK(pref_desc(speed)->max == ARP_S1_RATE_COUNT - 1);
     for (unsigned rate = 0; rate < ARP_S1_RATE_COUNT; ++rate) {
         engine_arp_settings edited;
@@ -402,8 +402,7 @@ int main(void)
 #if X0X_S1C && DNBOX_DIAG_S1_906_SPLIT
     load_synthone_banks();
     synthone_full_patch();
-    synthone_panel_controls();
-    synthone_editor_menu();
+    synthone_editor_panel();
     synthone_all_controls();
     synthone_sync_rates();
     synthone_preset_arp();
