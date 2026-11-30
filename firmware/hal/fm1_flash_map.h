@@ -42,8 +42,7 @@
  *   0xC1000-0xC1FFF  USRTRIM (key/pad/wheel calibration, "trimdat")   NEVER
  *   0xC2000-0xF3FFF  user sample slots 1 (80 KiB) and 2 (60 KiB; app/slots.c): stock USRFLASH
  *                    0xC2000-0xEAFFF and the unlisted 0xEB000-0xF3FFF                FL_SMP
- *   0xE5000-0xF3FFF  of it: FDATA, the Synth One factory pack (60 KiB, the end of slot 2), written by
- *                    the update loader only (fdata.bin)                              FL_FDATA
+ *   The legacy FDATA factory bank is not reserved in the stock layout; slot 2 uses the full span.
  *   0xF4000-0xFDFFF  USR (stock resources; kept for a rollback)   NEVER
  *   0xFE000-0xFEFFF  FITTAB: Synth One option-B per-program fit table
  *                    (16 B header + blob, tools/build.py), written by the
@@ -94,7 +93,7 @@
  * through the plain XIP window (>= FL_PLAIN_LO). Set it once, here (tools/fm1pkg_make.py and
  * tools/gate_flashmap.py read this line). */
 #ifndef FL_FDATA_SIZE
-#define FL_FDATA_SIZE   0x0000F000u                /* 60 KiB: the Synth One factory pack (S1PK, 61,208 B) */
+#define FL_FDATA_SIZE   0x00000000u                /* stock: no bundled factory synth data */
 #endif
 #define FL_FDATA_HI     FL_SMP_HI
 #define FL_FDATA_LO     (FL_SMP_HI - FL_FDATA_SIZE)
