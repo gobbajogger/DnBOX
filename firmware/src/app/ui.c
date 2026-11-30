@@ -504,7 +504,8 @@ static void s1_edit(pref_t r, int value, int relative)
 #endif
     if ((unsigned)value > maximum) value = (int)maximum;
     if (relative && value == owner.position) return;
-    int status = engine_s1_patch_set(r.b, owner.revision, id, (unsigned)value);
+    int status = relative ? engine_s1_patch_turn(r.b, owner.revision, id, (unsigned)value) :
+                            engine_s1_patch_set(r.b, owner.revision, id, (unsigned)value);
     if (status == S1_EDIT_QUEUED) mark_dirty();
     else say(status == S1_EDIT_BUSY ? (owner.note_locked ? "NOTE LOCK" : "EDIT BUSY - RETRY") :
              "PATCH CHANGED", 0);

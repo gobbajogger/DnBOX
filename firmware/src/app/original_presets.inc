@@ -104,19 +104,23 @@ int engine_s1_envelope_view(unsigned voice, unsigned filter, float *level, unsig
 X0X_COLD int engine_s1_patch_read(unsigned voice, unsigned factory_id, s1_patch_value *out)
 {
     if (voice >= NBASS || !out) return 0;
-    const int slot = s1_patch_slot(factory_id);
+    int slot = s1_patch_slot(factory_id);
     const s1_patch_descriptor *d = s1_patch_at((unsigned)slot);
 #if X0X_S1C
     const int index = d ? -1 : s1_extra_index(factory_id);
     if (!d && index < 0) return 0;
+    if (!d) slot = (int)factory_id + S1_PATCH_COUNT;
     unsigned edited = 0;
 #else
     if (!d) return 0;
 #endif
+    int queued = -1;
     uint32_t lock = plat_cq_lock();
     const original_runtime_part *owner = &original_bass[voice];
     const int ready = owner->kind == ORIGINAL_SOUND_SYNTHONE && owner->status == ORIGINAL_RUNTIME_OK;
     if (ready) {
+        if (s1_edit[voice].pending && s1_edit[voice].slot == slot)
+            queued = s1_edit[voice].position;
         out->revision = s1_patch_identity(voice);
         out->note_locked = note_lock_applied[voice];
         out->preset = bass_named_preset[voice];
@@ -130,6 +134,10 @@ X0X_COLD int engine_s1_patch_read(unsigned voice, unsigned factory_id, s1_patch_
     }
     plat_cq_unlock(lock);
     if (!ready) return 0;
+    if (queued >= 0) {
+        out->position = (uint8_t)queued;
+        return 1;
+    }
 #if X0X_S1C
     if (!d) {
         out->position = (uint8_t)(edited ? edited - 1u : s1_extra_position(factory_id, out->physical));
@@ -141,7 +149,8 @@ X0X_COLD int engine_s1_patch_read(unsigned voice, unsigned factory_id, s1_patch_
     return 1;
 }
 
-X0X_COLD int engine_s1_patch_set(unsigned voice, uint32_t revision, unsigned factory_id, unsigned position)
+X0X_COLD __attribute__((noinline)) static int s1_patch_queue(unsigned voice, uint32_t revision,
+    unsigned factory_id, unsigned position, int turn)
 {
     int slot = s1_patch_slot(factory_id);
     unsigned maximum = S1_PATCH_STEPS;
@@ -162,7 +171,8 @@ X0X_COLD int engine_s1_patch_set(unsigned voice, uint32_t revision, unsigned fac
         original_bass[voice].status == ORIGINAL_RUNTIME_OK &&
         s1_patch_identity(voice) == revision &&
         !((request & 0x80000000u) && request != bass_applied[voice])) {
-        if (s1_edit[voice].pending || note_lock_applied[voice]) status = S1_EDIT_BUSY;
+        if (note_lock_applied[voice] ||
+            (s1_edit[voice].pending && (!turn || s1_edit[voice].slot != slot))) status = S1_EDIT_BUSY;
         else {
             s1_edit[voice].slot = (uint8_t)slot;
             s1_edit[voice].position = (uint8_t)position;
@@ -173,6 +183,13 @@ X0X_COLD int engine_s1_patch_set(unsigned voice, uint32_t revision, unsigned fac
     plat_cq_unlock(lock);
     return status;
 }
+
+int engine_s1_patch_set(unsigned voice, uint32_t revision, unsigned factory_id, unsigned position)
+{ return s1_patch_queue(voice, revision, factory_id, position, 0); }
+
+int engine_s1_patch_turn(unsigned voice, uint32_t revision, unsigned factory_id, unsigned position)
+{ return s1_patch_queue(voice, revision, factory_id, position, 1); }
+
 #endif
 
 static void bass_tag_set(sound_t *sound, int voice, int bank, int preset, int edited)

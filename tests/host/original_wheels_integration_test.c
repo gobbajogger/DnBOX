@@ -119,6 +119,7 @@ static void synthone_wheels(int voice)
     seq_start(&seq);
     audio(128);
     CHECK(seq.playing);
+    physical(550, 615);   /* consume the preceding bend touches before recording */
     ui.rec = 1;
     lane_t saved_lanes[NLANE];
     memcpy(saved_lanes, proj.arr.lane, sizeof saved_lanes);

@@ -36,7 +36,7 @@ typedef struct {
     uint32_t revision;
     unsigned preset;
     float physical; /* applied DSP target; the exact INIT value before an edit */
-    uint8_t position;      /* nearest editable position */
+    uint8_t position;      /* editable position, including a pending edit */
     uint8_t note_locked;   /* temporary sequencer patch owns the heard value */
 } s1_patch_value;
 

@@ -190,8 +190,9 @@ static void synthone_editor_menu(void)
     s1_patch_value before, after;
     CHECK(engine_s1_patch_read(0, 44, &before));
     detent(EN_ALGO, 1);
+    detent(EN_ALGO, 1);
     audio();
-    CHECK(engine_s1_patch_read(0, 44, &after) && after.position == before.position + 1);
+    CHECK(engine_s1_patch_read(0, 44, &after) && after.position == before.position + 2);
     CHECK(ui_menu_arrow(-1) && list_rows[ui.list_sel].kind == R_SECTION);
 }
 
