@@ -1,17 +1,17 @@
-# First seeded native replay: bank loads, heavy scene not proven
+# Native emulator storage smoke
 
-The strict 360 MHz runs on the retained ba83317a runner showed both models
-booting the two-extent image and restoring program 517 (catalog entry 518,
-Done that) with Delay, Room and ARP configuration intact. Both NOR seeds
-were byte-identical afterward, with zero emulated erases or programs.
+On Elite and Pro, the exact 906-entry split layout booted with program
+517 (catalog entry 518) and authored Delay, Room and ARP state. In a
+second smoke both models enumerated all five original BREAK assets
+(zones [3, 2, 0]) while still loading program 517. No emulated flash
+erases or writes; the full seed was unchanged. The `stage_five.py` helper
+reproduces byte-identical emulator staging with the exact original ADPCM.
 
-Neither run qualifies timing. The eight-second tape did not actuate live
-ARP, did not start an 808 or BREAK render, and hit only ten of eleven 909
-rows. The older runner has no independent DMA witness and produced only
-351 DAC halves, well below the fully loaded deskcheck's expected coverage.
-The observed no-xrun counters and 6.380/6.384 ms peaks are not performance
-results for a loaded project; do not promote based on them.
+These are storage/adoption smoke tests, not loaded audio timing results.
+The old runner did not actuate live ARP or start 808 or BREAK render and
+only hit ten 909 rows. It lacks the independent DMA witness. Do not claim
+zero-dropout qualification or install a package based on these runs.
 
-Next: reproduce on the public runner pinned by the direct-DMA checkpoint,
-verify exact workload and full coverage, and retest the now-smaller
-BREAK slot map through the installer before releasing firmware.
+Re-run with the public eight-tick witness pinned by bb3173f and normal
+direct-DMA firmware. Qualify the complete heavy tape and verified
+installer delivery separately.
