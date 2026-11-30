@@ -107,7 +107,13 @@ int original_sound_value(const uint8_t cell[ORIGINAL_SOUND_BYTES], unsigned para
  * n (1..694) is pack program n - 1. A Synth One cell keeps [30] = 0 and stores n in
  * [7] (low 7 bits) and [21] (0x40 | high bits); both stay 7-bit and [21] != 0 keeps
  * the cell from matching the historical 8-parameter layout. Cold path only. */
+/* Host parity fixtures and historical FDATA builds may still exercise the old
+ * catalog. A stock build with no mapped FDATA exposes INIT only. */
+#if defined(X0X_S1_LEGACY_FDATA) && !X0X_S1_LEGACY_FDATA
+#define ORIGINAL_SYNTHONE_PROGRAMS 0u
+#else
 #define ORIGINAL_SYNTHONE_PROGRAMS 694u
+#endif
 unsigned original_sound_s1_program(const uint8_t cell[ORIGINAL_SOUND_BYTES]);
 #endif
 

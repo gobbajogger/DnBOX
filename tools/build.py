@@ -146,7 +146,7 @@ if SUPERJ6_FACTORY == "1":
     ORIGINAL_SYNTH_BACKENDS.insert(0, "firmware/src/dsp/dnbx_core.c")
 
 # X0X_S1C=1: Synth One plays the compact engine (dsp/s1c) with its own delay and
-# reverb and the 694-program factory pack, instead of the dry INIT voice.
+# reverb, independently of whether an optional diagnostic pack is mapped.
 S1C_OVERRIDE = os.environ.get("X0X_S1C")
 if S1C_OVERRIDE not in (None, "0", "1"):
     raise SystemExit("X0X_S1C: 0 or 1")
@@ -164,9 +164,9 @@ def enable_compact_synthone():
                                     "firmware/src/dsp/s1pack/s1pack.c"])
 
 
-def native_compact_synthone(board, model, region_size, override):
-    """Default compact mode for native SMK Elite/Pro with FDATA, not host imports."""
-    return override == "1" or (override is None and board == "smk37" and model in ("elite", "pro") and bool(region_size))
+def native_compact_synthone(board, model, override):
+    """Default compact mode for native SMK Elite/Pro, independent of the preset bank."""
+    return override == "1" or (override is None and board == "smk37" and model in ("elite", "pro"))
 
 
 if S1C_OVERRIDE == "1":
@@ -475,6 +475,8 @@ def app_compile_commands(flags, original_synth, wobble):
         flags = [*flags, "-DX0X_SUPERJ6_FACTORY=1"]
     if S1C == "1":
         flags = [*flags, "-DX0X_S1C=1"]
+        if BOARD == "smk37" and not fm1pkg_make.FDATA_SIZE:
+            flags.append("-DX0X_S1_LEGACY_FDATA=0")
     chance_probe = os.environ.get("X0X_GFINAL_CHANCE_PROBE", "1")
     if chance_probe not in ("0", "1"):
         raise SystemExit("X0X_GFINAL_CHANCE_PROBE: 0 or 1")
@@ -1059,7 +1061,7 @@ def main():
     if model not in MODELS or (model != "pro" and BOARD != "smk37"):
         raise SystemExit(f"MODEL={model}: pro, elite or mke, with BOARD=smk37")
     MODEL = model
-    if native_compact_synthone(BOARD, MODEL, fm1pkg_make.FDATA_SIZE, S1C_OVERRIDE):
+    if native_compact_synthone(BOARD, MODEL, S1C_OVERRIDE):
         enable_compact_synthone()
     fm1pkg_make.set_board(BOARD)
     APP_SLOT = fm1pkg_make.APP_SLOT
@@ -1135,6 +1137,8 @@ def main():
               f"{FITTAB_HI - FITTAB_LO - used} B spare")
         (OUT / "fittab.img").write_bytes(fittab)
     fdata = fdata_image()
+    if fdata is None:
+        (OUT / "fdata.img").unlink(missing_ok=True)
     if fdata is not None:
         errors += fdata_problems(fdata)
         used = struct.unpack_from("<I", fdata, 12)[0] if fdata[:4] == b"S1PK" else len(fdata.rstrip(b"\xff"))

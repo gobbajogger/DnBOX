@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -18,6 +19,7 @@ import fm1pkg_make as pm
 
 
 class FactoryData(unittest.TestCase):
+    legacy_size = 0xF000
     @classmethod
     def setUpClass(cls):
         cls.temp = tempfile.TemporaryDirectory()
@@ -26,10 +28,11 @@ class FactoryData(unittest.TestCase):
         subprocess.run([sys.executable, str(ROOT / "tools/pack_synthone_factory.py"), str(out)],
                        check=True, stdout=subprocess.DEVNULL)
         cls.data = out.read_bytes()
-        cls.region = cls.data + b"\xff" * (pm.FDATA_SIZE - len(cls.data))
+        cls.region = cls.data + b"\xff" * (cls.legacy_size - len(cls.data))
         cls.flash = bytes([0xa5]) * 0x9d000
         cls.ota = bytes([0x3c]) * 3000
-        cls.logical = fm1_install.logical_image(pm.ufw(cls.flash, cls.ota, "SMK-37 Pro_900", fdata=cls.region))
+        with patch.object(pm, "FDATA_SIZE", cls.legacy_size):
+            cls.logical = fm1_install.logical_image(pm.ufw(cls.flash, cls.ota, "SMK-37 Pro_900", fdata=cls.region))
 
     @classmethod
     def tearDownClass(cls):
@@ -39,12 +42,12 @@ class FactoryData(unittest.TestCase):
         self.assertEqual(len(self.data), 61208)
         self.assertEqual(hashlib.sha256(self.data).hexdigest(),
                          "c6c39e8425e51ede8e46b94b7272a7c96e2987894f2e9c0b598d312c7fe04d44")
-        self.assertTrue(pm.valid_fdata(self.region))
+        self.assertTrue(pm.valid_fdata(self.region, self.legacy_size))
         for i in (0, 4, 6, 12, 16, 650, len(self.region) - 1):
             bad = bytearray(self.region)
             bad[i] ^= 1
             with self.subTest(offset=i):
-                self.assertFalse(pm.valid_fdata(bad))
+                self.assertFalse(pm.valid_fdata(bad, self.legacy_size))
 
     def test_entry_and_verified_readback(self):
         self.assertIsNone(fm1_install.package_damage(self.logical))
@@ -81,11 +84,11 @@ class FactoryData(unittest.TestCase):
             fm1_install.fdata_readback(bad, self.region)
 
     def test_native_stock_defaults_to_compact_without_changing_host_default(self):
-        self.assertTrue(build.native_compact_synthone("smk37", "elite", 0xf000, None))
-        self.assertTrue(build.native_compact_synthone("smk37", "pro", 0xf000, None))
-        self.assertFalse(build.native_compact_synthone("smk37", "mke", 0xf000, None))
-        self.assertFalse(build.native_compact_synthone("fm1", "pro", 0xf000, None))
-        self.assertFalse(build.native_compact_synthone("smk37", "pro", 0xf000, "0"))
+        self.assertTrue(build.native_compact_synthone("smk37", "elite", None))
+        self.assertTrue(build.native_compact_synthone("smk37", "pro", None))
+        self.assertFalse(build.native_compact_synthone("smk37", "mke", None))
+        self.assertFalse(build.native_compact_synthone("fm1", "pro", None))
+        self.assertFalse(build.native_compact_synthone("smk37", "pro", "0"))
         env = dict(os.environ)
         env.pop("X0X_S1C", None)
         self.assertEqual(subprocess.check_output([sys.executable, "-c",
