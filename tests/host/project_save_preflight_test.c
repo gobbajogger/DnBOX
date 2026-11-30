@@ -8,6 +8,7 @@ seq_t seq;
 static uint8_t flash_obj[OBJ_NOBJ][PLAT_STORE_MAX];
 static uint32_t flash_len[OBJ_NOBJ], writes;
 static project_t saved_project;
+static int arp_pending;
 
 int plat_store_save(uint32_t obj, const void *src, uint32_t len)
 {
@@ -35,6 +36,7 @@ int engine_nvoices(int t) { (void)t; return 0; }
 int engine_bass_sound_bank(const sound_t *s, int voice) { (void)s; (void)voice; return 0; }
 int engine_bass_sound_validate(const sound_t *s) { (void)s; return 0; }
 int engine_bass_preset_pending(int voice) { (void)voice; return 0; }
+int engine_arp_pending(void) { return arp_pending; }
 /* 0.0.25 stream 14: pattern preset bounds and note-lock records */
 unsigned original_sound_factories(unsigned kind) { return kind ? 30u : 81u; }
 int engine_bass_note_validate(const lane_t *lane) { (void)lane; return 0; }
@@ -150,6 +152,12 @@ int main(void)
     proj.pat[0].bass[0].step[0].note = 48;
     seq.bpm = 125.0f;
     seq.accent_q7 = 88;
+    arp_pending = 1;
+    if (project_save() != -8 || writes) {
+        puts("save accepted an uncommitted arpeggiator edit");
+        return 1;
+    }
+    arp_pending = 0;
     if (project_save() || !writes) {
         puts("initial project save failed");
         return 1;
