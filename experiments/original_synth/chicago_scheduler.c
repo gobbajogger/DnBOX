@@ -129,6 +129,9 @@ int original_chicago_scheduler_quiet(original_chicago_scheduler *s,chicago_arp_c
  }
  return 1;
 }
+#if DNBOX_DIAG_CHICAGO_SCHED_SRAM
+__attribute__((section(".text.chicago_schedule_sram.skip"),noinline))
+#endif
 uint32_t original_chicago_scheduler_skip(original_chicago_scheduler *s,chicago_arp_clock *c1,uint32_t frames){
  original_chicago_allocator *a=s->allocator;chicago_arp_clock *c2=s->clock;
  if(!frames||a->mg1_key_reset||a->mg2_key_reset)return 0;

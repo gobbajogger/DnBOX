@@ -1,0 +1,4240 @@
+{
+  "created_utc": "2026-11-30T10:50:10.124627+00:00",
+  "counts": {
+    "ok": 496,
+    "FAIL": 63,
+    "not-run": 2
+  },
+  "failure_categories": {
+    "environment-sanitizer": 21,
+    "baseline-reproduced": 29,
+    "historical-input": 6,
+    "environment-dependency": 6,
+    "baseline-host-timing": 1
+  },
+  "tests": [
+    {
+      "id": "0001",
+      "name": "composed-features",
+      "result": "ok",
+      "line": "ok   composed-features",
+      "time": "32 s composed-features"
+    },
+    {
+      "id": "0002",
+      "name": "juno6-runtime",
+      "result": "ok",
+      "line": "ok   juno6-runtime",
+      "time": "16 s juno6-runtime"
+    },
+    {
+      "id": "0003",
+      "name": "superj6-controls",
+      "result": "ok",
+      "line": "ok   superj6-controls",
+      "time": "36 s superj6-controls"
+    },
+    {
+      "id": "0004",
+      "name": "synthone-init-audio",
+      "result": "ok",
+      "line": "ok   synthone-init-audio",
+      "time": "15 s synthone-init-audio"
+    },
+    {
+      "id": "0005",
+      "name": "juno6-slot",
+      "result": "ok",
+      "line": "ok   juno6-slot",
+      "time": "1 s juno6-slot"
+    },
+    {
+      "id": "0006",
+      "name": "legacy-slot2-map",
+      "result": "ok",
+      "line": "ok   legacy-slot2-map",
+      "time": "1 s legacy-slot2-map"
+    },
+    {
+      "id": "0007",
+      "name": "juno6-dsp",
+      "result": "ok",
+      "line": "ok   juno6-dsp",
+      "time": "1 s juno6-dsp"
+    },
+    {
+      "id": "0008",
+      "name": "juno6-factory",
+      "result": "ok",
+      "line": "ok   juno6-factory",
+      "time": "1 s juno6-factory"
+    },
+    {
+      "id": "0009",
+      "name": "superj6-factory-load",
+      "result": "ok",
+      "line": "ok   superj6-factory-load",
+      "time": "37 s superj6-factory-load"
+    },
+    {
+      "id": "0010",
+      "name": "usb-retry",
+      "result": "ok",
+      "line": "ok   usb-retry",
+      "time": "0 s usb-retry"
+    },
+    {
+      "id": "0011",
+      "name": "drum909-tanh-pair",
+      "result": "ok",
+      "line": "ok   drum909-tanh-pair",
+      "time": "116 s drum909-tanh-pair"
+    },
+    {
+      "id": "0012",
+      "name": "composed-smc-panic",
+      "result": "ok",
+      "line": "ok   composed-smc-panic",
+      "time": "51 s composed-smc-panic"
+    },
+    {
+      "id": "0013",
+      "name": "composed-panic-cutover",
+      "result": "ok",
+      "line": "ok   composed-panic-cutover",
+      "time": "43 s composed-panic-cutover"
+    },
+    {
+      "id": "0014",
+      "name": "panic-clear",
+      "result": "FAIL",
+      "line": "FAIL panic-clear (see build/host/panic-clear.log)",
+      "time": "102 s panic-clear",
+      "log": "failures/panic-clear.log",
+      "supplemental_logs": [],
+      "category": "environment-sanitizer",
+      "reason": "LeakSanitizer aborts under ptrace at process shutdown; this default test remains failed. ASan/UBSan diagnostics with leak detection disabled are recorded separately where performed."
+    },
+    {
+      "id": "0015",
+      "name": "composed-ui-identity",
+      "result": "ok",
+      "line": "ok   composed-ui-identity",
+      "time": "41 s composed-ui-identity"
+    },
+    {
+      "id": "0016",
+      "name": "synthone-slot",
+      "result": "ok",
+      "line": "ok   synthone-slot",
+      "time": "49 s synthone-slot"
+    },
+    {
+      "id": "0017",
+      "name": "s1c-slot",
+      "result": "ok",
+      "line": "ok   s1c-slot",
+      "time": "56 s s1c-slot"
+    },
+    {
+      "id": "0018",
+      "name": "s1c-programs",
+      "result": "ok",
+      "line": "ok   s1c-programs",
+      "time": "79 s s1c-programs"
+    },
+    {
+      "id": "0019",
+      "name": "s1c-delay-wrap",
+      "result": "ok",
+      "line": "ok   s1c-delay-wrap",
+      "time": "3 s s1c-delay-wrap"
+    },
+    {
+      "id": "0020",
+      "name": "s1c-delay-live",
+      "result": "ok",
+      "line": "ok   s1c-delay-live",
+      "time": "3 s s1c-delay-live"
+    },
+    {
+      "id": "0021",
+      "name": "s1c-silent-advance",
+      "result": "ok",
+      "line": "ok   s1c-silent-advance",
+      "time": "11 s s1c-silent-advance"
+    },
+    {
+      "id": "0022",
+      "name": "s1c-idle-matrix",
+      "result": "ok",
+      "line": "ok   s1c-idle-matrix",
+      "time": "33 s s1c-idle-matrix"
+    },
+    {
+      "id": "0023",
+      "name": "s1c-idle-engine",
+      "result": "ok",
+      "line": "ok   s1c-idle-engine",
+      "time": "116 s s1c-idle-engine"
+    },
+    {
+      "id": "0024",
+      "name": "s1c-fx-controls",
+      "result": "ok",
+      "line": "ok   s1c-fx-controls",
+      "time": "26 s s1c-fx-controls"
+    },
+    {
+      "id": "0025",
+      "name": "synth-arp-hooks",
+      "result": "ok",
+      "line": "ok   synth-arp-hooks",
+      "time": "75 s synth-arp-hooks"
+    },
+    {
+      "id": "0026",
+      "name": "synthone-envelope-dnbx",
+      "result": "ok",
+      "line": "ok   synthone-envelope-dnbx",
+      "time": "2 s synthone-envelope-dnbx"
+    },
+    {
+      "id": "0027",
+      "name": "juno-slot-integration",
+      "result": "ok",
+      "line": "ok   juno-slot-integration",
+      "time": "47 s juno-slot-integration"
+    },
+    {
+      "id": "0028",
+      "name": "poly-chord-integration",
+      "result": "ok",
+      "line": "ok   poly-chord-integration",
+      "time": "48 s poly-chord-integration"
+    },
+    {
+      "id": "0029",
+      "name": "project-rates-companion",
+      "result": "FAIL",
+      "line": "FAIL project-rates-companion (see build/host/project-rates-companion.log)",
+      "time": "52 s project-rates-companion",
+      "log": "failures/project-rates-companion.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Eight web format assertions disagree with the baseline format/adoption rules; all 18 generated firmware transfer cases passed.",
+      "baseline_log": "baseline/project-rates-companion-web.log"
+    },
+    {
+      "id": "0030",
+      "name": "composed-midi-epoch",
+      "result": "FAIL",
+      "line": "FAIL composed-midi-epoch (see build/host/composed-midi-epoch.log)",
+      "time": "10 s composed-midi-epoch",
+      "log": "failures/composed-midi-epoch.log",
+      "supplemental_logs": [
+        "supplemental/host/composed-midi-epoch/native-raw/asan-ubsan.run.log",
+        "supplemental/host/composed-midi-epoch/native-scheduled/asan-ubsan.run.log",
+        "supplemental/host/composed-midi-epoch/host/asan-ubsan.run.log",
+        "supplemental/host/composed-midi-epoch/loader/asan-ubsan.run.log"
+      ],
+      "category": "environment-sanitizer",
+      "reason": "LeakSanitizer aborts under ptrace at process shutdown; this default test remains failed. ASan/UBSan diagnostics with leak detection disabled are recorded separately where performed."
+    },
+    {
+      "id": "0031",
+      "name": "break-retrigger-lut",
+      "result": "ok",
+      "line": "ok   break-retrigger-lut",
+      "time": "0 s break-retrigger-lut"
+    },
+    {
+      "id": "0032",
+      "name": "break-retrigger-law",
+      "result": "ok",
+      "line": "ok   break-retrigger-law",
+      "time": "1 s break-retrigger-law"
+    },
+    {
+      "id": "0033",
+      "name": "dsp-host-linkage",
+      "result": "ok",
+      "line": "ok   dsp-host-linkage",
+      "time": "1 s dsp-host-linkage"
+    },
+    {
+      "id": "0034",
+      "name": "fastmath",
+      "result": "ok",
+      "line": "ok   fastmath",
+      "time": "0 s fastmath"
+    },
+    {
+      "id": "0035",
+      "name": "fastmath-ubsan",
+      "result": "ok",
+      "line": "ok   fastmath-ubsan",
+      "time": "1 s fastmath-ubsan"
+    },
+    {
+      "id": "0036",
+      "name": "home-tie-semantics",
+      "result": "ok",
+      "line": "ok   home-tie-semantics",
+      "time": "5 s home-tie-semantics"
+    },
+    {
+      "id": "0037",
+      "name": "sequencer",
+      "result": "ok",
+      "line": "ok   sequencer",
+      "time": "5 s sequencer"
+    },
+    {
+      "id": "0038",
+      "name": "seq-chain-atomic",
+      "result": "ok",
+      "line": "ok   seq-chain-atomic",
+      "time": "1 s seq-chain-atomic"
+    },
+    {
+      "id": "0039",
+      "name": "chain-longest-playing",
+      "result": "ok",
+      "line": "ok   chain-longest-playing",
+      "time": "2 s chain-longest-playing"
+    },
+    {
+      "id": "0040",
+      "name": "bass-prob-midi",
+      "result": "ok",
+      "line": "ok   bass-prob-midi",
+      "time": "2 s bass-prob-midi"
+    },
+    {
+      "id": "0041",
+      "name": "bass-303-adapt",
+      "result": "ok",
+      "line": "ok   bass-303-adapt",
+      "time": "0 s bass-303-adapt"
+    },
+    {
+      "id": "0042",
+      "name": "seq-tb3po-bars",
+      "result": "ok",
+      "line": "ok   seq-tb3po-bars",
+      "time": "2 s seq-tb3po-bars"
+    },
+    {
+      "id": "0043",
+      "name": "seq-random-swing",
+      "result": "ok",
+      "line": "ok   seq-random-swing",
+      "time": "1 s seq-random-swing"
+    },
+    {
+      "id": "0044",
+      "name": "seq-random-clock-handoff",
+      "result": "ok",
+      "line": "ok   seq-random-clock-handoff",
+      "time": "1 s seq-random-clock-handoff"
+    },
+    {
+      "id": "0045",
+      "name": "seq-eighth-quarter",
+      "result": "ok",
+      "line": "ok   seq-eighth-quarter",
+      "time": "2 s seq-eighth-quarter"
+    },
+    {
+      "id": "0046",
+      "name": "held-chords",
+      "result": "ok",
+      "line": "ok   held-chords",
+      "time": "3 s held-chords"
+    },
+    {
+      "id": "0047",
+      "name": "held-chord-integration",
+      "result": "ok",
+      "line": "ok   held-chord-integration",
+      "time": "35 s held-chord-integration"
+    },
+    {
+      "id": "0048",
+      "name": "queued-mutes",
+      "result": "ok",
+      "line": "ok   queued-mutes",
+      "time": "2 s queued-mutes"
+    },
+    {
+      "id": "0049",
+      "name": "break-rate",
+      "result": "ok",
+      "line": "ok   break-rate",
+      "time": "2 s break-rate"
+    },
+    {
+      "id": "0050",
+      "name": "seq-long-notes",
+      "result": "ok",
+      "line": "ok   seq-long-notes",
+      "time": "1 s seq-long-notes"
+    },
+    {
+      "id": "0051",
+      "name": "seq-pingpong-resize",
+      "result": "ok",
+      "line": "ok   seq-pingpong-resize",
+      "time": "0 s seq-pingpong-resize"
+    },
+    {
+      "id": "0052",
+      "name": "clk-lock",
+      "result": "ok",
+      "line": "ok   clk-lock",
+      "time": "2 s clk-lock"
+    },
+    {
+      "id": "0053",
+      "name": "seq-random-tie-preview",
+      "result": "ok",
+      "line": "ok   seq-random-tie-preview",
+      "time": "2 s seq-random-tie-preview"
+    },
+    {
+      "id": "0054",
+      "name": "encoder",
+      "result": "ok",
+      "line": "ok   encoder",
+      "time": "1 s encoder"
+    },
+    {
+      "id": "0055",
+      "name": "bass-midi-pending-native",
+      "result": "ok",
+      "line": "ok   bass-midi-pending-native",
+      "time": "0 s bass-midi-pending-native"
+    },
+    {
+      "id": "0056",
+      "name": "usb-product-names",
+      "result": "ok",
+      "line": "ok   usb-product-names",
+      "time": "2 s usb-product-names"
+    },
+    {
+      "id": "0057",
+      "name": "nightly-version",
+      "result": "ok",
+      "line": "ok   nightly-version",
+      "time": "0 s nightly-version"
+    },
+    {
+      "id": "0058",
+      "name": "nightly-package",
+      "result": "ok",
+      "line": "ok   nightly-package",
+      "time": "236 s nightly-package"
+    },
+    {
+      "id": "0059",
+      "name": "uac",
+      "result": "ok",
+      "line": "ok   uac",
+      "time": "1 s uac"
+    },
+    {
+      "id": "0060",
+      "name": "uac-out",
+      "result": "ok",
+      "line": "ok   uac-out",
+      "time": "0 s uac-out"
+    },
+    {
+      "id": "0061",
+      "name": "uac-out-irq",
+      "result": "ok",
+      "line": "ok   uac-out-irq",
+      "time": "1 s uac-out-irq"
+    },
+    {
+      "id": "0062",
+      "name": "usb-audio-descriptors",
+      "result": "ok",
+      "line": "ok   usb-audio-descriptors",
+      "time": "1 s usb-audio-descriptors"
+    },
+    {
+      "id": "0063",
+      "name": "trs",
+      "result": "ok",
+      "line": "ok   trs",
+      "time": "0 s trs"
+    },
+    {
+      "id": "0064",
+      "name": "undo",
+      "result": "ok",
+      "line": "ok   undo",
+      "time": "0 s undo"
+    },
+    {
+      "id": "0065",
+      "name": "undo-capacity",
+      "result": "ok",
+      "line": "ok   undo-capacity",
+      "time": "1 s undo-capacity"
+    },
+    {
+      "id": "0066",
+      "name": "lz",
+      "result": "ok",
+      "line": "ok   lz",
+      "time": "1 s lz"
+    },
+    {
+      "id": "0067",
+      "name": "motion",
+      "result": "ok",
+      "line": "ok   motion",
+      "time": "0 s motion"
+    },
+    {
+      "id": "0068",
+      "name": "motion-pattern-handoff",
+      "result": "ok",
+      "line": "ok   motion-pattern-handoff",
+      "time": "1 s motion-pattern-handoff"
+    },
+    {
+      "id": "0069",
+      "name": "host-build",
+      "result": "ok",
+      "line": "ok   host-build",
+      "time": "49 s host-build"
+    },
+    {
+      "id": "0070",
+      "name": "original-release-integration",
+      "result": "FAIL",
+      "line": "FAIL original-release-integration (see build/host/original-release-integration.log)",
+      "time": "60 s original-release-integration",
+      "log": "failures/original-release-integration.log",
+      "supplemental_logs": [
+        "supplemental/ui-theme/original-integration/normal.log"
+      ],
+      "category": "baseline-reproduced",
+      "reason": "Stop assertion expects physical owners to be cleared; baseline retains non-sequence owners (line 283).",
+      "baseline_log": "baseline/original-release-integration-normal.log"
+    },
+    {
+      "id": "0071",
+      "name": "chicago-fx2-inserts",
+      "result": "FAIL",
+      "line": "FAIL chicago-fx2-inserts (see build/host/chicago-fx2-inserts.log)",
+      "time": "40 s chicago-fx2-inserts",
+      "log": "failures/chicago-fx2-inserts.log",
+      "supplemental_logs": [],
+      "category": "environment-sanitizer",
+      "reason": "LeakSanitizer aborts under ptrace at process shutdown; this default test remains failed. ASan/UBSan diagnostics with leak detection disabled are recorded separately where performed."
+    },
+    {
+      "id": "0072",
+      "name": "original-sound-cell",
+      "result": "FAIL",
+      "line": "FAIL original-sound-cell (see build/host/original-sound-cell.log)",
+      "time": "5 s original-sound-cell",
+      "log": "failures/original-sound-cell.log",
+      "supplemental_logs": [],
+      "category": "environment-sanitizer",
+      "reason": "LeakSanitizer aborts under ptrace at process shutdown; this default test remains failed. ASan/UBSan diagnostics with leak detection disabled are recorded separately where performed."
+    },
+    {
+      "id": "0073",
+      "name": "original-release-ui",
+      "result": "FAIL",
+      "line": "FAIL original-release-ui (see build/host/original-release-ui.log)",
+      "time": "172 s original-release-ui",
+      "log": "failures/original-release-ui.log",
+      "supplemental_logs": [
+        "supplemental/ui-theme/original-ui/sanitized.log"
+      ],
+      "category": "environment-sanitizer",
+      "reason": "LeakSanitizer aborts under ptrace at process shutdown; this default test remains failed. ASan/UBSan diagnostics with leak detection disabled are recorded separately where performed."
+    },
+    {
+      "id": "0074",
+      "name": "original-build",
+      "result": "FAIL",
+      "line": "FAIL original-build (see build/host/original-build.log)",
+      "time": "1 s original-build",
+      "log": "failures/original-build.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Three assertions expect older Chicago and -Os compiler flags; baseline build.py emits different shipping flags.",
+      "baseline_log": "baseline/original-build.log"
+    },
+    {
+      "id": "0075",
+      "name": "engine-memory-report",
+      "result": "ok",
+      "line": "ok   engine-memory-report",
+      "time": "0 s engine-memory-report"
+    },
+    {
+      "id": "0076",
+      "name": "flashmap-fdata",
+      "result": "ok",
+      "line": "ok   flashmap-fdata",
+      "time": "1 s flashmap-fdata"
+    },
+    {
+      "id": "0077",
+      "name": "load-guard-diagnostic",
+      "result": "ok",
+      "line": "ok   load-guard-diagnostic",
+      "time": "0 s load-guard-diagnostic"
+    },
+    {
+      "id": "0078",
+      "name": "state-trace-diagnostic",
+      "result": "FAIL",
+      "line": "FAIL state-trace-diagnostic (see build/host/state-trace-diagnostic.log)",
+      "time": "1 s state-trace-diagnostic",
+      "log": "failures/state-trace-diagnostic.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "The source extractor includes unrelated render helpers in its isolated fixture; first undefined symbol is FM1_DELAY_CODE.",
+      "baseline_log": "baseline/state-trace-diagnostic.log"
+    },
+    {
+      "id": "0079",
+      "name": "play-question",
+      "result": "ok",
+      "line": "ok   play-question",
+      "time": "0 s play-question"
+    },
+    {
+      "id": "0080",
+      "name": "play-question-ui",
+      "result": "ok",
+      "line": "ok   play-question-ui",
+      "time": "49 s play-question-ui"
+    },
+    {
+      "id": "0081",
+      "name": "engine-public-header",
+      "result": "ok",
+      "line": "ok   engine-public-header",
+      "time": "0 s engine-public-header"
+    },
+    {
+      "id": "0082",
+      "name": "sound-reset",
+      "result": "FAIL",
+      "line": "FAIL sound-reset (see build/host/sound-reset.log)",
+      "time": "3 s sound-reset",
+      "log": "failures/sound-reset.log",
+      "supplemental_logs": [],
+      "category": "environment-sanitizer",
+      "reason": "LeakSanitizer aborts under ptrace at process shutdown; this default test remains failed. ASan/UBSan diagnostics with leak detection disabled are recorded separately where performed."
+    },
+    {
+      "id": "0083",
+      "name": "held-step-release",
+      "result": "ok",
+      "line": "ok   held-step-release",
+      "time": "62 s held-step-release"
+    },
+    {
+      "id": "0084",
+      "name": "lz-max-match",
+      "result": "ok",
+      "line": "ok   lz-max-match",
+      "time": "1 s lz-max-match"
+    },
+    {
+      "id": "0085",
+      "name": "panic-chord",
+      "result": "ok",
+      "line": "ok   panic-chord",
+      "time": "0 s panic-chord"
+    },
+    {
+      "id": "0086",
+      "name": "panic-notes",
+      "result": "FAIL",
+      "line": "FAIL panic-notes (see build/host/panic-notes.log)",
+      "time": "3 s panic-notes",
+      "log": "failures/panic-notes.log",
+      "supplemental_logs": [],
+      "category": "environment-sanitizer",
+      "reason": "LeakSanitizer aborts under ptrace at process shutdown; this default test remains failed. ASan/UBSan diagnostics with leak detection disabled are recorded separately where performed."
+    },
+    {
+      "id": "0087",
+      "name": "drum-fill",
+      "result": "FAIL",
+      "line": "FAIL drum-fill (see build/host/drum-fill.log)",
+      "time": "3 s drum-fill",
+      "log": "failures/drum-fill.log",
+      "supplemental_logs": [],
+      "category": "environment-sanitizer",
+      "reason": "LeakSanitizer aborts under ptrace at process shutdown; this default test remains failed. ASan/UBSan diagnostics with leak detection disabled are recorded separately where performed."
+    },
+    {
+      "id": "0088",
+      "name": "cq-reclaim",
+      "result": "FAIL",
+      "line": "FAIL cq-reclaim (see build/host/cq-reclaim.log)",
+      "time": "107 s cq-reclaim",
+      "log": "failures/cq-reclaim.log",
+      "supplemental_logs": [],
+      "category": "environment-sanitizer",
+      "reason": "LeakSanitizer aborts under ptrace at process shutdown; this default test remains failed. ASan/UBSan diagnostics with leak detection disabled are recorded separately where performed."
+    },
+    {
+      "id": "0089",
+      "name": "cq-shift-preempt",
+      "result": "ok",
+      "line": "ok   cq-shift-preempt",
+      "time": "1 s cq-shift-preempt"
+    },
+    {
+      "id": "0090",
+      "name": "panic-order",
+      "result": "ok",
+      "line": "ok   panic-order",
+      "time": "45 s panic-order"
+    },
+    {
+      "id": "0091",
+      "name": "panic-mutants",
+      "result": "ok",
+      "line": "ok   panic-mutants",
+      "time": "2 s panic-mutants"
+    },
+    {
+      "id": "0092",
+      "name": "panic-mutants-runner",
+      "result": "ok",
+      "line": "ok   panic-mutants-runner",
+      "time": "6 s panic-mutants-runner"
+    },
+    {
+      "id": "0093",
+      "name": "live-key-epoch",
+      "result": "ok",
+      "line": "ok   live-key-epoch",
+      "time": "0 s live-key-epoch"
+    },
+    {
+      "id": "0094",
+      "name": "midi-epoch-step",
+      "result": "ok",
+      "line": "ok   midi-epoch-step",
+      "time": "0 s midi-epoch-step"
+    },
+    {
+      "id": "0095",
+      "name": "roadmap-generation",
+      "result": "ok",
+      "line": "ok   roadmap-generation",
+      "time": "2 s roadmap-generation"
+    },
+    {
+      "id": "0096",
+      "name": "roadmap-current",
+      "result": "ok",
+      "line": "ok   roadmap-current",
+      "time": "0 s roadmap-current"
+    },
+    {
+      "id": "0097",
+      "name": "optimization-equivalence",
+      "result": "FAIL",
+      "line": "FAIL optimization-equivalence (see build/host/optimization-equivalence.log)",
+      "time": "6 s optimization-equivalence",
+      "log": "failures/optimization-equivalence.log",
+      "supplemental_logs": [],
+      "category": "environment-sanitizer",
+      "reason": "LeakSanitizer aborts under ptrace at process shutdown; this default test remains failed. ASan/UBSan diagnostics with leak detection disabled are recorded separately where performed."
+    },
+    {
+      "id": "0098",
+      "name": "sdk-pin",
+      "result": "ok",
+      "line": "ok   sdk-pin",
+      "time": "1 s sdk-pin"
+    },
+    {
+      "id": "0099",
+      "name": "native-nightly-probe",
+      "result": "ok",
+      "line": "ok   native-nightly-probe",
+      "time": "2 s native-nightly-probe"
+    },
+    {
+      "id": "0100",
+      "name": "freeplay-rate-pads",
+      "result": "ok",
+      "line": "ok   freeplay-rate-pads",
+      "time": "1 s freeplay-rate-pads"
+    },
+    {
+      "id": "0101",
+      "name": "freeplay-live-keys",
+      "result": "ok",
+      "line": "ok   freeplay-live-keys",
+      "time": "42 s freeplay-live-keys"
+    },
+    {
+      "id": "0102",
+      "name": "synth-bus-mute",
+      "result": "ok",
+      "line": "ok   synth-bus-mute",
+      "time": "48 s synth-bus-mute"
+    },
+    {
+      "id": "0103",
+      "name": "storage-warning",
+      "result": "FAIL",
+      "line": "FAIL storage-warning (see build/host/storage-warning.log)",
+      "time": "40 s storage-warning",
+      "log": "failures/storage-warning.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Reset returns busy while boot parameter work remains queued; fixture expects ui_project_reset()==0.",
+      "baseline_log": "baseline/storage-warning.log"
+    },
+    {
+      "id": "0104",
+      "name": "freeplay-latency",
+      "result": "ok",
+      "line": "ok   freeplay-latency",
+      "time": "45 s freeplay-latency"
+    },
+    {
+      "id": "0105",
+      "name": "lcd-bounded-tiles",
+      "result": "ok",
+      "line": "ok   lcd-bounded-tiles",
+      "time": "1 s lcd-bounded-tiles"
+    },
+    {
+      "id": "0106",
+      "name": "pads-in-settings",
+      "result": "ok",
+      "line": "ok   pads-in-settings",
+      "time": "81 s pads-in-settings"
+    },
+    {
+      "id": "0107",
+      "name": "boot-screen",
+      "result": "ok",
+      "line": "ok   boot-screen",
+      "time": "1 s boot-screen"
+    },
+    {
+      "id": "0108",
+      "name": "ui-theme",
+      "result": "FAIL",
+      "line": "FAIL ui-theme (see build/host/ui-theme.log)",
+      "time": "164 s ui-theme",
+      "log": "failures/ui-theme.log",
+      "supplemental_logs": [
+        "supplemental/ui-theme/theme/sanitized.log"
+      ],
+      "category": "environment-sanitizer",
+      "reason": "LeakSanitizer aborts under ptrace at process shutdown; this default test remains failed. ASan/UBSan diagnostics with leak detection disabled are recorded separately where performed."
+    },
+    {
+      "id": "0109",
+      "name": "project-protocol",
+      "result": "ok",
+      "line": "ok   project-protocol",
+      "time": "2 s project-protocol"
+    },
+    {
+      "id": "0110",
+      "name": "project-save-preflight",
+      "result": "ok",
+      "line": "ok   project-save-preflight",
+      "time": "1 s project-save-preflight"
+    },
+    {
+      "id": "0111",
+      "name": "editor-ota-dispatch",
+      "result": "ok",
+      "line": "ok   editor-ota-dispatch",
+      "time": "2 s editor-ota-dispatch"
+    },
+    {
+      "id": "0112",
+      "name": "editor-read-area",
+      "result": "ok",
+      "line": "ok   editor-read-area",
+      "time": "0 s editor-read-area"
+    },
+    {
+      "id": "0113",
+      "name": "sample-header-alignment",
+      "result": "ok",
+      "line": "ok   sample-header-alignment",
+      "time": "0 s sample-header-alignment"
+    },
+    {
+      "id": "0114",
+      "name": "editor-diagnostic-count",
+      "result": "ok",
+      "line": "ok   editor-diagnostic-count",
+      "time": "1 s editor-diagnostic-count"
+    },
+    {
+      "id": "0115",
+      "name": "storage-scratch",
+      "result": "ok",
+      "line": "ok   storage-scratch",
+      "time": "1 s storage-scratch"
+    },
+    {
+      "id": "0116",
+      "name": "project-stage",
+      "result": "ok",
+      "line": "ok   project-stage",
+      "time": "36 s project-stage"
+    },
+    {
+      "id": "0117",
+      "name": "ui-clip-channel1",
+      "result": "ok",
+      "line": "ok   ui-clip-channel1",
+      "time": "47 s ui-clip-channel1"
+    },
+    {
+      "id": "0118",
+      "name": "pattern-preset-notelock",
+      "result": "FAIL",
+      "line": "FAIL pattern-preset-notelock (see build/host/pattern-preset-notelock.log)",
+      "time": "83 s pattern-preset-notelock",
+      "log": "failures/pattern-preset-notelock.log",
+      "supplemental_logs": [],
+      "category": "environment-sanitizer",
+      "reason": "LeakSanitizer aborts under ptrace at process shutdown; this default test remains failed. ASan/UBSan diagnostics with leak detection disabled are recorded separately where performed."
+    },
+    {
+      "id": "0119",
+      "name": "project-runtime",
+      "result": "FAIL",
+      "line": "FAIL project-runtime (see build/host/project-runtime.log)",
+      "time": "33 s project-runtime",
+      "log": "failures/project-runtime.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Reset rejects queued manual note/drum work; fixture expects ui_project_reset()==0 at line 102.",
+      "baseline_log": "baseline/project-runtime.log"
+    },
+    {
+      "id": "0120",
+      "name": "save-note-quiet",
+      "result": "ok",
+      "line": "ok   save-note-quiet",
+      "time": "39 s save-note-quiet"
+    },
+    {
+      "id": "0121",
+      "name": "font-pack",
+      "result": "ok",
+      "line": "ok   font-pack",
+      "time": "23 s font-pack"
+    },
+    {
+      "id": "0122",
+      "name": "font-cap-metrics",
+      "result": "ok",
+      "line": "ok   font-cap-metrics",
+      "time": "10 s font-cap-metrics"
+    },
+    {
+      "id": "0123",
+      "name": "smc-protocol",
+      "result": "ok",
+      "line": "ok   smc-protocol",
+      "time": "0 s smc-protocol"
+    },
+    {
+      "id": "0124",
+      "name": "smc-fader",
+      "result": "ok",
+      "line": "ok   smc-fader",
+      "time": "0 s smc-fader"
+    },
+    {
+      "id": "0125",
+      "name": "smc-buttons",
+      "result": "ok",
+      "line": "ok   smc-buttons",
+      "time": "1 s smc-buttons"
+    },
+    {
+      "id": "0126",
+      "name": "smc-select-mode",
+      "result": "ok",
+      "line": "ok   smc-select-mode",
+      "time": "42 s smc-select-mode"
+    },
+    {
+      "id": "0127",
+      "name": "smc-fx",
+      "result": "ok",
+      "line": "ok   smc-fx",
+      "time": "0 s smc-fx"
+    },
+    {
+      "id": "0128",
+      "name": "smc-mixer-edges",
+      "result": "ok",
+      "line": "ok   smc-mixer-edges",
+      "time": "0 s smc-mixer-edges"
+    },
+    {
+      "id": "0129",
+      "name": "smc-action-source",
+      "result": "ok",
+      "line": "ok   smc-action-source",
+      "time": "1 s smc-action-source"
+    },
+    {
+      "id": "0130",
+      "name": "smc-fx-caption",
+      "result": "ok",
+      "line": "ok   smc-fx-caption",
+      "time": "0 s smc-fx-caption"
+    },
+    {
+      "id": "0131",
+      "name": "smc-fx-page-port",
+      "result": "ok",
+      "line": "ok   smc-fx-page-port",
+      "time": "1 s smc-fx-page-port"
+    },
+    {
+      "id": "0132",
+      "name": "smc-fx-two-page-strip",
+      "result": "ok",
+      "line": "ok   smc-fx-two-page-strip",
+      "time": "0 s smc-fx-two-page-strip"
+    },
+    {
+      "id": "0133",
+      "name": "smc-fx-echo-page",
+      "result": "ok",
+      "line": "ok   smc-fx-echo-page",
+      "time": "0 s smc-fx-echo-page"
+    },
+    {
+      "id": "0134",
+      "name": "smc-fx-peer-view",
+      "result": "ok",
+      "line": "ok   smc-fx-peer-view",
+      "time": "0 s smc-fx-peer-view"
+    },
+    {
+      "id": "0135",
+      "name": "smc-fx-preset-preserve",
+      "result": "ok",
+      "line": "ok   smc-fx-preset-preserve",
+      "time": "2 s smc-fx-preset-preserve"
+    },
+    {
+      "id": "0136",
+      "name": "smc-queue",
+      "result": "ok",
+      "line": "ok   smc-queue",
+      "time": "1 s smc-queue"
+    },
+    {
+      "id": "0137",
+      "name": "smc-solo-overflow",
+      "result": "ok",
+      "line": "ok   smc-solo-overflow",
+      "time": "0 s smc-solo-overflow"
+    },
+    {
+      "id": "0138",
+      "name": "engine-cq-rec-overflow",
+      "result": "ok",
+      "line": "ok   engine-cq-rec-overflow",
+      "time": "0 s engine-cq-rec-overflow"
+    },
+    {
+      "id": "0139",
+      "name": "engine-cq-isr-preemption",
+      "result": "ok",
+      "line": "ok   engine-cq-isr-preemption",
+      "time": "1 s engine-cq-isr-preemption"
+    },
+    {
+      "id": "0140",
+      "name": "engine-cq-boff-overflow",
+      "result": "ok",
+      "line": "ok   engine-cq-boff-overflow",
+      "time": "0 s engine-cq-boff-overflow"
+    },
+    {
+      "id": "0141",
+      "name": "engine-cq-brk-overflow",
+      "result": "ok",
+      "line": "ok   engine-cq-brk-overflow",
+      "time": "0 s engine-cq-brk-overflow"
+    },
+    {
+      "id": "0142",
+      "name": "engine-cq-bon-overflow",
+      "result": "ok",
+      "line": "ok   engine-cq-bon-overflow",
+      "time": "1 s engine-cq-bon-overflow"
+    },
+    {
+      "id": "0143",
+      "name": "engine-cq-drum-overflow",
+      "result": "ok",
+      "line": "ok   engine-cq-drum-overflow",
+      "time": "1 s engine-cq-drum-overflow"
+    },
+    {
+      "id": "0144",
+      "name": "engine-808-scratch-alias",
+      "result": "FAIL",
+      "line": "FAIL engine-808-scratch-alias (see build/host/engine-808-scratch-alias.log)",
+      "time": "1 s engine-808-scratch-alias",
+      "log": "failures/engine-808-scratch-alias.log",
+      "supplemental_logs": [],
+      "category": "historical-input",
+      "reason": "Required historical comparison object/ref or source path is unavailable in the provided repository; no alternate baseline was substituted."
+    },
+    {
+      "id": "0145",
+      "name": "midi-mq-noteoff-overflow",
+      "result": "ok",
+      "line": "ok   midi-mq-noteoff-overflow",
+      "time": "0 s midi-mq-noteoff-overflow"
+    },
+    {
+      "id": "0146",
+      "name": "midi-mq-rt-overflow",
+      "result": "ok",
+      "line": "ok   midi-mq-rt-overflow",
+      "time": "1 s midi-mq-rt-overflow"
+    },
+    {
+      "id": "0147",
+      "name": "midi-overflow-order",
+      "result": "ok",
+      "line": "ok   midi-overflow-order",
+      "time": "0 s midi-overflow-order"
+    },
+    {
+      "id": "0148",
+      "name": "midi-out-mq-noteoff-overflow",
+      "result": "ok",
+      "line": "ok   midi-out-mq-noteoff-overflow",
+      "time": "0 s midi-out-mq-noteoff-overflow"
+    },
+    {
+      "id": "0149",
+      "name": "ble-out-noteoff-overflow",
+      "result": "ok",
+      "line": "ok   ble-out-noteoff-overflow",
+      "time": "0 s ble-out-noteoff-overflow"
+    },
+    {
+      "id": "0150",
+      "name": "ble-out-rt-overflow",
+      "result": "ok",
+      "line": "ok   ble-out-rt-overflow",
+      "time": "0 s ble-out-rt-overflow"
+    },
+    {
+      "id": "0151",
+      "name": "usb-sxq-sticky-apc",
+      "result": "ok",
+      "line": "ok   usb-sxq-sticky-apc",
+      "time": "1 s usb-sxq-sticky-apc"
+    },
+    {
+      "id": "0152",
+      "name": "usb-live-update",
+      "result": "ok",
+      "line": "ok   usb-live-update",
+      "time": "2 s usb-live-update"
+    },
+    {
+      "id": "0153",
+      "name": "live-a-mix-report",
+      "result": "ok",
+      "line": "ok   live-a-mix-report",
+      "time": "0 s live-a-mix-report"
+    },
+    {
+      "id": "0154",
+      "name": "smc-host-data7",
+      "result": "ok",
+      "line": "ok   smc-host-data7",
+      "time": "0 s smc-host-data7"
+    },
+    {
+      "id": "0155",
+      "name": "smc-host-overflow-data7",
+      "result": "ok",
+      "line": "ok   smc-host-overflow-data7",
+      "time": "0 s smc-host-overflow-data7"
+    },
+    {
+      "id": "0156",
+      "name": "smc-sender-isolation",
+      "result": "ok",
+      "line": "ok   smc-sender-isolation",
+      "time": "0 s smc-sender-isolation"
+    },
+    {
+      "id": "0157",
+      "name": "ble-ctl-fail-return",
+      "result": "ok",
+      "line": "ok   ble-ctl-fail-return",
+      "time": "0 s ble-ctl-fail-return"
+    },
+    {
+      "id": "0158",
+      "name": "smc-ble-payload",
+      "result": "ok",
+      "line": "ok   smc-ble-payload",
+      "time": "0 s smc-ble-payload"
+    },
+    {
+      "id": "0159",
+      "name": "smc-link",
+      "result": "ok",
+      "line": "ok   smc-link",
+      "time": "1 s smc-link"
+    },
+    {
+      "id": "0160",
+      "name": "smc-reconnect-epoch",
+      "result": "ok",
+      "line": "ok   smc-reconnect-epoch",
+      "time": "1 s smc-reconnect-epoch"
+    },
+    {
+      "id": "0161",
+      "name": "smc-boot-saved-roles",
+      "result": "FAIL",
+      "line": "FAIL smc-boot-saved-roles (see build/host/smc-boot-saved-roles.log)",
+      "time": "0 s smc-boot-saved-roles",
+      "log": "failures/smc-boot-saved-roles.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Source extractor expects an older load_sound call sequence and raises ValueError before compilation.",
+      "baseline_log": "baseline/smc-boot-saved-roles.log"
+    },
+    {
+      "id": "0162",
+      "name": "ble-central-first-notification",
+      "result": "ok",
+      "line": "ok   ble-central-first-notification",
+      "time": "0 s ble-central-first-notification"
+    },
+    {
+      "id": "0163",
+      "name": "ble-active-peer-contract",
+      "result": "ok",
+      "line": "ok   ble-active-peer-contract",
+      "time": "0 s ble-active-peer-contract"
+    },
+    {
+      "id": "0164",
+      "name": "ble-smc-outbound-slots",
+      "result": "ok",
+      "line": "ok   ble-smc-outbound-slots",
+      "time": "1 s ble-smc-outbound-slots"
+    },
+    {
+      "id": "0165",
+      "name": "ble-one-peer-command",
+      "result": "ok",
+      "line": "ok   ble-one-peer-command",
+      "time": "0 s ble-one-peer-command"
+    },
+    {
+      "id": "0166",
+      "name": "ble-single-peer-status",
+      "result": "ok",
+      "line": "ok   ble-single-peer-status",
+      "time": "1 s ble-single-peer-status"
+    },
+    {
+      "id": "0167",
+      "name": "ble-dual-peer",
+      "result": "ok",
+      "line": "ok   ble-dual-peer",
+      "time": "1 s ble-dual-peer"
+    },
+    {
+      "id": "0168",
+      "name": "ble-command-credit",
+      "result": "ok",
+      "line": "ok   ble-command-credit",
+      "time": "0 s ble-command-credit"
+    },
+    {
+      "id": "0169",
+      "name": "ble-controller-heap",
+      "result": "ok",
+      "line": "ok   ble-controller-heap",
+      "time": "1 s ble-controller-heap"
+    },
+    {
+      "id": "0170",
+      "name": "ble-midi-receive",
+      "result": "FAIL",
+      "line": "FAIL ble-midi-receive (see build/host/ble-midi-receive.log)",
+      "time": "2 s ble-midi-receive",
+      "log": "failures/ble-midi-receive.log",
+      "supplemental_logs": [],
+      "category": "environment-sanitizer",
+      "reason": "LeakSanitizer aborts under ptrace at process shutdown; this default test remains failed. ASan/UBSan diagnostics with leak detection disabled are recorded separately where performed."
+    },
+    {
+      "id": "0171",
+      "name": "ble-capture-replay",
+      "result": "FAIL",
+      "line": "FAIL ble-capture-replay (see build/host/ble-capture-replay.log)",
+      "time": "2 s ble-capture-replay",
+      "log": "failures/ble-capture-replay.log",
+      "supplemental_logs": [
+        "diagnostics/ble-capture-replay-default-revealed-stderr.log"
+      ],
+      "category": "environment-sanitizer",
+      "reason": "LeakSanitizer aborts under ptrace at process shutdown; this default test remains failed. ASan/UBSan diagnostics with leak detection disabled are recorded separately where performed."
+    },
+    {
+      "id": "0172",
+      "name": "ble-acl-start-flags",
+      "result": "ok",
+      "line": "ok   ble-acl-start-flags",
+      "time": "1 s ble-acl-start-flags"
+    },
+    {
+      "id": "0173",
+      "name": "ble-hci-completed",
+      "result": "ok",
+      "line": "ok   ble-hci-completed",
+      "time": "0 s ble-hci-completed"
+    },
+    {
+      "id": "0174",
+      "name": "ble-acl-zero-credit",
+      "result": "ok",
+      "line": "ok   ble-acl-zero-credit",
+      "time": "0 s ble-acl-zero-credit"
+    },
+    {
+      "id": "0175",
+      "name": "ble-zero-conn",
+      "result": "ok",
+      "line": "ok   ble-zero-conn",
+      "time": "1 s ble-zero-conn"
+    },
+    {
+      "id": "0176",
+      "name": "ble-link-epoch-reset",
+      "result": "ok",
+      "line": "ok   ble-link-epoch-reset",
+      "time": "0 s ble-link-epoch-reset"
+    },
+    {
+      "id": "0177",
+      "name": "ble-disconnect-status",
+      "result": "ok",
+      "line": "ok   ble-disconnect-status",
+      "time": "1 s ble-disconnect-status"
+    },
+    {
+      "id": "0178",
+      "name": "smc-reachability",
+      "result": "ok",
+      "line": "ok   smc-reachability",
+      "time": "32 s smc-reachability"
+    },
+    {
+      "id": "0179",
+      "name": "smc-pickup-acceptance",
+      "result": "ok",
+      "line": "ok   smc-pickup-acceptance",
+      "time": "45 s smc-pickup-acceptance"
+    },
+    {
+      "id": "0180",
+      "name": "smc-lock",
+      "result": "ok",
+      "line": "ok   smc-lock",
+      "time": "37 s smc-lock"
+    },
+    {
+      "id": "0181",
+      "name": "smc-lock-beat",
+      "result": "ok",
+      "line": "ok   smc-lock-beat",
+      "time": "38 s smc-lock-beat"
+    },
+    {
+      "id": "0182",
+      "name": "smc-multi-peer",
+      "result": "ok",
+      "line": "ok   smc-multi-peer",
+      "time": "37 s smc-multi-peer"
+    },
+    {
+      "id": "0183",
+      "name": "ui-peer-names",
+      "result": "ok",
+      "line": "ok   ui-peer-names",
+      "time": "42 s ui-peer-names"
+    },
+    {
+      "id": "0184",
+      "name": "ble-peer-name-bounds",
+      "result": "ok",
+      "line": "ok   ble-peer-name-bounds",
+      "time": "0 s ble-peer-name-bounds"
+    },
+    {
+      "id": "0185",
+      "name": "irq-state",
+      "result": "ok",
+      "line": "ok   irq-state",
+      "time": "1 s irq-state"
+    },
+    {
+      "id": "0186",
+      "name": "outer-pack",
+      "result": "ok",
+      "line": "ok   outer-pack",
+      "time": "0 s outer-pack"
+    },
+    {
+      "id": "0187",
+      "name": "usb-sysex-parser",
+      "result": "ok",
+      "line": "ok   usb-sysex-parser",
+      "time": "0 s usb-sysex-parser"
+    },
+    {
+      "id": "0188",
+      "name": "midi-ring-displace",
+      "result": "ok",
+      "line": "ok   midi-ring-displace",
+      "time": "1 s midi-ring-displace"
+    },
+    {
+      "id": "0189",
+      "name": "midi-ingress-busy",
+      "result": "ok",
+      "line": "ok   midi-ingress-busy",
+      "time": "1 s midi-ingress-busy"
+    },
+    {
+      "id": "0190",
+      "name": "midi-mq-pb-overflow",
+      "result": "ok",
+      "line": "ok   midi-mq-pb-overflow",
+      "time": "0 s midi-mq-pb-overflow"
+    },
+    {
+      "id": "0191",
+      "name": "midi-out-mq-pb-overflow",
+      "result": "ok",
+      "line": "ok   midi-out-mq-pb-overflow",
+      "time": "0 s midi-out-mq-pb-overflow"
+    },
+    {
+      "id": "0192",
+      "name": "ble-out-pb-overflow",
+      "result": "ok",
+      "line": "ok   ble-out-pb-overflow",
+      "time": "1 s ble-out-pb-overflow"
+    },
+    {
+      "id": "0193",
+      "name": "ble-device-setting-flow",
+      "result": "FAIL",
+      "line": "FAIL ble-device-setting-flow (see build/host/ble-device-setting-flow.log)",
+      "time": "1 s ble-device-setting-flow",
+      "log": "failures/ble-device-setting-flow.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Source extractor returns None for a requested project helper before compilation.",
+      "baseline_log": "baseline/ble-device-setting-flow.log"
+    },
+    {
+      "id": "0194",
+      "name": "ble-toggle-persistence-gate",
+      "result": "FAIL",
+      "line": "FAIL ble-toggle-persistence-gate (see build/host/ble-toggle-persistence-gate.log)",
+      "time": "0 s ble-toggle-persistence-gate",
+      "log": "failures/ble-toggle-persistence-gate.log",
+      "supplemental_logs": [],
+      "category": "environment-sanitizer",
+      "reason": "LeakSanitizer aborts under ptrace at process shutdown; this default test remains failed. ASan/UBSan diagnostics with leak detection disabled are recorded separately where performed."
+    },
+    {
+      "id": "0195",
+      "name": "smc-pause-loss",
+      "result": "ok",
+      "line": "ok   smc-pause-loss",
+      "time": "39 s smc-pause-loss"
+    },
+    {
+      "id": "0196",
+      "name": "smk-wheel-mode",
+      "result": "ok",
+      "line": "ok   smk-wheel-mode",
+      "time": "42 s smk-wheel-mode"
+    },
+    {
+      "id": "0197",
+      "name": "miami-table-interpolation",
+      "result": "ok",
+      "line": "ok   miami-table-interpolation",
+      "time": "2 s miami-table-interpolation"
+    },
+    {
+      "id": "0198",
+      "name": "miami-coef-cache",
+      "result": "ok",
+      "line": "ok   miami-coef-cache",
+      "time": "10 s miami-coef-cache"
+    },
+    {
+      "id": "0199",
+      "name": "drum909-tune-pitch",
+      "result": "FAIL",
+      "line": "FAIL drum909-tune-pitch (see build/host/drum909-tune-pitch.log)",
+      "time": "0 s drum909-tune-pitch",
+      "log": "failures/drum909-tune-pitch.log",
+      "supplemental_logs": [],
+      "category": "historical-input",
+      "reason": "Required historical comparison object/ref or source path is unavailable in the provided repository; no alternate baseline was substituted."
+    },
+    {
+      "id": "0200",
+      "name": "legacy-303-project",
+      "result": "ok",
+      "line": "ok   legacy-303-project",
+      "time": "32 s legacy-303-project"
+    },
+    {
+      "id": "0201",
+      "name": "corner-coverage",
+      "result": "ok",
+      "line": "ok   corner-coverage",
+      "time": "0 s corner-coverage"
+    },
+    {
+      "id": "0202",
+      "name": "part-order",
+      "result": "FAIL",
+      "line": "FAIL part-order (see build/host/part-order.log)",
+      "time": "25 s part-order",
+      "log": "failures/part-order.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Fixture calls key_event with two arguments; baseline now requires three.",
+      "baseline_log": "baseline/part-order.log"
+    },
+    {
+      "id": "0203",
+      "name": "synthone-short-label",
+      "result": "ok",
+      "line": "ok   synthone-short-label",
+      "time": "0 s synthone-short-label"
+    },
+    {
+      "id": "0204",
+      "name": "synthone-pack",
+      "result": "FAIL",
+      "line": "FAIL synthone-pack (see build/host/synthone-pack.log)",
+      "time": "9 s synthone-pack",
+      "log": "failures/synthone-pack.log",
+      "supplemental_logs": [
+        "diagnostics/synthone-pack-default-revealed-stderr.log"
+      ],
+      "category": "environment-sanitizer",
+      "reason": "LeakSanitizer aborts under ptrace at process shutdown; this default test remains failed. ASan/UBSan diagnostics with leak detection disabled are recorded separately where performed."
+    },
+    {
+      "id": "0205",
+      "name": "superj6-presets",
+      "result": "ok",
+      "line": "ok   superj6-presets",
+      "time": "0 s superj6-presets"
+    },
+    {
+      "id": "0206",
+      "name": "smc-ui",
+      "result": "ok",
+      "line": "ok   smc-ui",
+      "time": "38 s smc-ui"
+    },
+    {
+      "id": "0207",
+      "name": "drum-page-contract",
+      "result": "ok",
+      "line": "ok   drum-page-contract",
+      "time": "198 s drum-page-contract"
+    },
+    {
+      "id": "0208",
+      "name": "ui-adsr-engine-graph",
+      "result": "ok",
+      "line": "ok   ui-adsr-engine-graph",
+      "time": "37 s ui-adsr-engine-graph"
+    },
+    {
+      "id": "0209",
+      "name": "ui-drum-amp-graph",
+      "result": "ok",
+      "line": "ok   ui-drum-amp-graph",
+      "time": "122 s ui-drum-amp-graph"
+    },
+    {
+      "id": "0210",
+      "name": "ui-drum-single-lane",
+      "result": "ok",
+      "line": "ok   ui-drum-single-lane",
+      "time": "42 s ui-drum-single-lane"
+    },
+    {
+      "id": "0211",
+      "name": "ui-drum-kit-section",
+      "result": "ok",
+      "line": "ok   ui-drum-kit-section",
+      "time": "86 s ui-drum-kit-section"
+    },
+    {
+      "id": "0212",
+      "name": "smc-ui-popup",
+      "result": "ok",
+      "line": "ok   smc-ui-popup",
+      "time": "39 s smc-ui-popup"
+    },
+    {
+      "id": "0213",
+      "name": "ui-overlay-battery",
+      "result": "ok",
+      "line": "ok   ui-overlay-battery",
+      "time": "45 s ui-overlay-battery"
+    },
+    {
+      "id": "0214",
+      "name": "ui-toast-battery",
+      "result": "ok",
+      "line": "ok   ui-toast-battery",
+      "time": "39 s ui-toast-battery"
+    },
+    {
+      "id": "0215",
+      "name": "ui-midi-next-cancel",
+      "result": "ok",
+      "line": "ok   ui-midi-next-cancel",
+      "time": "39 s ui-midi-next-cancel"
+    },
+    {
+      "id": "0216",
+      "name": "ui-selected-adsr-readout",
+      "result": "FAIL",
+      "line": "FAIL ui-selected-adsr-readout (see build/host/ui-selected-adsr-readout.log)",
+      "time": "37 s ui-selected-adsr-readout",
+      "log": "failures/ui-selected-adsr-readout.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Ten Synth One RGB565 golden-frame mismatches; baseline produced exactly the same actual and expected hashes.",
+      "baseline_log": "baseline/ui-selected-adsr-readout.log"
+    },
+    {
+      "id": "0217",
+      "name": "ui-terse-action-copy",
+      "result": "ok",
+      "line": "ok   ui-terse-action-copy",
+      "time": "46 s ui-terse-action-copy"
+    },
+    {
+      "id": "0218",
+      "name": "ui-terse-action-copy-sel",
+      "result": "ok",
+      "line": "ok   ui-terse-action-copy-sel",
+      "time": "38 s ui-terse-action-copy-sel"
+    },
+    {
+      "id": "0219",
+      "name": "ui-envelope-graph",
+      "result": "FAIL",
+      "line": "FAIL ui-envelope-graph (see build/host/ui-envelope-graph.log)",
+      "time": "45 s ui-envelope-graph",
+      "log": "failures/ui-envelope-graph.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Two Synth One ADSR rows fail the fixture graph assertion; same on baseline.",
+      "baseline_log": "baseline/ui-envelope-graph.log"
+    },
+    {
+      "id": "0220",
+      "name": "ui-shared-parameter-panel",
+      "result": "ok",
+      "line": "ok   ui-shared-parameter-panel",
+      "time": "45 s ui-shared-parameter-panel"
+    },
+    {
+      "id": "0221",
+      "name": "ui-held-target-visibility",
+      "result": "ok",
+      "line": "ok   ui-held-target-visibility",
+      "time": "51 s ui-held-target-visibility"
+    },
+    {
+      "id": "0222",
+      "name": "ui-overlay-battery-registration",
+      "result": "ok",
+      "line": "ok   ui-overlay-battery-registration",
+      "time": "7 s ui-overlay-battery-registration"
+    },
+    {
+      "id": "0223",
+      "name": "smc-remainder",
+      "result": "ok",
+      "line": "ok   smc-remainder",
+      "time": "45 s smc-remainder"
+    },
+    {
+      "id": "0224",
+      "name": "smc-popup-engine",
+      "result": "ok",
+      "line": "ok   smc-popup-engine",
+      "time": "46 s smc-popup-engine"
+    },
+    {
+      "id": "0225",
+      "name": "smc-audit-core",
+      "result": "ok",
+      "line": "ok   smc-audit-core",
+      "time": "46 s smc-audit-core"
+    },
+    {
+      "id": "0226",
+      "name": "smc-audit-contract",
+      "result": "ok",
+      "line": "ok   smc-audit-contract",
+      "time": "41 s smc-audit-contract"
+    },
+    {
+      "id": "0227",
+      "name": "smc-mode-page",
+      "result": "ok",
+      "line": "ok   smc-mode-page",
+      "time": "36 s smc-mode-page"
+    },
+    {
+      "id": "0228",
+      "name": "smc-mixer-page",
+      "result": "ok",
+      "line": "ok   smc-mixer-page",
+      "time": "36 s smc-mixer-page"
+    },
+    {
+      "id": "0229",
+      "name": "ui-shared-glyph",
+      "result": "ok",
+      "line": "ok   ui-shared-glyph",
+      "time": "34 s ui-shared-glyph"
+    },
+    {
+      "id": "0230",
+      "name": "ui-drum-mix-material",
+      "result": "ok",
+      "line": "ok   ui-drum-mix-material",
+      "time": "34 s ui-drum-mix-material"
+    },
+    {
+      "id": "0231",
+      "name": "ui-waveform-truth",
+      "result": "ok",
+      "line": "ok   ui-waveform-truth",
+      "time": "0 s ui-waveform-truth"
+    },
+    {
+      "id": "0232",
+      "name": "ui-page-wrap",
+      "result": "ok",
+      "line": "ok   ui-page-wrap",
+      "time": "0 s ui-page-wrap"
+    },
+    {
+      "id": "0233",
+      "name": "chicago-adsr-graph",
+      "result": "ok",
+      "line": "ok   chicago-adsr-graph",
+      "time": "36 s chicago-adsr-graph"
+    },
+    {
+      "id": "0234",
+      "name": "ui-settings-sections",
+      "result": "ok",
+      "line": "ok   ui-settings-sections",
+      "time": "31 s ui-settings-sections"
+    },
+    {
+      "id": "0235",
+      "name": "ui-list-feedback",
+      "result": "ok",
+      "line": "ok   ui-list-feedback",
+      "time": "199 s ui-list-feedback"
+    },
+    {
+      "id": "0236",
+      "name": "ui-reverb-return",
+      "result": "ok",
+      "line": "ok   ui-reverb-return",
+      "time": "158 s ui-reverb-return"
+    },
+    {
+      "id": "0237",
+      "name": "ui-text-units",
+      "result": "ok",
+      "line": "ok   ui-text-units",
+      "time": "114 s ui-text-units"
+    },
+    {
+      "id": "0238",
+      "name": "ui-arp-seq",
+      "result": "ok",
+      "line": "ok   ui-arp-seq",
+      "time": "305 s ui-arp-seq"
+    },
+    {
+      "id": "0239",
+      "name": "ui-arp-engine",
+      "result": "ok",
+      "line": "ok   ui-arp-engine",
+      "time": "32 s ui-arp-engine"
+    },
+    {
+      "id": "0240",
+      "name": "smc-ui-bounds",
+      "result": "ok",
+      "line": "ok   smc-ui-bounds",
+      "time": "63 s smc-ui-bounds"
+    },
+    {
+      "id": "0241",
+      "name": "smc-mapping",
+      "result": "ok",
+      "line": "ok   smc-mapping",
+      "time": "0 s smc-mapping"
+    },
+    {
+      "id": "0242",
+      "name": "smc-drum-mutes",
+      "result": "ok",
+      "line": "ok   smc-drum-mutes",
+      "time": "34 s smc-drum-mutes"
+    },
+    {
+      "id": "0243",
+      "name": "smc-drum-rs",
+      "result": "ok",
+      "line": "ok   smc-drum-rs",
+      "time": "38 s smc-drum-rs"
+    },
+    {
+      "id": "0244",
+      "name": "smc-performance-abort",
+      "result": "ok",
+      "line": "ok   smc-performance-abort",
+      "time": "38 s smc-performance-abort"
+    },
+    {
+      "id": "0245",
+      "name": "smc-filter",
+      "result": "ok",
+      "line": "ok   smc-filter",
+      "time": "0 s smc-filter"
+    },
+    {
+      "id": "0246",
+      "name": "smc-feedback",
+      "result": "ok",
+      "line": "ok   smc-feedback",
+      "time": "0 s smc-feedback"
+    },
+    {
+      "id": "0247",
+      "name": "smc-record-feedback",
+      "result": "ok",
+      "line": "ok   smc-record-feedback",
+      "time": "37 s smc-record-feedback"
+    },
+    {
+      "id": "0248",
+      "name": "smc-part-select",
+      "result": "ok",
+      "line": "ok   smc-part-select",
+      "time": "0 s smc-part-select"
+    },
+    {
+      "id": "0249",
+      "name": "smc-clip-visibility",
+      "result": "ok",
+      "line": "ok   smc-clip-visibility",
+      "time": "35 s smc-clip-visibility"
+    },
+    {
+      "id": "0250",
+      "name": "drum-pan",
+      "result": "ok",
+      "line": "ok   drum-pan",
+      "time": "3 s drum-pan"
+    },
+    {
+      "id": "0251",
+      "name": "stereo",
+      "result": "ok",
+      "line": "ok   stereo",
+      "time": "1 s stereo"
+    },
+    {
+      "id": "0252",
+      "name": "master",
+      "result": "ok",
+      "line": "ok   master",
+      "time": "1 s master"
+    },
+    {
+      "id": "0253",
+      "name": "drum-kit-identity",
+      "result": "ok",
+      "line": "ok   drum-kit-identity",
+      "time": "1 s drum-kit-identity"
+    },
+    {
+      "id": "0254",
+      "name": "drum909-adpcm",
+      "result": "ok",
+      "line": "ok   drum909-adpcm",
+      "time": "6 s drum909-adpcm"
+    },
+    {
+      "id": "0255",
+      "name": "drum909",
+      "result": "not-run",
+      "line": "not-run drum909 (../schwung-9W9/src/dsp/er99_engine.c)"
+    },
+    {
+      "id": "0256",
+      "name": "drum808",
+      "result": "not-run",
+      "line": "not-run drum808 (../schwung-8W8/src/dsp/sc808_engine.cpp)"
+    },
+    {
+      "id": "0257",
+      "name": "breaks",
+      "result": "ok",
+      "line": "ok   breaks",
+      "time": "9 s breaks"
+    },
+    {
+      "id": "0258",
+      "name": "break-suite-registration",
+      "result": "ok",
+      "line": "ok   break-suite-registration",
+      "time": "0 s break-suite-registration"
+    },
+    {
+      "id": "0259",
+      "name": "adaptive-break-dsp",
+      "result": "ok",
+      "line": "ok   adaptive-break-dsp",
+      "time": "2 s adaptive-break-dsp"
+    },
+    {
+      "id": "0260",
+      "name": "adaptive-break-controls",
+      "result": "FAIL",
+      "line": "FAIL adaptive-break-controls (see build/host/adaptive-break-controls.log)",
+      "time": "35 s adaptive-break-controls",
+      "log": "failures/adaptive-break-controls.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Fixture calls key_event with two arguments; baseline now requires three.",
+      "baseline_log": "baseline/adaptive-break-controls.log"
+    },
+    {
+      "id": "0261",
+      "name": "adaptive-break-storage",
+      "result": "ok",
+      "line": "ok   adaptive-break-storage",
+      "time": "36 s adaptive-break-storage"
+    },
+    {
+      "id": "0262",
+      "name": "adaptive-break-midi-pair",
+      "result": "ok",
+      "line": "ok   adaptive-break-midi-pair",
+      "time": "0 s adaptive-break-midi-pair"
+    },
+    {
+      "id": "0263",
+      "name": "break-performance",
+      "result": "ok",
+      "line": "ok   break-performance",
+      "time": "1 s break-performance"
+    },
+    {
+      "id": "0264",
+      "name": "break-preview-snapshot",
+      "result": "ok",
+      "line": "ok   break-preview-snapshot",
+      "time": "1 s break-preview-snapshot"
+    },
+    {
+      "id": "0265",
+      "name": "break-preview-ui",
+      "result": "ok",
+      "line": "ok   break-preview-ui",
+      "time": "0 s break-preview-ui"
+    },
+    {
+      "id": "0266",
+      "name": "break-preview-visibility",
+      "result": "ok",
+      "line": "ok   break-preview-visibility",
+      "time": "40 s break-preview-visibility"
+    },
+    {
+      "id": "0267",
+      "name": "break-held-edit-journey",
+      "result": "FAIL",
+      "line": "FAIL break-held-edit-journey (see build/host/break-held-edit-journey.log)",
+      "time": "32 s break-held-edit-journey",
+      "log": "failures/break-held-edit-journey.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Fixture calls key_event with two arguments; baseline now requires three.",
+      "baseline_log": "baseline/break-held-edit-journey.log"
+    },
+    {
+      "id": "0268",
+      "name": "break-family-layout",
+      "result": "ok",
+      "line": "ok   break-family-layout",
+      "time": "48 s break-family-layout"
+    },
+    {
+      "id": "0269",
+      "name": "break-context-label",
+      "result": "ok",
+      "line": "ok   break-context-label",
+      "time": "47 s break-context-label"
+    },
+    {
+      "id": "0270",
+      "name": "break-outline-snapshot",
+      "result": "ok",
+      "line": "ok   break-outline-snapshot",
+      "time": "48 s break-outline-snapshot"
+    },
+    {
+      "id": "0271",
+      "name": "ui-chance-framebuffer",
+      "result": "ok",
+      "line": "ok   ui-chance-framebuffer",
+      "time": "43 s ui-chance-framebuffer"
+    },
+    {
+      "id": "0272",
+      "name": "break-preview-decoder",
+      "result": "ok",
+      "line": "ok   break-preview-decoder",
+      "time": "2 s break-preview-decoder"
+    },
+    {
+      "id": "0273",
+      "name": "break-preview-integration",
+      "result": "ok",
+      "line": "ok   break-preview-integration",
+      "time": "41 s break-preview-integration"
+    },
+    {
+      "id": "0274",
+      "name": "break-hit-gain",
+      "result": "ok",
+      "line": "ok   break-hit-gain",
+      "time": "1 s break-hit-gain"
+    },
+    {
+      "id": "0275",
+      "name": "break-step-velocity-engine",
+      "result": "ok",
+      "line": "ok   break-step-velocity-engine",
+      "time": "34 s break-step-velocity-engine"
+    },
+    {
+      "id": "0276",
+      "name": "engine-brk-mute",
+      "result": "FAIL",
+      "line": "FAIL engine-brk-mute (see build/host/engine-brk-mute.log)",
+      "time": "0 s engine-brk-mute",
+      "log": "failures/engine-brk-mute.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Strict production-function source extraction raises ValueError before compilation.",
+      "baseline_log": "baseline/engine-brk-mute.log"
+    },
+    {
+      "id": "0277",
+      "name": "brk-loops-seamless",
+      "result": "ok",
+      "line": "ok   brk-loops-seamless",
+      "time": "0 s brk-loops-seamless"
+    },
+    {
+      "id": "0278",
+      "name": "brk-outline",
+      "result": "ok",
+      "line": "ok   brk-outline",
+      "time": "0 s brk-outline"
+    },
+    {
+      "id": "0279",
+      "name": "brk-outline-gate",
+      "result": "ok",
+      "line": "ok   brk-outline-gate",
+      "time": "1 s brk-outline-gate"
+    },
+    {
+      "id": "0280",
+      "name": "chicago-fx-bridge",
+      "result": "ok",
+      "line": "ok   chicago-fx-bridge",
+      "time": "0 s chicago-fx-bridge"
+    },
+    {
+      "id": "0281",
+      "name": "au-compare-align",
+      "result": "ok",
+      "line": "ok   au-compare-align",
+      "time": "0 s au-compare-align"
+    },
+    {
+      "id": "0282",
+      "name": "au-compare-battery",
+      "result": "ok",
+      "line": "ok   au-compare-battery",
+      "time": "0 s au-compare-battery"
+    },
+    {
+      "id": "0283",
+      "name": "install-gate-guard",
+      "result": "ok",
+      "line": "ok   install-gate-guard",
+      "time": "7 s install-gate-guard"
+    },
+    {
+      "id": "0284",
+      "name": "queue-guard",
+      "result": "ok",
+      "line": "ok   queue-guard",
+      "time": "5 s queue-guard"
+    },
+    {
+      "id": "0285",
+      "name": "install-guards",
+      "result": "ok",
+      "line": "ok   install-guards",
+      "time": "0 s install-guards"
+    },
+    {
+      "id": "0286",
+      "name": "install-head",
+      "result": "ok",
+      "line": "ok   install-head",
+      "time": "0 s install-head"
+    },
+    {
+      "id": "0287",
+      "name": "release-tree",
+      "result": "ok",
+      "line": "ok   release-tree",
+      "time": "2 s release-tree"
+    },
+    {
+      "id": "0288",
+      "name": "prepush-trim",
+      "result": "ok",
+      "line": "ok   prepush-trim",
+      "time": "1 s prepush-trim"
+    },
+    {
+      "id": "0289",
+      "name": "prepush-allow",
+      "result": "ok",
+      "line": "ok   prepush-allow",
+      "time": "1 s prepush-allow"
+    },
+    {
+      "id": "0290",
+      "name": "gate-configs",
+      "result": "ok",
+      "line": "ok   gate-configs",
+      "time": "1 s gate-configs"
+    },
+    {
+      "id": "0291",
+      "name": "gate-trap",
+      "result": "FAIL",
+      "line": "FAIL gate-trap (see build/host/gate-trap.log)",
+      "time": "51 s gate-trap",
+      "log": "failures/gate-trap.log",
+      "supplemental_logs": [],
+      "category": "environment-dependency",
+      "reason": "Validation-input hashing cannot open an absent NumPy installation fixture (_core/tests/_locales.py); test does not reach its intended validation flow."
+    },
+    {
+      "id": "0292",
+      "name": "quickcheck-plan",
+      "result": "ok",
+      "line": "ok   quickcheck-plan",
+      "time": "8 s quickcheck-plan"
+    },
+    {
+      "id": "0293",
+      "name": "host-failure-summary",
+      "result": "ok",
+      "line": "ok   host-failure-summary",
+      "time": "0 s host-failure-summary"
+    },
+    {
+      "id": "0294",
+      "name": "ctl-compile",
+      "result": "ok",
+      "line": "ok   ctl-compile",
+      "time": "23 s ctl-compile"
+    },
+    {
+      "id": "0295",
+      "name": "host-setup",
+      "result": "ok",
+      "line": "ok   host-setup",
+      "time": "4 s host-setup"
+    },
+    {
+      "id": "0296",
+      "name": "gen-nonfont-tables",
+      "result": "ok",
+      "line": "ok   gen-nonfont-tables",
+      "time": "3 s gen-nonfont-tables"
+    },
+    {
+      "id": "0297",
+      "name": "stereo-alone-gen",
+      "result": "ok",
+      "line": "ok   stereo-alone-gen",
+      "time": "17 s stereo-alone-gen"
+    },
+    {
+      "id": "0298",
+      "name": "runner-admission",
+      "result": "ok",
+      "line": "ok   runner-admission",
+      "time": "17 s runner-admission"
+    },
+    {
+      "id": "0299",
+      "name": "update-names",
+      "result": "ok",
+      "line": "ok   update-names",
+      "time": "6 s update-names"
+    },
+    {
+      "id": "0300",
+      "name": "gate-reason",
+      "result": "ok",
+      "line": "ok   gate-reason",
+      "time": "1 s gate-reason"
+    },
+    {
+      "id": "0301",
+      "name": "validation-inputs",
+      "result": "FAIL",
+      "line": "FAIL validation-inputs (see build/host/validation-inputs.log)",
+      "time": "8 s validation-inputs",
+      "log": "failures/validation-inputs.log",
+      "supplemental_logs": [],
+      "category": "environment-dependency",
+      "reason": "Validation-input hashing cannot open an absent NumPy installation fixture (_core/tests/_locales.py); test does not reach its intended validation flow.",
+      "baseline_log": "baseline/validation-inputs.log"
+    },
+    {
+      "id": "0302",
+      "name": "stage-handoff",
+      "result": "ok",
+      "line": "ok   stage-handoff",
+      "time": "1 s stage-handoff"
+    },
+    {
+      "id": "0303",
+      "name": "dev-validate",
+      "result": "FAIL",
+      "line": "FAIL dev-validate (see build/host/dev-validate.log)",
+      "time": "17 s dev-validate",
+      "log": "failures/dev-validate.log",
+      "supplemental_logs": [],
+      "category": "environment-dependency",
+      "reason": "Validation-input hashing cannot open an absent NumPy installation fixture (_core/tests/_locales.py); test does not reach its intended validation flow."
+    },
+    {
+      "id": "0304",
+      "name": "dev-validate-composed",
+      "result": "FAIL",
+      "line": "FAIL dev-validate-composed (see build/host/dev-validate-composed.log)",
+      "time": "12 s dev-validate-composed",
+      "log": "failures/dev-validate-composed.log",
+      "supplemental_logs": [],
+      "category": "environment-dependency",
+      "reason": "Validation-input hashing cannot open an absent NumPy installation fixture (_core/tests/_locales.py); test does not reach its intended validation flow."
+    },
+    {
+      "id": "0305",
+      "name": "nightly-publish",
+      "result": "ok",
+      "line": "ok   nightly-publish",
+      "time": "3 s nightly-publish"
+    },
+    {
+      "id": "0306",
+      "name": "scheduler-capacity",
+      "result": "ok",
+      "line": "ok   scheduler-capacity",
+      "time": "2 s scheduler-capacity"
+    },
+    {
+      "id": "0307",
+      "name": "gen-cache",
+      "result": "ok",
+      "line": "ok   gen-cache",
+      "time": "2 s gen-cache"
+    },
+    {
+      "id": "0308",
+      "name": "smk-update-contract",
+      "result": "ok",
+      "line": "ok   smk-update-contract",
+      "time": "20 s smk-update-contract"
+    },
+    {
+      "id": "0309",
+      "name": "gen-order",
+      "result": "ok",
+      "line": "ok   gen-order",
+      "time": "93 s gen-order"
+    },
+    {
+      "id": "0310",
+      "name": "quickcheck-devbug",
+      "result": "ok",
+      "line": "ok   quickcheck-devbug",
+      "time": "6 s quickcheck-devbug"
+    },
+    {
+      "id": "0311",
+      "name": "status-lanes",
+      "result": "ok",
+      "line": "ok   status-lanes",
+      "time": "2 s status-lanes"
+    },
+    {
+      "id": "0312",
+      "name": "status-isolation",
+      "result": "ok",
+      "line": "ok   status-isolation",
+      "time": "2 s status-isolation"
+    },
+    {
+      "id": "0313",
+      "name": "loop-bars",
+      "result": "ok",
+      "line": "ok   loop-bars",
+      "time": "1 s loop-bars"
+    },
+    {
+      "id": "0314",
+      "name": "installer",
+      "result": "ok",
+      "line": "ok   installer",
+      "time": "6 s installer"
+    },
+    {
+      "id": "0315",
+      "name": "installer-f02-bind",
+      "result": "ok",
+      "line": "ok   installer-f02-bind",
+      "time": "0 s installer-f02-bind"
+    },
+    {
+      "id": "0316",
+      "name": "installer-f02-bind-web",
+      "result": "ok",
+      "line": "ok   installer-f02-bind-web",
+      "time": "1 s installer-f02-bind-web"
+    },
+    {
+      "id": "0317",
+      "name": "ota-request-guards-web",
+      "result": "ok",
+      "line": "ok   ota-request-guards-web",
+      "time": "0 s ota-request-guards-web"
+    },
+    {
+      "id": "0318",
+      "name": "installer-six-stage-web",
+      "result": "ok",
+      "line": "ok   installer-six-stage-web",
+      "time": "0 s installer-six-stage-web"
+    },
+    {
+      "id": "0319",
+      "name": "locked-settings",
+      "result": "ok",
+      "line": "ok   locked-settings",
+      "time": "0 s locked-settings"
+    },
+    {
+      "id": "0320",
+      "name": "xdata-region",
+      "result": "ok",
+      "line": "ok   xdata-region",
+      "time": "0 s xdata-region"
+    },
+    {
+      "id": "0321",
+      "name": "xdata-font-fallback",
+      "result": "ok",
+      "line": "ok   xdata-font-fallback",
+      "time": "0 s xdata-font-fallback"
+    },
+    {
+      "id": "0322",
+      "name": "xdata-package",
+      "result": "ok",
+      "line": "ok   xdata-package",
+      "time": "4 s xdata-package"
+    },
+    {
+      "id": "0323",
+      "name": "fittab-region",
+      "result": "ok",
+      "line": "ok   fittab-region",
+      "time": "1 s fittab-region"
+    },
+    {
+      "id": "0324",
+      "name": "fittab-package",
+      "result": "ok",
+      "line": "ok   fittab-package",
+      "time": "6 s fittab-package"
+    },
+    {
+      "id": "0325",
+      "name": "fdata-package",
+      "result": "ok",
+      "line": "ok   fdata-package",
+      "time": "4 s fdata-package"
+    },
+    {
+      "id": "0326",
+      "name": "smk-update-protection",
+      "result": "ok",
+      "line": "ok   smk-update-protection",
+      "time": "0 s smk-update-protection"
+    },
+    {
+      "id": "0327",
+      "name": "smk-vendor-update-gate",
+      "result": "ok",
+      "line": "ok   smk-vendor-update-gate",
+      "time": "2 s smk-vendor-update-gate"
+    },
+    {
+      "id": "0328",
+      "name": "smk-flash",
+      "result": "ok",
+      "line": "ok   smk-flash",
+      "time": "0 s smk-flash"
+    },
+    {
+      "id": "0329",
+      "name": "smk-storage",
+      "result": "ok",
+      "line": "ok   smk-storage",
+      "time": "1 s smk-storage"
+    },
+    {
+      "id": "0330",
+      "name": "smk-apc40-map",
+      "result": "ok",
+      "line": "ok   smk-apc40-map",
+      "time": "1 s smk-apc40-map"
+    },
+    {
+      "id": "0331",
+      "name": "smk-apc40",
+      "result": "FAIL",
+      "line": "FAIL smk-apc40 (see build/host/smk-apc40.log)",
+      "time": "0 s smk-apc40",
+      "log": "failures/smk-apc40.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Static LCD renderer assertion expects an older smk_clip_lcd565(v) statement.",
+      "baseline_log": "baseline/smk-apc40.log"
+    },
+    {
+      "id": "0332",
+      "name": "smk-clip-ble-clear",
+      "result": "ok",
+      "line": "ok   smk-clip-ble-clear",
+      "time": "1 s smk-clip-ble-clear"
+    },
+    {
+      "id": "0333",
+      "name": "smk-clip-keys",
+      "result": "ok",
+      "line": "ok   smk-clip-keys",
+      "time": "1 s smk-clip-keys"
+    },
+    {
+      "id": "0334",
+      "name": "smk-chord-recognize",
+      "result": "ok",
+      "line": "ok   smk-chord-recognize",
+      "time": "0 s smk-chord-recognize"
+    },
+    {
+      "id": "0335",
+      "name": "smk-clip-chord-display",
+      "result": "ok",
+      "line": "ok   smk-clip-chord-display",
+      "time": "1 s smk-clip-chord-display"
+    },
+    {
+      "id": "0336",
+      "name": "smk-ck-page-layout",
+      "result": "ok",
+      "line": "ok   smk-ck-page-layout",
+      "time": "0 s smk-ck-page-layout"
+    },
+    {
+      "id": "0337",
+      "name": "smk-arrows",
+      "result": "ok",
+      "line": "ok   smk-arrows",
+      "time": "0 s smk-arrows"
+    },
+    {
+      "id": "0338",
+      "name": "smk-arrows-owner",
+      "result": "ok",
+      "line": "ok   smk-arrows-owner",
+      "time": "0 s smk-arrows-owner"
+    },
+    {
+      "id": "0339",
+      "name": "apc40-tables",
+      "result": "ok",
+      "line": "ok   apc40-tables",
+      "time": "0 s apc40-tables"
+    },
+    {
+      "id": "0340",
+      "name": "smk-clip-idle",
+      "result": "FAIL",
+      "line": "FAIL smk-clip-idle (see build/host/smk-clip-idle.log)",
+      "time": "0 s smk-clip-idle",
+      "log": "failures/smk-clip-idle.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "LCD color arithmetic cases pass; static draw-statement assertion fails on baseline.",
+      "baseline_log": "baseline/smk-clip-idle.log"
+    },
+    {
+      "id": "0341",
+      "name": "smk-clip-idle-pad",
+      "result": "ok",
+      "line": "ok   smk-clip-idle-pad",
+      "time": "0 s smk-clip-idle-pad"
+    },
+    {
+      "id": "0342",
+      "name": "apc40-pad-owner",
+      "result": "ok",
+      "line": "ok   apc40-pad-owner",
+      "time": "0 s apc40-pad-owner"
+    },
+    {
+      "id": "0343",
+      "name": "ui-source-extraction",
+      "result": "FAIL",
+      "line": "FAIL ui-source-extraction (see build/host/ui-source-extraction.log)",
+      "time": "1 s ui-source-extraction",
+      "log": "failures/ui-source-extraction.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Extractor fixtures still request the two-argument key_event signature; two baseline errors.",
+      "baseline_log": "baseline/ui-source-extraction.log"
+    },
+    {
+      "id": "0344",
+      "name": "pad-placement-doc",
+      "result": "ok",
+      "line": "ok   pad-placement-doc",
+      "time": "1 s pad-placement-doc"
+    },
+    {
+      "id": "0345",
+      "name": "apc40-lcd565-csv",
+      "result": "ok",
+      "line": "ok   apc40-lcd565-csv",
+      "time": "0 s apc40-lcd565-csv"
+    },
+    {
+      "id": "0346",
+      "name": "apc-palette",
+      "result": "ok",
+      "line": "ok   apc-palette",
+      "time": "0 s apc-palette"
+    },
+    {
+      "id": "0347",
+      "name": "installer-targets",
+      "result": "ok",
+      "line": "ok   installer-targets",
+      "time": "0 s installer-targets"
+    },
+    {
+      "id": "0348",
+      "name": "diag-size",
+      "result": "ok",
+      "line": "ok   diag-size",
+      "time": "0 s diag-size"
+    },
+    {
+      "id": "0349",
+      "name": "smk-inlog",
+      "result": "ok",
+      "line": "ok   smk-inlog",
+      "time": "0 s smk-inlog"
+    },
+    {
+      "id": "0350",
+      "name": "ble-central-diag",
+      "result": "ok",
+      "line": "ok   ble-central-diag",
+      "time": "0 s ble-central-diag"
+    },
+    {
+      "id": "0351",
+      "name": "ble-role-switch",
+      "result": "FAIL",
+      "line": "FAIL ble-role-switch (see build/host/ble-role-switch.log)",
+      "time": "3 s ble-role-switch",
+      "log": "failures/ble-role-switch.log",
+      "supplemental_logs": [],
+      "category": "environment-sanitizer",
+      "reason": "LeakSanitizer aborts under ptrace at process shutdown; this default test remains failed. ASan/UBSan diagnostics with leak detection disabled are recorded separately where performed."
+    },
+    {
+      "id": "0352",
+      "name": "smk-inlog-profile",
+      "result": "ok",
+      "line": "ok   smk-inlog-profile",
+      "time": "0 s smk-inlog-profile"
+    },
+    {
+      "id": "0353",
+      "name": "inlog-tool",
+      "result": "ok",
+      "line": "ok   inlog-tool",
+      "time": "0 s inlog-tool"
+    },
+    {
+      "id": "0354",
+      "name": "smk-pad-inputs",
+      "result": "FAIL",
+      "line": "FAIL smk-pad-inputs (see build/host/smk-pad-inputs.log)",
+      "time": "0 s smk-pad-inputs",
+      "log": "failures/smk-pad-inputs.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Source extractor cannot match the baseline ed_b declaration.",
+      "baseline_log": "baseline/smk-pad-inputs.log"
+    },
+    {
+      "id": "0355",
+      "name": "smk-clip-ble-notify",
+      "result": "ok",
+      "line": "ok   smk-clip-ble-notify",
+      "time": "1 s smk-clip-ble-notify"
+    },
+    {
+      "id": "0356",
+      "name": "smk-clip-dark",
+      "result": "ok",
+      "line": "ok   smk-clip-dark",
+      "time": "1 s smk-clip-dark"
+    },
+    {
+      "id": "0357",
+      "name": "smk-clip-usb-clear",
+      "result": "ok",
+      "line": "ok   smk-clip-usb-clear",
+      "time": "1 s smk-clip-usb-clear"
+    },
+    {
+      "id": "0358",
+      "name": "smk-clip-isolation",
+      "result": "ok",
+      "line": "ok   smk-clip-isolation",
+      "time": "1 s smk-clip-isolation"
+    },
+    {
+      "id": "0359",
+      "name": "smk-clip-knob",
+      "result": "ok",
+      "line": "ok   smk-clip-knob",
+      "time": "0 s smk-clip-knob"
+    },
+    {
+      "id": "0360",
+      "name": "smk-fader-pickup",
+      "result": "ok",
+      "line": "ok   smk-fader-pickup",
+      "time": "0 s smk-fader-pickup"
+    },
+    {
+      "id": "0361",
+      "name": "smk-clip-wait",
+      "result": "ok",
+      "line": "ok   smk-clip-wait",
+      "time": "0 s smk-clip-wait"
+    },
+    {
+      "id": "0362",
+      "name": "smk-apc40-violet",
+      "result": "ok",
+      "line": "ok   smk-apc40-violet",
+      "time": "0 s smk-apc40-violet"
+    },
+    {
+      "id": "0364",
+      "name": "ble-sysex-bounds",
+      "result": "ok",
+      "line": "ok   ble-sysex-bounds",
+      "time": "0 s ble-sysex-bounds"
+    },
+    {
+      "id": "0365",
+      "name": "ble",
+      "result": "ok",
+      "line": "ok   ble",
+      "time": "1 s ble"
+    },
+    {
+      "id": "0366",
+      "name": "ble-model-identity",
+      "result": "ok",
+      "line": "ok   ble-model-identity",
+      "time": "4 s ble-model-identity"
+    },
+    {
+      "id": "0367",
+      "name": "upload-images",
+      "result": "ok",
+      "line": "ok   upload-images",
+      "time": "2 s upload-images"
+    },
+    {
+      "id": "0368",
+      "name": "default-breaks",
+      "result": "ok",
+      "line": "ok   default-breaks",
+      "time": "2 s default-breaks"
+    },
+    {
+      "id": "0369",
+      "name": "upload-tools",
+      "result": "ok",
+      "line": "ok   upload-tools",
+      "time": "1 s upload-tools"
+    },
+    {
+      "id": "0370",
+      "name": "builtin-break-output",
+      "result": "ok",
+      "line": "ok   builtin-break-output",
+      "time": "5 s builtin-break-output"
+    },
+    {
+      "id": "0371",
+      "name": "break-pack",
+      "result": "ok",
+      "line": "ok   break-pack",
+      "time": "1 s break-pack"
+    },
+    {
+      "id": "0372",
+      "name": "break-pack-web",
+      "result": "ok",
+      "line": "ok   break-pack-web",
+      "time": "1 s break-pack-web"
+    },
+    {
+      "id": "0373",
+      "name": "breaks-web",
+      "result": "ok",
+      "line": "ok   breaks-web",
+      "time": "9 s breaks-web"
+    },
+    {
+      "id": "0374",
+      "name": "breaks-page",
+      "result": "ok",
+      "line": "ok   breaks-page",
+      "time": "9 s breaks-page"
+    },
+    {
+      "id": "0375",
+      "name": "project-adoption-identities",
+      "result": "FAIL",
+      "line": "FAIL project-adoption-identities (see build/host/project-adoption-identities.log)",
+      "time": "1 s project-adoption-identities",
+      "log": "failures/project-adoption-identities.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Legacy-adoption assertion disagrees with the baseline rule rejecting legacy adoption.",
+      "baseline_log": "baseline/project-adoption-identities.log"
+    },
+    {
+      "id": "0376",
+      "name": "offline-sequencer",
+      "result": "ok",
+      "line": "ok   offline-sequencer",
+      "time": "21 s offline-sequencer"
+    },
+    {
+      "id": "0377",
+      "name": "compact-programs",
+      "result": "ok",
+      "line": "ok   compact-programs",
+      "time": "0 s compact-programs"
+    },
+    {
+      "id": "0378",
+      "name": "offline-browser-safety",
+      "result": "ok",
+      "line": "ok   offline-browser-safety",
+      "time": "2 s offline-browser-safety"
+    },
+    {
+      "id": "0379",
+      "name": "offline-sequencer-browser",
+      "result": "FAIL",
+      "line": "FAIL offline-sequencer-browser (see build/host/offline-sequencer-browser.log)",
+      "time": "2 s offline-sequencer-browser",
+      "log": "failures/offline-sequencer-browser.log",
+      "supplemental_logs": [],
+      "category": "environment-dependency",
+      "reason": "The Playwright Chromium headless-shell executable required by this installed Playwright version is absent."
+    },
+    {
+      "id": "0380",
+      "name": "offline-touchosc-pack",
+      "result": "ok",
+      "line": "ok   offline-touchosc-pack",
+      "time": "0 s offline-touchosc-pack"
+    },
+    {
+      "id": "0381",
+      "name": "offline-touchosc-identity",
+      "result": "ok",
+      "line": "ok   offline-touchosc-identity",
+      "time": "0 s offline-touchosc-identity"
+    },
+    {
+      "id": "0382",
+      "name": "offline-touchosc-lua",
+      "result": "FAIL",
+      "line": "FAIL offline-touchosc-lua (see build/host/offline-touchosc-lua.log)",
+      "time": "0 s offline-touchosc-lua",
+      "log": "failures/offline-touchosc-lua.log",
+      "supplemental_logs": [],
+      "category": "environment-dependency",
+      "reason": "Lua 5.1 executable is unavailable."
+    },
+    {
+      "id": "0383",
+      "name": "projects-web",
+      "result": "FAIL",
+      "line": "FAIL projects-web (see build/host/projects-web.log)",
+      "time": "3 s projects-web",
+      "log": "failures/projects-web.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Same eight historical-format/adoption assertions reproduced by the baseline web/test_projects.mjs run.",
+      "baseline_log": "baseline/project-rates-companion-web.log"
+    },
+    {
+      "id": "0384",
+      "name": "installer-project-handoff",
+      "result": "ok",
+      "line": "ok   installer-project-handoff",
+      "time": "0 s installer-project-handoff"
+    },
+    {
+      "id": "0385",
+      "name": "projects-page",
+      "result": "ok",
+      "line": "ok   projects-page",
+      "time": "1 s projects-page"
+    },
+    {
+      "id": "0386",
+      "name": "site-generation-web",
+      "result": "ok",
+      "line": "ok   site-generation-web",
+      "time": "0 s site-generation-web"
+    },
+    {
+      "id": "0387",
+      "name": "install-slots-web",
+      "result": "ok",
+      "line": "ok   install-slots-web",
+      "time": "8 s install-slots-web"
+    },
+    {
+      "id": "0388",
+      "name": "installer-backup-selection",
+      "result": "ok",
+      "line": "ok   installer-backup-selection",
+      "time": "0 s installer-backup-selection"
+    },
+    {
+      "id": "0389",
+      "name": "slot-build-safe",
+      "result": "ok",
+      "line": "ok   slot-build-safe",
+      "time": "0 s slot-build-safe"
+    },
+    {
+      "id": "0390",
+      "name": "wav-import-integrity",
+      "result": "ok",
+      "line": "ok   wav-import-integrity",
+      "time": "0 s wav-import-integrity"
+    },
+    {
+      "id": "0391",
+      "name": "slot-backup",
+      "result": "ok",
+      "line": "ok   slot-backup",
+      "time": "1 s slot-backup"
+    },
+    {
+      "id": "0392",
+      "name": "slot-begin-cancel",
+      "result": "ok",
+      "line": "ok   slot-begin-cancel",
+      "time": "0 s slot-begin-cancel"
+    },
+    {
+      "id": "0393",
+      "name": "smp-begin-cancel",
+      "result": "ok",
+      "line": "ok   smp-begin-cancel",
+      "time": "1 s smp-begin-cancel"
+    },
+    {
+      "id": "0394",
+      "name": "sample-integrity-dispatch",
+      "result": "ok",
+      "line": "ok   sample-integrity-dispatch",
+      "time": "1 s sample-integrity-dispatch"
+    },
+    {
+      "id": "0395",
+      "name": "slot-backup-durable",
+      "result": "ok",
+      "line": "ok   slot-backup-durable",
+      "time": "0 s slot-backup-durable"
+    },
+    {
+      "id": "0396",
+      "name": "slot-archive-zone",
+      "result": "ok",
+      "line": "ok   slot-archive-zone",
+      "time": "0 s slot-archive-zone"
+    },
+    {
+      "id": "0397",
+      "name": "slot-verify-order",
+      "result": "ok",
+      "line": "ok   slot-verify-order",
+      "time": "0 s slot-verify-order"
+    },
+    {
+      "id": "0398",
+      "name": "slot-read-reply",
+      "result": "ok",
+      "line": "ok   slot-read-reply",
+      "time": "0 s slot-read-reply"
+    },
+    {
+      "id": "0399",
+      "name": "slot-ack-integrity",
+      "result": "ok",
+      "line": "ok   slot-ack-integrity",
+      "time": "0 s slot-ack-integrity"
+    },
+    {
+      "id": "0400",
+      "name": "slot-echo-7bit",
+      "result": "ok",
+      "line": "ok   slot-echo-7bit",
+      "time": "0 s slot-echo-7bit"
+    },
+    {
+      "id": "0401",
+      "name": "slot-migration-matching",
+      "result": "ok",
+      "line": "ok   slot-migration-matching",
+      "time": "0 s slot-migration-matching"
+    },
+    {
+      "id": "0402",
+      "name": "slot-break-menu-migration",
+      "result": "ok",
+      "line": "ok   slot-break-menu-migration",
+      "time": "0 s slot-break-menu-migration"
+    },
+    {
+      "id": "0403",
+      "name": "installer-slots",
+      "result": "ok",
+      "line": "ok   installer-slots",
+      "time": "16 s installer-slots"
+    },
+    {
+      "id": "0404",
+      "name": "installer-restore-status",
+      "result": "FAIL",
+      "line": "FAIL installer-restore-status (see build/host/installer-restore-status.log)",
+      "time": "0 s installer-restore-status",
+      "log": "failures/installer-restore-status.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "All 15 extracted installer fixtures raise NameError for package_split_bank; reproduced on baseline.",
+      "baseline_log": "baseline/installer-restore-status.log"
+    },
+    {
+      "id": "0405",
+      "name": "installer-ota-finish-ack",
+      "result": "ok",
+      "line": "ok   installer-ota-finish-ack",
+      "time": "0 s installer-ota-finish-ack"
+    },
+    {
+      "id": "0406",
+      "name": "installer-backup-snapshot",
+      "result": "ok",
+      "line": "ok   installer-backup-snapshot",
+      "time": "0 s installer-backup-snapshot"
+    },
+    {
+      "id": "0407",
+      "name": "installer-ctl",
+      "result": "ok",
+      "line": "ok   installer-ctl",
+      "time": "2 s installer-ctl"
+    },
+    {
+      "id": "0408",
+      "name": "ctl-read-framing",
+      "result": "ok",
+      "line": "ok   ctl-read-framing",
+      "time": "0 s ctl-read-framing"
+    },
+    {
+      "id": "0409",
+      "name": "ctl-publish-atomic",
+      "result": "ok",
+      "line": "ok   ctl-publish-atomic",
+      "time": "0 s ctl-publish-atomic"
+    },
+    {
+      "id": "0410",
+      "name": "rec-held-duration",
+      "result": "ok",
+      "line": "ok   rec-held-duration",
+      "time": "35 s rec-held-duration"
+    },
+    {
+      "id": "0411",
+      "name": "original-stale-release",
+      "result": "ok",
+      "line": "ok   original-stale-release",
+      "time": "1 s original-stale-release"
+    },
+    {
+      "id": "0412",
+      "name": "rec-endpoint-lifecycle",
+      "result": "FAIL",
+      "line": "FAIL rec-endpoint-lifecycle (see build/host/rec-endpoint-lifecycle.log)",
+      "time": "41 s rec-endpoint-lifecycle",
+      "log": "failures/rec-endpoint-lifecycle.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Eight cancelled/external-gate lifecycle assertions fail in the 582,388-check fixture, reproduced on baseline.",
+      "baseline_log": "baseline/rec-endpoint-lifecycle.log"
+    },
+    {
+      "id": "0413",
+      "name": "rec-endpoint-storage",
+      "result": "FAIL",
+      "line": "FAIL rec-endpoint-storage (see build/host/rec-endpoint-storage.log)",
+      "time": "23 s rec-endpoint-storage",
+      "log": "failures/rec-endpoint-storage.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Fixture calls save_stream without its required format argument.",
+      "baseline_log": "baseline/rec-endpoint-storage.log"
+    },
+    {
+      "id": "0414",
+      "name": "rec-nonforward-guard",
+      "result": "ok",
+      "line": "ok   rec-nonforward-guard",
+      "time": "38 s rec-nonforward-guard"
+    },
+    {
+      "id": "0415",
+      "name": "rec-live-smk",
+      "result": "FAIL",
+      "line": "FAIL rec-live-smk (see build/host/rec-live-smk.log)",
+      "time": "22 s rec-live-smk",
+      "log": "failures/rec-live-smk.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Two held-note release assertions fail at lines 213 and 237; reproduced on baseline.",
+      "baseline_log": "baseline/rec-live-smk.log"
+    },
+    {
+      "id": "0416",
+      "name": "ext-midi-rec-smk",
+      "result": "ok",
+      "line": "ok   ext-midi-rec-smk",
+      "time": "44 s ext-midi-rec-smk"
+    },
+    {
+      "id": "0417",
+      "name": "copy-semantics",
+      "result": "ok",
+      "line": "ok   copy-semantics",
+      "time": "38 s copy-semantics"
+    },
+    {
+      "id": "0418",
+      "name": "song-actions",
+      "result": "ok",
+      "line": "ok   song-actions",
+      "time": "40 s song-actions"
+    },
+    {
+      "id": "0419",
+      "name": "home-globe-part",
+      "result": "ok",
+      "line": "ok   home-globe-part",
+      "time": "42 s home-globe-part"
+    },
+    {
+      "id": "0420",
+      "name": "home-globe-part-matrix",
+      "result": "ok",
+      "line": "ok   home-globe-part-matrix",
+      "time": "38 s home-globe-part-matrix"
+    },
+    {
+      "id": "0421",
+      "name": "seq-pad-led",
+      "result": "ok",
+      "line": "ok   seq-pad-led",
+      "time": "42 s seq-pad-led"
+    },
+    {
+      "id": "0422",
+      "name": "seq-hit-light",
+      "result": "ok",
+      "line": "ok   seq-hit-light",
+      "time": "40 s seq-hit-light"
+    },
+    {
+      "id": "0423",
+      "name": "roll-marks",
+      "result": "ok",
+      "line": "ok   roll-marks",
+      "time": "161 s roll-marks"
+    },
+    {
+      "id": "0424",
+      "name": "seq-lane-label-tap",
+      "result": "ok",
+      "line": "ok   seq-lane-label-tap",
+      "time": "37 s seq-lane-label-tap"
+    },
+    {
+      "id": "0425",
+      "name": "ui-feedback",
+      "result": "ok",
+      "line": "ok   ui-feedback",
+      "time": "30 s ui-feedback"
+    },
+    {
+      "id": "0426",
+      "name": "remaining-feature-proof-selftest",
+      "result": "ok",
+      "line": "ok   remaining-feature-proof-selftest",
+      "time": "12 s remaining-feature-proof-selftest"
+    },
+    {
+      "id": "0427",
+      "name": "home-pattern-glyph",
+      "result": "ok",
+      "line": "ok   home-pattern-glyph",
+      "time": "1 s home-pattern-glyph"
+    },
+    {
+      "id": "0428",
+      "name": "home-overview",
+      "result": "FAIL",
+      "line": "FAIL home-overview (see build/host/home-overview.log)",
+      "time": "23 s home-overview",
+      "log": "failures/home-overview.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Fixture calls key_event with two arguments; baseline now requires three.",
+      "baseline_log": "baseline/home-overview.log"
+    },
+    {
+      "id": "0429",
+      "name": "sound-matrix",
+      "result": "ok",
+      "line": "ok   sound-matrix",
+      "time": "63 s sound-matrix"
+    },
+    {
+      "id": "0430",
+      "name": "sound-layout",
+      "result": "ok",
+      "line": "ok   sound-layout",
+      "time": "31 s sound-layout"
+    },
+    {
+      "id": "0431",
+      "name": "perf-wheel-motion",
+      "result": "ok",
+      "line": "ok   perf-wheel-motion",
+      "time": "31 s perf-wheel-motion"
+    },
+    {
+      "id": "0432",
+      "name": "perf-wheel-noise",
+      "result": "ok",
+      "line": "ok   perf-wheel-noise",
+      "time": "33 s perf-wheel-noise"
+    },
+    {
+      "id": "0433",
+      "name": "control-recompile",
+      "result": "ok",
+      "line": "ok   control-recompile",
+      "time": "20 s control-recompile"
+    },
+    {
+      "id": "0434",
+      "name": "chicago-span-hold",
+      "result": "FAIL",
+      "line": "FAIL chicago-span-hold (see build/host/chicago-span-hold.log)",
+      "time": "4 s chicago-span-hold",
+      "log": "failures/chicago-span-hold.log",
+      "supplemental_logs": [],
+      "category": "environment-sanitizer",
+      "reason": "LeakSanitizer aborts under ptrace at process shutdown; this default test remains failed. ASan/UBSan diagnostics with leak detection disabled are recorded separately where performed."
+    },
+    {
+      "id": "0435",
+      "name": "fma-exact-identity",
+      "result": "FAIL",
+      "line": "FAIL fma-exact-identity (see build/host/fma-exact-identity.log)",
+      "time": "3 s fma-exact-identity",
+      "log": "failures/fma-exact-identity.log",
+      "supplemental_logs": [],
+      "category": "environment-sanitizer",
+      "reason": "LeakSanitizer aborts under ptrace at process shutdown; this default test remains failed. ASan/UBSan diagnostics with leak detection disabled are recorded separately where performed."
+    },
+    {
+      "id": "0436",
+      "name": "chicago-coef-cache",
+      "result": "ok",
+      "line": "ok   chicago-coef-cache",
+      "time": "5 s chicago-coef-cache"
+    },
+    {
+      "id": "0437",
+      "name": "fxbus-coef-cache",
+      "result": "FAIL",
+      "line": "FAIL fxbus-coef-cache (see build/host/fxbus-coef-cache.log)",
+      "time": "0 s fxbus-coef-cache",
+      "log": "failures/fxbus-coef-cache.log",
+      "supplemental_logs": [],
+      "category": "historical-input",
+      "reason": "Required historical comparison object/ref or source path is unavailable in the provided repository; no alternate baseline was substituted."
+    },
+    {
+      "id": "0438",
+      "name": "reverb-bank-mapping",
+      "result": "FAIL",
+      "line": "FAIL reverb-bank-mapping (see build/host/reverb-bank-mapping.log)",
+      "time": "5 s reverb-bank-mapping",
+      "log": "failures/reverb-bank-mapping.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Positive mapping test passes, but the low-cut-skipped mutant survives on baseline too.",
+      "baseline_log": "baseline/reverb-bank-mapping.log"
+    },
+    {
+      "id": "0439",
+      "name": "chicago-peaking-coef-cache",
+      "result": "FAIL",
+      "line": "FAIL chicago-peaking-coef-cache (see build/host/chicago-peaking-coef-cache.log)",
+      "time": "0 s chicago-peaking-coef-cache",
+      "log": "failures/chicago-peaking-coef-cache.log",
+      "supplemental_logs": [],
+      "category": "historical-input",
+      "reason": "Required historical comparison object/ref or source path is unavailable in the provided repository; no alternate baseline was substituted."
+    },
+    {
+      "id": "0440",
+      "name": "vca-sustain",
+      "result": "ok",
+      "line": "ok   vca-sustain",
+      "time": "5 s vca-sustain"
+    },
+    {
+      "id": "0441",
+      "name": "chicago-ens-hoist",
+      "result": "FAIL",
+      "line": "FAIL chicago-ens-hoist (see build/host/chicago-ens-hoist.log)",
+      "time": "0 s chicago-ens-hoist",
+      "log": "failures/chicago-ens-hoist.log",
+      "supplemental_logs": [],
+      "category": "historical-input",
+      "reason": "Required historical comparison object/ref or source path is unavailable in the provided repository; no alternate baseline was substituted."
+    },
+    {
+      "id": "0442",
+      "name": "chicago-modulation-hoist",
+      "result": "FAIL",
+      "line": "FAIL chicago-modulation-hoist (see build/host/chicago-modulation-hoist.log)",
+      "time": "0 s chicago-modulation-hoist",
+      "log": "failures/chicago-modulation-hoist.log",
+      "supplemental_logs": [],
+      "category": "historical-input",
+      "reason": "Required historical comparison object/ref or source path is unavailable in the provided repository; no alternate baseline was substituted."
+    },
+    {
+      "id": "0443",
+      "name": "audio-stress",
+      "result": "ok",
+      "line": "ok   audio-stress",
+      "time": "70 s audio-stress"
+    },
+    {
+      "id": "0444",
+      "name": "alnk-dma-xrun",
+      "result": "ok",
+      "line": "ok   alnk-dma-xrun",
+      "time": "0 s alnk-dma-xrun"
+    },
+    {
+      "id": "0445",
+      "name": "stock-render-profiling",
+      "result": "ok",
+      "line": "ok   stock-render-profiling",
+      "time": "1 s stock-render-profiling"
+    },
+    {
+      "id": "0446",
+      "name": "render-timing-repetitions",
+      "result": "ok",
+      "line": "ok   render-timing-repetitions",
+      "time": "0 s render-timing-repetitions"
+    },
+    {
+      "id": "0447",
+      "name": "render-timing",
+      "result": "FAIL",
+      "line": "FAIL render-timing (see build/host/render-timing.log)",
+      "time": "30 s render-timing",
+      "log": "failures/render-timing.log",
+      "supplemental_logs": [],
+      "category": "baseline-host-timing",
+      "reason": "Default dry-Synth-One host timing gate fails on both candidate and exact baseline; source closure excludes changed s1c.c. Original candidate measured 3 late blocks and Synth One/rest ratio 0.152 > 0.134. Preserve both timing runs; no native performance conclusion.",
+      "baseline_log": "baseline/render-timing.log"
+    },
+    {
+      "id": "0448",
+      "name": "synth-param-jump",
+      "result": "ok",
+      "line": "ok   synth-param-jump",
+      "time": "44 s synth-param-jump"
+    },
+    {
+      "id": "0449",
+      "name": "param-write-sources",
+      "result": "ok",
+      "line": "ok   param-write-sources",
+      "time": "42 s param-write-sources"
+    },
+    {
+      "id": "0450",
+      "name": "chicago-presentation",
+      "result": "ok",
+      "line": "ok   chicago-presentation",
+      "time": "47 s chicago-presentation"
+    },
+    {
+      "id": "0451",
+      "name": "chicago-readout",
+      "result": "FAIL",
+      "line": "FAIL chicago-readout (see build/host/chicago-readout.log)",
+      "time": "47 s chicago-readout",
+      "log": "failures/chicago-readout.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Status/readout string assertion fails at fixture line 23, reproduced on baseline.",
+      "baseline_log": "baseline/chicago-readout.log"
+    },
+    {
+      "id": "0452",
+      "name": "ui-synthone-patch",
+      "result": "ok",
+      "line": "ok   ui-synthone-patch",
+      "time": "46 s ui-synthone-patch"
+    },
+    {
+      "id": "0453",
+      "name": "ui-synthone-frames",
+      "result": "FAIL",
+      "line": "FAIL ui-synthone-frames (see build/host/ui-synthone-frames.log)",
+      "time": "36 s ui-synthone-frames",
+      "log": "failures/ui-synthone-frames.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Envelope row assertion fails at fixture line 180, reproduced on baseline.",
+      "baseline_log": "baseline/ui-synthone-frames.log"
+    },
+    {
+      "id": "0454",
+      "name": "ui-drum-glyph",
+      "result": "ok",
+      "line": "ok   ui-drum-glyph",
+      "time": "78 s ui-drum-glyph"
+    },
+    {
+      "id": "0455",
+      "name": "ui-808-stage-rows",
+      "result": "ok",
+      "line": "ok   ui-808-stage-rows",
+      "time": "222 s ui-808-stage-rows"
+    },
+    {
+      "id": "0456",
+      "name": "ui-drum-curve-axes",
+      "result": "ok",
+      "line": "ok   ui-drum-curve-axes",
+      "time": "69 s ui-drum-curve-axes"
+    },
+    {
+      "id": "0457",
+      "name": "ui-no-loss-return",
+      "result": "ok",
+      "line": "ok   ui-no-loss-return",
+      "time": "220 s ui-no-loss-return"
+    },
+    {
+      "id": "0458",
+      "name": "ui-song-empty-action",
+      "result": "ok",
+      "line": "ok   ui-song-empty-action",
+      "time": "112 s ui-song-empty-action"
+    },
+    {
+      "id": "0459",
+      "name": "ui-key-sound-state",
+      "result": "ok",
+      "line": "ok   ui-key-sound-state",
+      "time": "109 s ui-key-sound-state"
+    },
+    {
+      "id": "0460",
+      "name": "ui-synth-step-footer",
+      "result": "ok",
+      "line": "ok   ui-synth-step-footer",
+      "time": "110 s ui-synth-step-footer"
+    },
+    {
+      "id": "0461",
+      "name": "ui-sound-footer-oracle",
+      "result": "ok",
+      "line": "ok   ui-sound-footer-oracle",
+      "time": "106 s ui-sound-footer-oracle"
+    },
+    {
+      "id": "0462",
+      "name": "ui-release-footer-mutants",
+      "result": "ok",
+      "line": "ok   ui-release-footer-mutants",
+      "time": "83 s ui-release-footer-mutants"
+    },
+    {
+      "id": "0463",
+      "name": "ui-freeplay-state",
+      "result": "ok",
+      "line": "ok   ui-freeplay-state",
+      "time": "104 s ui-freeplay-state"
+    },
+    {
+      "id": "0464",
+      "name": "ui-pattern-sound-identity",
+      "result": "ok",
+      "line": "ok   ui-pattern-sound-identity",
+      "time": "34 s ui-pattern-sound-identity"
+    },
+    {
+      "id": "0465",
+      "name": "ui-clock-comp",
+      "result": "ok",
+      "line": "ok   ui-clock-comp",
+      "time": "39 s ui-clock-comp"
+    },
+    {
+      "id": "0466",
+      "name": "smc-caption-geometry",
+      "result": "FAIL",
+      "line": "FAIL smc-caption-geometry (see build/host/smc-caption-geometry.log)",
+      "time": "36 s smc-caption-geometry",
+      "log": "failures/smc-caption-geometry.log",
+      "supplemental_logs": [],
+      "category": "baseline-reproduced",
+      "reason": "Positive geometry fixture passes; mutant setup requires one pattern-sound template occurrence, but baseline contains two.",
+      "baseline_log": "baseline/smc-caption-geometry-assertion.log"
+    },
+    {
+      "id": "0467",
+      "name": "ui-layer-restoration",
+      "result": "ok",
+      "line": "ok   ui-layer-restoration",
+      "time": "36 s ui-layer-restoration"
+    },
+    {
+      "id": "0468",
+      "name": "ui-808-accent",
+      "result": "ok",
+      "line": "ok   ui-808-accent",
+      "time": "36 s ui-808-accent"
+    },
+    {
+      "id": "0469",
+      "name": "ui-drum-tune-role",
+      "result": "ok",
+      "line": "ok   ui-drum-tune-role",
+      "time": "103 s ui-drum-tune-role"
+    },
+    {
+      "id": "0470",
+      "name": "ui-snare-tone-law",
+      "result": "ok",
+      "line": "ok   ui-snare-tone-law",
+      "time": "92 s ui-snare-tone-law"
+    },
+    {
+      "id": "0471",
+      "name": "ui-drum-mix-selected",
+      "result": "ok",
+      "line": "ok   ui-drum-mix-selected",
+      "time": "104 s ui-drum-mix-selected"
+    },
+    {
+      "id": "0472",
+      "name": "ui-glyph-storage",
+      "result": "ok",
+      "line": "ok   ui-glyph-storage",
+      "time": "1 s ui-glyph-storage"
+    },
+    {
+      "id": "0473",
+      "name": "ui-fx-feedback-context",
+      "result": "ok",
+      "line": "ok   ui-fx-feedback-context",
+      "time": "65 s ui-fx-feedback-context"
+    },
+    {
+      "id": "0474",
+      "name": "ui-owner-copy",
+      "result": "ok",
+      "line": "ok   ui-owner-copy",
+      "time": "0 s ui-owner-copy"
+    },
+    {
+      "id": "0475",
+      "name": "ui-home-r22",
+      "result": "ok",
+      "line": "ok   ui-home-r22",
+      "time": "33 s ui-home-r22"
+    },
+    {
+      "id": "0476",
+      "name": "ui-owner-units",
+      "result": "ok",
+      "line": "ok   ui-owner-units",
+      "time": "37 s ui-owner-units"
+    },
+    {
+      "id": "0477",
+      "name": "ui-drum-shared-glyph",
+      "result": "ok",
+      "line": "ok   ui-drum-shared-glyph",
+      "time": "30 s ui-drum-shared-glyph"
+    },
+    {
+      "id": "0478",
+      "name": "ui-battery-levels",
+      "result": "ok",
+      "line": "ok   ui-battery-levels",
+      "time": "32 s ui-battery-levels"
+    },
+    {
+      "id": "0479",
+      "name": "ui-pan-units",
+      "result": "ok",
+      "line": "ok   ui-pan-units",
+      "time": "30 s ui-pan-units"
+    },
+    {
+      "id": "0480",
+      "name": "ui-synth-layout",
+      "result": "ok",
+      "line": "ok   ui-synth-layout",
+      "time": "6 s ui-synth-layout"
+    },
+    {
+      "id": "0481",
+      "name": "ui-menu-layout",
+      "result": "ok",
+      "line": "ok   ui-menu-layout",
+      "time": "9 s ui-menu-layout"
+    },
+    {
+      "id": "0482",
+      "name": "ui-screen-index",
+      "result": "ok",
+      "line": "ok   ui-screen-index",
+      "time": "3 s ui-screen-index"
+    },
+    {
+      "id": "0483",
+      "name": "ui-native-routes",
+      "result": "ok",
+      "line": "ok   ui-native-routes",
+      "time": "6 s ui-native-routes"
+    },
+    {
+      "id": "0484",
+      "name": "ui-startup-loop",
+      "result": "ok",
+      "line": "ok   ui-startup-loop",
+      "time": "35 s ui-startup-loop"
+    },
+    {
+      "id": "0485",
+      "name": "ui-wave-fallback-frame",
+      "result": "ok",
+      "line": "ok   ui-wave-fallback-frame",
+      "time": "30 s ui-wave-fallback-frame"
+    },
+    {
+      "id": "0486",
+      "name": "ui-step-lane",
+      "result": "ok",
+      "line": "ok   ui-step-lane",
+      "time": "29 s ui-step-lane"
+    },
+    {
+      "id": "0487",
+      "name": "ui-step-lane-edit",
+      "result": "ok",
+      "line": "ok   ui-step-lane-edit",
+      "time": "29 s ui-step-lane-edit"
+    },
+    {
+      "id": "0488",
+      "name": "ui-step-lane-transaction",
+      "result": "ok",
+      "line": "ok   ui-step-lane-transaction",
+      "time": "69 s ui-step-lane-transaction"
+    },
+    {
+      "id": "0489",
+      "name": "ui-break-seq-phase",
+      "result": "ok",
+      "line": "ok   ui-break-seq-phase",
+      "time": "32 s ui-break-seq-phase"
+    },
+    {
+      "id": "0490",
+      "name": "ui-break-seq-metadata",
+      "result": "ok",
+      "line": "ok   ui-break-seq-metadata",
+      "time": "30 s ui-break-seq-metadata"
+    },
+    {
+      "id": "0491",
+      "name": "ui-glyph-polish",
+      "result": "ok",
+      "line": "ok   ui-glyph-polish",
+      "time": "105 s ui-glyph-polish"
+    },
+    {
+      "id": "0492",
+      "name": "ui-tape-reel",
+      "result": "ok",
+      "line": "ok   ui-tape-reel",
+      "time": "38 s ui-tape-reel"
+    },
+    {
+      "id": "0493",
+      "name": "ui-perf-labels",
+      "result": "ok",
+      "line": "ok   ui-perf-labels",
+      "time": "35 s ui-perf-labels"
+    },
+    {
+      "id": "0494",
+      "name": "ui-stock-no-perf",
+      "result": "ok",
+      "line": "ok   ui-stock-no-perf",
+      "time": "38 s ui-stock-no-perf"
+    },
+    {
+      "id": "0495",
+      "name": "ui-chicago-env-motion",
+      "result": "ok",
+      "line": "ok   ui-chicago-env-motion",
+      "time": "38 s ui-chicago-env-motion"
+    },
+    {
+      "id": "0496",
+      "name": "matrix-knob-caption",
+      "result": "ok",
+      "line": "ok   matrix-knob-caption",
+      "time": "22 s matrix-knob-caption"
+    },
+    {
+      "id": "0497",
+      "name": "preset-navigation-noop",
+      "result": "ok",
+      "line": "ok   preset-navigation-noop",
+      "time": "26 s preset-navigation-noop"
+    },
+    {
+      "id": "0498",
+      "name": "sound-input-hotfix",
+      "result": "FAIL",
+      "line": "FAIL sound-input-hotfix (see build/host/sound-input-hotfix.log)",
+      "time": "54 s sound-input-hotfix",
+      "log": "failures/sound-input-hotfix.log",
+      "supplemental_logs": [],
+      "category": "environment-sanitizer",
+      "reason": "LeakSanitizer aborts under ptrace at process shutdown; this default test remains failed. ASan/UBSan diagnostics with leak detection disabled are recorded separately where performed."
+    },
+    {
+      "id": "0499",
+      "name": "rec-37-physical-keys",
+      "result": "ok",
+      "line": "ok   rec-37-physical-keys",
+      "time": "23 s rec-37-physical-keys"
+    },
+    {
+      "id": "0500",
+      "name": "bass-automation-switch",
+      "result": "FAIL",
+      "line": "FAIL bass-automation-switch (see build/host/bass-automation-switch.log)",
+      "time": "52 s bass-automation-switch",
+      "log": "failures/bass-automation-switch.log",
+      "supplemental_logs": [],
+      "category": "environment-sanitizer",
+      "reason": "LeakSanitizer aborts under ptrace at process shutdown; this default test remains failed. ASan/UBSan diagnostics with leak detection disabled are recorded separately where performed."
+    },
+    {
+      "id": "0501",
+      "name": "engine-automation-project-browser",
+      "result": "ok",
+      "line": "ok   engine-automation-project-browser",
+      "time": "0 s engine-automation-project-browser"
+    },
+    {
+      "id": "0502",
+      "name": "ui-303-entry",
+      "result": "ok",
+      "line": "ok   ui-303-entry",
+      "time": "73 s ui-303-entry"
+    },
+    {
+      "id": "0503",
+      "name": "scenario-arrows",
+      "result": "ok",
+      "line": "ok   scenario-arrows",
+      "time": "0 s scenario-arrows"
+    },
+    {
+      "id": "0504",
+      "name": "scenario-autosave",
+      "result": "ok",
+      "line": "ok   scenario-autosave",
+      "time": "2 s scenario-autosave"
+    },
+    {
+      "id": "0505",
+      "name": "scenario-bleclock",
+      "result": "ok",
+      "line": "ok   scenario-bleclock",
+      "time": "0 s scenario-bleclock"
+    },
+    {
+      "id": "0506",
+      "name": "scenario-blenotes",
+      "result": "ok",
+      "line": "ok   scenario-blenotes",
+      "time": "0 s scenario-blenotes"
+    },
+    {
+      "id": "0507",
+      "name": "scenario-brkslice",
+      "result": "ok",
+      "line": "ok   scenario-brkslice",
+      "time": "0 s scenario-brkslice"
+    },
+    {
+      "id": "0508",
+      "name": "scenario-brkslice_mode_toggle",
+      "result": "ok",
+      "line": "ok   scenario-brkslice_mode_toggle",
+      "time": "0 s scenario-brkslice_mode_toggle"
+    },
+    {
+      "id": "0509",
+      "name": "scenario-brkslice_trs_overlap",
+      "result": "ok",
+      "line": "ok   scenario-brkslice_trs_overlap",
+      "time": "0 s scenario-brkslice_trs_overlap"
+    },
+    {
+      "id": "0510",
+      "name": "scenario-clip-arrow-menu",
+      "result": "ok",
+      "line": "ok   scenario-clip-arrow-menu",
+      "time": "0 s scenario-clip-arrow-menu"
+    },
+    {
+      "id": "0511",
+      "name": "scenario-clklock",
+      "result": "ok",
+      "line": "ok   scenario-clklock",
+      "time": "0 s scenario-clklock"
+    },
+    {
+      "id": "0512",
+      "name": "scenario-clkmove",
+      "result": "ok",
+      "line": "ok   scenario-clkmove",
+      "time": "1 s scenario-clkmove"
+    },
+    {
+      "id": "0513",
+      "name": "scenario-clocksrc",
+      "result": "ok",
+      "line": "ok   scenario-clocksrc",
+      "time": "0 s scenario-clocksrc"
+    },
+    {
+      "id": "0514",
+      "name": "scenario-default_breaks",
+      "result": "ok",
+      "line": "ok   scenario-default_breaks",
+      "time": "0 s scenario-default_breaks"
+    },
+    {
+      "id": "0515",
+      "name": "scenario-drum_bass_ch_consume",
+      "result": "ok",
+      "line": "ok   scenario-drum_bass_ch_consume",
+      "time": "0 s scenario-drum_bass_ch_consume"
+    },
+    {
+      "id": "0516",
+      "name": "scenario-edit_midi_rec_guard",
+      "result": "ok",
+      "line": "ok   scenario-edit_midi_rec_guard",
+      "time": "0 s scenario-edit_midi_rec_guard"
+    },
+    {
+      "id": "0517",
+      "name": "scenario-edit_oct_no_hidden",
+      "result": "ok",
+      "line": "ok   scenario-edit_oct_no_hidden",
+      "time": "0 s scenario-edit_oct_no_hidden"
+    },
+    {
+      "id": "0518",
+      "name": "scenario-extclock",
+      "result": "ok",
+      "line": "ok   scenario-extclock",
+      "time": "0 s scenario-extclock"
+    },
+    {
+      "id": "0519",
+      "name": "scenario-freeplay",
+      "result": "ok",
+      "line": "ok   scenario-freeplay",
+      "time": "0 s scenario-freeplay"
+    },
+    {
+      "id": "0520",
+      "name": "scenario-getting_started",
+      "result": "ok",
+      "line": "ok   scenario-getting_started",
+      "time": "0 s scenario-getting_started"
+    },
+    {
+      "id": "0521",
+      "name": "scenario-groove",
+      "result": "ok",
+      "line": "ok   scenario-groove",
+      "time": "1 s scenario-groove"
+    },
+    {
+      "id": "0522",
+      "name": "scenario-guard",
+      "result": "ok",
+      "line": "ok   scenario-guard",
+      "time": "0 s scenario-guard"
+    },
+    {
+      "id": "0523",
+      "name": "scenario-help",
+      "result": "ok",
+      "line": "ok   scenario-help",
+      "time": "0 s scenario-help"
+    },
+    {
+      "id": "0524",
+      "name": "scenario-jam",
+      "result": "ok",
+      "line": "ok   scenario-jam",
+      "time": "0 s scenario-jam"
+    },
+    {
+      "id": "0525",
+      "name": "scenario-keysound",
+      "result": "ok",
+      "line": "ok   scenario-keysound",
+      "time": "1 s scenario-keysound"
+    },
+    {
+      "id": "0526",
+      "name": "scenario-knobs",
+      "result": "ok",
+      "line": "ok   scenario-knobs",
+      "time": "0 s scenario-knobs"
+    },
+    {
+      "id": "0527",
+      "name": "scenario-midiowner",
+      "result": "ok",
+      "line": "ok   scenario-midiowner",
+      "time": "0 s scenario-midiowner"
+    },
+    {
+      "id": "0528",
+      "name": "scenario-migrate",
+      "result": "ok",
+      "line": "ok   scenario-migrate",
+      "time": "0 s scenario-migrate"
+    },
+    {
+      "id": "0529",
+      "name": "scenario-migrate0102",
+      "result": "ok",
+      "line": "ok   scenario-migrate0102",
+      "time": "0 s scenario-migrate0102"
+    },
+    {
+      "id": "0530",
+      "name": "scenario-patterns",
+      "result": "ok",
+      "line": "ok   scenario-patterns",
+      "time": "1 s scenario-patterns"
+    },
+    {
+      "id": "0531",
+      "name": "scenario-perf",
+      "result": "ok",
+      "line": "ok   scenario-perf",
+      "time": "0 s scenario-perf"
+    },
+    {
+      "id": "0532",
+      "name": "scenario-perfsave",
+      "result": "ok",
+      "line": "ok   scenario-perfsave",
+      "time": "0 s scenario-perfsave"
+    },
+    {
+      "id": "0533",
+      "name": "scenario-plock",
+      "result": "ok",
+      "line": "ok   scenario-plock",
+      "time": "0 s scenario-plock"
+    },
+    {
+      "id": "0534",
+      "name": "scenario-prob",
+      "result": "ok",
+      "line": "ok   scenario-prob",
+      "time": "1 s scenario-prob"
+    },
+    {
+      "id": "0535",
+      "name": "scenario-probcond",
+      "result": "ok",
+      "line": "ok   scenario-probcond",
+      "time": "0 s scenario-probcond"
+    },
+    {
+      "id": "0536",
+      "name": "scenario-probreset",
+      "result": "ok",
+      "line": "ok   scenario-probreset",
+      "time": "1 s scenario-probreset"
+    },
+    {
+      "id": "0537",
+      "name": "scenario-roll_continuation",
+      "result": "ok",
+      "line": "ok   scenario-roll_continuation",
+      "time": "0 s scenario-roll_continuation"
+    },
+    {
+      "id": "0538",
+      "name": "scenario-roll_short_tie",
+      "result": "ok",
+      "line": "ok   scenario-roll_short_tie",
+      "time": "0 s scenario-roll_short_tie"
+    },
+    {
+      "id": "0539",
+      "name": "scenario-savefeedback",
+      "result": "ok",
+      "line": "ok   scenario-savefeedback",
+      "time": "0 s scenario-savefeedback"
+    },
+    {
+      "id": "0540",
+      "name": "scenario-savewait",
+      "result": "ok",
+      "line": "ok   scenario-savewait",
+      "time": "0 s scenario-savewait"
+    },
+    {
+      "id": "0541",
+      "name": "scenario-showcase",
+      "result": "ok",
+      "line": "ok   scenario-showcase",
+      "time": "1 s scenario-showcase"
+    },
+    {
+      "id": "0542",
+      "name": "scenario-slices",
+      "result": "ok",
+      "line": "ok   scenario-slices",
+      "time": "0 s scenario-slices"
+    },
+    {
+      "id": "0543",
+      "name": "scenario-song",
+      "result": "ok",
+      "line": "ok   scenario-song",
+      "time": "0 s scenario-song"
+    },
+    {
+      "id": "0544",
+      "name": "scenario-song_live_mute_save",
+      "result": "ok",
+      "line": "ok   scenario-song_live_mute_save",
+      "time": "0 s scenario-song_live_mute_save"
+    },
+    {
+      "id": "0545",
+      "name": "scenario-songrep",
+      "result": "ok",
+      "line": "ok   scenario-songrep",
+      "time": "0 s scenario-songrep"
+    },
+    {
+      "id": "0546",
+      "name": "scenario-sound_matrix_chicago",
+      "result": "ok",
+      "line": "ok   scenario-sound_matrix_chicago",
+      "time": "1 s scenario-sound_matrix_chicago"
+    },
+    {
+      "id": "0547",
+      "name": "scenario-sound_matrix_chicago_idle",
+      "result": "ok",
+      "line": "ok   scenario-sound_matrix_chicago_idle",
+      "time": "0 s scenario-sound_matrix_chicago_idle"
+    },
+    {
+      "id": "0548",
+      "name": "scenario-sound_matrix_drum",
+      "result": "ok",
+      "line": "ok   scenario-sound_matrix_drum",
+      "time": "0 s scenario-sound_matrix_drum"
+    },
+    {
+      "id": "0549",
+      "name": "scenario-sound_matrix_lock",
+      "result": "ok",
+      "line": "ok   scenario-sound_matrix_lock",
+      "time": "0 s scenario-sound_matrix_lock"
+    },
+    {
+      "id": "0550",
+      "name": "scenario-sound_matrix_miami",
+      "result": "ok",
+      "line": "ok   scenario-sound_matrix_miami",
+      "time": "0 s scenario-sound_matrix_miami"
+    },
+    {
+      "id": "0551",
+      "name": "scenario-sound_page_split",
+      "result": "ok",
+      "line": "ok   scenario-sound_page_split",
+      "time": "0 s scenario-sound_page_split"
+    },
+    {
+      "id": "0552",
+      "name": "scenario-step303",
+      "result": "ok",
+      "line": "ok   scenario-step303",
+      "time": "0 s scenario-step303"
+    },
+    {
+      "id": "0553",
+      "name": "scenario-steps64",
+      "result": "ok",
+      "line": "ok   scenario-steps64",
+      "time": "0 s scenario-steps64"
+    },
+    {
+      "id": "0554",
+      "name": "scenario-stereo",
+      "result": "ok",
+      "line": "ok   scenario-stereo",
+      "time": "0 s scenario-stereo"
+    },
+    {
+      "id": "0555",
+      "name": "scenario-tb3po",
+      "result": "ok",
+      "line": "ok   scenario-tb3po",
+      "time": "0 s scenario-tb3po"
+    },
+    {
+      "id": "0556",
+      "name": "scenario-tour",
+      "result": "ok",
+      "line": "ok   scenario-tour",
+      "time": "1 s scenario-tour"
+    },
+    {
+      "id": "0557",
+      "name": "scenario-trackmute",
+      "result": "ok",
+      "line": "ok   scenario-trackmute",
+      "time": "0 s scenario-trackmute"
+    },
+    {
+      "id": "0558",
+      "name": "scenario-undo",
+      "result": "ok",
+      "line": "ok   scenario-undo",
+      "time": "0 s scenario-undo"
+    },
+    {
+      "id": "0559",
+      "name": "scenario-upload",
+      "result": "ok",
+      "line": "ok   scenario-upload",
+      "time": "0 s scenario-upload"
+    },
+    {
+      "id": "0560",
+      "name": "scenario-upload44",
+      "result": "ok",
+      "line": "ok   scenario-upload44",
+      "time": "0 s scenario-upload44"
+    },
+    {
+      "id": "0561",
+      "name": "scenario-usbnotes",
+      "result": "ok",
+      "line": "ok   scenario-usbnotes",
+      "time": "0 s scenario-usbnotes"
+    },
+    {
+      "id": "0562",
+      "name": "perf-scratch",
+      "result": "ok",
+      "line": "ok   perf-scratch",
+      "time": "24 s perf-scratch"
+    }
+  ]
+}

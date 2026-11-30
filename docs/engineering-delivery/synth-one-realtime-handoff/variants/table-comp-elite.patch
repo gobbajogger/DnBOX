@@ -1,0 +1,349 @@
+diff --git a/firmware/app.ld b/firmware/app.ld
+index 9de8fc75..1d4a7d76 100644
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -5,7 +5,8 @@
+  * 0x01C00000..0x01C01800 holds .ram_text (code that must run while the flash
+  * is busy: the flash driver) and .c1_text (the second core's loop).
+  * 0x01C01800..0x01C07F00 is the SMK-37's Bluetooth controller image RAM (hal/x0x_ble_abi.h);
+- * 0x01C07F00.. holds crt0's status words.
++ * RAMHOT: copied Synth One prepared-voice code, executable only when it adjoins the
++ * checked Bluetooth controller. Its original bytes are also the XIP fallback.
+  * RAM  : .data/.bss (96 KiB). Core 1's mailbox (fm1_c1_mb, 64-byte aligned) opens .data at the RAM
+  *        start (a zero image copied at boot like the rest of .data): in .bss its alignment left a 60-byte hole.
+  * POOL : big zero-initialised buffers (FX lines, canvases), section .pool
+@@ -22,8 +23,10 @@ MEMORY
+ {
+     XIP    (rx)  : ORIGIN = 0x02000120, LENGTH = 0x8DFBC
+     RAMTEXT (rwx): ORIGIN = 0x01C00000, LENGTH = 0x1800
+-    RAM    (rwx) : ORIGIN = 0x01C08000, LENGTH = 96K
+-    POOL   (rw)  : ORIGIN = 0x01C20000, LENGTH = 0x54000
++    RAMHOT (rx)  : ORIGIN = 0x01C08000, LENGTH = 0x8C0
++    STATUS (rw)  : ORIGIN = 0x01C088C0, LENGTH = 0x40
++    RAM    (rw)  : ORIGIN = 0x01C08900, LENGTH = 96K
++    POOL   (rw)  : ORIGIN = 0x01C20900, LENGTH = 0x53700
+     C1STK  (rw)  : ORIGIN = 0x01C74000, LENGTH = 0x1200
+     XPOOL  (rw)  : ORIGIN = 0x01C75200, LENGTH = 0x2400
+     NOINIT (rw)  : ORIGIN = 0x01C7C000, LENGTH = 0x400
+@@ -32,7 +35,21 @@ MEMORY
+ }
+ SECTIONS
+ {
+-    .text : { KEEP(*(.text.crt0)) *(.text*) *(.rodata*) . = ALIGN(4); _etext = .; } > XIP
++    .text : {
++        KEEP(*(.text.crt0))
++        . = ALIGN(64);
++        _s1_hot_load = .;
++        *(.text.voice_run_prepared .text.s1u_env_step .text.s1u_ladder_a .text.fm_expf .text.fm_exp2_nf .text.fm_floorf)
++        . = ALIGN(4);
++        _s1_hot_load_end = .;
++        *(.text*) *(.rodata*) . = ALIGN(4); _etext = .;
++    } > XIP
++    _s1_hot_start = ORIGIN(RAMHOT);
++    _s1_hot_limit = ORIGIN(RAMHOT) + LENGTH(RAMHOT);
++    _s1_hot_controller_end = 0x01C07EE0;
++    _crt_status = ORIGIN(STATUS);
++    ASSERT(_s1_hot_load_end - _s1_hot_load <= LENGTH(RAMHOT), "prepared voice code exceeds RAMHOT")
++    ASSERT(_s1_hot_limit == _crt_status, "RAMHOT reaches writable CRT status")
+     /* 1 KiB at the start of RAM that nothing uses: the Bluetooth start checks whether the radio writes
+      * there (src/ble.c ble_sink_*). The RAM code starts after it. */
+     .ram_sink (NOLOAD) : { _ram_sink = .; . += 0x400; _ram_sink_end = .; } > RAMTEXT
+diff --git a/firmware/crt0.S b/firmware/crt0.S
+index 5176548c..c38c46e6 100644
+--- a/firmware/crt0.S
++++ b/firmware/crt0.S
+@@ -12,7 +12,7 @@ _start:
+ 1:	r1 = icfg
+ 	r2 = psr
+ 	cli
+-	r3 = 0x1C07F00		/* STATUS (debug area) */
++	r3 = _crt_status		/* STATUS (debug area) */
+ 	[r3 + 0x20] = r1	/* icfg as handed over */
+ 	[r3 + 0x24] = r2	/* psr */
+ 	[r3 + 0x28] = r0	/* boot-parameter pointer */
+diff --git a/firmware/hal/fm1_guard.h b/firmware/hal/fm1_guard.h
+index 4a23dfed..92dc5dcb 100644
+--- a/firmware/hal/fm1_guard.h
++++ b/firmware/hal/fm1_guard.h
+@@ -29,6 +29,8 @@
+ #define FM1_WR_LIMIT_H(n) FM1_X2(0x280u + 4u * (n))
+ #define FM1_WR_LIMIT_L(n) FM1_X2(0x2C0u + 4u * (n))
+ #define FM1_C0_WR_LIMIT_EN FM1_X2(0x348u)
++#define FM1_C1_WR_LIMIT_EN FM1_X2(0x34Cu)
++#define FM1_PRP_WR_LIMIT_EN FM1_X2(0x350u)
+ #define FM1_PC_LIMIT0_H FM1_X2(0x380u)
+ #define FM1_PC_LIMIT0_L FM1_X2(0x384u)
+ #define FM1_PC_LIMIT1_H FM1_X2(0x388u)
+@@ -40,6 +42,8 @@
+ 
+ extern char _guard0[], _ustack_lo[], _guard1[], _sstack_lo[], _sstack_top[], _etext[];
+ extern uint32_t _rt_start[], _rt_end[];
++extern uint32_t _s1_hot_start[], _s1_hot_limit[], _s1_hot_load[], _s1_hot_load_end[], _s1_hot_controller_end[];
++uintptr_t s1_hot_delta;
+ 
+ enum { FM1_GUARD_STACK = 1, FM1_GUARD_WRITE = 2, FM1_GUARD_BUS = 4, FM1_GUARD_PC = 8 };
+ #define FM1_GUARD_BUS_BITS ((0x3Fu << 16) | (0x3u << 4))
+@@ -86,10 +90,21 @@ static void fm1_guard_enable(uint32_t which)
+         FM1_PC_LIMIT0_H = fm1_guard_xip_hi ? fm1_guard_xip_hi : (uint32_t)(uintptr_t)_etext;
+         {   /* RAM code (.ram_text); with none, repeat the XIP window */
+             volatile uint32_t rs = (uint32_t)(uintptr_t)_rt_start, re = (uint32_t)(uintptr_t)_rt_end;
++            uintptr_t delta = 0;
+             if (fm1_guard_ram_hi > re)
+                 re = fm1_guard_ram_hi;          /* a Bluetooth controller's RAM code follows */
++            if (re == (uint32_t)(uintptr_t)_s1_hot_controller_end) {
++                re = (uint32_t)(uintptr_t)_s1_hot_limit;
++                FM1_WR_LIMIT_L(5) = fm1_guard_ram_hi;
++                FM1_WR_LIMIT_H(5) = re - 1u;
++                FM1_C0_WR_LIMIT_EN |= 1u << 5;
++                FM1_C1_WR_LIMIT_EN |= 1u << 5;
++                FM1_PRP_WR_LIMIT_EN |= 1u << 5;
++                delta = (uintptr_t)_s1_hot_start - (uintptr_t)_s1_hot_load;
++            }
+             FM1_PC_LIMIT1_L = re > rs ? rs : 0x02000120u;
+             FM1_PC_LIMIT1_H = re > rs ? re - 1u : (uint32_t)(uintptr_t)_etext;
++            s1_hot_delta = delta;
+         }
+     }
+     fm1__dbg_lock();
+@@ -125,8 +140,6 @@ static void fm1_guard_lock_top(void)
+  * peripheral; PRP_WR_LIMIT_ID names it). Core 0 is not limited by it (C0 enable bit 3 stays 0).
+  * For the Bluetooth start (src/ble.c): a return address on core 0's interrupt stack lost bits
+  * while core 1 ran the controller. */
+-#define FM1_C1_WR_LIMIT_EN FM1_X2(0x34Cu)
+-#define FM1_PRP_WR_LIMIT_EN FM1_X2(0x350u)
+ static void fm1_guard_watch_c0_stacks(void)
+ {
+     fm1__dbg_unlock();
+diff --git a/firmware/src/app/main_fm1.c b/firmware/src/app/main_fm1.c
+index 81be1753..952c52a9 100644
+--- a/firmware/src/app/main_fm1.c
++++ b/firmware/src/app/main_fm1.c
+@@ -2698,6 +2698,8 @@ void fm1_cstart(void)
+         *d = *s;
+     for (s = _c1_load, d = _c1_start; d < _c1_end; s++, d++)
+         *d = *s;                                    /* the second core's loop (fm1_cpu1.h) */
++    for (s = _s1_hot_load, d = _s1_hot_start; s < _s1_hot_load_end; s++, d++)
++        *d = *s;
+     fm1_mailbox_clear();
+     fm1_guard_enable(FM1_GUARD_STACK | FM1_GUARD_WRITE | FM1_GUARD_BUS | FM1_GUARD_PC);
+     safe_mode = (uint8_t)(p3 >> 8);
+diff --git a/firmware/src/dsp/s1c/s1c.c b/firmware/src/dsp/s1c/s1c.c
+index 68887e3e..5d738aa3 100644
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -676,7 +676,16 @@ static __attribute__((noinline)) float voice_run_prepared(s1c *s, s1c_voice *v)
+ 
+ static float voice_run_kr(s1c *s, s1c_voice *v)
+ {
+-    if (s->prepared_voice.active) return voice_run_prepared(s, v);
++    if (s->prepared_voice.active) {
++#ifdef __PI32V2__
++        extern uintptr_t s1_hot_delta;
++        typedef float (*prepared_voice_fn)(s1c *, s1c_voice *);
++        prepared_voice_fn run = (prepared_voice_fn)((uintptr_t)voice_run_prepared + s1_hot_delta);
++        return run(s, v);
++#else
++        return voice_run_prepared(s, v);
++#endif
++    }
+     return voice_run_kernel(s, v, 0);
+ }
+ #endif
+diff --git a/firmware/src/dsp/s1c/s1u.c b/firmware/src/dsp/s1c/s1u.c
+index 4997fa34..5f5ccf36 100644
+--- a/firmware/src/dsp/s1c/s1u.c
++++ b/firmware/src/dsp/s1c/s1u.c
+@@ -149,6 +149,68 @@ void s1u_comp_coef(s1u_cc *k, float ratio, float thr, float atk, float rel, floa
+ #endif
+ #endif
+ }
++#if DNBOX_DIAG_COMP_TABLES && defined(S1C_FASTMATH)
++/* Sixteen linear intervals retain the original gain update cadence. Only
++ * the logarithm and exponent used by the compressor use these tables. */
++static const float comp_log_table[17] = {
++    0x0.0p+0f, 0x1.663f700000000p-4f, 0x1.5c01a40000000p-3f, 0x1.fbc16c0000000p-3f,
++    0x1.49a7840000000p-2f, 0x1.91bba80000000p-2f, 0x1.d6753e0000000p-2f, 0x1.0c10500000000p-1f,
++    0x1.2b80340000000p-1f, 0x1.49a7840000000p-1f, 0x1.66a0080000000p-1f, 0x1.82809e0000000p-1f,
++    0x1.9d5da00000000p-1f, 0x1.b749480000000p-1f, 0x1.d053f60000000p-1f, 0x1.e88c6c0000000p-1f,
++    0x1.0000000000000p+0f,
++};
++static const float comp_exp_table[17] = {
++    0x1.0000000000000p+0f, 0x1.0b55860000000p+0f, 0x1.172b840000000p+0f, 0x1.2387a60000000p+0f,
++    0x1.306fe00000000p+0f, 0x1.3dea640000000p+0f, 0x1.4bfdae0000000p+0f, 0x1.5ab07e0000000p+0f,
++    0x1.6a09e60000000p+0f, 0x1.7a11480000000p+0f, 0x1.8ace540000000p+0f, 0x1.9c49180000000p+0f,
++    0x1.ae89fa0000000p+0f, 0x1.c199be0000000p+0f, 0x1.d5818e0000000p+0f, 0x1.ea4afa0000000p+0f,
++    0x1.0000000000000p+1f,
++};
++
++#ifdef X0X_HOST
++unsigned s1u_comp_table_count;
++#define S1U_COMP_TABLE_LOCAL
++#else
++#define S1U_COMP_TABLE_LOCAL static inline
++#endif
++S1U_COMP_TABLE_LOCAL float s1u_comp_lookup_log(float x)
++{
++    const fm_bits_t bits = {.f = x};
++    if (bits.u < 0x00800000u || bits.u >= 0x7f800000u) return log2f(x);
++#ifdef X0X_HOST
++    ++s1u_comp_table_count;
++#endif
++    const unsigned lane = (bits.u >> 19) & 15u;
++    const float fraction = (float)(bits.u & 0x7ffffu) * 0x1p-19f;
++    const float low = comp_log_table[lane];
++    const int exponent = (int)(bits.u >> 23) - 127;
++    return (float)exponent + fm_mac_add(low, fraction, comp_log_table[lane + 1] - low);
++}
++
++S1U_COMP_TABLE_LOCAL float s1u_comp_lookup_exp(float x)
++{
++    if (!(x >= -16.0f && x <= 16.0f)) return exp2f(x);
++#ifdef X0X_HOST
++    ++s1u_comp_table_count;
++#endif
++    int exponent = (int)x;
++    if ((float)exponent > x) --exponent;
++    const float scaled = 16.0f * (x - (float)exponent);
++    unsigned lane = (unsigned)scaled;
++    if (lane == 16u) lane = 15u;
++    const float low = comp_exp_table[lane];
++    const float factor = fm_mac_add(low, scaled - (float)lane, comp_exp_table[lane + 1] - low);
++    fm_bits_t bits = {.f = factor};
++    bits.u += (uint32_t)exponent << 23;
++    return bits.f;
++}
++#define comp_log2 s1u_comp_lookup_log
++#define comp_exp2 s1u_comp_lookup_exp
++#else
++#define comp_log2 log2f
++#define comp_exp2 exp2f
++#endif
++
+ float s1u_comp(float *st, float x, const s1u_cc *k, int upd)
+ {
+     float ax = fabsf(x), a = st[0] > ax ? k->s4 : k->s3;
+@@ -158,12 +220,12 @@ float s1u_comp(float *st, float x, const s1u_cc *k, int upd)
+ #ifdef X0X_HOST
+         if (st[0] > 0.0f && st[0] <= k->below) ++s1u_comp_bound_count;
+ #endif
+-        float over = st[0] > k->below ? 6.02059991f * log2f(st[0]) - k->thr : 0.0f;
++        float over = st[0] > k->below ? 6.02059991f * comp_log2(st[0]) - k->thr : 0.0f;
+ #else
+-        float over = st[0] > 0.0f ? 6.02059991f * log2f(st[0]) - k->thr : 0.0f;
++        float over = st[0] > 0.0f ? 6.02059991f * comp_log2(st[0]) - k->thr : 0.0f;
+ #endif
+         st[2] = over > 0.0f ? over : 0.0f;
+-        st[3] = st[1] != 0.0f ? exp2f(0.166096405f * st[1]) : 1.0f;
++        st[3] = st[1] != 0.0f ? comp_exp2(0.166096405f * st[1]) : 1.0f;
+     }
+     st[1] = fm_mac_add(k->s1 * st[1], k->s2, st[2]);
+     return x * st[3];
+diff --git a/tools/build.py b/tools/build.py
+index ffdde570..ac7efeb8 100644
+--- a/tools/build.py
++++ b/tools/build.py
+@@ -841,7 +841,7 @@ def check(img, syms, dis, rt):
+     def sym(name):
+         mm = re.search(r"^([0-9a-f]+) .*\s" + name + r"$", syms, re.M)
+         return int(mm.group(1), 16) if mm else 0
+-    bss = sym("_bss_end") - 0x01C08000
++    bss = sym("_bss_end") - sym("_data_start")
+     # Pool margin means free bytes AFTER the existing 8 KiB safety reserve.
+     # Missing/duplicate/reversed/out-of-region linker symbols cannot prove fit.
+     pool_symbols = []
+@@ -852,11 +852,11 @@ def check(img, syms, dis, rt):
+             return errors, notes
+         pool_symbols.append(int(matches[0], 16))
+     pool_start, pool_end = pool_symbols
+-    if pool_start != 0x01C20000 or not pool_start <= pool_end <= 0x01C74000:
++    if not 0x01C20000 <= pool_start <= pool_end <= 0x01C74000:
+         errors.append(f"invalid pool bounds: {pool_start:#x}..{pool_end:#x}")
+         return errors, notes
+-    pool = pool_end - pool_start
+-    notes.append(f"image {len(img)} B; RAM .data+.bss {bss} B of 98304; pool {pool} B of {0x54000}")
++    pool = pool_end - 0x01C20000
++    notes.append(f"image {len(img)} B; RAM .data+.bss {bss} B of 98304; pool {pool_end - pool_start} B of {0x01C74000 - pool_start}")
+     print(f"XIP free: {APP_CODE_MAX - len(img)} B")
+     print(f"pool raw free: {0x54000 - pool} B")
+     print("pool reserve: 8192 B")
+diff --git a/tools/engine_memory_report.py b/tools/engine_memory_report.py
+index 21c42444..ccfd5242 100644
+--- a/tools/engine_memory_report.py
++++ b/tools/engine_memory_report.py
+@@ -7,7 +7,7 @@
+ Reads the ELF symbol table (JieLi nm, `nm -S`) and attributes every sized symbol to an
+ engine by its name, and to a memory area by its address:
+   flash  XIP app code area  [APP_XIP, APP_XIP + APP_CODE_MAX)
+-  ram    ordinary RAM       .data + .bss, [0x01C08000, 0x01C20000)
++  ram    ordinary RAM       .data + .bss, [_data_start, _pool_start)
+   pool   the pool           [_pool_start, _pool_end)
+   xdata  SMK XDATA region   [XDATA_XIP, XDATA_XIP + XDATA_SIZE): flash 0xAD000, font bitmaps outside the app
+   other  core-1 stack, xpool, noinit, BLE RAM, RAM code
+@@ -29,9 +29,9 @@ from pathlib import Path
+ 
+ APP_XIP = 0x02000120
+ APP_CODE_MAX = 0x86EE0           # tools/fm1pkg_make.py APP_CODE_MAX (FL_BLE_LO - 0x4120)
+-RAM_LO, RAM_HI = 0x01C08000, 0x01C20000
++RAM_LO = 0x01C08000
+ RAM_SIZE = 98304                 # tools/build.py check(): ".data+.bss ... of 98304"
+-POOL_SIZE = 0x54000              # tools/build.py: pool raw free = 0x54000 - pool
++POOL_HI = 0x01C74000             # app.ld: the pool ends at Core 1's stacks
+ POOL_RESERVE = 8192
+ XDATA_XIP, XDATA_SIZE = 0x020A9000, 0x2000   # fm1_flash_map.h FL_XDATA_LO 0xAD000 via FM1_XIP; app.ld XDATA
+ XIP_MIN = int(os.environ.get("XIP_MIN", "0"))
+@@ -72,12 +72,12 @@ def parse_nm(text):
+     return syms, marks
+ 
+ 
+-def area_of(addr, pool_lo, pool_hi):
++def area_of(addr, ram_lo, pool_lo, pool_hi):
+     if APP_XIP <= addr < APP_XIP + APP_CODE_MAX:
+         return "flash"
+     if XDATA_XIP <= addr < XDATA_XIP + XDATA_SIZE:
+         return "xdata"
+-    if RAM_LO <= addr < RAM_HI:
++    if ram_lo <= addr < pool_lo:
+         return "ram"
+     if pool_lo <= addr < pool_hi:
+         return "pool"
+@@ -88,6 +88,7 @@ def report(syms, marks, image_bytes=None):
+     pool_lo, pool_hi = marks.get("_pool_start"), marks.get("_pool_end")
+     if pool_lo is None or pool_hi is None:
+         raise ValueError("missing _pool_start/_pool_end")
++    ram_lo = marks.get("_data_start", RAM_LO)
+     table = {}
+     # Aliases and overlapping symbols (unions, local labels) share bytes: count each byte once,
+     # for the first symbol (lowest address, then largest) that covers it.
+@@ -98,10 +99,10 @@ def report(syms, marks, image_bytes=None):
+             continue
+         covered = hi
+         row = table.setdefault(engine_of(name), {"flash": 0, "ram": 0, "pool": 0, "other": 0, "xdata": 0})
+-        row[area_of(addr, pool_lo, pool_hi)] += hi - lo
+-    pool_used = pool_hi - pool_lo
++        row[area_of(addr, ram_lo, pool_lo, pool_hi)] += hi - lo
++    pool_used, pool_capacity = pool_hi - pool_lo, POOL_HI - pool_lo
+     bss_end = marks.get("_bss_end")
+-    ram_used = (bss_end - RAM_LO) if bss_end is not None else None
++    ram_used = (bss_end - ram_lo) if bss_end is not None else None
+     if image_bytes is None:
+         image_bytes = sum(r["flash"] for r in table.values())
+     xs, xe = marks.get("_xdata_start"), marks.get("_xdata_end")
+@@ -111,7 +112,8 @@ def report(syms, marks, image_bytes=None):
+         "xdata_free": XDATA_SIZE - xdata_used,
+         "xip_free": APP_CODE_MAX - image_bytes,
+         "pool_used": pool_used,
+-        "pool_margin": POOL_SIZE - pool_used - POOL_RESERVE,
++        "pool_capacity": pool_capacity,
++        "pool_margin": pool_capacity - pool_used - POOL_RESERVE,
+         "ram_used": ram_used,
+         "ram_free": (RAM_SIZE - ram_used) if ram_used is not None else None,
+     }
+@@ -126,7 +128,7 @@ def render(model, table, totals):
+         if r:
+             out.append(f"  {n:<18}{r['flash']:>9}{r['ram']:>9}{r['pool']:>9}{r['other']:>9}")
+     out.append(f"XIP free: {totals['xip_free']} B (min {XIP_MIN})")
+-    out.append(f"pool margin: {totals['pool_margin']} B (min {POOL_MIN}; pool {totals['pool_used']} of {POOL_SIZE}, reserve {POOL_RESERVE})")
++    out.append(f"pool margin: {totals['pool_margin']} B (min {POOL_MIN}; pool {totals['pool_used']} of {totals['pool_capacity']}, reserve {POOL_RESERVE})")
+     if totals["ram_used"] is not None:
+         out.append(f"ordinary RAM: {totals['ram_used']} of {RAM_SIZE} B, {totals['ram_free']} B free")
+     if totals.get("xdata_used"):

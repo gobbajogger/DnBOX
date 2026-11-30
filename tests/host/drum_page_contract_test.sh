@@ -14,7 +14,7 @@ anchors={
  'omit': ('if(drum_amp_ref(r)){amp=r;continue;}', 'if(t==T_909 && v==0 && i==4)continue; if(drum_amp_ref(r)){amp=r;continue;}'),
  'swap': ('"Tune", "Tone", "Attack", "Sound", "Decay", "Snappy", "Tail", "P.Dpth", "Pitch",', '"Attack", "Tone", "Tune", "Sound", "Decay", "Snappy", "Tail", "P.Dpth", "Pitch",'),
  'compact': ('if(drum_amp_ref(r)){amp=r;continue;}', 'if(0 && drum_amp_ref(r)){amp=r;continue;}'),
- 'hole': ('add_page(emit, nm, snd[i], i + 1 < n ? snd[i + 1] : NONE, i + 2 < n ? snd[i + 2] : NONE, i + 3 < n ? snd[i + 3] : NONE);', 'add_page(emit, nm, NONE, snd[i], i + 2 < n ? snd[i + 2] : NONE, i + 3 < n ? snd[i + 3] : NONE);'),
+ 'hole': ('for (i=0; i<n; i+=4) add_page_row(emit,nm,snd+i);', 'for (i=0; i<n; i+=4) { const pref_t refs[4]={NONE,snd[i],snd[i+2],snd[i+3]}; add_page_row(emit,nm,refs); }'),
 }
 a,b=anchors[sys.argv[1]]
 if s.count(a)!=1: raise SystemExit('production mutation anchor changed')

@@ -1,0 +1,74 @@
+{
+  "base_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+  "production_diff_sha256": "6d02efac95b7986ea9e85249ce410fd701c1dfafbf82e8da89502ffae6e036e5",
+  "sources": [
+    {
+      "path": "firmware/src/canvas_tape.h",
+      "sha256": "06616d71b72a79c6e1b89fcb1e14cb21b899003713e117a541d0dd73ac4306a9"
+    },
+    {
+      "path": "firmware/src/app/ui.c",
+      "sha256": "7b879cbddebbacda9d0c28210a13d46e0ebca0c4dcd3e006a5de281f1aa7d712"
+    },
+    {
+      "path": "firmware/src/app/canvas_tape_replay.h",
+      "sha256": "3f00ea312260dc56d72f33c68d2ad75ddc708aadcb275b913dae9103c707abed"
+    },
+    {
+      "path": "tests/host/ui_playback_raster_test.c",
+      "sha256": "23f991b3e1aa10de855922f6b181f1ad66c862bd0994aaf7aae93fe4283898dd"
+    },
+    {
+      "path": "tests/host/ui_playback_raster_test.sh",
+      "sha256": "5470c66a4f691eeda80ee899b0255ebb4d7903a27e55f916710fa81b1c7e9a47"
+    },
+    {
+      "path": "tests/run_tests.sh",
+      "sha256": "d1fdeb6a5dba0322f0c3e488e8c982f6eafcca5ccbf4309eae603b37bd0ad354"
+    }
+  ],
+  "models": {
+    "elite": {
+      "xip_free_bytes": 0,
+      "normal_ram_free_bytes": 536,
+      "pool_margin_above_8192_bytes": 688,
+      "x0x.elf": {
+        "bytes": 670324,
+        "sha256": "a94c9d01c38318c12b2c043f7abaa25cf0db7d21b74c1076d51b02bb040e15a0"
+      },
+      "x0x.bin": {
+        "bytes": 552672,
+        "sha256": "6369b0e6b7afc40158bf4e10d983ffd2bfdac2e2d14793b324a352259527b55e"
+      },
+      "xdata.img": {
+        "bytes": 8192,
+        "sha256": "287ad97fbe933727b44cfd6865912b14c8a5854b450ca342441d0f16497153b1"
+      },
+      "fittab.img": {
+        "bytes": 4864,
+        "sha256": "ec0b197148b9366475bc4ba80647112b937422197ee6bcc11e4b74bc862c77e6"
+      }
+    },
+    "pro": {
+      "xip_free_bytes": 8,
+      "normal_ram_free_bytes": 536,
+      "pool_margin_above_8192_bytes": 688,
+      "x0x.elf": {
+        "bytes": 670316,
+        "sha256": "5f988c9cd33d7d9287ec248f046f0bc439a3c28a7d7afd06249eda7794065499"
+      },
+      "x0x.bin": {
+        "bytes": 552664,
+        "sha256": "33a2fd71b9435a4525da9e571e09a621b516e38cddab53473d491827ba39b6e5"
+      },
+      "xdata.img": {
+        "bytes": 8192,
+        "sha256": "287ad97fbe933727b44cfd6865912b14c8a5854b450ca342441d0f16497153b1"
+      },
+      "fittab.img": {
+        "bytes": 4864,
+        "sha256": "ec0b197148b9366475bc4ba80647112b937422197ee6bcc11e4b74bc862c77e6"
+      }
+    }
+  }
+}

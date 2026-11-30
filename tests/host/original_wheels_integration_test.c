@@ -10,6 +10,8 @@
 static struct { uint32_t frames; int32_t wheel[2]; uint16_t wheel_mod_seq; } fm1_in;
 /* Exact native utility from firmware/src/x0x.c, absent in the host unity. */
 static inline int32_t clamp(int32_t v, int32_t lo, int32_t hi) { return v < lo ? lo : v > hi ? hi : v; }
+/* This fixture uses the synth parts, not the hardware clip page. */
+uint8_t smk_clip_mode_on(void) { return 0; }
 #include "smk_wheels.inc"
 
 extern unsigned wheel_probe_queue(void);
@@ -76,10 +78,75 @@ static void bend_is(int voice,unsigned p,float macro,float native,float bipolar)
     CHECK(wheel_probe_native105_bits(voice)==bits(native));
     CHECK(wheel_probe_bipolar_bits(voice)==bits(bipolar));
 }
+#if X0X_S1C
+extern float wheel_probe_s1_bend(int voice);
+static void synthone_wheels(int voice)
+{
+    int peer = 1 - voice;
+    load_force = 0;
+    boot(); settle();
+    select_kind(voice, ORIGINAL_SOUND_SYNTHONE);
+    select_kind(peer, ORIGINAL_SOUND_CHICAGO);
+    cold();
+    sound_t saved = proj.sound;
+    ui.view = V_PART;
+    ui.part = (uint8_t)(PART_303A + voice);
+    fm1_in.frames = 400;
+    physical(550, 615);
+    CHECK(wheel_probe_s1_bend(voice) == 8192.0f);
+
+    physical(630, 615);
+    CHECK(wheel_probe_queue() == 1 && wheel_probe_s1_bend(voice) == 8192.0f);
+    audio(128);
+    CHECK(wheel_probe_s1_bend(voice) == 16383.0f);
+    ui.part = (uint8_t)(PART_303A + peer);
+    physical(470, 615); audio(128);
+    CHECK(wheel_probe_s1_bend(voice) == 0.0f);
+    physical(550, 615); audio(128);
+    CHECK(wheel_probe_s1_bend(voice) == 8192.0f && wheel_probe_owners() == 0);
+    macro_is(peer, ORIGINAL_CHICAGO_PITCH_BEND, 0.5f);
+
+    static const unsigned midi_values[] = {0, 1, 8191, 8192, 8193, 16382, 16383};
+    for (unsigned source = 0; source < 3; ++source)
+        for (unsigned i = 0; i < sizeof midi_values / sizeof midi_values[0]; ++i) {
+            midi_bend(source, (unsigned)(2 + voice), midi_values[i]);
+            audio(1);
+            CHECK(wheel_probe_s1_bend(voice) == (float)midi_values[i]);
+        }
+    macro_is(peer, ORIGINAL_CHICAGO_PITCH_BEND, 0.5f);
+    CHECK(memcmp(&saved, &proj.sound, sizeof saved) == 0);
+    ui.part = (uint8_t)(PART_303A + voice);
+    seq.clk_src = SEQ_CLK_AUTO;
+    seq_start(&seq);
+    audio(128);
+    CHECK(seq.playing);
+    physical(550, 615);   /* consume the preceding bend touches before recording */
+    ui.rec = 1;
+    lane_t saved_lanes[NLANE];
+    memcpy(saved_lanes, proj.arr.lane, sizeof saved_lanes);
+    physical(550, 690);
+    CHECK(wheel_probe_queue() == 0 && wheel_probe_owners() == 0);
+    audio(128);
+    for (unsigned source = 0; source < 3; ++source) {
+        midi(source, (unsigned)(2 + voice), 0xb0u, 1, 127);
+        audio(128);
+        physical(550, 690);
+        CHECK(!memcmp(saved_lanes, proj.arr.lane, sizeof saved_lanes));
+    }
+    printf("PASS voice=%d kind=Synth One checks=%u physical-CQ-runtime=real PCM=%016llx\n",
+           voice, checks, (unsigned long long)pcm_hash);
+}
+#endif
 int main(int argc,char **argv)
 {
     CHECK(argc==3);
     int voice=atoi(argv[1]),kind=atoi(argv[2]),other=1-voice;
+#if X0X_S1C
+    if ((unsigned)voice < 2 && kind == ORIGINAL_SOUND_SYNTHONE) {
+        synthone_wheels(voice);
+        return 0;
+    }
+#endif
     CHECK((unsigned)voice<2 && (unsigned)kind<2);
     unsigned pb=kind?16u:20u,mod=kind?12u:2u,other_pb=kind?20u:16u,other_mod=kind?2u:12u;
     load_force=0;boot();settle();
@@ -125,6 +192,49 @@ int main(int argc,char **argv)
     physical(550,615);audio(1);macro_is(voice,mod,0.0f);
     CHECK(wheel_probe_owners()==0 && !memcmp(&saved,&proj.sound,sizeof saved));
 
+    /* Factory presets across all bass banks ignore the old held mod
+     * position. The new engine starts at its own default, without a
+     * synthetic wheel message or a saved-sound write. */
+    for (unsigned bank=ORIGINAL_SOUND_CHICAGO;bank<=ORIGINAL_SOUND_JUNO;bank++) {
+        select_kind(voice,(unsigned)bank);
+        int target_mod=engine_bass_mod_param(voice);
+        unsigned def=target_mod>=0?engine_original_value_bits(voice,(unsigned)target_mod):0;
+        select_kind(voice,(unsigned)kind);
+        ui.part=(uint8_t)(PART_303A+voice);
+        physical(550,485);audio(1);
+        macro_is(voice,mod,1.0f);
+        CHECK(engine_bass_perf(voice,2,1)==127);
+        select_kind(voice,(unsigned)bank);
+        CHECK(wheel_probe_owners()==(1u<<voice));
+        CHECK(engine_bass_perf(voice,2,1)==-1);
+        if(target_mod>=0) CHECK(engine_original_value_bits(voice,(unsigned)target_mod)==def);
+        saved=proj.sound;
+        revision=wheel_probe_revision(voice);
+        for(unsigned i=0;i<8;i++)physical(550,485);
+        CHECK(wheel_probe_queue()==0 && wheel_probe_revision(voice)==revision);
+        CHECK(engine_bass_perf(voice,2,1)==-1 && !memcmp(&saved,&proj.sound,sizeof saved));
+        physical(550,550);CHECK(wheel_probe_queue()==1);audio(1);
+        if(target_mod>=0) {
+            CHECK(engine_bass_perf(voice,2,1)==57);
+            CHECK(engine_original_value_bits(voice,(unsigned)target_mod)!=def);
+        }
+        physical(550,615);audio(1);
+        CHECK(wheel_probe_owners()==0 && !memcmp(&saved,&proj.sound,sizeof saved));
+    }
+    select_kind(voice,(unsigned)kind);cold();saved=proj.sound;
+
+    if (getenv("X0X_PRESET_WHEEL_ONLY")) {
+        unsigned def=engine_original_value_bits(voice,mod);
+        midi(0,(unsigned)(2+voice),0xb0,1,127);audio(1);
+        macro_is(voice,mod,1.0f);
+        CHECK(engine_bass_perf(voice,2,1)==127 && !memcmp(&saved,&proj.sound,sizeof saved));
+        select_kind(voice,(unsigned)kind);
+        CHECK(engine_bass_perf(voice,2,1)==-1);
+        CHECK(engine_original_value_bits(voice,mod)==def);
+        printf("PASS mod-preset switch with held wheel, all banks, voice=%d source=%d checks=%u\n",voice,kind,checks);
+        return 0;
+    }
+
     /* Each wheel can retain a different part through unrelated UI navigation. */
     ui.part=(uint8_t)(PART_303A+voice);physical(630,615);audio(1);
     ui.part=(uint8_t)(PART_303A+other);physical(630,485);audio(1);
@@ -164,7 +274,11 @@ int main(int argc,char **argv)
     midi_bend(0,15,0);audio(1);CHECK(wheel_probe_revision(voice)==revision);
     unsigned mod_bits=engine_original_value_bits(voice,mod);
     midi(0,(unsigned)(2+voice),0xb0,1,127);audio(1);
-    CHECK(engine_original_value_bits(voice,mod)==mod_bits); /* CC1 currently unhandled. */
+    macro_is(voice,mod,1.0f); /* External CC1 acquires the same live override. */
+    CHECK(engine_bass_perf(voice,2,1)==127 && !memcmp(&saved,&proj.sound,sizeof saved));
+    select_kind(voice,(unsigned)kind);
+    CHECK(engine_bass_perf(voice,2,1)==-1);
+    CHECK(engine_original_value_bits(voice,mod)==mod_bits);
     for(unsigned d=0;d<2;d++){
         midi(0,(unsigned)(2+voice),0xb0,64,d?127:0);audio(1);
         macro_is(voice,pb+1,d?1.0f:0.0f);

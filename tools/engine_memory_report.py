@@ -7,7 +7,7 @@
 Reads the ELF symbol table (JieLi nm, `nm -S`) and attributes every sized symbol to an
 engine by its name, and to a memory area by its address:
   flash  XIP app code area  [APP_XIP, APP_XIP + APP_CODE_MAX)
-  ram    ordinary RAM       .data + .bss, [0x01C08000, 0x01C20000)
+  ram    ordinary RAM       .data + .bss, [_data_start, _pool_start)
   pool   the pool           [_pool_start, _pool_end)
   xdata  SMK XDATA region   [XDATA_XIP, XDATA_XIP + XDATA_SIZE): flash 0xAD000, font bitmaps outside the app
   other  core-1 stack, xpool, noinit, BLE RAM, RAM code
@@ -29,9 +29,8 @@ from pathlib import Path
 
 APP_XIP = 0x02000120
 APP_CODE_MAX = 0x86EE0           # tools/fm1pkg_make.py APP_CODE_MAX (FL_BLE_LO - 0x4120)
-RAM_LO, RAM_HI = 0x01C08000, 0x01C20000
-RAM_SIZE = 98304                 # tools/build.py check(): ".data+.bss ... of 98304"
-POOL_SIZE = 0x54000              # tools/build.py: pool raw free = 0x54000 - pool
+RAM_LO = 0x01C08000
+POOL_HI = 0x01C74000             # app.ld: the pool ends at Core 1's stacks
 POOL_RESERVE = 8192
 XDATA_XIP, XDATA_SIZE = 0x020A9000, 0x2000   # fm1_flash_map.h FL_XDATA_LO 0xAD000 via FM1_XIP; app.ld XDATA
 XIP_MIN = int(os.environ.get("XIP_MIN", "0"))
@@ -72,12 +71,12 @@ def parse_nm(text):
     return syms, marks
 
 
-def area_of(addr, pool_lo, pool_hi):
+def area_of(addr, ram_lo, pool_lo, pool_hi):
     if APP_XIP <= addr < APP_XIP + APP_CODE_MAX:
         return "flash"
     if XDATA_XIP <= addr < XDATA_XIP + XDATA_SIZE:
         return "xdata"
-    if RAM_LO <= addr < RAM_HI:
+    if ram_lo <= addr < pool_lo:
         return "ram"
     if pool_lo <= addr < pool_hi:
         return "pool"
@@ -88,6 +87,7 @@ def report(syms, marks, image_bytes=None):
     pool_lo, pool_hi = marks.get("_pool_start"), marks.get("_pool_end")
     if pool_lo is None or pool_hi is None:
         raise ValueError("missing _pool_start/_pool_end")
+    ram_lo = marks.get("_data_start", RAM_LO)
     table = {}
     # Aliases and overlapping symbols (unions, local labels) share bytes: count each byte once,
     # for the first symbol (lowest address, then largest) that covers it.
@@ -98,10 +98,10 @@ def report(syms, marks, image_bytes=None):
             continue
         covered = hi
         row = table.setdefault(engine_of(name), {"flash": 0, "ram": 0, "pool": 0, "other": 0, "xdata": 0})
-        row[area_of(addr, pool_lo, pool_hi)] += hi - lo
-    pool_used = pool_hi - pool_lo
+        row[area_of(addr, ram_lo, pool_lo, pool_hi)] += hi - lo
+    pool_used, pool_capacity = pool_hi - pool_lo, POOL_HI - pool_lo
     bss_end = marks.get("_bss_end")
-    ram_used = (bss_end - RAM_LO) if bss_end is not None else None
+    ram_used = (bss_end - ram_lo) if bss_end is not None else None
     if image_bytes is None:
         image_bytes = sum(r["flash"] for r in table.values())
     xs, xe = marks.get("_xdata_start"), marks.get("_xdata_end")
@@ -111,9 +111,11 @@ def report(syms, marks, image_bytes=None):
         "xdata_free": XDATA_SIZE - xdata_used,
         "xip_free": APP_CODE_MAX - image_bytes,
         "pool_used": pool_used,
-        "pool_margin": POOL_SIZE - pool_used - POOL_RESERVE,
+        "pool_capacity": pool_capacity,
+        "pool_margin": pool_capacity - pool_used - POOL_RESERVE,
         "ram_used": ram_used,
-        "ram_free": (RAM_SIZE - ram_used) if ram_used is not None else None,
+        "ram_capacity": pool_lo - ram_lo,
+        "ram_free": (pool_lo - bss_end) if bss_end is not None else None,
     }
 
 
@@ -126,12 +128,14 @@ def render(model, table, totals):
         if r:
             out.append(f"  {n:<18}{r['flash']:>9}{r['ram']:>9}{r['pool']:>9}{r['other']:>9}")
     out.append(f"XIP free: {totals['xip_free']} B (min {XIP_MIN})")
-    out.append(f"pool margin: {totals['pool_margin']} B (min {POOL_MIN}; pool {totals['pool_used']} of {POOL_SIZE}, reserve {POOL_RESERVE})")
+    out.append(f"pool margin: {totals['pool_margin']} B (min {POOL_MIN}; pool {totals['pool_used']} of {totals['pool_capacity']}, reserve {POOL_RESERVE})")
     if totals["ram_used"] is not None:
-        out.append(f"ordinary RAM: {totals['ram_used']} of {RAM_SIZE} B, {totals['ram_free']} B free")
+        out.append(f"ordinary RAM: {totals['ram_used']} of {totals['ram_capacity']} B, {totals['ram_free']} B free")
     if totals.get("xdata_used"):
         out.append(f"XDATA: {totals['xdata_used']} of {XDATA_SIZE} B (flash 0xAD000), {totals['xdata_free']} B free")
-    ok = totals["xip_free"] >= XIP_MIN and totals["pool_margin"] >= POOL_MIN and totals.get("xdata_free", 0) >= 0
+    ok = (totals["xip_free"] >= XIP_MIN and totals["pool_margin"] >= POOL_MIN
+          and totals.get("xdata_free", 0) >= 0
+          and (totals["ram_free"] is None or totals["ram_free"] >= 0))
     out.append(f"engine-memory: {'PASS' if ok else 'FAIL'} {model}")
     return "\n".join(out), ok
 

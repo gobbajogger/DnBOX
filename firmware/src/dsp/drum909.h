@@ -121,6 +121,12 @@ void drum909_render_st(drum909_t *d, float *dry_l, float *dry_r, float *rev, flo
 /* Only selected tracks reach dry/send buses; every voice still advances normally. */
 void drum909_render_st_masked(drum909_t *d, float *dry_l, float *dry_r, float *rev, float *dly,
                              int n, uint16_t audible_tracks);
+#if DNBOX_DIAG_D9_ENGINE_CENTER
+/* Engine stage only: disjoint dry_l and dry_r cleared to positive zero.
+ * Neither dry bus is published to the next job before this call returns. */
+void drum909_render_engine_st_zeroed(drum909_t *d, float *dry_l, float *dry_r, float *rev, float *dly,
+                                     int n, uint16_t audible_tracks);
+#endif
 void drum909_pan_settle(drum909_t *d);   /* every pan to its target at once (the kit is silent: no zipper) */
 int drum909_nparams(int voice);
 const x0x_param_t *drum909_param(int voice, int i);

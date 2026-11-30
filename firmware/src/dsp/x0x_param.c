@@ -15,6 +15,9 @@ void x0x_pan_gains(int pot, float *l, float *r)
     *r = q < 0.0f ? c : 1.0f;
 }
 
+#if DNBOX_DIAG_D8_RENDER_SRAM && defined(__PI32V2__)
+__attribute__((section(".text.d8_render_guarded")))
+#endif
 float x0x_glide_block(float *cur, float tgt, int n)
 {
     float c = *cur, e;

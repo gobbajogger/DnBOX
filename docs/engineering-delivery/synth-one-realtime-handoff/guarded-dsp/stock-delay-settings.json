@@ -1,0 +1,14 @@
+{
+  "profile_prefix": "dual-island-1",
+  "units": {
+    "chicago_drive": [
+      "-Oz"
+    ],
+    "drum808": [
+      "-fno-unroll-loops"
+    ],
+    "drum909": [
+      "-Os"
+    ]
+  }
+}

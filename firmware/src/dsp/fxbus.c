@@ -2,6 +2,8 @@
 /* Send reverb, synced delay and master stage: a port of 9W9's er99_verb_tick,
  * er99_dly_tick, master distortion and master_glue (GPL-3.0). See fxbus.h. */
 #include "fxbus.h"
+#include "../../hal/fm_mac.h"
+#include "fx_beat_table.h"
 #include "../x0x_cold.h"          /* X0X_COLD: fxbus_init is boot only, not the send/render */
 
 static const int32_t fx_cl[4] = { 1116, 1188, 1277, 1356 };
@@ -10,10 +12,7 @@ static const int32_t fx_alr[2] = { 579, 457 };
 #define FX_RV_QUIET (1356 + 8192)          /* combs silent this long: the allpass tail is < -140 dB */
 
 /* 1/32 1/16T 1/16 1/8T 1/16. 1/8 1/4T 1/8. 1/4 1/2T 1/4. 1/2 1/2. (in beats) */
-static const float fx_beats[13] = {
-    0.125f, 1.0f / 6.0f, 0.25f, 1.0f / 3.0f, 0.375f, 0.5f, 2.0f / 3.0f,
-    0.75f, 1.0f, 4.0f / 3.0f, 1.5f, 2.0f, 3.0f
-};
+const float x0x_fx_beats[13] = X0X_FX_BEATS_VALUES;
 
 /* ---- parameters ---- */
 enum { CV_LIN, CV_EXP, CV_SW };
@@ -89,7 +88,7 @@ __attribute__((noinline)) static void fx_retime(fxbus_t *f)
     if (i < 0) i = 0;
     if (i > 12) i = 12;
     const float bpm = f->bpm >= 20.0f ? f->bpm : 120.0f;
-    float ms = fx_beats[i] * 60000.0f / bpm;
+    float ms = x0x_fx_beats[i] * 60000.0f / bpm;
     const float max_ms = (float)(f->dlen - 256) / D9_SR * 1000.0f;
     while (ms > max_ms)                 /* longer than the line (1/2. under 90 BPM): half of it, */
         ms *= 0.5f;                     /* which is still on the beat; cutting it short is not */
@@ -164,14 +163,20 @@ void fxbus_set_bpm(fxbus_t *f, float bpm)
     }
 }
 
-/* Boot only (engine_init). fxbus_process and the reverb/delay ticks stay -O2. */
+/* Boot and project reset. The render and delay ticks stay -O2. */
 X0X_COLD void fxbus_init(fxbus_t *f, int16_t *dly_buf, int dly_len)
 {
     uint8_t *p = (uint8_t *)f;
     for (unsigned i = 0; i < sizeof(*f); ++i)
         p[i] = 0;
-    for (int i = 0; i < dly_len; ++i)
-        dly_buf[i] = 0;
+#if defined(__PI32V2__)
+    extern int16_t _delay_ring_start[];
+    /* Before its first send, this ring is logically zero. Its unwritten
+     * suffix is already zero and the lease release clears the code prefix. */
+    if (!fm1_delay_code_delta || dly_buf != _delay_ring_start)
+#endif
+        for (int i = 0; i < dly_len; ++i)
+            dly_buf[i] = 0;
     f->dbuf = dly_buf;
     f->dlen = dly_len;
 
@@ -255,6 +260,74 @@ static void fx_reverb(fxbus_t *f, const float *in, float *out, float *out_r, int
         if (!any)
             return;                         /* silent in, silent lines: 0 out */
     }
+#if DNBOX_DIAG_LINEAR_VERB
+    const float damp = f->rv_damp, fb = f->rv_decay;
+    const float lvl = f->muted & 1u ? 0.0f : f->rv_level;
+    int quiet = f->rv_quiet;
+    int offset = 0;
+    while (offset < n) {
+        int count = n - offset;
+        int16_t *comb[4];
+        int16_t *base = f->comb;
+        for (int c = 0; c < 4; ++c) {
+            int remaining = fx_cl[c] - f->cpos[c];
+            if (remaining < count) count = remaining;
+            comb[c] = base + f->cpos[c];
+            base += fx_cl[c];
+        }
+        for (int c = 0; c < 2; ++c) {
+            int left = fx_al[c] - f->apos[c];
+            if (left < count) count = left;
+            int right = fx_alr[c] - f->aposr[c];
+            if (out_r && right < count) count = right;
+        }
+        float *a0 = f->ap + f->apos[0], *a1 = f->ap + fx_al[0] + f->apos[1];
+        float *r0 = f->apr + f->aposr[0], *r1 = f->apr + fx_alr[0] + f->aposr[1];
+        for (int k = 0; k < count; ++k) {
+            const int i = offset + k;
+            const float x = d9_biquad_tick(&f->rv_hp, in[i]);
+            int sums[2] = {0, 0};
+            int wr = 0;
+            for (int c = 0; c < 4; ++c) {
+                const int q = comb[c][k];
+                const float y = q * (1.0f / 2048.0f);
+                f->cdmp[c] = y + (f->cdmp[c] - y) * damp;
+                wr |= sat12_store_i(&comb[c][k], x + f->cdmp[c] * fb);
+                sums[c & 1] += q;
+            }
+            /* Four Q11 words fit exactly in the binary32 mantissa after summing. */
+            float y = (sums[0] + sums[1]) * (1.0f / 8192.0f);
+            const float q0 = a0[k], q1 = a1[k];
+            a0[k] = y + q0 * 0.5f;
+            y = q0 - y * 0.5f;
+            a1[k] = y + q1 * 0.5f;
+            out[i] += (q1 - y * 0.5f) * lvl;
+            if (out_r) {
+                y = (sums[0] - sums[1]) * (1.0f / 8192.0f);
+                const float t0 = r0[k], t1 = r1[k];
+                r0[k] = y + t0 * 0.5f;
+                y = t0 - y * 0.5f;
+                r1[k] = y + t1 * 0.5f;
+                out_r[i] += (t1 - y * 0.5f) * lvl;
+            }
+            quiet = (wr == 0 && in[i] == 0.0f) ? quiet + 1 : 0;
+        }
+        for (int c = 0; c < 4; ++c) {
+            f->cpos[c] += count;
+            if (f->cpos[c] == fx_cl[c]) f->cpos[c] = 0;
+        }
+        for (int c = 0; c < 2; ++c) {
+            f->apos[c] += count;
+            if (f->apos[c] == fx_al[c]) f->apos[c] = 0;
+            if (out_r) {
+                f->aposr[c] += count;
+                if (f->aposr[c] == fx_alr[c]) f->aposr[c] = 0;
+            }
+        }
+        offset += count;
+    }
+    f->rv_quiet = quiet;
+#else
     const float damp = f->rv_damp;
     const float fb = f->rv_decay;
     const float lvl = f->muted & 1u ? 0.0f : f->rv_level;
@@ -288,6 +361,7 @@ static void fx_reverb(fxbus_t *f, const float *in, float *out, float *out_r, int
         quiet = (wr == 0 && in[i] == 0.0f) ? quiet + 1 : 0;
     }
     f->rv_quiet = quiet;
+#endif
 }
 
 /* ===================================================================== */
@@ -470,7 +544,7 @@ void fxbus_process(fxbus_t *f, const float *dry, const float *rev, const float *
     if (n > 256)
         n = 256;
     __builtin_memcpy(out, dry, (unsigned)n * sizeof(float));
-    fx_reverb(f, rev, out, 0, n);
+    FM1_RENDER_ENTRY(fx_reverb)(f, rev, out, 0, n);
     fx_delay(f, dly, out, 0, n);
 
     if (f->dist_mode >= 1) {
@@ -496,14 +570,14 @@ void fxbus_process(fxbus_t *f, const float *dry, const float *rev, const float *
 
 /* X0X stereo: 9W9's chain on L and R. The distortion runs on each side; the glue compressor reads
  * the louder side and moves both together, so the image holds */
-void fxbus_process_st(fxbus_t *f, const float *dry_l, const float *dry_r, const float *rev, const float *dly,
+FM1_DELAY_CODE(fxbus_process_st) void fxbus_process_st(fxbus_t *f, const float *dry_l, const float *dry_r, const float *rev, const float *dly,
                       float *out_l, float *out_r, int n)
 {
     if (n > 256)
         n = 256;
     __builtin_memcpy(out_l, dry_l, (unsigned)n * sizeof(float));
     __builtin_memcpy(out_r, dry_r, (unsigned)n * sizeof(float));
-    fx_reverb(f, rev, out_l, out_r, n);
+    FM1_RENDER_ENTRY(fx_reverb)(f, rev, out_l, out_r, n);
     fx_delay(f, dly, out_l, out_r, n);
     if (f->dist_mode >= 1) {
         const float k = f->drive;

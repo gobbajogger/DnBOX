@@ -1,0 +1,32 @@
+{
+  "profile_prefix": "linear-verb-wide-1",
+  "units": {
+    "chicago_drive": [
+      "-Oz"
+    ],
+    "drum808": [
+      "-fno-unroll-loops",
+      "-fno-jump-tables"
+    ],
+    "drum909": [
+      "-Os",
+      "-fno-jump-tables"
+    ],
+    "s1c": [
+      "-Os",
+      "-fno-lto",
+      "-fno-jump-tables",
+      "-mllvm",
+      "-pi32v2-sched-type=3"
+    ],
+    "s1u": [
+      "-fno-jump-tables"
+    ],
+    "master": [
+      "-fno-jump-tables"
+    ],
+    "breaks": [
+      "-Oz"
+    ]
+  }
+}

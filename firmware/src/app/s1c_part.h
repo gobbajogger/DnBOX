@@ -17,10 +17,17 @@ enum { S1_CORE_VOICES = S1C_VOICES, S1_PART_INIT = 0xFFFFu };
 typedef struct {
     s1c e;
     uint16_t wbuf[S1C_WAP_WORDS];
+#if S1C_LIVE_DELAY
+    uint16_t *delay_spare;     /* second bank lent by the runtime owner */
+#endif
     uint8_t *arena;            /* S1C_ARENA_BYTES, or NULL: no delay/reverb */
     uint16_t program;          /* pack program, or S1_PART_INIT */
-    float detm;                /* program DETM: pitch bend scales it */
-    uint8_t damper, held;      /* held: voices kept sounding by the damper */
+#if S1C_LIVE_DELAY && DNBOX_DIAG_S1_SHARED_DELAY
+    uint8_t delay_shared;       /* retain the loan kind across preset reloads */
+#endif
+#if X0X_SYNTHONE_PATCH
+    float factory_rates[4];     /* before LFO, pan and delay rates are tempo-snapped */
+#endif
 } s1_dry_part;
 
 /* Original bitCrushSampleRate is 2048..48000 Hz. Turning up the crush
@@ -33,8 +40,21 @@ unsigned s1_part_set_pack(const uint8_t *, uint32_t);
 
 void s1_part_init(s1_dry_part *part);                    /* INIT program, no effects arena */
 void s1_part_bind(s1_dry_part *part, void *arena);       /* lend S1C_ARENA_BYTES (or NULL) */
+#if S1C_LIVE_DELAY
+void s1_part_bind_delay_spare(s1_dry_part *part, uint16_t spare[S1C_DLY_WORDS]);
+#if DNBOX_DIAG_S1_SHARED_DELAY
+void s1_part_bind_delay_scratch(s1_dry_part *part, uint16_t scratch[S1C_DLY_WORDS]);
+#endif
+#endif
 int s1_part_program(s1_dry_part *part, unsigned program); /* pack program or S1_PART_INIT; 1 = loaded */
+unsigned s1_part_set_split_pack(const uint8_t *, uint32_t, const uint8_t *, uint32_t);
 unsigned s1_part_programs(void);                         /* programs in the mapped pack, 0 if none */
+typedef struct {
+    const char *name;
+    unsigned first, count;       /* zero-based pack program range */
+} s1_factory_bank;
+unsigned s1_part_banks(void);
+int s1_part_bank(unsigned bank, s1_factory_bank *out);
 /* Display name of pack program n (cold path, one shared buffer): "S1 n+1" without a pack. */
 const char *s1_part_program_name(unsigned program);
 void s1_part_all_off(s1_dry_part *part);
@@ -42,6 +62,8 @@ void s1_part_all_off(s1_dry_part *part);
 int s1_patch_slot(unsigned factory_id);
 float s1_part_patch_value(const s1_dry_part *, unsigned slot);
 void s1_part_apply_cell(s1_dry_part *, const uint8_t cell[32]);
+void s1_part_set_extra(s1_dry_part *, const uint8_t extra[S1_EXTRA_BYTES], unsigned id);
+void s1_part_apply_extra(s1_dry_part *, const uint8_t extra[S1_EXTRA_BYTES]);
 #endif
 int s1_part_param(s1_dry_part *part, unsigned id, float value);
 int s1_part_note(s1_dry_part *part, unsigned key, unsigned velocity);

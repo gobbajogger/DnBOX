@@ -9,6 +9,39 @@ static void mix_render_ms(int ms)
   now_ms+=6;engine_render(audio,256);
  }
 }
+static void light_pending_mutes(void)
+{
+    static uint16_t baseline[240 * BAND_H], pending[240 * BAND_H];
+    const uint16_t ink = RGB(104,60,10);
+    for (int kit = 0; kit < NKIT; ++kit) {
+        setup(V_MIX,kit);
+        palette_set(5);
+        *page_of(V_MIX) = kit + 1;
+        ui.sel[kit] = 0;
+        build_pages();
+        ui_frame();
+        memcpy(baseline,fb+(BAND_H+MAIN_Y)*240,sizeof baseline);
+        seq.vmute_q = 3u << (kit * NDRUM);
+        ui_frame();
+        shot(kit ? "mix808-light-pending" : "mix909-light-pending");
+        memcpy(pending,fb+(BAND_H+MAIN_Y)*240,sizeof pending);
+        for (int v = 0; v < 2; ++v) {
+            int x0 = 8 + v*21, right = x0 + 17, y0 = 96 - BAND_H;
+            cv_begin(240,BAND_H,C_BLACK);
+            memcpy(cv_px,baseline,sizeof baseline);
+            text_r(right,y0,&FONT_T,"0",ink);
+            unsigned pixels = 0;
+            for (int y = y0; y < y0 + FONT_T.h; ++y)
+                for (int x = x0; x < right; ++x)
+                    if (cv_px[y*240+x] != baseline[y*240+x]) {
+                        CHECK(pending[y*240+x] == cv_px[y*240+x]);
+                        ++pixels;
+                    }
+            CHECK(pixels > 0);
+        }
+    }
+}
+
 int main(void)
 {
  for(int kit=0;kit<2;kit++)for(int state=0;state<3;state++) {
@@ -65,6 +98,7 @@ int main(void)
    CHECK(cv_px[(y-BAND_H)*240+15]==swap16(hit&&!muted?col:C_LINE));       /* the rail continues */
   CHECK(cv_px[(107-BAND_H)*240+15]!=swap16(col));                            /* and ends at 106 */
  }
+ light_pending_mutes();
  test_distinct_maps(); /* Both kits, both banks: level and pan mapping unchanged. */
  printf("drum_mix_material PASS (%u checks)\n",checks);return 0;
 }

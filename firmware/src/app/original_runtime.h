@@ -39,6 +39,9 @@ typedef struct {
 #endif
 typedef struct {
     original_runtime_backend dsp;
+#if X0X_S1C && S1C_LIVE_DELAY && !DNBOX_DIAG_S1_SHARED_DELAY
+    _Alignas(4) uint16_t s1_delay_spare[S1C_DLY_WORDS];  /* owner-local live delay migration */
+#endif
 #if X0X_ARP_ENGINE
     original_runtime_arp arp;
 #endif
@@ -51,10 +54,17 @@ typedef struct {
     int8_t status;
 } original_runtime_part;
 typedef union {
+#if X0X_S1C && DNBOX_S1_WORK_SPLIT
+    s1c_split s1_worker;    /* shared XPOOL on native; only used after mailbox ownership retires */
+#endif
     float metal[4][256]; /* split 808 render, before the owning bass uses this space */
     struct { uint32_t left[256], right[256]; int16_t converted[2][256], scratch[4][256]; } chicago;
     struct { uint32_t left[256], right[256]; int32_t dry[2][256]; int16_t scratch[2][256]; } miami;
 } original_runtime_workspace;
+#if X0X_S1C && DNBOX_S1_WORK_SPLIT && !defined(X0X_HOST)
+_Static_assert(sizeof(original_runtime_workspace)==5120u,"worker cannot increase the shared workspace");
+#endif
+
 
 /* Cold/adoption operations use the explicit seven-type Chicago selection
  * policy. Its owner remains caller-owned at a stable address. Missing resources
@@ -99,6 +109,7 @@ int original_runtime_arp_config(original_runtime_part *, const engine_arp_cfg *)
 void original_runtime_arp_clock(original_runtime_part *, uint64_t pos_q8, uint32_t beat_q8, int start);
 int original_runtime_arp_view(const original_runtime_part *, unsigned *step, uint32_t *frames);
 #endif
+int original_runtime_s1_early_ok(const original_runtime_part *p);
 int original_runtime_render(original_runtime_part *, original_runtime_workspace *,
     float *left, float *right, unsigned frames);
 

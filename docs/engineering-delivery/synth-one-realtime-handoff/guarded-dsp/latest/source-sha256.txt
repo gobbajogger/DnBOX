@@ -1,0 +1,13 @@
+db82b07028c21fb4a9f1aa4ca4d61e8ffd360a1de6f7bc66b3630b4ff9a66bb7  ./canvas/dma-sharing.patch
+ccc6552a6d89ae29592027fe32dcfdb1d583956adae78bad2f8ad3f5ea5231cc  ./canvas/stock-slices.patch
+c9b4ccd054fb6c9c7f96a8002cd82e8e8e90d74e60df19a3b09aa6c53f192034  ./chicago-proof/firmware.patch
+df2b0d66fc8d2b147a701f13f12f459d1905d0678265c162bb2c9166329d3280  ./exact-audio/reverb-only.patch
+24db0ab73c322fd041525f1f011e36fa63133106d6a6586851e1064f9b38582d  ./exact-audio/wide-five-reverb-complete.patch
+f8a0b84e192c5bd03fca770d0adb2741c948c5b2eb562bff5c1060e2e1e381f9  ./exact-pool/stock-delay-five.patch
+53bb78261c2392609755d10d23ab02472634b6953976c3de41b89e3d00d8466c  ./exact-pool/stock-delay-master.patch
+2fa383fac0ec897b5e85061f003516a6cc004fce18c7a5af1b8729f2f2935da8  ./kit-balance/firmware.patch
+cab4138c739fdd28644ef225a08ae76fed173baf4bb2fd531fa51943b0f994c8  ./live-chicago/firmware.patch
+6230689145dc61f075e9db57dd1910749bdf18bdb79435e73aef0ebc15267ed3  ./recent/firmware.patch
+8a1b9f1cd8098039e5b806c8d0ce8a578d2a14fe0fcbdcaca151e3ce4fed0518  ./upper-data/stock-delay-upper-data.patch
+fcb13007f962b67c13bbfda2c345dc2abd5969c2c943b0c1b90e07ef165f046b  ./wide-service-work/tom-diagnostic.patch
+0b893dc810ccc017440e96700ac174e80a671c43d951f182abfee655d32cbb88  ./wide-service-work/whole-worker-diagnostic.patch

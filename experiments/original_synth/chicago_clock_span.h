@@ -11,6 +11,9 @@
  * supplies finite nonnegative accumulators and finite positive BPM/threshold.
  * The literal path also handles negative accumulators left by borrowed state.
  */
+#if DNBOX_DIAG_CHICAGO_SCHED_SRAM
+__attribute__((always_inline))
+#endif
 static inline uint32_t original_chicago_clock_span(float *value,float bpm,float threshold,uint32_t frames){
  float x=*value;uint32_t n=0;
  while(n<frames){

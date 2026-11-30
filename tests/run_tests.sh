@@ -109,18 +109,18 @@ test_class() {
     breaks-page|projects-page|ble-acl-start-flags|ble-hci-completed|ble-acl-zero-credit|ble-zero-conn|ble-link-epoch-reset|smc-reconnect-epoch|smc-boot-saved-roles|smc-ble-payload|ble-central-first-notification|ble-dual-peer|ble-one-peer-command|ble-one-peer-contract|ble-command-credit|ble-controller-heap|ble-ctl-fail-return|ble-disconnect-status|ble-sysex-bounds|ble|ble-package|smk-package|smk-ota-entry*|smk-update-loader|smk-build-package*|\
     smk-clip-ble-clear|smk-clip-ble-notify|installer-ctl|ctl-read-framing|installer-backup-snapshot) TEST_CLASS=S ;;
     composed-features|composed-panic-cutover|panic-clear|panic-order|panic-mutants|live-key-epoch|midi-epoch-step|composed-ui-identity|synthone-slot|juno-slot-integration|held-chord-integration|poly-chord-integration|project-rates-companion|composed-smc-panic) TEST_CLASS=G ;;
-    s1c-slot|s1c-programs|s1c-fx-controls|synth-arp-hooks) TEST_CLASS=G ;;
-    ui-synthone-patch|ui-synthone-frames) TEST_CLASS=G ;;   # SMK host fixtures regenerate build/gen
+    s1c-slot|s1c-programs|s1c-delay-wrap|s1c-fx-controls|s1c-silent-advance|s1c-idle-matrix|s1c-idle-engine|s1c-idle-tail|synth-arp-hooks) TEST_CLASS=G ;;
+    ui-synthone-patch|ui-synthone-patch-compact|ui-synthone-frames|ui-synthone-direct|ui-synthone-tape|ui-playback-raster) TEST_CLASS=G ;;   # SMK host fixtures regenerate build/gen
     rec-live-smk) TEST_CLASS=S ;;   # these read build/gen from host-build (phase 1)
-    save-note-quiet|original-release-integration|original-release-ui|freeplay-rate-pads|freeplay-live-keys|synth-bus-mute|storage-warning|freeplay-latency|pads-in-settings|boot-screen|ui-theme) TEST_CLASS=G ;;
+    save-note-quiet|original-release-integration|original-release-ui|freeplay-rate-pads|freeplay-live-keys|rec-37-physical-keys|synth-bus-mute|storage-warning|freeplay-latency|pads-in-settings|boot-screen|ui-theme) TEST_CLASS=G ;;
     rec-held-duration|rec-endpoint-lifecycle|rec-endpoint-storage|rec-nonforward-guard|pattern-preset-notelock) TEST_CLASS=G ;;
-    dsp-host-linkage|drum-pan|stereo|drum909-adpcm|drum909|copy-semantics|song-actions|home-globe-part|home-globe-part-matrix|seq-pad-led|seq-hit-light|seq-lane-label-tap|ui-feedback|home-overview|part-order|sound-matrix|sound-layout|chicago-presentation|chicago-readout|matrix-knob-caption|preset-navigation-noop|ui-303-entry|host-build|gen-nonfont-tables|project-protocol|project-runtime|project-stage|project-save-preflight|smp-begin-cancel|smc-fx-caption|smc-fx-page-port|smc-fx-two-page-strip|smc-fx-echo-page|smc-fx-peer-view|smc-fx-preset-preserve|smc-reachability|smc-ui|drum-page-contract|smc-ui-popup|ui-shared-glyph|ui-glyph-polish|ui-tape-reel|ui-perf-labels|ui-stock-no-perf|ui-chicago-env-motion|ui-drum-mix-material|smc-mixer-page|smc-ui-bounds|smc-ui-negative|smc-drum-mutes|smc-drum-rs|smc-performance-abort|smc-record-feedback|smc-lock|smc-lock-beat|smc-multi-peer|smc-multi-peer-negative|smc-select-mode|smc-pause-loss|smk-wheel-mode|perf-wheel-motion|miami-mw-wobble|smc-pickup-acceptance|roll-marks) TEST_CLASS=G ;;
+    dsp-host-linkage|drum-pan|stereo|drum909-adpcm|drum909|copy-semantics|song-actions|home-globe-part|home-globe-part-matrix|seq-pad-led|seq-hit-light|seq-lane-label-tap|ui-feedback|home-overview|part-order|sound-matrix|sound-layout|chicago-presentation|chicago-readout|matrix-knob-caption|preset-navigation-noop|sound-input-hotfix|bass-automation-switch|ui-303-entry|host-build|gen-nonfont-tables|project-protocol|project-runtime|project-stage|project-save-preflight|smp-begin-cancel|smc-fx-caption|smc-fx-page-port|smc-fx-two-page-strip|smc-fx-echo-page|smc-fx-peer-view|smc-fx-preset-preserve|smc-reachability|smc-ui|drum-page-contract|smc-ui-popup|ui-shared-glyph|ui-glyph-polish|ui-tape-reel|ui-perf-labels|ui-stock-no-perf|ui-chicago-env-motion|ui-drum-mix-material|smc-mixer-page|smc-ui-bounds|smc-ui-negative|smc-drum-mutes|smc-drum-rs|smc-performance-abort|smc-record-feedback|smc-lock|smc-lock-beat|smc-multi-peer|smc-multi-peer-negative|smc-select-mode|smc-pause-loss|smk-wheel-mode|perf-wheel-motion|miami-mw-wobble|smc-pickup-acceptance|roll-marks) TEST_CLASS=G ;;
     adaptive-break-controls|adaptive-break-storage|audio-stress) TEST_CLASS=G ;;
     perf-wheel-noise|ext-midi-rec-smk) TEST_CLASS=G ;;   # generates and reads shared build/gen headers
-    dsp-host-linkage|drum-pan|stereo|drum909-adpcm|drum909|copy-semantics|song-actions|home-globe-part|home-globe-part-matrix|seq-pad-led|seq-hit-light|roll-marks|seq-lane-label-tap|ui-feedback|home-overview|part-order|sound-matrix|sound-layout|chicago-presentation|chicago-readout|matrix-knob-caption|preset-navigation-noop|ui-303-entry|host-build|gen-nonfont-tables|project-protocol|project-runtime|project-stage|project-save-preflight|smp-begin-cancel|smc-fx-caption|smc-fx-page-port|smc-fx-two-page-strip|smc-fx-echo-page|smc-fx-peer-view|smc-fx-preset-preserve|smc-reachability|smc-ui|drum-page-contract|smc-ui-popup|smc-remainder|smc-popup-engine|smc-audit-core|smc-audit-contract|ui-shared-glyph|ui-glyph-polish|ui-tape-reel|ui-perf-labels|ui-stock-no-perf|ui-chicago-env-motion|ui-drum-mix-material|smc-mixer-page|smc-ui-bounds|smc-ui-negative|smc-drum-mutes|smc-drum-rs|smc-performance-abort|smc-record-feedback|smc-lock|smc-lock-beat|smc-multi-peer|smc-multi-peer-negative|smc-select-mode|smc-pause-loss|smk-wheel-mode|perf-wheel-motion|miami-mw-wobble|smc-pickup-acceptance) TEST_CLASS=G ;;
+    dsp-host-linkage|drum-pan|stereo|drum909-adpcm|drum909|copy-semantics|song-actions|home-globe-part|home-globe-part-matrix|seq-pad-led|seq-hit-light|roll-marks|seq-lane-label-tap|ui-feedback|home-overview|part-order|sound-matrix|sound-layout|chicago-presentation|chicago-readout|matrix-knob-caption|preset-navigation-noop|sound-input-hotfix|bass-automation-switch|ui-303-entry|host-build|gen-nonfont-tables|project-protocol|project-runtime|project-stage|project-save-preflight|smp-begin-cancel|smc-fx-caption|smc-fx-page-port|smc-fx-two-page-strip|smc-fx-echo-page|smc-fx-peer-view|smc-fx-preset-preserve|smc-reachability|smc-ui|drum-page-contract|smc-ui-popup|smc-remainder|smc-popup-engine|smc-audit-core|smc-audit-contract|ui-shared-glyph|ui-glyph-polish|ui-tape-reel|ui-perf-labels|ui-stock-no-perf|ui-chicago-env-motion|ui-drum-mix-material|smc-mixer-page|smc-ui-bounds|smc-ui-negative|smc-drum-mutes|smc-drum-rs|smc-performance-abort|smc-record-feedback|smc-lock|smc-lock-beat|smc-multi-peer|smc-multi-peer-negative|smc-select-mode|smc-pause-loss|smk-wheel-mode|perf-wheel-motion|miami-mw-wobble|smc-pickup-acceptance) TEST_CLASS=G ;;
     adaptive-break-controls|adaptive-break-storage) TEST_CLASS=G ;;
     synth-param-jump|param-write-sources|ui-drum-glyph|ui-808-stage-rows|ui-drum-curve-axes|ui-midi-next-cancel|ui-selected-adsr-readout|ui-envelope-graph|ui-terse-action-copy|ui-terse-action-copy-sel|ui-fx-feedback-context|ui-no-loss-return|ui-song-empty-action|ui-key-sound-state|ui-drum-mix-selected|ui-synth-step-footer|ui-sound-footer-oracle|ui-release-footer-mutants|ui-pattern-sound-identity|ui-freeplay-state|ui-drum-tune-role|ui-snare-tone-law) TEST_CLASS=G ;;   # regenerates build/gen via smc_ui_test.sh
-    chicago-adsr-graph|ui-adsr-engine-graph|ui-drum-amp-graph|ui-drum-single-lane|ui-drum-kit-section|ui-list-feedback|ui-reverb-return|ui-settings-sections|ui-text-units|ui-arp-seq) TEST_CLASS=G ;;
+    chicago-adsr-graph|ui-adsr-engine-graph|ui-drum-amp-graph|ui-drum-single-lane|ui-drum-kit-section|ui-list-feedback|ui-reverb-return|ui-settings-sections|ui-text-units|ui-arp-seq|ui-arp-engine|ui-arp-engine-compact) TEST_CLASS=G ;;
     bass-presets-map|bass-presets-export|bass-presets-live|bass-legacy-display|bass-tagged-storage|bass-303-adapt) TEST_CLASS=G ;;
     scenario-*|perf-scratch|render-timing) TEST_CLASS=C ;;   # perf-scratch compares with scenario perfsave: it runs after the scenarios
     *) TEST_CLASS=P ;;
@@ -350,6 +350,12 @@ run composed-ui-identity env SMC_UI_TEST_FILE=tests/host/composed_ui_identity_te
 run synthone-slot env SMC_UI_TEST_FILE=tests/host/synthone_slot_test.c SMC_UI_OUT=build/host/synthone-slot sh tests/host/smc_ui_test.sh
 run s1c-slot env X0X_S1C=1 X0X_HOST_DEFS="-DX0X_S1C=1 -DX0X_SYNTHONE_PATCH=1" SMC_UI_TEST_FILE=tests/host/synthone_slot_test.c SMC_UI_OUT=build/host/s1c-slot sh tests/host/smc_ui_test.sh
 run s1c-programs sh tests/host/s1c_programs_test.sh "$OUT/s1c-programs"
+run s1c-delay-wrap sh tests/host/s1c_delay_wrap_test.sh
+run s1c-delay-live sh tests/host/s1c_delay_live_test.sh
+run s1c-silent-advance sh tests/host/s1c_silent_advance_test.sh
+run s1c-idle-matrix sh tests/host/s1c_idle_matrix_test.sh
+run s1c-idle-tail sh tests/host/s1c_idle_tail_test.sh
+run s1c-idle-engine sh tests/host/s1c_idle_engine_test.sh "$OUT/s1c-idle-engine"
 run s1c-fx-controls sh tests/host/s1c_fx_controls_test.sh "$OUT/s1c-fx-controls"
 run synth-arp-hooks sh tests/host/synth_arp_hooks_test.sh "$OUT/synth-arp-hooks"
 run synthone-envelope-dnbx python3 -B tests/host/test_synthone_dnbx_envelope.py
@@ -445,6 +451,7 @@ run synth-bus-mute sh tests/host/synth_bus_mute_test.sh
 run storage-warning sh tests/host/storage_warning_test.sh
 run freeplay-latency sh tests/host/freeplay_latency_test.sh
 run lcd-bounded-tiles sh tests/host/lcd_bounded_test.sh
+run ui-playback-raster sh tests/host/ui_playback_raster_test.sh
 run pads-in-settings sh tests/host/pads_in_settings_test.sh
 run boot-screen sh tests/host/boot_screen_test.sh
 run ui-theme env ORIGINAL_UI_TEST_FILE=tests/host/ui_theme_test.c sh tests/host/original_release_ui_test.sh build/ui-theme/theme
@@ -456,6 +463,7 @@ run sample-header-alignment python3 -B tests/host/sample_header_alignment_test.p
 run editor-diagnostic-count python3 -B tests/host/editor_diagnostic_count_test.py
 run storage-scratch sh tests/host/run_storage_scratch.sh
 run project-stage sh tests/host/run_project_stage.sh
+run ui-clip-channel1 sh tests/host/ui_clip_channel1_test.sh
 run pattern-preset-notelock sh tests/host/pattern_preset_notelock_test.sh build/pattern-preset-notelock
 if [ "$PIL_SKIP" = 1 ]; then not_run project-runtime Pillow; else run project-runtime sh tests/host/project_runtime_test.sh; fi
 if [ "$PIL_SKIP" = 1 ]; then not_run save-note-quiet Pillow; else run save-note-quiet sh tests/host/save_note_quiet_test.sh; fi
@@ -582,6 +590,7 @@ run ui-reverb-return python3 tests/host/ui_reverb_return_test.py
 run ui-text-units sh tests/host/ui_text_units_test.sh
 run ui-arp-seq sh tests/host/ui_arp_seq_test.sh
 run ui-arp-engine sh tests/host/ui_arp_engine_test.sh
+run ui-arp-engine-compact env X0X_S1C=1 X0X_HOST_DEFS="${X0X_HOST_DEFS:-} -DX0X_S1C=1" sh tests/host/ui_arp_engine_test.sh "$OUT/ui-arp-engine-compact"
 run smc-ui-bounds sh tests/host/smc_ui_bounds_test.sh
 run_on_demand smc-ui-negative python3 tests/host/smc_ui_negative_test.py
 run smc-mapping python3 tests/host/smc_mapping_test.py
@@ -830,6 +839,7 @@ run vca-sustain sh tests/host/vca_sustain_test.sh   # 3c2ad0ec
 run chicago-ens-hoist python3 tests/host/run_chicago_ens_hoist.py   # 5b158ba2
 run chicago-modulation-hoist python3 tests/host/run_chicago_modulation_hoist.py   # c994d659
 run audio-stress sh tests/host/audio_stress_test.sh
+run alnk-dma-xrun sh tests/host/alnk_dma_xrun_test.sh
 run stock-render-profiling python3 tests/host/stock_render_profiling_test.py
 run render-timing-repetitions python3 tests/host/test_render_timing_repetitions.py
 run render-timing sh tests/host/render_timing_regression_test.sh   # per-block render CPU time: 0 late blocks, engine mean/max vs tests/host/render_timing_baseline.json
@@ -840,7 +850,10 @@ if [ "$PIL_SKIP" = 1 ]; then not_run chicago-readout Pillow; else run chicago-re
 # Sound supplies these descriptors when the two lanes are integrated.
 if [ -f firmware/src/app/s1_patch.h ]; then
     run ui-synthone-patch env X0X_SYNTHONE_PATCH=1 X0X_HOST_DEFS="${X0X_HOST_DEFS:-} -DX0X_SYNTHONE_PATCH=1" SMC_UI_TEST_FILE=tests/host/ui_synthone_patch_test.c SMC_UI_OUT="$OUT/ui-synthone-patch" sh tests/host/smc_ui_test.sh
+    run ui-synthone-patch-compact env X0X_S1C=1 X0X_SYNTHONE_PATCH=1 X0X_HOST_DEFS="${X0X_HOST_DEFS:-} -DX0X_S1C=1 -DX0X_SYNTHONE_PATCH=1" SMC_UI_TEST_FILE=tests/host/ui_synthone_patch_test.c SMC_UI_OUT="$OUT/ui-synthone-patch-compact" sh tests/host/smc_ui_test.sh
     run ui-synthone-frames env X0X_SYNTHONE_PATCH=1 X0X_HOST_DEFS="${X0X_HOST_DEFS:-} -DX0X_SYNTHONE_PATCH=1" SMC_UI_TEST_FILE=tests/host/ui_synthone_frame_test.c SMC_UI_OUT="$OUT/ui-synthone-frames" sh tests/host/smc_ui_test.sh
+    run ui-synthone-direct sh tests/host/ui_synthone_direct_test.sh "$OUT/ui-synthone-direct"
+    run ui-synthone-tape sh tests/host/ui_synthone_tape_test.sh
 fi
 run ui-drum-glyph sh tests/host/ui_drum_glyph_test.sh
 run ui-808-stage-rows sh tests/host/ui_808_stage_rows_test.sh
@@ -895,6 +908,16 @@ run ui-stock-no-perf env SMC_UI_TEST_FILE=tests/host/ui_stock_no_perf_test.c SMC
 run ui-chicago-env-motion sh tests/host/ui_chicago_env_motion_test.sh
 if [ "$PIL_SKIP" = 1 ]; then not_run matrix-knob-caption Pillow; else run matrix-knob-caption sh tests/host/matrix_knob_caption_test.sh; fi
 if [ "$PIL_SKIP" = 1 ]; then not_run preset-navigation-noop Pillow; else run preset-navigation-noop sh tests/host/preset_navigation_noop_test.sh; fi
+if [ "$PIL_SKIP" = 1 ]; then
+  not_run sound-input-hotfix Pillow
+  not_run rec-37-physical-keys Pillow
+  not_run bass-automation-switch Pillow
+else
+  run sound-input-hotfix sh tests/host/sound_input_hotfix_test.sh
+  run rec-37-physical-keys sh tests/host/rec_37_keys_test.sh
+  run bass-automation-switch sh tests/host/bass_automation_switch_test.sh
+  run engine-automation-project-browser node tests/host/engine_automation_project_browser_test.mjs
+fi
 if [ "$PIL_SKIP" = 1 ]; then not_run ui-303-entry Pillow; elif [ "$ASAN_SKIP" = 1 ]; then not_run ui-303-entry ASan; else run ui-303-entry sh tests/host/pro_303_entry_crash_test.sh; fi
 # When X0X_TESTS selects scenarios alone, host-build is filtered out — build x0x_host here
 # (same pattern as perf-scratch) so filtered-alone runs do not fail on a missing binary.

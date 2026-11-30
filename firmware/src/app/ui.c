@@ -28,6 +28,9 @@
 #include "miami_ms20.h"
 #endif
 #include "bass_pattern_preset.h"
+#if X0X_S1C
+#include "s1c_part.h"
+#endif
 
 /* Keep screen renderers out of their callers on SMK to reduce code size.
  * Drawing operations, fonts and audio code stay unchanged. */
@@ -212,7 +215,7 @@ typedef struct {
     uint8_t step_edited;
     uint8_t paste_src[NPARTS];        /* source slots chosen with a paste target; stable through confirmation */
     uint8_t brk_choice_on, brk_choice_bank, brk_choice_slot, brk_choice_pat;
-    uint8_t step_preview;              /* the held step is sounding (only while stopped) */
+    uint8_t step_preview, step_preview_note;              /* the held step is sounding (only while stopped) */
     uint8_t step_created;              /* the press turned the held step on (its release keeps it) */
     int8_t brk_held;                   /* BREAK: the white key (16th) held, -1 none */
     int8_t hold_step;                  /* a drum machine: the step (white key) held, -1 none */
@@ -262,6 +265,8 @@ static ui_t ui;
  * keyboard's remembered page. Keep a SOUND-page selection effective across the
  * asynchronous bank change; only physical keyboard input accepts the new page. */
 static uint8_t bass_layout_pending_mask, bass_layout_on_sound_page;
+
+
 static void bass_layout_note_remote_edit(int voice);
 static void bass_layout_accept(void);
 /* SMC is a presentation layer; its implementation follows this file in the unity build. */
@@ -282,7 +287,10 @@ static void mark_dirty(void) { ui.dirty = 1; }
 static uint8_t save_wait;
 static void live_boundary(int entry);
 static void keyboard_panic_reset(uint32_t btn);
-static uint8_t project_busy, project_revision;
+static uint8_t project_busy, project_revision, project_reset_wait;
+static int8_t sound_reset_wait=-1;
+static int ui_physical_notes_pending(unsigned mask);
+static int ui_physical_owner_held(int b);
 static uint32_t song_structure_revision; /* runtime identity epoch for frozen song-bar controls */
 int ui_project_busy(void) { return project_busy != 0; }
 X0X_COLD static void project_input_sync(void)
@@ -441,6 +449,9 @@ enum { R_NONE, R_ENG, R_SWING, R_DLEN, R_DRATE, R_BLEN, R_BRATE, R_BDIR, R_BTRAN
 #if X0X_SYNTHONE_PATCH
 enum { R_S1PATCH = R_NOTELOCK + 1 };
 #endif
+#if X0X_S1C
+enum { R_S1BANK = R_NOTELOCK + 3 };
+#endif
 #if X0X_ARP_HOOKS
 enum { R_ARP = R_NOTELOCK + 2 };          /* a: ARP_F_* field, b: bass voice */
 static const x0x_param_t *arp_desc(unsigned field);
@@ -459,13 +470,33 @@ static int original_display_value(pref_t r);
 static const ui_original_control_view *original_text_view(pref_t r, int value);
 static void build_pages(void);
 #if X0X_SYNTHONE_PATCH
-/* A matrix band takes one coherent snapshot. Input handlers always read the
- * owner immediately before queuing a change against its revision. */
+#if !X0X_S1C
+/* The smaller Synth One build draws its patch from one coherent snapshot. */
 static const s1_patch_snapshot *s1_draw_patch;
+#else
+#include "ui_synthone_controls.h"
+static uint8_t s1_panel_group[NBASS];
+
+static int s1_direct_editor(void)
+{ return ui.view == V_PART && is_303() && engine_bass_bank(bidx()) == ORIGINAL_SOUND_SYNTHONE; }
+
+static const uint8_t *s1_editor_row(pref_t r)
+{
+    return s1_editor_controls[r.c];
+}
+#endif
+static unsigned s1_ref_id(pref_t r)
+{
+#if X0X_S1C
+    return s1_editor_row(r)[0];
+#else
+    const s1_patch_descriptor *d = s1_patch_at(r.c);
+    return d ? d->factory_id : 255u;
+#endif
+}
 static int s1_read(pref_t r, s1_patch_value *value)
 {
-    const s1_patch_descriptor *d = s1_patch_at(r.c);
-    return d && engine_s1_patch_read(r.b, d->factory_id, value);
+    return engine_s1_patch_read(r.b, s1_ref_id(r), value);
 }
 static void s1_edit(pref_t r, int value, int relative)
 {
@@ -473,9 +504,16 @@ static void s1_edit(pref_t r, int value, int relative)
     if (!s1_read(r, &owner)) return;
     if (relative) value += owner.position;
     if (value < 0) value = 0;
-    if (value > S1_PATCH_STEPS) value = S1_PATCH_STEPS;
-    const s1_patch_descriptor *d = s1_patch_at(r.c);
-    int status = engine_s1_patch_set(r.b, owner.revision, d->factory_id, (unsigned)value);
+    unsigned id = s1_ref_id(r);
+#if X0X_S1C
+    unsigned maximum = s1_extra_steps(id);
+#else
+    unsigned maximum = S1_PATCH_STEPS;
+#endif
+    if ((unsigned)value > maximum) value = (int)maximum;
+    if (relative && value == owner.position) return;
+    int status = relative ? engine_s1_patch_turn(r.b, owner.revision, id, (unsigned)value) :
+                            engine_s1_patch_set(r.b, owner.revision, id, (unsigned)value);
     if (status == S1_EDIT_QUEUED) mark_dirty();
     else say(status == S1_EDIT_BUSY ? (owner.note_locked ? "NOTE LOCK" : "EDIT BUSY - RETRY") :
              "PATCH CHANGED", 0);
@@ -485,6 +523,22 @@ static const char *const BENGINE_N[] = {"CHICAGO", "MIAMI", "SYNTH ONE", "SUPERJ
 static const x0x_param_t BENGINE_P = {"ENGINE",3,0,BENGINE_N};
 static x0x_param_t BPRESET_P = {"PRESET",54,0,0};
 static const x0x_param_t BSTATUS_P = {"STATUS",0,0,0};
+#if X0X_S1C
+static x0x_param_t S1BANK_P = {"BANK",0,0,0};
+
+/* Factory 0 is INIT. The named banks partition the immutable global IDs. */
+static X0X_COLD int s1_sound_bank(int preset, s1_factory_bank *bank)
+{
+    for (unsigned i = 0; preset > 0 && s1_part_bank(i, bank); ++i) {
+        if ((unsigned)(preset - 1) - bank->first < bank->count) {
+            ++bank->first;
+            return (int)i + 1;
+        }
+    }
+    *bank = (s1_factory_bank){"INIT", 0, 1};
+    return 0;
+}
+#endif
 /* per-pattern preset recall (owner 2026-11-12 02:42): 0 OFF, else the preset number in the
  * part's current engine. Codes 1..81=Chicago, 129..158=Miami and
  * 193..196=historical slot-2 (all load as Synth One init). Reuse the original pattern byte without migration. */
@@ -557,7 +611,7 @@ static const char *const SMC_ROLE_N[] = {"DEVICE", "SMC HOST"};
 static const char *const SMC_MAP_N[] = {"DAW", "USER"};
 static const x0x_param_t SMC_ROLE_P = {"BT ROLE", 1, 0, SMC_ROLE_N};
 static const x0x_param_t SMC_MAP_P = {"SMC PRESET", 1, 0, SMC_MAP_N};
-static const x0x_param_t CKCH_P = {"CLIP KEYS CH", 13, 0, 0};  /* clip mode keybed channel 2-15 (0 = 2) */
+static const x0x_param_t CKCH_P = {"CLIP KEYS CH", 14, 0, 0};  /* clip mode keybed channel 1-15 (0 = 1) */
 static const char *const CLKSRC_N[] = {"AUTO", "INTERNAL", "EXTERNAL"};   /* SEQ_CLK_* order */
 static const x0x_param_t CLKSRC_P = {"CLOCK SOURCE", 2, 0, CLKSRC_N};
 static const char *const BTSTAT_N[] = {"UNAVAILABLE", "OFF", "RESTART", "STARTING", "READY", "CONNECTED",
@@ -572,6 +626,15 @@ static const x0x_param_t SONG_P[] = {
 static int pref_read_only(pref_t r)
 {
     if (r.kind == R_BSTATUS) return 1;
+#if X0X_S1C
+    if ((r.kind == R_S1BANK || (r.kind == R_BPRESET && r.c)) &&
+        engine_bass_requested_bank(r.b) != ORIGINAL_SOUND_SYNTHONE) return 1;
+    if (r.kind == R_BPRESET && engine_bass_requested_bank(r.b) == ORIGINAL_SOUND_SYNTHONE) {
+        s1_factory_bank bank;
+        s1_sound_bank(engine_bass_requested_preset(r.b), &bank);
+        return bank.count <= 1;
+    }
+#endif
     /* A bank with a single preset (Synth One INIT) has nothing to choose. */
     if (r.kind == R_BPRESET && original_sound_factories((unsigned)engine_bass_requested_bank(r.b)) <= 1u) return 1;
     if (r.kind == R_ENG && r.a == T_303 && original_sound_is_performance(
@@ -602,21 +665,46 @@ static const x0x_param_t *pref_desc(pref_t r)
 {
     switch (r.kind) {
 #if X0X_ARP_HOOKS
-    case R_ARP: return arp_desc(r.a);
+    case R_ARP:
+#if X0X_S1C && X0X_ARP_ENGINE
+        if (r.a == ARP_F_SPEED && engine_bass_bank(r.b) == ORIGINAL_SOUND_SYNTHONE) {
+            static const x0x_param_t divisions = {"SPEED", ARP_S1_RATE_COUNT - 1, 13, 0};
+            return &divisions;
+        }
+#endif
+        return arp_desc(r.a);
 #endif
 #if X0X_SYNTHONE_PATCH
     case R_S1PATCH: {
-        const s1_patch_descriptor *d = s1_patch_at(r.c);
         static x0x_param_t pot = {0, S1_PATCH_STEPS, 0, 0};
+#if X0X_S1C
+        const uint8_t *row = s1_editor_row(r);
+        pot.name = s1_editor_name(row);
+        pot.max = (uint8_t)s1_extra_steps(row[0]);
+#else
+        const s1_patch_descriptor *d = s1_patch_at(r.c);
         if (!d) return 0;
         pot.name = d->label;
+#endif
         return &pot;
     }
 #endif
     case R_BENGINE: return &BENGINE_P;
+#if X0X_S1C
+    case R_S1BANK:
+        S1BANK_P.max = (uint8_t)s1_part_banks();
+        return &S1BANK_P;
+#endif
     case R_BPRESET:
         {
             unsigned max = original_sound_factories((unsigned)engine_bass_requested_bank(r.b));
+#if X0X_S1C
+            if (r.c) {
+                s1_factory_bank bank;
+                s1_sound_bank(engine_bass_requested_preset(r.b), &bank);
+                max = bank.count;
+            }
+#endif
             BPRESET_P.max = max > 256u ? 255u : (uint8_t)(max ? max - 1u : 0u);
         }
         return &BPRESET_P;
@@ -720,16 +808,34 @@ static UI_DRAW int pref_get(pref_t r)
 #endif
 #if X0X_SYNTHONE_PATCH
     case R_S1PATCH: {
+#if !X0X_S1C
         const s1_patch_descriptor *d = s1_patch_at(r.c);
-        if (d && s1_draw_patch && bidx() == r.b)
+        if (!r.a && d && s1_draw_patch && bidx() == r.b)
             return (int)((s1_draw_patch->physical[r.c] - d->minimum) *
                          (S1_PATCH_STEPS / (d->maximum - d->minimum)) + .5f);
+#endif
         s1_patch_value value;
         return s1_read(r, &value) ? value.position : 0;
     }
 #endif
     case R_BENGINE: return engine_bass_requested_bank(r.b);
-    case R_BPRESET: return engine_bass_requested_preset(r.b);
+#if X0X_S1C
+    case R_S1BANK: {
+        s1_factory_bank bank;
+        return s1_sound_bank(engine_bass_requested_preset(r.b), &bank);
+    }
+#endif
+    case R_BPRESET: {
+        int preset = engine_bass_requested_preset(r.b);
+#if X0X_S1C
+        if (r.c) {
+            s1_factory_bank bank;
+            s1_sound_bank(preset, &bank);
+            preset -= (int)bank.first;
+        }
+#endif
+        return preset;
+    }
     case R_BSTATUS: return engine_bass_preset_pending(r.b) * 4 + engine_bass_status(r.b);
     case R_ENG: return proj.sound.v[r.a][r.b][r.c];
     case R_SWING: return p->swing;
@@ -792,7 +898,7 @@ static UI_DRAW int pref_get(pref_t r)
     case R_BT: return proj.set.bt & 1u;
     case R_SMC_ROLE: return !!(proj.set.bt & PROJ_BT_SMC_CENTRAL);
     case R_SMC_MAP: return !!(proj.set.bt & PROJ_BT_SMC_USER);
-    case R_CKCH: return proj.set.ck_ch - 2;
+    case R_CKCH: return proj.set.ck_ch - 1;
     case R_CLKSRC: return PROJ_CLK_SRC(proj.set.bt);
     case R_BTSTAT: return plat_ble_state();
     case R_SLEN: return song()->len;
@@ -838,17 +944,33 @@ X0X_COLD static void pref_set_impl(pref_t r, int v, int from_keyboard)
     }
     int vmax = d->max;
 #if X0X_S1C
-    if (r.kind == R_BPRESET)
+    if (r.kind == R_BPRESET && !r.c)
         vmax = (int)original_sound_factories((unsigned)engine_bass_requested_bank(r.b)) - 1;
 #endif
     v = v < 0 ? 0 : v > vmax ? vmax : v;
-    if (r.kind == R_BENGINE || r.kind == R_BPRESET) {
+    if (r.kind == R_BENGINE || r.kind == R_BPRESET
+#if X0X_S1C
+        || r.kind == R_S1BANK
+#endif
+        ) {
         if (v == pref_get(r)) return;
         int bank = r.kind == R_BENGINE ? v : engine_bass_requested_bank(r.b);
         int preset = r.kind == R_BENGINE ? 0 : v;
+#if X0X_S1C
+        if (r.kind == R_S1BANK) {
+            s1_factory_bank entry;
+            if (v && !s1_part_bank((unsigned)v - 1u, &entry)) return;
+            preset = v ? (int)entry.first + 1 : 0;
+        } else if (r.kind == R_BPRESET && r.c) {
+            s1_factory_bank entry;
+            s1_sound_bank(engine_bass_requested_preset(r.b), &entry);
+            if ((unsigned)v >= entry.count) return;
+            preset += (int)entry.first;
+        }
+#endif
         int rc = engine_bass_select_preset(r.b,bank,preset,&proj.sound);
         if (rc) {
-            say(rc == -2 ? "ENGINE UNAVAILABLE" : rc == -4 ? "SOUND LOCKS OWN LANE" :
+            say(rc == -2 ? "ENGINE UNAVAILABLE" :
                 rc == -5 ? "UNSUPPORTED SOUND" : "INVALID PRESET",0);
             return;
         }
@@ -948,7 +1070,13 @@ X0X_COLD static void pref_set_impl(pref_t r, int v, int from_keyboard)
     case R_OUTLOUD: proj.set.out_loud = (uint8_t)v; engine_out_loud(v); break;
     case R_USBFULL: proj.set.usb_full = (uint8_t)v; engine_usb_full(v); break;
     case R_FINETUNE: PROJ_SET_TUNE(&proj.set, v - 64); engine_bass_tune(v - 64); break;
-    case R_CKCH: proj.set.ck_ch = (uint8_t)(v + 2); break;   /* sounding notes end on their own channel */
+    case R_CKCH:
+        if (!v && proj.set.ck_ch != 1) {
+            say("LOOPY PRO: KEYS MAY LAUNCH CLIPS", 0);
+            ui.msg_until += 1400u;
+        }
+        proj.set.ck_ch = (uint8_t)(v + 1);         /* sounding notes end on their own channel */
+        break;
     case R_CLKSRC:                                            /* (ui_frame gives it to the sequencer) */
         proj.set.bt = (uint8_t)((proj.set.bt & ~PROJ_BT_CLK_MASK) | (uint8_t)v << 1 | PROJ_BT_CLK_IN);
         break;
@@ -971,7 +1099,7 @@ X0X_COLD static void pref_set_impl(pref_t r, int v, int from_keyboard)
         if (v && ui.part == PART_303A + r.a)
             bass_step_cancel();                       /* the held step must not become a held keyboard note */
         ui.freeplay[r.a] = (uint8_t)v;
-        if (!v && (kbd_held_note[r.a] || kbd_arp_n[r.a])) { /* a key still down: let it go */
+        if (!v && !ui_physical_owner_held(r.a) && (kbd_held_note[r.a] || kbd_arp_n[r.a])) { /* legacy preview only */
             engine_bass_off(r.a);
             kbd_held_note[r.a] = 0;
             kbd_held_key[r.a] = 0;
@@ -1104,6 +1232,9 @@ static const char *preset_shown(const char *name)
 static int list_naming;   /* set while a SEL list row is named: full names there */
 static const char *pref_name(pref_t r)
 {
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if (r.kind == R_SECTION && r.b) return s1_editor_name(s1_editor_controls[s1_editor_family_rows[r.a]]);
+#endif
     if(r.kind==R_SECTION)return GLOBAL_SECTIONS[r.a<6?r.a:0];
     if ((r.kind == R_PARTON || r.kind == R_SPAT) && part_is_303(r.a % NPARTS))
         return part_name(r.a % NPARTS);                /* the engine, never "303" for Miami */
@@ -1147,7 +1278,8 @@ static const char *pref_name(pref_t r)
     if (r.kind == R_ENG && r.a == T_FX) {               /* the page says which effect: the knob, what */
         switch (r.c) {
         case FX_RV_DECAY: return "DECAY";
-        case FX_RV_TONE: case FX_DL_TONE: return "TONE";
+        case FX_RV_TONE: return list_naming ? "REVERB TONE" : "TONE";
+        case FX_DL_TONE: return list_naming ? "DELAY TONE" : "TONE";
         case FX_DL_TIME: return "TIME";
         case FX_DL_FDBK: return "FEEDBACK";
         /* on the FX page the panel title names the effect, so its 60 px strips drop REV/DLY
@@ -1214,7 +1346,7 @@ static void display_ms(float ms,char *num,char *unit)
 }
 static const char *original_status_name(int voice)
 {
-    static const char *const pending[] = {"READY","WAIT","HELD","WHEEL","LOCKS","INPUT","WAIT"};
+    static const char *const pending[] = {"READY","WAIT","HELD","BEND","LOCKS","INPUT","WAIT"};
     int status = engine_bass_status(voice), wait = engine_bass_preset_pending(voice);
     if (status != 1) return status == -1 ? "FX WAIT" : "DSP ERR";
     return wait > 0 && wait < 7 ? pending[wait] : "READY";
@@ -1365,12 +1497,56 @@ X0X_COLD static void pref_value_of(pref_t r, int v, char *num, char *unit)
     if (!d || r.kind == R_ACT)
         return;
 #if X0X_ARP_HOOKS
+#if X0X_S1C && X0X_ARP_ENGINE
+    if (r.kind == R_ARP && r.a == ARP_F_SPEED && d->max == ARP_S1_RATE_COUNT - 1) {
+        engine_arp_settings arp;
+        if (engine_arp_settings_read(r.b, &arp)) {
+            if (!arp.s1_rate) { put_s(num, arp_desc(ARP_F_SPEED)->names[arp.speed]); return; }
+            static const uint8_t whole[] = {8, 6, 4, 3, 2};
+            unsigned rate = arp.s1_rate - 1u;
+            if (rate < sizeof whole) {
+                put_i(num, whole[rate]);
+                put_s(unit, "beats");
+            } else {
+                rate -= sizeof whole;
+                put_s(put_i(put_s(num, "1/"), 4 << (rate / 2u)), rate & 1u ? "T" : "");
+            }
+            return;
+        }
+    }
+#endif
     if (r.kind == R_ARP && r.a == ARP_F_GATE) {
         put_i(num, v + 1); put_s(unit, "%"); return;
     }
 #endif
 #if X0X_SYNTHONE_PATCH
     if (r.kind == R_S1PATCH) {
+#if X0X_S1C
+        const unsigned format = s1_editor_row(r)[1] & 15u;
+        s1_patch_value owner;
+        if (!s1_read(r, &owner)) return;
+        if (format == S1_UI_SWITCH) put_s(num, ONOFF_N[v != 0]);
+        else if (format == S1_UI_LFO) {
+            static const char *const waves[] = {"SINE", "SQUARE", "RISE", "FALL"};
+            put_s(num, waves[v & 3]);
+        } else if (format == S1_UI_ROUTE) {
+            static const char *const routes[] = {"OFF", "LFO 1", "LFO 2", "BOTH"};
+            put_s(num, routes[v & 3]);
+        } else if (format == S1_UI_FILTER) {
+            static const char *const filters[] = {"LP", "BP", "HP"};
+            put_s(num, filters[v <= 2 ? v : 0]);
+        } else if (format == X0X_U_NONE || format == S1_UI_DB || format == S1_UI_BPM) {
+            put_d1(num, owner.physical, 0);
+            if (format == S1_UI_DB) put_s(unit, "dB");
+            else if (format == S1_UI_BPM) put_s(unit, "bpm");
+        } else if (format == X0X_U_HZ && owner.physical < 10.0f) {
+            put_d1(num, owner.physical, 0);
+            put_s(unit, "Hz");
+        } else {
+            unit_value(format, format == X0X_U_PCT ? owner.physical * 100.0f : owner.physical,
+                       num, unit);
+        }
+#else
         const s1_patch_descriptor *patch = s1_patch_at(r.c);
         float physical;
         if (s1_draw_patch && bidx() == r.b)
@@ -1381,6 +1557,7 @@ X0X_COLD static void pref_value_of(pref_t r, int v, char *num, char *unit)
             physical = owner.physical;
         }
         unit_value(patch->unit, s1_patch_display(patch, physical), num, unit);
+#endif
         return;
     }
 #endif
@@ -1530,7 +1707,7 @@ X0X_COLD static void pref_value_of(pref_t r, int v, char *num, char *unit)
     case R_SBAR: put_i(num, v + 1); return;
     case R_SPAT: num[0] = 'P'; put_i(num + 1, v + 1); return;
     case R_MIDICH: if (v) put_i(num, v); else put_s(num, "OFF"); return;
-    case R_CKCH: put_i(num, v + 2); return;
+    case R_CKCH: put_i(num, v + 1); return;
     case R_SREP: num[0] = 'x'; put_i(num + 1, v + 1); return;
     case R_SLEN: put_i(num, v); put_s(unit, "bar"); return;
     default: put_i(num, v); return;
@@ -1573,45 +1750,70 @@ static void more(page_emitter_t *emit, pref_t r)
         pages->more[pages->nmore++] = r;
 }
 
-static void title(pages_t *pages, int i, const char *s)
+static void page_title(char dst[12], const char *name)
 {
-    int k = 0;
-    while (s[k] && k < 11) {
-        pages->title[i][k] = s[k];
-        k++;
-    }
-    pages->title[i][k] = 0;
+    unsigned n=0;
+    while (n<11 && name[n]) { dst[n]=name[n]; ++n; }
+    dst[n]=0;
 }
 
-static void add_page(page_emitter_t *emit, const char *t,
-                     pref_t a, pref_t b, pref_t c, pref_t d)
+static void add_page_row(page_emitter_t *emit, const char *name, const pref_t refs[4])
 {
-    page_query_t *query = emit->query;
-    pages_t *pages = emit->pages;
+    page_query_t *query=emit->query;
+    pages_t *pages=emit->pages;
     if (query) {
-        if (query->n == query->page) {
-            query->r[0] = a;
-            query->r[1] = b;
-            query->r[2] = c;
-            query->r[3] = d;
-            unsigned i = 0;
-            for (; t[i] && i < 11; i++)
-                query->title[i] = t[i];
-            query->title[i] = 0;
+        if (query->n++ == query->page) {
+            memcpy(query->r,refs,sizeof query->r);
+            page_title(query->title,name);
         }
-        query->n++;
         return;
     }
-    if (pages->n >= MAXPAGES)
-        return;
-    pages->r[pages->n][0] = a;
-    pages->r[pages->n][1] = b;
-    pages->r[pages->n][2] = c;
-    pages->r[pages->n][3] = d;
-    title(pages, pages->n, t);
-    pages->group[pages->n] = emit->group;
-    pages->n++;
+    if (pages->n >= MAXPAGES) return;
+    int page=pages->n++;
+    memcpy(pages->r[page],refs,sizeof pages->r[page]);
+    page_title(pages->title[page],name);
+    pages->group[page]=emit->group;
 }
+
+#if X0X_ARP_HOOKS
+static void add_page_refs(page_emitter_t *, const char *, const pref_t *, int, uint8_t);
+
+static void add_arpeggiator_page(page_emitter_t *emit, unsigned voice)
+{
+    static const pref_t refs[4]={PR(R_ARP,ARP_F_ON,0,0), PR(R_ARP,ARP_F_RANGE,0,0),
+        PR(R_ARP,ARP_F_MODE,0,0), PR(R_ARP,ARP_F_SPEED,0,0)};
+    add_page_refs(emit,"ARPEGGIATOR",refs,2,voice);
+}
+
+static void add_arp_step_page(page_emitter_t *emit, const char *name, unsigned voice)
+{
+    static const pref_t refs[4]={PR(R_ARP,ARP_F_LENGTH,0,0), PR(R_ARP,ARP_F_INTERVAL,0,0),
+        PR(R_ARP,ARP_F_GATE,0,0), NONE};
+    add_page_refs(emit,name,refs,2,voice);
+}
+#endif
+
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+static void s1_family_pages(page_emitter_t *emit, unsigned voice, unsigned family)
+{
+#if X0X_ARP_HOOKS
+    if (family == S1_UI_ARP) {
+        add_arpeggiator_page(emit,voice);
+        add_arp_step_page(emit,"ARP STEPS",voice);
+        return;
+    }
+#endif
+    unsigned i=s1_editor_family_rows[family]+1u;
+    while (i<S1_EDITOR_ROWS && s1_editor_controls[i][0]==254) {
+        const char *name=s1_editor_name(s1_editor_controls[i++]);
+        pref_t refs[4]={NONE,NONE,NONE,NONE};
+        for (unsigned k=0; k<4 && i<S1_EDITOR_ROWS && s1_editor_controls[i][0]<254; ++k,++i)
+            refs[k]=s1_editor_controls[i][0]==S1C_P_BCSR ? PR(R_ENG,T_303,voice,ORIGINAL_SYNTHONE_CRUSH) :
+                PR(R_S1PATCH,1,voice,i);
+        add_page_row(emit,name,refs);
+    }
+}
+#endif
 
 static int name_is(const x0x_param_t *d, const char *n)
 {
@@ -1656,7 +1858,7 @@ static int drum_amp_ref(pref_t r)
 X0X_COLD static void add_track_pages(page_emitter_t *emit, int t, int v)
 {
     const char *nm = engine_voice_name(t, v);
-    pref_t snd[NPARAMS_MAX];
+    pref_t snd[(NPARAMS_MAX+3)/4*4];
     int rank[NPARAMS_MAX];
     int n = 0, i, j;
     pref_t amp=NONE;
@@ -1682,9 +1884,12 @@ X0X_COLD static void add_track_pages(page_emitter_t *emit, int t, int v)
         rank[j] = rx;
     }
     emit->group = GR_TRACK;
-    for (i = 0; i < n; i += 4)
-        add_page(emit, nm, snd[i], i + 1 < n ? snd[i + 1] : NONE, i + 2 < n ? snd[i + 2] : NONE, i + 3 < n ? snd[i + 3] : NONE);
-    if(amp.kind!=R_NONE)add_page(emit,"AMP ENVELOPE",amp,NONE,NONE,NONE);
+    for (i=n; i%4; ++i) snd[i]=NONE;
+    for (i=0; i<n; i+=4) add_page_row(emit,nm,snd+i);
+    if (amp.kind!=R_NONE) {
+        const pref_t refs[4]={amp,NONE,NONE,NONE};
+        add_page_row(emit,"AMP ENVELOPE",refs);
+    }
 }
 
 /* where a screen's page is kept: per part on the part's screens (and TB-3PO), else one per screen */
@@ -1724,19 +1929,38 @@ static int arp_get(unsigned voice, unsigned field)
     case ARP_F_ON: return s.on;
     case ARP_F_MODE: return s.mode;
     case ARP_F_RANGE: return s.range ? s.range - 1 : 0;
-    case ARP_F_SPEED: return s.speed;
+    case ARP_F_SPEED:
+#if X0X_S1C && X0X_ARP_ENGINE
+        if (engine_bass_bank(voice) == ORIGINAL_SOUND_SYNTHONE) {
+            static const uint8_t nearest[ARP_NSPEED] = {4, 5, 5, 5, 6, 6, 7, 8, 9, 11};
+            return s.s1_rate ? s.s1_rate - 1 : nearest[s.speed];
+        }
+#endif
+        return s.speed;
     case ARP_F_LENGTH: return s.length ? s.length - 1 : 0;
     case ARP_F_INTERVAL: return s.interval;
     case ARP_F_GATE: return s.gate ? s.gate - 1 : 0;
     }
     return 0;
 }
+static void arp_edited_status(int status)
+{
+    if (status == S1_EDIT_QUEUED) mark_dirty();
+    else say(status == S1_EDIT_BUSY ? "EDIT BUSY - RETRY" : "ARP NOT CHANGED", 0);
+}
+
 static void arp_set(unsigned voice, unsigned field, int v)
 {
     engine_arp_settings s;
     if (!engine_arp_settings_read(voice, &s)) return;
+#if X0X_S1C && X0X_ARP_ENGINE
+    if (field == ARP_F_SPEED && engine_bass_bank(voice) == ORIGINAL_SOUND_SYNTHONE) {
+        field = ARP_F_S1_RATE;
+        ++v;
+    }
+#endif
     if (field == ARP_F_RANGE || field == ARP_F_LENGTH || field == ARP_F_GATE) v++;
-    if (engine_arp_set(voice, s.revision, field, v) == S1_EDIT_REJECTED) say("ARP NOT CHANGED", 0);
+    arp_edited_status(engine_arp_set(voice, s.revision, field, v));
 }
 /* SEQ page 4: SEQUENCE, PRESET, KEYS, ARP SEQ. */
 static int arp_seq_page(void)
@@ -1746,9 +1970,8 @@ static int arp_seq_page(void)
 static void arp_step_edit(unsigned step, unsigned field, int v)
 {
     engine_arp_settings s;
-    if (engine_arp_settings_read((unsigned)bidx(), &s) &&
-        engine_arp_step_set((unsigned)bidx(), s.revision, step, field, v) == S1_EDIT_REJECTED)
-        say("ARP NOT CHANGED", 0);
+    if (engine_arp_settings_read((unsigned)bidx(), &s))
+        arp_edited_status(engine_arp_step_set((unsigned)bidx(), s.revision, step, field, v));
 }
 static void arp_step_by(int by)                /* K5: one semitone; OCT: twelve */
 {
@@ -1792,6 +2015,7 @@ static void arp_step_knob(int knob, int e)
  * NONE retains its all-zero record. This runs only during UI page construction. */
 X0X_COLD __attribute__((noinline)) static void add_page_refs(page_emitter_t *emit, const char *t, const pref_t *refs, int axis, uint8_t value)
 {
+    if (!axis) { add_page_row(emit,t,refs); return; }
     pref_t row[4];
     for (int i = 0; i < 4; i++) {
         row[i] = refs[i];
@@ -1800,7 +2024,7 @@ X0X_COLD __attribute__((noinline)) static void add_page_refs(page_emitter_t *emi
             if (axis == 2) row[i].b = value;
         }
     }
-    add_page(emit, t, row[0], row[1], row[2], row[3]);
+    add_page_row(emit,t,row);
 }
 
 X0X_COLD __attribute__((noinline)) static void more_refs(page_emitter_t *emit, const pref_t *refs, unsigned n, int axis, uint8_t value)
@@ -1838,14 +2062,15 @@ static void describe_pages(pages_t *out, page_query_t *query, int view, int p, i
             int b = p - PART_303A;
             do { static const pref_t refs[4] = {PR(R_BLEN, 0, 0, 0), PR(R_BRATE, 0, 0, 0), PR(R_BDIR, 0, 0, 0), PR(R_BTRANS, 0, 0, 0)};
             add_page_refs(emit, "SEQUENCE", refs, 1, b); } while (0);
-            add_page(emit, "PRESET", PR(R_BPATSND, 0, b, 0), NONE, NONE, NONE);   /* 0.0.25: this pattern's bass preset */
+            static const pref_t preset_refs[4]={PR(R_BPATSND,0,0,0), NONE, NONE, NONE};
+            add_page_refs(emit,"PRESET",preset_refs,2,b);
             emit->group = GR_NONE;                          /* (not the pattern's: no P1 in its name) */
             do { static const pref_t refs[4] = {PR(R_FREEPLAY, 0, 0, 0), NONE, NONE, NONE};
             add_page_refs(emit, "KEYS", refs, 1, b); } while (0);
 #if X0X_ARP_HOOKS
             if (arp_engine(b)) {                       /* 4: the 16 arp steps on the pads; K7/K8 stay empty */
                 emit->group = GR_PAT;
-                add_page(emit, "ARP SEQ", PR(R_ARP, ARP_F_LENGTH, b, 0), PR(R_ARP, ARP_F_INTERVAL, b, 0), PR(R_ARP, ARP_F_GATE, b, 0), NONE);
+                add_arp_step_page(emit,"ARP SEQ",b);
                 emit->group = GR_NONE;
             }
 #endif
@@ -1876,6 +2101,20 @@ static void describe_pages(pages_t *out, page_query_t *query, int view, int p, i
             int b = p - PART_303A;
             emit->group = GR_SOUND;
             int kind = engine_bass_bank(b), chicago = kind == ORIGINAL_SOUND_CHICAGO;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+            if (kind == ORIGINAL_SOUND_SYNTHONE) {
+                /* Controllers query an independent, stable complete table.
+                 * The keyboard materializes only its current family. */
+                if (query) {
+                    for (unsigned family=0; family<S1_UI_SOUND; ++family)
+                        s1_family_pages(emit,(unsigned)b,family);
+                } else if (s1_panel_group[b] != S1_UI_SOUND) {
+                    s1_family_pages(emit,(unsigned)b,s1_panel_group[b]);
+                    break;
+                }
+            } else
+#endif
+            {
             const int8_t (*rows)[4] = kind == ORIGINAL_SOUND_JUNO ? ui_original_juno_rows : kind == ORIGINAL_SOUND_SYNTHONE ? ui_original_synthone_rows :
                 chicago ? ui_original_chicago_rows : ui_original_miami_rows;
             const char *const *titles = kind == ORIGINAL_SOUND_JUNO ? ui_original_juno_titles : kind == ORIGINAL_SOUND_SYNTHONE ? ui_original_synthone_titles :
@@ -1885,27 +2124,33 @@ static void describe_pages(pages_t *out, page_query_t *query, int view, int p, i
             for (int row = 0; row < count; row++) {
                 pref_t refs[4];
                 for (int col = 0; col < 4; col++) refs[col] = rows[row][col] < 0 ? NONE : PR(R_ENG,T_303,b,rows[row][col]);
-#if X0X_SYNTHONE_PATCH
+#if X0X_SYNTHONE_PATCH && !X0X_S1C
                 /* The final EFFECT row uses the engine's independent control slot. */
                 if (kind == ORIGINAL_SOUND_SYNTHONE && row + 1 < count) {
                     for (int col=0; col<4; ++col)
-                        if (refs[col].kind != R_NONE) refs[col].kind = R_S1PATCH;
+                        if (refs[col].kind != R_NONE)
+                            refs[col] = PR(R_S1PATCH, 0, b, refs[col].c);
                 }
 #endif
 #if X0X_ARP_HOOKS
                 /* ARPEGGIATOR before EFFECT (Chicago order); SJ6 has no EFFECT group. */
                 if (kind == ORIGINAL_SOUND_SYNTHONE && row == count - 1 && arp_engine(b))
-                    add_page(emit, "ARPEGGIATOR", PR(R_ARP, ARP_F_ON, b, 0), PR(R_ARP, ARP_F_RANGE, b, 0),
-                             PR(R_ARP, ARP_F_MODE, b, 0), PR(R_ARP, ARP_F_SPEED, b, 0));
+                    add_arpeggiator_page(emit,b);
 #endif
                 add_page_refs(emit, titles[row],refs,0,0);
             }
 #if X0X_ARP_HOOKS
             if (kind == ORIGINAL_SOUND_JUNO && arp_engine(b))
-                add_page(emit, "ARPEGGIATOR", PR(R_ARP, ARP_F_ON, b, 0), PR(R_ARP, ARP_F_RANGE, b, 0),
-                         PR(R_ARP, ARP_F_MODE, b, 0), PR(R_ARP, ARP_F_SPEED, b, 0));
+                add_arpeggiator_page(emit,b);
 #endif
-            add_page(emit, "SOUND",PR(R_BENGINE,0,b,0),PR(R_BPRESET,0,b,0),PR(R_BSTATUS,0,b,0),NONE);
+            }
+            static const pref_t sound_refs[4]={PR(R_BENGINE,0,0,0), PR(R_BPRESET,0,0,0), PR(R_BSTATUS,0,0,0), NONE};
+            const pref_t *sound=sound_refs;
+#if X0X_S1C
+            static const pref_t bank_refs[4]={PR(R_BENGINE,0,0,0), PR(R_S1BANK,0,0,0), PR(R_BPRESET,0,0,1), PR(R_BSTATUS,0,0,0)};
+            if (engine_bass_requested_bank(b) == ORIGINAL_SOUND_SYNTHONE && s1_part_banks()) sound=bank_refs;
+#endif
+            add_page_refs(emit,"SOUND",sound,2,b);
         } else {
             emit->group = GR_PAT;                           /* (its groove and retrigs: SEQ) */
             do { static const pref_t refs[4] = {PR(R_BRKSLOT, 0, 0, 0), PR(R_BRKSLOT, 1, 0, 0), PR(R_BRKSET, 0, 0, BRK_BCHANCE), PR(R_ENG, T_BRK, 0, 1)};
@@ -1937,8 +2182,10 @@ static void describe_pages(pages_t *out, page_query_t *query, int view, int p, i
             add_page_refs(emit, "PARTS", refs, 2, mixsel); } while (0);
         for (p = 0; p < NKIT; p++) {                    /* each drum machine's tracks: LEVEL, PAN, REV, DLY */
             int t = p ? T_808 : T_909, v = selection[p];
-            add_page(emit, p ? "808 MIX" : "909 MIX", find_ref(t, v, "Level"), find_ref(t, v, "Pan"), find_ref(t, v, "Rev"),
-                     find_ref(t, v, "Dly"));
+            static const char *const names[4]={"Level","Pan","Rev","Dly"};
+            pref_t refs[4];
+            for (unsigned i=0; i<4; ++i) refs[i]=find_ref(t,v,names[i]);
+            add_page_row(emit,p ? "808 MIX" : "909 MIX",refs);
         }
         do { static const pref_t refs[4] = {PR(R_ENG, T_FX, 0, FX_DRIVE), PR(R_ENG, T_MST, 0, MST_COMP1), PR(R_ENG, T_MST, 0, MST_PUMP), PR(R_ENG, T_MST, 0, MST_DJF)};
             add_page_refs(emit, "MASTER", refs, 0, 0); } while (0);
@@ -1975,6 +2222,12 @@ static void build_pages(void)
     int keep_sound=ui.view==V_PART && is_303() && oldpage<pg.n &&
         pg.r[oldpage][0].kind==R_BENGINE && pg.r[oldpage][0].b==b;
 #endif
+#if X0X_S1C && X0X_SYNTHONE_PATCH && X0X_BASS_PRESET_PREVIEW
+    if (keep_sound && s1_direct_editor()) {
+        if (original_page_bank != ORIGINAL_SOUND_SYNTHONE) s1_panel_group[b] = S1_UI_SOUND;
+        else keep_sound = s1_panel_group[b] == S1_UI_SOUND;
+    }
+#endif
     describe_pages(&pg, 0, ui.view, ui.part, ui.mixsel, ui.sel);
     if (ui.view == V_PART && is_303()) original_page_bank = (uint8_t)engine_bass_bank(bidx());
 #if X0X_BASS_PRESET_PREVIEW
@@ -1996,6 +2249,27 @@ static int cur_page(void)
     return page < pg.n ? page : pg.n - 1;
 }
 
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+static int s1_move_panel(int direction)
+{
+    if (!s1_direct_editor()) return 0;
+    int page = cur_page() + direction;
+    if (page < 0 || page >= pg.n) {
+        uint8_t *group = &s1_panel_group[bidx()];
+        *group = (uint8_t)((*group + direction) & (S1_UI_GROUPS - 1u));
+#if !X0X_ARP_HOOKS
+        if (*group==S1_UI_ARP) *group=(uint8_t)((*group+direction)&(S1_UI_GROUPS-1u));
+#endif
+        *page_of(V_PART) = 0;
+        build_pages();
+        page = direction < 0 ? pg.n - 1 : 0;
+    }
+    *page_of(V_PART) = (uint8_t)page;
+    ui.touched = -1;
+    return 1;
+}
+#endif
+
 static void bass_layout_note_remote_edit(int voice)
 {
     unsigned bit = 1u << (unsigned)voice;
@@ -2013,7 +2287,8 @@ static void bass_layout_accept(void)
     bass_layout_pending_mask = bass_layout_on_sound_page = 0;
 }
 
-enum { DRUM_MIX_ACCENT = RGB(255, 179, 55), MIX_FIRST_KIT_PAGE = 1 }; /* PARTS, then the drum kits in kit order. */
+#define DRUM_MIX_ACCENT (ui_theme_light ? RGB(104, 60, 10) : RGB(255, 179, 55))
+enum { MIX_FIRST_KIT_PAGE = 1 }; /* PARTS, then the drum kits in kit order. */
 
 /* MIX's page of a drum machine's tracks: which machine (0 / 1), -1 = not one */
 static int drum_mix_page(void)
@@ -2070,11 +2345,44 @@ static void hdr_name(int g, char *t)
 
 static int list_skip(int i) { return i < ui.list_n && list_rows[i].kind == R_HDR; }
 
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+static void s1_enter_group(pref_t r)
+{
+    s1_panel_group[r.b - 1u] = r.a;
+    *page_of(V_PART) = 0;
+    ui.overlay = O_NONE;
+    ui.touched = -1;
+    build_pages();
+}
+#endif
+
 static void open_list_of_pages(void)
 {
     if (ui.view == V_PART && is_303()) original_list_bank = original_page_bank;
     int p, k, last = -1, groups = 0;
     ui.list_n = 0;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if (s1_direct_editor()) {
+        unsigned voice=(unsigned)bidx();
+        for (unsigned family=0; family<S1_UI_GROUPS; ++family) {
+            unsigned row=family;
+#if !X0X_ARP_HOOKS
+            if (family==S1_UI_ARP) continue;
+            if (family>S1_UI_ARP) --row;
+#endif
+            list_rows[row]=PR(R_SECTION,family,voice+1,0);
+        }
+        ui.list_n=S1_UI_GROUPS-!X0X_ARP_HOOKS;
+        put_s(list_title, "SYNTH ONE");
+        ui.list_sel = s1_panel_group[voice];
+#if !X0X_ARP_HOOKS
+        if (ui.list_sel>S1_UI_ARP) --ui.list_sel;
+#endif
+        ui.list_top = ui.list_sel > 8 ? ui.list_sel - 8 : 0;
+        ui.overlay = O_LIST;
+        return;
+    }
+#endif
     for (p = 0; p < pg.n; p++)
         if (pg.group[p] != (p ? pg.group[p - 1] : GR_NONE))
             groups++;
@@ -2216,6 +2524,7 @@ static int pattern_used(const pattern_t *pt)
 static void clear_lanes(int pat, int part)
 {
     int k;
+    engine_bass_edit_hold(1);
     for (k = 0; k < NLANE; k++) {
         lane_t *l = &proj.arr.lane[k];
         if (l->used && l->pat == pat && l->part == part) {
@@ -2224,10 +2533,12 @@ static void clear_lanes(int pat, int part)
                 ui_restore_base(l->t,l->v,l->i);
         }
     }
+    engine_bass_edit_hold(0);
 }
 
+
 /* part `part` of pattern src onto pattern dst, its lanes too; 0 = done, -1 = lanes did not fit */
-static int copy_part(int dst, int src, int part)
+static int copy_part_owned(int dst, int src, int part)
 {
     pattern_t *d = &proj.pat[dst];
     const pattern_t *a = &proj.pat[src];
@@ -2265,6 +2576,14 @@ static int copy_part(int dst, int src, int part)
     }
     return rc;
 }
+static int copy_part(int dst, int src, int part)
+{
+    engine_bass_edit_hold(1);
+    int rc=copy_part_owned(dst, src, part);
+    engine_bass_edit_hold(0);
+    return rc;
+}
+
 
 static void clear_part(pattern_t *p, int part)
 {
@@ -2535,13 +2854,17 @@ static void undo_name(uint32_t lo, uint32_t hi, char *t)
 
 /* Finish an audio-owned recorder before history or bulk pattern edits. Hold is
  * brief, covers state finalization only, and never reinitializes a voice. */
-static void record_finish(void)
+static void record_finish_held(void)
 {
-    seq.rec_mask = seq.rec_ext_mask = 0;
-    engine_project_hold(1);
+    seq.rec_mask=seq.rec_ext_mask=0;
     seq.rec_epoch++;
     seq.rec_ev_gen++;
-    for (int b = 0; b < NBASS; b++) seq_rec_cancel(&seq, b);
+    for(int b=0;b<NBASS;b++)seq_rec_cancel(&seq,b);
+}
+static void record_finish(void)
+{
+    engine_project_hold(1);
+    record_finish_held();
     engine_project_hold(0);
 }
 static void do_undo(int redo)
@@ -2570,6 +2893,14 @@ static void do_undo(int redo)
             undo_peek(&undo,entry,tag,target.tag[v].bytes,BASS_SOUND_TAG_BYTES);
             if(memcmp(target.cell[v],proj.sound.v[T_303][v],NPARAMS_MAX) ||
                memcmp(&target.tag[v],&proj.sound.bass[v],sizeof target.tag[v]))undo_bass_mask|=1u<<v;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+            else if (original_sound_edit_mask(target.cell[v]) & S1_EXTRA_MASK) {
+                uint8_t extra[S1_EXTRA_BYTES];
+                undo_peek(&undo, entry, cell - v * NPARAMS_MAX + S1_EXTRA_OFFSET(v), extra, sizeof extra);
+                if (memcmp(extra, s1_sound_extra(&proj.sound, (unsigned)v), sizeof extra))
+                    undo_bass_mask |= 1u << v;
+            }
+#endif
         }
         if(undo_bass_mask) {
             engine_project_hold(1);
@@ -2579,7 +2910,7 @@ static void do_undo(int redo)
                 if(ready>0) {
                     undo_wait=(uint8_t)(redo?2:1);undo_wait_cur=undo.cur;undo_wait_used=undo.used;
                     undo_wait_serial=engine_bass_choice_serial();say("UNDO WAIT NOTE / INPUT",0);
-                } else say(ready==-4?"UNDO SOUND LOCKS":"UNDO ENGINE UNAVAILABLE",0);
+                } else say("UNDO ENGINE UNAVAILABLE",0);
 #if X0X_BASS_PRESET_PREVIEW
                 engine_bass_edit_hold(0);
 #endif
@@ -2658,7 +2989,7 @@ X0X_COLD int ui_project_save(void)
     save_wait = 0;
     rc = project_save();
     if (project_storage_unsupported() != 2)
-        say(rc == -9 ? "NEWER DATA: NOT SAVED" : rc == -7 ? "MEMORY FULL: NOT SAVED" : rc ? "SAVE FAILED" : "SAVED", 0);
+        say(rc == -9 ? (project_storage_unsupported()==3 ? "RECOVERED: EXPORT ONLY" : "NEWER DATA: NOT SAVED") : rc == -7 ? "MEMORY FULL: NOT SAVED" : rc ? "SAVE FAILED" : "SAVED", 0);
     ui.save_failed = rc != 0;
     if (!rc)
         ui.dirty = 0;
@@ -2941,13 +3272,17 @@ X0X_COLD static void reset_sound(int part)
     int target, voice, nvoice, tag;
     uint8_t mute_proxy = (uint8_t)seq.mute; /* data helper only checks this pointer for null */
     if (project_busy || sound_reset_span(part, &target, &voice, &nvoice, &tag)) return;
+    if(tag>=0 && ui_physical_notes_pending(1u<<tag)){
+        sound_reset_wait=(int8_t)part;
+        say("RELEASE KEYS TO RESET",0);
+        return;
+    }
     engine_bass_edit_hold(1);
     if (!saved_sound_present(part)) {
         say("NO SAVED SOUND", 0);
         engine_bass_edit_hold(0);
         return;
     }
-    record_finish(); /* finalize audio-owned recording before the undo snapshot */
     engine_sound_defaults(&factory);
 #if X0X_BASS_TAGGED_SOUND
     unsigned mask = tag >= 0 ? 1u << tag : 0;
@@ -2959,16 +3294,22 @@ X0X_COLD static void reset_sound(int part)
         int ready = engine_bass_base_ready(mask, &next);
         if (ready) {
             engine_project_hold(0);
-            ui.overlay = O_ASK; /* retry after notes/input or sound locks are released */
-            say(ready > 0 ? "UNDO WAIT NOTE / INPUT" :
-                ready == -4 ? "UNDO SOUND LOCKS" : "UNDO ENGINE UNAVAILABLE", 0);
+            if(ready>0)sound_reset_wait=(int8_t)part;
+            say(ready > 0 ? "RESET WAIT NOTE / INPUT" : "RESET ENGINE UNAVAILABLE", 0);
             engine_bass_edit_hold(0);
             return;
         }
-    }
+        record_finish_held();
+    }else
 #endif
+    record_finish();
     /* Keep preceding mixer/part edits out of the reset's undo entry. */
     undo_commit_stable();
+#if X0X_BASS_TAGGED_SOUND
+    int old_bank=mask ? engine_bass_bank(voice) : -1;
+    int new_bank=mask ? engine_bass_sound_bank(&factory,voice) : -1;
+    if (mask) motion_bank_retag(proj.arr.lane,T_303,voice,old_bank,new_bank);
+#endif
     int result = sound_reset_part(&proj.sound, &factory, part, &mute_proxy, &undo);
     if (result == SOUND_RESET_OK) {
 #if X0X_BASS_TAGGED_SOUND
@@ -2983,7 +3324,13 @@ X0X_COLD static void reset_sound(int part)
         say("RESET SOUND ", part_name(part));
     } else say(result == SOUND_RESET_NO_SAVED ? "NO SAVED SOUND" : "UNDO UNAVAILABLE", 0);
 #if X0X_BASS_TAGGED_SOUND
-    if (mask) engine_project_hold(0);
+    if (mask) {
+        if (result != SOUND_RESET_OK) {
+            motion_bank_retag(proj.arr.lane,T_303,voice,new_bank,old_bank);
+            memcpy(project_stage.arr.lane,proj.arr.lane,sizeof proj.arr.lane);
+        }
+        engine_project_hold(0);
+    }
 #endif
     engine_bass_edit_hold(0);
 }
@@ -3089,7 +3436,10 @@ X0X_COLD static void run_action(int act, int arg)
         say("SONG CLEARED", 0);
         break;
     case ACT_RESET:
-        (void)ui_project_reset();
+        if(!project_busy && ui_physical_notes_pending((1u<<NBASS)-1u)){
+            project_reset_wait=1;
+            say("RELEASE KEYS TO RESET",0);
+        }else (void)ui_project_reset();
         break;
 #if X0X_UI_PERF
     case ACT_PERF:
@@ -3454,7 +3804,7 @@ static void bass_step_cancel(void)
     if (ui.held_step < 0)
         return;
     if (ui.step_preview)
-        engine_bass_off(ui.held_step_part - PART_303A);
+        engine_bass_off_note(ui.held_step_part - PART_303A,ui.step_preview_note);
     if (ui.step_edited && lock_step() >= 0)
         lock_release();
     ui.step_preview = 0;
@@ -3543,7 +3893,7 @@ static uint32_t lock_marks(int t, int v, int base)
     int k, c;
     for (k = 0; k < NLANE; k++) {
         const lane_t *l = &proj.arr.lane[k];
-        if (!l->used || l->part != ui.part || l->pat != seq.ppat[ui.part] || (t >= 0 && l->t != t) ||
+        if (!l->used || motion_parked_bass(l->t) || l->part != ui.part || l->pat != seq.ppat[ui.part] || (t >= 0 && l->t != t) ||
             (v >= 0 && l->v != v))
             continue;
         for (c = 0; c < 16; c++)
@@ -3556,7 +3906,11 @@ static uint32_t lock_marks(int t, int v, int base)
 static void turn_ref(pref_t r, int e, int knob)
 {
 #if X0X_SYNTHONE_PATCH
-    if (r.kind == R_S1PATCH) { s1_edit(r, accel(knob, e, S1_PATCH_STEPS), 1); return; }
+    if (r.kind == R_S1PATCH) {
+        const x0x_param_t *d = pref_desc(r);
+        if (d) s1_edit(r, d->max < S1_PATCH_STEPS ? (e > 0 ? 1 : -1) : accel(knob, e, d->max), 1);
+        return;
+    }
 #endif
     if (r.kind == R_BRKSLOT && !r.b) { (void)brk_choice_turn(r, e); return; }
     brk_choice_cancel();
@@ -3584,6 +3938,9 @@ static void turn_ref(pref_t r, int e, int knob)
     if (d->names || d->max < 24
 #if X0X_BASS_PRESET_PREVIEW
         || r.kind == R_BPRESET || r.kind == R_BPATSND
+#endif
+#if X0X_S1C
+        || r.kind == R_S1BANK
 #endif
        )
         e = e > 0 ? 1 : -1;                          /* a switch: one detent, one position */
@@ -3833,16 +4190,15 @@ static void bass_write_held_chord(int b)
     mark_dirty();
 }
 
-static void bass_kbd(int key, int step_record)
+static void bass_key_press(int b, unsigned token, int n, int step_record, int velocity)
 {
-    int b = bidx(), n = kbd_note(key);
     if ((X0X_ORIGINAL_SYNTH || chi_arp_on_part(b)) && kbd_arp_n[b] < UI_BASS_HELD_MAX) {
         uint32_t i, have = 0;
         for (i = 0; i < kbd_arp_n[b]; i++)
-            if (kbd_arp_key[b][i] == (uint8_t)(key + 1))
+            if (kbd_arp_key[b][i] == (uint8_t)token)
                 have = 1;
         if (!have) {
-            kbd_arp_key[b][kbd_arp_n[b]] = (uint8_t)(key + 1);
+            kbd_arp_key[b][kbd_arp_n[b]] = (uint8_t)token;
             kbd_arp_note[b][kbd_arp_n[b]] = (uint8_t)n;
             kbd_arp_n[b]++;
         }
@@ -3851,7 +4207,7 @@ static void bass_kbd(int key, int step_record)
         engine_bass_on_velocity(b, n, (ui.btn & (1u << B_ENV)) != 0,
                                 !chi_arp_on_part(b) && kbd_held_note[b] != 0,
                                 (ui.view == V_PART || (ui.freeplay[b] && !ui.rec)) ?
-                                    plat_key_velocity(key) : BASS_VELOCITY_DEFAULT);
+                                    velocity : BASS_VELOCITY_DEFAULT);
     if (step_record && ui.rec && !seq.playing) {
         if(engine_bass_sound_bank(&proj.sound,b)>=2)bass_write_held_chord(b);
         else bass_write(b, n, G_NOTE);
@@ -3865,7 +4221,12 @@ static void bass_kbd(int key, int step_record)
     } else
         bass_rec_step[b] = 0;
     kbd_held_note[b] = (uint8_t)n;
-    kbd_held_key[b] = (uint8_t)(key + 1);
+    kbd_held_key[b] = (uint8_t)token;
+}
+
+static void bass_kbd(int key, int step_record)
+{
+    bass_key_press(bidx(),(unsigned)key+1u,kbd_note(key),step_record,plat_key_velocity(key));
 }
 
 /* an edit sounds as the drum keys do (KEY SOUND): while stopped or recording, or always */
@@ -3894,10 +4255,12 @@ static void bass_step_key(int white, int down)
             bp->step[s].flags = G_NOTE;
             mark_dirty();
         }
-        ui.step_preview = key_sounds();               /* as the drum keys */
-        if (ui.step_preview)
-            engine_bass_on_velocity(b, bp->step[s].note + bp->transpose - 24,
-                                    (bp->step[s].flags & BS_ACCENT) != 0, 0, bstep_velocity(&bp->step[s]));
+        const int n=bp->step[s].note+bp->transpose-24;
+        ui.step_preview=key_sounds() && n>0 && n<=127;
+        if(ui.step_preview){
+            ui.step_preview_note=(uint8_t)n;
+            engine_bass_on_velocity(b,n,(bp->step[s].flags&BS_ACCENT)!=0,0,bstep_velocity(&bp->step[s]));
+        }
     } else if (ui.held_step == s && ui.held_step_part == ui.part &&
                ui.held_step_pat == seq.ppat[ui.part]) {
         if (!ui.step_created && !ui.step_edited && plat_ms() - ui.step_t0 < STEP_TAP_MS) {   /* a tap takes it off */
@@ -3966,8 +4329,13 @@ static void held_note_by(int by)
     ui.step_edited = 1;
     mark_dirty();
     if (key_sounds()) {                                /* as the drum keys: playing, the line is heard */
-        engine_bass_on_velocity(bidx(), st->note + bp->transpose - 24, 0, 1, bstep_velocity(st));
-        ui.step_preview = 1;
+        const int b=bidx(), n=st->note+bp->transpose-24;
+        if(ui.step_preview)engine_bass_off_note(b,ui.step_preview_note);
+        ui.step_preview=n>0 && n<=127;
+        if(ui.step_preview){
+            engine_bass_on_velocity(b,n,0,1,bstep_velocity(st));
+            ui.step_preview_note=(uint8_t)n;
+        }
     }
 }
 
@@ -4052,7 +4420,7 @@ void smk_clip_enter_cleanup(void)
     ui.hold_step = -1;
     break_step_cancel();
     for (int b = 0; b < NBASS; b++)                   /* a 303 key note that still sounds: let it go */
-        if (kbd_held_note[b] || kbd_arp_n[b]) {
+        if (!ui_physical_owner_held(b) && (kbd_held_note[b] || kbd_arp_n[b])) {
             engine_bass_off(b);
             kbd_held_note[b] = 0;
             kbd_held_key[b] = 0;
@@ -4125,8 +4493,42 @@ static int globe_paste_part(int src, int dst)
     return 1;
 }
 
+static int bass_key_release(int b,unsigned token,int sent)
+{
+    uint32_t i, j, hit = 0;
+    int note = -1;
+    for (i = 0; i < kbd_arp_n[b]; i++)
+        if (kbd_arp_key[b][i] == (uint8_t)token) {
+            note = kbd_arp_note[b][i];
+            for (j = i + 1; j < kbd_arp_n[b]; j++) {
+                kbd_arp_key[b][j - 1] = kbd_arp_key[b][j];
+                kbd_arp_note[b][j - 1] = kbd_arp_note[b][j];
+            }
+            kbd_arp_n[b]--;
+            hit = 1;
+            break;
+        }
+    if (kbd_held_key[b] == token || hit) {
+        if(!sent){
+            if((X0X_ORIGINAL_SYNTH || chi_arp_on_part(b)) && note>=0)
+                engine_bass_off_note(b,note);
+            else engine_bass_off(b);
+        }
+        if (!kbd_arp_n[b]) {
+            kbd_held_note[b] = 0;
+            kbd_held_key[b] = 0;
+        } else {
+            kbd_held_note[b] = kbd_arp_note[b][kbd_arp_n[b] - 1u];
+            kbd_held_key[b] = kbd_arp_key[b][kbd_arp_n[b] - 1u];
+        }
+        bass_rec_step[b] = 0;
+        return 1;
+    }
+    return 0;
+}
+
 static int live_central_event(int key,int down);
-static UI_DRAW void key_event(int k, int down)
+static UI_DRAW void key_event(int k, int down, int pad_only)
 {
     /* End the press-time BREAK owner before modal/view/clip dispatch can hide it.
      * Paging is blocked while held, so its slice identity remains stable. */
@@ -4151,38 +4553,10 @@ static UI_DRAW void key_event(int k, int down)
             return;
         }
     }
-    if (live_central_event(k,down)) return;
+    if (!pad_only && live_central_event(k,down)) return;
     if (!down) {
-        for (int b = 0; b < NBASS; b++) {
-            uint32_t i, j, hit = 0;
-            int note = -1;
-            for (i = 0; i < kbd_arp_n[b]; i++)
-                if (kbd_arp_key[b][i] == (uint8_t)(k + 1)) {
-                    note = kbd_arp_note[b][i];
-                    for (j = i + 1; j < kbd_arp_n[b]; j++) {
-                        kbd_arp_key[b][j - 1] = kbd_arp_key[b][j];
-                        kbd_arp_note[b][j - 1] = kbd_arp_note[b][j];
-                    }
-                    kbd_arp_n[b]--;
-                    hit = 1;
-                    break;
-                }
-            if (kbd_held_key[b] == k + 1 || hit) {
-                if ((X0X_ORIGINAL_SYNTH || chi_arp_on_part(b)) && note >= 0)
-                    engine_bass_off_note(b, note);
-                else
-                    engine_bass_off(b);
-                if (!kbd_arp_n[b]) {
-                    kbd_held_note[b] = 0;
-                    kbd_held_key[b] = 0;
-                } else {
-                    kbd_held_note[b] = kbd_arp_note[b][kbd_arp_n[b] - 1u];
-                    kbd_held_key[b] = kbd_arp_key[b][kbd_arp_n[b] - 1u];
-                }
-                bass_rec_step[b] = 0;
-                return;
-            }
-        }
+        for (int b = 0; b < NBASS; b++)
+            if (bass_key_release(b, (unsigned)k + 1u,0)) return;
     }
 #if BOARD_SMK37
     extern uint8_t smk_clip_mode_on(void);
@@ -4414,6 +4788,9 @@ static void list_move(int d)
 static void list_enter(void)
 {
     pref_t r = list_rows[ui.list_sel];
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if (r.kind == R_SECTION && r.b) { s1_enter_group(r); return; }
+#endif
     if (r.kind == R_SECTION) {global_section(r.a);return;}
     if (r.kind != R_ACT)
         return;
@@ -4437,7 +4814,7 @@ static int ui_menu_open(void) { return ui.overlay == O_LIST && !perf_testing(); 
 static int list_sub_arrow(pref_t r, int d)
 {
     if(r.kind!=R_SECTION)return 0;
-    if(d>0)global_section(r.a);
+    if (d > 0) list_enter();
     return 1;
 }
 /* "<" (d = -1) or ">" (d = +1) in a menu: the value of the selected row one step down or up, as ALGORITHM
@@ -4449,6 +4826,12 @@ static int ui_menu_arrow(int d)
     smc_ui_cancel();
 #endif
     pref_t r = list_rows[ui.list_sel];
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if (d < 0 && s1_direct_editor()) {
+        ui.overlay = O_NONE;
+        return 1;
+    }
+#endif
     if (d < 0 && ui.view == V_GLO && ui.glo_section >= 0) {
         global_back();                                /* "<" leaves a settings section, as HOME */
         return 1;                                     /* the held "<" must not edit the section index */
@@ -4619,8 +5002,12 @@ X0X_COLD static void button_tap(int b)
             pg.r[cur_page()][0].kind == R_BENGINE && engine_bass_preset_pending(bidx())) {
             engine_bass_cancel_preset(bidx()); say("SOUND CHANGE CANCELLED",0); break;
         }
-        if (ui.view == V_PART && ui.overlay == O_NONE)
-            *page_of(V_PART) = (uint8_t)((cur_page() + 1) % pg.n);
+        if (ui.view == V_PART && ui.overlay == O_NONE) {
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+            if (!s1_move_panel(1))
+#endif
+                *page_of(V_PART) = (uint8_t)((cur_page() + 1) % pg.n);
+        }
         else
             set_view(V_PART);
         break;
@@ -4655,6 +5042,9 @@ X0X_COLD static void button_tap(int b)
         }
         break;
     case B_SEQ:                                       /* the part's steps; again: the next page */
+#if X0X_ARP_HOOKS
+        arp_held = -1;
+#endif
         if (ui.view == V_SEQ && ui.overlay == O_NONE)
             *page_of(V_SEQ) = (uint8_t)((cur_page() + 1) % pg.n);
         else
@@ -4834,24 +5224,35 @@ static void division_pad_input(void)
 
 /* 37 physical identities, not indices into the legacy 27-key tables. */
 typedef struct {
-    uint8_t pitch[37],velocity[37],accent[37],down[37],order[37],n;
+    uint8_t pitch[37],accent[37],down[37],order[37],n;
     uint64_t suppressed;
 } ui_live_keys_t;
 static ui_live_keys_t live_keys[NBASS] X0X_POOL;
 static plat_outer_event_t live_outer[32] X0X_POOL;
-static uint32_t live_epoch=1,live_generation,live_context,live_wait_generation[NBASS],live_intent_generation[NBASS];
+static uint32_t live_epoch=1,live_generation,live_context,live_intent_generation[NBASS];
 static int8_t live_owner=-1,live_octave,live_arp;
-static uint8_t live_wait,live_intent;
+static uint8_t live_release_only;
+#if BOARD_SMK37 && (!defined(X0X_HOST) || defined(X0X_REC_KEY_TEST))
+#define UI_ALL_KEY_REC 1
+static uint8_t live_rec;
+static uint32_t live_rec_scope;
+static uint32_t rec_pad_prev;
+static unsigned rec_key_token(unsigned physical) { return physical+38u; }
+#else
+#define UI_ALL_KEY_REC 0
+#define live_rec 0
+#endif
 static unsigned live_token(unsigned physical)
 { return physical>=5 && physical<32?physical-4:physical<5?physical+28:physical+1; }
-int ui_live_key_owner(void)
+/* Test common UI context exactly once regardless of input admission mode.
+ * Settings/HELP remain playable; prompts, transfers and mode overlays do
+ * not admit new strikes, while the press-time release ledger stays live. */
+static int __attribute__((noinline)) physical_page_owner(void)
 {
 #if BOARD_SMK37 || defined(X0X_HOST)
-    /* Synth pages keep the keybed: a settings list or HELP on top of SEQ/EDIT
-     * does not take the piano keys. Only a question (O_ASK) waits for an answer. */
-    if(project_busy || perf_testing() || ui.rec || ui.overlay==O_ASK ||
-       (ui.btn&((1u<<B_HOME)|(1u<<B_SAVE))) || (ui.view!=V_SEQ && ui.view!=V_PART) ||
-       !is_303() || (!ui.freeplay[bidx()] && ui.view!=V_PART))return 0; /* EDIT plays (kbd_on): all 37 keys */
+    if(project_busy || perf_testing() || ui.overlay==O_ASK ||
+       (ui.btn&((1u<<B_HOME)|(1u<<B_SAVE))) ||
+       (ui.view!=V_SEQ && ui.view!=V_PART) || !is_303())return 0;
 #if BOARD_SMK37
     extern uint8_t smk_clip_mode_on(void);
     if(smk_clip_mode_on() || smc_ui_active())return 0;
@@ -4861,109 +5262,169 @@ int ui_live_key_owner(void)
     return 0;
 #endif
 }
-static void ui_live_cancel_voice(int b)
+int ui_live_key_owner(void)
 {
-    if((unsigned)b>=NBASS || (!live_keys[b].n && !(live_intent&(1u<<b))))return;
-    int arp;engine_live_key_state(b,&live_wait_generation[b],&arp,0);
-    engine_live_key_cancel(b);live_wait|=(uint8_t)(1u<<b);live_intent&=(uint8_t)~(1u<<b);
-    uint64_t held=plat_physical_keys();
-    memset(&live_keys[b],0,sizeof live_keys[b]);live_keys[b].suppressed=held;
-    kbd_held_note[b]=kbd_held_key[b]=kbd_arp_n[b]=bass_rec_step[b]=0;
+    if(ui.rec)return 0;
+    int owner=physical_page_owner();
+    return owner && (ui.view==V_PART || ui.freeplay[owner-1])?owner:0;
 }
-static int live_send(int b,unsigned physical,int on,int slide)
+#if UI_ALL_KEY_REC
+static int record_key_owner(void)
+{ return ui.rec && ui.view==V_SEQ ? physical_page_owner()-1 : -1; }
+#endif
+/* Press-time ledger is per audio part, independent of the UI admission
+ * owner. 2 = direct physical note, 3 = REC physical preview/monitor. */
+static int live_physical_owner(unsigned p)
+{
+    for(int b=0;b<NBASS;b++) if(live_keys[b].down[p])return b;
+    return -1;
+}
+static void live_forget(int b,unsigned p)
 {
     ui_live_keys_t *k=&live_keys[b];
-    if(engine_live_key(b,live_generation,(int)live_token(physical),k->pitch[physical],
-        on?k->velocity[physical]:0,k->accent[physical],slide)) {
-        if(on){live_intent|=(uint8_t)(1u<<b);live_intent_generation[b]=live_generation;k->down[physical]=2;}
-        return 1;
+    unsigned i=0;
+    while(i<k->n && k->order[i]!=p)i++;
+    if(i<k->n){for(unsigned j=i+1;j<k->n;j++)k->order[j-1]=k->order[j];--k->n;}
+    k->down[p]=0;
+    unsigned pitch=0,key=0;
+    if(k->n){
+        const unsigned last=k->order[k->n-1];
+        pitch=k->pitch[last];
+#if UI_ALL_KEY_REC
+        key=(k->down[last]&3)==3?rec_key_token(last):live_token(last);
+#else
+        key=live_token(last);
+#endif
+    }else if(kbd_arp_n[b]){
+        unsigned i=kbd_arp_n[b]-1;
+        pitch=kbd_arp_note[b][i];key=kbd_arp_key[b][i];
     }
-    ui_live_cancel_voice(b);return 0;
+    kbd_held_note[b]=(uint8_t)pitch;kbd_held_key[b]=(uint8_t)key;
+    bass_rec_step[b]=0;
+}
+static void live_release(int b,unsigned p)
+{
+    ui_live_keys_t *k=&live_keys[b];
+    unsigned kind=k->down[p]&3;
+    k->down[p]|=4u; /* a known real key-up remains pending across a re-press */
+#if UI_ALL_KEY_REC
+    if(kind==3){
+        if(!engine_bass_off_note_try(b,k->pitch[p]))return;
+        (void)bass_key_release(b,rec_key_token(p),1);
+    }
+    else
+#endif
+    if(kind==2 &&
+        !engine_live_key(b,live_intent_generation[b],(int)live_token(p),k->pitch[p],0,k->accent[p],0))
+        return; /* FIFO full: retry physical release on next reconciliation */
+    live_forget(b,p);
 }
 static void live_edge(unsigned physical,int velocity,int pitch)
 {
     if(physical>=37)return;
-    uint64_t bit=(uint64_t)1u<<physical;
-    if(!velocity)for(int b=0;b<NBASS;b++)live_keys[b].suppressed&=~bit;
-    if(live_owner<0 || (live_wait&(1u<<live_owner)))return;
-    int b=live_owner;ui_live_keys_t *k=&live_keys[b];
-    int owns=(live_intent&(1u<<b)) && live_intent_generation[b]==live_generation;
-    if(velocity) {
-        if(k->down[physical] || (k->suppressed&bit))return;
-        if(k->n>=UI_BASS_HELD_MAX){k->suppressed|=bit;return;}
-        k->pitch[physical]=(uint8_t)pitch;k->velocity[physical]=(uint8_t)velocity;
-        k->accent[physical]=(uint8_t)!!(ui.btn&(1u<<B_ENV));k->down[physical]=1;
-        unsigned old=k->n;k->order[k->n++]=(uint8_t)physical;
-        (void)old;
-        if (!live_send(b, physical, 1, 0)) return;
-    } else {
-        if(!k->down[physical])return;
-        unsigned i=0;while(i<k->n && k->order[i]!=physical)i++;
-        int latest=i+1==k->n,active=k->down[physical]==2;k->down[physical]=0;
-        if(i<k->n){for(unsigned j=i+1;j<k->n;j++)k->order[j-1]=k->order[j];k->n--;}
-        (void)latest;
-        if (owns && active && !live_send(b, physical, 0, 0)) return;
-    }
-    if(k->n){unsigned last=k->order[k->n-1];kbd_held_note[b]=k->pitch[last];kbd_held_key[b]=(uint8_t)live_token(last);}
-    else kbd_held_note[b]=kbd_held_key[b]=0;
-    bass_rec_step[b]=0;
-}
-static void live_reconcile(uint64_t physical)
-{
-    for(int b=0;b<NBASS;b++)live_keys[b].suppressed&=physical;
-    if(live_owner>=0) {
-        ui_live_keys_t *k=&live_keys[live_owner];
-        int last=k->n?k->order[k->n-1]:-1;
-        /* Remove missing older keys first: fallback must never transiently
-         * resurrect another key already released in this same snapshot. */
-        for(unsigned p=0;p<37;p++)if((int)p!=last && k->down[p] && !(physical&((uint64_t)1u<<p)))live_edge(p,0,0);
-        if(last>=0 && k->down[last] && !(physical&((uint64_t)1u<<last)))live_edge((unsigned)last,0,0);
-    }
-}
-/* Entry precedes controls; exit cuts off old publication on any context edit.
- * Every input-only and early-return path passes through this wrapper boundary. */
-static void live_boundary(int entry)
-{
-    int owner=ui_live_key_owner()-1,arp=0;uint32_t generation=0,context=0;
-    if(owner>=0) {
-        engine_live_key_state(owner,&generation,&arp,&context);
-        if(arp<0)owner=-1; /* exhausted capability serial: no admission until cold boot */
-        if(owner>=0 && (live_wait&(1u<<owner)) && generation!=live_wait_generation[owner])live_wait&=(uint8_t)~(1u<<owner);
-    }
-    int changed=owner!=live_owner || (owner>=0 && (context!=live_context || arp!=live_arp));
-    int gate_changed=owner>=0 && generation!=live_generation;
-    int pitch_changed=ui.oct!=live_octave,overflow=0,n;
-    uint64_t physical;
-    if(changed) {
-        /* Revoke the old physical keys before discarding their inventory.
-         * A changed serial is not proof that their Note Off was consumed. */
-        if(live_owner>=0) ui_live_cancel_voice(live_owner);
-        live_owner=(int8_t)owner;live_context=context;live_arp=(int8_t)arp;
-    }
-    if(gate_changed && owner>=0 && !changed) ui_live_cancel_voice(owner);
-    live_generation=generation;
-    if(changed || pitch_changed || gate_changed) {
-        live_epoch++;if(!live_epoch)live_epoch=1;
-        plat_outer_keys(live_outer,&physical,&overflow,live_epoch,owner>=0,ui.oct,1);
-        live_octave=ui.oct;
-        if(owner>=0) {
-            for(unsigned p=0;p<37;p++)if(!live_keys[owner].down[p] && (physical&((uint64_t)1u<<p)))
-                live_keys[owner].suppressed|=(uint64_t)1u<<p;
-        }
-        live_reconcile(physical);return;
-    }
-    if(!entry)return;
-    n=plat_outer_keys(live_outer,&physical,&overflow,live_epoch,owner>=0,ui.oct,0);
-    if(overflow) {
-        if(owner>=0)ui_live_cancel_voice(owner);
-        live_epoch++;if(!live_epoch)live_epoch=1;
-        plat_outer_keys(live_outer,&physical,&overflow,live_epoch,owner>=0,ui.oct,1);
+    const uint64_t bit=UINT64_C(1)<<physical;
+    int b=live_physical_owner(physical);
+    if(!velocity){
+        for(int i=0;i<NBASS;i++) live_keys[i].suppressed&=~bit;
+        if(b>=0)live_release(b,physical);
         return;
     }
-    for(int i=0;i<n;i++)if(owner>=0 && live_outer[i].generation==live_epoch) {
-        unsigned w=live_outer[i].word;live_edge(w&127u,(int)((w>>7)&127u),(int)((w>>14)&127u));
+    if(b>=0 || live_owner<0 || live_release_only)return;
+    b=live_owner;
+    ui_live_keys_t *k=&live_keys[b];
+    if(k->suppressed&bit)return;
+    if(k->n>=UI_BASS_HELD_MAX){k->suppressed|=bit;return;}
+    const int accent=!!(ui.btn&(1u<<B_ENV));
+    if(!live_rec && !engine_live_key(b,live_generation,(int)live_token(physical),pitch,velocity,accent,0)){
+        k->suppressed|=bit;
+        return; /* a rejected new press never cancels older accepted keys */
     }
-    live_reconcile(physical);
+    k->pitch[physical]=(uint8_t)pitch;k->down[physical]=2u+live_rec;
+    k->order[k->n++]=(uint8_t)physical;
+    live_intent_generation[b]=live_generation;
+#if UI_ALL_KEY_REC
+    if(live_rec)bass_key_press(b,rec_key_token(physical),pitch,1,BASS_VELOCITY_DEFAULT);
+    else
+#endif
+    {
+        k->accent[physical]=(uint8_t)accent;
+        kbd_held_note[b]=(uint8_t)pitch;kbd_held_key[b]=(uint8_t)live_token(physical);
+        bass_rec_step[b]=0;
+    }
+}
+static void live_reconcile(uint64_t physical,uint64_t released)
+{
+    for(int b=0;b<NBASS;b++) {
+        ui_live_keys_t *k=&live_keys[b];
+        k->suppressed&=physical;
+        if(!k->n)continue;
+        uint32_t generation;
+        int arp;
+        engine_live_key_state(b,&generation,&arp,0);
+        /* Explicit Panic or a true destructive owner reset invalidated the
+         * capability. Never send the stale token to the replacement. */
+        if(arp<0 || generation!=live_intent_generation[b]){
+            memset(k,0,sizeof *k);k->suppressed=physical;
+                kbd_held_note[b]=kbd_held_key[b]=kbd_arp_n[b]=bass_rec_step[b]=0;
+            continue;
+        }
+        for(unsigned p=0;p<37;p++)
+            if(k->down[p] && ((k->down[p]&4) || ((~physical|released)&(UINT64_C(1)<<p))))live_release(b,p);
+    }
+}
+static int ui_physical_owner_held(int b){return (unsigned)b<NBASS && live_keys[b].n;}
+static int ui_physical_notes_pending(unsigned mask)
+{
+    for(unsigned b=0;b<NBASS;b++)if((mask&(1u<<b)) && live_keys[b].n)return 1;
+    return engine_physical_keys_pending(mask);
+}
+/* Changing the admission epoch discards old NOTE ONs only. The HAL
+ * physical snapshot always reconciles real NOTE OFFs for every part. */
+static void live_boundary(int entry)
+{
+    int owner=ui_live_key_owner()-1,arp=0,record=0;
+    uint32_t generation=0,context=0;
+#if UI_ALL_KEY_REC
+    const int rec_owner=record_key_owner();
+    if(rec_owner>=0){owner=rec_owner;record=1;}
+#endif
+    if(owner>=0){
+        engine_live_key_state(owner,&generation,&arp,&context);
+        if(arp<0)owner=-1;
+    }
+    if(owner<0)record=0;
+    const int release_only=owner<0 && (live_keys[0].n || live_keys[1].n);
+    const int mode=owner<0?(release_only?PLAT_PHYS_RELEASE:PLAT_PHYS_OFF):record?PLAT_PHYS_REC:PLAT_PHYS_OUTER;
+    int changed=owner!=live_owner || record!=live_rec || context!=live_context ||
+        generation!=live_generation || arp!=live_arp || ui.oct!=live_octave ||
+        release_only!=live_release_only;
+#if UI_ALL_KEY_REC
+    const uint32_t rec_scope=record?((uint32_t)seq.rec_epoch<<9)|((uint32_t)seq.ppat[ui.part]<<1)|!!seq.playing:0;
+    if(rec_scope!=live_rec_scope)changed=1;
+    live_rec_scope=rec_scope;live_rec=(uint8_t)record;
+#endif
+    live_owner=(int8_t)owner;live_context=context;live_generation=generation;
+    live_arp=(int8_t)arp;live_release_only=(uint8_t)release_only;live_octave=ui.oct;
+    int overflow=0,n;
+    uint64_t physical,released;
+    uint64_t discarded_releases=0;
+    if(!changed){
+        if(entry!=(record?2:1))return;
+        n=plat_outer_keys(live_outer,&physical,&released,&overflow,live_epoch,mode,ui.oct,0);
+        if(!overflow){
+            for(int i=0;i<n;i++)if(live_outer[i].generation==live_epoch){
+                unsigned w=live_outer[i].word;
+                live_edge(w&127u,(int)((w>>7)&127u),(int)((w>>14)&127u));
+            }
+            live_reconcile(physical,0);
+            return;
+        }
+        discarded_releases=released;
+    }
+    if(!++live_epoch)live_epoch=1;
+    plat_outer_keys(live_outer,&physical,&released,&overflow,live_epoch,mode,ui.oct,1);
+    if(owner>=0)live_keys[owner].suppressed|=physical;
+    live_reconcile(physical,released|discarded_releases);
 }
 /* Only physical keybed edges enter this route; legacy pad-note aliases retain
  * their existing path. Outer tokens never enter KEY_BLACK or central bitmaps. */
@@ -4973,6 +5434,14 @@ static int live_central_event(int key,int down)
     uint64_t physical=plat_physical_keys();
     if(down && !(physical&bit))return 0;
     live_boundary(0);
+    /* A pad alias must not release a still-physically held synth note. */
+    int held=live_physical_owner(p);
+    if(held>=0){
+        if(!down && !(physical&bit))live_edge(p,0,0);
+        return 1;
+    }
+    if(live_release_only)return 0;
+    if(live_rec)return 1;
     /* A legacy pad/key press accepted before Free Play still owns its original
      * release. It was never admitted into the new physical-key registry. */
     if(!down)for(int b=0;b<NBASS;b++)if(!live_keys[b].down[p] && !live_keys[b].n) {
@@ -4992,6 +5461,10 @@ static int live_central_event(int key,int down)
 X0X_COLD static void input_body(void)
 {
     uint32_t btn = plat_buttons(), keys = plat_keys(), ch, i;
+#if UI_ALL_KEY_REC
+    const uint32_t pads=plat_record_pad_keys(), pad_edges=pads^rec_pad_prev;
+    rec_pad_prev=pads;
+#endif
     unsigned panic_consume;
     if(btn!=ui.btn || keys!=ui.keys)bass_layout_accept();
 #if X0X_BASS_PRESET_PREVIEW
@@ -5105,9 +5578,18 @@ X0X_COLD static void input_body(void)
     if (!(btn & (1u << B_GLO)) || ui.view != V_HOME)
         globe_part_reset();
     glo_key_edges = ch;
-    for (i = 0; i < NKEYS; i++)
-        if (ch & (1u << i))
-            key_event((int)i, (keys >> i) & 1u);
+#if UI_ALL_KEY_REC
+    const int rec_now=record_key_owner()>=0;
+    if(rec_now || live_rec) live_boundary(2); /* before any legacy alias dispatch */
+    if(rec_now) {
+        for(i=0;i<NKEYS;i++)
+            if(pad_edges&(1u<<i)) key_event((int)i,(pads>>i)&1u,1);
+    } else
+#endif
+    {
+        for (i = 0; i < NKEYS; i++)
+            if (ch & (1u << i)) key_event((int)i, (keys >> i) & 1u,0);
+    }
     build_pages();
     if (!seq.playing)                                  /* PLAY plays what is on screen: the song on SONG, */
         seq.song_on = ui.view == V_SONG;               /* else the patterns; playing, it keeps going */
@@ -5135,12 +5617,21 @@ X0X_COLD static void input_body(void)
         } else if (ui.overlay == O_LIST) {
             list_move(e > 0 ? 1 : -1);
         } else {
+#if X0X_ARP_HOOKS
+            arp_held = -1;
+#endif
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+            if (!s1_move_panel(e > 0 ? 1 : -1)) {
+#endif
             int p = cur_page() + (e > 0 ? 1 : -1);
             if (ui.view == V_MIX || ui.view == V_FX ||
                 (ui.view == V_PART && (is_drum() || is_303()))) /* #63 safe browsing. */
                 *page_of(ui.view) = (uint8_t)(p < 0 ? pg.n-1 : p >= pg.n ? 0 : p);
             else
                 *page_of(ui.view) = (uint8_t)(p < 0 ? 0 : p >= pg.n ? pg.n - 1 : p);
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+            }
+#endif
         }
     }
     if ((e = enc(EN_ALGO)) != 0) {               /* ALGORITHM: part, or held 303 step's velocity */
@@ -5150,7 +5641,10 @@ X0X_COLD static void input_body(void)
             ui.btn_used|=1u<<B_SEQ;
             (void)step_lane_turn(e);
         } else if (ui.overlay == O_LIST) {
-            turn_ref(list_rows[ui.list_sel], e, EN_ALGO);
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+            if (!s1_direct_editor())
+#endif
+                turn_ref(list_rows[ui.list_sel], e, EN_ALGO);
         } else if (ui.view == V_SEQ && is_303() && ui.held_step >= 0) {
             bstep_t *st = &cur_pat()->bass[bidx()].step[ui.held_step];
             int v = (int)bstep_velocity(st) + e;
@@ -5181,13 +5675,7 @@ X0X_COLD static void input_body(void)
             }
         }
     }
-    if ((e = enc(EN_PRESET)) != 0) {             /* PRESETS: a part's screen, that part; else all five */
-#if X0X_BASS_PRESET_PREVIEW
-        if(ui.view==V_PART && is_303() && pg.r[cur_page()][0].kind==R_BENGINE) {
-            pref_t r=PR(R_BPRESET,0,bidx(),0); pref_set(r,pref_get(r)+(e>0?1:-1));
-        } else
-#endif
-        {
+    if ((e = enc(EN_PRESET)) != 0) {             /* Pattern knob never edits the SOUND row. */
         int part = part_view() ? ui.part : PART_909, c = seq_cue_of(&seq, part);
         int p = (c >= 0 ? c : seq.ppat[part]) + (e > 0 ? 1 : -1);
         p = p < 0 ? 0 : p >= NPAT ? NPAT - 1 : p;
@@ -5197,11 +5685,13 @@ X0X_COLD static void input_body(void)
         else
             seq_cue(&seq, p);
         ui.pbank = (uint8_t)(p / 16);                 /* HOME shows the bank it is in */
-        }
     }
     for (i = 0; i < 4; i++) {
         if ((e = enc(EN_K1 + (int)i)) == 0)
             continue;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+        if (ui.overlay == O_LIST && s1_direct_editor()) continue;
+#endif
         if (lock_step() >= 0) {                         /* EDIT, a step held: its p-lock */
 #if X0X_BASS_PRESET_PREVIEW
             int bass_edit = is_303();
@@ -5276,9 +5766,13 @@ static void input(void)
 /* gfx.c sizes the one screen strip (CV_ROWS) to this main area. The unity
  * build sees that macro; a host file that compiles ui.c alone does not. */
 #ifdef CV_ROWS
-_Static_assert(2u * BAND_H <= CV_ROWS, "main area taller than the screen strip");
+#if !X0X_CANVAS_TAPE || !X0X_CANVAS_TAPE_FINAL
+_Static_assert((X0X_UI_SMALL_CANVAS ? 1u : 2u) * BAND_H <= CV_ROWS, "main area taller than the screen strip");
 _Static_assert(KNOB_H <= CV_ROWS, "knob row taller than the screen strip");
+#endif
+#if !CV_TAPE_THIN
 _Static_assert(HDR_H <= CV_ROWS, "header taller than the screen strip");
+#endif
 _Static_assert(HDR_H + 2u * BAND_H + KNOB_H == 240u, "the three strips must tile the 240-row panel");
 #endif
 
@@ -5286,7 +5780,10 @@ _Static_assert(HDR_H + 2u * BAND_H + KNOB_H == 240u, "the three strips must tile
 /* Dirty-tile DMA uses a dedicated, bounded .bss buffer. Full-row DMA
  * reads the untouched canvas until lcd_sync. Pool capacity is unchanged (0.0.24.1 has only 136 bytes above its pool gate).
  * 48 x 16 x RGB565 = 1536 bytes, 1.024 ms at the SMK-37's 12 MHz SPI. */
+#define CV_TAPE_DMA_OVERLAY (X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL && DNBOX_UI_TAPE_DMA_OVERLAY)
+#if !CV_TAPE_DMA_OVERLAY
 static uint16_t cv_lcd_txbuf[X0X_LCD_MAX_DMA_BYTES / 2u];
+#endif
 static uint32_t blit_hash[4];
 static uint8_t part_header_snapshot_valid;
 static uint8_t cv_tile_valid[4];
@@ -5322,16 +5819,47 @@ static void cv_lcd_maybe_input(void)
         cv_lcd_input();
     }
 }
-typedef struct { uint32_t x, y; } cv_lcd_pos_t;
+typedef struct {
+    uint32_t x, y;
+#if CV_TAPE_DMA_OVERLAY
+    uint32_t tape_bytes;  /* zero for raster-only commits */
+#endif
+} cv_lcd_pos_t;
 static void cv_lcd_emit(void *context, const uint16_t *px, uint32_t stride,
                          uint32_t x, uint32_t y, uint32_t w, uint32_t h)
 {
     const cv_lcd_pos_t *pos = (const cv_lcd_pos_t *)context;
+#if CV_TAPE_DMA_OVERLAY
+    /* Every live scene starts in the tape prefix, even for a later band.
+     * The suffix is free during replay. Preserve a normal tile batch when
+     * it fits and split only a batch that would overwrite live commands. */
+    const uint32_t free_pixels = (sizeof cv_tape_words - pos->tape_bytes) / sizeof(uint16_t);
+    if (free_pixels >= X0X_LCD_TILE_W * h) {
+        uint32_t step = w;
+        while (step * h > free_pixels)
+            step -= X0X_LCD_TILE_W;
+        uint16_t *tx = cv_tape_words + sizeof cv_tape_words / sizeof(uint16_t) - step * h;
+        for (uint32_t dx = 0; dx < w; dx += step) {
+            const uint32_t width = w - dx < step ? w - dx : step;
+            lcd_sync();
+            x0x_lcd_tile_pack(tx, px, stride, x + dx, y, width, h);
+            lcd_blit(pos->x + x + dx, pos->y + y, width, h, tx);
+        }
+    } else {
+        /* A full tape still renders. Each source row is contiguous and stays
+         * live until lcd_sync; there is no need to pack into its commands. */
+        for (uint32_t dy = 0; dy < h; ++dy) {
+            lcd_sync();
+            lcd_blit(pos->x + x, pos->y + y + dy, w, 1u, px + (y + dy) * stride + x);
+        }
+    }
+#else
     /* The previous DMA can still read cv_lcd_txbuf: never overwrite it early.
      * This wait is bounded by the previous <=1536-byte pixel transfer. */
     lcd_sync();
     x0x_lcd_tile_pack(cv_lcd_txbuf, px, stride, x, y, w, h);
     lcd_blit(pos->x + x, pos->y + y, w, h, cv_lcd_txbuf);
+#endif
     cv_lcd_maybe_input();
 }
 /* A whole-strip repaint already has contiguous full-width rows in cv_px.
@@ -5347,9 +5875,20 @@ static void cv_lcd_full(uint32_t x, uint32_t y)
         cv_lcd_maybe_input();
     }
 }
+#if X0X_CANVAS_TAPE
+static void cv_tape_commit_full(int region, uint32_t x, uint32_t y);
+#endif
 static void cv_commit(int region, uint32_t x, uint32_t y)
 {
     if (region == 0) part_header_snapshot_valid = 0;
+#if X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL
+    /* The SMC peek banner is a raster header. Only Clip Keys starts a
+     * tape-backed full-strip capture before reaching this commit. */
+    if (cv_tape_capturing) {
+        cv_tape_commit_full(region, x, y);
+        return;
+    }
+#endif
     uint32_t h = cv_hash();
     if (h != blit_hash[region]) {
         blit_hash[region] = h;
@@ -5364,26 +5903,79 @@ static void cv_commit(int region, uint32_t x, uint32_t y)
 #define MAIN_ROWS (2 * BAND_H)
 #define KNOB_ROWS KNOB_H
 #define LCD_TILE_ROWS(n) (((n) + X0X_LCD_TILE_H - 1u) / X0X_LCD_TILE_H)
-static uint32_t main_tileh[LCD_TILE_ROWS(MAIN_ROWS) * X0X_LCD_TILE_COLS];
-static uint32_t knob_tileh[LCD_TILE_ROWS(KNOB_ROWS) * X0X_LCD_TILE_COLS];
-static uint32_t header_tileh[LCD_TILE_ROWS(HDR_H) * X0X_LCD_TILE_COLS];
+#if CV_TAPE_THIN
+/* One command key precedes raster work; the 15 pixel keys still bound DMA. */
+#define LCD_TILE_HASH_COLS (X0X_LCD_TILE_COLS + 1u)
+#else
+#define LCD_TILE_HASH_COLS X0X_LCD_TILE_COLS
+#endif
+static uint32_t main_tileh[
+#if X0X_UI_SMALL_CANVAS
+    (2u * LCD_TILE_ROWS(BAND_H))
+#else
+    LCD_TILE_ROWS(MAIN_ROWS)
+#endif
+    * LCD_TILE_HASH_COLS];
+static uint32_t knob_tileh[LCD_TILE_ROWS(KNOB_ROWS) * LCD_TILE_HASH_COLS];
+static uint32_t header_tileh[LCD_TILE_ROWS(HDR_H) * LCD_TILE_HASH_COLS];
 static uint32_t header_full_hash, popup_knob_full_hash;
 static void cv_commit_rows(int region, uint32_t x, uint32_t y,
                            uint32_t rows, uint32_t *hashes)
 {
-    cv_lcd_pos_t pos = {x, y};
+    cv_lcd_pos_t pos = {.x = x, .y = y};
     int force = !blit_hash[region] || !cv_tile_valid[region];
     blit_hash[region] = 1u;
     cv_tile_valid[region] = 1u;
     x0x_lcd_tile_commit(cv_px, rows, hashes, force, cv_lcd_emit, &pos);
 }
+#if !X0X_UI_SMALL_CANVAS
 static void cv_commit_rect(int region, uint32_t x, uint32_t y)
 {
     cv_commit_rows(region, x, y, MAIN_ROWS, main_tileh);
 }
+#endif
+#if X0X_UI_SMALL_CANVAS
+/* Separate hash rows per band. All other main owners in this build use the
+ * same partition; whole-main invalidations still force both bands. */
+#if X0X_CANVAS_TAPE
+static void cv_tape_commit_main_band(unsigned band);
+#endif
+#if !X0X_CANVAS_TAPE || !X0X_CANVAS_TAPE_FINAL
+static void cv_commit_main_slice(unsigned band)
+{
+    static uint8_t force;
+    cv_lcd_pos_t pos = {.y = MAIN_Y + band * BAND_H};
+    if (!band) {
+        force = !blit_hash[1] || !cv_tile_valid[1];
+        /* Preserve any invalidation issued by live input during either send. */
+        blit_hash[1] = 1u;
+        cv_tile_valid[1] = 1u;
+    }
+    x0x_lcd_tile_commit(cv_px, cv_h,
+        main_tileh + band * LCD_TILE_ROWS(BAND_H) * X0X_LCD_TILE_COLS,
+        force, cv_lcd_emit, &pos);
+}
+#endif
+static void cv_commit_main_band(unsigned band)
+{
+#if X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL
+    cv_tape_commit_main_band(band);
+#else
+    cv_commit_main_slice(band);
+#endif
+}
+#endif
+
+#if X0X_CANVAS_TAPE
+static void cv_tape_commit_knobs(int region);
+#endif
 static void cv_commit_knobs(int region)
 {
+#if X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL
+    cv_tape_commit_knobs(region);
+#else
     cv_commit_rows(region, 0, KNOB_Y, KNOB_ROWS, knob_tileh);
+#endif
 }
 
 /* Full-band changes need no per-tile pixel packing. Send the same pixels
@@ -5406,9 +5998,15 @@ static void cv_commit_full_with_tiles(int region, uint32_t x, uint32_t y,
 
 /* Tiny beat, cue and status changes use dirty header tiles. Unchanged frames
  * pay only the same single whole-band hash as 0.0.24.3. */
+#if CV_TAPE_THIN
+static void cv_tape_commit_header(void);
+#endif
 static void cv_commit_header(void)
 {
     part_header_snapshot_valid = 0;
+#if CV_TAPE_THIN
+    cv_tape_commit_header();
+#else
     if (!blit_hash[0] || !cv_tile_valid[0]) {
         /* Cold full-band transfer already computes all tile hashes. Avoid
          * hashing the full canvas twice; learn its full hash next frame. */
@@ -5420,12 +6018,19 @@ static void cv_commit_header(void)
     if (h == header_full_hash) return;
     cv_commit_rows(0, 0, 0, HDR_H, header_tileh);
     header_full_hash = h;
+#endif
 }
 
 /* SMC details use small dirty tiles after a full redraw; the separate popup
  * full hash avoids repeated descriptor-band work in a stable frame. */
+#if X0X_CANVAS_TAPE
+static void cv_tape_commit_popup(void);
+#endif
 static void cv_commit_popup_knobs(void)
 {
+#if X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL
+    cv_tape_commit_popup();
+#else
     if (!blit_hash[3] || !cv_tile_valid[3]) {
         /* First popup redraw uses the established tile hashes for the whole
          * strip. Defer its duplicate full-canvas hash until the next frame. */
@@ -5437,6 +6042,7 @@ static void cv_commit_popup_knobs(void)
     if (h == popup_knob_full_hash) return;
     cv_commit_knobs(3);
     popup_knob_full_hash = h;
+#endif
 }
 
 static uint16_t blend(uint16_t a, uint16_t b, int t)  /* a..b, t of 16 */
@@ -5573,6 +6179,9 @@ static __attribute__((noinline)) uint32_t corner_coverage(uint32_t index)
  * The outline still paints its top, bottom and side pixels in that order. */
 static UI_DRAW void rounded_box(int x,int y,int w,int h,int r,uint16_t c,int border)
 {
+#if X0X_CANVAS_TAPE
+    if (cv_tape_capturing) { CV_RECORD(CVT_BOX, y-1, y+h+1, x,y,w,h,r,c,border); return; }
+#endif
     if(!border && (w<=0 || h<=0))return;
     if(r>w/2)r=w/2;
     if(r>h/2)r=h/2;
@@ -5608,6 +6217,9 @@ static void frame(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c) { rfra
 /* an anti-aliased disc of radius r (float) at (cx, cy) */
 static void disc(float cx, float cy, float r, uint16_t c)
 {
+#if X0X_CANVAS_TAPE
+    if (cv_tape_capturing) { CV_RECORD_FLOAT(CVT_DISC, (int)fm_floorf(cy-r-1), (int)(cy+r+2), c, cx,cy,r); return; }
+#endif
     int32_t x0 = (int32_t)fm_floorf(cx - r - 1.0f), x1 = (int32_t)(cx + r + 1.0f);
     int32_t y0 = (int32_t)fm_floorf(cy - r - 1.0f), y1 = (int32_t)(cy + r + 1.0f), x, y;
     for (y = y0; y <= y1; y++)
@@ -5638,6 +6250,16 @@ static float turns(float y, float x)
 #include "ui_arc8_geometry.h"
 static void arc(int32_t cx, int32_t cy, int32_t r, float v, uint16_t track, uint16_t fill, int bipolar)
 {
+#if X0X_CANVAS_TAPE
+    if (cv_tape_capturing) {
+#ifdef X0X_HOST
+        if(r!=8)__builtin_trap();
+#endif
+        const int16_t args[]={cx,cy,track,fill,bipolar};
+        cv_tape_write(CVT_ARC,cy-13,cy+14,args,sizeof args,&v,sizeof v);
+        return;
+    }
+#endif
     const float th = 3.4f, a0 = 0.375f, sweep = 0.75f;  /* start at 135 degrees, in turns */
     float ro = (float)r, ri = ro - th, rm = ro - th * 0.5f, fx = (float)cx + 0.5f, fy = (float)cy + 0.5f;
     float lo = bipolar ? (v < 0.5f ? v : 0.5f) : 0.0f, hi = bipolar ? (v < 0.5f ? 0.5f : v) : v;
@@ -5681,6 +6303,9 @@ static void arc(int32_t cx, int32_t cy, int32_t r, float v, uint16_t track, uint
 
 static void play_icon(int32_t x, int32_t y, uint16_t c)
 {
+#if X0X_CANVAS_TAPE
+    if (cv_tape_capturing) { CV_RECORD(CVT_PLAY, y, y+11, x,y,c); return; }
+#endif
     int32_t i, j;
     for (j = 0; j < 11; j++)                           /* a triangle, edges anti-aliased */
         for (i = 0; i < 9; i++) {
@@ -5705,6 +6330,9 @@ static int steps_len(void)
 /* Horizontal runs keep the small-cell atlas cheap to paint at either scale. */
 static UI_DRAW void ui_pictogram(int x,int y,int glyph,int scale,uint16_t ink)
 {
+#if X0X_CANVAS_TAPE
+    if (cv_tape_capturing) { CV_RECORD(CVT_ICON, y, y+9*scale, x,y,glyph,scale,ink); return; }
+#endif
     if ((unsigned)glyph>=UI_G_COUNT || scale<1 || scale>3) return;
     for (int row=0;row<9;row++) {
         uint16_t bits=ui_pictogram_row((unsigned)glyph,(unsigned)row);
@@ -6014,46 +6642,55 @@ static UI_DRAW void draw_header(void)
 
 /* -------------------------------------------------------------- the views --- */
 static int step_of(int col) { return ui.spage * 16 + col; }
-#define GX 27
-static int32_t col_x(int c) { return GX + c * 13 + (c >> 2); }   /* a pixel between beats */
+#define DROW 11
+#define SEQ_GRID_X 36
+#define SEQ_CELL_W 11
+/* The gutter leaves room for the full lane label below the first step. */
+static int seq_col_x(int c) { return SEQ_GRID_X + c * (SEQ_CELL_W + 1) + 3 * (c >> 2); }
+static UI_DRAW void dv_body_pictogram(int t,int v,int x,int y,float scale,float env,uint16_t col);
 
-#define DROW 11                                    /* drum rows: 12 of them over both bands, a gap under */
 static UI_DRAW void draw_drum(int band)
 {
     int k = ui.part, v, c, len = cur_pat()->drum[k].len;
+    int engine = k == PART_909 ? T_909 : T_808;
     const dpart_t *d = &cur_pat()->drum[k];
     int ph = seq.playing ? eng_step[TRK_DRUM + k] : -1;
     uint16_t col = part_col(), on_dim = dim(col, 8);
-    uint32_t lmarks = lock_marks(k == PART_909 ? T_909 : T_808, ui.sel[k], ui.spage * 16) |
+    uint32_t lmarks = lock_marks(engine, ui.sel[k], ui.spage * 16) |
                       lock_marks(T_PROB, k << 4 | ui.sel[k], ui.spage * 16);
     for (v = 0; v <= NDRUM; v++) {
         int y = v * DROW + 1 - band * BAND_H, sel = v < NDRUM && v == ui.sel[k];
-        const char *nm = v < NDRUM ? engine_voice_name(k == PART_909 ? T_909 : T_808, v) : "AC";
         const uint32_t *bits = v < NDRUM ? d->hit[v] : d->accent;
         int muted = v < NDRUM && ((seq.mute | seq.vmute) & (1u << (k * NDRUM + v)));
         if (y < -DROW || y >= BAND_H)
             continue;
         if (sel)
-            surface_panel(0,y-1,24,DROW,1,col,col,dim(col,5));
-        cv_text(5, vc(&FONT_XS, y - 1, DROW - 1), &FONT_XS, nm, sel ? C_BLACK : muted ? C_LINE : v < NDRUM ? C_GRAY : C_WHITE);
+            surface_panel(0,y-1,32,DROW,1,col,col,dim(col,5));
+        uint16_t ink = sel ? C_BLACK : v < NDRUM ? C_GRAY : C_WHITE;
+        if (v < NDRUM)
+            dv_body_pictogram(engine,v,-18,y-12,.23f,0,ink);
+        else
+            ui_pictogram(11,y,UI_G_UP,1,ink);
+        if (muted)
+            cv_rect(1, y + 3, 3, 1, ink);
         for (c = 0; c < 16; c++) {
-            int s = step_of(c), x = col_x(c), hit = s < NSTEPS && sm_get(bits, s);
+            int s = step_of(c), x = seq_col_x(c), hit = s < NSTEPS && sm_get(bits, s);
             if (s >= len) {
-                cv_rect(x + 5, y + 3, 2, 2, C_LINE);
+                cv_rect(x + SEQ_CELL_W / 2 - 1, y + 4, 3, 1, C_LINE);
                 continue;
             }
             if (v == NDRUM) {                          /* the accent row: white marks */
                 if (hit)
-                    box(x + 2, y + 1, 8, 6, C_WHITE);
+                    box(x + 2, y + 2, SEQ_CELL_W - 4, 5, C_WHITE);
                 else
-                    rbox(x + 2, y + 3, 8, 2, 1, C_LINE);
+                    cv_rect(x + 2, y + 4, SEQ_CELL_W - 4, 1, C_LINE);
                 continue;
             }
-            box(x, y, 12, DROW - 2, hit ? (muted ? C_DIM : sel ? col : on_dim) : (s == ph ? C_DIM : C_LINE));
+            box(x, y, SEQ_CELL_W, DROW - 2, hit ? (muted ? C_DIM : sel ? col : on_dim) : (s == ph ? C_DIM : C_LINE));
             if (hit && s == ph && engine_drum_fired(k, v, s, (uint32_t)(15000.0f / (seq.bpm >= 20.0f ? seq.bpm : 120.0f)) + 20u))
-                box(x + 2, y + 2, 8, DROW - 6, C_WHITE);   /* lit only on the real hit: never a rest, mute or chance skip */
+                box(x + 2, y + 2, SEQ_CELL_W - 4, DROW - 6, C_WHITE); /* only on a real hit */
             if (hit && sel && ((lmarks >> c) & 1u))      /* the step's own values (p-locks): a notch */
-                cv_rect(x + 8, y + 1, 3, 3, C_BLACK);
+                cv_rect(x + SEQ_CELL_W - 4, y + 1, 3, 3, C_BLACK);
         }
     }
 }
@@ -6082,9 +6719,9 @@ static int held_note_of(const bpart_t *bp, int s)
 static UI_DRAW void draw_gen_roll(int active, int lo, int hi, int o)
 {
     if ((unsigned)active < 16)
-        cv_rect(col_x(active), ROLL_TOP - 4 - o, 12, ROLL_BOT - ROLL_TOP + 10, dim(part_col(), 2));
+        cv_rect(seq_col_x(active), ROLL_TOP - 4 - o, SEQ_CELL_W, ROLL_BOT - ROLL_TOP + 10, dim(part_col(), 2));
     for (int c = 0; c <= 16; ++c)
-        cv_rect(col_x(c) - 1, ROLL_TOP - 4 - o, 1, ROLL_BOT + 6,
+        cv_rect(seq_col_x(c) - 1, ROLL_TOP - 4 - o, 1, ROLL_BOT + 6,
                 (c & 3) ? C_LINE : C_DIM);
     int prev_y = ROLL_BOT + 1;
     cv_rect(5, ROLL_TOP - o, 18, ROLL_BOT + 1 - ROLL_TOP, C_LINE);
@@ -6099,7 +6736,7 @@ static UI_DRAW void draw_gen_roll(int active, int lo, int hi, int o)
         unsigned pitch = (unsigned)(n + 12) % 12;
         int inset = (0x54au & (1u << pitch)) ? 12 : 0;
         cv_rect(5 + inset, y - o, 18 - inset, h - (h > 1), C_GRAY);
-        if(pitch_guides) cv_rect(GX, y + 2 - o, 211, 1, pitch ? C_LINE : C_DIM);
+        if(pitch_guides) cv_rect(SEQ_GRID_X, y + 2 - o, 240 - SEQ_GRID_X - 2, 1, pitch ? C_LINE : C_DIM);
     } while (n++ < hi);
 }
 
@@ -6161,55 +6798,54 @@ static UI_DRAW void draw_303(int band, int gen)
         for (; n <= hi; n += 12) {
             int y = note_y(n, lo, hi) - o;
             put_note(t, n);
-            cv_rect(GX, y + 2, 213, 1, C_LINE);
+            cv_rect(SEQ_GRID_X, y + 2, 240 - SEQ_GRID_X, 1, C_LINE);
             cv_text(1, y - 4, &FONT_XS, t, C_DIM);
         }
     }
-    int x = GX;
-    for (c = 0; c < 16; c++, x += 13 + !(c & 3)) {
-        int s = step_of(c);
+    for (c = 0; c < 16; c++) {
+        int s = step_of(c), x = seq_col_x(c);
         if (s >= len) {
-            cv_rect(x + 5, ROLL_BOT + 4 - o, 2, 2, C_LINE);
+            cv_rect(x + SEQ_CELL_W / 2 - 1, ROLL_BOT + 4 - o, 3, 2, C_LINE);
             continue;
         }
         const bstep_t *st = &bp->step[s];
         if (s == ph)
-            cv_rect(x, ROLL_TOP - 4 - o, 12, ROLL_BOT - ROLL_TOP + 10, dim(col, 2));
+            cv_rect(x, ROLL_TOP - 4 - o, SEQ_CELL_W, ROLL_BOT - ROLL_TOP + 10, dim(col, 2));
         int start = note_start_of(bp, s);
         if (start >= 0) {
             int y = note_y(bp->step[start].note, lo, hi) - o;
             uint16_t fc = s == held ? C_WHITE : (st->flags & BS_ACCENT) ? col : dim(col, 9);
             int end = st->flags >> BS_END_SHIFT;
-            int width = end ? end - end / 5 : 12; /* ceil(end * 12 / 15) */
+            int width = end ? (end * SEQ_CELL_W + 14) / 15 : SEQ_CELL_W;
             box(x, y, width, 5, fc); /* captured 1..15 release fraction of this step */
             if (s == held && (st->flags & BS_ACCENT)) {
                 int inset = width > 2;
                 cv_rect(x + inset, y + 1, width - 2 * inset, 3, col);
             }
             if ((lmarks >> c) & 1u)                  /* the step's own values (p-locks): a notch */
-                cv_rect(x + 5, y - 3, 2, 2, C_WHITE);
+                cv_rect(x + SEQ_CELL_W / 2 - 1, y - 3, 3, 2, C_WHITE);
             if (bstep_gate(st) == G_TIE) {
                 if (c > 0) {                         /* continued from previous visible step */
-                    int lead = 7 + !(c & 3);
+                    int lead = x - seq_col_x(c - 1) - SEQ_CELL_W + 6;
                     cv_rect(x - lead, y, lead + (width < 6 ? width : 6), 5, fc);
                 } else {                               /* page 16→17 or loop last→first */
-                    cv_rect(GX - 4, y + 1 + gen, 4, gen ? 1 : 3, fc);
+                    cv_rect(SEQ_GRID_X - 4, y + 1 + gen, 4, gen ? 1 : 3, fc);
                     if (!gen)
-                        cv_rect(GX - 7, y + 2, 3, 1, fc);
+                        cv_rect(SEQ_GRID_X - 7, y + 2, 3, 1, fc);
                 }
             }
             const bstep_t *next = &bp->step[s + 1 == len ? 0 : s + 1];
             if (c == 15 && bstep_gate(next) == G_TIE) {
-                cv_rect(237, y + 1, 2, 3, fc);
+                cv_rect(x + SEQ_CELL_W, y + 1, 239 - x - SEQ_CELL_W, 3, fc);
                 cv_rect(239, y + 2, 1, 1, fc);
             }
             if (st->flags & BS_SLIDE) {
                 /* A rest or tie has no new pitch. Keep the GEN slide cue on its note. */
                 int ny = gen && bstep_gate(next) != G_NOTE ? y : note_y(next->note, lo, hi) - o;
                 if (c < 15)
-                    cv_line(x + 11, y + 2, x + 14, ny + 2, C_WHITE);
+                    cv_line(x + SEQ_CELL_W - 1, y + 2, seq_col_x(c + 1), ny + 2, C_WHITE);
                 else
-                    cv_line(x + 12, y + 2, x + 14, y + 2 + ((ny > y) - (ny < y)) * 2, C_WHITE);
+                    cv_line(x + SEQ_CELL_W, y + 2, x + SEQ_CELL_W + 2, y + 2 + ((ny > y) - (ny < y)) * 2, C_WHITE);
             }
         }
     }
@@ -6310,7 +6946,15 @@ static UI_DRAW const char *matrix_group(int page)
 /* Describe only mapped slots; sparse rows keep their physical knob numbers. */
 static UI_DRAW void matrix_knob_caption(char *text, int page)
 {
-    (void)page; text[0]=0;
+    text[0]=0;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if(s1_direct_editor()) {
+        int last=3;while(last && pg.r[page][last].kind==R_NONE)last--;
+        put_s(text,"K5");if(last)put_i(put_s(text+2,"-K"),5+last);
+    }
+#else
+    (void)page;
+#endif
 }
 
 static UI_DRAW void draw_drum_voice(int band);
@@ -6369,13 +7013,16 @@ static UI_DRAW void draw_init_selector(int band)
 #endif
 static UI_DRAW void draw_part_sound(int band)
 {
-#if X0X_SYNTHONE_PATCH
+#if X0X_SYNTHONE_PATCH && !X0X_S1C
     s1_patch_snapshot patch;
     if (engine_bass_bank(bidx()) == ORIGINAL_SOUND_SYNTHONE &&
         engine_s1_patch_snapshot(bidx(), &patch)) s1_draw_patch = &patch;
 #endif
 #if !X0X_SYNTHONE_PATCH
     if (pg.r[cur_page()][0].kind == R_BENGINE &&
+#if X0X_S1C
+        pg.r[cur_page()][1].kind != R_S1BANK &&
+#endif
         engine_bass_bank(bidx()) == ORIGINAL_SOUND_SYNTHONE) {
         draw_init_selector(band);
         return;
@@ -6384,6 +7031,9 @@ static UI_DRAW void draw_part_sound(int band)
     int page=cur_page(), first=page/4*4, row, k, off=band*BAND_H;
     int three=matrix_three_rows(), night=three || X0X_ORIGINAL_SYNTH;
     int rows=three?3:4, height=three?66:49, step=three?67:50;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if (s1_direct_editor()) { first=0; rows=pg.n; step=201/rows; height=step-1; }
+#endif
     /* A partial final bank shares preceding rows with the previous view.
      * Keep the selected page and its physical encoder bindings unchanged. */
     int tail = pg.n >= rows && first + rows > pg.n;
@@ -6421,12 +7071,12 @@ static UI_DRAW void draw_part_sound(int band)
             draw_param_widget(pg.r[p][k],x,y,cell_width,active,col,height,night);
         }
 #if X0X_BASS_PRESET_PREVIEW
-        if (!X0X_ORIGINAL_SYNTH && pg.r[p][0].kind==R_BENGINE) {
+        if (!X0X_ORIGINAL_SYNTH && pg.r[p][0].kind==R_BENGINE && pg.r[p][3].kind==R_NONE) {
             int b=bidx(), pending=engine_bass_preset_pending(b), preset=engine_bass_preset_index(b);
             int edited=engine_bass_preset_edited(b);
             const char *status=pending?"WAIT":preset<0?"USER":edited?"EDITED":"ACTIVE";
-            const char *reason=pending==2?"WAIT FOR NOTES/TAIL":pending==3?"RETURN WHEELS":
-                pending==4?"SOUND LOCKS ACTIVE":pending==5?"WAIT FOR INPUT":
+            const char *reason=pending==2?"WAIT FOR NOTES/TAIL":pending==3?"CENTER PITCH BEND":
+                pending==5?"WAIT FOR INPUT":
                 pending==6?"WAIT FOR UPDATE":"WAIT FOR AUDIO";
             int iw=pending?9:edited?8:10, vy=y+(night?(pending?31:36):(pending?24:29));
 #if X0X_BASS_TAGGED_SOUND
@@ -6453,7 +7103,7 @@ static UI_DRAW void draw_part_sound(int band)
     }
     if(band==2)sound_step_footer();
 
-#if X0X_SYNTHONE_PATCH
+#if X0X_SYNTHONE_PATCH && !X0X_S1C
     s1_draw_patch = 0;
 #endif
 }
@@ -6511,6 +7161,13 @@ static __attribute__((unused)) uint32_t pat_part_bits16(const pattern_t *pt, int
 /* 8 px wide row in a pattern glyph: each column is on when either of two 16th steps hits */
 static void pat_glyph_row(int32_t x, int32_t y, const uint8_t strength[8], uint16_t c, int current)
 {
+#if X0X_CANVAS_TAPE
+    if(cv_tape_capturing){
+        const int16_t args[]={x,y,c,current};
+        cv_tape_write(CVT_PAT_GLYPH,y,y+3,args,sizeof args,strength,8);
+        return;
+    }
+#endif
     int i;
     for (i = 0; i < 8; i++)
         if (strength[i])
@@ -6711,7 +7368,6 @@ static UI_DRAW void draw_fx(int band)
 }
 
 /* MIX, a drum machine's page: its eleven tracks' levels (and pans), the selected one lit */
-static UI_DRAW void dv_body_pictogram(int t,int v,int x,int y,float scale,float env,uint16_t col);
 static UI_DRAW void draw_drum_mix(int band, int k)
 {
     int t = k ? T_808 : T_909, o = band * BAND_H, selected=ui.sel[k];
@@ -6784,21 +7440,34 @@ static UI_DRAW void draw_master_wave(void)
         cv_line(X0, MID, X0 + W - 1, MID, part_col());
         return;
     }
+#if X0X_CANVAS_TAPE
+    int16_t points[W];
+    x=0;
+#else
     y0 = MID - (int)latched[0] * AMP / 32768;
     if (y0 < 2)
         y0 = 2;
     if (y0 > BAND_H - 3)
         y0 = BAND_H - 3;
-    for (x = 1; x < W; x++) {
+    x=1;
+#endif
+    for (; x < W; x++) {
         int si = x * (int)SCOPE_N / W;
         y1 = MID - (int)latched[si] * AMP / 32768;
         if (y1 < 2)
             y1 = 2;
         if (y1 > BAND_H - 3)
             y1 = BAND_H - 3;
+#if X0X_CANVAS_TAPE
+        points[x]=y1;
+#else
         cv_line(X0 + x - 1, y0, X0 + x, y1, part_col());
         y0 = y1;
+#endif
     }
+#if X0X_CANVAS_TAPE
+    cv_integer_trace(X0,points,W,part_col());
+#endif
 }
 
 static UI_DRAW void draw_mix(int band)
@@ -6851,6 +7520,8 @@ static UI_DRAW void draw_mix(int band)
             if (pk > 1)
                 rbox(x + 10, 68 - pk, 6, pk, 3, part_muted(p) ? C_DIM : PART_COL[p]);
             rbox(x + 4, 67 - lvl * 64 / 127, 18, 3, 1, C_WHITE);
+            if (part_muted(p))
+                cv_rect(x + 1, 33, 3, 1, C_GRAY);
         }
     }
     if (band == 0) {                                   /* the master's gain reduction (MASTER and WAVE) */
@@ -6882,7 +7553,7 @@ static UI_DRAW void draw_mix(int band)
             mix_strip_names(nm);
             for (int pos = 0; pos < NPARTS; pos++) {
                 p = part_at(pos);
-                text_c(6 + pos * 38 + 13, 0, &FONT_XS, nm[pos], part_muted(p) ? C_LINE : PART_COL[p]);
+                text_c(6 + pos * 38 + 13, 0, &FONT_XS, nm[pos], part_muted(p) ? C_GRAY : PART_COL[p]);
             }
         }
         night_panel(0,14,118,31,0);
@@ -7086,8 +7757,15 @@ static UI_DRAW void draw_readout(void)
         const char *name = original_sound_name((unsigned)engine_bass_requested_bank(r.b),
                                                (unsigned)engine_bass_requested_preset(r.b));
         put_s(num,caps_of(name ? name : "USER"));
-        put_i(put_s(t,"PRESET "),engine_bass_requested_preset(r.b)+1); nm=t;
+        put_i(put_s(t,"PRESET "),pref_get(r)+1); nm=t;
     }
+#if X0X_S1C
+    if (r.kind == R_S1BANK) {
+        s1_factory_bank bank;
+        s1_sound_bank(engine_bass_requested_preset(r.b), &bank);
+        put_s(num, caps_of(bank.name));
+    }
+#endif
     {   /* one row: the name on the left, the value (+ unit) on the right, both on the box's middle */
         const int32_t bx = 8, by = 14, bw = 224, bh = 50;
         const felucca_font_t *vf = &FONT_M;           /* (the 31 px face for numbers was dropped: 7.6 KB of flash) */
@@ -7233,6 +7911,13 @@ static UI_DRAW void draw_list(int band)
             if (on) ui_pictogram(168, y + 6, UI_G_CHECK, 1, ink);
             ui_state_toggle(190, y + 6, on, on ? ink : C_GRAY);
         }
+        if (r.kind == R_CKCH && proj.set.ck_ch == 1) {
+            cv_line(200, y + 6, 194, y + 16, C_AMB);
+            cv_line(200, y + 6, 206, y + 16, C_AMB);
+            cv_rect(194, y + 16, 13, 1, C_AMB);
+            cv_rect(200, y + 9, 1, 3, C_AMB);
+            cv_rect(200, y + 13, 1, 1, C_AMB);
+        }
         pref_value(r, num, unit);
         if (visible == 9 && r.kind == R_ENG && d && d->names) put_s(num, caps_of(num));
         if (r.kind == R_BPRESET) {
@@ -7240,6 +7925,13 @@ static UI_DRAW void draw_list(int band)
                                                    (unsigned)engine_bass_requested_preset(r.b));
             put_s(num,caps_of(name ? name : "USER"));
         }
+#if X0X_S1C
+        if (r.kind == R_S1BANK) {
+            s1_factory_bank bank;
+            s1_sound_bank(engine_bass_requested_preset(r.b), &bank);
+            put_s(num, caps_of(bank.name));
+        }
+#endif
         {
             const felucca_font_t *nf = sel ? &FONT_B : &FONT_S;
             if ((r.kind == R_ENG && r.a == T_303) || r.kind == R_BENGINE || r.kind == R_BPRESET || r.kind == R_BSTATUS) {
@@ -7266,6 +7958,77 @@ static UI_DRAW void draw_list(int band)
     }
 }
 
+#if X0X_UI_SMALL_CANVAS
+/* Resolve and own just the mutable strings; all other help lines are literals. */
+typedef struct {
+    uint16_t bg, white, gray, part;
+    int8_t route, n;
+    union {
+        struct {
+            const char *title, *lines[HELP_LINES];
+            char copy_part[40], clear_part[32], status[40];
+        } help;
+        char ask[2][sizeof ui.ask_q[0]];
+    } text;
+} cv_modal_scene;
+static void cv_capture_modal(cv_modal_scene *s)
+{
+    s->route = ui.help ? 1 : ui.overlay == O_ASK ? 2 : 0;
+    if (!s->route) return;
+    s->bg = C_BLACK; s->white = C_WHITE; s->gray = C_GRAY;
+    if (s->route == 2) {
+        memcpy(s->text.ask, ui.ask_q, sizeof s->text.ask);
+        return;
+    }
+    int button = ui.help - 1;
+    s->part = part_col();
+    s->text.help.title = btn_label(button);
+    s->n = help_lines(button, s->text.help.lines);
+    if (button == B_SAVE) {
+        /* help_lines supplies these three specific static arrays in SAVE. */
+        memcpy(s->text.help.copy_part, s->text.help.lines[1], sizeof s->text.help.copy_part);
+        memcpy(s->text.help.clear_part, s->text.help.lines[3], sizeof s->text.help.clear_part);
+        memcpy(s->text.help.status, s->text.help.lines[5], sizeof s->text.help.status);
+        s->text.help.lines[1] = s->text.help.copy_part;
+        s->text.help.lines[3] = s->text.help.clear_part;
+        s->text.help.lines[5] = s->text.help.status;
+    }
+}
+static UI_DRAW void draw_ask(int band, const cv_modal_scene *s)
+{
+    uint16_t red = RGB(255, 80, 60);
+    if (band == 0) {
+        frame(6, 10, 228, 62, red);
+        cv_rect(7, 71, 226, 1, s->bg);
+        text_c(120, 24, &FONT_B, s->text.ask[0], s->white);
+        text_c(120, 46, &FONT_S, s->text.ask[1], s->gray);
+    } else {
+        cv_rect(6, 0, 1, 44, red);
+        cv_rect(233, 0, 1, 44, red);
+        cv_rect(7, 44, 226, 1, red);
+        box(22, 10, 92, 24, red);
+        text_c(68, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_SEL " YES", s->bg);
+        frame(126, 10, 92, 24, s->gray);
+        text_c(172, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_HOME " NO", s->gray);
+    }
+}
+
+static UI_DRAW void draw_help(int band, const cv_modal_scene *s)
+{
+    int n = s->n, k;
+    uint16_t c = s->part;
+    if (band == 0) {
+        box(6, 4, 228, 24, c);
+        text_c(120, vc(&FONT_B, 4, 24), &FONT_B, s->text.help.title, s->bg);
+    }
+    for (k = 0; k < n; k++) {                            /* evenly spaced; a line across the bands in both */
+        int32_t y = 34 + k * 18 - band * BAND_H;
+        if (y > -18 && y < BAND_H)
+            text_c(120, y, &FONT_XS, s->text.help.lines[k], s->white);
+    }
+}
+
+#else
 static UI_DRAW void draw_ask(int band)
 {
     uint16_t red = RGB(255, 80, 60);
@@ -7300,6 +8063,8 @@ static UI_DRAW void draw_help(int band)
             text_c(120, y, &FONT_XS, l[k], C_WHITE);
     }
 }
+
+#endif
 
 #ifdef X0X_HOST
 /* every card, on every kind of screen, fits the screen: 1 = yes (prints the first that does not) */
@@ -7363,6 +8128,60 @@ static UI_DRAW void draw_footer(void)
     segs(4, vc(&FONT_T, FOOT_Y, 9), &FONT_T, col, FOOT_GAP, a, b, c, 0);
 }
 
+#if X0X_UI_SMALL_CANVAS && !X0X_CANVAS_TAPE
+/* A full 69-row raster occupies the head of cv_px. Its unused last 13
+ * rows carry one lossless pixel transcript until both writes are finished. */
+#define CV_STAGE_PIXELS (240u * BAND_H)
+#define CV_STAGE_BYTES (2u * (CV_MAX - CV_STAGE_PIXELS))
+#define CV_STAGE_PACKED ((uint8_t *)(cv_px + CV_STAGE_PIXELS))
+#ifdef X0X_HOST
+static uint32_t cv_stage_peak, cv_stage_reject;
+#endif
+typedef struct { uint8_t *p; unsigned n; } cv_stage_io;
+static int cv_stage_write(void *op,const uint8_t *p,uint32_t n)
+{
+    cv_stage_io *o=op;
+    if(n>o->n)return -1;
+    memcpy(o->p,p,n);o->p+=n;o->n-=n;
+    return 0;
+}
+static int cv_stage_read(void *op)
+{
+    cv_stage_io *o=op;
+    if(!o->n)return -1;
+    --o->n;return *o->p++;
+}
+static UI_DRAW unsigned cv_stage_pack(void)
+{
+    /* Main-loop only, before any renderer input callback. LZ's dictionary
+     * may not be touched during the PERF test's persistent scratch lease. */
+    if(perf_testing())return 0;
+    cv_stage_io io={CV_STAGE_PACKED,CV_STAGE_BYTES};
+    lz_sink_t sink={cv_stage_write,&io};
+    if(lz_compress((const uint8_t *)cv_px,2*CV_STAGE_PIXELS,&sink))return 0;
+    const unsigned len=CV_STAGE_BYTES-io.n;
+#ifdef X0X_HOST
+    if(len>cv_stage_peak)cv_stage_peak=len;
+#endif
+    return len;
+}
+static UI_DRAW int cv_stage_unpack(unsigned len)
+{
+    lcd_sync();
+    cv_stage_io io={CV_STAGE_PACKED,len};
+    lz_src_t src={cv_stage_read,&io};
+    if(lz_decompress(&src,(uint8_t *)cv_px,2*CV_STAGE_PIXELS))return 0;
+    cv_row_base=BAND_H;
+    cv_band(BAND_H,BAND_H);
+    return 1;
+}
+#endif
+
+#if X0X_CANVAS_TAPE
+static void cv_tape_commit_main(const cv_tape_scene tape[2]);
+static void cv_tape_scene_begin(cv_tape_scene *scene);
+static void cv_tape_scene_end(cv_tape_scene *scene);
+#endif
 static UI_DRAW void draw_main(void)
 {
     int band, readout = ui.touched >= 0 && (int32_t)(ui.touch_until - plat_ms()) > 0 &&
@@ -7385,34 +8204,83 @@ static UI_DRAW void draw_main(void)
         if (smk_clip_mode_on() && ui.overlay == O_NONE && !ui.help && smk_clip_wait()) {
             if (!clip_wait_on) {                  /* CLP-80: no Loopy host: the waiting screen, not the grid */
                 clip_wait_on = 1u;
+#if X0X_UI_SMALL_CANVAS
+                for (unsigned page = 0; page < 2u; ++page) {
+                    cv_window(240, 2 * BAND_H, page * BAND_H, BAND_H, C_BLACK);
+#else
                 cv_begin(240, 2 * BAND_H, C_BLACK);
                 cv_band(0, 2 * BAND_H);
+#endif
                 text_c(120, 34, &FONT_B, "WAITING FOR", C_WHITE);
                 text_c(120, 56, &FONT_B, "LOOPY PRO", C_WHITE);
                 text_c(120, 86, &FONT_XS, "USB OR BLUETOOTH", C_GRAY);
+#if X0X_UI_SMALL_CANVAS
+                    cv_commit_main_band(page);
+                }
+#else
                 cv_commit_rect(1, 0, MAIN_Y);
+#endif
             }
             smk_clip_lcd_force();                 /* the grid draws at once when a host comes */
             return;
         }
         clip_wait_on = 0u;
         if (smk_clip_mode_on() && ui.overlay == O_NONE && !ui.help) {
+#if X0X_UI_SMALL_CANVAS
+            smk_clip_lcd_draw(240u, 2u * BAND_H);
+#else
             if (smk_clip_lcd_draw(240u, 2u * BAND_H))
                 cv_commit_rect(1, 0, MAIN_Y);
+#endif
             return;
         }
         if (smk_clip_mode_on())
             smk_clip_lcd_force();   /* a menu (for example GLO) is on the screen: draw the grid again after it */
     }
 #endif
+#if X0X_UI_SMALL_CANVAS
+    cv_modal_scene modal;
+    cv_capture_modal(&modal);
+#else
     cv_begin(240, 2 * BAND_H, C_BLACK);           /* both bands, then one transfer: no tear between them */
+#endif
+#if X0X_UI_SMALL_CANVAS
+#if X0X_CANVAS_TAPE
+    cv_tape_scene tape[2];
+    if (!modal.route) cv_tape_begin_capture();
+#else
+    unsigned staged_len=0;
+#endif
+    /* Nonmodal renderer has no input callback. Paint the later physical
+     * band first and save its pixels BEFORE either band can fire input. */
+    for (int pass=0;pass<2;++pass) {
+        band=modal.route ? pass : 1-pass;
+#else
     for (band = 0; band < 2; band++) {
+#endif
+#if X0X_UI_SMALL_CANVAS
+        cv_window(240, MAIN_ROWS, (uint32_t)band * BAND_H, BAND_H,
+                  modal.route ? modal.bg : C_BLACK);
+#endif
         cv_band(band * BAND_H, BAND_H);
+#if X0X_CANVAS_TAPE
+        if (!modal.route) cv_tape_scene_begin(&tape[band]);
+#endif
+#if X0X_UI_SMALL_CANVAS
+        if (modal.route) {
+            if (modal.route == 1) draw_help(band, &modal);
+            else draw_ask(band, &modal);
+            cv_commit_main_band((unsigned)band);
+            continue;
+        }
+        if (ui.overlay == O_LIST)
+#else
         if (ui.help)
             draw_help(band);
         else if (ui.overlay == O_ASK)
             draw_ask(band);
         else if (ui.overlay == O_LIST)
+#endif
             draw_list(band);
         else if (ui.view == V_HOME)
             draw_home(band);
@@ -7441,9 +8309,32 @@ static UI_DRAW void draw_main(void)
             !(ui.brk_choice_on && engine_brk_preview_active()) &&
             !(ui.view == V_PART && (is_drum() || is_303())))
             draw_readout();
+#if X0X_UI_SMALL_CANVAS
+#if X0X_CANVAS_TAPE
+        cv_tape_scene_end(&tape[band]);
+        if (band==0) {
+            cv_tape_capturing=0;
+            if(!cv_tape_error) cv_tape_commit_main(tape);
+        }
+#else
+        if (band==1) {
+            if (!(staged_len=cv_stage_pack())) {
+#ifdef X0X_HOST
+                ++cv_stage_reject;
+#endif
+                return;
+            }
+        } else {
+            cv_commit_main_band(0);
+            if(cv_stage_unpack(staged_len))cv_commit_main_band(1);
+        }
+#endif
+#endif
     }
+#if !X0X_UI_SMALL_CANVAS
     cv_band(0, 2 * BAND_H);
     cv_commit_rect(1, 0, MAIN_Y);
+#endif
 }
 
 /* -------------------------------------------------------------- knob strip --- */
@@ -7507,6 +8398,9 @@ static float miami_wave_plot_y(int pulse, float v)
 }
 static UI_DRAW void draw_wave_glyph(int cx, int y, int shape, int mix, uint16_t col, uint16_t face)
 {
+#if X0X_CANVAS_TAPE
+    if (cv_tape_capturing) { CV_RECORD(CVT_WAVE, y-1, y+MIAMI_WAVE_HEIGHT+2, cx,y,shape,mix,col,face); return; }
+#endif
     if(shape==2 || shape==3) {
         /* Integrate line coverage in four horizontal subcolumns. Sample the
          * actual periodic function, never blur/average its amplitude or duty.
@@ -7646,6 +8540,9 @@ static const char *matrix_preset_name(int voice)
     if(!pending && engine_bass_sound_bank(&proj.sound,voice)<0) return "UNKNOWN";
 #endif
     int bank=engine_bass_requested_bank(voice), preset=engine_bass_requested_preset(voice);
+#if X0X_S1C
+    if (bank == ORIGINAL_SOUND_SYNTHONE && preset > (int)s1_part_programs()) return "INIT";
+#endif
     const char *name=preset>=0?
         original_sound_name((unsigned)bank,(unsigned)preset)
         :"USER";
@@ -7704,9 +8601,9 @@ static UI_DRAW void preset_text(preset_text_t *out,const char *name,int tall)
     }
 }
 
-static UI_DRAW void draw_preset_name(int voice,int cx,int y,int height,uint16_t ink)
+static UI_DRAW void draw_selector_name(const char *name,int cx,int y,int height,uint16_t ink)
 {
-    preset_text_t text;preset_text(&text,preset_shown(matrix_preset_name(voice)),height>49);
+    preset_text_t text;preset_text(&text,name,height>49);
     int top=height>49?(text.lines==2?28:35):(text.lines==2?21:26);
     for(int i=0;i<text.lines;i++) text_c(cx,y+top+i*text.font->h,text.font,text.line[i],ink);
 }
@@ -7715,7 +8612,7 @@ static UI_DRAW void draw_preset_name(int voice,int cx,int y,int height,uint16_t 
 static UI_DRAW void orig_strip_glyph(pref_t r,int val,int gx,int gy,uint16_t col);
 static UI_DRAW void s1_rate_glyph(pref_t r,int val,int x,int y,int width,uint16_t ink);
 #if X0X_SYNTHONE_PATCH
-static UI_DRAW void filter_glyph(int cx,int y,int mode,int cutoff,int resonance,uint16_t col);
+static UI_DRAW void filter_glyph(int cx,int y,int mode,int cutoff,int resonance,uint16_t col,int floor_depth);
 #endif
 static UI_DRAW int orig_strip_slot(pref_t r);
 /* Selected envelope readouts pass the physical caption separately. Keep the
@@ -7754,6 +8651,75 @@ static UI_DRAW void strip_value_fit(int x, int y, char *num, const char *unit, u
     int e = cv_text(l, f == &FONT_T ? y : base_y(&FONT_T, y, &FONT_XS), f, num, ink);
     if (wu) cv_text(e + 1, base_y(&FONT_T, y, &FONT_XS), &FONT_XS, unit, C_GRAY);
 }
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+/* Value-driven controls share the R22 stroke and native fonts. A fader is a
+ * position indicator; the oscillator sketch is the configured unfiltered
+ * cycle, not a fabricated audio trace or a wall-clock animation. */
+static void s1_panel_value(pref_t r,int val,int cx,int y,int width,uint16_t ink)
+{
+    char num[16],unit[8],text[24];
+    pref_value_of(r,val,num,unit);
+    put_s(put_s(put_s(text,num),unit[0]?" ":""),unit);
+    const felucca_font_t *font=tw(&FONT_B,text)<=width-6?&FONT_B:&FONT_XS;
+    text_c(cx,y,font,text,ink);
+}
+static float s1_wave_shape(unsigned shape,float phase)
+{
+    if(!shape)return phase<.5f?4.f*phase-1.f:3.f-4.f*phase;
+    if(shape==3)return 2.f*phase-1.f;
+    return phase<(shape==1?.5f:.125f)?-1.f:1.f;
+}
+static UI_DRAW void draw_s1_control(pref_t r,int val,int x,int y,int width,int height,int active)
+{
+    const x0x_param_t *d=pref_desc(r);
+    unsigned id=r.kind==R_S1PATCH?s1_ref_id(r):255;
+    unsigned format=r.kind==R_S1PATCH?(s1_editor_row(r)[1]&15u):0;
+    int cx=x+width/2, gy=y+(height<=66?28:height/2-13), gh=height<=66?12:26;
+    uint16_t ink=active?SOUND_INK:SOUND_WHITE;
+    float q=d->max?(float)val/d->max:0;
+    text_c(cx,y+(height<=100?14:29),&FONT_T,matrix_name(r),active?SOUND_INK:SOUND_GRAY);
+    if(format==S1_UI_SWITCH
+#if X0X_ARP_HOOKS
+       || (r.kind==R_ARP && r.a==ARP_F_ON)
+#endif
+       ) {
+        matrix_glyph(cx-5,gy+gh/2-5,GL_POWER,ink,active?SOUND_SELECT:SOUND_FACE);
+        if(val)cv_rect(cx-9,gy+gh+2,18,2,ink);
+    } else if(format==S1_UI_ROUTE) {
+        for(int n=0;n<4;n++) {
+            int gx=cx-16+n*10;
+            frame(gx,gy+gh/2-3,5,6,ink);
+            if(n==val)cv_rect(gx+1,gy+gh/2-2,3,4,ink);
+        }
+    } else if(id==0 || id==1 || format==S1_UI_LFO) {
+        float points[64];
+        unsigned a=(unsigned)(q*3.f);if(a>2)a=2;
+        float mix=q*3.f-a;
+        for(int n=0;n<32;n++) {
+            float t=(float)n/31.f, sample;
+            if(format==S1_UI_LFO) sample=val==0?fm_sinf(t*6.2831853f):val==1?(t<.5f?1.f:-1.f):val==2?2.f*t-1.f:1.f-2.f*t;
+            else sample=s1_wave_shape(a,t)*(1.f-mix)+s1_wave_shape(a+1,t)*mix;
+            points[2*n]=cx-16+n;points[2*n+1]=gy+gh*.5f-sample*(gh*.5f-1);
+        }
+        cv_poly_aa(points,32,ink);
+    } else if(id==16 || id==17 || id==115) {
+        s1_patch_value cut,res,type;
+        if(engine_s1_patch_read(r.b,16,&cut) && engine_s1_patch_read(r.b,17,&res) &&
+           engine_s1_patch_read(r.b,115,&type))
+            filter_glyph(cx,gy-3,(int)type.position+1,cut.position,res.position,ink,14);
+    } else if(r.kind==R_ENG) {
+        s1_rate_glyph(r,val,cx-18,gy,36,ink);
+    } else {
+        /* A single physical-position rail, with a visible thumb at zero too. */
+        int left=cx-18, cy=gy+gh/2, thumb=left+(int)(36*q+.5f);
+        cv_rect(left,cy,37,1,SOUND_LINE);
+        cv_rect(left,cy-2,1,5,ink);cv_rect(left+36,cy-2,1,5,ink);
+        if(thumb>left)cv_rect(left,cy,thumb-left,1,ink);
+        cv_rect(thumb-1,cy-4,3,9,ink);
+    }
+    s1_panel_value(r,val,cx,y+height-22,width,ink);
+}
+#endif
 static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int active, uint16_t col, int height, int night)
 {
     const x0x_param_t *d=pref_desc(r);
@@ -7766,6 +8732,16 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
     int rate_row = width == 232 && r.kind == R_ENG && r.a == T_303 &&
         r.c == ORIGINAL_SYNTHONE_CRUSH && engine_bass_sound_bank(&proj.sound,r.b) == ORIGINAL_SOUND_SYNTHONE;
     val=matrix_value(r);
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if(s1_direct_editor() && (r.kind==R_S1PATCH
+#if X0X_ARP_HOOKS
+       || r.kind==R_ARP
+#endif
+       || (r.kind==R_ENG && r.a==T_303 && r.c==ORIGINAL_SYNTHONE_CRUSH))) {
+        draw_s1_control(r,val,x,y,width,height,active);
+        return;
+    }
+#endif
     if(r.kind==R_ENG && r.a==T_303 &&
        engine_bass_sound_bank(&proj.sound,r.b)==ORIGINAL_SOUND_CHICAGO) {
         /* Original Chicago slots: 13 ON, 14 MODE, 16 SPEED; readout text stays original. */
@@ -7804,15 +8780,28 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
         else text_c(cx, yy, &FONT_T, matrix_name(r), label);
     }
 #if X0X_BASS_PRESET_PREVIEW
-    if(r.kind==R_BPRESET) {
-        draw_preset_name(r.b,cx,y,height,ink);
+    if(r.kind==R_BPRESET
+#if X0X_S1C
+       || r.kind==R_S1BANK
+#endif
+       ) {
+        const char *name;
+#if X0X_S1C
+        if (r.kind==R_S1BANK) {
+            s1_factory_bank bank;
+            s1_sound_bank(engine_bass_requested_preset(r.b), &bank);
+            name = bank.name;
+        } else
+#endif
+            name = preset_shown(matrix_preset_name(r.b));
+        draw_selector_name(name,cx,y,height,ink);
         cv_rect(x+8,y+bar_y,width-17,1,night?(active?SOUND_SELECT_SIDE:SOUND_LINE):(active?dim(col,3):C_LINE));
         if(val>0 && d->max) cv_rect(x+8,y+bar_y,1+(width-18)*(val>d->max?d->max:val)/d->max,1,ink);
         return;
     }
 #endif
-#if X0X_SYNTHONE_PATCH
-    if (r.kind == R_S1PATCH && s1_draw_patch && r.c < 2) {
+#if X0X_SYNTHONE_PATCH && !X0X_S1C
+    if (r.kind == R_S1PATCH && !r.a && s1_draw_patch && r.c < 2) {
         /* Both controls scale oscillator 1 in Sound's admitted INIT voice.
          * These bars show that source's configured and gated amplitudes. */
         const float *params = s1_draw_patch->physical;
@@ -7831,7 +8820,7 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
         strip_value(cx, y+35, num, unit, ink,0);
         return;
     }
-    if (r.kind == R_S1PATCH && s1_draw_patch && r.c >= 2 && r.c <= 4) {
+    if (r.kind == R_S1PATCH && !r.a && s1_draw_patch && r.c >= 2 && r.c <= 4) {
         const float *params = s1_draw_patch->physical;
         float amp, env = 0, observed; unsigned stage, held;
         if (engine_bass_voice_view(r.b, &amp, &observed, &stage, &held) && stage != 6)
@@ -7839,7 +8828,7 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
         float hz = params[2] * (1.f - params[4] * (1.f - env));
         hz = fm_minf(22050.f, fm_maxf(64.f, hz));
         int knee = (int)((hz-64.f) * (127.f / (22050.f-64.f)) + .5f);
-        filter_glyph(cx, y+21, 1, knee, (int)(params[3]*(127.f/.98f)+.5f), ink);
+        filter_glyph(cx, y+21, 1, knee, (int)(params[3]*(127.f/.98f)+.5f), ink,14);
         pref_value_of(r, val, num, unit);
         strip_value(cx, y+36, num, unit, ink,0);
         return;
@@ -7912,15 +8901,25 @@ static unsigned adsr_stage_slots(int p,int slot[4])
     int bank=engine_bass_sound_bank(&proj.sound,bidx());
     int first=bank==ORIGINAL_SOUND_CHICAGO?7:bank==ORIGINAL_SOUND_JUNO?5:-1,kind=R_ENG;
 #if X0X_SYNTHONE_PATCH
-    /* Synth One FILTER ADSR slots 5..8 and AMP ADSR slots 9..12. */
-    if(bank==ORIGINAL_SOUND_SYNTHONE){kind=R_S1PATCH;first=pg.r[p][0].c<9?5:9;}
+    if (bank==ORIGINAL_SOUND_SYNTHONE) {
+        pref_t r=pg.r[p][0];
+        if (r.kind!=R_S1PATCH) return 0;
+        kind=R_S1PATCH;first=s1_ref_id(r)<26?22:26;
+    }
 #endif
     if(first<0)return 0;
     unsigned present=0;
     for(int k=0;k<4;k++) {
         pref_t r=pg.r[p][k];if(r.kind==R_NONE)continue;
-        if(r.kind!=kind || r.a!=T_303 || r.b!=bidx() || r.c<first || r.c>first+3)return 0;
-        unsigned stage=(unsigned)(r.c-first);
+        if(r.kind!=kind || r.b!=bidx())return 0;
+        unsigned id=r.c;
+#if X0X_SYNTHONE_PATCH
+        if(kind==R_S1PATCH) id=s1_ref_id(r);
+        else
+#endif
+        if(r.a!=T_303)return 0;
+        if(id<(unsigned)first || id>(unsigned)(first+3))return 0;
+        unsigned stage=id-(unsigned)first;
         if(present&(1u<<stage))return 0;
         present|=1u<<stage;if(slot)slot[stage]=k;
     }
@@ -7973,8 +8972,10 @@ static UI_DRAW void adsr_values(ui_adsr_t *e,int p)
          * the loudest started voice's own amp or filter envelope. */
         s1_patch_snapshot v;float lv=0;unsigned st=0,held=0;
         int first=-1;
-        for(i=0;i<4;i++)if(e->slot[i]>=0){first=pg.r[p][e->slot[i]].c-i;break;}
-        if(first<0 || !engine_s1_patch_snapshot(bidx(),&v)){e->enabled=0;return;}
+        for(i=0;i<4;i++)if(e->slot[i]>=0){first=(int)s1_ref_id(pg.r[p][e->slot[i]])-i;break;}
+        if(first!=22 && first!=26){e->enabled=0;return;}
+        first=first==22?5:9;
+        if(!engine_s1_patch_snapshot(bidx(),&v)){e->enabled=0;return;}
         e->attack=v.physical[first];e->decay=v.physical[first+1];
         e->sustain=v.physical[first+2];e->release=fm_maxf(v.physical[first+3],1e-4f);
         e->live_active=engine_s1_envelope_view(bidx(),first==5,&lv,&st,&held)&&st;
@@ -8098,14 +9099,25 @@ static UI_DRAW void draw_drum_amp_inline(int p,int active,int y,int h,int level_
     else if(level_time) { x0=33;top=y+21;y0-=7;span=193;
         cv_rect(x0,(top+y0)/2,194,1,SOUND_LINE);
     }
+#if X0X_CANVAS_TAPE
+    int16_t points[216]; points[0]=top;
+#else
     int prevx=x0,prevy=top;
+#endif
     cv_rect(x0,y0,span+1,1,SOUND_SELECT_SIDE);
     for(int x=1;x<=span;x++) {
         float ms=horizon*x/(float)span;
         float level=ms<=hold?1.0f:ms>=hold+decay?0.0f:fm_expf(fm_logf(.00001f)*(ms-hold)/decay);
         int yy=y0-(int)(level*(y0-top)+.5f);
+#if X0X_CANVAS_TAPE
+        points[x]=yy;
+#else
         cv_line(prevx,prevy,x0+x,yy,ink);prevx=x0+x;prevy=yy;
+#endif
     }
+#if X0X_CANVAS_TAPE
+    cv_integer_trace(x0,points,span+1,ink);
+#endif
     if(level_time<0)return; /* inactive KIT summary shares the curve without axes or a meter */
     if(level_time) {
         cv_text(142,y+3,&FONT_T,"LEVEL/TIME",SOUND_GRAY);
@@ -8153,9 +9165,17 @@ static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
     float dur[3];
     adsr_values(&e,p);
     if(!e.enabled)return;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    int direct=e.enabled==4;
+    if(direct)top=y+47;
+#endif
     for(k=0;k<4;k++)if(e.slot[k]>=0 && e.slot[k]==touched)edited=k;
     adsr_layout(&e,x0,214,xs,dur);
     int ys=y0-(int)(e.sustain*(y0-top)+0.5f);
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if(direct && active) { char knobs[20];matrix_knob_caption(knobs,p);text_r(232,y-off,&FONT_T,knobs,SOUND_INK); }
+    if(!direct)
+#endif
     if(edited>=0) { /* the selected or turned stage and its live value */
         char num[16],unit[8],t[32];
         pref_value_of(pg.r[p][e.slot[edited]],matrix_value(pg.r[p][e.slot[edited]]),num,unit);
@@ -8164,19 +9184,36 @@ static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
     }
     cv_rect(x0,y0-off,215,1,SOUND_SELECT_SIDE);
     if(e.present&8u)cv_line(xs[3],top-off,xs[3],ys-2-off,SOUND_DIM); /* note-off only for release */
+#if X0X_CANVAS_TAPE
+    int16_t points[215];
+#endif
     for(k=0;k<3;k++) {
-        int stage=k==2?3:k, xa=xs[k==2?3:k], xb=xs[k==2?4:k+1], i, px=xa, py;
+        int stage=k==2?3:k, xa=xs[k==2?3:k], xb=xs[k==2?4:k+1], i;
+#if !X0X_CANVAS_TAPE
+        int px=xa,py;
+#endif
         if(!(e.present&(1u<<stage)))continue;
         float d=dur[k];
         float l0=stage==0?0.0f:stage==1?1.0f:e.sustain;
+#if X0X_CANVAS_TAPE
+        points[0]=y0-(int)(l0*(y0-top)+0.5f)-off;
+#else
         py=y0-(int)(l0*(y0-top)+0.5f);
+#endif
         int n=xb-xa; if(n<1) n=1;
         for(i=1;i<=n;i++) {
             float level=adsr_original_level(&e,k,d*(float)i/(float)n);
             if(k==2 && i==n) level=0.0f;
             int ny=y0-(int)(level*(y0-top)+0.5f);
+#if X0X_CANVAS_TAPE
+            points[i]=ny-off;
+#else
             cv_line(px,py-off,xa+i,ny-off,edited==stage?hi:col);px=xa+i;py=ny;
+#endif
         }
+#if X0X_CANVAS_TAPE
+        cv_integer_trace(xa,points,n+1,edited==stage?hi:col);
+#endif
     }
     if(e.present&4u)cv_line(xs[2],ys-off,xs[3],ys-off,edited==2?hi:col);
     for(k=0;k<4;k++) {
@@ -8184,6 +9221,15 @@ static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
          * turns. Same quantisation as the native Chicago value readout. */
         if(!(e.present&(1u<<k)))continue;
         char label[20];
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+        if(direct) {
+            pref_t r=pg.r[p][e.slot[k]];
+            int cx=31+e.slot[k]*59;
+            text_c(cx,y+14-off,&FONT_T,names[k],active?SOUND_INK:SOUND_GRAY);
+            s1_panel_value(r,matrix_value(r),cx,y+28-off,59,edited==k?SOUND_INK:SOUND_WHITE);
+            continue;
+        }
+#endif
         if (e.enabled >= 3) {
             char num[16], unit[8];
             pref_t r = pg.r[p][e.slot[k]];
@@ -8300,14 +9346,10 @@ static void filter_display(uint8_t *mode,uint8_t *cut,int *res)
     *cut=(uint8_t)engine_master_get(MST_CUTOFF);
     *res=engine_master_get(MST_RESO);
 }
-static UI_DRAW void filter_glyph(int cx,int y,int mode,int cutoff,int resonance,uint16_t col)
+static UI_DRAW void filter_glyph(int cx,int y,int mode,int cutoff,int resonance,uint16_t col,int floor_depth)
 {
     int left=cx-19,right=cx+19,pivot=left+7+cutoff*24/127;
-    int pass=y+8,floor=y+18,peak=pass-resonance*7/127;
-#if X0X_SYNTHONE_PATCH
-    /* In the four-row patch matrix the lower line belongs to the unit readout. */
-    if (s1_draw_patch) floor=y+14;
-#endif
+    int pass=y+8,floor=y+floor_depth,peak=pass-resonance*7/127;
     cv_rect(left,floor,39,1,C_LINE);
     if(!mode) {cv_rect(left,y+10,39,1,C_DIM);return;}
     if(mode==1) {
@@ -8350,7 +9392,7 @@ static UI_DRAW int perform_glyph(pref_t r,int val,int cx,uint16_t col)
         cv_rect(cx-18,43,37,1,C_LINE);
         cv_rect(cx-18,30,3,14,col);cv_rect(middle,34,3,10,col);cv_rect(cx+16,30,3,14,col);
     } else if(r.kind==R_ENG && r.a==T_MST && r.c==MST_DJF) {
-        uint8_t mode,cut;int res;filter_display(&mode,&cut,&res);filter_glyph(cx,28,mode,cut,res,col);
+        uint8_t mode,cut;int res;filter_display(&mode,&cut,&res);filter_glyph(cx,28,mode,cut,res,col,18);
     } else if(r.kind==R_ENG && r.a==T_MST && r.c==MST_PUMP) {
         int depth=val*14/127;
         cv_line(cx-18,31,cx-9,31,col);cv_line(cx-9,31,cx-6,31+depth,col);
@@ -8377,9 +9419,8 @@ static UI_DRAW int semantic_amount_glyph(pref_t r,int val,int cx,uint16_t col)
 {
  const x0x_param_t *d=pref_desc(r);int q=d&&d->max?(val*127+d->max/2)/d->max:0,left=cx-18;
  if(r.kind==R_ENG && r.a==T_MST && r.c==MST_COMP1) {
-  static const float ratios[]={1,1.5f,2,3,4,6,8,12,20,1e6f};
   int py=48, ratio=engine_master_get(MST_RATIO), mix=engine_master_get(MST_MIX);
-  float t=-48.0f+48.0f*engine_master_get(MST_THRESH)/127.0f, slope=1.0f-1.0f/ratios[(unsigned)ratio<10u?ratio:0];
+  float t=-48.0f+48.0f*engine_master_get(MST_THRESH)/127.0f, slope=1.0f-1.0f/master_comp_ratios[(unsigned)ratio<10u?ratio:0];
   cv_line(left,48,cx+18,28,C_LINE);
   for(int i=1;i<=36;i++) {
    float input=-48.0f+48.0f*i/36.0f;
@@ -9239,6 +10280,9 @@ static UI_DRAW void knob_tag(char *t)
 
 #include "ui_chance_probe.h"
 #include "ui_break_layout_controls.h"
+#if X0X_CANVAS_TAPE
+#include "canvas_tape_replay.h"
+#endif
 static UI_DRAW void draw_knobs(void)
 {
     static uint32_t last_sig;
@@ -9563,6 +10607,9 @@ X0X_COLD void ui_init(void)
     int i;
     bass_layout_pending_mask = bass_layout_on_sound_page = 0;
     memset(&ui, 0, sizeof ui);
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    memset(s1_panel_group, 0, sizeof s1_panel_group);
+#endif
     (void)plat_division_pad(0);
     original_controls.valid = 0;
     original_wave.valid = 0;
@@ -9596,7 +10643,7 @@ X0X_COLD void ui_init(void)
     undo_start();                                   /* the project as loaded is where undo stops */
     if (project_storage_unsupported()) {
         ui.save_failed = 1;
-        if (project_storage_unsupported() != 2) say("NEWER DATA: LOAD BLOCKED", 0);
+        if (project_storage_unsupported() != 2) say(project_storage_unsupported()==3 ? "RECOVERED: EXPORT ONLY" : "NEWER DATA: LOAD BLOCKED", 0);
     }
 }
 
@@ -9616,7 +10663,15 @@ X0X_COLD static int project_acquire(int reset)
     }
 #endif
     engine_project_hold(1);
-    if (!reset && (seq.playing || seq.req_start || seq.req_cont || seq.req_stop || engine_project_notes())) {
+    if ((reset && ui_physical_notes_pending((1u<<NBASS)-1u)) ||
+        (!reset && (seq.playing || seq.req_start || seq.req_cont || seq.req_stop || engine_project_notes()
+#if X0X_SYNTHONE_PATCH
+                    || engine_s1_patch_pending()
+#endif
+#if X0X_ARP_ENGINE
+                    || engine_arp_pending()
+#endif
+                    ))) {
         engine_project_hold(0);
         return UI_PROJECT_BUSY;
     }
@@ -9640,6 +10695,8 @@ X0X_COLD void ui_project_end(int apply)
             smc_project_reset();
         }
 #endif
+        project_reset_wait=0;
+        sound_reset_wait=-1;
         project_commit_stage();
         engine_init(proj.pat, &proj.arr.song, proj.arr.lane, &proj.sound);
         seq.bpm = (float)proj.set.bpm_x10 / 10.0f;
@@ -9683,11 +10740,15 @@ X0X_COLD int ui_project_load(void)
 
 X0X_COLD int ui_project_reset(void)
 {
+    /* Local confirmed reset may wait in ui_frame. A direct editor request
+     * remains BUSY until it can actually return a completed transaction. */
     int rc = project_acquire(1);
     if (rc) {
         say("PROJECT BUSY", 0);
         return rc;
     }
+    project_reset_wait=0;
+    sound_reset_wait=-1;
     project_reset_stage();
     ui_project_end(1);
     say("PROJECT RESET: SAMPLES KEPT", 0);
@@ -9777,7 +10838,7 @@ static void autosave(void)
         break;
     case -9:
         ui.save_failed = 1;
-        say("NEWER DATA: NOT SAVED", 0);
+        say(project_storage_unsupported()==3 ? "RECOVERED: EXPORT ONLY" : "NEWER DATA: NOT SAVED", 0);
         break;
     case -7:
         ui.save_failed = 1;
@@ -9796,6 +10857,12 @@ UI_DRAW void ui_frame(void)
     if (ui.brk_choice_on && (!engine_brk_preview_active() || project_busy || seq.ppat[PART_BRK] != ui.brk_choice_pat ||
         plat_keys() || (plat_buttons() & ~((1u << B_SEL) | (1u << B_HOME))))) brk_choice_cancel();
     input();
+    if(!project_busy && project_reset_wait && !ui_physical_notes_pending((1u<<NBASS)-1u))
+        (void)ui_project_reset();
+    if(!project_busy && sound_reset_wait>=PART_303A &&
+       !ui_physical_notes_pending(1u<<(sound_reset_wait-PART_303A))){
+        const int part=sound_reset_wait;sound_reset_wait=-1;reset_sound(part);
+    }
     division_pad_input();
     ext_rec_drain();
     if (project_busy) {

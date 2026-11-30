@@ -1,5 +1,23 @@
 # Firmware UI lane
 
+## Synth One direct editor — 30 November 2026
+
+Source [`56f8aed3`](https://github.com/gobbajogger/DnBOX/commit/56f8aed338db2f188e57433c38526a532a471a36) starts from current nightly source `2743ed2`. All 91 supported sound controls now have physical K5–K8 bindings on 28 named banks. K2/PARA crosses section boundaries; SCALE opens one section chooser and immediately returns to knob editing after selection. Two ARP banks and SOUND complete the 31-bank editor. Each part remembers its own section. Full-width native ADSRs, readable units, value-bound glyphs and the 16-step footer remain visible. This supersedes the older F7 navigation description below.
+
+SMC queries have their own stable complete table. Locked PAGE and short Pause previews translate absolute controller pages to the matching keyboard section and restore the previous section/cursor. Compact regressions cover both parts, peer isolation, cache refill, all seven arp settings and all 48 arp step fields.
+
+Final checks passed: 2,433 direct-UI assertions with 66 native frames; 1,922 compact patch/controller checks; 237 compact and 217 ordinary arp checks; 3,610 cumulative split-bank preset/navigation checks. The final focused run also passed legacy framebuffer geometry, controller lock/popup/pages, extracted page wrapping and the arp base/hooks-off/six-mutant suite. An independent source and native-image review found no remaining blocker. The first contrast finding was traced to an invalid mixed-palette test fixture; the final fixture selects the real production palettes, and shared theme colors were retained.
+
+Clean exact-commit Elite/Pro builds passed with 304/316 B free XIP, 688 B pool margin after the unchanged 8,192 B reserve, and 46 B application-tail space. Code space was recovered by sharing page-copy and descriptor recipes. Display version stays 0.0.31; both binaries carry the actual `56f8aed3` source stamp. No device write, public release or main merge occurred. Physical-device and full product-release qualification remain outside this UI checkpoint.
+
+[Operation, complete control map and native previews](fwui/current/synthone-direct/README.md) · [Build and test receipt](fwui/current/synthone-direct/qualification.json)
+
+## Clip Keys channel 1 (branch qualification)
+
+GLO > MIDI > CLIP KEYS CH accepts 1–15 and still defaults to 2. Selecting 1 shows a 2.7-second Loopy Pro collision notice; a warning triangle stays beside the value. Channel 16 remains excluded. The project field uses the existing layout; projects saved with channel 1 are not accepted by earlier strict readers, so save with channel 2 before downgrading. APC40 output mappings are unchanged.
+
+The menu and RGB565 warning pixels pass `ui-clip-channel1`. `project-stage` passes 26,884 checks including channel 1 save/load and validation; invalid channels 0 and 16 remain rejected. `smk-clip-knob` observes channel 1 note-on and old-channel note-off after switching over both USB and Bluetooth. `smk-clip-isolation` passes. Elite/Pro linked and packaged with 2,664/2,676 B app flash free and 512 B each above the unchanged pool reserve. This is branch qualification, not physical Loopy, independent merge review, or release qualification.
+
 FWUI [#998](https://github.com/gobbajogger/DnBOX/pull/998) merged at `ca6c5cb443e6696616dd6d1745b2fdce13617532` after independent 10/10 review and both stock builds; [exact proof](https://github.com/gobbajogger/DnBOX/pull/998#issuecomment-7088568528).
 
 ## Keyboard controls after #975

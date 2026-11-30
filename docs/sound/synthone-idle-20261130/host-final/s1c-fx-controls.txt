@@ -1,0 +1,28 @@
+s1c fx control reverb mix       low 3.16e-06 high 0.000202 (up) ok
+s1c fx control reverb size      low 7.91e-05 high 0.112 (up) ok
+s1c fx control reverb lo-cut    low 0.000141 high 5.9e-05 (down) ok
+s1c fx control delay mix        low 6.82e-05 high 0.00437 (up) ok
+s1c fx control delay feedback   low 0.000107 high 0.000463 (up) ok
+s1c fx control delay time       low 1.41e+04 high 3.95e+04 (up) ok
+s1c fx control phaser mix       low 0.00014 high 0.00155 (up) ok
+s1c fx control crush (clock down) low 6.67e-05 high 0.000768 (up) ok
+s1c fx control widen            low 2.3e-05 high 0.0023 (up) ok
+s1c fx control auto-pan amount  low 0.000471 high 0.057 (up) ok
+s1c fx control master volume    low 0.00975 high 0.156 (up) ok
+s1c pitch default A4             439.917 Hz (expected 440.000) ok
+s1c pitch held A4 retunes        469.911 Hz (expected 470.000) ok
+s1c pitch lower bend limit       234.955 Hz (expected 235.000) ok
+s1c pitch upper bend limit       704.078 Hz (expected 704.204) ok
+s1c pitch held bend range edit   939.831 Hz (expected 940.000) ok
+s1c pitch new note during bend   587.277 Hz (expected 587.500) ok
+s1c pitch center keeps detune    293.639 Hz (expected 293.750) ok
+s1c pitch all off centers bend   293.639 Hz (expected 293.750) ok
+s1c damper mono release sustains        ok
+s1c damper mono next key is physical    ok
+s1c damper mono pedal lift keeps key    ok
+s1c damper mono no released-key fallback ok
+s1c damper mono falls back to held key  ok
+s1c damper mono lift releases final key ok
+s1c damper poly voice really stolen     ok
+s1c damper poly lift releases only own  ok
+s1c controls: 0 failed

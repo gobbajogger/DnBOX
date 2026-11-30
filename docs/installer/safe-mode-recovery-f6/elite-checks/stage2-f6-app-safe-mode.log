@@ -1,0 +1,6 @@
+PASS new-f6 embedded erased FITTAB -> embedded app validator true after SFC decode; requests=1780 erases=26; app/controller/XDATA/embedded-FITTAB/bank exact; bundled BREAKs not written; 3 samples/store/shadows/head/protected/external-FITTAB bytes unchanged; 57 outside-OTA record patterns preserved; own record retired; 4 oversized active/shadow refusals at request19 preserve all NOR
+  erase ranges: [0x9b000,0x9d000) [0xad000,0xaf000) [0xbf000,0xc0000) [0xd2000,0xd6000) [0xe3000,0xf4000)
+  program ranges: [0x9b000,0x9d000) [0xad000,0xaf000) [0xd2000,0xd6000) [0xe3000,0xf4000)
+PASS new-f6 embedded corrupt FITTAB -> embedded app validator true after SFC decode; requests=1780 erases=25; app/controller/XDATA/embedded-FITTAB/bank exact; bundled BREAKs not written; 3 samples/store/shadows/head/protected/external-FITTAB bytes unchanged; 57 outside-OTA record patterns preserved; own record retired; 4 oversized active/shadow refusals at request19 preserve all NOR
+  erase ranges: [0x9c000,0x9d000) [0xad000,0xaf000) [0xbf000,0xc0000) [0xd2000,0xd6000) [0xe3000,0xf4000)
+  program ranges: [0x9c000,0x9d000) [0xad000,0xaf000) [0xd2000,0xd6000) [0xe3000,0xf4000)

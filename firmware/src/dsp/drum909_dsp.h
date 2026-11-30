@@ -23,6 +23,13 @@
 #include "fastmath.h"
 #include "x0x_drum_tables.h"
 
+/* Only drum909.c opts into the two-rounding PI32 instructions. The float
+ * operations and their order stay identical in all users of this header. */
+#ifndef D9_ACCUMULATE
+#define D9_ACCUMULATE(acc, a, b) ((acc) + (a) * (b))
+#define D9_SUBTRACT(acc, a, b) ((acc) - (a) * (b))
+#endif
+
 #if defined(__GNUC__) || defined(__clang__)
 #define D9_INLINE static inline __attribute__((always_inline))
 #define D9_NOINLINE static __attribute__((noinline, unused))   /* not every includer uses every helper */
@@ -123,7 +130,7 @@ D9_NOINLINE void d9_env_exp(d9_env_t *e, float v1, float t1)
     e->cur = v0;
 }
 
-static inline float d9_env_tick(d9_env_t *e)
+static inline __attribute__((always_inline)) float d9_env_tick(d9_env_t *e)
 {
     const float o = e->v;
     e->cur = o;
@@ -182,9 +189,16 @@ D9_ONE void d9_biquad_set(d9_biquad_t *f, int type, float freq, float q)
 
 static inline void d9_biquad_reset(d9_biquad_t *f) { f->x1 = f->x2 = f->y1 = f->y2 = 0.0f; }
 
-static inline float d9_biquad_tick(d9_biquad_t *f, float in)
+static inline __attribute__((always_inline)) float d9_biquad_tick(d9_biquad_t *f, float in)
 {
+#if D9_PRIVATE_MAC
+    float y = D9_ACCUMULATE(f->b0 * in, f->b1, f->x1);
+    y = D9_ACCUMULATE(y, f->b2, f->x2);
+    y = D9_SUBTRACT(y, f->a1, f->y1);
+    y = D9_SUBTRACT(y, f->a2, f->y2);
+#else
     const float y = f->b0 * in + f->b1 * f->x1 + f->b2 * f->x2 - f->a1 * f->y1 - f->a2 * f->y2;
+#endif
     f->x2 = f->x1; f->x1 = in;
     f->y2 = f->y1; f->y1 = y;
     return y;
@@ -244,9 +258,23 @@ D9_INLINE float d9_tanh_inline(float u)
     } else {
         const int32_t i = (int32_t)a;
         const float fr = a - (float)i;
+#if DNBOX_DIAG_D9_TANH_TAIL16 && !DNBOX_DIAG_D9_TANH_RAM
+        float t0, t1;
+        if ((unsigned)i < X0X_TANH_TAIL_BEGIN) {
+            t0 = x0x_tanh_raw[(unsigned)i];
+            t1 = x0x_tanh_raw[(unsigned)i + 1u];
+        } else {
+            const uint16_t *tail = x0x_tanh_tail16 + ((unsigned)i - X0X_TANH_TAIL_BEGIN);
+            const fm_bits_t a0 = {.u = 0x3f800000u - tail[0]};
+            const fm_bits_t a1 = {.u = 0x3f800000u - tail[1]};
+            t0 = a0.f;
+            t1 = a1.f;
+        }
+#else
         const float t0 = x0x_tanh_raw[(unsigned)i];      /* 0e88652c0: one exact const float table */
         const float t1 = x0x_tanh_raw[(unsigned)i + 1u];
-        t = t0 + (t1 - t0) * fr;
+#endif
+        t = D9_ACCUMULATE(t0, t1 - t0, fr);
     }
     return u < 0.0f ? -t : t;
 }

@@ -1,9 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "chicago_voice.h"
 #include "binary32_classify.h"
+#include "binary32_math.h"
+#if DNBOX_DIAG_CHICAGO_VOICE_SRAM || DNBOX_DIAG_CHICAGO_BACKEND_SRAM
+#include "../../firmware/hal/fm_mac.h"
+#endif
 #include <math.h>
 #include <string.h>
-static inline uint32_t cv_bits(float x){uint32_t u;memcpy(&u,&x,4);return u;}
 #ifdef ORIGINAL_USE_SOFT_FMA
 /* exact: its FMA feeds a recursion; fast FMA moved the output by -78 dBFS (docs/perf) */
 #define X0X_EXACT_FMA_HERE 1
@@ -12,9 +15,42 @@ static inline uint32_t cv_bits(float x){uint32_t u;memcpy(&u,&x,4);return u;}
  * significands fit in 24 bits and the product is normal), the fused result
  * is the single rounding of p+c, which is the float add. Else the exact
  * software FMA. Same bits as original_rne_fmaf for all finite inputs. */
-static inline float cv_float(uint32_t u){float x;memcpy(&x,&u,4);return x;}
-static inline float cv_fma(float a,float b,float c){
- uint32_t ua=cv_bits(a),ub=cv_bits(b),uc=cv_bits(c);
+#if DNBOX_DIAG_CHICAGO_FMA_SAME_EXP
+/* Keep the exact product's remainder while rounding in the addend's unit.
+ * Admit only results strictly inside its original binade, so the full
+ * reference handles cancellation, carry and the unequal spacing at either
+ * edge. Product quotients after this shift fit a single register. */
+static int cv_add_normal(uint32_t ma,uint32_t mb,uint32_t uc,unsigned shift,int negative,float *out)
+{
+ uint64_t product=(uint64_t)ma*mb;
+ uint32_t low=(uint32_t)product,high=(uint32_t)(product>>32);
+ uint32_t quotient,remainder,half,more=0;
+ if(shift<32){
+  quotient=(high<<(32-shift))|(low>>shift);
+  half=1u<<(shift-1);
+  remainder=low&((half<<1)-1u);
+ }else if(shift==32){
+  quotient=high;
+  half=0x80000000;
+  remainder=low;
+ }else{
+  unsigned upper=shift-32;
+  quotient=high>>upper;
+  half=1u<<(upper-1);
+  remainder=high&((half<<1)-1u);
+  more=low!=0;
+ }
+ const uint32_t significand=(uc&0x7fffffu)|0x800000u;
+ uint32_t magnitude=negative?significand-quotient:significand+quotient;
+ if(remainder>half||(remainder==half&&(more||(magnitude&1u))))
+  magnitude=negative?magnitude-1u:magnitude+1u;
+ if(magnitude<=0x800000u||magnitude>=0x1000000u)return 0;
+ *out=original_math_float((uc&0xff800000u)|(magnitude&0x7fffffu));
+ return 1;
+}
+#endif
+static __attribute__((noinline)) float cv_fma(float a,float b,float c){
+ uint32_t ua=original_math_bits(a),ub=original_math_bits(b),uc=original_math_bits(c);
  uint32_t ea=(ua>>23)&255u,eb=(ub>>23)&255u,ec=(uc>>23)&255u;
  if(ec!=255u&&ea!=255u&&eb!=255u){
   if(!(ua<<1)||!(ub<<1))return a*b+c;
@@ -26,14 +62,20 @@ static inline float cv_fma(float a,float b,float c){
   if((uc&0x7fffffffu)&&(int)ea+(int)eb<=(int)ec+100)return c;
   if(ea&&eb){
    uint32_t ma=(ua&0x7fffffu)|0x800000u,mb=(ub&0x7fffffu)|0x800000u;
+#if DNBOX_DIAG_CHICAGO_FMA_SAME_EXP
+   unsigned shift=ec+150u-ea-eb;
+   float result;
+   if(ec&&shift>=24u&&shift<=48u&&cv_add_normal(ma,mb,uc,shift,(ua^ub^uc)>>31,&result))
+    return result;
+#endif
    if((24u-(unsigned)__builtin_ctz(ma))+(24u-(unsigned)__builtin_ctz(mb))<=24u){
-    float p=a*b;uint32_t ep=(cv_bits(p)>>23)&255u;
+    float p=a*b;uint32_t ep=(original_math_bits(p)>>23)&255u;
     if(ep&&ep!=255u)return p+c;
    }
   }
   uint32_t out;
-  if(original_fma_compact_bits(ua,ub,uc,&out))return cv_float(out);
-  if(original_fma_finite_bits_reference(ua,ub,uc,&out))return cv_float(out);
+  if(original_fma_compact_bits(ua,ub,uc,&out))return original_math_float(out);
+  if(original_fma_finite_bits_reference(ua,ub,uc,&out))return original_math_float(out);
  }
  return original_rne_fmaf(a,b,c);
 }
@@ -44,7 +86,7 @@ static inline float cv_fma(float a,float b,float c){
 #define TABLE_READY 0x43565431u
 #define CONTROL_READY 0x43564331u
 #define VOICE_READY 0x73u
-static float fl(uint32_t u){float f;memcpy(&f,&u,4);return f;}
+static float fl(uint32_t u){return original_math_float(u);}
 static float clamp(float x,float a,float b){return x<a?a:x>b?b:x;}
 static float bipolar(float x){return ref_fma(x,2,-1);}
 static unsigned Q(float x,unsigned n){unsigned q=(unsigned)ref_fma(x,(float)(n-1),.5f);return q<n?q:n-1;}
@@ -100,7 +142,7 @@ static int mg_advance(original_chicago_voice_mg *m,original_chicago_voice_mg_coe
  else {float f=clamp(c->mg_frequency[i]+0.0f,0,1),f2=f*f;f=f*f2;f=ref_fma(f,fl(0x4347e666),fl(0x3c23d70a));delta=((float)D*f)/44100.0f;}
 #else
  if(c->mg_tempo[i]){
-  uint32_t base_bits=cv_bits(c->mg_base[i]),times_bits=cv_bits(c->mg_times[i]),bpm_bits=cv_bits(bpm);
+  uint32_t base_bits=original_math_bits(c->mg_base[i]),times_bits=original_math_bits(c->mg_times[i]),bpm_bits=original_math_bits(bpm);
   int changed=!cache->tempo_valid||cache->base_bits!=base_bits||cache->times_bits!=times_bits;
   if(changed){
    cache->tempo_den=(44100.0f*c->mg_base[i])*c->mg_times[i];
@@ -114,7 +156,7 @@ static int mg_advance(original_chicago_voice_mg *m,original_chicago_voice_mg_coe
    cache->duration=D;cache->delta_valid=1;
   }else delta=cache->delta;
  }else{
-  uint32_t frequency_bits=cv_bits(c->mg_frequency[i]);
+  uint32_t frequency_bits=original_math_bits(c->mg_frequency[i]);
   int changed=!cache->free_valid||cache->frequency_bits!=frequency_bits;
   if(changed){
    float f=clamp(c->mg_frequency[i]+0.0f,0,1),f2=f*f;
@@ -142,7 +184,7 @@ static void vcf_tick(original_chicago_voice *v,const float c[4],uint32_t D){
 #ifdef CHICAGO_COEF_CACHE_REFERENCE
   den=44100.0f*ref_fma(fourth(c[0]),13,fl(0x3a83126f));
 #else
-  uint32_t bits=cv_bits(c[0]);
+  uint32_t bits=original_math_bits(c[0]);
   if(!cache->attack_valid||cache->attack_bits!=bits){
    cache->attack_den=44100.0f*ref_fma(fourth(c[0]),13,fl(0x3a83126f));
    cache->attack_bits=bits;cache->attack_valid=1;
@@ -157,7 +199,7 @@ static void vcf_tick(original_chicago_voice *v,const float c[4],uint32_t D){
 #ifdef CHICAGO_COEF_CACHE_REFERENCE
    den=ref_fma(fourth(c[1]),25,fl(0x3a83126f))*44100.0f;
 #else
-   uint32_t bits=cv_bits(c[1]);
+   uint32_t bits=original_math_bits(c[1]);
    if(!cache->decay_valid||cache->decay_bits!=bits){
     cache->decay_den=ref_fma(fourth(c[1]),25,fl(0x3a83126f))*44100.0f;
     cache->decay_bits=bits;cache->decay_valid=1;
@@ -173,7 +215,7 @@ static void vcf_tick(original_chicago_voice *v,const float c[4],uint32_t D){
    float den=ref_fma(fourth(c[3]),25,fl(0x3b03126f))*44100.0f;
    e=e*(1.0f-(float)D/den);
 #else
-   uint32_t bits=cv_bits(c[3]);
+   uint32_t bits=original_math_bits(c[3]);
    if(!cache->release_valid||cache->release_bits!=bits){
     cache->release_den=ref_fma(fourth(c[3]),25,fl(0x3b03126f))*44100.0f;
     cache->release_bits=bits;cache->release_valid=1;cache->release_ratio_valid=0;
@@ -209,7 +251,7 @@ static int pitch_prepare(original_chicago_voice *s,const original_chicago_voice_
  float porta=clamp(p->portamento+0.0f,0,1);alpha=porta*porta;alpha=ref_fma(alpha,fl(0x49f42400),fl(0x3a83126f));alpha=44100.0f*alpha;alpha=(float)D/alpha;alpha=alpha*fl(0x4a8ab75d);if(alpha>1)alpha=1;
 #else
  original_chicago_voice_glide_coefficients *cache=&s->coefficients.glide;
- uint32_t bits=cv_bits(p->portamento);
+ uint32_t bits=original_math_bits(p->portamento);
  if(!cache->valid||cache->portamento_bits!=bits||cache->duration!=D){
   float porta=clamp(p->portamento+0.0f,0,1);alpha=porta*porta;alpha=ref_fma(alpha,fl(0x49f42400),fl(0x3a83126f));alpha=44100.0f*alpha;alpha=(float)D/alpha;alpha=alpha*fl(0x4a8ab75d);if(alpha>1)alpha=1;
   cache->alpha=alpha;cache->portamento_bits=bits;cache->duration=D;cache->valid=1;
@@ -317,10 +359,19 @@ int original_chicago_voice_render_frame(original_chicago_voice *s,const original
 int original_chicago_voice_span(original_voice_gain *vg,original_oscillators *ph,const original_prepared_oscillators *p,
  original_ramp *noise_gain,uint32_t *noise_state,float vco_gain,original_chicago_mp4 *f,uint32_t *left,uint32_t *right,uint32_t n);
 /* n>=1 frames of render_frame with no control tick due inside. */
+#if DNBOX_DIAG_CHICAGO_BACKEND_SRAM
+__attribute__((noinline, section(".text.realtime_control_sram.chicago_voice_render_span")))
+#endif
 int original_chicago_voice_render_span(original_chicago_voice *s,const original_chicago_voice_controls *c,uint32_t *left,uint32_t *right,uint32_t n){
  if(!s||!c||!left||!right||left==right||!n||s->ready!=VOICE_READY||c->ready!=CONTROL_READY||s->awaiting_restart)return 0;
  if(!s->active){for(uint32_t i=0;i<n;i++)left[i]=right[i]=0;return 1;}
+#if DNBOX_DIAG_CHICAGO_BACKEND_SRAM && !DNBOX_DIAG_CHICAGO_VOICE_SRAM
+ return FM1_XIP_ENTRY(original_chicago_voice_span)(&s->gain,&s->pitch.oscillator,&s->prepared,&s->noise_gain,&s->noise,c->vco_gain,&s->filter,left,right,n);
+#elif DNBOX_DIAG_CHICAGO_VOICE_SRAM && !DNBOX_DIAG_CHICAGO_BACKEND_SRAM
+ return FM1_RENDER_ENTRY(original_chicago_voice_span)(&s->gain,&s->pitch.oscillator,&s->prepared,&s->noise_gain,&s->noise,c->vco_gain,&s->filter,left,right,n);
+#else
  return original_chicago_voice_span(&s->gain,&s->pitch.oscillator,&s->prepared,&s->noise_gain,&s->noise,c->vco_gain,&s->filter,left,right,n);
+#endif
 }
 int original_chicago_voice_sample(original_chicago_voice *s,const original_chicago_voice_controls *c,const original_chicago_voice_tables *t,float bpm,float *left,float *right,unsigned *action){
  if(!left||!right||left==right||!action||!valid(s,c,t,bpm)||s->awaiting_restart)return 0;

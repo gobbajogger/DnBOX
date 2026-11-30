@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "<baseline>/tests/smk_pad_inputs_test.py", line 86, in <module>
+    byte_writer = function(editor, 'ed_b').replace('{\n', '{\n    inject(ed_n, 0);\n', 1)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<baseline>/tests/smk_pad_inputs_test.py", line 28, in function
+    assert match, name
+           ^^^^^
+AssertionError: ed_b

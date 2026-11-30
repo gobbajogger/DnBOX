@@ -1,0 +1,540 @@
+diff --git a/experiments/original_synth/chicago_mp4.c b/experiments/original_synth/chicago_mp4.c
+index 10a52789..b0eaf2fb 100644
+--- a/experiments/original_synth/chicago_mp4.c
++++ b/experiments/original_synth/chicago_mp4.c
+@@ -190,6 +190,7 @@ static inline int ramp_held(const original_ramp *r){return r->delta==0.0f&&r->cu
+
+ /* n samples (n>=1) into bit-pattern outputs. Returns 0 at the first
+  * nonfinite filter value, with state committed as the per-sample path. */
++__attribute__((section(".audio_ram.chicago_voice")))
+ int original_chicago_voice_span(original_voice_gain *vg,original_oscillators *ph,const original_prepared_oscillators *p,
+  original_ramp *noise_gain,uint32_t *noise_state,float vco_gain,original_chicago_mp4 *f,uint32_t *left,uint32_t *right,uint32_t n){
+  if(!p->ready||!f->prepared)return 0;
+@@ -232,6 +233,7 @@ int original_chicago_voice_span(original_voice_gain *vg,original_oscillators *ph
+ }
+ int original_chicago_voice_kernel(original_voice_gain *vg,original_oscillators *ph,const original_prepared_oscillators *p,
+  original_ramp *noise_gain,uint32_t *noise_state,float vco_gain,original_chicago_mp4 *f,float *left,float *right){
+- uint32_t l,r;if(!original_chicago_voice_span(vg,ph,p,noise_gain,noise_state,vco_gain,f,&l,&r,1))return 0;
++ static __typeof__(&original_chicago_voice_span) volatile span = original_chicago_voice_span;
++ uint32_t l,r;if(!span(vg,ph,p,noise_gain,noise_state,vco_gain,f,&l,&r,1))return 0;
+  *left=original_math_float(l);*right=original_math_float(r);return 1;
+ }
+diff --git a/experiments/original_synth/chicago_voice.c b/experiments/original_synth/chicago_voice.c
+index 7dc7174a..789dd561 100644
+--- a/experiments/original_synth/chicago_voice.c
++++ b/experiments/original_synth/chicago_voice.c
+@@ -359,7 +359,8 @@ int original_chicago_voice_span(original_voice_gain *vg,original_oscillators *ph
+ int original_chicago_voice_render_span(original_chicago_voice *s,const original_chicago_voice_controls *c,uint32_t *left,uint32_t *right,uint32_t n){
+  if(!s||!c||!left||!right||left==right||!n||s->ready!=VOICE_READY||c->ready!=CONTROL_READY||s->awaiting_restart)return 0;
+  if(!s->active){for(uint32_t i=0;i<n;i++)left[i]=right[i]=0;return 1;}
+- return original_chicago_voice_span(&s->gain,&s->pitch.oscillator,&s->prepared,&s->noise_gain,&s->noise,c->vco_gain,&s->filter,left,right,n);
++ static __typeof__(&original_chicago_voice_span) volatile dispatch_span = original_chicago_voice_span;
++ return dispatch_span(&s->gain,&s->pitch.oscillator,&s->prepared,&s->noise_gain,&s->noise,c->vco_gain,&s->filter,left,right,n);
+ }
+ int original_chicago_voice_sample(original_chicago_voice *s,const original_chicago_voice_controls *c,const original_chicago_voice_tables *t,float bpm,float *left,float *right,unsigned *action){
+  if(!left||!right||left==right||!action||!valid(s,c,t,bpm)||s->awaiting_restart)return 0;
+diff --git a/firmware/app.ld b/firmware/app.ld
+index 0580a014..96535fa0 100644
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -23,14 +23,17 @@ MEMORY
+ {
+     XIP    (rx)  : ORIGIN = 0x02000120, LENGTH = 0x8DFBC
+     RAMTEXT (rwx): ORIGIN = 0x01C00000, LENGTH = 0x1800
+-    RAMHOT (rx)  : ORIGIN = 0x01C08000, LENGTH = 0x4F80
+-    STATUS (rw)  : ORIGIN = 0x01C0CF80, LENGTH = 0x40
+-    RAM    (rw)  : ORIGIN = 0x01C0CFC0, LENGTH = 96K
+-    POOL   (rw)  : ORIGIN = 0x01C24FC0, LENGTH = 0x4f040
++    RAMHOT (rx)  : ORIGIN = 0x01C08000, LENGTH = 0x6400
++    AUDIO_RAM (rx) : ORIGIN = 0x01C0E400, LENGTH = 0x6f80
++    STATUS (rw)  : ORIGIN = 0x01C15380, LENGTH = 0x40
++    RAM    (rw)  : ORIGIN = 0x01C153C0, LENGTH = 96K
++    POOL   (rw)  : ORIGIN = 0x01C2D3C0, LENGTH = 0x46c40
+     C1STK  (rw)  : ORIGIN = 0x01C74000, LENGTH = 0x1200
+     XPOOL  (rw)  : ORIGIN = 0x01C75200, LENGTH = 0x2400
+     NOINIT (rw)  : ORIGIN = 0x01C7C000, LENGTH = 0x400
+     BLERAM (rw)  : ORIGIN = 0x01C7C400, LENGTH = 0x1000
++    TOPDATA (rw) : ORIGIN = 0x01C7D420, LENGTH = 0x27c0
++    CACHE_DATA (rw) : ORIGIN = 0x01F28000, LENGTH = 0x7000
+     XDATA  (r)   : ORIGIN = 0x020A9000, LENGTH = 0x2000
+ }
+ SECTIONS
+@@ -46,17 +49,70 @@ SECTIONS
+           .text.d9_render_clap .text.d9_shape_other .text.d9_tanh .text.d9_tom_partial
+           .text.d9_warm .text.memcpy .text.master_process_st
+           .text.djf_gsmooth .text.djf_tick .text.fm_db2lin .text.soft_knee .text.fx_reverb
+-          .text.s1u_lfo_tick .text.s1u_comp)
++          .text.s1u_lfo_tick .text.s1u_comp
++          .text.d8_render .text.d8_pan_lanes .text.voice_active .text.lane_meter .text.lane_mix
++          .text.shape .text.hat_run .text.cy_run .text.cy_combine .text.d8_exp .text.d8_expm1
++          .text.bp_set .text.env_arm .text.sc_hpf_set .text.bd_reset .text.sd_reset .text.tom_reset
++          .text.d9_tanh_inline .text.x0x_glide_block .text.memset)
+         . = ALIGN(4);
+         _s1_hot_load_end = .;
++        *(.text.s1_part_render .text.s1u* .text.prepare_voice .text.voice_controls_stable
++          .text.dly_* .text.dl_* .text.fm_* .text.memset .text.memcpy .text.memcmp
++          .text.voice_run_kr .text.split_upper .text.split_recover .text.lfo01 .text.lfo10
++          .text.plat_cpu2* .text.plat_ticks24 .text.voice_clear .text.phaser_ch
++          .text.silent_advance .text.silent_eligible .text.xl_tick .text.bass_claim_peer
++          .text.split_* .text.param_dirty .text.s1c* .text.cy_run .text.hat_run)
++        *(.text.bass_claim_peer .text.clampf .text.dly_partition .text.dly_retime .text.fm_exp2f .text.fm_log2f .text.fm_powf .text.fm_tanf .text.lfo01 .text.lfo10 .text.memcmp .text.memcpy .text.noise_skip .text.plat_cpu2_busy .text.plat_cpu2_run .text.plat_cpu2_sync .text.plat_cpu2_wait .text.plat_ticks24 .text.prepare_voice .text.s1u_autopan .text.s1u_comp_coef .text.s1u_crush_clock .text.s1u_crush_run .text.s1u_hp2 .text.s1u_ladder .text.s1u_ladder_a .text.s1u_phaser_run .text.s1u_rvb_run .text.s1u_widen_run .text.silent_advance .text.silent_eligible .text.split_lfo_active .text.split_lfo_tick .text.split_noise_jump .text.split_recover .text.voice_clear .text.voice_controls_stable .text.voice_run_kr .text.xl_tick)
++        *(.text.bd_reset .text.bp_set .text.cy_run .text.d8_expm1 .text.env_arm .text.fm_exp2f .text.hat_run .text.sd_reset .text.tom_reset)
++        *(
++          .text.add_glide .text.advance_pair .text.bass_303_accent_makeup .text.bass_claim_peer
++          .text.bass_render_job .text.bd_reset .text.begin_admitted .text.bfx_flt_shape
++          .text.bfx_send_shape .text.bfx_shape .text.bfx_snapshot .text.body_wait .text.bp_set
++          .text.break_decode_before_synth .text.break_decode_early .text.breaks_render
++          .text.breaks_silent .text.brk_midi_drain .text.c1_take_over .text.chicago_early_b_ok
++          .text.clampf .text.cy_run .text.d808_body_run .text.d8_expm1 .text.dly_partition
++          .text.dly_retime .text.drum808_active .text.drum808_finish_rest
++          .text.drum808_metal_prepare .text.drum808_pan_settle .text.drum808_render_st_lanes
++          .text.drum808_render_st_masked .text.drum909_active .text.drum909_advance_noise
++          .text.drum909_pan_settle .text.drum909_render_st_masked .text.early_chicago_path
++          .text.end_admitted .text.engine_bass_preset_pending .text.env_arm .text.fault
++          .text.fm_exp2f .text.fm_fabsf .text.fm_log2f .text.fm_powf .text.fm_tanf
++          .text.fxbus_process_st .text.hat_run .text.healthy .text.held_chicago_first
++          .text.job_cost .text.kit_sends .text.lfo01 .text.lfo10 .text.memcmp .text.memcpy
++          .text.memset .text.meter .text.mix_808 .text.mix_targets .text.mix_unity_bass
++          .text.noise_skip .text.original_chicago_backend_active
++          .text.original_chicago_backend_frame .text.original_chicago_fx2_compact_active_bypass
++          .text.original_chicago_global_mg_quiet_frames
++          .text.original_chicago_scheduler_after_events .text.original_chicago_scheduler_quiet
++          .text.original_chicago_scheduler_skip .text.original_chicago_selected_global_exit
++          .text.original_chicago_voice_control .text.original_chicago_voice_owner_render_block
++          .text.original_chicago_voice_render_span .text.original_rec_cancel_cut
++          .text.original_rec_recover_off .text.original_runtime_owned
++          .text.original_runtime_s1_early_ok .text.outputs_valid .text.plan_pick
++          .text.plat_cpu2_busy .text.plat_cpu2_run .text.plat_cpu2_sync .text.plat_cpu2_wait
++          .text.plat_ticks24 .text.prepare_voice .text.ramp_held .text.retire_peer_chicago
++          .text.running .text.s1u_autopan .text.s1u_comp_coef .text.s1u_crush_clock
++          .text.s1u_crush_run .text.s1u_hp2 .text.s1u_ladder .text.s1u_ladder_a
++          .text.s1u_phaser_run .text.s1u_rvb_run .text.s1u_widen_run .text.scale_glide
++          .text.sd_reset .text.silent_advance .text.silent_eligible .text.silent_ramp
++          .text.smc_audible_drums .text.split_lfo_active .text.split_lfo_tick
++          .text.split_noise_jump .text.split_recover .text.stage_wait .text.tape_after_fx
++          .text.tom_reset .text.trailing_quiet .text.unavailable .text.voice_clear
++          .text.voice_controls_stable .text.voice_run_kr .text.workspace_valid .text.xl_tick
++        )
+         *(.text*) *(.rodata*) . = ALIGN(4); _etext = .;
+     } > XIP
+     _s1_hot_start = ORIGIN(RAMHOT);
+-    _s1_hot_limit = ORIGIN(RAMHOT) + LENGTH(RAMHOT);
++    _s1_hot_limit = ORIGIN(AUDIO_RAM) + LENGTH(AUDIO_RAM);
+     _s1_hot_controller_end = 0x01C07EE0;
+     _crt_status = ORIGIN(STATUS);
+     ASSERT(_s1_hot_load_end - _s1_hot_load <= LENGTH(RAMHOT), "prepared voice code exceeds RAMHOT")
+     ASSERT(_s1_hot_limit == _crt_status, "RAMHOT reaches writable CRT status")
++    .audio_ram : { _audio_ram_start = .; *(.audio_ram*) . = ALIGN(4); _audio_ram_end = .; } > AUDIO_RAM AT > XIP
++    _audio_ram_load = LOADADDR(.audio_ram);
++    .top_data (NOLOAD) : { _top_data_start = .; *(.top_data*) . = ALIGN(4); _top_data_end = .; } > TOPDATA
++    ASSERT(ORIGIN(BLERAM) + LENGTH(BLERAM) + 32 <= ORIGIN(TOPDATA), "top data reaches the BLE host")
++    ASSERT(ORIGIN(TOPDATA) + LENGTH(TOPDATA) + 32 <= 0x01C7FC00, "top data reaches the SPL handoff")
+     /* 1 KiB at the start of RAM that nothing uses: the Bluetooth start checks whether the radio writes
+      * there (src/ble.c ble_sink_*). The RAM code starts after it. */
+     .ram_sink (NOLOAD) : { _ram_sink = .; . += 0x400; _ram_sink_end = .; } > RAMTEXT
+@@ -71,6 +127,9 @@ SECTIONS
+     .bss (NOLOAD) : { _bss_start = .; *(.bss*) *(.sbss*) *(COMMON) . = ALIGN(4); _bss_end = .; } > RAM
+     .pool (NOLOAD) : { _pool_start = .; *(.pool*) . = ALIGN(4); _pool_end = .; } > POOL
+     .xpool (NOLOAD) : { _xpool_start = .; *(.xpool*) . = ALIGN(4); _xpool_end = .; } > XPOOL
++    .cache_data (NOLOAD) : {
++        _cache_data_start = .; *(.cache_data*) . = ALIGN(4); _cache_data_end = .;
++    } > CACHE_DATA
+     .noinit (NOLOAD) : { *(.noinit*) } > NOINIT
+     .ble_ram (NOLOAD) : { . = ALIGN(64); *(.ble_ram*) } > BLERAM
+     ASSERT(_c1_end <= 0x01C01800, "RAM code reaches the Bluetooth controller RAM")
+diff --git a/firmware/src/app/engine.c b/firmware/src/app/engine.c
+index c0b269ac..ac439ccc 100644
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -54,7 +54,7 @@ static uint32_t eng_hit_seen[NKIT][NDRUM];
+ int16_t eng_scope[SCOPE_N] X0X_POOL;
+ volatile uint32_t eng_scope_w;
+
+-static drum909_t d909 POOL;
++static drum909_t d909 __attribute__((section(".cache_data")));
+ static drum808_t d808 POOL;
+ static volatile uint8_t project_hold;
+ static volatile int brk_preview_slot = -1;
+@@ -101,7 +101,7 @@ static union {
+      * voices acquire the independent B worker after Chicago publishes. */
+     peer_chicago_checkpoint_t checkpoint;
+ #endif
+-} original_workspace POOL;
++} original_workspace __attribute__((section(".top_data")));
+ static original_chicago_tuning original_tuning POOL;
+ static original_chicago_fx2_compact original_fx[NBASS] POOL;
+ static original_chicago_fx2_cold_owner original_fx_owner[NBASS];
+@@ -466,7 +466,7 @@ void engine_brk_bend(int value)
+ #ifdef X0X_HOST
+ int engine_brk_bend_value(void) { return brk.bend; }
+ #endif
+-static fxbus_t fx POOL;
++static fxbus_t fx __attribute__((section(".cache_data")));
+ static volatile uint8_t tape_signal_seen;
+ static volatile uint32_t tape_signal_at;
+ /* The original ca8299b6 visual activity observer. No DSP output change. */
+@@ -2897,7 +2897,7 @@ static int mix_unity_bass(int p, const float *l, const float *r, unsigned n)
+     return 1;
+ }
+
+-static int run_job(int j, int core)
++static __attribute__((section(".audio_ram.run_job"))) int run_job(int j, int core)
+ {
+     uint32_t arg = eng_job_arg, n = arg & 0xFFu ? arg & 0xFFu : 256u, i;
+     uint32_t offset = (arg >> 20) & 0xFFu, tk = plat_ticks24(), wt = 0, w0;
+@@ -3105,6 +3105,8 @@ static int run_job(int j, int core)
+     return 1;
+ }
+
++static __typeof__(&run_job) volatile dispatch_job = run_job;
++
+ /* core 1's share: its jobs in stage order (arg: unused, the plan is in eng_*).
+  * eng_c1_next: the job it is on, then the one after it once that is done */
+ static void core2_jobs(uint32_t arg)
+@@ -3124,7 +3126,7 @@ static void core2_jobs(uint32_t arg)
+         if (eng_stage < (j == JB_808 ? 1u : j == JB_A ? 2u : j == JB_B ? 3u : 0u))
+             return;
+ #endif
+-        if (!run_job(j, 1))
++        if (!dispatch_job(j, 1))
+             return;
+         eng_c1_next = (uint8_t)(j + 1);
+         eng_sync();
+@@ -3156,7 +3158,7 @@ static void c1_take_over(uint32_t s)
+         eng_c1_next = (uint8_t)j;
+         if (j == JB_BRK)
+             brk_midi_count = eng_brk_mark;               /* drop a failed remote job's descriptors */
+-        (void)run_job(j, 0);
++        (void)dispatch_job(j, 0);
+         eng_c1_next = (uint8_t)(j + 1);
+     }
+ }
+@@ -3264,7 +3266,7 @@ static void tape_after_fx(void)
+ }
+ /* one stretch: the jobs split between the cores by plan_pick (see above), each mixed in the
+  * order one core always used (909, 808, bass A, bass B, break): the same sums either way */
+-__attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uint32_t n, uint32_t offset)
++__attribute__((noinline, section(".audio_ram.render_sub"))) static void render_sub(float *out_l, float *out_r, uint32_t n, uint32_t offset)
+ {
+     uint32_t solo = smc_solo_state, m;
+     uint8_t solo_parts = (uint8_t)(solo & 0x1Fu);
+@@ -3352,7 +3354,7 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
+ #endif
+     for (j = 0; j < JB_N; j++)
+         if (!(eng_c1_mask & (1u << j)))
+-            (void)run_job(j, 0);
++            (void)dispatch_job(j, 0);
+     if (eng_c1_mask) {
+         PROF_T(pt);
+         if (!eng_c1_waited) {
+@@ -3539,7 +3541,8 @@ void engine_render(int32_t *out_lr, uint32_t n)
+         /* any stretch of ENG_TAIL_CS or more: pipeline. Mastered frames
+          * must be a prefix (the master's state is in sample order). */
+         eng_do_master = (k >= ENG_TAIL_CS && done == eng_mastered);
+-        render_sub(out_l + done, out_r + done, k, 0);
++        static __typeof__(&render_sub) volatile dispatch_sub = render_sub;
++        dispatch_sub(out_l + done, out_r + done, k, 0);
+         d8_frame+=k;
+         if (eng_do_master && eng_master_done)
+             eng_mastered = done + k;
+diff --git a/firmware/src/app/main_fm1.c b/firmware/src/app/main_fm1.c
+index 952c52a9..d558a75c 100644
+--- a/firmware/src/app/main_fm1.c
++++ b/firmware/src/app/main_fm1.c
+@@ -4,7 +4,9 @@
+ /* X0X on the FM-1: boot (WDT first, boot-loop guard, guards), LCD, input (TIMER5 10 kHz),
+  * audio (ALNK0), USB; then the main loop: UI at ~60 frames/s, input polled in between. */
+ extern uint32_t _data_start[], _data_end[], _data_load[], _bss_start[], _bss_end[];
+-extern uint32_t _xpool_start[], _xpool_end[];
++extern uint32_t _xpool_start[], _xpool_end[], _top_data_start[], _top_data_end[];
++extern uint32_t _cache_data_start[], _cache_data_end[];
++extern uint32_t _audio_ram_load[], _audio_ram_start[], _audio_ram_end[];
+ extern uint32_t _pool_start[], _pool_end[], _rt_start[], _rt_end[], _rt_load[], _c1_start[], _c1_end[], _c1_load[];
+
+ /* --------------------------------------------------------------- audio --- */
+@@ -2700,6 +2702,12 @@ void fm1_cstart(void)
+         *d = *s;                                    /* the second core's loop (fm1_cpu1.h) */
+     for (s = _s1_hot_load, d = _s1_hot_start; s < _s1_hot_load_end; s++, d++)
+         *d = *s;
++    for (d = _cache_data_start; d < _cache_data_end; d++)
++        *d = 0;
++    for (d = _top_data_start; d < _top_data_end; d++)
++        *d = 0;
++    for (s = _audio_ram_load, d = _audio_ram_start; d < _audio_ram_end; s++, d++)
++        *d = *s;
+     fm1_mailbox_clear();
+     fm1_guard_enable(FM1_GUARD_STACK | FM1_GUARD_WRITE | FM1_GUARD_BUS | FM1_GUARD_PC);
+     safe_mode = (uint8_t)(p3 >> 8);
+diff --git a/firmware/src/app/original_runtime.c b/firmware/src/app/original_runtime.c
+index ec76e1a3..6026a3ab 100644
+--- a/firmware/src/app/original_runtime.c
++++ b/firmware/src/app/original_runtime.c
+@@ -778,7 +778,8 @@ static int render_backend(original_runtime_part *p, original_runtime_workspace *
+         original_chicago_backend_workspace workspace = {w->chicago.left, w->chicago.right,
+             w->chicago.converted[0], w->chicago.converted[1],
+             {w->chicago.scratch[0], w->chicago.scratch[1], w->chicago.scratch[2], w->chicago.scratch[3]}, 256};
+-        ok = original_chicago_backend_render(&p->dsp.chicago, &workspace, NULL, 0,
++        static __typeof__(&original_chicago_backend_render) volatile dispatch_chicago = original_chicago_backend_render;
++        ok = dispatch_chicago(&p->dsp.chicago, &workspace, NULL, 0,
+             left, right, frames) == ORIGINAL_CHICAGO_BACKEND_OK;
+     }
+     return runtime_result(p, ok);
+diff --git a/firmware/src/app/s1c_part.c b/firmware/src/app/s1c_part.c
+index 46d14494..9d95305f 100644
+--- a/firmware/src/app/s1c_part.c
++++ b/firmware/src/app/s1c_part.c
+@@ -270,5 +270,6 @@ void s1_part_render(s1_dry_part *part, float *left, float *right, unsigned frame
+         memset(right, 0, frames * sizeof *right);
+         return;
+     }
+-    s1c_render(&part->e, left, right, frames);
++    static void (*volatile render)(s1c *, float *, float *, unsigned) = s1c_render;
++    render(&part->e, left, right, frames);
+ }
+diff --git a/firmware/src/dsp/breaks.c b/firmware/src/dsp/breaks.c
+index 6c1abaa0..b0a0d111 100644
+--- a/firmware/src/dsp/breaks.c
++++ b/firmware/src/dsp/breaks.c
+@@ -203,7 +203,7 @@ static inline void brk_barrier(void) { fm1_data_sync(); }
+
+ #if !defined(X0X_HOST)
+ /* Immutable spare snapshots use pool; native qualification must retain the 8 KiB floor. */
+-static brk_bank_t brk_side[2] X0X_POOL;
++static brk_bank_t brk_side[2] __attribute__((section(".top_data")));
+ #endif
+
+ /* Set/drop path only — breaks_bank uses brk_side_slot_c (X0X_COLD) */
+diff --git a/firmware/src/dsp/drum808.c b/firmware/src/dsp/drum808.c
+index e31f04a5..0048d917 100644
+--- a/firmware/src/dsp/drum808.c
++++ b/firmware/src/dsp/drum808.c
+@@ -38,7 +38,7 @@
+ #define D8_UNLIKELY(c) __builtin_expect(!!(c), 0)
+ #define D8_LIKELY(c) __builtin_expect(!!(c), 1)
+ #ifndef D8_TICK
+-#define D8_TICK static inline
++#define D8_TICK static inline __attribute__((always_inline))
+ #endif
+ #if DNBOX_DIAG_D8_COMPACT_CONTROL
+ #define D8_CONTROL_SIZE X0X_COLD
+@@ -2382,7 +2382,7 @@ int drum808_active(const drum808_t *d)
+
+ /* Run one voice for up to m samples into buf; stops where 8W8 would stop calling
+  * it (the voice went inactive). Returns the samples written. */
+-static __attribute__((noinline)) int voice_run(drum808_t *d, int l, float *buf, int m, const float *bus, const float *pair)
++static __attribute__((noinline, section(".audio_ram.d8_voice_run"))) int voice_run(drum808_t *d, int l, float *buf, int m, const float *bus, const float *pair)
+ {
+     int i;
+     switch (l) {
+@@ -2405,6 +2405,8 @@ static __attribute__((noinline)) int voice_run(drum808_t *d, int l, float *buf,
+     return i;
+ }
+
++static __typeof__(&voice_run) volatile d8_render_voice = voice_run;
++
+ /* trim, drive, level x velocity x choke, into the three buses (sends post-fader) */
+ /* the track each lane belongs to (its pan): the clave is the RS track's, the maracas the CP's */
+ static const uint8_t k_lane_track[L_NUM] = {D8_BD, D8_SD, D8_LT, D8_MT, D8_HT, D8_RS, D8_RS, D8_CP, D8_CP,
+@@ -2523,7 +2525,7 @@ static void d8_render(drum808_t *d, float *dry, float *rev, float *dly, int n, u
+                     }
+                 }
+             }
+-            got = voice_run(d, l, buf, mm, bus, pair);
++            got = d8_render_voice(d, l, buf, mm, bus, pair);
+             {
+                 float *dr = d8_dry_r;                     /* the chunk's slice of the right side */
+                 d8_dry_r = dr ? dr + off : 0;
+@@ -2538,7 +2540,7 @@ static void d8_render(drum808_t *d, float *dry, float *rev, float *dly, int n, u
+ void drum808_render(drum808_t *d, float *dry, float *rev, float *dly, int n)
+ {
+     d8_dry_r = 0;
+-    d8_render(d, dry, rev, dly, n, 0x7FFu, D8_LANES_ALL);
++    FM1_RENDER_ENTRY(d8_render)(d, dry, rev, dly, n, 0x7FFu, D8_LANES_ALL);
+ }
+
+ void drum808_pan_settle(drum808_t *d)
+@@ -2554,7 +2556,7 @@ void drum808_render_st_masked(drum808_t *d, float *dry_l, float *dry_r, float *r
+                              int n, uint16_t audible_tracks)
+ {
+     d8_dry_r = dry_r;
+-    d8_render(d, dry_l, rev, dly, n, audible_tracks, D8_LANES_ALL);
++    FM1_RENDER_ENTRY(d8_render)(d, dry_l, rev, dly, n, audible_tracks, D8_LANES_ALL);
+     d8_dry_r = 0;
+ }
+
+@@ -2562,7 +2564,7 @@ void drum808_render_st_lanes(drum808_t *d, float *dry_l, float *dry_r, float *re
+                              int n, uint16_t audible_tracks, uint32_t lanes)
+ {
+     d8_dry_r = dry_r;
+-    d8_render(d, dry_l, rev, dly, n, audible_tracks, lanes);
++    FM1_RENDER_ENTRY(d8_render)(d, dry_l, rev, dly, n, audible_tracks, lanes);
+     d8_dry_r = 0;
+ }
+
+@@ -2613,7 +2615,7 @@ void drum808_metal_prepare(drum808_t *d, float raw[4][256], int n, uint16_t audi
+                     }
+                 }
+             }
+-            got = voice_run(d, l, buf, mm, bus, pair);
++            got = d8_render_voice(d, l, buf, mm, bus, pair);
+             for (i = 0; i < got; i++)
+                 raw[k][off + i] = buf[i];
+             d8_msnap.got[ch][k] = got;
+diff --git a/firmware/src/dsp/fxbus.c b/firmware/src/dsp/fxbus.c
+index 37492776..cad88f1d 100644
+--- a/firmware/src/dsp/fxbus.c
++++ b/firmware/src/dsp/fxbus.c
+@@ -254,6 +254,74 @@ static void fx_reverb(fxbus_t *f, const float *in, float *out, float *out_r, int
+         if (!any)
+             return;                         /* silent in, silent lines: 0 out */
+     }
++#if DNBOX_DIAG_LINEAR_VERB
++    const float damp = f->rv_damp, fb = f->rv_decay;
++    const float lvl = f->muted & 1u ? 0.0f : f->rv_level;
++    int quiet = f->rv_quiet;
++    int offset = 0;
++    while (offset < n) {
++        int count = n - offset;
++        int16_t *comb[4];
++        int16_t *base = f->comb;
++        for (int c = 0; c < 4; ++c) {
++            int remaining = fx_cl[c] - f->cpos[c];
++            if (remaining < count) count = remaining;
++            comb[c] = base + f->cpos[c];
++            base += fx_cl[c];
++        }
++        for (int c = 0; c < 2; ++c) {
++            int left = fx_al[c] - f->apos[c];
++            if (left < count) count = left;
++            int right = fx_alr[c] - f->aposr[c];
++            if (out_r && right < count) count = right;
++        }
++        float *a0 = f->ap + f->apos[0], *a1 = f->ap + fx_al[0] + f->apos[1];
++        float *r0 = f->apr + f->aposr[0], *r1 = f->apr + fx_alr[0] + f->aposr[1];
++        for (int k = 0; k < count; ++k) {
++            const int i = offset + k;
++            const float x = d9_biquad_tick(&f->rv_hp, in[i]);
++            int sums[2] = {0, 0};
++            int wr = 0;
++            for (int c = 0; c < 4; ++c) {
++                const int q = comb[c][k];
++                const float y = q * (1.0f / 2048.0f);
++                f->cdmp[c] = y + (f->cdmp[c] - y) * damp;
++                wr |= sat12_store_i(&comb[c][k], x + f->cdmp[c] * fb);
++                sums[c & 1] += q;
++            }
++            /* Four Q11 words fit exactly in the binary32 mantissa after summing. */
++            float y = (sums[0] + sums[1]) * (1.0f / 8192.0f);
++            const float q0 = a0[k], q1 = a1[k];
++            a0[k] = y + q0 * 0.5f;
++            y = q0 - y * 0.5f;
++            a1[k] = y + q1 * 0.5f;
++            out[i] += (q1 - y * 0.5f) * lvl;
++            if (out_r) {
++                y = (sums[0] - sums[1]) * (1.0f / 8192.0f);
++                const float t0 = r0[k], t1 = r1[k];
++                r0[k] = y + t0 * 0.5f;
++                y = t0 - y * 0.5f;
++                r1[k] = y + t1 * 0.5f;
++                out_r[i] += (t1 - y * 0.5f) * lvl;
++            }
++            quiet = (wr == 0 && in[i] == 0.0f) ? quiet + 1 : 0;
++        }
++        for (int c = 0; c < 4; ++c) {
++            f->cpos[c] += count;
++            if (f->cpos[c] == fx_cl[c]) f->cpos[c] = 0;
++        }
++        for (int c = 0; c < 2; ++c) {
++            f->apos[c] += count;
++            if (f->apos[c] == fx_al[c]) f->apos[c] = 0;
++            if (out_r) {
++                f->aposr[c] += count;
++                if (f->aposr[c] == fx_alr[c]) f->aposr[c] = 0;
++            }
++        }
++        offset += count;
++    }
++    f->rv_quiet = quiet;
++#else
+     const float damp = f->rv_damp;
+     const float fb = f->rv_decay;
+     const float lvl = f->muted & 1u ? 0.0f : f->rv_level;
+@@ -287,6 +355,7 @@ static void fx_reverb(fxbus_t *f, const float *in, float *out, float *out_r, int
+         quiet = (wr == 0 && in[i] == 0.0f) ? quiet + 1 : 0;
+     }
+     f->rv_quiet = quiet;
++#endif
+ }
+
+ /* ===================================================================== */
+diff --git a/firmware/src/dsp/original_chicago_backend.c b/firmware/src/dsp/original_chicago_backend.c
+index 08d72692..6aa8f595 100644
+--- a/firmware/src/dsp/original_chicago_backend.c
++++ b/firmware/src/dsp/original_chicago_backend.c
+@@ -450,6 +450,7 @@ int original_chicago_backend_end(original_chicago_backend *s, float *left, float
+     return end_admitted(s, left, right, 0);
+ }
+
++__attribute__((section(".audio_ram.chicago_backend")))
+ int original_chicago_backend_render(original_chicago_backend *s,
+     original_chicago_backend_workspace *w, const original_engine_event *events,
+     uint32_t count, float *left, float *right, uint32_t frames)
+diff --git a/firmware/src/dsp/s1c/s1c.c b/firmware/src/dsp/s1c/s1c.c
+index f276050a..22a83158 100644
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1852,6 +1852,7 @@ static __attribute__((noinline)) int prepare_voice(s1c *s, float c1, float c2, u
+ #if DNBOX_DIAG_CENTERED_FX && S1C_FAST && S1C_NO_SEQ && !S1C_BUSFX
+ volatile uint32_t s1c_centered_frames, s1c_centered_twin_frames;
+ #endif
++__attribute__((section(".audio_ram.s1c_render")))
+ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+ {
+     unsigned f, i;
+diff --git a/firmware/src/dsp/s1c/s1u.c b/firmware/src/dsp/s1c/s1u.c
+index 8fa14ed1..739eea9b 100644
+--- a/firmware/src/dsp/s1c/s1u.c
++++ b/firmware/src/dsp/s1c/s1u.c
+@@ -46,6 +46,9 @@ float s1u_env_step(s1u_env *e, float gate, float atk, float dec, float sus, floa
+
+ /* ---- table sine ---- */
+ #if DNBOX_DIAG_PREPARED_LEAVES
++#if defined(__PI32V2__) && DNBOX_DIAG_RAM_SINE
++__attribute__((section(".data.s1u_sin_table")))
++#endif
+ const float s1u_sin_table[257] = {
+ #else
+ static const float sin_t256[257] = {
+diff --git a/tools/build.py b/tools/build.py
+index ac7efeb8..273f4d1a 100644
+--- a/tools/build.py
++++ b/tools/build.py
+@@ -617,16 +617,17 @@ def build_app():
+     lto_link = []
+     if BOARD == "smk37" and MODEL in ("elite", "pro"):
+         lto_link = ["-plugin", ("/opt/jieli/pi32v2/bin/LLVMgold.so" if use_docker() else str(toolchain() / "pi32v2/bin/LLVMgold.so")),
+-                    "-plugin-opt=-inline-threshold=0", "-plugin-opt=-inlinehint-threshold=0",
++                    f"-plugin-opt=obj-path={OUT / 'diagnostic-lto.o'}", "-plugin-opt=-inline-threshold=0", "-plugin-opt=-inlinehint-threshold=0",
+                     "-plugin-opt=-inlinecold-threshold=0", "-plugin-opt=-enable-tail-merge",
+                     "-plugin-opt=-tail-merge-size=1", "-plugin-opt=-tail-merge-threshold=10000",
+                     "-plugin-opt=-function-sections", "-plugin-opt=-data-sections",
+                     "-plugin-opt=-fp-contract=off", "--sort-section=alignment"]
+     tc("pi32v2/bin/ld", *lto_link, "--gc-sections", *factory_roots, "-e", "_start", "-T", ld, *objs, "-o", elf)
+-    for sect in ("text.bin", "data.bin", "ramtext.bin", "c1text.bin", "xdata.bin"):
++    for sect in ("text.bin", "data.bin", "ramtext.bin", "c1text.bin", "xdata.bin", "audio_ram.bin"):
+         (OUT / sect).unlink(missing_ok=True)
+     *_, syms, dis, rt = tc_all(("common/bin/objcopy", "-O", "binary", "-j", ".xdata", elf, OUT / "xdata.bin"),
+                                ("common/bin/objcopy", "-O", "binary", "-j", ".text", elf, OUT / "text.bin"),
++                               ("common/bin/objcopy", "-O", "binary", "-j", ".audio_ram", elf, OUT / "audio_ram.bin"),
+                                ("common/bin/objcopy", "-O", "binary", "-j", ".data", elf, OUT / "data.bin"),
+                                ("common/bin/objcopy", "-O", "binary", "-j", ".ram_text", elf, OUT / "ramtext.bin"),
+                                ("common/bin/objcopy", "-O", "binary", "-j", ".c1_text", elf, OUT / "c1text.bin"),
+@@ -640,7 +641,7 @@ def build_app():
+     img = bytearray((OUT / "text.bin").read_bytes())
+     # .ram_text, .c1_text (the second core's loop) and .data follow .text at their load addresses, in
+     # that order; the start-up copies them by words
+-    for sect, lname in (("ramtext.bin", "_rt_load"), ("c1text.bin", "_c1_load"), ("data.bin", "_data_load")):
++    for sect, lname in (("audio_ram.bin", "_audio_ram_load"), ("ramtext.bin", "_rt_load"), ("c1text.bin", "_c1_load"), ("data.bin", "_data_load")):
+         load = symv(lname)
+         if load % 4:
+             raise SystemExit(f"{lname} {load:#x} is not word aligned")

@@ -1,0 +1,38 @@
+{
+  "sources_sha256": {
+    "firmware/loader/ldr_core.c": "f4204ce8cfd80d5c2170aad824bb8989daff805cce690638033e5e4b934549a5",
+    "firmware/loader/ldr_sample_bound.h": "b287219569f735673ea7fc65f7b5729996ed4c9963a55cad000c74cfe735fe39",
+    "tests/ldr_shadow_admission_test.c": "7fc3c56df970f16195a361b314e64db8427f45a706d8ba002c5b13f982ffe93b"
+  },
+  "build_scope": "RAM update loader only; no app rebuild, package publication, or device access",
+  "models": [
+    {
+      "model": "elite",
+      "baseline_source": "d42b93372037b3e7735ce94f38ac7d5494b563ac",
+      "baseline_ota_sha256": "2d81d004abf315fc9e97c977b6db6c80f7be54f1d4c7595e235738b3e133a534",
+      "baseline_ota_bytes": 8542,
+      "candidate_ota_sha256": "44af0fb86258c0979a7724f02a4af870ccbd2120557f8a3ebf600ed884d7e2a6",
+      "candidate_ota_bytes": 8616,
+      "candidate_loader_bytes": 9752,
+      "baseline_loader_bytes": 9676,
+      "compiler_output": [
+        "loader: image 9752 B at 0x1c0a800, bss end 0x1c0fc40",
+        "loader: ota.bin 8616 B"
+      ]
+    },
+    {
+      "model": "pro",
+      "baseline_source": "d42b93372037b3e7735ce94f38ac7d5494b563ac",
+      "baseline_ota_sha256": "2345ebc14d5005a9300cad8019c7b98afd0fdeb4427b49bd95a1fe53390e2d87",
+      "baseline_ota_bytes": 8539,
+      "candidate_ota_sha256": "59a53e1fa8e44e7c243c4d60eddf1adae944d875b8eb035ea67f07d3b728389b",
+      "candidate_ota_bytes": 8613,
+      "candidate_loader_bytes": 9748,
+      "baseline_loader_bytes": 9672,
+      "compiler_output": [
+        "loader: image 9748 B at 0x1c0a800, bss end 0x1c0fc40",
+        "loader: ota.bin 8613 B"
+      ]
+    }
+  ]
+}

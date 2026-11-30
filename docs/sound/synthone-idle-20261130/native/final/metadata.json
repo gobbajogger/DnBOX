@@ -1,0 +1,52 @@
+{
+  "source_commit": "0b906ca25fa07c0e96c54f43e82fc23945719f52",
+  "source_tree": "570ae27d7036f40525ff3d9a1d7c83c97cafe1b5",
+  "source_s1c_sha256": "47829f6291290fe999226ee2c0b969bd8259f2a9f5b11544b8f308ddfb6086f6",
+  "original_baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+  "cold_only_checkpoint_commit": "2a8b76b740521e9a37a37f8beac4984f658d5a40",
+  "cold_only_checkpoint_s1c_sha256": "b06734013033430a510a6a39a35a669fc95d24da94c67d46bd5e7fd39cdc3b5e",
+  "blocked_native_checkpoint": "../blocked-3141134/metadata.json",
+  "profile": "Local replay of Nightly 0.0.31 direct-DMA profile, 360 MHz native emulator",
+  "flags_sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc",
+  "toolchain_dependency_metadata": "../metadata.json",
+  "observer_metadata": "../observer-build.json",
+  "source_capture_note": "All native images were rebuilt after committing production source and tests. Case receipts snapshot the ELF, application, package, source hash and source commit before execution.",
+  "models": {
+    "elite": {
+      "app_bytes": 552652,
+      "app_bytes_added_from_original": 60,
+      "xip_free_bytes": 20,
+      "app_sha256": "7a0639dd94a084d73ad0db017f1e900b7f8abf6283588c92a74e3db72f566867",
+      "elf_sha256": "3f92166533a32304cc2f03752337e6e4f77918b4cccf048c48e0a1a03bdac633",
+      "build_package_sha256": "3a53e92571046da7745b606fd5cde0ef1467cf7be14afeec341dc165611074b7",
+      "build_package_bytes": 857761,
+      "build_log": "build-logs/elite.txt"
+    },
+    "pro": {
+      "app_bytes": 552644,
+      "app_bytes_added_from_original": 60,
+      "xip_free_bytes": 28,
+      "app_sha256": "9c9c7265b22f645ff76e01d6f7ad0d454237b01b540374d76c920f0a2cbccfd6",
+      "elf_sha256": "00a521045fc1ec12c0f4777aec2a1992ae028ab053305a96a228d5c4770b3635",
+      "build_package_sha256": "99e5f9c399825f6cab18bd84b9d4d48d072f858784d38fd709e5fc2a75824e31",
+      "build_package_bytes": 857761,
+      "build_log": "build-logs/pro.txt"
+    }
+  },
+  "both_models": {
+    "data_bss_bytes": 99248,
+    "data_bss_budget_bytes": 99840,
+    "pool_margin_bytes": 688,
+    "pool_reserve_bytes": 8192,
+    "app_tail_bytes": 1293,
+    "app_tail_budget_bytes": 1312
+  },
+  "excluded_binary_evidence": "Application, ELF, full virtual NOR, RAM and raw PCM remain in private run directories. This packet contains only text evidence; every case records binary hashes.",
+  "validation_status": "PASS for the five bounded native scenarios; not physical-device or full-workload qualification",
+  "cold_comparison": "cold-comparison.json",
+  "after_note_comparison": "after-note-comparison.json",
+  "native_call_closure_audits": {
+    "elite": "../../native-audit/green-0b906ca-elite.json",
+    "pro": "../../native-audit/green-0b906ca-pro.json"
+  }
+}

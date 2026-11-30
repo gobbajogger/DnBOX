@@ -106,14 +106,25 @@ typedef struct {
     float lp[5], bq[2];       /* moog / butterworth state */
     s1c_env ea, ef;
     float gate;
-    int8_t root, stage, pad[2];
+    int8_t root, stage;
+    uint8_t sustained, pad;     /* released key kept sounding by the damper */
 #if S1C_KR > 1
     int32_t kc;                         /* control-rate countdown */
-    float kf1, kf2, kfs, kff, kidx, kbal, kres, kkey, kA, kfb, ka1, ka4, ka5, kcut, kem;
+    float osc_dt[2], kff, kidx, kbal, kkey, kA, kfb, ka1, ka4, ka5;
+    uint32_t osc_step[2], sub_step, fm_step;
+#if DNBOX_DIAG_LOWCUT_KERNEL
+    float folded_pole, amp_drive, filter_drive;
+    int fold_stage;
+#endif
 #endif
 } s1c_voice;
 #ifndef S1C_EXT
 #define S1C_EXT 0             /* 1: device memory model - caller-owned buffers, exact-size delay lines */
+#endif
+#if !S1C_BUSFX && S1C_EXT && S1C_DL_H16 && !S1C_DLAA && !S1C_HFR
+#define S1C_LIVE_DELAY 1
+#else
+#define S1C_LIVE_DELAY 0
 #endif
 #if S1C_EXT
 /* h16 lines: buf = 16-bit fixed (1/2048). 8-bit block-float lines: m = mantissas, ex = one exponent per
@@ -137,13 +148,28 @@ typedef struct {
     float monof, monos, glide_c2, glide_h;
     s1c_voice v[S1C_VOICES];
     int8_t held[8][2]; uint8_t nheld, prev_held, mono_prev, play_idx;
-    int8_t last[8]; uint8_t nlast, pad[3];
+    int8_t last[8]; uint8_t nlast, damper, pad[2];
 #if !defined(S1C_NO_SEQ) || !S1C_NO_SEQ
     sdbl beat, beat_inc;
     float beat_rate;
     uint32_t beat_step;
 #endif
     uint32_t rnd;
+#if DNBOX_DIAG_STEADY_VOICE
+    struct {
+        float blend[2], semitone[2];
+#if DNBOX_DIAG_LOWCUT_KERNEL
+        float osc_gain[2], osc_offset, pulse_gain[2], sub_gain;
+#endif
+        uint8_t active;
+#if DNBOX_DIAG_S1_KR16
+        uint8_t kr16;
+#endif
+#if DNBOX_DIAG_S1_LATE_FOLD
+        uint16_t late_fold_frames;
+#endif
+    } prepared_voice;
+#endif
     /* fx */
     s1u_crush crush; s1u_phaser ph; float pan_ph;
     float dlp[2][5], hp_y[2][2], cmp[3][2][4];
@@ -174,6 +200,13 @@ typedef struct {
     int32_t dk, ddec, dmono;
 #if S1C_EXT
     uint8_t *pool; int32_t pool_bytes, dfmt;
+#if S1C_LIVE_DELAY
+    uint8_t *dly_spare;
+    uint8_t dly_dirty, dly_wait;
+#if DNBOX_DIAG_S1_SHARED_DELAY
+    uint8_t dly_shared;       /* in the existing tail padding */
+#endif
+#endif
 #else
     S1C_SAMPLE dbuf[4][S1C_DLY_LEN];
 #endif
@@ -198,6 +231,43 @@ typedef struct {
 #endif
 #endif
 } s1c;
+#if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
+#ifndef S1C_SPLIT_SPAN
+#define S1C_SPLIT_SPAN 128u
+#endif
+#if defined(DNBOX_DIAG_SPLIT_LOWER)
+#undef DNBOX_S1_SPLIT_START
+#define DNBOX_S1_SPLIT_START DNBOX_DIAG_SPLIT_LOWER
+#endif
+#ifndef DNBOX_S1_SPLIT_START
+#define DNBOX_S1_SPLIT_START 3
+#endif
+#define S1C_SPLIT_UPPER (6-DNBOX_S1_SPLIT_START)
+#if DNBOX_S1_COMMIT_TILE
+#if DNBOX_DIAG_SPLIT_LOWER == 1
+#define S1C_COMMIT_N 8u
+#else
+#define S1C_COMMIT_N 16u
+#endif
+typedef struct {
+    float term[S1C_COMMIT_N][S1C_SPLIT_UPPER];
+#if !DNBOX_S1_REPLAY_PREFIX
+    s1c_voice post[S1C_SPLIT_UPPER];
+#endif
+} s1c_commit_tile;
+#endif
+typedef struct {
+    s1c copy;
+#if DNBOX_S1_COMMIT_TILE
+    s1c_commit_tile tile[2];
+    volatile unsigned released;
+#else
+    float term[S1C_SPLIT_SPAN][S1C_SPLIT_UPPER];
+#endif
+    volatile unsigned ready;
+    unsigned len;
+} s1c_split;
+#endif
 /* Public parameter ids (S1 parameter order) for the effects and master: set with s1c_set in
  * physical units. Bit-crush, auto-pan, widen, phaser, delay and reverb are all reachable here. */
 enum {
@@ -206,13 +276,14 @@ enum {
     S1C_P_RVON = 37, S1C_P_RVFB = 38, S1C_P_RVHP = 39, S1C_P_RVMIX = 40,
     S1C_P_DLON = 41, S1C_P_DLFB = 42, S1C_P_DLT = 43, S1C_P_DLMIX = 44,
     S1C_P_PHMIX = 116, S1C_P_PHRATE = 117, S1C_P_PHFB = 118, S1C_P_PHW = 119,
-    S1C_P_WIDEN = 121
+    S1C_P_WIDEN = 121, S1C_P_PB = 140
 };
 void s1c_init(s1c *s, float sr, const float init[150]);
 void s1c_set(s1c *s, unsigned id, float v);
 void s1c_start(s1c *s, int note, int vel);
 void s1c_stop(s1c *s, int note);
 void s1c_stop_all(s1c *s);
+void s1c_damper(s1c *s, int down);
 void s1c_reset_seq(s1c *s);
 void s1c_render(s1c *s, float *l, float *r, unsigned n);
 #if S1C_EXT
@@ -227,5 +298,16 @@ void s1c_render(s1c *s, float *l, float *r, unsigned n);
 #endif
 /* after s1c_init: reverb lines, widen allpasses, and the pool the delay lines and HF rings are carved from */
 void s1c_attach(s1c *s, void *rvb, uint16_t *wbuf, uint8_t *pool, int pool_bytes);
+#if S1C_LIVE_DELAY
+#define S1C_DLY_WORDS ((S1C_ARENA_BYTES - S1C_RVB_BYTES) / sizeof(uint16_t))
+/* Lend a separate bank until the next s1c_attach. Return 0 and keep
+ * the current bank on an invalid loan. */
+int s1c_attach_delay_spare(s1c *s, uint16_t spare[S1C_DLY_WORDS]);
+#if DNBOX_DIAG_S1_SHARED_DELAY
+/* A transient loan. The caller serializes all renderers borrowing it.
+ * Every active line remains in its owner arena across calls. */
+int s1c_attach_delay_scratch(s1c *s, uint16_t scratch[S1C_DLY_WORDS]);
+#endif
+#endif
 #endif
 #endif

@@ -1,0 +1,9 @@
+recovery completes with user-data update signatures      ok
+project, boot, owner, shadows and all user slots preserved FAIL
+only staging records, including BFF00, are retired       ok
+retry keeps foreign record patterns and erases nothing   FAIL
+invalid active 1 still refuses at 27 with every byte intact ok
+oversized shadow 1 still refuses before record cleanup   ok
+invalid active 2 still refuses at 27 with every byte intact ok
+oversized shadow 2 still refuses before record cleanup   ok
+safe recovery: 2 failures

@@ -1,0 +1,818 @@
+diff --git a/experiments/original_synth/chicago_fx2_compact.c b/experiments/original_synth/chicago_fx2_compact.c
+index f6261f27..f468d808 100644
+--- a/experiments/original_synth/chicago_fx2_compact.c
++++ b/experiments/original_synth/chicago_fx2_compact.c
+@@ -215,7 +215,7 @@ original_chicago_fx2_cold_owner original_chicago_fx2_compact_owner(original_chic
+     return owner;
+ }
+ 
+-#if DNBOX_DIAG_CHICAGO_SETTLED_OUTPUT
++#if DNBOX_DIAG_CHICAGO_SETTLED_OUTPUT || DNBOX_DIAG_PEER_CHICAGO
+ int original_chicago_fx2_compact_active_bypass(const original_chicago_fx2_wrapper *wrapper)
+ {
+     if (!wrapper->cold_policy || wrapper->cold_owner.select_cold != select_cold)
+diff --git a/experiments/original_synth/chicago_fx2_compact.h b/experiments/original_synth/chicago_fx2_compact.h
+index adc8803f..4c366895 100644
+--- a/experiments/original_synth/chicago_fx2_compact.h
++++ b/experiments/original_synth/chicago_fx2_compact.h
+@@ -49,7 +49,7 @@ typedef struct {
+ int original_chicago_fx2_compact_init(original_chicago_fx2_compact *);
+ int original_chicago_fx2_compact_supports(unsigned original_type);
+ original_chicago_fx2_cold_owner original_chicago_fx2_compact_owner(original_chicago_fx2_compact *);
+-#if DNBOX_DIAG_CHICAGO_SETTLED_OUTPUT
++#if DNBOX_DIAG_CHICAGO_SETTLED_OUTPUT || DNBOX_DIAG_PEER_CHICAGO
+ int original_chicago_fx2_compact_active_bypass(const original_chicago_fx2_wrapper *);
+ #endif
+ 
+diff --git a/experiments/original_synth/chicago_packed.c b/experiments/original_synth/chicago_packed.c
+index 6dbe5d8d..88551ad4 100644
+--- a/experiments/original_synth/chicago_packed.c
++++ b/experiments/original_synth/chicago_packed.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
+ #include "chicago_packed.h"
++#include "binary32_math.h"
+ #if defined(X0X_CHICAGO_FAST32) && X0X_CHICAGO_FAST32
+ #include "p_a.h"
+ #include "p_e.h"
+@@ -114,5 +115,5 @@ int original_chicago_packed_lookup(const void *context,uint32_t index,float *a,f
+ #endif
+   last_index=UINT32_MAX;last_a=ab;last_e=eb;last_index=index;
+  }
+- memcpy(a,&ab,4);memcpy(e,&eb,4);return 1;
++ *a=original_math_float(ab);*e=original_math_float(eb);return 1;
+ }
+diff --git a/experiments/original_synth/chicago_voice.c b/experiments/original_synth/chicago_voice.c
+index 66d976d6..7dc7174a 100644
+--- a/experiments/original_synth/chicago_voice.c
++++ b/experiments/original_synth/chicago_voice.c
+@@ -1,9 +1,9 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
+ #include "chicago_voice.h"
+ #include "binary32_classify.h"
++#include "binary32_math.h"
+ #include <math.h>
+ #include <string.h>
+-static inline uint32_t cv_bits(float x){uint32_t u;memcpy(&u,&x,4);return u;}
+ #ifdef ORIGINAL_USE_SOFT_FMA
+ /* exact: its FMA feeds a recursion; fast FMA moved the output by -78 dBFS (docs/perf) */
+ #define X0X_EXACT_FMA_HERE 1
+@@ -12,9 +12,42 @@ static inline uint32_t cv_bits(float x){uint32_t u;memcpy(&u,&x,4);return u;}
+  * significands fit in 24 bits and the product is normal), the fused result
+  * is the single rounding of p+c, which is the float add. Else the exact
+  * software FMA. Same bits as original_rne_fmaf for all finite inputs. */
+-static inline float cv_float(uint32_t u){float x;memcpy(&x,&u,4);return x;}
+-static inline float cv_fma(float a,float b,float c){
+- uint32_t ua=cv_bits(a),ub=cv_bits(b),uc=cv_bits(c);
++#if DNBOX_DIAG_CHICAGO_FMA_SAME_EXP
++/* Keep the exact product's remainder while rounding in the addend's unit.
++ * Admit only results strictly inside its original binade, so the full
++ * reference handles cancellation, carry and the unequal spacing at either
++ * edge. Product quotients after this shift fit a single register. */
++static int cv_add_normal(uint32_t ma,uint32_t mb,uint32_t uc,unsigned shift,int negative,float *out)
++{
++ uint64_t product=(uint64_t)ma*mb;
++ uint32_t low=(uint32_t)product,high=(uint32_t)(product>>32);
++ uint32_t quotient,remainder,half,more=0;
++ if(shift<32){
++  quotient=(high<<(32-shift))|(low>>shift);
++  half=1u<<(shift-1);
++  remainder=low&((half<<1)-1u);
++ }else if(shift==32){
++  quotient=high;
++  half=0x80000000;
++  remainder=low;
++ }else{
++  unsigned upper=shift-32;
++  quotient=high>>upper;
++  half=1u<<(upper-1);
++  remainder=high&((half<<1)-1u);
++  more=low!=0;
++ }
++ const uint32_t significand=(uc&0x7fffffu)|0x800000u;
++ uint32_t magnitude=negative?significand-quotient:significand+quotient;
++ if(remainder>half||(remainder==half&&(more||(magnitude&1u))))
++  magnitude=negative?magnitude-1u:magnitude+1u;
++ if(magnitude<=0x800000u||magnitude>=0x1000000u)return 0;
++ *out=original_math_float((uc&0xff800000u)|(magnitude&0x7fffffu));
++ return 1;
++}
++#endif
++static __attribute__((noinline)) float cv_fma(float a,float b,float c){
++ uint32_t ua=original_math_bits(a),ub=original_math_bits(b),uc=original_math_bits(c);
+  uint32_t ea=(ua>>23)&255u,eb=(ub>>23)&255u,ec=(uc>>23)&255u;
+  if(ec!=255u&&ea!=255u&&eb!=255u){
+   if(!(ua<<1)||!(ub<<1))return a*b+c;
+@@ -26,14 +59,20 @@ static inline float cv_fma(float a,float b,float c){
+   if((uc&0x7fffffffu)&&(int)ea+(int)eb<=(int)ec+100)return c;
+   if(ea&&eb){
+    uint32_t ma=(ua&0x7fffffu)|0x800000u,mb=(ub&0x7fffffu)|0x800000u;
++#if DNBOX_DIAG_CHICAGO_FMA_SAME_EXP
++   unsigned shift=ec+150u-ea-eb;
++   float result;
++   if(ec&&shift>=24u&&shift<=48u&&cv_add_normal(ma,mb,uc,shift,(ua^ub^uc)>>31,&result))
++    return result;
++#endif
+    if((24u-(unsigned)__builtin_ctz(ma))+(24u-(unsigned)__builtin_ctz(mb))<=24u){
+-    float p=a*b;uint32_t ep=(cv_bits(p)>>23)&255u;
++    float p=a*b;uint32_t ep=(original_math_bits(p)>>23)&255u;
+     if(ep&&ep!=255u)return p+c;
+    }
+   }
+   uint32_t out;
+-  if(original_fma_compact_bits(ua,ub,uc,&out))return cv_float(out);
+-  if(original_fma_finite_bits_reference(ua,ub,uc,&out))return cv_float(out);
++  if(original_fma_compact_bits(ua,ub,uc,&out))return original_math_float(out);
++  if(original_fma_finite_bits_reference(ua,ub,uc,&out))return original_math_float(out);
+  }
+  return original_rne_fmaf(a,b,c);
+ }
+@@ -44,7 +83,7 @@ static inline float cv_fma(float a,float b,float c){
+ #define TABLE_READY 0x43565431u
+ #define CONTROL_READY 0x43564331u
+ #define VOICE_READY 0x73u
+-static float fl(uint32_t u){float f;memcpy(&f,&u,4);return f;}
++static float fl(uint32_t u){return original_math_float(u);}
+ static float clamp(float x,float a,float b){return x<a?a:x>b?b:x;}
+ static float bipolar(float x){return ref_fma(x,2,-1);}
+ static unsigned Q(float x,unsigned n){unsigned q=(unsigned)ref_fma(x,(float)(n-1),.5f);return q<n?q:n-1;}
+@@ -100,7 +139,7 @@ static int mg_advance(original_chicago_voice_mg *m,original_chicago_voice_mg_coe
+  else {float f=clamp(c->mg_frequency[i]+0.0f,0,1),f2=f*f;f=f*f2;f=ref_fma(f,fl(0x4347e666),fl(0x3c23d70a));delta=((float)D*f)/44100.0f;}
+ #else
+  if(c->mg_tempo[i]){
+-  uint32_t base_bits=cv_bits(c->mg_base[i]),times_bits=cv_bits(c->mg_times[i]),bpm_bits=cv_bits(bpm);
++  uint32_t base_bits=original_math_bits(c->mg_base[i]),times_bits=original_math_bits(c->mg_times[i]),bpm_bits=original_math_bits(bpm);
+   int changed=!cache->tempo_valid||cache->base_bits!=base_bits||cache->times_bits!=times_bits;
+   if(changed){
+    cache->tempo_den=(44100.0f*c->mg_base[i])*c->mg_times[i];
+@@ -114,7 +153,7 @@ static int mg_advance(original_chicago_voice_mg *m,original_chicago_voice_mg_coe
+    cache->duration=D;cache->delta_valid=1;
+   }else delta=cache->delta;
+  }else{
+-  uint32_t frequency_bits=cv_bits(c->mg_frequency[i]);
++  uint32_t frequency_bits=original_math_bits(c->mg_frequency[i]);
+   int changed=!cache->free_valid||cache->frequency_bits!=frequency_bits;
+   if(changed){
+    float f=clamp(c->mg_frequency[i]+0.0f,0,1),f2=f*f;
+@@ -142,7 +181,7 @@ static void vcf_tick(original_chicago_voice *v,const float c[4],uint32_t D){
+ #ifdef CHICAGO_COEF_CACHE_REFERENCE
+   den=44100.0f*ref_fma(fourth(c[0]),13,fl(0x3a83126f));
+ #else
+-  uint32_t bits=cv_bits(c[0]);
++  uint32_t bits=original_math_bits(c[0]);
+   if(!cache->attack_valid||cache->attack_bits!=bits){
+    cache->attack_den=44100.0f*ref_fma(fourth(c[0]),13,fl(0x3a83126f));
+    cache->attack_bits=bits;cache->attack_valid=1;
+@@ -157,7 +196,7 @@ static void vcf_tick(original_chicago_voice *v,const float c[4],uint32_t D){
+ #ifdef CHICAGO_COEF_CACHE_REFERENCE
+    den=ref_fma(fourth(c[1]),25,fl(0x3a83126f))*44100.0f;
+ #else
+-   uint32_t bits=cv_bits(c[1]);
++   uint32_t bits=original_math_bits(c[1]);
+    if(!cache->decay_valid||cache->decay_bits!=bits){
+     cache->decay_den=ref_fma(fourth(c[1]),25,fl(0x3a83126f))*44100.0f;
+     cache->decay_bits=bits;cache->decay_valid=1;
+@@ -173,7 +212,7 @@ static void vcf_tick(original_chicago_voice *v,const float c[4],uint32_t D){
+    float den=ref_fma(fourth(c[3]),25,fl(0x3b03126f))*44100.0f;
+    e=e*(1.0f-(float)D/den);
+ #else
+-   uint32_t bits=cv_bits(c[3]);
++   uint32_t bits=original_math_bits(c[3]);
+    if(!cache->release_valid||cache->release_bits!=bits){
+     cache->release_den=ref_fma(fourth(c[3]),25,fl(0x3b03126f))*44100.0f;
+     cache->release_bits=bits;cache->release_valid=1;cache->release_ratio_valid=0;
+@@ -209,7 +248,7 @@ static int pitch_prepare(original_chicago_voice *s,const original_chicago_voice_
+  float porta=clamp(p->portamento+0.0f,0,1);alpha=porta*porta;alpha=ref_fma(alpha,fl(0x49f42400),fl(0x3a83126f));alpha=44100.0f*alpha;alpha=(float)D/alpha;alpha=alpha*fl(0x4a8ab75d);if(alpha>1)alpha=1;
+ #else
+  original_chicago_voice_glide_coefficients *cache=&s->coefficients.glide;
+- uint32_t bits=cv_bits(p->portamento);
++ uint32_t bits=original_math_bits(p->portamento);
+  if(!cache->valid||cache->portamento_bits!=bits||cache->duration!=D){
+   float porta=clamp(p->portamento+0.0f,0,1);alpha=porta*porta;alpha=ref_fma(alpha,fl(0x49f42400),fl(0x3a83126f));alpha=44100.0f*alpha;alpha=(float)D/alpha;alpha=alpha*fl(0x4a8ab75d);if(alpha>1)alpha=1;
+   cache->alpha=alpha;cache->portamento_bits=bits;cache->duration=D;cache->valid=1;
+diff --git a/firmware/app.ld b/firmware/app.ld
+index 1d4a7d76..94df52c1 100644
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -23,10 +23,10 @@ MEMORY
+ {
+     XIP    (rx)  : ORIGIN = 0x02000120, LENGTH = 0x8DFBC
+     RAMTEXT (rwx): ORIGIN = 0x01C00000, LENGTH = 0x1800
+-    RAMHOT (rx)  : ORIGIN = 0x01C08000, LENGTH = 0x8C0
+-    STATUS (rw)  : ORIGIN = 0x01C088C0, LENGTH = 0x40
+-    RAM    (rw)  : ORIGIN = 0x01C08900, LENGTH = 96K
+-    POOL   (rw)  : ORIGIN = 0x01C20900, LENGTH = 0x53700
++    RAMHOT (rx)  : ORIGIN = 0x01C08000, LENGTH = 0x4700
++    STATUS (rw)  : ORIGIN = 0x01C0C700, LENGTH = 0x40
++    RAM    (rw)  : ORIGIN = 0x01C0C740, LENGTH = 96K
++    POOL   (rw)  : ORIGIN = 0x01C24740, LENGTH = 0x4f8c0
+     C1STK  (rw)  : ORIGIN = 0x01C74000, LENGTH = 0x1200
+     XPOOL  (rw)  : ORIGIN = 0x01C75200, LENGTH = 0x2400
+     NOINIT (rw)  : ORIGIN = 0x01C7C000, LENGTH = 0x400
+@@ -39,7 +39,12 @@ SECTIONS
+         KEEP(*(.text.crt0))
+         . = ALIGN(64);
+         _s1_hot_load = .;
+-        *(.text.voice_run_prepared .text.s1u_env_step .text.s1u_ladder_a .text.fm_expf .text.fm_exp2_nf .text.fm_floorf)
++        *(.text.voice_run_prepared .text.s1u_env_step .text.s1u_ladder_a .text.fm_expf .text.fm_exp2_nf .text.fm_floorf
++          .text.bank_block .text.bank_quiet_four .text.cb_run .text.cp_run .text.cy_body .text.cy_sustain
++          .text.fm_exp2f .text.fm_log2f .text.s1u_comp_st .text.s1u_ladder .text.voice_run_prepared_edge
++          .text.d9_bus .text.d9_emit_block .text.d9_env_exp .text.d9_noise_span .text.d9_render
++          .text.d9_render_clap .text.d9_shape_other .text.d9_tanh .text.d9_tom_stick
++          .text.d9_tom_sweep_three .text.d9_warm .text.memcpy)
+         . = ALIGN(4);
+         _s1_hot_load_end = .;
+         *(.text*) *(.rodata*) . = ALIGN(4); _etext = .;
+diff --git a/firmware/hal/fm1_guard.h b/firmware/hal/fm1_guard.h
+index 92dc5dcb..f8c49eb7 100644
+--- a/firmware/hal/fm1_guard.h
++++ b/firmware/hal/fm1_guard.h
+@@ -205,6 +205,9 @@ static void fm1_t5w_begin(void)
+         fm1_t5w_armed = 1;
+     }
+ }
++#if DNBOX_INPUT_OUTLINE_WATCH
++__attribute__((noinline))
++#endif
+ static void fm1_t5w_check(uint32_t tag, uint32_t ms)
+ {
+     uint32_t *f = (uint32_t *)(uintptr_t)fm1_t5_snap_sp;
+diff --git a/firmware/hal/fm_mac.h b/firmware/hal/fm_mac.h
+index 5e6ab8f0..c6c5c7bc 100644
+--- a/firmware/hal/fm_mac.h
++++ b/firmware/hal/fm_mac.h
+@@ -2,6 +2,14 @@
+ #ifndef DNBOX_FM_MAC_H
+ #define DNBOX_FM_MAC_H
+ 
++#ifdef __PI32V2__
++#include <stdint.h>
++extern uintptr_t s1_hot_delta;
++#define FM1_RENDER_ENTRY(fn) ((__typeof__(&(fn)))((uintptr_t)(fn) + s1_hot_delta))
++#else
++#define FM1_RENDER_ENTRY(fn) (fn)
++#endif
++
+ /* The strict PI32 model gives these instructions two roundings, as in a
+  * separate float multiply and add or subtract. Keep the machine instruction
+  * opt-in until the same behavior is verified on both physical models. */
+diff --git a/firmware/hal/smk_input.h b/firmware/hal/smk_input.h
+index 0db9cb1b..7b81cebb 100644
+--- a/firmware/hal/smk_input.h
++++ b/firmware/hal/smk_input.h
+@@ -63,6 +63,13 @@ enum { FM1_BTN_OCT_DOWN = 4, FM1_BTN_OCT_UP = 5 };
+ enum { SMK_BTN_KNOB_BANK = 0, SMK_BTN_FADER_BANK = 1, SMK_BTN_LEFT = 2, SMK_BTN_RIGHT = 3 };   /* (outside the FM-1 panel map) */
+ #define FM1_OCT_BOTH (1u << FM1_BTN_OCT_DOWN | 1u << FM1_BTN_OCT_UP)
+ 
++#if DNBOX_INPUT_STEADY_FRAME
++#define SMK_MATRIX_SETTLE SMK_DEB_RELEASE
++_Static_assert(SMK_MATRIX_SETTLE >= SMK_DEB_PRESS && SMK_MATRIX_SETTLE >= SMK_KEY_REL &&
++               SMK_MATRIX_SETTLE >= 2u, "full key, button and encoder debounce window");
++static uint8_t smk_matrix_frames;
++#endif
++
+ /* ---------------------------------------------------------------- tables --- */
+ /* 595 word per column: active-low one-hot select (stock table) */
+ #define SMK_COLW(c) (~((c) < 8u ? 0x01000000u << (c) : 0x00010000u << ((c) - 8u)))
+@@ -309,6 +316,9 @@ static void fm1_input_init(void)
+     for (i = 0; i < SMK_NPAD; i++)
+         fm1_in.pad_base[i] = 100u;                               /* (stock init) */
+     smk_col = 0;
++#if DNBOX_INPUT_STEADY_FRAME
++    smk_matrix_frames = 0;
++#endif
+     smk__shift(0);                                               /* the first word: latched on the first tick */
+ }
+ 
+@@ -453,10 +463,21 @@ static void smk__leds(void)                        /* the next frame shows the o
+ 
+ static void fm1__frame(void)
+ {
+-    uint32_t now = fm1_ticks();
+-    smk__keys(now);
++#if DNBOX_INPUT_STEADY_FRAME
++    /* A row change restarts the window before this frame. After the complete
++     * window every debounce state is settled while the contacts stay put. */
++    if (smk_matrix_frames < SMK_MATRIX_SETTLE) {
++        smk_matrix_frames++;
++        uint32_t now = fm1_ticks();
++        smk__keys(now);
++        smk__buttons();
++        smk__encoders();
++    }
++#else
++    smk__keys(fm1_ticks());
+     smk__buttons();
+     smk__encoders();
++#endif
+     smk__leds();
+     fm1_in.frames++;
+ }
+@@ -596,6 +617,9 @@ FM1_INLINE void smk__adc_start(uint32_t ch)
+ 
+ /* ------------------------------------------------------------------- tick --- */
+ /* one column per call, from the 10 kHz timer ISR (the stock ISR's order, see top) */
++#if DNBOX_INPUT_STEADY_FRAME
++__attribute__((noinline))
++#endif
+ static void fm1_input_tick(void)
+ {
+     static const uint8_t CH[3] = {SMK_ADC_PADA, SMK_ADC_PADB, SMK_ADC_MUXC};
+@@ -611,7 +635,12 @@ static void fm1_input_tick(void)
+         SMK_ADC_CON = 0;
+         smk_adc_slot = 0xFF;
+     }
+-    fm1_in.raw[col] = (uint8_t)smk__rows();
++    uint8_t rows = (uint8_t)smk__rows();
++#if DNBOX_INPUT_STEADY_FRAME
++    if (rows != fm1_in.raw[col])
++        smk_matrix_frames = 0;
++#endif
++    fm1_in.raw[col] = rows;
+     if (col == 0u)                                           /* a new frame: its LED group */
+         smk__common(smk_grp);
+     smk__latch();                                            /* the word shifted last tick */
+diff --git a/firmware/src/app/engine.c b/firmware/src/app/engine.c
+index dc01dc2a..f2c0412b 100644
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -70,7 +70,37 @@ unsigned engine_original_tail_state(int v)
+         (original_runtime_owned(&original_bass[v]) ? ENGINE_ORIGINAL_TAIL_OWNED : 0u) | ((unsigned)original_switch_gain[v] << 17) : UINT32_MAX;
+ }
+ #endif
+-static original_runtime_workspace original_workspace POOL;
++#if X0X_S1C && DNBOX_S1_WORK_SPLIT && DNBOX_DIAG_HELD_CHICAGO_FIRST && DNBOX_DIAG_PEER_CHICAGO && !defined(X0X_HOST)
++#define ENG_PEER_CHICAGO 1
++#else
++#define ENG_PEER_CHICAGO 0
++#endif
++typedef struct {
++    uint8_t used, chicago;
++    float master_tune, cutoff, env_depth, portamento, output, vcf_decay;
++} bass_adapt_saved_t;
++
++#if ENG_PEER_CHICAGO
++typedef struct {
++    original_chicago_backend backend;
++    int32_t insert_tempo;
++    original_chicago_tuning tuning;
++    bass_adapt_saved_t adapt;
++    float makeup_target, accent_sweep;
++    int8_t status;
++} peer_chicago_checkpoint_t;
++_Static_assert(sizeof(peer_chicago_checkpoint_t) <= sizeof(original_runtime_workspace),
++               "Chicago checkpoint must fit the unused Synth One workspace");
++#endif
++static union {
++    original_runtime_workspace render;
++#if ENG_PEER_CHICAGO
++    /* Both kits are on the peer and A is a held Synth One. Its renderer
++     * does not use its own Chicago/Miami workspace, even when upper
++     * voices acquire the independent B worker after Chicago publishes. */
++    peer_chicago_checkpoint_t checkpoint;
++#endif
++} original_workspace POOL;
+ static original_chicago_tuning original_tuning POOL;
+ static original_chicago_fx2_compact original_fx[NBASS] POOL;
+ static original_chicago_fx2_cold_owner original_fx_owner[NBASS];
+@@ -1195,10 +1225,6 @@ static void bass_adapt_flags(int p, int acc, int sl)
+     }
+ }
+ 
+-typedef struct {
+-    uint8_t used, chicago;
+-    float master_tune, cutoff, env_depth, portamento, output, vcf_decay;
+-} bass_adapt_saved_t;
+ static bass_adapt_saved_t bass_adapt_saved[NBASS];
+ /* Accent make-up after the voice (run_job's quiet scan): current, target. */
+ static float bass_accent_mk[NBASS] = {1.0f, 1.0f}, bass_accent_mk_to[NBASS] = {1.0f, 1.0f};
+@@ -2534,8 +2560,9 @@ static void d808_body_run(void)
+     float *left808 = t0 + offset, *right808 = tr + offset;
+     for (i = 0; i < n; i++)
+         left808[i] = right808[i] = t1[i] = t2[i] = 0.0f;
+-    drum808_render_st_lanes(&d808, left808, right808, t1, t2, (int)n,
+-                            (uint16_t)(arg >> 9 & 0x7FFu), lanes);
++    if (lanes)
++        drum808_render_st_lanes(&d808, left808, right808, t1, t2, (int)n,
++                                (uint16_t)(arg >> 9 & 0x7FFu), lanes);
+     eng_sync();
+     eng_808_body = 1;
+     eng_sync();
+@@ -2577,11 +2604,6 @@ static int body_wait(int core)
+ /* 127 means B has not rendered. Reset before launching a stretch, used on core 0 only. */
+ static int8_t eng_early_b;
+ static uint32_t eng_early_b_cost;
+-#if X0X_S1C && DNBOX_S1_WORK_SPLIT && DNBOX_DIAG_HELD_CHICAGO_FIRST && DNBOX_DIAG_PEER_CHICAGO && !defined(X0X_HOST)
+-#define ENG_PEER_CHICAGO 1
+-#else
+-#define ENG_PEER_CHICAGO 0
+-#endif
+ #if X0X_S1C && DNBOX_DIAG_IDLE_BREAK_EARLY
+ static uint8_t eng_break_decoded;
+ static uint32_t eng_break_decode_cost;
+@@ -2704,7 +2726,7 @@ static int bass_render_job(int bv, int core, unsigned n, float *bl, float *br)
+         }
+ #endif
+ #endif
+-        int status = original_runtime_render(&original_bass[bv], bv ? &original_workspace_b : &original_workspace,
++        int status = original_runtime_render(&original_bass[bv], bv ? &original_workspace_b : &original_workspace.render,
+                                              bl, br, n);
+ #if DNBOX_S1_WORK_SPLIT && X0X_S1C
+ #if DNBOX_S1_LAZY_PEER
+@@ -2776,15 +2798,11 @@ static __attribute__((noinline)) void held_chicago_first(unsigned n)
+ 
+ #if ENG_PEER_CHICAGO
+ enum { CHICAGO_UNSTARTED, CHICAGO_CHECKPOINTED, CHICAGO_PUBLISHED };
+-static struct {
+-    original_chicago_backend backend;
+-    original_chicago_fx2_compact inserts;
+-    original_chicago_tuning tuning;
+-    bass_adapt_saved_t adapt;
+-    float makeup_target, accent_sweep;
+-    int8_t status;
+-} eng_chicago_checkpoint POOL;
+ static uint8_t eng_peer_chicago;
++#if DNBOX_DIAG_PEER_CHICAGO_TEST
++/* Same native text for measured retry, ordinary owner and published worker. */
++static volatile uint8_t eng_peer_chicago_test = DNBOX_DIAG_PEER_CHICAGO_TEST;
++#endif
+ static volatile uint8_t eng_peer_chicago_phase;
+ static volatile int8_t eng_peer_chicago_status;
+ static volatile uint32_t eng_peer_chicago_cost;
+@@ -2795,19 +2813,23 @@ static __attribute__((noinline)) void render_peer_chicago(unsigned n)
+     /* The owner and its borrowed descriptors stay at their original
+      * addresses. Do not touch them until a retry snapshot is complete. */
+     original_runtime_part *b = &original_bass[1];
+-    memcpy(&eng_chicago_checkpoint.backend, &b->dsp.chicago, sizeof b->dsp.chicago);
+-    memcpy(&eng_chicago_checkpoint.inserts, &original_fx[1], sizeof original_fx[1]);
+-    eng_chicago_checkpoint.tuning = original_tuning;
+-    eng_chicago_checkpoint.adapt = bass_adapt_saved[1];
+-    eng_chicago_checkpoint.makeup_target = bass_accent_mk_to[1];
+-    eng_chicago_checkpoint.accent_sweep = bass_c13[1];
+-    eng_chicago_checkpoint.status = b->status;
++    memcpy(&original_workspace.checkpoint.backend, &b->dsp.chicago, sizeof b->dsp.chicago);
++    original_workspace.checkpoint.insert_tempo = original_fx[1].tempo_times10;
++    original_workspace.checkpoint.tuning = original_tuning;
++    original_workspace.checkpoint.adapt = bass_adapt_saved[1];
++    original_workspace.checkpoint.makeup_target = bass_accent_mk_to[1];
++    original_workspace.checkpoint.accent_sweep = bass_c13[1];
++    original_workspace.checkpoint.status = b->status;
+     eng_sync();
+     eng_peer_chicago_phase = CHICAGO_CHECKPOINTED;
+     eng_sync();
+     const uint32_t started = plat_ticks24();
+     eng_peer_chicago_status = (int8_t)bass_render_job(1, 1, n, eng_bass_buf[2], eng_bass_buf[3]);
+     eng_peer_chicago_cost = plat_ticks24() - started;
++#if DNBOX_DIAG_PEER_CHICAGO_TEST
++    if (eng_peer_chicago_test == 3u)
++        return;
++#endif
+ #if DNBOX_DIAG_PEER_CHICAGO_FAIL
+     /* Deliberately abandon even the fully mutated owner before publication. */
+     return;
+@@ -2829,13 +2851,13 @@ static __attribute__((noinline)) void retire_peer_chicago(void)
+         eng_early_b_cost = eng_peer_chicago_cost;
+     } else if (eng_peer_chicago_phase == CHICAGO_CHECKPOINTED) {
+         original_runtime_part *b = &original_bass[1];
+-        memcpy(&b->dsp.chicago, &eng_chicago_checkpoint.backend, sizeof b->dsp.chicago);
+-        memcpy(&original_fx[1], &eng_chicago_checkpoint.inserts, sizeof original_fx[1]);
+-        original_tuning = eng_chicago_checkpoint.tuning;
+-        bass_adapt_saved[1] = eng_chicago_checkpoint.adapt;
+-        bass_accent_mk_to[1] = eng_chicago_checkpoint.makeup_target;
+-        bass_c13[1] = eng_chicago_checkpoint.accent_sweep;
+-        b->status = eng_chicago_checkpoint.status;
++        memcpy(&b->dsp.chicago, &original_workspace.checkpoint.backend, sizeof b->dsp.chicago);
++        original_fx[1].tempo_times10 = original_workspace.checkpoint.insert_tempo;
++        original_tuning = original_workspace.checkpoint.tuning;
++        bass_adapt_saved[1] = original_workspace.checkpoint.adapt;
++        bass_accent_mk_to[1] = original_workspace.checkpoint.makeup_target;
++        bass_c13[1] = original_workspace.checkpoint.accent_sweep;
++        b->status = original_workspace.checkpoint.status;
+         eng_peer_chicago_rollbacks++;
+     }
+ }
+@@ -2896,7 +2918,7 @@ static int run_job(int j, int core)
+                  * The selected workspace is therefore free until the metal mix
+                  * finishes, even when both bass jobs are on core 1. */
+                 float (*raw)[256] = (eng_c1_mask & (1u << JB_A))
+-                    ? original_workspace_b.metal : original_workspace.metal;
++                    ? original_workspace_b.metal : original_workspace.render.metal;
+                 uint16_t aud = (uint16_t)(arg >> 9 & 0x7FFu);
+                 drum808_metal_prepare(&d808, raw, (int)n, aud);
+                 if (body_wait(core))
+@@ -3270,15 +3292,30 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
+     /* Publish one contiguous prefix for both cores before either renders it.
+      * Core 0 has spare time for the toms only with A and its arp idle. */
+     eng_808_reverse_prefix = D8_LANES_BODY;
++#if X0X_ARP_ENGINE && DNBOX_DIAG_ARP_LAZY_WORKER && DNBOX_S1_LAZY_PEER && DNBOX_S1_WORK_SPLIT && X0X_S1C
++    /* During a played chord the main core runs both wet bass backends.
++     * The peer can render the contiguous kick and snare lanes with the
++     * rest of its kit after the main core has cleared the buses. */
++    if (eng_808_split == 2u && synthone_arp_part(&original_bass[0]) &&
++        original_bass[0].arp.nheld >= 3u)
++        eng_808_reverse_prefix = 0;
++#endif
+     if (eng_808_split == 2u && original_runtime_s1_early_ok(&original_bass[0]) &&
+         !original_runtime_owned(&original_bass[0]) && !engine_bass_preset_pending(0))
+         eng_808_reverse_prefix = D8_LANES_BODY | (((1u << DNBOX_DIAG_PRENOTE_TOMS) - 1u) << 2);
+ #endif
+     eng_808_body = (uint8_t)!eng_808_split;
+ #if ENG_PEER_CHICAGO
+-    /* Arp spans keep Chicago on core 0 and reserve the retired peer for A. */
++    /* early_chicago_path excludes pending effects and active transitions.
++     * The selected compact Bypass only mutates its tempo outside the
++     * backend. History-bearing inserts retain the ordinary B render. */
+     eng_peer_chicago = eng_808_split == 2u && early_chicago_path(n) == EARLY_CHICAGO_HELD &&
+-        original_bass[1].dsp.chicago.output.fx2.cold_owner.context == &original_fx[1];
++        original_bass[1].dsp.chicago.output.fx2.cold_owner.context == &original_fx[1] &&
++        original_chicago_fx2_compact_active_bypass(&original_bass[1].dsp.chicago.output.fx2);
++#if DNBOX_DIAG_PEER_CHICAGO_TEST
++    if (eng_peer_chicago_test == 2u)
++        eng_peer_chicago = 0;
++#endif
+     eng_peer_chicago_phase = CHICAGO_UNSTARTED;
+ #endif
+     eng_sync();
+@@ -3292,7 +3329,7 @@ __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uin
+     }
+     if (eng_808_split == 2u) {
+ #if DNBOX_DIAG_PRENOTE_TOMS
+-        if (eng_808_reverse_prefix != D8_LANES_BODY)
++        if (eng_808_reverse_prefix & ~D8_LANES_BODY)
+             eng_pre_note_tom_prefix_frames += n;
+ #endif
+         d808_body_run();
+diff --git a/firmware/src/dsp/drum808.c b/firmware/src/dsp/drum808.c
+index b244d346..e31f04a5 100644
+--- a/firmware/src/dsp/drum808.c
++++ b/firmware/src/dsp/drum808.c
+@@ -1271,8 +1271,8 @@ __attribute__((noinline)) static int cy_run(d8_cy_t *restrict v, float *restrict
+          * cutoff, advance one sample so later history cannot run past it. */
+         const int remaining = m - i;
+         const int frames = next.quiet <= 400 - remaining ? remaining : 1;
+-        cy_sustain(&next, buf + i, strips[0], bus + i, frames);
+-        cy_body(&next, strips[1], strips[2], strips[3], bus + i, frames);
++        FM1_RENDER_ENTRY(cy_sustain)(&next, buf + i, strips[0], bus + i, frames);
++        FM1_RENDER_ENTRY(cy_body)(&next, strips[1], strips[2], strips[3], bus + i, frames);
+         cy_combine(&next, buf + i, strips, frames);
+         i += frames;
+     }
+@@ -2396,8 +2396,8 @@ static __attribute__((noinline)) int voice_run(drum808_t *d, int l, float *buf,
+     case L_RS: for (i = 0; i < m && d->rs.active; i++) buf[i] = rs_tick(&d->rs); break;
+     case L_CL: for (i = 0; i < m && d->cl.active; i++) buf[i] = cl_tick(&d->cl); break;
+     case L_MA: for (i = 0; i < m && d->ma.active; i++) buf[i] = ma_tick(&d->ma); break;
+-    case L_CP: i = cp_run(&d->cp, buf, m); break;
+-    case L_CB: i = cb_run(&d->cb, buf, pair, m); break;
++    case L_CP: i = FM1_RENDER_ENTRY(cp_run)(&d->cp, buf, m); break;
++    case L_CB: i = FM1_RENDER_ENTRY(cb_run)(&d->cb, buf, pair, m); break;
+     case L_CH: i = hat_run(&d->ch, buf, bus, m); break;
+     case L_OH: i = hat_run(&d->oh, buf, bus, m); break;
+     default: i = cy_run(&d->cy, buf, bus, m); break;
+@@ -2504,7 +2504,7 @@ static void d8_render(drum808_t *d, float *dry, float *rev, float *dly, int n, u
+         /* the shared bank runs only while a metal voice of this call sounds */
+         if ((lanes & D8_LANES_METAL) &&
+             (cb_on || lane_on(d, L_CH) || lane_on(d, L_OH) || lane_on(d, L_CY))) {
+-            bank_block(&d->bank, bus, pair, m, cb_on);
++            FM1_RENDER_ENTRY(bank_block)(&d->bank, bus, pair, m, cb_on);
+         }
+         for (l = 0; l < L_NUM; l++) {
+             if (!(lanes & (1u << l)))
+@@ -2589,7 +2589,7 @@ void drum808_metal_prepare(drum808_t *d, float raw[4][256], int n, uint16_t audi
+         int cb_on = lane_on(d, L_CB);
+         d8_pan_lanes(d, D8_LANES_METAL, m);
+         if (cb_on || lane_on(d, L_CH) || lane_on(d, L_OH) || lane_on(d, L_CY))
+-            bank_block(&d->bank, bus, pair, m, cb_on);
++            FM1_RENDER_ENTRY(bank_block)(&d->bank, bus, pair, m, cb_on);
+         for (l = L_CB; l <= L_CY; l++) {
+             d8_lane_t *ln = &d->lane[l];
+             int mm = m, got, k = l - L_CB;
+diff --git a/firmware/src/dsp/drum909.c b/firmware/src/dsp/drum909.c
+index d6afaff2..b19e56a3 100644
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -6,8 +6,8 @@
+  * that explain WHY a constant is what it is live in 9W9 and are not repeated. */
+ #define X0X_DRUM_TABLES_DEFINE              /* the shared lookup tables live here (x0x_drum_tables.h) */
+ #define X0X_IMA_TABLES_DEFINE               /* one IMA step/index table for breaks + 909 + engine */
+-#if DNBOX_DIAG_D9_FULL_MAC
+ #include "../../hal/fm_mac.h"
++#if DNBOX_DIAG_D9_FULL_MAC
+ #define D9_PRIVATE_MAC 1
+ #define D9_ACCUMULATE fm_mac_add
+ #define D9_SUBTRACT fm_mac_sub
+@@ -479,21 +479,20 @@ X0X_COLD static void d9_bt_init(d9_bt_t *v)
+ 
+ /* Boot only (engine_init). d9_render and drum909_trigger stay -O2. */
+ #if X0X_D9_IMA_PRECOMPUTE
+-/* Pack the signed predictor delta above the seven-bit next index. The table
++/* Pack the unsigned predictor magnitude above the seven-bit next index. The table
+  * uses pool RAM and is built before the audio workers can use the decoder. */
+-static int32_t d9_ima_transition[89][16] X0X_POOL;
++static int32_t d9_ima_transition[89][8] X0X_POOL;
+ 
+ X0X_COLD static void d9_init_ima_transitions(void)
+ {
+     for (int index = 0; index < 89; ++index) {
+         const int step = IMA_STEP_T[index];
+-        for (unsigned code = 0; code < 16; ++code) {
+-            const unsigned magnitude = code & 7u;
++        for (unsigned magnitude = 0; magnitude < 8; ++magnitude) {
+             const int delta = ((step * (int)(2u * magnitude + 1u)) >> 3)
+                 - IMA_ROUND_CORR[((step & 7) << 3) | magnitude];
+             const int next = index + IMA_IDX_T[magnitude];
+             const int clamped = next < 0 ? 0 : next > 88 ? 88 : next;
+-            d9_ima_transition[index][code] = ((code & 8u) ? -delta : delta) * 128 + clamped;
++            d9_ima_transition[index][magnitude] = delta * 128 + clamped;
+         }
+     }
+ }
+@@ -502,8 +501,9 @@ static inline int32_t d9_ima_decode(const uint8_t *data, uint32_t i, int32_t *pr
+ {
+     const uint32_t byte = data[i >> 1];
+     const unsigned code = (i & 1u) ? (byte >> 4) : (byte & 15u);
+-    const int32_t entry = d9_ima_transition[*index][code];
+-    const int32_t sample = *pred + (entry >> 7);
++    const int32_t entry = d9_ima_transition[*index][code & 7u];
++    const int32_t delta = entry >> 7;
++    const int32_t sample = *pred + ((code & 8u) ? -delta : delta);
+     *pred = sample < -32768 ? -32768 : sample > 32767 ? 32767 : sample;
+     *index = entry & 127;
+     return *pred;
+@@ -909,6 +909,74 @@ static void d9_tom_steady(d9_tom_t *t, const d9_shape_t *shape, float *restrict
+ }
+ #endif
+ 
++#if DNBOX_DIAG_D9_TOM_TRIPLE
++/* The stick and shell only meet at their sample-wise sum. Preserve its
++ * filtered prefix so both shell paths can use the same stick render. */
++D9_NOINLINE void d9_tom_stick(d9_tom_t *restrict t, const float *restrict nz,
++                             float *restrict output, int m, float gain)
++{
++    const int left = t->noise_env.left;
++    const int end = left > 0 && left < m ? left : m;
++    int i = 0;
++    for (; i < end; ++i)
++        output[i] = d9_biquad_tick(&t->noise_bp, nz[i]) * d9_env_tick(&t->noise_env) * gain;
++    for (; i < m; ++i)
++        output[i] = 0.0f;
++}
++
++/* The caller admits only uninterrupted anchored ramps. Retain the original
++ * sample graph while keeping its four active ramps in local state. */
++D9_NOINLINE void d9_tom_sweep_three(d9_tom_t *restrict t, const d9_shape_t *restrict shape,
++                                    float *restrict output, int m, int has_stick)
++{
++    float f = t->pitch.v, amp0 = t->env[0].v, amp1 = t->env[1].v, amp2 = t->env[2].v;
++    const float fr = t->pitch.r, r0 = t->env[0].r, r1 = t->env[1].r, r2 = t->env[2].r;
++    float fc = f, cur0 = amp0, cur1 = amp1, cur2 = amp2;
++    uint32_t ph0 = t->ph[0], ph1 = t->ph[1], ph2 = t->ph[2];
++    d9_biquad_t dc = t->dc_block;
++    const float k = shape->k, g = shape->g, gain = t->out_gain;
++
++    for (int i = 0; i < m; ++i) {
++        fc = f;
++        f *= fr;
++        cur0 = amp0;
++        amp0 *= r0;
++        ph0 += d9_inc(fc);
++        float mix = D9_ACCUMULATE(0.0f, d9_diode20_phase(ph0), cur0);
++        cur1 = amp1;
++        amp1 *= r1;
++        ph1 += d9_inc(fc * 1.50f);
++        mix = D9_ACCUMULATE(mix, d9_diode20_phase(ph1), cur1);
++        cur2 = amp2;
++        amp2 *= r2;
++        ph2 += d9_inc(fc * 2.75f);
++        mix = D9_ACCUMULATE(mix, d9_diode20_phase(ph2), cur2);
++        const float stick = has_stick ? output[i] : 0.0f;
++        const float shaped = d9_tanh_inline(k * (mix * 0.55f + stick)) * g;
++        output[i] = d9_biquad_tick(&dc, shaped) * gain;
++    }
++    t->pitch.cur = fc;
++    t->pitch.v = f;
++    t->pitch.left -= m;
++    t->env[0].cur = cur0;
++    t->env[0].v = amp0;
++    t->env[0].left -= m;
++    t->ph[0] = ph0;
++    t->env[1].cur = cur1;
++    t->env[1].v = amp1;
++    t->env[1].left -= m;
++    t->ph[1] = ph1;
++    t->env[2].cur = cur2;
++    t->env[2].v = amp2;
++    t->env[2].left -= m;
++    t->ph[2] = ph2;
++    t->dc_block.x1 = dc.x1;
++    t->dc_block.x2 = dc.x2;
++    t->dc_block.y1 = dc.y1;
++    t->dc_block.y2 = dc.y2;
++}
++#endif
++
+ /* Snare (er99_bt_render, two shells + ENV4 noise). Its click path is pinned
+  * off (attack 0 at every trigger), so it is not computed: 0 either way. */
+ static void d9_render_sd(d9_bt_t *v, const float *nz, const d9_bus_t *bus, int n)
+@@ -990,11 +1058,29 @@ static void d9_render_tom(d9_tom_t *t, const d9_bt_t *p, const float *nz, const
+         d9_warm(&t->noise_bp, nz);
+         t->stick_warm = 0;
+     }
++#if DNBOX_DIAG_D9_TOM_TRIPLE
++    const int has_stick = t->noise_env.left != 0;
++    if (has_stick)
++        d9_tom_stick(t, nz, bus->y, m, stick_g);
++#endif
+ #if DNBOX_DIAG_D9_STEADY_SYNTH
+     if (m > 0 && !t->pitch.left && t->env[0].left > m && !t->env[1].left &&
+-        !t->env[2].left && !t->noise_env.left && p->shape.type == 0)
++        !t->env[2].left &&
++#if DNBOX_DIAG_D9_TOM_TRIPLE
++        !has_stick &&
++#else
++        !t->noise_env.left &&
++#endif
++        p->shape.type == 0)
+         d9_tom_steady(t, &p->shape, bus->y, m);
+     else
++#endif
++#if DNBOX_DIAG_D9_TOM_TRIPLE
++    if (m >= 16 && t->pitch.left > m &&
++        p->shape.type == 0 && t->env[0].left > m &&
++        t->env[1].left > m && t->env[2].left > m)
++        d9_tom_sweep_three(t, &p->shape, bus->y, m, has_stick);
++    else
+ #endif
+     for (int i = 0; i < m; ++i) {
+         const float f = d9_env_tick(&t->pitch);
+@@ -1010,9 +1096,13 @@ static void d9_render_tom(d9_tom_t *t, const d9_bt_t *p, const float *nz, const
+             o = D9_ACCUMULATE(o, d9_diode20_phase(t->ph[2]), d9_env_tick(&t->env[2]));
+         }
+         o *= 0.55f;
++#if DNBOX_DIAG_D9_TOM_TRIPLE
++        const float stick = has_stick ? bus->y[i] : 0.0f;
++#else
+         float stick = 0.0f;
+         if (t->noise_env.left)
+             stick = d9_biquad_tick(&t->noise_bp, nz[i]) * d9_env_tick(&t->noise_env) * stick_g;
++#endif
+         float y = d9_shape_v(&p->shape, o + stick, t->crush_st);
+         y = d9_biquad_tick(&t->dc_block, y);
+         bus->y[i] = y * t->out_gain;
+@@ -1253,7 +1343,7 @@ static void d9_render(drum909_t *d, float *dry, float *rev, float *dly, int n, u
+ void drum909_render(drum909_t *d, float *dry, float *rev, float *dly, int n)
+ {
+     d9_dry_r = 0;
+-    d9_render(d, dry, rev, dly, n, 0x7FFu);
++    FM1_RENDER_ENTRY(d9_render)(d, dry, rev, dly, n, 0x7FFu);
+ }
+ 
+ void drum909_render_st_masked(drum909_t *d, float *dry_l, float *dry_r, float *rev, float *dly,
+@@ -1266,7 +1356,7 @@ void drum909_render_st_masked(drum909_t *d, float *dry_l, float *dry_r, float *r
+         d->pan_dl[v] = x0x_glide_block(&d->pan_lc[v], d->pan_l[v], n > 256 ? 256 : n);
+         d->pan_dr[v] = x0x_glide_block(&d->pan_rc[v], d->pan_r[v], n > 256 ? 256 : n);
+     }
+-    d9_render(d, dry_l, rev, dly, n, audible_tracks);
++    FM1_RENDER_ENTRY(d9_render)(d, dry_l, rev, dly, n, audible_tracks);
+     d9_dry_r = 0;
+ }
+ 
+diff --git a/firmware/src/dsp/s1c/s1c.c b/firmware/src/dsp/s1c/s1c.c
+index 2d2cc8a9..8dca16a4 100644
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -762,7 +762,7 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
+     if (s->prepared_voice.active) {
+ #if DNBOX_DIAG_LOWCUT_KERNEL
+         if (s->prepared_voice.active != 2 || v->kc <= 1 || v->fold_stage != v->stage || v->folded_pole <= 0.0f)
+-            return voice_run_prepared_edge(s, v);
++            return FM1_RENDER_ENTRY(voice_run_prepared_edge)(s, v);
+ #endif
+ #ifdef __PI32V2__
+         extern uintptr_t s1_hot_delta;
+@@ -2366,7 +2366,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+ #endif
+ #if !S1C_NO_RVCOMP
+ #if DNBOX_DIAG_COMP_STEREO && S1C_FAST && !DNBOX_S1_ROOM_MONO_INPUT
+-        s1u_comp_st(s->cmp[1], &hl, &hr, &cr, cu);
++        FM1_RENDER_ENTRY(s1u_comp_st)(s->cmp[1], &hl, &hr, &cr, cu);
+         hl *= P(CRG); hr *= P(CRG);
+ #else
+         hl = comp(s->cmp[1][0], hl, &cr) * P(CRG);
+@@ -2410,7 +2410,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+ #endif
+ #if !S1C_NO_RVCOMP
+ #if DNBOX_DIAG_COMP_STEREO && S1C_FAST
+-        s1u_comp_st(s->cmp[2], &wl, &wr, &cw, cu);
++        FM1_RENDER_ENTRY(s1u_comp_st)(s->cmp[2], &wl, &wr, &cw, cu);
+         wl *= P(CWG); wr *= P(CWG);
+ #else
+         wl = comp(s->cmp[2][0], wl, &cw) * P(CWG); wr = comp(s->cmp[2][1], wr, &cw) * P(CWG);
+@@ -2426,7 +2426,7 @@ void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+         L *= 2.0f * P(MVOL); R *= 2.0f * P(MVOL);
+ #endif
+ #if DNBOX_DIAG_COMP_STEREO && S1C_FAST
+-        s1u_comp_st(s->cmp[0], &L, &R, &cm, cu);
++        FM1_RENDER_ENTRY(s1u_comp_st)(s->cmp[0], &L, &R, &cm, cu);
+         L *= P(CMG); R *= P(CMG);
+ #else
+         L = comp(s->cmp[0][0], L, &cm) * P(CMG); R = comp(s->cmp[0][1], R, &cm) * P(CMG);

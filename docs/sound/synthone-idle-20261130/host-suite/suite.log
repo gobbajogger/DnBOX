@@ -1,0 +1,1165 @@
+  ok   composed-features
+  ok   juno6-runtime
+  ok   superj6-controls
+  ok   synthone-init-audio
+  ok   juno6-slot
+  ok   legacy-slot2-map
+  ok   juno6-dsp
+  ok   juno6-factory
+  ok   superj6-factory-load
+  ok   usb-retry
+  ok   drum909-tanh-pair
+  ok   composed-smc-panic
+  ok   composed-panic-cutover
+  FAIL panic-clear (see build/host/panic-clear.log)
+       ==4085==LeakSanitizer has encountered a fatal error.
+       ==4085==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+       ==4085==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+  ok   composed-ui-identity
+  ok   synthone-slot
+  ok   s1c-slot
+  ok   s1c-programs
+  ok   s1c-delay-wrap
+  ok   s1c-delay-live
+  ok   s1c-silent-advance
+  ok   s1c-idle-matrix
+  ok   s1c-idle-engine
+  ok   s1c-fx-controls
+  ok   synth-arp-hooks
+  ok   synthone-envelope-dnbx
+  ok   juno-slot-integration
+  ok   poly-chord-integration
+  FAIL project-rates-companion (see build/host/project-rates-companion.log)
+         }
+       
+       test at web/test_projects.mjs:792:1
+       ✖ format 2 rejects historical layouts and offline editing (8.889854ms)
+         AssertionError [ERR_ASSERTION]: Missing expected exception.
+             at TestContext.<anonymous> (file://<candidate>/web/test_projects.mjs:797:12)
+             at async Test.run (node:internal/test_runner/test:1409:7)
+             at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+           generatedMessage: false,
+           code: 'ERR_ASSERTION',
+           actual: undefined,
+           expected: /incompatible/,
+           operator: 'throws',
+           diff: 'simple'
+         }
+  FAIL composed-midi-epoch (see build/host/composed-midi-epoch.log)
+           "run_exit": 1
+         },
+         {
+           "target": "loader",
+           "mode": "strict",
+           "compile_exit": 0,
+           "run_exit": 0
+         },
+         {
+           "target": "loader",
+           "mode": "asan-ubsan",
+           "compile_exit": 0,
+           "run_exit": 1
+         }
+       ]
+  ok   break-retrigger-lut
+  ok   break-retrigger-law
+  ok   dsp-host-linkage
+  ok   fastmath
+  ok   fastmath-ubsan
+  ok   home-tie-semantics
+  ok   sequencer
+  ok   seq-chain-atomic
+  ok   chain-longest-playing
+  ok   bass-prob-midi
+  ok   bass-303-adapt
+  ok   seq-tb3po-bars
+  ok   seq-random-swing
+  ok   seq-random-clock-handoff
+  ok   seq-eighth-quarter
+  ok   held-chords
+  ok   held-chord-integration
+  ok   queued-mutes
+  ok   break-rate
+  ok   seq-long-notes
+  ok   seq-pingpong-resize
+  ok   clk-lock
+  ok   seq-random-tie-preview
+  ok   encoder
+  ok   bass-midi-pending-native
+  ok   usb-product-names
+  ok   nightly-version
+  ok   nightly-package
+  ok   uac
+  ok   uac-out
+  ok   uac-out-irq
+  ok   usb-audio-descriptors
+  ok   trs
+  ok   undo
+  ok   undo-capacity
+  ok   lz
+  ok   motion
+  ok   motion-pattern-handoff
+  ok   host-build
+  FAIL original-release-integration (see build/host/original-release-integration.log)
+  FAIL chicago-fx2-inserts (see build/host/chicago-fx2-inserts.log)
+       GT REV     type 16 late-energy 1.55e+08 tail-energy 148 first-echo 182
+       BPM DELAY 1/8 beat: 2756.3 samples @120, 1378.1 @240
+       BPM DELAY first echo @240: 1378
+       chicago_fx2_inserts: ok
+       ENSEM      type  3 late-energy 8.76e+08 tail-energy 0 first-echo 310
+       SH DLY     type 12 late-energy 2.01e+10 tail-energy 4e+09 first-echo 794
+       BPM DL     type 13 late-energy 1.61e+10 tail-energy 2.19e+10 first-echo 2067
+       HALL       type 15 late-energy 6.26e+09 tail-energy 7.98e+08 first-echo 379
+       GT REV     type 16 late-energy 1.55e+08 tail-energy 148 first-echo 182
+       BPM DELAY 1/8 beat: 2756.3 samples @120, 1378.1 @240
+       BPM DELAY first echo @240: 1378
+       chicago_fx2_inserts: ok
+       ==7519==LeakSanitizer has encountered a fatal error.
+       ==7519==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+       ==7519==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+  FAIL original-sound-cell (see build/host/original-sound-cell.log)
+       ==6200==LeakSanitizer has encountered a fatal error.
+       ==6200==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+       ==6200==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+  FAIL original-release-ui (see build/host/original-release-ui.log)
+  FAIL original-build (see build/host/original-build.log)
+           self.assertEqual("-DX0X_CHICAGO_COMPACT_HEADERS=1" in command, expected)
+       AssertionError: False != True
+       
+       ======================================================================
+       FAIL: test_reference_arithmetic_flags_and_existing_board_flags (__main__.OriginalBuildCompositionTests.test_reference_arithmetic_flags_and_existing_board_flags)
+       ----------------------------------------------------------------------
+       Traceback (most recent call last):
+         File "<candidate>/tests/host/test_original_build_composition.py", line 238, in test_reference_arithmetic_flags_and_existing_board_flags
+           self.assertIn("-O2" if optimized else "-Os", command)
+       AssertionError: '-Os' not found in ('cc', '-Oz', '-ffunction-sections', '-fdata-sections', '-fno-builtin', '-Wall', '-Wno-unused-function', '-mcpu=r3', '-mfprev1', '-ffp-contract=off', '-DBOARD_SMK37=1', '-DSMK_MODEL=1', '-DX0X_WOBBLE=0', '-DX0X_DEV_WOBBLE=1', '-DX0X_ORIGINAL_SYNTH=1', '-Iexperiments/original_synth', '-Iexperiments/wobble', '-DX0X_SYNTHONE_PATCH=0', '-DX0X_GFINAL_CHANCE_PROBE=1', '-fno-fast-math', '-ffp-contract=off', '-DNDEBUG', '-DORIGINAL_USE_SOFT_FMA', '-DMIAMI_FX_NO_HOST_FENV', '-DX0X_FAST_FMA', '-c', PosixPath('experiments/original_synth/chicago_allocator.c'), '-o', PosixPath('<candidate>/build/original/chicago_allocator.o'))
+       
+       ----------------------------------------------------------------------
+       Ran 20 tests in 0.307s
+       
+       FAILED (failures=3)
+  ok   engine-memory-report
+  ok   flashmap-fdata
+  ok   load-guard-diagnostic
+  FAIL state-trace-diagnostic (see build/host/state-trace-diagnostic.log)
+       E
+       ======================================================================
+       ERROR: test_window_default_and_decoder (__main__.InputTraceTests.test_window_default_and_decoder)
+       ----------------------------------------------------------------------
+       Traceback (most recent call last):
+         File "<candidate>/tests/host/test_state_trace_diagnostic.py", line 38, in test_window_default_and_decoder
+           subprocess.run(['cc','-O2','-Wno-attributes','-DX0X_DIAG_STATE_TRACE='+flag,str(f),'-o',d+'/t'],check=True)
+         File "<python-runtime>/lib/python3.12/subprocess.py", line 571, in run
+           raise CalledProcessError(retcode, process.args,
+       subprocess.CalledProcessError: Command '['cc', '-O2', '-Wno-attributes', '-DX0X_DIAG_STATE_TRACE=0', '<candidate>/build/host/iso/state-trace-diagnostic/tmp/tmp_0qzkgim/t.c', '-o', '<candidate>/build/host/iso/state-trace-diagnostic/tmp/tmp_0qzkgim/t']' returned non-zero exit status 1.
+       
+       ----------------------------------------------------------------------
+       Ran 3 tests in 0.181s
+       
+       FAILED (errors=1)
+  ok   play-question
+  ok   play-question-ui
+  ok   engine-public-header
+  FAIL sound-reset (see build/host/sound-reset.log)
+       sound-reset: ok
+       ==7016==LeakSanitizer has encountered a fatal error.
+       ==7016==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+       ==7016==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+  ok   held-step-release
+  ok   lz-max-match
+  ok   panic-chord
+  FAIL panic-notes (see build/host/panic-notes.log)
+       panic notes: 142 checks, 0 failures
+       ==7748==LeakSanitizer has encountered a fatal error.
+       ==7748==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+       ==7748==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+  FAIL drum-fill (see build/host/drum-fill.log)
+       drum fill: 100 checks
+       ==7847==LeakSanitizer has encountered a fatal error.
+       ==7847==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+       ==7847==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+  FAIL cq-reclaim (see build/host/cq-reclaim.log)
+       ==10458==LeakSanitizer has encountered a fatal error.
+       ==10458==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+       ==10458==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+  ok   cq-shift-preempt
+  ok   panic-order
+  ok   panic-mutants
+  ok   panic-mutants-runner
+  ok   live-key-epoch
+  ok   midi-epoch-step
+  ok   roadmap-generation
+  ok   roadmap-current
+  FAIL optimization-equivalence (see build/host/optimization-equivalence.log)
+         ok zeros                         30000 ->    695
+         ok random (incompressible)       30000 ->  30235
+         ok random, near the limit        60000 ->  60474
+         ok small alphabet 1..399           399 ->    336
+         ok structured                    30000 ->   1265
+       lz: all ok
+       lz maximum-match differential: 20300 cases ok
+       CHECK cc -std=c11 -O2 -ffp-contract=off -fno-fast-math -Wall -Wextra -Werror -Wno-unused-function -ffunction-sections -fdata-sections -DX0X_HOST -Ifirmware/src -Ifirmware/src/app -Ifirmware/src/dsp -Ibuild/gen tests/host/undo_word_scan_test.c -Wl,--gc-sections -lm -o build/optimization-equivalence/undo-word-scan
+       CHECK build/optimization-equivalence/undo-word-scan
+       GREEN undo-word-scan: bit-identical undo entries (2107 cases)
+       CHECK sh tests/host/breaks_silent_skip_test.sh
+       breaks_silent_skip: ok
+       ==8767==LeakSanitizer has encountered a fatal error.
+       ==8767==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+       ==8767==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+  ok   sdk-pin
+  ok   native-nightly-probe
+  ok   freeplay-rate-pads
+  ok   freeplay-live-keys
+  ok   synth-bus-mute
+  FAIL storage-warning (see build/host/storage-warning.log)
+       <candidate>/firmware/src/app/smc_mixer.c:2460:13: note: ‘pending’ declared here
+        2460 |     uint8_t pending;              /* single BANK action waits for its physical release */
+             |             ^~~~~~~
+       tests/host/../../host/../firmware/src/app/ui.c: In function ‘unit_value’:
+       tests/host/../../host/../firmware/src/app/ui.c:1479:25: warning: this statement may fall through [-Wimplicit-fallthrough=]
+        1479 |     case X0X_U_RATIO: x = 12.0f * fm_log2f(x); /* fall through: semitones */
+             |                       ~~^~~~~~~~~~~~~~~~~~~~~
+       tests/host/../../host/../firmware/src/app/ui.c:1480:5: note: here
+        1480 |     case X0X_U_ST: put_d1(num, x, 1); put_s(unit, "st"); return;
+             |     ^~~~
+       tests/host/../../host/../firmware/src/app/ui.c: At top level:
+       tests/host/../../host/../firmware/src/app/ui.c:4266:38: warning: ‘smk_mute_known’ defined but not used [-Wunused-variable]
+        4266 | static uint8_t smk_mute_intended[4], smk_mute_known, smk_mute_active, smk_mute_edit, smk_mute_bank;
+             |                                      ^~~~~~~~~~~~~~
+       FAIL tests/host/storage_warning_test.c:23: ui_project_reset()==0
+  ok   freeplay-latency
+  ok   lcd-bounded-tiles
+  ok   pads-in-settings
+  ok   boot-screen
+  FAIL ui-theme (see build/host/ui-theme.log)
+  ok   project-protocol
+  ok   project-save-preflight
+  ok   editor-ota-dispatch
+  ok   editor-read-area
+  ok   sample-header-alignment
+  ok   editor-diagnostic-count
+  ok   storage-scratch
+  ok   project-stage
+  ok   ui-clip-channel1
+  FAIL pattern-preset-notelock (see build/host/pattern-preset-notelock.log)
+       ==12946==LeakSanitizer has encountered a fatal error.
+       ==12946==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+       ==12946==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+  FAIL project-runtime (see build/host/project-runtime.log)
+        1110 |             seq.ch[part] = (uint8_t)(chn ? chn - 1 : SEQ_CH_OFF);
+             |                                            ^~~~~~~
+       tests/host/../../host/../firmware/src/app/ui.c: In function ‘unit_value’:
+       tests/host/../../host/../firmware/src/app/ui.c:1479:25: warning: this statement may fall through [-Wimplicit-fallthrough=]
+        1479 |     case X0X_U_RATIO: x = 12.0f * fm_log2f(x); /* fall through: semitones */
+             |                       ~~^~~~~~~~~~~~~~~~~~~~~
+       tests/host/../../host/../firmware/src/app/ui.c:1480:5: note: here
+        1480 |     case X0X_U_ST: put_d1(num, x, 1); put_s(unit, "st"); return;
+             |     ^~~~
+       tests/host/../../host/../firmware/src/app/ui.c: At top level:
+       tests/host/../../host/../firmware/src/app/ui.c:4266:38: warning: ‘smk_mute_known’ defined but not used [-Wunused-variable]
+        4266 | static uint8_t smk_mute_intended[4], smk_mute_known, smk_mute_active, smk_mute_edit, smk_mute_bank;
+             |                                      ^~~~~~~~~~~~~~
+       project_runtime: tests/host/project_runtime_test.c:102: reset_during_play: Assertion `ui_project_reset() == 0' failed.
+       Aborted
+  ok   save-note-quiet
+  ok   font-pack
+  ok   font-cap-metrics
+  ok   smc-protocol
+  ok   smc-fader
+  ok   smc-buttons
+  ok   smc-select-mode
+  ok   smc-fx
+  ok   smc-mixer-edges
+  ok   smc-action-source
+  ok   smc-fx-caption
+  ok   smc-fx-page-port
+  ok   smc-fx-two-page-strip
+  ok   smc-fx-echo-page
+  ok   smc-fx-peer-view
+  ok   smc-fx-preset-preserve
+  ok   smc-queue
+  ok   smc-solo-overflow
+  ok   engine-cq-rec-overflow
+  ok   engine-cq-isr-preemption
+  ok   engine-cq-boff-overflow
+  ok   engine-cq-brk-overflow
+  ok   engine-cq-bon-overflow
+  ok   engine-cq-drum-overflow
+  FAIL engine-808-scratch-alias (see build/host/engine-808-scratch-alias.log)
+       .....
+       ----------------------------------------------------------------------
+       Ran 5 tests in 0.490s
+       
+       OK
+       .......
+       ----------------------------------------------------------------------
+       Ran 7 tests in 0.135s
+       
+       OK
+       fatal: invalid object name 'refs/tags/archive/build/0.0.22'.
+  ok   midi-mq-noteoff-overflow
+  ok   midi-mq-rt-overflow
+  ok   midi-overflow-order
+  ok   midi-out-mq-noteoff-overflow
+  ok   ble-out-noteoff-overflow
+  ok   ble-out-rt-overflow
+  ok   usb-sxq-sticky-apc
+  ok   usb-live-update
+  ok   live-a-mix-report
+  ok   smc-host-data7
+  ok   smc-host-overflow-data7
+  ok   smc-sender-isolation
+  ok   ble-ctl-fail-return
+  ok   smc-ble-payload
+  ok   smc-link
+  ok   smc-reconnect-epoch
+  FAIL smc-boot-saved-roles (see build/host/smc-boot-saved-roles.log)
+       Traceback (most recent call last):
+         File "<candidate>/tests/host/test_smc_boot_saved_roles.py", line 38, in <module>
+           end = section.index('    rc = load_sound(&pr->sound);', start)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+       ValueError: substring not found
+  ok   ble-central-first-notification
+  ok   ble-active-peer-contract
+  ok   ble-smc-outbound-slots
+  ok   ble-one-peer-command
+  ok   ble-single-peer-status
+  ok   ble-dual-peer
+  ok   ble-command-credit
+  ok   ble-controller-heap
+  FAIL ble-midi-receive (see build/host/ble-midi-receive.log)
+       ==12208==LeakSanitizer has encountered a fatal error.
+       ==12208==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+       ==12208==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+  FAIL ble-capture-replay (see build/host/ble-capture-replay.log)
+       Traceback (most recent call last):
+         File "<candidate>/tests/host/ble_capture_replay_test.py", line 108, in <module>
+           check('synthetic payloads / simulated HCI', packets, supported, oversized)
+         File "<candidate>/tests/host/ble_capture_replay_test.py", line 100, in check
+           run = subprocess.run([str(binary)], input=frames(payloads, fragmented), capture_output=True, check=True)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         File "<python-runtime>/lib/python3.12/subprocess.py", line 571, in run
+           raise CalledProcessError(retcode, process.args,
+       subprocess.CalledProcessError: Command '['<candidate>/build/host/iso/ble-capture-replay/tmp/tmpifc_fxco/replay']' returned non-zero exit status 1.
+  ok   ble-acl-start-flags
+  ok   ble-hci-completed
+  ok   ble-acl-zero-credit
+  ok   ble-zero-conn
+  ok   ble-link-epoch-reset
+  ok   ble-disconnect-status
+  ok   smc-reachability
+  ok   smc-pickup-acceptance
+  ok   smc-lock
+  ok   smc-lock-beat
+  ok   smc-multi-peer
+  ok   ui-peer-names
+  ok   ble-peer-name-bounds
+  ok   irq-state
+  ok   outer-pack
+  ok   usb-sysex-parser
+  ok   midi-ring-displace
+  ok   midi-ingress-busy
+  ok   midi-mq-pb-overflow
+  ok   midi-out-mq-pb-overflow
+  ok   ble-out-pb-overflow
+  FAIL ble-device-setting-flow (see build/host/ble-device-setting-flow.log)
+       Traceback (most recent call last):
+         File "<candidate>/tests/host/ble_device_setting_flow_test.py", line 25, in <module>
+           functions='\n'.join(fn(project,n) for n in names)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+       TypeError: sequence item 1: expected str instance, NoneType found
+  FAIL ble-toggle-persistence-gate (see build/host/ble-toggle-persistence-gate.log)
+       ==13273==LeakSanitizer has encountered a fatal error.
+       ==13273==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+       ==13273==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+       Traceback (most recent call last):
+         File "<candidate>/tests/host/ble_toggle_persistence_gate_test.py", line 66, in <module>
+           subprocess.run([str(exe)],check=True)
+         File "<python-runtime>/lib/python3.12/subprocess.py", line 571, in run
+           raise CalledProcessError(retcode, process.args,
+       subprocess.CalledProcessError: Command '['<candidate>/build/host/iso/ble-toggle-persistence-gate/tmp/ble-save-1i72cqqn/test']' returned non-zero exit status 1.
+  ok   smc-pause-loss
+  ok   smk-wheel-mode
+  ok   miami-table-interpolation
+  ok   miami-coef-cache
+  FAIL drum909-tune-pitch (see build/host/drum909-tune-pitch.log)
+       fatal: path 'firmware/src/dsp/drum909.c' exists on disk, but not in '76040daa5b52d686a8b7b544296ba5d79610a95d'
+  ok   legacy-303-project
+  ok   corner-coverage
+  FAIL part-order (see build/host/part-order.log)
+       <command-line>: note: this is the location of the previous definition
+       <command-line>: warning: "X0X_DEV_WOBBLE" redefined
+       <command-line>: note: this is the location of the previous definition
+       <command-line>: warning: "X0X_WOBBLE" redefined
+       <command-line>: note: this is the location of the previous definition
+       <command-line>: warning: "X0X_DEV_WOBBLE" redefined
+       <command-line>: note: this is the location of the previous definition
+       <command-line>: warning: "X0X_WOBBLE" redefined
+       <command-line>: note: this is the location of the previous definition
+       <command-line>: warning: "X0X_DEV_WOBBLE" redefined
+       <command-line>: note: this is the location of the previous definition
+       <command-line>: warning: "X0X_WOBBLE" redefined
+       <command-line>: note: this is the location of the previous definition
+       <command-line>: warning: "X0X_DEV_WOBBLE" redefined
+       <command-line>: note: this is the location of the previous definition
+  ok   synthone-short-label
+  FAIL synthone-pack (see build/host/synthone-pack.log)
+       s1pack: programs=694 banks=12 words=99936 nonfinite=0 bytes=61208 mismatches=0
+       PASS
+       s1pack sizes {"header": 32, "bank_table": 208, "index_tables": 348, "name_code_tables": 111, "column_codes": 581, "column_dictionaries": 4925, "global_values": 12794, "program_records": 42203, "total": 61208, "global_entries": 6151, "column_entries": 4029}
+       s1pack: bytes=61208 budget=61440 sectors=15 static_ram=0
+       FAIL
+  ok   superj6-presets
+  ok   smc-ui
+  ok   drum-page-contract
+  ok   ui-adsr-engine-graph
+  ok   ui-drum-amp-graph
+  ok   ui-drum-single-lane
+  ok   ui-drum-kit-section
+  ok   smc-ui-popup
+  ok   ui-overlay-battery
+  ok   ui-toast-battery
+  ok   ui-midi-next-cancel
+  FAIL ui-selected-adsr-readout (see build/host/ui-selected-adsr-readout.log)
+       tests/host/../../host/../firmware/src/app/ui.c: At top level:
+       tests/host/../../host/../firmware/src/app/ui.c:4266:38: warning: ‘smk_mute_known’ defined but not used [-Wunused-variable]
+        4266 | static uint8_t smk_mute_intended[4], smk_mute_known, smk_mute_active, smk_mute_edit, smk_mute_bank;
+             |                                      ^~~~~~~~~~~~~~
+       FAIL s1-filter-dark-0 RGB565: 13fa38ce != b6858f71
+       FAIL s1-amp-dark-0 RGB565: 764c5100 != 2f0693e3
+       FAIL s1-filter-dark-1 RGB565: 13fa38ce != dc671ad9
+       FAIL s1-amp-dark-1 RGB565: 764c5100 != bef38583
+       FAIL s1-dark-inactive RGB565: 713d3084 != 673b8165
+       FAIL s1-filter-light-0 RGB565: 6cb55672 != 7979c14b
+       FAIL s1-amp-light-0 RGB565: aec1e07f != bcf0d0d2
+       FAIL s1-filter-light-1 RGB565: 6cb55672 != cc0ce4b1
+       FAIL s1-amp-light-1 RGB565: aec1e07f != 11bd3d60
+       FAIL s1-light-inactive RGB565: c9929a16 != ed24a140
+       Selected ADSR RGB565: 12 active value bands, 4 inactive frames, 10 mismatches
+  ok   ui-terse-action-copy
+  ok   ui-terse-action-copy-sel
+  FAIL ui-envelope-graph (see build/host/ui-envelope-graph.log)
+             |             ^~~~~~~
+       tests/host/../../host/../firmware/src/app/ui.c: In function ‘unit_value’:
+       tests/host/../../host/../firmware/src/app/ui.c:1479:25: warning: this statement may fall through [-Wimplicit-fallthrough=]
+        1479 |     case X0X_U_RATIO: x = 12.0f * fm_log2f(x); /* fall through: semitones */
+             |                       ~~^~~~~~~~~~~~~~~~~~~~~
+       tests/host/../../host/../firmware/src/app/ui.c:1480:5: note: here
+        1480 |     case X0X_U_ST: put_d1(num, x, 1); put_s(unit, "st"); return;
+             |     ^~~~
+       tests/host/../../host/../firmware/src/app/ui.c: At top level:
+       tests/host/../../host/../firmware/src/app/ui.c:4266:38: warning: ‘smk_mute_known’ defined but not used [-Wunused-variable]
+        4266 | static uint8_t smk_mute_intended[4], smk_mute_known, smk_mute_active, smk_mute_edit, smk_mute_bank;
+             |                                      ^~~~~~~~~~~~~~
+       FAIL G1 synthone page 2 (FILTER ADSR): envelope row without the graph
+       FAIL G1 synthone page 3 (AMP ADSR): envelope row without the graph
+       Envelope graph: 6 envelope rows, 4 drawn as the graph, 2 failures
+  ok   ui-shared-parameter-panel
+  ok   ui-held-target-visibility
+  ok   ui-overlay-battery-registration
+  ok   smc-remainder
+  ok   smc-popup-engine
+  ok   smc-audit-core
+  ok   smc-audit-contract
+  ok   smc-mode-page
+  ok   smc-mixer-page
+  ok   ui-shared-glyph
+  ok   ui-drum-mix-material
+  ok   ui-waveform-truth
+  ok   ui-page-wrap
+  ok   chicago-adsr-graph
+  ok   ui-settings-sections
+  ok   ui-list-feedback
+  ok   ui-reverb-return
+  ok   ui-text-units
+  ok   ui-arp-seq
+  ok   ui-arp-engine
+  ok   smc-ui-bounds
+  ok   smc-mapping
+  ok   smc-drum-mutes
+  ok   smc-drum-rs
+  ok   smc-performance-abort
+  ok   smc-filter
+  ok   smc-feedback
+  ok   smc-record-feedback
+  ok   smc-part-select
+  ok   smc-clip-visibility
+  ok   drum-pan
+  ok   stereo
+  ok   master
+  ok   drum-kit-identity
+  ok   drum909-adpcm
+  not-run drum909 (../schwung-9W9/src/dsp/er99_engine.c)
+  not-run drum808 (../schwung-8W8/src/dsp/sc808_engine.cpp)
+  ok   breaks
+  ok   break-suite-registration
+  ok   adaptive-break-dsp
+  FAIL adaptive-break-controls (see build/host/adaptive-break-controls.log)
+       tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+        4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+             |                     ^~~~~~~~~
+       tests/host/adaptive_break_controls_test.c:157:5: error: too few arguments to function ‘key_event’
+         157 |     key_event(black(0),0);audio();project_busy=1;
+             |     ^~~~~~~~~
+       tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+        4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+             |                     ^~~~~~~~~
+       Traceback (most recent call last):
+         File "<candidate>/tests/host/run_break_features.py", line 39, in <module>
+           subprocess.run(flags + ['tests/host/adaptive_break_' + fixture + '_test.c', *units,
+         File "<python-runtime>/lib/python3.12/subprocess.py", line 571, in run
+           raise CalledProcessError(retcode, process.args,
+       subprocess.CalledProcessError: Command '['cc', '-std=c99', '-O2', '-ffp-contract=off', '-fno-fast-math', '-DX0X_HOST', '-DBOARD_SMK37=1', '-DX0X_ORIGINAL_SYNTH=1', '-DX0X_WOBBLE=0', '-DX0X_DEV_WOBBLE=0', '-D_POSIX_C_SOURCE=200809L', '-D_DARWIN_C_SOURCE', '-DORIGINAL_USE_SOFT_FMA', '-DMIAMI_FX_NO_HOST_FENV', '-Wno-unused-function', '-Ifirmware/src', '-Ifirmware/src/dsp', '-Ibuild/gen', '-Ibuild/host', '-Iexperiments/original_synth', '-Iexperiments/wobble', '-ffunction-sections', '-fdata-sections', 'tests/host/adaptive_break_controls_test.c', 'firmware/src/dsp/drum909.c', 'firmware/src/dsp/drum808.c', 'firmware/src/dsp/breaks.c', 'firmware/src/dsp/fxbus.c', 'firmware/src/dsp/master.c', 'firmware/src/dsp/x0x_param.c', 'firmware/src/seq/sequencer.c', 'firmware/src/seq/tb3po.c', 'firmware/src/seq/pattern.c', 'firmware/src/seq/motion.c', 'firmware/src/app/engine.c', 'firmware/src/app/factory_banks.c', 'experiments/original_synth/chicago_allocator.c', 'experiments/original_synth/chicago_arp_control.c', 'experiments/original_synth/chicago_control_owner.c', 'experiments/original_synth/chicago_drive.c', 'experiments/original_synth/chicago_dynamics.c', 'experiments/original_synth/chicago_engine_output.c', 'experiments/original_synth/chicago_full_mg.c', 'experiments/original_synth/chicago_fx2_compact.c', 'experiments/original_synth/chicago_fx2_wrapper.c', 'experiments/original_synth/chicago_global_mg.c', 'experiments/original_synth/chicago_global_stage.c', 'experiments/original_synth/chicago_key_admission.c', 'experiments/original_synth/chicago_modulation.c', 'experiments/original_synth/chicago_mp4.c', 'experiments/original_synth/chicago_note_context.c', 'experiments/original_synth/chicago_output.c', 'experiments/original_synth/chicago_packed.c', 'experiments/original_synth/chicago_program.c', 'experiments/original_synth/chicago_program_output.c', 'experiments/original_synth/chicago_scheduler.c', 'experiments/original_synth/chicago_selector.c', 'experiments/original_synth/chicago_smallfx.c', 'experiments/original_synth/chicago_tuning.c', 'experiments/original_synth/chicago_voice.c', 'experiments/original_synth/chicago_voice_owner.c', 'experiments/original_synth/chicago_voice_snapshot.c', 'experiments/original_synth/control_math.c', 'experiments/original_synth/engine_events.c', 'experiments/original_synth/fixed_fx.c', 'experiments/original_synth/fused_reference.c', 'experiments/original_synth/lossless_table.c', 'experiments/original_synth/master.c', 'experiments/original_synth/miami_control_owner.c', 'experiments/original_synth/miami_fx_chain.c', 'experiments/original_synth/miami_geometry.c', 'experiments/original_synth/miami_ms20.c', 'experiments/original_synth/miami_note_context.c', 'experiments/original_synth/miami_output.c', 'experiments/original_synth/miami_pitch.c', 'experiments/original_synth/miami_program.c', 'experiments/original_synth/miami_selected_voice.c', 'experiments/original_synth/miami_startup.c', 'experiments/original_synth/miami_voice_owner.c', 'experiments/original_synth/miami_voice_snapshot.c', 'experiments/original_synth/oscillator_motion.c', 'experiments/original_synth/program_envelope.c', 'experiments/original_synth/state_codec.c', 'experiments/original_synth/voice_gain.c', 'experiments/wobble/miami_decimator_adapter.c', 'experiments/wobble/miami_decimator_component.c', 'experiments/wobble/miami_fx_conversion.c', 'firmware/src/dsp/juno6.c', 'firmware/src/dsp/original_chicago_backend.c', 'firmware/src/dsp/original_miami_backend.c', 'firmware/src/app/original_runtime.c', 'firmware/src/app/s1_dry_part.c', 'firmware/src/dsp/s1_dry_voice.c', 'firmware/src/dsp/dnbx_s1_envelope.c', 'firmware/src/app/original_sound.c', '-Wl,--gc-sections', '-lm', '-o', '<candidate>/build/host/break_features_controls']' returned non-zero exit status 1.
+  ok   adaptive-break-storage
+  ok   adaptive-break-midi-pair
+  ok   break-performance
+  ok   break-preview-snapshot
+  ok   break-preview-ui
+  ok   break-preview-visibility
+  FAIL break-held-edit-journey (see build/host/break-held-edit-journey.log)
+             |  ^~~~~~~~~
+       tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+        4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+             |                     ^~~~~~~~~
+       tests/host/../../host/../firmware/src/app/ui.c: In function ‘unit_value’:
+       tests/host/../../host/../firmware/src/app/ui.c:1479:25: warning: this statement may fall through [-Wimplicit-fallthrough=]
+        1479 |     case X0X_U_RATIO: x = 12.0f * fm_log2f(x); /* fall through: semitones */
+             |                       ~~^~~~~~~~~~~~~~~~~~~~~
+       tests/host/../../host/../firmware/src/app/ui.c:1480:5: note: here
+        1480 |     case X0X_U_ST: put_d1(num, x, 1); put_s(unit, "st"); return;
+             |     ^~~~
+       tests/host/../../host/../firmware/src/app/ui.c: At top level:
+       tests/host/../../host/../firmware/src/app/ui.c:4266:38: warning: ‘smk_mute_known’ defined but not used [-Wunused-variable]
+        4266 | static uint8_t smk_mute_intended[4], smk_mute_known, smk_mute_active, smk_mute_edit, smk_mute_bank;
+             |                                      ^~~~~~~~~~~~~~
+  ok   break-family-layout
+  ok   break-context-label
+  ok   break-outline-snapshot
+  ok   ui-chance-framebuffer
+  ok   break-preview-decoder
+  ok   break-preview-integration
+  ok   break-hit-gain
+  ok   break-step-velocity-engine
+  FAIL engine-brk-mute (see build/host/engine-brk-mute.log)
+       Traceback (most recent call last):
+         File "<candidate>/tests/host/engine_brk_mute_test.py", line 114, in <module>
+           main()
+         File "<candidate>/tests/host/engine_brk_mute_test.py", line 86, in main
+           generated = declarations + "\n" + "\n".join(
+                                             ^^^^^^^^^^
+         File "<candidate>/tests/host/engine_brk_mute_test.py", line 87, in <genexpr>
+           function(source, masked, signature) for signature in signatures
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         File "<candidate>/tests/host/engine_brk_mute_test.py", line 22, in function
+           start = source.index(signature)
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+       ValueError: substring not found
+  ok   brk-loops-seamless
+  ok   brk-outline
+  ok   brk-outline-gate
+  ok   chicago-fx-bridge
+  ok   au-compare-align
+  ok   au-compare-battery
+  ok   install-gate-guard
+  ok   queue-guard
+  ok   install-guards
+  ok   install-head
+  ok   release-tree
+  ok   prepush-trim
+  ok   prepush-allow
+  ok   gate-configs
+  FAIL gate-trap (see build/host/gate-trap.log)
+       ok   wrapper: the child gets the sender (pid 30028, cwd sender1), exit 143, sender file removed
+       FAIL gate 2 did not reach the builds: validation inputs: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'
+       VOID f90eb38 setup: cannot identify validation inputs
+       FAIL gate 3 did not reach the builds: validation inputs: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'
+       VOID f90eb38 setup: cannot identify validation inputs
+       gate trap: 1 of 3 ok
+  ok   quickcheck-plan
+  ok   host-failure-summary
+  ok   ctl-compile
+  ok   host-setup
+  ok   gen-nonfont-tables
+  ok   stereo-alone-gen
+  ok   runner-admission
+  ok   update-names
+  ok   gate-reason
+  FAIL validation-inputs (see build/host/validation-inputs.log)
+         File "<candidate>/tools/validation_inputs.py", line 140, in package_files
+           files[rel] = file_hash(dist.locate_file(rel))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         File "<candidate>/tools/validation_inputs.py", line 37, in file_hash
+           with Path(path).open('rb') as stream:
+                ^^^^^^^^^^^^^^^^^^^^^
+         File "<python-runtime>/lib/python3.12/pathlib.py", line 1013, in open
+           return io.open(self, mode, buffering, encoding, errors, newline)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+       FileNotFoundError: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'
+       
+       ----------------------------------------------------------------------
+       Ran 14 tests in 7.286s
+       
+       FAILED (errors=4)
+  ok   stage-handoff
+  FAIL dev-validate (see build/host/dev-validate.log)
+       ----------------------------------------------------------------------
+       Traceback (most recent call last):
+         File "<candidate>/tests/host/test_dev_validate.py", line 186, in test_success_without_gate_and_queue_enforced
+           self.ready()
+         File "<candidate>/tests/host/test_dev_validate.py", line 113, in ready
+           self.assertEqual(r.returncode, 0, r.stdout+r.stderr)
+       AssertionError: 3 != 0 : HEAD is now at e7297a7 fixture
+       Preparing worktree (detached HEAD e7297a7)
+       REFUSED: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'
+       
+       
+       ----------------------------------------------------------------------
+       Ran 20 tests in 16.937s
+       
+       FAILED (failures=10)
+  FAIL dev-validate-composed (see build/host/dev-validate-composed.log)
+       FAIL: test_real_record_and_guard_preserve_queue_release_and_hash_guards (__main__.ComposedValidation.test_real_record_and_guard_preserve_queue_release_and_hash_guards)
+       ----------------------------------------------------------------------
+       Traceback (most recent call last):
+         File "<candidate>/tests/host/test_dev_validate_composed.py", line 81, in test_real_record_and_guard_preserve_queue_release_and_hash_guards
+           self.ready()
+         File "<candidate>/tests/host/test_dev_validate_composed.py", line 78, in ready
+           r=self.run_it();self.assertEqual(r.returncode,0,r.stdout+r.stderr)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+       AssertionError: 3 != 0 : REFUSED: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'
+       
+       
+       ----------------------------------------------------------------------
+       Ran 11 tests in 11.469s
+       
+       FAILED (failures=1)
+  ok   nightly-publish
+  ok   scheduler-capacity
+  ok   gen-cache
+  ok   smk-update-contract
+  ok   gen-order
+  ok   quickcheck-devbug
+  ok   status-lanes
+  ok   status-isolation
+  ok   loop-bars
+  ok   installer
+  ok   installer-f02-bind
+  ok   installer-f02-bind-web
+  ok   ota-request-guards-web
+  ok   installer-six-stage-web
+  ok   locked-settings
+  ok   xdata-region
+  ok   xdata-font-fallback
+  ok   xdata-package
+  ok   fittab-region
+  ok   fittab-package
+  ok   fdata-package
+  ok   smk-update-protection
+  ok   smk-vendor-update-gate
+  ok   smk-flash
+  ok   smk-storage
+  ok   smk-apc40-map
+  FAIL smk-apc40 (see build/host/smk-apc40.log)
+       PASS APC40 pad table (128 entries, owner-calibrated)
+       PASS Universal Device Inquiry response (Akai APC40 mkII identity)
+       PASS USB-MIDI SysEx framing (35-byte identity response)
+       PASS origin-normalized sparse maps and single-view pad rendering
+       PASS OCT-/OCT+ own Clip pitch, held keys keep their register, and idle grid arrows move the clamped local view (no Loopy moves)
+       PASS clip mode entry refreshes pad colors; page snapshots clear old-page cells; layout grows; pending clips blink
+       PASS host-owned clip LED state capture; last color drawn from the owner-calibrated table
+       PASS Loopy Play/Record feedback LEDs, clock-synced PLAY blink, momentary transport messages
+       PASS clip input isolation and APC40 initialization handshake
+       PASS clip grid on the LCD: main loop only, rate limited, current pad view framed
+       Traceback (most recent call last):
+         File "<candidate>/tests/smk_apc40_test.py", line 167, in <module>
+           assert "uint16_t c = smk_clip_lcd565(v);" in draw          # APC40_LCD565, idle shades half of the full shade (CLP-05)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+       AssertionError
+  ok   smk-clip-ble-clear
+  ok   smk-clip-keys
+  ok   smk-chord-recognize
+  ok   smk-clip-chord-display
+  ok   smk-ck-page-layout
+  ok   smk-arrows
+  ok   smk-arrows-owner
+  ok   apc40-tables
+  FAIL smk-clip-idle (see build/host/smk-clip-idle.log)
+         vel 23: Akai 001900 -> half of 21 (00FF00) = 008000 -> 0x0400 (was 0x00C0)
+         vel 27: Akai 001902 -> half of 25 (00FF19) = 00800D -> 0x0402 (was 0x00C0)
+         vel 31: Akai 001F12 -> half of 29 (00FF55) = 00802B -> 0x0405 (was 0x0102)
+         vel 35: Akai 001912 -> half of 33 (00FF99) = 00804D -> 0x0409 (was 0x00C2)
+         vel 39: Akai 001019 -> half of 37 (00A9FF) = 005580 -> 0x02B0 (was 0x0083)
+         vel 43: Akai 000819 -> half of 41 (0055FF) = 002B80 -> 0x0170 (was 0x0043)
+         vel 47: Akai 000019 -> half of 45 (0000FF) = 000080 -> 0x0010 (was 0x0003)
+         vel 51: Akai 0F0030 -> half of 49 (5400FF) = 2A0080 -> 0x2810 (was 0x1006)
+         vel 55: Akai 190019 -> half of 53 (FF00FF) = 800080 -> 0x8010 (was 0x1803)
+         vel 59: Akai 220013 -> half of 57 (FF0054) = 80002A -> 0x8005 (was 0x2002)
+       PASS idle shades 7-59: LCD == half of the group full shade, per channel []
+       PASS all other velocities (0-6, other shades, 60-127, 63) == APC40_LCD565[v], byte-exact
+       PASS 63 is not in an Akai shade group (groups are 4-59): no change
+       FAIL smk_clip_lcd_draw draws smk_clip_lcd565(v)
+       smk-clip-idle: 1 fail(s)
+  ok   smk-clip-idle-pad
+  ok   apc40-pad-owner
+  FAIL ui-source-extraction (see build/host/ui-source-extraction.log)
+       ERROR: test_all_three_missing_and_duplicate_definitions_rejected (__main__.Extract.test_all_three_missing_and_duplicate_definitions_rejected)
+       ----------------------------------------------------------------------
+       Traceback (most recent call last):
+         File "<candidate>/tests/test_ui_source_extract.py", line 24, in test_all_three_missing_and_duplicate_definitions_rejected
+           body=function(UI,signature)
+                ^^^^^^^^^^^^^^^^^^^^^^
+         File "<candidate>/tests/ui_source_extract.py", line 16, in function
+           if len(matches)!=1: raise ValueError('expected exactly one definition: '+signature)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+       ValueError: expected exactly one definition: static void key_event(int k, int down)
+       
+       ----------------------------------------------------------------------
+       Ran 4 tests in 0.303s
+       
+       FAILED (errors=2)
+  ok   pad-placement-doc
+  ok   apc40-lcd565-csv
+  ok   apc-palette
+  ok   installer-targets
+  ok   diag-size
+  ok   smk-inlog
+  ok   ble-central-diag
+  FAIL ble-role-switch (see build/host/ble-role-switch.log)
+       ==40929==LeakSanitizer has encountered a fatal error.
+       ==40929==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+       ==40929==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+       Traceback (most recent call last):
+         File "<candidate>/tests/host/ble_role_switch_test.py", line 26, in <module>
+           subprocess.run([str(binary)], check=True)
+         File "<python-runtime>/lib/python3.12/subprocess.py", line 571, in run
+           raise CalledProcessError(retcode, process.args,
+       subprocess.CalledProcessError: Command '['<candidate>/build/host/iso/ble-role-switch/tmp/ble-role-79mn5udr/role']' returned non-zero exit status 1.
+  ok   smk-inlog-profile
+  ok   inlog-tool
+  FAIL smk-pad-inputs (see build/host/smk-pad-inputs.log)
+       Traceback (most recent call last):
+         File "<candidate>/tests/smk_pad_inputs_test.py", line 86, in <module>
+           byte_writer = function(editor, 'ed_b').replace('{\n', '{\n    inject(ed_n, 0);\n', 1)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^
+         File "<candidate>/tests/smk_pad_inputs_test.py", line 28, in function
+           assert match, name
+                  ^^^^^
+       AssertionError: ed_b
+  ok   smk-clip-ble-notify
+  ok   smk-clip-dark
+  ok   smk-clip-usb-clear
+  ok   smk-clip-isolation
+  ok   smk-clip-knob
+  ok   smk-fader-pickup
+  ok   smk-clip-wait
+  ok   smk-apc40-violet
+  skip SMK-37 Pro package tests (needs build/smk37 app/loader and AC79_SDK; run ./build.sh --board smk37)
+  ok   ble-sysex-bounds
+  ok   ble
+  ok   ble-model-identity
+  ok   upload-images
+  ok   default-breaks
+  ok   upload-tools
+  ok   builtin-break-output
+  ok   break-pack
+  ok   break-pack-web
+  ok   breaks-web
+  ok   breaks-page
+  FAIL project-adoption-identities (see build/host/project-adoption-identities.log)
+         Error: Only the current project formats can be loaded. Legacy bass adoption is unavailable.
+             at async TestContext.<anonymous> (file://<candidate>/web/test_project_adoption_identities.mjs:20:5)
+             at async Test.run (node:internal/test_runner/test:1409:7)
+             at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+           generatedMessage: true,
+           code: 'ERR_ASSERTION',
+           actual: Error: Only the current project formats can be loaded. Legacy bass adoption is unavailable.
+               at fail (file://<candidate>/web/x0x_projects.js:14:59)
+               at ProjectDevice.adoptLegacyBass (file://<candidate>/web/x0x_projects.js:370:11)
+               at TestContext.<anonymous> (file://<candidate>/web/test_project_adoption_identities.mjs:20:33)
+               at async Test.run (node:internal/test_runner/test:1409:7)
+               at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3),
+           operator: 'rejects',
+           diff: 'simple'
+         }
+  ok   offline-sequencer
+  ok   compact-programs
+  ok   offline-browser-safety
+  FAIL offline-sequencer-browser (see build/host/offline-sequencer-browser.log)
+           await self._channel.send(
+         File "<python-runtime>/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 76, in send
+           return await self._connection.wrap_api_call(
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         File "<python-runtime>/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 632, in wrap_api_call
+           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+       playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at <playwright-cache>/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell
+       ╔════════════════════════════════════════════════════════════╗
+       ║ Looks like Playwright was just installed or updated.       ║
+       ║ Please run the following command to download new browsers: ║
+       ║                                                            ║
+       ║     playwright install                                     ║
+       ║                                                            ║
+       ║ <3 Playwright Team                                         ║
+       ╚════════════════════════════════════════════════════════════╝
+  ok   offline-touchosc-pack
+  ok   offline-touchosc-identity
+  FAIL offline-touchosc-lua (see build/host/offline-touchosc-lua.log)
+       tests/run_tests.sh: 157: lua5.1: not found
+  FAIL projects-web (see build/host/projects-web.log)
+         }
+       
+       test at web/test_projects.mjs:792:1
+       ✖ format 2 rejects historical layouts and offline editing (7.571179ms)
+         AssertionError [ERR_ASSERTION]: Missing expected exception.
+             at TestContext.<anonymous> (file://<candidate>/web/test_projects.mjs:797:12)
+             at async Test.run (node:internal/test_runner/test:1409:7)
+             at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+           generatedMessage: false,
+           code: 'ERR_ASSERTION',
+           actual: undefined,
+           expected: /incompatible/,
+           operator: 'throws',
+           diff: 'simple'
+         }
+  ok   installer-project-handoff
+  ok   projects-page
+  ok   site-generation-web
+  ok   install-slots-web
+  ok   installer-backup-selection
+  ok   slot-build-safe
+  ok   wav-import-integrity
+  ok   slot-backup
+  ok   slot-begin-cancel
+  ok   smp-begin-cancel
+  ok   sample-integrity-dispatch
+  ok   slot-backup-durable
+  ok   slot-archive-zone
+  ok   slot-verify-order
+  ok   slot-read-reply
+  ok   slot-ack-integrity
+  ok   slot-echo-7bit
+  ok   slot-migration-matching
+  ok   slot-break-menu-migration
+  ok   installer-slots
+  FAIL installer-restore-status (see build/host/installer-restore-status.log)
+       Traceback (most recent call last):
+         File "<candidate>/tests/fm1_install_restore_status_test.py", line 217, in test_update_loader_requires_explicit_preservation_decision
+           f.run()
+         File "<candidate>/tests/fm1_install_restore_status_test.py", line 139, in <lambda>
+           self.run = lambda ask=lambda prompt: True: fn(self.args, object(), self.out, ask)
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         File "<candidate>/tools/fm1_install.py", line 1089, in run
+           split = package_split_bank(image)
+                   ^^^^^^^^^^^^^^^^^^
+       NameError: name 'package_split_bank' is not defined
+       
+       ----------------------------------------------------------------------
+       Ran 15 tests in 0.232s
+       
+       FAILED (errors=15)
+  ok   installer-ota-finish-ack
+  ok   installer-backup-snapshot
+  ok   installer-ctl
+  ok   ctl-read-framing
+  ok   ctl-publish-atomic
+  ok   rec-held-duration
+  ok   original-stale-release
+  FAIL rec-endpoint-lifecycle (see build/host/rec-endpoint-lifecycle.log)
+       FAIL line 368: context cancel releases the cancelled voice
+       FAIL line 384: new press ends on its own off
+       FAIL line 402: same-pitch count releases on the new press's own off
+       FAIL line 409: cancel retires the original external gate
+       FAIL line 415: lost old Note Off cannot strand fresh press
+       FAIL line 419: late orphan off cannot resurrect gate
+       FAIL line 432: fresh off releases without waiting for timeout
+       FAIL line 434: expired grace cannot create a ghost hold
+         timestamped MIDI recording: duration, gate replay, slide, retrigger, route isolation, note zero, wrap, swing, selection, stop and cancelled-gate ownership checked
+       rec_endpoint_lifecycle: 582388 checks 8 failures
+  FAIL rec-endpoint-storage (see build/host/rec-endpoint-storage.log)
+       In file included from tests/host/rec_endpoint_storage_test.c:4:
+       tests/host/rec_endpoint_storage_test.c: In function ‘main’:
+       tests/host/rec_endpoint_storage_test.c:83:57: error: too few arguments to function ‘save_stream’
+          83 |  REQUIRE(measure_project(&proj,&packed_len)==0);REQUIRE(save_stream()==0); /* synthesize unsupported CRC-valid input */
+             |                                                         ^~~~~~~~~~~
+       tests/host/project_stage_test.c:29:46: note: in definition of macro ‘REQUIRE’
+          29 | #define REQUIRE(x) do { int required_ok = !!(x); expect(required_ok, #x, __LINE__); if (!required_ok) exit(2); } while (0)
+             |                                              ^
+       In file included from tests/host/project_stage_test.c:79:
+       tests/host/../../firmware/src/app/project.c:357:12: note: declared here
+         357 | static int save_stream(uint32_t format)
+             |            ^~~~~~~~~~~
+  ok   rec-nonforward-guard
+  FAIL rec-live-smk (see build/host/rec-live-smk.log)
+         FAIL tests/host/rec_live_test.c:213: free-play exit ends held note
+         FAIL tests/host/rec_live_test.c:237: clip entry ends held 303 note
+         303 keyboard: octave and part changes release the original key; later key owns gate: checked
+         303 step preview: part, view and clip transitions release sound; taps keep their meaning: checked
+         303 automatic REC slides: overlap, release, wrap, same step, accent, rest and REC restart checked
+         303 live record: LFO + key slides, ENV + key accents, the keys record after the release: checked
+         Start with the clock running, a hit before the first tick: step 1: checked
+         909 live record: black-key strike velocity in T_VEL lane: checked
+         909 T_VEL clear restores seq.drum_vel to accent fallback: checked
+         909 live record: the nearest step, step 1 for a hit just before the loop start: checked
+       rec_live: FAIL
+  ok   ext-midi-rec-smk
+  ok   copy-semantics
+  ok   song-actions
+  ok   home-globe-part
+  ok   home-globe-part-matrix
+  ok   seq-pad-led
+  ok   seq-hit-light
+  ok   roll-marks
+  ok   seq-lane-label-tap
+  ok   ui-feedback
+  ok   remaining-feature-proof-selftest
+  ok   home-pattern-glyph
+  FAIL home-overview (see build/host/home-overview.log)
+             |                                 ^~~~~~~~~
+       tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+        4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+             |                     ^~~~~~~~~
+       tests/host/../../host/../firmware/src/app/ui.c: In function ‘unit_value’:
+       tests/host/../../host/../firmware/src/app/ui.c:1479:25: warning: this statement may fall through [-Wimplicit-fallthrough=]
+        1479 |     case X0X_U_RATIO: x = 12.0f * fm_log2f(x); /* fall through: semitones */
+             |                       ~~^~~~~~~~~~~~~~~~~~~~~
+       tests/host/../../host/../firmware/src/app/ui.c:1480:5: note: here
+        1480 |     case X0X_U_ST: put_d1(num, x, 1); put_s(unit, "st"); return;
+             |     ^~~~
+       tests/host/../../host/../firmware/src/app/ui.c: At top level:
+       tests/host/../../host/../firmware/src/app/ui.c:4266:38: warning: ‘smk_mute_known’ defined but not used [-Wunused-variable]
+        4266 | static uint8_t smk_mute_intended[4], smk_mute_known, smk_mute_active, smk_mute_edit, smk_mute_bank;
+             |                                      ^~~~~~~~~~~~~~
+  ok   sound-matrix
+  ok   sound-layout
+  ok   perf-wheel-motion
+  ok   perf-wheel-noise
+  ok   control-recompile
+  FAIL chicago-span-hold (see build/host/chicago-span-hold.log)
+       Chicago span hold identity: 4344 exact comparisons PASS
+       ==46776==LeakSanitizer has encountered a fatal error.
+       ==46776==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+       ==46776==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+  FAIL fma-exact-identity (see build/host/fma-exact-identity.log)
+       FMA exact identity: 313807 finite triples PASS (compact hit 221354 miss 92453)
+       ==46782==LeakSanitizer has encountered a fatal error.
+       ==46782==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+       ==46782==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+  ok   chicago-coef-cache
+  FAIL fxbus-coef-cache (see build/host/fxbus-coef-cache.log)
+       fatal: path 'firmware/src/dsp/fxbus.h' exists on disk, but not in 'a06e20189141ff5fb8766e2c6152be460f4356c3'
+  FAIL reverb-bank-mapping (see build/host/reverb-bank-mapping.log)
+       reverb-bank-mapping: PASS
+       MUTANT SURVIVED: low cut skipped
+  FAIL chicago-peaking-coef-cache (see build/host/chicago-peaking-coef-cache.log)
+       fatal: path 'experiments/original_synth/chicago_dynamics.c' exists on disk, but not in 'a06e20189141ff5fb8766e2c6152be460f4356c3'
+  ok   vca-sustain
+  FAIL chicago-ens-hoist (see build/host/chicago-ens-hoist.log)
+       fatal: path 'firmware/src/app/chicago_ens.h' exists on disk, but not in 'a06e20189141ff5fb8766e2c6152be460f4356c3'
+       Traceback (most recent call last):
+         File "<candidate>/tests/host/run_chicago_ens_hoist.py", line 11, in <module>
+           source = subprocess.check_output(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^
+         File "<python-runtime>/lib/python3.12/subprocess.py", line 466, in check_output
+           return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         File "<python-runtime>/lib/python3.12/subprocess.py", line 571, in run
+           raise CalledProcessError(retcode, process.args,
+       subprocess.CalledProcessError: Command '['git', 'show', 'a06e20189141ff5fb8766e2c6152be460f4356c3:firmware/src/app/chicago_ens.h']' returned non-zero exit status 128.
+  FAIL chicago-modulation-hoist (see build/host/chicago-modulation-hoist.log)
+       fatal: path 'experiments/original_synth/chicago_modulation.c' exists on disk, but not in 'a06e20189141ff5fb8766e2c6152be460f4356c3'
+       Traceback (most recent call last):
+         File "<candidate>/tests/host/run_chicago_modulation_hoist.py", line 13, in <module>
+           source = subprocess.check_output(["git", "show", f"{BASE}:{PATH}"], cwd=ROOT, text=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         File "<python-runtime>/lib/python3.12/subprocess.py", line 466, in check_output
+           return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         File "<python-runtime>/lib/python3.12/subprocess.py", line 571, in run
+           raise CalledProcessError(retcode, process.args,
+       subprocess.CalledProcessError: Command '['git', 'show', 'a06e20189141ff5fb8766e2c6152be460f4356c3:experiments/original_synth/chicago_modulation.c']' returned non-zero exit status 128.
+  ok   audio-stress
+  ok   alnk-dma-xrun
+  ok   stock-render-profiling
+  ok   render-timing-repetitions
+  FAIL render-timing (see build/host/render-timing.log)
+       render-timing: pair=0,1 build/host/render-timing/01-2.csv: blocks=240 mean=528.1us max=810.1us late=0 (limit 3869.7us = 11609/3) chicago=50.1us miami=70.4us rest=407.6us
+       render-timing: pair=0,1 build/host/render-timing/01-3.csv: blocks=240 mean=498.8us max=849.7us late=0 (limit 3869.7us = 11609/3) chicago=45.4us miami=62.6us rest=390.8us
+       render-timing: pair=0,1 build/host/render-timing/01-4.csv: blocks=240 mean=589.7us max=1734.4us late=0 (limit 3869.7us = 11609/3) chicago=56.4us miami=77.1us rest=456.2us
+       render-timing: pair=2,3 build/host/render-timing/23-1.csv: blocks=240 mean=528.2us max=1422.5us late=0 (limit 3869.7us = 11609/3) synthone=63.1us superj6=48.8us rest=416.3us
+       render-timing: pair=2,3 build/host/render-timing/23-2.csv: blocks=240 mean=553.9us max=678.0us late=0 (limit 3869.7us = 11609/3) synthone=73.4us superj6=51.7us rest=428.8us
+       render-timing: pair=2,3 build/host/render-timing/23-3.csv: blocks=240 mean=550.7us max=969.9us late=0 (limit 3869.7us = 11609/3) synthone=67.8us superj6=51.0us rest=431.9us
+       render-timing: pair=2,3 build/host/render-timing/23-4.csv: blocks=240 mean=673.3us max=4853.5us late=3 (limit 3869.7us = 11609/3) synthone=87.1us superj6=61.1us rest=525.0us
+       render-timing: pair=0,1 chicago mean: ratio 0.116 (baseline 0.094, limit 0.122) ok
+       render-timing: pair=0,1 miami mean: ratio 0.160 (baseline 0.139, limit 0.181) ok
+       render-timing: pair=0,1 block max: ratio 1.988 (baseline 1.987, limit 3.974) ok
+       render-timing: pair=2,3 synthone mean: ratio 0.152 (baseline 0.103, limit 0.134) REGRESSED
+       render-timing: pair=2,3 superj6 mean: ratio 0.116 (baseline 0.095, limit 0.123) ok
+       render-timing: pair=2,3 block max: ratio 1.581 (baseline 1.789, limit 3.577) ok
+       FAIL render-timing: pair 2,3: 3 late blocks over 3869.7 us
+       FAIL render-timing: pair 2,3 synthone mean: ratio 0.152 > 0.134
+  ok   synth-param-jump
+  ok   param-write-sources
+  ok   chicago-presentation
+  FAIL chicago-readout (see build/host/chicago-readout.log)
+       tests/host/chicago_presentation_test.c:15:38: note: in definition of macro ‘CHECK’
+          15 | #define CHECK(x) do { checks++; if(!(x)) {fprintf(stderr,"FAIL %d: %s\n",__LINE__,#x);exit(1);} } while(0)
+             |                                      ^
+       tests/host/../../host/../firmware/src/app/ui.c: In function ‘unit_value’:
+       tests/host/../../host/../firmware/src/app/ui.c:1479:25: warning: this statement may fall through [-Wimplicit-fallthrough=]
+        1479 |     case X0X_U_RATIO: x = 12.0f * fm_log2f(x); /* fall through: semitones */
+             |                       ~~^~~~~~~~~~~~~~~~~~~~~
+       tests/host/../../host/../firmware/src/app/ui.c:1480:5: note: here
+        1480 |     case X0X_U_ST: put_d1(num, x, 1); put_s(unit, "st"); return;
+             |     ^~~~
+       tests/host/../../host/../firmware/src/app/ui.c: At top level:
+       tests/host/../../host/../firmware/src/app/ui.c:4266:38: warning: ‘smk_mute_known’ defined but not used [-Wunused-variable]
+        4266 | static uint8_t smk_mute_intended[4], smk_mute_known, smk_mute_active, smk_mute_edit, smk_mute_bank;
+             |                                      ^~~~~~~~~~~~~~
+       FAIL 23: !strcmp(num,status) && !unit[0]
+  ok   ui-synthone-patch
+  FAIL ui-synthone-frames (see build/host/ui-synthone-frames.log)
+       tests/host/../../host/../firmware/src/app/ui.c: In function ‘unit_value’:
+       tests/host/../../host/../firmware/src/app/ui.c:1479:25: warning: this statement may fall through [-Wimplicit-fallthrough=]
+        1479 |     case X0X_U_RATIO: x = 12.0f * fm_log2f(x); /* fall through: semitones */
+             |                       ~~^~~~~~~~~~~~~~~~~~~~~
+       tests/host/../../host/../firmware/src/app/ui.c:1480:5: note: here
+        1480 |     case X0X_U_ST: put_d1(num, x, 1); put_s(unit, "st"); return;
+             |     ^~~~
+       tests/host/../../host/../firmware/src/app/ui.c: At top level:
+       tests/host/../../host/../firmware/src/app/ui.c:4266:38: warning: ‘smk_mute_known’ defined but not used [-Wunused-variable]
+        4266 | static uint8_t smk_mute_intended[4], smk_mute_known, smk_mute_active, smk_mute_edit, smk_mute_bank;
+             |                                      ^~~~~~~~~~~~~~
+       FAIL tests/host/ui_synthone_frame_test.c:180: rows[i]
+       Filter caption mask: 0 damaged pixels over 0 of 49152 widget states
+       All 1664 formatted values fit their physical controls
+       bass-a-attack: amp 0.23061222, filter 0.23061222, stage 0, held 1, 304 changed pixels (52/252/0/0)
+  ok   ui-drum-glyph
+  ok   ui-808-stage-rows
+  ok   ui-drum-curve-axes
+  ok   ui-no-loss-return
+  ok   ui-song-empty-action
+  ok   ui-key-sound-state
+  ok   ui-synth-step-footer
+  ok   ui-sound-footer-oracle
+  ok   ui-release-footer-mutants
+  ok   ui-freeplay-state
+  ok   ui-pattern-sound-identity
+  ok   ui-clock-comp
+  FAIL smc-caption-geometry (see build/host/smc-caption-geometry.log)
+        1480 |     case X0X_U_ST: put_d1(num, x, 1); put_s(unit, "st"); return;
+             |     ^~~~
+       tests/host/../../host/../firmware/src/app/ui.c: At top level:
+       tests/host/../../host/../firmware/src/app/ui.c:4266:38: warning: ‘smk_mute_known’ defined but not used [-Wunused-variable]
+        4266 | static uint8_t smk_mute_intended[4], smk_mute_known, smk_mute_active, smk_mute_edit, smk_mute_bank;
+             |                                      ^~~~~~~~~~~~~~
+       PASS SMC final-frame caption geometry (9 FX labels, 29 checks)
+       Traceback (most recent call last):
+         File "<candidate>/tests/host/smc_caption_geometry_test.py", line 23, in <module>
+           if __name__=='__main__':main()
+                                   ^^^^^^
+         File "<candidate>/tests/host/smc_caption_geometry_test.py", line 15, in main
+           assert source.count(before)==1,'nonunique mutation '+name
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+       AssertionError: nonunique mutation pattern-sound
+  ok   ui-layer-restoration
+  ok   ui-808-accent
+  ok   ui-drum-tune-role
+  ok   ui-snare-tone-law
+  ok   ui-drum-mix-selected
+  ok   ui-glyph-storage
+  ok   ui-fx-feedback-context
+  ok   ui-owner-copy
+  ok   ui-home-r22
+  ok   ui-owner-units
+  ok   ui-drum-shared-glyph
+  ok   ui-battery-levels
+  ok   ui-pan-units
+  ok   ui-synth-layout
+  ok   ui-menu-layout
+  ok   ui-screen-index
+  ok   ui-native-routes
+  ok   ui-startup-loop
+  ok   ui-wave-fallback-frame
+  ok   ui-step-lane
+  ok   ui-step-lane-edit
+  ok   ui-step-lane-transaction
+  ok   ui-break-seq-phase
+  ok   ui-break-seq-metadata
+  ok   ui-glyph-polish
+  ok   ui-tape-reel
+  ok   ui-perf-labels
+  ok   ui-stock-no-perf
+  ok   ui-chicago-env-motion
+  ok   matrix-knob-caption
+  ok   preset-navigation-noop
+  FAIL sound-input-hotfix (see build/host/sound-input-hotfix.log)
+       ==63665==LeakSanitizer has encountered a fatal error.
+       ==63665==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+       ==63665==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+  ok   rec-37-physical-keys
+  FAIL bass-automation-switch (see build/host/bass-automation-switch.log)
+       ==63744==LeakSanitizer has encountered a fatal error.
+       ==63744==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+       ==63744==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+  ok   engine-automation-project-browser
+  ok   ui-303-entry
+  ok   scenario-arrows
+  ok   scenario-autosave
+  ok   scenario-bleclock
+  ok   scenario-blenotes
+  ok   scenario-brkslice
+  ok   scenario-brkslice_mode_toggle
+  ok   scenario-brkslice_trs_overlap
+  ok   scenario-clip-arrow-menu
+  ok   scenario-clklock
+  ok   scenario-clkmove
+  ok   scenario-clocksrc
+  ok   scenario-default_breaks
+  ok   scenario-drum_bass_ch_consume
+  ok   scenario-edit_midi_rec_guard
+  ok   scenario-edit_oct_no_hidden
+  ok   scenario-extclock
+  ok   scenario-freeplay
+  ok   scenario-getting_started
+  ok   scenario-groove
+  ok   scenario-guard
+  ok   scenario-help
+  ok   scenario-jam
+  ok   scenario-keysound
+  ok   scenario-knobs
+  ok   scenario-midiowner
+  ok   scenario-migrate
+  ok   scenario-migrate0102
+  ok   scenario-patterns
+  ok   scenario-perf
+  ok   scenario-perfsave
+  ok   scenario-plock
+  ok   scenario-prob
+  ok   scenario-probcond
+  ok   scenario-probreset
+  ok   scenario-roll_continuation
+  ok   scenario-roll_short_tie
+  ok   scenario-savefeedback
+  ok   scenario-savewait
+  ok   scenario-showcase
+  ok   scenario-slices
+  ok   scenario-song
+  ok   scenario-song_live_mute_save
+  ok   scenario-songrep
+  ok   scenario-sound_matrix_chicago
+  ok   scenario-sound_matrix_chicago_idle
+  ok   scenario-sound_matrix_drum
+  ok   scenario-sound_matrix_lock
+  ok   scenario-sound_matrix_miami
+  ok   scenario-sound_page_split
+  ok   scenario-step303
+  ok   scenario-steps64
+  ok   scenario-stereo
+  ok   scenario-tb3po
+  ok   scenario-tour
+  ok   scenario-trackmute
+  ok   scenario-undo
+  ok   scenario-upload
+  ok   scenario-upload44
+  ok   scenario-usbnotes
+  ok   perf-scratch
+TESTS FAILED

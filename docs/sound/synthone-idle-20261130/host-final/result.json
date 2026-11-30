@@ -1,0 +1,59 @@
+{
+  "status": "PASS",
+  "code_commit": "0b906ca25fa07c0e96c54f43e82fc23945719f52",
+  "source_files": {
+    "firmware/src/dsp/s1c/s1c.c": "47829f6291290fe999226ee2c0b969bd8259f2a9f5b11544b8f308ddfb6086f6",
+    "tests/host/s1c_silent_advance_test.c": "cd3a487989c98404fe4601c7f190a38a425543d040118be0b23b7a8e740fe8ba",
+    "tests/host/s1c_idle_matrix_test.c": "fd420ef2aa036076f842c64b405a72175832b21d32bcc6f86fbd960c21a9d8ee",
+    "tests/host/s1c_idle_matrix_test.sh": "5d9b7bb5153aa057c2478fa6cb538c95a36bcd5788a171355eef195837dd92be",
+    "tests/host/s1c_idle_engine_test.c": "9c93a40ecd066474d814d2b4737f9524095e1ed863ed0f3a8c569cca4ea5e0f3",
+    "tests/host/s1c_idle_engine_test.sh": "dcd0f8deaa97379c2143859758bf761943dab9be2df33481acf21379e4cf7d3e",
+    "tests/run_tests.sh": "afac650f26ea61a21c763c829f77236de1fd3f7ed01e99560043621d843982dd",
+    "tests/host/s1c_idle_tail_test.c": "2b024bf1856439038ab8a19f311aa6dbb01aae963cf11fd05d84e8b16c0b08ac",
+    "tests/host/s1c_idle_tail_test.sh": "ef3e79360ffe7a1331bd3257917709e1f47be0130e5367802b87b6a7ef9efe1f"
+  },
+  "focused": [
+    "s1c-programs",
+    "s1c-delay-wrap",
+    "s1c-delay-live",
+    "s1c-silent-advance",
+    "s1c-idle-matrix",
+    "s1c-idle-tail",
+    "s1c-idle-engine",
+    "s1c-fx-controls"
+  ],
+  "focused_passed": 8,
+  "focused_failed": 0,
+  "command": "S1_IDLE_PROFILE=${NATIVE_FLAGS} sh tests/run_tests.sh s1c-programs s1c-delay-wrap s1c-delay-live s1c-silent-advance s1c-idle-matrix s1c-idle-tail s1c-idle-engine s1c-fx-controls",
+  "matrix_906": {
+    "programs_including_init": 907,
+    "directed_cases": 512,
+    "audible_wakes": 907,
+    "idle_misses": 0,
+    "trace_sha256": "b30e4eb65ddbe0b4b5f0158c9b29e0d2e361e1025331d7e71354f2c755c60f83"
+  },
+  "notes": [
+    "Host functional evidence; native timing and relocation are checked separately.",
+    "The scoped host runner emits its generic SMK package skip; separate Elite and Pro native build receipts cover the actual delivery profile.",
+    "The full ordinary suite remains a separate diagnostic inventory with 63 baseline/environment failures."
+  ],
+  "evidence_files": {
+    "engine-candidate-command.json": "3c4894489cab5fc807bb761ffd02d150b837de2b63647669c04e609263662301",
+    "engine-profile.json": "3fd862d880b78e3efe2724370b8e1d9c3d53ccc350e950d01c13a6fdfbafd522",
+    "engine-reference-command.json": "57d71fe3ba935599058970f730c916ea7f7559a4614577d93713d77355496d9f",
+    "engine-result.json": "813059c7888b53881ee7913d49839e899a7c5f3abcb2cc7ba710a6eae44efd4e",
+    "factory-906.txt": "104ab9ad103f7bb90327c500c03e0bc3da0d0e6609f4e716958f48f7903e56bb",
+    "factory-before.txt": "28151d7319980f75aa4168282a4b4799de5c78ca97e456f012957e61b7b2e2b7",
+    "focused.txt": "dbadff975d1af1c72362bffc84bffefd3bd7dcfc5945e39cb725e75e662ac50b",
+    "s1c-delay-live.txt": "504203f9956d88badd37df1d1cae333a9d661d6a21a1f9af83db94313c4fee55",
+    "s1c-delay-wrap.txt": "894e43039b1a3941ca3e0e2c8d515eb3183b06bf5794f4feb05a6aa3bce3c6d5",
+    "s1c-fx-controls.txt": "d1fef0cfa4da33f520eb93718f9e6b26a8ea3d954f3f749dabcd1723cfd00dd2",
+    "s1c-idle-engine.txt": "13ba69134ee7790288797f80c8077fc9369778a968f01a51e0e02ad0ff7b4218",
+    "s1c-idle-matrix.txt": "113428c16444acddb71b8d7c242aa045e06f21add6c30dbd6b32eb262034f7b7",
+    "s1c-idle-tail.txt": "c37cc4b32bd0af6ab4e7fe61dfe1c6f2ea02e19f4cd8e9905cdc731eb893c51e",
+    "s1c-programs.txt": "e690628120341f74cc6135247a0a64c29b7df604bb5cb5822849313bebea28de",
+    "s1c-silent-advance.txt": "8914a7d2908e61983a086ee07871aecdbf4f1547b673514af2edf764d834356b",
+    "subnormal-before.txt": "6a6f262aea98be4fc16177ce129a025c32cb67259dd07e58dc21e37bd7b3d2de",
+    "tail-before.txt": "b59ed575dcc50f6d651b8e502398757dafb01aac468f15bdd21a7c88028163bd"
+  }
+}

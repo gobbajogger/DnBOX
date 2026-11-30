@@ -109,25 +109,19 @@ int original_sound_factory_source(unsigned kind, unsigned factory)
 }
 const char *original_sound_fx_name(unsigned choice)
 { return choice < ORIGINAL_CHICAGO_FX_CHOICES ? original_sound_fx_names[choice] : 0; }
-static const float original_sound_upper_value[64] = {
-    0x1p-1f,     0x1.041042p-1f,     0x1.082082p-1f,     0x1.0c30c4p-1f,
-    0x1.104104p-1f,     0x1.145146p-1f,     0x1.186186p-1f,     0x1.1c71c8p-1f,
-    0x1.208208p-1f,     0x1.24924ap-1f,     0x1.28a28ap-1f,     0x1.2cb2ccp-1f,
-    0x1.30c30cp-1f,     0x1.34d34ep-1f,     0x1.38e38ep-1f,     0x1.3cf3dp-1f,
-    0x1.41041p-1f,     0x1.451452p-1f,     0x1.492492p-1f,     0x1.4d34d4p-1f,
-    0x1.514514p-1f,     0x1.555556p-1f,     0x1.596596p-1f,     0x1.5d75d8p-1f,
-    0x1.618618p-1f,     0x1.65965ap-1f,     0x1.69a69ap-1f,     0x1.6db6dcp-1f,
-    0x1.71c71cp-1f,     0x1.75d75ep-1f,     0x1.79e79ep-1f,     0x1.7df7ep-1f,
-    0x1.82082p-1f,     0x1.861862p-1f,     0x1.8a28a4p-1f,     0x1.8e38e4p-1f,
-    0x1.924924p-1f,     0x1.965966p-1f,     0x1.9a69a8p-1f,     0x1.9e79e8p-1f,
-    0x1.a28a28p-1f,     0x1.a69a6ap-1f,     0x1.aaaaacp-1f,     0x1.aebaecp-1f,
-    0x1.b2cb2cp-1f,     0x1.b6db6ep-1f,     0x1.baebbp-1f,     0x1.befbfp-1f,
-    0x1.c30c3p-1f,     0x1.c71c72p-1f,     0x1.cb2cb4p-1f,     0x1.cf3cf4p-1f,
-    0x1.d34d34p-1f,     0x1.d75d76p-1f,     0x1.db6db8p-1f,     0x1.df7df8p-1f,
-    0x1.e38e38p-1f,     0x1.e79e7ap-1f,     0x1.ebaebcp-1f,     0x1.efbefcp-1f,
-    0x1.f3cf3cp-1f,     0x1.f7df7ep-1f,     0x1.fbefcp-1f,     0x1p+0f,
-
-};
+static float original_sound_upper_value(unsigned step)
+{
+    /* Reproduce 0.5f + (float)step / 126.0f for steps 0..63. The multiplier
+     * is ceil(2^29 / 63), giving six fractional bits of the binary32
+     * mantissa increment. Correct its upward rounding at the even ties
+     * where the two original operations round down. */
+    uint32_t bits = UINT32_C(0x3f000000) + ((step * UINT32_C(0x820821) + 32u) >> 6);
+    if (step >= 32u && (step & 3u) == 0)
+        --bits;
+    float value;
+    memcpy(&value, &bits, sizeof value);
+    return value;
+}
 static const float original_sound_macro_value[12] = {
     0x0p+0f,     0x1.745d18p-4f,     0x1.745d18p-3f,     0x1.1745d2p-2f,
     0x1.745d18p-2f,     0x1.d1745ep-2f,     0x1.1745d2p-1f,     0x1.45d174p-1f,
@@ -142,7 +136,7 @@ int original_sound_control_value(unsigned kind, unsigned parameter, unsigned con
         *value = original_sound_macro_value[original_sound_fx_macros[control]];
     else if (original_sound_centered(kind, parameter))
         *value = control < 64u ? (float)control / 128.0f :
-            original_sound_upper_value[control - 64u];
+            original_sound_upper_value(control - 64u);
     else *value = unit_control(control);
     return 1;
 }
@@ -220,8 +214,8 @@ int original_sound_valid(const uint8_t cell[ORIGINAL_SOUND_BYTES])
 #endif
 #if X0X_SYNTHONE_PATCH
     uint32_t mask = original_sound_edit_mask(cell);
-    if (cell[29] == ORIGINAL_SOUND_SYNTHONE && (mask & S1_PATCH_MASK)) {
-        if (mask & ~(S1_PATCH_MASK | 7u)) return 0;
+    if (cell[29] == ORIGINAL_SOUND_SYNTHONE && (mask & (S1_PATCH_MASK | S1_EXTRA_MASK))) {
+        if (mask & ~(S1_PATCH_MASK | S1_EXTRA_MASK | 7u)) return 0;
         for (unsigned i = 0; i < 22; ++i) {
             if (cell[i] > 127u || (i >= 2 && !(mask & (UINT32_C(1) << i)) && cell[i])) return 0;
         }
@@ -334,9 +328,14 @@ int original_sound_value(const uint8_t cell[ORIGINAL_SOUND_BYTES], unsigned para
     else if (cell[29] == ORIGINAL_SOUND_JUNO)
         result = unit_control(original_sound_juno_factories[cell[30]][parameter]);
     else if (cell[29] == ORIGINAL_SOUND_CHICAGO) {
+        unsigned source = (unsigned)original_sound_factory_source(cell[29], cell[30]);
+#if X0X_CHI_FACTORY_COL
+        if (!original_chicago_factory_value(source, parameter, &result)) return 0;
+#else
         original_chicago_program p;
-        if (!original_chicago_program_init(&p, (unsigned)original_sound_factory_source(cell[29], cell[30]))) return 0;
+        if (!original_chicago_program_init(&p, source)) return 0;
         result = p.macro[parameter];
+#endif
     } else {
         original_miami_program p;
         if (!original_miami_program_init(&p, cell[30])) return 0;

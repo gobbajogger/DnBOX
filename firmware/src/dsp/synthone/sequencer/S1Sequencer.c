@@ -88,6 +88,28 @@ int S1Sequencer_willFire(const S1Sequencer *s, const S1SequencerParams *p, int h
     return s->gateOpen && s->sequencerLastNotesCount && next >= gateLength(p);
 }
 
+#if DNBOX_DIAG_ARP_SKIP_QUIET
+static unsigned S1Sequencer_skipQuiet(S1Sequencer *s, const S1SequencerParams *p,
+                                      int heldCount, unsigned limit)
+{
+    int previous = s->previousHeldNoteNumbersAECount;
+    if (p->arpIsOn != 1 || p->arpBeatsPerSample != S1_SAMPLE_TICKS ||
+        (!previous && heldCount > 0) || (!heldCount && previous > 0))
+        return 0;
+    uint32_t boundary = p->arpSeqTempoMultiplier;
+    if (s->gateOpen && p->gateTicks < boundary) boundary = p->gateTicks;
+    if (s->mBeatTime >= boundary) return 0;
+    /* Stop one sample before either transition. The event sample uses process(). */
+    unsigned quiet = (boundary - s->mBeatTime - 1u) / S1_SAMPLE_TICKS;
+    if (quiet > limit) quiet = limit;
+    if (quiet) {
+        s->mBeatTime += quiet * S1_SAMPLE_TICKS;
+        s->previousHeldNoteNumbersAECount = heldCount;
+    }
+    return quiet;
+}
+#endif
+
 void S1Sequencer_process(S1Sequencer *s, const S1SequencerParams *p, const NoteNumber *held, int heldNoteNumbersAECount,
                          void *ctx, KeyOnCallback on, KeyOffCallback off)
 {

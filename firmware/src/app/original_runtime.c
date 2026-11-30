@@ -2,16 +2,53 @@
 #include "original_runtime.h"
 #include "../dsp/juno6_controls.h"
 #include "../x0x_cold.h"
+#include "../../hal/fm_mac.h"
 #if X0X_S1C
 #include "chicago_fx2_compact.h"
 #endif
+#include <limits.h>
 #include <string.h>
+
+#if DNBOX_DIAG_CHICAGO_BACKEND_SRAM
+#define CHICAGO_BACKEND_ENTRY(fn) FM1_RENDER_ENTRY(fn)
+#else
+#define CHICAGO_BACKEND_ENTRY(fn) (fn)
+#endif
+
+#if DNBOX_DIAG_RUNTIME_CONTROL_SRAM
+#define RUNTIME_OUT(fn) FM1_XIP_ENTRY(fn)
+#define RUNTIME_CONTROL(fn) __attribute__((noinline, section(".text.realtime_control_sram." #fn)))
+#else
+#define RUNTIME_OUT(fn) (fn)
+#define RUNTIME_CONTROL(fn)
+#endif
+
+#if X0X_S1C && S1C_LIVE_DELAY && DNBOX_DIAG_S1_SHARED_DELAY
+#include "plat.h"
+/* Engine bass jobs keep Synth One on core 0. The optional second-core
+ * Chicago job cannot be a Synth One owner and split_upper renders only
+ * dry voices. Both owners therefore use this transient bank serially. */
+static _Alignas(4) uint16_t s1_delay_scratch[S1C_DLY_WORDS] X0X_POOL;
+#endif
 
 static int runtime_result(original_runtime_part *p, int ok)
 {
     if (!ok) p->status = ORIGINAL_RUNTIME_FAULT;
     return p->status;
 }
+
+#if X0X_S1C && X0X_ARP_ENGINE
+static void s1_factory_arp(original_runtime_part *p)
+{
+    engine_arp_cfg *cfg = &p->arp.cfg;
+    const s1_dry_part *s1 = &p->dsp.synthone;
+    engine_arp_cfg_default(cfg);
+    if (s1->program == S1_PART_INIT) return;
+    for (unsigned id = 60; id <= 114; ++id)
+        (void)engine_arp_from_s1(cfg, id, s1->e.t[id]);
+    (void)engine_arp_from_s1(cfg, 147, s1->e.t[147]);
+}
+#endif
 
 X0X_COLD int original_runtime_init(original_runtime_part *p, const uint8_t cell[32], float bpm,
     original_chicago_tuning *tuning, const original_chicago_fx2_cold_owner *fx)
@@ -36,12 +73,23 @@ X0X_COLD int original_runtime_init(original_runtime_part *p, const uint8_t cell[
         /* The part's Chicago FX2 object is idle while it plays Synth One: its
          * reverb lines and delay pool live there (retire re-initialises it). */
         if (!fx || !fx->context) return p->status = ORIGINAL_RUNTIME_NEEDS_FX;
+#if S1C_LIVE_DELAY
+#if DNBOX_DIAG_S1_SHARED_DELAY
+        s1_part_bind_delay_scratch(&p->dsp.synthone, s1_delay_scratch);
+#else
+        s1_part_bind_delay_spare(&p->dsp.synthone, p->s1_delay_spare);
+#endif
+#endif
         s1_part_bind(&p->dsp.synthone, fx->context);
         {
             unsigned program = original_sound_s1_program(cell);
             /* A missing pack or program plays INIT: still a valid, selectable sound. */
             if (program) (void)s1_part_program(&p->dsp.synthone, program - 1u);
         }
+#if X0X_ARP_ENGINE
+        /* Preset recall can run this initializer from the RAM delay lease. */
+        FM1_XIP_ENTRY(s1_factory_arp)(p);
+#endif
 #endif
 #if X0X_SYNTHONE_PATCH
         if (original_sound_edit_mask(cell) & S1_PATCH_MASK) s1_part_apply_cell(&p->dsp.synthone, cell);
@@ -78,26 +126,26 @@ X0X_COLD int original_runtime_init(original_runtime_part *p, const uint8_t cell[
 #if X0X_ARP_ENGINE
 static void arp_params(original_runtime_part *p);
 #endif
-int original_runtime_prepare(original_runtime_part *p, float bpm)
+RUNTIME_CONTROL(original_runtime_prepare) int original_runtime_prepare(original_runtime_part *p, float bpm)
 {
     if (!p || p->status != ORIGINAL_RUNTIME_OK) return p ? p->status : 0;
     int ok;
     if (p->kind == ORIGINAL_SOUND_JUNO || p->kind == ORIGINAL_SOUND_SYNTHONE) {
 #if X0X_ARP_ENGINE
         p->arp.bpm = bpm;   /* only the arp clock follows tempo: idempotent */
-        arp_params(p);      /* engine_arp.h; defined with the arp below */
+        RUNTIME_OUT(arp_params)(p);      /* engine_arp.h; defined with the arp below */
 #else
         (void)bpm;          /* no tempo-dependent parameters: idempotent */
 #endif
         ok = 1;
     } else if (p->kind == ORIGINAL_SOUND_MIAMI) {
-        ok = original_miami_backend_set_tempo(&p->dsp.miami, bpm) &&
-             original_miami_backend_prepare(&p->dsp.miami);
+        ok = RUNTIME_OUT(original_miami_backend_set_tempo)(&p->dsp.miami, bpm) &&
+             RUNTIME_OUT(original_miami_backend_prepare)(&p->dsp.miami);
     } else {
-        ok = original_chicago_backend_tempo(&p->dsp.chicago, bpm) == ORIGINAL_CHICAGO_BACKEND_OK &&
-             original_chicago_backend_prepare(&p->dsp.chicago) == ORIGINAL_CHICAGO_BACKEND_OK;
+        ok = RUNTIME_OUT(original_chicago_backend_tempo)(&p->dsp.chicago, bpm) == ORIGINAL_CHICAGO_BACKEND_OK &&
+             RUNTIME_OUT(original_chicago_backend_prepare)(&p->dsp.chicago) == ORIGINAL_CHICAGO_BACKEND_OK;
     }
-    return runtime_result(p, ok);
+    return RUNTIME_OUT(runtime_result)(p, ok);
 }
 
 int original_runtime_retire(original_runtime_part *p)
@@ -193,6 +241,8 @@ int engine_arp_block_decode(const uint8_t b[ARP_BLOCK_BYTES], engine_arp_cfg *c)
     c->gate = arp_clamp(b[5], 1, 100);
     c->src_type = b[6];
     c->amp2_mask = b[7] & 15u;
+    unsigned rate = (b[2] >> 5) | ((b[7] >> 4 & 3u) << 3);
+    if (rate <= ARP_S1_RATE_COUNT) c->s1_rate = (uint8_t)rate;
     for (unsigned i = 0; i < 4; ++i) c->amp2[i] = (uint16_t)(b[8 + 2 * i] | b[9 + 2 * i] << 8);
     c->on_mask = c->oct_mask = 0;
     for (unsigned i = 0; i < ARP_STEPS; ++i) {
@@ -213,6 +263,11 @@ void engine_arp_block_encode(const engine_arp_cfg *c, uint8_t b[ARP_BLOCK_BYTES]
     b[5] = arp_clamp(c->gate, 1, 100);
     b[6] = c->src_type;
     b[7] = c->amp2_mask & 15u;
+    /* Older readers mask these bits and still use the fallback speed in byte 3. */
+    if (c->s1_rate <= ARP_S1_RATE_COUNT) {
+        b[2] |= (uint8_t)((c->s1_rate & 7u) << 5);
+        b[7] |= (uint8_t)((c->s1_rate >> 3) << 4);
+    }
     for (unsigned i = 0; i < 4; ++i) { b[8 + 2 * i] = (uint8_t)c->amp2[i]; b[9 + 2 * i] = (uint8_t)(c->amp2[i] >> 8); }
     for (unsigned i = 0; i < ARP_STEPS; ++i) {
         int o = c->offset[i] < -24 ? -24 : c->offset[i] > 24 ? 24 : c->offset[i];
@@ -271,11 +326,43 @@ int engine_arp_from_sj6(engine_arp_cfg *c, unsigned id, float v)
     default: return 0;
     }
 }
+/* Synth One divisions, in the source's order, at 192 ticks per beat. */
+static const uint16_t s1_rate_ticks[ARP_S1_RATE_COUNT] = {
+    1536, 1152, 768, 576, 384, 192, 128, 96, 64, 48, 32, 24, 16, 12, 8, 6, 4, 3, 2
+};
+static const uint8_t arp_ticks[ARP_NSPEED] = {48, 36, 32, 24, 18, 16, 12, 8, 6, 3};
+
+void engine_arp_s1_select(engine_arp_cfg *c, unsigned rate)
+{
+    if (!rate || rate > ARP_S1_RATE_COUNT) return;
+    unsigned speed = ARP_SPEED_1_16;
+    int best = INT_MAX;
+    for (unsigned i = ARP_NSPEED; i; --i) {
+        int delta = (int)s1_rate_ticks[rate - 1] - 8 * (int)arp_ticks[i - 1];
+        if (delta < 0) delta = -delta;
+        if (delta < best) { best = delta; speed = i - 1; }
+    }
+    c->s1_rate = (uint8_t)rate;
+    c->speed = (uint8_t)speed;
+}
+
+static void s1_arp_rate(engine_arp_cfg *c, float beats)
+{
+    unsigned rate = 0;
+    float gap = 1e9f;
+    for (unsigned i = ARP_S1_RATE_COUNT; i; --i) {
+        float delta = beats * 192.0f - (float)s1_rate_ticks[i - 1];
+        if (delta < 0) delta = -delta;
+        if (delta < gap) { gap = delta; rate = i; }
+    }
+    engine_arp_s1_select(c, rate);
+}
+
 /* Synth One parameter ids (S1Parameter.h): 60 arpDirection (0 up, 1 up/down,
  * 2 down), 61 arpInterval, 62 arpIsOn, 63 arpOctave 0..3, 65 arpIsSequencer,
  * 66 arpTotalSteps, 67..82 pattern, 83..98 octave boost, 99..114 note on.
- * 64 arpRate and 147 arpSeqTempoMultiplier are free BPM in the source; the
- * firmware arp follows project tempo with SPEED, so they are accepted only. */
+ * The preset division (147) is relative to DnBOX's tempo; 64 is the
+ * original standalone tempo and cannot replace the project's clock. */
 int engine_arp_from_s1(engine_arp_cfg *c, unsigned id, float v)
 {
     if (!c || !(v == v)) return 0;
@@ -293,7 +380,7 @@ int engine_arp_from_s1(engine_arp_cfg *c, unsigned id, float v)
         c->src_type = dir[arp_round(v, 0, 2)];       /* remembered for SEQ off */
         return 1;
     }
-    case 61: c->interval = (uint8_t)arp_round(v, 0, 12); return 1;
+    case 61: c->interval = v <= 0.f ? 0 : v >= 12.f ? 12 : (uint8_t)v; return 1;
     case 62: c->on = v >= .5f; return 1;
     case 63: c->range = (uint8_t)arp_round(v + 1.f, 1, 4); return 1;
     case 65:
@@ -301,7 +388,8 @@ int engine_arp_from_s1(engine_arp_cfg *c, unsigned id, float v)
         else if (c->mode == ARP_SEQ) c->mode = c->src_type <= ARP_UPDN ? c->src_type : ARP_UP;
         return 1;
     case 66: c->length = (uint8_t)arp_round(v, 1, 16); return 1;
-    case 64: case 147: return 1;
+    case 64: return 1;
+    case 147: s1_arp_rate(c, v); return 1;
     default: return 0;
     }
 }
@@ -341,11 +429,14 @@ __attribute__((noinline)) static void arp_hold(original_runtime_part *p, unsigne
     a->nheld = (uint8_t)n;
 }
 /* engine_arp_cfg -> the S1Parameter values the sequencer reads. */
-static const uint8_t arp_ticks[ARP_NSPEED] = {48, 36, 32, 24, 18, 16, 12, 8, 6, 3};   /* 24 PPQN */
+static float arp_tempo(float bpm)
+{
+    return bpm < 20.f ? (bpm > 0.f ? 20.f : 120.f) : bpm > 275.f ? 275.f : bpm;
+}
 uint32_t engine_arp_step_frames(float bpm, unsigned speed)
 {
     const uint8_t *ticks = arp_ticks;
-    bpm = bpm < 20.f ? (bpm > 0.f ? 20.f : 120.f) : bpm > 275.f ? 275.f : bpm;
+    bpm = arp_tempo(bpm);
     float f = 44100.f * 60.f * ticks[speed < ARP_NSPEED ? speed : ARP_SPEED_1_16] / (bpm * 24.f);
     return f < 1.f ? 1u : (uint32_t)(f + .5f);
 }
@@ -363,10 +454,13 @@ static void arp_params(original_runtime_part *p)
     __builtin_memcpy(q->sequencerPattern, c->offset, sizeof q->sequencerPattern);
     q->sequencerOctBoost = c->oct_mask;
     q->sequencerNoteOn = c->on_mask;
-    /* arpRate = project tempo; arpSeqTempoMultiplier = SPEED (exact frames). */
     q->arpBeatsPerSample = S1_SAMPLE_TICKS;
     q->seqGate = c->gate ? c->gate : 100;
-    S1Sequencer_setStep(q, S1_SAMPLE_TICKS * engine_arp_step_frames(p->arp.bpm, c->speed));
+    uint32_t ticks = c->s1_rate ?
+        (uint32_t)(44100.f * 60.f * s1_rate_ticks[c->s1_rate - 1] * S1_SAMPLE_TICKS /
+                   (arp_tempo(p->arp.bpm) * 192.f) + .5f) :
+        S1_SAMPLE_TICKS * engine_arp_step_frames(p->arp.bpm, c->speed);
+    S1Sequencer_setStep(q, ticks);
     q->patternRange = p->kind == ORIGINAL_SOUND_SYNTHONE ? 12 : 24;
     q->clocked = 0;
 }
@@ -380,7 +474,8 @@ void original_runtime_arp_clock(original_runtime_part *p, uint64_t pos_q8, uint3
 static void arp_follow_clock(original_runtime_arp *a)
 {
     const unsigned sp = a->cfg.speed < ARP_NSPEED ? a->cfg.speed : ARP_SPEED_1_16;
-    uint32_t len = (uint32_t)((uint64_t)a->clk_beat * arp_ticks[sp] / 24u);
+    unsigned rate = a->cfg.s1_rate ? s1_rate_ticks[a->cfg.s1_rate - 1] : 8u * arp_ticks[sp];
+    uint32_t len = (uint32_t)((uint64_t)a->clk_beat * rate / 192u);
     if (len < 2u * S1_SAMPLE_TICKS) len = 2u * S1_SAMPLE_TICKS;
     a->prm.arpBeatsPerSample = S1_SAMPLE_TICKS;
     if (len != a->prm.arpSeqTempoMultiplier || !a->prm.clocked) S1Sequencer_setStep(&a->prm, len);
@@ -403,6 +498,7 @@ int original_runtime_arp_config(original_runtime_part *p, const engine_arp_cfg *
     original_runtime_arp *a = &p->arp;
     if (was) S1Sequencer_reset(&a->seq, 0, p, arp_key_off);
     a->cfg = *c;
+    if (p->kind != ORIGINAL_SOUND_SYNTHONE || c->s1_rate > ARP_S1_RATE_COUNT) a->cfg.s1_rate = 0;
     if (!ok) return 0;
     arp_params(p);
     int now = arp_engaged(p);
@@ -686,35 +782,61 @@ int original_runtime_active(const original_runtime_part *p)
 }
 
 static int render_backend(original_runtime_part *, original_runtime_workspace *, float *, float *, unsigned);
-int original_runtime_render(original_runtime_part *p, original_runtime_workspace *w,
+int original_runtime_s1_early_ok(const original_runtime_part *p)
+{
+    if (p->kind != ORIGINAL_SOUND_SYNTHONE || p->status != ORIGINAL_RUNTIME_OK || p->stale_timers)
+        return 0;
+#if X0X_ARP_ENGINE
+    if (arp_engaged(p) || p->arp.seq.sequencerLastNotesCount)
+        return 0;
+#endif
+    return 1;
+}
+
+#if X0X_ARP_ENGINE && DNBOX_DIAG_ARP_SKIP_QUIET
+volatile uint32_t s1c_arp_quiet_frames;
+#endif
+
+RUNTIME_CONTROL(original_runtime_render) int original_runtime_render(original_runtime_part *p, original_runtime_workspace *w,
     float *left, float *right, unsigned frames)
 {
     if (!p || !w || !left || !right || frames > 256) return 0;
     if (p->status != ORIGINAL_RUNTIME_OK) return p->status;
-    if (runtime_stale_tick(p, frames) != ORIGINAL_RUNTIME_OK) return p->status;
+    if (RUNTIME_OUT(runtime_stale_tick)(p, frames) != ORIGINAL_RUNTIME_OK) return p->status;
 #if X0X_ARP_ENGINE
-    if (arp_engaged(p) || p->arp.seq.sequencerLastNotesCount) {
+    if (RUNTIME_OUT(arp_engaged)(p) || p->arp.seq.sequencerLastNotesCount) {
         /* S1Sequencer::process runs once per sample, as in S1DSPKernel; the
          * block is split where it turns notes on or off. */
         original_runtime_arp *a = &p->arp;
         unsigned done = 0;
-        if (a->clk_beat) arp_follow_clock(a);
+        if (a->clk_beat) RUNTIME_OUT(arp_follow_clock)(a);
         for (unsigned i = 0; i < frames; ++i) {
-            if (S1Sequencer_willFire(&a->seq, &a->prm, a->nheld)) {
-                if (i > done && render_backend(p, w, left + done, right + done, i - done) != ORIGINAL_RUNTIME_OK)
+#if DNBOX_DIAG_ARP_SKIP_QUIET
+            if (p->kind == ORIGINAL_SOUND_SYNTHONE) {
+                unsigned quiet = RUNTIME_OUT(S1Sequencer_skipQuiet)(&a->seq, &a->prm, a->nheld, frames - i);
+                if (quiet) {
+                    a->age += quiet <= UINT32_MAX - a->age ? quiet : UINT32_MAX - a->age;
+                    s1c_arp_quiet_frames += quiet;
+                    i += quiet - 1u;
+                    continue;
+                }
+            }
+#endif
+            if (RUNTIME_OUT(S1Sequencer_willFire)(&a->seq, &a->prm, a->nheld)) {
+                if (i > done && RUNTIME_OUT(render_backend)(p, w, left + done, right + done, i - done) != ORIGINAL_RUNTIME_OK)
                     return p->status;
                 done = i;
                 int before = a->seq.mStepCounter, first = !a->seq.previousHeldNoteNumbersAECount && a->nheld;
-                S1Sequencer_process(&a->seq, &a->prm, a->held, a->nheld, p, arp_key_on, arp_key_off);
+                RUNTIME_OUT(S1Sequencer_process)(&a->seq, &a->prm, a->held, a->nheld, p, arp_key_on, arp_key_off);
                 if (p->status != ORIGINAL_RUNTIME_OK) return p->status;
                 if (a->seq.gateOpen && (first || a->seq.mStepCounter != before)) { a->fired = 1; a->age = 0; }
-            } else S1Sequencer_process(&a->seq, &a->prm, a->held, a->nheld, p, arp_key_on, arp_key_off);
+            } else RUNTIME_OUT(S1Sequencer_process)(&a->seq, &a->prm, a->held, a->nheld, p, arp_key_on, arp_key_off);
             a->age += a->age < UINT32_MAX;
         }
-        return frames > done ? render_backend(p, w, left + done, right + done, frames - done) : p->status;
+        return frames > done ? RUNTIME_OUT(render_backend)(p, w, left + done, right + done, frames - done) : p->status;
     }
 #endif
-    return render_backend(p, w, left, right, frames);
+    return RUNTIME_OUT(render_backend)(p, w, left, right, frames);
 }
 
 static int render_backend(original_runtime_part *p, original_runtime_workspace *w,
@@ -749,7 +871,7 @@ static int render_backend(original_runtime_part *p, original_runtime_workspace *
         original_chicago_backend_workspace workspace = {w->chicago.left, w->chicago.right,
             w->chicago.converted[0], w->chicago.converted[1],
             {w->chicago.scratch[0], w->chicago.scratch[1], w->chicago.scratch[2], w->chicago.scratch[3]}, 256};
-        ok = original_chicago_backend_render(&p->dsp.chicago, &workspace, NULL, 0,
+        ok = CHICAGO_BACKEND_ENTRY(original_chicago_backend_render)(&p->dsp.chicago, &workspace, NULL, 0,
             left, right, frames) == ORIGINAL_CHICAGO_BACKEND_OK;
     }
     return runtime_result(p, ok);

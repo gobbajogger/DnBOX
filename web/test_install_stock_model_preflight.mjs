@@ -2,6 +2,7 @@
 // Real Git-source stock-model aliases and stale-selection negatives (mock UI only).
 // Run: node web/test_install_stock_model_preflight.mjs
 import assert from "node:assert/strict";
+import { packageSplitBank } from "./fm1pkg.js";
 import { readFileSync } from "node:fs";
 import { Script, createContext } from "node:vm";
 const html = readFileSync(new URL("./x0x_installer.html", import.meta.url), "utf8");
@@ -94,7 +95,7 @@ const prewriteCases = [
 let prewritePass = 0;
 for (const [label, model, accepted, expected, familyOK] of prewriteCases) {
   let writes=0, closed=0, asked=0, code=null;
-  const ctx = createContext({readSlotLayout:async()=>({slots:[]})});
+  const ctx = createContext({packageSplitBank, readSlotLayout:async()=>({slots:[]})});
   new Script(helperBody+"\nglobalThis.perform=installKeepingSlots;").runInContext(ctx);
   const dev = model ? {id:{model,text:model},link:{close(){closed++;}}} : null;
   const up = {find:async()=>dev,install:async()=>{writes++;return "simulated";}};

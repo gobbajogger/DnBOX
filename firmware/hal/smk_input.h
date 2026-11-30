@@ -63,6 +63,13 @@ enum { FM1_BTN_OCT_DOWN = 4, FM1_BTN_OCT_UP = 5 };
 enum { SMK_BTN_KNOB_BANK = 0, SMK_BTN_FADER_BANK = 1, SMK_BTN_LEFT = 2, SMK_BTN_RIGHT = 3 };   /* (outside the FM-1 panel map) */
 #define FM1_OCT_BOTH (1u << FM1_BTN_OCT_DOWN | 1u << FM1_BTN_OCT_UP)
 
+#if DNBOX_INPUT_STEADY_FRAME
+#define SMK_MATRIX_SETTLE SMK_DEB_RELEASE
+_Static_assert(SMK_MATRIX_SETTLE >= SMK_DEB_PRESS && SMK_MATRIX_SETTLE >= SMK_KEY_REL &&
+               SMK_MATRIX_SETTLE >= 2u, "full key, button and encoder debounce window");
+static uint8_t smk_matrix_frames;
+#endif
+
 /* ---------------------------------------------------------------- tables --- */
 /* 595 word per column: active-low one-hot select (stock table) */
 #define SMK_COLW(c) (~((c) < 8u ? 0x01000000u << (c) : 0x00010000u << ((c) - 8u)))
@@ -160,6 +167,7 @@ static volatile struct {
 
 /* key events beyond the FM-1's 27 (keybed keys 0..4 and 32..36): key << 8 | velocity (0 = release) */
 #define SMK_EXTQ 32u
+static volatile uint64_t smk_extq_released; /* real key-up survives FIFO cutoff */
 static volatile uint32_t smk_extq[SMK_EXTQ][2]; /* generation, physical/velocity/pitch */
 static volatile uint8_t smk_extq_w, smk_extq_r, smk_extq_overflow, smk_ext_enabled;
 static volatile uint32_t smk_ext_epoch;
@@ -229,7 +237,12 @@ FM1_INLINE void smk__latch(void)
 }
 
 /* analog slot s (0..23): mux address s / 3, channel {A, B, C}[s % 3] */
+#if DNBOX_INPUT_FAST_ADC_SLOT
+/* For an eight-bit slot, (171 * slot) >> 9 is exactly slot / 3. */
+FM1_INLINE uint32_t smk__slot_addr(uint8_t s) { return ((uint32_t)s * 171u) >> 9; }
+#else
 FM1_INLINE uint32_t smk__slot_addr(uint32_t s) { return s / 3u; }
+#endif
 
 /* -------------------------------------------------------------- velocity --- */
 static uint32_t smk_curve(const uint16_t *t, uint32_t x)   /* stock curve: 5 points -> 1..1023 */
@@ -308,6 +321,9 @@ static void fm1_input_init(void)
     for (i = 0; i < SMK_NPAD; i++)
         fm1_in.pad_base[i] = 100u;                               /* (stock init) */
     smk_col = 0;
+#if DNBOX_INPUT_STEADY_FRAME
+    smk_matrix_frames = 0;
+#endif
     smk__shift(0);                                               /* the first word: latched on the first tick */
 }
 
@@ -338,13 +354,13 @@ static void smk__key_event(uint32_t k, uint32_t vel)     /* vel 0 = release */
             fm1_in.knotes &= ~bit;
         }
         fm1_in.notes = fm1_in.knotes | fm1_in.pnotes;
-    } else {
-        smk__extq(k, vel);
     }
-    if (vel)
-        fm1_in.keys |= (uint64_t)1u << k;
-    else
-        fm1_in.keys &= ~((uint64_t)1u << k);
+    const uint64_t bit=(uint64_t)1u<<k;
+    if (!vel && (fm1_in.keys&bit)) smk_extq_released|=bit;
+    if (smk_ext_enabled && (smk_ext_enabled!=PLAT_PHYS_RELEASE || !vel))
+        smk__extq(k,vel);
+    if(vel) fm1_in.keys|=bit;
+    else fm1_in.keys&=~bit;
 }
 
 #if X0X_DIAG_STATE_TRACE
@@ -452,10 +468,21 @@ static void smk__leds(void)                        /* the next frame shows the o
 
 static void fm1__frame(void)
 {
-    uint32_t now = fm1_ticks();
-    smk__keys(now);
+#if DNBOX_INPUT_STEADY_FRAME
+    /* A row change restarts the window before this frame. After the complete
+     * window every debounce state is settled while the contacts stay put. */
+    if (smk_matrix_frames < SMK_MATRIX_SETTLE) {
+        smk_matrix_frames++;
+        uint32_t now = fm1_ticks();
+        smk__keys(now);
+        smk__buttons();
+        smk__encoders();
+    }
+#else
+    smk__keys(fm1_ticks());
     smk__buttons();
     smk__encoders();
+#endif
     smk__leds();
     fm1_in.frames++;
 }
@@ -553,7 +580,12 @@ static void smk__wheel(uint32_t wheel, uint32_t raw)
 
 static void smk__analog(uint32_t slot, uint32_t raw)
 {
-    uint32_t a = smk__slot_addr(slot), ch = slot % 3u;
+    uint32_t a = smk__slot_addr(slot);
+#if DNBOX_INPUT_FAST_ADC_SLOT
+    uint32_t ch = slot - 3u * a;
+#else
+    uint32_t ch = slot % 3u;
+#endif
     if (ch == 0u) {
         smk__pad(SMK_PADMUX[a], raw);
     } else if (ch == 1u) {
@@ -595,6 +627,9 @@ FM1_INLINE void smk__adc_start(uint32_t ch)
 
 /* ------------------------------------------------------------------- tick --- */
 /* one column per call, from the 10 kHz timer ISR (the stock ISR's order, see top) */
+#if DNBOX_INPUT_STEADY_FRAME
+__attribute__((noinline))
+#endif
 static void fm1_input_tick(void)
 {
     static const uint8_t CH[3] = {SMK_ADC_PADA, SMK_ADC_PADB, SMK_ADC_MUXC};
@@ -610,7 +645,12 @@ static void fm1_input_tick(void)
         SMK_ADC_CON = 0;
         smk_adc_slot = 0xFF;
     }
-    fm1_in.raw[col] = (uint8_t)smk__rows();
+    uint8_t rows = (uint8_t)smk__rows();
+#if DNBOX_INPUT_STEADY_FRAME
+    if (rows != fm1_in.raw[col])
+        smk_matrix_frames = 0;
+#endif
+    fm1_in.raw[col] = rows;
     if (col == 0u)                                           /* a new frame: its LED group */
         smk__common(smk_grp);
     smk__latch();                                            /* the word shifted last tick */
@@ -619,7 +659,12 @@ static void fm1_input_tick(void)
     /* the mux address for the slot after this one goes out with the next word */
     {
         uint32_t s = smk_slot, ns = s + 1u == 24u ? 0u : s + 1u;
-        smk__adc_start(CH[s % 3u]);                          /* this slot: its address was latched now */
+        /* This slot's address was latched now. */
+#if DNBOX_INPUT_FAST_ADC_SLOT
+        smk__adc_start(CH[s - 3u * smk__slot_addr(s)]);
+#else
+        smk__adc_start(CH[s % 3u]);
+#endif
         smk_adc_slot = (uint8_t)s;
         smk_slot = (uint8_t)ns;
         smk_muxw = 0xFFFFFFC7u | smk__slot_addr(ns) << 3;

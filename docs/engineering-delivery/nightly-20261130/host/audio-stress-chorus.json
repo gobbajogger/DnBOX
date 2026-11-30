@@ -1,0 +1,82 @@
+{
+  "measurement": "host; instrumented application, not a hardware ISR",
+  "frames_per_half": 512,
+  "sample_rate": 44100,
+  "deadline_ns": 11609977.324263038,
+  "owner_budget_ns": 11600000,
+  "blocks": 1024,
+  "render_cpu": {
+    "peak_ns": 3212984.0,
+    "worst_block": 520,
+    "average_ns": 478284.123046875,
+    "peak_deadline_percent": 27.674334843750003,
+    "margin_ns": 8396993.324263038,
+    "limit_fraction": 0.6,
+    "limit_ns": 6960000.0,
+    "limit_margin_ns": 3747016.0,
+    "over_limit_blocks": 0,
+    "over_deadline_blocks": 0
+  },
+  "render_wall": {
+    "peak_ns": 3212943.0,
+    "worst_block": 520,
+    "average_ns": 478168.64453125,
+    "peak_deadline_percent": 27.673981699218754,
+    "margin_ns": 8397034.324263038,
+    "limit_fraction": 0.6,
+    "limit_ns": 6960000.0,
+    "limit_margin_ns": 3747057.0,
+    "over_limit_blocks": 0,
+    "over_deadline_blocks": 0
+  },
+  "chicago_cpu": {
+    "peak_ns": 317525.0,
+    "worst_block": 814,
+    "average_ns": 42609.3056640625,
+    "peak_deadline_percent": 2.7349321289062503,
+    "margin_ns": 11292452.324263038,
+    "limit_fraction": 0.15,
+    "limit_ns": 1740000.0,
+    "limit_margin_ns": 1422475.0,
+    "over_limit_blocks": 0,
+    "over_deadline_blocks": 0
+  },
+  "miami_cpu": {
+    "peak_ns": 1474944.0,
+    "worst_block": 219,
+    "average_ns": 63728.2275390625,
+    "peak_deadline_percent": 12.704107500000001,
+    "margin_ns": 10135033.324263038,
+    "limit_fraction": 0.15,
+    "limit_ns": 1740000.0,
+    "limit_margin_ns": 265056.0,
+    "over_limit_blocks": 0,
+    "over_deadline_blocks": 0
+  },
+  "ui_cpu": {
+    "peak_ns": 550029.0,
+    "worst_block": 161,
+    "average_ns": 271265.2685546875,
+    "peak_deadline_percent": 4.73755447265625,
+    "margin_ns": 11059948.324263038,
+    "limit_fraction": 1,
+    "limit_ns": 11600000,
+    "limit_margin_ns": 11049971.0,
+    "over_limit_blocks": 0,
+    "over_deadline_blocks": 0
+  },
+  "hardware_dropouts": null,
+  "target_acceptance": "NOT_RUN",
+  "limits": [
+    "CPU0 and CPU1 work is serialized by the host platform substitute.",
+    "USB/BLE messages use production consumers but no radio/USB driver or interrupts.",
+    "UI runs between audio halves; IRQ nesting, SPI/XIP contention and DMA are absent.",
+    "UI CPU is reported separately and is outside the timed audio half.",
+    "Observed host deadline overruns are not measured hardware dropouts.",
+    "Observed maxima are workload samples, not a worst-case execution-time proof."
+  ],
+  "host_timing_within_requested_limits": true,
+  "csv_sha256": "5e98aebbb6729e75f0cc1fb1a07d490a1624f6d908a60feff76b347107cc2a6d",
+  "pcm_bytes": 4194304,
+  "pcm_sha256": "9cae94f730f9a1d0402b1faccf4d5e0c795b21b8ee0a8db6b9d71583b4745a6a"
+}

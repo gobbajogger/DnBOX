@@ -1,0 +1,28 @@
+{
+  "profile_prefix": "dual-island-big1",
+  "units": {
+    "chicago_drive": [
+      "-Oz"
+    ],
+    "drum808": [
+      "-fno-unroll-loops",
+      "-fno-jump-tables"
+    ],
+    "drum909": [
+      "-Os",
+      "-fno-jump-tables"
+    ],
+    "s1c": [
+      "-Os",
+      "-fno-lto",
+      "-mllvm",
+      "-pi32v2-sched-type=3"
+    ],
+    "s1u": [
+      "-fno-jump-tables"
+    ],
+    "master": [
+      "-fno-jump-tables"
+    ]
+  }
+}

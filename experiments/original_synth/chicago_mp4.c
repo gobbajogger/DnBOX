@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "chicago_mp4.h"
 #include "binary32_classify.h"
+#include "../../firmware/hal/fm_mac.h"
 #include <math.h>
 #include "binary32_math.h"
 #include <string.h>
@@ -63,20 +64,85 @@ int original_chicago_mp4_sample(original_chicago_mp4 *s,float input,float *out){
 static inline float ck_clamp(float x,float lo,float hi){return x<lo?lo:x>hi?hi:x;}
 static inline float ck_saw(float p,float correction){return p-ck_clamp((p*correction)*128.0f,-1,1);}
 static inline float ck_wave(unsigned shape,float p,float width,float correction,float triangle){
- if(shape==0){float t=2.0f*(.5f-original_binary32_abs(p));float t2=t*t,t3=t*t2;return t+triangle*t3;}
+ if(shape==0){float t=2.0f*(.5f-original_binary32_abs(p));float t2=t*t,t3=t*t2;return fm_mac_add(t,triangle,t3);}
  float value=ck_saw(p,correction);
  if(shape>=2){float q=p+(width+width);if(q>1)q=q-2;value=value-ck_saw(q,correction);}
  return value;
 }
 static inline float ck_phase(uint32_t u){return (float)(int32_t)u*0x1p-31f;}
 static inline float ck_xadvance(original_ramp *r){float n=r->current+r->delta;if((r->delta>0)!=(r->target>n))n=r->target;r->current=n;return n;}
+#define CK_SPARSE_SECOND (DNBOX_DIAG_CHICAGO_SPARSE && DNBOX_DIAG_CHICAGO_SPARSE_SECOND)
+#if CK_SPARSE_SECOND
+volatile uint32_t ck_diag_sparse_second_frames;
+#endif
+#if DNBOX_DIAG_CHICAGO_SPARSE
+uint32_t ck_diag_sparse_frames;
+
+static
+#if DNBOX_DIAG_CHICAGO_VOICE_SRAM
+inline __attribute__((always_inline))
+#endif
+int silent_ramp(const original_ramp *r)
+{
+ return (original_math_bits(r->current)|original_math_bits(r->target)|
+         (original_math_bits(r->delta)&UINT32_C(0x7fffffff)))==0;
+}
+
+static
+#if DNBOX_DIAG_CHICAGO_VOICE_SRAM
+inline __attribute__((always_inline))
+#endif
+void advance_pair(uint32_t phase[2],const uint32_t increment[2],uint32_t frames)
+{
+ const uint32_t master=increment[0];
+ const float scaled=(float)increment[1]*0x1p-31f;
+ const float clipped=ck_clamp(scaled,-1,1)*0x1p31f;
+ const uint32_t slave=clipped>=0x1p31f?INT32_MAX:(uint32_t)clipped;
+ /* Bias the signed phase so a hard-sync crossing is an unsigned wrap.
+  * Just after a wrap this phase is within one increment of UINT32_MAX. */
+ const uint32_t from=phase[0]^UINT32_C(0x80000000);
+ phase[0]-=master*frames;
+ if(frames>from/master){
+  const uint32_t after=(UINT32_MAX-(phase[0]^UINT32_C(0x80000000)))/master;
+  phase[1]=INT32_MAX-slave*after;
+ }else phase[1]-=slave*frames;
+}
+
+#endif
 /* One sample. Locals stand in for the voice state; the caller loads and
  * stores them once per span. Commit order matches the original: phases,
  * gain ramps and noise advance before the filter checks; the filter state
  * changes only when every filter value is finite. */
 static inline __attribute__((always_inline)) int ck_step(const original_prepared_oscillators *p,float vco_gain,
  uint32_t phase[4],original_ramp og[4],original_ramp st[2],original_ramp *ngr,uint32_t *nsp,
- float H[5],original_ramp *ra,original_ramp *re,original_ramp *rr,uint32_t *lo,uint32_t *ro){
+ float H[5],original_ramp *ra,original_ramp *re,original_ramp *rr,uint32_t *lo,uint32_t *ro
+#if DNBOX_DIAG_CHICAGO_SPARSE
+ ,int sparse
+#endif
+ ){
+#if DNBOX_DIAG_CHICAGO_SPARSE
+ float mix;
+ if(sparse){
+#if CK_SPARSE_SECOND
+  /* Both admitted waveforms share this renderer. The second master is
+   * accumulated from +0, as in the original four-oscillator mix. */
+  const unsigned i=sparse==2?2u:0u;
+  phase[i]-=p->controls.increment[i];
+  const float gain=og[i].current;
+  mix=0.0f;
+  if(gain!=0.0f){
+   const float sample=ck_wave(i?3:1,ck_phase(phase[i]),p->controls.width[i],p->correction[i],p->triangle[i]);
+   mix=i?fm_mac_add(0.0f,sample,gain*.5f):sample*(gain*.5f);
+  }
+  (void)ck_xadvance(&og[i]);
+#else
+  phase[0]-=p->controls.increment[0];
+  const float gain=og[0].current;
+  mix=gain!=0.0f?ck_saw(ck_phase(phase[0]),p->correction[0])*(gain*.5f):0.0f;
+  (void)ck_xadvance(&og[0]);
+#endif
+ }else{
+#endif
  const original_osc_controls *c=&p->controls;float w[4],gain[4];
  for(unsigned i=0;i<4;i++)gain[i]=og[i].current;
  for(unsigned i=0;i<4;i+=2){
@@ -90,17 +156,26 @@ static inline __attribute__((always_inline)) int ck_step(const original_prepared
   if((int32_t)phase[i]>(int32_t)old)phase[i+1]=0x7fffffffu;
   w[i+1]=gain[i+1]!=0.0f?ck_wave(c->shape[i+1],ck_phase(phase[i+1]),c->width[i+1],p->correction[i+1],p->triangle[i+1]):0.0f;
  }
- float mix=gain[0]!=0.0f?w[0]*(gain[0]*.5f):0.0f;for(unsigned i=1;i<4;i++)if(gain[i]!=0.0f)mix=mix+w[i]*(gain[i]*.5f);
+#if !DNBOX_DIAG_CHICAGO_SPARSE
+ float mix=gain[0]!=0.0f?w[0]*(gain[0]*.5f):0.0f;
+#else
+ mix=gain[0]!=0.0f?w[0]*(gain[0]*.5f):0.0f;
+#endif
+ for(unsigned i=1;i<4;i++)if(gain[i]!=0.0f)mix=fm_mac_add(mix,w[i],gain[i]*.5f);
  for(unsigned i=0;i<4;i++)(void)ck_xadvance(&og[i]);
+#if DNBOX_DIAG_CHICAGO_SPARSE
+ }
+#endif
  float ng=ck_xadvance(ngr);uint32_t ns=*nsp;unsigned choose=(ns&0x40000000u)==0;*nsp=(ns+ns)^(choose?8393u:0);
  float input=ng*(choose?.5f:-.5f)+mix;input=vco_gain*input;
  if(!original_binary32_isfinite(input))return 0;
  original_ramp a2=*ra,e2=*re,r2=*rr;
  float A=advance(&a2),E=advance(&e2),R=advance(&r2);
- float tmp=H[3]+E*H[4],d=H[4]-E*tmp;
+ float tmp=fm_mac_add(H[3],E,H[4]),d=fm_mac_sub(H[4],E,tmp);
  if(!original_binary32_isfinite(d))return 0;
  float u=original_binary32_abs(d)>=1?0:1-original_binary32_abs(d);float u2=u*u,u4=u2*u2,u5=u*u4;float v5=1-u5;float nonlinear=d>=0?v5:-v5;
- float v=input-R*nonlinear,z1=v+A*(H[0]-v),z2=z1+A*(H[1]-z1),z3=z2+A*(H[2]-z2),z4=z3+A*(H[3]-z3);
+ float v=fm_mac_sub(input,R,nonlinear),z1=fm_mac_add(v,A,H[0]-v),z2=fm_mac_add(z1,A,H[1]-z1);
+ float z3=fm_mac_add(z2,A,H[2]-z2),z4=fm_mac_add(z3,A,H[3]-z3);
  if(!original_binary32_isfinite(z1)||!original_binary32_isfinite(z2)||!original_binary32_isfinite(z3)||!original_binary32_isfinite(z4)||!original_binary32_isfinite(tmp))return 0;
  *ra=a2;*re=e2;*rr=r2;H[0]=z1;H[1]=z2;H[2]=z3;H[3]=z4;H[4]=tmp;
  float l=ck_xadvance(&st[0]),r=ck_xadvance(&st[1]);
@@ -124,22 +199,29 @@ static inline __attribute__((always_inline)) int ck_step_hold(const original_pre
   if((int32_t)phase[i]>(int32_t)old)phase[i+1]=0x7fffffffu;
   w[i+1]=gain[i+1]!=0.0f?ck_wave(c->shape[i+1],ck_phase(phase[i+1]),c->width[i+1],p->correction[i+1],p->triangle[i+1]):0.0f;
  }
- float mix=gain[0]!=0.0f?w[0]*(gain[0]*.5f):0.0f;for(unsigned i=1;i<4;i++)if(gain[i]!=0.0f)mix=mix+w[i]*(gain[i]*.5f);
+ float mix=gain[0]!=0.0f?w[0]*(gain[0]*.5f):0.0f;for(unsigned i=1;i<4;i++)if(gain[i]!=0.0f)mix=fm_mac_add(mix,w[i],gain[i]*.5f);
  unsigned choose=(*nsp&0x40000000u)==0;*nsp=(*nsp+*nsp)^(choose?8393u:0);
  float input=ng*(choose?.5f:-.5f)+mix;input=vco_gain*input;
  if(!original_binary32_isfinite(input))return 0;
- float tmp=H[3]+E*H[4],d=H[4]-E*tmp;
+ float tmp=fm_mac_add(H[3],E,H[4]),d=fm_mac_sub(H[4],E,tmp);
  if(!original_binary32_isfinite(d))return 0;
  float u=original_binary32_abs(d)>=1?0:1-original_binary32_abs(d);float u2=u*u,u4=u2*u2,u5=u*u4;float v5=1-u5;float nonlinear=d>=0?v5:-v5;
- float v=input-R*nonlinear,z1=v+A*(H[0]-v),z2=z1+A*(H[1]-z1),z3=z2+A*(H[2]-z2),z4=z3+A*(H[3]-z3);
+ float v=fm_mac_sub(input,R,nonlinear),z1=fm_mac_add(v,A,H[0]-v),z2=fm_mac_add(z1,A,H[1]-z1);
+ float z3=fm_mac_add(z2,A,H[2]-z2),z4=fm_mac_add(z3,A,H[3]-z3);
  if(!original_binary32_isfinite(z1)||!original_binary32_isfinite(z2)||!original_binary32_isfinite(z3)||!original_binary32_isfinite(z4)||!original_binary32_isfinite(tmp))return 0;
  H[0]=z1;H[1]=z2;H[2]=z3;H[3]=z4;H[4]=tmp;
  *lo=original_math_bits(z4*sl);*ro=original_math_bits(z4*sr);return 1;
 }
+#if DNBOX_DIAG_CHICAGO_VOICE_SRAM
+__attribute__((always_inline))
+#endif
 static inline int ramp_held(const original_ramp *r){return r->delta==0.0f&&r->current==r->target;}
 
 /* n samples (n>=1) into bit-pattern outputs. Returns 0 at the first
  * nonfinite filter value, with state committed as the per-sample path. */
+#if DNBOX_DIAG_CHICAGO_VOICE_SRAM && defined(__PI32V2__)
+__attribute__((section(".text.original_chicago_voice_span_guarded")))
+#endif
 int original_chicago_voice_span(original_voice_gain *vg,original_oscillators *ph,const original_prepared_oscillators *p,
  original_ramp *noise_gain,uint32_t *noise_state,float vco_gain,original_chicago_mp4 *f,uint32_t *left,uint32_t *right,uint32_t n){
  if(!p->ready||!f->prepared)return 0;
@@ -155,7 +237,49 @@ int original_chicago_voice_span(original_voice_gain *vg,original_oscillators *ph
   float A=ra.target,E=re.target,R=rr.target,sl=st[0].current,sr=st[1].current,ng=ngr.current;
   for(uint32_t k=0;k<n;k++)if(!ck_step_hold(p,vco_gain,phase,gain,ng,A,E,R,sl,sr,&ns,H,left+k,right+k)){ok=0;break;}
  }else{
+#if DNBOX_DIAG_CHICAGO_SPARSE
+#if CK_SPARSE_SECOND
+  const int allowed=n>=8&&p->controls.xmod==0.0f&&
+    p->controls.increment[0]>0&&p->controls.increment[0]<=INT32_MAX&&
+    p->controls.increment[2]>0&&p->controls.increment[2]<=INT32_MAX&&
+    silent_ramp(&og[1])&&silent_ramp(&og[3]);
+  int sparse=0;
+  if(allowed){
+   if(p->controls.shape[0]==1&&p->correction[0]>=0.0f&&p->correction[0]<=1.0f&&silent_ramp(&og[2]))
+    sparse=1;
+   else if(p->controls.shape[2]==3&&p->correction[2]>=0.0f&&p->correction[2]<=1.0f&&
+      p->controls.width[2]>=0.0f&&p->controls.width[2]<=1.0f&&silent_ramp(&og[0])&&!silent_ramp(&og[2]))
+    sparse=2;
+  }
+#else
+  const int sparse=n>=8&&p->controls.xmod==0.0f&&p->controls.shape[0]==1&&p->correction[0]>=0.0f&&p->correction[0]<=1.0f&&
+    p->controls.increment[0]>0&&p->controls.increment[0]<=INT32_MAX&&
+    p->controls.increment[2]>0&&p->controls.increment[2]<=INT32_MAX&&
+    silent_ramp(&vg->oscillator[1])&&silent_ramp(&vg->oscillator[2])&&silent_ramp(&vg->oscillator[3]);
+#endif
+  uint32_t k=0;
+  for(;k<n;k++)if(!ck_step(p,vco_gain,phase,og,st,&ngr,&ns,H,&ra,&re,&rr,left+k,right+k,sparse)){ok=0;break;}
+  if(sparse){
+   /* Undo the audible master's advances in unsigned arithmetic. Then apply
+    * both master/slave pairs exactly, including the faulting sample's phase. */
+   const uint32_t attempted=k+(k!=n);
+#if CK_SPARSE_SECOND
+   const unsigned i=sparse==2?2u:0u;
+   phase[i]+=p->controls.increment[i]*attempted;
+#else
+   phase[0]+=p->controls.increment[0]*attempted;
+#endif
+   advance_pair(phase,p->controls.increment,attempted);
+   advance_pair(phase+2,p->controls.increment+2,attempted);
+#if CK_SPARSE_SECOND
+   if(sparse==2)ck_diag_sparse_second_frames+=attempted;
+   else
+#endif
+    ck_diag_sparse_frames+=attempted;
+  }
+#else
   for(uint32_t k=0;k<n;k++)if(!ck_step(p,vco_gain,phase,og,st,&ngr,&ns,H,&ra,&re,&rr,left+k,right+k)){ok=0;break;}
+#endif
  }
  for(unsigned i=0;i<4;i++){ph->phase[i]=phase[i];vg->oscillator[i]=og[i];}
  vg->stereo[0]=st[0];vg->stereo[1]=st[1];*noise_gain=ngr;*noise_state=ns;
@@ -164,6 +288,10 @@ int original_chicago_voice_span(original_voice_gain *vg,original_oscillators *ph
 }
 int original_chicago_voice_kernel(original_voice_gain *vg,original_oscillators *ph,const original_prepared_oscillators *p,
  original_ramp *noise_gain,uint32_t *noise_state,float vco_gain,original_chicago_mp4 *f,float *left,float *right){
+#if DNBOX_DIAG_CHICAGO_VOICE_SRAM
+ uint32_t l,r;if(!FM1_RENDER_ENTRY(original_chicago_voice_span)(vg,ph,p,noise_gain,noise_state,vco_gain,f,&l,&r,1))return 0;
+#else
  uint32_t l,r;if(!original_chicago_voice_span(vg,ph,p,noise_gain,noise_state,vco_gain,f,&l,&r,1))return 0;
+#endif
  *left=original_math_float(l);*right=original_math_float(r);return 1;
 }

@@ -78,6 +78,7 @@ import hashlib
 import os
 import queue
 import re
+import struct
 import sys
 import time
 import zlib
@@ -263,7 +264,7 @@ def package_damage(image):
         typ = int.from_bytes(e[0:2], "little")
         # flash.bin (0) and ota.bin (100), what the device installs, carry the CRC of their bytes as
         # served. The stock packer's other entries store a CRC of something else: bounds only.
-        if typ in (0, 100, XDATA_TYPE, FITTAB_TYPE, FDATA_TYPE) and _crc16(image[off:off + size]) != dcrc:
+        if typ in (0, 100, XDATA_TYPE, FITTAB_TYPE, FDATA_TYPE, *fm1pkg_make.S1_SPLIT_TYPES) and _crc16(image[off:off + size]) != dcrc:
             return f"{name}: CRC"
     return None
 
@@ -312,6 +313,37 @@ def package_fdata(image):
             return bytes(image[off:off + size])
     return None
 
+
+def package_split_bank(image):
+    """Refuse a mismatched pair or layout even when --force was used."""
+    ext, legacy = {}, 0
+    m = fm1pkg_make.slotmap_of(image)
+    hdr = _dec(image[:0x40])
+    for i in range(int.from_bytes(hdr[8:10], "little")):
+        e = _dec(image[0x40 + i*0x50:0x40 + (i+1)*0x50])
+        typ = int.from_bytes(e[:2], "little")
+        if typ == FDATA_TYPE:
+            legacy += 1
+        if typ not in fm1pkg_make.S1_SPLIT_TYPES:
+            continue
+        if typ in ext:
+            raise InstallError("badpkg", "duplicate Synth One bank extent")
+        off, n = struct.unpack_from("<II", e, 8)
+        ext[typ] = bytes(image[off:off+n])
+    if not ext and m != list(fm1pkg_make.S1_SPLIT_MAP):
+        return None
+    if legacy or set(ext) != set(fm1pkg_make.S1_SPLIT_TYPES) or m != list(fm1pkg_make.S1_SPLIT_MAP):
+        raise InstallError("badpkg", "incomplete or incompatible Synth One split bank")
+    if package_damage(image):
+        raise InstallError("badpkg", "damaged Synth One package")
+    actual = tuple(ext[k] for k in fm1pkg_make.S1_SPLIT_TYPES)
+    try:
+        joined = b"".join(actual)[:85380]
+        if actual != fm1pkg_make.s1_split_images(joined):
+            raise ValueError("wrong Synth One extent size or padding")
+    except ValueError as e:
+        raise InstallError("badpkg", str(e)) from e
+    return joined
 
 ED_XDATA = 50                                       # editor.c: XDATA in use + the region header as read now
 ED_FITTAB = 51                                      # editor.c: FITTAB present + the region header as read now
@@ -695,9 +727,13 @@ class Updater:
         if not same_model(dev.id.text, product):
             dev.link.close()
             raise InstallError("model", f"the device is {dev.id.text}, the package is for {product}")
+        split = package_split_bank(image)
+        if split is not None and not getattr(self, "_split_backup_ok", False):
+            dev.link.close()
+            raise InstallError("slots", "split bank requires a verified sample backup in this session")
         ota = dev if dev.id.loader else self.check(dev, image, step)
         self.write(ota, image, step)
-        return self.verify(product, step, package_xdata(image), package_fittab(image), package_fdata(image))
+        return self.verify(product, step, package_xdata(image), package_fittab(image), split if split is not None else package_fdata(image))
 
 
 # ---------------------------------------------------------- sample slots ---
@@ -1050,6 +1086,9 @@ def run(a, backend, out, ask):
     product, image = load_package(a.package, a.force)
     print(f"package: {product}  ({a.package})", file=out)
     image = with_ctl(a, product, image, out)
+    split = package_split_bank(image)
+    if split is not None and a.no_slots:
+        raise InstallError("slots", "split bank cannot skip sample verification")
     dev = up.find()
     if not dev:
         raise not_found(up)
@@ -1069,7 +1108,7 @@ def run(a, backend, out, ask):
                                     "any saved slots after the firmware update")
     if not dev.id.loader and not a.no_slots and same_keyboard(dev.id.text, product):
         try:
-            move = plan_slots(dev, image, product, require_backup=bool(a.backup))
+            move = plan_slots(dev, image, product, require_backup=bool(a.backup) or split is not None)
         except (xs.SlotError, TimeoutError) as e:
             dev.link.close()
             raise InstallError("slots", f"the requested slot backup cannot start ({e}); nothing was written")
@@ -1102,6 +1141,19 @@ def run(a, backend, out, ask):
             dev.link.close()
             raise InstallError("slots", f"the slot backup failed ({e}); nothing was written. Run "
                                         "tools/x0x_slots.py backup FILE, then install with --no-slots")
+    if split is not None:
+        try:
+            if not move or not move.images or tuple(move.new_map) != fm1pkg_make.S1_SPLIT_MAP:
+                raise xs.SlotError("no verified backup for the split map")
+            for i, (img, (off, cap)) in enumerate(zip(move.images, move.new_map, strict=True)):
+                if move.old_map[i][0] != off or (img is not None and len(img) > cap):
+                    raise xs.SlotError(f"slot {i+1} cannot be preserved in place; nothing was written")
+            # Full image lengths are authoritative; at_risk() uses rounded probe KiB.
+            move.risk = []
+            up._split_backup_ok = True
+        except (ValueError, IndexError, xs.SlotError) as e:
+            dev.link.close()
+            raise InstallError("slots", str(e)) from e
     prog = Progress(out)
     try:
         up.install(dev, image, product, prog)

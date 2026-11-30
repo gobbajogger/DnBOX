@@ -1,0 +1,4 @@
+{"header": 32, "bank_table": 208, "index_tables": 348, "name_code_tables": 111, "column_codes": 581, "column_dictionaries": 4925, "global_values": 12794, "program_records": 42203, "total": 61208, "global_entries": 6151, "column_entries": 4029}
+post-tail idle/wake: 6 cases, 0 idle misses, 6 audible wakes, 0 advanced frames
+post-tail idle/wake: 6 cases, 0 idle misses, 6 audible wakes, 51084 advanced frames
+71b3a4c6f401563622ae338dc058656500a9f3ee8ec500539bb47d0370647734  ${SOURCE}/build/host/iso/s1c-idle-tail/tmp/s1c-idle-tail.MxYaPI/candidate.bin

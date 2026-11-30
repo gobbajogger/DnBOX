@@ -3,6 +3,10 @@
 #include "../wobble/miami_fx_conversion.h"
 #include <assert.h>
 #include <string.h>
+#if DNBOX_DIAG_CHICAGO_SETTLED_OUTPUT
+#include "chicago_fx2_compact.h"
+#include <float.h>
+#endif
 static void parameter(void *p,unsigned id,unsigned value){int ok=original_chicago_fx2_wrapper_set(p,id,value);assert(ok);(void)ok;}
 static int routing_valid(const original_chicago_routing *r){
  return r&&r->fx[0][0]==19&&r->fx[0][1]<=1&&r->fx[1][1]<=1&&r->fx[0][2]<=127&&r->fx[0][3]<=127&&r->fx[1][2]<=127&&r->fx[1][3]<=127;
@@ -24,6 +28,36 @@ int original_chicago_engine_output_apply(original_chicago_engine_output *s,const
 typedef struct {original_chicago_fx2_wrapper *wrapper;original_chicago_fx2_workspace *workspace;int status;} context;
 static void process(void *p,int16_t *l,int16_t *r,uint32_t n){context *c=p;c->status=original_chicago_fx2_wrapper_process(c->wrapper,c->workspace,l,r,n);}
 static void reset(void *p){context *c=p;original_chicago_fx2_wrapper_reset(c->wrapper);}
+#if DNBOX_DIAG_CHICAGO_SETTLED_OUTPUT
+volatile uint32_t chicago_settled_output_frames;
+
+static __attribute__((noinline)) int settled_output(original_chicago_engine_output *s,
+ const original_chicago_output_workspace *w,const original_chicago_fx2_workspace *fxw,
+ float volume,const uint32_t *il,const uint32_t *ir,uint32_t *ol,uint32_t *orr,uint32_t n,unsigned fz)
+{
+ original_chicago_output *o=&s->output;
+ original_master *m=&o->master;
+ original_chicago_drive_wrapper *fx1=&o->fx1;
+ const original_chicago_fx2_wrapper *fx2=&s->fx2;
+ float gain=volume*4.0f;
+ if(!w||n>w->capacity||w->capacity>4096||fz>1||!ol||!orr||ol==orr||il!=ol||ir!=orr||
+    !w->left||!w->right||w->left==w->right||w->wet_left!=fxw->new_left||w->wet_right!=fxw->new_right||
+    w->wet_left==w->wet_right||!(gain>=FLT_MIN&&gain<=4)||m->desired_mute||m->committed_mute||m->current!=gain)
+  return 0;
+ for(unsigned slot=0;slot<2;++slot)
+  if(!o->enable_slot[slot]||!o->process_slot[slot]||o->reset_countdown[slot]>0)return 0;
+ if(fx1->switch_dirty||fx1->initial_selection_pending||!fx1->selected||fx1->transitioning||
+    fx1->queue.cursor<fx1->queue.count||fx1->activity_counter>=0||fx1->wet_target!=32767||
+    ((uint32_t)fx1->wet_accumulator>>15)!=32767u||fx2->switch_dirty||fx2->type_dirty||fx2->transitioning||
+    fx2->activity_counter>=0||fx2->wet_target!=32767||((uint32_t)fx2->wet_accumulator>>15)!=32767u||
+    !original_chicago_fx2_compact_active_bypass(fx2))
+  return 0;
+ if(!original_chicago_drive_mono_output(&fx1->drive,w,fxw,ol,orr,n,gain))return 0;
+ m->target=gain;m->step=0;m->current=gain;
+ chicago_settled_output_frames+=n;
+ return 1;
+}
+#endif
 static int process_core(original_chicago_engine_output *s,original_chicago_output_workspace *w,original_chicago_fx2_workspace *fxw,const original_chicago_routing *r,const uint32_t *il,const uint32_t *ir,uint32_t *ol,uint32_t *orr,uint32_t n,unsigned fz,unsigned known_zero){
  if(!s||!r)return 0;
  if(!n)return 1;
@@ -61,6 +95,9 @@ static int process_core(original_chicago_engine_output *s,original_chicago_outpu
   }
   return original_master_process(m,r->master_squared,ol,orr,ol,orr,n);
  }
+#if DNBOX_DIAG_CHICAGO_SETTLED_OUTPUT
+ if(!known_zero&&settled_output(s,w,fxw,r->master_squared,il,ir,ol,orr,n,fz))return 1;
+#endif
  context c={&s->fx2,fxw,1};const original_chicago_fx2 callbacks={&c,process,reset};
  int ok=original_chicago_output_process(&s->output,w,&callbacks,r->master_squared,il,ir,ol,orr,n,fz);
  return ok&&c.status;

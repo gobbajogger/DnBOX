@@ -1,0 +1,6 @@
+c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f  /workspace/scratch/617ee0d9cd97/nightly/artifacts/nightly-dev/c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f/DnBOX-0.0.31-SMK37-Pro.fwsc
+PASS: 21 interrupted-sector and 2 final-handshake resumes; unchanged five BREAKs, recovery shadows and protected regions; corrupt, missing and oversized inputs refused before writes
+Mock split-data loader exit=0
+9656ff05919366b60b857204248cf4eedda113ccbde4310b92089dec88d31e90  docs/engineering-delivery/playback-screen-lag/packages/DnBOX-0.0.31-SMK37-Pro-display.fwsc
+PASS: 21 interrupted-sector and 2 final-handshake resumes; unchanged five BREAKs, recovery shadows and protected regions; corrupt, missing and oversized inputs refused before writes
+Mock split-data loader exit=0

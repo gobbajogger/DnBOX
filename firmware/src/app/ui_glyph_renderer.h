@@ -6,6 +6,9 @@
 
 static X0X_COLD __attribute__((noinline)) void cv_stroke_aa(float x0,float y0,float x1,float y1,float width,uint16_t col)
 {
+#if X0X_CANVAS_TAPE && defined(X0X_HOST)
+    if(cv_tape_capturing)__builtin_trap();
+#endif
     float dx=x1-x0,dy=y1-y0,len2=dx*dx+dy*dy,r=width*.5f;
     int xmin=(int)fm_floorf((x0<x1?x0:x1)-r-.5f);
     int xmax=(int)fm_floorf((x0>x1?x0:x1)+r+.5f);
@@ -24,11 +27,31 @@ static X0X_COLD __attribute__((noinline)) void cv_stroke_aa(float x0,float y0,fl
         if(a>0)px_blend(x,y,col,(uint32_t)(a>=1?16:a*16+.5f));
     }
 }
-static void cv_line_aa(float x0,float y0,float x1,float y1,uint16_t col)
-{ cv_stroke_aa(x0,y0,x1,y1,2.f,col); }
 static void cv_poly_aa(const float *xy,int n,uint16_t col)
 {
-    for(int i=1;i<n;i++)cv_line_aa(xy[2*i-2],xy[2*i-1],xy[2*i],xy[2*i+1],col);
+#if X0X_CANVAS_TAPE
+    if(cv_tape_capturing) {
+        if(n<2)return;
+        float lo=xy[1],hi=lo;
+        for(int i=1;i<n;i++){ float y=xy[2*i+1]; if(y<lo)lo=y; if(y>hi)hi=y; }
+        const int16_t args[]={n,col};
+        cv_tape_write(CVT_POLY,(int)fm_floorf(lo-1.5f),(int)fm_floorf(hi+2.5f),args,sizeof args,xy,2*n*sizeof *xy);
+        return;
+    }
+#endif
+    for(int i=1;i<n;i++)
+        cv_stroke_aa(xy[2*i-2],xy[2*i-1],xy[2*i],xy[2*i+1],2.f,col);
+}
+static void cv_line_aa(float x0,float y0,float x1,float y1,uint16_t col)
+{
+#if X0X_CANVAS_TAPE
+    if(cv_tape_capturing) {
+        const float xy[]={x0,y0,x1,y1};
+        cv_poly_aa(xy,2,col);
+        return;
+    }
+#endif
+    cv_stroke_aa(x0,y0,x1,y1,2.f,col);
 }
 
 #define UI_EASE_OMEGA (5.f/.12f)

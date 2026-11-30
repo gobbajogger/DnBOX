@@ -1,0 +1,295 @@
+{
+  "source": "gh-pages:e3fa6cd679a5df666984a51ef38a25456068bc89",
+  "results": [
+    {
+      "version": "0.0.28",
+      "model": "elite",
+      "bytes": 751124,
+      "sha": "ba43e0646e760a4381bfa3883845bba51a6e9451297a06cdc362634583450cb2",
+      "product": "SMK-37 Elite_900",
+      "logicalBytes": 751104,
+      "headerCRC": "PASS",
+      "listCRC": "PASS",
+      "fileCRCs": "PASS",
+      "nestedAppCRCs": "PASS",
+      "controllerSha": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "controllerBytes": 61552,
+      "splitBytes": 85380,
+      "count": 6,
+      "entries": [
+        {
+          "type": 0,
+          "offset": "0x400",
+          "size": 643072,
+          "crc16": "83cd",
+          "name": "flash.bin"
+        },
+        {
+          "type": 100,
+          "offset": "0x9d400",
+          "size": 8542,
+          "crc16": "813b",
+          "name": "ota.bin"
+        },
+        {
+          "type": 101,
+          "offset": "0x9f600",
+          "size": 8192,
+          "crc16": "be04",
+          "name": "xdata.bin"
+        },
+        {
+          "type": 102,
+          "offset": "0xa1600",
+          "size": 4096,
+          "crc16": "6994",
+          "name": "fittab.bin"
+        },
+        {
+          "type": 104,
+          "offset": "0xa2600",
+          "size": 69632,
+          "crc16": "6b71",
+          "name": "s1-head.bin"
+        },
+        {
+          "type": 105,
+          "offset": "0xb3600",
+          "size": 16384,
+          "crc16": "2375",
+          "name": "s1-tail.bin"
+        }
+      ]
+    },
+    {
+      "version": "0.0.28",
+      "model": "pro",
+      "bytes": 751124,
+      "sha": "8e1527fa9bc680fc0484c1d61d6d4071e38b4b198baf184b0f6a39b392909a20",
+      "product": "SMK-37 Pro_900",
+      "logicalBytes": 751104,
+      "headerCRC": "PASS",
+      "listCRC": "PASS",
+      "fileCRCs": "PASS",
+      "nestedAppCRCs": "PASS",
+      "controllerSha": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "controllerBytes": 61552,
+      "splitBytes": 85380,
+      "count": 6,
+      "entries": [
+        {
+          "type": 0,
+          "offset": "0x400",
+          "size": 643072,
+          "crc16": "47dc",
+          "name": "flash.bin"
+        },
+        {
+          "type": 100,
+          "offset": "0x9d400",
+          "size": 8539,
+          "crc16": "cf1e",
+          "name": "ota.bin"
+        },
+        {
+          "type": 101,
+          "offset": "0x9f600",
+          "size": 8192,
+          "crc16": "be04",
+          "name": "xdata.bin"
+        },
+        {
+          "type": 102,
+          "offset": "0xa1600",
+          "size": 4096,
+          "crc16": "6994",
+          "name": "fittab.bin"
+        },
+        {
+          "type": 104,
+          "offset": "0xa2600",
+          "size": 69632,
+          "crc16": "6b71",
+          "name": "s1-head.bin"
+        },
+        {
+          "type": 105,
+          "offset": "0xb3600",
+          "size": 16384,
+          "crc16": "2375",
+          "name": "s1-tail.bin"
+        }
+      ]
+    },
+    {
+      "version": "0.0.27",
+      "model": "elite",
+      "bytes": 726292,
+      "sha": "3cd2e16cc7119bf82e6274c3f46d2caad0dd576c0818dc43f9ab817a9dd1eee2",
+      "product": "SMK-37 Elite_900",
+      "logicalBytes": 726272,
+      "headerCRC": "PASS",
+      "listCRC": "PASS",
+      "fileCRCs": "PASS",
+      "nestedAppCRCs": "PASS",
+      "controllerSha": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "controllerBytes": 61552,
+      "splitBytes": null,
+      "count": 5,
+      "entries": [
+        {
+          "type": 0,
+          "offset": "0x400",
+          "size": 643072,
+          "crc16": "7a5d",
+          "name": "flash.bin"
+        },
+        {
+          "type": 100,
+          "offset": "0x9d400",
+          "size": 8330,
+          "crc16": "ebff",
+          "name": "ota.bin"
+        },
+        {
+          "type": 101,
+          "offset": "0x9f500",
+          "size": 8192,
+          "crc16": "be04",
+          "name": "xdata.bin"
+        },
+        {
+          "type": 102,
+          "offset": "0xa1500",
+          "size": 4096,
+          "crc16": "68a4",
+          "name": "fittab.bin"
+        },
+        {
+          "type": 103,
+          "offset": "0xa2500",
+          "size": 61440,
+          "crc16": "1517",
+          "name": "fdata.bin"
+        }
+      ]
+    },
+    {
+      "version": "0.0.27",
+      "model": "pro",
+      "bytes": 726292,
+      "sha": "e62b1dfe4a03c32abc57660dd228fe40ce575d0dd1f2b7cf8920cce82029c785",
+      "product": "SMK-37 Pro_900",
+      "logicalBytes": 726272,
+      "headerCRC": "PASS",
+      "listCRC": "PASS",
+      "fileCRCs": "PASS",
+      "nestedAppCRCs": "PASS",
+      "controllerSha": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "controllerBytes": 61552,
+      "splitBytes": null,
+      "count": 5,
+      "entries": [
+        {
+          "type": 0,
+          "offset": "0x400",
+          "size": 643072,
+          "crc16": "9bb6",
+          "name": "flash.bin"
+        },
+        {
+          "type": 100,
+          "offset": "0x9d400",
+          "size": 8328,
+          "crc16": "0883",
+          "name": "ota.bin"
+        },
+        {
+          "type": 101,
+          "offset": "0x9f500",
+          "size": 8192,
+          "crc16": "be04",
+          "name": "xdata.bin"
+        },
+        {
+          "type": 102,
+          "offset": "0xa1500",
+          "size": 4096,
+          "crc16": "68a4",
+          "name": "fittab.bin"
+        },
+        {
+          "type": 103,
+          "offset": "0xa2500",
+          "size": 61440,
+          "crc16": "1517",
+          "name": "fdata.bin"
+        }
+      ]
+    },
+    {
+      "version": "0.0.26",
+      "model": "elite",
+      "bytes": 651732,
+      "sha": "95b3195f4767ef5df33b365197b01203873e5eec3d7fa497c73e5e509484a4a6",
+      "product": "SMK-37 Elite_900",
+      "logicalBytes": 651712,
+      "headerCRC": "PASS",
+      "listCRC": "PASS",
+      "fileCRCs": "PASS",
+      "nestedAppCRCs": "PASS",
+      "controllerSha": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "controllerBytes": 61552,
+      "splitBytes": null,
+      "count": 2,
+      "entries": [
+        {
+          "type": 0,
+          "offset": "0x400",
+          "size": 643072,
+          "crc16": "76fc",
+          "name": "flash.bin"
+        },
+        {
+          "type": 100,
+          "offset": "0x9d400",
+          "size": 7616,
+          "crc16": "cdf9",
+          "name": "ota.bin"
+        }
+      ]
+    },
+    {
+      "version": "0.0.26",
+      "model": "pro",
+      "bytes": 651730,
+      "sha": "ce67d560eebd03cb8b9087f7723b1e0b71fb7cca256184cdfdd55a8c27c708b8",
+      "product": "SMK-37 Pro_900",
+      "logicalBytes": 651710,
+      "headerCRC": "PASS",
+      "listCRC": "PASS",
+      "fileCRCs": "PASS",
+      "nestedAppCRCs": "PASS",
+      "controllerSha": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "controllerBytes": 61552,
+      "splitBytes": null,
+      "count": 2,
+      "entries": [
+        {
+          "type": 0,
+          "offset": "0x400",
+          "size": 643072,
+          "crc16": "5871",
+          "name": "flash.bin"
+        },
+        {
+          "type": 100,
+          "offset": "0x9d400",
+          "size": 7614,
+          "crc16": "59f7",
+          "name": "ota.bin"
+        }
+      ]
+    }
+  ]
+}

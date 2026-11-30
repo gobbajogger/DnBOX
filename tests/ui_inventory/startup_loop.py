@@ -40,7 +40,7 @@ def headers(root, out):
     backup = editor.split("#if SMP_SEC0_BACKUP",1)[1].split("#else",1)[0]
     bodies = [exact_function(storage,"static void st_owner_check(void)"),
               exact_function(editor,"static uint32_t ed_smp_slot(uint32_t k)"),
-              exact_function(backup,"static int ed_smp_copy_4k(uint32_t dst, const uint8_t *src)"),
+              exact_function(backup,"static int ED_COLD ed_smp_copy_4k(uint32_t dst, const uint8_t *src)"),
               exact_function(backup,"static int ed_smp_backup_present(uint32_t k)"),
               exact_function(backup,"static void ed_smp_clear_backup(uint32_t k)"),
               exact_function(backup,"static int ed_smp_restore_sec0(uint32_t k)"),
@@ -83,7 +83,7 @@ def main(output):
         masks={}
         digests={}
         case_frames={}
-        for mode in ("normal","owned","picture","hold","last-release","recover","live-shadow"):
+        for mode in ("normal","down-first","up-first","owned","picture","hold","last-release","recover","live-shadow"):
             case=tmp/mode
             case.mkdir()
             env=dict(os.environ,SMC_UI_OUT=str(host), SMC_UI_TEST_FILE="tests/ui_inventory/startup_loop.c",
@@ -114,7 +114,8 @@ def main(output):
                     else:
                         rgb.save(output/path.name,optimize=True)
     expected={"startup-store-cleared","update-hold-3","update-hold-2","update-hold-1",
-              "update-hold-0","update-hold-cancelled","update-last-tick-release"}
+              "update-hold-0","update-hold-cancelled","update-last-tick-release",
+              "update-cancel-staggered","octave-tap-after-cancel"}
     sample_states = {"startup-recovered-splash", "startup-sample-recovered", "startup-sample-already-live"}
     if set(masks)!=expected or set(digests)!=expected|sample_states|{"startup-store-owned","startup-notice-expired","update-cancel-expired","boot-default","boot-custom-text","boot-custom-picture"}:
         raise ValueError("incomplete normal startup coverage")
@@ -142,15 +143,16 @@ def main(output):
         archivedSplashComparisons=len(SPLASH_IDS), frameSize=[240,240],
         caseFrames=case_frames, captionInkPixels=masks, captionInkTotal=sum(masks.values()),
         rgbSha256=digests,
-        bounds="All seven final caption masks match the native font, including antialiasing, within x3..213 and above the lower edge of the native header.",
+        bounds="All final caption masks match the native font, including antialiasing, within x3..213 and above the lower edge of the native header.",
         cases={
             "recover": "Matching owner, erased live sample sector, valid shadow. Sixteen ordered 256-byte writes restore the complete sector before LCD initialization. The archived custom splash is reproduced and the first UI frame matches the already-live sample control after project initialization.",
             "live-shadow": "Matching owner, valid live sample and a different valid shadow. Startup clears the stale shadow without erasing or programming the live sample.",
-            "normal": "Foreign owner with custom data, no pending sample shadow and stale OTA staging. Native owner reset restores the factory splash. Five OTA sectors clear. OLD DATA CLEARED expires. Releasing both octaves after the 1.. frame requests UPDATE MODE CANCELLED. Ordinary octave input replaces it with STEPS 17-32 before rendering.",
+            "normal": "Foreign owner with custom data, no pending sample shadow and stale OTA staging. Native owner reset restores the factory splash. Five OTA sectors clear. OLD DATA CLEARED expires. Releasing both octaves after the 1.. frame renders UPDATE MODE CANCELLED, then the notice expires.",
             "owned": "Matching owner, custom text splash, first ordinary frame without a clear notice.",
             "picture": "Matching owner, custom picture splash, first ordinary frame without a clear notice.",
             "hold": "Both octaves stay held. At 5000 ms a due frame displays UPDATE MODE IN 0... At 5001 ms the native loop calls enter_uboot with UBOOT.",
-            "last-release": "At exactly 5000 ms the frame displays UPDATE MODE IN 0.. and shown becomes zero. Both buttons release at 5001 ms. The firmware skips the cancellation notice and renders STEPS 17-32 at the next due frame."
+            "last-release": "At exactly 5000 ms the frame displays UPDATE MODE IN 0.. and both buttons release at 5001 ms. The next frame renders UPDATE MODE CANCELLED.",
+            "down-first/up-first": "With a note held, the first octave releases after the main loop checks the chord and the second releases before the next LCD frame. Both orders render UPDATE MODE CANCELLED without paging. A later single OCTAVE+ tap advances the step page."
         },
         scope="Complete production fm1_main on the SMK host with accepted emulated JEDEC, RAM storage, valid and stale sample shadow cases, simulated board interfaces and scripted clocks and buttons. Physical flash, drivers, IRQ/audio timing and actual bootloader execution remain outside this capture."
     )

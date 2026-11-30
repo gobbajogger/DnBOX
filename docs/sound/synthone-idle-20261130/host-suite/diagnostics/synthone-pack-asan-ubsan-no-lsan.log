@@ -1,0 +1,5 @@
+s1pack: programs=694 banks=12 words=99936 nonfinite=0 bytes=61208 mismatches=0
+PASS
+s1pack sizes {"header": 32, "bank_table": 208, "index_tables": 348, "name_code_tables": 111, "column_codes": 581, "column_dictionaries": 4925, "global_values": 12794, "program_records": 42203, "total": 61208, "global_entries": 6151, "column_entries": 4029}
+s1pack: bytes=61208 budget=61440 sectors=15 static_ram=0
+PASS

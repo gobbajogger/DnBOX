@@ -27,7 +27,11 @@ typedef struct {
 #else
 #define SMP_SLOT2_SIZE 0x1E000u
 #endif
+#if DNBOX_DIAG_S1_906_SPLIT
+#define SMP_USER_SIZE(k) ((k)==0u ? DNBOX_S1_906_BREAK1_SIZE : (k)==1u ? DNBOX_S1_906_BREAK2_SIZE : 0x8000u)
+#else
 #define SMP_USER_SIZE(k) ((k) == 0u ? 0x14000u : (k) == 1u ? SMP_SLOT2_SIZE : 0x8000u)
+#endif
 #define SMP_USER_MAX (SMP_SLOT2_SIZE > 0x14000u ? SMP_SLOT2_SIZE : 0x14000u)  /* the largest slot */
 /* First 12 KiB of FL_SMPV: per-slot 4 KiB shadow of sector 0 so a mid-WRITE
  * cancel / failed END / power loss can put the last-good header+data back. */
@@ -35,9 +39,16 @@ typedef struct {
 #define SMP_SEC0_BACKUP_OFF(k) (0xB0000u + (uint32_t)(k) * 0x1000u)
 #ifdef FL_SMP_LO
 _Static_assert(SMP_USER_SLOTS == 3u, "SMK: three user sample slots");
+#if DNBOX_DIAG_S1_906_SPLIT
+_Static_assert(SMP_USER_OFF(0u) + SMP_USER_SIZE(0u) == DNBOX_S1_906_BANK_TAIL_OFF &&
+               SMP_USER_OFF(1u) + SMP_USER_SIZE(1u) == DNBOX_S1_906_BANK_HEAD_OFF &&
+               DNBOX_S1_906_BANK_HEAD_OFF + DNBOX_S1_906_BANK_HEAD_SIZE == FL_SMP_HI && DNBOX_S1_906_BANK_TAIL_OFF + DNBOX_S1_906_BANK_TAIL_SIZE == SMP_USER_OFF(1u),
+               "seeded pack extents do not overlap sample writes");
+#else
 _Static_assert(SMP_USER_OFF(0u) == FL_SMP_LO && SMP_USER_OFF(0u) + SMP_USER_SIZE(0u) == SMP_USER_OFF(1u) &&
                SMP_USER_OFF(1u) + SMP_USER_SIZE(1u) == FL_FDATA_LO,
                "SMK: slots 1 and 2 must fill FL_SMP up to the factory synth data (FL_FDATA)");
+#endif
 _Static_assert(SMP_USER_OFF(0u) >= FL_SMPV_HI, "SMK: slots 1 and 2 must not use the VM spare");
 _Static_assert(SMP_SEC0_BACKUP_OFF(0u) >= FL_SMPV_LO &&
                SMP_SEC0_BACKUP_OFF(SMP_USER_SLOTS - 1u) + 0x1000u == SMP_USER_OFF(2u),

@@ -1,0 +1,33 @@
+✖ legacy adoption requires two explicit dense identities, never an omitted engine (3.605066ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 343.854248
+
+✖ failing tests:
+
+test at web/test_project_adoption_identities.mjs:6:1
+✖ legacy adoption requires two explicit dense identities, never an omitted engine (3.605066ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: Only the current project formats can be loaded. Legacy bass adoption is unavailable.
+      at async TestContext.<anonymous> (file://<candidate>/web/test_project_adoption_identities.mjs:20:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Only the current project formats can be loaded. Legacy bass adoption is unavailable.
+        at fail (file://<candidate>/web/x0x_projects.js:14:59)
+        at ProjectDevice.adoptLegacyBass (file://<candidate>/web/x0x_projects.js:370:11)
+        at TestContext.<anonymous> (file://<candidate>/web/test_project_adoption_identities.mjs:20:33)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3),
+    operator: 'rejects',
+    diff: 'simple'
+  }

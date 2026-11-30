@@ -3,7 +3,7 @@
  * six voices with its own delay and reverb, and stays finite. Also checks the RAM rules:
  * the part does not grow the backend union and the effects fit the Chicago FX2 arena,
  * which is re-initialised when the part retires.
- * Usage: test pack. A missing or invalid pack is a failure, not an INIT-only pass.
+ * Usage: test pack, or the explicit S1_NO_FACTORY stock fixture.
  * Deadline overruns: host wall time per 256-frame block against its 5.8 ms period; this is a
  * coarse host check, the device figure comes from fm1-live. */
 #define _POSIX_C_SOURCE 199309L
@@ -88,6 +88,20 @@ int main(int argc, char **argv)
     (void)s1_part_set_pack(pack, n);
     play(0);
     unsigned programs = s1_part_programs();
+#if ORIGINAL_SYNTHONE_PROGRAMS == 0
+    {
+        uint8_t cell[ORIGINAL_SOUND_BYTES];
+        assert(!pack && programs == 0);
+        assert(original_sound_factories(ORIGINAL_SOUND_SYNTHONE) == 1);
+        assert(original_sound_factories(ORIGINAL_SOUND_CHICAGO) == 81);
+        assert(original_sound_factories(ORIGINAL_SOUND_MIAMI) == 30);
+        assert(original_sound_init(cell, ORIGINAL_SOUND_SYNTHONE, 0));
+        assert(!original_sound_init(cell, ORIGINAL_SOUND_SYNTHONE, 1));
+        cell[21] = 0x80u;
+        cell[7] = 1;
+        assert(!original_sound_valid(cell));
+    }
+#else
     if (!pack || !programs) {
         fprintf(stderr, "Required Synth One pack missing or invalid; INIT nonfinite=%u\n", nonfinite);
         free(pack);
@@ -95,6 +109,8 @@ int main(int argc, char **argv)
     }
     assert(programs == ORIGINAL_SYNTHONE_PROGRAMS);
     for (unsigned k = 1; k <= programs; ++k) play(k);
+    free(pack);
+#endif
     /* Retire hands the arena back to Chicago in its initial state. */
     assert(original_runtime_retire(&part) == ORIGINAL_RUNTIME_OK);
     original_chicago_fx2_compact clean;

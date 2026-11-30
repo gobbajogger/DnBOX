@@ -1,0 +1,14 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -3301,7 +3301,10 @@
+     /* early_chicago_path excludes pending effects and active transitions.
+      * The selected compact Bypass only mutates its tempo outside the
+      * backend. History-bearing inserts retain the ordinary B render. */
+-    eng_peer_chicago = eng_808_split == 2u && early_chicago_path(n) == EARLY_CHICAGO_HELD &&
++    eng_peer_chicago = eng_808_split == 2u && early_chicago_path(n) != EARLY_CHICAGO_NONE &&
++#if X0X_ARP_ENGINE
++        !original_bass[1].arp.cfg.on && !original_bass[1].arp.nheld &&
++#endif
+         original_bass[1].dsp.chicago.output.fx2.cold_owner.context == &original_fx[1] &&
+         original_chicago_fx2_compact_active_bypass(&original_bass[1].dsp.chicago.output.fx2);
+ #if DNBOX_DIAG_PEER_CHICAGO_TEST

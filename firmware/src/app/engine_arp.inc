@@ -9,6 +9,8 @@ static volatile uint32_t arp_revision[NBASS];
 static engine_arp_cfg arp_pending[NBASS];
 static volatile uint8_t arp_pending_flag[NBASS];
 
+int engine_arp_pending(void) { return arp_pending_flag[0] || arp_pending_flag[1]; }
+
 static int arp_kind_ok(unsigned v)
 {
     const original_runtime_part *p = &original_bass[v];
@@ -19,12 +21,23 @@ static void arp_store(unsigned v, const engine_arp_cfg *c)
 {
     if (mot_base_snd) engine_arp_block_encode(c, ARP_SLOT((sound_t *)mot_base_snd, v));
 }
-/* Audio side or held engine: a new owner adopts the stored block. A preset
- * change keeps the arp but drops stored AMP2 (the new program owns it). */
+/* Audio side or held engine: a new owner adopts stored settings or the
+ * Synth One factory arp. A preset change drops stored AMP2. */
 static void arp_adopt(int v, const sound_t *sound, int preset_change)
 {
     engine_arp_cfg c;
-    (void)engine_arp_block_decode(sound ? ARP_SLOT(sound, v) : NULL, &c);
+    int stored = engine_arp_block_decode(sound ? ARP_SLOT(sound, v) : NULL, &c);
+#if X0X_S1C
+    const original_runtime_part *runtime = &original_bass[v];
+    if (runtime->kind == ORIGINAL_SOUND_SYNTHONE && (preset_change || !stored)) {
+        c = runtime->arp.cfg;
+        /* A restored factory arp belongs in the project's undo baseline. */
+        if (preset_change || (sound == mot_base_snd && runtime->dsp.synthone.program != S1_PART_INIT))
+            arp_store((unsigned)v, &c);
+    }
+#else
+    (void)stored;
+#endif
     if (preset_change && c.amp2_mask) { c.amp2_mask = 0; arp_store((unsigned)v, &c); }
     arp_pending_flag[v] = 0;
     (void)original_runtime_arp_config(&original_bass[v], &c);
@@ -72,6 +85,9 @@ static void arp_boundary(void)
 {
     for (unsigned v = 0; v < NBASS; ++v) {
         if (!arp_pending_flag[v]) continue;
+        /* Applying a new mode calls Sequencer_reset. Do not repurpose the
+         * held physical chord before its genuine release. */
+        if(live_key_owner[v].gate || (bass_held_src[v]==3 && bass_held_count[v]))continue;
         arp_pending_flag[v] = 0;
         if (!arp_kind_ok(v)) continue;
         engine_arp_cfg c = arp_pending[v];
@@ -99,7 +115,7 @@ int engine_arp_settings_read(unsigned v, engine_arp_settings *out)
 {
     engine_arp_cfg c; uint32_t rev;
     if (!out || !arp_snapshot(v, &c, &rev)) return 0;
-    *out = (engine_arp_settings){rev, c.on, c.mode, c.range, c.speed, c.length, c.interval, 0, c.gate};
+    *out = (engine_arp_settings){rev, c.on, c.mode, c.range, c.speed, c.length, c.interval, 0, c.gate, c.s1_rate};
     return 1;
 }
 int engine_arp_steps_read(unsigned v, engine_arp_steps *out)
@@ -114,7 +130,8 @@ int engine_arp_steps_read(unsigned v, engine_arp_steps *out)
 /* field < 16: step field (step << 4 | ARP_S_*) + 16; else settings field. */
 static int arp_edit(unsigned v, uint32_t revision, unsigned step, unsigned field, int value)
 {
-    static const uint8_t lo[ARP_NF] = {0, 0, 1, 0, 1, 0, 1}, hi[ARP_NF] = {1, ARP_NMODES - 1, 4, 9, 16, 12, 100};
+    static const uint8_t lo[ARP_NF] = {0, 0, 1, 0, 1, 0, 1, 1};
+    static const uint8_t hi[ARP_NF] = {1, ARP_NMODES - 1, 4, 9, 16, 12, 100, ARP_S1_RATE_COUNT};
     if (v >= NBASS) return S1_EDIT_REJECTED;
     if (step == 0xFFu ? (field >= ARP_NF || value < lo[field] || value > hi[field])
                       : (step >= ARP_STEPS || field > ARP_S_OCT ||
@@ -123,7 +140,8 @@ static int arp_edit(unsigned v, uint32_t revision, unsigned step, unsigned field
     uint32_t lock = plat_cq_lock();
     int status = S1_EDIT_REJECTED;
     uint32_t request = bass_request[v];
-    if (arp_kind_ok(v) && revision == arp_revision[v]) {
+    if (arp_kind_ok(v) && revision == arp_revision[v] &&
+        (step != 0xFFu || field != ARP_F_S1_RATE || original_bass[v].kind == ORIGINAL_SOUND_SYNTHONE)) {
         if (project_hold || ((request & 0x80000000u) && request != bass_applied[v])) status = S1_EDIT_BUSY;
         else {
             engine_arp_cfg *c = &arp_pending[v];
@@ -134,9 +152,12 @@ static int arp_edit(unsigned v, uint32_t revision, unsigned step, unsigned field
                 if (field == ARP_S_OFFSET) c->offset[step] = (int8_t)(value < -lim ? -lim : value > lim ? lim : value);
                 else if (field == ARP_S_ON) c->on_mask = (uint16_t)(value ? c->on_mask | bit : c->on_mask & ~bit);
                 else c->oct_mask = (uint16_t)(value ? c->oct_mask | bit : c->oct_mask & ~bit);
+            } else if (field == ARP_F_S1_RATE) {
+                engine_arp_s1_select(c, (unsigned)value);
             } else {
-                uint8_t *f[ARP_NF] = {&c->on, &c->mode, &c->range, &c->speed, &c->length, &c->interval, &c->gate};
+                uint8_t *f[] = {&c->on, &c->mode, &c->range, &c->speed, &c->length, &c->interval, &c->gate};
                 *f[field] = (uint8_t)value;
+                if (field == ARP_F_SPEED) c->s1_rate = 0;
             }
             arp_pending_flag[v] = 1;
             status = S1_EDIT_QUEUED;

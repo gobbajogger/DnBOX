@@ -1,0 +1,185 @@
+In file included from tests/host/../../host/x0x_host.c:342,
+                 from tests/host/smc_reachability_test.c:6:
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘pref_set_impl’:
+tests/host/../../host/../firmware/src/app/ui.c:1057:57: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 1057 |     case R_MIDICH: seq.ch[r.a % NPARTS] = (uint8_t)(v ? v - 1 : SEQ_CH_OFF); break;
+      |                                                         ^~~~~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘original_value_text’:
+tests/host/../../host/../firmware/src/app/ui.c:1379:40: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]
+ 1379 |         put_s(num, value >= 0 && value <= ORIGINAL_SOUND_JUNO ? BENGINE_N[value] : "INVALID");
+      |                                        ^~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘prob_turn’:
+tests/host/../../host/../firmware/src/app/ui.c:3870:43: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 3870 |         l->val[s] = (uint8_t)(nv != 100 ? nv : MOT_NONE);
+      |                                           ^~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘bass_key_press’:
+tests/host/../../host/../firmware/src/app/ui.c:4210:37: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 4210 |                                     velocity : BASS_VELOCITY_DEFAULT);
+      |                                     ^~~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘draw_adsr_inline’:
+tests/host/../../host/../firmware/src/app/ui.c:9255:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9255 |             if(level<0)level=0; if(level>1)level=1;
+      |             ^~
+tests/host/../../host/../firmware/src/app/ui.c:9255:33: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9255 |             if(level<0)level=0; if(level>1)level=1;
+      |                                 ^~
+tests/host/../../host/../firmware/src/app/ui.c:9284:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9284 |             if(lv<0)lv=0; if(lv>1)lv=1;
+      |             ^~
+tests/host/../../host/../firmware/src/app/ui.c:9284:27: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9284 |             if(lv<0)lv=0; if(lv>1)lv=1;
+      |                           ^~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘og_wave_width’:
+tests/host/../../host/../firmware/src/app/ui.c:9632:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9632 |         if(v>1)v=1; if(v<-1)v=-1;
+      |         ^~
+tests/host/../../host/../firmware/src/app/ui.c:9632:21: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9632 |         if(v>1)v=1; if(v<-1)v=-1;
+      |                     ^~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘og_gnaw’:
+tests/host/../../host/../firmware/src/app/ui.c:9643:5: warning: this ‘while’ clause does not guard... [-Wmisleading-indentation]
+ 9643 |     while(v>1||v<-1) v=v>1?2-v:-2-v; return v;}             /* wavefolder */
+      |     ^~~~~
+tests/host/../../host/../firmware/src/app/ui.c:9643:38: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘while’
+ 9643 |     while(v>1||v<-1) v=v>1?2-v:-2-v; return v;}             /* wavefolder */
+      |                                      ^~~~~~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘orig_strip_glyph’:
+tests/host/../../host/../firmware/src/app/ui.c:9786:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9786 |     if(q<0)q=0; if(q>1)q=1;
+      |     ^~
+tests/host/../../host/../firmware/src/app/ui.c:9786:17: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9786 |     if(q<0)q=0; if(q>1)q=1;
+      |                 ^~
+tests/host/../../host/../firmware/src/app/ui.c:9789:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9789 |     if(amp<0)amp=0; if(amp>1)amp=1;
+      |     ^~
+tests/host/../../host/../firmware/src/app/ui.c:9789:21: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9789 |     if(amp<0)amp=0; if(amp>1)amp=1;
+      |                     ^~
+tests/host/../../host/../firmware/src/app/ui.c:9804:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9804 |         if(eg<0)eg=0; if(eg>1)eg=1; if(pq<0)pq=0; if(pq>1)pq=1;
+      |         ^~
+tests/host/../../host/../firmware/src/app/ui.c:9804:23: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9804 |         if(eg<0)eg=0; if(eg>1)eg=1; if(pq<0)pq=0; if(pq>1)pq=1;
+      |                       ^~
+tests/host/../../host/../firmware/src/app/ui.c:9825:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9825 |         if(f<0)f=0; if(f>1)f=1;
+      |         ^~
+tests/host/../../host/../firmware/src/app/ui.c:9825:21: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9825 |         if(f<0)f=0; if(f>1)f=1;
+      |                     ^~
+tests/host/../../host/../firmware/src/app/ui.c:9894:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9894 |             if(mod<0)mod=0; if(mod>1)mod=1;
+      |             ^~
+tests/host/../../host/../firmware/src/app/ui.c:9894:29: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9894 |             if(mod<0)mod=0; if(mod>1)mod=1;
+      |                             ^~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘dg_tail’:
+tests/host/../../host/../firmware/src/app/ui.c:9955:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9955 |     if(xe<2)xe=2; if(xe>OG_W-1)xe=OG_W-1;
+      |     ^~
+tests/host/../../host/../firmware/src/app/ui.c:9955:19: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9955 |     if(xe<2)xe=2; if(xe>OG_W-1)xe=OG_W-1;
+      |                   ^~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘drum_strip_glyph’:
+tests/host/../../host/../firmware/src/app/ui.c:10052:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+10052 |     if(q<0)q=0; if(q>1)q=1;
+      |     ^~
+tests/host/../../host/../firmware/src/app/ui.c:10052:17: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+10052 |     if(q<0)q=0; if(q>1)q=1;
+      |                 ^~
+In file included from tests/host/../../host/../firmware/src/app/ui.c:10131:
+tests/host/../../host/../firmware/src/app/ui_drum_voice.inc: In function ‘dv_sweep_level’:
+tests/host/../../host/../firmware/src/app/ui_drum_voice.inc:260:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  260 |     if(level<0)level=0;if(level>1)level=1;
+      |     ^~
+tests/host/../../host/../firmware/src/app/ui_drum_voice.inc:260:24: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  260 |     if(level<0)level=0;if(level>1)level=1;
+      |                        ^~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘ui_frame’:
+tests/host/../../host/../firmware/src/app/ui.c:10903:26: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+10903 |     else { int visible=0;for(unsigned row=ui.list_top;row<ui.list_n && row<ui.list_top+6u;row++)
+      |                          ^~~
+tests/host/../../host/../firmware/src/app/ui.c:10905:9: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+10905 |         if(!visible)peer_scroll.active=0; }
+      |         ^~
+tests/host/../../host/x0x_host.c: In function ‘simulator_main’:
+tests/host/../../host/x0x_host.c:1110:44: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 1110 |             seq.ch[part] = (uint8_t)(chn ? chn - 1 : SEQ_CH_OFF);
+      |                                            ^~~~~~~
+tests/host/smc_reachability_test.c: At top level:
+tests/host/smc_reachability_test.c:9:9: warning: "CK_FN" redefined
+    9 | #define CK_FN __attribute__((unused))
+      |         ^~~~~
+In file included from tests/host/../../host/../firmware/src/app/smk_clip_arp_share.c:5,
+                 from tests/host/../../host/x0x_host.c:336:
+tests/host/../../host/../firmware/src/app/smk_clip_keys.h:16:9: note: this is the location of the previous definition
+   16 | #define CK_FN __attribute__((X0X_MINSIZE noinline, unused))   /* small code: the app area is almost full */
+      |         ^~~~~
+In file included from tests/host/smc_reachability_test.c:33:
+/workspace/scratch/97e11fc05be8/review/candidate/firmware/src/app/smc_mixer.c: In function ‘smc_fx_bus’:
+/workspace/scratch/97e11fc05be8/review/candidate/firmware/src/app/smc_mixer.c:2021:44: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 2021 |     int strip = note < 32u ? (note & 7u) : -1;
+      |                                            ^~
+/workspace/scratch/97e11fc05be8/review/candidate/firmware/src/app/smc_mixer.c: At top level:
+/workspace/scratch/97e11fc05be8/review/candidate/firmware/src/app/smc_mixer.c:2486:5: warning: missing initializer for field ‘pending’ of ‘smc_panic_peer_t’ [-Wmissing-field-initializers]
+ 2486 |     {{0, 0}, 0, -1}
+      |     ^
+/workspace/scratch/97e11fc05be8/review/candidate/firmware/src/app/smc_mixer.c:2483:13: note: ‘pending’ declared here
+ 2483 |     uint8_t pending;              /* single BANK action waits for its physical release */
+      |             ^~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘unit_value’:
+tests/host/../../host/../firmware/src/app/ui.c:1486:25: warning: this statement may fall through [-Wimplicit-fallthrough=]
+ 1486 |     case X0X_U_RATIO: x = 12.0f * fm_log2f(x); /* fall through: semitones */
+      |                       ~~^~~~~~~~~~~~~~~~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c:1487:5: note: here
+ 1487 |     case X0X_U_ST: put_d1(num, x, 1); put_s(unit, "st"); return;
+      |     ^~~~
+tests/host/../../host/../firmware/src/app/ui.c: At top level:
+tests/host/../../host/../firmware/src/app/ui.c:4344:38: warning: ‘smk_mute_known’ defined but not used [-Wunused-variable]
+ 4344 | static uint8_t smk_mute_intended[4], smk_mute_known, smk_mute_active, smk_mute_edit, smk_mute_bank;
+      |                                      ^~~~~~~~~~~~~~
+In file included from /usr/include/features.h:523,
+                 from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+                 from /usr/include/stdint.h:26,
+                 from /usr/lib/gcc/x86_64-linux-gnu/14/include/stdint.h:9,
+                 from firmware/src/dsp/s1c/s1c.h:5,
+                 from firmware/src/dsp/s1c/s1c.c:6:
+firmware/src/dsp/s1c/s1c.c:73:21: warning: comparison between ‘enum <anonymous>’ and ‘enum <anonymous>’ [-Wenum-compare]
+   73 | _Static_assert(MVOL == S1C_P_MVOL && BCSR == S1C_P_BCSR && PANA == S1C_P_PANA && RVMIX == S1C_P_RVMIX &&
+      |                     ^~
+firmware/src/dsp/s1c/s1c.c:73:43: warning: comparison between ‘enum <anonymous>’ and ‘enum <anonymous>’ [-Wenum-compare]
+   73 | _Static_assert(MVOL == S1C_P_MVOL && BCSR == S1C_P_BCSR && PANA == S1C_P_PANA && RVMIX == S1C_P_RVMIX &&
+      |                                           ^~
+firmware/src/dsp/s1c/s1c.c:73:65: warning: comparison between ‘enum <anonymous>’ and ‘enum <anonymous>’ [-Wenum-compare]
+   73 | _Static_assert(MVOL == S1C_P_MVOL && BCSR == S1C_P_BCSR && PANA == S1C_P_PANA && RVMIX == S1C_P_RVMIX &&
+      |                                                                 ^~
+firmware/src/dsp/s1c/s1c.c:73:88: warning: comparison between ‘enum <anonymous>’ and ‘enum <anonymous>’ [-Wenum-compare]
+   73 | _Static_assert(MVOL == S1C_P_MVOL && BCSR == S1C_P_BCSR && PANA == S1C_P_PANA && RVMIX == S1C_P_RVMIX &&
+      |                                                                                        ^~
+firmware/src/dsp/s1c/s1c.c:74:22: warning: comparison between ‘enum <anonymous>’ and ‘enum <anonymous>’ [-Wenum-compare]
+   74 |                DLMIX == S1C_P_DLMIX && PHMIX == S1C_P_PHMIX && PHW == S1C_P_PHW && WIDEN == S1C_P_WIDEN, "public ids");
+      |                      ^~
+firmware/src/dsp/s1c/s1c.c:74:46: warning: comparison between ‘enum <anonymous>’ and ‘enum <anonymous>’ [-Wenum-compare]
+   74 |                DLMIX == S1C_P_DLMIX && PHMIX == S1C_P_PHMIX && PHW == S1C_P_PHW && WIDEN == S1C_P_WIDEN, "public ids");
+      |                                              ^~
+firmware/src/dsp/s1c/s1c.c:74:68: warning: comparison between ‘enum <anonymous>’ and ‘enum <anonymous>’ [-Wenum-compare]
+   74 |                DLMIX == S1C_P_DLMIX && PHMIX == S1C_P_PHMIX && PHW == S1C_P_PHW && WIDEN == S1C_P_WIDEN, "public ids");
+      |                                                                    ^~
+firmware/src/dsp/s1c/s1c.c:74:90: warning: comparison between ‘enum <anonymous>’ and ‘enum <anonymous>’ [-Wenum-compare]
+   74 |                DLMIX == S1C_P_DLMIX && PHMIX == S1C_P_PHMIX && PHW == S1C_P_PHW && WIDEN == S1C_P_WIDEN, "public ids");
+      |                                                                                          ^~
+firmware/src/dsp/s1c/s1c.c: In function ‘s1c_render’:
+firmware/src/dsp/s1c/s1c.c:3048:15: warning: unused variable ‘x’ [-Wunused-variable]
+ 3048 |         float x;
+      |               ^
+Route 0
+PASS: SMC-owned navigation/edits, pickup/frame, keyboard confirmation/help/clip isolation
+Route 1
+PASS: SMC-owned navigation/edits, pickup/frame, keyboard confirmation/help/clip isolation
+Route 2
+PASS: SMC-owned navigation/edits, pickup/frame, keyboard confirmation/help/clip isolation
+Route 3
+PASS: SMC-owned navigation/edits, pickup/frame, keyboard confirmation/help/clip isolation
+Route 4
+PASS: SMC-owned navigation/edits, pickup/frame, keyboard confirmation/help/clip isolation

@@ -1,0 +1,2 @@
+project-smc-baseline-test: tests/host/review_project_smc_baseline_test.c:90: main: Assertion `!seq.playing && !seq.req_start && !ui.rec && !seq.mute' failed.
+Aborted

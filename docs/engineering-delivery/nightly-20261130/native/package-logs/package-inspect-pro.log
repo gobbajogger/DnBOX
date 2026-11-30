@@ -1,0 +1,24 @@
+{
+  "controller": {
+    "abi": 2,
+    "block_crc32": "297cc0a4",
+    "block_size": 65536,
+    "bundled": true,
+    "crc32": "564a8f55",
+    "flash_offset": 569344,
+    "header_version": 2,
+    "sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+    "size": 61552,
+    "strategy": "bundled"
+  },
+  "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+  "controller_size": 61552,
+  "controller_strategy": "bundled",
+  "firmware_version": "0.0.31",
+  "model": "pro",
+  "product": "SMK-37 Pro_900",
+  "release_display": "0.0.31_openbeta",
+  "schema": "x0x37-bundled-controller-v1",
+  "sha256": "1b70304dc4e1abc8dc99a91dc0c5dfb9c10ba7a4e0050cc9b1631109ec8c57d3",
+  "size": 857761
+}

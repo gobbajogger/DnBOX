@@ -19,7 +19,7 @@
 #define FS 44100.0f
 
 static const char *const RATIO_N[] = {"1:1", "1.5:1", "2:1", "3:1", "4:1", "6:1", "8:1", "12:1", "20:1", "INF"};
-static const float RATIO_V[] = {1.0f, 1.5f, 2.0f, 3.0f, 4.0f, 6.0f, 8.0f, 12.0f, 20.0f, 1e6f};
+const float master_comp_ratios[10] = {1.0f, 1.5f, 2.0f, 3.0f, 4.0f, 6.0f, 8.0f, 12.0f, 20.0f, 1e6f};
 static const char *const SRC_N[] = {"909", "808", "BOTH"};
 static const char *const MODE_N[] = {"OFF", "LP", "BP", "HP"};
 static const char *const ONOFF_N[] = {"OFF", "ON"};
@@ -63,7 +63,7 @@ X0X_COLD static float coef_ms(float t) { return fm_expf(-1000.0f / (t * FS)); }
 /* Pot/init path only — master_process reads precomputed coefs (X0X_COLD) */
 X0X_COLD static void comp_coefs(master_t *m)
 {
-    float ratio = RATIO_V[m->pot[MST_RATIO] % 10];
+    float ratio = master_comp_ratios[m->pot[MST_RATIO] % 10];
     m->thr_db = thresh_db(m->pot[MST_THRESH]);
     m->slope = 1.0f - 1.0f / ratio;
     m->knee = 6.0f;
@@ -120,7 +120,7 @@ X0X_COLD void master_comp1_pots(int v, uint8_t *thresh, uint8_t *ratio, uint8_t 
 {
     float x = (float)v * (1.0f / 127.0f), thr = -4.0f - 28.0f * x, mk;
     int ri = v ? 1 + (int)(x * 4.0f + 0.5f) : 0;
-    mk = ri ? fm_minf(-thr * (1.0f - 1.0f / RATIO_V[ri]) * 0.85f, 24.0f) : 0.0f;
+    mk = ri ? fm_minf(-thr * (1.0f - 1.0f / master_comp_ratios[ri]) * 0.85f, 24.0f) : 0.0f;
     *thresh = (uint8_t)((thr + 48.0f) * (127.0f / 48.0f) + 0.5f);
     *ratio = (uint8_t)ri;
     *makeup = (uint8_t)(mk * (127.0f / 24.0f) + 0.5f);
@@ -220,10 +220,10 @@ static inline __attribute__((always_inline)) void comp_tick(master_t *m, float *
         m->want = (lv > 1e-12f && m->slope > 0.0f) ? gr_of(m, 3.0103f * fm_log2f(lv)) : 0.0f;
     }
     want = m->want;
-    m->gr = want > m->gr ? m->a_att * m->gr + att_in * want
-                         : m->a_rel * m->gr + rel_in * want;
+    m->gr = want > m->gr ? fm_mac_add(m->a_att * m->gr, att_in, want)
+                         : fm_mac_add(m->a_rel * m->gr, rel_in, want);
     if (m->pump_tgt > m->pump) {                     /* PUMP: rise to the kick's depth ... */
-        m->pump = m->a_pump * m->pump + pump_in * m->pump_tgt;
+        m->pump = fm_mac_add(m->a_pump * m->pump, pump_in, m->pump_tgt);
         if (m->pump_tgt - m->pump < 0.05f)
             m->pump_tgt = 0.0f;                      /* ... then let go: the release swells back */
     } else {
@@ -255,17 +255,35 @@ static inline __attribute__((always_inline)) void limit_env(master_t *m, float a
     }
     {
         float want = m->env > 0.8f ? 0.8f * m->inv_env : 1.0f;
-        m->gain += (want - m->gain) * (want < m->gain ? (5.0f / MST_LA) : 0.002f);
+        m->gain = fm_mac_add(m->gain, want - m->gain, want < m->gain ? (5.0f / MST_LA) : 0.002f);
     }
 }
+
+#if DNBOX_DIAG_MASTER_STEREO_DJF
+typedef struct {
+    float band, low;
+} djf_outputs_t;
+
+/* a2 is the same rounded g*a1 product as the scalar channel step. */
+static inline __attribute__((always_inline)) djf_outputs_t djf_tick_prepared(
+    float s, float *ic1, float *ic2, float g, float a1, float a2)
+{
+    const float v3 = s - *ic2;
+    const float v1 = fm_mac_add(a1 * *ic1, a2, v3);
+    const float v2 = fm_mac_add(*ic2, g, v1);
+    *ic1 = fm_flush(2.0f * v1 - *ic1);
+    *ic2 = fm_flush(2.0f * v2 - *ic2);
+    return (djf_outputs_t){v1, v2};
+}
+#endif
 
 /* One DJF SVF channel step — shared by mono and L/R stereo (same pattern as soft_ceiling). */
 __attribute__((noinline)) static float djf_tick(float s, float *ic1, float *ic2, int mode, float g,
                                                 float a1, float k)
 {
     float v3 = s - *ic2;
-    float v1 = a1 * *ic1 + g * a1 * v3;
-    float v2 = *ic2 + g * v1;
+    float v1 = fm_mac_add(a1 * *ic1, g * a1, v3);
+    float v2 = fm_mac_add(*ic2, g, v1);
     *ic1 = fm_flush(2.0f * v1 - *ic1);
     *ic2 = fm_flush(2.0f * v2 - *ic2);
     return mode == 1 ? v2 : mode == 2 ? v1 : s - k * v1 - v2;
@@ -276,7 +294,7 @@ __attribute__((noinline)) static float djf_gsmooth(master_t *m, float k)
 {
     float g = m->g;
     if (g != m->g_t) {                               /* the cutoff moving: its coefficient too */
-        g = m->g += (m->g_t - m->g) * 0.0625f;
+        g = m->g = fm_mac_add(m->g, m->g_t - m->g, 0.0625f);
         if (fm_fabsf(m->g_t - g) < 1e-6f * m->g_t)
             g = m->g = m->g_t;
         m->a1 = 1.0f / (1.0f + g * (g + k));
@@ -308,10 +326,10 @@ void master_process(master_t *m, float *x, int n, float volume)
             /* the level: mean square over ~8 ms, x2 so a sine reads its peak. Read sample by sample
              * (|x|), the reduction chased every cycle of a bass note and grabbed each kick within a
              * millisecond: audio-rate gain movement, heard as clicks */
-            m->ms = fm_flush(m->a_det * m->ms + det_in * s * s);
+            m->ms = fm_flush(fm_mac_add(m->a_det * m->ms, det_in * s, s));
             comp_tick(m, &grmax, att_in, rel_in, pump_in);
             wet = s * m->g_lin;
-            s = s + (wet - s) * m->mix;
+            s = fm_mac_add(s, wet - s, m->mix);
         }
         if (mode) {
             float g = m->g != m->g_t ? djf_gsmooth(m, k) : m->g, a1 = m->a1;
@@ -362,7 +380,145 @@ static int master_settled_zero(master_t *m, const float *l, const float *r, int 
     return 1;
 }
 
+static inline __attribute__((always_inline)) void master_st_comp_sample(
+    master_t *m, float *s_left, float *s_right, float *grmax_ptr,
+    float det_in, float att_in, float rel_in, float pump_in)
+{
+    float s = *s_left, sr = *s_right;
+    float wet;
+    /* the level: mean square over ~8 ms, x2 so a sine reads its peak. Read sample by sample
+     * (|x|), the reduction chased every cycle of a bass note and grabbed each kick within a
+     * millisecond: audio-rate gain movement, heard as clicks */
+    /* both sides' power, each term as master_process forms it, so l == r gives its value */
+    m->ms = fm_flush(fm_mac_add(m->a_det * m->ms, 0.5f, (det_in * s * s + det_in * sr * sr)));
+    comp_tick(m, grmax_ptr, att_in, rel_in, pump_in);
+    wet = s * m->g_lin;
+    s = fm_mac_add(s, wet - s, m->mix);
+    wet = sr * m->g_lin;
+    sr = fm_mac_add(sr, wet - sr, m->mix);
+    *s_left = s;
+    *s_right = sr;
+}
+
+static inline __attribute__((always_inline)) void master_st_djf_sample(
+    master_t *m, float *s_left, float *s_right, int mode, float k)
+{
+    float s = *s_left, sr = *s_right;
+    float g = m->g != m->g_t ? djf_gsmooth(m, k) : m->g, a1 = m->a1;
+#if DNBOX_DIAG_MASTER_STEREO_DJF
+    const float a2 = g * a1; /* stereo DJF: shared rounded coefficient */
+    const djf_outputs_t l = djf_tick_prepared(s, &m->ic1, &m->ic2, g, a1, a2);
+    const djf_outputs_t r = djf_tick_prepared(sr, &m->ic1r, &m->ic2r, g, a1, a2);
+    if (mode == 1) {
+        s = l.low;
+        sr = r.low;
+    } else if (mode == 2) {
+        s = l.band;
+        sr = r.band;
+    } else {
+        s = s - k * l.band - l.low;
+        sr = sr - k * r.band - r.low;
+    }
+#else
+    s = djf_tick(s, &m->ic1, &m->ic2, mode, g, a1, k);
+    sr = djf_tick(sr, &m->ic1r, &m->ic2r, mode, g, a1, k);
+#endif
+    *s_left = s;
+    *s_right = sr;
+}
+
+#if DNBOX_DIAG_MASTER_MULTIPASS
+static inline __attribute__((always_inline)) int master_owns_buffer(const master_t *m,
+    const float *buffer, unsigned n)
+{
+    const uintptr_t state = (uintptr_t)m, sample = (uintptr_t)buffer;
+    return sample < state ? (state - sample) / sizeof(float) < n
+                          : sample - state < sizeof *m;
+}
+
+static inline __attribute__((always_inline)) int master_buffers_separate(const master_t *m,
+    const float *left, const float *right, unsigned n)
+{
+    const uintptr_t l = (uintptr_t)left, r = (uintptr_t)right;
+    const uintptr_t distance = l < r ? r - l : l - r;
+    return distance / sizeof(float) >= n &&
+           !master_owns_buffer(m, left, n) && !master_owns_buffer(m, right, n);
+}
+
+static __attribute__((noinline)) float master_comp_pass(master_t *restrict m,
+    float *restrict left, float *restrict right, int n)
+{
+    const float det_in = 1.0f - m->a_det, att_in = 1.0f - m->a_att;
+    const float rel_in = 1.0f - m->a_rel, pump_in = 1.0f - m->a_pump;
+    float grmax = 0.0f;
+    for (int i = 0; i < n; ++i)
+        master_st_comp_sample(m, &left[i], &right[i], &grmax, det_in, att_in, rel_in, pump_in);
+    return grmax;
+}
+
+#if DNBOX_DIAG_MASTER_DJF_PASS
+static __attribute__((noinline, minsize)) float master_djf_volume_pass(master_t *restrict m,
+    float *restrict xl, float *restrict xr, int n, float volume, int mode)
+{
+    const float k = m->k;
+    float vc = m->vol_cur < 0.0f ? volume : m->vol_cur;
+    for (int i = 0; i < n; ++i) {
+        float s = xl[i], sr = xr[i];
+        master_st_djf_sample(m, &s, &sr, mode, k);
+        if (vc != volume) {                          /* the MASTER knob glides (~10 ms): no zipper */
+            vc = fm_mac_add(vc, volume - vc, 0.0022651f);
+            if (fm_fabsf(volume - vc) < 1e-5f)
+                vc = volume;
+        }
+        s *= vc;
+        sr *= vc;
+        xl[i] = s;
+        xr[i] = sr;
+    }
+    return vc;
+}
+#endif
+
+static __attribute__((noinline)) float master_output_pass(master_t *restrict m,
+    float *restrict xl, float *restrict xr, int n, float volume, int apply_volume)
+{
+    float vc = m->vol_cur < 0.0f ? volume : m->vol_cur;
+    for (int i = 0; i < n; ++i) {
+        float s = xl[i], sr = xr[i];
+        if (apply_volume) {
+            if (vc != volume) {                          /* the MASTER knob glides (~10 ms): no zipper */
+                vc = fm_mac_add(vc, volume - vc, 0.0022651f);
+                if (fm_fabsf(volume - vc) < 1e-5f)
+                    vc = volume;
+            }
+            s *= vc;
+            sr *= vc;
+        }
+        /* look ahead MST_LA samples: a peak is seen when it enters, the gain eases down over the
+         * MST_LA samples it takes to come out, and is held for them. (It used to halve the
+         * distance every sample: a step in the waveform, a click on every limited kick.) */
+        float a = fm_maxf(fm_fabsf(s), fm_fabsf(sr)), d, dr;
+        limit_env(m, a);
+        d = m->la[m->la_pos];
+        dr = m->la_r[m->la_pos];
+        m->la[m->la_pos] = s;
+        m->la_r[m->la_pos] = sr;
+        m->la_pos = (m->la_pos + 1) & (MST_LA - 1);   /* MST_LA: a power of two */
+        s = soft_ceiling(d * m->gain);
+        sr = soft_ceiling(dr * m->gain);
+        xl[i] = s;
+        xr[i] = sr;
+    }
+    return vc;
+}
+#endif
+
+#if DNBOX_DIAG_MASTER_MULTIPASS
+static __attribute__((noinline)) void master_process_st_scalar(master_t *m, float *xl,
+    float *xr, int n, float volume)
+#else
 void master_process_st(master_t *m, float *xl, float *xr, int n, float volume)
+#endif
 {
     if (master_settled_zero(m, xl, xr, n, volume)) return;
     int i, mode = m->pot[MST_MODE], comp_on = m->comp_on, limit = m->pot[MST_LIMIT];
@@ -377,25 +533,13 @@ void master_process_st(master_t *m, float *xl, float *xr, int n, float volume)
     for (i = 0; i < n; i++) {
         float s = xl[i], sr = xr[i];
         if (comp_on) {
-            float wet;
-            /* the level: mean square over ~8 ms, x2 so a sine reads its peak. Read sample by sample
-             * (|x|), the reduction chased every cycle of a bass note and grabbed each kick within a
-             * millisecond: audio-rate gain movement, heard as clicks */
-            /* both sides' power, each term as master_process forms it, so l == r gives its value */
-            m->ms = fm_flush(m->a_det * m->ms + 0.5f * (det_in * s * s + det_in * sr * sr));
-            comp_tick(m, &grmax, att_in, rel_in, pump_in);
-            wet = s * m->g_lin;
-            s = s + (wet - s) * m->mix;
-            wet = sr * m->g_lin;
-            sr = sr + (wet - sr) * m->mix;
+            master_st_comp_sample(m, &s, &sr, &grmax, det_in, att_in, rel_in, pump_in);
         }
         if (mode) {
-            float g = m->g != m->g_t ? djf_gsmooth(m, k) : m->g, a1 = m->a1;
-            s = djf_tick(s, &m->ic1, &m->ic2, mode, g, a1, k);
-            sr = djf_tick(sr, &m->ic1r, &m->ic2r, mode, g, a1, k);
+            master_st_djf_sample(m, &s, &sr, mode, k);
         }
         if (vc != volume) {                          /* the MASTER knob glides (~10 ms): no zipper */
-            vc += (volume - vc) * 0.0022651f;
+            vc = fm_mac_add(vc, volume - vc, 0.0022651f);
             if (fm_fabsf(volume - vc) < 1e-5f)
                 vc = volume;
         }
@@ -424,6 +568,37 @@ void master_process_st(master_t *m, float *xl, float *xr, int n, float volume)
     m->vol_cur = vc;
     m->gr_view = grmax > m->gr_view ? grmax : m->gr_view * 0.93f;   /* the meter: peak, falling */
 }
+
+#if DNBOX_DIAG_MASTER_MULTIPASS
+__attribute__((minsize)) void master_process_st(master_t *m, float *xl, float *xr, int n, float volume)
+{
+    const int mode = m->pot[MST_MODE], comp_on = m->comp_on, limit = m->pot[MST_LIMIT];
+    if (n < 32 || !limit ||
+#if DNBOX_DIAG_MASTER_DJF_PASS
+        !(comp_on || mode) ||
+#else
+        !comp_on || mode ||
+#endif
+        !master_buffers_separate(m, xl, xr, (unsigned)n)) {
+        master_process_st_scalar(m, xl, xr, n, volume);
+        return;
+    }
+
+    const float reduction = comp_on ? master_comp_pass(m, xl, xr, n) : 0.0f;
+    float vc;
+#if DNBOX_DIAG_MASTER_DJF_PASS
+    if (mode) {
+        vc = master_djf_volume_pass(m, xl, xr, n, volume, mode);
+        (void)master_output_pass(m, xl, xr, n, volume, 0);
+    } else
+#endif
+    {
+        vc = master_output_pass(m, xl, xr, n, volume, 1);
+    }
+    m->vol_cur = vc;
+    m->gr_view = reduction > m->gr_view ? reduction : m->gr_view * 0.93f;
+}
+#endif
 
 /* UI text only (master_format). Audio paths never call this — build for size. */
 X0X_COLD static void put_num(char *b, float v, int decimals, const char *unit)

@@ -29,6 +29,8 @@
 #define FM1_WR_LIMIT_H(n) FM1_X2(0x280u + 4u * (n))
 #define FM1_WR_LIMIT_L(n) FM1_X2(0x2C0u + 4u * (n))
 #define FM1_C0_WR_LIMIT_EN FM1_X2(0x348u)
+#define FM1_C1_WR_LIMIT_EN FM1_X2(0x34Cu)
+#define FM1_PRP_WR_LIMIT_EN FM1_X2(0x350u)
 #define FM1_PC_LIMIT0_H FM1_X2(0x380u)
 #define FM1_PC_LIMIT0_L FM1_X2(0x384u)
 #define FM1_PC_LIMIT1_H FM1_X2(0x388u)
@@ -40,6 +42,10 @@
 
 extern char _guard0[], _ustack_lo[], _guard1[], _sstack_lo[], _sstack_top[], _etext[];
 extern uint32_t _rt_start[], _rt_end[];
+extern uint32_t _s1_hot_start[], _s1_hot_limit[], _s1_hot_load[], _s1_hot_load_end[], _s1_hot_controller_end[];
+uintptr_t s1_hot_delta;
+extern uint32_t _delay_lease_load_end[], _delay_lease_exec_end[];
+volatile uintptr_t fm1_delay_code_delta;
 
 enum { FM1_GUARD_STACK = 1, FM1_GUARD_WRITE = 2, FM1_GUARD_BUS = 4, FM1_GUARD_PC = 8 };
 #define FM1_GUARD_BUS_BITS ((0x3Fu << 16) | (0x3u << 4))
@@ -86,13 +92,68 @@ static void fm1_guard_enable(uint32_t which)
         FM1_PC_LIMIT0_H = fm1_guard_xip_hi ? fm1_guard_xip_hi : (uint32_t)(uintptr_t)_etext;
         {   /* RAM code (.ram_text); with none, repeat the XIP window */
             volatile uint32_t rs = (uint32_t)(uintptr_t)_rt_start, re = (uint32_t)(uintptr_t)_rt_end;
+            uintptr_t delta = 0;
             if (fm1_guard_ram_hi > re)
                 re = fm1_guard_ram_hi;          /* a Bluetooth controller's RAM code follows */
+            if (re == (uint32_t)(uintptr_t)_s1_hot_controller_end) {
+                re = fm1_delay_code_delta ? (uint32_t)(uintptr_t)_delay_lease_exec_end
+                                          : (uint32_t)(uintptr_t)_s1_hot_limit;
+                FM1_WR_LIMIT_L(5) = fm1_guard_ram_hi;
+                FM1_WR_LIMIT_H(5) = re - 1u;
+                FM1_C0_WR_LIMIT_EN |= 1u << 5;
+                FM1_C1_WR_LIMIT_EN |= 1u << 5;
+                FM1_PRP_WR_LIMIT_EN |= 1u << 5;
+                delta = (uintptr_t)_s1_hot_start - (uintptr_t)_s1_hot_load;
+            }
             FM1_PC_LIMIT1_L = re > rs ? rs : 0x02000120u;
             FM1_PC_LIMIT1_H = re > rs ? re - 1u : (uint32_t)(uintptr_t)_etext;
+            s1_hot_delta = delta;
         }
     }
     fm1__dbg_lock();
+}
+
+static inline uint32_t irq_save(void);
+static inline void irq_restore(uint32_t flags);
+
+/* TIMER5 also adjusts the debug registers when the frame watch is armed. */
+static void fm1_delay_limit(uint32_t end)
+{
+    const uint32_t irq = irq_save();
+    fm1__dbg_unlock();
+    FM1_WR_LIMIT_H(5) = end - 1u;
+    FM1_PC_LIMIT1_H = end - 1u;
+    fm1__dbg_lock();
+    irq_restore(irq);
+}
+
+/* Publish after the controller boundary is verified and before starting DAC.
+ * The original ring is zeroed by fxbus_init before this temporary copy. */
+static void fm1_delay_lease_start(void)
+{
+#if DNBOX_DIAG_DELAY_CODE_LEASE
+    if (!s1_hot_delta || (uintptr_t)_delay_lease_load_end == (uintptr_t)_s1_hot_load_end)
+        return;
+    uint32_t *out = _s1_hot_limit;
+    for (const uint32_t *src = _s1_hot_load_end; src < _delay_lease_load_end; ++src)
+        *out++ = *src;
+    __asm__ volatile("csync" ::: "memory");
+    fm1_delay_limit((uint32_t)(uintptr_t)_delay_lease_exec_end);
+    fm1_delay_code_delta = s1_hot_delta;
+    __asm__ volatile("csync" ::: "memory");
+#endif
+}
+
+/* Called on core 0 with the render worker joined, before a delay send is
+ * visible to either core. No audio or timer dispatch can acquire it again. */
+__attribute__((noinline)) void fm1_delay_lease_end(void)
+{
+    fm1_delay_code_delta = 0;
+    __asm__ volatile("csync" ::: "memory");
+    fm1_delay_limit((uint32_t)(uintptr_t)_s1_hot_limit);
+    for (uint32_t *out = _s1_hot_limit; out < _delay_lease_exec_end; ++out)
+        *out = 0;
+    __asm__ volatile("csync" ::: "memory");
 }
 
 /* the PC limits apply to the second core too, and it starts in the chip's ROM (found by Melodee's
@@ -125,8 +186,6 @@ static void fm1_guard_lock_top(void)
  * peripheral; PRP_WR_LIMIT_ID names it). Core 0 is not limited by it (C0 enable bit 3 stays 0).
  * For the Bluetooth start (src/ble.c): a return address on core 0's interrupt stack lost bits
  * while core 1 ran the controller. */
-#define FM1_C1_WR_LIMIT_EN FM1_X2(0x34Cu)
-#define FM1_PRP_WR_LIMIT_EN FM1_X2(0x350u)
 static void fm1_guard_watch_c0_stacks(void)
 {
     fm1__dbg_unlock();
@@ -176,10 +235,20 @@ static void fm1_t5w_close(void)
 static void fm1_t5w_begin(void)
 {
     const uint32_t *f = (const uint32_t *)(uintptr_t)fm1_t5_sp;
-    uint32_t i;
     fm1_t5_snap_sp = fm1_t5_sp;
-    for (i = 0; i < 8u; i++)
+#if DNBOX_INPUT_UNROLL_WATCH
+    fm1_t5_snap[0] = f[0];
+    fm1_t5_snap[1] = f[1];
+    fm1_t5_snap[2] = f[2];
+    fm1_t5_snap[3] = f[3];
+    fm1_t5_snap[4] = f[4];
+    fm1_t5_snap[5] = f[5];
+    fm1_t5_snap[6] = f[6];
+    fm1_t5_snap[7] = f[7];
+#else
+    for (uint32_t i = 0; i < 8u; i++)
         fm1_t5_snap[i] = f[i];
+#endif
     fm1_t5w.tag = 0;
     if (fm1_t5w_arm) {
         fm1__dbg_unlock();
@@ -192,13 +261,54 @@ static void fm1_t5w_begin(void)
         fm1_t5w_armed = 1;
     }
 }
+#if DNBOX_INPUT_UNROLL_WATCH
+/* Keep the ordered eight-word check short on ticks without corruption. */
+__attribute__((noinline))
+static void fm1_t5w_repair(uint32_t *f, uint32_t i, uint32_t v, uint32_t tag, uint32_t ms)
+{
+    fm1_t5w_close();                    /* the repair below is a write too */
+    if (!fm1_t5w.hits) {
+        fm1_t5w.h_ms = ms;
+        fm1_t5w.h_tag = tag;
+        fm1_t5w.h_slot = i;
+        fm1_t5w.h_old = fm1_t5_snap[i];
+        fm1_t5w.h_new = v;
+        fm1_t5w.h_sp = fm1_t5_snap_sp;
+        fm1_t5w.h_dbg = FM1_DBG_MSG;
+        fm1_t5w.h_prpid = FM1_PRP_WR_LIMIT_ID;
+        fm1_t5w.h_c1n = FM1_C1_WR_LIMIT_ERR_NUM;
+        fm1_t5w.h_prpn = FM1_PRP_WR_LIMIT_ERR_NUM;
+    }
+    fm1_t5w.hits++;
+    f[i] = fm1_t5_snap[i];
+}
+
+FM1_INLINE void fm1_t5w_check_word(uint32_t *f, uint32_t i, uint32_t tag, uint32_t ms)
+{
+    uint32_t v = f[i];
+    if (v != fm1_t5_snap[i])
+        fm1_t5w_repair(f, i, v, tag, ms);
+}
+#endif
+#if DNBOX_INPUT_OUTLINE_WATCH
+__attribute__((noinline))
+#endif
 static void fm1_t5w_check(uint32_t tag, uint32_t ms)
 {
     uint32_t *f = (uint32_t *)(uintptr_t)fm1_t5_snap_sp;
-    uint32_t i, v;
     fm1_t5w.tag = tag;
-    for (i = 0; i < 8u; i++) {
-        v = f[i];
+#if DNBOX_INPUT_UNROLL_WATCH
+    fm1_t5w_check_word(f, 0, tag, ms);
+    fm1_t5w_check_word(f, 1, tag, ms);
+    fm1_t5w_check_word(f, 2, tag, ms);
+    fm1_t5w_check_word(f, 3, tag, ms);
+    fm1_t5w_check_word(f, 4, tag, ms);
+    fm1_t5w_check_word(f, 5, tag, ms);
+    fm1_t5w_check_word(f, 6, tag, ms);
+    fm1_t5w_check_word(f, 7, tag, ms);
+#else
+    for (uint32_t i = 0; i < 8u; i++) {
+        uint32_t v = f[i];
         if (v == fm1_t5_snap[i])
             continue;
         fm1_t5w_close();                    /* the repair below is a write too */
@@ -217,6 +327,7 @@ static void fm1_t5w_check(uint32_t tag, uint32_t ms)
         fm1_t5w.hits++;
         f[i] = fm1_t5_snap[i];
     }
+#endif
 }
 static void fm1_t5w_end(uint32_t ms)
 {

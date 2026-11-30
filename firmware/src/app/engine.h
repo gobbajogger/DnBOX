@@ -33,6 +33,8 @@ int engine_s1_patch_pending(void);
 int engine_s1_patch_snapshot(unsigned voice, s1_patch_snapshot *out);
 int engine_s1_patch_read(unsigned voice, unsigned factory_id, s1_patch_value *out);
 int engine_s1_patch_set(unsigned voice, uint32_t revision, unsigned factory_id, unsigned position);
+/* A keyboard turn can supersede the pending position of the same control. */
+int engine_s1_patch_turn(unsigned voice, uint32_t revision, unsigned factory_id, unsigned position);
 /* Loudest started voice's amplitude (filter=0) or filter (filter=1) envelope:
  * level, stage (DNBX_S1_ENVELOPE_*: 0 idle, 1 attack, 2 decay/sustain,
  * 3 release) and key_down. 0 when no voice is started. */
@@ -144,12 +146,13 @@ int engine_bass_motion_view(int voice, float *phase, float *bipolar, float *curr
 int engine_bass_env_view(int voice, float adsr[4], float *level, int *state);
 int engine_bass_requested_bank(int voice);
 int engine_bass_requested_preset(int voice);
-/* 0 applied; 1 next audio boundary; 2 held/release tail; 3 wheel; 4 sound locks; 5 old input; 6 publication. */
+/* 0 applied; 1 next audio boundary; 2 held/release tail; 3 pitch bend; 4 sound locks; 5 old input; 6 publication. */
 int engine_bass_preset_pending(int voice);
 void engine_bass_cancel_preset(int voice);
 /* Main-loop edit/undo snapshots defer preset application without muting audio. */
 void engine_bass_edit_hold(int hold);
 int engine_bass_preview_changed(void);
+/* Bits 0..NBASS-1: pitch bend; the next NBASS bits: modulation. */
 void engine_bass_wheel_owners(uint8_t mask);
 #endif
 void engine_bass_mod(int v, int val);       /* mod wheel: Chicago cutoff / Miami wobble depth, recordable */
@@ -184,12 +187,13 @@ int engine_bass_preset_index(int voice);
 int engine_bass_preset_edited(int voice);
 int engine_bass_requested_bank(int voice);
 int engine_bass_requested_preset(int voice);
-/* 0 applied; 1 next audio boundary; 2 held/release tail; 3 wheel; 4 sound locks; 5 old input; 6 publication. */
+/* 0 applied; 1 next audio boundary; 2 held/release tail; 3 pitch bend; 4 sound locks; 5 old input; 6 publication. */
 int engine_bass_preset_pending(int voice);
 void engine_bass_cancel_preset(int voice);
 /* Main-loop edit/undo snapshots defer preset application without muting audio. */
 void engine_bass_edit_hold(int hold);
 int engine_bass_preview_changed(void);
+/* Bits 0..NBASS-1: pitch bend; the next NBASS bits: modulation. */
 void engine_bass_wheel_owners(uint8_t mask);
 #endif
 
@@ -200,6 +204,14 @@ typedef struct {
     bass_sound_tag_t bass[NBASS]; /* explicit LE bytes; never native ABI encoding */
 #endif
 } sound_t;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+_Static_assert(NPARAMS_MAX == 32 && S1_EXTRA_OFFSET(NBASS) <= sizeof(((sound_t *)0)->v[T_303]),
+               "Synth One patch extensions must fit the spare bass rows");
+static inline const uint8_t *s1_sound_extra(const sound_t *sound, unsigned voice)
+{
+    return (const uint8_t *)&sound->v[T_303] + S1_EXTRA_OFFSET(voice);
+}
+#endif
 #if X0X_BASS_TAGGED_SOUND
 int engine_bass_sound_bank(const sound_t *sound,int voice);
 /* Compact undo candidate: no project-sized automatic scratch. */
@@ -259,6 +271,7 @@ void engine_render(int32_t *out_lr, uint32_t n);   /* ISR: n stereo frames, 24-b
  * Releasing an aborted transaction preserves the sequencer and queued parameter commands. */
 void engine_project_hold(int hold);
 void engine_project_release(void);              /* end a transaction; discard MIDI received while held */
+int engine_physical_keys_pending(unsigned mask);
 int engine_project_notes(void);                 /* held or queued notes: cannot begin a transfer */
 void engine_project_flush(void);                /* held only: end old output notes and transport */
 
@@ -303,6 +316,7 @@ void engine_bass_on_velocity(int part, int note, int accent, int slide, int velo
 void engine_bass_record(int part, int note, int velocity, int flags); /* accepted live REC press, audio-owned */
 void engine_bass_off(int part);
 void engine_request_notes_off(void); /* all sounding notes off; transport keeps running */
+int engine_bass_off_note_try(int part,int note); /* false means retry this real key-up */
 void engine_bass_off_note(int part, int note); /* Chicago arp: release one held pitch; 0 note = all */
 void engine_brk_bend(int value); /* transient -8192..8191, +/-12 semitones */
 #ifdef X0X_HOST

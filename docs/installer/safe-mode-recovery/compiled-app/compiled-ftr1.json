@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "hardware_access": false,
+  "method": "Decrypt exact package app bytes, wrap as ELF32 with the native loader machine/flags, disassemble with recovered JieLi objdump, compare call immediates and packaged FTR1 payload CRC32.",
+  "results": [
+    {
+      "model": "elite",
+      "package": "/tmp/dnbox-corrected-package-gate/packages/DnBOX-0.0.28-SMK37-elite-safe-mode-recovery.fwsc",
+      "package_sha256": "31e79d6c75cce179f41018767361d10066a0c5643ba48fada93489607b5663bc",
+      "app_code_sha256": "f0cd1818184c419bb8e0e02b42f9ca6965397c0f65fa2daac6011a4101c46817",
+      "app_identical_to_original_0_0_28": true,
+      "compiled_ftr1_call_address": "0x02057200",
+      "compiled_ftr1_xip_pointer": "0x020FA580",
+      "compiled_ftr1_room": 2688,
+      "compiled_ftr1_magic": "0x31525446",
+      "compiled_ftr1_length": 2485,
+      "compiled_ftr1_identity": "0xBCB5512E",
+      "packaged_ftr1_magic_length_crc_identity": [
+        827479110,
+        2485,
+        3165999406,
+        3165999406
+      ],
+      "payload_crc32_matches": true,
+      "disassembly_excerpt": " 2057200:    c4 ff 2e 51 b5 bc \tr4 = 0xbcb5512e\n 2057206:    c0 ff 80 a5 0f 02 \tr0 = 0x20fa580\n 205720c:    c2 ff 46 54 52 31 \tr2 = 0x31525446\n 2057212:    41 f0 80 0a       \tr1 = 0xa80  #\n 2057216:    84 20             \t\t [sp] = r4\n 2057218:    43 e0 b5 09       \tr3 = 0x9b5\n 205721c:    be ea e1 87       \tcall -0x2f03e\n 2057220:    80 43             \tif (r0 != 0) goto 0x6\n 2057222:    40 22             \tr0 = 0x2\n 2057224:    52 ee f7 05       \tb[r15+0x57] = r0\n 2057228:    c0 ff 20 10 05 00 \tr0 = 0x51020\n 205722e:    c0 ef 10 00       \t[r0+0x0] &= 0xFFFFFFEF\n"
+    },
+    {
+      "model": "pro",
+      "package": "/tmp/dnbox-corrected-package-gate/packages/DnBOX-0.0.28-SMK37-pro-safe-mode-recovery.fwsc",
+      "package_sha256": "bccb89e62d7ec532186188628f30801aea97d9d8e1ea2f58f14fe284c3ef2549",
+      "app_code_sha256": "105a44ddd40538ad166f7a920e468757fd987bb0a6e7a23d21b2bfd2ae6cca1e",
+      "app_identical_to_original_0_0_28": true,
+      "compiled_ftr1_call_address": "0x02057200",
+      "compiled_ftr1_xip_pointer": "0x020FA580",
+      "compiled_ftr1_room": 2688,
+      "compiled_ftr1_magic": "0x31525446",
+      "compiled_ftr1_length": 2485,
+      "compiled_ftr1_identity": "0xBCB5512E",
+      "packaged_ftr1_magic_length_crc_identity": [
+        827479110,
+        2485,
+        3165999406,
+        3165999406
+      ],
+      "payload_crc32_matches": true,
+      "disassembly_excerpt": " 2057200:    c4 ff 2e 51 b5 bc \tr4 = 0xbcb5512e\n 2057206:    c0 ff 80 a5 0f 02 \tr0 = 0x20fa580\n 205720c:    c2 ff 46 54 52 31 \tr2 = 0x31525446\n 2057212:    41 f0 80 0a       \tr1 = 0xa80  #\n 2057216:    84 20             \t\t [sp] = r4\n 2057218:    43 e0 b5 09       \tr3 = 0x9b5\n 205721c:    be ea e1 87       \tcall -0x2f03e\n 2057220:    80 43             \tif (r0 != 0) goto 0x6\n 2057222:    40 22             \tr0 = 0x2\n 2057224:    52 ee f7 05       \tb[r15+0x57] = r0\n 2057228:    c0 ff 20 10 05 00 \tr0 = 0x51020\n 205722e:    c0 ef 10 00       \t[r0+0x0] &= 0xFFFFFFEF\n"
+    }
+  ]
+}

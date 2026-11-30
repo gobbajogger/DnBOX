@@ -7,6 +7,7 @@
   it and reads it back from the running firmware (ED_FITTAB); the web installer the same
   (web/test_fittab_readback.mjs). tools/gate_flashmap.py knows the region: it fails when it moves or when
   the loader allow-list does not cover exactly that sector."""
+import re
 import shutil
 import struct
 import subprocess
@@ -15,6 +16,7 @@ import tempfile
 import unittest
 import zlib
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -24,6 +26,7 @@ import fm1pkg_make  # noqa: E402
 
 HDR = ROOT / "firmware/hal/fm1_flash_map.h"
 BLOB = ROOT / "firmware/src/app/fittab_blob.bin"
+IN_APP = {"X0X_FITTAB_RODATA": "1", "X0X_FITTAB_IN_APP": "1"}
 
 
 def region(blob=None):
@@ -65,8 +68,88 @@ class Image(unittest.TestCase):
         imgs = sorted((ROOT / "build").glob("smk37*/fittab.img"))
         for p in imgs:
             with self.subTest(img=str(p.relative_to(ROOT))):
-                self.assertEqual(build.fittab_problems(p.read_bytes()), [])
-                self.assertEqual(p.read_bytes(), img)
+                contents = p.read_bytes()
+                rd = b"" if contents == img else build.fittab_rodata()
+                self.assertEqual(build.fittab_problems(contents, rd), [])
+                self.assertEqual(contents, build.fittab_image(rd))
+
+    def test_rodata_extension(self):
+        rd = build.fittab_rodata()
+        stock, image = build.fittab_image(), build.fittab_image(rd)
+        self.assertEqual(len(rd), 2485)
+        self.assertEqual(image[:16 + build.FITTAB_BYTES], stock[:16 + build.FITTAB_BYTES])
+        self.assertEqual(build.fittab_problems(image, rd), [])
+        self.assertTrue(build.fittab_problems(stock, rd))
+        self.assertTrue(build.fittab_problems(image))
+        for offset in (16 + build.FITTAB_BYTES, build.FITTAB_RODATA_OFFSET,
+                       build.FITTAB_RODATA_OFFSET + 16, len(image) - 1):
+            changed = bytearray(image)
+            changed[offset] ^= 1
+            self.assertTrue(build.fittab_problems(bytes(changed), rd))
+        flash, ota = bytes([0xA5]) * 0x9D000, bytes([0x3C]) * 64
+        package = fm1pkg_make.ufw(flash, ota, "SMK-37 Pro_900", fittab=image)
+        logical = fm1_install.logical_image(package)
+        self.assertIsNone(fm1_install.package_damage(logical))
+        self.assertEqual(fm1_install.package_fittab(logical), image)
+
+    def test_in_app_keeps_legacy_identity_and_preset_data(self):
+        stock = build.fittab_image()
+        codes = build.fittab_rodata()
+        original_miami = codes[-480:]
+        source = (ROOT / "experiments/original_synth/program_values_compact.h").read_text()
+        words = source.split("original_program_value_words[227]={", 1)[1].split("};", 1)[0]
+        dictionary = struct.pack("<227I", *(int(word, 16) for word in re.findall(r"0x([0-9a-f]{8})u", words)))
+        with patch.dict(build.os.environ, IN_APP), patch.object(build, "BOARD", "smk37"), tempfile.TemporaryDirectory() as d:
+            with patch.object(build, "GEN", Path(d)):
+                packed = build.fittab_rodata(generate_headers=True)
+            image = build.fittab_image(packed)
+            self.assertEqual(len(image), 0x1300)
+            self.assertEqual(image[:16], stock[:16])
+            self.assertEqual(image[16:20], b"FTR1")
+            self.assertEqual(image[0x20:0x22], b"\0\0")  # first Miami name offset
+            self.assertIn(b"Bite Bass\0", image[0x20:0x590])
+            self.assertEqual(image[0x590:0x91C], dictionary)
+            self.assertEqual(image[0x10F1:0x12D1], original_miami)
+            self.assertEqual(build.fittab_problems(image, packed), [])
+            for offset in (0, 16, 0x20, 0x590, 0x12D0, len(image) - 1):
+                corrupt = bytearray(image)
+                corrupt[offset] ^= 1
+                self.assertTrue(build.fittab_problems(corrupt, packed))
+
+    def test_in_app_stays_between_cfg_and_slot_map(self):
+        sdk = {"uboot.boot": b"boot" * 16, "cfg_tool.bin": b"C" * 383, "cfg/eq_cfg_hw.bin": b"E" * 1278}
+        app = b"synthetic app"
+        fittab = bytes(range(256)) * 19
+        old_board = fm1pkg_make.BOARD
+        fm1pkg_make.set_board("smk37")
+        try:
+            with patch.object(fm1pkg_make, "sdk_file", side_effect=sdk.__getitem__):
+                stock = fm1pkg_make.flash_image(app, fm1pkg_make.KEY)
+                image = fm1pkg_make.flash_image(app, fm1pkg_make.KEY, app_fittab=fittab)
+                self.assertEqual(image[:0x9BC00], stock[:0x9BC00])
+                self.assertEqual(image[0x9CF00:], stock[0x9CF00:])
+                region = bytearray(image[0x9BC00:0x9CF00])
+                fm1pkg_make.sfc(region, 0, len(region), 0x4000 - 0x9BC00, fm1pkg_make.KEY)
+                self.assertEqual(region, fittab)
+                with self.assertRaisesRegex(SystemExit, "overlaps"):
+                    fm1pkg_make.flash_image(app, fm1pkg_make.KEY, app_fittab=fittab + b"x")
+                sdk["cfg/eq_cfg_hw.bin"] += b"x" * (0x9BC00 - 0x9BBDD + 1)
+                with self.assertRaisesRegex(SystemExit, "overlaps"):
+                    fm1pkg_make.flash_image(app, fm1pkg_make.KEY, app_fittab=fittab)
+        finally:
+            fm1pkg_make.set_board(old_board)
+
+    def test_in_app_rejects_real_fitting_values(self):
+        with tempfile.TemporaryDirectory() as d:
+            modified = bytearray(BLOB.read_bytes())
+            modified[42] ^= 1
+            path = Path(d) / "fittab.bin"
+            path.write_bytes(modified)
+            with patch.object(build, "FITTAB_BLOB", path):
+                self.assertEqual(build.fittab_image()[:16 + len(modified)], region(modified)[:16 + len(modified)])
+                with patch.dict(build.os.environ, IN_APP), patch.object(build, "BOARD", "smk37"), \
+                        self.assertRaisesRegex(SystemExit, "placeholder"):
+                    build.fittab_image(build.fittab_rodata())
 
 
 class Package(unittest.TestCase):

@@ -2,6 +2,12 @@
 /* X0X sequencer; see sequencer.h for the model. */
 #include "sequencer.h"
 #include "tb3po.h"
+#if DNBOX_DIAG_SEQ_FIRE_SRAM
+#include "../../hal/fm_mac.h"
+#define FIRE_OUT(fn) FM1_XIP_ENTRY(fn)
+#else
+#define FIRE_OUT(fn) (fn)
+#endif
 #include "../x0x_cold.h"              /* X0X_COLD: boot/UI cue/chain — not advance/fire/clock/MIDI */
 /* Weak defaults: the engine (original_presets.inc) defines the real note-lock hooks. */
 __attribute__((weak)) int seq_bass_sound_prepare(seq_t *s, int voice, int pat, int step)
@@ -71,7 +77,13 @@ uint32_t seq_step_q8(const seq_t *s, int rate)
 }
 
 __attribute__((noinline)) static const dpart_t *dpart(const seq_t *s, int k) { return &s->pat[s->ppat[k]].drum[k]; }
+#if DNBOX_DIAG_SEQ_FIRE_SRAM
+__attribute__((always_inline)) inline
+#endif
 static int is_drum(int t) { return t < NKIT; }
+#if DNBOX_DIAG_SEQ_FIRE_SRAM
+__attribute__((always_inline)) inline
+#endif
 static int is_bass(int t) { return t >= TRK_BASS0 && t < TRK_BASS0 + NBASS; }
 __attribute__((noinline)) static bpart_t *bpart(const seq_t *s, int b) { return &s->pat[s->ppat[TRK_BASS0 + b]].bass[b]; }
 
@@ -183,7 +195,7 @@ void seq_midi_flush(seq_t *s, const seq_sink_t *o)
         bass_midi_flush(s, b, o);
 }
 
-__attribute__((noinline)) static void bass_release(seq_t *s, int b, const seq_sink_t *o)
+__attribute__((noinline)) __attribute__((noinline)) static void bass_release(seq_t *s, int b, const seq_sink_t *o)
 {
     seq_track_t *tr = &s->t[TRK_BASS0 + b];
     bass_midi_flush(s, b, o);
@@ -617,43 +629,63 @@ __attribute__((noinline)) static void auto_mutate(seq_t *s, int b)
 }
 
 /* fire track t's next step now; returns the parts whose pattern changed (the 909 wrapping) */
+#if DNBOX_DIAG_SEQ_FIRE_SRAM
+#if !DNBOX_DIAG_SEQ_CONTROL_SRAM
+#error "DNBOX_DIAG_SEQ_FIRE_SRAM needs DNBOX_DIAG_SEQ_CONTROL_SRAM"
+#endif
+/* The supplied sink still owns its callbacks. Keep the actual indirect
+ * calls in XIP so both guarded entries have only statically proven edges. */
+__attribute__((noinline))
+static void dispatch_seq_step(const seq_sink_t *o, int t, int p)
+{
+    o->step(o->ctx, t, p);
+}
+
+__attribute__((noinline))
+static void dispatch_seq_break(const seq_sink_t *o, int step, int bars, float step_frames, int enable)
+{
+    o->brk(o->ctx, step, bars, step_frames, enable);
+}
+
+__attribute__((noinline, section(".text.realtime_control_sram.fire_step")))
+#endif
 static uint32_t fire_step(seq_t *s, int t, const seq_sink_t *o)
 {
     seq_track_t *tr = &s->t[t];
-    int rate = part_rate(s, t), p, wrapped;
+    int rate = FIRE_OUT(part_rate)(s, t), p, wrapped;
     uint32_t changed = 0, skip;
-    uint32_t L = seq_step_q8(s, rate);
+    uint32_t L = FIRE_OUT(seq_step_q8)(s, rate);
     uint32_t carry = tr->to_next < 256u ? tr->to_next : 0;   /* the step was due this far into the sample: keep it */
     int bass = is_bass(t);
     if (!tr->started) {
-        p = (bass && bpart(s, t - TRK_BASS0)->dir == DIR_REV) ? seq_part_len(s, t) - 1 : 0;
+        p = (bass && FIRE_OUT(bpart)(s, t - TRK_BASS0)->dir == DIR_REV) ? FIRE_OUT(seq_part_len)(s, t) - 1 : 0;
         tr->started = 1;
         wrapped = 0;
     } else {
-        p = next_pos(s, t, tr->pos, 1);
+        p = FIRE_OUT(next_pos)(s, t, tr->pos, 1);
         /* The reverse pass wraps only at its last step, not also at zero.
          * Random steps have no positional wrap: count a logical pass below. */
         wrapped = !bass ? p == 0 :
-            (bpart(s, t - TRK_BASS0)->dir == DIR_REV ? p == seq_part_len(s, t) - 1 :
-             bpart(s, t - TRK_BASS0)->dir != DIR_RANDOM && p == 0);
+            (FIRE_OUT(bpart)(s, t - TRK_BASS0)->dir == DIR_REV ? p == FIRE_OUT(seq_part_len)(s, t) - 1 :
+             FIRE_OUT(bpart)(s, t - TRK_BASS0)->dir != DIR_RANDOM && p == 0);
     }
     {
         int bar = t == TRK_DRUM && wrapped;
-        int slot = bar && chain_boundary(s);
-        if (bar && ((changed = bar_end(s, 0)) & (1u << TRK_DRUM)) != 0) {
-            rate = part_rate(s, t); L = seq_step_q8(s, rate); p = 0;
+        int slot = bar && FIRE_OUT(chain_boundary)(s);
+        if (bar && ((changed = FIRE_OUT(bar_end)(s, 0)) & (1u << TRK_DRUM)) != 0) {
+            rate = FIRE_OUT(part_rate)(s, t); L = FIRE_OUT(seq_step_q8)(s, rate); p = 0;
         }
-        if (bar && (slot || (changed & (1u << TRK_DRUM)))) chain_slot_open(s, changed);
+        if (bar && (slot || (changed & (1u << TRK_DRUM)))) FIRE_OUT(chain_slot_open)(s, changed);
         if (bar || !s->fill_req) s->fill_on = s->fill_req;   /* fill: starts on a bar, stops on release */
     }
     if (bass) {
-        if (bpart(s, t - TRK_BASS0)->dir == DIR_RANDOM) {
+        if (FIRE_OUT(bpart)(s, t - TRK_BASS0)->dir == DIR_RANDOM) {
             /* Visiting step zero at random is not a bar boundary. Count
              * LEN actual played steps for both TB-3PO and probability. */
             uint8_t count = (uint8_t)(tr->mut_steps & RANDOM_PASS_STEPS);
-            if (count >= seq_part_len(s, t)) {
+            if (count >= FIRE_OUT(seq_part_len)(s, t)) {
                 count = 0;
-                auto_mutate(s, t - TRK_BASS0);
+                FIRE_OUT(auto_mutate)(s, t - TRK_BASS0);
             }
             /* A random pick is a note choice, not a timing slot. Preserve the
              * alternating swing slot across odd-length passes and live edits. */
@@ -661,7 +693,7 @@ static uint32_t fire_step(seq_t *s, int t, const seq_sink_t *o)
         } else {
             tr->mut_steps = 0;
             if (wrapped)
-                auto_mutate(s, t - TRK_BASS0);
+                FIRE_OUT(auto_mutate)(s, t - TRK_BASS0);
         }
     }
     if (wrapped && (t == TRK_BRK || is_drum(t)))   /* (the 303s count theirs in auto_mutate) */
@@ -672,24 +704,36 @@ static uint32_t fire_step(seq_t *s, int t, const seq_sink_t *o)
     tr->rec_skip = 0;                                /* one pass only */
     tr->pos = (uint8_t)p;
     if (o->step)                                     /* first: the step's motion and p-locks, which the hit */
-        o->step(o->ctx, t, p);                       /* below must hear (a drum takes its tune as it fires) */
+#if DNBOX_DIAG_SEQ_FIRE_SRAM
+        FIRE_OUT(dispatch_seq_step)(o, t, p);
+#else
+        o->step(o->ctx, t, p);
+#endif
     if (is_drum(t))
-        fire_drum(s, t, p, skip, o);
+        FIRE_OUT(fire_drum)(s, t, p, skip, o);
     else if (t == TRK_BRK) {
         if (o->brk)
+#if DNBOX_DIAG_SEQ_FIRE_SRAM
+        {
+            int enable = FIRE_OUT(brk_step_on)(&s->pat[s->ppat[TRK_BRK]].brk, p) &&
+                !(s->mute & (1u << MUTE_BRK)) && !SEQ_PART_OFF(s, TRK_BRK);
+            FIRE_OUT(dispatch_seq_break)(o, p, tr->bars, (float)L / 256.0f, enable);
+        }
+#else
             o->brk(o->ctx, p, tr->bars, (float)L / 256.0f,
-                   brk_step_on(&s->pat[s->ppat[TRK_BRK]].brk, p) && !(s->mute & (1u << MUTE_BRK)) && !SEQ_PART_OFF(s, TRK_BRK));
+                brk_step_on(&s->pat[s->ppat[TRK_BRK]].brk, p) && !(s->mute & (1u << MUTE_BRK)) && !SEQ_PART_OFF(s, TRK_BRK));
+#endif
     } else
-        fire_bass(s, t - TRK_BASS0, p, L, carry, skip, o);
+        FIRE_OUT(fire_bass)(s, t - TRK_BASS0, p, L, carry, skip, o);
     if (s->ext) {
         tr->to_next = tr->ext_due ? 0 : NEVER;       /* the clock arms the next one (a burst: at once) */
         if (tr->ext_due)
             tr->ext_due--;
     } else {
         /* the step that follows p: swung if it is an odd one */
-        int np = next_pos(s, t, p, 0);
-        uint32_t sw = swing_q8(s, rate, L);
-        if (bass && bpart(s, t - TRK_BASS0)->dir == DIR_RANDOM) {
+        int np = FIRE_OUT(next_pos)(s, t, p, 0);
+        uint32_t sw = FIRE_OUT(swing_q8)(s, rate, L);
+        if (bass && FIRE_OUT(bpart)(s, t - TRK_BASS0)->dir == DIR_RANDOM) {
             /* Swing belongs to successive musical time slots, not to the
              * parity of the randomly selected source-step position. */
             tr->to_next = carry + ((tr->mut_steps & RANDOM_SWING_ODD) ? L + sw : L - sw);
@@ -1015,44 +1059,51 @@ static void metro_advance(seq_t *s, uint32_t k)
     s->metro_view = (uint8_t)(1u + phase * 32u / period);
 }
 
+#if DNBOX_DIAG_SEQ_CONTROL_SRAM
+#include "../../hal/fm_mac.h"
+#define SEQ_CONTROL_OUT(fn) FM1_XIP_ENTRY(fn)
+__attribute__((noinline, section(".text.realtime_control_sram.seq_advance")))
+#else
+#define SEQ_CONTROL_OUT(fn) (fn)
+#endif
 void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
 {
     int t, guard;
     uint32_t dq = k << 8;
-    for(t=0;t<NBASS;t++) if(seq_bass_poly(s,t) && seq_part_muted(s,TRK_BASS0+t)) {
-        seq_rec_cancel(s,t);
-        bass_release(s,t,o);
+    for(t=0;t<NBASS;t++) if(SEQ_CONTROL_OUT(seq_bass_poly)(s,t) && SEQ_CONTROL_OUT(seq_part_muted)(s,TRK_BASS0+t)) {
+        SEQ_CONTROL_OUT(seq_rec_cancel)(s,t);
+        SEQ_CONTROL_OUT(bass_release)(s,t,o);
     }
     for (t = 0; t < NBASS; t++)
         if (s->rec_bass[t].active && (s->req_stop || s->req_start ||
             (!((s->rec_mask | s->rec_hold_mask | (s->rec_bass[t].src < 3 ? s->rec_ext_mask : 0u)) & (1u << t)) ||
-             s->rec_bass[t].pat != s->ppat[TRK_BASS0 + t] || bpart(s, t)->dir >= DIR_PINGPONG)))
-            seq_rec_cancel(s, t);
+             s->rec_bass[t].pat != s->ppat[TRK_BASS0 + t] || SEQ_CONTROL_OUT(bpart)(s, t)->dir >= DIR_PINGPONG)))
+            SEQ_CONTROL_OUT(seq_rec_cancel)(s, t);
     if (s->ext_since < 2u * FS)   /* all modes: long idle must not wrap into a fake short tick */
         s->ext_since += k;
     s->ext_now += k;
     for (t = 0; t < NBASS; t++)
         if (s->bass_out_valid[t] && (!s->send_notes || s->ch[TRK_BASS0 + t] != s->bass_out_ch[t]))
-            bass_midi_flush(s, t, o);    /* direct channel/settings edits cannot strand the old MIDI note */
+            SEQ_CONTROL_OUT(bass_midi_flush)(s, t, o);    /* direct channel/settings edits cannot strand the old MIDI note */
     if (s->clk_cur != s->clk_src)
-        clock_source(s, o);
+        SEQ_CONTROL_OUT(clock_source)(s, o);
     if (s->clk_lock && s->ext_now - s->clk_lock_at > SEQ_LOCK_T)
         s->clk_lock = 0;                              /* that input sends nothing: any input can get the clock */
     if (s->clk_cur == SEQ_CLK_INT)
         s->ext_pending = 0;
     if (s->ext_pending) {
         if (!s->ext && s->playing)                    /* playing on the internal clock: the first tick */
-            rephase(s);                               /* is tick 0 of the step that plays (no step now) */
+            SEQ_CONTROL_OUT(rephase)(s);                               /* is tick 0 of the step that plays (no step now) */
         s->ext = 1;
         s->clk_lost = 0;
     }
     else if (s->ext && s->ext_since > FS / 2u) {    /* clock gone for 0.5 s */
         if (s->clk_cur != SEQ_CLK_EXT)
-            to_internal(s);                           /* back to internal */
+            SEQ_CONTROL_OUT(to_internal)(s);                           /* back to internal */
         else if (!s->clk_lost) {                      /* EXTERNAL: pause, keep the place, wait for the clock */
             s->clk_lost = 1;
-            clock_lost(s);
-            pause_sound(s, o);
+            SEQ_CONTROL_OUT(clock_lost)(s);
+            SEQ_CONTROL_OUT(pause_sound)(s, o);
         }
     }
     if (s->req_stop) {                                /* (a Start after the Stop stays: seq_stop) */
@@ -1060,7 +1111,7 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
         s->req_stop = 0;
         s->req_stop_rt = 0;
         if (s->playing)
-            do_stop(s, o, rt);
+            SEQ_CONTROL_OUT(do_stop)(s, o, rt);
     }
     if (s->req_start || s->req_cont) {
         uint8_t rt = s->req_rt;
@@ -1068,7 +1119,7 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
         /* PLAY started X0X less than one step ago, and a MIDI Start or Continue comes (the host answers the
          * PLAY note, MID-14): X0X already plays step 1, so it does not start again (no second step 1) */
         if (rt && s->playing && s->start_local &&
-            s->ext_now - s->start_at < (seq_step_q8(s, part_rate(s, TRK_DRUM)) >> 8))
+            s->ext_now - s->start_at < (SEQ_CONTROL_OUT(seq_step_q8)(s, SEQ_CONTROL_OUT(part_rate)(s, TRK_DRUM)) >> 8))
             s->req_start = s->req_cont = 0;
         else {
             /* MIDI packets in one audio block may bracket Start/Continue.
@@ -1078,11 +1129,11 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
                 ? s->ext_pending - s->req_prior_ticks : 0;
             if (s->req_start) {
                 s->req_start = 0;
-                do_start(s, 1, o, rt);
+                SEQ_CONTROL_OUT(do_start)(s, 1, o, rt);
             }
             if (s->req_cont) {
                 s->req_cont = 0;
-                do_start(s, 0, o, rt);
+                SEQ_CONTROL_OUT(do_start)(s, 0, o, rt);
             }
             s->start_local = (uint8_t)!rt;
             s->start_at = s->ext_now;
@@ -1090,8 +1141,8 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
     }
     s->midi_req = 0;                                  /* used only by the requests above */
     if (s->ext_pending)
-        ext_ticks(s);
-    metro_advance(s, k);
+        SEQ_CONTROL_OUT(ext_ticks)(s);
+    SEQ_CONTROL_OUT(metro_advance)(s, k);
     if (!s->playing) {
         if (!s->ext)
             s->clk_to_next = 0;
@@ -1121,13 +1172,17 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
         for (t = 0; t < NTRACKS; t++) {
             seq_track_t *tr = &s->t[t];
             if (tr->to_off && tr->to_off < 256u) {    /* gate falls (before a new step at the same time) */
-                bass_release(s, t - TRK_BASS0, o);
+                SEQ_CONTROL_OUT(bass_release)(s, t - TRK_BASS0, o);
                 fired = 1;
             }
             if (tr->to_next < 256u) {
+#if DNBOX_DIAG_SEQ_FIRE_SRAM
                 uint32_t ch = fire_step(s, t, o);
+#else
+                uint32_t ch = SEQ_CONTROL_OUT(fire_step)(s, t, o);
+#endif
                 if (ch)
-                    restart(s, ch);                   /* a part's new pattern starts on step 1 */
+                    SEQ_CONTROL_OUT(restart)(s, ch);                   /* a part's new pattern starts on step 1 */
                 fired = 1;
             }
         }
@@ -1136,10 +1191,10 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
     }
     for (t = 0; t < NBASS; t++)
         if (s->bass_slide_off[t] && s->bass_slide_off[t] < 256u)
-            bass_slide_midi_off(s, t, o);
+            SEQ_CONTROL_OUT(bass_slide_midi_off)(s, t, o);
     if (!s->ext && s->send_clock && s->clk_to_next < 256u) {
-        midi(o, 0xF8, 0, 0);
-        s->clk_to_next += seq_step_q8(s, RATE_16) / 6u;           /* 24 ppqn */
+        SEQ_CONTROL_OUT(midi)(o, 0xF8, 0, 0);
+        s->clk_to_next += SEQ_CONTROL_OUT(seq_step_q8)(s, RATE_16) / 6u;           /* 24 ppqn */
     }
 }
 

@@ -13,9 +13,9 @@ static void tick(uint32_t n) { while (n--) run_ms(1); }
 /* white pixels of the playhead flash box in grid column c, BD row (voice 0) */
 static int flash_px(int c)
 {
-    int n = 0, x0 = col_x(c) + 2, y0 = HDR_H + 0 * DROW + 1 + 2;
+    int n = 0, x0 = seq_col_x(c) + 2, y0 = HDR_H + 1 + 2;
     for (int y = y0; y < y0 + DROW - 6; y++)
-        for (int x = x0; x < x0 + 8; x++)
+        for (int x = x0; x < x0 + SEQ_CELL_W - 4; x++)
             n += fb[y * 240 + x] == swap16(C_WHITE);
     return n;
 }

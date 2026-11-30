@@ -3,15 +3,37 @@
 #include "chicago_drive_private.h"
 #include <limits.h>
 #include <string.h>
+#if DNBOX_DIAG_CHICAGO_DRIVE_SHIFT
+#include "../../firmware/hal/fm_mac.h"
+#endif
+#if DNBOX_DIAG_CHICAGO_SETTLED_OUTPUT
+#include "chicago_engine_output.h"
+#include "binary32_math.h"
+#include "../wobble/miami_fx_conversion.h"
+#endif
 static int32_t si(uint32_t u){return u<=INT32_MAX?(int32_t)u:(int32_t)((int64_t)u-4294967296LL);}
 static int32_t add(int32_t a,int32_t b){return si((uint32_t)a+(uint32_t)b);}
 static int32_t sub(int32_t a,int32_t b){return si((uint32_t)a-(uint32_t)b);}
 static int32_t mul(int32_t a,int32_t b){return si((uint32_t)a*(uint32_t)b);}
 static int32_t shl(int32_t a,unsigned n){return si((uint32_t)a<<n);}
+#if DNBOX_DIAG_CHICAGO_DRIVE_SHIFT
+_Static_assert((-1 >> 1) == -1, "Chicago drive requires an arithmetic signed shift");
+static inline __attribute__((always_inline)) int32_t asr(int32_t a,unsigned n){return a>>n;}
+#else
 static int32_t asr(int32_t a,unsigned n){uint32_t u=(uint32_t)a;return si((u>>n)|(a<0?~(UINT32_MAX>>n):0));}
+#endif
 static int16_t low16(uint32_t u){uint32_t v=u&65535u;return v<=32767u?(int16_t)v:(int16_t)((int32_t)v-65536);}
 static int32_t smooth(int32_t current,int32_t target,int32_t k){return add(sub(current,mul(asr(current,15),k)),mul(k,target));}
+#if DNBOX_DIAG_CHICAGO_DRIVE_SHIFT
+static inline __attribute__((always_inline)) int32_t feedback(int32_t y){
+ /* In the original, a with its low 15 bits cleared equals k*32768
+  * and b equals k*2. The difference fits int32 for all possible k. */
+ const int32_t k=asr(mul(y,-32766),15);
+ return asr(k,14)-k;
+}
+#else
 static int32_t feedback(int32_t y){int32_t a=sub(shl(y,1),shl(y,15)),b=shl(asr(a,15),1);return asr(sub(b,si((uint32_t)a&0xffff8000u)),15);}
+#endif
 void original_chicago_drive_init(original_chicago_drive *s){if(!s)return;memset(s,0,sizeof *s);s->target_drive=16254;s->target_gain=20801;s->edit1=63;s->edit2=100;}
 void original_chicago_drive_reset(original_chicago_drive *s){if(!s)return;s->drive=shl(s->target_drive,15);s->gain=shl(s->target_gain,15);s->threshold=0;memset(s->previous_driven,0,sizeof s->previous_driven);memset(s->previous_nonlinear,0,sizeof s->previous_nonlinear);}
 int original_chicago_drive_set(original_chicago_drive *s,unsigned parameter,unsigned value){
@@ -31,12 +53,57 @@ static int16_t channel(original_chicago_drive *s,unsigned channel,int16_t input,
 }
 static inline __attribute__((always_inline)) int16_t chan_step(int32_t *pd,int32_t *pn,int16_t input,int32_t d,int32_t g,int32_t threshold,int32_t fb){
  int32_t v=add(add(*pd,input),asr(mul(feedback(*pn),fb),15));
- int32_t driven=asr(mul(d,input),13);if(v< -32767)v=-32767;if(v>32767)v=32767;
+ int32_t driven=asr(mul(d,input),13);
+#if DNBOX_DIAG_CHICAGO_DRIVE_SHIFT
+ v=fm_sat16(v);
+ if(v==-32768)v=-32767;
+#else
+ if(v< -32767)v=-32767;
+ if(v>32767)v=32767;
+#endif
  int32_t magnitude=v<0?-v:v;int32_t z=sub(magnitude,threshold);if(z<0)z=0;
  int32_t z2=(int32_t)((uint32_t)mul(z,z)>>15);int32_t sign=v>0?26213:v<0?-26213:0;
  int32_t y=sub(v,asr(mul(z2,sign),15));*pd=driven;*pn=y;
  return low16((uint32_t)mul(y,g)>>15);
 }
+#if DNBOX_DIAG_CHICAGO_SETTLED_OUTPUT
+#if DNBOX_DIAG_CHICAGO_DRIVE_SHIFT
+__attribute__((always_inline))
+#endif
+static inline int16_t settled_attenuate(int16_t sample)
+{
+ /* floor(sample*32767/32768), with the wrapper's signed16 floor clamp. */
+ int32_t scaled=sample-(sample>0);
+ return (int16_t)(scaled< -32767?-32767:scaled);
+}
+
+int original_chicago_drive_mono_output(original_chicago_drive *s,const original_chicago_output_workspace *w,
+ const original_chicago_fx2_workspace *fxw,uint32_t *left,uint32_t *right,uint32_t n,float master_gain)
+{
+ int32_t d=asr(s->drive,15),g=asr(s->gain,15),threshold=asr(s->threshold,15);
+ int32_t target=d<19660?19660-d:0;
+ int32_t pd=s->previous_driven[0],pn=s->previous_nonlinear[0];
+ if(d!=s->target_drive||g!=s->target_gain||threshold!=target||pd!=s->previous_driven[1]||pn!=s->previous_nonlinear[1])
+  return 0;
+ for(uint32_t i=0;i<n;++i)if(left[i]!=right[i])return 0;
+
+ int32_t fb=asr(mul(d,23919),15);
+ for(uint32_t i=0;i<n;++i){
+  int16_t input=(int16_t)miami_fx_input_fast(left[i]);
+  int16_t drive_output=settled_attenuate(chan_step(&pd,&pn,input,d,g,threshold,fb));
+  /* The bypass's input copy overwrites both Drive scratch planes. FX2 still
+   * applies its settled wet attenuation to the converted output. */
+  w->wet_left[i]=w->wet_right[i]=fxw->old_left[i]=fxw->old_right[i]=drive_output;
+  int16_t mixed=settled_attenuate(drive_output);
+  w->left[i]=w->right[i]=mixed;
+  float normalized=(float)mixed/32767.0f;
+  left[i]=right[i]=miami_fx_cleanup_fast(original_math_bits(master_gain*normalized));
+ }
+ s->previous_driven[0]=s->previous_driven[1]=pd;
+ s->previous_nonlinear[0]=s->previous_nonlinear[1]=pn;
+ return 1;
+}
+#endif
 int original_chicago_drive_process(original_chicago_drive *s,const int16_t *left,const int16_t *right,int16_t *ol,int16_t *orr,size_t count){
  if(!s)return 0;
  if(!count)return 1;

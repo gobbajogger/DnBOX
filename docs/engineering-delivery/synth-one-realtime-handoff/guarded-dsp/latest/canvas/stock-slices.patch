@@ -1,0 +1,155 @@
+diff --git a/firmware/src/app/smc_mixer.c b/firmware/src/app/smc_mixer.c
+index fc4a31c0..4c4356ef 100644
+--- a/firmware/src/app/smc_mixer.c
++++ b/firmware/src/app/smc_mixer.c
+@@ -1075,8 +1075,8 @@ typedef struct {
+     uint16_t c, fill;
+     uint8_t x,y,a,b,kind,bipolar,text,font;
+ } smc_grid_op;
+-typedef struct { unsigned n, nt; uint16_t black; uint8_t bad; } smc_grid_scene;
+-enum { SMC_GRID_OPS=217, SMC_GRID_TEXTS=64, SMC_GRID_RASTER=240*BAND_H };
++typedef struct { unsigned n, nt; uint16_t black, white; uint8_t bad; } smc_grid_scene;
++enum { SMC_GRID_OPS=217, SMC_GRID_TEXTS=64, SMC_GRID_RASTER=240*X0X_LCD_TILE_H };
+ _Static_assert(sizeof(smc_grid_op)==16, "SMC opcode ABI");
+ _Static_assert(2u*SMC_GRID_RASTER+SMC_GRID_OPS*sizeof(smc_grid_op)+32u*SMC_GRID_TEXTS<=sizeof cv_px,"SMC tape in canvas tail");
+ static unsigned char *smc_grid_storage(void)
+@@ -1229,23 +1229,36 @@ static UI_DRAW void smc_ui_grid(smc_grid_scene *scene)
+ 
+ static void smc_ui_grid_striped(void)
+ {
+-    smc_grid_scene scene={.black=C_BLACK};
++    smc_grid_scene scene={.black=C_BLACK,.white=C_WHITE};
+     lcd_sync();
+     smc_ui_grid(&scene);
+     if(scene.bad) return;
+-    for(unsigned band=0;band<2u;++band) {
+-        cv_window(240, MAIN_ROWS, band*BAND_H, BAND_H, scene.black);
+-        for(unsigned i=0;i<scene.n;++i) {
+-            smc_grid_op op;
+-            memcpy(&op,smc_grid_storage()+i*sizeof(op),sizeof(op));
+-            switch(op.kind) {
+-            case 0: cv_rect(op.x,op.y,op.a,op.b,op.c); break;
+-            case 1: if (!band) arc(op.x,op.y,op.a,op.v,op.c,op.fill,op.bipolar); break;
+-            case 2: ui_pictogram(op.x,op.y,op.a,op.b,op.c); break;
+-            case 3: text_c(op.x,op.y,op.font?&FONT_XS:&FONT_T,smc_grid_string(op.text),op.c); break;
++    for (unsigned band = 0; band < 2; ++band) {
++        for (unsigned row = 0; row < BAND_H; row += X0X_LCD_TILE_H) {
++            unsigned rows = BAND_H - row;
++            if (rows > X0X_LCD_TILE_H) rows = X0X_LCD_TILE_H;
++            unsigned top = band * BAND_H + row;
++            cv_window(240, MAIN_ROWS, top, rows, scene.black);
++            for (unsigned i = 0; i < scene.n; ++i) {
++                smc_grid_op op;
++                memcpy(&op,smc_grid_storage()+i*sizeof(op),sizeof(op));
++                int y = op.y;
++                int y_end = y + op.b;
++                switch (op.kind) {
++                case 1: y -= op.a + 5; y_end = op.y + op.a + 6; break;
++                case 2: y_end = op.y + 16 * op.b; break;
++                case 3: y_end = op.y + (op.font ? FONT_XS.h : FONT_T.h); break;
++                }
++                if (y_end <= (int)top || y >= (int)(top + rows)) continue;
++                switch (op.kind) {
++                case 0: cv_rect(op.x,op.y,op.a,op.b,op.c); break;
++                case 1: arc_colors(op.x,op.y,op.a,op.v,op.c,op.fill,op.bipolar,scene.black,scene.white); break;
++                case 2: ui_pictogram(op.x,op.y,op.a,op.b,op.c); break;
++                case 3: text_c(op.x,op.y,op.font?&FONT_XS:&FONT_T,smc_grid_string(op.text),op.c); break;
++                }
+             }
++            cv_commit_main_rows(band,row,rows);
+         }
+-        cv_commit_main_band(band);
+     }
+ }
+ #else
+diff --git a/firmware/src/app/ui.c b/firmware/src/app/ui.c
+index 878b901d..593bf43e 100644
+--- a/firmware/src/app/ui.c
++++ b/firmware/src/app/ui.c
+@@ -5531,20 +5531,24 @@ static void cv_commit_rect(int region, uint32_t x, uint32_t y)
+ #if X0X_UI_SMALL_CANVAS
+ /* Separate hash rows per band. All other main owners in this build use the
+  * same partition; whole-main invalidations still force both bands. */
+-static void cv_commit_main_band(unsigned band)
++static void cv_commit_main_rows(unsigned band, unsigned row, unsigned rows)
+ {
+     static uint8_t force;
+-    cv_lcd_pos_t pos = {0, MAIN_Y + band * BAND_H};
+-    if (!band) {
++    cv_lcd_pos_t pos = {0, MAIN_Y + band * BAND_H + row};
++    if (!band && !row) {
+         force = !blit_hash[1] || !cv_tile_valid[1];
+         /* Preserve any invalidation issued by live input during either send. */
+         blit_hash[1] = 1u;
+         cv_tile_valid[1] = 1u;
+     }
+-    x0x_lcd_tile_commit(cv_px, BAND_H,
+-        main_tileh + band * LCD_TILE_ROWS(BAND_H) * X0X_LCD_TILE_COLS,
++    x0x_lcd_tile_commit(cv_px, rows,
++        main_tileh + (band * LCD_TILE_ROWS(BAND_H) + row / X0X_LCD_TILE_H) * X0X_LCD_TILE_COLS,
+         force, cv_lcd_emit, &pos);
+ }
++static void cv_commit_main_band(unsigned band)
++{
++    cv_commit_main_rows(band, 0, BAND_H);
++}
+ #endif
+ 
+ static void cv_commit_knobs(int region)
+@@ -5802,7 +5806,7 @@ static float turns(float y, float x)
+ /* a knob: a 270-degree track from 7:30 to 4:30, thickness th, anti-aliased, round ends; the
+  * value filled from the start (or from the top, for a bipolar value) and a round handle */
+ #include "ui_arc8_geometry.h"
+-static void arc(int32_t cx, int32_t cy, int32_t r, float v, uint16_t track, uint16_t fill, int bipolar)
++static void arc_colors(int32_t cx, int32_t cy, int32_t r, float v, uint16_t track, uint16_t fill, int bipolar, uint16_t black, uint16_t white)
+ {
+     const float th = 3.4f, a0 = 0.375f, sweep = 0.75f;  /* start at 135 degrees, in turns */
+     float ro = (float)r, ri = ro - th, rm = ro - th * 0.5f, fx = (float)cx + 0.5f, fy = (float)cy + 0.5f;
+@@ -5840,11 +5844,16 @@ static void arc(int32_t cx, int32_t cy, int32_t r, float v, uint16_t track, uint
+         disc(fx + fm_cosf(e1) * rm - 0.5f, fy + fm_sinf(e1) * rm - 0.5f, th * 0.5f, hi >= 1.0f ? fill : track);
+         if (hi > lo)
+             disc(fx + fm_cosf(el) * rm - 0.5f, fy + fm_sinf(el) * rm - 0.5f, th * 0.5f, fill);
+-        disc(fx + fm_cosf(ev) * rm - 0.5f, fy + fm_sinf(ev) * rm - 0.5f, th * 0.5f + 1.3f, C_BLACK);
+-        disc(fx + fm_cosf(ev) * rm - 0.5f, fy + fm_sinf(ev) * rm - 0.5f, th * 0.5f + 0.6f, C_WHITE);
++        disc(fx + fm_cosf(ev) * rm - 0.5f, fy + fm_sinf(ev) * rm - 0.5f, th * 0.5f + 1.3f, black);
++        disc(fx + fm_cosf(ev) * rm - 0.5f, fy + fm_sinf(ev) * rm - 0.5f, th * 0.5f + 0.6f, white);
+     }
+ }
+ 
++static void arc(int32_t cx, int32_t cy, int32_t r, float v, uint16_t track, uint16_t fill, int bipolar)
++{
++    arc_colors(cx,cy,r,v,track,fill,bipolar,C_BLACK,C_WHITE);
++}
++
+ static void play_icon(int32_t x, int32_t y, uint16_t c)
+ {
+     int32_t i, j;
+diff --git a/firmware/src/gfx.c b/firmware/src/gfx.c
+index 84f37beb..c12ade3e 100644
+--- a/firmware/src/gfx.c
++++ b/firmware/src/gfx.c
+@@ -462,12 +462,18 @@ static void draw_boot_screen(const uint8_t *pay)
+     int picture = custom && (pay[1] & BOOT_F_PIC);
+     boot_lines(pay,title,subtitle);
+ #if X0X_UI_SMALL_CANVAS
+-    for (int band=0; band<3; ++band) {
+-        cv_begin(240,80,C_BLACK);
+-        if (picture) for (unsigned y=band?(unsigned)band*80u-20u:0u; y<BOOT_PIC_H && y+20u<(unsigned)(band+1)*80u; ++y)
+-            for (unsigned x=0; x<BOOT_PIC_W; ++x)
+-                if (boot_pix(pay+BOOT_PAY_FIXED,x,y)) cv_pset((int)x,(int)y+20-band*80,C_HI);
+-        cv_blit(0,(uint32_t)band*80u);
++    /* The payload stays immutable through each synchronous handoff. */
++    for (uint32_t row = 0; row < 240u; row += 16u) {
++        cv_begin(240, 16, C_BLACK);
++        if (picture) {
++            for (uint32_t y = 0; y < 16u; ++y) {
++                const uint32_t py = row + y;
++                if (py < 20u || py >= BOOT_PIC_H + 20u) continue;
++                for (uint32_t x = 0; x < BOOT_PIC_W; ++x)
++                    if (boot_pix(pay+BOOT_PAY_FIXED,x,py-20u)) cv_pset((int)x,(int)y,C_HI);
++            }
++        }
++        cv_blit(0,row);
+     }
+ #else
+     for (int band=0; band<2; ++band) {

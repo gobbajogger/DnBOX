@@ -13,11 +13,28 @@ extern uint32_t _pool_start[], _pool_end[], _rt_start[], _rt_end[], _rt_load[], 
  * Twice the half averages a heavy step over twice the time, for one more half of latency. */
 #define HALF_FRAMES 512u                    /* I2S half buffer: 11.6 ms at 44.1 kHz */
 #define HALF_WORDS (HALF_FRAMES * 2u)
+/* ALNK sends one stereo frame per 544 ticks of the stock 24 MHz TIMER4 clock. */
+#define HALF_DMA_TICKS (HALF_FRAMES * 544u)
 #define REND_FRAMES 256u                    /* engine_render's most per call */
 #if FELUCCA_UAC
 _Static_assert(REND_FRAMES == UA_HALF, "usb.c sizes the USB audio ring band for this block");
 #endif
 static int32_t abuf[2u * HALF_WORDS] __attribute__((aligned(4)));
+#if DNBOX_DIAG_QUEUED_DMA
+/* One half is ready before the next interrupt. A late software producer
+ * can finish while the previously submitted half is playing. */
+static int32_t audio_queued[HALF_WORDS] __attribute__((section(".audio_queued"), aligned(4)));
+/* TIMER4 and ALNK use the same 24 MHz base. Track the free-bank edge even
+ * when a render crosses it and the interrupt arrives after its deadline. */
+static uint32_t audio_edge_tick;
+static uint8_t audio_edge_valid, audio_edge_half;
+#define AUDIO_COPY_RESERVE (HALF_DMA_TICKS / 8u)
+#define AUDIO_DEBT_LIMIT (HALF_DMA_TICKS / 2u)
+#if DNBOX_DIAG_QUEUED_PRESSURE
+static uint32_t audio_queue_debt;
+#endif
+#endif
+
 
 #define DBG_MAGIC 0x44424731u                       /* "DBG1": read with `fm1t memr` */
 struct x0x_dbg {
@@ -26,6 +43,7 @@ struct x0x_dbg {
     uint32_t crash_seen;                            /* the crash count already reported at a boot */
 } x0x_dbg __attribute__((section(".noinit")));
 static uint8_t safe_mode;
+#define SAFE_MISSING_FACTORY_DATA 2u
 #if X0X_DEBUG
 /* development: the slowest block since boot, taken apart (read over USB: tools/fm1_debug.py) */
 extern volatile uint32_t eng_dbg_wait, eng_dbg_nsub;
@@ -86,7 +104,19 @@ static void render_block(int32_t *o)                /* ALNK0: one half, measured
     audio_cpu_pct = (x0x_dbg.cpu_q8 * 100u) >> 8;
     if (us * 100u / budget > audio_peak_pct)
         audio_peak_pct = us * 100u / budget;        /* the PERF screen's peak (read and reset) */
+#if DNBOX_DIAG_QUEUED_DMA && DNBOX_DIAG_QUEUED_PRESSURE
+    /* An isolated slow render can spend the lead held in the ready half.
+     * Ask the load guard to shed when the producer is half a period
+     * behind, before the copy reserve. PERF reports the true render time. */
+    const uint32_t normal_pct = us * 100u / budget;
+    const uint32_t pressure = audio_queue_debt >= AUDIO_DEBT_LIMIT ||
+        (int32_t)(fm1_ticks() - audio_edge_tick) >= (int32_t)AUDIO_DEBT_LIMIT
+        ? (normal_pct > 92u ? normal_pct : 93u)
+        : us * 100u / (budget + budget / 4u);
+    engine_load(pressure, HALF_FRAMES);
+#else
     engine_load(us * 100u / budget, HALF_FRAMES);
+#endif
     x0x_dbg.halves++;
     x0x_dbg.last_us = us;
     if (us > x0x_dbg.max_us)
@@ -94,22 +124,63 @@ static void render_block(int32_t *o)                /* ALNK0: one half, measured
     x0x_dbg.in_audio = 0;
 }
 
-void fm1_alnk0_irq(void)                            /* via isr_alnk0 (hal/fm1_isr.S) */
+__attribute__((noinline)) static void fm1_audio_irq_body(void)
 {
     uint8_t p = fm1_audio_pending();
     fm1_audio_ack_aux(p);
     if (p & FM1_AUDIO_HALF) {
+        uint32_t started = fm1_ticks();
         uint32_t half = fm1_audio_free_half();
+#if DNBOX_DIAG_QUEUED_DMA
+        uint32_t late = 0;
+        int on_time = 1;
+        if (audio_edge_valid) {
+            int32_t delta = (int32_t)(started - audio_edge_tick);
+            if (delta > 0)
+                late = (uint32_t)delta;
+            if (half != audio_edge_half || late >= HALF_DMA_TICKS - AUDIO_COPY_RESERVE) {
+                /* The free bank may be about to flip. Skip this copy and
+                 * reacquire the schedule at the next interrupt. */
+                on_time = 0;
+                audio_edge_valid = 0;
+            }
+        } else {
+            audio_edge_tick = started;
+            audio_edge_valid = 1;
+        }
+        audio_edge_half = (uint8_t)(half ^ 1u);
+        audio_edge_tick += HALF_DMA_TICKS;
+#if DNBOX_DIAG_QUEUED_PRESSURE
+        audio_queue_debt = on_time ? late : HALF_DMA_TICKS;
+#endif
+        if (on_time)
+            memcpy(abuf + half * HALF_WORDS, audio_queued, sizeof audio_queued);
+#else
         render_block(&abuf[half * HALF_WORDS]);
+#endif
         fm1_audio_ack_half();
-        if (fm1_audio_free_half() != half) {
+        /* An even number of DMA flips restores the same half bit. The raw
+         * TIMER4 interval brackets both half reads and tolerates a rollover. */
+        if (
+#if DNBOX_DIAG_QUEUED_DMA
+            !on_time ||
+#endif
+            fm1_audio_free_half() != half ||
+            (uint32_t)(fm1_ticks() - started) >= HALF_DMA_TICKS) {
 #if X0X_DEBUG
             x0x_worst.late_in++;
 #endif
             x0x_dbg.late++;                         /* the DMA moved on while we rendered */
             audio_xruns++;
         }
+#if DNBOX_DIAG_QUEUED_DMA
+        render_block(audio_queued);
+#endif
     }
+}
+void fm1_alnk0_irq(void)
+{
+    FM1_RENDER_ENTRY(fm1_audio_irq_body)();
 }
 extern void isr_alnk0(void);
 
@@ -118,6 +189,10 @@ static void audio_init(void)
     uint32_t i;
     for (i = 0; i < 2u * HALF_WORDS; i++)
         abuf[i] = 0;
+#if DNBOX_DIAG_QUEUED_DMA
+    memset(audio_queued, 0, sizeof audio_queued);
+    audio_edge_valid = 0;
+#endif
     fm1_audio_init(abuf, HALF_WORDS, isr_alnk0, 3);
 }
 
@@ -126,11 +201,31 @@ static void audio_silence(void)                     /* IRQs off (flash erase): t
     uint32_t i;
     for (i = 0; i < sizeof abuf / sizeof abuf[0]; i++)
         abuf[i] = 0;
+#if DNBOX_DIAG_QUEUED_DMA
+    memset(audio_queued, 0, sizeof audio_queued);
+#endif
 }
 
 /* ------------------------------------------------------------ timer --- */
 static uint8_t usb_due;
-void fm1_timer5_irq(void)
+#if DNBOX_TIMER5_COLD_POLL
+/* Runs only on a due tick outside the audio callback. Keeping the polling
+ * frame separate reduces register saves on every nested scan tick. */
+__attribute__((noinline)) static void fm1_timer5_poll(void)
+{
+    usb_due = 0;
+    usb_poll();
+#if X0X_TRS
+    uart_midi_poll();                           /* the TRS jack: same context, same queue */
+#endif
+#if X0X_BLE
+    fm1_t5w_check(2u, fm1_ms);
+    ble_service();                              /* Bluetooth MIDI: same context, same queue */
+    fm1_t5w_check(3u, fm1_ms);
+#endif
+}
+#endif
+FM1_DELAY_CODE(fm1_timer5_body) static void fm1_timer5_body(void)
 {
     static uint32_t sub;
 #if X0X_LCD_TRACE
@@ -156,7 +251,12 @@ void fm1_timer5_irq(void)
     /* 2 kHz: all USB SIE traffic lives here. This ISR now nests into the audio render (so the key
      * matrix keeps its rhythm, below); USB shares the MIDI queues with the audio ISR, so a poll that
      * falls inside the render waits for the first tick outside it, as it did before the nesting. */
+#if DNBOX_INPUT_FAST_ADC_SLOT
+    /* sub cycles from zero through nine. */
+    if (sub == 0u || sub == 5u) {
+#else
     if (sub % 5u == 0u) {
+#endif
         usb_due = 1;
 #if FELUCCA_UAC
         /* the USB audio stream cannot wait for the render (one packet per 1 ms frame, a render takes
@@ -167,6 +267,9 @@ void fm1_timer5_irq(void)
 #endif
     }
     if (usb_due && !x0x_dbg.in_audio) {
+#if DNBOX_TIMER5_COLD_POLL
+        FM1_XIP_ENTRY(fm1_timer5_poll)();
+#else
         usb_due = 0;
         usb_poll();
 #if X0X_TRS
@@ -176,6 +279,7 @@ void fm1_timer5_irq(void)
         fm1_t5w_check(2u, fm1_ms);
         ble_service();                              /* Bluetooth MIDI: same context, same queue */
         fm1_t5w_check(3u, fm1_ms);
+#endif
 #endif
     }
     if (++sub == 10u)
@@ -202,6 +306,12 @@ void fm1_timer5_irq(void)
     lcd_trace_record(LCD_T_TIMER5, (fm1_ticks() - lcd_t5_started) / FM1_TICKS_PER_US);
 #endif
 }
+
+void fm1_timer5_irq(void)
+{
+    FM1_DELAY_ENTRY(fm1_timer5_body)();
+}
+
 extern void isr_timer5(void);
 
 #if BOARD_SMK37
@@ -627,6 +737,115 @@ uint8_t smk_clip_wait(void)
 {
     return (uint8_t)(!apc_link_host && !ck_page_on());
 }
+#if X0X_UI_SMALL_CANVAS
+/* Main-area global logical coordinates; physical store holds one 69-row band. */
+void cv_window(uint32_t w, uint32_t logical_h, uint32_t y0, uint32_t rows, uint16_t bg);
+void cv_commit_main_band(unsigned band);
+#define SMK_CLIP_BAND_ROWS 69u
+typedef struct {
+    uint32_t keys[2];
+    uint8_t pg, value[9];
+    uint16_t black;
+} ck_page_scene;
+static void ck_page_snapshot(ck_page_scene *scene);
+static void ck_page_draw(const ck_page_scene *scene, unsigned band);
+typedef struct {
+    uint8_t cols, rows, origin_col, origin_row, view, has_clips;
+    uint16_t white, black, dim;
+    uint8_t velocity[SMK_APC40_CLIP_COUNT];
+    uint8_t queued[SMK_APC40_CLIP_COUNT / 8];
+    uint8_t view_bits[SMK_APC40_CLIP_COUNT / 8];
+} smk_clip_lcd_scene;
+static void smk_clip_grid_band(const smk_clip_lcd_scene *s, const smk_apc40_lcd_map_t *m, unsigned band)
+{
+    int32_t p = m->pitch, gap = p >= 24 ? 3 : 2;
+    int32_t y0 = (int32_t)(band * SMK_CLIP_BAND_ROWS);
+    for (uint8_t row = 0; row < m->nrows; ++row) {
+        /* Absolute logical y, including cards that cross the physical seam. */
+        int32_t y = m->y0 + (int32_t)smk_apc40_lcd_screen_row(m, (uint8_t)(m->row0 + row)) * p;
+        if (y + p <= y0 || y >= y0 + (int32_t)SMK_CLIP_BAND_ROWS)
+            continue;
+        for (uint8_t col = 0; col < m->ncols; ++col) {
+            int32_t x = m->x0 + (int32_t)col * p, q = p / 4;
+            unsigned n = (m->row0 + row) * SMK_APC40_SOURCE_COLS + m->col0 + col;
+            unsigned bit = 1u << (n & 7u);
+            uint8_t v = s->velocity[n];
+            if (s->view_bits[n >> 3] & bit) cv_rect(x, y, p, p, s->white);
+            cv_rect(x + gap, y + gap, p - 2 * gap, p - 2 * gap, s->black);
+            if (v)
+                cv_rect(x + gap + 1, y + gap + 1, p - 2 * gap - 2, p - 2 * gap - 2, smk_clip_lcd565(v));
+            else
+                cv_rect(x + p / 2 - 2, y + p / 2 - 2, 4, 4, s->dim);
+            if (s->queued[n >> 3] & bit)
+                cv_rect(x + p / 2 - q / 2, y + p / 2 - q / 2, q, q, s->white);
+        }
+    }
+}
+uint8_t smk_clip_lcd_draw(uint32_t w, uint32_t h)
+{
+    static uint32_t last_ms, last_sig;
+    uint32_t now = fm1_ms;
+    if (h != 2u * SMK_CLIP_BAND_ROWS)
+        return 0u;
+    if (ck_page_on()) {
+        if (now - last_ms < SMK_CLIP_LCD_MIN_MS)
+            return 0u;
+        ck_page_scene scene;
+        ck_page_snapshot(&scene);
+        last_ms = now;
+        was_on = 0u;
+        for (unsigned band = 0; band < 2u; ++band) {
+            cv_window(w, h, band * SMK_CLIP_BAND_ROWS, SMK_CLIP_BAND_ROWS, scene.black);
+            ck_page_draw(&scene, band);
+            cv_commit_main_band(band);
+        }
+        return 1u;
+    }
+    if (was_on && now - last_ms < SMK_CLIP_LCD_MIN_MS)
+        return 0u;
+    smk_clip_lcd_scene scene = {.white=C_WHITE,.black=C_BLACK,.dim=C_DIM};
+    /* Capture all IRQ/BLE-mutated fields at once, restoring IRQ before any
+     * signature, layout, rendering, DMA, or existing LCD input service. */
+    uint32_t irq = irq_save();
+    scene.cols = apc_cols;
+    scene.rows = apc_rows;
+    scene.origin_col = apc_origin_col;
+    scene.origin_row = apc_origin_row;
+    scene.view = apc_view;
+    scene.has_clips = apc_view_has_clips;
+    for (unsigned n = 0; n < SMK_APC40_CLIP_COUNT; ++n) {
+        scene.velocity[n] = apc_led_velocity[n];
+        scene.queued[n >> 3] |= (uint8_t)((!!(apc_cell_flags[n] & SMK_APC40_CELL_QUEUED)) << (n & 7u));
+    }
+    irq_restore(irq);
+    for (uint8_t pad = 0; pad < SMK_APC40_PAD_COUNT; ++pad) {
+        uint8_t n = smk_apc40_note_for_pad_view(scene.cols, scene.rows, scene.origin_col,
+                                               scene.origin_row, scene.view, pad);
+        if (n < SMK_APC40_CLIP_COUNT)
+            scene.view_bits[n >> 3] |= (uint8_t)(1u << (n & 7u));
+    }
+    uint32_t sig = 2166136261u;
+    for (unsigned n = 0; n < SMK_APC40_CLIP_COUNT; ++n) {
+        sig = (sig ^ scene.velocity[n]) * 16777619u;
+        sig = (sig ^ ((scene.queued[n >> 3] >> (n & 7u) & 1u) ? SMK_APC40_CELL_QUEUED : 0u)) * 16777619u;
+    }
+    for (unsigned n = 0; n < SMK_APC40_CLIP_COUNT; ++n)
+        sig = (sig ^ (scene.view_bits[n >> 3] >> (n & 7u) & 1u)) * 16777619u;
+    sig = (sig ^ ((uint32_t)scene.cols | (uint32_t)scene.rows << 8 | (uint32_t)scene.origin_col << 16 |
+                  (uint32_t)scene.origin_row << 24)) * 16777619u;
+    sig = (sig ^ scene.has_clips) * 16777619u;
+    if (was_on && sig == last_sig && now - last_ms < 1000u)
+        return 0u;
+    was_on = 1u;
+    last_sig = sig;
+    last_ms = now;
+    const smk_apc40_lcd_map_t m = smk_apc40_lcd_map(scene.cols, scene.rows, scene.origin_col, scene.origin_row,
+                                                    scene.has_clips, (uint16_t)w, (uint16_t)h);
+    for (unsigned band = 0; band < 2u; ++band) {
+        cv_window(w, h, band * SMK_CLIP_BAND_ROWS, SMK_CLIP_BAND_ROWS, scene.black);
+        smk_clip_grid_band(&scene, &m, band);
+        cv_commit_main_band(band);
+#else
 static void ck_page_draw(void);
 uint8_t smk_clip_lcd_draw(uint32_t w, uint32_t h)
 {
@@ -692,6 +911,7 @@ uint8_t smk_clip_lcd_draw(uint32_t w, uint32_t h)
                 if (apc_cell_flags[n] & SMK_APC40_CELL_QUEUED)
                     cv_rect(x + p / 2 - q / 2, y + p / 2 - q / 2, q, q, C_WHITE);
             }
+#endif
     }
     return 1u;
 }
@@ -963,8 +1183,7 @@ static void smk_faders(void)
 /* The wheels (mux C address 4 = pitch, 5 = mod), self-calibrating as in the reference port: the pitch wheel's
  * rest is its centre (taken at power-on, followed slowly while it rests), each wheel's range grows to what it
  * has reached. On a 303 (the part on screen) they play its sound without changing what is saved.
- * Pitch wheel = the selected engine's bend (Chicago CHI_PBEND / Miami W_PITCH_BEND).
- * Both span ±2 semitones; release restores that engine's own saved bend, never TUNE.
+ * Pitch wheel = the selected engine's bend. Release restores the exact center.
  * With REC on and playing, a pitch-wheel move records the bend motion lane.
  * Mod wheel = Chicago cutoff on native303; Miami/WBL1 wobble depth on a live WBL1 voice.
  * Chicago: replaces the cutoff knob (BASS303_CUTOFF before master). Down closes (0); up opens (127).
@@ -1051,8 +1270,7 @@ static void smk_wheels(void)
             engine_brk_bend(bend < 0 ? bend * 8192 / 63 : bend * 8191 / 63);
             if (!bend) bend_part = -1;
         } else if (bend_part >= 0) {
-            int param = engine_bass_is_wobble(bend_part) ?
-                ORIGINAL_MIAMI_PITCH_BEND : ORIGINAL_CHICAGO_PITCH_BEND;
+            int param = (int)original_sound_bend_id((unsigned)engine_bass_bank(bend_part));
             PARAM_TRACE(PARAM_WHEEL_PITCH, T_303, bend_part, param,
                         bend ? ((bend + 63) * 127 + 63) / 126 : 64);
             if (bend)
@@ -1066,7 +1284,7 @@ static void smk_wheels(void)
         bend_now = (int16_t)bend;
     }
     if (mw != mw_now) {
-        if (cut_part < 0 && mw && is_303())
+        if (cut_part < 0 && mw && is_303() && engine_bass_mod_param(bidx()) >= 0)
             cut_part = (int8_t)bidx();
         if (cut_part >= 0) {
             /* mw 0 is down (closed / min depth). mw 127 is up (open / max depth). */
@@ -1083,13 +1301,15 @@ static void smk_wheels(void)
     /* External MIDI bend / CC1 on a part's channel record like the wheels. */
     for (int v = 0; v < NBASS; ++v) {
         int t = engine_bass_ext_touch(v);
-        if (t & 1) motion_touch(PR(R_ENG, T_303, v, engine_bass_is_wobble(v) ?
-                                   ORIGINAL_MIAMI_PITCH_BEND : ORIGINAL_CHICAGO_PITCH_BEND));
-        if (t & 2) motion_touch(PR(R_ENG, T_303, v, engine_bass_mod_param(v)));
+        if (t & 1) motion_touch(PR(R_ENG, T_303, v, original_sound_bend_id((unsigned)engine_bass_bank(v))));
+        if (t & 2) {
+            int param = engine_bass_mod_param(v);
+            if (param >= 0) motion_touch(PR(R_ENG, T_303, v, param));
+        }
     }
 #if X0X_BASS_PRESET_PREVIEW
     engine_bass_wheel_owners((uint8_t)((bend_part >= 0 && bend_part < NBASS ? 1u << bend_part : 0u) |
-                                      (cut_part >= 0 ? 1u << cut_part : 0u)));
+                                      (cut_part >= 0 ? 1u << (NBASS + cut_part) : 0u)));
     engine_bass_edit_hold(0);
 #endif
 }
@@ -1103,6 +1323,14 @@ static void smk_wheels(void)
  *   In clip mode < and > never move the Loopy viewport: Loopy does not report clips outside its 8x5 APC box,
  *   so a legal move cannot be known, and moves to empty areas broke the pad map.
  * - HOME held (SELECT is the tempo): nothing. */
+/* Hardware calibration can assign an arrow to a different panel role. */
+__attribute__((noinline,minsize)) static uint32_t smk_free_arrows(uint32_t raw)
+{
+    for (uint32_t i=0; i<NB; ++i)
+        if (panel.btn[i] == SMK_BTN_LEFT || panel.btn[i] == SMK_BTN_RIGHT)
+            raw &= ~(1u << (panel.btn[i] - SMK_BTN_LEFT));
+    return raw;
+}
 static void smk_arrows(void)
 {
     static arw_t arw;
@@ -1113,9 +1341,7 @@ static void smk_arrows(void)
         (void)arw_frame(&arw, now, ARW_NONE, fm1_ms);
         return;
     }
-    for (i = 0; i < NB; i++)
-        if (panel.btn[i] == SMK_BTN_LEFT || panel.btn[i] == SMK_BTN_RIGHT)
-            now &= ~(1u << (panel.btn[i] - SMK_BTN_LEFT));
+    now = smk_free_arrows(now);
     route = arw_route((uint32_t)ui_menu_open(), clip_grid_mode, (plat_buttons() >> B_HOME) & 1u);
     i = arw_menu_id(ui.view, (uint32_t)cur_page());
     if (clip_grid_mode && route == ARW_MENU && i != menu_id)
@@ -1154,6 +1380,17 @@ typedef struct {
     uint8_t korder[8];                /* the keys of the arp, in press order (more keys: not in the arp) */
 } ck_t;
 static ck_t ck SMK_BIG;
+/* Clip octave state is control-only; don't spend audio-pool RAM on it. */
+static struct {
+    int8_t oct, key_oct[CK_NKEY];      /* each sounding key retains its press-time register */
+    uint8_t oct_prev;
+} ck_oct;
+static uint8_t ck_oct_buttons(uint32_t raw)
+{
+    return (uint8_t)(((raw >> panel.btn[B_OCTDN]) & 1u) |
+                     ((raw >> panel.btn[B_OCTUP]) & 1u) << 1);
+}
+
 void smk_ck_midi_stop(void) { ck.off_req = 1; }
 /* a base register for ck (short code: no full address for each field) */
 #include "fm1_opt.h"
@@ -1197,13 +1434,13 @@ CK_FN static uint32_t ck_key_notes(uint32_t k, uint8_t *out)
 {
     CK_BASE;
     CK_SET;
-    uint32_t c = cp->on & CK_M_CHORD;
+    uint32_t n, c = cp->on & CK_M_CHORD;
     if (!(cp->on & (CK_M_SCALE | CK_M_CHORD))) {
         out[0] = (uint8_t)(CK_BASE_NOTE + k);
-        return 1u;
-    }
-    return ck_notes(CK_BASE_NOTE + k, ck_mask(sp->ck_scale, sp->ck_root), cp->on & CK_M_SCALE ? sp->ck_snap + 1u : 0u,
+        n = 1u;
+    } else n = ck_notes(CK_BASE_NOTE + k, ck_mask(sp->ck_scale, sp->ck_root), cp->on & CK_M_SCALE ? sp->ck_snap + 1u : 0u,
                     c ? (int32_t)sp->ck_chord : -1, c ? sp->ck_inv : 0u, out);
+    return ck_oct_notes(out, n, ck_oct.key_oct[k]);
 }
 CK_FN static void ck_arp_stop_note(void)
 {
@@ -1305,6 +1542,8 @@ CK_FN void smk_project_reset(void)
     ck_qn = 0;
     ck_all_off();
     memset(&ck, 0, sizeof ck);
+    memset(&ck_oct, 0, sizeof ck_oct);
+    ck_oct.oct_prev = ck_oct_buttons(fm1_in.buttons);
     ck.keys[0] = ((const volatile uint32_t *)&fm1_in.keys)[0];
     ck.keys[1] = ((const volatile uint32_t *)&fm1_in.keys)[1] & 0x1Fu;
     ck.btn_prev = 0x7Fu;
@@ -1361,6 +1600,7 @@ CK_FN static void ck_press(uint32_t k, uint32_t vel)
 {
     CK_SET;
     CK_BASE;
+    ck_oct.key_oct[k] = ck_oct.oct;
     cp->vel = (uint8_t)(vel ? vel : 1u);
     if (!(cp->on & CK_M_ARP)) {
         if ((sp->ck_x2 >> 4) && (cp->on & CK_M_CHORD)) {     /* STRUM: the last strum ends at once */
@@ -1639,6 +1879,13 @@ CK_FN static void ck_controls(void)
         ui_say("LATCH", cp->fl & CK_F_LATCH ? " ON" : " OFF");
     }
     cp->pg = (uint8_t)ck_page_press(cp->pg, press, cur);
+    /* On the clip grid alone, the otherwise idle arrows move the local view.
+     * A stage or menu still has its existing arrow owner; never send Loopy navigation. */
+    if (own && !ck_page_on() && (cur & 0x60u) != 0x60u && (press & 0x60u)) {
+        const uint32_t move = smk_free_arrows(press >> 5 & 3u);
+        if (move)
+            apc_view = smk_apc40_view_after_move(apc_cols, apc_rows, apc_view, move == 1u ? -1 : 1);
+    }
     f = cp->pg >> 4;
     st = ck_rpt(own && ck_page_on() ? cur >> 5 & 3u : 0u, press >> 5 & 3u, fm1_ms, &ck_rpt_st);
     if (st) {                                               /* < >: the last field one step down / up */
@@ -1777,7 +2024,11 @@ CK_FN static int32_t ck_key_x(uint32_t k, int32_t x0, int32_t ww)
     return x0 + (int32_t)(k / 12u * 7u + CK_WI[k % 12u]) * ww + (int32_t)CK_BLK(k) * (ww - ww * 3 / 10);
 }
 /* a keyboard of n keys from key 0 (C), the white keys ww wide and h high, key k in col[k] */
+#if X0X_UI_SMALL_CANVAS
+CK_FN static void ck_kbd(int32_t x0, int32_t y, int32_t ww, int32_t h, uint32_t n, const uint16_t *col, uint16_t black)
+#else
 CK_FN static void ck_kbd(int32_t x0, int32_t y, int32_t ww, int32_t h, uint32_t n, const uint16_t *col)
+#endif
 {
     uint32_t k, pass;
     for (pass = 0; pass < 2u; pass++)
@@ -1786,7 +2037,11 @@ CK_FN static void ck_kbd(int32_t x0, int32_t y, int32_t ww, int32_t h, uint32_t 
             if (CK_BLK(k) != pass)
                 continue;
             if (pass) {
+#if X0X_UI_SMALL_CANVAS
+                cv_rect(x - 1, y, bw + 2, h * 3 / 5 + 1, black);
+#else
                 cv_rect(x - 1, y, bw + 2, h * 3 / 5 + 1, C_BLACK);
+#endif
                 cv_rect(x, y, bw, h * 3 / 5, col[k]);
             } else {
                 cv_rect(x, y, ww - 1, h, col[k]);
@@ -1847,7 +2102,11 @@ uint8_t smk_ck_panel(uint32_t *last, uint32_t force)
     for (i = 0; i < 12u; i++)                               /* one octave: the scale, the notes that sound */
         col[i] = snd >> i & 1u ? C_AMB : ck_in(m, i) ? (CK_BLK(i) ? RGB(140, 140, 140) : RGB(220, 220, 220))
                                                     : (CK_BLK(i) ? RGB(30, 30, 30) : RGB(70, 70, 70));
+#if X0X_UI_SMALL_CANVAS
+    ck_kbd(4, 23, 15, 36, 12u, col, C_BLACK);
+#else
     ck_kbd(4, 23, 15, 36, 12u, col);
+#endif
     cv_rect(ck_key_x(sp->ck_root, 4, 15) + 2, 23 + (CK_BLK(sp->ck_root) ? 15 : 31), 5, 3, CK_MODE_C[0]);
     q = put_s(put_s(put_s(t, ck_nm(CK_ROOT_N, sp->ck_root)), " "), ck_nm(CK_SCALE_N, sp->ck_scale));
     if (sp->ck_snap)
@@ -1880,6 +2139,42 @@ uint8_t smk_ck_panel(uint32_t *last, uint32_t force)
     return 1u;
 }
 /* The stage settings and a plain keybed. The keybed plays MIDI; its colours do not encode field values. */
+#if X0X_UI_SMALL_CANVAS
+static void ck_page_snapshot(ck_page_scene *scene)
+{
+    /* Only main-loop service mutates these fields. No such service runs
+     * here; all nine field values and the keybed are frozen before SPI. */
+    scene->pg = ck.pg;
+    scene->black = C_BLACK;
+    scene->keys[0] = ck.keys[0];
+    scene->keys[1] = ck.keys[1];
+    unsigned pg = (scene->pg & 3u) - 1u, count = pg == 2u ? 9u : 4u;
+    for (unsigned n = 0; n < count; ++n)
+        scene->value[n] = (uint8_t)ck_get(CK_PAGE_FIELDS[pg][n]);
+}
+static void ck_page_draw(const ck_page_scene *scene, unsigned band)
+{
+    uint32_t pg = (scene->pg & 3u) - 1u;
+    uint16_t c = CK_MODE_C[pg];
+    if (band == 0u) {
+        char t[12];
+        uint32_t count = pg == 2u ? 9u : 4u;
+        for (uint32_t n = 0; n < count; ++n) {
+            uint32_t f = CK_PAGE_FIELDS[pg][n];
+            int32_t fx = 4 + (int32_t)(n / 5u) * 120, fy = 2 + (int32_t)(n % 5u) * 12;
+            const char *nm = ck_nm(CK_FLD_N, f);
+            if (f == (uint32_t)scene->pg >> 4)
+                rbox(fx - 2, fy, 116, 12, 3, dim(c, 4));
+            cv_text(fx, vc(&FONT_T, fy, 12), &FONT_T, nm, C_GRAY);
+            cv_text(fx + 44, vc(&FONT_XS, fy, 12), &FONT_XS, ck_val_txt(f, scene->value[n], t), C_WHITE);
+        }
+    } else {
+        uint16_t col[CK_NKEY];
+        for (uint32_t k = 0; k < CK_NKEY; ++k)
+            col[k] = CK_BIT(scene->keys, k) ? c : CK_BLK(k) ? RGB(25, 25, 25) : RGB(60, 60, 60);
+        ck_kbd(10, 76, 10, 46, CK_NKEY, col, scene->black);
+    }
+#else
 static void ck_page_draw(void)
 {
     CK_BASE;
@@ -1899,6 +2194,7 @@ static void ck_page_draw(void)
     for (k = 0; k < CK_NKEY; k++)
         col[k] = CK_BIT(cp->keys, k) ? c : CK_BLK(k) ? RGB(25, 25, 25) : RGB(60, 60, 60);
     ck_kbd(10, 76, 10, 46, CK_NKEY, col);
+#endif
 }
 /* every main loop pass (also between frames, for the arp timing) */
 CK_FN void smk_ck_poll(void)
@@ -1908,6 +2204,10 @@ CK_FN void smk_ck_poll(void)
     uint32_t now = fm1_ms, k, on = clip_grid_mode, ble = plat_ble_state() == PLAT_BLE_CONNECTED ? CK_F_BLE : 0u;
     uint32_t dt = (uint16_t)(now - cp->last_ms);
     cp->last_ms = (uint16_t)now;
+    const uint8_t oct_now = ck_oct_buttons(fm1_in.buttons);
+    const uint8_t oct_previous = ck_oct.oct_prev;
+    ck_oct.oct_prev = oct_now;            /* track edges through mode changes and busy frames */
+
     if (ui_project_busy()) {
         cp->keys[0] = ((const volatile uint32_t *)&fm1_in.keys)[0];
         cp->keys[1] = ((const volatile uint32_t *)&fm1_in.keys)[1] & 0x1Fu;
@@ -1940,6 +2240,7 @@ CK_FN void smk_ck_poll(void)
             ck_all_off();                                   /* (on the old channel) */
             cp->ch = (uint8_t)(sp->ck_ch - 1u);
         }
+        ck_oct.oct = ck_oct_edge(ck_oct.oct, oct_previous, oct_now);
         ck_controls();
     }
     for (k = 0; k < CK_NKEY; k++) {                         /* (out of clip mode: keys held at entry do not play) */
@@ -2021,23 +2322,6 @@ CK_FN static void smk_frame(void)
     (void)smk_clip_map_refresh();
     smk_faders();
     smk_wheels();
-    /* Local clip view navigation. */
-    {
-        /* OCT- / OCT+ move the local view down / up by one 8x2 view. The move stays
-         * in the latched clip footprint. plat_buttons hides these buttons from the
-         * X0X UI in clip mode, so they have no other effect. */
-        {
-            static uint32_t oct_prev;
-            uint32_t oct_now = fm1_in.buttons &
-                               ((1u << panel.btn[B_OCTDN]) | (1u << panel.btn[B_OCTUP]));
-            uint32_t oct_pressed = oct_now & ~oct_prev;
-            oct_prev = oct_now;
-            if (clip_grid_mode && (oct_pressed & (1u << panel.btn[B_OCTDN])))
-                apc_view = smk_apc40_view_after_move(apc_cols, apc_rows, apc_view, -1);
-            if (clip_grid_mode && (oct_pressed & (1u << panel.btn[B_OCTUP])))
-                apc_view = smk_apc40_view_after_move(apc_cols, apc_rows, apc_view, 1);
-        }
-    }
     if (clip_grid_mode) {
         smk_pad_piano = 0;   /* force direct white map, ignore piano layout */
         /* simple pad press: send note on rising edge, note-off on falling */
@@ -2160,7 +2444,12 @@ static void draw_safe_mode(void)
     char b[24];
     lcd_fill(0, 0, 240, 240, C_BLACK);
     draw_text_box(0, 18, 240, &FONT_B, "DnBOX SAFE MODE", C_HI, 1);
-    draw_text_box(0, 52, 240, &FONT_S, "STARTUP CRASHES: 2", C_WHITE, 1);
+#if X0X_FITTAB_RODATA
+    if (safe_mode == SAFE_MISSING_FACTORY_DATA)
+        draw_text_box(0, 52, 240, &FONT_S, "FACTORY DATA: REINSTALL", C_WHITE, 1);
+    else
+#endif
+        draw_text_box(0, 52, 240, &FONT_S, "STARTUP CRASHES: 2", C_WHITE, 1);
     draw_text_box(0, 102, 240, &FONT_S, "AUDIO: OFF    USB: ON", C_WHITE, 1);
     draw_text_box(0, 142, 240, &FONT_S, "WEB INSTALLER: REINSTALL", C_WHITE, 1);
     draw_text_box(0, 172, 240, &FONT_S, "PLAY: RETRY", C_HI, 1);
@@ -2248,6 +2537,16 @@ static void fm1_main(void)
             ota_boot_cleanup();
         }
     }
+#if X0X_FITTAB_RODATA
+#if X0X_FITTAB_IN_APP
+    if (!flash_ok || !fittab_in_app_valid(fm1_xip_ptr(FITTAB_READ_OFF), FITTAB_READ_SIZE,
+                                        FITTAB_CRC32, FITTAB_RODATA_LEN, FITTAB_RODATA_CRC32))
+#else
+    if (!flash_ok || !fittab_rodata_valid(fm1_xip_ptr(FITTAB_READ_OFF), FITTAB_READ_SIZE,
+                                         FITTAB_RODATA_LEN, FITTAB_RODATA_CRC32))
+#endif
+        safe_mode = SAFE_MISSING_FACTORY_DATA;
+#endif
     lcd_init();
     palette_set(1);
     {
@@ -2285,7 +2584,11 @@ static void fm1_main(void)
     panel_init();
     led_pos_init();
     plat_perf_init();
-#if BOARD_SMK37 && X0X_S1C && FL_FDATA_SIZE
+#if BOARD_SMK37 && X0X_S1C && DNBOX_DIAG_S1_906_SPLIT
+    if (flash_ok)
+        (void)s1_part_set_split_pack(fm1_xip_ptr(DNBOX_S1_906_BANK_HEAD_OFF), DNBOX_S1_906_BANK_HEAD_SIZE,
+                                     fm1_xip_ptr(DNBOX_S1_906_BANK_TAIL_OFF), DNBOX_S1_906_BANK_TAIL_SIZE);
+#elif BOARD_SMK37 && X0X_S1C && FL_FDATA_SIZE
     if (flash_ok)
         (void)s1_part_set_pack(fm1_xip_ptr(FL_FDATA_LO), FL_FDATA_SIZE);
 #endif
@@ -2314,6 +2617,7 @@ static void fm1_main(void)
     /* USB reset blocks for 25 ms with interrupts masked. Start the 11.6 ms
      * audio DMA after that wait so its first free bank gets a full deadline. */
     usb_start();
+    fm1_delay_lease_start();
     audio_init();
 #else
     audio_init();
@@ -2370,8 +2674,8 @@ static void fm1_main(void)
                 master_q12 = (k10 * k10) >> 8;           /* 0 .. ~4096 */
             }
         }
-        {   /* OCT- + OCT+ held 5 s: update mode (Felucca's, unchanged) */
-            static uint32_t t0, shown;
+        {   /* OCT- + OCT+ held 5 s: update mode */
+            static uint32_t t0, shown_plus_one;
             uint32_t both = (1u << panel.btn[B_OCTDN]) | (1u << panel.btn[B_OCTUP]);
             if (ui_project_busy()
 #if BOARD_SMK37
@@ -2379,19 +2683,21 @@ static void fm1_main(void)
 #endif
             ) {
                 t0 = fm1_ms;
-                shown = 0;
+                shown_plus_one = 0;
             } else
             if ((fm1_in.buttons & both) != both) {
-                if (shown)
+                if (shown_plus_one)
                     ui_say("UPDATE MODE CANCELLED", 0);
-                shown = 0;
+                shown_plus_one = 0;
                 t0 = fm1_ms;
             } else if (fm1_ms - t0 > 2000u && fm1_ms - t0 <= 5000u) {
                 uint32_t left = (5000u - (fm1_ms - t0) + 999u) / 1000u;
-                if (left != shown) {
+                if (left + 1u != shown_plus_one) {
                     char d[4] = {(char)('0' + left), '.', '.', 0};
+                    /* Claim the octave releases before the next scan can dispatch them. */
+                    ui.btn_used |= (1u << B_OCTDN) | (1u << B_OCTUP);
                     ui_say("UPDATE MODE IN ", d);
-                    shown = left;
+                    shown_plus_one = left + 1u;
                 }
             } else if (fm1_ms - t0 > 5000u) {
                 ed_install_forget();
@@ -2518,6 +2824,8 @@ void fm1_cstart(void)
         *d = *s;
     for (s = _c1_load, d = _c1_start; d < _c1_end; s++, d++)
         *d = *s;                                    /* the second core's loop (fm1_cpu1.h) */
+    for (s = _s1_hot_load, d = _s1_hot_start; s < _s1_hot_load_end; s++, d++)
+        *d = *s;
     fm1_mailbox_clear();
     fm1_guard_enable(FM1_GUARD_STACK | FM1_GUARD_WRITE | FM1_GUARD_BUS | FM1_GUARD_PC);
     safe_mode = (uint8_t)(p3 >> 8);

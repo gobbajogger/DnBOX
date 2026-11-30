@@ -1,0 +1,860 @@
+diff --git a/crates/fm1-live/src/main.rs b/crates/fm1-live/src/main.rs
+index 250bd117..afed96a1 100644
+--- a/crates/fm1-live/src/main.rs
++++ b/crates/fm1-live/src/main.rs
+@@ -223,6 +223,33 @@ struct Machine {
+ 
+ impl Machine {
+     fn new(o: &Opts) -> std::io::Result<Self> {
++        let dma_witness = match (
++            std::env::var_os("FM1_DNBOX_ABUF"),
++            std::env::var_os("FM1_DNBOX_DMA_TRACE"),
++        ) {
++            (None, None) => None,
++            (Some(address), Some(trace)) => {
++                let forbidden = ["FM1_NO_BLOCKS", "FM1_WATCH_LEDPUT", "FM1_TPROF", "FM1_TRACE",
++                    "FM1_LCD_INSTANT", "FM1_SKIP_FROM", "FM1_SUPERVISOR_START", "FM1_USB_SIE_NS",
++                    "FM1_FLASH_CUT"];
++                if std::env::var("FM1_STRICT").ok().as_deref() != Some("1") ||
++                    std::env::var("FM1_NO_SKIP").ok().as_deref() != Some("1") ||
++                    o.mhz != 360 || o.shot.is_none() || o.fwsc.is_none() || o.syx.is_some() ||
++                    o.flaky_core1.is_some() || o.cpu1_survives ||
++                    forbidden.iter().any(|name| std::env::var_os(name).is_some()) {
++                    return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput,
++                        "DnBOX DMA witness requires FM1_STRICT=1 FM1_NO_SKIP=1 --mhz 360 --shot --fwsc, without timing/fault overrides"));
++                }
++                let address = address.to_str().and_then(|hex| {
++                    let hex = hex.strip_prefix("0x").or_else(|| hex.strip_prefix("0X")).unwrap_or(hex);
++                    u32::from_str_radix(hex, 16).ok()
++                }).ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidInput,
++                    "FM1_DNBOX_ABUF must be a hexadecimal ELF symbol address"))?;
++                Some((address, trace))
++            }
++            _ => return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput,
++                "FM1_DNBOX_ABUF and FM1_DNBOX_DMA_TRACE must be supplied together")),
++        };
+         let observer_paths = match (std::env::var_os("FM1_DNBOX_MAP"), std::env::var_os("FM1_DNBOX_TRACE")) {
+             (None, None) => None,
+             (Some(map), Some(trace)) => {
+@@ -315,6 +342,13 @@ impl Machine {
+             soc.dnbox_observer = Some(fm1_soc::dnbox_observer::Observer::new(
+                 &map, soc.ram.len(), soc.periph.hz, Box::new(std::io::BufWriter::new(file)))?);
+         }
++        if let Some((address, trace_path)) = dma_witness {
++            let file = std::fs::OpenOptions::new().write(true).create_new(true).open(trace_path)?;
++            soc.dnbox_dma_witness = Some(fm1_soc::dnbox_dma::Witness::new(
++                address, soc.ram.len(), soc.periph.hz, soc.periph.cycle_ticks,
++                Box::new(std::io::BufWriter::new(file)),
++            )?);
++        }
+         Ok(Self { cpu, cpu1: None, soc, skip_log, blocks, pending_tick: false, watch_call, watch_hits: 0 })
+     }
+ 
+@@ -965,6 +999,10 @@ fn shot(o: &Opts, ms: u64) {
+         })();
+         if let Err(e) = result { eprintln!("DnBOX PCM: {e}"); std::process::exit(1); }
+     }
++    if let Err(e) = m.soc.finish_dnbox_dma_witness() {
++        eprintln!("DnBOX DMA witness: {e}");
++        std::process::exit(1);
++    }
+     if let Some(mut observer) = m.soc.dnbox_observer.take() {
+         if let Err(e) = observer.finish(m.soc.periph.cycles) {
+             eprintln!("DnBOX observer: {e}"); std::process::exit(1);
+@@ -1268,6 +1306,7 @@ env: FM1_BENCH_KEYS='T:PLAY,T:PLAY^,T:C4@100,T:e0:+3,T:pot:512,T:mHEX'  scripted
+      FM1_BENCH_NOKEYS, FM1_WARMUP_MS=N (1000), FM1_BENCH_THREAD, FM1_BENCH_TRACE, FM1_BENCH_PCS,
+      FM1_BENCH_ROUTES      --bench: no default keys, the steady-speed start, a thread, checkpoints, profiles
+      FM1_KEY_AT, FM1_KEY_UP, FM1_NO_PLAY, FM1_NO_SKIP, FM1_SKIP_FROM, FM1_DUMP=ADDR  --shot
++     FM1_DNBOX_ABUF=HEX and FM1_DNBOX_DMA_TRACE=PATH  strict no-skip DnBOX --shot bank witness
+      FM1_NO_JIT            the interpreter (byte-identical, slower); FM1_NO_BLOCKS: a step at a time
+      FM1_NO_LOOPSKIP       run polling loops round by round instead of skipping them (byte-identical, slower)
+      FM1_FLASH_CUT=N       cut the power half way through the Nth flash erase / program (--flash keeps what is left)
+diff --git a/crates/fm1-live/tests/dnbox_dma.rs b/crates/fm1-live/tests/dnbox_dma.rs
+new file mode 100644
+index 00000000..8a8e3c34
+--- /dev/null
++++ b/crates/fm1-live/tests/dnbox_dma.rs
+@@ -0,0 +1,31 @@
++use std::process::Command;
++
++fn assert_stepping_override_rejected(name: &str) {
++    let output = Command::new(env!("CARGO_BIN_EXE_fm1-live"))
++        .env_clear()
++        .env("FM1_STRICT", "1")
++        .env("FM1_NO_SKIP", "1")
++        .env("FM1_DNBOX_ABUF", "01c14fe8")
++        .env("FM1_DNBOX_DMA_TRACE", "unused-dma-witness.jsonl")
++        .env(name, "1")
++        .args(["--fwsc", "unused-dma-witness.fwsc", "--mhz", "360", "--shot", "1"])
++        .output()
++        .unwrap();
++
++    assert!(!output.status.success(), "{name} was accepted");
++    let stderr = String::from_utf8(output.stderr).unwrap();
++    assert!(
++        stderr.contains("DnBOX DMA witness requires") && stderr.contains("without timing/fault overrides"),
++        "{name} did not produce the witness mode error: {stderr}"
++    );
++}
++
++#[test]
++fn dma_witness_rejects_timing_profiler_before_loading_package() {
++    assert_stepping_override_rejected("FM1_TPROF");
++}
++
++#[test]
++fn dma_witness_rejects_instruction_trace_before_loading_package() {
++    assert_stepping_override_rejected("FM1_TRACE");
++}
+diff --git a/crates/fm1-soc/src/dnbox_dma.rs b/crates/fm1-soc/src/dnbox_dma.rs
+new file mode 100644
+index 00000000..01233cad
+--- /dev/null
++++ b/crates/fm1-soc/src/dnbox_dma.rs
+@@ -0,0 +1,281 @@
++//! Independent DnBOX output-bank observation on the strict emulator clock.
++
++use crate::{dnbox_observer::DmaEdge, periph::AudioDmaConfig, Ram, RAM_BASE};
++use std::io::{self, Write};
++
++pub const BANK_BYTES: u32 = 4096;
++const BANK_WORDS: u32 = BANK_BYTES / 4;
++
++struct FreeWrites {
++    bytes: [bool; BANK_BYTES as usize],
++    covered: usize,
++    first: Option<u64>,
++    last: Option<u64>,
++}
++
++impl Default for FreeWrites {
++    fn default() -> Self {
++        Self {
++            bytes: [false; BANK_BYTES as usize],
++            covered: 0,
++            first: None,
++            last: None,
++        }
++    }
++}
++
++impl FreeWrites {
++    fn record(&mut self, lo: u32, hi: u32, tick: u64) {
++        self.first.get_or_insert(tick);
++        self.last = Some(tick);
++        for byte in &mut self.bytes[lo as usize..hi as usize] {
++            self.covered += usize::from(!*byte);
++            *byte = true;
++        }
++    }
++}
++
++struct Snapshot {
++    fingerprint: String,
++    nonzero_words: String,
++}
++
++impl Snapshot {
++    fn read(ram: &Ram, address: u32) -> Self {
++        let mut fingerprint = 0xcbf29ce484222325u64;
++        let mut nonzero_words = 0;
++        for word in (0..BANK_BYTES).step_by(4) {
++            let value = ram.read32(address - RAM_BASE + word);
++            nonzero_words += u32::from(value != 0);
++            for byte in value.to_le_bytes() {
++                fingerprint = (fingerprint ^ u64::from(byte)).wrapping_mul(0x100000001b3);
++            }
++        }
++        Self {
++            fingerprint: format!("\"{fingerprint:016x}\""),
++            nonzero_words: nonzero_words.to_string(),
++        }
++    }
++
++    fn missing() -> Self {
++        Self {
++            fingerprint: "null".into(),
++            nonzero_words: "null".into(),
++        }
++    }
++}
++
++fn number(value: Option<impl ToString>) -> String {
++    value.map_or_else(|| "null".into(), |value| value.to_string())
++}
++
++pub struct Witness {
++    abuf_address: u32,
++    writer: Box<dyn Write + Send>,
++    result: io::Result<()>,
++    config: AudioDmaConfig,
++    epoch: u64,
++    flips: u64,
++    edges: u64,
++    last_seq: u64,
++    next_scheduled_tick: Option<u64>,
++    trace_gap: bool,
++    active_half: Option<u32>,
++    active_write: bool,
++    free_writes: FreeWrites,
++}
++
++impl Witness {
++    pub fn new(
++        abuf_address: u32,
++        ram_bytes: usize,
++        hz: u64,
++        cycle_ticks: u64,
++        writer: Box<dyn Write + Send>,
++    ) -> io::Result<Self> {
++        if abuf_address % 4 != 0
++            || abuf_address < RAM_BASE
++            || u64::from(abuf_address) + u64::from(2 * BANK_BYTES)
++                > u64::from(RAM_BASE) + ram_bytes as u64
++        {
++            return Err(io::Error::new(
++                io::ErrorKind::InvalidInput,
++                "DnBOX DMA witness needs an aligned 8192-byte abuf within RAM",
++            ));
++        }
++        let mut witness = Self {
++            abuf_address,
++            writer,
++            result: Ok(()),
++            config: AudioDmaConfig::default(),
++            epoch: 0,
++            flips: 0,
++            edges: 0,
++            last_seq: 0,
++            next_scheduled_tick: None,
++            trace_gap: false,
++            active_half: None,
++            active_write: false,
++            free_writes: FreeWrites::default(),
++        };
++        writeln!(
++            witness.writer,
++            concat!(
++                "{{\"event\":\"dma_witness\",\"schema\":1,\"hz\":{},\"clock_unit\":\"emulator_tick\",",
++                "\"cycle_ticks\":{},\"abuf_address\":{},\"bank_bytes\":{},\"fingerprint\":\"fnv1a64_raw_le\",",
++                "\"store_time\":\"bus_write_before_remaining_instruction_cost\",\"core1_time\":\"global_slice_clock\"}}"
++            ),
++            hz, cycle_ticks, abuf_address, BANK_BYTES
++        )?;
++        Ok(witness)
++    }
++
++    fn emit(&mut self, line: std::fmt::Arguments<'_>) {
++        if self.result.is_ok() {
++            self.result = self.writer.write_fmt(line).and_then(|()| self.writer.write_all(b"\n"));
++        }
++    }
++
++    fn geometry_ok(&self) -> bool {
++        self.config.enabled()
++            && self.config.address == self.abuf_address
++            && self.config.words == BANK_WORDS
++    }
++
++    pub(crate) fn configure(&mut self, config: AudioDmaConfig, tick: u64, reset: bool) {
++        let reason = match (reset, self.config.enabled(), config.enabled()) {
++            (true, _, _) => "reset",
++            (_, false, true) => "arm",
++            (_, true, false) => "disarm",
++            (_, true, true) if !self.config.same_registers(config) => "reconfigure",
++            _ => return,
++        };
++        self.trace_gap |= self.next_scheduled_tick.is_some_and(|next| tick >= next);
++        let prior_active_write = self.active_write;
++        self.config = config;
++        self.epoch += 1;
++        self.flips = 0;
++        self.next_scheduled_tick = config.next_tick;
++        self.active_half = config.active_half;
++        self.active_write = false;
++        self.free_writes = FreeWrites::default();
++        let epoch = self.epoch;
++        let geometry_ok = self.geometry_ok();
++        let enabled = config.enabled();
++        let address = config.address;
++        let words = config.words;
++        let trace_gap = self.trace_gap;
++        self.emit(format_args!(
++            concat!(
++                "{{\"event\":\"dma_epoch\",\"epoch\":{},\"reason\":\"{}\",\"tick\":{},",
++                "\"enabled\":{},\"address\":{},\"words\":{},\"geometry_ok\":{},",
++                "\"prior_active_write\":{},\"trace_gap\":{}}}"
++            ),
++            epoch, reason, tick, enabled, address, words, geometry_ok, prior_active_write, trace_gap
++        ));
++    }
++
++    /// Stores reach this hook after RAM is updated, even when the old bytes match.
++    pub(crate) fn store(&mut self, tick: u64, address: u32, width: u32) {
++        let Some(active_half) = self.active_half else {
++            return;
++        };
++        if address + width <= self.abuf_address || address >= self.abuf_address + 2 * BANK_BYTES {
++            return;
++        }
++        // Until an overdue flip is observed, the model and scheduled DMA disagree
++        // about ownership. Keep the store evidence but invalidate the timing proof.
++        self.trace_gap |= self.next_scheduled_tick.is_some_and(|next| tick >= next);
++
++        let active = self.abuf_address + active_half * BANK_BYTES;
++        if address < active + BANK_BYTES && address + width > active {
++            self.active_write = true;
++        }
++        let free = self.abuf_address + (active_half ^ 1) * BANK_BYTES;
++        let lo = address.saturating_sub(free);
++        let hi = (address + width).saturating_sub(free).min(BANK_BYTES);
++        if lo < hi {
++            self.free_writes.record(lo, hi, tick);
++        }
++    }
++
++    pub(crate) fn edge(&mut self, ram: &Ram, edge: DmaEdge) {
++        self.trace_gap |= self.last_seq.checked_add(1) != Some(edge.seq)
++            || self.active_half != Some(edge.half)
++            || self.next_scheduled_tick != Some(edge.scheduled_cycle)
++            || edge.observed_cycle < edge.scheduled_cycle
++            || edge.observed_cycle >= edge.deadline_cycle;
++        self.next_scheduled_tick = Some(edge.deadline_cycle);
++        self.last_seq = edge.seq;
++        self.edges += 1;
++        self.flips += 1;
++        let priming = self.flips <= 2;
++        let epoch = self.epoch;
++        let trace_gap = self.trace_gap;
++
++        let active_half = edge.half ^ 1;
++        let bank_bytes = edge.words * 4;
++        let dma_base = edge.address.wrapping_sub(edge.half.wrapping_mul(bank_bytes));
++        let active_address = dma_base.wrapping_add(active_half.wrapping_mul(bank_bytes));
++        let geometry_ok = self.geometry_ok()
++            && edge.half <= 1
++            && dma_base == self.abuf_address
++            && bank_bytes == BANK_BYTES;
++        let (active, retired) = if geometry_ok {
++            (Snapshot::read(ram, active_address), Snapshot::read(ram, edge.address))
++        } else {
++            (Snapshot::missing(), Snapshot::missing())
++        };
++        let retired_active_write = self.active_write;
++        let covered = self.free_writes.covered;
++        let first = number(self.free_writes.first);
++        let last = number(self.free_writes.last);
++        self.free_writes = FreeWrites::default();
++        self.active_half = (edge.half <= 1).then_some(active_half);
++        self.active_write = false;
++
++        self.emit(format_args!(
++            concat!(
++                "{{\"event\":\"dma_edge\",\"seq\":{},\"epoch\":{},\"scheduled_tick\":{},\"observed_tick\":{},",
++                "\"retired_half\":{},\"active_half\":{},\"active_address\":{},\"bank_bytes\":{},",
++                "\"priming\":{},\"geometry_ok\":{},\"trace_gap\":{},\"covered_bytes\":{},",
++                "\"first_write_tick\":{},\"last_write_tick\":{},\"retired_active_write\":{},",
++                "\"active_fingerprint\":{},\"retired_fingerprint\":{},",
++                "\"active_nonzero_words\":{},\"retired_nonzero_words\":{}}}"
++            ),
++            edge.seq, epoch, edge.scheduled_cycle, edge.observed_cycle,
++            edge.half, active_half, active_address, bank_bytes,
++            priming, geometry_ok, trace_gap, covered,
++            first, last, retired_active_write,
++            active.fingerprint, retired.fingerprint, active.nonzero_words, retired.nonzero_words
++        ));
++    }
++
++    pub(crate) fn finish(mut self, ram: &Ram, tick: u64, audio_halves: u64) -> io::Result<()> {
++        self.trace_gap |= self.next_scheduled_tick.is_some_and(|next| tick >= next)
++            || self.last_seq != audio_halves
++            || self.edges != audio_halves;
++        let snapshot = match self.active_half {
++            Some(half) if self.geometry_ok() => Snapshot::read(ram, self.abuf_address + half * BANK_BYTES),
++            _ => Snapshot::missing(),
++        };
++        let epoch = self.epoch;
++        let edges = self.edges;
++        let last_seq = self.last_seq;
++        let next = number(self.next_scheduled_tick);
++        let trace_gap = self.trace_gap;
++        let active_write = self.active_write;
++        let active_half = number(self.active_half);
++        self.emit(format_args!(
++            concat!(
++                "{{\"event\":\"dma_end\",\"tick\":{},\"epoch\":{},\"edges\":{},\"last_seq\":{},",
++                "\"next_scheduled_tick\":{},\"trace_gap\":{},\"active_write\":{},\"active_half\":{},",
++                "\"active_fingerprint\":{},\"active_nonzero_words\":{}}}"
++            ),
++            tick, epoch, edges, last_seq, next, trace_gap, active_write, active_half,
++            snapshot.fingerprint, snapshot.nonzero_words
++        ));
++        self.result?;
++        self.writer.flush()
++    }
++}
+diff --git a/crates/fm1-soc/src/dnbox_dma_tests.rs b/crates/fm1-soc/src/dnbox_dma_tests.rs
+new file mode 100644
+index 00000000..a75e0a19
+--- /dev/null
++++ b/crates/fm1-soc/src/dnbox_dma_tests.rs
+@@ -0,0 +1,292 @@
++use super::*;
++use std::io::{self, Write};
++use std::sync::{Arc, Mutex};
++
++const ABUF: u32 = RAM_BASE + 0x1000;
++const BANK_BYTES: u32 = 4096;
++const PERIOD: u64 = 66_846_720;
++const CON: u32 = 0x12e00;
++const ADR: u32 = 0x12e1c;
++const LEN: u32 = 0x12e20;
++
++#[derive(Clone, Default)]
++struct Trace(Arc<Mutex<Vec<u8>>>);
++
++impl Write for Trace {
++    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
++        self.0.lock().unwrap().extend_from_slice(buf);
++        Ok(buf.len())
++    }
++
++    fn flush(&mut self) -> io::Result<()> {
++        Ok(())
++    }
++}
++
++impl Trace {
++    fn events(&self, event: &str) -> Vec<String> {
++        String::from_utf8(self.0.lock().unwrap().clone())
++            .unwrap()
++            .lines()
++            .filter(|line| line.contains(&format!("\"event\":\"{event}\"")))
++            .map(str::to_string)
++            .collect()
++    }
++
++    fn edge(&self, seq: usize) -> String {
++        self.events("dma_edge")
++            .into_iter()
++            .nth(seq - 1)
++            .unwrap_or_else(|| panic!("missing DMA edge {seq}"))
++    }
++}
++
++fn fixture() -> (Soc, Trace) {
++    let mut soc = Soc::new(1 << 16, vec![]);
++    soc.periph.hz = 360_000_000 * 16;
++    soc.periph.cycle_ticks = 16;
++    soc.strict_align = true;
++    let trace = Trace::default();
++    soc.dnbox_dma_witness = Some(
++        dnbox_dma::Witness::new(
++            ABUF, soc.ram.len(), soc.periph.hz, soc.periph.cycle_ticks, Box::new(trace.clone()),
++        ).unwrap(),
++    );
++    (soc, trace)
++}
++
++fn arm(soc: &mut Soc) {
++    soc.write32(ADR, ABUF);
++    soc.write16(LEN, 1024);
++    soc.write16(CON, 0x800);
++}
++
++fn fill(soc: &mut impl Bus, addr: u32, first: u32, rest: u32) {
++    soc.write32(addr, first);
++    for offset in (4..BANK_BYTES).step_by(4) {
++        soc.write32(addr + offset, rest);
++    }
++}
++
++fn fields(line: &str, expected: &[&str]) {
++    for field in expected {
++        assert!(line.contains(field), "missing {field} in {line}");
++    }
++}
++
++#[test]
++fn dma_witness_counts_identical_refill_stores_of_all_widths_outside_irq() {
++    let (mut soc, trace) = fixture();
++    fill(&mut soc, ABUF + BANK_BYTES, 0x1234_5678, 0);
++    arm(&mut soc);
++    soc.advance(PERIOD);
++    soc.advance(PERIOD);
++    soc.advance(17);
++    let mut cpu1 = machine::Core1Loads(&mut soc);
++    cpu1.write8(ABUF + BANK_BYTES, 0x78);
++    cpu1.write8(ABUF + BANK_BYTES + 1, 0x56);
++    cpu1.write16(ABUF + BANK_BYTES + 2, 0x1234);
++    for offset in (4..BANK_BYTES).step_by(4) {
++        cpu1.write32(ABUF + BANK_BYTES + offset, 0);
++    }
++    soc.advance(PERIOD - 17);
++
++    fields(&trace.edge(1), &["\"priming\":true", "\"active_half\":1"]);
++    fields(&trace.edge(2), &["\"priming\":true", "\"active_half\":0"]);
++    fields(&trace.edge(3), &[
++        "\"priming\":false", "\"covered_bytes\":4096", "\"active_nonzero_words\":1",
++        "\"active_half\":1", "\"active_address\":29368320", "\"bank_bytes\":4096",
++        "\"first_write_tick\":133693457", "\"last_write_tick\":133693457",
++        "\"active_fingerprint\":\"c0f9490a5e190395\"",
++    ]);
++}
++
++#[test]
++fn dma_witness_exposes_a_stale_nonzero_bank_on_two_real_flips() {
++    let (mut soc, trace) = fixture();
++    fill(&mut soc, ABUF + BANK_BYTES, 0x1234_5678, 0);
++    arm(&mut soc);
++    soc.advance(PERIOD);
++    let guest_half = soc.read16(CON) & 0x8000;
++    soc.advance(PERIOD);
++    soc.advance(PERIOD);
++    assert_eq!(soc.read16(CON) & 0x8000, guest_half);
++
++    fields(&trace.edge(1), &["\"seq\":1", "\"active_fingerprint\":\"c0f9490a5e190395\""]);
++    fields(&trace.edge(2), &["\"seq\":2", "\"retired_fingerprint\":\"c0f9490a5e190395\""]);
++    fields(&trace.edge(3), &[
++        "\"seq\":3", "\"covered_bytes\":0", "\"first_write_tick\":null",
++        "\"last_write_tick\":null", "\"active_nonzero_words\":1",
++        "\"active_fingerprint\":\"c0f9490a5e190395\"",
++    ]);
++}
++
++#[test]
++fn dma_witness_reports_unique_partial_coverage_and_wrong_bank_writes() {
++    let (mut soc, trace) = fixture();
++    arm(&mut soc);
++    soc.advance(PERIOD);
++    soc.advance(PERIOD);
++    soc.advance(11);
++    soc.write32(ABUF, 0);
++    soc.write16(ABUF + BANK_BYTES, 1);
++    soc.advance(8);
++    soc.write8(ABUF + BANK_BYTES + 1, 0);
++    soc.write8(ABUF + BANK_BYTES + 9, 0);
++    soc.advance(PERIOD - 19);
++
++    fields(&trace.edge(3), &[
++        "\"covered_bytes\":3", "\"retired_active_write\":true",
++        "\"first_write_tick\":133693451", "\"last_write_tick\":133693459",
++    ]);
++}
++
++#[test]
++fn dma_witness_flags_playback_write_after_a_complete_zero_fill() {
++    let (mut soc, trace) = fixture();
++    arm(&mut soc);
++    soc.advance(PERIOD);
++    soc.advance(PERIOD);
++    fill(&mut soc, ABUF + BANK_BYTES, 0, 0);
++    soc.advance(PERIOD);
++    soc.advance(31);
++    soc.write32(ABUF + BANK_BYTES, 0x1234_5678);
++
++    fields(&trace.edge(3), &[
++        "\"covered_bytes\":4096", "\"active_nonzero_words\":0",
++        "\"active_fingerprint\":\"b93a0c83ce3b6325\"",
++    ]);
++    soc.advance(PERIOD - 31);
++    fields(&trace.edge(4), &[
++        "\"retired_active_write\":true", "\"retired_nonzero_words\":1",
++        "\"retired_fingerprint\":\"c0f9490a5e190395\"",
++    ]);
++}
++
++#[test]
++fn dma_witness_reports_geometry_rearm_and_a_gap() {
++    let (mut soc, trace) = fixture();
++    arm(&mut soc);
++    soc.advance(PERIOD);
++    soc.write16(CON, 0);
++    soc.write32(ADR, ABUF + 4);
++    soc.write16(CON, 0x800);
++    soc.advance(PERIOD * 2);
++    soc.finish_dnbox_dma_witness().unwrap();
++
++    let epochs = trace.events("dma_epoch");
++    assert_eq!(epochs.len(), 3);
++    fields(&epochs[0], &["\"epoch\":1", "\"reason\":\"arm\"", "\"geometry_ok\":true"]);
++    fields(&epochs[1], &["\"epoch\":2", "\"reason\":\"disarm\""]);
++    fields(&epochs[2], &["\"epoch\":3", "\"reason\":\"arm\"", "\"geometry_ok\":false"]);
++    fields(&trace.edge(2), &[
++        "\"epoch\":3", "\"priming\":true", "\"geometry_ok\":false", "\"trace_gap\":true",
++    ]);
++    let end = trace.events("dma_end");
++    assert_eq!(end.len(), 1);
++    fields(&end[0], &["\"edges\":2", "\"last_seq\":2", "\"trace_gap\":true"]);
++}
++
++#[test]
++fn dma_witness_times_a_store_after_the_deadline_before_the_observed_flip() {
++    let (mut soc, trace) = fixture();
++    arm(&mut soc);
++    soc.advance(PERIOD);
++    soc.advance(PERIOD);
++    fill(&mut soc, ABUF + BANK_BYTES, 0, 0);
++    // The write lands on a tick after the DMA deadline, before the scheduler
++    // services the modeled flip. Its timestamp must retain that distinction.
++    soc.periph.cycles += PERIOD + 7;
++    soc.write32(ABUF + BANK_BYTES, 0x1234_5678);
++    soc.advance(0);
++
++    fields(&trace.edge(3), &[
++        "\"covered_bytes\":4096", "\"scheduled_tick\":200540160",
++        "\"observed_tick\":200540167", "\"last_write_tick\":200540167",
++        "\"trace_gap\":true",
++    ]);
++}
++
++#[test]
++fn dma_witness_rejects_refill_completed_at_the_unobserved_deadline() {
++    let (mut soc, trace) = fixture();
++    arm(&mut soc);
++    soc.advance(PERIOD);
++    soc.advance(PERIOD);
++    for offset in (0..BANK_BYTES - 4).step_by(4) {
++        soc.write32(ABUF + BANK_BYTES + offset, 0);
++    }
++    soc.periph.cycles += PERIOD;
++    soc.write32(ABUF + 2 * BANK_BYTES - 4, 0);
++    soc.advance(7);
++
++    fields(&trace.edge(3), &[
++        "\"covered_bytes\":4096", "\"scheduled_tick\":200540160",
++        "\"observed_tick\":200540167", "\"last_write_tick\":200540160",
++        "\"active_fingerprint\":\"b93a0c83ce3b6325\"", "\"trace_gap\":true",
++    ]);
++    soc.finish_dnbox_dma_witness().unwrap();
++    fields(&trace.events("dma_end")[0], &["\"trace_gap\":true"]);
++}
++
++#[test]
++fn dma_witness_rejects_retired_bank_store_at_the_unobserved_deadline() {
++    let (mut soc, trace) = fixture();
++    arm(&mut soc);
++    soc.advance(PERIOD);
++    soc.advance(PERIOD);
++    fill(&mut soc, ABUF + BANK_BYTES, 0, 0);
++    soc.periph.cycles += PERIOD;
++    soc.write32(ABUF, 0);
++    soc.advance(7);
++
++    fields(&trace.edge(3), &[
++        "\"covered_bytes\":4096", "\"scheduled_tick\":200540160",
++        "\"observed_tick\":200540167", "\"trace_gap\":true",
++    ]);
++}
++
++#[test]
++fn dma_witness_preserves_an_identical_playback_store_at_end_of_shot() {
++    let (mut soc, trace) = fixture();
++    fill(&mut soc, ABUF + BANK_BYTES, 0x1234_5678, 0);
++    arm(&mut soc);
++    soc.advance(PERIOD);
++    soc.write32(ABUF + BANK_BYTES, 0x1234_5678);
++    soc.finish_dnbox_dma_witness().unwrap();
++
++    let end = trace.events("dma_end");
++    assert_eq!(end.len(), 1);
++    fields(&end[0], &[
++        "\"active_write\":true", "\"active_half\":1", "\"active_nonzero_words\":1",
++        "\"active_fingerprint\":\"c0f9490a5e190395\"", "\"trace_gap\":false",
++    ]);
++}
++
++#[test]
++fn dma_witness_clears_free_bank_coverage_on_live_reconfiguration_and_reset() {
++    let (mut soc, trace) = fixture();
++    let mut cpu = fm1_core::Cpu::new(XIP_BASE);
++    soc.take_boot(&cpu);
++    arm(&mut soc);
++    soc.advance(PERIOD);
++    fill(&mut soc, ABUF, 0, 0);
++    soc.write16(CON, 0x900);
++    soc.advance(PERIOD);
++    fields(&trace.edge(2), &[
++        "\"epoch\":2", "\"priming\":true", "\"covered_bytes\":0", "\"trace_gap\":false",
++    ]);
++
++    fill(&mut soc, ABUF + BANK_BYTES, 0, 0);
++    soc.reset_req = Some(p33::P33::RST_SOFT);
++    soc.chip_reset(&mut cpu);
++    arm(&mut soc);
++    soc.advance(PERIOD);
++    let epochs = trace.events("dma_epoch");
++    assert_eq!(epochs.len(), 4);
++    fields(&epochs[1], &["\"epoch\":2", "\"reason\":\"reconfigure\""]);
++    fields(&epochs[2], &["\"epoch\":3", "\"reason\":\"reset\"", "\"enabled\":false"]);
++    fields(&trace.edge(3), &[
++        "\"epoch\":4", "\"priming\":true", "\"covered_bytes\":0", "\"trace_gap\":false",
++    ]);
++}
+diff --git a/crates/fm1-soc/src/lib.rs b/crates/fm1-soc/src/lib.rs
+index b3b39c97..594f3ee0 100644
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -26,6 +26,7 @@
+ use fm1_core::Bus;
+ 
+ pub mod script;
++pub mod dnbox_dma;
+ pub mod dnbox_observer;
+ pub mod flaky;
+ pub mod hwdsp;
+@@ -262,6 +263,8 @@ pub struct Soc {
+     pub ram: Ram,
+     /// Optional host-only DnBOX trace. It reads RAM directly and never advances guest time.
+     pub dnbox_observer: Option<dnbox_observer::Observer>,
++    /// Strict, no-skip output bank witness, independent of the ISR observer.
++    pub dnbox_dma_witness: Option<dnbox_dma::Witness>,
+     pub lcd: Lcd,
+     /// SPI0 + the external NOR flash (1 MiB; `--flash` image loaded at 0).
+     pub flash: SpiFlash,
+@@ -513,6 +516,7 @@ impl Soc {
+             xip,
+             ram: Ram::new(ram_size),
+             dnbox_observer: None,
++            dnbox_dma_witness: None,
+             ovl: Ram::new(512 * 1024),
+             sram2: Ram::new(256 * 1024),
+             lcd: Lcd::new(),
+@@ -615,6 +619,9 @@ impl Soc {
+             observer.reset(self.periph.cycles);
+         }
+         self.periph.chip_reset();
++        if let Some(witness) = &mut self.dnbox_dma_witness {
++            witness.configure(self.periph.audio_dma_config(), self.periph.cycles, true);
++        }
+         self.p33.chip_reset(cause);
+         let mut old = std::mem::take(&mut self.usb);
+         if old.cable {
+@@ -754,6 +761,9 @@ impl Soc {
+         if let (Some(observer), Some(edge)) = (&mut self.dnbox_observer, due.audio_edge) {
+             observer.dma(edge);
+         }
++        if let (Some(witness), Some(edge)) = (&mut self.dnbox_dma_witness, due.audio_edge) {
++            witness.edge(&self.ram, edge);
++        }
+         if due.wdt {
+             self.reset_req.get_or_insert(p33::P33::RST_WDT);
+         }
+@@ -777,6 +787,14 @@ impl Soc {
+         }
+     }
+ 
++    /// Finish the output bank witness after a shot completes.
++    pub fn finish_dnbox_dma_witness(&mut self) -> std::io::Result<()> {
++        if let Some(witness) = self.dnbox_dma_witness.take() {
++            witness.finish(&self.ram, self.periph.cycles, self.periph.audio_halves)?;
++        }
++        Ok(())
++    }
++
+     /// A USB cable to a host (usb.rs): the SIE answers, and a frame every millisecond.
+     pub fn usb_plug(&mut self) {
+         self.usb.plug(self.periph.hz);
+@@ -1255,6 +1273,9 @@ impl Bus for Soc {
+         if (o as usize) < self.ram.len() {
+             let old = self.dnbox_observer.as_ref().map(|_| self.ram.read8(o) as u32);
+             self.ram.write8(o, value);
++            if let Some(witness) = &mut self.dnbox_dma_witness {
++                witness.store(self.periph.cycles, addr, 1);
++            }
+             if let (Some(observer), Some(old)) = (&mut self.dnbox_observer, old) {
+                 observer.store(&self.ram, self.periph.cycles, self.core1_charging as u8, addr, 1, old, value as u32);
+             }
+@@ -1273,6 +1294,9 @@ impl Bus for Soc {
+         if o + 2 <= self.ram.len() && addr & 1 == 0 {
+             let old = self.dnbox_observer.as_ref().map(|_| self.ram.read16(o as u32) as u32);
+             self.ram.write16(o as u32, value);
++            if let Some(witness) = &mut self.dnbox_dma_witness {
++                witness.store(self.periph.cycles, addr, 2);
++            }
+             if let (Some(observer), Some(old)) = (&mut self.dnbox_observer, old) {
+                 observer.store(&self.ram, self.periph.cycles, self.core1_charging as u8, addr, 2, old, value as u32);
+             }
+@@ -1290,6 +1314,9 @@ impl Bus for Soc {
+             }
+             let old = self.dnbox_observer.as_ref().map(|_| self.ram.read32(o as u32));
+             self.ram.write32(o as u32, value);
++            if let Some(witness) = &mut self.dnbox_dma_witness {
++                witness.store(self.periph.cycles, addr, 4);
++            }
+             if let (Some(observer), Some(old)) = (&mut self.dnbox_observer, old) {
+                 observer.store(&self.ram, self.periph.cycles, self.core1_charging as u8, addr, 4, old, value);
+             }
+@@ -1485,6 +1512,11 @@ impl Soc {
+                 if !self.periph.write(addr, value) {
+                     self.sfr_set(addr, value);
+                 }
++                if let Some(witness) = &mut self.dnbox_dma_witness {
++                    if matches!(addr, 0x12e00 | 0x12e04 | 0x12e0c | 0x12e1c | 0x12e20) {
++                        witness.configure(self.periph.audio_dma_config(), self.periph.cycles, false);
++                    }
++                }
+             }
+             Region::Spi0 => {
+                 self.flash.write(addr, value);
+@@ -1971,3 +2003,6 @@ impl usb::Dma for Soc {
+         self.write8(addr, v)
+     }
+ }
++
++#[cfg(test)]
++mod dnbox_dma_tests;
+diff --git a/crates/fm1-soc/src/periph.rs b/crates/fm1-soc/src/periph.rs
+index 7284a65b..ef9168dd 100644
+--- a/crates/fm1-soc/src/periph.rs
++++ b/crates/fm1-soc/src/periph.rs
+@@ -421,6 +421,29 @@ impl Default for Periph {
+     }
+ }
+ 
++/// Host view of the registers and scheduled half of the modeled ALNK DMA.
++#[derive(Clone, Copy, Default)]
++pub(crate) struct AudioDmaConfig {
++    con0: u32,
++    con1: u32,
++    con3: u32,
++    pub address: u32,
++    pub words: u32,
++    pub active_half: Option<u32>,
++    pub next_tick: Option<u64>,
++}
++
++impl AudioDmaConfig {
++    pub fn enabled(self) -> bool {
++        self.next_tick.is_some()
++    }
++
++    pub fn same_registers(self, other: Self) -> bool {
++        self.con0 == other.con0 && self.con1 == other.con1 && self.con3 == other.con3
++            && self.address == other.address && self.words == other.words
++    }
++}
++
+ /// What the cycle advance found due; the caller moves the audio half out
+ /// of RAM (and a received UART byte into it) because the peripheral block has no bus of its own.
+ #[derive(Debug, Default)]
+@@ -484,6 +507,19 @@ impl Periph {
+         (self.hz / 100).max(1)
+     }
+ 
++    pub(crate) fn audio_dma_config(&self) -> AudioDmaConfig {
++        let enabled = self.alnk_next != u64::MAX;
++        AudioDmaConfig {
++            con0: self.alnk_con0,
++            con1: self.alnk_con1,
++            con3: self.alnk_con3,
++            address: self.alnk_adr,
++            words: self.alnk_len,
++            active_half: enabled.then_some(self.alnk_half),
++            next_tick: enabled.then_some(self.alnk_next),
++        }
++    }
++
+     fn half_period(&self) -> u64 {
+         (self.alnk_len.max(2) as u64 / 2 * FRAME_T4 * self.hz / T4_HZ).max(1)
+     }

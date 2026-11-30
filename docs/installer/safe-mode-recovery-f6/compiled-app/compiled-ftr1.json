@@ -1,0 +1,64 @@
+{
+  "status": "PASS",
+  "hardware_access": false,
+  "application_source": "f6ecccfc94d31d619ef95c6207f66472d46d3679",
+  "method": "Authenticate complete baseline and candidate hashes; compare full flash.bin; decrypt app and embedded FITTAB; verify instruction bytes and native disassembly; compare FTR1 length, identity and payload CRC32.",
+  "native_source_hashes_match_build_record": true,
+  "native_inputs_changed_from_previous_recovery": [
+    "tools/build.py"
+  ],
+  "loader_sources_and_native_outputs_identical_to_previous_reviewed_recovery": true,
+  "limits": "Offline binary verification does not prove physical device state or successful hardware startup.",
+  "results": [
+    {
+      "model": "elite",
+      "baseline_sha256": "251b0f7f03034aedb215770094d97c95572825a9807e0dc914d9f99354205b96",
+      "package_sha256": "baaec3c668422a998e6659eda09e3229fe3732f5b790a0b4b6a6ad51223c4346",
+      "package_bytes": 857761,
+      "app_code_sha256": "703dd4464e152d6b235be9286d6d55a70412ca89cfc3db360aa61d83dc22df2b",
+      "entire_flash_bin_identical_to_published_f6": true,
+      "compiled_ftr1_call_address": "0x02057200",
+      "compiled_ftr1_xip_pointer": "0x02098380",
+      "compiled_ftr1_physical_address": "0x0009C380",
+      "compiled_ftr1_room": 2688,
+      "compiled_ftr1_magic": "0x31525446",
+      "compiled_ftr1_length": 2485,
+      "compiled_ftr1_identity": "0xBCB5512E",
+      "packaged_encrypted_sector_start": "0x0009BE00",
+      "packaged_decrypted_sector_sha256": "61843a9848fed7afe2551e1dbd1e0c9407c9cfbc4567a1e9da197b90fac589f8",
+      "packaged_ftr1_magic_length_crc_identity": [
+        827479110,
+        2485,
+        3165999406,
+        3165999406
+      ],
+      "payload_crc32_matches": true,
+      "disassembly_excerpt": " 2057200:    c4 ff 2e 51 b5 bc \tr4 = 0xbcb5512e\n 2057206:    c0 ff 80 83 09 02 \tr0 = 0x2098380\n 205720c:    c2 ff 46 54 52 31 \tr2 = 0x31525446\n 2057212:    41 f0 80 0a       \tr1 = 0xa80  #\n 2057216:    84 20             \t\t [sp] = r4\n 2057218:    43 e0 b5 09       \tr3 = 0x9b5\n 205721c:    be ea e1 87       \tcall -0x2f03e\n 2057220:    80 43             \tif (r0 != 0) goto 0x6\n 2057222:    40 22             \tr0 = 0x2\n 2057224:    52 ee f7 05       \tb[r15+0x57] = r0\n 2057228:    c0 ff 20 10 05 00 \tr0 = 0x51020\n 205722e:    c0 ef 10 00       \t[r0+0x0] &= 0xFFFFFFEF\n 2057232:    30 e1 20 00       \tr0 = r0 + -0xfe0\n"
+    },
+    {
+      "model": "pro",
+      "baseline_sha256": "fa06ab6e227d2dfadeaa83c777f31d41cded81ed3d05843f538d69acd2d4431f",
+      "package_sha256": "9a3f30074765849e74ff928c0ca5b83ec5ade02ef1420837c199ae5d1886be10",
+      "package_bytes": 857761,
+      "app_code_sha256": "a429884e044e7aef92cbf79c2415bac595a5554f9318c0323fd0fa81ffabd61a",
+      "entire_flash_bin_identical_to_published_f6": true,
+      "compiled_ftr1_call_address": "0x02057200",
+      "compiled_ftr1_xip_pointer": "0x02098380",
+      "compiled_ftr1_physical_address": "0x0009C380",
+      "compiled_ftr1_room": 2688,
+      "compiled_ftr1_magic": "0x31525446",
+      "compiled_ftr1_length": 2485,
+      "compiled_ftr1_identity": "0xBCB5512E",
+      "packaged_encrypted_sector_start": "0x0009BE00",
+      "packaged_decrypted_sector_sha256": "61843a9848fed7afe2551e1dbd1e0c9407c9cfbc4567a1e9da197b90fac589f8",
+      "packaged_ftr1_magic_length_crc_identity": [
+        827479110,
+        2485,
+        3165999406,
+        3165999406
+      ],
+      "payload_crc32_matches": true,
+      "disassembly_excerpt": " 2057200:    c4 ff 2e 51 b5 bc \tr4 = 0xbcb5512e\n 2057206:    c0 ff 80 83 09 02 \tr0 = 0x2098380\n 205720c:    c2 ff 46 54 52 31 \tr2 = 0x31525446\n 2057212:    41 f0 80 0a       \tr1 = 0xa80  #\n 2057216:    84 20             \t\t [sp] = r4\n 2057218:    43 e0 b5 09       \tr3 = 0x9b5\n 205721c:    be ea e1 87       \tcall -0x2f03e\n 2057220:    80 43             \tif (r0 != 0) goto 0x6\n 2057222:    40 22             \tr0 = 0x2\n 2057224:    52 ee f7 05       \tb[r15+0x57] = r0\n 2057228:    c0 ff 20 10 05 00 \tr0 = 0x51020\n 205722e:    c0 ef 10 00       \t[r0+0x0] &= 0xFFFFFFEF\n 2057232:    30 e1 20 00       \tr0 = r0 + -0xfe0\n"
+    }
+  ]
+}

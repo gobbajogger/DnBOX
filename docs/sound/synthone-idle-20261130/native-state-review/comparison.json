@@ -1,0 +1,1256 @@
+{
+  "created_utc": "2026-11-30T11:08:42.347094+00:00",
+  "scope": "Read-only inspection of four existing native captures; no emulator run, native build, device operation, or production edit. All ELF/RAM/PCM hashes validated against their own capture receipts.",
+  "method": {
+    "ram_base": "0x01c00000",
+    "symbols": "Each capture uses its own ELF via pi32v2 nm -S; baseline ELF hash independently verified.",
+    "layout_sources": {
+      "basic_layout_bytes": 104,
+      "deep_layout_c_sha256": "be05e86f8ce9f68c6b08d835a39026eee0cbb36afe9073c2ad7acfe49f03325d",
+      "deep_layout_bin_sha256": "e0ad5f018e86dbc8cee5dd1e2250592bad094341e8569f5e951674dad362efac",
+      "deep_layout_json_sha256": "aeee395998cb2e4f46ba5c1db4f234d8ec137ce6b0ba8407d5a231f073779281"
+    },
+    "headers": [
+      {
+        "path": "firmware/src/dsp/s1c/s1c.h",
+        "sha256": "770742f6cfa4102b6f4c6af585eee4424f66f468029bfc34d8e06d08afab8aae",
+        "baseline_cold_final_identical": true
+      },
+      {
+        "path": "firmware/src/dsp/s1c/s1u.h",
+        "sha256": "525a6d847568da758042422bb4adee939304e6284fa723082e5e10ed2d425e82",
+        "baseline_cold_final_identical": true
+      },
+      {
+        "path": "firmware/src/dsp/s1c/s1c_config.h",
+        "sha256": "e70d26783deb4ebc86c9744c182b5a845b44490ec3511dbf85a766140f72c421",
+        "baseline_cold_final_identical": true
+      },
+      {
+        "path": "firmware/src/app/s1c_part.h",
+        "sha256": "84d43f5191f00d7a800d254d325412e4e65fa958b4505045aabc6766321c3b05",
+        "baseline_cold_final_identical": true
+      },
+      {
+        "path": "firmware/src/app/original_runtime.h",
+        "sha256": "2260e9a4b260bd183b064097661db4ef3a514a25b766df213182267441233084",
+        "baseline_cold_final_identical": true
+      }
+    ],
+    "s1c_extent": "The native widen buffer pointer is original_bass+2856 in all four captures; header order places s1c at the start and widen storage immediately after it. Full 5344-byte runtime comparison also covers arp/ownership state.",
+    "rng_offset": "1976, immediately after last[8], nlast, damper and pad[2]; confirmed by unchanged target headers and basic layout nlast=1972."
+  },
+  "cold_idle_6s": {
+    "left": {
+      "case": "baseline-factory0",
+      "source_head": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+      "source_s1c_sha256": "09aa6fca33544425308a87d441e217b9d46d701c70ac97e1891bff34f78bc7ed",
+      "duration_ms": 6000,
+      "elf_sha256": "a7469a2e24cd5428290c128945655942e6b7d2e32d80b028492dbd00a22c715b",
+      "ram_sha256": "a6f76912bc92b0e5e613bd71394cbb469511b8f858d5e063857e06486f2723ac",
+      "layout_sha256": "72bbba67fafa6da9843a4d3d675229acca096e964690bdd4797938de677aaeef",
+      "pcm_sha256": "2b67bdc1c5b4a629286b2d2660022a460db5e82402fa7f1132c2d2d679f93ea6",
+      "pcm_bytes": 935936,
+      "stereo_frames": 233984,
+      "completed_audio_halves": 457,
+      "silent_frames_counter": 0,
+      "original_bass_address": "0x01c61e88",
+      "s1c_bytes": 2856,
+      "runtime_part_bytes": 5344,
+      "project_sha256": "b56668ba03bfb86d2e883fbc8af341a8aa44fe0b7bf2a010e461936b4fbeab72",
+      "input_seed_sha256": "76c56cafa2d96fb72baf756668af6e6d481584bb75b3afa7ec6477f38f307c4e",
+      "user_region_sha256": "04810f93cbbb882f33cea3a04d7d8a9af058eb771c10826ba21572fd9b33b449",
+      "tables": {
+        "rv.off": {
+          "field_offset": 2356,
+          "pointer": "0x0206f3f0",
+          "target_bytes_hex": "00007001200310054007",
+          "target_sha256": "b18e2a5c57e3fdc020b61c1b60e64d048cc70c46e7c1da9796c429244676be46",
+          "values": [
+            0,
+            368,
+            800,
+            1296,
+            1856
+          ]
+        },
+        "wid.len": {
+          "field_offset": 2512,
+          "pointer": "0x0206f3fa",
+          "target_bytes_hex": "1f0049008300",
+          "target_sha256": "3d542b8b5d0786fe1593a2470acc8eec0ea1c83501e28c66744f02c94c7e3f5f",
+          "values": [
+            31,
+            73,
+            131
+          ]
+        }
+      },
+      "clocks": {
+        "lfo_1": {
+          "offset": 792,
+          "words_hex": [
+            "3f3cfc1a",
+            "bf7f265b",
+            "3a91385d",
+            "3eaaf152"
+          ],
+          "values": [
+            0.7382217645645142,
+            -0.9966790080070496,
+            0.0011079419637098908,
+            0.33387237787246704
+          ]
+        },
+        "lfo_2": {
+          "offset": 808,
+          "words_hex": [
+            "3f0d7f96",
+            "bea413df",
+            "3e944421",
+            "3edfe434"
+          ],
+          "values": [
+            0.5527280569076538,
+            -0.3204641044139862,
+            0.2895822823047638,
+            0.43728792667388916
+          ]
+        },
+        "pan_phase": {
+          "offset": 2148,
+          "words_hex": [
+            "3d9540aa"
+          ],
+          "values": [
+            0.07287724316120148
+          ]
+        },
+        "phaser_phase": {
+          "offset": 2040,
+          "words_hex": [
+            "3e61a4ec"
+          ],
+          "values": [
+            0.22035568952560425
+          ]
+        },
+        "crush": {
+          "offset": 2024,
+          "words_hex": [
+            "3e420ca0",
+            "3f800000",
+            "00000000",
+            "3f800000"
+          ],
+          "values": [
+            0.18950128555297852,
+            1.0,
+            0.0,
+            1.0
+          ]
+        },
+        "reverb_phase": {
+          "offset": 2440,
+          "words_hex": [
+            "00000000",
+            "00000000",
+            "00000000",
+            "00000000"
+          ],
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "reverb_cursors": {
+          "offset": 2376,
+          "words_hex": [
+            "00000150",
+            "00000160",
+            "000001b0",
+            "00000200"
+          ],
+          "values": [
+            336,
+            352,
+            432,
+            512
+          ]
+        },
+        "widen_cursors": {
+          "offset": 2516,
+          "words_hex": [
+            "0000001b",
+            "00000013",
+            "00000012"
+          ],
+          "values": [
+            27,
+            19,
+            18
+          ]
+        },
+        "delay_cursors": {
+          "offset": 2544,
+          "words_hex": [
+            "000000f0"
+          ],
+          "values": [
+            240
+          ]
+        },
+        "delay_controls": {
+          "offset": 2824,
+          "words_hex": [
+            "00000000",
+            "00000020",
+            "00000000"
+          ],
+          "values": [
+            0,
+            32,
+            0
+          ]
+        },
+        "rng": {
+          "offset": 1976,
+          "word_hex": "01234567"
+        }
+      },
+      "buffer_sha256": {
+        "widen": "0c16480ceba4b7fdb7e71217ac5c938a5b4c258e2872d9bd56fbb42b93471cc1",
+        "arena": "39984c2c7bdd30d6363cce158d33f65621c7af9e3c1fef8e47ebc6d0b9b78ede",
+        "delay_spare": "c41c8b20857c1383b60468d0ee3ccbeb13683d55300138e39e69b187fb4471e0"
+      },
+      "buffer_bytes": {
+        "widen": 470,
+        "arena": 4252,
+        "delay_spare": 2152
+      },
+      "global_sha256": {
+        "seq": "16a8f94c5a51fdf3bc3db5082867cfba9fe04e93917cb75ae2bab852f7edc070",
+        "prob_rng": "2809729fc85760ecb5b99c98d2e47e9dd45323bcf95e1a893c19acdd7cffab5e",
+        "s1c_arp_quiet_frames": "b84fa01171aa65c3377d20aa28038467e3ec9227960a0c3d8b3317dc0a84543a",
+        "s1_hot_delta": "188341f761cfc8acaf50bca5692886e81fdfe3c52a38342e61e32ffee362d4f5"
+      },
+      "field_sha256": {
+        "lfo": "61ed2dc34b79c55c1bf1f981c42288852f9dd63775482d1c5491a9023def3b41",
+        "crush": "6fcc56c5d243fbdc4a09ab4a8082041bfa399a7d854e0510e267ae4447a7a17c",
+        "ph": "e504f1e330d43fc737fd078388e74f70393f27406dc320cf1d80c1189fe32e4e",
+        "pan_ph": "2c5b02578b40dbdc5598ff7e389176315f9a993cbf6d38efc5846ba3926aa86d",
+        "rv.ph": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+        "rv.w": "e82b7e2df75cf21fb5f93931cc12f9c08237cee8c4968e1b814216ae9fff0c2b",
+        "rv.bn": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "wid.w": "9543ab2ecce62a56a10cfd76f3911c16e58e91e64e28d67dce787629e2d493be",
+        "dl": "95f21fb46f32403849aa1ec58f544e2431340f3c8890e2d56b2435ae3a0a6629",
+        "dk": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "ddec": "8d71b3faab8201459ad37ef499beb336ba88bdcfa0f51ee6f0a46ec3192d750a",
+        "dmono": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "rk": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "current_parameters": "1e995e7a84e3e9f81ff02fc5f165849eaaab853c8de91055072bc2c8817f9119",
+        "target_parameters": "f890d8cc36cf3dbc6914b567d9aed887c9985e2af726fee09b639db3c5b18d32",
+        "voices": "b698ba5765958c59e92e2cea1c476758d23c1486af1e8f811ee4914b4daf5826",
+        "rng": "5c2774293033246133d86325f99849ea99c8564b7d36d448db9c5e8170ea9a91",
+        "arp_and_ownership": "471259af4d596023742b5c97b1359cfbc2ca1efa32e5a55acd0e1b074d6356f4"
+      }
+    },
+    "right": {
+      "case": "reviewed-elite-factory0",
+      "source_head": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+      "source_s1c_sha256": "b06734013033430a510a6a39a35a669fc95d24da94c67d46bd5e7fd39cdc3b5e",
+      "duration_ms": 6000,
+      "elf_sha256": "84afa8ffa8047be7b13248b43a37df561282278b228604f2e6a72de46875d216",
+      "ram_sha256": "e2c2791805ae649b06e58b8ced2472a8107a1057671699330a9489985bcc45f7",
+      "layout_sha256": "72bbba67fafa6da9843a4d3d675229acca096e964690bdd4797938de677aaeef",
+      "pcm_sha256": "2b67bdc1c5b4a629286b2d2660022a460db5e82402fa7f1132c2d2d679f93ea6",
+      "pcm_bytes": 935936,
+      "stereo_frames": 233984,
+      "completed_audio_halves": 457,
+      "silent_frames_counter": 233728,
+      "original_bass_address": "0x01c61e88",
+      "s1c_bytes": 2856,
+      "runtime_part_bytes": 5344,
+      "project_sha256": "b56668ba03bfb86d2e883fbc8af341a8aa44fe0b7bf2a010e461936b4fbeab72",
+      "input_seed_sha256": "592e26a1412380224ea2ac2ba05f6bda8d6ddbc39f0e89ab3c9a9349a94cff06",
+      "user_region_sha256": "04810f93cbbb882f33cea3a04d7d8a9af058eb771c10826ba21572fd9b33b449",
+      "tables": {
+        "rv.off": {
+          "field_offset": 2356,
+          "pointer": "0x0206f3b8",
+          "target_bytes_hex": "00007001200310054007",
+          "target_sha256": "b18e2a5c57e3fdc020b61c1b60e64d048cc70c46e7c1da9796c429244676be46",
+          "values": [
+            0,
+            368,
+            800,
+            1296,
+            1856
+          ]
+        },
+        "wid.len": {
+          "field_offset": 2512,
+          "pointer": "0x0206f3c2",
+          "target_bytes_hex": "1f0049008300",
+          "target_sha256": "3d542b8b5d0786fe1593a2470acc8eec0ea1c83501e28c66744f02c94c7e3f5f",
+          "values": [
+            31,
+            73,
+            131
+          ]
+        }
+      },
+      "clocks": {
+        "lfo_1": {
+          "offset": 792,
+          "words_hex": [
+            "3f3cfc1a",
+            "bf7f265b",
+            "3a91385d",
+            "3eaaf152"
+          ],
+          "values": [
+            0.7382217645645142,
+            -0.9966790080070496,
+            0.0011079419637098908,
+            0.33387237787246704
+          ]
+        },
+        "lfo_2": {
+          "offset": 808,
+          "words_hex": [
+            "3f0d7f96",
+            "bea413df",
+            "3e944421",
+            "3edfe434"
+          ],
+          "values": [
+            0.5527280569076538,
+            -0.3204641044139862,
+            0.2895822823047638,
+            0.43728792667388916
+          ]
+        },
+        "pan_phase": {
+          "offset": 2148,
+          "words_hex": [
+            "3d9540aa"
+          ],
+          "values": [
+            0.07287724316120148
+          ]
+        },
+        "phaser_phase": {
+          "offset": 2040,
+          "words_hex": [
+            "3e61a4ec"
+          ],
+          "values": [
+            0.22035568952560425
+          ]
+        },
+        "crush": {
+          "offset": 2024,
+          "words_hex": [
+            "3e420ca0",
+            "3f800000",
+            "00000000",
+            "3f800000"
+          ],
+          "values": [
+            0.18950128555297852,
+            1.0,
+            0.0,
+            1.0
+          ]
+        },
+        "reverb_phase": {
+          "offset": 2440,
+          "words_hex": [
+            "00000000",
+            "00000000",
+            "00000000",
+            "00000000"
+          ],
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "reverb_cursors": {
+          "offset": 2376,
+          "words_hex": [
+            "00000150",
+            "00000160",
+            "000001b0",
+            "00000200"
+          ],
+          "values": [
+            336,
+            352,
+            432,
+            512
+          ]
+        },
+        "widen_cursors": {
+          "offset": 2516,
+          "words_hex": [
+            "0000001b",
+            "00000013",
+            "00000012"
+          ],
+          "values": [
+            27,
+            19,
+            18
+          ]
+        },
+        "delay_cursors": {
+          "offset": 2544,
+          "words_hex": [
+            "000000f0"
+          ],
+          "values": [
+            240
+          ]
+        },
+        "delay_controls": {
+          "offset": 2824,
+          "words_hex": [
+            "00000000",
+            "00000020",
+            "00000000"
+          ],
+          "values": [
+            0,
+            32,
+            0
+          ]
+        },
+        "rng": {
+          "offset": 1976,
+          "word_hex": "01234567"
+        }
+      },
+      "buffer_sha256": {
+        "widen": "0c16480ceba4b7fdb7e71217ac5c938a5b4c258e2872d9bd56fbb42b93471cc1",
+        "arena": "39984c2c7bdd30d6363cce158d33f65621c7af9e3c1fef8e47ebc6d0b9b78ede",
+        "delay_spare": "c41c8b20857c1383b60468d0ee3ccbeb13683d55300138e39e69b187fb4471e0"
+      },
+      "buffer_bytes": {
+        "widen": 470,
+        "arena": 4252,
+        "delay_spare": 2152
+      },
+      "global_sha256": {
+        "seq": "16a8f94c5a51fdf3bc3db5082867cfba9fe04e93917cb75ae2bab852f7edc070",
+        "prob_rng": "2809729fc85760ecb5b99c98d2e47e9dd45323bcf95e1a893c19acdd7cffab5e",
+        "s1c_arp_quiet_frames": "b84fa01171aa65c3377d20aa28038467e3ec9227960a0c3d8b3317dc0a84543a",
+        "s1_hot_delta": "188341f761cfc8acaf50bca5692886e81fdfe3c52a38342e61e32ffee362d4f5"
+      },
+      "field_sha256": {
+        "lfo": "61ed2dc34b79c55c1bf1f981c42288852f9dd63775482d1c5491a9023def3b41",
+        "crush": "6fcc56c5d243fbdc4a09ab4a8082041bfa399a7d854e0510e267ae4447a7a17c",
+        "ph": "e504f1e330d43fc737fd078388e74f70393f27406dc320cf1d80c1189fe32e4e",
+        "pan_ph": "2c5b02578b40dbdc5598ff7e389176315f9a993cbf6d38efc5846ba3926aa86d",
+        "rv.ph": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+        "rv.w": "e82b7e2df75cf21fb5f93931cc12f9c08237cee8c4968e1b814216ae9fff0c2b",
+        "rv.bn": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "wid.w": "9543ab2ecce62a56a10cfd76f3911c16e58e91e64e28d67dce787629e2d493be",
+        "dl": "95f21fb46f32403849aa1ec58f544e2431340f3c8890e2d56b2435ae3a0a6629",
+        "dk": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "ddec": "8d71b3faab8201459ad37ef499beb336ba88bdcfa0f51ee6f0a46ec3192d750a",
+        "dmono": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "rk": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "current_parameters": "1e995e7a84e3e9f81ff02fc5f165849eaaab853c8de91055072bc2c8817f9119",
+        "target_parameters": "f890d8cc36cf3dbc6914b567d9aed887c9985e2af726fee09b639db3c5b18d32",
+        "voices": "b698ba5765958c59e92e2cea1c476758d23c1486af1e8f811ee4914b4daf5826",
+        "rng": "5c2774293033246133d86325f99849ea99c8564b7d36d448db9c5e8170ea9a91",
+        "arp_and_ownership": "471259af4d596023742b5c97b1359cfbc2ca1efa32e5a55acd0e1b074d6356f4"
+      }
+    },
+    "core_raw_sha256": [
+      "674fa889b738c2534ba19569d2af54822854870fc3b8ff9a36cd35a03ce42172",
+      "d173f1811d948658fd128a0d06703a702ce11c16965fb020d4ed144463c64797"
+    ],
+    "runtime_raw_sha256": [
+      "30bb3a8492d5511c506036178191cbf5acbb0178acafde34b1e57905896b1897",
+      "d2e80a60a654bb6c19c0b7a70ecf05df0de58ce7cd1156565bd4ded3fd66d9f4"
+    ],
+    "differences": [
+      {
+        "offset": 2356,
+        "field": "rv.off",
+        "kind": "constant_table_pointer_relocation",
+        "left": "0x0206f3f0",
+        "right": "0x0206f3b8"
+      },
+      {
+        "offset": 2512,
+        "field": "wid.len",
+        "kind": "constant_table_pointer_relocation",
+        "left": "0x0206f3fa",
+        "right": "0x0206f3c2"
+      }
+    ],
+    "differing_words": 2,
+    "normalized_core_sha256": "84340727f007119f050b8c140fc6dabd5121bcccc2fe59808d90485927df5143",
+    "normalized_runtime_sha256": "b57e6d3cedfb78b6921e25e518164d94ee26c88f536762b84f6614cb64afec7b",
+    "normalization": "Only the explicitly listed differing words are zeroed for comparison; all remaining runtime bytes must match. Constant-pointer targets are independently compared through each ELF. Cleanup differences must lie in the native tail-region layout, be strict subnormal on the reviewed side, and have zero magnitude on the final side.",
+    "runtime_equal_after_listed_changes": true,
+    "buffer_bytes_equal": true,
+    "global_bytes_equal": true,
+    "field_equal": {
+      "lfo": true,
+      "crush": true,
+      "ph": true,
+      "pan_ph": true,
+      "rv.ph": true,
+      "rv.w": true,
+      "rv.bn": true,
+      "wid.w": true,
+      "dl": true,
+      "dk": true,
+      "ddec": true,
+      "dmono": true,
+      "rk": true,
+      "current_parameters": true,
+      "target_parameters": true,
+      "voices": true,
+      "rng": true,
+      "arp_and_ownership": true
+    },
+    "pcm_byte_identical": true,
+    "dma_edges": 457,
+    "dma_scheduled_delta_ticks_left_minus_right_unique": [
+      10174
+    ],
+    "dma_hz": 2880000000,
+    "dma_scheduled_delta_us_unique": [
+      3.532638888888889
+    ]
+  },
+  "reviewed_vs_final_after_note_33s": {
+    "left": {
+      "case": "reviewed-elite-factory0-after-note",
+      "source_head": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+      "source_s1c_sha256": "b06734013033430a510a6a39a35a669fc95d24da94c67d46bd5e7fd39cdc3b5e",
+      "duration_ms": 33000,
+      "elf_sha256": "84afa8ffa8047be7b13248b43a37df561282278b228604f2e6a72de46875d216",
+      "ram_sha256": "e9828afa462c3313df10bc4953568cf5431eae333b81760b1c004804b88e8f7e",
+      "layout_sha256": "72bbba67fafa6da9843a4d3d675229acca096e964690bdd4797938de677aaeef",
+      "pcm_sha256": "cd3d85db3ec40e6a29657cc02a63a59f225b4d6ce813fe3fb256158672012ae8",
+      "pcm_bytes": 5701632,
+      "stereo_frames": 1425408,
+      "completed_audio_halves": 2784,
+      "silent_frames_counter": 57600,
+      "original_bass_address": "0x01c61e88",
+      "s1c_bytes": 2856,
+      "runtime_part_bytes": 5344,
+      "project_sha256": "b56668ba03bfb86d2e883fbc8af341a8aa44fe0b7bf2a010e461936b4fbeab72",
+      "input_seed_sha256": "592e26a1412380224ea2ac2ba05f6bda8d6ddbc39f0e89ab3c9a9349a94cff06",
+      "user_region_sha256": "04810f93cbbb882f33cea3a04d7d8a9af058eb771c10826ba21572fd9b33b449",
+      "tables": {
+        "rv.off": {
+          "field_offset": 2356,
+          "pointer": "0x0206f3b8",
+          "target_bytes_hex": "00007001200310054007",
+          "target_sha256": "b18e2a5c57e3fdc020b61c1b60e64d048cc70c46e7c1da9796c429244676be46",
+          "values": [
+            0,
+            368,
+            800,
+            1296,
+            1856
+          ]
+        },
+        "wid.len": {
+          "field_offset": 2512,
+          "pointer": "0x0206f3c2",
+          "target_bytes_hex": "1f0049008300",
+          "target_sha256": "3d542b8b5d0786fe1593a2470acc8eec0ea1c83501e28c66744f02c94c7e3f5f",
+          "values": [
+            31,
+            73,
+            131
+          ]
+        }
+      },
+      "clocks": {
+        "lfo_1": {
+          "offset": 792,
+          "words_hex": [
+            "3eff1503",
+            "3c932338",
+            "3eade15a",
+            "3f2c20ba"
+          ],
+          "values": [
+            0.4982071816921234,
+            0.017961129546165466,
+            0.33960992097854614,
+            0.6723743677139282
+          ]
+        },
+        "lfo_2": {
+          "offset": 808,
+          "words_hex": [
+            "3ec244ba",
+            "3f30d461",
+            "3f3872f8",
+            "3f5e4303"
+          ],
+          "values": [
+            0.3794305920600891,
+            0.6907406449317932,
+            0.7205042839050293,
+            0.8682100176811218
+          ]
+        },
+        "pan_phase": {
+          "offset": 2148,
+          "words_hex": [
+            "3f2ffd2c"
+          ],
+          "values": [
+            0.6874568462371826
+          ]
+        },
+        "phaser_phase": {
+          "offset": 2040,
+          "words_hex": [
+            "4035e442"
+          ],
+          "values": [
+            2.8420567512512207
+          ]
+        },
+        "crush": {
+          "offset": 2024,
+          "words_hex": [
+            "3e420ca0",
+            "3f800000",
+            "00000000",
+            "3f800000"
+          ],
+          "values": [
+            0.18950128555297852,
+            1.0,
+            0.0,
+            1.0
+          ]
+        },
+        "reverb_phase": {
+          "offset": 2440,
+          "words_hex": [
+            "00000000",
+            "00000000",
+            "00000000",
+            "00000000"
+          ],
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "reverb_cursors": {
+          "offset": 2376,
+          "words_hex": [
+            "00000100",
+            "00000150",
+            "000001c0",
+            "00000180"
+          ],
+          "values": [
+            256,
+            336,
+            448,
+            384
+          ]
+        },
+        "widen_cursors": {
+          "offset": 2516,
+          "words_hex": [
+            "0000001c",
+            "0000000a",
+            "00000080"
+          ],
+          "values": [
+            28,
+            10,
+            128
+          ]
+        },
+        "delay_cursors": {
+          "offset": 2544,
+          "words_hex": [
+            "00000020"
+          ],
+          "values": [
+            32
+          ]
+        },
+        "delay_controls": {
+          "offset": 2824,
+          "words_hex": [
+            "00000000",
+            "00000020",
+            "00000000"
+          ],
+          "values": [
+            0,
+            32,
+            0
+          ]
+        },
+        "rng": {
+          "offset": 1976,
+          "word_hex": "01234567"
+        }
+      },
+      "buffer_sha256": {
+        "widen": "0c16480ceba4b7fdb7e71217ac5c938a5b4c258e2872d9bd56fbb42b93471cc1",
+        "arena": "0c9b51c74ec8e3f12f72f8456887087b4cc2caa81d235c824291b99c35fde6de",
+        "delay_spare": "c41c8b20857c1383b60468d0ee3ccbeb13683d55300138e39e69b187fb4471e0"
+      },
+      "buffer_bytes": {
+        "widen": 470,
+        "arena": 4252,
+        "delay_spare": 2152
+      },
+      "global_sha256": {
+        "seq": "53bc191d5e9af5f7e81ebe0e1d27004aeae5051a611b5e0da9741005ff88f2fb",
+        "prob_rng": "2809729fc85760ecb5b99c98d2e47e9dd45323bcf95e1a893c19acdd7cffab5e",
+        "s1c_arp_quiet_frames": "31f9a2d7010d65fbc7b387b468706ba334561992d9a8d53919528db5e55d29b3",
+        "s1_hot_delta": "188341f761cfc8acaf50bca5692886e81fdfe3c52a38342e61e32ffee362d4f5"
+      },
+      "field_sha256": {
+        "lfo": "d6220cae65c7aa5b8e94028930f9ae109344cbc8737791922c772df6298967be",
+        "crush": "6fcc56c5d243fbdc4a09ab4a8082041bfa399a7d854e0510e267ae4447a7a17c",
+        "ph": "77814c8f164c5695ba2f4156369f153ac04e3e1afb88d2762e5a208dbf70572f",
+        "pan_ph": "b159b77780f9193fd0acbff171b93fd4774c4a2eb6d97de595f7e0b96ceed9e3",
+        "rv.ph": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+        "rv.w": "8e8242c466419fc760121dc9a09e3a4474b7361c6b28aa708c091ededc23977b",
+        "rv.bn": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "wid.w": "6499b2266f400e34be635a36a343c84ea9a0745db7431690050454424abc136f",
+        "dl": "2f5c84d2b1e1752fcc459fe8ba589739599648f4899a976edf2f62d2a2f42a9a",
+        "dk": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "ddec": "8d71b3faab8201459ad37ef499beb336ba88bdcfa0f51ee6f0a46ec3192d750a",
+        "dmono": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "rk": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "current_parameters": "1e995e7a84e3e9f81ff02fc5f165849eaaab853c8de91055072bc2c8817f9119",
+        "target_parameters": "f890d8cc36cf3dbc6914b567d9aed887c9985e2af726fee09b639db3c5b18d32",
+        "voices": "58b729622d6382374c7792d6aa5098dafaeb9607c7948842ea24727dbcc1eebf",
+        "rng": "5c2774293033246133d86325f99849ea99c8564b7d36d448db9c5e8170ea9a91",
+        "arp_and_ownership": "ba99b83a325918ed80669820afbf4b4d3c3c39602bab2ccd9790ec0b20026560"
+      }
+    },
+    "right": {
+      "case": "final-0b906ca-elite-factory0-after-note",
+      "source_head": "0b906ca25fa07c0e96c54f43e82fc23945719f52",
+      "source_s1c_sha256": "47829f6291290fe999226ee2c0b969bd8259f2a9f5b11544b8f308ddfb6086f6",
+      "duration_ms": 33000,
+      "elf_sha256": "3f92166533a32304cc2f03752337e6e4f77918b4cccf048c48e0a1a03bdac633",
+      "ram_sha256": "76985bd9c0e76ebeebeb951cc4c14c07a97f35edcc20a4c06d1c26962bdeba09",
+      "layout_sha256": "72bbba67fafa6da9843a4d3d675229acca096e964690bdd4797938de677aaeef",
+      "pcm_sha256": "cd3d85db3ec40e6a29657cc02a63a59f225b4d6ce813fe3fb256158672012ae8",
+      "pcm_bytes": 5701632,
+      "stereo_frames": 1425408,
+      "completed_audio_halves": 2784,
+      "silent_frames_counter": 518524,
+      "original_bass_address": "0x01c61e88",
+      "s1c_bytes": 2856,
+      "runtime_part_bytes": 5344,
+      "project_sha256": "b56668ba03bfb86d2e883fbc8af341a8aa44fe0b7bf2a010e461936b4fbeab72",
+      "input_seed_sha256": "60c0405c5f705ad7c37983fd56eaa9e8abad605a226953a305b742e86ff1ad8c",
+      "user_region_sha256": "04810f93cbbb882f33cea3a04d7d8a9af058eb771c10826ba21572fd9b33b449",
+      "tables": {
+        "rv.off": {
+          "field_offset": 2356,
+          "pointer": "0x0206f3b8",
+          "target_bytes_hex": "00007001200310054007",
+          "target_sha256": "b18e2a5c57e3fdc020b61c1b60e64d048cc70c46e7c1da9796c429244676be46",
+          "values": [
+            0,
+            368,
+            800,
+            1296,
+            1856
+          ]
+        },
+        "wid.len": {
+          "field_offset": 2512,
+          "pointer": "0x0206f3c2",
+          "target_bytes_hex": "1f0049008300",
+          "target_sha256": "3d542b8b5d0786fe1593a2470acc8eec0ea1c83501e28c66744f02c94c7e3f5f",
+          "values": [
+            31,
+            73,
+            131
+          ]
+        }
+      },
+      "clocks": {
+        "lfo_1": {
+          "offset": 792,
+          "words_hex": [
+            "3eff1503",
+            "3c932338",
+            "3eade15a",
+            "3f2c20ba"
+          ],
+          "values": [
+            0.4982071816921234,
+            0.017961129546165466,
+            0.33960992097854614,
+            0.6723743677139282
+          ]
+        },
+        "lfo_2": {
+          "offset": 808,
+          "words_hex": [
+            "3ec244ba",
+            "3f30d461",
+            "3f3872f8",
+            "3f5e4303"
+          ],
+          "values": [
+            0.3794305920600891,
+            0.6907406449317932,
+            0.7205042839050293,
+            0.8682100176811218
+          ]
+        },
+        "pan_phase": {
+          "offset": 2148,
+          "words_hex": [
+            "3f2ffd2c"
+          ],
+          "values": [
+            0.6874568462371826
+          ]
+        },
+        "phaser_phase": {
+          "offset": 2040,
+          "words_hex": [
+            "4035e442"
+          ],
+          "values": [
+            2.8420567512512207
+          ]
+        },
+        "crush": {
+          "offset": 2024,
+          "words_hex": [
+            "3e420ca0",
+            "3f800000",
+            "00000000",
+            "3f800000"
+          ],
+          "values": [
+            0.18950128555297852,
+            1.0,
+            0.0,
+            1.0
+          ]
+        },
+        "reverb_phase": {
+          "offset": 2440,
+          "words_hex": [
+            "00000000",
+            "00000000",
+            "00000000",
+            "00000000"
+          ],
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "reverb_cursors": {
+          "offset": 2376,
+          "words_hex": [
+            "00000100",
+            "00000150",
+            "000001c0",
+            "00000180"
+          ],
+          "values": [
+            256,
+            336,
+            448,
+            384
+          ]
+        },
+        "widen_cursors": {
+          "offset": 2516,
+          "words_hex": [
+            "0000001c",
+            "0000000a",
+            "00000080"
+          ],
+          "values": [
+            28,
+            10,
+            128
+          ]
+        },
+        "delay_cursors": {
+          "offset": 2544,
+          "words_hex": [
+            "00000020"
+          ],
+          "values": [
+            32
+          ]
+        },
+        "delay_controls": {
+          "offset": 2824,
+          "words_hex": [
+            "00000000",
+            "00000020",
+            "00000000"
+          ],
+          "values": [
+            0,
+            32,
+            0
+          ]
+        },
+        "rng": {
+          "offset": 1976,
+          "word_hex": "01234567"
+        }
+      },
+      "buffer_sha256": {
+        "widen": "0c16480ceba4b7fdb7e71217ac5c938a5b4c258e2872d9bd56fbb42b93471cc1",
+        "arena": "0c9b51c74ec8e3f12f72f8456887087b4cc2caa81d235c824291b99c35fde6de",
+        "delay_spare": "c41c8b20857c1383b60468d0ee3ccbeb13683d55300138e39e69b187fb4471e0"
+      },
+      "buffer_bytes": {
+        "widen": 470,
+        "arena": 4252,
+        "delay_spare": 2152
+      },
+      "global_sha256": {
+        "seq": "53bc191d5e9af5f7e81ebe0e1d27004aeae5051a611b5e0da9741005ff88f2fb",
+        "prob_rng": "2809729fc85760ecb5b99c98d2e47e9dd45323bcf95e1a893c19acdd7cffab5e",
+        "s1c_arp_quiet_frames": "31f9a2d7010d65fbc7b387b468706ba334561992d9a8d53919528db5e55d29b3",
+        "s1_hot_delta": "188341f761cfc8acaf50bca5692886e81fdfe3c52a38342e61e32ffee362d4f5"
+      },
+      "field_sha256": {
+        "lfo": "d6220cae65c7aa5b8e94028930f9ae109344cbc8737791922c772df6298967be",
+        "crush": "6fcc56c5d243fbdc4a09ab4a8082041bfa399a7d854e0510e267ae4447a7a17c",
+        "ph": "1dbe39400eaf71bbfdbce75ac796135149cc8ca502f625d9a9373c17d19ac61d",
+        "pan_ph": "b159b77780f9193fd0acbff171b93fd4774c4a2eb6d97de595f7e0b96ceed9e3",
+        "rv.ph": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+        "rv.w": "8e8242c466419fc760121dc9a09e3a4474b7361c6b28aa708c091ededc23977b",
+        "rv.bn": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "wid.w": "6499b2266f400e34be635a36a343c84ea9a0745db7431690050454424abc136f",
+        "dl": "2f5c84d2b1e1752fcc459fe8ba589739599648f4899a976edf2f62d2a2f42a9a",
+        "dk": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "ddec": "8d71b3faab8201459ad37ef499beb336ba88bdcfa0f51ee6f0a46ec3192d750a",
+        "dmono": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "rk": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "current_parameters": "1e995e7a84e3e9f81ff02fc5f165849eaaab853c8de91055072bc2c8817f9119",
+        "target_parameters": "f890d8cc36cf3dbc6914b567d9aed887c9985e2af726fee09b639db3c5b18d32",
+        "voices": "58b729622d6382374c7792d6aa5098dafaeb9607c7948842ea24727dbcc1eebf",
+        "rng": "5c2774293033246133d86325f99849ea99c8564b7d36d448db9c5e8170ea9a91",
+        "arp_and_ownership": "ba99b83a325918ed80669820afbf4b4d3c3c39602bab2ccd9790ec0b20026560"
+      }
+    },
+    "core_raw_sha256": [
+      "cc8d29a77733c82175eecd31bc07385d8780e75b70da442c6e01c486b0ed9284",
+      "4797e492af13191acea5afd40596ee337656dcf75397c5843a8872abe2571654"
+    ],
+    "runtime_raw_sha256": [
+      "570e9c4406bad5869009aaf8d9eaddddbaafa7e629da44dec055c67322ad2880",
+      "e498d6877bbc54f83d0f69ea0091019c5c5b50aa36fe433efd7a366eaff33482"
+    ],
+    "differences": [
+      {
+        "offset": 2048,
+        "field": "ph_rec_0_0_history",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "80000013",
+        "right_bits": "80000000",
+        "left_value": -2.6624670822171524e-44,
+        "right_value": -0.0
+      },
+      {
+        "offset": 2052,
+        "field": "ph_rec_0_0_history",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "80000013",
+        "right_bits": "80000000",
+        "left_value": -2.6624670822171524e-44,
+        "right_value": -0.0
+      },
+      {
+        "offset": 2060,
+        "field": "ph_rec_0_1_history",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "80000007",
+        "right_bits": "00000000",
+        "left_value": -9.80908925027372e-45,
+        "right_value": 0.0
+      },
+      {
+        "offset": 2064,
+        "field": "ph_rec_0_1_history",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "80000007",
+        "right_bits": "00000000",
+        "left_value": -9.80908925027372e-45,
+        "right_value": 0.0
+      },
+      {
+        "offset": 2072,
+        "field": "ph_rec_0_2_history",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "80000003",
+        "right_bits": "00000000",
+        "left_value": -4.203895392974451e-45,
+        "right_value": 0.0
+      },
+      {
+        "offset": 2076,
+        "field": "ph_rec_0_2_history",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "80000003",
+        "right_bits": "00000000",
+        "left_value": -4.203895392974451e-45,
+        "right_value": 0.0
+      },
+      {
+        "offset": 2096,
+        "field": "ph_rec_1_0_history",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "00000003",
+        "right_bits": "80000000",
+        "left_value": 4.203895392974451e-45,
+        "right_value": -0.0
+      },
+      {
+        "offset": 2100,
+        "field": "ph_rec_1_0_history",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "00000003",
+        "right_bits": "80000000",
+        "left_value": 4.203895392974451e-45,
+        "right_value": -0.0
+      },
+      {
+        "offset": 2108,
+        "field": "ph_rec_1_1_history",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "80000005",
+        "right_bits": "00000000",
+        "left_value": -7.006492321624085e-45,
+        "right_value": 0.0
+      },
+      {
+        "offset": 2112,
+        "field": "ph_rec_1_1_history",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "80000005",
+        "right_bits": "00000000",
+        "left_value": -7.006492321624085e-45,
+        "right_value": 0.0
+      },
+      {
+        "offset": 2120,
+        "field": "ph_rec_1_2_history",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "80000004",
+        "right_bits": "00000000",
+        "left_value": -5.605193857299268e-45,
+        "right_value": 0.0
+      },
+      {
+        "offset": 2124,
+        "field": "ph_rec_1_2_history",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "80000004",
+        "right_bits": "00000000",
+        "left_value": -5.605193857299268e-45,
+        "right_value": 0.0
+      },
+      {
+        "offset": 2192,
+        "field": "hp_y",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "00000087",
+        "right_bits": "00000000",
+        "left_value": 1.891752926838503e-43,
+        "right_value": 0.0
+      },
+      {
+        "offset": 2196,
+        "field": "hp_y",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "00000087",
+        "right_bits": "00000000",
+        "left_value": 1.891752926838503e-43,
+        "right_value": 0.0
+      },
+      {
+        "offset": 2200,
+        "field": "hp_y",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "0000000a",
+        "right_bits": "00000000",
+        "left_value": 1.401298464324817e-44,
+        "right_value": 0.0
+      },
+      {
+        "offset": 2204,
+        "field": "hp_y",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "0000000a",
+        "right_bits": "00000000",
+        "left_value": 1.401298464324817e-44,
+        "right_value": 0.0
+      },
+      {
+        "offset": 2208,
+        "field": "cmp_0_0",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "00000ceb",
+        "right_bits": "00000000",
+        "left_value": 4.63409402152217e-42,
+        "right_value": 0.0
+      },
+      {
+        "offset": 2224,
+        "field": "cmp_0_1",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "00000ceb",
+        "right_bits": "00000000",
+        "left_value": 4.63409402152217e-42,
+        "right_value": 0.0
+      },
+      {
+        "offset": 2228,
+        "field": "cmp_0_1",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "8000000b",
+        "right_bits": "00000000",
+        "left_value": -1.5414283107572988e-44,
+        "right_value": 0.0
+      },
+      {
+        "offset": 2240,
+        "field": "cmp_1_0",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "00001360",
+        "right_bits": "00000000",
+        "left_value": 6.950440383051093e-42,
+        "right_value": 0.0
+      },
+      {
+        "offset": 2256,
+        "field": "cmp_1_1",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "00001360",
+        "right_bits": "00000000",
+        "left_value": 6.950440383051093e-42,
+        "right_value": 0.0
+      },
+      {
+        "offset": 2260,
+        "field": "cmp_1_1",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "8000000b",
+        "right_bits": "00000000",
+        "left_value": -1.5414283107572988e-44,
+        "right_value": 0.0
+      },
+      {
+        "offset": 2272,
+        "field": "cmp_2_0",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "00000ceb",
+        "right_bits": "00000000",
+        "left_value": 4.63409402152217e-42,
+        "right_value": 0.0
+      },
+      {
+        "offset": 2276,
+        "field": "cmp_2_0",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "8000000b",
+        "right_bits": "00000000",
+        "left_value": -1.5414283107572988e-44,
+        "right_value": 0.0
+      },
+      {
+        "offset": 2288,
+        "field": "cmp_2_1",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "00000ceb",
+        "right_bits": "00000000",
+        "left_value": 4.63409402152217e-42,
+        "right_value": 0.0
+      },
+      {
+        "offset": 2292,
+        "field": "cmp_2_1",
+        "kind": "strict_subnormal_to_signed_zero",
+        "left_bits": "8000000b",
+        "right_bits": "00000000",
+        "left_value": -1.5414283107572988e-44,
+        "right_value": 0.0
+      }
+    ],
+    "differing_words": 26,
+    "normalized_core_sha256": "c1a2bfd675f522927cedda79e268945d80b048ee22767733984d2162c2d9fb15",
+    "normalized_runtime_sha256": "37869dcd255abdac2c8bad794b64330681bd43f77315c4098db59fd720aaf24a",
+    "normalization": "Only the explicitly listed differing words are zeroed for comparison; all remaining runtime bytes must match. Constant-pointer targets are independently compared through each ELF. Cleanup differences must lie in the native tail-region layout, be strict subnormal on the reviewed side, and have zero magnitude on the final side.",
+    "runtime_equal_after_listed_changes": true,
+    "buffer_bytes_equal": true,
+    "global_bytes_equal": true,
+    "field_equal": {
+      "lfo": true,
+      "crush": true,
+      "ph": false,
+      "pan_ph": true,
+      "rv.ph": true,
+      "rv.w": true,
+      "rv.bn": true,
+      "wid.w": true,
+      "dl": true,
+      "dk": true,
+      "ddec": true,
+      "dmono": true,
+      "rk": true,
+      "current_parameters": true,
+      "target_parameters": true,
+      "voices": true,
+      "rng": true,
+      "arp_and_ownership": true
+    },
+    "pcm_byte_identical": true,
+    "dma_edges": 2784,
+    "dma_scheduled_delta_ticks_left_minus_right_unique": [
+      -5735
+    ],
+    "dma_hz": 2880000000,
+    "dma_scheduled_delta_us_unique": [
+      -1.9913194444444444
+    ]
+  },
+  "limits": [
+    "The six-second cold snapshots do not expose exact state immediately before the USB note at two seconds.",
+    "The older original-baseline versus b067 USB PCM mismatch remains unresolved and is outside this equality claim. The 3.53 microsecond DMA schedule offset is an observed difference, not an assigned cause.",
+    "The after-note result covers the existing Elite factory-program-0 sequence at 360 MHz with note on at 2 s and off at 3 s; it does not generalize native PCM equality to all presets or workloads."
+  ]
+}

@@ -30,6 +30,13 @@
 
 static uint8_t nor[0x100000], *logical;
 static size_t logical_len;
+#if DNBOX_INSTALL_S1_906
+static uint32_t tear_at, finish_fault;
+#define SPLIT_WRITE(off,n) (((off)>=0xD2000u && (off)+(n)<=0xD6000u) || \
+                            ((off)>=0xE3000u && (off)+(n)<=0xF4000u))
+#else
+#define SPLIT_WRITE(off,n) 0
+#endif
 static uint8_t rx[1024];
 static uint32_t rx_len, rx_full, now_ms, requests, erases, bad_range, record_cleared, f0_asked;
 
@@ -72,6 +79,10 @@ static int ota_wire_send(const uint8_t *p, uint32_t n)
         f0_asked += addr == 0xF0000000u;
         memset(m + 14, 0, len);
         memcpy(m + 14, "success", 8);
+#if DNBOX_INSTALL_S1_906
+        if (addr == 0xF0000000u && finish_fault == 1) return 0; /* unplugged */
+        if (addr == 0xF0000000u && finish_fault == 2) m[14] ^= 1;
+#endif
     } else {
         if (addr + len > logical_len) { printf("read past the package %#x\n", addr); exit(1); }
         memcpy(m + 14, logical + addr, len);
@@ -99,7 +110,7 @@ static int ldr_erase(uint32_t off)
     if ((off & 0xFFFu) || off < 0x4000u ||
         (off >= T_ERASE_HI
 #if BOARD_SMK37
-         && !(off >= T_FT_LO && off < T_FT_HI) && !(off >= T_FD_LO && off < T_FD_HI)
+         && !(off >= T_FT_LO && off < T_FT_HI) && !(off >= T_FD_LO && off < T_FD_HI) && !SPLIT_WRITE(off,4096u)
 #endif
         )) bad_range++;
     if (off < 0x4000u || off >= 0xFF000u) { printf("ERASE IN A PROTECTED RANGE %#x\n", off); exit(1); }
@@ -116,9 +127,15 @@ static int ldr_prog(uint32_t off, const void *p, uint32_t n)
     if (off + n > T_APP_HI &&
         !(off >= T_XD_LO && off + n <= T_XD_HI) &&
         !(off >= T_FT_LO && off + n <= T_FT_HI) &&
-        !(off >= T_FD_LO && off + n <= T_FD_HI)) bad_range++;   /* app area, XDATA, FITTAB or FDATA */
+        !(off >= T_FD_LO && off + n <= T_FD_HI) && !SPLIT_WRITE(off,n)) bad_range++;   /* app area, XDATA, FITTAB or FDATA */
 #else
     if (off + n > T_APP_HI) bad_range++;
+#endif
+#if DNBOX_INSTALL_S1_906
+    if (tear_at && off == tear_at) {
+        for (i = 0; i < n/2u; i++) nor[off + i] &= s[i];
+        return -1;
+    }
 #endif
     for (i = 0; i < n; i++) nor[off + i] &= s[i];
     return 0;
@@ -212,6 +229,135 @@ static void protect_fill(void) {}
 static int protect_ok(void) { return 1; }
 #endif
 
+#if DNBOX_INSTALL_S1_906
+#include <assert.h>
+static uint8_t baseline[sizeof nor];
+static void sample_from_file(const char *path, unsigned address, unsigned expected)
+{
+    FILE *f = fopen(path, "rb");
+    assert(f && fread(nor + address, 1, expected, f) == expected && fgetc(f) == EOF);
+    fclose(f);
+}
+static void reset_counters(void)
+{
+    erases = bad_range = record_cleared = f0_asked = tear_at = 0;
+}
+static void sample_ok(void)
+{
+    assert(!memcmp(nor+0xC2000u, baseline+0xC2000u, 65536u));
+    assert(!memcmp(nor+0xD6000u, baseline+0xD6000u, 53248u));
+    assert(!memcmp(nor+0xB0000u, baseline+0xB0000u, 45056u));
+    assert(protect_ok() && bad_range == 0);
+}
+int main(int argc, char **argv)
+{
+    assert(argc == 5);
+    size_t olen;
+    uint8_t *old = load_logical(argv[1], &olen);
+    logical = load_logical(argv[2], &logical_len);
+    uint32_t plen, tlen;
+    uint32_t po = entry_of(logical, 104, &plen), to = entry_of(logical, 105, &tlen);
+    assert(po && to && plen == 69632 && tlen == 16384);
+    memset(nor, 255, sizeof nor);
+    memcpy(nor, old + flash_off(old), T_APP_HI);
+    protect_fill();
+    sample_from_file(argv[3],0xC2000u,60237u);
+    sample_from_file(argv[4],0xD6000u,50061u);
+    put_record_at(T_REC);
+    memcpy(baseline, nor, sizeof nor);
+    logical[to+31] ^= 1;
+    assert(ldr_session() == -19 && !erases && !memcmp(nor, baseline, sizeof nor));
+    logical[to+31] ^= 1;
+    {
+        uint8_t *save = logical;
+        const size_t sl = logical_len;
+        logical = old; logical_len = olen;
+        assert(ldr_session() == -18 && !erases && !memcmp(nor, baseline, sizeof nor));
+        logical = save; logical_len = sl;
+    }
+    for (unsigned i = 0; i < 2; i++) {
+        unsigned off = i ? 0xB0000u : 0xC2000u;
+        memcpy(nor+off, baseline+0xC2000u, 512);
+        nor[off+16] = 0; nor[off+17] = 255;
+        assert(ldr_session() == -20 && !erases && !record_cleared);
+        memcpy(nor+off, baseline+off, 512);
+    }
+    /* The application never treats non-FSMP shadow bytes as a recovery image.
+     * Exercise install with leftover non-sample metadata and preserve it exactly. */
+    for (unsigned slot = 0; slot < 2; slot++) {
+        const uint32_t shadow = 0xB0000u + slot * 4096u;
+        memcpy(nor, baseline, sizeof nor);
+        memcpy(nor + shadow, "OLD!", 4);
+        reset_counters();
+        requests = 0;
+        const int rc = ldr_session();
+        if (rc) fprintf(stderr,"unused shadow %u blocked: rc=%d after %u requests\n", slot+1,rc,requests);
+        assert(rc == 0 && record_cleared && f0_asked);
+        assert(!memcmp(nor + shadow, "OLD!", 4));
+        assert(!memcmp(nor + shadow+4, baseline + shadow+4, 4092u));
+        uint32_t fitlen;
+        const uint32_t fit = entry_of(logical, 102, &fitlen);
+        if (fit) assert(fitlen == 4096u && !memcmp(nor+0xFE000u, logical+fit, fitlen));
+        else {
+            uint8_t hdrfit[32];
+            uint32_t key;
+            assert(!ldr_chip_key(&key));
+            const uint32_t embedded_fit = 0x9BC00u;
+            memcpy(hdrfit, nor + embedded_fit, sizeof hdrfit);
+            ldr_sfc(hdrfit, sizeof hdrfit, embedded_fit - LDR_APP_LO, key);
+            assert(!memcmp(hdrfit, "FTB1", 4));
+            if (memcmp(hdrfit + 16, "FTR1", 4)) {
+                const uint32_t legacy_tables = embedded_fit + 0x580u;
+                memcpy(hdrfit, nor + legacy_tables, sizeof hdrfit);
+                ldr_sfc(hdrfit, sizeof hdrfit, legacy_tables - LDR_APP_LO, key);
+                assert(!memcmp(hdrfit, "FTR1", 4));
+            }
+        }
+        assert(!memcmp(nor+0xC2000u, baseline+0xC2000u, 65536u));
+        assert(!memcmp(nor+0xD6000u, baseline+0xD6000u, 53248u));
+        assert(protect_ok() && bad_range == 0);
+    }
+    for (unsigned slot = 0; slot < 2; slot++) {
+        const uint32_t shadow = 0xB0000u + slot * 4096u;
+        memcpy(nor, baseline, sizeof nor);
+        memcpy(nor + shadow, baseline + 0xC2000u, 32);
+        nor[shadow+17] = 255;
+        reset_counters();
+        assert(ldr_session() == -20 && !erases && !record_cleared);
+    }
+    memcpy(nor, baseline, sizeof nor);
+    memcpy(nor + 0xC2000u, "OLD!", 4);
+    reset_counters();
+    assert(ldr_session() == -20 && !erases && !record_cleared);
+    for (unsigned sector = 0; sector < 21; sector++) {
+        memcpy(nor, baseline, sizeof nor);
+        reset_counters();
+        const unsigned start = sector < 4 ? 0xD2000u + sector*4096u : 0xE3000u + (sector-4)*4096u;
+        tear_at = start + 256u;
+        assert(ldr_session() == -10 && !record_cleared && !f0_asked);
+        sample_ok();
+        tear_at = 0;
+        assert(ldr_session() == 0 && record_cleared && f0_asked);
+        assert(!memcmp(nor+0xE3000u, logical + po, plen));
+        assert(!memcmp(nor+0xD2000u, logical + to, tlen));
+        sample_ok();
+    }
+    for (unsigned fault = 1; fault <= 2; fault++) {
+        memcpy(nor, baseline, sizeof nor);
+        reset_counters();
+        finish_fault = fault;
+        assert(ldr_session() != 0 && f0_asked && !record_cleared);
+        assert(!memcmp(nor + T_REC, baseline + T_REC, 112));
+        sample_ok();
+        finish_fault = 0;
+        reset_counters();
+        assert(ldr_session() == 0 && f0_asked && record_cleared && erases == 1);
+        sample_ok();
+    }
+    puts("PASS: 21 interrupted-sector and 2 final-handshake resumes; unchanged five BREAKs, recovery shadows and protected regions; corrupt, missing and oversized inputs refused before writes");
+    return 0;
+}
+#else
 int main(int argc, char **argv)
 {
     size_t olen;
@@ -353,3 +499,5 @@ int main(int argc, char **argv)
     printf("%s\n", bad ? "LOADER TEST FAILED" : "loader test passed");
     return bad != 0;
 }
+
+#endif

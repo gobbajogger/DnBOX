@@ -1,0 +1,312 @@
+{
+  "source": {
+    "commit": "56f8aed338db2f188e57433c38526a532a471a36",
+    "tree": "c05f2a8800c6d7410e98bdafa6374a3359ea990b",
+    "clean_checkout": true,
+    "files_sha256": {
+      "firmware/src/app/ui.c": "840ba944f08d3c47ad85b9afddff0aed46b3bbd4b2568ded938d06bd7ef3f47a",
+      "firmware/src/app/ui_synthone_controls.h": "ed3620cf8d0039398e6927cddda9d4ac57e0f91def2bf8de3b7f56a6842f8404",
+      "firmware/src/app/smc_mixer.c": "7474182624d5dff0b0d96e1a3407ebb8a77bcb561c17232f75b13423285363aa"
+    }
+  },
+  "profile": {
+    "checkout": "$WORKSPACE/build-inputs/native-direct-committed",
+    "display_version": "0.0.31",
+    "git_stamp": "56f8aed3",
+    "scope": "local build and memory fit",
+    "host": "Linux x86_64",
+    "python": "3.12.14",
+    "pillow": "13.0.0",
+    "environment": {
+      "JIELI_TOOLCHAIN": "$WORKSPACE/build-inputs/jieli-linux-toolchains-20260730.1",
+      "AC79_SDK": "$WORKSPACE/build-inputs/fw-AC79_AIoT_SDK-AC79NN_SDK_V1.2.14_2026-10-13",
+      "JIELI_DOCKER": "0",
+      "X0X_S1C": "1",
+      "X0X_SYNTHONE_PATCH": "1",
+      "X0X_FITTAB_IN_APP": "1",
+      "X0X_FITTAB_RODATA": "1",
+      "X0X_DEV_PADCAL": "0",
+      "DNBOX_LOCAL_S1_906_PACK": "$WORKSPACE/build-inputs/nightly-payloads/s1-906.pack",
+      "DNBOX_LOCAL_FIVE_BREAKS": "$WORKSPACE/build-inputs/nightly-payloads"
+    },
+    "flags": {
+      "path": "nightly-direct-flags.txt",
+      "bytes": 3195,
+      "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+    },
+    "script_sha256": "9329bc6f70187522df5cba272cf223fc6fc85d7201105534db6f115715dcd41d",
+    "settings_sha256": "1f33f5a4a7ce5a691b11c0c61b308d54c2baf4bcf958ee6321209f9e7001f02f",
+    "linker_script_sha256": "d5ac7916c13d0f161a3c1d77d07ba44a4445a569e7568af3a4c68a69ca2e40c5"
+  },
+  "inputs": {
+    "toolchain_archive": {
+      "path": "jieli-linux-toolchains-20260730.1.tar.xz",
+      "bytes": 26027508,
+      "sha256": "a1545cddbc451a06bac43eb5cd96d831470c42a97c5c0b1f98879a20fc7647bd"
+    },
+    "compiler_version": "clang version 4.0.1 () ()",
+    "compiler_sha256": "c45189ee624de0430deb0db02e6dce171fb5538e7fe323e3964dc8ac6236240f",
+    "sdk_archive": {
+      "path": "fw-AC79_AIoT_SDK-AC79NN_SDK_V1.2.14_2026-10-13.zip",
+      "bytes": 309800121,
+      "sha256": "929ec0b652c1e246aa066c5ff4bc6068e1fd145501adce30187b8497b93276b6"
+    },
+    "sdk_files_sha256": {
+      "uboot.boot": "64ccc63e4df3238046fadb200f1b134311d8fe6ec6e3ccb8c8b81379231b867e",
+      "cfg_tool.bin": "276579954f076886a6a7694f65dc71c034a63a2c204b76749065c0ac7b010d1b",
+      "cfg/eq_cfg_hw.bin": "179ac9f4501d2cf8c3bdbc06fcda1e46228b7ace7e339342c767bb6568de57d8"
+    },
+    "original_input_manifest_sha256": "9c7ac9b0a71e775fb7009e2d4035fce827b2c56c4e8e692a7a8910c9c6c881bc",
+    "original_active_inputs_verified": 10,
+    "split_presets_and_breaks": [
+      {
+        "path": "nightly-payloads/s1-906.pack",
+        "bytes": 85380,
+        "sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
+      },
+      {
+        "path": "nightly-payloads/slot1.img",
+        "bytes": 60237,
+        "sha256": "77ae0a208740797b35f5a92164980e8a48b1529e5c003ff9e706481719500cf8"
+      },
+      {
+        "path": "nightly-payloads/slot2.img",
+        "bytes": 50061,
+        "sha256": "5c87d668124fff63d092acb0493c94515a9010463c148c0fc9bf522bea0ee947"
+      }
+    ]
+  },
+  "models": {
+    "elite": {
+      "exit": 0,
+      "command": [
+        "python3",
+        "-B",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/build-diagnostic.py",
+        "elite",
+        "--profile",
+        "nightly-direct-committed-elite",
+        "--flags",
+        "$WORKSPACE/build-inputs/nightly-direct-flags.txt",
+        "--settings",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/realtime-playback/direct-settings.json",
+        "--nightly-version",
+        "0.0.31"
+      ],
+      "stamp_verified_in_app": "56f8aed3",
+      "only_app_difference_from_previous_snapshot_is_stamp": true,
+      "product": "SMK-37 Elite_900",
+      "package_controller_bundled": false,
+      "app": {
+        "path": "native-direct-committed/build/nightly-direct-committed-elite/smk37-elite/x0x.bin",
+        "bytes": 552368,
+        "sha256": "bbf593df38bc896891daf404c2c4037e28673bca5075093203f3b93e0010ec80"
+      },
+      "package": {
+        "path": "native-direct-committed/build/nightly-direct-committed-elite/x0x-smk37-elite.fwsc",
+        "bytes": 857761,
+        "sha256": "13b2f213a2a6dbfa0b6d7545f6df2219a3ee7ec78cedbd447b4f00ad6703ba3d"
+      },
+      "log": {
+        "path": "native-direct-committed-elite.log",
+        "bytes": 1974,
+        "sha256": "5f845f9e8ef0005d78b61e3665689e896f4b8d27559a53ae825f546a82503d32"
+      },
+      "fit_bytes": {
+        "xip_free": 304,
+        "xip_capacity": 552672,
+        "pool_reserve": 8192,
+        "pool_margin": 688,
+        "ram_data_bss_used": 99264,
+        "ram_data_bss_capacity": 99840,
+        "app_tail_used": 1266,
+        "app_tail_capacity": 1312,
+        "app_tail_free": 46,
+        "xdata_free": 114,
+        "fittab_free": 47
+      }
+    },
+    "pro": {
+      "exit": 0,
+      "command": [
+        "python3",
+        "-B",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/build-diagnostic.py",
+        "pro",
+        "--profile",
+        "nightly-direct-committed-pro",
+        "--flags",
+        "$WORKSPACE/build-inputs/nightly-direct-flags.txt",
+        "--settings",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/realtime-playback/direct-settings.json",
+        "--nightly-version",
+        "0.0.31"
+      ],
+      "stamp_verified_in_app": "56f8aed3",
+      "only_app_difference_from_previous_snapshot_is_stamp": true,
+      "product": "SMK-37 Pro_900",
+      "package_controller_bundled": false,
+      "app": {
+        "path": "native-direct-committed/build/nightly-direct-committed-pro/smk37/x0x.bin",
+        "bytes": 552356,
+        "sha256": "0e4c3138d145de31391d1a9a3da149068f2557ca635a1f943c4a2cd7a8cf1336"
+      },
+      "package": {
+        "path": "native-direct-committed/build/nightly-direct-committed-pro/x0x-smk37.fwsc",
+        "bytes": 857761,
+        "sha256": "a059ad4df64671355b6bc6302499bf34c3deee372cdfb3c0f582b120fb6383cc"
+      },
+      "log": {
+        "path": "native-direct-committed-pro.log",
+        "bytes": 2615,
+        "sha256": "5c9e8924d61fbd3e382593a367fb89087f8eb263c7d50abf8fe9bbe759c6f993"
+      },
+      "fit_bytes": {
+        "xip_free": 316,
+        "xip_capacity": 552672,
+        "pool_reserve": 8192,
+        "pool_margin": 688,
+        "ram_data_bss_used": 99264,
+        "ram_data_bss_capacity": 99840,
+        "app_tail_used": 1266,
+        "app_tail_capacity": 1312,
+        "app_tail_free": 46,
+        "xdata_free": 114,
+        "fittab_free": 47
+      }
+    }
+  },
+  "baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+  "host_regressions": [
+    {
+      "test": "ui-synthone-direct",
+      "exit": 0,
+      "checks": 2433,
+      "log": "host/ui-synthone-direct.log"
+    },
+    {
+      "test": "ui-synthone-patch-compact",
+      "exit": 0,
+      "checks": 1922,
+      "log": "host/ui-synthone-patch-compact.log"
+    },
+    {
+      "test": "ui-arp-engine-compact",
+      "exit": 0,
+      "checks": 237,
+      "log": "host/ui-arp-engine-compact.log"
+    },
+    {
+      "test": "ui-arp-engine",
+      "exit": 0,
+      "checks": 217,
+      "log": "host/ui-arp-engine.log"
+    },
+    {
+      "test": "smc-lock",
+      "exit": 0,
+      "checks": 909,
+      "log": "host/smc-lock.log"
+    },
+    {
+      "test": "smc-ui-popup",
+      "exit": 0,
+      "checks": 5278,
+      "log": "host/smc-ui-popup.log"
+    },
+    {
+      "test": "smc-mixer-page",
+      "exit": 0,
+      "checks": 484,
+      "log": "host/smc-mixer-page.log"
+    },
+    {
+      "test": "ui-synthone-frames",
+      "exit": 0,
+      "checks": null,
+      "log": "host/ui-synthone-frames.log"
+    },
+    {
+      "test": "ui-arp-seq",
+      "exit": 0,
+      "checks": null,
+      "log": "host/ui-arp-seq.log"
+    },
+    {
+      "test": "ui-page-wrap",
+      "exit": 0,
+      "checks": 122880,
+      "log": "host/ui-page-wrap.log"
+    },
+    {
+      "test": "split-preset",
+      "exit": 0,
+      "checks": 3610,
+      "log": "host/split-preset.log"
+    },
+    {
+      "test": "focused-suite",
+      "exit": 0,
+      "checks": null,
+      "log": "host/focused-suite.log"
+    }
+  ],
+  "host_regression_notes": {
+    "split_preset_checks_are_cumulative": true,
+    "split_bank_arp_subtotal": 1896,
+    "focused_suite": "7 selected registrations passed; the generic SMK package skip line was not a requested test. Exact native model builds are qualified separately above.",
+    "page_wrap_scope": "SELECT extraction only; routing helpers are spies. Full UI is covered by other fixtures.",
+    "hooks_off_compact_syntax": "PASS; existing CK_FN redefinition warning remains."
+  },
+  "visual": {
+    "frames": 66,
+    "native_size": [
+      240,
+      240
+    ],
+    "coverage": "28 sound banks in both themes, both arp banks, SOUND and both ends of the chooser in both themes",
+    "minimum_label_cap_pixels": 8,
+    "minimum_value_ink_pixels": 11,
+    "all_91_value_extrema_checked": true,
+    "production_palette_setter_used": true,
+    "light_chooser_contrast": 8.59,
+    "light_bpm_contrast": 8.28,
+    "review": "Independent native-frame review passed. Montage pixels match all four source frames exactly."
+  },
+  "review": {
+    "read_only": true,
+    "verdict": "No remaining source blocker",
+    "fixed_findings": [
+      "ENV DEPTH glyph ownership",
+      "Controller query table independent of keyboard family",
+      "Controller page translation and preview restore",
+      "Hooks-disabled compile and navigation"
+    ],
+    "documentation_nit": "Navigation-state accounting corrected to include saved preview bytes."
+  },
+  "limitations": [
+    "Physical display, electrical behavior, encoder feel and live timing were not measured.",
+    "No device writes, public release, main merge or GitHub Actions run.",
+    "Full product-release gate was not run for this isolated UI change.",
+    "SOUND images use INIT/no media; populated-bank behavior is covered by the 906-program test.",
+    "No new original-app-only metadata, modulation-wheel routing or DSP behavior is claimed."
+  ],
+  "evidence_files": {
+    "preview.png": {
+      "bytes": 54026,
+      "sha256": "383cf4c72a75f6a13bfd18e78688d11b79398bfa8689afbf54fce9e806f4eda7"
+    },
+    "frames.json": {
+      "bytes": 16645,
+      "sha256": "483eca0a245df258db0a6e6afb465d4b71def88281f868c26f91ccb40cf45cbc"
+    },
+    "native-frames.zip": {
+      "bytes": 420546,
+      "sha256": "4b4f423fb521d5eb7ac66092530421740687bb91da661286b57d4913248b15e6"
+    },
+    "test-logs.zip": {
+      "bytes": 39848,
+      "sha256": "165bc517d7fdd42a64a1bccec890715032fbdb5254e71589b6fb3b86cadd7d1b"
+    }
+  }
+}

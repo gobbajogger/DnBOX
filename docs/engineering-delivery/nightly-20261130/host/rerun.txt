@@ -1,0 +1,1 @@
+s1c-programs s1c-idle-engine s1c-fx-controls ui-playback-raster smc-lock drum-page-contract smc-ui-popup smc-mixer-page ui-arp-seq ui-arp-engine ui-arp-engine-compact audio-stress ui-synthone-patch-compact ui-synthone-frames ui-synthone-direct

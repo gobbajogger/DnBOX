@@ -1,0 +1,23 @@
+PASS peers=1 connected-peer-bounds
+PASS peers=1 reconnect
+PASS peers=1 reconnect-late
+PASS peers=1 disconnect
+PASS peers=1 disconnect-late
+PASS peers=1 stable-pickup
+PASS peers=1 coalesced-edges
+PASS peers=1 project-reset
+PASS peers=1 disconnect-clears-solo
+PASS peers=1 wrap-down
+PASS peers=1 wrap-up
+PASS peers=2 connected-peer-bounds
+PASS peers=2 reconnect
+PASS peers=2 reconnect-late
+PASS peers=2 disconnect
+PASS peers=2 disconnect-late
+PASS peers=2 stable-pickup
+PASS peers=2 coalesced-edges
+PASS peers=2 project-reset
+PASS peers=2 disconnect-clears-solo
+PASS peers=2 wrap-down
+PASS peers=2 wrap-up
+PASS: 22 SMC link cases preserve connection bounds, reconnect, disconnect, pickup, reset and wrap

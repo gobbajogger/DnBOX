@@ -96,7 +96,7 @@ def run_shot(args, out, flash):
                        cwd=out, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
 
 
-def measure(elf, out, duration_ms=2800):
+def measure(elf, out, duration_ms=2800, *, mixer_delay=None):
     log = (out / "run.log").read_text()
     if f"panel.ppm at {duration_ms} ms" not in log or "skipped 0 cycles" not in log:
         raise ValueError("Incomplete strict emulator shot")
@@ -104,8 +104,9 @@ def measure(elf, out, duration_ms=2800):
     symbols = {}
     for line in subprocess.check_output(["nm", "-S", elf], text=True).splitlines():
         fields = line.split()
-        if len(fields) == 4:
-            symbols[fields[-1]] = int(fields[0], 16) - 0x01c00000, int(fields[1], 16)
+        if len(fields) in (3, 4):
+            size = int(fields[1], 16) if len(fields) == 4 else 0
+            symbols[fields[-1]] = int(fields[0], 16) - 0x01c00000, size
 
     def region(name):
         start, size = symbols[name]
@@ -119,16 +120,20 @@ def measure(elf, out, duration_ms=2800):
     kinds, status = zip(*(struct.unpack_from("<Bb", arenas, end - 4) for end in (stride, 2 * stride)))
     dbg = struct.unpack("<13I", region("x0x_dbg"))
     last_hit_ms = struct.unpack("<22I", region("eng_hit_ms"))
+    now_ms, = struct.unpack("<I", region("fm1_ms"))
+    # The low bit in each hit timestamp marks a row that has played.
+    max_hit_age_ms = max((now_ms - (hit & ~1)) & 0xffffffff for hit in last_hit_ms)
     triggered = [sum(t != 0 for t in last_hit_ms[:11]), sum(t != 0 for t in last_hit_ms[11:])]
     pcm = (out / "stereo.s16le").read_bytes()
     audio = np.frombuffer(pcm, "<i2").astype(np.int32)
     if len(audio) <= 2 * 44100 or len(audio) % 2:
         raise ValueError("Incomplete stereo DMA capture")
-    return {
+    result = {
         "bass_kinds": list(kinds),
         "runtime_status": list(status),
         "peak_meter_909_808_A_B_BREAK": list(struct.unpack("<5H", region("eng_peak"))),
         "triggered_rows_909_808": triggered,
+        "max_drum_hit_age_ms": max_hit_age_ms,
         "last_playhead_steps": list(region("eng_step")),
         "user_zones": list(region("usr_nz")),
         "loop_count": struct.unpack("<I", region("nloops"))[0],
@@ -144,6 +149,22 @@ def measure(elf, out, duration_ms=2800):
         "raw_late": dbg[5],
         "audio_xruns": struct.unpack("<I", region("audio_xruns"))[0],
     }
+    if "fm1_delay_code_delta" in symbols:
+        lease, = struct.unpack("<I", region("fm1_delay_code_delta"))
+        result["mixer_delay_code_active"] = bool(lease)
+    if "mix_dly" in symbols:
+        # PART_909 is the first entry in the mixer send array.
+        result["mixer_delay_909_send"], = struct.unpack_from("<f", region("mix_dly"))
+    if mixer_delay is not None:
+        history = region("dly_buf")
+        lease_bytes = symbols["_delay_lease_exec_end"][0] - symbols["dly_buf"][0]
+        # Wet history must extend beyond the bytes that can hold copied instructions.
+        wet_history = 0 < lease_bytes < len(history) and any(history[:lease_bytes]) and any(history[lease_bytes:])
+        send_matches = abs(result["mixer_delay_909_send"] - mixer_delay / 127.0) < 1e-6
+        result.update(mixer_delay_history_bytes=len(history),
+                      mixer_delay_verified=len(history) == 158400 and not result["mixer_delay_code_active"]
+                      and wet_history and send_matches)
+    return result
 
 
 def main():

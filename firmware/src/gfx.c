@@ -15,8 +15,9 @@ typedef struct {               /* proportional, see tools/gen_font.py */
     const uint8_t *data;
     capm_t cap;                /* rows containing at least half-covered H (or 0) pixels */
 } felucca_font_t;
-/* FONT_S/M/XS/B bitmaps live outside the app, in the XDATA flash region (FL_XDATA, 0xAD000: tools/build.py
- * links .xdata.font there and installs it with a 16 B header). Host builds keep them in memory. */
+/* FONT_S/M/XS/B bitmaps and selected indexes live in XDATA (FL_XDATA, 0xAD000).
+ * tools/build.py links .xdata.font there and installs it with a 16 B header.
+ * Host builds keep them in memory. */
 #if defined(__clang__) && !defined(X0X_HOST) && BOARD_SMK37 && !defined(X0X_XDATA_IN_APP)
 #define FONT_XDATA_SECTION __attribute__((section(".xdata.font"), used))
 #define GFX_XDATA_OK0 0u           /* firmware: FONT_T until xdata_check() has read the header */
@@ -83,13 +84,61 @@ static inline uint32_t font_bitmap_width(const felucca_font_t *f, uint32_t gi)
  * (20+138+82 = 240). The tallest is the main area. The strip used to be 144
  * rows; the extra 6 moved into the knob row and were still reserved here
  * (240 * 6 * 2 = 2880 bytes of the pool). */
+#ifndef X0X_UI_SMALL_CANVAS
+#define X0X_UI_SMALL_CANVAS 0
+#endif
+#define CV_TAPE_THIN (X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL && DNBOX_UI_TAPE_THIN_RASTER)
+#if CV_TAPE_THIN
+#define CV_ROWS 6u
+#elif X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL
+#define CV_ROWS 20u
+#elif X0X_UI_SMALL_CANVAS
+#define CV_ROWS 82u
+#else
 #define CV_ROWS 138u
+#endif
 #define CV_MAX (240u * CV_ROWS)
+#if !X0X_CANVAS_TAPE || !X0X_CANVAS_TAPE_FINAL
 _Static_assert(CV_ROWS >= 82u, "screen strip shorter than the knob row");
+#endif
+#if X0X_CANVAS_TAPE
+#if CV_TAPE_THIN
+#define CV_TAPE_ROWS CV_ROWS
+#define CV_TAPE_EXTRA_BYTES 8192u
+#else
+#define CV_TAPE_ROWS 16u
+#define CV_TAPE_EXTRA_BYTES 6272u
+#endif
+#if X0X_CANVAS_TAPE_FINAL
+/* Tape capacity stays fixed. The tall-raster layout leases four
+ * extra rows for one-shot DMA and the direct header. */
+static union {
+    uint16_t pixels[CV_MAX];
+    struct {
+        uint16_t rows[240u * CV_TAPE_ROWS];
+        uint16_t words[CV_TAPE_EXTRA_BYTES/sizeof(uint16_t) + 240u*(CV_ROWS-CV_TAPE_ROWS)];
+    } tape;
+} cv_store __attribute__((section(".pool")));
+_Static_assert(sizeof cv_store == 2u*CV_MAX+CV_TAPE_EXTRA_BYTES,"canvas pool budget");
+#define cv_px cv_store.pixels
+#define cv_tape_words cv_store.tape.words
+#endif
+#endif
+#ifndef cv_px
 static uint16_t cv_px[CV_MAX] __attribute__((section(".pool")));
+#endif
 static uint32_t cv_w, cv_h;
+#if X0X_UI_SMALL_CANVAS
+static uint32_t cv_row_base;
+#else
+#define cv_row_base 0u
+#endif
 static int32_t cv_oy;            /* y offset for graph drawing */
 static int32_t cv_y0, cv_y1;     /* X0X: the rows drawing may touch (cv_band) */
+#if X0X_CANVAS_TAPE
+#include "canvas_tape.h"
+#endif
+
 
 #define RGB(r, g, b) ((uint16_t)((((r) >> 3) << 11) | (((g) >> 2) << 5) | ((b) >> 3)))
 #include "ui_theme.h"
@@ -135,11 +184,20 @@ static inline uint32_t cv_div15(uint32_t x) { return (x * 0x8889u) >> 19; }
 
 static void cv_begin(uint32_t w, uint32_t h, uint16_t bg)
 {
+#if X0X_CANVAS_TAPE
+#if X0X_CANVAS_TAPE_FINAL
+    if(!cv_tape_capturing && h>CV_ROWS)cv_tape_begin_capture();
+#endif
+    if (cv_tape_capturing) { cv_tape_clear_color = bg; cv_w = w; cv_h = h; cv_oy = 0; cv_y0 = 0; cv_y1 = h; cv_row_base = 0; return; }
+#endif
     uint32_t i, n;
     uint32_t fill = swap16(bg);
     if (w * h > CV_MAX)
         h = CV_MAX / w;
     lcd_sync();                     /* the last blit may still read cv_px */
+#if X0X_UI_SMALL_CANVAS
+    cv_row_base = 0;
+#endif
     cv_w = w;
     cv_h = h;
     cv_oy = cv_y0 = 0;
@@ -162,7 +220,24 @@ static void cv_band(int32_t y0, int32_t h)
 {
     cv_oy = cv_y0 = y0;
     cv_y1 = y0 + h;
+#if X0X_UI_SMALL_CANVAS
+    if (cv_y0 < (int32_t)cv_row_base) cv_y0 = (int32_t)cv_row_base;
+    if (cv_y1 > (int32_t)(cv_row_base + cv_h)) cv_y1 = (int32_t)(cv_row_base + cv_h);
+#endif
 }
+
+#if X0X_UI_SMALL_CANVAS
+/* Raster in logical coordinates, backed by just one contiguous window. */
+static void cv_window(uint32_t w, uint32_t logical_h, uint32_t y0, uint32_t rows, uint16_t bg)
+{
+    if (y0 > logical_h) y0 = logical_h;
+    if (rows > logical_h - y0) rows = logical_h - y0;
+    cv_begin(w, rows, bg);
+    cv_row_base = y0;
+    cv_y0 = (int32_t)y0;
+    cv_y1 = (int32_t)(y0 + cv_h);
+}
+#endif
 
 static void cv_blit(uint32_t x, uint32_t y) { lcd_blit(x, y, cv_w, cv_h, cv_px); }
 
@@ -175,13 +250,25 @@ static void cv_blit_from(uint32_t x, uint32_t y, uint32_t r0)
 
 static inline void cv_pset(int32_t x, int32_t y, uint16_t c)
 {
+#if X0X_CANVAS_TAPE && defined(X0X_HOST)
+    if(cv_tape_capturing)__builtin_trap();
+#endif
     y += cv_oy;
     if ((uint32_t)x < cv_w && y >= cv_y0 && y < cv_y1)
-        cv_px[(uint32_t)y * cv_w + (uint32_t)x] = swap16(c);
+        cv_px[((uint32_t)y - cv_row_base) * cv_w + (uint32_t)x] = swap16(c);
 }
 
 static void cv_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)
 {
+#if X0X_CANVAS_TAPE
+    if (cv_tape_capturing) {
+        int right=x+w;
+        if(x<0)x=0;
+        if(right>(int)cv_w)right=cv_w;
+        if(x<right && h>0)CV_RECORD(CVT_RECT,y,y+h,(unsigned)x|((unsigned)right<<8),c);
+        return;
+    }
+#endif
     int32_t x1 = x + w, y1 = y + h + cv_oy, i;
     uint16_t sc = swap16(c);
     y += cv_oy;                             /* clipped once, then filled row by row */
@@ -195,7 +282,7 @@ static void cv_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)
         y1 = cv_y1;
     for (; y < y1; y++)
         for (i = x; i < x1; i++)
-            cv_px[(uint32_t)y * cv_w + (uint32_t)i] = sc;
+            cv_px[((uint32_t)y - cv_row_base) * cv_w + (uint32_t)i] = sc;
 }
 
 #if defined(__clang__) && !defined(X0X_HOST)
@@ -203,12 +290,15 @@ __attribute__((minsize, noinline))
 #endif
 static void px_blend(int32_t x, int32_t y, uint16_t c, uint32_t a)
 {
+#if X0X_CANVAS_TAPE && defined(X0X_HOST)
+    if(cv_tape_capturing)__builtin_trap();
+#endif
     uint16_t *q;
     uint32_t bg;
     y += cv_oy;
     if ((uint32_t)x >= cv_w || y < cv_y0 || y >= cv_y1 || !a)
         return;
-    q = &cv_px[(uint32_t)y * cv_w + (uint32_t)x];
+    q = &cv_px[((uint32_t)y - cv_row_base) * cv_w + (uint32_t)x];
     if (a >= 16u) {
         *q = swap16(c);
         return;
@@ -228,6 +318,9 @@ __attribute__((minsize, noinline))
 #endif
 static void cv_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint16_t c)
 {
+#if X0X_CANVAS_TAPE
+    if (cv_tape_capturing) { CV_RECORD(CVT_LINE, (y0<y1?y0:y1)-1, (y0<y1?y1:y0)+2, x0,y0,x1,y1,c); return; }
+#endif
     int dx = x1 - x0, dy = y1 - y0;
     if (!dx || !dy) {
         cv_rect(dx < 0 ? x1 : x0, dy < 0 ? y1 : y0,
@@ -260,6 +353,30 @@ static void cv_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint16_t c)
     }
 }
 
+#if X0X_CANVAS_TAPE
+/* Consecutive integer x coordinates, with the original line raster and
+ * paint order. Store the exact projected y values, not envelope settings. */
+static void cv_integer_trace(int x,const int16_t *points,unsigned n,uint16_t ink)
+{
+    if(cv_tape_capturing){
+        int low=points[0], high=low;
+        for(unsigned i=1;i<n;i++){
+            if(points[i]<low)low=points[i];
+            if(points[i]>high)high=points[i];
+        }
+        const int16_t args[]={x,n,ink};
+        cv_tape_write(CVT_TRACE,low-1,high+2,args,sizeof args,points,n*sizeof *points);
+        return;
+    }
+    const int top=cv_y0-cv_oy-1,bottom=cv_y1-cv_oy+1;
+    for(unsigned i=1;i<n;i++){
+        int a=points[i-1],b=points[i];
+        if((a>=top || b>=top) && (a<bottom || b<bottom))
+            cv_line(x+(int)i-1,a,x+(int)i,b,ink);
+    }
+}
+#endif
+
 /* glyph index of a character: lower case folds to upper case when the font
  * has none, anything missing (and C1 controls) draws as '?' */
 static uint32_t glyph(const felucca_font_t *f, uint32_t ch)
@@ -291,8 +408,32 @@ static uint32_t font_crop_read(const uint8_t **gp)
 
 /* text in colour c, each pixel's coverage blended over what is already on the canvas (an
  * anti-aliased face on a coloured box gets no dark fringe); returns the end x */
+#if X0X_CANVAS_TAPE
+static const felucca_font_t *const cv_tape_fonts[] = {&FONT_T,&FONT_XS,&FONT_S,&FONT_M,&FONT_B};
+#endif
 static int32_t cv_text_clip(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c, int32_t clip_left, int32_t clip_right)
 {
+#if X0X_CANVAS_TAPE
+    if (cv_tape_capturing) {
+        unsigned i;
+        for(i=0;i<sizeof cv_tape_fonts/sizeof *cv_tape_fonts;i++)
+            if(f==cv_tape_fonts[i])break;
+        unsigned len=0;
+        int32_t end=x;
+        const felucca_font_t *live=font_live(f);
+        while(s[len]){
+            end+=font_advance(live,glyph(live,(uint8_t)s[len]));
+            ++len;
+        }
+        if(i==sizeof cv_tape_fonts/sizeof *cv_tape_fonts){
+            cv_tape_error=1;
+            return end;
+        }
+        const int16_t args[]={x,y,c,clip_left,clip_right,i};
+        cv_tape_write(CVT_TEXT,y,y+live->h,args,sizeof args,s,len+1u);
+        return end;
+    }
+#endif
     uint32_t r = c >> 11, g = (c >> 5) & 63u, b = c & 31u;
     uint16_t sc = swap16(c);
     f = font_live(f);
@@ -380,13 +521,13 @@ static int32_t cv_text_clip(int32_t x, int32_t y, const felucca_font_t *f, const
                 if (!a || px < clip_left || px >= clip_right || (uint32_t)px >= cv_w || py < cv_y0 || py >= cv_y1)
                     continue;
                 if (a == 15u) {
-                    cv_px[(uint32_t)py * cv_w + (uint32_t)px] = sc;
+                    cv_px[((uint32_t)py - cv_row_base) * cv_w + (uint32_t)px] = sc;
                 } else {
-                    uint32_t bg = swap16(cv_px[(uint32_t)py * cv_w + (uint32_t)px]);
+                    uint32_t bg = swap16(cv_px[((uint32_t)py - cv_row_base) * cv_w + (uint32_t)px]);
                     uint32_t br = bg >> 11, bgg = (bg >> 5) & 63u, bb = bg & 31u;
                     uint32_t nr = cv_div15(r * a + br * (15u - a)), ng = cv_div15(g * a + bgg * (15u - a)),
                              nb = cv_div15(b * a + bb * (15u - a));
-                    cv_px[(uint32_t)py * cv_w + (uint32_t)px] = swap16((nr << 11) | (ng << 5) | nb);
+                    cv_px[((uint32_t)py - cv_row_base) * cv_w + (uint32_t)px] = swap16((nr << 11) | (ng << 5) | nb);
                 }
             }
         x += font_advance(f,gi);
@@ -411,13 +552,24 @@ static void draw_text_box(uint32_t x, uint32_t y, uint32_t w, const felucca_font
                           uint16_t c, int align)
 {
     int32_t tw = text_w(f, s), tx = 0;
+#if !X0X_CANVAS_TAPE || !X0X_CANVAS_TAPE_FINAL
     cv_begin(w, f->h, C_BLACK);
+#endif
     if (align == 1)
         tx = ((int32_t)w - tw) / 2;
     else if (align == 2)
         tx = (int32_t)w - tw;
+#if X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL
+    for(unsigned row=0;row<f->h;row+=CV_ROWS) {
+        unsigned rows=f->h-row<CV_ROWS?f->h-row:CV_ROWS;
+        cv_window(w,f->h,row,rows,C_BLACK);
+        cv_text(tx,0,f,s,c);
+        cv_blit(x,y+row);
+    }
+#else
     cv_text(tx, 0, f, s, c);
     cv_blit(x, y);
+#endif
     lcd_sync();                     /* one-shots (boot, crash, UBOOT, update) finish here */
 }
 
@@ -429,6 +581,24 @@ static void draw_boot_screen(const uint8_t *pay)
     int custom = pay && pay[0] == BOOT_KIND_CUSTOM;
     int picture = custom && (pay[1] & BOOT_F_PIC);
     boot_lines(pay,title,subtitle);
+#if X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL
+    for(unsigned row=0;row<240u;row+=CV_ROWS) {
+        unsigned rows=240u-row<CV_ROWS?240u-row:CV_ROWS;
+        cv_window(240,240,row,rows,C_BLACK);
+        if(picture) for(unsigned y=row>20?row-20:0;y<BOOT_PIC_H && y+20<row+rows;++y)
+            for(unsigned x=0;x<BOOT_PIC_W;++x)
+                if(boot_pix(pay+BOOT_PAY_FIXED,x,y))cv_pset(x,y+20,C_HI);
+        cv_blit(0,row);
+    }
+#elif X0X_UI_SMALL_CANVAS
+    for (int band=0; band<3; ++band) {
+        cv_begin(240,80,C_BLACK);
+        if (picture) for (unsigned y=band?(unsigned)band*80u-20u:0u; y<BOOT_PIC_H && y+20u<(unsigned)(band+1)*80u; ++y)
+            for (unsigned x=0; x<BOOT_PIC_W; ++x)
+                if (boot_pix(pay+BOOT_PAY_FIXED,x,y)) cv_pset((int)x,(int)y+20-band*80,C_HI);
+        cv_blit(0,(uint32_t)band*80u);
+    }
+#else
     for (int band=0; band<2; ++band) {
         cv_begin(240,120,C_BLACK);
         if (picture) for (unsigned y=0; y<BOOT_PIC_H; ++y)
@@ -436,6 +606,7 @@ static void draw_boot_screen(const uint8_t *pay)
                 if (boot_pix(pay+BOOT_PAY_FIXED,x,y)) cv_pset((int)x,(int)y+20-band*120,C_HI);
         cv_blit(0,(uint32_t)band*120u);
     }
+#endif
     /* B supports lowercase; M deliberately contains capitals/numbers only. */
     draw_text_box(0,picture?137:96,240,&FONT_B,title,C_HI,1);
     draw_text_box(0,picture?164:134,240,&FONT_S,subtitle,C_GRAY,1);

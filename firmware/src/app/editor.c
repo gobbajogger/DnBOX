@@ -52,6 +52,12 @@ static void smk_inlog_reply(uint32_t arg);   /* main_fm1.c */
 static uint32_t ed_reboot_at;                /* fm1_ms + 1 when a restart was asked for (0: none) */
 #define ED_READ_MAX 224u                     /* X0X: SMP_READ's bytes a frame (the break page draws the slots) */
 
+/* Use one body for cold editor-control operations. */
+#if defined(__clang__)
+#define ED_COLD __attribute__((minsize, noinline))
+#else
+#define ED_COLD
+#endif
 static uint8_t ed_out[732];                  /* ED_INLOG with 64 entries: 732 B (tests/diag_size_test.py) */
 static uint32_t ed_n;
 
@@ -64,11 +70,20 @@ static void ed_begin(uint32_t cmd)
     ed_out[4] = (uint8_t)cmd;
     ed_n = 5;
 }
-static void ed_b(uint32_t v)
+static __attribute__((noinline)) void ed_b(uint32_t v)
 {
     if (ed_n < sizeof ed_out - 1u)
         ed_out[ed_n++] = (uint8_t)(v & 0x7Fu);
 }
+static __attribute__((noinline)) void ed_word(uint32_t v, unsigned digits)
+{
+    while (digits--) {
+        ed_b(v);
+        v >>= 7;
+    }
+}
+#define ed_w21(v) ed_word((v), 3u)
+
 static void ed_str(const char *s, uint32_t max)
 {
     uint32_t i;
@@ -130,7 +145,7 @@ static void ed_put7(const uint8_t *src, uint32_t n)
     }
 }
 /* Offset is 21 bits; count is in byte pairs. Invalid offsets send no reply. */
-static int ed_read_area(const uint8_t *base, uint32_t size, const uint8_t *a)
+static int ED_COLD ed_read_area(const uint8_t *base, uint32_t size, const uint8_t *a)
 {
     uint32_t off = (uint32_t)a[0] | (uint32_t)a[1] << 7 | (uint32_t)a[2] << 14;
     uint32_t count = a[3] > ED_READ_MAX / 2u ? ED_READ_MAX : a[3] * 2u;
@@ -138,9 +153,7 @@ static int ed_read_area(const uint8_t *base, uint32_t size, const uint8_t *a)
         return 0;
     if (count > size - off)
         count = size - off;
-    ed_b(off);
-    ed_b(off >> 7);
-    ed_b(off >> 14);
+    ed_w21(off);
     ed_put7(base + off, count);
     return 1;
 }
@@ -218,7 +231,6 @@ static uint32_t ed_u21(const uint8_t *a)
 {
     return (uint32_t)a[0] | (uint32_t)a[1] << 7 | (uint32_t)a[2] << 14;
 }
-static void ed_w21(uint32_t v) { ed_b(v); ed_b(v >> 7); ed_b(v >> 14); }
 static uint8_t *ed_project_byte(uint32_t off)
 {
     return off < PROJECT_FILE_HDR ? &ed_project.header[off] : (uint8_t *)&project_stage + off - PROJECT_FILE_HDR;
@@ -247,7 +259,7 @@ static uint32_t ed_project_rc(int rc)
 {
     return rc == 0 ? 0u : rc == UI_PROJECT_BUSY ? 2u : rc == -4 ? 4u : rc == -7 ? 6u : rc == -10 ? 9u : 5u;
 }
-static void ed_project_handle(const uint8_t *a, uint32_t na)
+static void ED_COLD ed_project_handle(const uint8_t *a, uint32_t na)
 {
     uint32_t op, rc = 0, off = 0, n = 0, i;
     if (!na)
@@ -397,7 +409,7 @@ static int ed_silence_erase4k(uint32_t off, uint32_t *took)
 }
 #if SMP_SEC0_BACKUP
 /* Erase 4 KiB at dst and program from src through ed_smp_buf (backup and restore). */
-static int ed_smp_copy_4k(uint32_t dst, const uint8_t *src)
+static int ED_COLD ed_smp_copy_4k(uint32_t dst, const uint8_t *src)
 {
     uint32_t i;
     if (ed_silence_erase4k(dst, 0))
@@ -479,7 +491,7 @@ static int ed_smp_begin(uint32_t k)
     smp_write_next[k] = SMP_USER_DATA;
     return 0;
 }
-static int ed_smp_erase(uint32_t k, uint32_t all)
+static int ED_COLD ed_smp_erase(uint32_t k, uint32_t all)
 {
     uint32_t i;
     int rc = 0;
@@ -534,7 +546,7 @@ static int ed_smp_erase_for_write(uint32_t k, uint32_t off, uint32_t *took)
     ed_smp_clear_backup(k);                           /* sec0-only shadow would lie after this */
     return 0;
 }
-static int ed_smp_end(uint32_t k, const uint8_t *a, uint32_t na)
+static int ED_COLD ed_smp_end(uint32_t k, const uint8_t *a, uint32_t na)
 {
     const smp_user_hdr_t *h = smp_hdr(ed_smp_buf);
     uint32_t n = ed_unpack_exact(a, na, ed_smp_buf, ED_SMP_BUF_SIZE);
@@ -594,13 +606,8 @@ static uint32_t ed_u35(const uint8_t *a)
 {
     return (uint32_t)a[0] | (uint32_t)a[1] << 7 | (uint32_t)a[2] << 14 | (uint32_t)a[3] << 21 | (uint32_t)a[4] << 28;
 }
-static void ed_w35(uint32_t v)
-{
-    uint32_t k;
-    for (k = 0; k < 5u; k++)
-        ed_b(v >> (7u * k));
-}
-static int ed_debug(uint32_t cmd, const uint8_t *a, uint32_t na)
+#define ed_w35(v) ed_word((v), 5u)
+static int ED_COLD ed_debug(uint32_t cmd, const uint8_t *a, uint32_t na)
 {
     uint32_t addr, i;
 #if X0X_DEBUG > 1                                     /* the clock work's timing loop: level 2 (room) */
@@ -687,7 +694,7 @@ static void boot_finish(int rc)
         store_stage_unlock();
     ed_b((uint32_t)rc);
 }
-static void ed_boot(uint32_t cmd, const uint8_t *a, uint32_t na)
+static void ED_COLD ed_boot(uint32_t cmd, const uint8_t *a, uint32_t na)
 {
     int rc;
     if (cmd == ED_BOOT_INFO) {
@@ -724,9 +731,7 @@ static void ed_boot(uint32_t cmd, const uint8_t *a, uint32_t na)
         if (n > len - off)
             n = len - off;
         ed_b(0);
-        ed_b(off);
-        ed_b(off >> 7);
-        ed_b(off >> 14);
+        ed_w21(off);
         ed_put7(sec + BOOT_PAY_OFF + off, n);
         return;
     }
@@ -768,9 +773,7 @@ static void ed_boot(uint32_t cmd, const uint8_t *a, uint32_t na)
             off = (uint32_t)a[0] | (uint32_t)a[1] << 7 | (uint32_t)a[2] << 14;
         n = na >= 3u ? ed_unpack_exact(a + 3, na - 3u, ed_smp_buf, 256u) : 0u;
         rc = boot_write(&bst, off, n ? ed_smp_buf : 0, n, fm1_ms);
-        ed_b(off);
-        ed_b(off >> 7);
-        ed_b(off >> 14);
+        ed_w21(off);
         boot_finish(rc);
         return;
     }
@@ -803,7 +806,7 @@ static int ed_install_busy(void)
  * rc: 0 ok, 1 format, 2 busy, 3 stale/consumed, 4 changed, 5 exhausted.
  * Return true only for a consumed, valid COMMIT; caller must also enqueue its
  * entire ACK successfully before publishing the main-loop request. */
-static int ed_install_handle(const uint8_t *a, uint32_t na)
+static int ED_COLD ed_install_handle(const uint8_t *a, uint32_t na)
 {
     uint32_t op = na ? a[0] : 0, k, ticket = 0, rc = 0, any = 0;
     int same, start = 0;
@@ -846,7 +849,7 @@ static int ed_install_handle(const uint8_t *a, uint32_t na)
     return start;
 }
 
-static void ed_handle(const uint8_t *f, uint32_t n)
+static void ED_COLD ed_handle(const uint8_t *f, uint32_t n)
 {
     uint32_t cmd = f[3], i;
     const uint8_t *a = f + 4;
@@ -915,11 +918,14 @@ static void ed_handle(const uint8_t *f, uint32_t n)
     case ED_FITTAB: {                                 /* read only: FITTAB present (1) or absent (0), then the
                                                        * region's 16 B header as read now, each byte 2 x 7 bits, low
                                                        * first: the installers compare it with the package (read back) */
-        const uint8_t *h = (const uint8_t *)FL_XIP(FL_FITTAB_LO);
-        const uint8_t *blob = fittab_blob(h, FL_FITTAB_HI - FL_FITTAB_LO, FITTAB_LEN, FITTAB_CRC32);
-        uint32_t k;
-        ed_b(blob ? 1 : 0);
-        for (k = 0; k < FITTAB_HDR; k++) {
+        const uint8_t *h = (const uint8_t *)FL_XIP(FITTAB_READ_OFF);
+#if X0X_FITTAB_IN_APP
+        ed_b(fittab_in_app_valid(h, FITTAB_READ_SIZE, FITTAB_CRC32,
+                                FITTAB_RODATA_LEN, FITTAB_RODATA_CRC32));
+#else
+        ed_b(fittab_blob(h, FITTAB_READ_SIZE, FITTAB_LEN, FITTAB_CRC32) != 0);
+#endif
+        for (uint32_t k = 0; k < FITTAB_HDR; k++) {
             ed_b(h[k]);
             ed_b(h[k] >> 7);
         }
@@ -931,14 +937,22 @@ static void ed_handle(const uint8_t *f, uint32_t n)
                                                        * 32 B as read now, each byte 2 x 7 bits, low first: the
                                                        * installers compare them with the package (read back) */
         uint32_t k;
+#if DNBOX_DIAG_S1_906_SPLIT
+        const uint8_t *h = (const uint8_t *)FL_XIP(DNBOX_S1_906_BANK_HEAD_OFF);
+#else
         const uint8_t *h = (const uint8_t *)FL_XIP(FL_FDATA_LO);
+#endif
 #if X0X_S1C
         ed_b(s1_part_programs() != 0);
 #else
         ed_b(0);
 #endif
         for (k = 0; k < FL_FDATA_HDR; k++) {
-            uint32_t v = FL_FDATA_SIZE ? h[k] : 0xFFu;
+            uint32_t v = (FL_FDATA_SIZE
+#if DNBOX_DIAG_S1_906_SPLIT
+                || 1
+#endif
+                ) ? h[k] : 0xFFu;
             ed_b(v);
             ed_b(v >> 7);
         }
@@ -1011,9 +1025,7 @@ static void ed_handle(const uint8_t *f, uint32_t n)
             }
         }
         ed_b(a[0]);
-        ed_b(off);
-        ed_b(off >> 7);
-        ed_b(off >> 14);
+        ed_w21(off);
         ed_b(rc);
         break;
     }

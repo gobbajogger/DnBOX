@@ -1,0 +1,19 @@
+CHECK cc -std=c11 -O2 -ffp-contract=off -fno-fast-math -Wall -Wextra -Werror -Wno-unused-function -ffunction-sections -fdata-sections -DX0X_HOST -Ifirmware/src -Ifirmware/src/app -Ifirmware/src/dsp -Ibuild/gen tests/host/lz_max_match_test.c -Wl,--gc-sections -lm -o build/optimization-equivalence/lz-max-match
+CHECK build/optimization-equivalence/lz-max-match
+  ok empty                             0 ->      0
+  ok one byte                          1 ->      2
+  ok zeros                         30000 ->    695
+  ok random (incompressible)       30000 ->  30235
+  ok random, near the limit        60000 ->  60474
+  ok small alphabet 1..399           399 ->    336
+  ok structured                    30000 ->   1265
+lz: all ok
+lz maximum-match differential: 20300 cases ok
+CHECK cc -std=c11 -O2 -ffp-contract=off -fno-fast-math -Wall -Wextra -Werror -Wno-unused-function -ffunction-sections -fdata-sections -DX0X_HOST -Ifirmware/src -Ifirmware/src/app -Ifirmware/src/dsp -Ibuild/gen tests/host/undo_word_scan_test.c -Wl,--gc-sections -lm -o build/optimization-equivalence/undo-word-scan
+CHECK build/optimization-equivalence/undo-word-scan
+GREEN undo-word-scan: bit-identical undo entries (2107 cases)
+CHECK sh tests/host/breaks_silent_skip_test.sh
+breaks_silent_skip: ok
+==8767==LeakSanitizer has encountered a fatal error.
+==8767==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+==8767==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)

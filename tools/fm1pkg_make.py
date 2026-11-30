@@ -67,6 +67,18 @@ def fdata_size(header=None):
 
 
 FDATA_SIZE = fdata_size()
+S1_SPLIT_MAP = ((0xC2000, 0x10000), (0xD6000, 0xD000), (0xB3000, 0x8000))
+S1_SPLIT_TYPES = (104, 105)
+S1_SPLIT_SIZES = (0x11000, 0x4000)
+S1_SPLIT_SHA256 = "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
+
+def s1_split_images(pack):
+    import hashlib
+    if len(pack) != 85380 or hashlib.sha256(pack).hexdigest() != S1_SPLIT_SHA256:
+        raise ValueError("not the authenticated 906-preset Synth One bank")
+    h, t = S1_SPLIT_SIZES
+    return pack[:h], pack[h:].ljust(t, b"\xff")
+
 SLOTMAP = {"smk37": [(0xC2000, 0x14000), (0xD6000, 0x1E000 - FDATA_SIZE), (0xB3000, 0x8000)],
            "fm1": [(0xA0000, 0x14000), (0xB4000, 0x14000)]}
 # Complete maps the live installer pkHasSlotMap allow-list accepts (flash 0x9CF00, CRC required).
@@ -75,6 +87,7 @@ SLOTMAP_ALLOWED = (
     ((0xC2000, 0x14000), (0xD6000, 0x1E000)),
     ((0xC2000, 0x14000), (0xD6000, 0x1E000), (0xB0000, 0xB000)),
     ((0xC2000, 0x14000), (0xD6000, 0x1E000), (0xB3000, 0x8000)),
+    ((0xC2000, 0x14000), (0xD6000, 0x0F000), (0xB3000, 0x8000)),  # old S1PK diagnostic packages
 )
 if FDATA_SIZE:
     # Slot 2 shortened by the factory synth data. The live installer's pkHasSlotMap allow-list
@@ -85,6 +98,9 @@ if FDATA_SIZE:
 # three-slot fallback.
 SLOTMAP_OFF, FM1_SLOTMAP_OFF = 0x9CF00, 0x92F00
 SLOTMAP_MAGIC = b"X0X-SLOTMAP-1\0\0\0"
+# Immutable factory tables in the stock SMK app region after SDK config/EQ.
+APP_FITTAB_OFF = 0x9BC00
+APP_FITTAB_SIZE = SLOTMAP_OFF - APP_FITTAB_OFF
 
 
 def slotmap_offset(board=None):
@@ -195,7 +211,7 @@ def sdk_file(rel):
         raise SystemExit(f"fm1pkg_make: {path}: {e.strerror}. Set AC79_SDK to a JieLi AC79 SDK checkout.")
 
 
-def flash_image(app, key):
+def flash_image(app, key, app_fittab=None, *, app_tail=b""):
     spl = sdk_file("uboot.boot")                         # SDK SPL, BANKCB-encoded as in the SDK
     cfg_tool = sdk_file("cfg_tool.bin")
     eq = sdk_file("cfg/eq_cfg_hw.bin")
@@ -220,6 +236,11 @@ def flash_image(app, key):
     if len(app) > APP_CODE_MAX:
         raise SystemExit(f"app is {len(app)} B, the app code area is {APP_CODE_MAX} B"
                          + (" (the Bluetooth block follows)" if APP_CODE_MAX < APP_SLOT else ""))
+    if app_tail:
+        tail = BLE_HI - 0x4120                 # app.bin starts at flash 0x4120
+        if BOARD != "smk37" or tail < APP_CODE_MAX or len(app_tail) > APP_SLOT - tail:
+            raise ValueError("app tail exceeds the SMK-37 space after the controller")
+        app = app.ljust(tail, b"\xff") + app_tail
     app = app + b"\xFF" * (APP_SLOT - len(app))
     blk = 0x120 + APP_SLOT + len(cfg_tool)              # app_area_head block size
     area = bytearray(b"\xFF" * blk)
@@ -245,6 +266,14 @@ def flash_image(app, key):
         if 0x4000 + len(region) > off or off + len(blob) > FLASH_SIZE:
             raise SystemExit("fm1pkg_make: no room for the slot map after the cfg")
         f[off:off + len(blob)] = blob
+    if app_fittab is not None:
+        off = APP_FITTAB_OFF
+        if (BOARD != "smk37" or len(app_fittab) != APP_FITTAB_SIZE
+                or 0x4000 + len(region) > off or off + len(app_fittab) > slotmap_offset()):
+            raise SystemExit("in-app FITTAB overlaps the stock image or slot map")
+        fit = bytearray(app_fittab)
+        sfc(fit, 0, len(fit), 0x4000 - off, key)
+        f[off:off + len(fit)] = fit
     return bytes(f)
 
 
@@ -258,7 +287,17 @@ def valid_fdata(data, size=FDATA_SIZE):
             and zlib.crc32(data[32:total]) == crc and all(x == 0xff for x in data[total:]))
 
 
-def ufw(flash, ota, product, xdata=None, fittab=None, fdata=None):
+def bundled_breaks(images):
+    """Exact five-BREAK payloads, consumed only by the verified browser path."""
+    import hashlib
+    accepted = ("77ae0a208740797b35f5a92164980e8a48b1529e5c003ff9e706481719500cf8",
+                "5c87d668124fff63d092acb0493c94515a9010463c148c0fc9bf522bea0ee947")
+    if tuple(hashlib.sha256(x).hexdigest() for x in images) != accepted:
+        raise ValueError("requires the exact approved five BREAKs")
+    return tuple(images)
+
+
+def ufw(flash, ota, product, xdata=None, fittab=None, fdata=None, s1_split=None, break_images=None):
     """xdata: the SMK XDATA region (8 KiB, tools/build.py xdata_image) as a type-101 entry, that the
     update loader writes to flash 0xAD000 (loader/ldr_core.c ldr_xdata).
     fittab: the SMK FITTAB region (4 KiB, tools/build.py fittab_image) as a type-102 entry, that the
@@ -280,6 +319,16 @@ def ufw(flash, ota, product, xdata=None, fittab=None, fdata=None):
         if not FDATA_SIZE or len(fdata) != FDATA_SIZE:
             raise SystemExit(f"fdata is {len(fdata)} B, the region (FL_FDATA_SIZE) is {FDATA_SIZE} B")
         files.append((103, "fdata.bin", fdata))
+    if s1_split is not None:
+        if fdata is not None or slotmap_of(flash) != list(S1_SPLIT_MAP):
+            raise ValueError("906-preset bank requires the exact split slot map and no legacy FDATA")
+        h, t = s1_split_images(s1_split)
+        files.extend(((104, "s1-head.bin", h), (105, "s1-tail.bin", t)))
+    if break_images is not None:
+        if s1_split is None:
+            raise ValueError("bundled BREAK images require the 906-preset layout")
+        first, second = bundled_breaks(break_images)
+        files.extend(((106, "break1.bin", first), (107, "break2.bin", second)))
     off, ents, data = 0x400, [], bytearray()
     for i, (typ, name, d) in enumerate(files):
         off = (off + 0xFF) & ~0xFF
@@ -330,12 +379,14 @@ def main():
     ap.add_argument("--xdata", type=Path, help="SMK: the 8 KiB XDATA region image (build/<board>/xdata.img)")
     ap.add_argument("--fittab", type=Path, help="SMK: the 4 KiB FITTAB region image (build/<board>/fittab.img)")
     ap.add_argument("--fdata", type=Path, help="SMK: the FDATA region image (build/<board>/fdata.img)")
+    ap.add_argument("--app-tail", type=Path, help="SMK: immutable constants after the Bluetooth block")
     a = ap.parse_args()
     global SDK
     SDK = a.sdk
     set_board(a.board)
     a.product = a.product or BOARDS[a.board][2]
-    pkg = ufw(flash_image(a.app.read_bytes(), a.key), a.ota.read_bytes(), a.product,
+    tail = a.app_tail.read_bytes() if a.app_tail else b""
+    pkg = ufw(flash_image(a.app.read_bytes(), a.key, app_tail=tail), a.ota.read_bytes(), a.product,
               xdata=a.xdata.read_bytes() if a.xdata else None,
               fittab=a.fittab.read_bytes() if a.fittab else None,
               fdata=a.fdata.read_bytes() if a.fdata else None)

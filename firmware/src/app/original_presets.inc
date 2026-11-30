@@ -101,25 +101,69 @@ int engine_s1_envelope_view(unsigned voice, unsigned filter, float *level, unsig
     return selected >= 0;
 }
 
-int engine_s1_patch_read(unsigned voice, unsigned factory_id, s1_patch_value *out)
+X0X_COLD int engine_s1_patch_read(unsigned voice, unsigned factory_id, s1_patch_value *out)
 {
-    s1_patch_snapshot snapshot;
+    if (voice >= NBASS || !out) return 0;
     int slot = s1_patch_slot(factory_id);
-    if (slot < 0 || !out || !engine_s1_patch_snapshot(voice, &snapshot)) return 0;
     const s1_patch_descriptor *d = s1_patch_at((unsigned)slot);
-    out->revision = snapshot.revision;
-    out->note_locked = snapshot.note_locked;
-    out->preset = snapshot.preset;
-    out->physical = snapshot.physical[slot];
+#if X0X_S1C
+    const int index = d ? -1 : s1_extra_index(factory_id);
+    if (!d && index < 0) return 0;
+    if (!d) slot = (int)factory_id + S1_PATCH_COUNT;
+    unsigned edited = 0;
+#else
+    if (!d) return 0;
+#endif
+    int queued = -1;
+    uint32_t lock = plat_cq_lock();
+    const original_runtime_part *owner = &original_bass[voice];
+    const int ready = owner->kind == ORIGINAL_SOUND_SYNTHONE && owner->status == ORIGINAL_RUNTIME_OK;
+    if (ready) {
+        if (s1_edit[voice].pending && s1_edit[voice].slot == slot)
+            queued = s1_edit[voice].position;
+        out->revision = s1_patch_identity(voice);
+        out->note_locked = note_lock_applied[voice];
+        out->preset = bass_named_preset[voice];
+#if X0X_S1C
+        out->physical = owner->dsp.synthone.e.t[factory_id];
+        if (index >= 0 && mot_base_snd && (original_sound_edit_mask(mot_base_snd->v[T_303][voice]) & S1_EXTRA_MASK))
+            edited = s1_sound_extra(mot_base_snd, voice)[index];
+#else
+        out->physical = s1_part_patch_value(&owner->dsp.synthone, (unsigned)slot);
+#endif
+    }
+    plat_cq_unlock(lock);
+    if (!ready) return 0;
+    if (queued >= 0) {
+        out->position = (uint8_t)queued;
+        return 1;
+    }
+#if X0X_S1C
+    if (!d) {
+        out->position = (uint8_t)(edited ? edited - 1u : s1_extra_position(factory_id, out->physical));
+        return 1;
+    }
+#endif
     out->position = (uint8_t)((out->physical - d->minimum) *
         (S1_PATCH_STEPS / (d->maximum - d->minimum)) + .5f);
     return 1;
 }
 
-int engine_s1_patch_set(unsigned voice, uint32_t revision, unsigned factory_id, unsigned position)
+X0X_COLD __attribute__((noinline)) static int s1_patch_queue(unsigned voice, uint32_t revision,
+    unsigned factory_id, unsigned position, int turn)
 {
     int slot = s1_patch_slot(factory_id);
-    if (voice >= NBASS || slot < 0 || position > S1_PATCH_STEPS) return S1_EDIT_REJECTED;
+    unsigned maximum = S1_PATCH_STEPS;
+    if (slot < 0) {
+#if X0X_S1C
+        maximum = s1_extra_steps(factory_id);
+        if (!maximum) return S1_EDIT_REJECTED;
+        slot = (int)factory_id + S1_PATCH_COUNT;
+#else
+        return S1_EDIT_REJECTED;
+#endif
+    }
+    if (voice >= NBASS || position > maximum) return S1_EDIT_REJECTED;
     uint32_t lock = plat_cq_lock();
     int status = S1_EDIT_REJECTED;
     uint32_t request = bass_request[voice];
@@ -127,7 +171,8 @@ int engine_s1_patch_set(unsigned voice, uint32_t revision, unsigned factory_id, 
         original_bass[voice].status == ORIGINAL_RUNTIME_OK &&
         s1_patch_identity(voice) == revision &&
         !((request & 0x80000000u) && request != bass_applied[voice])) {
-        if (s1_edit[voice].pending || note_lock_applied[voice]) status = S1_EDIT_BUSY;
+        if (note_lock_applied[voice] ||
+            (s1_edit[voice].pending && (!turn || s1_edit[voice].slot != slot))) status = S1_EDIT_BUSY;
         else {
             s1_edit[voice].slot = (uint8_t)slot;
             s1_edit[voice].position = (uint8_t)position;
@@ -138,14 +183,15 @@ int engine_s1_patch_set(unsigned voice, uint32_t revision, unsigned factory_id, 
     plat_cq_unlock(lock);
     return status;
 }
+
+int engine_s1_patch_set(unsigned voice, uint32_t revision, unsigned factory_id, unsigned position)
+{ return s1_patch_queue(voice, revision, factory_id, position, 0); }
+
+int engine_s1_patch_turn(unsigned voice, uint32_t revision, unsigned factory_id, unsigned position)
+{ return s1_patch_queue(voice, revision, factory_id, position, 1); }
+
 #endif
 
-static int bass_has_locks(int voice)
-{
-    if (mot.lane) for (int k = 0; k < NLANE; ++k)
-        if (mot.lane[k].used && mot.lane[k].t == T_303 && mot.lane[k].v == voice) return 1;
-    return 0;
-}
 static void bass_tag_set(sound_t *sound, int voice, int bank, int preset, int edited)
 {
     bass_sound_info_t info = {{original_sound_engine_id((unsigned)bank), ORIGINAL_SOUND_SCHEMA,
@@ -153,6 +199,19 @@ static void bass_tag_set(sound_t *sound, int voice, int bank, int preset, int ed
         (uint16_t)preset, (uint8_t)(edited ? BASS_SOUND_EDITED : 0)};
     (void)bass_sound_tag_encode(&sound->bass[voice], &info, BASS_SOUND_REGISTRY, 4);
 }
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+static void s1_patch_store_extra(s1_dry_part *part, sound_t *sound, unsigned voice,
+                                unsigned id, unsigned position)
+{
+    uint8_t *cell = sound->v[T_303][voice];
+    uint8_t *extra = (uint8_t *)s1_sound_extra(sound, voice);
+    if (!(original_sound_edit_mask(cell) & S1_EXTRA_MASK))
+        __builtin_memset(extra, 0, S1_EXTRA_BYTES);
+    extra[s1_extra_index(id)] = (uint8_t)(position + 1u);
+    s1_part_set_extra(part, extra, id);
+    cell[25] |= (uint8_t)(S1_EXTRA_MASK >> 24);
+}
+#endif
 #if X0X_SYNTHONE_PATCH
 static void s1_patch_boundary(void)
 {
@@ -164,8 +223,17 @@ static void s1_patch_boundary(void)
             original_bass[v].status != ORIGINAL_RUNTIME_OK) continue;
         sound_t *sound = (sound_t *)mot_base_snd;
         uint8_t *cell = sound->v[T_303][v];
-        if (!original_sound_s1_set(cell, s1_edit[v].slot, s1_edit[v].position)) continue;
-        s1_part_apply_cell(&original_bass[v].dsp.synthone, cell);
+        const unsigned slot = s1_edit[v].slot, position = s1_edit[v].position;
+#if X0X_S1C
+        if (slot >= S1_PATCH_COUNT)
+            FM1_XIP_ENTRY(s1_patch_store_extra)(&original_bass[v].dsp.synthone, sound, v,
+                                                slot - S1_PATCH_COUNT, position);
+        else
+#endif
+        {
+            if (!original_sound_s1_set(cell, slot, position)) continue;
+            s1_part_apply_cell(&original_bass[v].dsp.synthone, cell);
+        }
         bass_tag_set(sound, v, ORIGINAL_SOUND_SYNTHONE, bass_named_preset[v], 1);
     }
 }
@@ -210,13 +278,20 @@ int engine_bass_sound_bank(const sound_t *sound, int voice)
 {
     int bank;
     sound_t *mut = (sound_t *)sound;
-    return mut && (unsigned)voice < NBASS &&
-        !bass_tagged_cell_validate(mut->v[T_303][voice], &mut->bass[voice], &bank) ? bank : -1;
+    if (!mut || (unsigned)voice >= NBASS ||
+        bass_tagged_cell_validate(mut->v[T_303][voice], &mut->bass[voice], &bank)) return -1;
+    return bank;
 }
 X0X_COLD int engine_bass_sound_validate(const sound_t *sound)
 {
     if (!sound) return -1;
-    for (int v = 0; v < NBASS; ++v) if (engine_bass_sound_bank(sound, v) < 0) return -9;
+    for (int v = 0; v < NBASS; ++v) {
+        if (engine_bass_sound_bank(sound, v) < 0) return -9;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+        if ((original_sound_edit_mask(sound->v[T_303][v]) & S1_EXTRA_MASK) &&
+            !s1_extra_valid(s1_sound_extra(sound, (unsigned)v))) return -9;
+#endif
+    }
     return 0;
 }
 #if X0X_BASS_NOTE_SOUND
@@ -240,6 +315,9 @@ int engine_bass_note_validate(const lane_t *l)
     if(l->used!=1 || l->t!=BASS_NOTE_TARGET || l->pat>=NPAT ||
        l->part<PART_303A || l->part>PART_303B || l->v>=NSTEPS ||
        l->i!=BASS_NOTE_VERSION || l->rsv)return -1;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if (original_sound_edit_mask(l->val) & S1_EXTRA_MASK) return -1;
+#endif
     for(int i=BASS_NOTE_USED;i<NSTEPS;i++)if(l->val[i])return -1;
     int rc=bass_tagged_cell_validate(mut->val,(bass_sound_tag_t *)(mut->val+BASS_NOTE_TAG),&bank);
     if(rc)return rc;
@@ -257,6 +335,11 @@ static int bass_note_capture(lane_t *lanes,int pat,int voice,int step,const soun
     next.used=1;next.gen=(uint8_t)(lanes[k].gen+1);next.t=BASS_NOTE_TARGET;
     next.pat=(uint8_t)pat;next.part=(uint8_t)(PART_303A+voice);next.v=(uint8_t)step;next.i=BASS_NOTE_VERSION;
     __builtin_memcpy(next.val,sound->v[T_303][voice],NPARAMS_MAX);
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    /* V1 note locks continue to override just their cell's editable controls. */
+    if (next.val[29] == ORIGINAL_SOUND_SYNTHONE)
+        next.val[25] &= (uint8_t)~(S1_EXTRA_MASK >> 24);
+#endif
     __builtin_memcpy(next.val+BASS_NOTE_MIX,sound->v[T_MIX][PART_303A+voice],MX_NPARAMS);
     if(effective) {
         /* Audio owns motion runtime. Capture what this accepted edge hears,
@@ -348,7 +431,14 @@ static void note_lock_stop(void)
 /* ISR, every sequenced bass onset (s_bon), before the key. */
 static void bass_onset(int v)
 {
-    if (bass_gate_pat[v] < NPAT && !bass_edit_depth) bass_preset_boundary_voice(v);
+    if (bass_gate_pat[v] < NPAT && !bass_edit_depth) {
+        uint32_t before=bass_applied[v];
+        bass_preset_boundary_voice(v);
+        if (mot_on && before!=bass_applied[v] && original_bass[v].status==ORIGINAL_RUNTIME_OK) {
+            int part=PART_303A+v, step=eng_step[part];
+            motion_bank_step(&mot,T_303,v,part,seq.ppat[part],step,seq_next_step(&seq,part,step));
+        }
+    }
 #if X0X_BASS_NOTE_SOUND
     note_lock_onset(v);
 #endif
@@ -370,6 +460,10 @@ X0X_COLD static int bass_restore_part(const sound_t *sound, int v)
     original_switch_gain[v] = 512u; original_quiet_samples[v] = 0;
 #if X0X_SYNTHONE_PATCH
     s1_patch_replaced(v);
+#if X0X_S1C
+    if (rc == ORIGINAL_RUNTIME_OK && (original_sound_edit_mask(sound->v[T_303][v]) & S1_EXTRA_MASK))
+        s1_part_apply_extra(&original_bass[v].dsp.synthone, s1_sound_extra(sound, (unsigned)v));
+#endif
 #endif
     arp_adopt(v, sound, 0);
     bass_named_preset[v] = (int16_t)bass_cell_preset(sound->v[T_303][v]);
@@ -411,9 +505,10 @@ int engine_bass_preset_pending(int v)
     if (!bass_request_snapshot(v, &request)) return 6;
     if (!(request.token & 0x80000000u) || request.token == bass_applied[v]) return 0;
     if (!plat_midi_passed(request.midi) || (int32_t)(cq_r - request.cq) < 0) return 5;
-    if (bass_has_locks(v)) return 4;
+    /* A stationary mod wheel never owns preset admission. */
     if (bass_wheel_mask & (1u << v)) return 3;
-    if (original_runtime_owned(&original_bass[v]) || original_quiet_samples[v] < 512u) return 2;
+    if (live_key_owner[v].gate || (bass_held_src[v]==3 && bass_held_count[v]) || original_runtime_owned(&original_bass[v]) || original_quiet_samples[v] < 512u)
+        return 2;
     return 1;
 }
 X0X_COLD int engine_bass_requested_bank(int v)
@@ -438,10 +533,10 @@ X0X_COLD int engine_bass_base_ready(unsigned mask, const bass_base_state_t *targ
         memcpy(cell, target->cell[v], sizeof cell);
         if (bass_tagged_cell_validate(cell, &tag, &bank)) return -5;
         if (!engine_bass_bank_available(v, bank)) return -2;
-        if (bass_has_locks(v)) return -4;
         /* Typed history restore retains its existing admission contract. Only
          * factory requests own the measured fade/quiescence transition. */
-        if ((bass_wheel_mask & (1u << v)) || original_runtime_active(&original_bass[v])) return 2;
+        if ((bass_wheel_mask & ((1u | (1u << NBASS)) << v)) || live_key_owner[v].gate ||
+            original_runtime_active(&original_bass[v])) return 2;
     }
     return cq_r != cq_w || live_key_r != live_key_w || live_key_cancel ||
         !plat_midi_passed(plat_midi_mark()) ? 2 : 0;
@@ -451,7 +546,8 @@ X0X_COLD void engine_bass_base_restore(unsigned mask)
     for (int v = 0; v < NBASS; ++v) if (mask & (1u << v)) {
         engine_bass_cancel_preset(v);
         live_key_context_retire(v, 0);
-        (void)bass_restore_part(mot_base_snd, v);
+        if (bass_restore_part(mot_base_snd, v)==ORIGINAL_RUNTIME_OK)
+            motion_bank_change(&mot,T_303,v,original_bass[v].kind,original_bass[v].kind);
         for (int i = 0; i < MX_NPARAMS; ++i) apply_base(T_MIX, PART_303A + v, i);
     }
 }
@@ -459,8 +555,10 @@ X0X_COLD int engine_bass_select_preset_at(int v, int bank, int preset, sound_t *
 {
     if ((unsigned)v >= NBASS || !sound || sound != mot_base_snd ||
         (unsigned)preset >= original_sound_factories((unsigned)bank)) return -1;
+#if X0X_S1C
+    if (bank == ORIGINAL_SOUND_SYNTHONE && (unsigned)preset > s1_part_programs()) return -1;
+#endif
     if (!engine_bass_bank_available(v, bank)) return -2;
-    if (bass_has_locks(v)) return -4;
     bass_gate_pat[v] = (uint8_t)((unsigned)pat < NPAT ? pat : 0xFF);
     __asm__ volatile("" ::: "memory");
     uint32_t token = 0x80000000u | ((++bass_request_serial & BASS_REQ_SERIAL_MASK) << BASS_REQ_SERIAL_SHIFT) |
@@ -488,6 +586,7 @@ static void bass_preset_boundary_voice(int v)
         int bank = (int)((token >> BASS_REQ_PRESET_BITS) & 3u), preset = (int)(token & BASS_REQ_PRESET_MASK);
         uint8_t next[32];
         if (!engine_bass_bank_available(v, bank) || !original_sound_init(next, bank, preset)) return;
+        unsigned old_bank=original_bass[v].kind;
         live_key_context_retire(v, 1);
         if (original_runtime_retire(&original_bass[v]) != ORIGINAL_RUNTIME_OK) {
             bass_applied[v] = token;
@@ -501,8 +600,18 @@ static void bass_preset_boundary_voice(int v)
             bass_applied[v] = token;
             return;
         }
+        /* The wheel scanner only queues updates on genuine movement. */
+        mod_ctl[v] = -1;
+        motion_bank_change(&mot,T_303,v,old_bank,original_bass[v].kind);
+#if X0X_BASS_NOTE_SOUND
+        note_lock_applied[v]=0;
+#endif
         original_switch_gain[v] = 512u; original_quiet_samples[v] = 0;
         sound_t *sound = (sound_t *)mot_base_snd;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+        if (original_sound_edit_mask(sound->v[T_303][v]) & S1_EXTRA_MASK)
+            __builtin_memset((uint8_t *)s1_sound_extra(sound, (unsigned)v), 0, S1_EXTRA_BYTES);
+#endif
         __builtin_memcpy(sound->v[T_303][v], next, sizeof next);
         bass_tag_set(sound, v, bank, preset, 0);
 #if X0X_SYNTHONE_PATCH

@@ -1,0 +1,40 @@
+check_locked_settings: 20 settings ok
+firmware/src/dsp/juno6.c:157:29: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+ juno6_envelope_snapshot v={0};
+                            ^
+                            {}
+1 warning generated.
+firmware/src/dsp/s1c/s1c.c:3010:31: warning: unused variable 'comp_stereo' [-Wunused-variable]
+        const s1_comp_pair_fn comp_stereo =
+                              ^
+firmware/src/dsp/s1c/s1c.c:3046:15: warning: unused variable 'x' [-Wunused-variable]
+        float x;
+              ^
+2 warnings generated.
+In file included from firmware/src/x0x.c:209:
+firmware/src/app/ui.c:7310:15: warning: unused variable 'y0' [-Wunused-variable]
+    int i, x, y0, y1;
+              ^
+1 warning generated.
+Chicago FAST32 a: 16385 bit-exact coefficients in 4078 B
+Chicago FAST32 e: 16385 bit-exact coefficients in 14399 B
+loader: image 9844 B at 0x1c0a800, bss end 0x1c0fca0
+loader: ota.bin 8724 B
+generate: cached font, drums, and break bank
+XIP free: 36 B
+pool raw free: 8880 B
+pool reserve: 8192 B
+pool margin: 688 B
+  ok    .ram_text: 852 insns, no calls
+  ok    app code area 552672 B, 36 B free (Bluetooth block at app.bin 0x86ee0)
+  ok    no soft-double routines (single-precision FPU only)
+  ok    image 552636 B; RAM .data+.bss 99248 B of 99840; pool 123984 B of 132864
+  ok    register access: hal/ only (src/, loader/ clean)
+XDATA: 8078 B of 8192 (flash 0xad000), 114 B spare
+FITTAB: 4817 B of 4864 (flash 0x9bc00), 47 B spare
+app      <source>/build/nightly-direct-elite/smk37-elite/x0x.bin  552636 B
+loader   <source>/build/nightly-direct-elite/smk37-elite/loader/ota.bin  8724 B
+package  <source>/build/nightly-direct-elite/x0x-smk37-elite.fwsc  857761 B, identity SMK-37 Elite_900, board smk37
+real 15.95
+user 20.34
+sys 1.06

@@ -49,6 +49,7 @@ typedef struct {
 void master_comp1_pots(int v, uint8_t *thresh, uint8_t *ratio, uint8_t *makeup);
 void master_djf_pots(int v, uint8_t *mode, uint8_t *cutoff);
 
+extern const float master_comp_ratios[10];
 void master_init(master_t *m);
 int master_nparams(void);
 const x0x_param_t *master_param(int i);

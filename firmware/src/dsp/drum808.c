@@ -23,12 +23,27 @@
  * tests/host/run_drum808.sh renders every sound against 8W8 itself. */
 #include "drum808.h"
 #include "fastmath.h"
+#include "../../hal/fm_mac.h"
 #include "../x0x_cold.h"          /* X0X_COLD: cy/hat/cb_init boot; set/get/param UI/MIDI — not render */
 
 #define SR 44100.0f
 #define TWO_PI_SR 1.424758520e-4f              /* 2 pi / 44100 */
 #define PI_SR 7.123792602e-5f                  /* pi / 44100 */
 #define CHUNK 32
+
+#if DNBOX_DIAG_D8_RENDER_SRAM
+#if defined(__PI32V2__)
+#define D8_RENDER_HOT(name) __attribute__((section(".text.d8_render_guarded." #name)))
+#else
+#define D8_RENDER_HOT(name)
+#endif
+#define D8_RENDER_ENTRY(fn) FM1_DELAY_ENTRY(fn)
+#define D8_RENDER_INNER(fn) (fn)
+#else
+#define D8_RENDER_HOT(name)
+#define D8_RENDER_ENTRY(fn) (fn)
+#define D8_RENDER_INNER(fn) FM1_RENDER_ENTRY(fn)
+#endif
 
 /* per-sample voice code; tools/target_obj_check.sh ... -DD8_TICK='static __attribute__((noinline))'
  * keeps each one a function of its own, so its instruction count can be read */
@@ -38,6 +53,11 @@
 #define D8_LIKELY(c) __builtin_expect(!!(c), 1)
 #ifndef D8_TICK
 #define D8_TICK static inline
+#endif
+#if DNBOX_DIAG_D8_COMPACT_CONTROL
+#define D8_CONTROL_SIZE X0X_COLD
+#else
+#define D8_CONTROL_SIZE
 #endif
 
 /* ---- fixed coefficients, exp() evaluated in double and rounded once ------- */
@@ -73,10 +93,20 @@
 /* ======================================================================= */
 
 /* expm1 with full relative accuracy near 0, where 1 - exp(x) is what matters */
-__attribute__((noinline)) static float d8_expm1(float x)
+D8_RENDER_HOT(d8_expm1) __attribute__((noinline)) static float d8_expm1(float x)
 {
     if (x > -0.5f && x < 0.5f) {
         float p = 1.0f / 362880.0f;
+#if DNBOX_DIAG_D8_EXPM1_FMAC
+        p = fm_mac_add(1.0f / 40320.0f, p, x);
+        p = fm_mac_add(1.0f / 5040.0f, p, x);
+        p = fm_mac_add(1.0f / 720.0f, p, x);
+        p = fm_mac_add(1.0f / 120.0f, p, x);
+        p = fm_mac_add(1.0f / 24.0f, p, x);
+        p = fm_mac_add(1.0f / 6.0f, p, x);
+        p = fm_mac_add(0.5f, p, x);
+        p = fm_mac_add(1.0f, p, x);
+#else
         p = p * x + 1.0f / 40320.0f;
         p = p * x + 1.0f / 5040.0f;
         p = p * x + 1.0f / 720.0f;
@@ -85,12 +115,13 @@ __attribute__((noinline)) static float d8_expm1(float x)
         p = p * x + 1.0f / 6.0f;
         p = p * x + 0.5f;
         p = p * x + 1.0f;
+#endif
         return p * x;
     }
     return fm_expf(x) - 1.0f;
 }
 
-__attribute__((noinline)) static float d8_exp(float x) { return (x > -0.5f && x < 0.5f) ? 1.0f + d8_expm1(x) : fm_expf(x); }
+D8_RENDER_HOT(d8_exp) __attribute__((noinline)) static float d8_exp(float x) { return (x > -0.5f && x < 0.5f) ? 1.0f + d8_expm1(x) : fm_expf(x); }
 
 /* float-float (double-single) arithmetic, for set-time values that must match
  * a double or a correctly rounded libm result. Needs strict float evaluation and
@@ -107,7 +138,7 @@ static d8ff_t ff_tsum(float a, float b)
     r.lo = (a - (r.hi - bb)) + (b - bb);
     return r;
 }
-static d8ff_t ff_tprod(float a, float b)
+D8_RENDER_HOT(ff_tprod) static d8ff_t ff_tprod(float a, float b)
 {
     d8ff_t r;
     float c, ah, al, bh, bl;
@@ -148,7 +179,7 @@ static const d8ff_t k_ln2 = {6.931471825e-01f, -1.904654212e-09f};
 
 /* 2^x, correctly rounded but for ties within ~1e-12: Taylor series of e^(f ln2)
  * in float-float. Set time only (~400 flops). */
-__attribute__((noinline)) static float d8_exp2_cr(float x)
+D8_CONTROL_SIZE __attribute__((noinline)) static float d8_exp2_cr(float x)
 {
     float n, f;
     d8ff_t r, s;
@@ -194,7 +225,7 @@ __attribute__((noinline)) static uint32_t ff_to_u32(d8ff_t v)
 }
 
 /* floor(a * b) exactly, for positive a * b < 2^23 (EnvGen's segment length) */
-static int32_t floor_mul(float a, float b)
+D8_RENDER_HOT(floor_mul) static int32_t floor_mul(float a, float b)
 {
     d8ff_t p = ff_tprod(a, b);
     float fl = fm_floorf(p.hi);
@@ -228,29 +259,74 @@ static inline __attribute__((always_inline)) float rng_frand2(d8_rng_t *r)
 }
 
 /* PulseShaper: high shelf, then a diode holding negative swings at one drop */
-D8_TICK float shaper(float *st, float gate)
+D8_RENDER_HOT(shaper) D8_TICK float shaper(float *st, float gate)
 {
     float v;
-    *st = gate + SH_A * (*st - gate);
+    *st = fm_mac_add(gate, SH_A, *st - gate);
     if (gate == 0.0f && fm_fabsf(*st) < 1e-20f)
         *st = 0.0f;                               /* 8W8 carries a -400 dB tail here */
-    v = (gate - *st) + SH_DC * *st;
+    v = fm_mac_add(gate - *st, SH_DC, *st);
     if (v < 0.0f)
         v = 0.71f * d8_expm1(v > -20.0f ? v : -20.0f);
     return v;
 }
 
-static inline __attribute__((always_inline)) float opamp_clip(float v, float rail, float irail) { return rail * fm_tanhf(v * irail); }
+static inline __attribute__((always_inline)) float opamp_clip(float v, float rail, float irail)
+{
+    const float x = v * irail, a = fm_fabsf(x);
+    if (a < 0.0004f) return rail * x;
+    /* The first rounded result changed by the omitted monomials is
+     * 0x1.760bd4p-5. Below this conservative bound the last three Horner
+     * pairs are redundant in binary32 (both signs checked exhaustively). */
+    if (a < 0x1.760000p-5f) {
+        const float z = x * x;
+#if DNBOX_DIAG_D8_CLIP_FMAC
+        /* The PI32 MAC rounds the product before adding the coefficient. */
+        float p = fm_mac_add(0.133333333f, z, -0.0539682540f);
+        p = fm_mac_add(-0.333333333f, z, p);
+        p = fm_mac_add(1.0f, z, p);
+        return rail * (x * p);
+#else
+        return rail * (x * (1.0f + z * (-0.333333333f +
+                        z * (0.133333333f + z * -0.0539682540f))));
+#endif
+    }
+    return rail * fm_tanhf(x);
+}
+
+#if defined(DNBOX_DIAG_D8_SMALL_BP) && DNBOX_DIAG_D8_SMALL_BP
+static inline __attribute__((always_inline)) float bp_small_sine(float x)
+{
+    float x2 = x * x;
+    float p = fm_mac_add(8.333310417e-03f, -1.984015614e-04f, x2);
+    p = fm_mac_add(-1.666666459e-01f, p, x2);
+    p = fm_mac_add(1.0f, p, x2);
+    return p * x;
+}
+#endif
 
 /* BridgedT::set: constant-peak bandpass, clamps as 8W8 */
+#if (DNBOX_DIAG_D8_TOM_BODY_SRAM || DNBOX_DIAG_D8_RENDER_SRAM) && defined(__PI32V2__)
+__attribute__((section(".text.d8_tom_body_guarded")))
+#endif
 __attribute__((noinline)) static void bp_set(d8_bp_t *f, float hz, float q)
 {
     float w, s, sh, alpha, inv;
     hz = hz < 20.0f ? 20.0f : (hz > SR * 0.4f ? SR * 0.4f : hz);
     q = q < 0.3f ? 0.3f : (q > 60.0f ? 60.0f : q);
     w = TWO_PI_SR * hz;
-    s = fm_sin_pi(w);
-    sh = fm_sin_pi(0.5f * w);
+#if defined(DNBOX_DIAG_D8_SMALL_BP) && DNBOX_DIAG_D8_SMALL_BP
+    /* The short Horner form rounds identically for every binary32
+     * w and w/2 in the bounded bandpass range. */
+    if (w <= 0.09f) {
+        s = bp_small_sine(w);
+        sh = bp_small_sine(0.5f * w);
+    } else
+#endif
+    {
+        s = fm_sin_pi(w);
+        sh = fm_sin_pi(0.5f * w);
+    }
     alpha = s / (2.0f * q);
     inv = 1.0f / (1.0f + alpha);
     f->b0 = alpha * inv;
@@ -262,21 +338,21 @@ static inline __attribute__((always_inline)) float bp_run(d8_bp_t *f, float x)
 {
     float bx = f->b0 * x;
     float y = bx + f->z1;
-    f->z1 = (y + y + f->z2) - f->e1 * y;
-    f->z2 = (-bx - y) - f->e2 * y;
+    f->z1 = fm_mac_sub(y + y + f->z2, f->e1, y);
+    f->z2 = fm_mac_sub(-bx - y, f->e2, y);
     return y;
 }
 
 static inline __attribute__((always_inline)) float bq_run(d8_bq_t *f, float x)
 {
-    float y = f->n0 * x + f->z1;
-    f->z1 = (f->n1 * x + (y + y + f->z2)) - f->e1 * y;
-    f->z2 = (f->n2 * x - y) - f->e2 * y;
+    float y = fm_mac_add(f->z1, f->n0, x);
+    f->z1 = fm_mac_sub(fm_mac_add(y + y + f->z2, f->n1, x), f->e1, y);
+    f->z2 = fm_mac_sub(f->n2 * x - y, f->e2, y);
     return y;
 }
 
 /* SuperCollider HPF / LPF (2nd-order Butterworth, prewarped), coefficients only */
-__attribute__((noinline)) static void sc_hpf_set(d8_bq_t *f, float hz)
+D8_RENDER_HOT(sc_hpf_set) __attribute__((noinline)) static void sc_hpf_set(d8_bq_t *f, float hz)
 {
     float c = fm_tanf(PI_SR * hz), c2 = c * c, s2c = c * 1.41421356f;
     float a0 = 1.0f / (1.0f + s2c + c2);
@@ -322,7 +398,7 @@ static void sc_peak_set(d8_bq_t *f, float hz, float rq, float a)
 /* OnePoleHP: set() also clears the state, as 8W8's does */
 static void hp1_set_a(d8_hp1_t *f, float a) { f->a = a; f->z = 0.0f; f->y = 0.0f; }
 __attribute__((noinline)) static void hp1_set(d8_hp1_t *f, float hz) { hp1_set_a(f, d8_exp(-TWO_PI_SR * hz)); }
-static inline float hp1_run(d8_hp1_t *f, float x)
+D8_RENDER_HOT(hp1_run) static inline float hp1_run(d8_hp1_t *f, float x)
 {
     f->y = f->a * (f->y + x - f->z);
     f->z = x;
@@ -337,17 +413,17 @@ static const float k_cy_bp2[7] = {-5.120760045e-01f, 4.815941287e-01f, 5.1207600
                                   -1.055101523e+00f, -5.886905868e-01f, 6.606506222e-01f};
 static inline __attribute__((always_inline)) float bq3_run(d8_bq3_t *f, const float *c, float x)
 {
-    float y = c[0] * x + f->z[0];
-    f->z[0] = c[1] * x - c[4] * y + f->z[1];
-    f->z[1] = c[2] * x - c[5] * y + f->z[2];
-    f->z[2] = c[3] * x - c[6] * y;
+    float y = fm_mac_add(f->z[0], c[0], x);
+    f->z[0] = fm_mac_sub(c[1] * x, c[4], y) + f->z[1];
+    f->z[1] = fm_mac_sub(c[2] * x, c[5], y) + f->z[2];
+    f->z[2] = fm_mac_sub(c[3] * x, c[6], y);
     return y;
 }
 
 /* ---- SuperCollider EnvGen.kr (3.11.2), as sc_ugens.h ---- */
 #define CTRL_RATE 689.0625f                       /* 44100 / 64 */
 
-static void env_arm(d8_env_t *e)
+D8_RENDER_HOT(env_arm) static D8_CONTROL_SIZE void env_arm(d8_env_t *e)
 {
     float end, a1;
     if (e->seg >= e->count) {
@@ -387,7 +463,7 @@ static inline __attribute__((always_inline)) float env_step(d8_env_t *e)
     return e->level;
 }
 
-D8_TICK float env_next(d8_env_t *e)
+D8_RENDER_HOT(env_next) D8_TICK float env_next(d8_env_t *e)
 {
     float t;
     if (D8_UNLIKELY(e->phase >= 64)) {
@@ -397,7 +473,7 @@ D8_TICK float env_next(d8_env_t *e)
     }
     t = (float)e->phase * (1.0f / 64.0f);
     e->phase++;
-    return e->prev + (e->cur - e->prev) * t;
+    return fm_mac_add(e->prev, e->cur - e->prev, t);
 }
 
 /* ======================================================================= */
@@ -410,16 +486,24 @@ D8_TICK float env_next(d8_env_t *e)
 #define D8_QUIET_INIT 3.2e-5f
 #endif
 float drum808_quiet = D8_QUIET_INIT;
+/* An IEEE binary32 magnitude >= 50 also covers NaNs, as the two
+ * ordered range comparisons did. */
+static inline __attribute__((always_inline)) int d8_bad_output(float output)
+{
+    const fm_bits_t bits = {.f = output}, limit = {.f = 50.0f};
+    return (bits.u & 0x7fffffffu) >= limit.u;
+}
+
 #define QUIET(v, o, n)                                                    \
     do {                                                                  \
-        if (__builtin_expect((o) > drum808_quiet || (o) < -drum808_quiet, 1)) (v)->quiet = 0; \
+        if (__builtin_expect(fm_fabsf(o) > drum808_quiet, 1)) (v)->quiet = 0; \
         else if (++(v)->quiet > (n)) (v)->active = 0;                     \
     } while (0)
 
 /* ---- bass drum: sc808_bd_circuit.h ---- */
 #define BD_Q 2.356f
 
-__attribute__((noinline)) static void bd_reset(d8_bd_t *v)
+D8_RENDER_HOT(bd_reset) __attribute__((noinline)) static void bd_reset(d8_bd_t *v)
 {
     v->bt.z1 = v->bt.z2 = 0.0f;
     v->shp = 0.0f;
@@ -458,7 +542,7 @@ static void bd_trigger(d8_bd_t *v, float hz, float decay_k, float tone, float at
     v->coef_age = 0;
 }
 
-D8_TICK float bd_tick(d8_bd_t *v)
+D8_RENDER_HOT(bd_tick) D8_TICK float bd_tick(d8_bd_t *v)
 {
     float gate = 0.0f, vplus, mag, x, y, click, out;
     if (D8_UNLIKELY(v->gate > 0)) {
@@ -470,21 +554,21 @@ D8_TICK float bd_tick(d8_bd_t *v)
     if (v->atk_env < 1e-6f)
         v->atk_env = 0.0f;
     mag = fm_fabsf(v->fb) * (1.0f / 1.35f);
-    v->sigh_env += (mag - v->sigh_env) * 0.0016f;
+    v->sigh_env = fm_mac_add(v->sigh_env, mag - v->sigh_env, 0.0016f);
     if (D8_UNLIKELY(--v->coef_age <= 0)) {
         float sigh = 1.0f + 0.16f * (v->sigh_env < 1.0f ? v->sigh_env : 1.0f);
         float lift = 1.0f + 2.0f * v->atk_amt * v->atk_env;
         v->coef_age = 16;
         bp_set(&v->bt, v->f0 * sigh * lift, BD_Q * lift);
     }
-    x = vplus * v->forward + v->loop_g * opamp_clip(v->fb, 12.0f, 1.0f / 12.0f);
+    x = fm_mac_add(vplus * v->forward, v->loop_g, opamp_clip(v->fb, 12.0f, 1.0f / 12.0f));
     y = bp_run(&v->bt, x);
     v->fb = y;
     click = vplus * v->atk_amt * 0.16f;
-    v->tone_z += ((y + click) - v->tone_z) * v->tone_c;
-    v->dc_z += (v->tone_z - v->dc_z) * 0.0009f;
+    v->tone_z = fm_mac_add(v->tone_z, ((y + click) - v->tone_z), v->tone_c);
+    v->dc_z = fm_mac_add(v->dc_z, v->tone_z - v->dc_z, 0.0009f);
     out = v->tone_z - v->dc_z;
-    if (D8_UNLIKELY(!(out > -50.0f && out < 50.0f))) {
+    if (D8_UNLIKELY(d8_bad_output(out))) {
         bd_reset(v);
         return 0.0f;
     }
@@ -502,7 +586,7 @@ D8_TICK float bd_tick(d8_bd_t *v)
 #define SD_G2 2.282727273e+02f
 #define SD_DECAY_DEF 0.850393713f                 /* 108/127, as the float division */
 
-__attribute__((noinline)) static void sd_reset(d8_sd_t *v)
+D8_RENDER_HOT(sd_reset) __attribute__((noinline)) static void sd_reset(d8_sd_t *v)
 {
     v->bt1.z1 = v->bt1.z2 = v->bt2.z1 = v->bt2.z2 = 0.0f;
     v->shp = 0.0f;
@@ -534,7 +618,7 @@ static void sd_trigger(d8_sd_t *v, float ratio, float decay01, float tone01, flo
     v->quiet = 0;
 }
 
-D8_TICK float sd_tick(d8_sd_t *v)
+D8_RENDER_HOT(sd_tick) D8_TICK float sd_tick(d8_sd_t *v)
 {
     float gate = 0.0f, vplus, s1, s2, shells, n, vca, noise, out;
     if (D8_UNLIKELY(v->gate > 0)) {
@@ -549,9 +633,9 @@ D8_TICK float sd_tick(d8_sd_t *v)
     n = rng_frand2(&v->rng);
     vca = (n > 0.0f ? n : 0.0f) * v->noise_env;
     noise = bq_run(&v->noise_hp, vca);
-    out = shells * 0.1491f + noise * 1.4908f;
+    out = fm_mac_add(shells * 0.1491f, noise, 1.4908f);
     out = bq_run(&v->out_hp, out);
-    if (D8_UNLIKELY(!(out > -50.0f && out < 50.0f))) {
+    if (D8_UNLIKELY(d8_bad_output(out))) {
         sd_reset(v);
         return 0.0f;
     }
@@ -563,6 +647,9 @@ D8_TICK float sd_tick(d8_sd_t *v)
 #define TOM_Q 1.081763729e+01f
 #define TOM_LN100_Q_PI 1.585726294e+01f              /* ln(100) Q / pi */
 
+#if (DNBOX_DIAG_D8_TOM_BODY_SRAM || DNBOX_DIAG_D8_RENDER_SRAM) && defined(__PI32V2__)
+__attribute__((section(".text.d8_tom_body_guarded")))
+#endif
 __attribute__((noinline)) static void tom_reset(d8_tom_t *v)
 {
     v->bt.z1 = v->bt.z2 = 0.0f;
@@ -596,19 +683,38 @@ __attribute__((noinline)) static void tom_trigger(d8_tom_t *v, int mode, float h
     v->quiet = 0;
 }
 
-D8_TICK float tom_tick(d8_tom_t *v)
+static inline __attribute__((always_inline)) float tom_finish(d8_tom_t *v, float strike, float skin)
 {
-    float gate = 0.0f, strike, skin = 0.0f, x, y, out;
-    if (D8_UNLIKELY(v->gate > 0)) {
-        gate = v->accent_v;
-        v->gate--;
+    float x = fm_mac_add(strike + skin, v->loop_g, opamp_clip(v->fb, 12.0f, 1.0f / 12.0f));
+    float y = bp_run(&v->bt, x);
+    v->fb = y;
+    float out = y * v->fwd;
+    v->dc_z = fm_mac_add(v->dc_z, out - v->dc_z, 0.0009f);
+    out -= v->dc_z;
+    if (D8_UNLIKELY(d8_bad_output(out))) {
+        tom_reset(v);
+        return 0.0f;
     }
-    strike = shaper(&v->shp, gate) * 4.0f * (v->mode == 0 ? 1.0f : 0.80f);
-    v->strike_lp_z += (strike - v->strike_lp_z) * v->strike_lp_c;
+    QUIET(v, out, 400);
+    return out;
+}
+
+D8_RENDER_HOT(tom_tick_mode) D8_TICK float tom_tick_mode(d8_tom_t *v, int zero_shaper)
+{
+    float strike = 0.0f, skin = 0.0f;
+    if (D8_UNLIKELY(!zero_shaper)) {
+        float gate = 0.0f;
+        if (D8_UNLIKELY(v->gate > 0)) {
+            gate = v->accent_v;
+            v->gate--;
+        }
+        strike = shaper(&v->shp, gate) * 4.0f * (v->mode == 0 ? 1.0f : 0.80f);
+    }
+    v->strike_lp_z = fm_mac_add(v->strike_lp_z, strike - v->strike_lp_z, v->strike_lp_c);
     strike = v->strike_lp_z;
     if (v->skin_env > 1e-5f) {
         float n = rng_frand2(&v->rng) * v->skin_env * 0.095f * v->accent_v;
-        v->skin_lp_z += (n - v->skin_lp_z) * v->skin_lp_c;
+        v->skin_lp_z = fm_mac_add(v->skin_lp_z, n - v->skin_lp_z, v->skin_lp_c);
         skin = v->skin_lp_z;
         v->skin_env *= D8_TOM_SKIN_C;
     }
@@ -619,19 +725,66 @@ D8_TICK float tom_tick(d8_tom_t *v)
         v->coef_age = 16;
         bp_set(&v->bt, v->f0 * (1.0f + (v->mode == 0 ? 0.085f : 0.03f) * v->pitch_env), TOM_Q);
     }
-    x = strike + skin + v->loop_g * opamp_clip(v->fb, 12.0f, 1.0f / 12.0f);
-    y = bp_run(&v->bt, x);
-    v->fb = y;
-    out = y * v->fwd;
-    v->dc_z += (out - v->dc_z) * 0.0009f;
-    out -= v->dc_z;
-    if (D8_UNLIKELY(!(out > -50.0f && out < 50.0f))) {
-        tom_reset(v);
-        return 0.0f;
-    }
-    QUIET(v, out, 400);
-    return out;
+    return tom_finish(v, strike, skin);
 }
+
+
+D8_RENDER_HOT(tom_tick) D8_TICK float tom_tick(d8_tom_t *v)
+{
+    return tom_tick_mode(v, 0);
+}
+
+#if DNBOX_DIAG_D8_TOM_SKIN_ZERO_SHAPER
+/* A closed gate and the bit pattern +0 leave the pulse shaper at
+ * exactly +0, even while the skin oscillator still runs. All state
+ * affected by the skin, sweep and feedback is published per sample. */
+D8_RENDER_HOT(tom_run_generic) __attribute__((noinline)) static int
+tom_run_generic(d8_tom_t *v, float *out, int n, int zero_shaper)
+{
+    int i;
+    for (i = 0; i < n && v->active; ++i)
+        out[i] = tom_tick_mode(v, zero_shaper);
+    return i;
+}
+#endif
+
+
+#if DNBOX_DIAG_D8_TOM_BODY
+/* Once the shaper is +0 and the skin oscillator is no longer read, neither
+ * can change until a trigger. Leave the strike and feedback recurrences and
+ * all other state stores in the same sample order. */
+#if (DNBOX_DIAG_D8_TOM_BODY_SRAM || DNBOX_DIAG_D8_RENDER_SRAM) && defined(__PI32V2__)
+__attribute__((section(".text.d8_tom_body_guarded")))
+#endif
+__attribute__((noinline)) static int tom_body_run(d8_tom_t *restrict v, float *restrict out, int frames)
+{
+    const float pitch_scale = v->mode == 0 ? 0.085f : 0.03f;
+    int zero_pitch_coefficients = 0;
+    int i;
+    for (i = 0; i < frames && v->active; ++i) {
+        v->strike_lp_z = fm_mac_add(v->strike_lp_z, 0.0f - v->strike_lp_z, v->strike_lp_c);
+        v->pitch_env *= D8_TOM_PITCH_C;
+        if (v->pitch_env < 1e-5f)
+            v->pitch_env = 0.0f;
+        if (D8_UNLIKELY(--v->coef_age <= 0)) {
+            v->coef_age = 16;
+            if (!zero_pitch_coefficients) {
+                bp_set(&v->bt, v->f0 * (1.0f + pitch_scale * v->pitch_env), TOM_Q);
+                zero_pitch_coefficients = v->pitch_env == 0.0f;
+            }
+#if DNBOX_D8_TEST_TOM_TAIL
+            else
+                ++d8_tom_tail_test_cached;
+#endif
+        }
+        out[i] = tom_finish(v, v->strike_lp_z, 0.0f);
+    }
+#if DNBOX_D8_TEST_TOM_TAIL
+    d8_tom_tail_test_frames += (unsigned)i;
+#endif
+    return i;
+}
+#endif
 
 /* ---- claves: sc808_rs_circuit.h ClaveCircuit ---- */
 #define CL_F 2.526332590e+03f
@@ -652,7 +805,7 @@ __attribute__((noinline)) static void cl_trigger(d8_clave_t *v, float ratio, flo
     v->quiet = 0;
 }
 
-D8_TICK float cl_tick(d8_clave_t *v)
+D8_RENDER_HOT(cl_tick) D8_TICK float cl_tick(d8_clave_t *v)
 {
     float gate = 0.0f, y0, y;
     if (D8_UNLIKELY(v->gate > 0)) {
@@ -662,7 +815,7 @@ D8_TICK float cl_tick(d8_clave_t *v)
     y0 = bp_run(&v->bt, shaper(&v->shp, gate) + v->g * opamp_clip(v->fb, 12.0f, 1.0f / 12.0f));
     v->fb = y0;
     y = y0 * 0.55f;
-    if (D8_UNLIKELY(!(y > -50.0f && y < 50.0f))) {
+    if (D8_UNLIKELY(d8_bad_output(y))) {
         v->bt.z1 = v->bt.z2 = 0.0f;
         v->fb = 0.0f;
         v->gate = 0;
@@ -701,7 +854,7 @@ static void ma_trigger(d8_ma_t *v, float ratio, float decay_s, float attack01, f
     v->quiet = 0;
 }
 
-D8_TICK float ma_tick(d8_ma_t *v)
+D8_RENDER_HOT(ma_tick) D8_TICK float ma_tick(d8_ma_t *v)
 {
     float n, y;
     if (v->rising) {
@@ -720,7 +873,7 @@ D8_TICK float ma_tick(d8_ma_t *v)
 static const d8ff_t k_pul_inc = {3.006253711e+04f, -2.567672927e-04f};   /* 2^(-22/12) 1.1 2^32 / sr */
 #define PUL_DUTY 3435973837u                      /* phase < 0.8 */
 
-__attribute__((noinline)) static void rs_trigger(d8_rim_t *v, float hz, float decay, float hpf, float lpf)
+D8_CONTROL_SIZE __attribute__((noinline)) static void rs_trigger(d8_rim_t *v, float hz, float decay, float hpf, float lpf)
 {
     d8_env_t *e = &v->env;
     e->start = 1.0f;
@@ -744,7 +897,7 @@ __attribute__((noinline)) static void rs_trigger(d8_rim_t *v, float hz, float de
     v->quiet = 0;
 }
 
-D8_TICK float rs_tick(d8_rim_t *v)
+D8_RENDER_HOT(rs_tick) D8_TICK float rs_tick(d8_rim_t *v)
 {
     float env, tri, pul, sig;
     uint32_t nph;
@@ -793,7 +946,7 @@ __attribute__((noinline)) static void cp_trigger(d8_cp_t *v, float ratio, float 
     v->quiet = 0;
 }
 
-D8_TICK float cp_tick(d8_cp_t *v)
+D8_RENDER_HOT(cp_tick) D8_TICK float cp_tick(d8_cp_t *v)
 {
     float ctrl, n, y;
     if (v->fired < 3 && v->age >= v->fired * v->spread) {
@@ -808,7 +961,7 @@ D8_TICK float cp_tick(d8_cp_t *v)
     ctrl = v->tooth + v->main_level + v->floor_level;
     v->tooth *= v->tooth_d;
     if (v->main_target > 0.0f) {
-        v->main_level += (v->main_target - v->main_level) * v->main_atk;
+        v->main_level = fm_mac_add(v->main_level, v->main_target - v->main_level, v->main_atk);
         if (v->main_level > 0.98f)
             v->main_target = 0.0f;
     } else
@@ -854,7 +1007,7 @@ __attribute__((noinline)) static int cp_run(d8_cp_t *restrict v, float *restrict
         ctrl = tooth + main_level + floor_level;
         tooth *= tooth_d;
         if (main_target > 0.0f) {
-            main_level += (main_target - main_level) * main_atk;
+            main_level = fm_mac_add(main_level, main_target - main_level, main_atk);
             if (main_level > 0.98f)
                 main_target = 0.0f;
         } else
@@ -869,13 +1022,13 @@ __attribute__((noinline)) static int cp_run(d8_cp_t *restrict v, float *restrict
         /* bp_run(&v->bp, (n > 0 ? n : 0) * ctrl) * 0.62f */
         bx = bp_b0 * ((n > 0.0f ? n : 0.0f) * ctrl);
         y = bx + bp_z1;
-        bp_z1 = (y + y + bp_z2) - bp_e1 * y;
-        bp_z2 = (-bx - y) - bp_e2 * y;
+        bp_z1 = fm_mac_sub(y + y + bp_z2, bp_e1, y);
+        bp_z2 = fm_mac_sub(-bx - y, bp_e2, y);
         y = y * 0.62f;
         /* bq_run(&v->hp, y) */
-        hy = hp_n0 * y + hp_z1;
-        hp_z1 = (hp_n1 * y + (hy + hy + hp_z2)) - hp_e1 * hy;
-        hp_z2 = (hp_n2 * y - hy) - hp_e2 * hy;
+        hy = fm_mac_add(hp_z1, hp_n0, y);
+        hp_z1 = fm_mac_sub(fm_mac_add(hy + hy + hp_z2, hp_n1, y), hp_e1, hy);
+        hp_z2 = fm_mac_sub(hp_n2 * y - hy, hp_e2, hy);
         y = hy;
         if (__builtin_expect(y > drum808_quiet || y < -drum808_quiet, 1)) quiet = 0;
         else if (++quiet > 400) active = 0;
@@ -892,6 +1045,98 @@ __attribute__((noinline)) static int cp_run(d8_cp_t *restrict v, float *restrict
     return i;
 }
 
+#if DNBOX_DIAG_D8_CLAP_SPLIT && DNBOX_DIAG_D8_RENDER_SRAM
+typedef struct {
+    float tooth, main_level, main_target, floor_level;
+    d8_rng_t rng;
+    int32_t fired, age;
+} d8_cp_source_end_t;
+
+D8_RENDER_HOT(cp_split_source) __attribute__((noinline)) static void cp_split_source(
+    const d8_cp_t *restrict v, float *restrict buf, int m, d8_cp_source_end_t *restrict end)
+{
+    const float tooth_d = v->tooth_d, main_d = v->main_d, floor_d = v->floor_d;
+    const float main_atk = v->main_atk;
+    const int32_t spread = v->spread, main_open = v->main_open;
+    float tooth = v->tooth, main_level = v->main_level, main_target = v->main_target;
+    float floor_level = v->floor_level;
+    d8_rng_t rng = v->rng;
+    int32_t fired = v->fired, age = v->age;
+    for (int i = 0; i < m; ++i) {
+        if (fired < 3 && age >= fired * spread) {
+            tooth = 0.80f;
+            fired++;
+        }
+        if (age == main_open) {
+            main_target = 1.0f;
+            floor_level = 0.030f;
+        }
+        age++;
+        const float ctrl = tooth + main_level + floor_level;
+        tooth *= tooth_d;
+        if (main_target > 0.0f) {
+            main_level = fm_mac_add(main_level, main_target - main_level, main_atk);
+            if (main_level > 0.98f)
+                main_target = 0.0f;
+        } else {
+            main_level *= main_d;
+        }
+        floor_level *= floor_d;
+        const float noise = rng_frand2(&rng);
+        buf[i] = (noise > 0.0f ? noise : 0.0f) * ctrl;
+    }
+    *end = (d8_cp_source_end_t){tooth, main_level, main_target, floor_level, rng, fired, age};
+}
+
+D8_RENDER_HOT(cp_run_split) __attribute__((noinline)) static int cp_run_split(
+    d8_cp_t *restrict v, float *restrict buf, int m)
+{
+    d8_cp_source_end_t source;
+    cp_split_source(v, buf, m, &source);
+    d8_bp_t bp = v->bp;
+    d8_bq_t hp = v->hp;
+    const uint8_t active = v->active;
+    int32_t quiet = v->quiet;
+    for (int i = 0; i < m; ++i) {
+        const float y = bq_run(&hp, bp_run(&bp, buf[i]) * 0.62f);
+        if (__builtin_expect(y > drum808_quiet || y < -drum808_quiet, 1))
+            quiet = 0;
+        else
+            ++quiet;
+        buf[i] = y;
+    }
+
+    /* Publish each original owner field after both private passes. */
+    volatile d8_cp_t *const state = v;
+    state->bp.z1 = bp.z1;
+    state->bp.z2 = bp.z2;
+    state->hp.z1 = hp.z1;
+    state->hp.z2 = hp.z2;
+    state->tooth = source.tooth;
+    state->main_level = source.main_level;
+    state->main_target = source.main_target;
+    state->floor_level = source.floor_level;
+    state->rng.s1 = source.rng.s1;
+    state->rng.s2 = source.rng.s2;
+    state->rng.s3 = source.rng.s3;
+    state->fired = source.fired;
+    state->age = source.age;
+    state->quiet = quiet;
+    state->active = active;
+    return m;
+}
+#endif
+
+static inline __attribute__((always_inline)) int cp_run_selected(d8_cp_t *v, float *buf, int m)
+{
+#if DNBOX_DIAG_D8_CLAP_SPLIT && DNBOX_DIAG_D8_RENDER_SRAM
+    /* With this margin even an entirely quiet stretch cannot deactivate. */
+    if (m >= 8 && v->active && v->quiet <= 400 - m)
+        return cp_run_split(v, buf, m);
+#endif
+    return D8_RENDER_INNER(cp_run)(v, buf, m);
+}
+
 /* ---- the metal bank: sc808_mt_circuit.h SchmittBank ---- */
 static const d8ff_t k_bank_inc[6] = {             /* oscHz / sr * 2^32 */
     {2.007239800e+07f, 1.792653054e-01f}, {3.585956800e+07f, 2.173968256e-01f},
@@ -899,12 +1144,16 @@ static const d8ff_t k_bank_inc[6] = {             /* oscHz / sr * 2^32 */
     {7.821515200e+07f, 7.305577993e-01f}, {5.275700000e+07f, 1.910276651e+00f}};
 #define BANK_DUTY 2060725309u                     /* phase < 0.4798 */
 
-__attribute__((noinline)) static void bank_ratio(d8_bank_t *b, float r)
+D8_CONTROL_SIZE __attribute__((noinline)) static void bank_ratio(d8_bank_t *b, float r)
 {
     int i;
     r = r < 0.25f ? 0.25f : (r > 4.0f ? 4.0f : r);
-    for (i = 0; i < 6; i++)
-        b->inc[i] = ff_to_u32(ff_mulf(k_bank_inc[i], r));
+    for (i = 0; i < 6; i++) {
+        const uint32_t inc = ff_to_u32(ff_mulf(k_bank_inc[i], r));
+        if (inc != b->inc[i])
+            b->dt_valid = 0;
+        b->inc[i] = inc;
+    }
 }
 
 /* the two-sample polyBLEP edge correction, on fixed-point phases */
@@ -936,17 +1185,67 @@ static inline __attribute__((always_inline)) float blep_fix(uint32_t t, uint32_t
  * v - 0.0f were no-ops (v is +-1 at the first; x - (+0) == x always). No new struct state. */
 static inline __attribute__((always_inline)) uint32_t bank_dt1(const d8_bank_t *b, int i)
 {
-    float fm1 = b->drift[i] + b->jm1[i] + b->drift[i] * b->jm1[i];
+    float fm1 = fm_mac_add(b->drift[i] + b->jm1[i], b->drift[i], b->jm1[i]);
     float p = (float)b->inc[i] * fm1;
     return b->inc[i] + (uint32_t)(int32_t)(p + (p >= 0.0f ? 0.5f : -0.5f));
 }
+/* Four frames share their output when all phases start at least five steps
+ * from the next edge. No wrap, jitter, or polyBLEP occurs in those frames.
+ * The original sums and the count of positive signs give the same exact
+ * multiple of 2.5, before the original output scaling. */
+#ifdef __clang__
+__attribute__((minsize))
+#endif
+__attribute__((noinline)) static int bank_quiet_four(d8_bank_t *b, float *bus, float *pair, int cb_on)
+{
+    if (b->drift_cnt <= 4 || b->pend_wrap)
+        return 0;
+    unsigned signs = 0;
+    unsigned count = 0;
+    for (unsigned i = 0; i < 6; ++i) {
+        const uint32_t phase = b->ph[i];
+        const uint32_t step = b->dt[i];
+        const unsigned positive = phase < BANK_DUTY;
+        const uint32_t distance = (positive ? BANK_DUTY : 0u) - phase;
+        /* Five steps fit in uint32_t at every supported oscillator tuning. */
+        if (distance < 5u * step)
+            return 0;
+        signs = (signs << 1) | positive;
+        count += positive;
+    }
+#ifdef __clang__
+#pragma clang loop unroll(disable)
+#endif
+    for (unsigned i = 0; i < 6; ++i)
+        b->ph[i] += b->dt[i] << 2;
+    b->drift_cnt -= 4;
+
+    const float sample = ((float)((int)(count << 1) - 6) * 2.5f) * (1.0f / 21.0f);
+    bus[0] = bus[1] = bus[2] = bus[3] = sample;
+    if (cb_on) {
+        const float two = (float)((int)((signs & 1u) + ((signs >> 1) & 1u)) - 1) * 2.5f;
+        pair[0] = pair[1] = pair[2] = pair[3] = two;
+    }
+    return 1;
+}
+
 __attribute__((noinline)) static void bank_block(d8_bank_t *b, float *bus, float *pair, int m, int cb_on)
 {
-    uint32_t dt[6];
+    uint32_t *dt = b->dt;
     int i, n;
-    for (i = 0; i < 6; i++)
-        dt[i] = bank_dt1(b, i);
+    /* Between chunks a step is unchanged unless drum808_trigger retuned
+     * the bank. Drift refresh and wrap still recompute the same step at
+     * the same sample below. No changes to float grouping or RNG order. */
+    if (!b->dt_valid) {
+        for (i = 0; i < 6; i++)
+            dt[i] = bank_dt1(b, i);
+        b->dt_valid = 1;
+    }
     for (n = 0; n < m; n++) {
+        if (!(n & 3) && n + 4 <= m && bank_quiet_four(b, bus + n, cb_on ? pair + n : pair, cb_on)) {
+            n += 3;
+            continue;
+        }
         float sum = 0.0f;
         if (D8_UNLIKELY(--b->drift_cnt <= 0)) {
             b->drift_cnt = 256;
@@ -971,7 +1270,7 @@ __attribute__((noinline)) static void bank_block(d8_bank_t *b, float *bus, float
                 v += blep_fix(t, d);
             if (D8_UNLIKELY(u + d - 1u < d + d - 1u))
                 v -= blep_fix(u, d);
-            sum += v * 2.5f;
+            sum = fm_mac_add(sum, v, 2.5f);
         }
         bus[n] = sum * (1.0f / 21.0f);
         if (cb_on)
@@ -983,7 +1282,7 @@ __attribute__((noinline)) static void bank_block(d8_bank_t *b, float *bus, float
 static inline float menv_tick(d8_menv_t *e)
 {
     if (e->target > 0.0f) {
-        e->v = e->target + (e->v - e->target) * e->up;
+        e->v = fm_mac_add(e->target, e->v - e->target, e->up);
         if (e->v >= e->target * 0.995f)
             e->target = 0.0f;
     } else
@@ -1039,13 +1338,10 @@ static void cy_trigger(d8_cy_t *v, float decay_s, float accent_v)
     v->quiet = 0;
 }
 
-D8_TICK float cy_tick(d8_cy_t *v, float bus)
+static inline __attribute__((always_inline)) void cy_envelopes(d8_cy_t *v)
 {
-    float b1, b2, g1, g2, g3, sus, body_pre, body_dk, body, top_in, top, c1, y;
-    b1 = opamp_clip(bq3_run(&v->bp1, k_cy_bp1, bus), 14.0f, 1.0f / 14.0f);
-    b2 = opamp_clip(bq3_run(&v->bp2, k_cy_bp2, bus), 14.0f, 1.0f / 14.0f);
     if (D8_UNLIKELY(v->e1t > 0.0f)) {
-        v->e1 += (v->e1t - v->e1) * v->atk_c;
+        v->e1 = fm_mac_add(v->e1, v->e1t - v->e1, v->atk_c);
         if (v->e1 > v->e1t * 0.99f)
             v->e1t = 0.0f;
     } else {                                      /* linear discharge, as start - n step */
@@ -1055,31 +1351,39 @@ D8_TICK float cy_tick(d8_cy_t *v, float bus)
             v->e1_n = 0;
         }
         if (v->e1 > 0.0f) {
-            v->e1 = v->e1_base - (float)(++v->e1_n) * v->d1;
+            v->e1 = fm_mac_sub(v->e1_base, (float)(++v->e1_n), v->d1);
             if (v->e1 < 0.0f)
                 v->e1 = 0.0f;
         }
     }
     v->e2 *= v->d2;
     v->e3 *= v->d3;
+}
+
+D8_RENDER_HOT(cy_tick) D8_TICK float cy_tick(d8_cy_t *v, float bus)
+{
+    float b1, b2, g1, g2, g3, sus, body_pre, body_dk, body, top_in, top, c1, y;
+    b1 = opamp_clip(bq3_run(&v->bp1, k_cy_bp1, bus), 14.0f, 1.0f / 14.0f);
+    b2 = opamp_clip(bq3_run(&v->bp2, k_cy_bp2, bus), 14.0f, 1.0f / 14.0f);
+    cy_envelopes(v);
     g1 = knee_gate(v->e1);
     g2 = knee_gate(v->e2);
     g3 = knee_gate(v->e3);
     sus = (1.4f * bp_run(&v->sus1, b1) + bp_run(&v->sus2, b1)) * g1;
     body_pre = bq_run(&v->body_sk, hp1_run(&v->body_hpa, b2));
     body_dk = bp_run(&v->body_res, body_pre);
-    v->body_lp[0] += (body_dk - v->body_lp[0]) * D8_CY_BODY_LPC; body_dk = v->body_lp[0];
-    v->body_lp[1] += (body_dk - v->body_lp[1]) * D8_CY_BODY_LPC; body_dk = v->body_lp[1];
-    v->floor_lp[0] += (body_pre - v->floor_lp[0]) * D8_CY_FLOOR_LPC;
-    v->floor_lp[1] += (v->floor_lp[0] - v->floor_lp[1]) * D8_CY_FLOOR_LPC;
+    v->body_lp[0] = fm_mac_add(v->body_lp[0], body_dk - v->body_lp[0], D8_CY_BODY_LPC); body_dk = v->body_lp[0];
+    v->body_lp[1] = fm_mac_add(v->body_lp[1], body_dk - v->body_lp[1], D8_CY_BODY_LPC); body_dk = v->body_lp[1];
+    v->floor_lp[0] = fm_mac_add(v->floor_lp[0], body_pre - v->floor_lp[0], D8_CY_FLOOR_LPC);
+    v->floor_lp[1] = fm_mac_add(v->floor_lp[1], v->floor_lp[0] - v->floor_lp[1], D8_CY_FLOOR_LPC);
     body = body_dk * g2 + v->floor_lp[1] * (0.065f * g1);
     top_in = bq_run(&v->top_hp, body_pre);
-    v->top_lp += (top_in - v->top_lp) * D8_CY_TOP_LPC;
-    top = v->top_lp * (g3 + 0.005f * g1);
+    v->top_lp = fm_mac_add(v->top_lp, top_in - v->top_lp, D8_CY_TOP_LPC);
+    top = v->top_lp * fm_mac_add(g3, 0.005f, g1);
     c1 = hp1_run(&v->crash_hp, b1);
-    v->crash_lp[0] += (c1 - v->crash_lp[0]) * D8_CY_CRASH_LPC; c1 = v->crash_lp[0];
-    v->crash_lp[1] += (c1 - v->crash_lp[1]) * D8_CY_CRASH_LPC; c1 = v->crash_lp[1];
-    y = sus * 0.042f + body * 1.00f + top * 0.58f + c1 * (0.016f * g2);
+    v->crash_lp[0] = fm_mac_add(v->crash_lp[0], c1 - v->crash_lp[0], D8_CY_CRASH_LPC); c1 = v->crash_lp[0];
+    v->crash_lp[1] = fm_mac_add(v->crash_lp[1], c1 - v->crash_lp[1], D8_CY_CRASH_LPC); c1 = v->crash_lp[1];
+    y = fm_mac_add(fm_mac_add(sus * 0.042f + body * 1.00f, top, 0.58f), c1, 0.016f * g2);
     y = hp1_run(&v->dc, bq_run(&v->out_hp, y * 0.74f));
     if (y > 3.2e-5f || y < -3.2e-5f)
         v->quiet = 0;
@@ -1088,159 +1392,113 @@ D8_TICK float cy_tick(d8_cy_t *v, float bus)
     return y;
 }
 
-/* One stretch of the cymbal: the same ops as cy_tick, with state and the
- * constant coefficients in scalars (their address is never taken, so they
- * do not alias the float output buf). Written back once at the end. */
-__attribute__((noinline)) static int cy_run(d8_cy_t *restrict v, float *restrict buf, const float *restrict bus, int m)
+/* Independent filter chains run over a chunk before the envelope mix. The
+ * board has 16 general-purpose registers for both address and float values.
+ * Keeping the histories in separate loops narrows the per-sample live set. */
+__attribute__((noinline)) static void cy_sustain(d8_cy_t *restrict v, float *restrict sustain,
+                                                float *restrict crash, const float *restrict bus, int n)
 {
-    const float c10 = k_cy_bp1[0], c11 = k_cy_bp1[1], c12 = k_cy_bp1[2], c13 = k_cy_bp1[3];
-    const float c14 = k_cy_bp1[4], c15 = k_cy_bp1[5], c16 = k_cy_bp1[6];
-    const float c20 = k_cy_bp2[0], c21 = k_cy_bp2[1], c22 = k_cy_bp2[2], c23 = k_cy_bp2[3];
-    const float c24 = k_cy_bp2[4], c25 = k_cy_bp2[5], c26 = k_cy_bp2[6];
-    const float sus1_b0 = v->sus1.b0, sus1_e1 = v->sus1.e1, sus1_e2 = v->sus1.e2;
-    const float sus2_b0 = v->sus2.b0, sus2_e1 = v->sus2.e1, sus2_e2 = v->sus2.e2;
-    const float br_b0 = v->body_res.b0, br_e1 = v->body_res.e1, br_e2 = v->body_res.e2;
-    const float sk_n0 = v->body_sk.n0, sk_n1 = v->body_sk.n1, sk_n2 = v->body_sk.n2;
-    const float sk_e1 = v->body_sk.e1, sk_e2 = v->body_sk.e2;
-    const float th_n0 = v->top_hp.n0, th_n1 = v->top_hp.n1, th_n2 = v->top_hp.n2;
-    const float th_e1 = v->top_hp.e1, th_e2 = v->top_hp.e2;
-    const float oh_n0 = v->out_hp.n0, oh_n1 = v->out_hp.n1, oh_n2 = v->out_hp.n2;
-    const float oh_e1 = v->out_hp.e1, oh_e2 = v->out_hp.e2;
-    const float hpa_a = v->body_hpa.a, crhp_a = v->crash_hp.a, dc_a = v->dc.a;
-    const float d1 = v->d1, d2 = v->d2, d3 = v->d3, atk_c = v->atk_c;
-    float bp1z0 = v->bp1.z[0], bp1z1 = v->bp1.z[1], bp1z2 = v->bp1.z[2];
-    float bp2z0 = v->bp2.z[0], bp2z1 = v->bp2.z[1], bp2z2 = v->bp2.z[2];
-    float sus1_z1 = v->sus1.z1, sus1_z2 = v->sus1.z2;
-    float sus2_z1 = v->sus2.z1, sus2_z2 = v->sus2.z2;
-    float br_z1 = v->body_res.z1, br_z2 = v->body_res.z2;
-    float sk_z1 = v->body_sk.z1, sk_z2 = v->body_sk.z2;
-    float th_z1 = v->top_hp.z1, th_z2 = v->top_hp.z2;
-    float oh_z1 = v->out_hp.z1, oh_z2 = v->out_hp.z2;
-    float hpa_y = v->body_hpa.y, hpa_z = v->body_hpa.z;
-    float crhp_y = v->crash_hp.y, crhp_z = v->crash_hp.z;
-    float dc_y = v->dc.y, dc_z = v->dc.z;
-    float blp0 = v->body_lp[0], blp1 = v->body_lp[1];
-    float flp0 = v->floor_lp[0], flp1 = v->floor_lp[1];
-    float clp0 = v->crash_lp[0], clp1 = v->crash_lp[1];
-    float top_lp = v->top_lp;
-    float e1 = v->e1, e2 = v->e2, e3 = v->e3, e1t = v->e1t, e1_base = v->e1_base;
-    int32_t e1_n = v->e1_n, quiet = v->quiet;
-    uint8_t e1_ramp = v->e1_ramp, active = v->active;
-    int i;
-
-    for (i = 0; i < m && active; i++) {
-        float bus_x = bus[i];
-        float b1, b2, g1, g2, g3, sus, body_pre, body_dk, body, top_in, top, c1, y;
-        float bx, yy;
-        /* bq3 bp1 + opamp: the same ops as bq3_run(&v->bp1, k_cy_bp1, bus) */
-        y = c10 * bus_x + bp1z0;
-        bp1z0 = c11 * bus_x - c14 * y + bp1z1;
-        bp1z1 = c12 * bus_x - c15 * y + bp1z2;
-        bp1z2 = c13 * bus_x - c16 * y;
-        b1 = opamp_clip(y, 14.0f, 1.0f / 14.0f);
-        /* bq3 bp2 */
-        y = c20 * bus_x + bp2z0;
-        bp2z0 = c21 * bus_x - c24 * y + bp2z1;
-        bp2z1 = c22 * bus_x - c25 * y + bp2z2;
-        bp2z2 = c23 * bus_x - c26 * y;
-        b2 = opamp_clip(y, 14.0f, 1.0f / 14.0f);
-        if (D8_UNLIKELY(e1t > 0.0f)) {
-            e1 += (e1t - e1) * atk_c;
-            if (e1 > e1t * 0.99f)
-                e1t = 0.0f;
-        } else {                                      /* linear discharge, as start - n step */
-            if (D8_UNLIKELY(!e1_ramp)) {
-                e1_ramp = 1;
-                e1_base = e1;
-                e1_n = 0;
-            }
-            if (e1 > 0.0f) {
-                e1 = e1_base - (float)(++e1_n) * d1;
-                if (e1 < 0.0f)
-                    e1 = 0.0f;
-            }
-        }
-        e2 *= d2;
-        e3 *= d3;
-        g1 = knee_gate(e1);
-        g2 = knee_gate(e2);
-        g3 = knee_gate(e3);
-        /* bp_run sus1 then sus2, as in (1.4f * bp(sus1) + bp(sus2)) * g1 */
-        bx = sus1_b0 * b1;
-        yy = bx + sus1_z1;
-        sus1_z1 = (yy + yy + sus1_z2) - sus1_e1 * yy;
-        sus1_z2 = (-bx - yy) - sus1_e2 * yy;
-        sus = 1.4f * yy;
-        bx = sus2_b0 * b1;
-        yy = bx + sus2_z1;
-        sus2_z1 = (yy + yy + sus2_z2) - sus2_e1 * yy;
-        sus2_z2 = (-bx - yy) - sus2_e2 * yy;
-        sus = (sus + yy) * g1;
-        /* hp1 body_hpa, then bq body_sk */
-        hpa_y = hpa_a * (hpa_y + b2 - hpa_z);
-        hpa_z = b2;
-        yy = sk_n0 * hpa_y + sk_z1;
-        sk_z1 = (sk_n1 * hpa_y + (yy + yy + sk_z2)) - sk_e1 * yy;
-        sk_z2 = (sk_n2 * hpa_y - yy) - sk_e2 * yy;
-        body_pre = yy;
-        /* bp body_res */
-        bx = br_b0 * body_pre;
-        yy = bx + br_z1;
-        br_z1 = (yy + yy + br_z2) - br_e1 * yy;
-        br_z2 = (-bx - yy) - br_e2 * yy;
-        body_dk = yy;
-        blp0 += (body_dk - blp0) * D8_CY_BODY_LPC; body_dk = blp0;
-        blp1 += (body_dk - blp1) * D8_CY_BODY_LPC; body_dk = blp1;
-        flp0 += (body_pre - flp0) * D8_CY_FLOOR_LPC;
-        flp1 += (flp0 - flp1) * D8_CY_FLOOR_LPC;
-        body = body_dk * g2 + flp1 * (0.065f * g1);
-        /* bq top_hp */
-        yy = th_n0 * body_pre + th_z1;
-        th_z1 = (th_n1 * body_pre + (yy + yy + th_z2)) - th_e1 * yy;
-        th_z2 = (th_n2 * body_pre - yy) - th_e2 * yy;
-        top_in = yy;
-        top_lp += (top_in - top_lp) * D8_CY_TOP_LPC;
-        top = top_lp * (g3 + 0.005f * g1);
-        /* hp1 crash_hp */
-        crhp_y = crhp_a * (crhp_y + b1 - crhp_z);
-        crhp_z = b1;
-        c1 = crhp_y;
-        clp0 += (c1 - clp0) * D8_CY_CRASH_LPC; c1 = clp0;
-        clp1 += (c1 - clp1) * D8_CY_CRASH_LPC; c1 = clp1;
-        y = sus * 0.042f + body * 1.00f + top * 0.58f + c1 * (0.016f * g2);
-        /* bq out_hp, then hp1 dc */
-        y = y * 0.74f;
-        yy = oh_n0 * y + oh_z1;
-        oh_z1 = (oh_n1 * y + (yy + yy + oh_z2)) - oh_e1 * yy;
-        oh_z2 = (oh_n2 * y - yy) - oh_e2 * yy;
-        dc_y = dc_a * (dc_y + yy - dc_z);
-        dc_z = yy;
-        y = dc_y;
-        if (y > 3.2e-5f || y < -3.2e-5f)
-            quiet = 0;
-        else if (++quiet > 400 && e1 < DIODE_VON * 0.5f && e2 < DIODE_VON && e3 < DIODE_VON)
-            active = 0;
-        buf[i] = y;
+    for (int i = 0; i < n; ++i)
+        sustain[i] = opamp_clip(bq3_run(&v->bp1, k_cy_bp1, bus[i]), 14.0f, 1.0f / 14.0f);
+    for (int i = 0; i < n; ++i) {
+        const float b1 = sustain[i];
+        sustain[i] = 1.4f * bp_run(&v->sus1, b1) + bp_run(&v->sus2, b1);
+        const float high = hp1_run(&v->crash_hp, b1);
+        v->crash_lp[0] = fm_mac_add(v->crash_lp[0], high - v->crash_lp[0], D8_CY_CRASH_LPC);
+        v->crash_lp[1] = fm_mac_add(v->crash_lp[1], v->crash_lp[0] - v->crash_lp[1], D8_CY_CRASH_LPC);
+        crash[i] = v->crash_lp[1];
     }
+}
 
-    v->bp1.z[0] = bp1z0; v->bp1.z[1] = bp1z1; v->bp1.z[2] = bp1z2;
-    v->bp2.z[0] = bp2z0; v->bp2.z[1] = bp2z1; v->bp2.z[2] = bp2z2;
-    v->sus1.z1 = sus1_z1; v->sus1.z2 = sus1_z2;
-    v->sus2.z1 = sus2_z1; v->sus2.z2 = sus2_z2;
-    v->body_res.z1 = br_z1; v->body_res.z2 = br_z2;
-    v->body_sk.z1 = sk_z1; v->body_sk.z2 = sk_z2;
-    v->top_hp.z1 = th_z1; v->top_hp.z2 = th_z2;
-    v->out_hp.z1 = oh_z1; v->out_hp.z2 = oh_z2;
-    v->body_hpa.y = hpa_y; v->body_hpa.z = hpa_z;
-    v->crash_hp.y = crhp_y; v->crash_hp.z = crhp_z;
-    v->dc.y = dc_y; v->dc.z = dc_z;
-    v->body_lp[0] = blp0; v->body_lp[1] = blp1;
-    v->floor_lp[0] = flp0; v->floor_lp[1] = flp1;
-    v->crash_lp[0] = clp0; v->crash_lp[1] = clp1;
-    v->top_lp = top_lp;
-    v->e1 = e1; v->e2 = e2; v->e3 = e3; v->e1t = e1t; v->e1_base = e1_base;
-    v->e1_n = e1_n; v->quiet = quiet;
-    v->e1_ramp = e1_ramp; v->active = active;
+__attribute__((noinline)) static void cy_body(d8_cy_t *restrict v, float *restrict body,
+                                             float *restrict floor, float *restrict top,
+                                             const float *restrict bus, int n)
+{
+    for (int i = 0; i < n; ++i) {
+        const float b2 = opamp_clip(bq3_run(&v->bp2, k_cy_bp2, bus[i]), 14.0f, 1.0f / 14.0f);
+        body[i] = bq_run(&v->body_sk, hp1_run(&v->body_hpa, b2));
+    }
+#if DNBOX_DIAG_D8_CYM_BODY_SPLIT
+    /* cy_run owns a private filter snapshot. Each branch reads the same
+     * pre-drive signal, so finish floor and top before overwriting it. */
+    for (int i = 0; i < n; ++i) {
+        const float pre = body[i];
+        v->floor_lp[0] = fm_mac_add(v->floor_lp[0], pre - v->floor_lp[0], D8_CY_FLOOR_LPC);
+        v->floor_lp[1] = fm_mac_add(v->floor_lp[1], v->floor_lp[0] - v->floor_lp[1], D8_CY_FLOOR_LPC);
+        floor[i] = v->floor_lp[1];
+        const float edge = bq_run(&v->top_hp, pre);
+        v->top_lp = fm_mac_add(v->top_lp, edge - v->top_lp, D8_CY_TOP_LPC);
+        top[i] = v->top_lp;
+    }
+    for (int i = 0; i < n; ++i) {
+        const float pre = body[i];
+        const float ring = bp_run(&v->body_res, pre);
+        v->body_lp[0] = fm_mac_add(v->body_lp[0], ring - v->body_lp[0], D8_CY_BODY_LPC);
+        v->body_lp[1] = fm_mac_add(v->body_lp[1], v->body_lp[0] - v->body_lp[1], D8_CY_BODY_LPC);
+        body[i] = v->body_lp[1];
+    }
+#else
+    for (int i = 0; i < n; ++i) {
+        const float pre = body[i];
+        const float ring = bp_run(&v->body_res, pre);
+        v->body_lp[0] = fm_mac_add(v->body_lp[0], ring - v->body_lp[0], D8_CY_BODY_LPC);
+        v->body_lp[1] = fm_mac_add(v->body_lp[1], v->body_lp[0] - v->body_lp[1], D8_CY_BODY_LPC);
+        body[i] = v->body_lp[1];
+        v->floor_lp[0] = fm_mac_add(v->floor_lp[0], pre - v->floor_lp[0], D8_CY_FLOOR_LPC);
+        v->floor_lp[1] = fm_mac_add(v->floor_lp[1], v->floor_lp[0] - v->floor_lp[1], D8_CY_FLOOR_LPC);
+        floor[i] = v->floor_lp[1];
+        const float edge = bq_run(&v->top_hp, pre);
+        v->top_lp = fm_mac_add(v->top_lp, edge - v->top_lp, D8_CY_TOP_LPC);
+        top[i] = v->top_lp;
+    }
+#endif
+}
+
+D8_RENDER_HOT(cy_combine) __attribute__((noinline)) static void cy_combine(d8_cy_t *restrict v, float *restrict sustain,
+                                                const float strips[restrict 4][CHUNK], int n)
+{
+    for (int i = 0; i < n; ++i) {
+        cy_envelopes(v);
+        const float g1 = knee_gate(v->e1);
+        const float g2 = knee_gate(v->e2);
+        const float g3 = knee_gate(v->e3);
+        const float sus = sustain[i] * g1;
+        const float body = strips[1][i] * g2 + strips[2][i] * (0.065f * g1);
+        const float top = strips[3][i] * fm_mac_add(g3, 0.005f, g1);
+        float y = fm_mac_add(fm_mac_add(sus * 0.042f + body * 1.00f, top, 0.58f),
+                             strips[0][i], 0.016f * g2);
+#if DNBOX_DIAG_D8_CYM_STAGE_ORDER
+        /* Keep the five-strip mix separate from output filter history. */
+        y = fm_stage_fence(y);
+#endif
+        y = hp1_run(&v->dc, bq_run(&v->out_hp, y * 0.74f));
+        sustain[i] = y;
+        if (y > 3.2e-5f || y < -3.2e-5f)
+            v->quiet = 0;
+        else if (++v->quiet > 400 && v->e1 < DIODE_VON * 0.5f && v->e2 < DIODE_VON && v->e3 < DIODE_VON)
+            v->active = 0;
+    }
+}
+
+D8_RENDER_HOT(cy_run) __attribute__((noinline)) static int cy_run(d8_cy_t *restrict v, float *restrict buf, const float *restrict bus, int m)
+{
+    float strips[4][CHUNK];
+    /* The peer can be stopped before the owning job retires. Keep intermediate
+     * filter histories private until this voice chunk completes, as the scalar
+     * kernel did, so the caller can replay an interrupted chunk. */
+    d8_cy_t next = *v;
+    int i = 0;
+    while (i < m && next.active) {
+        /* A run of at most 400 quiet samples cannot end the voice. Near the
+         * cutoff, advance one sample so later history cannot run past it. */
+        const int remaining = m - i;
+        const int frames = next.quiet <= 400 - remaining ? remaining : 1;
+        D8_RENDER_INNER(cy_sustain)(&next, buf + i, strips[0], bus + i, frames);
+        D8_RENDER_INNER(cy_body)(&next, strips[1], strips[2], strips[3], bus + i, frames);
+        cy_combine(&next, buf + i, strips, frames);
+        i += frames;
+    }
+    *v = next;
     return i;
 }
 
@@ -1304,7 +1562,7 @@ static inline __attribute__((always_inline)) float hat_tick(d8_hat_t *v, float b
     if (v->linear) {
         e = v->lin_level;
         if (D8_UNLIKELY(v->lin_target > 0.0f)) {
-            v->lin_level += (v->lin_target - v->lin_level) * v->lin_atk_c;
+            v->lin_level = fm_mac_add(v->lin_level, v->lin_target - v->lin_level, v->lin_atk_c);
             if (v->lin_level > v->lin_target * 0.99f)
                 v->lin_target = 0.0f;
         } else if (v->lin_hold > 0)
@@ -1326,7 +1584,7 @@ static inline __attribute__((always_inline)) float hat_tick(d8_hat_t *v, float b
     sv = bq_run(&v->skb, bq_run(&v->ska, hp * knee_gate(e)));
     np = v->mode == 1 ? 5 : 1;
     for (k = 0; k < np; k++) {
-        v->lp[k] += (sv - v->lp[k]) * v->lp_c;
+        v->lp[k] = fm_mac_add(v->lp[k], sv - v->lp[k], v->lp_c);
         sv = v->lp[k];
     }
     sv = hp1_run(&v->dc, sv * v->out_scale);
@@ -1339,7 +1597,7 @@ static inline __attribute__((always_inline)) float hat_tick(d8_hat_t *v, float b
 }
 
 /* One stretch of a hat: the same ops as hat_tick, state in scalars. */
-__attribute__((noinline)) static int hat_run(d8_hat_t *restrict v, float *restrict buf, const float *restrict bus, int m)
+D8_RENDER_HOT(hat_run) __attribute__((noinline)) static int hat_run(d8_hat_t *restrict v, float *restrict buf, const float *restrict bus, int m)
 {
     const float ska_n0 = v->ska.n0, ska_n1 = v->ska.n1, ska_n2 = v->ska.n2;
     const float ska_e1 = v->ska.e1, ska_e2 = v->ska.e2;
@@ -1370,7 +1628,7 @@ __attribute__((noinline)) static int hat_run(d8_hat_t *restrict v, float *restri
         if (linear) {
             e = lin_level;                        /* knee uses the level from before this sample's update */
             if (D8_UNLIKELY(lin_target > 0.0f)) {
-                lin_level += (lin_target - lin_level) * lin_atk_c;
+                lin_level = fm_mac_add(lin_level, lin_target - lin_level, lin_atk_c);
                 if (lin_level > lin_target * 0.99f)
                     lin_target = 0.0f;
             } else if (lin_hold > 0)
@@ -1382,14 +1640,14 @@ __attribute__((noinline)) static int hat_run(d8_hat_t *restrict v, float *restri
                     lin_n = 0;
                 }
                 if (lin_level > 0.0f) {
-                    lin_level = lin_base - (float)(++lin_n) * lin_step;
+                    lin_level = fm_mac_sub(lin_base, (float)(++lin_n), lin_step);
                     if (lin_level < 0.0f)
                         lin_level = 0.0f;
                 }
             }
         } else {
             if (env_target > 0.0f) {
-                env_v = env_target + (env_v - env_target) * env_up;
+                env_v = fm_mac_add(env_target, env_v - env_target, env_up);
                 if (env_v >= env_target * 0.995f)
                     env_target = 0.0f;
             } else
@@ -1398,19 +1656,19 @@ __attribute__((noinline)) static int hat_run(d8_hat_t *restrict v, float *restri
         }
         hp = hp * knee_gate(e);
         /* bq ska then skb, as bq_run(&skb, bq_run(&ska, ...)) */
-        yy = ska_n0 * hp + ska_z1;
-        ska_z1 = (ska_n1 * hp + (yy + yy + ska_z2)) - ska_e1 * yy;
-        ska_z2 = (ska_n2 * hp - yy) - ska_e2 * yy;
-        sv = skb_n0 * yy + skb_z1;
-        skb_z1 = (skb_n1 * yy + (sv + sv + skb_z2)) - skb_e1 * sv;
-        skb_z2 = (skb_n2 * yy - sv) - skb_e2 * sv;
+        yy = fm_mac_add(ska_z1, ska_n0, hp);
+        ska_z1 = fm_mac_sub(fm_mac_add(yy + yy + ska_z2, ska_n1, hp), ska_e1, yy);
+        ska_z2 = fm_mac_sub(ska_n2 * hp - yy, ska_e2, yy);
+        sv = fm_mac_add(skb_z1, skb_n0, yy);
+        skb_z1 = fm_mac_sub(fm_mac_add(sv + sv + skb_z2, skb_n1, yy), skb_e1, sv);
+        skb_z2 = fm_mac_sub(skb_n2 * yy - sv, skb_e2, sv);
         /* unrolled: the same cascade as the np-trip loop, no address taken */
-        lp0 += (sv - lp0) * lp_c; sv = lp0;
+        lp0 = fm_mac_add(lp0, sv - lp0, lp_c); sv = lp0;
         if (np == 5) {
-            lp1 += (sv - lp1) * lp_c; sv = lp1;
-            lp2 += (sv - lp2) * lp_c; sv = lp2;
-            lp3 += (sv - lp3) * lp_c; sv = lp3;
-            lp4 += (sv - lp4) * lp_c; sv = lp4;
+            lp1 = fm_mac_add(lp1, sv - lp1, lp_c); sv = lp1;
+            lp2 = fm_mac_add(lp2, sv - lp2, lp_c); sv = lp2;
+            lp3 = fm_mac_add(lp3, sv - lp3, lp_c); sv = lp3;
+            lp4 = fm_mac_add(lp4, sv - lp4, lp_c); sv = lp4;
         }
         sv = sv * out_scale;
         dc_y = dc_a * (dc_y + sv - dc_z);
@@ -1434,6 +1692,150 @@ __attribute__((noinline)) static int hat_run(d8_hat_t *restrict v, float *restri
     v->lin_hold = lin_hold; v->lin_n = lin_n; v->quiet = quiet;
     v->ramp = ramp; v->active = active;
     return i;
+}
+
+#if DNBOX_DIAG_D8_HAT_SPLIT && DNBOX_DIAG_D8_RENDER_SRAM
+typedef struct {
+    float d1, d2, lin_level, lin_target, lin_base, env_v, env_target;
+    int32_t lin_hold, lin_n;
+    uint8_t ramp;
+} d8_hat_gate_end_t;
+
+typedef struct {
+    float ska_z1, ska_z2, skb_z1, skb_z2;
+} d8_hat_shell_end_t;
+
+/* bus belongs to the shared metal bank. Each pass writes only the voice's
+ * private output and local checkpoints. */
+D8_RENDER_HOT(hat_split_gate) __attribute__((noinline)) static void hat_split_gate(
+    const d8_hat_t *restrict v, const float *restrict bus, float *restrict buf,
+    int m, d8_hat_gate_end_t *restrict end)
+{
+    float d1 = v->d1, d2 = v->d2;
+    float lin_level = v->lin_level, lin_target = v->lin_target, lin_base = v->lin_base;
+    float env_v = v->env.v, env_target = v->env.target;
+    int32_t lin_hold = v->lin_hold, lin_n = v->lin_n;
+    uint8_t ramp = v->ramp;
+    for (int i = 0; i < m; ++i) {
+        const float bus_x = bus[i];
+        const float t1 = bus_x - d1;
+        d1 = bus_x;
+        const float hp = (t1 - d2) * 30.0f;
+        d2 = t1;
+        float e;
+        if (v->linear) {
+            e = lin_level;
+            if (D8_UNLIKELY(lin_target > 0.0f)) {
+                lin_level = fm_mac_add(lin_level, lin_target - lin_level, v->lin_atk_c);
+                if (lin_level > lin_target * 0.99f)
+                    lin_target = 0.0f;
+            } else if (lin_hold > 0) {
+                lin_hold--;
+            } else {
+                if (D8_UNLIKELY(!ramp)) {
+                    ramp = 1;
+                    lin_base = lin_level;
+                    lin_n = 0;
+                }
+                if (lin_level > 0.0f) {
+                    lin_level = fm_mac_sub(lin_base, (float)(++lin_n), v->lin_step);
+                    if (lin_level < 0.0f)
+                        lin_level = 0.0f;
+                }
+            }
+        } else {
+            if (env_target > 0.0f) {
+                env_v = fm_mac_add(env_target, env_v - env_target, v->env.up);
+                if (env_v >= env_target * 0.995f)
+                    env_target = 0.0f;
+            } else {
+                env_v *= v->env.down;
+            }
+            e = env_v;
+        }
+        buf[i] = hp * knee_gate(e);
+    }
+    *end = (d8_hat_gate_end_t){d1, d2, lin_level, lin_target, lin_base,
+                              env_v, env_target, lin_hold, lin_n, ramp};
+}
+
+D8_RENDER_HOT(hat_split_shell) __attribute__((noinline)) static void hat_split_shell(
+    const d8_hat_t *restrict v, float *restrict buf, int m, d8_hat_shell_end_t *restrict end)
+{
+    d8_bq_t ska = v->ska, skb = v->skb;
+    for (int i = 0; i < m; ++i)
+        buf[i] = bq_run(&skb, bq_run(&ska, buf[i]));
+    *end = (d8_hat_shell_end_t){ska.z1, ska.z2, skb.z1, skb.z2};
+}
+
+D8_RENDER_HOT(hat_run_split) __attribute__((noinline)) static int hat_run_split(
+    d8_hat_t *restrict v, float *restrict buf, const float *restrict bus, int m)
+{
+    d8_hat_gate_end_t gate;
+    d8_hat_shell_end_t shell;
+    hat_split_gate(v, bus, buf, m, &gate);
+    hat_split_shell(v, buf, m, &shell);
+
+    const float dc_a = v->dc.a, lp_c = v->lp_c, out_scale = v->out_scale;
+    const int open = v->mode == 1;
+    const uint8_t active = v->active;
+    int32_t quiet = v->quiet;
+    float dc_y = v->dc.y, dc_z = v->dc.z;
+    float lp0 = v->lp[0], lp1 = v->lp[1], lp2 = v->lp[2], lp3 = v->lp[3], lp4 = v->lp[4];
+    for (int i = 0; i < m; ++i) {
+        float sv = buf[i];
+        lp0 = fm_mac_add(lp0, sv - lp0, lp_c); sv = lp0;
+        if (open) {
+            lp1 = fm_mac_add(lp1, sv - lp1, lp_c); sv = lp1;
+            lp2 = fm_mac_add(lp2, sv - lp2, lp_c); sv = lp2;
+            lp3 = fm_mac_add(lp3, sv - lp3, lp_c); sv = lp3;
+            lp4 = fm_mac_add(lp4, sv - lp4, lp_c); sv = lp4;
+        }
+        sv = sv * out_scale;
+        dc_y = dc_a * (dc_y + sv - dc_z);
+        dc_z = sv;
+        quiet = (dc_y > 3.2e-5f || dc_y < -3.2e-5f) ? 0 : quiet + 1;
+        buf[i] = dc_y;
+    }
+
+    /* A peer abort can observe this epilogue. Publish the same individual
+     * fields in the same order as the original scalar kernel. */
+    volatile d8_hat_t *const state = v;
+    state->ska.z1 = shell.ska_z1;
+    state->ska.z2 = shell.ska_z2;
+    state->skb.z1 = shell.skb_z1;
+    state->skb.z2 = shell.skb_z2;
+    state->dc.y = dc_y;
+    state->dc.z = dc_z;
+    state->d1 = gate.d1;
+    state->d2 = gate.d2;
+    state->lp[0] = lp0;
+    state->lp[1] = lp1;
+    state->lp[2] = lp2;
+    state->lp[3] = lp3;
+    state->lp[4] = lp4;
+    state->lin_level = gate.lin_level;
+    state->lin_target = gate.lin_target;
+    state->lin_base = gate.lin_base;
+    state->env.v = gate.env_v;
+    state->env.target = gate.env_target;
+    state->lin_hold = gate.lin_hold;
+    state->lin_n = gate.lin_n;
+    state->quiet = quiet;
+    state->ramp = gate.ramp;
+    state->active = active;
+    return m;
+}
+#endif
+
+static inline __attribute__((always_inline)) int hat_run_selected(d8_hat_t *v, float *buf, const float *bus, int m)
+{
+#if DNBOX_DIAG_D8_HAT_SPLIT && DNBOX_DIAG_D8_RENDER_SRAM
+    /* Even if each remaining sample is quiet, this stretch cannot stop. */
+    if (m >= 8 && v->active && v->quiet <= 400 - m)
+        return hat_run_split(v, buf, bus, m);
+#endif
+    return hat_run(v, buf, bus, m);
 }
 
 /* ---- cowbell: sc808_mt_circuit.h CowbellCircuit ---- */
@@ -1469,13 +1871,13 @@ static void cb_trigger(d8_cb_t *v, float decay_s, float accent_v)
     v->quiet = 0;
 }
 
-D8_TICK float cb_tick(d8_cb_t *v, float pair)  /* pair = (o5 + o6) / 2 */
+D8_RENDER_HOT(cb_tick) D8_TICK float cb_tick(d8_cb_t *v, float pair)  /* pair = (o5 + o6) / 2 */
 {
     float x = bp_run(&v->bp, pair), env = v->clank + v->body, sv, y;
     v->clank *= v->clank_d;
     v->body *= v->body_d;
     sv = (x + 0.55f * hp1_run(&v->blb, hp1_run(&v->bla, pair))) * env;
-    sv = sv + 2.0f * sv * sv;
+    sv = fm_mac_add(sv, 2.0f * sv, sv);
     y = hp1_run(&v->hp, sv * 1.9f);
     if (y > 3.2e-5f || y < -3.2e-5f)
         v->quiet = 0;
@@ -1504,8 +1906,8 @@ __attribute__((noinline)) static int cb_run(d8_cb_t *restrict v, float *restrict
         /* bp_run(&v->bp, pair) */
         bx = bp_b0 * pair_x;
         x = bx + bp_z1;
-        bp_z1 = (x + x + bp_z2) - bp_e1 * x;
-        bp_z2 = (-bx - x) - bp_e2 * x;
+        bp_z1 = fm_mac_sub(x + x + bp_z2, bp_e1, x);
+        bp_z2 = fm_mac_sub(-bx - x, bp_e2, x);
         env = clank + body;
         clank *= clank_d;
         body *= body_d;
@@ -1514,8 +1916,8 @@ __attribute__((noinline)) static int cb_run(d8_cb_t *restrict v, float *restrict
         bla_z = pair_x;
         blb_y = blb_a * (blb_y + bla_y - blb_z);
         blb_z = bla_y;
-        sv = (x + 0.55f * blb_y) * env;
-        sv = sv + 2.0f * sv * sv;
+        sv = fm_mac_add(x, 0.55f, blb_y) * env;
+        sv = fm_mac_add(sv, 2.0f * sv, sv);
         /* hp1_run(&v->hp, sv * 1.9f) */
         hp_x = sv * 1.9f;
         hp_y = hp_a * (hp_y + hp_x - hp_z);
@@ -1541,7 +1943,7 @@ __attribute__((noinline)) static int cb_run(d8_cb_t *restrict v, float *restrict
 /* the drive stage: sc808_shape.h                                          */
 /* ======================================================================= */
 
-static void shp_resolve(drum808_t *d, int s)
+static D8_CONTROL_SIZE void shp_resolve(drum808_t *d, int s)
 {
     d8_shp_t *p = &d->shp[s];
     static const float k_mk_exp[7] = {0.0f, 0.6f, 0.42f, 0.65f, 0.45f, 0.5f, 0.0f};
@@ -1555,7 +1957,7 @@ static void shp_resolve(drum808_t *d, int s)
     p->hold = p->k < 1.0f ? 1.0f : 1.0f + (p->k - 1.0f) * 1.7f;
 }
 
-D8_TICK float shape(float x, const d8_shp_t *p, int type, float *st)
+D8_RENDER_HOT(shape) D8_TICK float shape(float x, const d8_shp_t *p, int type, float *st)
 {
     float v, u;
     int i;
@@ -1602,41 +2004,55 @@ D8_TICK float shape(float x, const d8_shp_t *p, int type, float *st)
 /* ======================================================================= */
 
 /* 8W8's pot table (sc808_params.h), per sound and slot: min, max, EXP?, default */
-typedef struct { float min, max; uint8_t exp, def; } d8_spec_t;
-#define TU12 {-12.0f, 12.0f, 0, 64}
-#define TU2 {-2.0f, 2.0f, 0, 64}
-#define TUM {0.5f, 2.0f, 1, 64}
-#define LVL {0.0f, 2.0f, 0, 64}
-#define DRV {0.0f, 10.0f, 0, 0}
-#define DST {0.0f, 6.0f, 0, 0}
-#define SND {0.0f, 1.0f, 0, 0}
-#define NON {0.0f, 1.0f, 0, 0}
-/* Level/tune/decay stay per sound. Thirteen voices share one drive..x2 block
- * (DRV,DST,SND,SND,NON,NON). Kick, snare, and maracas keep private FX columns. */
+typedef struct { uint8_t range, def; } d8_spec_t;
+typedef struct { float min, max; } d8_range_t;
+enum {
+    D8_UNIT, D8_LEVEL, D8_TUNE_12, D8_TUNE_2, D8_DRIVE, D8_DIST,
+    D8_EXP_TUNE, D8_EXP_BD_SD, D8_EXP_TOM, D8_EXP_RIM, D8_EXP_MARACAS,
+    D8_EXP_CLAP, D8_EXP_COWBELL, D8_EXP_CLOSED_HAT, D8_EXP_OPEN_HAT, D8_EXP_CYMBAL
+};
+static const d8_range_t d8_range[] = {
+    [D8_UNIT] = {0.0f, 1.0f}, [D8_LEVEL] = {0.0f, 2.0f},
+    [D8_TUNE_12] = {-12.0f, 12.0f}, [D8_TUNE_2] = {-2.0f, 2.0f},
+    [D8_DRIVE] = {0.0f, 10.0f}, [D8_DIST] = {0.0f, 6.0f},
+    [D8_EXP_TUNE] = {0.5f, 2.0f}, [D8_EXP_BD_SD] = {0.1f, 8.0f},
+    [D8_EXP_TOM] = {0.06f, 2.0f}, [D8_EXP_RIM] = {0.005f, 0.2f},
+    [D8_EXP_MARACAS] = {0.01f, 0.3f}, [D8_EXP_CLAP] = {0.35f, 2.8f},
+    [D8_EXP_COWBELL] = {0.1f, 2.0f}, [D8_EXP_CLOSED_HAT] = {0.03f, 0.5f},
+    [D8_EXP_OPEN_HAT] = {0.08f, 1.5f}, [D8_EXP_CYMBAL] = {0.4f, 6.0f},
+};
+#define TU12 {D8_TUNE_12, 64}
+#define TU2  {D8_TUNE_2, 64}
+#define TUM  {D8_EXP_TUNE, 64}
+#define LVL  {D8_LEVEL, 64}
+#define DRV  {D8_DRIVE, 0}
+#define DST  {D8_DIST, 0}
+#define SND  {D8_UNIT, 0}
+#define NON  {D8_UNIT, 0}
+/* Level, pitch and decay use per-sound defaults. Most sounds share the
+ * Drive through X2 settings. */
 #define D8_SPEC_HEAD 3
 static const d8_spec_t k_spec_fx6[] = {DRV, DST, SND, SND, NON, NON};
-/* BD/SD/MA private FX: share the fx6 prefix, keep only the differing tail cells.
- * BD: DRV,DST then NON,NON from fx6[4..], then private x2. SD/MA: DRV..SND from fx6[0..3]. */
-static const d8_spec_t k_spec_bd_x2[] = {{0.0f, 6.0f, 0, 42}, {0.0f, 1.0f, 0, 24}};
-static const d8_spec_t k_spec_sd_x2[] = {{0.0f, 1.0f, 0, 89}, {0.0f, 1.0f, 0, 64}};
-static const d8_spec_t k_spec_ma_x2[] = {{0.0f, 1.0f, 0, 32}, NON};
+static const d8_spec_t k_spec_bd_x2[] = {{D8_DIST, 42}, {D8_UNIT, 24}};
+static const d8_spec_t k_spec_sd_x2[] = {{D8_UNIT, 89}, {D8_UNIT, 64}};
+static const d8_spec_t k_spec_ma_x2[] = {{D8_UNIT, 32}, NON};
 static const d8_spec_t k_spec_head[D8S_NUM][D8_SPEC_HEAD] = {
-    [D8S_BD] = {LVL, TU12, {0.1f, 8.0f, 1, 87}},
-    [D8S_SD] = {LVL, TU12, {0.1f, 8.0f, 1, 108}},
-    [D8S_LT] = {LVL, TU2,  {0.06f, 2.0f, 1, 68}},
-    [D8S_MT] = {LVL, TU2,  {0.06f, 2.0f, 1, 56}},
-    [D8S_HT] = {LVL, TU2,  {0.06f, 2.0f, 1, 53}},
-    [D8S_LC] = {LVL, TU2,  {0.06f, 2.0f, 1, 58}},
-    [D8S_MC] = {LVL, TU2,  {0.06f, 2.0f, 1, 36}},
-    [D8S_HC] = {LVL, TU2,  {0.06f, 2.0f, 1, 34}},
-    [D8S_RS] = {LVL, TU12, {0.005f, 0.2f, 1, 40}},
-    [D8S_CL] = {LVL, TU12, {0.0f, 1.0f, 0, 64}},
-    [D8S_MA] = {LVL, TU12, {0.01f, 0.3f, 1, 51}},
-    [D8S_CP] = {LVL, TU12, {0.35f, 2.8f, 1, 64}},
-    [D8S_CB] = {LVL, TUM,  {0.1f, 2.0f, 1, 62}},
-    [D8S_CH] = {LVL, TUM,  {0.03f, 0.5f, 1, 47}},
-    [D8S_OH] = {LVL, TUM,  {0.08f, 1.5f, 1, 74}},
-    [D8S_CY] = {LVL, TUM,  {0.4f, 6.0f, 1, 70}},
+    [D8S_BD] = {LVL, TU12, {D8_EXP_BD_SD, 87}},
+    [D8S_SD] = {LVL, TU12, {D8_EXP_BD_SD, 108}},
+    [D8S_LT] = {LVL, TU2,  {D8_EXP_TOM, 68}},
+    [D8S_MT] = {LVL, TU2,  {D8_EXP_TOM, 56}},
+    [D8S_HT] = {LVL, TU2,  {D8_EXP_TOM, 53}},
+    [D8S_LC] = {LVL, TU2,  {D8_EXP_TOM, 58}},
+    [D8S_MC] = {LVL, TU2,  {D8_EXP_TOM, 36}},
+    [D8S_HC] = {LVL, TU2,  {D8_EXP_TOM, 34}},
+    [D8S_RS] = {LVL, TU12, {D8_EXP_RIM, 40}},
+    [D8S_CL] = {LVL, TU12, {D8_UNIT, 64}},
+    [D8S_MA] = {LVL, TU12, {D8_EXP_MARACAS, 51}},
+    [D8S_CP] = {LVL, TU12, {D8_EXP_CLAP, 64}},
+    [D8S_CB] = {LVL, TUM,  {D8_EXP_COWBELL, 62}},
+    [D8S_CH] = {LVL, TUM,  {D8_EXP_CLOSED_HAT, 47}},
+    [D8S_OH] = {LVL, TUM,  {D8_EXP_OPEN_HAT, 74}},
+    [D8S_CY] = {LVL, TUM,  {D8_EXP_CYMBAL, 70}},
 };
 static const d8_spec_t *d8_kspec(int s, int slot)
 {
@@ -1675,16 +2091,17 @@ static const float k_base_note[D8S_NUM] = {
 
 #define SC808_FULL_VELOCITY_GAIN 1.9921260f
 
-static float pot_value(int s, int slot, int pot)
+static D8_CONTROL_SIZE float pot_value(int s, int slot, int pot)
 {
     const d8_spec_t *p = d8_kspec(s, slot);
-    float t = (float)pot / 127.0f;
-    if (p->exp && p->min > 0.0f)
-        return p->min * d8_pow(p->max / p->min, t);
-    return p->min + (p->max - p->min) * t;
+    const d8_range_t *range = &d8_range[p->range];
+    const float t = (float)pot / 127.0f;
+    if (p->range >= D8_EXP_TUNE)
+        return range->min * d8_pow(range->max / range->min, t);
+    return range->min + (range->max - range->min) * t;
 }
 
-static void set_pot(drum808_t *d, int s, int slot, int v)
+static D8_CONTROL_SIZE void set_pot(drum808_t *d, int s, int slot, int v)
 {
     d->pot[s][slot] = (uint8_t)v;
     d->potv[s][slot] = slot == D8P_DIST ? (float)v : pot_value(s, slot, v);
@@ -2044,7 +2461,7 @@ X0X_COLD int drum808_param_si(int track, int i, int pot, float *val)
     *val = v;
     switch (m.slot) {
     case D8P_LEVEL: return X0X_U_GAIN;
-    case D8P_TUNE: return d8_kspec(s, m.slot)->exp ? X0X_U_RATIO : X0X_U_ST;
+    case D8P_TUNE: return d8_kspec(s, m.slot)->range >= D8_EXP_TUNE ? X0X_U_RATIO : X0X_U_ST;
     case D8P_REV: case D8P_DLY: *val = v * 100.0f; return X0X_U_PCT;
     case D8P_DECAY:
         if(track==D8_LT||track==D8_MT||track==D8_HT)return X0X_U_S;
@@ -2119,7 +2536,7 @@ X0X_COLD int drum808_get(const drum808_t *d, int track, int i)
 
 enum { L_BD, L_SD, L_T0, L_T1, L_T2, L_RS, L_CL, L_MA, L_CP, L_CB, L_CH, L_OH, L_CY, L_NUM };
 
-void drum808_init(drum808_t *d)
+D8_CONTROL_SIZE void drum808_init(drum808_t *d)
 {
     int s, k;
     {
@@ -2183,6 +2600,12 @@ __attribute__((noinline)) static void choke_lane(d8_lane_t *l)
 
 __attribute__((noinline)) static float lane_hz(int s, float tune) { return d8_midicps(k_base_note[s] + tune); }
 
+#if DNBOX_DIAG_DRUM_CONTROL_SRAM
+#define D8_TRIGGER_OUT(fn) FM1_XIP_ENTRY(fn)
+__attribute__((noinline, section(".text.realtime_control_sram.drum808_trigger")))
+#else
+#define D8_TRIGGER_OUT(fn) (fn)
+#endif
 void drum808_trigger(drum808_t *d, int track, float vel)
 {
     int s, lane;
@@ -2193,7 +2616,7 @@ void drum808_trigger(drum808_t *d, int track, float vel)
         return;                                   /* drums are one-shots: no note-off */
     if (vel > 1.0f)
         vel = 1.0f;
-    s = track_sound(d, track);
+    s = D8_TRIGGER_OUT(track_sound)(d, track);
     pv = d->potv[s];
     pot = d->pot[s];
     tune = pv[D8P_TUNE];
@@ -2207,6 +2630,14 @@ void drum808_trigger(drum808_t *d, int track, float vel)
     if (volts > 14.0f) volts = 14.0f;
     soft = vgain < 1.0f ? vgain : 1.0f;
 
+#if DNBOX_DIAG_DRUM_CONTROL_SRAM
+    static const uint8_t lanes[D8_NUM] = {
+        [D8_BD]=L_BD, [D8_SD]=L_SD, [D8_LT]=L_T0, [D8_MT]=L_T1, [D8_HT]=L_T2,
+        [D8_RS]=L_RS, [D8_CP]=L_CP, [D8_CB]=L_CB, [D8_CY]=L_CY, [D8_OH]=L_OH, [D8_CH]=L_CH,
+    };
+    lane = track == D8_RS && s == D8S_CL ? L_CL :
+           track == D8_CP && s == D8S_MA ? L_MA : lanes[track];
+#else
     switch (track) {
     case D8_LT: case D8_MT: case D8_HT: lane = L_T0 + (track - D8_LT); break;
     case D8_RS: lane = s == D8S_CL ? L_CL : L_RS; break;
@@ -2217,6 +2648,7 @@ void drum808_trigger(drum808_t *d, int track, float vel)
     case D8_CH: lane = L_CH; break;
     default: lane = track; break;                 /* BD, SD */
     }
+#endif
     d->lane[lane].hit = vgain;
     d->lane[lane].pk = 0.0f;
     d->lane[lane].now = 0.0f;
@@ -2225,12 +2657,60 @@ void drum808_trigger(drum808_t *d, int track, float vel)
     d->lane[lane].snd = (uint8_t)s;
 
     /* the hats share one metal source: CH cuts OH (Mutual: OH cuts CH too) */
-    if (track == D8_CH && d->choke >= 1) { choke_lane(&d->lane[L_OH]); hat_choke(&d->oh); }
-    if (track == D8_OH && d->choke == 2) { choke_lane(&d->lane[L_CH]); hat_choke(&d->ch); }
+    if (track == D8_CH && d->choke >= 1) { D8_TRIGGER_OUT(choke_lane)(&d->lane[L_OH]); D8_TRIGGER_OUT(hat_choke)(&d->oh); }
+    if (track == D8_OH && d->choke == 2) { D8_TRIGGER_OUT(choke_lane)(&d->lane[L_CH]); D8_TRIGGER_OUT(hat_choke)(&d->ch); }
 
+#if DNBOX_DIAG_DRUM_CONTROL_SRAM
+    if (s <= D8S_HC) {
+        if (s == D8S_BD) {
+            D8_TRIGGER_OUT(bd_trigger)(&d->bd, D8_TRIGGER_OUT(lane_hz)(s, tune), (float)pot[D8P_DECAY] / 127.0f, (float)pot[D8P_X1] / 127.0f,
+                       (float)pot[D8P_X2] / 127.0f, volts);
+            d->lane[lane].hit = soft;
+        } else if (s == D8S_SD) {
+            /* Tone: the 808 panel's (8W8 fixes it at the centre, 0.5 = pot 64) */
+            int tp = pot[D8P_X2];
+            float tone = tp <= 64 ? (float)tp * (1.0f / 128.0f) : 0.5f + (float)(tp - 64) * (0.5f / 63.0f);
+            D8_TRIGGER_OUT(sd_trigger)(&d->sd, D8_TRIGGER_OUT(d8_exp2_cr)(tune / 12.0f), (float)pot[D8P_DECAY] / 127.0f, tone,
+                       (float)pot[D8P_X1] / 127.0f, volts);
+            d->lane[lane].hit = soft;
+        } else {
+            D8_TRIGGER_OUT(tom_trigger)(&d->tom[lane - L_T0], s >= D8S_LC, D8_TRIGGER_OUT(lane_hz)(s, tune), decay, volts);
+            d->lane[lane].hit = soft;
+        }
+    } else if (s < D8S_CB) {
+        if (s == D8S_RS) {
+            D8_TRIGGER_OUT(rs_trigger)(&d->rs, D8_TRIGGER_OUT(lane_hz)(s, tune), decay * 9.12f, D8_TRIGGER_OUT(d8_midicps)(63.0f + tune), D8_TRIGGER_OUT(d8_midicps)(118.0f + tune));
+        } else if (s == D8S_CL) {
+            D8_TRIGGER_OUT(cl_trigger)(&d->cl, D8_TRIGGER_OUT(d8_exp2_cr)(tune / 12.0f), (float)pot[D8P_DECAY] / 127.0f, volts);
+            d->lane[lane].hit = soft;
+        } else if (s == D8S_MA) {
+            D8_TRIGGER_OUT(ma_trigger)(&d->ma, D8_TRIGGER_OUT(d8_exp2_cr)(tune / 12.0f), decay, (float)pot[D8P_X1] / 127.0f, volts);
+            d->lane[lane].hit = soft;
+        } else if (s == D8S_CP) {
+            D8_TRIGGER_OUT(cp_trigger)(&d->cp, D8_TRIGGER_OUT(d8_exp2_cr)(tune / 12.0f), decay);
+        }
+    } else {
+        if (s == D8S_CB) {
+            D8_TRIGGER_OUT(bank_ratio)(&d->bank, tune);
+            D8_TRIGGER_OUT(cb_ratio)(&d->cb, tune);
+            D8_TRIGGER_OUT(cb_trigger)(&d->cb, decay, volts);
+            d->lane[lane].hit = soft;
+        } else if (s == D8S_CH) {
+            D8_TRIGGER_OUT(bank_ratio)(&d->bank, tune);
+            D8_TRIGGER_OUT(hat_trigger)(&d->ch, decay, 4.0f);
+        } else if (s == D8S_OH) {
+            D8_TRIGGER_OUT(bank_ratio)(&d->bank, tune);
+            D8_TRIGGER_OUT(hat_trigger)(&d->oh, decay, 4.0f);
+        } else {
+            D8_TRIGGER_OUT(bank_ratio)(&d->bank, tune);
+            D8_TRIGGER_OUT(cy_ratio)(&d->cy, tune);
+            D8_TRIGGER_OUT(cy_trigger)(&d->cy, decay, 4.0f);
+        }
+    }
+#else
     switch (s) {
     case D8S_BD:
-        bd_trigger(&d->bd, lane_hz(s, tune), (float)pot[D8P_DECAY] / 127.0f, (float)pot[D8P_X1] / 127.0f,
+        D8_TRIGGER_OUT(bd_trigger)(&d->bd, D8_TRIGGER_OUT(lane_hz)(s, tune), (float)pot[D8P_DECAY] / 127.0f, (float)pot[D8P_X1] / 127.0f,
                    (float)pot[D8P_X2] / 127.0f, volts);
         d->lane[lane].hit = soft;
         break;
@@ -2238,52 +2718,53 @@ void drum808_trigger(drum808_t *d, int track, float vel)
         /* Tone: the 808 panel's (8W8 fixes it at the centre, 0.5 = pot 64) */
         int tp = pot[D8P_X2];
         float tone = tp <= 64 ? (float)tp * (1.0f / 128.0f) : 0.5f + (float)(tp - 64) * (0.5f / 63.0f);
-        sd_trigger(&d->sd, d8_exp2_cr(tune / 12.0f), (float)pot[D8P_DECAY] / 127.0f, tone,
+        D8_TRIGGER_OUT(sd_trigger)(&d->sd, D8_TRIGGER_OUT(d8_exp2_cr)(tune / 12.0f), (float)pot[D8P_DECAY] / 127.0f, tone,
                    (float)pot[D8P_X1] / 127.0f, volts);
         d->lane[lane].hit = soft;
         break;
     }
     case D8S_LT: case D8S_MT: case D8S_HT: case D8S_LC: case D8S_MC: case D8S_HC:
-        tom_trigger(&d->tom[lane - L_T0], s >= D8S_LC, lane_hz(s, tune), decay, volts);
+        D8_TRIGGER_OUT(tom_trigger)(&d->tom[lane - L_T0], s >= D8S_LC, D8_TRIGGER_OUT(lane_hz)(s, tune), decay, volts);
         d->lane[lane].hit = soft;
         break;
     case D8S_RS:
-        rs_trigger(&d->rs, lane_hz(s, tune), decay * 9.12f, d8_midicps(63.0f + tune), d8_midicps(118.0f + tune));
+        D8_TRIGGER_OUT(rs_trigger)(&d->rs, D8_TRIGGER_OUT(lane_hz)(s, tune), decay * 9.12f, D8_TRIGGER_OUT(d8_midicps)(63.0f + tune), D8_TRIGGER_OUT(d8_midicps)(118.0f + tune));
         break;
     case D8S_CL:
-        cl_trigger(&d->cl, d8_exp2_cr(tune / 12.0f), (float)pot[D8P_DECAY] / 127.0f, volts);
+        D8_TRIGGER_OUT(cl_trigger)(&d->cl, D8_TRIGGER_OUT(d8_exp2_cr)(tune / 12.0f), (float)pot[D8P_DECAY] / 127.0f, volts);
         d->lane[lane].hit = soft;
         break;
     case D8S_MA:
-        ma_trigger(&d->ma, d8_exp2_cr(tune / 12.0f), decay, (float)pot[D8P_X1] / 127.0f, volts);
+        D8_TRIGGER_OUT(ma_trigger)(&d->ma, D8_TRIGGER_OUT(d8_exp2_cr)(tune / 12.0f), decay, (float)pot[D8P_X1] / 127.0f, volts);
         d->lane[lane].hit = soft;
         break;
     case D8S_CP:
-        cp_trigger(&d->cp, d8_exp2_cr(tune / 12.0f), decay);
+        D8_TRIGGER_OUT(cp_trigger)(&d->cp, D8_TRIGGER_OUT(d8_exp2_cr)(tune / 12.0f), decay);
         break;
     case D8S_CB:
-        bank_ratio(&d->bank, tune);
-        cb_ratio(&d->cb, tune);
-        cb_trigger(&d->cb, decay, volts);
+        D8_TRIGGER_OUT(bank_ratio)(&d->bank, tune);
+        D8_TRIGGER_OUT(cb_ratio)(&d->cb, tune);
+        D8_TRIGGER_OUT(cb_trigger)(&d->cb, decay, volts);
         d->lane[lane].hit = soft;
         break;
     case D8S_CH:                                  /* hats and cymbal: velocity is a gain */
-        bank_ratio(&d->bank, tune);
-        hat_trigger(&d->ch, decay, 4.0f);
+        D8_TRIGGER_OUT(bank_ratio)(&d->bank, tune);
+        D8_TRIGGER_OUT(hat_trigger)(&d->ch, decay, 4.0f);
         break;
     case D8S_OH:
-        bank_ratio(&d->bank, tune);
-        hat_trigger(&d->oh, decay, 4.0f);
+        D8_TRIGGER_OUT(bank_ratio)(&d->bank, tune);
+        D8_TRIGGER_OUT(hat_trigger)(&d->oh, decay, 4.0f);
         break;
     default:                                      /* CY */
-        bank_ratio(&d->bank, tune);
-        cy_ratio(&d->cy, tune);
-        cy_trigger(&d->cy, decay, 4.0f);
+        D8_TRIGGER_OUT(bank_ratio)(&d->bank, tune);
+        D8_TRIGGER_OUT(cy_ratio)(&d->cy, tune);
+        D8_TRIGGER_OUT(cy_trigger)(&d->cy, decay, 4.0f);
         break;
     }
+#endif
 }
 
-static int voice_active(const drum808_t *d, int l)
+D8_RENDER_HOT(voice_active) static int voice_active(const drum808_t *d, int l)
 {
     switch (l) {
     case L_BD: return d->bd.active;
@@ -2302,7 +2783,7 @@ static int voice_active(const drum808_t *d, int l)
 
 /* The panel reads the envelope. Each 8W8 voice owns its release and
  * choke, including the oscillator and noise state used on retrigger. */
-static void lane_meter(d8_lane_t *lane, const float *buf, int n)
+D8_RENDER_HOT(lane_meter) static void lane_meter(d8_lane_t *lane, const float *buf, int n)
 {
     float peak = 0.0f;
     for (int i = 0; i < n; i++) {
@@ -2346,7 +2827,7 @@ int drum808_active(const drum808_t *d)
 
 /* Run one voice for up to m samples into buf; stops where 8W8 would stop calling
  * it (the voice went inactive). Returns the samples written. */
-static __attribute__((noinline)) int voice_run(drum808_t *d, int l, float *buf, int m, const float *bus, const float *pair)
+D8_RENDER_HOT(__attribute__) static __attribute__((noinline)) int voice_run(drum808_t *d, int l, float *buf, int m, const float *bus, const float *pair)
 {
     int i;
     switch (l) {
@@ -2354,16 +2835,32 @@ static __attribute__((noinline)) int voice_run(drum808_t *d, int l, float *buf, 
     case L_SD: for (i = 0; i < m && d->sd.active; i++) buf[i] = sd_tick(&d->sd); break;
     case L_T0: case L_T1: case L_T2: {
         d8_tom_t *t = &d->tom[l - L_T0];
+#if DNBOX_DIAG_D8_TOM_BODY
+        const fm_bits_t shaper_state = {.f = t->shp};
+        if (t->gate <= 0 && shaper_state.u == 0 && t->skin_env <= 1e-5f) {
+#if DNBOX_DIAG_D8_TOM_BODY_SRAM && !DNBOX_DIAG_D8_RENDER_SRAM
+            i = FM1_RENDER_ENTRY(tom_body_run)(t, buf, m);
+#else
+            i = tom_body_run(t, buf, m);
+#endif
+            break;
+        }
+#endif
+#if DNBOX_DIAG_D8_TOM_SKIN_ZERO_SHAPER
+        const fm_bits_t pulse = {.f = t->shp};
+        i = tom_run_generic(t, buf, m, t->gate <= 0 && pulse.u == 0u);
+#else
         for (i = 0; i < m && t->active; i++) buf[i] = tom_tick(t);
+#endif
         break;
     }
     case L_RS: for (i = 0; i < m && d->rs.active; i++) buf[i] = rs_tick(&d->rs); break;
     case L_CL: for (i = 0; i < m && d->cl.active; i++) buf[i] = cl_tick(&d->cl); break;
     case L_MA: for (i = 0; i < m && d->ma.active; i++) buf[i] = ma_tick(&d->ma); break;
-    case L_CP: i = cp_run(&d->cp, buf, m); break;
-    case L_CB: i = cb_run(&d->cb, buf, pair, m); break;
-    case L_CH: i = hat_run(&d->ch, buf, bus, m); break;
-    case L_OH: i = hat_run(&d->oh, buf, bus, m); break;
+    case L_CP: i = cp_run_selected(&d->cp, buf, m); break;
+    case L_CB: i = D8_RENDER_INNER(cb_run)(&d->cb, buf, pair, m); break;
+    case L_CH: i = hat_run_selected(&d->ch, buf, bus, m); break;
+    case L_OH: i = hat_run_selected(&d->oh, buf, bus, m); break;
     default: i = cy_run(&d->cy, buf, bus, m); break;
     }
     return i;
@@ -2375,7 +2872,7 @@ static const uint8_t k_lane_track[L_NUM] = {D8_BD, D8_SD, D8_LT, D8_MT, D8_HT, D
                                             D8_CB, D8_CH, D8_OH, D8_CY};
 static float *d8_dry_r;         /* the render in progress: its right side (0: mono) */
 
-__attribute__((noinline)) static void lane_mix(drum808_t *d, d8_lane_t *l, const float *buf, int m, float *dry, float *rev, float *dly,
+D8_RENDER_HOT(lane_mix) __attribute__((noinline)) static void lane_mix(drum808_t *d, d8_lane_t *l, const float *buf, int m, float *dry, float *rev, float *dly,
                      uint16_t audible_tracks)
 {
     const int tr = k_lane_track[l - d->lane];
@@ -2438,7 +2935,7 @@ __attribute__((noinline)) static void lane_mix(drum808_t *d, d8_lane_t *l, const
     }
 }
 
-static void d8_pan_lanes(drum808_t *d, uint32_t lanes, int m)
+D8_RENDER_HOT(d8_pan_lanes) static void d8_pan_lanes(drum808_t *d, uint32_t lanes, int m)
 {
     uint16_t seen = 0;
     int l;
@@ -2455,7 +2952,7 @@ static void d8_pan_lanes(drum808_t *d, uint32_t lanes, int m)
     }
 }
 
-static void d8_render(drum808_t *d, float *dry, float *rev, float *dly, int n, uint16_t audible_tracks,
+D8_RENDER_HOT(d8_render) static void d8_render(drum808_t *d, float *dry, float *rev, float *dly, int n, uint16_t audible_tracks,
                       uint32_t lanes)
 {
     float buf[CHUNK], bus[CHUNK], pair[CHUNK];
@@ -2468,7 +2965,7 @@ static void d8_render(drum808_t *d, float *dry, float *rev, float *dly, int n, u
         /* the shared bank runs only while a metal voice of this call sounds */
         if ((lanes & D8_LANES_METAL) &&
             (cb_on || lane_on(d, L_CH) || lane_on(d, L_OH) || lane_on(d, L_CY))) {
-            bank_block(&d->bank, bus, pair, m, cb_on);
+            D8_RENDER_INNER(bank_block)(&d->bank, bus, pair, m, cb_on);
         }
         for (l = 0; l < L_NUM; l++) {
             if (!(lanes & (1u << l)))
@@ -2502,7 +2999,7 @@ static void d8_render(drum808_t *d, float *dry, float *rev, float *dly, int n, u
 void drum808_render(drum808_t *d, float *dry, float *rev, float *dly, int n)
 {
     d8_dry_r = 0;
-    d8_render(d, dry, rev, dly, n, 0x7FFu, D8_LANES_ALL);
+    D8_RENDER_ENTRY(d8_render)(d, dry, rev, dly, n, 0x7FFu, D8_LANES_ALL);
 }
 
 void drum808_pan_settle(drum808_t *d)
@@ -2518,7 +3015,7 @@ void drum808_render_st_masked(drum808_t *d, float *dry_l, float *dry_r, float *r
                              int n, uint16_t audible_tracks)
 {
     d8_dry_r = dry_r;
-    d8_render(d, dry_l, rev, dly, n, audible_tracks, D8_LANES_ALL);
+    D8_RENDER_ENTRY(d8_render)(d, dry_l, rev, dly, n, audible_tracks, D8_LANES_ALL);
     d8_dry_r = 0;
 }
 
@@ -2526,7 +3023,7 @@ void drum808_render_st_lanes(drum808_t *d, float *dry_l, float *dry_r, float *re
                              int n, uint16_t audible_tracks, uint32_t lanes)
 {
     d8_dry_r = dry_r;
-    d8_render(d, dry_l, rev, dly, n, audible_tracks, lanes);
+    D8_RENDER_ENTRY(d8_render)(d, dry_l, rev, dly, n, audible_tracks, lanes);
     d8_dry_r = 0;
 }
 
@@ -2553,7 +3050,7 @@ void drum808_metal_prepare(drum808_t *d, float raw[4][256], int n, uint16_t audi
         int cb_on = lane_on(d, L_CB);
         d8_pan_lanes(d, D8_LANES_METAL, m);
         if (cb_on || lane_on(d, L_CH) || lane_on(d, L_OH) || lane_on(d, L_CY))
-            bank_block(&d->bank, bus, pair, m, cb_on);
+            FM1_RENDER_ENTRY(bank_block)(&d->bank, bus, pair, m, cb_on);
         for (l = L_CB; l <= L_CY; l++) {
             d8_lane_t *ln = &d->lane[l];
             int mm = m, got, k = l - L_CB;
@@ -2577,7 +3074,7 @@ void drum808_metal_prepare(drum808_t *d, float raw[4][256], int n, uint16_t audi
                     }
                 }
             }
-            got = voice_run(d, l, buf, mm, bus, pair);
+            got = D8_RENDER_ENTRY(voice_run)(d, l, buf, mm, bus, pair);
             for (i = 0; i < got; i++)
                 raw[k][off + i] = buf[i];
             d8_msnap.got[ch][k] = got;
@@ -2622,7 +3119,7 @@ void drum808_finish_rest(drum808_t *d, const float raw[4][256],
             ln->cstep = d8_msnap.cstep[ch][k];
             dr = d8_dry_r;
             d8_dry_r = dr ? dr + off : 0;
-            lane_mix(d, ln, raw[k] + off, got, dry_l + off, rev + off, dly + off, audible_tracks);
+            D8_RENDER_ENTRY(lane_mix)(d, ln, raw[k] + off, got, dry_l + off, rev + off, dly + off, audible_tracks);
             d8_dry_r = dr;
         }
     }

@@ -1,0 +1,11 @@
+[  2000 ms] usb out: 91 3c 64
+[  3000 ms] usb out: 81 3c 00
+[  7896 ms] usb: Configured { product: "DnBOX 0.0.31 SMK-37 Elite", vid: 4617, pid: 1 }
+usb: 135868 SIE accesses (135.9 ms of CPU at 2880 cycles each), 0 packets out, 0 in
+irq levels at the end: [], ie true, skipped 0 cycles
+last 40 ms: 16% of instructions in ISRs = 26.9 M ISR instructions per second (clock 2880 MHz)
+LCD: on the wire 2% of the run (611 ms of 33000 ms)
+LED on-fractions:
+SMK-37 pads (1 frames): 000000 000000 000000 000000 000000 000000 000000 000000 000000 000000 000000 000000 000000 000000 000000 000000
+work/lcd.ppm at 33000 ms; LEDs lit: []; audio peak over the last 0.5 s: 0
+flash: 0 erases / programs

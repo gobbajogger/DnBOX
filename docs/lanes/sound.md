@@ -1,5 +1,30 @@
 # Sound lane
 
+## Selected Synth One idle CPU, 2026-11-30
+
+Production commit `0b906ca` admits all 906 installed factory presets plus INIT;
+the baseline admitted only 37. Complete callback time in the strict 360 MHz
+native emulator falls from about 28.5% to 11.3% of its deadline for INIT and
+42.5% to 11.9% for factory program 0, on both models. After played tails settle,
+strict subnormal-only cleanup also removes the permanent residual-state stall:
+Elite factory 0 falls from 43.6% to 11.9%, with the entire native PCM capture
+identical to the preceding cold-only fix. An intermediate native call-relocation
+fault was corrected and both models passed the new call-closure audit.
+
+The full change adds 60 B of flash and no RAM, leaving 20/28 B free XIP on
+Elite/Pro. All eight final focused checks, the 907-patch/512-boundary matrix,
+both runtime owners, queued notes, sustain, tails, and arp restart pass.
+The ordinary-suite inventory remains 496 pass / 63 baseline or environment
+failures / 2 optional not-run; it is not a release-suite pass. Native performance
+is measured in the emulator, with no physical-device or heavy-scene claim.
+[Fix, patch, reproduction and evidence](../sound/synthone-idle-20261130/verification.md).
+
+## Synth One keyboard editor, 2026-11-30
+
+On either Synth One bass part, open PARA, then SCALE. Choose a control group and turn K3 to edit. The SOUND page has Bank and Preset selectors. Each part has 91 patch controls and the arpeggiator has all 19 Synth One divisions. FX Sync Tempo sets the LFO, pan, and delay divisions for that part. The arpeggiator uses the project tempo.
+
+Patch edits save independently and support undo and redo. Projects with extended patch edits require a build that supports the extension. The full factory audio comparison passed the agreed level and spectral limits on 481 of 906 presets. That result holds the Nightly promotion. [Keyboard, persistence, and preset tests](../../tests/host/preset_navigation_noop_test.c) · [Factory audio comparison](../../tests/host/run_s1c_nightly_reference.py)
+
 ## Draft #985 populated playback and original effects
 
 The [engine qualification report](../sound/engine-qualification.md) tracks the four populated 360 MHz scenes, effects coverage and the S4 pairs. The Chicago overlap correction passes its level and harmonic checks across the measured transition, and 64 onset offsets select the preceding pitch. Both parts have an independent Synth One rate reducer with 128 original-stage comparisons. The seven-engine effects matrix, final populated deadlines and 14 full original stereo pairs remain open. Use the original build-9 app and its embedded AU for S4. The release banks supply the selections directly.

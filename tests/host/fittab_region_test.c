@@ -98,6 +98,50 @@ int main(void)
     assert(fittab_blob(region, 8, FITTAB_BYTES, crc) == 0);
     assert(fittab_blob(0, sizeof region, FITTAB_BYTES, crc) == 0);
 
+    /* Required RO data has its own identity and does not reinterpret the FTB1 prefix. */
+    memcpy(bad, region, sizeof bad);
+    assert(!fittab_rodata_valid(bad, sizeof bad, 2485, crc));  /* erased tail, valid FTB1 */
+    uint8_t *ext = bad + FITTAB_RODATA_OFFSET;
+    for (k = 0; k < 2485; ++k) ext[16 + k] = (uint8_t)(k * 73u + 17u);
+    uint32_t ext_crc = x0x_crc32(ext + 16, 2485);
+    put32(ext, FITTAB_RODATA_MAGIC);
+    put32(ext + 4, 2485);
+    put32(ext + 8, ext_crc);
+    put32(ext + 12, ext_crc);
+    assert(fittab_blob(bad, sizeof bad, FITTAB_BYTES, crc) == bad + FITTAB_HDR);
+    assert(fittab_rodata_valid(bad, sizeof bad, 2485, ext_crc));
+    assert(!fittab_rodata_valid(bad, sizeof bad, 2485, ext_crc ^ 1u));
+    assert(!fittab_rodata_valid(bad, sizeof bad, 2484, ext_crc));
+    assert(!fittab_rodata_valid(bad, FITTAB_RODATA_OFFSET - 1, 2485, ext_crc));
+    assert(!fittab_rodata_valid(0, sizeof bad, 2485, ext_crc));
+    for (k = 0; k < 16 + 2485; ++k) {
+        ext[k] ^= 1;
+        assert(!fittab_rodata_valid(bad, sizeof bad, 2485, ext_crc));
+        ext[k] ^= 1;
+    }
+
+    /* Compact in-app readback validates the legacy identity and the entire factory payload. */
+    uint8_t in_app[0x1300];
+    memcpy(in_app, region, FITTAB_HDR);
+    ext = in_app + FITTAB_HDR;
+    const uint32_t table_len = 0x570u + 908u + 2485u;
+    for (k = 0; k < table_len; ++k) ext[16 + k] = (uint8_t)(k * 171u + 13u);
+    ext_crc = x0x_crc32(ext + 16, table_len);
+    put32(ext, FITTAB_RODATA_MAGIC);
+    put32(ext + 4, table_len);
+    put32(ext + 8, ext_crc);
+    put32(ext + 12, ext_crc);
+    assert(fittab_in_app_valid(in_app, sizeof in_app, crc, table_len, ext_crc));
+    assert(!fittab_in_app_valid(in_app, sizeof in_app, crc ^ 1u, table_len, ext_crc));
+    assert(!fittab_in_app_valid(in_app, sizeof in_app, crc, table_len, ext_crc ^ 1u));
+    assert(!fittab_in_app_valid(in_app, sizeof bad, crc, table_len, ext_crc));
+    assert(!fittab_in_app_valid(in_app, FITTAB_HDR * 2 + table_len - 1, crc, table_len, ext_crc));
+    for (k = 0; k < FITTAB_HDR * 2 + table_len; ++k) {
+        in_app[k] ^= 1;
+        assert(!fittab_in_app_valid(in_app, sizeof in_app, crc, table_len, ext_crc));
+        in_app[k] ^= 1;
+    }
+
     puts("FITTAB region: 0xFE000-0xFEFFF, loader one sector only, key_mac 0xFF000 refused, "
          "header check returns absent PASS");
     return 0;

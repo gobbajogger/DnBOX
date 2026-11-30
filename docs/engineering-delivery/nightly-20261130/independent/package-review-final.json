@@ -1,0 +1,193 @@
+{
+  "source_commit": "8c92eaa1ea45924d7f121b9de7d7db2be8247b0f",
+  "published_source_commit": "8c92eaa1ea45924d7f121b9de7d7db2be8247b0f",
+  "source_tree": "45e6321b7e99c43173737cabb97be6b2b861be08",
+  "independent_parser": true,
+  "package_log_hashes_verified": 35,
+  "models": {
+    "elite": {
+      "sha256": "78618c1b42f97f42502b95a1a02399cc8ef96dc57c1ff12343e64b01cc59dc1b",
+      "size": 857761,
+      "crc32": "03f89b1f",
+      "product": "SMK-37 Elite_900",
+      "app_bytes": 552120,
+      "app_xip_spare": 552,
+      "tail_bytes": 1266,
+      "tail_spare": 46,
+      "tail_differs_from_published": true,
+      "all_nonapp_regions_preserved": true,
+      "actual_loader_rebuild_matches": true,
+      "controller": {
+        "size": 61552,
+        "sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+        "crc32": "9f78fdb8",
+        "block_crc32": "297cc0a4",
+        "header_crc32": "564a8f55"
+      },
+      "font": {
+        "length": 8062,
+        "identity": "94000519",
+        "spare_bytes": 114
+      },
+      "fittab": {
+        "payload_bytes": 4785,
+        "sha256": "ec0b197148b9366475bc4ba80647112b937422197ee6bcc11e4b74bc862c77e6",
+        "spare_bytes": 47
+      },
+      "elf": {
+        "tail_section_matches": true,
+        "load_segments_match": true,
+        "ordinary_ram_free_bytes": 748,
+        "pool_margin_bytes": 688
+      },
+      "slots": [
+        [
+          794624,
+          65536
+        ],
+        [
+          876544,
+          53248
+        ],
+        [
+          733184,
+          32768
+        ]
+      ],
+      "emulator_fixture_and_artifact_hashes_verified": true,
+      "changed_app_area_bytes": 503450,
+      "sections": {
+        "flash.bin": {
+          "bytes": 643072,
+          "sha256": "ffa36cb2a5379250a6980192f8d2548c2ae8da3c86faeef83da4177bcf48af2e",
+          "crc16": "8962"
+        },
+        "ota.bin": {
+          "bytes": 8724,
+          "sha256": "800c5ea56487f85c047466ed4e3970b2d070c4f73551582c926e3de82622d4fa",
+          "crc16": "5a12"
+        },
+        "xdata.bin": {
+          "bytes": 8192,
+          "sha256": "287ad97fbe933727b44cfd6865912b14c8a5854b450ca342441d0f16497153b1",
+          "crc16": "b21f"
+        },
+        "s1-head.bin": {
+          "bytes": 69632,
+          "sha256": "1577d38450d79ffcf2935332e78ac289b3f1315256a1770c2b6d672febc7a74d",
+          "crc16": "6b71"
+        },
+        "s1-tail.bin": {
+          "bytes": 16384,
+          "sha256": "23206eb8ad6acc86cb10ba5468bf8f05589792cc462ca063f512c927fd902057",
+          "crc16": "2375"
+        },
+        "break1.bin": {
+          "bytes": 60237,
+          "sha256": "77ae0a208740797b35f5a92164980e8a48b1529e5c003ff9e706481719500cf8",
+          "crc16": "cfc9"
+        },
+        "break2.bin": {
+          "bytes": 50061,
+          "sha256": "5c87d668124fff63d092acb0493c94515a9010463c148c0fc9bf522bea0ee947",
+          "crc16": "88ff"
+        }
+      }
+    },
+    "pro": {
+      "sha256": "1b70304dc4e1abc8dc99a91dc0c5dfb9c10ba7a4e0050cc9b1631109ec8c57d3",
+      "size": 857761,
+      "crc32": "2126956b",
+      "product": "SMK-37 Pro_900",
+      "app_bytes": 552112,
+      "app_xip_spare": 560,
+      "tail_bytes": 1266,
+      "tail_spare": 46,
+      "tail_differs_from_published": true,
+      "all_nonapp_regions_preserved": true,
+      "actual_loader_rebuild_matches": true,
+      "controller": {
+        "size": 61552,
+        "sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+        "crc32": "9f78fdb8",
+        "block_crc32": "297cc0a4",
+        "header_crc32": "564a8f55"
+      },
+      "font": {
+        "length": 8062,
+        "identity": "94000519",
+        "spare_bytes": 114
+      },
+      "fittab": {
+        "payload_bytes": 4785,
+        "sha256": "ec0b197148b9366475bc4ba80647112b937422197ee6bcc11e4b74bc862c77e6",
+        "spare_bytes": 47
+      },
+      "elf": {
+        "tail_section_matches": true,
+        "load_segments_match": true,
+        "ordinary_ram_free_bytes": 748,
+        "pool_margin_bytes": 688
+      },
+      "slots": [
+        [
+          794624,
+          65536
+        ],
+        [
+          876544,
+          53248
+        ],
+        [
+          733184,
+          32768
+        ]
+      ],
+      "emulator_fixture_and_artifact_hashes_verified": true,
+      "changed_app_area_bytes": 503435,
+      "sections": {
+        "flash.bin": {
+          "bytes": 643072,
+          "sha256": "4358a426f4146c1c34fdf5b7060e3200e384046068a546efb9b0082dfd3e1cdc",
+          "crc16": "b24b"
+        },
+        "ota.bin": {
+          "bytes": 8718,
+          "sha256": "67ffe2a63fc555e0462f0e0ab783f510cecb7a64fa870a4d3a1a007644a6b9b4",
+          "crc16": "5e93"
+        },
+        "xdata.bin": {
+          "bytes": 8192,
+          "sha256": "287ad97fbe933727b44cfd6865912b14c8a5854b450ca342441d0f16497153b1",
+          "crc16": "b21f"
+        },
+        "s1-head.bin": {
+          "bytes": 69632,
+          "sha256": "1577d38450d79ffcf2935332e78ac289b3f1315256a1770c2b6d672febc7a74d",
+          "crc16": "6b71"
+        },
+        "s1-tail.bin": {
+          "bytes": 16384,
+          "sha256": "23206eb8ad6acc86cb10ba5468bf8f05589792cc462ca063f512c927fd902057",
+          "crc16": "2375"
+        },
+        "break1.bin": {
+          "bytes": 60237,
+          "sha256": "77ae0a208740797b35f5a92164980e8a48b1529e5c003ff9e706481719500cf8",
+          "crc16": "cfc9"
+        },
+        "break2.bin": {
+          "bytes": 50061,
+          "sha256": "5c87d668124fff63d092acb0493c94515a9010463c148c0fc9bf522bea0ee947",
+          "crc16": "88ff"
+        }
+      }
+    }
+  },
+  "result": "PASS",
+  "limits": [
+    "No device boot or writes",
+    "No full factory parity or product-gate claim",
+    "Installer/catalog review is separate"
+  ]
+}

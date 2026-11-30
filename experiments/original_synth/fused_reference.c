@@ -30,6 +30,26 @@ int original_fma_finite_bits_reference(uint32_t a,uint32_t b,uint32_t c,uint32_t
   if(cmp<0){for(unsigned i=0;i<LIMBS;i++){uint32_t t=x[i];x[i]=y[i];y[i]=t;}sign=csign;}
   uint64_t borrow=0;for(unsigned i=0;i<LIMBS;i++){uint64_t sub=(uint64_t)y[i]+borrow;uint64_t old=x[i];x[i]=(uint32_t)(old-sub);borrow=old<sub;}
  }
+#if DNBOX_DIAG_CHICAGO_FMA_WORD_ROUND
+ /* Find the highest set limb, then read the retained 24 bits from
+  * at most two adjacent words. The cutoff is always at least bit 149. */
+ unsigned upper=LIMBS;
+ while(upper&&!x[upper-1])--upper;
+ if(!upper){*out=sign<<31;return 1;}
+ unsigned high=upper*32u-1u-(unsigned)__builtin_clz(x[upper-1]);
+ unsigned shift=high>172u?high-23u:149u;
+ unsigned word=shift>>5,offset=shift&31u;
+ uint32_t q=x[word]>>offset;
+ if(offset&&word+1u<LIMBS)q|=x[word+1u]<<(32u-offset);
+ q&=0x00ffffffu;
+ unsigned half_bit=shift-1u,half_word=half_bit>>5,half_offset=half_bit&31u;
+ uint32_t round_limb=x[half_word];
+ if((round_limb>>half_offset)&1u){
+  unsigned sticky=round_limb&((1u<<half_offset)-1u);
+  for(unsigned i=0;i<half_word&&!sticky;i++)sticky=x[i];
+  if(sticky||(q&1u))q++;
+ }
+#else
  int high=LIMBS*32-1;while(high>=0&&!bit_at(x,(unsigned)high))high--;
  if(high<0){*out=sign<<31;return 1;}
  unsigned shift=high>172?(unsigned)high-23:149u; /* minsub unit2^-149 */
@@ -37,6 +57,7 @@ int original_fma_finite_bits_reference(uint32_t a,uint32_t b,uint32_t c,uint32_t
  unsigned halfway=bit_at(x,shift-1),sticky=0;
  for(unsigned i=0;i<shift-1&&!sticky;i++)sticky=bit_at(x,i);
  if(halfway&&(sticky||(q&1)))q++;
+#endif
  if(q>=0x1000000u){q>>=1;shift++;}
  if(!q){*out=sign<<31;return 1;}
  if(shift==149&&q<0x800000u){*out=(sign<<31)|q;return 1;}
@@ -63,17 +84,31 @@ int original_fma_compact_bits(uint32_t a,uint32_t b,uint32_t c,uint32_t *out){
  uint64_t product=(uint64_t)ma*mb,addend=mc;unsigned sign=(a^b)>>31,csign=c>>31;
  if(!product&&!addend){*out=(sign==csign?sign:0u)<<31;return 1;}
  int ep=ea+eb;
- /* Less than one quarter of the addend's encoded ulp cannot cross either
-  * RNE midpoint, including the narrower interval below a binade boundary.
-  * Strict exponent bound, no tie shortcut; valid for subnormal addends too. */
- if(addend&&(!product||ep+(int)width64(product)<=ec-2)){*out=c;return 1;}
- /* Remove only exact powers of two, avoiding unnecessary alignment width
-  * when table differences or control constants have short significands. */
- if(product){unsigned z=trailing64(product);product>>=z;ep+=(int)z;}
- if(addend){unsigned z=trailing64(addend);addend>>=z;ec+=(int)z;}
- int base=product?(addend?(ep<ec?ep:ec):ep):ec;
- unsigned sp=product?(unsigned)(ep-base):0,sc=addend?(unsigned)(ec-base):0;
- if(sp>62||sc>62||width64(product)+sp>62||width64(addend)+sc>62)return 0;
+ int base;
+ unsigned sp,sc;
+#if DNBOX_DIAG_CHICAGO_FMA_ALIGN
+ const int spread=ec-ep;
+ if(product&&addend&&spread>=-14&&spread<=38){
+  /* 48 product bits plus at most 14, or 24 addend bits plus at most
+   * 38. Both magnitudes and their sum fit the same exact domain. */
+  sp=spread<0?(unsigned)(-spread):0u;
+  sc=spread>0?(unsigned)spread:0u;
+  base=spread<0?ec:ep;
+ }else
+#endif
+ {
+  /* Less than one quarter of the addend's encoded ulp cannot cross either
+   * RNE midpoint, including the narrower interval below a binade boundary.
+   * Strict exponent bound, no tie shortcut; valid for subnormal addends too. */
+  if(addend&&(!product||ep+(int)width64(product)<=ec-2)){*out=c;return 1;}
+  /* Remove only exact powers of two, avoiding unnecessary alignment width
+   * when table differences or control constants have short significands. */
+  if(product){unsigned z=trailing64(product);product>>=z;ep+=(int)z;}
+  if(addend){unsigned z=trailing64(addend);addend>>=z;ec+=(int)z;}
+  base=product?(addend?(ep<ec?ep:ec):ep):ec;
+  sp=product?(unsigned)(ep-base):0;sc=addend?(unsigned)(ec-base):0;
+  if(sp>62||sc>62||width64(product)+sp>62||width64(addend)+sc>62)return 0;
+ }
  product<<=sp;addend<<=sc;uint64_t magnitude;
  if(sign==csign)magnitude=product+addend;
  else if(product>=addend)magnitude=product-addend;

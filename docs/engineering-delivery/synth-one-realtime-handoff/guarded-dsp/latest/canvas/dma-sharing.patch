@@ -1,0 +1,79 @@
+diff --git a/firmware/src/app/ui.c b/firmware/src/app/ui.c
+index 878b901d..b09c68e5 100644
+--- a/firmware/src/app/ui.c
++++ b/firmware/src/app/ui.c
+@@ -5425,7 +5425,9 @@ _Static_assert(HDR_H + 2u * BAND_H + KNOB_H == 240u, "the three strips must tile
+ /* Dirty-tile DMA uses a dedicated, bounded .bss buffer. Full-row DMA
+  * reads the untouched canvas until lcd_sync. Pool capacity is unchanged (0.0.24.1 has only 136 bytes above its pool gate).
+  * 48 x 16 x RGB565 = 1536 bytes, 1.024 ms at the SMK-37's 12 MHz SPI. */
++#ifndef X0X_SHARED_LCD_TX
+ static uint16_t cv_lcd_txbuf[X0X_LCD_MAX_DMA_BYTES / 2u];
++#endif
+ static uint32_t blit_hash[4];
+ static uint8_t part_header_snapshot_valid;
+ static uint8_t cv_tile_valid[4];
+diff --git a/firmware/src/lcd.c b/firmware/src/lcd.c
+index 9d5381fb..1271d660 100644
+--- a/firmware/src/lcd.c
++++ b/firmware/src/lcd.c
+@@ -81,7 +81,11 @@ static void lcd_window(uint32_t x0, uint32_t y0, uint32_t x1, uint32_t y1)
+ }
+ 
+ #if BOARD_SMK37
+-static uint16_t lcd_fillbuf[240] SMK_BIG;
++#include "app/lcd_tiles.h"
++/* LCD paint and WS2812 transfers share SPI1. Synchronize before reusing this source. */
++static uint16_t cv_lcd_txbuf[X0X_LCD_MAX_DMA_BYTES / sizeof(uint16_t)];
++#define X0X_SHARED_LCD_TX 1
++#define lcd_fillbuf cv_lcd_txbuf
+ #else
+ static uint16_t lcd_fillbuf[240];
+ #endif
+@@ -188,7 +192,9 @@ static void lcd_init(void)
+  * padled_flush() only sends when a colour changed. */
+ #define PADLED_N 16u
+ #define PADLED_LATCH 250u
+-static uint8_t padled_buf[PADLED_LATCH + PADLED_N * 24u] SMK_BIG;   /* (zeroed at boot: the latch stays 0) */
++enum { PADLED_BYTES = PADLED_LATCH + PADLED_N * 24u };
++_Static_assert(PADLED_BYTES <= sizeof cv_lcd_txbuf, "LED frame must fit shared SPI source");
++static uint8_t padled_last[PADLED_N][3];
+ static uint32_t padled_rgb[PADLED_N];
+ static uint8_t padled_dirty = 1;
+ /* hardware pad (0..7 top row, 8..15 bottom row, left to right; smk_input.h SMK_PAD_OF_WHITE) -> position in
+@@ -207,11 +213,8 @@ static void padled_set(uint32_t pad, uint8_t r, uint8_t g, uint8_t b)
+ /* a76: the GRB colour of a hardware pad in the last frame sent (padled_buf), for ED_INLOG */
+ static uint32_t padled_sent(uint32_t pad)
+ {
+-    const uint8_t *o = padled_buf + PADLED_LATCH + PADLED_SLOT[pad % PADLED_N] * 24u;
+-    uint32_t v = 0, i;
+-    for (i = 0; i < 24u; i++)
+-        v = v << 1 | (o[i] == 0xF0u);
+-    return v;
++    const uint8_t *color = padled_last[pad % PADLED_N];
++    return (uint32_t)color[0] << 16 | (uint32_t)color[1] << 8 | color[2];
+ }
+ 
+ static void padled_flush(void)
+@@ -220,13 +223,19 @@ static void padled_flush(void)
+     if (!padled_dirty)
+         return;
+     padled_dirty = 0;
++    lcd_sync();
++    uint8_t *padled_buf = (uint8_t *)cv_lcd_txbuf;
++    for (i = 0; i < PADLED_LATCH; ++i) padled_buf[i] = 0;
+     for (p = 0; p < PADLED_N; p++) {
+         uint8_t *o = padled_buf + PADLED_LATCH + PADLED_SLOT[p] * 24u;
++        uint32_t grb = padled_rgb[p];
++        padled_last[p][0] = (uint8_t)(grb >> 16);
++        padled_last[p][1] = (uint8_t)(grb >> 8);
++        padled_last[p][2] = (uint8_t)grb;
+         for (i = 0; i < 24u; i++)
+-            o[i] = (padled_rgb[p] >> (23u - i)) & 1u ? 0xF0u : 0xC0u;
++            o[i] = (grb >> (23u - i)) & 1u ? 0xF0u : 0xC0u;
+     }
+-    lcd_sync();
+-    fm1_padled_send(padled_buf, sizeof padled_buf);
++    fm1_padled_send(padled_buf, PADLED_BYTES);
+     fm1_lcd_wait();
+     fm1_padled_done();
+ }
