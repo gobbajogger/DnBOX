@@ -44,7 +44,8 @@ inputs += ['firmware/src/app/ui_original_controls.h', 'firmware/src/app/original
            'firmware/src/app/original_runtime.h']
 before = {q: sha(src/q) for q in inputs}
 record = {'source': str(src), 'scope': 'Exact scanner -> actual CQ -> actual original engines; host platform, not device',
-          'policy_expected': 'PB and Damper runtime-only', 'production_units': production, 'source_inputs_sha256': before,
+          'policy_expected': ('Held modulation does not defer presets, each preset starts at its default until movement'
+                              if os.environ.get('X0X_PRESET_WHEEL_ONLY') else 'PB and Damper runtime-only'), 'production_units': production, 'source_inputs_sha256': before,
           'probe_sha256': sha(out/'physical-engine-test.c'), 'observer_sha256': sha(out/'engine-observer.c'),
           'scanner_sha256': sha(out/'smk_wheels.inc'), 'modes': []}
 def save():

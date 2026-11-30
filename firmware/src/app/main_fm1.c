@@ -1309,7 +1309,7 @@ static void smk_wheels(void)
     }
 #if X0X_BASS_PRESET_PREVIEW
     engine_bass_wheel_owners((uint8_t)((bend_part >= 0 && bend_part < NBASS ? 1u << bend_part : 0u) |
-                                      (cut_part >= 0 ? 1u << cut_part : 0u)));
+                                      (cut_part >= 0 ? 1u << (NBASS + cut_part) : 0u)));
     engine_bass_edit_hold(0);
 #endif
 }
