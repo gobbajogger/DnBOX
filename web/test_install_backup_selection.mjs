@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Exact-source synthetic backup/approval regression. Run: node web/test_install_backup_selection.mjs
 import assert from 'node:assert/strict';
+import { packageSplitBank } from "./fm1pkg.js";
 import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('./x0x_installer.html', import.meta.url), 'utf8');
 const src = readFileSync(new URL('./x0x_breaks.js', import.meta.url), 'utf8');
@@ -15,6 +16,7 @@ assert.match(html, /step, sameKeyboard, beforeFirmwareWrite: selectionValid/);
 assert.match(html, /selectionstale: /);
 function build(source, state) {
   const deps = {
+    packageSplitBank,
     readSlotLayout: async () => ({count: 1, slots: [{nz: state.risk ? 1 : 0}]}),
     flashMap: () => [1], packageSlotMap: () => [2], atRisk: () => state.risk ? [0] : [],
     backupSlots: async () => ({layout: {count: 1}, images: [Uint8Array.of(3)]}),

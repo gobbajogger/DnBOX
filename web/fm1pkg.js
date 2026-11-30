@@ -100,6 +100,51 @@ export function packageFdata(logical) {
   return null;
 }
 
+// Verified split-bank envelope; returns the authenticated program image.
+export const SPLIT_SAMPLE_MAP = Object.freeze([[0xc2000,65536],[0xd6000,53248],[0xb3000,32768]].map(Object.freeze));
+export async function packageSplitBank(logical) {
+  const hdr = logical.slice(0, 0x40);
+  if (hdr.length !== 0x40) return null;
+  pkEnc(hdr, 0, 0x40);
+  const count = pkU16(hdr, 8);
+  if (count < 1 || count > 8 || logical.length < 0x40 + count * 0x50) return null;
+  const lst = logical.slice(0x40, 0x40 + count * 0x50);
+  const pieces = new Map();
+  let legacy = false, flash = null;
+  for (let i = 0; i < count; i++) {
+    const e = lst.slice(i * 0x50, (i + 1) * 0x50);
+    pkEnc(e, 0, 0x50);
+    const t = pkU16(e, 0), off = pkU32(e, 8), n = pkU32(e, 12);
+    if (t === 0) flash = logical.slice(off, off + n);
+    if (t === 103) legacy = true;
+    if (t !== 104 && t !== 105) continue;
+    if (pieces.has(t) || off < 0x400 || (off & 255) || off + n > logical.length || n !== (t === 104 ? 69632 : 16384))
+      throw new Error("Invalid Synth One bank extent");
+    const piece = logical.slice(off, off + n);
+    if (pkCrc16(piece) !== pkU16(e, 4)) throw new Error("Damaged Synth One bank extent");
+    pieces.set(t, piece);
+  }
+  let splitMap = false;
+  if (flash && flash.length === 0x9d000) {
+    const at = 0x9cf00, end = at + 44;
+    splitMap = CTL_SLOTMAP.every((b, i) => flash[at+i] === b) && pkU32(flash, at+16) === 3
+      && pkU32(flash, end) === pkCrc32(flash, at, end)
+      && SPLIT_SAMPLE_MAP.every(([off, size], i) => pkU32(flash, at+20+i*8) === off && pkU32(flash, at+24+i*8) === size);
+  }
+  if (!pieces.size && !splitMap) return null;
+  if (pieces.size !== 2 || legacy || !splitMap || pkCrc16(hdr, 2, 0x40) !== pkU16(hdr, 0) || pkCrc16(lst) !== pkU16(hdr, 2))
+    throw new Error("Incomplete Synth One bank or wrong sample map");
+  const pack = new Uint8Array(85380);
+  const tail = pieces.get(105), used = pack.length - 69632;
+  if (tail.subarray(used).some((b) => b !== 255)) throw new Error("Unexpected Synth One bank padding");
+  pack.set(pieces.get(104)); pack.set(tail.subarray(0, used), 69632);
+  const hash = new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", pack));
+  if ([...hash].map((b) => b.toString(16).padStart(2, "0")).join("") !==
+      "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43")
+    throw new Error("The 906-preset bank digest is not recognized");
+  return pack;
+}
+
 // ---- the SMK-37 Bluetooth controller image (ctl.img, built by the user: ble/ctl) ----
 // insertCtl puts it into the Bluetooth block of a package's logical image (flash 0x8B000, inside
 // the encrypted app area) and writes the checksums again, as tools/add_ctl.py does (the same bytes:

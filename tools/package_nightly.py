@@ -109,14 +109,15 @@ def _package(raw, model, expected_version=None, ledger=None):
     if struct.unpack_from("<I", hdr, 4)[0] != len(logical):
         raise add_ctl.PkgError("package declared length does not match its bytes")
     count = struct.unpack_from("<H", hdr, 8)[0]
-    if not 2 <= count <= 5:
+    if not 2 <= count <= 6:
         raise add_ctl.PkgError("NIGHTLY package must contain flash.bin, ota.bin, and only reviewed optional regions")
     previous_end = 0x40 + count * 0x50
     flash = None
     extras = {}
     specs = {0: (b"flash.bin", None), 100: (b"ota.bin", None),
              101: (b"xdata.bin", 0x2000), 102: (b"fittab.bin", 0x1000),
-             103: (b"fdata.bin", pm.FDATA_SIZE)}
+             103: (b"fdata.bin", pm.FDATA_SIZE),
+             104: (b"s1-head.bin", pm.S1_SPLIT_SIZES[0]), 105: (b"s1-tail.bin", pm.S1_SPLIT_SIZES[1])}
     previous_type = -1
     for i in range(count):
         entry = add_ctl._dec(logical[0x40 + i * 0x50:0x40 + (i + 1) * 0x50])
@@ -170,7 +171,7 @@ def _package(raw, model, expected_version=None, ledger=None):
     if pm.crc16(area[0x120:0x120 + add_ctl.SMK_SLOT]) != struct.unpack_from("<H", area, 34)[0]:
         raise add_ctl.PkgError("app.bin data CRC")
     selected_map = None
-    for slots in pm.SLOTMAP_ALLOWED:
+    for slots in (*pm.SLOTMAP_ALLOWED, pm.S1_SPLIT_MAP):
         blob = pm.slotmap_blob(slots)
         if st["flash"][pm.SLOTMAP_OFF:pm.SLOTMAP_OFF + len(blob)] == blob:
             selected_map = slots
@@ -180,6 +181,12 @@ def _package(raw, model, expected_version=None, ledger=None):
     has_fdata = pm.FDATA_SIZE != 0 and selected_map == tuple(pm.SLOTMAP["smk37"])
     if has_fdata != (103 in extras) or has_fdata and not pm.valid_fdata(extras[103]):
         raise add_ctl.PkgError("NIGHTLY FDATA requires the reserved slot map and checked pack structure")
+    try:
+        split = fm1_install.package_split_bank(logical)
+    except fm1_install.InstallError as exc:
+        raise add_ctl.PkgError(str(exc)) from exc
+    if (split is not None) != (selected_map == pm.S1_SPLIT_MAP):
+        raise add_ctl.PkgError("NIGHTLY split bank and sample map must agree")
     app_version = _app_version(st)
     if version is not None and version != app_version:
         raise add_ctl.PkgError("package identity does not match app firmware version")

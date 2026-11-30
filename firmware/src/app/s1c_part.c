@@ -16,6 +16,8 @@ enum { P_MONO = 20, P_DETM = 31, P_BCSR = 34 };
 
 static const uint8_t *s1_part_pack;
 static uint16_t s1_part_pack_count;
+static const uint8_t *s1_split_tail;
+static uint32_t s1_split_at;
 
 _Static_assert(S1C_RVB_BYTES % 4u == 0u && S1C_RVB_BYTES + 1024u <= S1C_ARENA_BYTES,
                "reverb lines leave at least 1 KiB of delay pool in the Chicago FX2 arena");
@@ -37,6 +39,7 @@ static void load_init(s1c *e)
 
 unsigned s1_part_set_pack(const uint8_t *p, uint32_t bytes)
 {
+    s1_split_tail = NULL;
     s1_part_pack = NULL;
     s1_part_pack_count = 0;
     if (!p || bytes < S1PACK_HEADER) return 0;
@@ -46,12 +49,37 @@ unsigned s1_part_set_pack(const uint8_t *p, uint32_t bytes)
     return s1_part_pack_count = (uint16_t)n;
 }
 
+/* Seeded emulator extents only. No firmware or updater can install this pack. */
+unsigned s1_part_set_split_pack(const uint8_t *prefix, uint32_t n, const uint8_t *tail, uint32_t m)
+{
+    (void)s1_part_set_pack(NULL, 0);
+    if (!prefix || !tail || n != (68u * 1024u) || m != (16u * 1024u) ||
+        s1pack_programs(prefix, n + m) != 906u || s1pack_total(prefix) != 85380u)
+        return 0;
+    uint32_t crc = x0x_crc32_upd(0xFFFFFFFFu, prefix + S1PACK_HEADER, n - S1PACK_HEADER);
+    if (~x0x_crc32_upd(crc, tail, s1pack_total(prefix) - n) != s1pack_crc(prefix))
+        return 0;
+    s1_split_tail = tail;
+    s1_split_at = n;
+    s1_part_pack = prefix;
+    return s1_part_pack_count = 906u;
+}
+static int s1_part_read(unsigned n, char *name, s1pack_emit_fn write, void *ctx)
+{
+#if DNBOX_DIAG_S1_906_SPLIT && !defined(X0X_HOST)
+    return s1pack_read_split(s1_part_pack, s1_split_at, s1_split_tail, n, name, write, ctx);
+#else
+    return s1_split_tail ? s1pack_read_split(s1_part_pack, s1_split_at, s1_split_tail, n, name, write, ctx)
+                         : s1pack_read(s1_part_pack, n, name, write, ctx);
+#endif
+}
+
 unsigned s1_part_programs(void) { return s1_part_pack_count; }
 
 const char *s1_part_program_name(unsigned program)
 {
     static char name[S1PACK_NAME_MAX];
-    if (program < s1_part_programs() && s1pack_name(s1_part_pack, program, name) && name[0]) return name;
+    if (program < s1_part_programs() && s1_part_read(program, name, NULL, NULL) == 0 && name[0]) return name;
     unsigned n = program + 1u, i = 0;
     char digits[6];
     name[i++] = 'S'; name[i++] = '1'; name[i++] = ' ';
@@ -96,7 +124,7 @@ int s1_part_program(s1_dry_part *part, unsigned program)
     load_init(e);
     if (program != S1_PART_INIT) {
         char name[S1PACK_NAME_MAX];
-        if (s1pack_read(s1_part_pack, program, name, emit, e) < 0) { load_init(e); program = S1_PART_INIT; ok = 0; }
+        if (s1_part_read(program, name, emit, e) < 0) { load_init(e); program = S1_PART_INIT; ok = 0; }
     }
     fit_apply(e);
     /* The engine clears its voices when mono changes; a program load is not a change. */

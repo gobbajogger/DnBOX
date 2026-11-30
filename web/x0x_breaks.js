@@ -1,4 +1,5 @@
 import { watchDeviceSession } from "./device_session.js";
+import { packageSplitBank, SPLIT_SAMPLE_MAP } from "./fm1pkg.js";
 // SPDX-License-Identifier: GPL-3.0-only
 // X0X break loops in the browser: tools/upload_breaks.py and its helpers (tools/sampleio.py,
 // Felucca's encoder; tools/import_breaks.py's bar guess) as plain functions, so the page
@@ -738,13 +739,14 @@ export function archiveStamp(t = new Date()) {
 export async function installKeepingSlots(up, image, product, board, hooks) {
   const h = Object.assign({ step() {}, say() {}, save() {}, progress() {}, sameKeyboard: () => true }, hooks);
   const fail = (code, msg, detail = "") => Object.assign(new Error(msg), { code, detail });
+  const split = await packageSplitBank(image);
   let move = null, checkedLayout = null, checkedSnapshot = null;
   const dev = await up.find((id) => !/^ota-/i.test(id.model));
   const session = dev && up.access && dev.link.input && dev.link.output
     ? watchDeviceSession(up.access, dev.link.input, dev.link.output, () => {}) : null;
   try {
   // Require a freshly detected device and an informed physical-model decision for published DEV.
-  if (!dev && h.confirmModel) throw fail("notfound", "Verify the keyboard model before DEV installation.");
+  if (!dev && (h.confirmModel || split)) throw fail("notfound", "Verify the keyboard model before DEV installation.");
   if (dev) {
     try {
       if (!h.sameKeyboard(dev.id.model, product.split("_")[0])) throw fail("model", "Device family mismatch.");
@@ -757,20 +759,26 @@ export async function installKeepingSlots(up, image, product, board, hooks) {
         // unclassified firmware must NEVER bypass the prewrite backup gate.
         const knownStockNoReply = dev.id && dev.id.text === "SMK-37 Pro_016" &&
           e && e.message === "The keyboard did not answer (slot command 15).";
-        if (!knownStockNoReply)
+        if (!knownStockNoReply || split)
           throw fail("slotlayout", "Cannot verify the current sample layout before install: " + (e && e.message || e));
       }
       checkedLayout = layout;
-      if (layout && layout.slots.some((sl) => sl.nz)) {
+      if (layout && (split || layout.slots.some((sl) => sl.nz))) {
         const oldMap = flashMap(layout, board), newMap = packageSlotMap(image, board);
         const risk = atRisk(layout, oldMap, newMap);
-        if (risk.length) {
+        if (risk.length || split) {
           h.say("slotsave", risk.map((k) => k + 1).join(", "));
           let saved;
           try {
             saved = await backupSlots(dev.link, (k, d, n) => h.progress((k + d / n) / layout.count));
           } catch (e) { throw fail("slotbackup", e.message); }
           checkedSnapshot = saved;
+          if (split) {
+            const savedMap = flashMap(saved.layout, board);
+            if (savedMap.length !== 3 || saved.images.length !== 3 ||
+                SPLIT_SAMPLE_MAP.some(([off, cap], k) => savedMap[k].off !== off || (saved.images[k]?.length || 0) > cap))
+              throw fail("slotbackup", "An existing sample slot cannot be preserved in place. Nothing was installed.");
+          }
           const st = archiveStamp(), file = makeArchive(saved.layout, saved.images, st.created);
           readArchive(file);                                  // what was saved reads back
           // Do not start destructive OTA while an asynchronous backup export is
@@ -779,14 +787,14 @@ export async function installKeepingSlots(up, image, product, board, hooks) {
           // the browser's current download-click fallback is NOT durability proof.
           try {
             const savedOut = await h.save(file, st.name);
-            if (savedOut === false) throw new Error("Backup export was not confirmed.");
+            if (split ? savedOut !== true : savedOut === false) throw new Error("Backup export was not confirmed.");
           } catch (e) {
             throw fail("slotbackup", "Backup export failed: " + (e && e.message || e), st.name);
           }
           // SMP_INFO can change while the backup is read. Use the exact verified
           // snapshot for preservation, just as the Python SlotMove.backup does.
           const savedMap = flashMap(saved.layout, board);
-          move = { risk: atRisk(saved.layout, savedMap, newMap), oldMap: savedMap, newMap,
+          if (!split) move = { risk: atRisk(saved.layout, savedMap, newMap), oldMap: savedMap, newMap,
             layout: saved.layout, images: saved.images, name: st.name, todo: [], skipped: [] };
         }
       }
@@ -816,6 +824,7 @@ export async function installKeepingSlots(up, image, product, board, hooks) {
       throw fail("selectionstale", "Firmware selection changed before writing; nothing was installed.");
     session?.assert();
     session?.close(); // The intentional OTA transition starts only after this guard.
+    return split ? Boolean(checkedSnapshot) : undefined;
   } });
   if (!move || !move.newMap.length) return { product: ran, move };
   h.say("slotback");

@@ -22,6 +22,7 @@ parser.add_argument("--seed", type=Path, help="optional model-matched warm NOR f
 parser.add_argument("--fdata-only", action="store_true", help="prepare a factory-bank boot seed without test project or sample")
 parser.add_argument("--mixer-delay", type=int, metavar="1..127",
                     help="enable the 909's global mixer delay send at this pot value")
+parser.add_argument("--split-pack", type=Path, required=True)
 args = parser.parse_args()
 if args.mixer_delay is not None and (args.fdata_only or not 1 <= args.mixer_delay <= 127):
     parser.error("--mixer-delay needs a project and a pot value from 1 through 127")
@@ -55,14 +56,16 @@ assert len(nor) == 0x100000
 nor[:len(protected)] = protected
 for name, start, length in [
     ("xdata", 0xad000, 8192),
-    ("fdata", 0xe5000, 61440),
     ("fittab", 0xfe000, 4096),
 ]:
     data = (model_dir / f"{name}.img").read_bytes()
     assert len(data) == length
     nor[start:start + length] = data
 nor[0xaf000:0xaf010] = b"SMK37DATAX0X\0\0\0\0"
-assert nor[0xe5000:0xe5004] == b"S1PK"
+pack = args.split_pack.read_bytes()
+assert len(pack) == 85380 and sha(pack) == "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
+nor[0xe3000:0xf4000] = pack[:0x11000]
+nor[0xd2000:0xd6000] = pack[0x11000:].ljust(0x4000, b"\xff")
 
 output.mkdir()
 manifest = dict(
@@ -72,12 +75,12 @@ manifest = dict(
     controller_template_sha256=sha(template),
     controller_sha256=sha(controller),
     elf_sha256=sha((model_dir / "x0x.elf").read_bytes()),
-    fdata_sha256=sha(nor[0xe5000:0xf4000]),
+    fdata_sha256=sha(pack),
 )
 if not args.fdata_only:
     objects = output / "project.objects"
     kinds = ("2", "0") if args.s1_owner == "a" else ("0", "2")
-    command = [here / "project-builder", *kinds, "2", objects, model_dir / "fdata.img",
+    command = [here / "project-builder", *kinds, "2", objects, args.split_pack.resolve(),
                "1" if args.six_held else "0", str(args.preset)]
     if args.mixer_delay is not None:
         command.append(str(args.mixer_delay))
@@ -107,7 +110,7 @@ if not args.fdata_only:
         assert (wav.getsampwidth(), wav.getnchannels(), wav.getframerate()) == (2, 1, 44100)
         frames = 88200
         samples = struct.unpack(f"<{frames}h", wav.readframes(frames))
-    slot_start, slot_end = 0xd6000, 0xe5000
+    slot_start, slot_end = 0xd6000, 0xe3000
     header, audio = user_slot("909FL", [(samples, 60, 0, 127)], 44100, slot_end - slot_start)
     assert audio == (sample.parent / "909FL.adpcm").read_bytes()[:len(audio)]
     assert slot_start + SLOT_DATA_OFF + len(audio) <= slot_end
@@ -115,7 +118,7 @@ if not args.fdata_only:
     nor[slot_start:slot_start + len(header)] = header
     data_start = slot_start + SLOT_DATA_OFF
     nor[data_start:data_start + len(audio)] = audio
-    assert manifest["fdata_sha256"] == sha(nor[0xe5000:0xf4000])
+    assert manifest["fdata_sha256"] == sha(nor[0xe3000:0xf4000] + nor[0xd2000:0xd2000 + len(pack) - 0x11000])
     manifest.update(preset_a=args.preset if args.s1_owner == "a" else 0,
                     preset_b=args.preset if args.s1_owner == "b" else 0,
                     arp_a=not args.six_held, s1_owner=args.s1_owner, project_sha256=sha(saved),

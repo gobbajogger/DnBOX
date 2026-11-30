@@ -9,7 +9,7 @@ cd "$source_root"
 sh host/build_host.sh --generate-only
 export X0X_S1C=1 X0X_SYNTHONE_PATCH=1
 . tests/host/original_build.sh
-cc -std=c11 -O1 -DX0X_HOST -DX0X_SYNTHONE_PATCH=1 -DX0X_S1C=1 \
+cc -std=c11 -O1 -DX0X_HOST -DX0X_SYNTHONE_PATCH=1 -DX0X_S1C=1 -DDNBOX_DIAG_S1_906_SPLIT=1 \
     -D_POSIX_C_SOURCE=200809L -I. -Ifirmware/src -Ifirmware/src/app \
     -Ifirmware/src/dsp -Ibuild/gen $ORIGINAL_FLAGS "$here/project.c" \
     $ORIGINAL_SOURCES -lm -o "$here/project-builder-new"

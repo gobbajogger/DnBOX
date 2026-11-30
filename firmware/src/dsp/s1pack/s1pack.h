@@ -27,6 +27,7 @@ int s1pack_bank(const uint8_t *pack, unsigned bank, const char **name, unsigned 
  * bytes) and, when emit is set, emits its ordered physical writes (144 for the
  * factory corpus). Returns the number emitted (0 for a name lookup), or -1 for
  * an out-of-range program or a malformed pack. */
+int s1pack_read_split(const uint8_t *, uint32_t, const uint8_t *, unsigned, char *, s1pack_emit_fn, void *);
 int s1pack_read(const uint8_t *pack, unsigned program, char *out, s1pack_emit_fn emit, void *context);
 static inline int s1pack_name(const uint8_t *pack, unsigned program, char *out)
 {

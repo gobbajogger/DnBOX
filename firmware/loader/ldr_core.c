@@ -209,6 +209,40 @@ static int ldr_region(const uint8_t *hdr, uint8_t *sec, uint8_t *cur, uint32_t w
  * rules as FITTAB: a wrong length -16, a wrong CRC -17, no entry leaves the region (the app then finds no
  * pack and Synth One plays INIT). Slot 2 ends at FL_FDATA_LO (app/slots.c); the installers back up and
  * restore a slot-2 sample that the shorter slot no longer holds before this runs. */
+#if DNBOX_INSTALL_S1_906
+#include "ldr_sample_bound.h"
+#define BANK_HEAD 104u
+#define BANK_TAIL 105u
+/* Require one and only one of each extent, before any writes. No legacy
+ * type-103 entry can accompany the replacement. */
+static int ldr_906(const uint8_t *hdr, uint8_t *sec, uint8_t *cur, unsigned write)
+{
+    unsigned head = 0, tail = 0, legacy = 0;
+    int rc;
+    for (unsigned i = 0; i < ota_rd16(hdr + 8); i++) {
+        const uint8_t *e = hdr + 0x40 + i * 0x50u;
+        unsigned t = ota_rd16(e);
+        if ((t == BANK_HEAD || t == BANK_TAIL) && ota_rd32(e + 8) < 0x400u)
+            return -18;
+        head += t == BANK_HEAD; tail += t == BANK_TAIL; legacy += t == 103u;
+    }
+    if (head != 1u || tail != 1u || legacy) return -18;
+    if (!write) {
+        const uint32_t sample[] = {0xC2000u, 0xD6000u, 0xB0000u, 0xB1000u};
+        for (unsigned i = 0; i < 4u; i++) {
+            const uint32_t cap = i & 1u ? DNBOX_S1_906_BREAK2_SIZE : DNBOX_S1_906_BREAK1_SIZE;
+            if (ldr_fread(sample[i], sec, 32u) || !ldr_sample_header_fits(sec, cap)) return -20;
+        }
+    }
+    /* Tail first on write, then the head. The existing updater
+     * retains its record until every region has passed readback. */
+    rc = ldr_region(hdr, sec, cur, write, BANK_TAIL, DNBOX_S1_906_BANK_TAIL_OFF,
+                    DNBOX_S1_906_BANK_TAIL_OFF + DNBOX_S1_906_BANK_TAIL_SIZE, -18);
+    if (rc) return rc;
+    return ldr_region(hdr, sec, cur, write, BANK_HEAD, DNBOX_S1_906_BANK_HEAD_OFF, FL_SMP_HI, -18);
+}
+#define ldr_split_bank(hdr, sec, cur, write) ldr_906(hdr, sec, cur, write)
+#endif
 #define LDR_FD_TYPE 103u
 #if FL_FDATA_SIZE
 _Static_assert(FL_FDATA_LO % 0x1000u == 0u && FL_FDATA_HI == 0xF4000u && FL_FDATA_LO >= 0xC2000u,
@@ -222,6 +256,9 @@ _Static_assert(FL_FDATA_LO % 0x1000u == 0u && FL_FDATA_HI == 0xF4000u && FL_FDAT
 #define ldr_fdata(hdr, sec, cur, write) 0
 #endif
 
+#ifndef ldr_split_bank
+#define ldr_split_bank(hdr, sec, cur, write) 0
+#endif
 static int ldr_session(void)
 {
     static uint8_t hdr[0x400], sec[0x1000], cur[0x1000];
@@ -247,6 +284,8 @@ static int ldr_session(void)
         return rc;
     if ((rc = ldr_fdata(hdr, sec, cur, 0)) != 0)
         return rc;
+    if ((rc = ldr_split_bank(hdr, sec, cur, 0)) != 0)
+        return rc;
     /* 3. app area, sector by sector */
     for (s = LDR_APP_LO; s < LDR_APP_HI; s += 0x1000u) {
         for (k = 0; k < 0x1000u; k += 512u)
@@ -264,10 +303,21 @@ static int ldr_session(void)
         return rc;
     if ((rc = ldr_fdata(hdr, sec, cur, 1)) != 0)
         return rc;
+    if ((rc = ldr_split_bank(hdr, sec, cur, 1)) != 0)
+        return rc;
     /* 4. finish: the host confirms, the record goes, the SPL boots the app */
     for (i = 0; i < 4u; i++)
-        if (!ota_read(0xF0000000u, sec, 8))
+        if (!ota_read(0xF0000000u, sec, 8)
+#if DNBOX_INSTALL_S1_906
+            && ota_memeq(sec, (const uint8_t *)"success", 8)
+#endif
+        )
             break;
+#if DNBOX_INSTALL_S1_906
+    /* Without the host's acknowledgement, keep the record. A retry will
+     * compare the already-verified sectors and skip their erase/program. */
+    if (i == 4u) return -21;
+#endif
     ldr_record_clear();
     for (s = LDR_REC_HI; s > LDR_REC_LO; s -= 0x1000u) {   /* flash records: 4K boundary - 256 */
         uint8_t r[80];

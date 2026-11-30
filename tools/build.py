@@ -390,6 +390,10 @@ def build_loader():
     LDR.mkdir(parents=True, exist_ok=True)
     src = FW / "loader"
     flags = [*CFLAGS, *BOARD_DEFS[BOARD], "-Ifirmware/hal", "-Ifirmware/src", *clang_std_inc()]
+    if os.environ.get("DNBOX_LOCAL_S1_906_PACK"):
+        if BOARD != "smk37" or MODEL not in ("elite", "pro") or "-DDNBOX_DIAG_S1_906_SPLIT=1" not in CFLAGS:
+            raise SystemExit("split bank requires the verified SMK-37 direct prototype")
+        flags.append("-DDNBOX_INSTALL_S1_906=1")
     tc_all(("cc", "-c", src / "crt0_ldr.S", "-o", LDR / "crt0_ldr.o"),
            ("cc", *flags, "-c", src / "loader.c", "-o", LDR / "loader.o"))
     elf = LDR / "loader.elf"
@@ -1148,8 +1152,12 @@ def main():
         print(f"FDATA: {fm1pkg_make.FDATA_SIZE} B region, no payload in this tree (no fdata.bin entry)")
     if errors:
         raise SystemExit("build: checks failed")
+    split_path = os.environ.get("DNBOX_LOCAL_S1_906_PACK")
+    split = Path(split_path).read_bytes() if split_path else None
+    if split is not None:
+        fm1pkg_make.SLOTMAP["smk37"] = list(fm1pkg_make.S1_SPLIT_MAP)
     pkg = fm1pkg_make.ufw(fm1pkg_make.flash_image(img, fm1pkg_make.KEY), ota, PRODUCT, xdata=xdata, fittab=fittab,
-                          fdata=fdata)
+                          fdata=fdata, s1_split=split)
     (pkg_dir / name).write_bytes(pkg)
     print(f"app      {OUT / 'x0x.bin'}  {len(img)} B")
     print(f"loader   {LDR / 'ota.bin'}  {len(ota)} B")

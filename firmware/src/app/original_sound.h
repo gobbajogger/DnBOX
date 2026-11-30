@@ -109,7 +109,9 @@ int original_sound_value(const uint8_t cell[ORIGINAL_SOUND_BYTES], unsigned para
  * the cell from matching the historical 8-parameter layout. Cold path only. */
 /* Host parity fixtures and historical FDATA builds may still exercise the old
  * catalog. A stock build with no mapped FDATA exposes INIT only. */
-#if defined(X0X_S1_LEGACY_FDATA) && !X0X_S1_LEGACY_FDATA
+#if defined(DNBOX_DIAG_S1_906_SPLIT) && DNBOX_DIAG_S1_906_SPLIT
+#define ORIGINAL_SYNTHONE_PROGRAMS 906u
+#elif defined(X0X_S1_LEGACY_FDATA) && !X0X_S1_LEGACY_FDATA
 #define ORIGINAL_SYNTHONE_PROGRAMS 0u
 #else
 #define ORIGINAL_SYNTHONE_PROGRAMS 694u

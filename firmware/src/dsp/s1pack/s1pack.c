@@ -3,7 +3,8 @@
  * tools/pack_synthone_factory.py. Bit fields are MSB first. */
 #include "s1pack.h"
 
-typedef struct { const uint8_t *p; uint32_t at; } s1p_bits;
+typedef struct { const uint8_t *p, *tail; uint32_t split; } s1p_stream;
+typedef struct { const s1p_stream *stream; uint32_t at; } s1p_bits;
 
 static uint32_t s1p_le(const uint8_t *p, unsigned n)
 {
@@ -15,7 +16,10 @@ static uint32_t s1p_get(s1p_bits *b, unsigned n)
 {
     uint32_t v = 0;
     while (n--) {
-        v = v << 1 | (uint32_t)(b->p[b->at >> 3] >> (7u - (b->at & 7u)) & 1u);
+        uint32_t byte = b->at >> 3;
+        const s1p_stream *s = b->stream;
+        uint8_t raw = byte < s->split ? s->p[byte] : s->tail[byte - s->split];
+        v = v << 1 | (uint32_t)(raw >> (7u - (b->at & 7u)) & 1u);
         b->at++;
     }
     return v;
@@ -85,9 +89,9 @@ typedef struct {
     unsigned pL, cL;
 } s1p_names;
 
-static void s1p_name_tables(const uint8_t *pack, s1p_names *n)
+static void s1p_name_tables(const s1p_stream *s, s1p_names *n)
 {
-    s1p_bits b = {pack + H16(24), 0};
+    s1p_bits b = {s, 0};
     n->pL = s1p_counts(&b, n->pcnt);
     n->prefix_syms = b;
     for (unsigned i = 0; i < n->pL; i++) b.at += 5u * n->pcnt[i];
@@ -111,10 +115,10 @@ static int s1p_read_name(s1p_bits *b, const s1p_names *n, char *o)
     }
 }
 
-static uint32_t s1p_global(const uint8_t *pack, uint32_t index)
+static uint32_t s1p_global(const uint8_t *pack, const s1p_stream *s, uint32_t index)
 {
     unsigned gstep = H16(28);
-    s1p_bits g = {pack + H16(24), s1p_table(pack, 2)};
+    s1p_bits g = {s, s1p_table(pack, 2)};
     unsigned k = s1p_get(&g, 5);
     uint32_t v;
     g.at = s1p_table(pack, 3u + index / gstep);
@@ -127,15 +131,21 @@ static uint32_t s1p_global(const uint8_t *pack, uint32_t index)
  * coding keeps the shared prefix) and each column symbol. At p, emit is NULL
  * for a name lookup; otherwise each column resolves its dictionary entry and
  * global value. Returns the column count, or -1 on a malformed pack. */
-int s1pack_read(const uint8_t *pack, unsigned program, char *out, s1pack_emit_fn emit, void *context)
+/* Test-only entry; requires an authenticated S1PK image and a split
+ * past all bank/checkpoint metadata. The two pointers may be far apart. */
+int s1pack_read_split(const uint8_t *pack, uint32_t prefix, const uint8_t *tail,
+                      unsigned program, char *out, s1pack_emit_fn emit, void *context)
 {
     s1p_names n;
     s1p_bits b, col, dict;
     unsigned pstep = H16(30), ncol = H16(8), gbits = pack[11], skip, c;
     uint16_t cnt[15];
-    if (program >= H16(6)) return -1;
-    s1p_name_tables(pack, &n);
-    b.p = col.p = dict.p = pack + H16(24);
+    uint32_t stream_start = H16(24);
+    if (program >= H16(6) || prefix < stream_start || (!tail && prefix < s1pack_total(pack)))
+        return -1;
+    const s1p_stream stream = {pack + stream_start, tail, prefix - stream_start};
+    s1p_name_tables(&stream, &n);
+    b.stream = col.stream = dict.stream = &stream;
     b.at = s1p_table(pack, 3u + (H16(26) + H16(28) - 1u) / H16(28) + program / pstep);
     for (skip = program % pstep;; skip--) {
         if (!s1p_read_name(&b, &n, out)) return -1;
@@ -164,7 +174,7 @@ int s1pack_read(const uint8_t *pack, unsigned program, char *out, s1pack_emit_fn
             }
             if (g >= H16(26)) return -1;
             {
-                uint32_t key = s1p_global(pack, g);
+                uint32_t key = s1p_global(pack, &stream, g);
                 union { uint32_t u; float f; } bits = {(key & 0x80000000u) ? key & 0x7FFFFFFFu : ~key};
                 emit(context, id, bits.f);
             }
@@ -173,3 +183,8 @@ int s1pack_read(const uint8_t *pack, unsigned program, char *out, s1pack_emit_fn
     }
 }
 
+
+int s1pack_read(const uint8_t *pack, unsigned program, char *out, s1pack_emit_fn emit, void *context)
+{
+    return s1pack_read_split(pack, s1pack_total(pack), 0, program, out, emit, context);
+}

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Script } from "node:vm";
 import { sameKeyboard, xdataReadback, fittabReadback, fdataReadback } from "./fm1ota.js";
-import { packageXdata, packageFittab, packageFdata } from "./fm1pkg.js";
+import { packageXdata, packageFittab, packageFdata, packageSplitBank, logicalImage } from "./fm1pkg.js";
 
 const path = process.argv[2] || new URL("./fm1ota.js", import.meta.url);
 const text = readFileSync(path, "utf8");
@@ -13,12 +13,15 @@ const i = text.indexOf("  async install(image, product, onStep, { beforeUpgrade 
 const j = text.indexOf("\n  // step 2 with the loader", i);
 assert.ok(i >= 0 && j > i, "Updater.install source anchors absent");
 const method = text.slice(i, j).trim();
+const splitPath = process.argv[3];
+const splitImage = splitPath && logicalImage(new Uint8Array(readFileSync(splitPath)));
+if (splitImage) assert.ok(await packageSplitBank(splitImage));
 const install = new Script("({" + method + "}).install").runInNewContext({
   UPGRADE: [0xf0, 0x22, 0x24, 0x35, 0x7f, 0xf7],
   sleep: async () => {},
   IS_OTA: (id) => /^ota-/i.test(id.model),
   sameKeyboard,
-  packageXdata, packageFittab, packageFdata,
+  packageXdata, packageFittab, packageFdata, packageSplitBank,
   xdataReadback, fittabReadback, fdataReadback,
   fail: (code, message, detail = "") => Object.assign(new Error(message), { code, detail }),
 });
@@ -67,7 +70,10 @@ async function simulate(spec) {
       return { finished: true };
     },
   };
-  try { state.returned = await install.call(updater, new Uint8Array([1]), product, () => {}); }
+  try {
+    state.returned = await install.call(updater, spec.split ? splitImage : new Uint8Array([1]), product,
+      () => {}, spec.split ? { beforeUpgrade: async () => true } : {});
+  }
   catch (e) { state.error = e.code || e.message; }
   return state;
 }
@@ -92,6 +98,10 @@ const cases = [
   { name: "ordinary port skipped during OTA discovery", loaders: ["SMK-37 Pro", "ota-SMK-37 Pro"], write: "ota-SMK-37 Pro" },
   { name: "case-insensitive SMK alias supported", loaders: ["OTA-smk-37 elite"], write: "OTA-smk-37 elite" },
 ];
+if (splitImage) cases.push(
+  { name: "Split Pro ignores Elite-only loader", split: true, loaders: ["ota-SMK-37 Elite"], error: "noloader" },
+  { name: "Split Pro independently rejects different model loader", split: true, loaders: ["ota-SMK-37 Elite"], ignoreFilter: true, error: "model" },
+);
 let passed = 0;
 for (const c of cases) {
   const r = await simulate(c);

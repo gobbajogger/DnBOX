@@ -934,14 +934,22 @@ static void ED_COLD ed_handle(const uint8_t *f, uint32_t n)
                                                        * 32 B as read now, each byte 2 x 7 bits, low first: the
                                                        * installers compare them with the package (read back) */
         uint32_t k;
+#if DNBOX_DIAG_S1_906_SPLIT
+        const uint8_t *h = (const uint8_t *)FL_XIP(DNBOX_S1_906_BANK_HEAD_OFF);
+#else
         const uint8_t *h = (const uint8_t *)FL_XIP(FL_FDATA_LO);
+#endif
 #if X0X_S1C
         ed_b(s1_part_programs() != 0);
 #else
         ed_b(0);
 #endif
         for (k = 0; k < FL_FDATA_HDR; k++) {
-            uint32_t v = FL_FDATA_SIZE ? h[k] : 0xFFu;
+            uint32_t v = (FL_FDATA_SIZE
+#if DNBOX_DIAG_S1_906_SPLIT
+                || 1
+#endif
+                ) ? h[k] : 0xFFu;
             ed_b(v);
             ed_b(v >> 7);
         }

@@ -19,14 +19,14 @@ int main(int argc, char **argv)
     const int notes = kit < 0 || kit == 2;
     const int six_held = atoi(argv[6]);
     const int preset = atoi(argv[7]);
-    assert(preset > 0 && preset <= 694);
+    assert(preset > 0 && preset <= 906);
     FILE *pack_file = fopen(argv[5], "rb");
     assert(pack_file);
-    static uint8_t pack[61440];
+    static uint8_t pack[85380];
     assert(fread(pack, 1, sizeof pack, pack_file) == sizeof pack);
     assert(fgetc(pack_file) == EOF && fclose(pack_file) == 0);
     boot();
-    assert(s1_part_set_pack(pack, sizeof pack) == 694);
+    assert(s1_part_set_pack(pack, sizeof pack) == 906);
     uint8_t wet_cell[ORIGINAL_SOUND_BYTES];
     static original_runtime_part wet_reference;
     static original_chicago_fx2_compact arena;

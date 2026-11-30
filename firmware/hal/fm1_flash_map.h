@@ -95,6 +95,13 @@
 #ifndef FL_FDATA_SIZE
 #define FL_FDATA_SIZE   0x00000000u                /* stock: no bundled factory synth data */
 #endif
+/* Opt-in emulator seed. This has no loader or installer write path. */
+#define DNBOX_S1_906_BANK_HEAD_OFF 0xE3000u
+#define DNBOX_S1_906_BANK_HEAD_SIZE 0x11000u
+#define DNBOX_S1_906_BANK_TAIL_OFF 0xD2000u
+#define DNBOX_S1_906_BANK_TAIL_SIZE 0x4000u
+#define DNBOX_S1_906_BREAK1_SIZE 0x10000u
+#define DNBOX_S1_906_BREAK2_SIZE 0xD000u
 #define FL_FDATA_HI     FL_SMP_HI
 #define FL_FDATA_LO     (FL_SMP_HI - FL_FDATA_SIZE)
 _Static_assert(FL_FDATA_SIZE % 0x1000u == 0u && FL_FDATA_SIZE <= 0x1E000u - 0x1000u,
@@ -137,14 +144,20 @@ _Static_assert(FL_FITTAB_LO == 0xFE000u && FL_FITTAB_HI == 0xFF000u &&
                FL_FITTAB_LO == FL_USRRES_HI && FL_FITTAB_HI == FL_KEYMAC_LO &&
                FL_WIN_SAFE(FL_FITTAB_LO, FL_FITTAB_HI) && FL_FITTAB_HDR == 16u,
                "SMK: FITTAB is the 4 KiB spare between USR and key_mac; never key_mac");
+#if defined(DNBOX_INSTALL_S1_906) && DNBOX_INSTALL_S1_906
+#define DNBOX_S1_906_LDR_OK(off,n) (FL_IN(off,n, DNBOX_S1_906_BANK_HEAD_OFF, FL_SMP_HI) || \
+    FL_IN(off,n, DNBOX_S1_906_BANK_TAIL_OFF, DNBOX_S1_906_BANK_TAIL_OFF + DNBOX_S1_906_BANK_TAIL_SIZE))
+#else
+#define DNBOX_S1_906_LDR_OK(off,n) 0
+#endif
 /* the update loader (loader.c): the app area, and records only in the VM below BTIF */
 #if defined(X0X_SMC_VENDOR_TEST) && X0X_SMC_VENDOR_TEST
-#define FL_LDR_RANGE_OK(off, n) (FL_IN(off, n, FL_APP_LO, FL_APP_HI) || \
+#define FL_LDR_RANGE_OK(off, n) (DNBOX_S1_906_LDR_OK(off,n) || FL_IN(off, n, FL_APP_LO, FL_APP_HI) || \
                                FL_IN(off, n, FL_REC_LO, 0xAB000u) || FL_IN(off, n, 0xAF000u, FL_REC_HI) || \
                                FL_IN(off, n, FL_FITTAB_LO, FL_FITTAB_HI) || \
                                (FL_FDATA_SIZE && FL_IN(off, n, FL_FDATA_LO, FL_FDATA_HI)))
 #else
-#define FL_LDR_RANGE_OK(off, n) (FL_IN(off, n, FL_APP_LO, FL_APP_HI) || FL_IN(off, n, FL_REC_LO, FL_REC_HI) || \
+#define FL_LDR_RANGE_OK(off, n) (DNBOX_S1_906_LDR_OK(off,n) || FL_IN(off, n, FL_APP_LO, FL_APP_HI) || FL_IN(off, n, FL_REC_LO, FL_REC_HI) || \
                                FL_IN(off, n, FL_FITTAB_LO, FL_FITTAB_HI) || \
                                (FL_FDATA_SIZE && FL_IN(off, n, FL_FDATA_LO, FL_FDATA_HI)))
 #endif

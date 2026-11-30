@@ -67,6 +67,18 @@ def fdata_size(header=None):
 
 
 FDATA_SIZE = fdata_size()
+S1_SPLIT_MAP = ((0xC2000, 0x10000), (0xD6000, 0xD000), (0xB3000, 0x8000))
+S1_SPLIT_TYPES = (104, 105)
+S1_SPLIT_SIZES = (0x11000, 0x4000)
+S1_SPLIT_SHA256 = "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
+
+def s1_split_images(pack):
+    import hashlib
+    if len(pack) != 85380 or hashlib.sha256(pack).hexdigest() != S1_SPLIT_SHA256:
+        raise ValueError("not the authenticated 906-preset Synth One bank")
+    h, t = S1_SPLIT_SIZES
+    return pack[:h], pack[h:].ljust(t, b"\xff")
+
 SLOTMAP = {"smk37": [(0xC2000, 0x14000), (0xD6000, 0x1E000 - FDATA_SIZE), (0xB3000, 0x8000)],
            "fm1": [(0xA0000, 0x14000), (0xB4000, 0x14000)]}
 # Complete maps the live installer pkHasSlotMap allow-list accepts (flash 0x9CF00, CRC required).
@@ -259,7 +271,7 @@ def valid_fdata(data, size=FDATA_SIZE):
             and zlib.crc32(data[32:total]) == crc and all(x == 0xff for x in data[total:]))
 
 
-def ufw(flash, ota, product, xdata=None, fittab=None, fdata=None):
+def ufw(flash, ota, product, xdata=None, fittab=None, fdata=None, s1_split=None):
     """xdata: the SMK XDATA region (8 KiB, tools/build.py xdata_image) as a type-101 entry, that the
     update loader writes to flash 0xAD000 (loader/ldr_core.c ldr_xdata).
     fittab: the SMK FITTAB region (4 KiB, tools/build.py fittab_image) as a type-102 entry, that the
@@ -281,6 +293,11 @@ def ufw(flash, ota, product, xdata=None, fittab=None, fdata=None):
         if not FDATA_SIZE or len(fdata) != FDATA_SIZE:
             raise SystemExit(f"fdata is {len(fdata)} B, the region (FL_FDATA_SIZE) is {FDATA_SIZE} B")
         files.append((103, "fdata.bin", fdata))
+    if s1_split is not None:
+        if fdata is not None or slotmap_of(flash) != list(S1_SPLIT_MAP):
+            raise ValueError("906-preset bank requires the exact split slot map and no legacy FDATA")
+        h, t = s1_split_images(s1_split)
+        files.extend(((104, "s1-head.bin", h), (105, "s1-tail.bin", t)))
     off, ents, data = 0x400, [], bytearray()
     for i, (typ, name, d) in enumerate(files):
         off = (off + 0xFF) & ~0xFF

@@ -6,7 +6,7 @@
 // loader. Step 2: the loader reads the whole image and writes it. In both steps
 // the device sends cmd 0x30 read requests on the logical image and we answer.
 
-import { packageXdata, packageFittab, packageFdata } from "./fm1pkg.js";
+import { packageXdata, packageFittab, packageFdata, packageSplitBank } from "./fm1pkg.js";
 
 const HS_QUERY = [0xF0, 0x00, 0x32, 0x45, 0x00, 0x00, 0x00, 0x40, 0x7F, 0xF7];
 const UPGRADE = [0xF0, 0x22, 0x24, 0x35, 0x7F, 0xF7];
@@ -380,6 +380,8 @@ export class Updater {
 
   // full install: running firmware -> loader -> new firmware
   async install(image, product, onStep, { beforeUpgrade } = {}) {
+    const split = await packageSplitBank(image);
+    if (split && !beforeUpgrade) throw fail("slotbackup", "The split bank requires a verified sample backup.");
     const step = onStep || (() => {});
     const dev = await this.find((id) => !IS_OTA(id));
     if (!dev) throw fail("notfound", "FM-1 not found (USB cable, and no other app using it?)");
@@ -387,7 +389,8 @@ export class Updater {
     if (!sameKeyboard(dev.id.model, model)) { dev.link.close(); throw fail("model", `the device is ${dev.id.text}, the package is for ${product}`); }
     const beforeLoaders = await this.matchingPorts(IS_OTA, dev.name);
     try {
-      if (beforeUpgrade) await beforeUpgrade(dev);
+      const backed = beforeUpgrade && await beforeUpgrade(dev);
+      if (split && backed !== true) throw fail("slotbackup", "The split bank requires a verified sample backup.");
       if (dev.link.lost) throw fail("lost", "The keyboard connection changed before OTA. Nothing was written.");
     } catch (e) { dev.link.close(); throw e; }
     step("start", dev.id.text);
@@ -398,31 +401,40 @@ export class Updater {
     if (!s1.finished) throw fail(s1.lost ? "lost" : "stopped", `the device ${s1.lost ? "was disconnected" : "stopped"} after ${s1.served} requests: nothing was written`);
     step("loader");
     await sleep(3000);
-    const ota = await this.waitFor((id) =>
-      IS_OTA(id) && sameKeyboard(id.model.replace(/^ota-/i, ""), model), 30000, beforeLoaders);
-    if (!ota) throw fail("noloader", "the update loader did not appear. Replug the USB cable and press Install again: the device stays in update mode until it is finished.");
-    // Reject a loader from another keyboard family, even if discovery changes.
-    if (!IS_OTA(ota.id) || !sameKeyboard(ota.id.model.replace(/^ota-/i, ""), model)) {
+    // Split packages stage their model-specific loader. A family alias can
+    // be valid for generic OTA, but cannot establish this split transition.
+    const loaderMatches = (id) => IS_OTA(id) && (split
+      ? id.model === "ota-" + model : sameKeyboard(id.model.replace(/^ota-/i, ""), model));
+    const ota = await this.waitFor(loaderMatches, 30000, beforeLoaders);
+    if (!ota) throw fail("noloader", split ? "the expected update loader did not appear"
+      : "the update loader did not appear. Replug the USB cable and press Install again: the device stays in update mode until it is finished.");
+    if (!loaderMatches(ota.id)) {
       ota.link.close();
       throw fail("model", `the loader is ${ota.id.text}, the package is for ${product}`, ota.id.text);
     }
-    const s2 = await this.write(ota, image, step);
+    this._splitWriteImage = split ? image : null;
+    let s2;
+    try { s2 = await this.write(ota, image, step); }
+    finally { this._splitWriteImage = null; }
     if (!s2.finished) throw fail(s2.lost ? "lost" : "stopped", `the loader ${s2.lost ? "was disconnected" : "stopped"} after ${s2.served} requests. Replug and press Install again to resume.`);
     const beforeRunning = this._beforeRunning || [];
     step("reboot");
     await sleep(3000);
     // A different connected keyboard is not evidence that the target rebooted.
     // In particular, stock/manual mode must not report false success on mismatch.
-    const back = await this.waitFor((id) => !IS_OTA(id) && sameKeyboard(id.model, model), 40000, beforeRunning);
-    if (!back || !sameKeyboard(back.id.model, model))
+    const appMatches = (id) => !IS_OTA(id) && (split ? id.text === product : sameKeyboard(id.model, model));
+    const back = await this.waitFor(appMatches, 40000, beforeRunning);
+    if (!back || !appMatches(back.id)) {
+      if (back) back.link.close();
       throw fail("noreturn", "the target keyboard did not come back: power-cycle it");
+    }
     try {
       if (back.id.text !== product) throw fail("mismatch", `installed, but the device reports ${back.id.text}`, back.id.text);
       const xd = packageXdata(image);
       if (xd) { step("xdata"); await xdataReadback(back.link, xd); }
       const ft = packageFittab(image);
       if (ft) { step("fittab"); await fittabReadback(back.link, ft); }
-      const fd = packageFdata(image);
+      const fd = split || packageFdata(image);
       if (fd) { step("fdata"); await fdataReadback(back.link, fd); }
     } finally { back.link.close(); }
     step("done", back.id.text);
@@ -431,6 +443,10 @@ export class Updater {
 
   // step 2 with the loader found by find()/waitFor()
   async write(ota, image, step) {
+    if (await packageSplitBank(image) && this._splitWriteImage !== image) {
+      ota.link.close();
+      throw fail("slotbackup", "The split bank requires the verified installation flow.");
+    }
     // Snapshot other running keyboards while this unit is still in the loader.
     this._beforeRunning = await this.matchingPorts((id) => !IS_OTA(id), ota.name);
     ota.link.send(UPGRADE);
@@ -444,6 +460,8 @@ export class Updater {
   // package's identity; the loader's model must match it by install()'s rule (sameKeyboard): an SMK's loader
   // never gets an FM-1 image, and without the identity nothing is written
   async resume(image, onStep, product = "") {
+    if (await packageSplitBank(image))
+      throw fail("slotbackup", "Split bank recovery needs a verified matching backup; unattended resume is not supported.");
     const ota = await this.find(IS_OTA);
     if (!ota) return false;
     if (!product || !sameKeyboard(ota.id.model.replace(/^ota-/i, ""), product.split("_")[0])) {

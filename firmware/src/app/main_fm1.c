@@ -2579,7 +2579,11 @@ static void fm1_main(void)
     panel_init();
     led_pos_init();
     plat_perf_init();
-#if BOARD_SMK37 && X0X_S1C && FL_FDATA_SIZE
+#if BOARD_SMK37 && X0X_S1C && DNBOX_DIAG_S1_906_SPLIT
+    if (flash_ok)
+        (void)s1_part_set_split_pack(fm1_xip_ptr(DNBOX_S1_906_BANK_HEAD_OFF), DNBOX_S1_906_BANK_HEAD_SIZE,
+                                     fm1_xip_ptr(DNBOX_S1_906_BANK_TAIL_OFF), DNBOX_S1_906_BANK_TAIL_SIZE);
+#elif BOARD_SMK37 && X0X_S1C && FL_FDATA_SIZE
     if (flash_ok)
         (void)s1_part_set_pack(fm1_xip_ptr(FL_FDATA_LO), FL_FDATA_SIZE);
 #endif
