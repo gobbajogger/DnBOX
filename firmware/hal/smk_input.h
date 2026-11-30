@@ -111,9 +111,10 @@ static volatile uint8_t smk_pad_grid;   /* set by the UI: pads as a step grid, w
 static const int8_t SMK_PIANO_NOTE[SMK_NPAD] = {7, 9, 11, 12, 14, 16, 18, 19, 8, 10, -1, 13, 15, 17, -1, 20};
 static volatile uint8_t smk_pad_piano;
 static uint8_t smk_pad_note[SMK_NPAD];   /* the note key a pad pressed (+1; 0 = none): its release ends that one */
-#if BOARD_SMK37 && X0X_ORIGINAL_SYNTH && X0X_DEV_WOBBLE
+#if BOARD_SMK37 && X0X_ORIGINAL_SYNTH
 /* Press owner, pending hit and held-release ownership copied from 6ae0928. */
-static volatile uint8_t smk_div_owner, smk_div_pending;
+static volatile uint32_t smk_div_owner;
+static volatile uint8_t smk_div_pending;
 static uint16_t smk_div_held;
 static int smk__division_poll(unsigned owner)
 {
@@ -121,7 +122,7 @@ static int smk__division_poll(unsigned owner)
     if (owner == smk_div_owner && smk_div_pending)
         hit = (int)smk_div_pending - 1;
     smk_div_pending = 0;
-    smk_div_owner = (uint8_t)owner;
+    smk_div_owner = owner;
     return hit;
 }
 #endif
@@ -494,7 +495,7 @@ static void fm1__frame(void)
 
 static void smk__padq(uint32_t pad, uint32_t vel)     /* a pad hit (vel) or release (0): its white key */
 {
-#if BOARD_SMK37 && X0X_ORIGINAL_SYNTH && X0X_DEV_WOBBLE
+#if BOARD_SMK37 && X0X_ORIGINAL_SYNTH
     uint16_t owned = (uint16_t)(1u << pad);
     if (smk_div_held & owned) {
         if (!vel) smk_div_held &= (uint16_t)~owned;

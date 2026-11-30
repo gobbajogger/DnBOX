@@ -1,0 +1,6 @@
+PASS rejected feedback mutant, exit=1:
+amount=33 feedback=337 expected=341 wet=32767 expected=32767
+FAIL line 53: !memcmp(&state, &expected, sizeof state)
+PASS rejected wet mutant, exit=1:
+amount=31 feedback=0 expected=0 wet=32767 expected=31744
+FAIL line 53: !memcmp(&state, &expected, sizeof state)

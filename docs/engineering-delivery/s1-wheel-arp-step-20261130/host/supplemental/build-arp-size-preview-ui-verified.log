@@ -1,0 +1,3 @@
+PASS original_release_ui checks=36098 captures=99 cache=92 view=32 ui=628 pages=472 freeplay=576
+PASS 99 normal/sanitized PNGs identical.
+ASan+UBSan replay passed with ASAN_OPTIONS=detect_leaks=0; original LSan invocation failed because ptrace is unsupported.

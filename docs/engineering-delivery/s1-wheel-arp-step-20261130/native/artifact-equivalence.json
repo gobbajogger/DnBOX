@@ -1,0 +1,191 @@
+{
+  "first_composition_receipt": {
+    "bytes": 14807,
+    "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974/package-manifest.json",
+    "sha256": "97a2c9281debc9dd15123b646a353b7dfdd975ba0585829f0cbf84172b642b2c"
+  },
+  "first_elf_audit_applies_to_serial_elf": true,
+  "first_native_receipt": {
+    "bytes": 50554,
+    "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974/native-build.json",
+    "sha256": "07fe4d6f4f8c5601593686cf7caecfb4d42a864a8865c48feaa33bd9fb37b887"
+  },
+  "first_outcome": "FAIL: Elite passed; Pro terminated by SIGKILL (-9), with no completed replay.",
+  "first_replay_receipt": {
+    "bytes": 11764,
+    "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974/emulator-results.json",
+    "sha256": "ec60cd2ff7ebe1266923a0e9502ae4cc867cb663ce8c0ef0e34da35555765cc0"
+  },
+  "first_sigkill_cause": "Undetermined. Kernel OOM logs and cgroup counters were unavailable; memory pressure is plausible, not established.",
+  "first_source_manifest": {
+    "bytes": 629466,
+    "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974/source-files.json",
+    "sha256": "9000f7f99cd21e134bf9d90741bcab1d0030220965fc2d349317b5dd205d0510"
+  },
+  "materialized_source_manifests_identical": true,
+  "models": {
+    "elite": {
+      "app": {
+        "byte_identical": true,
+        "first": {
+          "bytes": 552576,
+          "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974/source/build/nightly-direct-elite/smk37-elite/x0x.bin",
+          "sha256": "396c94ff3980e9336c655113b29a5ca1e5ad42e78733a72b379813fb15880e35"
+        },
+        "serial": {
+          "bytes": 552576,
+          "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974-serial1/source/build/nightly-direct-elite/smk37-elite/x0x.bin",
+          "sha256": "396c94ff3980e9336c655113b29a5ca1e5ad42e78733a72b379813fb15880e35"
+        }
+      },
+      "app_tail": {
+        "byte_identical": true,
+        "first": {
+          "bytes": 1295,
+          "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974/source/build/nightly-direct-elite/smk37-elite/app-tail.bin",
+          "sha256": "1c1e81a0bef8d74e54178680961bc987e08f95fbcedfd81d5c55fcc7b45d36a9"
+        },
+        "serial": {
+          "bytes": 1295,
+          "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974-serial1/source/build/nightly-direct-elite/smk37-elite/app-tail.bin",
+          "sha256": "1c1e81a0bef8d74e54178680961bc987e08f95fbcedfd81d5c55fcc7b45d36a9"
+        }
+      },
+      "composed_package": {
+        "byte_identical": true,
+        "first": {
+          "bytes": 857761,
+          "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974/packages/DnBOX-0.0.31-SMK37-Elite.fwsc",
+          "sha256": "9b859998a5c24045897eec0a94a389bf339ecfa5f38af2801709478dae3a9cd2"
+        },
+        "serial": {
+          "bytes": 857761,
+          "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974-serial1/packages/DnBOX-0.0.31-SMK37-Elite.fwsc",
+          "sha256": "9b859998a5c24045897eec0a94a389bf339ecfa5f38af2801709478dae3a9cd2"
+        }
+      },
+      "elf": {
+        "byte_identical": true,
+        "first": {
+          "bytes": 671284,
+          "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974/source/build/nightly-direct-elite/smk37-elite/x0x.elf",
+          "sha256": "f93062ac411c1e566cf71a522506aea69ddd0d76df1235746c339b0236966e47"
+        },
+        "serial": {
+          "bytes": 671284,
+          "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974-serial1/source/build/nightly-direct-elite/smk37-elite/x0x.elf",
+          "sha256": "f93062ac411c1e566cf71a522506aea69ddd0d76df1235746c339b0236966e47"
+        }
+      },
+      "unbundled_package": {
+        "byte_identical": true,
+        "first": {
+          "bytes": 857761,
+          "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974/source/build/nightly-direct-elite/x0x-smk37-elite.fwsc",
+          "sha256": "28967b9eefe469eab1599e356c5801cbbbfac6d567faffd15e3c531ae59b1e93"
+        },
+        "serial": {
+          "bytes": 857761,
+          "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974-serial1/source/build/nightly-direct-elite/x0x-smk37-elite.fwsc",
+          "sha256": "28967b9eefe469eab1599e356c5801cbbbfac6d567faffd15e3c531ae59b1e93"
+        }
+      }
+    },
+    "pro": {
+      "app": {
+        "byte_identical": true,
+        "first": {
+          "bytes": 552564,
+          "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974/source/build/nightly-direct-pro/smk37/x0x.bin",
+          "sha256": "933bb88b9e6ee9f6b7d6fb30af7df52527616e2e882b4ce2421cbd6e78971620"
+        },
+        "serial": {
+          "bytes": 552564,
+          "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974-serial1/source/build/nightly-direct-pro/smk37/x0x.bin",
+          "sha256": "933bb88b9e6ee9f6b7d6fb30af7df52527616e2e882b4ce2421cbd6e78971620"
+        }
+      },
+      "app_tail": {
+        "byte_identical": true,
+        "first": {
+          "bytes": 1295,
+          "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974/source/build/nightly-direct-pro/smk37/app-tail.bin",
+          "sha256": "1c1e81a0bef8d74e54178680961bc987e08f95fbcedfd81d5c55fcc7b45d36a9"
+        },
+        "serial": {
+          "bytes": 1295,
+          "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974-serial1/source/build/nightly-direct-pro/smk37/app-tail.bin",
+          "sha256": "1c1e81a0bef8d74e54178680961bc987e08f95fbcedfd81d5c55fcc7b45d36a9"
+        }
+      },
+      "composed_package": {
+        "byte_identical": true,
+        "first": {
+          "bytes": 857761,
+          "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974/packages/DnBOX-0.0.31-SMK37-Pro.fwsc",
+          "sha256": "389b4d71519178218d055d0d5a4b1cfcc4c28bed755b488a0e7e66f06ad9be77"
+        },
+        "serial": {
+          "bytes": 857761,
+          "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974-serial1/packages/DnBOX-0.0.31-SMK37-Pro.fwsc",
+          "sha256": "389b4d71519178218d055d0d5a4b1cfcc4c28bed755b488a0e7e66f06ad9be77"
+        }
+      },
+      "elf": {
+        "byte_identical": true,
+        "first": {
+          "bytes": 671276,
+          "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974/source/build/nightly-direct-pro/smk37/x0x.elf",
+          "sha256": "0f17d18411f6e4a6146ac3a985ceb8603e342f3c0127e2e4ed154628d5b353d4"
+        },
+        "serial": {
+          "bytes": 671276,
+          "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974-serial1/source/build/nightly-direct-pro/smk37/x0x.elf",
+          "sha256": "0f17d18411f6e4a6146ac3a985ceb8603e342f3c0127e2e4ed154628d5b353d4"
+        }
+      },
+      "unbundled_package": {
+        "byte_identical": true,
+        "first": {
+          "bytes": 857761,
+          "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974/source/build/nightly-direct-pro/x0x-smk37.fwsc",
+          "sha256": "11fcc8c86e73d8fe188b7471ec1f3635b67bddb393994623d014afe2138b1359"
+        },
+        "serial": {
+          "bytes": 857761,
+          "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974-serial1/source/build/nightly-direct-pro/x0x-smk37.fwsc",
+          "sha256": "11fcc8c86e73d8fe188b7471ec1f3635b67bddb393994623d014afe2138b1359"
+        }
+      }
+    }
+  },
+  "original_evidence_preserved": true,
+  "recovery": "Fresh exact-source native build and composition, then unchanged replay runner with --workers 1; all gates and input identities unchanged.",
+  "schema": 1,
+  "serial_composition_receipt": {
+    "bytes": 14983,
+    "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974-serial1/package-manifest.json",
+    "sha256": "beb7d10f5922950ac4989afd5404034dcd3a5635d110b34a23c881d5620d6408"
+  },
+  "serial_native_receipt": {
+    "bytes": 51334,
+    "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974-serial1/native-build.json",
+    "sha256": "162e37a8a1a78190d1b3122c9ca6823804baa335b38c29d3564aef572f648265"
+  },
+  "serial_replay_receipt": {
+    "bytes": 14867,
+    "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974-serial1/emulator-results.json",
+    "sha256": "b1b9e8112934d61951962b8b053b17b3ab97262d6157221d781fbc3e5b7e97b8"
+  },
+  "serial_source_manifest": {
+    "bytes": 629466,
+    "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974-serial1/source-files.json",
+    "sha256": "9000f7f99cd21e134bf9d90741bcab1d0030220965fc2d349317b5dd205d0510"
+  },
+  "source": {
+    "commit": "a161895db982d2bc58e0f559e95b0bcbba2c8974",
+    "status": "",
+    "tree": "6802338aafc41a6d5cb7c8997710047bb949f58c"
+  },
+  "status": "PASS"
+}

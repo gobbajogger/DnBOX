@@ -1,0 +1,330 @@
+{
+  "programs": 906,
+  "ordered_native_commands": 130464,
+  "ordered_native_commands_sha256": "f016f004d480b1020afba48ba82693c9c3636c9a9191a84086a5bf15b8a1df2f",
+  "pack_sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43",
+  "nonzero_routes": [
+    {
+      "program": 16,
+      "bank": "BankA.json",
+      "position": 16,
+      "name": "BB Crush On The Choir",
+      "route": 2
+    },
+    {
+      "program": 53,
+      "bank": "BankA.json",
+      "position": 53,
+      "name": "The Pulse (LFO Rate)",
+      "route": 1
+    },
+    {
+      "program": 56,
+      "bank": "BankA.json",
+      "position": 56,
+      "name": "BB 80s Cop Drama",
+      "route": 1
+    },
+    {
+      "program": 71,
+      "bank": "BankA.json",
+      "position": 71,
+      "name": "97 Tears Keys",
+      "route": 2
+    },
+    {
+      "program": 141,
+      "bank": "Brice Beasley.json",
+      "position": 6,
+      "name": "BB New Worlds Seq",
+      "route": 1
+    },
+    {
+      "program": 149,
+      "bank": "Brice Beasley.json",
+      "position": 14,
+      "name": "BB Danger Inc. Drone",
+      "route": 1
+    },
+    {
+      "program": 151,
+      "bank": "Brice Beasley.json",
+      "position": 16,
+      "name": "BB Kubrick Hall Drone",
+      "route": 1
+    },
+    {
+      "program": 154,
+      "bank": "Brice Beasley.json",
+      "position": 19,
+      "name": "BB Stunned By Splendor Drone",
+      "route": 2
+    },
+    {
+      "program": 158,
+      "bank": "Brice Beasley.json",
+      "position": 23,
+      "name": "BB Phaedra Pad",
+      "route": 2
+    },
+    {
+      "program": 162,
+      "bank": "Brice Beasley.json",
+      "position": 27,
+      "name": "BB Castaspella Pad",
+      "route": 2
+    },
+    {
+      "program": 164,
+      "bank": "Brice Beasley.json",
+      "position": 29,
+      "name": "BB Up To You Pad",
+      "route": 2
+    },
+    {
+      "program": 166,
+      "bank": "Brice Beasley.json",
+      "position": 31,
+      "name": "BB Vibe Organ 1979 Poly",
+      "route": 2
+    },
+    {
+      "program": 167,
+      "bank": "Brice Beasley.json",
+      "position": 32,
+      "name": "BB Hughes Poly",
+      "route": 2
+    },
+    {
+      "program": 168,
+      "bank": "Brice Beasley.json",
+      "position": 33,
+      "name": "BB 80s Cop Poly",
+      "route": 1
+    },
+    {
+      "program": 169,
+      "bank": "Brice Beasley.json",
+      "position": 34,
+      "name": "BB Makeshift Organ Poly",
+      "route": 1
+    },
+    {
+      "program": 170,
+      "bank": "Brice Beasley.json",
+      "position": 35,
+      "name": "BB Slow Keys Poly",
+      "route": 2
+    },
+    {
+      "program": 173,
+      "bank": "Brice Beasley.json",
+      "position": 38,
+      "name": "BB R\u00f6y\u2019s Phaser Bass",
+      "route": 1
+    },
+    {
+      "program": 177,
+      "bank": "Brice Beasley.json",
+      "position": 42,
+      "name": "BB The Silver Screen Lead",
+      "route": 1
+    },
+    {
+      "program": 178,
+      "bank": "Brice Beasley.json",
+      "position": 43,
+      "name": "BB Eazy-East Lead",
+      "route": 2
+    },
+    {
+      "program": 179,
+      "bank": "Brice Beasley.json",
+      "position": 44,
+      "name": "BB Extremity FX",
+      "route": 2
+    },
+    {
+      "program": 180,
+      "bank": "Brice Beasley.json",
+      "position": 45,
+      "name": "BB Synth Won Sign-off",
+      "route": 2
+    },
+    {
+      "program": 181,
+      "bank": "DJ Puzzle.json",
+      "position": 0,
+      "name": "Lost Sentinel",
+      "route": 1
+    },
+    {
+      "program": 185,
+      "bank": "DJ Puzzle.json",
+      "position": 4,
+      "name": "Cinematic Waves",
+      "route": 1
+    },
+    {
+      "program": 295,
+      "bank": "JEC.json",
+      "position": 17,
+      "name": "JEC Come Back Calypso 2",
+      "route": 2
+    },
+    {
+      "program": 296,
+      "bank": "JEC.json",
+      "position": 18,
+      "name": "JEC Crushed Velvet Sequins 2",
+      "route": 1
+    },
+    {
+      "program": 325,
+      "bank": "JEC.json",
+      "position": 47,
+      "name": "JEC Un Dallap\u00e9 per Alessandro 2",
+      "route": 1
+    },
+    {
+      "program": 352,
+      "bank": "JEC.json",
+      "position": 74,
+      "name": "JEC Voxy Bass",
+      "route": 1
+    },
+    {
+      "program": 362,
+      "bank": "JEC.json",
+      "position": 84,
+      "name": "JEC Slow Lesley",
+      "route": 1
+    },
+    {
+      "program": 366,
+      "bank": "Red Sky Lullaby.json",
+      "position": 0,
+      "name": "Deeper Space Pad",
+      "route": 1
+    },
+    {
+      "program": 384,
+      "bank": "Red Sky Lullaby.json",
+      "position": 18,
+      "name": "Shimmershine Pad",
+      "route": 1
+    },
+    {
+      "program": 400,
+      "bank": "Red Sky Lullaby.json",
+      "position": 34,
+      "name": "Groover Bass",
+      "route": 1
+    },
+    {
+      "program": 407,
+      "bank": "Red Sky Lullaby.json",
+      "position": 41,
+      "name": "Odd Mod Arp",
+      "route": 1
+    },
+    {
+      "program": 422,
+      "bank": "Red Sky Lullaby.json",
+      "position": 56,
+      "name": "Modal Trance Arp",
+      "route": 1
+    },
+    {
+      "program": 440,
+      "bank": "Red Sky Lullaby.json",
+      "position": 74,
+      "name": "Carpsicord",
+      "route": 2
+    },
+    {
+      "program": 441,
+      "bank": "Red Sky Lullaby.json",
+      "position": 75,
+      "name": "97 Tears Keys",
+      "route": 2
+    },
+    {
+      "program": 444,
+      "bank": "Red Sky Lullaby.json",
+      "position": 78,
+      "name": "Church Organs in Space",
+      "route": 2
+    },
+    {
+      "program": 450,
+      "bank": "Red Sky Lullaby.json",
+      "position": 84,
+      "name": "Syncopated Keys",
+      "route": 2
+    },
+    {
+      "program": 810,
+      "bank": "Wabi Sabi Waves.json",
+      "position": 74,
+      "name": "WSW - Keys - Sined and Chopped",
+      "route": 2
+    },
+    {
+      "program": 816,
+      "bank": "Wabi Sabi Waves.json",
+      "position": 80,
+      "name": "WSW - Keys - Itchy brain",
+      "route": 2
+    },
+    {
+      "program": 818,
+      "bank": "Wabi Sabi Waves.json",
+      "position": 82,
+      "name": "WSW - Keys - Stereo On 2",
+      "route": 2
+    },
+    {
+      "program": 820,
+      "bank": "Wabi Sabi Waves.json",
+      "position": 84,
+      "name": "WSW - Keys - Rhino Wah",
+      "route": 2
+    },
+    {
+      "program": 824,
+      "bank": "Wabi Sabi Waves.json",
+      "position": 88,
+      "name": "WSW - Keys - Stingboard",
+      "route": 2
+    },
+    {
+      "program": 855,
+      "bank": "Wabi Sabi Waves.json",
+      "position": 119,
+      "name": "WSW - Lead - Spy Kids Lead",
+      "route": 1
+    },
+    {
+      "program": 856,
+      "bank": "Wabi Sabi Waves.json",
+      "position": 120,
+      "name": "WSW - Pad - Signal Hill",
+      "route": 2
+    },
+    {
+      "program": 895,
+      "bank": "Wabi Sabi Waves.json",
+      "position": 159,
+      "name": "WSW - Sequence - Jumpoff",
+      "route": 2
+    },
+    {
+      "program": 905,
+      "bank": "Wabi Sabi Waves.json",
+      "position": 169,
+      "name": "WSW - Sequence - Wwowwww",
+      "route": 2
+    }
+  ]
+}

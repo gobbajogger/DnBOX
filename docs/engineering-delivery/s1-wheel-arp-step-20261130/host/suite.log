@@ -1,0 +1,20 @@
+  ok   synthone-sequence-arp
+  ok   synthone-mod-factory
+  ok   synthone-mod-law
+  ok   synthone-mod-wheel
+  ok   freeplay-live-keys
+  ok   ui-arp-seq
+  ok   ui-arp-keybed
+  ok   ui-seq-piano-roll
+  ok   ui-performance-controls
+  ok   ui-arp-engine-compact
+  skip SMK-37 Pro package tests (needs build/smk37 app/loader and AC79_SDK; run ./build.sh --board smk37)
+  ok   perf-wheel-motion
+  ok   chicago-modulation-hoist
+  ok   chicago-modulation-controls
+  ok   chicago-drive-controls
+  ok   ui-synthone-direct
+  ok   ui-pattern-field-dispatch
+  ok   ui-synthone-tape
+  ok   rec-37-physical-keys
+all tests passed

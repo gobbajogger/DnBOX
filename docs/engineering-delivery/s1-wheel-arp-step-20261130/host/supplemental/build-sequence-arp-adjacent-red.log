@@ -1,0 +1,6 @@
+adjacent sequence roots emitted 1 note-ons, expected 53 then 55
+tests/host/synthone_sequence_arp_test.c:279: CHECK(n == 2 && key[0] == 53 && key[1] == 55) seq_arp_frame=275738 events=2
+PASS owner A factory SEQ pattern, transport timing, stop and restart
+PASS owner A factory ARP includes arrangement chord and octave order
+PASS owner A short recorded gate starts immediately and releases the generated pitch
+PASS owner A generated root gate closes while its arrangement input remains held

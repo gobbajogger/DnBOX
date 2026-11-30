@@ -1,0 +1,7 @@
+{
+  "dma_uncompressed_bytes": 956450,
+  "dma_uncompressed_sha256": "8785ef642a28f456176b33153441b0dab246ddeeb138ac00a8ba8e64e69097ed",
+  "dma_retained_file": "dma.jsonl.gz",
+  "dma_retained_sha256": "333235891ed41dcbe1a3bda8a42fa38304cb47bb68df00c3df94e7f841f961aa",
+  "binary_captures": "Identified by hashes in emulator-results.json; omitted from Git. Reproduction uses the pinned external inputs."
+}

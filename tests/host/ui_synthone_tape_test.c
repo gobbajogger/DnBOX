@@ -16,14 +16,14 @@ static void tap(int button)
 static const struct {
     const char *name;
     unsigned banks;
-    uint8_t ids[3][4];
+    uint8_t ids[4][4];
 } families[] = {
     {"OSCILLATORS",3,{{0,3,5,255},{1,4,6,30},{2,31,146,255}}},
     {"SUB FM NOISE",2,{{7,8,9,255},{10,11,12,255}}},
     {"VOICING",2,{{20,120,21,148},{143,141,142,144}}},
     {"FILTER",2,{{16,17,19,115},{18,149,255,255}}},
     {"ENVELOPES",2,{{22,23,24,25},{26,27,28,29}}},
-    {"LFOS",2,{{13,14,15,255},{45,46,47,255}}},
+    {"MODULATION",3,{{13,14,15,255},{45,46,47,255},{150,255,255,255}}},
     {"LFO ROUTING",3,{{48,49,56,52},{50,55,57,54},{51,53,58,59}}},
     {"OUTPUT",2,{{32,34,255,255},{35,36,121,255}}},
     {"ROOM",1,{{37,38,39,40}}},
@@ -81,14 +81,14 @@ int main(int argc, char **argv)
     CHECK(CV_TAPE_THIN && CV_TAPE_DMA_OVERLAY);
     boot(); load_force=0; run_ms(50); engine_guard_enable(0);
     unsigned panels=0, frames=0, edits=0;
-    pref_t expected[31]; unsigned total=0;
+    pref_t expected[32]; unsigned total=0;
     for (unsigned f=0; f<sizeof families/sizeof families[0]; ++f)
         for (unsigned b=0; b<families[f].banks; ++b)
             expected[total++]=PR(R_S1PATCH,0,0,families[f].ids[b][0]);
     expected[total++]=PR(R_ARP, ARP_F_ON,0,0);
     expected[total++]=PR(R_ARP, ARP_F_LENGTH,0,0);
     expected[total++]=PR(R_BENGINE,0,0,0);
-    CHECK(total==31);
+    CHECK(total==32);
     for (unsigned owner=0; owner<2; ++owner) {
         fixture(owner, ORIGINAL_SOUND_SYNTHONE);
         seq_start(&seq);
@@ -100,7 +100,7 @@ int main(int argc, char **argv)
                 else CHECK(got.kind==want.kind && got.a==want.a);
                 CHECK(ui.part==PART_303A+owner && ui.overlay==O_NONE);
                 for (unsigned frame=0; frame<12; ++frame) {
-                    if (bank<30 && frame>=2 && frame<=8 && !(frame&1)) {
+                    if (bank+1<total && frame>=2 && frame<=8 && !(frame&1)) {
                         unsigned knob=(frame-2)/2;
                         pref_t ref=pg.r[cur_page()][knob];
                         if(ref.kind!=R_NONE) {
@@ -128,7 +128,7 @@ int main(int argc, char **argv)
             CHECK(identity(pg.r[cur_page()][0])==0);
         }
     }
-    CHECK(panels==124 && frames==1488 && edits>=364);
+    CHECK(panels==128 && frames==1536 && edits>=364);
     fprintf(stderr,"PASS %u direct Synth One tape panels; %u frames; %u live edits; %u checks; %u raster rows; %llu LCD pixels; %u tape rejects\n",panels,frames,edits,checks,review_raster_rows,(unsigned long long)blit_px,cv_tape_rejects);
     return 0;
 }

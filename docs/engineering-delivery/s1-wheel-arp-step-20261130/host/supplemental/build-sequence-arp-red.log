@@ -1,0 +1,2 @@
+factory sequence owner A emitted 1 note-ons, expected pattern 48,55,60
+tests/host/synthone_sequence_arp_test.c:118: CHECK(n >= 3 && key[0] == 48 && key[1] == 55 && key[2] == 60) seq_arp_frame=18025 events=1
