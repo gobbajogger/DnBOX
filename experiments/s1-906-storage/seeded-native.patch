@@ -1,0 +1,370 @@
+diff --git a/docs/engineering-delivery/synth-one-realtime-handoff/fixture/build-project-builder.sh b/docs/engineering-delivery/synth-one-realtime-handoff/fixture/build-project-builder.sh
+index 11eda869..892b056b 100755
+--- a/docs/engineering-delivery/synth-one-realtime-handoff/fixture/build-project-builder.sh
++++ b/docs/engineering-delivery/synth-one-realtime-handoff/fixture/build-project-builder.sh
+@@ -9,7 +9,7 @@ cd "$source_root"
+ sh host/build_host.sh --generate-only
+ export X0X_S1C=1 X0X_SYNTHONE_PATCH=1
+ . tests/host/original_build.sh
+-cc -std=c11 -O1 -DX0X_HOST -DX0X_SYNTHONE_PATCH=1 -DX0X_S1C=1 \
++cc -std=c11 -O1 -DX0X_HOST -DX0X_SYNTHONE_PATCH=1 -DX0X_S1C=1 -DDNBOX_DIAG_S1_906_SPLIT=1 \
+     -D_POSIX_C_SOURCE=200809L -I. -Ifirmware/src -Ifirmware/src/app \
+     -Ifirmware/src/dsp -Ibuild/gen $ORIGINAL_FLAGS "$here/project.c" \
+     $ORIGINAL_SOURCES -lm -o "$here/project-builder-new"
+diff --git a/docs/engineering-delivery/synth-one-realtime-handoff/fixture/project.c b/docs/engineering-delivery/synth-one-realtime-handoff/fixture/project.c
+index dced7bf0..fe1ee4bd 100644
+--- a/docs/engineering-delivery/synth-one-realtime-handoff/fixture/project.c
++++ b/docs/engineering-delivery/synth-one-realtime-handoff/fixture/project.c
+@@ -19,14 +19,14 @@ int main(int argc, char **argv)
+     const int notes = kit < 0 || kit == 2;
+     const int six_held = atoi(argv[6]);
+     const int preset = atoi(argv[7]);
+-    assert(preset > 0 && preset <= 694);
++    assert(preset > 0 && preset <= 906);
+     FILE *pack_file = fopen(argv[5], "rb");
+     assert(pack_file);
+-    static uint8_t pack[61440];
++    static uint8_t pack[85380];
+     assert(fread(pack, 1, sizeof pack, pack_file) == sizeof pack);
+     assert(fgetc(pack_file) == EOF && fclose(pack_file) == 0);
+     boot();
+-    assert(s1_part_set_pack(pack, sizeof pack) == 694);
++    assert(s1_part_set_pack(pack, sizeof pack) == 906);
+     uint8_t wet_cell[ORIGINAL_SOUND_BYTES];
+     static original_runtime_part wet_reference;
+     static original_chicago_fx2_compact arena;
+diff --git a/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py b/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py
+index 15bb6217..2ef468e4 100644
+--- a/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py
++++ b/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py
+@@ -22,6 +22,7 @@ parser.add_argument("--seed", type=Path, help="optional model-matched warm NOR f
+ parser.add_argument("--fdata-only", action="store_true", help="prepare a factory-bank boot seed without test project or sample")
+ parser.add_argument("--mixer-delay", type=int, metavar="1..127",
+                     help="enable the 909's global mixer delay send at this pot value")
++parser.add_argument("--split-pack", type=Path, required=True)
+ args = parser.parse_args()
+ if args.mixer_delay is not None and (args.fdata_only or not 1 <= args.mixer_delay <= 127):
+     parser.error("--mixer-delay needs a project and a pot value from 1 through 127")
+@@ -55,14 +56,16 @@ assert len(nor) == 0x100000
+ nor[:len(protected)] = protected
+ for name, start, length in [
+     ("xdata", 0xad000, 8192),
+-    ("fdata", 0xe5000, 61440),
+     ("fittab", 0xfe000, 4096),
+ ]:
+     data = (model_dir / f"{name}.img").read_bytes()
+     assert len(data) == length
+     nor[start:start + length] = data
+ nor[0xaf000:0xaf010] = b"SMK37DATAX0X\0\0\0\0"
+-assert nor[0xe5000:0xe5004] == b"S1PK"
++pack = args.split_pack.read_bytes()
++assert len(pack) == 85380 and sha(pack) == "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
++nor[0xe3000:0xf4000] = pack[:0x11000]
++nor[0xd2000:0xd6000] = pack[0x11000:].ljust(0x4000, b"\xff")
+ 
+ output.mkdir()
+ manifest = dict(
+@@ -72,12 +75,12 @@ manifest = dict(
+     controller_template_sha256=sha(template),
+     controller_sha256=sha(controller),
+     elf_sha256=sha((model_dir / "x0x.elf").read_bytes()),
+-    fdata_sha256=sha(nor[0xe5000:0xf4000]),
++    fdata_sha256=sha(pack),
+ )
+ if not args.fdata_only:
+     objects = output / "project.objects"
+     kinds = ("2", "0") if args.s1_owner == "a" else ("0", "2")
+-    command = [here / "project-builder", *kinds, "2", objects, model_dir / "fdata.img",
++    command = [here / "project-builder", *kinds, "2", objects, args.split_pack.resolve(),
+                "1" if args.six_held else "0", str(args.preset)]
+     if args.mixer_delay is not None:
+         command.append(str(args.mixer_delay))
+@@ -107,7 +110,7 @@ if not args.fdata_only:
+         assert (wav.getsampwidth(), wav.getnchannels(), wav.getframerate()) == (2, 1, 44100)
+         frames = 88200
+         samples = struct.unpack(f"<{frames}h", wav.readframes(frames))
+-    slot_start, slot_end = 0xd6000, 0xe5000
++    slot_start, slot_end = 0xd6000, 0xe3000
+     header, audio = user_slot("909FL", [(samples, 60, 0, 127)], 44100, slot_end - slot_start)
+     assert audio == (sample.parent / "909FL.adpcm").read_bytes()[:len(audio)]
+     assert slot_start + SLOT_DATA_OFF + len(audio) <= slot_end
+@@ -115,7 +118,7 @@ if not args.fdata_only:
+     nor[slot_start:slot_start + len(header)] = header
+     data_start = slot_start + SLOT_DATA_OFF
+     nor[data_start:data_start + len(audio)] = audio
+-    assert manifest["fdata_sha256"] == sha(nor[0xe5000:0xf4000])
++    assert manifest["fdata_sha256"] == sha(nor[0xe3000:0xf4000] + nor[0xd2000:0xd2000 + len(pack) - 0x11000])
+     manifest.update(preset_a=args.preset if args.s1_owner == "a" else 0,
+                     preset_b=args.preset if args.s1_owner == "b" else 0,
+                     arp_a=not args.six_held, s1_owner=args.s1_owner, project_sha256=sha(saved),
+diff --git a/firmware/hal/fm1_flash_map.h b/firmware/hal/fm1_flash_map.h
+index 0adad0c1..03b4f62c 100644
+--- a/firmware/hal/fm1_flash_map.h
++++ b/firmware/hal/fm1_flash_map.h
+@@ -95,6 +95,13 @@
+ #ifndef FL_FDATA_SIZE
+ #define FL_FDATA_SIZE   0x00000000u                /* stock: no bundled factory synth data */
+ #endif
++/* Opt-in emulator seed. This has no loader or installer write path. */
++#define DNBOX_S1_906_BANK_HEAD_OFF 0xE3000u
++#define DNBOX_S1_906_BANK_HEAD_SIZE 0x11000u
++#define DNBOX_S1_906_BANK_TAIL_OFF 0xD2000u
++#define DNBOX_S1_906_BANK_TAIL_SIZE 0x4000u
++#define DNBOX_S1_906_BREAK1_SIZE 0x10000u
++#define DNBOX_S1_906_BREAK2_SIZE 0xD000u
+ #define FL_FDATA_HI     FL_SMP_HI
+ #define FL_FDATA_LO     (FL_SMP_HI - FL_FDATA_SIZE)
+ _Static_assert(FL_FDATA_SIZE % 0x1000u == 0u && FL_FDATA_SIZE <= 0x1E000u - 0x1000u,
+diff --git a/firmware/src/app/main_fm1.c b/firmware/src/app/main_fm1.c
+index 4c533ed3..85a87b68 100644
+--- a/firmware/src/app/main_fm1.c
++++ b/firmware/src/app/main_fm1.c
+@@ -2579,7 +2579,11 @@ static void fm1_main(void)
+     panel_init();
+     led_pos_init();
+     plat_perf_init();
+-#if BOARD_SMK37 && X0X_S1C && FL_FDATA_SIZE
++#if BOARD_SMK37 && X0X_S1C && DNBOX_DIAG_S1_906_SPLIT
++    if (flash_ok)
++        (void)s1_part_set_split_pack(fm1_xip_ptr(DNBOX_S1_906_BANK_HEAD_OFF), DNBOX_S1_906_BANK_HEAD_SIZE,
++                                     fm1_xip_ptr(DNBOX_S1_906_BANK_TAIL_OFF), DNBOX_S1_906_BANK_TAIL_SIZE);
++#elif BOARD_SMK37 && X0X_S1C && FL_FDATA_SIZE
+     if (flash_ok)
+         (void)s1_part_set_pack(fm1_xip_ptr(FL_FDATA_LO), FL_FDATA_SIZE);
+ #endif
+diff --git a/firmware/src/app/original_sound.h b/firmware/src/app/original_sound.h
+index dbaf9845..a1272a21 100644
+--- a/firmware/src/app/original_sound.h
++++ b/firmware/src/app/original_sound.h
+@@ -109,7 +109,9 @@ int original_sound_value(const uint8_t cell[ORIGINAL_SOUND_BYTES], unsigned para
+  * the cell from matching the historical 8-parameter layout. Cold path only. */
+ /* Host parity fixtures and historical FDATA builds may still exercise the old
+  * catalog. A stock build with no mapped FDATA exposes INIT only. */
+-#if defined(X0X_S1_LEGACY_FDATA) && !X0X_S1_LEGACY_FDATA
++#if defined(DNBOX_DIAG_S1_906_SPLIT) && DNBOX_DIAG_S1_906_SPLIT
++#define ORIGINAL_SYNTHONE_PROGRAMS 906u
++#elif defined(X0X_S1_LEGACY_FDATA) && !X0X_S1_LEGACY_FDATA
+ #define ORIGINAL_SYNTHONE_PROGRAMS 0u
+ #else
+ #define ORIGINAL_SYNTHONE_PROGRAMS 694u
+diff --git a/firmware/src/app/s1c_part.c b/firmware/src/app/s1c_part.c
+index 1bd29cfe..59aac625 100644
+--- a/firmware/src/app/s1c_part.c
++++ b/firmware/src/app/s1c_part.c
+@@ -16,6 +16,8 @@ enum { P_MONO = 20, P_DETM = 31, P_BCSR = 34 };
+ 
+ static const uint8_t *s1_part_pack;
+ static uint16_t s1_part_pack_count;
++static const uint8_t *s1_split_tail;
++static uint32_t s1_split_at;
+ 
+ _Static_assert(S1C_RVB_BYTES % 4u == 0u && S1C_RVB_BYTES + 1024u <= S1C_ARENA_BYTES,
+                "reverb lines leave at least 1 KiB of delay pool in the Chicago FX2 arena");
+@@ -37,6 +39,7 @@ static void load_init(s1c *e)
+ 
+ unsigned s1_part_set_pack(const uint8_t *p, uint32_t bytes)
+ {
++    s1_split_tail = NULL;
+     s1_part_pack = NULL;
+     s1_part_pack_count = 0;
+     if (!p || bytes < S1PACK_HEADER) return 0;
+@@ -46,12 +49,37 @@ unsigned s1_part_set_pack(const uint8_t *p, uint32_t bytes)
+     return s1_part_pack_count = (uint16_t)n;
+ }
+ 
++/* Seeded emulator extents only. No firmware or updater can install this pack. */
++unsigned s1_part_set_split_pack(const uint8_t *prefix, uint32_t n, const uint8_t *tail, uint32_t m)
++{
++    (void)s1_part_set_pack(NULL, 0);
++    if (!prefix || !tail || n != (68u * 1024u) || m != (16u * 1024u) ||
++        s1pack_programs(prefix, n + m) != 906u || s1pack_total(prefix) != 85380u)
++        return 0;
++    uint32_t crc = x0x_crc32_upd(0xFFFFFFFFu, prefix + S1PACK_HEADER, n - S1PACK_HEADER);
++    if (~x0x_crc32_upd(crc, tail, s1pack_total(prefix) - n) != s1pack_crc(prefix))
++        return 0;
++    s1_split_tail = tail;
++    s1_split_at = n;
++    s1_part_pack = prefix;
++    return s1_part_pack_count = 906u;
++}
++static int s1_part_read(unsigned n, char *name, s1pack_emit_fn write, void *ctx)
++{
++#if DNBOX_DIAG_S1_906_SPLIT && !defined(X0X_HOST)
++    return s1pack_read_split(s1_part_pack, s1_split_at, s1_split_tail, n, name, write, ctx);
++#else
++    return s1_split_tail ? s1pack_read_split(s1_part_pack, s1_split_at, s1_split_tail, n, name, write, ctx)
++                         : s1pack_read(s1_part_pack, n, name, write, ctx);
++#endif
++}
++
+ unsigned s1_part_programs(void) { return s1_part_pack_count; }
+ 
+ const char *s1_part_program_name(unsigned program)
+ {
+     static char name[S1PACK_NAME_MAX];
+-    if (program < s1_part_programs() && s1pack_name(s1_part_pack, program, name) && name[0]) return name;
++    if (program < s1_part_programs() && s1_part_read(program, name, NULL, NULL) == 0 && name[0]) return name;
+     unsigned n = program + 1u, i = 0;
+     char digits[6];
+     name[i++] = 'S'; name[i++] = '1'; name[i++] = ' ';
+@@ -96,7 +124,7 @@ int s1_part_program(s1_dry_part *part, unsigned program)
+     load_init(e);
+     if (program != S1_PART_INIT) {
+         char name[S1PACK_NAME_MAX];
+-        if (s1pack_read(s1_part_pack, program, name, emit, e) < 0) { load_init(e); program = S1_PART_INIT; ok = 0; }
++        if (s1_part_read(program, name, emit, e) < 0) { load_init(e); program = S1_PART_INIT; ok = 0; }
+     }
+     fit_apply(e);
+     /* The engine clears its voices when mono changes; a program load is not a change. */
+diff --git a/firmware/src/app/s1c_part.h b/firmware/src/app/s1c_part.h
+index 48bdeb3c..c109a8ae 100644
+--- a/firmware/src/app/s1c_part.h
++++ b/firmware/src/app/s1c_part.h
+@@ -46,6 +46,7 @@ void s1_part_bind_delay_scratch(s1_dry_part *part, uint16_t scratch[S1C_DLY_WORD
+ #endif
+ #endif
+ int s1_part_program(s1_dry_part *part, unsigned program); /* pack program or S1_PART_INIT; 1 = loaded */
++unsigned s1_part_set_split_pack(const uint8_t *, uint32_t, const uint8_t *, uint32_t);
+ unsigned s1_part_programs(void);                         /* programs in the mapped pack, 0 if none */
+ /* Display name of pack program n (cold path, one shared buffer): "S1 n+1" without a pack. */
+ const char *s1_part_program_name(unsigned program);
+diff --git a/firmware/src/app/slots.c b/firmware/src/app/slots.c
+index acf835ca..c194f9e5 100644
+--- a/firmware/src/app/slots.c
++++ b/firmware/src/app/slots.c
+@@ -27,7 +27,11 @@ typedef struct {
+ #else
+ #define SMP_SLOT2_SIZE 0x1E000u
+ #endif
++#if DNBOX_DIAG_S1_906_SPLIT
++#define SMP_USER_SIZE(k) ((k)==0u ? DNBOX_S1_906_BREAK1_SIZE : (k)==1u ? DNBOX_S1_906_BREAK2_SIZE : 0x8000u)
++#else
+ #define SMP_USER_SIZE(k) ((k) == 0u ? 0x14000u : (k) == 1u ? SMP_SLOT2_SIZE : 0x8000u)
++#endif
+ #define SMP_USER_MAX (SMP_SLOT2_SIZE > 0x14000u ? SMP_SLOT2_SIZE : 0x14000u)  /* the largest slot */
+ /* First 12 KiB of FL_SMPV: per-slot 4 KiB shadow of sector 0 so a mid-WRITE
+  * cancel / failed END / power loss can put the last-good header+data back. */
+@@ -35,9 +39,16 @@ typedef struct {
+ #define SMP_SEC0_BACKUP_OFF(k) (0xB0000u + (uint32_t)(k) * 0x1000u)
+ #ifdef FL_SMP_LO
+ _Static_assert(SMP_USER_SLOTS == 3u, "SMK: three user sample slots");
++#if DNBOX_DIAG_S1_906_SPLIT
++_Static_assert(SMP_USER_OFF(0u) + SMP_USER_SIZE(0u) == DNBOX_S1_906_BANK_TAIL_OFF &&
++               SMP_USER_OFF(1u) + SMP_USER_SIZE(1u) == DNBOX_S1_906_BANK_HEAD_OFF &&
++               DNBOX_S1_906_BANK_HEAD_OFF + DNBOX_S1_906_BANK_HEAD_SIZE == FL_SMP_HI && DNBOX_S1_906_BANK_TAIL_OFF + DNBOX_S1_906_BANK_TAIL_SIZE == SMP_USER_OFF(1u),
++               "seeded pack extents do not overlap sample writes");
++#else
+ _Static_assert(SMP_USER_OFF(0u) == FL_SMP_LO && SMP_USER_OFF(0u) + SMP_USER_SIZE(0u) == SMP_USER_OFF(1u) &&
+                SMP_USER_OFF(1u) + SMP_USER_SIZE(1u) == FL_FDATA_LO,
+                "SMK: slots 1 and 2 must fill FL_SMP up to the factory synth data (FL_FDATA)");
++#endif
+ _Static_assert(SMP_USER_OFF(0u) >= FL_SMPV_HI, "SMK: slots 1 and 2 must not use the VM spare");
+ _Static_assert(SMP_SEC0_BACKUP_OFF(0u) >= FL_SMPV_LO &&
+                SMP_SEC0_BACKUP_OFF(SMP_USER_SLOTS - 1u) + 0x1000u == SMP_USER_OFF(2u),
+diff --git a/firmware/src/dsp/s1pack/s1pack.c b/firmware/src/dsp/s1pack/s1pack.c
+index acf53969..18b40029 100644
+--- a/firmware/src/dsp/s1pack/s1pack.c
++++ b/firmware/src/dsp/s1pack/s1pack.c
+@@ -3,7 +3,8 @@
+  * tools/pack_synthone_factory.py. Bit fields are MSB first. */
+ #include "s1pack.h"
+ 
+-typedef struct { const uint8_t *p; uint32_t at; } s1p_bits;
++typedef struct { const uint8_t *p, *tail; uint32_t split; } s1p_stream;
++typedef struct { const s1p_stream *stream; uint32_t at; } s1p_bits;
+ 
+ static uint32_t s1p_le(const uint8_t *p, unsigned n)
+ {
+@@ -15,7 +16,10 @@ static uint32_t s1p_get(s1p_bits *b, unsigned n)
+ {
+     uint32_t v = 0;
+     while (n--) {
+-        v = v << 1 | (uint32_t)(b->p[b->at >> 3] >> (7u - (b->at & 7u)) & 1u);
++        uint32_t byte = b->at >> 3;
++        const s1p_stream *s = b->stream;
++        uint8_t raw = byte < s->split ? s->p[byte] : s->tail[byte - s->split];
++        v = v << 1 | (uint32_t)(raw >> (7u - (b->at & 7u)) & 1u);
+         b->at++;
+     }
+     return v;
+@@ -85,9 +89,9 @@ typedef struct {
+     unsigned pL, cL;
+ } s1p_names;
+ 
+-static void s1p_name_tables(const uint8_t *pack, s1p_names *n)
++static void s1p_name_tables(const s1p_stream *s, s1p_names *n)
+ {
+-    s1p_bits b = {pack + H16(24), 0};
++    s1p_bits b = {s, 0};
+     n->pL = s1p_counts(&b, n->pcnt);
+     n->prefix_syms = b;
+     for (unsigned i = 0; i < n->pL; i++) b.at += 5u * n->pcnt[i];
+@@ -111,10 +115,10 @@ static int s1p_read_name(s1p_bits *b, const s1p_names *n, char *o)
+     }
+ }
+ 
+-static uint32_t s1p_global(const uint8_t *pack, uint32_t index)
++static uint32_t s1p_global(const uint8_t *pack, const s1p_stream *s, uint32_t index)
+ {
+     unsigned gstep = H16(28);
+-    s1p_bits g = {pack + H16(24), s1p_table(pack, 2)};
++    s1p_bits g = {s, s1p_table(pack, 2)};
+     unsigned k = s1p_get(&g, 5);
+     uint32_t v;
+     g.at = s1p_table(pack, 3u + index / gstep);
+@@ -127,15 +131,21 @@ static uint32_t s1p_global(const uint8_t *pack, uint32_t index)
+  * coding keeps the shared prefix) and each column symbol. At p, emit is NULL
+  * for a name lookup; otherwise each column resolves its dictionary entry and
+  * global value. Returns the column count, or -1 on a malformed pack. */
+-int s1pack_read(const uint8_t *pack, unsigned program, char *out, s1pack_emit_fn emit, void *context)
++/* Test-only entry; requires an authenticated S1PK image and a split
++ * past all bank/checkpoint metadata. The two pointers may be far apart. */
++int s1pack_read_split(const uint8_t *pack, uint32_t prefix, const uint8_t *tail,
++                      unsigned program, char *out, s1pack_emit_fn emit, void *context)
+ {
+     s1p_names n;
+     s1p_bits b, col, dict;
+     unsigned pstep = H16(30), ncol = H16(8), gbits = pack[11], skip, c;
+     uint16_t cnt[15];
+-    if (program >= H16(6)) return -1;
+-    s1p_name_tables(pack, &n);
+-    b.p = col.p = dict.p = pack + H16(24);
++    uint32_t stream_start = H16(24);
++    if (program >= H16(6) || prefix < stream_start || (!tail && prefix < s1pack_total(pack)))
++        return -1;
++    const s1p_stream stream = {pack + stream_start, tail, prefix - stream_start};
++    s1p_name_tables(&stream, &n);
++    b.stream = col.stream = dict.stream = &stream;
+     b.at = s1p_table(pack, 3u + (H16(26) + H16(28) - 1u) / H16(28) + program / pstep);
+     for (skip = program % pstep;; skip--) {
+         if (!s1p_read_name(&b, &n, out)) return -1;
+@@ -164,7 +174,7 @@ int s1pack_read(const uint8_t *pack, unsigned program, char *out, s1pack_emit_fn
+             }
+             if (g >= H16(26)) return -1;
+             {
+-                uint32_t key = s1p_global(pack, g);
++                uint32_t key = s1p_global(pack, &stream, g);
+                 union { uint32_t u; float f; } bits = {(key & 0x80000000u) ? key & 0x7FFFFFFFu : ~key};
+                 emit(context, id, bits.f);
+             }
+@@ -173,3 +183,8 @@ int s1pack_read(const uint8_t *pack, unsigned program, char *out, s1pack_emit_fn
+     }
+ }
+ 
++
++int s1pack_read(const uint8_t *pack, unsigned program, char *out, s1pack_emit_fn emit, void *context)
++{
++    return s1pack_read_split(pack, s1pack_total(pack), 0, program, out, emit, context);
++}
+diff --git a/firmware/src/dsp/s1pack/s1pack.h b/firmware/src/dsp/s1pack/s1pack.h
+index 7d8e4f76..6115cb20 100644
+--- a/firmware/src/dsp/s1pack/s1pack.h
++++ b/firmware/src/dsp/s1pack/s1pack.h
+@@ -27,6 +27,7 @@ int s1pack_bank(const uint8_t *pack, unsigned bank, const char **name, unsigned
+  * bytes) and, when emit is set, emits its ordered physical writes (144 for the
+  * factory corpus). Returns the number emitted (0 for a name lookup), or -1 for
+  * an out-of-range program or a malformed pack. */
++int s1pack_read_split(const uint8_t *, uint32_t, const uint8_t *, unsigned, char *, s1pack_emit_fn, void *);
+ int s1pack_read(const uint8_t *pack, unsigned program, char *out, s1pack_emit_fn emit, void *context);
+ static inline int s1pack_name(const uint8_t *pack, unsigned program, char *out)
+ {
