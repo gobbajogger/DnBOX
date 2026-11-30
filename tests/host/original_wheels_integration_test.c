@@ -10,6 +10,8 @@
 static struct { uint32_t frames; int32_t wheel[2]; uint16_t wheel_mod_seq; } fm1_in;
 /* Exact native utility from firmware/src/x0x.c, absent in the host unity. */
 static inline int32_t clamp(int32_t v, int32_t lo, int32_t hi) { return v < lo ? lo : v > hi ? hi : v; }
+/* This fixture uses the synth parts, not the hardware clip page. */
+uint8_t smk_clip_mode_on(void) { return 0; }
 #include "smk_wheels.inc"
 
 extern unsigned wheel_probe_queue(void);
@@ -125,6 +127,49 @@ int main(int argc,char **argv)
     physical(550,615);audio(1);macro_is(voice,mod,0.0f);
     CHECK(wheel_probe_owners()==0 && !memcmp(&saved,&proj.sound,sizeof saved));
 
+    /* Factory presets across all bass banks ignore the old held mod
+     * position. The new engine starts at its own default, without a
+     * synthetic wheel message or a saved-sound write. */
+    for (unsigned bank=ORIGINAL_SOUND_CHICAGO;bank<=ORIGINAL_SOUND_JUNO;bank++) {
+        select_kind(voice,(unsigned)bank);
+        int target_mod=engine_bass_mod_param(voice);
+        unsigned def=target_mod>=0?engine_original_value_bits(voice,(unsigned)target_mod):0;
+        select_kind(voice,(unsigned)kind);
+        ui.part=(uint8_t)(PART_303A+voice);
+        physical(550,485);audio(1);
+        macro_is(voice,mod,1.0f);
+        CHECK(engine_bass_perf(voice,2,1)==127);
+        select_kind(voice,(unsigned)bank);
+        CHECK(wheel_probe_owners()==(1u<<voice));
+        CHECK(engine_bass_perf(voice,2,1)==-1);
+        if(target_mod>=0) CHECK(engine_original_value_bits(voice,(unsigned)target_mod)==def);
+        saved=proj.sound;
+        revision=wheel_probe_revision(voice);
+        for(unsigned i=0;i<8;i++)physical(550,485);
+        CHECK(wheel_probe_queue()==0 && wheel_probe_revision(voice)==revision);
+        CHECK(engine_bass_perf(voice,2,1)==-1 && !memcmp(&saved,&proj.sound,sizeof saved));
+        physical(550,550);CHECK(wheel_probe_queue()==1);audio(1);
+        if(target_mod>=0) {
+            CHECK(engine_bass_perf(voice,2,1)==57);
+            CHECK(engine_original_value_bits(voice,(unsigned)target_mod)!=def);
+        }
+        physical(550,615);audio(1);
+        CHECK(wheel_probe_owners()==0 && !memcmp(&saved,&proj.sound,sizeof saved));
+    }
+    select_kind(voice,(unsigned)kind);cold();saved=proj.sound;
+
+    if (getenv("X0X_PRESET_WHEEL_ONLY")) {
+        unsigned def=engine_original_value_bits(voice,mod);
+        midi(0,(unsigned)(2+voice),0xb0,1,127);audio(1);
+        macro_is(voice,mod,1.0f);
+        CHECK(engine_bass_perf(voice,2,1)==127 && !memcmp(&saved,&proj.sound,sizeof saved));
+        select_kind(voice,(unsigned)kind);
+        CHECK(engine_bass_perf(voice,2,1)==-1);
+        CHECK(engine_original_value_bits(voice,mod)==def);
+        printf("PASS mod-preset switch with held wheel, all banks, voice=%d source=%d checks=%u\n",voice,kind,checks);
+        return 0;
+    }
+
     /* Each wheel can retain a different part through unrelated UI navigation. */
     ui.part=(uint8_t)(PART_303A+voice);physical(630,615);audio(1);
     ui.part=(uint8_t)(PART_303A+other);physical(630,485);audio(1);
@@ -164,7 +209,11 @@ int main(int argc,char **argv)
     midi_bend(0,15,0);audio(1);CHECK(wheel_probe_revision(voice)==revision);
     unsigned mod_bits=engine_original_value_bits(voice,mod);
     midi(0,(unsigned)(2+voice),0xb0,1,127);audio(1);
-    CHECK(engine_original_value_bits(voice,mod)==mod_bits); /* CC1 currently unhandled. */
+    macro_is(voice,mod,1.0f); /* External CC1 acquires the same live override. */
+    CHECK(engine_bass_perf(voice,2,1)==127 && !memcmp(&saved,&proj.sound,sizeof saved));
+    select_kind(voice,(unsigned)kind);
+    CHECK(engine_bass_perf(voice,2,1)==-1);
+    CHECK(engine_original_value_bits(voice,mod)==mod_bits);
     for(unsigned d=0;d<2;d++){
         midi(0,(unsigned)(2+voice),0xb0,64,d?127:0);audio(1);
         macro_is(voice,pb+1,d?1.0f:0.0f);

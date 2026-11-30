@@ -1223,7 +1223,7 @@ static void display_ms(float ms,char *num,char *unit)
 }
 static const char *original_status_name(int voice)
 {
-    static const char *const pending[] = {"READY","WAIT","HELD","WHEEL","LOCKS","INPUT","WAIT"};
+    static const char *const pending[] = {"READY","WAIT","HELD","BEND","LOCKS","INPUT","WAIT"};
     int status = engine_bass_status(voice), wait = engine_bass_preset_pending(voice);
     if (status != 1) return status == -1 ? "FX WAIT" : "DSP ERR";
     return wait > 0 && wait < 7 ? pending[wait] : "READY";
@@ -6702,7 +6702,7 @@ static UI_DRAW void draw_part_sound(int band)
             int b=bidx(), pending=engine_bass_preset_pending(b), preset=engine_bass_preset_index(b);
             int edited=engine_bass_preset_edited(b);
             const char *status=pending?"WAIT":preset<0?"USER":edited?"EDITED":"ACTIVE";
-            const char *reason=pending==2?"WAIT FOR NOTES/TAIL":pending==3?"RETURN WHEELS":
+            const char *reason=pending==2?"WAIT FOR NOTES/TAIL":pending==3?"CENTER PITCH BEND":
                 pending==5?"WAIT FOR INPUT":
                 pending==6?"WAIT FOR UPDATE":"WAIT FOR AUDIO";
             int iw=pending?9:edited?8:10, vy=y+(night?(pending?31:36):(pending?24:29));

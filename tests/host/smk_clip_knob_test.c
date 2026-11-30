@@ -41,6 +41,7 @@ int ui_boot_flash_busy(void) { return 0; }
 #define SMK_BTN_KNOB_BANK 0
 #define SMK_BTN_FADER_BANK 1
 #define SMK_BTN_LEFT 2
+#define SMK_BTN_RIGHT (SMK_BTN_LEFT + 1u)
 static volatile uint32_t fm1_ms;
 uint32_t plat_ms(void) { return fm1_ms; }
 static uint8_t bt_up, bt_notify;   /* the Bluetooth link (ble.c gives it each poll) */
@@ -102,6 +103,7 @@ static void smc_ui_clip_show(int n, const char *name, const char *value)
     (void)value;
 }
 static void smc_ui_cancel(void) {}
+#include "clip_arrows.inc"
 #include "ck_a.inc"
 #include "ck_b.inc"
 static void ck_page_draw(void) {}

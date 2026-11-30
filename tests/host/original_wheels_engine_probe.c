@@ -11,7 +11,7 @@ int engine_bass_is_wobble(int voice)
     return result;
 }
 unsigned wheel_probe_queue(void){return cq_w-cq_r;}
-unsigned wheel_probe_owners(void){return bass_wheel_mask;}
+unsigned wheel_probe_owners(void){return (bass_wheel_mask | (bass_wheel_mask >> NBASS)) & ((1u << NBASS) - 1u);}
 unsigned wheel_probe_revision(int voice)
 {
     return original_bass[voice].kind==ORIGINAL_SOUND_MIAMI?

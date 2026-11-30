@@ -29,7 +29,8 @@ awk '/^\/\* -+ clip mode keybed/{on=1} /^\/\* ------- clip mode screen/{on=0} on
 awk '/^CK_FN void smk_ck_poll\(void\)/{on=1} on; on && /^}/{exit}' $M > $OUT/ck_b.inc
 python3 tests/ui_source_extract.py autosave "$SRC/app/ui.c" > "$OUT/autosave.inc"
 awk '/^#define PADLED_N 16u/{on=1} on && /^#endif/{exit} on' $SRC/lcd.c > $OUT/padled.inc
-for f in apc_a apc_b ck_a ck_b autosave padled; do
+awk '/static uint32_t smk_free_arrows\(/ {on=1; print "static uint32_t smk_free_arrows(uint32_t raw)"; next} on {print} on && /^}/{exit}' "$M" > "$OUT/clip_arrows.inc"
+for f in apc_a apc_b ck_a ck_b autosave padled clip_arrows; do
     test -s $OUT/$f.inc || { echo "FAIL: marker for $f.inc not found"; exit 1; }
 done
 [ "$EXTRACT_ONLY" = 0 ] || exit 0

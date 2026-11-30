@@ -412,6 +412,7 @@ int engine_bass_preset_pending(int v)
     if (!bass_request_snapshot(v, &request)) return 6;
     if (!(request.token & 0x80000000u) || request.token == bass_applied[v]) return 0;
     if (!plat_midi_passed(request.midi) || (int32_t)(cq_r - request.cq) < 0) return 5;
+    /* A stationary mod wheel never owns preset admission. */
     if (bass_wheel_mask & (1u << v)) return 3;
     if (live_key_owner[v].gate || (bass_held_src[v]==3 && bass_held_count[v]) || original_runtime_owned(&original_bass[v]) || original_quiet_samples[v] < 512u)
         return 2;
@@ -441,7 +442,7 @@ X0X_COLD int engine_bass_base_ready(unsigned mask, const bass_base_state_t *targ
         if (!engine_bass_bank_available(v, bank)) return -2;
         /* Typed history restore retains its existing admission contract. Only
          * factory requests own the measured fade/quiescence transition. */
-        if ((bass_wheel_mask & (1u << v)) || live_key_owner[v].gate ||
+        if ((bass_wheel_mask & ((1u | (1u << NBASS)) << v)) || live_key_owner[v].gate ||
             original_runtime_active(&original_bass[v])) return 2;
     }
     return cq_r != cq_w || live_key_r != live_key_w || live_key_cancel ||
@@ -503,6 +504,8 @@ static void bass_preset_boundary_voice(int v)
             bass_applied[v] = token;
             return;
         }
+        /* The wheel scanner only queues updates on genuine movement. */
+        mod_ctl[v] = -1;
         motion_bank_change(&mot,T_303,v,old_bank,original_bass[v].kind);
 #if X0X_BASS_NOTE_SOUND
         note_lock_applied[v]=0;
