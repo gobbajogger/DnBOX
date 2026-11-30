@@ -19,6 +19,8 @@ from heapq import heapify, heappop, heappush
 from pathlib import Path
 
 XDATA_FONTS = ("S", "M", "XS", "B")   # bitmaps in the XDATA flash region, in blob order
+XDATA_INDEX_FONTS = ("S", "B")
+XDATA_BLOB_CAPACITY = 0x2000 - 16    # FL_XDATA_SIZE less the build identity header
 
 from PIL import Image, ImageDraw, ImageFont, features as PILFeatures
 
@@ -406,19 +408,40 @@ def main(out, compressed=True, codec=None):
     pack_index = compressed and all(index is not None for index in packed_indexes.values())
     if pack_index:
         lines.append("#define FONT_INDEX16 1")
-    # FONT_S/M/XS/B bitmaps: one blob, in this order, that the firmware places in the XDATA flash region
-    # (0xAD000, tools/build.py); FONT_T stays in the app as the fallback face (gfx.c font_live)
+    # XDATA holds the bitmaps and any indexes that fit after them. The
+    # fallback face T never depends on this region (gfx.c font_live).
     xdata = [r for n in XDATA_FONTS for r in roles if r[0] == n] if all(
         any(r[0] == n for r in roles) for n in XDATA_FONTS) else []
+    xdata_indexes = {}
     if xdata:
-        blob = b"".join(bytes(r[8]) for r in xdata)
+        bitmaps = b"".join(bytes(r[8]) for r in xdata)
+        if pack_index and codec == "crop-alpha":
+            indexes = {name: packed_indexes[name] for name in XDATA_INDEX_FONTS}
+            aligned = bitmaps.ljust(len(bitmaps) + (len(bitmaps) & 1), b"\0")
+            if len(aligned) + 2 * sum(map(len, indexes.values())) <= XDATA_BLOB_CAPACITY:
+                bitmaps, xdata_indexes = aligned, indexes
+        blob = bitmaps + b"".join(word.to_bytes(2, "little") for index in xdata_indexes.values() for word in index)
         lines += ["#ifndef FONT_XDATA_SECTION", "#define FONT_XDATA_SECTION", "#endif",
                   f"#define FONT_XDATA_LEN {len(blob)}u",
-                  f"#define FONT_XDATA_CRC32 0x{zlib.crc32(blob):08X}u",
-                  f"static const uint8_t FONT_XDATA_BLOB[{len(blob)}] FONT_XDATA_SECTION = {{"]
-        for i in range(0, len(blob), 24):
-            lines.append("    " + ", ".join(f"0x{b:02x}" for b in blob[i:i + 24]) + ",")
+                  f"#define FONT_XDATA_CRC32 0x{zlib.crc32(blob):08X}u"]
+        if xdata_indexes:
+            lines += ["static const struct {", f"    uint8_t bitmaps[{len(bitmaps)}];"]
+            for name, index in xdata_indexes.items():
+                lines.append(f"    uint16_t index_{name}[{len(index)}];")
+            lines += ["} FONT_XDATA_STORAGE FONT_XDATA_SECTION = {", "    .bitmaps = {"]
+        else:
+            lines.append(f"static const uint8_t FONT_XDATA_BLOB[{len(blob)}] FONT_XDATA_SECTION = {{")
+        for i in range(0, len(bitmaps), 24):
+            indent = "        " if xdata_indexes else "    "
+            lines.append(indent + ", ".join(f"0x{b:02x}" for b in bitmaps[i:i + 24]) + ",")
+        if xdata_indexes:
+            lines.append("    },")
+            for name, index in xdata_indexes.items():
+                lines.append(f"    .index_{name} = {{ " + ", ".join(map(str, index)) + " },")
         lines.append("};")
+        if xdata_indexes:
+            lines += ["#define FONT_XDATA_BLOB ((const uint8_t *)&FONT_XDATA_STORAGE)",
+                      '_Static_assert(sizeof(FONT_XDATA_STORAGE) == FONT_XDATA_LEN, "XDATA layout");']
         at = 0
         for r in xdata:
             lines.append(f"#define FONT_{r[0]}_DATA (FONT_XDATA_BLOB + {at})")
@@ -439,7 +462,10 @@ def main(out, compressed=True, codec=None):
         else:
             lines.append(f"static const uint8_t {advance_table}[{len(advances)}] = {{" +
                          ", ".join(map(str, advances)) + "};")
-        lines.append(f"static const uint16_t FONT_{name}_OFF[{len(offs)}] = {{" + ", ".join(map(str, offs)) + "};")
+        if name in xdata_indexes:
+            lines.append(f"#define FONT_{name}_OFF (FONT_XDATA_STORAGE.index_{name})")
+        else:
+            lines.append(f"static const uint16_t FONT_{name}_OFF[{len(offs)}] = {{" + ", ".join(map(str, offs)) + "};")
         # A packed font may omit a redundant width array, never its metrics.
         # Some BDF/custom faces have independent advances: retain their table.
         derived_bw = compressed and codec in ("crop-alpha", "crop-lz") and all(
@@ -459,7 +485,7 @@ def main(out, compressed=True, codec=None):
                      f"{advance_table}, {width_table}, FONT_{name}_OFF, FONT_{name}_DATA, {{ {cap_top}, {cap_bottom} }} }};")
         lines.append("")
         print(f"font {name}: {ttf} {px}px h {h}, digit adv {glyphs[ord('0') - first][0]}, {len(data)} B")
-    print(f"font set {FONTSET}: {sum(len(l) for l in lines if l.startswith('    0x')) // 6} B (approx)")
+    print(f"font set {FONTSET}: {sum(len(role[8]) for role in roles)} B of bitmaps")
     Path(out).write_text("\n".join(lines))
 
 

@@ -40,6 +40,17 @@ int main(void)
     }
     assert(at == FONT_XDATA_LEN);
     assert(x0x_crc32(FONT_XDATA_BLOB, FONT_XDATA_LEN) == FONT_XDATA_CRC32);
+#if defined(FONT_INDEX16) && defined(FONT_ALPHA_CROP)
+    /* S and B should read their exact packed indexes from the CRC-covered blob. */
+    uintptr_t first = (uintptr_t)FONT_XDATA_BLOB, end = first + FONT_XDATA_LEN;
+    const felucca_font_t *const indexed[] = {&FONT_S, &FONT_B};
+    for (k = 0; k < sizeof indexed / sizeof *indexed; k++) {
+        const felucca_font_t *f = indexed[k];
+        uintptr_t off = (uintptr_t)f->off;
+        assert(off >= first && off + (f->last - f->first + 1u) * sizeof *f->off <= end);
+    }
+    assert((uintptr_t)FONT_T.off < first || (uintptr_t)FONT_T.off >= end);
+#endif
     assert(!(FONT_T.data >= FONT_XDATA_BLOB && FONT_T.data < FONT_XDATA_BLOB + FONT_XDATA_LEN));
     assert(!(FONT_L.data >= FONT_XDATA_BLOB && FONT_L.data < FONT_XDATA_BLOB + FONT_XDATA_LEN));
     /* valid region (the host default): each face is itself */
