@@ -1,0 +1,315 @@
+{
+  "preset": "factory0",
+  "model": "elite",
+  "source_head": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+  "source_s1c_sha256": "b06734013033430a510a6a39a35a669fc95d24da94c67d46bd5e7fd39cdc3b5e",
+  "source_diff_sha256": "c84b43096a044c44f792769acf5a9b316c099eb71555ce5d520793544dbb17c9",
+  "duration_ms": 33000,
+  "clock_hz": 360000000,
+  "emulator_ticks_per_cycle": 8,
+  "runner_sha256": "f8ee59c8749d41fbad530fdb9f6cb73fd34fb3e82e3c1ac175afeedd554bef3f",
+  "app_sha256": "0789a32174429b702784fa975b5d3dfe9e12baa1552c372929919e24dafe4a47",
+  "elf_sha256": "84afa8ffa8047be7b13248b43a37df561282278b228604f2e6a72de46875d216",
+  "package_sha256": "f422355f71c0100f0c894cc36a017e82b4dd8f0d285408eec90216d50acb9757",
+  "project_sha256": "b56668ba03bfb86d2e883fbc8af341a8aa44fe0b7bf2a010e461936b4fbeab72",
+  "input_seed_sha256": "592e26a1412380224ea2ac2ba05f6bda8d6ddbc39f0e89ab3c9a9349a94cff06",
+  "user_region_sha256": "04810f93cbbb882f33cea3a04d7d8a9af058eb771c10826ba21572fd9b33b449",
+  "seed_unchanged": true,
+  "seq_playing": 0,
+  "parts": [
+    {
+      "kind": 2,
+      "status": 1,
+      "key_bytes_nonzero": 0,
+      "arp_on": 1,
+      "arp_nheld": 0,
+      "program": 0,
+      "nheld": 0,
+      "nlast": 0,
+      "pool_bytes": 2152,
+      "voices": [
+        {
+          "gate": 0.0,
+          "stage": 0,
+          "sustained": 0
+        },
+        {
+          "gate": 0.0,
+          "stage": 0,
+          "sustained": 0
+        },
+        {
+          "gate": 0.0,
+          "stage": 0,
+          "sustained": 0
+        },
+        {
+          "gate": 0.0,
+          "stage": 0,
+          "sustained": 0
+        },
+        {
+          "gate": 0.0,
+          "stage": 0,
+          "sustained": 0
+        },
+        {
+          "gate": 0.0,
+          "stage": 0,
+          "sustained": 0
+        }
+      ],
+      "phaser": 0.09250031411647797,
+      "pan": 0.9125000238418579,
+      "delay_on": 1.0,
+      "delay_mix": 0.1993750035762787,
+      "room_on": 1.0,
+      "room_mix": 0.1574999988079071
+    },
+    {
+      "kind": 0,
+      "status": 1,
+      "key_bytes_nonzero": 0,
+      "arp_on": 0,
+      "arp_nheld": 0
+    }
+  ],
+  "debug": {
+    "magic": 1145194289,
+    "halves": 2784,
+    "max_us": 6517,
+    "nested": 140352,
+    "in_audio": 0,
+    "late": 0,
+    "timer_irqs": 323100,
+    "ui_frames": 1599,
+    "last_us": 5018,
+    "cpu_q8": 110,
+    "boots": 1,
+    "stage": 0,
+    "crash_seen": 0
+  },
+  "dma": {
+    "dma_refill_verified": true,
+    "dma_traced_halves": 2784,
+    "dma_scored_halves": 2782,
+    "dma_incomplete_refills": 0,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 0,
+    "dma_failed_edge_count": 0,
+    "dma_first_failed_edge": null
+  },
+  "pcm_bytes": 5701632,
+  "pcm_all_zero": false,
+  "artifacts_sha256": {
+    "ram.bin": "e9828afa462c3313df10bc4953568cf5431eae333b81760b1c004804b88e8f7e",
+    "stereo.s16le": "cd3d85db3ec40e6a29657cc02a63a59f225b4d6ce813fe3fb256158672012ae8",
+    "dma.jsonl": "19bb35af2c321f868ba8f9c606355c6079c52deef80bb983e7c8c779b8640bde",
+    "virtual-nor.bin": "592e26a1412380224ea2ac2ba05f6bda8d6ddbc39f0e89ab3c9a9349a94cff06",
+    "work/lcd.ppm": "e88946abea941a1b09e23839104040285c5135aef2eb0d3f863f331cdf04a8df"
+  },
+  "callback_window": {
+    "start_ms": 30000,
+    "end_ms": 32960,
+    "samples": 255,
+    "mean_us": 5065.427450980392,
+    "min_us": 5012,
+    "max_us": 5127,
+    "median_us": 5081,
+    "mean_pct_nominal_11609us": 43.63362435162711,
+    "late_delta": 0,
+    "first_half": 2526,
+    "last_half": 2780
+  },
+  "after_note": {
+    "input_events": "2000:913c64;3000:813c00",
+    "input_transport": "USB MIDI",
+    "seconds_after_release": 30.0,
+    "last_second_pcm_all_zero": true,
+    "nonzero_guard_regions": {
+      "hp_y": [
+        {
+          "index": 0,
+          "bits": "00000087",
+          "value": 1.891752926838503e-43,
+          "subnormal": true
+        },
+        {
+          "index": 1,
+          "bits": "00000087",
+          "value": 1.891752926838503e-43,
+          "subnormal": true
+        },
+        {
+          "index": 2,
+          "bits": "0000000a",
+          "value": 1.401298464324817e-44,
+          "subnormal": true
+        },
+        {
+          "index": 3,
+          "bits": "0000000a",
+          "value": 1.401298464324817e-44,
+          "subnormal": true
+        }
+      ],
+      "cmp_0_0": [
+        {
+          "index": 0,
+          "bits": "00000ceb",
+          "value": 4.63409402152217e-42,
+          "subnormal": true
+        }
+      ],
+      "cmp_0_1": [
+        {
+          "index": 0,
+          "bits": "00000ceb",
+          "value": 4.63409402152217e-42,
+          "subnormal": true
+        },
+        {
+          "index": 1,
+          "bits": "8000000b",
+          "value": -1.5414283107572988e-44,
+          "subnormal": true
+        }
+      ],
+      "cmp_1_0": [
+        {
+          "index": 0,
+          "bits": "00001360",
+          "value": 6.950440383051093e-42,
+          "subnormal": true
+        }
+      ],
+      "cmp_1_1": [
+        {
+          "index": 0,
+          "bits": "00001360",
+          "value": 6.950440383051093e-42,
+          "subnormal": true
+        },
+        {
+          "index": 1,
+          "bits": "8000000b",
+          "value": -1.5414283107572988e-44,
+          "subnormal": true
+        }
+      ],
+      "cmp_2_0": [
+        {
+          "index": 0,
+          "bits": "00000ceb",
+          "value": 4.63409402152217e-42,
+          "subnormal": true
+        },
+        {
+          "index": 1,
+          "bits": "8000000b",
+          "value": -1.5414283107572988e-44,
+          "subnormal": true
+        }
+      ],
+      "cmp_2_1": [
+        {
+          "index": 0,
+          "bits": "00000ceb",
+          "value": 4.63409402152217e-42,
+          "subnormal": true
+        },
+        {
+          "index": 1,
+          "bits": "8000000b",
+          "value": -1.5414283107572988e-44,
+          "subnormal": true
+        }
+      ],
+      "ph_rec_0_0_history": [
+        {
+          "index": 0,
+          "bits": "80000013",
+          "value": -2.6624670822171524e-44,
+          "subnormal": true
+        },
+        {
+          "index": 1,
+          "bits": "80000013",
+          "value": -2.6624670822171524e-44,
+          "subnormal": true
+        }
+      ],
+      "ph_rec_0_1_history": [
+        {
+          "index": 0,
+          "bits": "80000007",
+          "value": -9.80908925027372e-45,
+          "subnormal": true
+        },
+        {
+          "index": 1,
+          "bits": "80000007",
+          "value": -9.80908925027372e-45,
+          "subnormal": true
+        }
+      ],
+      "ph_rec_0_2_history": [
+        {
+          "index": 0,
+          "bits": "80000003",
+          "value": -4.203895392974451e-45,
+          "subnormal": true
+        },
+        {
+          "index": 1,
+          "bits": "80000003",
+          "value": -4.203895392974451e-45,
+          "subnormal": true
+        }
+      ],
+      "ph_rec_1_0_history": [
+        {
+          "index": 0,
+          "bits": "00000003",
+          "value": 4.203895392974451e-45,
+          "subnormal": true
+        },
+        {
+          "index": 1,
+          "bits": "00000003",
+          "value": 4.203895392974451e-45,
+          "subnormal": true
+        }
+      ],
+      "ph_rec_1_1_history": [
+        {
+          "index": 0,
+          "bits": "80000005",
+          "value": -7.006492321624085e-45,
+          "subnormal": true
+        },
+        {
+          "index": 1,
+          "bits": "80000005",
+          "value": -7.006492321624085e-45,
+          "subnormal": true
+        }
+      ],
+      "ph_rec_1_2_history": [
+        {
+          "index": 0,
+          "bits": "80000004",
+          "value": -5.605193857299268e-45,
+          "subnormal": true
+        },
+        {
+          "index": 1,
+          "bits": "80000004",
+          "value": -5.605193857299268e-45,
+          "subnormal": true
+        }
+      ]
+    }
+  },
+  "s1_silent_frames": 57600
+}

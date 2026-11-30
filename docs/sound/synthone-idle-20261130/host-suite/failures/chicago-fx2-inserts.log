@@ -1,0 +1,19 @@
+ENSEM      type  3 late-energy 8.76e+08 tail-energy 0 first-echo 310
+SH DLY     type 12 late-energy 2.01e+10 tail-energy 4e+09 first-echo 794
+BPM DL     type 13 late-energy 1.61e+10 tail-energy 2.19e+10 first-echo 2067
+HALL       type 15 late-energy 6.26e+09 tail-energy 7.98e+08 first-echo 379
+GT REV     type 16 late-energy 1.55e+08 tail-energy 148 first-echo 182
+BPM DELAY 1/8 beat: 2756.3 samples @120, 1378.1 @240
+BPM DELAY first echo @240: 1378
+chicago_fx2_inserts: ok
+ENSEM      type  3 late-energy 8.76e+08 tail-energy 0 first-echo 310
+SH DLY     type 12 late-energy 2.01e+10 tail-energy 4e+09 first-echo 794
+BPM DL     type 13 late-energy 1.61e+10 tail-energy 2.19e+10 first-echo 2067
+HALL       type 15 late-energy 6.26e+09 tail-energy 7.98e+08 first-echo 379
+GT REV     type 16 late-energy 1.55e+08 tail-energy 148 first-echo 182
+BPM DELAY 1/8 beat: 2756.3 samples @120, 1378.1 @240
+BPM DELAY first echo @240: 1378
+chicago_fx2_inserts: ok
+==7519==LeakSanitizer has encountered a fatal error.
+==7519==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+==7519==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)

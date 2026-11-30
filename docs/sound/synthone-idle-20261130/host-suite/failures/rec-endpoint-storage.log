@@ -1,0 +1,12 @@
+In file included from tests/host/rec_endpoint_storage_test.c:4:
+tests/host/rec_endpoint_storage_test.c: In function ‘main’:
+tests/host/rec_endpoint_storage_test.c:83:57: error: too few arguments to function ‘save_stream’
+   83 |  REQUIRE(measure_project(&proj,&packed_len)==0);REQUIRE(save_stream()==0); /* synthesize unsupported CRC-valid input */
+      |                                                         ^~~~~~~~~~~
+tests/host/project_stage_test.c:29:46: note: in definition of macro ‘REQUIRE’
+   29 | #define REQUIRE(x) do { int required_ok = !!(x); expect(required_ok, #x, __LINE__); if (!required_ok) exit(2); } while (0)
+      |                                              ^
+In file included from tests/host/project_stage_test.c:79:
+tests/host/../../firmware/src/app/project.c:357:12: note: declared here
+  357 | static int save_stream(uint32_t format)
+      |            ^~~~~~~~~~~

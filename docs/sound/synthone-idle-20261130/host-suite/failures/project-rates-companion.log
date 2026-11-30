@@ -1,0 +1,353 @@
+In file included from tests/host/../../host/x0x_host.c:342,
+                 from tests/host/smc_ui_test.c:8,
+                 from tests/host/project_rates_export_test.c:4:
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘pref_set_impl’:
+tests/host/../../host/../firmware/src/app/ui.c:1050:57: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 1050 |     case R_MIDICH: seq.ch[r.a % NPARTS] = (uint8_t)(v ? v - 1 : SEQ_CH_OFF); break;
+      |                                                         ^~~~~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘original_value_text’:
+tests/host/../../host/../firmware/src/app/ui.c:1372:40: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]
+ 1372 |         put_s(num, value >= 0 && value <= ORIGINAL_SOUND_JUNO ? BENGINE_N[value] : "INVALID");
+      |                                        ^~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘prob_turn’:
+tests/host/../../host/../firmware/src/app/ui.c:3792:43: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 3792 |         l->val[s] = (uint8_t)(nv != 100 ? nv : MOT_NONE);
+      |                                           ^~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘bass_key_press’:
+tests/host/../../host/../firmware/src/app/ui.c:4132:37: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 4132 |                                     velocity : BASS_VELOCITY_DEFAULT);
+      |                                     ^~~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘draw_adsr_inline’:
+tests/host/../../host/../firmware/src/app/ui.c:9039:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9039 |             if(level<0)level=0; if(level>1)level=1;
+      |             ^~
+tests/host/../../host/../firmware/src/app/ui.c:9039:33: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9039 |             if(level<0)level=0; if(level>1)level=1;
+      |                                 ^~
+tests/host/../../host/../firmware/src/app/ui.c:9068:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9068 |             if(lv<0)lv=0; if(lv>1)lv=1;
+      |             ^~
+tests/host/../../host/../firmware/src/app/ui.c:9068:27: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9068 |             if(lv<0)lv=0; if(lv>1)lv=1;
+      |                           ^~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘og_wave_width’:
+tests/host/../../host/../firmware/src/app/ui.c:9420:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9420 |         if(v>1)v=1; if(v<-1)v=-1;
+      |         ^~
+tests/host/../../host/../firmware/src/app/ui.c:9420:21: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9420 |         if(v>1)v=1; if(v<-1)v=-1;
+      |                     ^~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘og_gnaw’:
+tests/host/../../host/../firmware/src/app/ui.c:9431:5: warning: this ‘while’ clause does not guard... [-Wmisleading-indentation]
+ 9431 |     while(v>1||v<-1) v=v>1?2-v:-2-v; return v;}             /* wavefolder */
+      |     ^~~~~
+tests/host/../../host/../firmware/src/app/ui.c:9431:38: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘while’
+ 9431 |     while(v>1||v<-1) v=v>1?2-v:-2-v; return v;}             /* wavefolder */
+      |                                      ^~~~~~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘orig_strip_glyph’:
+tests/host/../../host/../firmware/src/app/ui.c:9574:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9574 |     if(q<0)q=0; if(q>1)q=1;
+      |     ^~
+tests/host/../../host/../firmware/src/app/ui.c:9574:17: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9574 |     if(q<0)q=0; if(q>1)q=1;
+      |                 ^~
+tests/host/../../host/../firmware/src/app/ui.c:9577:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9577 |     if(amp<0)amp=0; if(amp>1)amp=1;
+      |     ^~
+tests/host/../../host/../firmware/src/app/ui.c:9577:21: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9577 |     if(amp<0)amp=0; if(amp>1)amp=1;
+      |                     ^~
+tests/host/../../host/../firmware/src/app/ui.c:9592:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9592 |         if(eg<0)eg=0; if(eg>1)eg=1; if(pq<0)pq=0; if(pq>1)pq=1;
+      |         ^~
+tests/host/../../host/../firmware/src/app/ui.c:9592:23: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9592 |         if(eg<0)eg=0; if(eg>1)eg=1; if(pq<0)pq=0; if(pq>1)pq=1;
+      |                       ^~
+tests/host/../../host/../firmware/src/app/ui.c:9613:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9613 |         if(f<0)f=0; if(f>1)f=1;
+      |         ^~
+tests/host/../../host/../firmware/src/app/ui.c:9613:21: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9613 |         if(f<0)f=0; if(f>1)f=1;
+      |                     ^~
+tests/host/../../host/../firmware/src/app/ui.c:9682:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9682 |             if(mod<0)mod=0; if(mod>1)mod=1;
+      |             ^~
+tests/host/../../host/../firmware/src/app/ui.c:9682:29: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9682 |             if(mod<0)mod=0; if(mod>1)mod=1;
+      |                             ^~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘dg_tail’:
+tests/host/../../host/../firmware/src/app/ui.c:9743:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9743 |     if(xe<2)xe=2; if(xe>OG_W-1)xe=OG_W-1;
+      |     ^~
+tests/host/../../host/../firmware/src/app/ui.c:9743:19: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9743 |     if(xe<2)xe=2; if(xe>OG_W-1)xe=OG_W-1;
+      |                   ^~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘drum_strip_glyph’:
+tests/host/../../host/../firmware/src/app/ui.c:9840:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9840 |     if(q<0)q=0; if(q>1)q=1;
+      |     ^~
+tests/host/../../host/../firmware/src/app/ui.c:9840:17: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9840 |     if(q<0)q=0; if(q>1)q=1;
+      |                 ^~
+In file included from tests/host/../../host/../firmware/src/app/ui.c:9919:
+tests/host/../../host/../firmware/src/app/ui_drum_voice.inc: In function ‘dv_sweep_level’:
+tests/host/../../host/../firmware/src/app/ui_drum_voice.inc:260:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  260 |     if(level<0)level=0;if(level>1)level=1;
+      |     ^~
+tests/host/../../host/../firmware/src/app/ui_drum_voice.inc:260:24: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  260 |     if(level<0)level=0;if(level>1)level=1;
+      |                        ^~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘ui_frame’:
+tests/host/../../host/../firmware/src/app/ui.c:10688:26: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+10688 |     else { int visible=0;for(unsigned row=ui.list_top;row<ui.list_n && row<ui.list_top+6u;row++)
+      |                          ^~~
+tests/host/../../host/../firmware/src/app/ui.c:10690:9: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+10690 |         if(!visible)peer_scroll.active=0; }
+      |         ^~
+tests/host/../../host/x0x_host.c: In function ‘simulator_main’:
+tests/host/../../host/x0x_host.c:1110:44: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 1110 |             seq.ch[part] = (uint8_t)(chn ? chn - 1 : SEQ_CH_OFF);
+      |                                            ^~~~~~~
+tests/host/smc_ui_test.c: At top level:
+tests/host/smc_ui_test.c:11:9: warning: "CK_FN" redefined
+   11 | #define CK_FN __attribute__((unused))
+      |         ^~~~~
+In file included from tests/host/../../host/../firmware/src/app/smk_clip_arp_share.c:5,
+                 from tests/host/../../host/x0x_host.c:336:
+tests/host/../../host/../firmware/src/app/smk_clip_keys.h:16:9: note: this is the location of the previous definition
+   16 | #define CK_FN __attribute__((X0X_MINSIZE noinline, unused))   /* small code: the app area is almost full */
+      |         ^~~~~
+In file included from tests/host/smc_ui_test.c:59:
+<candidate>/firmware/src/app/smc_mixer.c: In function ‘smc_fx_bus’:
+<candidate>/firmware/src/app/smc_mixer.c:1998:44: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 1998 |     int strip = note < 32u ? (note & 7u) : -1;
+      |                                            ^~
+<candidate>/firmware/src/app/smc_mixer.c: At top level:
+<candidate>/firmware/src/app/smc_mixer.c:2463:5: warning: missing initializer for field ‘pending’ of ‘smc_panic_peer_t’ [-Wmissing-field-initializers]
+ 2463 |     {{0, 0}, 0, -1}
+      |     ^
+<candidate>/firmware/src/app/smc_mixer.c:2460:13: note: ‘pending’ declared here
+ 2460 |     uint8_t pending;              /* single BANK action waits for its physical release */
+      |             ^~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c: In function ‘unit_value’:
+tests/host/../../host/../firmware/src/app/ui.c:1479:25: warning: this statement may fall through [-Wimplicit-fallthrough=]
+ 1479 |     case X0X_U_RATIO: x = 12.0f * fm_log2f(x); /* fall through: semitones */
+      |                       ~~^~~~~~~~~~~~~~~~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c:1480:5: note: here
+ 1480 |     case X0X_U_ST: put_d1(num, x, 1); put_s(unit, "st"); return;
+      |     ^~~~
+tests/host/../../host/../firmware/src/app/ui.c: At top level:
+tests/host/../../host/../firmware/src/app/ui.c:4266:38: warning: ‘smk_mute_known’ defined but not used [-Wunused-variable]
+ 4266 | static uint8_t smk_mute_intended[4], smk_mute_known, smk_mute_active, smk_mute_edit, smk_mute_bank;
+      |                                      ^~~~~~~~~~~~~~
+Firmware format2 exports: 196 checks PASS
+✔ portable and project-only containers preserve raw project, all slots and full header bytes (59.497148ms)
+✔ inner project rejects corrupt, truncated, oversized and incompatible schemas (16.220536ms)
+✔ outer CRC, version, flags, metadata size and raw unmanifested files are rejected (10.848422ms)
+✔ strict metadata rejects duplicated entries, overlapping ranges and unreferenced bytes (36.638588ms)
+✔ sample metadata must match the original header even when both JSON copies and CRCs agree (11.381197ms)
+✔ sample image rejects data CRC, impossible zone boundaries and rate corruption (0.441527ms)
+✔ project-only matching checks every occupied and empty slot and never remaps (12.873996ms)
+✔ portable plans fills, identical skips and backed-up clear/replacement collisions (13.555636ms)
+✔ non-X0X identity is rejected before any project command (2.039934ms)
+✔ unsupported or malformed query replies are explained clearly (6.604656ms)
+✔ export snapshots project plus every original sample and always aborts; no sample writes (57.131541ms)
+✔ export aborts interrupted reads and uncertain BEGIN without blind BEGIN retry (5.57516ms)
+✔ READ/WRITE replies correlate operation and offset and validate exact byte lengths (30.485984ms)
+✔ sample reads correlate slot and offset and reject a short reply (55.655842ms)
+✔ project chunk replay recovers a lost WRITE acknowledgement exactly once (63.159386ms)
+✔ complete project-only import preserves every sample byte with zero sample write commands (135.789312ms)
+✔ confirmation or missing verified recovery acknowledgement refuses all sample mutations (103.346619ms)
+✔ firmware semantic validation fails before sample writes and keeps the previous live project (63.889489ms)
+✔ portable import fills and clears exact positions, skips identical images and preserves 512-byte headers (85.692265ms)
+✔ a changed keyboard invalidates the preview before any sample writes (69.878956ms)
+✔ sample readback mismatch rolls back exact original bytes before aborting adoption (95.99334ms)
+✔ lost sample-write acknowledgement is not blindly retried and rollback uses its backup (97.950349ms)
+✔ failed rollback reports recovery failure concretely and does not claim restoration (99.205362ms)
+✔ lost COMMIT reply restores the previous project as well as samples without repeating adoption (122.012206ms)
+✔ QUERY detects retained recovery mode after expiry and rollback restages without releasing its hold (118.341911ms)
+✔ failed recovery retains mode3; reconnect restores a portable backup without reading partial sample images (346.175642ms)
+✔ mode3 refuses project-only recovery and keeps the hold on a failed portable recovery (28.128109ms)
+✔ save/load/reset use confirmation tokens, do not touch samples and never retry SAVE blindly (1.454219ms)
+✔ MIDI adapter ignores normal playing traffic and bounds idle SysEx buffering (0.880351ms)
+✔ only explicit pattern/sound revision pairs are accepted (2.614653ms)
+✔ historical firmware export retains its 3/10 header and every payload byte for inspection (17.356553ms)
+✖ historical firmware exports remain exact read-only snapshots but cannot prepare an import (49.686285ms)
+✖ current import refuses a historical live snapshot before any mutation while preserving read-only export (89.909241ms)
+✖ current import rejects a historical replacement recovery backup before staging or sample writes (53.879376ms)
+✖ direct stage and preparation reject same-length old headers and protocol2 migration before mutation (1.192643ms)
+✖ retained-recovery preparation refuses legacy bundles without releasing its hold (8.313029ms)
+✖ normal and retained-recovery APIs recheck tampered prepared bytes before any mutation (58.196041ms)
+✔ revision 13 round-trips every project payload byte and original sample through both protocol versions (274.234995ms)
+✔ adaptive BREAK stream 8/9 project schemas keep exact bytes and CRC checks (1.113445ms)
+✔ part-off masks round-trip and every one-bit header corruption is rejected (15.419209ms)
+✔ stream 15 chord projects retain every opaque payload byte in backup and restore (86.720082ms)
+✖ stream 15 on old firmware fails validation before sample mutation or commit (59.053197ms)
+✔ format 2 stream 13 preserves backup/restore bytes and downgrade safety (166.848994ms)
+✔ format 2 stream 14 preserves backup/restore bytes and downgrade safety (219.41304ms)
+✔ format 2 stream 15 preserves backup/restore bytes and downgrade safety (171.126158ms)
+✖ format 2 rejects historical layouts and offline editing (8.889854ms)
+✔ firmware export stream 13 rate 4 part 0 transfers byte-exactly (208.228812ms)
+✔ firmware export stream 13 rate 4 part 1 transfers byte-exactly (207.763939ms)
+✔ firmware export stream 13 rate 4 part 2 transfers byte-exactly (411.907277ms)
+✔ firmware export stream 13 rate 5 part 0 transfers byte-exactly (290.959525ms)
+✔ firmware export stream 13 rate 5 part 1 transfers byte-exactly (239.820144ms)
+✔ firmware export stream 13 rate 5 part 2 transfers byte-exactly (231.452171ms)
+✔ firmware export stream 14 rate 4 part 0 transfers byte-exactly (241.030216ms)
+✔ firmware export stream 14 rate 4 part 1 transfers byte-exactly (251.965046ms)
+✔ firmware export stream 14 rate 4 part 2 transfers byte-exactly (223.375457ms)
+✔ firmware export stream 14 rate 5 part 0 transfers byte-exactly (239.489439ms)
+✔ firmware export stream 14 rate 5 part 1 transfers byte-exactly (414.002768ms)
+✔ firmware export stream 14 rate 5 part 2 transfers byte-exactly (296.999326ms)
+✔ firmware export stream 15 rate 4 part 0 transfers byte-exactly (349.305971ms)
+✔ firmware export stream 15 rate 4 part 1 transfers byte-exactly (235.221294ms)
+✔ firmware export stream 15 rate 4 part 2 transfers byte-exactly (260.519419ms)
+✔ firmware export stream 15 rate 5 part 0 transfers byte-exactly (230.092764ms)
+✔ firmware export stream 15 rate 5 part 1 transfers byte-exactly (257.898927ms)
+✔ firmware export stream 15 rate 5 part 2 transfers byte-exactly (236.547443ms)
+ℹ tests 64
+ℹ suites 0
+ℹ pass 56
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7907.518427
+
+✖ failing tests:
+
+test at web/test_projects.mjs:581:1
+✖ historical firmware exports remain exact read-only snapshots but cannot prepare an import (49.686285ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: Only the current project formats can be loaded. Older projects remain available for inspection and backup.
+      at async TestContext.<anonymous> (file://<candidate>/web/test_projects.mjs:589:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Error],
+    expected: [Function (anonymous)],
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at web/test_projects.mjs:596:1
+✖ current import refuses a historical live snapshot before any mutation while preserving read-only export (89.909241ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: Only the current project formats can be loaded. Older projects remain available for inspection and backup.
+      at async TestContext.<anonymous> (file://<candidate>/web/test_projects.mjs:606:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Error],
+    expected: [Function (anonymous)],
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at web/test_projects.mjs:615:1
+✖ current import rejects a historical replacement recovery backup before staging or sample writes (53.879376ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: Only the current project formats can be loaded. Older projects remain available for inspection and backup.
+      at async TestContext.<anonymous> (file://<candidate>/web/test_projects.mjs:626:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Error],
+    expected: [Function (anonymous)],
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at web/test_projects.mjs:635:1
+✖ direct stage and preparation reject same-length old headers and protocol2 migration before mutation (1.192643ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: Only the current project formats can be loaded. Older projects remain available for inspection and backup.
+      at async TestContext.<anonymous> (file://<candidate>/web/test_projects.mjs:641:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Error],
+    expected: [Function (anonymous)],
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at web/test_projects.mjs:657:1
+✖ retained-recovery preparation refuses legacy bundles without releasing its hold (8.313029ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: Only the current project formats can be loaded. Older projects remain available for inspection and backup.
+      at async TestContext.<anonymous> (file://<candidate>/web/test_projects.mjs:661:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Error],
+    expected: [Function (anonymous)],
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at web/test_projects.mjs:667:1
+✖ normal and retained-recovery APIs recheck tampered prepared bytes before any mutation (58.196041ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: Only the current project formats can be loaded. Older projects remain available for inspection and backup.
+      at async TestContext.<anonymous> (file://<candidate>/web/test_projects.mjs:675:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Error],
+    expected: [Function (anonymous)],
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at web/test_projects.mjs:746:1
+✖ stream 15 on old firmware fails validation before sample mutation or commit (59.053197ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file://<candidate>/web/test_projects.mjs:756:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /incompatible/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at web/test_projects.mjs:792:1
+✖ format 2 rejects historical layouts and offline editing (8.889854ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file://<candidate>/web/test_projects.mjs:797:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /incompatible/,
+    operator: 'throws',
+    diff: 'simple'
+  }

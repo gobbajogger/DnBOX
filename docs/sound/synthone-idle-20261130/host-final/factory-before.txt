@@ -1,0 +1,10 @@
+factory idle/wake: 907 patches, 0 idle misses, 907 audible wakes, 0 skipped frames
+idle path missed program 0: Synthwave 1974
+idle path missed program 1: Dat Bomb Bass, Yo
+idle path missed program 2: BB Nonpareil 1989
+idle path missed program 3: Dark Towers
+idle path missed program 4: BB Driving Line
+idle path missed program 5: Synth Dream Piano
+idle path missed program 6: Myoclonic Pad
+idle path missed program 7: BB Dandelions
+factory idle/wake: 907 patches, 870 idle misses, 907 audible wakes, 110926 skipped frames

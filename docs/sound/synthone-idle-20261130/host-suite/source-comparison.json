@@ -1,0 +1,25 @@
+{
+  "baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+  "compared_existing_files": 2267,
+  "differences": [
+    {
+      "path": "firmware/src/dsp/s1c/s1c.c",
+      "baseline_sha256": "09aa6fca33544425308a87d441e217b9d46d701c70ac97e1891bff34f78bc7ed",
+      "candidate_sha256": "b06734013033430a510a6a39a35a669fc95d24da94c67d46bd5e7fd39cdc3b5e",
+      "equal": false
+    },
+    {
+      "path": "tests/host/s1c_silent_advance_test.c",
+      "baseline_sha256": "461fcab846554f2644840d6d94803485a9577dce9b11208cd395d054282e33b4",
+      "candidate_sha256": "22d2f9ce7639c0820804eae7930306060202f0335589f07e3dc7a0a3e145fd28",
+      "equal": false
+    },
+    {
+      "path": "tests/run_tests.sh",
+      "baseline_sha256": "51089a6ba7476ddf5dfda6434d0ed7962c9ffcfaad09640cd074795389d45f95",
+      "candidate_sha256": "1971268d3ee27bddfc55a526977ef6c2cdee68fde7c827ca5a08570a9e5ac107",
+      "equal": false
+    }
+  ],
+  "scope": "Existing files under firmware/src, experiments/original_synth, experiments/wobble, host, tests, tools and web. Snapshot was taken while cold-fix source b067 was current; new files are excluded."
+}

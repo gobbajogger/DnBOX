@@ -1,0 +1,3 @@
+{"header": 32, "bank_table": 208, "index_tables": 348, "name_code_tables": 111, "column_codes": 581, "column_dictionaries": 4925, "global_values": 12794, "program_records": 42203, "total": 61208, "global_entries": 6151, "column_entries": 4029}
+s1c part 3328 B (union 3896 B), arena use 4252 of 4296 B (reverb 2100, delay pool 2152)
+programs=694 nonfinite=0 silent=0 host_overruns=297 worst_block_ms=21.068 

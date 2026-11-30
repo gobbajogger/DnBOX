@@ -1,5 +1,24 @@
 # Sound lane
 
+## Selected Synth One idle CPU, 2026-11-30
+
+Production commit `0b906ca` admits all 906 installed factory presets plus INIT;
+the baseline admitted only 37. Complete callback time in the strict 360 MHz
+native emulator falls from about 28.5% to 11.3% of its deadline for INIT and
+42.5% to 11.9% for factory program 0, on both models. After played tails settle,
+strict subnormal-only cleanup also removes the permanent residual-state stall:
+Elite factory 0 falls from 43.6% to 11.9%, with the entire native PCM capture
+identical to the preceding cold-only fix. An intermediate native call-relocation
+fault was corrected and both models passed the new call-closure audit.
+
+The full change adds 60 B of flash and no RAM, leaving 20/28 B free XIP on
+Elite/Pro. All eight final focused checks, the 907-patch/512-boundary matrix,
+both runtime owners, queued notes, sustain, tails, and arp restart pass.
+The ordinary-suite inventory remains 496 pass / 63 baseline or environment
+failures / 2 optional not-run; it is not a release-suite pass. Native performance
+is measured in the emulator, with no physical-device or heavy-scene claim.
+[Fix, patch, reproduction and evidence](../sound/synthone-idle-20261130/verification.md).
+
 ## Synth One keyboard editor, 2026-11-30
 
 On either Synth One bass part, open PARA, then SCALE. Choose a control group and turn K3 to edit. The SOUND page has Bank and Preset selectors. Each part has 91 patch controls and the arpeggiator has all 19 Synth One divisions. FX Sync Tempo sets the LFO, pan, and delay divisions for that part. The arpeggiator uses the project tempo.

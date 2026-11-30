@@ -1,0 +1,21 @@
+{
+  "command": [
+    "sh",
+    "tests/run_tests.sh",
+    "s1c-idle-matrix"
+  ],
+  "start_utc": "2026-11-30T10:18:47.899770+00:00",
+  "head": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+  "source_before": {
+    "firmware/src/dsp/s1c/s1c.c": "b06734013033430a510a6a39a35a669fc95d24da94c67d46bd5e7fd39cdc3b5e",
+    "tests/host/s1c_idle_matrix_test.c": "fd420ef2aa036076f842c64b405a72175832b21d32bcc6f86fbd960c21a9d8ee",
+    "tests/host/s1c_idle_matrix_test.sh": "5d9b7bb5153aa057c2478fa6cb538c95a36bcd5788a171355eef195837dd92be"
+  },
+  "returncode": 0,
+  "end_utc": "2026-11-30T10:18:59.842406+00:00",
+  "source_after": {
+    "firmware/src/dsp/s1c/s1c.c": "b06734013033430a510a6a39a35a669fc95d24da94c67d46bd5e7fd39cdc3b5e",
+    "tests/host/s1c_idle_matrix_test.c": "fd420ef2aa036076f842c64b405a72175832b21d32bcc6f86fbd960c21a9d8ee",
+    "tests/host/s1c_idle_matrix_test.sh": "5d9b7bb5153aa057c2478fa6cb538c95a36bcd5788a171355eef195837dd92be"
+  }
+}

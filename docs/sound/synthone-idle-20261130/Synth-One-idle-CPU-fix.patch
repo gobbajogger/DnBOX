@@ -1,0 +1,1380 @@
+diff --git a/firmware/src/dsp/s1c/s1c.c b/firmware/src/dsp/s1c/s1c.c
+index e1ea274..624907c 100644
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -2310,57 +2310,110 @@ static int zero_bytes(const void *ptr, unsigned len)
+     return 1;
+ }
+ 
+-/* Only a blank, finite signal path may skip multiply-by-zero work. Keep
+- * signed zero and every phase visible to the regular sounding renderer. */
+-static X0X_COLD __attribute__((noinline)) int silent_eligible(const s1c *s, float c1, float c2, unsigned n)
++/* Signal memories can settle at nonzero IEEE subnormals indefinitely. Once
++ * every audio buffer is empty, validate all memories before clearing only
++ * those subnormals. Normal values (including FLT_MIN), NaNs and infinities
++ * keep the full renderer. Clocks, coefficients and unused phaser slots stay
++ * untouched; the cold path also preserves every accepted signed zero. */
++static X0X_COLD __attribute__((noinline)) int silent_history(s1c *s, unsigned clear)
++{
++    /* Aligned byte offset / 4 in the high 11 bits; a count up to 15 and a
++     * signed-zero flag in the low five. Share this small flash-only table
++     * between validation and normalization. */
++    enum { SIGNED_ZERO = 16 };
++    _Static_assert(sizeof(s1c) < 8192, "silent history offset range");
++    _Static_assert(__builtin_offsetof(s1c, hp_y) == __builtin_offsetof(s1c, dlp) + sizeof s->dlp,
++                   "contiguous filter memories");
++    _Static_assert(__builtin_offsetof(s1c, r1) + sizeof s->r1 == __builtin_offsetof(s1c, ra) + 6 * sizeof(float) &&
++                   __builtin_offsetof(s1c, d1) + sizeof s->d1 == __builtin_offsetof(s1c, da) + 6 * sizeof(float),
++                   "contiguous resampling memories");
++#define RANGE(member, count) ((__builtin_offsetof(s1c, member) / sizeof(float) << 5) | (count))
++    static const uint16_t ranges[] = {
++        RANGE(crush.v, 1), RANGE(dlp, 14),
++        RANGE(cmp[0][0], 3), RANGE(cmp[0][1], 3),
++        RANGE(cmp[1][0], 3), RANGE(cmp[1][1], 3),
++        RANGE(cmp[2][0], 3), RANGE(cmp[2][1], 3),
++        RANGE(ra, 6), RANGE(da, 6), RANGE(rv.lp, 4),
++        /* Only phaser recurrence memories admit negative zero. Positive
++         * feedback zero makes zero-input autopan signs interchangeable. */
++        RANGE(ph.rec[0][0][1], 2 | SIGNED_ZERO), RANGE(ph.rec[0][1][1], 2 | SIGNED_ZERO),
++        RANGE(ph.rec[0][2][1], 2 | SIGNED_ZERO), RANGE(ph.rec[0][3][1], 2 | SIGNED_ZERO),
++        RANGE(ph.rec[1][0][1], 2 | SIGNED_ZERO), RANGE(ph.rec[1][1][1], 2 | SIGNED_ZERO),
++        RANGE(ph.rec[1][2][1], 2 | SIGNED_ZERO), RANGE(ph.rec[1][3][1], 2 | SIGNED_ZERO),
++        RANGE(ph.out, 2)
++    };
++#undef RANGE
++    for (unsigned i = 0; i < sizeof ranges / sizeof *ranges; ++i) {
++        uint8_t *p = (uint8_t *)s + (ranges[i] >> 5) * sizeof(float);
++        for (unsigned j = 0; j < (ranges[i] & 15u); ++j, p += sizeof(float)) {
++            uint32_t bits;
++            __builtin_memcpy(&bits, p, sizeof bits);
++            if (!clear) {
++                if ((bits & 0x7fffffffu) >= 0x00800000u ||
++                    (bits == 0x80000000u && !(ranges[i] & SIGNED_ZERO))) return 0;
++            } else if (bits << 1) {
++                bits = 0;
++                __builtin_memcpy(p, &bits, sizeof bits);
++            }
++        }
++    }
++    return 1;
++}
++
++static X0X_COLD __attribute__((noinline)) int silent_eligible(s1c *s, float c1, float c2, unsigned n)
+ {
+     if (!n || n > 512 || s->nheld || s->nlast || s->sr != 44100.0f ||
+         !(c1 >= 0.0f && c2 >= 0.0f && c1 + c2 == 1.0f) ||
+-        P(MONO) != (float)s->mono_prev || P(FTYPE) != 0.0f ||
+-        P(PHMIX) != 0.0f || s->t[PHMIX] != 0.0f || P(PANA) != 0.0f || s->t[PANA] != 0.0f ||
+-        P(LRVMIX) != 0.0f || !s->dmono || s->ddec < 2 || s->dly_dirty ||
++        P(MONO) != (float)s->mono_prev || s->ddec < 1 || s->dly_dirty ||
+         !s->rv.m || !s->wid.buf || s->rv.fb != s->t[RVFB]) return 0;
+     for (unsigned i = 0; i < S1C_VOICES; ++i) if (s->v[i].stage) return 0;
+-    static const uint8_t units[] = {L1A, L2A, DLON, DLFB, DLMIX, RVON, RVMIX, WIDEN};
+-    for (unsigned i = 0; i < sizeof units; ++i) {
+-        unsigned id = units[i];
+-        if (!(P(id) >= 0.0f && P(id) <= 1.0f && s->t[id] >= 0.0f && s->t[id] <= 1.0f)) return 0;
+-    }
+-    static const uint8_t knobs[] = {L1R, L2R, PANF, CMR, CRR, CWR, CMA, CRA, CWA,
+-                                    CMREL, CRREL, CWREL, CUT, DICT, BCSR, DLT, RVHP};
+-    for (unsigned i = 0; i < sizeof knobs; ++i) {
+-        unsigned id = knobs[i];
+-        if (!(P(id) >= 0.0f && P(id) <= 22050.0f && s->t[id] >= 0.0f && s->t[id] <= 22050.0f)) return 0;
+-    }
+-    if (!(P(DLT) > 0.0f && P(BCSR) > 0.0f && P(CMR) >= 1.0f && P(CRR) >= 1.0f && P(CWR) >= 1.0f &&
+-          P(RVHP) <= 10000.0f && s->t[RVHP] <= 10000.0f &&
+-          P(MVOL) > 0.0f && P(MVOL) < 2.0f && s->t[MVOL] > 0.0f && s->t[MVOL] < 2.0f &&
+-          P(CMG) > 0.0f && P(CMG) < 16.0f && P(CRG) > 0.0f && P(CRG) < 16.0f && P(CWG) > 0.0f && P(CWG) < 16.0f &&
+-          P(LTREM) >= 0.0f && P(LTREM) <= 3.0f && P(LBC) >= 0.0f && P(LBC) <= 3.0f &&
+-          P(L1I) >= 0.0f && P(L1I) <= 3.0f && P(L2I) >= 0.0f && P(L2I) <= 3.0f &&
++    /* Bound both ends of each smoothing trajectory. Shared ranges keep the
++     * full factory domain affordable in flash, including the 48 kHz clock. */
++    static const uint16_t limits[] = {1, 2, 3, 16, 10000, 22050, 48000};
++    static const uint8_t controls[][2] = {
++        {L1A,0}, {L2A,0}, {DLON,0}, {DLFB,0}, {DLMIX,0}, {RVON,0}, {RVMIX,0},
++        {WIDEN,0}, {PANA,0}, {PHMIX,0}, {PHFB,0}, {MVOL,1},
++        {LTREM,2}, {LBC,2}, {LRVMIX,2}, {L1I,2}, {L2I,2},
++        {CMG,3}, {CRG,3}, {CWG,3}, {RVHP,4},
++        {L1R,5}, {L2R,5}, {PANF,5}, {CMR,5}, {CRR,5}, {CWR,5},
++        {CMA,5}, {CRA,5}, {CWA,5}, {CMREL,5}, {CRREL,5}, {CWREL,5},
++        {CUT,5}, {DICT,5}, {DLT,5}, {PHRATE,5}, {PHW,5}, {BCSR,6}
++    };
++    for (unsigned i = 0; i < sizeof controls / sizeof *controls; ++i) {
++        unsigned id = controls[i][0];
++        float limit = limits[controls[i][1]];
++        if (!(P(id) >= 0.0f && P(id) <= limit && s->t[id] >= 0.0f && s->t[id] <= limit)) return 0;
++    }
++    if (!(P(DLT) > 0.0f && P(BCSR) > 0.0f &&
++          P(CMR) >= 1.0f && P(CRR) >= 1.0f && P(CWR) >= 1.0f &&
+           s->lfo_c2 >= 0.0f && s->lfo_c2 <= 1.0f &&
+           s->lfo[0].sm >= -1.0f && s->lfo[0].sm <= 1.0f && s->lfo[1].sm >= -1.0f && s->lfo[1].sm <= 1.0f)) return 0;
+     for (unsigned i = 0; i < 3; ++i)
+         if ((s1c_fb){.f = s->hpk[i]}.u << 1 >= 0xff000000u) return 0;
+     for (unsigned i = 0; i < 4; ++i)
+         if (!(s->rv.g[i] >= 0.0f && s->rv.g[i] <= 1.0f && s->rv.d[i] >= 0.0f && s->rv.d[i] <= 1.0f)) return 0;
+-    if (!(s->rv.fit[0] > 0.0f && s->rv.fit[0] < 16.0f) ||
+-        !zero_bytes(&s->crush.v, sizeof s->crush.v) || !zero_bytes(s->dlp, sizeof s->dlp) ||
+-        !zero_bytes(s->hp_y, sizeof s->hp_y) || !zero_bytes(s->ra, 6u * sizeof(float)) ||
+-        !zero_bytes(s->da, 6u * sizeof(float)) || !zero_bytes(s->rv.lp, sizeof s->rv.lp)) return 0;
+-    for (unsigned i = 0; i < 3; ++i) for (unsigned c = 0; c < 2; ++c)
+-        if (!zero_bytes(s->cmp[i][c], 3u * sizeof(float))) return 0;
+-    for (unsigned i = 0; i < 4; i += 3) {
++    /* These callers are copied into the render lease; the shared history
++     * helper remains in flash and needs its original absolute entry. */
++    if (!(s->rv.fit[0] > 0.0f && s->rv.fit[0] < 16.0f) || !FM1_XIP_ENTRY(silent_history)(s, 0)) return 0;
++    for (unsigned i = 0; i < 4; ++i) {
++        if (i == 2 || (i == 1 && s->dmono)) continue;
+         const s1c_dline *d = &s->dl[i];
+-        if (!d->buf || !zero_bytes(&d->prev, sizeof d->prev) || !zero_bytes(d->buf, d->len * sizeof(uint16_t))) return 0;
+-    }
+-    return zero_bytes(s->rv.m, s->rv.off[4]) && zero_bytes(s->rv.st, 64u * sizeof *s->rv.st) &&
++        uint32_t bits = (s1c_fb){.f = d->prev}.u;
++        if (!d->buf || (bits & 0x7fffffffu) >= 0x00800000u || bits == 0x80000000u ||
++            !zero_bytes(d->buf, d->len * sizeof(uint16_t))) return 0;
++    }
++    /* A silent block keeps its old mantissas; the exponent masks them. */
++    for (unsigned i = 0; i < s->rv.off[4]; i += 16)
++        if (s->rv.e[i >> 4] != -128 && !zero_bytes(s->rv.m + i, 16)) return 0;
++    return zero_bytes(s->rv.st, 64u * sizeof *s->rv.st) &&
+            zero_bytes(s->wid.buf, (WAP_L0 + WAP_L1 + WAP_L2) * sizeof *s->wid.buf);
+ }
+ 
+ static X0X_COLD __attribute__((noinline)) void silent_advance(s1c *s, float *left, float *right, unsigned n,
+     float c1, float c2, float l1_step, float l2_step, const uint8_t *moving, unsigned moving_n)
+ {
++    (void)FM1_XIP_ENTRY(silent_history)(s, 1);
++    unsigned phaser_ticks = 0;
+     for (unsigned f = 0; f < n; ++f) {
+         for (unsigned k = 0; k < moving_n; ++k) {
+             unsigned i = moving[k];
+@@ -2375,10 +2428,12 @@ static X0X_COLD __attribute__((noinline)) void silent_advance(s1c *s, float *lef
+             float bsr = log2f(P(BCSR)) + 4.0f * lfo01(s, P(LBC));
+             S1_SETUP_ENTRY(s1u_crush_clock)(&s->crush, clampf(exp2f(bsr), 2048.0f, 48000.0f), s->sr);
+             if (f + 8 >= n) {
+-                float pv = clampf(log2f(P(CUT)), 10.0f, 14.4284f);
+-                float pc = 1.0f + (pv - 10.0f) * (1.0f / 4.4284f) * (P(DICT) - 1.0f);
+-                float x = clampf(P(CUT) * pc, 64.0f, 22050.0f) * (2.0f / s->sr);
+-                s->dl_fc = ladder_a(x > 1.0f ? 1.0f : x);
++                if (P(FTYPE) == 0.0f) {
++                    float pv = clampf(log2f(P(CUT)), 10.0f, 14.4284f);
++                    float pc = 1.0f + (pv - 10.0f) * (1.0f / 4.4284f) * (P(DICT) - 1.0f);
++                    float x = clampf(P(CUT) * pc, 64.0f, 22050.0f) * (2.0f / s->sr);
++                    s->dl_fc = ladder_a(x > 1.0f ? 1.0f : x);
++                }
+                 float cc = tanf(3.14159265f * P(RVHP) / s->sr), a1 = 1.0f / (1.0f + 1.41421356f * cc + cc * cc);
+                 s->hpk[0] = a1; s->hpk[1] = 2.0f * (cc * cc - 1.0f) * a1; s->hpk[2] = (1.0f - 1.41421356f * cc + cc * cc) * a1;
+             }
+@@ -2386,10 +2441,29 @@ static X0X_COLD __attribute__((noinline)) void silent_advance(s1c *s, float *lef
+         (void)S1_SETUP_ENTRY(s1u_crush_run)(&s->crush, 0.0f);
+         s->pan_ph += P(PANF) / s->sr;
+         if (s->pan_ph >= 1.0f) s->pan_ph -= 1.0f;
++        if (P(PHMIX) != 0.0f) {
++            /* Three real zero ticks settle every possible signed-zero
++             * history. Subsequent ticks change only the free-running phase. */
++            if (phaser_ticks++ < 3) {
++                float l = 0.0f, r = 0.0f;
++                s1u_phaser_run(&s->ph, &l, &r, P(PHMIX), P(PHRATE), P(PHW), P(PHFB), s->sr);
++            } else {
++                s->ph.ph += 0.10472f * P(PHRATE) / s->sr;
++                if (s->ph.ph > TWO_PI) s->ph.ph -= TWO_PI;
++            }
++        }
++    }
++    unsigned dt = n;
++    if (s->ddec > 1) {
++        unsigned dk = s->dk + n;
++        dt = dk / (unsigned)s->ddec;
++        s->dk = dk - dt * s->ddec;
+     }
+-    unsigned dk = s->dk + n, dt = dk / (unsigned)s->ddec;
+-    s->dk = dk - dt * s->ddec;
+-    for (unsigned i = 0; i < 4; i += 3) s->dl[i].w = (s->dl[i].w + dt) % (unsigned)s->dl[i].len;
++    for (unsigned i = 0; i < 4; ++i)
++        if (i != 2 && (i != 1 || !s->dmono)) {
++            s->dl[i].prev = 0.0f;
++            s->dl[i].w = (s->dl[i].w + dt) % (unsigned)s->dl[i].len;
++        }
+     unsigned rk = s->rk + n, rt = rk >> 1;
+     s->rk = rk & 1u;
+     for (unsigned i = 0; i < 4; ++i) {
+diff --git a/tests/host/s1c_idle_engine_test.c b/tests/host/s1c_idle_engine_test.c
+new file mode 100644
+index 0000000..add0e79
+--- /dev/null
++++ b/tests/host/s1c_idle_engine_test.c
+@@ -0,0 +1,327 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++/* Whole-engine idle/wake contract for both real Synth One owners. The runner
++ * compares audio, events, meters and DSP checkpoints with silent advance off.
++ * Audible assertions also reject a renderer that never wakes. */
++#define main simulator_main
++#include "../../host/x0x_host.c"
++#undef main
++#include "app/s1c_part.h"
++
++#define CHECK(x) do { if (!(x)) { \
++    fprintf(stderr, "%s:%d: CHECK(%s) at s1_idle_frame %llu\n", __FILE__, __LINE__, #x, \
++            (unsigned long long)s1_idle_frame); exit(1); } } while (0)
++
++static FILE *trace;
++static uint64_t s1_idle_frame;
++static int recording, registering = -1;
++static unsigned quiet_mask;
++static s1_dry_part *owner[2];
++static unsigned on_count[2], off_count[2], heard[2], final_heard;
++static uint64_t on_frame[2][64];
++
++static void write_trace(const void *data, size_t bytes)
++{
++    if (recording) CHECK(fwrite(data, 1, bytes, trace) == bytes);
++}
++
++static unsigned owner_index(s1_dry_part *part)
++{
++    for (unsigned v = 0; v < 2; ++v) if (owner[v] == part) return v;
++    CHECK(registering >= 0 && registering < 2 && !owner[registering]);
++    owner[registering] = part;
++    return (unsigned)registering;
++}
++
++void __real_s1_part_render(s1_dry_part *, float *, float *, unsigned);
++void __wrap_s1_part_render(s1_dry_part *part, float *left, float *right, unsigned frames)
++{
++    unsigned v = owner_index(part);
++    __real_s1_part_render(part, left, right, frames);
++    uint32_t header[] = {0x5331524eu, v, frames};
++    write_trace(header, sizeof header);
++    write_trace(left, frames * sizeof *left);
++    write_trace(right, frames * sizeof *right);
++    for (unsigned i = 0; i < frames; ++i) {
++        CHECK(isfinite(left[i]) && isfinite(right[i]));
++        unsigned audible = left[i] != 0.0f || right[i] != 0.0f;
++        heard[v] |= audible;
++        CHECK(!(quiet_mask & (1u << v)) || !audible);
++    }
++}
++
++int __real_s1_part_note(s1_dry_part *, unsigned, unsigned);
++int __wrap_s1_part_note(s1_dry_part *part, unsigned key, unsigned velocity)
++{
++    unsigned v = owner_index(part);
++    uint32_t event[] = {0x53314556u, v, key, velocity};
++    write_trace(event, sizeof event);
++    write_trace(&s1_idle_frame, sizeof s1_idle_frame);
++    if (velocity) {
++        if (on_count[v] < 64) on_frame[v][on_count[v]] = s1_idle_frame;
++        ++on_count[v];
++    } else ++off_count[v];
++    return __real_s1_part_note(part, key, velocity);
++}
++
++static void render_block(unsigned n)
++{
++    int32_t samples[512];
++    CHECK(n && n <= 256);
++    now_ms = (uint32_t)(s1_idle_frame * 1000u / 44100u);
++    engine_render(samples, n);
++    uint32_t header[] = {0x53314f55u, n};
++    write_trace(header, sizeof header);
++    write_trace(samples, 2u * n * sizeof *samples);
++    for (unsigned i = 0; i < 2u * n; ++i) {
++        final_heard |= samples[i] != 0;
++        CHECK(quiet_mask != 3u || !samples[i]);
++    }
++    for (unsigned i = 0; i < NPARTS; ++i) {
++        uint16_t peak = eng_peak[i];
++        write_trace(&peak, sizeof peak);
++    }
++    s1_idle_frame += n;
++}
++
++static void render_frames(unsigned n, unsigned quantum)
++{
++    while (n) {
++        unsigned count = n < quantum ? n : quantum;
++        render_block(count);
++        n -= count;
++    }
++}
++
++static void reset_heard(void)
++{
++    heard[0] = heard[1] = final_heard = 0;
++}
++
++static void checkpoint(const char *name)
++{
++    uint32_t header[] = {0x53315354u, (uint32_t)strlen(name)};
++    write_trace(header, sizeof header);
++    write_trace(name, strlen(name));
++    write_trace(&s1_idle_frame, sizeof s1_idle_frame);
++    for (unsigned v = 0; v < 2; ++v) {
++        s1c state = owner[v]->e;
++        /* Pointers are process-local; every pointed-to mutable effect bank is
++         * written below. Keep the numerical state, including signed zeros. */
++        state.rv.off = NULL;
++        state.rv.m = state.rv.e = NULL;
++        state.rv.st = NULL;
++        state.wid.buf = NULL;
++        state.wid.len = NULL;
++        state.pool = state.dly_spare = NULL;
++        for (unsigned i = 0; i < 4; ++i) {
++            state.dl[i].buf = NULL;
++            state.dl[i].m = state.dl[i].ex = NULL;
++        }
++        write_trace(&state, sizeof state);
++        write_trace(owner[v]->arena, S1C_ARENA_BYTES);
++        write_trace(owner[v]->wbuf, sizeof owner[v]->wbuf);
++        CHECK(owner[v]->delay_spare);
++        write_trace(owner[v]->delay_spare, S1C_DLY_WORDS * sizeof(uint16_t));
++    }
++    write_trace(eng_scope, sizeof eng_scope);
++    uint32_t scope_write = eng_scope_w;
++    write_trace(&scope_write, sizeof scope_write);
++    printf("checkpoint %s s1_idle_frame=%llu offset=%ld\n", name,
++           (unsigned long long)s1_idle_frame, ftell(trace));
++}
++
++static void setup(unsigned scenario, unsigned voice)
++{
++    recording = 0;
++    quiet_mask = 0;
++    s1_idle_frame = 0;
++    mi_r = mi_w = 0;
++    boot();
++    engine_guard_enable(0);
++    engine_usb_full(0);
++    CHECK(plat_cpu2_set(0) == 0); /* native worker timing has a separate harness */
++    seq_stop(&seq);
++    seq.bpm = 120.0f;
++    for (unsigned v = 0; v < 2; ++v) {
++        registering = (int)v;
++        CHECK(engine_bass_select_preset(v, ORIGINAL_SOUND_SYNTHONE, 0, &proj.sound) == 0);
++        for (unsigned i = 0; i < 1024 && engine_bass_preset_pending(v); ++i) render_block(256);
++        CHECK(!engine_bass_preset_pending(v));
++        CHECK(engine_bass_bank(v) == ORIGINAL_SOUND_SYNTHONE && owner[v]);
++    }
++    registering = -1;
++    CHECK(owner[0] != owner[1] && !engine_bass_keys_held());
++    quiet_mask = 3;
++    render_frames(4096, 256);
++    memset(on_count, 0, sizeof on_count);
++    memset(off_count, 0, sizeof off_count);
++    reset_heard();
++    recording = 1;
++    uint32_t header[] = {0x53314341u, scenario, voice};
++    write_trace(header, sizeof header);
++}
++
++static void midi(unsigned voice, unsigned status, unsigned a, unsigned b)
++{
++    status |= seq.ch[TRK_BASS0 + voice];
++    host_midi_put((status >> 4) | (status << 8) | (a << 16) | (b << 24));
++}
++
++static void edit(unsigned voice, unsigned id, float physical)
++{
++    s1_patch_value value;
++    CHECK(engine_s1_patch_read(voice, id, &value));
++    int slot = s1_patch_slot(id);
++    unsigned position;
++    if (slot >= 0) {
++        const s1_patch_descriptor *d = s1_patch_at((unsigned)slot);
++        position = (unsigned)((physical - d->minimum) * S1_PATCH_STEPS /
++                              (d->maximum - d->minimum) + 0.5f);
++    } else position = s1_extra_position(id, physical);
++    CHECK(engine_s1_patch_set(voice, value.revision, id, position) == S1_EDIT_QUEUED);
++    render_block(256);
++    CHECK(!engine_s1_patch_pending());
++}
++
++static void cold_wake(unsigned v)
++{
++    setup(0, v);
++    static const unsigned gaps[] = {1, 7, 8, 13, 64, 127, 255, 256, 511, 512, 1023};
++    for (unsigned i = 0; i < sizeof gaps / sizeof *gaps; ++i) render_frames(gaps[i], 256);
++    render_frames(16384, 256);
++    CHECK(!on_count[0] && !on_count[1] && !heard[0] && !heard[1]);
++    checkpoint("cold-idle");
++    unsigned before = on_count[v];
++    engine_bass_on_velocity(v, 48 + 7 * v, 0, 0, 100);
++    CHECK(on_count[v] == before && !(engine_bass_keys_held() & (1u << v)));
++    quiet_mask = 1u << (v ^ 1u);
++    render_block(1);
++    CHECK(on_count[v] == before + 1 && (engine_bass_keys_held() & (1u << v)));
++    render_frames(255, 127);
++    CHECK(heard[v] && final_heard && !heard[v ^ 1u]);
++    render_frames(2048, 256);
++    checkpoint("queued-key-woke");
++    engine_bass_off(v);
++    render_block(13);
++    CHECK(!(engine_bass_keys_held() & (1u << v)) && off_count[v]);
++    checkpoint("queued-key-released");
++    printf("PASS owner %c cold idle and queued first-block wake\n", 'A' + v);
++}
++
++static void damper_and_tail(unsigned v)
++{
++    setup(1, v);
++    edit(v, 29, .004f); /* minimum amp release: distinguish the effect tail */
++    edit(v, S1_EXTRA_TEMPO_SYNC, 0.0f);
++    edit(v, S1C_P_DLON, 1.0f);
++    edit(v, S1C_P_DLT, .08f);
++    edit(v, S1C_P_DLFB, .75f);
++    edit(v, S1C_P_DLMIX, .6f);
++    edit(v, S1C_P_RVON, 1.0f);
++    edit(v, S1C_P_RVMIX, .5f);
++    render_frames(8192, 256);
++    quiet_mask = 1u << (v ^ 1u);
++    midi(v, 0x90, 60 + v, 105);
++    render_frames(8192, 256);
++    CHECK(heard[v] && final_heard);
++    midi(v, 0xb0, 64, 127);
++    render_block(7);
++    midi(v, 0x80, 60 + v, 0);
++    render_block(1);
++    CHECK(!(engine_bass_keys_held() & (1u << v)) && owner[v]->e.damper);
++    reset_heard();
++    render_frames(8192, 127);
++    unsigned sustained = 0;
++    for (unsigned i = 0; i < S1C_VOICES; ++i) sustained |= owner[v]->e.v[i].sustained;
++    CHECK(sustained && s1_part_active(owner[v]) && heard[v] && final_heard);
++    checkpoint("damper-holds-released-key");
++    midi(v, 0xb0, 64, 0);
++    reset_heard();
++    render_block(13);
++    CHECK(!owner[v]->e.damper && heard[v]);
++    for (unsigned i = 0; i < 1024 && s1_part_active(owner[v]); ++i) render_block(64);
++    CHECK(!s1_part_active(owner[v]) && !(engine_bass_keys_held() & (1u << v)));
++    reset_heard();
++    render_frames(4096, 127);
++    CHECK(heard[v] && final_heard && !heard[v ^ 1u]);
++    checkpoint("effect-tail-with-no-voices");
++    printf("PASS owner %c damper, release, and audible effect tail after voices end\n", 'A' + v);
++}
++
++static void idle_arp_set(unsigned voice, unsigned field, int value)
++{
++    engine_arp_settings cfg;
++    CHECK(engine_arp_settings_read(voice, &cfg));
++    CHECK(engine_arp_set(voice, cfg.revision, field, value) == S1_EDIT_QUEUED);
++    render_block(256);
++}
++
++static void arp_rest(unsigned voice, unsigned step)
++{
++    engine_arp_steps steps;
++    CHECK(engine_arp_steps_read(voice, &steps));
++    CHECK(engine_arp_step_set(voice, steps.revision, step, ARP_S_ON, 0) == S1_EDIT_QUEUED);
++    render_block(256);
++}
++
++static void arp_idle_restart(unsigned v)
++{
++    setup(2, v);
++    edit(v, 29, .004f);
++    edit(v, S1C_P_DLON, 0.0f);
++    edit(v, S1C_P_RVON, 0.0f);
++    edit(v, S1C_P_WIDEN, 0.0f);
++    idle_arp_set(v, ARP_F_MODE, ARP_SEQ);
++    idle_arp_set(v, ARP_F_SPEED, 9);
++    idle_arp_set(v, ARP_F_LENGTH, 4);
++    idle_arp_set(v, ARP_F_GATE, 50);
++    arp_rest(v, 0);
++    arp_rest(v, 2);
++    idle_arp_set(v, ARP_F_ON, 1);
++    render_frames(16384, 127);
++    CHECK(!on_count[v] && !heard[v]);
++    checkpoint("arp-enabled-with-no-keys");
++    const unsigned period = engine_arp_step_frames(seq_tempo(&seq), 9);
++    for (unsigned pass = 0; pass < 2; ++pass) {
++        unsigned before = on_count[v];
++        uint64_t pressed = s1_idle_frame;
++        quiet_mask = 1u << (v ^ 1u);
++        reset_heard();
++        midi(v, 0x90, 60 + 7 * pass, 100);
++        render_block(1);
++        /* Step zero is a rest: a held owner must wake later with no voice now. */
++        CHECK((engine_bass_keys_held() & (1u << v)) && !s1_part_active(owner[v]));
++        CHECK(on_count[v] == before);
++        render_frames(4u * period, 1);
++        CHECK(on_count[v] == before + 2 && heard[v] && final_heard);
++        CHECK(on_frame[v][before] == pressed + period);
++        CHECK(on_frame[v][before + 1] == pressed + 3u * period);
++        checkpoint(pass ? "arp-restart-after-idle" : "arp-wake-after-rest");
++        midi(v, 0x80, 60 + 7 * pass, 0);
++        render_block(1);
++        CHECK(!(engine_bass_keys_held() & (1u << v)));
++        unsigned ended = on_count[v];
++        render_frames(44100, 256);
++        CHECK(on_count[v] == ended && !s1_part_active(owner[v]));
++        quiet_mask = 3;
++        reset_heard();
++        render_frames(4096, 127);
++        CHECK(!heard[0] && !heard[1]);
++    }
++    printf("PASS owner %c arp no-key idle, silent held rest, exact event frames and restart\n", 'A' + v);
++}
++
++int main(int argc, char **argv)
++{
++    if (argc != 2) return 2;
++    trace = fopen(argv[1], "wb");
++    CHECK(trace);
++    for (unsigned v = 0; v < 2; ++v) {
++        cold_wake(v);
++        damper_and_tail(v);
++        arp_idle_restart(v);
++    }
++    CHECK(!fclose(trace));
++    puts("s1c-idle-engine: PASS");
++    return 0;
++}
+diff --git a/tests/host/s1c_idle_engine_test.sh b/tests/host/s1c_idle_engine_test.sh
+new file mode 100644
+index 0000000..2075e09
+--- /dev/null
++++ b/tests/host/s1c_idle_engine_test.sh
+@@ -0,0 +1,73 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-3.0-only
++# Production host source closure, release DSP flags, and exact idle-on/off traces.
++# Override S1_IDLE_PROFILE for the delivery's recorded native flags.
++set -eu
++cd "$(dirname "$0")/../.."
++python3 - "${1:-build/host/s1c-idle-engine}" <<'PY'
++import filecmp
++import hashlib
++import json
++import os
++from pathlib import Path
++import shlex
++import subprocess
++import sys
++
++root = Path.cwd()
++out = Path(sys.argv[1]).resolve()
++out.mkdir(parents=True, exist_ok=True)
++profile = Path(os.environ.get("S1_IDLE_PROFILE", str(root /
++    "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/realtime-playback/flags.txt")))
++# Native framebuffer/input/DMA and flash-bank layout switches have no host
++# equivalent. INIT does not need a factory pack; preserve every DSP switch.
++native_only = ("-DDNBOX_DIAG_QUEUED_", "-DX0X_CANVAS_TAPE", "-DDNBOX_UI_",
++               "-DDNBOX_INPUT_", "-DDNBOX_TIMER5_", "-DDNBOX_DIAG_S1_906_SPLIT=")
++profile_flags = shlex.split(profile.read_text())
++omitted = [flag for flag in profile_flags if flag.startswith(native_only)]
++flags = [flag for flag in profile_flags
++         if not flag.startswith((*native_only, "-DDNBOX_S1_SILENT_ADVANCE="))]
++flags += ["-DX0X_S1C=1", "-DX0X_CORE_PLAN=3", "-DDNBOX_S1_SKIP_FIXED=1",
++          "-DDNBOX_S1_LAZY_PEER=1", "-DDNBOX_S1_WORK_SPLIT=1",
++          "-DDNBOX_S1_SPLIT_START=2", "-DS1C_SPLIT_SPAN=256u"]
++(out / "profile.json").write_text(json.dumps(
++    {"profile": str(profile), "flags": flags, "native_only_omitted": omitted}, indent=2) + "\n")
++wrapper = out / "compiler.py"
++wrapper.write_text("#!" + sys.executable + "\n" + '''import json,os,shlex,sys
++compiler = shlex.split(os.environ["S1_IDLE_CC"])
++args = ["tests/host/s1c_idle_engine_test.c" if arg == "host/x0x_host.c" else arg
++        for arg in sys.argv[1:]]
++command = compiler + args + ["-Wl,--wrap=s1_part_render", "-Wl,--wrap=s1_part_note"]
++with open(os.environ["S1_IDLE_COMMAND"], "w") as output:
++    json.dump(command, output, indent=2)
++os.execvp(compiler[0], command)
++''')
++wrapper.chmod(0o755)
++for name, enabled in (("reference", 0), ("candidate", 1)):
++    env = dict(os.environ, CC=str(wrapper), S1_IDLE_CC=os.environ.get("CC", "cc"),
++               S1_IDLE_COMMAND=str(out / (name + "-command.json")),
++               X0X_HOST_OUT=str(out / name), X0X_S1C="1", X0X_SYNTHONE_PATCH="1",
++               X0X_DEV_WOBBLE="0", X0X_SUPERJ6_FACTORY="0",
++               X0X_HOST_DEFS=" ".join(flags + [f"-DDNBOX_S1_SILENT_ADVANCE={enabled}"]))
++    with (out / (name + "-build.log")).open("w") as log:
++        subprocess.run(["sh", "host/build_host.sh"], cwd=root, env=env,
++                       stdout=log, stderr=subprocess.STDOUT, check=True)
++    with (out / (name + "-run.log")).open("w") as log:
++        subprocess.run([str(out / name), str(out / (name + ".bin"))], cwd=root,
++                       stdout=log, stderr=subprocess.STDOUT, check=True)
++    print(f"{name}: whole-engine assertions PASS", flush=True)
++reference, candidate = (out / (name + ".bin") for name in ("reference", "candidate"))
++if not filecmp.cmp(reference, candidate, shallow=False):
++    a, b = reference.read_bytes(), candidate.read_bytes()
++    first = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
++    raise SystemExit(f"FAIL idle-on/off trace mismatch at byte {first}; traces and checkpoints: {out}")
++result = {"status": "PASS", "bytes": candidate.stat().st_size,
++          "sha256": hashlib.sha256(candidate.read_bytes()).hexdigest(),
++          "coverage": ["both production owners", "cold idle and queued wake",
++                       "damper and release", "effect tails without voices",
++                       "arp idle, held rests, exact event frames and restart"],
++          "target_cpu": "NOT_RUN; host functional regression only"}
++(out / "result.json").write_text(json.dumps(result, indent=2) + "\n")
++print("PASS Synth One idle-on/off audio, event, meter and DSP traces are bit-identical")
++print(json.dumps(result))
++PY
+diff --git a/tests/host/s1c_idle_matrix_test.c b/tests/host/s1c_idle_matrix_test.c
+new file mode 100644
+index 0000000..5587333
+--- /dev/null
++++ b/tests/host/s1c_idle_matrix_test.c
+@@ -0,0 +1,156 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++/* Compare every idle/wake snapshot with the ordinary, unshortened renderer.
++ * The candidate must actually take the shortcut on every cold factory patch. */
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include "dsp/s1c/s1c.c"
++#include "dsp/s1c/s1c_front.h"
++#include "app/s1c_part.h"
++
++extern unsigned dnbox_s1_silent_frames __attribute__((weak));
++enum { BLOCK = 512 };
++typedef struct {
++    s1_dry_part owner;
++    _Alignas(8) uint8_t arena[S1C_ARENA_BYTES];
++    uint16_t spare[S1C_DLY_WORDS];
++} test_part;
++static test_part part;
++static unsigned program, serial;
++static FILE *trace;
++
++static uint64_t hash(const void *ptr, size_t n)
++{
++    const uint8_t *p = ptr;
++    uint64_t h = UINT64_C(14695981039346656037);
++    while (n--) h = (h ^ *p++) * UINT64_C(1099511628211);
++    return h;
++}
++
++static unsigned advances(void)
++{ return &dnbox_s1_silent_frames ? dnbox_s1_silent_frames : 0; }
++
++static unsigned sample(unsigned frames, int silent)
++{
++    float left[BLOCK], right[BLOCK];
++    s1_part_render(&part.owner, left, right, frames);
++    unsigned heard = 0;
++    for (unsigned i = 0; i < frames; ++i) heard |= left[i] != 0.0f || right[i] != 0.0f;
++    if (silent && heard) {
++        fprintf(stderr, "nonzero idle output: program %u block %u\n", program, serial);
++        exit(3);
++    }
++    s1c state = part.owner.e;
++    state.rv.off = NULL;
++    state.rv.m = state.rv.e = NULL;
++    state.rv.st = NULL;
++    state.wid.buf = NULL;
++    state.wid.len = NULL;
++    state.pool = state.dly_spare = NULL;
++    for (unsigned i = 0; i < 4; ++i) {
++        state.dl[i].buf = NULL;
++        state.dl[i].m = state.dl[i].ex = NULL;
++    }
++    fprintf(trace, "%u %u %u %016llx %016llx %016llx %016llx %016llx %016llx\n",
++        program, serial++, frames,
++        (unsigned long long)hash(left, frames * sizeof *left),
++        (unsigned long long)hash(right, frames * sizeof *right),
++        (unsigned long long)hash(&state, sizeof state),
++        (unsigned long long)hash(part.arena, sizeof part.arena),
++        (unsigned long long)hash(part.owner.wbuf, sizeof part.owner.wbuf),
++        (unsigned long long)hash(part.spare, sizeof part.spare));
++    return heard;
++}
++
++static void directed(unsigned require_idle)
++{
++    /* Real phaser recurrences preserve signed zeros. Try every sign pattern
++     * across the nine independently used history/feedback words per channel. */
++    program = S1_PART_INIT;
++    for (unsigned signs = 0; signs < 512; ++signs) {
++        serial = 100000u + signs * 16u;
++        if (!s1_part_program(&part.owner, program)) exit(2);
++        s1c *s = &part.owner.e;
++        s1c_front_set(s, PHMIX, signs & 1u ? 1.0f : 0.5f);
++        s1c_front_set(s, PANA, 1.0f);
++        s1c_front_set(s, PHRATE, signs & 2u ? 20.0f : 0.0f);
++        s1c_front_set(s, PHW, signs & 4u ? 1000.0f : 0.0f);
++        s1c_front_set(s, PHFB, signs & 8u ? 0.95f : 0.0f);
++        s1c_front_set(s, FTYPE, signs & 16u ? 1.0f : 0.0f);
++        s1c_front_set(s, LRVMIX, (float)((signs >> 5) & 3u));
++        s1c_front_set(s, MVOL, signs & 128u ? 2.0f : 0.0f);
++        /* Zero port coefficient is supported by the renderer; it exposes the
++         * exact control endpoints instead of asymptotic smoothing values. */
++        s->port_c2 = 0.0f;
++        sample(512, 1);
++        s->pan_ph = 0.25f; /* The real pan helper emits left -0 at full depth. */
++        s->ph.ph = signs & 256u ? TWO_PI : 0.0f;
++        for (unsigned c = 0; c < 2; ++c) {
++            s->ph.out[c] = signs & 256u ? -0.0f : 0.0f;
++            for (unsigned q = 0; q < 4; ++q) for (unsigned j = 1; j < 3; ++j)
++                s->ph.rec[c][q][j] = signs & (1u << (2u * q + j - 1u)) ? -0.0f : 0.0f;
++        }
++        unsigned before = advances();
++        sample(1, 1); sample(2, 1); sample(3, 1); sample(511, 1);
++        if (require_idle && advances() == before) exit(5);
++        s1c_front_set(s, PANA, 0.0f);
++        s1c_front_set(s, PHMIX, 0.0f);
++        sample(127, 1);
++        s1c_front_set(s, PHMIX, 0.5f);
++        s1c_front_set(s, BCSR, 2048.0f);
++        sample(256, 1);
++        s1_part_note(&part.owner, 67, 100);
++        sample(512, 0);
++    }
++}
++
++int main(int argc, char **argv)
++{
++    if (argc != 4) return 2;
++    static uint8_t factory[131072];
++    FILE *pack = fopen(argv[1], "rb");
++    trace = fopen(argv[2], "w");
++    if (!pack || !trace) return 2;
++    unsigned count = s1_part_set_pack(factory, fread(factory, 1, sizeof factory, pack));
++    fclose(pack);
++    if (!count) return 2;
++    s1_part_init(&part.owner);
++    s1_part_bind_delay_spare(&part.owner, part.spare);
++    s1_part_bind(&part.owner, part.arena);
++    static const unsigned blocks[] = {1, 7, 8, 13, 64, 127, 256, 511, 512};
++    unsigned missed = 0, woke = 0;
++    for (unsigned p = 0; p <= count; ++p) {
++        program = p == count ? S1_PART_INIT : p;
++        serial = 0;
++        if (!s1_part_program(&part.owner, program)) return 2;
++        /* Initialize the delay layout and feedback coefficients normally. */
++        sample(512, 1);
++        unsigned before = advances();
++        for (unsigned i = 0; i < 18; ++i) sample(blocks[i % 9], 1);
++        if (atoi(argv[3]) && advances() == before) {
++            if (missed < 8) fprintf(stderr, "idle path missed program %u: %s\n",
++                                     program, s1_part_program_name(program));
++            ++missed;
++        }
++        s1_part_note(&part.owner, 60, 100);
++        unsigned sounding = advances(), heard = 0;
++        for (unsigned i = 0; i < 18; ++i) heard |= sample(blocks[i % 9], 0);
++        if (advances() != sounding) return 4;
++        woke += heard != 0;
++        s1c_damper(&part.owner.e, 1);
++        s1_part_note(&part.owner, 60, 0);
++        for (unsigned i = 0; i < 9; ++i) sample(blocks[i], 0);
++        s1c_damper(&part.owner.e, 0);
++        for (unsigned i = 0; i < 18; ++i) sample(blocks[i % 9], 0);
++        s1_part_note(&part.owner, 67, 111);
++        for (unsigned i = 0; i < 9; ++i) sample(blocks[i], 0);
++        s1_part_note(&part.owner, 67, 0);
++    }
++    fprintf(stderr, "factory idle/wake: %u patches, %u idle misses, %u audible wakes, %u skipped frames\n",
++            count + 1, missed, woke, advances());
++    directed((unsigned)atoi(argv[3]));
++    fprintf(stderr, "directed idle/wake: 512 signed-zero and control-boundary cases\n");
++    if (!woke || fclose(trace)) return 2;
++    return missed != 0;
++}
+diff --git a/tests/host/s1c_idle_matrix_test.sh b/tests/host/s1c_idle_matrix_test.sh
+new file mode 100644
+index 0000000..6791933
+--- /dev/null
++++ b/tests/host/s1c_idle_matrix_test.sh
+@@ -0,0 +1,25 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-3.0-only
++set -eu
++cd "$(dirname "$0")/../.."
++out=${S1_IDLE_OUT:-$(mktemp -d "${TMPDIR:-/tmp}/s1c-idle-matrix.XXXXXX")}
++mkdir -p "$out"
++if [ -z "${S1_IDLE_OUT:-}" ]; then trap 'rm -rf "$out"' EXIT HUP INT TERM; fi
++if [ -z "${S1_PACK:-}" ]; then
++    S1_PACK="$out/factory.pack"
++    python3 tools/pack_synthone_factory.py "$S1_PACK"
++fi
++build() {
++    ${CC:-cc} -std=c11 -O2 -fno-fast-math -ffp-contract=off -ffunction-sections -fdata-sections \
++        ${S1_IDLE_DEFS:-} -DX0X_S1C=1 -DDNBOX_S1_SKIP_FIXED=1 -DDNBOX_S1_SILENT_ADVANCE="$1" \
++        -Ifirmware/src -include firmware/src/dsp/s1c/s1c_config.h \
++        tests/host/s1c_idle_matrix_test.c firmware/src/app/s1c_part.c \
++        firmware/src/dsp/s1pack/s1pack.c firmware/src/dsp/s1c/s1c_front.c firmware/src/dsp/s1c/s1u.c \
++        -Wl,--gc-sections -lm -o "$out/$2"
++}
++build 0 reference
++build 1 candidate
++"$out/reference" "$S1_PACK" "$out/reference.txt" 0
++"$out/candidate" "$S1_PACK" "$out/candidate.txt" 1
++cmp "$out/reference.txt" "$out/candidate.txt"
++sha256sum "$out/candidate.txt"
+diff --git a/tests/host/s1c_idle_native_audit.py b/tests/host/s1c_idle_native_audit.py
+new file mode 100644
+index 0000000..5c80bf5
+--- /dev/null
++++ b/tests/host/s1c_idle_native_audit.py
+@@ -0,0 +1,179 @@
++#!/usr/bin/env python3
++"""Manually audit native S1 idle calls after linking; no device access.
++
++Usage: python3 tests/host/s1c_idle_native_audit.py x0x.elf \
++           --toolchain /path/to/jieli-linux-toolchains-20260730.1
++
++The two copied islands share a relocation delta. Relative calls/gotos from
++either island must stay in their combined load range. The history helper may
++remain in XIP only when both idle callers use its original absolute address.
++This checks every decoded direct transfer in these three functions, not the
++entire firmware call graph. Other register calls are reported for review; their
++runtime relocation values are outside this static audit's scope.
++"""
++
++import argparse
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import subprocess
++import sys
++
++
++ROOTS = ("silent_eligible", "silent_advance", "silent_history")
++OP = re.compile(r"^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)+)\s*(.*)$")
++DIRECT = re.compile(r"\b(call|goto)\s+(-?\d+)\b")
++INDIRECT = re.compile(r"\b(call|goto)\s+(r\d+)\b")
++ANNOTATION = re.compile(r":\s*([0-9a-f]+)\s*>")
++
++
++def tool(root, name):
++    candidates = [root / "common/bin" / name, root / "pi32v2/bin" / name]
++    for candidate in candidates:
++        if candidate.is_file():
++            return str(candidate)
++    raise ValueError(f"missing tool {name} below {root}")
++
++
++def read_symbols(nm, elf):
++    result = {}
++    for row in subprocess.check_output([nm, "-n", "-S", str(elf)], text=True).splitlines():
++        fields = row.split()
++        if len(fields) not in (3, 4) or not re.fullmatch(r"[0-9a-fA-F]+", fields[0]):
++            continue
++        result[fields[-1]] = (int(fields[0], 16), int(fields[1], 16) if len(fields) == 4 else 0)
++    return result
++
++
++def absolute_entry(rows, index, register):
++    """Recognize an unchanged immediate entry in the same straight-line block."""
++    for _, _, instruction in reversed(rows[:index]):
++        if re.search(r"\b(?:call|goto)\b", instruction):
++            return None
++        # A paired-register load or any other write also invalidates the value.
++        lhs = instruction.split("=", 1)[0]
++        if re.search(rf"(?<![a-z0-9]){register}(?!\d)", lhs) and ("=" in instruction or "++" in instruction):
++            match = re.fullmatch(
++                rf"{register}\s*=\s*(-?(?:0x[0-9a-f]+|\d+))(?:\s+<[^>]*>)?(?:\s+#)?", instruction)
++            return int(match[1], 0) if match else None
++    return None
++
++
++def audit(elf, toolchain):
++    symbols = read_symbols(tool(toolchain, "nm"), elf)
++    required = (*ROOTS, "_s1_hot_load", "_s1_hot_load_end", "_s1_hot_start",
++                "_s1_hot_limit", "_delay_lease_load_end", "_delay_lease_exec_end", "_etext")
++    missing = [name for name in required if name not in symbols]
++    if missing:
++        raise ValueError("missing symbols: " + ", ".join(missing))
++    address = lambda name: symbols[name][0]
++    load, hot_end, lease_end = map(address, ("_s1_hot_load", "_s1_hot_load_end", "_delay_lease_load_end"))
++    start, limit, exec_end = map(address, ("_s1_hot_start", "_s1_hot_limit", "_delay_lease_exec_end"))
++    delta = start - load
++    if not (load < hot_end < lease_end <= address("_etext") and
++            limit - hot_end == delta and exec_end - lease_end == delta):
++        raise ValueError("copied islands do not have the expected common relocation delta")
++    for name in ROOTS[:2]:
++        begin, size = symbols[name]
++        if not (hot_end <= begin < begin + size <= lease_end):
++            raise ValueError(f"{name} is not fully inside the copied render lease")
++
++    disassembly = subprocess.check_output([
++        tool(toolchain, "objdump"), "-d", "--mcpu=r3",
++        f"--start-address={min(address(name) for name in ROOTS):#x}",
++        f"--stop-address={max(sum(symbols[name]) for name in ROOTS):#x}", str(elf)
++    ], text=True)
++    decoded = []
++    for line in disassembly.splitlines():
++        match = OP.match(line)
++        if match:
++            decoded.append((int(match[1], 16), bytes.fromhex(match[2]), match[3].strip()))
++        elif decoded and ANNOTATION.search(line):
++            pc, raw, instruction = decoded[-1]
++            decoded[-1] = (pc, raw, instruction + " " + line.strip())
++
++    report = {
++        "elf": elf.name, "elf_sha256": hashlib.sha256(elf.read_bytes()).hexdigest(),
++        "copied_load_range": [hex(load), hex(lease_end)],
++        "copied_exec_range": [hex(start), hex(exec_end)], "relocation_delta": delta,
++        "functions": {}, "relative_calls": [], "absolute_history_calls": [],
++        "other_register_calls": [], "errors": [],
++        "scope": "All direct calls/gotos in three idle functions; explicit absolute history entries. Other register calls are reported, not resolved."
++    }
++    helper = address("silent_history")
++    helper_copied = load <= helper < lease_end
++    for name in ROOTS:
++        begin, size = symbols[name]
++        rows = [row for row in decoded if begin <= row[0] < begin + size]
++        cursor, direct_count, helper_calls = begin, 0, 0
++        for index, (pc, raw, instruction) in enumerate(rows):
++            if pc != cursor or "<unknown instruction>" in instruction:
++                raise ValueError(f"incomplete r3 decoding at {name}:{pc:#x}")
++            cursor = pc + len(raw)
++            direct, indirect = DIRECT.search(instruction), INDIRECT.search(instruction)
++            if direct:
++                target = cursor + int(direct[2])
++                annotation = ANNOTATION.search(instruction)
++                if annotation and int(annotation[1], 16) != target:
++                    raise ValueError(f"inconsistent branch target at {pc:#x}: {instruction}")
++                direct_count += 1
++                if load <= pc < lease_end and not load <= target < lease_end:
++                    report["errors"].append(
++                        f"{name} relative {direct[1]} at {pc:#010x} leaves copied code for {target:#010x}; "
++                        f"relocated target {target + delta:#010x}, return {cursor + delta:#010x}")
++                if direct[1] == "call":
++                    target_names = sorted(n for n, (a, z) in symbols.items() if a == target and z)
++                    report["relative_calls"].append({"function": name, "pc": hex(pc),
++                                                     "target": hex(target), "symbols": target_names})
++                    if target == helper:
++                        helper_calls += 1
++            elif indirect:
++                target = absolute_entry(rows, index, indirect[2])
++                entry = {"function": name, "pc": hex(pc), "instruction": instruction}
++                if target == helper and not helper_copied:
++                    helper_calls += 1
++                    entry["target"] = hex(target)
++                    report["absolute_history_calls"].append(entry)
++                else:
++                    report["other_register_calls"].append(entry)
++            elif re.search(r"\b(?:call|goto)\b", instruction):
++                raise ValueError(f"unrecognized control transfer at {pc:#x}: {instruction}")
++        if cursor != begin + size:
++            raise ValueError(f"incomplete function decoding: {name}")
++        if name != "silent_history" and helper_calls != 1:
++            report["errors"].append(f"{name}: expected one verified call to silent_history, found {helper_calls}")
++        report["functions"][name] = {"address": hex(begin), "size": size,
++                                      "instructions": len(rows), "direct_transfers": direct_count}
++    report["result"] = "FAIL" if report["errors"] else "PASS"
++    return report
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("elf", type=Path)
++    parser.add_argument("--toolchain", type=Path, default=os.environ.get("JIELI_TOOLCHAIN"))
++    parser.add_argument("--json", type=Path, help="write a compact machine-readable receipt")
++    args = parser.parse_args()
++    if args.toolchain is None:
++        parser.error("supply --toolchain or JIELI_TOOLCHAIN")
++    try:
++        report = audit(args.elf, args.toolchain)
++    except (OSError, ValueError, subprocess.CalledProcessError) as error:
++        print(f"s1c idle native audit FAIL: {error}", file=sys.stderr)
++        return 2
++    if args.json:
++        args.json.write_text(json.dumps(report, indent=2) + "\n")
++    print(f"s1c idle native audit {report['result']} elf_sha256={report['elf_sha256']}")
++    for name, result in report["functions"].items():
++        print(f"  {name}: {result['instructions']} instructions, {result['direct_transfers']} direct transfers")
++    print(f"  {len(report['absolute_history_calls'])} explicit absolute history calls; "
++          f"{len(report['other_register_calls'])} other register calls reported for review")
++    for error in report["errors"]:
++        print(f"  ERROR: {error}")
++    return 0 if report["result"] == "PASS" else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/tests/host/s1c_idle_tail_test.c b/tests/host/s1c_idle_tail_test.c
+new file mode 100644
+index 0000000..9e69610
+--- /dev/null
++++ b/tests/host/s1c_idle_tail_test.c
+@@ -0,0 +1,190 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++/* A regular renderer supplies real, settled note-release states. The candidate
++ * loads those states unchanged and must reach the production idle path itself.
++ * Compare exact audio, PCM, controls and clocks through silence and the next note. */
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#ifndef S1_TAIL_SOURCE
++#define S1_TAIL_SOURCE "dsp/s1c/s1c.c"
++#endif
++#include S1_TAIL_SOURCE
++#include "dsp/s1c/s1c_front.h"
++#include "app/s1c_part.h"
++
++extern unsigned dnbox_s1_silent_frames __attribute__((weak));
++enum { BLOCK = 512, SEED_MAGIC = 0x5331544c };
++typedef struct {
++    s1_dry_part owner;
++    _Alignas(8) uint8_t arena[S1C_ARENA_BYTES];
++    uint16_t spare[S1C_DLY_WORDS];
++} test_part;
++static test_part part;
++static FILE *trace, *seeds;
++static unsigned program, dry;
++
++static void fail(const char *reason)
++{
++    fprintf(stderr, "s1c idle tail: program %u dry %u: %s\n", program, dry, reason);
++    exit(3);
++}
++static void write_exact(FILE *file, const void *p, size_t n)
++{ if (fwrite(p, 1, n, file) != n) fail("write failed"); }
++static void read_exact(FILE *file, void *p, size_t n)
++{ if (fread(p, 1, n, file) != n) fail("read failed"); }
++static unsigned advances(void)
++{ return &dnbox_s1_silent_frames ? dnbox_s1_silent_frames : 0; }
++
++/* Every mutable pointer points inside test_part. The two immutable length
++ * tables belong to each executable and retain its own initialized addresses. */
++static void *rebase(const void *p, uintptr_t old_base)
++{
++    uintptr_t u = (uintptr_t)p;
++    if (!u) return NULL;
++    if (u < old_base || u - old_base >= sizeof part) fail("seed pointer outside part");
++    return (uint8_t *)&part + (u - old_base);
++}
++static void seed(int candidate)
++{
++    uint32_t header[4] = {SEED_MAGIC, sizeof part, program, dry};
++    uintptr_t base = (uintptr_t)&part;
++    if (!candidate) {
++        write_exact(seeds, header, sizeof header);
++        write_exact(seeds, &base, sizeof base);
++        write_exact(seeds, &part, sizeof part);
++        return;
++    }
++    const uint16_t *rv_off = part.owner.e.rv.off;
++    const int16_t *wid_len = part.owner.e.wid.len;
++    uint32_t got[4];
++    read_exact(seeds, got, sizeof got);
++    if (memcmp(header, got, sizeof got)) fail("seed layout mismatch");
++    read_exact(seeds, &base, sizeof base);
++    read_exact(seeds, &part, sizeof part);
++    s1c *s = &part.owner.e;
++    s->rv.off = rv_off; s->wid.len = wid_len;
++    s->rv.m = rebase(s->rv.m, base); s->rv.e = rebase(s->rv.e, base);
++    s->rv.st = rebase(s->rv.st, base); s->wid.buf = rebase(s->wid.buf, base);
++    s->pool = rebase(s->pool, base); s->dly_spare = rebase(s->dly_spare, base);
++    part.owner.arena = rebase(part.owner.arena, base);
++    part.owner.delay_spare = rebase(part.owner.delay_spare, base);
++    for (unsigned i = 0; i < 4; ++i) {
++        s->dl[i].buf = rebase(s->dl[i].buf, base);
++        s->dl[i].m = rebase(s->dl[i].m, base); s->dl[i].ex = rebase(s->dl[i].ex, base);
++    }
++}
++
++static void clocks(void)
++{
++    const s1c *s = &part.owner.e;
++#define CLOCK(field) write_exact(trace, &(field), sizeof(field))
++    CLOCK(s->c); CLOCK(s->t); CLOCK(s->sr); CLOCK(s->port_c2); CLOCK(s->lfo);
++    CLOCK(s->monof); CLOCK(s->monos); CLOCK(s->glide_c2); CLOCK(s->glide_h);
++    CLOCK(s->v); CLOCK(s->held); CLOCK(s->nheld); CLOCK(s->prev_held);
++    CLOCK(s->mono_prev); CLOCK(s->play_idx); CLOCK(s->last); CLOCK(s->nlast); CLOCK(s->damper); CLOCK(s->rnd);
++#if DNBOX_DIAG_STEADY_VOICE
++    CLOCK(s->prepared_voice);
++#endif
++    CLOCK(s->crush.idx); CLOCK(s->crush.n); CLOCK(s->crush.inc); CLOCK(s->ph.ph); CLOCK(s->pan_ph);
++    for (unsigned c = 0; c < 2; ++c) for (unsigned q = 0; q < 4; ++q) CLOCK(s->ph.rec[c][q][0]);
++    CLOCK(s->send_dly); CLOCK(s->send_rev); CLOCK(s->lfo_c2); CLOCK(s->hpk); CLOCK(s->dl_fc); CLOCK(s->hg);
++    CLOCK(s->rv.bn); CLOCK(s->rv.ln); CLOCK(s->rv.w); CLOCK(s->rv.g); CLOCK(s->rv.d);
++    CLOCK(s->rv.ph); CLOCK(s->rv.fb); CLOCK(s->rv.fit); CLOCK(s->rk);
++    CLOCK(s->wpos); CLOCK(s->wlen); CLOCK(s->wid.w);
++    for (unsigned i = 0; i < 4; ++i) {
++        CLOCK(s->dl[i].len); CLOCK(s->dl[i].w); CLOCK(s->dl[i].ap);
++        CLOCK(s->dl[i].ai); CLOCK(s->dl[i].bn); CLOCK(s->dl[i].stg);
++    }
++    CLOCK(s->dk); CLOCK(s->ddec); CLOCK(s->dmono); CLOCK(s->pool_bytes); CLOCK(s->dfmt);
++    CLOCK(s->dly_dirty); CLOCK(s->dly_wait);
++    for (unsigned i = 0; i < 3; ++i) for (unsigned c = 0; c < 2; ++c) CLOCK(s->cmp[i][c][3]);
++#undef CLOCK
++    write_exact(trace, part.arena, sizeof part.arena);
++    write_exact(trace, part.owner.wbuf, sizeof part.owner.wbuf);
++    write_exact(trace, part.spare, sizeof part.spare);
++}
++
++static int32_t pcm(float x, float scale)
++{
++    x = x > 1.0f ? 1.0f : x < -1.0f ? -1.0f : x;
++    return (int32_t)(x * scale);
++}
++static unsigned sample(unsigned n, int record, int silent)
++{
++    float left[BLOCK], right[BLOCK];
++    int32_t converted[BLOCK][4];
++    s1_part_render(&part.owner, left, right, n);
++    unsigned heard = 0;
++    for (unsigned i = 0; i < n; ++i) heard |= left[i] != 0.0f || right[i] != 0.0f;
++    if (silent && heard) fail("settled output is nonzero");
++    if (!record) return heard;
++    unsigned audible = 0;
++    for (unsigned i = 0; i < n; ++i) {
++        converted[i][0] = pcm(left[i], 4194304.0f); converted[i][1] = pcm(right[i], 4194304.0f);
++        converted[i][2] = pcm(left[i], 8388608.0f); converted[i][3] = pcm(right[i], 8388608.0f);
++        audible |= converted[i][0] != 0 || converted[i][1] != 0;
++    }
++    write_exact(trace, &n, sizeof n);
++    write_exact(trace, left, n * sizeof *left); write_exact(trace, right, n * sizeof *right);
++    write_exact(trace, converted, n * sizeof *converted);
++    clocks();
++    return audible;
++}
++static void render_frames(unsigned frames)
++{
++    while (frames) {
++        unsigned n = frames < BLOCK ? frames : BLOCK;
++        sample(n, 0, 0); frames -= n;
++    }
++}
++
++int main(int argc, char **argv)
++{
++    if (argc != 5) return 2;
++    int candidate = atoi(argv[4]);
++    static uint8_t factory[131072];
++    FILE *pack = fopen(argv[1], "rb");
++    trace = fopen(argv[2], "wb"); seeds = fopen(argv[3], candidate ? "rb" : "wb");
++    if (!pack || !trace || !seeds) return 2;
++    if (!s1_part_set_pack(factory, fread(factory, 1, sizeof factory, pack))) return 2;
++    fclose(pack);
++    s1_part_init(&part.owner); s1_part_bind_delay_spare(&part.owner, part.spare); s1_part_bind(&part.owner, part.arena);
++    const unsigned programs[] = {S1_PART_INIT, 0, 517};
++    const unsigned sizes[] = {1, 2, 3, 7, 127, 256, 511, 512};
++    unsigned misses = 0, total_advanced = 0, woke = 0;
++    for (unsigned p = 0; p < 3; ++p) for (dry = 0; dry < 2; ++dry) {
++        program = programs[p];
++        if (!s1_part_program(&part.owner, program)) return 2;
++        if (!candidate) {
++            if (dry) {
++                const unsigned ids[] = {DLON, DLMIX, RVON, RVMIX, PHMIX, PANA, WIDEN};
++                for (unsigned i = 0; i < sizeof ids / sizeof *ids; ++i) s1c_front_set(&part.owner.e, ids[i], 0.0f);
++            }
++            render_frames(44100); s1c_start(&part.owner.e, 60, 100);
++            render_frames(22050); s1c_stop(&part.owner.e, 60); render_frames(1323000);
++            /* Unused words must neither block idle nor be normalized. */
++            for (unsigned c = 0; c < 2; ++c) for (unsigned q = 0; q < 4; ++q)
++                part.owner.e.ph.rec[c][q][0] = 100.0f + (float)(c * 4u + q);
++        }
++        seed(candidate);
++        if (part.owner.e.nheld || part.owner.e.nlast) fail("settled note ownership remains");
++        for (unsigned i = 0; i < S1C_VOICES; ++i) if (part.owner.e.v[i].stage) fail("settled voice remains");
++        unsigned before = advances();
++        for (unsigned i = 0; i < 48; ++i) sample(sizes[i % 8], 1, 1);
++        unsigned advanced = advances() - before;
++        total_advanced += advanced;
++        if (candidate && !advanced) { ++misses; fprintf(stderr, "post-tail idle missed program %u dry %u\n", program, dry); }
++        s1c_start(&part.owner.e, 67, 111); before = advances();
++        unsigned heard = 0;
++        for (unsigned i = 0; i < 128; ++i) heard |= sample(sizes[i % 8], 1, 0);
++        if (!heard) fail("following note is inaudible");
++        ++woke;
++        if (advances() != before) fail("held note advanced silently");
++        s1c_stop(&part.owner.e, 67);
++        for (unsigned i = 0; i < 128; ++i) sample(sizes[i % 8], 1, 0);
++    }
++    fprintf(stderr, "post-tail idle/wake: 6 cases, %u idle misses, %u audible wakes, %u advanced frames\n", misses, woke, total_advanced);
++    if (fclose(trace) || fclose(seeds)) return 2;
++    return misses ? 5 : 0;
++}
+diff --git a/tests/host/s1c_idle_tail_test.sh b/tests/host/s1c_idle_tail_test.sh
+new file mode 100644
+index 0000000..3acdfcd
+--- /dev/null
++++ b/tests/host/s1c_idle_tail_test.sh
+@@ -0,0 +1,26 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-3.0-only
++set -eu
++cd "$(dirname "$0")/../.."
++out=${S1_TAIL_OUT:-$(mktemp -d "${TMPDIR:-/tmp}/s1c-idle-tail.XXXXXX")}
++mkdir -p "$out"
++if [ -z "${S1_TAIL_OUT:-}" ]; then trap 'rm -rf "$out"' EXIT HUP INT TERM; fi
++if [ -z "${S1_PACK:-}" ]; then
++    S1_PACK="$out/factory.pack"
++    python3 tools/pack_synthone_factory.py "$S1_PACK"
++fi
++tail_source=${S1_TAIL_SOURCE:-dsp/s1c/s1c.c}
++build() {
++    ${CC:-cc} -std=c11 -O2 -fno-fast-math -ffp-contract=off -ffunction-sections -fdata-sections \
++        ${S1_TAIL_DEFS:-} -DX0X_S1C=1 -DDNBOX_S1_SKIP_FIXED=1 -DDNBOX_S1_SILENT_ADVANCE="$1" \
++        "-DS1_TAIL_SOURCE=\"$tail_source\"" -Ifirmware/src -include firmware/src/dsp/s1c/s1c_config.h \
++        tests/host/s1c_idle_tail_test.c firmware/src/app/s1c_part.c firmware/src/dsp/s1pack/s1pack.c \
++        firmware/src/dsp/s1c/s1c_front.c firmware/src/dsp/s1c/s1u.c \
++        -Wl,--gc-sections -lm -o "$out/$2"
++}
++build 0 reference
++build 1 candidate
++"$out/reference" "$S1_PACK" "$out/reference.bin" "$out/seeds.bin" 0
++"$out/candidate" "$S1_PACK" "$out/candidate.bin" "$out/seeds.bin" 1
++cmp "$out/reference.bin" "$out/candidate.bin"
++sha256sum "$out/candidate.bin"
+diff --git a/tests/host/s1c_silent_advance_test.c b/tests/host/s1c_silent_advance_test.c
+index 7322f9a..24e9145 100644
+--- a/tests/host/s1c_silent_advance_test.c
++++ b/tests/host/s1c_silent_advance_test.c
+@@ -37,6 +37,94 @@ static void sample(FILE *out, test_part *p, unsigned n)
+         !fwrite(p->owner.wbuf, sizeof p->owner.wbuf, 1, out) || !fwrite(p->spare, sizeof p->spare, 1, out)) exit(2);
+ }
+ 
++#if S1C_SILENT_ADVANCE
++/* Exercise the actual guard separately from the exact cold-path snapshots.
++ * No normal float, live buffer, or active note may be discarded. */
++static void subnormal_guards(test_part *p)
++{
++    float left[BLOCK], right[BLOCK];
++    s1c *s = &p->owner.e;
++    if (!s1_part_program(&p->owner, S1_PART_INIT)) exit(2);
++    s1_part_render(&p->owner, left, right, BLOCK);
++    float *fields[80];
++    unsigned count = 0;
++#define FIELD(x) fields[count++] = &(x)
++    FIELD(s->crush.v);
++    for (unsigned c = 0; c < 2; ++c) {
++        for (unsigned i = 0; i < 5; ++i) FIELD(s->dlp[c][i]);
++        for (unsigned i = 0; i < 2; ++i) FIELD(s->hp_y[c][i]);
++        for (unsigned i = 0; i < 3; ++i)
++            for (unsigned j = 0; j < 3; ++j) FIELD(s->cmp[i][c][j]);
++        FIELD(s->ra[c]); FIELD(s->r0[c]); FIELD(s->r1[c]);
++        FIELD(s->da[c]); FIELD(s->d0[c]); FIELD(s->d1[c]);
++        for (unsigned q = 0; q < 4; ++q)
++            for (unsigned j = 1; j < 3; ++j) FIELD(s->ph.rec[c][q][j]);
++        FIELD(s->ph.out[c]);
++    }
++    for (unsigned i = 0; i < 4; ++i) {
++        FIELD(s->rv.lp[i]);
++        if (i != 2 && (i != 1 || !s->dmono)) FIELD(s->dl[i].prev);
++    }
++#undef FIELD
++    const s1c blank = *s;
++    const float c2 = s->port_c2, c1 = 1.0f - c2;
++    static const uint32_t tiny[] = {1, 0x80000001u, 0x007fffffu, 0x807fffffu};
++    for (unsigned i = 0; i < count; ++i) for (unsigned j = 0; j < 4; ++j) {
++        *s = blank;
++        memcpy(fields[i], &tiny[j], sizeof(float));
++        unsigned before = dnbox_s1_silent_frames;
++        s1_part_render(&p->owner, left, right, BLOCK);
++        if (dnbox_s1_silent_frames != before + BLOCK || *fields[i] != 0.0f) {
++            fprintf(stderr, "subnormal idle miss: field %u bits %08x\n", i, tiny[j]);
++            exit(5);
++        }
++        for (unsigned f = 0; f < BLOCK; ++f)
++            if (left[f] != 0.0f || right[f] != 0.0f) exit(6);
++    }
++    static const uint32_t live[] = {
++        0x00800000u, 0x80800000u, 0x3f800000u, 0xbf800000u,
++        0x7f800000u, 0xff800000u, 0x7fc00001u
++    };
++    for (unsigned i = 0; i < count; ++i) for (unsigned j = 0; j < 7; ++j) {
++        *s = blank;
++        /* A tiny earlier field must remain intact if a later field rejects. */
++        s->crush.v = (s1c_fb){.u = 1}.f;
++        memcpy(fields[i], &live[j], sizeof(float));
++        s1c before = *s;
++        if (silent_eligible(s, c1, c2, BLOCK) || memcmp(s, &before, sizeof before)) {
++            fprintf(stderr, "live state admitted or changed: field %u bits %08x\n", i, live[j]);
++            exit(7);
++        }
++    }
++    for (unsigned trial = 0; trial < 9; ++trial) {
++        *s = blank;
++        s->hp_y[0][0] = (s1c_fb){.u = 1}.f;
++        if (trial == 0) s->dl[0].buf[0] = h16_put(1.0f);
++        if (trial == 1) { s->rv.m[0] = 75; s->rv.e[0] = 0; }
++        if (trial == 2) s->wid.buf[0] = h16_put(1.0f);
++        if (trial == 3) s->rv.st[0] = 1;
++        if (trial == 4) s->nheld = 1;
++        if (trial == 5) s->nlast = 1;
++        if (trial == 6) s->v[0].stage = 1;
++        if (trial == 7) s->dly_dirty = 1;
++        if (trial == 8) s->ph.out[0] = -0.0f;
++        s1c before = *s;
++        if (silent_eligible(s, c1, c2, BLOCK) || memcmp(s, &before, sizeof before)) exit(8);
++        s->dl[0].buf[0] = 0;
++        s->rv.m[0] = 0; s->rv.e[0] = -128;
++        s->wid.buf[0] = 0; s->rv.st[0] = 0;
++    }
++    /* Phaser recurrence slot zero is not read by its DSP helper. */
++    *s = blank;
++    s->hp_y[0][0] = (s1c_fb){.u = 1}.f;
++    s->ph.rec[0][0][0] = 0.125f;
++    s1_part_render(&p->owner, left, right, BLOCK);
++    if (s->ph.rec[0][0][0] != 0.125f) exit(9);
++    fprintf(stderr, "subnormal guard: %u fields, %u tiny admissions, %u normal/nonfinite rejections, 9 live gates\n",
++            count, 4 * count, 7 * count);
++}
++#endif
++
+ int main(int argc, char **argv)
+ {
+     if (argc != 4) return 2;
+@@ -60,20 +148,38 @@ int main(int argc, char **argv)
+             sample(out, &p, blocks[i % (sizeof blocks / sizeof *blocks)]);
+         }
+     }
+-    for (unsigned trial = 0; trial < 5; ++trial) {
++    for (unsigned trial = 0; trial < 8; ++trial) {
+         if (!s1_part_program(&p.owner, 517)) return 2;
+         sample(out, &p, 256);
+         if (trial == 0) ((uint16_t *)p.owner.e.dl[0].buf)[0] = h16_put(1.0f);
+-        if (trial == 1) p.owner.e.rv.m[0] = 75;
++        if (trial == 1) {
++            p.owner.e.rv.m[0] = 75;
++            p.owner.e.rv.e[0] = 0; /* A live block, not masked stale mantissas. */
++        }
+         if (trial == 2) p.owner.wbuf[0] = h16_put(1.0f);
+         if (trial == 3) p.owner.e.cmp[1][0][1] = -2.0f;
+         if (trial == 4) p.owner.e.crush.v = 0.5f;
++        if (trial == 5) p.owner.e.ph.rec[0][1][1] = 0.25f;
++        if (trial == 6) p.owner.e.hp_y[0][0] = 0.125f;
++        if (trial == 7) p.owner.e.dlp[1][2] = 0.0625f;
+         unsigned hits = &dnbox_s1_silent_frames ? dnbox_s1_silent_frames : 0;
+         sample(out, &p, 512);
+         if (&dnbox_s1_silent_frames && dnbox_s1_silent_frames != hits) return 3;
+     }
++    /* Reverb writes silence by marking an exponent, retaining old mantissas.
++     * Those masked bytes cannot become sound and must not pin the full DSP on. */
++    if (!s1_part_program(&p.owner, 517)) return 2;
++    sample(out, &p, 256);
++    memset(p.owner.e.rv.m, 75, p.owner.e.rv.off[4]);
++    memset(p.owner.e.rv.e, 0x80, p.owner.e.rv.off[4] / 16u);
++    unsigned masked_hits = &dnbox_s1_silent_frames ? dnbox_s1_silent_frames : 0;
++    sample(out, &p, 512);
++    if (&dnbox_s1_silent_frames && dnbox_s1_silent_frames != masked_hits + 512) return 4;
+     unsigned advanced = &dnbox_s1_silent_frames ? dnbox_s1_silent_frames : 0;
+     fprintf(stderr, "exact silent advance frames: %u\n", advanced);
++#if S1C_SILENT_ADVANCE
++    subnormal_guards(&p);
++#endif
+     if (fclose(out)) return 2;
+     return advanced < strtoul(argv[3], NULL, 10);
+ }
+diff --git a/tests/run_tests.sh b/tests/run_tests.sh
+index f23aaa7..a5dc5f3 100755
+--- a/tests/run_tests.sh
++++ b/tests/run_tests.sh
+@@ -109,7 +109,7 @@ test_class() {
+     breaks-page|projects-page|ble-acl-start-flags|ble-hci-completed|ble-acl-zero-credit|ble-zero-conn|ble-link-epoch-reset|smc-reconnect-epoch|smc-boot-saved-roles|smc-ble-payload|ble-central-first-notification|ble-dual-peer|ble-one-peer-command|ble-one-peer-contract|ble-command-credit|ble-controller-heap|ble-ctl-fail-return|ble-disconnect-status|ble-sysex-bounds|ble|ble-package|smk-package|smk-ota-entry*|smk-update-loader|smk-build-package*|\
+     smk-clip-ble-clear|smk-clip-ble-notify|installer-ctl|ctl-read-framing|installer-backup-snapshot) TEST_CLASS=S ;;
+     composed-features|composed-panic-cutover|panic-clear|panic-order|panic-mutants|live-key-epoch|midi-epoch-step|composed-ui-identity|synthone-slot|juno-slot-integration|held-chord-integration|poly-chord-integration|project-rates-companion|composed-smc-panic) TEST_CLASS=G ;;
+-    s1c-slot|s1c-programs|s1c-delay-wrap|s1c-fx-controls|synth-arp-hooks) TEST_CLASS=G ;;
++    s1c-slot|s1c-programs|s1c-delay-wrap|s1c-fx-controls|s1c-silent-advance|s1c-idle-matrix|s1c-idle-engine|s1c-idle-tail|synth-arp-hooks) TEST_CLASS=G ;;
+     ui-synthone-patch|ui-synthone-frames) TEST_CLASS=G ;;   # SMK host fixtures regenerate build/gen
+     rec-live-smk) TEST_CLASS=S ;;   # these read build/gen from host-build (phase 1)
+     save-note-quiet|original-release-integration|original-release-ui|freeplay-rate-pads|freeplay-live-keys|rec-37-physical-keys|synth-bus-mute|storage-warning|freeplay-latency|pads-in-settings|boot-screen|ui-theme) TEST_CLASS=G ;;
+@@ -352,6 +352,10 @@ run s1c-slot env X0X_S1C=1 X0X_HOST_DEFS="-DX0X_S1C=1 -DX0X_SYNTHONE_PATCH=1" SM
+ run s1c-programs sh tests/host/s1c_programs_test.sh "$OUT/s1c-programs"
+ run s1c-delay-wrap sh tests/host/s1c_delay_wrap_test.sh
+ run s1c-delay-live sh tests/host/s1c_delay_live_test.sh
++run s1c-silent-advance sh tests/host/s1c_silent_advance_test.sh
++run s1c-idle-matrix sh tests/host/s1c_idle_matrix_test.sh
++run s1c-idle-tail sh tests/host/s1c_idle_tail_test.sh
++run s1c-idle-engine sh tests/host/s1c_idle_engine_test.sh "$OUT/s1c-idle-engine"
+ run s1c-fx-controls sh tests/host/s1c_fx_controls_test.sh "$OUT/s1c-fx-controls"
+ run synth-arp-hooks sh tests/host/synth_arp_hooks_test.sh "$OUT/synth-arp-hooks"
+ run synthone-envelope-dnbx python3 -B tests/host/test_synthone_dnbx_envelope.py

@@ -1,0 +1,54 @@
+{
+  "scope": "Strict 360 MHz native emulator, Elite factory0, identical 33-second USB MIDI schedule. Compares final cleanup against the preserved cold-only checkpoint, not the original pre-change source.",
+  "checkpoint_result": "../cases/candidate-elite-factory0-after-note/result.json",
+  "final_result": "cases/elite-factory0-after-note/result.json",
+  "checkpoint_s1c_sha256": "b06734013033430a510a6a39a35a669fc95d24da94c67d46bd5e7fd39cdc3b5e",
+  "final_source_commit": "0b906ca25fa07c0e96c54f43e82fc23945719f52",
+  "final_s1c_sha256": "47829f6291290fe999226ee2c0b969bd8259f2a9f5b11544b8f308ddfb6086f6",
+  "input_events": "2000:913c64;3000:813c00",
+  "input_transport": "USB MIDI",
+  "duration_ms": 33000,
+  "scored_window_ms": [
+    30000,
+    32960
+  ],
+  "checkpoint_mean_us": 5065.427450980392,
+  "final_mean_us": 1378.3647058823528,
+  "reduction_percent": 72.78877806026861,
+  "checkpoint_callback_percent": 43.63362435162711,
+  "final_callback_percent": 11.873242362669934,
+  "checkpoint_samples": 255,
+  "final_samples": 255,
+  "checkpoint_s1_silent_frames": 57600,
+  "final_s1_silent_frames": 518524,
+  "additional_silent_frames": 460924,
+  "project_user_bytes_match": true,
+  "selected_state_effect_settings_match": true,
+  "full_pcm_bit_identical": true,
+  "full_pcm_bytes": 5701632,
+  "full_pcm_sha256": "cd3d85db3ec40e6a29657cc02a63a59f225b4d6ce813fe3fb256158672012ae8",
+  "last_second_pcm_zero_both": true,
+  "checkpoint_dma_refills": 2782,
+  "final_dma_refills": 2782,
+  "failed_refills_both": 0,
+  "final_guard_history_nonzero_numeric_words": 0,
+  "final_guard_history_negative_zero_words": 4,
+  "first_sustained_callback_below_2000us": {
+    "elapsed_seconds": 22.562672184375,
+    "seconds_after_note_release": 19.562672184375,
+    "half": 1885,
+    "last_us": 1306,
+    "interpretation": "Observed callback timing threshold, not an instrumented exact first admission sample. Earlier normal detector values retain the ordinary renderer."
+  },
+  "independent_runtime_state_review": {
+    "report": "../../native-state-review/comparison.json",
+    "full_runtime_part_bytes": 5344,
+    "changed_float_words": 26,
+    "changes": "All reviewed values are strict subnormals; final values are positive or negative zero. Every other runtime byte matches.",
+    "raw_identical_buffer_bytes": {
+      "widen": 470,
+      "effect_arena": 4252,
+      "spare_delay": 2152
+    }
+  }
+}

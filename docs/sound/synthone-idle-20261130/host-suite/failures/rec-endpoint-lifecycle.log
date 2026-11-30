@@ -1,0 +1,10 @@
+FAIL line 368: context cancel releases the cancelled voice
+FAIL line 384: new press ends on its own off
+FAIL line 402: same-pitch count releases on the new press's own off
+FAIL line 409: cancel retires the original external gate
+FAIL line 415: lost old Note Off cannot strand fresh press
+FAIL line 419: late orphan off cannot resurrect gate
+FAIL line 432: fresh off releases without waiting for timeout
+FAIL line 434: expired grace cannot create a ghost hold
+  timestamped MIDI recording: duration, gate replay, slide, retrigger, route isolation, note zero, wrap, swing, selection, stop and cancelled-gate ownership checked
+rec_endpoint_lifecycle: 582388 checks 8 failures

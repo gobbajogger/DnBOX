@@ -1,0 +1,365 @@
+[
+  {
+    "receipt": "quick-results.json",
+    "data": [
+      {
+        "name": "project-rates-companion-web",
+        "command": [
+          "node",
+          "web/test_projects.mjs"
+        ],
+        "cwd": "<baseline>",
+        "baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+        "returncode": 1,
+        "seconds": 3.094,
+        "log": "<validation>/baseline-reruns/project-rates-companion-web.log",
+        "environment_difference": {
+          "PROJECT_RATE_FIXTURES": "unset"
+        }
+      },
+      {
+        "name": "original-build",
+        "command": [
+          "python3",
+          "tests/host/test_original_build_composition.py",
+          "OriginalBuildCompositionTests.test_compact_chicago_preserves_hot_unrolling_and_other_boards",
+          "OriginalBuildCompositionTests.test_reference_arithmetic_flags_and_existing_board_flags"
+        ],
+        "cwd": "<baseline>",
+        "baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+        "returncode": 1,
+        "seconds": 0.49,
+        "log": "<validation>/baseline-reruns/original-build.log",
+        "environment_difference": {
+          "PROJECT_RATE_FIXTURES": "unset"
+        }
+      },
+      {
+        "name": "state-trace-diagnostic",
+        "command": [
+          "python3",
+          "tests/host/test_state_trace_diagnostic.py",
+          "InputTraceTests.test_window_default_and_decoder"
+        ],
+        "cwd": "<baseline>",
+        "baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+        "returncode": 1,
+        "seconds": 0.172,
+        "log": "<validation>/baseline-reruns/state-trace-diagnostic.log",
+        "environment_difference": {
+          "PROJECT_RATE_FIXTURES": "unset"
+        }
+      },
+      {
+        "name": "ble-device-setting-flow",
+        "command": [
+          "python3",
+          "tests/host/ble_device_setting_flow_test.py"
+        ],
+        "cwd": "<baseline>",
+        "baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+        "returncode": 1,
+        "seconds": 0.169,
+        "log": "<validation>/baseline-reruns/ble-device-setting-flow.log",
+        "environment_difference": {
+          "PROJECT_RATE_FIXTURES": "unset"
+        }
+      }
+    ]
+  },
+  {
+    "receipt": "ui-reset/result.json",
+    "data": {
+      "baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+      "command": [
+        "sh",
+        "tests/run_tests.sh",
+        "original-release-integration",
+        "storage-warning",
+        "project-runtime",
+        "part-order",
+        "ui-selected-adsr-readout",
+        "ui-envelope-graph"
+      ],
+      "cwd": "<baseline>",
+      "environment_overrides": {},
+      "start_utc": "2026-11-30T10:30:57.502222+00:00",
+      "returncode": 1,
+      "end_utc": "2026-11-30T10:32:00.278412+00:00",
+      "results": [
+        {
+          "name": "original-release-integration",
+          "result": "FAIL"
+        },
+        {
+          "name": "storage-warning",
+          "result": "FAIL"
+        },
+        {
+          "name": "project-runtime",
+          "result": "FAIL"
+        },
+        {
+          "name": "part-order",
+          "result": "FAIL"
+        },
+        {
+          "name": "ui-selected-adsr-readout",
+          "result": "FAIL"
+        },
+        {
+          "name": "ui-envelope-graph",
+          "result": "FAIL"
+        }
+      ]
+    }
+  },
+  {
+    "receipt": "additional/result.json",
+    "data": {
+      "baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+      "command": [
+        "sh",
+        "tests/run_tests.sh",
+        "adaptive-break-controls",
+        "break-held-edit-journey",
+        "engine-brk-mute",
+        "validation-inputs",
+        "smk-apc40",
+        "smk-clip-idle",
+        "ui-source-extraction",
+        "smk-pad-inputs",
+        "project-adoption-identities",
+        "rec-endpoint-lifecycle",
+        "rec-endpoint-storage"
+      ],
+      "cwd": "<baseline>",
+      "environment_overrides": {},
+      "start_utc": "2026-11-30T10:34:49.007640+00:00",
+      "returncode": 1,
+      "end_utc": "2026-11-30T10:35:39.924618+00:00",
+      "results": [
+        {
+          "name": "adaptive-break-controls",
+          "result": "FAIL"
+        },
+        {
+          "name": "break-held-edit-journey",
+          "result": "FAIL"
+        },
+        {
+          "name": "engine-brk-mute",
+          "result": "FAIL"
+        },
+        {
+          "name": "validation-inputs",
+          "result": "FAIL"
+        },
+        {
+          "name": "smk-apc40",
+          "result": "FAIL"
+        },
+        {
+          "name": "smk-clip-idle",
+          "result": "FAIL"
+        },
+        {
+          "name": "ui-source-extraction",
+          "result": "FAIL"
+        },
+        {
+          "name": "smk-pad-inputs",
+          "result": "FAIL"
+        },
+        {
+          "name": "project-adoption-identities",
+          "result": "FAIL"
+        },
+        {
+          "name": "rec-endpoint-lifecycle",
+          "result": "FAIL"
+        },
+        {
+          "name": "rec-endpoint-storage",
+          "result": "FAIL"
+        }
+      ]
+    }
+  },
+  {
+    "receipt": "later-ui/result.json",
+    "data": {
+      "baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+      "command": [
+        "sh",
+        "tests/run_tests.sh",
+        "home-overview",
+        "chicago-readout",
+        "ui-synthone-frames"
+      ],
+      "cwd": "<baseline>",
+      "environment_overrides": {},
+      "start_utc": "2026-11-30T10:38:03.946198+00:00",
+      "returncode": 1,
+      "end_utc": "2026-11-30T10:38:43.653021+00:00",
+      "results": [
+        {
+          "name": "home-overview",
+          "result": "FAIL"
+        },
+        {
+          "name": "chicago-readout",
+          "result": "FAIL"
+        },
+        {
+          "name": "ui-synthone-frames",
+          "result": "FAIL"
+        }
+      ]
+    }
+  },
+  {
+    "receipt": "late-serial/result.json",
+    "data": {
+      "baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+      "command": [
+        "sh",
+        "tests/run_tests.sh",
+        "installer-restore-status",
+        "rec-live-smk",
+        "render-timing"
+      ],
+      "cwd": "<baseline>",
+      "environment_overrides": {},
+      "start_utc": "2026-11-30T10:45:39.142536+00:00",
+      "returncode": 1,
+      "end_utc": "2026-11-30T10:46:29.633025+00:00",
+      "results": [
+        {
+          "name": "installer-restore-status",
+          "result": "FAIL"
+        },
+        {
+          "name": "rec-live-smk",
+          "result": "FAIL"
+        },
+        {
+          "name": "render-timing",
+          "result": "FAIL"
+        }
+      ]
+    }
+  },
+  {
+    "receipt": "reverb-bank-mapping-result.json",
+    "data": {
+      "baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+      "command": [
+        "sh",
+        "tests/host/reverb_bank_mapping_test.sh"
+      ],
+      "cwd": "<baseline>",
+      "returncode": 1,
+      "environment_overrides": {},
+      "seconds": 5.202,
+      "log": "<validation>/baseline-reruns/reverb-bank-mapping.log"
+    }
+  },
+  {
+    "receipt": "smc-caption-geometry-assertion-result.json",
+    "data": {
+      "baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+      "scope": "Exact failing source-template assertion only; no positive fixture rebuild",
+      "command": [
+        "<python-runtime>/bin/python3",
+        "-c",
+        "from pathlib import Path\nimport ast\nroot=Path('.')\ntree=ast.parse((root/'tests/host/smc_caption_geometry_test.py').read_text())\nmutants=next(ast.literal_eval(n.value) for n in ast.walk(tree) if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='mutants' for t in n.targets))\nsource=(root/'firmware/src/app/smc_mixer.c').read_text()\nfor name,(before,after) in mutants.items():\n print(name, 'literal occurrences:', source.count(before), flush=True)\n assert source.count(before)==1,'nonunique mutation '+name\n"
+      ],
+      "cwd": "<baseline>",
+      "returncode": 1,
+      "log": "<validation>/baseline-reruns/smc-caption-geometry-assertion.log"
+    }
+  },
+  {
+    "receipt": "smc-boot-saved-roles-result.json",
+    "data": {
+      "baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+      "command": [
+        "python3",
+        "tests/host/test_smc_boot_saved_roles.py"
+      ],
+      "cwd": "<baseline>",
+      "returncode": 1,
+      "environment_overrides": {},
+      "seconds": 0.035,
+      "log": "<validation>/baseline-reruns/smc-boot-saved-roles.log"
+    }
+  },
+  {
+    "receipt": "captured-sanitizers/results.json",
+    "data": [
+      {
+        "name": "ble-capture-replay",
+        "mode": "default-revealed-stderr",
+        "baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+        "command": [
+          "<python-runtime>/bin/python3",
+          "<validation>/baseline-reruns/captured-sanitizers/reveal_captured_stderr.py",
+          "<baseline>/tests/host/ble_capture_replay_test.py"
+        ],
+        "cwd": "<baseline>",
+        "environment_overrides": {},
+        "returncode": 1,
+        "seconds": 3.184,
+        "log": "<validation>/baseline-reruns/captured-sanitizers/ble-capture-replay-default-revealed-stderr.log"
+      },
+      {
+        "name": "ble-capture-replay",
+        "mode": "asan-ubsan-no-lsan",
+        "baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+        "command": [
+          "<python-runtime>/bin/python3",
+          "tests/host/ble_capture_replay_test.py"
+        ],
+        "cwd": "<baseline>",
+        "environment_overrides": {
+          "ASAN_OPTIONS": "detect_leaks=0"
+        },
+        "returncode": 0,
+        "seconds": 2.488,
+        "log": "<validation>/baseline-reruns/captured-sanitizers/ble-capture-replay-asan-ubsan-no-lsan.log"
+      },
+      {
+        "name": "synthone-pack",
+        "mode": "default-revealed-stderr",
+        "baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+        "command": [
+          "<python-runtime>/bin/python3",
+          "<validation>/baseline-reruns/captured-sanitizers/reveal_captured_stderr.py",
+          "<baseline>/tests/host/test_s1pack.py"
+        ],
+        "cwd": "<baseline>",
+        "environment_overrides": {},
+        "returncode": 1,
+        "seconds": 6.338,
+        "log": "<validation>/baseline-reruns/captured-sanitizers/synthone-pack-default-revealed-stderr.log"
+      },
+      {
+        "name": "synthone-pack",
+        "mode": "asan-ubsan-no-lsan",
+        "baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+        "command": [
+          "<python-runtime>/bin/python3",
+          "tests/host/test_s1pack.py"
+        ],
+        "cwd": "<baseline>",
+        "environment_overrides": {
+          "ASAN_OPTIONS": "detect_leaks=0"
+        },
+        "returncode": 0,
+        "seconds": 6.263,
+        "log": "<validation>/baseline-reruns/captured-sanitizers/synthone-pack-asan-ubsan-no-lsan.log"
+      }
+    ]
+  }
+]

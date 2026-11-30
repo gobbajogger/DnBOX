@@ -1,0 +1,200 @@
+{
+  "elf": "firmware.elf",
+  "elf_sha256": "938d1e261fc7b7ce307489a6da5f93f5c7a0da20c965fe264a31317a5ef85363",
+  "copied_load_range": [
+    "0x2000180",
+    "0x2021140"
+  ],
+  "copied_exec_range": [
+    "0x1c08000",
+    "0x1c28fc0"
+  ],
+  "relocation_delta": -4161920,
+  "functions": {
+    "silent_eligible": {
+      "address": "0x201df5e",
+      "size": 578,
+      "instructions": 175,
+      "direct_transfers": 63
+    },
+    "silent_advance": {
+      "address": "0x201dae0",
+      "size": 1150,
+      "instructions": 367,
+      "direct_transfers": 38
+    },
+    "silent_history": {
+      "address": "0x20669fc",
+      "size": 146,
+      "instructions": 47,
+      "direct_transfers": 7
+    }
+  },
+  "relative_calls": [
+    {
+      "function": "silent_eligible",
+      "pc": "0x201e0ea",
+      "target": "0x20669fc",
+      "symbols": [
+        "silent_history"
+      ]
+    },
+    {
+      "function": "silent_eligible",
+      "pc": "0x201e13a",
+      "target": "0x2020b38",
+      "symbols": [
+        "zero_bytes"
+      ]
+    },
+    {
+      "function": "silent_eligible",
+      "pc": "0x201e166",
+      "target": "0x2020b38",
+      "symbols": [
+        "zero_bytes"
+      ]
+    },
+    {
+      "function": "silent_eligible",
+      "pc": "0x201e17e",
+      "target": "0x2020b38",
+      "symbols": [
+        "zero_bytes"
+      ]
+    },
+    {
+      "function": "silent_eligible",
+      "pc": "0x201e18c",
+      "target": "0x2020b38",
+      "symbols": [
+        "zero_bytes"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201daee",
+      "target": "0x20669fc",
+      "symbols": [
+        "silent_history"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201dba6",
+      "target": "0x2020e64",
+      "symbols": [
+        "fm_powf"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201dc1e",
+      "target": "0x20026e2",
+      "symbols": [
+        "fm_log2f"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201dc2c",
+      "target": "0x2020bcc",
+      "symbols": [
+        "lfo01"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201dc3e",
+      "target": "0x20028d4",
+      "symbols": [
+        "fm_exp2f"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201dc88",
+      "target": "0x20026e2",
+      "symbols": [
+        "fm_log2f"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201dd0c",
+      "target": "0x20013e2",
+      "symbols": [
+        "s1u_ladder_a"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201dd2c",
+      "target": "0x2005afa",
+      "symbols": [
+        "fm_tanf"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201ddd2",
+      "target": "0x201fb8e",
+      "symbols": [
+        "s1u_phaser_run"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201dedc",
+      "target": "0x202038a",
+      "symbols": [
+        "memset"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201df44",
+      "target": "0x202038a",
+      "symbols": [
+        "memset"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201df4c",
+      "target": "0x202038a",
+      "symbols": [
+        "memset"
+      ]
+    }
+  ],
+  "absolute_history_calls": [],
+  "other_register_calls": [
+    {
+      "function": "silent_advance",
+      "pc": "0x201dbea",
+      "instruction": "call r5"
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201dc0a",
+      "instruction": "call r5"
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201dc6a",
+      "instruction": "call r3"
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201dd7e",
+      "instruction": "call r2"
+    }
+  ],
+  "errors": [
+    "silent_eligible relative call at 0x0201e0ea leaves copied code for 0x020669fc; relocated target 0x01c6e87c, return 0x01c25f6e",
+    "silent_advance relative call at 0x0201daee leaves copied code for 0x020669fc; relocated target 0x01c6e87c, return 0x01c25972"
+  ],
+  "scope": "All direct calls/gotos in three idle functions; explicit absolute history entries. Other register calls are reported, not resolved.",
+  "result": "FAIL"
+}

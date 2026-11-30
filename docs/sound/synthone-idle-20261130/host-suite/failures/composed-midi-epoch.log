@@ -1,0 +1,50 @@
+[
+  {
+    "target": "native-raw",
+    "mode": "strict",
+    "compile_exit": 0,
+    "run_exit": 0
+  },
+  {
+    "target": "native-raw",
+    "mode": "asan-ubsan",
+    "compile_exit": 0,
+    "run_exit": 1
+  },
+  {
+    "target": "native-scheduled",
+    "mode": "strict",
+    "compile_exit": 0,
+    "run_exit": 0
+  },
+  {
+    "target": "native-scheduled",
+    "mode": "asan-ubsan",
+    "compile_exit": 0,
+    "run_exit": 1
+  },
+  {
+    "target": "host",
+    "mode": "strict",
+    "compile_exit": 0,
+    "run_exit": 0
+  },
+  {
+    "target": "host",
+    "mode": "asan-ubsan",
+    "compile_exit": 0,
+    "run_exit": 1
+  },
+  {
+    "target": "loader",
+    "mode": "strict",
+    "compile_exit": 0,
+    "run_exit": 0
+  },
+  {
+    "target": "loader",
+    "mode": "asan-ubsan",
+    "compile_exit": 0,
+    "run_exit": 1
+  }
+]

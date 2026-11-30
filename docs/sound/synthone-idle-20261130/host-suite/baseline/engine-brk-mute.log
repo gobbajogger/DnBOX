@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "<baseline>/tests/host/engine_brk_mute_test.py", line 114, in <module>
+    main()
+  File "<baseline>/tests/host/engine_brk_mute_test.py", line 86, in main
+    generated = declarations + "\n" + "\n".join(
+                                      ^^^^^^^^^^
+  File "<baseline>/tests/host/engine_brk_mute_test.py", line 87, in <genexpr>
+    function(source, masked, signature) for signature in signatures
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<baseline>/tests/host/engine_brk_mute_test.py", line 22, in function
+    start = source.index(signature)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: substring not found

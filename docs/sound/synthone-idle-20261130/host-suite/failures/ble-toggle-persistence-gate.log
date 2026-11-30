@@ -1,0 +1,9 @@
+==13273==LeakSanitizer has encountered a fatal error.
+==13273==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+==13273==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+Traceback (most recent call last):
+  File "<candidate>/tests/host/ble_toggle_persistence_gate_test.py", line 66, in <module>
+    subprocess.run([str(exe)],check=True)
+  File "<python-runtime>/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['<candidate>/build/host/iso/ble-toggle-persistence-gate/tmp/ble-save-1i72cqqn/test']' returned non-zero exit status 1.

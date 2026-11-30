@@ -1,0 +1,24 @@
+{
+  "scope": "Exploratory shared initial 8-second interval, with USB note-on at 2000 ms and note-off at 3000 ms. Whole captures have different durations.",
+  "baseline_result": "cases/baseline-elite-factory0-after-note-8s/result.json",
+  "reviewed_result": "cases/candidate-elite-factory0-after-note/result.json",
+  "first_nonzero_stereo_frame_both": 58944,
+  "last_nonzero_stereo_frame_both": 187716,
+  "compared_interleaved_samples": 257546,
+  "differing_interleaved_samples": 52890,
+  "max_absolute_difference_s16": 328,
+  "native_audible_pcm_bit_identical": false,
+  "cause": "Unresolved. Same wall-clock MIDI schedule does not control every native runtime scheduling boundary; event/frame alignment alone does not prove identical DSP entry state.",
+  "baseline_at_8_seconds": {
+    "final_second_pcm_all_zero": true,
+    "normal_compressor_detector_words": 6,
+    "largest_normal_compressor_detector": 1.5052481483479596e-10,
+    "compressor_release_seconds": [
+      0.15000000596046448,
+      0.22499999403953552,
+      0.15000000596046448
+    ],
+    "estimated_latest_subnormal_onset_wall_seconds": 22.56192122150596,
+    "onset_estimate_method": "Continuous exponential decay from the native 8-second detector value to 2^-126. This is an estimate, not a sampled transition."
+  }
+}

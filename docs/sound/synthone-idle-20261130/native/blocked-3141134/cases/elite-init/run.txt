@@ -1,0 +1,7 @@
+irq levels at the end: [], ie true, skipped 0 cycles
+last 40 ms: 0% of instructions in ISRs = 0.0 M ISR instructions per second (clock 2880 MHz)
+LCD: on the wire 8% of the run (455 ms of 6000 ms)
+LED on-fractions:
+SMK-37 pads (0 frames): 000000 000000 000000 000000 000000 000000 000000 000000 000000 000000 000000 000000 000000 000000 000000 000000
+work/lcd.ppm at 6000 ms; LEDs lit: []; audio peak over the last 0.5 s: 0
+flash: 0 erases / programs

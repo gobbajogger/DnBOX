@@ -1,0 +1,15 @@
+{
+  "source_base": "d4afcda318d3e66decfc51bf6e24b2272f6bc86b",
+  "stock_sha256": "ed2f411031677c8b0b1d576b5ab23091e607e5b605edfb26fca3f73af612d0e9",
+  "observer_sha256": "f8ee59c8749d41fbad530fdb9f6cb73fd34fb3e82e3c1ac175afeedd554bef3f",
+  "observer_patch_sha256": "8afa2d43a8bd56e6206ea410aa958191a058c28b11e3bebe593385d560a08772",
+  "read_only_library_sha256": {
+    "libfm1_core-993b681d7064c75d.rlib": "2e21bfb1d6cbb117b81eeb8db12dec4019947e893a6db52e61daffcc66ae660b",
+    "libfm1_soc-29236d8ecfc076ec.rlib": "23800442291e6b9b288bfe017a3c3b705bc13868902bf8a79310e5aec38ea94e",
+    "libfm1_map-868d798b5302e930.rlib": "d8eee7b27d168b300f105f039fc570a2d539d35cf295319f5f6842b83de74030",
+    "libminifb-40070ba02298ba16.rlib": "5608b2a32fe57a935f040539ed854f7b49c15b8b3ae89a6a1be8cf552bedaf8b",
+    "libcpal-24ef51c9ce5f928f.rlib": "e8be7242561ab7ada4867bd4ec7607a8461d086088709ec9618c0441a6c98c8e",
+    "libmidir-cce27b74c477fc6f.rlib": "78ee92d008f3c40b1e4b7c9db22533ddd4bf91a2b971cb040bbce3f4f88ca7b7"
+  },
+  "replication": "build-observer.py records its exact command and hashes at the chosen private output path"
+}

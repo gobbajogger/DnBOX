@@ -1,0 +1,4 @@
+pattern-sound literal occurrences: 2
+Traceback (most recent call last):
+  File "<string>", line 9, in <module>
+AssertionError: nonunique mutation pattern-sound

@@ -1,0 +1,11 @@
+fatal: path 'firmware/src/app/chicago_ens.h' exists on disk, but not in 'a06e20189141ff5fb8766e2c6152be460f4356c3'
+Traceback (most recent call last):
+  File "<candidate>/tests/host/run_chicago_ens_hoist.py", line 11, in <module>
+    source = subprocess.check_output(
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-runtime>/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-runtime>/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', 'show', 'a06e20189141ff5fb8766e2c6152be460f4356c3:firmware/src/app/chicago_ens.h']' returned non-zero exit status 128.

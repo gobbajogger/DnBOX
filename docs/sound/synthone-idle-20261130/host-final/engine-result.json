@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "bytes": 11399802,
+  "sha256": "2b0ae5c3f9cface696d376d65d64177e3056398a8ea86580bb72842b372a4fc2",
+  "coverage": [
+    "both production owners",
+    "cold idle and queued wake",
+    "damper and release",
+    "effect tails without voices",
+    "arp idle, held rests, exact event frames and restart"
+  ],
+  "target_cpu": "NOT_RUN; host functional regression only"
+}

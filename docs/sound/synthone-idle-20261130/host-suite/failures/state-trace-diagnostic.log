@@ -1,0 +1,41 @@
+..<candidate>/build/host/iso/state-trace-diagnostic/tmp/tmp_0qzkgim/t.c:35:1: error: return type defaults to ‘int’ [-Wimplicit-int]
+   35 | FM1_DELAY_CODE(engine_render_setup) static void engine_render_setup(uint32_t n)
+      | ^~~~~~~~~~~~~~
+<candidate>/build/host/iso/state-trace-diagnostic/tmp/tmp_0qzkgim/t.c: In function ‘FM1_DELAY_CODE’:
+<candidate>/build/host/iso/state-trace-diagnostic/tmp/tmp_0qzkgim/t.c:36:1: error: expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘{’ token
+   36 | {
+      | ^
+<candidate>/build/host/iso/state-trace-diagnostic/tmp/tmp_0qzkgim/t.c:73:1: error: expected declaration specifiers before ‘FM1_DELAY_CODE’
+   73 | FM1_DELAY_CODE(engine_render_next) static uint32_t engine_render_next(uint32_t remaining)
+      | ^~~~~~~~~~~~~~
+<candidate>/build/host/iso/state-trace-diagnostic/tmp/tmp_0qzkgim/t.c:83:1: error: expected declaration specifiers before ‘FM1_DELAY_CODE’
+   83 | FM1_DELAY_CODE(engine_render_advance) static void engine_render_advance(uint32_t n)
+      | ^~~~~~~~~~~~~~
+<candidate>/build/host/iso/state-trace-diagnostic/tmp/tmp_0qzkgim/t.c:92:1: error: expected declaration specifiers before ‘FM1_DELAY_CODE’
+   92 | FM1_DELAY_CODE(engine_render_finish) static void engine_render_finish(void)
+      | ^~~~~~~~~~~~~~
+<candidate>/build/host/iso/state-trace-diagnostic/tmp/tmp_0qzkgim/t.c:103:1: error: expected declaration specifiers before ‘FM1_DELAY_CODE’
+  103 | FM1_DELAY_CODE(engine_render_output) static void engine_render_output(
+      | ^~~~~~~~~~~~~~
+<candidate>/build/host/iso/state-trace-diagnostic/tmp/tmp_0qzkgim/t.c:133:15: error: expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘{’ token
+  133 | int main(void){
+      |               ^
+<candidate>/build/host/iso/state-trace-diagnostic/tmp/tmp_0qzkgim/t.c:35:1: error: type of ‘engine_render_setup’ defaults to ‘int’ [-Wimplicit-int]
+   35 | FM1_DELAY_CODE(engine_render_setup) static void engine_render_setup(uint32_t n)
+      | ^~~~~~~~~~~~~~
+<candidate>/build/host/iso/state-trace-diagnostic/tmp/tmp_0qzkgim/t.c:146: error: expected ‘{’ at end of input
+E
+======================================================================
+ERROR: test_window_default_and_decoder (__main__.InputTraceTests.test_window_default_and_decoder)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/host/test_state_trace_diagnostic.py", line 38, in test_window_default_and_decoder
+    subprocess.run(['cc','-O2','-Wno-attributes','-DX0X_DIAG_STATE_TRACE='+flag,str(f),'-o',d+'/t'],check=True)
+  File "<python-runtime>/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['cc', '-O2', '-Wno-attributes', '-DX0X_DIAG_STATE_TRACE=0', '<candidate>/build/host/iso/state-trace-diagnostic/tmp/tmp_0qzkgim/t.c', '-o', '<candidate>/build/host/iso/state-trace-diagnostic/tmp/tmp_0qzkgim/t']' returned non-zero exit status 1.
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.181s
+
+FAILED (errors=1)

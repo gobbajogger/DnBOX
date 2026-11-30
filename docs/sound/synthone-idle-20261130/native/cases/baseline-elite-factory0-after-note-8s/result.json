@@ -1,0 +1,315 @@
+{
+  "preset": "factory0",
+  "model": "elite",
+  "source_head": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+  "source_s1c_sha256": "09aa6fca33544425308a87d441e217b9d46d701c70ac97e1891bff34f78bc7ed",
+  "source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "duration_ms": 8000,
+  "clock_hz": 360000000,
+  "emulator_ticks_per_cycle": 8,
+  "runner_sha256": "f8ee59c8749d41fbad530fdb9f6cb73fd34fb3e82e3c1ac175afeedd554bef3f",
+  "app_sha256": "421cbaa896999a1e9df4e5ecd6e7297379dbbd63496f601d9abc13037280634e",
+  "elf_sha256": "a7469a2e24cd5428290c128945655942e6b7d2e32d80b028492dbd00a22c715b",
+  "package_sha256": "cb4ab7aa0f68921e507ae72b0fec588a350204dac08502cb20d6525da2de7000",
+  "project_sha256": "b56668ba03bfb86d2e883fbc8af341a8aa44fe0b7bf2a010e461936b4fbeab72",
+  "input_seed_sha256": "76c56cafa2d96fb72baf756668af6e6d481584bb75b3afa7ec6477f38f307c4e",
+  "user_region_sha256": "04810f93cbbb882f33cea3a04d7d8a9af058eb771c10826ba21572fd9b33b449",
+  "seed_unchanged": true,
+  "seq_playing": 0,
+  "parts": [
+    {
+      "kind": 2,
+      "status": 1,
+      "key_bytes_nonzero": 0,
+      "arp_on": 1,
+      "arp_nheld": 0,
+      "program": 0,
+      "nheld": 0,
+      "nlast": 0,
+      "pool_bytes": 2152,
+      "voices": [
+        {
+          "gate": 0.0,
+          "stage": 0,
+          "sustained": 0
+        },
+        {
+          "gate": 0.0,
+          "stage": 0,
+          "sustained": 0
+        },
+        {
+          "gate": 0.0,
+          "stage": 0,
+          "sustained": 0
+        },
+        {
+          "gate": 0.0,
+          "stage": 0,
+          "sustained": 0
+        },
+        {
+          "gate": 0.0,
+          "stage": 0,
+          "sustained": 0
+        },
+        {
+          "gate": 0.0,
+          "stage": 0,
+          "sustained": 0
+        }
+      ],
+      "phaser": 0.09250031411647797,
+      "pan": 0.9125000238418579,
+      "delay_on": 1.0,
+      "delay_mix": 0.1993750035762787,
+      "room_on": 1.0,
+      "room_mix": 0.1574999988079071
+    },
+    {
+      "kind": 0,
+      "status": 1,
+      "key_bytes_nonzero": 0,
+      "arp_on": 0,
+      "arp_nheld": 0
+    }
+  ],
+  "debug": {
+    "magic": 1145194289,
+    "halves": 629,
+    "max_us": 7062,
+    "nested": 35553,
+    "in_audio": 1,
+    "late": 0,
+    "timer_irqs": 73100,
+    "ui_frames": 298,
+    "last_us": 5074,
+    "cpu_q8": 110,
+    "boots": 1,
+    "stage": 0,
+    "crash_seen": 0
+  },
+  "dma": {
+    "dma_refill_verified": true,
+    "dma_traced_halves": 630,
+    "dma_scored_halves": 628,
+    "dma_incomplete_refills": 0,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 0,
+    "dma_failed_edge_count": 0,
+    "dma_first_failed_edge": null
+  },
+  "pcm_bytes": 1290240,
+  "pcm_all_zero": false,
+  "artifacts_sha256": {
+    "ram.bin": "1b10b9ce95ea23e45947fe2a1749d0ae27c2bb79463c6c868b7c4055911670ff",
+    "stereo.s16le": "56d9625874b7f244199b4d51d0c30096131e25b7c2861ec57ed9427a817d23de",
+    "dma.jsonl": "6a43b9465003d9a74184ab9d6e92bcc662e77a13036a98de046461c4471c54e9",
+    "virtual-nor.bin": "76c56cafa2d96fb72baf756668af6e6d481584bb75b3afa7ec6477f38f307c4e",
+    "work/lcd.ppm": "e88946abea941a1b09e23839104040285c5135aef2eb0d3f863f331cdf04a8df"
+  },
+  "callback_window": {
+    "start_ms": 5000,
+    "end_ms": 7960,
+    "samples": 255,
+    "mean_us": 5054.235294117647,
+    "min_us": 5003,
+    "max_us": 5106,
+    "median_us": 5070,
+    "mean_pct_nominal_11609us": 43.53721504106854,
+    "late_delta": 0,
+    "first_half": 372,
+    "last_half": 626
+  },
+  "after_note": {
+    "input_events": "2000:913c64;3000:813c00",
+    "input_transport": "USB MIDI",
+    "seconds_after_release": 5.0,
+    "last_second_pcm_all_zero": true,
+    "nonzero_guard_regions": {
+      "hp_y": [
+        {
+          "index": 0,
+          "bits": "00000087",
+          "value": 1.891752926838503e-43,
+          "subnormal": true
+        },
+        {
+          "index": 1,
+          "bits": "00000087",
+          "value": 1.891752926838503e-43,
+          "subnormal": true
+        },
+        {
+          "index": 2,
+          "bits": "0000000a",
+          "value": 1.401298464324817e-44,
+          "subnormal": true
+        },
+        {
+          "index": 3,
+          "bits": "0000000a",
+          "value": 1.401298464324817e-44,
+          "subnormal": true
+        }
+      ],
+      "cmp_0_0": [
+        {
+          "index": 0,
+          "bits": "2a6e43d3",
+          "value": 2.1162177641764063e-13,
+          "subnormal": false
+        }
+      ],
+      "cmp_0_1": [
+        {
+          "index": 0,
+          "bits": "2a3940df",
+          "value": 1.64538074463004e-13,
+          "subnormal": false
+        },
+        {
+          "index": 1,
+          "bits": "8000000b",
+          "value": -1.5414283107572988e-44,
+          "subnormal": true
+        }
+      ],
+      "cmp_1_0": [
+        {
+          "index": 0,
+          "bits": "2e992d42",
+          "value": 6.965673871039968e-11,
+          "subnormal": false
+        }
+      ],
+      "cmp_1_1": [
+        {
+          "index": 0,
+          "bits": "2f2580f8",
+          "value": 1.5052481483479596e-10,
+          "subnormal": false
+        },
+        {
+          "index": 1,
+          "bits": "8000000b",
+          "value": -1.5414283107572988e-44,
+          "subnormal": true
+        }
+      ],
+      "cmp_2_0": [
+        {
+          "index": 0,
+          "bits": "29315409",
+          "value": 3.937478395090767e-14,
+          "subnormal": false
+        },
+        {
+          "index": 1,
+          "bits": "8000000b",
+          "value": -1.5414283107572988e-44,
+          "subnormal": true
+        }
+      ],
+      "cmp_2_1": [
+        {
+          "index": 0,
+          "bits": "2988855c",
+          "value": 6.062747417816261e-14,
+          "subnormal": false
+        },
+        {
+          "index": 1,
+          "bits": "8000000b",
+          "value": -1.5414283107572988e-44,
+          "subnormal": true
+        }
+      ],
+      "ph_rec_0_0_history": [
+        {
+          "index": 0,
+          "bits": "80000013",
+          "value": -2.6624670822171524e-44,
+          "subnormal": true
+        },
+        {
+          "index": 1,
+          "bits": "80000013",
+          "value": -2.6624670822171524e-44,
+          "subnormal": true
+        }
+      ],
+      "ph_rec_0_1_history": [
+        {
+          "index": 0,
+          "bits": "80000007",
+          "value": -9.80908925027372e-45,
+          "subnormal": true
+        },
+        {
+          "index": 1,
+          "bits": "80000007",
+          "value": -9.80908925027372e-45,
+          "subnormal": true
+        }
+      ],
+      "ph_rec_0_2_history": [
+        {
+          "index": 0,
+          "bits": "80000003",
+          "value": -4.203895392974451e-45,
+          "subnormal": true
+        },
+        {
+          "index": 1,
+          "bits": "80000003",
+          "value": -4.203895392974451e-45,
+          "subnormal": true
+        }
+      ],
+      "ph_rec_1_0_history": [
+        {
+          "index": 0,
+          "bits": "00000003",
+          "value": 4.203895392974451e-45,
+          "subnormal": true
+        },
+        {
+          "index": 1,
+          "bits": "00000003",
+          "value": 4.203895392974451e-45,
+          "subnormal": true
+        }
+      ],
+      "ph_rec_1_1_history": [
+        {
+          "index": 0,
+          "bits": "80000005",
+          "value": -7.006492321624085e-45,
+          "subnormal": true
+        },
+        {
+          "index": 1,
+          "bits": "80000005",
+          "value": -7.006492321624085e-45,
+          "subnormal": true
+        }
+      ],
+      "ph_rec_1_2_history": [
+        {
+          "index": 0,
+          "bits": "80000004",
+          "value": -5.605193857299268e-45,
+          "subnormal": true
+        },
+        {
+          "index": 1,
+          "bits": "80000004",
+          "value": -5.605193857299268e-45,
+          "subnormal": true
+        }
+      ]
+    }
+  },
+  "s1_silent_frames": 0
+}

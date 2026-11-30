@@ -1,0 +1,4 @@
+Chicago span hold identity: 4344 exact comparisons PASS
+==46776==LeakSanitizer has encountered a fatal error.
+==46776==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+==46776==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)

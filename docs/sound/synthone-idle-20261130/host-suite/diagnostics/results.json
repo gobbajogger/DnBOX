@@ -1,0 +1,64 @@
+[
+  {
+    "name": "ble-capture-replay",
+    "mode": "default-revealed-stderr",
+    "baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+    "command": [
+      "<python-runtime>/bin/python3",
+      "<validation>/baseline-reruns/captured-sanitizers/reveal_captured_stderr.py",
+      "<baseline>/tests/host/ble_capture_replay_test.py"
+    ],
+    "cwd": "<baseline>",
+    "environment_overrides": {},
+    "returncode": 1,
+    "seconds": 3.184,
+    "log": "<validation>/baseline-reruns/captured-sanitizers/ble-capture-replay-default-revealed-stderr.log"
+  },
+  {
+    "name": "ble-capture-replay",
+    "mode": "asan-ubsan-no-lsan",
+    "baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+    "command": [
+      "<python-runtime>/bin/python3",
+      "tests/host/ble_capture_replay_test.py"
+    ],
+    "cwd": "<baseline>",
+    "environment_overrides": {
+      "ASAN_OPTIONS": "detect_leaks=0"
+    },
+    "returncode": 0,
+    "seconds": 2.488,
+    "log": "<validation>/baseline-reruns/captured-sanitizers/ble-capture-replay-asan-ubsan-no-lsan.log"
+  },
+  {
+    "name": "synthone-pack",
+    "mode": "default-revealed-stderr",
+    "baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+    "command": [
+      "<python-runtime>/bin/python3",
+      "<validation>/baseline-reruns/captured-sanitizers/reveal_captured_stderr.py",
+      "<baseline>/tests/host/test_s1pack.py"
+    ],
+    "cwd": "<baseline>",
+    "environment_overrides": {},
+    "returncode": 1,
+    "seconds": 6.338,
+    "log": "<validation>/baseline-reruns/captured-sanitizers/synthone-pack-default-revealed-stderr.log"
+  },
+  {
+    "name": "synthone-pack",
+    "mode": "asan-ubsan-no-lsan",
+    "baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+    "command": [
+      "<python-runtime>/bin/python3",
+      "tests/host/test_s1pack.py"
+    ],
+    "cwd": "<baseline>",
+    "environment_overrides": {
+      "ASAN_OPTIONS": "detect_leaks=0"
+    },
+    "returncode": 0,
+    "seconds": 6.263,
+    "log": "<validation>/baseline-reruns/captured-sanitizers/synthone-pack-asan-ubsan-no-lsan.log"
+  }
+]

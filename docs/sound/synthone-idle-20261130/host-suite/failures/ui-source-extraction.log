@@ -1,0 +1,34 @@
+test_actual_annotated_and_plain_functions_match (__main__.Extract.test_actual_annotated_and_plain_functions_match) ... 
+  test_actual_annotated_and_plain_functions_match (__main__.Extract.test_actual_annotated_and_plain_functions_match) (signature='static void key_event(int k, int down)') ... ERROR
+test_all_three_missing_and_duplicate_definitions_rejected (__main__.Extract.test_all_three_missing_and_duplicate_definitions_rejected) ... ERROR
+test_autosave_is_exact_function_not_the_following_ui (__main__.Extract.test_autosave_is_exact_function_not_the_following_ui) ... ok
+test_comments_strings_and_nested_braces_are_not_boundaries (__main__.Extract.test_comments_strings_and_nested_braces_are_not_boundaries) ... ok
+
+======================================================================
+ERROR: test_actual_annotated_and_plain_functions_match (__main__.Extract.test_actual_annotated_and_plain_functions_match) (signature='static void key_event(int k, int down)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ui_source_extract.py", line 18, in test_actual_annotated_and_plain_functions_match
+    actual=function(UI,signature)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "<candidate>/tests/ui_source_extract.py", line 16, in function
+    if len(matches)!=1: raise ValueError('expected exactly one definition: '+signature)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: expected exactly one definition: static void key_event(int k, int down)
+
+======================================================================
+ERROR: test_all_three_missing_and_duplicate_definitions_rejected (__main__.Extract.test_all_three_missing_and_duplicate_definitions_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/test_ui_source_extract.py", line 24, in test_all_three_missing_and_duplicate_definitions_rejected
+    body=function(UI,signature)
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "<candidate>/tests/ui_source_extract.py", line 16, in function
+    if len(matches)!=1: raise ValueError('expected exactly one definition: '+signature)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: expected exactly one definition: static void key_event(int k, int down)
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.303s
+
+FAILED (errors=2)
