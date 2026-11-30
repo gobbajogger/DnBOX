@@ -13,7 +13,11 @@
 #endif
 #ifdef ORIGINAL_PROGRAM_VALUES_CHICAGO
 #undef original_chicago_base
+#if X0X_FITTAB_IN_APP
+#include "fittab_program_values.h"
+#else
 #include "program_values_compact.h"
+#endif
 #define ORIGINAL_CHICAGO_BASE_VALUE(i) compact_chicago_base_value(i)
 #else
 #define ORIGINAL_CHICAGO_BASE_VALUE(i) original_chicago_base[i]

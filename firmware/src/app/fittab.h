@@ -19,9 +19,15 @@
 #define FITTAB_MAGIC    0x31425446u             /* "FTB1" */
 #define FITTAB_HDR      16u
 #if X0X_FITTAB_IN_APP
-#define FITTAB_READ_OFF 0x9BE00u
+#define FITTAB_READ_OFF 0x9BC00u
+#define FITTAB_READ_SIZE 0x1300u
+#if defined(FL_APP_HI) && defined(FL_APP_SLOT_END)
+_Static_assert(FITTAB_READ_OFF >= FL_APP_SLOT_END && FITTAB_READ_OFF + FITTAB_READ_SIZE < FL_APP_HI,
+               "in-app FITTAB stays within the stock app partition");
+#endif
 #else
 #define FITTAB_READ_OFF FL_FITTAB_LO
+#define FITTAB_READ_SIZE (FL_FITTAB_HI - FL_FITTAB_LO)
 #endif
 #define FITTAB_PROGRAMS 694u
 #define FITTAB_BYTES    (FITTAB_PROGRAMS * 2u)  /* 1,388 */
@@ -67,7 +73,7 @@ static inline int fittab_in_app_valid(const uint8_t *sector, uint32_t room, uint
 /* Live region after fl_plain_window_init: the installed table, or NULL (absent). */
 static const uint8_t *fittab_load(void)
 {
-    return fittab_blob((const uint8_t *)FL_XIP(FITTAB_READ_OFF), FL_FITTAB_HI - FL_FITTAB_LO,
+    return fittab_blob((const uint8_t *)FL_XIP(FITTAB_READ_OFF), FITTAB_READ_SIZE,
                        FITTAB_LEN, FITTAB_CRC32);
 }
 #endif

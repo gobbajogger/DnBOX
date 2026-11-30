@@ -624,7 +624,10 @@ def build_app():
         ld = OUT / "app.ld"
         txt = txt.replace("LENGTH = 0x8DFBC", f"LENGTH = {APP_CODE_MAX:#X}".replace("0X", "0x"))
         if fittab_in_app():
-            txt = txt.replace("0x020FA590", "0x02098390")
+            fit_origin = APP_XIP + fm1pkg_make.APP_FITTAB_OFF - 0x4120
+            const_offset = FITTAB_RODATA_OFFSET + 16
+            txt = txt.replace("0x020FA590", f"{fit_origin + const_offset:#010x}")
+            txt = txt.replace("LENGTH = 0xA70", f"LENGTH = {fm1pkg_make.APP_FITTAB_SIZE - const_offset:#x}")
         ld.write_text(txt)
     # Keep the 591 table policy: 10a coalescing regressed strict Pro timing.
     # Do not re-enable it without exact-image timing qualification.
@@ -809,7 +812,19 @@ def fittab_rodata(*, generate_headers=False):
             headers[section] = header[:decl.start()] + attribute + header[decl.start():]
         if len(names) > FITTAB_NAMES_ROOM:
             raise SystemExit("FITTAB names overlap the original program constants")
-        payload = names.ljust(FITTAB_NAMES_ROOM, b"\xff") + payload
+        # Both original engines include this weak dictionary. Annotate their
+        # common generated declaration so the linker retains its single copy here.
+        header = headers["miami"]
+        dictionary = re.search(r"^__attribute__\(\(weak\)\) const uint32_t original_program_value_words"
+                               r"\[227\]\s*=\s*\{((?:0x[0-9a-f]{8}u|[\s,])+)\};", header, re.M)
+        if not dictionary:
+            raise SystemExit("FITTAB: missing the original preset word dictionary")
+        words = [int(word, 16) for word in re.findall(r"0x([0-9a-f]{8})u", dictionary[1])]
+        if len(words) != 227:
+            raise SystemExit(f"FITTAB: expected 227 original preset words, found {len(words)}")
+        attribute = '__attribute__((section(".fittab_const.dictionary")))\n'
+        headers["miami"] = header[:dictionary.start()] + attribute + header[dictionary.start():]
+        payload = names.ljust(FITTAB_NAMES_ROOM, b"\xff") + struct.pack("<227I", *words) + payload
     if generate_headers:
         for _, _, _, section, output in FITTAB_RODATA_SOURCES:
             (GEN / output).write_text(headers[section])
@@ -823,6 +838,10 @@ def fittab_rodata_entry(rodata):
 
 def fittab_rodata_offset():
     return FITTAB_IN_APP_RODATA_OFFSET if fittab_in_app() else FITTAB_RODATA_OFFSET
+
+
+def fittab_capacity():
+    return fm1pkg_make.APP_FITTAB_SIZE if fittab_in_app() else FITTAB_HI - FITTAB_LO
 
 
 def fittab_image(rodata=b""):
@@ -840,16 +859,18 @@ def fittab_image(rodata=b""):
         img += raw
     if rodata:
         img = img.ljust(fittab_rodata_offset(), b"\xff") + fittab_rodata_entry(rodata)
-    if len(img) > FITTAB_HI - FITTAB_LO:
+    capacity = fittab_capacity()
+    if len(img) > capacity:
         raise SystemExit("FITTAB constants exceed the existing region")
-    return img + b"\xff" * (FITTAB_HI - FITTAB_LO - len(img))
+    return img.ljust(capacity, b"\xff")
 
 
 def fittab_problems(region, rodata=b""):
     """Check the legacy prefix and the exact expected extension or erased bytes."""
     errors = []
-    if len(region) != FITTAB_HI - FITTAB_LO:
-        return [f"FITTAB image is {len(region)} B, not the {FITTAB_HI - FITTAB_LO} B region"]
+    capacity = fittab_capacity()
+    if len(region) != capacity:
+        return [f"FITTAB image is {len(region)} B, not the {capacity} B region"]
     if fittab_in_app():
         expected = fittab_image(rodata)
         return [] if region == expected else ["in-app FITTAB does not match the logical header and app constants"]
@@ -1208,8 +1229,8 @@ def main():
     if fittab is not None:
         errors += fittab_problems(fittab, rodata)
         used = fittab_rodata_offset() + 16 + len(rodata) if rodata else 16 + FITTAB_BYTES
-        print(f"FITTAB: {used} B of {FITTAB_HI - FITTAB_LO} (flash {FITTAB_LO:#x}), "
-              f"{FITTAB_HI - FITTAB_LO - used} B spare")
+        offset = fm1pkg_make.APP_FITTAB_OFF if fittab_in_app() else FITTAB_LO
+        print(f"FITTAB: {used} B of {len(fittab)} (flash {offset:#x}), {len(fittab) - used} B spare")
         (OUT / "fittab.img").write_bytes(fittab)
     fdata = fdata_image()
     if fdata is None:

@@ -98,6 +98,9 @@ if FDATA_SIZE:
 # three-slot fallback.
 SLOTMAP_OFF, FM1_SLOTMAP_OFF = 0x9CF00, 0x92F00
 SLOTMAP_MAGIC = b"X0X-SLOTMAP-1\0\0\0"
+# Immutable factory tables in the stock SMK app region after SDK config/EQ.
+APP_FITTAB_OFF = 0x9BC00
+APP_FITTAB_SIZE = SLOTMAP_OFF - APP_FITTAB_OFF
 
 
 def slotmap_offset(board=None):
@@ -264,8 +267,8 @@ def flash_image(app, key, app_fittab=None, *, app_tail=b""):
             raise SystemExit("fm1pkg_make: no room for the slot map after the cfg")
         f[off:off + len(blob)] = blob
     if app_fittab is not None:
-        off = 0x9BE00
-        if (BOARD != "smk37" or len(app_fittab) != 0x1000
+        off = APP_FITTAB_OFF
+        if (BOARD != "smk37" or len(app_fittab) != APP_FITTAB_SIZE
                 or 0x4000 + len(region) > off or off + len(app_fittab) > slotmap_offset()):
             raise SystemExit("in-app FITTAB overlaps the stock image or slot map")
         fit = bytearray(app_fittab)

@@ -41,7 +41,7 @@ MEMORY
     BLERAM (rw)  : ORIGIN = 0x01C7C400, LENGTH = 0x1000
     XDATA  (r)   : ORIGIN = 0x020A9000, LENGTH = 0x2000
     FTCONST (r)  : ORIGIN = 0x020FA590, LENGTH = 0xA70
-    FTNAMES (r)  : ORIGIN = 0x02097E20, LENGTH = 0x570
+    FTNAMES (r)  : ORIGIN = 0x02097C20, LENGTH = 0x570
     APP_TAIL (r) : ORIGIN = 0x02097000, LENGTH = 0x520
 }
 SECTIONS
@@ -588,9 +588,10 @@ SECTIONS
     .xdata : { _xdata_start = .; KEEP(*(.xdata.0hdr)) KEEP(*(.xdata.font)) _xdata_end = .; } > XDATA
     ASSERT(_xdata_start == 0x020A9000, "XDATA must start at flash 0xAD000 (fm1_flash_map.h FL_XDATA_LO)")
     /* FITTAB at 0xFE000 has the legacy fit prefix, then the extension header at +0x580. */
-    .fittab_const : { *(.fittab_const.chicago) *(.fittab_const.miami) } > FTCONST
+    .fittab_const : { *(.fittab_const.dictionary) *(.fittab_const.chicago) *(.fittab_const.miami) } > FTCONST
     ASSERT(ADDR(.fittab_const) == 0x020FA590, "FITTAB const address")
-    ASSERT(SIZEOF(.fittab_const) == 0 || SIZEOF(.fittab_const) == 2485, "FITTAB const span")
+    ASSERT(SIZEOF(.fittab_const) == 0 || SIZEOF(.fittab_const) == 2485 ||
+           SIZEOF(.fittab_const) == 3393, "FITTAB const span")
     /* The in-app clone spends the placeholder fit entries on factory names. */
     .fittab_names : {
         *(.fittab_names.compact_miami_name_offsets)

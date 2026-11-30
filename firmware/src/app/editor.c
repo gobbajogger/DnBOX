@@ -920,10 +920,10 @@ static void ED_COLD ed_handle(const uint8_t *f, uint32_t n)
                                                        * first: the installers compare it with the package (read back) */
         const uint8_t *h = (const uint8_t *)FL_XIP(FITTAB_READ_OFF);
 #if X0X_FITTAB_IN_APP
-        ed_b(fittab_in_app_valid(h, FL_FITTAB_HI - FL_FITTAB_LO, FITTAB_CRC32,
+        ed_b(fittab_in_app_valid(h, FITTAB_READ_SIZE, FITTAB_CRC32,
                                 FITTAB_RODATA_LEN, FITTAB_RODATA_CRC32));
 #else
-        ed_b(fittab_blob(h, FL_FITTAB_HI - FL_FITTAB_LO, FITTAB_LEN, FITTAB_CRC32) != 0);
+        ed_b(fittab_blob(h, FITTAB_READ_SIZE, FITTAB_LEN, FITTAB_CRC32) != 0);
 #endif
         for (uint32_t k = 0; k < FITTAB_HDR; k++) {
             ed_b(h[k]);

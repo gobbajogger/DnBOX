@@ -21,15 +21,16 @@ def check(path):
     typ, _, _, _, start, size = struct.unpack_from("<HHHHII", header)
     assert typ == 0 and size == 0x9D000
     flash = bytearray(image[start:start + size])
-    start = 0x9BE00
-    sfc(flash, start, 0x1000, 0x4000, 0x980F)
-    region = flash[start:start + 0x1000]
+    start, end = 0x9BC00, 0x9CF00
+    sfc(flash, start, end - start, 0x4000, 0x980F)
+    region = flash[start:end]
     assert struct.unpack_from("<4sIII", region) == (b"FTB1", 1388, 0x0119720C, 0x0119720C)
     magic, length, crc, identity = struct.unpack_from("<4sIII", region, 16)
-    assert magic == b"FTR1" and length == 3877
+    assert magic == b"FTR1" and length == 4785
     assert crc == identity == zlib.crc32(region[32:32 + length])
     assert b"Bite Bass\0" in region[32:0x590]
-    assert region[32 + length:] == b"\xff" * (0x1000 - 32 - length)
+    assert struct.unpack_from("<4I", region, 0x590) == (0x3F800000, 0x3F67CF9F, 0x3EFDFBF4, 0x3DB162C6)
+    assert region[32 + length:] == b"\xff" * (end - start - 32 - length)
     print(f"{path}: logical FITTAB header and whole factory payload verified")
 
 
