@@ -2681,17 +2681,16 @@ static void fm1_main(void)
                 shown_plus_one = 0;
             } else
             if ((fm1_in.buttons & both) != both) {
-                if (shown_plus_one) {
-                    /* Dispatch the octave release before announcing cancellation. */
-                    ui_input_only();
+                if (shown_plus_one)
                     ui_say("UPDATE MODE CANCELLED", 0);
-                }
                 shown_plus_one = 0;
                 t0 = fm1_ms;
             } else if (fm1_ms - t0 > 2000u && fm1_ms - t0 <= 5000u) {
                 uint32_t left = (5000u - (fm1_ms - t0) + 999u) / 1000u;
                 if (left + 1u != shown_plus_one) {
                     char d[4] = {(char)('0' + left), '.', '.', 0};
+                    /* Claim the octave releases before the next scan can dispatch them. */
+                    ui.btn_used |= (1u << B_OCTDN) | (1u << B_OCTUP);
                     ui_say("UPDATE MODE IN ", d);
                     shown_plus_one = left + 1u;
                 }

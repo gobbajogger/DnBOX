@@ -32,6 +32,7 @@ static struct {uint32_t buttons;} fm1_in;
 static struct {uint8_t btn[NB];} panel;
 static jmp_buf completed;
 enum { NORMAL, OWNED, HOLD_TO_END, LAST_TICK_RELEASE };
+static int second_octave = -1;
 #define fm1_ms now_ms
 #define X0X_BLE 1
 #define X0X_TRS 1
@@ -142,7 +143,15 @@ static void usb_retry(uint32_t t) { CHECK(t==now_ms); }
 static int capture_maintenance_poll(void) { return 0; }
 static int32_t fm1_adc_read(unsigned id) { (void)id; return -1; }
 static void ed_install_forget(void) {}
-static int ed_service(void) { return 0; }
+static int ed_service(void)
+{
+    if (second_octave >= 0 && now_ms == 5996) {
+        /* The input scanner can report an edge after the loop checks the chord. */
+        fm1_in.buttons = 1u << panel.btn[second_octave];
+        held_btn = 1u << second_octave;
+    }
+    return 0;
+}
 static void usb_detach(void) { abort(); }
 static void fm1_reboot(void) { abort(); }
 static void ota_service(void) { abort(); }
@@ -157,10 +166,23 @@ static void fm1_wdt_feed(void)
     if (!irq_ready) return;
     now_ms = now_ms<400 ? 400 : now_ms+1;
     CHECK(now_ms<8500);
-    uint32_t release = branch==HOLD_TO_END?8500:branch==LAST_TICK_RELEASE?6753:6000;
+    uint32_t release = second_octave >= 0 ? 5997u : 6000u;
+    if (branch == HOLD_TO_END) release = 8500u;
+    if (branch == LAST_TICK_RELEASE) release = 6753u;
     int held = now_ms>1752 && now_ms<release;
     fm1_in.buttons=held?FM1_OCT_BOTH:0;
     held_btn=held?(1u<<B_OCTDN | 1u<<B_OCTUP):0;
+    if (second_octave >= 0 && now_ms >= release && now_ms < release + 2u) {
+        fm1_in.buttons = 1u << panel.btn[second_octave];
+        held_btn = 1u << second_octave;
+    }
+    /* A held note also prevents the help card from consuming the second release. */
+    held_keys = second_octave >= 0 && now_ms >= release - 1u && now_ms < release + 3u
+        ? 1u << BLACK_KEY[0] : 0u;
+    if (second_octave >= 0 && now_ms >= 6250 && now_ms < 6260) {
+        fm1_in.buttons = 1u << panel.btn[B_OCTUP];
+        held_btn = 1u << B_OCTUP;
+    }
 }
 static void caption(const char *expected,const char *name)
 {
@@ -210,13 +232,27 @@ static void smk_frame(void)
     case 4752: caption("UPDATE MODE IN 2..","update-hold-2"); break;
     case 5760: caption("UPDATE MODE IN 1..","update-hold-1"); break;
     case 6000:
-        if(branch==NORMAL) { CHECK(cancel_calls==1); caption("UPDATE MODE CANCELLED","update-hold-cancelled"); }
+        if (branch == NORMAL) {
+            CHECK(cancel_calls == 1);
+            caption("UPDATE MODE CANCELLED", second_octave >= 0 ? "update-cancel-staggered" : "update-hold-cancelled");
+            CHECK(!ui.spage && !ui.pbank && !ui.help);
+        }
+        break;
+    case 6272:
+        if (second_octave >= 0) {
+            CHECK(ui.spage == 1);
+            caption("STEPS 17-32", "octave-tap-after-cancel");
+            longjmp(completed, 1);
+        }
         break;
     case 6752:
         if(branch!=NORMAL) caption("UPDATE MODE IN 0..","update-hold-0");
         break;
     case 6768:
-        if(branch==LAST_TICK_RELEASE) { CHECK(cancel_calls==1); caption("UPDATE MODE CANCELLED","update-last-tick-release"); }
+        if (branch == LAST_TICK_RELEASE) {
+            CHECK(cancel_calls == 1 && !ui.spage && !ui.pbank);
+            caption("UPDATE MODE CANCELLED", "update-last-tick-release");
+        }
         break;
     case 8160:
         CHECK(!ui.msg_until); shot("update-cancel-expired"); longjmp(completed,1);
@@ -280,6 +316,8 @@ int main(int argc,char **argv)
     owner_kind=!strcmp(mode,"picture");
     sample_case = !strcmp(mode, "recover") ? SAMPLE_RESTORE :
                   !strcmp(mode, "live-shadow") ? SAMPLE_KEEP_LIVE : SAMPLE_EMPTY;
+    if (!strcmp(mode, "down-first")) second_octave = B_OCTUP;
+    if (!strcmp(mode, "up-first")) second_octave = B_OCTDN;
     branch=(sample_case != SAMPLE_EMPTY || owner_kind || !strcmp(mode,"owned"))?OWNED:!strcmp(mode,"hold")?HOLD_TO_END:!strcmp(mode,"last-release")?LAST_TICK_RELEASE:NORMAL;
     memset(flash_memory,0xff,sizeof flash_memory);
     memcpy(flash_memory+ST_OWNER_SECTOR,branch==OWNED?"SMK37DATAX0X":"SMK37DATAOLD",12);
@@ -295,7 +333,7 @@ int main(int argc,char **argv)
     else {
         CHECK(erases==(ST_CLEAR_HI-ST_SMK_BASE)/ST_SECTOR+1 && prog_count==1);
         CHECK(branch==HOLD_TO_END ? exit_code==2 && captions==5 :
-              exit_code==1 && captions==(branch==NORMAL?5u:6u));
+              exit_code==1 && captions==(branch==NORMAL && second_octave<0?5u:6u));
     }
     if(branch==NORMAL) {
         CHECK(!sample_writes && !ed_smp_backup_present(0));
