@@ -15,6 +15,7 @@ REQUIRED = {
     "adaptive-break-storage": "sh tests/host/run_adaptive_break_storage.sh",
     "adaptive-break-midi-pair": "python3 tests/host/run_adaptive_break_midi_pair.py",
     "break-performance": "sh tests/host/run_break_performance.sh",
+    "break-direct-selection": "sh tests/host/ui_break_direct_select_test.sh",
     "builtin-break-output": "python3 tests/host/test_builtin_break_output.py",
 }
 
@@ -32,6 +33,9 @@ def main() -> int:
     cls_match = re.search(r"(?m)^\s*adaptive-break-controls\|adaptive-break-storage(?:\|[^\n]*)?\) TEST_CLASS=G ;;$", source)
     if not cls_match:
         errors.append("BREAK controls/storage must share generated host inputs in class G")
+    generated_classes = re.findall(r"(?m)^\s*([^()\n]+)\) TEST_CLASS=G ;;$", source)
+    if not any("break-direct-selection" in group.split("|") for group in generated_classes):
+        errors.append("BREAK direct selection must serialize generated host inputs in class G")
     if errors:
         print("BREAK suite registration FAIL:", *errors, sep="\n", file=sys.stderr)
         return 1

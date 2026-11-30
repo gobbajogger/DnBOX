@@ -1,0 +1,206 @@
+{
+  "source": {
+    "commit": "dec9c6b8e723a05b98dad8c2249a2a4bfe97ff0e",
+    "tree": "0714ada87cebf59389d8607644b499a0143f9e0d",
+    "status": ""
+  },
+  "version": "0.0.31",
+  "scope": "Native compile/link/fit only; no hardware or release validation",
+  "inputs": {
+    "nightly-direct-flags.txt": {
+      "bytes": 3195,
+      "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+    },
+    "nightly-payloads/s1-906.pack": {
+      "bytes": 85380,
+      "sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
+    },
+    "nightly-payloads/slot1.img": {
+      "bytes": 60237,
+      "sha256": "77ae0a208740797b35f5a92164980e8a48b1529e5c003ff9e706481719500cf8"
+    },
+    "nightly-payloads/slot2.img": {
+      "bytes": 50061,
+      "sha256": "5c87d668124fff63d092acb0493c94515a9010463c148c0fc9bf522bea0ee947"
+    }
+  },
+  "verified_toolchain_sdk": {
+    "compiler_sha256": "c45189ee624de0430deb0db02e6dce171fb5538e7fe323e3964dc8ac6236240f",
+    "compiler_version": "clang version 4.0.1 () ()",
+    "sdk_pins_sha256": {
+      "cpu/wl82/tools/uboot.boot": "64ccc63e4df3238046fadb200f1b134311d8fe6ec6e3ccb8c8b81379231b867e",
+      "cpu/wl82/tools/cfg_tool.bin": "276579954f076886a6a7694f65dc71c034a63a2c204b76749065c0ac7b010d1b",
+      "cpu/wl82/tools/cfg/eq_cfg_hw.bin": "179ac9f4501d2cf8c3bdbc06fcda1e46228b7ace7e339342c767bb6568de57d8"
+    }
+  },
+  "build_environment": {
+    "AC79_SDK": "/workspace/scratch/5783b5fcc0f0/build-inputs/fw-AC79_AIoT_SDK-AC79NN_SDK_V1.2.14_2026-10-13",
+    "DNBOX_LOCAL_FIVE_BREAKS": "/workspace/scratch/5783b5fcc0f0/build-inputs/nightly-payloads",
+    "DNBOX_LOCAL_S1_906_PACK": "/workspace/scratch/5783b5fcc0f0/build-inputs/nightly-payloads/s1-906.pack",
+    "JIELI_DOCKER": "0",
+    "JIELI_TOOLCHAIN": "/workspace/scratch/5783b5fcc0f0/build-inputs/jieli-linux-toolchains-20260730.1",
+    "X0X_DEV_PADCAL": "0",
+    "X0X_FITTAB_IN_APP": "1",
+    "X0X_FITTAB_RODATA": "1",
+    "X0X_GEN_CACHE": "/home/agent/dnbox-break-direct-native/generated-cache",
+    "X0X_JOBS": "4",
+    "X0X_S1C": "1",
+    "X0X_SYNTHONE_PATCH": "1"
+  },
+  "runner_sha256": "6875ac59c3c54987cae063609095c40124bc57ac6e8329fe220ba8307c5a3052",
+  "wrapper_sha256": "98a56a2c0561d65d2a6524bcba14bd7baaf50be6188ff5f10b0d4f415d433793",
+  "build_sources": {
+    "tools/build.py": "7e1c2b8d6d7d407d38e266ae2e2b96e6a98e9d41c8e9dca8bdfdde31d411602d",
+    "tools/fm1pkg_make.py": "2dd965f7b5448422bf0d1e796710a8beaa713586163cf9a2518f95856b1413de",
+    "firmware/app.ld": "d5ac7916c13d0f161a3c1d77d07ba44a4445a569e7568af3a4c68a69ca2e40c5",
+    "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/build-diagnostic.py": "9329bc6f70187522df5cba272cf223fc6fc85d7201105534db6f115715dcd41d",
+    "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/realtime-playback/direct-settings.json": "1f33f5a4a7ce5a691b11c0c61b308d54c2baf4bcf958ee6321209f9e7001f02f",
+    "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/../fixture/cold-units.txt": "f7ede46e6152274cb6fd6a2560ebf348ef5dd9ce734ddb1573e5108291d63e72"
+  },
+  "models": {
+    "elite": {
+      "exit": 0,
+      "seconds": 15.57,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/home/agent/dnbox-break-direct-native/native_link_map.py",
+        "/home/agent/dnbox-break-direct-native/runs/dec9c6b8e723a05b98dad8c2249a2a4bfe97ff0e/native-elite.map",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/build-diagnostic.py",
+        "elite",
+        "--profile",
+        "nightly-direct-elite",
+        "--flags",
+        "/workspace/scratch/5783b5fcc0f0/build-inputs/nightly-direct-flags.txt",
+        "--settings",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/realtime-playback/direct-settings.json",
+        "--nightly-version",
+        "0.0.31"
+      ],
+      "log": "logs/native-elite.log",
+      "log_sha256": "bcff59a7c9cbb66e1bfba787601d16ba081838eabfb26f55ac6af9b57890f06e",
+      "summary": [
+        "XIP free: 1716 B",
+        "pool raw free: 8880 B",
+        "pool reserve: 8192 B",
+        "pool margin: 688 B",
+        "  ok    image 550956 B; RAM .data+.bss 99088 B of 99840; pool 123984 B of 132864",
+        "XDATA: 8078 B of 8192 (flash 0xad000), 114 B spare",
+        "FITTAB: 4817 B of 4864 (flash 0x9bc00), 47 B spare",
+        "package  /home/agent/dnbox-break-direct-native/source/build/nightly-direct-elite/x0x-smk37-elite.fwsc  857761 B, identity SMK-37 Elite_900, board smk37"
+      ],
+      "artifacts": {
+        "application": {
+          "path": "/home/agent/dnbox-break-direct-native/source/build/nightly-direct-elite/smk37-elite/x0x.bin",
+          "bytes": 550956,
+          "sha256": "4075c752f665bab485ee4a7beea4529dbd44b97c96e85e4034cdb859945aa90e"
+        },
+        "elf": {
+          "path": "/home/agent/dnbox-break-direct-native/source/build/nightly-direct-elite/smk37-elite/x0x.elf",
+          "bytes": 669376,
+          "sha256": "b70d1a42273720009a432c7afeba1954b0103d3b686327212396719f7eb2595b"
+        },
+        "tail": {
+          "path": "/home/agent/dnbox-break-direct-native/source/build/nightly-direct-elite/smk37-elite/app-tail.bin",
+          "bytes": 1266,
+          "sha256": "0cbeeaf7073693a0d5fa9ac6fd3252de669120fceef49720edd0e3c61e0690b0"
+        },
+        "loader": {
+          "path": "/home/agent/dnbox-break-direct-native/source/build/nightly-direct-elite/smk37-elite/loader/ota.bin",
+          "bytes": 8724,
+          "sha256": "42d68029bf7e4b3ce9b20755fc7322a6c5c7b6fd37a3b1adfc46ce91075d3cb1"
+        },
+        "package": {
+          "path": "/home/agent/dnbox-break-direct-native/source/build/nightly-direct-elite/x0x-smk37-elite.fwsc",
+          "bytes": 857761,
+          "sha256": "1181ac8b48378173d41440024102c75da763e45aea29481fcec492f4ac7c9f0e"
+        }
+      },
+      "xip_free_bytes": 1716,
+      "pool_raw_free_bytes": 8880,
+      "pool_reserve_bytes": 8192,
+      "pool_margin_bytes": 688,
+      "ordinary_ram_free_bytes": 752,
+      "source_stamp_in_elf": true,
+      "source_stamp_in_application": true,
+      "display_version_in_elf": true,
+      "fit_pass": true,
+      "pass": true
+    },
+    "pro": {
+      "exit": 0,
+      "seconds": 15.151,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/home/agent/dnbox-break-direct-native/native_link_map.py",
+        "/home/agent/dnbox-break-direct-native/runs/dec9c6b8e723a05b98dad8c2249a2a4bfe97ff0e/native-pro.map",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/build-diagnostic.py",
+        "pro",
+        "--profile",
+        "nightly-direct-pro",
+        "--flags",
+        "/workspace/scratch/5783b5fcc0f0/build-inputs/nightly-direct-flags.txt",
+        "--settings",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/realtime-playback/direct-settings.json",
+        "--nightly-version",
+        "0.0.31"
+      ],
+      "log": "logs/native-pro.log",
+      "log_sha256": "cae2fbb3c99f56091b0ce5bb3463ef694014ed2c35ff93fbfb6f87f248d51429",
+      "summary": [
+        "XIP free: 1724 B",
+        "pool raw free: 8880 B",
+        "pool reserve: 8192 B",
+        "pool margin: 688 B",
+        "  ok    image 550948 B; RAM .data+.bss 99088 B of 99840; pool 123984 B of 132864",
+        "XDATA: 8078 B of 8192 (flash 0xad000), 114 B spare",
+        "FITTAB: 4817 B of 4864 (flash 0x9bc00), 47 B spare",
+        "package  /home/agent/dnbox-break-direct-native/source/build/nightly-direct-pro/x0x-smk37.fwsc  857761 B, identity SMK-37 Pro_900, board smk37"
+      ],
+      "artifacts": {
+        "application": {
+          "path": "/home/agent/dnbox-break-direct-native/source/build/nightly-direct-pro/smk37/x0x.bin",
+          "bytes": 550948,
+          "sha256": "daf36c5ffeecd46a121e06155e76ef8b3ef82291ce819f317532cb22f6ec2510"
+        },
+        "elf": {
+          "path": "/home/agent/dnbox-break-direct-native/source/build/nightly-direct-pro/smk37/x0x.elf",
+          "bytes": 669368,
+          "sha256": "a2dcf72608b20faf3e58f219f51e029fcbdbbc328f2c2732cbce022a95fe1d9e"
+        },
+        "tail": {
+          "path": "/home/agent/dnbox-break-direct-native/source/build/nightly-direct-pro/smk37/app-tail.bin",
+          "bytes": 1266,
+          "sha256": "0cbeeaf7073693a0d5fa9ac6fd3252de669120fceef49720edd0e3c61e0690b0"
+        },
+        "loader": {
+          "path": "/home/agent/dnbox-break-direct-native/source/build/nightly-direct-pro/smk37/loader/ota.bin",
+          "bytes": 8718,
+          "sha256": "ff559f708faaf956dec352ae4ee015dc7f2240404d887627186582c0bf16575c"
+        },
+        "package": {
+          "path": "/home/agent/dnbox-break-direct-native/source/build/nightly-direct-pro/x0x-smk37.fwsc",
+          "bytes": 857761,
+          "sha256": "ac5937e8c0d9e3f81a3e3c19520d22f5d5affabb55020c172d6e0724f3e4877e"
+        }
+      },
+      "xip_free_bytes": 1724,
+      "pool_raw_free_bytes": 8880,
+      "pool_reserve_bytes": 8192,
+      "pool_margin_bytes": 688,
+      "ordinary_ram_free_bytes": 752,
+      "source_stamp_in_elf": true,
+      "source_stamp_in_application": true,
+      "display_version_in_elf": true,
+      "fit_pass": true,
+      "pass": true
+    }
+  },
+  "source_after": {
+    "commit": "dec9c6b8e723a05b98dad8c2249a2a4bfe97ff0e",
+    "tree": "0714ada87cebf59389d8607644b499a0143f9e0d",
+    "status": ""
+  },
+  "pass": true
+}

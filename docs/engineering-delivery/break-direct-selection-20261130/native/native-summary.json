@@ -1,0 +1,117 @@
+{
+  "source": {
+    "commit": "dec9c6b8e723a05b98dad8c2249a2a4bfe97ff0e",
+    "tree": "0714ada87cebf59389d8607644b499a0143f9e0d",
+    "status": ""
+  },
+  "source_after": {
+    "commit": "dec9c6b8e723a05b98dad8c2249a2a4bfe97ff0e",
+    "tree": "0714ada87cebf59389d8607644b499a0143f9e0d",
+    "status": ""
+  },
+  "pass": true,
+  "display_version": "0.0.31",
+  "scope": "Native compile/link/fit only; no hardware or release validation",
+  "baseline": {
+    "commit": "8c92eaa1ea45924d7f121b9de7d7db2be8247b0f",
+    "integration_base": "e7333f30f62628a4b11488e4b177bc8be3321eef",
+    "note": "Build-input paths are identical between the published baseline and integration base; baseline numbers reused from verified native logs.",
+    "xip_free_bytes": {
+      "elite": 552,
+      "pro": 560
+    },
+    "ordinary_ram_free_bytes": 748,
+    "pool_margin_bytes": 688,
+    "pool_reserve_bytes": 8192
+  },
+  "local_source_equivalence": {
+    "commit": "d02ba59624c90e8f07b35934aa4f201f7081a114",
+    "tree": "0714ada87cebf59389d8607644b499a0143f9e0d",
+    "note": "The GitHub connector created different commit metadata. This public-SHA rebuild has the identical source tree and is the retained native qualification."
+  },
+  "models": {
+    "elite": {
+      "exit": 0,
+      "pass": true,
+      "xip_free_bytes": 1716,
+      "ordinary_ram_free_bytes": 752,
+      "pool_raw_free_bytes": 8880,
+      "pool_reserve_bytes": 8192,
+      "pool_margin_bytes": 688,
+      "source_stamp_in_elf": true,
+      "source_stamp_in_application": true,
+      "display_version_in_elf": true,
+      "application_bytes": 550956,
+      "application_sha256": "4075c752f665bab485ee4a7beea4529dbd44b97c96e85e4034cdb859945aa90e",
+      "xip_bytes_saved": 1164,
+      "ordinary_ram_bytes_saved": 4,
+      "application_tail_bytes": 1266
+    },
+    "pro": {
+      "exit": 0,
+      "pass": true,
+      "xip_free_bytes": 1724,
+      "ordinary_ram_free_bytes": 752,
+      "pool_raw_free_bytes": 8880,
+      "pool_reserve_bytes": 8192,
+      "pool_margin_bytes": 688,
+      "source_stamp_in_elf": true,
+      "source_stamp_in_application": true,
+      "display_version_in_elf": true,
+      "application_bytes": 550948,
+      "application_sha256": "daf36c5ffeecd46a121e06155e76ef8b3ef82291ce819f317532cb22f6ec2510",
+      "xip_bytes_saved": 1164,
+      "ordinary_ram_bytes_saved": 4,
+      "application_tail_bytes": 1266
+    }
+  },
+  "inputs": {
+    "nightly-direct-flags.txt": {
+      "bytes": 3195,
+      "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+    },
+    "nightly-payloads/s1-906.pack": {
+      "bytes": 85380,
+      "sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
+    },
+    "nightly-payloads/slot1.img": {
+      "bytes": 60237,
+      "sha256": "77ae0a208740797b35f5a92164980e8a48b1529e5c003ff9e706481719500cf8"
+    },
+    "nightly-payloads/slot2.img": {
+      "bytes": 50061,
+      "sha256": "5c87d668124fff63d092acb0493c94515a9010463c148c0fc9bf522bea0ee947"
+    }
+  },
+  "verified_toolchain_sdk": {
+    "compiler_sha256": "c45189ee624de0430deb0db02e6dce171fb5538e7fe323e3964dc8ac6236240f",
+    "compiler_version": "clang version 4.0.1 () ()",
+    "sdk_pins_sha256": {
+      "cpu/wl82/tools/uboot.boot": "64ccc63e4df3238046fadb200f1b134311d8fe6ec6e3ccb8c8b81379231b867e",
+      "cpu/wl82/tools/cfg_tool.bin": "276579954f076886a6a7694f65dc71c034a63a2c204b76749065c0ac7b010d1b",
+      "cpu/wl82/tools/cfg/eq_cfg_hw.bin": "179ac9f4501d2cf8c3bdbc06fcda1e46228b7ace7e339342c767bb6568de57d8"
+    }
+  },
+  "evidence": {
+    "native-build.json": {
+      "bytes": 9476,
+      "sha256": "aa7ee58d232fa0e523f724ed06d1c6d2f7d9bb4fddb2e9334097698d8d33c953"
+    },
+    "logs/native-elite.log": {
+      "bytes": 1874,
+      "sha256": "bcff59a7c9cbb66e1bfba787601d16ba081838eabfb26f55ac6af9b57890f06e"
+    },
+    "logs/native-pro.log": {
+      "bytes": 1848,
+      "sha256": "cae2fbb3c99f56091b0ce5bb3463ef694014ed2c35ff93fbfb6f87f248d51429"
+    },
+    "native-elite.map.gz": {
+      "bytes": 38041,
+      "sha256": "62c41ef813cb2a29437191a7bf6050cafd37993a9771853ab4f9830271e1fdb0"
+    },
+    "native-pro.map.gz": {
+      "bytes": 37978,
+      "sha256": "6a7ab50c04a1d5d92517e03c5d65df433de06e196ed0b639175ddb2095dca92c"
+    }
+  }
+}
