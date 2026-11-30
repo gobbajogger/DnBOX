@@ -40,7 +40,7 @@ def headers(root, out):
     backup = editor.split("#if SMP_SEC0_BACKUP",1)[1].split("#else",1)[0]
     bodies = [exact_function(storage,"static void st_owner_check(void)"),
               exact_function(editor,"static uint32_t ed_smp_slot(uint32_t k)"),
-              exact_function(backup,"static int ed_smp_copy_4k(uint32_t dst, const uint8_t *src)"),
+              exact_function(backup,"static int ED_COLD ed_smp_copy_4k(uint32_t dst, const uint8_t *src)"),
               exact_function(backup,"static int ed_smp_backup_present(uint32_t k)"),
               exact_function(backup,"static void ed_smp_clear_backup(uint32_t k)"),
               exact_function(backup,"static int ed_smp_restore_sec0(uint32_t k)"),
@@ -146,11 +146,11 @@ def main(output):
         cases={
             "recover": "Matching owner, erased live sample sector, valid shadow. Sixteen ordered 256-byte writes restore the complete sector before LCD initialization. The archived custom splash is reproduced and the first UI frame matches the already-live sample control after project initialization.",
             "live-shadow": "Matching owner, valid live sample and a different valid shadow. Startup clears the stale shadow without erasing or programming the live sample.",
-            "normal": "Foreign owner with custom data, no pending sample shadow and stale OTA staging. Native owner reset restores the factory splash. Five OTA sectors clear. OLD DATA CLEARED expires. Releasing both octaves after the 1.. frame requests UPDATE MODE CANCELLED. Ordinary octave input replaces it with STEPS 17-32 before rendering.",
+            "normal": "Foreign owner with custom data, no pending sample shadow and stale OTA staging. Native owner reset restores the factory splash. Five OTA sectors clear. OLD DATA CLEARED expires. Releasing both octaves after the 1.. frame renders UPDATE MODE CANCELLED, then the notice expires.",
             "owned": "Matching owner, custom text splash, first ordinary frame without a clear notice.",
             "picture": "Matching owner, custom picture splash, first ordinary frame without a clear notice.",
             "hold": "Both octaves stay held. At 5000 ms a due frame displays UPDATE MODE IN 0... At 5001 ms the native loop calls enter_uboot with UBOOT.",
-            "last-release": "At exactly 5000 ms the frame displays UPDATE MODE IN 0.. and shown becomes zero. Both buttons release at 5001 ms. The firmware skips the cancellation notice and renders STEPS 17-32 at the next due frame."
+            "last-release": "At exactly 5000 ms the frame displays UPDATE MODE IN 0.. and both buttons release at 5001 ms. The next frame renders UPDATE MODE CANCELLED."
         },
         scope="Complete production fm1_main on the SMK host with accepted emulated JEDEC, RAM storage, valid and stale sample shadow cases, simulated board interfaces and scripted clocks and buttons. Physical flash, drivers, IRQ/audio timing and actual bootloader execution remain outside this capture."
     )

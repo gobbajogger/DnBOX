@@ -304,6 +304,12 @@ static UI_DRAW void dv_glyph(pref_t r, float ev, float ox, float oy, float sx, f
     }
     if (role == DG_TUNE || (role == DG_NONE && d && name_is(d, "Tune"))) {
         dv_tune_fork(ox, oy, sx, sy, q, col);
+        if (live) {
+            /* As the struck voice decays, move the hit marker independently of tuning. */
+            int x = (int)(ox + 24.f * sx * (1.f - e) + .5f);
+            int y = (int)(oy + 4.f * sy + .5f);
+            cv_rect(x, y, 1, 2, C_WHITE);
+        }
         return;
     }
     if (role == DG_ATTACK) {

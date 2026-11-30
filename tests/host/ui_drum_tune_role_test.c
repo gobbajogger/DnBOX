@@ -20,6 +20,59 @@ static void expected_sweep(int raw)
   previous=y;
  }
 }
+static int nonkick_marker(pref_t tune)
+{
+    int marker = -1;
+    cv_begin(240,28,C_BLACK);
+    dv_glyph(tune,pref_get(tune),4,4,1,1,SOUND_INK);
+    for (int x = 4; x < 36; ++x)
+        if (cv_px[8*240+x] == swap16(C_WHITE) && cv_px[9*240+x] == swap16(C_WHITE)) {
+            CHECK(marker < 0);
+            marker = x;
+        }
+    return marker;
+}
+
+static void test_nonkick_hit(int part, int voice)
+{
+    setup(V_PART,part);
+    ui.sel[part] = (uint8_t)voice;
+    build_pages();
+    int slot = 0;
+    while (slot < 4 && drum_strip_role(pg.r[0][slot]) != DG_TUNE) ++slot;
+    CHECK(slot < 4);
+    pref_t tune = pg.r[0][slot];
+    pref_set(tune,64);
+    run_ms(300);
+    CHECK(pref_get(tune) == 64);
+    CHECK(nonkick_marker(tune) < 0);
+    memcpy(actual,cv_px,sizeof actual);
+
+    now_ms |= 1u;
+    engine_drum(part,voice,1.f);
+    int first = -1, last = -1;
+    for (int i = 0; i < 17; ++i) {
+        int32_t audio[512];
+        engine_render(audio,256);
+        now_ms += 6;
+        int marker = nonkick_marker(tune);
+        if (marker >= 0) {
+            if (first < 0) first = marker;
+            last = marker;
+        }
+        CHECK(pref_get(tune) == 64);
+    }
+    CHECK(first >= 0);
+    CHECK(last > first);
+    for (int i = 0; i < 1000; ++i) {
+        int32_t audio[512];
+        engine_render(audio,256);
+        now_ms += 6;
+    }
+    CHECK(nonkick_marker(tune) < 0);
+    CHECK(!memcmp(actual,cv_px,sizeof actual));
+}
+
 int main(void)
 {
  setup(V_PART,PART_909);ui.sel[PART_909]=0;build_pages();
@@ -52,5 +105,7 @@ int main(void)
   CHECK(cv_px[y*240+x]==swap16(C_WHITE));
   if(step==0)pref_set(r,0); /* next-note preview edit must not fabricate sounding position */
  }
+ test_nonkick_hit(PART_808,D8_SD);
+ test_nonkick_hit(PART_909,DR_LT);
  puts("PASS BD Tune time-constant uses native pitch-drop curve, not name-based oscillator fork");return 0;
 }

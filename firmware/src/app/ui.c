@@ -1156,7 +1156,8 @@ static const char *pref_name(pref_t r)
     if (r.kind == R_ENG && r.a == T_FX) {               /* the page says which effect: the knob, what */
         switch (r.c) {
         case FX_RV_DECAY: return "DECAY";
-        case FX_RV_TONE: case FX_DL_TONE: return "TONE";
+        case FX_RV_TONE: return list_naming ? "REVERB TONE" : "TONE";
+        case FX_DL_TONE: return list_naming ? "DELAY TONE" : "TONE";
         case FX_DL_TIME: return "TIME";
         case FX_DL_FDBK: return "FEEDBACK";
         /* on the FX page the panel title names the effect, so its 60 px strips drop REV/DLY
@@ -2022,7 +2023,8 @@ static void bass_layout_accept(void)
     bass_layout_pending_mask = bass_layout_on_sound_page = 0;
 }
 
-enum { DRUM_MIX_ACCENT = RGB(255, 179, 55), MIX_FIRST_KIT_PAGE = 1 }; /* PARTS, then the drum kits in kit order. */
+#define DRUM_MIX_ACCENT (ui_theme_light ? RGB(104, 60, 10) : RGB(255, 179, 55))
+enum { MIX_FIRST_KIT_PAGE = 1 }; /* PARTS, then the drum kits in kit order. */
 
 /* MIX's page of a drum machine's tracks: which machine (0 / 1), -1 = not one */
 static int drum_mix_page(void)
@@ -6312,7 +6314,10 @@ static UI_DRAW void draw_drum(int band)
             continue;
         if (sel)
             surface_panel(0,y-1,24,DROW,1,col,col,dim(col,5));
-        cv_text(5, vc(&FONT_XS, y - 1, DROW - 1), &FONT_XS, nm, sel ? C_BLACK : muted ? C_LINE : v < NDRUM ? C_GRAY : C_WHITE);
+        uint16_t ink = sel ? C_BLACK : v < NDRUM ? C_GRAY : C_WHITE;
+        cv_text(5, vc(&FONT_XS, y - 1, DROW - 1), &FONT_XS, nm, ink);
+        if (muted)
+            cv_rect(1, y + 3, 3, 1, ink);
         for (c = 0; c < 16; c++) {
             int s = step_of(c), x = col_x(c), hit = s < NSTEPS && sm_get(bits, s);
             if (s >= len) {
@@ -7148,6 +7153,8 @@ static UI_DRAW void draw_mix(int band)
             if (pk > 1)
                 rbox(x + 10, 68 - pk, 6, pk, 3, part_muted(p) ? C_DIM : PART_COL[p]);
             rbox(x + 4, 67 - lvl * 64 / 127, 18, 3, 1, C_WHITE);
+            if (part_muted(p))
+                cv_rect(x + 1, 33, 3, 1, C_GRAY);
         }
     }
     if (band == 0) {                                   /* the master's gain reduction (MASTER and WAVE) */
@@ -7179,7 +7186,7 @@ static UI_DRAW void draw_mix(int band)
             mix_strip_names(nm);
             for (int pos = 0; pos < NPARTS; pos++) {
                 p = part_at(pos);
-                text_c(6 + pos * 38 + 13, 0, &FONT_XS, nm[pos], part_muted(p) ? C_LINE : PART_COL[p]);
+                text_c(6 + pos * 38 + 13, 0, &FONT_XS, nm[pos], part_muted(p) ? C_GRAY : PART_COL[p]);
             }
         }
         night_panel(0,14,118,31,0);

@@ -57,6 +57,37 @@ static void unrelated_fx_touch_keeps_feedback_card(void)
     CHECK(frame_delta(context,8,232,103,154)>1000);
 }
 
+static void fx_list_tone_names(void)
+{
+    setup(V_FX,PART_909);
+    button_tap(B_SEL);
+    CHECK(ui.overlay == O_LIST);
+    const int controls[] = {FX_RV_TONE, FX_DL_TONE};
+    const char *const labels[] = {"REVERB TONE", "DELAY TONE"};
+    for (unsigned i = 0; i < sizeof controls / sizeof controls[0]; ++i) {
+        int row = 0;
+        pref_t ref = PR(R_ENG,T_FX,0,controls[i]);
+        while (row < ui.list_n && !smc_same(ref,list_rows[row])) ++row;
+        CHECK(row < ui.list_n);
+        ui.list_sel = ui.list_top = (uint8_t)row;
+        ui_frame();
+        shot(i == 0 ? "fx-list-reverb-tone" : "fx-list-delay-tone");
+        memcpy(context,fb,sizeof context);
+
+        int y0 = vc(&FONT_B,1,18);
+        cv_begin(240,BAND_H,C_BLACK);
+        cv_text(8,y0,&FONT_B,labels[i],C_WHITE);
+        unsigned ink = 0;
+        for (int y = y0; y < y0 + FONT_B.h; ++y)
+            for (int x = 8; x < 8 + tw(&FONT_B,labels[i]); ++x)
+                if (cv_px[y*240+x] == swap16(C_WHITE)) {
+                    CHECK(context[(MAIN_Y+y)*240+x] == swap16(C_WHITE));
+                    ++ink;
+                }
+        CHECK(ink > 0);
+    }
+}
+
 int main(void)
 {
     static const int raw[]={0,1,52,126,127};
@@ -83,6 +114,7 @@ int main(void)
             }
         CHECK(ink>0);
     }
+    fx_list_tone_names();
     touch_in_own_strip(1);touch_in_own_strip(0);unrelated_fx_touch_keeps_feedback_card();
     printf("PASS FX configured feedback context/knob boundaries: %u checks\n",checks);
     return 0;

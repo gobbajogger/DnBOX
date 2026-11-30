@@ -121,6 +121,7 @@ static void usb_start(void) {}
 static void isr_timer5(void) {}
 static void fm1_timer5_start(void (*f)(void),unsigned p) { CHECK(f==isr_timer5 && p==4); }
 static void fm1_guard_lock_top(void) {}
+static void fm1_delay_lease_start(void) {} /* Audio execution is outside this LCD fixture. */
 static void fm1_irq_enable_all(void) { irq_ready=1; }
 static void ble_prepare(int on)
 {
@@ -209,13 +210,13 @@ static void smk_frame(void)
     case 4752: caption("UPDATE MODE IN 2..","update-hold-2"); break;
     case 5760: caption("UPDATE MODE IN 1..","update-hold-1"); break;
     case 6000:
-        if(branch==NORMAL) { CHECK(cancel_calls==1); caption("STEPS 17-32","update-hold-cancelled"); }
+        if(branch==NORMAL) { CHECK(cancel_calls==1); caption("UPDATE MODE CANCELLED","update-hold-cancelled"); }
         break;
     case 6752:
         if(branch!=NORMAL) caption("UPDATE MODE IN 0..","update-hold-0");
         break;
     case 6768:
-        if(branch==LAST_TICK_RELEASE) { CHECK(!cancel_calls); caption("STEPS 17-32","update-last-tick-release"); }
+        if(branch==LAST_TICK_RELEASE) { CHECK(cancel_calls==1); caption("UPDATE MODE CANCELLED","update-last-tick-release"); }
         break;
     case 8160:
         CHECK(!ui.msg_until); shot("update-cancel-expired"); longjmp(completed,1);
@@ -227,7 +228,9 @@ static void observe_firmware_say(const char *a,const char *b) {
     ui_say(a,b);
 }
 #define ui_say observe_firmware_say
+#define ED_COLD
 #include "normal_bodies.inc"
+#undef ED_COLD
 #undef ui_say
 
 static void seed_splash(int picture) {

@@ -2,6 +2,37 @@
 #define SMC_UI_MAIN unused_smc_ui_main
 #include "smc_ui_test.c"
 static void snap(const char *name){project_t *b=malloc(sizeof proj);CHECK(b);memcpy(b,&proj,sizeof proj);ui_frame();CHECK(!memcmp(b,&proj,sizeof proj));free(b);shot(name);}
+static void mute_marks_are_visible(void)
+{
+    const unsigned themes[] = {0, 5};
+    for (unsigned i = 0; i < sizeof themes / sizeof themes[0]; ++i) {
+        for (int part = PART_909; part <= PART_808; ++part) {
+            setup(V_SEQ,part);
+            palette_set(themes[i]);
+            memset(cur_pat()->drum[part].hit,0,sizeof cur_pat()->drum[part].hit);
+            ui.sel[part] = 0;
+            seq.vmute = 3u << (part * NDRUM);
+            ui_frame();
+            CHECK(fb[(MAIN_Y+4)*240+2] == swap16(C_BLACK));
+            CHECK(fb[(MAIN_Y+DROW+4)*240+2] == swap16(C_GRAY));
+            shot(themes[i] ? (part == PART_909 ? "mute-909-light" : "mute-808-light") :
+                             (part == PART_909 ? "mute-909-dark" : "mute-808-dark"));
+            seq.vmute = 0;
+            ui_frame();
+            CHECK(fb[(MAIN_Y+DROW+4)*240+2] != swap16(C_GRAY));
+        }
+        setup(V_MIX,PART_909);
+        palette_set(themes[i]);
+        seq.mute = MUTE_MASK[PART_808];
+        ui_frame();
+        CHECK(fb[(MAIN_Y+33)*240+45] == swap16(C_GRAY));
+        shot(themes[i] ? "mute-mix-light" : "mute-mix-dark");
+        seq.mute = 0;
+        ui_frame();
+        CHECK(fb[(MAIN_Y+33)*240+45] != swap16(C_GRAY));
+    }
+}
+
 int main(void){
  /* Compare every pixel of the actual first two sequencer cells to their flat
   * roundrects, including the antialiased corners and hit/empty semantics. */
@@ -39,5 +70,6 @@ int main(void){
  setup(V_MIX,PART_909);for(int p=0;p<NPARTS;p++)eng_peak[p]=5000+p*5000;seq.mute=MUTE_MASK[PART_808];CHECK(part_muted(PART_808));CHECK(!part_muted(PART_909));snap("active-mix-muted");
  setup(V_MIX,PART_909);*page_of(V_MIX)=1;build_pages();for(int v=0;v<NDRUM;v++)eng_hit[0][v]=20+20*v;snap("active-mix909");
  setup(V_MIX,PART_303B);*page_of(V_MIX)=4;build_pages();now_ms=5000;for(int i=0;i<SCOPE_N;i++)eng_scope[i]=(int16_t)(20000*sinf(i*.12f));eng_scope_w+=SCOPE_N;snap("active-wave-fixture");
+ mute_marks_are_visible();
  printf("main_material PASS %u checks; synthetic engine telemetry, no hardware\n",checks);return 0;
 }

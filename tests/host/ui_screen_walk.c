@@ -2,6 +2,15 @@
 /* Production host frames, not visual approval or golden-reference generation. */
 #define SMC_UI_MAIN retained_fixture_main
 #include "smc_ui_test.c"
+static void setup_walk(int view, int part)
+{
+    setup(view,part);
+    if (getenv("SMC_UI_LIGHT")) {
+        proj.set.palette = 5;
+        palette_set(proj.set.palette);
+    }
+}
+
 static void walkshot(const char *name) {
  const char *family="ordinary";
  if(!strncmp(name,"global-",7))family="global";
@@ -20,7 +29,7 @@ int main(void)
         if(view==V_GEN && (part<PART_303A || part>PART_303B)) continue;
         int voices=(view==V_PART && part<NKIT)?NDRUM:1;
         for(int voice=0;voice<voices;voice++) {
-            setup(view,part);
+            setup_walk(view,part);
             if(part<NKIT) ui.sel[part]=(uint8_t)voice;
             build_pages(); int pages=pg.n;
             CHECK(pages>0 && pages<=32);
@@ -42,7 +51,7 @@ int main(void)
         }
     }
     /* A bare V_GLO is not a reachable screen: GLOBAL requires O_LIST and its real rows. */
-    setup(V_HOME,PART_303A);button_tap(B_GLO);
+    setup_walk(V_HOME,PART_303A);button_tap(B_GLO);
     CHECK(ui.view==V_GLO && ui.overlay==O_LIST);
     for(int section=-1;section<6;section++) {
         global_index();
@@ -63,7 +72,7 @@ int main(void)
   if(view==V_GEN && (part<PART_303A || part>PART_303B))continue;
   int voices=(view==V_PART && part<NKIT)?NDRUM:1;
   for(int voice=0;voice<voices;voice++) {
-   setup(view,part);if(part<NKIT)ui.sel[part]=(uint8_t)voice;
+   setup_walk(view,part);if(part<NKIT)ui.sel[part]=(uint8_t)voice;
    build_pages();button_tap(B_SEL);if(ui.overlay!=O_LIST)continue;
    CHECK(ui.list_n>0 && ui.list_n<=LIST_MAX);lists++;
    for(int back=0;back<LIST_MAX;back++){int before=ui.list_sel;list_move(-1);if(ui.list_sel==before)break;}
@@ -85,7 +94,7 @@ int main(void)
  }
 
     for(unsigned kind=0;kind<4;kind++)for(int part=PART_303A;part<=PART_303B;part++) {
-      setup(V_PART,part);
+      setup_walk(V_PART,part);
       CHECK(engine_bass_select_preset(part-PART_303A,kind,0,&proj.sound)==0);
       for(int block=0;block<12;block++){int32_t audio[512];engine_render(audio,256);}
       CHECK(!engine_bass_preset_pending(part-PART_303A));build_pages();int pages=pg.n;
@@ -98,24 +107,32 @@ int main(void)
 
     /* Owner-review routes omitted by the ordinary default-bank traversal. */
     for(unsigned kind=0;kind<4;kind++)for(int part=PART_303A;part<=PART_303B;part++) {
-      setup(V_SEQ,part);
+      setup_walk(V_SEQ,part);
       CHECK(engine_bass_select_preset(part-PART_303A,kind,0,&proj.sound)==0);
       for(int block=0;block<12;block++){int32_t audio[512];engine_render(audio,256);}
       CHECK(!engine_bass_preset_pending(part-PART_303A));build_pages();int pages=pg.n;
-      CHECK(pages==3);
+      int has_arp=X0X_ARP_HOOKS &&
+          (kind==ORIGINAL_SOUND_SYNTHONE || kind==ORIGINAL_SOUND_JUNO);
+      CHECK(pages==3+has_arp);
+      if(has_arp) {
+       CHECK(!strcmp(pg.title[3],"ARP SEQ"));
+       CHECK(pg.r[3][0].kind==R_ARP && pg.r[3][0].a==ARP_F_LENGTH);
+       CHECK(pg.r[3][1].kind==R_ARP && pg.r[3][1].a==ARP_F_INTERVAL);
+       CHECK(pg.r[3][2].kind==R_ARP && pg.r[3][2].a==ARP_F_GATE);
+      }
       for(int page=0;page<pages;page++) {
        *page_of(V_SEQ)=(uint8_t)page;build_pages();
        memset(blit_hash,0,sizeof blit_hash);memset(cv_tile_valid,0,sizeof cv_tile_valid);ui_frame();
        char name[80];snprintf(name,sizeof name,"engine-seq-%u-part-%d-page-%d",kind,part,page);walkshot(name);total++;
       }
     }
-    setup(V_HOME,PART_909);button_tap(B_PLAY);{int32_t audio[512];engine_render(audio,256);}CHECK(seq.playing);
+    setup_walk(V_HOME,PART_909);button_tap(B_PLAY);{int32_t audio[512];engine_render(audio,256);}CHECK(seq.playing);
     {
      memset(blit_hash,0,sizeof blit_hash);memset(cv_tile_valid,0,sizeof cv_tile_valid);ui_frame();
      const char *name="home-playing";walkshot(name);total++;
     }
     button_tap(B_PLAY);{int32_t audio[512];engine_render(audio,256);}CHECK(!seq.playing);
-    setup(V_HOME,PART_909);button_tap(B_GLO);CHECK(ui.overlay==O_LIST);
+    setup_walk(V_HOME,PART_909);button_tap(B_GLO);CHECK(ui.overlay==O_LIST);
     ui.list_sel=4;button_tap(B_SEL);CHECK(ui.glo_section==4);
     int clear_row=-1;
     for(int row=0;row<ui.list_n;row++)if(list_rows[row].kind==R_ACT && list_rows[row].a==ACT_CLEAR_PAT)clear_row=row;
@@ -127,12 +144,12 @@ int main(void)
 
     for(int view=0;view<NVIEWS;view++)for(int part=0;part<NPARTS;part++)for(int button=0;button<NB;button++) {
       if(view==V_GLO || (view==V_GEN && (part<PART_303A||part>PART_303B)))continue;
-      setup(view,part);held_btn=ui.btn=1u<<button;ui.help=button+1;
+      setup_walk(view,part);held_btn=ui.btn=1u<<button;ui.help=button+1;
       memset(blit_hash,0,sizeof blit_hash);memset(cv_tile_valid,0,sizeof cv_tile_valid);ui_frame();
       CHECK(ui.help==button+1);char name[80];snprintf(name,sizeof name,"help-view-%d-part-%d-button-%d",view,part,button);walkshot(name);total++;
     }
     for(int modal=0;modal<4;modal++) {
-      setup(V_HOME,PART_909);
+      setup_walk(V_HOME,PART_909);
       if(modal==0)ask(ACT_RESET,0,"RESET PROJECT","SAMPLES KEPT; EDITS LOST");
       if(modal==1)say("SAVED",0);
       if(modal==2)say("NEXT: PAT 16",0);

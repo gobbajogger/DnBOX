@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Linker regions are ordinary bounded host arrays. The main prefix selects
  * the production RAM-only startup path when no flash chip is present. */
-static uint32_t ram_zero[3][4], ram_copy[3][4];
-static uint32_t rom[3][4] = {{1,2,3,4},{5,6,7,8},{9,10,11,12}};
+static uint32_t ram_zero[3][4], ram_copy[4][4];
+static uint32_t rom[4][4] = {{1,2,3,4},{5,6,7,8},{9,10,11,12},{13,14,15,16}};
 #define _bss_start ram_zero[0]
 #define _bss_end (_bss_start+4)
 #define _pool_start ram_zero[1]
@@ -18,6 +18,9 @@ static uint32_t rom[3][4] = {{1,2,3,4},{5,6,7,8},{9,10,11,12}};
 #define _c1_start ram_copy[2]
 #define _c1_end (_c1_start+4)
 #define _c1_load rom[2]
+#define _s1_hot_start ram_copy[3]
+#define _s1_hot_load rom[3]
+#define _s1_hot_load_end (_s1_hot_load+4)
 static struct { uint8_t p3_rst, wdt_con; uint32_t rst_src; } fm1_boot;
 static uint8_t safe_mode;
 static struct { uint32_t magic, crash_seen, boots; } x0x_dbg;
