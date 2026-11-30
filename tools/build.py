@@ -637,7 +637,7 @@ def build_app():
                     "-plugin-opt=-function-sections", "-plugin-opt=-data-sections",
                     "-plugin-opt=-fp-contract=off", "--sort-section=alignment"]
     tc("pi32v2/bin/ld", *lto_link, "--gc-sections", *factory_roots, "-e", "_start", "-T", ld, *objs, "-o", elf)
-    for sect in ("text.bin", "data.bin", "ramtext.bin", "c1text.bin", "xdata.bin"):
+    for sect in ("text.bin", "data.bin", "ramtext.bin", "c1text.bin", "xdata.bin", "app-tail.bin"):
         (OUT / sect).unlink(missing_ok=True)
     *_, syms, dis, rt = tc_all(("common/bin/objcopy", "-O", "binary", "-j", ".xdata", elf, OUT / "xdata.bin"),
                                ("common/bin/objcopy", "-O", "binary", "-j", ".text", elf, OUT / "text.bin"),
@@ -653,6 +653,11 @@ def build_app():
         tc("common/bin/objcopy", "-O", "binary", "-j", ".fittab_const", elf, const_bin)
         if not const_bin.is_file() or const_bin.read_bytes() != fittab_rodata():
             raise SystemExit("FITTAB: linked constants differ from the app's expected payload")
+    if fittab_in_app():
+        tail = OUT / "app-tail.bin"
+        tc("common/bin/objcopy", "-O", "binary", "-j", ".app_tail", elf, tail)
+        if not tail.is_file() or not tail.stat().st_size:
+            raise SystemExit("app tail: no linked data")
     (OUT / "x0x.dis").write_text(dis)
 
     def symv(name):
@@ -734,6 +739,10 @@ FITTAB_RODATA_SOURCES = (
     ("chicago_program_private.h", "original_chicago_factory_codes", 2005, "chicago", "fittab_chicago_program.h"),
     ("program_values_compact.h", "compact_miami_factory_codes", 480, "miami", "fittab_program_values.h"),
 )
+APP_TAIL_SYMBOLS = {
+    "chicago": ("original_chicago_factory_names",),
+    "miami": ("compact_miami_names", "compact_miami_name_offsets"),
+}
 
 
 def fittab_rodata_enabled():
@@ -773,8 +782,15 @@ def fittab_rodata(*, generate_headers=False):
         payload += words
         if generate_headers:
             attribute = f'__attribute__((section(".fittab_const.{section}"), aligned(1)))\n'
-            (GEN / output).write_text(source[:decl.start()] + layout + attribute +
-                                      declaration + source[decl.end():])
+            header = source[:decl.start()] + layout + attribute + declaration + source[decl.end():]
+            if fittab_in_app():
+                for name in APP_TAIL_SYMBOLS[section]:
+                    pattern = rf"^static const (?:char|uint16_t) {name}\["
+                    attribute = f'__attribute__((section(".app_tail.{name}")))\n'
+                    header, count = re.subn(pattern, lambda match: attribute + match[0], header, flags=re.M)
+                    if count != 1:
+                        raise SystemExit(f"app tail: expected one array for {name}")
+            (GEN / output).write_text(header)
     return bytes(payload)
 
 
@@ -1179,7 +1195,9 @@ def main():
     break_dir = os.environ.get("DNBOX_LOCAL_FIVE_BREAKS")
     breaks = tuple((Path(break_dir) / f"slot{i}.img").read_bytes() for i in (1, 2)) if break_dir else None
     app_fittab = fittab if fittab_in_app() else None
-    pkg = fm1pkg_make.ufw(fm1pkg_make.flash_image(img, fm1pkg_make.KEY, app_fittab), ota, PRODUCT, xdata=xdata,
+    app_tail = (OUT / "app-tail.bin").read_bytes() if fittab_in_app() else b""
+    flash = fm1pkg_make.flash_image(img, fm1pkg_make.KEY, app_fittab, app_tail=app_tail)
+    pkg = fm1pkg_make.ufw(flash, ota, PRODUCT, xdata=xdata,
                           fittab=None if app_fittab is not None else fittab,
                           fdata=fdata, s1_split=split, break_images=breaks)
     (pkg_dir / name).write_bytes(pkg)

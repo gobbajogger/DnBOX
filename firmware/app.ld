@@ -41,6 +41,7 @@ MEMORY
     BLERAM (rw)  : ORIGIN = 0x01C7C400, LENGTH = 0x1000
     XDATA  (r)   : ORIGIN = 0x020A9000, LENGTH = 0x2000
     FTCONST (r)  : ORIGIN = 0x020FA590, LENGTH = 0xA70
+    APP_TAIL (r) : ORIGIN = 0x02097000, LENGTH = 0x520
 }
 SECTIONS
 {
@@ -589,5 +590,7 @@ SECTIONS
     .fittab_const : { *(.fittab_const.chicago) *(.fittab_const.miami) } > FTCONST
     ASSERT(ADDR(.fittab_const) == 0x020FA590, "FITTAB const address")
     ASSERT(SIZEOF(.fittab_const) == 0 || SIZEOF(.fittab_const) == 2485, "FITTAB const span")
+    /* Encrypted app.bin bytes between the SMK-37 controller and cfg_tool.bin. */
+    .app_tail : { *(.app_tail.*) } > APP_TAIL
     /DISCARD/ : { *(.comment) *(.note*) }
 }

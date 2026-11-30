@@ -208,7 +208,7 @@ def sdk_file(rel):
         raise SystemExit(f"fm1pkg_make: {path}: {e.strerror}. Set AC79_SDK to a JieLi AC79 SDK checkout.")
 
 
-def flash_image(app, key, app_fittab=None):
+def flash_image(app, key, app_fittab=None, *, app_tail=b""):
     spl = sdk_file("uboot.boot")                         # SDK SPL, BANKCB-encoded as in the SDK
     cfg_tool = sdk_file("cfg_tool.bin")
     eq = sdk_file("cfg/eq_cfg_hw.bin")
@@ -233,6 +233,11 @@ def flash_image(app, key, app_fittab=None):
     if len(app) > APP_CODE_MAX:
         raise SystemExit(f"app is {len(app)} B, the app code area is {APP_CODE_MAX} B"
                          + (" (the Bluetooth block follows)" if APP_CODE_MAX < APP_SLOT else ""))
+    if app_tail:
+        tail = BLE_HI - 0x4120                 # app.bin starts at flash 0x4120
+        if BOARD != "smk37" or tail < APP_CODE_MAX or len(app_tail) > APP_SLOT - tail:
+            raise ValueError("app tail exceeds the SMK-37 space after the controller")
+        app = app.ljust(tail, b"\xff") + app_tail
     app = app + b"\xFF" * (APP_SLOT - len(app))
     blk = 0x120 + APP_SLOT + len(cfg_tool)              # app_area_head block size
     area = bytearray(b"\xFF" * blk)
@@ -371,12 +376,14 @@ def main():
     ap.add_argument("--xdata", type=Path, help="SMK: the 8 KiB XDATA region image (build/<board>/xdata.img)")
     ap.add_argument("--fittab", type=Path, help="SMK: the 4 KiB FITTAB region image (build/<board>/fittab.img)")
     ap.add_argument("--fdata", type=Path, help="SMK: the FDATA region image (build/<board>/fdata.img)")
+    ap.add_argument("--app-tail", type=Path, help="SMK: immutable constants after the Bluetooth block")
     a = ap.parse_args()
     global SDK
     SDK = a.sdk
     set_board(a.board)
     a.product = a.product or BOARDS[a.board][2]
-    pkg = ufw(flash_image(a.app.read_bytes(), a.key), a.ota.read_bytes(), a.product,
+    tail = a.app_tail.read_bytes() if a.app_tail else b""
+    pkg = ufw(flash_image(a.app.read_bytes(), a.key, app_tail=tail), a.ota.read_bytes(), a.product,
               xdata=a.xdata.read_bytes() if a.xdata else None,
               fittab=a.fittab.read_bytes() if a.fittab else None,
               fdata=a.fdata.read_bytes() if a.fdata else None)
