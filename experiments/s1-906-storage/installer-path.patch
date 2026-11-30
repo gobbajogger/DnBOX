@@ -1,0 +1,520 @@
+diff --git a/firmware/hal/fm1_flash_map.h b/firmware/hal/fm1_flash_map.h
+index 03b4f62c..07466643 100644
+--- a/firmware/hal/fm1_flash_map.h
++++ b/firmware/hal/fm1_flash_map.h
+@@ -144,14 +144,20 @@ _Static_assert(FL_FITTAB_LO == 0xFE000u && FL_FITTAB_HI == 0xFF000u &&
+                FL_FITTAB_LO == FL_USRRES_HI && FL_FITTAB_HI == FL_KEYMAC_LO &&
+                FL_WIN_SAFE(FL_FITTAB_LO, FL_FITTAB_HI) && FL_FITTAB_HDR == 16u,
+                "SMK: FITTAB is the 4 KiB spare between USR and key_mac; never key_mac");
++#if defined(DNBOX_INSTALL_S1_906) && DNBOX_INSTALL_S1_906
++#define DNBOX_S1_906_LDR_OK(off,n) (FL_IN(off,n, DNBOX_S1_906_BANK_HEAD_OFF, FL_SMP_HI) || \
++    FL_IN(off,n, DNBOX_S1_906_BANK_TAIL_OFF, DNBOX_S1_906_BANK_TAIL_OFF + DNBOX_S1_906_BANK_TAIL_SIZE))
++#else
++#define DNBOX_S1_906_LDR_OK(off,n) 0
++#endif
+ /* the update loader (loader.c): the app area, and records only in the VM below BTIF */
+ #if defined(X0X_SMC_VENDOR_TEST) && X0X_SMC_VENDOR_TEST
+-#define FL_LDR_RANGE_OK(off, n) (FL_IN(off, n, FL_APP_LO, FL_APP_HI) || \
++#define FL_LDR_RANGE_OK(off, n) (DNBOX_S1_906_LDR_OK(off,n) || FL_IN(off, n, FL_APP_LO, FL_APP_HI) || \
+                                FL_IN(off, n, FL_REC_LO, 0xAB000u) || FL_IN(off, n, 0xAF000u, FL_REC_HI) || \
+                                FL_IN(off, n, FL_FITTAB_LO, FL_FITTAB_HI) || \
+                                (FL_FDATA_SIZE && FL_IN(off, n, FL_FDATA_LO, FL_FDATA_HI)))
+ #else
+-#define FL_LDR_RANGE_OK(off, n) (FL_IN(off, n, FL_APP_LO, FL_APP_HI) || FL_IN(off, n, FL_REC_LO, FL_REC_HI) || \
++#define FL_LDR_RANGE_OK(off, n) (DNBOX_S1_906_LDR_OK(off,n) || FL_IN(off, n, FL_APP_LO, FL_APP_HI) || FL_IN(off, n, FL_REC_LO, FL_REC_HI) || \
+                                FL_IN(off, n, FL_FITTAB_LO, FL_FITTAB_HI) || \
+                                (FL_FDATA_SIZE && FL_IN(off, n, FL_FDATA_LO, FL_FDATA_HI)))
+ #endif
+diff --git a/firmware/loader/ldr_core.c b/firmware/loader/ldr_core.c
+index d27ba30c..b8a9d2b9 100644
+--- a/firmware/loader/ldr_core.c
++++ b/firmware/loader/ldr_core.c
+@@ -209,6 +209,40 @@ static int ldr_region(const uint8_t *hdr, uint8_t *sec, uint8_t *cur, uint32_t w
+  * rules as FITTAB: a wrong length -16, a wrong CRC -17, no entry leaves the region (the app then finds no
+  * pack and Synth One plays INIT). Slot 2 ends at FL_FDATA_LO (app/slots.c); the installers back up and
+  * restore a slot-2 sample that the shorter slot no longer holds before this runs. */
++#if DNBOX_INSTALL_S1_906
++#include "ldr_sample_bound.h"
++#define BANK_HEAD 104u
++#define BANK_TAIL 105u
++/* Require one and only one of each extent, before any writes. No legacy
++ * type-103 entry can accompany the replacement. */
++static int ldr_906(const uint8_t *hdr, uint8_t *sec, uint8_t *cur, unsigned write)
++{
++    unsigned head = 0, tail = 0, legacy = 0;
++    int rc;
++    for (unsigned i = 0; i < ota_rd16(hdr + 8); i++) {
++        const uint8_t *e = hdr + 0x40 + i * 0x50u;
++        unsigned t = ota_rd16(e);
++        if ((t == BANK_HEAD || t == BANK_TAIL) && ota_rd32(e + 8) < 0x400u)
++            return -18;
++        head += t == BANK_HEAD; tail += t == BANK_TAIL; legacy += t == 103u;
++    }
++    if (head != 1u || tail != 1u || legacy) return -18;
++    if (!write) {
++        const uint32_t sample[] = {0xC2000u, 0xD6000u, 0xB0000u, 0xB1000u};
++        for (unsigned i = 0; i < 4u; i++) {
++            const uint32_t cap = i & 1u ? DNBOX_S1_906_BREAK2_SIZE : DNBOX_S1_906_BREAK1_SIZE;
++            if (ldr_fread(sample[i], sec, 32u) || !ldr_sample_header_fits(sec, cap)) return -20;
++        }
++    }
++    /* Tail first on write, then the head. The existing updater
++     * retains its record until every region has passed readback. */
++    rc = ldr_region(hdr, sec, cur, write, BANK_TAIL, DNBOX_S1_906_BANK_TAIL_OFF,
++                    DNBOX_S1_906_BANK_TAIL_OFF + DNBOX_S1_906_BANK_TAIL_SIZE, -18);
++    if (rc) return rc;
++    return ldr_region(hdr, sec, cur, write, BANK_HEAD, DNBOX_S1_906_BANK_HEAD_OFF, FL_SMP_HI, -18);
++}
++#define ldr_split_bank(hdr, sec, cur, write) ldr_906(hdr, sec, cur, write)
++#endif
+ #define LDR_FD_TYPE 103u
+ #if FL_FDATA_SIZE
+ _Static_assert(FL_FDATA_LO % 0x1000u == 0u && FL_FDATA_HI == 0xF4000u && FL_FDATA_LO >= 0xC2000u,
+@@ -222,6 +256,9 @@ _Static_assert(FL_FDATA_LO % 0x1000u == 0u && FL_FDATA_HI == 0xF4000u && FL_FDAT
+ #define ldr_fdata(hdr, sec, cur, write) 0
+ #endif
+ 
++#ifndef ldr_split_bank
++#define ldr_split_bank(hdr, sec, cur, write) 0
++#endif
+ static int ldr_session(void)
+ {
+     static uint8_t hdr[0x400], sec[0x1000], cur[0x1000];
+@@ -247,6 +284,8 @@ static int ldr_session(void)
+         return rc;
+     if ((rc = ldr_fdata(hdr, sec, cur, 0)) != 0)
+         return rc;
++    if ((rc = ldr_split_bank(hdr, sec, cur, 0)) != 0)
++        return rc;
+     /* 3. app area, sector by sector */
+     for (s = LDR_APP_LO; s < LDR_APP_HI; s += 0x1000u) {
+         for (k = 0; k < 0x1000u; k += 512u)
+@@ -264,6 +303,8 @@ static int ldr_session(void)
+         return rc;
+     if ((rc = ldr_fdata(hdr, sec, cur, 1)) != 0)
+         return rc;
++    if ((rc = ldr_split_bank(hdr, sec, cur, 1)) != 0)
++        return rc;
+     /* 4. finish: the host confirms, the record goes, the SPL boots the app */
+     for (i = 0; i < 4u; i++)
+         if (!ota_read(0xF0000000u, sec, 8))
+diff --git a/firmware/loader/ldr_sample_bound.h b/firmware/loader/ldr_sample_bound.h
+new file mode 100644
+index 00000000..2ba2b632
+--- /dev/null
++++ b/firmware/loader/ldr_sample_bound.h
+@@ -0,0 +1,20 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++#ifndef LDR_SAMPLE_BOUND_H
++#define LDR_SAMPLE_BOUND_H
++#include <stdint.h>
++
++/* The loader reads the active and recovery headers before any sector write.
++ * Unrecognized format is not proof that an occupied slot is empty. */
++static int ldr_sample_header_fits(const uint8_t h[32], uint32_t capacity)
++{
++    unsigned i;
++    for (i = 0; i < 32u && h[i] == 255u; ++i) {}
++    if (i == 32u) return 1;
++    if (h[0] != 'F' || h[1] != 'S' || h[2] != 'M' || h[3] != 'P' ||
++        h[4] != 1u || h[5] || !h[6] || h[6] > 16u || capacity < 512u)
++        return 0;
++    uint32_t len = (uint32_t)h[16] | (uint32_t)h[17] << 8 |
++                   (uint32_t)h[18] << 16 | (uint32_t)h[19] << 24;
++    return len <= capacity - 512u;
++}
++#endif
+diff --git a/firmware/src/app/editor.c b/firmware/src/app/editor.c
+index 980d3272..44873418 100644
+--- a/firmware/src/app/editor.c
++++ b/firmware/src/app/editor.c
+@@ -934,14 +934,22 @@ static void ED_COLD ed_handle(const uint8_t *f, uint32_t n)
+                                                        * 32 B as read now, each byte 2 x 7 bits, low first: the
+                                                        * installers compare them with the package (read back) */
+         uint32_t k;
++#if DNBOX_DIAG_S1_906_SPLIT
++        const uint8_t *h = (const uint8_t *)FL_XIP(DNBOX_S1_906_BANK_HEAD_OFF);
++#else
+         const uint8_t *h = (const uint8_t *)FL_XIP(FL_FDATA_LO);
++#endif
+ #if X0X_S1C
+         ed_b(s1_part_programs() != 0);
+ #else
+         ed_b(0);
+ #endif
+         for (k = 0; k < FL_FDATA_HDR; k++) {
+-            uint32_t v = FL_FDATA_SIZE ? h[k] : 0xFFu;
++            uint32_t v = (FL_FDATA_SIZE
++#if DNBOX_DIAG_S1_906_SPLIT
++                || 1
++#endif
++                ) ? h[k] : 0xFFu;
+             ed_b(v);
+             ed_b(v >> 7);
+         }
+diff --git a/tests/host/s1_split_package_test.py b/tests/host/s1_split_package_test.py
+new file mode 100644
+index 00000000..24936748
+--- /dev/null
++++ b/tests/host/s1_split_package_test.py
+@@ -0,0 +1,47 @@
++#!/usr/bin/env python3
++# SPDX-License-Identifier: GPL-3.0-only
++"""Local 906-entry package checks. Arguments: Elite and Pro .fwsc files."""
++from pathlib import Path
++import sys
++from types import SimpleNamespace
++import unittest
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / 'tools'))
++import add_ctl
++import fm1_install
++import fm1pkg_make as pm
++
++PACKAGES = [Path(x) for x in sys.argv[1:]]
++del sys.argv[1:]
++
++
++class SplitPackages(unittest.TestCase):
++    def test_both_models(self):
++        for package in PACKAGES:
++            with self.subTest(package=package):
++                raw = package.read_bytes()
++                product, logical = add_ctl.logical_of(raw)
++                self.assertIsNone(fm1_install.package_damage(logical))
++                self.assertIsNone(fm1_install.package_fdata(logical))
++                pack = fm1_install.package_split_bank(logical)
++                self.assertEqual(len(pack), 85380)
++                self.assertEqual(pm.slotmap_of(logical), list(pm.S1_SPLIT_MAP))
++                corrupt = bytearray(logical)
++                corrupt[corrupt.index(pack[:pm.S1_SPLIT_SIZES[0]]) + 50] ^= 1
++                with self.assertRaises(fm1_install.InstallError):
++                    fm1_install.package_split_bank(corrupt)
++                # Fail before the send/check path, even in loader mode.
++                closed = []
++                dev = SimpleNamespace(id=SimpleNamespace(text=product, loader=True),
++                                      link=SimpleNamespace(close=lambda: closed.append(True)))
++                up = fm1_install.Updater(None, None)
++                with self.assertRaisesRegex(fm1_install.InstallError, 'verified sample backup'):
++                    up.install(dev, logical, product)
++                self.assertEqual(closed, [True])
++
++
++if __name__ == '__main__':
++    if len(PACKAGES) != 2:
++        raise SystemExit('pass the two .fwsc packages')
++    unittest.main(verbosity=2)
+diff --git a/tests/ldr_test.c b/tests/ldr_test.c
+index 9e4dec9c..42684526 100644
+--- a/tests/ldr_test.c
++++ b/tests/ldr_test.c
+@@ -30,6 +30,13 @@
+ 
+ static uint8_t nor[0x100000], *logical;
+ static size_t logical_len;
++#if DNBOX_INSTALL_S1_906
++static uint32_t tear_at;
++#define SPLIT_WRITE(off,n) (((off)>=0xD2000u && (off)+(n)<=0xD6000u) || \
++                            ((off)>=0xE3000u && (off)+(n)<=0xF4000u))
++#else
++#define SPLIT_WRITE(off,n) 0
++#endif
+ static uint8_t rx[1024];
+ static uint32_t rx_len, rx_full, now_ms, requests, erases, bad_range, record_cleared, f0_asked;
+ 
+@@ -99,7 +106,7 @@ static int ldr_erase(uint32_t off)
+     if ((off & 0xFFFu) || off < 0x4000u ||
+         (off >= T_ERASE_HI
+ #if BOARD_SMK37
+-         && !(off >= T_FT_LO && off < T_FT_HI) && !(off >= T_FD_LO && off < T_FD_HI)
++         && !(off >= T_FT_LO && off < T_FT_HI) && !(off >= T_FD_LO && off < T_FD_HI) && !SPLIT_WRITE(off,4096u)
+ #endif
+         )) bad_range++;
+     if (off < 0x4000u || off >= 0xFF000u) { printf("ERASE IN A PROTECTED RANGE %#x\n", off); exit(1); }
+@@ -116,9 +123,15 @@ static int ldr_prog(uint32_t off, const void *p, uint32_t n)
+     if (off + n > T_APP_HI &&
+         !(off >= T_XD_LO && off + n <= T_XD_HI) &&
+         !(off >= T_FT_LO && off + n <= T_FT_HI) &&
+-        !(off >= T_FD_LO && off + n <= T_FD_HI)) bad_range++;   /* app area, XDATA, FITTAB or FDATA */
++        !(off >= T_FD_LO && off + n <= T_FD_HI) && !SPLIT_WRITE(off,n)) bad_range++;   /* app area, XDATA, FITTAB or FDATA */
+ #else
+     if (off + n > T_APP_HI) bad_range++;
++#endif
++#if DNBOX_INSTALL_S1_906
++    if (tear_at && off == tear_at) {
++        for (i = 0; i < n/2u; i++) nor[off + i] &= s[i];
++        return -1;
++    }
+ #endif
+     for (i = 0; i < n; i++) nor[off + i] &= s[i];
+     return 0;
+@@ -212,6 +225,76 @@ static void protect_fill(void) {}
+ static int protect_ok(void) { return 1; }
+ #endif
+ 
++#if DNBOX_INSTALL_S1_906
++#include <assert.h>
++static uint8_t baseline[sizeof nor];
++static void sample_from_file(const char *path, unsigned address, unsigned expected)
++{
++    FILE *f = fopen(path, "rb");
++    assert(f && fread(nor + address, 1, expected, f) == expected && fgetc(f) == EOF);
++    fclose(f);
++}
++static void reset_counters(void)
++{
++    erases = bad_range = record_cleared = f0_asked = tear_at = 0;
++}
++static void sample_ok(void)
++{
++    assert(!memcmp(nor+0xC2000u, baseline+0xC2000u, 65536u));
++    assert(!memcmp(nor+0xD6000u, baseline+0xD6000u, 53248u));
++    assert(!memcmp(nor+0xB0000u, baseline+0xB0000u, 45056u));
++    assert(protect_ok() && bad_range == 0);
++}
++int main(int argc, char **argv)
++{
++    assert(argc == 5);
++    size_t olen;
++    uint8_t *old = load_logical(argv[1], &olen);
++    logical = load_logical(argv[2], &logical_len);
++    uint32_t plen, tlen;
++    uint32_t po = entry_of(logical, 104, &plen), to = entry_of(logical, 105, &tlen);
++    assert(po && to && plen == 69632 && tlen == 16384);
++    memset(nor, 255, sizeof nor);
++    memcpy(nor, old + flash_off(old), T_APP_HI);
++    protect_fill();
++    sample_from_file(argv[3],0xC2000u,60237u);
++    sample_from_file(argv[4],0xD6000u,50061u);
++    put_record_at(T_REC);
++    memcpy(baseline, nor, sizeof nor);
++    logical[to+31] ^= 1;
++    assert(ldr_session() == -19 && !erases && !memcmp(nor, baseline, sizeof nor));
++    logical[to+31] ^= 1;
++    {
++        uint8_t *save = logical;
++        const size_t sl = logical_len;
++        logical = old; logical_len = olen;
++        assert(ldr_session() == -18 && !erases && !memcmp(nor, baseline, sizeof nor));
++        logical = save; logical_len = sl;
++    }
++    for (unsigned i = 0; i < 2; i++) {
++        unsigned off = i ? 0xB0000u : 0xC2000u;
++        memcpy(nor+off, baseline+0xC2000u, 512);
++        nor[off+16] = 0; nor[off+17] = 255;
++        assert(ldr_session() == -20 && !erases && !record_cleared);
++        memcpy(nor+off, baseline+off, 512);
++    }
++    for (unsigned sector = 0; sector < 21; sector++) {
++        memcpy(nor, baseline, sizeof nor);
++        reset_counters();
++        const unsigned start = sector < 4 ? 0xD2000u + sector*4096u : 0xE3000u + (sector-4)*4096u;
++        tear_at = start + 256u;
++        assert(ldr_session() == -10 && !record_cleared && !f0_asked);
++        sample_ok();
++        tear_at = 0;
++        assert(ldr_session() == 0 && record_cleared && f0_asked);
++        assert(!memcmp(nor+0xE3000u, logical + po, plen));
++        assert(!memcmp(nor+0xD2000u, logical + to, tlen));
++        sample_ok();
++    }
++    puts("PASS: 21 interrupted-sector resumes; unchanged five BREAKs, recovery shadows and protected regions; corrupt, missing and oversized inputs refused before writes");
++    return 0;
++}
++#else
+ int main(int argc, char **argv)
+ {
+     size_t olen;
+@@ -353,3 +436,5 @@ int main(int argc, char **argv)
+     printf("%s\n", bad ? "LOADER TEST FAILED" : "loader test passed");
+     return bad != 0;
+ }
++
++#endif
+diff --git a/tools/build.py b/tools/build.py
+index 58f4acb9..32f7cdf1 100644
+--- a/tools/build.py
++++ b/tools/build.py
+@@ -390,6 +390,10 @@ def build_loader():
+     LDR.mkdir(parents=True, exist_ok=True)
+     src = FW / "loader"
+     flags = [*CFLAGS, *BOARD_DEFS[BOARD], "-Ifirmware/hal", "-Ifirmware/src", *clang_std_inc()]
++    if os.environ.get("DNBOX_LOCAL_S1_906_PACK"):
++        if BOARD != "smk37" or MODEL not in ("elite", "pro") or "-DDNBOX_DIAG_S1_906_SPLIT=1" not in CFLAGS:
++            raise SystemExit("split bank requires the verified SMK-37 direct prototype")
++        flags.append("-DDNBOX_INSTALL_S1_906=1")
+     tc_all(("cc", "-c", src / "crt0_ldr.S", "-o", LDR / "crt0_ldr.o"),
+            ("cc", *flags, "-c", src / "loader.c", "-o", LDR / "loader.o"))
+     elf = LDR / "loader.elf"
+@@ -1148,8 +1152,12 @@ def main():
+         print(f"FDATA: {fm1pkg_make.FDATA_SIZE} B region, no payload in this tree (no fdata.bin entry)")
+     if errors:
+         raise SystemExit("build: checks failed")
++    split_path = os.environ.get("DNBOX_LOCAL_S1_906_PACK")
++    split = Path(split_path).read_bytes() if split_path else None
++    if split is not None:
++        fm1pkg_make.SLOTMAP["smk37"] = list(fm1pkg_make.S1_SPLIT_MAP)
+     pkg = fm1pkg_make.ufw(fm1pkg_make.flash_image(img, fm1pkg_make.KEY), ota, PRODUCT, xdata=xdata, fittab=fittab,
+-                          fdata=fdata)
++                          fdata=fdata, s1_split=split)
+     (pkg_dir / name).write_bytes(pkg)
+     print(f"app      {OUT / 'x0x.bin'}  {len(img)} B")
+     print(f"loader   {LDR / 'ota.bin'}  {len(ota)} B")
+diff --git a/tools/fm1_install.py b/tools/fm1_install.py
+index 412a0463..2098620d 100755
+--- a/tools/fm1_install.py
++++ b/tools/fm1_install.py
+@@ -78,6 +78,7 @@ import hashlib
+ import os
+ import queue
+ import re
++import struct
+ import sys
+ import time
+ import zlib
+@@ -263,7 +264,7 @@ def package_damage(image):
+         typ = int.from_bytes(e[0:2], "little")
+         # flash.bin (0) and ota.bin (100), what the device installs, carry the CRC of their bytes as
+         # served. The stock packer's other entries store a CRC of something else: bounds only.
+-        if typ in (0, 100, XDATA_TYPE, FITTAB_TYPE, FDATA_TYPE) and _crc16(image[off:off + size]) != dcrc:
++        if typ in (0, 100, XDATA_TYPE, FITTAB_TYPE, FDATA_TYPE, *fm1pkg_make.S1_SPLIT_TYPES) and _crc16(image[off:off + size]) != dcrc:
+             return f"{name}: CRC"
+     return None
+ 
+@@ -313,6 +314,37 @@ def package_fdata(image):
+     return None
+ 
+ 
++def package_split_bank(image):
++    """Refuse a mismatched pair or layout even when --force was used."""
++    ext, legacy = {}, 0
++    m = fm1pkg_make.slotmap_of(image)
++    hdr = _dec(image[:0x40])
++    for i in range(int.from_bytes(hdr[8:10], "little")):
++        e = _dec(image[0x40 + i*0x50:0x40 + (i+1)*0x50])
++        typ = int.from_bytes(e[:2], "little")
++        if typ == FDATA_TYPE:
++            legacy += 1
++        if typ not in fm1pkg_make.S1_SPLIT_TYPES:
++            continue
++        if typ in ext:
++            raise InstallError("badpkg", "duplicate Synth One bank extent")
++        off, n = struct.unpack_from("<II", e, 8)
++        ext[typ] = bytes(image[off:off+n])
++    if not ext and m != list(fm1pkg_make.S1_SPLIT_MAP):
++        return None
++    if legacy or set(ext) != set(fm1pkg_make.S1_SPLIT_TYPES) or m != list(fm1pkg_make.S1_SPLIT_MAP):
++        raise InstallError("badpkg", "incomplete or incompatible Synth One split bank")
++    if package_damage(image):
++        raise InstallError("badpkg", "damaged Synth One package")
++    actual = tuple(ext[k] for k in fm1pkg_make.S1_SPLIT_TYPES)
++    try:
++        joined = b"".join(actual)[:85380]
++        if actual != fm1pkg_make.s1_split_images(joined):
++            raise ValueError("wrong Synth One extent size or padding")
++    except ValueError as e:
++        raise InstallError("badpkg", str(e)) from e
++    return joined
++
+ ED_XDATA = 50                                       # editor.c: XDATA in use + the region header as read now
+ ED_FITTAB = 51                                      # editor.c: FITTAB present + the region header as read now
+ ED_FDATA = 52                                       # editor.c: FDATA present + the region's first 32 B as read now
+@@ -695,9 +727,13 @@ class Updater:
+         if not same_model(dev.id.text, product):
+             dev.link.close()
+             raise InstallError("model", f"the device is {dev.id.text}, the package is for {product}")
++        split = package_split_bank(image)
++        if split is not None and not getattr(self, "_split_backup_ok", False):
++            dev.link.close()
++            raise InstallError("slots", "split bank requires a verified sample backup in this session")
+         ota = dev if dev.id.loader else self.check(dev, image, step)
+         self.write(ota, image, step)
+-        return self.verify(product, step, package_xdata(image), package_fittab(image), package_fdata(image))
++        return self.verify(product, step, package_xdata(image), package_fittab(image), split if split is not None else package_fdata(image))
+ 
+ 
+ # ---------------------------------------------------------- sample slots ---
+@@ -1050,6 +1086,9 @@ def run(a, backend, out, ask):
+     product, image = load_package(a.package, a.force)
+     print(f"package: {product}  ({a.package})", file=out)
+     image = with_ctl(a, product, image, out)
++    split = package_split_bank(image)
++    if split is not None and a.no_slots:
++        raise InstallError("slots", "split bank cannot skip sample verification")
+     dev = up.find()
+     if not dev:
+         raise not_found(up)
+@@ -1069,7 +1108,7 @@ def run(a, backend, out, ask):
+                                     "any saved slots after the firmware update")
+     if not dev.id.loader and not a.no_slots and same_keyboard(dev.id.text, product):
+         try:
+-            move = plan_slots(dev, image, product, require_backup=bool(a.backup))
++            move = plan_slots(dev, image, product, require_backup=bool(a.backup) or split is not None)
+         except (xs.SlotError, TimeoutError) as e:
+             dev.link.close()
+             raise InstallError("slots", f"the requested slot backup cannot start ({e}); nothing was written")
+@@ -1102,6 +1141,19 @@ def run(a, backend, out, ask):
+             dev.link.close()
+             raise InstallError("slots", f"the slot backup failed ({e}); nothing was written. Run "
+                                         "tools/x0x_slots.py backup FILE, then install with --no-slots")
++    if split is not None:
++        try:
++            if not move or not move.images or tuple(move.new_map) != fm1pkg_make.S1_SPLIT_MAP:
++                raise xs.SlotError("no verified backup for the split map")
++            for i, (img, (off, cap)) in enumerate(zip(move.images, move.new_map, strict=True)):
++                if move.old_map[i][0] != off or (img is not None and len(img) > cap):
++                    raise xs.SlotError(f"slot {i+1} cannot be preserved in place; nothing was written")
++            # Full image lengths are authoritative; at_risk() uses rounded probe KiB.
++            move.risk = []
++            up._split_backup_ok = True
++        except (ValueError, IndexError, xs.SlotError) as e:
++            dev.link.close()
++            raise InstallError("slots", str(e)) from e
+     prog = Progress(out)
+     try:
+         up.install(dev, image, product, prog)
+diff --git a/tools/fm1pkg_make.py b/tools/fm1pkg_make.py
+index 7aebaa2c..0d389a8e 100644
+--- a/tools/fm1pkg_make.py
++++ b/tools/fm1pkg_make.py
+@@ -67,6 +67,18 @@ def fdata_size(header=None):
+ 
+ 
+ FDATA_SIZE = fdata_size()
++S1_SPLIT_MAP = ((0xC2000, 0x10000), (0xD6000, 0xD000), (0xB3000, 0x8000))
++S1_SPLIT_TYPES = (104, 105)
++S1_SPLIT_SIZES = (0x11000, 0x4000)
++S1_SPLIT_SHA256 = "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
++
++def s1_split_images(pack):
++    import hashlib
++    if len(pack) != 85380 or hashlib.sha256(pack).hexdigest() != S1_SPLIT_SHA256:
++        raise ValueError("not the authenticated 906-preset Synth One bank")
++    h, t = S1_SPLIT_SIZES
++    return pack[:h], pack[h:].ljust(t, b"\xff")
++
+ SLOTMAP = {"smk37": [(0xC2000, 0x14000), (0xD6000, 0x1E000 - FDATA_SIZE), (0xB3000, 0x8000)],
+            "fm1": [(0xA0000, 0x14000), (0xB4000, 0x14000)]}
+ # Complete maps the live installer pkHasSlotMap allow-list accepts (flash 0x9CF00, CRC required).
+@@ -259,7 +271,7 @@ def valid_fdata(data, size=FDATA_SIZE):
+             and zlib.crc32(data[32:total]) == crc and all(x == 0xff for x in data[total:]))
+ 
+ 
+-def ufw(flash, ota, product, xdata=None, fittab=None, fdata=None):
++def ufw(flash, ota, product, xdata=None, fittab=None, fdata=None, s1_split=None):
+     """xdata: the SMK XDATA region (8 KiB, tools/build.py xdata_image) as a type-101 entry, that the
+     update loader writes to flash 0xAD000 (loader/ldr_core.c ldr_xdata).
+     fittab: the SMK FITTAB region (4 KiB, tools/build.py fittab_image) as a type-102 entry, that the
+@@ -281,6 +293,11 @@ def ufw(flash, ota, product, xdata=None, fittab=None, fdata=None):
+         if not FDATA_SIZE or len(fdata) != FDATA_SIZE:
+             raise SystemExit(f"fdata is {len(fdata)} B, the region (FL_FDATA_SIZE) is {FDATA_SIZE} B")
+         files.append((103, "fdata.bin", fdata))
++    if s1_split is not None:
++        if fdata is not None or slotmap_of(flash) != list(S1_SPLIT_MAP):
++            raise ValueError("906-preset bank requires the exact split slot map and no legacy FDATA")
++        h, t = s1_split_images(s1_split)
++        files.extend(((104, "s1-head.bin", h), (105, "s1-tail.bin", t)))
+     off, ents, data = 0x400, [], bytearray()
+     for i, (typ, name, d) in enumerate(files):
+         off = (off + 0xFF) & ~0xFF
