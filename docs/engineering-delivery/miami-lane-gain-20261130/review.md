@@ -18,6 +18,14 @@ The initial marker overlapped SMC saved cutoff values. That would corrupt saved 
 
 No unresolved blocking source findings remain. This is source/evidence review, not native timing or hardware qualification. The provisional storage layout never shipped, so it does not need a migration.
 
+## Native relocation review
+
+The strict emulator exposed a separate P1 in the earlier `ea32338f` candidate: `run_job` called `mix_settled_bass` and `mix_gain_factor` by relative transfers, but both targets were outside copied audio code. The linker still selected the old `mix_unity_bass` name and omitted the new gain helper. Applying the copy delta to the first target reproduces the recorded crash PC and return address.
+
+The minimal linker membership repair is commit `c48859111f0eb7bcc5877ad6f7290847a199a93d`. Independent review checked both rebuilt maps and call instructions: the calls at `0x02009a40` and `0x02009a82` now target `0x0201fcc6` and `0x0201fda4`, both below leased code end `0x02021220`. No third gain-related selector omission was found. The remaining gain APIs are cold UI/storage paths.
+
+The existing full native layout audit is RED on both prior ELFs and GREEN on both repaired ELFs. Two decoders agree on 7,046 relative transfers; no target escapes its copied region. The reviewer independently matched ELF hashes to the audit receipts. Host function calls do not exercise SRAM relocation, so the native layout audit is required in addition to host behavior tests. Playback evidence is reported separately in the delivery README.
+
 ## Considered behavior
 
 Extra gain can drive existing compression and saturation harder. This is expected; fixed ×2 is an engineering default rather than measured loudness normalization. The normal master path bounds both channels before scope conversion, including when LIMIT is disabled, so the raw-output helper's artificial extreme vectors do not establish a production scope-overflow bug.

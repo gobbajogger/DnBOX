@@ -1,0 +1,65 @@
+{
+  "repository": "gobbajogger/DnBOX",
+  "base_commit": "e7333f30f62628a4b11488e4b177bc8be3321eef",
+  "tested_local_commit": "c48859111f0eb7bcc5877ad6f7290847a199a93d",
+  "github_source_commit": "ab5cc76c20e293436bfb7dee4718773f3921aeb5",
+  "identical_source_tree": "b317886869b9c71bfea2b06cf99184f673dfb489",
+  "github_tree_readback_verified": true,
+  "notes": [
+    "Native build and playback receipts identify the tested local commit.",
+    "The GitHub source checkpoint has the identical full tree with different commit metadata.",
+    "Later delivery changes are documentation and evidence only."
+  ],
+  "changed_source_files": {
+    "firmware/app.ld": {
+      "bytes": 24825,
+      "sha256": "f471cd90fb2a45bb2e881e070dc48213cb3cacfb3faf667e023a601857f1fe1f",
+      "git_blob": "70431fc94fb0ac3159a1fa3f2b206a654f486987"
+    },
+    "firmware/src/app/engine.c": {
+      "bytes": 180081,
+      "sha256": "2fcc2b74699437154d2d6880aa810a904532aeb16efe1f2d670653256cb2d8d4",
+      "git_blob": "6b0225f01794343c78a2977ea8b32db3bb927df0"
+    },
+    "firmware/src/app/engine.h": {
+      "bytes": 24283,
+      "sha256": "8887a1c23a29c36f0da45acee790a75bbcd14c21dc8ebe9d3b7667c065aee22b",
+      "git_blob": "6ccb427fde7f7467f6754e01ca2c6ba964525fc9"
+    },
+    "firmware/src/app/project.c": {
+      "bytes": 39317,
+      "sha256": "e6f8336dd38a4411a2db555bc6ca2f25e8c819c6e810b2dfcfc6085a527004c6",
+      "git_blob": "399616f598b98fda8899579ec5d11f8d067d32af"
+    },
+    "firmware/src/app/ui.c": {
+      "bytes": 466399,
+      "sha256": "c6f27b0416bdfa1a643f8dc5ce36e5f18db03e2c812d498844f11336e564f326",
+      "git_blob": "a49ad1d45ddede2198ef745252dde63e1ff909b0"
+    },
+    "tests/host/lane_gain_audio_test.c": {
+      "bytes": 9495,
+      "sha256": "20026783c3e69b323248ea77457c38af836a9933ca3e75a975a93e407b302bf1",
+      "git_blob": "ca39c2228cdd6b581d87ca9c1cbdd88fb019738d"
+    },
+    "tests/host/lane_gain_audio_test.sh": {
+      "bytes": 1216,
+      "sha256": "a5a00ab70272b7c45bd572a9c4a741052afd779d2a64b25ce5e95a088fa31e8c",
+      "git_blob": "28b201551947749b0ab647c6b2f460e89d2a857f"
+    },
+    "tests/host/project_stage_test.c": {
+      "bytes": 46299,
+      "sha256": "9172d8671bd692b0faef9092984dcd8ce6d504ae6ccf4a7309eaaf31344b98d2",
+      "git_blob": "58e1991b966e37c41694790ae6d847e82fffe910"
+    },
+    "tests/host/ui_settings_sections_test.c": {
+      "bytes": 7635,
+      "sha256": "73a645b9f21e9c11a31391d90b6bce67bf90ffc87da087d597d4d62f24aaf834",
+      "git_blob": "732c0fd284003e96b0e0572c4b6fb26685cd4f46"
+    },
+    "tests/run_tests.sh": {
+      "bytes": 86078,
+      "sha256": "8e784a08d29c948f6c82e550fcd507bd99daa5de7116fb6dee00623b1c3b8dc5",
+      "git_blob": "8c0cdef119037a8d4699c9db3b17724a285ad0c0"
+    }
+  }
+}

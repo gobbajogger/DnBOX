@@ -1,0 +1,40 @@
+{
+  "source_commit": "d4afcda318d3e66decfc51bf6e24b2272f6bc86b",
+  "source_dirty": true,
+  "source_status": "M  crates/fm1-live/src/main.rs\nA  crates/fm1-live/tests/dnbox_dma.rs\nA  crates/fm1-soc/src/dnbox_dma.rs\nA  crates/fm1-soc/src/dnbox_dma_tests.rs\nM  crates/fm1-soc/src/lib.rs\nM  crates/fm1-soc/src/periph.rs",
+  "command": [
+    "/workspace/scratch/c97819977719/emu-baseline/rust195/bin/rustc",
+    "--crate-name",
+    "fm1_emu",
+    "--edition=2021",
+    "/workspace/scratch/c97819977719/emu-baseline/public-emu/crates/fm1-emu/src/main.rs",
+    "-C",
+    "opt-level=3",
+    "-L",
+    "dependency=/workspace/scratch/c97819977719/emu-baseline/public-build/release/deps",
+    "--extern",
+    "fm1_core=/workspace/scratch/c97819977719/emu-baseline/public-build/release/deps/libfm1_core-993b681d7064c75d.rlib",
+    "--extern",
+    "fm1_isa=/workspace/scratch/c97819977719/emu-baseline/public-build/release/deps/libfm1_isa-2faa78854614efde.rlib",
+    "--extern",
+    "fm1_soc=/workspace/scratch/c97819977719/emu-baseline/public-build/release/deps/libfm1_soc-29236d8ecfc076ec.rlib",
+    "-o",
+    "/home/agent/dnbox-lane-gain-builds/native-audit-tools/fm1-emu"
+  ],
+  "inputs": {
+    "/workspace/scratch/c97819977719/emu-baseline/public-emu/crates/fm1-emu/src/main.rs": "e4317591dfd13433a71e6e77ee951837b668e910935db0a11bb6aeb09a84d3eb",
+    "/workspace/scratch/c97819977719/emu-baseline/public-emu/crates/fm1-emu/src/buildinfo.rs": "d47b9e29f42d3e32571ef5c5eb3df17d52caa65c4c83eef74e23ad70baeb21ad",
+    "/workspace/scratch/c97819977719/emu-baseline/rust195/bin/rustc": "bff349e72704ff70bc08a234a3847338e797065bbedde5e556808bc87b7bf7c6",
+    "/workspace/scratch/c97819977719/emu-baseline/public-build/release/deps/libfm1_core-993b681d7064c75d.rlib": "2e21bfb1d6cbb117b81eeb8db12dec4019947e893a6db52e61daffcc66ae660b",
+    "/workspace/scratch/c97819977719/emu-baseline/public-build/release/deps/libfm1_isa-2faa78854614efde.rlib": "28cc5b9675f50e5db39926989e0de94887ac3e207303371b5018aa1fb125a1df",
+    "/workspace/scratch/c97819977719/emu-baseline/public-build/release/deps/libfm1_soc-29236d8ecfc076ec.rlib": "23800442291e6b9b288bfe017a3c3b705bc13868902bf8a79310e5aec38ea94e"
+  },
+  "exit": 0,
+  "decoder_sha256": "49cf0a9750a0d4aa014cb77b5668f9e6eafc8c13eb901bc984f8290731de577c",
+  "decoder_version": "fm1-emu 0.5.1 (d4afcda31-dirty, 2026-11-22)",
+  "notes": [
+    "Private CLI build reuses exact prebuilt fm1_core/fm1_isa/fm1_soc libraries from the pinned public strict fm1-live build; every source/library/compiler hash is recorded.",
+    "Toolchain objdump is invoked with --mcpu=r3 by the unchanged full audit; it decodes native floating-point instructions.",
+    "The two decoders must agree on every relative control transfer before copied-code bounds are checked."
+  ]
+}

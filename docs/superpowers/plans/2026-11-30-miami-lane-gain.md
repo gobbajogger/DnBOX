@@ -23,11 +23,11 @@ Base: `e7333f30f62628a4b11488e4b177bc8be3321eef`, integrated 0.0.31 TEST. Preser
 
 ## Tasks
 
-- [ ] Audio: tagged gain APIs, queue/reload, cached multipliers and mixer integration; verify independence, gain ratio, Miami routing, glide, sends, mute/solo and PCM bounds.
-- [ ] UI: five rows using current list components; verify order, bounds, signed dB, scrolling, undo/redo, fader isolation and native-size frames.
-- [ ] Storage: validate tagged gains; verify legacy opaque bytes, save/load, exported project round trips, invalid import rejection and reset defaults.
-- [ ] Verification: compare focused checks with base, build exact candidate for Elite/Pro, check memory and run scoped strict emulator playback.
-- [ ] Delivery: independent diff/evidence review, lane branch checkpoint and draft PR into consolidated source.
+- [x] Audio: tagged gain APIs, queue/reload, cached multipliers and mixer integration; verify independence, gain ratio, Miami routing, glide, sends, mute/solo and PCM bounds.
+- [x] UI: five rows using current list components; verify order, bounds, signed dB, scrolling, undo/redo, fader isolation and native-size frames.
+- [x] Storage: validate tagged gains; verify legacy opaque bytes, save/load, exported project round trips, invalid import rejection and reset defaults.
+- [x] Verification: compare focused checks with base, build exact candidate for Elite/Pro, check memory and run scoped strict emulator playback. Both builds, the native copied-code audit and all four strict playback scenes pass; the existing project-runtime failure is reproduced on base.
+- [x] Delivery: independent diff/evidence review, lane branch checkpoint and [draft PR #1027](https://github.com/gobbajogger/DnBOX/pull/1027) into consolidated source. Detailed provenance and receipts are in `docs/engineering-delivery/miami-lane-gain-20261130/`.
 
 ## Review focus
 

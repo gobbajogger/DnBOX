@@ -1,0 +1,60 @@
+{
+  "source_commit": "c48859111f0eb7bcc5877ad6f7290847a199a93d",
+  "source_tree": "b317886869b9c71bfea2b06cf99184f673dfb489",
+  "model": "pro",
+  "scenario": "loaded",
+  "command": [
+    "/workspace/scratch/c97819977719/emu-baseline/public-build/release/fm1-live",
+    "--fwsc",
+    "/home/agent/dnbox-lane-gain-builds/emu-c4885911/pro-loaded/bench.fwsc",
+    "--mhz",
+    "360",
+    "--shot",
+    "24000",
+    "--lcd-only",
+    "--flash",
+    "virtual-nor.bin",
+    "--usb"
+  ],
+  "environment": {
+    "FM1_STRICT": "1",
+    "FM1_NO_SKIP": "1",
+    "FM1_DUMPRAM": "ram.bin",
+    "FM1_DNBOX_PCM": "stereo.s16le",
+    "FM1_DNBOX_ABUF": "0x1c4832c",
+    "FM1_DNBOX_DMA_TRACE": "dma.jsonl",
+    "FM1_BENCH_KEYS": "3550:SEQ PLAY,3600:SEQ PLAY^",
+    "FM1_USB_SEND": "4400:913058;4403:913458;4406:913758;4409:913b58;4412:913e58;4415:914158"
+  },
+  "runner_sha256": "ed2f411031677c8b0b1d576b5ab23091e607e5b605edfb26fca3f73af612d0e9",
+  "elf_sha256": "0c7a434755dad7ace7a13ac94e5350c8a871f852900e42dec61ad4eab3f7b2d4",
+  "package_sha256": "40bbed98e937f612b3f0caf576e4e865305e189b85c33282210871cef1908808",
+  "seed_sha256": "f768ef8e72143d50252e967e2f7a23721ea351876343d90174836bf3a931be6e",
+  "baseline_seed_sha256": "2414682cc3dfcf7f466d928744da8cc5c104d13cac60742054ac220bf303dd48",
+  "project_objects_sha256": "0614acdcdb1da99b71ee675b1080717636c55bd787d6b666dec4ef6f41b5ff69",
+  "package_receipt": {
+    "schema": "x0x37-bundled-controller-v1",
+    "model": "pro",
+    "product": "SMK-37 Pro_900",
+    "firmware_version": "0.0.31",
+    "release_display": "0.0.31_openbeta",
+    "size": 857761,
+    "sha256": "40bbed98e937f612b3f0caf576e4e865305e189b85c33282210871cef1908808",
+    "controller_strategy": "bundled",
+    "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+    "controller_size": 61552,
+    "controller": {
+      "strategy": "bundled",
+      "bundled": true,
+      "size": 61552,
+      "sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "crc32": "564a8f55",
+      "block_size": 65536,
+      "block_crc32": "297cc0a4",
+      "flash_offset": 569344,
+      "header_version": 2,
+      "abi": 2
+    }
+  },
+  "duration_ms": 24000
+}
