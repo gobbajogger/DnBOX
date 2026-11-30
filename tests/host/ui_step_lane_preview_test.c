@@ -40,8 +40,48 @@ static void live_lane_scenarios(void)
         button_tap(B_SEL);CHECK(ui.overlay==O_LIST); /* ordinary SCALE/SEL still opens list */
     }
 }
+
+static void drum_lanes_align_with_grid(void)
+{
+    for (int kit = 0; kit < NKIT; ++kit) {
+        for (int light = 0; light < 2; ++light) {
+            setup(V_SEQ,kit);
+            palette_set(light ? 5 : 0);
+            ui.sel[kit] = 0;
+            ui.spage = 1;
+            dpart_t *drum = &cur_pat()->drum[kit];
+            drum->len = 32;
+            for (int step = 16; step < 32; ++step) {
+                sm_set(drum->hit[0],step);
+                sm_set(drum->hit[1],step);
+            }
+            for (int kind = 0; kind < UI_LANE_COUNT; ++kind) {
+                ui_step_lane = (uint8_t)kind;
+                ui_frame();
+                const uint16_t *cells = &fb[(MAIN_Y + DROW + 5)*240];
+                const uint16_t *bars = &fb[(KNOB_Y + 79)*240];
+                uint16_t cell_ink = swap16(dim(part_col(),8)), bar_ink = swap16(part_col());
+                int cell = 0, bar = 0;
+                for (int step = 0; step < 16; ++step) {
+                    while (cell < 240 && cells[cell] != cell_ink) ++cell;
+                    int left = cell;
+                    while (cell < 240 && cells[cell] == cell_ink) ++cell;
+                    while (bar < 240 && bars[bar] != bar_ink) ++bar;
+                    int start = bar;
+                    while (bar < 240 && bars[bar] == bar_ink) ++bar;
+                    CHECK(cell > left && bar > start);
+                    if (left + cell != start + bar)
+                        fprintf(stderr,"DRUM_SEQ_LANE_MISALIGNED kit=%d light=%d lane=%d step=%d\n",kit,light,kind,step);
+                    CHECK(left + cell == start + bar);
+                }
+            }
+        }
+    }
+}
+
 int main(void)
 {
+    drum_lanes_align_with_grid();
     live_lane_scenarios();
     /* The lane cannot steal plain page navigation, lists, or HELP. */
     setup(V_SEQ,PART_909);ui_step_lane=0;

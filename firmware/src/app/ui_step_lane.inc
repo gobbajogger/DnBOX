@@ -158,9 +158,10 @@ static UI_DRAW void draw_step_lane(void)
 #endif
     static const char *const labels[UI_LANE_COUNT]={"VELOCITY","CHANCE","PITCH","PAN"};
     int kind=ui_step_lane<UI_LANE_COUNT?ui_step_lane:UI_LANE_VELOCITY;
+    int drum=is_drum();
     step_lane_snapshot_t snapshot;step_lane_snapshot(&snapshot,kind);
     cv_rect(0,69,240,13,SOUND_FACE); /* replace only the old footer, preserve four knobs */
-    cv_text(4,69,&FONT_T,labels[kind],SOUND_GRAY);
+    cv_text(drum ? 2 : 4,69,&FONT_T,labels[kind],SOUND_GRAY);
     /* BREAK's playback position remains visible even when the step is a rest. */
     if(ui.part==PART_BRK && seq.playing) {
         unsigned phase=eng_step[TRK_BRK];
@@ -168,7 +169,7 @@ static UI_DRAW void draw_step_lane(void)
     }
     for(int c=0;c<16;c++) {
         int maximum=snapshot.maximum,value=snapshot.value[c];
-        int x=69+c*10;
+        int x=drum ? drum_col_x(c) + DRUM_CELL_W / 2 : 69 + c * 10;
         uint16_t ink=(snapshot.notes & (1u<<c))?part_col():SOUND_LINE;
         cv_rect(x,72,1,8,SOUND_LINE);
         if(value<0) {cv_rect(x-1,78,3,1,SOUND_GRAY);continue;}

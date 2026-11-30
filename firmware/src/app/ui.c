@@ -6296,46 +6296,54 @@ static int step_of(int col) { return ui.spage * 16 + col; }
 #define GX 27
 static int32_t col_x(int c) { return GX + c * 13 + (c >> 2); }   /* a pixel between beats */
 
-#define DROW 11                                    /* drum rows: 12 of them over both bands, a gap under */
+#define DROW 11
+#define DRUM_CELL_W 11
+/* The gutter leaves room for the full lane label below the first step. */
+static int drum_col_x(int c) { return 36 + c * (DRUM_CELL_W + 1) + 3 * (c >> 2); }
+static UI_DRAW void dv_body_pictogram(int t,int v,int x,int y,float scale,float env,uint16_t col);
+
 static UI_DRAW void draw_drum(int band)
 {
     int k = ui.part, v, c, len = cur_pat()->drum[k].len;
+    int engine = k == PART_909 ? T_909 : T_808;
     const dpart_t *d = &cur_pat()->drum[k];
     int ph = seq.playing ? eng_step[TRK_DRUM + k] : -1;
     uint16_t col = part_col(), on_dim = dim(col, 8);
-    uint32_t lmarks = lock_marks(k == PART_909 ? T_909 : T_808, ui.sel[k], ui.spage * 16) |
+    uint32_t lmarks = lock_marks(engine, ui.sel[k], ui.spage * 16) |
                       lock_marks(T_PROB, k << 4 | ui.sel[k], ui.spage * 16);
     for (v = 0; v <= NDRUM; v++) {
         int y = v * DROW + 1 - band * BAND_H, sel = v < NDRUM && v == ui.sel[k];
-        const char *nm = v < NDRUM ? engine_voice_name(k == PART_909 ? T_909 : T_808, v) : "AC";
         const uint32_t *bits = v < NDRUM ? d->hit[v] : d->accent;
         int muted = v < NDRUM && ((seq.mute | seq.vmute) & (1u << (k * NDRUM + v)));
         if (y < -DROW || y >= BAND_H)
             continue;
         if (sel)
-            surface_panel(0,y-1,24,DROW,1,col,col,dim(col,5));
+            surface_panel(0,y-1,32,DROW,1,col,col,dim(col,5));
         uint16_t ink = sel ? C_BLACK : v < NDRUM ? C_GRAY : C_WHITE;
-        cv_text(5, vc(&FONT_XS, y - 1, DROW - 1), &FONT_XS, nm, ink);
+        if (v < NDRUM)
+            dv_body_pictogram(engine,v,-18,y-12,.23f,0,ink);
+        else
+            ui_pictogram(11,y,UI_G_UP,1,ink);
         if (muted)
             cv_rect(1, y + 3, 3, 1, ink);
         for (c = 0; c < 16; c++) {
-            int s = step_of(c), x = col_x(c), hit = s < NSTEPS && sm_get(bits, s);
+            int s = step_of(c), x = drum_col_x(c), hit = s < NSTEPS && sm_get(bits, s);
             if (s >= len) {
-                cv_rect(x + 5, y + 3, 2, 2, C_LINE);
+                cv_rect(x + DRUM_CELL_W / 2 - 1, y + 4, 3, 1, C_LINE);
                 continue;
             }
             if (v == NDRUM) {                          /* the accent row: white marks */
                 if (hit)
-                    box(x + 2, y + 1, 8, 6, C_WHITE);
+                    box(x + 2, y + 2, DRUM_CELL_W - 4, 5, C_WHITE);
                 else
-                    rbox(x + 2, y + 3, 8, 2, 1, C_LINE);
+                    cv_rect(x + 2, y + 4, DRUM_CELL_W - 4, 1, C_LINE);
                 continue;
             }
-            box(x, y, 12, DROW - 2, hit ? (muted ? C_DIM : sel ? col : on_dim) : (s == ph ? C_DIM : C_LINE));
+            box(x, y, DRUM_CELL_W, DROW - 2, hit ? (muted ? C_DIM : sel ? col : on_dim) : (s == ph ? C_DIM : C_LINE));
             if (hit && s == ph && engine_drum_fired(k, v, s, (uint32_t)(15000.0f / (seq.bpm >= 20.0f ? seq.bpm : 120.0f)) + 20u))
-                box(x + 2, y + 2, 8, DROW - 6, C_WHITE);   /* lit only on the real hit: never a rest, mute or chance skip */
+                box(x + 2, y + 2, DRUM_CELL_W - 4, DROW - 6, C_WHITE); /* only on a real hit */
             if (hit && sel && ((lmarks >> c) & 1u))      /* the step's own values (p-locks): a notch */
-                cv_rect(x + 8, y + 1, 3, 3, C_BLACK);
+                cv_rect(x + DRUM_CELL_W - 4, y + 1, 3, 3, C_BLACK);
         }
     }
 }
@@ -7000,7 +7008,6 @@ static UI_DRAW void draw_fx(int band)
 }
 
 /* MIX, a drum machine's page: its eleven tracks' levels (and pans), the selected one lit */
-static UI_DRAW void dv_body_pictogram(int t,int v,int x,int y,float scale,float env,uint16_t col);
 static UI_DRAW void draw_drum_mix(int band, int k)
 {
     int t = k ? T_808 : T_909, o = band * BAND_H, selected=ui.sel[k];

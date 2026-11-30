@@ -2,6 +2,45 @@
 #define SMC_UI_MAIN unused_smc_ui_main
 #include "smc_ui_test.c"
 static void snap(const char *name){project_t *b=malloc(sizeof proj);CHECK(b);memcpy(b,&proj,sizeof proj);ui_frame();CHECK(!memcmp(b,&proj,sizeof proj));free(b);shot(name);}
+static void drum_rows_use_r22_pictograms(void)
+{
+    for (int kit = 0; kit < NKIT; ++kit) {
+        for (int light = 0; light < 2; ++light) {
+            setup(V_SEQ,kit);
+            palette_set(light ? 5 : 0);
+            ui.sel[kit] = 0;
+            dpart_t *drum = &cur_pat()->drum[kit];
+            drum->len = 16;
+            for (int v = 0; v < NDRUM; ++v)
+                for (int step = v % 4; step < 16; step += 4)
+                    sm_set(drum->hit[v],step);
+            sm_set(drum->accent,0);
+            ui_frame();
+
+            for (int v = 0; v <= NDRUM; ++v) {
+                cv_begin(240,11,C_BLACK);
+                if (v == 0) {
+                    uint16_t col = PART_COL[kit];
+                    surface_panel(0,0,32,11,1,col,col,dim(col,5));
+                }
+                if (v == NDRUM)
+                    ui_pictogram(11,1,UI_G_UP,1,C_WHITE);
+                else
+                    dv_body_pictogram(kit ? T_808 : T_909,v,-18,-11,.23f,0,v ? C_GRAY : C_BLACK);
+                for (int y = 0; y < 11; ++y) {
+                    int row = MAIN_Y + v * 11 + y;
+                    if (memcmp(&cv_px[y*240],&fb[row*240],32 * sizeof(uint16_t)))
+                        fprintf(stderr,"DRUM_SEQ_PICTOGRAM_MISMATCH kit=%d light=%d voice=%d row=%d\n",kit,light,v,y);
+                    CHECK(!memcmp(&cv_px[y*240],&fb[row*240],32 * sizeof(uint16_t)));
+                }
+            }
+            char name[48];
+            snprintf(name,sizeof name,"seq-%s-%s",kit ? "808" : "909",light ? "light" : "dark");
+            shot(name);
+        }
+    }
+}
+
 static void mute_marks_are_visible(void)
 {
     const unsigned themes[] = {0, 5};
@@ -34,6 +73,7 @@ static void mute_marks_are_visible(void)
 }
 
 int main(void){
+ drum_rows_use_r22_pictograms();
  /* Compare every pixel of the actual first two sequencer cells to their flat
   * roundrects, including the antialiased corners and hit/empty semantics. */
  setup(V_SEQ,PART_909);
@@ -44,18 +84,18 @@ int main(void){
  sm_set(drum->hit[0],0);
  seq.playing=0;
  const uint16_t bg=RGB(3,7,11);
- uint16_t expected[2][DROW-2][12];
+ uint16_t expected[2][DROW-2][DRUM_CELL_W];
  cv_begin(240,BAND_H,bg);
  for(int c=0;c<2;c++) {
-  box(col_x(c),1,12,DROW-2,c==0?part_col():C_LINE);
+  box(drum_col_x(c),1,DRUM_CELL_W,DROW-2,c==0?part_col():C_LINE);
   for(int y=0;y<DROW-2;y++)
-   memcpy(expected[c][y],&cv_px[(1+y)*240+col_x(c)],sizeof expected[c][y]);
+   memcpy(expected[c][y],&cv_px[(1+y)*240+drum_col_x(c)],sizeof expected[c][y]);
  }
  cv_begin(240,BAND_H,bg);
  draw_drum(0);
  for(int c=0;c<2;c++)
   for(int y=0;y<DROW-2;y++)
-   CHECK(!memcmp(expected[c][y],&cv_px[(1+y)*240+col_x(c)],sizeof expected[c][y]));
+   CHECK(!memcmp(expected[c][y],&cv_px[(1+y)*240+drum_col_x(c)],sizeof expected[c][y]));
  setup(V_HOME,PART_909);open_global();snap("main-global-selected");
  ui.list_sel=ui.list_n-1;ui.list_top=ui.list_sel>5?ui.list_sel-5:0;snap("main-global-last-row");
  ask(ACT_RESET,0,"RESET PROJECT?","SAMPLES ARE KEPT");snap("main-reset-confirmation-no-action");

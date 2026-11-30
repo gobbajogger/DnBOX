@@ -196,17 +196,19 @@ static void dv_header_battery(int x, int y)
 
 static UI_DRAW void dv_body_pictogram(int t, int v, int x, int y, float scale, float env, uint16_t col)
 {
+    if (v < 0 || v >= NDRUM) return;
+    float s=3.0f * scale * (1.0f + 0.06f * env);
 #if X0X_CANVAS_TAPE
     if (cv_tape_capturing) {
         const int16_t args[]={t,v,x,y,col};
         const float more[]={scale,env};
-        cv_tape_write(CVT_DRUM,cv_y0-cv_oy,cv_y1-cv_oy,args,sizeof args,more,sizeof more);
+        /* Authored paths span at most 6.3 units from y=5.4. Include the AA stroke. */
+        int extent = 2 + (int)(6.3f * s + 1.8f * scale);
+        cv_tape_write(CVT_DRUM,y+16-extent,y+17+extent,args,sizeof args,more,sizeof more);
         return;
     }
 #endif
-    if (v < 0 || v >= NDRUM) return;
     const dv_body_t *body=&DV_BODY[t==T_808][v];
-    float s=3.0f * scale * (1.0f + 0.06f * env);
     uint16_t ink=env > 0.02f ? blend(col, C_WHITE, (int)(env * 6.0f + 0.5f)) : col;
     for (int p=0; p<body->npoly; p++){
         unsigned path=dv_path(body->first + p), offset=path&2047u, n=path>>11;
