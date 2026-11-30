@@ -108,6 +108,7 @@ SECTIONS
         *(.text.original_fma_finite_bits_reference)
         *(.text.original_fma_compact_bits)
         *(.text.s1pack_read .text.s1pack_read_split .text.s1_part_read)
+        *(.text.arp_adopt .text.arp_tempo .text.chi_col_factory)
         *(.text.original_miami_voice_compile)
         *(.text.bass_preset_boundary_voice)
         *(.text.s1_part_note)
