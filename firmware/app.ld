@@ -132,6 +132,7 @@ SECTIONS
         *(.text.original_chicago_scheduler_note)
         *(.text.bass_sound_tag_encode)
         *(.text.load_init)
+        *(.text.emit)
         *(.text.arp_boundary)
         *(.text.original_miami_control_owner_edit)
         *(.text.note_lock_restore)
