@@ -1,0 +1,108 @@
+
+Pro package docs/engineering-delivery/playback-screen-lag/packages/DnBOX-0.0.31-SMK37-Pro-display.fwsc
+9656ff05919366b60b857204248cf4eedda113ccbde4310b92089dec88d31e90  docs/engineering-delivery/playback-screen-lag/packages/DnBOX-0.0.31-SMK37-Pro-display.fwsc
+smk pkg: identity SMK-37 Pro_900, 20 blocks, CRCs ok                            ok
+smk pkg: flash.bin 0x9d000 B (stock PRCT 0x9D000)                               ok
+smk pkg: app.bin, cfg_tool.bin first                                            ok
+smk pkg: region table == stock v016 (VM, PRCT, BTIF, USRTRIM, USRFLASH, USR)    ok
+smk pkg: head present (never written by the loader, checked against the device) ok
+smk package test passed
+SMK package test exit=0
+{
+  "controller": {
+    "abi": 2,
+    "block_crc32": "297cc0a4",
+    "block_size": 65536,
+    "bundled": true,
+    "crc32": "564a8f55",
+    "flash_offset": 569344,
+    "header_version": 2,
+    "sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+    "size": 61552,
+    "strategy": "bundled"
+  },
+  "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+  "controller_size": 61552,
+  "controller_strategy": "bundled",
+  "firmware_version": "0.0.31",
+  "model": "pro",
+  "product": "SMK-37 Pro_900",
+  "release_display": "0.0.31_openbeta",
+  "schema": "x0x37-bundled-controller-v1",
+  "sha256": "9656ff05919366b60b857204248cf4eedda113ccbde4310b92089dec88d31e90",
+  "size": 857761
+}
+Bundled package inspection exit=0
+handshake answered                                   ok
+identity frame is SMK-37 Pro_900                     ok
+  22 requests
+session commits                                      ok
+headers + loader + confirm, no head reads            ok
+staged body == the package's loader                  ok
+LOADER.BIN head CRC                                  ok
+record at the area end - 256 == RAM record           ok
+parm identity ota-SMK-37 Pro_016, zero to +0x27      ok
+record CRC / type / magic / ota_addr                 ok
+nothing written outside the staging area             ok
+boot cleanup erases the area                         ok
+second boot: nothing to do                           ok
+host gone -> no commit, area clean                   ok
+no 'success' -> -13, no commit, area clean           ok
+ota test passed
+Mock OTA session exit=0
+/workspace/scratch/617ee0d9cd97/nightly/artifacts/nightly-dev/c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f/DnBOX-0.0.31-SMK37-Pro.fwsc: OK
+ldr: tests/ldr_test.c:254: main: Assertion `argc == 5' failed.
+/bin/bash: line 8:    22 Aborted                 "$fixture_dir/ldr" "$published" "$package"
+Mock split-data loader exit=134
+
+Elite package docs/engineering-delivery/playback-screen-lag/packages/DnBOX-0.0.31-SMK37-Elite-display.fwsc
+d3549d8ed4907e7eedd4d3a3462b14680fd3cf81d12ea61cf0b5bac047e90282  docs/engineering-delivery/playback-screen-lag/packages/DnBOX-0.0.31-SMK37-Elite-display.fwsc
+smk pkg: identity SMK-37 Elite_900, 20 blocks, CRCs ok                          ok
+smk pkg: flash.bin 0x9d000 B (stock PRCT 0x9D000)                               ok
+smk pkg: app.bin, cfg_tool.bin first                                            ok
+smk pkg: region table == stock v016 (VM, PRCT, BTIF, USRTRIM, USRFLASH, USR)    ok
+smk pkg: head present (never written by the loader, checked against the device) ok
+smk package test passed
+SMK package test exit=0
+{
+  "controller": {
+    "abi": 2,
+    "block_crc32": "297cc0a4",
+    "block_size": 65536,
+    "bundled": true,
+    "crc32": "564a8f55",
+    "flash_offset": 569344,
+    "header_version": 2,
+    "sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+    "size": 61552,
+    "strategy": "bundled"
+  },
+  "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+  "controller_size": 61552,
+  "controller_strategy": "bundled",
+  "firmware_version": "0.0.31",
+  "model": "elite",
+  "product": "SMK-37 Elite_900",
+  "release_display": "0.0.31_openbeta",
+  "schema": "x0x37-bundled-controller-v1",
+  "sha256": "d3549d8ed4907e7eedd4d3a3462b14680fd3cf81d12ea61cf0b5bac047e90282",
+  "size": 857761
+}
+Bundled package inspection exit=0
+handshake answered                                   ok
+identity frame is SMK-37 Elite_900                   ok
+  22 requests
+session commits                                      ok
+headers + loader + confirm, no head reads            ok
+staged body == the package's loader                  ok
+LOADER.BIN head CRC                                  ok
+record at the area end - 256 == RAM record           ok
+parm identity ota-SMK-37 Elite_016, zero to +0x27    ok
+record CRC / type / magic / ota_addr                 ok
+nothing written outside the staging area             ok
+boot cleanup erases the area                         ok
+second boot: nothing to do                           ok
+host gone -> no commit, area clean                   ok
+no 'success' -> -13, no commit, area clean           ok
+ota test passed
+Mock OTA session exit=0

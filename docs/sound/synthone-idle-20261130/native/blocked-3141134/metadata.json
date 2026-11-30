@@ -1,0 +1,47 @@
+{
+  "source_commit": "3141134774011682b66bbaa3ec3a85c538934a8f",
+  "source_tree": "691f48936e9a5d23de25994ad201a7d8e7c0153f",
+  "source_s1c_sha256": "3a034731b13f62144ce36bc76c8a526e2e20eaa3f7e5f9e4460f4cc710624d41",
+  "original_baseline_commit": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+  "cold_only_checkpoint_commit": "2a8b76b740521e9a37a37f8beac4984f658d5a40",
+  "cold_only_checkpoint_s1c_sha256": "b06734013033430a510a6a39a35a669fc95d24da94c67d46bd5e7fd39cdc3b5e",
+  "profile": "Local replay of Nightly 0.0.31 direct-DMA profile, 360 MHz native emulator",
+  "flags_sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc",
+  "toolchain_dependency_metadata": "../metadata.json",
+  "observer_metadata": "../observer-build.json",
+  "source_capture_note": "All native images were rebuilt after committing production source and tests. Case receipts snapshot the ELF, application, package, source hash and source commit before execution.",
+  "models": {
+    "elite": {
+      "app_bytes": 552636,
+      "app_bytes_added_from_original": 44,
+      "xip_free_bytes": 36,
+      "app_sha256": "a7df8117d113bc039413a7058ae951c65e781f95aef92ed25cb4fa8024d01e74",
+      "elf_sha256": "938d1e261fc7b7ce307489a6da5f93f5c7a0da20c965fe264a31317a5ef85363",
+      "build_package_sha256": "8d80c6aeb7bc220a1ef81b496f21aaaa32f60cc854f173fce45211dc12792519",
+      "build_package_bytes": 857761,
+      "build_log": "build-logs/elite.txt"
+    },
+    "pro": {
+      "app_bytes": 552628,
+      "app_bytes_added_from_original": 44,
+      "xip_free_bytes": 44,
+      "app_sha256": "799a26244fef42ef1daf1669689ed420601516bda40e369da58010995c152370",
+      "elf_sha256": "125a42534ea4500b4f75f497bcabed925b3feb2e46d49b86ad40975bfc8c3cfd",
+      "build_package_sha256": "f95395053b95374a6e561669c54e5cd67f96eebadc4a00fca0ec6af89d9661fe",
+      "build_package_bytes": 857761,
+      "build_log": "build-logs/pro.txt"
+    }
+  },
+  "both_models": {
+    "data_bss_bytes": 99248,
+    "data_bss_budget_bytes": 99840,
+    "pool_margin_bytes": 688,
+    "pool_reserve_bytes": 8192,
+    "app_tail_bytes": 1293,
+    "app_tail_budget_bytes": 1312
+  },
+  "excluded_binary_evidence": "Application, ELF, full virtual NOR, RAM and raw PCM remain in private run directories. This packet contains only text evidence; every case records binary hashes.",
+  "validation_status": "BLOCKED: native crash on first audio callback; no native performance acceptance",
+  "failure_cause": "A direct relative call from the copied render island to silent_history outside that island shifts the helper target into the original_fx pool. Captured return and fault addresses agree with the relocation delta.",
+  "runtime_relocation_delta": "-0x3f8180"
+}

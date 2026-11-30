@@ -3261,3 +3261,8 @@ Owner 2026-11-24: "Pad color calibration wtf? I never asked for that." CLP-79 (P
 - `tests/smk_padcal_export_test.py` — pad-colour calibration (CLP-79) removed; owner never asked for it.
 - `tests/smk_padcal_test.c` — pad-colour calibration (CLP-79) removed; owner never asked for it.
 - `tests/smk_padcal_wiring_test.py` — pad-colour calibration (CLP-79) removed; owner never asked for it.
+
+
+## 30 November 2026 — branch audit and installable TEST build
+
+Current task: review all original 79 firmware and 11 nightly-site branches, merge compatible ready work and publish an installable nightly TEST package. Firmware source `8c92eaa1` combines PRs #1020/#1021/#1022 and isolated SMC `a7efecf6`; [PR #1023](https://github.com/gobbajogger/DnBOX/pull/1023) carries the consolidation. [Evidence and all firmware dispositions](../engineering-delivery/nightly-20261130/README.md) record both native builds, 35 package checks, two loaded strict emulator runs, independent package/recovery review, combined-screen regression and retained baseline limitations. No firmware file deletion or main promotion. Site publication and live-byte verification are tracked in DnBOX-nightly; full old product checklists remain open.

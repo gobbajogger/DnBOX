@@ -107,3 +107,8 @@ On 21 November 2026, Integ merged [PR #975](https://github.com/gobbajogger/DnBOX
   ]
 }
 ```
+
+
+## Nightly TEST consolidation — 30 November 2026
+
+[PR #1023](https://github.com/gobbajogger/DnBOX/pull/1023) records the combined Synth One idle/direct controls and playback screen changes, plus isolated SMC memory commit `a7efecf6`. The installable 0.0.31 Elite/Pro binaries are built from public source `8c92eaa1ea45924d7f121b9de7d7db2be8247b0f` (tree `45e6321b7e99c43173737cabb97be6b2b861be08`). See [the branch audit, exact package identities, independent reviews and scoped native/host evidence](docs/engineering-delivery/nightly-20261130/README.md). This entry does not mark historical whole-product checklist items complete. GitHub records the resulting merge commits; firmware `main` remains outside the TEST publication.

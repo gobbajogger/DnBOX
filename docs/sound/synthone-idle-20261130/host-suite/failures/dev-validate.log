@@ -1,0 +1,123 @@
+F.FFF.FFFF...FF...Preparing worktree (detached HEAD 19dacea)
+HEAD is now at 19dacea fixture
+.Preparing worktree (detached HEAD 19dacea)
+HEAD is now at 19dacea fixture
+.
+======================================================================
+FAIL: test_artifact_log_source_and_controller_mismatch (__main__.DevelopmentValidation.test_artifact_log_source_and_controller_mismatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/host/test_dev_validate.py", line 194, in test_artifact_log_source_and_controller_mismatch
+    self.ready()
+  File "<candidate>/tests/host/test_dev_validate.py", line 113, in ready
+    self.assertEqual(r.returncode, 0, r.stdout+r.stderr)
+AssertionError: 3 != 0 : HEAD is now at e2c673c fixture
+Preparing worktree (detached HEAD e2c673c)
+REFUSED: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'
+
+
+======================================================================
+FAIL: test_controller_selection_and_cache_isolation_request (__main__.DevelopmentValidation.test_controller_selection_and_cache_isolation_request)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/host/test_dev_validate.py", line 268, in test_controller_selection_and_cache_isolation_request
+    self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+AssertionError: 3 != 0 : HEAD is now at de12447 controller
+Preparing worktree (detached HEAD de12447)
+REFUSED: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'
+
+
+======================================================================
+FAIL: test_dependency_change_during_validation_issues_no_record (__main__.DevelopmentValidation.test_dependency_change_during_validation_issues_no_record)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/host/test_dev_validate.py", line 233, in test_dependency_change_during_validation_issues_no_record
+    self.assertIn('validation inputs changed', result.stderr)
+AssertionError: 'validation inputs changed' not found in "Preparing worktree (detached HEAD c802fb4)\nREFUSED: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'\n"
+
+======================================================================
+FAIL: test_docs_only_commit_reuses_evidence (__main__.DevelopmentValidation.test_docs_only_commit_reuses_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/host/test_dev_validate.py", line 251, in test_docs_only_commit_reuses_evidence
+    self.ready()
+  File "<candidate>/tests/host/test_dev_validate.py", line 113, in ready
+    self.assertEqual(r.returncode, 0, r.stdout+r.stderr)
+AssertionError: 3 != 0 : HEAD is now at c802fb4 fixture
+Preparing worktree (detached HEAD c802fb4)
+REFUSED: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'
+
+
+======================================================================
+FAIL: test_firmware_version_is_stamped_into_dev_package_and_verified (__main__.DevelopmentValidation.test_firmware_version_is_stamped_into_dev_package_and_verified)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/host/test_dev_validate.py", line 142, in test_firmware_version_is_stamped_into_dev_package_and_verified
+    self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+AssertionError: 3 != 0 : HEAD is now at 0539778 fixture
+Preparing worktree (detached HEAD 0539778)
+REFUSED: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'
+
+
+======================================================================
+FAIL: test_identity_required_and_transfer_does_not_need_build_dependencies (__main__.DevelopmentValidation.test_identity_required_and_transfer_does_not_need_build_dependencies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/host/test_dev_validate.py", line 215, in test_identity_required_and_transfer_does_not_need_build_dependencies
+    self.ready()
+  File "<candidate>/tests/host/test_dev_validate.py", line 113, in ready
+    self.assertEqual(r.returncode, 0, r.stdout+r.stderr)
+AssertionError: 3 != 0 : HEAD is now at 2596fc5 fixture
+Preparing worktree (detached HEAD 2596fc5)
+REFUSED: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'
+
+
+======================================================================
+FAIL: test_installer_selects_dev_evidence_without_cached_controller (__main__.DevelopmentValidation.test_installer_selects_dev_evidence_without_cached_controller)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/host/test_dev_validate.py", line 344, in test_installer_selects_dev_evidence_without_cached_controller
+    self.ready()
+  File "<candidate>/tests/host/test_dev_validate.py", line 113, in ready
+    self.assertEqual(r.returncode, 0, r.stdout+r.stderr)
+AssertionError: 3 != 0 : HEAD is now at 897802e fixture
+Preparing worktree (detached HEAD 897802e)
+REFUSED: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'
+
+
+======================================================================
+FAIL: test_missing_package_issues_no_record (__main__.DevelopmentValidation.test_missing_package_issues_no_record)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/host/test_dev_validate.py", line 327, in test_missing_package_issues_no_record
+    self.assertIn('no development package', result.stderr)
+AssertionError: 'no development package' not found in "Preparing worktree (detached HEAD bcfc5d0)\nREFUSED: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'\n"
+
+======================================================================
+FAIL: test_pro_package_has_independent_versioned_identity (__main__.DevelopmentValidation.test_pro_package_has_independent_versioned_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/host/test_dev_validate.py", line 168, in test_pro_package_has_independent_versioned_identity
+    self.assertEqual(r.returncode, 0, r.stdout+r.stderr)
+AssertionError: 3 != 0 : HEAD is now at e7297a7 fixture
+Preparing worktree (detached HEAD e7297a7)
+REFUSED: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'
+
+
+======================================================================
+FAIL: test_success_without_gate_and_queue_enforced (__main__.DevelopmentValidation.test_success_without_gate_and_queue_enforced)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/host/test_dev_validate.py", line 186, in test_success_without_gate_and_queue_enforced
+    self.ready()
+  File "<candidate>/tests/host/test_dev_validate.py", line 113, in ready
+    self.assertEqual(r.returncode, 0, r.stdout+r.stderr)
+AssertionError: 3 != 0 : HEAD is now at e7297a7 fixture
+Preparing worktree (detached HEAD e7297a7)
+REFUSED: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'
+
+
+----------------------------------------------------------------------
+Ran 20 tests in 16.937s
+
+FAILED (failures=10)

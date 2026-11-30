@@ -1,0 +1,192 @@
+✔ portable and project-only containers preserve raw project, all slots and full header bytes (30.09069ms)
+✔ inner project rejects corrupt, truncated, oversized and incompatible schemas (6.496703ms)
+✔ outer CRC, version, flags, metadata size and raw unmanifested files are rejected (10.573767ms)
+✔ strict metadata rejects duplicated entries, overlapping ranges and unreferenced bytes (43.040832ms)
+✔ sample metadata must match the original header even when both JSON copies and CRCs agree (7.941502ms)
+✔ sample image rejects data CRC, impossible zone boundaries and rate corruption (0.60451ms)
+✔ project-only matching checks every occupied and empty slot and never remaps (5.859244ms)
+✔ portable plans fills, identical skips and backed-up clear/replacement collisions (13.322078ms)
+✔ non-X0X identity is rejected before any project command (1.434813ms)
+✔ unsupported or malformed query replies are explained clearly (1.869033ms)
+✔ export snapshots project plus every original sample and always aborts; no sample writes (49.252472ms)
+✔ export aborts interrupted reads and uncertain BEGIN without blind BEGIN retry (1.632463ms)
+✔ READ/WRITE replies correlate operation and offset and validate exact byte lengths (43.796271ms)
+✔ sample reads correlate slot and offset and reject a short reply (48.207162ms)
+✔ project chunk replay recovers a lost WRITE acknowledgement exactly once (8.947442ms)
+✔ complete project-only import preserves every sample byte with zero sample write commands (66.390655ms)
+✔ confirmation or missing verified recovery acknowledgement refuses all sample mutations (85.267845ms)
+✔ firmware semantic validation fails before sample writes and keeps the previous live project (82.390027ms)
+✔ portable import fills and clears exact positions, skips identical images and preserves 512-byte headers (84.474799ms)
+✔ a changed keyboard invalidates the preview before any sample writes (78.762589ms)
+✔ sample readback mismatch rolls back exact original bytes before aborting adoption (91.949391ms)
+✔ lost sample-write acknowledgement is not blindly retried and rollback uses its backup (79.473129ms)
+✔ failed rollback reports recovery failure concretely and does not claim restoration (258.049338ms)
+✔ lost COMMIT reply restores the previous project as well as samples without repeating adoption (83.679289ms)
+✔ QUERY detects retained recovery mode after expiry and rollback restages without releasing its hold (74.065026ms)
+✔ failed recovery retains mode3; reconnect restores a portable backup without reading partial sample images (136.064661ms)
+✔ mode3 refuses project-only recovery and keeps the hold on a failed portable recovery (15.949456ms)
+✔ save/load/reset use confirmation tokens, do not touch samples and never retry SAVE blindly (2.016618ms)
+✔ MIDI adapter ignores normal playing traffic and bounds idle SysEx buffering (0.671552ms)
+✔ only explicit pattern/sound revision pairs are accepted (2.838198ms)
+✔ historical firmware export retains its 3/10 header and every payload byte for inspection (24.736388ms)
+✖ historical firmware exports remain exact read-only snapshots but cannot prepare an import (37.917588ms)
+✖ current import refuses a historical live snapshot before any mutation while preserving read-only export (80.239521ms)
+✖ current import rejects a historical replacement recovery backup before staging or sample writes (19.12725ms)
+✖ direct stage and preparation reject same-length old headers and protocol2 migration before mutation (1.198343ms)
+✖ retained-recovery preparation refuses legacy bundles without releasing its hold (1.743513ms)
+✖ normal and retained-recovery APIs recheck tampered prepared bytes before any mutation (20.166221ms)
+✔ revision 13 round-trips every project payload byte and original sample through both protocol versions (137.675973ms)
+✔ adaptive BREAK stream 8/9 project schemas keep exact bytes and CRC checks (0.957557ms)
+✔ part-off masks round-trip and every one-bit header corruption is rejected (30.748831ms)
+✔ stream 15 chord projects retain every opaque payload byte in backup and restore (43.337553ms)
+✖ stream 15 on old firmware fails validation before sample mutation or commit (41.053638ms)
+✔ format 2 stream 13 preserves backup/restore bytes and downgrade safety (135.083244ms)
+✔ format 2 stream 14 preserves backup/restore bytes and downgrade safety (192.164521ms)
+✔ format 2 stream 15 preserves backup/restore bytes and downgrade safety (185.473732ms)
+✖ format 2 rejects historical layouts and offline editing (7.571179ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 38
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2412.918891
+
+✖ failing tests:
+
+test at web/test_projects.mjs:581:1
+✖ historical firmware exports remain exact read-only snapshots but cannot prepare an import (37.917588ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: Only the current project formats can be loaded. Older projects remain available for inspection and backup.
+      at async TestContext.<anonymous> (file://<candidate>/web/test_projects.mjs:589:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Error],
+    expected: [Function (anonymous)],
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at web/test_projects.mjs:596:1
+✖ current import refuses a historical live snapshot before any mutation while preserving read-only export (80.239521ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: Only the current project formats can be loaded. Older projects remain available for inspection and backup.
+      at async TestContext.<anonymous> (file://<candidate>/web/test_projects.mjs:606:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Error],
+    expected: [Function (anonymous)],
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at web/test_projects.mjs:615:1
+✖ current import rejects a historical replacement recovery backup before staging or sample writes (19.12725ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: Only the current project formats can be loaded. Older projects remain available for inspection and backup.
+      at async TestContext.<anonymous> (file://<candidate>/web/test_projects.mjs:626:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Error],
+    expected: [Function (anonymous)],
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at web/test_projects.mjs:635:1
+✖ direct stage and preparation reject same-length old headers and protocol2 migration before mutation (1.198343ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: Only the current project formats can be loaded. Older projects remain available for inspection and backup.
+      at async TestContext.<anonymous> (file://<candidate>/web/test_projects.mjs:641:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Error],
+    expected: [Function (anonymous)],
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at web/test_projects.mjs:657:1
+✖ retained-recovery preparation refuses legacy bundles without releasing its hold (1.743513ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: Only the current project formats can be loaded. Older projects remain available for inspection and backup.
+      at async TestContext.<anonymous> (file://<candidate>/web/test_projects.mjs:661:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Error],
+    expected: [Function (anonymous)],
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at web/test_projects.mjs:667:1
+✖ normal and retained-recovery APIs recheck tampered prepared bytes before any mutation (20.166221ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: Only the current project formats can be loaded. Older projects remain available for inspection and backup.
+      at async TestContext.<anonymous> (file://<candidate>/web/test_projects.mjs:675:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Error],
+    expected: [Function (anonymous)],
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at web/test_projects.mjs:746:1
+✖ stream 15 on old firmware fails validation before sample mutation or commit (41.053638ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file://<candidate>/web/test_projects.mjs:756:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /incompatible/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at web/test_projects.mjs:792:1
+✖ format 2 rejects historical layouts and offline editing (7.571179ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file://<candidate>/web/test_projects.mjs:797:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /incompatible/,
+    operator: 'throws',
+    diff: 'simple'
+  }

@@ -1,0 +1,37 @@
+{
+  "source_base": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+  "candidate_s1c_sha256": "b06734013033430a510a6a39a35a669fc95d24da94c67d46bd5e7fd39cdc3b5e",
+  "baseline_s1c_sha256": "09aa6fca33544425308a87d441e217b9d46d701c70ac97e1891bff34f78bc7ed",
+  "compiler_sha256": "c45189ee624de0430deb0db02e6dce171fb5538e7fe323e3964dc8ac6236240f",
+  "toolchain_archive_sha256": "a1545cddbc451a06bac43eb5cd96d831470c42a97c5c0b1f98879a20fc7647bd",
+  "sdk_archive_sha256": "929ec0b652c1e246aa066c5ff4bc6068e1fd145501adce30187b8497b93276b6",
+  "flags_sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc",
+  "native_builds": {
+    "baseline": {
+      "elite_app_bytes": 552592,
+      "pro_app_bytes": 552584,
+      "elite_xip_free_bytes": 80,
+      "pro_xip_free_bytes": 88
+    },
+    "candidate": {
+      "elite_app_bytes": 552612,
+      "pro_app_bytes": 552604,
+      "elite_xip_free_bytes": 60,
+      "pro_xip_free_bytes": 68
+    },
+    "both": {
+      "data_bss_bytes": 99248,
+      "data_bss_budget_bytes": 99840,
+      "pool_margin_bytes": 688,
+      "app_tail_bytes": 1293,
+      "app_tail_budget_bytes": 1312
+    }
+  },
+  "excluded_binary_evidence": "App, ELF, complete NOR, RAM and raw PCM were retained in the private run directories. Their hashes are in each result; they are not part of this text-only packet.",
+  "after_note_case": {
+    "result": "cases/candidate-elite-factory0-after-note/result.json",
+    "source_s1c_sha256": "b06734013033430a510a6a39a35a669fc95d24da94c67d46bd5e7fd39cdc3b5e",
+    "scope": "Candidate Elite, factory program index 0; USB note 60 at 2 seconds, release at 3 seconds; stopped transport. Candidate-only diagnostic, not a baseline/candidate performance comparison.",
+    "outcome": "Output PCM is zero during the final second, but exact-zero eligibility remains blocked by subnormal signal histories 30 seconds after release."
+  }
+}

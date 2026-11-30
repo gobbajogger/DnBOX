@@ -1,0 +1,53 @@
+--- a/main.rs
++++ b/main.rs
+@@ -41,7 +41,7 @@
+ use minifb::{Key, KeyRepeat, MouseButton, MouseMode, Window, WindowOptions};
+ use panel::{Ctl, ENCS, H, W};
+ 
+-#[path = "../../fm1-emu/src/buildinfo.rs"]
++#[path = "buildinfo.rs"]
+ mod buildinfo;
+ mod fit;
+ #[cfg(windows)]
+@@ -1006,6 +1006,22 @@
+     });
+     let mut tp0: std::collections::HashMap<u32, u64> = Default::default();
+     let mut tp1: std::collections::HashMap<u32, u64> = Default::default();
++    // Passive host-only snapshots after the runner's unchanged execution slices.
++    let mut callback_last = 0u32;
++    let mut callback_sample = match (
++        std::env::var("DNBOX_IDLE_DBG_ADDRESS"), std::env::var("DNBOX_IDLE_CSV")
++    ) {
++        (Ok(address), Ok(path)) => {
++            use std::io::Write;
++            let address = u32::from_str_radix(address.trim_start_matches("0x"), 16).unwrap();
++            assert!(address >= RAM_BASE && address + 52 <= RAM_BASE + RAM_SIZE as u32);
++            let mut writer = std::io::BufWriter::new(std::fs::File::create(path).unwrap());
++            writeln!(writer, "tick,halves,last_us,cpu_q8,max_us,late,ui_frames").unwrap();
++            Some((address - RAM_BASE, writer))
++        },
++        (Err(_), Err(_)) => None,
++        _ => panic!("DNBOX_IDLE_DBG_ADDRESS and DNBOX_IDLE_CSV must be supplied together"),
++    };
+     while m.soc.periph.ms() + 40 < ms {
+         if want_skip && m.soc.periph.ms() >= skip_from {
+             m.soc.periph.skip_idle = true;
+@@ -1045,6 +1061,18 @@
+             usb_audio_save(&m);
+             halted(&e);
+             std::process::exit(1);
++        }
++        if let Some((offset, writer)) = callback_sample.as_mut() {
++            use std::io::Write;
++            let off = *offset;
++            let ram = &m.soc.ram;
++            let halves = ram.read32(off + 4);
++            if ram.read32(off) == 0x44424731 && ram.read32(off + 16) == 0 && halves != callback_last {
++                writeln!(writer, "{},{},{},{},{},{},{}", m.soc.periph.cycles, halves,
++                    ram.read32(off + 32), ram.read32(off + 36), ram.read32(off + 8),
++                    ram.read32(off + 20), ram.read32(off + 28)).unwrap();
++                callback_last = halves;
++            }
+         }
+         usb_headless(&mut m, &mut usb_sends);
+         if let Some(r) = &mut rec {

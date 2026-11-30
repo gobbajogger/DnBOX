@@ -1,0 +1,14 @@
+{
+  "elite": {
+    "built": "/workspace/scratch/97e11fc05be8/validation-final/source/build/safe-mode-recovery-loader/elite/ota.bin",
+    "built_sha256": "800c5ea56487f85c047466ed4e3970b2d070c4f73551582c926e3de82622d4fa",
+    "published_sha256": "800c5ea56487f85c047466ed4e3970b2d070c4f73551582c926e3de82622d4fa",
+    "identical": true
+  },
+  "pro": {
+    "built": "/workspace/scratch/97e11fc05be8/validation-final/source/build/safe-mode-recovery-loader/pro/ota.bin",
+    "built_sha256": "67ffe2a63fc555e0462f0e0ab783f510cecb7a64fa870a4d3a1a007644a6b9b4",
+    "published_sha256": "67ffe2a63fc555e0462f0e0ab783f510cecb7a64fa870a4d3a1a007644a6b9b4",
+    "identical": true
+  }
+}

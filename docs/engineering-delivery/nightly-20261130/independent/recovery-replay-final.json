@@ -1,0 +1,101 @@
+{
+  "source_commit": "8c92eaa1ea45924d7f121b9de7d7db2be8247b0f",
+  "scope": "Independent compilation and host-only exact final package replay; no device interfaces",
+  "checks": [
+    {
+      "name": "compile-font-replay",
+      "argv": [
+        "cc",
+        "-std=c11",
+        "-O2",
+        "-DBOARD_SMK37=1",
+        "-DDNBOX_INSTALL_S1_906=1",
+        "-DDNBOX_SAFE_MODE_RECOVERY=1",
+        "-I/workspace/scratch/97e11fc05be8/validation-final/source/build/nightly-direct-elite/smk37-elite/gen",
+        "/workspace/scratch/97e11fc05be8/release-review/font-replay-final.c",
+        "-o",
+        "/workspace/scratch/97e11fc05be8/release-review/host-final/font-replay"
+      ],
+      "exit": 0,
+      "seconds": 0.598,
+      "log": "/workspace/scratch/97e11fc05be8/release-review/final-compile-font-replay.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "font-replay-elite",
+      "argv": [
+        "/workspace/scratch/97e11fc05be8/release-review/host-final/font-replay",
+        "/workspace/scratch/97e11fc05be8/validation/inputs/old-0.0.28.1-elite.fwsc",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Elite.fwsc"
+      ],
+      "exit": 0,
+      "seconds": 0.084,
+      "log": "/workspace/scratch/97e11fc05be8/release-review/final-font-replay-elite.log",
+      "sha256": "ec7de3402a1a24cde0a2e562f715b9691dc4b418f063e228268bde28101eec2c"
+    },
+    {
+      "name": "split-loader-elite",
+      "argv": [
+        "/workspace/scratch/97e11fc05be8/release-review/host-final/split-loader",
+        "/workspace/scratch/97e11fc05be8/validation/inputs/old-0.0.26-elite.fwsc",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Elite.fwsc",
+        "/workspace/scratch/97e11fc05be8/validation-final/inputs/slot1.img",
+        "/workspace/scratch/97e11fc05be8/validation-final/inputs/slot2.img"
+      ],
+      "exit": 0,
+      "seconds": 0.363,
+      "log": "/workspace/scratch/97e11fc05be8/release-review/final-split-loader-elite.log",
+      "sha256": "f9d58b9831a9624b8ad6eef4bb01df0e417c0a1ffa0027c12fadaf0531c6ead3"
+    },
+    {
+      "name": "ota-stage1-elite",
+      "argv": [
+        "/workspace/scratch/97e11fc05be8/release-review/host-final/ota-elite",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Elite.fwsc"
+      ],
+      "exit": 0,
+      "seconds": 0.014,
+      "log": "/workspace/scratch/97e11fc05be8/release-review/final-ota-stage1-elite.log",
+      "sha256": "86ed237ec89f2f8702dedbf63d90f7e6f147b991a1f7ee2e66696e2d6d150749"
+    },
+    {
+      "name": "font-replay-pro",
+      "argv": [
+        "/workspace/scratch/97e11fc05be8/release-review/host-final/font-replay",
+        "/workspace/scratch/97e11fc05be8/validation/inputs/old-0.0.28.1-pro.fwsc",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Pro.fwsc"
+      ],
+      "exit": 0,
+      "seconds": 0.086,
+      "log": "/workspace/scratch/97e11fc05be8/release-review/final-font-replay-pro.log",
+      "sha256": "ec7de3402a1a24cde0a2e562f715b9691dc4b418f063e228268bde28101eec2c"
+    },
+    {
+      "name": "split-loader-pro",
+      "argv": [
+        "/workspace/scratch/97e11fc05be8/release-review/host-final/split-loader",
+        "/workspace/scratch/97e11fc05be8/validation/inputs/old-0.0.26-pro.fwsc",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Pro.fwsc",
+        "/workspace/scratch/97e11fc05be8/validation-final/inputs/slot1.img",
+        "/workspace/scratch/97e11fc05be8/validation-final/inputs/slot2.img"
+      ],
+      "exit": 0,
+      "seconds": 0.368,
+      "log": "/workspace/scratch/97e11fc05be8/release-review/final-split-loader-pro.log",
+      "sha256": "f9d58b9831a9624b8ad6eef4bb01df0e417c0a1ffa0027c12fadaf0531c6ead3"
+    },
+    {
+      "name": "ota-stage1-pro",
+      "argv": [
+        "/workspace/scratch/97e11fc05be8/release-review/host-final/ota-pro",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Pro.fwsc"
+      ],
+      "exit": 0,
+      "seconds": 0.004,
+      "log": "/workspace/scratch/97e11fc05be8/release-review/final-ota-stage1-pro.log",
+      "sha256": "27c6068fb37ec33063d4ce6f83dd51be9ccc037344dd7aeac59dae052f035d7a"
+    }
+  ],
+  "setup_note": "Final worker font replay driver was not yet available; reviewer prepared the same offline driver against final source with its native generated font header. Split and model OTA compiles completed in prior call at this same pin.",
+  "result": "PASS"
+}

@@ -1,0 +1,113 @@
+.EEEE.........
+======================================================================
+ERROR: test_identical_and_changes (__main__.Inputs.test_identical_and_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/host/test_validation_inputs.py", line 59, in test_identical_and_changes
+    baseline = copy.deepcopy(self.capture())
+                             ^^^^^^^^^^^^^^
+  File "<candidate>/tests/host/test_validation_inputs.py", line 55, in capture
+    return identity.capture(self.repo, 'HEAD', 'gate', self.config, self.tc, self.sdk,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<candidate>/tools/validation_inputs.py", line 237, in capture
+    execution = runtime(config, env) if execution is None else execution
+                ^^^^^^^^^^^^^^^^^^^^
+  File "<candidate>/tools/validation_inputs.py", line 196, in runtime
+    files = package_files(dist)
+            ^^^^^^^^^^^^^^^^^^^
+  File "<candidate>/tools/validation_inputs.py", line 140, in package_files
+    files[rel] = file_hash(dist.locate_file(rel))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<candidate>/tools/validation_inputs.py", line 37, in file_hash
+    with Path(path).open('rb') as stream:
+         ^^^^^^^^^^^^^^^^^^^^^
+  File "<python-runtime>/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'
+
+======================================================================
+ERROR: test_installed_runner_name_preserves_identity (__main__.Inputs.test_installed_runner_name_preserves_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/host/test_validation_inputs.py", line 86, in test_installed_runner_name_preserves_identity
+    baseline = self.capture()
+               ^^^^^^^^^^^^^^
+  File "<candidate>/tests/host/test_validation_inputs.py", line 55, in capture
+    return identity.capture(self.repo, 'HEAD', 'gate', self.config, self.tc, self.sdk,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<candidate>/tools/validation_inputs.py", line 237, in capture
+    execution = runtime(config, env) if execution is None else execution
+                ^^^^^^^^^^^^^^^^^^^^
+  File "<candidate>/tools/validation_inputs.py", line 196, in runtime
+    files = package_files(dist)
+            ^^^^^^^^^^^^^^^^^^^
+  File "<candidate>/tools/validation_inputs.py", line 140, in package_files
+    files[rel] = file_hash(dist.locate_file(rel))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<candidate>/tools/validation_inputs.py", line 37, in file_hash
+    with Path(path).open('rb') as stream:
+         ^^^^^^^^^^^^^^^^^^^^^
+  File "<python-runtime>/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'
+
+======================================================================
+ERROR: test_real_gate_reuse_routing_with_scratch_inputs (__main__.Inputs.test_real_gate_reuse_routing_with_scratch_inputs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/host/test_validation_inputs.py", line 119, in test_real_gate_reuse_routing_with_scratch_inputs
+    baseline = self.capture()
+               ^^^^^^^^^^^^^^
+  File "<candidate>/tests/host/test_validation_inputs.py", line 55, in capture
+    return identity.capture(self.repo, 'HEAD', 'gate', self.config, self.tc, self.sdk,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<candidate>/tools/validation_inputs.py", line 237, in capture
+    execution = runtime(config, env) if execution is None else execution
+                ^^^^^^^^^^^^^^^^^^^^
+  File "<candidate>/tools/validation_inputs.py", line 196, in runtime
+    files = package_files(dist)
+            ^^^^^^^^^^^^^^^^^^^
+  File "<candidate>/tools/validation_inputs.py", line 140, in package_files
+    files[rel] = file_hash(dist.locate_file(rel))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<candidate>/tools/validation_inputs.py", line 37, in file_hash
+    with Path(path).open('rb') as stream:
+         ^^^^^^^^^^^^^^^^^^^^^
+  File "<python-runtime>/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'
+
+======================================================================
+ERROR: test_split_execution_preserves_all_original_input_bytes (__main__.Inputs.test_split_execution_preserves_all_original_input_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/host/test_validation_inputs.py", line 95, in test_split_execution_preserves_all_original_input_bytes
+    baseline = self.capture()
+               ^^^^^^^^^^^^^^
+  File "<candidate>/tests/host/test_validation_inputs.py", line 55, in capture
+    return identity.capture(self.repo, 'HEAD', 'gate', self.config, self.tc, self.sdk,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<candidate>/tools/validation_inputs.py", line 237, in capture
+    execution = runtime(config, env) if execution is None else execution
+                ^^^^^^^^^^^^^^^^^^^^
+  File "<candidate>/tools/validation_inputs.py", line 196, in runtime
+    files = package_files(dist)
+            ^^^^^^^^^^^^^^^^^^^
+  File "<candidate>/tools/validation_inputs.py", line 140, in package_files
+    files[rel] = file_hash(dist.locate_file(rel))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<candidate>/tools/validation_inputs.py", line 37, in file_hash
+    with Path(path).open('rb') as stream:
+         ^^^^^^^^^^^^^^^^^^^^^
+  File "<python-runtime>/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'
+
+----------------------------------------------------------------------
+Ran 14 tests in 7.286s
+
+FAILED (errors=4)

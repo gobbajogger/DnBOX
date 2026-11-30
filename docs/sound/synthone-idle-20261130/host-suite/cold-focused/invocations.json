@@ -1,0 +1,63 @@
+{
+  "first_batch": {
+    "command": [
+      "sh",
+      "tests/run_tests.sh",
+      "s1c-silent-advance",
+      "s1c-idle-matrix",
+      "s1c-idle-engine",
+      "s1c-delay-wrap",
+      "s1c-delay-live",
+      "s1c-fx-controls",
+      "s1c-programs"
+    ],
+    "start_utc": "2026-11-30T10:17:05.331335+00:00",
+    "head": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+    "environment": {
+      "S1_IDLE_PROFILE": "<release-inputs>/nightly-direct-flags.txt",
+      "S1_IDLE_OUT": "<validation>/focused/matrix"
+    },
+    "source_before": {
+      "firmware/src/dsp/s1c/s1c.c": "39f2aa8b332cb1fd383cad83907b4190839e73ec61b033b00f35e734a8ce39e0",
+      "tests/run_tests.sh": "1971268d3ee27bddfc55a526977ef6c2cdee68fde7c827ca5a08570a9e5ac107",
+      "tests/host/s1c_silent_advance_test.c": "22d2f9ce7639c0820804eae7930306060202f0335589f07e3dc7a0a3e145fd28",
+      "tests/host/s1c_idle_matrix_test.c": "fd420ef2aa036076f842c64b405a72175832b21d32bcc6f86fbd960c21a9d8ee",
+      "tests/host/s1c_idle_matrix_test.sh": "5d9b7bb5153aa057c2478fa6cb538c95a36bcd5788a171355eef195837dd92be",
+      "tests/host/s1c_idle_engine_test.c": "9c93a40ecd066474d814d2b4737f9524095e1ed863ed0f3a8c569cca4ea5e0f3",
+      "tests/host/s1c_idle_engine_test.sh": "dcd0f8deaa97379c2143859758bf761943dab9be2df33481acf21379e4cf7d3e"
+    },
+    "returncode": 1,
+    "end_utc": "2026-11-30T10:18:17.413503+00:00",
+    "source_after": {
+      "firmware/src/dsp/s1c/s1c.c": "b06734013033430a510a6a39a35a669fc95d24da94c67d46bd5e7fd39cdc3b5e",
+      "tests/run_tests.sh": "1971268d3ee27bddfc55a526977ef6c2cdee68fde7c827ca5a08570a9e5ac107",
+      "tests/host/s1c_silent_advance_test.c": "22d2f9ce7639c0820804eae7930306060202f0335589f07e3dc7a0a3e145fd28",
+      "tests/host/s1c_idle_matrix_test.c": "fd420ef2aa036076f842c64b405a72175832b21d32bcc6f86fbd960c21a9d8ee",
+      "tests/host/s1c_idle_matrix_test.sh": "5d9b7bb5153aa057c2478fa6cb538c95a36bcd5788a171355eef195837dd92be",
+      "tests/host/s1c_idle_engine_test.c": "9c93a40ecd066474d814d2b4737f9524095e1ed863ed0f3a8c569cca4ea5e0f3",
+      "tests/host/s1c_idle_engine_test.sh": "dcd0f8deaa97379c2143859758bf761943dab9be2df33481acf21379e4cf7d3e"
+    }
+  },
+  "final_matrix": {
+    "command": [
+      "sh",
+      "tests/run_tests.sh",
+      "s1c-idle-matrix"
+    ],
+    "start_utc": "2026-11-30T10:18:47.899770+00:00",
+    "head": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+    "source_before": {
+      "firmware/src/dsp/s1c/s1c.c": "b06734013033430a510a6a39a35a669fc95d24da94c67d46bd5e7fd39cdc3b5e",
+      "tests/host/s1c_idle_matrix_test.c": "fd420ef2aa036076f842c64b405a72175832b21d32bcc6f86fbd960c21a9d8ee",
+      "tests/host/s1c_idle_matrix_test.sh": "5d9b7bb5153aa057c2478fa6cb538c95a36bcd5788a171355eef195837dd92be"
+    },
+    "returncode": 0,
+    "end_utc": "2026-11-30T10:18:59.842406+00:00",
+    "source_after": {
+      "firmware/src/dsp/s1c/s1c.c": "b06734013033430a510a6a39a35a669fc95d24da94c67d46bd5e7fd39cdc3b5e",
+      "tests/host/s1c_idle_matrix_test.c": "fd420ef2aa036076f842c64b405a72175832b21d32bcc6f86fbd960c21a9d8ee",
+      "tests/host/s1c_idle_matrix_test.sh": "5d9b7bb5153aa057c2478fa6cb538c95a36bcd5788a171355eef195837dd92be"
+    }
+  },
+  "note": "Initial matrix failure was compiled during the signed-zero guard correction. The final matrix rerun passed, and the ordinary run later independently passed all seven registered S1 checks on the cold-fix source."
+}

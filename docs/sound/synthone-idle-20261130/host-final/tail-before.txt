@@ -1,0 +1,17 @@
+Captured tool output; no rerun was performed to create this receipt.
+Source SHA256: b06734013033430a510a6a39a35a669fc95d24da94c67d46bd5e7fd39cdc3b5e
+Reference and candidate use the preserved pre-tail source from commit 2a8b76b.
+Test C at execution: 7a7b6c79e98d62ae5f32526f8db073352efbbe4325a1b3d93bc8af6a7698028a
+Command: S1_PACK=/workspace/scratch/5783b5fcc0f0/build-inputs/nightly-payloads/s1-906.pack S1_TAIL_OUT=${AUDIT}/red S1_TAIL_SOURCE=${AUDIT}/firmware/src/dsp/s1c/s1c.pre-tail.c sh tests/host/s1c_idle_tail_test.sh
+Exit status: 5
+
+post-tail idle/wake: 6 cases, 0 idle misses, 0 advanced frames
+post-tail idle missed program 65535 dry 0
+post-tail idle missed program 65535 dry 1
+post-tail idle missed program 0 dry 0
+post-tail idle missed program 0 dry 1
+post-tail idle missed program 517 dry 0
+post-tail idle missed program 517 dry 1
+post-tail idle/wake: 6 cases, 6 idle misses, 0 advanced frames
+
+A separate cmp of reference.bin and candidate.bin returned 0.

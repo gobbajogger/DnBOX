@@ -1,0 +1,118 @@
+tests/host/adaptive_break_controls_test.c: In function ‘composed_geometry’:
+tests/host/adaptive_break_controls_test.c:100:25: error: too few arguments to function ‘key_event’
+  100 |     first=main_pixels();key_event(black(2),1);audio();ui_frame();CHECK(main_pixels()!=first);
+      |                         ^~~~~~~~~
+In file included from tests/host/../../host/x0x_host.c:342,
+                 from tests/host/adaptive_break_controls_test.c:9:
+tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+ 4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+      |                     ^~~~~~~~~
+tests/host/adaptive_break_controls_test.c:101:5: error: too few arguments to function ‘key_event’
+  101 |     key_event(black(2),0);audio();ui_frame();CHECK(main_pixels()==first);
+      |     ^~~~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+ 4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+      |                     ^~~~~~~~~
+tests/host/adaptive_break_controls_test.c: In function ‘main’:
+tests/host/adaptive_break_controls_test.c:132:51: error: too few arguments to function ‘key_event’
+  132 |     count_set(32,0);page(2);CHECK(ui.brk_page==1);key_event(black(0),1);audio();CHECK(engine_brk_held()==(1u<<8));page(2);CHECK(ui.brk_page==1);
+      |                                                   ^~~~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+ 4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+      |                     ^~~~~~~~~
+tests/host/adaptive_break_controls_test.c:133:23: error: too few arguments to function ‘key_event’
+  133 |     ui.overlay=O_LIST;key_event(black(0),0);audio();CHECK(engine_brk_held()==0);ui.overlay=O_NONE;page(2);CHECK(ui.brk_page==2);
+      |                       ^~~~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+ 4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+      |                     ^~~~~~~~~
+tests/host/adaptive_break_controls_test.c:134:5: error: too few arguments to function ‘key_event’
+  134 |     key_event(black(7),1);audio();CHECK(engine_brk_held()==(1u<<23));ui.part=PART_303A;key_event(black(7),0);audio();CHECK(engine_brk_held()==0);ui.part=PART_BRK;
+      |     ^~~~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+ 4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+      |                     ^~~~~~~~~
+tests/host/adaptive_break_controls_test.c:134:88: error: too few arguments to function ‘key_event’
+  134 |     key_event(black(7),1);audio();CHECK(engine_brk_held()==(1u<<23));ui.part=PART_303A;key_event(black(7),0);audio();CHECK(engine_brk_held()==0);ui.part=PART_BRK;
+      |                                                                                        ^~~~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+ 4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+      |                     ^~~~~~~~~
+tests/host/adaptive_break_controls_test.c:135:20: error: too few arguments to function ‘key_event’
+  135 |     count_set(4,0);key_event(black(4),1);audio();CHECK(engine_brk_held()==0);key_event(black(4),0);
+      |                    ^~~~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+ 4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+      |                     ^~~~~~~~~
+tests/host/adaptive_break_controls_test.c:135:78: error: too few arguments to function ‘key_event’
+  135 |     count_set(4,0);key_event(black(4),1);audio();CHECK(engine_brk_held()==0);key_event(black(4),0);
+      |                                                                              ^~~~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+ 4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+      |                     ^~~~~~~~~
+tests/host/adaptive_break_controls_test.c:136:27: error: too few arguments to function ‘key_event’
+  136 |     for(int i=8;i<11;i++){key_event(black(i),1);audio();CHECK(engine_project_notes());key_event(black(i),0);audio();}
+      |                           ^~~~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+ 4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+      |                     ^~~~~~~~~
+tests/host/adaptive_break_controls_test.c:136:87: error: too few arguments to function ‘key_event’
+  136 |     for(int i=8;i<11;i++){key_event(black(i),1);audio();CHECK(engine_project_notes());key_event(black(i),0);audio();}
+      |                                                                                       ^~~~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+ 4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+      |                     ^~~~~~~~~
+tests/host/adaptive_break_controls_test.c:138:35: error: too few arguments to function ‘key_event’
+  138 |     count_set(32,0);ui.brk_page=3;key_event(0,1);key_event(black(7),1);CHECK(proj.pat[seq.ppat[TRK_BRK]].brk.slice[0]==32);
+      |                                   ^~~~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+ 4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+      |                     ^~~~~~~~~
+tests/host/adaptive_break_controls_test.c:138:50: error: too few arguments to function ‘key_event’
+  138 |     count_set(32,0);ui.brk_page=3;key_event(0,1);key_event(black(7),1);CHECK(proj.pat[seq.ppat[TRK_BRK]].brk.slice[0]==32);
+      |                                                  ^~~~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+ 4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+      |                     ^~~~~~~~~
+tests/host/adaptive_break_controls_test.c:139:51: error: too few arguments to function ‘key_event’
+  139 |     count_set(4,0);CHECK(engine_brk_count(0)==32);key_event(black(7),0);key_event(0,0);audio();native_break_service();CHECK(engine_brk_count(0)==4);CHECK(proj.pat[seq.ppat[TRK_BRK]].brk.slice[0]==32);
+      |                                                   ^~~~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+ 4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+      |                     ^~~~~~~~~
+tests/host/adaptive_break_controls_test.c:139:73: error: too few arguments to function ‘key_event’
+  139 |     count_set(4,0);CHECK(engine_brk_count(0)==32);key_event(black(7),0);key_event(0,0);audio();native_break_service();CHECK(engine_brk_count(0)==4);CHECK(proj.pat[seq.ppat[TRK_BRK]].brk.slice[0]==32);
+      |                                                                         ^~~~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+ 4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+      |                     ^~~~~~~~~
+tests/host/adaptive_break_controls_test.c:153:5: error: too few arguments to function ‘key_event’
+  153 |     key_event(black(2),1);audio();int sl,bk,dv,running;engine_brk_state(&sl,&bk,&dv,&running);CHECK(!running&&sl==26&&bk==0);ui.msg_until=0;ui_frame();png_write("build/host/adaptive-stopped-live-A27.png");key_event(black(2),0);audio();CHECK(!engine_brk_held());
+      |     ^~~~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+ 4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+      |                     ^~~~~~~~~
+tests/host/adaptive_break_controls_test.c:153:206: error: too few arguments to function ‘key_event’
+  153 |     key_event(black(2),1);audio();int sl,bk,dv,running;engine_brk_state(&sl,&bk,&dv,&running);CHECK(!running&&sl==26&&bk==0);ui.msg_until=0;ui_frame();png_write("build/host/adaptive-stopped-live-A27.png");key_event(black(2),0);audio();CHECK(!engine_brk_held());
+      |                                                                                                                                                                                                              ^~~~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+ 4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+      |                     ^~~~~~~~~
+tests/host/adaptive_break_controls_test.c:156:29: error: too few arguments to function ‘key_event’
+  156 |     reset();count_set(32,0);key_event(black(0),1);audio();page(4);CHECK(engine_brk_count(0)==32);
+      |                             ^~~~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+ 4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+      |                     ^~~~~~~~~
+tests/host/adaptive_break_controls_test.c:157:5: error: too few arguments to function ‘key_event’
+  157 |     key_event(black(0),0);audio();project_busy=1;
+      |     ^~~~~~~~~
+tests/host/../../host/../firmware/src/app/ui.c:4453:21: note: declared here
+ 4453 | static UI_DRAW void key_event(int k, int down, int pad_only)
+      |                     ^~~~~~~~~
+Traceback (most recent call last):
+  File "<baseline>/tests/host/run_break_features.py", line 39, in <module>
+    subprocess.run(flags + ['tests/host/adaptive_break_' + fixture + '_test.c', *units,
+  File "<python-runtime>/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['cc', '-std=c99', '-O2', '-ffp-contract=off', '-fno-fast-math', '-DX0X_HOST', '-DBOARD_SMK37=1', '-DX0X_ORIGINAL_SYNTH=1', '-DX0X_WOBBLE=0', '-DX0X_DEV_WOBBLE=0', '-D_POSIX_C_SOURCE=200809L', '-D_DARWIN_C_SOURCE', '-DORIGINAL_USE_SOFT_FMA', '-DMIAMI_FX_NO_HOST_FENV', '-Wno-unused-function', '-Ifirmware/src', '-Ifirmware/src/dsp', '-Ibuild/gen', '-Ibuild/host', '-Iexperiments/original_synth', '-Iexperiments/wobble', '-ffunction-sections', '-fdata-sections', 'tests/host/adaptive_break_controls_test.c', 'firmware/src/dsp/drum909.c', 'firmware/src/dsp/drum808.c', 'firmware/src/dsp/breaks.c', 'firmware/src/dsp/fxbus.c', 'firmware/src/dsp/master.c', 'firmware/src/dsp/x0x_param.c', 'firmware/src/seq/sequencer.c', 'firmware/src/seq/tb3po.c', 'firmware/src/seq/pattern.c', 'firmware/src/seq/motion.c', 'firmware/src/app/engine.c', 'firmware/src/app/factory_banks.c', 'experiments/original_synth/chicago_allocator.c', 'experiments/original_synth/chicago_arp_control.c', 'experiments/original_synth/chicago_control_owner.c', 'experiments/original_synth/chicago_drive.c', 'experiments/original_synth/chicago_dynamics.c', 'experiments/original_synth/chicago_engine_output.c', 'experiments/original_synth/chicago_full_mg.c', 'experiments/original_synth/chicago_fx2_compact.c', 'experiments/original_synth/chicago_fx2_wrapper.c', 'experiments/original_synth/chicago_global_mg.c', 'experiments/original_synth/chicago_global_stage.c', 'experiments/original_synth/chicago_key_admission.c', 'experiments/original_synth/chicago_modulation.c', 'experiments/original_synth/chicago_mp4.c', 'experiments/original_synth/chicago_note_context.c', 'experiments/original_synth/chicago_output.c', 'experiments/original_synth/chicago_packed.c', 'experiments/original_synth/chicago_program.c', 'experiments/original_synth/chicago_program_output.c', 'experiments/original_synth/chicago_scheduler.c', 'experiments/original_synth/chicago_selector.c', 'experiments/original_synth/chicago_smallfx.c', 'experiments/original_synth/chicago_tuning.c', 'experiments/original_synth/chicago_voice.c', 'experiments/original_synth/chicago_voice_owner.c', 'experiments/original_synth/chicago_voice_snapshot.c', 'experiments/original_synth/control_math.c', 'experiments/original_synth/engine_events.c', 'experiments/original_synth/fixed_fx.c', 'experiments/original_synth/fused_reference.c', 'experiments/original_synth/lossless_table.c', 'experiments/original_synth/master.c', 'experiments/original_synth/miami_control_owner.c', 'experiments/original_synth/miami_fx_chain.c', 'experiments/original_synth/miami_geometry.c', 'experiments/original_synth/miami_ms20.c', 'experiments/original_synth/miami_note_context.c', 'experiments/original_synth/miami_output.c', 'experiments/original_synth/miami_pitch.c', 'experiments/original_synth/miami_program.c', 'experiments/original_synth/miami_selected_voice.c', 'experiments/original_synth/miami_startup.c', 'experiments/original_synth/miami_voice_owner.c', 'experiments/original_synth/miami_voice_snapshot.c', 'experiments/original_synth/oscillator_motion.c', 'experiments/original_synth/program_envelope.c', 'experiments/original_synth/state_codec.c', 'experiments/original_synth/voice_gain.c', 'experiments/wobble/miami_decimator_adapter.c', 'experiments/wobble/miami_decimator_component.c', 'experiments/wobble/miami_fx_conversion.c', 'firmware/src/dsp/juno6.c', 'firmware/src/dsp/original_chicago_backend.c', 'firmware/src/dsp/original_miami_backend.c', 'firmware/src/app/original_runtime.c', 'firmware/src/app/s1_dry_part.c', 'firmware/src/dsp/s1_dry_voice.c', 'firmware/src/dsp/dnbx_s1_envelope.c', 'firmware/src/app/original_sound.c', '-Wl,--gc-sections', '-lm', '-o', '<baseline>/build/host/break_features_controls']' returned non-zero exit status 1.

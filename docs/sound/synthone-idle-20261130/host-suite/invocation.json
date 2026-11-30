@@ -1,0 +1,49 @@
+{
+  "command": [
+    "sh",
+    "tests/run_tests.sh"
+  ],
+  "start_utc": "2026-11-30T10:19:57.498023+00:00",
+  "head": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+  "environment_overrides": {},
+  "source_before": {
+    "firmware/src/dsp/s1c/s1c.c": "b06734013033430a510a6a39a35a669fc95d24da94c67d46bd5e7fd39cdc3b5e",
+    "tests/run_tests.sh": "1971268d3ee27bddfc55a526977ef6c2cdee68fde7c827ca5a08570a9e5ac107",
+    "tests/host/s1c_silent_advance_test.c": "22d2f9ce7639c0820804eae7930306060202f0335589f07e3dc7a0a3e145fd28",
+    "tests/host/s1c_idle_matrix_test.c": "fd420ef2aa036076f842c64b405a72175832b21d32bcc6f86fbd960c21a9d8ee",
+    "tests/host/s1c_idle_matrix_test.sh": "5d9b7bb5153aa057c2478fa6cb538c95a36bcd5788a171355eef195837dd92be",
+    "tests/host/s1c_idle_engine_test.c": "9c93a40ecd066474d814d2b4737f9524095e1ed863ed0f3a8c569cca4ea5e0f3",
+    "tests/host/s1c_idle_engine_test.sh": "dcd0f8deaa97379c2143859758bf761943dab9be2df33481acf21379e4cf7d3e"
+  },
+  "status_before": [
+    " M firmware/src/dsp/s1c/s1c.c",
+    " M tests/host/s1c_silent_advance_test.c",
+    " M tests/run_tests.sh",
+    "?? tests/host/s1c_idle_engine_test.c",
+    "?? tests/host/s1c_idle_engine_test.sh",
+    "?? tests/host/s1c_idle_matrix_test.c",
+    "?? tests/host/s1c_idle_matrix_test.sh"
+  ],
+  "returncode": 1,
+  "end_utc": "2026-11-30T10:44:29.185863+00:00",
+  "source_after": {
+    "firmware/src/dsp/s1c/s1c.c": "3a034731b13f62144ce36bc76c8a526e2e20eaa3f7e5f9e4460f4cc710624d41",
+    "tests/run_tests.sh": "1971268d3ee27bddfc55a526977ef6c2cdee68fde7c827ca5a08570a9e5ac107",
+    "tests/host/s1c_silent_advance_test.c": "cd3a487989c98404fe4601c7f190a38a425543d040118be0b23b7a8e740fe8ba",
+    "tests/host/s1c_idle_matrix_test.c": "fd420ef2aa036076f842c64b405a72175832b21d32bcc6f86fbd960c21a9d8ee",
+    "tests/host/s1c_idle_matrix_test.sh": "5d9b7bb5153aa057c2478fa6cb538c95a36bcd5788a171355eef195837dd92be",
+    "tests/host/s1c_idle_engine_test.c": "9c93a40ecd066474d814d2b4737f9524095e1ed863ed0f3a8c569cca4ea5e0f3",
+    "tests/host/s1c_idle_engine_test.sh": "dcd0f8deaa97379c2143859758bf761943dab9be2df33481acf21379e4cf7d3e"
+  },
+  "status_after": [
+    " M docs/sound/synthone-idle-20261130/native/README.md",
+    " M docs/sound/synthone-idle-20261130/native/cases/candidate-elite-factory0-after-note/result.json",
+    " M docs/sound/synthone-idle-20261130/native/run-idle.py",
+    " M firmware/src/dsp/s1c/s1c.c",
+    " M tests/host/s1c_silent_advance_test.c",
+    "?? docs/sound/synthone-idle-20261130/native/after-note-probe.json",
+    "?? docs/sound/synthone-idle-20261130/native/cases/baseline-elite-factory0-after-note-8s/",
+    "?? tests/host/s1c_idle_tail_test.c",
+    "?? tests/host/s1c_idle_tail_test.sh"
+  ]
+}

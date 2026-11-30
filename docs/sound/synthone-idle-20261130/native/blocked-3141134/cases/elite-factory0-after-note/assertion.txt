@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<build-inputs>/native-idle/run-idle.py", line 241, in <module>
+    main()
+  File "<build-inputs>/native-idle/run-idle.py", line 174, in main
+    dma = score_dma_trace(out / 'dma.jsonl', symbols['abuf'][0], pcm_halves=len(pcm)//2048)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<source>/docs/engineering-delivery/synth-one-realtime-handoff/fixture/dma_score.py", line 40, in score_dma_trace
+    require(not previous, 'DMA was reconfigured during playback')
+  File "<source>/docs/engineering-delivery/synth-one-realtime-handoff/fixture/dma_score.py", line 11, in require
+    raise ValueError(message)
+ValueError: DMA was reconfigured during playback

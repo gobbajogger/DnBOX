@@ -1,0 +1,6 @@
+ok   wrapper: the child gets the sender (pid 30028, cwd sender1), exit 143, sender file removed
+FAIL gate 2 did not reach the builds: validation inputs: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'
+VOID f90eb38 setup: cannot identify validation inputs
+FAIL gate 3 did not reach the builds: validation inputs: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'
+VOID f90eb38 setup: cannot identify validation inputs
+gate trap: 1 of 3 ok

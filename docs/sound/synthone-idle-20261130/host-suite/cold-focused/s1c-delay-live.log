@@ -1,0 +1,29 @@
+PASS live enable gives long stereo taps room before the time sweep
+PASS a stereo edit leaves the other owner on its short mono delay
+PASS the first edit never writes into the second owner's banks
+PASS interleaving owner callbacks preserves both owners' geometry
+PASS the second edit never writes into the first owner's banks
+PASS preset load keeps the private spare and restores the original bank
+PASS a ringing mono delay grows to fit its new time
+wet peak after the resize: 0.4997157
+PASS queued audio remains audible after growth
+PASS once silent, a short time edit regains the original decimation
+PASS centered autopan restores compact mono geometry after silence
+PASS silent outputs alone do not permit shrinking queued audio
+PASS initial partition clears the entire lent delay pool
+PASS the first resize switches to the lent bank
+PASS repeated lending preserves the two distinct banks
+PASS a partially overlapping bank is rejected
+PASS a second resize can reuse the original bank
+PASS invalid direct delay times are ignored
+PASS an invalid live delay edit leaves the admitted geometry usable
+PASS invalid initial delay time bypasses the delay
+PASS a valid time edit recovers from an invalid initial time
+PASS an undersized pool bypasses the delay without writing it
+PASS an absent pool bypasses the delay
+PASS two invalid initial targets bypass the delay
+PASS time-then-mix recovers both delay targets
+PASS two invalid initial targets bypass the delay
+PASS mix-then-time recovers both delay targets
+PASS valid time and mix edits retain the smoothed starting values
+PASS valid time and mix continue to glide after the edit

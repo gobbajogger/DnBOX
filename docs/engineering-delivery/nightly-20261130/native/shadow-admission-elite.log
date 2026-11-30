@@ -1,0 +1,46 @@
+PASS erased active and recovery headers: rc=0 requests=1780 erases=160 records=1 finish=1
+PASS fitting active headers, erased recovery headers: rc=0 requests=1780 erases=160 records=1 finish=1
+PASS active 1, zero header: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS shadow 1, zero header: rc=0 requests=1780 erases=160 records=1 finish=1
+PASS active 1, one non-FF byte header: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS shadow 1, one non-FF byte header: rc=0 requests=1780 erases=160 records=1 finish=1
+PASS active 1, bad magic header: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS shadow 1, bad magic header: rc=0 requests=1780 erases=160 records=1 finish=1
+PASS active 1, bad version low header: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS shadow 1, bad version low header: rc=0 requests=1780 erases=160 records=1 finish=1
+PASS active 1, bad version high header: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS shadow 1, bad version high header: rc=0 requests=1780 erases=160 records=1 finish=1
+PASS active 1, zero zones header: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS shadow 1, zero zones header: rc=0 requests=1780 erases=160 records=1 finish=1
+PASS active 1, too many zones header: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS shadow 1, too many zones header: rc=0 requests=1780 erases=160 records=1 finish=1
+PASS shadow 1, recognized oversized with bad CRC: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS shadow 1, recognized maximum length: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS active 1, recognized oversized: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS shadow 1, 16 zones exactly at capacity: rc=0 requests=1780 erases=160 records=1 finish=1
+PASS shadow 1, erased header with update record: rc=0 requests=1780 erases=161 records=1 finish=1
+PASS shadow 1, unknown header with update record: rc=0 requests=1780 erases=161 records=1 finish=1
+PASS shadow 1, oversized header blocks record cleanup: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS active 2, zero header: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS shadow 2, zero header: rc=0 requests=1780 erases=160 records=1 finish=1
+PASS active 2, one non-FF byte header: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS shadow 2, one non-FF byte header: rc=0 requests=1780 erases=160 records=1 finish=1
+PASS active 2, bad magic header: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS shadow 2, bad magic header: rc=0 requests=1780 erases=160 records=1 finish=1
+PASS active 2, bad version low header: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS shadow 2, bad version low header: rc=0 requests=1780 erases=160 records=1 finish=1
+PASS active 2, bad version high header: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS shadow 2, bad version high header: rc=0 requests=1780 erases=160 records=1 finish=1
+PASS active 2, zero zones header: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS shadow 2, zero zones header: rc=0 requests=1780 erases=160 records=1 finish=1
+PASS active 2, too many zones header: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS shadow 2, too many zones header: rc=0 requests=1780 erases=160 records=1 finish=1
+PASS shadow 2, recognized oversized with bad CRC: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS shadow 2, recognized maximum length: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS active 2, recognized oversized: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS shadow 2, 16 zones exactly at capacity: rc=0 requests=1780 erases=160 records=1 finish=1
+PASS shadow 2, erased header with update record: rc=0 requests=1780 erases=161 records=1 finish=1
+PASS shadow 2, unknown header with update record: rc=0 requests=1780 erases=161 records=1 finish=1
+PASS shadow 2, oversized header blocks record cleanup: rc=-20 requests=19 erases=0 records=0 finish=0
+PASS damaged XDATA still refuses before writes: rc=-13 requests=19 erases=0 records=0 finish=0
+45 cases, 0 failures

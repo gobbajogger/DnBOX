@@ -1,0 +1,10 @@
+  ok   s1c-programs
+  ok   s1c-delay-wrap
+  ok   s1c-delay-live
+  ok   s1c-silent-advance
+  ok   s1c-idle-matrix
+  ok   s1c-idle-tail
+  ok   s1c-idle-engine
+  ok   s1c-fx-controls
+  skip SMK-37 Pro package tests (needs build/smk37 app/loader and AC79_SDK; run ./build.sh --board smk37)
+all tests passed

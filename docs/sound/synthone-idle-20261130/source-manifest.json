@@ -1,0 +1,24 @@
+{
+  "base": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+  "files": {
+    "firmware/src/dsp/s1c/s1c.c": "47829f6291290fe999226ee2c0b969bd8259f2a9f5b11544b8f308ddfb6086f6",
+    "tests/host/s1c_silent_advance_test.c": "cd3a487989c98404fe4601c7f190a38a425543d040118be0b23b7a8e740fe8ba",
+    "tests/host/s1c_idle_matrix_test.c": "fd420ef2aa036076f842c64b405a72175832b21d32bcc6f86fbd960c21a9d8ee",
+    "tests/host/s1c_idle_matrix_test.sh": "5d9b7bb5153aa057c2478fa6cb538c95a36bcd5788a171355eef195837dd92be",
+    "tests/host/s1c_idle_engine_test.c": "9c93a40ecd066474d814d2b4737f9524095e1ed863ed0f3a8c569cca4ea5e0f3",
+    "tests/host/s1c_idle_engine_test.sh": "dcd0f8deaa97379c2143859758bf761943dab9be2df33481acf21379e4cf7d3e",
+    "tests/run_tests.sh": "afac650f26ea61a21c763c829f77236de1fd3f7ed01e99560043621d843982dd",
+    "tests/host/s1c_idle_tail_test.c": "2b024bf1856439038ab8a19f311aa6dbb01aae963cf11fd05d84e8b16c0b08ac",
+    "tests/host/s1c_idle_tail_test.sh": "ef3e79360ffe7a1331bd3257917709e1f47be0130e5367802b87b6a7ef9efe1f"
+  },
+  "cold_checkpoint": "2a8b76b740521e9a37a37f8beac4984f658d5a40",
+  "production_commit": "0b906ca25fa07c0e96c54f43e82fc23945719f52",
+  "verification_tools": {
+    "tests/host/s1c_idle_native_audit.py": "5833045cb116b0e4e73f236f27c49d566e690cb411581114a37a1d6a14322168"
+  },
+  "review_patch": {
+    "file": "Synth-One-idle-CPU-fix.patch",
+    "base": "2743ed2dd109fb4ae555466b6134ef437923bef7",
+    "sha256": "3535ff4c4bdd8aca3a17f7cd37fed1195fd6d9bb0862e128e4e3fb5fc0740684"
+  }
+}

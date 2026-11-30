@@ -1,0 +1,4 @@
+FMA exact identity: 313807 finite triples PASS (compact hit 221354 miss 92453)
+==46782==LeakSanitizer has encountered a fatal error.
+==46782==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+==46782==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)

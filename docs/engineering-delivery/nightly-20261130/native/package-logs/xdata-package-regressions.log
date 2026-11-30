@@ -1,0 +1,16 @@
+test_current (__main__.Gate.test_current) ... ok
+test_moved (__main__.Gate.test_moved) ... ok
+test_owner_clear_reaches_xdata (__main__.Gate.test_owner_clear_reaches_xdata) ... ok
+test_store_ok_reaches_xdata (__main__.Gate.test_store_ok_reaches_xdata) ... ok
+test_entry (__main__.Package.test_entry) ... ok
+test_readback (__main__.Package.test_readback) ... ok
+test_web (__main__.Package.test_web) ... ok
+test_good (__main__.Tail.test_good) ... ok
+test_header (__main__.Tail.test_header) ... ok
+test_last_build (__main__.Tail.test_last_build) ... ok
+test_record_tails (__main__.Tail.test_record_tails) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 2.610s
+
+OK

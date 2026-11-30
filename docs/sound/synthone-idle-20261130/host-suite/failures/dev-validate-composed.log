@@ -1,0 +1,17 @@
+.....F.....
+======================================================================
+FAIL: test_real_record_and_guard_preserve_queue_release_and_hash_guards (__main__.ComposedValidation.test_real_record_and_guard_preserve_queue_release_and_hash_guards)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<candidate>/tests/host/test_dev_validate_composed.py", line 81, in test_real_record_and_guard_preserve_queue_release_and_hash_guards
+    self.ready()
+  File "<candidate>/tests/host/test_dev_validate_composed.py", line 78, in ready
+    r=self.run_it();self.assertEqual(r.returncode,0,r.stdout+r.stderr)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 3 != 0 : REFUSED: [Errno 2] No such file or directory: '<python-runtime>/lib/python3.12/site-packages/numpy/_core/tests/_locales.py'
+
+
+----------------------------------------------------------------------
+Ran 11 tests in 11.469s
+
+FAILED (failures=1)

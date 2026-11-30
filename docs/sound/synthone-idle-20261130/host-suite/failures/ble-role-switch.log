@@ -1,0 +1,9 @@
+==40929==LeakSanitizer has encountered a fatal error.
+==40929==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+==40929==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+Traceback (most recent call last):
+  File "<candidate>/tests/host/ble_role_switch_test.py", line 26, in <module>
+    subprocess.run([str(binary)], check=True)
+  File "<python-runtime>/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['<candidate>/build/host/iso/ble-role-switch/tmp/ble-role-79mn5udr/role']' returned non-zero exit status 1.

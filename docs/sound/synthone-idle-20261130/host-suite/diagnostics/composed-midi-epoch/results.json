@@ -1,0 +1,54 @@
+[
+  {
+    "target": "native-raw",
+    "command": [
+      "<candidate>/build/host/composed-midi-epoch/native-raw/asan-ubsan"
+    ],
+    "binary_sha256": "2ee9d08d0f911fd50741ffd5025be87d2cf5a8f994af8f40d8f222534fec7974",
+    "returncode": 0,
+    "environment_overrides": {
+      "ASAN_OPTIONS": "detect_leaks=0"
+    },
+    "claim": "ASan and UBSan enabled; LeakSanitizer explicitly NOT_RUN",
+    "log": "<validation>/sanitizer-diagnostics/composed-midi-epoch/native-raw.log"
+  },
+  {
+    "target": "native-scheduled",
+    "command": [
+      "<candidate>/build/host/composed-midi-epoch/native-scheduled/asan-ubsan"
+    ],
+    "binary_sha256": "31a8ade05fd0c2d1d66d6ec5b9a0aaee74498577c490aae74691b69f41c04472",
+    "returncode": 0,
+    "environment_overrides": {
+      "ASAN_OPTIONS": "detect_leaks=0"
+    },
+    "claim": "ASan and UBSan enabled; LeakSanitizer explicitly NOT_RUN",
+    "log": "<validation>/sanitizer-diagnostics/composed-midi-epoch/native-scheduled.log"
+  },
+  {
+    "target": "host",
+    "command": [
+      "<candidate>/build/host/composed-midi-epoch/host/asan-ubsan"
+    ],
+    "binary_sha256": "d203d0209a281764cfb7adcd8baf35827a3661a9a6add90dcd64e18e1e374ff3",
+    "returncode": 0,
+    "environment_overrides": {
+      "ASAN_OPTIONS": "detect_leaks=0"
+    },
+    "claim": "ASan and UBSan enabled; LeakSanitizer explicitly NOT_RUN",
+    "log": "<validation>/sanitizer-diagnostics/composed-midi-epoch/host.log"
+  },
+  {
+    "target": "loader",
+    "command": [
+      "<candidate>/build/host/composed-midi-epoch/loader/asan-ubsan"
+    ],
+    "binary_sha256": "a68fabcb331ed1c08d8ae766df66b1e21f606e2330be27ff387d98d4c572a10e",
+    "returncode": 0,
+    "environment_overrides": {
+      "ASAN_OPTIONS": "detect_leaks=0"
+    },
+    "claim": "ASan and UBSan enabled; LeakSanitizer explicitly NOT_RUN",
+    "log": "<validation>/sanitizer-diagnostics/composed-midi-epoch/loader.log"
+  }
+]

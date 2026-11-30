@@ -1,0 +1,8 @@
+s1c idle native audit FAIL elf_sha256=938d1e261fc7b7ce307489a6da5f93f5c7a0da20c965fe264a31317a5ef85363
+  silent_eligible: 175 instructions, 63 direct transfers
+  silent_advance: 367 instructions, 38 direct transfers
+  silent_history: 47 instructions, 7 direct transfers
+  0 explicit absolute history calls; 4 other register calls reported for review
+  ERROR: silent_eligible relative call at 0x0201e0ea leaves copied code for 0x020669fc; relocated target 0x01c6e87c, return 0x01c25f6e
+  ERROR: silent_advance relative call at 0x0201daee leaves copied code for 0x020669fc; relocated target 0x01c6e87c, return 0x01c25972
+process_exit=1

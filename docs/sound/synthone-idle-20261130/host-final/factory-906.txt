@@ -1,0 +1,5 @@
+factory idle/wake: 907 patches, 0 idle misses, 907 audible wakes, 0 skipped frames
+directed idle/wake: 512 signed-zero and control-boundary cases
+factory idle/wake: 907 patches, 0 idle misses, 907 audible wakes, 2719186 skipped frames
+directed idle/wake: 512 signed-zero and control-boundary cases
+b30e4eb65ddbe0b4b5f0158c9b29e0d2e361e1025331d7e71354f2c755c60f83  ${SCRATCH}/matrix-final-0b906ca/candidate.txt

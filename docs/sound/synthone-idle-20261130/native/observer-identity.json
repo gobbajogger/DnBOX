@@ -1,0 +1,12 @@
+{
+  "all_five_outputs_byte_identical": true,
+  "outputs_sha256": {
+    "ram.bin": "a6f76912bc92b0e5e613bd71394cbb469511b8f858d5e063857e06486f2723ac",
+    "stereo.s16le": "2b67bdc1c5b4a629286b2d2660022a460db5e82402fa7f1132c2d2d679f93ea6",
+    "dma.jsonl": "1d1852f346639634d74ca395a96f6352a364202c755e23f56e8c8ee6c0d152f0",
+    "virtual-nor.bin": "76c56cafa2d96fb72baf756668af6e6d481584bb75b3afa7ec6477f38f307c4e",
+    "work/lcd.ppm": "e88946abea941a1b09e23839104040285c5135aef2eb0d3f863f331cdf04a8df"
+  },
+  "stock_runner_sha256": "ed2f411031677c8b0b1d576b5ab23091e607e5b605edfb26fca3f73af612d0e9",
+  "observer_runner_sha256": "f8ee59c8749d41fbad530fdb9f6cb73fd34fb3e82e3c1ac175afeedd554bef3f"
+}

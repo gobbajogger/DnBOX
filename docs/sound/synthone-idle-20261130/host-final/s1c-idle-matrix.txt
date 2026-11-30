@@ -1,0 +1,6 @@
+{"header": 32, "bank_table": 208, "index_tables": 348, "name_code_tables": 111, "column_codes": 581, "column_dictionaries": 4925, "global_values": 12794, "program_records": 42203, "total": 61208, "global_entries": 6151, "column_entries": 4029}
+factory idle/wake: 695 patches, 0 idle misses, 695 audible wakes, 0 skipped frames
+directed idle/wake: 512 signed-zero and control-boundary cases
+factory idle/wake: 695 patches, 0 idle misses, 695 audible wakes, 2083610 skipped frames
+directed idle/wake: 512 signed-zero and control-boundary cases
+f5b852dd4fc572a0bd823cd3f6a1ffdd31f2c375a4eefbd6bc74dfb70619f8ab  ${SOURCE}/build/host/iso/s1c-idle-matrix/tmp/s1c-idle-matrix.nXKiov/candidate.txt

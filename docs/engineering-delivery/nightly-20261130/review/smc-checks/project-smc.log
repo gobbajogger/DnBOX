@@ -1,0 +1,2 @@
+project-smc-test: tests/host/project_smc_runtime_test.c:90: main: Assertion `!seq.playing && !seq.req_start && !ui.rec && !seq.mute' failed.
+Aborted

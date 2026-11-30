@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "<candidate>/tests/host/ble_capture_replay_test.py", line 108, in <module>
+    check('synthetic payloads / simulated HCI', packets, supported, oversized)
+  File "<candidate>/tests/host/ble_capture_replay_test.py", line 100, in check
+    run = subprocess.run([str(binary)], input=frames(payloads, fragmented), capture_output=True, check=True)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-runtime>/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['<candidate>/build/host/iso/ble-capture-replay/tmp/tmpifc_fxco/replay']' returned non-zero exit status 1.

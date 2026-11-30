@@ -1,0 +1,7 @@
+expected len=8062 id=94000519
+erased XDATA: before=0 rc=0 reads=1780 erases=161 bad_range=0 exact_XDATA=1 valid_after=1
+  reinstall: rc=0, erases=0, exact_XDATA=1
+corrupt XDATA: before=0 rc=0 reads=1780 erases=161 bad_range=0 exact_XDATA=1 valid_after=1
+  reinstall: rc=0, erases=0, exact_XDATA=1
+older valid XDATA: before=0 rc=0 reads=1780 erases=161 bad_range=0 exact_XDATA=1 valid_after=1
+  reinstall: rc=0, erases=0, exact_XDATA=1

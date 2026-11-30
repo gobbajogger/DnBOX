@@ -1,0 +1,23 @@
+checkpoint cold-idle s1_idle_frame=24281 offset=483189
+checkpoint queued-key-woke s1_idle_frame=26585 offset=558972
+checkpoint queued-key-released s1_idle_frame=26598 offset=579313
+PASS owner A cold idle and queued first-block wake
+checkpoint damper-holds-released-key s1_idle_frame=31752 offset=1244348
+checkpoint effect-tail-with-no-voices s1_idle_frame=36757 offset=1386454
+PASS owner A damper, release, and audible effect tail after voices end
+checkpoint arp-enabled-with-no-keys s1_idle_frame=24320 offset=1873228
+checkpoint arp-wake-after-rest s1_idle_frame=35345 offset=2620937
+checkpoint arp-restart-after-idle s1_idle_frame=94567 offset=4534275
+PASS owner A arp no-key idle, silent held rest, exact event frames and restart
+checkpoint cold-idle s1_idle_frame=24281 offset=6183090
+checkpoint queued-key-woke s1_idle_frame=26585 offset=6258873
+checkpoint queued-key-released s1_idle_frame=26598 offset=6279214
+PASS owner B cold idle and queued first-block wake
+checkpoint damper-holds-released-key s1_idle_frame=31752 offset=6944249
+checkpoint effect-tail-with-no-voices s1_idle_frame=36757 offset=7086355
+PASS owner B damper, release, and audible effect tail after voices end
+checkpoint arp-enabled-with-no-keys s1_idle_frame=24320 offset=7573129
+checkpoint arp-wake-after-rest s1_idle_frame=35345 offset=8320838
+checkpoint arp-restart-after-idle s1_idle_frame=94567 offset=10234176
+PASS owner B arp no-key idle, silent held rest, exact event frames and restart
+s1c-idle-engine: PASS
