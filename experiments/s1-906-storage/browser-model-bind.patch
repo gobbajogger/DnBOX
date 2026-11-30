@@ -1,0 +1,83 @@
+diff --git a/web/fm1ota.js b/web/fm1ota.js
+--- a/web/fm1ota.js
++++ b/web/fm1ota.js
+@@ -401,11 +401,14 @@
+     if (!s1.finished) throw fail(s1.lost ? "lost" : "stopped", `the device ${s1.lost ? "was disconnected" : "stopped"} after ${s1.served} requests: nothing was written`);
+     step("loader");
+     await sleep(3000);
+-    const ota = await this.waitFor((id) =>
+-      IS_OTA(id) && sameKeyboard(id.model.replace(/^ota-/i, ""), model), 30000, beforeLoaders);
+-    if (!ota) throw fail("noloader", "the update loader did not appear. Replug the USB cable and press Install again: the device stays in update mode until it is finished.");
+-    // Reject a loader from another keyboard family, even if discovery changes.
+-    if (!IS_OTA(ota.id) || !sameKeyboard(ota.id.model.replace(/^ota-/i, ""), model)) {
++    // Split packages stage their model-specific loader. A family alias can
++    // be valid for generic OTA, but cannot establish this split transition.
++    const loaderMatches = (id) => IS_OTA(id) && (split
++      ? id.model === "ota-" + model : sameKeyboard(id.model.replace(/^ota-/i, ""), model));
++    const ota = await this.waitFor(loaderMatches, 30000, beforeLoaders);
++    if (!ota) throw fail("noloader", split ? "the expected update loader did not appear"
++      : "the update loader did not appear. Replug the USB cable and press Install again: the device stays in update mode until it is finished.");
++    if (!loaderMatches(ota.id)) {
+       ota.link.close();
+       throw fail("model", `the loader is ${ota.id.text}, the package is for ${product}`, ota.id.text);
+     }
+@@ -419,9 +422,12 @@
+     await sleep(3000);
+     // A different connected keyboard is not evidence that the target rebooted.
+     // In particular, stock/manual mode must not report false success on mismatch.
+-    const back = await this.waitFor((id) => !IS_OTA(id) && sameKeyboard(id.model, model), 40000, beforeRunning);
+-    if (!back || !sameKeyboard(back.id.model, model))
++    const appMatches = (id) => !IS_OTA(id) && (split ? id.text === product : sameKeyboard(id.model, model));
++    const back = await this.waitFor(appMatches, 40000, beforeRunning);
++    if (!back || !appMatches(back.id)) {
++      if (back) back.link.close();
+       throw fail("noreturn", "the target keyboard did not come back: power-cycle it");
++    }
+     try {
+       if (back.id.text !== product) throw fail("mismatch", `installed, but the device reports ${back.id.text}`, back.id.text);
+       const xd = packageXdata(image);
+diff --git a/web/test_install_nightly_ota_model.mjs b/web/test_install_nightly_ota_model.mjs
+--- a/web/test_install_nightly_ota_model.mjs
++++ b/web/test_install_nightly_ota_model.mjs
+@@ -5,7 +5,7 @@
+ import { readFileSync } from "node:fs";
+ import { Script } from "node:vm";
+ import { sameKeyboard, xdataReadback, fittabReadback, fdataReadback } from "./fm1ota.js";
+-import { packageXdata, packageFittab, packageFdata, packageSplitBank } from "./fm1pkg.js";
++import { packageXdata, packageFittab, packageFdata, packageSplitBank, logicalImage } from "./fm1pkg.js";
+ 
+ const path = process.argv[2] || new URL("./fm1ota.js", import.meta.url);
+ const text = readFileSync(path, "utf8");
+@@ -13,6 +13,9 @@
+ const j = text.indexOf("\n  // step 2 with the loader", i);
+ assert.ok(i >= 0 && j > i, "Updater.install source anchors absent");
+ const method = text.slice(i, j).trim();
++const splitPath = process.argv[3];
++const splitImage = splitPath && logicalImage(new Uint8Array(readFileSync(splitPath)));
++if (splitImage) assert.ok(await packageSplitBank(splitImage));
+ const install = new Script("({" + method + "}).install").runInNewContext({
+   UPGRADE: [0xf0, 0x22, 0x24, 0x35, 0x7f, 0xf7],
+   sleep: async () => {},
+@@ -67,7 +70,10 @@
+       return { finished: true };
+     },
+   };
+-  try { state.returned = await install.call(updater, new Uint8Array([1]), product, () => {}); }
++  try {
++    state.returned = await install.call(updater, spec.split ? splitImage : new Uint8Array([1]), product,
++      () => {}, spec.split ? { beforeUpgrade: async () => true } : {});
++  }
+   catch (e) { state.error = e.code || e.message; }
+   return state;
+ }
+@@ -92,6 +98,10 @@
+   { name: "ordinary port skipped during OTA discovery", loaders: ["SMK-37 Pro", "ota-SMK-37 Pro"], write: "ota-SMK-37 Pro" },
+   { name: "case-insensitive SMK alias supported", loaders: ["OTA-smk-37 elite"], write: "OTA-smk-37 elite" },
+ ];
++if (splitImage) cases.push(
++  { name: "Split Pro ignores Elite-only loader", split: true, loaders: ["ota-SMK-37 Elite"], error: "noloader" },
++  { name: "Split Pro independently rejects different model loader", split: true, loaders: ["ota-SMK-37 Elite"], ignoreFilter: true, error: "model" },
++);
+ let passed = 0;
+ for (const c of cases) {
+   const r = await simulate(c);
