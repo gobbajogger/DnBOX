@@ -1,0 +1,70 @@
+diff --git a/web/x0x_breaks.js b/web/x0x_breaks.js
+--- a/web/x0x_breaks.js
++++ b/web/x0x_breaks.js
+@@ -901,3 +901,41 @@
+   const clean = String(name || "LOOP").replace(/\.[^.]+$/, "").replace(/[^\x20-\x7e]/g, "").slice(0, 7) || "LOOP";
+   return { name: clean, samples, bars, rate: RATE };
+ }
++
++// Experimental optional field. Ordinary v1 archive readers ignore it. The
++// existing slot bytes remain the only data written by ordinary restore.
++function validatedRecoveryMetadata(r) {
++  const hex = (x) => typeof x === "string" && /^[0-9a-f]{64}$/.test(x);
++  if (!r || r.v !== 1 || typeof r.product !== "string" ||
++      !/^SMK-37 (Elite|Pro)_\d+$/.test(r.product) ||
++      ![r.nonce,r.packageHash,r.backupHash].every(hex))
++    throw new Error("Invalid portable recovery metadata.");
++  return {v:1,product:r.product,nonce:r.nonce,packageHash:r.packageHash,backupHash:r.backupHash};
++}
++
++function withArchiveMetadata(archive,meta) {
++  const js=new TextEncoder().encode(JSON.stringify(meta));
++  const old=new DataView(archive.buffer,archive.byteOffset,archive.byteLength);
++  const slots=archive.subarray(16+old.getUint32(12,true),archive.length-4);
++  const out=new Uint8Array(20+js.length+slots.length), view=new DataView(out.buffer);
++  out.set(archive.subarray(0,12));
++  view.setUint32(12,js.length,true);
++  out.set(js,16);
++  out.set(slots,16+js.length);
++  view.setUint32(out.length-4,crc32(out.subarray(0,-4)),true);
++  readArchive(out);
++  return out;
++}
++
++export function attachRecoveryMetadata(archive,recovery) {
++  const {meta}=readArchive(archive);
++  if (Object.hasOwn(meta,"recovery")) throw new Error("The backup already carries recovery information.");
++  return withArchiveMetadata(archive,{...meta,recovery:validatedRecoveryMetadata(recovery)});
++}
++
++export function extractRecoveryMetadata(archive) {
++  const {meta}=readArchive(archive);
++  if (!Object.hasOwn(meta,"recovery")) return null;
++  const {recovery,...core}=meta;
++  return {recovery:validatedRecoveryMetadata(recovery),backup:withArchiveMetadata(archive,core)};
++}
+diff --git a/web/test_s1_portable_receipt.mjs b/web/test_s1_portable_receipt.mjs
+new file mode 100644
+--- /dev/null
++++ b/web/test_s1_portable_receipt.mjs
+@@ -0,0 +1,20 @@
++import assert from "node:assert/strict";
++import {readFileSync,writeFileSync} from "node:fs";
++import {makeArchive,readArchive,attachRecoveryMetadata,extractRecoveryMetadata} from "./x0x_breaks.js";
++const slot = new Uint8Array(readFileSync(process.argv[2]));
++const layout={count:3,size:32768,slots:[{size:65536,nz:3,off:0xc2000},{size:53248,nz:0,off:0xd6000},{size:32768,nz:0,off:0xb2000}]};
++const base=makeArchive(layout,[slot,null,null],"2026-11-30T00:00:00Z");
++const metadata={v:1,product:"SMK-37 Pro_900",nonce:"ab".repeat(32),packageHash:"cd".repeat(32),backupHash:"ef".repeat(32)};
++const portable=attachRecoveryMetadata(base,metadata);
++const read=readArchive(portable);
++assert.deepEqual(read.images,[slot,null,null]);
++const r=extractRecoveryMetadata(portable);
++assert.deepEqual(r.backup,base);
++assert.deepEqual(r.recovery,metadata);
++assert.equal(extractRecoveryMetadata(base),null);
++assert.throws(()=>attachRecoveryMetadata(portable,metadata),/already/);
++assert.throws(()=>attachRecoveryMetadata(base,{...metadata,nonce:"bad"}),/metadata/);
++const corrupted=portable.slice(); corrupted[127]^=1;
++assert.throws(()=>extractRecoveryMetadata(corrupted),/CRC/);
++if (process.argv[3]) writeFileSync(process.argv[3],portable);
++console.log("PASS: a portable .x0xslots file retains the exact original backup plus one validated receipt");
