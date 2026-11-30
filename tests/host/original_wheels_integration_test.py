@@ -7,6 +7,7 @@ sys.dont_write_bytecode = True
 p = argparse.ArgumentParser()
 p.add_argument('--source', type=Path, required=True)
 p.add_argument('--out', type=Path, required=True)
+p.add_argument('--kind', type=int, action='append', choices=(0, 1, 2))
 a = p.parse_args()
 root = Path(__file__).resolve().parent
 src, out = a.source.resolve(), a.out.resolve()
@@ -26,10 +27,13 @@ spec.loader.exec_module(b)
 production = ['firmware/src/'+q for q in b.O2_UNITS if q != 'dsp/bass303.c']
 production += ['firmware/src/app/factory_banks.c', *b.ORIGINAL_SYNTH_UNITS, *b.ORIGINAL_SYNTH_BACKENDS]
 assert len(production) == len(set(production))
+kinds = a.kind or ((0, 1, 2) if b.S1C == '1' else (0, 1))
+if 2 in kinds and b.S1C != '1':
+    p.error('Synth One requires X0X_S1C=1')
 units = [str(out/'engine-observer.c') if q == 'firmware/src/app/engine.c' else q for q in production]
 base = [os.environ.get('CC', 'cc'), '-std=c99', '-Wall', '-Wextra', '-Wno-unused-function', '-Wno-unused-parameter',
         '-D_POSIX_C_SOURCE=200809L', '-DX0X_HOST', '-DX0X_ORIGINAL_SYNTH=1',
-        '-DX0X_DEV_WOBBLE=0', '-DX0X_WOBBLE=0', '-DORIGINAL_USE_SOFT_FMA', '-DMIAMI_FX_NO_HOST_FENV',
+        '-DX0X_DEV_WOBBLE=0', '-DX0X_WOBBLE=0', '-DX0X_S1C='+b.S1C, '-DORIGINAL_USE_SOFT_FMA', '-DMIAMI_FX_NO_HOST_FENV',
         '-fno-fast-math', '-ffp-contract=off', '-fno-builtin', '-Ifirmware/src', '-Ifirmware/src/dsp',
         '-Ibuild/gen', '-Iexperiments/original_synth', '-Iexperiments/wobble', '-I'+str(out),
         '-DWHEEL_HOST_SOURCE="'+str(src/'host/x0x_host.c')+'"',
@@ -62,7 +66,7 @@ for mode, flags in [('normal', ['-O2']), ('sanitized', ['-O1', '-g', '-fno-omit-
     env = os.environ.copy()
     env.update(ASAN_OPTIONS='detect_leaks=0', UBSAN_OPTIONS='halt_on_error=1')
     for part in (0, 1):
-        for kind in (0, 1):
+        for kind in kinds:
             log = out/f'{mode}-part{part}-kind{kind}.log'
             with log.open('wb') as stream:
                 result = subprocess.run([str(out/mode), str(part), str(kind)], env=env,
@@ -76,7 +80,7 @@ for mode, flags in [('normal', ['-O2']), ('sanitized', ['-O1', '-g', '-fno-omit-
     row['end_utc'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
     save()
 for part in (0, 1):
-    for kind in (0, 1):
+    for kind in kinds:
         assert (out/f'normal-part{part}-kind{kind}.log').read_bytes() == (out/f'sanitized-part{part}-kind{kind}.log').read_bytes()
 assert before == {q: sha(src/q) for q in inputs}
 record['state'] = 'POLICY_PASS'

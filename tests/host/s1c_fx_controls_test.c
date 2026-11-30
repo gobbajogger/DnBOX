@@ -50,6 +50,51 @@ static double diff_from(const float *ref)
 { double e = 0; for (unsigned i = 0; i < N; ++i) { double d = L[i] - ref[i]; e += d * d; } return e / N + 1e-30; }
 
 static int fails;
+static void check_pitch(const char *name, int note, float expected, unsigned blocks)
+{
+    for (unsigned i = 0; i < blocks; ++i) s1_part_render(&part, L, R, 128);
+    float actual = 0.0f;
+    for (unsigned i = 0; i < S1C_VOICES; ++i)
+        if (part.e.v[i].root == note) actual = part.e.v[i].osc_dt[0] * SR;
+    int ok = fabsf(actual - expected) <= 0.25f;
+    printf("s1c pitch %-22s %.3f Hz (expected %.3f) %s\n", name, actual, expected, ok ? "ok" : "FAIL");
+    fails += !ok;
+}
+
+static void check_pitch_controls(void)
+{
+    enum { DETUNE = 31, BEND_DOWN = 141, BEND_UP = 142, TUNING = 143 };
+    s1_part_init(&part);
+    s1_part_bind(&part, arena);
+    s1_part_note(&part, 69, 100);
+    check_pitch("default A4", 69, 440.0f, 768);
+    s1c_front_set(&part.e, TUNING, 470.0f);
+    check_pitch("held A4 retunes", 69, 470.0f, 1);
+
+    s1c_front_set(&part.e, BEND_DOWN, -12.0f);
+    s1c_front_set(&part.e, BEND_UP, 7.0f);
+    s1_part_param(&part, 0, 0.0f);
+    check_pitch("lower bend limit", 69, 235.0f, 1);
+    s1_part_param(&part, 0, 1.0f);
+    check_pitch("upper bend limit", 69, 470.0f * exp2f(7.0f / 12.0f), 1);
+    s1c_front_set(&part.e, BEND_UP, 12.0f);
+    check_pitch("held bend range edit", 69, 940.0f, 1);
+
+    s1c_front_set(&part.e, DETUNE, 1.25f);
+    s1_part_note(&part, 57, 100);
+    check_pitch("new note during bend", 57, 587.5f, 768);
+    s1_part_param(&part, 0, 0.5f);
+    check_pitch("center keeps detune", 57, 293.75f, 1);
+    s1_part_param(&part, 0, 1.0f);
+    s1_part_all_off(&part);
+    s1_part_note(&part, 57, 100);
+    check_pitch("all off centers bend", 57, 293.75f, 1);
+    if (part.e.t[DETUNE] != 1.25f) {
+        puts("s1c pitch detune target changed by pitch bend FAIL");
+        ++fails;
+    }
+}
+
 static void check(const char *name, double lo, double hi, int up)
 {
     int ok = up ? hi > lo * 1.05 : hi < lo * 0.95;
@@ -74,6 +119,7 @@ int main(void)
     render(S1C_P_WIDEN, 0.1f, 0, 0); a = side(); render(S1C_P_WIDEN, 1.0f, 0, 0); b = side(); check("widen", a, b, 1);
     render(S1C_P_PANA, 0.1f, S1C_P_PANF, 4.0f); a = panvar(); render(S1C_P_PANA, 1.0f, S1C_P_PANF, 4.0f); b = panvar(); check("auto-pan amount", a, b, 1);
     render(S1C_P_MVOL, 0.3f, 0, 0); a = energy(0, NOTE); render(S1C_P_MVOL, 1.2f, 0, 0); b = energy(0, NOTE); check("master volume", a, b, 1);
-    printf("s1c fx controls: %d failed\n", fails);
+    check_pitch_controls();
+    printf("s1c controls: %d failed\n", fails);
     return fails != 0;
 }

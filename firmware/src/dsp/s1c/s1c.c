@@ -67,8 +67,8 @@ enum { I1, I2, BAL, SEMI1, SEMI2, VOL1, VOL2, SUBV, SUBOCT, SUBSQ, FMV, FMA, NOI
        LRVMIX, LDEC, LNOISE, LFM, LDET, LFENV, LPITCH, LBC, LTREM, ARPDIR, ARPINT, ARPON, ARPOCT,
        ARPRATE, ARPSEQ, ARPSTEPS, SEQP, SEQOB = SEQP + 16, SEQON = SEQOB + 16, FTYPE = SEQON + 16,
        PHMIX, PHRATE, PHFB, PHW, LEGATO, WIDEN, CMR, CRR, CWR, CMT, CRT, CWT, CMA, CRA, CWA, CMREL,
-       CRREL, CWREL, CMG, CRG, CWG, DICT, DIRES, TSYNC, PB, PBMIN, PBMAX, A4, PORT, BLO, BLE, TMULT,
-       TRANS, KTRK };
+       CRREL, CWREL, CMG, CRG, CWG, DICT, DIRES, TSYNC, PB = S1C_P_PB, PBMIN, PBMAX, A4, PORT,
+       PITCH_SCALE, BLE, TMULT, TRANS, KTRK };   /* 145, the retired oversampling ID, stores the derived pitch factor */
 
 _Static_assert(MVOL == S1C_P_MVOL && BCSR == S1C_P_BCSR && PANA == S1C_P_PANA && RVMIX == S1C_P_RVMIX &&
                DLMIX == S1C_P_DLMIX && PHMIX == S1C_P_PHMIX && PHW == S1C_P_PHW && WIDEN == S1C_P_WIDEN, "public ids");
@@ -77,7 +77,7 @@ _Static_assert(MVOL == S1C_P_MVOL && BCSR == S1C_P_BCSR && PANA == S1C_P_PANA &&
 #else
 #define S1_SETUP_LOCAL_INLINE
 #endif
-static const uint8_t smooth_bits[19] = {0xe7,0x5c,0xef,0xff,0xfd,0x5f,0,0,0,0,0,0,0,0,0xf0,0x02,0,0x80,0x21};
+static const uint8_t smooth_bits[19] = {0xe7,0x5c,0xef,0x7f,0xfd,0x5f,0,0,0,0,0,0,0,0,0xf0,0x02,0,0x80,0x23};
 static S1_SETUP_LOCAL_INLINE int smoothed(unsigned i) { return (smooth_bits[i >> 3] >> (i & 7)) & 1; }
 #if S1C_FAST
 static uint8_t s1c_sm[64]; static unsigned s1c_nsm;   /* ids of the smoothed parameters */
@@ -107,16 +107,18 @@ static void rv_next(s1c *s, int n)
 #define TWO_PI 6.28318530718f
 #define Q32 4294967296.0f
 #if S1C_CSM
-static const int8_t s1c_smap[150] = {0,1,2,-1,-1,3,4,5,-1,-1,6,7,8,-1,9,-1,10,11,12,13,-1,14,15,16,17,18,19,20,21,22,23,24,25,-1,26,27,28,29,30,31,32,33,34,35,36,-1,37,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,38,39,40,41,-1,42,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,43,44,-1,-1,-1,-1,45};
-static const uint8_t s1c_smid[46] = {0,1,2,5,6,7,10,11,12,14,16,17,18,19,21,22,23,24,25,26,27,28,29,30,31,32,34,35,36,37,38,39,40,41,42,43,44,46,116,117,118,119,121,143,144,149};
+static const int8_t s1c_smap[150] = {0,1,2,-1,-1,3,4,5,-1,-1,6,7,8,-1,9,-1,10,11,12,13,-1,14,15,16,17,18,19,20,21,22,23,-1,25,-1,26,27,28,29,30,31,32,33,34,35,36,-1,37,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,38,39,40,41,-1,42,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,43,44,24,-1,-1,-1,45};
+static const uint8_t s1c_smid[46] = {0,1,2,5,6,7,10,11,12,14,16,17,18,19,21,22,23,24,25,26,27,28,29,30,PITCH_SCALE,32,34,35,36,37,38,39,40,41,42,43,44,46,116,117,118,119,121,143,144,149};
+#define S1C_PITCH_CURRENT s1c_smap[PITCH_SCALE]
 #define P(i) (s1c_smap[i] >= 0 ? s->c[s1c_smap[i]] : s->t[i])
 #else
+#define S1C_PITCH_CURRENT PITCH_SCALE
 #define P(i) (s->c[i])
 #endif
 #define S1C_NOISE_MUL 1664525u
 static inline S1_NOKR_LOCAL_INLINE uint32_t noise_next(uint32_t seed) { return seed * S1C_NOISE_MUL + 1013904223u; }
 static S1_SETUP_LOCAL_INLINE float clampf(float x, float a, float b) { return x < a ? a : x > b ? b : x; }
-static float note_hz(int n) { n = n < 0 ? 0 : n > 127 ? 127 : n; return 440.0f * exp2f((n - 69) / 12.0f); }
+static float note_hz(const s1c *s, int n) { n = n < 0 ? 0 : n > 127 ? 127 : n; return s->t[A4] * exp2f((n - 69) / 12.0f); }
 static float lfo01(const s1c *s, float sel)
 {
     int k = (int)sel;
@@ -159,7 +161,7 @@ static void voice_clear(s1c_voice *v) { v->gate = 0.0f; v->stage = 0; v->amp = 0
 /* ---- note handling (6-voice poly with the instrument's stealing order, or one mono voice) ---- */
 static void key_on(s1c *s, int note, int vel)
 {
-    float hz = note_hz(note + (int)s->t[TRANS]);
+    float hz = note_hz(s, note + (int)s->t[TRANS]);
     if (s->t[MONO] > 0.0f) {
         s1c_voice *v = &s->v[0];
         s->monof = hz;
@@ -188,7 +190,7 @@ static void key_off(s1c *s, int note)
             s1c_voice *v = &s->v[0];
             int h = s->held[0][0], vel = s->held[0][1];
             v->root = (int8_t)h; v->vamp = (vel / 127.0f) * (vel / 127.0f);
-            s->monof = v->freq = note_hz(h + (int)s->t[TRANS]);
+            s->monof = v->freq = note_hz(s, h + (int)s->t[TRANS]);
             if (s->t[LEGATO] == 0.0f) voice_release(s, v, 1);
             v->stage = 1; v->gate = 1.0f;
         }
@@ -369,7 +371,7 @@ static float voice_run(s1c *s, s1c_voice *v)
     int mono = P(MONO) > 0.0f;
     float base = mono ? s->monos : v->freq, half = 0.5f * s->sr;
     float plfo = 1.0f + lfo01(s, P(LPITCH)) * 0.0594630944f;
-    float k = P(DETM) * plfo;   /* pitch bend: no wheel on DnBOX */
+    float k = P(PITCH_SCALE) * plfo;
     float f1 = clampf(base * exp2f((int)P(SEMI1) / 12.0f) * k, 0.0f, half);
     float det = P(DET2) * (v->freq / 261.6255653f);
     if ((int)P(LDET)) det *= lfo01(s, P(LDET));
@@ -520,7 +522,7 @@ static inline __attribute__((always_inline)) void voice_update_controls(s1c *s, 
 #else
     float plfo = 1.0f + (prepared ? s->lfo[0].o01 : lfo01(s, P(LPITCH))) * 0.0594630944f;
 #endif
-    float k = P(DETM) * plfo;
+    float k = P(PITCH_SCALE) * plfo;
     float ratio[2];
     if (prepared) {
         ratio[0] = s->prepared_voice.semitone[0];
@@ -539,7 +541,7 @@ static inline __attribute__((always_inline)) void voice_update_controls(s1c *s, 
     float osc2_hz = clampf(base * ratio[1] * k + det, 0.0f, half);
 #endif
 #else
-    float plfo = 1.0f + lfo01(s, P(LPITCH)) * 0.0594630944f, k = P(DETM) * plfo;
+    float plfo = 1.0f + lfo01(s, P(LPITCH)) * 0.0594630944f, k = P(PITCH_SCALE) * plfo;
     int sem1=(int)P(SEMI1), sem2=(int)P(SEMI2);
     float osc1_hz = clampf(base * (sem1?exp2f(sem1 / 12.0f):1.0f) * k, 0.0f, half);
     float det = P(DET2) * (v->freq / 261.6255653f);
@@ -1332,9 +1334,17 @@ static int dly_value_valid(unsigned id, float v)
 }
 #endif
 
+static float pitch_scale(const s1c *s)
+{
+    float bend = s->t[PB] - 8192.0f;
+    float semitones = bend < 0.0f ? bend * s->t[PBMIN] * (-1.0f / 8192.0f)
+                                 : bend * s->t[PBMAX] * (1.0f / 8191.0f);
+    return s->t[DETM] * exp2f(semitones * (1.0f / 12.0f));
+}
+
 void s1c_set(s1c *s, unsigned id, float v)
 {
-    if (id >= 150) return;
+    if (id >= 150 || id == PITCH_SCALE) return;
 #if S1C_LIVE_DELAY
     if (id >= DLON && id <= DLMIX) {
         if (!dly_value_valid(id, v)) return;
@@ -1356,10 +1366,29 @@ void s1c_set(s1c *s, unsigned id, float v)
         s->dly_wait = 0;
     }
 #endif
+    if (id == A4 && v != s->t[A4]) {
+        if (!(v > 0.0f)) return;
+        float ratio = v / s->t[A4];
+        s->monof *= ratio;
+        s->monos *= ratio;
+        for (unsigned i = 0; i < S1C_VOICES; ++i) {
+            s->v[i].freq *= ratio;
+#if S1C_KR > 1
+            s->v[i].kc = 0;
+#endif
+        }
+    }
     s->t[id] = v;
 #if !S1C_CSM
     if (!smoothed(id)) s->c[id] = v;
 #endif
+    if (id == DETM || (id >= PB && id <= PBMAX)) {
+        const float previous = s->t[PITCH_SCALE];
+        s->t[PITCH_SCALE] = pitch_scale(s);
+        /* Bend takes effect at the next voice update. The detune control keeps its glide. */
+        if (id != DETM && previous > 0.0f)
+            s->c[S1C_PITCH_CURRENT] *= s->t[PITCH_SCALE] / previous;
+    }
     if (id == PORT) s->port_c2 = exp2f(-1.0f / (s->sr * v));   /* 0.5^(1 / (sr v)) */
 }
 void s1c_init(s1c *s, float sr, const float init[150])
@@ -1381,6 +1410,9 @@ void s1c_init(s1c *s, float sr, const float init[150])
 #else
     for (i = 0; i < 150; i++) { s->t[i] = init[i]; s->c[i] = smoothed((unsigned)i) ? 0.0f : init[i]; }
 #endif
+    if (!init) s->t[PB] = 8192.0f;
+    if (!(s->t[A4] > 0.0f)) s->t[A4] = 440.0f;
+    s->t[PITCH_SCALE] = pitch_scale(s);
     s->port_c2 = init ? powf(0.5f, 1.0f / (sr * init[PORT])) : 0.0f;
     for (i = 0; i < S1C_VOICES; i++) s->v[i].root = -1;
 #if !S1C_BUSFX
@@ -1417,7 +1449,7 @@ void s1c_init(s1c *s, float sr, const float init[150])
 #endif
     s->mono_prev = 0;
     s->lfo_c2 = powf(0.5f, 1.0f / (0.0053125f * sr));
-    s->monof = 261.625579833984375f;   /* the mono glide aims at middle C before any note */
+    s->monof = 261.625579833984375f * (s->t[A4] / 440.0f);   /* middle C before any note */
 #if WAP_L0
     { static const int16_t wap_len[3] = {WAP_L0, WAP_L1, WAP_L2}; s->wid.len = wap_len; }
 #endif
@@ -2107,7 +2139,7 @@ static inline __attribute__((always_inline)) int stable_float_equal(float a, flo
 static S1_SETUP_CODE(voice_controls_stable) int voice_controls_stable(const s1c *s, float c1, float c2, unsigned min_active)
 {
     static const uint8_t ids[] = {I1,I2,BAL,VOL1,VOL2,SUBV,SUBOCT,FMV,FMA,NOISEV,
-       CUT,RES,FMIX,FENV,FA,FD,FS,FR,AA,AD,AS,AR,DET2,DETM,KTRK};
+       CUT,RES,FMIX,FENV,FA,FD,FS,FR,AA,AD,AS,AR,DET2,PITCH_SCALE,KTRK};
     if (S1C_VOICES != 6 || s->mono_prev || P(MONO) != 0.0f ||
         (!S1C_SPLIT_NOISE && P(NOISEV) != 0.0f))
         return 0;

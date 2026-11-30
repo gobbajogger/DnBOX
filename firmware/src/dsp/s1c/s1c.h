@@ -275,7 +275,7 @@ enum {
     S1C_P_RVON = 37, S1C_P_RVFB = 38, S1C_P_RVHP = 39, S1C_P_RVMIX = 40,
     S1C_P_DLON = 41, S1C_P_DLFB = 42, S1C_P_DLT = 43, S1C_P_DLMIX = 44,
     S1C_P_PHMIX = 116, S1C_P_PHRATE = 117, S1C_P_PHFB = 118, S1C_P_PHW = 119,
-    S1C_P_WIDEN = 121
+    S1C_P_WIDEN = 121, S1C_P_PB = 140
 };
 void s1c_init(s1c *s, float sr, const float init[150]);
 void s1c_set(s1c *s, unsigned id, float v);

@@ -2,7 +2,7 @@
 #include "s1c_part.h"
 #include "../dsp/s1c/s1c_front.h"
 #include "../dsp/s1pack/s1pack.h"
-#include "../dsp/fastmath.h"
+#include "../../hal/fm_mac.h"
 #include "../crc32_nibble.h"
 #if X0X_SYNTHONE_PATCH
 #include "original_sound.h"
@@ -12,7 +12,7 @@
 
 #define S1C_SR 44100.0f
 /* Synth One factory parameter ids (s1c uses the same numbering). */
-enum { P_MONO = 20, P_DETM = 31, P_BCSR = 34 };
+enum { P_MONO = 20, P_BCSR = 34 };
 
 static const uint8_t *s1_part_pack;
 static uint16_t s1_part_pack_count;
@@ -137,7 +137,6 @@ int s1_part_program(s1_dry_part *part, unsigned program)
     /* The engine clears its voices when mono changes; a program load is not a change. */
     e->mono_prev = (uint8_t)e->t[P_MONO];
     part->program = (uint16_t)program;
-    part->detm = e->t[P_DETM];
     part->held = 0;
     if (part->arena) attach(part);
     return ok;
@@ -188,7 +187,7 @@ void s1_part_all_off(s1_dry_part *part)
     s1c_stop_all(&part->e);
     part->held = 0;
     part->damper = 0;
-    part->e.t[P_DETM] = part->detm;
+    FM1_XIP_ENTRY(s1c_set)(&part->e, S1C_P_PB, 8192.0f);
 }
 
 #if X0X_SYNTHONE_PATCH
@@ -322,8 +321,8 @@ int s1_part_param(s1_dry_part *part, unsigned id, float value)
         return 1;
     }
     if (id == 0) {
-        /* +-2 semitones on the program's frequency multiplier (smoothed by the engine). */
-        part->e.t[P_DETM] = part->detm * fm_exp2f((value - 0.5f) * (4.0f / 12.0f));
+        float bend = value < 0.5f ? value * 16384.0f : 8192.0f + (value - 0.5f) * 16382.0f;
+        FM1_XIP_ENTRY(s1c_set)(&part->e, S1C_P_PB, (float)(unsigned)(bend + 0.5f));
         return 1;
     }
     part->damper = value >= 0.5f;

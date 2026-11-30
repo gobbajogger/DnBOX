@@ -1183,8 +1183,7 @@ static void smk_faders(void)
 /* The wheels (mux C address 4 = pitch, 5 = mod), self-calibrating as in the reference port: the pitch wheel's
  * rest is its centre (taken at power-on, followed slowly while it rests), each wheel's range grows to what it
  * has reached. On a 303 (the part on screen) they play its sound without changing what is saved.
- * Pitch wheel = the selected engine's bend (Chicago CHI_PBEND / Miami W_PITCH_BEND).
- * Both span ±2 semitones; release restores that engine's own saved bend, never TUNE.
+ * Pitch wheel = the selected engine's bend. Release restores the exact center.
  * With REC on and playing, a pitch-wheel move records the bend motion lane.
  * Mod wheel = Chicago cutoff on native303; Miami/WBL1 wobble depth on a live WBL1 voice.
  * Chicago: replaces the cutoff knob (BASS303_CUTOFF before master). Down closes (0); up opens (127).
@@ -1271,8 +1270,7 @@ static void smk_wheels(void)
             engine_brk_bend(bend < 0 ? bend * 8192 / 63 : bend * 8191 / 63);
             if (!bend) bend_part = -1;
         } else if (bend_part >= 0) {
-            int param = engine_bass_is_wobble(bend_part) ?
-                ORIGINAL_MIAMI_PITCH_BEND : ORIGINAL_CHICAGO_PITCH_BEND;
+            int param = (int)original_sound_bend_id((unsigned)engine_bass_bank(bend_part));
             PARAM_TRACE(PARAM_WHEEL_PITCH, T_303, bend_part, param,
                         bend ? ((bend + 63) * 127 + 63) / 126 : 64);
             if (bend)
@@ -1303,8 +1301,7 @@ static void smk_wheels(void)
     /* External MIDI bend / CC1 on a part's channel record like the wheels. */
     for (int v = 0; v < NBASS; ++v) {
         int t = engine_bass_ext_touch(v);
-        if (t & 1) motion_touch(PR(R_ENG, T_303, v, engine_bass_is_wobble(v) ?
-                                   ORIGINAL_MIAMI_PITCH_BEND : ORIGINAL_CHICAGO_PITCH_BEND));
+        if (t & 1) motion_touch(PR(R_ENG, T_303, v, original_sound_bend_id((unsigned)engine_bass_bank(v))));
         if (t & 2) motion_touch(PR(R_ENG, T_303, v, engine_bass_mod_param(v)));
     }
 #if X0X_BASS_PRESET_PREVIEW

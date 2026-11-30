@@ -1,17 +1,20 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Instrumentation only: unchanged production engine is included directly. */
-#define engine_bass_is_wobble wheel_real_engine_bass_is_wobble
+#define engine_bass_bank wheel_real_engine_bass_bank
 #include WHEEL_ENGINE_SOURCE
-#undef engine_bass_is_wobble
+#undef engine_bass_bank
 extern void wheel_probe_bank_query_hook(void);
-int engine_bass_is_wobble(int voice)
+int engine_bass_bank(int voice)
 {
-    int result=wheel_real_engine_bass_is_wobble(voice);
+    int result=wheel_real_engine_bass_bank(voice);
     wheel_probe_bank_query_hook();
     return result;
 }
 unsigned wheel_probe_queue(void){return cq_w-cq_r;}
 unsigned wheel_probe_owners(void){return bass_wheel_mask;}
+#if X0X_S1C
+float wheel_probe_s1_bend(int voice){return original_bass[voice].dsp.synthone.e.t[S1C_P_PB];}
+#endif
 unsigned wheel_probe_revision(int voice)
 {
     return original_bass[voice].kind==ORIGINAL_SOUND_MIAMI?

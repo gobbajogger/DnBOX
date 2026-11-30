@@ -8,6 +8,7 @@
 #include "app/original_sound.h"
 
 static struct { uint32_t frames; int32_t wheel[2]; uint16_t wheel_mod_seq; } fm1_in;
+uint8_t smk_clip_mode_on(void) { return 0; }
 /* Exact native utility from firmware/src/x0x.c, absent in the host unity. */
 static inline int32_t clamp(int32_t v, int32_t lo, int32_t hi) { return v < lo ? lo : v > hi ? hi : v; }
 #include "smk_wheels.inc"
@@ -76,10 +77,57 @@ static void bend_is(int voice,unsigned p,float macro,float native,float bipolar)
     CHECK(wheel_probe_native105_bits(voice)==bits(native));
     CHECK(wheel_probe_bipolar_bits(voice)==bits(bipolar));
 }
+#if X0X_S1C
+extern float wheel_probe_s1_bend(int voice);
+static void synthone_wheels(int voice)
+{
+    int peer = 1 - voice;
+    load_force = 0;
+    boot(); settle();
+    select_kind(voice, ORIGINAL_SOUND_SYNTHONE);
+    select_kind(peer, ORIGINAL_SOUND_CHICAGO);
+    cold();
+    sound_t saved = proj.sound;
+    ui.view = V_PART;
+    ui.part = (uint8_t)(PART_303A + voice);
+    fm1_in.frames = 400;
+    physical(550, 615);
+    CHECK(wheel_probe_s1_bend(voice) == 8192.0f);
+
+    physical(630, 615);
+    CHECK(wheel_probe_queue() == 1 && wheel_probe_s1_bend(voice) == 8192.0f);
+    audio(128);
+    CHECK(wheel_probe_s1_bend(voice) == 16383.0f);
+    ui.part = (uint8_t)(PART_303A + peer);
+    physical(470, 615); audio(128);
+    CHECK(wheel_probe_s1_bend(voice) == 0.0f);
+    physical(550, 615); audio(128);
+    CHECK(wheel_probe_s1_bend(voice) == 8192.0f && wheel_probe_owners() == 0);
+    macro_is(peer, ORIGINAL_CHICAGO_PITCH_BEND, 0.5f);
+
+    static const unsigned midi_values[] = {0, 1, 8191, 8192, 8193, 16382, 16383};
+    for (unsigned source = 0; source < 3; ++source)
+        for (unsigned i = 0; i < sizeof midi_values / sizeof midi_values[0]; ++i) {
+            midi_bend(source, (unsigned)(2 + voice), midi_values[i]);
+            audio(1);
+            CHECK(wheel_probe_s1_bend(voice) == (float)midi_values[i]);
+        }
+    macro_is(peer, ORIGINAL_CHICAGO_PITCH_BEND, 0.5f);
+    CHECK(memcmp(&saved, &proj.sound, sizeof saved) == 0);
+    printf("PASS voice=%d kind=Synth One checks=%u physical-CQ-runtime=real PCM=%016llx\n",
+           voice, checks, (unsigned long long)pcm_hash);
+}
+#endif
 int main(int argc,char **argv)
 {
     CHECK(argc==3);
     int voice=atoi(argv[1]),kind=atoi(argv[2]),other=1-voice;
+#if X0X_S1C
+    if ((unsigned)voice < 2 && kind == ORIGINAL_SOUND_SYNTHONE) {
+        synthone_wheels(voice);
+        return 0;
+    }
+#endif
     CHECK((unsigned)voice<2 && (unsigned)kind<2);
     unsigned pb=kind?16u:20u,mod=kind?12u:2u,other_pb=kind?20u:16u,other_mod=kind?2u:12u;
     load_force=0;boot();settle();
