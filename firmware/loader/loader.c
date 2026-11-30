@@ -87,6 +87,7 @@ static void ldr_record_clear(void)
 }
 static void ldr_progress(uint32_t done, uint32_t total) { (void)done; (void)total; ldr_poll(); }
 #include "ldr_core.c"
+#include "ldr_result.h"
 
 extern uint32_t _bss_start[], _bss_end[];
 
@@ -106,7 +107,7 @@ void ldr_main(void)
         ota_service();                              /* handshake */
         if (usb.ota_req) {
             usb.ota_req = 0;
-            if (ldr_session() == 0) {
+            if (ldr_session_reported() == 0) {
                 fm1_delay_ms(200);                  /* the "success" reply leaves */
                 usb_detach();
                 fm1_delay_ms(30);

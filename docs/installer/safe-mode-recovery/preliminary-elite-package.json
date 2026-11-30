@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "status": "preliminary-local-candidate",
+  "model": "elite",
+  "application_source": "d42b93372037b3e7735ce94f38ac7d5494b563ac",
+  "packaging_checkout": "45ebb65da54c9df8afe7d51d5b5751689fc3599c",
+  "build_record_sha256": "114fcc4985617af4ecac6138995e95adb549e06895c06b737d6dd2e004ef8031",
+  "native_source_hashes": {
+    "firmware/loader/ldr_core.c": "f4204ce8cfd80d5c2170aad824bb8989daff805cce690638033e5e4b934549a5",
+    "firmware/loader/ldr_sample_bound.h": "b287219569f735673ea7fc65f7b5729996ed4c9963a55cad000c74cfe735fe39",
+    "tests/ldr_shadow_admission_test.c": "7fc3c56df970f16195a361b314e64db8427f45a706d8ba002c5b13f982ffe93b"
+  },
+  "baseline_sha256": "ba43e0646e760a4381bfa3883845bba51a6e9451297a06cdc362634583450cb2",
+  "package_sha256": "e7f455829cb124bec061ee908e3ee57076e06bb29a126224cd77c4cdc312970c",
+  "package_crc32": "5702e1ea",
+  "package_bytes": 751124,
+  "loader_sha256": "c95cb20f17a4b537c3ce88b4b2029813ac6498fa6112af9365336fc98ad06706",
+  "ota_sha256": "44af0fb86258c0979a7724f02a4af870ccbd2120557f8a3ebf600ed884d7e2a6",
+  "ota_bytes": 8616,
+  "changed_logical_bytes": 6845,
+  "non_ota_payloads_and_offsets_unchanged": true,
+  "strict_package_inspection": {
+    "schema": "x0x37-bundled-controller-v1",
+    "model": "elite",
+    "product": "SMK-37 Elite_900",
+    "firmware_version": "0.0.28",
+    "release_display": "0.0.28_openbeta",
+    "size": 751124,
+    "sha256": "e7f455829cb124bec061ee908e3ee57076e06bb29a126224cd77c4cdc312970c",
+    "controller_strategy": "bundled",
+    "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+    "controller_size": 61552,
+    "controller": {
+      "strategy": "bundled",
+      "bundled": true,
+      "size": 61552,
+      "sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "crc32": "564a8f55",
+      "block_size": 65536,
+      "block_crc32": "297cc0a4",
+      "flash_offset": 569344,
+      "header_version": 2,
+      "abi": 2
+    }
+  },
+  "fittab_rodata_length": 2485,
+  "fittab_rodata_crc32": "bcb5512e",
+  "payloads": [
+    {
+      "type": 0,
+      "offset": 1024,
+      "size": 643072,
+      "sha256": "9c413914825ad2ce21dcb15b1e77a84078b5f4e5f1ab33820d1fe6d5a2e01ff3",
+      "crc16": "83cd"
+    },
+    {
+      "type": 100,
+      "offset": 644096,
+      "size": 8616,
+      "sha256": "44af0fb86258c0979a7724f02a4af870ccbd2120557f8a3ebf600ed884d7e2a6",
+      "crc16": "a620"
+    },
+    {
+      "type": 101,
+      "offset": 652800,
+      "size": 8192,
+      "sha256": "233160350b6674d138a062b439832f376c592afcfb5b409ccdb18a33dfee2302",
+      "crc16": "be04"
+    },
+    {
+      "type": 102,
+      "offset": 660992,
+      "size": 4096,
+      "sha256": "61843a9848fed7afe2551e1dbd1e0c9407c9cfbc4567a1e9da197b90fac589f8",
+      "crc16": "6994"
+    },
+    {
+      "type": 104,
+      "offset": 665088,
+      "size": 69632,
+      "sha256": "1577d38450d79ffcf2935332e78ac289b3f1315256a1770c2b6d672febc7a74d",
+      "crc16": "6b71"
+    },
+    {
+      "type": 105,
+      "offset": 734720,
+      "size": 16384,
+      "sha256": "23206eb8ad6acc86cb10ba5468bf8f05589792cc462ca063f512c927fd902057",
+      "crc16": "2375"
+    }
+  ],
+  "hardware_access": false,
+  "published": false
+}

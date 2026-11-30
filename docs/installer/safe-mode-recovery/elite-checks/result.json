@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "status": "local-candidate-verified",
+  "model": "elite",
+  "candidate_sha256": "31e79d6c75cce179f41018767361d10066a0c5643ba48fada93489607b5663bc",
+  "ota_sha256": "800c5ea56487f85c047466ed4e3970b2d070c4f73551582c926e3de82622d4fa",
+  "compiler_defines": [
+    "BOARD_SMK37=1",
+    "DNBOX_DIAG_S1_906_SPLIT=1",
+    "DNBOX_INSTALL_S1_906=1",
+    "DNBOX_SAFE_MODE_RECOVERY=1"
+  ],
+  "stage1_application_source": "d42b93372037b3e7735ce94f38ac7d5494b563ac",
+  "stage1_source_sha256": {
+    "tests/ota_test.c": "d112e70db33293298c5112234c8768eb84e4ef94badaa165a2b85d139f1c66a5",
+    "firmware/src/ota.c": "5b68d85e1f8cf397ea2c6043a2bec9ace8f183731d1016e98b0c41cd67531d7b",
+    "firmware/src/x0x_endian.h": "feb29fb77542e4ffcb41727c1b5b49d955223714757b22a13f61627ff7015666"
+  },
+  "stage2_source_sha256": {
+    "tests/ldr_test.c": "0a1b42ffcd92ee13692b8e3e0db0c7022d729642003374fb62d48aff45cf8e5b",
+    "firmware/src/ota.c": "5b68d85e1f8cf397ea2c6043a2bec9ace8f183731d1016e98b0c41cd67531d7b",
+    "firmware/loader/ldr_core.c": "21a60ea29be23c603d633fcc3f3be97e402f58fff228072174344c4fa1c4eaf5",
+    "firmware/loader/ldr_sample_bound.h": "b287219569f735673ea7fc65f7b5729996ed4c9963a55cad000c74cfe735fe39",
+    "firmware/hal/fm1_flash_map.h": "58aebc9a3c0bde9b9dd68f38fb186fd634612261bbaac9d140bab81205206637",
+    "firmware/hal/fm1_cc.h": "21aadf8620c2ac002d1d1931f18be29b0b3308a4d6d26a49452fe169d337e70a",
+    "tools/build.py": "c0fdee4c0725e5d4aee793e2efc22fe1b3439993f6722596a9a96ae55b8df160",
+    "firmware/src/app/fittab.h": "69e18cbbf3d3b4d143eb64b55dc118ffe9d9e108fcb92f32516dd47b7110c4bb",
+    "firmware/src/app/asset_blob.h": "396f62e9d201d2e511ebef76f366364c42c5f754881dd490cc80ec5912a814ae",
+    "firmware/src/app/main_fm1.c": "3da72e848cd2ad189b8b869778b5b377a7b569552e4acd4b01d5862db72fa989",
+    "firmware/src/x0x_endian.h": "feb29fb77542e4ffcb41727c1b5b49d955223714757b22a13f61627ff7015666",
+    "firmware/src/crc32_nibble.h": "92ee22e7e2bac7c50502671c33dce674afb4085344a3bc725ea277f15002dfb4",
+    "experiments/original_synth/chicago_program_private.h": "b95ed765e55886ed7d1e52ebb06b43d5026743ec6dd17d9a9cf6cc34e9dcc309",
+    "experiments/original_synth/program_values_compact.h": "395710a2a6d180d1bae9a597749743065417c9c6eeada4bb256b1411d404d25a"
+  },
+  "fittab_rodata_length": 2485,
+  "fittab_rodata_crc32": "bcb5512e",
+  "stage1_staging_boundary": [
+    "0xBB000",
+    "0xC0000"
+  ],
+  "stage1": "handshake answered                                   ok\nidentity frame is SMK-37 Elite_900                   ok\n  22 requests\nsession commits                                      ok\nheaders + loader + confirm, no head reads            ok\nstaged body == the package's loader                  ok\nLOADER.BIN head CRC                                  ok\nrecord at the area end - 256 == RAM record           ok\nparm identity ota-SMK-37 Elite_016, zero to +0x27    ok\nrecord CRC / type / magic / ota_addr                 ok\nnothing written outside the staging area             ok\nboot cleanup erases the area                         ok\nsecond boot: nothing to do                           ok\nhost gone -> no commit, area clean                   ok\nno 'success' -> -13, no commit, area clean           ok\nota test passed\n",
+  "stage2": {
+    "same-app-safe-mode": "PASS erased FITTAB -> app validator true; requests=1804 erases=25; app/controller/XDATA/FITTAB/bank exact; 3 samples/store/shadows/head/protected bytes unchanged; 57 outside-OTA record patterns preserved; own record retired\n  erase ranges: [0xad000,0xaf000) [0xbf000,0xc0000) [0xd2000,0xd6000) [0xe3000,0xf4000) [0xfe000,0xff000)\n  program ranges: [0xad000,0xaf000) [0xd2000,0xd6000) [0xe3000,0xf4000) [0xfe000,0xff000)\nPASS corrupt FITTAB -> app validator true; requests=1804 erases=25; app/controller/XDATA/FITTAB/bank exact; 3 samples/store/shadows/head/protected bytes unchanged; 57 outside-OTA record patterns preserved; own record retired\n  erase ranges: [0xad000,0xaf000) [0xbf000,0xc0000) [0xd2000,0xd6000) [0xe3000,0xf4000) [0xfe000,0xff000)\n  program ranges: [0xad000,0xaf000) [0xd2000,0xd6000) [0xe3000,0xf4000) [0xfe000,0xff000)\n",
+    "previous-app": "PASS erased FITTAB -> app validator true; requests=1804 erases=161; app/controller/XDATA/FITTAB/bank exact; 3 samples/store/shadows/head/protected bytes unchanged; 57 outside-OTA record patterns preserved; own record retired\n  erase ranges: [0x4000,0x8b000) [0x9c000,0x9d000) [0xad000,0xaf000) [0xbf000,0xc0000) [0xd2000,0xd6000) [0xe3000,0xf4000) [0xfe000,0xff000)\n  program ranges: [0x4000,0x8b000) [0x9c000,0x9d000) [0xad000,0xaf000) [0xd2000,0xd6000) [0xe3000,0xf4000) [0xfe000,0xff000)\nPASS corrupt FITTAB -> app validator true; requests=1804 erases=161; app/controller/XDATA/FITTAB/bank exact; 3 samples/store/shadows/head/protected bytes unchanged; 57 outside-OTA record patterns preserved; own record retired\n  erase ranges: [0x4000,0x8b000) [0x9c000,0x9d000) [0xad000,0xaf000) [0xbf000,0xc0000) [0xd2000,0xd6000) [0xe3000,0xf4000) [0xfe000,0xff000)\n  program ranges: [0x4000,0x8b000) [0x9c000,0x9d000) [0xad000,0xaf000) [0xd2000,0xd6000) [0xe3000,0xf4000) [0xfe000,0xff000)\n"
+  },
+  "source_stable_during_test": true,
+  "sanitizers": "ASan + UBSan, fatal findings; LSan disabled for ptrace host",
+  "hardware_access": false,
+  "published": false,
+  "scope_limit": "Proves the installed-byte FTR1 condition with flash_ok assumed true; no full application execution or physical boot proof."
+}

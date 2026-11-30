@@ -41,6 +41,20 @@ _Static_assert(LDR_APP_HI <= LDR_REC_LO && LDR_REC_HI <= 0xC0000u && LDR_APP_LO 
 #define LDR_REC_HI 0xFC000u                     /* ... and below Felucca's globals */
 #endif
 
+#if defined(DNBOX_SAFE_MODE_RECOVERY) && DNBOX_SAFE_MODE_RECOVERY
+#if !BOARD_SMK37 || !DNBOX_INSTALL_S1_906
+#error "DnBOX safe-mode recovery requires the SMK split-bank sample guards"
+#endif
+/* This pinned recovery package starts only in the DnBOX application, whose
+ * ota.c stages its loader and record inside FL_OTA. Do not mistake matching
+ * record bytes in projects, sample shadows or slot 3 for staging records. */
+#define LDR_CLEANUP_LO FL_OTA_LO
+_Static_assert(FL_OTA_LO >= LDR_REC_LO && FL_OTA_LO < FL_OTA_HI && FL_OTA_HI == LDR_REC_HI,
+               "DnBOX recovery cleanup must be exactly the app's OTA staging window");
+#else
+#define LDR_CLEANUP_LO LDR_REC_LO
+#endif
+
 static int ldr_fread(uint32_t off, void *p, uint32_t n);
 static int ldr_erase(uint32_t off);
 static int ldr_prog(uint32_t off, const void *p, uint32_t n);
@@ -321,7 +335,7 @@ static int ldr_session(void)
     if (i == 4u) return -21;
 #endif
     ldr_record_clear();
-    for (s = LDR_REC_HI; s > LDR_REC_LO; s -= 0x1000u) {   /* flash records: 4K boundary - 256 */
+    for (s = LDR_REC_HI; s > LDR_CLEANUP_LO; s -= 0x1000u) {   /* flash records: 4K boundary - 256 */
         uint8_t r[80];
         if (ldr_fread(s - 0x100u, r, 80))
             break;

@@ -1,0 +1,6 @@
+PASS erased FITTAB -> app validator true; requests=1804 erases=25; app/controller/XDATA/FITTAB/bank exact; 3 samples/store/shadows/head/protected bytes unchanged; 57 outside-OTA record patterns preserved; own record retired
+  erase ranges: [0xad000,0xaf000) [0xbf000,0xc0000) [0xd2000,0xd6000) [0xe3000,0xf4000) [0xfe000,0xff000)
+  program ranges: [0xad000,0xaf000) [0xd2000,0xd6000) [0xe3000,0xf4000) [0xfe000,0xff000)
+PASS corrupt FITTAB -> app validator true; requests=1804 erases=25; app/controller/XDATA/FITTAB/bank exact; 3 samples/store/shadows/head/protected bytes unchanged; 57 outside-OTA record patterns preserved; own record retired
+  erase ranges: [0xad000,0xaf000) [0xbf000,0xc0000) [0xd2000,0xd6000) [0xe3000,0xf4000) [0xfe000,0xff000)
+  program ranges: [0xad000,0xaf000) [0xd2000,0xd6000) [0xe3000,0xf4000) [0xfe000,0xff000)

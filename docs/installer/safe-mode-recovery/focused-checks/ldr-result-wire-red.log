@@ -1,0 +1,11 @@
+success emits no terminal error: PASS
+rc -1 emits one canonical signed result: FAIL
+rc -7 emits one canonical signed result: FAIL
+rc -15 emits one canonical signed result: FAIL
+rc -20 emits one canonical signed result: FAIL
+rc -21 emits one canonical signed result: FAIL
+rc -44 emits one canonical signed result: FAIL
+rc -2147483648 emits one canonical signed result: FAIL
+sample refusal matches golden 16-byte SysEx: FAIL
+failed notification is not retried and preserves session rc: FAIL
+loader result: 9 failed
