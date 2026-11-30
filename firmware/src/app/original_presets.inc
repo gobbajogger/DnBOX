@@ -19,6 +19,7 @@ static void s1_patch_replaced(int voice)
 {
     ++s1_patch_revision[voice];
     if (original_bass[voice].kind == ORIGINAL_SOUND_SYNTHONE) note_lock_applied[voice] = 0;
+    mod_ctl[voice] = -1;
     s1_edit[voice].pending = 0;
 }
 #endif
@@ -125,9 +126,12 @@ X0X_COLD int engine_s1_patch_read(unsigned voice, unsigned factory_id, s1_patch_
         out->note_locked = note_lock_applied[voice];
         out->preset = bass_named_preset[voice];
 #if X0X_S1C
-        out->physical = owner->dsp.synthone.e.t[factory_id];
+        out->physical = factory_id == S1_EXTRA_MOD_ROUTE ? (float)owner->dsp.synthone.mod_route :
+            owner->dsp.synthone.e.t[factory_id];
         if (index >= 0 && mot_base_snd && (original_sound_edit_mask(mot_base_snd->v[T_303][voice]) & S1_EXTRA_MASK))
             edited = s1_sound_extra(mot_base_snd, voice)[index];
+        if (owner->dsp.synthone.mod_active &&
+            (int)factory_id == FM1_XIP_ENTRY(s1_mod_target)(owner->dsp.synthone.mod_route)) edited = 0;
 #else
         out->physical = s1_part_patch_value(&owner->dsp.synthone, (unsigned)slot);
 #endif
@@ -225,6 +229,10 @@ static void s1_patch_boundary(void)
         uint8_t *cell = sound->v[T_303][v];
         const unsigned slot = s1_edit[v].slot, position = s1_edit[v].position;
 #if X0X_S1C
+        const unsigned id = slot >= S1_PATCH_COUNT ? slot - S1_PATCH_COUNT : FM1_XIP_ENTRY(s1_patch_at)(slot)->factory_id;
+        if (id == S1_EXTRA_MOD_ROUTE || (int)id == FM1_XIP_ENTRY(s1_mod_target)(original_bass[v].dsp.synthone.mod_route)) {
+            FM1_XIP_ENTRY(s1_mod_takeover)((int)v);
+        }
         if (slot >= S1_PATCH_COUNT)
             FM1_XIP_ENTRY(s1_patch_store_extra)(&original_bass[v].dsp.synthone, sound, v,
                                                 slot - S1_PATCH_COUNT, position);
@@ -234,6 +242,10 @@ static void s1_patch_boundary(void)
             if (!original_sound_s1_set(cell, slot, position)) continue;
             s1_part_apply_cell(&original_bass[v].dsp.synthone, cell);
         }
+#if X0X_S1C
+        /* Other stored core fields may have been restored with the edited one. */
+        if (mod_ctl[v] >= 0) FM1_XIP_ENTRY(s1_part_mod)(&original_bass[v].dsp.synthone, mod_ctl[v]);
+#endif
         bass_tag_set(sound, v, ORIGINAL_SOUND_SYNTHONE, bass_named_preset[v], 1);
     }
 }

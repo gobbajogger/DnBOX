@@ -103,13 +103,14 @@ RES="$OUT/.results"
 # simulator's CPU guard uses the host time, so a busy host changes the result). P: host-only, parallel.
 test_class() {
     case "$1" in
+    ui-pattern-field-dispatch) TEST_CLASS=G ;;
     drum909-tanh-pair|ui-clock-comp|ui-layer-restoration|smc-caption-geometry|ui-808-accent|ui-step-lane|ui-step-lane-edit|ui-step-lane-transaction|break-step-velocity-engine|ui-overlay-battery|ui-toast-battery|ui-shared-parameter-panel|ui-held-target-visibility|break-preview-integration|break-preview-visibility|break-held-edit-journey|break-family-layout|break-context-label|break-outline-snapshot|ui-chance-framebuffer|ui-break-seq-phase|ui-break-seq-metadata) TEST_CLASS=G ;;
     install-slots-web) TEST_CLASS=W ;;
     installer|installer-f02-bind|installer-f02-bind-web|installer-targets|installer-slots|slot-build-safe|installer-restore-status|slot-backup|slot-backup-durable|slot-archive-zone|slot-verify-order|slot-read-reply|slot-ack-integrity|slot-echo-7bit|ctl-publish-atomic|upload-tools|\
     breaks-page|projects-page|ble-acl-start-flags|ble-hci-completed|ble-acl-zero-credit|ble-zero-conn|ble-link-epoch-reset|smc-reconnect-epoch|smc-boot-saved-roles|smc-ble-payload|ble-central-first-notification|ble-dual-peer|ble-one-peer-command|ble-one-peer-contract|ble-command-credit|ble-controller-heap|ble-ctl-fail-return|ble-disconnect-status|ble-sysex-bounds|ble|ble-package|smk-package|smk-ota-entry*|smk-update-loader|smk-build-package*|\
     smk-clip-ble-clear|smk-clip-ble-notify|installer-ctl|ctl-read-framing|installer-backup-snapshot) TEST_CLASS=S ;;
     composed-features|composed-panic-cutover|panic-clear|panic-order|panic-mutants|live-key-epoch|midi-epoch-step|composed-ui-identity|synthone-slot|juno-slot-integration|held-chord-integration|poly-chord-integration|project-rates-companion|composed-smc-panic) TEST_CLASS=G ;;
-    s1c-slot|s1c-programs|s1c-delay-wrap|s1c-fx-controls|s1c-silent-advance|s1c-idle-matrix|s1c-idle-engine|s1c-idle-tail|synth-arp-hooks) TEST_CLASS=G ;;
+    s1c-slot|s1c-programs|s1c-delay-wrap|s1c-fx-controls|s1c-silent-advance|s1c-idle-matrix|s1c-idle-engine|s1c-idle-tail|synth-arp-hooks|synthone-sequence-arp|synthone-mod-factory|synthone-mod-wheel|ui-arp-keybed) TEST_CLASS=G ;;
     ui-synthone-patch|ui-synthone-patch-compact|ui-synthone-frames|ui-synthone-direct|ui-synthone-tape|ui-playback-raster|ui-seq-piano-roll|ui-performance-controls) TEST_CLASS=G ;;   # SMK host fixtures regenerate build/gen
     rec-live-smk) TEST_CLASS=S ;;   # these read build/gen from host-build (phase 1)
     save-note-quiet|original-release-integration|original-release-ui|freeplay-rate-pads|freeplay-live-keys|rec-37-physical-keys|synth-bus-mute|storage-warning|freeplay-latency|pads-in-settings|boot-screen|ui-theme) TEST_CLASS=G ;;
@@ -358,6 +359,10 @@ run s1c-idle-tail sh tests/host/s1c_idle_tail_test.sh
 run s1c-idle-engine sh tests/host/s1c_idle_engine_test.sh "$OUT/s1c-idle-engine"
 run s1c-fx-controls sh tests/host/s1c_fx_controls_test.sh "$OUT/s1c-fx-controls"
 run synth-arp-hooks sh tests/host/synth_arp_hooks_test.sh "$OUT/synth-arp-hooks"
+run synthone-sequence-arp sh tests/host/synthone_sequence_arp_test.sh "$OUT/synthone-sequence-arp"
+run synthone-mod-factory sh tests/host/synthone_mod_factory_test.sh "$OUT/synthone-mod-factory"
+run synthone-mod-law sh tests/host/synthone_mod_law_test.sh "$OUT/synthone-mod-law"
+run synthone-mod-wheel sh tests/host/synthone_mod_wheel_test.sh "$OUT/synthone-mod-wheel"
 run synthone-envelope-dnbx python3 -B tests/host/test_synthone_dnbx_envelope.py
 run juno-slot-integration env SMC_UI_TEST_FILE=tests/host/juno_slot_integration_test.c SMC_UI_OUT=build/host/juno-slot sh tests/host/smc_ui_test.sh
 run poly-chord-integration sh tests/host/poly_chord_integration_test.sh
@@ -589,6 +594,7 @@ run ui-list-feedback python3 tests/host/ui_list_feedback_test.py
 run ui-reverb-return python3 tests/host/ui_reverb_return_test.py
 run ui-text-units sh tests/host/ui_text_units_test.sh
 run ui-arp-seq sh tests/host/ui_arp_seq_test.sh
+run ui-arp-keybed sh tests/host/ui_arp_keybed_test.sh "$OUT/ui-arp-keybed"
 run ui-seq-piano-roll sh tests/host/ui_seq_piano_roll_test.sh "$OUT/ui-seq-piano-roll"
 run ui-performance-controls sh tests/host/ui_performance_controls_test.sh "$OUT/ui-performance-controls"
 run ui-arp-engine sh tests/host/ui_arp_engine_test.sh
@@ -840,6 +846,8 @@ run chicago-peaking-coef-cache sh tests/host/chicago_peaking_coef_cache_test.sh 
 run vca-sustain sh tests/host/vca_sustain_test.sh   # 3c2ad0ec
 run chicago-ens-hoist python3 tests/host/run_chicago_ens_hoist.py   # 5b158ba2
 run chicago-modulation-hoist python3 tests/host/run_chicago_modulation_hoist.py   # c994d659
+run chicago-modulation-controls sh tests/host/chicago_modulation_controls_test.sh "$OUT/chicago-modulation-controls"
+run chicago-drive-controls sh tests/host/chicago_drive_controls_test.sh "$OUT/chicago-drive-controls"
 run audio-stress sh tests/host/audio_stress_test.sh
 run alnk-dma-xrun sh tests/host/alnk_dma_xrun_test.sh
 run stock-render-profiling python3 tests/host/stock_render_profiling_test.py
@@ -855,6 +863,7 @@ if [ -f firmware/src/app/s1_patch.h ]; then
     run ui-synthone-patch-compact env X0X_S1C=1 X0X_SYNTHONE_PATCH=1 X0X_HOST_DEFS="${X0X_HOST_DEFS:-} -DX0X_S1C=1 -DX0X_SYNTHONE_PATCH=1" SMC_UI_TEST_FILE=tests/host/ui_synthone_patch_test.c SMC_UI_OUT="$OUT/ui-synthone-patch-compact" sh tests/host/smc_ui_test.sh
     run ui-synthone-frames env X0X_SYNTHONE_PATCH=1 X0X_HOST_DEFS="${X0X_HOST_DEFS:-} -DX0X_SYNTHONE_PATCH=1" SMC_UI_TEST_FILE=tests/host/ui_synthone_frame_test.c SMC_UI_OUT="$OUT/ui-synthone-frames" sh tests/host/smc_ui_test.sh
     run ui-synthone-direct sh tests/host/ui_synthone_direct_test.sh "$OUT/ui-synthone-direct"
+    run ui-pattern-field-dispatch sh tests/host/ui_pattern_field_dispatch_test.sh "$OUT/ui-pattern-field-dispatch"
     run ui-synthone-tape sh tests/host/ui_synthone_tape_test.sh
 fi
 run ui-drum-glyph sh tests/host/ui_drum_glyph_test.sh

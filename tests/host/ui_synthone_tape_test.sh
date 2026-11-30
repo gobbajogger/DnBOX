@@ -46,7 +46,7 @@ python3 - "$OUT" <<'PY'
 from pathlib import Path
 import hashlib, json, re, sys
 out=Path(sys.argv[1]); warm=(out/'warm-frames.txt').read_text().splitlines(); forced=(out/'forced-frames.txt').read_text().splitlines(); stale=(out/'stale-frames.txt').read_text().splitlines()
-assert len(warm)==len(forced)==len(stale)==1488
+assert len(warm)==len(forced)==len(stale)==1536
 assert warm==forced
 mismatches=[i for i,(a,b) in enumerate(zip(warm,stale)) if a!=b]
 assert mismatches, 'Deliberately stale command hashes must fail the framebuffer oracle'

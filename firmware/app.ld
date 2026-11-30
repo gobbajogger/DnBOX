@@ -103,6 +103,11 @@ SECTIONS
         /* Delay-backed placement */
         *(.text.midi_in)
         *(.text.drain)
+        /* Shared event helpers must relocate with their direct-call owners. */
+        *(.text.mod_apply)
+        *(.text.live_rec_legato .text.live_rec_accept)
+        *(.text.brk_preview_interrupt)
+        *(.text.original_sound_bend_id .text.original_sound_bend_id.*)
         *(.text.original_chicago_backend_init_compact)
         *(.text.original_chicago_voice_compile)
         *(.text.original_miami_backend_init)

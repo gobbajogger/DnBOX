@@ -38,7 +38,9 @@ void original_chicago_drive_init(original_chicago_drive *s){if(!s)return;memset(
 void original_chicago_drive_reset(original_chicago_drive *s){if(!s)return;s->drive=shl(s->target_drive,15);s->gain=shl(s->target_gain,15);s->threshold=0;memset(s->previous_driven,0,sizeof s->previous_driven);memset(s->previous_nonlinear,0,sizeof s->previous_nonlinear);}
 int original_chicago_drive_set(original_chicago_drive *s,unsigned parameter,unsigned value){
  if(!s||value>127||(parameter!=2&&parameter!=3))return 0;
- if(parameter==2){s->edit1=(uint8_t)value;s->target_drive=original_drive_table[value];}
+ /* Exact integer form of the immutable 128-entry drive table. Only its final
+  * entry differs from value*258; this runs on control edits, not samples. */
+ if(parameter==2){s->edit1=(uint8_t)value;s->target_drive=value==127u?32767:(int32_t)(value*258u);}
  else{s->edit2=(uint8_t)value;s->target_gain=1279+asr(mul(original_drive_gain_table[value],31489),15);}
  return 1;
 }
