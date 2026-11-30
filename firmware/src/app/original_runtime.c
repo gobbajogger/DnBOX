@@ -2,20 +2,19 @@
 #include "original_runtime.h"
 #include "../dsp/juno6_controls.h"
 #include "../x0x_cold.h"
+#include "../../hal/fm_mac.h"
 #if X0X_S1C
 #include "chicago_fx2_compact.h"
 #endif
 #include <string.h>
 
 #if DNBOX_DIAG_CHICAGO_BACKEND_SRAM
-#include "../../hal/fm_mac.h"
 #define CHICAGO_BACKEND_ENTRY(fn) FM1_RENDER_ENTRY(fn)
 #else
 #define CHICAGO_BACKEND_ENTRY(fn) (fn)
 #endif
 
 #if DNBOX_DIAG_RUNTIME_CONTROL_SRAM
-#include "../../hal/fm_mac.h"
 #define RUNTIME_OUT(fn) FM1_XIP_ENTRY(fn)
 #define RUNTIME_CONTROL(fn) __attribute__((noinline, section(".text.realtime_control_sram." #fn)))
 #else
@@ -87,7 +86,8 @@ X0X_COLD int original_runtime_init(original_runtime_part *p, const uint8_t cell[
             if (program) (void)s1_part_program(&p->dsp.synthone, program - 1u);
         }
 #if X0X_ARP_ENGINE
-        s1_factory_arp(p);
+        /* Preset recall can run this initializer from the RAM delay lease. */
+        FM1_XIP_ENTRY(s1_factory_arp)(p);
 #endif
 #endif
 #if X0X_SYNTHONE_PATCH
