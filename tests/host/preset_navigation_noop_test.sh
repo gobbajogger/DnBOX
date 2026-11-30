@@ -13,5 +13,6 @@ U=$ORIGINAL_SOURCES
 # shellcheck disable=SC2086
 ${CC:-cc} -O0 -g -ffp-contract=off -std=c99 -Wall -Wextra -Wno-unused-function -Wno-unused-parameter ${SAN_FLAGS:-} \
  -DX0X_HOST -DX0X_BASS_PUBLISH_TEST=1 -DX0X_SMK_CAPTIONS=${X0X_TEST_SMK_CAPTIONS:-1} -DX0X_BASS_PRESET_PREVIEW=1 -DX0X_BASS_TAGGED_SOUND=1 \
+ ${X0X_HOST_DEFS:-} \
  -Ifirmware/src -Ifirmware/src/app -Ifirmware/src/dsp -Ibuild/gen -I"$OUT" tests/host/preset_navigation_noop_test.c $ORIGINAL_FLAGS $U -lm -o "$OUT/test"
 "$OUT/test" "$OUT"

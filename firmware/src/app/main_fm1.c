@@ -1183,8 +1183,7 @@ static void smk_faders(void)
 /* The wheels (mux C address 4 = pitch, 5 = mod), self-calibrating as in the reference port: the pitch wheel's
  * rest is its centre (taken at power-on, followed slowly while it rests), each wheel's range grows to what it
  * has reached. On a 303 (the part on screen) they play its sound without changing what is saved.
- * Pitch wheel = the selected engine's bend (Chicago CHI_PBEND / Miami W_PITCH_BEND).
- * Both span ±2 semitones; release restores that engine's own saved bend, never TUNE.
+ * Pitch wheel = the selected engine's bend. Release restores the exact center.
  * With REC on and playing, a pitch-wheel move records the bend motion lane.
  * Mod wheel = Chicago cutoff on native303; Miami/WBL1 wobble depth on a live WBL1 voice.
  * Chicago: replaces the cutoff knob (BASS303_CUTOFF before master). Down closes (0); up opens (127).
@@ -1271,8 +1270,7 @@ static void smk_wheels(void)
             engine_brk_bend(bend < 0 ? bend * 8192 / 63 : bend * 8191 / 63);
             if (!bend) bend_part = -1;
         } else if (bend_part >= 0) {
-            int param = engine_bass_is_wobble(bend_part) ?
-                ORIGINAL_MIAMI_PITCH_BEND : ORIGINAL_CHICAGO_PITCH_BEND;
+            int param = (int)original_sound_bend_id((unsigned)engine_bass_bank(bend_part));
             PARAM_TRACE(PARAM_WHEEL_PITCH, T_303, bend_part, param,
                         bend ? ((bend + 63) * 127 + 63) / 126 : 64);
             if (bend)
@@ -1286,7 +1284,7 @@ static void smk_wheels(void)
         bend_now = (int16_t)bend;
     }
     if (mw != mw_now) {
-        if (cut_part < 0 && mw && is_303())
+        if (cut_part < 0 && mw && is_303() && engine_bass_mod_param(bidx()) >= 0)
             cut_part = (int8_t)bidx();
         if (cut_part >= 0) {
             /* mw 0 is down (closed / min depth). mw 127 is up (open / max depth). */
@@ -1303,9 +1301,11 @@ static void smk_wheels(void)
     /* External MIDI bend / CC1 on a part's channel record like the wheels. */
     for (int v = 0; v < NBASS; ++v) {
         int t = engine_bass_ext_touch(v);
-        if (t & 1) motion_touch(PR(R_ENG, T_303, v, engine_bass_is_wobble(v) ?
-                                   ORIGINAL_MIAMI_PITCH_BEND : ORIGINAL_CHICAGO_PITCH_BEND));
-        if (t & 2) motion_touch(PR(R_ENG, T_303, v, engine_bass_mod_param(v)));
+        if (t & 1) motion_touch(PR(R_ENG, T_303, v, original_sound_bend_id((unsigned)engine_bass_bank(v))));
+        if (t & 2) {
+            int param = engine_bass_mod_param(v);
+            if (param >= 0) motion_touch(PR(R_ENG, T_303, v, param));
+        }
     }
 #if X0X_BASS_PRESET_PREVIEW
     engine_bass_wheel_owners((uint8_t)((bend_part >= 0 && bend_part < NBASS ? 1u << bend_part : 0u) |
@@ -2538,8 +2538,13 @@ static void fm1_main(void)
         }
     }
 #if X0X_FITTAB_RODATA
-    if (!flash_ok || !fittab_rodata_valid(fm1_xip_ptr(FITTAB_READ_OFF), FL_FITTAB_HI - FL_FITTAB_LO,
+#if X0X_FITTAB_IN_APP
+    if (!flash_ok || !fittab_in_app_valid(fm1_xip_ptr(FITTAB_READ_OFF), FITTAB_READ_SIZE,
+                                        FITTAB_CRC32, FITTAB_RODATA_LEN, FITTAB_RODATA_CRC32))
+#else
+    if (!flash_ok || !fittab_rodata_valid(fm1_xip_ptr(FITTAB_READ_OFF), FITTAB_READ_SIZE,
                                          FITTAB_RODATA_LEN, FITTAB_RODATA_CRC32))
+#endif
         safe_mode = SAFE_MISSING_FACTORY_DATA;
 #endif
     lcd_init();

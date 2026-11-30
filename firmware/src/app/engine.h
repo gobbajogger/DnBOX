@@ -33,6 +33,8 @@ int engine_s1_patch_pending(void);
 int engine_s1_patch_snapshot(unsigned voice, s1_patch_snapshot *out);
 int engine_s1_patch_read(unsigned voice, unsigned factory_id, s1_patch_value *out);
 int engine_s1_patch_set(unsigned voice, uint32_t revision, unsigned factory_id, unsigned position);
+/* A keyboard turn can supersede the pending position of the same control. */
+int engine_s1_patch_turn(unsigned voice, uint32_t revision, unsigned factory_id, unsigned position);
 /* Loudest started voice's amplitude (filter=0) or filter (filter=1) envelope:
  * level, stage (DNBX_S1_ENVELOPE_*: 0 idle, 1 attack, 2 decay/sustain,
  * 3 release) and key_down. 0 when no voice is started. */
@@ -200,6 +202,14 @@ typedef struct {
     bass_sound_tag_t bass[NBASS]; /* explicit LE bytes; never native ABI encoding */
 #endif
 } sound_t;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+_Static_assert(NPARAMS_MAX == 32 && S1_EXTRA_OFFSET(NBASS) <= sizeof(((sound_t *)0)->v[T_303]),
+               "Synth One patch extensions must fit the spare bass rows");
+static inline const uint8_t *s1_sound_extra(const sound_t *sound, unsigned voice)
+{
+    return (const uint8_t *)&sound->v[T_303] + S1_EXTRA_OFFSET(voice);
+}
+#endif
 #if X0X_BASS_TAGGED_SOUND
 int engine_bass_sound_bank(const sound_t *sound,int voice);
 /* Compact undo candidate: no project-sized automatic scratch. */

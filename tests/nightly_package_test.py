@@ -35,7 +35,8 @@ def make_controller(size=4096, **overrides):
     return bytes(data)
 
 
-def make_package(model, loader=True, version="0.1.3", extra=b"", fdata=None, reserve_fdata=False):
+def make_package(model, loader=True, version="0.1.3", extra=b"", fdata=None, reserve_fdata=False,
+                 app_tail=None):
     """Real packer/layout/CRCs; synthetic SDK placeholders and non-executable application bytes."""
     fake_sdk = {"uboot.boot": b"SYNTHETIC-BOOT-NOT-FIRMWARE" * 4,
                 "cfg_tool.bin": b"SYNTHETIC-CFG" * 4,
@@ -45,7 +46,9 @@ def make_package(model, loader=True, version="0.1.3", extra=b"", fdata=None, res
         pm.set_board("smk37")
         with patch.object(pm, "sdk_file", side_effect=lambda name: fake_sdk[name]):
             about = b"" if version is None else ("DnBOX " + version + "  MEM ").encode("ascii") + b"\0"
-            flash = pm.flash_image(b"SYNTHETIC-APPLICATION-NOT-FIRMWARE" * 16 + about + extra, pm.KEY)
+            options = {} if app_tail is None else {"app_tail": app_tail}
+            flash = pm.flash_image(b"SYNTHETIC-APPLICATION-NOT-FIRMWARE" * 16 + about + extra, pm.KEY,
+                                   **options)
         ota = b"SYNTHETIC-LOADER-NOT-FIRMWARE " + (b"FELUCCA-LOADER-1" if loader else b"NO-UPDATE-LOADER")
         if not reserve_fdata:
             # Keep the legacy full-slot baseline for the existing admission regressions.
@@ -169,6 +172,16 @@ def main(argv=None):
     for model in nightly.MODELS:
         raw, complete = fixtures[model + "-blank.fwsc"], fixtures[model + "-bundled.fwsc"]
         output, receipt = nightly.compose(raw, ctl, model, digest, size)
+        # The full final 0x520 app.bin bytes fit between the controller and cfg.
+        # Both strict CRC validation and controller composition must preserve them.
+        cold_data = (b"Chicago Init\0" + b"Miami Init\0").ljust(1312, b"\xa5")
+        tail_raw = make_package(model, app_tail=cold_data)
+        tail_bundle, _ = nightly.compose(tail_raw, ctl, model, digest, size)
+        _, tail_logical = add_ctl.logical_of(tail_bundle)
+        tail_area = add_ctl._open(tail_logical)["area"]
+        assert tail_area[0x97000:0x97520] == cold_data
+        assert add_ctl.controller_of(tail_logical) == ctl
+        refused(lambda: make_package(model, app_tail=cold_data + b"x"), "app tail")
         # New compact firmware must carry the reviewed FDATA region and reduced geometry together.
         if pm.FDATA_SIZE:
             fd = bytearray(b"\xff" * pm.FDATA_SIZE)

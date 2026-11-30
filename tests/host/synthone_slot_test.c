@@ -247,16 +247,16 @@ int main(void)
         for (int n=0;n<1024 && engine_bass_preset_pending(voice);n++) render_blocks(1);
         CHECK(engine_bass_bank(voice) == ORIGINAL_SOUND_SYNTHONE);
         for (int preset = 128; preset <= 694; preset += 566) {
-            pref_t r = PR(R_BPRESET,0,voice,0);
-            pref_set(r, preset);
-            CHECK(engine_bass_requested_bank(voice) == ORIGINAL_SOUND_SYNTHONE);
-            CHECK(engine_bass_requested_preset(voice) == preset);
-            for (int n=0;n<1024 && engine_bass_preset_pending(voice);n++) render_blocks(1);
-            CHECK(engine_bass_preset_index(voice) == preset);
-            CHECK(original_sound_s1_program(proj.sound.v[T_303][voice]) == (unsigned)preset);
+            /* No pack in this fixture. New choices are refused, while typed
+             * restore still preserves the ID of a previously saved cell. */
+            CHECK(engine_bass_select_preset(voice, ORIGINAL_SOUND_SYNTHONE, preset, &proj.sound) == -1);
+            CHECK(original_sound_init(proj.sound.v[T_303][voice], ORIGINAL_SOUND_SYNTHONE, preset));
+            engine_bass_sound_refresh(&proj.sound, voice);
             CHECK(engine_bass_sound_validate(&proj.sound) == 0);
             engine_bass_base_restore(1u << voice);
+            CHECK(engine_bass_bank(voice) == ORIGINAL_SOUND_SYNTHONE);
             CHECK(engine_bass_preset_index(voice) == preset);
+            CHECK(original_sound_s1_program(proj.sound.v[T_303][voice]) == (unsigned)preset);
         }
     }
 #endif

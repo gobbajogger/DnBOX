@@ -41,6 +41,8 @@ MEMORY
     BLERAM (rw)  : ORIGIN = 0x01C7C400, LENGTH = 0x1000
     XDATA  (r)   : ORIGIN = 0x020A9000, LENGTH = 0x2000
     FTCONST (r)  : ORIGIN = 0x020FA590, LENGTH = 0xA70
+    FTNAMES (r)  : ORIGIN = 0x02097C20, LENGTH = 0x570
+    APP_TAIL (r) : ORIGIN = 0x02097000, LENGTH = 0x520
 }
 SECTIONS
 {
@@ -108,6 +110,8 @@ SECTIONS
         *(.text.original_fma_finite_bits_reference)
         *(.text.original_fma_compact_bits)
         *(.text.s1pack_read .text.s1pack_read_split .text.s1_part_read)
+        *(.text.arp_adopt .text.arp_tempo)
+        *(.text.chi_col_*)
         *(.text.original_miami_voice_compile)
         *(.text.bass_preset_boundary_voice)
         *(.text.s1_part_note)
@@ -120,6 +124,7 @@ SECTIONS
         *(.text.seq_bass_chord_set)
         *(.text.original_runtime_init)
         *(.text.s1c_stop)
+        *(.text.voice_release)
         *(.text.fxbus_set)
         *(.text.original_chicago_program_routing)
         *(.text.juno6_set)
@@ -127,6 +132,7 @@ SECTIONS
         *(.text.original_chicago_scheduler_note)
         *(.text.bass_sound_tag_encode)
         *(.text.load_init)
+        *(.text.emit)
         *(.text.arp_boundary)
         *(.text.original_miami_control_owner_edit)
         *(.text.note_lock_restore)
@@ -584,8 +590,18 @@ SECTIONS
     .xdata : { _xdata_start = .; KEEP(*(.xdata.0hdr)) KEEP(*(.xdata.font)) _xdata_end = .; } > XDATA
     ASSERT(_xdata_start == 0x020A9000, "XDATA must start at flash 0xAD000 (fm1_flash_map.h FL_XDATA_LO)")
     /* FITTAB at 0xFE000 has the legacy fit prefix, then the extension header at +0x580. */
-    .fittab_const : { *(.fittab_const.chicago) *(.fittab_const.miami) } > FTCONST
+    .fittab_const : { *(.fittab_const.dictionary) *(.fittab_const.chicago) *(.fittab_const.miami) } > FTCONST
     ASSERT(ADDR(.fittab_const) == 0x020FA590, "FITTAB const address")
-    ASSERT(SIZEOF(.fittab_const) == 0 || SIZEOF(.fittab_const) == 2485, "FITTAB const span")
+    ASSERT(SIZEOF(.fittab_const) == 0 || SIZEOF(.fittab_const) == 2485 ||
+           SIZEOF(.fittab_const) == 3393, "FITTAB const span")
+    /* The in-app clone spends the placeholder fit entries on factory names. */
+    .fittab_names : {
+        *(.fittab_names.compact_miami_name_offsets)
+        *(.fittab_names.original_chicago_factory_names)
+        *(.fittab_names.compact_miami_names)
+    } > FTNAMES
+    ASSERT(SIZEOF(.fittab_names) == 0 || SIZEOF(.fittab_names) == 1278, "FITTAB name span")
+    /* Encrypted app.bin bytes between the SMK-37 controller and cfg_tool.bin. */
+    .app_tail : { *(.app_tail.*) } > APP_TAIL
     /DISCARD/ : { *(.comment) *(.note*) }
 }

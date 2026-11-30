@@ -59,7 +59,8 @@ unsigned s1pack_programs(const uint8_t *pack, uint32_t available)
     uint32_t total;
     if (!pack || available < S1PACK_HEADER || s1p_le(pack, 4) != 0x4B503153u || H16(4) != 1u) return 0;
     total = s1p_le(pack + 12, 4);
-    if (total > available || H16(20) != S1PACK_HEADER || H16(22) >= total || H16(24) >= total ||
+    if (total > available || H16(20) != S1PACK_HEADER || H16(22) < S1PACK_HEADER ||
+        H16(22) >= H16(24) || H16(24) >= total ||
         !H16(30) || !H16(28) || !H16(6))
         return 0;
     return H16(6);
@@ -67,16 +68,23 @@ unsigned s1pack_programs(const uint8_t *pack, uint32_t available)
 
 int s1pack_bank(const uint8_t *pack, unsigned bank, const char **name, unsigned *first, unsigned *count)
 {
-    const uint8_t *p = pack + H16(20);
-    if (bank >= pack[10]) return 0;
-    while (bank--) {
-        p += 5;
-        while (*p++) {}
+    if (bank >= s1pack_banks(pack)) return 0;
+    const uint8_t *p = pack + S1PACK_HEADER, *end = pack + H16(22);
+    for (; end - p > 5; --bank) {
+        const uint8_t *text = p + 5, *stop = text;
+        while (stop < end && *stop) ++stop;
+        if (stop == end) break;
+        if (!bank) {
+            unsigned start = s1p_le(p, 2), length = s1p_le(p + 2, 2);
+            if (!length || start + length > H16(6) || stop == text) break;
+            *first = start;
+            *count = length;
+            *name = (const char *)text;
+            return 1;
+        }
+        p = stop + 1;
     }
-    *first = s1p_le(p, 2);
-    *count = s1p_le(p + 2, 2);
-    *name = (const char *)p + 5;
-    return 1;
+    return 0;
 }
 
 /* Stream layout: the stream area starts at H16(24). The three section

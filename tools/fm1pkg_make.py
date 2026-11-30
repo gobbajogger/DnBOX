@@ -98,6 +98,9 @@ if FDATA_SIZE:
 # three-slot fallback.
 SLOTMAP_OFF, FM1_SLOTMAP_OFF = 0x9CF00, 0x92F00
 SLOTMAP_MAGIC = b"X0X-SLOTMAP-1\0\0\0"
+# Immutable factory tables in the stock SMK app region after SDK config/EQ.
+APP_FITTAB_OFF = 0x9BC00
+APP_FITTAB_SIZE = SLOTMAP_OFF - APP_FITTAB_OFF
 
 
 def slotmap_offset(board=None):
@@ -208,7 +211,7 @@ def sdk_file(rel):
         raise SystemExit(f"fm1pkg_make: {path}: {e.strerror}. Set AC79_SDK to a JieLi AC79 SDK checkout.")
 
 
-def flash_image(app, key, app_fittab=None):
+def flash_image(app, key, app_fittab=None, *, app_tail=b""):
     spl = sdk_file("uboot.boot")                         # SDK SPL, BANKCB-encoded as in the SDK
     cfg_tool = sdk_file("cfg_tool.bin")
     eq = sdk_file("cfg/eq_cfg_hw.bin")
@@ -233,6 +236,11 @@ def flash_image(app, key, app_fittab=None):
     if len(app) > APP_CODE_MAX:
         raise SystemExit(f"app is {len(app)} B, the app code area is {APP_CODE_MAX} B"
                          + (" (the Bluetooth block follows)" if APP_CODE_MAX < APP_SLOT else ""))
+    if app_tail:
+        tail = BLE_HI - 0x4120                 # app.bin starts at flash 0x4120
+        if BOARD != "smk37" or tail < APP_CODE_MAX or len(app_tail) > APP_SLOT - tail:
+            raise ValueError("app tail exceeds the SMK-37 space after the controller")
+        app = app.ljust(tail, b"\xff") + app_tail
     app = app + b"\xFF" * (APP_SLOT - len(app))
     blk = 0x120 + APP_SLOT + len(cfg_tool)              # app_area_head block size
     area = bytearray(b"\xFF" * blk)
@@ -259,8 +267,8 @@ def flash_image(app, key, app_fittab=None):
             raise SystemExit("fm1pkg_make: no room for the slot map after the cfg")
         f[off:off + len(blob)] = blob
     if app_fittab is not None:
-        off = 0x9BE00
-        if (BOARD != "smk37" or len(app_fittab) != 0x1000
+        off = APP_FITTAB_OFF
+        if (BOARD != "smk37" or len(app_fittab) != APP_FITTAB_SIZE
                 or 0x4000 + len(region) > off or off + len(app_fittab) > slotmap_offset()):
             raise SystemExit("in-app FITTAB overlaps the stock image or slot map")
         fit = bytearray(app_fittab)
@@ -371,12 +379,14 @@ def main():
     ap.add_argument("--xdata", type=Path, help="SMK: the 8 KiB XDATA region image (build/<board>/xdata.img)")
     ap.add_argument("--fittab", type=Path, help="SMK: the 4 KiB FITTAB region image (build/<board>/fittab.img)")
     ap.add_argument("--fdata", type=Path, help="SMK: the FDATA region image (build/<board>/fdata.img)")
+    ap.add_argument("--app-tail", type=Path, help="SMK: immutable constants after the Bluetooth block")
     a = ap.parse_args()
     global SDK
     SDK = a.sdk
     set_board(a.board)
     a.product = a.product or BOARDS[a.board][2]
-    pkg = ufw(flash_image(a.app.read_bytes(), a.key), a.ota.read_bytes(), a.product,
+    tail = a.app_tail.read_bytes() if a.app_tail else b""
+    pkg = ufw(flash_image(a.app.read_bytes(), a.key, app_tail=tail), a.ota.read_bytes(), a.product,
               xdata=a.xdata.read_bytes() if a.xdata else None,
               fittab=a.fittab.read_bytes() if a.fittab else None,
               fdata=a.fdata.read_bytes() if a.fdata else None)

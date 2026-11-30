@@ -546,7 +546,7 @@ def build_app():
     if fittab_rodata_enabled():
         flags.append("-DX0X_FITTAB_RODATA=1")
     if fittab_in_app():
-        flags.append("-DX0X_FITTAB_IN_APP=1")
+        flags.extend(("-DX0X_FITTAB_IN_APP=1", "-DX0X_CHI_FACTORY_COL=1"))
     factory_roots = []
     if SUPERJ6_FACTORY == "1":
         names = ["engine_superj6_factory_load"]
@@ -624,7 +624,10 @@ def build_app():
         ld = OUT / "app.ld"
         txt = txt.replace("LENGTH = 0x8DFBC", f"LENGTH = {APP_CODE_MAX:#X}".replace("0X", "0x"))
         if fittab_in_app():
-            txt = txt.replace("0x020FA590", "0x02098390")
+            fit_origin = APP_XIP + fm1pkg_make.APP_FITTAB_OFF - 0x4120
+            const_offset = FITTAB_RODATA_OFFSET + 16
+            txt = txt.replace("0x020FA590", f"{fit_origin + const_offset:#010x}")
+            txt = txt.replace("LENGTH = 0xA70", f"LENGTH = {fm1pkg_make.APP_FITTAB_SIZE - const_offset:#x}")
         ld.write_text(txt)
     # Keep the 591 table policy: 10a coalescing regressed strict Pro timing.
     # Do not re-enable it without exact-image timing qualification.
@@ -637,7 +640,7 @@ def build_app():
                     "-plugin-opt=-function-sections", "-plugin-opt=-data-sections",
                     "-plugin-opt=-fp-contract=off", "--sort-section=alignment"]
     tc("pi32v2/bin/ld", *lto_link, "--gc-sections", *factory_roots, "-e", "_start", "-T", ld, *objs, "-o", elf)
-    for sect in ("text.bin", "data.bin", "ramtext.bin", "c1text.bin", "xdata.bin"):
+    for sect in ("text.bin", "data.bin", "ramtext.bin", "c1text.bin", "xdata.bin", "app-tail.bin"):
         (OUT / sect).unlink(missing_ok=True)
     *_, syms, dis, rt = tc_all(("common/bin/objcopy", "-O", "binary", "-j", ".xdata", elf, OUT / "xdata.bin"),
                                ("common/bin/objcopy", "-O", "binary", "-j", ".text", elf, OUT / "text.bin"),
@@ -651,8 +654,19 @@ def build_app():
     const_bin.unlink(missing_ok=True)
     if fittab_rodata_enabled():
         tc("common/bin/objcopy", "-O", "binary", "-j", ".fittab_const", elf, const_bin)
+        if fittab_in_app():
+            names_bin = OUT / "fittab-names.bin"
+            names_bin.unlink(missing_ok=True)
+            tc("common/bin/objcopy", "-O", "binary", "-j", ".fittab_names", elf, names_bin)
+            names = names_bin.read_bytes().ljust(FITTAB_NAMES_ROOM, b"\xff")
+            const_bin.write_bytes(names + const_bin.read_bytes())
         if not const_bin.is_file() or const_bin.read_bytes() != fittab_rodata():
             raise SystemExit("FITTAB: linked constants differ from the app's expected payload")
+    if fittab_in_app():
+        tail = OUT / "app-tail.bin"
+        tc("common/bin/objcopy", "-O", "binary", "-j", ".app_tail", elf, tail)
+        if not tail.is_file():
+            raise SystemExit("app tail: no extracted image")
     (OUT / "x0x.dis").write_text(dis)
 
     def symv(name):
@@ -729,10 +743,18 @@ FITTAB_BLOB = FW / "src" / "app" / "fittab_blob.bin"
 
 
 FITTAB_RODATA_OFFSET = 0x580                    # fittab.h and firmware/app.ld
+FITTAB_IN_APP_RODATA_OFFSET = 0x10               # after the legacy logical header
+FITTAB_NAMES_ROOM = FITTAB_RODATA_OFFSET - FITTAB_IN_APP_RODATA_OFFSET
 FITTAB_RODATA_MAGIC = 0x31525446                 # "FTR1", independent of the legacy fit table
 FITTAB_RODATA_SOURCES = (
     ("chicago_program_private.h", "original_chicago_factory_codes", 2005, "chicago", "fittab_chicago_program.h"),
     ("program_values_compact.h", "compact_miami_factory_codes", 480, "miami", "fittab_program_values.h"),
+)
+# Payload order matches .fittab_names in firmware/app.ld. The offsets are LE16.
+FITTAB_NAME_SOURCES = (
+    ("miami", "compact_miami_name_offsets", "uint16_t", 30),
+    ("chicago", "original_chicago_factory_names", "char", 879),
+    ("miami", "compact_miami_names", "char", 339),
 )
 
 
@@ -754,7 +776,9 @@ def fittab_in_app():
 
 def fittab_rodata(*, generate_headers=False):
     """Extract exact byte arrays and, for compilation, annotate copies of their source headers."""
+    in_app = fittab_in_app()
     payload = bytearray()
+    headers = {}
     for header, symbol, size, section, output in FITTAB_RODATA_SOURCES:
         source = (SRC / "experiments" / "original_synth" / header).read_text()
         decl = re.search(rf"^static const uint8_t {symbol}\[{size}\]\s*=\s*\{{([0-9,\s]+)\}};", source, re.M)
@@ -763,10 +787,47 @@ def fittab_rodata(*, generate_headers=False):
         words = bytes(int(word) for word in decl[1].split(",") if word.strip())
         if len(words) != size:
             raise SystemExit(f"FITTAB: {symbol} is {len(words)} B, expected {size} B")
+        layout = ""
+        declaration = decl[0]
+        if section == "chicago" and in_app:
+            import gen_chicago_factory_col
+            words, layout = gen_chicago_factory_col.fittab_payload(source, size)
+            rows = (",".join(map(str, words[i:i + 32])) for i in range(0, size, 32))
+            declaration = f"static const uint8_t {symbol}[{size}] = {{\n" + ",\n".join(rows) + "\n};"
         payload += words
-        if generate_headers:
-            attribute = f'__attribute__((section(".fittab_const.{section}"), aligned(1)))\n'
-            (GEN / output).write_text(source[:decl.start()] + attribute + source[decl.start():])
+        attribute = f'__attribute__((section(".fittab_const.{section}"), aligned(1)))\n'
+        headers[section] = source[:decl.start()] + layout + attribute + declaration + source[decl.end():]
+    if in_app:
+        names = bytearray()
+        for section, symbol, ctype, size in FITTAB_NAME_SOURCES:
+            header = headers[section]
+            decl = re.search(rf"^static const {ctype} {symbol}\[{size}\]\s*=\s*\{{([0-9,\s]+)\}};", header, re.M)
+            if not decl:
+                raise SystemExit(f"FITTAB names: expected a decimal {ctype} array {symbol}[{size}]")
+            words = [int(word) for word in decl[1].split(",") if word.strip()]
+            if len(words) != size:
+                raise SystemExit(f"FITTAB names: {symbol} has {len(words)} values, expected {size}")
+            names += struct.pack(f"<{size}H", *words) if ctype == "uint16_t" else bytes(words)
+            attribute = f'__attribute__((section(".fittab_names.{symbol}")))\n'
+            headers[section] = header[:decl.start()] + attribute + header[decl.start():]
+        if len(names) > FITTAB_NAMES_ROOM:
+            raise SystemExit("FITTAB names overlap the original program constants")
+        # Both original engines include this weak dictionary. Annotate their
+        # common generated declaration so the linker retains its single copy here.
+        header = headers["miami"]
+        dictionary = re.search(r"^__attribute__\(\(weak\)\) const uint32_t original_program_value_words"
+                               r"\[227\]\s*=\s*\{((?:0x[0-9a-f]{8}u|[\s,])+)\};", header, re.M)
+        if not dictionary:
+            raise SystemExit("FITTAB: missing the original preset word dictionary")
+        words = [int(word, 16) for word in re.findall(r"0x([0-9a-f]{8})u", dictionary[1])]
+        if len(words) != 227:
+            raise SystemExit(f"FITTAB: expected 227 original preset words, found {len(words)}")
+        attribute = '__attribute__((section(".fittab_const.dictionary")))\n'
+        headers["miami"] = header[:dictionary.start()] + attribute + header[dictionary.start():]
+        payload = names.ljust(FITTAB_NAMES_ROOM, b"\xff") + struct.pack("<227I", *words) + payload
+    if generate_headers:
+        for _, _, _, section, output in FITTAB_RODATA_SOURCES:
+            (GEN / output).write_text(headers[section])
     return bytes(payload)
 
 
@@ -775,25 +836,44 @@ def fittab_rodata_entry(rodata):
     return struct.pack("<IIII", FITTAB_RODATA_MAGIC, len(rodata), crc, crc) + rodata
 
 
+def fittab_rodata_offset():
+    return FITTAB_IN_APP_RODATA_OFFSET if fittab_in_app() else FITTAB_RODATA_OFFSET
+
+
+def fittab_capacity():
+    return fm1pkg_make.APP_FITTAB_SIZE if fittab_in_app() else FITTAB_HI - FITTAB_LO
+
+
 def fittab_image(rodata=b""):
-    """The unchanged FITTAB prefix, followed by optional app constants and erased space."""
+    """Keep the legacy header. Store the physical table except for the in-app placeholder."""
     raw = FITTAB_BLOB.read_bytes()
     if len(raw) != FITTAB_BYTES:
         raise SystemExit(f"FITTAB blob is {len(raw)} B, expected {FITTAB_BYTES} B (694 programs x 2)")
     crc = zlib.crc32(raw) & 0xFFFFFFFF
-    img = struct.pack("<IIII", FITTAB_MAGIC, len(raw), crc, crc) + raw
+    img = struct.pack("<IIII", FITTAB_MAGIC, len(raw), crc, crc)
+    if fittab_in_app():
+        placeholder = struct.pack(f"<{FITTAB_BYTES // 2}H", *range(0xB000, 0xB000 + FITTAB_BYTES // 2))
+        if raw != placeholder or not rodata:
+            raise SystemExit("in-app FITTAB requires the original placeholder and app constants")
+    else:
+        img += raw
     if rodata:
-        img += b"\xff" * (FITTAB_RODATA_OFFSET - len(img)) + fittab_rodata_entry(rodata)
-    if len(img) > FITTAB_HI - FITTAB_LO:
+        img = img.ljust(fittab_rodata_offset(), b"\xff") + fittab_rodata_entry(rodata)
+    capacity = fittab_capacity()
+    if len(img) > capacity:
         raise SystemExit("FITTAB constants exceed the existing region")
-    return img + b"\xff" * (FITTAB_HI - FITTAB_LO - len(img))
+    return img.ljust(capacity, b"\xff")
 
 
 def fittab_problems(region, rodata=b""):
     """Check the legacy prefix and the exact expected extension or erased bytes."""
     errors = []
-    if len(region) != FITTAB_HI - FITTAB_LO:
-        return [f"FITTAB image is {len(region)} B, not the {FITTAB_HI - FITTAB_LO} B region"]
+    capacity = fittab_capacity()
+    if len(region) != capacity:
+        return [f"FITTAB image is {len(region)} B, not the {capacity} B region"]
+    if fittab_in_app():
+        expected = fittab_image(rodata)
+        return [] if region == expected else ["in-app FITTAB does not match the logical header and app constants"]
     magic, n, crc, ident = struct.unpack_from("<IIII", region, 0)
     if magic != FITTAB_MAGIC:
         errors.append(f"FITTAB magic {magic:#x}")
@@ -1148,9 +1228,9 @@ def main():
     fittab = fittab_image(rodata) if BOARD == "smk37" else None
     if fittab is not None:
         errors += fittab_problems(fittab, rodata)
-        used = FITTAB_RODATA_OFFSET + 16 + len(rodata) if rodata else 16 + FITTAB_BYTES
-        print(f"FITTAB: {used} B of {FITTAB_HI - FITTAB_LO} (flash {FITTAB_LO:#x}), "
-              f"{FITTAB_HI - FITTAB_LO - used} B spare")
+        used = fittab_rodata_offset() + 16 + len(rodata) if rodata else 16 + FITTAB_BYTES
+        offset = fm1pkg_make.APP_FITTAB_OFF if fittab_in_app() else FITTAB_LO
+        print(f"FITTAB: {used} B of {len(fittab)} (flash {offset:#x}), {len(fittab) - used} B spare")
         (OUT / "fittab.img").write_bytes(fittab)
     fdata = fdata_image()
     if fdata is None:
@@ -1171,7 +1251,9 @@ def main():
     break_dir = os.environ.get("DNBOX_LOCAL_FIVE_BREAKS")
     breaks = tuple((Path(break_dir) / f"slot{i}.img").read_bytes() for i in (1, 2)) if break_dir else None
     app_fittab = fittab if fittab_in_app() else None
-    pkg = fm1pkg_make.ufw(fm1pkg_make.flash_image(img, fm1pkg_make.KEY, app_fittab), ota, PRODUCT, xdata=xdata,
+    app_tail = (OUT / "app-tail.bin").read_bytes() if fittab_in_app() else b""
+    flash = fm1pkg_make.flash_image(img, fm1pkg_make.KEY, app_fittab, app_tail=app_tail)
+    pkg = fm1pkg_make.ufw(flash, ota, PRODUCT, xdata=xdata,
                           fittab=None if app_fittab is not None else fittab,
                           fdata=fdata, s1_split=split, break_images=breaks)
     (pkg_dir / name).write_bytes(pkg)

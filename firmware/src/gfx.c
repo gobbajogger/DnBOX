@@ -15,8 +15,9 @@ typedef struct {               /* proportional, see tools/gen_font.py */
     const uint8_t *data;
     capm_t cap;                /* rows containing at least half-covered H (or 0) pixels */
 } felucca_font_t;
-/* FONT_S/M/XS/B bitmaps live outside the app, in the XDATA flash region (FL_XDATA, 0xAD000: tools/build.py
- * links .xdata.font there and installs it with a 16 B header). Host builds keep them in memory. */
+/* FONT_S/M/XS/B bitmaps and selected indexes live in XDATA (FL_XDATA, 0xAD000).
+ * tools/build.py links .xdata.font there and installs it with a 16 B header.
+ * Host builds keep them in memory. */
 #if defined(__clang__) && !defined(X0X_HOST) && BOARD_SMK37 && !defined(X0X_XDATA_IN_APP)
 #define FONT_XDATA_SECTION __attribute__((section(".xdata.font"), used))
 #define GFX_XDATA_OK0 0u           /* firmware: FONT_T until xdata_check() has read the header */

@@ -106,7 +106,8 @@ typedef struct {
     float lp[5], bq[2];       /* moog / butterworth state */
     s1c_env ea, ef;
     float gate;
-    int8_t root, stage, pad[2];
+    int8_t root, stage;
+    uint8_t sustained, pad;     /* released key kept sounding by the damper */
 #if S1C_KR > 1
     int32_t kc;                         /* control-rate countdown */
     float osc_dt[2], kff, kidx, kbal, kkey, kA, kfb, ka1, ka4, ka5;
@@ -147,7 +148,7 @@ typedef struct {
     float monof, monos, glide_c2, glide_h;
     s1c_voice v[S1C_VOICES];
     int8_t held[8][2]; uint8_t nheld, prev_held, mono_prev, play_idx;
-    int8_t last[8]; uint8_t nlast, pad[3];
+    int8_t last[8]; uint8_t nlast, damper, pad[2];
 #if !defined(S1C_NO_SEQ) || !S1C_NO_SEQ
     sdbl beat, beat_inc;
     float beat_rate;
@@ -275,13 +276,14 @@ enum {
     S1C_P_RVON = 37, S1C_P_RVFB = 38, S1C_P_RVHP = 39, S1C_P_RVMIX = 40,
     S1C_P_DLON = 41, S1C_P_DLFB = 42, S1C_P_DLT = 43, S1C_P_DLMIX = 44,
     S1C_P_PHMIX = 116, S1C_P_PHRATE = 117, S1C_P_PHFB = 118, S1C_P_PHW = 119,
-    S1C_P_WIDEN = 121
+    S1C_P_WIDEN = 121, S1C_P_PB = 140
 };
 void s1c_init(s1c *s, float sr, const float init[150]);
 void s1c_set(s1c *s, unsigned id, float v);
 void s1c_start(s1c *s, int note, int vel);
 void s1c_stop(s1c *s, int note);
 void s1c_stop_all(s1c *s);
+void s1c_damper(s1c *s, int down);
 void s1c_reset_seq(s1c *s);
 void s1c_render(s1c *s, float *l, float *r, unsigned n);
 #if S1C_EXT

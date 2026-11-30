@@ -22,6 +22,7 @@
 enum { ARP_STEPS = 16 };
 enum { ARP_UP, ARP_DOWN, ARP_UPDN, ARP_SEQ, ARP_NMODES };      /* MODE knob order on screen */
 enum { ARP_NSPEED = 10, ARP_SPEED_1_16 = 8 };                   /* == CHI_ARP_NSPEED, CHI_ARP_SPD_1_16 */
+enum { ARP_S1_RATE_COUNT = 19 };
 
 typedef struct {
     uint32_t revision;      /* bumps on preset change / project load / any applied arp edit */
@@ -33,6 +34,7 @@ typedef struct {
     uint8_t interval;       /* 0..12 st between octave passes (12 = octave) */
     uint8_t note_locked;    /* always 0: arp is not part of the note-lock cell */
     uint8_t gate;           /* appended: 1..100 % of a step */
+    uint8_t s1_rate;        /* 1..19: factory division; 0: use speed */
 } engine_arp_settings;
 
 typedef struct {
@@ -42,7 +44,8 @@ typedef struct {
     uint16_t oct_mask;              /* bit n: +1 octave */
 } engine_arp_steps;
 
-enum { ARP_F_ON, ARP_F_MODE, ARP_F_RANGE, ARP_F_SPEED, ARP_F_LENGTH, ARP_F_INTERVAL, ARP_F_GATE, ARP_NF };
+enum { ARP_F_ON, ARP_F_MODE, ARP_F_RANGE, ARP_F_SPEED, ARP_F_LENGTH, ARP_F_INTERVAL,
+       ARP_F_GATE, ARP_F_S1_RATE, ARP_NF };
 enum { ARP_S_OFFSET, ARP_S_ON, ARP_S_OCT };    /* per-step field */
 
 /* Persistent block, explicit bytes (layout in engine_arp_block_* below). */
@@ -53,6 +56,7 @@ typedef struct {
     int8_t offset[ARP_STEPS];
     uint16_t on_mask, oct_mask;
     uint8_t amp2_mask;                    /* bit n: SJ6 field 119 + n stored */
+    uint8_t s1_rate;                      /* Synth One factory division, zero after manual SPEED */
     uint16_t amp2[4];                     /* unit * 65535 */
 } engine_arp_cfg;
 void engine_arp_cfg_default(engine_arp_cfg *);
@@ -62,6 +66,7 @@ void engine_arp_block_encode(const engine_arp_cfg *, uint8_t block[ARP_BLOCK_BYT
 /* Preset field decoders (pure). Return 1 when the id is an arp/seq/AMP2 field. */
 int engine_arp_from_sj6(engine_arp_cfg *, unsigned id, float value);
 int engine_arp_from_s1(engine_arp_cfg *, unsigned id, float value);
+void engine_arp_s1_select(engine_arp_cfg *, unsigned rate);   /* 1..19 */
 /* Frames (44.1 kHz) per arp step at bpm for a SPEED index. */
 uint32_t engine_arp_step_frames(float bpm, unsigned speed);
 
@@ -69,6 +74,7 @@ uint32_t engine_arp_step_frames(float bpm, unsigned speed);
 #if !X0X_SYNTHONE_PATCH
 enum { S1_EDIT_REJECTED, S1_EDIT_QUEUED, S1_EDIT_BUSY };
 #endif
+int engine_arp_pending(void);
 int engine_arp_settings_read(unsigned voice, engine_arp_settings *out);
 int engine_arp_set(unsigned voice, uint32_t revision, unsigned field, int value);
 int engine_arp_steps_read(unsigned voice, engine_arp_steps *out);
