@@ -20,7 +20,11 @@ archive when all 144 ordered preset writes match. It renders the remaining
 programs with the pinned full AudioKit graph. Use `--settled` for a separate
 comparison after one idle frame in both arms, matching a synth that is already
 running when the first key is pressed. The per-program report records both
-channel scores and PCM checksums.
+channel scores and PCM checksums. The default compact renderer uses the
+nightly Direct DSP flags and the portability paths for a single host thread.
+The summary records those flags. Use `--profile generic` to reproduce earlier
+compact host runs. Use native replay to verify the target's DSP execution,
+CPU scheduling, and audio refill timing.
 
 ```sh
 OPENBLAS_NUM_THREADS=1 python3 tests/host/run_s1c_nightly_reference.py \

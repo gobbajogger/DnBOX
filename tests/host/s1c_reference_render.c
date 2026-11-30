@@ -1,11 +1,21 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Render the production part with the pinned source reference's three-second tape. */
 #include "app/original_runtime.h"
+#include "app/plat.h"
 #include "chicago_fx2_compact.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#if DNBOX_S1_WORK_SPLIT
+/* Render the release kernels on one host thread with no worker armed. */
+int plat_cpu2_run(void (*fn)(uint32_t), uint32_t arg) { (void)fn; (void)arg; return 0; }
+int plat_cpu2_wait(void) { return 0; }
+int plat_cpu2_busy(void) { return 0; }
+void plat_cpu2_sync(void) {}
+uint32_t plat_ticks24(void) { return 0; }
+#endif
 
 int main(int argc, char **argv)
 {

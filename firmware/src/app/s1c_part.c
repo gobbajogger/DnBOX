@@ -49,15 +49,16 @@ unsigned s1_part_set_pack(const uint8_t *p, uint32_t bytes)
     return s1_part_pack_count = (uint16_t)n;
 }
 
-/* Seeded emulator extents only. No firmware or updater can install this pack. */
+/* The 906-program stock pack spans BREAK1 and BREAK2 flash sectors. Its full
+ * checksum covers the catalog header as well as the program data. */
 unsigned s1_part_set_split_pack(const uint8_t *prefix, uint32_t n, const uint8_t *tail, uint32_t m)
 {
     (void)s1_part_set_pack(NULL, 0);
     if (!prefix || !tail || n != (68u * 1024u) || m != (16u * 1024u) ||
         s1pack_programs(prefix, n + m) != 906u || s1pack_total(prefix) != 85380u)
         return 0;
-    uint32_t crc = x0x_crc32_upd(0xFFFFFFFFu, prefix + S1PACK_HEADER, n - S1PACK_HEADER);
-    if (~x0x_crc32_upd(crc, tail, s1pack_total(prefix) - n) != s1pack_crc(prefix))
+    uint32_t crc = x0x_crc32_upd(0xFFFFFFFFu, prefix, n);
+    if (~x0x_crc32_upd(crc, tail, s1pack_total(prefix) - n) != 0x6b4fbe21u)
         return 0;
     s1_split_tail = tail;
     s1_split_at = n;

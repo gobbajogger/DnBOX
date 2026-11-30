@@ -19,8 +19,8 @@ static void arp_store(unsigned v, const engine_arp_cfg *c)
 {
     if (mot_base_snd) engine_arp_block_encode(c, ARP_SLOT((sound_t *)mot_base_snd, v));
 }
-/* Audio side or held engine: a new owner adopts the stored block. A preset
- * change keeps the arp but drops stored AMP2 (the new program owns it). */
+/* Audio side or held engine: a new owner adopts stored settings or the
+ * Synth One factory arp. A preset change drops stored AMP2. */
 static void arp_adopt(int v, const sound_t *sound, int preset_change)
 {
     engine_arp_cfg c;
@@ -29,7 +29,9 @@ static void arp_adopt(int v, const sound_t *sound, int preset_change)
     const original_runtime_part *runtime = &original_bass[v];
     if (runtime->kind == ORIGINAL_SOUND_SYNTHONE && (preset_change || !stored)) {
         c = runtime->arp.cfg;
-        if (preset_change) arp_store((unsigned)v, &c);
+        /* A restored factory arp belongs in the project's undo baseline. */
+        if (preset_change || (sound == mot_base_snd && runtime->dsp.synthone.program != S1_PART_INIT))
+            arp_store((unsigned)v, &c);
     }
 #else
     (void)stored;

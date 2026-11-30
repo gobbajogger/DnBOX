@@ -373,7 +373,7 @@ int engine_arp_from_s1(engine_arp_cfg *c, unsigned id, float v)
         c->src_type = dir[arp_round(v, 0, 2)];       /* remembered for SEQ off */
         return 1;
     }
-    case 61: c->interval = (uint8_t)arp_round(v, 0, 12); return 1;
+    case 61: c->interval = v <= 0.f ? 0 : v >= 12.f ? 12 : (uint8_t)v; return 1;
     case 62: c->on = v >= .5f; return 1;
     case 63: c->range = (uint8_t)arp_round(v + 1.f, 1, 4); return 1;
     case 65:

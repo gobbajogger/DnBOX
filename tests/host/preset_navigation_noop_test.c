@@ -97,8 +97,12 @@ static void synthone_banks(void)
         const char *capture = getenv("S1_CAPTURE");
         if (capture && !voice) shot(capture, "synth-one-banks");
     }
+    split_pack[10] ^= 1;   /* Bank count is in the first sector, outside the legacy CRC. */
+    CHECK(!s1_part_set_split_pack(split_pack, 68 * 1024, split_pack + 68 * 1024, 16 * 1024));
+    split_pack[10] ^= 1;
     split_pack[85379] ^= 1;
     CHECK(!s1_part_set_split_pack(split_pack, 68 * 1024, split_pack + 68 * 1024, 16 * 1024));
+    CHECK(engine_bass_preset_index(1) == 906 && !strcmp(matrix_preset_name(1), "INIT"));
     fixture(0, ORIGINAL_SOUND_SYNTHONE);
     detent(EN_K2, 1);
     detent(EN_K3, 1);
@@ -141,9 +145,34 @@ static void synthone_preset_arp(void)
     CHECK(engine_arp_view(0, &step, &age) && step == 1);
     engine_bass_off(0);
     audio();
+    /* Simulate a project saved before factory arp state was stored. */
+    memset(proj.sound.v[T_303][ARP_BLOCK_VOICE0], 0, NPARAMS_MAX);
+    CHECK(project_save() == 0);
+    CHECK(project_load() == 0);
+    engine_apply_sound(&proj.sound);
+    audio();
+    undo_start();
+    CHECK(engine_arp_settings_read(0, &settings) && settings.on && settings.length == 8);
+    CHECK(engine_arp_set(0, settings.revision, ARP_F_LENGTH, 5) == S1_EDIT_QUEUED);
+    audio();
+    CHECK(undo_commit_stable() == 1);
+    uint32_t lo, hi;
+    CHECK(undo_undo(&undo, undo_changed, &lo, &hi));
+    audio();
+    CHECK(engine_arp_settings_read(0, &settings) && settings.on && settings.length == 8);
+    CHECK(undo_redo(&undo, undo_changed, &lo, &hi));
+    audio();
+    CHECK(engine_arp_settings_read(0, &settings) && settings.on && settings.length == 5);
     CHECK(!engine_bass_select_preset(0, ORIGINAL_SOUND_SYNTHONE, 2, &proj.sound));
     await_ready(0);
     CHECK(engine_arp_settings_read(0, &settings) && !settings.on);
+    /* The source truncates authored intervals such as 7.71 and 3.78 semitones. */
+    CHECK(!engine_bass_select_preset(0, ORIGINAL_SOUND_SYNTHONE, 35, &proj.sound));
+    await_ready(0);
+    CHECK(engine_arp_settings_read(0, &settings) && settings.on && settings.interval == 7);
+    CHECK(!engine_bass_select_preset(0, ORIGINAL_SOUND_SYNTHONE, 272, &proj.sound));
+    await_ready(0);
+    CHECK(engine_arp_settings_read(0, &settings) && settings.on && settings.interval == 3);
 }
 #endif
 int main(void)
@@ -154,17 +183,17 @@ int main(void)
     synthone_preset_arp();
     synthone_banks();
     printf("PASS %u bank, preset and factory arp checks\n", checks);
-    return 0;
 #endif
     for(int v=0;v<2;v++)for(int bank=0;bank<=ORIGINAL_SOUND_JUNO;bank++)for(int last=0;last<2;last++) {
-        int target=last?(int)original_sound_factories(bank)-1:0,d=last?1:-1;
+        int choices=bank==ORIGINAL_SOUND_SYNTHONE?1:(int)original_sound_factories(bank);
+        int target=last?choices-1:0,d=last?1:-1;
         {
             int encoder=EN_K2; /* SOUND K6 only; K4 belongs to patterns. */
             selected(v,bank,target);sound_t before=proj.sound;
             for(int i=0;i<3;i++)audio();
             CHECK(!memcmp(&before,&proj.sound,sizeof before));
             unchanged_detent(v,encoder,d,0);
-            if(original_sound_factories(bank)==1) {
+            if(choices==1) {
                 /* Single init has no adjacent preset in either direction.
                  * A deferred explicit reload must also remain unpublished. */
                 unchanged_detent(v,encoder,-d,0);

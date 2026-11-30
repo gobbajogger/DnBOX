@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shlex
 import struct
 import subprocess
 
@@ -17,6 +18,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 REFERENCE_COMMIT = "36601a5855fd64fe9262bf9eb2db1b68643a5d17"
 PROJECTION = "experiments/sound-hardware-v1/synthone-factory-projection"
+DIRECT_PROFILE = (ROOT / "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp"
+                  / "realtime-playback/flags.txt")
 PACK_SHA = "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
 MANIFEST_SHA = "49f51b867d555649880bd9db54d05ab33a29454b7fe249b6d311ab2867974493"
 PROGRAMS, WRITES, FRAMES = 906, 144, 132300
@@ -26,7 +29,7 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def build_renderers(factory, output):
+def build_renderers(factory, output, flags):
     source = subprocess.check_output(
         ["git", "show", f"{REFERENCE_COMMIT}:{PROJECTION}/original.cpp"], cwd=ROOT, text=True)
     guard = "word(commands) == 694 && selected < 694"
@@ -56,12 +59,14 @@ def build_renderers(factory, output):
         export X0X_S1C=1
         . tests/host/original_build.sh
         units=$(python3 -c 'from tools import build; print(" ".join(build.ORIGINAL_SYNTH_UNITS + build.ORIGINAL_SYNTH_BACKENDS))')
+        output=$1
+        shift
         ${CC:-cc} -O2 -std=c11 -ffunction-sections -fdata-sections -DX0X_HOST -DX0X_S1C=1 \
-            -DDNBOX_DIAG_S1_906_SPLIT=1 $ORIGINAL_FLAGS -Ifirmware/src -Ifirmware/src/app \
+            "$@" $ORIGINAL_FLAGS -Ifirmware/src -Ifirmware/src/app \
             -Ifirmware/src/dsp -Ibuild/gen tests/host/s1c_reference_render.c $units \
-            -Wl,--gc-sections -lm -o "$1/compact"
-        ${CC:-cc} -O2 -shared -fPIC firmware/src/dsp/s1pack/s1pack.c -o "$1/s1pack.so"
-    ''', "build-s1c-reference", output], cwd=ROOT, check=True)
+            -Wl,--gc-sections -lm -o "$output/compact"
+        ${CC:-cc} -O2 -shared -fPIC firmware/src/dsp/s1pack/s1pack.c -o "$output/s1pack.so"
+    ''', "build-s1c-reference", output, *flags], cwd=ROOT, check=True)
 
 
 def pack_cases(pack, factory, output):
@@ -109,6 +114,8 @@ def main():
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--program", type=int, help="Compare only one one-based preset")
     parser.add_argument("--settled", action="store_true", help="Render one idle frame on both arms before play")
+    parser.add_argument("--profile", choices=("direct", "generic"), default="direct",
+                        help="Compact host DSP configuration. Defaults to the nightly Direct flags")
     args = parser.parse_args()
     if args.jobs < 1 or (args.program is not None and not 1 <= args.program <= PROGRAMS):
         parser.error("jobs must be positive and program must be in 1..906")
@@ -122,7 +129,13 @@ def main():
     assert digest(pack_bytes) == PACK_SHA and digest(manifest) == MANIFEST_SHA
     archive_records = json.loads(manifest)["records"]
     output.mkdir(parents=True)
-    build_renderers(factory, output)
+    flags = ["-DDNBOX_DIAG_S1_906_SPLIT=1"]
+    if args.profile == "direct":
+        flags += [flag for flag in shlex.split(DIRECT_PROFILE.read_text())
+                  if not flag.startswith("-DDNBOX_DIAG_QUEUED_")]
+        flags += ["-DX0X_CORE_PLAN=3", "-DDNBOX_S1_SKIP_FIXED=1", "-DDNBOX_S1_LAZY_PEER=1",
+                  "-DDNBOX_S1_WORK_SPLIT=1", "-DDNBOX_S1_SPLIT_START=2", "-DS1C_SPLIT_SPAN=256u"]
+    build_renderers(factory, output, flags)
     cases = pack_cases(pack_bytes, factory, output)
     if args.program is not None:
         cases = cases[args.program - 1:args.program]
@@ -155,7 +168,8 @@ def main():
             print(json.dumps(row, ensure_ascii=False), file=report)
     summary = dict(programs=len(rows), passed=sum(row["passed"] for row in rows),
                    archived=sum(row["archived"] for row in rows),
-                   nonfinite=sum(not row["finite"] for row in rows), settled=args.settled)
+                   nonfinite=sum(not row["finite"] for row in rows), settled=args.settled,
+                   profile=args.profile, flags=flags)
     (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary))
     return int(summary["passed"] != len(rows))
