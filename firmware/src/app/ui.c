@@ -6293,13 +6293,11 @@ static UI_DRAW void draw_header(void)
 
 /* -------------------------------------------------------------- the views --- */
 static int step_of(int col) { return ui.spage * 16 + col; }
-#define GX 27
-static int32_t col_x(int c) { return GX + c * 13 + (c >> 2); }   /* a pixel between beats */
-
 #define DROW 11
-#define DRUM_CELL_W 11
+#define SEQ_GRID_X 36
+#define SEQ_CELL_W 11
 /* The gutter leaves room for the full lane label below the first step. */
-static int drum_col_x(int c) { return 36 + c * (DRUM_CELL_W + 1) + 3 * (c >> 2); }
+static int seq_col_x(int c) { return SEQ_GRID_X + c * (SEQ_CELL_W + 1) + 3 * (c >> 2); }
 static UI_DRAW void dv_body_pictogram(int t,int v,int x,int y,float scale,float env,uint16_t col);
 
 static UI_DRAW void draw_drum(int band)
@@ -6327,23 +6325,23 @@ static UI_DRAW void draw_drum(int band)
         if (muted)
             cv_rect(1, y + 3, 3, 1, ink);
         for (c = 0; c < 16; c++) {
-            int s = step_of(c), x = drum_col_x(c), hit = s < NSTEPS && sm_get(bits, s);
+            int s = step_of(c), x = seq_col_x(c), hit = s < NSTEPS && sm_get(bits, s);
             if (s >= len) {
-                cv_rect(x + DRUM_CELL_W / 2 - 1, y + 4, 3, 1, C_LINE);
+                cv_rect(x + SEQ_CELL_W / 2 - 1, y + 4, 3, 1, C_LINE);
                 continue;
             }
             if (v == NDRUM) {                          /* the accent row: white marks */
                 if (hit)
-                    box(x + 2, y + 2, DRUM_CELL_W - 4, 5, C_WHITE);
+                    box(x + 2, y + 2, SEQ_CELL_W - 4, 5, C_WHITE);
                 else
-                    cv_rect(x + 2, y + 4, DRUM_CELL_W - 4, 1, C_LINE);
+                    cv_rect(x + 2, y + 4, SEQ_CELL_W - 4, 1, C_LINE);
                 continue;
             }
-            box(x, y, DRUM_CELL_W, DROW - 2, hit ? (muted ? C_DIM : sel ? col : on_dim) : (s == ph ? C_DIM : C_LINE));
+            box(x, y, SEQ_CELL_W, DROW - 2, hit ? (muted ? C_DIM : sel ? col : on_dim) : (s == ph ? C_DIM : C_LINE));
             if (hit && s == ph && engine_drum_fired(k, v, s, (uint32_t)(15000.0f / (seq.bpm >= 20.0f ? seq.bpm : 120.0f)) + 20u))
-                box(x + 2, y + 2, DRUM_CELL_W - 4, DROW - 6, C_WHITE); /* only on a real hit */
+                box(x + 2, y + 2, SEQ_CELL_W - 4, DROW - 6, C_WHITE); /* only on a real hit */
             if (hit && sel && ((lmarks >> c) & 1u))      /* the step's own values (p-locks): a notch */
-                cv_rect(x + DRUM_CELL_W - 4, y + 1, 3, 3, C_BLACK);
+                cv_rect(x + SEQ_CELL_W - 4, y + 1, 3, 3, C_BLACK);
         }
     }
 }
@@ -6372,9 +6370,9 @@ static int held_note_of(const bpart_t *bp, int s)
 static UI_DRAW void draw_gen_roll(int active, int lo, int hi, int o)
 {
     if ((unsigned)active < 16)
-        cv_rect(col_x(active), ROLL_TOP - 4 - o, 12, ROLL_BOT - ROLL_TOP + 10, dim(part_col(), 2));
+        cv_rect(seq_col_x(active), ROLL_TOP - 4 - o, SEQ_CELL_W, ROLL_BOT - ROLL_TOP + 10, dim(part_col(), 2));
     for (int c = 0; c <= 16; ++c)
-        cv_rect(col_x(c) - 1, ROLL_TOP - 4 - o, 1, ROLL_BOT + 6,
+        cv_rect(seq_col_x(c) - 1, ROLL_TOP - 4 - o, 1, ROLL_BOT + 6,
                 (c & 3) ? C_LINE : C_DIM);
     int prev_y = ROLL_BOT + 1;
     cv_rect(5, ROLL_TOP - o, 18, ROLL_BOT + 1 - ROLL_TOP, C_LINE);
@@ -6389,7 +6387,7 @@ static UI_DRAW void draw_gen_roll(int active, int lo, int hi, int o)
         unsigned pitch = (unsigned)(n + 12) % 12;
         int inset = (0x54au & (1u << pitch)) ? 12 : 0;
         cv_rect(5 + inset, y - o, 18 - inset, h - (h > 1), C_GRAY);
-        if(pitch_guides) cv_rect(GX, y + 2 - o, 211, 1, pitch ? C_LINE : C_DIM);
+        if(pitch_guides) cv_rect(SEQ_GRID_X, y + 2 - o, 240 - SEQ_GRID_X - 2, 1, pitch ? C_LINE : C_DIM);
     } while (n++ < hi);
 }
 
@@ -6451,55 +6449,54 @@ static UI_DRAW void draw_303(int band, int gen)
         for (; n <= hi; n += 12) {
             int y = note_y(n, lo, hi) - o;
             put_note(t, n);
-            cv_rect(GX, y + 2, 213, 1, C_LINE);
+            cv_rect(SEQ_GRID_X, y + 2, 240 - SEQ_GRID_X, 1, C_LINE);
             cv_text(1, y - 4, &FONT_XS, t, C_DIM);
         }
     }
-    int x = GX;
-    for (c = 0; c < 16; c++, x += 13 + !(c & 3)) {
-        int s = step_of(c);
+    for (c = 0; c < 16; c++) {
+        int s = step_of(c), x = seq_col_x(c);
         if (s >= len) {
-            cv_rect(x + 5, ROLL_BOT + 4 - o, 2, 2, C_LINE);
+            cv_rect(x + SEQ_CELL_W / 2 - 1, ROLL_BOT + 4 - o, 3, 2, C_LINE);
             continue;
         }
         const bstep_t *st = &bp->step[s];
         if (s == ph)
-            cv_rect(x, ROLL_TOP - 4 - o, 12, ROLL_BOT - ROLL_TOP + 10, dim(col, 2));
+            cv_rect(x, ROLL_TOP - 4 - o, SEQ_CELL_W, ROLL_BOT - ROLL_TOP + 10, dim(col, 2));
         int start = note_start_of(bp, s);
         if (start >= 0) {
             int y = note_y(bp->step[start].note, lo, hi) - o;
             uint16_t fc = s == held ? C_WHITE : (st->flags & BS_ACCENT) ? col : dim(col, 9);
             int end = st->flags >> BS_END_SHIFT;
-            int width = end ? end - end / 5 : 12; /* ceil(end * 12 / 15) */
+            int width = end ? (end * SEQ_CELL_W + 14) / 15 : SEQ_CELL_W;
             box(x, y, width, 5, fc); /* captured 1..15 release fraction of this step */
             if (s == held && (st->flags & BS_ACCENT)) {
                 int inset = width > 2;
                 cv_rect(x + inset, y + 1, width - 2 * inset, 3, col);
             }
             if ((lmarks >> c) & 1u)                  /* the step's own values (p-locks): a notch */
-                cv_rect(x + 5, y - 3, 2, 2, C_WHITE);
+                cv_rect(x + SEQ_CELL_W / 2 - 1, y - 3, 3, 2, C_WHITE);
             if (bstep_gate(st) == G_TIE) {
                 if (c > 0) {                         /* continued from previous visible step */
-                    int lead = 7 + !(c & 3);
+                    int lead = x - seq_col_x(c - 1) - SEQ_CELL_W + 6;
                     cv_rect(x - lead, y, lead + (width < 6 ? width : 6), 5, fc);
                 } else {                               /* page 16→17 or loop last→first */
-                    cv_rect(GX - 4, y + 1 + gen, 4, gen ? 1 : 3, fc);
+                    cv_rect(SEQ_GRID_X - 4, y + 1 + gen, 4, gen ? 1 : 3, fc);
                     if (!gen)
-                        cv_rect(GX - 7, y + 2, 3, 1, fc);
+                        cv_rect(SEQ_GRID_X - 7, y + 2, 3, 1, fc);
                 }
             }
             const bstep_t *next = &bp->step[s + 1 == len ? 0 : s + 1];
             if (c == 15 && bstep_gate(next) == G_TIE) {
-                cv_rect(237, y + 1, 2, 3, fc);
+                cv_rect(x + SEQ_CELL_W, y + 1, 239 - x - SEQ_CELL_W, 3, fc);
                 cv_rect(239, y + 2, 1, 1, fc);
             }
             if (st->flags & BS_SLIDE) {
                 /* A rest or tie has no new pitch. Keep the GEN slide cue on its note. */
                 int ny = gen && bstep_gate(next) != G_NOTE ? y : note_y(next->note, lo, hi) - o;
                 if (c < 15)
-                    cv_line(x + 11, y + 2, x + 14, ny + 2, C_WHITE);
+                    cv_line(x + SEQ_CELL_W - 1, y + 2, seq_col_x(c + 1), ny + 2, C_WHITE);
                 else
-                    cv_line(x + 12, y + 2, x + 14, y + 2 + ((ny > y) - (ny < y)) * 2, C_WHITE);
+                    cv_line(x + SEQ_CELL_W, y + 2, x + SEQ_CELL_W + 2, y + 2 + ((ny > y) - (ny < y)) * 2, C_WHITE);
             }
         }
     }
