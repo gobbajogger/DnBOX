@@ -1,0 +1,106 @@
+{
+  "host/audio-cutoff-red.log": {
+    "bytes": 11147,
+    "sha256": "504173e2b4e253aa42148d3873b187aa7ae2262a5028917539d8c2ea8aa5bdd4"
+  },
+  "host/audio-packed-pass.log": {
+    "bytes": 11130,
+    "sha256": "99a2c087d1f84a9a888697bd0fc263dab251b532fa24d63ef512cffc73f51db1"
+  },
+  "host/audio-pass.log": {
+    "bytes": 11130,
+    "sha256": "99a2c087d1f84a9a888697bd0fc263dab251b532fa24d63ef512cffc73f51db1"
+  },
+  "host/audio-red.log": {
+    "bytes": 11416,
+    "sha256": "71b17190c335bf8c87defc41942947799a04834178b9f3c6e7da8aac7952e280"
+  },
+  "host/baseline-focused.log": {
+    "bytes": 1537,
+    "sha256": "a24022714a4df06c1551b87aa0619ce10b4003c71ecdda677e62e201c79068eb"
+  },
+  "host/focused-61838e0e.log": {
+    "bytes": 1632,
+    "sha256": "050169e2f8d0efd89e5f33361feb005078d0f989b6e4f30a528e240094fc8a37"
+  },
+  "host/lane-gain-audio.log": {
+    "bytes": 11130,
+    "sha256": "99a2c087d1f84a9a888697bd0fc263dab251b532fa24d63ef512cffc73f51db1"
+  },
+  "host/pads-in-settings.log": {
+    "bytes": 118,
+    "sha256": "3e9439390eb1f76cc36c8e297a031a0cf08ed33ee3b4ec1f62e325adf24e84fe"
+  },
+  "host/project-runtime.log": {
+    "bytes": 9820,
+    "sha256": "7e1270f5c2d6876b7f6d56f0a6f49f8ca9d8a99d6a91c98c88e233072a1cc994"
+  },
+  "host/project-save-preflight.log": {
+    "bytes": 216,
+    "sha256": "410315ddd38215d173deebd368ff18f825585b33531978f3f1988a8f940c7014"
+  },
+  "host/project-stage.log": {
+    "bytes": 403,
+    "sha256": "646c183d97811db910c8b33cb769e53eabd3972c37db959b5a936d19bf81bcd0"
+  },
+  "host/smc-mixer-edges.log": {
+    "bytes": 39,
+    "sha256": "77dd7ed4a534bed68abccd844fa74cc71b6f2c788b01c7b5e7e0755c22f4a3a8"
+  },
+  "host/smc-mixer-page.log": {
+    "bytes": 11828,
+    "sha256": "896484acf707436c1ba864a796163aaccbfc36f8e9e77ed061251449860ca404"
+  },
+  "host/smk-storage.log": {
+    "bytes": 1498,
+    "sha256": "7a64ab0b3132df05a1b95d4054c8d89ef34ada87f036e22d42056d67d2b8d5c0"
+  },
+  "host/storage-packed-pass.log": {
+    "bytes": 403,
+    "sha256": "646c183d97811db910c8b33cb769e53eabd3972c37db959b5a936d19bf81bcd0"
+  },
+  "host/storage-pass.log": {
+    "bytes": 403,
+    "sha256": "646c183d97811db910c8b33cb769e53eabd3972c37db959b5a936d19bf81bcd0"
+  },
+  "host/storage-red.log": {
+    "bytes": 1028,
+    "sha256": "88c8fc4684b028ebf3b23cdaec6d33df2ad7081be87285de82c53767621f524e"
+  },
+  "host/storage-scratch.log": {
+    "bytes": 385,
+    "sha256": "07c82f340a8a59d540dc10a9259d40152de582b16e41669e8fff00655276334e"
+  },
+  "host/synth-bus-mute.log": {
+    "bytes": 11000,
+    "sha256": "95a4309f7b39f1c1baf190f64ff414cf82230797311cfffd315fc3567aac309f"
+  },
+  "host/ui-packed-pass.log": {
+    "bytes": 30052,
+    "sha256": "70c0914b718d7cfc77c24f1850e0eb77e56b081b0db65249cd17c1b0fcb069c5"
+  },
+  "host/ui-pass.log": {
+    "bytes": 28855,
+    "sha256": "7c7eafd396e36f5d369b6c06b324e6c0bf2ba261f329212e4c00ae1094cdc3b9"
+  },
+  "host/ui-red.log": {
+    "bytes": 69,
+    "sha256": "fde8a4143321ee52bba3bc6fa5b6344f3883fa17fd2ef4f55aa3fb4be73f5c21"
+  },
+  "host/ui-settings-sections.log": {
+    "bytes": 28855,
+    "sha256": "7c7eafd396e36f5d369b6c06b324e6c0bf2ba261f329212e4c00ae1094cdc3b9"
+  },
+  "review.md": {
+    "bytes": 2009,
+    "sha256": "ea40108b9cf5e7ca1a176e942ae2c515634c4b181fa04e184f3003fbb48cfc0f"
+  },
+  "screens/audio-gains-amber.png": {
+    "bytes": 173118,
+    "sha256": "1857cd027b0ffa95aa4d4f84ad61071988cc1c850d6d96c93c20f886fda74c2b"
+  },
+  "screens/audio-gains-light.png": {
+    "bytes": 173118,
+    "sha256": "dfb7cf5b37f664b76149b9b13c0d250de9f605ba8836c66b369f985c3462bc41"
+  }
+}

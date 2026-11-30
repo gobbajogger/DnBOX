@@ -1,0 +1,24 @@
+  ok   synth-bus-mute
+  ok   pads-in-settings
+  ok   project-stage
+  FAIL project-runtime (see build/host/project-runtime.log)
+        1110 |             seq.ch[part] = (uint8_t)(chn ? chn - 1 : SEQ_CH_OFF);
+             |                                            ^~~~~~~
+       tests/host/../../host/../firmware/src/app/ui.c: In function ‘unit_value’:
+       tests/host/../../host/../firmware/src/app/ui.c:1486:25: warning: this statement may fall through [-Wimplicit-fallthrough=]
+        1486 |     case X0X_U_RATIO: x = 12.0f * fm_log2f(x); /* fall through: semitones */
+             |                       ~~^~~~~~~~~~~~~~~~~~~~~
+       tests/host/../../host/../firmware/src/app/ui.c:1487:5: note: here
+        1487 |     case X0X_U_ST: put_d1(num, x, 1); put_s(unit, "st"); return;
+             |     ^~~~
+       tests/host/../../host/../firmware/src/app/ui.c: At top level:
+       tests/host/../../host/../firmware/src/app/ui.c:4344:38: warning: ‘smk_mute_known’ defined but not used [-Wunused-variable]
+        4344 | static uint8_t smk_mute_intended[4], smk_mute_known, smk_mute_active, smk_mute_edit, smk_mute_bank;
+             |                                      ^~~~~~~~~~~~~~
+       project_runtime: tests/host/project_runtime_test.c:102: reset_during_play: Assertion `ui_project_reset() == 0' failed.
+       Aborted
+  ok   smc-mixer-edges
+  ok   smc-mixer-page
+  ok   ui-settings-sections
+  skip SMK-37 Pro package tests (needs build/smk37 app/loader and AC79_SDK; run ./build.sh --board smk37)
+TESTS FAILED
