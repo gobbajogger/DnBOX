@@ -208,7 +208,7 @@ def sdk_file(rel):
         raise SystemExit(f"fm1pkg_make: {path}: {e.strerror}. Set AC79_SDK to a JieLi AC79 SDK checkout.")
 
 
-def flash_image(app, key):
+def flash_image(app, key, app_fittab=None):
     spl = sdk_file("uboot.boot")                         # SDK SPL, BANKCB-encoded as in the SDK
     cfg_tool = sdk_file("cfg_tool.bin")
     eq = sdk_file("cfg/eq_cfg_hw.bin")
@@ -258,6 +258,14 @@ def flash_image(app, key):
         if 0x4000 + len(region) > off or off + len(blob) > FLASH_SIZE:
             raise SystemExit("fm1pkg_make: no room for the slot map after the cfg")
         f[off:off + len(blob)] = blob
+    if app_fittab is not None:
+        off = 0x9BE00
+        if (BOARD != "smk37" or len(app_fittab) != 0x1000
+                or 0x4000 + len(region) > off or off + len(app_fittab) > slotmap_offset()):
+            raise SystemExit("in-app FITTAB overlaps the stock image or slot map")
+        fit = bytearray(app_fittab)
+        sfc(fit, 0, len(fit), 0x4000 - off, key)
+        f[off:off + len(fit)] = fit
     return bytes(f)
 
 
@@ -271,7 +279,17 @@ def valid_fdata(data, size=FDATA_SIZE):
             and zlib.crc32(data[32:total]) == crc and all(x == 0xff for x in data[total:]))
 
 
-def ufw(flash, ota, product, xdata=None, fittab=None, fdata=None, s1_split=None):
+def bundled_breaks(images):
+    """Exact five-BREAK payloads, consumed only by the verified browser path."""
+    import hashlib
+    accepted = ("77ae0a208740797b35f5a92164980e8a48b1529e5c003ff9e706481719500cf8",
+                "5c87d668124fff63d092acb0493c94515a9010463c148c0fc9bf522bea0ee947")
+    if tuple(hashlib.sha256(x).hexdigest() for x in images) != accepted:
+        raise ValueError("requires the exact approved five BREAKs")
+    return tuple(images)
+
+
+def ufw(flash, ota, product, xdata=None, fittab=None, fdata=None, s1_split=None, break_images=None):
     """xdata: the SMK XDATA region (8 KiB, tools/build.py xdata_image) as a type-101 entry, that the
     update loader writes to flash 0xAD000 (loader/ldr_core.c ldr_xdata).
     fittab: the SMK FITTAB region (4 KiB, tools/build.py fittab_image) as a type-102 entry, that the
@@ -298,6 +316,11 @@ def ufw(flash, ota, product, xdata=None, fittab=None, fdata=None, s1_split=None)
             raise ValueError("906-preset bank requires the exact split slot map and no legacy FDATA")
         h, t = s1_split_images(s1_split)
         files.extend(((104, "s1-head.bin", h), (105, "s1-tail.bin", t)))
+    if break_images is not None:
+        if s1_split is None:
+            raise ValueError("bundled BREAK images require the 906-preset layout")
+        first, second = bundled_breaks(break_images)
+        files.extend(((106, "break1.bin", first), (107, "break2.bin", second)))
     off, ents, data = 0x400, [], bytearray()
     for i, (typ, name, d) in enumerate(files):
         off = (off + 0xFF) & ~0xFF

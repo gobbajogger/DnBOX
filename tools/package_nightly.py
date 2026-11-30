@@ -109,7 +109,7 @@ def _package(raw, model, expected_version=None, ledger=None):
     if struct.unpack_from("<I", hdr, 4)[0] != len(logical):
         raise add_ctl.PkgError("package declared length does not match its bytes")
     count = struct.unpack_from("<H", hdr, 8)[0]
-    if not 2 <= count <= 6:
+    if not 2 <= count <= 8:
         raise add_ctl.PkgError("NIGHTLY package must contain flash.bin, ota.bin, and only reviewed optional regions")
     previous_end = 0x40 + count * 0x50
     flash = None
@@ -117,7 +117,8 @@ def _package(raw, model, expected_version=None, ledger=None):
     specs = {0: (b"flash.bin", None), 100: (b"ota.bin", None),
              101: (b"xdata.bin", 0x2000), 102: (b"fittab.bin", 0x1000),
              103: (b"fdata.bin", pm.FDATA_SIZE),
-             104: (b"s1-head.bin", pm.S1_SPLIT_SIZES[0]), 105: (b"s1-tail.bin", pm.S1_SPLIT_SIZES[1])}
+             104: (b"s1-head.bin", pm.S1_SPLIT_SIZES[0]), 105: (b"s1-tail.bin", pm.S1_SPLIT_SIZES[1]),
+             106: (b"break1.bin", 60237), 107: (b"break2.bin", 50061)}
     previous_type = -1
     for i in range(count):
         entry = add_ctl._dec(logical[0x40 + i * 0x50:0x40 + (i + 1) * 0x50])
@@ -187,6 +188,13 @@ def _package(raw, model, expected_version=None, ledger=None):
         raise add_ctl.PkgError(str(exc)) from exc
     if (split is not None) != (selected_map == pm.S1_SPLIT_MAP):
         raise add_ctl.PkgError("NIGHTLY split bank and sample map must agree")
+    if 106 in extras or 107 in extras:
+        if split is None or not all(k in extras for k in (106, 107)):
+            raise add_ctl.PkgError("five BREAKs require both sample images and the 906-preset layout")
+        try:
+            pm.bundled_breaks((extras[106], extras[107]))
+        except ValueError as exc:
+            raise add_ctl.PkgError(str(exc)) from exc
     app_version = _app_version(st)
     if version is not None and version != app_version:
         raise add_ctl.PkgError("package identity does not match app firmware version")

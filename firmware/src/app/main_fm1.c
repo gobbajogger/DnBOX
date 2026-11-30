@@ -2538,7 +2538,7 @@ static void fm1_main(void)
         }
     }
 #if X0X_FITTAB_RODATA
-    if (!flash_ok || !fittab_rodata_valid(fm1_xip_ptr(FL_FITTAB_LO), FL_FITTAB_HI - FL_FITTAB_LO,
+    if (!flash_ok || !fittab_rodata_valid(fm1_xip_ptr(FITTAB_READ_OFF), FL_FITTAB_HI - FL_FITTAB_LO,
                                          FITTAB_RODATA_LEN, FITTAB_RODATA_CRC32))
         safe_mode = SAFE_MISSING_FACTORY_DATA;
 #endif

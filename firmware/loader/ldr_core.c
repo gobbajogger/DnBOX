@@ -231,7 +231,12 @@ static int ldr_906(const uint8_t *hdr, uint8_t *sec, uint8_t *cur, unsigned writ
         const uint32_t sample[] = {0xC2000u, 0xD6000u, 0xB0000u, 0xB1000u};
         for (unsigned i = 0; i < 4u; i++) {
             const uint32_t cap = i & 1u ? DNBOX_S1_906_BREAK2_SIZE : DNBOX_S1_906_BREAK1_SIZE;
-            if (ldr_fread(sample[i], sec, 32u) || !ldr_sample_header_fits(sec, cap)) return -20;
+            if (ldr_fread(sample[i], sec, 32u)) return -20;
+            /* Only a recognized sample can be restored from a shadow. Preserve
+             * unrelated shadow bytes, but do not treat unknown live slots as empty. */
+            if (i >= 2u && (sec[0] != 'F' || sec[1] != 'S' ||
+                            sec[2] != 'M' || sec[3] != 'P')) continue;
+            if (!ldr_sample_header_fits(sec, cap)) return -20;
         }
     }
     /* Tail first on write, then the head. The existing updater
