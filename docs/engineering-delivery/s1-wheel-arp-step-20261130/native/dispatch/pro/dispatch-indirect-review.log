@@ -1,0 +1,5 @@
+PASS pro: source a161895db982d2bc58e0f559e95b0bcbba2c8974, tree 6802338aafc41a6d5cb7c8997710047bb949f58c, ELF 0f17d18411f6e4a6146ac3a985ceb8603e342f3c0127e2e4ed154628d5b353d4
+451 direct transfers in11 functions;9 explicit absolute wheel XIP calls;5 relocated register calls;28 targets in5 guarded switch tables;4 unreachable padding bytes.
+Decoder SHA256 f7e449e2c8001d5ed4493a45d1f5f304c8910418e4074acdc8715079ef64e08a
+All selected bodies match first-fit except Pro midi_in's validated GM_DRUM data address.
+Scope: dispatch/wheel transfer placement; no whole-firmware, runtime or hardware certification.

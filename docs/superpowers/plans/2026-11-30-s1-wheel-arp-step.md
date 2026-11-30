@@ -18,8 +18,9 @@ own wheel, playback and keybed input files; root owns shared integration and UI.
 
 Preserve stock flash/RAM and the existing 8192 B pool reserve with at least 512 B
 margin. No PSRAM, voice reduction, device writes, production promotion, history
-rewrites or Actions. Starting source already overflows XIP by 96/88 B; size is
-an implementation dependency rather than a passing baseline.
+rewrites or Actions. The initial `f52b5045` source overflowed XIP by 96/88 B;
+the predecessor's `67688064` fit correction was integrated before this work's
+final source freeze. Native size remained an implementation dependency.
 
 ## Review focus
 
@@ -37,9 +38,9 @@ field; prove factory defaults and project round trips. Expose the route choice
 and destination API to root. Test CC1, physical wheel, knob takeover, held-wheel
 preset switches and part isolation. Commit the bounded change.
 
-- [ ] Observe failing wheel regression.
-- [ ] Implement route and default import.
-- [ ] Verify relevant wheel and persistence cases; commit.
+- [x] Observe failing wheel regression.
+- [x] Implement route and default import.
+- [x] Verify relevant wheel and persistence cases; commit.
 
 ## Task 2 — sequence arp playback (arp_playback worker)
 
@@ -48,9 +49,9 @@ profile's sequence-input bypass. Correct Synth One arp note ownership and
 release routing. Test ordinary patches, arp patterns, short notes, overlapping
 live input, stop/restart and both runtime owners. Commit the bounded change.
 
-- [ ] Observe failing real-engine sequence/arp regression.
-- [ ] Implement the smallest source-aware fix.
-- [ ] Verify affected runtime cases; commit.
+- [x] Observe failing real-engine sequence/arp regression.
+- [x] Implement the smallest source-aware fix.
+- [x] Verify affected runtime cases; commit.
 
 ## Task 3 — held-step keybed entry (source_and_tests worker)
 
@@ -59,9 +60,9 @@ pitch entry through physical input. Set pitch, enable and derive the octave bit 
 the existing step protocol. Preserve note-off ownership and cancel tap toggle
 after editing. Test both parts, both arp engines and navigation boundaries.
 
-- [ ] Observe failing physical-keybed gesture regression.
-- [ ] Implement input ownership and step assignment.
-- [ ] Verify real hooks and prior gesture behavior; commit.
+- [x] Observe failing physical-keybed gesture regression.
+- [x] Implement input ownership and step assignment.
+- [x] Verify real hooks and prior gesture behavior; commit.
 
 ## Task 4 — integration (root)
 
@@ -71,8 +72,22 @@ the reviewed existing layout. Merge the workers without changing their owners'
 worktrees. Run scoped combined host checks, independent review, and Elite/Pro
 native memory checks. Fix justified size excess without cutting features.
 
-- [ ] Add route UI regression and implementation.
-- [ ] Integrate worker commits and verify combined behavior.
-- [ ] Obtain independent source/visual review.
-- [ ] Build both models and record exact source, logs and memory.
-- [ ] Checkpoint source and evidence through the authorized Git route.
+- [x] Add route UI regression and implementation.
+- [x] Integrate worker commits and verify combined behavior.
+- [x] Obtain independent source/visual review.
+- [x] Build both models and record exact source, logs and memory.
+- [x] Checkpoint source and evidence through the authorized Git route.
+
+## Frozen implementation and evidence
+
+Public implementation: `a161895db982d2bc58e0f559e95b0bcbba2c8974`, full tree
+`6802338aafc41a6d5cb7c8997710047bb949f58c`. The integrated host checkpoint
+`218e4317` has the identical full tree. All 18 selected suites pass. Elite and
+Pro builds pass the original budgets; both final ELF transfer audits pass.
+Both exact-source strict/no-skip 24-second emulator runs pass after a preserved
+incomplete concurrent attempt and an unchanged-runner serial retry.
+
+The accepted wheel path is **MODULATION → MOD WHEEL → TARGET**. Synth One uses
+the existing OCT+ bit for the upper keybed octave. Detailed behavior, exact
+receipts, visual review and reproduction commands are retained in
+`docs/engineering-delivery/s1-wheel-arp-step-20261130/README.md`.

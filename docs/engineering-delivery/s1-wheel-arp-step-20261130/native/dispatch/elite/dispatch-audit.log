@@ -1,0 +1,13 @@
+Native dispatch audit PASS (direct transfers + source XIP wrappers)
+  ELF SHA256 f93062ac411c1e566cf71a522506aea69ddd0d76df1235746c339b0236966e47
+  midi_in: 768 instructions, 12 table bytes, 171 direct, 0 immediate register, 2 unresolved register, 2 table transfers
+  drain: 653 instructions, 0 table bytes, 146 direct, 0 immediate register, 3 unresolved register, 0 table transfers
+  mod_apply: 45 instructions, 0 table bytes, 7 direct, 0 immediate register, 0 unresolved register, 0 table transfers
+  live_rec_legato: 31 instructions, 0 table bytes, 5 direct, 0 immediate register, 0 unresolved register, 0 table transfers
+  live_rec_accept: 11 instructions, 0 table bytes, 0 direct, 0 immediate register, 0 unresolved register, 0 table transfers
+  brk_preview_interrupt: 30 instructions, 0 table bytes, 12 direct, 0 immediate register, 0 unresolved register, 0 table transfers
+  original_sound_bend_id: 8 instructions, 0 table bytes, 2 direct, 0 immediate register, 0 unresolved register, 0 table transfers
+  original_sound_bend_id.892: 8 instructions, 0 table bytes, 2 direct, 0 immediate register, 0 unresolved register, 0 table transfers
+  apply_param: 211 instructions, 20 table bytes, 58 direct, 3 immediate register, 0 unresolved register, 3 table transfers
+  s1_patch_boundary: 108 instructions, 0 table bytes, 26 direct, 5 immediate register, 0 unresolved register, 0 table transfers
+  apply_base: 80 instructions, 0 table bytes, 22 direct, 1 immediate register, 0 unresolved register, 0 table transfers

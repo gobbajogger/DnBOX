@@ -1,0 +1,33 @@
+{
+  "final_available_kib": 2786336,
+  "first_sigkill_cause": "Undetermined. Kernel OOM logs and cgroup counters were unavailable; memory pressure is plausible, not established.",
+  "host_memory_unit": "KiB as reported by /proc/meminfo and ps",
+  "maximum_available_kib": 2786336,
+  "maximum_emulator_rss_kib": 132880,
+  "maximum_simultaneous_emulators": 1,
+  "minimum_available_kib": 1765248,
+  "nominal_interval_seconds": 5,
+  "observed_seconds": 325.843,
+  "observer": {
+    "bytes": 2494,
+    "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/observe_replay.py",
+    "sha256": "49857d7380b892756177c5983082de8b92584d934e77311bc628f830239bf277"
+  },
+  "parent_cleanup_receipt_scope": "Reported by root and arp worker; this observer did not delete their files.",
+  "parent_reported_tmpfs_reclamation_bytes": 981799069,
+  "post_sigkill_snapshot": {
+    "bytes": 779,
+    "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/resource-after-sigkill.json",
+    "sha256": "837a48ed700df0ab5443c3dee5d1e30c00c78c83907a1c0841a04099a184ebac"
+  },
+  "resource_log": {
+    "bytes": 37581,
+    "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/host-resources-a161895d-serial1.jsonl",
+    "sha256": "7122cd4d2523fe9e12cfa10dbedf9b12fef4f327ac9727cfc2c707cad24076d6"
+  },
+  "runner_exit": 0,
+  "samples": 66,
+  "sampling_scope": "Host memory summary plus processes visible in the observer PID namespace.",
+  "schema": 1,
+  "status": "COMPLETE"
+}

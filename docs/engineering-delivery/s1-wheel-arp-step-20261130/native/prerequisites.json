@@ -1,0 +1,192 @@
+{
+  "awaiting": "Root final frozen commit and expected tree",
+  "emulator_started": false,
+  "external_inputs": {
+    "emulator": {
+      "bytes": 5185592,
+      "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/fixtures/emulator",
+      "resolved_path": "/workspace/scratch/c97819977719/emu-baseline/public-build/release/fm1-live",
+      "sha256": "ed2f411031677c8b0b1d576b5ab23091e607e5b605edfb26fca3f73af612d0e9"
+    },
+    "packages": {
+      "elite": {
+        "bytes": 857761,
+        "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/fixtures/package-archive/e1234af807acd0c8720197359b4c469db00bc07cf1afb1b7210f83c45f93e840/DnBOX-0.0.31-SMK37-Elite.fwsc",
+        "resolved_path": "/workspace/scratch/617ee0d9cd97/nightly/artifacts/nightly-dev/e1234af807acd0c8720197359b4c469db00bc07cf1afb1b7210f83c45f93e840/DnBOX-0.0.31-SMK37-Elite.fwsc",
+        "sha256": "e1234af807acd0c8720197359b4c469db00bc07cf1afb1b7210f83c45f93e840"
+      },
+      "pro": {
+        "bytes": 857761,
+        "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/fixtures/package-archive/c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f/DnBOX-0.0.31-SMK37-Pro.fwsc",
+        "resolved_path": "/workspace/scratch/617ee0d9cd97/nightly/artifacts/nightly-dev/c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f/DnBOX-0.0.31-SMK37-Pro.fwsc",
+        "sha256": "c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f"
+      }
+    },
+    "seeds": {
+      "elite": {
+        "bytes": 1048576,
+        "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/fixtures/emulator-fixtures/stage/seed.bin",
+        "resolved_path": "/workspace/scratch/c97819977719/emu-baseline/stage/seed.bin",
+        "sha256": "cc558aaa37c3610a78cecdff0473c31e5b0fec2a9edb764a90ecefe8f2716afb"
+      },
+      "pro": {
+        "bytes": 1048576,
+        "path": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/fixtures/emulator-fixtures/stage-pro/seed.bin",
+        "resolved_path": "/workspace/scratch/c97819977719/emu-baseline/stage-pro/seed.bin",
+        "sha256": "2414682cc3dfcf7f466d928744da8cc5c104d13cac60742054ac220bf303dd48"
+      }
+    }
+  },
+  "native_build_started": false,
+  "native_inputs": {
+    "compiler_version": "clang version 4.0.1 () ()",
+    "payloads": {
+      "nightly-direct-flags.txt": {
+        "bytes": 3195,
+        "path": "/workspace/scratch/5783b5fcc0f0/build-inputs/nightly-direct-flags.txt",
+        "resolved_path": "/workspace/scratch/5783b5fcc0f0/build-inputs/nightly-direct-flags.txt",
+        "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+      },
+      "nightly-payloads/elite-published-ota.bin": {
+        "bytes": 8724,
+        "path": "/workspace/scratch/5783b5fcc0f0/build-inputs/nightly-payloads/elite-published-ota.bin",
+        "resolved_path": "/workspace/scratch/5783b5fcc0f0/build-inputs/nightly-payloads/elite-published-ota.bin",
+        "sha256": "800c5ea56487f85c047466ed4e3970b2d070c4f73551582c926e3de82622d4fa"
+      },
+      "nightly-payloads/pro-published-ota.bin": {
+        "bytes": 8718,
+        "path": "/workspace/scratch/5783b5fcc0f0/build-inputs/nightly-payloads/pro-published-ota.bin",
+        "resolved_path": "/workspace/scratch/5783b5fcc0f0/build-inputs/nightly-payloads/pro-published-ota.bin",
+        "sha256": "67ffe2a63fc555e0462f0e0ab783f510cecb7a64fa870a4d3a1a007644a6b9b4"
+      },
+      "nightly-payloads/published-controller.bin": {
+        "bytes": 61552,
+        "path": "/workspace/scratch/5783b5fcc0f0/build-inputs/nightly-payloads/published-controller.bin",
+        "resolved_path": "/workspace/scratch/5783b5fcc0f0/build-inputs/nightly-payloads/published-controller.bin",
+        "sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984"
+      },
+      "nightly-payloads/s1-906.pack": {
+        "bytes": 85380,
+        "path": "/workspace/scratch/5783b5fcc0f0/build-inputs/nightly-payloads/s1-906.pack",
+        "resolved_path": "/workspace/scratch/5783b5fcc0f0/build-inputs/nightly-payloads/s1-906.pack",
+        "sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
+      },
+      "nightly-payloads/slot1.img": {
+        "bytes": 60237,
+        "path": "/workspace/scratch/5783b5fcc0f0/build-inputs/nightly-payloads/slot1.img",
+        "resolved_path": "/workspace/scratch/5783b5fcc0f0/build-inputs/nightly-payloads/slot1.img",
+        "sha256": "77ae0a208740797b35f5a92164980e8a48b1529e5c003ff9e706481719500cf8"
+      },
+      "nightly-payloads/slot2.img": {
+        "bytes": 50061,
+        "path": "/workspace/scratch/5783b5fcc0f0/build-inputs/nightly-payloads/slot2.img",
+        "resolved_path": "/workspace/scratch/5783b5fcc0f0/build-inputs/nightly-payloads/slot2.img",
+        "sha256": "5c87d668124fff63d092acb0493c94515a9010463c148c0fc9bf522bea0ee947"
+      }
+    },
+    "sdk": {
+      "cpu/wl82/tools/cfg/eq_cfg_hw.bin": {
+        "bytes": 1278,
+        "path": "/workspace/scratch/5783b5fcc0f0/build-inputs/fw-AC79_AIoT_SDK-AC79NN_SDK_V1.2.14_2026-10-13/cpu/wl82/tools/cfg/eq_cfg_hw.bin",
+        "resolved_path": "/workspace/scratch/5783b5fcc0f0/build-inputs/fw-AC79_AIoT_SDK-AC79NN_SDK_V1.2.14_2026-10-13/cpu/wl82/tools/cfg/eq_cfg_hw.bin",
+        "sha256": "179ac9f4501d2cf8c3bdbc06fcda1e46228b7ace7e339342c767bb6568de57d8"
+      },
+      "cpu/wl82/tools/cfg_tool.bin": {
+        "bytes": 383,
+        "path": "/workspace/scratch/5783b5fcc0f0/build-inputs/fw-AC79_AIoT_SDK-AC79NN_SDK_V1.2.14_2026-10-13/cpu/wl82/tools/cfg_tool.bin",
+        "resolved_path": "/workspace/scratch/5783b5fcc0f0/build-inputs/fw-AC79_AIoT_SDK-AC79NN_SDK_V1.2.14_2026-10-13/cpu/wl82/tools/cfg_tool.bin",
+        "sha256": "276579954f076886a6a7694f65dc71c034a63a2c204b76749065c0ac7b010d1b"
+      },
+      "cpu/wl82/tools/uboot.boot": {
+        "bytes": 14444,
+        "path": "/workspace/scratch/5783b5fcc0f0/build-inputs/fw-AC79_AIoT_SDK-AC79NN_SDK_V1.2.14_2026-10-13/cpu/wl82/tools/uboot.boot",
+        "resolved_path": "/workspace/scratch/5783b5fcc0f0/build-inputs/fw-AC79_AIoT_SDK-AC79NN_SDK_V1.2.14_2026-10-13/cpu/wl82/tools/uboot.boot",
+        "sha256": "64ccc63e4df3238046fadb200f1b134311d8fe6ec6e3ccb8c8b81379231b867e"
+      }
+    },
+    "tools": {
+      "LLVMgold.so": {
+        "bytes": 17659208,
+        "path": "/workspace/scratch/5783b5fcc0f0/build-inputs/jieli-linux-toolchains-20260730.1/pi32v2/bin/LLVMgold.so",
+        "resolved_path": "/workspace/scratch/5783b5fcc0f0/build-inputs/jieli-linux-toolchains-20260730.1/common/bin/LLVMgold.so",
+        "sha256": "2ca8dafde18070d6a42fc47fc2ec4723946cf3d2404ca25981de5070beb1aa12"
+      },
+      "clang": {
+        "bytes": 46784720,
+        "path": "/workspace/scratch/5783b5fcc0f0/build-inputs/jieli-linux-toolchains-20260730.1/pi32v2/bin/clang",
+        "resolved_path": "/workspace/scratch/5783b5fcc0f0/build-inputs/jieli-linux-toolchains-20260730.1/common/bin/clang",
+        "sha256": "c45189ee624de0430deb0db02e6dce171fb5538e7fe323e3964dc8ac6236240f"
+      },
+      "ld": {
+        "bytes": 5728352,
+        "path": "/workspace/scratch/5783b5fcc0f0/build-inputs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld",
+        "resolved_path": "/workspace/scratch/5783b5fcc0f0/build-inputs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld",
+        "sha256": "fd61aff15616bb6f6b58fd2e9ede7af741c7bf05facb3e0cb3d3c9817c268fd9"
+      },
+      "nm": {
+        "bytes": 729232,
+        "path": "/workspace/scratch/5783b5fcc0f0/build-inputs/jieli-linux-toolchains-20260730.1/pi32v2/bin/nm",
+        "resolved_path": "/workspace/scratch/5783b5fcc0f0/build-inputs/jieli-linux-toolchains-20260730.1/pi32v2/bin/nm",
+        "sha256": "32bee027a324bd4d561079c943d94c53fece2bfb7f1e12b5d7ce7cc7737c6ce4"
+      },
+      "objcopy": {
+        "bytes": 2141808,
+        "path": "/workspace/scratch/5783b5fcc0f0/build-inputs/jieli-linux-toolchains-20260730.1/pi32v2/bin/objcopy",
+        "resolved_path": "/workspace/scratch/5783b5fcc0f0/build-inputs/jieli-linux-toolchains-20260730.1/common/bin/objcopy",
+        "sha256": "295151226e28891115c97262e6460a06fe67fc0753858e0df3234eb000ea6e66"
+      },
+      "objdump": {
+        "bytes": 3523120,
+        "path": "/workspace/scratch/5783b5fcc0f0/build-inputs/jieli-linux-toolchains-20260730.1/pi32v2/bin/objdump",
+        "resolved_path": "/workspace/scratch/5783b5fcc0f0/build-inputs/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "sha256": "f7e449e2c8001d5ed4493a45d1f5f304c8910418e4074acdc8715079ef64e08a"
+      }
+    }
+  },
+  "native_tool_hashes_match_prior_receipt": "/workspace/scratch/cb8a2877b4fa/firmware/docs/engineering-delivery/performance-pads-roll-20261130/native/final/native-build.json",
+  "prior_receipt": "/workspace/scratch/cb8a2877b4fa/firmware/docs/engineering-delivery/performance-pads-roll-20261130/native/retained-evidence.json",
+  "prior_validated_commit": "67688064b1dbc02b4ee5652b57cac03038019ede",
+  "schema": 1,
+  "scripts": {
+    "candidate_artifacts.py": {
+      "bytes": 4276,
+      "destination": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/candidate_artifacts.py",
+      "sha256": "bb48ec84556350f166c50aed0569171a5e922cd5601e204be8eb93a9fc42c0f5",
+      "source": "/workspace/scratch/cb8a2877b4fa/firmware/docs/engineering-delivery/performance-pads-roll-20261130/native/reproduction/candidate_artifacts.py",
+      "unchanged_copy": true
+    },
+    "compose_candidate.py": {
+      "bytes": 12630,
+      "destination": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/compose_candidate.py",
+      "sha256": "71789dfff16c8b890deac0968c531259101d10114d97572f080180d9a5f09d8d",
+      "source": "/workspace/scratch/cb8a2877b4fa/firmware/docs/engineering-delivery/performance-pads-roll-20261130/native/reproduction/compose_candidate.py",
+      "unchanged_copy": true
+    },
+    "native_trace.py": {
+      "bytes": 2265,
+      "destination": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/native_trace.py",
+      "sha256": "921f58e1dbdb350e13ae713f9cc8b68ad2b2587ee2f54864fa69bf63bd43471e",
+      "source": "/workspace/scratch/cb8a2877b4fa/firmware/docs/engineering-delivery/performance-pads-roll-20261130/native/reproduction/native_trace.py",
+      "unchanged_copy": true
+    },
+    "run_emulator.py": {
+      "bytes": 13160,
+      "destination": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/run_emulator.py",
+      "sha256": "566d1c67d81dc3678f0d7cbeeae19e131da7320ff4640f93cad6bf099722c00e",
+      "source": "/workspace/scratch/cb8a2877b4fa/firmware/docs/engineering-delivery/performance-pads-roll-20261130/native/reproduction/run_emulator.py",
+      "unchanged_copy": true
+    },
+    "run_native.py": {
+      "bytes": 18214,
+      "destination": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/run_native.py",
+      "sha256": "9a96376922335138618bc9dfc39c67f5e9a8d48cbe4ef178b13963393bf48be4",
+      "source": "/workspace/scratch/cb8a2877b4fa/firmware/docs/engineering-delivery/performance-pads-roll-20261130/native/reproduction/run_native.py",
+      "unchanged_copy": true
+    }
+  },
+  "shared_inputs_written": false,
+  "source_owner_modified": false,
+  "status": "PREPARED",
+  "syntax_checks": "Python AST parse of all five unchanged scripts",
+  "version": "0.0.31"
+}

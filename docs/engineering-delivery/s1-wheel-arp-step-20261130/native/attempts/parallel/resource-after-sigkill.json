@@ -1,0 +1,25 @@
+{
+  "/proc/self/cgroup": [
+    "0::/"
+  ],
+  "/proc/self/mountinfo": [],
+  "/proc/meminfo": [
+    "MemTotal:       10206472 kB",
+    "MemFree:         1393724 kB",
+    "MemAvailable:    1650036 kB",
+    "Buffers:            5280 kB",
+    "Cached:          6863196 kB",
+    "SwapTotal:             0 kB",
+    "SwapFree:              0 kB",
+    "Shmem:           6752432 kB"
+  ],
+  "cgroup_entries": [],
+  "filesystem": "Filesystem      Size  Used Avail Use% Mounted on\ntmpfs           4.9G  3.1G  1.8G  64% /home/agent\ntmpfs           4.9G  3.4G  1.6G  70% /tmp\n",
+  "process_memory": [
+    "    PID COMMAND           RSS",
+    "      5 python3          9472",
+    "      1 codex            5972",
+    "      7 ps               2448",
+    "      2 bash             1960"
+  ]
+}

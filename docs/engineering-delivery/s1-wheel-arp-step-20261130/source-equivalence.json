@@ -1,0 +1,19 @@
+{
+  "implementation_commit": "a161895db982d2bc58e0f559e95b0bcbba2c8974",
+  "implementation_tree": "6802338aafc41a6d5cb7c8997710047bb949f58c",
+  "integrated_host_commit": "218e43176fef8a54faa603024883f142847da37b",
+  "integrated_host_tree": "6802338aafc41a6d5cb7c8997710047bb949f58c",
+  "reporting_only_commit": "dd47f6e924592618b2f329be9a04eabb5ded5217",
+  "qualified_reporting_commit": "e6afd990e7a86ed4bffa71d3c533457d7cc364af",
+  "reporting_script_blob": "e19cf8a52bf069c7c595388758a87c8dfe3eb817",
+  "unchanged_native_subtrees": {
+    "firmware": "8e09fde7ecae6748c0ae89d00c02146398477d20",
+    "experiments": "b9ba727354a681c6318d360dd51b101a84935781",
+    "assets": "cc17d62467eb69f8fee3caf177e0f61889a0c76b",
+    "ble": "0d4304546a60f22a06271b22b4881f6304ad439c",
+    "tools": "8eed99104ca6771e33f31f7472f11c784fd6755e",
+    "host": "a91ae1fb1418cb7a5a345450c892bbf1cb168b42",
+    "scripts": "e7cd0a3a328d72bcb84d8f31e94c26df3c552684"
+  },
+  "evidence_update_scope": "Documentation, retained evidence, and the separately tested tape-reporting shell script only."
+}

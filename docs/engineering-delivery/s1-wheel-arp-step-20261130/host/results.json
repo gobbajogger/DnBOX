@@ -1,0 +1,106 @@
+{
+  "source": {
+    "commit": "218e43176fef8a54faa603024883f142847da37b",
+    "tree": "6802338aafc41a6d5cb7c8997710047bb949f58c",
+    "tracked_status": ""
+  },
+  "exit_code": 0,
+  "requested": 18,
+  "passed": 18,
+  "failed": 0,
+  "not_run": 0,
+  "missing": [],
+  "extra": [],
+  "results": {
+    "synthone-sequence-arp": {
+      "result": "ok",
+      "seconds": 23,
+      "runner_output": "  ok   synthone-sequence-arp"
+    },
+    "synthone-mod-factory": {
+      "result": "ok",
+      "seconds": 11,
+      "runner_output": "  ok   synthone-mod-factory"
+    },
+    "synthone-mod-law": {
+      "result": "ok",
+      "seconds": 1,
+      "runner_output": "  ok   synthone-mod-law"
+    },
+    "synthone-mod-wheel": {
+      "result": "ok",
+      "seconds": 18,
+      "runner_output": "  ok   synthone-mod-wheel"
+    },
+    "ui-arp-keybed": {
+      "result": "ok",
+      "seconds": 18,
+      "runner_output": "  ok   ui-arp-keybed"
+    },
+    "ui-arp-seq": {
+      "result": "ok",
+      "seconds": 153,
+      "runner_output": "  ok   ui-arp-seq"
+    },
+    "ui-arp-engine-compact": {
+      "result": "ok",
+      "seconds": 22,
+      "runner_output": "  ok   ui-arp-engine-compact"
+    },
+    "ui-synthone-direct": {
+      "result": "ok",
+      "seconds": 29,
+      "runner_output": "  ok   ui-synthone-direct"
+    },
+    "ui-synthone-tape": {
+      "result": "ok",
+      "seconds": 22,
+      "runner_output": "  ok   ui-synthone-tape"
+    },
+    "ui-performance-controls": {
+      "result": "ok",
+      "seconds": 22,
+      "runner_output": "  ok   ui-performance-controls"
+    },
+    "ui-seq-piano-roll": {
+      "result": "ok",
+      "seconds": 127,
+      "runner_output": "  ok   ui-seq-piano-roll"
+    },
+    "perf-wheel-motion": {
+      "result": "ok",
+      "seconds": 18,
+      "runner_output": "  ok   perf-wheel-motion"
+    },
+    "rec-37-physical-keys": {
+      "result": "ok",
+      "seconds": 18,
+      "runner_output": "  ok   rec-37-physical-keys"
+    },
+    "freeplay-live-keys": {
+      "result": "ok",
+      "seconds": 19,
+      "runner_output": "  ok   freeplay-live-keys"
+    },
+    "chicago-modulation-controls": {
+      "result": "ok",
+      "seconds": 0,
+      "runner_output": "  ok   chicago-modulation-controls"
+    },
+    "chicago-drive-controls": {
+      "result": "ok",
+      "seconds": 0,
+      "runner_output": "  ok   chicago-drive-controls"
+    },
+    "ui-pattern-field-dispatch": {
+      "result": "ok",
+      "seconds": 20,
+      "runner_output": "  ok   ui-pattern-field-dispatch"
+    },
+    "chicago-modulation-hoist": {
+      "result": "ok",
+      "seconds": 4,
+      "runner_output": "  ok   chicago-modulation-hoist"
+    }
+  }
+}

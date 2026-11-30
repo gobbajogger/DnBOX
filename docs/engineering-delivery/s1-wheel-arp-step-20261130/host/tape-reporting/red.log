@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/agent/dnbox-s1-wheel-arp-20261130/evidence/tape-reporting/reproduce_stale_report.py", line 6, in <module>
+    assert report['frames']==frames, f"reported {report['frames']} frames, runtime produced {frames}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: reported 1488 frames, runtime produced 1536

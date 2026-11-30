@@ -1,0 +1,2 @@
+Reviewer: /root/source_and_tests
+Approved the reporting-only diff. The runtime regex exactly matches the C summary, and frame fields 0/1/2 are owner/theme/bank, so unique coordinate counts are correct. Existing checks remain intact: all three streams still require 1536 frames; warm equals forced; stale negative control must differ; warm raster rows remain below forced; C still asserts 32 banks, 128 panels, 1536 frames, and its edit/check behavior. New assertions also require summary/frame agreement and zero tape rejects. No edits or tests performed by reviewer.
