@@ -1,0 +1,38 @@
+[
+  {
+    "test": "smc_reachability",
+    "exit": 0,
+    "seconds": 17.64,
+    "log": "/workspace/scratch/97e11fc05be8/review/smc-checks/smc_reachability.log"
+  },
+  {
+    "test": "smc_drum_mutes",
+    "exit": 0,
+    "seconds": 17.83,
+    "log": "/workspace/scratch/97e11fc05be8/review/smc-checks/smc_drum_mutes.log"
+  },
+  {
+    "test": "smc_multi_peer",
+    "exit": 0,
+    "seconds": 18.18,
+    "log": "/workspace/scratch/97e11fc05be8/review/smc-checks/smc_multi_peer.log"
+  },
+  {
+    "test": "smc_pause_loss",
+    "exit": 0,
+    "seconds": 18.17,
+    "log": "/workspace/scratch/97e11fc05be8/review/smc-checks/smc_pause_loss.log"
+  },
+  {
+    "test": "smc_port_regression",
+    "exit": 1,
+    "seconds": 18.18,
+    "log": "/workspace/scratch/97e11fc05be8/review/smc-checks/smc_port_regression.log"
+  },
+  {
+    "test": "project_runtime",
+    "exit": 134,
+    "seconds": 17.63,
+    "log": "/workspace/scratch/97e11fc05be8/review/smc-checks/project_runtime.log"
+  }
+]

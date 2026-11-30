@@ -1,0 +1,78 @@
+{
+  "scope": "Final package bytes and native ELF/source binding; final test result still pending",
+  "source_commit": "8c92eaa1ea45924d7f121b9de7d7db2be8247b0f",
+  "source_tree": "45e6321b7e99c43173737cabb97be6b2b861be08",
+  "models": {
+    "elite": {
+      "sha256": "78618c1b42f97f42502b95a1a02399cc8ef96dc57c1ff12343e64b01cc59dc1b",
+      "size": 857761,
+      "crc32": "03f89b1f",
+      "product": "SMK-37 Elite_900",
+      "app_bytes": 552120,
+      "xip_free_bytes": 552,
+      "tail_bytes": 1266,
+      "tail_free_bytes": 46,
+      "elf": {
+        "tail_section_matches": true,
+        "load_segments_match": true,
+        "ordinary_ram_free_bytes": 748,
+        "pool_margin_bytes": 688
+      },
+      "controller": {
+        "size": 61552,
+        "sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+        "crc32": "9f78fdb8",
+        "block_crc32": "297cc0a4",
+        "header_crc32": "564a8f55"
+      },
+      "font": {
+        "length": 8062,
+        "identity": "94000519",
+        "spare_bytes": 114
+      },
+      "fittab": {
+        "payload_bytes": 4785,
+        "sha256": "ec0b197148b9366475bc4ba80647112b937422197ee6bcc11e4b74bc862c77e6",
+        "spare_bytes": 47
+      },
+      "all_nonapp_regions_preserved": true,
+      "source_elf_app_tail_match": true
+    },
+    "pro": {
+      "sha256": "1b70304dc4e1abc8dc99a91dc0c5dfb9c10ba7a4e0050cc9b1631109ec8c57d3",
+      "size": 857761,
+      "crc32": "2126956b",
+      "product": "SMK-37 Pro_900",
+      "app_bytes": 552112,
+      "xip_free_bytes": 560,
+      "tail_bytes": 1266,
+      "tail_free_bytes": 46,
+      "elf": {
+        "tail_section_matches": true,
+        "load_segments_match": true,
+        "ordinary_ram_free_bytes": 748,
+        "pool_margin_bytes": 688
+      },
+      "controller": {
+        "size": 61552,
+        "sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+        "crc32": "9f78fdb8",
+        "block_crc32": "297cc0a4",
+        "header_crc32": "564a8f55"
+      },
+      "font": {
+        "length": 8062,
+        "identity": "94000519",
+        "spare_bytes": 114
+      },
+      "fittab": {
+        "payload_bytes": 4785,
+        "sha256": "ec0b197148b9366475bc4ba80647112b937422197ee6bcc11e4b74bc862c77e6",
+        "spare_bytes": 47
+      },
+      "all_nonapp_regions_preserved": true,
+      "source_elf_app_tail_match": true
+    }
+  },
+  "result": "PASS"
+}

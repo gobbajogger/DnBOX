@@ -1,0 +1,50 @@
+{
+  "source_commit": "8c92eaa1ea45924d7f121b9de7d7db2be8247b0f",
+  "source_tree": "45e6321b7e99c43173737cabb97be6b2b861be08",
+  "comparison_source_commit": "8de950cef9358805f79a0e0811f947d8e2b99512",
+  "models": {
+    "elite": {
+      "before": {
+        "elf_sha256": "aa931fe257758a7fd21c025686b7ef2a43997559c0418c96fbcf3a5a8d7421d3",
+        "map_sha256": "6073eaa78ceb8747068316cf6e9bd13dd5b9b1a35c8c5e04c48ee2f13cf0f338",
+        "smc_states_address": "0x1c4b34c",
+        "smc_states_bytes": 800,
+        "data_bss_bytes": 99304,
+        "app_bytes": 552520
+      },
+      "after": {
+        "elf_sha256": "b87773200efc57dd2086bc4f6d77839711a6287566b0e773b1b342b82ae49df0",
+        "map_sha256": "20a502ce3cbd52036cc7b4c32c7c9c9236a598e641559b80a4d068e4ec330da8",
+        "smc_states_address": "0x1c4b34c",
+        "smc_states_bytes": 588,
+        "data_bss_bytes": 99092,
+        "app_bytes": 552120
+      },
+      "smc_states_saved_bytes": 212,
+      "normal_ram_saved_bytes": 212,
+      "app_flash_saved_bytes": 400
+    },
+    "pro": {
+      "before": {
+        "elf_sha256": "3da6d849286dfd02e5f70ed61e76d708019f6d40ca3acb6f8eb209ee0531ba1c",
+        "map_sha256": "d720ff2a223e499e1a8ce0278b0f7e471c4be195daa6e87ce12872c535112de4",
+        "smc_states_address": "0x1c4b34c",
+        "smc_states_bytes": 800,
+        "data_bss_bytes": 99304,
+        "app_bytes": 552512
+      },
+      "after": {
+        "elf_sha256": "a6e7da33dc4b8687e4080928ab4e78f186d01d30879225db5e6ff5a4205cd994",
+        "map_sha256": "926036f8b54f5c430c77763fd048ca0476c72f8c27ab6fe1e27f3e58397e710e",
+        "smc_states_address": "0x1c4b34c",
+        "smc_states_bytes": 588,
+        "data_bss_bytes": 99092,
+        "app_bytes": 552112
+      },
+      "smc_states_saved_bytes": 212,
+      "normal_ram_saved_bytes": 212,
+      "app_flash_saved_bytes": 400
+    }
+  },
+  "result": "PASS"
+}

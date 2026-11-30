@@ -1,0 +1,40 @@
+{
+  "command": [
+    "/workspace/scratch/c97819977719/emu-baseline/public-build/release/fm1-live",
+    "--fwsc",
+    "/workspace/scratch/97e11fc05be8/validation-final/emulator/pro-stage/bench.fwsc",
+    "--mhz",
+    "360",
+    "--shot",
+    "24000",
+    "--lcd-only",
+    "--flash",
+    "virtual-nor.bin",
+    "--usb"
+  ],
+  "environment": {
+    "FM1_STRICT": "1",
+    "FM1_NO_SKIP": "1",
+    "FM1_DUMPRAM": "ram.bin",
+    "FM1_DNBOX_PCM": "stereo.s16le",
+    "FM1_DNBOX_ABUF": "0x1c4830c",
+    "FM1_DNBOX_DMA_TRACE": "dma.jsonl",
+    "FM1_BENCH_KEYS": "3550:SEQ PLAY,3600:SEQ PLAY^",
+    "FM1_USB_SEND": "4400:913058;4403:913458;4406:913758;4409:913b58;4412:913e58;4415:914158"
+  },
+  "runner_sha256": "ed2f411031677c8b0b1d576b5ab23091e607e5b605edfb26fca3f73af612d0e9",
+  "elf_sha256": "a6e7da33dc4b8687e4080928ab4e78f186d01d30879225db5e6ff5a4205cd994",
+  "package_sha256": "1b70304dc4e1abc8dc99a91dc0c5dfb9c10ba7a4e0050cc9b1631109ec8c57d3",
+  "source_commit": "8c92eaa1ea45924d7f121b9de7d7db2be8247b0f",
+  "stage": {
+    "baseline_stage": "/workspace/scratch/c97819977719/emu-baseline/stage-pro",
+    "baseline_seed_sha256": "2414682cc3dfcf7f466d928744da8cc5c104d13cac60742054ac220bf303dd48",
+    "final_seed_sha256": "fdb9fa953e9aa3e100db2544b064bdb57c7c65499f36d5aa7ae89d174b15c0a1",
+    "package_sha256": "1b70304dc4e1abc8dc99a91dc0c5dfb9c10ba7a4e0050cc9b1631109ec8c57d3",
+    "protected_flash_sha256": "4358a426f4146c1c34fdf5b7060e3200e384046068a546efb9b0082dfd3e1cdc",
+    "same_project_samples_bank_and_settings_as_playback_fixture": true
+  },
+  "duration_ms": 24000,
+  "model": "pro",
+  "method": "Public canonical emulator d4afcda with archived DMA witness; same loaded playback-screen-lag fixture"
+}

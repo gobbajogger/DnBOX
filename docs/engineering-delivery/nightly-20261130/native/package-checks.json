@@ -1,0 +1,552 @@
+{
+  "checks": [
+    {
+      "name": "original-inputs",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tools/check_original_inputs.py"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.065,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/original-inputs.log",
+      "sha256": "0a79be953a098d83719f7bee852f34c05f6ebc21d2714fd8f65eda8321ef9f06"
+    },
+    {
+      "name": "locked-settings",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tools/check_locked_settings.py"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.115,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/locked-settings.log",
+      "sha256": "82f10fc3f906cea581f2c2717f57bc70e6de5e320a72625ede9b4401e1d38589"
+    },
+    {
+      "name": "flash-map",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tools/gate_flashmap.py",
+        "firmware/hal/fm1_flash_map.h",
+        "firmware/src/storage.c"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.032,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/flash-map.log",
+      "sha256": "9413cf20a481d2cc36d04a344e9c65ce418dcf29a8f40d197ebfd760dc61b2aa"
+    },
+    {
+      "name": "s1-split-packages",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tests/host/s1_split_package_test.py",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Elite.fwsc",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Pro.fwsc"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 7.41,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/s1-split-packages.log",
+      "sha256": "a20df32c307929cd8db59d67db67d8007c9be9feef267d35d2934b9f0d39a48b"
+    },
+    {
+      "name": "actual-embedded-fittab",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tests/host/fittab_in_app_package_test.py",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Elite.fwsc",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Pro.fwsc"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 3.2,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/actual-embedded-fittab.log",
+      "sha256": "6cacf9b41aa5d26ed056e48b2dec48c5e4880dba5310a79b33aa4274d9a76dc9"
+    },
+    {
+      "name": "nightly-package-regressions",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tests/nightly_package_test.py"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 115.459,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/nightly-package-regressions.log",
+      "sha256": "9552935f49cf3e76442b2bd2237da6bf672c2805f2bcd4e38dd136ffcc775a59"
+    },
+    {
+      "name": "fittab-package-regressions",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tests/host/fittab_package_test.py",
+        "-v"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 5.436,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/fittab-package-regressions.log",
+      "sha256": "eea58533f49a221a121399ee25ce76840d9f95da011cad7f0de096834a13ca4a"
+    },
+    {
+      "name": "fresh-font-generation",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tools/gen_font.py",
+        "/workspace/scratch/97e11fc05be8/validation-final/font-gen/felucca_font.h"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.165,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/fresh-font-generation.log",
+      "sha256": "f36144c92150707a793faf21a55c1fc982255b0822ecdc1fc535268b8b424e9f"
+    },
+    {
+      "name": "xdata-package-regressions",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tests/host/xdata_package_test.py",
+        "-v"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 2.722,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/xdata-package-regressions.log",
+      "sha256": "ce6ae84b6cc3fafc3d023e5adfac500339ca061bba304f51e48f736dae9883e7"
+    },
+    {
+      "name": "font-pack-regressions",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tests/font_pack_test.py"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 14.67,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/font-pack-regressions.log",
+      "sha256": "317613145d8b0eb08511cfb1062e4784913bb04e25678c76bf9eccc9ae071d66"
+    },
+    {
+      "name": "font-cap-metrics",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tests/font_cap_metrics_test.py"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 4.131,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/font-cap-metrics.log",
+      "sha256": "64b1a3eca36ec10cf33dc81f4a3108f1ec675e08bf73e40de4e78f0a17d3e5b5"
+    },
+    {
+      "name": "compile-xdata-region",
+      "argv": [
+        "cc",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wno-unused-function",
+        "-Wno-type-limits",
+        "-DBOARD_SMK37=1",
+        "-Ifirmware/hal",
+        "tests/host/xdata_region_test.c",
+        "-o",
+        "/workspace/scratch/97e11fc05be8/validation-final/host/xdata-region"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.165,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/compile-xdata-region.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "xdata-region",
+      "argv": [
+        "/workspace/scratch/97e11fc05be8/validation-final/host/xdata-region"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.008,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/xdata-region.log",
+      "sha256": "51ba654656f97869e21c5ab8eadb86a9e4ce26423cc6709309239658e6aa7a7e"
+    },
+    {
+      "name": "compile-xdata-fallback",
+      "argv": [
+        "cc",
+        "-std=c99",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wno-unused-function",
+        "-I/workspace/scratch/97e11fc05be8/validation-final/font-gen",
+        "tests/host/xdata_font_fallback_test.c",
+        "-o",
+        "/workspace/scratch/97e11fc05be8/validation-final/host/xdata-fallback"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.165,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/compile-xdata-fallback.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "xdata-fallback",
+      "argv": [
+        "/workspace/scratch/97e11fc05be8/validation-final/host/xdata-fallback"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.002,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/xdata-fallback.log",
+      "sha256": "1ee3c0c5a2073ec349a38231a441673ffc383b9d9e809c3173b8fc2f6d68a761"
+    },
+    {
+      "name": "compile-split-loader",
+      "argv": [
+        "cc",
+        "-std=c11",
+        "-O2",
+        "-DBOARD_SMK37=1",
+        "-DDNBOX_INSTALL_S1_906=1",
+        "-DDNBOX_SAFE_MODE_RECOVERY=1",
+        "tests/ldr_test.c",
+        "-o",
+        "/workspace/scratch/97e11fc05be8/validation-final/host/split-loader"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.366,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/compile-split-loader.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "compile-shadow-admission",
+      "argv": [
+        "cc",
+        "-std=c11",
+        "-O2",
+        "-DBOARD_SMK37=1",
+        "-DDNBOX_INSTALL_S1_906=1",
+        "tests/ldr_shadow_admission_test.c",
+        "-o",
+        "/workspace/scratch/97e11fc05be8/validation-final/host/shadow-admission"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.516,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/compile-shadow-admission.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "compile-font-replay",
+      "argv": [
+        "cc",
+        "-std=c11",
+        "-O2",
+        "-DBOARD_SMK37=1",
+        "-DDNBOX_INSTALL_S1_906=1",
+        "-DDNBOX_SAFE_MODE_RECOVERY=1",
+        "-I/workspace/scratch/97e11fc05be8/validation-final/font-gen",
+        "/workspace/scratch/97e11fc05be8/validation-final/font-replay.c",
+        "-o",
+        "/workspace/scratch/97e11fc05be8/validation-final/host/font-replay"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.416,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/compile-font-replay.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "package-inspect-elite",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tools/package_nightly.py",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Elite.fwsc",
+        "--check",
+        "--model",
+        "elite",
+        "--controller-sha256",
+        "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+        "--controller-size",
+        "61552",
+        "--firmware-version",
+        "0.0.31"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 1.971,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/package-inspect-elite.log",
+      "sha256": "72a62b8d6dcf910130e3d1202fbab1bb50ab0564154731bbe9fd004f0bf95b9c"
+    },
+    {
+      "name": "smk-package-elite",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tests/smk_pkg_test.py",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Elite.fwsc",
+        "SMK-37 Elite_900"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.717,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/smk-package-elite.log",
+      "sha256": "8e7ffb6b973257e15e2c05331715507d2ce866dfe9d87f414d506f235856653b"
+    },
+    {
+      "name": "compile-ota-elite",
+      "argv": [
+        "cc",
+        "-std=c11",
+        "-O2",
+        "-DBOARD_SMK37=1",
+        "-DT_MODEL=1",
+        "tests/ota_test.c",
+        "-o",
+        "/workspace/scratch/97e11fc05be8/validation-final/host/ota-elite"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.265,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/compile-ota-elite.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ota-stage1-elite",
+      "argv": [
+        "/workspace/scratch/97e11fc05be8/validation-final/host/ota-elite",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Elite.fwsc"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.009,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/ota-stage1-elite.log",
+      "sha256": "86ed237ec89f2f8702dedbf63d90f7e6f147b991a1f7ee2e66696e2d6d150749"
+    },
+    {
+      "name": "split-loader-elite",
+      "argv": [
+        "/workspace/scratch/97e11fc05be8/validation-final/host/split-loader",
+        "/workspace/scratch/97e11fc05be8/validation-final/inputs/old-0.0.26-elite.fwsc",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Elite.fwsc",
+        "/workspace/scratch/97e11fc05be8/validation-final/inputs/slot1.img",
+        "/workspace/scratch/97e11fc05be8/validation-final/inputs/slot2.img"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.265,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/split-loader-elite.log",
+      "sha256": "f9d58b9831a9624b8ad6eef4bb01df0e417c0a1ffa0027c12fadaf0531c6ead3"
+    },
+    {
+      "name": "shadow-admission-elite",
+      "argv": [
+        "/workspace/scratch/97e11fc05be8/validation-final/host/shadow-admission",
+        "/workspace/scratch/97e11fc05be8/validation-final/inputs/published-elite.fwsc",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Elite.fwsc"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.115,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/shadow-admission-elite.log",
+      "sha256": "f1e67085825b93480e66f3e019866dd1f600a33bed85d128016c4a3578befb32"
+    },
+    {
+      "name": "font-replay-elite",
+      "argv": [
+        "/workspace/scratch/97e11fc05be8/validation-final/host/font-replay",
+        "/workspace/scratch/97e11fc05be8/validation-final/inputs/old-0.0.28.1-elite.fwsc",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Elite.fwsc"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.064,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/font-replay-elite.log",
+      "sha256": "ec7de3402a1a24cde0a2e562f715b9691dc4b418f063e228268bde28101eec2c"
+    },
+    {
+      "name": "idle-native-audit-elite",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tests/host/s1c_idle_native_audit.py",
+        "/workspace/scratch/97e11fc05be8/validation-final/source/build/nightly-direct-elite/smk37-elite/x0x.elf",
+        "--toolchain",
+        "/workspace/scratch/5783b5fcc0f0/build-inputs/jieli-linux-toolchains-20260730.1",
+        "--json",
+        "/workspace/scratch/97e11fc05be8/validation-final/idle-native-elite.json"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.365,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/idle-native-audit-elite.log",
+      "sha256": "54dc5c10e7fbd38e6f56c5101e4f748ef114e7f352f2aa65e536fb1c66a5452a"
+    },
+    {
+      "name": "package-inspect-pro",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tools/package_nightly.py",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Pro.fwsc",
+        "--check",
+        "--model",
+        "pro",
+        "--controller-sha256",
+        "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+        "--controller-size",
+        "61552",
+        "--firmware-version",
+        "0.0.31"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 1.62,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/package-inspect-pro.log",
+      "sha256": "39e4fda77eba6101afa37b7eb5d593cf0911b958d1118acb0d00595b052ff1bc"
+    },
+    {
+      "name": "smk-package-pro",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tests/smk_pkg_test.py",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Pro.fwsc",
+        "SMK-37 Pro_900"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.666,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/smk-package-pro.log",
+      "sha256": "a704dd6928ea926bd6a7681aa11831a2acc4959c8a5345a4a02809f98dc96418"
+    },
+    {
+      "name": "compile-ota-pro",
+      "argv": [
+        "cc",
+        "-std=c11",
+        "-O2",
+        "-DBOARD_SMK37=1",
+        "-DT_MODEL=0",
+        "tests/ota_test.c",
+        "-o",
+        "/workspace/scratch/97e11fc05be8/validation-final/host/ota-pro"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.315,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/compile-ota-pro.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ota-stage1-pro",
+      "argv": [
+        "/workspace/scratch/97e11fc05be8/validation-final/host/ota-pro",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Pro.fwsc"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.004,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/ota-stage1-pro.log",
+      "sha256": "27c6068fb37ec33063d4ce6f83dd51be9ccc037344dd7aeac59dae052f035d7a"
+    },
+    {
+      "name": "split-loader-pro",
+      "argv": [
+        "/workspace/scratch/97e11fc05be8/validation-final/host/split-loader",
+        "/workspace/scratch/97e11fc05be8/validation-final/inputs/old-0.0.26-pro.fwsc",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Pro.fwsc",
+        "/workspace/scratch/97e11fc05be8/validation-final/inputs/slot1.img",
+        "/workspace/scratch/97e11fc05be8/validation-final/inputs/slot2.img"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.265,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/split-loader-pro.log",
+      "sha256": "f9d58b9831a9624b8ad6eef4bb01df0e417c0a1ffa0027c12fadaf0531c6ead3"
+    },
+    {
+      "name": "shadow-admission-pro",
+      "argv": [
+        "/workspace/scratch/97e11fc05be8/validation-final/host/shadow-admission",
+        "/workspace/scratch/97e11fc05be8/validation-final/inputs/published-pro.fwsc",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Pro.fwsc"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.115,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/shadow-admission-pro.log",
+      "sha256": "f1e67085825b93480e66f3e019866dd1f600a33bed85d128016c4a3578befb32"
+    },
+    {
+      "name": "font-replay-pro",
+      "argv": [
+        "/workspace/scratch/97e11fc05be8/validation-final/host/font-replay",
+        "/workspace/scratch/97e11fc05be8/validation-final/inputs/old-0.0.28.1-pro.fwsc",
+        "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Pro.fwsc"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.064,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/font-replay-pro.log",
+      "sha256": "ec7de3402a1a24cde0a2e562f715b9691dc4b418f063e228268bde28101eec2c"
+    },
+    {
+      "name": "idle-native-audit-pro",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tests/host/s1c_idle_native_audit.py",
+        "/workspace/scratch/97e11fc05be8/validation-final/source/build/nightly-direct-pro/smk37/x0x.elf",
+        "--toolchain",
+        "/workspace/scratch/5783b5fcc0f0/build-inputs/jieli-linux-toolchains-20260730.1",
+        "--json",
+        "/workspace/scratch/97e11fc05be8/validation-final/idle-native-pro.json"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.315,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/idle-native-audit-pro.log",
+      "sha256": "b615d470955825ab59c4384762f67c8636fc7dd732d728ec7fc86e4b2b5f1c33"
+    },
+    {
+      "name": "rebuild-preserved-loaders",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "docs/installer/safe-mode-recovery-f6/build-loaders.py",
+        "--toolchain",
+        "/workspace/scratch/5783b5fcc0f0/build-inputs/jieli-linux-toolchains-20260730.1",
+        "--bank",
+        "/workspace/scratch/97e11fc05be8/validation-final/inputs/s1-906.pack",
+        "--record",
+        "/workspace/scratch/97e11fc05be8/validation-final/preserved-loader-build.json"
+      ],
+      "environment": {},
+      "exit": 0,
+      "seconds": 0.82,
+      "log": "/workspace/scratch/97e11fc05be8/validation-final/logs/rebuild-preserved-loaders.log",
+      "sha256": "9b2977a313e13b66a367847b46b5f9f06ea1697f15839ec042900d0c515a4918"
+    }
+  ],
+  "result": "PASS"
+}

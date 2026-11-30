@@ -1,0 +1,1 @@
+PASS: 21 interrupted-sector and 2 final-handshake resumes; unchanged five BREAKs, recovery shadows and protected regions; corrupt, missing and oversized inputs refused before writes

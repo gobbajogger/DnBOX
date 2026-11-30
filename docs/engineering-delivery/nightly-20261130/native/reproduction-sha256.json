@@ -1,0 +1,10 @@
+{
+  "check_smc_layout.py": "a7d1cae0724a96b0ffd303ec95ade616444a5e9520886a18744502f9bc91990c",
+  "run_emulator.py": "469c90b64770c77475f7f60ff2f07559d7ed24793ceef76c4c5c00aa75551de7",
+  "font_replay_template.c": "673ebdfe985c80c7416529d02b5d4df27f2e46d15ea3d90c5aab14f440bb31c6",
+  "finish_receipt.py": "804d819df0e35234debda02ca5f72bc1ef8e2dc095e1bda5901c3cca96593958",
+  "compose_candidate.py": "47bba0a53b0ef68c8313836c3137631ddd558c16a46527186343a7fab53fde4a",
+  "validate_packages.py": "74778e59ab44a4d56a55519e56e96ee4c232747293684481496bc522fa8b746b",
+  "README-reproduction.md": "21bdfc05350f26a18998df32d144bbc9b1156410ce5e60fdf58fbc47dd517fca",
+  "run_native.py": "5e2e0cf6ee0f3d1f964df4cf255e0c1fec9545954b0879819c360ad4292c8241"
+}

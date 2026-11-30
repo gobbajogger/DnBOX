@@ -1,0 +1,160 @@
+{
+  "elite": {
+    "source_commit": "8c92eaa1ea45924d7f121b9de7d7db2be8247b0f",
+    "source_tree": "45e6321b7e99c43173737cabb97be6b2b861be08",
+    "candidate": {
+      "schema": "x0x37-bundled-controller-v1",
+      "model": "elite",
+      "product": "SMK-37 Elite_900",
+      "firmware_version": "0.0.31",
+      "release_display": "0.0.31_openbeta",
+      "size": 857761,
+      "sha256": "78618c1b42f97f42502b95a1a02399cc8ef96dc57c1ff12343e64b01cc59dc1b",
+      "controller_strategy": "bundled",
+      "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "controller_size": 61552,
+      "controller": {
+        "strategy": "bundled",
+        "bundled": true,
+        "size": 61552,
+        "sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+        "crc32": "564a8f55",
+        "block_size": 65536,
+        "block_crc32": "297cc0a4",
+        "flash_offset": 569344,
+        "header_version": 2,
+        "abi": 2
+      }
+    },
+    "published_sha256": "e1234af807acd0c8720197359b4c469db00bc07cf1afb1b7210f83c45f93e840",
+    "native_package_sha256": "7262dcaf60be0677c6ec82842b813dfdf1bc8a091a88579b6023e4a48e254862",
+    "package": "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Elite.fwsc",
+    "app_sha256": "2dc074e93218f4402a66c4b730659a7d208ef3144f64b394a70f57477194ffcd",
+    "app_size": 552120,
+    "app_region_sha256": "e5b6adf3a767f52b3e4d70885a71b829950537856b2052224a60902a6180cc33",
+    "app_tail_sha256": "0cbeeaf7073693a0d5fa9ac6fd3252de669120fceef49720edd0e3c61e0690b0",
+    "app_tail_size": 1266,
+    "app_tail_capacity": 1312,
+    "native_app_and_tail_exact": true,
+    "protected_flash_matches_native_plus_controller": true,
+    "preserved_sections": {
+      "ota.bin": {
+        "sha256": "800c5ea56487f85c047466ed4e3970b2d070c4f73551582c926e3de82622d4fa",
+        "bytes": 8724,
+        "crc16": "5a12"
+      },
+      "xdata.bin": {
+        "sha256": "287ad97fbe933727b44cfd6865912b14c8a5854b450ca342441d0f16497153b1",
+        "bytes": 8192,
+        "crc16": "b21f"
+      },
+      "s1-head.bin": {
+        "sha256": "1577d38450d79ffcf2935332e78ac289b3f1315256a1770c2b6d672febc7a74d",
+        "bytes": 69632,
+        "crc16": "6b71"
+      },
+      "s1-tail.bin": {
+        "sha256": "23206eb8ad6acc86cb10ba5468bf8f05589792cc462ca063f512c927fd902057",
+        "bytes": 16384,
+        "crc16": "2375"
+      },
+      "break1.bin": {
+        "sha256": "77ae0a208740797b35f5a92164980e8a48b1529e5c003ff9e706481719500cf8",
+        "bytes": 60237,
+        "crc16": "cfc9"
+      },
+      "break2.bin": {
+        "sha256": "5c87d668124fff63d092acb0493c94515a9010463c148c0fc9bf522bea0ee947",
+        "bytes": 50061,
+        "crc16": "88ff"
+      }
+    },
+    "published_loader_preserved": true,
+    "native_loader_sha256": "42d68029bf7e4b3ce9b20755fc7322a6c5c7b6fd37a3b1adfc46ce91075d3cb1",
+    "controller_preserved": true,
+    "sdk_boot_head_preserved": true,
+    "embedded_fittab_preserved": true,
+    "other_nonapp_bytes_preserved": true,
+    "hardware_tested": false,
+    "catalog_updated": false
+  },
+  "pro": {
+    "source_commit": "8c92eaa1ea45924d7f121b9de7d7db2be8247b0f",
+    "source_tree": "45e6321b7e99c43173737cabb97be6b2b861be08",
+    "candidate": {
+      "schema": "x0x37-bundled-controller-v1",
+      "model": "pro",
+      "product": "SMK-37 Pro_900",
+      "firmware_version": "0.0.31",
+      "release_display": "0.0.31_openbeta",
+      "size": 857761,
+      "sha256": "1b70304dc4e1abc8dc99a91dc0c5dfb9c10ba7a4e0050cc9b1631109ec8c57d3",
+      "controller_strategy": "bundled",
+      "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+      "controller_size": 61552,
+      "controller": {
+        "strategy": "bundled",
+        "bundled": true,
+        "size": 61552,
+        "sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+        "crc32": "564a8f55",
+        "block_size": 65536,
+        "block_crc32": "297cc0a4",
+        "flash_offset": 569344,
+        "header_version": 2,
+        "abi": 2
+      }
+    },
+    "published_sha256": "c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f",
+    "native_package_sha256": "632a31f24eaa8c3cac8a1c718f1176572ef068b70b574ebc7cf5500080739b18",
+    "package": "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Pro.fwsc",
+    "app_sha256": "1b1311b196aac5dfae5f96eead1c442f924917e5ab195bad23a2bc5e3df61e85",
+    "app_size": 552112,
+    "app_region_sha256": "7e9043e04f9d88658b829d5eb1e28afc50b0b768110671cb9b0606a8e9b2374f",
+    "app_tail_sha256": "0cbeeaf7073693a0d5fa9ac6fd3252de669120fceef49720edd0e3c61e0690b0",
+    "app_tail_size": 1266,
+    "app_tail_capacity": 1312,
+    "native_app_and_tail_exact": true,
+    "protected_flash_matches_native_plus_controller": true,
+    "preserved_sections": {
+      "ota.bin": {
+        "sha256": "67ffe2a63fc555e0462f0e0ab783f510cecb7a64fa870a4d3a1a007644a6b9b4",
+        "bytes": 8718,
+        "crc16": "5e93"
+      },
+      "xdata.bin": {
+        "sha256": "287ad97fbe933727b44cfd6865912b14c8a5854b450ca342441d0f16497153b1",
+        "bytes": 8192,
+        "crc16": "b21f"
+      },
+      "s1-head.bin": {
+        "sha256": "1577d38450d79ffcf2935332e78ac289b3f1315256a1770c2b6d672febc7a74d",
+        "bytes": 69632,
+        "crc16": "6b71"
+      },
+      "s1-tail.bin": {
+        "sha256": "23206eb8ad6acc86cb10ba5468bf8f05589792cc462ca063f512c927fd902057",
+        "bytes": 16384,
+        "crc16": "2375"
+      },
+      "break1.bin": {
+        "sha256": "77ae0a208740797b35f5a92164980e8a48b1529e5c003ff9e706481719500cf8",
+        "bytes": 60237,
+        "crc16": "cfc9"
+      },
+      "break2.bin": {
+        "sha256": "5c87d668124fff63d092acb0493c94515a9010463c148c0fc9bf522bea0ee947",
+        "bytes": 50061,
+        "crc16": "88ff"
+      }
+    },
+    "published_loader_preserved": true,
+    "native_loader_sha256": "ff559f708faaf956dec352ae4ee015dc7f2240404d887627186582c0bf16575c",
+    "controller_preserved": true,
+    "sdk_boot_head_preserved": true,
+    "embedded_fittab_preserved": true,
+    "other_nonapp_bytes_preserved": true,
+    "hardware_tested": false,
+    "catalog_updated": false
+  }
+}

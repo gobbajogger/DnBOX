@@ -1,0 +1,17 @@
+  ok   s1c-programs
+  ok   s1c-idle-engine
+  ok   s1c-fx-controls
+  ok   ui-playback-raster
+  ok   smc-lock
+  ok   drum-page-contract
+  ok   smc-ui-popup
+  ok   smc-mixer-page
+  ok   ui-arp-seq
+  ok   ui-arp-engine
+  ok   ui-arp-engine-compact
+  skip SMK-37 Pro package tests (needs build/smk37 app/loader and AC79_SDK; run ./build.sh --board smk37)
+  ok   audio-stress
+  ok   ui-synthone-patch-compact
+  ok   ui-synthone-frames
+  ok   ui-synthone-direct
+all tests passed

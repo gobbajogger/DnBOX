@@ -1,0 +1,18 @@
+test_current (__main__.Gate.test_current) ... ok
+test_loader_omits_sector (__main__.Gate.test_loader_omits_sector) ... ok
+test_moved (__main__.Gate.test_moved) ... ok
+test_built_image (__main__.Image.test_built_image) ... ok
+test_header (__main__.Image.test_header) ... ok
+test_in_app_keeps_legacy_identity_and_preset_data (__main__.Image.test_in_app_keeps_legacy_identity_and_preset_data) ... ok
+test_in_app_rejects_real_fitting_values (__main__.Image.test_in_app_rejects_real_fitting_values) ... ok
+test_in_app_stays_between_cfg_and_slot_map (__main__.Image.test_in_app_stays_between_cfg_and_slot_map) ... ok
+test_placeholder (__main__.Image.test_placeholder) ... ok
+test_rodata_extension (__main__.Image.test_rodata_extension) ... ok
+test_entry (__main__.Package.test_entry) ... ok
+test_readback (__main__.Package.test_readback) ... ok
+test_web (__main__.Package.test_web) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 5.291s
+
+OK

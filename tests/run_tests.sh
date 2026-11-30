@@ -110,7 +110,7 @@ test_class() {
     smk-clip-ble-clear|smk-clip-ble-notify|installer-ctl|ctl-read-framing|installer-backup-snapshot) TEST_CLASS=S ;;
     composed-features|composed-panic-cutover|panic-clear|panic-order|panic-mutants|live-key-epoch|midi-epoch-step|composed-ui-identity|synthone-slot|juno-slot-integration|held-chord-integration|poly-chord-integration|project-rates-companion|composed-smc-panic) TEST_CLASS=G ;;
     s1c-slot|s1c-programs|s1c-delay-wrap|s1c-fx-controls|s1c-silent-advance|s1c-idle-matrix|s1c-idle-engine|s1c-idle-tail|synth-arp-hooks) TEST_CLASS=G ;;
-    ui-synthone-patch|ui-synthone-patch-compact|ui-synthone-frames|ui-synthone-direct|ui-playback-raster) TEST_CLASS=G ;;   # SMK host fixtures regenerate build/gen
+    ui-synthone-patch|ui-synthone-patch-compact|ui-synthone-frames|ui-synthone-direct|ui-synthone-tape|ui-playback-raster) TEST_CLASS=G ;;   # SMK host fixtures regenerate build/gen
     rec-live-smk) TEST_CLASS=S ;;   # these read build/gen from host-build (phase 1)
     save-note-quiet|original-release-integration|original-release-ui|freeplay-rate-pads|freeplay-live-keys|rec-37-physical-keys|synth-bus-mute|storage-warning|freeplay-latency|pads-in-settings|boot-screen|ui-theme) TEST_CLASS=G ;;
     rec-held-duration|rec-endpoint-lifecycle|rec-endpoint-storage|rec-nonforward-guard|pattern-preset-notelock) TEST_CLASS=G ;;
@@ -853,6 +853,7 @@ if [ -f firmware/src/app/s1_patch.h ]; then
     run ui-synthone-patch-compact env X0X_S1C=1 X0X_SYNTHONE_PATCH=1 X0X_HOST_DEFS="${X0X_HOST_DEFS:-} -DX0X_S1C=1 -DX0X_SYNTHONE_PATCH=1" SMC_UI_TEST_FILE=tests/host/ui_synthone_patch_test.c SMC_UI_OUT="$OUT/ui-synthone-patch-compact" sh tests/host/smc_ui_test.sh
     run ui-synthone-frames env X0X_SYNTHONE_PATCH=1 X0X_HOST_DEFS="${X0X_HOST_DEFS:-} -DX0X_SYNTHONE_PATCH=1" SMC_UI_TEST_FILE=tests/host/ui_synthone_frame_test.c SMC_UI_OUT="$OUT/ui-synthone-frames" sh tests/host/smc_ui_test.sh
     run ui-synthone-direct sh tests/host/ui_synthone_direct_test.sh "$OUT/ui-synthone-direct"
+    run ui-synthone-tape sh tests/host/ui_synthone_tape_test.sh
 fi
 run ui-drum-glyph sh tests/host/ui_drum_glyph_test.sh
 run ui-808-stage-rows sh tests/host/ui_808_stage_rows_test.sh

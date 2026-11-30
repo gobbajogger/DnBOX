@@ -1,0 +1,40 @@
+{
+  "base_commit": "8de950cef9358805f79a0e0811f947d8e2b99512",
+  "equivalent_published_commit_reported_by_root": "e747e874cffb3c0fd96d5a06f3e719d0243768e6",
+  "base_tree": "cee5db59df50f84dbaf1ddf6cda89a032f0cc7d3",
+  "files": {
+    "firmware/src/app/ui.c": {
+      "sha256": "dd35c7e846b367355bcb6de53b347701ff5a3a10271c9d9e397ea41b929e66de",
+      "git_blob": "50e61c938e3fb87b1721c29b7a8859d20fc0f70e"
+    },
+    "firmware/src/app/ui_synthone_controls.h": {
+      "sha256": "ed3620cf8d0039398e6927cddda9d4ac57e0f91def2bf8de3b7f56a6842f8404",
+      "git_blob": "3f2e82516ce681013d1079b9ab9b4707b119c309"
+    },
+    "firmware/src/app/smc_mixer.c": {
+      "sha256": "7474182624d5dff0b0d96e1a3407ebb8a77bcb561c17232f75b13423285363aa",
+      "git_blob": "620e20b7887bebb25665e588cfc42bbe16188d02"
+    },
+    "firmware/src/app/canvas_tape_replay.h": {
+      "sha256": "3f00ea312260dc56d72f33c68d2ad75ddc708aadcb275b913dae9103c707abed",
+      "git_blob": "3aae1f4c8304316e3c0d305b9af7e9dfff2dc1de"
+    },
+    "firmware/src/canvas_tape.h": {
+      "sha256": "06616d71b72a79c6e1b89fcb1e14cb21b899003713e117a541d0dd73ac4306a9",
+      "git_blob": "25d8482539055098f47782ee2a0b6581b2fdcbbd"
+    },
+    "firmware/src/dsp/s1c/s1c.c": {
+      "sha256": "47829f6291290fe999226ee2c0b969bd8259f2a9f5b11544b8f308ddfb6086f6",
+      "git_blob": "624907cf24b0153de84c58f7e2dd26dfd23172f9"
+    }
+  },
+  "smc_overlay": {
+    "isolated_commit": "a7efecf60ccd2feea708ee90a012066d16a9beff",
+    "file_sha256": "82e5483546444584cd60d6b9d3884108be6ee08c442fa5a65b690f5d523b3ab0",
+    "git_blob": "55d3cda5a6e75fc2feab29340ffcd03eb312f027"
+  },
+  "portable_harness": {
+    "ui_synthone_tape_test.c": "75715b329543f27156fdface599520fadae5b3c2ba8d0ac1a61d7afb29637631",
+    "ui_synthone_tape_test.sh": "1722861fe00309fdae4451deab388a3332d069fd44fc7930bc2f8e9511b6251d"
+  }
+}

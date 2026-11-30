@@ -1,0 +1,318 @@
+{
+  "schema": 1,
+  "result": "PASS",
+  "scope": "Finite agent-run native build, package and two loaded strict-emulator checks",
+  "source_commit": "8c92eaa1ea45924d7f121b9de7d7db2be8247b0f",
+  "source_tree": "45e6321b7e99c43173737cabb97be6b2b861be08",
+  "source_clean_after": true,
+  "firmware_version": "0.0.31",
+  "hardware_tested": false,
+  "full_product_gate": "Not claimed; parent owns scoped firmware/UI host checks",
+  "models": {
+    "elite": {
+      "package": "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Elite.fwsc",
+      "package_sha256": "78618c1b42f97f42502b95a1a02399cc8ef96dc57c1ff12343e64b01cc59dc1b",
+      "package_size": 857761,
+      "package_crc32": "03f89b1f",
+      "app_bytes": 552120,
+      "xip_free_bytes": 552,
+      "data_bss_bytes": 99092,
+      "data_bss_capacity": 99840,
+      "ordinary_ram_free_bytes": 748,
+      "pool_reserve_bytes": 8192,
+      "pool_margin_bytes": 688,
+      "tail_bytes": 1266,
+      "tail_free_bytes": 46,
+      "font_xdata_length": 8062,
+      "font_xdata_identity": "94000519",
+      "xdata_spare_bytes": 114,
+      "embedded_fittab_spare_bytes": 47,
+      "preserved_published_loader": {
+        "built": "/workspace/scratch/97e11fc05be8/validation-final/source/build/safe-mode-recovery-loader/elite/ota.bin",
+        "built_sha256": "800c5ea56487f85c047466ed4e3970b2d070c4f73551582c926e3de82622d4fa",
+        "published_sha256": "800c5ea56487f85c047466ed4e3970b2d070c4f73551582c926e3de82622d4fa",
+        "identical": true
+      },
+      "emulator": {
+        "model": "elite",
+        "exit": 0,
+        "wall_seconds": 166.474,
+        "duration_ms": 24000,
+        "runner_sha256": "ed2f411031677c8b0b1d576b5ab23091e607e5b605edfb26fca3f73af612d0e9",
+        "hardware_tested": false,
+        "status": "PASS",
+        "ui_frame_starts": 694,
+        "max_audio_render_us": 9859,
+        "firmware_late": 0,
+        "xruns": 0,
+        "guard_activations": 0,
+        "xdata_fonts": 1,
+        "rows_triggered": [
+          11,
+          11
+        ],
+        "drum_last_hit_ms": [
+          23473,
+          23595,
+          23713,
+          23831,
+          23955,
+          23353,
+          23473,
+          23595,
+          23713,
+          23831,
+          23955,
+          23473,
+          23595,
+          23713,
+          23831,
+          23955,
+          23353,
+          23473,
+          23595,
+          23713,
+          23831,
+          23955
+        ],
+        "dma_refill_verified": true,
+        "dma_traced_halves": 2007,
+        "dma_scored_halves": 2005,
+        "dma_incomplete_refills": 0,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 0,
+        "dma_failed_edge_count": 0,
+        "dma_first_failed_edge": null,
+        "dma_period_ticks": 33423360,
+        "first_edge_tick": 2040225108,
+        "last_edge_tick": 69087485268,
+        "shot_overshoot_ticks": 1,
+        "coverage_start_ms": 1000,
+        "min_refill_margin_us": 1753.1888888888889,
+        "completed_banks_nonzero_after_6s": [
+          1550,
+          1550
+        ],
+        "criteria": {
+          "all_scored_dma_refills_valid": true,
+          "no_firmware_late_xruns_guards": true,
+          "peak_render_under_10809us": true,
+          "fonts_valid": true,
+          "all_kit_rows_played": true,
+          "all_loaded_banks_nonzero": true
+        },
+        "artifact_sha256": {
+          "run.log": "315262142e98f55c5535e8c005eb91d9c8b8e3134fe7ea985852704fc95638a4",
+          "ram.bin": "cd8212284e6257ea4f944252f55519f3726bd251616e1bebe55e8a0b6aaff201",
+          "stereo.s16le": "bf34c594796d2314d416d56980985541b3ac4c14a686f668cf358545d0cebdd6",
+          "dma.jsonl": "cf625386bea632395f893bbc285b87557cbc9ac713684d4e10002bc7cb5127d6",
+          "work/lcd.ppm": "3028b4fabb0e7c898e7e1a3db9600ecb11188ee0b4f76bf7d02568df9cbbfeb3"
+        }
+      }
+    },
+    "pro": {
+      "package": "/workspace/scratch/97e11fc05be8/validation-final/packages/DnBOX-0.0.31-SMK37-Pro.fwsc",
+      "package_sha256": "1b70304dc4e1abc8dc99a91dc0c5dfb9c10ba7a4e0050cc9b1631109ec8c57d3",
+      "package_size": 857761,
+      "package_crc32": "2126956b",
+      "app_bytes": 552112,
+      "xip_free_bytes": 560,
+      "data_bss_bytes": 99092,
+      "data_bss_capacity": 99840,
+      "ordinary_ram_free_bytes": 748,
+      "pool_reserve_bytes": 8192,
+      "pool_margin_bytes": 688,
+      "tail_bytes": 1266,
+      "tail_free_bytes": 46,
+      "font_xdata_length": 8062,
+      "font_xdata_identity": "94000519",
+      "xdata_spare_bytes": 114,
+      "embedded_fittab_spare_bytes": 47,
+      "preserved_published_loader": {
+        "built": "/workspace/scratch/97e11fc05be8/validation-final/source/build/safe-mode-recovery-loader/pro/ota.bin",
+        "built_sha256": "67ffe2a63fc555e0462f0e0ab783f510cecb7a64fa870a4d3a1a007644a6b9b4",
+        "published_sha256": "67ffe2a63fc555e0462f0e0ab783f510cecb7a64fa870a4d3a1a007644a6b9b4",
+        "identical": true
+      },
+      "emulator": {
+        "model": "pro",
+        "exit": 0,
+        "wall_seconds": 163.627,
+        "duration_ms": 24000,
+        "runner_sha256": "ed2f411031677c8b0b1d576b5ab23091e607e5b605edfb26fca3f73af612d0e9",
+        "hardware_tested": false,
+        "status": "PASS",
+        "ui_frame_starts": 690,
+        "max_audio_render_us": 9842,
+        "firmware_late": 0,
+        "xruns": 0,
+        "guard_activations": 0,
+        "xdata_fonts": 1,
+        "rows_triggered": [
+          11,
+          11
+        ],
+        "drum_last_hit_ms": [
+          23471,
+          23595,
+          23713,
+          23831,
+          23955,
+          23353,
+          23473,
+          23595,
+          23713,
+          23831,
+          23955,
+          23473,
+          23595,
+          23713,
+          23831,
+          23955,
+          23353,
+          23473,
+          23595,
+          23713,
+          23831,
+          23955
+        ],
+        "dma_refill_verified": true,
+        "dma_traced_halves": 2007,
+        "dma_scored_halves": 2005,
+        "dma_incomplete_refills": 0,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 0,
+        "dma_failed_edge_count": 0,
+        "dma_first_failed_edge": null,
+        "dma_period_ticks": 33423360,
+        "first_edge_tick": 2040227066,
+        "last_edge_tick": 69087487226,
+        "shot_overshoot_ticks": 11,
+        "coverage_start_ms": 1000,
+        "min_refill_margin_us": 1769.8871527777778,
+        "completed_banks_nonzero_after_6s": [
+          1550,
+          1550
+        ],
+        "criteria": {
+          "all_scored_dma_refills_valid": true,
+          "no_firmware_late_xruns_guards": true,
+          "peak_render_under_10809us": true,
+          "fonts_valid": true,
+          "all_kit_rows_played": true,
+          "all_loaded_banks_nonzero": true
+        },
+        "artifact_sha256": {
+          "run.log": "498f1c476e41de3318a2fce81793c1154e2b0494063c663abd41e93940a610dc",
+          "ram.bin": "b5112f0b427eb2335f99ac3b9fa2e07f5bb22a0972443c1e1b2ecd2338533b24",
+          "stereo.s16le": "a2abf1ee8919244e7281fcc13364f51cb499f5eb6803a00b62fc53b257723f82",
+          "dma.jsonl": "8706720d9014728ab3a91d4f7142badf94d46598662861125f98f87efb316897",
+          "work/lcd.ppm": "3028b4fabb0e7c898e7e1a3db9600ecb11188ee0b4f76bf7d02568df9cbbfeb3"
+        }
+      }
+    }
+  },
+  "completed_package_commands": 35,
+  "package_commands_failed": [],
+  "evidence": {
+    "native-build.json": {
+      "path": "/workspace/scratch/97e11fc05be8/validation-final/native-build.json",
+      "sha256": "ff4c92e08d341895a02a3cb06453b31555bdf371f83261ba50ecbfd4394e56ea"
+    },
+    "package-manifest.json": {
+      "path": "/workspace/scratch/97e11fc05be8/validation-final/package-manifest.json",
+      "sha256": "f1868ad4eab9de0ffbc50b3d6f4e5122d8dfb461b0f72e4c381fcb784ed99a14"
+    },
+    "package-checks.json": {
+      "path": "/workspace/scratch/97e11fc05be8/validation-final/package-checks.json",
+      "sha256": "390acea2f763ae0befa00d5b4cdf8143f429cd3b5624a7b36a00892db67806cd"
+    },
+    "emulator-results.json": {
+      "path": "/workspace/scratch/97e11fc05be8/validation-final/emulator-results.json",
+      "sha256": "3ce2fecd3ee9a23d8cbc452997ad13460976290dd2e983448993ff593ff9cb1c"
+    },
+    "preserved-loader-equality.json": {
+      "path": "/workspace/scratch/97e11fc05be8/validation-final/preserved-loader-equality.json",
+      "sha256": "3fe976406330a9631020041161a4ed81b00a7c7e03efb5ece2644a5eae217909"
+    },
+    "preserved-loader-build.json": {
+      "path": "/workspace/scratch/97e11fc05be8/validation-final/preserved-loader-build.json",
+      "sha256": "40a615d64975e481337db9066b4bd22a78cca7242d0b20282303dddcaabd6483"
+    },
+    "smc-native-layout.json": {
+      "path": "/workspace/scratch/97e11fc05be8/validation-final/smc-native-layout.json",
+      "sha256": "d82f7c75f628df3eb3754db51d848d05823705b4a4c9e3178d7fcbb795499f8b"
+    }
+  },
+  "important_checks": {
+    "font_recovery": "Both models: erased/corrupt/older font state repaired byte-exactly; reinstall erases zero sectors; safe cleanup profile enabled",
+    "split_loader": "Both models: 21 interrupted sectors and two final-handshake resumes; samples and protected regions unchanged; invalid inputs refused; safe cleanup profile enabled",
+    "shadow_admission": "45 cases per model; stock portable loader admission fixture uses its generic cleanup profile",
+    "native_preserved_loader": "Both retained published OTA binaries rebuilt byte-identically from exact source with DNBOX_SAFE_MODE_RECOVERY=1",
+    "app_tail": "Exact newly built 1266-byte editor/font catalog tail included; display-only composer was not reused",
+    "fittab": "Actual final embedded tables checked on both packages; all non-app bytes preserved",
+    "native_idle_calls": "Both ELFs: all direct calls/gotos in three idle functions checked; two absolute history helper calls verified; other register calls reported"
+  },
+  "resolved_setup_failures": [],
+  "source_delivery": {
+    "commit": "1607559766002e9f31d66377dd858c5f75dbc563",
+    "tree": "45e6321b7e99c43173737cabb97be6b2b861be08",
+    "role": "Object source only; working files and untracked evidence are not copied"
+  },
+  "smc_native_layout": {
+    "source_commit": "8c92eaa1ea45924d7f121b9de7d7db2be8247b0f",
+    "source_tree": "45e6321b7e99c43173737cabb97be6b2b861be08",
+    "comparison_source_commit": "8de950cef9358805f79a0e0811f947d8e2b99512",
+    "models": {
+      "elite": {
+        "before": {
+          "elf_sha256": "aa931fe257758a7fd21c025686b7ef2a43997559c0418c96fbcf3a5a8d7421d3",
+          "map_sha256": "6073eaa78ceb8747068316cf6e9bd13dd5b9b1a35c8c5e04c48ee2f13cf0f338",
+          "smc_states_address": "0x1c4b34c",
+          "smc_states_bytes": 800,
+          "data_bss_bytes": 99304,
+          "app_bytes": 552520
+        },
+        "after": {
+          "elf_sha256": "b87773200efc57dd2086bc4f6d77839711a6287566b0e773b1b342b82ae49df0",
+          "map_sha256": "20a502ce3cbd52036cc7b4c32c7c9c9236a598e641559b80a4d068e4ec330da8",
+          "smc_states_address": "0x1c4b34c",
+          "smc_states_bytes": 588,
+          "data_bss_bytes": 99092,
+          "app_bytes": 552120
+        },
+        "smc_states_saved_bytes": 212,
+        "normal_ram_saved_bytes": 212,
+        "app_flash_saved_bytes": 400
+      },
+      "pro": {
+        "before": {
+          "elf_sha256": "3da6d849286dfd02e5f70ed61e76d708019f6d40ca3acb6f8eb209ee0531ba1c",
+          "map_sha256": "d720ff2a223e499e1a8ce0278b0f7e471c4be195daa6e87ce12872c535112de4",
+          "smc_states_address": "0x1c4b34c",
+          "smc_states_bytes": 800,
+          "data_bss_bytes": 99304,
+          "app_bytes": 552512
+        },
+        "after": {
+          "elf_sha256": "a6e7da33dc4b8687e4080928ab4e78f186d01d30879225db5e6ff5a4205cd994",
+          "map_sha256": "926036f8b54f5c430c77763fd048ca0476c72f8c27ab6fe1e27f3e58397e710e",
+          "smc_states_address": "0x1c4b34c",
+          "smc_states_bytes": 588,
+          "data_bss_bytes": 99092,
+          "app_bytes": 552112
+        },
+        "smc_states_saved_bytes": 212,
+        "normal_ram_saved_bytes": 212,
+        "app_flash_saved_bytes": 400
+      }
+    },
+    "result": "PASS"
+  },
+  "limits": [
+    "No hardware writes or physical keyboard boot test",
+    "No claim that previous physical font failure root cause is established",
+    "No DEV CHECKED record fabricated",
+    "No website or repository publication performed by this worker"
+  ]
+}

@@ -1,0 +1,3 @@
+elite: loader: image 9844 B at 0x1c0a800, bss end 0x1c0fca0; loader: ota.bin 8724 B
+pro: loader: image 9836 B at 0x1c0a800, bss end 0x1c0fc90; loader: ota.bin 8718 B
+/workspace/scratch/97e11fc05be8/validation-final/preserved-loader-build.json

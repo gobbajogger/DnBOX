@@ -1,0 +1,12 @@
+{
+  "source_commit": "8c92eaa1ea45924d7f121b9de7d7db2be8247b0f",
+  "source_tree": "45e6321b7e99c43173737cabb97be6b2b861be08",
+  "scope": "Production file identity for final direct Synth One tape regression; untracked test and documentation additions do not change firmware",
+  "files": {
+    "firmware/src/app/ui.c": "dd35c7e846b367355bcb6de53b347701ff5a3a10271c9d9e397ea41b929e66de",
+    "firmware/src/app/smc_mixer.c": "82e5483546444584cd60d6b9d3884108be6ee08c442fa5a65b690f5d523b3ab0",
+    "firmware/src/app/canvas_tape_replay.h": "3f00ea312260dc56d72f33c68d2ad75ddc708aadcb275b913dae9103c707abed",
+    "tests/host/ui_synthone_tape_test.c": "75715b329543f27156fdface599520fadae5b3c2ba8d0ac1a61d7afb29637631",
+    "tests/host/ui_synthone_tape_test.sh": "1722861fe00309fdae4451deab388a3332d069fd44fc7930bc2f8e9511b6251d"
+  }
+}
