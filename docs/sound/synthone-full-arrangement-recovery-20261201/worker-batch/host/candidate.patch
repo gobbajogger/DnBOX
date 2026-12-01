@@ -1,0 +1,48 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1058,9 +1058,20 @@
+ #endif
+ 
+ #if DNBOX_DIAG_S1_INLINE_DISPATCH
+-static __attribute__((noinline)) S1_GENERIC_CODE(voice_run_generic) float voice_run_generic(s1c *s, s1c_voice *v)
+-{
+-    return voice_run_kernel(s, v, 0);
++static __attribute__((noinline)) S1_GENERIC_CODE(voice_run_generic) float voice_run_generic(
++    s1c *s, s1c_voice *v, unsigned count, float *terms)
++{
++    /* NULL terms is the original unfiltered scalar call, including -0.
++     * Worker slots advance even when inactive, retaining their old bytes. */
++    s1c_voice *end = v + (terms ? count : 1u);
++#pragma clang loop unroll(disable)
++    for (; v != end; ++v, ++terms) {
++        if (terms && !v->stage) continue;
++        float value = voice_run_kernel(s, v, 0);
++        if (!terms) return value;
++        *terms = value;
++    }
++    return 0.0f;
+ }
+ 
+ /* Keep the generic state machine's register frame off prepared calls. */
+@@ -1091,7 +1102,7 @@
+ #endif
+     }
+ #if DNBOX_DIAG_S1_INLINE_DISPATCH
+-    return S1_GENERIC_ENTRY(voice_run_generic)(s, v);
++    return S1_GENERIC_ENTRY(voice_run_generic)(s, v, 0, NULL);
+ #else
+     return voice_run_kernel(s, v, 0);
+ #endif
+@@ -2299,6 +2310,12 @@
+             if(lfo_active) split_lfo_tick(s,s->lfo,l1_step,l2_step);
+ #if S1C_SPLIT_NOISE
+             if (noise) s->rnd = noise_skip(s->rnd, lower_jump);
++#endif
++#if DNBOX_DIAG_STEADY_VOICE && DNBOX_DIAG_S1_INLINE_DISPATCH
++            if (!s->prepared_voice.active)
++                (void)S1_GENERIC_ENTRY(voice_run_generic)(s, s->v + DNBOX_S1_SPLIT_START,
++                    S1C_SPLIT_UPPER, slot->term[k]);
++            else
+ #endif
+             for(unsigned j=0;j<S1C_SPLIT_UPPER;++j) {
+                 s1c_voice *v=&w->copy.v[DNBOX_S1_SPLIT_START+j];

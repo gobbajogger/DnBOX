@@ -3,12 +3,12 @@
 ## Full-arrangement recovery, 2026-12-01
 
 Active branch: `lane/sound-full-arrangement-recovery-20261201`. The retained
-firmware subtree `41d34b98cef65fa0050739200177a1220175c7a9` matches tested
-private source `271f496044bbb7162da0dc0b20111c51a4375a7c` and preserves the
+firmware subtree `1a02b726632aad8aaa4276df2e337ab7eac41f12` matches tested
+private source `e21542a9626c6d1c564fac52948190feb90ffe9d` and preserves the
 later user fixes from recovered baseline `a75116c5`.
 
 Both models fit and pass native placement audits. Matched Elite eight-second
-full-arrangement peaks are 12062 us (660, owner B) and 12267 us (893 wet,
+full-arrangement peaks are 12009 us (660, owner B) and 12142 us (893 wet,
 owner A), versus 13468 and 13640 us on a751. Both still contain DMA failures,
 xruns and one tail-shortening guard activation. **The full-load zero-dropout
 goal is not complete.** The complete 158400-byte mixer delay ring, six voices,
@@ -16,9 +16,10 @@ effects, stock 360 MHz clock and 688-byte pool margin are preserved.
 
 [Current report and indexed evidence](../sound/synthone-full-arrangement-recovery-20261201/README.md)
 separate bounded native sound/state comparisons from failed full-scene
-timing. The two broader voice-batch builds exceed flash capacity and are not
-retained. New exact arithmetic and smaller worker-batch candidates remain
-under evaluation. The user explicitly requested GitHub checkpoints on
+timing. Both broader voice-batch builds and the smaller worker-only build
+exceed flash capacity and are not retained. Generic control outlining and
+fixed-point phaser reuse remain under evaluation. The user explicitly
+requested GitHub checkpoints on
 2026-12-01; push source and sanitized evidence as work progresses, retaining
 the qualification status. No main promotion, device write or release is
 part of this checkpoint.

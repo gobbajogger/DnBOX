@@ -106,9 +106,39 @@ for variant in ('compound', 'phase-floor'):
         name = f'stage-{variant}-elite-{scene}-receipt.json'
         copy(f'recovery-runtime/baseline-benchmark/{name}', f'playback/{name}')
 
+files('fmac-recovery', 'fmac/host',
+      ['README.md', 'TEST-PLAN.md', 'arithmetic.c', 'arithmetic-green.log',
+       'arithmetic-red.log', 'candidate.patch', 'check.py', 'engine.c',
+       'instrumented.c', 'prepare.py', 'receipt.json', 'reference.log',
+       'candidate.log', 'counted.log', 'fused.log', 'verification.log'])
+files('fmac-recovery/initial-instrumentation', 'fmac/host/initial-instrumentation',
+      ['counted.log', 'fused.log', 'instrumented.c', 'prepare.py', 'receipt.json'])
+files('fmac-recovery/native-probe', 'fmac/proof',
+      ['README.md', 'app.ld', 'fixture.c', 'parameters.py', 'preflight-both.json',
+       'run.py', 'run01.log', 'run02.log', 'sites.py', 'start.S'])
+copy('fmac-recovery/native-probe/run01/driver.py', 'fmac/proof/run01/driver.py')
+copy('fmac-recovery/native-probe/run02/receipt.json', 'fmac/proof/run02/receipt.json')
+files('recovery-runtime/fmac-native', 'fmac/native',
+      ['commit.txt', 'fit-code-stack-summary.json', 'seven-mac-windows.json', 'source-setup.json'])
+for model in ('elite', 'pro'):
+    files(f'recovery-runtime/fmac-native/recovery-fmac-{model}', f'fmac/native/{model}',
+          ['receipt.json', 'audit.log', 'idle-audit.json', 'idle-audit.log',
+           'flags.txt', 'voice_run_generic.function.txt'])
+files('worker-batch-recovery', 'worker-batch/host',
+      ['README.md', 'TEST-PLAN.md', 'baseline-receipt.json', 'candidate.patch',
+       'check.py', 'exercise.c', 'host-receipt.json', 'identities.json', 'verification-summary.json'])
+for name in ('fmac-pair-summary.json', 'fmac-input-comparison.json'):
+    copy(f'recovery-runtime/baseline-benchmark/{name}', f'playback/{name}')
+for scene in ('p660-owner-b', 'p893-owner-a'):
+    directory = f'fmac-elite-{scene}-8s'
+    files(f'recovery-runtime/baseline-benchmark/{directory}', f'playback/{directory}',
+          ['capture-receipt.json', 'report.json', 'runtime-placement.json', 'stack-markers.json'])
+    name = f'stage-fmac-elite-{scene}-receipt.json'
+    copy(f'recovery-runtime/baseline-benchmark/{name}', f'playback/{name}')
+
 copy('recovery-runtime/curate_compound_phase_evidence.py', 'runtime/curate_compound_phase_evidence.py')
-index['scope'] = ('Recovered runtime; retained placement, exact waveform, phaser and guarded '
-                  'phase-floor optimizations; bounded native semantic proofs; eleven failed '
+index['scope'] = ('Recovered runtime; retained placement, exact waveform, phaser, guarded '
+                  'phase-floor and two-round generic MAC optimizations; bounded native semantic proofs; thirteen failed '
                   'strict eight-second captures; two batch fit failures; attribution-only '
                   'profile. Zero-dropout/full-tail goal remains unqualified.')
 index['files'] = list(entries.values())

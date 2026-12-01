@@ -1,0 +1,33 @@
+{
+  "status": "HOST_PASS_NATIVE_UNTESTED",
+  "host_receipt_sha256": "db6089c3622c8a42f60e8af4a1a2d4024935c77274dd7153e6c0c65c28dd1f6c",
+  "baseline_receipt_sha256": "2240c6c36e556ba75e643c32f57c2a02cb27a6809cdc7a9419abd190fb14e57e",
+  "baseline_commit": "271f496044bbb7162da0dc0b20111c51a4375a7c",
+  "source_sha256": {
+    "base": "36eeca125f42aab3405372ee1fd3607c0524bda64da9f2e92dd202a6a01068c1",
+    "candidate": "4d403be2692b46a653aedc65a962ddb98357770ca36b3e606ebb72a114c6c7dc"
+  },
+  "patch_sha256": "99faab96303a9de8717494e06659d995d51bf7551a959b28dcbd7ae5ba5281b0",
+  "compared_bytes": 9695728,
+  "trace_sha256": "570871f6e676f7d1c4a16f40aeb6fe832de9fe886f14ed6052f41a62b9029506",
+  "worker_witness": {
+    "frames": 16,
+    "launches_each": 1,
+    "published_each": 16,
+    "baseline_worker_entries": 80,
+    "candidate_worker_entries": 16,
+    "main_entries_each": 16
+  },
+  "direct_cases": 80,
+  "literal_scalar_negative_zero_cases_each": 4,
+  "common_dependency_sha256": {
+    "firmware/src/dsp/s1c/s1u.c": "8f04a00338f2fe78e2d50f64d9aed16d0e301abf8628a33a2af259738158da2f",
+    "firmware/src/dsp/s1c/s1c_front.c": "da96f965737d5361ef4fd79053302a547e9c120d8da3e75dfd9e306e01c9bd5c",
+    "firmware/src/dsp/s1c/s1c_config.h": "e70d26783deb4ebc86c9744c182b5a845b44490ec3511dbf85a766140f72c421",
+    "firmware/hal/fm_mac.h": "88409079f2e49c41fedeac4a75526726556541013378efcb8226608829232f6d",
+    "firmware/src/dsp/s1pack/s1pack.c": "a2bf5979d7cdcd05a9bb3ee9c7295842d7e3f6edd850137e9afbfa350cd19d57",
+    "firmware/src/app/s1c_part.c": "35c46b9dae3002e95448fcf7809091d891fc0793b80ecb3aae48dd345e8e5fcb",
+    "firmware/src/dsp/dnbx_s1_envelope.c": "4a5037f847f9488e3b44ee6252176ddfe5344380c6f59dc235d72cdf0c69caf9"
+  },
+  "no_source_rebase": "FMAC not included; exact frozen phase-floor candidate only"
+}

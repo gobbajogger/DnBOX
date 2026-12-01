@@ -1,5 +1,5 @@
 {
-  "scope": "Recovered runtime; retained placement, exact waveform, phaser and guarded phase-floor optimizations; bounded native semantic proofs; eleven failed strict eight-second captures; two batch fit failures; attribution-only profile. Zero-dropout/full-tail goal remains unqualified.",
+  "scope": "Recovered runtime; retained placement, exact waveform, phaser, guarded phase-floor and two-round generic MAC optimizations; bounded native semantic proofs; thirteen failed strict eight-second captures; three batch fit failures; attribution-only profile. Zero-dropout/full-tail goal remains unqualified.",
   "files": [
     {
       "path": "fixture-review.md",
@@ -2158,8 +2158,476 @@
     {
       "path": "runtime/curate_compound_phase_evidence.py",
       "source": "/workspace/scratch/108720a099e0/recovery-runtime/curate_compound_phase_evidence.py",
-      "bytes": 6937,
-      "sha256": "c724672ca13588a722ca19cf30069a47d3eeea8449363b6cf9092137bd6cdbb4"
+      "bytes": 9020,
+      "sha256": "17e220d1a919c60f13f5b43568e348cafddbb0afb5539d9ca438376cbd05b085"
+    },
+    {
+      "path": "fmac/host/README.md",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/README.md",
+      "bytes": 5470,
+      "sha256": "d47b14574e6d246bbacbe76f08604c4f8ceb9512dd57f64451c572e4ddb650be"
+    },
+    {
+      "path": "fmac/host/TEST-PLAN.md",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/TEST-PLAN.md",
+      "bytes": 1696,
+      "sha256": "f70c6e273800da4d2353d860f40813da4c5c22ace587f323ab6f820317860959"
+    },
+    {
+      "path": "fmac/host/arithmetic.c",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/arithmetic.c",
+      "bytes": 1571,
+      "sha256": "aea9b6ea8e02cbfd4d685a64ebc2d1cbf2fd6490345b0b94d38cccc88521bc9e"
+    },
+    {
+      "path": "fmac/host/arithmetic-green.log",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/arithmetic-green.log",
+      "bytes": 42,
+      "sha256": "ee80ac6a6421c412bc9939969127dae8b069afab46827c9440df070e1e1a3405"
+    },
+    {
+      "path": "fmac/host/arithmetic-red.log",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/arithmetic-red.log",
+      "bytes": 71,
+      "sha256": "ab5a823ae7ed6ce9c57c4ddcda2298b040e33b6717b004927f4d60b57fb80a6d"
+    },
+    {
+      "path": "fmac/host/candidate.patch",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/candidate.patch",
+      "bytes": 2545,
+      "sha256": "94871772c974e683d7ca45dff40bb241bc09a271bde9440d2eee8ef24d9e3f7f"
+    },
+    {
+      "path": "fmac/host/check.py",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/check.py",
+      "bytes": 4450,
+      "sha256": "8648d4eb97bc8539d9ade90189dc27f88e1a8c2219d71040c30a869143d97b0a"
+    },
+    {
+      "path": "fmac/host/engine.c",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/engine.c",
+      "bytes": 330,
+      "sha256": "1bd8004b8ce6fbf27b59cf3b59857f7b1676efc74d62424fb554b9469be1caf5"
+    },
+    {
+      "path": "fmac/host/instrumented.c",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/instrumented.c",
+      "bytes": 152210,
+      "sha256": "51330190efa90a9a54fb29b4fe5473186c1740b749be94ccdfd9ae16e31626c1"
+    },
+    {
+      "path": "fmac/host/prepare.py",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/prepare.py",
+      "bytes": 2903,
+      "sha256": "b4512be856e0f2461807cedf0bb78cf6b98a4f57d03d0f86778109aa70ce458b"
+    },
+    {
+      "path": "fmac/host/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/receipt.json",
+      "bytes": 47039,
+      "sha256": "5c9df937417aeb225ef86fbce01e8c09782d1f64e015e191c7671b2f6bdddf84"
+    },
+    {
+      "path": "fmac/host/reference.log",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/reference.log",
+      "bytes": 593,
+      "sha256": "7f876df495541e2e03541ca95e90d5cd0255d0651674d4eff9d0603cf8600820"
+    },
+    {
+      "path": "fmac/host/candidate.log",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/candidate.log",
+      "bytes": 593,
+      "sha256": "7f876df495541e2e03541ca95e90d5cd0255d0651674d4eff9d0603cf8600820"
+    },
+    {
+      "path": "fmac/host/counted.log",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/counted.log",
+      "bytes": 663,
+      "sha256": "16336c608f64c868ae7f8fe865111e3e35b6b83fd94d022337701212b1e8f744"
+    },
+    {
+      "path": "fmac/host/fused.log",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/fused.log",
+      "bytes": 663,
+      "sha256": "16336c608f64c868ae7f8fe865111e3e35b6b83fd94d022337701212b1e8f744"
+    },
+    {
+      "path": "fmac/host/verification.log",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/verification.log",
+      "bytes": 321,
+      "sha256": "be11ed146490f603d1ad055c3207f55d98b7ab99c1aece05b139862e372fe763"
+    },
+    {
+      "path": "fmac/host/initial-instrumentation/counted.log",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/initial-instrumentation/counted.log",
+      "bytes": 663,
+      "sha256": "16336c608f64c868ae7f8fe865111e3e35b6b83fd94d022337701212b1e8f744"
+    },
+    {
+      "path": "fmac/host/initial-instrumentation/fused.log",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/initial-instrumentation/fused.log",
+      "bytes": 663,
+      "sha256": "16336c608f64c868ae7f8fe865111e3e35b6b83fd94d022337701212b1e8f744"
+    },
+    {
+      "path": "fmac/host/initial-instrumentation/instrumented.c",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/initial-instrumentation/instrumented.c",
+      "bytes": 152063,
+      "sha256": "1a8f4c74200f7c57a0a61fdd2d06f3f2ffcf2c0cde4c40e07e7aa895c5c8c45d"
+    },
+    {
+      "path": "fmac/host/initial-instrumentation/prepare.py",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/initial-instrumentation/prepare.py",
+      "bytes": 2822,
+      "sha256": "a184a07d84f38255da4f34c5935a8c8823f4b81d1e0eb8c079ed9ec9c151cf65"
+    },
+    {
+      "path": "fmac/host/initial-instrumentation/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/initial-instrumentation/receipt.json",
+      "bytes": 47039,
+      "sha256": "4c5b82851551ccf4971319d5960e77d3566cde53218ad6d0393f533b3adb4dd2"
+    },
+    {
+      "path": "fmac/proof/README.md",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/native-probe/README.md",
+      "bytes": 1860,
+      "sha256": "2fff21081dab6f31468c6bcc06f6edca3d6d3c25485a32e04e40aa49234d76d8"
+    },
+    {
+      "path": "fmac/proof/app.ld",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/native-probe/app.ld",
+      "bytes": 306,
+      "sha256": "61891a2c6adec0a6ef7859eec5708870ab944135f09ac436488c2887895a6680"
+    },
+    {
+      "path": "fmac/proof/fixture.c",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/native-probe/fixture.c",
+      "bytes": 9316,
+      "sha256": "ad0b1e17d8ca4dc5f017585d3dc1afc088d6f9e398fbce52564b11a202b92061"
+    },
+    {
+      "path": "fmac/proof/parameters.py",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/native-probe/parameters.py",
+      "bytes": 1660,
+      "sha256": "20514e18b6fe5e9f99b731970b0039d767692ddbca6258842f9e22aa01c083ee"
+    },
+    {
+      "path": "fmac/proof/preflight-both.json",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/native-probe/preflight-both.json",
+      "bytes": 32451,
+      "sha256": "368fffbc975f5917a6efc0f047b2c52d75d3db5fe3cb4e568d1c2fefe54228c2"
+    },
+    {
+      "path": "fmac/proof/run.py",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/native-probe/run.py",
+      "bytes": 15071,
+      "sha256": "032288ac15b172d1b6022f760700127db527a0e87ec0b5d0cef36c2ec0676083"
+    },
+    {
+      "path": "fmac/proof/run01.log",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/native-probe/run01.log",
+      "bytes": 667,
+      "sha256": "c4fcab65308b9bd8910f6b990002182132a38a5f36acd8ae0fe3256e0624817d"
+    },
+    {
+      "path": "fmac/proof/run02.log",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/native-probe/run02.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "fmac/proof/sites.py",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/native-probe/sites.py",
+      "bytes": 361,
+      "sha256": "f5c4af2917bc3b59e7a080c4b39c40c95975ecdf25cbf3edf0b15968e77ae698"
+    },
+    {
+      "path": "fmac/proof/start.S",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/native-probe/start.S",
+      "bytes": 407,
+      "sha256": "e89ef1792edea23a359d1a25b81e35f703d8c993d918aaef20556f2c8c16f5af"
+    },
+    {
+      "path": "fmac/proof/run01/driver.py",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/native-probe/run01/driver.py",
+      "bytes": 15069,
+      "sha256": "9d02f1cc68fc01550047dacfd9dbb31a49c6888a042e629255c41ea6c4ef9ec6"
+    },
+    {
+      "path": "fmac/proof/run02/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/fmac-recovery/native-probe/run02/receipt.json",
+      "bytes": 130459,
+      "sha256": "003f1b30d25902596b6385134f3e5b419ce4da805f6df3e8ed00ddcdb9cec018"
+    },
+    {
+      "path": "fmac/native/commit.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/commit.txt",
+      "bytes": 155,
+      "sha256": "bea51d3ae11827dd317891dd3e18ec53bc7f44ee989eceb8fe9373c33b6ff0d0"
+    },
+    {
+      "path": "fmac/native/fit-code-stack-summary.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/fit-code-stack-summary.json",
+      "bytes": 9119,
+      "sha256": "09779ab35f12f58a6b817a96fa4e0c364fb8417b80ec6f18b70dfc380dae44eb"
+    },
+    {
+      "path": "fmac/native/seven-mac-windows.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/seven-mac-windows.json",
+      "bytes": 5925,
+      "sha256": "0a9913e2346cb8ca0f101f193800cbf0199107c8f345b75746ad907a9602b541"
+    },
+    {
+      "path": "fmac/native/source-setup.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/source-setup.json",
+      "bytes": 4443,
+      "sha256": "1bf93fe3971e2099d8526ce37a9172d329254de80c521665bf2d5e1f87bd2c3e"
+    },
+    {
+      "path": "fmac/native/elite/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/recovery-fmac-elite/receipt.json",
+      "bytes": 15314,
+      "sha256": "b50a67371154d8998b341dd9ad1d5770db5a87f847ccb416c97f43e895bdb80b"
+    },
+    {
+      "path": "fmac/native/elite/audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/recovery-fmac-elite/audit.log",
+      "bytes": 206,
+      "sha256": "7557c9f50dcd7efa41de2b38beec37444786e1c0aa8873e396643e8e2300838b"
+    },
+    {
+      "path": "fmac/native/elite/idle-audit.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/recovery-fmac-elite/idle-audit.json",
+      "bytes": 3903,
+      "sha256": "fbb43fd94558cd7eafedb4a242f47563000d94290492a6e0a8db66f4bb9f12f6"
+    },
+    {
+      "path": "fmac/native/elite/idle-audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/recovery-fmac-elite/idle-audit.log",
+      "bytes": 350,
+      "sha256": "40f7608dcd21fa3d5ddb383f95dc9916a068babc4118ff2e9b88e52b0c0aa260"
+    },
+    {
+      "path": "fmac/native/elite/flags.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/recovery-fmac-elite/flags.txt",
+      "bytes": 3195,
+      "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+    },
+    {
+      "path": "fmac/native/elite/voice_run_generic.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/recovery-fmac-elite/voice_run_generic.function.txt",
+      "bytes": 41270,
+      "sha256": "3df8bca063fe20497ababee7470999fc9f5bfee01c8cab179c72993634db45fb"
+    },
+    {
+      "path": "fmac/native/pro/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/recovery-fmac-pro/receipt.json",
+      "bytes": 15162,
+      "sha256": "4e72f5e4396248900e9615be53d09e664ab22feba86d0bfe35d2670219217bdc"
+    },
+    {
+      "path": "fmac/native/pro/audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/recovery-fmac-pro/audit.log",
+      "bytes": 206,
+      "sha256": "7557c9f50dcd7efa41de2b38beec37444786e1c0aa8873e396643e8e2300838b"
+    },
+    {
+      "path": "fmac/native/pro/idle-audit.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/recovery-fmac-pro/idle-audit.json",
+      "bytes": 3903,
+      "sha256": "800ddaa66a236059a4a0fc8efbedcf890a2871270783d472378d60536cc71b28"
+    },
+    {
+      "path": "fmac/native/pro/idle-audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/recovery-fmac-pro/idle-audit.log",
+      "bytes": 350,
+      "sha256": "98b73fdf7182c8ac82e86608474394770cd142fd2caae17d89284203572d15b8"
+    },
+    {
+      "path": "fmac/native/pro/flags.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/recovery-fmac-pro/flags.txt",
+      "bytes": 3195,
+      "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+    },
+    {
+      "path": "fmac/native/pro/voice_run_generic.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/recovery-fmac-pro/voice_run_generic.function.txt",
+      "bytes": 41270,
+      "sha256": "3df8bca063fe20497ababee7470999fc9f5bfee01c8cab179c72993634db45fb"
+    },
+    {
+      "path": "worker-batch/host/README.md",
+      "source": "/workspace/scratch/108720a099e0/worker-batch-recovery/README.md",
+      "bytes": 4554,
+      "sha256": "cc2408f5b5e19fa9ab27c2f3235ce14bbc3cb2fcf9fc286e17d787d7c8b4bc7c"
+    },
+    {
+      "path": "worker-batch/host/TEST-PLAN.md",
+      "source": "/workspace/scratch/108720a099e0/worker-batch-recovery/TEST-PLAN.md",
+      "bytes": 4271,
+      "sha256": "6d89e5ac49578dcdb3d32ea00606191e8695461d8c5b5f92bdfebf539872018f"
+    },
+    {
+      "path": "worker-batch/host/baseline-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/worker-batch-recovery/baseline-receipt.json",
+      "bytes": 7244,
+      "sha256": "2240c6c36e556ba75e643c32f57c2a02cb27a6809cdc7a9419abd190fb14e57e"
+    },
+    {
+      "path": "worker-batch/host/candidate.patch",
+      "source": "/workspace/scratch/108720a099e0/worker-batch-recovery/candidate.patch",
+      "bytes": 1807,
+      "sha256": "99faab96303a9de8717494e06659d995d51bf7551a959b28dcbd7ae5ba5281b0"
+    },
+    {
+      "path": "worker-batch/host/check.py",
+      "source": "/workspace/scratch/108720a099e0/worker-batch-recovery/check.py",
+      "bytes": 3278,
+      "sha256": "c973949ed7264f5188ef059533d363e38fd278168e498279325cd3549370db6d"
+    },
+    {
+      "path": "worker-batch/host/exercise.c",
+      "source": "/workspace/scratch/108720a099e0/worker-batch-recovery/exercise.c",
+      "bytes": 10595,
+      "sha256": "663b38ceb50c78abe3bea7cb250ffea916eee51de9b001721eb987896cdbb325"
+    },
+    {
+      "path": "worker-batch/host/host-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/worker-batch-recovery/host-receipt.json",
+      "bytes": 14451,
+      "sha256": "db6089c3622c8a42f60e8af4a1a2d4024935c77274dd7153e6c0c65c28dd1f6c"
+    },
+    {
+      "path": "worker-batch/host/identities.json",
+      "source": "/workspace/scratch/108720a099e0/worker-batch-recovery/identities.json",
+      "bytes": 1261,
+      "sha256": "f4966d952cda7e236e1dee305157d82c2d86384afffa5b8a6dbeb95ab947700b"
+    },
+    {
+      "path": "worker-batch/host/verification-summary.json",
+      "source": "/workspace/scratch/108720a099e0/worker-batch-recovery/verification-summary.json",
+      "bytes": 1812,
+      "sha256": "104c17058d272e1e23cfb1f67fbff57e484afefcf740decd63442900153bbfd4"
+    },
+    {
+      "path": "playback/fmac-pair-summary.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-pair-summary.json",
+      "bytes": 5332,
+      "sha256": "12e86ecc43d88b77052c04f7289ee5c56016fe6ddc396d3d2c70aaa8b1d4fa68"
+    },
+    {
+      "path": "playback/fmac-input-comparison.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-input-comparison.json",
+      "bytes": 1497,
+      "sha256": "f3930a520f87a6caf5d1998ebd9dbc02cea175e9348f5c777bf6be8945b94364"
+    },
+    {
+      "path": "playback/fmac-elite-p660-owner-b-8s/capture-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/capture-receipt.json",
+      "bytes": 5490,
+      "sha256": "152c481b45a1ccf094e144adbd2156c5e4d00aecd13ff5d35541e429f13f75f3"
+    },
+    {
+      "path": "playback/fmac-elite-p660-owner-b-8s/report.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/report.json",
+      "bytes": 6702,
+      "sha256": "1e2b2986c6381619f825e21672d43eb79d2295d8ec7de71113164c500a2a232a"
+    },
+    {
+      "path": "playback/fmac-elite-p660-owner-b-8s/runtime-placement.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/runtime-placement.json",
+      "bytes": 3950,
+      "sha256": "070385090b0fa87432f99dc978f6df49f8b98434eee321ee418ba0b92b3380dc"
+    },
+    {
+      "path": "playback/fmac-elite-p660-owner-b-8s/stack-markers.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/stack-markers.json",
+      "bytes": 2268,
+      "sha256": "a93ab570e9670f24dd52d5460aa20a509360af9c0d3c2d7b265e46415869e8bd"
+    },
+    {
+      "path": "playback/stage-fmac-elite-p660-owner-b-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-fmac-elite-p660-owner-b-receipt.json",
+      "bytes": 6324,
+      "sha256": "25677e60361b26c516be795f7a023605ae02e473cea9326948003d1987c710c5"
+    },
+    {
+      "path": "playback/fmac-elite-p893-owner-a-8s/capture-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p893-owner-a-8s/capture-receipt.json",
+      "bytes": 5489,
+      "sha256": "a68315474614a473712a90c415b72e8d92c56e8ccefa4e55546ff31c0b964054"
+    },
+    {
+      "path": "playback/fmac-elite-p893-owner-a-8s/report.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p893-owner-a-8s/report.json",
+      "bytes": 6947,
+      "sha256": "98b9699b5173df3cd1dd06594358a9d371dc5524f7e1a24fb055a169fb9fbc1b"
+    },
+    {
+      "path": "playback/fmac-elite-p893-owner-a-8s/runtime-placement.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p893-owner-a-8s/runtime-placement.json",
+      "bytes": 3951,
+      "sha256": "63fb6c57614846e52adacbf8a12d8ad195c0fef1b0b3b9ea4285324025cb6bd1"
+    },
+    {
+      "path": "playback/fmac-elite-p893-owner-a-8s/stack-markers.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p893-owner-a-8s/stack-markers.json",
+      "bytes": 2268,
+      "sha256": "86781e7a5cf147b51101eca515b0875c5e818f5f52c7d7d643869e61c4c90c0c"
+    },
+    {
+      "path": "playback/stage-fmac-elite-p893-owner-a-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-fmac-elite-p893-owner-a-receipt.json",
+      "bytes": 6349,
+      "sha256": "044dce5a6a8cacd4f243f5bee0ab922fd36964cad38ed6b7f9e7eb9c832fcd98"
+    },
+    {
+      "path": "github-checkpoint-421b59d.json",
+      "source": "/workspace/scratch/108720a099e0/firmware/docs/sound/synthone-full-arrangement-recovery-20261201/github-checkpoint-421b59d.json",
+      "bytes": 859,
+      "sha256": "329201c9326e14e4331d48811ed691bfb025f095dbdea40a72dd7f3f551bc730"
+    },
+    {
+      "path": "history/README.md",
+      "source": "/workspace/scratch/108720a099e0/firmware/docs/sound/synthone-full-arrangement-recovery-20261201/history/README.md",
+      "bytes": 1250,
+      "sha256": "6ea15c11073ff96db45b1f4262f74548db2122314b4d8476e920b8114e174f23"
+    },
+    {
+      "path": "history/recovery-through-e21542a.bundle",
+      "source": "/workspace/scratch/108720a099e0/firmware/docs/sound/synthone-full-arrangement-recovery-20261201/history/recovery-through-e21542a.bundle",
+      "bytes": 549588,
+      "sha256": "ed0f2820207f9291381441ffb8d1cb8d4281fe47a6d671052817f18aa0f47242"
+    },
+    {
+      "path": "history/recovery-through-e21542a.json",
+      "source": "/workspace/scratch/108720a099e0/firmware/docs/sound/synthone-full-arrangement-recovery-20261201/history/recovery-through-e21542a.json",
+      "bytes": 2299,
+      "sha256": "670393403d76b110f2b31112719cf976562ad3da6de38e987191456f0ef74464"
+    },
+    {
+      "path": "runtime/prepare_github_snapshot.py",
+      "source": "/workspace/scratch/108720a099e0/firmware/docs/sound/synthone-full-arrangement-recovery-20261201/runtime/prepare_github_snapshot.py",
+      "bytes": 2720,
+      "sha256": "c2f2af89b7a2fb9539451b533752defc4c7ff21531d18e9a5f6f1ac23cb23396"
+    },
+    {
+      "path": "worker-batch/native/failure-summary.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/worker-batch-native/failure-summary.json",
+      "bytes": 5368,
+      "sha256": "cce1adcf6a837c534a7d96255808972498913195db5945defbaee8680d938e69"
+    },
+    {
+      "path": "worker-batch/native/elite/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/worker-batch-native/recovery-worker-batch-elite/receipt.json",
+      "bytes": 10845,
+      "sha256": "451d34c63e98173e5e68d1b39b03fc4622ee93448fa6a461a78403c0e32faf58"
+    },
+    {
+      "path": "worker-batch/native/elite/build.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/worker-batch-native/recovery-worker-batch-elite/build.log",
+      "bytes": 1904,
+      "sha256": "b41316828bfd30aaab29c1cf32288ade4ed79e0549cdec6fa338fd201fc65b27"
     }
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "bundle": "recovery-through-e21542a.bundle",
+  "bytes": 549588,
+  "sha256": "ed0f2820207f9291381441ffb8d1cb8d4281fe47a6d671052817f18aa0f47242",
+  "prerequisite_commit": "a75116c5f96cbd975feb18aff89a18f3b29e4041",
+  "source_refs": {
+    "refs/heads/lane/sound-full-arrangement-recovery-20261201": "5a155df6ee7db0f52065d1db6193c8530145b91d",
+    "refs/heads/lane/sound-s1-permanent-20261201": "f4dc922ec54f675852b015ada0fe6500136b743e",
+    "refs/heads/lane/synthone-shape-native-20261201": "c11779906889bb20de72f7da6df621f162415aa9",
+    "refs/heads/lane/synthone-compound-native-20261201": "d7f43295f169ba90afe414337c7fbc151f6b8039",
+    "refs/heads/lane/synthone-phase-floor-native-20261201": "271f496044bbb7162da0dc0b20111c51a4375a7c",
+    "refs/heads/lane/synthone-fmac-native-20261201": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+    "refs/heads/lane/synthone-generic-batch-native-20261201": "5ae26d6264ca777c82f4d1b4c93bc6c2a171eee0",
+    "refs/heads/lane/synthone-generic-batch-minsize-native-20261201": "7b72d0ba31bb1d8f98fee83c26565874ab2b929d"
+  },
+  "verify_stdout": "The bundle contains these 8 refs:\n5a155df6ee7db0f52065d1db6193c8530145b91d refs/heads/lane/sound-full-arrangement-recovery-20261201\nf4dc922ec54f675852b015ada0fe6500136b743e refs/heads/lane/sound-s1-permanent-20261201\nc11779906889bb20de72f7da6df621f162415aa9 refs/heads/lane/synthone-shape-native-20261201\nd7f43295f169ba90afe414337c7fbc151f6b8039 refs/heads/lane/synthone-compound-native-20261201\n271f496044bbb7162da0dc0b20111c51a4375a7c refs/heads/lane/synthone-phase-floor-native-20261201\ne21542a9626c6d1c564fac52948190feb90ffe9d refs/heads/lane/synthone-fmac-native-20261201\n5ae26d6264ca777c82f4d1b4c93bc6c2a171eee0 refs/heads/lane/synthone-generic-batch-native-20261201\n7b72d0ba31bb1d8f98fee83c26565874ab2b929d refs/heads/lane/synthone-generic-batch-minsize-native-20261201\nThe bundle requires this ref:\na75116c5f96cbd975feb18aff89a18f3b29e4041 \nThe bundle uses this hash algorithm: sha1\n",
+  "verify_stderr": "/workspace/scratch/108720a099e0/firmware/docs/sound/synthone-full-arrangement-recovery-20261201/history/recovery-through-e21542a.bundle is okay\n",
+  "scope": "Exact local commit objects for retained, native-tested, and rejected fit sources; not a release image or timing qualification."
+}

@@ -1,0 +1,144 @@
+{
+  "status": "SEVEN_SELECTED_MAC_OPCODES_PRESENT",
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/fmac-native-source/build/recovery-fmac-elite/smk37-elite/x0x.elf",
+    "bytes": 671536,
+    "sha256": "22beb52a7e228f3042dcb1dd689a95c94042c7813239c5e0b1f0f657906324b7"
+  },
+  "windows": [
+    {
+      "name": "held_filter_envelope",
+      "linked_pc": "0x2007af8",
+      "runtime_sram_pc": "0x1c0f978",
+      "operation": "r1 += r0 * r3 (f)",
+      "actual_instruction": " 2007af8:    3f e5 07 13       \tr1 += r0 * r3 (f)",
+      "context": [
+        " 2007aec:    d0 ec d4 20       \t\tr2 = [r13+4]",
+        " 2007af0:    d0 ec e0 31       \tr3 = [r14+16]",
+        " 2007af4:    3f e5 12 12       \tr1 = r1 * r2 (f)",
+        " 2007af8:    3f e5 07 13       \tr1 += r0 * r3 (f)",
+        " 2007afc:    d0 ec e1 11       \t[r14+16] = r1",
+        " 2007b00:    d0 ec 8d 10       \t[r8+12] = r1"
+      ],
+      "baseline_instructions": [
+        " 2007af2:    3f e5 02 03       \tr0 = r0 * r3 (f)",
+        " 2007af6:    3f e5 10 00       \tr0 = r1 + r0 (f)"
+      ]
+    },
+    {
+      "name": "fm_numerator",
+      "linked_pc": "0x20073ec",
+      "runtime_sram_pc": "0x1c0f26c",
+      "operation": "r3 += r2 * r6 (f)",
+      "actual_instruction": " 20073ec:    3f e5 27 36       \tr3 += r2 * r6 (f)",
+      "context": [
+        " 20073e0:    3f e5 42 49       \tr4 = r4 * r9 (f)",
+        " 20073e4:    3f e5 47 52       \tr5 += r4 * r2 (f)",
+        " 20073e8:    3f e5 32 25       \tr2 = r3 * r5 (f)",
+        " 20073ec:    3f e5 27 36       \tr3 += r2 * r6 (f)",
+        " 20073f0:    3f e5 33 60       \tr6 = r3 / r0 (f)",
+        " 20073f4:    60 a1             \tr0 = r6 << 1"
+      ],
+      "baseline_instructions": [
+        " 2007880:    3f e5 62 22       \tr2 = r6 * r2 (f)",
+        " 2007884:    3f e5 30 22       \tr2 = r3 + r2 (f)"
+      ]
+    },
+    {
+      "name": "carrier_accumulation",
+      "linked_pc": "0x200744a",
+      "runtime_sram_pc": "0x1c0f2ca",
+      "operation": "r7 += r0 * r1 (f)",
+      "actual_instruction": " 200744a:    3f e5 07 71       \tr7 += r0 * r1 (f)",
+      "context": [
+        " 200743e:    3f e5 22 29       \tr2 = r2 * r9 (f)",
+        " 2007442:    3f e5 27 30       \tr3 += r2 * r0 (f)",
+        " 2007446:    3f e5 32 05       \tr0 = r3 * r5 (f)",
+        " 200744a:    3f e5 07 71       \tr7 += r0 * r1 (f)",
+        " 200744e:    f5 16             \tr5 = r15",
+        " 2007450:    d4 e9 1c f0       \tr15 = [sp+28]"
+      ],
+      "baseline_instructions": [
+        " 20078e2:    3f e5 02 01       \tr0 = r0 * r1 (f)",
+        " 20078e6:    3f e5 70 70       \tr7 = r7 + r0 (f)"
+      ]
+    },
+    {
+      "name": "noise_accumulation",
+      "linked_pc": "0x20074c6",
+      "runtime_sram_pc": "0x1c0f346",
+      "operation": "r7 += r0 * r2 (f)",
+      "actual_instruction": " 20074c6:    3f e5 07 72       \tr7 += r0 * r2 (f)",
+      "context": [
+        " 20074ba:    3f e5 12 14       \tr1 = r1 * r4 (f)",
+        " 20074be:    3f e5 12 13       \tr1 = r1 * r3 (f)",
+        " 20074c2:    3f e5 02 01       \tr0 = r0 * r1 (f)",
+        " 20074c6:    3f e5 07 72       \tr7 += r0 * r2 (f)",
+        " 20074ca:    d0 ec f4 02       \tr0 = [r15+36]",
+        " 20074ce:    d0 ec 88 10       \tr1 = [r8+8]"
+      ],
+      "baseline_instructions": [
+        " 200795c:    3f e5 22 00       \tr0 = r2 * r0 (f)",
+        " 2007960:    3f e5 70 70       \tr7 = r7 + r0 (f)"
+      ]
+    },
+    {
+      "name": "bandpass_subtract_a",
+      "linked_pc": "0x20075b6",
+      "runtime_sram_pc": "0x1c0f436",
+      "operation": "r5 -= r2 * r0 (f)",
+      "actual_instruction": " 20075b6:    3f e5 28 50       \tr5 -= r2 * r0 (f)",
+      "context": [
+        " 20075ac:    d0 ec f0 43       \tr4 = [r15+48]",
+        " 20075b0:    d0 ec 8d 03       \t[r8+60] = r0",
+        " 20075b4:    65 16             \tr5 = r6",
+        " 20075b6:    3f e5 28 50       \tr5 -= r2 * r0 (f)",
+        " 20075ba:    3f e5 38 51       \tr5 -= r3 * r1 (f)",
+        " 20075be:    d0 ec 89 53       \t[r8+56] = r5"
+      ],
+      "baseline_instructions": [
+        " 2007a58:    3f e5 22 20       \tr2 = r2 * r0 (f)",
+        " 2007a5c:    3f e5 32 11       \tr1 = r3 * r1 (f)"
+      ]
+    },
+    {
+      "name": "bandpass_subtract_b",
+      "linked_pc": "0x20075ba",
+      "runtime_sram_pc": "0x1c0f43a",
+      "operation": "r5 -= r3 * r1 (f)",
+      "actual_instruction": " 20075ba:    3f e5 38 51       \tr5 -= r3 * r1 (f)",
+      "context": [
+        " 20075b0:    d0 ec 8d 03       \t[r8+60] = r0",
+        " 20075b4:    65 16             \tr5 = r6",
+        " 20075b6:    3f e5 28 50       \tr5 -= r2 * r0 (f)",
+        " 20075ba:    3f e5 38 51       \tr5 -= r3 * r1 (f)",
+        " 20075be:    d0 ec 89 53       \t[r8+56] = r5",
+        " 20075c2:    3f e5 52 04       \tr0 = r5 * r4 (f)"
+      ],
+      "baseline_instructions": [
+        " 2007a60:    3f e5 61 11       \tr1 = r6 - r1 (f)",
+        " 2007a64:    3f e5 11 12       \tr1 = r1 - r2 (f)"
+      ]
+    },
+    {
+      "name": "bandpass_output_subtract",
+      "linked_pc": "0x20075c6",
+      "runtime_sram_pc": "0x1c0f446",
+      "operation": "r0 -= r4 * r1 (f)",
+      "actual_instruction": " 20075c6:    3f e5 48 01       \tr0 -= r4 * r1 (f)",
+      "context": [
+        " 20075ba:    3f e5 38 51       \tr5 -= r3 * r1 (f)",
+        " 20075be:    d0 ec 89 53       \t[r8+56] = r5",
+        " 20075c2:    3f e5 52 04       \tr0 = r5 * r4 (f)",
+        " 20075c6:    3f e5 48 01       \tr0 -= r4 * r1 (f)",
+        " 20075ca:    d0 ec b0 13       \tr1 = [r11+48]",
+        " 20075ce:    3f e5 01 06       \tr0 = r0 - r6 (f)"
+      ],
+      "baseline_instructions": [
+        " 2007a70:    3f e5 02 04       \tr0 = r0 * r4 (f)",
+        " 2007a74:    3f e5 11 00       \tr0 = r1 - r0 (f)"
+      ]
+    }
+  ],
+  "limitation": "Opcode/source-site inspection only; numerical parity belongs to the independent linked probe"
+}

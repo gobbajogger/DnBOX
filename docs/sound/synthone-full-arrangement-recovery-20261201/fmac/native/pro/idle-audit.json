@@ -1,0 +1,194 @@
+{
+  "elf": "x0x.elf",
+  "elf_sha256": "974a2d24d54722c192d7c1618935614969ed7fd6e6d6835f12f4b9ec900613fb",
+  "copied_load_range": [
+    "0x2000180",
+    "0x2021724"
+  ],
+  "copied_exec_range": [
+    "0x1c08000",
+    "0x1c295a4"
+  ],
+  "relocation_delta": -4161920,
+  "functions": {
+    "silent_eligible": {
+      "address": "0x201f03a",
+      "size": 582,
+      "instructions": 176,
+      "direct_transfers": 62
+    },
+    "silent_advance": {
+      "address": "0x201ebb8",
+      "size": 1154,
+      "instructions": 368,
+      "direct_transfers": 37
+    },
+    "silent_history": {
+      "address": "0x2066eaa",
+      "size": 146,
+      "instructions": 47,
+      "direct_transfers": 7
+    }
+  },
+  "relative_calls": [
+    {
+      "function": "silent_eligible",
+      "pc": "0x201f21a",
+      "target": "0x2021236",
+      "symbols": [
+        "zero_bytes"
+      ]
+    },
+    {
+      "function": "silent_eligible",
+      "pc": "0x201f246",
+      "target": "0x2021236",
+      "symbols": [
+        "zero_bytes"
+      ]
+    },
+    {
+      "function": "silent_eligible",
+      "pc": "0x201f25e",
+      "target": "0x2021236",
+      "symbols": [
+        "zero_bytes"
+      ]
+    },
+    {
+      "function": "silent_eligible",
+      "pc": "0x201f26c",
+      "target": "0x2021236",
+      "symbols": [
+        "zero_bytes"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201ec82",
+      "target": "0x200c636",
+      "symbols": [
+        "fm_powf"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201ecfa",
+      "target": "0x20026c0",
+      "symbols": [
+        "fm_log2f"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201ed08",
+      "target": "0x200c5ee",
+      "symbols": [
+        "lfo01"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201ed1a",
+      "target": "0x20028b2",
+      "symbols": [
+        "fm_exp2f"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201ed64",
+      "target": "0x20026c0",
+      "symbols": [
+        "fm_log2f"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201ede8",
+      "target": "0x20013e2",
+      "symbols": [
+        "s1u_ladder_a"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201ee08",
+      "target": "0x2005ada",
+      "symbols": [
+        "fm_tanf"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201eeae",
+      "target": "0x200c208",
+      "symbols": [
+        "s1u_phaser_run"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201efb8",
+      "target": "0x200c464",
+      "symbols": [
+        "memset"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201f020",
+      "target": "0x200c464",
+      "symbols": [
+        "memset"
+      ]
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201f028",
+      "target": "0x200c464",
+      "symbols": [
+        "memset"
+      ]
+    }
+  ],
+  "absolute_history_calls": [
+    {
+      "function": "silent_eligible",
+      "pc": "0x201f1cc",
+      "instruction": "call r2",
+      "target": "0x2066eaa"
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201ebcc",
+      "instruction": "call r4",
+      "target": "0x2066eaa"
+    }
+  ],
+  "other_register_calls": [
+    {
+      "function": "silent_advance",
+      "pc": "0x201ecc6",
+      "instruction": "call r5"
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201ece6",
+      "instruction": "call r5"
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201ed46",
+      "instruction": "call r3"
+    },
+    {
+      "function": "silent_advance",
+      "pc": "0x201ee5a",
+      "instruction": "call r2"
+    }
+  ],
+  "errors": [],
+  "scope": "All direct calls/gotos in three idle functions; explicit absolute history entries. Other register calls are reported, not resolved.",
+  "result": "PASS"
+}

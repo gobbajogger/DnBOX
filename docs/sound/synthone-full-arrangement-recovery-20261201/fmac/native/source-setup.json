@@ -1,0 +1,147 @@
+{
+  "status": "CLEAN_FMAC_SOURCE_PREPARED",
+  "source": "/workspace/scratch/108720a099e0/fmac-native-source",
+  "base_commit": "271f496044bbb7162da0dc0b20111c51a4375a7c",
+  "branch": "lane/synthone-fmac-native-20261201",
+  "commit": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "tree": "32c28d367b1b8bdc51d5498829b2c8004bcd0403",
+  "firmware_tree": "1a02b726632aad8aaa4276df2e337ab7eac41f12",
+  "patch": {
+    "path": "/workspace/scratch/108720a099e0/fmac-recovery/candidate.patch",
+    "bytes": 2545,
+    "sha256": "94871772c974e683d7ca45dff40bb241bc09a271bde9440d2eee8ef24d9e3f7f"
+  },
+  "candidate_s1c": {
+    "path": "/workspace/scratch/108720a099e0/fmac-native-source/firmware/src/dsp/s1c/s1c.c",
+    "bytes": 151644,
+    "sha256": "6e10c78c67aa9cd976058e4a3204114922730c97f979e223f98d2851869ae275"
+  },
+  "unchanged_s1u": {
+    "path": "/workspace/scratch/108720a099e0/fmac-native-source/firmware/src/dsp/s1c/s1u.c",
+    "bytes": 23165,
+    "sha256": "8f04a00338f2fe78e2d50f64d9aed16d0e301abf8628a33a2af259738158da2f"
+  },
+  "host_proof": {
+    "path": "/workspace/scratch/108720a099e0/fmac-recovery/receipt.json",
+    "bytes": 47039,
+    "sha256": "5c9df937417aeb225ef86fbce01e8c09782d1f64e015e191c7671b2f6bdddf84"
+  },
+  "build_driver": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_fmac.py",
+    "bytes": 11940,
+    "sha256": "23911018e2ac6bf5f8a4c822b37b08fa25dd42d8853fd8e7b04c2094616cdaf9"
+  },
+  "driver_parent": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_phase_floor.py",
+    "bytes": 11979,
+    "sha256": "d627286e5c8c9dbc963d2b7a449b753c4c41a04c6a8dd050596eb899be86f51c"
+  },
+  "flags": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-direct-flags.txt",
+    "bytes": 3195,
+    "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+  },
+  "commands": [
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/firmware",
+      "worktree",
+      "add",
+      "-b",
+      "lane/synthone-fmac-native-20261201",
+      "/workspace/scratch/108720a099e0/fmac-native-source",
+      "271f496044bbb7162da0dc0b20111c51a4375a7c"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/fmac-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/fmac-native-source",
+      "apply",
+      "--check",
+      "/workspace/scratch/108720a099e0/fmac-recovery/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/fmac-native-source",
+      "apply",
+      "/workspace/scratch/108720a099e0/fmac-recovery/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/fmac-native-source",
+      "diff",
+      "--name-only"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/fmac-native-source",
+      "diff",
+      "--check"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/fmac-native-source",
+      "add",
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/fmac-native-source",
+      "commit",
+      "-m",
+      "Use two-rounded native MACs in generic Synth One arithmetic",
+      "-m",
+      "Extend exact MAC wrappers to the held filter envelope, FM phase numerator and carrier accumulation, grouped generic noise accumulation, and bandpass recurrence. Keep each original multiplication grouping and all state update order."
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/fmac-native-source",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/fmac-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/fmac-native-source",
+      "rev-parse",
+      "HEAD^{tree}"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/fmac-native-source",
+      "rev-parse",
+      "HEAD:firmware"
+    ]
+  ],
+  "started_utc": "2026-12-01T09:46:25.142107+00:00",
+  "ended_utc": "2026-12-01T09:46:27.094712+00:00",
+  "build_or_guest_started": false,
+  "planned_profiles": [
+    "recovery-fmac-elite",
+    "recovery-fmac-pro"
+  ],
+  "authorization": "Root granted Elite fit/closure/idle then Pro sequentially only if Elite passes; no guests",
+  "batching_or_phaser_cache_included": false
+}

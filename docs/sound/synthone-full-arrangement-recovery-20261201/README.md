@@ -3,18 +3,20 @@
 ## Current state
 
 The retained source now includes permanent placement, exact waveform paths,
-compact waveform correction, exact phaser work reduction and guarded native
-phase increments. Its firmware subtree is
-`41d34b98cef65fa0050739200177a1220175c7a9`, matching the tested private
-`271f496044bbb7162da0dc0b20111c51a4375a7c` checkpoint. Fresh eight-second
-Elite peaks are 12062 us for 660 owner B and 12267 us for wet 893 owner A.
+compact waveform correction, exact phaser work reduction, guarded native
+phase increments and exact two-round generic multiply/add instructions. Its
+firmware subtree is `1a02b726632aad8aaa4276df2e337ab7eac41f12`, matching the
+tested private `e21542a9626c6d1c564fac52948190feb90ffe9d` checkpoint. Fresh
+eight-second Elite peaks are 12009 us for 660 owner B and 12142 us for wet
+893 owner A.
 Both scenes still have DMA failures, xruns and a tail-shortening guard
 activation. **Zero-dropout/full-tail acceptance has not been achieved.**
 
 All retained changes have bounded host and linked-native semantic evidence.
 Both model builds fit, but full arrangement playback has only been measured
-on the Elite emulator. Hardware qualification remains unavailable. The two
-broader generic-batch variants failed flash fit and are not retained.
+on the Elite emulator. Hardware qualification remains unavailable. Both
+broader generic-batch variants and the smaller worker-only variant failed
+flash fit and are not retained.
 
 ### Recovery boundary
 
@@ -140,11 +142,13 @@ serialized project and event tape. Every seed stays unchanged.
 | Exact shape paths c117799 | 660, owner B | 12514 us | 100 | 200 / 627 | 1 | FAIL |
 | Compact shape + exact phaser d7f4329 | 660, owner B | 12131 us | 50 | 99 / 627 | 1 | FAIL |
 | Guarded native phase floor 271f496 | 660, owner B | 12062 us | 46 | 91 / 627 | 1 | FAIL |
+| Exact generic MAC e21542a | 660, owner B | 12009 us | 31 | 58 / 627 | 1 | FAIL |
 | Pristine a751 | 893 wet, owner A | 13640 us | 154 | 308 / 627 | 1 | FAIL |
 | Permanent placement f4dc922 | 893 wet, owner A | 13388 us | 154 | 308 / 627 | 1 | FAIL |
 | Exact shape paths c117799 | 893 wet, owner A | 12641 us | 121 | 241 / 627 | 1 | FAIL |
 | Compact shape + exact phaser d7f4329 | 893 wet, owner A | 12324 us | 83 | 166 / 627 | 1 | FAIL |
 | Guarded native phase floor 271f496 | 893 wet, owner A | 12267 us | 82 | 164 / 627 | 1 | FAIL |
+| Exact generic MAC e21542a | 893 wet, owner A | 12142 us | 58 | 113 / 627 | 1 | FAIL |
 
 The waveform candidate's 35-us peak reduction does not close the gap. It
 fits both models and passes linked-code closure audits, but its native
@@ -325,8 +329,60 @@ alignment makes total image growth 364 bytes. Adding only `minsize` produces
 the same 208-byte overflow. Neither candidate yields a final linked ELF,
 closure audit, Pro build or full-scene result. Neither is integrated into
 the retained source. The patches, host receipt and both failed build logs
-are recorded in `failed-batch/`. A smaller worker-only design is under
-investigation; it has no performance credit.
+are recorded in `failed-batch/`. The smaller worker-only design also fails
+fit, as recorded below; none has native performance credit.
+
+## Retained exact generic multiply/add improvement
+
+Seven generic arithmetic sites now use the existing opt-in native multiply/
+add or subtract helpers. The selected operations retain each intermediate
+rounding, multiplication order and subtraction order. In particular, noise
+volume is multiplied before the LFO level, and bandpass feedback keeps two
+successive subtractions before its state stores. The prepared routines and
+all other named native text regions remain byte-identical to phase-floor.
+
+The host comparison passes 9116528 exact trace bytes, including short
+906-preset/INIT smokes and directed owner, worker, alias and transition cases.
+All seven sites have positive generic execution counts. A deliberately
+single-round fused version diverges. The separate arithmetic oracle compares
+511666 cases, with NaNs checked by class rather than an unsupported C payload
+guarantee.
+
+The linked Elite comparison passes 22 paired scenarios and 435600 exact
+semantic bytes. All 390 observed native instruction results match independent
+two-round binary32 arithmetic. Twenty-four distinguish the actual result from
+fused arithmetic, including twelve positive-zero bandpass cancellation
+witnesses checked in both registers and persistent voice state. The initial
+Python parser name collision and the corrected successful run are preserved.
+
+Both models fit and pass all closure/idle audits. Elite/Pro XIP headroom stays
+124/132 bytes; permanent code, full delay ring and pool margin remain
+50432/158400/688 bytes. The generic body/frame remain 2696/92 bytes even
+though its MAC instruction count increases from 15 to 22. Register allocation
+and block layout absorb the nominal instruction-byte saving. All 2301 matching
+sized text regions were compared: only generic-body bytes change, and no
+region size changes. Physical-device arithmetic behavior remains unqualified.
+
+Matched peaks fall 53 us for 660 and 125 us for wet 893. Total savings against
+a751 are 1459 and 1498 us. Both remain over the guard-free ceiling by 1213
+and 1346 us and fail DMA, xrun and full-tail gates. Loaded repeated banks
+remain 30 and 57; first DMA failures occur around 4428.335 and 4432.382 ms.
+Guard-onset time is not established by terminal counters. Main/worker stack
+marker estimates are 2540/2128 and 2552/2128 bytes, with intact guards;
+the latter main estimate is 48 bytes higher despite unchanged static frames.
+Captured PCM differs under these scheduling/guard failures; native isolated
+proof supplies the bounded arithmetic evidence. Details are in `fmac/` and
+`playback/fmac-pair-summary.json`.
+
+The smaller worker-only follow-up passes 9695728 host comparison bytes and
+reduces upper-worker generic entries from 80 to 16 over sixteen frames while
+main/lower entries remain 16. It preserves raw scalar negative zero, nonzero
+negative stages and inactive term sentinels. Its native Elite link then
+fails with 240 bytes of XIP overflow. Generic/main/worker text grows by
+264/54/48 bytes, with two more bytes of alignment for 368 bytes total.
+The failed link emits no final ELF: no closure, native frame or numerical
+parity result is claimed, and no Pro build or guest runs. It is not
+integrated. Host and failed native receipts are in `worker-batch/`.
 
 ## Current profiling direction
 
@@ -342,9 +398,11 @@ including unused work for the pure-triangle oscillator in 660. This led to
 the measured waveform improvement above. These profile shares are attribution,
 not a predicted callback saving.
 
-Current private follow-ups inspect exact two-rounding multiply/add helpers
-in generic arithmetic and a smaller upper-worker-only batching design. The
-already retained phase-floor improvement is measured above. New candidates
+Current private follow-ups test per-render phaser-coefficient reuse under
+exact fixed-point admission and outlining generic control updates to reduce
+per-sample register pressure without a new voice loop.
+PHW is smoothed, so unconditional reuse or use of its target would be wrong.
+The retained arithmetic improvement is measured above. New candidates
 require independent native fit, equivalence and timing gates. Physical
 multiply/add rounding behavior has not been qualified on either device.
 
@@ -366,3 +424,18 @@ The evidence index verifies exact copied bytes. Compiler disassembly and
 patch context retain their original whitespace; formatting them would change
 their recorded identities. Build/test logs are tracked explicitly despite
 the repository's general log-file ignore rule.
+
+## GitHub checkpoints and exact source recovery
+
+The first published checkpoint is
+[`421b59d`](https://github.com/gobbajogger/DnBOX/commit/421b59d07fe10c7ff0677ce56b2acbe8ce3013f7),
+on `lane/sound-full-arrangement-recovery-20261201`. Its complete tree matches
+local checkpoint `5a155df6ee7db0f52065d1db6193c8530145b91d` exactly. The
+connected GitHub API publishes a new commit identity because local Git has
+no login. [Publication receipt](github-checkpoint-421b59d.json).
+
+The [source history archive](history/README.md) preserves the exact local
+commit objects used by the native proofs, including rejected batch candidates.
+This allows their original commit identities to be restored from a published
+clone instead of relying on temporary worktrees. It is source/evidence history,
+not an installable or performance-qualified firmware release.

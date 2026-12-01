@@ -1,0 +1,123 @@
+{
+  "scope": "Completed strict FMAC capture; unchanged reviewed scoring",
+  "status": "VALID_WORKLOAD_PERFORMANCE_FAIL",
+  "clock_validation_completed_by_replay": true,
+  "all150_verified": true,
+  "full_load_verified": true,
+  "seed_intact": true,
+  "overall_pass": false,
+  "first_failed_dma_edge": {
+    "event": "dma_edge",
+    "seq": 322,
+    "epoch": 1,
+    "scheduled_tick": 12753605426,
+    "observed_tick": 12753605454,
+    "retired_half": 1,
+    "active_half": 0,
+    "active_address": 29655864,
+    "bank_bytes": 4096,
+    "priming": false,
+    "geometry_ok": true,
+    "trace_gap": false,
+    "covered_bytes": 3848,
+    "first_write_tick": 12737585455,
+    "last_write_tick": 12753605400,
+    "retired_active_write": false,
+    "active_fingerprint": "e260a0570bad7c6c",
+    "retired_fingerprint": "25ed9e15f9533647",
+    "active_nonzero_words": 1024,
+    "retired_nonzero_words": 1024
+  },
+  "first_failed_dma_scheduled_guest_ms": 4428.335217361111,
+  "guard_onset_time": "Unknown; final counter does not timestamp onset",
+  "usb_note_evidence_lines": [
+    "[  4400 ms] usb out: 92 30 58",
+    "[  4403 ms] usb out: 92 34 58",
+    "[  4406 ms] usb out: 92 37 58",
+    "[  4409 ms] usb out: 92 3b 58",
+    "[  4412 ms] usb out: 92 3e 58",
+    "[  4415 ms] usb out: 92 41 58"
+  ],
+  "terminal_evidence_lines": [
+    "irq levels at the end: [3], ie true, skipped 0 cycles",
+    "last 40 ms: 76% of instructions in ISRs = 146.5 M ISR instructions per second (clock 2880 MHz)",
+    "LCD: on the wire 7% of the run (538 ms of 8000 ms)",
+    "LED on-fractions: ",
+    "SMK-37 pads (24 frames): 7f4a14 000000 7f4a14 000000 000000 000000 7f4a14 000000 000000 000000 000000 7f4a14 000000 000000 000000 000000",
+    "SMK-37 button LEDs: 15:1.00",
+    "work/panel.ppm at 8000 ms; LEDs lit: []; audio peak over the last 0.5 s: 13113",
+    "flash: 0 erases / programs"
+  ],
+  "artifacts": {
+    "run.log": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/shift0/run.log",
+      "bytes": 5798,
+      "sha256": "13d6e1e854e94d430b9b1e4e8726dc51c9f9391016e5d902539f14b9f6ec1f8d"
+    },
+    "ram.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/shift0/ram.bin",
+      "bytes": 1048576,
+      "sha256": "de9594ac38db871a22e58ff5bf1aa700874038923c793eea7e2dc60884f03adc"
+    },
+    "stereo.s16le": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/shift0/stereo.s16le",
+      "bytes": 1288192,
+      "sha256": "72dce430f3b3261da7b6a30e788a3eb7fd32b39456a7dddacf7f544b13ca72bd"
+    },
+    "dma.jsonl": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/shift0/dma.jsonl",
+      "bytes": 297596,
+      "sha256": "a9f5be9c55ef44d8b38930c13f809296f1880c50b208ad1c572237f35f4ea5d4"
+    },
+    "flash.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/shift0/flash.bin",
+      "bytes": 1048576,
+      "sha256": "f8efe398e123906882ae4f6f379be2d5534142d85f30dc201bc79fb61415c22d"
+    },
+    "scene.keys": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/shift0/scene.keys",
+      "bytes": 29,
+      "sha256": "4e14a645e88846e9e08feff941807adc06409f0fe101d8d66128a6c3455c3e23"
+    },
+    "result.json": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/shift0/result.json",
+      "bytes": 2472,
+      "sha256": "100df9dcf2d607152ea7e7a30857c30b88f45da5340fb2ad8a420932a3e31a8b"
+    }
+  },
+  "panel": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/shift0/work/panel.ppm",
+    "bytes": 5068816,
+    "sha256": "b37e198065b6995444bbb8862c8ed89be876e88085e3c647fd502c0da8ea2819"
+  },
+  "report": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/report.json",
+    "bytes": 6702,
+    "sha256": "1e2b2986c6381619f825e21672d43eb79d2295d8ec7de71113164c500a2a232a"
+  },
+  "stack_markers": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/stack-markers.json",
+    "bytes": 2268,
+    "sha256": "a93ab570e9670f24dd52d5460aa20a509360af9c0d3c2d7b265e46415869e8bd"
+  },
+  "runtime_placement": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/runtime-placement.json",
+    "bytes": 3950,
+    "sha256": "070385090b0fa87432f99dc978f6df49f8b98434eee321ee418ba0b92b3380dc"
+  },
+  "mac_runtime": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/mac-runtime.json",
+    "bytes": 2754,
+    "sha256": "e167878aa5f7abc6c3fc69097a8cf05dbcf52fad48160640f1d7c2e757ee3e04"
+  },
+  "execution_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s-execution.json",
+    "bytes": 9546,
+    "sha256": "04212e930e3fd756c8080187bd153023f6d489bec735bda997d79ca0651781b4"
+  },
+  "comparisons": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/comparisons.json",
+    "bytes": 5986,
+    "sha256": "3a519b332495e5344a76d90ee93dff4322b6a90c874ac71c27674fa7b6b4c611"
+  }
+}

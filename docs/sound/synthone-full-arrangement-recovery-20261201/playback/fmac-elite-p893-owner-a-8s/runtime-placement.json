@@ -1,0 +1,129 @@
+{
+  "status": "RUNTIME_BINDING_VERIFIED",
+  "scope": "Completed strict capture sidecar; no new guest or instruction observer",
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/fmac-native-source/build/recovery-fmac-elite/smk37-elite/x0x.elf",
+    "bytes": 671536,
+    "sha256": "22beb52a7e228f3042dcb1dd689a95c94042c7813239c5e0b1f0f657906324b7"
+  },
+  "app": {
+    "path": "/workspace/scratch/108720a099e0/fmac-native-source/build/recovery-fmac-elite/smk37-elite/x0x.bin",
+    "bytes": 552548,
+    "sha256": "d7d1e4d4caf5a18cc42bcbc174fc175c092f8011af96c82cb12643773561c69a"
+  },
+  "ram": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p893-owner-a-8s/shift0/ram.bin",
+    "bytes": 1048576,
+    "sha256": "242078e8fd24dc024083d81b9505058e18cd44ead5ec223e3898be2ebcd9006d"
+  },
+  "report": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p893-owner-a-8s/report.json",
+    "bytes": 6947,
+    "sha256": "98b9699b5173df3cd1dd06594358a9d371dc5524f7e1a24fb055a169fb9fbc1b"
+  },
+  "selectors": {
+    "s1_hot_delta": 4290805376,
+    "s1_hot_delta_hex": "0xffc07e80",
+    "expected_hot_delta": 4290805376,
+    "fm1_delay_code_delta": 0
+  },
+  "permanent": {
+    "linked_load": "0x02000180",
+    "linked_end": "0x0200c680",
+    "ram_start": "0x01c08000",
+    "ram_end": "0x01c14500",
+    "bytes": 50432,
+    "ram_code_matches_linked_app": true,
+    "sha256": "d30e3584e9c151f30716e358631e85a7afd49be8b5d7bc45b19b8dfed0b0b0ed"
+  },
+  "delay_ring": {
+    "start": "0x01c14500",
+    "end": "0x01c3afc0",
+    "bytes": 158400,
+    "former_lease_bytes": 86180,
+    "former_lease_end": "0x01c295a4",
+    "gap_to_crt_bytes": 768,
+    "nonzero_bytes_inside_former_lease": 66841,
+    "nonzero_bytes_after_former_lease": 56447,
+    "sha256": "ae3c735c75b1cc9cfff678c3fc7f74158cfd957fad621ba9d29b85a4bc22c23d"
+  },
+  "render_entries": [
+    {
+      "name": "s1c_render",
+      "bytes": 4626,
+      "linked_entry": "0x0200a048",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c11ec8"
+    },
+    {
+      "name": "split_upper",
+      "bytes": 414,
+      "linked_entry": "0x0200b25a",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c130da"
+    },
+    {
+      "name": "split_lfo_active",
+      "bytes": 100,
+      "linked_entry": "0x0200b3f8",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c13278"
+    },
+    {
+      "name": "finish_room_span",
+      "bytes": 1842,
+      "linked_entry": "0x0200b45c",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c132dc"
+    },
+    {
+      "name": "s1u_phaser_run",
+      "bytes": 236,
+      "linked_entry": "0x0200c208",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c14088"
+    },
+    {
+      "name": "phaser_ch",
+      "bytes": 332,
+      "linked_entry": "0x0200bf5a",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c13dda"
+    },
+    {
+      "name": "voice_run",
+      "bytes": 472,
+      "linked_entry": "0x0201c056",
+      "region": "lease",
+      "selected_entry_with_region_selector": "0x0201c056"
+    }
+  ],
+  "final_core1_mailbox": {
+    "job": 2707,
+    "arg": 0,
+    "fn": 29438170,
+    "check": 89848441,
+    "poll": 34107484,
+    "park": 0,
+    "alive": 1,
+    "done": 2707,
+    "bad": 0,
+    "bad_job": 0,
+    "bad_done": 0,
+    "bad_fn": 0,
+    "parked": 0,
+    "poll_max": 1653,
+    "fn_hex": "0x01c130da",
+    "fn_exact_symbols": [
+      "split_upper"
+    ]
+  },
+  "qualification": {
+    "all150_verified": true,
+    "load_verified": true,
+    "guard_activations": 1,
+    "full_drum_tails": false,
+    "overall_pass": false
+  },
+  "limitation": "Captured selectors and resident bytes bind the audited source entry routing after lease reclamation. This is not a per-instruction PC trace or proof of every possible runtime path."
+}

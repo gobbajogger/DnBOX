@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/108720a099e0/fmac-recovery/native-probe/run.py", line 264, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/108720a099e0/fmac-recovery/native-probe/run.py", line 255, in main
+    pairs=[sample(image,sym,out/model,row) for (_,image,sym),model in zip(entries,('base','fmac'))]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/108720a099e0/fmac-recovery/native-probe/run.py", line 212, in sample
+    prod=flt(word(b*c));twice=word(a+prod if sign=='+' else a-prod)
+             ^^^^^^^^^
+TypeError: 'str' object is not callable

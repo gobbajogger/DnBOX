@@ -1,0 +1,31 @@
+check_locked_settings: 20 settings ok
+In file included from firmware/src/x0x.c:209:
+firmware/src/app/ui.c:7496:15: warning: unused variable 'y0' [-Wunused-variable]
+    int i, x, y0, y1;
+              ^
+1 warning generated.
+firmware/src/dsp/juno6.c:157:29: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+ juno6_envelope_snapshot v={0};
+                            ^
+                            {}
+1 warning generated.
+firmware/src/dsp/s1c/s1c.c:3097:31: warning: unused variable 'comp_stereo' [-Wunused-variable]
+        const s1_comp_pair_fn comp_stereo =
+                              ^
+1 warning generated.
+/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: build/recovery-worker-batch-elite/smk37-elite/x0x.elf section `.data' will not fit in region `XIP'
+/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: region `XIP' overflowed by 240 bytes
+Chicago FAST32 a: 16385 bit-exact coefficients in 4078 B
+Chicago FAST32 e: 16385 bit-exact coefficients in 14399 B
+loader: image 9844 B at 0x1c0a800, bss end 0x1c0fca0
+loader: ota.bin 8724 B
+font T: BarlowSemiCondensed-SemiBold.ttf 10px h 12, digit adv 5, 1105 B
+font XS: BarlowSemiCondensed-SemiBold.ttf 12px h 15, digit adv 6, 1571 B
+font S: BarlowSemiCondensed-Medium.ttf 15px h 16, digit adv 7, 1981 B
+font B: BarlowSemiCondensed-Bold.ttf 15px h 16, digit adv 8, 2039 B
+font M: BarlowSemiCondensed-SemiBold.ttf 23px h 24, digit adv 12, 2091 B
+font L: BarlowSemiCondensed-Bold.ttf 31px h 32, digit adv 16, 1685 B
+font set barlow: 10472 B of bitmaps
+gen_drum_samples: 110549 frames (55275 bytes of ADPCM, 221098 as int16) -> x0x_drum_samples.h; tanh 1026 packed 4104->3046 B + 19 pot curves lossless-predictor 9728->1387 B -> x0x_drum_tables.h
+break bank: none (factory loops are an optional install)
+build: pi32v2/bin/ld failed

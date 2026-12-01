@@ -1,0 +1,131 @@
+{
+  "scope": "Fresh FMAC matched pair; separate from phase-floor, failed batch variants and historical ledger",
+  "native_source": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "immediate_comparator": "271f496044bbb7162da0dc0b20111c51a4375a7c",
+  "pristine_source": "a75116c5f96cbd975feb18aff89a18f3b29e4041",
+  "build_and_code_summary": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/fit-code-stack-summary.json",
+    "bytes": 9119,
+    "sha256": "09779ab35f12f58a6b817a96fa4e0c364fb8417b80ec6f18b70dfc380dae44eb"
+  },
+  "separate_native_parity_receipt": {
+    "path": "/workspace/scratch/108720a099e0/fmac-recovery/native-probe/run02/receipt.json",
+    "bytes": 130459,
+    "sha256": "003f1b30d25902596b6385134f3e5b419ce4da805f6df3e8ed00ddcdb9cec018"
+  },
+  "input_comparison": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-input-comparison.json",
+    "bytes": 1497,
+    "sha256": "f3930a520f87a6caf5d1998ebd9dbc02cea175e9348f5c777bf6be8945b94364"
+  },
+  "target_peak_us": 10809,
+  "strict_clock_mhz": 360,
+  "cycle_ticks": 8,
+  "flags_sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc",
+  "profiling": false,
+  "rows": [
+    {
+      "preset": 660,
+      "owner": "b",
+      "duration_ms": 8000,
+      "offset_ms": 0,
+      "peak_callback_us": 12009,
+      "raw_late": 31,
+      "audio_xruns": 31,
+      "dma_failed_edge_count": 58,
+      "dma_scored_halves": 627,
+      "dma_incomplete_refills": 58,
+      "dma_modified_active_banks": 28,
+      "nonzero_same_bank_repeats": 30,
+      "guard_activations": 1,
+      "full_drum_tails": false,
+      "load_verified": true,
+      "authored_parameters_verified": true,
+      "mixer_delay_verified": true,
+      "timing_pass": false,
+      "pass": false,
+      "delta_vs_phase_floor_us": -53,
+      "delta_vs_pristine_us": -1459,
+      "observed_stack_usage_bytes": {
+        "core0_irq": 2540,
+        "core1_user": 2128
+      },
+      "observed_stack_usage_delta_vs_phase_floor_bytes": {
+        "core0_irq": 0,
+        "core1_user": 0
+      },
+      "capture_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/capture-receipt.json",
+        "bytes": 5490,
+        "sha256": "152c481b45a1ccf094e144adbd2156c5e4d00aecd13ff5d35541e429f13f75f3"
+      },
+      "comparisons": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/comparisons.json",
+        "bytes": 5986,
+        "sha256": "3a519b332495e5344a76d90ee93dff4322b6a90c874ac71c27674fa7b6b4c611"
+      },
+      "runtime_placement": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/runtime-placement.json",
+        "bytes": 3950,
+        "sha256": "070385090b0fa87432f99dc978f6df49f8b98434eee321ee418ba0b92b3380dc"
+      },
+      "stack_markers": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/stack-markers.json",
+        "bytes": 2268,
+        "sha256": "a93ab570e9670f24dd52d5460aa20a509360af9c0d3c2d7b265e46415869e8bd"
+      }
+    },
+    {
+      "preset": 893,
+      "owner": "a",
+      "duration_ms": 8000,
+      "offset_ms": 0,
+      "peak_callback_us": 12142,
+      "raw_late": 58,
+      "audio_xruns": 58,
+      "dma_failed_edge_count": 113,
+      "dma_scored_halves": 627,
+      "dma_incomplete_refills": 113,
+      "dma_modified_active_banks": 55,
+      "nonzero_same_bank_repeats": 57,
+      "guard_activations": 1,
+      "full_drum_tails": false,
+      "load_verified": true,
+      "authored_parameters_verified": true,
+      "mixer_delay_verified": true,
+      "timing_pass": false,
+      "pass": false,
+      "delta_vs_phase_floor_us": -125,
+      "delta_vs_pristine_us": -1498,
+      "observed_stack_usage_bytes": {
+        "core0_irq": 2552,
+        "core1_user": 2128
+      },
+      "observed_stack_usage_delta_vs_phase_floor_bytes": {
+        "core0_irq": 48,
+        "core1_user": 0
+      },
+      "capture_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p893-owner-a-8s/capture-receipt.json",
+        "bytes": 5489,
+        "sha256": "a68315474614a473712a90c415b72e8d92c56e8ccefa4e55546ff31c0b964054"
+      },
+      "comparisons": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p893-owner-a-8s/comparisons.json",
+        "bytes": 6001,
+        "sha256": "3ffe7c9f5133818429a20199da7fae2cad3a734c313afe1141f72933b2f9367a"
+      },
+      "runtime_placement": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p893-owner-a-8s/runtime-placement.json",
+        "bytes": 3951,
+        "sha256": "63fb6c57614846e52adacbf8a12d8ad195c0fef1b0b3b9ea4285324025cb6bd1"
+      },
+      "stack_markers": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p893-owner-a-8s/stack-markers.json",
+        "bytes": 2268,
+        "sha256": "86781e7a5cf147b51101eca515b0875c5e818f5f52c7d7d643869e61c4c90c0c"
+      }
+    }
+  ],
+  "conclusion": "The recorded untouched strict reports determine acceptance. No wider grid, longer shot or Pro workload qualification."
+}

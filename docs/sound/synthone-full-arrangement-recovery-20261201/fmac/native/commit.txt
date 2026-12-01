@@ -1,0 +1,2 @@
+[lane/synthone-fmac-native-20261201 e21542a] Use two-rounded native MACs in generic Synth One arithmetic
+ 1 file changed, 8 insertions(+), 19 deletions(-)

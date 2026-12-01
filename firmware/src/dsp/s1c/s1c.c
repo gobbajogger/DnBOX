@@ -816,12 +816,8 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
             v->ea.a = pole(clampf(P(AD) * lfo10(s, P(LDEC)), 0.005f, 2.0f), s->sr);
 #endif
         }
-#if DNBOX_DIAG_PREPARED_MAC && DNBOX_DIAG_STEADY_VOICE
-        if (prepared)
-            v->fenv = v->ef.y = fm_mac_add((1.0f - v->ef.a) * (ef_atk ? 1.0f : P(FS)), v->ef.a, v->ef.y);
-        else
-#endif
-            v->fenv = v->ef.y = (1.0f - v->ef.a) * (ef_atk ? 1.0f : P(FS)) + v->ef.a * v->ef.y;
+        v->fenv = v->ef.y = fm_mac_add((1.0f - v->ef.a) * (ef_atk ? 1.0f : P(FS)),
+                                      v->ef.a, v->ef.y);
         if (ef_atk && v->ef.y > 0.99f) {
             v->ef.mode = E_DEC;
             v->ef.a = pole(P(FD), s->sr);
@@ -895,11 +891,7 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
         uint32_t carrier_step = v->fm_step;
         if (!(v->kidx == 0.0f && v->kff > 0.0f && v->kff <= 0.5f * s->sr)) {
             float mod = VOICE_SINE(v->mph) * v->kff;
-#if DNBOX_DIAG_PREPARED_MAC && DNBOX_DIAG_STEADY_VOICE
-            float dt = (prepared ? fm_mac_add(v->kff, mod, v->kidx) : v->kff + mod * v->kidx) / s->sr;
-#else
-            float dt = (v->kff + mod * v->kidx) / s->sr;
-#endif
+            float dt = fm_mac_add(v->kff, mod, v->kidx) / s->sr;
 #if DNBOX_DIAG_PREPARED_LEAVES
             carrier_step = prepared ? prepared_phase_inc(dt) : ph_inc(dt);
 #else
@@ -908,11 +900,7 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
         }
         v->mph += v->fm_step;
         float carrier = VOICE_SINE(v->cph) * v->vamp;
-#if DNBOX_DIAG_PREPARED_MAC && DNBOX_DIAG_STEADY_VOICE
-        if (prepared) y = fm_mac_add(y, carrier, P(FMV));
-        else
-#endif
-            y += carrier * P(FMV);
+        y = fm_mac_add(y, carrier, P(FMV));
         v->cph += carrier_step;
     }
 #undef VOICE_SINE
@@ -926,7 +914,7 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
         if (prepared) y = fm_mac_add(y, noise, P(NOISEV));
         else
 #endif
-            y += noise * P(NOISEV) * level;
+            y = fm_mac_add(y, noise * P(NOISEV), level);
     }
 #else
     if (P(NOISEV) != 0.0f) {
@@ -958,8 +946,9 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
 #endif
     else if (ft == 2) fo = hp2(v->bq, y, v->ka1, v->ka4, v->ka5);
     else {
-        float t = y - v->ka4 * v->bq[0] - v->ka5 * v->bq[1];
-        fo = t * v->ka1 - v->ka1 * v->bq[1];
+        float t = fm_mac_sub(y, v->ka4, v->bq[0]);
+        t = fm_mac_sub(t, v->ka5, v->bq[1]);
+        fo = fm_mac_sub(t * v->ka1, v->ka1, v->bq[1]);
         v->bq[1] = v->bq[0]; v->bq[0] = t;
     }
     return fm_mac_add(y, P(FMIX), fo - y);

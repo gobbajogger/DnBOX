@@ -1,0 +1,152 @@
+{
+  "status": "ELITE_LINK_FIT_FAIL_STOPPED",
+  "source_commit": "1cb643d73f5fd511972fc7d7a5165042da388a69",
+  "base_commit": "271f496044bbb7162da0dc0b20111c51a4375a7c",
+  "scope": "Read-only comparison of retained failed linker map with the successful phase-floor Elite map; no successful candidate application ELF or image",
+  "build_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/worker-batch-native/recovery-worker-batch-elite/receipt.json",
+    "bytes": 10845,
+    "sha256": "451d34c63e98173e5e68d1b39b03fc4622ee93448fa6a461a78403c0e32faf58"
+  },
+  "build_log": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/worker-batch-native/recovery-worker-batch-elite/build.log",
+    "bytes": 1904,
+    "sha256": "b41316828bfd30aaab29c1cf32288ade4ed79e0549cdec6fa338fd201fc65b27"
+  },
+  "source_setup": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/worker-batch-native/source-setup.json",
+    "bytes": 3658,
+    "sha256": "58b1544ded8ca8dfda22aef7e006232fcf6084821d037a2f42518bcce6e27476"
+  },
+  "baseline_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-elite/receipt.json",
+    "bytes": 15812,
+    "sha256": "c24bc0ecfbe4e0f7d110a26a4198e107de27ec22e482f1da30d44a2deb785f4a"
+  },
+  "maps": {
+    "candidate": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/worker-batch-native/recovery-worker-batch-elite/native.map",
+      "bytes": 293465,
+      "sha256": "947f3f4248b0f4b2dc86e4b0ef36f0e2a558049638443cc533c6b45b189975ee"
+    },
+    "baseline": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-elite/native.map",
+      "bytes": 292954,
+      "sha256": "bbbdbc6e87ae6162ecda5956fe255b9c8651a717dc6d4c4438278a55aee711e1"
+    }
+  },
+  "flags": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/worker-batch-native/recovery-worker-batch-elite/flags.txt",
+    "bytes": 3195,
+    "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+  },
+  "patch": {
+    "path": "/workspace/scratch/108720a099e0/worker-batch-recovery/candidate.patch",
+    "bytes": 1807,
+    "sha256": "99faab96303a9de8717494e06659d995d51bf7551a959b28dcbd7ae5ba5281b0"
+  },
+  "candidate_s1c_sha256": "4d403be2692b46a653aedc65a962ddb98357770ca36b3e606ebb72a114c6c7dc",
+  "host_receipt": {
+    "path": "/workspace/scratch/108720a099e0/worker-batch-recovery/host-receipt.json",
+    "bytes": 14451,
+    "sha256": "db6089c3622c8a42f60e8af4a1a2d4024935c77274dd7153e6c0c65c28dd1f6c"
+  },
+  "fmac_composed": false,
+  "linker_xip_overflow_bytes": 240,
+  "baseline_map_xip_headroom_bytes": 128,
+  "baseline_packaged_app_xip_headroom_bytes": 124,
+  "raw_load_extent": {
+    "origin": "0x2000120",
+    "limit": "0x2087000",
+    "baseline_end": "0x2086f80",
+    "candidate_end": "0x20870f0",
+    "baseline_bytes": 552544,
+    "candidate_bytes": 552912,
+    "delta_bytes": 368,
+    "packaged_image_note": "No candidate x0x.bin emitted. Successful baseline packaging appends4 CRC bytes, so its124B published free XIP differs from128B map headroom; failed candidate linker overflow is240B."
+  },
+  "named_code_size_changes": [
+    {
+      "section": ".text.render_permanent.s1c_render",
+      "baseline_bytes": 4626,
+      "candidate_bytes": 4680,
+      "delta_bytes": 54,
+      "baseline_entries": [
+        {
+          "address": 33595464,
+          "bytes": 4626
+        }
+      ],
+      "candidate_entries": [
+        {
+          "address": 33595728,
+          "bytes": 4680
+        }
+      ]
+    },
+    {
+      "section": ".text.render_permanent.split_upper",
+      "baseline_bytes": 414,
+      "candidate_bytes": 462,
+      "delta_bytes": 48,
+      "baseline_entries": [
+        {
+          "address": 33600090,
+          "bytes": 414
+        }
+      ],
+      "candidate_entries": [
+        {
+          "address": 33600408,
+          "bytes": 462
+        }
+      ]
+    },
+    {
+      "section": ".text.s1_generic_sram.voice_run_generic",
+      "baseline_bytes": 2696,
+      "candidate_bytes": 2960,
+      "delta_bytes": 264,
+      "baseline_entries": [
+        {
+          "address": 33583306,
+          "bytes": 2696
+        }
+      ],
+      "candidate_entries": [
+        {
+          "address": 33583306,
+          "bytes": 2960
+        }
+      ]
+    }
+  ],
+  "total_text_section_delta_bytes": 368,
+  "named_code_delta_bytes": 366,
+  "remaining_alignment_or_padding_delta_bytes": 2,
+  "generic_input_section_count": 1,
+  "candidate_map_memory": {
+    "permanent_bytes": 50800,
+    "leased_bytes": 86180,
+    "ring_bytes": 158400,
+    "ring_start": "0x1c14670",
+    "ring_end": "0x1c3b130",
+    "ring_to_crt_gap_bytes": 400,
+    "ordinary_ram_free_bytes": 724,
+    "pool_margin_bytes": 688
+  },
+  "completed_gates": {
+    "elite_fit": false,
+    "full_closure_audit": false,
+    "idle_audit": false,
+    "pro_build": false,
+    "native_target_parity": false,
+    "full_guest": false
+  },
+  "limitations": [
+    "No successful application ELF, so no actual native disassembly/frame/ABI or helper-closure claim.",
+    "The map contains one generic input section but cannot establish all machine-level execution details.",
+    "Source, failed profile, exact command logs and map are retained unchanged. No attribute-only retry was attempted."
+  ],
+  "heavy_window_released": true
+}

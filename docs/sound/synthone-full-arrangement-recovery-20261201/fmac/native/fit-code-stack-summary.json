@@ -1,0 +1,224 @@
+{
+  "status": "BOTH_MODELS_FIT_CLOSURE_IDLE_AND_SEVEN_MAC_SITES_PASS",
+  "scope": "Build and static native inspection only; independent linked numerical proof and strict workload replay pending",
+  "source_commit": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "base_commit": "271f496044bbb7162da0dc0b20111c51a4375a7c",
+  "source_setup": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/source-setup.json",
+    "bytes": 4443,
+    "sha256": "1bf93fe3971e2099d8526ce37a9172d329254de80c521665bf2d5e1f87bd2c3e"
+  },
+  "s1c_sha256": "6e10c78c67aa9cd976058e4a3204114922730c97f979e223f98d2851869ae275",
+  "unchanged_s1u_sha256": "8f04a00338f2fe78e2d50f64d9aed16d0e301abf8628a33a2af259738158da2f",
+  "models": {
+    "elite": {
+      "receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/recovery-fmac-elite/receipt.json",
+        "bytes": 15314,
+        "sha256": "b50a67371154d8998b341dd9ad1d5770db5a87f847ccb416c97f43e895bdb80b"
+      },
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/fmac-native-source/build/recovery-fmac-elite/smk37-elite/x0x.elf",
+        "bytes": 671536,
+        "sha256": "22beb52a7e228f3042dcb1dd689a95c94042c7813239c5e0b1f0f657906324b7"
+      },
+      "app": {
+        "path": "/workspace/scratch/108720a099e0/fmac-native-source/build/recovery-fmac-elite/smk37-elite/x0x.bin",
+        "bytes": 552548,
+        "sha256": "d7d1e4d4caf5a18cc42bcbc174fc175c092f8011af96c82cb12643773561c69a"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/fmac-native-source/build/recovery-fmac-elite/x0x-smk37-elite.fwsc",
+        "bytes": 857761,
+        "sha256": "cb1956ce2270ef9e25122cb709a16f8190ae2d294dfde84dbdeee9d0cde9614e"
+      },
+      "app_bytes": 552548,
+      "xip_free_bytes": 124,
+      "permanent_bytes": 50432,
+      "leased_bytes": 86180,
+      "pool_margin_bytes": 688,
+      "ordinary_ram_free_bytes": 724,
+      "audited_transfers": 7086,
+      "full_and_idle_audits_pass": true,
+      "delay_ring_start": "0x1c14500",
+      "delay_ring_end": "0x1c3afc0",
+      "delay_ring_bytes": 158400,
+      "ring_to_crt_gap_bytes": 768,
+      "generic_own_frame": {
+        "saved_register_bytes": 52,
+        "local_bytes": 40,
+        "own_frame_bytes": 92
+      },
+      "generic_body_bytes": 2696,
+      "generic_code_sha256": "c7754fa9806b3bb76c2d125f723f484e92ebd8b419ac06a2417a942ed90ebc7d",
+      "unchanged_selected_functions": {
+        "voice_run_prepared_steady_edge": {
+          "bytes": 730,
+          "sha256": "cafef4e9eccbddaf4f44342cb58705fad3692ba2d0d8611cd6192a1cbf229d6a",
+          "byte_identical_to_matching_phase_floor_model": true
+        },
+        "voice_run_prepared_edge": {
+          "bytes": 1174,
+          "sha256": "4ddcd68f64f43d7b8141ddc9fe7d8e81ba8fc1f7027c6c322c8ea2a69779764d",
+          "byte_identical_to_matching_phase_floor_model": true
+        },
+        "voice_run_prepared": {
+          "bytes": 530,
+          "sha256": "f9005f728d3b44fee34ede4c6314575f40bd794f55fc25bae07074e872df5d32",
+          "byte_identical_to_matching_phase_floor_model": true
+        },
+        "shape_morph": {
+          "bytes": 520,
+          "sha256": "c165ee7557bf9a6f9bb155a1748c9d7b0ceafc507ad64065209e40009b394924",
+          "byte_identical_to_matching_phase_floor_model": true
+        },
+        "osc_pair": {
+          "bytes": 366,
+          "sha256": "e6efd39b50764670944e36735cff20fc6b772cd89c909c81fb80bafa275d161e",
+          "byte_identical_to_matching_phase_floor_model": true
+        },
+        "s1c_render": {
+          "bytes": 4626,
+          "sha256": "40aaa8db828c552d3c1dc87f5f6533194f869fa308fcfeb6dd8fa10bc10a87ce",
+          "byte_identical_to_matching_phase_floor_model": true
+        },
+        "split_upper": {
+          "bytes": 414,
+          "sha256": "e951c2cfda0b09c27a74ecddd65282528b1807904ea76c036003436db7470271",
+          "byte_identical_to_matching_phase_floor_model": true
+        },
+        "voice_run": {
+          "bytes": 472,
+          "sha256": "c567ba5b302714e7626e598be1c285843da6ba8cd0723946c68e4ace0c79fc17",
+          "byte_identical_to_matching_phase_floor_model": true
+        }
+      },
+      "named_code_ranges_checked": 2301,
+      "named_code_size_changes": [],
+      "named_code_byte_changes": [
+        "voice_run_generic"
+      ]
+    },
+    "pro": {
+      "receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/recovery-fmac-pro/receipt.json",
+        "bytes": 15162,
+        "sha256": "4e72f5e4396248900e9615be53d09e664ab22feba86d0bfe35d2670219217bdc"
+      },
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/fmac-native-source/build/recovery-fmac-pro/smk37/x0x.elf",
+        "bytes": 671528,
+        "sha256": "974a2d24d54722c192d7c1618935614969ed7fd6e6d6835f12f4b9ec900613fb"
+      },
+      "app": {
+        "path": "/workspace/scratch/108720a099e0/fmac-native-source/build/recovery-fmac-pro/smk37/x0x.bin",
+        "bytes": 552540,
+        "sha256": "f8bdbeedb47ceb2c573aeb0439e539740a6b8ff6d02b0a57479690a26b8a009a"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/fmac-native-source/build/recovery-fmac-pro/x0x-smk37.fwsc",
+        "bytes": 857761,
+        "sha256": "36d1ac0fe696a88cfe89c82c75eb0e733d4cdaed7c69b850056b3f0d509441b3"
+      },
+      "app_bytes": 552540,
+      "xip_free_bytes": 132,
+      "permanent_bytes": 50432,
+      "leased_bytes": 86180,
+      "pool_margin_bytes": 688,
+      "ordinary_ram_free_bytes": 724,
+      "audited_transfers": 7086,
+      "full_and_idle_audits_pass": true,
+      "delay_ring_start": "0x1c14500",
+      "delay_ring_end": "0x1c3afc0",
+      "delay_ring_bytes": 158400,
+      "ring_to_crt_gap_bytes": 768,
+      "generic_own_frame": {
+        "saved_register_bytes": 52,
+        "local_bytes": 40,
+        "own_frame_bytes": 92
+      },
+      "generic_body_bytes": 2696,
+      "generic_code_sha256": "c7754fa9806b3bb76c2d125f723f484e92ebd8b419ac06a2417a942ed90ebc7d",
+      "unchanged_selected_functions": {
+        "voice_run_prepared_steady_edge": {
+          "bytes": 730,
+          "sha256": "cafef4e9eccbddaf4f44342cb58705fad3692ba2d0d8611cd6192a1cbf229d6a",
+          "byte_identical_to_matching_phase_floor_model": true
+        },
+        "voice_run_prepared_edge": {
+          "bytes": 1174,
+          "sha256": "4ddcd68f64f43d7b8141ddc9fe7d8e81ba8fc1f7027c6c322c8ea2a69779764d",
+          "byte_identical_to_matching_phase_floor_model": true
+        },
+        "voice_run_prepared": {
+          "bytes": 530,
+          "sha256": "f9005f728d3b44fee34ede4c6314575f40bd794f55fc25bae07074e872df5d32",
+          "byte_identical_to_matching_phase_floor_model": true
+        },
+        "shape_morph": {
+          "bytes": 520,
+          "sha256": "c165ee7557bf9a6f9bb155a1748c9d7b0ceafc507ad64065209e40009b394924",
+          "byte_identical_to_matching_phase_floor_model": true
+        },
+        "osc_pair": {
+          "bytes": 366,
+          "sha256": "e6efd39b50764670944e36735cff20fc6b772cd89c909c81fb80bafa275d161e",
+          "byte_identical_to_matching_phase_floor_model": true
+        },
+        "s1c_render": {
+          "bytes": 4626,
+          "sha256": "34a40e98990707a7910ce4c3d71ff0afa6e22a662bd116c08ef1acbcf46041fe",
+          "byte_identical_to_matching_phase_floor_model": true
+        },
+        "split_upper": {
+          "bytes": 414,
+          "sha256": "e951c2cfda0b09c27a74ecddd65282528b1807904ea76c036003436db7470271",
+          "byte_identical_to_matching_phase_floor_model": true
+        },
+        "voice_run": {
+          "bytes": 472,
+          "sha256": "c567ba5b302714e7626e598be1c285843da6ba8cd0723946c68e4ace0c79fc17",
+          "byte_identical_to_matching_phase_floor_model": true
+        }
+      },
+      "named_code_ranges_checked": 2301,
+      "named_code_size_changes": [],
+      "named_code_byte_changes": [
+        "voice_run_generic"
+      ]
+    }
+  },
+  "seven_selected_sites": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/seven-mac-windows.json",
+    "bytes": 5925,
+    "sha256": "0a9913e2346cb8ca0f101f193800cbf0199107c8f345b75746ad907a9602b541"
+  },
+  "generic_body_count": 1,
+  "generic_native_mac_counts": {
+    "baseline": 15,
+    "candidate": 22
+  },
+  "generic_disassembly_instruction_rows": {
+    "baseline": 800,
+    "candidate": 790
+  },
+  "generic_static_call_count": {
+    "baseline": 15,
+    "candidate": 15
+  },
+  "generic_code_identical_between_models": true,
+  "code_size_delta_bytes": 0,
+  "generic_frame_delta_bytes": 0,
+  "limitations": [
+    "Static instruction rows are not dynamic execution counts or cycle estimates.",
+    "The compiler changes generic block order and register allocation; no timing benefit is inferred.",
+    "No new runtime stack watermark or workload qualification is provided."
+  ],
+  "no_batching_or_phaser_cache": true,
+  "firmware_guests_launched": false,
+  "host_proof": {
+    "path": "/workspace/scratch/108720a099e0/fmac-recovery/receipt.json",
+    "bytes": 47039,
+    "sha256": "5c9df937417aeb225ef86fbce01e8c09782d1f64e015e191c7671b2f6bdddf84"
+  }
+}
