@@ -72,10 +72,12 @@ static void break_layout_controls(void)
         cell_value(cx,vc(&FONT_B,39,13),num,unit,touched?C_WHITE:C_HI);
     }
     if(ui.view==V_SEQ&&pgi==0){
-        char t[20];
-        put_i(put_s(t,"A SLICES "),(int)brk_slice_count(&cur_pat()->brk,0));
-        cv_text(105,vc(&FONT_T,17,10),&FONT_T,t,C_GRAY);
-        put_i(put_s(t,"B SLICES "),(int)brk_slice_count(&cur_pat()->brk,1));
-        cv_text(105,vc(&FONT_T,31,10),&FONT_T,t,C_GRAY);
+        /* The read-only slice counts sit centred in the empty cells beside
+         * RATE (one column each), not bunched in a corner. */
+        for(int b=0;b<2;b++){
+            char t[20];
+            put_i(put_s(t,b?"B SLICES ":"A SLICES "),(int)brk_slice_count(&cur_pat()->brk,b));
+            text_c(centers[b+1],vc(&FONT_T,24,10),&FONT_T,t,C_GRAY);
+        }
     }
 }

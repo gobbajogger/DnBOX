@@ -93,7 +93,8 @@ static void break_layout_footer(void)
     if(count<1)count=1;
     for(int i=0;i<16;i++){
         int x=sequence?64+i*10:9+i*14,on=(bp->steps>>i)&1u;char t[4];
-        put_i(t,i+1);text_c(x+5,vc(&FONT_T,(sequence?211:214)-KNOB_Y,9),&FONT_T,t,C_GRAY);
+        /* SEQ's 10 px columns: number the beat starts (1 5 9 13), not 10-16 jammed together */
+        put_i(t,i+1);if(!sequence || !(i&3))text_c(x+5,vc(&FONT_T,(sequence?211:214)-KNOB_Y,9),&FONT_T,t,C_GRAY);
         if(bp->slice[i])put_i(t,(bp->slice[i]-1)%count+1);else put_s(t,"-");
         text_c(x+5,vc(&FONT_T,(sequence?219:224)-KNOB_Y,9),&FONT_T,t,bp->slice[i]?(on?C_HI:C_DIM):C_DIM);
         if(!sequence)cv_rect(x,234-KNOB_Y,11,4,i==ph?C_WHITE:on?part_col():C_LINE);

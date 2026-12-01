@@ -343,8 +343,10 @@ static UI_DRAW void dv_glyph(pref_t r, float ev, float ox, float oy, float sx, f
             int x = (int)ox, y = (int)oy + 19;
             int h = (int)(18.f*q+.5f);
             uint16_t ink = live && age < 30u ? C_WHITE : col;
-            cv_rect(x+7,y,35,1,col);
-            if (h) cv_rect(x+2,y-h+1,2,h,ink);
+            /* One connected 2 px stroke like TUNE/DEPTH/PITCH: click up from
+             * the baseline, never a detached speck. */
+            cv_line_aa(x+3,y,x+42,y,col);        /* baseline */
+            cv_line_aa(x+3,y-h,x+3,y,ink);       /* click, joined at x+3 */
             return;
         }
         /* Normalized rising-edge symbol: x encodes attack AMOUNT, not time.
@@ -478,11 +480,11 @@ static UI_DRAW void dv_glyph(pref_t r, float ev, float ox, float oy, float sx, f
         return;
     }
     if (role == DG_ACCENT) {
-        /* The focused standard KIT slot uses the shared strike peaks. */
+        /* 909 KICK's focused KIT VELOCITY DEPTH keeps the shared strike peaks;
+         * every 808 KIT ACCENT uses the four growing bars (page-00, HANDCLAP). */
         if (sx == DV_ACTIVE_SINGLE_SCALE && sy == DV_ACTIVE_SINGLE_SCALE &&
             pg.n && pg.group[cur_page()] == GR_KIT &&
-            ((r.a == T_808 && ui.sel[PART_808] != D8_CP && name_is(d,"Accent")) ||
-             (r.a == T_909 && ui.sel[PART_909] == DR_BD && r.b == NDRUM && r.c == 1))) {
+            r.a == T_909 && ui.sel[PART_909] == DR_BD && r.b == NDRUM && r.c == 1) {
             dg_accent((int)ox+4,(int)oy,43,22,q,live,e,col);
             return;
         }
@@ -561,6 +563,8 @@ static UI_DRAW int dv_909_curve(int voice,drum_curve_t *curve)
     int pot=voice<=DR_HT?1:voice==DR_CH || voice==DR_OH?0:2;
     float horizon;
     if(!drum909_param_si(voice,pot,127,&horizon))return 0;
+    /* The committed DECAY/TAIL/TONE, not the engine's last-applied copy. */
+    drum909_param_si(voice,pot,matrix_value(PR(R_ENG,T_909,voice,pot)),&v.decay_ms);
     memset(curve,0,sizeof *curve);
     curve->peak=v.peak;
     curve->elapsed=v.elapsed_ms;
@@ -644,36 +648,6 @@ static UI_DRAW void dv_curve_row(drum_curve_t *v,int kick,int top,int bottom,uin
     }
 }
 
-/* A bounded stage curve is a target-law preview. The separate right-hand
- * level tick is actual owner state, not reconstructed horizontal progress. */
-static UI_DRAW void dv_bound_stage(drum_curve_t *v,int stage,int top,int off,uint16_t col)
-{
-    if(!v || !(v->peak>=0 && v->peak<1.e30f) ||
-       !(v->rise_tau>0 && v->rise_tau<1.e30f) ||
-       !(v->rise_end>0 && v->rise_end<1.e30f) ||
-       !(v->fall>0 && v->fall<1.e30f) ||
-       !(v->window>0 && v->window<1.e30f))return;
-    float points[68],window=stage==1?90.f:stage==2?650.f:v->window;
-    float end=stage==1?fm_minf(window,v->rise_end):window;
-    int height=stage==0?48:20,bottom=top+height;
-    int used=0,knot=stage!=0;
-    for(int i=0;i<=32;) {
-        float ms=end*i/32.f;
-        if(!knot && v->rise_end<ms){ms=v->rise_end;knot=1;}else i++;
-        float level=stage==1?1.f-fm_expf(-ms/v->rise_tau):
-                    stage==2?dv_curve_level(v,v->delay+v->rise_end+v->hold+ms):dv_curve_level(v,ms);
-        points[2*used]=13.f+214.f*ms/window;
-        points[2*used+1]=bottom-off-height*fm_clampf(level,0,1);used++;
-    }
-    cv_poly_aa(points,used,col);
-    char label[16];put_s(put_i(label,(int)window),"ms");
-    cv_text(13,bottom-off,&FONT_T,"0",SOUND_GRAY);
-    text_r(227,bottom-off,&FONT_T,label,SOUND_GRAY);
-    if(v->elapsed>=0 && v->level>=0 && v->level<1.e30f) {
-        int y=bottom-off-(int)(height*fm_clampf(v->level,0,1)+.5f);
-        cv_rect(230,y,3,1,SOUND_INK);
-    }
-}
 /* Shared identity and white-key window. Preserve selected-owner bounds and
  * the legacy generic window fallback; neither changes sequencer state. */
 static UI_DRAW void dv_voice_steps(int t,int v,int identity_y,int step_y,int strict)
@@ -697,66 +671,6 @@ static UI_DRAW void dv_voice_steps(int t,int v,int identity_y,int step_y,int str
         cv_rect(sx,step_y,11,4,live?C_WHITE:hit?col:SOUND_LINE);
         put_i(label,absolute+1);text_c(sx+5,step_y+6,&FONT_T,label,SOUND_GRAY);
     }
-}
-
-/* Nominal target 99% stage duration, never an observed transition time. */
-/* One readout per stage: its physical 99% duration where the owner has a curve, else the knob
- * percentage. Never both (FINAL-REFERENCES 808-HANDCLAP: "% alongside ms"). */
-static UI_DRAW void dv_stage_value(char *out,char stage,int lettered,int have,float ms,int raw)
-{
-    char *q=out;if(lettered){*q++=stage;*q++=' ';}
-    if(have)put_s(put_d1(q,ms,0),"ms");else put_s(put_i(q,(raw*100+63)/127),"%");
-}
-
-static UI_DRAW void dv_cp_stage_page(int band)
-{
-    int off=HDR_H+band*BAND_H,page=cur_page();
-    uint16_t col=part_col(),ink=page==0?SOUND_INK:SOUND_GRAY;
-    drum_curve_t attack={.elapsed=-1},decay={.elapsed=-1};
-    int choice=matrix_value(pg.r[0][2]);
-    int attack_owner=engine_drum808_param_curve_preview(D8_CP,3,choice,matrix_value(pg.r[0][1]),&attack);
-    int decay_owner=engine_drum808_param_curve_preview(D8_CP,2,choice,matrix_value(pg.r[0][3]),&decay);
-    int selected=decay_owner==D8S_MA+1;
-    rbox(3,24-off,234,213,UI_PANEL_RADIUS,SOUND_FACE);
-    cv_text(11,28-off,&FONT_T,page==0?"SOUND":"KIT",ink);
-    if(!key_sounds())cv_text(91,28-off,&FONT_T,"KEY SOUND OFF",SOUND_GRAY);
-    char label[32];put_i(put_s(put_i(label,page+1),"/"),pg.n);
-    text_r(232,28-off,&FONT_T,label,SOUND_GRAY);
-    const int slots[2]={0,2};
-    for(int i=0;i<2;i++) {
-        pref_t r=pg.r[0][slots[i]];int center=i?155:83,value=matrix_value(r);
-        text_c(center,40-off,&FONT_T,i?"TYPE":"TUNE",SOUND_GRAY);   /* the bank title above is SOUND */
-        dv_glyph(r,ui_ease_float(r,value),center-22,53-off,1.375f,1.f,col);
-        dv_value_text(r,value,center,72-off,SOUND_WHITE,1);
-    }
-    /* TYPE CLAP: the clap's own attack (its rise comes from the shared MA stage); only
-     * TYPE MARACAS names the maracas. */
-    cv_text(13,88-off,&FONT_T,selected?"MARACAS AD":"ATTACK",SOUND_GRAY);
-    int have_a=attack_owner==D8S_MA+1;
-    dv_stage_value(label,'A',selected,have_a,attack.rise_end,matrix_value(pg.r[0][1]));
-    if(selected)cv_text(13,100-off,&FONT_T,label,ink);
-    else text_r(227,88-off,&FONT_T,label,ink);
-    if(selected) {
-        /* Both editable stages belong to MA: one AD graph, never two owners. */
-        dv_stage_value(label,'D',1,decay_owner==D8S_MA+1,decay.fall*4.60517f,matrix_value(pg.r[0][3]));
-        text_r(227,100-off,&FONT_T,label,ink);
-        if(have_a) {
-            decay.rise_tau=attack.rise_tau;decay.rise_end=attack.rise_end;
-            if(attack.elapsed>=0){decay.elapsed=attack.elapsed;decay.level=attack.level;}
-        }
-        dv_bound_stage(&decay,0,116,off,col);
-    } else {
-        if(have_a)dv_bound_stage(&attack,1,100,off,col);
-        text_c(120,132-off,&FONT_T,"CLAP DECAY",SOUND_GRAY);
-        dv_stage_value(label,'D',0,decay_owner==D8S_CP+1,decay.fall*4.60517f,matrix_value(pg.r[0][3]));
-        text_r(227,132-off,&FONT_T,label,ink);
-        if(decay_owner==D8S_CP+1)dv_bound_stage(&decay,2,144,off,col);
-    }
-    pref_t kit=pg.r[1][0];int kv=matrix_value(kit);
-    cv_text(11,180-off,&FONT_T,"KIT ACCENT",page==1?SOUND_INK:SOUND_GRAY);
-    dv_glyph(kit,ui_ease_float(kit,kv),105,179-off,.7f,.7f,col);
-    dv_value_text(kit,kv,214,180-off,SOUND_WHITE,0);
-    dv_voice_steps(T_808,D8_CP,200-off,212-off,1);
 }
 
 static UI_DRAW void dv_upper_caption(char *caption,const x0x_param_t *d,int max)
@@ -803,8 +717,7 @@ static UI_DRAW void dv_untimed_row(int t,int v,int top,int bottom,uint16_t col)
     if(bottom<cv_y0 || top>=cv_y1 || bottom-top<20)return;
     bottom=dv_level_axes(top,bottom);
     cv_line(33,bottom,227,bottom,SOUND_LINE);
-    if(t!=T_808)return;
-    pref_t r=find_ref(t,v,"Decay");          /* 808 pots are 0..127 */
+    pref_t r=find_ref(t,v,"Decay");          /* only 808 voices reach here */          /* 808 pots are 0..127 */
     if(r.kind!=R_ENG)return;
     float q=(float)matrix_value(r)/127.f,g=.1f+q*(.3f+.535f*q),lv=1.f,x=33.f,xy[130];
     for(int i=0;i<130;i+=2,lv*=g,x+=3.03125f){xy[i]=x;xy[i+1]=bottom-(bottom-top)*lv;}
@@ -842,7 +755,6 @@ static UI_DRAW void draw_drum_voice(int band)
     int live;
     int body_y, yb;
     cv_rect(0, 0, 240, bh, SOUND_BASE);
-    if(t==T_808 && v==D8_CP){dv_cp_stage_page(band);return;}
 
     /* body surface + banks: R22 y=24 (screen) => main y=4, height grows with bank count. */
     yb = DV_MAIN(24);
@@ -930,8 +842,7 @@ static UI_DRAW void draw_drum_voice(int band)
                 float ev;
                 if (r.kind == R_NONE) continue;
                 ev_i = matrix_value(r);
-                ev = ui_ease_float(r,ev_i);
-                /* Only the pictogram eases; numeric state is committed now. */
+                ev = (float)ev_i;   /* the committed value: glyph and number move together */
                 int multi = cells > 1;
                 const dv_bank_slot_t *slot = &dv_bank_slots[active][multi];
                 int row_y = y - off;
@@ -977,6 +888,22 @@ static UI_DRAW void draw_drum_voice(int band)
                 curve.window=160;
                 graph=1;
             } else graph=t==T_808?engine_drum808_curve(v,&curve):dv_909_curve(v,&curve);
+            if(graph && t==T_808 && v==D8_CP) {
+                /* The committed TYPE/DECAY/ATTACK through the engine's own
+                 * preview (no new law): the same documented CP or MA curve. */
+                drum_curve_t pv,pa;
+                int sel=matrix_value(PR(R_ENG,T_808,D8_CP,4))?1:0;
+                int owner=engine_drum808_param_curve_preview(D8_CP,2,sel,matrix_value(PR(R_ENG,T_808,D8_CP,2)),&pv);
+                if(owner) {
+                    if(owner==D8S_MA+1 && engine_drum808_param_curve_preview(D8_CP,3,sel,matrix_value(PR(R_ENG,T_808,D8_CP,3)),&pa)) {
+                        pv.rise_tau=pa.rise_tau;pv.rise_end=pa.rise_end;
+                    }
+                    /* the live hit marker stays the latched owner's (CP has the delay) */
+                    int same=(owner==D8S_CP+1)==(curve.delay>0);
+                    pv.elapsed=same?curve.elapsed:-1.f;pv.level=curve.level;
+                    curve=pv;
+                }
+            }
             char id[32];
             int icon_x=DV_ROLE_ICON_X(tw(&FONT_T,dv_identity(id,t,v)));
             /* The small role icon is the 909-style mark (808 bodies with legs read
@@ -1001,9 +928,14 @@ static UI_DRAW void draw_drum_voice(int band)
                     else if(t==T_808 && v==D8_CB)role="BODY ENV";
                     else if(t==T_808 && v==D8_CY)role="SUSTAIN";
                 }
-                cv_text(133,body_y+3-off,&FONT_T,role,gray);
-                if(graph)dv_curve_row(&curve,kick_kit,body_y+17-off,step_top-4-off,col);
-                else dv_untimed_row(t,v,body_y+17-off,step_top-4-off,col);
+                /* 909 RIMSHOT: no engine decay view, so no empty AMP ENV chart;
+                 * its own body glyph (hit-animated) holds the panel instead. */
+                if(!graph && t==T_909)dv_body_pictogram(t,v,87,body_y+12-off,1.f,env,col);
+                else {
+                    cv_text(133,body_y+3-off,&FONT_T,role,gray);
+                    if(graph)dv_curve_row(&curve,kick_kit,body_y+17-off,step_top-4-off,col);
+                    else dv_untimed_row(t,v,body_y+17-off,step_top-4-off,col);
+                }
             }
             dv_voice_steps(t,v,body_y+3-off,step_top-off,0);
         }

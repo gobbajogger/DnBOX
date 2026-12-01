@@ -6088,15 +6088,11 @@ static int matrix_three_rows(void)
 static uint16_t dim(uint16_t c, int t) { return blend(C_BLACK, c, t); }
 
 static int32_t tw(const felucca_font_t *f, const char *s) { return text_w(f, s); }
-/* MIX strip names (38 px pitch): full words unless two neighbours would collide */
+/* MIX strip names (38 px pitch): the full page name in the caption face.
+ * FONT_T CHICAGO is 34 px, so neighbours keep >= 8 px; no short names. */
 static UI_DRAW void mix_strip_names(const char *nm[NPARTS])
 {
     for (int pos = 0; pos < NPARTS; pos++) nm[pos] = part_display(part_at(pos));
-    for (int pos = 0; pos + 1 < NPARTS; pos++)
-        if (tw(&FONT_XS, nm[pos]) / 2 + tw(&FONT_XS, nm[pos + 1]) / 2 + 1 > 38) {   /* >= 1 px apart, different inks */
-            int wide = tw(&FONT_XS, nm[pos]) >= tw(&FONT_XS, nm[pos + 1]) ? pos : pos + 1;
-            nm[wide] = part_s(part_at(wide));
-        }
 }
 
 /* gen_font measures these rows before encoding the bitmap, identically for
@@ -7558,12 +7554,12 @@ static UI_DRAW void draw_mix(int band)
             if(engine_guard_active())text_r(229,49,&FONT_XS,"GUARD",C_AMB);
             return;
         }
-        if (!master && !wave) {                        /* strip names: full words unless two neighbours collide */
+        if (!master && !wave) {                        /* strip names: full page names, FONT_T */
             const char *nm[NPARTS];
             mix_strip_names(nm);
             for (int pos = 0; pos < NPARTS; pos++) {
                 p = part_at(pos);
-                text_c(6 + pos * 38 + 13, 0, &FONT_XS, nm[pos], part_muted(p) ? C_GRAY : PART_COL[p]);
+                text_c(6 + pos * 38 + 13, 1, &FONT_T, nm[pos], part_muted(p) ? C_GRAY : PART_COL[p]);
             }
         }
         night_panel(0,14,118,31,0);
@@ -7950,8 +7946,10 @@ static UI_DRAW void draw_list(int band)
                            (unit[0] ? tw(&FONT_XS,unit)+2 : 0);
                 if (tw(nf,num) > room) nf = tw(&FONT_XS,num) <= room ? &FONT_XS : &FONT_T;
             }
-            int32_t ny = vc(nf, y + 1 + inset, 18), ux = (r.kind==R_PARTON?158:226) - tw(&FONT_XS, unit);
-            cv_text(ux, base_y(nf, ny, &FONT_XS), &FONT_XS, unit, sel ? C_WHITE : C_GRAY);
+            /* "steps" in the caps-only T face reads STEPS, as on the SEQ page (cell_value) */
+            const felucca_font_t *uf = unit[0] && unit[1] && unit[2] == 'e' ? &FONT_T : &FONT_XS;
+            int32_t ny = vc(nf, y + 1 + inset, 18), ux = (r.kind==R_PARTON?158:226) - tw(uf, unit);
+            cv_text(ux, base_y(nf, ny, uf), uf, unit, sel ? C_WHITE : C_GRAY);
             text_r(unit[0] ? ux - 2 : ux, ny, nf, num, sel ? C_WHITE : C_HI);
         }
         if (is_tune) {                                 /* TUNE rows (voices, GLOBAL TUNE): the shared TUNE contour */
@@ -8353,10 +8351,13 @@ static UI_DRAW void draw_main(void)
 /* -------------------------------------------------------------- knob strip --- */
 static void cell_value(int cx, int y, const char *num, const char *unit, uint16_t c)
 {
-    int32_t w = tw(&FONT_B, num) + (unit[0] ? tw(&FONT_XS, unit) + 1 : 0), x = cx - w / 2;
+    /* XS folds a lowercase e to E ("stEps"); the caps-only T face folds the
+     * whole word, so "steps" reads STEPS while the unit string stays "steps". */
+    const felucca_font_t *uf = unit[0] && unit[1] && unit[2] == 'e' ? &FONT_T : &FONT_XS;
+    int32_t w = tw(&FONT_B, num) + (unit[0] ? tw(uf, unit) + 1 : 0), x = cx - w / 2;
     x = cv_text(x, y, &FONT_B, num, c);
     if (unit[0])
-        cv_text(x + 1, base_y(&FONT_B, y, &FONT_XS), &FONT_XS, unit, C_GRAY);
+        cv_text(x + 1, base_y(&FONT_B, y, uf), uf, unit, C_GRAY);
 }
 
 #include "ui_waveform.h"
@@ -9109,6 +9110,7 @@ static UI_DRAW void draw_drum_amp_inline(int p,int active,int y,int h,int level_
     float max_ms=0;
     if(!drum909_param_si(r.b,r.c,127,&max_ms) || max_ms<=0)return;
     float horizon=max_ms+v.target_hold_ms,hold=v.target_hold_ms,decay=v.target_decay_ms;
+    drum909_param_si(r.b,r.c,matrix_value(r),&decay);   /* the committed DECAY, not the engine's last-applied copy */
     int span=214;
     if(level_time<0) { x0=11;top=y+20;y0=y+28;span=215; }
     else if(level_time) { x0=33;top=y+21;y0-=7;span=193;
@@ -9433,6 +9435,8 @@ static UI_DRAW int semantic_amount_glyph(pref_t r,int val,int cx,uint16_t col)
  if(r.kind==R_ENG && r.a==T_MST && r.c==MST_COMP1) {
   int py=48, ratio=engine_master_get(MST_RATIO), mix=engine_master_get(MST_MIX);
   float t=-48.0f+48.0f*engine_master_get(MST_THRESH)/127.0f, slope=1.0f-1.0f/master_comp_ratios[(unsigned)ratio<10u?ratio:0];
+  /* COMP OFF (the same engine pot its readout uses): flat, exactly as FILTER OFF beside it. */
+  if(!engine_master_get(MST_COMP1)){cv_rect(cx-19,46,39,1,C_LINE);cv_rect(cx-19,38,39,1,C_DIM);return 1;}
   cv_line(left,48,cx+18,28,C_LINE);
   for(int i=1;i<=36;i++) {
    float input=-48.0f+48.0f*i/36.0f;
@@ -10030,7 +10034,7 @@ static UI_DRAW void drum_mix_level(pref_t r, int val)
     for (int i = 0; i < 7; i++) {
         int h = 5 + i * 23 / 6;
         cv_rect(9 + i * 45 / 6, 47 - h, 3, h,
-                i < lit ? C_WHITE : i < ceiling ? DRUM_MIX_ACCENT : RGB(41,56,57));
+                i < lit ? C_WHITE : i < ceiling ? PART_COL[drum_mix_page()] : RGB(41,56,57));   /* the kit's colour */
     }
 }
 
@@ -10368,7 +10372,7 @@ static UI_DRAW void draw_knobs(void)
         cv_commit_knobs(3);
         return;
     }
-    uint16_t control_col=mix_kit>=0?DRUM_MIX_ACCENT:part_col();
+    uint16_t control_col=mix_kit>=0?PART_COL[mix_kit]:part_col();   /* the kit's own colour: 808 MIX in 808 red */
     for (i = 0; i < 4; i++) {
         pref_t r = pg.r[pgi][i];
         const x0x_param_t *d = pref_desc(r);
