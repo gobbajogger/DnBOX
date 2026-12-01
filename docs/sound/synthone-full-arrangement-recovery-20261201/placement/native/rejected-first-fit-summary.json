@@ -1,0 +1,80 @@
+{
+  "source_commit": "cf3779714ecda7a7fd1f557e981f5877811877cc",
+  "status": "BLOCKED_CLOSURE_FAILURE",
+  "scope": "Linked native entry loads are correct; no runtime guest or semantic/timing claim",
+  "elite_pro_inspected_functions_and_symbols_identical": true,
+  "entry_checks": [
+    {
+      "entry": "s1_part_render -> s1c_render",
+      "observed": "0x020669fa loads address s1_hot_delta; 0x02066a00 loads its value; 0x02066a02 loads s1c_render; 0x02066a08 adds delta; 0x02066a0e calls resulting r5",
+      "result": "CORRECT_STATIC_ENTRY"
+    },
+    {
+      "entry": "s1c_render -> silent_eligible",
+      "observed": "0x0200a19a loads fm1_delay_code_delta address into r8; 0x0200a1a0 reads value; 0x0200a1b0 loads silent_eligible; 0x0200a1b6 adds delta; 0x0200a1c4 calls r4",
+      "result": "CORRECT_STATIC_ENTRY"
+    },
+    {
+      "entry": "s1c_render -> silent_advance",
+      "observed": "0x0200a1c8 rereads volatile delta from r8; 0x0200a1e0 loads silent_advance; 0x0200a1e6 adds delta; 0x0200a1f2 calls r4",
+      "result": "CORRECT_STATIC_ENTRY"
+    },
+    {
+      "entry": "s1c_render -> plat_cpu2_run(split_upper)",
+      "observed": "0x0200a3b2 holds s1_hot_delta address in r11; 0x0200a5a2 loads value; 0x0200a5a6 loads split_upper; 0x0200a5ac adds into first argument r0; 0x0200a5ae calls plat_cpu2_run",
+      "result": "CORRECT_STATIC_ENTRY"
+    }
+  ],
+  "blocker": {
+    "caller": "split_upper",
+    "target": "split_lfo_active",
+    "bytes": 100,
+    "description": "New outlined helper is XIP; one direct transfer escapes the permanent island."
+  },
+  "builds": {
+    "elite": {
+      "receipt_sha256": "7bce8ce9918004c661bbbd1377866bf072b42ce7ff8ddb6800ef75f9d5494e76",
+      "status": "AUDIT_FAIL",
+      "build_returncode": 0,
+      "audit_returncode": 2,
+      "idle_audit_returncode": 0,
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/placement-native-source/build/recovery-placement-elite/smk37-elite/x0x.elf",
+        "bytes": 671508,
+        "sha256": "a1f710cc16415486a99a532ebaa7f68b91913b735dd6afebd88a72cc08d1b5a8"
+      },
+      "app": {
+        "path": "/workspace/scratch/108720a099e0/placement-native-source/build/recovery-placement-elite/smk37-elite/x0x.bin",
+        "bytes": 552260,
+        "sha256": "2d694d5d5957814c7babad0ed6f8cf2ee23e8d4b2044522d4182728f49d7ed19"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/placement-native-source/build/recovery-placement-elite/x0x-smk37-elite.fwsc",
+        "bytes": 857761,
+        "sha256": "639e30ee312823383c737b98b83ac1e9e5cb863e374ae94ffba928d2a5baa98b"
+      }
+    },
+    "pro": {
+      "receipt_sha256": "e36c3a1cfdbfac3015127ccb5d4af1a446a3ab1eeaa1de00a758c0604c2bf3f3",
+      "status": "AUDIT_FAIL",
+      "build_returncode": 0,
+      "audit_returncode": 2,
+      "idle_audit_returncode": 0,
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/placement-native-source/build/recovery-placement-pro/smk37/x0x.elf",
+        "bytes": 671500,
+        "sha256": "d101911d2c60dbcc5b4db394bbdfb07f48e633868aa6746835795e05d1c83dc7"
+      },
+      "app": {
+        "path": "/workspace/scratch/108720a099e0/placement-native-source/build/recovery-placement-pro/smk37/x0x.bin",
+        "bytes": 552252,
+        "sha256": "4e2fb87deda0ea17d65ea6d9901df5b33189c497884115d313b7322be0efca26"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/placement-native-source/build/recovery-placement-pro/x0x-smk37.fwsc",
+        "bytes": 857761,
+        "sha256": "4e0e91034ae2a0031d07b5222fc2a416e0f8f92896669275d672929c4f776b90"
+      }
+    }
+  }
+}

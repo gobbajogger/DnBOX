@@ -1,0 +1,96 @@
+{
+  "method": "Read-only extraction from exact hash-pinned published 0.0.31 packages; both models independently agree on shared payloads.",
+  "source_context": "2f7df43d8dfbb528d3ff369cf9840a59d58eff37",
+  "records": [
+    {
+      "source_package": "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Elite.fwsc",
+      "source_sha256": "e1234af807acd0c8720197359b4c469db00bc07cf1afb1b7210f83c45f93e840",
+      "model": "Elite",
+      "product": "SMK-37 Elite_900",
+      "output": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/s1-906.pack",
+      "bytes": 85380,
+      "sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
+    },
+    {
+      "source_package": "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Elite.fwsc",
+      "source_sha256": "e1234af807acd0c8720197359b4c469db00bc07cf1afb1b7210f83c45f93e840",
+      "model": "Elite",
+      "product": "SMK-37 Elite_900",
+      "output": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/slot1.img",
+      "bytes": 60237,
+      "sha256": "77ae0a208740797b35f5a92164980e8a48b1529e5c003ff9e706481719500cf8"
+    },
+    {
+      "source_package": "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Elite.fwsc",
+      "source_sha256": "e1234af807acd0c8720197359b4c469db00bc07cf1afb1b7210f83c45f93e840",
+      "model": "Elite",
+      "product": "SMK-37 Elite_900",
+      "output": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/slot2.img",
+      "bytes": 50061,
+      "sha256": "5c87d668124fff63d092acb0493c94515a9010463c148c0fc9bf522bea0ee947"
+    },
+    {
+      "source_package": "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Elite.fwsc",
+      "source_sha256": "e1234af807acd0c8720197359b4c469db00bc07cf1afb1b7210f83c45f93e840",
+      "model": "Elite",
+      "product": "SMK-37 Elite_900",
+      "output": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/published-controller.bin",
+      "bytes": 61552,
+      "sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984"
+    },
+    {
+      "source_package": "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Elite.fwsc",
+      "source_sha256": "e1234af807acd0c8720197359b4c469db00bc07cf1afb1b7210f83c45f93e840",
+      "model": "Elite",
+      "product": "SMK-37 Elite_900",
+      "output": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/elite-published-ota.bin",
+      "bytes": 8724,
+      "sha256": "800c5ea56487f85c047466ed4e3970b2d070c4f73551582c926e3de82622d4fa"
+    },
+    {
+      "source_package": "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Pro.fwsc",
+      "source_sha256": "c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f",
+      "model": "Pro",
+      "product": "SMK-37 Pro_900",
+      "output": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/s1-906.pack",
+      "bytes": 85380,
+      "sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
+    },
+    {
+      "source_package": "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Pro.fwsc",
+      "source_sha256": "c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f",
+      "model": "Pro",
+      "product": "SMK-37 Pro_900",
+      "output": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/slot1.img",
+      "bytes": 60237,
+      "sha256": "77ae0a208740797b35f5a92164980e8a48b1529e5c003ff9e706481719500cf8"
+    },
+    {
+      "source_package": "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Pro.fwsc",
+      "source_sha256": "c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f",
+      "model": "Pro",
+      "product": "SMK-37 Pro_900",
+      "output": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/slot2.img",
+      "bytes": 50061,
+      "sha256": "5c87d668124fff63d092acb0493c94515a9010463c148c0fc9bf522bea0ee947"
+    },
+    {
+      "source_package": "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Pro.fwsc",
+      "source_sha256": "c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f",
+      "model": "Pro",
+      "product": "SMK-37 Pro_900",
+      "output": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/published-controller.bin",
+      "bytes": 61552,
+      "sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984"
+    },
+    {
+      "source_package": "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Pro.fwsc",
+      "source_sha256": "c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f",
+      "model": "Pro",
+      "product": "SMK-37 Pro_900",
+      "output": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/pro-published-ota.bin",
+      "bytes": 8718,
+      "sha256": "67ffe2a63fc555e0462f0e0ab783f510cecb7a64fa870a4d3a1a007644a6b9b4"
+    }
+  ]
+}

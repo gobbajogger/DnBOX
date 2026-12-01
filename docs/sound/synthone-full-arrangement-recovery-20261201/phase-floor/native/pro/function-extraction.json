@@ -1,0 +1,213 @@
+{
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/phase-floor-native-source/build/recovery-phase-floor-pro/smk37/x0x.elf",
+    "bytes": 671536,
+    "sha256": "4003dfb346d42f58ab870a054506e91130677cd32cfbb48423c1218169ae8b0c"
+  },
+  "functions": {
+    "voice_run_generic": {
+      "address": "0x20070ca",
+      "bytes": 2696,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x20070ca",
+        "--stop-address=0x2007b52",
+        "/workspace/scratch/108720a099e0/phase-floor-native-source/build/recovery-phase-floor-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "f94b9fb78871e57ee1ed0d0f744d2b82d2535a8ba24909969c8675485dffa7c9",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-pro/voice_run_generic.function.txt",
+      "listing_sha256": "7f52f5e44aa1df8d93ad8ad459925242230b05fb1a9b39b51ce8a31dca73baad",
+      "stack_operations": [
+        " 20070ca:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 20070cc:    e2 96             \tsp += -40",
+        " 2007a86:    02 8a             \tsp += 40",
+        " 2007a88:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "shape_morph": {
+      "address": "0x2006d54",
+      "bytes": 520,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x2006d54",
+        "--stop-address=0x2006f5c",
+        "/workspace/scratch/108720a099e0/phase-floor-native-source/build/recovery-phase-floor-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "081cd3cf89734e6669b789538b395baa05cf1f2a3fa2a8d6a38cbf22e66dac37",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-pro/shape_morph.function.txt",
+      "listing_sha256": "aaa10ee03681c85e704ea18dfaed1175e63a4f847af6c1c744b6f1e9dffac6f1",
+      "stack_operations": [
+        " 2006d54:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 2006d56:    e2 9c             \tsp += -16",
+        " 2006f58:    02 84             \tsp += 16",
+        " 2006f5a:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "osc_pair": {
+      "address": "0x2006f5c",
+      "bytes": 366,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x2006f5c",
+        "--stop-address=0x20070ca",
+        "/workspace/scratch/108720a099e0/phase-floor-native-source/build/recovery-phase-floor-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "f7dfbed05f179742ae369439df7a580db9ba0556208e2c57b001acbdbc6cc8a9",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-pro/osc_pair.function.txt",
+      "listing_sha256": "61984919dc91c4732c3911325090e6cde571626589e7cdadaa6892c3696c67a3",
+      "stack_operations": [
+        " 2006f5c:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 2006f5e:    e2 99             \tsp += -28",
+        " 20070c6:    02 87             \tsp += 28",
+        " 20070c8:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "s1c_render": {
+      "address": "0x200a048",
+      "bytes": 4626,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x200a048",
+        "--stop-address=0x200b25a",
+        "/workspace/scratch/108720a099e0/phase-floor-native-source/build/recovery-phase-floor-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "df6816f09c0b8f464affdd21b134ea82ca7a1ec5a47a8ff4344394a17783e164",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-pro/s1c_render.function.txt",
+      "listing_sha256": "8fba81f45f232ab2c2133fcb5cb21b181a7a069d98d31d9819bfda9025f858f5",
+      "stack_operations": [
+        " 200a048:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 200a04a:    f0 e8 d0 1c       \tsp += -816",
+        " 200b1fe:    f0 e8 30 03       \tsp += 816",
+        " 200b202:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "split_upper": {
+      "address": "0x200b25a",
+      "bytes": 414,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x200b25a",
+        "--stop-address=0x200b3f8",
+        "/workspace/scratch/108720a099e0/phase-floor-native-source/build/recovery-phase-floor-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "d1610bdd8accbd246b10649893464d1a2627d0f8fd5aec7f68be159c8c6d8243",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-pro/split_upper.function.txt",
+      "listing_sha256": "37f18929787eb55c425f2affa96016fe7ede346539103b6438e43c42d3df3ce3",
+      "stack_operations": [
+        " 200b25a:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 200b25c:    e2 95             \tsp += -44",
+        " 200b3f4:    02 8b             \tsp += 44",
+        " 200b3f6:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "voice_run": {
+      "address": "0x201c056",
+      "bytes": 472,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x201c056",
+        "--stop-address=0x201c22e",
+        "/workspace/scratch/108720a099e0/phase-floor-native-source/build/recovery-phase-floor-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "acd5fcf57aa087f49ebe1ca08c04752d5049d87893ba71a3d919fc12a5eb946c",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-pro/voice_run.function.txt",
+      "listing_sha256": "93f5304bef2e438c054b3ce5dd26858ab45a503daf652ef305c3c3539872a128",
+      "stack_operations": [
+        " 201c056:    7a 04             \t[--sp] = {rets, r10-r4}",
+        " 201c190:    5a 04             \t{pc, r10-r4} = [sp++]",
+        " 201c22c:    5a 04             \t{pc, r10-r4} = [sp++]"
+      ]
+    },
+    "voice_run_prepared_steady_edge": {
+      "address": "0x200142e",
+      "bytes": 730,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x200142e",
+        "--stop-address=0x2001708",
+        "/workspace/scratch/108720a099e0/phase-floor-native-source/build/recovery-phase-floor-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "ca3cf07b879a9b87fb0333b258328febb3dca4ab0689f49cbd8dc2e815009529",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-pro/voice_run_prepared_steady_edge.function.txt",
+      "listing_sha256": "397bd28e10e10c22a73b759ba8997b9172ea08e9648d39be708ca1e9d7e195b3",
+      "stack_operations": [
+        " 200142e:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 2001430:    e2 9e             \tsp += -8",
+        " 20016f6:    02 82             \tsp += 8",
+        " 20016f8:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "voice_run_prepared_edge": {
+      "address": "0x2001a68",
+      "bytes": 1174,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x2001a68",
+        "--stop-address=0x2001efe",
+        "/workspace/scratch/108720a099e0/phase-floor-native-source/build/recovery-phase-floor-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "53d860e31d3ff93de59c1a3139d3b1487e742ce74a31e130ca53ec99b35b4321",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-pro/voice_run_prepared_edge.function.txt",
+      "listing_sha256": "270e4313905a91d2ad30e5c824268db2cc530b9c6850dd4d05494028d58ceca6",
+      "stack_operations": [
+        " 2001a68:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 2001a6a:    e2 99             \tsp += -28",
+        " 2001eee:    02 87             \tsp += 28",
+        " 2001ef0:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "voice_run_prepared": {
+      "address": "0x2001efe",
+      "bytes": 530,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x2001efe",
+        "--stop-address=0x2002110",
+        "/workspace/scratch/108720a099e0/phase-floor-native-source/build/recovery-phase-floor-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "3b4353807bee7ba5eb3ff3459d1913fcc6360e0eee799e7c64af2ec6d0a373be",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-pro/voice_run_prepared.function.txt",
+      "listing_sha256": "b86cc6c72f26a3acb6722eecd9340977f7e796d9f30432ad0baa978d8c728fab",
+      "stack_operations": [
+        " 2001efe:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 2001f00:    e2 9e             \tsp += -8",
+        " 200210c:    02 82             \tsp += 8",
+        " 200210e:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "fm_floorf": {
+      "address": "0x2002430",
+      "bytes": 28,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x2002430",
+        "--stop-address=0x200244c",
+        "/workspace/scratch/108720a099e0/phase-floor-native-source/build/recovery-phase-floor-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "7d28f97ca4aa5cadcf24a3e1555f214a227a920fc5f4101d7faa42d065cd2a89",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-pro/fm_floorf.function.txt",
+      "listing_sha256": "706ae9a3ca1e2cbad555b1f10e71603e30d328c3ed67bf2827282a367aa09aa4",
+      "stack_operations": []
+    }
+  }
+}

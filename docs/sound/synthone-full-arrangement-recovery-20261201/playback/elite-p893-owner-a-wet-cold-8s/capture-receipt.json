@@ -1,0 +1,117 @@
+{
+  "scope": "Completed strict pristine a751 wet893 baseline; same reviewed scoring and all150 gates",
+  "status": "VALID_WORKLOAD_PERFORMANCE_FAIL",
+  "clock_validation_completed_by_replay": true,
+  "all150_verified": true,
+  "full_load_verified": true,
+  "seed_intact": true,
+  "overall_pass": false,
+  "first_failed_dma_edge": {
+    "event": "dma_edge",
+    "seq": 322,
+    "epoch": 1,
+    "scheduled_tick": 12765230143,
+    "observed_tick": 12765230157,
+    "retired_half": 1,
+    "active_half": 0,
+    "active_address": 29655864,
+    "bank_bytes": 4096,
+    "priming": false,
+    "geometry_ok": true,
+    "trace_gap": false,
+    "covered_bytes": 2048,
+    "first_write_tick": 12749819778,
+    "last_write_tick": 12749869413,
+    "retired_active_write": false,
+    "active_fingerprint": "facb56037e81b587",
+    "retired_fingerprint": "7d31285c03614ddd",
+    "active_nonzero_words": 1024,
+    "retired_nonzero_words": 1024
+  },
+  "first_failed_dma_scheduled_guest_ms": 4432.371577430556,
+  "guard_onset_time": "Unknown; final counter does not timestamp onset",
+  "usb_note_evidence_lines": [
+    "[  4400 ms] usb out: 91 30 58",
+    "[  4403 ms] usb out: 91 34 58",
+    "[  4406 ms] usb out: 91 37 58",
+    "[  4409 ms] usb out: 91 3b 58",
+    "[  4412 ms] usb out: 91 3e 58",
+    "[  4415 ms] usb out: 91 41 58"
+  ],
+  "terminal_evidence_lines": [
+    "irq levels at the end: [3], ie true, skipped 0 cycles",
+    "last 40 ms: 57% of instructions in ISRs = 89.9 M ISR instructions per second (clock 2880 MHz)",
+    "LCD: on the wire 7% of the run (523 ms of 8000 ms)",
+    "LED on-fractions: ",
+    "SMK-37 pads (23 frames): 7f4a14 000000 000000 000000 000000 7f4a14 7f4a14 000000 000000 000000 000000 7f4a14 000000 000000 000000 000000",
+    "SMK-37 button LEDs: 15:1.00",
+    "work/panel.ppm at 8000 ms; LEDs lit: []; audio peak over the last 0.5 s: 13123",
+    "flash: 0 erases / programs"
+  ],
+  "artifacts": {
+    "run.log": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p893-owner-a-wet-cold-8s/shift0/run.log",
+      "bytes": 4093,
+      "sha256": "f9c527691729933bd9f2c2b6e014f01e2369531b6857021717a2ce8e8a88923d"
+    },
+    "ram.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p893-owner-a-wet-cold-8s/shift0/ram.bin",
+      "bytes": 1048576,
+      "sha256": "a47b04e9feaa2f07e812abf5eb60aa4bf6420cde491db9bc76acc9d28af51a36"
+    },
+    "stereo.s16le": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p893-owner-a-wet-cold-8s/shift0/stereo.s16le",
+      "bytes": 1288192,
+      "sha256": "004f9a213d3c125b607e9a41642e4b34b15f9ede365d6c1c01664db4641d1a0a"
+    },
+    "dma.jsonl": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p893-owner-a-wet-cold-8s/shift0/dma.jsonl",
+      "bytes": 295362,
+      "sha256": "f3d3065380167ab6a0a2423c04e2f583efb7845299b7b0d08efb4d34510d3545"
+    },
+    "flash.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p893-owner-a-wet-cold-8s/shift0/flash.bin",
+      "bytes": 1048576,
+      "sha256": "8e9b7e09b5f1c7fbb9e1842dde04c0cfff3d8208fff739bb1097edc6bb0ea209"
+    },
+    "scene.keys": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p893-owner-a-wet-cold-8s/shift0/scene.keys",
+      "bytes": 29,
+      "sha256": "4e14a645e88846e9e08feff941807adc06409f0fe101d8d66128a6c3455c3e23"
+    },
+    "result.json": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p893-owner-a-wet-cold-8s/shift0/result.json",
+      "bytes": 2478,
+      "sha256": "c5194bfb1372cd19d648a019c570369f637c153c944a9f24781e704aa7e2a63e"
+    }
+  },
+  "panel": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p893-owner-a-wet-cold-8s/shift0/work/panel.ppm",
+    "bytes": 5068816,
+    "sha256": "b50b8725a8779da0260d2997cd4dcb71ecca562fd8286779fc17c23db5de9bf4"
+  },
+  "report": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p893-owner-a-wet-cold-8s/report.json",
+    "bytes": 6948,
+    "sha256": "6f1c50aad11a6a44592d22e654b37f801270203d0f5edbbaf2bb70c8a705da17"
+  },
+  "stack_markers": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p893-owner-a-wet-cold-8s/stack-markers.json",
+    "bytes": 2280,
+    "sha256": "810d7d597a6610fae0aa838e400f57119f4a7f0932217db5134ca72276fd442b"
+  },
+  "execution_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p893-owner-a-wet-cold-8s-execution.json",
+    "bytes": 8014,
+    "sha256": "4d6ac66ad92d466021f5e83b182d6a88a1612807189cf247c036071d17717b33"
+  },
+  "authored_variant": "Factory893 with ARP off and only Delay_on target41 changed from0 to1; existing Room and all other150 targets preserved",
+  "host_validation": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/wet-helper-validation/host-validation.json",
+    "bytes": 27667,
+    "sha256": "af851f476c8a0d6748727cf434d32721780404f7abe12a660bdac347e4edc939"
+  },
+  "actual_factory_changed_parameter_ids": [
+    41
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "files": 91,
+  "manifest_sha256": "e85ea5956c750096e5f7d85a6887e4e49c45ce7c6b07f09958c338b028045b29",
+  "successful_receipt_sha256": "e1515c8b3ec3dd3c43583830f9acd2ac196decfdf3fa9aea95726632749e205e",
+  "command": [
+    "sha256sum",
+    "-c",
+    "HOST-SHA256SUMS"
+  ],
+  "cwd": "/workspace/scratch/108720a099e0/phase-floor-recovery",
+  "returncode": 0,
+  "stdout_ok_lines": 91,
+  "stderr": "",
+  "verified_utc": "2026-12-01T09:18:52.603099+00:00"
+}

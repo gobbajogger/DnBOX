@@ -1,0 +1,50 @@
+{
+  "base/s1c.c": {
+    "bytes": 151214,
+    "sha256": "d2206f8f4a7731110e7364769924fb3fa2c3af5f055def0ac8784fb0f7031c5b"
+  },
+  "candidate/s1c.c": {
+    "bytes": 151771,
+    "sha256": "7956bcb8d97b8d323d8728574a3a4db1bda3b3843cbb49a3e7e93073dad57384"
+  },
+  "candidate.patch": {
+    "bytes": 946,
+    "sha256": "c6cadec71324a47e53cf92a1a972ccdf7e7a69e3495acf42dcd90f3fc7ed602f"
+  },
+  "TEST-PLAN.md": {
+    "bytes": 2645,
+    "sha256": "6cb9e63c6e88183eac1fb6741d9eea02420b0104328c3226f4c0fc66977ca5ca"
+  },
+  "unit/red-receipt.json": {
+    "bytes": 819,
+    "sha256": "e21d2d209211441c364ceccda368f897c1ab1a09ed8270bb0c82199e48344ca7"
+  },
+  "unit/green-receipt.json": {
+    "bytes": 819,
+    "sha256": "6759779d53b1c835cc0910fe59e6fdb2c4b0709a174398223aba8e0ba713acac"
+  },
+  "unit/fraction-one-mutant-receipt.json": {
+    "bytes": 877,
+    "sha256": "4fbbec05b40a92496f4dbeae58ec63b4e3319bdaa6790388ad2643d56ed06ba2"
+  },
+  "unit/fraction-one-valid.log": {
+    "bytes": 110,
+    "sha256": "476d0c86352d34728da36f80d7e8c9be4ba4f4f94693cad680b29fff35243c0c"
+  },
+  "base/trace.bin": {
+    "bytes": 9116528,
+    "sha256": "1b8ca50b6249ff67c7ff9a7d9735aeb53038b0223f7bb9198ceba4bc9ba0b663"
+  },
+  "candidate/trace.bin": {
+    "bytes": 9116528,
+    "sha256": "1b8ca50b6249ff67c7ff9a7d9735aeb53038b0223f7bb9198ceba4bc9ba0b663"
+  },
+  "exercise.c": {
+    "bytes": 5588,
+    "sha256": "eeb72a9096e7068641bc8d3619b8ac1021c6b313947321916d953e6b7ac8003a"
+  },
+  "check.py": {
+    "bytes": 1909,
+    "sha256": "837b6210e447e95815f213a4873d834f8969a2f39c8f5af88e4d78a475c668e7"
+  }
+}

@@ -1,0 +1,22 @@
+In file included from /workspace/scratch/108720a099e0/dsp-recovery/exercise.c:4:
+/workspace/scratch/108720a099e0/phaser-recovery/host-verification-02/engine-reference-s1c.c:689:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  689 | {
+      | ^
+/workspace/scratch/108720a099e0/phaser-recovery/host-verification-02/engine-reference-s1c.c:725:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  725 | {
+      | ^
+/workspace/scratch/108720a099e0/phaser-recovery/host-verification-02/engine-reference-s1c.c:948:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  948 | {
+      | ^
+/workspace/scratch/108720a099e0/phaser-recovery/host-verification-02/engine-reference-s1c.c:1085:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1085 | {
+      | ^
+/workspace/scratch/108720a099e0/phaser-recovery/host-verification-02/engine-reference-s1c.c:1958:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1958 | {
+      | ^
+/workspace/scratch/108720a099e0/phaser-recovery/host-verification-02/engine-reference-s1c.c:1861:44: warning: ‘always_inline’ function might not be inlinable unless also declared ‘inline’ [-Wattributes]
+ 1861 | static S1_NOKR_LOCAL_INLINE s1c_noise_jump split_noise_jump(const s1c *s, unsigned first, unsigned end)
+      |                                            ^~~~~~~~~~~~~~~~
+/workspace/scratch/108720a099e0/phaser-recovery/host-verification-02/engine-reference-s1c.c:62:38: warning: ‘always_inline’ function might not be inlinable unless also declared ‘inline’ [-Wattributes]
+   62 | static S1_NOKR_LOCAL_INLINE uint32_t ph_inc_bounded(float dt) { return (uint32_t)(int32_t)(dt * 2147483520.0f) << 1; }
+      |                                      ^~~~~~~~~~~~~~

@@ -1,0 +1,56 @@
+{
+  "scope": "Existing stack-marker sidecar; no instrumentation, replay change or timing credit",
+  "elf": {
+    "path": "native-baseline-source/build/recovery-baseline-elite/smk37-elite/x0x.elf",
+    "bytes": 671472,
+    "sha256": "299811e42337e2cb4cbd8812b619ec34da04eb2fea09d96b009923171f025b2d"
+  },
+  "ram": {
+    "path": "recovery-runtime/baseline-benchmark/elite-p893-owner-a-wet-cold-8s/shift0/ram.bin",
+    "bytes": 1048576,
+    "sha256": "a47b04e9feaa2f07e812abf5eb60aa4bf6420cde491db9bc76acc9d28af51a36"
+  },
+  "stacks": [
+    {
+      "stack": "core0_irq",
+      "low_symbol": "_sstack_lo",
+      "top_symbol": "_sstack_top",
+      "low_address": "0x01c7a100",
+      "top_address": "0x01c7c000",
+      "total_bytes": 7936,
+      "marker_u32_hex": "49525153",
+      "marker_words_observed": 1355,
+      "initialized_marker_observed": true,
+      "contiguous_intact_prefix_bytes": 5420,
+      "first_unmarked_address": "0x01c7b62c",
+      "observed_usage_upper_estimate_bytes": 2516,
+      "bottom_guard_reserve_bytes": 0,
+      "headroom_above_guard_estimate_bytes": 5420,
+      "guard_prefix_all_marked": true
+    },
+    {
+      "stack": "core1_user",
+      "low_symbol": "_c1_ustack",
+      "top_symbol": "_c1_ustack_top",
+      "low_address": "0x01c74000",
+      "top_address": "0x01c75100",
+      "total_bytes": 4352,
+      "marker_u32_hex": "43314d4b",
+      "marker_words_observed": 556,
+      "initialized_marker_observed": true,
+      "contiguous_intact_prefix_bytes": 2224,
+      "first_unmarked_address": "0x01c748b0",
+      "observed_usage_upper_estimate_bytes": 2128,
+      "bottom_guard_reserve_bytes": 256,
+      "headroom_above_guard_estimate_bytes": 1968,
+      "guard_prefix_all_marked": true
+    }
+  ],
+  "limitations": [
+    "A marker value must actually be present; zero-filled RAM is not treated as initialization.",
+    "The lowest changed marker bounds observed headroom in this finite run, not all possible executions.",
+    "C0 paint deliberately excludes live startup frames and at least the top64 bytes; the estimate can include initially unpainted space.",
+    "C1's lower256-byte guard is included in total4352; usable headroom subtracts that reserve.",
+    "Static call-frame analysis remains separate from these observed estimates."
+  ]
+}

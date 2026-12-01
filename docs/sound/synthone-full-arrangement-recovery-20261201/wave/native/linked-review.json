@@ -1,0 +1,382 @@
+{
+  "elite": {
+    "baseline": {
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-elite/smk37-elite/x0x.elf",
+        "bytes": 671472,
+        "sha256": "299811e42337e2cb4cbd8812b619ec34da04eb2fea09d96b009923171f025b2d"
+      },
+      "hot_load": "0x2000180",
+      "hot_load_end": "0x2009f38",
+      "functions": {
+        "s1c_render": {
+          "bytes": 4610,
+          "address": "0x200ae12",
+          "permanent": false,
+          "fixed_frame_bytes": 868,
+          "prologue": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -816",
+            "r13 = r0"
+          ]
+        },
+        "split_upper": {
+          "bytes": 570,
+          "address": "0x2066b76",
+          "permanent": false,
+          "fixed_frame_bytes": 116,
+          "prologue": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -64",
+            "r0 = 29603712 <draw_mix.hist_ms : 1c3b780 >"
+          ]
+        },
+        "voice_run_generic": {
+          "bytes": 2660,
+          "address": "0x2006ff6",
+          "permanent": true,
+          "fixed_frame_bytes": 88,
+          "prologue": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -36",
+            "r11 = r1"
+          ]
+        },
+        "osc_pair": {
+          "bytes": 366,
+          "address": "0x2006e88",
+          "permanent": true,
+          "fixed_frame_bytes": 80,
+          "prologue": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -28",
+            "r4 = r0  #"
+          ]
+        },
+        "shape_morph": {
+          "bytes": 308,
+          "address": "0x2006d54",
+          "permanent": true,
+          "fixed_frame_bytes": 68,
+          "prologue": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -16",
+            "r5 = 0"
+          ]
+        }
+      },
+      "direct_incoming": [
+        [
+          "osc_pair",
+          "2006f00:    bf ea 28 ff       \tcall -432 <shape_morph : 2006d54 >"
+        ],
+        [
+          ".GJTIS1672_0_0_",
+          "20076ea:    bf ea cd fb       \tcall -2150 <osc_pair : 2006e88 >"
+        ]
+      ],
+      "address_loads": [
+        [
+          "s1c_render",
+          "200b412:    c1 ff f6 6f 00 02 \tr1 = 33583094 <voice_run_generic : 2006ff6 >"
+        ],
+        [
+          "s1c_render",
+          "200b7ec:    c1 ff f6 6f 00 02 \tr1 = 33583094 <voice_run_generic : 2006ff6 >"
+        ],
+        [
+          "s1c_render",
+          "200bad8:    c2 ff f6 6f 00 02 \tr2 = 33583094 <voice_run_generic : 2006ff6 >"
+        ],
+        [
+          "split_upper",
+          "2066c66:    cc ff f6 6f 00 02 \tr12 = 33583094 <voice_run_generic : 2006ff6 >"
+        ]
+      ]
+    },
+    "candidate": {
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/osc-wave-native-source/build/recovery-wave-cohort-elite/smk37-elite/x0x.elf",
+        "bytes": 671476,
+        "sha256": "fbda1c7361c138c2d35e1eef35b0d55c2ebfe2fcf4d46d1bafc540c236d27a21"
+      },
+      "hot_load": "0x2000180",
+      "hot_load_end": "0x2009fa0",
+      "functions": {
+        "s1c_render": {
+          "bytes": 4676,
+          "address": "0x200ae7a",
+          "permanent": false,
+          "fixed_frame_bytes": 904,
+          "prologue": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -852",
+            "r13 = r0"
+          ]
+        },
+        "split_upper": {
+          "bytes": 598,
+          "address": "0x2066c22",
+          "permanent": false,
+          "fixed_frame_bytes": 132,
+          "prologue": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -80",
+            "r0 = 29603712 <draw_mix.hist_ms : 1c3b780 >"
+          ]
+        },
+        "voice_run_generic": {
+          "bytes": 2700,
+          "address": "0x2007036",
+          "permanent": true,
+          "fixed_frame_bytes": 104,
+          "prologue": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -52",
+            "r13 = r1  #"
+          ]
+        },
+        "osc_pair": {
+          "bytes": 430,
+          "address": "0x2006e88",
+          "permanent": true,
+          "fixed_frame_bytes": 68,
+          "prologue": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -16",
+            "r6 = r0"
+          ]
+        },
+        "shape_morph": {
+          "bytes": 308,
+          "address": "0x2006d54",
+          "permanent": true,
+          "fixed_frame_bytes": 68,
+          "prologue": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -16",
+            "r5 = 0"
+          ]
+        }
+      },
+      "direct_incoming": [
+        [
+          "osc_pair",
+          "2006f5c:    bf ea fa fe       \tcall -524 <shape_morph : 2006d54 >"
+        ],
+        [
+          "voice_run_generic",
+          "200725a:    bf ea 15 fe       \tcall -982 <osc_pair : 2006e88 >"
+        ]
+      ],
+      "address_loads": [
+        [
+          "s1c_render",
+          "200b436:    c1 ff 36 70 00 02 \tr1 = 33583158 <voice_run_generic : 2007036 >"
+        ],
+        [
+          "s1c_render",
+          "200b818:    c1 ff 36 70 00 02 \tr1 = 33583158 <voice_run_generic : 2007036 >"
+        ],
+        [
+          "s1c_render",
+          "200bb22:    c2 ff 36 70 00 02 \tr2 = 33583158 <voice_run_generic : 2007036 >"
+        ],
+        [
+          "split_upper",
+          "2066d28:    cc ff 36 70 00 02 \tr12 = 33583158 <voice_run_generic : 2007036 >"
+        ]
+      ]
+    }
+  },
+  "pro": {
+    "baseline": {
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-pro/smk37/x0x.elf",
+        "bytes": 671464,
+        "sha256": "6d2fb89d046d4d2e3df441b3f42dfbf516f2889b7c1f4957f535627b6a417e09"
+      },
+      "hot_load": "0x2000180",
+      "hot_load_end": "0x2009f38",
+      "functions": {
+        "s1c_render": {
+          "bytes": 4610,
+          "address": "0x200ae12",
+          "permanent": false,
+          "fixed_frame_bytes": 868,
+          "prologue": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -816",
+            "r13 = r0"
+          ]
+        },
+        "split_upper": {
+          "bytes": 570,
+          "address": "0x2066b76",
+          "permanent": false,
+          "fixed_frame_bytes": 116,
+          "prologue": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -64",
+            "r0 = 29603712 <draw_mix.hist_ms : 1c3b780 >"
+          ]
+        },
+        "voice_run_generic": {
+          "bytes": 2660,
+          "address": "0x2006ff6",
+          "permanent": true,
+          "fixed_frame_bytes": 88,
+          "prologue": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -36",
+            "r11 = r1"
+          ]
+        },
+        "osc_pair": {
+          "bytes": 366,
+          "address": "0x2006e88",
+          "permanent": true,
+          "fixed_frame_bytes": 80,
+          "prologue": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -28",
+            "r4 = r0  #"
+          ]
+        },
+        "shape_morph": {
+          "bytes": 308,
+          "address": "0x2006d54",
+          "permanent": true,
+          "fixed_frame_bytes": 68,
+          "prologue": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -16",
+            "r5 = 0"
+          ]
+        }
+      },
+      "direct_incoming": [
+        [
+          "osc_pair",
+          "2006f00:    bf ea 28 ff       \tcall -432 <shape_morph : 2006d54 >"
+        ],
+        [
+          ".GJTIS1672_0_0_",
+          "20076ea:    bf ea cd fb       \tcall -2150 <osc_pair : 2006e88 >"
+        ]
+      ],
+      "address_loads": [
+        [
+          "s1c_render",
+          "200b412:    c1 ff f6 6f 00 02 \tr1 = 33583094 <voice_run_generic : 2006ff6 >"
+        ],
+        [
+          "s1c_render",
+          "200b7ec:    c1 ff f6 6f 00 02 \tr1 = 33583094 <voice_run_generic : 2006ff6 >"
+        ],
+        [
+          "s1c_render",
+          "200bad8:    c2 ff f6 6f 00 02 \tr2 = 33583094 <voice_run_generic : 2006ff6 >"
+        ],
+        [
+          "split_upper",
+          "2066c66:    cc ff f6 6f 00 02 \tr12 = 33583094 <voice_run_generic : 2006ff6 >"
+        ]
+      ]
+    },
+    "candidate": {
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/osc-wave-native-source/build/recovery-wave-cohort-pro/smk37/x0x.elf",
+        "bytes": 671468,
+        "sha256": "206d1666280d5f4b2ba57a67e1b7b706ebca02e9598d5dcac71a9c0ad4bc9156"
+      },
+      "hot_load": "0x2000180",
+      "hot_load_end": "0x2009fa0",
+      "functions": {
+        "s1c_render": {
+          "bytes": 4676,
+          "address": "0x200ae7a",
+          "permanent": false,
+          "fixed_frame_bytes": 904,
+          "prologue": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -852",
+            "r13 = r0"
+          ]
+        },
+        "split_upper": {
+          "bytes": 598,
+          "address": "0x2066c22",
+          "permanent": false,
+          "fixed_frame_bytes": 132,
+          "prologue": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -80",
+            "r0 = 29603712 <draw_mix.hist_ms : 1c3b780 >"
+          ]
+        },
+        "voice_run_generic": {
+          "bytes": 2700,
+          "address": "0x2007036",
+          "permanent": true,
+          "fixed_frame_bytes": 104,
+          "prologue": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -52",
+            "r13 = r1  #"
+          ]
+        },
+        "osc_pair": {
+          "bytes": 430,
+          "address": "0x2006e88",
+          "permanent": true,
+          "fixed_frame_bytes": 68,
+          "prologue": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -16",
+            "r6 = r0"
+          ]
+        },
+        "shape_morph": {
+          "bytes": 308,
+          "address": "0x2006d54",
+          "permanent": true,
+          "fixed_frame_bytes": 68,
+          "prologue": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -16",
+            "r5 = 0"
+          ]
+        }
+      },
+      "direct_incoming": [
+        [
+          "osc_pair",
+          "2006f5c:    bf ea fa fe       \tcall -524 <shape_morph : 2006d54 >"
+        ],
+        [
+          "voice_run_generic",
+          "200725a:    bf ea 15 fe       \tcall -982 <osc_pair : 2006e88 >"
+        ]
+      ],
+      "address_loads": [
+        [
+          "s1c_render",
+          "200b436:    c1 ff 36 70 00 02 \tr1 = 33583158 <voice_run_generic : 2007036 >"
+        ],
+        [
+          "s1c_render",
+          "200b818:    c1 ff 36 70 00 02 \tr1 = 33583158 <voice_run_generic : 2007036 >"
+        ],
+        [
+          "s1c_render",
+          "200bb22:    c2 ff 36 70 00 02 \tr2 = 33583158 <voice_run_generic : 2007036 >"
+        ],
+        [
+          "split_upper",
+          "2066d28:    cc ff 36 70 00 02 \tr12 = 33583158 <voice_run_generic : 2007036 >"
+        ]
+      ]
+    }
+  }
+}

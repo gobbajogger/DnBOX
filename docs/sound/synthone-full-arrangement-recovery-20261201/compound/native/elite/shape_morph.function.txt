@@ -1,0 +1,155 @@
+ 2006d54:    7f 04             	[--sp] = {rets, r15-r4}
+ 2006d56:    e2 9c             	sp += -16
+ 2006d58:    17 16             	r7 = r1
+ 2006d5a:    80 57             	if (r0 != 0) goto 46 <shape_morph+0x36 : 2006d8a >
+ 2006d5c:    41 20             	r1 = 0
+ 2006d5e:    01 ee 14 78       	iff (r7 > r1) goto 40 <shape_morph+0x36 : 2006d8a >
+ 2006d62:    e0 e0 81 14       	r0 = r1 + 0x40800000
+ 2006d66:    3f e5 22 00       	r0 = r2 * r0 (f)
+ 2006d6a:    c1 ff 00 00 40 40 	r1 = 1077936128 <_xdata_end+0x3E355072 : 40400000 >
+ 2006d70:    3f e5 11 10       	r1 = r1 - r0 (f)
+ 2006d74:    c3 ff 00 00 80 bf 	r3 = 3212836864 <_xdata_end+0xBD755072 : bf800000 >
+ 2006d7a:    3f e5 00 03       	r0 = r0 + r3 (f)
+ 2006d7e:    e3 e0 ff 34       	r3 = r3 + 0x7F800000
+ 2006d82:    12 e9 80 03       	iff (r2 u>= r3) {
+ 2006d86:    10 16             		r0 = r1
+                               	}
+ 2006d88:    74 87             	goto 462 <shape_morph+0x204 : 2006f58 >
+ 2006d8a:    03 e9 0e 28       	iff (r2 u>= r3) goto 28 <shape_morph+0x56 : 2006daa >
+ 2006d8e:    3f e5 23 13       	r1 = r2 / r3 (f)
+ 2006d92:    3f e5 12 41       	r4 = r1 * r1 (f)
+ 2006d96:    3f e5 10 11       	r1 = r1 + r1 (f)
+ 2006d9a:    3f e5 11 14       	r1 = r1 - r4 (f)
+ 2006d9e:    c4 ff 00 00 80 bf 	r4 = 3212836864 <_xdata_end+0xBD755072 : bf800000 >
+ 2006da4:    3f e5 10 a4       	r10 = r1 + r4 (f)
+ 2006da8:    04 96             	goto 44 <shape_morph+0x82 : 2006dd6 >
+ 2006daa:    60 e0 7e 15       	r1 = 0x3F800000
+ 2006dae:    3f e5 11 43       	r4 = r1 - r3 (f)
+ 2006db2:    02 e9 0f 48       	iff (r4 u>= r2) goto 30 <shape_morph+0x80 : 2006dd4 >
+ 2006db6:    e4 e0 00 14       	r4 = r1 + 0x80000000
+ 2006dba:    3f e5 20 44       	r4 = r2 + r4 (f)
+ 2006dbe:    3f e5 43 43       	r4 = r4 / r3 (f)
+ 2006dc2:    3f e5 42 54       	r5 = r4 * r4 (f)
+ 2006dc6:    3f e5 40 55       	r5 = r4 + r5 (f)
+ 2006dca:    3f e5 40 45       	r4 = r4 + r5 (f)
+ 2006dce:    3f e5 40 a1       	r10 = r4 + r1 (f)
+ 2006dd2:    04 81             	goto 2 <shape_morph+0x82 : 2006dd6 >
+ 2006dd4:    c2 14             	r10 = 0
+ 2006dd6:    80 f8 25 04       	if (r0 != 2) goto 74 <shape_morph+0xD0 : 2006e24 >
+ 2006dda:    c5 ff 00 00 80 bf 	r5 = 3212836864 <_xdata_end+0xBD755072 : bf800000 >
+ 2006de0:    e1 e0 fd 54       	r1 = r5 + 0x7E800000
+ 2006de4:    e4 e0 c0 17       	r4 = r1 + 0x1800000
+ 2006de8:    50 16             	r0 = r5
+ 2006dea:    12 e9 80 01       	iff (r2 u>= r1) {
+ 2006dee:    40 16             		r0 = r4
+                               	}
+ 2006df0:    3f e5 20 14       	r1 = r2 + r4 (f)
+ 2006df4:    e6 e0 fd 44       	r6 = r4 + 0x7E800000
+ 2006df8:    3f e5 10 16       	r1 = r1 + r6 (f)
+ 2006dfc:    3f e5 10 55       	r5 = r1 + r5 (f)
+ 2006e00:    11 ed 80 04       	iff (r1 >= r4) {
+ 2006e04:    51 16             		r1 = r5
+                               	}
+ 2006e06:    03 e9 7e 18       	iff (r1 u>= r3) goto 252 <shape_morph+0x1B2 : 2006f06 >
+ 2006e0a:    3f e5 13 13       	r1 = r1 / r3 (f)
+ 2006e0e:    3f e5 12 31       	r3 = r1 * r1 (f)
+ 2006e12:    3f e5 10 11       	r1 = r1 + r1 (f)
+ 2006e16:    3f e5 11 13       	r1 = r1 - r3 (f)
+ 2006e1a:    e3 e0 00 44       	r3 = r4 + 0x80000000
+ 2006e1e:    3f e5 10 13       	r1 = r1 + r3 (f)
+ 2006e22:    44 85             	goto 266 <shape_morph+0x1DA : 2006f2e >
+ 2006e24:    41 20             	r1 = 0
+ 2006e26:    4b e0 02 00       	r11 = 2 <firmware/src/dsp/master.c+0x2 : 2 >
+ 2006e2a:    97 ee 80 01       	iff (r7 u<= r1) {
+ 2006e2e:    4b e0 01 00       		r11 = 1
+ 2006e32:    e1 f0 81 14       	r1 = r1 + 0x40800000  #
+ 2006e36:    87 20             		 [sp] = r7
+ 2006e38:    3f e5 22 41       	r4 = r2 * r1 (f)
+ 2006e3c:    c1 ff 00 00 40 40 	r1 = 1077936128 <_xdata_end+0x3E355072 : 40400000 >
+ 2006e42:    3f e5 11 14       	r1 = r1 - r4 (f)
+ 2006e46:    c8 ff 00 00 80 bf 	r8 = 3212836864 <_xdata_end+0xBD755072 : bf800000 >
+ 2006e4c:    3f e5 40 58       	r5 = r4 + r8 (f)
+ 2006e50:    e4 e0 ff 84       	r4 = r8 + 0x7F800000
+ 2006e54:    12 e9 80 04       	iff (r2 u>= r4) {
+ 2006e58:    15 16             		r5 = r1
+                               	}
+ 2006e5a:    ec e0 00 48       	r12 = r4 + 0x800000
+ 2006e5e:    3f e5 c1 13       	r1 = r12 - r3 (f)
+ 2006e62:    3f f5 20 dc       	r13 = r2 + r12 (f)  #
+ 2006e66:    81 21             		 [sp+4] = r1
+ 2006e68:    3f e5 20 12       	r1 = r2 + r2 (f)
+ 2006e6c:    3f e5 10 18       	r1 = r1 + r8 (f)
+ 2006e70:    3f e5 11 fa       	r15 = r1 - r10 (f)
+ 2006e74:    47 20             	r7 = 0
+ 2006e76:    8c 88             	r4 = sp + 8
+ 2006e78:    8e 1d             	r6 = r0 + r7
+ 2006e7a:    51 16             	r1 = r5
+ 2006e7c:    16 55             	if (r6 == 0) goto 106 <shape_morph+0x194 : 2006ee8 >
+ 2006e7e:    f1 16             	r1 = r15
+ 2006e80:    06 f8 32 06       	if (r6 == 3) goto 100 <shape_morph+0x194 : 2006ee8 >
+ 2006e84:    fe 3f             	r6 += -1
+ 2006e86:    e1 e0 ff 84       	r1 = r8 + 0x7F800000
+ 2006e8a:    06 42             	if (r6 == 0) goto 4 <shape_morph+0x13C : 2006e90 >
+ 2006e8c:    e1 e0 7f 14       	r1 = r1 + 0xFF000000
+ 2006e90:    3f e5 d1 91       	r9 = r13 - r1 (f)
+ 2006e94:    3f e5 90 68       	r6 = r9 + r8 (f)
+ 2006e98:    19 ed 80 0c       	iff (r9 >= r12) {
+ 2006e9c:    69 16             		r9 = r6
+                               	}
+ 2006e9e:    8e 16             	r14 = r8
+ 2006ea0:    91 ee 80 02       	iff (r1 u<= r2) {
+ 2006ea4:    ce 16             		r14 = r12
+                               	}
+ 2006ea6:    03 e9 0b 98       	iff (r9 u>= r3) goto 22 <shape_morph+0x16C : 2006ec0 >
+ 2006eaa:    3f e5 93 13       	r1 = r9 / r3 (f)
+ 2006eae:    3f e5 12 61       	r6 = r1 * r1 (f)
+ 2006eb2:    3f e5 10 11       	r1 = r1 + r1 (f)
+ 2006eb6:    3f e5 11 16       	r1 = r1 - r6 (f)
+ 2006eba:    3f e5 10 18       	r1 = r1 + r8 (f)
+ 2006ebe:    04 90             	goto 32 <shape_morph+0x18C : 2006ee0 >
+ 2006ec0:    41 20             	r1 = 0
+ 2006ec2:    06 21             	r6 = [sp+4]
+ 2006ec4:    09 e9 0c 68       	iff (r6 u>= r9) goto 24 <shape_morph+0x18C : 2006ee0 >
+ 2006ec8:    3f e5 90 18       	r1 = r9 + r8 (f)
+ 2006ecc:    3f e5 13 13       	r1 = r1 / r3 (f)
+ 2006ed0:    3f e5 12 61       	r6 = r1 * r1 (f)
+ 2006ed4:    3f e5 10 66       	r6 = r1 + r6 (f)
+ 2006ed8:    3f e5 10 16       	r1 = r1 + r6 (f)
+ 2006edc:    3f e5 10 1c       	r1 = r1 + r12 (f)
+ 2006ee0:    3f e5 11 1a       	r1 = r1 - r10 (f)
+ 2006ee4:    3f e5 e0 11       	r1 = r14 + r1 (f)
+ 2006ee8:    c7 21             	r7 += 1
+ 2006eea:    c1 05             	[r4++=4] = r1
+ 2006eec:    8b ed c4 71       	ifs (r7 < r11) goto -120 <shape_morph+0x124 : 2006e78 >
+ 2006ef0:    00 22             	r0 = [sp+8]
+ 2006ef2:    41 20             	r1 = 0
+ 2006ef4:    02 20             	r2 = [sp]
+ 2006ef6:    81 ee 2f 28       	iff (r2 u<= r1) goto 94 <shape_morph+0x204 : 2006f58 >
+ 2006efa:    01 23             	r1 = [sp+12]
+ 2006efc:    3f e5 11 10       	r1 = r1 - r0 (f)
+ 2006f00:    3f e5 12 12       	r1 = r1 * r2 (f)
+ 2006f04:    14 87             	goto 78 <shape_morph+0x200 : 2006f54 >
+ 2006f06:    3f e5 41 53       	r5 = r4 - r3 (f)
+ 2006f0a:    01 e9 0f 58       	iff (r5 u>= r1) goto 30 <shape_morph+0x1D8 : 2006f2c >
+ 2006f0e:    e5 e0 00 44       	r5 = r4 + 0x80000000
+ 2006f12:    3f e5 10 15       	r1 = r1 + r5 (f)
+ 2006f16:    3f e5 13 13       	r1 = r1 / r3 (f)
+ 2006f1a:    3f e5 12 31       	r3 = r1 * r1 (f)
+ 2006f1e:    3f e5 10 33       	r3 = r1 + r3 (f)
+ 2006f22:    3f e5 10 13       	r1 = r1 + r3 (f)
+ 2006f26:    3f e5 10 14       	r1 = r1 + r4 (f)
+ 2006f2a:    04 81             	goto 2 <shape_morph+0x1DA : 2006f2e >
+ 2006f2c:    41 20             	r1 = 0
+ 2006f2e:    3f e5 11 1a       	r1 = r1 - r10 (f)
+ 2006f32:    43 20             	r3 = 0
+ 2006f34:    3f e5 00 01       	r0 = r0 + r1 (f)
+ 2006f38:    83 ee 0e 78       	iff (r7 u<= r3) goto 28 <shape_morph+0x204 : 2006f58 >
+ 2006f3c:    3f e5 20 12       	r1 = r2 + r2 (f)
+ 2006f40:    e2 e0 00 44       	r2 = r4 + 0x80000000
+ 2006f44:    3f e5 10 12       	r1 = r1 + r2 (f)
+ 2006f48:    3f e5 11 1a       	r1 = r1 - r10 (f)
+ 2006f4c:    3f e5 11 10       	r1 = r1 - r0 (f)
+ 2006f50:    3f e5 12 17       	r1 = r1 * r7 (f)
+ 2006f54:    3f e5 00 01       	r0 = r0 + r1 (f)
+ 2006f58:    02 84             	sp += 16
+ 2006f5a:    5f 04             	{pc, r15-r4} = [sp++]

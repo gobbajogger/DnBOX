@@ -1,0 +1,3 @@
+{"status":"PASS","mode":"cosine","variants":2,"cases":51331671,"admitted_exhaustive_cases":50331649,"fnv64":"d821fb8d4eaf7af7"}
+{"variant":0,"guard_hits":0,"guard_fallbacks":0}
+{"variant":1,"guard_hits":0,"guard_fallbacks":0}

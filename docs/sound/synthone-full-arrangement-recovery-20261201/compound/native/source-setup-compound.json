@@ -1,0 +1,145 @@
+{
+  "status": "CLEAN_COMPOUND_COMMIT",
+  "parent_commit": "284cabd4314a882c6fb52294a2aa4461a62314f4",
+  "source": "/workspace/scratch/108720a099e0/compound-native-source",
+  "host_verification": {
+    "path": "/workspace/scratch/108720a099e0/phaser-recovery/host-verification-02/receipt.json",
+    "bytes": 126606,
+    "sha256": "957e0ccd998ff7d18d0f8025abaa7bd1b12ec9c1e6c23225a75fa66879ef7361"
+  },
+  "patches": [
+    {
+      "path": "/workspace/scratch/108720a099e0/phaser-recovery/coefficients/candidate.patch",
+      "bytes": 1284,
+      "sha256": "d2a2eda6a23be2edcd47a4dd783e04f4b22cf1ca04f56f7e1f1d5600f74e87c5"
+    },
+    {
+      "path": "/workspace/scratch/108720a099e0/phaser-recovery/cosine/candidate.patch",
+      "bytes": 1058,
+      "sha256": "dc30b51db35cd59125c4b71b1e39c5044b520b9cd3440989f8d6e124727589bf"
+    }
+  ],
+  "commands": [
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/compound-native-source",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/compound-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/compound-native-source",
+      "apply",
+      "--check",
+      "/workspace/scratch/108720a099e0/phaser-recovery/coefficients/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/compound-native-source",
+      "apply",
+      "/workspace/scratch/108720a099e0/phaser-recovery/coefficients/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/compound-native-source",
+      "apply",
+      "--check",
+      "/workspace/scratch/108720a099e0/phaser-recovery/cosine/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/compound-native-source",
+      "apply",
+      "/workspace/scratch/108720a099e0/phaser-recovery/cosine/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/compound-native-source",
+      "diff",
+      "--name-only"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/compound-native-source",
+      "diff",
+      "--check"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/compound-native-source",
+      "add",
+      "firmware/src/dsp/s1c/s1u.c"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/compound-native-source",
+      "commit",
+      "-m",
+      "Reuse exact phaser coefficients and bounded cosine path",
+      "-m",
+      "Compute shared width coefficients once for the two channels and use the permanent bounded-angle cosine helper. Keep fallback math for every angle outside the proven interval."
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/compound-native-source",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/compound-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/compound-native-source",
+      "rev-parse",
+      "HEAD^{tree}"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/compound-native-source",
+      "rev-parse",
+      "HEAD:firmware"
+    ]
+  ],
+  "started_utc": "2026-12-01T09:03:18.366881+00:00",
+  "firmware_guests_launched": false,
+  "commit": "d7f43295f169ba90afe414337c7fbc151f6b8039",
+  "tree": "934c2cbe87e9820c2e47232f47e9204ca1ce3997",
+  "firmware_tree": "1370d3b9c71805ceabaf1b492ae58ffeef64e5d5",
+  "sources": {
+    "firmware/src/dsp/s1c/s1c.c": {
+      "path": "/workspace/scratch/108720a099e0/compound-native-source/firmware/src/dsp/s1c/s1c.c",
+      "bytes": 151785,
+      "sha256": "038a617be26bfd9ca0d80c764f49c156ffc8769d6c606792ffc8d6a3091d8a76"
+    },
+    "firmware/src/dsp/s1c/s1u.c": {
+      "path": "/workspace/scratch/108720a099e0/compound-native-source/firmware/src/dsp/s1c/s1u.c",
+      "bytes": 23165,
+      "sha256": "8f04a00338f2fe78e2d50f64d9aed16d0e301abf8628a33a2af259738158da2f"
+    }
+  },
+  "ended_utc": "2026-12-01T09:03:18.454564+00:00"
+}

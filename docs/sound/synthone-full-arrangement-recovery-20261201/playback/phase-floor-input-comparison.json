@@ -1,0 +1,38 @@
+{
+  "status": "MATCHED_INPUTS_VERIFIED",
+  "source_commit": "271f496044bbb7162da0dc0b20111c51a4375a7c",
+  "rows": [
+    {
+      "preset": 660,
+      "owner": "b",
+      "stage_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-phase-floor-elite-p660-owner-b-receipt.json",
+        "bytes": 6422,
+        "sha256": "318d585034d123bebad5187212c179911a36d30b2ca2ac8096eeb5e8ca026669"
+      },
+      "immediate_reference_stage": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-compound-elite-p660-owner-b",
+      "all150_equal": true,
+      "project_objects_equal": true,
+      "nonprotected_seed_equal": true,
+      "physical_keys_equal": true,
+      "usb_timing_and_bytes_equal": true,
+      "fresh1295_tail_verified": true
+    },
+    {
+      "preset": 893,
+      "owner": "a",
+      "stage_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-phase-floor-elite-p893-owner-a-receipt.json",
+        "bytes": 6447,
+        "sha256": "5f6a9d9382af5c994d5ade4459b1959ee6753b668fe5599b56bae571d243df09"
+      },
+      "immediate_reference_stage": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-compound-elite-p893-owner-a",
+      "all150_equal": true,
+      "project_objects_equal": true,
+      "nonprotected_seed_equal": true,
+      "physical_keys_equal": true,
+      "usb_timing_and_bytes_equal": true,
+      "fresh1295_tail_verified": true
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "status": "NATIVE_RUNTIME_AND_PRISTINE_BASELINE_READY",
+  "firmware_guests_launched": false,
+  "scope": "Recovered build/runtime dependencies and fresh current-public Elite/Pro baseline builds only. No hard-scene timing qualification yet.",
+  "models": {
+    "elite": {
+      "receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-native/elite/receipt.json",
+        "bytes": 12674,
+        "sha256": "000661b3d9a7bf2d23337f7a37c6e6b3799d439f31a7449363b2896f2cbda36c"
+      },
+      "profile": "recovery-baseline-elite",
+      "source": {
+        "commit": "a75116c5f96cbd975feb18aff89a18f3b29e4041",
+        "tree": "dc8388a592d09fcdce6bf1c336e2d2649413d87a",
+        "status": "",
+        "subtrees": {
+          "firmware": "40284b4343317e8aa67b26048c73b10f762b1ff3",
+          "tools": "8eed99104ca6771e33f31f7472f11c784fd6755e",
+          "assets": "cc17d62467eb69f8fee3caf177e0f61889a0c76b",
+          "ble": "0d4304546a60f22a06271b22b4881f6304ad439c",
+          "experiments/original_synth": "42e04c98b7e9df9ced04e98820c14f4d5f54fdab",
+          "experiments/wobble": "221a0831ff58a6c3151806a0f5f784a954d094d1"
+        }
+      },
+      "artifacts": {
+        "app": {
+          "path": "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-elite/smk37-elite/x0x.bin",
+          "bytes": 552308,
+          "sha256": "fc9e5bc689595e79388510354d08e079f29491d4b3269b3dd2bb868e494767aa"
+        },
+        "elf": {
+          "path": "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-elite/smk37-elite/x0x.elf",
+          "bytes": 671472,
+          "sha256": "299811e42337e2cb4cbd8812b619ec34da04eb2fea09d96b009923171f025b2d"
+        },
+        "app_tail": {
+          "path": "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-elite/smk37-elite/app-tail.bin",
+          "bytes": 1295,
+          "sha256": "1c1e81a0bef8d74e54178680961bc987e08f95fbcedfd81d5c55fcc7b45d36a9"
+        },
+        "unbundled_package": {
+          "path": "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-elite/x0x-smk37-elite.fwsc",
+          "bytes": 857761,
+          "sha256": "f3ec2721e1cf50929b837e319fe730224ebed38640970cca17dbc50b53f6d873"
+        }
+      },
+      "build_summary": [
+        "loader: image 9844 B at 0x1c0a800, bss end 0x1c0fca0",
+        "loader: ota.bin 8724 B",
+        "XIP free: 364 B",
+        "pool raw free: 8880 B",
+        "pool reserve: 8192 B",
+        "pool margin: 688 B",
+        "  ok    image 552308 B; RAM .data+.bss 99116 B of 99840; pool 123984 B of 132864",
+        "XDATA: 8078 B of 8192 (flash 0xad000), 114 B spare",
+        "FITTAB: 4817 B of 4864 (flash 0x9bc00), 47 B spare",
+        "app      /workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-elite/smk37-elite/x0x.bin  552308 B",
+        "package  /workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-elite/x0x-smk37-elite.fwsc  857761 B, identity SMK-37 Elite_900, board smk37"
+      ],
+      "audit_summary": [
+        "Permanent code 40376 B, delay-backed code 95416 B, audio queue 0 B",
+        "Pool margin 688 B, 7038 independently decoded relative transfers"
+      ]
+    },
+    "pro": {
+      "receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-native/pro/receipt.json",
+        "bytes": 12546,
+        "sha256": "d9b58854a123573d5bb1a9e53f7b97b3e94bab191b8749168664d8650304c8cc"
+      },
+      "profile": "recovery-baseline-pro",
+      "source": {
+        "commit": "a75116c5f96cbd975feb18aff89a18f3b29e4041",
+        "tree": "dc8388a592d09fcdce6bf1c336e2d2649413d87a",
+        "status": "",
+        "subtrees": {
+          "firmware": "40284b4343317e8aa67b26048c73b10f762b1ff3",
+          "tools": "8eed99104ca6771e33f31f7472f11c784fd6755e",
+          "assets": "cc17d62467eb69f8fee3caf177e0f61889a0c76b",
+          "ble": "0d4304546a60f22a06271b22b4881f6304ad439c",
+          "experiments/original_synth": "42e04c98b7e9df9ced04e98820c14f4d5f54fdab",
+          "experiments/wobble": "221a0831ff58a6c3151806a0f5f784a954d094d1"
+        }
+      },
+      "artifacts": {
+        "app": {
+          "path": "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-pro/smk37/x0x.bin",
+          "bytes": 552300,
+          "sha256": "51eed0c231122ab5c34115a6e091373f95dd477e340ab7f36fb15a93bf60fcf8"
+        },
+        "elf": {
+          "path": "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-pro/smk37/x0x.elf",
+          "bytes": 671464,
+          "sha256": "6d2fb89d046d4d2e3df441b3f42dfbf516f2889b7c1f4957f535627b6a417e09"
+        },
+        "app_tail": {
+          "path": "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-pro/smk37/app-tail.bin",
+          "bytes": 1295,
+          "sha256": "1c1e81a0bef8d74e54178680961bc987e08f95fbcedfd81d5c55fcc7b45d36a9"
+        },
+        "unbundled_package": {
+          "path": "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-pro/x0x-smk37.fwsc",
+          "bytes": 857761,
+          "sha256": "9fc3b071b0178ebfa39bf1d0dc85cfbcfa68bdb597c084a1a8640412eb2f7b0e"
+        }
+      },
+      "build_summary": [
+        "loader: image 9836 B at 0x1c0a800, bss end 0x1c0fc90",
+        "loader: ota.bin 8718 B",
+        "XIP free: 372 B",
+        "pool raw free: 8880 B",
+        "pool reserve: 8192 B",
+        "pool margin: 688 B",
+        "  ok    image 552300 B; RAM .data+.bss 99116 B of 99840; pool 123984 B of 132864",
+        "XDATA: 8078 B of 8192 (flash 0xad000), 114 B spare",
+        "FITTAB: 4817 B of 4864 (flash 0x9bc00), 47 B spare",
+        "app      /workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-pro/smk37/x0x.bin  552300 B",
+        "package  /workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-pro/x0x-smk37.fwsc  857761 B, identity SMK-37 Pro_900, board smk37"
+      ],
+      "audit_summary": [
+        "Permanent code 40376 B, delay-backed code 95416 B, audio queue 0 B",
+        "Pool margin 688 B, 7038 independently decoded relative transfers"
+      ]
+    }
+  },
+  "emulator_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/emulator-runtime-receipt.json",
+    "bytes": 5133,
+    "sha256": "6c04e767a81a14fa642515e9ae2b69fbc5697f92916fa69562b09968af8d7524"
+  },
+  "input_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/native-inputs-receipt.json",
+    "bytes": 2378,
+    "sha256": "e1c7b8f83042a5662cd3d1a5ea9c9f49364bdfd66ce381da449d9f5f7f99e737"
+  },
+  "toolchain_member_check": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/toolchain-owner-members-verification.json",
+    "bytes": 5056,
+    "sha256": "58b1bef1b7821b3d9209813853424f980f743f9b71fff9d4ffd717519d214b36"
+  },
+  "payload_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/payload-recovery.json",
+    "bytes": 5122,
+    "sha256": "08822d08a54976bae6da89a82dc14fc8aea962c233dba60bab566792cd68d6ac"
+  },
+  "five_breaks_rebuild": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/five-breaks-rebuild.json",
+    "bytes": 753,
+    "sha256": "aa110c89434305ece80b6aff178af40885c44cd1deddf2d80d87aae58acd1431"
+  },
+  "environment_files": {
+    "native-env.sh": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/native-env.sh",
+      "bytes": 836,
+      "sha256": "043f5fba898b14a9b5676d632c8cbc60fe82e6836c47714b33080a3d251d7c31"
+    },
+    "emulator-env.sh": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/emulator-env.sh",
+      "bytes": 862,
+      "sha256": "a2e8011998fdb5a24f0772710b02a99829da5804c7f283fe70c3d7eb99ebc2a1"
+    }
+  },
+  "caveats": [
+    "Current a751 application tail is 1295 bytes. Compose fresh application and fresh tail with original controller; old 1266-byte tail assumptions are invalid for this source.",
+    "The new fm1-live hash is cc5d6787ecded77cf8551643c056a3b09da550c97e648939d7c39981292c7ed9. Old binary/timing identity is not claimed.",
+    "Surviving toolchain ZIP differs from the historical README ZIP hash, but compiler pin matches and all 599 files, 44 symlink targets, and 52 directory types match the private owner member manifest.",
+    "Historical H29/91-row raw captures and inputs were not recovered by this runtime restore. Current fresh fixtures require their own identity proof.",
+    "Unbundled native packages are build outputs, not final controller-composed staged packages."
+  ]
+}

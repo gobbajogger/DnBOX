@@ -1,0 +1,129 @@
+{
+  "status": "RUNTIME_BINDING_VERIFIED",
+  "scope": "Completed strict capture sidecar; no new guest or instruction observer",
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/placement-native-source/build/recovery-placement-fixed-elite/smk37-elite/x0x.elf",
+    "bytes": 671512,
+    "sha256": "509951f7a92a0fff3cd55b0fda8bbc13987ffdaf89d9536ade1930755c7933c7"
+  },
+  "app": {
+    "path": "/workspace/scratch/108720a099e0/placement-native-source/build/recovery-placement-fixed-elite/smk37-elite/x0x.bin",
+    "bytes": 552260,
+    "sha256": "e1970f1109dc3de12d06a5021a9ca371092f1996d4f3a2087faf8a160bc38046"
+  },
+  "ram": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/placement-fixed-elite-p660-owner-b-8s/shift0/ram.bin",
+    "bytes": 1048576,
+    "sha256": "40c3861445f4bdd8a229dc2bb5a86e2838fa438ce5c0e0194e32a4195aaaf49b"
+  },
+  "report": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/placement-fixed-elite-p660-owner-b-8s/report.json",
+    "bytes": 6706,
+    "sha256": "081495ecb008f97e81557901b677d8ef13506d6308e7a8a6c77f058a6f649b5c"
+  },
+  "selectors": {
+    "s1_hot_delta": 4290805376,
+    "s1_hot_delta_hex": "0xffc07e80",
+    "expected_hot_delta": 4290805376,
+    "fm1_delay_code_delta": 0
+  },
+  "permanent": {
+    "linked_load": "0x02000180",
+    "linked_end": "0x0200c55c",
+    "ram_start": "0x01c08000",
+    "ram_end": "0x01c143dc",
+    "bytes": 50140,
+    "ram_code_matches_linked_app": true,
+    "sha256": "a4a0286bf3469074d6c8df6d51a63a89b0a4d010d2718fe42166824a272793c6"
+  },
+  "delay_ring": {
+    "start": "0x01c143dc",
+    "end": "0x01c3ae9c",
+    "bytes": 158400,
+    "former_lease_bytes": 86180,
+    "former_lease_end": "0x01c29480",
+    "gap_to_crt_bytes": 1060,
+    "nonzero_bytes_inside_former_lease": 67026,
+    "nonzero_bytes_after_former_lease": 56525,
+    "sha256": "c68e745dc0af9e05c66a2e74353bb52fd11b63f53d59c4f0b6a57c240a933914"
+  },
+  "render_entries": [
+    {
+      "name": "s1c_render",
+      "bytes": 4626,
+      "linked_entry": "0x02009f36",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c11db6"
+    },
+    {
+      "name": "split_upper",
+      "bytes": 414,
+      "linked_entry": "0x0200b148",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c12fc8"
+    },
+    {
+      "name": "split_lfo_active",
+      "bytes": 100,
+      "linked_entry": "0x0200b2e6",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c13166"
+    },
+    {
+      "name": "finish_room_span",
+      "bytes": 1842,
+      "linked_entry": "0x0200b34a",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c131ca"
+    },
+    {
+      "name": "s1u_phaser_run",
+      "bytes": 188,
+      "linked_entry": "0x0200c114",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c13f94"
+    },
+    {
+      "name": "phaser_ch",
+      "bytes": 362,
+      "linked_entry": "0x0200be48",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c13cc8"
+    },
+    {
+      "name": "voice_run",
+      "bytes": 472,
+      "linked_entry": "0x0201bf32",
+      "region": "lease",
+      "selected_entry_with_region_selector": "0x0201bf32"
+    }
+  ],
+  "final_core1_mailbox": {
+    "job": 2052,
+    "arg": 0,
+    "fn": 33608636,
+    "check": 917224824,
+    "poll": 34107484,
+    "park": 0,
+    "alive": 1,
+    "done": 2051,
+    "bad": 0,
+    "bad_job": 0,
+    "bad_done": 0,
+    "bad_fn": 0,
+    "parked": 0,
+    "poll_max": 1611,
+    "fn_hex": "0x0200d3bc",
+    "fn_exact_symbols": [
+      "core2_jobs"
+    ]
+  },
+  "qualification": {
+    "all150_verified": true,
+    "load_verified": true,
+    "guard_activations": 1,
+    "full_drum_tails": false,
+    "overall_pass": false
+  },
+  "limitation": "Captured selectors and resident bytes bind the audited source entry routing after lease reclamation. This is not a per-instruction PC trace or proof of every possible runtime path."
+}

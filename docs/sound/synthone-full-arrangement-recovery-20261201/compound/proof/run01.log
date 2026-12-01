@@ -1,0 +1,8 @@
+/workspace/scratch/108720a099e0/dsp-recovery/compound-probe/fixture.c:87:22: warning: unused typedef 'phaser_layout_matches' [-Wunused-local-typedef]
+        typedef char phaser_layout_matches[(sizeof(s1u_phaser)==27*sizeof(unsigned))?1:-1];
+                     ^
+1 warning generated.
+/workspace/scratch/108720a099e0/dsp-recovery/compound-probe/fixture.c:87:22: warning: unused typedef 'phaser_layout_matches' [-Wunused-local-typedef]
+        typedef char phaser_layout_matches[(sizeof(s1u_phaser)==27*sizeof(unsigned))?1:-1];
+                     ^
+1 warning generated.

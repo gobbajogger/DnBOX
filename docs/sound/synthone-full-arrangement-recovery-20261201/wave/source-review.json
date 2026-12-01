@@ -1,0 +1,11 @@
+{
+  "decision": "GO for private native fit",
+  "reference_commit": "a75116c5f96cbd975feb18aff89a18f3b29e4041",
+  "reference_source_sha256": "8713356bb029ce31285d9481f964bd04d25687f7b3c830bfcdace1f347d626f0",
+  "candidate_patch_sha256": "81a7ffcfbc86d51fe1978a6ec82120700421dae36678e039d344d34d88c00b27",
+  "candidate_source_sha256": "a7c951813ed7f4d3f00c633aeb3337993d966e6322c594a30583dab4f8c70d00",
+  "review_scope": "source, existing host receipt and trace; no new test or build",
+  "existing_host_bytes_equal": 9116528,
+  "open_native_gates": ["matched image layout, pool and delay capacity", "actual linked copied-code call closure", "both cores stack headroom", "PI32 scalar, split and prefix recovery PCM and semantic state", "stock-clock full arrangement guard/dropout/timing"],
+  "next_source_hypothesis": "defer first generic semitone ratio calculation until a real control tick, then share within the compact no-sequencer render/worker call"
+}

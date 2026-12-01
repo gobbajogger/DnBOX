@@ -1,0 +1,147 @@
+{
+  "status": "CLEAN_PHASE_FLOOR_SOURCE_PREPARED",
+  "source": "/workspace/scratch/108720a099e0/phase-floor-native-source",
+  "base_commit": "d7f43295f169ba90afe414337c7fbc151f6b8039",
+  "branch": "lane/synthone-phase-floor-native-20261201",
+  "commit": "271f496044bbb7162da0dc0b20111c51a4375a7c",
+  "tree": "20f66d2f5596e5acad201101510439e31eccbeb1",
+  "firmware_tree": "41d34b98cef65fa0050739200177a1220175c7a9",
+  "patch": {
+    "path": "/workspace/scratch/108720a099e0/phase-floor-recovery/candidate.patch",
+    "bytes": 1508,
+    "sha256": "bf8138b120975d9b445d903504a5f6f1d08c2cfb08c4f647cb6237a463f235f6"
+  },
+  "candidate_s1c": {
+    "path": "/workspace/scratch/108720a099e0/phase-floor-native-source/firmware/src/dsp/s1c/s1c.c",
+    "bytes": 152032,
+    "sha256": "36eeca125f42aab3405372ee1fd3607c0524bda64da9f2e92dd202a6a01068c1"
+  },
+  "unchanged_s1u": {
+    "path": "/workspace/scratch/108720a099e0/phase-floor-native-source/firmware/src/dsp/s1c/s1u.c",
+    "bytes": 23165,
+    "sha256": "8f04a00338f2fe78e2d50f64d9aed16d0e301abf8628a33a2af259738158da2f"
+  },
+  "host_proof": {
+    "path": "/workspace/scratch/108720a099e0/phase-floor-recovery/host-verification-02/receipt.json",
+    "bytes": 149466,
+    "sha256": "e1515c8b3ec3dd3c43583830f9acd2ac196decfdf3fa9aea95726632749e205e"
+  },
+  "build_driver": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_phase_floor.py",
+    "bytes": 11979,
+    "sha256": "d627286e5c8c9dbc963d2b7a449b753c4c41a04c6a8dd050596eb899be86f51c"
+  },
+  "driver_parent": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_generic_batch.py",
+    "bytes": 11993,
+    "sha256": "e9a707765eb86da9e773eaabfae4b925fd5a6bb2b80b75da25d280dbdecb0913"
+  },
+  "flags": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-direct-flags.txt",
+    "bytes": 3195,
+    "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+  },
+  "commands": [
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/firmware",
+      "worktree",
+      "add",
+      "-b",
+      "lane/synthone-phase-floor-native-20261201",
+      "/workspace/scratch/108720a099e0/phase-floor-native-source",
+      "d7f43295f169ba90afe414337c7fbc151f6b8039"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phase-floor-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phase-floor-native-source",
+      "apply",
+      "--check",
+      "/workspace/scratch/108720a099e0/phase-floor-recovery/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phase-floor-native-source",
+      "apply",
+      "/workspace/scratch/108720a099e0/phase-floor-recovery/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phase-floor-native-source",
+      "diff",
+      "--name-only"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phase-floor-native-source",
+      "diff",
+      "--check"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phase-floor-native-source",
+      "add",
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phase-floor-native-source",
+      "commit",
+      "-m",
+      "Use exact native floor in Synth One phase increments",
+      "-m",
+      "Inline the bounded native-floor path in generic and prepared phase increments. Retain the legacy floor fallback for other float bit patterns and preserve the integer phase conversion."
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phase-floor-native-source",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phase-floor-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phase-floor-native-source",
+      "rev-parse",
+      "HEAD^{tree}"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phase-floor-native-source",
+      "rev-parse",
+      "HEAD:firmware"
+    ]
+  ],
+  "started_utc": "2026-12-01T09:21:23.760303+00:00",
+  "ended_utc": "2026-12-01T09:21:25.252545+00:00",
+  "build_or_guest_started": false,
+  "planned_profiles": [
+    "recovery-phase-floor-elite",
+    "recovery-phase-floor-pro"
+  ],
+  "authorization": "Root granted Elite fit/closure/idle then Pro sequentially only if Elite passes; no guests",
+  "batching_included": false
+}

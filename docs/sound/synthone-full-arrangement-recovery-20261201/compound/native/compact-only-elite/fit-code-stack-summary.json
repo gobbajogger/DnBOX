@@ -1,0 +1,235 @@
+{
+  "status": "ELITE_FIT_CLOSURE_IDLE_AND_STATIC_PATHS_PASS",
+  "scope": "Compact-only native fit and linked-code validation; no Pro build, native parity test or firmware replay",
+  "source_commit": "284cabd4314a882c6fb52294a2aa4461a62314f4",
+  "base_commit": "c11779906889bb20de72f7da6df621f162415aa9",
+  "source_setup": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/source-setup-compact.json",
+    "bytes": 4801,
+    "sha256": "b346237d1a9fcbe3935a6df7370ed27102fdfcd5b358e3cb2939ab35a91dbb27"
+  },
+  "build_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-compact-elite/receipt.json",
+    "bytes": 15765,
+    "sha256": "ab8a333c4e37fd032fd06e21fb8faf59bc32de4c932a166cfd7b0d10e8375b29"
+  },
+  "baseline_build_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/recovery-shape-elite/receipt.json",
+    "bytes": 15277,
+    "sha256": "a4fcfee053b65789f68f970fb53317b52db2b04bfc6c4b31cd72e3561f3dcd3a"
+  },
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/compound-native-source/build/recovery-compound-compact-elite/smk37-elite/x0x.elf",
+    "bytes": 671516,
+    "sha256": "de297f489a792800b2ad2309c175973392db7cae9fb178528d89e3a0a55ab37b"
+  },
+  "app": {
+    "path": "/workspace/scratch/108720a099e0/compound-native-source/build/recovery-compound-compact-elite/smk37-elite/x0x.bin",
+    "bytes": 552468,
+    "sha256": "897147e7d98507f97b2b1e994aa6826ba75c1e2700198fc37904851710951eab"
+  },
+  "package": {
+    "path": "/workspace/scratch/108720a099e0/compound-native-source/build/recovery-compound-compact-elite/x0x-smk37-elite.fwsc",
+    "bytes": 857761,
+    "sha256": "91bd03ac21ee3581f86dee62ca7020a31f5279f946f6b3523a764e08b1d87d85"
+  },
+  "fit": {
+    "app_bytes": 552468,
+    "app_delta_vs_c117_bytes": -80,
+    "xip_free_bytes": 204,
+    "xip_free_delta_bytes": 80,
+    "ordinary_ram_free_bytes": 724,
+    "permanent_bytes": 50352,
+    "permanent_delta_vs_c117_bytes": -76,
+    "lease_bytes": 86180,
+    "pool_margin_bytes": 688,
+    "ring_start": "0x1c144b0",
+    "ring_end": "0x1c3af70",
+    "ring_bytes": 158400,
+    "ring_to_crt_gap_bytes": 848,
+    "audited_transfers": 7082,
+    "full_placement_audit_pass": true,
+    "idle_audit_pass": true
+  },
+  "shape_code": {
+    "address": "0x2006d54",
+    "bytes": 520,
+    "c117_bytes": 596,
+    "delta_bytes": -76,
+    "listing": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-compact-elite/shape_morph.function.txt",
+      "bytes": 8287,
+      "sha256": "8a61615816a5c31c9aa537c4472f78e80bb780941cec12b129caf26681485f20"
+    },
+    "pure_triangle": {
+      "conditions": [
+        "0x02006d5a",
+        "0x02006d5e"
+      ],
+      "body_range": [
+        "0x02006d62",
+        "0x02006d88"
+      ],
+      "epilogue": [
+        "0x02006f58",
+        "0x02006f5a"
+      ],
+      "reachable_divisions": 0
+    },
+    "phase_correction": {
+      "common_conditional_divisions": [
+        "0x02006d8e",
+        "0x02006dbe"
+      ],
+      "mutually_exclusive": true,
+      "zero_interior_skips_divisions": true,
+      "register": "r10"
+    },
+    "k2": {
+      "selector": "0x02006dd6",
+      "shifted_conditional_divisions": [
+        "0x02006e0a",
+        "0x02006f16"
+      ],
+      "shared_correction_use": [
+        "0x02006f2e",
+        "0x02006f48"
+      ],
+      "dynamic_division_range": [
+        0,
+        2
+      ],
+      "morph_arithmetic": [
+        "sub0x02006f4c",
+        "mul0x02006f50",
+        "add0x02006f54"
+      ]
+    }
+  },
+  "static_frames": {
+    "shape_morph": {
+      "candidate_listing": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-compact-elite/shape_morph.function.txt",
+        "bytes": 8287,
+        "sha256": "8a61615816a5c31c9aa537c4472f78e80bb780941cec12b129caf26681485f20"
+      },
+      "c117_listing": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/elite-candidate-shape_morph.function.txt",
+        "bytes": 9411,
+        "sha256": "6a0bb79851e510e031be3108fea115793214ef36a56adcd75166c0e206f2d266"
+      },
+      "static_frame_bytes": 68,
+      "delta_bytes": 0,
+      "stack_operations": [
+        "[--sp] = {rets, r15-r4}",
+        "sp += -16",
+        "sp += 16",
+        "{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "osc_pair": {
+      "candidate_listing": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-compact-elite/osc_pair.function.txt",
+        "bytes": 6071,
+        "sha256": "08aeb07e1ba26b9eb45c155b988e3a146538f59feba82f7ae8538b0b5d68dab4"
+      },
+      "c117_listing": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/elite-candidate-osc_pair.function.txt",
+        "bytes": 6071,
+        "sha256": "9d7bfd5a37fe948f9622f34691ae1e70c24d2e8b4bad5fdbe0ad3233406bee26"
+      },
+      "static_frame_bytes": 80,
+      "delta_bytes": 0,
+      "stack_operations": [
+        "[--sp] = {rets, r15-r4}",
+        "sp += -28",
+        "sp += 28",
+        "{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "voice_run_generic": {
+      "candidate_listing": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-compact-elite/voice_run_generic.function.txt",
+        "bytes": 41798,
+        "sha256": "6de3ad393e72f51a2a04a3eaa9f4e6d053c95c7039dab8d75da94710d4169ac1"
+      },
+      "c117_listing": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/elite-candidate-voice_run_generic.function.txt",
+        "bytes": 41798,
+        "sha256": "086a4e16cc22c45d48ae06a7978169a8e5007f497b891e0d520d496c8720f25d"
+      },
+      "static_frame_bytes": 88,
+      "delta_bytes": 0,
+      "stack_operations": [
+        "[--sp] = {rets, r15-r4}",
+        "sp += -36",
+        "sp += 36",
+        "{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "s1c_render": {
+      "candidate_listing": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-compact-elite/s1c_render.function.txt",
+        "bytes": 79606,
+        "sha256": "ff1e537138170918c287c992e0647d033c96dc1e50fd8139aba94f05c96074b3"
+      },
+      "c117_listing": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/elite-candidate-s1c_render.function.txt",
+        "bytes": 79606,
+        "sha256": "f3039b2951cb345442b6aededb7fec09621ee14c03ee04908255485d9664889c"
+      },
+      "static_frame_bytes": 868,
+      "delta_bytes": 0,
+      "stack_operations": [
+        "[--sp] = {rets, r15-r4}",
+        "sp += -816",
+        "sp += 816",
+        "{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "split_upper": {
+      "candidate_listing": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-compact-elite/split_upper.function.txt",
+        "bytes": 7217,
+        "sha256": "9894150a0a326d9692d4bfa7b6ee36fecb6571739291bbb53b634cf34a9e13ef"
+      },
+      "c117_listing": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/elite-candidate-split_upper.function.txt",
+        "bytes": 7217,
+        "sha256": "90490d93ea910cb3b74705c24a6f93b5643d21dd1e859fa68993fc5ad89ed4ac"
+      },
+      "static_frame_bytes": 96,
+      "delta_bytes": 0,
+      "stack_operations": [
+        "[--sp] = {rets, r15-r4}",
+        "sp += -44",
+        "sp += 44",
+        "{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "voice_run": {
+      "candidate_listing": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-compact-elite/voice_run.function.txt",
+        "bytes": 9450,
+        "sha256": "bfcffbdf6215d90757b278b7ee9fececdda6935099a126c72ae2f542f145e51c"
+      },
+      "c117_listing": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/elite-candidate-voice_run.function.txt",
+        "bytes": 9450,
+        "sha256": "8caae00469ff72cfc18769881821006f6353b2828c95b39792f25d563833573e"
+      },
+      "static_frame_bytes": 32,
+      "delta_bytes": 0,
+      "stack_operations": [
+        "[--sp] = {rets, r10-r4}",
+        "{pc, r10-r4} = [sp++]",
+        "{pc, r10-r4} = [sp++]"
+      ]
+    }
+  },
+  "stack_limitation": "Static prologue/frame comparison only; no new runtime stack-marker capture exists for this compact-only image.",
+  "phaser_patches_applied": false,
+  "pro_built": false,
+  "firmware_guests_launched": false,
+  "heavy_compute_released": true
+}

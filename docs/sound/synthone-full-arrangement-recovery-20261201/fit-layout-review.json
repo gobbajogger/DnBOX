@@ -1,0 +1,318 @@
+{
+  "schema": 1,
+  "kind": "FITTAB_STAGE_LAYOUT_INDEPENDENT_REVIEW",
+  "created_utc": "2026-12-01T07:33:18.217881+00:00",
+  "result": "GO_FOR_STAGING",
+  "diff_base": "7219e53f4f7f3e3a732a64b1e6a1f49ae11f2f0c",
+  "native_source": "a75116c5f96cbd975feb18aff89a18f3b29e4041",
+  "stage_source": {
+    "path": "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py",
+    "bytes": 8373,
+    "sha256": "2164df11f92af7ab38423a5f4b32ea3fe730e1ce8b1954911eafe2eb57dd8325"
+  },
+  "historical_fixture_review_preserved": {
+    "path": "/workspace/scratch/108720a099e0/recovery-evidence/fixture-review-receipt.json",
+    "bytes": 12062,
+    "sha256": "1d199362a17d4bc2cd58d2009c60e43485465bc6b031ea54d2f569ce48fe40f7"
+  },
+  "dependencies": [
+    {
+      "path": "/workspace/scratch/108720a099e0/firmware/tools/add_ctl.py",
+      "bytes": 12692,
+      "sha256": "3580e2be51dc50ef8ec2376cef62e45d32e0b09317116d98a64d049665ddc772"
+    },
+    {
+      "path": "/workspace/scratch/108720a099e0/firmware/tools/fm1pkg_make.py",
+      "bytes": 19455,
+      "sha256": "2dd965f7b5448422bf0d1e796710a8beaa713586163cf9a2518f95856b1413de"
+    },
+    {
+      "path": "/workspace/scratch/108720a099e0/firmware/tools/fm1_rescue.py",
+      "bytes": 18071,
+      "sha256": "fc8687107535049b7ac7a7257eb63ae571c75049d0c64bd5f23beba167e7fbaa"
+    }
+  ],
+  "investigation_input": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fittab-stage-investigation.json",
+    "bytes": 1025,
+    "sha256": "1a9f4aa6187550eb81c53c00c79d5c4b29b63ebb36f440c4cffb17d7ecda8aee"
+  },
+  "factory_pack_input": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/s1-906.pack",
+    "bytes": 85380,
+    "sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
+  },
+  "positive_models": [
+    {
+      "model": "elite",
+      "inputs": [
+        {
+          "path": "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-elite/x0x-smk37-elite.fwsc",
+          "bytes": 857761,
+          "sha256": "f3ec2721e1cf50929b837e319fe730224ebed38640970cca17dbc50b53f6d873"
+        },
+        {
+          "path": "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-elite/smk37-elite/fittab.img",
+          "bytes": 4864,
+          "sha256": "ec0b197148b9366475bc4ba80647112b937422197ee6bcc11e4b74bc862c77e6"
+        },
+        {
+          "path": "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-elite/smk37-elite/xdata.img",
+          "bytes": 8192,
+          "sha256": "287ad97fbe933727b44cfd6865912b14c8a5854b450ca342441d0f16497153b1"
+        },
+        {
+          "path": "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-elite/smk37-elite/x0x.elf",
+          "bytes": 671472,
+          "sha256": "299811e42337e2cb4cbd8812b619ec34da04eb2fea09d96b009923171f025b2d"
+        },
+        {
+          "path": "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Elite.fwsc",
+          "bytes": 857761,
+          "sha256": "e1234af807acd0c8720197359b4c469db00bc07cf1afb1b7210f83c45f93e840"
+        }
+      ],
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py",
+        "/workspace/scratch/108720a099e0/firmware",
+        "elite",
+        "/tmp/fit-layout-review-t5wfvn87/elite-positive",
+        "--build",
+        "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-elite",
+        "--fdata-only",
+        "--split-pack",
+        "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/s1-906.pack",
+        "--controller-template",
+        "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Elite.fwsc",
+        "--seed",
+        "/tmp/fit-layout-review-t5wfvn87/seed.bin"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "manifest": {
+        "model": "elite",
+        "package_sha256": "f3ec2721e1cf50929b837e319fe730224ebed38640970cca17dbc50b53f6d873",
+        "emulator_package_sha256": "f7d6e26568fbcbadf2e274454634701d90e5186b1d6e01a4538cc9fe6aa9491e",
+        "controller_template_sha256": "e1234af807acd0c8720197359b4c469db00bc07cf1afb1b7210f83c45f93e840",
+        "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+        "elf_sha256": "299811e42337e2cb4cbd8812b619ec34da04eb2fea09d96b009923171f025b2d",
+        "fdata_sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43",
+        "fittab_sha256": "ec0b197148b9366475bc4ba80647112b937422197ee6bcc11e4b74bc862c77e6",
+        "fittab_location": "protected_app",
+        "fittab_offset": 637952,
+        "seed_sha256": "50e425d39cda7a0ad518a7ae911ac64b3c80d8df56b92519706014837f87ddba"
+      },
+      "protected_flash_sha256": "e2c813acb6d2e0e62bfdee167d1d98db84abd60715457d9de922412bb4e6f486",
+      "encrypted_fittab_sha256": "aad75ae407a46e9a8f310be7bad03180321999224c9e2efdf23a67f4f8345864",
+      "full_app_relative_decode_matches_generated": true,
+      "full_protected_flash_preserved": true,
+      "external_fittab_sector_preserved": true,
+      "staged_package_matches_controller_composition": true,
+      "negative_controls": [
+        {
+          "label": "one-byte-fittab",
+          "mutant_bytes": 4864,
+          "mutant_sha256": "fc5b89d9d93471a7dbbef125c884373f25ed958f1aa7b070f2c6ea312abaf6de",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "-B",
+            "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py",
+            "/workspace/scratch/108720a099e0/firmware",
+            "elite",
+            "/tmp/fit-layout-review-t5wfvn87/elite-one-byte-fittab-output",
+            "--model-build",
+            "/tmp/fit-layout-review-t5wfvn87/elite-one-byte-fittab-input",
+            "--fdata-only",
+            "--split-pack",
+            "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/s1-906.pack",
+            "--controller-template",
+            "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Elite.fwsc"
+          ],
+          "returncode": 1,
+          "expected_error": "Native package and in-app FITTAB disagree",
+          "rejected_before_output_creation": true,
+          "stdout": "Traceback (most recent call last):\n  File \"/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py\", line 82, in <module>\n    assert embedded == fittab, \"Native package and in-app FITTAB disagree\"\n           ^^^^^^^^^^^^^^^^^^\nAssertionError: Native package and in-app FITTAB disagree\n"
+        },
+        {
+          "label": "unsupported-4863-byte-fittab",
+          "mutant_bytes": 4863,
+          "mutant_sha256": "19ceb9f3881a6adf1c8a0b349ee266874378f5e95bce01ff05c888bdc4876019",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "-B",
+            "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py",
+            "/workspace/scratch/108720a099e0/firmware",
+            "elite",
+            "/tmp/fit-layout-review-t5wfvn87/elite-unsupported-4863-byte-fittab-output",
+            "--model-build",
+            "/tmp/fit-layout-review-t5wfvn87/elite-unsupported-4863-byte-fittab-input",
+            "--fdata-only",
+            "--split-pack",
+            "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/s1-906.pack",
+            "--controller-template",
+            "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Elite.fwsc"
+          ],
+          "returncode": 1,
+          "expected_error": "Unsupported native FITTAB layout",
+          "rejected_before_output_creation": true,
+          "stdout": "Traceback (most recent call last):\n  File \"/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py\", line 85, in <module>\n    assert len(fittab) == 4096, \"Unsupported native FITTAB layout\"\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError: Unsupported native FITTAB layout\n"
+        }
+      ]
+    },
+    {
+      "model": "pro",
+      "inputs": [
+        {
+          "path": "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-pro/x0x-smk37.fwsc",
+          "bytes": 857761,
+          "sha256": "9fc3b071b0178ebfa39bf1d0dc85cfbcfa68bdb597c084a1a8640412eb2f7b0e"
+        },
+        {
+          "path": "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-pro/smk37/fittab.img",
+          "bytes": 4864,
+          "sha256": "ec0b197148b9366475bc4ba80647112b937422197ee6bcc11e4b74bc862c77e6"
+        },
+        {
+          "path": "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-pro/smk37/xdata.img",
+          "bytes": 8192,
+          "sha256": "287ad97fbe933727b44cfd6865912b14c8a5854b450ca342441d0f16497153b1"
+        },
+        {
+          "path": "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-pro/smk37/x0x.elf",
+          "bytes": 671464,
+          "sha256": "6d2fb89d046d4d2e3df441b3f42dfbf516f2889b7c1f4957f535627b6a417e09"
+        },
+        {
+          "path": "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Pro.fwsc",
+          "bytes": 857761,
+          "sha256": "c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f"
+        }
+      ],
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py",
+        "/workspace/scratch/108720a099e0/firmware",
+        "pro",
+        "/tmp/fit-layout-review-t5wfvn87/pro-positive",
+        "--build",
+        "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-pro",
+        "--fdata-only",
+        "--split-pack",
+        "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/s1-906.pack",
+        "--controller-template",
+        "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Pro.fwsc",
+        "--seed",
+        "/tmp/fit-layout-review-t5wfvn87/seed.bin"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "manifest": {
+        "model": "pro",
+        "package_sha256": "9fc3b071b0178ebfa39bf1d0dc85cfbcfa68bdb597c084a1a8640412eb2f7b0e",
+        "emulator_package_sha256": "9417a555f4233dedf203fcc119c4d63e869d35d0625fb4a5025d34e5645f47f5",
+        "controller_template_sha256": "c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f",
+        "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+        "elf_sha256": "6d2fb89d046d4d2e3df441b3f42dfbf516f2889b7c1f4957f535627b6a417e09",
+        "fdata_sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43",
+        "fittab_sha256": "ec0b197148b9366475bc4ba80647112b937422197ee6bcc11e4b74bc862c77e6",
+        "fittab_location": "protected_app",
+        "fittab_offset": 637952,
+        "seed_sha256": "8dbf2b11eb9b5dd5e2db2b87534151d5db090616b6301fa46c4cb91308e61ce1"
+      },
+      "protected_flash_sha256": "5661135ed810a39044abc4fb97c338677325f9d1372bf92a6d4bea13df2943c4",
+      "encrypted_fittab_sha256": "aad75ae407a46e9a8f310be7bad03180321999224c9e2efdf23a67f4f8345864",
+      "full_app_relative_decode_matches_generated": true,
+      "full_protected_flash_preserved": true,
+      "external_fittab_sector_preserved": true,
+      "staged_package_matches_controller_composition": true,
+      "negative_controls": [
+        {
+          "label": "one-byte-fittab",
+          "mutant_bytes": 4864,
+          "mutant_sha256": "fc5b89d9d93471a7dbbef125c884373f25ed958f1aa7b070f2c6ea312abaf6de",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "-B",
+            "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py",
+            "/workspace/scratch/108720a099e0/firmware",
+            "pro",
+            "/tmp/fit-layout-review-t5wfvn87/pro-one-byte-fittab-output",
+            "--model-build",
+            "/tmp/fit-layout-review-t5wfvn87/pro-one-byte-fittab-input",
+            "--fdata-only",
+            "--split-pack",
+            "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/s1-906.pack",
+            "--controller-template",
+            "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Pro.fwsc"
+          ],
+          "returncode": 1,
+          "expected_error": "Native package and in-app FITTAB disagree",
+          "rejected_before_output_creation": true,
+          "stdout": "Traceback (most recent call last):\n  File \"/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py\", line 82, in <module>\n    assert embedded == fittab, \"Native package and in-app FITTAB disagree\"\n           ^^^^^^^^^^^^^^^^^^\nAssertionError: Native package and in-app FITTAB disagree\n"
+        },
+        {
+          "label": "unsupported-4863-byte-fittab",
+          "mutant_bytes": 4863,
+          "mutant_sha256": "19ceb9f3881a6adf1c8a0b349ee266874378f5e95bce01ff05c888bdc4876019",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "-B",
+            "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py",
+            "/workspace/scratch/108720a099e0/firmware",
+            "pro",
+            "/tmp/fit-layout-review-t5wfvn87/pro-unsupported-4863-byte-fittab-output",
+            "--model-build",
+            "/tmp/fit-layout-review-t5wfvn87/pro-unsupported-4863-byte-fittab-input",
+            "--fdata-only",
+            "--split-pack",
+            "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/s1-906.pack",
+            "--controller-template",
+            "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Pro.fwsc"
+          ],
+          "returncode": 1,
+          "expected_error": "Unsupported native FITTAB layout",
+          "rejected_before_output_creation": true,
+          "stdout": "Traceback (most recent call last):\n  File \"/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py\", line 85, in <module>\n    assert len(fittab) == 4096, \"Unsupported native FITTAB layout\"\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError: Unsupported native FITTAB layout\n"
+        }
+      ]
+    }
+  ],
+  "legacy_branch": {
+    "scope": "exact reviewed branch executed with synthetic 4096-byte legacy table and nonuniform 1 MiB NOR; not a historical native package",
+    "table_sha256": "f1a9116e64d5ce92231de69558afad42a650a9ee7ad481813ef824d649784ded",
+    "mode": "external_sector",
+    "offset": 1040384,
+    "exact_4096_byte_copy": true,
+    "all_other_nor_bytes_preserved": true
+  },
+  "native_jobs_run": 0,
+  "compiler_jobs_run": 0,
+  "guest_runs": 0,
+  "temporary_test_outputs_removed": true,
+  "limitations": [
+    "Packaging and source review only; no native guest, audio, performance or physical qualification.",
+    "Legacy 4096-byte preservation was tested on a synthetic branch input, not a recovered legacy native build.",
+    "Ordinary Python assertions enabled; python -O not qualified.",
+    "Input mode is selected from generated fittab.img length; native recipe/source identities remain separate provenance requirements."
+  ],
+  "readable_review": {
+    "path": "/workspace/scratch/108720a099e0/recovery-evidence/fit-layout-review.md",
+    "bytes": 6240,
+    "sha256": "5d9f6a62fbb5184f98cd2c997d8633306eacdf9148fdea69be9a05dd19f44d7f"
+  },
+  "diff_check": {
+    "command": [
+      "git",
+      "diff",
+      "--check",
+      "7219e53",
+      "--",
+      "docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py"
+    ],
+    "returncode": 0,
+    "output": ""
+  }
+}

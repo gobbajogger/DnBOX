@@ -1,0 +1,149 @@
+{
+  "status": "DIAGNOSTIC_LOAD_VERIFIED",
+  "scope": "Hotspot attribution only; profiling changes stepping and can perturb timing; no callback or DMA qualification",
+  "qualification_credit": false,
+  "normal_dma_verdict": null,
+  "load_verified": true,
+  "parameters": {
+    "authored_parameter_count": 150,
+    "authored_parameters_verified": true,
+    "mismatched_parameter_ids": [],
+    "authored_parameters_sha256": "680263bde19a3b889828ef77520af0b8968e4f42f6090454ae70cb176656661e",
+    "guest_parameters_sha256": "680263bde19a3b889828ef77520af0b8968e4f42f6090454ae70cb176656661e"
+  },
+  "load": {
+    "bass_kinds": [
+      0,
+      2
+    ],
+    "runtime_status": [
+      1,
+      1
+    ],
+    "peak_meter_909_808_A_B_BREAK": [
+      19208,
+      14478,
+      6321,
+      8,
+      12869
+    ],
+    "triggered_rows_909_808": [
+      11,
+      11
+    ],
+    "max_drum_hit_age_ms": 1323,
+    "last_playhead_steps": [
+      6,
+      6,
+      6,
+      6,
+      6
+    ],
+    "loop_count": 1,
+    "first_catalog_slot_zone": [
+      1,
+      0
+    ],
+    "sample_rate": 44100,
+    "stereo_frames": 322048,
+    "last_half_second_nonzero_words": 44079,
+    "mixer_delay_code_active": false,
+    "mixer_delay_909_send": 0.6692913174629211,
+    "mixer_delay_history_bytes": 158400,
+    "mixer_delay_verified": true,
+    "pcm_sha256": "55d03ac6a884d65223d9f7a4386acc0423b928c5943fd8c181ffb87b796abc7d",
+    "synthone_pack_program": 659,
+    "arp_on": 0,
+    "held_synthone_roots": [
+      48,
+      52,
+      55,
+      59,
+      62,
+      65
+    ],
+    "room_on": 1.0,
+    "room_mix": 0.44999998807907104,
+    "delay_on": 1.0,
+    "delay_mix": 0.36000001430511475,
+    "delay_pool_bytes": 2152
+  },
+  "guard_activations": 1,
+  "drum808_quiet": 0.0031999999191612005,
+  "full_drum_tails": false,
+  "guard_onset_time": "Unknown from final counter",
+  "runtime_placement": {
+    "s1_hot_delta_hex": "0xffc07e80",
+    "fm1_delay_code_delta": 0,
+    "permanent_bytes": 50140,
+    "permanent_ram_equals_linked_app": true,
+    "permanent_sha256": "a4a0286bf3469074d6c8df6d51a63a89b0a4d010d2718fe42166824a272793c6",
+    "ring_start": "0x1c143dc",
+    "ring_end": "0x1c3ae9c",
+    "ring_bytes": 158400
+  },
+  "clock_evidence": "Configured360MHz with pinned8-tick public binary; no independent DMA trace/clock verdict in profiling mode",
+  "requested_profile_window_ms": [
+    6000,
+    6500
+  ],
+  "sampled_milliseconds": {
+    "0": 500.02428888888886,
+    "1": 500.02428888888886
+  },
+  "exact_observed_window_endpoints": "Not emitted by unmodified profiler",
+  "usb_evidence": [
+    "[  4400 ms] usb out: 92 30 58",
+    "[  4403 ms] usb out: 92 34 58",
+    "[  4406 ms] usb out: 92 37 58",
+    "[  4409 ms] usb out: 92 3b 58",
+    "[  4412 ms] usb out: 92 3e 58",
+    "[  4415 ms] usb out: 92 41 58"
+  ],
+  "terminal_evidence": [
+    "irq levels at the end: [], ie true, skipped 0 cycles",
+    "last 40 ms: 93% of instructions in ISRs = 163.6 M ISR instructions per second (clock 2880 MHz)",
+    "LCD: on the wire 7% of the run (527 ms of 8000 ms)",
+    "LED on-fractions: ",
+    "SMK-37 pads (24 frames): 7f4a14 000000 000000 000000 000000 000000 000000 000000 000000 000000 000000 7f4a14 000000 000000 000000 000000",
+    "SMK-37 button LEDs: 15:1.00",
+    "work/panel.ppm at 8000 ms; LEDs lit: []; audio peak over the last 0.5 s: 13123",
+    "flash: 0 erases / programs"
+  ],
+  "seed_unchanged": true,
+  "execution": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/placement-fixed-p660-owner-b-6000-6500ms-8s/execution.json",
+    "bytes": 8204,
+    "sha256": "f78ba97659d1eccccc17be5e5a4edfb340cb65accd0747ca1bbe4dc5f0fe7e0b"
+  },
+  "raw_profile": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/placement-fixed-p660-owner-b-6000-6500ms-8s/shift0/weights.txt",
+    "bytes": 389527,
+    "sha256": "890a976877c09c5ef5c74a6bca1f4280cb5965b28faf10556232d3a54ce7b27b"
+  },
+  "ram": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/placement-fixed-p660-owner-b-6000-6500ms-8s/shift0/ram.bin",
+    "bytes": 1048576,
+    "sha256": "433c7847687f5c06d6497f7587c58c01c81847cb9380b46d40a9d0ab2aeaf186"
+  },
+  "pcm": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/placement-fixed-p660-owner-b-6000-6500ms-8s/shift0/stereo.s16le",
+    "bytes": 1288192,
+    "sha256": "55d03ac6a884d65223d9f7a4386acc0423b928c5943fd8c181ffb87b796abc7d"
+  },
+  "canonical_report": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/placement-fixed-elite-p660-owner-b-8s/report.json",
+    "bytes": 6706,
+    "sha256": "081495ecb008f97e81557901b677d8ef13506d6308e7a8a6c77f058a6f649b5c"
+  },
+  "baseline_summary_unchanged": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fresh-baseline-summary.json",
+    "bytes": 3125,
+    "sha256": "cceb4b7b56a96db5f1cf6de1014a5f793a2e1ac6d9792e15de6c7bd50ad49003"
+  },
+  "candidate_summary_unchanged": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/placement-fixed-pair-summary.json",
+    "bytes": 4770,
+    "sha256": "8124b25800b6792120706a92b5bbdaeeddcfd26b4aa3a9fc908e466a7b0e370c"
+  }
+}

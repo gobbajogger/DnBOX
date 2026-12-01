@@ -1,0 +1,138 @@
+{
+  "status": "CLEAN_LOCAL_COMMIT",
+  "base_commit": "f4dc922ec54f675852b015ada0fe6500136b743e",
+  "branch": "lane/synthone-shape-native-20261201",
+  "source": "/workspace/scratch/108720a099e0/shape-native-source",
+  "patch": {
+    "path": "/workspace/scratch/108720a099e0/shape-recovery/candidate.patch",
+    "bytes": 946,
+    "sha256": "c6cadec71324a47e53cf92a1a972ccdf7e7a69e3495acf42dcd90f3fc7ed602f"
+  },
+  "started_utc": "2026-12-01T08:35:43.215345+00:00",
+  "commands": [
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/firmware",
+      "worktree",
+      "add",
+      "-b",
+      "lane/synthone-shape-native-20261201",
+      "/workspace/scratch/108720a099e0/shape-native-source",
+      "f4dc922ec54f675852b015ada0fe6500136b743e"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shape-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shape-native-source",
+      "apply",
+      "--check",
+      "/workspace/scratch/108720a099e0/shape-recovery/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shape-native-source",
+      "apply",
+      "/workspace/scratch/108720a099e0/shape-recovery/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shape-native-source",
+      "diff",
+      "--name-only"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shape-native-source",
+      "diff",
+      "--check"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shape-native-source",
+      "add",
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shape-native-source",
+      "commit",
+      "-m",
+      "Optimize redundant Synth One shape evaluations",
+      "-m",
+      "Return the pure triangle before generic BLEP preparation and share the common phase-edge correction for the pulse-to-saw morph. Preserve the existing morph arithmetic and rounding."
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shape-native-source",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shape-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shape-native-source",
+      "rev-parse",
+      "HEAD^{tree}"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shape-native-source",
+      "rev-parse",
+      "HEAD:firmware"
+    ]
+  ],
+  "scope": "Private shape-only source on exact corrected permanent-placement base; no firmware guest authorized",
+  "commit": "c11779906889bb20de72f7da6df621f162415aa9",
+  "tree": "7652f4771630b0046019e53d4f9f09f42e9adc3b",
+  "firmware_tree": "a33139d024cd3b0e5890002661a7aca2ed993d33",
+  "candidate_c": {
+    "path": "/workspace/scratch/108720a099e0/shape-native-source/firmware/src/dsp/s1c/s1c.c",
+    "bytes": 151771,
+    "sha256": "7956bcb8d97b8d323d8728574a3a4db1bda3b3843cbb49a3e7e93073dad57384"
+  },
+  "build_adapter": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_shape.py",
+    "bytes": 11230,
+    "sha256": "af38e8567d4ddb99cd6ceac4bd6e4a3785e88a3d0f49397cf71010f7e85143ae"
+  },
+  "adapter_parent": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_placement.py",
+    "bytes": 11456,
+    "sha256": "390a57624eb8daf5b6ebc66968e6427b5f43a3d458d0afd1fbea141d03bf1a1a"
+  },
+  "baseline_native_receipts": {
+    "elite": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/placement-native/recovery-placement-fixed-elite/receipt.json",
+      "bytes": 16273,
+      "sha256": "180fb25aa58a0aa79af8036912f59e3444ecdc02447a946fdf2dc50f17ff36f5"
+    },
+    "pro": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/placement-native/recovery-placement-fixed-pro/receipt.json",
+      "bytes": 16121,
+      "sha256": "12440a62400142767a5e4ac1ea2610ae5aa56d1732ec085345a4fb63e7bd3656"
+    }
+  },
+  "ended_utc": "2026-12-01T08:35:44.973750+00:00"
+}

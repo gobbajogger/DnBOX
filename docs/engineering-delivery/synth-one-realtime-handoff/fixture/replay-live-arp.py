@@ -10,6 +10,8 @@ import subprocess
 import sys
 
 from dma_score import score_dma_trace
+from parameter_witness import verify_authored_parameters
+from replay_clock import validate_clock
 
 parser = argparse.ArgumentParser(description=__doc__)
 for name in ("source", "emulator", "elf", "stage", "output"):
@@ -117,8 +119,21 @@ for offset in args.offsets:
     if args.dma_witness:
         row.update(score_dma_trace(dma_trace, abuf_address, pcm_halves=len(blocks)))
         row["dma_trace_sha256"] = digest(dma_trace.read_bytes())
+        records = [json.loads(line) for line in dma_trace.read_text().splitlines()]
+        assert records[0]["cycle_ticks"] == 8, "Expected the pinned public timing model"
+        row.update(validate_clock(records, duration_ms=args.duration_ms, coverage_start_ms=1000))
+        first_end = 6000 * (records[0]["hz"] // 1000) + row["dma_period_ticks"]
+        first = sum(record["event"] == "dma_edge" and record["scheduled_tick"] < first_end
+                    for record in records)
+        assert first < len(blocks), "No complete loaded DAC half"
+        row["loaded_audio_halves"] = len(blocks) - first
+        row["loaded_silent_halves"] = sum(block == silence for block in blocks[first:])
         refill_verified = refill_verified and row["dma_refill_verified"]
+        refill_verified = refill_verified and row["loaded_silent_halves"] == 0
     ram = (out / "ram.bin").read_bytes()
+    assert len(ram) == 0x100000, "Expected a complete guest RAM capture"
+    row.update(verify_authored_parameters(ram, s1_address + parameters,
+                                         manifest.get("authored_parameter_words")))
     guard_count = None
     if "eng_guard_count" in names:
         guard_count, = struct.unpack_from("<I", ram, names["eng_guard_count"][0])
@@ -167,6 +182,7 @@ for offset in args.offsets:
         and all(row[k] > 0 for k in ("room_on", "room_mix", "delay_on", "delay_mix", "delay_pool_bytes"))
         and row["actuated_live_arp"]
         and row.get("mixer_delay_verified", True)
+        and row["authored_parameters_verified"]
     )
     row["timing_pass"] = (row["raw_late"] == 0 and row["audio_xruns"] == 0 and refill_verified
                           and row["peak_callback_us"] <= 10809)

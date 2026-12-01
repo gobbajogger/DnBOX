@@ -1,0 +1,371 @@
+{
+  "status": "FIT_CLOSURE_IDLE_AND_STATIC_PATHS_PASS",
+  "source_commit": "d7f43295f169ba90afe414337c7fbc151f6b8039",
+  "scope": "Both model builds and linked R3 inspection; strict scene results are separate",
+  "source_setup": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/source-setup-compound.json",
+    "bytes": 4151,
+    "sha256": "5340efc40938d34607fb1d141c74e11a5e4b766ef738748b29231a8411ddf995"
+  },
+  "models": {
+    "elite": {
+      "build_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-elite/receipt.json",
+        "bytes": 15573,
+        "sha256": "6ebd428c687e5d0a5bf2de85c9a764733239063dbd0d31cd135fafa331dad3e8"
+      },
+      "new_helper_gate": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-elite/new-helper-placement-gate.json",
+        "bytes": 1196,
+        "sha256": "b173030067d77ea07909988dfc7d628e50ee700c38a51edb4d7b604266718f87"
+      },
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/compound-native-source/build/recovery-compound-elite/smk37-elite/x0x.elf",
+        "bytes": 671540,
+        "sha256": "baab360f9c1701278f1be85723c2a8f74f2621a9643e2304e7e20bb59a69f3d1"
+      },
+      "app": {
+        "path": "/workspace/scratch/108720a099e0/compound-native-source/build/recovery-compound-elite/smk37-elite/x0x.bin",
+        "bytes": 552516,
+        "sha256": "24cbd406916ed64a5d062ced2b40e7f41c95f15512ff5281629fcb56344830e4"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/compound-native-source/build/recovery-compound-elite/x0x-smk37-elite.fwsc",
+        "bytes": 857761,
+        "sha256": "c207cc8910ec6ce7779d5b091ccf96282765bb696c2ecbfe3f5f836591ed72dd"
+      },
+      "app_bytes": 552516,
+      "xip_free_bytes": 156,
+      "ordinary_ram_free_bytes": 724,
+      "permanent_bytes": 50396,
+      "leased_bytes": 86180,
+      "pool_margin_bytes": 688,
+      "ring_start": "0x1c144dc",
+      "ring_end": "0x1c3af9c",
+      "ring_bytes": 158400,
+      "ring_to_crt_gap_bytes": 804,
+      "audited_transfers": 7084,
+      "full_placement_audit_pass": true,
+      "idle_audit_pass": true
+    },
+    "pro": {
+      "build_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-pro/receipt.json",
+        "bytes": 15420,
+        "sha256": "84749b751ada9bc4f55ed946edfdfcd8efc3460d67e91b3f03a9df9daac3d543"
+      },
+      "new_helper_gate": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-pro/new-helper-placement-gate.json",
+        "bytes": 1132,
+        "sha256": "b3ad64d991f3d369e6431253ccd848b5764b5b74e7d78e58ffd615a8a0c0586d"
+      },
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/compound-native-source/build/recovery-compound-pro/smk37/x0x.elf",
+        "bytes": 671532,
+        "sha256": "8a90d7266f4ff2068481d78fb0ec6adf94a0af7c0748cd950310ac022148ac45"
+      },
+      "app": {
+        "path": "/workspace/scratch/108720a099e0/compound-native-source/build/recovery-compound-pro/smk37/x0x.bin",
+        "bytes": 552508,
+        "sha256": "3eec693e30415413cd1664f2a5e0ad4f4c38bb0ad1bda1beb8f130ec58aa1474"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/compound-native-source/build/recovery-compound-pro/x0x-smk37.fwsc",
+        "bytes": 857761,
+        "sha256": "6331fffcd23538119d50cd8c286bb42a78677f2f51131c45588eee24ecc95806"
+      },
+      "app_bytes": 552508,
+      "xip_free_bytes": 164,
+      "ordinary_ram_free_bytes": 724,
+      "permanent_bytes": 50396,
+      "leased_bytes": 86180,
+      "pool_margin_bytes": 688,
+      "ring_start": "0x1c144dc",
+      "ring_end": "0x1c3af9c",
+      "ring_bytes": 158400,
+      "ring_to_crt_gap_bytes": 804,
+      "audited_transfers": 7084,
+      "full_placement_audit_pass": true,
+      "idle_audit_pass": true
+    }
+  },
+  "static_frames": {
+    "phaser_stage_cos": {
+      "saved_register_bytes": 0,
+      "local_bytes": 0,
+      "own_frame_bytes": 0,
+      "previous_own_frame_bytes": 0,
+      "delta_bytes": 0,
+      "symbol_bytes": 26,
+      "listing": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-elite/phaser_stage_cos.function.txt",
+        "bytes": 387,
+        "sha256": "1cb435c7caf2f26b4286095486ebb7d14e895e900ef2855b18860d4b9d46bb52"
+      },
+      "stack_operations": []
+    },
+    "phaser_ch": {
+      "saved_register_bytes": 52,
+      "local_bytes": 24,
+      "own_frame_bytes": 76,
+      "previous_own_frame_bytes": 76,
+      "delta_bytes": 0,
+      "symbol_bytes": 332,
+      "listing": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-elite/phaser_ch.function.txt",
+        "bytes": 5138,
+        "sha256": "8bb42cb8d0b1d5d55278c08e85491aa38759b1c67da1896a99ae6a5ae366bafd"
+      },
+      "stack_operations": [
+        " 200bf36:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 200bf38:    e2 9a             \tsp += -24",
+        " 200c07e:    02 86             \tsp += 24",
+        " 200c080:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "s1u_phaser_run": {
+      "saved_register_bytes": 48,
+      "local_bytes": 16,
+      "own_frame_bytes": 64,
+      "previous_own_frame_bytes": 56,
+      "delta_bytes": 8,
+      "symbol_bytes": 236,
+      "listing": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-elite/s1u_phaser_run.function.txt",
+        "bytes": 3548,
+        "sha256": "ae25020c9d791348640a748ba510a30977616706683c91417fdf9854e91bcc8e"
+      },
+      "stack_operations": [
+        " 200c1e4:    7e 04             \t[--sp] = {rets, r14-r4}",
+        " 200c1e6:    e2 9c             \tsp += -16",
+        " 200c2cc:    02 84             \tsp += 16",
+        " 200c2ce:    5e 04             \t{pc, r14-r4} = [sp++]"
+      ]
+    },
+    "shape_morph": {
+      "saved_register_bytes": 52,
+      "local_bytes": 16,
+      "own_frame_bytes": 68,
+      "previous_own_frame_bytes": 68,
+      "delta_bytes": 0,
+      "symbol_bytes": 520,
+      "listing": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-elite/shape_morph.function.txt",
+        "bytes": 8287,
+        "sha256": "8a61615816a5c31c9aa537c4472f78e80bb780941cec12b129caf26681485f20"
+      },
+      "stack_operations": [
+        " 2006d54:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 2006d56:    e2 9c             \tsp += -16",
+        " 2006f58:    02 84             \tsp += 16",
+        " 2006f5a:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "osc_pair": {
+      "saved_register_bytes": 52,
+      "local_bytes": 28,
+      "own_frame_bytes": 80,
+      "previous_own_frame_bytes": 80,
+      "delta_bytes": 0,
+      "symbol_bytes": 366,
+      "listing": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-elite/osc_pair.function.txt",
+        "bytes": 6071,
+        "sha256": "08aeb07e1ba26b9eb45c155b988e3a146538f59feba82f7ae8538b0b5d68dab4"
+      },
+      "stack_operations": [
+        " 2006f5c:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 2006f5e:    e2 99             \tsp += -28",
+        " 20070c6:    02 87             \tsp += 28",
+        " 20070c8:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "voice_run_generic": {
+      "saved_register_bytes": 52,
+      "local_bytes": 36,
+      "own_frame_bytes": 88,
+      "previous_own_frame_bytes": 88,
+      "delta_bytes": 0,
+      "symbol_bytes": 2660,
+      "listing": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-elite/voice_run_generic.function.txt",
+        "bytes": 41798,
+        "sha256": "952fc18030a8c780ebbddc02901c0545a96939cc38e1572cfb74bd8da67d17f0"
+      },
+      "stack_operations": [
+        " 20070ca:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 20070cc:    e2 97             \tsp += -36",
+        " 2007a74:    02 89             \tsp += 36",
+        " 2007a76:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "s1c_render": {
+      "saved_register_bytes": 52,
+      "local_bytes": 816,
+      "own_frame_bytes": 868,
+      "previous_own_frame_bytes": 868,
+      "delta_bytes": 0,
+      "symbol_bytes": 4626,
+      "listing": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-elite/s1c_render.function.txt",
+        "bytes": 79606,
+        "sha256": "09807af416a68c8f99736e4f2f7119d5e0e1554cfc71405df258d380ee69cf0f"
+      },
+      "stack_operations": [
+        " 200a024:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 200a026:    f0 e8 d0 1c       \tsp += -816",
+        " 200b1da:    f0 e8 30 03       \tsp += 816",
+        " 200b1de:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "split_upper": {
+      "saved_register_bytes": 52,
+      "local_bytes": 44,
+      "own_frame_bytes": 96,
+      "previous_own_frame_bytes": 96,
+      "delta_bytes": 0,
+      "symbol_bytes": 414,
+      "listing": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-elite/split_upper.function.txt",
+        "bytes": 7217,
+        "sha256": "83913af5b011150909a598922576e20d56a2a379a4eb62b3a449c6d4d59f53a5"
+      },
+      "stack_operations": [
+        " 200b236:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 200b238:    e2 95             \tsp += -44",
+        " 200b3d0:    02 8b             \tsp += 44",
+        " 200b3d2:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "voice_run": {
+      "saved_register_bytes": 32,
+      "local_bytes": 0,
+      "own_frame_bytes": 32,
+      "previous_own_frame_bytes": 32,
+      "delta_bytes": 0,
+      "symbol_bytes": 472,
+      "listing": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-elite/voice_run.function.txt",
+        "bytes": 9450,
+        "sha256": "12838526ebb824de31505e4f6d0c8ee1226a3724d3c638acf8d679cacf6abc88"
+      },
+      "stack_operations": [
+        " 201c032:    7a 04             \t[--sp] = {rets, r10-r4}",
+        " 201c16c:    5a 04             \t{pc, r10-r4} = [sp++]",
+        " 201c208:    5a 04             \t{pc, r10-r4} = [sp++]"
+      ]
+    }
+  },
+  "stack_limitation": "Own static frames exclude callees and interrupt nesting. The phaser run/channel frame sum rises from 132 to 140 bytes; this is not a whole-program maximum-stack proof. Existing stack-marker capture estimates are separate.",
+  "shape": {
+    "symbol_bytes": 520,
+    "delta_vs_c117_bytes": -76,
+    "byte_listing_equal_to_compact": true,
+    "pure_triangle_divisions": 0,
+    "k2_dynamic_division_range": [
+      0,
+      2
+    ],
+    "compact_path_evidence": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/compound-native/recovery-compound-compact-elite/fit-code-stack-summary.json",
+      "bytes": 8546,
+      "sha256": "9a591537f344a11dce1cccfff05c7e192cfe46b6c82b3d74693da7e5e32d302f"
+    }
+  },
+  "phaser": {
+    "stage_cos_bytes": 26,
+    "stage_cos_own_frame_bytes": 0,
+    "stage_cos_linked_entry": "0x200a00a",
+    "stage_cos_runtime_entry": "0x01c11e8a",
+    "source_guard": "Unsigned float bits interval [0x3c800000, 0x3f800000], positive finite [1/64,1]",
+    "guarded_path": "fm_sin_pi(angle + 0.5f * FM_PI)",
+    "fallback": "Original fm_cosf for all other bit patterns",
+    "tail_target_decoder": {
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/public-build/release/fm1-emu",
+        "--describe",
+        "/dev/stdin"
+      ],
+      "input": "200a012: ff ea 74 e6\n200a020: ff ea 36 dd\n",
+      "output": "200a012|T 2006cfe\n200a020|T 2005a90\n"
+    },
+    "expf_calls_per_active_stereo_frame": 1,
+    "old_expf_calls_per_active_stereo_frame": 2,
+    "expf_call_site": "0x0200c250",
+    "phaser_ch_call_sites": [
+      "0x0200c278",
+      "0x0200c298"
+    ],
+    "stage_cos_calls_per_channel": 4,
+    "phaser_ch_bytes": 332,
+    "old_phaser_ch_bytes": 362,
+    "s1u_phaser_run_bytes": 236,
+    "old_s1u_phaser_run_bytes": 188,
+    "coefficient_operands_shared_by_both_channel_calls": true
+  },
+  "selected_model_code": {
+    "shape_morph": {
+      "elite": {
+        "address": "0x2006d54",
+        "bytes": 520,
+        "sha256": "c165ee7557bf9a6f9bb155a1748c9d7b0ceafc507ad64065209e40009b394924"
+      },
+      "pro": {
+        "address": "0x2006d54",
+        "bytes": 520,
+        "sha256": "c165ee7557bf9a6f9bb155a1748c9d7b0ceafc507ad64065209e40009b394924"
+      },
+      "byte_identical": true
+    },
+    "phaser_stage_cos": {
+      "elite": {
+        "address": "0x200a00a",
+        "bytes": 26,
+        "sha256": "7c7565193dc8468a66ac09638de304e9034e8e40417efe7ad9f7d15b0a192a22"
+      },
+      "pro": {
+        "address": "0x200a00a",
+        "bytes": 26,
+        "sha256": "7c7565193dc8468a66ac09638de304e9034e8e40417efe7ad9f7d15b0a192a22"
+      },
+      "byte_identical": true
+    },
+    "phaser_ch": {
+      "elite": {
+        "address": "0x200bf36",
+        "bytes": 332,
+        "sha256": "613aa288024e07925cc6a2493e30a4f52a69029ab033509eb35dac24fc183037"
+      },
+      "pro": {
+        "address": "0x200bf36",
+        "bytes": 332,
+        "sha256": "613aa288024e07925cc6a2493e30a4f52a69029ab033509eb35dac24fc183037"
+      },
+      "byte_identical": true
+    },
+    "s1u_phaser_run": {
+      "elite": {
+        "address": "0x200c1e4",
+        "bytes": 236,
+        "sha256": "7a05bd8240dd2c5dcc312400a924c65df1c3493c230de89f90e1680b79ea50c6"
+      },
+      "pro": {
+        "address": "0x200c1e4",
+        "bytes": 236,
+        "sha256": "7a05bd8240dd2c5dcc312400a924c65df1c3493c230de89f90e1680b79ea50c6"
+      },
+      "byte_identical": true
+    }
+  },
+  "size_deltas_elite": {
+    "app_vs_compact_bytes": 48,
+    "permanent_vs_compact_bytes": 44,
+    "app_vs_c117_bytes": -32,
+    "permanent_vs_c117_bytes": -32
+  },
+  "separate_dsp_agent_native_parity_receipt": {
+    "path": "/workspace/scratch/108720a099e0/dsp-recovery/compound-probe/run01/receipt.json",
+    "bytes": 60726,
+    "sha256": "63a38016552c3f423c20a97e6bc89b3f7e3116d3749ccadd024311ed31975e58"
+  }
+}

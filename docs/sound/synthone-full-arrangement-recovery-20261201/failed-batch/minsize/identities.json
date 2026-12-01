@@ -1,0 +1,67 @@
+{
+  "status": "SOURCE_AND_TEST_PREPARATION_ONLY_NO_COMPILE_OR_RUN",
+  "prior_failed_native_commit": "5ae26d6264ca777c82f4d1b4c93bc6c2a171eee0",
+  "native_sizes": {
+    "generic": [
+      2660,
+      2878
+    ],
+    "main": [
+      4626,
+      4716
+    ],
+    "worker": [
+      414,
+      478
+    ],
+    "total_text_delta": 372,
+    "reported_image_delta": 364,
+    "reported_overflow": 208
+  },
+  "files": {
+    "base/s1c.c": {
+      "bytes": 151785,
+      "sha256": "038a617be26bfd9ca0d80c764f49c156ffc8769d6c606792ffc8d6a3091d8a76"
+    },
+    "candidate/s1c.c": {
+      "bytes": 153474,
+      "sha256": "cd546b4cbbdbe83aca5212aad61d760bae93d284e4d2bde72504055771e2d84b"
+    },
+    "candidate.patch": {
+      "bytes": 3672,
+      "sha256": "e08e180a6543032c731555a1015eee0456f6166c25cf1e9c32cb65ed3615125c"
+    },
+    "revision.patch": {
+      "bytes": 535,
+      "sha256": "551eb28375626228dcd8aba1a5c92b1759fe63656df7cde4b0f8a089b04e054d"
+    },
+    "TEST-PLAN.md": {
+      "bytes": 3223,
+      "sha256": "3532f4c7f0cd7f9fff8a5ebca8c288fb1f2267ba644d492bf08da441c04e63d7"
+    },
+    "exercise.c": {
+      "bytes": 9869,
+      "sha256": "06e3901276bde3f4a33b1f352f5f1166e18f94934da999c1e53db5d8e88865f4"
+    },
+    "check.py": {
+      "bytes": 3186,
+      "sha256": "7dce6cf003c5c9b440f0bffb41548351e62a106b905ad5aafd34cb6cc6cc64f0"
+    },
+    "README.md": {
+      "bytes": 2250,
+      "sha256": "38f3571f4c4c2cbe55a81fa9e110ccb49a197c4a6ee075e741cbf877c626ed22"
+    }
+  },
+  "prior_host_proof": {
+    "path": "generic-batch-recovery/host-receipt.json",
+    "sha256": "dd486f22d6e7d854329e641bb573f592914d662b8cbab4e116c25e1b6f03f586",
+    "source_sha256": "d2683b3a11b71a2c1ba91eb9ddf910365b64f36282c36eee40614cde1dc5cae9",
+    "relationship": "removing only the added minsize attribute restores the prior source byte-for-byte",
+    "rerun": "not requested; native code generation is the material changed risk"
+  },
+  "native_failure": {
+    "commit": "5ae26d6264ca777c82f4d1b4c93bc6c2a171eee0",
+    "receipt_sha256": "4e5cd633056c01e2c5df16320e98ec3cc930f5c2f5ff4d1d106266ef76b65829",
+    "map_sha256": "3894f22483fe59853ff2b44a279c943a8bdf03f0963e94f407ba561ef2897297"
+  }
+}

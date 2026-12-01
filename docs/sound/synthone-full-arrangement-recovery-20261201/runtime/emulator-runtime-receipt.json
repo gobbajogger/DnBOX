@@ -1,0 +1,114 @@
+{
+  "status": "SOURCE_BUILD_AND_13_FOCUSED_TESTS_PASS",
+  "base_commit": "d4afcda318d3e66decfc51bf6e24b2272f6bc86b",
+  "modified_source_patch": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/emulator-applied-source.patch",
+    "bytes": 34202,
+    "sha256": "4a29af98abfbb2a28200b7d5c07bdf29f5c794f730109e107a78ec5c56371276"
+  },
+  "changed_paths": [
+    "crates/fm1-live/src/main.rs",
+    "crates/fm1-live/tests/dnbox_dma.rs",
+    "crates/fm1-soc/src/dnbox_dma.rs",
+    "crates/fm1-soc/src/dnbox_dma_tests.rs",
+    "crates/fm1-soc/src/lib.rs",
+    "crates/fm1-soc/src/periph.rs"
+  ],
+  "files": {
+    "crates/fm1-core/src/lib.rs": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-emu/crates/fm1-core/src/lib.rs",
+      "bytes": 415294,
+      "sha256": "3edbe7801ec6aa962e6e6e3709e21013cc9ac359038bdbc3ff7338eed142ac16"
+    },
+    "crates/fm1-isa/src/lib.rs": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-emu/crates/fm1-isa/src/lib.rs",
+      "bytes": 13628,
+      "sha256": "b15b6f452a847fc9e16eca01a4605f7c47bd29308d06debdc37016074f426d10"
+    },
+    "crates/fm1-soc/src/dnbox_dma.rs": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-emu/crates/fm1-soc/src/dnbox_dma.rs",
+      "bytes": 10587,
+      "sha256": "f875b83ad60195b555f8b4d8049fd05a92637cfb283541bb86b5dbc6b4c0f56c"
+    },
+    "crates/fm1-soc/src/dnbox_dma_tests.rs": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-emu/crates/fm1-soc/src/dnbox_dma_tests.rs",
+      "bytes": 9466,
+      "sha256": "c2675a8ddad9954ffb81d3cea62dfdbfe9084728db0e2f25440fe1ade20206a2"
+    },
+    "crates/fm1-soc/src/lib.rs": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-emu/crates/fm1-soc/src/lib.rs",
+      "bytes": 96064,
+      "sha256": "b48b252130d623fd575510708ff24ba4a968f164e70cd8192ec104e288da1cab"
+    },
+    "crates/fm1-soc/src/periph.rs": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-emu/crates/fm1-soc/src/periph.rs",
+      "bytes": 89208,
+      "sha256": "e421e33df2ad8e5b12ca7f078744eda2c80cc7d9bb51ffb06e19cfa290080093"
+    },
+    "crates/fm1-live/src/main.rs": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-emu/crates/fm1-live/src/main.rs",
+      "bytes": 121304,
+      "sha256": "3c7cd0c9228294f31de12778414ad6eeb284eeb8392635321f49146200054643"
+    },
+    "crates/fm1-live/tests/dnbox_dma.rs": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-emu/crates/fm1-live/tests/dnbox_dma.rs",
+      "bytes": 1058,
+      "sha256": "361f8bfc6ab2423cb416d60162968b1b7d7de7a19148d2d061e9c4c04082a449"
+    },
+    "Cargo.lock": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-emu/Cargo.lock",
+      "bytes": 70902,
+      "sha256": "54b3bc0cdf9bf577a2c77e5e140d3ef16c7d70dcdd63486dbaa0d0815971e335"
+    },
+    "Cargo.toml": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-emu/Cargo.toml",
+      "bytes": 507,
+      "sha256": "662aa36665c72bbfb8020d5953505f67124e06b2ecc857de25d8db8346f5d888"
+    }
+  },
+  "binaries": {
+    "fm1-live": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-build/release/fm1-live",
+      "bytes": 5185720,
+      "sha256": "cc5d6787ecded77cf8551643c056a3b09da550c97e648939d7c39981292c7ed9"
+    },
+    "fm1-emu": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-build/release/fm1-emu",
+      "bytes": 3368952,
+      "sha256": "b7b8f392794537764ad421d3149d2ad2b7ca7220af2cb5d4666a0f98dce887cd"
+    }
+  },
+  "rustc": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/rust195/bin/rustc",
+    "bytes": 644784,
+    "sha256": "bff349e72704ff70bc08a234a3847338e797065bbedde5e556808bc87b7bf7c6"
+  },
+  "cargo": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/rust195/bin/cargo",
+    "bytes": 42185192,
+    "sha256": "841072d1d92f9e841d9ba5b0814182a0adf064acf4527cd120967b7bc49dcb66"
+  },
+  "strict_clock_source": {
+    "file": "crates/fm1-live/src/main.rs",
+    "line": 377,
+    "statement": "soc.periph.cycle_ticks = if strict { 8 } else { 1 };",
+    "ticks_per_cpu_cycle": 8
+  },
+  "build_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/emulator-build-receipt.json",
+    "bytes": 1470,
+    "sha256": "6341238cc75b352b4b1dd8ea1883070fb4f1e9d37ed9348a7ce59322eea95b93"
+  },
+  "patch_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/emulator-patch-receipt.json",
+    "bytes": 1705,
+    "sha256": "e86ed09192dcae1f1cfa353ab7d13114c7b47c46b5c6b8284e29c17b944cb87a"
+  },
+  "verification_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/emulator-verification/receipt.json",
+    "bytes": 3346,
+    "sha256": "0617117754f055caf902a8c319f4b6a542fd591c3c721cce4ea9e2fb0d43b7f5"
+  },
+  "firmware_guests_launched": false,
+  "qualification": "This newly rebuilt binary differs from the historical ed2f4110 executable. Source, patches, lockfile and unit checks establish recovery provenance; no old timing measurement or binary identity is transferred."
+}

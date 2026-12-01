@@ -1,0 +1,27 @@
+{
+  "status": "STATIC_GENERIC_PHASE_PATH_PASS",
+  "source_commit": "271f496044bbb7162da0dc0b20111c51a4375a7c",
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/phase-floor-native-source/build/recovery-phase-floor-elite/smk37-elite/x0x.elf",
+    "bytes": 671544,
+    "sha256": "fa5f8481e0b9b09acbcd4a93d49368d9b6ba5efa238d230cbaee820aa44f4150"
+  },
+  "source_scope": "Separate phase-floor only; no generic batching",
+  "generic_body_count": 1,
+  "outlined_ph_inc_symbols": 0,
+  "generic_symbol_bytes": 2696,
+  "compound_generic_symbol_bytes": 2660,
+  "generic_own_frame_bytes": 92,
+  "compound_own_frame_bytes": 88,
+  "bounded_guard": "((float_bits << 1) >> 25) <= 78, equivalent to unsigned (float_bits << 1) < 0x9e000000",
+  "native_floor_pc": "0x02007896",
+  "fallback_call_pc": "0x02007b42",
+  "fallback_target": "0x02002430",
+  "fallback_rejoin_pc": "0x0200789a",
+  "closure": "Both the inline ftof path and retained fm_floorf fallback are inside the audited permanent code closure",
+  "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-elite/voice_run_generic.function.txt",
+  "listing_sha256": "7f52f5e44aa1df8d93ad8ad459925242230b05fb1a9b39b51ce8a31dca73baad",
+  "full_audit_returncode": 0,
+  "idle_audit_returncode": 0,
+  "limitation": "Static linked instruction/path inspection, not native numerical parity or workload timing"
+}

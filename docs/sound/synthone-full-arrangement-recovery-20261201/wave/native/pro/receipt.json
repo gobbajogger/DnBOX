@@ -1,0 +1,262 @@
+{
+  "status": "PASS",
+  "source_before": {
+    "commit": "a75116c5f96cbd975feb18aff89a18f3b29e4041",
+    "tree": "dc8388a592d09fcdce6bf1c336e2d2649413d87a",
+    "status": "M firmware/src/dsp/s1c/s1c.c",
+    "modified_tree": "a2d272f142a122cd28112b86b44cd11b8be58a32",
+    "modified_firmware_tree": "1315348989454ec42c1ee29d73a0939b3951f2da",
+    "candidate_s1c": "a7c951813ed7f4d3f00c633aeb3337993d966e6322c594a30583dab4f8c70d00",
+    "patch": "81a7ffcfbc86d51fe1978a6ec82120700421dae36678e039d344d34d88c00b27",
+    "baseline_s1c": "8713356bb029ce31285d9481f964bd04d25687f7b3c830bfcdace1f347d626f0"
+  },
+  "source_checkout": "/workspace/scratch/108720a099e0/osc-wave-native-source",
+  "model": "pro",
+  "profile": "recovery-wave-cohort-pro",
+  "version_label": "0.0.31",
+  "firmware_guests_launched": false,
+  "scope": "Native build and layout audit of frozen private wave candidate; no timing qualification",
+  "verified_toolchain_sdk": {
+    "compiler_sha256": "c45189ee624de0430deb0db02e6dce171fb5538e7fe323e3964dc8ac6236240f",
+    "compiler_version": "clang version 4.0.1 () ()",
+    "sdk_pins_sha256": {
+      "cpu/wl82/tools/uboot.boot": "64ccc63e4df3238046fadb200f1b134311d8fe6ec6e3ccb8c8b81379231b867e",
+      "cpu/wl82/tools/cfg_tool.bin": "276579954f076886a6a7694f65dc71c034a63a2c204b76749065c0ac7b010d1b",
+      "cpu/wl82/tools/cfg/eq_cfg_hw.bin": "179ac9f4501d2cf8c3bdbc06fcda1e46228b7ace7e339342c767bb6568de57d8"
+    }
+  },
+  "environment": {
+    "JIELI_TOOLCHAIN": "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1",
+    "AC79_SDK": "/workspace/scratch/108720a099e0/recovery-runtime/fw-AC79_AIoT_SDK-AC79NN_SDK_V1.2.14_2026-10-13",
+    "JIELI_DOCKER": "0",
+    "X0X_S1C": "1",
+    "X0X_SYNTHONE_PATCH": "1",
+    "X0X_DEV_PADCAL": "0",
+    "X0X_FITTAB_IN_APP": "1",
+    "X0X_FITTAB_RODATA": "1",
+    "X0X_JOBS": "1",
+    "DNBOX_LOCAL_S1_906_PACK": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/s1-906.pack",
+    "DNBOX_LOCAL_FIVE_BREAKS": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads",
+    "X0X_GEN_CACHE": "/workspace/scratch/108720a099e0/recovery-runtime/generated-cache",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "host": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+  },
+  "flags": {
+    "path": "/workspace/scratch/108720a099e0/dsp-recovery/native/pro/flags.txt",
+    "bytes": 3195,
+    "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+  },
+  "settings": {
+    "path": "/workspace/scratch/108720a099e0/dsp-recovery/native/pro/direct-settings.json",
+    "bytes": 523,
+    "sha256": "1f33f5a4a7ce5a691b11c0c61b308d54c2baf4bcf958ee6321209f9e7001f02f"
+  },
+  "wrapper": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/native_link_map.py",
+    "bytes": 1213,
+    "sha256": "2b27a00aa63a0f31ac4a2631fe8dd56b1d06b5528091195ee8dae85fd71d2eef"
+  },
+  "driver": {
+    "path": "/workspace/scratch/108720a099e0/dsp-recovery/build_wave.py",
+    "bytes": 10328,
+    "sha256": "44456c9a65a270a54a5ef117f7c174eb7d26af3d6db79ad0a647af2949ed3d54"
+  },
+  "inputs": {
+    "s1-906.pack": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/s1-906.pack",
+      "bytes": 85380,
+      "sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
+    },
+    "slot1.img": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/slot1.img",
+      "bytes": 60237,
+      "sha256": "77ae0a208740797b35f5a92164980e8a48b1529e5c003ff9e706481719500cf8"
+    },
+    "slot2.img": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/slot2.img",
+      "bytes": 50061,
+      "sha256": "5c87d668124fff63d092acb0493c94515a9010463c148c0fc9bf522bea0ee947"
+    },
+    "published-controller.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/published-controller.bin",
+      "bytes": 61552,
+      "sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984"
+    },
+    "elite-published-ota.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/elite-published-ota.bin",
+      "bytes": 8724,
+      "sha256": "800c5ea56487f85c047466ed4e3970b2d070c4f73551582c926e3de82622d4fa"
+    },
+    "pro-published-ota.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/pro-published-ota.bin",
+      "bytes": 8718,
+      "sha256": "67ffe2a63fc555e0462f0e0ab783f510cecb7a64fa870a4d3a1a007644a6b9b4"
+    }
+  },
+  "source_files": {
+    "firmware/src/dsp/s1c/s1c.c": "a7c951813ed7f4d3f00c633aeb3337993d966e6322c594a30583dab4f8c70d00",
+    "tools/build.py": "7e1c2b8d6d7d407d38e266ae2e2b96e6a98e9d41c8e9dca8bdfdde31d411602d",
+    "tools/fm1pkg_make.py": "2dd965f7b5448422bf0d1e796710a8beaa713586163cf9a2518f95856b1413de",
+    "firmware/app.ld": "d290ae374cdfc2d6133c6d5d2134d24a14d748ef3f433a410d3574b31854593c",
+    "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/build-diagnostic.py": "9329bc6f70187522df5cba272cf223fc6fc85d7201105534db6f115715dcd41d",
+    "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/../fixture/cold-units.txt": "f7ede46e6152274cb6fd6a2560ebf348ef5dd9ce734ddb1573e5108291d63e72",
+    "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/realtime-playback/audit-layout.py": "93141e8cc01ff773fa91f38b4c6a0a2fa54b3402440b6969fd440657589baec8"
+  },
+  "reference_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-native/pro/receipt.json",
+    "bytes": 12546,
+    "sha256": "d9b58854a123573d5bb1a9e53f7b97b3e94bab191b8749168664d8650304c8cc"
+  },
+  "build": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/workspace/scratch/108720a099e0/recovery-runtime/native_link_map.py",
+      "/workspace/scratch/108720a099e0/dsp-recovery/native/pro/native.map",
+      "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/build-diagnostic.py",
+      "pro",
+      "--profile",
+      "recovery-wave-cohort-pro",
+      "--flags",
+      "/workspace/scratch/108720a099e0/dsp-recovery/native/pro/flags.txt",
+      "--settings",
+      "/workspace/scratch/108720a099e0/dsp-recovery/native/pro/direct-settings.json",
+      "--nightly-version",
+      "0.0.31"
+    ],
+    "cwd": "/workspace/scratch/108720a099e0/osc-wave-native-source",
+    "returncode": 0,
+    "seconds": 17.002,
+    "log": {
+      "path": "/workspace/scratch/108720a099e0/dsp-recovery/native/pro/build.log",
+      "bytes": 1775,
+      "sha256": "404575b1be7fdf680962b4b8c2477348a1bbdabd16ca9faa8a83cfefd7bbc422"
+    },
+    "summary": [
+      "loader: image 9836 B at 0x1c0a800, bss end 0x1c0fc90",
+      "loader: ota.bin 8718 B",
+      "XIP free: 164 B",
+      "pool raw free: 8880 B",
+      "pool reserve: 8192 B",
+      "pool margin: 688 B",
+      "  ok    image 552508 B; RAM .data+.bss 99116 B of 99840; pool 123984 B of 132864",
+      "XDATA: 8078 B of 8192 (flash 0xad000), 114 B spare",
+      "FITTAB: 4817 B of 4864 (flash 0x9bc00), 47 B spare",
+      "app      /workspace/scratch/108720a099e0/osc-wave-native-source/build/recovery-wave-cohort-pro/smk37/x0x.bin  552508 B",
+      "package  /workspace/scratch/108720a099e0/osc-wave-native-source/build/recovery-wave-cohort-pro/x0x-smk37.fwsc  857761 B, identity SMK-37 Pro_900, board smk37"
+    ]
+  },
+  "artifacts": {
+    "app": {
+      "path": "/workspace/scratch/108720a099e0/osc-wave-native-source/build/recovery-wave-cohort-pro/smk37/x0x.bin",
+      "bytes": 552508,
+      "sha256": "26df35bbc20b8f594c807aa673c0af5720c19af6b30eef5fd06c7aef390f9a0e"
+    },
+    "elf": {
+      "path": "/workspace/scratch/108720a099e0/osc-wave-native-source/build/recovery-wave-cohort-pro/smk37/x0x.elf",
+      "bytes": 671468,
+      "sha256": "206d1666280d5f4b2ba57a67e1b7b706ebca02e9598d5dcac71a9c0ad4bc9156"
+    },
+    "app_tail": {
+      "path": "/workspace/scratch/108720a099e0/osc-wave-native-source/build/recovery-wave-cohort-pro/smk37/app-tail.bin",
+      "bytes": 1295,
+      "sha256": "1c1e81a0bef8d74e54178680961bc987e08f95fbcedfd81d5c55fcc7b45d36a9"
+    },
+    "xdata": {
+      "path": "/workspace/scratch/108720a099e0/osc-wave-native-source/build/recovery-wave-cohort-pro/smk37/xdata.img",
+      "bytes": 8192,
+      "sha256": "287ad97fbe933727b44cfd6865912b14c8a5854b450ca342441d0f16497153b1"
+    },
+    "loader_elf": {
+      "path": "/workspace/scratch/108720a099e0/osc-wave-native-source/build/recovery-wave-cohort-pro/smk37/loader/loader.elf",
+      "bytes": 12956,
+      "sha256": "120e57324c18785c880af6828919dfe16bdac26caaa62268820d141729704ea5"
+    },
+    "ota": {
+      "path": "/workspace/scratch/108720a099e0/osc-wave-native-source/build/recovery-wave-cohort-pro/smk37/loader/ota.bin",
+      "bytes": 8718,
+      "sha256": "ff559f708faaf956dec352ae4ee015dc7f2240404d887627186582c0bf16575c"
+    },
+    "loader": {
+      "path": "/workspace/scratch/108720a099e0/osc-wave-native-source/build/recovery-wave-cohort-pro/smk37/loader/loader.bin",
+      "bytes": 9836,
+      "sha256": "56ad6b2228227d06e1b5007457c6e5cbe977ac96e30d43fd35b64fbc81b50a79"
+    },
+    "font_header": {
+      "path": "/workspace/scratch/108720a099e0/osc-wave-native-source/build/recovery-wave-cohort-pro/smk37/gen/felucca_font.h",
+      "bytes": 73479,
+      "sha256": "8eff1102705486430101cf35bb4d162ca3018667b8ac84b6d4b4ae72ad992d05"
+    },
+    "unbundled_package": {
+      "path": "/workspace/scratch/108720a099e0/osc-wave-native-source/build/recovery-wave-cohort-pro/x0x-smk37.fwsc",
+      "bytes": 857761,
+      "sha256": "3efe11ce9739c51a28bdfd9618f294f4d09f3acae6d15d3e302ccc2832a36aad"
+    },
+    "map": {
+      "path": "/workspace/scratch/108720a099e0/dsp-recovery/native/pro/native.map",
+      "bytes": 289043,
+      "sha256": "4b6870bd9706a8c9aca1d41e732adc167b5fa8dc5739e8d1331bf3ee5e955468"
+    },
+    "link_argv": {
+      "path": "/workspace/scratch/108720a099e0/dsp-recovery/native/pro/native.argv.json",
+      "bytes": 6089,
+      "sha256": "cc674889c45d90fb05d934c62018325cc4c859557dd90686fe102d700a13736f"
+    },
+    "subprocess_commands": {
+      "path": "/workspace/scratch/108720a099e0/dsp-recovery/native/pro/native.commands.jsonl",
+      "bytes": 388806,
+      "sha256": "2db0c24424fa7ae446828b1ac4292158ca6d1ce2ba67960bbc8d2628086adcc1"
+    }
+  },
+  "audit_decoder": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-build/release/fm1-emu",
+    "bytes": 3368952,
+    "sha256": "b7b8f392794537764ad421d3149d2ad2b7ca7220af2cb5d4666a0f98dce887cd"
+  },
+  "audit_objdump": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+    "bytes": 3523120,
+    "sha256": "f7e449e2c8001d5ed4493a45d1f5f304c8910418e4074acdc8715079ef64e08a"
+  },
+  "audit": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/workspace/scratch/108720a099e0/osc-wave-native-source/docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/realtime-playback/audit-layout.py",
+      "/workspace/scratch/108720a099e0/osc-wave-native-source/build/recovery-wave-cohort-pro/smk37/x0x.elf",
+      "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+      "/workspace/scratch/108720a099e0/recovery-runtime/public-build/release/fm1-emu",
+      "--direct"
+    ],
+    "cwd": "/workspace/scratch/108720a099e0/osc-wave-native-source",
+    "returncode": 0,
+    "seconds": 0.289,
+    "log": {
+      "path": "/workspace/scratch/108720a099e0/dsp-recovery/native/pro/audit.log",
+      "bytes": 132,
+      "sha256": "95dffe2bf775d1b3966c0ce46d4a75fab4e71de079c5f4d5715034dce9b2d5e4"
+    },
+    "summary": [
+      "Permanent code 40480 B, delay-backed code 95484 B, audio queue 0 B",
+      "Pool margin 688 B, 7037 independently decoded relative transfers"
+    ]
+  },
+  "symbols": {
+    "path": "/workspace/scratch/108720a099e0/dsp-recovery/native/pro/symbols.txt",
+    "bytes": 111409,
+    "sha256": "e05fe989af5f7de9bf52072ffcdd4e0b2b30f8a752efde5a392a6f5714d33fbd"
+  },
+  "source_after": {
+    "commit": "a75116c5f96cbd975feb18aff89a18f3b29e4041",
+    "tree": "dc8388a592d09fcdce6bf1c336e2d2649413d87a",
+    "status": "M firmware/src/dsp/s1c/s1c.c",
+    "modified_tree": "a2d272f142a122cd28112b86b44cd11b8be58a32",
+    "modified_firmware_tree": "1315348989454ec42c1ee29d73a0939b3951f2da",
+    "candidate_s1c": "a7c951813ed7f4d3f00c633aeb3337993d966e6322c594a30583dab4f8c70d00",
+    "patch": "81a7ffcfbc86d51fe1978a6ec82120700421dae36678e039d344d34d88c00b27",
+    "baseline_s1c": "8713356bb029ce31285d9481f964bd04d25687f7b3c830bfcdace1f347d626f0"
+  }
+}

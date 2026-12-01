@@ -1,0 +1,22 @@
+{
+  "baseline_commit": "c11779906889bb20de72f7da6df621f162415aa9",
+  "status": "source-only; no host/native tests or builds run",
+  "files": {
+    "base/s1c.c": {
+      "bytes": 151771,
+      "sha256": "7956bcb8d97b8d323d8728574a3a4db1bda3b3843cbb49a3e7e93073dad57384"
+    },
+    "candidate/s1c.c": {
+      "bytes": 151785,
+      "sha256": "038a617be26bfd9ca0d80c764f49c156ffc8769d6c606792ffc8d6a3091d8a76"
+    },
+    "candidate.patch": {
+      "bytes": 2156,
+      "sha256": "737d947b14acf22fb186cc419e1ce194d9599c5cd48cb58cf5305fa0eb08b076"
+    },
+    "PLAN.md": {
+      "bytes": 3510,
+      "sha256": "553d776a17b34415ecb973e4b954e6635f6f1a65b12b6718f6937ae18359cfb1"
+    }
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "reference": "a75116c5f96cbd975feb18aff89a18f3b29e4041",
+  "production_edited_by_this_trial": false,
+  "baseline_source_sha256": "8713356bb029ce31285d9481f964bd04d25687f7b3c830bfcdace1f347d626f0",
+  "candidate_source_sha256": "a7c951813ed7f4d3f00c633aeb3337993d966e6322c594a30583dab4f8c70d00",
+  "candidate_patch_sha256": "81a7ffcfbc86d51fe1978a6ec82120700421dae36678e039d344d34d88c00b27",
+  "sha256": {
+    "make_candidate.py": "4240a8b49ff3a1842c9dbe4e4dfa3623cf3c728f242769a378418ec942a6e139",
+    "check.py": "583d0f9b717b6c035306349fd5bbdda19cc4093e558bcebda5bfe29f68397ff7",
+    "exercise.c": "eeb72a9096e7068641bc8d3619b8ac1021c6b313947321916d953e6b7ac8003a",
+    "witness.c": "e89e2d1b4de8fca4e31579d5dfeefa0f4aa7a1a4781ebaed1abc879be156784b",
+    "witness.py": "043f14aaf91a0bd98deb7767d4da0671dfd2dbc841ddf6d72c8a0858b72e23ff",
+    "repo_tests.py": "e0675adc3cbbf49752bf2d0524ec8ad12297b08869d3bf7b7e9139613cb882dc",
+    "factory.pack": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43",
+    "witness.json": "5148e3ecfd5982166442fb7fb2ab6a1141eb41f8e41f1a553ca13c864f7d4e66",
+    "repo-tests.json": "2c50f1d789c00d168076ee67a6b40a0a067e16644617c49c6fb0d9bd23048c25"
+  },
+  "render_counts": {
+    "short_factory_programs_and_init": 907,
+    "directed_interleaved_owners": 2,
+    "worker_modes": 5,
+    "held_tail_samples": 4080
+  },
+  "strong_trace": {
+    "compared_bytes": 9116528,
+    "sha256": "1b8ca50b6249ff67c7ff9a7d9735aeb53038b0223f7bb9198ceba4bc9ba0b663",
+    "pcm_state_arena_byte_equal": true
+  },
+  "factory_controls": [
+    "preset 893 LBC 1 BCSR 46533.8516 I1 0.748126686 I2 0.82138133",
+    "preset 660 LBC 0 BCSR 19479.5293 I1 0 I2 1",
+    "preset 289 LBC 0 BCSR 48000 I1 0.471649498 I2 0.357476622",
+    "preset 797 LBC 3 BCSR 18382.4512 I1 0.196335077 I2 0.27431047",
+    "preset 518 LBC 3 BCSR 6900.20703 I1 0.9458763 I2 0.946261704"
+  ],
+  "worker_witnesses": [
+    "worker 0 owner 0 0/0/0",
+    "worker 0 owner 1 0/0/0",
+    "worker 1 owner 0 1/16/1",
+    "worker 1 owner 1 1/16/1",
+    "worker 2 owner 0 1/8/1",
+    "worker 2 owner 1 1/8/1",
+    "worker 3 owner 0 1/0/1",
+    "worker 3 owner 1 1/0/1",
+    "worker 4 owner 0 1/0/0",
+    "worker 4 owner 1 1/0/0"
+  ],
+  "envelope_retime": "active amp A/D/R 84/731/261 mixed 46 live-retime dirty=1 old=448 final=656",
+  "existing_tests": {
+    "base/s1c_delay_live_test": "PASS valid time and mix continue to glide after the edit",
+    "base/s1c_delay_wrap_test": "Synth One delay wrap: 288000 bit-exact reads",
+    "candidate/s1c_delay_live_test": "PASS valid time and mix continue to glide after the edit",
+    "candidate/s1c_delay_wrap_test": "Synth One delay wrap: 288000 bit-exact reads"
+  },
+  "shape_decode_witness": {
+    "base": [
+      [
+        0,
+        96,
+        192,
+        0,
+        0
+      ],
+      [
+        1,
+        96,
+        192,
+        0,
+        0
+      ],
+      [
+        2,
+        96,
+        192,
+        0,
+        0
+      ],
+      [
+        3,
+        96,
+        192,
+        0,
+        0
+      ],
+      [
+        4,
+        96,
+        192,
+        1,
+        16
+      ],
+      [
+        5,
+        96,
+        192,
+        1,
+        8
+      ],
+      [
+        6,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "candidate": [
+      [
+        0,
+        96,
+        2,
+        0,
+        0
+      ],
+      [
+        1,
+        96,
+        32,
+        0,
+        0
+      ],
+      [
+        2,
+        96,
+        32,
+        0,
+        0
+      ],
+      [
+        3,
+        96,
+        32,
+        0,
+        0
+      ],
+      [
+        4,
+        96,
+        4,
+        1,
+        16
+      ],
+      [
+        5,
+        96,
+        4,
+        1,
+        8
+      ],
+      [
+        6,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "native_fit_and_speed": "unmeasured",
+  "full_scene_dma": "unmeasured"
+}

@@ -1,0 +1,12 @@
+{
+  "cause": "The reviewed stage helper assumes a 4096-byte external FITTAB, while the committed production recipe emits an exact 4864-byte in-app FITTAB already encrypted into protected flash at0x9bc00.",
+  "native_fittab_path": "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-elite/smk37-elite/fittab.img",
+  "bytes": 4864,
+  "sha256": "ec0b197148b9366475bc4ba80647112b937422197ee6bcc11e4b74bc862c77e6",
+  "encrypted_protected_region_sha256": "aad75ae407a46e9a8f310be7bad03180321999224c9e2efdf23a67f4f8345864",
+  "source_constant_offset": "0x9bc00",
+  "source_constant_size": 4864,
+  "decrypted_native_protected_region_matches_generated_fittab": true,
+  "suggested_behavior": "For4864-byte current in-app image, verify the package region using the existing SFC transform and leave it in protected flash; retain existing4096-byte copy only for legacy external image. Never resize either input.",
+  "native_package_sha256": "f3ec2721e1cf50929b837e319fe730224ebed38640970cca17dbc50b53f6d873"
+}

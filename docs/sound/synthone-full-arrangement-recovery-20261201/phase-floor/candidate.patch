@@ -1,0 +1,38 @@
+diff --git a/firmware/src/dsp/s1c/s1c.c b/firmware/src/dsp/s1c/s1c.c
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -48,7 +48,21 @@
+ #define S1C_DL_WET 1.0f
+ #endif
+ /* phase increment in q32 for a cycles-per-sample value (any sign/size: wrapped to [0, 1)) */
+-static uint32_t ph_inc(float dt) { dt -= fm_floorf(dt); return (uint32_t)(int32_t)(dt * 2147483520.0f) << 1; }
++#if DNBOX_DIAG_S1_NATIVE_FLOOR
++__attribute__((always_inline))
++#endif
++static uint32_t ph_inc(float dt)
++{
++#if DNBOX_DIAG_S1_NATIVE_FLOOR
++    /* The native floor can retain a negative zero; either sign converts
++     * to the same integer phase increment. Keep the legacy fallback. */
++    if (__builtin_expect((((s1c_fb){.f = dt}).u << 1) < UINT32_C(0x9e000000), 1))
++        dt -= fm_floor_whole(dt);
++    else
++#endif
++        dt -= fm_floorf(dt);
++    return (uint32_t)(int32_t)(dt * 2147483520.0f) << 1;
++}
+ 
+ #if DNBOX_DIAG_S1_NOKR_DRY_TILE
+ #define S1_NOKR_LOCAL_INLINE __attribute__((always_inline))
+@@ -512,10 +526,7 @@
+ 
+ static inline uint32_t prepared_phase_inc(float dt)
+ {
+-#if DNBOX_DIAG_S1_NATIVE_FLOOR
+-    if (__builtin_expect((((s1c_fb){.f = dt}).u << 1) < UINT32_C(0x9e000000), 1))
+-        return ph_inc_bounded(dt - fm_floor_whole(dt));
+-#else
++#if !DNBOX_DIAG_S1_NATIVE_FLOOR
+     /* This range has only two possible floor values. Keep the original
+      * phase wrapping and two-rounding conversion for every other value. */
+     if (dt >= 0.0f && dt < 1.0f) return ph_inc_bounded(dt);

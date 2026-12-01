@@ -1,0 +1,232 @@
+{
+  "schema": 1,
+  "kind": "INDEPENDENT_FIXTURE_SOURCE_REVIEW_AND_FOCUSED_HOST_VERIFICATION",
+  "created_utc": "2026-12-01T07:22:33.154167+00:00",
+  "checkout_head": "2f7df43d8dfbb528d3ff369cf9840a59d58eff37",
+  "reviewed_state": "working tree; four tracked changes and two new Python files",
+  "result": "NO_BLOCKING_FINDINGS",
+  "reviewed_files": [
+    {
+      "path": "docs/engineering-delivery/synth-one-realtime-handoff/fixture/project.c",
+      "bytes": 5311,
+      "sha256": "07929b5bc193b1a7756f46e72ab36aa28b425753b802ecccab0f9198e4597857"
+    },
+    {
+      "path": "docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py",
+      "bytes": 7502,
+      "sha256": "e32fceec5a5131fd083204c6c411f981a1a7c4f07b8cee679f816a581f15c476"
+    },
+    {
+      "path": "docs/engineering-delivery/synth-one-realtime-handoff/fixture/replay.py",
+      "bytes": 10650,
+      "sha256": "177434551c4d9140ccd89448930e020b65daa7b204c75c7ebe1e7d19c6a9b02e"
+    },
+    {
+      "path": "docs/engineering-delivery/synth-one-realtime-handoff/fixture/parameter_witness.py",
+      "bytes": 1601,
+      "sha256": "2c907053dfa7de4a75c7303fe97185928055a580891fa5e3270f4986e9e9dd4d"
+    },
+    {
+      "path": "docs/engineering-delivery/synth-one-realtime-handoff/fixture/test_parameter_witness.py",
+      "bytes": 2239,
+      "sha256": "a63f5f6f85ba5b208c37351358e0b15e89a79aa3ada88ab34bb9f67b02148f33"
+    },
+    {
+      "path": "docs/engineering-delivery/synth-one-realtime-handoff/fixture/replay-live-arp.py",
+      "bytes": 11565,
+      "sha256": "714ba0b0cd668cef1778936a7702c8219dbbcc2f5d701d349fd95c398206d0e4"
+    }
+  ],
+  "dependency_identities": [
+    {
+      "path": "docs/engineering-delivery/synth-one-realtime-handoff/fixture/target-layout.c",
+      "bytes": 592,
+      "sha256": "26515b3853630825ca7c2149e34f8c9d8993163fe424f0ef85a3163df2f8b18d"
+    },
+    {
+      "path": "docs/engineering-delivery/synth-one-realtime-handoff/fixture/live-arp-layout.c",
+      "bytes": 370,
+      "sha256": "1e7645e6d621b0f36253ec1b4ab26bd1b35a2f8e6822cb8b66e1684346fc5505"
+    },
+    {
+      "path": "docs/engineering-delivery/synth-one-realtime-handoff/fixture/dma_score.py",
+      "bytes": 4951,
+      "sha256": "237e069fbdb55170c301b60dd8dc594d5920e383448908fe682b6104d7b31231"
+    },
+    {
+      "path": "docs/engineering-delivery/synth-one-realtime-handoff/fixture/replay_clock.py",
+      "bytes": 5561,
+      "sha256": "a83bc253d432e20e7c1f1f0ae4c1d12fd748129fc9c9afec364ff33c4abec96c"
+    },
+    {
+      "path": "docs/engineering-delivery/synth-one-realtime-handoff/fixture/test_dma_score.py",
+      "bytes": 2520,
+      "sha256": "40d169c9e74c303548cb8d0a0ccd86977ae42f6e26dc86293e297722cceb4033"
+    },
+    {
+      "path": "docs/engineering-delivery/synth-one-realtime-handoff/fixture/test_replay_clock.py",
+      "bytes": 3750,
+      "sha256": "d8824e23fcdc509cec404498139c8d6e46e1dcbe0f012b7e54d4170dd0604e57"
+    },
+    {
+      "path": "tools/add_ctl.py",
+      "bytes": 12692,
+      "sha256": "3580e2be51dc50ef8ec2376cef62e45d32e0b09317116d98a64d049665ddc772"
+    },
+    {
+      "path": "tools/fm1pkg_make.py",
+      "bytes": 19455,
+      "sha256": "2dd965f7b5448422bf0d1e796710a8beaa713586163cf9a2518f95856b1413de"
+    },
+    {
+      "path": "tools/fm1_rescue.py",
+      "bytes": 18071,
+      "sha256": "fc8687107535049b7ac7a7257eb63ae571c75049d0c64bd5f23beba167e7fbaa"
+    },
+    {
+      "path": "firmware/src/app/original_runtime.c",
+      "bytes": 39949,
+      "sha256": "56cebeb1250111ea048951a0a28ba1a2b221a0fe06f37ea39d3ac4fd86ac11cb"
+    },
+    {
+      "path": "firmware/src/app/s1c_part.c",
+      "bytes": 16855,
+      "sha256": "a7d2112e64bfd2b3ec00e57b0492c270a6197205ebf9ac0c488507a4a82e7363"
+    },
+    {
+      "path": "firmware/src/app/engine_arp.inc",
+      "bytes": 9938,
+      "sha256": "d1a50cd5a268fc0bd0f3ba2e5f80b06d605b943b439be24f088bcbddf15b0de2"
+    },
+    {
+      "path": "firmware/src/app/ui.c",
+      "bytes": 470398,
+      "sha256": "72725f170a7208551296b6ae360995d59822dbe1a060f5d5140863744a2c45f3"
+    },
+    {
+      "path": "firmware/src/app/main_fm1.c",
+      "bytes": 122619,
+      "sha256": "52db24af0d715a6cb8c350f39e105960ad9456e1933f55116338007ac2f79f72"
+    },
+    {
+      "path": "firmware/src/app/panel.c",
+      "bytes": 5457,
+      "sha256": "6d9b52fcc05e6ba408862a07b5329fc46a821ff5a7979d8ad542b3ab860ad41d"
+    },
+    {
+      "path": "docs/engineering-delivery/synth-one-realtime-handoff/direct-dma-startup/heavy.keys",
+      "bytes": 10648,
+      "sha256": "d08718b1521119b252b5cca0c5e1db6981ea25a5a0b31b6ead60dceccb3f6271"
+    },
+    {
+      "path": "docs/engineering-delivery/nightly-20261130/native/package-manifest.json",
+      "bytes": 6219,
+      "sha256": "f1868ad4eab9de0ffbc50b3d6f4e5122d8dfb461b0f72e4c381fcb784ed99a14"
+    }
+  ],
+  "inputs_unchanged_during_verification": true,
+  "review_markdown": {
+    "path": "/workspace/scratch/108720a099e0/recovery-evidence/fixture-review.md",
+    "bytes": 8680,
+    "sha256": "e5882f7066fc7e755f60221443087d0fbff9de02b55090137b207476a0886b50"
+  },
+  "tracked_scope_diff_sha256": "cc6b827d65039c6c11c542c963e61c4a38fe0e1fe75f9ed7e1f7d17a611824b5",
+  "python_test_run": {
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "docs/engineering-delivery/synth-one-realtime-handoff/fixture",
+      "-p",
+      "test_*.py",
+      "-v"
+    ],
+    "cwd": "repository root",
+    "returncode": 0,
+    "test_count": 19,
+    "output": "test_allows_partial_priming_refills (test_dma_score.DmaScoreTests.test_allows_partial_priming_refills) ... ok\ntest_detects_changed_bank_fingerprint_during_priming (test_dma_score.DmaScoreTests.test_detects_changed_bank_fingerprint_during_priming) ... ok\ntest_reports_writes_to_the_initial_active_bank (test_dma_score.DmaScoreTests.test_reports_writes_to_the_initial_active_bank) ... ok\ntest_complete_loader_record (test_parameter_witness.ParameterWitnessTests.test_complete_loader_record) ... ok\ntest_every_single_parameter_mutation_is_rejected (test_parameter_witness.ParameterWitnessTests.test_every_single_parameter_mutation_is_rejected) ... ok\ntest_invalid_manifest_and_truncated_ram (test_parameter_witness.ParameterWitnessTests.test_invalid_manifest_and_truncated_ram) ... ok\ntest_missing_partial_duplicate_and_malformed_records (test_parameter_witness.ParameterWitnessTests.test_missing_partial_duplicate_and_malformed_records) ... ok\ntest_signed_zero_is_not_silently_normalized (test_parameter_witness.ParameterWitnessTests.test_signed_zero_is_not_silently_normalized) ... ok\ntest_rejects_bad_footer_deadline (test_replay_clock.ReplayClockTests.test_rejects_bad_footer_deadline) ... ok\ntest_rejects_changed_clock (test_replay_clock.ReplayClockTests.test_rejects_changed_clock) ... ok\ntest_rejects_early_end_even_before_valid_next_edge (test_replay_clock.ReplayClockTests.test_rejects_early_end_even_before_valid_next_edge) ... ok\ntest_rejects_edge_observed_a_period_behind (test_replay_clock.ReplayClockTests.test_rejects_edge_observed_a_period_behind) ... ok\ntest_rejects_missing_final_edge_with_a_contiguous_earlier_prefix (test_replay_clock.ReplayClockTests.test_rejects_missing_final_edge_with_a_contiguous_earlier_prefix) ... ok\ntest_rejects_missing_requested_head (test_replay_clock.ReplayClockTests.test_rejects_missing_requested_head) ... ok\ntest_rejects_relaxed_period_even_when_timestamps_increase (test_replay_clock.ReplayClockTests.test_rejects_relaxed_period_even_when_timestamps_increase) ... ok\ntest_rejects_tail_after_requested_shot (test_replay_clock.ReplayClockTests.test_rejects_tail_after_requested_shot) ... ok\ntest_rejects_wrong_first_edge_after_arm (test_replay_clock.ReplayClockTests.test_rejects_wrong_first_edge_after_arm) ... ok\ntest_scores_complete_stock_cadence (test_replay_clock.ReplayClockTests.test_scores_complete_stock_cadence) ... ok\ntest_scores_public_emulator_clock_at_the_same_dma_rate (test_replay_clock.ReplayClockTests.test_scores_public_emulator_clock_at_the_same_dma_rate) ... ok\n\n----------------------------------------------------------------------\nRan 19 tests in 0.006s\n\nOK\n",
+    "output_sha256": "973db9c2498dcc3bdbb9ae61b56971198d27efd07fda81fd1b016f974a5cbb80",
+    "scope": "witness and DMA clock/scoring helper unit tests; not full staging or replay"
+  },
+  "diff_check": {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "returncode": 0,
+    "output": ""
+  },
+  "python_syntax": "all five reviewed Python files parse successfully",
+  "controller_template_verification": {
+    "scope": "source allowlist/controller assertions executed in isolation; actual published package extraction and reinsertion; no stage output or native job",
+    "template_source_assert": "assert sha(template) in {'elite': ('95b3195f4767ef5df33b365197b01203873e5eec3d7fa497c73e5e509484a4a6', 'e1234af807acd0c8720197359b4c469db00bc07cf1afb1b7210f83c45f93e840'), 'pro': ('ce67d560eebd03cb8b9087f7723b1e0b71fb7cca256184cdfdd55a8c27c708b8', 'c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f')}[args.model]",
+    "controller_source_assert": "assert sha(controller) == 'a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984'",
+    "published_inputs": [
+      {
+        "model": "elite",
+        "input_file": "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Elite.fwsc",
+        "package_bytes": 857761,
+        "package_sha256": "e1234af807acd0c8720197359b4c469db00bc07cf1afb1b7210f83c45f93e840",
+        "controller_bytes": 61552,
+        "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+        "original_source_assert_accepts": true,
+        "cross_model_pin_rejected": true,
+        "one_byte_template_mutant_rejected": true,
+        "one_byte_controller_mutant_rejected": true,
+        "reinsert_identical": true
+      },
+      {
+        "model": "pro",
+        "input_file": "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Pro.fwsc",
+        "package_bytes": 857761,
+        "package_sha256": "c4c6d240e0526d6173c972d71263d9f0b2256027ab69a4ea2d994503fc1a120f",
+        "controller_bytes": 61552,
+        "controller_sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+        "original_source_assert_accepts": true,
+        "cross_model_pin_rejected": true,
+        "one_byte_template_mutant_rejected": true,
+        "one_byte_controller_mutant_rejected": true,
+        "reinsert_identical": true
+      }
+    ],
+    "controllers_byte_identical": true,
+    "all_negative_controls_rejected": true
+  },
+  "live_workload": {
+    "runner": "docs/engineering-delivery/synth-one-realtime-handoff/fixture/replay-live-arp.py",
+    "reviewed": true,
+    "native_gate": "NOT_RUN",
+    "original_tape_events": 922,
+    "tape_sha256": "d08718b1521119b252b5cca0c5e1db6981ea25a5a0b31b6ead60dceccb3f6271",
+    "extra_held_usb_notes": [
+      50,
+      54,
+      57,
+      61,
+      64,
+      67
+    ],
+    "extra_note_ms": "5200 + offset + 3*i",
+    "velocity": 88,
+    "runtime_assertions_preserved": [
+      "USB send log matches authored extra-note tape",
+      "live_arp_held == 6",
+      "live_arp_has_fired",
+      "all prior load/tail/guard/timing criteria"
+    ],
+    "replay_py_alone_equivalent": false
+  },
+  "limitations": [
+    "No native baseline, callback timing, audio parity, whole-bank native or physical-device qualification.",
+    "Fresh matching native live reference is required before a live qualification claim; lost H26 RAM is not recovered by its historical hash.",
+    "Source trace of the original tape assumes current source and default panel mapping; actual calibration and wheel state require runtime confirmation.",
+    "Matching target layout and native flags remain required; no layout or native binary was built by this reviewer.",
+    "Ordinary Python assertions were enabled; python -O is not qualified."
+  ],
+  "native_jobs_run": 0,
+  "physical_devices_tested": 0,
+  "reviewed_files_modified_by_reviewer": false
+}

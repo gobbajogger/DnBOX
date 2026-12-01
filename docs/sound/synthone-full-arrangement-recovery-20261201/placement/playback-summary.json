@@ -1,0 +1,107 @@
+{
+  "scope": "Fresh corrected placement candidate pair, separate from pristine baseline and historical ledger",
+  "native_source": "f4dc922ec54f675852b015ada0fe6500136b743e",
+  "native_source_directory": "/workspace/scratch/108720a099e0/placement-native-source",
+  "elite_build": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/placement-native/recovery-placement-fixed-elite/receipt.json",
+    "bytes": 16273,
+    "sha256": "180fb25aa58a0aa79af8036912f59e3444ecdc02447a946fdf2dc50f17ff36f5"
+  },
+  "pro_build": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/placement-native/recovery-placement-fixed-pro/receipt.json",
+    "bytes": 16121,
+    "sha256": "12440a62400142767a5e4ac1ea2610ae5aa56d1732ec085345a4fb63e7bd3656"
+  },
+  "entry_summary": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/placement-native/f4dc922-fit-and-entry-summary.json",
+    "bytes": 12093,
+    "sha256": "5dd62e518c96a031389203a8ac80df18a64e8af921ec516f50beac97d7857f1f"
+  },
+  "target_peak_us": 10809,
+  "strict_clock_mhz": 360,
+  "flags_sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc",
+  "profiling": false,
+  "rows": [
+    {
+      "preset": 660,
+      "owner": "b",
+      "duration_ms": 8000,
+      "offset_ms": 0,
+      "baseline_peak_us": 13468,
+      "candidate_peak_us": 13201,
+      "peak_delta_us": -267,
+      "raw_late": 150,
+      "audio_xruns": 150,
+      "dma_failed_edges": 300,
+      "dma_scored_halves": 627,
+      "nonzero_same_bank_repeats": 149,
+      "guard_activations": 1,
+      "full_drum_tails": false,
+      "all150_verified": true,
+      "load_verified": true,
+      "pass": false,
+      "pcm_byte_identical_to_matched_baseline": false,
+      "capture_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/placement-fixed-elite-p660-owner-b-8s/capture-receipt.json",
+        "bytes": 5416,
+        "sha256": "895f6abe30a3bd12045e0f10b4247ff44ef955bbefbbcfe291fdcf510d950c79"
+      },
+      "comparison": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/placement-fixed-elite-p660-owner-b-8s/comparison-vs-baseline.json",
+        "bytes": 2792,
+        "sha256": "9ee41defdb2d6b38b3f585a99a5d4733ffd6c5199aaa1b2c5eafe5e96da4c9f4"
+      },
+      "runtime_placement": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/placement-fixed-elite-p660-owner-b-8s/runtime-placement.json",
+        "bytes": 4006,
+        "sha256": "ff2055f473aa4d37c63393acb3aea62d24871810e09ba67e9f906afd8827ec28"
+      },
+      "stack_markers": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/placement-fixed-elite-p660-owner-b-8s/stack-markers.json",
+        "bytes": 2295,
+        "sha256": "bf653a41012d080cc03577895f14079dd937e763e0b6a9dd2569cb6d8758467b"
+      }
+    },
+    {
+      "preset": 893,
+      "owner": "a",
+      "duration_ms": 8000,
+      "offset_ms": 0,
+      "baseline_peak_us": 13640,
+      "candidate_peak_us": 13388,
+      "peak_delta_us": -252,
+      "raw_late": 154,
+      "audio_xruns": 154,
+      "dma_failed_edges": 308,
+      "dma_scored_halves": 627,
+      "nonzero_same_bank_repeats": 153,
+      "guard_activations": 1,
+      "full_drum_tails": false,
+      "all150_verified": true,
+      "load_verified": true,
+      "pass": false,
+      "pcm_byte_identical_to_matched_baseline": true,
+      "capture_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/placement-fixed-elite-p893-owner-a-8s/capture-receipt.json",
+        "bytes": 5416,
+        "sha256": "424dcf05c15461b6b79f2978b379fc7f792e5c993ede9cbf5d733bd68d528b51"
+      },
+      "comparison": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/placement-fixed-elite-p893-owner-a-8s/comparison-vs-baseline.json",
+        "bytes": 2782,
+        "sha256": "ea35715de6b869e26914befef4a3208733a1d14c34c933823dd30e166124d0a0"
+      },
+      "runtime_placement": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/placement-fixed-elite-p893-owner-a-8s/runtime-placement.json",
+        "bytes": 4008,
+        "sha256": "88b0244a3bf5919a98dac4224688c07e55e44d9ea794244bdbcb32e32b8a749e"
+      },
+      "stack_markers": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/placement-fixed-elite-p893-owner-a-8s/stack-markers.json",
+        "bytes": 2295,
+        "sha256": "fe222cfa183d5fbe60c69264e0b275d4e66174373a46da84e1a83c5de1e93897"
+      }
+    }
+  ],
+  "conclusion": "Both matched peaks improved, but both workloads fail strict deadline/DMA/zero-guard/full-tail acceptance. No long-duration or Pro scene qualification."
+}

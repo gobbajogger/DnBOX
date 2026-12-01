@@ -1,0 +1,224 @@
+{
+  "status": "BUILD_FAIL",
+  "source_before": {
+    "commit": "7b72d0ba31bb1d8f98fee83c26565874ab2b929d",
+    "tree": "78e92093cfd0e32247cad8f5f47f67670c5b1d00",
+    "status": "",
+    "changed_from_base": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "subtrees": {
+      "firmware": "dae27855b87c4fe765c4c76e012f499c372f305f",
+      "tools": "8eed99104ca6771e33f31f7472f11c784fd6755e",
+      "assets": "cc17d62467eb69f8fee3caf177e0f61889a0c76b",
+      "ble": "0d4304546a60f22a06271b22b4881f6304ad439c",
+      "experiments/original_synth": "42e04c98b7e9df9ced04e98820c14f4d5f54fdab",
+      "experiments/wobble": "221a0831ff58a6c3151806a0f5f784a954d094d1"
+    }
+  },
+  "source_checkout": "/workspace/scratch/108720a099e0/generic-batch-minsize-native-source",
+  "model": "elite",
+  "profile": "recovery-generic-batch-minsize-elite",
+  "version_label": "0.0.31",
+  "firmware_guests_launched": false,
+  "scope": "Private one-attribute minsize revision on exact 5ae26d62 generic batch; no native semantic or timing qualification",
+  "base_commit": "5ae26d6264ca777c82f4d1b4c93bc6c2a171eee0",
+  "build_requested": true,
+  "verified_toolchain_sdk": {
+    "compiler_sha256": "c45189ee624de0430deb0db02e6dce171fb5538e7fe323e3964dc8ac6236240f",
+    "compiler_version": "clang version 4.0.1 () ()",
+    "sdk_pins_sha256": {
+      "cpu/wl82/tools/uboot.boot": "64ccc63e4df3238046fadb200f1b134311d8fe6ec6e3ccb8c8b81379231b867e",
+      "cpu/wl82/tools/cfg_tool.bin": "276579954f076886a6a7694f65dc71c034a63a2c204b76749065c0ac7b010d1b",
+      "cpu/wl82/tools/cfg/eq_cfg_hw.bin": "179ac9f4501d2cf8c3bdbc06fcda1e46228b7ace7e339342c767bb6568de57d8"
+    }
+  },
+  "environment": {
+    "JIELI_TOOLCHAIN": "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1",
+    "AC79_SDK": "/workspace/scratch/108720a099e0/recovery-runtime/fw-AC79_AIoT_SDK-AC79NN_SDK_V1.2.14_2026-10-13",
+    "JIELI_DOCKER": "0",
+    "X0X_S1C": "1",
+    "X0X_SYNTHONE_PATCH": "1",
+    "X0X_DEV_PADCAL": "0",
+    "X0X_FITTAB_IN_APP": "1",
+    "X0X_FITTAB_RODATA": "1",
+    "X0X_JOBS": "1",
+    "DNBOX_LOCAL_S1_906_PACK": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/s1-906.pack",
+    "DNBOX_LOCAL_FIVE_BREAKS": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads",
+    "X0X_GEN_CACHE": "/workspace/scratch/108720a099e0/recovery-runtime/generated-cache",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "host": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+  },
+  "flags": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/generic-batch-minsize-native/recovery-generic-batch-minsize-elite/flags.txt",
+    "bytes": 3195,
+    "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+  },
+  "settings": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/generic-batch-minsize-native/recovery-generic-batch-minsize-elite/direct-settings.json",
+    "bytes": 523,
+    "sha256": "1f33f5a4a7ce5a691b11c0c61b308d54c2baf4bcf958ee6321209f9e7001f02f"
+  },
+  "wrapper": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/native_link_map.py",
+    "bytes": 1213,
+    "sha256": "2b27a00aa63a0f31ac4a2631fe8dd56b1d06b5528091195ee8dae85fd71d2eef"
+  },
+  "driver": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_generic_batch_minsize.py",
+    "bytes": 12053,
+    "sha256": "ea36d93fe02909dd50c001d24751408cec1df66c0a38374e7d8f1fb3a4e1f003"
+  },
+  "inputs": {
+    "s1-906.pack": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/s1-906.pack",
+      "bytes": 85380,
+      "sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
+    },
+    "slot1.img": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/slot1.img",
+      "bytes": 60237,
+      "sha256": "77ae0a208740797b35f5a92164980e8a48b1529e5c003ff9e706481719500cf8"
+    },
+    "slot2.img": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/slot2.img",
+      "bytes": 50061,
+      "sha256": "5c87d668124fff63d092acb0493c94515a9010463c148c0fc9bf522bea0ee947"
+    },
+    "published-controller.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/published-controller.bin",
+      "bytes": 61552,
+      "sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984"
+    },
+    "elite-published-ota.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/elite-published-ota.bin",
+      "bytes": 8724,
+      "sha256": "800c5ea56487f85c047466ed4e3970b2d070c4f73551582c926e3de82622d4fa"
+    },
+    "pro-published-ota.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/pro-published-ota.bin",
+      "bytes": 8718,
+      "sha256": "67ffe2a63fc555e0462f0e0ab783f510cecb7a64fa870a4d3a1a007644a6b9b4"
+    }
+  },
+  "source_files": {
+    "tools/build.py": "7e1c2b8d6d7d407d38e266ae2e2b96e6a98e9d41c8e9dca8bdfdde31d411602d",
+    "tools/fm1pkg_make.py": "2dd965f7b5448422bf0d1e796710a8beaa713586163cf9a2518f95856b1413de",
+    "firmware/app.ld": "e4aae6e6180b7cdf3501d4d6aad62911d45d889fb598c0d340c089ecba20b4f5",
+    "firmware/hal/fm_mac.h": "88409079f2e49c41fedeac4a75526726556541013378efcb8226608829232f6d",
+    "firmware/src/dsp/s1c/s1c.c": "cd546b4cbbdbe83aca5212aad61d760bae93d284e4d2bde72504055771e2d84b",
+    "firmware/src/dsp/s1c/s1u.c": "8f04a00338f2fe78e2d50f64d9aed16d0e301abf8628a33a2af259738158da2f",
+    "firmware/src/app/s1c_part.c": "35c46b9dae3002e95448fcf7809091d891fc0793b80ecb3aae48dd345e8e5fcb",
+    "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/build-diagnostic.py": "9329bc6f70187522df5cba272cf223fc6fc85d7201105534db6f115715dcd41d",
+    "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/../fixture/cold-units.txt": "f7ede46e6152274cb6fd6a2560ebf348ef5dd9ce734ddb1573e5108291d63e72",
+    "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/realtime-playback/audit-layout.py": "e41729dc70814b4b3f7217dc4aebcf1de25ca0083417d2ef9ff2567fc26e2891"
+  },
+  "planned_build_command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "/workspace/scratch/108720a099e0/recovery-runtime/native_link_map.py",
+    "/workspace/scratch/108720a099e0/recovery-runtime/generic-batch-minsize-native/recovery-generic-batch-minsize-elite/native.map",
+    "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/build-diagnostic.py",
+    "elite",
+    "--profile",
+    "recovery-generic-batch-minsize-elite",
+    "--flags",
+    "/workspace/scratch/108720a099e0/recovery-runtime/generic-batch-minsize-native/recovery-generic-batch-minsize-elite/flags.txt",
+    "--settings",
+    "/workspace/scratch/108720a099e0/recovery-runtime/generic-batch-minsize-native/recovery-generic-batch-minsize-elite/direct-settings.json",
+    "--nightly-version",
+    "0.0.31"
+  ],
+  "prepared_plan": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/generic-batch-minsize-native/recovery-generic-batch-minsize-elite/plan.json",
+    "bytes": 7156,
+    "sha256": "6ac43dd4065627a52e6f2a44ca9ec63b6a3aa30feb222099cf43fd7085f5e784"
+  },
+  "build": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/workspace/scratch/108720a099e0/recovery-runtime/native_link_map.py",
+      "/workspace/scratch/108720a099e0/recovery-runtime/generic-batch-minsize-native/recovery-generic-batch-minsize-elite/native.map",
+      "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/build-diagnostic.py",
+      "elite",
+      "--profile",
+      "recovery-generic-batch-minsize-elite",
+      "--flags",
+      "/workspace/scratch/108720a099e0/recovery-runtime/generic-batch-minsize-native/recovery-generic-batch-minsize-elite/flags.txt",
+      "--settings",
+      "/workspace/scratch/108720a099e0/recovery-runtime/generic-batch-minsize-native/recovery-generic-batch-minsize-elite/direct-settings.json",
+      "--nightly-version",
+      "0.0.31"
+    ],
+    "cwd": "/workspace/scratch/108720a099e0/generic-batch-minsize-native-source",
+    "returncode": 1,
+    "seconds": 15.337,
+    "log": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/generic-batch-minsize-native/recovery-generic-batch-minsize-elite/build.log",
+      "bytes": 1913,
+      "sha256": "4934cef2dd7b08ed825a160b44d226af1607afc61c15cb579f4690ab6e304722"
+    },
+    "summary": [
+      "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: region `XIP' overflowed by 208 bytes",
+      "loader: image 9844 B at 0x1c0a800, bss end 0x1c0fca0",
+      "loader: ota.bin 8724 B"
+    ]
+  },
+  "artifacts": {
+    "loader_elf": {
+      "path": "/workspace/scratch/108720a099e0/generic-batch-minsize-native-source/build/recovery-generic-batch-minsize-elite/smk37-elite/loader/loader.elf",
+      "bytes": 12964,
+      "sha256": "9394e419501624cab595e495f39b297ac0da0a7b72d42f382e8e8f73d52b548e"
+    },
+    "ota": {
+      "path": "/workspace/scratch/108720a099e0/generic-batch-minsize-native-source/build/recovery-generic-batch-minsize-elite/smk37-elite/loader/ota.bin",
+      "bytes": 8724,
+      "sha256": "42d68029bf7e4b3ce9b20755fc7322a6c5c7b6fd37a3b1adfc46ce91075d3cb1"
+    },
+    "loader": {
+      "path": "/workspace/scratch/108720a099e0/generic-batch-minsize-native-source/build/recovery-generic-batch-minsize-elite/smk37-elite/loader/loader.bin",
+      "bytes": 9844,
+      "sha256": "90893ffe698891ed5f40e3b005367d8a87a2c53634a871739393bfe97e9241dd"
+    },
+    "font_header": {
+      "path": "/workspace/scratch/108720a099e0/generic-batch-minsize-native-source/build/recovery-generic-batch-minsize-elite/smk37-elite/gen/felucca_font.h",
+      "bytes": 73479,
+      "sha256": "8eff1102705486430101cf35bb4d162ca3018667b8ac84b6d4b4ae72ad992d05"
+    },
+    "map": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/generic-batch-minsize-native/recovery-generic-batch-minsize-elite/native.map",
+      "bytes": 297594,
+      "sha256": "8afe260c4cb0559aeaef97a0d9e411f6eb69aef2af5b53295df1a14a9012ea04"
+    },
+    "link_argv": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/generic-batch-minsize-native/recovery-generic-batch-minsize-elite/native.argv.json",
+      "bytes": 7606,
+      "sha256": "0e60a3883f5e93381edee97015a06110fed964188655b597400dd250ed793d31"
+    },
+    "subprocess_commands": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/generic-batch-minsize-native/recovery-generic-batch-minsize-elite/native.commands.jsonl",
+      "bytes": 394018,
+      "sha256": "9b22d40f1939d6efde3489e54bbdd85ad19d2f1e2fd5ecc00f48048bfe91bc60"
+    }
+  },
+  "source_after": {
+    "commit": "7b72d0ba31bb1d8f98fee83c26565874ab2b929d",
+    "tree": "78e92093cfd0e32247cad8f5f47f67670c5b1d00",
+    "status": "",
+    "changed_from_base": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "subtrees": {
+      "firmware": "dae27855b87c4fe765c4c76e012f499c372f305f",
+      "tools": "8eed99104ca6771e33f31f7472f11c784fd6755e",
+      "assets": "cc17d62467eb69f8fee3caf177e0f61889a0c76b",
+      "ble": "0d4304546a60f22a06271b22b4881f6304ad439c",
+      "experiments/original_synth": "42e04c98b7e9df9ced04e98820c14f4d5f54fdab",
+      "experiments/wobble": "221a0831ff58a6c3151806a0f5f784a954d094d1"
+    }
+  }
+}

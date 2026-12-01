@@ -1,0 +1,60 @@
+{
+  "status": "PASS",
+  "prior_failure_receipt": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/helper-build-receipt.json",
+  "fix": "Pass the two split-slot capacities defined by the exact firmware map to the host compiler; no source changes. Matches existing miami-lane-gain native fixture recipe.",
+  "capacities": [
+    "-DDNBOX_S1_906_BREAK1_SIZE=0x10000u",
+    "-DDNBOX_S1_906_BREAK2_SIZE=0xD000u"
+  ],
+  "map_sha256": "58aebc9a3c0bde9b9dd68f38fb186fd634612261bbaac9d140bab81205206637",
+  "project_source_sha256": "07929b5bc193b1a7756f46e72ab36aa28b425753b802ecccab0f9198e4597857",
+  "recipe_sha256": "7a01ac56712c2eb856987f2b9364cf8e3cf43c8fdf2967ddbeb04e313e5d8f10",
+  "source_context": "7219e53f4f7f3e3a732a64b1e6a1f49ae11f2f0c",
+  "commands": [
+    {
+      "name": "project-builder-capacities",
+      "command": [
+        "sh",
+        "-x",
+        "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/build-project-with-capacities.sh",
+        "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/project.c",
+        "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/project-builder-new",
+        "-DDNBOX_S1_906_BREAK1_SIZE=0x10000u",
+        "-DDNBOX_S1_906_BREAK2_SIZE=0xD000u"
+      ],
+      "returncode": 0,
+      "seconds": 12.923,
+      "log": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/project-builder-capacities.log",
+      "log_sha256": "76715854ffbd32ac01246b61b30f620ee734a80ee016d32e49f1447007b3dfd2"
+    },
+    {
+      "name": "production-layouts",
+      "command": [
+        "sh",
+        "-x",
+        "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/build-layouts.sh",
+        "/workspace/scratch/108720a099e0/firmware",
+        "/workspace/scratch/108720a099e0/recovery-runtime/nightly-direct-flags.txt",
+        "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/layouts"
+      ],
+      "returncode": 0,
+      "seconds": 0.077,
+      "log": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/production-layouts.log",
+      "log_sha256": "125639a7e138926449e41f2caf97c9b9ccaff2b2cdb7f199c0036b6defec5c34"
+    }
+  ],
+  "artifacts": {
+    "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/project-builder": {
+      "bytes": 1232696,
+      "sha256": "4f20bc411b2bd8a8e41480436c5cbc5278b3c147b38332b48c023ad43b8d4dd7"
+    },
+    "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/layouts/target-layout.bin": {
+      "bytes": 68,
+      "sha256": "dc0e77484c0539922e517cf1e13e20e59a8f5705d4f2015fe5d8f87a8a2d38a4"
+    },
+    "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/layouts/live-arp-layout.bin": {
+      "bytes": 20,
+      "sha256": "bad7b697939d27a20c682d1654e75fb676c3437d786243e8ce7a53b72d2c5755"
+    }
+  }
+}

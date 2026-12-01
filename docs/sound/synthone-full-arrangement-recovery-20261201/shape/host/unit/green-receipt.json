@@ -1,0 +1,34 @@
+{
+  "sources": {
+    "base": "d2206f8f4a7731110e7364769924fb3fa2c3af5f055def0ac8784fb0f7031c5b",
+    "candidate": "7956bcb8d97b8d323d8728574a3a4db1bda3b3843cbb49a3e7e93073dad57384"
+  },
+  "compile_command": [
+    "cc",
+    "-std=c11",
+    "-O2",
+    "-fno-fast-math",
+    "-ffp-contract=off",
+    "-Werror=implicit-function-declaration",
+    "/workspace/scratch/108720a099e0/shape-recovery/unit/test.c",
+    "-lm",
+    "-o",
+    "/workspace/scratch/108720a099e0/shape-recovery/unit/test"
+  ],
+  "runs": [
+    {
+      "args": [],
+      "returncode": 0,
+      "stdout": "PASS 3183753 raw-bit comparisons\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "--cost"
+      ],
+      "returncode": 0,
+      "stdout": "pulse_saw base_blep=3 candidate_blep=2 output=3e4ccccc/3e4ccccc\n",
+      "stderr": ""
+    }
+  ]
+}

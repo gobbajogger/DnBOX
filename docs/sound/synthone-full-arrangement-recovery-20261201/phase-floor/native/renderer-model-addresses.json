@@ -1,0 +1,51 @@
+{
+  "scope": "Read-only explanation of model-specific renderer bytes",
+  "different_byte_offsets": [
+    528,
+    1544,
+    1712
+  ],
+  "models": {
+    "elite": {
+      "address": "0x200a048",
+      "body_bytes": 4626,
+      "smooth_symbol": "smooth_bits",
+      "smooth_start": "0x2077b4c",
+      "smooth_end": "0x2077b5f",
+      "smooth_bytes": 19,
+      "smooth_sha256": "c08e9c161af05019c151f6623f64b27900fdf6e3dffbae6744d4db39f54e7dad",
+      "instructions_around_different_bytes": [
+        " 200a252:    20 2d             \tr0 = [sp+180]",
+        " 200a254:    04 62             \tr4 = [r0+8] ",
+        " 200a256:    c6 ff 5f 7b 07 02 \tr6 = 34044767 <smooth_bits+0x12 : 2077b5e >",
+        " 200a64a:    20 37             \tr0 = [sp+220]",
+        " 200a64c:    a0 52             \tif (r0 != 0) goto 164 <s1c_render+0x6AA : 200a6f2 >",
+        " 200a64e:    c5 ff 5f 7b 07 02 \tr5 = 34044767 <smooth_bits+0x12 : 2077b5e >",
+        " 200a6f2:    3f d6             \tr15 = r3  #",
+        " 200a6f4:    24 36             \t\t r4 = [sp+216]",
+        " 200a6f6:    c5 ff 5f 7b 07 02 \tr5 = 34044767 <smooth_bits+0x12 : 2077b5e >"
+      ]
+    },
+    "pro": {
+      "address": "0x200a048",
+      "body_bytes": 4626,
+      "smooth_symbol": "smooth_bits",
+      "smooth_start": "0x2077b42",
+      "smooth_end": "0x2077b55",
+      "smooth_bytes": 19,
+      "smooth_sha256": "c08e9c161af05019c151f6623f64b27900fdf6e3dffbae6744d4db39f54e7dad",
+      "instructions_around_different_bytes": [
+        " 200a252:    20 2d             \tr0 = [sp+180]",
+        " 200a254:    04 62             \tr4 = [r0+8] ",
+        " 200a256:    c6 ff 55 7b 07 02 \tr6 = 34044757 <smooth_bits+0x12 : 2077b54 >",
+        " 200a64a:    20 37             \tr0 = [sp+220]",
+        " 200a64c:    a0 52             \tif (r0 != 0) goto 164 <s1c_render+0x6AA : 200a6f2 >",
+        " 200a64e:    c5 ff 55 7b 07 02 \tr5 = 34044757 <smooth_bits+0x12 : 2077b54 >",
+        " 200a6f2:    3f d6             \tr15 = r3  #",
+        " 200a6f4:    24 36             \t\t r4 = [sp+216]",
+        " 200a6f6:    c5 ff 55 7b 07 02 \tr5 = 34044757 <smooth_bits+0x12 : 2077b54 >"
+      ]
+    }
+  },
+  "conclusion": "The three differing instruction operands select different model addresses for the same 19-byte smooth_bits table end. Other inspected functions are byte-identical between models."
+}

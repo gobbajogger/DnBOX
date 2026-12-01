@@ -1,0 +1,48 @@
+{
+  "source_context": "2f7df43d8dfbb528d3ff369cf9840a59d58eff37",
+  "verified_toolchain_sdk": {
+    "compiler_sha256": "c45189ee624de0430deb0db02e6dce171fb5538e7fe323e3964dc8ac6236240f",
+    "compiler_version": "clang version 4.0.1 () ()",
+    "sdk_pins_sha256": {
+      "cpu/wl82/tools/uboot.boot": "64ccc63e4df3238046fadb200f1b134311d8fe6ec6e3ccb8c8b81379231b867e",
+      "cpu/wl82/tools/cfg_tool.bin": "276579954f076886a6a7694f65dc71c034a63a2c204b76749065c0ac7b010d1b",
+      "cpu/wl82/tools/cfg/eq_cfg_hw.bin": "179ac9f4501d2cf8c3bdbc06fcda1e46228b7ace7e339342c767bb6568de57d8"
+    }
+  },
+  "toolchain_archive": {
+    "path": "/workspace/scratch/cc2e3d785d40/project_sources/01-jieli-linux-toolchains-20260730.1.zip",
+    "bytes": 49449905,
+    "sha256": "ed379c483468c44f10cf3be7db32356b9623e16320a021cf2a4e06ec96ab5f19"
+  },
+  "sdk_archive": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/library-downloads/LoopyX0X37/Project Sources/fw-AC79_AIoT_SDK-AC79NN_SDK_V1.2.14_2026-10-13.zip",
+    "bytes": 309800121,
+    "sha256": "929ec0b652c1e246aa066c5ff4bc6068e1fd145501adce30187b8497b93276b6"
+  },
+  "flags": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-direct-flags.txt",
+    "bytes": 3195,
+    "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+  },
+  "original_inputs_check": {
+    "command": [
+      "python3",
+      "-B",
+      "/workspace/scratch/108720a099e0/firmware/tools/check_original_inputs.py"
+    ],
+    "returncode": 0,
+    "stdout": "original inputs: PASS (10 active, manifest 9c7ac9b0a71e775fb7009e2d4035fce827b2c56c4e8e692a7a8910c9c6c881bc)\n",
+    "stderr": ""
+  },
+  "payload_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/payload-recovery.json",
+    "bytes": 5122,
+    "sha256": "08822d08a54976bae6da89a82dc14fc8aea962c233dba60bab566792cd68d6ac"
+  },
+  "five_breaks_rebuild_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/five-breaks-rebuild.json",
+    "bytes": 753,
+    "sha256": "aa110c89434305ece80b6aff178af40885c44cd1deddf2d80d87aae58acd1431"
+  },
+  "archive_note": "Restored toolchain ZIP hash ed379c... is the surviving owner archive; the historical native README names archive a1545c.... The actual compiler binary matches the required c45189... pin. No recovered native image identity is inferred from ZIP filenames."
+}

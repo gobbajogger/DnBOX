@@ -1,0 +1,206 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -318,12 +318,19 @@
+     if (f > 0.0f) y += f * (r[1] - y);
+     return y;
+ }
+-static inline __attribute__((always_inline)) float morph_body(uint32_t *ph, float dt, float pos, int bl, uint32_t step)
+-{
+-    float t = (float)*ph * (1.0f / Q32);
++typedef struct { int segment; float fraction; } s1c_wave;
++static inline __attribute__((always_inline)) s1c_wave decode_wave(float pos)
++{
+     if (pos > 1.0f) pos -= (int)pos;
+     float f = pos * 3.0f; int k = (int)f; if (k > 2) k = 2;
+-    f -= k;
++    return (s1c_wave){k, f - k};
++}
++
++static inline __attribute__((always_inline)) float morph_body(uint32_t *ph, float dt, s1c_wave wave, int bl, uint32_t step)
++{
++    float t = (float)*ph * (1.0f / Q32);
++    int k = wave.segment;
++    float f = wave.fraction;
+     float y;
+     if (bl)
+         y = shape_morph(k, f, t, dt);
+@@ -336,18 +343,23 @@
+ }
+ static S1_GENERIC_CODE(morph) float morph_step(uint32_t *ph, float dt, float pos, int bl, uint32_t step)
+ {
+-    return morph_body(ph, dt, pos, bl, step);
++    return morph_body(ph, dt, decode_wave(pos), bl, step);
+ }
+ /* Both generic oscillators in one call: the same per-oscillator expressions,
+  * mixed exactly as the voice kernel mixes them. */
+-static S1_GENERIC_CODE(osc_pair) float osc_pair(s1c_voice *v, float pos1, float pos2,
+-                                                 float vol1, float vol2, int bl)
++static S1_GENERIC_CODE(osc_pair) float osc_pair(s1c *s, s1c_voice *v, int bl, s1c_wave waves[2])
+ {
+     float o[2];
+-    const float pos[2] = {pos1, pos2}, vol[2] = {vol1, vol2};
++    const float vol[2] = {P(VOL1), P(VOL2)};
++    /* decode_wave clamps every segment to at most two. Delay evaluation until
++     * the first generic voice actually uses the current oscillator positions. */
++    if (waves[0].segment == 3) {
++        waves[0] = decode_wave(P(I1));
++        waves[1] = decode_wave(P(I2));
++    }
+ #pragma clang loop unroll(disable)
+     for (int i = 0; i < 2; ++i)
+-        o[i] = morph_body(&v->ph[i], v->osc_dt[i], pos[i], bl, v->osc_step[i]) * v->vamp * vol[i];
++        o[i] = morph_body(&v->ph[i], v->osc_dt[i], waves[i], bl, v->osc_step[i]) * v->vamp * vol[i];
+     return fm_mac_add((1.0f - v->kbal) * o[0], v->kbal, o[1]);
+ }
+ static float morph(uint32_t *ph, float hz, float pos, int bl, float sr)
+@@ -746,13 +758,15 @@
+ 
+ #if DNBOX_DIAG_STEADY_VOICE
+ static inline __attribute__((always_inline)) float voice_run_kernel_mode(s1c *s, s1c_voice *v,
+-                                                                        int prepared, int steady_edge)
++                                                                        int prepared, int steady_edge, s1c_wave waves[2])
+ #else
+ static float voice_run_kr(s1c *s, s1c_voice *v)
+ #endif
+ {
+ #if DNBOX_DIAG_STEADY_VOICE
+     (void)steady_edge;
++#else
++    s1c_wave waves[2] = {{.segment = 3}};
+ #endif
+ #if DNBOX_DIAG_STEADY_VOICE
+     int mono = prepared ? 0 : P(MONO) > 0.0f;
+@@ -839,7 +853,7 @@
+         y = fm_mac_add((1.0f - v->kbal) * o1, v->kbal, o2);
+     } else
+ #endif
+-        y = osc_pair(v, P(I1), P(I2), P(VOL1), P(VOL2), bl);
++        y = osc_pair(s, v, bl, waves);
+ #if DNBOX_DIAG_PREPARED_LEAVES
+ #define VOICE_SINE(phase) s1u_sin_inline(phase)      /* s1u_sin is this same table read */
+ #else
+@@ -938,7 +952,7 @@
+     return fm_mac_add(y, P(FMIX), fo - y);
+ }
+ #if DNBOX_DIAG_STEADY_VOICE
+-#define voice_run_kernel(s, v, prepared) voice_run_kernel_mode(s, v, prepared, 0)
++#define voice_run_kernel(s, v, prepared) voice_run_kernel_mode(s, v, prepared, 0, (s1c_wave[2]){{.segment = 3}})
+ #if DNBOX_DIAG_LOWCUT_KERNEL
+ #ifdef X0X_HOST
+ volatile uint32_t s1c_half_frames;
+@@ -959,7 +973,7 @@
+ #ifdef X0X_HOST
+     __atomic_fetch_add(&s1c_steady_edge_frames, 1u, __ATOMIC_RELAXED);
+ #endif
+-    return voice_run_kernel_mode(s, v, 1, 1);
++    return voice_run_kernel_mode(s, v, 1, 1, NULL);
+ }
+ #endif
+ 
+@@ -1031,13 +1045,13 @@
+ #endif
+ 
+ #if DNBOX_DIAG_S1_INLINE_DISPATCH
+-static __attribute__((noinline)) S1_GENERIC_CODE(voice_run_generic) float voice_run_generic(s1c *s, s1c_voice *v)
+-{
+-    return voice_run_kernel(s, v, 0);
++static __attribute__((noinline)) S1_GENERIC_CODE(voice_run_generic) float voice_run_generic(s1c *s, s1c_voice *v, s1c_wave waves[2])
++{
++    return voice_run_kernel_mode(s, v, 0, 0, waves);
+ }
+ 
+ /* Keep the generic state machine's register frame off prepared calls. */
+-static inline __attribute__((always_inline)) float voice_run_kr(s1c *s, s1c_voice *v)
++static inline __attribute__((always_inline)) float voice_run_with_waves(s1c *s, s1c_voice *v, s1c_wave waves[2])
+ #else
+ static float voice_run_kr(s1c *s, s1c_voice *v)
+ #endif
+@@ -1064,13 +1078,18 @@
+ #endif
+     }
+ #if DNBOX_DIAG_S1_INLINE_DISPATCH
+-    return S1_GENERIC_ENTRY(voice_run_generic)(s, v);
++    return S1_GENERIC_ENTRY(voice_run_generic)(s, v, waves);
+ #else
+     return voice_run_kernel(s, v, 0);
+ #endif
+ }
+ #endif
++#if DNBOX_DIAG_S1_INLINE_DISPATCH && DNBOX_DIAG_STEADY_VOICE
++#define S1C_GROUP_WAVES 1
++#define voice_run(s, v) voice_run_with_waves(s, v, (s1c_wave[2]){{.segment = 3}})
++#else
+ #define voice_run voice_run_kr
++#endif
+ #if DNBOX_DIAG_S1_PLANNED_SERIAL || DNBOX_DIAG_S1_DYNAMIC_SERIAL
+ #if !(DNBOX_DIAG_S1_STEADY_EDGE && DNBOX_S1_WORK_SPLIT && DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE)
+ #error "The planned serial dispatcher requires prepared voices and committed split"
+@@ -1376,6 +1395,10 @@
+ #define rvb_compact(s, il, ir, ol, or_) s1u_rvb_run(&(s)->rv, (s)->t[RVFB], il, ir, ol, or_, (s)->sr / (float)S1C_RVB_DEC)
+ #endif
+ #endif
++#if !S1C_GROUP_WAVES
++#define voice_run_with_waves(s, v, waves) voice_run(s, v)
++#endif
++
+ static void param_dirty(s1c *s)
+ {
+ #if S1C_BUSFX || S1C_RVB
+@@ -2261,6 +2284,10 @@
+     if (noise) lower_jump = split_noise_jump(s, 0, DNBOX_S1_SPLIT_START);
+ #endif
+ #if DNBOX_S1_COMMIT_TILE
++#if S1C_GROUP_WAVES
++    /* Split admission proved I1/I2 fixed in this private worker copy. */
++    s1c_wave waves[2] = {{.segment = 3}};
++#endif
+     for (unsigned f=0; f<w->len;) {
+         while (f-S1CT_LOAD(w->released)>=2u*S1C_COMMIT_N)
+             plat_cpu2_sync();
+@@ -2275,7 +2302,8 @@
+ #endif
+             for(unsigned j=0;j<S1C_SPLIT_UPPER;++j) {
+                 s1c_voice *v=&w->copy.v[DNBOX_S1_SPLIT_START+j];
+-                if(v->stage) slot->term[k][j]=voice_run(&w->copy,v);
++                if(v->stage)
++                    slot->term[k][j]=voice_run_with_waves(&w->copy,v,waves);
+             }
+             if(k==7u) S1CT_HOOK(0,f+k+1u);
+         }
+@@ -3013,7 +3041,16 @@
+     s1u_lfo split_seed[2];
+ #endif
+ #endif
++#if S1C_GROUP_WAVES
++    s1c_wave waves[2] = {{.segment = 3}};
++#endif
+     for (f = 0; f < n; f++) {
++#if S1C_GROUP_WAVES
++#if DNBOX_S1_SKIP_FIXED && S1C_FAST && S1C_CSM && S1C_NO_SEQ
++        if (moving_n)
++#endif
++            waves[0].segment = 3;
++#endif
+ #if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
+ #if DNBOX_S1_LAZY_PEER
+         if (work && !split_live && f == split_next) {
+@@ -3155,7 +3192,8 @@
+                 }
+                 float term=0.0f;
+                 for(unsigned j=0;j<DNBOX_S1_SPLIT_START;++j)
+-                    if(s->v[j].stage) term+=voice_run(s,&s->v[j]);
++                    if(s->v[j].stage)
++                        term+=voice_run_with_waves(s,&s->v[j],waves);
+                 lower_term[k]=term;
+ #if S1C_SPLIT_NOISE
+                 if (split_noise) {
+@@ -3257,7 +3295,8 @@
+                   f<lower_end?DNBOX_S1_SPLIT_START:
+ #endif
+                   0; i < S1C_VOICES; i++)
+-            if (s->v[i].root != -1 && s->v[i].stage) y += voice_run(s, &s->v[i]);
++            if (s->v[i].root != -1 && s->v[i].stage)
++                y += voice_run_with_waves(s, &s->v[i], waves);
+ #if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
+         }
+ #endif

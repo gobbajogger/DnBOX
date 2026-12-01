@@ -1,0 +1,80 @@
+{
+  "scope": "Exact binary32 words emitted by the unchanged factory host-loader witness; no target overrides",
+  "rows": [
+    {
+      "preset": 660,
+      "fields": {
+        "room_on": {
+          "parameter_id": 37,
+          "u32_hex": "3f800000",
+          "float32": 1.0
+        },
+        "room_mix": {
+          "parameter_id": 40,
+          "u32_hex": "3ee66666",
+          "float32": 0.44999998807907104
+        },
+        "delay_on": {
+          "parameter_id": 41,
+          "u32_hex": "3f800000",
+          "float32": 1.0
+        },
+        "delay_mix": {
+          "parameter_id": 44,
+          "u32_hex": "3eb851ec",
+          "float32": 0.36000001430511475
+        }
+      }
+    },
+    {
+      "preset": 797,
+      "fields": {
+        "room_on": {
+          "parameter_id": 37,
+          "u32_hex": "3f800000",
+          "float32": 1.0
+        },
+        "room_mix": {
+          "parameter_id": 40,
+          "u32_hex": "3ea5bcf3",
+          "float32": 0.3237071931362152
+        },
+        "delay_on": {
+          "parameter_id": 41,
+          "u32_hex": "3f800000",
+          "float32": 1.0
+        },
+        "delay_mix": {
+          "parameter_id": 44,
+          "u32_hex": "3e598671",
+          "float32": 0.21242691576480865
+        }
+      }
+    },
+    {
+      "preset": 289,
+      "fields": {
+        "room_on": {
+          "parameter_id": 37,
+          "u32_hex": "3f800000",
+          "float32": 1.0
+        },
+        "room_mix": {
+          "parameter_id": 40,
+          "u32_hex": "3eb0a3d7",
+          "float32": 0.3449999988079071
+        },
+        "delay_on": {
+          "parameter_id": 41,
+          "u32_hex": "3f800000",
+          "float32": 1.0
+        },
+        "delay_mix": {
+          "parameter_id": 44,
+          "u32_hex": "3e91eb85",
+          "float32": 0.2849999964237213
+        }
+      }
+    }
+  ]
+}

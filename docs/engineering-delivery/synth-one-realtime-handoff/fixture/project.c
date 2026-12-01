@@ -12,7 +12,9 @@
 
 int main(int argc, char **argv)
 {
-    assert(argc == 8 || argc == 9);
+    assert(argc == 8 || argc == 9 || argc == 10);
+    const int enable_wet = argc == 10 ? atoi(argv[9]) : 0;
+    assert(enable_wet == 0 || enable_wet == 1);
     const unsigned kind[2] = {(unsigned)atoi(argv[1]), (unsigned)atoi(argv[2])};
     const int kit = atoi(argv[3]); /* -1 bass/BREAK, 0/1 isolated kit, 2 all parts. */
     assert(kit >= -1 && kit <= 2);
@@ -36,6 +38,8 @@ int main(int argc, char **argv)
     assert(original_runtime_init(&wet_reference, wet_cell, 120, NULL, &arena_owner) == ORIGINAL_RUNTIME_OK);
     unsigned program = wet_reference.dsp.synthone.program;
     const float *parameters = wet_reference.dsp.synthone.e.t;
+    uint32_t factory_parameters[150];
+    memcpy(factory_parameters, parameters, sizeof factory_parameters);
     engine_arp_cfg authored_arp;
     engine_arp_cfg_default(&authored_arp);
     for (unsigned parameter = 60; parameter <= 114; ++parameter)
@@ -45,8 +49,6 @@ int main(int argc, char **argv)
         preset, program, s1_part_program_name(program), authored_arp.on,
         parameters[S1C_P_DLON], parameters[S1C_P_DLMIX], parameters[S1C_P_RVON], parameters[S1C_P_RVMIX]);
     assert(authored_arp.on == !six_held);
-    assert(parameters[S1C_P_DLON] > 0 && parameters[S1C_P_DLMIX] > 0);
-    assert(parameters[S1C_P_RVON] > 0 && parameters[S1C_P_RVMIX] > 0);
     pattern_t *pat = &proj.pat[0];
     for (int voice = 0; voice < 2; ++voice) {
         int32_t buffer[512];
@@ -63,6 +65,23 @@ int main(int argc, char **argv)
             engine_render(buffer, 256);
             engine_arp_settings arp;
             assert(engine_arp_settings_read(voice, &arp) && arp.on == !six_held);
+            if (enable_wet) {
+                /* Author a wet stress variant through the real editor and
+                 * saved sound rows. Do not change the installed factory pack. */
+                const unsigned ids[] = {S1C_P_RVON, S1C_P_DLON};
+                for (unsigned i = 0; i < 2; ++i) {
+                    s1_patch_value value;
+                    assert(engine_s1_patch_read(voice, ids[i], &value));
+                    assert(s1_extra_steps(ids[i]) == 1);
+                    assert(engine_s1_patch_set(voice, value.revision, ids[i], 1) == S1_EDIT_QUEUED);
+                    engine_render(buffer, 256);
+                    assert(!engine_s1_patch_pending());
+                    assert(engine_s1_patch_read(voice, ids[i], &value) && value.physical == 1.0f);
+                }
+                const uint8_t *extra = s1_sound_extra(&proj.sound, (unsigned)voice);
+                assert(s1_extra_valid(extra));
+                s1_part_apply_extra(&wet_reference.dsp.synthone, extra);
+            }
         }
 
         bpart_t *part = &pat->bass[voice];
@@ -75,6 +94,19 @@ int main(int argc, char **argv)
         }
         memset(pat->drum[voice].hit, 0, sizeof pat->drum[voice].hit);
     }
+    assert(parameters[S1C_P_DLON] > 0 && parameters[S1C_P_DLMIX] > 0);
+    assert(parameters[S1C_P_RVON] > 0 && parameters[S1C_P_RVMIX] > 0);
+    /* The expected target array comes from the real factory and saved-edit
+     * loaders. Only the two explicit effect switches may differ from factory. */
+    printf("AUTHORED_PARAMS_U32");
+    for (unsigned i = 0; i < 150u; ++i) {
+        uint32_t word;
+        memcpy(&word, &parameters[i], sizeof word);
+        assert(word == factory_parameters[i] ||
+               (enable_wet && (i == S1C_P_RVON || i == S1C_P_DLON) && word == UINT32_C(0x3f800000)));
+        printf(" %08x", (unsigned)word);
+    }
+    putchar('\n');
     for (int k = 0; k < 2; ++k) {
         if (k != kit && kit != 2) continue;
         dpart_t *drum = &pat->drum[k];
@@ -87,10 +119,11 @@ int main(int argc, char **argv)
     pat->brk.steps = notes ? 0xffff : 0;
     pat->brk.slot_a = pat->brk.slot_b = 0;
     pat->brk.set[BRK_COMPLEX] = 0;
-    if (argc == 9) {
+    if (argc >= 9) {
         const int delay_send = atoi(argv[8]);
-        assert(delay_send > 0 && delay_send <= 127);
-        proj.sound.v[T_MIX][PART_909][MX_DLY] = (uint8_t)delay_send;
+        assert(delay_send >= 0 && delay_send <= 127);
+        if (delay_send)
+            proj.sound.v[T_MIX][PART_909][MX_DLY] = (uint8_t)delay_send;
     }
     assert(project_save() == 0);
 

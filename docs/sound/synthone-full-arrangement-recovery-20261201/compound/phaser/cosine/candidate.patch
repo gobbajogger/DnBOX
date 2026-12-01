@@ -1,0 +1,28 @@
+diff --git a/firmware/src/dsp/s1c/s1u.c b/firmware/src/dsp/s1c/s1u.c
+--- a/firmware/src/dsp/s1c/s1u.c
++++ b/firmware/src/dsp/s1c/s1u.c
+@@ -292,2 +292,19 @@
+ 
++/* The positive-normal stage angles in [1/64, 1] need no range reduction.
++ * In the original fm_cosf, floor(0.5 + angle/(2*pi)) is +0, all three
++ * subtractions preserve angle, and angle + pi/2 remains below pi.
++ * Keep every other bit pattern on the original path, including NaN/Inf. */
++#ifdef S1C_FASTMATH
++FM1_RENDER_CODE(phaser_stage_cos) static float phaser_stage_cos(float angle)
++{
++    fm_bits_t bits;
++    bits.f = angle;
++    if (bits.u - 0x3c800000u <= 0x03000000u)
++        return fm_sin_pi(angle + 0.5f * FM_PI);
++    return cosf(angle);
++}
++#else
++#define phaser_stage_cos cosf
++#endif
++
+ /* ---- phaser ---- */
+@@ -298,3 +315,3 @@
+     int k;
+-    for (k = 0; k < 4; k++) { t[k] = r[k][1] * cosf(m * w / sr); m *= 1.5f; }
++    for (k = 0; k < 4; k++) { t[k] = r[k][1] * phaser_stage_cos(m * w / sr); m *= 1.5f; }
+     float r40 = -((f5 * t[0] + f4 * r[0][2]) - (in + fbk * *fb));

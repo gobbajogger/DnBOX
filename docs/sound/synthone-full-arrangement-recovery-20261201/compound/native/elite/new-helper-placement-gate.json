@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "scope": "Explicit new helper and its mathematical callees remain in permanent SRAM closure; complete two-decoder relative-transfer audit passed separately",
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/compound-native-source/build/recovery-compound-elite/smk37-elite/x0x.elf",
+    "bytes": 671540,
+    "sha256": "baab360f9c1701278f1be85723c2a8f74f2621a9643e2304e7e20bb59a69f3d1"
+  },
+  "permanent_linked_range": [
+    "0x2000180",
+    "0x200c65c"
+  ],
+  "symbols": {
+    "phaser_stage_cos": {
+      "linked": "0x200a00a",
+      "bytes": 26,
+      "permanent_runtime": "0x1c11e8a"
+    },
+    "phaser_ch": {
+      "linked": "0x200bf36",
+      "bytes": 332,
+      "permanent_runtime": "0x1c13db6"
+    },
+    "s1u_phaser_run": {
+      "linked": "0x200c1e4",
+      "bytes": 236,
+      "permanent_runtime": "0x1c14064"
+    },
+    "fm_sin_pi": {
+      "linked": "0x2005a90",
+      "bytes": 74,
+      "permanent_runtime": "0x1c0d910"
+    },
+    "fm_cosf": {
+      "linked": "0x2006cfe",
+      "bytes": 42,
+      "permanent_runtime": "0x1c0eb7e"
+    },
+    "fm_expf": {
+      "linked": "0x2002670",
+      "bytes": 80,
+      "permanent_runtime": "0x1c0a4f0"
+    }
+  }
+}

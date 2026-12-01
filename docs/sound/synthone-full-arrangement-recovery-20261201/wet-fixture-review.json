@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "review_kind": "source_only",
+  "verdict": "GO_FOR_HOST_VALIDATION",
+  "reviewed_utc": "2026-12-01T07:43:43.200197+00:00",
+  "repository_head": "d0e3f5ddb37443301907c219264247dc5f151db3",
+  "proposed_inputs": [
+    {
+      "path": "fixture-next/project.c",
+      "bytes": 6737,
+      "sha256": "cc262e4098c98a701c938c4dbfbbad00bf7960526b3f77ac17ed159c4ebd1c3d"
+    },
+    {
+      "path": "fixture-next/stage.py",
+      "bytes": 8911,
+      "sha256": "cf11dc1c82c03d18c07d709d9b605bb1d24ff9e63339e9a707fcd5ec5b598182"
+    }
+  ],
+  "current_dependencies": [
+    {
+      "path": "firmware/firmware/src/app/engine.h",
+      "bytes": 24413,
+      "sha256": "008c1993b8de419aec2e1350029e94e79b355cba007f377351601dcd6f554fed"
+    },
+    {
+      "path": "firmware/firmware/src/app/engine.c",
+      "bytes": 187851,
+      "sha256": "abb649b27e2dce57ba937247afbce11362876115cf32ebfdef424692be83b6df"
+    },
+    {
+      "path": "firmware/firmware/src/app/original_presets.inc",
+      "bytes": 29726,
+      "sha256": "934884025ca3a73b565997b0f73af143a3960a13a10ca34f54b4854222dd9a2f"
+    },
+    {
+      "path": "firmware/firmware/src/app/s1c_part.c",
+      "bytes": 16855,
+      "sha256": "a7d2112e64bfd2b3ec00e57b0492c270a6197205ebf9ac0c488507a4a82e7363"
+    },
+    {
+      "path": "firmware/firmware/src/app/s1c_part.h",
+      "bytes": 4290,
+      "sha256": "4c14321b1267e352ce39cd926805c849c57e6f3a9427b705f25f6dd664f11a09"
+    },
+    {
+      "path": "firmware/firmware/src/app/s1_patch.h",
+      "bytes": 2821,
+      "sha256": "0fd8e011958aaad7f1c275c8b9425250dc9b40eb390ac6ae7740695335ba2a33"
+    },
+    {
+      "path": "firmware/firmware/src/app/project.c",
+      "bytes": 39317,
+      "sha256": "e6f8336dd38a4411a2db555bc6ca2f25e8c819c6e810b2dfcfc6085a527004c6"
+    },
+    {
+      "path": "firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/project.c",
+      "bytes": 5311,
+      "sha256": "07929b5bc193b1a7756f46e72ab36aa28b425753b802ecccab0f9198e4597857"
+    },
+    {
+      "path": "firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py",
+      "bytes": 8373,
+      "sha256": "2164df11f92af7ab38423a5f4b32ea3fe730e1ce8b1954911eafe2eb57dd8325"
+    },
+    {
+      "path": "firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/replay.py",
+      "bytes": 10650,
+      "sha256": "177434551c4d9140ccd89448930e020b65daa7b204c75c7ebe1e7d19c6a9b02e"
+    },
+    {
+      "path": "firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/replay-live-arp.py",
+      "bytes": 11565,
+      "sha256": "714ba0b0cd668cef1778936a7702c8219dbbcc2f5d701d349fd95c398206d0e4"
+    }
+  ],
+  "pinned_660_inputs": {
+    "path": "recovery-runtime/baseline-benchmark/stage-elite-p660-owner-b-cold/inputs.json",
+    "bytes": 3139,
+    "sha256": "53da79564c09f4cb392fd9d896cf4587e22dd9d2837fe913fc4de16980692562"
+  },
+  "source_findings": [
+    "Existing engine_s1_patch_read/set/pending APIs and s1 extra-row helpers are available with the existing fixture build configuration.",
+    "Each flag edit uses a fresh current revision, verifies queued acceptance, renders one existing engine boundary, checks queue drained, and verifies physical value1.",
+    "Flags37 and41 are one-step 0..1 extra-row controls. The saved edit representation encodes1 as byte2 and marks the selected sound edited.",
+    "Reference changes are applied from the exact owner saved extension rows through s1_part_apply_extra, the restoration path used for saved sounds.",
+    "The all150 binary32 assertion allows only the two explicitly authored flag IDs to differ, each to exact1. Existing positive wet-switch and wet-mix assertions remain.",
+    "The no-option render-call sequence and project authoring sequence are unchanged; only witness capture/assertion position is moved. Byte identity is pending runtime validation.",
+    "The manifest records requested overrides [37,41], not a measured changed-ID set; preset893 is expected to change only41."
+  ],
+  "blocking_findings": [],
+  "required_followup_checks": [
+    "Raw preset893 without --wet-effects must still fail the positive wet-effect gate; test both owners.",
+    "With --wet-effects, preset893 on each owner must yield 150 reference words differing from factory only at id41 (Delay_on), exactly 0x3f800000. id37 (Room_on) already remains 1.",
+    "Reload each serialized wet project through the real host loader and compare actual live150 target words to the witness. Check correct owner tag/mask and extension rows (ids37/41 contain encoded2, other rows remain unchanged).",
+    "Without the option, preset660 ownerB with the original staging inputs and mixer delay85 must retain project.objects SHA256 9926549dd616d382487f859e36d470cb95e6aa86e918334a08a35d41a8e4edb1.",
+    "Exercise option argument forms with and without --mixer-delay; zero positional sentinel must preserve existing mixer send. --wet-effects --fdata-only must reject.",
+    "Keep prior native660 stage immutable. Any new wet scene is explicitly authored and needs fresh strict replay; it is not the raw factory workload."
+  ],
+  "executed_tests": [],
+  "limits": [
+    "No compiler, builder execution, guest, native replay or physical-device test was run for this review.",
+    "GO applies to proceeding with host validation only; no performance, serialization execution, bit-exact runtime or dropout claim."
+  ]
+}

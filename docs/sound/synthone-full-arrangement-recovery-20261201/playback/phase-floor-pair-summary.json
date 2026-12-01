@@ -1,0 +1,131 @@
+{
+  "scope": "Fresh phase-floor matched pair; separate from compound, failed batch variants and historical ledger",
+  "native_source": "271f496044bbb7162da0dc0b20111c51a4375a7c",
+  "immediate_comparator": "d7f43295f169ba90afe414337c7fbc151f6b8039",
+  "pristine_source": "a75116c5f96cbd975feb18aff89a18f3b29e4041",
+  "build_and_code_summary": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/fit-code-stack-summary.json",
+    "bytes": 14606,
+    "sha256": "e8680809bcf06632cd7d1ba7ef1a54543928b2a080f732bf80dbb9cc740bd22a"
+  },
+  "separate_native_parity_receipt": {
+    "path": "/workspace/scratch/108720a099e0/phase-floor-recovery/native-probe/run03/receipt.json",
+    "bytes": 100651,
+    "sha256": "819d67920b151dfd30348c979f5659a4f3fc3c1157120261e3f1b41bc4f61bbc"
+  },
+  "input_comparison": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phase-floor-input-comparison.json",
+    "bytes": 1505,
+    "sha256": "e822cf20aef9bcdd3668cf24f4f58cd0629fbe25bc8a4d2441a7186ee42d240d"
+  },
+  "target_peak_us": 10809,
+  "strict_clock_mhz": 360,
+  "cycle_ticks": 8,
+  "flags_sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc",
+  "profiling": false,
+  "rows": [
+    {
+      "preset": 660,
+      "owner": "b",
+      "duration_ms": 8000,
+      "offset_ms": 0,
+      "peak_callback_us": 12062,
+      "raw_late": 46,
+      "audio_xruns": 46,
+      "dma_failed_edge_count": 91,
+      "dma_scored_halves": 627,
+      "dma_incomplete_refills": 91,
+      "dma_modified_active_banks": 45,
+      "nonzero_same_bank_repeats": 46,
+      "guard_activations": 1,
+      "full_drum_tails": false,
+      "load_verified": true,
+      "authored_parameters_verified": true,
+      "mixer_delay_verified": true,
+      "timing_pass": false,
+      "pass": false,
+      "delta_vs_compound_us": -69,
+      "delta_vs_pristine_us": -1406,
+      "observed_stack_usage_bytes": {
+        "core0_irq": 2540,
+        "core1_user": 2128
+      },
+      "observed_stack_usage_delta_vs_compound_bytes": {
+        "core0_irq": 24,
+        "core1_user": 0
+      },
+      "capture_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phase-floor-elite-p660-owner-b-8s/capture-receipt.json",
+        "bytes": 5599,
+        "sha256": "8872f4a015fe856fd542910848c9a70a96f454e82ed78338785d936410e27cc3"
+      },
+      "comparisons": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phase-floor-elite-p660-owner-b-8s/comparisons.json",
+        "bytes": 5997,
+        "sha256": "2064df42959a8564cb94ea799e73917717f03ab4e54748a1d628dc6a9ebc9524"
+      },
+      "runtime_placement": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phase-floor-elite-p660-owner-b-8s/runtime-placement.json",
+        "bytes": 3995,
+        "sha256": "5fc20355d2eea6ce34c68fa3bbced2b774012214d8ba3a85228eedd8bc583e3a"
+      },
+      "stack_markers": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phase-floor-elite-p660-owner-b-8s/stack-markers.json",
+        "bytes": 2289,
+        "sha256": "fc8ceed0bb8cf279150e416a595507656196cbbf4553d02284cc07d19f715dc9"
+      }
+    },
+    {
+      "preset": 893,
+      "owner": "a",
+      "duration_ms": 8000,
+      "offset_ms": 0,
+      "peak_callback_us": 12267,
+      "raw_late": 82,
+      "audio_xruns": 82,
+      "dma_failed_edge_count": 164,
+      "dma_scored_halves": 627,
+      "dma_incomplete_refills": 164,
+      "dma_modified_active_banks": 82,
+      "nonzero_same_bank_repeats": 81,
+      "guard_activations": 1,
+      "full_drum_tails": false,
+      "load_verified": true,
+      "authored_parameters_verified": true,
+      "mixer_delay_verified": true,
+      "timing_pass": false,
+      "pass": false,
+      "delta_vs_compound_us": -57,
+      "delta_vs_pristine_us": -1373,
+      "observed_stack_usage_bytes": {
+        "core0_irq": 2504,
+        "core1_user": 2128
+      },
+      "observed_stack_usage_delta_vs_compound_bytes": {
+        "core0_irq": 0,
+        "core1_user": 0
+      },
+      "capture_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phase-floor-elite-p893-owner-a-8s/capture-receipt.json",
+        "bytes": 5606,
+        "sha256": "d30ee5d76e93c4e5d523e0332e140b36d7faacef1088b70698ce6a761af34797"
+      },
+      "comparisons": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phase-floor-elite-p893-owner-a-8s/comparisons.json",
+        "bytes": 6012,
+        "sha256": "074c57ce36f894f368ccdc9373a296d72f1602ffe8cf3124791e518d529505c4"
+      },
+      "runtime_placement": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phase-floor-elite-p893-owner-a-8s/runtime-placement.json",
+        "bytes": 3995,
+        "sha256": "d71a51c8586507f85b7480bc1d99657f6c8d59bf8339911d1c1c71b339d65175"
+      },
+      "stack_markers": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phase-floor-elite-p893-owner-a-8s/stack-markers.json",
+        "bytes": 2289,
+        "sha256": "e875019dd18cf2a7a5b800fd657063c972c3820c0bfcd48d9c9203b93d2cde53"
+      }
+    }
+  ],
+  "conclusion": "The recorded untouched strict reports determine acceptance. No wider grid, longer shot or Pro workload qualification."
+}

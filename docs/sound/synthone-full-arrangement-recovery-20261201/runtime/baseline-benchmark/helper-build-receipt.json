@@ -1,0 +1,22 @@
+{
+  "status": "FAIL",
+  "source_context": "2f7df43d8dfbb528d3ff369cf9840a59d58eff37",
+  "firmware_subtree": "40284b4343317e8aa67b26048c73b10f762b1ff3",
+  "flags_sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc",
+  "commands": [
+    {
+      "name": "project-builder",
+      "command": [
+        "sh",
+        "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/build-project-builder.sh",
+        "/workspace/scratch/108720a099e0/firmware",
+        "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/layouts/target-layout.bin"
+      ],
+      "returncode": 1,
+      "seconds": 8.984,
+      "log": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/project-builder.log",
+      "log_sha256": "03c0a0f951ab42e504688b6d1ad9fb41f5a19b87531b49e2d5a2a81680013364"
+    }
+  ],
+  "artifacts": {}
+}

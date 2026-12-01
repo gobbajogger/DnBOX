@@ -1,0 +1,68 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1218,8 +1218,13 @@
+     return plan;
+ }
+ 
++#define S1C_SHARED_SERIAL_SHAPE (DNBOX_S1_SPLIT_START == 1 && DNBOX_S1_SKIP_FIXED && S1C_FAST && S1C_CSM && S1C_NO_SEQ && DNBOX_DIAG_S1_INLINE_DISPATCH)
+ static __attribute__((noinline)) S1_SETUP_CODE(render_serial_plan)
+-float render_serial_plan(s1c *s, unsigned first, uint32_t plan, float y)
++float render_serial_plan(s1c *s, unsigned first, uint32_t plan, float y
++#if S1C_SHARED_SERIAL_SHAPE
++                         , s1c_frame_controls *shape
++#endif
++                         )
+ {
+     s1c_voice *v = s->v + first;
+ #if DNBOX_DIAG_S1_INLINE_DISPATCH && S1C_NO_SEQ
+@@ -1227,7 +1232,11 @@
+         unsigned end = plan - S1C_PLAN_GENERIC;
+         float term[S1C_VOICES];
+         if (end > first) {
++#if S1C_SHARED_SERIAL_SHAPE
++            voice_run_generic_batch(s, v, end - first, term, shape);
++#else
+             voice_run_generic_batch(s, v, end - first, term, 0);
++#endif
+             for (unsigned j = 0; j < end - first; ++j) y += term[j];
+         }
+         return y;
+@@ -3156,6 +3165,14 @@
+     s1u_lfo lower_lfo[S1C_COMMIT_N][2];
+ #endif
+     if (work && (n < 16 || !FM1_XIP_ENTRY(voice_controls_stable)(s, c1, c2, 3u))) work = 0;
++#if S1C_SHARED_SERIAL_SHAPE
++    s1c_frame_controls controls;
++    s1c_frame_controls *shape = 0;
++    if (n && serial_plan > S1C_PLAN_GENERIC && (moving_n == 0 || work)) {
++        S1_SETUP_ENTRY(voice_batch_shape)(s, &controls);
++        shape = &controls;
++    }
++#endif
+ #if S1C_SPLIT_NOISE
+     const int split_noise = work && P(NOISEV) != 0.0f;
+     s1c_noise_jump upper_jump;
+@@ -3304,9 +3321,11 @@
+             lower_at=f; lower_end=f+count;
+             copy_lfo_pair(lower_lfo[0], s->lfo);
+ #if DNBOX_DIAG_S1_INLINE_DISPATCH && S1C_NO_SEQ && (DNBOX_DIAG_S1_PLANNED_SERIAL || DNBOX_DIAG_S1_DYNAMIC_SERIAL)
++#if !S1C_SHARED_SERIAL_SHAPE
+             s1c_frame_controls controls;
+             if (DNBOX_S1_SPLIT_START == 1 && serial_plan >= S1C_PLAN_GENERIC + DNBOX_S1_SPLIT_START)
+                 S1_SETUP_ENTRY(voice_batch_shape)(s, &controls);
++#endif
+ #endif
+             for(unsigned k=0;k<count;++k) {
+                 if(k) {
+@@ -3415,7 +3434,11 @@
+ #if DNBOX_DIAG_S1_PLANNED_SERIAL || DNBOX_DIAG_S1_DYNAMIC_SERIAL
+         if (serial_plan) {
+             unsigned first = f < lower_end ? DNBOX_S1_SPLIT_START : 0;
++#if S1C_SHARED_SERIAL_SHAPE
++            y = S1_SETUP_ENTRY(render_serial_plan)(s, first, serial_plan, y, shape);
++#else
+             y = S1_SETUP_ENTRY(render_serial_plan)(s, first, serial_plan, y);
++#endif
+         } else
+ #endif
+         if (P(MONO) > 0.0f) { if (s->v[0].root != -1 && s->v[0].stage) y = voice_run(s, &s->v[0]); }

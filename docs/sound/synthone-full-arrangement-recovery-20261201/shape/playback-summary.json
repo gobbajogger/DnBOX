@@ -1,0 +1,118 @@
+{
+  "scope": "Fresh shape-candidate matched pair; separate from pristine baseline, placement pair, diagnostics and historical ledger",
+  "native_source": "c11779906889bb20de72f7da6df621f162415aa9",
+  "native_base": "f4dc922ec54f675852b015ada0fe6500136b743e",
+  "pristine_source": "a75116c5f96cbd975feb18aff89a18f3b29e4041",
+  "build_and_code_summary": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/fit-code-stack-summary.json",
+    "bytes": 30585,
+    "sha256": "3306db95d9120004ea74e6a178a8766df809a3c33ffdf462047e5479e67b21f2"
+  },
+  "input_comparison": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shape-input-comparison.json",
+    "bytes": 1291,
+    "sha256": "4dea468f201be8a363ea5a7e017c714d36e619c8f8e9768e7d301481a7cf9b6a"
+  },
+  "target_peak_us": 10809,
+  "strict_clock_mhz": 360,
+  "cycle_ticks": 8,
+  "flags_sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc",
+  "profiling": false,
+  "rows": [
+    {
+      "preset": 660,
+      "owner": "b",
+      "duration_ms": 8000,
+      "offset_ms": 0,
+      "peak_callback_us": 12514,
+      "delta_vs_placement_us": -687,
+      "delta_vs_pristine_us": -954,
+      "raw_late": 100,
+      "audio_xruns": 100,
+      "dma_failed_edges": 200,
+      "dma_scored_halves": 627,
+      "nonzero_same_bank_repeats": 100,
+      "guard_activations": 1,
+      "full_drum_tails": false,
+      "all150_verified": true,
+      "load_verified": true,
+      "pass": false,
+      "observed_stack_usage_bytes": {
+        "core0_irq": 2528,
+        "core1_user": 2128
+      },
+      "observed_stack_usage_delta_vs_placement_bytes": {
+        "core0_irq": 12,
+        "core1_user": 0
+      },
+      "capture_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shape-elite-p660-owner-b-8s/capture-receipt.json",
+        "bytes": 5263,
+        "sha256": "045339d2c543024417b7a976c60f88d81e90eab8948b4d53197062da74dec57d"
+      },
+      "comparisons": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shape-elite-p660-owner-b-8s/comparisons.json",
+        "bytes": 5864,
+        "sha256": "85fc9f43ca95e1216fb2042718295e3650b850a2a651d74f58e7db0e0f760698"
+      },
+      "runtime_placement": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shape-elite-p660-owner-b-8s/runtime-placement.json",
+        "bytes": 3958,
+        "sha256": "83405ed99fde89a5d8ef08a4ab6aa7dded1302843e324c32a2057977b130f055"
+      },
+      "stack_markers": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shape-elite-p660-owner-b-8s/stack-markers.json",
+        "bytes": 2271,
+        "sha256": "1c089446a440727311f762cd3ae8dfc43967658ddaf43b4bdbdf4a8f224f2c2a"
+      }
+    },
+    {
+      "preset": 893,
+      "owner": "a",
+      "duration_ms": 8000,
+      "offset_ms": 0,
+      "peak_callback_us": 12641,
+      "delta_vs_placement_us": -747,
+      "delta_vs_pristine_us": -999,
+      "raw_late": 121,
+      "audio_xruns": 121,
+      "dma_failed_edges": 241,
+      "dma_scored_halves": 627,
+      "nonzero_same_bank_repeats": 120,
+      "guard_activations": 1,
+      "full_drum_tails": false,
+      "all150_verified": true,
+      "load_verified": true,
+      "pass": false,
+      "observed_stack_usage_bytes": {
+        "core0_irq": 2540,
+        "core1_user": 2128
+      },
+      "observed_stack_usage_delta_vs_placement_bytes": {
+        "core0_irq": 48,
+        "core1_user": 0
+      },
+      "capture_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shape-elite-p893-owner-a-8s/capture-receipt.json",
+        "bytes": 5260,
+        "sha256": "ce085c5d1fc2440306607aae738e5f4cfd54c98fb5ce49737b8eadba648627f8"
+      },
+      "comparisons": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shape-elite-p893-owner-a-8s/comparisons.json",
+        "bytes": 5873,
+        "sha256": "27fd598c57f27376804f5c86632fd0e2c46719bae56705bd415f883538328922"
+      },
+      "runtime_placement": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shape-elite-p893-owner-a-8s/runtime-placement.json",
+        "bytes": 3956,
+        "sha256": "e84e906c1ae0e0edc37e192f284b8ae0728e7f36359a64e38767f8e5c0648b87"
+      },
+      "stack_markers": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shape-elite-p893-owner-a-8s/stack-markers.json",
+        "bytes": 2271,
+        "sha256": "8a6a41c5efe95f3eaff6132eed37dbf95a4d70e3b970e8cfbc7cfce227b2d5fd"
+      }
+    }
+  ],
+  "conclusion": "Both matched peaks and xrun counts improve, but both scenes still fail the strict deadline, DMA, zero-guard and full-tail gates. No extra preset, longer shot or Pro workload qualification."
+}

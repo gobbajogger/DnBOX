@@ -1,0 +1,261 @@
+typedef unsigned char __u_char;
+typedef unsigned short int __u_short;
+typedef unsigned int __u_int;
+typedef unsigned long int __u_long;
+typedef signed char __int8_t;
+typedef unsigned char __uint8_t;
+typedef signed short int __int16_t;
+typedef unsigned short int __uint16_t;
+typedef signed int __int32_t;
+typedef unsigned int __uint32_t;
+typedef signed long int __int64_t;
+typedef unsigned long int __uint64_t;
+typedef __int8_t __int_least8_t;
+typedef __uint8_t __uint_least8_t;
+typedef __int16_t __int_least16_t;
+typedef __uint16_t __uint_least16_t;
+typedef __int32_t __int_least32_t;
+typedef __uint32_t __uint_least32_t;
+typedef __int64_t __int_least64_t;
+typedef __uint64_t __uint_least64_t;
+typedef long int __quad_t;
+typedef unsigned long int __u_quad_t;
+typedef long int __intmax_t;
+typedef unsigned long int __uintmax_t;
+typedef unsigned long int __dev_t;
+typedef unsigned int __uid_t;
+typedef unsigned int __gid_t;
+typedef unsigned long int __ino_t;
+typedef unsigned long int __ino64_t;
+typedef unsigned int __mode_t;
+typedef unsigned long int __nlink_t;
+typedef long int __off_t;
+typedef long int __off64_t;
+typedef int __pid_t;
+typedef struct { int __val[2]; } __fsid_t;
+typedef long int __clock_t;
+typedef unsigned long int __rlim_t;
+typedef unsigned long int __rlim64_t;
+typedef unsigned int __id_t;
+typedef long int __time_t;
+typedef unsigned int __useconds_t;
+typedef long int __suseconds_t;
+typedef long int __suseconds64_t;
+typedef int __daddr_t;
+typedef int __key_t;
+typedef int __clockid_t;
+typedef void * __timer_t;
+typedef long int __blksize_t;
+typedef long int __blkcnt_t;
+typedef long int __blkcnt64_t;
+typedef unsigned long int __fsblkcnt_t;
+typedef unsigned long int __fsblkcnt64_t;
+typedef unsigned long int __fsfilcnt_t;
+typedef unsigned long int __fsfilcnt64_t;
+typedef long int __fsword_t;
+typedef long int __ssize_t;
+typedef long int __syscall_slong_t;
+typedef unsigned long int __syscall_ulong_t;
+typedef __off64_t __loff_t;
+typedef char *__caddr_t;
+typedef long int __intptr_t;
+typedef unsigned int __socklen_t;
+typedef int __sig_atomic_t;
+typedef __int8_t int8_t;
+typedef __int16_t int16_t;
+typedef __int32_t int32_t;
+typedef __int64_t int64_t;
+typedef __uint8_t uint8_t;
+typedef __uint16_t uint16_t;
+typedef __uint32_t uint32_t;
+typedef __uint64_t uint64_t;
+typedef __int_least8_t int_least8_t;
+typedef __int_least16_t int_least16_t;
+typedef __int_least32_t int_least32_t;
+typedef __int_least64_t int_least64_t;
+typedef __uint_least8_t uint_least8_t;
+typedef __uint_least16_t uint_least16_t;
+typedef __uint_least32_t uint_least32_t;
+typedef __uint_least64_t uint_least64_t;
+typedef signed char int_fast8_t;
+typedef long int int_fast16_t;
+typedef long int int_fast32_t;
+typedef long int int_fast64_t;
+typedef unsigned char uint_fast8_t;
+typedef unsigned long int uint_fast16_t;
+typedef unsigned long int uint_fast32_t;
+typedef unsigned long int uint_fast64_t;
+typedef long int intptr_t;
+typedef unsigned long int uintptr_t;
+typedef __intmax_t intmax_t;
+typedef __uintmax_t uintmax_t;
+       
+static inline __attribute__((always_inline)) float fm_stage_fence(float value)
+{
+    __asm__ volatile("" : "+r"(value) :: "memory");
+    return value;
+}
+static inline __attribute__((always_inline)) int32_t fm_sat16(int32_t value)
+{
+    return value < -32768 ? -32768 : value > 32767 ? 32767 : value;
+}
+static inline __attribute__((always_inline)) float fm_floor_whole(float value)
+{
+    return __builtin_floorf(value);
+}
+static inline __attribute__((always_inline)) void fm_stage_memory_fence(void)
+{
+}
+static inline __attribute__((always_inline)) float fm_mac_add(float acc, float x, float y)
+{
+    return acc + x * y;
+}
+static inline __attribute__((always_inline)) float fm_mac_sub(float acc, float x, float y)
+{
+    return acc - x * y;
+}
+typedef struct { float y, a, prev; uint8_t mode, pad[3]; } s1u_env;
+enum { S1U_E_CLEAR, S1U_E_ATK, S1U_E_DEC, S1U_E_REL };
+float s1u_env_step(s1u_env *e, float gate, float atk, float dec, float sus, float rel, float sr);
+extern float s1u_sin_table[257];
+void s1u_sin_init(void);
+static inline __attribute__((always_inline)) float s1u_sin_inline(uint32_t ph)
+{
+    uint32_t i = ph >> 24;
+    float f = (float)(ph & 0xFFFFFFu) * (1.0f / 16777216.0f);
+    float a = s1u_sin_table[i];
+    return fm_mac_add(a, f, s1u_sin_table[i + 1u] - a);
+}
+typedef struct { float ph, sm, o01, o10; } s1u_lfo;
+void s1u_lfo_tick(s1u_lfo *l, float step, int shape, float amount, float smooth_c2);
+float s1u_sin(uint32_t ph);
+float s1u_ladder_a(float x);
+float s1u_ladder(float *h , float in, float A, float fb);
+static inline __attribute__((always_inline)) float s1u_ladder_inline(float *h, float in, float A, float fb)
+{
+    float feedback = fb * 0.5f;
+    float previous = h[3], u = fm_mac_sub(in, feedback, previous + h[4]);
+    float a = fm_mac_add(u, A, h[0] - u);
+    float b = fm_mac_add(a, A, h[1] - a);
+    float c = fm_mac_add(b, A, h[2] - b);
+    float d = fm_mac_add(c, A, previous - c);
+    u = fm_mac_sub(in, feedback, d + previous);
+    float a2 = fm_mac_add(u, A, a - u);
+    float b2 = fm_mac_add(a2, A, b - a2);
+    float c2 = fm_mac_add(b2, A, c - b2);
+    float d2 = fm_mac_add(c2, A, d - c2);
+    h[0] = a2; h[1] = b2; h[2] = c2; h[3] = d2;
+    h[4] = d;
+    return 0.5f * ((0.0f + d) + d2);
+}
+float s1u_hp2(float *z , float x, float a1, float a4, float a5);
+typedef struct {
+    float s1, s2, s3, s4, thr;
+    float below;
+} s1u_cc;
+void s1u_comp_coef(s1u_cc *k, float ratio, float thr_db, float atk_s, float rel_s, float sr);
+float s1u_comp(float *st , float x, const s1u_cc *k, int upd);
+void s1u_comp_st(float st[2][4], float *l, float *r, const s1u_cc *k, int upd);
+void s1u_comp_st_refresh(float st[2][4], float *l, float *r, const s1u_cc *k);
+void s1u_comp_st_advance(float st[2][4], float *l, float *r, const s1u_cc *k);
+typedef struct { float ph, rec[2][4][3], out[2]; } s1u_phaser;
+void s1u_phaser_run(s1u_phaser *p, float *l, float *r, float mix, float rate, float width_hz, float feedback, float sr);
+typedef struct { float idx, n, v, inc; } s1u_crush;
+void s1u_crush_clock(s1u_crush *c, float clock_hz, float sr);
+float s1u_crush_run(s1u_crush *c, float y);
+void s1u_autopan(float *ph, float y, float rate, float amount, float sr, float *l, float *r);
+typedef struct { uint16_t *buf; const int16_t *len; int32_t w[3]; } s1u_widen;
+float s1u_widen_run(s1u_widen *w, float r, float amount);
+uint16_t s1u_h16_put(float x);
+float s1u_h16_get(uint16_t h);
+typedef struct {
+    int8_t *m, *e; int16_t *st; uint8_t bn[4];
+    const uint16_t *off;
+    int32_t ln[4], w[4];
+    float g[4], d[4], lp[4], ph[4], fb, fit[3];
+} s1u_rvb;
+void s1u_rvb_init(s1u_rvb *r, const uint16_t len48[4], const uint16_t off[5], float sr);
+void s1u_rvb_attach(s1u_rvb *r, void *mem);
+void s1u_rvb_run(s1u_rvb *r, float feedback, float il, float ir, float *ol, float *or_, float sr);
+typedef s1u_env s1c_env;
+typedef struct { float b0, b1, b2, a1, a2; } s1c_bq;
+typedef struct {
+    float freq, vamp, amp, fenv;
+    uint32_t ph[3];
+    uint32_t cph, mph;
+    float lp[5], bq[2];
+    s1c_env ea, ef;
+    float gate;
+    int8_t root, stage;
+    uint8_t sustained, pad;
+    int32_t kc;
+    float osc_dt[2], kff, kidx, kbal, kkey, kA, kfb, ka1, ka4, ka5;
+    uint32_t osc_step[2], sub_step, fm_step;
+    float folded_pole, amp_drive, filter_drive;
+    int fold_stage;
+} s1c_voice;
+typedef struct { int16_t *buf; int8_t *m, *ex; int32_t len, w; float prev; int32_t ap, ai, bn; int16_t stg[16]; } s1c_dline;
+typedef struct {
+    float c[46];
+    float t[150];
+    float sr, port_c2;
+    s1u_lfo lfo[2];
+    float monof, monos, glide_c2, glide_h;
+    s1c_voice v[6];
+    int8_t held[8][2]; uint8_t nheld, prev_held, mono_prev, play_idx;
+    int8_t last[8]; uint8_t nlast, damper, pad[2];
+    uint32_t rnd;
+    struct {
+        float blend[2], semitone[2];
+        float osc_gain[2], osc_offset, pulse_gain[2], sub_gain;
+        uint8_t active;
+        uint8_t kr16;
+        uint16_t late_fold_frames;
+    } prepared_voice;
+    s1u_crush crush; s1u_phaser ph; float pan_ph;
+    float dlp[2][5], hp_y[2][2], cmp[3][2][4];
+    float send_dly, send_rev, lfo_c2, hpk[3], dl_fc, hg[2];
+    s1u_rvb rv;
+    float ra[2], r0[2], r1[2]; int32_t rk;
+    int32_t wpos, wlen;
+    s1u_widen wid;
+    s1c_dline dl[4];
+    float da[2], d0[2], d1[2];
+    int32_t dk, ddec, dmono;
+    uint8_t *pool; int32_t pool_bytes, dfmt;
+    uint8_t *dly_spare;
+    uint8_t dly_dirty, dly_wait;
+    uint8_t dly_shared;
+} s1c;
+typedef struct {
+    float term[8u][(6-1)];
+    s1c_voice post[(6-1)];
+} s1c_commit_tile;
+typedef struct {
+    s1c copy;
+    s1c_commit_tile tile[2];
+    volatile unsigned released;
+    volatile unsigned ready;
+    unsigned len;
+} s1c_split;
+enum {
+    S1C_P_MVOL = 32, S1C_P_BCD = 33, S1C_P_BCSR = 34,
+    S1C_P_PANA = 35, S1C_P_PANF = 36,
+    S1C_P_RVON = 37, S1C_P_RVFB = 38, S1C_P_RVHP = 39, S1C_P_RVMIX = 40,
+    S1C_P_DLON = 41, S1C_P_DLFB = 42, S1C_P_DLT = 43, S1C_P_DLMIX = 44,
+    S1C_P_PHMIX = 116, S1C_P_PHRATE = 117, S1C_P_PHFB = 118, S1C_P_PHW = 119,
+    S1C_P_WIDEN = 121, S1C_P_PB = 140
+};
+void s1c_init(s1c *s, float sr, const float init[150]);
+void s1c_set(s1c *s, unsigned id, float v);
+void s1c_start(s1c *s, int note, int vel);
+void s1c_stop(s1c *s, int note);
+void s1c_stop_all(s1c *s);
+void s1c_damper(s1c *s, int down);
+void s1c_reset_seq(s1c *s);
+void s1c_render(s1c *s, float *l, float *r, unsigned n);
+void s1c_attach(s1c *s, void *rvb, uint16_t *wbuf, uint8_t *pool, int pool_bytes);
+int s1c_attach_delay_spare(s1c *s, uint16_t spare[((4252u - ((((((350) + 2 * 4 + 4) + 15) & ~15) + ((((414) + 2 * 4 + 4) + 15) & ~15) + ((((476) + 2 * 4 + 4) + 15) & ~15) + ((((548) + 2 * 4 + 4) + 15) & ~15)) + (((((350) + 2 * 4 + 4) + 15) & ~15) + ((((414) + 2 * 4 + 4) + 15) & ~15) + ((((476) + 2 * 4 + 4) + 15) & ~15) + ((((548) + 2 * 4 + 4) + 15) & ~15)) / 16 + 128)) / sizeof(uint16_t))]);
+int s1c_attach_delay_scratch(s1c *s, uint16_t scratch[((4252u - ((((((350) + 2 * 4 + 4) + 15) & ~15) + ((((414) + 2 * 4 + 4) + 15) & ~15) + ((((476) + 2 * 4 + 4) + 15) & ~15) + ((((548) + 2 * 4 + 4) + 15) & ~15)) + (((((350) + 2 * 4 + 4) + 15) & ~15) + ((((414) + 2 * 4 + 4) + 15) & ~15) + ((((476) + 2 * 4 + 4) + 15) & ~15) + ((((548) + 2 * 4 + 4) + 15) & ~15)) / 16 + 128)) / sizeof(uint16_t))]);
+PROBE_FLOOR 1
+PROBE_SPLIT 1

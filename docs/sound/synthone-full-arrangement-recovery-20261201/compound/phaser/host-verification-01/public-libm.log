@@ -1,0 +1,5 @@
+{"status":"PASS","mode":"public","variants":4,"calls":223282,"compared_bytes":99137208,"state_bytes":108,"arena_bytes":148,"idle_calls":1024,"null_calls":4096,"trajectory_calls":192000,"fnv64":"7429daf25f515f42","alias_calls":[99157,99139,3139,3139,3133,3115,3115,3115,3115,3115]}
+{"variant":0,"guard_hits":0,"guard_fallbacks":0}
+{"variant":1,"guard_hits":0,"guard_fallbacks":0}
+{"variant":2,"guard_hits":0,"guard_fallbacks":0}
+{"variant":3,"guard_hits":0,"guard_fallbacks":0}

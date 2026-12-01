@@ -1,0 +1,122 @@
+{
+  "status": "RUNTIME_BINDING_VERIFIED",
+  "scope": "Completed strict capture sidecar; no new guest or instruction observer",
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-elite/smk37-elite/x0x.elf",
+    "bytes": 671472,
+    "sha256": "299811e42337e2cb4cbd8812b619ec34da04eb2fea09d96b009923171f025b2d"
+  },
+  "app": {
+    "path": "/workspace/scratch/108720a099e0/native-baseline-source/build/recovery-baseline-elite/smk37-elite/x0x.bin",
+    "bytes": 552308,
+    "sha256": "fc9e5bc689595e79388510354d08e079f29491d4b3269b3dd2bb868e494767aa"
+  },
+  "ram": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p893-owner-a-wet-cold-8s/shift0/ram.bin",
+    "bytes": 1048576,
+    "sha256": "a47b04e9feaa2f07e812abf5eb60aa4bf6420cde491db9bc76acc9d28af51a36"
+  },
+  "report": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p893-owner-a-wet-cold-8s/report.json",
+    "bytes": 6948,
+    "sha256": "6f1c50aad11a6a44592d22e654b37f801270203d0f5edbbaf2bb70c8a705da17"
+  },
+  "selectors": {
+    "s1_hot_delta": 4290805376,
+    "s1_hot_delta_hex": "0xffc07e80",
+    "expected_hot_delta": 4290805376,
+    "fm1_delay_code_delta": 0
+  },
+  "permanent": {
+    "linked_load": "0x02000180",
+    "linked_end": "0x02009f38",
+    "ram_start": "0x01c08000",
+    "ram_end": "0x01c11db8",
+    "bytes": 40376,
+    "ram_code_matches_linked_app": true,
+    "sha256": "2092c85264fbd33ab18200b561ca086078c02017cb6bdc9be306ab7b32260d1f"
+  },
+  "delay_ring": {
+    "start": "0x01c11db8",
+    "end": "0x01c38878",
+    "bytes": 158400,
+    "former_lease_bytes": 95416,
+    "former_lease_end": "0x01c29270",
+    "gap_to_crt_bytes": 10824,
+    "nonzero_bytes_inside_former_lease": 74142,
+    "nonzero_bytes_after_former_lease": 49478,
+    "sha256": "e8724cb159ab41371b8c5f1c25e1918bf97ab26af076312c391128c3609b6fee"
+  },
+  "render_entries": [
+    {
+      "name": "s1c_render",
+      "bytes": 4610,
+      "linked_entry": "0x0200ae12",
+      "region": "lease",
+      "selected_entry_with_region_selector": "0x0200ae12"
+    },
+    {
+      "name": "split_upper",
+      "bytes": 570,
+      "linked_entry": "0x02066b76",
+      "region": "XIP",
+      "selected_entry_with_region_selector": "0x02066b76"
+    },
+    {
+      "name": "finish_room_span",
+      "bytes": 1842,
+      "linked_entry": "0x0201c66c",
+      "region": "lease",
+      "selected_entry_with_region_selector": "0x0201c66c"
+    },
+    {
+      "name": "s1u_phaser_run",
+      "bytes": 188,
+      "linked_entry": "0x0201fe32",
+      "region": "lease",
+      "selected_entry_with_region_selector": "0x0201fe32"
+    },
+    {
+      "name": "phaser_ch",
+      "bytes": 362,
+      "linked_entry": "0x0201f286",
+      "region": "lease",
+      "selected_entry_with_region_selector": "0x0201f286"
+    },
+    {
+      "name": "voice_run",
+      "bytes": 472,
+      "linked_entry": "0x0201ab10",
+      "region": "lease",
+      "selected_entry_with_region_selector": "0x0201ab10"
+    }
+  ],
+  "final_core1_mailbox": {
+    "job": 2016,
+    "arg": 0,
+    "fn": 33975158,
+    "check": 4141365910,
+    "poll": 34107484,
+    "park": 0,
+    "alive": 1,
+    "done": 2016,
+    "bad": 0,
+    "bad_job": 0,
+    "bad_done": 0,
+    "bad_fn": 0,
+    "parked": 0,
+    "poll_max": 1946,
+    "fn_hex": "0x02066b76",
+    "fn_exact_symbols": [
+      "split_upper"
+    ]
+  },
+  "qualification": {
+    "all150_verified": true,
+    "load_verified": true,
+    "guard_activations": 1,
+    "full_drum_tails": false,
+    "overall_pass": false
+  },
+  "limitation": "Captured selectors and resident bytes bind the audited source entry routing after lease reclamation. This is not a per-instruction PC trace or proof of every possible runtime path."
+}

@@ -1,0 +1,92 @@
+{
+  "scope": "Matched strict8s capture observation only; no general native semantic-equivalence claim",
+  "baseline_report": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p660-owner-b-cold-8s/report.json",
+    "bytes": 6636,
+    "sha256": "7fbd03141ba86d9b83ca98169413989ddecae8015bd9a5f4fa392666dbe57f5f"
+  },
+  "candidate_report": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/placement-fixed-elite-p660-owner-b-8s/report.json",
+    "bytes": 6706,
+    "sha256": "081495ecb008f97e81557901b677d8ef13506d6308e7a8a6c77f058a6f649b5c"
+  },
+  "metrics": {
+    "peak_callback_us": {
+      "baseline": 13468,
+      "candidate": 13201
+    },
+    "raw_late": {
+      "baseline": 154,
+      "candidate": 150
+    },
+    "audio_xruns": {
+      "baseline": 154,
+      "candidate": 150
+    },
+    "dma_failed_edge_count": {
+      "baseline": 307,
+      "candidate": 300
+    },
+    "dma_scored_halves": {
+      "baseline": 627,
+      "candidate": 627
+    },
+    "dma_incomplete_refills": {
+      "baseline": 307,
+      "candidate": 300
+    },
+    "dma_modified_active_banks": {
+      "baseline": 154,
+      "candidate": 150
+    },
+    "nonzero_same_bank_repeats": {
+      "baseline": 153,
+      "candidate": 149
+    },
+    "guard_activations": {
+      "baseline": 1,
+      "candidate": 1
+    },
+    "full_drum_tails": {
+      "baseline": false,
+      "candidate": false
+    },
+    "load_verified": {
+      "baseline": true,
+      "candidate": true
+    },
+    "authored_parameters_verified": {
+      "baseline": true,
+      "candidate": true
+    },
+    "mixer_delay_verified": {
+      "baseline": true,
+      "candidate": true
+    },
+    "pass": {
+      "baseline": false,
+      "candidate": false
+    }
+  },
+  "peak_delta_us": -267,
+  "peak_delta_percent": -1.9824769824769826,
+  "pcm": {
+    "baseline": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p660-owner-b-cold-8s/shift0/stereo.s16le",
+      "bytes": 1288192,
+      "sha256": "2d4b10063509ab613a54546bdefc32aa30fe8568f35d38cb6631b489527fa356"
+    },
+    "candidate": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/placement-fixed-elite-p660-owner-b-8s/shift0/stereo.s16le",
+      "bytes": 1288192,
+      "sha256": "17dab172116e836aff13b252658cfe86a4b49c80dc49529f410c480d0ee308a7"
+    },
+    "stereo_frames": 322048,
+    "byte_identical": false,
+    "changed_stereo_frames": 156211,
+    "changed_sample_words": 311426,
+    "first_changed_stereo_frame": 164929,
+    "maximum_absolute_sample_word_difference": 18553
+  },
+  "limitation": "A strict capture comparison does not isolate scheduler, guard/tail or arithmetic causes. Both scenes still failed performance and full-tail gates."
+}

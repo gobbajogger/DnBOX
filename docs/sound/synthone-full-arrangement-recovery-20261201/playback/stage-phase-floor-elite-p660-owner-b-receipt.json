@@ -1,0 +1,139 @@
+{
+  "scope": "Matched placement candidate measurement; not full qualification",
+  "native_source": {
+    "commit": "271f496044bbb7162da0dc0b20111c51a4375a7c",
+    "tree": "20f66d2f5596e5acad201101510439e31eccbeb1",
+    "status": "",
+    "changed_from_base": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "subtrees": {
+      "firmware": "41d34b98cef65fa0050739200177a1220175c7a9",
+      "tools": "8eed99104ca6771e33f31f7472f11c784fd6755e",
+      "assets": "cc17d62467eb69f8fee3caf177e0f61889a0c76b",
+      "ble": "0d4304546a60f22a06271b22b4881f6304ad439c",
+      "experiments/original_synth": "42e04c98b7e9df9ced04e98820c14f4d5f54fdab",
+      "experiments/wobble": "221a0831ff58a6c3151806a0f5f784a954d094d1"
+    }
+  },
+  "elite_build": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-elite/receipt.json",
+    "bytes": 15812,
+    "sha256": "c24bc0ecfbe4e0f7d110a26a4198e107de27ec22e482f1da30d44a2deb785f4a"
+  },
+  "pro_build": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-pro/receipt.json",
+    "bytes": 15659,
+    "sha256": "a326f0edb0fc90d140433846f64e10e358ee38d386bca6b7804ad7ad5c303b44"
+  },
+  "fixture_files": {
+    "project.c": {
+      "path": "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/project.c",
+      "bytes": 6737,
+      "sha256": "cc262e4098c98a701c938c4dbfbbad00bf7960526b3f77ac17ed159c4ebd1c3d"
+    },
+    "project-builder": {
+      "path": "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/project-builder",
+      "bytes": 1232696,
+      "sha256": "9d3f43a137c2f55deb4460df52dde0319db09aee0215f634e82285ee97308d11"
+    },
+    "stage.py": {
+      "path": "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py",
+      "bytes": 8911,
+      "sha256": "cf11dc1c82c03d18c07d709d9b605bb1d24ff9e63339e9a707fcd5ec5b598182"
+    },
+    "replay.py": {
+      "path": "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/replay.py",
+      "bytes": 10650,
+      "sha256": "177434551c4d9140ccd89448930e020b65daa7b204c75c7ebe1e7d19c6a9b02e"
+    },
+    "parameter_witness.py": {
+      "path": "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/parameter_witness.py",
+      "bytes": 1601,
+      "sha256": "2c907053dfa7de4a75c7303fe97185928055a580891fa5e3270f4986e9e9dd4d"
+    }
+  },
+  "fixture_context": "3abc8d97dc8bd3d9f543dbe8b2496fcd776308c1",
+  "layout": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/layouts/target-layout.bin",
+    "bytes": 68,
+    "sha256": "dc0e77484c0539922e517cf1e13e20e59a8f5705d4f2015fe5d8f87a8a2d38a4"
+  },
+  "layout_reuse_basis": "Identical flags and all persistent-structure headers; original_bass native symbol size checked",
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/phase-floor-native-source/build/recovery-phase-floor-elite/smk37-elite/x0x.elf",
+    "bytes": 671544,
+    "sha256": "fa5f8481e0b9b09acbcd4a93d49368d9b6ba5efa238d230cbaee820aa44f4150"
+  },
+  "emulator": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-build/release/fm1-live",
+    "bytes": 5185720,
+    "sha256": "cc5d6787ecded77cf8551643c056a3b09da550c97e648939d7c39981292c7ed9"
+  },
+  "driver": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/run_placement_trial.py",
+    "bytes": 11983,
+    "sha256": "ae3d25af856e2710470a138a7e15c753e03ce475849c188c30d8af7d941e7700"
+  },
+  "status": "FROZEN_READY",
+  "started_utc": "2026-12-01T09:26:54.250035+00:00",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py",
+    "/workspace/scratch/108720a099e0/firmware",
+    "elite",
+    "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-phase-floor-elite-p660-owner-b",
+    "--build",
+    "/workspace/scratch/108720a099e0/phase-floor-native-source/build/recovery-phase-floor-elite",
+    "--six-held",
+    "--s1-owner",
+    "b",
+    "--preset",
+    "660",
+    "--mixer-delay",
+    "85",
+    "--split-pack",
+    "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/s1-906.pack",
+    "--controller-template",
+    "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Elite.fwsc"
+  ],
+  "preset": 660,
+  "owner": "b",
+  "returncode": 0,
+  "log": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-phase-floor-elite-p660-owner-b.log",
+    "bytes": 1477,
+    "sha256": "6cb4d5845debeec703afc0f97e46f8ddbfa14dc83c99b9f5ac974ae8752cf30d"
+  },
+  "ended_utc": "2026-12-01T09:26:56.320823+00:00",
+  "baseline_stage": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-elite-p660-owner-b-cold",
+  "stage_files": {
+    "inputs.json": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-phase-floor-elite-p660-owner-b/inputs.json",
+      "bytes": 3206,
+      "sha256": "24f618888817a217c59e5de1e6ebc663dfb11ac8e2143120c1ca740e761727e3"
+    },
+    "seed.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-phase-floor-elite-p660-owner-b/seed.bin",
+      "bytes": 1048576,
+      "sha256": "7ffaba1300fb1621d27447ebcd9f50057357b0523f07f8961267398bbd2fa06b"
+    },
+    "project.objects": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-phase-floor-elite-p660-owner-b/project.objects",
+      "bytes": 4997,
+      "sha256": "9926549dd616d382487f859e36d470cb95e6aa86e918334a08a35d41a8e4edb1"
+    },
+    "bench.fwsc": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-phase-floor-elite-p660-owner-b/bench.fwsc",
+      "bytes": 857761,
+      "sha256": "3e0095a9bb4a8c431cb1c051cc4a27858866add8244ef4fe10e0f9f9be672d10"
+    }
+  },
+  "full150_equal": true,
+  "project_objects_equal": true,
+  "nonprotected_seed_equal": true,
+  "nonprotected_seed_sha256": "9ee558d4d2f42ecc400607f460bc9cfd8ad5248b9612c9d044873ec13e9d65ee",
+  "package_controller_only_recomposition": true,
+  "native_app_and_fresh1295_tail": true
+}

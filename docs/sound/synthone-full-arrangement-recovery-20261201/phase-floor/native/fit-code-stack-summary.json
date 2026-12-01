@@ -1,0 +1,386 @@
+{
+  "status": "BOTH_MODELS_FIT_CLOSURE_IDLE_AND_STATIC_PHASE_PATHS_PASS",
+  "scope": "Separate phase-floor candidate on d7f43295; native numerical parity and strict workload timing pending",
+  "source_commit": "271f496044bbb7162da0dc0b20111c51a4375a7c",
+  "base_commit": "d7f43295f169ba90afe414337c7fbc151f6b8039",
+  "source_setup": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/source-setup.json",
+    "bytes": 4571,
+    "sha256": "7e684d6cf46ca19a327a513a42a3d7c2a635ecfb0bbc41f18557b714e4cacd90"
+  },
+  "s1c_sha256": "36eeca125f42aab3405372ee1fd3607c0524bda64da9f2e92dd202a6a01068c1",
+  "unchanged_s1u_sha256": "8f04a00338f2fe78e2d50f64d9aed16d0e301abf8628a33a2af259738158da2f",
+  "batching_included": false,
+  "models": {
+    "elite": {
+      "receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-elite/receipt.json",
+        "bytes": 15812,
+        "sha256": "c24bc0ecfbe4e0f7d110a26a4198e107de27ec22e482f1da30d44a2deb785f4a"
+      },
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/phase-floor-native-source/build/recovery-phase-floor-elite/smk37-elite/x0x.elf",
+        "bytes": 671544,
+        "sha256": "fa5f8481e0b9b09acbcd4a93d49368d9b6ba5efa238d230cbaee820aa44f4150"
+      },
+      "app": {
+        "path": "/workspace/scratch/108720a099e0/phase-floor-native-source/build/recovery-phase-floor-elite/smk37-elite/x0x.bin",
+        "bytes": 552548,
+        "sha256": "995ae735df4a45ec7f37f96e3f38d62eb614f08e50d625b46d0845b7c065bfbb"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/phase-floor-native-source/build/recovery-phase-floor-elite/x0x-smk37-elite.fwsc",
+        "bytes": 857761,
+        "sha256": "7d50654a1c3e0b1d02b5d71bc4e0166d7ed1edf17842825a6d0a8fdf5a0c6601"
+      },
+      "app_bytes": 552548,
+      "xip_free_bytes": 124,
+      "ordinary_ram_free_bytes": 724,
+      "permanent_bytes": 50432,
+      "leased_bytes": 86180,
+      "pool_margin_bytes": 688,
+      "audited_transfers": 7087,
+      "full_and_idle_audits_pass": true,
+      "delay_ring_start": "0x1c14500",
+      "delay_ring_end": "0x1c3afc0",
+      "delay_ring_bytes": 158400,
+      "ring_to_crt_gap_bytes": 768,
+      "function_extraction": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-elite/function-extraction.json",
+        "bytes": 10612,
+        "sha256": "e3ed66708f3d922ec1a5160fc68200e16751e0be03ebc6a1dce2c8c7c6134fea"
+      },
+      "static_frames": {
+        "voice_run_generic": {
+          "saved_register_bytes": 52,
+          "local_bytes": 40,
+          "own_frame_bytes": 92,
+          "symbol_bytes": 2696
+        },
+        "shape_morph": {
+          "saved_register_bytes": 52,
+          "local_bytes": 16,
+          "own_frame_bytes": 68,
+          "symbol_bytes": 520
+        },
+        "osc_pair": {
+          "saved_register_bytes": 52,
+          "local_bytes": 28,
+          "own_frame_bytes": 80,
+          "symbol_bytes": 366
+        },
+        "s1c_render": {
+          "saved_register_bytes": 52,
+          "local_bytes": 816,
+          "own_frame_bytes": 868,
+          "symbol_bytes": 4626
+        },
+        "split_upper": {
+          "saved_register_bytes": 52,
+          "local_bytes": 44,
+          "own_frame_bytes": 96,
+          "symbol_bytes": 414
+        },
+        "voice_run": {
+          "saved_register_bytes": 32,
+          "local_bytes": 0,
+          "own_frame_bytes": 32,
+          "symbol_bytes": 472
+        },
+        "voice_run_prepared_steady_edge": {
+          "saved_register_bytes": 52,
+          "local_bytes": 8,
+          "own_frame_bytes": 60,
+          "symbol_bytes": 730
+        },
+        "voice_run_prepared_edge": {
+          "saved_register_bytes": 52,
+          "local_bytes": 28,
+          "own_frame_bytes": 80,
+          "symbol_bytes": 1174
+        },
+        "voice_run_prepared": {
+          "saved_register_bytes": 52,
+          "local_bytes": 8,
+          "own_frame_bytes": 60,
+          "symbol_bytes": 530
+        },
+        "fm_floorf": {
+          "saved_register_bytes": 0,
+          "local_bytes": 0,
+          "own_frame_bytes": 0,
+          "symbol_bytes": 28
+        }
+      },
+      "unchanged_code": {
+        "voice_run_prepared_steady_edge": {
+          "bytes": 730,
+          "sha256": "cafef4e9eccbddaf4f44342cb58705fad3692ba2d0d8611cd6192a1cbf229d6a",
+          "byte_identical_to_compound_elite": true
+        },
+        "voice_run_prepared_edge": {
+          "bytes": 1174,
+          "sha256": "4ddcd68f64f43d7b8141ddc9fe7d8e81ba8fc1f7027c6c322c8ea2a69779764d",
+          "byte_identical_to_compound_elite": true
+        },
+        "voice_run_prepared": {
+          "bytes": 530,
+          "sha256": "f9005f728d3b44fee34ede4c6314575f40bd794f55fc25bae07074e872df5d32",
+          "byte_identical_to_compound_elite": true
+        },
+        "shape_morph": {
+          "bytes": 520,
+          "sha256": "c165ee7557bf9a6f9bb155a1748c9d7b0ceafc507ad64065209e40009b394924",
+          "byte_identical_to_compound_elite": true
+        },
+        "osc_pair": {
+          "bytes": 366,
+          "sha256": "e6efd39b50764670944e36735cff20fc6b772cd89c909c81fb80bafa275d161e",
+          "byte_identical_to_compound_elite": true
+        },
+        "fm_floorf": {
+          "bytes": 28,
+          "sha256": "e3f9ad3b3964a54b5332405edeadac726f8e93f58df129237efd7766f131af2e",
+          "byte_identical_to_compound_elite": true
+        }
+      },
+      "phase_path_gate": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-elite/phase-path-gate.json",
+        "bytes": 1400,
+        "sha256": "74b91e6c612d2fac24d844ac4dd0de6dbae7d51a4706d287948629cfef087f00"
+      }
+    },
+    "pro": {
+      "receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-pro/receipt.json",
+        "bytes": 15659,
+        "sha256": "a326f0edb0fc90d140433846f64e10e358ee38d386bca6b7804ad7ad5c303b44"
+      },
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/phase-floor-native-source/build/recovery-phase-floor-pro/smk37/x0x.elf",
+        "bytes": 671536,
+        "sha256": "4003dfb346d42f58ab870a054506e91130677cd32cfbb48423c1218169ae8b0c"
+      },
+      "app": {
+        "path": "/workspace/scratch/108720a099e0/phase-floor-native-source/build/recovery-phase-floor-pro/smk37/x0x.bin",
+        "bytes": 552540,
+        "sha256": "977d19ea113efee4deaf46ec8fc2a3cb80292fe0675e1f6ad1910279aad53337"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/phase-floor-native-source/build/recovery-phase-floor-pro/x0x-smk37.fwsc",
+        "bytes": 857761,
+        "sha256": "bdb5942c5a50851639110c5cd5c1960bc226e6898e796a698cfedee79f7b68d7"
+      },
+      "app_bytes": 552540,
+      "xip_free_bytes": 132,
+      "ordinary_ram_free_bytes": 724,
+      "permanent_bytes": 50432,
+      "leased_bytes": 86180,
+      "pool_margin_bytes": 688,
+      "audited_transfers": 7087,
+      "full_and_idle_audits_pass": true,
+      "delay_ring_start": "0x1c14500",
+      "delay_ring_end": "0x1c3afc0",
+      "delay_ring_bytes": 158400,
+      "ring_to_crt_gap_bytes": 768,
+      "function_extraction": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-pro/function-extraction.json",
+        "bytes": 10504,
+        "sha256": "c44129de7aed8565fcd0de23e54db69a6b875c506cb6414464c557ecda60a08c"
+      },
+      "static_frames": {
+        "voice_run_generic": {
+          "saved_register_bytes": 52,
+          "local_bytes": 40,
+          "own_frame_bytes": 92,
+          "symbol_bytes": 2696
+        },
+        "shape_morph": {
+          "saved_register_bytes": 52,
+          "local_bytes": 16,
+          "own_frame_bytes": 68,
+          "symbol_bytes": 520
+        },
+        "osc_pair": {
+          "saved_register_bytes": 52,
+          "local_bytes": 28,
+          "own_frame_bytes": 80,
+          "symbol_bytes": 366
+        },
+        "s1c_render": {
+          "saved_register_bytes": 52,
+          "local_bytes": 816,
+          "own_frame_bytes": 868,
+          "symbol_bytes": 4626
+        },
+        "split_upper": {
+          "saved_register_bytes": 52,
+          "local_bytes": 44,
+          "own_frame_bytes": 96,
+          "symbol_bytes": 414
+        },
+        "voice_run": {
+          "saved_register_bytes": 32,
+          "local_bytes": 0,
+          "own_frame_bytes": 32,
+          "symbol_bytes": 472
+        },
+        "voice_run_prepared_steady_edge": {
+          "saved_register_bytes": 52,
+          "local_bytes": 8,
+          "own_frame_bytes": 60,
+          "symbol_bytes": 730
+        },
+        "voice_run_prepared_edge": {
+          "saved_register_bytes": 52,
+          "local_bytes": 28,
+          "own_frame_bytes": 80,
+          "symbol_bytes": 1174
+        },
+        "voice_run_prepared": {
+          "saved_register_bytes": 52,
+          "local_bytes": 8,
+          "own_frame_bytes": 60,
+          "symbol_bytes": 530
+        },
+        "fm_floorf": {
+          "saved_register_bytes": 0,
+          "local_bytes": 0,
+          "own_frame_bytes": 0,
+          "symbol_bytes": 28
+        }
+      },
+      "unchanged_code": {
+        "voice_run_prepared_steady_edge": {
+          "bytes": 730,
+          "sha256": "cafef4e9eccbddaf4f44342cb58705fad3692ba2d0d8611cd6192a1cbf229d6a",
+          "byte_identical_to_compound_elite": true
+        },
+        "voice_run_prepared_edge": {
+          "bytes": 1174,
+          "sha256": "4ddcd68f64f43d7b8141ddc9fe7d8e81ba8fc1f7027c6c322c8ea2a69779764d",
+          "byte_identical_to_compound_elite": true
+        },
+        "voice_run_prepared": {
+          "bytes": 530,
+          "sha256": "f9005f728d3b44fee34ede4c6314575f40bd794f55fc25bae07074e872df5d32",
+          "byte_identical_to_compound_elite": true
+        },
+        "shape_morph": {
+          "bytes": 520,
+          "sha256": "c165ee7557bf9a6f9bb155a1748c9d7b0ceafc507ad64065209e40009b394924",
+          "byte_identical_to_compound_elite": true
+        },
+        "osc_pair": {
+          "bytes": 366,
+          "sha256": "e6efd39b50764670944e36735cff20fc6b772cd89c909c81fb80bafa275d161e",
+          "byte_identical_to_compound_elite": true
+        },
+        "fm_floorf": {
+          "bytes": 28,
+          "sha256": "e3f9ad3b3964a54b5332405edeadac726f8e93f58df129237efd7766f131af2e",
+          "byte_identical_to_compound_elite": true
+        }
+      },
+      "phase_path_gate": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-pro/phase-path-gate.json",
+        "bytes": 1390,
+        "sha256": "c82ca9a1f1ebd88f2bc59712bae6ffd3b13e9dff8da442e8d838fb04e4d6ae51"
+      }
+    }
+  },
+  "selected_model_code": {
+    "voice_run_generic": {
+      "bytes": 2696,
+      "byte_identical": true,
+      "elite_sha256": "8d42de6de1c813461447b2e3e65cab266b33e5ddd6b67de453a3289826e9f770",
+      "pro_sha256": "8d42de6de1c813461447b2e3e65cab266b33e5ddd6b67de453a3289826e9f770"
+    },
+    "shape_morph": {
+      "bytes": 520,
+      "byte_identical": true,
+      "elite_sha256": "c165ee7557bf9a6f9bb155a1748c9d7b0ceafc507ad64065209e40009b394924",
+      "pro_sha256": "c165ee7557bf9a6f9bb155a1748c9d7b0ceafc507ad64065209e40009b394924"
+    },
+    "osc_pair": {
+      "bytes": 366,
+      "byte_identical": true,
+      "elite_sha256": "e6efd39b50764670944e36735cff20fc6b772cd89c909c81fb80bafa275d161e",
+      "pro_sha256": "e6efd39b50764670944e36735cff20fc6b772cd89c909c81fb80bafa275d161e"
+    },
+    "s1c_render": {
+      "bytes": 4626,
+      "byte_identical": false,
+      "elite_sha256": "40aaa8db828c552d3c1dc87f5f6533194f869fa308fcfeb6dd8fa10bc10a87ce",
+      "pro_sha256": "34a40e98990707a7910ce4c3d71ff0afa6e22a662bd116c08ef1acbcf46041fe"
+    },
+    "split_upper": {
+      "bytes": 414,
+      "byte_identical": true,
+      "elite_sha256": "e951c2cfda0b09c27a74ecddd65282528b1807904ea76c036003436db7470271",
+      "pro_sha256": "e951c2cfda0b09c27a74ecddd65282528b1807904ea76c036003436db7470271"
+    },
+    "voice_run": {
+      "bytes": 472,
+      "byte_identical": true,
+      "elite_sha256": "c567ba5b302714e7626e598be1c285843da6ba8cd0723946c68e4ace0c79fc17",
+      "pro_sha256": "c567ba5b302714e7626e598be1c285843da6ba8cd0723946c68e4ace0c79fc17"
+    },
+    "voice_run_prepared_steady_edge": {
+      "bytes": 730,
+      "byte_identical": true,
+      "elite_sha256": "cafef4e9eccbddaf4f44342cb58705fad3692ba2d0d8611cd6192a1cbf229d6a",
+      "pro_sha256": "cafef4e9eccbddaf4f44342cb58705fad3692ba2d0d8611cd6192a1cbf229d6a"
+    },
+    "voice_run_prepared_edge": {
+      "bytes": 1174,
+      "byte_identical": true,
+      "elite_sha256": "4ddcd68f64f43d7b8141ddc9fe7d8e81ba8fc1f7027c6c322c8ea2a69779764d",
+      "pro_sha256": "4ddcd68f64f43d7b8141ddc9fe7d8e81ba8fc1f7027c6c322c8ea2a69779764d"
+    },
+    "voice_run_prepared": {
+      "bytes": 530,
+      "byte_identical": true,
+      "elite_sha256": "f9005f728d3b44fee34ede4c6314575f40bd794f55fc25bae07074e872df5d32",
+      "pro_sha256": "f9005f728d3b44fee34ede4c6314575f40bd794f55fc25bae07074e872df5d32"
+    },
+    "fm_floorf": {
+      "bytes": 28,
+      "byte_identical": true,
+      "elite_sha256": "e3f9ad3b3964a54b5332405edeadac726f8e93f58df129237efd7766f131af2e",
+      "pro_sha256": "e3f9ad3b3964a54b5332405edeadac726f8e93f58df129237efd7766f131af2e"
+    }
+  },
+  "static_frame_delta_vs_compound_bytes": {
+    "shape_morph": 0,
+    "osc_pair": 0,
+    "voice_run_generic": 4,
+    "s1c_render": 0,
+    "split_upper": 0,
+    "voice_run": 0
+  },
+  "generic_body_count": 1,
+  "outlined_ph_inc_symbol_count": 0,
+  "generic_code_delta_bytes": 36,
+  "app_delta_bytes": 32,
+  "permanent_delta_bytes": 36,
+  "generic_path": {
+    "guard_pc": "0x02007890",
+    "guard": "((float_bits << 1) >> 25) <= 78, same unsigned threshold 0x9e000000",
+    "native_floor_pc": "0x02007896",
+    "subtract_pc": "0x0200789a",
+    "scale_pc": "0x020078a4",
+    "truncate_pc": "0x020078a8",
+    "shift_pc": "0x020078ac",
+    "fallback_call_pc": "0x02007b42",
+    "fallback_target": "0x02002430",
+    "fallback_rejoin": "0x0200789a"
+  },
+  "stack_limitation": "Own static frames do not bound the complete call tree or IRQ nesting. No runtime stack marker capture for this candidate yet.",
+  "firmware_guests_launched": false,
+  "host_proof": {
+    "path": "/workspace/scratch/108720a099e0/phase-floor-recovery/host-verification-02/receipt.json",
+    "bytes": 149466,
+    "sha256": "e1515c8b3ec3dd3c43583830f9acd2ac196decfdf3fa9aea95726632749e205e"
+  }
+}

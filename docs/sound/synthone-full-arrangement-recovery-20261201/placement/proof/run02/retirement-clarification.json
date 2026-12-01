@@ -1,0 +1,22 @@
+{
+  "run02_receipt_sha256": "cb799eb657d670414282798bd1b56609c1fe413b1f3ec38b2322a0e0f5273240",
+  "method": "Count 32-bit words in saved raw probe image at the frozen source lease range. Fixture copies the payload into RAM and checks every word, including zero suffix, immediately before retirement. Actual fm1_delay_lease_end zeros only the copied prefix. Suffix was never seeded with nonzero data; every suffix word read zero before and after retirement and after render. No write watch on suffix.",
+  "images": [
+    {
+      "model": "base",
+      "prefix_bytes": 95416,
+      "nonzero_prefix_words_before": 23854,
+      "zero_prefix_words_before": 0,
+      "prefix_sha256_before": "7a6265a8bdd26022606928eb2ad44c9cee512fd996ee40659487226e960a1685",
+      "zero_suffix_bytes_before_and_after": 62984
+    },
+    {
+      "model": "placement",
+      "prefix_bytes": 86180,
+      "nonzero_prefix_words_before": 21545,
+      "zero_prefix_words_before": 0,
+      "prefix_sha256_before": "beed8e1b788a73ca60a5823e5d18c9949f4dc1e3f1d04696571b5fbe3e1963ed",
+      "zero_suffix_bytes_before_and_after": 72220
+    }
+  ]
+}

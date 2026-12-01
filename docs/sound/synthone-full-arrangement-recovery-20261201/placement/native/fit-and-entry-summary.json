@@ -1,0 +1,293 @@
+{
+  "status": "NATIVE_FIT_AND_STATIC_AUDITS_PASS",
+  "source_commit": "f4dc922ec54f675852b015ada0fe6500136b743e",
+  "base_commit": "a75116c5f96cbd975feb18aff89a18f3b29e4041",
+  "source_status": "",
+  "firmware_guests_launched_by_this_task": 0,
+  "heavy_window_released": true,
+  "semantic_equivalence": "NOT_RUN",
+  "strict_timing": "NOT_RUN",
+  "physical_qualification": "NOT_RUN",
+  "entry_checks": [
+    {
+      "entry": "s1_part_render -> s1c_render",
+      "result": "CORRECT_STATIC_ENTRY",
+      "delta": "s1_hot_delta",
+      "sequence": "0x02066a5e loads delta address; 0x02066a64 loads delta; 0x02066a66 loads renderer; 0x02066a6c adds; 0x02066a72 calls r5"
+    },
+    {
+      "entry": "s1c_render -> silent_eligible",
+      "result": "CORRECT_STATIC_ENTRY",
+      "delta": "fm1_delay_code_delta",
+      "sequence": "0x0200a19a loads delta address in r8; 0x0200a1a0 reads value; 0x0200a1b0 loads helper; 0x0200a1b6 adds; 0x0200a1c4 calls r4"
+    },
+    {
+      "entry": "s1c_render -> silent_advance",
+      "result": "CORRECT_STATIC_ENTRY",
+      "delta": "fm1_delay_code_delta",
+      "sequence": "0x0200a1c8 rereads volatile delta through r8; 0x0200a1e0 loads helper; 0x0200a1e6 adds; 0x0200a1f2 calls r4"
+    },
+    {
+      "entry": "s1c_render -> plat_cpu2_run(split_upper)",
+      "result": "CORRECT_STATIC_ENTRY",
+      "delta": "s1_hot_delta",
+      "sequence": "0x0200a3b2 holds delta address in preserved r11; 0x0200a5a2 loads value; 0x0200a5a6 loads worker; 0x0200a5ac adds in first argument r0; 0x0200a5ae calls plat_cpu2_run"
+    }
+  ],
+  "prior_failure_preserved": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/placement-native/cf377-fit-and-entry-summary.json",
+    "bytes": 3607,
+    "sha256": "c6984eff3d6cd2956bcaecf5b6d946c0ea1296ce500e535206a23876cce94202"
+  },
+  "builds": {
+    "elite": {
+      "receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/placement-native/recovery-placement-fixed-elite/receipt.json",
+        "bytes": 16273,
+        "sha256": "180fb25aa58a0aa79af8036912f59e3444ecdc02447a946fdf2dc50f17ff36f5"
+      },
+      "build_log": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/placement-native/recovery-placement-fixed-elite/build.log",
+        "bytes": 1816,
+        "sha256": "0a6da09aac03792056cd5ab0bdcd49badb7e2bfcbd709353645ea1a19186cff0"
+      },
+      "audit": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-B",
+          "/workspace/scratch/108720a099e0/placement-native-source/docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/realtime-playback/audit-layout.py",
+          "/workspace/scratch/108720a099e0/placement-native-source/build/recovery-placement-fixed-elite/smk37-elite/x0x.elf",
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+          "/workspace/scratch/108720a099e0/recovery-runtime/public-build/release/fm1-emu",
+          "--direct",
+          "--s1-permanent",
+          "--source",
+          "/workspace/scratch/108720a099e0/placement-native-source"
+        ],
+        "cwd": "/workspace/scratch/108720a099e0/placement-native-source",
+        "returncode": 0,
+        "seconds": 0.365,
+        "log": {
+          "path": "/workspace/scratch/108720a099e0/recovery-runtime/placement-native/recovery-placement-fixed-elite/audit.log",
+          "bytes": 206,
+          "sha256": "d74aa362ee75f3a5bf3e16738e3c4aa7177a6583a34cf0220effa5ce2edade5a"
+        },
+        "summary": [
+          "Permanent code 50140 B, delay-backed code 86180 B, audio queue 0 B",
+          "Pool margin 688 B, 7067 independently decoded relative transfers"
+        ]
+      },
+      "idle_audit": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-B",
+          "/workspace/scratch/108720a099e0/placement-native-source/tests/host/s1c_idle_native_audit.py",
+          "/workspace/scratch/108720a099e0/placement-native-source/build/recovery-placement-fixed-elite/smk37-elite/x0x.elf",
+          "--toolchain",
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1",
+          "--json",
+          "/workspace/scratch/108720a099e0/recovery-runtime/placement-native/recovery-placement-fixed-elite/idle-audit.json"
+        ],
+        "cwd": "/workspace/scratch/108720a099e0/placement-native-source",
+        "returncode": 0,
+        "seconds": 0.224,
+        "log": {
+          "path": "/workspace/scratch/108720a099e0/recovery-runtime/placement-native/recovery-placement-fixed-elite/idle-audit.log",
+          "bytes": 350,
+          "sha256": "bafccb63417f0f802a9ac82d6fc4c5f3b77c10dcf851330a1e4cd3e8c2b4a38a"
+        },
+        "summary": []
+      },
+      "entry_loads": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/placement-native/recovery-placement-fixed-elite/entry-loads.json",
+        "bytes": 30585,
+        "sha256": "16071e2043ca2172b0bbc978f832aa399007cff3a8b4e06893772a31d091e6b1"
+      },
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/placement-native-source/build/recovery-placement-fixed-elite/smk37-elite/x0x.elf",
+        "bytes": 671512,
+        "sha256": "509951f7a92a0fff3cd55b0fda8bbc13987ffdaf89d9536ade1930755c7933c7"
+      },
+      "app": {
+        "path": "/workspace/scratch/108720a099e0/placement-native-source/build/recovery-placement-fixed-elite/smk37-elite/x0x.bin",
+        "bytes": 552260,
+        "sha256": "e1970f1109dc3de12d06a5021a9ca371092f1996d4f3a2087faf8a160bc38046"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/placement-native-source/build/recovery-placement-fixed-elite/x0x-smk37-elite.fwsc",
+        "bytes": 857761,
+        "sha256": "0703ed2dc21afe023114619bb316052d498f8e9d2378b2f85a4b4631f26680e9"
+      },
+      "app_tail": {
+        "path": "/workspace/scratch/108720a099e0/placement-native-source/build/recovery-placement-fixed-elite/smk37-elite/app-tail.bin",
+        "bytes": 1295,
+        "sha256": "1c1e81a0bef8d74e54178680961bc987e08f95fbcedfd81d5c55fcc7b45d36a9"
+      },
+      "permanent_bytes": 50140,
+      "permanent_capacity": 51200,
+      "permanent_headroom": 1060,
+      "lease_bytes": 86180,
+      "ring_bytes": 158400,
+      "pool_margin_above8192": 688,
+      "ordinary_ram_bytes": 99116,
+      "xip_free_bytes": 412,
+      "independently_decoded_relative_transfers": 7067
+    },
+    "pro": {
+      "receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/placement-native/recovery-placement-fixed-pro/receipt.json",
+        "bytes": 16121,
+        "sha256": "12440a62400142767a5e4ac1ea2610ae5aa56d1732ec085345a4fb63e7bd3656"
+      },
+      "build_log": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/placement-native/recovery-placement-fixed-pro/build.log",
+        "bytes": 1790,
+        "sha256": "5162ba53d541a3ce618160259123de0f8113c73b449dce70b5055d5837176c25"
+      },
+      "audit": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-B",
+          "/workspace/scratch/108720a099e0/placement-native-source/docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/realtime-playback/audit-layout.py",
+          "/workspace/scratch/108720a099e0/placement-native-source/build/recovery-placement-fixed-pro/smk37/x0x.elf",
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+          "/workspace/scratch/108720a099e0/recovery-runtime/public-build/release/fm1-emu",
+          "--direct",
+          "--s1-permanent",
+          "--source",
+          "/workspace/scratch/108720a099e0/placement-native-source"
+        ],
+        "cwd": "/workspace/scratch/108720a099e0/placement-native-source",
+        "returncode": 0,
+        "seconds": 0.315,
+        "log": {
+          "path": "/workspace/scratch/108720a099e0/recovery-runtime/placement-native/recovery-placement-fixed-pro/audit.log",
+          "bytes": 206,
+          "sha256": "d74aa362ee75f3a5bf3e16738e3c4aa7177a6583a34cf0220effa5ce2edade5a"
+        },
+        "summary": [
+          "Permanent code 50140 B, delay-backed code 86180 B, audio queue 0 B",
+          "Pool margin 688 B, 7067 independently decoded relative transfers"
+        ]
+      },
+      "idle_audit": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-B",
+          "/workspace/scratch/108720a099e0/placement-native-source/tests/host/s1c_idle_native_audit.py",
+          "/workspace/scratch/108720a099e0/placement-native-source/build/recovery-placement-fixed-pro/smk37/x0x.elf",
+          "--toolchain",
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1",
+          "--json",
+          "/workspace/scratch/108720a099e0/recovery-runtime/placement-native/recovery-placement-fixed-pro/idle-audit.json"
+        ],
+        "cwd": "/workspace/scratch/108720a099e0/placement-native-source",
+        "returncode": 0,
+        "seconds": 0.234,
+        "log": {
+          "path": "/workspace/scratch/108720a099e0/recovery-runtime/placement-native/recovery-placement-fixed-pro/idle-audit.log",
+          "bytes": 350,
+          "sha256": "2818c2ae057b7faa440229d2f8415cd8cbb633a06cea2725bc33e5faa8c93ed2"
+        },
+        "summary": []
+      },
+      "entry_loads": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/placement-native/recovery-placement-fixed-pro/entry-loads.json",
+        "bytes": 30585,
+        "sha256": "85ef69e513da29c4b7c452d0bdda45c70871fcf60a8aedb53263e1e9a70779c8"
+      },
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/placement-native-source/build/recovery-placement-fixed-pro/smk37/x0x.elf",
+        "bytes": 671504,
+        "sha256": "00d0784b34cb1cbf729366f3233f417b96b1a50a5d7c84b4e75879dd88b313da"
+      },
+      "app": {
+        "path": "/workspace/scratch/108720a099e0/placement-native-source/build/recovery-placement-fixed-pro/smk37/x0x.bin",
+        "bytes": 552252,
+        "sha256": "adb4a83b97a707baa4ab314d27323e15e943ca948ec9db15faddf6023acf1746"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/placement-native-source/build/recovery-placement-fixed-pro/x0x-smk37.fwsc",
+        "bytes": 857761,
+        "sha256": "04949e56827cb6a6909005abe6b18e4a2e6ff7a64bd5e838382f7ba77e56d39d"
+      },
+      "app_tail": {
+        "path": "/workspace/scratch/108720a099e0/placement-native-source/build/recovery-placement-fixed-pro/smk37/app-tail.bin",
+        "bytes": 1295,
+        "sha256": "1c1e81a0bef8d74e54178680961bc987e08f95fbcedfd81d5c55fcc7b45d36a9"
+      },
+      "permanent_bytes": 50140,
+      "permanent_capacity": 51200,
+      "permanent_headroom": 1060,
+      "lease_bytes": 86180,
+      "ring_bytes": 158400,
+      "pool_margin_above8192": 688,
+      "ordinary_ram_bytes": 99116,
+      "xip_free_bytes": 420,
+      "independently_decoded_relative_transfers": 7067
+    }
+  },
+  "elite_pro_inspected_native_entry_functions_identical": true,
+  "symbols": {
+    "s1_hot_delta": [
+      "0x1c52610",
+      4
+    ],
+    "fm1_delay_code_delta": [
+      "0x1c52608",
+      4
+    ],
+    "s1c_render": [
+      "0x2009f36",
+      4626
+    ],
+    "split_upper": [
+      "0x200b148",
+      414
+    ],
+    "silent_eligible": [
+      "0x201ef16",
+      582
+    ],
+    "silent_advance": [
+      "0x201ea94",
+      1154
+    ],
+    "split_lfo_active": [
+      "0x200b2e6",
+      100
+    ],
+    "_s1_hot_load": [
+      "0x2000180",
+      0
+    ],
+    "_s1_hot_load_end": [
+      "0x200c55c",
+      0
+    ],
+    "_delay_lease_load_end": [
+      "0x2021600",
+      0
+    ],
+    "_s1_hot_start": [
+      "0x1c08000",
+      0
+    ],
+    "_s1_hot_limit": [
+      "0x1c143dc",
+      0
+    ],
+    "_delay_ring_start": [
+      "0x1c143dc",
+      0
+    ],
+    "_delay_ring_end": [
+      "0x1c3ae9c",
+      0
+    ],
+    "_crt_status": [
+      "0x1c3b2c0",
+      0
+    ]
+  }
+}

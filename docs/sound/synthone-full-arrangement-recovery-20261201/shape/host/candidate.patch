@@ -1,0 +1,24 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -308,6 +308,21 @@
+ /* Both band-limited shapes of a morph in one call. */
+ static S1_GENERIC_CODE(shape) float shape_morph(int k, float f, float t, float dt)
+ {
++    if (k == 0 && !(f > 0.0f))
++        return t < 0.5f ? 4.0f * t - 1.0f : 3.0f - 4.0f * t;
++    if (k == 2) {
++        /* Pulse and saw use the same phase-edge correction. Keep the morph
++         * arithmetic even at f == 1: returning the saw changes rounding. */
++        float b = blep(t, dt), u = t + 1.0f - 0.125f;
++        if (u >= 1.0f) u -= 1.0f;
++        float y = t < 0.125f ? -1.0f : 1.0f;
++        y += blep(u, dt) - b;
++        if (f > 0.0f) {
++            float z = 2.0f * t - 1.0f - b;
++            y += f * (z - y);
++        }
++        return y;
++    }
+     /* One copy of the band-limited shape, evaluated for k and, when morphing, k + 1. */
+     float r[2];
+     const int n = f > 0.0f ? 2 : 1;

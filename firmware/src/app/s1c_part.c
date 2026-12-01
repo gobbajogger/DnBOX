@@ -473,5 +473,5 @@ void s1_part_render(s1_dry_part *part, float *left, float *right, unsigned frame
         memset(right, 0, frames * sizeof *right);
         return;
     }
-    FM1_DELAY_ENTRY(s1c_render)(&part->e, left, right, frames);
+    FM1_RENDER_ENTRY(s1c_render)(&part->e, left, right, frames);
 }

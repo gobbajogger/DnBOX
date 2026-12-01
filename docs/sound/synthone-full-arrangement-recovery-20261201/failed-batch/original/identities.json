@@ -1,0 +1,34 @@
+{
+  "status": "SOURCE_AND_TEST_PREPARATION_ONLY_NOT_COMPILED_OR_RUN",
+  "baseline_compound_commit_prefix": "284cabd4",
+  "files": {
+    "base/s1c.c": {
+      "bytes": 151785,
+      "sha256": "038a617be26bfd9ca0d80c764f49c156ffc8769d6c606792ffc8d6a3091d8a76"
+    },
+    "candidate/s1c.c": {
+      "bytes": 153465,
+      "sha256": "d2683b3a11b71a2c1ba91eb9ddf910365b64f36282c36eee40614cde1dc5cae9"
+    },
+    "candidate.patch": {
+      "bytes": 3663,
+      "sha256": "d507148446b4ff53fe592c3ca504224635f0e3e79751ff82df71df7b73ad6607"
+    },
+    "TEST-PLAN.md": {
+      "bytes": 3300,
+      "sha256": "ca0e63882803b14f909d884393c818aa4e9937965095b46517669db1229c8f30"
+    },
+    "exercise.c": {
+      "bytes": 9869,
+      "sha256": "06e3901276bde3f4a33b1f352f5f1166e18f94934da999c1e53db5d8e88865f4"
+    },
+    "check.py": {
+      "bytes": 3219,
+      "sha256": "1b4721e2a3c9d39b94bbb00ab92d73854bd58c9b9d5eb5404b8962b8f8a6720a"
+    },
+    "factory.pack": {
+      "bytes": 85380,
+      "sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
+    }
+  }
+}

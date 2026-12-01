@@ -1,0 +1,368 @@
+# Synth One full-arrangement recovery — 1 December 2026
+
+## Current state
+
+The retained source now includes permanent placement, exact waveform paths,
+compact waveform correction, exact phaser work reduction and guarded native
+phase increments. Its firmware subtree is
+`41d34b98cef65fa0050739200177a1220175c7a9`, matching the tested private
+`271f496044bbb7162da0dc0b20111c51a4375a7c` checkpoint. Fresh eight-second
+Elite peaks are 12062 us for 660 owner B and 12267 us for wet 893 owner A.
+Both scenes still have DMA failures, xruns and a tail-shortening guard
+activation. **Zero-dropout/full-tail acceptance has not been achieved.**
+
+All retained changes have bounded host and linked-native semantic evidence.
+Both model builds fit, but full arrangement playback has only been measured
+on the Elite emulator. Hardware qualification remains unavailable. The two
+broader generic-batch variants failed flash fit and are not retained.
+
+### Recovery boundary
+
+The execution environment restarted. The former checkout at
+`/tmp/dnbox-full-arrangement-108720/firmware`, native build inputs and raw
+benchmark artifacts are absent. This directory records recovery and new work;
+it does not recreate unavailable evidence or claim an old test was rerun.
+
+The last confirmed local source before the interruption was
+`4a54bc753093b922848be980d52550b4971be04a` on
+`lane/sound-full-arrangement-20261130`. Its firmware subtree matched H29,
+`5425b8a09d0255a8160ffdba941a88275197a13c`. Those objects and the H26
+checkpoint are not accessible through current GitHub commit reads. The
+original public baseline `e7333f30f62628a4b11488e4b177bc8be3321eef` is
+accessible. The old branch was not in the complete 82-branch inventory.
+
+The conversation retains historical H29 eight-second observations: preset
+893 at 10882 us and 660 at 10868 us, each with zero xruns and zero failed
+DMA edges of 627, but one overload-guard activation and shortened drum
+tails. Both failed. The 660 recording differed from H26 for an unresolved
+reason. These are historical records, not new measurements. The original
+91-row ledger digest was
+`a393f612e118091e7b36722d359efa69a7c1b3b4f5fa20b0d864a180b8517eae`.
+H30 had independent correctness review but no official full-scene replay.
+
+The complete historical [H30 patch](historical-h30.patch) was recovered from
+the earlier tool output and its bytes match the recorded SHA-256
+`6fb1bacec9d6f6a2032d7f798ea197a86b41d5cddfa35025919b024a3c28c5c4`.
+Its prerequisite H29 source is missing; the patch is retained as evidence and
+is not applied to the different recovered source.
+
+## Recovered source for inspection
+
+The separate published branch `lane/s1-realtime-20261201` at
+`a75116c5f96cbd975feb18aff89a18f3b29e4041` is available in
+[draft PR 1029](https://github.com/gobbajogger/DnBOX/pull/1029).
+It contains the original baseline plus later user-requested firmware fixes
+and independently developed generic-voice optimizations. It is not the lost
+H29/H30 source. The reported 518/607 workloads do not qualify our hard
+893/660/797/289 arrangements. New work uses a separate local branch,
+`lane/sound-full-arrangement-recovery-20261201`, without modifying that PR.
+
+## Unchanged acceptance
+
+- Six voices, all effects, live arpeggiation, both runtime owners and full
+  drum tails. Preserve the complete 158400-byte mixer delay history.
+- Stock 360 MHz native timing model; no PSRAM or clock increase.
+- Zero xruns, DMA misses, raw late blocks and guard activations. Peak
+  callback at most 10809 us; the existing instantaneous integer guard
+  additionally requires at most 10796 us.
+- Elite and Pro image fit, 8192-byte pool reserve plus at least 512 bytes.
+- Preserve the sound and state transitions; measure every new optimization.
+- No device writes, main promotion, history rewrite or GitHub Actions.
+
+## Recovery and fixture checkpoint
+
+The pinned compiler, SDK, factory pack, five BREAK samples, controller and
+public strict emulator are restored. The emulator's 13 focused DMA, clock
+and override-rejection tests passed. Its newly built executable has a new
+identity; historical native measurements are not attributed to this binary.
+See the [runtime handoff](runtime/README-recovered-runtime.md) and
+[input receipts](runtime/runtime-recovery.json).
+
+Both pristine a751 native builds and `--direct` copied-code layout audits
+passed. Elite has 364 bytes XIP space left and Pro has 372. Both retain the
+full delay ring, 724 bytes ordinary RAM headroom, and 688 bytes pool margin
+beyond the 8192-byte reserve. These are build and placement results, not
+playback results. The complete current app tail is 1295 bytes.
+
+The recovered fixture now records every target word from the real host
+loader and requires all 150 binary32 words to match native RAM. This includes
+the engine's derived target slot. It also requires a complete RAM capture,
+the public eight-tick clock, full-shot DMA coverage and no silent loaded
+halves. Existing voice, wet effects, mixer send, peak, guard and full-tail
+gates remain. Both held and supplemental live-arp runners carry these gates.
+The latter preserves the original 922-event tape plus six USB-held notes;
+the tape alone is not the same live workload.
+
+The [independent fixture review](fixture-review.md) found no blockers.
+Its [receipt](fixture-review-receipt.json) binds all six reviewed files,
+19 passing helper tests and six rejected controller-input mutations.
+The fixture source checkpoint itself does not qualify native timing.
+
+The first actual staging attempt exposed two legacy helper assumptions.
+The host builder needs the two current BREAK capacities from the board's
+flash map. Its recorded recovery recipe supplies these source-defined values.
+The current native FITTAB is a 4864-byte encrypted in-app region, whereas the
+old stage helper expected a separate 4096-byte image. The updated helper
+decrypts and compares the complete in-app table against the generated build
+image, then leaves all protected bytes untouched. The old external-table
+path remains available for its original layout. Both real model packages
+and negative controls passed the [FITTAB review](fit-layout-review.md).
+
+The recovered 893 factory patch has its Delay switch off; 660, 797 and 289
+already have both Delay and Room enabled. The old missing hard-scene inputs
+cannot be inferred from their preset numbers. New wet stress variants must
+be explicitly authored and identified, preserving all remaining factory
+targets and the strict wet-effect gates. No old timing is comparable solely
+because the new scene uses the same preset number.
+
+An explicit `--wet-effects` option now authors both switches through the
+real engine editor and saved extension rows. The installed factory pack is
+unchanged. The [source review](wet-fixture-review.md) and
+[host validation](wet-helper-validation.json) verify raw 893 rejection,
+both-owner wet 893 serialization and full 150-word recall. Only ID41 changes
+from the original 893 factory target array. Unchanged 660 still serializes
+to the original `9926549d...` project hash. The fresh native wet-893 captures
+also verify all 150 loaded target words.
+
+## Fresh playback evidence
+
+These are new eight-second Elite captures, offset 0, with stock 360 MHz /
+eight-tick timing and mixer-delay send 85. Every row verifies the complete
+project and all 150 targets, six held voices, both drum kits, Chicago, BREAK
+and the full 158400-byte ring. Each scene's source variants use the same
+serialized project and event tape. Every seed stays unchanged.
+
+| Private source | Scene | Peak callback | Audio xruns | Failed / scored DMA edges | Guard | Verdict |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| Pristine a751 | 660, owner B | 13468 us | 154 | 307 / 627 | 1 | FAIL |
+| Wave descriptor reuse | 660, owner B | 13433 us | 154 | 307 / 627 | 1 | FAIL |
+| Permanent placement f4dc922 | 660, owner B | 13201 us | 150 | 300 / 627 | 1 | FAIL |
+| Exact shape paths c117799 | 660, owner B | 12514 us | 100 | 200 / 627 | 1 | FAIL |
+| Compact shape + exact phaser d7f4329 | 660, owner B | 12131 us | 50 | 99 / 627 | 1 | FAIL |
+| Guarded native phase floor 271f496 | 660, owner B | 12062 us | 46 | 91 / 627 | 1 | FAIL |
+| Pristine a751 | 893 wet, owner A | 13640 us | 154 | 308 / 627 | 1 | FAIL |
+| Permanent placement f4dc922 | 893 wet, owner A | 13388 us | 154 | 308 / 627 | 1 | FAIL |
+| Exact shape paths c117799 | 893 wet, owner A | 12641 us | 121 | 241 / 627 | 1 | FAIL |
+| Compact shape + exact phaser d7f4329 | 893 wet, owner A | 12324 us | 83 | 166 / 627 | 1 | FAIL |
+| Guarded native phase floor 271f496 | 893 wet, owner A | 12267 us | 82 | 164 / 627 | 1 | FAIL |
+
+The waveform candidate's 35-us peak reduction does not close the gap. It
+fits both models and passes linked-code closure audits, but its native
+isolated PCM/state proof remains open. Captured DAC PCM differs between
+these underrunning scenes; neither full-scene audio parity nor a cause is
+asserted. Both runs activate the tail-shortening guard. Complete result
+receipts are in `playback/`; candidate host and fit receipts are in `wave/`.
+
+Observed stack-marker estimates are 2504 bytes of 7936 on the baseline main
+IRQ stack and 2128 bytes of 4352 on the worker. Wave reuse increases the main
+estimate by 36 bytes, with the worker unchanged. Guard prefixes remain
+painted. These are observed marker estimates for the scenes, not exhaustive
+worst-case stack bounds. Placement's main-stack estimates are 2516 bytes
+for 660 and 2492 for 893; its worker estimate remains 2128 bytes, leaving
+1968 bytes above the worker guard.
+
+## Retained placement improvement
+
+The corrected placement source keeps the active renderer and its worker in
+permanent SRAM after the delay-backed code lease retires. Both models fit
+and pass complete copied-code and idle-entry audits: 50140 bytes of permanent
+code, 86180 bytes of lease code, the full 158400-byte ring and 688 bytes of
+pool margin. Elite retains 412 bytes XIP headroom; Pro retains 420. The initial
+candidate's escaped helper was caught by the audit, and those failed images
+were never replayed.
+
+The independent linked-native probe passes 14 paired scenarios against a751,
+with 277200 bytes of PCM, normalized engine state, effect storage and worker
+checkpoints identical. It covers two owners, zero-delta fallback, live and
+retired lease states, idle advancement, and full/partial/failed/declined worker
+publication. Its worker scheduler is synchronous; full-guest scheduling is
+measured separately. Retirement clears only the 86180-byte leased prefix.
+The remaining 72220 bytes were already zero and read zero throughout; the
+probe does not establish absence of writes to that suffix. The
+[clarification](placement/proof/run02/retirement-clarification.json) records this
+boundary precisely.
+
+Full-guest RAM captures match all 50140 permanent code bytes and confirm the
+worker callback points into SRAM. The matched peak savings are 267 us for
+660 and 252 us for 893. Both scenes still fail zero-dropout and full-tail
+acceptance. The 893 captured PCM and complete ring match its baseline; 660
+PCM differs. These guarded, underrunning recordings do not establish general
+sound parity. The isolated native comparison supplies the narrower semantic
+evidence described above.
+
+The placement commits are retained on this local branch. Their firmware subtree
+`fb9af14511e2161b86b1cc2961dd3b3f9c481008` matches the tested private
+`f4dc922ec54f675852b015ada0fe6500136b743e` source. No new image is attributed to
+the placement integration commit itself.
+
+## Retained exact waveform improvement
+
+The next measured change gives pure triangles an early return and preserves
+a direct pulse-to-saw path with shared phase correction. It retains the final
+interpolation at fraction one, where returning the saw alone changes binary32
+rounding. No preset, voice, effect, sample rate or tail setting changes.
+
+The host comparison passes 3183753 directed/random raw-bit shape cases and
+9116528 bytes of integrated PCM/state/arena comparison. All 906 factory
+programs plus INIT are included as short 17-frame smokes, alongside directed
+transition, worker, aliasing and delay-retime cases. This does not establish
+long coverage of every preset.
+
+The linked Elite proof additionally passes all 20174 shape vectors (80696
+result bytes) and all 14 engine scenarios (277200 bytes). Native entry PCs,
+independent ABI anchors, signed zeros, NaN fractions and the fraction-one
+counterexample are checked. Engine workers are synchronous in this probe;
+the strict full guests test concurrent scheduling separately.
+
+Both models fit and pass all closure/idle audits, with 7082 relative transfers
+decoded independently. The shape body grows from 308 to 596 bytes; its static
+68-byte frame and inspected caller frames are unchanged. Native code confirms
+the triangle path avoids division and the pulse/saw path uses 0–2 conditional
+divisions instead of the former 2–3. The full ring and 688-byte pool margin
+remain. Elite XIP headroom is now 124 bytes; Pro has 132, with 772 bytes of
+permanent SRAM headroom on both.
+
+Matched peaks improve by a further 687 us for 660 and 747 us for wet 893.
+The total savings against a751 are 954 and 999 us. Both still fail: the
+remaining gap to the guard-free 10796-us ceiling is 1718 and 1845 us.
+All loaded scene, clock, resident-code and seed checks pass. PCM differs
+between these underrunning captures and their comparators; no semantic cause
+is inferred from those recordings. Observed main/worker stack usage is
+2528/2128 bytes for 660 and 2540/2128 for 893.
+
+The retained waveform checkpoint has firmware subtree
+`a33139d024cd3b0e5890002661a7aca2ed993d33`, identical to tested private source
+`c11779906889bb20de72f7da6df621f162415aa9`. Detailed evidence is in `shape/`.
+
+## Retained compact waveform and phaser improvement
+
+The next source checkpoint shares the same phase correction across the direct
+and general waveform paths, reducing the native shape body from 596 to 520
+bytes. The phaser computes its common stereo coefficients once per pair and
+uses an exact cosine path only for positive normal angles in [1/64, 1]. Within
+that interval, the original range reduction subtracts zero. Every other input
+keeps the original cosine path; the polynomial and channel recurrences remain
+unchanged.
+
+Host checks compare all 50331649 admitted cosine words, three separate phaser
+variants, complete 108-byte phaser state, aliases and edited trajectories.
+The compact waveform and combined phaser produce the same 9116528-byte engine
+trace as the reference. The linked Elite proof then compares 452240 bytes:
+14 engine scenarios, 20174 shape values, 12450 cosine values and 384 complete
+phaser frames. It observes the actual SRAM entries and includes signed-zero
+mix bypasses with poisoned unused arguments. It does not execute unsupported
+active NaN/Inf conversions or model concurrent workers in the isolated probe.
+
+Both native models pass fit and all placement/idle audits, with 7084 decoded
+transfers. Elite retains 156 bytes of XIP space and Pro 164. Permanent code is
+50396 bytes, leaving 804 bytes before CRT status; the complete 158400-byte
+ring and 688-byte pool margin remain. The new cosine helper occupies 26 bytes
+and has no stack frame. The public phaser frame grows by eight bytes; all
+other inspected frames remain unchanged. Full captures verify every permanent
+code byte and intact stack guard markers.
+
+Compared with the retained waveform source, peaks fall another 383 us for
+660 and 317 us for wet 893. Total savings against a751 are 1337 and 1316 us.
+Both scenes still fail DMA, guard and full-tail acceptance. Current peaks are
+12131 and 12324 us, respectively 1335 and 1528 us above the guard-free ceiling.
+These gaps describe the failed captures, not a prediction of sustained
+unguarded workload cost. Both captured PCM streams differ from their
+comparators; isolated equivalence is the semantic evidence.
+
+This retained checkpoint has firmware subtree
+`1370d3b9c71805ceabaf1b492ae58ffeef64e5d5`, matching tested private source
+`d7f43295f169ba90afe414337c7fbc151f6b8039`. Receipts are in `compound/`.
+
+## Retained guarded native phase increments
+
+The generic FM phase path now uses the existing native floor instruction for
+finite inputs with magnitude below 2^31. It keeps the original fallback,
+binary32 scale `2147483520.0f`, integer conversion and final shift. The
+prepared paths already used this guard; their linked bodies remain identical.
+No approximation or new out-of-range conversion is introduced.
+
+For each enabled/disabled flag configuration, the host proof compares
+21643037 numeric cases, 43286074 phase words and an unchanged 9116528-byte
+integrated trace. It includes signed zeros, subnormals, phase and integer
+boundaries, and deliberately broken shift/guard controls that are rejected.
+Baseline-undefined NaN, infinity and out-of-range conversions are excluded.
+
+The actual linked-native probe passes 22 paired scenarios and 435600 bytes
+of exact PCM/state comparison. It verifies 36 phase input register words
+at the real generic routine and observes 72 native-floor executions, one
+legacy-floor fallback and 23 bypasses in each candidate diagnostic set.
+Both owners, positive and negative modulation, worker publication modes,
+retired/live leases and generic-control refresh are covered. Two initial
+fixture assumptions failed and were corrected against actual parameter
+IDs and refreshed control state; their fixtures and logs remain preserved.
+The final successful receipt is `phase-floor/proof/run03/receipt.json`.
+
+Both models fit and pass all copied-code/idle audits, with 7087 decoded
+transfers. Elite retains 124 XIP bytes and Pro 132. Permanent code is
+50432 bytes, leaving 768 bytes before CRT status; the delay ring and pool
+margin remain 158400 and 688 bytes. The generic frame grows by four bytes
+to 92; all other inspected caller frames remain unchanged. Full captures
+verify all permanent code bytes and intact stack guards. Observed main/worker
+stack usage is 2540/2128 bytes for 660 and 2504/2128 for wet 893.
+
+Matched peak reductions versus the compound source are 69 and 57 us,
+respectively; reductions versus a751 are 1406 and 1373 us. The current
+12062/12267-us peaks remain 1266/1471 us above the guard-free 10796-us ceiling.
+These are guarded, underrunning captures; the gaps do not predict sustained
+unguarded full-tail cost. DMA failures are 91/627 and 164/627; repeated
+loaded banks are 46 and 81. Both fail the unchanged acceptance criteria.
+
+## Rejected broader voice batching
+
+The all-mode generic batch candidate passes a 9623328-byte host comparison,
+70 directed range cases and raw negative-zero checks. It reduces six
+instrumented generic entries to one in the dense serial cost fixture.
+This establishes the bounded host behavior, not native timing or fit.
+
+The first native Elite link exceeds XIP capacity by 208 bytes. The generic
+body grows 218 bytes, the main renderer 90 and the worker renderer 64;
+alignment makes total image growth 364 bytes. Adding only `minsize` produces
+the same 208-byte overflow. Neither candidate yields a final linked ELF,
+closure audit, Pro build or full-scene result. Neither is integrated into
+the retained source. The patches, host receipt and both failed build logs
+are recorded in `failed-batch/`. A smaller worker-only design is under
+investigation; it has no performance credit.
+
+## Current profiling direction
+
+A separate loaded-660 diagnostic profile samples a requested 6000–6500 ms
+window, with 500.024289 ms of weight per core. It verifies scene identity,
+but its terminal guard count is one and guard onset is unknown. Profiling
+changes stepping and supplies no DMA verdict or timing qualification.
+
+The waveform morph helper accounts for 6.494% of CPU0 sampled weight and
+2.961% of CPU1; its oscillator caller adds 3.894% and 2.305%. Native
+disassembly shows correction calculations executed before shape selection,
+including unused work for the pure-triangle oscillator in 660. This led to
+the measured waveform improvement above. These profile shares are attribution,
+not a predicted callback saving.
+
+Current private follow-ups inspect exact two-rounding multiply/add helpers
+in generic arithmetic and a smaller upper-worker-only batching design. The
+already retained phase-floor improvement is measured above. New candidates
+require independent native fit, equivalence and timing gates. Physical
+multiply/add rounding behavior has not been qualified on either device.
+
+## Next steps
+
+1. Reduce measured generic/effect work without changing arithmetic order,
+   voices, effects or tails, while preserving native flash and SRAM fit.
+2. Verify new candidates against the retained phase-floor source, audit
+   native fit and copied-code closure, then replay the same hard
+   scenes with all existing load, clock, DMA, guard and tail gates.
+3. Extend passing short trials to retained long runs and both models.
+
+All present work and build artifacts are under the task workspace instead
+of the former temporary directory. GitHub checkpoints carry the source and
+sanitized evidence with their explicit qualification status. No
+zero-dropout/full-tail completion is asserted.
+
+The evidence index verifies exact copied bytes. Compiler disassembly and
+patch context retain their original whitespace; formatting them would change
+their recorded identities. Build/test logs are tracked explicitly despite
+the repository's general log-file ignore rule.

@@ -1,0 +1,22 @@
+In file included from /workspace/scratch/108720a099e0/dsp-recovery/exercise.c:4:
+/workspace/scratch/108720a099e0/shape-compact-recovery/candidate/s1c.c:705:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  705 | {
+      | ^
+/workspace/scratch/108720a099e0/shape-compact-recovery/candidate/s1c.c:741:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  741 | {
+      | ^
+/workspace/scratch/108720a099e0/shape-compact-recovery/candidate/s1c.c:964:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  964 | {
+      | ^
+/workspace/scratch/108720a099e0/shape-compact-recovery/candidate/s1c.c:1101:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1101 | {
+      | ^
+/workspace/scratch/108720a099e0/shape-compact-recovery/candidate/s1c.c:1974:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1974 | {
+      | ^
+/workspace/scratch/108720a099e0/shape-compact-recovery/candidate/s1c.c:1877:44: warning: ‘always_inline’ function might not be inlinable unless also declared ‘inline’ [-Wattributes]
+ 1877 | static S1_NOKR_LOCAL_INLINE s1c_noise_jump split_noise_jump(const s1c *s, unsigned first, unsigned end)
+      |                                            ^~~~~~~~~~~~~~~~
+/workspace/scratch/108720a099e0/shape-compact-recovery/candidate/s1c.c:62:38: warning: ‘always_inline’ function might not be inlinable unless also declared ‘inline’ [-Wattributes]
+   62 | static S1_NOKR_LOCAL_INLINE uint32_t ph_inc_bounded(float dt) { return (uint32_t)(int32_t)(dt * 2147483520.0f) << 1; }
+      |                                      ^~~~~~~~~~~~~~

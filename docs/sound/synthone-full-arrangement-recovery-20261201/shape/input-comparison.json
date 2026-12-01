@@ -1,0 +1,27 @@
+{
+  "scope": "Direct frozen shape-versus-f4dc input comparison; both were independently compared against pristine a751 during staging",
+  "rows": [
+    {
+      "preset": 660,
+      "owner": "b",
+      "all150_equal": true,
+      "project_objects_equal": true,
+      "project_sha256": "9926549dd616d382487f859e36d470cb95e6aa86e918334a08a35d41a8e4edb1",
+      "seed_outside_protected_prefix_equal": true,
+      "nonprotected_seed_sha256": "9ee558d4d2f42ecc400607f460bc9cfd8ad5248b9612c9d044873ec13e9d65ee",
+      "candidate_manifest_sha256": "1f141936a38c8600e9fe7f84559555eabe57f57827a2ae4ef66446df5e148f4e",
+      "placement_manifest_sha256": "a4f7002bc23739a8e8d2fe80d3f597ce0f9456ee67d93534ab751351ccfa565b"
+    },
+    {
+      "preset": 893,
+      "owner": "a",
+      "all150_equal": true,
+      "project_objects_equal": true,
+      "project_sha256": "65e4528a79e3cc068130048f36454bf6f02e9de8cba22b7cd86729db86cf5ca7",
+      "seed_outside_protected_prefix_equal": true,
+      "nonprotected_seed_sha256": "9419058c3914695c72a49c280dd2c9cdcbf650fbeb04dc884b49028f1dfc46b0",
+      "candidate_manifest_sha256": "7df180e30806040c9ca4839cabe9461433ff2248f4092eccd54416be7a25f573",
+      "placement_manifest_sha256": "c024d53b67feadf6e4806512dbb7dbeb25a8d26ca971cda687f8ab0840067059"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "verified_utc": "2026-12-01T09:03:47.397756+00:00",
+  "command": [
+    "sha256sum",
+    "-c",
+    "SHA256SUMS"
+  ],
+  "cwd": "/workspace/scratch/108720a099e0/phaser-recovery",
+  "files": 139,
+  "manifest_sha256": "39e3206f851aeb775ce62c3f1c1915bdc5dcf74bd87c65a1f487e855569aad4f",
+  "successful_receipt_sha256": "957e0ccd998ff7d18d0f8025abaa7bd1b12ec9c1e6c23225a75fa66879ef7361",
+  "stdout_ok_lines": 139,
+  "stderr": "",
+  "returncode": 0
+}

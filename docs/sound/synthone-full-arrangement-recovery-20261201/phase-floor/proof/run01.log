@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/108720a099e0/phase-floor-recovery/native-probe/run.py", line 257, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/108720a099e0/phase-floor-recovery/native-probe/run.py", line 248, in main
+    pairs=[sample(image,sym,out/model,row) for (_,image,sym),model in zip(entries,('base','phase'))]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/108720a099e0/phase-floor-recovery/native-probe/run.py", line 198, in sample
+    assert worker==5 or (worker in (3,4) and j==4),(row,owner,j,run)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ((1, 4, 8, 0), 0, 0, [])

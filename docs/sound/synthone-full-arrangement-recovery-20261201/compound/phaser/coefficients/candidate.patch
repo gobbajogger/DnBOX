@@ -1,0 +1,22 @@
+diff --git a/firmware/src/dsp/s1c/s1u.c b/firmware/src/dsp/s1c/s1u.c
+--- a/firmware/src/dsp/s1c/s1u.c
++++ b/firmware/src/dsp/s1c/s1u.c
+@@ -293,6 +293,6 @@
+ /* ---- phaser ---- */
+-static float phaser_ch(float r[4][3], float *fb, float in, float lfo, float width, float fbk, float sr)
++static float phaser_ch(float r[4][3], float *fb, float in, float lfo, float f4, float f5, float fbk, float sr)
+ {
+     float w = 0.5f * (S1U_TWO_PI * 800.0f - S1U_TWO_PI * 100.0f) * (1.0f - lfo) + S1U_TWO_PI * 100.0f;
+-    float g = expf(-3.14159f * width / sr), f4 = g * g, f5 = -2.0f * g, m = 1.5f, t[4];
++    float m = 1.5f, t[4];
+     int k;
+@@ -315,4 +315,7 @@
+     if (p->ph > S1U_TWO_PI) p->ph -= S1U_TWO_PI;
+-    float pl = phaser_ch(p->rec[0], &p->out[0], *l, sl, width, fbk, sr);
+-    float pr = phaser_ch(p->rec[1], &p->out[1], *r, cl, width, fbk, sr);
++    /* Both channels use the same width and sample rate. Keep each
++     * coefficient expression and the two channel updates unchanged. */
++    float g = expf(-3.14159f * width / sr), f4 = g * g, f5 = -2.0f * g;
++    float pl = phaser_ch(p->rec[0], &p->out[0], *l, sl, f4, f5, fbk, sr);
++    float pr = phaser_ch(p->rec[1], &p->out[1], *r, cl, f4, f5, fbk, sr);
+     *l = (1.0f - pm) * *l + pm * pl; *r = (1.0f - pm) * *r + pm * pr;

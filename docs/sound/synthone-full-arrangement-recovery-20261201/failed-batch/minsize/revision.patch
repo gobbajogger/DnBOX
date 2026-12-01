@@ -1,0 +1,11 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1048,7 +1048,7 @@
+ 
+ #if DNBOX_DIAG_S1_INLINE_DISPATCH
+ enum { S1_GENERIC_ROOT = 1u << 8, S1_GENERIC_SCALAR = 1u << 9 };
+-static __attribute__((noinline)) S1_GENERIC_CODE(voice_run_generic) float voice_run_generic(
++static __attribute__((noinline, minsize)) S1_GENERIC_CODE(voice_run_generic) float voice_run_generic(
+     s1c *s, s1c_voice *v, unsigned span, float *terms, float sum)
+ {
+     /* One generic kernel body serves scalar, summed and worker-term calls.

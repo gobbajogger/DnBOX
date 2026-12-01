@@ -1,5 +1,28 @@
 # Sound lane
 
+## Full-arrangement recovery, 2026-12-01
+
+Active branch: `lane/sound-full-arrangement-recovery-20261201`. The retained
+firmware subtree `41d34b98cef65fa0050739200177a1220175c7a9` matches tested
+private source `271f496044bbb7162da0dc0b20111c51a4375a7c` and preserves the
+later user fixes from recovered baseline `a75116c5`.
+
+Both models fit and pass native placement audits. Matched Elite eight-second
+full-arrangement peaks are 12062 us (660, owner B) and 12267 us (893 wet,
+owner A), versus 13468 and 13640 us on a751. Both still contain DMA failures,
+xruns and one tail-shortening guard activation. **The full-load zero-dropout
+goal is not complete.** The complete 158400-byte mixer delay ring, six voices,
+effects, stock 360 MHz clock and 688-byte pool margin are preserved.
+
+[Current report and indexed evidence](../sound/synthone-full-arrangement-recovery-20261201/README.md)
+separate bounded native sound/state comparisons from failed full-scene
+timing. The two broader voice-batch builds exceed flash capacity and are not
+retained. New exact arithmetic and smaller worker-batch candidates remain
+under evaluation. The user explicitly requested GitHub checkpoints on
+2026-12-01; push source and sanitized evidence as work progresses, retaining
+the qualification status. No main promotion, device write or release is
+part of this checkpoint.
+
 ## Selected Synth One idle CPU, 2026-11-30
 
 Production commit `0b906ca` admits all 906 installed factory presets plus INIT;

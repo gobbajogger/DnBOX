@@ -1,0 +1,92 @@
+{
+  "scope": "Matched strict8s capture observation only; no general native semantic-equivalence claim",
+  "baseline_report": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p893-owner-a-wet-cold-8s/report.json",
+    "bytes": 6948,
+    "sha256": "6f1c50aad11a6a44592d22e654b37f801270203d0f5edbbaf2bb70c8a705da17"
+  },
+  "candidate_report": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/placement-fixed-elite-p893-owner-a-8s/report.json",
+    "bytes": 6947,
+    "sha256": "84d34f2d8a34fd7b26357dc0f6566034d707268fe1f2dd177fd8121375409df1"
+  },
+  "metrics": {
+    "peak_callback_us": {
+      "baseline": 13640,
+      "candidate": 13388
+    },
+    "raw_late": {
+      "baseline": 154,
+      "candidate": 154
+    },
+    "audio_xruns": {
+      "baseline": 154,
+      "candidate": 154
+    },
+    "dma_failed_edge_count": {
+      "baseline": 308,
+      "candidate": 308
+    },
+    "dma_scored_halves": {
+      "baseline": 627,
+      "candidate": 627
+    },
+    "dma_incomplete_refills": {
+      "baseline": 308,
+      "candidate": 308
+    },
+    "dma_modified_active_banks": {
+      "baseline": 154,
+      "candidate": 154
+    },
+    "nonzero_same_bank_repeats": {
+      "baseline": 153,
+      "candidate": 153
+    },
+    "guard_activations": {
+      "baseline": 1,
+      "candidate": 1
+    },
+    "full_drum_tails": {
+      "baseline": false,
+      "candidate": false
+    },
+    "load_verified": {
+      "baseline": true,
+      "candidate": true
+    },
+    "authored_parameters_verified": {
+      "baseline": true,
+      "candidate": true
+    },
+    "mixer_delay_verified": {
+      "baseline": true,
+      "candidate": true
+    },
+    "pass": {
+      "baseline": false,
+      "candidate": false
+    }
+  },
+  "peak_delta_us": -252,
+  "peak_delta_percent": -1.847507331378299,
+  "pcm": {
+    "baseline": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p893-owner-a-wet-cold-8s/shift0/stereo.s16le",
+      "bytes": 1288192,
+      "sha256": "004f9a213d3c125b607e9a41642e4b34b15f9ede365d6c1c01664db4641d1a0a"
+    },
+    "candidate": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/placement-fixed-elite-p893-owner-a-8s/shift0/stereo.s16le",
+      "bytes": 1288192,
+      "sha256": "004f9a213d3c125b607e9a41642e4b34b15f9ede365d6c1c01664db4641d1a0a"
+    },
+    "stereo_frames": 322048,
+    "byte_identical": true,
+    "changed_stereo_frames": 0,
+    "changed_sample_words": 0,
+    "first_changed_stereo_frame": null,
+    "maximum_absolute_sample_word_difference": 0
+  },
+  "limitation": "A strict capture comparison does not isolate scheduler, guard/tail or arithmetic causes. Both scenes still failed performance and full-tail gates."
+}

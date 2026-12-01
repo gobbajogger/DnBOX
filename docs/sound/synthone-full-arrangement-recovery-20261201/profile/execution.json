@@ -1,0 +1,177 @@
+{
+  "status": "DIAGNOSTIC_CAPTURE_COMPLETE",
+  "scope": "Diagnostic hotspot attribution only; TPROF changes stepping and may perturb timing",
+  "qualification_credit": false,
+  "normal_dma_verdict": null,
+  "dma_witness": false,
+  "started_utc": "2026-12-01T08:16:38.366560+00:00",
+  "command": [
+    "/workspace/scratch/108720a099e0/recovery-runtime/public-build/release/fm1-live",
+    "--fwsc",
+    "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-placement-fixed-elite-p660-owner-b/bench.fwsc",
+    "--mhz",
+    "360",
+    "--shot",
+    "8000",
+    "--flash",
+    "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/placement-fixed-p660-owner-b-6000-6500ms-8s/shift0/flash.bin",
+    "--usb"
+  ],
+  "cwd": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/placement-fixed-p660-owner-b-6000-6500ms-8s/shift0",
+  "environment_overrides": {
+    "FM1_STRICT": "1",
+    "FM1_NO_SKIP": "1",
+    "FM1_BENCH_KEYS": "@/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/placement-fixed-p660-owner-b-6000-6500ms-8s/shift0/scene.keys",
+    "FM1_DUMPRAM": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/placement-fixed-p660-owner-b-6000-6500ms-8s/shift0/ram.bin",
+    "FM1_DNBOX_PCM": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/placement-fixed-p660-owner-b-6000-6500ms-8s/shift0/stereo.s16le",
+    "FM1_USB_SEND": "4400:923058;4403:923458;4406:923758;4409:923b58;4412:923e58;4415:924158",
+    "FM1_TPROF": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/placement-fixed-p660-owner-b-6000-6500ms-8s/shift0/weights.txt,6000,6500"
+  },
+  "configured_clock_mhz": 360,
+  "cycle_ticks": 8,
+  "profile_weight_ticks": 64,
+  "physical_cycles_per_weight": 8,
+  "requested_profile_window_ms": [
+    6000,
+    6500
+  ],
+  "shot_ms": 8000,
+  "exact_observed_start_end": "Not emitted by the unmodified profiler; actual sample duration is derived from weights",
+  "native_source": {
+    "commit": "f4dc922ec54f675852b015ada0fe6500136b743e",
+    "tree": "c93e9ae139abc7b4d1d45e18dd7d45086f71bfb4",
+    "status": "",
+    "changed_from_base": [
+      "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/realtime-playback/audit-layout.py",
+      "docs/sound/synthone-placement-20261201/README.md",
+      "firmware/app.ld",
+      "firmware/hal/fm_mac.h",
+      "firmware/src/app/s1c_part.c",
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "subtrees": {
+      "firmware": "fb9af14511e2161b86b1cc2961dd3b3f9c481008",
+      "tools": "8eed99104ca6771e33f31f7472f11c784fd6755e",
+      "assets": "cc17d62467eb69f8fee3caf177e0f61889a0c76b",
+      "ble": "0d4304546a60f22a06271b22b4881f6304ad439c",
+      "experiments/original_synth": "42e04c98b7e9df9ced04e98820c14f4d5f54fdab",
+      "experiments/wobble": "221a0831ff58a6c3151806a0f5f784a954d094d1"
+    }
+  },
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/placement-native-source/build/recovery-placement-fixed-elite/smk37-elite/x0x.elf",
+    "bytes": 671512,
+    "sha256": "509951f7a92a0fff3cd55b0fda8bbc13987ffdaf89d9536ade1930755c7933c7"
+  },
+  "emulator": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-build/release/fm1-live",
+    "bytes": 5185720,
+    "sha256": "cc5d6787ecded77cf8551643c056a3b09da550c97e648939d7c39981292c7ed9"
+  },
+  "emulator_main_source": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-emu/crates/fm1-live/src/main.rs",
+    "bytes": 121304,
+    "sha256": "3c7cd0c9228294f31de12778414ad6eeb284eeb8392635321f49146200054643"
+  },
+  "stage_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-placement-fixed-elite-p660-owner-b-receipt.json",
+    "bytes": 6713,
+    "sha256": "8e39fb06385dade88b2d45ff7fc0f04dddce51008faa127c845ef787d3968a51"
+  },
+  "stage_files": {
+    "inputs.json": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-placement-fixed-elite-p660-owner-b/inputs.json",
+      "bytes": 3206,
+      "sha256": "a4f7002bc23739a8e8d2fe80d3f597ce0f9456ee67d93534ab751351ccfa565b"
+    },
+    "seed.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-placement-fixed-elite-p660-owner-b/seed.bin",
+      "bytes": 1048576,
+      "sha256": "87641dc40b0d50c1da06c6025ffd53065396a5b387dabfe0dffa7cae3b28c57b"
+    },
+    "project.objects": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-placement-fixed-elite-p660-owner-b/project.objects",
+      "bytes": 4997,
+      "sha256": "9926549dd616d382487f859e36d470cb95e6aa86e918334a08a35d41a8e4edb1"
+    },
+    "bench.fwsc": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-placement-fixed-elite-p660-owner-b/bench.fwsc",
+      "bytes": 857761,
+      "sha256": "796ae3297f44d4db0d08a3ba4d728dda3083b937102b427790a54b1f07fba9c9"
+    }
+  },
+  "canonical_execution": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/placement-fixed-elite-p660-owner-b-8s-execution.json",
+    "bytes": 9977,
+    "sha256": "d323b4f28822a8ec467e9ea06f9bb36b2de6c2dc8c7ebadddc6d40c2560c60c0"
+  },
+  "scene_keys": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/placement-fixed-p660-owner-b-6000-6500ms-8s/shift0/scene.keys",
+    "bytes": 29,
+    "sha256": "4e14a645e88846e9e08feff941807adc06409f0fe101d8d66128a6c3455c3e23"
+  },
+  "usb_script": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/placement-fixed-p660-owner-b-6000-6500ms-8s/usb-send.txt",
+    "bytes": 72,
+    "sha256": "a31cd6545bb35c6e6f62958e2c967586fe5a53d7095306115a4e033b6248059b"
+  },
+  "driver": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/run_placement_profile.py",
+    "bytes": 6035,
+    "sha256": "e35ef9173a25f378ea3b9c27448524b3dd15311f158c10fafbe907489c0d9759"
+  },
+  "pid": 5,
+  "returncode": 0,
+  "wall_seconds": 43.03,
+  "ended_utc": "2026-12-01T08:17:21.402909+00:00",
+  "artifacts": {
+    "run.log": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/placement-fixed-p660-owner-b-6000-6500ms-8s/shift0/run.log",
+      "bytes": 4189,
+      "sha256": "2b1cf0cff1053a598426ccfad57575afd70b775b9da905082e144047ed9ba971"
+    },
+    "weights.txt": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/placement-fixed-p660-owner-b-6000-6500ms-8s/shift0/weights.txt",
+      "bytes": 389527,
+      "sha256": "890a976877c09c5ef5c74a6bca1f4280cb5965b28faf10556232d3a54ce7b27b"
+    },
+    "ram.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/placement-fixed-p660-owner-b-6000-6500ms-8s/shift0/ram.bin",
+      "bytes": 1048576,
+      "sha256": "433c7847687f5c06d6497f7587c58c01c81847cb9380b46d40a9d0ab2aeaf186"
+    },
+    "stereo.s16le": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/placement-fixed-p660-owner-b-6000-6500ms-8s/shift0/stereo.s16le",
+      "bytes": 1288192,
+      "sha256": "55d03ac6a884d65223d9f7a4386acc0423b928c5943fd8c181ffb87b796abc7d"
+    },
+    "flash.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/placement-fixed-p660-owner-b-6000-6500ms-8s/shift0/flash.bin",
+      "bytes": 1048576,
+      "sha256": "87641dc40b0d50c1da06c6025ffd53065396a5b387dabfe0dffa7cae3b28c57b"
+    },
+    "scene.keys": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/placement-fixed-p660-owner-b-6000-6500ms-8s/shift0/scene.keys",
+      "bytes": 29,
+      "sha256": "4e14a645e88846e9e08feff941807adc06409f0fe101d8d66128a6c3455c3e23"
+    },
+    "work/panel.ppm": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/placement-fixed-p660-owner-b-6000-6500ms-8s/shift0/work/panel.ppm",
+      "bytes": 5068816,
+      "sha256": "caf47e29a29ccd3849de9916fd3a1d31d2bb8129d1d21c95948153af150afdb3"
+    }
+  },
+  "stage_inputs_unchanged": true,
+  "weights": {
+    "0": 22501093,
+    "1": 22501093,
+    "m0": 108725,
+    "m1": 18234
+  },
+  "sampled_milliseconds": {
+    "0": 500.02428888888886,
+    "1": 500.02428888888886
+  },
+  "seed_intact": true,
+  "complete_ram": true
+}

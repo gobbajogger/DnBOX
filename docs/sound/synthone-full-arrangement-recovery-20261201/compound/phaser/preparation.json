@@ -1,0 +1,76 @@
+{
+  "status": "SOURCE_ONLY_UNTESTED",
+  "prepared_utc": "2026-12-01T08:43:34.022453+00:00",
+  "baseline_commit": "f4dc922ec54f675852b015ada0fe6500136b743e",
+  "baseline_path": "firmware/src/dsp/s1c/s1u.c",
+  "baseline_sha256": "33278c40a568181546e2e7bcf311f58628806c4d2b879f0851403384f2d84aca",
+  "generator_sha256": "8ba33e2d538a4d91c4ca78aaed22b6b39e4854245160c370146e250aa3b7927b",
+  "test_plan_preceded_candidate_files": true,
+  "test_plan_sha256_at_preparation": "c25109610e6d7556c82f3a51bd8cfca84b6661fe8e58e30ea5f7d26aae5e3e86",
+  "mutable_production_paths": [
+    "firmware/src/dsp/s1c/s1u.c"
+  ],
+  "shared_frozen_sources": {
+    "firmware/src/dsp/s1c/s1u.h": {
+      "bytes": 6476,
+      "sha256": "6ce036dfb26ff4d6713b7eb958b3c65de57e855881325b96896f42eb1c1e308a"
+    },
+    "firmware/src/dsp/fastmath.h": {
+      "bytes": 9235,
+      "sha256": "33a89cae468154c60292de7dc377e48432b290a7b4a028de51e900b221c38d01"
+    },
+    "firmware/hal/fm_mac.h": {
+      "bytes": 4058,
+      "sha256": "88409079f2e49c41fedeac4a75526726556541013378efcb8226608829232f6d"
+    },
+    "firmware/app.ld": {
+      "bytes": 25465,
+      "sha256": "e4aae6e6180b7cdf3501d4d6aad62911d45d889fb598c0d340c089ecba20b4f5"
+    }
+  },
+  "candidates": {
+    "base": {
+      "path": "/workspace/scratch/108720a099e0/phaser-recovery/base/s1u.c",
+      "bytes": 22405,
+      "sha256": "33278c40a568181546e2e7bcf311f58628806c4d2b879f0851403384f2d84aca"
+    },
+    "coefficients": {
+      "path": "/workspace/scratch/108720a099e0/phaser-recovery/coefficients/s1u.c",
+      "bytes": 22563,
+      "sha256": "171abf6a5da1c553337c86940c584673b4d68004089ffbf6a3a33dcbd6207da8",
+      "patch": {
+        "path": "/workspace/scratch/108720a099e0/phaser-recovery/coefficients/candidate.patch",
+        "bytes": 1284,
+        "sha256": "d2a2eda6a23be2edcd47a4dd783e04f4b22cf1ca04f56f7e1f1d5600f74e87c5"
+      }
+    },
+    "cosine": {
+      "path": "/workspace/scratch/108720a099e0/phaser-recovery/cosine/s1u.c",
+      "bytes": 23007,
+      "sha256": "a890de613031cecd05b5a08ea2309498ab6c9423b29f74268522e2f70722c89e",
+      "patch": {
+        "path": "/workspace/scratch/108720a099e0/phaser-recovery/cosine/candidate.patch",
+        "bytes": 1058,
+        "sha256": "dc30b51db35cd59125c4b71b1e39c5044b520b9cd3440989f8d6e124727589bf"
+      }
+    },
+    "composed-preview": {
+      "path": "/workspace/scratch/108720a099e0/phaser-recovery/composed-preview/s1u.c",
+      "bytes": 23165,
+      "sha256": "8f04a00338f2fe78e2d50f64d9aed16d0e301abf8628a33a2af259738158da2f"
+    }
+  },
+  "source_transformations_commute": true,
+  "runtime_tests_executed": 0,
+  "compiler_invocations": 0,
+  "guest_invocations": 0,
+  "scope": "Mechanical frozen-source extraction and proposal generation only. Source composition is not behavioral equivalence.",
+  "fit": {
+    "f4_elite_xip_headroom": 412,
+    "f4_permanent_headroom": 1060,
+    "root_reported_shape_image_cost": 288,
+    "shape_composed_xip_headroom": 124,
+    "shape_composed_permanent_headroom": 772,
+    "candidate_fit_measured": false
+  }
+}

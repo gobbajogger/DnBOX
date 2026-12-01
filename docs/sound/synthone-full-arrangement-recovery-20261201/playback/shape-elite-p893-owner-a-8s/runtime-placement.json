@@ -1,0 +1,129 @@
+{
+  "status": "RUNTIME_BINDING_VERIFIED",
+  "scope": "Completed strict capture sidecar; no new guest or instruction observer",
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/shape-native-source/build/recovery-shape-elite/smk37-elite/x0x.elf",
+    "bytes": 671504,
+    "sha256": "f0b7ec9330a76a033c064fe7b0e7bce24bcca7dff44f709082a30e2dadb247b4"
+  },
+  "app": {
+    "path": "/workspace/scratch/108720a099e0/shape-native-source/build/recovery-shape-elite/smk37-elite/x0x.bin",
+    "bytes": 552548,
+    "sha256": "9f1b559f4a0a295dc225b046dc60f30aff9f3a9bda84c2bbabfd6de22fb6a4fe"
+  },
+  "ram": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shape-elite-p893-owner-a-8s/shift0/ram.bin",
+    "bytes": 1048576,
+    "sha256": "8112689fd8fd9ff0ad5925a78991a61dc7a62fc223e0daa34fe6081f16e38da7"
+  },
+  "report": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shape-elite-p893-owner-a-8s/report.json",
+    "bytes": 6948,
+    "sha256": "7729e95ec3fd9de448b6d1bff589f16d2325e2419a68f0a99c698dc63fefae7f"
+  },
+  "selectors": {
+    "s1_hot_delta": 4290805376,
+    "s1_hot_delta_hex": "0xffc07e80",
+    "expected_hot_delta": 4290805376,
+    "fm1_delay_code_delta": 0
+  },
+  "permanent": {
+    "linked_load": "0x02000180",
+    "linked_end": "0x0200c67c",
+    "ram_start": "0x01c08000",
+    "ram_end": "0x01c144fc",
+    "bytes": 50428,
+    "ram_code_matches_linked_app": true,
+    "sha256": "8a23b1b576eca7fd32476923f6b53544df6a16bbf4e71f8230db12bdafaffab2"
+  },
+  "delay_ring": {
+    "start": "0x01c144fc",
+    "end": "0x01c3afbc",
+    "bytes": 158400,
+    "former_lease_bytes": 86180,
+    "former_lease_end": "0x01c295a0",
+    "gap_to_crt_bytes": 772,
+    "nonzero_bytes_inside_former_lease": 66706,
+    "nonzero_bytes_after_former_lease": 56525,
+    "sha256": "ef661fd976c9de28ccd95c3ebae60fe2087a62b1a4814fd59142e7170fb453a7"
+  },
+  "render_entries": [
+    {
+      "name": "s1c_render",
+      "bytes": 4626,
+      "linked_entry": "0x0200a056",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c11ed6"
+    },
+    {
+      "name": "split_upper",
+      "bytes": 414,
+      "linked_entry": "0x0200b268",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c130e8"
+    },
+    {
+      "name": "split_lfo_active",
+      "bytes": 100,
+      "linked_entry": "0x0200b406",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c13286"
+    },
+    {
+      "name": "finish_room_span",
+      "bytes": 1842,
+      "linked_entry": "0x0200b46a",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c132ea"
+    },
+    {
+      "name": "s1u_phaser_run",
+      "bytes": 188,
+      "linked_entry": "0x0200c234",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c140b4"
+    },
+    {
+      "name": "phaser_ch",
+      "bytes": 362,
+      "linked_entry": "0x0200bf68",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c13de8"
+    },
+    {
+      "name": "voice_run",
+      "bytes": 472,
+      "linked_entry": "0x0201c052",
+      "region": "lease",
+      "selected_entry_with_region_selector": "0x0201c052"
+    }
+  ],
+  "final_core1_mailbox": {
+    "job": 2263,
+    "arg": 0,
+    "fn": 33608796,
+    "check": 2657382395,
+    "poll": 34107484,
+    "park": 0,
+    "alive": 1,
+    "done": 2263,
+    "bad": 0,
+    "bad_job": 0,
+    "bad_done": 0,
+    "bad_fn": 0,
+    "parked": 0,
+    "poll_max": 1905,
+    "fn_hex": "0x0200d45c",
+    "fn_exact_symbols": [
+      "core2_fx"
+    ]
+  },
+  "qualification": {
+    "all150_verified": true,
+    "load_verified": true,
+    "guard_activations": 1,
+    "full_drum_tails": false,
+    "overall_pass": false
+  },
+  "limitation": "Captured selectors and resident bytes bind the audited source entry routing after lease reclamation. This is not a per-instruction PC trace or proof of every possible runtime path."
+}

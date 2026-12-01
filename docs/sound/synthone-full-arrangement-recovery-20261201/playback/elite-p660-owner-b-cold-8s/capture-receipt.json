@@ -1,0 +1,98 @@
+{
+  "scope": "Completed strict baseline artifact inventory and observational sidecar; scoring is the unchanged reviewed replay result",
+  "status": "VALID_WORKLOAD_PERFORMANCE_FAIL",
+  "clock_validation_completed_by_replay": true,
+  "all150_verified": true,
+  "full_load_verified": true,
+  "seed_intact": true,
+  "overall_pass": false,
+  "first_failed_dma_edge": {
+    "event": "dma_edge",
+    "seq": 323,
+    "epoch": 1,
+    "scheduled_tick": 12787032834,
+    "observed_tick": 12787032853,
+    "retired_half": 0,
+    "active_half": 1,
+    "active_address": 29659960,
+    "bank_bytes": 4096,
+    "priming": false,
+    "geometry_ok": true,
+    "trace_gap": false,
+    "covered_bytes": 2048,
+    "first_write_tick": 12771364716,
+    "last_write_tick": 12771414351,
+    "retired_active_write": false,
+    "active_fingerprint": "5f500dbed81d0502",
+    "retired_fingerprint": "50eca0b622c9c9ef",
+    "active_nonzero_words": 1024,
+    "retired_nonzero_words": 1024
+  },
+  "first_failed_dma_scheduled_guest_ms": 4439.94195625,
+  "guard_onset_time": "Unknown; final counter does not timestamp onset",
+  "usb_note_evidence_lines": [
+    "[  4400 ms] usb out: 92 30 58",
+    "[  4403 ms] usb out: 92 34 58",
+    "[  4406 ms] usb out: 92 37 58",
+    "[  4409 ms] usb out: 92 3b 58",
+    "[  4412 ms] usb out: 92 3e 58",
+    "[  4415 ms] usb out: 92 41 58"
+  ],
+  "artifacts": {
+    "run.log": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p660-owner-b-cold-8s/shift0/run.log",
+      "bytes": 4094,
+      "sha256": "c28b2933ad78a553f0c52c444229a17e602b91235dd652c550ccd9c86bcdf9cd"
+    },
+    "ram.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p660-owner-b-cold-8s/shift0/ram.bin",
+      "bytes": 1048576,
+      "sha256": "ae854576fcf99ee7411953005895fec8cf13da4ee1c760bf6d3c6c75aaa69e88"
+    },
+    "stereo.s16le": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p660-owner-b-cold-8s/shift0/stereo.s16le",
+      "bytes": 1288192,
+      "sha256": "2d4b10063509ab613a54546bdefc32aa30fe8568f35d38cb6631b489527fa356"
+    },
+    "dma.jsonl": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p660-owner-b-cold-8s/shift0/dma.jsonl",
+      "bytes": 295379,
+      "sha256": "eef294e5c08d3dbd2309602a234c5c21c6d9cd2adeba33315da8e2ca7183a50e"
+    },
+    "flash.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p660-owner-b-cold-8s/shift0/flash.bin",
+      "bytes": 1048576,
+      "sha256": "11bed818c4ddcdfcd4f1a9914b3fb5d171cba506b846306bcbf56d443fab5d00"
+    },
+    "scene.keys": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p660-owner-b-cold-8s/shift0/scene.keys",
+      "bytes": 29,
+      "sha256": "4e14a645e88846e9e08feff941807adc06409f0fe101d8d66128a6c3455c3e23"
+    },
+    "result.json": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p660-owner-b-cold-8s/shift0/result.json",
+      "bytes": 2477,
+      "sha256": "867bc3aee2f203041029e4b3e47e4999a8e81d531056c83605dd0215daa9656d"
+    }
+  },
+  "panel": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p660-owner-b-cold-8s/shift0/work/panel.ppm",
+    "bytes": 5068816,
+    "sha256": "7f4c5982ccd375c4fbe47b30f2369d6be83f154ca7747b206258bed9c1eb7e71"
+  },
+  "report": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p660-owner-b-cold-8s/report.json",
+    "bytes": 6636,
+    "sha256": "7fbd03141ba86d9b83ca98169413989ddecae8015bd9a5f4fa392666dbe57f5f"
+  },
+  "stack_markers": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p660-owner-b-cold-8s/stack-markers.json",
+    "bytes": 2340,
+    "sha256": "64cd78a3b373fc79a90fe570c51103260f09824442b4607509196505fe8e77a9"
+  },
+  "execution_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p660-owner-b-cold-8s-execution.json",
+    "bytes": 8009,
+    "sha256": "05f7468c8298386c8e3b449df4416b5349312a392a6bc9a5531aed592bb98ce0"
+  }
+}

@@ -1,0 +1,7 @@
+ 200a00a:    f1 e0 72 05       	r1 = r0 - 0x3C800000
+ 200a00e:    21 ec 40 27       	if (r1 > 50331648) {
+ 200a012:    ff ea 74 e6       		goto -13080
+ 200a016:    c1 ff db 0f c9 3f 		r1 = 1070141403 <_xdata_end+0x3DBE604C : 3fc90fda >
+ 200a01c:    3f e5 00 01       		r0 = r0 + r1 (f)
+                               	}
+ 200a020:    ff ea 36 dd       	goto -17812 <fm_sin_pi : 2005a90 >

@@ -1,0 +1,2 @@
+{"status":"MISMATCH","phase":"directed","variant":1,"case":0,"kind":"arena_word","offset":6,"expected_word":"bc358494","actual_word":"bc35791a"}
+controls words pm=bf800000 rate=00000000 width=bf800000 feedback=bf7d70a4 sr=45fa0000 layout=0

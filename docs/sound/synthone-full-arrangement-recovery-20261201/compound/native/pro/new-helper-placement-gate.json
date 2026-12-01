@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "scope": "Explicit helper and math-callee permanent closure after successful full two-decoder audit",
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/compound-native-source/build/recovery-compound-pro/smk37/x0x.elf",
+    "bytes": 671532,
+    "sha256": "8a90d7266f4ff2068481d78fb0ec6adf94a0af7c0748cd950310ac022148ac45"
+  },
+  "permanent_linked_range": [
+    "0x2000180",
+    "0x200c65c"
+  ],
+  "symbols": {
+    "phaser_stage_cos": {
+      "linked": "0x200a00a",
+      "bytes": 26,
+      "permanent_runtime": "0x1c11e8a"
+    },
+    "phaser_ch": {
+      "linked": "0x200bf36",
+      "bytes": 332,
+      "permanent_runtime": "0x1c13db6"
+    },
+    "s1u_phaser_run": {
+      "linked": "0x200c1e4",
+      "bytes": 236,
+      "permanent_runtime": "0x1c14064"
+    },
+    "fm_sin_pi": {
+      "linked": "0x2005a90",
+      "bytes": 74,
+      "permanent_runtime": "0x1c0d910"
+    },
+    "fm_cosf": {
+      "linked": "0x2006cfe",
+      "bytes": 42,
+      "permanent_runtime": "0x1c0eb7e"
+    },
+    "fm_expf": {
+      "linked": "0x2002670",
+      "bytes": 80,
+      "permanent_runtime": "0x1c0a4f0"
+    }
+  }
+}

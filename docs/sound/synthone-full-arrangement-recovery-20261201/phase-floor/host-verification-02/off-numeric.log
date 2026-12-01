@@ -1,0 +1,1 @@
+{"status":"PASS","mode":"numeric","native_floor":0,"cases":21643037,"phase_compares":43286074,"floor_compares":21643037,"signed_zero_floor_differences":0,"exhaustive_phase_bin_words":16777218,"raw_seeded_cases":4194304,"fnv64":"1ade36886165fcc9"}

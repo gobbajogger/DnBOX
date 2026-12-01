@@ -1,0 +1,88 @@
+{
+  "baseline_commit": "c11779906889bb20de72f7da6df621f162415aa9",
+  "status": "HOST_PASS_NATIVE_UNTESTED",
+  "executed_commands": [
+    {
+      "argv": [
+        "python",
+        "shape-compact-recovery/unit/run.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "python",
+        "shape-compact-recovery/check.py"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "primitive_comparisons": {
+    "morph": 3183753,
+    "plain": 3183753,
+    "bandlimited_helper": 3183753,
+    "total": 9551259,
+    "bit_exact": true
+  },
+  "source_evaluation_witness": {
+    "base_blep": 2,
+    "candidate_blep": 2,
+    "native_performance_claim": false
+  },
+  "integration": {
+    "bytes": 9116528,
+    "sha256": "1b8ca50b6249ff67c7ff9a7d9735aeb53038b0223f7bb9198ceba4bc9ba0b663",
+    "bit_exact": true,
+    "scope": "907 short factory/INIT smokes; directed six-voice/two-owner/worker/aliasing/control/retime/zero-length cases; not concurrent or long-arrangement proof"
+  },
+  "files": {
+    "base/s1c.c": {
+      "bytes": 151771,
+      "sha256": "7956bcb8d97b8d323d8728574a3a4db1bda3b3843cbb49a3e7e93073dad57384"
+    },
+    "candidate/s1c.c": {
+      "bytes": 151785,
+      "sha256": "038a617be26bfd9ca0d80c764f49c156ffc8769d6c606792ffc8d6a3091d8a76"
+    },
+    "candidate.patch": {
+      "bytes": 2156,
+      "sha256": "737d947b14acf22fb186cc419e1ce194d9599c5cd48cb58cf5305fa0eb08b076"
+    },
+    "unit/test.c": {
+      "bytes": 3422,
+      "sha256": "859ce7328281a60acf6649d2dbc48f26c0fe6f404b4d14376c14df6bacea1531"
+    },
+    "unit/run.py": {
+      "bytes": 2095,
+      "sha256": "1e71d71905d63ac518f7a5b982d41876ff90f2a2bdefc4d56abf466575155098"
+    },
+    "unit/green-receipt.json": {
+      "bytes": 875,
+      "sha256": "2157c4dd9ba083bf80807aadb96a22be77c7bbd6f48545cd9544cbf6fd5d77dd"
+    },
+    "exercise.c": {
+      "bytes": 5588,
+      "sha256": "eeb72a9096e7068641bc8d3619b8ac1021c6b313947321916d953e6b7ac8003a"
+    },
+    "check.py": {
+      "bytes": 1909,
+      "sha256": "837b6210e447e95815f213a4873d834f8969a2f39c8f5af88e4d78a475c668e7"
+    },
+    "base/build.log": {
+      "bytes": 1623,
+      "sha256": "b415568595dc28364e2dd470de81f048ef32324b8d5071daa099b07c29a73972"
+    },
+    "candidate/build.log": {
+      "bytes": 1658,
+      "sha256": "d568251c1e66301e8eb06f01fb54638a7194526c553d5d752232522f83c1a93a"
+    },
+    "base/run.log": {
+      "bytes": 593,
+      "sha256": "7f876df495541e2e03541ca95e90d5cd0255d0651674d4eff9d0603cf8600820"
+    },
+    "candidate/run.log": {
+      "bytes": 593,
+      "sha256": "7f876df495541e2e03541ca95e90d5cd0255d0651674d4eff9d0603cf8600820"
+    }
+  }
+}

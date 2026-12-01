@@ -1,0 +1,830 @@
+{
+  "status": "BOTH_MODELS_FIT_AUDIT_AND_STATIC_CODE_INSPECTION_PASS",
+  "candidate_commit": "c11779906889bb20de72f7da6df621f162415aa9",
+  "base_commit": "f4dc922ec54f675852b015ada0fe6500136b743e",
+  "source_setup": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/source-setup.json",
+    "bytes": 4144,
+    "sha256": "91a7e9179a5316cbab12545aecd79308fef867985ab88b0e3f6c61fbac22678e"
+  },
+  "models": {
+    "elite": {
+      "build_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/recovery-shape-elite/receipt.json",
+        "bytes": 15277,
+        "sha256": "a4fcfee053b65789f68f970fb53317b52db2b04bfc6c4b31cd72e3561f3dcd3a"
+      },
+      "baseline_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/placement-native/recovery-placement-fixed-elite/receipt.json",
+        "bytes": 16273,
+        "sha256": "180fb25aa58a0aa79af8036912f59e3444ecdc02447a946fdf2dc50f17ff36f5"
+      },
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/shape-native-source/build/recovery-shape-elite/smk37-elite/x0x.elf",
+        "bytes": 671504,
+        "sha256": "f0b7ec9330a76a033c064fe7b0e7bce24bcca7dff44f709082a30e2dadb247b4"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/shape-native-source/build/recovery-shape-elite/x0x-smk37-elite.fwsc",
+        "bytes": 857761,
+        "sha256": "08fcfc4d633a60ffbbd7ad9b5df70984e25b39e3f604486ad874714c34e3d72b"
+      },
+      "app_bytes": 552548,
+      "app_delta_bytes": 288,
+      "xip_free_bytes": 124,
+      "ordinary_ram_free_bytes": 724,
+      "permanent_bytes": 50428,
+      "permanent_delta_bytes": 288,
+      "lease_bytes": 86180,
+      "pool_margin_bytes": 688,
+      "ring_start": "0x1c144fc",
+      "ring_end": "0x1c3afbc",
+      "ring_bytes": 158400,
+      "ring_to_crt_gap_bytes": 772,
+      "symbol_sizes": {
+        "shape_morph": {
+          "baseline": 308,
+          "candidate": 596,
+          "delta": 288
+        },
+        "osc_pair": {
+          "baseline": 366,
+          "candidate": 366,
+          "delta": 0
+        },
+        "voice_run_generic": {
+          "baseline": 2660,
+          "candidate": 2660,
+          "delta": 0
+        },
+        "s1c_render": {
+          "baseline": 4626,
+          "candidate": 4626,
+          "delta": 0
+        },
+        "split_upper": {
+          "baseline": 414,
+          "candidate": 414,
+          "delta": 0
+        },
+        "voice_run": {
+          "baseline": 472,
+          "candidate": 472,
+          "delta": 0
+        }
+      },
+      "audited_transfers": 7082,
+      "full_placement_audit_pass": true,
+      "idle_audit_pass": true,
+      "static_frames": {
+        "shape_morph": {
+          "unchanged_stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -16",
+            "sp += 16",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "static_frame_bytes": 68,
+          "delta_bytes": 0
+        },
+        "osc_pair": {
+          "unchanged_stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -28",
+            "sp += 28",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "static_frame_bytes": 80,
+          "delta_bytes": 0
+        },
+        "voice_run_generic": {
+          "unchanged_stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -36",
+            "sp += 36",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "static_frame_bytes": 88,
+          "delta_bytes": 0
+        },
+        "s1c_render": {
+          "unchanged_stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -816",
+            "sp += 816",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "static_frame_bytes": 868,
+          "delta_bytes": 0
+        },
+        "split_upper": {
+          "unchanged_stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -44",
+            "sp += 44",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "static_frame_bytes": 96,
+          "delta_bytes": 0
+        },
+        "voice_run": {
+          "unchanged_stack_operations": [
+            "[--sp] = {rets, r10-r4}",
+            "{pc, r10-r4} = [sp++]",
+            "{pc, r10-r4} = [sp++]"
+          ],
+          "static_frame_bytes": 32,
+          "delta_bytes": 0
+        }
+      },
+      "function_inspection": {
+        "baseline-shape_morph": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/elite-baseline-shape_morph.function.txt",
+            "bytes": 4996,
+            "sha256": "c0c50d6556cfe53a38c24f8f6b5b5021e76a40852e3a51b37a625f912f1deb12"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -16",
+            "sp += 16",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 2006d54:    7f 04             \t[--sp] = {rets, r15-r4}",
+            " 2006d56:    e2 9c             \tsp += -16",
+            " 2006d58:    45 20             \tr5 = 0"
+          ]
+        },
+        "candidate-shape_morph": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/elite-candidate-shape_morph.function.txt",
+            "bytes": 9411,
+            "sha256": "6a0bb79851e510e031be3108fea115793214ef36a56adcd75166c0e206f2d266"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -16",
+            "sp += 16",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 2006d54:    7f 04             \t[--sp] = {rets, r15-r4}",
+            " 2006d56:    e2 9c             \tsp += -16",
+            " 2006d58:    15 16             \tr5 = r1"
+          ]
+        },
+        "baseline-osc_pair": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/elite-baseline-osc_pair.function.txt",
+            "bytes": 6071,
+            "sha256": "8b66aa720da45b31ddc53ee5a9cd509882797799eeffeecadf0d2e447755d5c8"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -28",
+            "sp += 28",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 2006e88:    7f 04             \t[--sp] = {rets, r15-r4}",
+            " 2006e8a:    e2 99             \tsp += -28",
+            " 2006e8c:    04 d6             \tr4 = r0  #"
+          ]
+        },
+        "candidate-osc_pair": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/elite-candidate-osc_pair.function.txt",
+            "bytes": 6071,
+            "sha256": "9d7bfd5a37fe948f9622f34691ae1e70c24d2e8b4bad5fdbe0ad3233406bee26"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -28",
+            "sp += 28",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 2006fa8:    7f 04             \t[--sp] = {rets, r15-r4}",
+            " 2006faa:    e2 99             \tsp += -28",
+            " 2006fac:    04 d6             \tr4 = r0  #"
+          ]
+        },
+        "baseline-voice_run_generic": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/elite-baseline-voice_run_generic.function.txt",
+            "bytes": 41798,
+            "sha256": "c25b451e4e92b910b158030f8b6bd09e5baeaeb5747242b8d96e2e7332091118"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -36",
+            "sp += 36",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 2006ff6:    7f 04             \t[--sp] = {rets, r15-r4}",
+            " 2006ff8:    e2 97             \tsp += -36",
+            " 2006ffa:    1b 16             \tr11 = r1"
+          ]
+        },
+        "candidate-voice_run_generic": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/elite-candidate-voice_run_generic.function.txt",
+            "bytes": 41798,
+            "sha256": "086a4e16cc22c45d48ae06a7978169a8e5007f497b891e0d520d496c8720f25d"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -36",
+            "sp += 36",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 2007116:    7f 04             \t[--sp] = {rets, r15-r4}",
+            " 2007118:    e2 97             \tsp += -36",
+            " 200711a:    1b 16             \tr11 = r1"
+          ]
+        },
+        "baseline-s1c_render": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/elite-baseline-s1c_render.function.txt",
+            "bytes": 79606,
+            "sha256": "2883322771aea6d422881e7cee2d7a3e53d1a3c266d49cd5ece3ab66bee74ddc"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -816",
+            "sp += 816",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 2009f36:    7f 04             \t[--sp] = {rets, r15-r4}",
+            " 2009f38:    f0 e8 d0 1c       \tsp += -816",
+            " 2009f3c:    0d 16             \tr13 = r0"
+          ]
+        },
+        "candidate-s1c_render": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/elite-candidate-s1c_render.function.txt",
+            "bytes": 79606,
+            "sha256": "f3039b2951cb345442b6aededb7fec09621ee14c03ee04908255485d9664889c"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -816",
+            "sp += 816",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 200a056:    7f 04             \t[--sp] = {rets, r15-r4}",
+            " 200a058:    f0 e8 d0 1c       \tsp += -816",
+            " 200a05c:    0d 16             \tr13 = r0"
+          ]
+        },
+        "baseline-split_upper": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/elite-baseline-split_upper.function.txt",
+            "bytes": 7217,
+            "sha256": "8f0e8899611f0839baa1648d5e48977551dcf6091a2743aaf852497cd59581d1"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -44",
+            "sp += 44",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 200b148:    7f 04             \t[--sp] = {rets, r15-r4}",
+            " 200b14a:    e2 95             \tsp += -44",
+            " 200b14c:    c0 ff 80 b7 c3 01 \tr0 = 29603712 <draw_mix.hist_ms : 1c3b780 >"
+          ]
+        },
+        "candidate-split_upper": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/elite-candidate-split_upper.function.txt",
+            "bytes": 7217,
+            "sha256": "90490d93ea910cb3b74705c24a6f93b5643d21dd1e859fa68993fc5ad89ed4ac"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -44",
+            "sp += 44",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 200b268:    7f 04             \t[--sp] = {rets, r15-r4}",
+            " 200b26a:    e2 95             \tsp += -44",
+            " 200b26c:    c0 ff 80 b7 c3 01 \tr0 = 29603712 <draw_mix.hist_ms : 1c3b780 >"
+          ]
+        },
+        "baseline-voice_run": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/elite-baseline-voice_run.function.txt",
+            "bytes": 9450,
+            "sha256": "dc680b14ab05f100ee090f462d4b42776f83ce81102d94e4cc5835570a869b9b"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r10-r4}",
+            "{pc, r10-r4} = [sp++]",
+            "{pc, r10-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 201bf32:    7a 04             \t[--sp] = {rets, r10-r4}",
+            " 201bf34:    d4 e9 20 a0       \tr10 = [sp+32]",
+            " 201bf38:    38 16             \tr8 = r3"
+          ]
+        },
+        "candidate-voice_run": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/elite-candidate-voice_run.function.txt",
+            "bytes": 9450,
+            "sha256": "8caae00469ff72cfc18769881821006f6353b2828c95b39792f25d563833573e"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r10-r4}",
+            "{pc, r10-r4} = [sp++]",
+            "{pc, r10-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 201c052:    7a 04             \t[--sp] = {rets, r10-r4}",
+            " 201c054:    d4 e9 20 a0       \tr10 = [sp+32]",
+            " 201c058:    38 16             \tr8 = r3"
+          ]
+        }
+      }
+    },
+    "pro": {
+      "build_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/recovery-shape-pro/receipt.json",
+        "bytes": 15124,
+        "sha256": "b962370424692b9c5acdb6088b71fe70053b24ff0b47f42d94fcf9dfda08097c"
+      },
+      "baseline_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/placement-native/recovery-placement-fixed-pro/receipt.json",
+        "bytes": 16121,
+        "sha256": "12440a62400142767a5e4ac1ea2610ae5aa56d1732ec085345a4fb63e7bd3656"
+      },
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/shape-native-source/build/recovery-shape-pro/smk37/x0x.elf",
+        "bytes": 671496,
+        "sha256": "f1bdfaf4034e75a607ed55be411e2869255d5b66d0b41f4afb5f572c0dd6b636"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/shape-native-source/build/recovery-shape-pro/x0x-smk37.fwsc",
+        "bytes": 857761,
+        "sha256": "1567d6d36f7cac8300562bc9b15a3b94dedcc2a2ef51bb7fb6843ef89f89f735"
+      },
+      "app_bytes": 552540,
+      "app_delta_bytes": 288,
+      "xip_free_bytes": 132,
+      "ordinary_ram_free_bytes": 724,
+      "permanent_bytes": 50428,
+      "permanent_delta_bytes": 288,
+      "lease_bytes": 86180,
+      "pool_margin_bytes": 688,
+      "ring_start": "0x1c144fc",
+      "ring_end": "0x1c3afbc",
+      "ring_bytes": 158400,
+      "ring_to_crt_gap_bytes": 772,
+      "symbol_sizes": {
+        "shape_morph": {
+          "baseline": 308,
+          "candidate": 596,
+          "delta": 288
+        },
+        "osc_pair": {
+          "baseline": 366,
+          "candidate": 366,
+          "delta": 0
+        },
+        "voice_run_generic": {
+          "baseline": 2660,
+          "candidate": 2660,
+          "delta": 0
+        },
+        "s1c_render": {
+          "baseline": 4626,
+          "candidate": 4626,
+          "delta": 0
+        },
+        "split_upper": {
+          "baseline": 414,
+          "candidate": 414,
+          "delta": 0
+        },
+        "voice_run": {
+          "baseline": 472,
+          "candidate": 472,
+          "delta": 0
+        }
+      },
+      "audited_transfers": 7082,
+      "full_placement_audit_pass": true,
+      "idle_audit_pass": true,
+      "static_frames": {
+        "shape_morph": {
+          "unchanged_stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -16",
+            "sp += 16",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "static_frame_bytes": 68,
+          "delta_bytes": 0
+        },
+        "osc_pair": {
+          "unchanged_stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -28",
+            "sp += 28",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "static_frame_bytes": 80,
+          "delta_bytes": 0
+        },
+        "voice_run_generic": {
+          "unchanged_stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -36",
+            "sp += 36",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "static_frame_bytes": 88,
+          "delta_bytes": 0
+        },
+        "s1c_render": {
+          "unchanged_stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -816",
+            "sp += 816",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "static_frame_bytes": 868,
+          "delta_bytes": 0
+        },
+        "split_upper": {
+          "unchanged_stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -44",
+            "sp += 44",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "static_frame_bytes": 96,
+          "delta_bytes": 0
+        },
+        "voice_run": {
+          "unchanged_stack_operations": [
+            "[--sp] = {rets, r10-r4}",
+            "{pc, r10-r4} = [sp++]",
+            "{pc, r10-r4} = [sp++]"
+          ],
+          "static_frame_bytes": 32,
+          "delta_bytes": 0
+        }
+      },
+      "function_inspection": {
+        "baseline-shape_morph": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/pro-baseline-shape_morph.function.txt",
+            "bytes": 4996,
+            "sha256": "c0c50d6556cfe53a38c24f8f6b5b5021e76a40852e3a51b37a625f912f1deb12"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -16",
+            "sp += 16",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 2006d54:    7f 04             \t[--sp] = {rets, r15-r4}",
+            " 2006d56:    e2 9c             \tsp += -16",
+            " 2006d58:    45 20             \tr5 = 0"
+          ]
+        },
+        "candidate-shape_morph": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/pro-candidate-shape_morph.function.txt",
+            "bytes": 9411,
+            "sha256": "6a0bb79851e510e031be3108fea115793214ef36a56adcd75166c0e206f2d266"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -16",
+            "sp += 16",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 2006d54:    7f 04             \t[--sp] = {rets, r15-r4}",
+            " 2006d56:    e2 9c             \tsp += -16",
+            " 2006d58:    15 16             \tr5 = r1"
+          ]
+        },
+        "baseline-osc_pair": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/pro-baseline-osc_pair.function.txt",
+            "bytes": 6071,
+            "sha256": "8b66aa720da45b31ddc53ee5a9cd509882797799eeffeecadf0d2e447755d5c8"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -28",
+            "sp += 28",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 2006e88:    7f 04             \t[--sp] = {rets, r15-r4}",
+            " 2006e8a:    e2 99             \tsp += -28",
+            " 2006e8c:    04 d6             \tr4 = r0  #"
+          ]
+        },
+        "candidate-osc_pair": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/pro-candidate-osc_pair.function.txt",
+            "bytes": 6071,
+            "sha256": "9d7bfd5a37fe948f9622f34691ae1e70c24d2e8b4bad5fdbe0ad3233406bee26"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -28",
+            "sp += 28",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 2006fa8:    7f 04             \t[--sp] = {rets, r15-r4}",
+            " 2006faa:    e2 99             \tsp += -28",
+            " 2006fac:    04 d6             \tr4 = r0  #"
+          ]
+        },
+        "baseline-voice_run_generic": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/pro-baseline-voice_run_generic.function.txt",
+            "bytes": 41798,
+            "sha256": "c25b451e4e92b910b158030f8b6bd09e5baeaeb5747242b8d96e2e7332091118"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -36",
+            "sp += 36",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 2006ff6:    7f 04             \t[--sp] = {rets, r15-r4}",
+            " 2006ff8:    e2 97             \tsp += -36",
+            " 2006ffa:    1b 16             \tr11 = r1"
+          ]
+        },
+        "candidate-voice_run_generic": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/pro-candidate-voice_run_generic.function.txt",
+            "bytes": 41798,
+            "sha256": "086a4e16cc22c45d48ae06a7978169a8e5007f497b891e0d520d496c8720f25d"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -36",
+            "sp += 36",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 2007116:    7f 04             \t[--sp] = {rets, r15-r4}",
+            " 2007118:    e2 97             \tsp += -36",
+            " 200711a:    1b 16             \tr11 = r1"
+          ]
+        },
+        "baseline-s1c_render": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/pro-baseline-s1c_render.function.txt",
+            "bytes": 79606,
+            "sha256": "faf36b4a80982b1b958593bdb4c7c272d69f18899c6f7d6652d9f4726d3501bc"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -816",
+            "sp += 816",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 2009f36:    7f 04             \t[--sp] = {rets, r15-r4}",
+            " 2009f38:    f0 e8 d0 1c       \tsp += -816",
+            " 2009f3c:    0d 16             \tr13 = r0"
+          ]
+        },
+        "candidate-s1c_render": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/pro-candidate-s1c_render.function.txt",
+            "bytes": 79606,
+            "sha256": "daaf5b5cf2e4bfc3c725f9744f0f82b488499c643b8bd5c28c17ff294c116d62"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -816",
+            "sp += 816",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 200a056:    7f 04             \t[--sp] = {rets, r15-r4}",
+            " 200a058:    f0 e8 d0 1c       \tsp += -816",
+            " 200a05c:    0d 16             \tr13 = r0"
+          ]
+        },
+        "baseline-split_upper": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/pro-baseline-split_upper.function.txt",
+            "bytes": 7217,
+            "sha256": "8f0e8899611f0839baa1648d5e48977551dcf6091a2743aaf852497cd59581d1"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -44",
+            "sp += 44",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 200b148:    7f 04             \t[--sp] = {rets, r15-r4}",
+            " 200b14a:    e2 95             \tsp += -44",
+            " 200b14c:    c0 ff 80 b7 c3 01 \tr0 = 29603712 <draw_mix.hist_ms : 1c3b780 >"
+          ]
+        },
+        "candidate-split_upper": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/pro-candidate-split_upper.function.txt",
+            "bytes": 7217,
+            "sha256": "90490d93ea910cb3b74705c24a6f93b5643d21dd1e859fa68993fc5ad89ed4ac"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r15-r4}",
+            "sp += -44",
+            "sp += 44",
+            "{pc, r15-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 200b268:    7f 04             \t[--sp] = {rets, r15-r4}",
+            " 200b26a:    e2 95             \tsp += -44",
+            " 200b26c:    c0 ff 80 b7 c3 01 \tr0 = 29603712 <draw_mix.hist_ms : 1c3b780 >"
+          ]
+        },
+        "baseline-voice_run": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/pro-baseline-voice_run.function.txt",
+            "bytes": 9450,
+            "sha256": "dc680b14ab05f100ee090f462d4b42776f83ce81102d94e4cc5835570a869b9b"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r10-r4}",
+            "{pc, r10-r4} = [sp++]",
+            "{pc, r10-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 201bf32:    7a 04             \t[--sp] = {rets, r10-r4}",
+            " 201bf34:    d4 e9 20 a0       \tr10 = [sp+32]",
+            " 201bf38:    38 16             \tr8 = r3"
+          ]
+        },
+        "candidate-voice_run": {
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/pro-candidate-voice_run.function.txt",
+            "bytes": 9450,
+            "sha256": "8caae00469ff72cfc18769881821006f6353b2828c95b39792f25d563833573e"
+          },
+          "stack_operations": [
+            "[--sp] = {rets, r10-r4}",
+            "{pc, r10-r4} = [sp++]",
+            "{pc, r10-r4} = [sp++]"
+          ],
+          "first_instructions": [
+            " 201c052:    7a 04             \t[--sp] = {rets, r10-r4}",
+            " 201c054:    d4 e9 20 a0       \tr10 = [sp+32]",
+            " 201c058:    38 16             \tr8 = r3"
+          ]
+        }
+      }
+    }
+  },
+  "elite_pro_selected_code_identity": {
+    "shape_morph": {
+      "same_address_and_size": true,
+      "linked_bytes_identical": true,
+      "different_byte_offsets": [],
+      "elite_sha256": "35cbbd861820d48afe6924248e37fb8261c3b43e128a31518996ca65751c7fee",
+      "pro_sha256": "35cbbd861820d48afe6924248e37fb8261c3b43e128a31518996ca65751c7fee"
+    },
+    "osc_pair": {
+      "same_address_and_size": true,
+      "linked_bytes_identical": true,
+      "different_byte_offsets": [],
+      "elite_sha256": "a3c33fb3b03d95924b754caac0ae2d1bc7a74cab386ba6470757f5665577d061",
+      "pro_sha256": "a3c33fb3b03d95924b754caac0ae2d1bc7a74cab386ba6470757f5665577d061"
+    },
+    "voice_run_generic": {
+      "same_address_and_size": true,
+      "linked_bytes_identical": true,
+      "different_byte_offsets": [],
+      "elite_sha256": "9492dee7ef42bcb187847ec00a93314bc839799e3a4e2a1e03471c2445a5b57a",
+      "pro_sha256": "9492dee7ef42bcb187847ec00a93314bc839799e3a4e2a1e03471c2445a5b57a"
+    },
+    "s1c_render": {
+      "same_address_and_size": true,
+      "linked_bytes_identical": false,
+      "different_byte_offsets": [
+        528,
+        1544,
+        1712
+      ],
+      "elite_sha256": "af2ea80a5db8f1247906e18cce0a1e0c296594c38514243361d839f821ae147e",
+      "pro_sha256": "69d366a1240d2b2fb601b56ad81da768c82d9fde470d55d2290dd445ddc9ee26",
+      "resolution": "Only the three absolute one-past-end pointers to identical smooth_bits data differ by model.",
+      "data_targets": {
+        "elite": {
+          "smooth_bits_address": "0x2077b4c",
+          "bytes": 19,
+          "end_pointer": "0x2077b5f",
+          "sha256": "c08e9c161af05019c151f6623f64b27900fdf6e3dffbae6744d4db39f54e7dad"
+        },
+        "pro": {
+          "smooth_bits_address": "0x2077b42",
+          "bytes": 19,
+          "end_pointer": "0x2077b55",
+          "sha256": "c08e9c161af05019c151f6623f64b27900fdf6e3dffbae6744d4db39f54e7dad"
+        }
+      }
+    },
+    "split_upper": {
+      "same_address_and_size": true,
+      "linked_bytes_identical": true,
+      "different_byte_offsets": [],
+      "elite_sha256": "be6e2b26ba92a99398bf9ab553d4e7847ebe14f92196aaf3b15a873e2582945f",
+      "pro_sha256": "be6e2b26ba92a99398bf9ab553d4e7847ebe14f92196aaf3b15a873e2582945f"
+    },
+    "voice_run": {
+      "same_address_and_size": true,
+      "linked_bytes_identical": true,
+      "different_byte_offsets": [],
+      "elite_sha256": "c567ba5b302714e7626e598be1c285843da6ba8cd0723946c68e4ace0c79fc17",
+      "pro_sha256": "c567ba5b302714e7626e598be1c285843da6ba8cd0723946c68e4ace0c79fc17"
+    }
+  },
+  "actual_r3_analysis": {
+    "scope": "Static linked R3 path inspection; not an instruction-count benchmark or semantic proof",
+    "pure_triangle": {
+      "condition": "k==0 and !(f>0)",
+      "branches": [
+        "0x02006d5a",
+        "0x02006d5e"
+      ],
+      "body": [
+        "0x02006d62",
+        "0x02006d88"
+      ],
+      "epilogue": [
+        "0x02006fa4",
+        "0x02006fa6"
+      ],
+      "reachable_float_divisions": 0,
+      "baseline_unconditional_divisions": [
+        "0x02006d64",
+        "0x02006d88"
+      ]
+    },
+    "pulse_to_saw_k2": {
+      "conditional_shared_phase_division_sites": [
+        "0x02006d92",
+        "0x02006ef0"
+      ],
+      "conditional_shifted_phase_division_sites": [
+        "0x02006f38",
+        "0x02006f62"
+      ],
+      "each_pair_mutually_exclusive": true,
+      "interior_regions_skip_division": true,
+      "dynamic_divisions": {
+        "baseline": [
+          2,
+          3
+        ],
+        "candidate": [
+          0,
+          2
+        ]
+      },
+      "phase_correction_register": "r8",
+      "reused_at": [
+        "0x02006f7a",
+        "0x02006f94"
+      ],
+      "retained_f1_morph_arithmetic": [
+        "subtract at0x02006f98",
+        "multiply at0x02006f9c",
+        "add at0x02006fa0"
+      ],
+      "qualification": "Baseline machine code already shares its phase correction across generic iterations. The candidate avoids speculative edge calculations and generic unused-shape preparation; do not claim a source-level duplicate necessarily survived baseline compilation."
+    },
+    "stack_limitation": "Static function frames only; these were recorded before candidate full-scene captures. Frame sizes do not establish global maximum stack use."
+  },
+  "resolved_summary_assumption": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shape-native/fit-code-stack-summary-attempt1-error.json",
+    "bytes": 1174,
+    "sha256": "a976b612895f6ce00f5c8095583e40790e4f7310703f1c6f6e97c95e1130df1b"
+  },
+  "qualification": "Build and linked-code evidence only; native parity belongs to dsp_profile and strict timing is recorded separately."
+}

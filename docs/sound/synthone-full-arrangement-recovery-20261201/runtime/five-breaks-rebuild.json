@@ -1,0 +1,23 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "/workspace/scratch/108720a099e0/firmware/tools/default_breaks.py",
+    "/workspace/scratch/108720a099e0/recovery-runtime/five-breaks-rebuilt"
+  ],
+  "returncode": 0,
+  "stdout": "slot1.img 60237 B\nslot2.img 50061 B\n",
+  "stderr": "",
+  "outputs": [
+    {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/five-breaks-rebuilt/slot1.img",
+      "sha256": "77ae0a208740797b35f5a92164980e8a48b1529e5c003ff9e706481719500cf8",
+      "matches_published": true
+    },
+    {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/five-breaks-rebuilt/slot2.img",
+      "sha256": "5c87d668124fff63d092acb0493c94515a9010463c148c0fc9bf522bea0ee947",
+      "matches_published": true
+    }
+  ]
+}
