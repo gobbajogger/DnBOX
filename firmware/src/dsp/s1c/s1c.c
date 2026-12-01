@@ -297,12 +297,19 @@ static inline __attribute__((always_inline)) float blep(float t, float dt)
     return 0.0f;
 }
 /* the four morph shapes: triangle, square, 1/8 pulse, saw; polyBLEP when band-limiting is on */
-static S1_GENERIC_CODE(shape) float shape(int k, float t, float dt, int bl)
+static inline __attribute__((always_inline)) float shape(int k, float t, float dt, int bl)
 {
     if (k == 0) return t < 0.5f ? 4.0f * t - 1.0f : 3.0f - 4.0f * t;
     if (k == 3) return 2.0f * t - 1.0f - (bl ? blep(t, dt) : 0.0f);
     float w = k == 1 ? 0.5f : 0.125f, y = t < w ? -1.0f : 1.0f;
     if (bl) { float u = t + 1.0f - w; if (u >= 1.0f) u -= 1.0f; y += blep(u, dt) - blep(t, dt); }
+    return y;
+}
+/* Both shapes of a morph in one call: the shared edge correction is computed once. */
+static S1_GENERIC_CODE(shape) float shape_morph(int k, float f, float t, float dt, int bl)
+{
+    float y = shape(k, t, dt, bl);
+    if (f > 0.0f) y += f * (shape(k + 1, t, dt, bl) - y);
     return y;
 }
 static float morph_step(uint32_t *ph, float dt, float pos, int bl, uint32_t step)
@@ -311,8 +318,7 @@ static float morph_step(uint32_t *ph, float dt, float pos, int bl, uint32_t step
     if (pos > 1.0f) pos -= (int)pos;
     float f = pos * 3.0f; int k = (int)f; if (k > 2) k = 2;
     f -= k;
-    float y = shape(k, t, dt, bl);
-    if (f > 0.0f) y += f * (shape(k + 1, t, dt, bl) - y);
+    float y = shape_morph(k, f, t, dt, bl);
     *ph += step;
     return y;
 }
