@@ -48,7 +48,7 @@ static void required_drum_content(const char *screen) {
     /* one readout per stage (FINAL-REFERENCES): the physical 99% duration, lettered only in the
      * shared MARACAS AD row; the knob % only where the owner has no curve */
     int ma=matrix_value(PR(R_ENG,T_808,D8_CP,4))!=0;
-    const char *title=ma?"MARACAS AD":k==1?"MARACAS ATTACK":"CLAP DECAY";
+    const char *title=ma?"MARACAS AD":k==1?"ATTACK":"CLAP DECAY";
     drum_curve_t c;double ms=-1;
     if(k==1){float m;engine_param_si(T_808,D8_CP,3,matrix_value(r),&m);ms=m;}
     else if(ma){if(engine_drum808_param_curve_preview(D8_CP,2,1,matrix_value(r),&c)==D8S_MA+1)ms=c.fall*4.60517f;}
@@ -292,7 +292,7 @@ static void required_header(const char *screen) {
  int name=0,ctx=0,bpm=0;
  for(unsigned k=0;k<geo_nframe;k++){const geo_label *e=&geo_frame[k];if(e->y>=HDR_H)continue;
   if(e->x<=8&&e->f==&FONT_B)name=1;
-  else if(e->x>=120&&e->x<180&&(e->text[0]=='P'||e->text[0]=='S'||!strncmp(e->text,"STEP",4)))ctx=1;
+  else if(e->x>=120&&e->x<180&&(e->text[0]=='P'||!strncmp(e->text,"BAR ",4)||!strncmp(e->text,"STEP",4)))ctx=1;
   else if(e->x>=150){const char *q=e->text;int d=*q!=0;for(;*q;q++)if(*q<'0'||*q>'9')d=0;if(d)bpm=1;}}
  header_checks++;
  if(!name||!ctx||!bpm){header_bad++;printf("HEADER_MISSING screen=%s name=%d context=%d bpm=%d\n",screen,name,ctx,bpm);}

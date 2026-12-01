@@ -42,7 +42,7 @@ def instrument(root):
 }'''
     text=wrap(text,sig,'cv_text',wrapper);gfx.write_text(text)
     ui=root/'firmware/src/app/ui.c';body=ui.read_text()
-    a='    for(int x=1;x<=span;x++) {' if '    for(int x=1;x<=span;x++) {' in body else '    for(int x=1;x<=214;x++) {'
+    a=next(k for k in ('    cv_poly_aa(amp_points,used,ink);','    for(int x=1;x<=span;x++) {','    for(int x=1;x<=214;x++) {') if k in body)
     body=once(body,a,'''    uint16_t envelope_before[CV_MAX];first_snapshot(envelope_before);
     first_glyph_type="envelope-curve";first_ref[0]=r.kind;first_ref[1]=r.a;first_ref[2]=r.b;first_ref[3]=r.c;
     first_name=pref_desc(r)?pref_desc(r)->name:"";
@@ -87,8 +87,8 @@ def instrument(root):
         text=once(text,'cv_rect(sx, sy, 11, 4, sc);','{uint16_t before[CV_MAX];first_snapshot(before);cv_rect(sx, sy, 11, 4, sc);first_finish(before,"step",sx,sy,0);}')
     if 'dv_cp_stage_page(' in text:
         text=once(text,'rbox(3,24-off,234,213,UI_PANEL_RADIUS,SOUND_FACE);','first_panel("owner-stage-banks",3,24-off,234,213);rbox(3,24-off,234,213,UI_PANEL_RADIUS,SOUND_FACE);')
-    sig='static '+draw+'void dv_tune_fork(float ox, float oy, float sx, float sy, float tune01, uint16_t col)'
-    text=once(text,sig+'\n{',sig+'\n{\n    first_glyph_type="tuning-fork";')
+    sig='static '+draw+'void dv_tune_contour(float ox,float oy,float sx,float sy,const float *lv,float mark,uint16_t col)'
+    text=once(text,sig+'\n{',sig+'\n{\n    first_glyph_type="tune-contour";')
     # Route marker belongs to actual Pitch branch if present, not inferred from name.
     pitch='if (r.kind == R_ENG && r.a == T_909 && r.b == DR_BD && r.c == 5) {'
     if pitch not in text:pitch='if (d && name_is(d,"Pitch")) {'
