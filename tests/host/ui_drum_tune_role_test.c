@@ -69,6 +69,42 @@ static void test_nonkick_hit(int part, int voice)
     CHECK(!memcmp(actual,cv_px,sizeof actual));
 }
 
+
+/* List rows named TUNE draw the shared TUNE contour in the bar slot (x 108),
+ * part colour when selected; other bar rows keep the bar. */
+#define LIST_BANDS 3                    /* draw_list(2) is the strip a 9-row list runs into */
+static int list_shape_at(pref_t r,const uint16_t *band)
+{
+    static uint16_t a[240*24],b[240*24];
+    const x0x_param_t *d=pref_desc(r);float q=(float)pref_get(r)/d->max;uint16_t ink=part_col();
+    cv_begin(240,24,C_BLACK);dv_tune_shape(108,4,1.4f,1.f,q,ink);memcpy(a,cv_px,sizeof a);
+    cv_begin(240,24,C_WHITE);dv_tune_shape(108,4,1.4f,1.f,q,ink);memcpy(b,cv_px,sizeof b);
+    for(int y=0;y+24<=LIST_BANDS*BAND_H;y++){
+        int opaque=0,same=0,inked=0;   /* every opaque contour pixel (curve, hatch, baseline) must be on the row */
+        for(int i=0;i<240*24;i++)if(a[i]==b[i]){opaque++;if(band[y*240+i]==a[i])same++;if(a[i]==swap16(ink))inked++;}
+        if(opaque>=20&&inked>0&&opaque>inked&&same==opaque)return 1;
+    }
+    return 0;
+}
+static void test_list_tune(int part,int voice,int min_tune)
+{
+    static uint16_t band[240*LIST_BANDS*BAND_H];   /* the bands stacked: a row may straddle them */
+    setup(V_PART,part);if(part<NKIT)ui.sel[part]=(uint8_t)voice;build_pages();button_tap(B_SEL);CHECK(ui.overlay==O_LIST);
+    int tunes=0,bars=0;
+    for(int row=0;row<ui.list_n;row++){
+        pref_t r=list_rows[row];const x0x_param_t *d=pref_desc(r);
+        if(r.kind==R_HDR||!d||d->names||d->max<24)continue;
+        list_naming=1;int tune=!strcmp(caps_of(pref_name(r)),"TUNE");list_naming=0;
+        for(int n=0;n<LIST_MAX&&ui.list_sel!=row;n++){int was=ui.list_sel;list_move(row>ui.list_sel?1:-1);if(ui.list_sel==was)break;}
+        if(ui.list_sel!=row)continue;
+        for(int k=0;k<LIST_BANDS;k++){cv_begin(240,BAND_H,C_BLACK);draw_list(k);memcpy(band+k*240*BAND_H,cv_px,sizeof(uint16_t)*240*BAND_H);}
+        int drawn=list_shape_at(r,band);
+        if(tune){if(!drawn)fprintf(stderr,"LIST_TUNE_CONTOUR_MISSING part=%d voice=%d row=%d\n",part,voice,row);CHECK(drawn);tunes++;}
+        else{if(drawn)fprintf(stderr,"LIST_NON_TUNE_CONTOUR part=%d voice=%d row=%d\n",part,voice,row);CHECK(!drawn);bars++;}
+    }
+    CHECK(tunes>=min_tune&&bars>0);
+}
+
 int main(void)
 {
  setup(V_PART,PART_909);ui.sel[PART_909]=0;build_pages();
@@ -102,5 +138,6 @@ int main(void)
  CHECK(seen);
  test_nonkick_hit(PART_808,D8_SD);
  test_nonkick_hit(PART_909,DR_LT);
- puts("PASS BD Tune draws the shared TUNE contour of its native pitch-drop law; other Tunes share the contour");return 0;
+ test_list_tune(PART_909,DR_BD,1);test_list_tune(PART_909,DR_LT,1);test_list_tune(PART_808,D8_BD,1);test_list_tune(PART_303A,0,1);
+ puts("PASS BD Tune draws the shared TUNE contour of its native pitch-drop law; other Tunes and every list TUNE row share the contour");return 0;
 }

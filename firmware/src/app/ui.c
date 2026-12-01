@@ -7291,8 +7291,7 @@ static UI_DRAW void song_columns(int *cx)
         if (w[pos] < 16) w[pos] = 16;             /* room for "P16" */
         sum += w[pos];
     }
-    gap = (224 - x - sum) / (NPARTS - 1);
-    if (gap < 2) gap = 2;
+    gap = (224 - x - sum) / (NPARTS - 1);      /* >= 3 px even for two SYNTH ONE lanes */
     for (int pos = 0; pos < NPARTS; pos++) { cx[pos] = x + w[pos] / 2; x += w[pos] + gap; }
 }
 static UI_DRAW void draw_song(int band)
@@ -7891,6 +7890,7 @@ static UI_DRAW void draw_list(int band)
                       sel?part_col():SOUND_EDGE,SOUND_SIDE);
         list_naming = 1;
         const char *row_name = caps_of(pref_name(r));
+        int is_tune = has_bar && name_is(&(x0x_param_t){row_name, 0, 0, 0}, "TUNE");   /* every TUNE row */
         list_naming = 0;
         cv_text(8, vc(sel ? &FONT_B : &FONT_S, y + 1 - inset, 18), sel ? &FONT_B : &FONT_S, row_name, sel ? C_WHITE : C_GRAY);
         y += extra;
@@ -7954,7 +7954,7 @@ static UI_DRAW void draw_list(int band)
             cv_text(ux, base_y(nf, ny, &FONT_XS), &FONT_XS, unit, sel ? C_WHITE : C_GRAY);
             text_r(unit[0] ? ux - 2 : ux, ny, nf, num, sel ? C_WHITE : C_HI);
         }
-        if (r.kind == R_FINETUNE) {                    /* GLOBAL TUNE: the shared TUNE contour */
+        if (is_tune) {                                 /* TUNE rows (voices, GLOBAL TUNE): the shared TUNE contour */
             dv_tune_shape(108, y + 4, 1.4f, 1.f, (float)pref_get(r) / d->max, sel ? part_col() : C_DIM);
         } else if (has_bar) {
             int v = pref_get(r);
@@ -9125,7 +9125,6 @@ static UI_DRAW void draw_drum_amp_inline(int p,int active,int y,int h,int level_
     float level=1.f,step=.99283025f;
     for(int i=0;i<=40;i++,level*=step,step*=.9857119f) {
         float u=(float)i/40.f,ms=hold+decay*u*u;
-        if(i==40)level=0.0f;
         amp_points[2*used]=x0+span*fm_minf(1.f,ms/horizon);
         amp_points[2*used+1]=y0-level*(y0-top);used++;
     }

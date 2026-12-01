@@ -529,7 +529,7 @@ static UI_DRAW void dv_glyph(pref_t r, float ev, float ox, float oy, float sx, f
         int m = d->max + 1, w = (int)(30.f * sx) / m, y = (int)(oy + 4.f * sy), h = (int)(6.f * sy);
         for (i = 0; i < m; i++) {
             int x = (int)(ox + sx) + i * w;
-            if (i == val) cv_rect(x, y, w - 3, h, col); else rbox(x, y, w - 3, h, 1, C_LINE);
+            if (i == val) cv_rect(x, y, w - 3, h, col); else rbox(x, y, w - 3, h, 1, C_DIM);
         }
         return;
     }
