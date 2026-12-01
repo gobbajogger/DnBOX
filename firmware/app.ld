@@ -73,6 +73,7 @@ SECTIONS
         *(.text.fm_sin_pi .text.fm_tanhf .text.fm_tanf .text.x0x_glide_block .text.d8_render_guarded
           .text.fm1_audio_irq_body .text.render_sub)
         *(.text.s1_setup_sram.*)
+        *(.text.s1_generic_sram.* .text.fm_cosf .text.fm_wrap_pi)
         *(.text.chicago_schedule_sram.*)
         *(.text.realtime_control_sram.*)
         . = ALIGN(4);

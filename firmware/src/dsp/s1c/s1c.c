@@ -290,14 +290,14 @@ static void sequencer(s1c *s)
 /* ---- oscillators ---- */
 #endif
 
-static float blep(float t, float dt)
+static inline __attribute__((always_inline)) float blep(float t, float dt)
 {
     if (t < dt) { t /= dt; return t + t - t * t - 1.0f; }
     if (t > 1.0f - dt) { t = (t - 1.0f) / dt; return t * t + t + t + 1.0f; }
     return 0.0f;
 }
 /* the four morph shapes: triangle, square, 1/8 pulse, saw; polyBLEP when band-limiting is on */
-static float shape(int k, float t, float dt, int bl)
+static S1_GENERIC_CODE(shape) float shape(int k, float t, float dt, int bl)
 {
     if (k == 0) return t < 0.5f ? 4.0f * t - 1.0f : 3.0f - 4.0f * t;
     if (k == 3) return 2.0f * t - 1.0f - (bl ? blep(t, dt) : 0.0f);
@@ -993,7 +993,7 @@ static __attribute__((noinline)) float voice_run_prepared(s1c *s, s1c_voice *v)
 #endif
 
 #if DNBOX_DIAG_S1_INLINE_DISPATCH
-static __attribute__((noinline)) float voice_run_generic(s1c *s, s1c_voice *v)
+static __attribute__((noinline)) S1_GENERIC_CODE(voice_run_generic) float voice_run_generic(s1c *s, s1c_voice *v)
 {
     return voice_run_kernel(s, v, 0);
 }
@@ -1026,7 +1026,7 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
 #endif
     }
 #if DNBOX_DIAG_S1_INLINE_DISPATCH
-    return voice_run_generic(s, v);
+    return S1_GENERIC_ENTRY(voice_run_generic)(s, v);
 #else
     return voice_run_kernel(s, v, 0);
 #endif

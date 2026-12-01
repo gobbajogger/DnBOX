@@ -121,7 +121,7 @@ static const float sin_t256[257] = {
     0.0f,
 };
 #endif
-float s1u_sin(uint32_t ph)
+S1_GENERIC_CODE(s1u_sin) float s1u_sin(uint32_t ph)
 {
 #if DNBOX_DIAG_PREPARED_LEAVES
     return s1u_sin_inline(ph);
