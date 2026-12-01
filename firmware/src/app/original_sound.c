@@ -157,6 +157,10 @@ X0X_COLD const char *original_sound_name(unsigned kind, unsigned factory)
 }
 const x0x_param_t *original_sound_param(unsigned kind, unsigned parameter)
 {
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    static const x0x_param_t wheel = {"Mod",127,0,0};
+    if (kind == ORIGINAL_SOUND_SYNTHONE && parameter == ORIGINAL_SYNTHONE_MOD) return &wheel;
+#endif
     if (parameter >= original_sound_count(kind)) return 0;
     return kind == ORIGINAL_SOUND_CHICAGO ? original_sound_chicago_params + parameter :
     kind == ORIGINAL_SOUND_MIAMI ? original_sound_miami_params + parameter : kind == ORIGINAL_SOUND_JUNO ? original_sound_juno_params + parameter : original_sound_synthone_params + parameter;

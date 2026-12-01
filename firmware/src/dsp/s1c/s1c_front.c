@@ -3,6 +3,7 @@
  * contributors); this is an independent C rewrite for the compact engine. */
 #include "s1c_front.h"
 #include "../../../hal/fm_mac.h"
+#include "../fastmath.h"
 #include "s1c_tables.inc"
 static float dict_f(uint8_t i) { union { uint32_t u; float f; } v; v.u = s1c_dict[i]; return v.f; }
 #define MINV(id) dict_f(s1c_imin[id])
@@ -93,4 +94,22 @@ int s1c_front_set(s1c *s, unsigned id, float x)
     else
         put(s, id, x);
     return 1;
+}
+
+void s1c_front_mod(s1c *s, unsigned id, unsigned position)
+{
+    if (id >= 150 || position > 127) return;
+    float x = (float)position / 127.0f;
+    if (id == 16) {
+        /* Manager+callbacks.swift and AKVerticalPad: CC1 passes q/127,
+         * cutoff deliberately uses 1-q/127, log2(120..7600), then *3. */
+        x = 360.0f * fm_exp2f(5.984893108f * (1.0f - x));
+    } else if ((id == F_L1R || id == F_L2R) && s->t[F_TSYNC] > 0.0f) {
+        x = 1.0f / rate_time(s->t[F_ARPRATE], (int)(x * 18.0f));
+    } else {
+        /* The original unsynced dependent-parameter taper is pow(x, 2.5). */
+        if (id == F_L1R || id == F_L2R) x = x * x * fm_sqrtf(x);
+        x = MINV(id) + x * (MAXV(id) - MINV(id));
+    }
+    (void)s1c_front_set(s, id, x);
 }

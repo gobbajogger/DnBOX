@@ -570,7 +570,7 @@ def build_app():
         flags.append(usb_name)  # app only: loader, VID/PID and package identity unchanged
     if VERSION and os.environ.get("X0X_DEBUG") == "1":
         raise SystemExit("X0X_DEBUG=1 (register peek / poke over USB) is for development builds only")
-    for flag in ("X0X_CDC", "X0X_DEBUG", "X0X_DEV_WOBBLE", "X0X_WOBBLE", "X0X_LCD_TRACE", "X0X_UI_SMALL_CANVAS"):
+    for flag in ("X0X_CDC", "X0X_DEBUG", "X0X_DEV_WOBBLE", "X0X_WOBBLE", "X0X_LCD_TRACE", "X0X_UI_SMALL_CANVAS", "X0X_REMOTE_DNR3"):
         v = os.environ.get(flag)    # unset: the default in firmware headers / below
         if v in ("0", "1"):
             flags.append(f"-D{flag}={v}")
@@ -639,10 +639,29 @@ def build_app():
                     "-plugin-opt=-tail-merge-size=1", "-plugin-opt=-tail-merge-threshold=10000",
                     "-plugin-opt=-function-sections", "-plugin-opt=-data-sections",
                     "-plugin-opt=-fp-contract=off", "--sort-section=alignment"]
-    tc("pi32v2/bin/ld", *lto_link, "--gc-sections", *factory_roots, "-e", "_start", "-T", ld, *objs, "-o", elf)
-    for sect in ("text.bin", "data.bin", "ramtext.bin", "c1text.bin", "xdata.bin", "app-tail.bin"):
+    # DNR3 in FL_FDATA (app.ld .dnr3): the blob and the app agree on this link's id (remote_dnr3.c
+    # rd_fdata_ok), a hash of every object, the script and the link options, so a blob from another build
+    # never runs against this app.
+    global DNR3_LINK_ID
+    if fm1pkg_make.FDATA_SIZE and BOARD == "smk37":
+        lo, hi = fdata_region()
+        xlo, xhi = 0x02000000 + lo - 0x4000, 0x02000000 + hi - 0x4000
+        lt = ld.read_text()
+        m = re.search(r"^\s*\.dnr3\s+(0x[0-9A-Fa-f]+)\s*:\s*AT\((0x[0-9A-Fa-f]+)\)", lt, re.M)
+        if m and (int(m.group(1), 16), int(m.group(2), 16)) != (xlo, xlo):
+            raise SystemExit(f"app.ld .dnr3 is at {m.group(1)}, FL_XIP(FL_FDATA_LO {lo:#x}) is {xlo:#x}")
+        if m and not re.search(r"ASSERT\(__dnr3_end <= " + f"{xhi:#010X}".replace("0X", "0x") + r"\b", lt):
+            raise SystemExit(f"app.ld .dnr3 end ASSERT is not FL_XIP(FL_FDATA_HI {hi:#x}) = {xhi:#x}")
+    h = hashlib.sha256()
+    for part in (*lto_link, *factory_roots, ld.read_text(), *(Path(o).read_bytes() for o in objs)):
+        h.update(part if isinstance(part, bytes) else str(part).encode())
+    DNR3_LINK_ID = int.from_bytes(h.digest()[:4], "little") % 0xFFFFFFFD + 1     # never 0, never erased
+    tc("pi32v2/bin/ld", *lto_link, "--gc-sections", *factory_roots, f"--defsym=__dnr3_link_id={DNR3_LINK_ID:#x}",
+       "-e", "_start", "-T", ld, *objs, "-o", elf)
+    for sect in ("text.bin", "data.bin", "ramtext.bin", "c1text.bin", "xdata.bin", "app-tail.bin", "dnr3.bin"):
         (OUT / sect).unlink(missing_ok=True)
-    *_, syms, dis, rt = tc_all(("common/bin/objcopy", "-O", "binary", "-j", ".xdata", elf, OUT / "xdata.bin"),
+    *_, syms, dis, rt = tc_all(("common/bin/objcopy", "-O", "binary", "-j", ".dnr3", elf, OUT / "dnr3.bin"),
+                               ("common/bin/objcopy", "-O", "binary", "-j", ".xdata", elf, OUT / "xdata.bin"),
                                ("common/bin/objcopy", "-O", "binary", "-j", ".text", elf, OUT / "text.bin"),
                                ("common/bin/objcopy", "-O", "binary", "-j", ".data", elf, OUT / "data.bin"),
                                ("common/bin/objcopy", "-O", "binary", "-j", ".ram_text", elf, OUT / "ramtext.bin"),
@@ -668,6 +687,9 @@ def build_app():
         if not tail.is_file():
             raise SystemExit("app tail: no extracted image")
     (OUT / "x0x.dis").write_text(dis)
+    global DNR3_SYMS
+    DNR3_SYMS = {n: int(m.group(1), 16) for n in ("__dnr3_start", "__dnr3_end", "__dnr3_link_id")
+                 for m in [re.search(r"^([0-9a-f]+) .*\s" + n + r"$", syms, re.M)] if m}
 
     def symv(name):
         return int(re.search(r"^([0-9a-f]+) .*\s" + name + r"$", syms, re.M).group(1), 16)
@@ -920,19 +942,21 @@ FDATA_PACK_TOOL = SRC / "tools" / "pack_synthone_factory.py"   # the Synth One f
 
 
 def fdata_region():
-    """(lo, hi) of FL_FDATA, from fm1_flash_map.h (FL_SMP_HI 0xF4000 - FL_FDATA_SIZE); (hi, hi) without one"""
-    return 0xF4000 - fm1pkg_make.FDATA_SIZE, 0xF4000
+    """(lo, hi) of FL_FDATA, from fm1_flash_map.h FL_FDATA_LO / FL_FDATA_HI (SMK: 0xB9000-0xBB000, the end
+    of sample slot 3); (0, 0) without one"""
+    return fm1pkg_make.FDATA_LO, fm1pkg_make.FDATA_HI
+
+
+DNR3_LINK_ID = None                             # build_app: this link's id (--defsym __dnr3_link_id)
+DNR3_SYMS = {}                                  # build_app: __dnr3_start / __dnr3_end / __dnr3_link_id
+DNR3_MAGIC, DNR3_END = 0x33524E44, 0xCCADB1BB   # fm1_flash_map.h FL_FDATA_DNR3_MAGIC / FL_FDATA_DNR3_END
 
 
 def fdata_payload():
-    """Always regenerate from the tracked authenticated JSON banks; no private input override."""
-    if not FDATA_PACK_TOOL.exists():
-        return None
-    GEN.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="s1-pack-", dir=GEN) as d:
-        pack = Path(d) / "s1pack.bin"
-        subprocess.run([sys.executable, str(FDATA_PACK_TOOL), str(pack)], check=True, stdout=subprocess.DEVNULL)
-        return pack.read_bytes()
+    """the linked .dnr3 section (app/remote_dnr3.c in FL_FDATA, app.ld): the DNR3 Remote code, or None"""
+    p = OUT / "dnr3.bin"
+    raw = p.read_bytes() if p.exists() else b""
+    return raw or None
 
 
 def fdata_image():
@@ -943,33 +967,34 @@ def fdata_image():
         return None
     raw = fdata_payload()
     if raw is None:
-        raise SystemExit("FDATA flash map requires the tracked Synth One pack generator")
+        return None                              # X0X_REMOTE_DNR3=0: the region stays as it is
     if len(raw) > hi - lo:
         raise SystemExit(f"FDATA payload is {len(raw)} B, the region is {hi - lo} B (FL_FDATA_SIZE)")
     return raw + b"\xff" * (hi - lo - len(raw))
 
 
 def fdata_problems(region):
-    """what is wrong with an FDATA region image: size, an erased first word, or a Synth One pack (S1PK)
-    whose total or zlib CRC-32 (bytes 32..total) does not match its header"""
-    import zlib
+    """what is wrong with an FDATA region image (the DNR3 blob, fm1_flash_map.h FL_FDATA_DNR3): size, an
+    erased first word, a header or trailer that does not match this link (start, id, trailer address), a
+    blob that is not where it was linked, or a tail that is not erased"""
     lo, hi = fdata_region()
+    xip = 0x02000000 + lo - 0x4000
     if len(region) != hi - lo:
         return [f"FDATA image is {len(region)} B, not the {hi - lo} B region"]
     if region[:4] == b"\xff\xff\xff\xff":
         return ["FDATA image starts erased: the app would read no data"]
-    if region[:4] != b"S1PK":
-        return ["FDATA image is not a Synth One factory pack"]
-    if struct.unpack_from("<HH", region, 4) != (1, 694):
-        return ["FDATA pack version/count mismatch"]
-    total, crc = struct.unpack_from("<II", region, 12)
-    if not FDATA_HDR <= total <= len(region):
-        return [f"FDATA pack total {total} B outside the region"]
-    if zlib.crc32(region[FDATA_HDR:total]) != crc:
-        return [f"FDATA pack CRC {zlib.crc32(region[FDATA_HDR:total]):#x}, header {crc:#x}"]
-    if any(b != 0xFF for b in region[total:]):
-        return ["FDATA tail after the pack is not erased"]
-
+    if not fm1pkg_make.valid_fdata(region, hi - lo):
+        return ["FDATA image is not a DNR3 blob (header, trailer, erased tail)"]
+    start, end, lid = (DNR3_SYMS.get(n) for n in ("__dnr3_start", "__dnr3_end", "__dnr3_link_id"))
+    if start != xip or end is None or not start < end <= 0x02000000 + hi - 0x4000:
+        return [f"DNR3 linked at {start}..{end}, FL_FDATA is {xip:#x}..{0x02000000 + hi - 0x4000:#x}"]
+    magic, rid, trailer, ver = struct.unpack_from("<IIII", region, 0)
+    if (magic, rid, trailer, ver) != (DNR3_MAGIC, lid, end - 8, 1) or lid != DNR3_LINK_ID:
+        return [f"DNR3 header {magic:#x} id {rid:#x} trailer {trailer:#x}, this link {lid} / {end - 8:#x}"]
+    if struct.unpack_from("<II", region, end - 8 - xip) != (DNR3_END, lid):
+        return ["DNR3 trailer does not match this link"]
+    if any(b != 0xFF for b in region[end - xip:]):
+        return ["FDATA tail after the DNR3 blob is not erased"]
     return []
 
 
@@ -1237,7 +1262,8 @@ def main():
         (OUT / "fdata.img").unlink(missing_ok=True)
     if fdata is not None:
         errors += fdata_problems(fdata)
-        used = struct.unpack_from("<I", fdata, 12)[0] if fdata[:4] == b"S1PK" else len(fdata.rstrip(b"\xff"))
+        used = (DNR3_SYMS.get("__dnr3_end", 0) - DNR3_SYMS.get("__dnr3_start", 0)) or len(fdata.rstrip(b"\xff"))
+        print(f"DNR3: {used} B blob at {DNR3_SYMS.get('__dnr3_start', 0):#x}, link id {DNR3_LINK_ID:#010x}")
         print(f"FDATA: {used} B of {len(fdata)} (flash {fdata_region()[0]:#x}), {len(fdata) - used} B spare")
         (OUT / "fdata.img").write_bytes(fdata)
     elif fm1pkg_make.FDATA_SIZE and BOARD == "smk37":
@@ -1246,8 +1272,6 @@ def main():
         raise SystemExit("build: checks failed")
     split_path = os.environ.get("DNBOX_LOCAL_S1_906_PACK")
     split = Path(split_path).read_bytes() if split_path else None
-    if split is not None or (fittab_in_app() and "-DDNBOX_DIAG_S1_906_SPLIT=1" in CFLAGS):
-        fm1pkg_make.SLOTMAP["smk37"] = list(fm1pkg_make.S1_SPLIT_MAP)
     break_dir = os.environ.get("DNBOX_LOCAL_FIVE_BREAKS")
     breaks = tuple((Path(break_dir) / f"slot{i}.img").read_bytes() for i in (1, 2)) if break_dir else None
     app_fittab = fittab if fittab_in_app() else None

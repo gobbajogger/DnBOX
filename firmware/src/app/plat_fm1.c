@@ -51,7 +51,7 @@ uint32_t plat_diag_key_tick(unsigned note)
 #endif
 }
 #endif
-#if BOARD_SMK37 && X0X_ORIGINAL_SYNTH && X0X_DEV_WOBBLE
+#if BOARD_SMK37 && X0X_ORIGINAL_SYNTH
 int plat_division_pad(unsigned owner)
 {
     uint32_t flags = irq_save();

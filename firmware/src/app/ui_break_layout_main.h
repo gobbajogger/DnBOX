@@ -31,7 +31,6 @@ static void break_layout_main(int band)
     char t[40],*q;
     engine_brk_state(&slice,&bank,&div,&running);
     int audition=engine_brk_held()!=0,active=running||audition;
-    int choosing=ui.brk_choice_on&&engine_brk_preview_active()&&ui.brk_choice_pat==seq.ppat[PART_BRK];
     if(count<1)count=1;
     int page=ui.brk_page*8<count?ui.brk_page:(count-1)/8;
     if(!ui.outline_ok||ui.outline_slot!=bp->slot_a||
@@ -58,26 +57,18 @@ static void break_layout_main(int band)
     for(int b=0;b<2;b++){
         const char *name=ns?names[(b?bp->slot_b:bp->slot_a)%ns]:"none";
         break_layout_fit_name(t,sizeof t,b?"B ":"A ",name,106);
-        text_c(b?177:63,vc(&FONT_T,99-off,11),&FONT_T,t,active&&!choosing&&bank==b?C_WHITE:C_HI);
-        if(active&&!choosing&&bank==b)cv_rect(b?124:10,111-off,106,1,col);
+        text_c(b?177:63,vc(&FONT_T,99-off,11),&FONT_T,t,active&&bank==b?C_WHITE:C_HI);
+        if(active&&bank==b)cv_rect(b?124:10,111-off,106,1,col);
     }
-    if(choosing&&ui.brk_choice_slot<ns){
-        break_layout_fit_name(t,sizeof t,ui.brk_choice_bank?"PREVIEW B ":"PREVIEW A ",
-                              names[ui.brk_choice_slot],220);
-        cv_text(10,vc(&FONT_T,114-off,10),&FONT_T,t,C_WHITE);
-        cv_text(10,vc(&FONT_T,126-off,10),&FONT_T,"SEL CHOOSE",C_WHITE);
-        text_r(230,vc(&FONT_T,126-off,10),&FONT_T,"HOME CANCEL",C_WHITE);
-    }else{
-        q=put_i(put_s(t,"A "),page*8+1);q=put_i(put_s(q,"-"),count<8?count:page*8+8);put_i(put_s(q," / "),count);
-        cv_text(10,vc(&FONT_T,114-off,10),&FONT_T,t,C_GRAY);
-        q=put_s(t,ui.brk_count_target?"EDIT B ":"EDIT A ");put_i(q,(int)brk_slice_count(bp,ui.brk_count_target));
-        text_r(230,vc(&FONT_T,114-off,10),&FONT_T,t,C_GRAY);
-        t[0]=0;
-        if(count!=(int)brk_slice_count(bp,0))put_s(t,"PENDING");
-        else if(active){q=put_s(t,audition?"LIVE A ":bank?"PLAY B ":"PLAY A ");put_i(q,slice+1);}
-        cv_text(10,vc(&FONT_T,126-off,10),&FONT_T,t,C_HI);
-        text_r(230,vc(&FONT_T,126-off,10),&FONT_T,"MORE",C_HI);
-    }
+    q=put_i(put_s(t,"A "),page*8+1);q=put_i(put_s(q,"-"),count<8?count:page*8+8);put_i(put_s(q," / "),count);
+    cv_text(10,vc(&FONT_T,114-off,10),&FONT_T,t,C_GRAY);
+    q=put_s(t,ui.brk_count_target?"EDIT B ":"EDIT A ");put_i(q,(int)brk_slice_count(bp,ui.brk_count_target));
+    text_r(230,vc(&FONT_T,114-off,10),&FONT_T,t,C_GRAY);
+    t[0]=0;
+    if(count!=(int)brk_slice_count(bp,0))put_s(t,"PENDING");
+    else if(active){q=put_s(t,audition?"LIVE A ":bank?"PLAY B ":"PLAY A ");put_i(q,slice+1);}
+    cv_text(10,vc(&FONT_T,126-off,10),&FONT_T,t,C_HI);
+    text_r(230,vc(&FONT_T,126-off,10),&FONT_T,"MORE",C_HI);
     /* Same physical panel crosses the strip boundary; no buffer repartition. */
     night_panel(3,146-off,234,64,0);
     /* Keep Q descenders above the main/knob strip boundary at y158. */

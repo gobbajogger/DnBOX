@@ -4,7 +4,7 @@
 /* The first byte is the factory ID, family marker (255), or bank marker (254).
  * The next byte packs the label offset's high nibble and the unit's low nibble.
  * The final byte holds the label offset's low eight bits. */
-enum { S1_UI_SWITCH = 8, S1_UI_DB, S1_UI_LFO, S1_UI_ROUTE, S1_UI_FILTER, S1_UI_BPM };
+enum { S1_UI_SWITCH = 8, S1_UI_DB, S1_UI_LFO, S1_UI_ROUTE, S1_UI_FILTER, S1_UI_BPM, S1_UI_WHEEL };
 enum { S1_UI_GROUPS = 16, S1_UI_ARP = 14, S1_UI_SOUND = 15 };
 #define S1_EDITOR_CONTROLS(GROUP, BANK, CONTROL) \
     GROUP(0, oscillators) \
@@ -70,6 +70,8 @@ enum { S1_UI_GROUPS = 16, S1_UI_ARP = 14, S1_UI_SOUND = 15 };
     CONTROL(45, S1_UI_LFO, shape) \
     CONTROL(46, X0X_U_PCT, amount) \
     CONTROL(47, X0X_U_HZ, rate) \
+    BANK(28, mod_wheel) \
+    CONTROL(S1_EXTRA_MOD_ROUTE, S1_UI_WHEEL, target) \
     GROUP(6, lfo_routing) \
     BANK(13, lfo_filter) \
     CONTROL(48, S1_UI_ROUTE, cutoff) \
@@ -190,7 +192,7 @@ enum { S1_UI_GROUPS = 16, S1_UI_ARP = 14, S1_UI_SOUND = 15 };
     LABEL(sustain, "SUSTAIN") \
     LABEL(release, "RELEASE") \
     LABEL(amp_adsr, "AMP ADSR") \
-    LABEL(lfos, "LFOS") \
+    LABEL(lfos, "MODULATION") \
     LABEL(lfo_1, "LFO 1") \
     LABEL(shape, "SHAPE") \
     LABEL(amount, "AMOUNT") \
@@ -205,6 +207,8 @@ enum { S1_UI_GROUPS = 16, S1_UI_ARP = 14, S1_UI_SOUND = 15 };
     LABEL(room_mix, "ROOM MIX") \
     LABEL(crush, "CRUSH") \
     LABEL(tremolo, "TREMOLO") \
+    LABEL(mod_wheel, "MOD WHEEL") \
+    LABEL(target, "TARGET") \
     LABEL(output, "OUTPUT") \
     LABEL(crush_rate, "CRUSH RATE") \
     LABEL(auto_pan, "AUTO PAN") \

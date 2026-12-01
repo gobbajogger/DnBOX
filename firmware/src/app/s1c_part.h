@@ -27,6 +27,8 @@ typedef struct {
 #endif
 #if X0X_SYNTHONE_PATCH
     float factory_rates[4];     /* before LFO, pan and delay rates are tempo-snapped */
+    float mod_base;             /* exact target before temporary wheel/motion writes */
+    uint8_t mod_route, mod_active; /* active wheel position + 1, or zero */
 #endif
 } s1_dry_part;
 
@@ -64,6 +66,8 @@ float s1_part_patch_value(const s1_dry_part *, unsigned slot);
 void s1_part_apply_cell(s1_dry_part *, const uint8_t cell[32]);
 void s1_part_set_extra(s1_dry_part *, const uint8_t extra[S1_EXTRA_BYTES], unsigned id);
 void s1_part_apply_extra(s1_dry_part *, const uint8_t extra[S1_EXTRA_BYTES]);
+/* 0..127 applies the wheel; a negative position restores its exact base. */
+void s1_part_mod(s1_dry_part *, int position);
 #endif
 int s1_part_param(s1_dry_part *part, unsigned id, float value);
 int s1_part_note(s1_dry_part *part, unsigned key, unsigned velocity);

@@ -53,8 +53,25 @@ BOARDS = {"fm1": (0x93000, 0x8DFBC, "FM-1_900", 0x8DFBC),
           "smk37": (0x9D000, 0x97400, "SMK-37 Pro_900", 0x86EE0)}   # SMK: the stock app is 0x974B8; build.py sets app.ld XIP
 BLE_LO, BLE_HI = 0x8B000, 0x9B000              # SMK: flash range of the Bluetooth block (FL_BLE_LO / FL_BLE_HI)
 # SMK sample slot map (firmware/src/app/slots.c SMP_USER_OFF / SMP_USER_SIZE): (flash offset, size) per slot
+def fdata_region(header=None):
+    """(FL_FDATA_LO, FL_FDATA_HI) from firmware/hal/fm1_flash_map.h (SMK: the end of sample slot 3 in
+    FL_SMPV, 0xB9000-0xBB000; owner 2026-12-02 00:24). (0, 0) without an FDATA region."""
+    import re
+    header = header or Path(__file__).resolve().parents[1] / "firmware" / "hal" / "fm1_flash_map.h"
+    t = Path(header).read_text()
+    lo = re.search(r"#define FL_FDATA_LO\s+0x([0-9A-Fa-f]+)u", t)
+    hi = re.search(r"#define FL_FDATA_HI\s+0x([0-9A-Fa-f]+)u", t)
+    if not lo or not hi:
+        raise SystemExit(f"{header}: no literal FL_FDATA_LO / FL_FDATA_HI")
+    lo, hi = int(lo.group(1), 16), int(hi.group(1), 16)
+    size = fdata_size(header)
+    if size and (hi - lo != size or lo % 0x1000 or hi % 0x1000):
+        raise SystemExit(f"FL_FDATA {lo:#x}-{hi:#x} is not FL_FDATA_SIZE {size:#x} of whole sectors")
+    return (lo, hi) if size else (0, 0)
+
+
 def fdata_size(header=None):
-    """FL_FDATA_SIZE from firmware/hal/fm1_flash_map.h: the factory synth data taken from the end of slot 2"""
+    """FL_FDATA_SIZE from firmware/hal/fm1_flash_map.h: the DNR3 region taken from the end of slot 3"""
     import re
     header = header or Path(__file__).resolve().parents[1] / "firmware" / "hal" / "fm1_flash_map.h"
     m = re.search(r"#define FL_FDATA_SIZE\s+0x([0-9A-Fa-f]+)u", Path(header).read_text())
@@ -67,6 +84,7 @@ def fdata_size(header=None):
 
 
 FDATA_SIZE = fdata_size()
+FDATA_LO, FDATA_HI = fdata_region()
 S1_SPLIT_MAP = ((0xC2000, 0x10000), (0xD6000, 0xD000), (0xB3000, 0x8000))
 S1_SPLIT_TYPES = (104, 105)
 S1_SPLIT_SIZES = (0x11000, 0x4000)
@@ -79,7 +97,7 @@ def s1_split_images(pack):
     h, t = S1_SPLIT_SIZES
     return pack[:h], pack[h:].ljust(t, b"\xff")
 
-SLOTMAP = {"smk37": [(0xC2000, 0x14000), (0xD6000, 0x1E000 - FDATA_SIZE), (0xB3000, 0x8000)],
+SLOTMAP = {"smk37": [(0xC2000, 0x14000), (0xD6000, 0x1E000), (0xB3000, 0x6000)],
            "fm1": [(0xA0000, 0x14000), (0xB4000, 0x14000)]}
 # Complete maps the live installer pkHasSlotMap allow-list accepts (flash 0x9CF00, CRC required).
 # Two-slot; older 44 KiB slot 3 at 0xB0000; current 32 KiB slot 3 at 0xB3000 after the shadows.
@@ -90,8 +108,11 @@ SLOTMAP_ALLOWED = (
     ((0xC2000, 0x14000), (0xD6000, 0x0F000), (0xB3000, 0x8000)),  # old S1PK diagnostic packages
 )
 if FDATA_SIZE:
-    # Slot 2 shortened by the factory synth data. The live installer's pkHasSlotMap allow-list
-    # (nightly repo) must list this same map before such a package is published.
+    # Slot 3 shortened by FL_FDATA (0xB9000-0xBB000, owner 2026-12-02 00:24 "Use slot 3 space").
+    # The live installer's pkHasSlotMap allow-list (nightly repo) must list this same map before such a
+    # package is published.
+    if FDATA_LO + FDATA_SIZE != FDATA_HI or SLOTMAP["smk37"][2][0] + SLOTMAP["smk37"][2][1] != FDATA_LO:
+        raise SystemExit("SMK slot 3 must end at FL_FDATA_LO")
     SLOTMAP_ALLOWED += (tuple(SLOTMAP["smk37"]),)
 # Plain bytes after the encrypted cfg, scanned by the installers. SMK: just below 0x9D000.
 # FM-1: in the gap at the end of the 0x93000 image. Older packages have no record and stay on the
@@ -278,13 +299,22 @@ def flash_image(app, key, app_fittab=None, *, app_tail=b""):
 
 
 def valid_fdata(data, size=FDATA_SIZE):
-    """The factory pack occupies exactly its reserved partition, with an erased tail."""
-    if not size or len(data) != size or len(data) < 32 or data[:4] != b"S1PK":
+    """The DNR3 Remote blob (fm1_flash_map.h FL_FDATA_DNR3, app.ld .dnr3) fills exactly its reserved
+    partition: header {"DNR3", link id, trailer address, version 1} at FL_FDATA_LO, the code, the trailer
+    {~"DNR3", the same id} inside the region, then an erased tail. Not a Synth One pack."""
+    if not size or len(data) != size or len(data) < 24:
         return False
-    version, programs = struct.unpack_from("<HH", data, 4)
-    total, crc = struct.unpack_from("<II", data, 12)
-    return (version == 1 and programs == 694 and 32 <= total <= len(data)
-            and zlib.crc32(data[32:total]) == crc and all(x == 0xff for x in data[total:]))
+    base = 0x02000000 + FDATA_LO - 0x4000                  # FL_XIP(FL_FDATA_LO), from fm1_flash_map.h
+    magic, lid, trailer, version = struct.unpack_from("<IIII", data, 0)
+    end = trailer - base + 8
+    if magic != 0x33524E44 or version != 1 or lid in (0, 0xFFFFFFFF) or trailer % 4 or not 24 <= end <= size:
+        return False
+    return struct.unpack_from("<II", data, end - 8) == (0xCCADB1BB, lid) and all(x == 0xff for x in data[end:])
+
+
+def _hits_bank(lo, hi):
+    """[lo, hi) touches a 906 bank extent (fm1_flash_map.h DNBOX_S1_906_BANK_HEAD/TAIL)"""
+    return any(lo < b + n and b < hi for b, n in ((0xE3000, S1_SPLIT_SIZES[0]), (0xD2000, S1_SPLIT_SIZES[1])))
 
 
 def bundled_breaks(images):
@@ -302,8 +332,8 @@ def ufw(flash, ota, product, xdata=None, fittab=None, fdata=None, s1_split=None,
     update loader writes to flash 0xAD000 (loader/ldr_core.c ldr_xdata).
     fittab: the SMK FITTAB region (4 KiB, tools/build.py fittab_image) as a type-102 entry, that the
     update loader writes to flash 0xFE000 (ldr_fittab).
-    fdata: the SMK FDATA region (FDATA_SIZE B, tools/build.py fdata_image: the Synth One factory pack) as a
-    type-103 entry, that the update loader writes to the end of sample slot 2 (ldr_fdata).
+    fdata: the SMK FDATA region (FDATA_SIZE B, tools/build.py fdata_image: the DNR3 Remote code blob) as a
+    type-103 entry, that the update loader writes to FL_FDATA, the end of sample slot 3 (ldr_fdata).
     None of them is part of flash.bin: a mask-ROM rescue of flash.bin and the stock vendor loader never
     touch them."""
     files = [(0, "flash.bin", flash), (100, "ota.bin", ota)]
@@ -320,8 +350,13 @@ def ufw(flash, ota, product, xdata=None, fittab=None, fdata=None, s1_split=None,
             raise SystemExit(f"fdata is {len(fdata)} B, the region (FL_FDATA_SIZE) is {FDATA_SIZE} B")
         files.append((103, "fdata.bin", fdata))
     if s1_split is not None:
-        if fdata is not None or slotmap_of(flash) != list(S1_SPLIT_MAP):
-            raise ValueError("906-preset bank requires the exact split slot map and no legacy FDATA")
+        # FL_FDATA (0xB9000-0xBB000) no longer overlaps the bank extents (head 0xE3000-0xF4000, tail
+        # 0xD2000-0xD6000), so a DNR3 type 103 of exactly FDATA_SIZE may accompany 104/105.
+        if fdata is not None and (len(fdata) != FDATA_SIZE or not valid_fdata(fdata) or
+                                  _hits_bank(FDATA_LO, FDATA_HI)):
+            raise ValueError("906-preset bank: type 103 must be the exact FL_FDATA DNR3 region, clear of the bank")
+        if slotmap_of(flash) != SLOTMAP["smk37"]:
+            raise ValueError("906-preset bank requires the authorized SMK slot map")
         h, t = s1_split_images(s1_split)
         files.extend(((104, "s1-head.bin", h), (105, "s1-tail.bin", t)))
     if break_images is not None:

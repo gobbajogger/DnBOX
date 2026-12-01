@@ -2,7 +2,7 @@
 # Source-derived host test command generator, not an Apple runtime/preset implementation.
 from pathlib import Path
 import json,re,struct,hashlib,argparse
-repo=Path(__file__).resolve().parents[1];parser=argparse.ArgumentParser();parser.add_argument('--out',type=Path,required=True);args=parser.parse_args();r=args.out;r.mkdir(parents=True,exist_ok=True);root=repo/'tests/fixtures/synthone-factory/frontend';p=(root/'Preset.swift').read_text();m=(root/'PresetDataManager.swift').read_text();load=m[m.index('    func loadPreset()'):m.index('    func saveValuesToPreset()')];fields={}
+repo=Path(__file__).resolve().parents[1];parser=argparse.ArgumentParser();parser.add_argument('--out',type=Path,required=True);parser.add_argument('--banks',type=Path,default=repo/'assets/factory_banks/synthone');parser.add_argument('--manifest',type=Path);args=parser.parse_args();r=args.out;r.mkdir(parents=True,exist_ok=True);root=repo/'tests/fixtures/synthone-factory/frontend';p=(root/'Preset.swift').read_text();m=(root/'PresetDataManager.swift').read_text();load=m[m.index('    func loadPreset()'):m.index('    func saveValuesToPreset()')];fields={}
 for z in re.finditer(r'(\w+)\s*=\s*dictionary\["([^"\n]+)"\]\s*as\?\s*Double\s*\?\?\s*p\(\.(\w+)\)',p):fields[z[1]]={'key':z[2],'default_parameter':z[3],'type':'Double'}
 descriptor=(repo/'firmware/src/dsp/synthone_controls_data.inc').read_text()
 rows=[{'default_f32_hex':m[1]} for m in re.finditer(r'\{\d+,\d+,0x[0-9a-f]+u,0x([0-9a-f]+)u,',descriptor)]
@@ -14,8 +14,8 @@ def default(name):return struct.unpack('>f',bytes.fromhex(rows[names[name]]['def
 fields['arpIsSequencer']={'key':'arpIsSequencer','default_parameter':'arpIsSequencer','type':'Bool'};fields['transpose']={'key':'transpose','default_parameter':'transpose','type':'Int'}
 ordered=list(re.finditer(r's\.setSynthParameter\(\.(\w+),\s*(?:Double\()?activePreset\.(\w+)',load));assert len(ordered)>80
 cases=[]
-corpus=repo/'assets/factory_banks/synthone'
-bank_manifest=json.loads((corpus/'MANIFEST.json').read_text())
+corpus=args.banks
+bank_manifest=json.loads((args.manifest or corpus/'MANIFEST.json').read_text())
 for item in sorted(bank_manifest['files'],key=lambda x:x['name']):
  bank=corpus/item['name']
  assert bank.name==item['name'] and bank.name!='MANIFEST.json'

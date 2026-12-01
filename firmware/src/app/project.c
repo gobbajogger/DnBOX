@@ -670,6 +670,7 @@ static int project_validate_for(const project_t *p)
     int bass_status=engine_bass_sound_validate(&p->sound);
     if(bass_status)return bass_status;
 #endif
+    if (engine_lane_gain_validate(&p->sound)) return -1;
     if (s->magic != PROJ_MAGIC || s->format != PROJ_FORMAT || s->stereo != PROJ_STEREO ||
         s->snd_rev != PROJ_SND_REV || s->palette > 5 || s->keyled > 2 ||
         (uint32_t)s->bpm_x10 - 200u > 2550u || s->accent_q7 > 127 ||
@@ -934,6 +935,7 @@ void project_capture_stage(void)
 PROJECT_COLD
 int project_save(void)
 {
+    if (engine_lane_gain_validate(&proj.sound)) return -9;
 #if X0X_BASS_TAGGED_SOUND
 #if X0X_SYNTHONE_PATCH
     if(engine_s1_patch_pending())return -8;

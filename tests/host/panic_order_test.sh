@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 set -eu
 cd "$(dirname "$0")/../.."
+. tests/host/s1c_host_defs.sh
 out=$(mktemp -d "${TMPDIR:-/tmp}/x0x-panic-order.XXXXXX")
 trap 'rm -rf "$out"' EXIT HUP INT TERM
 if [ ! -f build/gen/felucca_font.h ] || [ ! -f build/gen/x0x_drum_samples.h ] || [ ! -f build/gen/x0x_drum_tables.h ] || [ ! -f build/gen/x0x_break_bank.h ]; then
@@ -16,5 +17,5 @@ PYUNITS
 )
 host_defs=
 if [ "$(uname -s)" = Darwin ]; then host_defs=-D_DARWIN_C_SOURCE; fi
-"${CC:-cc}" -O1 -g -ffp-contract=off -std=c99 -Wno-unused-function -Wno-unused-parameter -DX0X_HOST -DX0X_ORIGINAL_SYNTH=1 -DX0X_WOBBLE=0 -DX0X_DEV_WOBBLE=0 $host_defs -DORIGINAL_USE_SOFT_FMA -DMIAMI_FX_NO_HOST_FENV -fno-fast-math -Iexperiments/original_synth -Iexperiments/wobble -Ifirmware/src -Ifirmware/src/dsp -Ibuild/gen tests/host/panic_order_test.c $units -lm -o "$out/panic-order"
+"${CC:-cc}" -O1 -g -ffp-contract=off -std=c99 -Wno-unused-function -Wno-unused-parameter -DX0X_HOST -DX0X_ORIGINAL_SYNTH=1 -DX0X_WOBBLE=0 -DX0X_DEV_WOBBLE=0 $host_defs -DORIGINAL_USE_SOFT_FMA ${S1C_HOST_DEFS} -DMIAMI_FX_NO_HOST_FENV -fno-fast-math -Iexperiments/original_synth -Iexperiments/wobble -Ifirmware/src -Ifirmware/src/dsp -Ibuild/gen tests/host/panic_order_test.c $units -lm -o "$out/panic-order"
 "$out/panic-order"
