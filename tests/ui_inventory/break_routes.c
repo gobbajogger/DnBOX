@@ -31,8 +31,7 @@ int main(void)
     button_tap(B_EDIT);
     CHECK(ui.view==V_PART && cur_page()==0);
     capture("loops");
-#ifdef SHIPPING_026
-    /* The old knobs apply selection immediately; the preview state arrived later. */
+    /* Both shipping .26 and the restored controls apply selection immediately. */
     for(int bank=0;bank<2;++bank) {
         int before=bank?cur_pat()->brk.slot_b:cur_pat()->brk.slot_a;
         const int encoder=bank?EN_K2:EN_K1;
@@ -40,26 +39,8 @@ int main(void)
         enc_acc[encoder]=before? -1:1;
         input();
         CHECK((bank?cur_pat()->brk.slot_b:cur_pat()->brk.slot_a)!=before);
-        capture(bank?"preview-b-choose":"preview-a-choose");
+        capture(bank?"direct-b":"direct-a");
     }
-#else
-    for(int bank=0;bank<2;++bank) {
-        turn(bank?EN_K2:EN_K1);
-        const char *preview=bank?"preview-b":"preview-a";
-        CHECK(engine_brk_preview_active() || ui.brk_choice_on);
-        capture(preview);
-        button_tap(B_HOME);
-        CHECK(!ui.brk_choice_on);
-        capture(bank?"preview-b-cancel":"preview-a-cancel");
-        CHECK(ui.view==V_PART);
-        turn(bank?EN_K2:EN_K1);
-        int slot=ui.brk_choice_slot;
-        button_tap(B_SEL);
-        CHECK(!ui.brk_choice_on);
-        CHECK((bank?cur_pat()->brk.slot_b:cur_pat()->brk.slot_a)==slot);
-        capture(bank?"preview-b-choose":"preview-a-choose");
-    }
-#endif
     button_tap(B_SEL);
     CHECK(ui.overlay==O_LIST);
     capture("loops-more");

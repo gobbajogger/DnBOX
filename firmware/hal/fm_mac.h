@@ -7,6 +7,10 @@
 #ifdef __PI32V2__
 extern uintptr_t s1_hot_delta;
 #define FM1_RENDER_ENTRY(fn) ((__typeof__(&(fn)))((uintptr_t)(fn) + s1_hot_delta))
+/* Permanent render code uses the checked-controller relocation even after
+ * the global delay has reclaimed its temporary code lease. Zero delta keeps
+ * the original XIP entry when the controller boundary cannot be verified. */
+#define FM1_RENDER_CODE(fn) __attribute__((noinline, section(".text.render_permanent." #fn)))
 extern volatile uintptr_t fm1_delay_code_delta;
 void fm1_delay_lease_end(void);
 #define FM1_DELAY_ENTRY(fn) ((__typeof__(&(fn)))((uintptr_t)(fn) + fm1_delay_code_delta))
@@ -20,6 +24,7 @@ void fm1_delay_lease_end(void);
 })
 #else
 #define FM1_RENDER_ENTRY(fn) (fn)
+#define FM1_RENDER_CODE(fn)
 #define FM1_DELAY_ENTRY(fn) (fn)
 #define FM1_DELAY_CODE(fn)
 #define FM1_XIP_ENTRY(fn) (fn)

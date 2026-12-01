@@ -348,6 +348,65 @@ static void test_save_export_load(void)
     check_no_writes();
 }
 
+/* The gain extension owns only tagged spare sound cells. Older projects may
+ * contain arbitrary unused bytes, which must remain loadable. */
+static void test_lane_gain_storage(void)
+{
+    static const uint8_t positions[5] = {0, 24, 6, 18, 12};
+    uint8_t h[PROJECT_FILE_HDR];
+    fixture("lane gain legacy cells, round trip and malformed import");
+    musical_fixture();
+    for (unsigned part = 0; part < 5; part++)
+        proj.sound.v[T_MIX][5][12 + part] = 255;
+    memset(proj.sound.v[T_MIX][5] + 8, 0xA5, 4);
+    project_capture_stage();
+    project_file_header(h);
+    CHECK(project_file_validate(h) == 0);
+    CHECK(project_save() == 0);
+    CHECK(project_load_stage() == 0);
+    CHECK(!memcmp(&project_stage.sound, &proj.sound, sizeof proj.sound));
+    for (unsigned part = 0; part < 5; part++)
+        CHECK(engine_lane_gain_get(&project_stage.sound, (int)part) == 12);
+
+    memcpy(proj.sound.v[T_MIX][5] + 8, "LG01", 4);
+    for (unsigned part = 0; part < 5; part++)
+        proj.sound.v[T_MIX][5][12 + part] = positions[part];
+    project_capture_stage();
+    project_file_header(h);
+    CHECK(project_file_validate(h) == 0);
+    CHECK(project_save() == 0);
+    memcpy(&saved_project, &proj, sizeof proj);
+    memset(proj.sound.v[T_MIX][5] + 8, 0, 4);
+    CHECK(project_load_stage() == 0);
+    CHECK(!memcmp(&project_stage.sound, &saved_project.sound, sizeof proj.sound));
+    project_commit_stage();
+    CHECK(!memcmp(&proj.sound, &saved_project.sound, sizeof proj.sound));
+    for (unsigned part = 0; part < 5; part++)
+        CHECK(engine_lane_gain_get(&proj.sound, (int)part) == positions[part]);
+    check_protected_flash();
+
+    /* Recompute a valid CRC: rejection must be semantic. A malformed lane
+     * must never partially adopt a project or touch sample storage. */
+    for (unsigned part = 0; part < 5; part++) {
+        project_capture_stage();
+        project_stage.sound.v[T_MIX][5][12 + part] = part & 1u ? 255 : 25;
+        project_file_header(h);
+        snapshot();
+        CHECK(project_file_validate(h) == -1);
+        check_live_unchanged();
+        proj.sound.v[T_MIX][5][12 + part] = 25;
+        snapshot();
+        CHECK(project_save() == -9);
+        check_no_writes();
+        proj.sound.v[T_MIX][5][12 + part] = positions[part];
+    }
+    project_reset_stage();
+    CHECK(memcmp(project_stage.sound.v[T_MIX][5] + 8, "LG01", 4));
+    CHECK(project_validate_stage() == 0);
+    for (unsigned part = 0; part < 5; part++)
+        CHECK(engine_lane_gain_get(&project_stage.sound, (int)part) == 12);
+}
+
 static void test_file_rejection(void)
 {
     uint8_t h[PROJECT_FILE_HDR], wrong[PROJECT_FILE_HDR];
@@ -1021,6 +1080,7 @@ int main(void)
     test_defaults();
     test_rates_format();
     test_save_export_load();
+    test_lane_gain_storage();
     test_file_rejection();
     test_semantic_rejection();
     test_storage_rejection();

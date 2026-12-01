@@ -121,7 +121,7 @@ static const float sin_t256[257] = {
     0.0f,
 };
 #endif
-float s1u_sin(uint32_t ph)
+S1_GENERIC_CODE(s1u_sin) float s1u_sin(uint32_t ph)
 {
 #if DNBOX_DIAG_PREPARED_LEAVES
     return s1u_sin_inline(ph);
@@ -290,13 +290,30 @@ uint64_t s1u_comp_pair_advance(float st[2][4], float l, float r, const s1u_cc *k
 #endif
 #endif
 
+/* The positive-normal stage angles in [1/64, 1] need no range reduction.
+ * In the original fm_cosf, floor(0.5 + angle/(2*pi)) is +0, all three
+ * subtractions preserve angle, and angle + pi/2 remains below pi.
+ * Keep every other bit pattern on the original path, including NaN/Inf. */
+#ifdef S1C_FASTMATH
+FM1_RENDER_CODE(phaser_stage_cos) static float phaser_stage_cos(float angle)
+{
+    fm_bits_t bits;
+    bits.f = angle;
+    if (bits.u - 0x3c800000u <= 0x03000000u)
+        return fm_sin_pi(angle + 0.5f * FM_PI);
+    return cosf(angle);
+}
+#else
+#define phaser_stage_cos cosf
+#endif
+
 /* ---- phaser ---- */
-static float phaser_ch(float r[4][3], float *fb, float in, float lfo, float width, float fbk, float sr)
+static float phaser_ch(float r[4][3], float *fb, float in, float lfo, float f4, float f5, float fbk, float sr)
 {
     float w = 0.5f * (S1U_TWO_PI * 800.0f - S1U_TWO_PI * 100.0f) * (1.0f - lfo) + S1U_TWO_PI * 100.0f;
-    float g = expf(-3.14159f * width / sr), f4 = g * g, f5 = -2.0f * g, m = 1.5f, t[4];
+    float m = 1.5f, t[4];
     int k;
-    for (k = 0; k < 4; k++) { t[k] = r[k][1] * cosf(m * w / sr); m *= 1.5f; }
+    for (k = 0; k < 4; k++) { t[k] = r[k][1] * phaser_stage_cos(m * w / sr); m *= 1.5f; }
     float r40 = -((f5 * t[0] + f4 * r[0][2]) - (in + fbk * *fb));
     float r30 = f5 * (t[0] - t[1]) + r[0][2] + f4 * (r40 - r[1][2]);
     float r20 = f5 * (t[1] - t[2]) + r[1][2] + f4 * (r30 - r[2][2]);
@@ -313,8 +330,11 @@ void s1u_phaser_run(s1u_phaser *p, float *l, float *r, float pm, float rate, flo
     float sl = sinf(p->ph), cl = cosf(p->ph);
     p->ph += 0.10472f * rate / sr;
     if (p->ph > S1U_TWO_PI) p->ph -= S1U_TWO_PI;
-    float pl = phaser_ch(p->rec[0], &p->out[0], *l, sl, width, fbk, sr);
-    float pr = phaser_ch(p->rec[1], &p->out[1], *r, cl, width, fbk, sr);
+    /* Both channels use the same width and sample rate. Keep each
+     * coefficient expression and the two channel updates unchanged. */
+    float g = expf(-3.14159f * width / sr), f4 = g * g, f5 = -2.0f * g;
+    float pl = phaser_ch(p->rec[0], &p->out[0], *l, sl, f4, f5, fbk, sr);
+    float pr = phaser_ch(p->rec[1], &p->out[1], *r, cl, f4, f5, fbk, sr);
     *l = (1.0f - pm) * *l + pm * pl; *r = (1.0f - pm) * *r + pm * pr;
 }
 

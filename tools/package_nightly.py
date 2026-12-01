@@ -186,7 +186,11 @@ def _package(raw, model, expected_version=None, ledger=None):
         split = fm1_install.package_split_bank(logical)
     except fm1_install.InstallError as exc:
         raise add_ctl.PkgError(str(exc)) from exc
-    if (split is not None) != (selected_map == pm.S1_SPLIT_MAP):
+    # The 906 split bank goes with S1_SPLIT_MAP (no FDATA) or with the authorized map and its checked
+    # DNR3 FDATA (package_split_bank refuses every other combination); S1_SPLIT_MAP always needs the bank.
+    if (selected_map == pm.S1_SPLIT_MAP and split is None) or \
+            (split is not None and selected_map not in (pm.S1_SPLIT_MAP, tuple(pm.SLOTMAP["smk37"]))) or \
+            (split is not None and selected_map != pm.S1_SPLIT_MAP and not has_fdata):
         raise add_ctl.PkgError("NIGHTLY split bank and sample map must agree")
     if 106 in extras or 107 in extras:
         if split is None or not all(k in extras for k in (106, 107)):

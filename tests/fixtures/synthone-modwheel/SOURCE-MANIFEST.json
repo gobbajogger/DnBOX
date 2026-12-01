@@ -1,0 +1,28 @@
+{
+  "repository": "AudioKit/AudioKitSynthOne",
+  "pin": "6466a3715c96b7ecf1dd255a218cbd571408a314",
+  "license": "MIT; existing tests/fixtures/synthone-factory/frontend/notices/SynthOne-MIT.txt",
+  "files": [
+    {
+      "path": "upstream/Helpers.swift",
+      "git_blob": "163b9446780f66490fa9d2a6920eec26347f7ec6",
+      "source": "https://github.com/AudioKit/AudioKitSynthOne/blob/6466a3715c96b7ecf1dd255a218cbd571408a314/AudioKitSynthOne/Helpers.swift",
+      "bytes": 6697,
+      "sha256": "d6a5ff23090b5e9a717b46f5c29b4e2a4f976e235f0e026bed03a800d0b2ceea"
+    },
+    {
+      "path": "upstream/Manager+MIDIListener.swift",
+      "git_blob": "edcfd644938692f41141bf039cb315d471d39a35",
+      "source": "https://github.com/AudioKit/AudioKitSynthOne/blob/6466a3715c96b7ecf1dd255a218cbd571408a314/AudioKitSynthOne/MIDI/Manager%2BMIDIListener.swift",
+      "bytes": 6973,
+      "sha256": "ac77e5d502cd09b64a34a6574284ad406308843bcd75e6403bda8187a08a115f"
+    },
+    {
+      "path": "upstream/AKVerticalPad.swift",
+      "git_blob": "a3d355507270767592c7e563adde99006b364048",
+      "source": "https://github.com/AudioKit/AudioKitSynthOne/blob/6466a3715c96b7ecf1dd255a218cbd571408a314/AudioKitSynthOne/TouchPad/UI%20Components/AKVerticalPad.swift",
+      "bytes": 5529,
+      "sha256": "8c98459de15576b6724ad8b323d3d588e34501a62ab0ecc18d540013365deb68"
+    }
+  ]
+}

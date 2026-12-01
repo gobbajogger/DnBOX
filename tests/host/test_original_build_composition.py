@@ -274,9 +274,8 @@ class OriginalBuildCompositionTests(unittest.TestCase):
         self.assertEqual(len(objects), len(set(objects)))
 
     def test_original_ui_rate_flag_does_not_activate_legacy_dsp_sources(self):
-        # X0X_DEV_WOBBLE=1 enables the ported *pad UI* for original Miami.
-        # Only the original Miami rate-pad UI may use the DEV_WOBBLE
-        # selector. The retired WBL DSP is never selectable by this flag.
+        # The retired WBL DSP is never selectable by this flag. Performance
+        # pads now belong to the product UI in either flag configuration.
         for path in ("firmware/src/app/engine.c", "firmware/src/app/ui.c",
                      "firmware/src/app/main_fm1.c"):
             with self.subTest(path=path):
@@ -284,37 +283,37 @@ class OriginalBuildCompositionTests(unittest.TestCase):
                 self.assertNotRegex(source, r"(?m)^#(?:if|elif) X0X_DEV_WOBBLE\s*$")
                 self.assertNotRegex(source, r"(?m)^#if X0X_DEV_WOBBLE && !X0X_ORIGINAL_SYNTH$")
         ui = (ROOT / "firmware/src/app/ui.c").read_text()
-        self.assertIn("#if BOARD_SMK37 && X0X_DEV_WOBBLE && X0X_ORIGINAL_SYNTH", ui)
+        self.assertNotIn("X0X_DEV_WOBBLE", ui)
         self.assertIn("static int division_pad_owner(void)", ui)
         self.assertIn("ORIGINAL_MIAMI_WOBBLE_RATE", ui)
         self.assertNotIn("shape_pad_owner(", ui)
 
     def test_rate_pad_port_preserves_574f_press_ownership_and_native_eight_rates(self):
-        # The physical Free Play route was ported from 574f/6ae. No shape-pad
-        # functionality belongs to this lane. Verify press-time ownership and
-        # the eight original Miami divisions, not the retired WBL1 backend.
+        # Keep the original physical press/release ledger while sound pages
+        # expose performance controls and SEQ keeps its Free Play gate.
         ui = (ROOT / "firmware/src/app/ui.c").read_text()
         hal = (ROOT / "firmware/hal/smk_input.h").read_text()
         plat = (ROOT / "firmware/src/app/plat_fm1.c").read_text()
-        for guard in ("!ui.freeplay[bidx()]",
-                      "engine_bass_bank(bidx()) != ORIGINAL_SOUND_MIAMI",
+        for guard in ("ui.view != V_PART && !ui.freeplay[owner - 1]",
+                      "physical_page_owner()", "ui.held_step >= 0", "arp_seq_page()",
                       "smk_clip_mode_on()", "smc_ui_active()", "project_busy",
                       "perf_testing()", "ui.rec", "ui.help",
                       "ui.overlay != O_NONE"):
             with self.subTest(guard=guard):
                 self.assertIn(guard, ui)
         self.assertIn("int pad = plat_division_pad((unsigned)owner)", ui)
-        self.assertIn("if (owner && pad >= 0 && pad < 8)", ui)
+        self.assertIn("if (owner && pad >= 0)", ui)
         self.assertIn("ORIGINAL_MIAMI_WOBBLE_RATE", ui)
         self.assertIn("smk_div_held & owned", hal)
         self.assertIn("if (!vel) smk_div_held &= (uint16_t)~owned", hal)
-        # Physical capture covers all existing Free Play pads. The UI rate
-        # consumer above remains limited to eight; other captured pads retain
-        # the committed baseline's shape/empty routing, never a second note.
+        # Every captured pad keeps its release owner, including idle pads.
         self.assertIn("if (vel && pad < SMK_NPAD && smk_div_owner && !smk_pad_note[pad])", hal)
         self.assertIn("smk_div_pending = (uint8_t)(pad + 1u);", hal)
         self.assertIn("smk_div_pending = 0;", hal)
-        self.assertIn("smk_div_owner = (uint8_t)owner;", hal)
+        self.assertIn("smk_div_owner = owner;", hal)
+        self.assertIn("static volatile uint32_t smk_div_owner;", hal)
+        self.assertNotIn("X0X_DEV_WOBBLE", hal)
+        self.assertNotIn("X0X_DEV_WOBBLE", plat)
         self.assertRegex(plat, r"(?s)uint32_t flags = irq_save\(\);"
                               r"\s*int hit = smk__division_poll\(owner\);"
                               r"\s*irq_restore\(flags\);")
@@ -323,14 +322,14 @@ class OriginalBuildCompositionTests(unittest.TestCase):
             with self.subTest(pad=pad, name=name):
                 value = (pad * 127 + 3) // 7
                 self.assertEqual((value * 7 + 63) // 127, pad)
-                self.assertIn('RATE ' + name, ui)
-        self.assertIn('say("WOBBLE ", division_pad_label())', ui)
-        self.assertIn('cv_text(dx, 6, &FONT_T, division_pad_label(), C_AMB)', ui)
+                self.assertIn('"' + name + '"', ui)
+        self.assertIn('pref_value(r,num,unit);', ui)
+        self.assertIn('say(msg,0);', ui)
         self.assertNotIn("shape_pad_owner(", ui)
 
-    def test_division_pad_owner_cached_once_in_header_and_knobs_sig(self):
-        # draw_header and knobs_sig used to call the owner predicate several
-        # times in one frame; keep a single local and reuse it.
+    def test_pad_feedback_keeps_normal_header_and_cached_knob_signature(self):
+        # A bounded toast shows the actual edit. The ordinary header keeps
+        # engine/pattern/BPM/battery instead of appending an unbounded pad label.
         ui = (ROOT / "firmware/src/app/ui.c").read_text()
 
         def extract(signature):
@@ -348,10 +347,8 @@ class OriginalBuildCompositionTests(unittest.TestCase):
 
         header = extract("static UI_DRAW void draw_header(void)")
         knobs = extract("static UI_DRAW uint32_t knobs_sig(void)")
-        self.assertEqual(header.count("division_pad_owner()"), 1)
-        self.assertIn("int div_owner = division_pad_owner();", header)
-        self.assertIn("!div_owner", header)
-        self.assertIn("if (div_owner && !pickup && !clip_mode)", header)
+        self.assertNotIn("division_pad_owner()", header)
+        self.assertNotIn("division_pad_label()", header)
         self.assertEqual(knobs.count("division_pad_owner()"), 1)
         self.assertIn("int div_owner = division_pad_owner();", knobs)
         self.assertIn("MIXIN(div_owner);", knobs)

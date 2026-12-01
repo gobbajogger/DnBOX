@@ -396,24 +396,28 @@ int engine_arp_from_s1(engine_arp_cfg *c, unsigned id, float v)
 
 /* ---- Shared Synth One / SuperJ6 arp + ARP SEQ: the original AudioKit Synth
  * One S1Sequencer (dsp/synthone/sequencer, MIT), one copy for both owners; the
- * SuperJ6 app ("Synth One J6") runs the same sequencer. Live sources feed
- * heldNoteNumbersAE (newest first, as the source); SEQUENCE playback bypasses it. */
+ * SuperJ6 app ("Synth One J6") runs the same sequencer. Synth One arrangement
+ * notes feed the shared arp too: its compact voice engine has no second arp.
+ * SuperJ6 keeps its direct arrangement playback. */
 #include "../dsp/synthone/sequencer/S1Sequencer.c"
 static int arp_engaged(const original_runtime_part *p)
 {
     return p->arp.cfg.on && (p->kind == ORIGINAL_SOUND_JUNO || p->kind == ORIGINAL_SOUND_SYNTHONE);
 }
-static int live_source(unsigned source) { return source != ORIGINAL_INPUT_SEQUENCE; }
+static inline __attribute__((always_inline)) int arp_source(const original_runtime_part *p, unsigned source)
+{ return source != ORIGINAL_INPUT_SEQUENCE || p->kind == ORIGINAL_SOUND_SYNTHONE; }
+/* Keep the existing symbol's delay-backed linker placement. */
 __attribute__((noinline)) static int live_held(const original_runtime_part *p, unsigned key)
 {
-    for (unsigned s = 0; s < ORIGINAL_INPUT_COUNT; ++s) if (live_source(s) && p->keys[s][key]) return 1;
+    for (unsigned s = 0; s < ORIGINAL_INPUT_COUNT; ++s) if (arp_source(p, s) && p->keys[s][key]) return 1;
     return 0;
 }
 static void arp_key_on(void *ctx, int note, int velocity) { (void)runtime_note(ctx, (unsigned)note, (unsigned)velocity); }
 static void arp_key_off(void *ctx, int note)
 {
     original_runtime_part *p = ctx;
-    if (!p->keys[ORIGINAL_INPUT_SEQUENCE][note]) (void)runtime_note(p, (unsigned)note, 0);
+    if (arp_source(p, ORIGINAL_INPUT_SEQUENCE) || !p->keys[ORIGINAL_INPUT_SEQUENCE][note])
+        (void)runtime_note(p, (unsigned)note, 0);
 }
 /* heldNoteNumbers: remove the pitch, then (on) insert it at the front. */
 __attribute__((noinline)) static void arp_hold(original_runtime_part *p, unsigned key, unsigned velocity)
@@ -503,11 +507,12 @@ int original_runtime_arp_config(original_runtime_part *p, const engine_arp_cfg *
     arp_params(p);
     int now = arp_engaged(p);
     if (now && !was) a->nheld = 0;
-    if (now != was) {                  /* direct live notes <-> the arp */
+    if (now != was) {                  /* direct source notes <-> the arp */
         for (unsigned key = 0; key < 128; ++key)
             if (live_held(p, key)) {
                 if (now) {
-                    if (!p->keys[ORIGINAL_INPUT_SEQUENCE][key]) (void)runtime_note(p, key, 0);
+                    if (arp_source(p, ORIGINAL_INPUT_SEQUENCE) || !p->keys[ORIGINAL_INPUT_SEQUENCE][key])
+                        (void)runtime_note(p, key, 0);
                     arp_hold(p, key, a->vel ? a->vel : 100u);
                 } else (void)runtime_note(p, key, a->vel ? a->vel : 100u);   /* keys still down sound again */
             }
@@ -527,7 +532,7 @@ int original_runtime_arp_view(const original_runtime_part *p, unsigned *step, ui
 /* A live or sequenced key's count already went down: the arp, or the voice. */
 static int live_off(original_runtime_part *p, unsigned source, unsigned key)
 {
-    if (live_source(source) && arp_engaged(p)) {
+    if (arp_source(p, source) && arp_engaged(p)) {
         if (!live_held(p, key)) arp_hold(p, key, 0);
         return ORIGINAL_RUNTIME_OK;
     }
@@ -593,7 +598,13 @@ int original_runtime_key(original_runtime_part *p, unsigned source, unsigned key
         }
         ++*held;
 #if X0X_ARP_ENGINE
-        if (live_source(source) && arp_engaged(p)) {
+        if (arp_source(p, source) && arp_engaged(p)) {
+            /* Adjacent arrangement gates may release and press between two
+             * renders. Preserve that empty-to-held edge so even a short new
+             * root starts before the next arp tick. Other held sources keep
+             * the existing arpeggio and its transport phase. */
+            if (source == ORIGINAL_INPUT_SEQUENCE && !p->arp.nheld)
+                p->arp.seq.previousHeldNoteNumbersAECount = 0;
             p->arp.vel = (uint8_t)velocity;
             arp_hold(p, key, velocity ? velocity : 1u);
             return ORIGINAL_RUNTIME_OK;

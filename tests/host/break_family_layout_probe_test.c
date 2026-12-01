@@ -8,7 +8,7 @@ int main(void){
  const char *longname="WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW";
  for(int width=106;width<=220;width+=114){
   struct {char value[40];unsigned guard;} bounded={{0},0x12345678};
-  break_layout_fit_name(bounded.value,sizeof bounded.value,width==106?"B ":"PREVIEW B ",longname,width);
+  break_layout_fit_name(bounded.value,sizeof bounded.value,"B ",longname,width);
   CHECK(bounded.guard==0x12345678);CHECK(strlen(bounded.value)<40);
   CHECK(tw(&FONT_T,bounded.value)<=width);CHECK(strstr(bounded.value,"..")!=0);
  }
@@ -36,10 +36,13 @@ int main(void){
   CHECK(changed==(page?24:44));bp->steps^=1u<<15;break_probe_frame();
   char name[80];snprintf(name,sizeof name,"break-family-%s-%s",names[page],theme?"light":"dark");shot(name);
   if(!page)for(int bank=0;bank<2;bank++){
-   brkpart_t original=*bp;CHECK(brk_choice_turn(PR(R_BRKSLOT,bank,0,0),1));audio_block();now_ms+=1500;break_probe_frame();
-   CHECK(engine_brk_preview_active());CHECK(!memcmp(bp,&original,sizeof original));
-   snprintf(name,sizeof name,"break-family-preview-%c-%s",bank?'B':'A',theme?"light":"dark");shot(name);
-   brk_choice_cancel();audio_block();CHECK(!memcmp(bp,&original,sizeof original));break_probe_frame();
+   brkpart_t original=*bp;
+   int old=bank?bp->slot_b:bp->slot_a,delta=old?-1:1;
+   now_ms+=100;enc_acc[bank?EN_K2:EN_K1]=delta;input();audio_block();now_ms+=1500;break_probe_frame();
+   CHECK(!engine_brk_preview_active());
+   if(bank)original.slot_b=(uint8_t)(old+delta);else original.slot_a=(uint8_t)(old+delta);
+   CHECK(!memcmp(bp,&original,sizeof original));
+   snprintf(name,sizeof name,"break-family-direct-%c-%s",bank?'B':'A',theme?"light":"dark");shot(name);
   }
  }
  /* Real count changes and every reachable eight-slice waveform window. */

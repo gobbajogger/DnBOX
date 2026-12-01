@@ -271,7 +271,7 @@ def package_damage(image):
 
 XDATA_TYPE = 101                                    # SMK: xdata.bin, the font region the loader writes at 0xAD000
 FITTAB_TYPE = 102                                   # SMK: fittab.bin, the fit-table sector the loader writes at 0xFE000
-FDATA_TYPE = 103                                    # SMK: fdata.bin, the Synth One factory pack (end of sample slot 2)
+FDATA_TYPE = 103                                    # SMK: fdata.bin, the DNR3 Remote code (FL_FDATA, end of sample slot 3)
 
 
 def package_xdata(image):
@@ -314,16 +314,27 @@ def package_fdata(image):
     return None
 
 
+def split_bank_map(image):
+    """The sample slot map a split-bank package may carry: S1_SPLIT_MAP without a type-103 entry, or the
+    authorized SLOTMAP["smk37"] (slot 3 ends at FL_FDATA, owner 2026-12-02 00:24) with its DNR3 FDATA."""
+    if package_fdata(image) is not None and fm1pkg_make.FDATA_SIZE:
+        return tuple(fm1pkg_make.SLOTMAP["smk37"])
+    return fm1pkg_make.S1_SPLIT_MAP
+
+
 def package_split_bank(image):
-    """Refuse a mismatched pair or layout even when --force was used."""
-    ext, legacy = {}, 0
+    """Refuse a mismatched pair or layout even when --force was used. The 906 bank (104 + 105) goes with
+    either S1_SPLIT_MAP and no type 103, or the authorized SLOTMAP["smk37"] and exactly one type 103 that
+    is the FL_FDATA DNR3 region (FDATA_SIZE B, valid_fdata), clear of both bank extents."""
+    ext, fds = {}, []
     m = fm1pkg_make.slotmap_of(image)
     hdr = _dec(image[:0x40])
     for i in range(int.from_bytes(hdr[8:10], "little")):
         e = _dec(image[0x40 + i*0x50:0x40 + (i+1)*0x50])
         typ = int.from_bytes(e[:2], "little")
         if typ == FDATA_TYPE:
-            legacy += 1
+            off, n = struct.unpack_from("<II", e, 8)
+            fds.append(bytes(image[off:off+n]))
         if typ not in fm1pkg_make.S1_SPLIT_TYPES:
             continue
         if typ in ext:
@@ -332,7 +343,17 @@ def package_split_bank(image):
         ext[typ] = bytes(image[off:off+n])
     if not ext and m != list(fm1pkg_make.S1_SPLIT_MAP):
         return None
-    if legacy or set(ext) != set(fm1pkg_make.S1_SPLIT_TYPES) or m != list(fm1pkg_make.S1_SPLIT_MAP):
+    if set(ext) != set(fm1pkg_make.S1_SPLIT_TYPES):
+        raise InstallError("badpkg", "incomplete or incompatible Synth One split bank")
+    if m == list(fm1pkg_make.S1_SPLIT_MAP):
+        ok = not fds                                    # the S1_SPLIT_MAP layout: no FDATA at all
+    elif fm1pkg_make.FDATA_SIZE and m == fm1pkg_make.SLOTMAP["smk37"]:
+        ok = (len(fds) == 1 and len(fds[0]) == fm1pkg_make.FDATA_SIZE and fm1pkg_make.valid_fdata(fds[0]) and
+              fm1pkg_make.FDATA_HI - fm1pkg_make.FDATA_LO == fm1pkg_make.FDATA_SIZE and
+              not fm1pkg_make._hits_bank(fm1pkg_make.FDATA_LO, fm1pkg_make.FDATA_HI))
+    else:
+        ok = False
+    if not ok:
         raise InstallError("badpkg", "incomplete or incompatible Synth One split bank")
     if package_damage(image):
         raise InstallError("badpkg", "damaged Synth One package")
@@ -1143,7 +1164,7 @@ def run(a, backend, out, ask):
                                         "tools/x0x_slots.py backup FILE, then install with --no-slots")
     if split is not None:
         try:
-            if not move or not move.images or tuple(move.new_map) != fm1pkg_make.S1_SPLIT_MAP:
+            if not move or not move.images or tuple(move.new_map) != split_bank_map(image):
                 raise xs.SlotError("no verified backup for the split map")
             for i, (img, (off, cap)) in enumerate(zip(move.images, move.new_map, strict=True)):
                 if move.old_map[i][0] != off or (img is not None and len(img) > cap):

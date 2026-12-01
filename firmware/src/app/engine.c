@@ -565,6 +565,15 @@ static const x0x_param_t MIX_P[MX_NPARAMS] = {{"LEVEL", 127, 100, 0}, {"REV", 12
                                                {"PAN", 127, 64, 0}, {"CUT", 127, 127, 0}};
 static const char *const PART_NAMES[NPARTS] = {"909", "808", "BASS A", "BASS B", "BREAK"};
 static float mix_level[NPARTS], mix_rev[NPARTS], mix_dly[NPARTS], mix_cut[NPARTS];
+static float mix_gain[NPARTS];
+static float mix_gain_factor(int part)
+{
+    float g = mix_gain[part];
+    if ((unsigned)(part-PART_303A) < NBASS &&
+        original_bass[part-PART_303A].kind == ORIGINAL_SOUND_MIAMI)
+        g *= 2.0f;
+    return g;
+}
 /* Momentary bus FX, snapshotted once per stretch so both cores see the same hold. */
 static volatile uint8_t bfx_down_pub;
 static volatile uint8_t bfx_fx_pub[SMCFX_N];
@@ -889,8 +898,41 @@ static uint8_t perf_seen[NBASS][3] = {{64, 0, 0}, {64, 0, 0}};
 static int16_t mod_ctl[NBASS] = {-1, -1};
 static volatile uint8_t ext_touch[NBASS];           /* ISR -> UI: bit0 bend, bit1 mod moved by ext MIDI */
 static int mod_param(int v)
-{ return original_bass[v].kind == ORIGINAL_SOUND_JUNO ? 2 : original_bass[v].kind == ORIGINAL_SOUND_SYNTHONE ? -1 :
-    original_bass[v].kind == ORIGINAL_SOUND_MIAMI ? ORIGINAL_MIAMI_WOBBLE_DEPTH : ORIGINAL_CHICAGO_CUTOFF; }
+{
+    if (original_bass[v].kind == ORIGINAL_SOUND_SYNTHONE) {
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+        return original_bass[v].dsp.synthone.mod_route ? ORIGINAL_SYNTHONE_MOD : -1;
+#else
+        return -1;
+#endif
+    }
+    return original_bass[v].kind == ORIGINAL_SOUND_JUNO ? 2 :
+        original_bass[v].kind == ORIGINAL_SOUND_MIAMI ? ORIGINAL_MIAMI_WOBBLE_DEPTH : ORIGINAL_CHICAGO_CUTOFF;
+}
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+static int s1_mod_crush(int v, int parameter)
+{
+    return parameter == (int)ORIGINAL_SYNTHONE_CRUSH &&
+        original_bass[v].kind == ORIGINAL_SOUND_SYNTHONE &&
+        original_bass[v].dsp.synthone.mod_route == S1_MOD_CRUSH_ROUTE;
+}
+static void s1_mod_takeover(int v)
+{
+    mod_ctl[v] = -1;
+    original_bass[v].dsp.synthone.mod_active = 0;
+    if (seq.playing) {
+        const int part = PART_303A + v;
+        int k = FM1_XIP_ENTRY(motion_find)(mot.lane, seq.ppat[part], part, T_303,
+                                         v, ORIGINAL_SYNTHONE_MOD);
+        if (k >= 0) {
+            /* Audio boundary: hold_req alone waits for the next step. */
+            mot.rt[k].ramp = 0;
+            mot.rt[k].applied = MOT_NONE;
+            mot.rt[k].hold_req = 1;
+        }
+    }
+}
+#endif
 static float mix_level_from_pot(int v)
 {
     return (unsigned)v<128u ? mix_level_control((unsigned)v) : (float)v*(float)v/(100.0f*100.0f);
@@ -904,6 +946,16 @@ static void apply_param(int t, int v, int i, int val)    /* ISR */
     case T_303:
         if (v < 0 || v >= NBASS)
             break;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+        if (original_bass[v].kind == ORIGINAL_SOUND_SYNTHONE && i == (int)ORIGINAL_SYNTHONE_MOD) {
+            FM1_XIP_ENTRY(s1_part_mod)(&original_bass[v].dsp.synthone, val);
+#ifdef X0X_HOST
+            perf_seen[v][2] = (uint8_t)val;
+#endif
+            break;
+        }
+        if (FM1_XIP_ENTRY(s1_mod_crush)(v, i)) FM1_XIP_ENTRY(s1_mod_takeover)(v);
+#endif
         if (original_sound_is_performance(original_bass[v].kind, (unsigned)i)) { perf_apply(v, i, val, 1); break; }
         if (i == mod_param(v)) {
             mod_ctl[v] = -1;
@@ -932,18 +984,64 @@ static void apply_param(int t, int v, int i, int val)    /* ISR */
             x0x_pan_gains(val, &mix_pl[v], &mix_pr[v]);
         else if (i == MX_CUT)
             mix_cut[v] = (float)val;
+        else if (i == MX_GAIN)
+            mix_gain[v] = (unsigned)val <= LANE_GAIN_MAX ? fm_db2lin((float)(val-LANE_GAIN_ZERO)) : 1.0f;
         break;
     case T_MST: master_set(&mst, i, val); break;
     default: break;
     }
 }
 
-void engine_set(int t, int v, int i, int val) { cq_put((uint32_t)t, (uint32_t)v, (uint32_t)i, (uint32_t)val); }
+void engine_set(int t, int v, int i, int val)
+{
+    /* A knob takes over its displayed value when its command is published.
+     * Waiting for audio would collapse two detents onto the same wheel value.
+     * Keep publication and takeover together against MIDI/audio interrupts. */
+    uint32_t lock = plat_cq_lock();
+    if (cq_put((uint32_t)t, (uint32_t)v, (uint32_t)i, (uint32_t)val) &&
+        t == T_303 && (unsigned)v < NBASS) {
+        if (i == mod_param(v)) mod_ctl[v] = -1;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+        if (s1_mod_crush(v, i)) {
+            mod_ctl[v] = -1;
+            original_bass[v].dsp.synthone.mod_active = 0;
+        }
+#endif
+    }
+    plat_cq_unlock(lock);
+}
+X0X_COLD int engine_lane_gain_get(const sound_t *s, int part)
+{
+    return (unsigned)part < NPARTS && engine_lane_gain_tagged(s) &&
+        s->v[T_MIX][NPARTS][LANE_GAIN_VALUES_OFFSET+part] <= LANE_GAIN_MAX ? s->v[T_MIX][NPARTS][LANE_GAIN_VALUES_OFFSET+part] : LANE_GAIN_ZERO;
+}
+X0X_COLD int engine_lane_gain_set(sound_t *s, int part, int position)
+{
+    if (!s || (unsigned)part >= NPARTS || (unsigned)position > LANE_GAIN_MAX) return 0;
+    if (!engine_lane_gain_tagged(s)) {
+        __builtin_memset(s->v[T_MIX][NPARTS] + LANE_GAIN_VALUES_OFFSET, LANE_GAIN_ZERO, NPARTS);
+        __builtin_memcpy(s->v[T_MIX][NPARTS] + LANE_GAIN_TAG_OFFSET, "LG01", 4);
+    }
+    s->v[T_MIX][NPARTS][LANE_GAIN_VALUES_OFFSET+part]=(uint8_t)position;
+    engine_set(T_MIX, part, MX_GAIN, position);
+    return 1;
+}
+X0X_COLD void engine_lane_gain_reload(const sound_t *s)
+{
+    for (int p=0; p<NPARTS; ++p)
+        engine_set(T_MIX, p, MX_GAIN, engine_lane_gain_get(s,p));
+}
 void engine_set_base(int t, int v, int i) { cq_put(C_BASE, (uint32_t)t, (uint32_t)v, (uint32_t)i); }
 static void apply_base(int t, int v, int i)
 {
     if (!mot_base_snd || (unsigned)t >= NTARGETS || (unsigned)v >= NVOICES_MAX || (unsigned)i >= NPARAMS_MAX) return;
     if (t == T_303 && (unsigned)v < NBASS) {
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+        if (original_bass[v].kind == ORIGINAL_SOUND_SYNTHONE && i == (int)ORIGINAL_SYNTHONE_MOD) {
+            FM1_XIP_ENTRY(s1_part_mod)(&original_bass[v].dsp.synthone, mod_ctl[v]);
+            return;
+        }
+#endif
         float value;
         if (original_sound_is_performance(original_bass[v].kind, (unsigned)i)) {
             perf_apply(v, i, (unsigned)i == original_sound_bend_id(original_bass[v].kind) ? 64 : 0, 1);
@@ -1085,6 +1183,7 @@ X0X_COLD void engine_apply_sound(const sound_t *s)
                     && (t!=T_303 || engine_bass_sound_bank(s,v)>=0)
 #endif
                     ) engine_set(t, v, i, s->v[t][v][i]);
+    engine_lane_gain_reload(s);
 }
 
 #if X0X_DIAG_STATE_TRACE
@@ -1484,6 +1583,16 @@ void engine_bass_mod(int v, int val) { cq_put(C_MOD, (uint32_t)v, 0, (uint32_t)v
 int engine_bass_ext_touch(int v)                   /* UI: take the ext-MIDI bend/mod moves */
 { if ((unsigned)v >= NBASS) return 0; int t = ext_touch[v]; ext_touch[v] = 0; return t; }
 int engine_bass_mod_param(int v) { return (unsigned)v < NBASS ? mod_param(v) : -1; }
+int engine_bass_mod_value(int v, int parameter)
+{
+    if ((unsigned)v >= NBASS) return -1;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    /* The legacy CRUSH knob runs opposite to its native Hz destination. */
+    if (s1_mod_crush(v, parameter) && original_bass[v].dsp.synthone.mod_active)
+        return 128 - original_bass[v].dsp.synthone.mod_active;
+#endif
+    return parameter == mod_param(v) ? mod_ctl[v] : -1;
+}
 #ifdef X0X_HOST
 int engine_bass_perf(int v, int which, int live) /* host test: 0 bend, 1 damper, 2 mod; last applied or live */
 {
@@ -1879,6 +1988,11 @@ static void original_midi_context(void)
 }
 
 /* noinline: keeps GM_DRUM lookup out of engine_render when the map is shared with seq */
+/* Size-optimize event dispatch only; sample processing keeps its existing
+ * optimization. app.ld keeps newly outlined callees in the copied code image. */
+#ifdef __clang__
+__attribute__((minsize))
+#endif
 __attribute__((noinline)) static void midi_in(uint32_t pkt)
 {
     uint8_t st = (uint8_t)(pkt >> 8), d1 = (uint8_t)(pkt >> 16) & 0x7F, d2 = (uint8_t)(pkt >> 24) & 0x7F;
@@ -1949,6 +2063,23 @@ __attribute__((noinline)) static void midi_in(uint32_t pkt)
         }
     }
 #endif
+    if (ty == 0xC0) {
+        /* Program Change on a part's channel: cue that pattern for the part, as a UI cue (the next bar,
+         * or now when stopped); 127 cancels the cue. The Remote's plain-MIDI clip launch (DNR3 2.3).
+         * Clip mode leaves program changes to the host. */
+#if BOARD_SMK37
+        if (smk_clip_mode_on())
+            return;
+#endif
+        if (d1 < NPAT || d1 == 127)
+            for (k = 0; k < NTRACKS; k++)
+                if (seq.ch[k] == ch) {
+                    if (d1 < NPAT)
+                        seq_chain(&seq, 0, 0);
+                    seq.pcue[k] = d1 < NPAT ? d1 : 0xFFu;
+                }
+        return;
+    }
     if (ty == 0x90 && d2 == 0)
         ty = 0x80;
     /* Transport packets precede the next note for every part, including kits
@@ -2104,6 +2235,9 @@ static void engine_notes_off_apply(void)
 #endif
 }
 
+#ifdef __clang__
+__attribute__((minsize))
+#endif
 static void drain(void)
 {
     original_midi_context();
@@ -2326,6 +2460,7 @@ static glide_t mix_glide[NPARTS][GL_N] = {
     {{-1, 0}, {-1, 0}, {-1, 0}, {-1, 0}, {-1, 0}, {-1, 0}}};
 __attribute__((noinline)) static void mix_targets(int p, float g, uint8_t solo)        /* g: the part level */
 {
+    g *= mix_gain_factor(p);
     /* Synth mute gates only this bus's dry/send gains. MIDI, allocator, ARP,
      * envelopes and insert histories keep advancing, so unmute needs no note. */
     if ((p == PART_303A || p == PART_303B) && seq_part_muted(&seq, p))
@@ -2449,7 +2584,7 @@ __attribute__((noinline)) static void kit_sends(int b, const float *m, uint32_t 
 {
     add_glide(rev, m, &mix_glide[b][GL_REV], n);
     add_glide(dly, m, &mix_glide[b][GL_DLY], n);
-    meter(b, m, mix_level[b], n);
+    meter(b, m, mix_level[b] * mix_gain_factor(b), n);
 }
 
 #if DNBOX_D9_MIX_MONO_DIRECT
@@ -2461,7 +2596,7 @@ __attribute__((noinline)) static float kit_mono_909(uint32_t n, glide_t *gr, gli
     float cr = gr->cur, trv = gr->tgt, cd = gd->cur, td = gd->tgt;
     int ramp_r = cr != trv, ramp_d = cd != td;
     int send_r = ramp_r || cr != 0.0f, send_d = ramp_d || cd != 0.0f;
-    float peak = part_peak[PART_909], level = mix_level[PART_909];
+    float peak = part_peak[PART_909], level = mix_level[PART_909] * mix_gain_factor(PART_909);
 
     for (uint32_t i = 0; i < n; ++i) {
         float mono_sample = (dry_l[i] + dry_r[i]) * 0.5f;
@@ -2562,6 +2697,14 @@ _Static_assert(DNBOX_DIAG_PRENOTE_TOMS >= 1 && DNBOX_DIAG_PRENOTE_TOMS <= 3,
     "the reverse 808 prefix may add up to three toms");
 static uint16_t eng_808_reverse_prefix;
 volatile uint32_t eng_pre_note_tom_prefix_frames;
+#ifndef X0X_HOST
+/* Both kits on core 1: core 0 renders the 808 prefix only while core 1 is the
+ * longer side. Core 1 then renders every lane in the same order (same sums). */
+#define ENG_808_PREFIX_PLAN 1
+static uint32_t eng_808_pre_cost;                      /* core 0's prefix, ticks per 256 frames */
+static uint8_t eng_808_no_prefix;                      /* 1: core 1 renders the prefix too */
+volatile uint32_t eng_808_no_prefix_frames;
+#endif
 #endif
 static float eng_vol;                                  /* this callback's master volume (render_sub may master) */
 static uint8_t eng_master_done;                        /* 1: this stretch ran the master */
@@ -2644,10 +2787,22 @@ static void d808_body_run(void)
         lanes = eng_808_reverse_prefix;
 #endif
     float *left808 = t0 + offset, *right808 = tr + offset;
+#ifdef ENG_808_PREFIX_PLAN
+    uint32_t tk = plat_ticks24();
+#endif
     for (i = 0; i < n; i++)
         left808[i] = right808[i] = t1[i] = t2[i] = 0.0f;
+#ifdef ENG_808_PREFIX_PLAN
+    if (lanes)
+#endif
     drum808_render_st_lanes(&d808, left808, right808, t1, t2, (int)n,
                             (uint16_t)(arg >> 9 & 0x7FFu), lanes);
+#ifdef ENG_808_PREFIX_PLAN
+    if (eng_808_split == 2u && lanes && n >= 64u) {
+        uint32_t c = (plat_ticks24() - tk) * 256u / n, e = eng_808_pre_cost;
+        eng_808_pre_cost = c > e ? c : e - ((e - c) >> 4);
+    }
+#endif
     eng_sync();
     eng_808_body = 1;
     eng_sync();
@@ -2967,26 +3122,26 @@ static unsigned trailing_quiet(const float *l, const float *r, unsigned n, unsig
     return previous + n < 512u ? previous + n : 512u;
 }
 
-/* Unity dry gains and closed sends are common on the bass parts. The two
- * buses, then the peak meter, are the only consumers of this scratch. */
-static int mix_unity_bass(int p, const float *l, const float *r, unsigned n)
+/* Settled dry gains and closed sends share one mix/meter pass, including
+ * Miami's boost and lane trims. No additional per-sample gain pass is needed. */
+static int mix_settled_bass(int p, const float *l, const float *r, unsigned n)
 {
     const glide_t *g = mix_glide[p];
-    if (g[GL_L].cur != 1.0f || g[GL_L].tgt != 1.0f ||
-        g[GL_R].cur != 1.0f || g[GL_R].tgt != 1.0f ||
+    if (g[GL_L].cur != g[GL_L].tgt ||
+        g[GL_R].cur != g[GL_R].tgt ||
         g[GL_REV].cur != 0.0f || g[GL_REV].tgt != 0.0f ||
         g[GL_DLY].cur != 0.0f || g[GL_DLY].tgt != 0.0f)
         return 0;
-    float pk = 0.0f;
+    float pk = 0.0f, gl = g[GL_L].cur, gr = g[GL_R].cur;
     for (unsigned i = 0; i < n; ++i) {
         float a = l[i], b = r[i];
-        dry_l[i] += a;
-        dry_r[i] += b;
+        dry_l[i] += a * gl;
+        dry_r[i] += b * gr;
         if (fm_fabsf(a) > pk) pk = fm_fabsf(a);
         if (fm_fabsf(b) > pk) pk = fm_fabsf(b);
     }
     /* All part levels are nonnegative, so scale the maximum once. */
-    pk *= mix_level[p];
+    pk *= mix_level[p] * mix_gain_factor(p);
     if (pk > part_peak[p]) part_peak[p] = pk;
     return 1;
 }
@@ -3176,11 +3331,11 @@ FM1_DELAY_CODE(run_job) static int run_job(int j, int core)
             original_quiet_samples[bv] = bass_quiet_next[bv];
             mix_targets(p, mix_level[p], solo_parts);
             if (solo_out) for (i = 0; i < GL_N; ++i) mix_glide[p][i].cur = 0.0f;
-            if (!mix_unity_bass(p, bl, br, n)) {
+            if (!mix_settled_bass(p, bl, br, n)) {
                 add_glide(dry_l, bb[bv], &mix_glide[p][GL_L], n);
                 add_glide(dry_r, bb[1-bv], &mix_glide[p][GL_R], n);
                 {
-                    float pk = part_peak[p], g = mix_level[p];
+                    float pk = part_peak[p], g = mix_level[p] * mix_gain_factor(p);
                     for (i = 0; i < n; ++i) {
                         float l = bb[bv][i], r = bb[1-bv][i];
                         float a = fm_fabsf(l) * g;
@@ -3287,7 +3442,12 @@ static void c1_take_over(uint32_t s)
  * A job renders as soon as its core is free; only its mix (about 1/16 of it) waits for the
  * part before it (run_job: render, stage_wait, mix). Counting the whole job as waiting made
  * every split with the 303s apart cost the same as one core, so 909-only won the tie. */
-static uint32_t plan_cost(uint32_t m, const uint32_t *c)
+#ifdef __clang__
+#define ENG_PLAN_MINSIZE __attribute__((minsize))   /* clang (the firmware toolchain): small code */
+#else
+#define ENG_PLAN_MINSIZE                            /* gcc host tests: gcc has no minsize */
+#endif
+FM1_DELAY_CODE(plan_cost) static ENG_PLAN_MINSIZE uint32_t plan_cost(uint32_t m, const uint32_t *c)
 {
     uint32_t t[2] = {0u, m ? ENG_C1_LAT : 0u}, s, x;
     int k, j;
@@ -3302,6 +3462,32 @@ static uint32_t plan_cost(uint32_t m, const uint32_t *c)
     k = (int)(m >> 4 & 1u); t[k] += c[JB_BRK];          /* mixed by core 0 after both */
     return t[0] > t[1] ? t[0] : t[1];
 }
+#if defined(X0X_CORE_PLAN) && !defined(X0X_HOST) && !defined(DNBOX_SECOND_SYNTH_PEER)
+#define DNBOX_SECOND_SYNTH_PEER 1
+#endif
+#if defined(X0X_CORE_PLAN) && !defined(X0X_HOST) && DNBOX_SECOND_SYNTH_PEER
+#define ENG_SECOND_SYNTH_PEER 1
+#else
+#define ENG_SECOND_SYNTH_PEER 0
+#endif
+#if ENG_SECOND_SYNTH_PEER
+/* A full arrangement can pair Synth One with a second Synth One, Miami or
+ * SuperJ6. The fixed kit plan then leaves both synths serial on core 0, about
+ * 13 ms per 11.6 ms half. Either synth of such a pair may then render on core
+ * 1 beside the 808; plan_pick chooses which, and whether the 909 joins them,
+ * from the measured job costs. Chicago keeps its checkpointed peer path. Core
+ * 1's stack high-water mark with Synth One, Miami or SuperJ6 there stays near
+ * 2.1 KiB of its 4,352 B. Mixing keeps the fixed 909, 808, A, B, BREAK order. */
+static uint32_t second_synth_peer(void)
+{
+    const unsigned a = original_bass[0].kind, b = original_bass[1].kind;
+    const int a_peer = a == ORIGINAL_SOUND_SYNTHONE || a == ORIGINAL_SOUND_MIAMI || a == ORIGINAL_SOUND_JUNO;
+    const int b_peer = b == ORIGINAL_SOUND_SYNTHONE || b == ORIGINAL_SOUND_MIAMI || b == ORIGINAL_SOUND_JUNO;
+    if (a_peer && b_peer && (a == ORIGINAL_SOUND_SYNTHONE || b == ORIGINAL_SOUND_SYNTHONE))
+        return 1u << JB_A | 1u << JB_B;
+    return 0u;
+}
+#endif
 /* jobs core 1 may take: a Chicago part stays on core 0. Its note start (voice resume, the
  * full note mask) goes about 3 KB deep, more than core 1's 2,816-byte stack (fm1-emu stack
  * mark: 2,988 B with Chicago there; static path 2,384 B plus indirect calls). */
@@ -3310,6 +3496,9 @@ static uint32_t c1_allowed(void)
     uint32_t m = (1u << JB_909) | (1u << JB_808) | (1u << JB_BRK);
     if (original_bass[0].kind == ORIGINAL_SOUND_MIAMI) m |= 1u << JB_A;
     if (original_bass[1].kind == ORIGINAL_SOUND_MIAMI) m |= 1u << JB_B;
+#if ENG_SECOND_SYNTH_PEER
+    m |= second_synth_peer();
+#endif
     return m;
 }
 /* before a stretch of n frames: the split to use (sticky; idle jobs stay on core 0) */
@@ -3323,6 +3512,34 @@ static uint32_t plan_pick(uint32_t n)
     if (drum808_active(&d808)) act |= 1u << JB_808;
     act |= 1u << JB_A | 1u << JB_B;
     if (!breaks_silent(&brk)) act |= 1u << JB_BRK;
+#if ENG_SECOND_SYNTH_PEER
+    {
+        /* The 808 stays on core 1 (its split body with core 1 busy otherwise
+         * is not used). One synth of the pair joins it, with or without the
+         * 909; keep the current choice unless another is 1/16 cheaper
+         * (plan_cost of the measured per-job costs). eng_plan keeps the idle
+         * jobs' bits so a job that starts later lands on the same core. */
+        const uint32_t synths = second_synth_peer() & ok;
+        if (synths) {
+            uint32_t s, w, k, cur = eng_plan;
+            for (j = 0; j < JB_N; j++)
+                c[j] = (act >> j & 1u) ? eng_job_cost[j] * nn / 256u : 0u;
+            bc = ~0u;
+            for (s = JB_B + 1u; s-- > JB_A;)           /* ties: part B moves */
+                for (w = 2u; w-- > 0u;) {               /* ties (a kit not measured yet): the 909 joins core 1 */
+                    if (!(synths >> s & 1u))
+                        continue;
+                    m = 1u << s | 1u << JB_808 | w << JB_909;
+                    k = plan_cost(m & act, c);
+                    if (k < bc) { bc = k; best = m; }
+                }
+            if (!(cur & synths) || (cur & synths) == synths || !(cur >> JB_808 & 1u) ||
+                (cur & ~(synths | 1u << JB_808 | 1u << JB_909)) || bc * 16u < plan_cost(cur & act, c) * 15u)
+                eng_plan = (uint8_t)best;
+            return eng_plan & act & ok;
+        }
+    }
+#endif
     return (uint32_t)(X0X_CORE_PLAN) & act & ok;
 #endif
     if (drum909_active(&d909)) act |= 1u << JB_909;
@@ -3452,6 +3669,33 @@ FM1_DELAY_CODE(render_sub_jobs) static void render_sub_jobs(float *out_l, float 
 #endif
     eng_peer_chicago_phase = CHICAGO_UNSTARTED;
 #endif
+#ifdef ENG_808_PREFIX_PLAN
+    if (eng_808_split == 2u) {
+        /* core 1: both kits (its 808 cost lacks the prefix while core 0 has it)
+         * and a peer Chicago; core 0: the parts and the break */
+        const uint32_t pre = eng_808_pre_cost;
+        uint32_t c1 = eng_job_cost[JB_909] + eng_job_cost[JB_808], c0 = eng_job_cost[JB_BRK];
+        if (eng_808_no_prefix)
+            c1 = c1 > pre ? c1 - pre : 0u;
+        for (j = JB_A; j <= JB_B; j++) {
+#if ENG_PEER_CHICAGO
+            if (eng_peer_chicago == j - JB_A + 1u) {
+                c1 += eng_peer_chicago_cost * 256u / (n < 64u ? 64u : n);
+                continue;
+            }
+#endif
+            c0 += eng_job_cost[j];
+        }
+        if (c0 > c1 + (pre >> 3))
+            eng_808_no_prefix = 1;
+        else if (c0 + (pre >> 3) < c1)
+            eng_808_no_prefix = 0;
+        if (eng_808_no_prefix) {
+            eng_808_reverse_prefix = 0;
+            eng_808_no_prefix_frames += n;
+        }
+    }
+#endif
     eng_sync();
     if (m && !plat_cpu2_run(FM1_DELAY_ENTRY(core2_jobs), 0u)) {
         eng_c1_mask = 0;                              /* one core: all of it here */
@@ -3516,7 +3760,7 @@ FM1_DELAY_CODE(render_sub_jobs) static void render_sub_jobs(float *out_l, float 
         add_glide(dry_r, kbuf, &mix_glide[PART_BRK][GL_R], n);
         add_glide(rev, kbuf, &mix_glide[PART_BRK][GL_REV], n);
         add_glide(dly, kbuf, &mix_glide[PART_BRK][GL_DLY], n);
-        meter(PART_BRK, kbuf, g, n);
+        meter(PART_BRK, kbuf, g * mix_gain_factor(PART_BRK), n);
     }
     bfx_send_shape(0, rev, (int)n);
     bfx_send_shape(1, dly, (int)n);
@@ -4192,6 +4436,7 @@ X0X_COLD void engine_init(pattern_t *patterns, song_t *song, lane_t *lanes, cons
     bass_restore_sound(base);
     for (p = 0; p < NPARTS; p++) {
         mix_level[p] = 1.0f;
+        mix_gain[p] = 1.0f;
         mix_rev[p] = mix_dly[p] = 0.0f;
         mix_pl[p] = mix_pr[p] = 1.0f;
         part_peak[p] = 0.0f;
