@@ -34,15 +34,18 @@ static int break_groove_pips(pref_t r,int value,int cx,uint16_t col)
     return 1;
 }
 static const int16_t break_knob_cx[4]={32,90,149,207};
-/* SEQ page 0 only. Same words, centres, face, and canvas y on the page and
- * on help, so the A/B SLICES of that box cannot drift from each other. */
-static void break_seq_page0_slices(void)
+/* Help draws this box with the shared strip, whose RATE glyph sits 13 rows
+ * lower than the page's (cv_oy-13 below); its slices move with it. */
+#define BREAK_HELP_DY 13
+/* SEQ page 0 only. Same words, centres and face on the page and on help,
+ * at the same offset from the RATE glyph, so the A/B SLICES stay beside it. */
+static void break_seq_page0_slices(int dy)
 {
     if(ui.view!=V_SEQ || cur_page()!=0) return;
     for(int b=0;b<2;b++){
         char t[20];
         put_i(put_s(t,b?"B SLICES ":"A SLICES "),(int)brk_slice_count(&cur_pat()->brk,b));
-        text_c(break_knob_cx[b+1],vc(&FONT_T,24,10),&FONT_T,t,C_GRAY);
+        text_c(break_knob_cx[b+1],vc(&FONT_T,24+dy,10),&FONT_T,t,C_GRAY);
     }
 }
 static void break_layout_controls(void)
@@ -69,12 +72,8 @@ static void break_layout_controls(void)
         /* Canonical body occupies173..191; preserve existing glyph value law
          * while moving its established y28 body to the new y15 local cell. */
         int old_oy=cv_oy;cv_oy-=13;
-#if X0X_GFINAL_CHANCE_PROBE
-        chance_knob_status[i]=(uint8_t)chance_native_knob(r,d,val,cx);
-        if(chance_knob_status[i]==CHANCE_DRAWN) {
-            /* Canonical body at local y15 via the existing cv_oy=-13. */
-        } else
-#endif
+        /* The chance controls (ROLL, RETRIG, B CHANCE) draw the shared ramp
+         * meter here too, in either palette, the same as light and every help. */
         if(!(break_groove_pips(r,val,cx,part_col())||perform_glyph(r,val,cx,part_col())||control_glyph(r,val,cx,part_col()))&&d->names&&d->max<12){
             int n=d->max+1,pw=n>6?3:6,w=n*(pw+2)-2;
             for(int k=0;k<n;k++)box(cx-w/2+k*(pw+2),33,pw,9,k==val?part_col():C_LINE);
@@ -85,5 +84,5 @@ static void break_layout_controls(void)
     }
     /* The read-only slice counts sit centred in the empty cells beside
      * RATE (one column each), not bunched in a corner. */
-    break_seq_page0_slices();
+    break_seq_page0_slices(0);
 }

@@ -6207,6 +6207,42 @@ static int32_t rad_of(int32_t h) { return h >= 30 ? 6 : h >= 18 ? 4 : h >= 9 ? 3
 static void box(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c) { rbox(x, y, w, h, rad_of(h < w ? h : w), c); }
 static void frame(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c) { rframe(x, y, w, h, rad_of(h < w ? h : w), c); }
 
+/* 1 while this frame draws the knob readout box over the bottom band: a page
+ * panel that the readout's clear cuts off above the box closes there instead,
+ * and a label the box covers is not left as a sliver beside it. */
+static uint8_t readout_box;
+/* 1 when an 8-row line whose top is main-area row y would be cut by that box */
+static UI_DRAW int readout_covers(int y)
+{ return readout_box && y + 8 > BAND_H + 14 && y < BAND_H + 14 + 50; }
+
+/* The foot of a night_panel (edge ring, face inside) whose last row is yb: the
+ * two bottom corners and the bottom edge, over what is already painted above
+ * them. A page panel the readout's clear cuts off closes with it, rounded as
+ * the page's own panel is. */
+static UI_DRAW void panel_foot(int x,int yb)
+{
+    enum { r = RMAX };                                   /* UI_PANEL_RADIUS */
+    int w=240-2*x;                                       /* BREAK GEN x3 w234 ringed; drum MIX x4 w232 fill-only */
+    int fill=x==4;
+    uint16_t face=SOUND_FACE, edge=fill?face:SOUND_EDGE;
+    /* A fill-only panel (drum MIX) already holds its face and the selected
+     * strip's highlight: clip those pixels to the arc, do not refill the
+     * corner with face (that left a square notch in the highlight). A ringed
+     * panel's corner tiles are cleared and drawn again as edge, then face
+     * inset one pixel, the way surface_panel paints them. */
+    for(int side=0;side<2;side++)
+        for(int j=0;j<r;j++)for(int i=0;i<r;i++){
+            uint32_t a=corner_fill_at(r,j,i);
+            int px=side?x+w-1-i:x+i, py=yb-j;
+            px_blend(px,py,C_BLACK,fill?16u-a:16u);
+            if(!fill){
+                px_blend(px,py,edge,a);
+                if(i&&j)px_blend(px,py,face,corner_fill_at(r-1,j-1,i-1));
+            }
+        }
+    if(!fill)cv_rect(x+r,yb,w-2*r,1,edge);
+}
+
 /* an anti-aliased disc of radius r (float) at (cx, cy) */
 static void disc(float cx, float cy, float r, uint16_t c)
 {
@@ -6326,6 +6362,8 @@ static UI_DRAW void ui_pictogram(int x,int y,int glyph,int scale,uint16_t ink)
 #if X0X_CANVAS_TAPE
     if (cv_tape_capturing) { CV_RECORD(CVT_ICON, y, y+9*scale, x,y,glyph,scale,ink); return; }
 #endif
+    /* UI_G_COUNT: a page panel's foot under the readout (panel_foot, last row y+8) */
+    if (glyph==UI_G_COUNT) { panel_foot(x,y+8); return; }
     if ((unsigned)glyph>=UI_G_COUNT || scale<1 || scale>3) return;
     for (int row=0;row<9;row++) {
         uint16_t bits=ui_pictogram_row((unsigned)glyph,(unsigned)row);
@@ -6791,7 +6829,9 @@ static UI_DRAW void draw_303(int band, int gen)
             int y = note_y(n, lo, hi) - o;
             put_note(t, n);
             cv_rect(SEQ_GRID_X, y + 2, 240 - SEQ_GRID_X, 1, C_LINE);
-            cv_text(1, y - 4, &FONT_XS, t, C_DIM);
+            /* a note name the readout box covers is not left as its first letter beside it */
+            if (!readout_covers(y - 4 + o))
+                cv_text(1, y - 4, &FONT_XS, t, C_DIM);
         }
     }
     for (c = 0; c < 16; c++) {
@@ -7224,7 +7264,9 @@ static UI_DRAW void draw_home_live(int band)
             put_s(put_s(identity,engine),voice?" B":" A");name=identity;
         }
         cv_text(8,y+1,&FONT_T,name,col);
-        cv_text(8,y+11,&FONT_T,range,SOUND_GRAY);
+        /* a pill's range line the readout box would cut through is not left half drawn */
+        if(!readout_covers(y+11+off))
+            cv_text(8,y+11,&FONT_T,range,SOUND_GRAY);
         for(int c=0;c<16;c++) {
             int x=85+c*9,on=(bits>>c)&1u;
             cv_rect(x,y+5,7,10,base+c<len?SOUND_EDGE:SOUND_SIDE);
@@ -7246,7 +7288,9 @@ static UI_DRAW void draw_home(int band)
     int sw=tw(&FONT_T,status)+10;
     rbox(237-sw,3-off,sw,14,7,SOUND_FACE);
     text_r(232,6-off,&FONT_T,status,SOUND_GRAY);
-    rbox(3,20-off,234,112,UI_PANEL_RADIUS,SOUND_FACE);
+    /* under the readout the panel ends, rounded, in the gap above the BREAK row (screen y93):
+     * the 808 cells keep the page's 2 px face margin round their last corner */
+    rbox(3,20-off,234,readout_box?BAND_H-15:112,UI_PANEL_RADIUS,SOUND_FACE);
     for(int c=0;c<16;c++) {
         char n[4];put_i(n,c0+c+1);
         text_c(HOME_X0+5+c*12,24-off,&FONT_T,n,SOUND_GRAY);
@@ -7299,7 +7343,7 @@ static UI_DRAW void draw_song(int band)
         int row = band * 6 + r, y = r * 11, k = top + row - 1;
         char t[8];
         if (row == 0) {                                /* the heading */
-            cv_text(4, vc(&FONT_XS, y, 11), &FONT_XS, "BAR", C_GRAY);
+            cv_text(8, vc(&FONT_XS, y, 11), &FONT_XS, "BAR", C_GRAY);
             for (int pos = 0; pos < NPARTS; pos++) {
                 p = part_at(pos);
                 text_c(song_x[pos], vc(&FONT_XS, y, 11), &FONT_XS, part_display(p), PART_COL[p]);
@@ -7308,10 +7352,10 @@ static UI_DRAW void draw_song(int band)
         }
         if (k > sg->len || k >= NSONG)
             break;
-        surface_panel(0,y,236,11,k==ui.song_sel,k==ui.song_sel?SOUND_SELECT:SOUND_FACE,
+        surface_panel(3,y,234,11,k==ui.song_sel,k==ui.song_sel?SOUND_SELECT:SOUND_FACE,
                       k==ui.song_sel?SOUND_SELECT_EDGE:SOUND_EDGE,SOUND_SIDE);
         put_i(t, k + 1);
-        cv_text(4, vc(&FONT_XS, y, 11), &FONT_XS, t, k == ui.song_sel ? C_WHITE : C_GRAY);
+        cv_text(8, vc(&FONT_XS, y, 11), &FONT_XS, t, k == ui.song_sel ? C_WHITE : C_GRAY);
         if (seq.song_on && seq.playing && k == seq.song_pos)
             play_icon(26, y + 1, seq.song_rec ? RGB(255, 80, 70) : C_WHITE);
         if (k == sg->len) {                            /* one past the end: where the song grows */
@@ -7722,6 +7766,39 @@ static UI_DRAW void draw_perf(int band)
 }
 #endif
 
+/* Where the readout's clear starts in the bottom band (band rows): below
+ * the page row that crosses the band edge, so that row stays whole. */
+static int readout_clear_y(void)
+{
+    if (ui.view == V_FX)
+        return 14 + 3 * 15 + 13 - BAND_H;            /* below the CHICAGO send row */
+#if X0X_UI_PERF
+    if (ui.view == V_PERF)                            /* below the first stage row, clear of the box */
+#if X0X_LCD_TRACE && !defined(X0X_HOST)
+        return 0;                                     /* the trace rows: a different table */
+#else
+        return perf.test < 0 ? 12 : 0;
+#endif
+#endif
+    if (ui.view == V_MIX) {
+        if (drum_mix_page() >= 0)                     /* the fader bank stays down to the box */
+            return 14;
+        /* the channel strips' names stay; MASTER and WAVE start their panels at the band top */
+        return ui.page[V_MIX][0] < MIX_FIRST_KIT_PAGE + NKIT ? 13 : 0;
+    }
+    if (ui.view == V_HOME)                            /* PATTERNS: the panel's foot is in the gap above the BREAK row;
+                                                       * LIVE STEPS: below the BREAK pill, which runs on behind the box whole */
+        return ui.home_live ? 18 + 2 * 24 + 22 - BAND_H : 94 - MAIN_Y - BAND_H;
+    if (ui.view == V_SONG)
+        return 0;
+    if (is_drum())                                    /* the step grid: below the row across the edge */
+        return (BAND_H - 1 + DROW - 1) / DROW * DROW + 1 - BAND_H;
+    if (is_303())                                     /* the roll stays; its caption line goes */
+        return 122 - BAND_H;
+    return 95 - MAIN_Y - BAND_H;                      /* BREAK: below the slice numbers and the panel's foot */
+}
+
+
 /* the readout: the knob being turned, large, across the bottom band */
 static UI_DRAW void draw_readout(void)
 {
@@ -7759,6 +7836,12 @@ static UI_DRAW void draw_readout(void)
         }
     }
     pref_value(r, num, unit);
+    /* A master value with no leading number (FILTER "OFF") comes back as a bare unit:
+     * it is the value, in the big face like every other boxed value and the page's own. */
+    if (r.kind == R_ENG && r.a == T_MST && !num[0] && unit[0]) {
+        put_s(num, unit);
+        unit[0] = 0;
+    }
     if (r.kind == R_BPRESET) {
         const char *name = original_sound_name((unsigned)engine_bass_requested_bank(r.b),
                                                (unsigned)engine_bass_requested_preset(r.b));
@@ -7786,6 +7869,14 @@ static UI_DRAW void draw_readout(void)
             }
         }
         ly = vc(vf, by, bh);
+        /* No page glyph is left sliced around the box: the band is cleared
+         * full width from the first page row the top band does not reach. */
+        int clear_y = readout_clear_y();
+        cv_rect(0, clear_y, 240, BAND_H - clear_y, C_BLACK);
+        /* BREAK GEN: the slice panel ends here; drum MIX: the fader panel ends at the box.
+         * Through ui_pictogram so the production tape records it and paints it on replay. */
+        if ((ui.view == V_GEN && ui.part == PART_BRK) || (ui.view == V_MIX && drum_mix_page() >= 0))
+            ui_pictogram(ui.view == V_MIX ? 4 : 3, clear_y - 9, UI_G_COUNT, 1, 0);
         box(bx, by, bw, bh, C_BLACK);
         frame(bx, by, bw, bh, part_col());
         cv_text(bx + 12, vc(&FONT_B, by, bh), &FONT_B, nm, C_GRAY);
@@ -8009,15 +8100,12 @@ static void cv_capture_modal(cv_modal_scene *s)
 static UI_DRAW void draw_ask(int band, const cv_modal_scene *s)
 {
     uint16_t red = RGB(255, 80, 60);
+    /* One rounded outline from y10 of the first band to y44 of the second. */
+    frame(6, 10 - band * BAND_H, 228, BAND_H + 35, red);
     if (band == 0) {
-        frame(6, 10, 228, 62, red);
-        cv_rect(7, 71, 226, 1, s->bg);
         text_c(120, 24, &FONT_B, s->text.ask[0], s->white);
         text_c(120, 46, &FONT_S, s->text.ask[1], s->gray);
     } else {
-        cv_rect(6, 0, 1, 44, red);
-        cv_rect(233, 0, 1, 44, red);
-        cv_rect(7, 44, 226, 1, red);
         box(22, 10, 92, 24, red);
         text_c(68, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_SEL " YES", s->bg);
         frame(126, 10, 92, 24, s->gray);
@@ -8044,15 +8132,12 @@ static UI_DRAW void draw_help(int band, const cv_modal_scene *s)
 static UI_DRAW void draw_ask(int band)
 {
     uint16_t red = RGB(255, 80, 60);
+    /* One rounded outline from y10 of the first band to y44 of the second. */
+    frame(6, 10 - band * BAND_H, 228, BAND_H + 35, red);
     if (band == 0) {
-        frame(6, 10, 228, 62, red);
-        cv_rect(7, 71, 226, 1, C_BLACK);
         text_c(120, 24, &FONT_B, ui.ask_q[0], C_WHITE);
         text_c(120, 46, &FONT_S, ui.ask_q[1], C_GRAY);
     } else {
-        cv_rect(6, 0, 1, 44, red);
-        cv_rect(233, 0, 1, 44, red);
-        cv_rect(7, 44, 226, 1, red);
         box(22, 10, 92, 24, red);
         text_c(68, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_SEL " YES", C_BLACK);
         frame(126, 10, 92, 24, C_GRAY);
@@ -8202,6 +8287,10 @@ static UI_DRAW void draw_main(void)
     int envelope = readout && adsr_touch_active();
     if (!readout)
         ui.touched = -1;
+    readout_box = (uint8_t)(readout && !envelope &&
+        !(ui.part==PART_BRK && (ui.view==V_PART || ui.view==V_SEQ)) &&
+        !(ui.brk_choice_on && engine_brk_preview_active()) &&
+        !(ui.view == V_PART && (is_drum() || is_303())));
 #if BOARD_SMK37
     {
         /* Clip mode: the main area shows the clip grid (main_fm1.c smk_clip_lcd_draw).
@@ -8316,10 +8405,7 @@ static UI_DRAW void draw_main(void)
             draw_303(band, ui.view == V_GEN);
         else
             draw_break(band);
-        if (band == 1 && readout && !envelope &&
-            !(ui.part==PART_BRK && (ui.view==V_PART || ui.view==V_SEQ)) &&
-            !(ui.brk_choice_on && engine_brk_preview_active()) &&
-            !(ui.view == V_PART && (is_drum() || is_303())))
+        if (band == 1 && readout_box)
             draw_readout();
 #if X0X_UI_SMALL_CANVAS
 #if X0X_CANVAS_TAPE
@@ -9207,7 +9293,9 @@ static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
     ui_adsr_t e;
     int k,touched=active && ui.touched>=0 && ui.touched<4 &&
         (int32_t)(ui.touch_until-plat_ms())>0?ui.touched:-1,edited=-1;
-    int x0=13,y0=y+h-5,top=y+22,xs[5];
+    /* A/D/S/R sit 3 blank rows under the row title, as every other row's
+     * labels do; the graph keeps its 3 rows under them. */
+    int x0=13,y0=y+h-5,top=y+25,xs[5];
     uint16_t col=active?matrix_col():SOUND_WHITE,hi=SOUND_INK;   /* inactive: the inactive-row ink */
     float dur[3];
     adsr_values(&e,p);
@@ -9286,11 +9374,11 @@ static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
             put_s(end, active ? "" : num);
             /* The selected run's taller value font rises 1 px above the caption;
              * keep it clear of the row header's last ink row. */
-            strip_value(31+e.slot[k]*59,y+(active?9:8)-off,active ? num : label,unit,edited==k?hi:SOUND_GRAY,active ? label : 0);
+            strip_value(31+e.slot[k]*59,y+(active?12:11)-off,active ? num : label,unit,edited==k?hi:SOUND_GRAY,active ? label : 0);
             continue;
         }
         physical_stage_label(label,e.slot[k],"ADSR"[k],matrix_value(pg.r[p][e.slot[k]]));
-        text_c(31+e.slot[k]*59,y+8-off,&FONT_T,label,edited==k?hi:SOUND_GRAY);
+        text_c(31+e.slot[k]*59,y+11-off,&FONT_T,label,edited==k?hi:SOUND_GRAY);
     }
     {   /* Native state1 contains both decay and sustain. Classify within 1% of S.
          * Cursor level is always the live EG; the horizontal axis names stages. */
@@ -9557,10 +9645,12 @@ static UI_DRAW int control_glyph(pref_t r,int val,int cx,uint16_t col)
             int x=left+(j%4)*10,y=30+(j/4)*10;
             rbox(x,y,7,7,1,j<=q*7/127?col:C_LINE);
         }
-    } else if(r.kind==R_DRATE || r.kind==R_BRATE) {
+    } else if(r.kind==R_DRATE || r.kind==R_BRATE || r.kind==R_BRKRATE) {
         cv_rect(left,38,37,1,C_LINE);
-        /* Pips show actual step starts within one quarter note (24 clocks). */
-        int ticks=seq_rate_ticks(val);
+        /* Pips show actual step starts within one quarter note (24 clocks).
+         * BREAK stores the same pattern.h RATE_16/8/4 behind its 3 positions (0, 1, 2). */
+        _Static_assert(RATE_4 == RATE_8 + 1, "BREAK RATE positions 1 and 2 are RATE_8 and RATE_4");
+        int ticks=seq_rate_ticks(r.kind==R_BRKRATE?(val?val+RATE_8-1:RATE_16):val);
         for(int tick=0;tick<24;tick+=ticks)
             cv_rect(left+1+(tick*36+12)/24,31,2,15,col);
     } else if(r.kind==R_BDIR) {
@@ -10070,7 +10160,8 @@ static UI_DRAW void drum_mix_level(pref_t r, int val)
     int ceiling = (int)(q * 7 + .5f);
     int lit = drum_live(r, &age, &env) ? (int)(q * env * 7 + .5f) : 0;
     for (int i = 0; i < 7; i++) {
-        int h = 5 + i * 23 / 6;
+        /* tallest bar tops out 3 rows under the LEVEL label of the label row */
+        int h = 5 + i * 16 / 6;
         cv_rect(9 + i * 45 / 6, 47 - h, 3, h,
                 i < lit ? C_WHITE : i < ceiling ? PART_COL[drum_mix_page()] : RGB(41,56,57));   /* the kit's colour */
     }
@@ -10306,6 +10397,32 @@ static UI_DRAW void knob_tag(char *t)
 #if X0X_CANVAS_TAPE
 #include "canvas_tape_replay.h"
 #endif
+/* Column labels stay centred on their control unless that would put one on
+ * the x3/x236 panel border: then it sits inside it, from x8 under the panel
+ * title (as the page's COMPLEXITY does) to x233 (as RETRIG 8X already does),
+ * and a neighbour it would now run into gives way to keep 8 blank px,
+ * clearly more than a word space. Labels that already fit do not move. */
+static UI_DRAW void knob_label_xs(const int32_t w[4], int32_t x[4])
+{
+    enum { LABEL_L = 8, LABEL_R = 234, LABEL_GAP = 8 };
+    int i, j, k;
+    for (i = 0; i < 4; i++) {
+        x[i] = i * 60 + 30 - w[i] / 2;
+        if (w[i] <= 0) continue;
+        if (x[i] < LABEL_L) x[i] = LABEL_L;
+        if (x[i] + w[i] > LABEL_R) x[i] = LABEL_R - w[i];
+    }
+    /* k 0..2: a right-edge label (3..1) pushes left; k 3..5: a left-edge label (0..2) pushes right */
+    for (k = 0; k < 6; k++) {
+        int s = k < 3 ? -1 : 1;
+        i = k < 3 ? 3 - k : k - 3;
+        for (j = i + s; (unsigned)j < 4u && w[j] <= 0; j += s) {}
+        if ((unsigned)j >= 4u || w[i] <= 0) continue;
+        if (s < 0) {
+            if (x[j] + w[j] + LABEL_GAP > x[i] && x[i] + w[i] == LABEL_R) x[j] = x[i] - LABEL_GAP - w[j];
+        } else if (x[i] + w[i] + LABEL_GAP > x[j] && x[i] == LABEL_L) x[j] = x[i] + w[i] + LABEL_GAP;
+    }
+}
 static UI_DRAW void draw_knobs(void)
 {
     static uint32_t last_sig;
@@ -10411,6 +10528,10 @@ static UI_DRAW void draw_knobs(void)
         return;
     }
     uint16_t control_col=mix_kit>=0?PART_COL[mix_kit]:part_col();   /* the kit's own colour: 808 MIX in 808 red */
+    int32_t label_w[4], label_x[4];
+    for (i = 0; i < 4; i++)
+        label_w[i] = pref_desc(pg.r[pgi][i]) ? tw(&FONT_XS, caps_of(pref_name(pg.r[pgi][i]))) : 0;
+    knob_label_xs(label_w, label_x);
     for (i = 0; i < 4; i++) {
         pref_t r = pg.r[pgi][i];
         const x0x_param_t *d = pref_desc(r);
@@ -10420,7 +10541,7 @@ static UI_DRAW void draw_knobs(void)
         if (!d)
             continue;
         /* Selection is the label/value color; no independent tile or relief. */
-        text_c(cx, vc(&FONT_XS, mix_kit >= 0 && i == 0 ? 66 : 13, 10), &FONT_XS, caps_of(pref_name(r)), touched ? C_WHITE : C_GRAY);
+        cv_text(label_x[i], vc(&FONT_XS, 13, 10), &FONT_XS, caps_of(pref_name(r)), touched ? C_WHITE : C_GRAY);
         val = pref_get(r);
         if (lock_step() >= 0) {                        /* a held step: its own value (amber mark: locked) */
             int lv = lock_of(r, lock_step());
@@ -10456,8 +10577,10 @@ static UI_DRAW void draw_knobs(void)
             cell_value(cx-(r.kind==R_ENG && r.a==T_MST && r.c==MST_PUMP),
                        vc(&FONT_B,53,13),num,unit,touched?C_WHITE:C_HI);
     }
-    if(ui.part==PART_BRK && ui.view==V_SEQ && ui.overlay==O_NONE && ui.help)
-        break_seq_page0_slices();
+    /* Help and the SEL list draw this box with the shared strip: the page's
+     * A/B SLICES stay beside RATE there too. */
+    if(ui.part==PART_BRK && ui.view==V_SEQ && (ui.overlay==O_LIST || (ui.overlay==O_NONE && ui.help)))
+        break_seq_page0_slices(BREAK_HELP_DY);
     if(ui.view==V_SEQ && ui.overlay==O_NONE && !ui.help)draw_step_lane();
     cv_commit_knobs(3);
 }
