@@ -2680,6 +2680,14 @@ _Static_assert(DNBOX_DIAG_PRENOTE_TOMS >= 1 && DNBOX_DIAG_PRENOTE_TOMS <= 3,
     "the reverse 808 prefix may add up to three toms");
 static uint16_t eng_808_reverse_prefix;
 volatile uint32_t eng_pre_note_tom_prefix_frames;
+#ifndef X0X_HOST
+/* Both kits on core 1: core 0 renders the 808 prefix only while core 1 is the
+ * longer side. Core 1 then renders every lane in the same order (same sums). */
+#define ENG_808_PREFIX_PLAN 1
+static uint32_t eng_808_pre_cost;                      /* core 0's prefix, ticks per 256 frames */
+static uint8_t eng_808_no_prefix;                      /* 1: core 1 renders the prefix too */
+volatile uint32_t eng_808_no_prefix_frames;
+#endif
 #endif
 static float eng_vol;                                  /* this callback's master volume (render_sub may master) */
 static uint8_t eng_master_done;                        /* 1: this stretch ran the master */
@@ -2762,10 +2770,22 @@ static void d808_body_run(void)
         lanes = eng_808_reverse_prefix;
 #endif
     float *left808 = t0 + offset, *right808 = tr + offset;
+#ifdef ENG_808_PREFIX_PLAN
+    uint32_t tk = plat_ticks24();
+#endif
     for (i = 0; i < n; i++)
         left808[i] = right808[i] = t1[i] = t2[i] = 0.0f;
+#ifdef ENG_808_PREFIX_PLAN
+    if (lanes)
+#endif
     drum808_render_st_lanes(&d808, left808, right808, t1, t2, (int)n,
                             (uint16_t)(arg >> 9 & 0x7FFu), lanes);
+#ifdef ENG_808_PREFIX_PLAN
+    if (eng_808_split == 2u && lanes && n >= 64u) {
+        uint32_t c = (plat_ticks24() - tk) * 256u / n, e = eng_808_pre_cost;
+        eng_808_pre_cost = c > e ? c : e - ((e - c) >> 4);
+    }
+#endif
     eng_sync();
     eng_808_body = 1;
     eng_sync();
@@ -3631,6 +3651,33 @@ FM1_DELAY_CODE(render_sub_jobs) static void render_sub_jobs(float *out_l, float 
         eng_peer_chicago = 0;
 #endif
     eng_peer_chicago_phase = CHICAGO_UNSTARTED;
+#endif
+#ifdef ENG_808_PREFIX_PLAN
+    if (eng_808_split == 2u) {
+        /* core 1: both kits (its 808 cost lacks the prefix while core 0 has it)
+         * and a peer Chicago; core 0: the parts and the break */
+        const uint32_t pre = eng_808_pre_cost;
+        uint32_t c1 = eng_job_cost[JB_909] + eng_job_cost[JB_808], c0 = eng_job_cost[JB_BRK];
+        if (eng_808_no_prefix)
+            c1 = c1 > pre ? c1 - pre : 0u;
+        for (j = JB_A; j <= JB_B; j++) {
+#if ENG_PEER_CHICAGO
+            if (eng_peer_chicago == j - JB_A + 1u) {
+                c1 += eng_peer_chicago_cost * 256u / (n < 64u ? 64u : n);
+                continue;
+            }
+#endif
+            c0 += eng_job_cost[j];
+        }
+        if (c0 > c1 + (pre >> 3))
+            eng_808_no_prefix = 1;
+        else if (c0 + (pre >> 3) < c1)
+            eng_808_no_prefix = 0;
+        if (eng_808_no_prefix) {
+            eng_808_reverse_prefix = 0;
+            eng_808_no_prefix_frames += n;
+        }
+    }
 #endif
     eng_sync();
     if (m && !plat_cpu2_run(FM1_DELAY_ENTRY(core2_jobs), 0u)) {
