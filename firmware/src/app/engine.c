@@ -3405,7 +3405,7 @@ static void c1_take_over(uint32_t s)
  * A job renders as soon as its core is free; only its mix (about 1/16 of it) waits for the
  * part before it (run_job: render, stage_wait, mix). Counting the whole job as waiting made
  * every split with the 303s apart cost the same as one core, so 909-only won the tie. */
-static uint32_t plan_cost(uint32_t m, const uint32_t *c)
+FM1_DELAY_CODE(plan_cost) static __attribute__((minsize)) uint32_t plan_cost(uint32_t m, const uint32_t *c)
 {
     uint32_t t[2] = {0u, m ? ENG_C1_LAT : 0u}, s, x;
     int k, j;
@@ -3431,19 +3431,18 @@ static uint32_t plan_cost(uint32_t m, const uint32_t *c)
 #if ENG_SECOND_SYNTH_PEER
 /* A full arrangement can pair Synth One with a second Synth One, Miami or
  * SuperJ6. The fixed kit plan then leaves both synths serial on core 0, about
- * 13 ms per 11.6 ms half. Move that second synth (part B for two Synth Ones)
- * to core 1 together with the 808; the 909, the first Synth One and BREAK
- * stay on core 0. Chicago keeps its checkpointed peer path. Core 1's stack
- * high-water mark with Synth One, Miami or SuperJ6 there stays near 1.8 KiB
- * of its 4,352 B. Mixing keeps the fixed 909, 808, A, B, BREAK order. */
+ * 13 ms per 11.6 ms half. Either synth of such a pair may then render on core
+ * 1 beside the 808; plan_pick chooses which, and whether the 909 joins them,
+ * from the measured job costs. Chicago keeps its checkpointed peer path. Core
+ * 1's stack high-water mark with Synth One, Miami or SuperJ6 there stays near
+ * 2.1 KiB of its 4,352 B. Mixing keeps the fixed 909, 808, A, B, BREAK order. */
 static uint32_t second_synth_peer(void)
 {
     const unsigned a = original_bass[0].kind, b = original_bass[1].kind;
-    if (a == ORIGINAL_SOUND_SYNTHONE && (b == ORIGINAL_SOUND_SYNTHONE || b == ORIGINAL_SOUND_MIAMI ||
-                                         b == ORIGINAL_SOUND_JUNO))
-        return 1u << JB_B;
-    if (b == ORIGINAL_SOUND_SYNTHONE && (a == ORIGINAL_SOUND_MIAMI || a == ORIGINAL_SOUND_JUNO))
-        return 1u << JB_A;
+    const int a_peer = a == ORIGINAL_SOUND_SYNTHONE || a == ORIGINAL_SOUND_MIAMI || a == ORIGINAL_SOUND_JUNO;
+    const int b_peer = b == ORIGINAL_SOUND_SYNTHONE || b == ORIGINAL_SOUND_MIAMI || b == ORIGINAL_SOUND_JUNO;
+    if (a_peer && b_peer && (a == ORIGINAL_SOUND_SYNTHONE || b == ORIGINAL_SOUND_SYNTHONE))
+        return 1u << JB_A | 1u << JB_B;
     return 0u;
 }
 #endif
@@ -3473,9 +3472,30 @@ static uint32_t plan_pick(uint32_t n)
     if (!breaks_silent(&brk)) act |= 1u << JB_BRK;
 #if ENG_SECOND_SYNTH_PEER
     {
-        const uint32_t second = second_synth_peer();
-        if (second)
-            return (second | 1u << JB_808) & act & ok;
+        /* The 808 stays on core 1 (its split body with core 1 busy otherwise
+         * is not used). One synth of the pair joins it, with or without the
+         * 909; keep the current choice unless another is 1/8 cheaper
+         * (plan_cost of the measured per-job costs). eng_plan keeps the idle
+         * jobs' bits so a job that starts later lands on the same core. */
+        const uint32_t synths = second_synth_peer() & ok;
+        if (synths) {
+            uint32_t s, w, k, cur = eng_plan;
+            for (j = 0; j < JB_N; j++)
+                c[j] = (act >> j & 1u) ? eng_job_cost[j] * nn / 256u : 0u;
+            bc = ~0u;
+            for (s = JB_B + 1u; s-- > JB_A;)           /* ties: part B moves */
+                for (w = 0; w < 2u; w++) {
+                    if (!(synths >> s & 1u))
+                        continue;
+                    m = 1u << s | 1u << JB_808 | w << JB_909;
+                    k = plan_cost(m & act, c);
+                    if (k < bc) { bc = k; best = m; }
+                }
+            if (!(cur & synths) || (cur & synths) == synths || !(cur >> JB_808 & 1u) ||
+                (cur & ~(synths | 1u << JB_808 | 1u << JB_909)) || bc * 8u < plan_cost(cur & act, c) * 7u)
+                eng_plan = (uint8_t)best;
+            return eng_plan & act & ok;
+        }
     }
 #endif
     return (uint32_t)(X0X_CORE_PLAN) & act & ok;
