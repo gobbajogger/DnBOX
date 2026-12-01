@@ -58,6 +58,7 @@ static uint32_t ed_reboot_at;                /* fm1_ms + 1 when a restart was as
 #else
 #define ED_COLD
 #endif
+/* DNR3 Remote frames (7D 44 4E ..): remote_dnr3.c (app/remote_dnr3.h), included after this file */
 static uint8_t ed_out[732];                  /* ED_INLOG with 64 entries: 732 B (tests/diag_size_test.py) */
 static uint32_t ed_n;
 
@@ -1165,6 +1166,9 @@ static int ed_service(void)
          * currently supported frames are refused, never replayed on release. */
         if (ota_frame_get(&p, &n)) {
             (void)ED_MAINTENANCE_ADMIT();
+#if X0X_REMOTE_DNR3
+            (void)remote_dnr3_frame(p, n);            /* a Remote write gets BUSY, a read its answer */
+#endif
             ota_frame_done();
         }
         return 0;
@@ -1172,8 +1176,17 @@ static int ed_service(void)
     if (ed_project.mode && !ed_project.recovery && fm1_ms - ed_project.at >= 15000u)
         ed_project_end(0);
     boot_housekeep();
+#if X0X_REMOTE_DNR3
+    remote_dnr3_tick(plat_ms());
+#endif
     if (!ota_frame_get(&p, &n))
         return 0;
+#if X0X_REMOTE_DNR3
+    if (!remote_dnr3_frame(p, n)) {                  /* never the OTA's: answered here, also while busy */
+        ota_frame_done();
+        return 0;
+    }
+#endif
     if (n < 4u || p[0] != ED_HDR0 || p[1] != ED_HDR1 || p[2] != ED_HDR2) {
         if (ed_project.mode) {
             ota_frame_done();                        /* OTA and project operations share scratch */

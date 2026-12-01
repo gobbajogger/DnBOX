@@ -35,6 +35,9 @@
  *                                to the simulated flash and booted, as if it had been made here
  */
 #define X0X_HOST 1
+#ifndef X0X_REMOTE_DNR3
+#define X0X_REMOTE_DNR3 1                       /* the DNR3 Remote protocol (app/remote_dnr3.c, below) */
+#endif
 #ifdef __APPLE__
 #define _DARWIN_C_SOURCE 1   /* libproc / task instruction-count APIs require Darwin types */
 #endif
@@ -340,6 +343,21 @@ void plat_stalls_enable(int on) { (void)on; }
 #define X0X_HOST_UI_SOURCE "../firmware/src/app/ui.c"
 #endif
 #include X0X_HOST_UI_SOURCE
+
+/* DNR3 Remote protocol: the firmware's remote_dnr3.c in the same unit as the UI (host tests and the web
+ * emulator feed remote_dnr3_frame() and call remote_dnr3_tick(); replies go to remote_dnr3_out()). */
+#if X0X_REMOTE_DNR3
+static int host_remote_busy;                     /* a test's stand-in for a project transfer or hold */
+void (*host_remote_sink)(const uint8_t *frame, uint32_t n);
+#define REMOTE_DNR3_BUSY() (host_remote_busy || ui_project_busy())
+#ifndef REMOTE_DNR3_SOURCE                       /* a test may build a mutant */
+#define REMOTE_DNR3_SOURCE "../firmware/src/app/remote_dnr3.c"
+#endif
+#include REMOTE_DNR3_SOURCE
+#ifndef X0X_WEB                                  /* the web emulator's kernel.c has its own */
+void remote_dnr3_out(const uint8_t *frame, uint32_t n) { if (host_remote_sink) host_remote_sink(frame, n); }
+#endif
+#endif
 
 #if X0X_PARAM_TRACE
 void x0x_param_trace(int source, int target, int voice, int parameter, int value)

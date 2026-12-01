@@ -5,6 +5,10 @@
  * units compiled at -O2 by tools/build.py; this one is -Os. Order matters. */
 #include <stdint.h>
 #include "fm1_time.h"
+#ifndef X0X_REMOTE_DNR3
+#define X0X_REMOTE_DNR3 1                   /* the DNR3 Remote protocol (app/remote_dnr3.c) */
+#endif
+#include "app/remote_dnr3.h"         /* X0X_REMOTE_DNR3 */
 #include "fm1_sys.h"
 #include "fm1_irq.h"
 #include "fm1_guard.h"
@@ -211,4 +215,9 @@ _Static_assert(sizeof st_buf >= PLAT_STORE_MAX, "project object fits the store b
 #include "app/smc_mixer.c"
 #endif
 #include "app/editor.c"
+#if X0X_REMOTE_DNR3
+#define REMOTE_DNR3_BUSY() (ED_MAINTENANCE_HELD() || ed_project.mode || ui_project_busy())
+#define REMOTE_DNR3_OUTBUF ed_out           /* the editor's reply buffer: both build and send in ed_service */
+#include "app/remote_dnr3.c"          /* DNR3 Remote protocol (ed_service dispatches it) */
+#endif
 #include "app/main_fm1.c"

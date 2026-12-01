@@ -1949,6 +1949,23 @@ __attribute__((noinline)) static void midi_in(uint32_t pkt)
         }
     }
 #endif
+    if (ty == 0xC0) {
+        /* Program Change on a part's channel: cue that pattern for the part, as a UI cue (the next bar,
+         * or now when stopped); 127 cancels the cue. The Remote's plain-MIDI clip launch (DNR3 2.3).
+         * Clip mode leaves program changes to the host. */
+#if BOARD_SMK37
+        if (smk_clip_mode_on())
+            return;
+#endif
+        if (d1 < NPAT || d1 == 127)
+            for (k = 0; k < NTRACKS; k++)
+                if (seq.ch[k] == ch) {
+                    if (d1 < NPAT)
+                        seq_chain(&seq, 0, 0);
+                    seq.pcue[k] = d1 < NPAT ? d1 : 0xFFu;
+                }
+        return;
+    }
     if (ty == 0x90 && d2 == 0)
         ty = 0x80;
     /* Transport packets precede the next note for every part, including kits
