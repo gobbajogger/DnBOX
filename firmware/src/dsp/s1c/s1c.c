@@ -70,8 +70,9 @@ enum { I1, I2, BAL, SEMI1, SEMI2, VOL1, VOL2, SUBV, SUBOCT, SUBSQ, FMV, FMA, NOI
        CRREL, CWREL, CMG, CRG, CWG, DICT, DIRES, TSYNC, PB = S1C_P_PB, PBMIN, PBMAX, A4, PORT,
        PITCH_SCALE, BLE, TMULT, TRANS, KTRK };   /* 145, the retired oversampling ID, stores the derived pitch factor */
 
-_Static_assert(MVOL == S1C_P_MVOL && BCSR == S1C_P_BCSR && PANA == S1C_P_PANA && RVMIX == S1C_P_RVMIX &&
-               DLMIX == S1C_P_DLMIX && PHMIX == S1C_P_PHMIX && PHW == S1C_P_PHW && WIDEN == S1C_P_WIDEN, "public ids");
+_Static_assert((int)MVOL == (int)S1C_P_MVOL && (int)BCSR == (int)S1C_P_BCSR && (int)PANA == (int)S1C_P_PANA &&
+               (int)RVMIX == (int)S1C_P_RVMIX && (int)DLMIX == (int)S1C_P_DLMIX && (int)PHMIX == (int)S1C_P_PHMIX &&
+               (int)PHW == (int)S1C_P_PHW && (int)WIDEN == (int)S1C_P_WIDEN, "public ids");
 #if DNBOX_DIAG_S1_SETUP_SRAM
 #define S1_SETUP_LOCAL_INLINE inline __attribute__((always_inline))
 #else
@@ -3045,7 +3046,6 @@ FM1_DELAY_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, uns
 #endif
         }
         /* LFOs */
-        float x;
         float lc2 = s->lfo_c2;
 #if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
         if (f<lower_end) copy_lfo_pair(s->lfo, lower_lfo[f-lower_at]);

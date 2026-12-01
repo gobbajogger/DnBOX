@@ -5,6 +5,7 @@
 # Needs the private original-synth inputs and sh host/build_host.sh --generate-only.
 set -e
 cd "$(dirname "$0")/../.."
+. tests/host/s1c_host_defs.sh
 python3 tests/test_archive_engine_ui_compat.py
 python3 tests/test_archive_engine_runner.py
 # Preserve the executable exit status before displaying its final output line.
@@ -75,7 +76,7 @@ PY
 # production-on gate and does not belong to this archived 808 A/B.
 for mode in normal san; do
  for dw in 1 0; do
- F="-O1 -g -ffp-contract=off -std=c99 -w -DX0X_HOST -DX0X_ARP_HOOKS=0 -DX0X_ORIGINAL_SYNTH=1 -DX0X_WOBBLE=0 -DX0X_DEV_WOBBLE=$dw -fno-fast-math -DORIGINAL_USE_SOFT_FMA -DMIAMI_FX_NO_HOST_FENV -D_POSIX_C_SOURCE=200809L -Iexperiments/original_synth -Iexperiments/wobble -Ifirmware/src -Ifirmware/src/app -Ifirmware/src/dsp -Ibuild/gen"
+ F="-O1 -g -ffp-contract=off -std=c99 -w -DX0X_HOST -DX0X_ARP_HOOKS=0 -DX0X_ORIGINAL_SYNTH=1 -DX0X_WOBBLE=0 -DX0X_DEV_WOBBLE=$dw -fno-fast-math -DORIGINAL_USE_SOFT_FMA -DMIAMI_FX_NO_HOST_FENV ${S1C_HOST_DEFS} -D_POSIX_C_SOURCE=200809L -Iexperiments/original_synth -Iexperiments/wobble -Ifirmware/src -Ifirmware/src/app -Ifirmware/src/dsp -Ibuild/gen"
  [ $mode = san ] && F="$F -fsanitize=address,undefined -fno-sanitize-recover=all"
  for v in base new; do
   src=$D/engine-base.c; [ $v = new ] && src=firmware/src/app/engine.c

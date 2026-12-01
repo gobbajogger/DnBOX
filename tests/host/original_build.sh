@@ -17,3 +17,8 @@ print(' '.join(['firmware/src/' + p for p in b.O2_UNITS] +
                ['firmware/src/app/factory_banks.c', *b.ORIGINAL_SYNTH_UNITS, *b.ORIGINAL_SYNTH_BACKENDS]))
 PY
 ) || return $?
+. tests/host/s1c_host_defs.sh
+# Compact sources from build.py are incomplete without this compile flag.
+if [ -n "$S1C_HOST_DEFS" ]; then
+    ORIGINAL_FLAGS="$ORIGINAL_FLAGS $S1C_HOST_DEFS"
+fi

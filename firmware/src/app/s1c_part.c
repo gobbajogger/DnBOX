@@ -1,4 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+#if !defined(X0X_S1C) || !X0X_S1C
+#error "s1c_part.c requires -DX0X_S1C=1 so s1c.c includes s1c_config.h and provides s1c_attach"
+#endif
 #include "s1c_part.h"
 #include "../dsp/s1c/s1c_front.h"
 #include "../dsp/s1pack/s1pack.h"
