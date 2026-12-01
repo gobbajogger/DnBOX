@@ -1,0 +1,10 @@
+  ok   ui-playback-raster
+  skip SMK-37 Pro package tests (needs build/smk37 app/loader and AC79_SDK; run ./build.sh --board smk37)
+  ok   roll-marks
+  ok   seq-lane-label-tap
+  ok   ui-synthone-direct
+  ok   ui-synthone-tape
+  ok   ui-key-sound-state
+  ok   ui-synth-step-footer
+  ok   ui-freeplay-state
+all tests passed

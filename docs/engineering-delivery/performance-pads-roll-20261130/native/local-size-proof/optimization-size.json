@@ -1,0 +1,145 @@
+{
+  "comparison_source": "f52b50459626f3bf5e0c24dced773b858638b1ab",
+  "models": {
+    "elite": {
+      "after_map": {
+        "bytes": 470343,
+        "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/7ad8b701ebc8212acc0c98f6ef5f412a2408bcf0/native-elite.map",
+        "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/7ad8b701ebc8212acc0c98f6ef5f412a2408bcf0/native-elite.map",
+        "sha256": "20799b25498c1746f2477c1b0e05a611d4611e9fd22393df536bf021a88cb344"
+      },
+      "app": {
+        "bytes": 552644,
+        "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/7ad8b701ebc8212acc0c98f6ef5f412a2408bcf0/source/build/nightly-direct-elite/smk37-elite/x0x.bin",
+        "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/7ad8b701ebc8212acc0c98f6ef5f412a2408bcf0/source/build/nightly-direct-elite/smk37-elite/x0x.bin",
+        "sha256": "83c524725d7a7fc90547040e1a95561cc1e4c5600df85a3cb9f0c0e6547dda8b"
+      },
+      "app_xip_free_bytes": 28,
+      "before_map": {
+        "bytes": 470104,
+        "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/f52b50459626f3bf5e0c24dced773b858638b1ab/native-elite.map",
+        "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/f52b50459626f3bf5e0c24dced773b858638b1ab/native-elite.map",
+        "sha256": "2a8a026059f6a53a338a5a1bcd59cdc7ffcc69a610ae155ed9382ac436f9c3eb"
+      },
+      "changed_normalized_input_sections": [
+        {
+          "after_bytes": 0,
+          "before_bytes": 168,
+          "delta_bytes": -168,
+          "section": ".text.division_pad_value"
+        },
+        {
+          "after_bytes": 122,
+          "before_bytes": 174,
+          "delta_bytes": -52,
+          "section": ".text.division_pad_index"
+        },
+        {
+          "after_bytes": 48,
+          "before_bytes": 0,
+          "delta_bytes": 48,
+          "section": ".rodata.division_pad_values.values"
+        },
+        {
+          "after_bytes": 322,
+          "before_bytes": 288,
+          "delta_bytes": 34,
+          "section": ".text.division_pad_input"
+        },
+        {
+          "after_bytes": 24,
+          "before_bytes": 0,
+          "delta_bytes": 24,
+          "section": ".text.division_pad_values"
+        },
+        {
+          "after_bytes": 64,
+          "before_bytes": 80,
+          "delta_bytes": -16,
+          "section": ".rodata.cst8"
+        }
+      ],
+      "other_output_sections_unchanged": true,
+      "prior_xip_load_span_bytes": 552768,
+      "text_savings_bytes": 128,
+      "xip_load_span_bytes": 552640,
+      "xip_load_span_savings_bytes": 128
+    },
+    "pro": {
+      "after_map": {
+        "bytes": 466623,
+        "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/7ad8b701ebc8212acc0c98f6ef5f412a2408bcf0/native-pro.map",
+        "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/7ad8b701ebc8212acc0c98f6ef5f412a2408bcf0/native-pro.map",
+        "sha256": "6075e6811269471b6f9b23b9c04d0a2be34868a3d3004387b281f45a8c702593"
+      },
+      "app": {
+        "bytes": 552636,
+        "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/7ad8b701ebc8212acc0c98f6ef5f412a2408bcf0/source/build/nightly-direct-pro/smk37/x0x.bin",
+        "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/7ad8b701ebc8212acc0c98f6ef5f412a2408bcf0/source/build/nightly-direct-pro/smk37/x0x.bin",
+        "sha256": "223ff2d742ad0e2c1dd6822cfcd7d86e7c2f4730e39010724805860a4bf5724b"
+      },
+      "app_xip_free_bytes": 36,
+      "before_map": {
+        "bytes": 466384,
+        "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/f52b50459626f3bf5e0c24dced773b858638b1ab/native-pro.map",
+        "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/f52b50459626f3bf5e0c24dced773b858638b1ab/native-pro.map",
+        "sha256": "26e73b5d34cb10747ef178cc09a5321e700cda226496640ca485760e1572ad4d"
+      },
+      "changed_normalized_input_sections": [
+        {
+          "after_bytes": 0,
+          "before_bytes": 168,
+          "delta_bytes": -168,
+          "section": ".text.division_pad_value"
+        },
+        {
+          "after_bytes": 122,
+          "before_bytes": 174,
+          "delta_bytes": -52,
+          "section": ".text.division_pad_index"
+        },
+        {
+          "after_bytes": 48,
+          "before_bytes": 0,
+          "delta_bytes": 48,
+          "section": ".rodata.division_pad_values.values"
+        },
+        {
+          "after_bytes": 322,
+          "before_bytes": 288,
+          "delta_bytes": 34,
+          "section": ".text.division_pad_input"
+        },
+        {
+          "after_bytes": 24,
+          "before_bytes": 0,
+          "delta_bytes": 24,
+          "section": ".text.division_pad_values"
+        },
+        {
+          "after_bytes": 64,
+          "before_bytes": 80,
+          "delta_bytes": -16,
+          "section": ".rodata.cst8"
+        }
+      ],
+      "other_output_sections_unchanged": true,
+      "prior_xip_load_span_bytes": 552760,
+      "text_savings_bytes": 128,
+      "xip_load_span_bytes": 552632,
+      "xip_load_span_savings_bytes": 128
+    }
+  },
+  "native_receipt": {
+    "bytes": 49793,
+    "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/7ad8b701ebc8212acc0c98f6ef5f412a2408bcf0/native-build.json",
+    "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/7ad8b701ebc8212acc0c98f6ef5f412a2408bcf0/native-build.json",
+    "sha256": "ff27746667dfbe3801eda440c0be7f05e148523a33f5a4193fafdadf2d2736c8"
+  },
+  "purpose": "Local size measurement only; not the final public stamped build",
+  "source": {
+    "commit": "7ad8b701ebc8212acc0c98f6ef5f412a2408bcf0",
+    "status": "",
+    "tree": "0b795fad516e0611cc09c89fa44c8e3e14b653a4"
+  }
+}

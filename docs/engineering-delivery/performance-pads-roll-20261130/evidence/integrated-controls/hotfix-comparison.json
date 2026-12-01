@@ -1,0 +1,24 @@
+{
+  "baseline_commit": "e7333f30f62628a4b11488e4b177bc8be3321eef",
+  "baseline_tree": "da0f1d1c6f3539dd1db52e9aeb5e2a8a87141092",
+  "baseline_status": "",
+  "baseline_standard_exit_code": 1,
+  "baseline_standard_command": [
+    "sh",
+    "tests/host/sound_input_hotfix_test.sh",
+    "/tmp/dnbox-pads-roll-20261130/evidence/integrated-controls/hotfix-baseline"
+  ],
+  "baseline_no_leaks_command": [
+    "env",
+    "ASAN_OPTIONS=detect_leaks=0",
+    "/tmp/dnbox-pads-roll-20261130/evidence/integrated-controls/hotfix-baseline/test"
+  ],
+  "baseline_no_leaks_exit_code": 0,
+  "candidate_no_leaks_command": [
+    "env",
+    "ASAN_OPTIONS=detect_leaks=0",
+    "build/sound-input-hotfix/test"
+  ],
+  "candidate_no_leaks_exit_code": 0,
+  "finished_utc": "2026-11-30T13:40:48.908100+00:00"
+}

@@ -1,0 +1,208 @@
+{
+  "controls_commit": "4b43fff5692da4c3626797229e389b2f059b2482",
+  "piano_roll_commit": "e5d18bf82dd8eba545a6132e86d9bef61fab1dc9",
+  "entries": [
+    {
+      "path": "evidence/controls/pads-red.log",
+      "bytes": 722,
+      "sha256": "168f578f48f591c1cae1852e00641886349a55aa88339f7a1f00f69b6448ceab",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/evidence/controls/pads-red.log"
+    },
+    {
+      "path": "evidence/controls/wheel-red.log",
+      "bytes": 12173,
+      "sha256": "53de5ba0bcabcd1e7ed5731f357f4bf2a0493538aaa79d57c684764249ec27f5",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/evidence/controls/wheel-red.log"
+    },
+    {
+      "path": "evidence/controls/burst-red.log",
+      "bytes": 41,
+      "sha256": "c7b6308c6bb60c425921d672dc5d134b20b416e43e55595e6b05526ea0dd97e1",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/evidence/controls/burst-red.log"
+    },
+    {
+      "path": "evidence/controls/pads-final.log",
+      "bytes": 368,
+      "sha256": "d5cfbf027886519d13f92dc648af93ede36aa083e0d31a1c4f58811da98e1e00",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/evidence/controls/pads-final.log"
+    },
+    {
+      "path": "evidence/controls/wheel-final.log",
+      "bytes": 21344,
+      "sha256": "027b44ec26fa38eb9b797a530e5b3f332ad054277e50b3d271bf37e66cbe0f50",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/evidence/controls/wheel-final.log"
+    },
+    {
+      "path": "evidence/controls/native-final.log",
+      "bytes": 77,
+      "sha256": "40bc9345fcf3a219db878256893f231a404872f1d60dde6b6fc5fe4be637f804",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/evidence/controls/native-final.log"
+    },
+    {
+      "path": "evidence/controls/composition.log",
+      "bytes": 6544,
+      "sha256": "f1a0c321a1fd83a9ce946d26faec1f8f9adb5ff7864f9de5721790560ec72e5f",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/evidence/controls/composition.log"
+    },
+    {
+      "path": "evidence/controls/composition-baseline.log",
+      "bytes": 3643,
+      "sha256": "8b0efa5056e9724638afb7b1b4b8789de52e06cdef91a168c2de5f401eec9c1d",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/evidence/controls/composition-baseline.log"
+    },
+    {
+      "path": "evidence/controls/composition-focused.log",
+      "bytes": 644,
+      "sha256": "206d543ba3f0aeeac37d23923f8aeb04656e591a5ee8b3917d5cfdd1870e186d",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/evidence/controls/composition-focused.log"
+    },
+    {
+      "path": "evidence/piano-roll/base.log",
+      "bytes": 14387,
+      "sha256": "7bbdc4ccf2eab83d824c966493e142915abbd3bc941b60ebf7067417231c28c4",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/piano-roll-final/base.log"
+    },
+    {
+      "path": "evidence/piano-roll/tape.log",
+      "bytes": 14636,
+      "sha256": "fe08043624a55c5a315c0f904a4b3569937a1fb32ff8f123abbfcff86d8b2246",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/piano-roll-final/tape.log"
+    },
+    {
+      "path": "evidence/piano-roll/mut-seq-backdrop.log",
+      "bytes": 39908,
+      "sha256": "c8268b46bfb834600d76ab0109f88ce546a8840b8e2371b17b8ce369f06ea5cb",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/piano-roll-final/mut-seq-backdrop.log"
+    },
+    {
+      "path": "evidence/piano-roll/mut-root-only.log",
+      "bytes": 36392,
+      "sha256": "4469ce4b3c59ddd67a156c029a65c724ffe1e465c601c22d7fbd629489a295f7",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/piano-roll-final/mut-root-only.log"
+    },
+    {
+      "path": "evidence/piano-roll/mut-wrong-owner.log",
+      "bytes": 41666,
+      "sha256": "95afad487cf5b036d3c18f870be3aa052c8f463b2ff564c8979d167eed1bffcf",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/piano-roll-final/mut-wrong-owner.log"
+    },
+    {
+      "path": "evidence/piano-roll/mut-stopped-playhead.log",
+      "bytes": 15608,
+      "sha256": "67f7d7b3c51c9fa5abb5b0a5372c6abecc3aa80999feee3c56db57ac3a8a4bca",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/piano-roll-final/mut-stopped-playhead.log"
+    },
+    {
+      "path": "evidence/piano-roll/warm-frames.txt",
+      "bytes": 8749,
+      "sha256": "6bf16d4bc568d09faa8f6b7da6870e295a9fbc59388e9bd9ede711c3eedf1295",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/piano-roll-final/warm-frames.txt"
+    },
+    {
+      "path": "evidence/piano-roll/forced-frames.txt",
+      "bytes": 8749,
+      "sha256": "6bf16d4bc568d09faa8f6b7da6870e295a9fbc59388e9bd9ede711c3eedf1295",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/piano-roll-final/forced-frames.txt"
+    },
+    {
+      "path": "evidence/piano-roll/warm-forced.diff",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/piano-roll-final/warm-forced.diff"
+    },
+    {
+      "path": "evidence/piano-roll/summary.log",
+      "bytes": 451,
+      "sha256": "b73068f33b1367dc36fc57bfc5beb3c2e28cb094220701ed54f5f885aaaf9b69",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/piano-roll-final.log"
+    },
+    {
+      "path": "evidence/piano-roll/baseline-red.log",
+      "bytes": 51486,
+      "sha256": "dbc62e2971a96b8383c801c1d84f669f9968c809fe43a733a5970ce9721a7fe7",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/piano-roll-red.log"
+    },
+    {
+      "path": "previews/miami-wheel-before-dark.png",
+      "bytes": 13358,
+      "sha256": "22674825db86c41aead521168c61a6002d93291dba2f5b2706c972c1cbe2e2c4",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/evidence/controls/native-final/miami-wheel-before-dark.png",
+      "source_sha256": "2594340324538d9a7379145f02ae22239833ffd36cab1d1b93fe89b08536f6b8",
+      "source_bytes": 173118,
+      "pixel_sha256": "beb6a274c811db7f8158211a9cbcbca24e41ffa3995eb9aa92c25a5fbca8415f",
+      "lossless_png_recompression": true,
+      "equivalent_final_table_source": "67688064b1dbc02b4ee5652b57cac03038019ede",
+      "final_exact_tree_host_render": "/tmp/dnbox-pads-roll-20261130/evidence/controls/size-native-exact/miami-wheel-before-dark.png",
+      "final_exact_tree_host_png_sha256": "2594340324538d9a7379145f02ae22239833ffd36cab1d1b93fe89b08536f6b8"
+    },
+    {
+      "path": "previews/miami-wheel-after-dark.png",
+      "bytes": 13289,
+      "sha256": "fba5498e0adcc79782c98a23784b275b69604ecd9982d2a3fb6f7cc209e24cb5",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/evidence/controls/native-final/miami-wheel-after-dark.png",
+      "source_sha256": "8f8ef0175a14bc0b402630e5d8f007e36640d6e72d4e99b596fe1ff5cf395756",
+      "source_bytes": 173118,
+      "pixel_sha256": "65389a6e3721e68636376f6605abaa2ee9921bf4efe732aaa8b2684c1c7a665c",
+      "lossless_png_recompression": true,
+      "equivalent_final_table_source": "67688064b1dbc02b4ee5652b57cac03038019ede",
+      "final_exact_tree_host_render": "/tmp/dnbox-pads-roll-20261130/evidence/controls/size-native-exact/miami-wheel-after-dark.png",
+      "final_exact_tree_host_png_sha256": "8f8ef0175a14bc0b402630e5d8f007e36640d6e72d4e99b596fe1ff5cf395756"
+    },
+    {
+      "path": "previews/miami-rate-light.png",
+      "bytes": 13716,
+      "sha256": "a2486a22100ff193b172492a3b029e8d10cf479e074ef25ffbccf209d5e0cdf0",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/evidence/controls/native-final/miami-rate-light.png",
+      "source_sha256": "1ca2938279442461a5f004abf3fd42e09787d5f30be924e7217f8bb12f039d35",
+      "source_bytes": 173118,
+      "pixel_sha256": "211aa495f593a9250fc3f1eb0bfa9d2aa73aa575ae1e5b06b86d07f924322abb",
+      "lossless_png_recompression": true,
+      "equivalent_final_table_source": "67688064b1dbc02b4ee5652b57cac03038019ede",
+      "final_exact_tree_host_render": "/tmp/dnbox-pads-roll-20261130/evidence/controls/size-native-exact/miami-rate-light.png",
+      "final_exact_tree_host_png_sha256": "1ca2938279442461a5f004abf3fd42e09787d5f30be924e7217f8bb12f039d35"
+    },
+    {
+      "path": "previews/synth-one-mode-dark.png",
+      "bytes": 8625,
+      "sha256": "35e26f904014e436aa1c0ec781d285804ebab07561ac156cc141d697a8765927",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/evidence/controls/native-final/synth-one-mode-dark.png",
+      "source_sha256": "793d9eca0f191787cc39d911cd648967ffdf6dbb23ea22431c9c2b6208e1ea84",
+      "source_bytes": 173118,
+      "pixel_sha256": "3b899eaedbec9d3e88575c651b400cb703bb17ce1822391db2d24e076bfc3d96",
+      "lossless_png_recompression": true,
+      "equivalent_final_table_source": "67688064b1dbc02b4ee5652b57cac03038019ede",
+      "final_exact_tree_host_render": "/tmp/dnbox-pads-roll-20261130/evidence/controls/size-native-exact/synth-one-mode-dark.png",
+      "final_exact_tree_host_png_sha256": "793d9eca0f191787cc39d911cd648967ffdf6dbb23ea22431c9c2b6208e1ea84"
+    },
+    {
+      "path": "previews/seq-part0-bank2-dark.png",
+      "bytes": 8274,
+      "sha256": "d2a9e10527b2fe375f767096a9f10b928527c1613034fbe70c648314c9b83df9",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/piano-roll-final/base/seq-part0-bank2-dark.png",
+      "source_sha256": "d8821f70c321e70fa3e1ad93a3b968c62c975dd6f25c214a297bae3cab25f6ba",
+      "source_bytes": 173118,
+      "pixel_sha256": "9e0040e4b4bf89d8aac5373974d4e492be7311070fbf8d384ff398612a5237c9",
+      "lossless_png_recompression": true
+    },
+    {
+      "path": "previews/chord-part0-bank2-dark.png",
+      "bytes": 8382,
+      "sha256": "0c7293a02ec766d95d9f1c7085ebb7b1fe5a4be74541ae6192545cbd98e71faf",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/piano-roll-final/base/chord-part0-bank2-dark.png",
+      "source_sha256": "ec9f53d95ffa24f283d7473c6a0e489eca2b24aaf659a4ea2175be851a6b273b",
+      "source_bytes": 173118,
+      "pixel_sha256": "7fe0b793910c9b07c932a4500100ac08496a90e13220d71deb81b5b7b883c80b",
+      "lossless_png_recompression": true
+    },
+    {
+      "path": "previews/chord-part1-bank3-light.png",
+      "bytes": 8764,
+      "sha256": "266dbc69e313b5e5ced07e194c3faa9062a568364cf4d574e04a337469509aca",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/piano-roll-final/base/chord-part1-bank3-light.png",
+      "source_sha256": "63381f7c9c0e7b9580ec64d8f419e9099a66d44770beb93168a77e61194902b8",
+      "source_bytes": 173118,
+      "pixel_sha256": "34ebb8075ebab688776e292609f20e386e038105cf803aa47d4d3c708e563c72",
+      "lossless_png_recompression": true
+    }
+  ]
+}

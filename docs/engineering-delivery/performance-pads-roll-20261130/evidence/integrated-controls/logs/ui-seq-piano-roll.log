@@ -1,0 +1,3 @@
+PASS ui-seq-piano-roll 1303 checks, 0 failures
+PASS ui-seq-piano-roll 1470 checks, 0 failures
+PASS production tape cached framebuffers match forced repaint

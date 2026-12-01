@@ -1,0 +1,9 @@
+CHICAGO: accents 4/4, plain 12/12, slides 4/4, clean gaps 12/12, roll px 529, outside 0
+MIAMI: accents 4/4, plain 12/12, slides 4/4, clean gaps 12/12, roll px 529, outside 0
+SYNTH ONE: accents 4/4, plain 12/12, slides 4/4, clean gaps 12/12, roll px 529, outside 0
+SUPERJ6: accents 4/4, plain 12/12, slides 4/4, clean gaps 12/12, roll px 529, outside 0
+roll-marks: PASS
+mutant killed: accent not on the note
+mutant killed: slide as a separate row
+mutant killed: no boundary cue on step 16
+roll-marks: mutants killed

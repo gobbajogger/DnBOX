@@ -1,0 +1,51 @@
+test_chance_contract_rejects_actual_build_plan_mutations (__main__.OriginalBuildCompositionTests.test_chance_contract_rejects_actual_build_plan_mutations) ... ok
+test_chance_default_and_explicit_native_config (__main__.OriginalBuildCompositionTests.test_chance_default_and_explicit_native_config) ... ok
+test_compact_chicago_preserves_hot_unrolling_and_other_boards (__main__.OriginalBuildCompositionTests.test_compact_chicago_preserves_hot_unrolling_and_other_boards) ... 
+  test_compact_chicago_preserves_hot_unrolling_and_other_boards (__main__.OriginalBuildCompositionTests.test_compact_chicago_preserves_hot_unrolling_and_other_boards) (board='smk37', model='elite', source='experiments/original_synth/chicago_packed.c') ... FAIL
+  test_compact_chicago_preserves_hot_unrolling_and_other_boards (__main__.OriginalBuildCompositionTests.test_compact_chicago_preserves_hot_unrolling_and_other_boards) (board='smk37', model='pro', source='experiments/original_synth/chicago_packed.c') ... FAIL
+test_conflicting_or_invalid_selectors_fail (__main__.OriginalBuildCompositionTests.test_conflicting_or_invalid_selectors_fail) ... ok
+test_default_is_original_and_zero_is_rejected (__main__.OriginalBuildCompositionTests.test_default_is_original_and_zero_is_rejected) ... ok
+test_host_build_allows_original_rate_pad_flag_without_legacy_sources (__main__.OriginalBuildCompositionTests.test_host_build_allows_original_rate_pad_flag_without_legacy_sources) ... ok
+test_invalid_external_inputs_fail_before_any_tool_is_called (__main__.OriginalBuildCompositionTests.test_invalid_external_inputs_fail_before_any_tool_is_called) ... ok
+test_legacy_profile_never_builds_even_with_wobble_disabled (__main__.OriginalBuildCompositionTests.test_legacy_profile_never_builds_even_with_wobble_disabled) ... ok
+test_matrix_footer_does_not_use_legacy_knob_signature (__main__.OriginalBuildCompositionTests.test_matrix_footer_does_not_use_legacy_knob_signature) ... ok
+test_missing_replacement_fails_before_any_tool_is_called (__main__.OriginalBuildCompositionTests.test_missing_replacement_fails_before_any_tool_is_called) ... ok
+test_original_rate_pad_default_and_explicit_opt_out (__main__.OriginalBuildCompositionTests.test_original_rate_pad_default_and_explicit_opt_out) ... ok
+test_original_rate_pads_do_not_compile_legacy_wobble (__main__.OriginalBuildCompositionTests.test_original_rate_pads_do_not_compile_legacy_wobble) ... ok
+test_original_ui_rate_flag_does_not_activate_legacy_dsp_sources (__main__.OriginalBuildCompositionTests.test_original_ui_rate_flag_does_not_activate_legacy_dsp_sources) ... ok
+test_pad_feedback_keeps_normal_header_and_cached_knob_signature (__main__.OriginalBuildCompositionTests.test_pad_feedback_keeps_normal_header_and_cached_knob_signature) ... ok
+test_rate_pad_port_preserves_574f_press_ownership_and_native_eight_rates (__main__.OriginalBuildCompositionTests.test_rate_pad_port_preserves_574f_press_ownership_and_native_eight_rates) ... ok
+test_reference_arithmetic_flags_and_existing_board_flags (__main__.OriginalBuildCompositionTests.test_reference_arithmetic_flags_and_existing_board_flags) ... FAIL
+test_removed_engines_have_no_build_hook (__main__.OriginalBuildCompositionTests.test_removed_engines_have_no_build_hook) ... ok
+test_replacement_is_exclusive_and_preserves_independent_sources (__main__.OriginalBuildCompositionTests.test_replacement_is_exclusive_and_preserves_independent_sources) ... ok
+test_smk_generation_and_compile_isolated_from_host_headers (__main__.OriginalBuildCompositionTests.test_smk_generation_and_compile_isolated_from_host_headers) ... ok
+test_synthone_editor_and_provider_use_the_same_model_default (__main__.OriginalBuildCompositionTests.test_synthone_editor_and_provider_use_the_same_model_default) ... ok
+
+======================================================================
+FAIL: test_compact_chicago_preserves_hot_unrolling_and_other_boards (__main__.OriginalBuildCompositionTests.test_compact_chicago_preserves_hot_unrolling_and_other_boards) (board='smk37', model='elite', source='experiments/original_synth/chicago_packed.c')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dnbox-pads-roll-20261130/controls/tests/host/test_original_build_composition.py", line 123, in test_compact_chicago_preserves_hot_unrolling_and_other_boards
+    self.assertEqual("-DX0X_CHICAGO_COMPACT_HEADERS=1" in command, expected)
+AssertionError: False != True
+
+======================================================================
+FAIL: test_compact_chicago_preserves_hot_unrolling_and_other_boards (__main__.OriginalBuildCompositionTests.test_compact_chicago_preserves_hot_unrolling_and_other_boards) (board='smk37', model='pro', source='experiments/original_synth/chicago_packed.c')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dnbox-pads-roll-20261130/controls/tests/host/test_original_build_composition.py", line 123, in test_compact_chicago_preserves_hot_unrolling_and_other_boards
+    self.assertEqual("-DX0X_CHICAGO_COMPACT_HEADERS=1" in command, expected)
+AssertionError: False != True
+
+======================================================================
+FAIL: test_reference_arithmetic_flags_and_existing_board_flags (__main__.OriginalBuildCompositionTests.test_reference_arithmetic_flags_and_existing_board_flags)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/dnbox-pads-roll-20261130/controls/tests/host/test_original_build_composition.py", line 238, in test_reference_arithmetic_flags_and_existing_board_flags
+    self.assertIn("-O2" if optimized else "-Os", command)
+AssertionError: '-Os' not found in ('cc', '-Oz', '-ffunction-sections', '-fdata-sections', '-fno-builtin', '-Wall', '-Wno-unused-function', '-mcpu=r3', '-mfprev1', '-ffp-contract=off', '-DBOARD_SMK37=1', '-DSMK_MODEL=1', '-DX0X_WOBBLE=0', '-DX0X_DEV_WOBBLE=1', '-DX0X_ORIGINAL_SYNTH=1', '-Iexperiments/original_synth', '-Iexperiments/wobble', '-DX0X_SYNTHONE_PATCH=0', '-DX0X_GFINAL_CHANCE_PROBE=1', '-fno-fast-math', '-ffp-contract=off', '-DNDEBUG', '-DORIGINAL_USE_SOFT_FMA', '-DMIAMI_FX_NO_HOST_FENV', '-DX0X_FAST_FMA', '-c', PosixPath('experiments/original_synth/chicago_allocator.c'), '-o', PosixPath('/tmp/dnbox-pads-roll-20261130/controls/build/original/chicago_allocator.o'))
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.157s
+
+FAILED (failures=3)
