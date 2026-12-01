@@ -3405,7 +3405,12 @@ static void c1_take_over(uint32_t s)
  * A job renders as soon as its core is free; only its mix (about 1/16 of it) waits for the
  * part before it (run_job: render, stage_wait, mix). Counting the whole job as waiting made
  * every split with the 303s apart cost the same as one core, so 909-only won the tie. */
-FM1_DELAY_CODE(plan_cost) static __attribute__((minsize)) uint32_t plan_cost(uint32_t m, const uint32_t *c)
+#ifdef __clang__
+#define ENG_PLAN_MINSIZE __attribute__((minsize))   /* clang (the firmware toolchain): small code */
+#else
+#define ENG_PLAN_MINSIZE                            /* gcc host tests: gcc has no minsize */
+#endif
+FM1_DELAY_CODE(plan_cost) static ENG_PLAN_MINSIZE uint32_t plan_cost(uint32_t m, const uint32_t *c)
 {
     uint32_t t[2] = {0u, m ? ENG_C1_LAT : 0u}, s, x;
     int k, j;
