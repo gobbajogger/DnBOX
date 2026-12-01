@@ -312,7 +312,7 @@ static S1_GENERIC_CODE(shape) float shape_morph(int k, float f, float t, float d
     if (f > 0.0f) y += f * (shape(k + 1, t, dt, bl) - y);
     return y;
 }
-static S1_GENERIC_CODE(morph) float morph_step(uint32_t *ph, float dt, float pos, int bl, uint32_t step)
+static inline __attribute__((always_inline)) float morph_body(uint32_t *ph, float dt, float pos, int bl, uint32_t step)
 {
     float t = (float)*ph * (1.0f / Q32);
     if (pos > 1.0f) pos -= (int)pos;
@@ -327,6 +327,22 @@ static S1_GENERIC_CODE(morph) float morph_step(uint32_t *ph, float dt, float pos
     }
     *ph += step;
     return y;
+}
+static S1_GENERIC_CODE(morph) float morph_step(uint32_t *ph, float dt, float pos, int bl, uint32_t step)
+{
+    return morph_body(ph, dt, pos, bl, step);
+}
+/* Both generic oscillators in one call: the same per-oscillator expressions,
+ * mixed exactly as the voice kernel mixes them. */
+static S1_GENERIC_CODE(osc_pair) float osc_pair(s1c_voice *v, float pos1, float pos2,
+                                                 float vol1, float vol2, int bl)
+{
+    float o[2];
+    const float pos[2] = {pos1, pos2}, vol[2] = {vol1, vol2};
+#pragma clang loop unroll(disable)
+    for (int i = 0; i < 2; ++i)
+        o[i] = morph_body(&v->ph[i], v->osc_dt[i], pos[i], bl, v->osc_step[i]) * v->vamp * vol[i];
+    return fm_mac_add((1.0f - v->kbal) * o[0], v->kbal, o[1]);
 }
 static float morph(uint32_t *ph, float hz, float pos, int bl, float sr)
 {
@@ -808,17 +824,16 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
 #endif
     }
     int bl = P(BLE) > 0.0f;
+    float y;
 #if DNBOX_DIAG_STEADY_VOICE
-    float osc1 = prepared ? prepared_pulse_saw(&v->ph[0], v->osc_step[0], s->prepared_voice.blend[0])
-                          : morph_step(&v->ph[0], v->osc_dt[0], P(I1), bl, v->osc_step[0]);
-    float osc2 = prepared ? prepared_pulse_saw(&v->ph[1], v->osc_step[1], s->prepared_voice.blend[1])
-                          : morph_step(&v->ph[1], v->osc_dt[1], P(I2), bl, v->osc_step[1]);
-    float o1 = osc1 * v->vamp * P(VOL1), o2 = osc2 * v->vamp * P(VOL2);
-#else
-    float o1 = morph_step(&v->ph[0], v->osc_dt[0], P(I1), bl, v->osc_step[0]) * v->vamp * P(VOL1);
-    float o2 = morph_step(&v->ph[1], v->osc_dt[1], P(I2), bl, v->osc_step[1]) * v->vamp * P(VOL2);
+    if (prepared) {
+        float osc1 = prepared_pulse_saw(&v->ph[0], v->osc_step[0], s->prepared_voice.blend[0]);
+        float osc2 = prepared_pulse_saw(&v->ph[1], v->osc_step[1], s->prepared_voice.blend[1]);
+        float o1 = osc1 * v->vamp * P(VOL1), o2 = osc2 * v->vamp * P(VOL2);
+        y = fm_mac_add((1.0f - v->kbal) * o1, v->kbal, o2);
+    } else
 #endif
-    float y = fm_mac_add((1.0f - v->kbal) * o1, v->kbal, o2);
+        y = osc_pair(v, P(I1), P(I2), P(VOL1), P(VOL2), bl);
 #if DNBOX_DIAG_PREPARED_LEAVES
 #define VOICE_SINE(phase) s1u_sin_inline(phase)      /* s1u_sin is this same table read */
 #else
