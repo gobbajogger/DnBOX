@@ -282,7 +282,17 @@ static int division_pad_index(void);
 static const char *division_pad_label(void);
 
 /* something the project keeps changed: SAVE (or the autosave) has work to do */
-static void mark_dirty(void) { ui.dirty = 1; }
+/* DNR3 Remote (app/remote_dnr3.c, after this file in the unit): every project edit is one remote_touch,
+ * a pref write a PARAM one (pref_dirty), the rest the part's steps. */
+#include "remote_dnr3.h"
+#if X0X_REMOTE_DNR3
+#define REMOTE_EDIT() remote_touch(1, ui.part | 0x7F7F00u)
+#define REMOTE_ALL() remote_touch(REMOTE_TOUCH_ALL, 0)
+#else
+#define REMOTE_EDIT() ((void)0)
+#define REMOTE_ALL() ((void)0)
+#endif
+static void mark_dirty(void) { ui.dirty = 1; REMOTE_EDIT(); }
 
 static uint8_t save_wait;
 static void live_boundary(int entry);
@@ -920,13 +930,21 @@ static void ui_restore_base(int target, int voice, int parameter)
     engine_set(target,voice,parameter,proj.sound.v[target][voice][parameter]);
 }
 
+/* a pref write: SAVE has work to do; the Remote hears the value (PARAM) */
+__attribute__((noinline)) static void pref_dirty(const pref_t *r)
+{
+    ui.dirty = 1;
+#if X0X_REMOTE_DNR3
+    remote_touch(0, (uint32_t)r->kind | (uint32_t)r->a << 8 | (uint32_t)r->b << 16 | (uint32_t)r->c << 24);
+#endif
+}
 X0X_COLD static void pref_set_impl(pref_t r, int v, int from_keyboard)
 {
 #if X0X_ARP_HOOKS
-    if (r.kind == R_ARP) { arp_set(r.b, r.a, v); return; }
+    if (r.kind == R_ARP) { arp_set(r.b, r.a, v); pref_dirty(&r); return; }
 #endif
 #if X0X_SYNTHONE_PATCH
-    if (r.kind == R_S1PATCH) { s1_edit(r, v, 0); return; }
+    if (r.kind == R_S1PATCH) { s1_edit(r, v, 0); pref_dirty(&r); return; }
 #endif
 #if X0X_BASS_PRESET_PREVIEW
     /* Freeze the active bank before reading its descriptor. The audio boundary
@@ -976,11 +994,11 @@ X0X_COLD static void pref_set_impl(pref_t r, int v, int from_keyboard)
         }
         if (!from_keyboard) bass_layout_note_remote_edit(r.b);
         else bass_layout_accept();
-        mark_dirty();
+        pref_dirty(&r);
         if (from_keyboard) build_pages();
         return;
     }
-    mark_dirty();
+    pref_dirty(&r);
     switch (r.kind) {
     case R_ENG:
         if (r.a == T_303) {
@@ -2945,6 +2963,7 @@ static void do_undo(int redo)
         ui.song_sel = song()->len;
     build_pages();
     mark_dirty();
+    REMOTE_ALL();                                    /* sound, song or patterns */
     undo_name(lo, hi, t);
     say(redo ? "REDO " : "UNDO ", t);
 }
@@ -10713,6 +10732,7 @@ X0X_COLD void ui_project_end(int apply)
         engine_brk_loops();
         ui_init();
         mark_dirty();                               /* reset/import are saved only by the ordinary save policy */
+        REMOTE_ALL();                               /* a new project: the Remote re-reads */
         project_revision++;
     } else {
         memcpy(undo_shadow, (uint8_t *)&proj + UNDO_OFF, UNDO_BYTES);
@@ -10943,5 +10963,21 @@ UI_DRAW void ui_frame(void)
 void ui_input_only(void) { input(); division_pad_input(); }
 int ui_dirty(void) { return ui.dirty != 0; }
 void ui_say(const char *a, const char *b) { say(a, b); }
+
+#if X0X_REMOTE_DNR3
+/* DNR3 Remote (REMOTE-FW-PROTOCOL 4.1): the panel's own read and write of a pref_t value, so a Remote
+ * write takes the same path (undo, traces, bass edit hold, S1 patch). remote_dnr3.c checks the address
+ * and the kinds it may set first. The value is clamped to the descriptor; -1: no such value. */
+int ui_remote_pref(const uint8_t *e, int set, int v, const x0x_param_t **dp)   /* e: kind, a, b, c */
+{
+    pref_t r;
+    const x0x_param_t *d = *dp = pref_desc((memcpy(&r, e, 4), r));
+    if (!d || (set && pref_read_only(r)))
+        return -1;
+    if (set)
+        pref_set_impl(r, v, 0);                    /* clamps to the descriptor */
+    return pref_get(r);
+}
+#endif
 
 

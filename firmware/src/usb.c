@@ -1103,6 +1103,15 @@ static int ota_wire_send(const uint8_t *p, uint32_t n)   /* F0..F7 -> USB-MIDI S
     sx_busy = 0;
     return 0;
 }
+/* DNR3 Remote replies and notifications (app/remote_dnr3.h): never wait for the host; a frame that does
+ * not fit the ring now is dropped (the Remote retries, or re-reads on the revision gap). */
+#if X0X_REMOTE_DNR3
+void remote_dnr3_out(const uint8_t *frame, uint32_t n)
+{
+    if (!sx_busy && SXQ - (so_w - so_r) >= (n + 2u) / 3u)
+        (void)ota_wire_send(frame, n);
+}
+#endif
 static int ota_frame_get(const uint8_t **p, uint32_t *n)
 {
     if (!sx_ready)
