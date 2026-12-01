@@ -312,13 +312,19 @@ static S1_GENERIC_CODE(shape) float shape_morph(int k, float f, float t, float d
     if (f > 0.0f) y += f * (shape(k + 1, t, dt, bl) - y);
     return y;
 }
-static float morph_step(uint32_t *ph, float dt, float pos, int bl, uint32_t step)
+static S1_GENERIC_CODE(morph) float morph_step(uint32_t *ph, float dt, float pos, int bl, uint32_t step)
 {
     float t = (float)*ph * (1.0f / Q32);
     if (pos > 1.0f) pos -= (int)pos;
     float f = pos * 3.0f; int k = (int)f; if (k > 2) k = 2;
     f -= k;
-    float y = shape_morph(k, f, t, dt, bl);
+    float y;
+    if (bl)
+        y = shape_morph(k, f, t, dt, bl);
+    else {                                           /* no band-limiting: the plain shapes, inline */
+        y = shape(k, t, dt, 0);
+        if (f > 0.0f) y += f * (shape(k + 1, t, dt, 0) - y);
+    }
     *ph += step;
     return y;
 }
@@ -814,7 +820,7 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
 #endif
     float y = fm_mac_add((1.0f - v->kbal) * o1, v->kbal, o2);
 #if DNBOX_DIAG_PREPARED_LEAVES
-#define VOICE_SINE(phase) (prepared ? s1u_sin_inline(phase) : sine_t(phase))
+#define VOICE_SINE(phase) s1u_sin_inline(phase)      /* s1u_sin is this same table read */
 #else
 #define VOICE_SINE(phase) sine_t(phase)
 #endif
