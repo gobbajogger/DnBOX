@@ -3025,7 +3025,7 @@ static int smc_led(int note)
     return 0;
 }
 
-static void smc_frame_peer(void)
+static UI_DRAW void smc_frame_peer(void)
 {
     static const uint8_t global[11] = {0x2E, 0x2F, 0x5B, 0x5C, 0x5D, 0x5E, 0x5F, 0x60, 0x61, 0x62, 0x63};
     uint8_t msg[3];

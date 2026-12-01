@@ -8,4 +8,6 @@
 int s1c_front_set(s1c *s, unsigned id, float value);   /* 1 = applied */
 float s1c_front_clamp(unsigned id, float value);
 float s1c_front_init(unsigned id);                    /* INIT value of a parameter */
+/* Original app wheel laws for cutoff/LFO rates, editor domains for other IDs. */
+void s1c_front_mod(s1c *, unsigned id, unsigned position);
 #endif

@@ -1,0 +1,2012 @@
+Scoped disassembly for pro
+ELF SHA256 0f17d18411f6e4a6146ac3a985ceb8603e342f3c0127e2e4ed154628d5b353d4
+Full original disassembly SHA256 0bad998258c06ee195a26abda71927e9c8268681a8a7faf0cb797e0eb60c8def
+Only the eleven audited function families follow.
+
+
+midi_in [0x200b35e, 0x200bd1c)
+0200b35e: 7f 04                    [--sp] = {rets, r15-r4}
+0200b360: e2 93                    sp += -52
+0200b362: b6 e1 08 02              r6 = uextra(r0, p:4, l:2)
+0200b366: 06 f8 64 06              if (r6 == 3) goto 200 <midi_in+0xD4 : 200b432 >
+0200b36a: 41 e0 cf ff              r1 = -49 <_xdata_end+0xFFFFFFFFFDF55040 : ffffffffffffffce >
+0200b36e: ca ff c0 de c3 01        r10 = 29613760 <seq : 1c3dec0 >
+0200b374: c8 ff b4 b9 c3 01        r8 = 29604276 <src_held : 1c3b9b4 >
+0200b37a: cd ff 88 1e c6 01        r13 = 29761160 <original_bass : 1c61e88 >
+0200b380: cc ff 80 b5 c3 01        r12 = 29603200 <ui_theme_light : 1c3b580 >
+0200b386: 10 fa 18 00              if ((r0 & r1) == 0) goto 48 <midi_in+0x5C : 200b3ba >
+0200b38a: 85 a8                    r5 = r0 >> 8
+0200b38c: 54 17                    r4 = r5.b0 (u)
+0200b38e: 31 e1 0e 4f              r1 = r4 + -242
+0200b392: 01 fc a3 14              if (r1 > 10) goto 326 <midi_in+0x17E : 200b4dc >
+0200b396: 42 e0 41 07              r2 = 1857 <firmware/src/dsp/master.c+0x740 : 740 >
+0200b39a: 94 e1 22 21              r2 = r2 & (1 << r1)
+0200b39e: 02 f8 9d 00              if (r2 == 0) goto 314 <midi_in+0x17E : 200b4dc >
+0200b3a2: 42 e0 8c 01              r2 = 396 <firmware/src/dsp/master.c+0x18C : 18c >
+0200b3a6: d8 ee a0 22              r2 = b[r10+r2] (u)
+0200b3aa: 82 f8 44 02              if (r2 != 1) goto 136 <midi_in+0xD8 : 200b436 >
+0200b3ae: 42 e0 98 01              r2 = 408 <firmware/src/dsp/master.c+0x198 : 198 >
+0200b3b2: 43 20                    r3 = 0
+0200b3b4: d8 ee a1 32              b[r10+r2] = r3
+0200b3b8: 44 91                    goto 290 <midi_in+0x17E : 200b4dc >
+0200b3ba: 40 e0 98 01              r0 = 408 <firmware/src/dsp/master.c+0x198 : 198 >
+0200b3be: d8 ee a0 10              r1 = b[r10+r0] (u)
+0200b3c2: 6a 81                    r2 = r6 + 1
+0200b3c4: 11 e8 00 c2              if (r1 == r2) {
+0200b3c8: 41 20                    r1 = 0
+0200b3ca: d8 ee a1 10              b[r10+r0] = r1
+0200b3ce: d1 ec a9 12              [r10+296] = r1
+0200b3d2: d1 ec ad 12              [r10+300] = r1
+0200b3d6: d8 ed 88 56              r5 = h[r8+r6<<1] (u)
+0200b3da: 47 20                    r7 = 0
+0200b3dc: 44 20                    r4 = 0
+0200b3de: d0 16                    r0 = r13
+0200b3e0: 61 16                    r1 = r6
+0200b3e2: 80 ea 04 46              call 35848 <original_runtime_release_source : 2013fee >
+0200b3e6: 94 e1 52 04              r0 = r5 & (1 << r4)
+0200b3ea: 00 4e                    if (r0 == 0) goto 28 <midi_in+0xAA : 200b408 >
+0200b3ec: b4 e0 40 0c              r0 = r4 + r12
+0200b3f0: 50 ee 08 1c              r1 = b[r0+200] (u)
+0200b3f4: 11 e8 00 46              if (r1 == r6) {
+0200b3f8: 52 ee 0a 7b              b[r0+186] = r7
+0200b3fc: 52 ee 0c 7b              b[r0+188] = r7
+0200b400: a0 16                    r0 = r10
+0200b402: 41 16                    r1 = r4
+0200b404: 80 ea 75 5a              call 46314 <seq_rec_cancel : 20168f2 >
+0200b408: c4 21                    r4 += 1
+0200b40a: 1d e1 e0 d4              r13 = r13 + 5344
+0200b40e: 84 f8 e6 05              if (r4 != 2) goto -52 <midi_in+0x80 : 200b3de >
+0200b412: 54 ee cd 07              r0 = b[r12+125] (s)
+0200b416: 86 e8 06 00              if (r0 != r6) goto 12 <midi_in+0xC8 : 200b426 >
+0200b41a: 40 20                    r0 = 0
+0200b41c: 80 ea f1 59              call 46050 <breaks_bend : 2016802 >
+0200b420: 78 3f                    r0 = 255
+0200b422: 52 ee cd 07              b[r12+125] = r0
+0200b426: 60 16                    r0 = r6
+0200b428: 80 ea 3a 35              call 27252 <brk_link_end : 2011ea0 >
+0200b42c: 40 20                    r0 = 0
+0200b42e: d8 ed 89 06              h[r8+r6<<1] = r0
+0200b432: 02 8d                    sp += 52
+0200b434: 5f 04                    {pc, r15-r4} = [sp++]
+0200b436: 42 e0 98 01              r2 = 408 <firmware/src/dsp/master.c+0x198 : 198 >
+0200b43a: d8 ee a0 72              r7 = b[r10+r2] (u)
+0200b43e: 6a 81                    r2 = r6 + 1
+0200b440: 23 17                    r3 = r2.b0 (u)
+0200b442: 83 e8 10 70              if (r7 != r3) goto 32 <midi_in+0x108 : 200b466 >
+0200b446: 14 f8 49 e4              if (r4 == 242) goto 146 <midi_in+0x17E : 200b4dc >
+0200b44a: 14 f8 43 f0              if (r4 == 248) goto 134 <midi_in+0x176 : 200b4d4 >
+0200b44e: 94 f8 3c f8              if (r4 != 252) goto 120 <midi_in+0x16C : 200b4ca >
+0200b452: 42 e0 99 01              r2 = 409 <firmware/src/dsp/master.c+0x198 : 198 >
+0200b456: 43 21                    r3 = 1
+0200b458: d8 ee a1 32              b[r10+r2] = r3
+0200b45c: d1 ec a0 20              r2 = [r10+256]
+0200b460: d1 ec a1 2a              [r10+416] = r2
+0200b464: 14 9b                    goto 118 <midi_in+0x17E : 200b4dc >
+0200b466: 07 53                    if (r7 == 0) goto 38 <midi_in+0x130 : 200b48e >
+0200b468: 67 e1 fe 50              r7 = r5 & 0xFE
+0200b46c: 97 f8 e1 f5              if (r7 != 250) goto -62 <midi_in+0xD4 : 200b432 >
+0200b470: 47 e0 99 01              r7 = 409 <firmware/src/dsp/master.c+0x198 : 198 >
+0200b474: d8 ee a0 77              r7 = b[r10+r7] (u)
+0200b478: 67 5c                    if (r7 == 0) goto -72 <midi_in+0xD4 : 200b432 >
+0200b47a: d1 ec a0 8a              r8 = [r10+416]
+0200b47e: d1 ec a0 70              r7 = [r10+256]
+0200b482: b4 e0 72 78              r7 = r7 - r8
+0200b486: f7 a3                    r7 = r7 >> 3
+0200b488: 03 ff 9d 78 d2 ff        if (r7 < 2205) goto -92 <midi_in+0xD4 : 200b432 >
+0200b48e: 14 f8 25 e4              if (r4 == 242) goto 74 <midi_in+0x17E : 200b4dc >
+0200b492: 14 f8 23 f8              if (r4 == 252) goto 70 <midi_in+0x17E : 200b4dc >
+0200b496: 47 e0 9a 01              r7 = 410 <firmware/src/dsp/master.c+0x19A : 19a >
+0200b49a: d8 ee a0 77              r7 = b[r10+r7] (u)
+0200b49e: 07 4e                    if (r7 == 0) goto 28 <midi_in+0x15E : 200b4bc >
+0200b4a0: 03 e8 0c 70              if (r7 == r3) goto 24 <midi_in+0x15E : 200b4bc >
+0200b4a4: 43 20                    r3 = 0
+0200b4a6: 07 e1 24 a1              r7 = r10 + 292
+0200b4aa: f3 61                    [r7+4] = r3
+0200b4ac: f3 62                    [r7+8] = r3
+0200b4ae: fb 42                    b[r7+2] = r3
+0200b4b0: 43 f0 9b 01              r3 = 411  # <firmware/src/dsp/master.c+0x19A : 19a >
+0200b4b4: fb 60                    h[r7+0] = r3
+0200b4b6: 47 21                    r7 = 1
+0200b4b8: d8 ee a1 73              b[r10+r3] = r7
+0200b4bc: 03 e1 98 a1              r3 = r10 + 408
+0200b4c0: ba 42                    b[r3+2] = r2
+0200b4c2: ba 40                    b[r3+0] = r2
+0200b4c4: 42 20                    r2 = 0
+0200b4c6: ba 41                    b[r3+1] = r2
+0200b4c8: d7 9e                    goto -132 <midi_in+0xE8 : 200b446 >
+0200b4ca: 42 e0 99 01              r2 = 409 <firmware/src/dsp/master.c+0x198 : 198 >
+0200b4ce: 43 20                    r3 = 0
+0200b4d0: d8 ee a1 32              b[r10+r2] = r3
+0200b4d4: d1 ec a0 20              r2 = [r10+256]
+0200b4d8: d1 ec ad 29              [r10+412] = r2
+0200b4dc: c0 e1 08 99              r9 = r0 >> 24
+0200b4e0: 6e e1 7f 90              r14 = r9 & 0x7F
+0200b4e4: 87 b0                    r7 = r0 >> 16
+0200b4e6: 63 e1 7f 70              r3 = r7 & 0x7F
+0200b4ea: c4 e1 11 00              r0 = r1 <> 1
+0200b4ee: cf ff 80 b7 c3 01        r15 = 29603712 <draw_mix.hist_ms : 1c3b780 >
+0200b4f4: 00 fc 3b 0a              if (r0 > 5) goto 118 <.GJTIE1297_0_0_+0x6E : 200b56e >
+0200b4f8: 00 01                    tbb [r0]
+0200b4fa: 03                       < 3 : 0x3 >
+0200b4fb: 3a                       < 58 : 0x3A >
+0200b4fc: 3a                       < 58 : 0x3A >
+0200b4fd: 0b                       < 11 : 0xB >
+0200b4fe: 21                       < 33 : 0x21 >
+0200b4ff: 28                       < 40 : 0x28 >
+0200b500: c0 e1 e7 00              r0 = r14 << 7
+0200b504: 30 19                    r0 |= r3
+0200b506: e0 e1 06 00              r0 = r0 * 0x6
+0200b50a: d1 ec c1 0e              [r12+480] = r0
+0200b50e: 14 8f                    goto 94 <.GJTIE1297_0_0_+0x6E : 200b56e >
+0200b510: d1 ec cc 03              r0 = [r12+316]
+0200b514: 50 ee c8 12              r1 = b[r12+40] (u)
+0200b518: 11 42                    if (r1 == 0) goto 68 <.GJTIE1297_0_0_+0x5E : 200b55e >
+0200b51a: d1 ec c4 1e              r1 = [r12+484]
+0200b51e: 09 1e                    r1 = r0 - r1
+0200b520: 32 e1 fc 1f              r2 = r1 + -4
+0200b524: 12 fc 14 ec              if (r2 > 246) goto 40 <.GJTIE1297_0_0_+0x50 : 200b550 >
+0200b528: d0 ec fc 29              r2 = [r15+156]
+0200b52c: 02 55                    if (r2 == 0) goto 42 <.GJTIE1297_0_0_+0x58 : 200b558 >
+0200b52e: d0 ec fc 29              r2 = [r15+156]
+0200b532: e2 e1 03 20              r2 = r2 * 0x3
+0200b536: 21 18                    r1 += r2
+0200b538: 92 a2                    r2 = r1 >> 2
+0200b53a: 04 8f                    goto 30 <.GJTIE1297_0_0_+0x5A : 200b55a >
+0200b53c: 40 20                    r0 = 0
+0200b53e: d1 ec c1 0e              [r12+480] = r0
+0200b542: 40 21                    r0 = 1
+0200b544: 52 ee cc 01              b[r12+28] = r0
+0200b548: 04 92                    goto 36 <.GJTIE1297_0_0_+0x6E : 200b56e >
+0200b54a: 80 ea 65 5c              call 47306 <smk_ck_midi_stop : 2016e18 >
+0200b54e: 04 8f                    goto 30 <.GJTIE1297_0_0_+0x6E : 200b56e >
+0200b550: 42 20                    r2 = 0
+0200b552: 11 f9 02 f6              if (r1 >= 251) goto 4 <.GJTIE1297_0_0_+0x5A : 200b55a >
+0200b556: 04 83                    goto 6 <.GJTIE1297_0_0_+0x5E : 200b55e >
+0200b558: 12 16                    r2 = r1
+0200b55a: d0 ec fd 29              [r15+156] = r2
+0200b55e: 01 e1 e0 c1              r1 = r12 + 480
+0200b562: 90 61                    [r1+4] = r0
+0200b564: c0 eb 01 10              [r1+0] += 1
+0200b568: 40 21                    r0 = 1
+0200b56a: 52 ee c8 02              b[r12+40] = r0
+0200b56e: 30 e1 06 4f              r0 = r4 + -250
+0200b572: 00 fc 08 04              if (r0 > 2) goto 16 <.GJTIE1297_0_0_+0x86 : 200b586 >
+0200b576: 80 ea 7f 5c              call 47358 <smk_clip_mode_on : 2016e78 >
+0200b57a: 00 45                    if (r0 == 0) goto 10 <.GJTIE1297_0_0_+0x86 : 200b586 >
+0200b57c: 40 e0 33 01              r0 = 307 <firmware/src/dsp/master.c+0x132 : 132 >
+0200b580: 41 21                    r1 = 1
+0200b582: d8 ee a1 10              b[r10+r0] = r1
+0200b586: 40 e0 8c 01              r0 = 396 <firmware/src/dsp/master.c+0x18C : 18c >
+0200b58a: d8 ee a0 00              r0 = b[r10+r0] (u)
+0200b58e: 31 e1 08 4f              r1 = r4 + -248
+0200b592: 01 fc 0b 08              if (r1 > 4) goto 22 <.GJTIE1297_1_1_+0xE : 200b5ac >
+0200b596: 01 01                    tbb [r1]
+0200b598: 03                       < 3 : 0x3 >
+0200b599: 0a                       < 10 : 0xA >
+0200b59a: 5d                       < 93 : 0x5D >
+0200b59b: 64                       < 100 : 0x64 >
+0200b59c: 6c                       < 108 : 0x6C >
+0200b59d: 00                       < 0 : 0x0 >
+0200b59e: 00 f8 48 03              if (r0 == 1) goto -368 <midi_in+0xD4 : 200b432 >
+0200b5a2: 00 e1 28 a1              r0 = r10 + 296
+0200b5a6: c0 eb 01 00              [r0+0] += 1
+0200b5aa: a7 83                    goto -378 <midi_in+0xD4 : 200b432 >
+0200b5ac: 63 f1 f0 50              r3 = r5 & 0xF0  #
+0200b5b0: 83 2b                    [sp+44] = r3
+0200b5b2: 61 e1 0f 50              r1 = r5 & 0xF
+0200b5b6: 81 2a                    [sp+40] = r1
+0200b5b8: 06 fc 33 02              if (r6 > 1) goto 102 <.GJTIE1297_1_1_+0x84 : 200b622 >
+0200b5bc: 50 ee c2 82              r8 = b[r12+34] (u)
+0200b5c0: 90 e1 70 09              r0 = r7 | r9
+0200b5c4: 08 17                    r0 = r0.b0 (s)
+0200b5c6: 80 fd 2c 00              ifs (r0 < 0) goto 88 <.GJTIE1297_1_1_+0x84 : 200b622 >
+0200b5ca: 81 f8 2a 1e              if (r1 != 15) goto 84 <.GJTIE1297_1_1_+0x84 : 200b622 >
+0200b5ce: c0 ff e8 ef c3 01        r0 = 29618152 <proj : 1c3efe8 >
+0200b5d4: 50 ee 0b 01              r0 = b[r0+27] (u)
+0200b5d8: 70 e1 df 00              r0 = r0 & 0xFFFFFF20
+0200b5dc: 10 42                    if (r0 == 0) goto 68 <.GJTIE1297_1_1_+0x84 : 200b622 >
+0200b5de: 7b e1 7f 7c              r11 = r7 & 0xFFFF00FF
+0200b5e2: 13 f8 05 00              if (r3 == 128) goto 10 <.GJTIE1297_1_1_+0x52 : 200b5f0 >
+0200b5e6: 00 ff b0 30 47 03        if (r3 == 176) goto 1678 <.GJTIE1297_1_1_+0x6DC : 200bc7a >
+0200b5ec: 93 f8 19 20              if (r3 != 144) goto 50 <.GJTIE1297_1_1_+0x84 : 200b622 >
+0200b5f0: 00 2b                    r0 = [sp+44]
+0200b5f2: 03 ff 20 00 47 03        if (r0 < 32) goto 1678 <.GJTIE1297_1_1_+0x6E8 : 200bc86 >
+0200b5f8: 30 e1 d2 bf              r0 = r11 + -46
+0200b5fc: 03 ff 04 00 42 03        if (r0 < 4) goto 1668 <.GJTIE1297_1_1_+0x6E8 : 200bc86 >
+0200b602: 30 e1 52 bf              r0 = r11 + -174
+0200b606: 03 ff 04 00 3d 03        if (r0 < 4) goto 1658 <.GJTIE1297_1_1_+0x6E8 : 200bc86 >
+0200b60c: 00 2b                    r0 = [sp+44]
+0200b60e: e8 25                    r0 += -91
+0200b610: 00 17                    r0 = r0.b0 (u)
+0200b612: 03 ff 05 00 37 03        if (r0 < 5) goto 1646 <.GJTIE1297_1_1_+0x6E8 : 200bc86 >
+0200b618: 60 e1 7c 70              r0 = r7 & 0x7C
+0200b61c: 00 ff 60 00 32 03        if (r0 == 96) goto 1636 <.GJTIE1297_1_1_+0x6E8 : 200bc86 >
+0200b622: 44 21                    r4 = 1
+0200b624: b3 e8 90 00              if (r3 != 144) {
+0200b628: 44 20                    r4 = 0
+0200b62a: 40 e1 10 30              r0 = r3 | 0x10
+0200b62e: 90 f8 3e 20              if (r0 != 144) goto 124 <.GJTIE1297_1_1_+0x110 : 200b6ae >
+0200b632: 40 20                    r0 = 0
+0200b634: b3 e8 80 00              if (r3 != 128) {
+0200b638: e0 16                    r0 = r14
+0200b63a: 05 2b                    r5 = [sp+44]
+0200b63c: 05 fc 23 4e              if (r5 > 39) goto 70 <.GJTIE1297_1_1_+0xE8 : 200b686 >
+0200b640: 80 ea 1a 5c              call 47156 <smk_clip_mode_on : 2016e78 >
+0200b644: 10 54                    if (r0 == 0) goto 104 <.GJTIE1297_1_1_+0x110 : 200b6ae >
+0200b646: 50 ee a6 02              r0 = b[r10+38] (u)
+0200b64a: 41 ff 00 10 f1 fe        if (r1 != r0) goto -542 <midi_in+0xD4 : 200b432 >
+0200b650: 14 8e                    goto 92 <.GJTIE1297_1_1_+0x110 : 200b6ae >
+0200b652: 00 ff 01 00 ed fe        if (r0 == 1) goto -550 <midi_in+0xD4 : 200b432 >
+0200b658: 40 21                    r0 = 1
+0200b65a: 80 ea 29 5c              call 47186 <request_start : 2016eb0 >
+0200b65e: 77 89                    goto -558 <midi_in+0xD4 : 200b432 >
+0200b660: 00 ff 01 00 e6 fe        if (r0 == 1) goto -564 <midi_in+0xD4 : 200b432 >
+0200b666: 40 21                    r0 = 1
+0200b668: 41 21                    r1 = 1
+0200b66a: 80 ea 2e 54              call 43100 <request_play : 2015eca >
+0200b66e: 77 81                    goto -574 <midi_in+0xD4 : 200b432 >
+0200b670: 00 ff 01 00 de fe        if (r0 == 1) goto -580 <midi_in+0xD4 : 200b432 >
+0200b676: 80 ea 1c 58              call 45112 <seq_stop : 20166b2 >
+0200b67a: 40 e0 90 01              r0 = 400 <firmware/src/dsp/master.c+0x190 : 190 >
+0200b67e: 41 21                    r1 = 1
+0200b680: d8 ee a1 10              b[r10+r0] = r1
+0200b684: 67 96                    goto -596 <midi_in+0xD4 : 200b432 >
+0200b686: 41 21                    r1 = 1
+0200b688: 42 21                    r2 = 1
+0200b68a: 35 e8 5d 00              if (r5 == 93) {
+0200b68e: 42 20                    r2 = 0
+0200b690: 05 2b                    r5 = [sp+44]
+0200b692: b5 e8 5b 00              if (r5 != 91) {
+0200b696: 41 20                    r1 = 0
+0200b698: 29 19                    r1 ^= r2
+0200b69a: 81 49                    if (r1 != 0) goto 18 <.GJTIE1297_1_1_+0x110 : 200b6ae >
+0200b69c: 01 d7                    r1 = r0.b0 (u)  #
+0200b69e: 00 2b                    r0 = [sp+44]
+0200b6a0: 80 ea f6 59              call 46060 <smk_apc_transport_led_set : 2016a90 >
+0200b6a4: 80 ea e8 5b              call 47056 <smk_clip_mode_on : 2016e78 >
+0200b6a8: 01 ff 00 00 c2 fe        if (r0 != 0) goto -636 <midi_in+0xD4 : 200b432 >
+0200b6ae: 47 e0 80 ff              r7 = -128 <_xdata_end+0xFFFFFFFFFDF54FF2 : ffffffffffffff80 >
+0200b6b2: be e8 00 00              if (r14 != 0) {
+0200b6b6: 37 16                    r7 = r3
+0200b6b8: d4 e9 28 80              r8 = [sp+40]
+0200b6bc: 84 41                    if (r4 != 0) goto 2 <.GJTIE1297_1_1_+0x122 : 200b6c0 >
+0200b6be: 37 16                    r7 = r3
+0200b6c0: 71 17                    r1 = r7.b0 (u)
+0200b6c2: 44 20                    r4 = 0
+0200b6c4: 81 28                    [sp+32] = r1
+0200b6c6: 11 f8 24 00              if (r1 == 128) goto 72 <.GJTIE1297_1_1_+0x174 : 200b712 >
+0200b6ca: 11 f8 22 20              if (r1 == 144) goto 68 <.GJTIE1297_1_1_+0x174 : 200b712 >
+0200b6ce: 03 2b                    r3 = [sp+44]
+0200b6d0: 91 f8 a4 c0              if (r1 != 224) goto 328 <.GJTIE1297_1_1_+0x27E : 200b81c >
+0200b6d4: 50 ee a6 02              r0 = b[r10+38] (u)
+0200b6d8: 44 21                    r4 = 1
+0200b6da: 88 e8 9f 00              if (r0 != r8) goto 318 <.GJTIE1297_1_1_+0x27E : 200b81c >
+0200b6de: 50 ed c8 0b              r0 = h[r12+184] (u)
+0200b6e2: 01 ff 00 00 a5 fe        if (r0 != 0) goto -694 <midi_in+0xD4 : 200b432 >
+0200b6e8: c0 f1 e7 00              r0 = r14 << 7  #
+0200b6ec: 01 2b                    r1 = [sp+44]
+0200b6ee: 10 19                    r0 |= r1
+0200b6f0: 20 e1 00 00              r0 = r0 + -8192
+0200b6f4: 80 ea 85 58              call 45322 <breaks_bend : 2016802 >
+0200b6f8: 40 e0 2a 0b              r0 = 2858 <firmware/src/dsp/master.c+0xB2A : b2a >
+0200b6fc: c1 ff 00 bd c6 01        r1 = 29801728 <brk : 1c6bd00 >
+0200b702: d8 ed 18 10              r1 = h[r1+r0<<1] (u)
+0200b706: 10 3f                    r0 = -1
+0200b708: 01 41                    if (r1 == 0) goto 2 <.GJTIE1297_1_1_+0x16E : 200b70c >
+0200b70a: 60 16                    r0 = r6
+0200b70c: 52 ee cd 07              b[r12+125] = r0
+0200b710: 47 90                    goto -736 <midi_in+0xD4 : 200b432 >
+0200b712: d1 ec a8 02              r0 = [r10+296]
+0200b716: 80 4f                    if (r0 != 0) goto 30 <.GJTIE1297_1_1_+0x198 : 200b736 >
+0200b718: 40 e0 30 01              r0 = 304 <firmware/src/dsp/master.c+0x130 : 130 >
+0200b71c: d8 ee a0 00              r0 = b[r10+r0] (u)
+0200b720: 80 4a                    if (r0 != 0) goto 20 <.GJTIE1297_1_1_+0x198 : 200b736 >
+0200b722: 40 e0 31 01              r0 = 305 <firmware/src/dsp/master.c+0x130 : 130 >
+0200b726: d8 ee a0 00              r0 = b[r10+r0] (u)
+0200b72a: 80 45                    if (r0 != 0) goto 10 <.GJTIE1297_1_1_+0x198 : 200b736 >
+0200b72c: 40 e0 32 01              r0 = 306 <firmware/src/dsp/master.c+0x132 : 132 >
+0200b730: d8 ee a0 00              r0 = b[r10+r0] (u)
+0200b734: 00 4f                    if (r0 == 0) goto 30 <.GJTIE1297_1_1_+0x1B6 : 200b754 >
+0200b736: c0 ff 08 26 c5 01        r0 = 29697544 <s1_hot_delta : 1c52608 >
+0200b73c: 00 60                    r0 = [r0+0]
+0200b73e: c1 ff fa 73 00 02        r1 = 33584122 <seq_advance : 20073fa >
+0200b744: 0b 1c                    r3 = r0 + r1
+0200b746: c2 ff 78 be 06 02        r2 = 33996408 <SINK : 206be78 >
+0200b74c: 41 20                    r1 = 0
+0200b74e: a0 16                    r0 = r10
+0200b750: c3 00                    call r3
+0200b752: 01 28                    r1 = [sp+32]
+0200b754: 40 e1 10 70              r0 = r7 | 0x10
+0200b758: 00 17                    r0 = r0.b0 (u)
+0200b75a: 90 f8 5e 20              if (r0 != 144) goto 188 <.GJTIE1297_1_1_+0x27C : 200b81a >
+0200b75e: 50 ee a6 02              r0 = b[r10+38] (u)
+0200b762: 03 2b                    r3 = [sp+44]
+0200b764: 88 e8 5a 00              if (r0 != r8) goto 180 <.GJTIE1297_1_1_+0x27E : 200b81c >
+0200b768: c4 ff 30 bf c3 01        r4 = 29605680 <brk_down : 1c3bf30 >
+0200b76e: 01 ff 90 10 53 02        if (r1 != 144) goto 1190 <.GJTIE1297_1_1_+0x67C : 200bc1a >
+0200b774: 50 ee ae 01              r0 = b[r10+30] (u)
+0200b778: 61 ff 10 00 5a fe        if ((r0 & 0x10) != 0) goto -844 <midi_in+0xD4 : 200b432 >
+0200b77e: 60 a4                    r0 = r6 << 4
+0200b780: 06 2b                    r6 = [sp+44]
+0200b782: e1 a3                    r1 = r6 >> 3
+0200b784: 0d 1c                    r5 = r0 + r1
+0200b786: 80 ea 72 07              call 3812 <brk_preview_interrupt : 200c66e >
+0200b78a: 40 20                    r0 = 0
+0200b78c: 80 ea 2b aa              call 87126 <breaks_count : 2020be6 >
+0200b790: d8 ee 50 14              r1 = b[r5+r4] (u)
+0200b794: 72 e1 f8 60              r2 = r6 & 0xFFFFFF07
+0200b798: 94 e1 10 12              r1 = r1 | (1 << r2)
+0200b79c: d8 ee 51 14              b[r5+r4] = r1
+0200b7a0: 01 e1 74 60              r1 = r6 + 116
+0200b7a4: f4 e1 11 20              r2 = r1 / r0 (s)
+0200b7a8: 20 1b                    r0 *= r2
+0200b7aa: 14 1e                    r4 = r1 - r0
+0200b7ac: 40 16                    r0 = r4
+0200b7ae: 80 ea f5 58              call 45546 <breaks_slice_on : 201699c >
+0200b7b2: 40 24                    r0 = 4
+0200b7b4: 80 ea b9 36              call 28018 <seq_rec_step : 201252a >
+0200b7b8: 50 ee a8 10              r1 = b[r10+8] (u)
+0200b7bc: 00 ff 00 10 38 fe        if (r1 == 0) goto -912 <midi_in+0xD4 : 200b432 >
+0200b7c2: 41 e0 3c 01              r1 = 316 <firmware/src/dsp/master.c+0x13C : 13c >
+0200b7c6: d8 ee a0 11              r1 = b[r10+r1] (u)
+0200b7ca: 00 ff 00 10 31 fe        if (r1 == 0) goto -926 <midi_in+0xD4 : 200b432 >
+0200b7d0: d1 ec fc 13              r1 = [r15+316]
+0200b7d4: d1 ec f8 23              r2 = [r15+312]
+0200b7d8: 91 1e                    r1 = r1 - r2
+0200b7da: 08 ff 0f 10 29 fe        if (r1 > 15) goto -942 <midi_in+0xD4 : 200b432 >
+0200b7e0: 41 a4                    r1 = r4 << 4
+0200b7e2: 00 b1                    r0 = r0 << 17
+0200b7e4: d1 ec fe 23              r2 = [++r15=316]
+0200b7e8: 10 19                    r0 |= r1
+0200b7ea: c1 ff 04 fc 01 00        r1 = 130052 <firmware/src/dsp/master.c+0x1FC04 : 1fc04 >
+0200b7f0: 10 19                    r0 |= r1
+0200b7f2: 61 e1 0f 20              r1 = r2 & 0xF
+0200b7f6: 11 a3                    r1 = r1 << 3
+0200b7f8: c2 ff e0 cb c3 01        r2 = 29608928 <rec_q : 1c3cbe0 >
+0200b7fe: d8 ec 23 01              [r2+r1] = r0
+0200b802: d1 ec a8 03              r0 = [r10+312]
+0200b806: d0 ec f0 10              r1 = [r15+0]
+0200b80a: 61 e1 0f 10              r1 = r1 & 0xF
+0200b80e: 11 a3                    r1 = r1 << 3
+0200b810: 21 18                    r1 += r2
+0200b812: 90 61                    [r1+4] = r0
+0200b814: c0 eb 01 f0              [r15+0] += 1
+0200b818: 07 8c                    goto -1000 <midi_in+0xD4 : 200b432 >
+0200b81a: 03 2b                    r3 = [sp+44]
+0200b81c: 87 23                    [sp+12] = r7
+0200b81e: 84 22                    [sp+8] = r4
+0200b820: 44 20                    r4 = 0
+0200b822: 42 21                    r2 = 1
+0200b824: 31 e8 90 00              if (r1 == 144) {
+0200b828: 42 20                    r2 = 0
+0200b82a: 3f e5 9f 0e              r0 = utof(r14)
+0200b82e: c1 ff 00 00 fe 42        r1 = 1123942400 <_xdata_end+0x40F35072 : 42fe0000 >
+0200b834: 3f e5 03 c1              r12 = r0 / r1 (f)
+0200b838: c0 e1 ea 00              r0 = r14 << 10
+0200b83c: 80 25                    [sp+20] = r0
+0200b83e: c9 ff c5 30 07 02        r9 = 34025669 <TICKS_PER_STEP+0x5 : 20730c4 >
+0200b844: 45 20                    r5 = 0
+0200b846: c7 ff 08 26 c5 01        r7 = 29697544 <s1_hot_delta : 1c52608 >
+0200b84c: d4 e9 1d e0              [sp+28] = r14
+0200b850: 82 26                    [sp+24] = r2
+0200b852: 86 24                    [sp+16] = r6
+0200b854: b4 e0 40 0a              r0 = r4 + r10
+0200b858: 50 ee 02 12              r1 = b[r0+34] (u)
+0200b85c: 40 21                    r0 = 1
+0200b85e: 11 e8 00 08              if (r1 == r8) {
+0200b862: 45 21                    r5 = 1
+0200b864: 11 e8 00 08              if (r1 == r8) {
+0200b868: 40 20                    r0 = 0
+0200b86a: 20 19                    r0 |= r2
+0200b86c: b0 41                    if (r0 != 0) goto 194 <.GJTIE1297_1_1_+0x392 : 200b930 >
+0200b86e: 50 ee ae 01              r0 = b[r10+30] (u)
+0200b872: 94 e1 02 04              r0 = r0 & (1 << r4)
+0200b876: 45 21                    r5 = 1
+0200b878: a0 5b                    if (r0 != 0) goto 182 <.GJTIE1297_1_1_+0x392 : 200b930 >
+0200b87a: fb d6                    r11 = r15  #
+0200b87c: 00 25                    r0 = [sp+20]
+0200b87e: 40 19                    r0 |= r4
+0200b880: c0 d4                    r8 = 0  #
+0200b882: 80 29                    [sp+36] = r0
+0200b884: 9e 16                    r14 = r9
+0200b886: 45 20                    r5 = 0
+0200b888: c6 ff f2 7b 00 02        r6 = 33586162 <s_drum : 2007bf2 >
+0200b88e: 4f e0 3c 01              r15 = 316 <firmware/src/dsp/master.c+0x13C : 13c >
+0200b892: d0 ee e1 00              r0 = b[r14++=1] (u)
+0200b896: 83 e8 3e 00              if (r0 != r3) goto 124 <.GJTIE1297_1_1_+0x378 : 200b916 >
+0200b89a: 41 d6                    r1 = r4  #
+0200b89c: 70 60                    r0 = [r7+0]
+0200b89e: b4 e0 00 a6              r10 = r0 + r6
+0200b8a2: 40 20                    r0 = 0
+0200b8a4: 52 16                    r2 = r5
+0200b8a6: c3 16                    r3 = r12
+0200b8a8: ca 00                    call r10
+0200b8aa: ca ff c0 de c3 01        r10 = 29613760 <seq : 1c3dec0 >
+0200b8b0: 40 16                    r0 = r4
+0200b8b2: 80 ea 3a 36              call 27764 <seq_rec_step : 201252a >
+0200b8b6: 03 2b                    r3 = [sp+44]
+0200b8b8: 50 ee a8 10              r1 = b[r10+8] (u)
+0200b8bc: 11 4c                    if (r1 == 0) goto 88 <.GJTIE1297_1_1_+0x378 : 200b916 >
+0200b8be: d8 ee a0 1f              r1 = b[r10+r15] (u)
+0200b8c2: 11 49                    if (r1 == 0) goto 82 <.GJTIE1297_1_1_+0x378 : 200b916 >
+0200b8c4: b2 16                    r2 = r11
+0200b8c6: d1 ec 2c 13              r1 = [r2+316]
+0200b8ca: d1 ec 28 23              r2 = [r2+312]
+0200b8ce: 91 1e                    r1 = r1 - r2
+0200b8d0: 01 fc 21 1e              if (r1 > 15) goto 66 <.GJTIE1297_1_1_+0x378 : 200b916 >
+0200b8d4: b1 16                    r1 = r11
+0200b8d6: d1 ec 1e 23              r2 = [++r1=316]
+0200b8da: 03 29                    r3 = [sp+36]
+0200b8dc: 90 e1 30 38              r3 = r3 | r8
+0200b8e0: 00 b1                    r0 = r0 << 17
+0200b8e2: 30 d9                    r0 |= r3  #
+0200b8e4: 03 2b                    r3 = [sp+44]
+0200b8e6: 62 e1 0f 20              r2 = r2 & 0xF
+0200b8ea: 22 a3                    r2 = r2 << 3
+0200b8ec: cf ff e0 cb c3 01        r15 = 29608928 <rec_q : 1c3cbe0 >
+0200b8f2: f7 16                    r7 = r15
+0200b8f4: 4f e0 3c 01              r15 = 316 <firmware/src/dsp/master.c+0x13C : 13c >
+0200b8f8: d8 ec 73 02              [r7+r2] = r0
+0200b8fc: d1 ec a8 03              r0 = [r10+312]
+0200b900: 12 60                    r2 = [r1+0]
+0200b902: 62 e1 0f 20              r2 = r2 & 0xF
+0200b906: 22 a3                    r2 = r2 << 3
+0200b908: 72 18                    r2 += r7
+0200b90a: c7 ff 08 26 c5 01        r7 = 29697544 <s1_hot_delta : 1c52608 >
+0200b910: a0 61                    [r2+4] = r0
+0200b912: c0 eb 01 10              [r1+0] += 1
+0200b916: c5 21                    r5 += 1
+0200b918: 08 e1 10 80              r8 = r8 + 16
+0200b91c: 85 f8 b9 17              if (r5 != 11) goto -142 <.GJTIE1297_1_1_+0x2F4 : 200b892 >
+0200b920: d4 e9 1c e0              r14 = [sp+28]
+0200b924: d4 e9 28 80              r8 = [sp+40]
+0200b928: bf d6                    r15 = r11  #
+0200b92a: 02 26                    r2 = [sp+24]
+0200b92c: 06 24                    r6 = [sp+16]
+0200b92e: 45 21                    r5 = 1
+0200b930: c4 21                    r4 += 1
+0200b932: 09 e1 0b 90              r9 = r9 + 11
+0200b936: 84 f8 8d 05              if (r4 != 2) goto -230 <.GJTIE1297_1_1_+0x2B6 : 200b854 >
+0200b93a: cc ff 80 b5 c3 01        r12 = 29603200 <ui_theme_light : 1c3b580 >
+0200b940: 05 46                    if (r5 == 0) goto 12 <.GJTIE1297_1_1_+0x3B0 : 200b94e >
+0200b942: 00 23                    r0 = [sp+12]
+0200b944: 30 24                    r0 |= 16
+0200b946: 00 17                    r0 = r0.b0 (u)
+0200b948: 00 ff 90 00 72 fd        if (r0 == 144) goto -1308 <midi_in+0xD4 : 200b432 >
+0200b94e: c0 f1 e7 00              r0 = r14 << 7  #
+0200b952: 03 2b                    r3 = [sp+44]
+0200b954: 90 e1 00 13              r1 = r0 | r3
+0200b958: 3f e5 9f 01              r0 = utof(r1)
+0200b95c: 60 e0 62 25              r2 = 0x38800000
+0200b960: 3f e5 02 02              r0 = r0 * r2 (f)
+0200b964: 20 f1 00 10              r0 = r1 + -8192  #
+0200b968: 80 25                    [sp+20] = r0
+0200b96a: 3f e5 9f 00              r0 = utof(r0)
+0200b96e: c2 ff 00 f8 7f 46        r2 = 1182791680 <_xdata_end+0x44754872 : 467ff800 >
+0200b974: 3f e5 03 02              r0 = r0 / r2 (f)
+0200b978: 60 e0 7c 25              r2 = 0x3F000000
+0200b97c: 3f e5 00 02              r0 = r0 + r2 (f)
+0200b980: 21 e9 00 0d              if (r1 >= 8192) {
+0200b984: 80 25                    [sp+20] = r0
+0200b986: 44 20                    r4 = 0
+0200b988: 40 21                    r0 = 1
+0200b98a: 42 21                    r2 = 1
+0200b98c: b3 e8 40 00              if (r3 != 64) {
+0200b990: 42 20                    r2 = 0
+0200b992: 41 21                    r1 = 1
+0200b994: 03 28                    r3 = [sp+32]
+0200b996: b3 e8 b0 00              if (r3 != 176) {
+0200b99a: 41 20                    r1 = 0
+0200b99c: 92 19                    r2 &= r1
+0200b99e: 82 29                    [sp+36] = r2
+0200b9a0: 03 2b                    r3 = [sp+44]
+0200b9a2: 32 16                    r2 = r3
+0200b9a4: b3 e8 01 00              if (r3 != 1) {
+0200b9a8: 42 20                    r2 = 0
+0200b9aa: 90 e1 22 f1              r15 = r2 & r1
+0200b9ae: be ec 63 00              if (r14 <= 99) {
+0200b9b2: 40 20                    r0 = 0
+0200b9b4: 00 a2                    r0 = r0 << 2
+0200b9b6: 80 26                    [sp+24] = r0
+0200b9b8: 60 a7                    r0 = r6 << 7
+0200b9ba: 0b 16                    r11 = r0
+0200b9bc: d0 18                    r0 += r13
+0200b9be: 07 e1 28 0f              r7 = r0 + 3880
+0200b9c2: b4 e0 40 0a              r0 = r4 + r10
+0200b9c6: 50 ee 04 02              r0 = b[r0+36] (u)
+0200b9ca: 01 2a                    r1 = [sp+40]
+0200b9cc: 41 ff 00 01 1a 01        if (r0 != r1) goto 564 <.GJTIE1297_1_1_+0x668 : 200bc06 >
+0200b9d2: 00 28                    r0 = [sp+32]
+0200b9d4: 90 f8 1c 20              if (r0 != 144) goto 56 <.GJTIE1297_1_1_+0x472 : 200ba10 >
+0200b9d8: a0 16                    r0 = r10
+0200b9da: 50 ee 0e 01              r0 = b[r0+30] (u)
+0200b9de: 49 82                    r1 = r4 + 2
+0200b9e0: 94 e1 02 01              r0 = r0 & (1 << r1)
+0200b9e4: 01 ff 00 00 0e 01        if (r0 != 0) goto 540 <.GJTIE1297_1_1_+0x668 : 200bc06 >
+0200b9ea: 0e f8 37 00              if (r14 == 0) goto 110 <.GJTIE1297_1_1_+0x4BE : 200ba5c >
+0200b9ee: 40 16                    r0 = r4
+0200b9f0: 61 16                    r1 = r6
+0200b9f2: 80 ea f8 05              call 3056 <live_rec_legato : 200c5e6 >
+0200b9f6: 20 59                    if (r0 == 0) goto 178 <.GJTIE1297_1_1_+0x50C : 200baaa >
+0200b9f8: b4 f0 40 0c              r0 = r4 + r12  #
+0200b9fc: 01 2b                    r1 = [sp+44]
+0200b9fe: 50 ee 0c 0b              r0 = b[r0+188] (u)
+0200ba02: 4a e0 01 00              r10 = 1 <firmware/src/dsp/master.c : 0 >
+0200ba06: 45 21                    r5 = 1
+0200ba08: 10 e8 00 01              if (r0 == r1) {
+0200ba0c: 45 20                    r5 = 0
+0200ba0e: 24 90                    goto 160 <.GJTIE1297_1_1_+0x512 : 200bab0 >
+0200ba10: c2 14                    r10 = 0
+0200ba12: 43 20                    r3 = 0
+0200ba14: e9 16                    r9 = r14
+0200ba16: 45 20                    r5 = 0
+0200ba18: 10 f8 4c 00              if (r0 == 128) goto 152 <.GJTIE1297_1_1_+0x516 : 200bab4 >
+0200ba1c: 0f f8 0c 00              if (r15 == 0) goto 24 <.GJTIE1297_1_1_+0x49A : 200ba38 >
+0200ba20: 40 16                    r0 = r4
+0200ba22: e1 16                    r1 = r14
+0200ba24: 80 ea 9d 05              call 2874 <mod_apply : 200c562 >
+0200ba28: b4 e0 40 0c              r0 = r4 + r12
+0200ba2c: 50 ee 02 1c              r1 = b[r0+194] (u)
+0200ba30: 31 21                    r1 |= 2
+0200ba32: 52 ee 02 1c              b[r0+194] = r1
+0200ba36: 74 87                    goto 462 <.GJTIE1297_1_1_+0x668 : 200bc06 >
+0200ba38: 00 29                    r0 = [sp+36]
+0200ba3a: 00 55                    if (r0 == 0) goto 42 <.GJTIE1297_1_1_+0x4C8 : 200ba66 >
+0200ba3c: e0 e1 a7 4d              r0 = r4 * 0x14E0
+0200ba40: d0 18                    r0 += r13
+0200ba42: 41 e0 dc 14              r1 = 5340 <firmware/src/dsp/master.c+0x14DC : 14dc >
+0200ba46: d8 ee 00 01              r0 = b[r0+r1] (u)
+0200ba4a: 80 ea 4b 06              call 3222 <original_sound_bend_id.892 : 200c6e4 >
+0200ba4e: 09 81                    r1 = r0 + 1
+0200ba50: 43 21                    r3 = 1
+0200ba52: 40 16                    r0 = r4
+0200ba54: e2 16                    r2 = r14
+0200ba56: 80 ea 68 47              call 36560 <perf_apply : 201492a >
+0200ba5a: 64 95                    goto 426 <.GJTIE1297_1_1_+0x668 : 200bc06 >
+0200ba5c: c2 14                    r10 = 0
+0200ba5e: 43 20                    r3 = 0
+0200ba60: c1 14                    r9 = 0
+0200ba62: 45 20                    r5 = 0
+0200ba64: 14 87                    goto 78 <.GJTIE1297_1_1_+0x516 : 200bab4 >
+0200ba66: 00 22                    r0 = [sp+8]
+0200ba68: 00 f8 cd 00              if (r0 == 0) goto 410 <.GJTIE1297_1_1_+0x668 : 200bc06 >
+0200ba6c: e0 e1 a7 4d              r0 = r4 * 0x14E0
+0200ba70: b4 e0 00 3d              r3 = r0 + r13
+0200ba74: 40 e0 dc 14              r0 = 5340 <firmware/src/dsp/master.c+0x14DC : 14dc >
+0200ba78: d8 ee 30 00              r0 = b[r3+r0] (u)
+0200ba7c: 80 ea 32 06              call 3172 <original_sound_bend_id.892 : 200c6e4 >
+0200ba80: 41 a1                    r1 = r4 << 1
+0200ba82: c2 ff 80 b3 c3 01        r2 = 29602688 <ble_img : 1c3b380 >
+0200ba88: 21 18                    r1 += r2
+0200ba8a: 52 ee 10 95              b[r1+80] = r9
+0200ba8e: b4 e0 40 2c              r2 = r4 + r12
+0200ba92: 50 ee 22 5c              r5 = b[r2+194] (u)
+0200ba96: 01 16                    r1 = r0
+0200ba98: 40 e1 01 50              r0 = r5 | 0x1
+0200ba9c: 52 ee 22 0c              b[r2+194] = r0
+0200baa0: 30 d6                    r0 = r3  #
+0200baa2: 02 25                    r2 = [sp+20]
+0200baa4: 80 ea 65 44              call 35018 <original_runtime_param : 2014372 >
+0200baa8: 54 8e                    goto 348 <.GJTIE1297_1_1_+0x668 : 200bc06 >
+0200baaa: 45 20                    r5 = 0
+0200baac: 4a e0 01 00              r10 = 1 <firmware/src/dsp/master.c : 0 >
+0200bab0: e3 16                    r3 = r14
+0200bab2: e9 16                    r9 = r14
+0200bab4: e8 f1 a7 4d              r8 = r4 * 0x14E0  #
+0200bab8: 02 2b                    r2 = [sp+44]
+0200baba: b4 e0 80 0d              r0 = r8 + r13
+0200babe: 61 16                    r1 = r6
+0200bac0: 80 ea da 30              call 25012 <original_runtime_key : 2011c78 >
+0200bac4: 80 f8 9f 02              if (r0 != 1) goto 318 <.GJTIE1297_1_1_+0x668 : 200bc06 >
+0200bac8: 0a f8 25 00              if (r10 == 0) goto 74 <.GJTIE1297_1_1_+0x578 : 200bb16 >
+0200bacc: 86 20                    [sp] = r6
+0200bace: 50 20                    r0 = 64
+0200bad0: 85 41                    if (r5 != 0) goto 2 <.GJTIE1297_1_1_+0x536 : 200bad4 >
+0200bad2: 50 16                    r0 = r5
+0200bad4: 92 d6                    r2 = r9  #
+0200bad6: 01 26                    r1 = [sp+24]
+0200bad8: 10 19                    r0 |= r1
+0200bada: 43 21                    r3 = 1
+0200badc: 80 21                    [sp+4] = r0
+0200bade: 05 2b                    r5 = [sp+44]
+0200bae0: 40 15                    r1_r0 = r5_r4
+0200bae2: 80 ea f7 0e              call 7662 <seq_rec_bass : 200d8d4 >
+0200bae6: b4 e0 40 0c              r0 = r4 + r12
+0200baea: b4 e0 80 1b              r1 = r8 + r11
+0200baee: 51 18                    r1 += r5
+0200baf0: d1 18                    r1 += r13
+0200baf2: 42 e0 28 0f              r2 = 3880 <firmware/src/dsp/master.c+0xF28 : f28 >
+0200baf6: d8 ee 10 12              r1 = b[r1+r2] (u)
+0200bafa: 00 e1 ba 00              r0 = r0 + 186
+0200bafe: 52 d6                    r2 = r5  #
+0200bb00: 8d 42                    b[r0+2] = r5
+0200bb02: 8e 4e                    b[r0+14] = r6
+0200bb04: 40 d6                    r0 = r4  #
+0200bb06: 89 40                    b[r0+0] = r1
+0200bb08: 61 16                    r1 = r6
+0200bb0a: 80 ea a1 05              call 2882 <live_rec_accept : 200c650 >
+0200bb0e: c5 ff ff ff 00 00        r5 = 65535 <firmware/src/dsp/master.c+0xFFFE : fffe >
+0200bb14: 34 81                    goto 194 <.GJTIE1297_1_1_+0x63A : 200bbd8 >
+0200bb16: 41 16                    r1 = r4
+0200bb18: 80 ea 90 55              call 43808 <seq_bass_poly : 201663c >
+0200bb1c: 10 4e                    if (r0 == 0) goto 92 <.GJTIE1297_1_1_+0x5DC : 200bb7a >
+0200bb1e: 40 20                    r0 = 0
+0200bb20: 82 d4                    r3_r2 = 0  #
+0200bb22: 80 21                    [sp+4] = r0
+0200bb24: 40 d6                    r0 = r4  #
+0200bb26: 86 20                    [sp] = r6
+0200bb28: 01 2b                    r1 = [sp+44]
+0200bb2a: 80 ea d3 0e              call 7590 <seq_rec_bass : 200d8d4 >
+0200bb2e: b4 e0 40 0c              r0 = r4 + r12
+0200bb32: 50 ee 08 1c              r1 = b[r0+200] (u)
+0200bb36: c2 ff c0 de c3 01        r2 = 29613760 <seq : 1c3dec0 >
+0200bb3c: c5 ff ff ff 00 00        r5 = 65535 <firmware/src/dsp/master.c+0xFFFE : fffe >
+0200bb42: 86 e8 49 10              if (r1 != r6) goto 146 <.GJTIE1297_1_1_+0x63A : 200bbd8 >
+0200bb46: 50 ee 0c 1b              r1 = b[r0+188] (u)
+0200bb4a: 03 2b                    r3 = [sp+44]
+0200bb4c: 83 e8 44 10              if (r1 != r3) goto 136 <.GJTIE1297_1_1_+0x63A : 200bbd8 >
+0200bb50: b4 f0 80 1b              r1 = r8 + r11  #
+0200bb54: 03 2b                    r3 = [sp+44]
+0200bb56: 31 18                    r1 += r3
+0200bb58: d1 18                    r1 += r13
+0200bb5a: 43 e0 28 0f              r3 = 3880 <firmware/src/dsp/master.c+0xF28 : f28 >
+0200bb5e: d8 ee 10 13              r1 = b[r1+r3] (u)
+0200bb62: 52 ee 0a 1b              b[r0+186] = r1
+0200bb66: 91 58                    if (r1 != 0) goto 112 <.GJTIE1297_1_1_+0x63A : 200bbd8 >
+0200bb68: e0 e1 18 40              r0 = r4 * 0x18
+0200bb6c: 20 18                    r0 += r2
+0200bb6e: 41 20                    r1 = 0
+0200bb70: 42 e0 51 01              r2 = 337 <firmware/src/dsp/master.c+0x150 : 150 >
+0200bb74: d8 ee 01 12              b[r0+r2] = r1
+0200bb78: 14 8f                    goto 94 <.GJTIE1297_1_1_+0x63A : 200bbd8 >
+0200bb7a: b4 e0 40 ac              r10 = r4 + r12
+0200bb7e: 50 ee a8 0c              r0 = b[r10+200] (u)
+0200bb82: c9 ff c0 de c3 01        r9 = 29613760 <seq : 1c3dec0 >
+0200bb88: c5 ff ff ff 00 00        r5 = 65535 <firmware/src/dsp/master.c+0xFFFE : fffe >
+0200bb8e: 86 e8 23 00              if (r0 != r6) goto 70 <.GJTIE1297_1_1_+0x63A : 200bbd8 >
+0200bb92: 50 ee ac 0b              r0 = b[r10+188] (u)
+0200bb96: 01 2b                    r1 = [sp+44]
+0200bb98: 81 e8 1e 00              if (r0 != r1) goto 60 <.GJTIE1297_1_1_+0x63A : 200bbd8 >
+0200bb9c: b4 f0 80 0b              r0 = r8 + r11  #
+0200bba0: 01 2b                    r1 = [sp+44]
+0200bba2: 10 18                    r0 += r1
+0200bba4: d0 18                    r0 += r13
+0200bba6: 41 e0 28 0f              r1 = 3880 <firmware/src/dsp/master.c+0xF28 : f28 >
+0200bbaa: d8 ee 00 01              r0 = b[r0+r1] (u)
+0200bbae: 52 ee aa 0b              b[r10+186] = r0
+0200bbb2: 80 52                    if (r0 != 0) goto 36 <.GJTIE1297_1_1_+0x63A : 200bbd8 >
+0200bbb4: c0 14                    r8 = 0
+0200bbb6: d4 e9 05 80              [sp+4] = r8
+0200bbba: 82 d4                    r3_r2 = 0  #
+0200bbbc: 86 20                    [sp] = r6
+0200bbbe: 40 d6                    r0 = r4  #
+0200bbc0: 01 2b                    r1 = [sp+44]
+0200bbc2: 80 ea 87 0e              call 7438 <seq_rec_bass : 200d8d4 >
+0200bbc6: e0 e1 18 40              r0 = r4 * 0x18
+0200bbca: 90 18                    r0 += r9
+0200bbcc: 41 e0 51 01              r1 = 337 <firmware/src/dsp/master.c+0x150 : 150 >
+0200bbd0: d8 ee 01 81              b[r0+r1] = r8
+0200bbd4: 52 ee ac 8b              b[r10+188] = r8
+0200bbd8: 40 20                    r0 = 0
+0200bbda: 61 20                    r1 = 128
+0200bbdc: 72 16                    r2 = r7
+0200bbde: 23 07                    r3 = b[r2++=1] (u)
+0200bbe0: 30 19                    r0 |= r3
+0200bbe2: 01 ea fc ff              if (--r1 != 0) goto -8 <.GJTIE1297_1_1_+0x640 : 200bbde >
+0200bbe6: 94 e1 52 14              r1 = r5 & (1 << r4)
+0200bbea: c2 ff b4 b9 c3 01        r2 = 29604276 <src_held : 1c3b9b4 >
+0200bbf0: 30 e8 00 a0              if (r0 == 0) {
+0200bbf4: d8 ed 28 06              r0 = h[r2+r6<<1] (u)
+0200bbf8: 59 19                    r1 ^= r5
+0200bbfa: 90 19                    r0 &= r1
+0200bbfc: d8 ed 28 06              r0 = h[r2+r6<<1] (u)
+0200bc00: 10 19                    r0 |= r1
+0200bc02: d8 ed 29 06              h[r2+r6<<1] = r0
+0200bc06: c4 21                    r4 += 1
+0200bc08: 17 e1 e0 74              r7 = r7 + 5344
+0200bc0c: ca ff c0 de c3 01        r10 = 29613760 <seq : 1c3dec0 >
+0200bc12: 01 ff 02 40 d5 fe        if (r4 != 2) goto -598 <.GJTIE1297_1_1_+0x424 : 200b9c2 >
+0200bc18: 06 8c                    goto -2024 <midi_in+0xD4 : 200b432 >
+0200bc1a: 70 e1 f8 30              r0 = r3 & 0xFFFFFF07
+0200bc1e: 41 21                    r1 = 1
+0200bc20: c8 e1 10 20              r2 = r1 << r0
+0200bc24: 40 20                    r0 = 0
+0200bc26: 80 ea de a7              call 85948 <breaks_count : 2020be6 >
+0200bc2a: 61 a4                    r1 = r6 << 4
+0200bc2c: b3 a3                    r3 = r3 >> 3
+0200bc2e: 31 18                    r1 += r3
+0200bc30: dc ee 10 34              r3 = b[++r1=r4] (u)
+0200bc34: 23 fa fd fb              if ((r3 & r2) == 0) goto -2054 <midi_in+0xD4 : 200b432 >
+0200bc38: 04 2b                    r4 = [sp+44]
+0200bc3a: dc 34                    r4 += 116
+0200bc3c: f4 e1 41 50              r5 = r4 / r0 (s)
+0200bc40: d1 ec f8 6b              r6 = [r15+440]
+0200bc44: 50 1b                    r0 *= r5
+0200bc46: 44 1e                    r4 = r4 - r0
+0200bc48: 90 e1 33 02              r0 = r3 & ~r2
+0200bc4c: 94 f1 62 24              r2 = r6 & (1 << r4)  #
+0200bc50: 98 40                    b[r1+0] = r0
+0200bc52: 01 ff 00 20 ed fb        if (r2 != 0) goto -2086 <midi_in+0xD4 : 200b432 >
+0200bc58: 45 20                    r5 = 0
+0200bc5a: 50 16                    r0 = r5
+0200bc5c: 41 16                    r1 = r4
+0200bc5e: 80 ea ac 4d              call 39768 <brk_src_slice : 20157ba >
+0200bc62: 01 ff 00 00 e5 fb        if (r0 != 0) goto -2102 <midi_in+0xD4 : 200b432 >
+0200bc68: c5 21                    r5 += 1
+0200bc6a: 85 fe f6 05              ifs (r5 <= 2) goto -20 <.GJTIE1297_1_1_+0x6BC : 200bc5a >
+0200bc6e: 41 20                    r1 = 0
+0200bc70: 40 16                    r0 = r4
+0200bc72: 80 ea 7d 55              call 43770 <breaks_slice_hold : 2016770 >
+0200bc76: ff ea dc fb              goto -2120 <midi_in+0xD4 : 200b432 >
+0200bc7a: 60 e1 78 70              r0 = r7 & 0x78
+0200bc7e: 00 f8 02 20              if (r0 == 16) goto 4 <.GJTIE1297_1_1_+0x6E8 : 200bc86 >
+0200bc82: 80 f8 46 50              if (r0 != 40) goto 140 <.GJTIE1297_1_1_+0x774 : 200bd12 >
+0200bc86: de e9 31 50              b[sp+49] = r5
+0200bc8a: de e9 32 70              b[sp+50] = r7
+0200bc8e: de e9 33 90              b[sp+51] = r9
+0200bc92: 50 ee c3 02              r0 = b[r12+35] (u)
+0200bc96: b4 e0 82 00              r0 = r8 - r0
+0200bc9a: 00 17                    r0 = r0.b0 (u)
+0200bc9c: 43 21                    r3 = 1
+0200bc9e: b0 ec 1f 00              if (r0 <= 31) {
+0200bca2: 43 20                    r3 = 0
+0200bca4: c6 ff f0 c4 c3 01        r6 = 29607152 <smc_peek_raw : 1c3c4f0 >
+0200bcaa: 00 f1 82 61              r0 = r6 + 386  #
+0200bcae: 83 20                    [sp] = r3
+0200bcb0: a9 91                    r1 = sp + 49
+0200bcb2: 42 23                    r2 = 3
+0200bcb4: 83 16                    r3 = r8
+0200bcb6: 80 ea c9 33              call 26514 <smc_spill_put : 201244c >
+0200bcba: 01 ff 00 00 b9 fb        if (r0 != 0) goto -2190 <midi_in+0xD4 : 200b432 >
+0200bcc0: 50 ee c3 02              r0 = b[r12+35] (u)
+0200bcc4: b4 e0 82 00              r0 = r8 - r0
+0200bcc8: 00 17                    r0 = r0.b0 (u)
+0200bcca: 00 fc 10 3e              if (r0 > 31) goto 32 <.GJTIE1297_1_1_+0x750 : 200bcee >
+0200bcce: 70 e1 e0 80              r0 = r8 & 0xFFFFFF1F
+0200bcd2: e0 e1 03 00              r0 = r0 * 0x3
+0200bcd6: 60 18                    r0 += r6
+0200bcd8: 5a ee 00 5c              b[++r0=192] = r5
+0200bcdc: 8f 41                    b[r0+1] = r7
+0200bcde: 52 ee 02 90              b[r0+2] = r9
+0200bce2: 00 e1 01 80              r0 = r8 + 1
+0200bce6: 52 ee c2 02              b[r12+34] = r0
+0200bcea: ff ea a2 fb              goto -2236 <midi_in+0xD4 : 200b432 >
+0200bcee: 40 16                    r0 = r4
+0200bcf0: b1 16                    r1 = r11
+0200bcf2: 92 16                    r2 = r9
+0200bcf4: 80 ea d9 4f              call 40882 <smc_is_solo_release : 2015caa >
+0200bcf8: 00 ff 00 00 9a fb        if (r0 == 0) goto -2252 <midi_in+0xD4 : 200b432 >
+0200bcfe: c0 ff 9c de c3 01        r0 = 29613724 <smc_inputs+0x17C : 1c3de9c >
+0200bd04: c0 eb 01 00              [r0+0] += 1
+0200bd08: 01 ff 5d b0 92 fb        if (r11 != 93) goto -2268 <midi_in+0xD4 : 200b432 >
+0200bd0e: c0 28                    r0 += 8
+0200bd10: 26 8a                    goto -1900 <.GJTIE1297_1_1_+0x8 : 200b5a6 >
+0200bd12: 44 21                    r4 = 1
+0200bd14: b3 e8 90 00              if (r3 != 144) {
+0200bd18: 44 20                    r4 = 0
+0200bd1a: 66 89                    goto -1646 <.GJTIE1297_1_1_+0x110 : 200b6ae >
+
+drain [0x200bd1c, 0x200c562)
+0200bd1c: 7f 04                    [--sp] = {rets, r15-r4}
+0200bd1e: e2 9c                    sp += -16
+0200bd20: c0 ff 80 b3 c3 01        r0 = 29602688 <ble_img : 1c3b380 >
+0200bd26: 0c 90                    r4 = r0 + 16
+0200bd28: c9 ff 80 b5 c3 01        r9 = 29603200 <ui_theme_light : 1c3b580 >
+0200bd2e: 0b e1 d2 90              r11 = r9 + 210
+0200bd32: 47 20                    r7 = 0
+0200bd34: cf ff 88 1e c6 01        r15 = 29761160 <original_bass : 1c61e88 >
+0200bd3a: cd ff c0 de c3 01        r13 = 29613760 <seq : 1c3dec0 >
+0200bd40: 48 e0 48 01              r8 = 328 <firmware/src/dsp/master.c+0x148 : 148 >
+0200bd44: 4a e0 4e 01              r10 = 334 <firmware/src/dsp/master.c+0x14E : 14e >
+0200bd48: f5 16                    r5 = r15
+0200bd4a: b4 e0 70 6d              r6 = r7 + r13
+0200bd4e: 0c e1 50 61              r12 = r6 + 336
+0200bd52: 50 ee c0 00              r0 = b[r12+0] (u)
+0200bd56: 50 ee b0 10              r1 = b[r11+0] (u)
+0200bd5a: 01 e8 08 00              if (r0 == r1) goto 16 <drain+0x52 : 200bd6e >
+0200bd5e: 49 40                    r1 = b[r4+0] (u)
+0200bd60: 01 fc 05 04              if (r1 > 2) goto 10 <drain+0x52 : 200bd6e >
+0200bd64: 50 16                    r0 = r5
+0200bd66: 80 ea 8e 41              call 33564 <original_runtime_cut_source : 2014086 >
+0200bd6a: 50 ee c0 00              r0 = b[r12+0] (u)
+0200bd6e: d8 ee 60 18              r1 = b[r6+r8] (u)
+0200bd72: d2 ee b1 00              b[r11++=1] = r0
+0200bd76: b1 e8 00 10              if (r1 != 0) {
+0200bd7a: d8 ee 60 0a              r0 = b[r6+r10] (u)
+0200bd7e: 78 3f                    r0 = 255
+0200bd80: c7 38                    r7 += 24
+0200bd82: 15 f1 e0 54              r5 = r5 + 5344  #
+0200bd86: c0 07                    b[r4++=1] = r0
+0200bd88: 87 f8 df 61              if (r7 != 48) goto -66 <drain+0x2E : 200bd4a >
+0200bd8c: c0 14                    r8 = 0
+0200bd8e: ce ff 80 b9 c3 01        r14 = 29604224 <s1c_centered_twin_frames : 1c3b980 >
+0200bd94: cc ff ff ff 00 00        r12 = 65535 <firmware/src/dsp/master.c+0xFFFE : fffe >
+0200bd9a: 47 20                    r7 = 0
+0200bd9c: b4 e0 70 a9              r10 = r7 + r9
+0200bda0: 50 ee a4 0d              r0 = b[r10+212] (u)
+0200bda4: b4 e0 70 bd              r11 = r7 + r13
+0200bda8: 58 ee b4 12              r1 = b[++r11=36] (u)
+0200bdac: 01 e8 21 00              if (r0 == r1) goto 66 <drain+0xD6 : 200bdf2 >
+0200bdb0: 94 e1 c1 47              r4 = r12 ^ (1 << r7)
+0200bdb4: e0 e1 a7 7d              r0 = r7 * 0x14E0
+0200bdb8: b4 e0 00 5f              r5 = r0 + r15
+0200bdbc: 46 20                    r6 = 0
+0200bdbe: 50 16                    r0 = r5
+0200bdc0: 61 16                    r1 = r6
+0200bdc2: 80 ea 14 41              call 33320 <original_runtime_release_source : 2013fee >
+0200bdc6: 60 a1                    r0 = r6 << 1
+0200bdc8: e0 18                    r0 += r14
+0200bdca: 50 ed 04 13              r1 = h[r0+52] (u)
+0200bdce: c1 19                    r1 &= r4
+0200bdd0: c6 21                    r6 += 1
+0200bdd2: 50 ed 05 13              h[r0+52] = r1
+0200bdd6: 86 f8 f2 07              if (r6 != 3) goto -28 <drain+0xA2 : 200bdbe >
+0200bdda: 50 ee a8 0c              r0 = b[r10+200] (u)
+0200bdde: b0 e9 03 40              if (r0 < 3) {
+0200bde2: 52 ee aa 8b              b[r10+186] = r8
+0200bde6: 52 ee ac 8b              b[r10+188] = r8
+0200bdea: 50 ee b0 00              r0 = b[r11+0] (u)
+0200bdee: 52 ee a4 0d              b[r10+212] = r0
+0200bdf2: c7 21                    r7 += 1
+0200bdf4: 87 f8 d2 05              if (r7 != 2) goto -92 <drain+0x80 : 200bd9c >
+0200bdf8: 40 e0 31 01              r0 = 305 <firmware/src/dsp/master.c+0x130 : 130 >
+0200bdfc: d8 ee d0 00              r0 = b[r13+r0] (u)
+0200be00: ca ff 08 26 c5 01        r10 = 29697544 <s1_hot_delta : 1c52608 >
+0200be06: c1 ff fa 73 00 02        r1 = 33584122 <seq_advance : 20073fa >
+0200be0c: c2 ff 78 be 06 02        r2 = 33996408 <SINK : 206be78 >
+0200be12: 00 46                    if (r0 == 0) goto 12 <drain+0x104 : 200be20 >
+0200be14: d0 ec a0 00              r0 = [r10+0]
+0200be18: 0b 1c                    r3 = r0 + r1
+0200be1a: 41 20                    r1 = 0
+0200be1c: d0 16                    r0 = r13
+0200be1e: c3 00                    call r3
+0200be20: cb ff 80 b7 c3 01        r11 = 29603712 <draw_mix.hist_ms : 1c3b780 >
+0200be26: d1 ec b8 f0              r15 = [r11+264]
+0200be2a: 50 ee 93 06              r0 = b[r9+99] (u)
+0200be2e: 00 f8 b4 00              if (r0 == 0) goto 360 <drain+0x27E : 200bf9a >
+0200be32: 46 20                    r6 = 0
+0200be34: 52 ee 93 66              b[r9+99] = r6
+0200be38: d1 ec b8 02              r0 = [r11+296]
+0200be3c: d1 ec b5 0b              [r11+436] = r0
+0200be40: d1 ec b8 10              r1 = [r11+264]
+0200be44: 09 1e                    r1 = r0 - r1
+0200be46: 40 21                    r0 = 1
+0200be48: c4 ff 78 be 06 02        r4 = 33996408 <SINK : 206be78 >
+0200be4e: b1 ee 00 00              ifs (r1 <= 0) {
+0200be52: 40 20                    r0 = 0
+0200be54: ca 16                    r10 = r12
+0200be56: 52 ee 9b 07              b[r9+123] = r0
+0200be5a: 52 ee 92 06              b[r9+98] = r0
+0200be5e: d0 16                    r0 = r13
+0200be60: 61 16                    r1 = r6
+0200be62: 80 ea 46 55              call 43660 <seq_rec_cancel : 20168f2 >
+0200be66: c6 21                    r6 += 1
+0200be68: 86 f8 f9 05              if (r6 != 2) goto -14 <drain+0x142 : 200be5e >
+0200be6c: c4 14                    r12 = 0
+0200be6e: 52 ee d0 c2              b[r13+32] = r12
+0200be72: d0 16                    r0 = r13
+0200be74: 41 16                    r1 = r4
+0200be76: 80 ea 99 57              call 44850 <bass_and_brk_stop : 2016dac >
+0200be7a: c4 ff 50 74 c6 01        r4 = 29783120 <live_key_owner+0x8 : 1c67450 >
+0200be80: c6 ff 88 1e c6 01        r6 = 29761160 <original_bass : 1c61e88 >
+0200be86: c7 ff f0 c2 c3 01        r7 = 29606640 <original_key_pitch : 1c3c2f0 >
+0200be8c: 45 20                    r5 = 0
+0200be8e: 60 16                    r0 = r6
+0200be90: 80 ea ff 39              call 29694 <original_runtime_all_off : 2013292 >
+0200be94: 41 24                    r1 = 4
+0200be96: 60 16                    r0 = r6
+0200be98: 80 ea a9 40              call 33106 <original_runtime_release_source : 2013fee >
+0200be9c: 00 e1 20 b1              r0 = r11 + 288
+0200bea0: d8 ed 09 a5              h[r0+r5<<1] = r10
+0200bea4: b4 e0 50 09              r0 = r5 + r9
+0200bea8: 08 e1 ba 00              r8 = r0 + 186
+0200beac: 52 ee 8a c0              b[r8+10] = r12
+0200beb0: d8 ec 41 c1              [r4++=16] = r12
+0200beb4: 41 20                    r1 = 0
+0200beb6: 4a 26                    r2 = 38
+0200beb8: 70 16                    r0 = r7
+0200beba: 80 ea 72 a1              call 82660 <memset : 20201a2 >
+0200bebe: 52 ee 82 c0              b[r8+2] = r12
+0200bec2: 52 ee 80 c0              b[r8+0] = r12
+0200bec6: 16 e1 e0 64              r6 = r6 + 5344
+0200beca: c5 21                    r5 += 1
+0200becc: cf 26                    r7 += 38
+0200bece: 85 f8 de 05              if (r5 != 2) goto -68 <drain+0x172 : 200be8e >
+0200bed2: 40 20                    r0 = 0
+0200bed4: c1 ff 30 bf c3 01        r1 = 29605680 <brk_down : 1c3bf30 >
+0200beda: 42 20                    r2 = 0
+0200bedc: ca ff 08 26 c5 01        r10 = 29697544 <s1_hot_delta : 1c52608 >
+0200bee2: 03 e1 34 e0              r3 = r14 + 52
+0200bee6: d8 ed 39 02              h[r3+r2<<1] = r0
+0200beea: 43 30                    r3 = 16
+0200beec: 14 16                    r4 = r1
+0200beee: c0 07                    b[r4++=1] = r0
+0200bef0: 03 ea fd ff              if (--r3 != 0) goto -6 <drain+0x1D2 : 200beee >
+0200bef4: c2 21                    r2 += 1
+0200bef6: c1 30                    r1 += 16
+0200bef8: 82 f8 f3 07              if (r2 != 3) goto -26 <drain+0x1C6 : 200bee2 >
+0200befc: 46 20                    r6 = 0
+0200befe: d1 ec b9 6b              [r11+440] = r6
+0200bf02: 41 20                    r1 = 0
+0200bf04: 60 16                    r0 = r6
+0200bf06: 80 ea 33 54              call 43110 <breaks_slice_hold : 2016770 >
+0200bf0a: c6 21                    r6 += 1
+0200bf0c: 86 f8 f9 41              if (r6 != 32) goto -14 <drain+0x1E6 : 200bf02 >
+0200bf10: 40 e0 16 0b              r0 = 2838 <firmware/src/dsp/master.c+0xB16 : b16 >
+0200bf14: c1 ff 00 bd c6 01        r1 = 29801728 <brk : 1c6bd00 >
+0200bf1a: 44 20                    r4 = 0
+0200bf1c: d8 ed 19 40              h[r1+r0<<1] = r4
+0200bf20: 40 e0 6a 16              r0 = 5738 <firmware/src/dsp/master.c+0x166A : 166a >
+0200bf24: d8 ee 11 40              b[r1+r0] = r4
+0200bf28: c0 ff 48 48 c6 01        r0 = 29771848 <d909 : 1c64848 >
+0200bf2e: 80 ea 1e 4c              call 38972 <drum909_all_off : 201576e >
+0200bf32: 41 e0 c0 08              r1 = 2240 <firmware/src/dsp/master.c+0x8C0 : 8c0 >
+0200bf36: c0 ff 04 66 c6 01        r0 = 29779460 <d808 : 1c66604 >
+0200bf3c: d8 ee 01 41              b[r0+r1] = r4
+0200bf40: f1 31                    r1 += -47
+0200bf42: d8 ee 01 41              b[r0+r1] = r4
+0200bf46: 41 e0 a4 06              r1 = 1700 <firmware/src/dsp/master.c+0x6A4 : 6a4 >
+0200bf4a: d8 ee 01 41              b[r0+r1] = r4
+0200bf4e: 41 e0 14 06              r1 = 1556 <firmware/src/dsp/master.c+0x614 : 614 >
+0200bf52: d8 ee 01 41              b[r0+r1] = r4
+0200bf56: 41 e0 50 0a              r1 = 2640 <firmware/src/dsp/master.c+0xA50 : a50 >
+0200bf5a: d8 ee 01 41              b[r0+r1] = r4
+0200bf5e: 41 e0 34 09              r1 = 2356 <firmware/src/dsp/master.c+0x934 : 934 >
+0200bf62: d8 ee 01 41              b[r0+r1] = r4
+0200bf66: c9 3d                    r1 += 61
+0200bf68: d8 ee 01 41              b[r0+r1] = r4
+0200bf6c: 41 e0 a1 0c              r1 = 3233 <firmware/src/dsp/master.c+0xCA0 : ca0 >
+0200bf70: d8 ee 01 41              b[r0+r1] = r4
+0200bf74: 41 e0 8b 0b              r1 = 2955 <firmware/src/dsp/master.c+0xB8A : b8a >
+0200bf78: d8 ee 01 41              b[r0+r1] = r4
+0200bf7c: 41 e0 ef 0a              r1 = 2799 <firmware/src/dsp/master.c+0xAEE : aee >
+0200bf80: d8 ee 01 41              b[r0+r1] = r4
+0200bf84: 41 e0 08 07              r1 = 1800 <firmware/src/dsp/master.c+0x708 : 708 >
+0200bf88: 42 20                    r2 = 0
+0200bf8a: 23 1c                    r3 = r2 + r0
+0200bf8c: da 24                    r2 += 100
+0200bf8e: d8 ee 31 41              b[r3+r1] = r4
+0200bf92: a2 f8 fa 59              if (r2 != 300) goto -12 <drain+0x26E : 200bf8a >
+0200bf96: 80 ea 3f 57              call 44670 <smk_ck_midi_stop : 2016e18 >
+0200bf9a: 50 ee d6 42              r4 = b[r13+38] (u)
+0200bf9e: 50 ee 9c 07              r0 = b[r9+124] (u)
+0200bfa2: 00 e8 13 40              if (r4 == r0) goto 38 <drain+0x2B0 : 200bfcc >
+0200bfa6: 46 20                    r6 = 0
+0200bfa8: 60 16                    r0 = r6
+0200bfaa: 80 ea 79 2f              call 24306 <brk_link_end : 2011ea0 >
+0200bfae: c6 21                    r6 += 1
+0200bfb0: 86 f8 fa 07              if (r6 != 3) goto -12 <drain+0x28C : 200bfa8 >
+0200bfb4: 50 ee 9d 07              r0 = b[r9+125] (u)
+0200bfb8: 00 f9 06 06              if (r0 >= 3) goto 12 <drain+0x2AC : 200bfc8 >
+0200bfbc: 40 20                    r0 = 0
+0200bfbe: 80 ea 20 54              call 43072 <breaks_bend : 2016802 >
+0200bfc2: 78 3f                    r0 = 255
+0200bfc4: 52 ee 9d 07              b[r9+125] = r0
+0200bfc8: 52 ee 9c 47              b[r9+124] = r4
+0200bfcc: 00 e1 4e d1              r0 = r13 + 334
+0200bfd0: 41 20                    r1 = 0
+0200bfd2: 42 e0 31 01              r2 = 305 <firmware/src/dsp/master.c+0x130 : 130 >
+0200bfd6: 43 e0 30 01              r3 = 304 <firmware/src/dsp/master.c+0x130 : 130 >
+0200bfda: 48 e0 32 01              r8 = 306 <firmware/src/dsp/master.c+0x132 : 132 >
+0200bfde: 2f 85                    r7 = r2 + 5
+0200bfe0: 4c e0 3c 01              r12 = 316 <firmware/src/dsp/master.c+0x13C : 13c >
+0200bfe4: d8 ee d0 42              r4 = b[r13+r2] (u)
+0200bfe8: 94 4f                    if (r4 != 0) goto 94 <drain+0x32C : 200c048 >
+0200bfea: d8 ee d0 43              r4 = b[r13+r3] (u)
+0200bfee: 84 43                    if (r4 != 0) goto 6 <drain+0x2DA : 200bff6 >
+0200bff0: d8 ee d0 48              r4 = b[r13+r8] (u)
+0200bff4: 04 43                    if (r4 == 0) goto 6 <drain+0x2E0 : 200bffc >
+0200bff6: d8 ee d0 47              r4 = b[r13+r7] (u)
+0200bffa: 94 46                    if (r4 != 0) goto 76 <drain+0x32C : 200c048 >
+0200bffc: 0c 5a                    r4 = b[r0+-6] (u)
+0200bffe: 04 52                    if (r4 == 0) goto 36 <drain+0x308 : 200c024 >
+0200c000: d8 ee d0 47              r4 = b[r13+r7] (u)
+0200c004: 0e 40                    r6 = b[r0+0] (u)
+0200c006: 45 20                    r5 = 0
+0200c008: b6 ec 02 00              if (r6 <= 2) {
+0200c00c: d8 ee d0 5c              r5 = b[r13+r12] (u)
+0200c010: 54 19                    r4 |= r5
+0200c012: 94 e1 42 41              r4 = r4 & (1 << r1)
+0200c016: 04 58                    if (r4 == 0) goto 48 <drain+0x32C : 200c048 >
+0200c018: b4 f0 10 4d              r4 = r1 + r13  #
+0200c01c: 0d 5b                    r5 = b[r0+-5] (u)
+0200c01e: 4c 4b                    r4 = b[r4+11] (u)
+0200c020: 84 e8 12 50              if (r5 != r4) goto 36 <drain+0x32C : 200c048 >
+0200c024: 1c 82                    r4 = r1 + 2
+0200c026: e4 e1 1c 40              r4 = r4 * 0x1C
+0200c02a: d4 18                    r4 += r13
+0200c02c: d0 ec 44 46              r4 = [r4+100]
+0200c030: 84 f8 05 02              if (r4 != 1) goto 10 <drain+0x322 : 200c03e >
+0200c034: b4 e0 10 49              r4 = r1 + r9
+0200c038: 50 ee 4a 4b              r4 = b[r4+186] (u)
+0200c03c: 84 45                    if (r4 != 0) goto 10 <drain+0x32C : 200c048 >
+0200c03e: c1 21                    r1 += 1
+0200c040: c0 38                    r0 += 24
+0200c042: 81 fd cf 05              ifs (r1 < 2) goto -98 <drain+0x2C8 : 200bfe4 >
+0200c046: 04 8c                    goto 24 <drain+0x344 : 200c060 >
+0200c048: d0 ec a0 00              r0 = [r10+0]
+0200c04c: c1 ff fa 73 00 02        r1 = 33584122 <seq_advance : 20073fa >
+0200c052: 0b 1c                    r3 = r0 + r1
+0200c054: 41 20                    r1 = 0
+0200c056: d0 16                    r0 = r13
+0200c058: c2 ff 78 be 06 02        r2 = 33996408 <SINK : 206be78 >
+0200c05e: c3 00                    call r3
+0200c060: d1 ec b4 00              r0 = [r11+260]
+0200c064: 40 ff 00 f0 03 02        if (r15 == r0) goto 1030 <drain+0x754 : 200c470 >
+0200c06a: 4a e0 7f ff              r10 = -129 <_xdata_end+0xFFFFFFFFFDF54FF0 : ffffffffffffff7e >
+0200c06e: 43 e0 0c 01              r3 = 268 <firmware/src/dsp/master.c+0x10C : 10c >
+0200c072: f4 99                    goto 1010 <drain+0x74A : 200c466 >
+0200c074: d8 ee b0 03              r0 = b[r11+r3] (u)
+0200c078: 00 53                    if (r0 == 0) goto 38 <drain+0x384 : 200c0a0 >
+0200c07a: d1 ec b0 01              r0 = [r11+272]
+0200c07e: 80 e8 0f f0              if (r15 != r0) goto 30 <drain+0x384 : 200c0a0 >
+0200c082: 50 ee 9b 07              r0 = b[r9+123] (u)
+0200c086: 0f e1 01 f0              r15 = r15 + 1
+0200c08a: 20 55                    if (r0 == 0) goto 170 <drain+0x41A : 200c136 >
+0200c08c: d1 ec b4 0b              r0 = [r11+436]
+0200c090: 1f e8 00 80              if (r15 == r0) {
+0200c094: 40 20                    r0 = 0
+0200c096: 52 ee 92 06              b[r9+98] = r0
+0200c09a: 52 ee 9b 07              b[r9+123] = r0
+0200c09e: 24 8b                    goto 150 <drain+0x41A : 200c136 >
+0200c0a0: 40 e0 ff 03              r0 = 1023 <firmware/src/dsp/master.c+0x3FE : 3fe >
+0200c0a4: 90 e1 02 0f              r0 = r0 & r15
+0200c0a8: c1 ff 08 e1 c4 01        r1 = 29679880 <cq : 1c4e108 >
+0200c0ae: d8 ec 1a c0              r12 = [r1+r0<<2]
+0200c0b2: 50 ee 9b 17              r1 = b[r9+123] (u)
+0200c0b6: c0 e1 cc 79              r7 = r12 >> 28
+0200c0ba: 11 42                    if (r1 == 0) goto 68 <drain+0x3E4 : 200c100 >
+0200c0bc: 80 a5                    r0 = r0 >> 5
+0200c0be: 00 a2                    r0 = r0 << 2
+0200c0c0: c1 ff 60 ca c3 01        r1 = 29608544 <d8_msnap.5 : 1c3ca60 >
+0200c0c6: 10 18                    r0 += r1
+0200c0c8: d1 ec 00 00              r0 = [r0+256]
+0200c0cc: d1 ec b4 1b              r1 = [r11+436]
+0200c0d0: 62 e1 1f f0              r2 = r15 & 0x1F
+0200c0d4: 0f e1 01 f0              r15 = r15 + 1
+0200c0d8: 94 e1 02 02              r0 = r0 & (1 << r2)
+0200c0dc: 1f e8 00 81              if (r15 == r1) {
+0200c0e0: 41 20                    r1 = 0
+0200c0e2: 52 ee 92 16              b[r9+98] = r1
+0200c0e6: 52 ee 9b 17              b[r9+123] = r1
+0200c0ea: 80 4c                    if (r0 != 0) goto 24 <drain+0x3E8 : 200c104 >
+0200c0ec: 60 e1 0f 70              r0 = r7 & 0xF
+0200c0f0: 00 fc 08 1a              if (r0 > 13) goto 16 <drain+0x3E8 : 200c104 >
+0200c0f4: 41 e0 00 2f              r1 = 12032 <firmware/src/dsp/master.c+0x2F00 : 2f00 >
+0200c0f8: 94 e1 12 00              r0 = r1 & (1 << r0)
+0200c0fc: 80 5c                    if (r0 != 0) goto 56 <drain+0x41A : 200c136 >
+0200c0fe: 04 82                    goto 4 <drain+0x3E8 : 200c104 >
+0200c100: 0f e1 01 f0              r15 = r15 + 1
+0200c104: 40 e0 ff 0f              r0 = 4095 <firmware/src/dsp/master.c+0xFFE : ffe >
+0200c108: 90 e1 c2 50              r5 = r12 & r0
+0200c10c: c0 e1 cc 88              r8 = r12 >> 12
+0200c110: b2 e1 20 80              r2 = uextra(r8, p:0, l:8)
+0200c114: c0 e1 c4 09              r0 = r12 >> 20
+0200c118: 06 17                    r6 = r0.b0 (u)
+0200c11a: 64 e1 01 00              r4 = r0 & 0x1
+0200c11e: b7 e8 0d 00              if (r7 != 13) {
+0200c122: 64 16                    r4 = r6
+0200c124: 8c fd 0d 00              ifs (r12 < 0) goto 26 <drain+0x426 : 200c142 >
+0200c128: 70 16                    r0 = r7
+0200c12a: 41 16                    r1 = r4
+0200c12c: 53 16                    r3 = r5
+0200c12e: 80 ea 7e 17              call 12028 <apply_param : 200f02e >
+0200c132: 43 e0 0c 01              r3 = 268 <firmware/src/dsp/master.c+0x10C : 10c >
+0200c136: d1 ec b4 00              r0 = [r11+260]
+0200c13a: 41 ff 00 f0 93 01        if (r15 != r0) goto 806 <drain+0x74A : 200c466 >
+0200c140: c4 97                    goto 814 <drain+0x754 : 200c470 >
+0200c142: 60 e1 0f 70              r0 = r7 & 0xF
+0200c146: 00 f8 08 10              if (r0 == 8) goto 16 <drain+0x43E : 200c15a >
+0200c14a: 00 f8 1b 1c              if (r0 == 14) goto 54 <drain+0x468 : 200c184 >
+0200c14e: 80 f8 21 1e              if (r0 != 15) goto 66 <drain+0x478 : 200c194 >
+0200c152: 40 15                    r1_r0 = r5_r4
+0200c154: 80 ea 05 02              call 1034 <mod_apply : 200c562 >
+0200c158: f7 8c                    goto -40 <drain+0x416 : 200c132 >
+0200c15a: c0 ff 08 26 c5 01        r0 = 29697544 <s1_hot_delta : 1c52608 >
+0200c160: 3f f5 9f 15              r1 = utof(r5)  #
+0200c164: 00 60                    r0 = [r0+0]
+0200c166: 26 16                    r6 = r2
+0200c168: c2 ff 00 f0 7f 45        r2 = 1166012416 <_xdata_end+0x43754072 : 457ff000 >
+0200c16e: 3f e5 13 32              r3 = r1 / r2 (f)
+0200c172: c1 ff f2 7b 00 02        r1 = 33586162 <s_drum : 2007bf2 >
+0200c178: 0d 1c                    r5 = r0 + r1
+0200c17a: 40 20                    r0 = 0
+0200c17c: 41 16                    r1 = r4
+0200c17e: 62 16                    r2 = r6
+0200c180: c5 00                    call r5
+0200c182: e7 97                    goto -82 <drain+0x416 : 200c132 >
+0200c184: 04 fc 1f 0c              if (r4 > 6) goto 62 <drain+0x4AA : 200c1c6 >
+0200c188: 40 16                    r0 = r4
+0200c18a: 21 16                    r1 = r2
+0200c18c: 52 16                    r2 = r5
+0200c18e: 80 ea a0 39              call 29504 <apply_base : 20134d2 >
+0200c192: e7 8f                    goto -98 <drain+0x416 : 200c132 >
+0200c194: 40 e1 04 70              r0 = r7 | 0x4
+0200c198: 80 f8 23 1a              if (r0 != 13) goto 70 <drain+0x4C6 : 200c1e2 >
+0200c19c: 04 fc 21 02              if (r4 > 1) goto 66 <drain+0x4C6 : 200c1e2 >
+0200c1a0: 87 f8 3d 1a              if (r7 != 13) goto 122 <drain+0x502 : 200c21e >
+0200c1a4: 25 16                    r5 = r2
+0200c1a6: 41 23                    r1 = 3
+0200c1a8: 40 16                    r0 = r4
+0200c1aa: 80 ea 1c 02              call 1080 <live_rec_legato : 200c5e6 >
+0200c1ae: 20 5f                    if (r0 == 0) goto 190 <drain+0x552 : 200c26e >
+0200c1b0: b4 e0 40 09              r0 = r4 + r9
+0200c1b4: 50 ee 0c 0b              r0 = b[r0+188] (u)
+0200c1b8: 41 21                    r1 = 1
+0200c1ba: 52 d6                    r2 = r5  #
+0200c1bc: 81 22                    [sp+8] = r1
+0200c1be: 82 e8 59 00              if (r0 != r2) goto 178 <drain+0x558 : 200c274 >
+0200c1c2: 40 20                    r0 = 0
+0200c1c4: 14 8e                    goto 92 <drain+0x506 : 200c222 >
+0200c1c6: 40 20                    r0 = 0
+0200c1c8: 41 16                    r1 = r4
+0200c1ca: 26 16                    r6 = r2
+0200c1cc: 53 16                    r3 = r5
+0200c1ce: 80 ea f9 37              call 28658 <mot_base : 20131c4 >
+0200c1d2: 01 16                    r1 = r0
+0200c1d4: 40 20                    r0 = 0
+0200c1d6: 41 d6                    r1 = r4  #
+0200c1d8: 81 20                    [sp] = r1
+0200c1da: 62 16                    r2 = r6
+0200c1dc: 80 ea 2b 37              call 28246 <mot_apply : 2013036 >
+0200c1e0: d7 88                    goto -176 <drain+0x416 : 200c132 >
+0200c1e2: 87 f8 20 14              if (r7 != 10) goto 64 <drain+0x50A : 200c226 >
+0200c1e6: 04 fc 1e 02              if (r4 > 1) goto 60 <drain+0x50A : 200c226 >
+0200c1ea: b4 e0 40 79              r7 = r4 + r9
+0200c1ee: 50 ee 78 0c              r0 = b[r7+200] (u)
+0200c1f2: 80 f8 2e 06              if (r0 != 3) goto 92 <drain+0x536 : 200c252 >
+0200c1f6: 41 16                    r1 = r4
+0200c1f8: 80 ea 20 52              call 42048 <seq_bass_poly : 201663c >
+0200c1fc: 00 f8 a7 00              if (r0 == 0) goto 334 <drain+0x632 : 200c34e >
+0200c200: e0 e1 a7 4d              r0 = r4 * 0x14E0
+0200c204: c1 ff 88 1e c6 01        r1 = 29761160 <original_bass : 1c61e88 >
+0200c20a: 10 18                    r0 += r1
+0200c20c: 05 f8 e9 00              if (r5 == 0) goto 466 <drain+0x6C6 : 200c3e2 >
+0200c210: 41 23                    r1 = 3
+0200c212: 43 20                    r3 = 0
+0200c214: 26 16                    r6 = r2
+0200c216: 80 ea 2f 2d              call 23134 <original_runtime_key : 2011c78 >
+0200c21a: 45 21                    r5 = 1
+0200c21c: 74 91                    goto 482 <drain+0x6E4 : 200c400 >
+0200c21e: b0 e1 84 c0              r0 = uextra(r12, p:1, l:1)
+0200c222: 80 22                    [sp+8] = r0
+0200c224: 14 87                    goto 78 <drain+0x558 : 200c274 >
+0200c226: 87 f8 86 17              if (r7 != 11) goto -244 <drain+0x41A : 200c136 >
+0200c22a: 05 f8 b5 00              if (r5 == 0) goto 362 <drain+0x67C : 200c398 >
+0200c22e: 00 ff 00 20 03 01        if (r2 == 0) goto 518 <drain+0x71E : 200c43a >
+0200c234: 41 e0 bc 01              r1 = 444 <firmware/src/dsp/master.c+0x1BC : 1bc >
+0200c238: c0 ff 80 b3 c3 01        r0 = 29602688 <ble_img : 1c3b380 >
+0200c23e: d0 ec 08 05              r0 = [r0+88]
+0200c242: 80 fd 78 01              ifs (r0 < 0) goto -272 <drain+0x41A : 200c136 >
+0200c246: 40 21                    r0 = 1
+0200c248: d8 ee b1 01              b[r11+r1] = r0
+0200c24c: 48 20                    r0 = 32
+0200c24e: 41 21                    r1 = 1
+0200c250: 84 80                    goto 512 <drain+0x736 : 200c452 >
+0200c252: e0 e1 a7 4d              r0 = r4 * 0x14E0
+0200c256: c1 ff 88 1e c6 01        r1 = 29761160 <original_bass : 1c61e88 >
+0200c25c: 10 18                    r0 += r1
+0200c25e: 05 f8 a3 00              if (r5 == 0) goto 326 <drain+0x68C : 200c3a8 >
+0200c262: 41 23                    r1 = 3
+0200c264: 43 20                    r3 = 0
+0200c266: 25 16                    r5 = r2
+0200c268: 80 ea 06 2d              call 23052 <original_runtime_key : 2011c78 >
+0200c26c: 54 8b                    goto 342 <drain+0x6A8 : 200c3c4 >
+0200c26e: 40 20                    r0 = 0
+0200c270: 52 d6                    r2 = r5  #
+0200c272: 80 22                    [sp+8] = r0
+0200c274: 41 d6                    r1 = r4  #
+0200c276: 82 23                    [sp+12] = r2
+0200c278: 80 ea e0 51              call 41920 <seq_bass_poly : 201663c >
+0200c27c: 05 16                    r5 = r0
+0200c27e: 05 4c                    if (r5 == 0) goto 24 <drain+0x57C : 200c298 >
+0200c280: e0 f1 a7 4d              r0 = r4 * 0x14E0  #
+0200c284: 02 23                    r2 = [sp+12]
+0200c286: c1 ff 88 1e c6 01        r1 = 29761160 <original_bass : 1c61e88 >
+0200c28c: 10 18                    r0 += r1
+0200c28e: b3 e1 1c c1              r3 = uextra(r12, p:2, l:7)
+0200c292: 41 23                    r1 = 3
+0200c294: 80 ea f0 2c              call 23008 <original_runtime_key : 2011c78 >
+0200c298: 87 f8 1e 1a              if (r7 != 13) goto 60 <drain+0x5BC : 200c2d8 >
+0200c29c: 40 e0 34 01              r0 = 308 <firmware/src/dsp/master.c+0x134 : 134 >
+0200c2a0: d8 ee d0 00              r0 = b[r13+r0] (u)
+0200c2a4: e1 a1                    r1 = r6 >> 1
+0200c2a6: b8 27                    r0 &= 4294967167
+0200c2a8: 80 e8 16 10              if (r1 != r0) goto 44 <drain+0x5BC : 200c2d8 >
+0200c2ac: 40 23                    r0 = 3
+0200c2ae: c0 f1 c6 08              r0 = r12 >> 6  #
+0200c2b2: 80 20                    [sp] = r0
+0200c2b4: 60 e1 08 00              r0 = r0 & 0x8
+0200c2b8: c0 e1 c2 10              r1 = r12 << 2
+0200c2bc: 61 e1 04 10              r1 = r1 & 0x4
+0200c2c0: 10 d9                    r0 |= r1  #
+0200c2c2: 01 22                    r1 = [sp+8]
+0200c2c4: a0 e1 04 13              r0 <= insert(r1, p:6, l:1)
+0200c2c8: b2 f1 1c c1              r2 = uextra(r12, p:2, l:7)  #
+0200c2cc: 80 21                    [sp+4] = r0
+0200c2ce: 43 21                    r3 = 1
+0200c2d0: 40 d6                    r0 = r4  #
+0200c2d2: 01 23                    r1 = [sp+12]
+0200c2d4: 80 ea fe 0a              call 5628 <seq_rec_bass : 200d8d4 >
+0200c2d8: e0 e1 a7 4d              r0 = r4 * 0x14E0
+0200c2dc: c1 ff 88 1e c6 01        r1 = 29761160 <original_bass : 1c61e88 >
+0200c2e2: 10 18                    r0 += r1
+0200c2e4: 41 e0 dc 14              r1 = 5340 <firmware/src/dsp/master.c+0x14DC : 14dc >
+0200c2e8: d8 ee 00 31              r3 = b[r0+r1] (u)
+0200c2ec: 41 20                    r1 = 0
+0200c2ee: 42 20                    r2 = 0
+0200c2f0: 83 43                    if (r3 != 0) goto 6 <drain+0x5DC : 200c2f8 >
+0200c2f2: 61 f1 01 c0              r1 = r12 & 0x1  #
+0200c2f6: 02 22                    r2 = [sp+8]
+0200c2f8: b4 e0 40 69              r6 = r4 + r9
+0200c2fc: 52 ee 66 1c              b[r6+198] = r1
+0200c300: 52 ee 64 2c              b[r6+196] = r2
+0200c304: 85 46                    if (r5 != 0) goto 12 <drain+0x5F6 : 200c312 >
+0200c306: b3 f1 1c c1              r3 = uextra(r12, p:2, l:7)  #
+0200c30a: 02 23                    r2 = [sp+12]
+0200c30c: 41 23                    r1 = 3
+0200c30e: 80 ea b3 2c              call 22886 <original_runtime_key : 2011c78 >
+0200c312: 00 e1 ba 60              r0 = r6 + 186
+0200c316: 52 ee 02 80              b[r0+2] = r8
+0200c31a: 41 21                    r1 = 1
+0200c31c: 89 40                    b[r0+0] = r1
+0200c31e: 41 23                    r1 = 3
+0200c320: e0 d6                    r0 = r14  #
+0200c322: 89 4e                    b[r0+14] = r1
+0200c324: 58 ed 04 13              r1 = h[++r0=52] (u)
+0200c328: c2 ff ff ff 00 00        r2 = 65535 <firmware/src/dsp/master.c+0xFFFE : fffe >
+0200c32e: 94 e1 23 24              r2 = r2 & ~(1 << r4)
+0200c332: a1 19                    r1 &= r2
+0200c334: 89 60                    h[r0+0] = r1
+0200c336: 09 61                    r1 = h[r0+2] (u)
+0200c338: a1 19                    r1 &= r2
+0200c33a: 89 61                    h[r0+2] = r1
+0200c33c: 09 62                    r1 = h[r0+4] (u)
+0200c33e: a1 19                    r1 &= r2
+0200c340: 40 d6                    r0 = r4  #
+0200c342: 89 62                    h[r0+4] = r1
+0200c344: 41 23                    r1 = 3
+0200c346: 02 23                    r2 = [sp+12]
+0200c348: 80 ea 82 01              call 772 <live_rec_accept : 200c650 >
+0200c34c: 77 92                    goto -540 <drain+0x416 : 200c132 >
+0200c34e: 05 44                    if (r5 == 0) goto 8 <drain+0x63C : 200c358 >
+0200c350: 50 ee 7c 0b              r0 = b[r7+188] (u)
+0200c354: 82 e8 80 00              if (r0 != r2) goto 256 <drain+0x73C : 200c458 >
+0200c358: e0 e1 18 40              r0 = r4 * 0x18
+0200c35c: b4 e0 00 6d              r6 = r0 + r13
+0200c360: 40 e0 53 01              r0 = 339 <firmware/src/dsp/master.c+0x152 : 152 >
+0200c364: d8 ee 60 00              r0 = b[r6+r0] (u)
+0200c368: 80 f8 4a 07              if (r0 != 3) goto -364 <drain+0x4E4 : 200c200 >
+0200c36c: 40 e0 54 01              r0 = 340 <firmware/src/dsp/master.c+0x154 : 154 >
+0200c370: d8 ee 60 10              r1 = b[r6+r0] (u)
+0200c374: c0 14                    r8 = 0
+0200c376: d4 e9 05 80              [sp+4] = r8
+0200c37a: 2c 16                    r12 = r2
+0200c37c: 40 23                    r0 = 3
+0200c37e: 82 d4                    r3_r2 = 0  #
+0200c380: 80 20                    [sp] = r0
+0200c382: 40 16                    r0 = r4
+0200c384: 80 ea a6 0a              call 5452 <seq_rec_bass : 200d8d4 >
+0200c388: c2 16                    r2 = r12
+0200c38a: 40 e0 51 01              r0 = 337 <firmware/src/dsp/master.c+0x150 : 150 >
+0200c38e: d8 ee 61 80              b[r6+r0] = r8
+0200c392: 52 ee 7a 8b              b[r7+186] = r8
+0200c396: 97 94                    goto -408 <drain+0x4E4 : 200c200 >
+0200c398: 02 44                    if (r2 == 0) goto 8 <drain+0x686 : 200c3a2 >
+0200c39a: 25 16                    r5 = r2
+0200c39c: 80 ea 67 01              call 718 <brk_preview_interrupt : 200c66e >
+0200c3a0: 52 16                    r2 = r5
+0200c3a2: 40 16                    r0 = r4
+0200c3a4: 21 16                    r1 = r2
+0200c3a6: 24 95                    goto 170 <drain+0x736 : 200c452 >
+0200c3a8: 25 16                    r5 = r2
+0200c3aa: 41 23                    r1 = 3
+0200c3ac: 80 ea 1f 3e              call 31806 <original_runtime_release_source : 2013fee >
+0200c3b0: e0 e1 26 40              r0 = r4 * 0x26
+0200c3b4: c1 ff f0 c2 c3 01        r1 = 29606640 <original_key_pitch : 1c3c2f0 >
+0200c3ba: 10 18                    r0 += r1
+0200c3bc: 41 20                    r1 = 0
+0200c3be: 4a 26                    r2 = 38
+0200c3c0: 80 ea ef 9e              call 81374 <memset : 20201a2 >
+0200c3c4: 41 16                    r1 = r4
+0200c3c6: 80 ea 39 51              call 41586 <seq_bass_poly : 201663c >
+0200c3ca: 00 ff 00 00 b1 fe        if (r0 == 0) goto -670 <drain+0x416 : 200c132 >
+0200c3d0: 40 20                    r0 = 0
+0200c3d2: 82 d4                    r3_r2 = 0  #
+0200c3d4: 80 21                    [sp+4] = r0
+0200c3d6: 40 23                    r0 = 3
+0200c3d8: 40 d5                    r1_r0 = r5_r4  #
+0200c3da: 80 20                    [sp] = r0
+0200c3dc: 80 ea 7a 0a              call 5364 <seq_rec_bass : 200d8d4 >
+0200c3e0: 57 88                    goto -688 <drain+0x416 : 200c132 >
+0200c3e2: 26 16                    r6 = r2
+0200c3e4: 41 23                    r1 = 3
+0200c3e6: 80 ea 02 3e              call 31748 <original_runtime_release_source : 2013fee >
+0200c3ea: e0 e1 26 40              r0 = r4 * 0x26
+0200c3ee: c1 ff f0 c2 c3 01        r1 = 29606640 <original_key_pitch : 1c3c2f0 >
+0200c3f4: 10 18                    r0 += r1
+0200c3f6: 41 20                    r1 = 0
+0200c3f8: 4a 26                    r2 = 38
+0200c3fa: 45 20                    r5 = 0
+0200c3fc: 80 ea d1 9e              call 81314 <memset : 20201a2 >
+0200c400: 43 e0 0c 01              r3 = 268 <firmware/src/dsp/master.c+0x10C : 10c >
+0200c404: 41 16                    r1 = r4
+0200c406: 80 ea 19 51              call 41522 <seq_bass_poly : 201663c >
+0200c40a: 00 4b                    if (r0 == 0) goto 22 <drain+0x706 : 200c422 >
+0200c40c: 40 20                    r0 = 0
+0200c40e: 82 d4                    r3_r2 = 0  #
+0200c410: 80 21                    [sp+4] = r0
+0200c412: 40 23                    r0 = 3
+0200c414: 40 d6                    r0 = r4  #
+0200c416: 80 20                    [sp] = r0
+0200c418: 61 16                    r1 = r6
+0200c41a: 80 ea 5b 0a              call 5302 <seq_rec_bass : 200d8d4 >
+0200c41e: 43 e0 0c 01              r3 = 268 <firmware/src/dsp/master.c+0x10C : 10c >
+0200c422: 05 45                    if (r5 == 0) goto 10 <drain+0x712 : 200c42e >
+0200c424: 50 ee 7c 0b              r0 = b[r7+188] (u)
+0200c428: 41 ff 00 06 84 fe        if (r0 != r6) goto -760 <drain+0x41A : 200c136 >
+0200c42e: 40 20                    r0 = 0
+0200c430: 5a ee 7a 0b              b[++r7=186] = r0
+0200c434: f8 42                    b[r7+2] = r0
+0200c436: f8 4a                    b[r7+10] = r0
+0200c438: 37 9e                    goto -772 <drain+0x41A : 200c136 >
+0200c43a: 41 e0 bc 01              r1 = 444 <firmware/src/dsp/master.c+0x1BC : 1bc >
+0200c43e: d8 ee b0 01              r0 = b[r11+r1] (u)
+0200c442: 00 ff 00 00 77 fe        if (r0 == 0) goto -786 <drain+0x41A : 200c136 >
+0200c448: 40 20                    r0 = 0
+0200c44a: d8 ee b1 01              b[r11+r1] = r0
+0200c44e: 48 20                    r0 = 32
+0200c450: 41 20                    r1 = 0
+0200c452: 80 ea 6c 41              call 33496 <brk_local_event : 201472e >
+0200c456: 37 8d                    goto -806 <drain+0x416 : 200c132 >
+0200c458: e0 e1 a7 4d              r0 = r4 * 0x14E0
+0200c45c: c1 ff 88 1e c6 01        r1 = 29761160 <original_bass : 1c61e88 >
+0200c462: 10 18                    r0 += r1
+0200c464: 67 95                    goto -598 <drain+0x4F4 : 200c210 >
+0200c466: 0a e1 01 a0              r10 = r10 + 1
+0200c46a: 01 ff 00 a0 02 fe        if (r10 != 0) goto -1020 <drain+0x358 : 200c074 >
+0200c470: d1 ec b9 f0              [r11+264] = r15
+0200c474: 50 ed 98 3b              r3 = h[r9+184] (u)
+0200c478: 50 ed 96 0d              r0 = h[r9+214] (u)
+0200c47c: cd ff 80 b3 c3 01        r13 = 29602688 <ble_img : 1c3b380 >
+0200c482: 00 e8 0a 30              if (r3 == r0) goto 20 <drain+0x77E : 200c49a >
+0200c486: b8 17                    r0 = r3.l (s)
+0200c488: 80 ea bb 51              call 41846 <breaks_bend : 2016802 >
+0200c48c: 40 23                    r0 = 3
+0200c48e: 83 41                    if (r3 != 0) goto 2 <drain+0x776 : 200c492 >
+0200c490: 10 3f                    r0 = -1
+0200c492: 52 ee 9d 07              b[r9+125] = r0
+0200c496: 50 ed 97 3d              h[r9+214] = r3
+0200c49a: 48 3f                    r0 = 63
+0200c49c: c8 ff d0 d1 c3 01        r8 = 29610448 <midi_in_q : 1c3d1d0 >
+0200c4a2: ca ff 20 c1 c3 01        r10 = 29606176 <mi_fresh : 1c3c120 >
+0200c4a8: 4c e0 30 01              r12 = 304 <firmware/src/dsp/master.c+0x130 : 130 >
+0200c4ac: 05 16                    r5 = r0
+0200c4ae: 48 3f                    r0 = 63
+0200c4b0: 80 ea 64 52              call 42184 <fm1_irq_mask_save : 201697c >
+0200c4b4: d1 ec 98 25              r2 = [r9+344]
+0200c4b8: d1 ec 94 35              r3 = [r9+340]
+0200c4bc: 01 16                    r1 = r0
+0200c4be: 03 e8 42 20              if (r2 == r3) goto 132 <drain+0x82A : 200c546 >
+0200c4c2: 90 16                    r0 = r9
+0200c4c4: d1 ec 0a 25              r2 = [++r0=344]
+0200c4c8: 62 e1 3f 20              r2 = r2 & 0x3F
+0200c4cc: d8 ec 8a 42              r4 = [r8+r2<<2]
+0200c4d0: 02 60                    r2 = [r0+0]
+0200c4d2: 62 e1 3f 20              r2 = r2 & 0x3F
+0200c4d6: d8 ee 20 6a              r6 = b[r2+r10] (u)
+0200c4da: d0 ec d8 71              r7 = [r13+24]
+0200c4de: c0 eb 01 00              [r0+0] += 1
+0200c4e2: 48 3f                    r0 = 63
+0200c4e4: 80 ea 31 51              call 41570 <fm1_irq_mask_restore : 201674a >
+0200c4e8: d8 ee b0 0c              r0 = b[r11+r12] (u)
+0200c4ec: 41 20                    r1 = 0
+0200c4ee: 00 5f                    if (r0 == 0) goto 62 <drain+0x812 : 200c52e >
+0200c4f0: b0 e1 1c 48              r0 = uextra(r4, p:16, l:7)
+0200c4f4: c1 a8                    r1 = r4 >> 8
+0200c4f6: 62 e1 f0 10              r2 = r1 & 0xF0
+0200c4fa: 41 20                    r1 = 0
+0200c4fc: 26 ea ff 00              if ((r6 & 0xFF) == 0) {
+0200c500: 47 20                    r7 = 0
+0200c502: d1 ec bc 32              r3 = [r11+300]
+0200c506: 03 e8 12 70              if (r7 == r3) goto 36 <drain+0x812 : 200c52e >
+0200c50a: 43 e1 10 20              r3 = r2 | 0x10
+0200c50e: 93 f8 03 20              if (r3 != 144) goto 6 <drain+0x7FC : 200c518 >
+0200c512: 50 ee 9f 05              r0 = b[r9+95] (u)
+0200c516: 04 92                    goto 36 <drain+0x820 : 200c53c >
+0200c518: 92 f8 09 60              if (r2 != 176) goto 18 <drain+0x812 : 200c52e >
+0200c51c: 41 21                    r1 = 1
+0200c51e: 42 21                    r2 = 1
+0200c520: b0 e8 7b 00              if (r0 != 123) {
+0200c524: 42 20                    r2 = 0
+0200c526: b0 e8 78 00              if (r0 != 120) {
+0200c52a: 41 20                    r1 = 0
+0200c52c: 21 19                    r1 |= r2
+0200c52e: 50 ee 9f 05              r0 = b[r9+95] (u)
+0200c532: 81 44                    if (r1 != 0) goto 8 <drain+0x820 : 200c53c >
+0200c534: 80 43                    if (r0 != 0) goto 6 <drain+0x820 : 200c53c >
+0200c536: 40 16                    r0 = r4
+0200c538: bf ea 11 f7              call -4574 <midi_in : 200b35e >
+0200c53c: 30 e1 ff 5f              r0 = r5 + -1
+0200c540: 05 fe b4 01              ifs (r5 > 0) goto -152 <drain+0x790 : 200c4ac >
+0200c544: 04 84                    goto 8 <drain+0x832 : 200c54e >
+0200c546: 48 3f                    r0 = 63
+0200c548: 80 ea ff 50              call 41470 <fm1_irq_mask_restore : 201674a >
+0200c54c: 50 16                    r0 = r5
+0200c54e: 30 ed 00 c0              ifs (r0 >= 0) {
+0200c552: 40 20                    r0 = 0
+0200c554: 52 ee 9f 05              b[r9+95] = r0
+0200c558: c1 16                    r1 = r12
+0200c55a: d8 ee b1 01              b[r11+r1] = r0
+0200c55e: 02 84                    sp += 16
+0200c560: 5f 04                    {pc, r15-r4} = [sp++]
+
+mod_apply [0x200c562, 0x200c5e6)
+0200c562: 75 04                    [--sp] = {rets, r5, r4}
+0200c564: 04 16                    r4 = r0
+0200c566: 04 fc 3d 02              if (r4 > 1) goto 122 <mod_apply+0x82 : 200c5e4 >
+0200c56a: e0 e1 a7 4d              r0 = r4 * 0x14E0
+0200c56e: c2 ff 88 1e c6 01        r2 = 29761160 <original_bass : 1c61e88 >
+0200c574: 02 18                    r2 += r0
+0200c576: 40 e0 dc 14              r0 = 5340 <firmware/src/dsp/master.c+0x14DC : 14dc >
+0200c57a: d8 ee 20 00              r0 = b[r2+r0] (u)
+0200c57e: 00 f8 0c 04              if (r0 == 2) goto 24 <mod_apply+0x38 : 200c59a >
+0200c582: 80 f8 19 06              if (r0 != 3) goto 50 <mod_apply+0x56 : 200c5b8 >
+0200c586: 10 16                    r0 = r1
+0200c588: 31 ed 7f 00              ifs (r1 >= 127) {
+0200c58c: 58 3f                    r0 = 127
+0200c58e: 45 20                    r5 = 0
+0200c590: 31 ed 00 00              ifs (r1 >= 0) {
+0200c594: 05 16                    r5 = r0
+0200c596: 42 22                    r2 = 2
+0200c598: 04 9b                    goto 54 <mod_apply+0x6E : 200c5d0 >
+0200c59a: 40 e0 20 0d              r0 = 3360 <firmware/src/dsp/master.c+0xD20 : d20 >
+0200c59e: d8 ee 20 00              r0 = b[r2+r0] (u)
+0200c5a2: 10 40                    if (r0 == 0) goto 64 <mod_apply+0x82 : 200c5e4 >
+0200c5a4: 10 16                    r0 = r1
+0200c5a6: 31 ed 7f 00              ifs (r1 >= 127) {
+0200c5aa: 58 3f                    r0 = 127
+0200c5ac: 45 20                    r5 = 0
+0200c5ae: 31 ed 00 00              ifs (r1 >= 0) {
+0200c5b2: 05 16                    r5 = r0
+0200c5b4: 42 23                    r2 = 3
+0200c5b6: 04 8c                    goto 24 <mod_apply+0x6E : 200c5d0 >
+0200c5b8: 42 2c                    r2 = 12
+0200c5ba: b0 e8 01 00              if (r0 != 1) {
+0200c5be: 42 22                    r2 = 2
+0200c5c0: 10 16                    r0 = r1
+0200c5c2: 31 ed 7f 00              ifs (r1 >= 127) {
+0200c5c6: 58 3f                    r0 = 127
+0200c5c8: 45 20                    r5 = 0
+0200c5ca: 31 ed 00 00              ifs (r1 >= 0) {
+0200c5ce: 05 16                    r5 = r0
+0200c5d0: 40 22                    r0 = 2
+0200c5d2: 41 16                    r1 = r4
+0200c5d4: 53 16                    r3 = r5
+0200c5d6: 80 ea 2a 15              call 10836 <apply_param : 200f02e >
+0200c5da: c0 ff b8 b3 c3 01        r0 = 29602744 <mod_ctl : 1c3b3b8 >
+0200c5e0: d8 ed 09 54              h[r0+r4<<1] = r5
+0200c5e4: 55 04                    {pc, r5, r4} = [sp++]
+
+live_rec_legato [0x200c5e6, 0x200c650)
+0200c5e6: 75 04                    [--sp] = {rets, r5, r4}
+0200c5e8: 02 16                    r2 = r0
+0200c5ea: e0 e1 18 20              r0 = r2 * 0x18
+0200c5ee: c3 ff c0 de c3 01        r3 = 29613760 <seq : 1c3dec0 >
+0200c5f4: 8c 1c                    r4 = r0 + r3
+0200c5f6: 40 e0 51 01              r0 = 337 <firmware/src/dsp/master.c+0x150 : 150 >
+0200c5fa: d8 ee 40 30              r3 = b[r4+r0] (u)
+0200c5fe: 40 20                    r0 = 0
+0200c600: 13 46                    if (r3 == 0) goto 76 <live_rec_legato+0x68 : 200c64e >
+0200c602: 43 e0 50 01              r3 = 336 <firmware/src/dsp/master.c+0x150 : 150 >
+0200c606: d8 ee 40 33              r3 = b[r4+r3] (u)
+0200c60a: 45 e0 52 01              r5 = 338 <firmware/src/dsp/master.c+0x152 : 152 >
+0200c60e: d8 ee 40 55              r5 = b[r4+r5] (u)
+0200c612: 83 e8 1c 50              if (r5 != r3) goto 56 <live_rec_legato+0x68 : 200c64e >
+0200c616: 43 e0 53 01              r3 = 339 <firmware/src/dsp/master.c+0x152 : 152 >
+0200c61a: d8 ee 40 33              r3 = b[r4+r3] (u)
+0200c61e: 11 17                    r1 = r1.b0 (u)
+0200c620: 81 e8 15 30              if (r3 != r1) goto 42 <live_rec_legato+0x68 : 200c64e >
+0200c624: 41 e0 54 01              r1 = 340 <firmware/src/dsp/master.c+0x154 : 154 >
+0200c628: d8 ee 40 41              r4 = b[r4+r1] (u)
+0200c62c: c1 ff 80 b5 c3 01        r1 = 29603200 <ui_theme_light : 1c3b580 >
+0200c632: 21 18                    r1 += r2
+0200c634: 50 ee 1c 2b              r2 = b[r1+188] (u)
+0200c638: 82 e8 09 40              if (r4 != r2) goto 18 <live_rec_legato+0x68 : 200c64e >
+0200c63c: 50 ee 1a 2b              r2 = b[r1+186] (u)
+0200c640: 02 46                    if (r2 == 0) goto 12 <live_rec_legato+0x68 : 200c64e >
+0200c642: 50 ee 18 1c              r1 = b[r1+200] (u)
+0200c646: 40 21                    r0 = 1
+0200c648: 91 e8 00 03              if (r1 != r3) {
+0200c64c: 40 20                    r0 = 0
+0200c64e: 55 04                    {pc, r5, r4} = [sp++]
+
+live_rec_accept [0x200c650, 0x200c66e)
+0200c650: e0 e1 18 00              r0 = r0 * 0x18
+0200c654: c3 ff c0 de c3 01        r3 = 29613760 <seq : 1c3dec0 >
+0200c65a: 30 18                    r0 += r3
+0200c65c: 43 21                    r3 = 1
+0200c65e: 00 e1 50 01              r0 = r0 + 336
+0200c662: 8b 41                    b[r0+1] = r3
+0200c664: 0b 40                    r3 = b[r0+0] (u)
+0200c666: 8b 42                    b[r0+2] = r3
+0200c668: 89 43                    b[r0+3] = r1
+0200c66a: 8a 44                    b[r0+4] = r2
+0200c66c: 80 00                    rts
+
+brk_preview_interrupt [0x200c66e, 0x200c6d0)
+0200c66e: 74 04                    [--sp] = {rets, r4}
+0200c670: c4 ff 80 b3 c3 01        r4 = 29602688 <ble_img : 1c3b380 >
+0200c676: d0 ec 48 25              r2 = [r4+88]
+0200c67a: 41 e0 bc 01              r1 = 444 <firmware/src/dsp/master.c+0x1BC : 1bc >
+0200c67e: c0 ff 80 b7 c3 01        r0 = 29603712 <draw_mix.hist_ms : 1c3b780 >
+0200c684: d8 ee 00 11              r1 = b[r0+r1] (u)
+0200c688: 72 fe 02 fe              ifs (r2 > -1) goto 4 <brk_preview_interrupt+0x22 : 200c690 >
+0200c68c: 51 e8 1f 00              if ((r1 & 1) == 0) goto 62 <brk_preview_interrupt+0x60 : 200c6ce >
+0200c690: 51 e8 19 00              if ((r1 & 1) == 0) goto 50 <brk_preview_interrupt+0x58 : 200c6c6 >
+0200c694: 41 20                    r1 = 0
+0200c696: 00 e1 b8 01              r0 = r0 + 440
+0200c69a: 89 44                    b[r0+4] = r1
+0200c69c: c0 ef 01 00              [r0+0] &= 0xFFFFFFFE
+0200c6a0: 40 20                    r0 = 0
+0200c6a2: 80 ea 8a 48              call 37140 <brk_src_slice : 20157ba >
+0200c6a6: 80 4d                    if (r0 != 0) goto 26 <brk_preview_interrupt+0x54 : 200c6c2 >
+0200c6a8: 40 21                    r0 = 1
+0200c6aa: 41 20                    r1 = 0
+0200c6ac: 80 ea 85 48              call 37130 <brk_src_slice : 20157ba >
+0200c6b0: 80 48                    if (r0 != 0) goto 16 <brk_preview_interrupt+0x54 : 200c6c2 >
+0200c6b2: 40 22                    r0 = 2
+0200c6b4: 41 20                    r1 = 0
+0200c6b6: 80 ea 80 48              call 37120 <brk_src_slice : 20157ba >
+0200c6ba: 80 43                    if (r0 != 0) goto 6 <brk_preview_interrupt+0x54 : 200c6c2 >
+0200c6bc: 80 14                    r1_r0 = 0
+0200c6be: 80 ea 57 50              call 41134 <breaks_slice_hold : 2016770 >
+0200c6c2: 80 ea c0 92              call 75136 <perf_sync : 201ec46 >
+0200c6c6: 56 ea ff 43              [r4+88] = 0xFFFFFFFF
+0200c6ca: 80 ea ce 4a              call 38300 <breaks_preview_restore : 2015c6a >
+0200c6ce: 54 04                    {pc, r4} = [sp++]
+
+original_sound_bend_id [0x200c6d0, 0x200c6e4)
+0200c6d0: 10 04                    [--sp] = rets
+0200c6d2: 01 16                    r1 = r0
+0200c6d4: 40 20                    r0 = 0
+0200c6d6: 01 f8 04 04              if (r1 == 2) goto 8 <original_sound_bend_id+0x12 : 200c6e2 >
+0200c6da: 10 16                    r0 = r1
+0200c6dc: 80 ea 02 52              call 41988 <original_sound_count : 2016ae4 >
+0200c6e0: f8 3e                    r0 += -2
+0200c6e2: 00 04                    pc = [sp++]
+
+original_sound_bend_id.892 [0x200c6e4, 0x200c6f8)
+0200c6e4: 10 04                    [--sp] = rets
+0200c6e6: 01 16                    r1 = r0
+0200c6e8: 40 20                    r0 = 0
+0200c6ea: 01 f8 04 04              if (r1 == 2) goto 8 <original_sound_bend_id.892+0x12 : 200c6f6 >
+0200c6ee: 10 16                    r0 = r1
+0200c6f0: 80 ea f8 51              call 41968 <original_sound_count : 2016ae4 >
+0200c6f4: f8 3e                    r0 += -2
+0200c6f6: 00 04                    pc = [sp++]
+
+apply_param [0x200f02e, 0x200f2d6)
+0200f02e: 79 04                    [--sp] = {rets, r9-r4}
+0200f030: e2 9c                    sp += -16
+0200f032: 35 16                    r5 = r3
+0200f034: 26 16                    r6 = r2
+0200f036: 14 16                    r4 = r1
+0200f038: 00 fc 8d 0c              if (r0 > 6) goto 282 <.GJTIE683_1_1_+0x5A : 200f156 >
+0200f03c: c7 ff 80 b3 c3 01        r7 = 29602688 <ble_img : 1c3b380 >
+0200f042: 00 01                    tbb [r0]
+0200f044: 04                       < 4 : 0x4 >
+0200f045: 0b                       < 11 : 0xB >
+0200f046: 2c                       < 44 : 0x2C >
+0200f047: 44                       < 68 : 0x44 >
+0200f048: 49                       < 73 : 0x49 >
+0200f049: 51                       < 81 : 0x51 >
+0200f04a: 82                       < 130 : 0x82 >
+0200f04b: 00                       < 0 : 0x0 >
+0200f04c: c0 ff 48 48 c6 01        r0 = 29771848 <d909 : 1c64848 >
+0200f052: 41 16                    r1 = r4
+0200f054: 80 ea 64 02              call 1224 <drum909_set : 200f520 >
+0200f058: 34 9e                    goto 252 <.GJTIE683_1_1_+0x5A : 200f156 >
+0200f05a: 40 16                    r0 = r4
+0200f05c: 61 16                    r1 = r6
+0200f05e: 80 ea 3b 12              call 9334 <drum808_param : 20114d8 >
+0200f062: 30 59                    if (r0 == 0) goto 242 <.GJTIE683_1_1_+0x5A : 200f156 >
+0200f064: 41 d6                    r1 = r4  #
+0200f066: 0f 44                    r7 = b[r0+4] (u)
+0200f068: 88 8c                    r0 = sp + 12
+0200f06a: 62 16                    r2 = r6
+0200f06c: 80 ea 39 30              call 24690 <d8_pmap_at : 20150e2 >
+0200f070: b5 ee 00 00              ifs (r5 <= 0) {
+0200f074: 45 20                    r5 = 0
+0200f076: dc e9 0c 10              r1 = b[sp+12] (u)
+0200f07a: dc e9 0d 30              r3 = b[sp+13] (u)
+0200f07e: 35 e4 51 27              r2 = smin(r5, r7)
+0200f082: c0 ff 04 66 c6 01        r0 = 29779460 <d808 : 1c66604 >
+0200f088: 01 fc 96 08              if (r1 > 4) goto 300 <.GJTIE683_1_1_+0xBC : 200f1b8 >
+0200f08c: 01 01                    tbb [r1]
+0200f08e: 03                       < 3 : 0x3 >
+0200f08f: 8b                       < 139 : 0x8B >
+0200f090: 91                       < 145 : 0x91 >
+0200f091: 95                       < 149 : 0x95 >
+0200f092: 9b                       < 155 : 0x9B >
+0200f093: 00                       < 0 : 0x0 >
+0200f094: 41 16                    r1 = r4
+0200f096: 80 ea 6a 3d              call 31444 <track_sound : 2016b6e >
+0200f09a: 44 86                    goto 268 <.GJTIE683_1_1_+0xAC : 200f1a8 >
+0200f09c: 04 fc 5b 02              if (r4 > 1) goto 182 <.GJTIE683_1_1_+0x5A : 200f156 >
+0200f0a0: e0 e1 a7 4d              r0 = r4 * 0x14E0
+0200f0a4: c1 ff 88 1e c6 01        r1 = 29761160 <original_bass : 1c61e88 >
+0200f0aa: b4 e0 00 81              r8 = r0 + r1
+0200f0ae: 19 e1 dc 84              r9 = r8 + 5340
+0200f0b2: 86 f8 52 06              if (r6 != 3) goto 164 <.GJTIE683_1_1_+0x5E : 200f15a >
+0200f0b6: 50 ee 90 00              r0 = b[r9+0] (u)
+0200f0ba: 80 f8 4e 04              if (r0 != 2) goto 156 <.GJTIE683_1_1_+0x5E : 200f15a >
+0200f0be: c2 ff a6 67 06 02        r2 = 33974182 <s1_part_mod : 20667a6 >
+0200f0c4: 80 16                    r0 = r8
+0200f0c6: 51 16                    r1 = r5
+0200f0c8: c2 00                    call r2
+0200f0ca: 24 85                    goto 138 <.GJTIE683_1_1_+0x5A : 200f156 >
+0200f0cc: 68 8c                    r0 = r6 + 12
+0200f0ce: 51 16                    r1 = r5
+0200f0d0: 80 ea 06 3a              call 29708 <breaks_set : 20164e0 >
+0200f0d4: 24 80                    goto 128 <.GJTIE683_1_1_+0x5A : 200f156 >
+0200f0d6: c0 ff 68 75 c6 01        r0 = 29783400 <fx : 1c67568 >
+0200f0dc: 61 16                    r1 = r6
+0200f0de: 52 16                    r2 = r5
+0200f0e0: 80 ea 08 09              call 4624 <fxbus_set : 20102f4 >
+0200f0e4: 14 98                    goto 112 <.GJTIE683_1_1_+0x5A : 200f156 >
+0200f0e6: 04 fc 36 08              if (r4 > 4) goto 108 <.GJTIE683_1_1_+0x5A : 200f156 >
+0200f0ea: 06 fc 34 08              if (r6 > 4) goto 104 <.GJTIE683_1_1_+0x5A : 200f156 >
+0200f0ee: c8 ff 80 b9 c3 01        r8 = 29604224 <s1c_centered_twin_frames : 1c3b980 >
+0200f0f4: 06 01                    tbb [r6]
+0200f0f6: 03                       < 3 : 0x3 >
+0200f0f7: 73                       < 115 : 0x73 >
+0200f0f8: 83                       < 131 : 0x83 >
+0200f0f9: 93                       < 147 : 0x93 >
+0200f0fa: 9d                       < 157 : 0x9D >
+0200f0fb: 00                       < 0 : 0x0 >
+0200f0fc: 05 fc 9f fe              if (r5 > 127) goto 318 <.GJTIE683_1_1_+0x142 : 200f23e >
+0200f100: f0 e1 50 05              r0 = r5 * r5
+0200f104: 3f e5 9f 00              r0 = utof(r0)
+0200f108: c1 ff 17 b7 d1 38        r1 = 953267991 <_xdata_end+0x36C70788 : 38d1b716 >
+0200f10e: 3f e5 02 01              r0 = r0 * r1 (f)
+0200f112: 8e 84                    r6 = sp + 4
+0200f114: 8f 88                    r7 = sp + 8
+0200f116: 42 24                    r2 = 4
+0200f118: 60 d5                    r1_r0 = r7_r6  #
+0200f11a: 80 22                    [sp+8] = r0
+0200f11c: bf ea 30 88              call -61344 <memcpy : 2000180 >
+0200f120: d0 a3                    r0 = r5 >> 3
+0200f122: c1 ff c8 a9 06 02        r1 = 33991112 <mix_level_control.mix_level_round_up : 206a9c8 >
+0200f128: d8 ee 00 01              r0 = b[r0+r1] (u)
+0200f12c: 61 e1 07 50              r1 = r5 & 0x7
+0200f130: 90 1a                    r0 >>= r1
+0200f132: 60 e1 01 00              r0 = r0 & 0x1
+0200f136: 68 e8 00 60              [r6+0] += r0
+0200f13a: 42 24                    r2 = 4
+0200f13c: 70 16                    r0 = r7
+0200f13e: 61 16                    r1 = r6
+0200f140: bf ea 1e 88              call -61380 <memcpy : 2000180 >
+0200f144: 00 22                    r0 = [sp+8]
+0200f146: 44 84                    goto 264 <.GJTIE683_1_1_+0x154 : 200f250 >
+0200f148: c0 ff 74 d3 c6 01        r0 = 29807476 <mst : 1c6d374 >
+0200f14e: 61 16                    r1 = r6
+0200f150: 52 16                    r2 = r5
+0200f152: 80 ea 23 23              call 17990 <master_set : 201379c >
+0200f156: 02 84                    sp += 16
+0200f158: 59 04                    {pc, r9-r4} = [sp++]
+0200f15a: c2 ff 6e bb 05 02        r2 = 33930094 <s1_mod_crush : 205bb6e >
+0200f160: 40 16                    r0 = r4
+0200f162: 61 16                    r1 = r6
+0200f164: c2 00                    call r2
+0200f166: 00 45                    if (r0 == 0) goto 10 <.GJTIE683_1_1_+0x76 : 200f172 >
+0200f168: c1 ff a0 bb 05 02        r1 = 33930144 <s1_mod_takeover : 205bba0 >
+0200f16e: 40 16                    r0 = r4
+0200f170: c1 00                    call r1
+0200f172: 50 ee 90 00              r0 = b[r9+0] (u)
+0200f176: 41 e1 01 60              r1 = r6 | 0x1
+0200f17a: 81 f8 01 2a              if (r1 != 21) goto 2 <.GJTIE683_1_1_+0x84 : 200f180 >
+0200f17e: 00 4b                    if (r0 == 0) goto 22 <.GJTIE683_1_1_+0x9A : 200f196 >
+0200f180: 81 f8 04 22              if (r1 != 17) goto 8 <.GJTIE683_1_1_+0x90 : 200f18c >
+0200f184: 41 e1 02 00              r1 = r0 | 0x2
+0200f188: 01 f8 05 06              if (r1 == 3) goto 10 <.GJTIE683_1_1_+0x9A : 200f196 >
+0200f18c: 11 3e                    r1 = -2
+0200f18e: 16 fb 7c 00              if ((r6 & r1) != 0) goto 248 <.GJTIE683_1_1_+0x18E : 200f28a >
+0200f192: 80 f8 7a 04              if (r0 != 2) goto 244 <.GJTIE683_1_1_+0x18E : 200f28a >
+0200f196: 43 21                    r3 = 1
+0200f198: 40 16                    r0 = r4
+0200f19a: 61 16                    r1 = r6
+0200f19c: 52 16                    r2 = r5
+0200f19e: 80 ea c4 2b              call 22408 <perf_apply : 201492a >
+0200f1a2: e7 99                    goto -78 <.GJTIE683_1_1_+0x5A : 200f156 >
+0200f1a4: dc e9 0e 00              r0 = b[sp+14] (u)
+0200f1a8: 31 16                    r1 = r3
+0200f1aa: 80 ea 48 13              call 9872 <set_pot : 201183e >
+0200f1ae: e7 93                    goto -90 <.GJTIE683_1_1_+0x5A : 200f156 >
+0200f1b0: 40 18                    r0 += r4
+0200f1b2: 52 ee 00 29              b[r0+144] = r2
+0200f1b6: e7 8f                    goto -98 <.GJTIE683_1_1_+0x5A : 200f156 >
+0200f1b8: 30 18                    r0 += r3
+0200f1ba: 52 ee 0b 29              b[r0+155] = r2
+0200f1be: 80 ea f4 37              call 28648 <kit_apply : 20161aa >
+0200f1c2: e7 89                    goto -110 <.GJTIE683_1_1_+0x5A : 200f156 >
+0200f1c4: 41 1c                    r1 = r4 + r0
+0200f1c6: 52 ee 1e 29              b[r1+158] = r2
+0200f1ca: 41 a2                    r1 = r4 << 2
+0200f1cc: 10 18                    r0 += r1
+0200f1ce: 01 e1 ac 00              r1 = r0 + 172
+0200f1d2: 03 e1 d8 00              r3 = r0 + 216
+0200f1d6: 20 16                    r0 = r2
+0200f1d8: 32 16                    r2 = r3
+0200f1da: 14 87                    goto 78 <.GJTIE683_1_1_+0x12E : 200f22a >
+0200f1dc: 05 fc 3d fe              if (r5 > 127) goto 122 <.GJTIE683_1_1_+0x15E : 200f25a >
+0200f1e0: c0 ff 08 04 02 01        r0 = 16909320 <firmware/src/dsp/master.c+0x1020408 : 1020408 >
+0200f1e6: 50 1b                    r0 *= r5
+0200f1e8: 59 88                    r1 = r5 + 8
+0200f1ea: 91 a4                    r1 = r1 >> 4
+0200f1ec: 10 18                    r0 += r1
+0200f1ee: 3f e5 9f 00              r0 = utof(r0)
+0200f1f2: 60 e0 40 15              r1 = 0x30000000
+0200f1f6: 3f e5 02 01              r0 = r0 * r1 (f)
+0200f1fa: 14 96                    goto 108 <.GJTIE683_1_1_+0x16C : 200f268 >
+0200f1fc: 05 fc 39 fe              if (r5 > 127) goto 114 <.GJTIE683_1_1_+0x176 : 200f272 >
+0200f200: c0 ff 08 04 02 01        r0 = 16909320 <firmware/src/dsp/master.c+0x1020408 : 1020408 >
+0200f206: 50 1b                    r0 *= r5
+0200f208: 59 88                    r1 = r5 + 8
+0200f20a: 91 a4                    r1 = r1 >> 4
+0200f20c: 10 18                    r0 += r1
+0200f20e: 3f e5 9f 00              r0 = utof(r0)
+0200f212: 60 e0 40 15              r1 = 0x30000000
+0200f216: 3f e5 02 01              r0 = r0 * r1 (f)
+0200f21a: 14 92                    goto 100 <.GJTIE683_1_1_+0x184 : 200f280 >
+0200f21c: 40 a2                    r0 = r4 << 2
+0200f21e: 70 18                    r0 += r7
+0200f220: 01 e1 bc 00              r1 = r0 + 188
+0200f224: 02 e1 d0 00              r2 = r0 + 208
+0200f228: 50 16                    r0 = r5
+0200f22a: 80 ea bb 29              call 21366 <x0x_pan_gains : 20145a4 >
+0200f22e: c7 93                    goto -218 <.GJTIE683_1_1_+0x5A : 200f156 >
+0200f230: 40 a2                    r0 = r4 << 2
+0200f232: 80 18                    r0 += r8
+0200f234: 3f e5 8f 15              r1 = itof(r5)
+0200f238: d1 ec 0d 1a              [r0+428] = r1
+0200f23c: c7 8c                    goto -232 <.GJTIE683_1_1_+0x5A : 200f156 >
+0200f23e: 3f e5 8f 05              r0 = itof(r5)
+0200f242: 3f e5 02 00              r0 = r0 * r0 (f)
+0200f246: c1 ff 00 40 1c 46        r1 = 1176256512 <_xdata_end+0x44119072 : 461c4000 >
+0200f24c: 3f e5 03 01              r0 = r0 / r1 (f)
+0200f250: 41 a2                    r1 = r4 << 2
+0200f252: 81 18                    r1 += r8
+0200f254: d1 ec 11 07              [r1+368] = r0
+0200f258: b7 9e                    goto -260 <.GJTIE683_1_1_+0x5A : 200f156 >
+0200f25a: 3f e5 8f 05              r0 = itof(r5)
+0200f25e: c1 ff 00 00 fe 42        r1 = 1123942400 <_xdata_end+0x40F35072 : 42fe0000 >
+0200f264: 3f e5 03 01              r0 = r0 / r1 (f)
+0200f268: 41 a2                    r1 = r4 << 2
+0200f26a: 81 18                    r1 += r8
+0200f26c: d1 ec 15 08              [r1+388] = r0
+0200f270: b7 92                    goto -284 <.GJTIE683_1_1_+0x5A : 200f156 >
+0200f272: 3f e5 8f 05              r0 = itof(r5)
+0200f276: c1 ff 00 00 fe 42        r1 = 1123942400 <_xdata_end+0x40F35072 : 42fe0000 >
+0200f27c: 3f e5 03 01              r0 = r0 / r1 (f)
+0200f280: 41 a2                    r1 = r4 << 2
+0200f282: 81 18                    r1 += r8
+0200f284: d1 ec 19 09              [r1+408] = r0
+0200f288: b7 86                    goto -308 <.GJTIE683_1_1_+0x5A : 200f156 >
+0200f28a: 00 f8 0d 06              if (r0 == 3) goto 26 <.GJTIE683_1_1_+0x1AC : 200f2a8 >
+0200f28e: 80 f8 08 04              if (r0 != 2) goto 16 <.GJTIE683_1_1_+0x1A6 : 200f2a2 >
+0200f292: 41 e0 20 0d              r1 = 3360 <firmware/src/dsp/master.c+0xD20 : d20 >
+0200f296: d8 ee 80 21              r2 = b[r8+r1] (u)
+0200f29a: 41 23                    r1 = 3
+0200f29c: 82 46                    if (r2 != 0) goto 12 <.GJTIE683_1_1_+0x1AE : 200f2aa >
+0200f29e: 11 3f                    r1 = -1
+0200f2a0: 04 84                    goto 8 <.GJTIE683_1_1_+0x1AE : 200f2aa >
+0200f2a2: 41 2c                    r1 = 12
+0200f2a4: 00 f8 01 02              if (r0 == 1) goto 2 <.GJTIE683_1_1_+0x1AE : 200f2aa >
+0200f2a8: 41 22                    r1 = 2
+0200f2aa: 11 e8 00 86              if (r1 == r6) {
+0200f2ae: 01 e1 38 70              r1 = r7 + 56
+0200f2b2: c2 ff ff ff 00 00        r2 = 65535 <firmware/src/dsp/master.c+0xFFFE : fffe >
+0200f2b8: d8 ed 19 24              h[r1+r4<<1] = r2
+0200f2bc: 8b 80                    r3 = sp + 0
+0200f2be: 61 16                    r1 = r6
+0200f2c0: 52 16                    r2 = r5
+0200f2c2: 80 ea 51 2c              call 22690 <original_sound_control_value : 2014b68 >
+0200f2c6: 00 f8 46 01              if (r0 == 0) goto -372 <.GJTIE683_1_1_+0x5A : 200f156 >
+0200f2ca: 80 d6                    r0 = r8  #
+0200f2cc: 02 20                    r2 = [sp]
+0200f2ce: 61 16                    r1 = r6
+0200f2d0: 80 ea 4f 28              call 20638 <original_runtime_param : 2014372 >
+0200f2d4: a7 80                    goto -384 <.GJTIE683_1_1_+0x5A : 200f156 >
+
+s1_patch_boundary [0x2011120, 0x2011296)
+02011120: 7f 04                    [--sp] = {rets, r15-r4}
+02011122: e2 9f                    sp += -4
+02011124: ca ff 80 b5 c3 01        r10 = 29603200 <ui_theme_light : 1c3b580 >
+0201112a: 50 ee a7 06              r0 = b[r10+103] (u)
+0201112e: 80 f8 b0 00              if (r0 != 0) goto 352 <s1_patch_boundary+0x172 : 2011292 >
+02011132: c0 ff 80 b9 c3 01        r0 = 29604224 <s1c_centered_twin_frames : 1c3b980 >
+02011138: 50 ee 0a 13              r1 = b[r0+58] (u)
+0201113c: 81 44                    if (r1 != 0) goto 8 <s1_patch_boundary+0x26 : 2011146 >
+0201113e: 50 ee 0d 13              r1 = b[r0+61] (u)
+02011142: 01 f8 a6 00              if (r1 == 0) goto 332 <s1_patch_boundary+0x172 : 2011292 >
+02011146: c6 ff a8 2b c6 01        r6 = 29764520 <original_bass+0xD20 : 1c62ba8 >
+0201114c: 07 e1 3c 00              r7 = r0 + 60
+02011150: c3 14                    r11 = 0
+02011152: 45 e0 1d 03              r5 = 797 <firmware/src/dsp/master.c+0x31C : 31c >
+02011156: cd ff 80 b7 c3 01        r13 = 29603712 <draw_mix.hist_ms : 1c3b780 >
+0201115c: 4e e0 bc 07              r14 = 1980 <firmware/src/dsp/master.c+0x7BC : 7bc >
+02011160: 41 e0 bd 07              r1 = 1981 <firmware/src/dsp/master.c+0x7BC : 7bc >
+02011164: 44 20                    r4 = 0
+02011166: 44 86                    goto 268 <s1_patch_boundary+0x154 : 2011274 >
+02011168: 53 ee 7e bf              b[r7+-2] = r11
+0201116c: d1 ec d4 c2              r12 = [r13+292]
+02011170: 0c f8 88 00              if (r12 == 0) goto 272 <s1_patch_boundary+0x164 : 2011284 >
+02011174: d8 ee 60 0e              r0 = b[r6+r14] (u)
+02011178: 80 f8 84 04              if (r0 != 2) goto 264 <s1_patch_boundary+0x164 : 2011284 >
+0201117c: d8 ee 60 01              r0 = b[r6+r1] (u)
+02011180: 80 f8 80 02              if (r0 != 1) goto 256 <s1_patch_boundary+0x164 : 2011284 >
+02011184: 51 ee 7f 9f              r9 = b[r7+-1] (u)
+02011188: 50 ee 70 80              r8 = b[r7+0] (u)
+0201118c: 89 f9 03 1a              if (r9 < 13) goto 6 <s1_patch_boundary+0x76 : 2011196 >
+02011190: 3f e1 f3 9f              r15 = r9 + -13
+02011194: 04 87                    goto 14 <s1_patch_boundary+0x84 : 20111a4 >
+02011196: c1 ff 80 4d 03 02        r1 = 33770880 <s1_patch_at : 2034d80 >
+0201119c: 90 16                    r0 = r9
+0201119e: c1 00                    call r1
+020111a0: 50 ee 0c f0              r15 = b[r0+12] (u)
+020111a4: 1f f8 07 2c              if (r15 == 150) goto 14 <s1_patch_boundary+0x96 : 20111b6 >
+020111a8: c1 ff fa de 03 02        r1 = 33808122 <s1_mod_target : 203defa >
+020111ae: 68 40                    r0 = b[r6+0] (u)
+020111b0: c1 00                    call r1
+020111b2: 80 e8 05 f0              if (r15 != r0) goto 10 <s1_patch_boundary+0xA0 : 20111c0 >
+020111b6: c1 ff a0 bb 05 02        r1 = 33930144 <s1_mod_takeover : 205bba0 >
+020111bc: 40 16                    r0 = r4
+020111be: c1 00                    call r1
+020111c0: 89 f9 2d 1a              if (r9 < 13) goto 90 <s1_patch_boundary+0xFE : 201121e >
+020111c4: cf ff 30 bc 05 02        r15 = 33930288 <s1_patch_store_extra : 205bc30 >
+020111ca: 30 e1 e0 62              r0 = r6 + -3360
+020111ce: 33 e1 f3 9f              r3 = r9 + -13
+020111d2: d4 e9 01 80              [sp] = r8
+020111d6: c1 16                    r1 = r12
+020111d8: 42 16                    r2 = r4
+020111da: cf 00                    call r15
+020111dc: 40 a1                    r0 = r4 << 1
+020111de: c1 ff 80 b3 c3 01        r1 = 29602688 <ble_img : 1c3b380 >
+020111e4: 10 18                    r0 += r1
+020111e6: 5c ed 08 13              r1 = h[++r0=56] (s)
+020111ea: 81 fd 08 00              ifs (r1 < 0) goto 16 <s1_patch_boundary+0xDE : 20111fe >
+020111ee: c2 ff a6 67 06 02        r2 = 33974182 <s1_part_mod : 20667a6 >
+020111f4: 54 ed 00 10              r1 = h[r0+0] (s)
+020111f8: 30 e1 e0 62              r0 = r6 + -3360
+020111fc: c2 00                    call r2
+020111fe: c0 ff 80 b3 c3 01        r0 = 29602688 <ble_img : 1c3b380 >
+02011204: d0 28                    r0 += 72
+02011206: d8 ed 0a 34              r3 = h[r0+r4<<1] (s)
+0201120a: 42 22                    r2 = 2
+0201120c: 40 21                    r0 = 1
+0201120e: c0 d6                    r0 = r12  #
+02011210: 80 20                    [sp] = r0
+02011212: 41 16                    r1 = r4
+02011214: 80 ea c5 7d              call 64394 <bass_tag_set : 2020da2 >
+02011218: 41 e0 bd 07              r1 = 1981 <firmware/src/dsp/master.c+0x7BC : 7bc >
+0201121c: 14 93                    goto 102 <s1_patch_boundary+0x164 : 2011284 >
+0201121e: bf e1 21 80              r15 = sextra(r8, p:0, l:8)
+02011222: 41 e0 bd 07              r1 = 1981 <firmware/src/dsp/master.c+0x7BC : 7bc >
+02011226: 8f fd 2d 00              ifs (r15 < 0) goto 90 <s1_patch_boundary+0x164 : 2011284 >
+0201122a: b4 e0 c0 05              r0 = r12 + r5
+0201122e: 38 e1 e3 0f              r8 = r0 + -29
+02011232: 80 16                    r0 = r8
+02011234: 80 ea 2f 00              call 94 <original_sound_valid : 2011296 >
+02011238: 41 e0 bd 07              r1 = 1981 <firmware/src/dsp/master.c+0x7BC : 7bc >
+0201123c: 10 43                    if (r0 == 0) goto 70 <s1_patch_boundary+0x164 : 2011284 >
+0201123e: d8 ee c0 05              r0 = b[r12+r5] (u)
+02011242: 80 f8 1f 04              if (r0 != 2) goto 62 <s1_patch_boundary+0x164 : 2011284 >
+02011246: b4 e0 c0 09              r0 = r12 + r9
+0201124a: 50 18                    r0 += r5
+0201124c: 53 ee 0b fe              b[r0+-21] = r15
+02011250: 40 e0 00 01              r0 = 256 <firmware/src/dsp/master.c+0x100 : 100 >
+02011254: c8 e1 00 99              r9 = r0 << r9
+02011258: 80 16                    r0 = r8
+0201125a: 80 ea ed 2b              call 22490 <original_sound_edit_mask : 2016a38 >
+0201125e: 90 e1 00 19              r1 = r0 | r9
+02011262: 80 16                    r0 = r8
+02011264: 80 ea 87 2d              call 23310 <original_sound_put_mask : 2016d76 >
+02011268: 30 e1 e0 62              r0 = r6 + -3360
+0201126c: 81 16                    r1 = r8
+0201126e: 80 ea 6f 20              call 16606 <s1_part_apply_cell : 2015350 >
+02011272: d7 94                    goto -152 <s1_patch_boundary+0xBC : 20111dc >
+02011274: 78 5e                    r0 = b[r7+-2] (u)
+02011276: 00 46                    if (r0 == 0) goto 12 <s1_patch_boundary+0x164 : 2011284 >
+02011278: b4 e0 40 0a              r0 = r4 + r10
+0201127c: 50 ee 00 0c              r0 = b[r0+192] (u)
+02011280: 00 f8 72 01              if (r0 == 0) goto -284 <s1_patch_boundary+0x48 : 2011168 >
+02011284: c7 23                    r7 += 3
+02011286: 16 e1 e0 64              r6 = r6 + 5344
+0201128a: c4 21                    r4 += 1
+0201128c: cd 20                    r5 += 32
+0201128e: 84 f8 f1 05              if (r4 != 2) goto -30 <s1_patch_boundary+0x154 : 2011274 >
+02011292: 02 81                    sp += 4
+02011294: 5f 04                    {pc, r15-r4} = [sp++]
+
+apply_base [0x20134d2, 0x20135c6)
+020134d2: 79 04                    [--sp] = {rets, r9-r4}
+020134d4: e2 9f                    sp += -4
+020134d6: 24 16                    r4 = r2
+020134d8: 15 16                    r5 = r1
+020134da: 04 fc 49 3e              if (r4 > 31) goto 146 <apply_base+0x9E : 2013570 >
+020134de: 05 fc 47 16              if (r5 > 11) goto 142 <apply_base+0x9E : 2013570 >
+020134e2: 00 fc 45 0c              if (r0 > 6) goto 138 <apply_base+0x9E : 2013570 >
+020134e6: c1 ff 80 b7 c3 01        r1 = 29603712 <draw_mix.hist_ms : 1c3b780 >
+020134ec: d1 ec 14 12              r1 = [r1+292]
+020134f0: 11 5f                    if (r1 == 0) goto 126 <apply_base+0x9E : 2013570 >
+020134f2: 80 f8 1b 04              if (r0 != 2) goto 54 <apply_base+0x5A : 201352c >
+020134f6: 05 fc 19 02              if (r5 > 1) goto 50 <apply_base+0x5A : 201352c >
+020134fa: e0 e1 a7 5d              r0 = r5 * 0x14E0
+020134fe: c2 ff 88 1e c6 01        r2 = 29761160 <original_bass : 1c61e88 >
+02013504: 86 1c                    r6 = r0 + r2
+02013506: 40 e0 dc 14              r0 = 5340 <firmware/src/dsp/master.c+0x14DC : 14dc >
+0201350a: d8 ee 60 00              r0 = b[r6+r0] (u)
+0201350e: 84 f8 19 06              if (r4 != 3) goto 50 <apply_base+0x72 : 2013544 >
+02013512: 80 f8 17 04              if (r0 != 2) goto 46 <apply_base+0x72 : 2013544 >
+02013516: c0 ff b8 b3 c3 01        r0 = 29602744 <mod_ctl : 1c3b3b8 >
+0201351c: c2 ff a6 67 06 02        r2 = 33974182 <s1_part_mod : 20667a6 >
+02013522: d8 ed 0a 15              r1 = h[r0+r5<<1] (s)
+02013526: 60 16                    r0 = r6
+02013528: c2 00                    call r2
+0201352a: 14 82                    goto 68 <apply_base+0x9E : 2013570 >
+0201352c: e2 e1 c0 0f              r2 = r0 * 0x180
+02013530: 21 18                    r1 += r2
+02013532: 52 a5                    r2 = r5 << 5
+02013534: 21 18                    r1 += r2
+02013536: d8 ee 10 34              r3 = b[r1+r4] (u)
+0201353a: 51 16                    r1 = r5
+0201353c: 42 16                    r2 = r4
+0201353e: bf ea 76 dd              call -17684 <apply_param : 200f02e >
+02013542: 04 96                    goto 44 <apply_base+0x9E : 2013570 >
+02013544: 43 e1 01 40              r3 = r4 | 0x1
+02013548: 83 f8 14 2a              if (r3 != 21) goto 40 <apply_base+0xA2 : 2013574 >
+0201354c: 80 53                    if (r0 != 0) goto 38 <apply_base+0xA2 : 2013574 >
+0201354e: 41 20                    r1 = 0
+02013550: 00 f8 04 04              if (r0 == 2) goto 8 <apply_base+0x8A : 201355c >
+02013554: 80 ea c6 1a              call 13708 <original_sound_count : 2016ae4 >
+02013558: 31 e1 fe 0f              r1 = r0 + -2
+0201355c: 40 21                    r0 = 1
+0201355e: 91 e8 00 04              if (r1 != r4) {
+02013562: 40 20                    r0 = 0
+02013564: 02 a6                    r2 = r0 << 6
+02013566: 43 21                    r3 = 1
+02013568: 50 16                    r0 = r5
+0201356a: 41 16                    r1 = r4
+0201356c: 80 ea dd 09              call 5050 <perf_apply : 201492a >
+02013570: 02 81                    sp += 4
+02013572: 59 04                    {pc, r9-r4} = [sp++]
+02013574: 49 e0 01 00              r9 = 1 <firmware/src/dsp/master.c : 0 >
+02013578: 12 3e                    r2 = -2
+0201357a: 47 21                    r7 = 1
+0201357c: 14 ea 80 02              if ((r4 & r2) != 0) {
+02013580: 47 20                    r7 = 0
+02013582: 42 21                    r2 = 1
+02013584: b0 e8 02 00              if (r0 != 2) {
+02013588: 42 20                    r2 = 0
+0201358a: 90 e1 72 82              r8 = r7 & r2
+0201358e: 47 21                    r7 = 1
+02013590: b3 e8 11 00              if (r3 != 17) {
+02013594: 47 20                    r7 = 0
+02013596: 42 e1 02 00              r2 = r0 | 0x2
+0201359a: b2 e8 03 00              if (r2 != 3) {
+0201359e: c1 14                    r9 = 0
+020135a0: 97 fb d5 ff              if ((r7 & r9) != 0) goto -86 <apply_base+0x7C : 201354e >
+020135a4: 88 f8 d3 01              if (r8 != 0) goto -90 <apply_base+0x7C : 201354e >
+020135a8: 50 a5                    r0 = r5 << 5
+020135aa: 10 18                    r0 += r1
+020135ac: 00 e1 00 03              r0 = r0 + 768
+020135b0: 8a 80                    r2 = sp + 0
+020135b2: 41 16                    r1 = r4
+020135b4: bf ea f8 f9              call -3088 <original_sound_value : 20129a8 >
+020135b8: 60 5b                    if (r0 == 0) goto -74 <apply_base+0x9E : 2013570 >
+020135ba: 60 d6                    r0 = r6  #
+020135bc: 02 20                    r2 = [sp]
+020135be: 41 16                    r1 = r4
+020135c0: 80 ea d7 06              call 3502 <original_runtime_param : 2014372 >
+020135c4: e7 95                    goto -86 <apply_base+0x9E : 2013570 >

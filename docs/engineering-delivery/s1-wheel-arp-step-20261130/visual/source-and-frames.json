@@ -1,0 +1,63 @@
+{
+  "source_commit": "218e43176fef8a54faa603024883f142847da37b",
+  "source_tree": "6802338aafc41a6d5cb7c8997710047bb949f58c",
+  "suite_receipt": "/home/agent/dnbox-s1-wheel-arp-20261130/evidence/integrated-host-218e4317",
+  "suite": "ui-synthone-direct",
+  "frame_count": 9,
+  "frames": [
+    {
+      "file": "s1-wheel-route-0.png",
+      "source_path": "/home/agent/dnbox-s1-wheel-arp-20261130/integrated-host-218e4317/build/host/ui-synthone-direct/s1-wheel-route-0.png",
+      "bytes": 173118,
+      "sha256": "0515998badae611310666dd71cffc5474f035863de3d33cb77cf24d148a107cd"
+    },
+    {
+      "file": "s1-wheel-route-1.png",
+      "source_path": "/home/agent/dnbox-s1-wheel-arp-20261130/integrated-host-218e4317/build/host/ui-synthone-direct/s1-wheel-route-1.png",
+      "bytes": 173118,
+      "sha256": "ddc6d2a2bcb457839d6cf91f1429789a9b0915f91722cde9fe2c7f7cd5d3c8da"
+    },
+    {
+      "file": "s1-wheel-route-2.png",
+      "source_path": "/home/agent/dnbox-s1-wheel-arp-20261130/integrated-host-218e4317/build/host/ui-synthone-direct/s1-wheel-route-2.png",
+      "bytes": 173118,
+      "sha256": "4bf1212975426d3801e824bc66a00d1c1ec69c894fdc10cccb663d6caae055d1"
+    },
+    {
+      "file": "s1-wheel-route-3.png",
+      "source_path": "/home/agent/dnbox-s1-wheel-arp-20261130/integrated-host-218e4317/build/host/ui-synthone-direct/s1-wheel-route-3.png",
+      "bytes": 173118,
+      "sha256": "5983b79fafe94f72bfebeb3618611f51d04753aef3719390175e7d588328a8f3"
+    },
+    {
+      "file": "s1-wheel-route-48.png",
+      "source_path": "/home/agent/dnbox-s1-wheel-arp-20261130/integrated-host-218e4317/build/host/ui-synthone-direct/s1-wheel-route-48.png",
+      "bytes": 173118,
+      "sha256": "abe1472006deed66c5cdf1832494959e22d11e997d11df6035663f0b25890b7c"
+    },
+    {
+      "file": "s1-05-2-dark.png",
+      "source_path": "/home/agent/dnbox-s1-wheel-arp-20261130/integrated-host-218e4317/build/host/ui-synthone-direct/s1-05-2-dark.png",
+      "bytes": 173118,
+      "sha256": "71795537fbc7432fbf1416033261770369d975dc36dc80b688e6b85a6a7e3634"
+    },
+    {
+      "file": "s1-05-2-light.png",
+      "source_path": "/home/agent/dnbox-s1-wheel-arp-20261130/integrated-host-218e4317/build/host/ui-synthone-direct/s1-05-2-light.png",
+      "bytes": 173118,
+      "sha256": "c0601bb5254a75b20a921508f6d1099d2a81ba46e62284c5887f25ecd9a4946f"
+    },
+    {
+      "file": "s1-06-2-dark.png",
+      "source_path": "/home/agent/dnbox-s1-wheel-arp-20261130/integrated-host-218e4317/build/host/ui-synthone-direct/s1-06-2-dark.png",
+      "bytes": 173118,
+      "sha256": "67f7681b3614247ce76223d8d25763cafd9c1ea6fff545a96684dff58b129982"
+    },
+    {
+      "file": "s1-06-2-light.png",
+      "source_path": "/home/agent/dnbox-s1-wheel-arp-20261130/integrated-host-218e4317/build/host/ui-synthone-direct/s1-06-2-light.png",
+      "bytes": 173118,
+      "sha256": "9458cecbf5e6ab03429c4583c4761decd58e7fdefab2632436803f952ca49b20"
+    }
+  ]
+}

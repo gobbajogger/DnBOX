@@ -1,0 +1,34 @@
+{
+  "commit": "218e43176fef8a54faa603024883f142847da37b",
+  "tree": "6802338aafc41a6d5cb7c8997710047bb949f58c",
+  "tracked_status": "",
+  "worktree": "/home/agent/dnbox-s1-wheel-arp-20261130/integrated-host-218e4317",
+  "selected_tests": [
+    "synthone-sequence-arp",
+    "synthone-mod-factory",
+    "synthone-mod-law",
+    "synthone-mod-wheel",
+    "ui-arp-keybed",
+    "ui-arp-seq",
+    "ui-arp-engine-compact",
+    "ui-synthone-direct",
+    "ui-synthone-tape",
+    "ui-performance-controls",
+    "ui-seq-piano-roll",
+    "perf-wheel-motion",
+    "rec-37-physical-keys",
+    "freeplay-live-keys",
+    "chicago-modulation-controls",
+    "chicago-drive-controls",
+    "ui-pattern-field-dispatch",
+    "chicago-modulation-hoist"
+  ],
+  "environment": {
+    "X0X_S1C": "0",
+    "X0X_TEST_JOBS": "2",
+    "S1_MOD_STOCK_BANKS": "/home/agent/dnbox-s1-wheel-arp-20261130/preset-inputs/banks",
+    "S1_MOD_STOCK_PACK": "/workspace/scratch/5783b5fcc0f0/build-inputs/nightly-payloads/s1-906.pack"
+  },
+  "pack_sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0"
+}

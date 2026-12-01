@@ -1,0 +1,343 @@
+{
+  "result": "PASS",
+  "model": "pro",
+  "scope": "Review of every indirect transfer left by the scoped dispatch audit in this exact ELF. No whole-firmware, runtime state, timing or hardware claim.",
+  "elf_sha256": "0f17d18411f6e4a6146ac3a985ceb8603e342f3c0127e2e4ed154628d5b353d4",
+  "source_commit": "a161895db982d2bc58e0f559e95b0bcbba2c8974",
+  "source_tree": "6802338aafc41a6d5cb7c8997710047bb949f58c",
+  "source_status": "",
+  "audit_json_sha256": "9cb3ef39899709789853a4e9f45cff227db0a452b03acb3a54fbf5d55f69b036",
+  "audit_script_sha256": "345b30b38136c72a78ef2f762c4c6b1a9168072298d96871a7a401d4f72abb2a",
+  "decoder": {
+    "path": "/workspace/scratch/5783b5fcc0f0/build-inputs/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+    "sha256": "f7e449e2c8001d5ed4493a45d1f5f304c8910418e4074acdc8715079ef64e08a",
+    "mode": "r3"
+  },
+  "disassembly_sha256": "0bad998258c06ee195a26abda71927e9c8268681a8a7faf0cb797e0eb60c8def",
+  "reference": {
+    "path": "/workspace/scratch/c97819977719/emu-baseline/public-emu/crates/fm1-core/src/lib.rs",
+    "repository_commit": "d4afcda318d3e66decfc51bf6e24b2272f6bc86b",
+    "git_blob": "eb8d0ef9b458e00aebec7cce035f8807f6b21f74",
+    "sha256": "3edbe7801ec6aa962e6e6e3709e21013cc9ac359038bdbc3ff7338eed142ac16",
+    "tbb_semantics": "next_pc + 2 * read8(next_pc + index); interpreter and Fast::Tb agree"
+  },
+  "first_fit_comparison": {
+    "elf_sha256": "a76a010fb6211f00750e8c28212632a5734cb5bd11785441e894b1d3e83adc70",
+    "copied_ranges_and_delta_identical": true,
+    "functions": {
+      "midi_in": {
+        "sha256": "cbf74692cabfcacf143a23c69c3d1b4b98f0383e5efb53bc8d7457df1c3c2609",
+        "byte_identical_to_first_fit": false,
+        "only_difference": {
+          "pc": "0x200b83e",
+          "instruction": "r9 = 34025669 <TICKS_PER_STEP+0x5 : 20730c4 >",
+          "first_fit_instruction": "r9 = 34025679 <TICKS_PER_STEP+0x5 : 20730ce >",
+          "resolution": "Correct absolute address of the Pro GM_DRUM data table; no register-call target or switch-table bytes changed."
+        }
+      },
+      "drain": {
+        "sha256": "531afacd5d53f46bffa6a924fb7973647f8c1aecb47c448358addd94c468a448",
+        "byte_identical_to_first_fit": true
+      },
+      "mod_apply": {
+        "sha256": "34799fa0ac5e7a68ac52895a3ac93b5cf74d531f1bac9968cd11a0f9412b2362",
+        "byte_identical_to_first_fit": true
+      },
+      "live_rec_legato": {
+        "sha256": "b35cf7c6be7037cfead24d951794ab7031d81dc473c0d88c10b0101a5c68751e",
+        "byte_identical_to_first_fit": true
+      },
+      "live_rec_accept": {
+        "sha256": "1ee584c11a818abc6d763f81b0fa8ad84fcc10053960849aa5720cd935159e5f",
+        "byte_identical_to_first_fit": true
+      },
+      "brk_preview_interrupt": {
+        "sha256": "fc4e85cbd5286f9807c515484a722a75fb0739d4453bc4824a40e057abc37118",
+        "byte_identical_to_first_fit": true
+      },
+      "original_sound_bend_id": {
+        "sha256": "fbb3e46a0989652751cf762b9e5db35ead81dbbea8f3599004a94f8efad723b2",
+        "byte_identical_to_first_fit": true
+      },
+      "original_sound_bend_id.892": {
+        "sha256": "14ba86d8862f8f13e6b6462ed0d195538d1c945eaa9c71886b4a51cb534fb5de",
+        "byte_identical_to_first_fit": true
+      },
+      "apply_param": {
+        "sha256": "8091a2070ea7dd9b14c46364b973bf17179e35e619bb4cf01cc61b5434e1690b",
+        "byte_identical_to_first_fit": true
+      },
+      "s1_patch_boundary": {
+        "sha256": "4630e96affd08eb8bab965c33a5f7ca87be0a847cc1929b1936f904c10a841b7",
+        "byte_identical_to_first_fit": true
+      },
+      "apply_base": {
+        "sha256": "3fac1068f26c58acc80832924346adde42a78ae26d4d9b526b70489c5b69ebf0",
+        "byte_identical_to_first_fit": true
+      }
+    }
+  },
+  "register_transfers": [
+    {
+      "function": "midi_in",
+      "pc": "0x200b750",
+      "instruction": "call r3",
+      "target": "seq_advance",
+      "target_load_address": "0x20073fa",
+      "target_copied_address": "0x1c0f27a",
+      "observed_provenance": "r3 = loaded s1_hot_delta + literal seq_advance",
+      "source_contract": "FM1_SEQ_CONTROL_ENTRY / FM1_DRUM_CONTROL_ENTRY via FM1_RENDER_ENTRY; fm1_guard assigns s1_hot_delta only zero or _s1_hot_start - _s1_hot_load",
+      "review": "Revalidated exact instruction sequence and symbol addresses. Explicit intended relocation."
+    },
+    {
+      "function": "midi_in",
+      "pc": "0x200b8a8",
+      "instruction": "call r10",
+      "target": "s_drum",
+      "target_load_address": "0x2007bf2",
+      "target_copied_address": "0x1c0fa72",
+      "observed_provenance": "r10 = [r7] + r6; r7 holds s1_hot_delta address and r6 holds literal s_drum",
+      "source_contract": "FM1_SEQ_CONTROL_ENTRY / FM1_DRUM_CONTROL_ENTRY via FM1_RENDER_ENTRY; fm1_guard assigns s1_hot_delta only zero or _s1_hot_start - _s1_hot_load",
+      "review": "Revalidated exact instruction sequence and symbol addresses. Explicit intended relocation."
+    },
+    {
+      "function": "drain",
+      "pc": "0x200be1e",
+      "instruction": "call r3",
+      "target": "seq_advance",
+      "target_load_address": "0x20073fa",
+      "target_copied_address": "0x1c0f27a",
+      "observed_provenance": "r3 = [r10] + r1; r10 holds s1_hot_delta address and r1 holds literal seq_advance",
+      "source_contract": "FM1_SEQ_CONTROL_ENTRY / FM1_DRUM_CONTROL_ENTRY via FM1_RENDER_ENTRY; fm1_guard assigns s1_hot_delta only zero or _s1_hot_start - _s1_hot_load",
+      "review": "Revalidated exact instruction sequence and symbol addresses. Explicit intended relocation."
+    },
+    {
+      "function": "drain",
+      "pc": "0x200c05e",
+      "instruction": "call r3",
+      "target": "seq_advance",
+      "target_load_address": "0x20073fa",
+      "target_copied_address": "0x1c0f27a",
+      "observed_provenance": "r3 = [r10] + r1; same delta owner, literal seq_advance reloaded",
+      "source_contract": "FM1_SEQ_CONTROL_ENTRY / FM1_DRUM_CONTROL_ENTRY via FM1_RENDER_ENTRY; fm1_guard assigns s1_hot_delta only zero or _s1_hot_start - _s1_hot_load",
+      "review": "Revalidated exact instruction sequence and symbol addresses. Explicit intended relocation."
+    },
+    {
+      "function": "drain",
+      "pc": "0x200c180",
+      "instruction": "call r5",
+      "target": "s_drum",
+      "target_load_address": "0x2007bf2",
+      "target_copied_address": "0x1c0fa72",
+      "observed_provenance": "r5 = loaded s1_hot_delta + literal s_drum",
+      "source_contract": "FM1_SEQ_CONTROL_ENTRY / FM1_DRUM_CONTROL_ENTRY via FM1_RENDER_ENTRY; fm1_guard assigns s1_hot_delta only zero or _s1_hot_start - _s1_hot_load",
+      "review": "Revalidated exact instruction sequence and symbol addresses. Explicit intended relocation."
+    }
+  ],
+  "table_transfers": [
+    {
+      "function": "midi_in",
+      "pc": "0x200b4f8",
+      "table": ".GJTIS1297_0_0_",
+      "table_range": [
+        "0x200b4fa",
+        "0x200b500"
+      ],
+      "guard_pc": "0x200b4f4",
+      "guard": "if (r0 > 5) goto 118 <.GJTIE1297_0_0_+0x6E : 200b56e >",
+      "index_max": 5,
+      "table_hex": "033a3a0b2128",
+      "padding_bytes": 0,
+      "targets": [
+        "0x200b500",
+        "0x200b56e",
+        "0x200b56e",
+        "0x200b510",
+        "0x200b53c",
+        "0x200b54a"
+      ],
+      "all_targets_in_function_on_instruction_boundaries": true,
+      "index_unchanged_between_guard_and_table": true
+    },
+    {
+      "function": "midi_in",
+      "pc": "0x200b596",
+      "table": ".GJTIS1297_1_1_",
+      "table_range": [
+        "0x200b598",
+        "0x200b59e"
+      ],
+      "guard_pc": "0x200b592",
+      "guard": "if (r1 > 4) goto 22 <.GJTIE1297_1_1_+0xE : 200b5ac >",
+      "index_max": 4,
+      "table_hex": "030a5d646c00",
+      "padding_bytes": 1,
+      "targets": [
+        "0x200b59e",
+        "0x200b5ac",
+        "0x200b652",
+        "0x200b660",
+        "0x200b670"
+      ],
+      "all_targets_in_function_on_instruction_boundaries": true,
+      "index_unchanged_between_guard_and_table": true
+    },
+    {
+      "function": "apply_param",
+      "pc": "0x200f042",
+      "table": ".GJTIS683_0_0_",
+      "table_range": [
+        "0x200f044",
+        "0x200f04c"
+      ],
+      "guard_pc": "0x200f038",
+      "guard": "if (r0 > 6) goto 282 <.GJTIE683_1_1_+0x5A : 200f156 >",
+      "index_max": 6,
+      "table_hex": "040b2c4449518200",
+      "padding_bytes": 1,
+      "targets": [
+        "0x200f04c",
+        "0x200f05a",
+        "0x200f09c",
+        "0x200f0cc",
+        "0x200f0d6",
+        "0x200f0e6",
+        "0x200f148"
+      ],
+      "all_targets_in_function_on_instruction_boundaries": true,
+      "index_unchanged_between_guard_and_table": true
+    },
+    {
+      "function": "apply_param",
+      "pc": "0x200f08c",
+      "table": ".GJTIS683_2_2_",
+      "table_range": [
+        "0x200f08e",
+        "0x200f094"
+      ],
+      "guard_pc": "0x200f088",
+      "guard": "if (r1 > 4) goto 300 <.GJTIE683_1_1_+0xBC : 200f1b8 >",
+      "index_max": 4,
+      "table_hex": "038b91959b00",
+      "padding_bytes": 1,
+      "targets": [
+        "0x200f094",
+        "0x200f1a4",
+        "0x200f1b0",
+        "0x200f1b8",
+        "0x200f1c4"
+      ],
+      "all_targets_in_function_on_instruction_boundaries": true,
+      "index_unchanged_between_guard_and_table": true
+    },
+    {
+      "function": "apply_param",
+      "pc": "0x200f0f4",
+      "table": ".GJTIS683_1_1_",
+      "table_range": [
+        "0x200f0f6",
+        "0x200f0fc"
+      ],
+      "guard_pc": "0x200f0ea",
+      "guard": "if (r6 > 4) goto 104 <.GJTIE683_1_1_+0x5A : 200f156 >",
+      "index_max": 4,
+      "table_hex": "037383939d00",
+      "padding_bytes": 1,
+      "targets": [
+        "0x200f0fc",
+        "0x200f1dc",
+        "0x200f1fc",
+        "0x200f21c",
+        "0x200f230"
+      ],
+      "all_targets_in_function_on_instruction_boundaries": true,
+      "index_unchanged_between_guard_and_table": true
+    }
+  ],
+  "absolute_wheel_calls": [
+    {
+      "function": "apply_param",
+      "pc": "0x200f0c8",
+      "instruction": "call r2",
+      "target": "0x20667a6",
+      "symbols": [
+        "s1_part_mod"
+      ]
+    },
+    {
+      "function": "apply_param",
+      "pc": "0x200f164",
+      "instruction": "call r2",
+      "target": "0x205bb6e",
+      "symbols": [
+        "s1_mod_crush"
+      ]
+    },
+    {
+      "function": "apply_param",
+      "pc": "0x200f170",
+      "instruction": "call r1",
+      "target": "0x205bba0",
+      "symbols": [
+        "s1_mod_takeover"
+      ]
+    },
+    {
+      "function": "s1_patch_boundary",
+      "pc": "0x201119e",
+      "instruction": "call r1",
+      "target": "0x2034d80",
+      "symbols": [
+        "s1_patch_at"
+      ]
+    },
+    {
+      "function": "s1_patch_boundary",
+      "pc": "0x20111b0",
+      "instruction": "call r1",
+      "target": "0x203defa",
+      "symbols": [
+        "s1_mod_target"
+      ]
+    },
+    {
+      "function": "s1_patch_boundary",
+      "pc": "0x20111be",
+      "instruction": "call r1",
+      "target": "0x205bba0",
+      "symbols": [
+        "s1_mod_takeover"
+      ]
+    },
+    {
+      "function": "s1_patch_boundary",
+      "pc": "0x20111da",
+      "instruction": "call r15",
+      "target": "0x205bc30",
+      "symbols": [
+        "s1_patch_store_extra"
+      ]
+    },
+    {
+      "function": "s1_patch_boundary",
+      "pc": "0x20111fc",
+      "instruction": "call r2",
+      "target": "0x20667a6",
+      "symbols": [
+        "s1_part_mod"
+      ]
+    },
+    {
+      "function": "apply_base",
+      "pc": "0x2013528",
+      "instruction": "call r2",
+      "target": "0x20667a6",
+      "symbols": [
+        "s1_part_mod"
+      ]
+    }
+  ],
+  "reviewed_table_entries": 28,
+  "unreachable_padding_bytes": 4,
+  "direct_transfer_count": 451
+}

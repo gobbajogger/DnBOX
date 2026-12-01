@@ -1289,10 +1289,13 @@ static void smk_wheels(void)
         if (cut_part >= 0) {
             /* mw 0 is down (closed / min depth). mw 127 is up (open / max depth). */
             want = mw;
-            PARAM_TRACE(PARAM_WHEEL_MOD, T_303, cut_part,
-                        engine_bass_mod_param(cut_part), (int)want);
-            engine_bass_mod(cut_part, (int)want);
-            motion_touch(PR(R_ENG, T_303, cut_part, engine_bass_mod_param(cut_part)));
+            int param = engine_bass_mod_param(cut_part);
+            /* Routing can become OFF while this gesture still owns a part. */
+            if (param >= 0) {
+                PARAM_TRACE(PARAM_WHEEL_MOD, T_303, cut_part, param, (int)want);
+                engine_bass_mod(cut_part, (int)want);
+                motion_touch(PR(R_ENG, T_303, cut_part, param));
+            }
             if (!mw)
                 cut_part = -1;
         }

@@ -898,8 +898,41 @@ static uint8_t perf_seen[NBASS][3] = {{64, 0, 0}, {64, 0, 0}};
 static int16_t mod_ctl[NBASS] = {-1, -1};
 static volatile uint8_t ext_touch[NBASS];           /* ISR -> UI: bit0 bend, bit1 mod moved by ext MIDI */
 static int mod_param(int v)
-{ return original_bass[v].kind == ORIGINAL_SOUND_JUNO ? 2 : original_bass[v].kind == ORIGINAL_SOUND_SYNTHONE ? -1 :
-    original_bass[v].kind == ORIGINAL_SOUND_MIAMI ? ORIGINAL_MIAMI_WOBBLE_DEPTH : ORIGINAL_CHICAGO_CUTOFF; }
+{
+    if (original_bass[v].kind == ORIGINAL_SOUND_SYNTHONE) {
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+        return original_bass[v].dsp.synthone.mod_route ? ORIGINAL_SYNTHONE_MOD : -1;
+#else
+        return -1;
+#endif
+    }
+    return original_bass[v].kind == ORIGINAL_SOUND_JUNO ? 2 :
+        original_bass[v].kind == ORIGINAL_SOUND_MIAMI ? ORIGINAL_MIAMI_WOBBLE_DEPTH : ORIGINAL_CHICAGO_CUTOFF;
+}
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+static int s1_mod_crush(int v, int parameter)
+{
+    return parameter == (int)ORIGINAL_SYNTHONE_CRUSH &&
+        original_bass[v].kind == ORIGINAL_SOUND_SYNTHONE &&
+        original_bass[v].dsp.synthone.mod_route == S1_MOD_CRUSH_ROUTE;
+}
+static void s1_mod_takeover(int v)
+{
+    mod_ctl[v] = -1;
+    original_bass[v].dsp.synthone.mod_active = 0;
+    if (seq.playing) {
+        const int part = PART_303A + v;
+        int k = FM1_XIP_ENTRY(motion_find)(mot.lane, seq.ppat[part], part, T_303,
+                                         v, ORIGINAL_SYNTHONE_MOD);
+        if (k >= 0) {
+            /* Audio boundary: hold_req alone waits for the next step. */
+            mot.rt[k].ramp = 0;
+            mot.rt[k].applied = MOT_NONE;
+            mot.rt[k].hold_req = 1;
+        }
+    }
+}
+#endif
 static float mix_level_from_pot(int v)
 {
     return (unsigned)v<128u ? mix_level_control((unsigned)v) : (float)v*(float)v/(100.0f*100.0f);
@@ -913,6 +946,16 @@ static void apply_param(int t, int v, int i, int val)    /* ISR */
     case T_303:
         if (v < 0 || v >= NBASS)
             break;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+        if (original_bass[v].kind == ORIGINAL_SOUND_SYNTHONE && i == (int)ORIGINAL_SYNTHONE_MOD) {
+            FM1_XIP_ENTRY(s1_part_mod)(&original_bass[v].dsp.synthone, val);
+#ifdef X0X_HOST
+            perf_seen[v][2] = (uint8_t)val;
+#endif
+            break;
+        }
+        if (FM1_XIP_ENTRY(s1_mod_crush)(v, i)) FM1_XIP_ENTRY(s1_mod_takeover)(v);
+#endif
         if (original_sound_is_performance(original_bass[v].kind, (unsigned)i)) { perf_apply(v, i, val, 1); break; }
         if (i == mod_param(v)) {
             mod_ctl[v] = -1;
@@ -956,7 +999,15 @@ void engine_set(int t, int v, int i, int val)
      * Keep publication and takeover together against MIDI/audio interrupts. */
     uint32_t lock = plat_cq_lock();
     if (cq_put((uint32_t)t, (uint32_t)v, (uint32_t)i, (uint32_t)val) &&
-        t == T_303 && (unsigned)v < NBASS && i == mod_param(v)) mod_ctl[v] = -1;
+        t == T_303 && (unsigned)v < NBASS) {
+        if (i == mod_param(v)) mod_ctl[v] = -1;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+        if (s1_mod_crush(v, i)) {
+            mod_ctl[v] = -1;
+            original_bass[v].dsp.synthone.mod_active = 0;
+        }
+#endif
+    }
     plat_cq_unlock(lock);
 }
 X0X_COLD int engine_lane_gain_get(const sound_t *s, int part)
@@ -985,6 +1036,12 @@ static void apply_base(int t, int v, int i)
 {
     if (!mot_base_snd || (unsigned)t >= NTARGETS || (unsigned)v >= NVOICES_MAX || (unsigned)i >= NPARAMS_MAX) return;
     if (t == T_303 && (unsigned)v < NBASS) {
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+        if (original_bass[v].kind == ORIGINAL_SOUND_SYNTHONE && i == (int)ORIGINAL_SYNTHONE_MOD) {
+            FM1_XIP_ENTRY(s1_part_mod)(&original_bass[v].dsp.synthone, mod_ctl[v]);
+            return;
+        }
+#endif
         float value;
         if (original_sound_is_performance(original_bass[v].kind, (unsigned)i)) {
             perf_apply(v, i, (unsigned)i == original_sound_bend_id(original_bass[v].kind) ? 64 : 0, 1);
@@ -1527,7 +1584,15 @@ int engine_bass_ext_touch(int v)                   /* UI: take the ext-MIDI bend
 { if ((unsigned)v >= NBASS) return 0; int t = ext_touch[v]; ext_touch[v] = 0; return t; }
 int engine_bass_mod_param(int v) { return (unsigned)v < NBASS ? mod_param(v) : -1; }
 int engine_bass_mod_value(int v, int parameter)
-{ return (unsigned)v < NBASS && parameter == mod_param(v) ? mod_ctl[v] : -1; }
+{
+    if ((unsigned)v >= NBASS) return -1;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    /* The legacy CRUSH knob runs opposite to its native Hz destination. */
+    if (s1_mod_crush(v, parameter) && original_bass[v].dsp.synthone.mod_active)
+        return 128 - original_bass[v].dsp.synthone.mod_active;
+#endif
+    return parameter == mod_param(v) ? mod_ctl[v] : -1;
+}
 #ifdef X0X_HOST
 int engine_bass_perf(int v, int which, int live) /* host test: 0 bend, 1 damper, 2 mod; last applied or live */
 {
@@ -1923,6 +1988,11 @@ static void original_midi_context(void)
 }
 
 /* noinline: keeps GM_DRUM lookup out of engine_render when the map is shared with seq */
+/* Size-optimize event dispatch only; sample processing keeps its existing
+ * optimization. app.ld keeps newly outlined callees in the copied code image. */
+#ifdef __clang__
+__attribute__((minsize))
+#endif
 __attribute__((noinline)) static void midi_in(uint32_t pkt)
 {
     uint8_t st = (uint8_t)(pkt >> 8), d1 = (uint8_t)(pkt >> 16) & 0x7F, d2 = (uint8_t)(pkt >> 24) & 0x7F;
@@ -2148,6 +2218,9 @@ static void engine_notes_off_apply(void)
 #endif
 }
 
+#ifdef __clang__
+__attribute__((minsize))
+#endif
 static void drain(void)
 {
     original_midi_context();
