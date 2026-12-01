@@ -3499,7 +3499,7 @@ static uint32_t plan_pick(uint32_t n)
     {
         /* The 808 stays on core 1 (its split body with core 1 busy otherwise
          * is not used). One synth of the pair joins it, with or without the
-         * 909; keep the current choice unless another is 1/8 cheaper
+         * 909; keep the current choice unless another is 1/16 cheaper
          * (plan_cost of the measured per-job costs). eng_plan keeps the idle
          * jobs' bits so a job that starts later lands on the same core. */
         const uint32_t synths = second_synth_peer() & ok;
@@ -3509,7 +3509,7 @@ static uint32_t plan_pick(uint32_t n)
                 c[j] = (act >> j & 1u) ? eng_job_cost[j] * nn / 256u : 0u;
             bc = ~0u;
             for (s = JB_B + 1u; s-- > JB_A;)           /* ties: part B moves */
-                for (w = 0; w < 2u; w++) {
+                for (w = 2u; w-- > 0u;) {               /* ties (a kit not measured yet): the 909 joins core 1 */
                     if (!(synths >> s & 1u))
                         continue;
                     m = 1u << s | 1u << JB_808 | w << JB_909;
@@ -3517,7 +3517,7 @@ static uint32_t plan_pick(uint32_t n)
                     if (k < bc) { bc = k; best = m; }
                 }
             if (!(cur & synths) || (cur & synths) == synths || !(cur >> JB_808 & 1u) ||
-                (cur & ~(synths | 1u << JB_808 | 1u << JB_909)) || bc * 8u < plan_cost(cur & act, c) * 7u)
+                (cur & ~(synths | 1u << JB_808 | 1u << JB_909)) || bc * 16u < plan_cost(cur & act, c) * 15u)
                 eng_plan = (uint8_t)best;
             return eng_plan & act & ok;
         }
