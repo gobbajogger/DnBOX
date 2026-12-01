@@ -1,0 +1,6 @@
+{
+  "status": "PATCH_CONTEXT_FAILURE_NO_SOURCE_CHANGE",
+  "candidate_sha256_after_failure": "7825da6971152576656eee6f19898c1abe8c1d1cb2fe16ff5702abcd27a7cb8a",
+  "error": "apply_patch could not match void voice_update_prepared_controls at the start of its line; the actual line also contains static attributes. No hunk was applied.",
+  "correction": "Retry with the unique shared-call line as context."
+}

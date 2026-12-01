@@ -1,0 +1,822 @@
+{
+  "status": "BOTH_MODELS_FIT_ONE_KERNEL_SHARED_CONTROLS_CLOSURE_STATIC_ABI_PASS",
+  "source_commit": "071b7de448f31a94411625a1d189025d3e3acd35",
+  "base_commit": "65658f6c24946fa7a64aa8882e9b87694a348eb2",
+  "source_setup": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/source-setup.json",
+    "bytes": 5439,
+    "sha256": "39465e1e76c926a582be2da14f90864b36f7d909e6095f7da6056cf3ff73d0d5"
+  },
+  "analyzer": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/analyze_shared_control_batch_builds.py",
+    "bytes": 11732,
+    "sha256": "302fa5da7d507dd551c3b4ecfdae5249d577bb21d81e466dc34060ee43d5b5d5"
+  },
+  "models": {
+    "elite": {
+      "receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/receipt.json",
+        "bytes": 16507,
+        "sha256": "99d4b93335c62c4d445639fefb41cb727ca14ee242ccf3518768e23f273a743e"
+      },
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-elite/smk37-elite/x0x.elf",
+        "bytes": 671532,
+        "sha256": "ac03e2ca5dfbeb568301490c241bf5d68c0c0ea8451b51b699b2d8d505c9e540"
+      },
+      "app": {
+        "path": "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-elite/smk37-elite/x0x.bin",
+        "bytes": 552340,
+        "sha256": "87cea42a89d67a1d70c8c80a6c7659307fb64d21961d1e4f0ee332c6f680316d"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-elite/x0x-smk37-elite.fwsc",
+        "bytes": 857761,
+        "sha256": "1036c090967162a1948987dc5069b8daa21be732f946cccf52b31fb50ef95641"
+      },
+      "app_bytes": 552340,
+      "xip_free_bytes": 332,
+      "app_delta_vs_guard": 320,
+      "permanent_bytes": 50212,
+      "leased_bytes": 86180,
+      "pool_margin_bytes": 688,
+      "ordinary_ram_free_bytes": 724,
+      "full_and_idle_audits_pass": true,
+      "audited_relative_transfers": 7088,
+      "generic_kernel_bodies": 1,
+      "shared_control_bodies": 1,
+      "functions": {
+        "voice_update_shared_controls": {
+          "pc": "0x2006b0a",
+          "bytes": 1288,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 16,
+            "own_frame_bytes": 68
+          },
+          "code_sha256": "eab09e16de7af7c76012c3a1fefaed6a95e13bcf82fb2126667024b1d73e7552",
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/voice_update_shared_controls.function.txt",
+            "bytes": 18917,
+            "sha256": "11b6fc8350e77ea7001bb4bdebe98692bc8c017e0a1cb0daec0fc1ba003c66d4"
+          }
+        },
+        "voice_update_prepared_controls": {
+          "pc": "0x2001708",
+          "bytes": 140,
+          "own_frame": {
+            "saved_register_bytes": 16,
+            "local_bytes": 0,
+            "own_frame_bytes": 16
+          },
+          "code_sha256": "947f39410d7ae40987b719660a04f5747abc1f7114df6a1637f72230e61197af",
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/voice_update_prepared_controls.function.txt",
+            "bytes": 2789,
+            "sha256": "e955c476824e5482653c0318ed56f500ca50db5adfd6a0d55e342c8bf8ecbdb4"
+          }
+        },
+        "voice_run_generic": {
+          "pc": "0x2007388",
+          "bytes": 1620,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 68,
+            "own_frame_bytes": 120
+          },
+          "code_sha256": "2ab0b7807a6390d9f25d2967f636bf4f01fef56bae6870e5948462423492c1b6",
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/voice_run_generic.function.txt",
+            "bytes": 26140,
+            "sha256": "ed978da8fb24bcc8db761a424a5916f4c59a9cd2c987d8adb86eda23174ad543"
+          }
+        },
+        "voice_run_prepared_steady_edge": {
+          "pc": "0x200142e",
+          "bytes": 730,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 8,
+            "own_frame_bytes": 60
+          },
+          "code_sha256": "68e9cf6df95014bf099e7d8b1e73134fd2bba7ac52bb5e4997d10ee2d16e734c",
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/voice_run_prepared_steady_edge.function.txt",
+            "bytes": 11151,
+            "sha256": "d64ac18e17fb6615320e7a5e7def01e4b03c48a028e49eb5887851879c122a72"
+          }
+        },
+        "voice_run_prepared_edge": {
+          "pc": "0x200181e",
+          "bytes": 1174,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 28,
+            "own_frame_bytes": 80
+          },
+          "code_sha256": "87a9de837fe10f1a9c84f6733540203ef347ef1d4c14e2baa683d3520a626e9f",
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/voice_run_prepared_edge.function.txt",
+            "bytes": 17543,
+            "sha256": "c47e2ab36bc079a3b301065112903944ef931a7eb126f51059b85411555af329"
+          }
+        },
+        "voice_run_prepared": {
+          "pc": "0x2001cb4",
+          "bytes": 530,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 8,
+            "own_frame_bytes": 60
+          },
+          "code_sha256": "f9005f728d3b44fee34ede4c6314575f40bd794f55fc25bae07074e872df5d32",
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/voice_run_prepared.function.txt",
+            "bytes": 7540,
+            "sha256": "ead4fcb204fc2c15bfc8cdd4a9ede42bf95dbceea8ac1942f33d55bf43ea7368"
+          }
+        },
+        "s1c_render": {
+          "pc": "0x2009ed0",
+          "bytes": 4716,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 820,
+            "own_frame_bytes": 872
+          },
+          "code_sha256": "5ee37061422a6faf7a6e9974bc90711f4a56b942b0adda01de44e9fdadde9211",
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/s1c_render.function.txt",
+            "bytes": 80472,
+            "sha256": "26e0fd6908f18073c49d84cb795259527839ec8104ab38e46319356827869455"
+          }
+        },
+        "split_upper": {
+          "pc": "0x200b13c",
+          "bytes": 478,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 60,
+            "own_frame_bytes": 112
+          },
+          "code_sha256": "82e287ecde3099f59c324bd00e15ed962b51e04d5a16b1cfe7a11de47485f51d",
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/split_upper.function.txt",
+            "bytes": 8479,
+            "sha256": "51d3f228cf8e8b0043d065f51816f511fba007d97aeb8451f78132b71b010f0a"
+          }
+        },
+        "shape_morph": {
+          "pc": "0x2007012",
+          "bytes": 520,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 16,
+            "own_frame_bytes": 68
+          },
+          "code_sha256": "c165ee7557bf9a6f9bb155a1748c9d7b0ceafc507ad64065209e40009b394924",
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/shape_morph.function.txt",
+            "bytes": 8083,
+            "sha256": "608ab9bd4f535dd9c977dafc5fe842c7afc5412c07a875e92232aacdb1ce6d63"
+          }
+        },
+        "osc_pair": {
+          "pc": "0x200721a",
+          "bytes": 366,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 28,
+            "own_frame_bytes": 80
+          },
+          "code_sha256": "e6efd39b50764670944e36735cff20fc6b772cd89c909c81fb80bafa275d161e",
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/osc_pair.function.txt",
+            "bytes": 5833,
+            "sha256": "1dcd96a9b15d47fc95160282470b7bbb30cb6104ac77de868e1e73ff9a390923"
+          }
+        }
+      },
+      "named_function_size_changes": [
+        {
+          "name": "s1c_render",
+          "before": 4626,
+          "after": 4716,
+          "delta": 90
+        },
+        {
+          "name": "split_upper",
+          "before": 414,
+          "after": 478,
+          "delta": 64
+        },
+        {
+          "name": "voice_run_generic",
+          "before": 1462,
+          "after": 1620,
+          "delta": 158
+        }
+      ],
+      "permanent_delta_vs_guard": 312,
+      "shared_control_body_changes": {
+        "scope": "Seven relative call displacements to the same relocated lfo01/lfo10 functions; every other instruction byte and all instruction addresses unchanged",
+        "relocations": [
+          {
+            "pc": "0x2006b84",
+            "callee": "lfo01",
+            "before_target": "0x200c3da",
+            "after_target": "0x200c510",
+            "before_instruction": {
+              "bytes": "80ea292c",
+              "operation": "call 22610 <lfo01 : 200c3da >",
+              "line": "2006b84:    80 ea 29 2c       \tcall 22610 <lfo01 : 200c3da >"
+            },
+            "after_instruction": {
+              "bytes": "80eac42c",
+              "operation": "call 22920 <lfo01 : 200c510 >",
+              "line": "2006b84:    80 ea c4 2c       \tcall 22920 <lfo01 : 200c510 >"
+            }
+          },
+          {
+            "pc": "0x2006c22",
+            "callee": "lfo01",
+            "before_target": "0x200c3da",
+            "after_target": "0x200c510",
+            "before_instruction": {
+              "bytes": "80eada2b",
+              "operation": "call 22452 <lfo01 : 200c3da >",
+              "line": "2006c22:    80 ea da 2b       \tcall 22452 <lfo01 : 200c3da >"
+            },
+            "after_instruction": {
+              "bytes": "80ea752c",
+              "operation": "call 22762 <lfo01 : 200c510 >",
+              "line": "2006c22:    80 ea 75 2c       \tcall 22762 <lfo01 : 200c510 >"
+            }
+          },
+          {
+            "pc": "0x2006d14",
+            "callee": "lfo10",
+            "before_target": "0x200c3a8",
+            "after_target": "0x200c4de",
+            "before_instruction": {
+              "bytes": "80ea482b",
+              "operation": "call 22160",
+              "line": "2006d14:    80 ea 48 2b       \t\tcall 22160"
+            },
+            "after_instruction": {
+              "bytes": "80eae32b",
+              "operation": "call 22470",
+              "line": "2006d14:    80 ea e3 2b       \t\tcall 22470"
+            }
+          },
+          {
+            "pc": "0x2006d42",
+            "callee": "lfo01",
+            "before_target": "0x200c3da",
+            "after_target": "0x200c510",
+            "before_instruction": {
+              "bytes": "80ea4a2b",
+              "operation": "call 22164",
+              "line": "2006d42:    80 ea 4a 2b       \t\tcall 22164"
+            },
+            "after_instruction": {
+              "bytes": "80eae52b",
+              "operation": "call 22474",
+              "line": "2006d42:    80 ea e5 2b       \t\tcall 22474"
+            }
+          },
+          {
+            "pc": "0x2006da2",
+            "callee": "lfo10",
+            "before_target": "0x200c3a8",
+            "after_target": "0x200c4de",
+            "before_instruction": {
+              "bytes": "80ea012b",
+              "operation": "call 22018 <lfo10 : 200c3a8 >",
+              "line": "2006da2:    80 ea 01 2b       \tcall 22018 <lfo10 : 200c3a8 >"
+            },
+            "after_instruction": {
+              "bytes": "80ea9c2b",
+              "operation": "call 22328 <lfo10 : 200c4de >",
+              "line": "2006da2:    80 ea 9c 2b       \tcall 22328 <lfo10 : 200c4de >"
+            }
+          },
+          {
+            "pc": "0x2006e28",
+            "callee": "lfo10",
+            "before_target": "0x200c3a8",
+            "after_target": "0x200c4de",
+            "before_instruction": {
+              "bytes": "80eabe2a",
+              "operation": "call 21884 <lfo10 : 200c3a8 >",
+              "line": "2006e28:    80 ea be 2a       \tcall 21884 <lfo10 : 200c3a8 >"
+            },
+            "after_instruction": {
+              "bytes": "80ea592b",
+              "operation": "call 22194 <lfo10 : 200c4de >",
+              "line": "2006e28:    80 ea 59 2b       \tcall 22194 <lfo10 : 200c4de >"
+            }
+          },
+          {
+            "pc": "0x2006e3a",
+            "callee": "lfo10",
+            "before_target": "0x200c3a8",
+            "after_target": "0x200c4de",
+            "before_instruction": {
+              "bytes": "80eab52a",
+              "operation": "call 21866 <lfo10 : 200c3a8 >",
+              "line": "2006e3a:    80 ea b5 2a       \tcall 21866 <lfo10 : 200c3a8 >"
+            },
+            "after_instruction": {
+              "bytes": "80ea502b",
+              "operation": "call 22176 <lfo10 : 200c4de >",
+              "line": "2006e3a:    80 ea 50 2b       \tcall 22176 <lfo10 : 200c4de >"
+            }
+          }
+        ]
+      },
+      "remaining_app_growth_beyond_named_body_growth_bytes": 8,
+      "ring_start": "0x1c14424",
+      "ring_end": "0x1c3aee4",
+      "ring_bytes": 158400,
+      "ring_to_crt_gap_bytes": 988,
+      "abi_inspection": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/batch-abi-inspection.json",
+        "bytes": 24311,
+        "sha256": "193815f6c78bd8f4062e8143bc41bdbd3ee524dda9fe39902b5d5891211185fc"
+      },
+      "direct_call_graph": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/direct-control-call-graph.json",
+        "bytes": 24353,
+        "sha256": "e7d75bacd95d1bf20a07424dc6f8ba60a904648faf1ed0891d0deb67419c990d"
+      },
+      "conservative_direct_chain_maxima": {
+        "voice_update_shared_controls": {
+          "bytes": 80,
+          "path": [
+            "voice_update_shared_controls",
+            "fm_tanf",
+            "fm_sin_pi"
+          ]
+        },
+        "voice_update_prepared_controls": {
+          "bytes": 96,
+          "path": [
+            "voice_update_prepared_controls",
+            "voice_update_shared_controls",
+            "fm_tanf",
+            "fm_sin_pi"
+          ]
+        },
+        "voice_run_generic": {
+          "bytes": 268,
+          "path": [
+            "voice_run_generic",
+            "osc_pair",
+            "shape_morph"
+          ]
+        },
+        "voice_run_prepared_steady_edge": {
+          "bytes": 60,
+          "path": [
+            "voice_run_prepared_steady_edge",
+            "fm_floorf"
+          ]
+        },
+        "voice_run_prepared_edge": {
+          "bytes": 176,
+          "path": [
+            "voice_run_prepared_edge",
+            "voice_update_prepared_controls",
+            "voice_update_shared_controls",
+            "fm_tanf",
+            "fm_sin_pi"
+          ]
+        },
+        "voice_run_prepared": {
+          "bytes": 60,
+          "path": [
+            "voice_run_prepared"
+          ]
+        }
+      },
+      "specific_caller_chain_estimates": {
+        "main_generic": 1140,
+        "worker_generic": 380,
+        "main_prepared_edge": 1048,
+        "worker_prepared_edge": 288
+      },
+      "frame_limitations": "These selected chains sum static frames, not IRQ-inclusive firmware bounds or observed high-water marks. Mode-specific conservative graph caveats remain."
+    },
+    "pro": {
+      "receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/receipt.json",
+        "bytes": 16356,
+        "sha256": "880839b318f3453e02881e216242434d222c85fc58cc1b6f541fc27835d1f26a"
+      },
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-pro/smk37/x0x.elf",
+        "bytes": 671524,
+        "sha256": "1c9d6ae32bc9e4208d4b0c05ebc4292678bed2249aa679c8002faca3c7f1846b"
+      },
+      "app": {
+        "path": "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-pro/smk37/x0x.bin",
+        "bytes": 552332,
+        "sha256": "6c33f800da069d4d9acfd16c7a55189b68ac7480a49b9cecaaf3261c51b236ab"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-pro/x0x-smk37.fwsc",
+        "bytes": 857761,
+        "sha256": "0629ad36dc9f758d144a7bfc70c456e97257ee30ca67b679c874517c1551fb27"
+      },
+      "app_bytes": 552332,
+      "xip_free_bytes": 340,
+      "app_delta_vs_guard": 320,
+      "permanent_bytes": 50212,
+      "leased_bytes": 86180,
+      "pool_margin_bytes": 688,
+      "ordinary_ram_free_bytes": 724,
+      "full_and_idle_audits_pass": true,
+      "audited_relative_transfers": 7088,
+      "generic_kernel_bodies": 1,
+      "shared_control_bodies": 1,
+      "functions": {
+        "voice_update_shared_controls": {
+          "pc": "0x2006b0a",
+          "bytes": 1288,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 16,
+            "own_frame_bytes": 68
+          },
+          "code_sha256": "eab09e16de7af7c76012c3a1fefaed6a95e13bcf82fb2126667024b1d73e7552",
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/voice_update_shared_controls.function.txt",
+            "bytes": 18917,
+            "sha256": "11b6fc8350e77ea7001bb4bdebe98692bc8c017e0a1cb0daec0fc1ba003c66d4"
+          }
+        },
+        "voice_update_prepared_controls": {
+          "pc": "0x2001708",
+          "bytes": 140,
+          "own_frame": {
+            "saved_register_bytes": 16,
+            "local_bytes": 0,
+            "own_frame_bytes": 16
+          },
+          "code_sha256": "947f39410d7ae40987b719660a04f5747abc1f7114df6a1637f72230e61197af",
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/voice_update_prepared_controls.function.txt",
+            "bytes": 2789,
+            "sha256": "e955c476824e5482653c0318ed56f500ca50db5adfd6a0d55e342c8bf8ecbdb4"
+          }
+        },
+        "voice_run_generic": {
+          "pc": "0x2007388",
+          "bytes": 1620,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 68,
+            "own_frame_bytes": 120
+          },
+          "code_sha256": "2ab0b7807a6390d9f25d2967f636bf4f01fef56bae6870e5948462423492c1b6",
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/voice_run_generic.function.txt",
+            "bytes": 26140,
+            "sha256": "ed978da8fb24bcc8db761a424a5916f4c59a9cd2c987d8adb86eda23174ad543"
+          }
+        },
+        "voice_run_prepared_steady_edge": {
+          "pc": "0x200142e",
+          "bytes": 730,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 8,
+            "own_frame_bytes": 60
+          },
+          "code_sha256": "68e9cf6df95014bf099e7d8b1e73134fd2bba7ac52bb5e4997d10ee2d16e734c",
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/voice_run_prepared_steady_edge.function.txt",
+            "bytes": 11151,
+            "sha256": "d64ac18e17fb6615320e7a5e7def01e4b03c48a028e49eb5887851879c122a72"
+          }
+        },
+        "voice_run_prepared_edge": {
+          "pc": "0x200181e",
+          "bytes": 1174,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 28,
+            "own_frame_bytes": 80
+          },
+          "code_sha256": "87a9de837fe10f1a9c84f6733540203ef347ef1d4c14e2baa683d3520a626e9f",
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/voice_run_prepared_edge.function.txt",
+            "bytes": 17543,
+            "sha256": "c47e2ab36bc079a3b301065112903944ef931a7eb126f51059b85411555af329"
+          }
+        },
+        "voice_run_prepared": {
+          "pc": "0x2001cb4",
+          "bytes": 530,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 8,
+            "own_frame_bytes": 60
+          },
+          "code_sha256": "f9005f728d3b44fee34ede4c6314575f40bd794f55fc25bae07074e872df5d32",
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/voice_run_prepared.function.txt",
+            "bytes": 7540,
+            "sha256": "ead4fcb204fc2c15bfc8cdd4a9ede42bf95dbceea8ac1942f33d55bf43ea7368"
+          }
+        },
+        "s1c_render": {
+          "pc": "0x2009ed0",
+          "bytes": 4716,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 820,
+            "own_frame_bytes": 872
+          },
+          "code_sha256": "a440bc1546d72de900f13b7f4212ccb8268890813379ba49b446697d93c27a2f",
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/s1c_render.function.txt",
+            "bytes": 80472,
+            "sha256": "92df8df2debfb9f110c01b3c5808b14bf0f3013cd985248fe7c3629b6a4d322b"
+          }
+        },
+        "split_upper": {
+          "pc": "0x200b13c",
+          "bytes": 478,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 60,
+            "own_frame_bytes": 112
+          },
+          "code_sha256": "82e287ecde3099f59c324bd00e15ed962b51e04d5a16b1cfe7a11de47485f51d",
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/split_upper.function.txt",
+            "bytes": 8479,
+            "sha256": "51d3f228cf8e8b0043d065f51816f511fba007d97aeb8451f78132b71b010f0a"
+          }
+        },
+        "shape_morph": {
+          "pc": "0x2007012",
+          "bytes": 520,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 16,
+            "own_frame_bytes": 68
+          },
+          "code_sha256": "c165ee7557bf9a6f9bb155a1748c9d7b0ceafc507ad64065209e40009b394924",
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/shape_morph.function.txt",
+            "bytes": 8083,
+            "sha256": "608ab9bd4f535dd9c977dafc5fe842c7afc5412c07a875e92232aacdb1ce6d63"
+          }
+        },
+        "osc_pair": {
+          "pc": "0x200721a",
+          "bytes": 366,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 28,
+            "own_frame_bytes": 80
+          },
+          "code_sha256": "e6efd39b50764670944e36735cff20fc6b772cd89c909c81fb80bafa275d161e",
+          "listing": {
+            "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/osc_pair.function.txt",
+            "bytes": 5833,
+            "sha256": "1dcd96a9b15d47fc95160282470b7bbb30cb6104ac77de868e1e73ff9a390923"
+          }
+        }
+      },
+      "named_function_size_changes": [
+        {
+          "name": "s1c_render",
+          "before": 4626,
+          "after": 4716,
+          "delta": 90
+        },
+        {
+          "name": "split_upper",
+          "before": 414,
+          "after": 478,
+          "delta": 64
+        },
+        {
+          "name": "voice_run_generic",
+          "before": 1462,
+          "after": 1620,
+          "delta": 158
+        }
+      ],
+      "permanent_delta_vs_guard": 312,
+      "shared_control_body_changes": {
+        "scope": "Seven relative call displacements to the same relocated lfo01/lfo10 functions; every other instruction byte and all instruction addresses unchanged",
+        "relocations": [
+          {
+            "pc": "0x2006b84",
+            "callee": "lfo01",
+            "before_target": "0x200c3da",
+            "after_target": "0x200c510",
+            "before_instruction": {
+              "bytes": "80ea292c",
+              "operation": "call 22610 <lfo01 : 200c3da >",
+              "line": "2006b84:    80 ea 29 2c       \tcall 22610 <lfo01 : 200c3da >"
+            },
+            "after_instruction": {
+              "bytes": "80eac42c",
+              "operation": "call 22920 <lfo01 : 200c510 >",
+              "line": "2006b84:    80 ea c4 2c       \tcall 22920 <lfo01 : 200c510 >"
+            }
+          },
+          {
+            "pc": "0x2006c22",
+            "callee": "lfo01",
+            "before_target": "0x200c3da",
+            "after_target": "0x200c510",
+            "before_instruction": {
+              "bytes": "80eada2b",
+              "operation": "call 22452 <lfo01 : 200c3da >",
+              "line": "2006c22:    80 ea da 2b       \tcall 22452 <lfo01 : 200c3da >"
+            },
+            "after_instruction": {
+              "bytes": "80ea752c",
+              "operation": "call 22762 <lfo01 : 200c510 >",
+              "line": "2006c22:    80 ea 75 2c       \tcall 22762 <lfo01 : 200c510 >"
+            }
+          },
+          {
+            "pc": "0x2006d14",
+            "callee": "lfo10",
+            "before_target": "0x200c3a8",
+            "after_target": "0x200c4de",
+            "before_instruction": {
+              "bytes": "80ea482b",
+              "operation": "call 22160",
+              "line": "2006d14:    80 ea 48 2b       \t\tcall 22160"
+            },
+            "after_instruction": {
+              "bytes": "80eae32b",
+              "operation": "call 22470",
+              "line": "2006d14:    80 ea e3 2b       \t\tcall 22470"
+            }
+          },
+          {
+            "pc": "0x2006d42",
+            "callee": "lfo01",
+            "before_target": "0x200c3da",
+            "after_target": "0x200c510",
+            "before_instruction": {
+              "bytes": "80ea4a2b",
+              "operation": "call 22164",
+              "line": "2006d42:    80 ea 4a 2b       \t\tcall 22164"
+            },
+            "after_instruction": {
+              "bytes": "80eae52b",
+              "operation": "call 22474",
+              "line": "2006d42:    80 ea e5 2b       \t\tcall 22474"
+            }
+          },
+          {
+            "pc": "0x2006da2",
+            "callee": "lfo10",
+            "before_target": "0x200c3a8",
+            "after_target": "0x200c4de",
+            "before_instruction": {
+              "bytes": "80ea012b",
+              "operation": "call 22018 <lfo10 : 200c3a8 >",
+              "line": "2006da2:    80 ea 01 2b       \tcall 22018 <lfo10 : 200c3a8 >"
+            },
+            "after_instruction": {
+              "bytes": "80ea9c2b",
+              "operation": "call 22328 <lfo10 : 200c4de >",
+              "line": "2006da2:    80 ea 9c 2b       \tcall 22328 <lfo10 : 200c4de >"
+            }
+          },
+          {
+            "pc": "0x2006e28",
+            "callee": "lfo10",
+            "before_target": "0x200c3a8",
+            "after_target": "0x200c4de",
+            "before_instruction": {
+              "bytes": "80eabe2a",
+              "operation": "call 21884 <lfo10 : 200c3a8 >",
+              "line": "2006e28:    80 ea be 2a       \tcall 21884 <lfo10 : 200c3a8 >"
+            },
+            "after_instruction": {
+              "bytes": "80ea592b",
+              "operation": "call 22194 <lfo10 : 200c4de >",
+              "line": "2006e28:    80 ea 59 2b       \tcall 22194 <lfo10 : 200c4de >"
+            }
+          },
+          {
+            "pc": "0x2006e3a",
+            "callee": "lfo10",
+            "before_target": "0x200c3a8",
+            "after_target": "0x200c4de",
+            "before_instruction": {
+              "bytes": "80eab52a",
+              "operation": "call 21866 <lfo10 : 200c3a8 >",
+              "line": "2006e3a:    80 ea b5 2a       \tcall 21866 <lfo10 : 200c3a8 >"
+            },
+            "after_instruction": {
+              "bytes": "80ea502b",
+              "operation": "call 22176 <lfo10 : 200c4de >",
+              "line": "2006e3a:    80 ea 50 2b       \tcall 22176 <lfo10 : 200c4de >"
+            }
+          }
+        ]
+      },
+      "remaining_app_growth_beyond_named_body_growth_bytes": 8,
+      "ring_start": "0x1c14424",
+      "ring_end": "0x1c3aee4",
+      "ring_bytes": 158400,
+      "ring_to_crt_gap_bytes": 988,
+      "abi_inspection": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/batch-abi-inspection.json",
+        "bytes": 24303,
+        "sha256": "8b334b626f6d6b79e310e9dbcadd6195c9b2b52589f5953ef7e0bca297368bdf"
+      },
+      "direct_call_graph": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/direct-control-call-graph.json",
+        "bytes": 24337,
+        "sha256": "ee01f208475fc467fc41bdb02e3b31cbcd98ea3451453a17c0b54a7dc2150a40"
+      },
+      "conservative_direct_chain_maxima": {
+        "voice_update_shared_controls": {
+          "bytes": 80,
+          "path": [
+            "voice_update_shared_controls",
+            "fm_tanf",
+            "fm_sin_pi"
+          ]
+        },
+        "voice_update_prepared_controls": {
+          "bytes": 96,
+          "path": [
+            "voice_update_prepared_controls",
+            "voice_update_shared_controls",
+            "fm_tanf",
+            "fm_sin_pi"
+          ]
+        },
+        "voice_run_generic": {
+          "bytes": 268,
+          "path": [
+            "voice_run_generic",
+            "osc_pair",
+            "shape_morph"
+          ]
+        },
+        "voice_run_prepared_steady_edge": {
+          "bytes": 60,
+          "path": [
+            "voice_run_prepared_steady_edge",
+            "fm_floorf"
+          ]
+        },
+        "voice_run_prepared_edge": {
+          "bytes": 176,
+          "path": [
+            "voice_run_prepared_edge",
+            "voice_update_prepared_controls",
+            "voice_update_shared_controls",
+            "fm_tanf",
+            "fm_sin_pi"
+          ]
+        },
+        "voice_run_prepared": {
+          "bytes": 60,
+          "path": [
+            "voice_run_prepared"
+          ]
+        }
+      },
+      "specific_caller_chain_estimates": {
+        "main_generic": 1140,
+        "worker_generic": 380,
+        "main_prepared_edge": 1048,
+        "worker_prepared_edge": 288
+      },
+      "frame_limitations": "These selected chains sum static frames, not IRQ-inclusive firmware bounds or observed high-water marks. Mode-specific conservative graph caveats remain."
+    }
+  },
+  "scope": "Static linked R3 inspection, not native semantic or full-scene timing qualification",
+  "no_shared_floor_or_cache_composition": true,
+  "no_guest_launched": true,
+  "selected_body_bytes_equal_between_models": {
+    "voice_update_shared_controls": true,
+    "voice_update_prepared_controls": true,
+    "voice_run_generic": true,
+    "voice_run_prepared_steady_edge": true,
+    "voice_run_prepared_edge": true,
+    "voice_run_prepared": true,
+    "s1c_render": false,
+    "split_upper": true,
+    "shape_morph": true,
+    "osc_pair": true
+  }
+}

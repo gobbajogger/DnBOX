@@ -1,0 +1,147 @@
+{
+  "status": "CLEAN_SHARED_CONTROL_SOURCE_PREPARED_BUILD_NOT_RUN",
+  "source": "/workspace/scratch/108720a099e0/shared-control-native-source",
+  "base_commit": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "branch": "lane/synthone-shared-control-native-20261201",
+  "commit": "b8aa3f1e566f8b2ec7e0b97858a6348559563ad2",
+  "tree": "aefd4c5f45175bfc1abd3d5ba71e0a18155f2e04",
+  "firmware_tree": "8348a3333e07b7b614e34275644f834837ff77c0",
+  "patch": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-recovery/candidate.patch",
+    "bytes": 1890,
+    "sha256": "6cff14d205b7f6ff84759e29055e7d1ac8f6978069fb02b6cae8b18473365483"
+  },
+  "candidate_s1c": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-native-source/firmware/src/dsp/s1c/s1c.c",
+    "bytes": 152107,
+    "sha256": "7825da6971152576656eee6f19898c1abe8c1d1cb2fe16ff5702abcd27a7cb8a"
+  },
+  "unchanged_s1u": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-native-source/firmware/src/dsp/s1c/s1u.c",
+    "bytes": 23165,
+    "sha256": "8f04a00338f2fe78e2d50f64d9aed16d0e301abf8628a33a2af259738158da2f"
+  },
+  "unchanged_fastmath": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-native-source/firmware/src/dsp/fastmath.h",
+    "bytes": 9235,
+    "sha256": "33a89cae468154c60292de7dc377e48432b290a7b4a028de51e900b221c38d01"
+  },
+  "host_proof": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/host-receipt.json",
+    "bytes": 30299,
+    "sha256": "1ed199e429529e2e9367b9bb3c75fa853fc75334d358af85533ba0e278b2fb26"
+  },
+  "driver": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_shared_control.py",
+    "bytes": 12156,
+    "sha256": "0bfba6672c2dc5d7a236674cae78319f4170688a89ed8524564e5f0c582761c7"
+  },
+  "driver_parent": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_generic_control_outline.py",
+    "bytes": 12070,
+    "sha256": "d0ec00f2cee4967aef417724b5a47a6bed2b04c61523264e9257e1729e879dcb"
+  },
+  "commands": [
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/firmware",
+      "worktree",
+      "add",
+      "--quiet",
+      "-b",
+      "lane/synthone-shared-control-native-20261201",
+      "/workspace/scratch/108720a099e0/shared-control-native-source",
+      "e21542a9626c6d1c564fac52948190feb90ffe9d"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-native-source",
+      "apply",
+      "--check",
+      "/workspace/scratch/108720a099e0/shared-control-recovery/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-native-source",
+      "apply",
+      "/workspace/scratch/108720a099e0/shared-control-recovery/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-native-source",
+      "diff",
+      "--name-only"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-native-source",
+      "diff",
+      "--check"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-native-source",
+      "add",
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-native-source",
+      "commit",
+      "-m",
+      "Share prepared and generic Synth One control-rate updates",
+      "-m",
+      "Pass the original generic mono/filter captures or the prepared mode into one permanent control body. Retain the prepared postlude and original countdown boundary. Freeze the host-proved candidate for native validation without floor or phaser-cache composition."
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-native-source",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-native-source",
+      "rev-parse",
+      "HEAD^{tree}"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-native-source",
+      "rev-parse",
+      "HEAD:firmware"
+    ]
+  ],
+  "started_utc": "2026-12-01T11:18:40.649523+00:00",
+  "ended_utc": "2026-12-01T11:18:42.833433+00:00",
+  "build_or_guest_started": false,
+  "no_floor_or_cache_composition": true,
+  "planned_profiles": [
+    "recovery-shared-control-elite",
+    "recovery-shared-control-pro"
+  ]
+}

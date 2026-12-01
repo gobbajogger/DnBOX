@@ -1,0 +1,25 @@
+In file included from /workspace/scratch/108720a099e0/shared-control-batch-recovery/exercise.c:17:
+/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/candidate.c:735:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  735 | {
+      | ^
+/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/candidate.c:771:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  771 | {
+      | ^
+/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/candidate.c:991:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  991 | {
+      | ^
+/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/candidate.c:1146:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1146 | {
+      | ^
+/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/candidate.c:2019:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 2019 | {
+      | ^
+/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/candidate.c:1922:44: warning: ‘always_inline’ function might not be inlinable unless also declared ‘inline’ [-Wattributes]
+ 1922 | static S1_NOKR_LOCAL_INLINE s1c_noise_jump split_noise_jump(const s1c *s, unsigned first, unsigned end)
+      |                                            ^~~~~~~~~~~~~~~~
+/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/candidate.c:76:38: warning: ‘always_inline’ function might not be inlinable unless also declared ‘inline’ [-Wattributes]
+   76 | static S1_NOKR_LOCAL_INLINE uint32_t ph_inc_bounded(float dt) { return (uint32_t)(int32_t)(dt * 2147483520.0f) << 1; }
+      |                                      ^~~~~~~~~~~~~~
+/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/candidate.c:54:17: warning: ‘always_inline’ function might not be inlinable unless also declared ‘inline’ [-Wattributes]
+   54 | static uint32_t ph_inc(float dt)
+      |                 ^~~~~~

@@ -1,0 +1,38 @@
+{
+  "status": "MATCHED_INPUTS_VERIFIED",
+  "source_commit": "071b7de448f31a94411625a1d189025d3e3acd35",
+  "rows": [
+    {
+      "preset": 660,
+      "owner": "b",
+      "stage_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-control-batch-elite-p660-owner-b-receipt.json",
+        "bytes": 6548,
+        "sha256": "fb416d700fc68e7b1c3f37ca0475724031bad69d9e0847afd97b510e67c2d348"
+      },
+      "immediate_reference_stage": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-fmac-elite-p660-owner-b",
+      "all150_equal": true,
+      "project_objects_equal": true,
+      "nonprotected_seed_equal": true,
+      "physical_keys_equal": true,
+      "usb_timing_and_bytes_equal": true,
+      "fresh1295_tail_verified": true
+    },
+    {
+      "preset": 893,
+      "owner": "a",
+      "stage_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-control-batch-elite-p893-owner-a-receipt.json",
+        "bytes": 6573,
+        "sha256": "267a459f0701640aa6008be3482f97826dd8de020e9f8486ea2287ce90e4cd07"
+      },
+      "immediate_reference_stage": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-fmac-elite-p893-owner-a",
+      "all150_equal": true,
+      "project_objects_equal": true,
+      "nonprotected_seed_equal": true,
+      "physical_keys_equal": true,
+      "usb_timing_and_bytes_equal": true,
+      "fresh1295_tail_verified": true
+    }
+  ]
+}

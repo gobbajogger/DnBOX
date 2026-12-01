@@ -1,0 +1,63 @@
+--- /workspace/scratch/108720a099e0/recovery-runtime/build_shared_control_guard.py
++++ /workspace/scratch/108720a099e0/recovery-runtime/build_shared_control_batch.py
+@@ -16,8 +16,8 @@
+ import time
+ 
+ R = Path(__file__).resolve().parent
+-SOURCE = R.parent / "shared-control-guard-native-source"
+-BASE = "b8aa3f1e566f8b2ec7e0b97858a6348559563ad2"
++SOURCE = R.parent / "shared-control-batch-native-source"
++BASE = "65658f6c24946fa7a64aa8882e9b87694a348eb2"
+ HEAD = None
+ FLAGS_SHA = "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+ DSP = "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp"
+@@ -43,14 +43,14 @@
+     if value["commit"] != HEAD or value["status"]:
+         raise ValueError("Candidate source is not exact and clean: " + json.dumps(value))
+     if git("merge-base", BASE, HEAD) != BASE:
+-        raise ValueError("Candidate does not descend from the exact b8aa3f1e shared-control baseline")
++        raise ValueError("Candidate does not descend from the exact 65658f6c guarded shared-control baseline")
+     allowed = {"firmware/src/dsp/s1c/s1c.c"}
+     changed = set(git("diff", "--name-only", BASE, HEAD).splitlines())
+     if not changed <= allowed:
+         raise ValueError("Candidate contains unrelated changes: " + repr(sorted(changed - allowed)))
+     assert changed == allowed
+     assert sha(SOURCE / "firmware/src/dsp/fastmath.h") == "33a89cae468154c60292de7dc377e48432b290a7b4a028de51e900b221c38d01"
+-    assert sha(SOURCE / "firmware/src/dsp/s1c/s1c.c") == "682c09fa34d6d63c28cdce4796277c11fea3483272a3be1c27b6a388be7043ee"
++    assert sha(SOURCE / "firmware/src/dsp/s1c/s1c.c") == "c2e1516b4bf6f121027217477583f202b286a47c8fb92971b75d0f6be2736e74"
+     assert sha(SOURCE / "firmware/src/dsp/s1c/s1u.c") == "8f04a00338f2fe78e2d50f64d9aed16d0e301abf8628a33a2af259738158da2f"
+     value["changed_from_base"] = sorted(changed)
+     value["subtrees"] = {path: git("rev-parse", "HEAD:" + path) for path in
+@@ -78,7 +78,7 @@
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("model", choices=["elite", "pro"])
+     parser.add_argument("--commit", required=True, help="exact clean candidate commit")
+-    parser.add_argument("--profile", help="fresh dedicated profile; default recovery-shared-control-guard-MODEL")
++    parser.add_argument("--profile", help="fresh dedicated profile; default recovery-shared-control-batch-MODEL")
+     parser.add_argument("--prepare-only", action="store_true", help="write command/input plan without compilation")
+     args = parser.parse_args()
+     HEAD = args.commit
+@@ -91,10 +91,10 @@
+     verified = None if args.prepare_only else probe.verify_inputs(
+         R / "jieli-linux-toolchains-20260730.1",
+         R / "fw-AC79_AIoT_SDK-AC79NN_SDK_V1.2.14_2026-10-13")
+-    profile = args.profile or "recovery-shared-control-guard-" + args.model
+-    if not profile.startswith("recovery-shared-control-guard-") or "/" in profile or ".." in profile:
+-        raise ValueError("Use a dedicated recovery-shared-control-guard-* profile name")
+-    out = R / "shared-control-guard-native" / profile
++    profile = args.profile or "recovery-shared-control-batch-" + args.model
++    if not profile.startswith("recovery-shared-control-batch-") or "/" in profile or ".." in profile:
++        raise ValueError("Use a dedicated recovery-shared-control-batch-* profile name")
++    out = R / "shared-control-batch-native" / profile
+     if (SOURCE / "build" / profile).exists():
+         raise ValueError("Build profile already exists; refusing old artifact reuse")
+     if (out / "receipt.json").exists() or (out / "build.log").exists():
+@@ -120,7 +120,7 @@
+     receipt = {"status": "RUNNING", "source_before": before,
+                "source_checkout": str(SOURCE), "model": args.model, "profile": profile,
+                "version_label": "0.0.31", "firmware_guests_launched": False,
+-               "scope": "Private layout-guarded one-body prepared/generic controls on b8aa3f1e; no floor/cache composition or native semantic/timing qualification",
++               "scope": "Private five-argument generic batching with guarded shared controls on 65658f6c; no shared-floor/cache composition or native semantic/timing qualification",
+                "base_commit": BASE, "build_requested": not args.prepare_only,
+                "verified_toolchain_sdk": verified,
+                "environment": {k: v for k, v in env.items()

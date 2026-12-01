@@ -1,0 +1,30 @@
+{
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-guard-native-source/build/recovery-shared-control-guard-pro/smk37/x0x.elf",
+    "bytes": 671524,
+    "sha256": "f820cf87475d9be83a44be9bad4974ebf16b657b351907085f464f6aa3e5d5d0"
+  },
+  "functions": {
+    "voice_update_shared_controls": {
+      "address": "0x2006b0a",
+      "bytes": 1288,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x2006b0a",
+        "--stop-address=0x2007012",
+        "/workspace/scratch/108720a099e0/shared-control-guard-native-source/build/recovery-shared-control-guard-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "ed6f7057cd1ab6651e8cd5b279fd31ad28fb3eab2e7b8151657832289acf2786",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/previous-guard-pro/voice_update_shared_controls.function.txt",
+      "listing_sha256": "773a564f19cc315197853d2280184d2724745156cc241f5f4487556e2b99b6dc",
+      "stack_operations": [
+        " 2006b0a:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 2006b0c:    e2 9c             \tsp += -16",
+        " 2006fe2:    02 84             \tsp += 16",
+        " 2006fe4:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    }
+  }
+}

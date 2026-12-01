@@ -1,0 +1,107 @@
+{
+  "failed diagnostic": {
+    "args": [
+      "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/objdump",
+      "-d",
+      "--mcpu=r3",
+      "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run01/0/fixture.elf"
+    ],
+    "elf_sha256": "bb71587b4e51d227261b1dfdcb89f7ab66414ec2cc2e90d4514b46a9118c7a01",
+    "listing_sha256": "9fbf48793ee7ca1ff6ccf72dbb28b9d3af87781700b7f8d2518c10c2b1397e09",
+    "pair_heads": 7,
+    "same_explicit_rN_dest": [
+      {
+        "pc": "0x20c012c",
+        "head": "r1 = 0x3D800000  #",
+        "tail": "r1 = [r7+8]",
+        "bytes": "60f076157162"
+      },
+      {
+        "pc": "0x20c01ec",
+        "head": "r0 = r10 + 0x80000000  #",
+        "tail": "r0 = [r7+8]",
+        "bytes": "e0f000a47062"
+      },
+      {
+        "pc": "0x20c0246",
+        "head": "r0 = 0x1CA0000  #",
+        "tail": "r0 = [r7+8]",
+        "bytes": "60f0e5077062"
+      }
+    ]
+  },
+  "passing reference diagnostic": {
+    "args": [
+      "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/objdump",
+      "-d",
+      "--mcpu=r3",
+      "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/0/fixture.elf"
+    ],
+    "elf_sha256": "3930e979b5d119f511e798eb71ec4ea16066279e24de340012a46f100b3ac862",
+    "listing_sha256": "66f3ba81fc707c4392fbedab352f0ddacf488b6a5d4ccc8ee0c0e0358d6845f8",
+    "pair_heads": 6,
+    "same_explicit_rN_dest": [
+      {
+        "pc": "0x20c012c",
+        "head": "r1 = 0x3D800000  #",
+        "tail": "r1 = [r6+8]",
+        "bytes": "60f076156162"
+      },
+      {
+        "pc": "0x20c023c",
+        "head": "r0 = 0x1CA0000  #",
+        "tail": "r0 = [r6+8]",
+        "bytes": "60f0e5076062"
+      }
+    ]
+  },
+  "passing candidate diagnostic": {
+    "args": [
+      "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/objdump",
+      "-d",
+      "--mcpu=r3",
+      "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/1/fixture.elf"
+    ],
+    "elf_sha256": "55c5b44fd0f70380fd9a79007261ad098bc2b90b256b6c89aae58dd975bb990e",
+    "listing_sha256": "9c2256f3fe3ac8bc1e58dbbd43eae029dc90ae7677c909dc631f63b55243106d",
+    "pair_heads": 6,
+    "same_explicit_rN_dest": [
+      {
+        "pc": "0x20c0128",
+        "head": "r1 = 0x3D800000  #",
+        "tail": "r1 = [r6+8]",
+        "bytes": "60f076156162"
+      },
+      {
+        "pc": "0x20c0238",
+        "head": "r0 = 0x1CA0000  #",
+        "tail": "r0 = [r6+8]",
+        "bytes": "60f0e5076062"
+      }
+    ]
+  },
+  "FMAC reference": {
+    "args": [
+      "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/objdump",
+      "-d",
+      "--mcpu=r3",
+      "/workspace/scratch/108720a099e0/fmac-native-source/build/recovery-fmac-elite/smk37-elite/x0x.elf"
+    ],
+    "elf_sha256": "22beb52a7e228f3042dcb1dd689a95c94042c7813239c5e0b1f0f657906324b7",
+    "listing_sha256": "89704058120f48e1d2a09532ed73532f4cbd5ef5e290abe4fbdbde661a42df9e",
+    "pair_heads": 4895,
+    "same_explicit_rN_dest": []
+  },
+  "shared floor": {
+    "args": [
+      "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/objdump",
+      "-d",
+      "--mcpu=r3",
+      "/workspace/scratch/108720a099e0/shared-floor-native-source/build/recovery-shared-floor-elite/smk37-elite/x0x.elf"
+    ],
+    "elf_sha256": "ce2c0f3519288a885f55a43232f41a5058d367c1768636d2b7746311ecdaa220",
+    "listing_sha256": "800366ba09560ede7c815f01183d04fb57e0e0960d685918a7df1211603d7607",
+    "pair_heads": 4896,
+    "same_explicit_rN_dest": []
+  }
+}

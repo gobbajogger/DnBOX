@@ -15,8 +15,9 @@ activation. **Zero-dropout/full-tail acceptance has not been achieved.**
 All retained changes have bounded host and linked-native semantic evidence.
 Both model builds fit, but full arrangement playback has only been measured
 on the Elite emulator. Hardware qualification remains unavailable. Both
-broader generic-batch variants and the smaller worker-only variant failed
-flash fit and are not retained.
+earlier generic-batch variants and the smaller worker-only variant failed
+flash fit. A later shared-control batch fit both models and regressed both
+measured peaks. None of these batch variants is retained.
 
 ### Recovery boundary
 
@@ -144,6 +145,8 @@ serialized project and event tape. Every seed stays unchanged.
 | Guarded native phase floor 271f496 | 660, owner B | 12062 us | 46 | 91 / 627 | 1 | FAIL |
 | Exact generic MAC e21542a | 660, owner B | 12009 us | 31 | 58 / 627 | 1 | FAIL |
 | Compact phaser cache 7eaab7d, without FMAC | 660, owner B | 12032 us | 31 | 62 / 627 | 1 | FAIL |
+| Generic control outline ed26b8c | 660, owner B | 12040 us | 40 | 78 / 627 | 1 | FAIL, slower |
+| Shared native floor 73555c6 | 660, owner B | 12063 us | 32 | 63 / 627 | 1 | FAIL, slower |
 | Pristine a751 | 893 wet, owner A | 13640 us | 154 | 308 / 627 | 1 | FAIL |
 | Permanent placement f4dc922 | 893 wet, owner A | 13388 us | 154 | 308 / 627 | 1 | FAIL |
 | Exact shape paths c117799 | 893 wet, owner A | 12641 us | 121 | 241 / 627 | 1 | FAIL |
@@ -151,6 +154,8 @@ serialized project and event tape. Every seed stays unchanged.
 | Guarded native phase floor 271f496 | 893 wet, owner A | 12267 us | 82 | 164 / 627 | 1 | FAIL |
 | Exact generic MAC e21542a | 893 wet, owner A | 12142 us | 58 | 113 / 627 | 1 | FAIL |
 | Compact phaser cache 7eaab7d, without FMAC | 893 wet, owner A | 12185 us | 64 | 127 / 627 | 1 | FAIL |
+| Generic control outline ed26b8c | 893 wet, owner A | 12179 us | 64 | 128 / 627 | 1 | FAIL, slower |
+| Shared native floor 73555c6 | 893 wet, owner A | 12155 us | 60 | 119 / 627 | 1 | FAIL, slower |
 
 The waveform candidate's 35-us peak reduction does not close the gap. It
 fits both models and passes linked-code closure audits, but its native
@@ -442,7 +447,7 @@ source at this checkpoint. Source, tests, independent review, failed original
 fit, compact fit and linked proof are preserved under `phaser-cache/`; the
 matched results are in `playback/phaser-cache-compact-pair-summary.json`.
 
-### Generic control outline: host proof passed
+### Rejected generic control outline: native parity passes, both peaks regress
 
 The separate outline candidate starts from retained FMAC `e21542a`. It moves
 only the existing generic control-update body into a protected noinline
@@ -453,10 +458,77 @@ and every arithmetic expression are unchanged.
 The dedicated schedule comparison passes 118560 bytes and the complete
 PCM/state/worker trace passes 9814288 bytes. The mixed countdown fixture
 requires nine updates with per-voice counts `[2,1,1,2,2,1]`; a deliberately
-early update triggers ten and is rejected. These tests support semantic
-equivalence, not reduced register spills or speed. Native size, caller/helper
-closure, ordinary and control-tick stack use, linked parity and strict timing
-remain open. Evidence is under `control-outline/host/`.
+early update triggers ten and is rejected.
+
+Frozen source `ed26b8c856e6ea3c66a6ff8f083f82d256cc16cd` fits both native
+models and passes all 7087 transfer and idle audits. Elite/Pro retain 60/68
+XIP bytes. The generic sample body shrinks from 2696 to 1462 bytes, while the
+new control helper uses 1300 bytes. Total application and permanent code
+grow 64 bytes. The generic frame shrinks from 92 to 76 bytes, but its new
+helper has a 68-byte frame, making their control-tick frame sum 144 bytes.
+The prepared helper and prepared sample bodies stay byte-identical.
+
+The actual linked-native proof passes 24 paired scenarios and 503232 bytes.
+All 116 observed helper entries match the original update sample and captured
+owner/voice/mono/filter arguments. Sixteen instruction-level RAM watches
+also check the post-envelope value at helper entry. There are no fixture
+failures in this proof.
+
+The matched full scenes regress to 12040/12179 us, 31/37 us slower than the
+retained FMAC source. Xruns are 40/64 and failed DMA edges are 78/128 of 627;
+both still shed tails through the guard. All scene, clock, target, seed and
+full 50496-byte resident-code checks pass. Observed main/worker stack use is
+2516/2128 and 2492/2128 bytes, with intact guards. The reduced observed stack
+does not establish a timing improvement. This candidate is rejected and is
+not integrated. Host/native proofs and the failed timing pair are retained
+under `control-outline/` and `playback/`.
+
+### Rejected shared floor: bounded native proof passes, both peaks regress
+
+A separate candidate on FMAC uses the existing R3 integer floor instruction
+followed by conversion to float in the shared `fm_floorf` helper. The defined
+comparison domain is finite binary32 values from negative 2^31 through the
+predecessor of positive 2^31. Both zero signs must return positive zero, as
+in the old integer round trip. Host and disabled native paths stay unchanged.
+This reaches shared trigonometry, drum/Chicago processing and UI geometry;
+it is broader than Synth One alone.
+
+The bounded host run passes 2599961 input visits per successful comparison
+against the frozen reference and an independent integer-bit oracle. The
+native branch in that run uses an explicitly labelled host instruction model.
+A mutant retaining negative zero is rejected. The exhaustive traversal is
+not run. Reproduction sources and receipt are under `shared-floor/host/`.
+
+Frozen source `73555c670aaae1b83eaa60e51c299328160f4a9e` fits both models
+and passes all 7086 transfer and idle audits. Its shared helper is ten bytes:
+integer floor, integer-to-float conversion and return, without a frame. App
+images shrink 32 bytes, leaving 156/164 XIP bytes. Permanent code is 50412
+bytes; ring-to-CRT gap is 788 bytes. Existing phase and exponential native
+floor sites stay unchanged, with no new inline floor sites outside the helper.
+
+The actual linked R3 proof compares 95608 bytes across 26 paired batches.
+All 10477 distinct defined input words pass in XIP and copied SRAM against
+an independent integer-bit oracle, including both zeros, subnormals and
+range endpoints. Actual linked wrapping, D8/D9 processing, Chicago Ensemble
+and Decimator, UI waveform evaluation and disc geometry also match. The
+Decimator regression executes no floor call, as expected.
+
+The first diagnostic fixture produced the wrong D8 duration because its
+compiler emitted a same-destination write/write issue bundle. The emulator's
+merge behavior explains the observed zero, but the hardware's simultaneous
+write priority is unqualified. The passing fixture supplies the intended
+duration explicitly and retains the independent oracle. A bounded scan
+found no explicit matching double-destination pattern in either complete
+production image. This is a scoped model/compiler limitation, not a claim
+that the hardware question is resolved. The original failure, disassembly,
+trace and analysis are preserved in `shared-floor/proof/run01-analysis/`.
+
+Matched strict peaks regress by 54/13 us to 12063/12155 us. Xruns are 32/60
+and failed DMA edges 63/119 of 627; both activate the tail-shortening guard.
+All existing input, clock, seed and full 50412-byte resident-code checks
+pass. Observed main/worker stack use is 2504/2128 and 2528/2128 bytes with
+intact guards. The candidate is not retained. A floor-plus-cache composition
+is source-only and has no build, parity or timing credit.
 
 A separate loaded-660 diagnostic profile samples a requested 6000–6500 ms
 window, with 500.024289 ms of weight per core. It verifies scene identity,
@@ -476,11 +548,20 @@ improvement is measured above. Each experiment retains separate source and
 qualification identities. Physical multiply/add rounding behavior has not
 been qualified on either device.
 
+A new retained-FMAC diagnostic requested 4400–4500 ms to inspect the first
+loaded-note interval. It is invalid for that purpose: the profiler's inner
+loop defers USB servicing, so only the first of six scheduled held notes
+arrives before the window ends. The other five arrive at 4500 ms. Final load,
+all-target, seed and resident-code checks pass, but they cannot establish the
+required load inside that window. No target-workload hotspot or timing claim
+is drawn from it. The validity finding and profiler source mechanism are
+preserved under `profile/fmac-early-invalid/`.
+
 ## Next steps
 
 1. Reduce measured generic/effect work without changing arithmetic order,
    voices, effects or tails, while preserving native flash and SRAM fit.
-2. Verify new candidates against the retained phase-floor source, audit
+2. Verify new candidates against their named retained comparator, audit
    native fit and copied-code closure, then replay the same hard
    scenes with all existing load, clock, DMA, guard and tail gates.
 3. Extend passing short trials to retained long runs and both models.
@@ -494,6 +575,19 @@ The evidence index verifies exact copied bytes. Compiler disassembly and
 patch context retain their original whitespace; formatting them would change
 their recorded identities. Build/test logs are tracked explicitly despite
 the repository's general log-file ignore rule.
+
+## Guarded shared controls and rejected generic batching
+
+The shared control body recovered 528 app bytes on both models relative to retained FMAC. Guarded revision `65658f6` preserves the original calls when a native caller would lie outside the copied code island. For the default builds, all 2308 named native functions on each model kept their bytes, sizes and addresses. The allocated layouts matched. Seven bytes of the eight-byte embedded Git label changed. The application images match after normalizing that label, and the classifications account for the remaining ELF metadata differences. The linked Elite probe compared 775816 bytes across 37 groups. Its first two attempts exposed a diagnostic macro collision and a fixture variable incorrectly placed in read-only overlay code. Run 03 passed after those fixture changes. No standalone strict timing was collected for either shared-control revision. [Build classification](shared-control/guard/native/fit-code-stack-summary.json) · [Linked proof and diagnostic history](shared-control/guard/proof/README.md)
+
+Combined candidate `071b7de` ports the five original generic batch changes onto the guarded shared body. The host suite compared 10297912 bytes and exercised 90 voice ranges. Both native builds passed their placement audits with 332/340 bytes of Elite/Pro flash free. Each produced one 1620-byte generic voice kernel and one 1288-byte shared control body. In the linked Elite comparisons, the control suite checked 37 groups (775816 bytes) and the range suite checked 76 groups (1504800 bytes). Fourteen public groups occur in both suites. The proof includes raw scalar returns, fifth-argument incoming sums, per-voice ordering and private worker slot writes. [Host results](shared-control-batch/host/HOST-RESULT.md) · [Native layout and ABI](shared-control-batch/native/fit-code-stack-summary.json) · [Both linked suites](shared-control-batch/proof/receipt.json)
+
+| Stock 360 MHz Elite, 8 s | Peak | Change versus retained FMAC | Xruns | Failed DMA edges | Guard activations |
+|---|---:|---:|---:|---:|---:|
+| 660, owner B | 12035 µs | +26 µs | 32 | 64/627 | 1 |
+| 893 wet, owner A | 12177 µs | +35 µs | 66 | 132/627 | 1 |
+
+Both runs verified the full load and shortened drum tails. Both failed strict acceptance. **The combined candidate was rejected.** The retained firmware subtree remains FMAC `e21542a`. These comparisons do not isolate a standalone shared-control timing effect. [Strict pair and matched inputs](playback/shared-control-batch-pair-summary.json)
 
 ## GitHub checkpoints and exact source recovery
 
@@ -510,6 +604,13 @@ matches the complete local `657c43d` tree. It adds the retained FMAC change,
 its semantic proof and failed full-scene results, with 438 indexed evidence
 files and exact private source history.
 [Publication receipt](github-checkpoint-2df10c8.json).
+
+[`c26b384`](https://github.com/gobbajogger/DnBOX/commit/c26b3846cb246777b010d6b867c672402c9eb9ee)
+matches local `77e5b9a` and publishes compact-cache proof, its two failed
+strict captures and incremental exact source history. All 624 indexed files
+were verified before publication; branch readback matched the local result
+and source-archive metadata blobs.
+[Publication receipt](github-checkpoint-c26b384.json).
 
 The [source history archive](history/README.md) preserves the exact local
 commit objects used by the native proofs, including rejected batch candidates.

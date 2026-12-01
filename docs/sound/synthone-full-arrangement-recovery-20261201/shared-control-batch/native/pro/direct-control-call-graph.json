@@ -1,0 +1,791 @@
+{
+  "status": "DIRECT_CALL_CLOSURE_AND_CONSERVATIVE_NESTED_FRAME_SUMS_VERIFIED",
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-pro/smk37/x0x.elf",
+    "bytes": 671524,
+    "sha256": "1c9d6ae32bc9e4208d4b0c05ebc4292678bed2249aa679c8002faca3c7f1846b"
+  },
+  "command": [
+    "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+    "-d",
+    "--mcpu=r3",
+    "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-pro/smk37/x0x.elf"
+  ],
+  "raw_output_sha256": "c3c9c25c67f5c523a3f5c888f8a1af4160c875280e435004159c6aeecc49ab08",
+  "decoder": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-build/release/fm1-emu",
+    "bytes": 3368952,
+    "sha256": "b7b8f392794537764ad421d3149d2ad2b7ca7220af2cb5d4666a0f98dce887cd"
+  },
+  "decoded_cross_function_edges": 42,
+  "nodes": {
+    "voice_run_prepared": {
+      "pc": "0x2001cb4",
+      "bytes": 530,
+      "own_frame": {
+        "saved_register_bytes": 52,
+        "local_bytes": 8,
+        "own_frame_bytes": 60
+      },
+      "stack_operations": [
+        " 2001cb4:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 2001cb6:    e2 9e             \tsp += -8",
+        " 2001ec2:    02 82             \tsp += 8",
+        " 2001ec4:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ],
+      "edges": [],
+      "unresolved": []
+    },
+    "voice_run_prepared_edge": {
+      "pc": "0x200181e",
+      "bytes": 1174,
+      "own_frame": {
+        "saved_register_bytes": 52,
+        "local_bytes": 28,
+        "own_frame_bytes": 80
+      },
+      "stack_operations": [
+        " 200181e:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 2001820:    e2 99             \tsp += -28",
+        " 2001ca4:    02 87             \tsp += 28",
+        " 2001ca6:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ],
+      "edges": [
+        {
+          "pc": "0x20018dc",
+          "target": "0x2002426",
+          "callee": "fm_expf",
+          "kind": "call",
+          "encoding": "80eaa305",
+          "instruction": "20018dc:    80 ea a3 05       \tcall 2886 <fm_expf : 2002426 >"
+        },
+        {
+          "pc": "0x2001938",
+          "target": "0x2002426",
+          "callee": "fm_expf",
+          "kind": "call",
+          "encoding": "80ea7505",
+          "instruction": "2001938:    80 ea 75 05       \tcall 2794 <fm_expf : 2002426 >"
+        },
+        {
+          "pc": "0x20019e8",
+          "target": "0x2001334",
+          "callee": "s1u_env_step",
+          "kind": "call",
+          "encoding": "bfeaa4fc",
+          "instruction": "20019e8:    bf ea a4 fc       \tcall -1720 <s1u_env_step : 2001334 >"
+        },
+        {
+          "pc": "0x2001a0c",
+          "target": "0x2001334",
+          "callee": "s1u_env_step",
+          "kind": "call",
+          "encoding": "bfea92fc",
+          "instruction": "2001a0c:    bf ea 92 fc       \tcall -1756 <s1u_env_step : 2001334 >"
+        },
+        {
+          "pc": "0x2001a2a",
+          "target": "0x2001708",
+          "callee": "voice_update_prepared_controls",
+          "kind": "call",
+          "encoding": "bfea6dfe",
+          "instruction": "2001a2a:    bf ea 6d fe       \t\tcall -806"
+        },
+        {
+          "pc": "0x2001c94",
+          "target": "0x2001794",
+          "callee": "s1u_ladder",
+          "kind": "call",
+          "encoding": "bfea7efd",
+          "instruction": "2001c94:    bf ea 7e fd       \tcall -1284 <s1u_ladder : 2001794 >"
+        },
+        {
+          "pc": "0x2001caa",
+          "target": "0x20021e6",
+          "callee": "fm_floorf",
+          "kind": "call",
+          "encoding": "80ea9c02",
+          "instruction": "2001caa:    80 ea 9c 02       \tcall 1336 <fm_floorf : 20021e6 >"
+        }
+      ],
+      "unresolved": []
+    },
+    "fm_floorf": {
+      "pc": "0x20021e6",
+      "bytes": 28,
+      "own_frame": {
+        "saved_register_bytes": 0,
+        "local_bytes": 0,
+        "own_frame_bytes": 0
+      },
+      "stack_operations": [],
+      "edges": [],
+      "unresolved": []
+    },
+    "s1u_ladder": {
+      "pc": "0x2001794",
+      "bytes": 138,
+      "own_frame": {
+        "saved_register_bytes": 32,
+        "local_bytes": 0,
+        "own_frame_bytes": 32
+      },
+      "stack_operations": [
+        " 2001794:    7a 04             \t[--sp] = {rets, r10-r4}",
+        " 200181c:    5a 04             \t{pc, r10-r4} = [sp++]"
+      ],
+      "edges": [],
+      "unresolved": []
+    },
+    "voice_update_prepared_controls": {
+      "pc": "0x2001708",
+      "bytes": 140,
+      "own_frame": {
+        "saved_register_bytes": 16,
+        "local_bytes": 0,
+        "own_frame_bytes": 16
+      },
+      "stack_operations": [
+        " 2001708:    76 04             \t[--sp] = {rets, r6-r4}",
+        " 2001792:    56 04             \t{pc, r6-r4} = [sp++]"
+      ],
+      "edges": [
+        {
+          "pc": "0x2001712",
+          "target": "0x2006b0a",
+          "callee": "voice_update_shared_controls",
+          "kind": "call",
+          "encoding": "80eafa29",
+          "instruction": "2001712:    80 ea fa 29       \tcall 21492 <voice_update_shared_controls : 2006b0a >"
+        },
+        {
+          "pc": "0x200173e",
+          "target": "0x20064be",
+          "callee": "voice_admit_late_fold",
+          "kind": "call",
+          "encoding": "80eabe26",
+          "instruction": "200173e:    80 ea be 26       \t\tcall 19836"
+        }
+      ],
+      "unresolved": []
+    },
+    "voice_admit_late_fold": {
+      "pc": "0x20064be",
+      "bytes": 236,
+      "own_frame": {
+        "saved_register_bytes": 24,
+        "local_bytes": 0,
+        "own_frame_bytes": 24
+      },
+      "stack_operations": [
+        " 20064be:    78 04             \t[--sp] = {rets, r8-r4}",
+        " 20064f0:    58 04             \t{pc, r8-r4} = [sp++]",
+        " 20065a8:    58 04             \t{pc, r8-r4} = [sp++]"
+      ],
+      "edges": [],
+      "unresolved": []
+    },
+    "voice_update_shared_controls": {
+      "pc": "0x2006b0a",
+      "bytes": 1288,
+      "own_frame": {
+        "saved_register_bytes": 52,
+        "local_bytes": 16,
+        "own_frame_bytes": 68
+      },
+      "stack_operations": [
+        " 2006b0a:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 2006b0c:    e2 9c             \tsp += -16",
+        " 2006fe2:    02 84             \tsp += 16",
+        " 2006fe4:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ],
+      "edges": [
+        {
+          "pc": "0x2006b84",
+          "target": "0x200c510",
+          "callee": "lfo01",
+          "kind": "call",
+          "encoding": "80eac42c",
+          "instruction": "2006b84:    80 ea c4 2c       \tcall 22920 <lfo01 : 200c510 >"
+        },
+        {
+          "pc": "0x2006bba",
+          "target": "0x2002668",
+          "callee": "fm_exp2f",
+          "kind": "call",
+          "encoding": "bfea55dd",
+          "instruction": "2006bba:    bf ea 55 dd       \tcall -17750 <fm_exp2f : 2002668 >"
+        },
+        {
+          "pc": "0x2006bd2",
+          "target": "0x2002668",
+          "callee": "fm_exp2f",
+          "kind": "call",
+          "encoding": "bfea49dd",
+          "instruction": "2006bd2:    bf ea 49 dd       \tcall -17774 <fm_exp2f : 2002668 >"
+        },
+        {
+          "pc": "0x2006c22",
+          "target": "0x200c510",
+          "callee": "lfo01",
+          "kind": "call",
+          "encoding": "80ea752c",
+          "instruction": "2006c22:    80 ea 75 2c       \tcall 22762 <lfo01 : 200c510 >"
+        },
+        {
+          "pc": "0x2006d14",
+          "target": "0x200c4de",
+          "callee": "lfo10",
+          "kind": "call",
+          "encoding": "80eae32b",
+          "instruction": "2006d14:    80 ea e3 2b       \t\tcall 22470"
+        },
+        {
+          "pc": "0x2006d42",
+          "target": "0x200c510",
+          "callee": "lfo01",
+          "kind": "call",
+          "encoding": "80eae52b",
+          "instruction": "2006d42:    80 ea e5 2b       \t\tcall 22474"
+        },
+        {
+          "pc": "0x2006da2",
+          "target": "0x200c4de",
+          "callee": "lfo10",
+          "kind": "call",
+          "encoding": "80ea9c2b",
+          "instruction": "2006da2:    80 ea 9c 2b       \tcall 22328 <lfo10 : 200c4de >"
+        },
+        {
+          "pc": "0x2006dde",
+          "target": "0x2002476",
+          "callee": "fm_log2f",
+          "kind": "call",
+          "encoding": "bfea4adb",
+          "instruction": "2006dde:    bf ea 4a db       \tcall -18796 <fm_log2f : 2002476 >"
+        },
+        {
+          "pc": "0x2006e28",
+          "target": "0x200c4de",
+          "callee": "lfo10",
+          "kind": "call",
+          "encoding": "80ea592b",
+          "instruction": "2006e28:    80 ea 59 2b       \tcall 22194 <lfo10 : 200c4de >"
+        },
+        {
+          "pc": "0x2006e3a",
+          "target": "0x200c4de",
+          "callee": "lfo10",
+          "kind": "call",
+          "encoding": "80ea502b",
+          "instruction": "2006e3a:    80 ea 50 2b       \tcall 22176 <lfo10 : 200c4de >"
+        },
+        {
+          "pc": "0x2006e8e",
+          "target": "0x20013e2",
+          "callee": "s1u_ladder_a",
+          "kind": "call",
+          "encoding": "bfeaa8d2",
+          "instruction": "2006e8e:    bf ea a8 d2       \tcall -23216 <s1u_ladder_a : 20013e2 >"
+        },
+        {
+          "pc": "0x2006f14",
+          "target": "0x2002668",
+          "callee": "fm_exp2f",
+          "kind": "call",
+          "encoding": "bfeaa8db",
+          "instruction": "2006f14:    bf ea a8 db       \tcall -18608 <fm_exp2f : 2002668 >"
+        },
+        {
+          "pc": "0x2006f3e",
+          "target": "0x2005890",
+          "callee": "fm_tanf",
+          "kind": "call",
+          "encoding": "bfeaa7f4",
+          "instruction": "2006f3e:    bf ea a7 f4       \tcall -5810 <fm_tanf : 2005890 >"
+        },
+        {
+          "pc": "0x2006f60",
+          "target": "0x2006ab4",
+          "callee": "fm_cosf",
+          "kind": "call",
+          "encoding": "bfeaa8fd",
+          "instruction": "2006f60:    bf ea a8 fd       \tcall -1200 <fm_cosf : 2006ab4 >"
+        },
+        {
+          "pc": "0x2006f98",
+          "target": "0x2005890",
+          "callee": "fm_tanf",
+          "kind": "call",
+          "encoding": "bfea7af4",
+          "instruction": "2006f98:    bf ea 7a f4       \tcall -5900 <fm_tanf : 2005890 >"
+        }
+      ],
+      "unresolved": []
+    },
+    "fm_tanf": {
+      "pc": "0x2005890",
+      "bytes": 44,
+      "own_frame": {
+        "saved_register_bytes": 12,
+        "local_bytes": 0,
+        "own_frame_bytes": 12
+      },
+      "stack_operations": [
+        " 2005890:    75 04             \t[--sp] = {rets, r5, r4}",
+        " 20058ba:    55 04             \t{pc, r5, r4} = [sp++]"
+      ],
+      "edges": [
+        {
+          "pc": "0x20058aa",
+          "target": "0x2005846",
+          "callee": "fm_sin_pi",
+          "kind": "call",
+          "encoding": "bfeaccff",
+          "instruction": "20058aa:    bf ea cc ff       \tcall -104 <fm_sin_pi : 2005846 >"
+        },
+        {
+          "pc": "0x20058b2",
+          "target": "0x2005846",
+          "callee": "fm_sin_pi",
+          "kind": "call",
+          "encoding": "bfeac8ff",
+          "instruction": "20058b2:    bf ea c8 ff       \tcall -112 <fm_sin_pi : 2005846 >"
+        }
+      ],
+      "unresolved": []
+    },
+    "fm_sin_pi": {
+      "pc": "0x2005846",
+      "bytes": 74,
+      "own_frame": {
+        "saved_register_bytes": 0,
+        "local_bytes": 0,
+        "own_frame_bytes": 0
+      },
+      "stack_operations": [],
+      "edges": [],
+      "unresolved": []
+    },
+    "fm_cosf": {
+      "pc": "0x2006ab4",
+      "bytes": 42,
+      "own_frame": {
+        "saved_register_bytes": 4,
+        "local_bytes": 0,
+        "own_frame_bytes": 4
+      },
+      "stack_operations": [
+        " 2006ab4:    10 04             \t[--sp] = rets",
+        " 2006ad8:    88 04             \t{rets} = [sp++]"
+      ],
+      "edges": [
+        {
+          "pc": "0x2006ab6",
+          "target": "0x20079dc",
+          "callee": "fm_wrap_pi",
+          "kind": "call",
+          "encoding": "80ea9107",
+          "instruction": "2006ab6:    80 ea 91 07       \tcall 3874 <fm_wrap_pi : 20079dc >"
+        },
+        {
+          "pc": "0x2006ada",
+          "target": "0x2005846",
+          "callee": "fm_sin_pi",
+          "kind": "cross_function_branch",
+          "encoding": "ffeab4f6",
+          "instruction": "2006ada:    ff ea b4 f6       \tgoto -4760 <fm_sin_pi : 2005846 >"
+        }
+      ],
+      "unresolved": []
+    },
+    "fm_wrap_pi": {
+      "pc": "0x20079dc",
+      "bytes": 56,
+      "own_frame": {
+        "saved_register_bytes": 4,
+        "local_bytes": 0,
+        "own_frame_bytes": 4
+      },
+      "stack_operations": [
+        " 20079dc:    10 04             \t[--sp] = rets",
+        " 2007a12:    00 04             \tpc = [sp++]"
+      ],
+      "edges": [
+        {
+          "pc": "0x20079ee",
+          "target": "0x20021e6",
+          "callee": "fm_floorf",
+          "kind": "call",
+          "encoding": "bfeafad3",
+          "instruction": "20079ee:    bf ea fa d3       \tcall -22540 <fm_floorf : 20021e6 >"
+        }
+      ],
+      "unresolved": []
+    },
+    "fm_exp2f": {
+      "pc": "0x2002668",
+      "bytes": 50,
+      "own_frame": {
+        "saved_register_bytes": 0,
+        "local_bytes": 0,
+        "own_frame_bytes": 0
+      },
+      "stack_operations": [],
+      "edges": [
+        {
+          "pc": "0x2002696",
+          "target": "0x20023d8",
+          "callee": "fm_exp2_nf",
+          "kind": "cross_function_branch",
+          "encoding": "ffea9ffe",
+          "instruction": "2002696:    ff ea 9f fe       \tgoto -706 <fm_exp2_nf : 20023d8 >"
+        }
+      ],
+      "unresolved": []
+    },
+    "fm_exp2_nf": {
+      "pc": "0x20023d8",
+      "bytes": 78,
+      "own_frame": {
+        "saved_register_bytes": 0,
+        "local_bytes": 0,
+        "own_frame_bytes": 0
+      },
+      "stack_operations": [],
+      "edges": [],
+      "unresolved": []
+    },
+    "s1u_ladder_a": {
+      "pc": "0x20013e2",
+      "bytes": 76,
+      "own_frame": {
+        "saved_register_bytes": 0,
+        "local_bytes": 0,
+        "own_frame_bytes": 0
+      },
+      "stack_operations": [],
+      "edges": [],
+      "unresolved": []
+    },
+    "lfo10": {
+      "pc": "0x200c4de",
+      "bytes": 50,
+      "own_frame": {
+        "saved_register_bytes": 0,
+        "local_bytes": 0,
+        "own_frame_bytes": 0
+      },
+      "stack_operations": [],
+      "edges": [],
+      "unresolved": []
+    },
+    "fm_log2f": {
+      "pc": "0x2002476",
+      "bytes": 134,
+      "own_frame": {
+        "saved_register_bytes": 8,
+        "local_bytes": 0,
+        "own_frame_bytes": 8
+      },
+      "stack_operations": [
+        " 2002476:    74 04             \t[--sp] = {rets, r4}",
+        " 20024f2:    54 04             \t{pc, r4} = [sp++]",
+        " 20024fa:    54 04             \t{pc, r4} = [sp++]"
+      ],
+      "edges": [],
+      "unresolved": []
+    },
+    "lfo01": {
+      "pc": "0x200c510",
+      "bytes": 48,
+      "own_frame": {
+        "saved_register_bytes": 0,
+        "local_bytes": 0,
+        "own_frame_bytes": 0
+      },
+      "stack_operations": [],
+      "edges": [],
+      "unresolved": []
+    },
+    "s1u_env_step": {
+      "pc": "0x2001334",
+      "bytes": 174,
+      "own_frame": {
+        "saved_register_bytes": 20,
+        "local_bytes": 0,
+        "own_frame_bytes": 20
+      },
+      "stack_operations": [
+        " 2001334:    77 04             \t[--sp] = {rets, r7-r4}",
+        " 20013da:    57 04             \t{pc, r7-r4} = [sp++]",
+        " 20013e0:    57 04             \t{pc, r7-r4} = [sp++]"
+      ],
+      "edges": [
+        {
+          "pc": "0x2001378",
+          "target": "0x2002426",
+          "callee": "fm_expf",
+          "kind": "call",
+          "encoding": "80ea5508",
+          "instruction": "2001378:    80 ea 55 08       \t\tcall 4266"
+        },
+        {
+          "pc": "0x20013d0",
+          "target": "0x2002426",
+          "callee": "fm_expf",
+          "kind": "call",
+          "encoding": "80ea2908",
+          "instruction": "20013d0:    80 ea 29 08       \tcall 4178 <fm_expf : 2002426 >"
+        }
+      ],
+      "unresolved": []
+    },
+    "fm_expf": {
+      "pc": "0x2002426",
+      "bytes": 80,
+      "own_frame": {
+        "saved_register_bytes": 8,
+        "local_bytes": 0,
+        "own_frame_bytes": 8
+      },
+      "stack_operations": [
+        " 2002426:    74 04             \t[--sp] = {rets, r4}",
+        " 2002434:    54 04             \t\t{pc, r4} = [sp++]",
+        " 2002470:    34 04             \t{rets, r4} = [sp++]"
+      ],
+      "edges": [
+        {
+          "pc": "0x2002472",
+          "target": "0x20023d8",
+          "callee": "fm_exp2_nf",
+          "kind": "cross_function_branch",
+          "encoding": "ffeab1ff",
+          "instruction": "2002472:    ff ea b1 ff       \tgoto -158 <fm_exp2_nf : 20023d8 >"
+        }
+      ],
+      "unresolved": []
+    },
+    "voice_run_prepared_steady_edge": {
+      "pc": "0x200142e",
+      "bytes": 730,
+      "own_frame": {
+        "saved_register_bytes": 52,
+        "local_bytes": 8,
+        "own_frame_bytes": 60
+      },
+      "stack_operations": [
+        " 200142e:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 2001430:    e2 9e             \tsp += -8",
+        " 20016f6:    02 82             \tsp += 8",
+        " 20016f8:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ],
+      "edges": [
+        {
+          "pc": "0x20016fc",
+          "target": "0x20021e6",
+          "callee": "fm_floorf",
+          "kind": "call",
+          "encoding": "80ea7305",
+          "instruction": "20016fc:    80 ea 73 05       \tcall 2790 <fm_floorf : 20021e6 >"
+        }
+      ],
+      "unresolved": []
+    },
+    "voice_run_generic": {
+      "pc": "0x2007388",
+      "bytes": 1620,
+      "own_frame": {
+        "saved_register_bytes": 52,
+        "local_bytes": 68,
+        "own_frame_bytes": 120
+      },
+      "stack_operations": [
+        " 2007388:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 200738a:    e2 8f             \tsp += -68",
+        " 20079d8:    02 91             \tsp += 68",
+        " 20079da:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ],
+      "edges": [
+        {
+          "pc": "0x2007420",
+          "target": "0x2002426",
+          "callee": "fm_expf",
+          "kind": "call",
+          "encoding": "bfea01d8",
+          "instruction": "2007420:    bf ea 01 d8       \tcall -20478 <fm_expf : 2002426 >"
+        },
+        {
+          "pc": "0x2007482",
+          "target": "0x2002426",
+          "callee": "fm_expf",
+          "kind": "call",
+          "encoding": "bfead0d7",
+          "instruction": "2007482:    bf ea d0 d7       \tcall -20576 <fm_expf : 2002426 >"
+        },
+        {
+          "pc": "0x200748e",
+          "target": "0x20021e6",
+          "callee": "fm_floorf",
+          "kind": "call",
+          "encoding": "bfeaaad6",
+          "instruction": "200748e:    bf ea aa d6       \tcall -21164 <fm_floorf : 20021e6 >"
+        },
+        {
+          "pc": "0x2007680",
+          "target": "0x2001334",
+          "callee": "s1u_env_step",
+          "kind": "call",
+          "encoding": "bfea58ce",
+          "instruction": "2007680:    bf ea 58 ce       \tcall -25424 <s1u_env_step : 2001334 >"
+        },
+        {
+          "pc": "0x20076a4",
+          "target": "0x2001334",
+          "callee": "s1u_env_step",
+          "kind": "call",
+          "encoding": "bfea46ce",
+          "instruction": "20076a4:    bf ea 46 ce       \tcall -25460 <s1u_env_step : 2001334 >"
+        },
+        {
+          "pc": "0x20076ce",
+          "target": "0x2006b0a",
+          "callee": "voice_update_shared_controls",
+          "kind": "call",
+          "encoding": "bfea1cfa",
+          "instruction": "20076ce:    bf ea 1c fa       \tcall -3016 <voice_update_shared_controls : 2006b0a >"
+        },
+        {
+          "pc": "0x20076ee",
+          "target": "0x200721a",
+          "callee": "osc_pair",
+          "kind": "call",
+          "encoding": "bfea94fd",
+          "instruction": "20076ee:    bf ea 94 fd       \tcall -1240 <osc_pair : 200721a >"
+        },
+        {
+          "pc": "0x2007968",
+          "target": "0x20068f0",
+          "callee": "s1u_hp2",
+          "kind": "indirect_resolved_by_constant_plus_hot_delta",
+          "encoding": "c400",
+          "instruction": "2007968:    c4 00             \tcall r4",
+          "resolution_evidence": " 2007948:    14 85             \tgoto 74 <voice_run_generic+0x60C : 2007994 >\n 200794a:    50 ec 70 23       \tr3_r2 = d[r7+48]\n 200794e:    c0 ff 10 26 c5 01 \tr0 = 29697552 <s1_hot_delta : 1c52610 >\n 2007954:    00 60             \tr0 = [r0+0] \n 2007956:    c4 ff f0 68 00 02 \tr4 = 33581296 <s1u_hp2 : 20068f0 >\n 200795c:    04 d8             \tr4 += r0  #\n 200795e:    71 6e             \t\t r1 = [r7+56] \n 2007960:    00 f1 38 d0       \tr0 = r13 + 56  #\n 2007964:    81 20             \t\t [sp] = r1\n 2007966:    61 16             \tr1 = r6"
+        }
+      ],
+      "unresolved": []
+    },
+    "s1u_hp2": {
+      "pc": "0x20068f0",
+      "bytes": 38,
+      "own_frame": {
+        "saved_register_bytes": 16,
+        "local_bytes": 0,
+        "own_frame_bytes": 16
+      },
+      "stack_operations": [
+        " 20068f0:    76 04             \t[--sp] = {rets, r6-r4}",
+        " 2006914:    56 04             \t{pc, r6-r4} = [sp++]"
+      ],
+      "edges": [],
+      "unresolved": []
+    },
+    "osc_pair": {
+      "pc": "0x200721a",
+      "bytes": 366,
+      "own_frame": {
+        "saved_register_bytes": 52,
+        "local_bytes": 28,
+        "own_frame_bytes": 80
+      },
+      "stack_operations": [
+        " 200721a:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 200721c:    e2 99             \tsp += -28",
+        " 2007384:    02 87             \tsp += 28",
+        " 2007386:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ],
+      "edges": [
+        {
+          "pc": "0x2007292",
+          "target": "0x2007012",
+          "callee": "shape_morph",
+          "kind": "call",
+          "encoding": "bfeabefe",
+          "instruction": "2007292:    bf ea be fe       \tcall -644 <shape_morph : 2007012 >"
+        }
+      ],
+      "unresolved": []
+    },
+    "shape_morph": {
+      "pc": "0x2007012",
+      "bytes": 520,
+      "own_frame": {
+        "saved_register_bytes": 52,
+        "local_bytes": 16,
+        "own_frame_bytes": 68
+      },
+      "stack_operations": [
+        " 2007012:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 2007014:    e2 9c             \tsp += -16",
+        " 2007216:    02 84             \tsp += 16",
+        " 2007218:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ],
+      "edges": [],
+      "unresolved": []
+    }
+  },
+  "maxima": {
+    "voice_update_shared_controls": {
+      "bytes": 80,
+      "path": [
+        "voice_update_shared_controls",
+        "fm_tanf",
+        "fm_sin_pi"
+      ]
+    },
+    "voice_update_prepared_controls": {
+      "bytes": 96,
+      "path": [
+        "voice_update_prepared_controls",
+        "voice_update_shared_controls",
+        "fm_tanf",
+        "fm_sin_pi"
+      ]
+    },
+    "voice_run_generic": {
+      "bytes": 268,
+      "path": [
+        "voice_run_generic",
+        "osc_pair",
+        "shape_morph"
+      ]
+    },
+    "voice_run_prepared_steady_edge": {
+      "bytes": 60,
+      "path": [
+        "voice_run_prepared_steady_edge",
+        "fm_floorf"
+      ]
+    },
+    "voice_run_prepared_edge": {
+      "bytes": 176,
+      "path": [
+        "voice_run_prepared_edge",
+        "voice_update_prepared_controls",
+        "voice_update_shared_controls",
+        "fm_tanf",
+        "fm_sin_pi"
+      ]
+    },
+    "voice_run_prepared": {
+      "bytes": 60,
+      "path": [
+        "voice_run_prepared"
+      ]
+    }
+  },
+  "limitations": [
+    "Maxima sum static own frames across direct call paths. They may include mutually exclusive mode branches and conservatively retain a caller frame across tail branches.",
+    "These are function-chain upper estimates, not observed watermarks or IRQ-inclusive full-firmware stack bounds."
+  ]
+}

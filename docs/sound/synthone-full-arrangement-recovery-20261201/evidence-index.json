@@ -1,5 +1,5 @@
 {
-  "scope": "Recovered runtime and retained exact DSP improvements; bounded host and linked-native semantic proofs; failed strict full-scene captures and rejected flash-fit candidates; compact phaser cache and generic control outline experiments; attribution-only profile. Zero-dropout/full-tail goal remains unqualified; consult README and each receipt for scope.",
+  "scope": "Recovered runtime and retained exact DSP improvements; bounded host and linked-native semantic proofs; failed strict full-scene captures and rejected flash-fit candidates; compact phaser cache, control outline, shared floor, guarded shared controls and rejected control batching; attribution-only profile. Zero-dropout/full-tail goal remains unqualified; consult README and each receipt for scope.",
   "files": [
     {
       "path": "fixture-review.md",
@@ -2590,8 +2590,8 @@
     {
       "path": "history/README.md",
       "source": "/workspace/scratch/108720a099e0/firmware/docs/sound/synthone-full-arrangement-recovery-20261201/history/README.md",
-      "bytes": 2335,
-      "sha256": "3b3f4c3613a5c7baa000ea0e2cf297b0ebd8d2df75acbf152aaa0ad122ee8866"
+      "bytes": 3928,
+      "sha256": "3e57f9b354a51abc6ef1c6a8b8036f4784f30759d29005b928cd30a58bf72655"
     },
     {
       "path": "history/recovery-through-e21542a.bundle",
@@ -3622,8 +3622,8 @@
     {
       "path": "runtime/curate_cache_outline_evidence.py",
       "source": "/workspace/scratch/108720a099e0/recovery-runtime/curate_cache_outline_evidence.py",
-      "bytes": 6592,
-      "sha256": "11f8bcc2dc347ae6647eab5081bc75f15c00fbbe1f46edaa16dec04b06e99b43"
+      "bytes": 17907,
+      "sha256": "70ab150e80facd14a7779b9254339b14fc8c20daeb48ef7ff3184b42d1775fa5"
     },
     {
       "path": "github-checkpoint-2df10c8.json",
@@ -3744,6 +3744,2928 @@
       "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-phaser-cache-compact-elite-p893-owner-a-receipt.json",
       "bytes": 7191,
       "sha256": "968367709784c3a88b9f009170aa2b3c906556368808efc68544050d93e262ee"
+    },
+    {
+      "path": "control-outline/native/fit-code-stack-summary.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/fit-code-stack-summary.json",
+      "bytes": 20747,
+      "sha256": "84ef3ce87952cb26815f7521aa8a039bb3e2a1e15ad5aa284680f59ed5ba0ce9"
+    },
+    {
+      "path": "control-outline/native/source-setup.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/source-setup.json",
+      "bytes": 4872,
+      "sha256": "c6356d1ae3662ed443915bcfd5f00553698f65ae6f538d91e301486f5d59d02f"
+    },
+    {
+      "path": "control-outline/native/elite/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-elite/receipt.json",
+      "bytes": 16685,
+      "sha256": "3a38f6810052b435cac0a8be2e30f68b4e980fbeea8c7ae695711a999a04d671"
+    },
+    {
+      "path": "control-outline/native/elite/build.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-elite/build.log",
+      "bytes": 2547,
+      "sha256": "d46c5dec374c038ed20a0ba60876f63069be6e0c946f6f3124e55cefe1e452bf"
+    },
+    {
+      "path": "control-outline/native/elite/audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-elite/audit.log",
+      "bytes": 206,
+      "sha256": "a486e53b8d7fa5fba98b1f848347e72a29c430ef530b7722bee961be6eedbd2e"
+    },
+    {
+      "path": "control-outline/native/elite/idle-audit.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-elite/idle-audit.json",
+      "bytes": 3903,
+      "sha256": "4bf82abd4c65f5d98c510398619e8b6691c8deeda262a7d03c8676fca1ec7fc1"
+    },
+    {
+      "path": "control-outline/native/elite/idle-audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-elite/idle-audit.log",
+      "bytes": 350,
+      "sha256": "eaa19040eab992449ba54590fa464cece5bbfbed32b3c4e39b7c0744c83925ac"
+    },
+    {
+      "path": "control-outline/native/elite/flags.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-elite/flags.txt",
+      "bytes": 3195,
+      "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+    },
+    {
+      "path": "control-outline/native/elite/function-extraction.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-elite/function-extraction.json",
+      "bytes": 12547,
+      "sha256": "86bf583784bab1f00a3a0893f9885f693cf7630a0b6deb62a205be4d249b841a"
+    },
+    {
+      "path": "control-outline/native/elite/voice_run_generic.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-elite/voice_run_generic.function.txt",
+      "bytes": 21661,
+      "sha256": "30cdda8f4b015adaa915e65f1aa7f388be27ff44899b2e2261c42401f8c66f59"
+    },
+    {
+      "path": "control-outline/native/elite/voice_update_generic_controls.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-elite/voice_update_generic_controls.function.txt",
+      "bytes": 19432,
+      "sha256": "f0b027d9a5f10094a55efac97a7cebd75b1a0db56ce2c405956258b1af744c5c"
+    },
+    {
+      "path": "control-outline/native/elite/voice_update_prepared_controls.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-elite/voice_update_prepared_controls.function.txt",
+      "bytes": 11120,
+      "sha256": "dbf063f27c23c73b76aa7d3e0d8971c175df00e565296618f67eed956ac4298a"
+    },
+    {
+      "path": "control-outline/native/elite/s1c_render.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-elite/s1c_render.function.txt",
+      "bytes": 79717,
+      "sha256": "dcbc764c3ba36a4ad212d4aa15250d40ad2216f043869cf9d7166a6471aa362b"
+    },
+    {
+      "path": "control-outline/native/elite/split_upper.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-elite/split_upper.function.txt",
+      "bytes": 7520,
+      "sha256": "37495de966de112b674afcea11698e75f06f3c4e484b4b0975eda10258d6c41f"
+    },
+    {
+      "path": "control-outline/native/pro/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-pro/receipt.json",
+      "bytes": 16534,
+      "sha256": "a512f16695632a34457be93a94700fc020aef276912074aca89e756bf7867dad"
+    },
+    {
+      "path": "control-outline/native/pro/build.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-pro/build.log",
+      "bytes": 1854,
+      "sha256": "847bd203325c69adbfa022176dea7f09e150ef984eea292048ac96a985dc0ce5"
+    },
+    {
+      "path": "control-outline/native/pro/audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-pro/audit.log",
+      "bytes": 206,
+      "sha256": "a486e53b8d7fa5fba98b1f848347e72a29c430ef530b7722bee961be6eedbd2e"
+    },
+    {
+      "path": "control-outline/native/pro/idle-audit.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-pro/idle-audit.json",
+      "bytes": 3903,
+      "sha256": "663d142d9f6cf289138f996d2156fd05ecd54d9796146f347d516290d1b1d5cf"
+    },
+    {
+      "path": "control-outline/native/pro/idle-audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-pro/idle-audit.log",
+      "bytes": 350,
+      "sha256": "c4a015675e10e89e0ab9d522e1f9986fa622904dffee2ce73cf40f8e2f8e8d2e"
+    },
+    {
+      "path": "control-outline/native/pro/flags.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-pro/flags.txt",
+      "bytes": 3195,
+      "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+    },
+    {
+      "path": "control-outline/native/pro/function-extraction.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-pro/function-extraction.json",
+      "bytes": 12429,
+      "sha256": "d1ebcd029e0dfaefbf65bd337cad5c1e8b6f2ae0c73e177afe2333a47af6d6c2"
+    },
+    {
+      "path": "control-outline/native/pro/voice_run_generic.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-pro/voice_run_generic.function.txt",
+      "bytes": 21661,
+      "sha256": "30cdda8f4b015adaa915e65f1aa7f388be27ff44899b2e2261c42401f8c66f59"
+    },
+    {
+      "path": "control-outline/native/pro/voice_update_generic_controls.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-pro/voice_update_generic_controls.function.txt",
+      "bytes": 19362,
+      "sha256": "74d923347d441b80b1040de27212f3ad1571872427375f3f38799536f942115c"
+    },
+    {
+      "path": "control-outline/native/pro/voice_update_prepared_controls.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-pro/voice_update_prepared_controls.function.txt",
+      "bytes": 11051,
+      "sha256": "faa57b9bec6c9aeea1e08bf293e0934b9823e29edd62521ca2a18a7f63b1506b"
+    },
+    {
+      "path": "control-outline/native/pro/s1c_render.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-pro/s1c_render.function.txt",
+      "bytes": 78824,
+      "sha256": "1621afeb998ecff0e1e576f266082b43f38d4c9da1f2fbaf55ff306e076b5f7c"
+    },
+    {
+      "path": "control-outline/native/pro/split_upper.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-pro/split_upper.function.txt",
+      "bytes": 7217,
+      "sha256": "c45ca5216ef93d8e57b3bad2bcb5bb247a18dcd9ea2f58be9ea4f27101dd2e46"
+    },
+    {
+      "path": "control-outline/proof/README.md",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/native-probe/README.md",
+      "bytes": 2666,
+      "sha256": "97d3dd7669f15c3d72728ea2c4b7f2367a6fa6d9682ad0f66a0cd254bf104a33"
+    },
+    {
+      "path": "control-outline/proof/app.ld",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/native-probe/app.ld",
+      "bytes": 306,
+      "sha256": "61891a2c6adec0a6ef7859eec5708870ab944135f09ac436488c2887895a6680"
+    },
+    {
+      "path": "control-outline/proof/fixture.c",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/native-probe/fixture.c",
+      "bytes": 8321,
+      "sha256": "08f874c3477e0cdfe3bd39f0aaf2c62a2d45664bd462e20a4d31ff5696003d78"
+    },
+    {
+      "path": "control-outline/proof/parameters.py",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/native-probe/parameters.py",
+      "bytes": 1660,
+      "sha256": "20514e18b6fe5e9f99b731970b0039d767692ddbca6258842f9e22aa01c083ee"
+    },
+    {
+      "path": "control-outline/proof/preflight-both.json",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/native-probe/preflight-both.json",
+      "bytes": 32655,
+      "sha256": "c2340e46228d5b41f4279b661d0a60e36f65be59800979f3e8bc8090f54b0617"
+    },
+    {
+      "path": "control-outline/proof/preflight-reference.json",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/native-probe/preflight-reference.json",
+      "bytes": 17191,
+      "sha256": "fd50f18becb8d20f3b12f37500c519c1a5191d7fd4a116494cf16837d2666abb"
+    },
+    {
+      "path": "control-outline/proof/run.py",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/native-probe/run.py",
+      "bytes": 15289,
+      "sha256": "1b7b0ae8c9629bded3c168b3c4e4ab5977d8fbdc7a3d8f0623d82daa0e70a81a"
+    },
+    {
+      "path": "control-outline/proof/start.S",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/native-probe/start.S",
+      "bytes": 407,
+      "sha256": "e89ef1792edea23a359d1a25b81e35f703d8c993d918aaef20556f2c8c16f5af"
+    },
+    {
+      "path": "control-outline/proof/run01.log",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/native-probe/run01.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "control-outline/proof/run01/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/native-probe/run01/receipt.json",
+      "bytes": 124551,
+      "sha256": "bdde6d80cd5ece90c9ba27bcd9681200554d6b90470798b402557df29dcd5ec7"
+    },
+    {
+      "path": "control-outline/native/build_generic_control_outline.py",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/build_generic_control_outline.py",
+      "bytes": 12070,
+      "sha256": "d0ec00f2cee4967aef417724b5a47a6bed2b04c61523264e9257e1729e879dcb"
+    },
+    {
+      "path": "control-outline/native/analyze_generic_control_outline_builds.py",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/analyze_generic_control_outline_builds.py",
+      "bytes": 8476,
+      "sha256": "ff5f39ab1f580cd80505d340fe627363e78f65689aad579a246e3ddbebe6f3fb"
+    },
+    {
+      "path": "control-outline/native/staging-preflight.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-preflight.json",
+      "bytes": 2311,
+      "sha256": "31f246175b18a209833bf4f4336f7a22ff5f46abc78fb2fd3282a9aeee34d798"
+    },
+    {
+      "path": "shared-floor/host/SCOPE.md",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/SCOPE.md",
+      "bytes": 2347,
+      "sha256": "40046009f89b432475baf0c299e081c7b8edbd7df194d454c2190ac2b7211f6e"
+    },
+    {
+      "path": "shared-floor/host/TEST-PLAN.md",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/TEST-PLAN.md",
+      "bytes": 1943,
+      "sha256": "10de3e0752602463901c5b4efb2caa2c259ecc17b1237dae91cb8571000560d3"
+    },
+    {
+      "path": "shared-floor/host/BOUNDED-RUN.md",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/BOUNDED-RUN.md",
+      "bytes": 1179,
+      "sha256": "c9aec7be22c73332e3f4e3a432112965665b538276f76f44441ea716f7c9b82e"
+    },
+    {
+      "path": "shared-floor/host/candidate.patch",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/candidate.patch",
+      "bytes": 499,
+      "sha256": "bbdb359515344a4fc0f001b25a3f5a1477fc0b84226763e1683d1b570e16c173"
+    },
+    {
+      "path": "shared-floor/host/raw_floor_test.c",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/raw_floor_test.c",
+      "bytes": 2173,
+      "sha256": "b2ed219e74b33f55d7536854aae9bab0a4d4aa9b6089a117a3040769be179d5d"
+    },
+    {
+      "path": "shared-floor/host/run-host.sh",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/run-host.sh",
+      "bytes": 1017,
+      "sha256": "fb1d743033ba1abb158477b9ded162006048b672aa42bcf19193f03b7181ec01"
+    },
+    {
+      "path": "shared-floor/host/wrapper.c",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/wrapper.c",
+      "bytes": 542,
+      "sha256": "26788e1444759ded7b36f04f3d7c123e3c9652b15917d3e225ebd702fbda6e21"
+    },
+    {
+      "path": "shared-floor/host/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/receipt.json",
+      "bytes": 5306,
+      "sha256": "8e001411d5f3dcf588e678233c9f0f0620de2dcbf47dea43b0e452e282769248"
+    },
+    {
+      "path": "shared-floor/host/direct-source-calls.txt",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/direct-source-calls.txt",
+      "bytes": 2653,
+      "sha256": "543fcc2a5175fb176ebc5cacfef1cb84066d9cade506399cd934195c86c29244"
+    },
+    {
+      "path": "shared-floor/host/old-floor-r3.dis",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/old-floor-r3.dis",
+      "bytes": 445,
+      "sha256": "e64317c0d583a5c8657044bab94940866197718024813b2c48a041a580417ad1"
+    },
+    {
+      "path": "shared-floor/host/host-bounded01/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/host-bounded01/receipt.json",
+      "bytes": 2188,
+      "sha256": "e4cc4d7b97c12d9fb73a457b9dc281c9c198531839f31512ca1dbb47e0bfd13a"
+    },
+    {
+      "path": "shared-floor/host/host-bounded01/inputs.txt",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/host-bounded01/inputs.txt",
+      "bytes": 1045,
+      "sha256": "2af98d44606467cf3b7092bfe766bd4bd216cb9d8e6302206c556bde3d126050"
+    },
+    {
+      "path": "shared-floor/host/host-bounded01/stdout.txt",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/host-bounded01/stdout.txt",
+      "bytes": 295,
+      "sha256": "c3a0f4c3a4ebb589ba387f111d45dc5c96ce468dd2e39a94c86b19b50d4ff76d"
+    },
+    {
+      "path": "shared-floor/host/host-bounded01/stderr.txt",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/host-bounded01/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "shared-floor/host/host-bounded01/exit.txt",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/host-bounded01/exit.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "playback/generic-control-outline-pair-summary.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-pair-summary.json",
+      "bytes": 5520,
+      "sha256": "12210f3aa698d1b34fdb749c6ee989b8705d5fe0efe8b173371981570b64258c"
+    },
+    {
+      "path": "playback/generic-control-outline-input-comparison.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-input-comparison.json",
+      "bytes": 1521,
+      "sha256": "c3ad4674d6e0a44561c43f5aa592229d8f7db5d074602012bab08228967db000"
+    },
+    {
+      "path": "playback/generic-control-outline-elite-p660-owner-b-8s/capture-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s/capture-receipt.json",
+      "bytes": 5791,
+      "sha256": "77e1951ebed7f622b63f5e5f95f3973efc457b407d261c582ba2e7e47ccda30e"
+    },
+    {
+      "path": "playback/generic-control-outline-elite-p660-owner-b-8s/report.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s/report.json",
+      "bytes": 6704,
+      "sha256": "4b6edae07a440eabf80f81585514fc228425a5cd4cb77fd687026d16bfbb26b0"
+    },
+    {
+      "path": "playback/generic-control-outline-elite-p660-owner-b-8s/runtime-placement.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s/runtime-placement.json",
+      "bytes": 4067,
+      "sha256": "982a82a3ccdc4aa1439e7fdfea9883eedcfb1e3b1fa866bdfb20d9d4f199d017"
+    },
+    {
+      "path": "playback/generic-control-outline-elite-p660-owner-b-8s/stack-markers.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s/stack-markers.json",
+      "bytes": 2389,
+      "sha256": "59ef15e2e1cff06777d4f4e9352e416f9d7b9b665f5836467497837064160706"
+    },
+    {
+      "path": "playback/stage-generic-control-outline-elite-p660-owner-b-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-generic-control-outline-elite-p660-owner-b-receipt.json",
+      "bytes": 6590,
+      "sha256": "b79bfa039727ab17dcbed7a26e9f32fc970e31e096c27433b9f7f9944e2cdbde"
+    },
+    {
+      "path": "playback/generic-control-outline-elite-p893-owner-a-8s/capture-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p893-owner-a-8s/capture-receipt.json",
+      "bytes": 5783,
+      "sha256": "d84ebd0aee4c89ff8b3e73f259048d8b49ce730ad28ade7c26fae79b87e59553"
+    },
+    {
+      "path": "playback/generic-control-outline-elite-p893-owner-a-8s/report.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p893-owner-a-8s/report.json",
+      "bytes": 6947,
+      "sha256": "b8b37f9d2b8115df91ecb216cb20c6316efade59150582995842b32e9f320155"
+    },
+    {
+      "path": "playback/generic-control-outline-elite-p893-owner-a-8s/runtime-placement.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p893-owner-a-8s/runtime-placement.json",
+      "bytes": 4066,
+      "sha256": "19f44e69f83276340cffdc598fd9bc448fda1bfde0123a1f05bb076f6440c8bd"
+    },
+    {
+      "path": "playback/generic-control-outline-elite-p893-owner-a-8s/stack-markers.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p893-owner-a-8s/stack-markers.json",
+      "bytes": 2389,
+      "sha256": "db33ab3166ccbd1e213653cf02d1f15388c4e8cba0644d6ef026b6d0d47e31ff"
+    },
+    {
+      "path": "playback/stage-generic-control-outline-elite-p893-owner-a-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-generic-control-outline-elite-p893-owner-a-receipt.json",
+      "bytes": 6615,
+      "sha256": "606bd8bc5562a9aa88806d49ec15e1988787e360cc67939b4e494a66229e7e13"
+    },
+    {
+      "path": "history/recovery-controls-floor-sources.bundle",
+      "source": "/workspace/scratch/108720a099e0/firmware/docs/sound/synthone-full-arrangement-recovery-20261201/history/recovery-controls-floor-sources.bundle",
+      "bytes": 1881,
+      "sha256": "21c1d154d72b48d5d8278ab9be11df27dd19dd5589a57ebd0e7222a0ec697cae"
+    },
+    {
+      "path": "history/recovery-controls-floor-sources.json",
+      "source": "/workspace/scratch/108720a099e0/firmware/docs/sound/synthone-full-arrangement-recovery-20261201/history/recovery-controls-floor-sources.json",
+      "bytes": 1226,
+      "sha256": "13da6c128f83342c4acdcc74f54317b846c7b77167e91c7ece892af576dccb5a"
+    },
+    {
+      "path": "github-checkpoint-c26b384.json",
+      "source": "/workspace/scratch/108720a099e0/firmware/docs/sound/synthone-full-arrangement-recovery-20261201/github-checkpoint-c26b384.json",
+      "bytes": 939,
+      "sha256": "8389ae3efc04ae27ae573aab33bc772e97100e1ccf6f6209d3cf76b909f9e1ca"
+    },
+    {
+      "path": "shared-floor/host/base/firmware/hal/fm_mac.h",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/base/firmware/hal/fm_mac.h",
+      "bytes": 4058,
+      "sha256": "88409079f2e49c41fedeac4a75526726556541013378efcb8226608829232f6d"
+    },
+    {
+      "path": "shared-floor/host/base/firmware/src/dsp/fastmath.h",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/base/firmware/src/dsp/fastmath.h",
+      "bytes": 9235,
+      "sha256": "33a89cae468154c60292de7dc377e48432b290a7b4a028de51e900b221c38d01"
+    },
+    {
+      "path": "shared-floor/host/candidate/firmware/hal/fm_mac.h",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/candidate/firmware/hal/fm_mac.h",
+      "bytes": 4058,
+      "sha256": "88409079f2e49c41fedeac4a75526726556541013378efcb8226608829232f6d"
+    },
+    {
+      "path": "shared-floor/host/candidate/firmware/src/dsp/fastmath.h",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/candidate/firmware/src/dsp/fastmath.h",
+      "bytes": 9417,
+      "sha256": "69f75a6e13eb836338526a7ddfa0892cf36f61a7902530727b30496bfebd20eb"
+    },
+    {
+      "path": "shared-floor/host/mutant/firmware/hal/fm_mac.h",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/mutant/firmware/hal/fm_mac.h",
+      "bytes": 4058,
+      "sha256": "88409079f2e49c41fedeac4a75526726556541013378efcb8226608829232f6d"
+    },
+    {
+      "path": "shared-floor/host/mutant/firmware/src/dsp/fastmath.h",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/mutant/firmware/src/dsp/fastmath.h",
+      "bytes": 9414,
+      "sha256": "313fd6bab1eceee103991101637c766f70187694da5810b42a8d44924dd45c49"
+    },
+    {
+      "path": "shared-floor/native/fit-code-stack-summary.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/fit-code-stack-summary.json",
+      "bytes": 28954,
+      "sha256": "86345436c49d42aba88e860a86d931716a283000e6df9f33eeaa6fe72c6c03de"
+    },
+    {
+      "path": "shared-floor/native/source-setup.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/source-setup.json",
+      "bytes": 4729,
+      "sha256": "125bb171f0d5e756b1c392d0b62f26564cbb45eb651850065449d77d7c4fc1e7"
+    },
+    {
+      "path": "shared-floor/native/staging-header-gate.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/staging-header-gate.json",
+      "bytes": 1240,
+      "sha256": "824d6eaa00963100f048bffde4016d1bbb2975d1036c0d7a038f854c59656d8c"
+    },
+    {
+      "path": "shared-floor/native/staging-runner.patch",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/staging-runner.patch",
+      "bytes": 3530,
+      "sha256": "11e65f58d86aeaf90ee63d429125cff0dc3b173a05c28a896d150472a1a2ece9"
+    },
+    {
+      "path": "shared-floor/native/elite/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/receipt.json",
+      "bytes": 16025,
+      "sha256": "f4f4e14008f130c6a5438a4d1f2a8a366a814a2956731df373da06cee808c072"
+    },
+    {
+      "path": "shared-floor/native/elite/build.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/build.log",
+      "bytes": 2483,
+      "sha256": "b7d42fedcb07c9e839f8fb2d952f5a4a692b6eba83f91d7fcd3ee4da26dd69be"
+    },
+    {
+      "path": "shared-floor/native/elite/audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/audit.log",
+      "bytes": 206,
+      "sha256": "05bf5b98bca04d8f0155289efa9653c2354ed9c847ffd0d164e0db47a6f5c6e2"
+    },
+    {
+      "path": "shared-floor/native/elite/idle-audit.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/idle-audit.json",
+      "bytes": 3903,
+      "sha256": "399f9fe1f0cca9b3e1c1bde0891fe2874720364e440f0701c661a7a69330c9f5"
+    },
+    {
+      "path": "shared-floor/native/elite/idle-audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/idle-audit.log",
+      "bytes": 350,
+      "sha256": "b808caa84ba678512608c4c7bfb0c9e5a5709797d4b5d2777c275822533901a1"
+    },
+    {
+      "path": "shared-floor/native/elite/flags.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/flags.txt",
+      "bytes": 3195,
+      "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+    },
+    {
+      "path": "shared-floor/native/elite/floor-opcode-inventory.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/floor-opcode-inventory.json",
+      "bytes": 6261,
+      "sha256": "26fd5f3514b2a15502de1155c3f4cca1c2891c2fb099fc351f04f27ae45db5ae"
+    },
+    {
+      "path": "shared-floor/native/elite/function-extraction.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/function-extraction.json",
+      "bytes": 18511,
+      "sha256": "24765b73d54439ccebbdf66944f712d931315c5e4a2d090d8ec5096c60eaa4f1"
+    },
+    {
+      "path": "shared-floor/native/elite/fm_floorf.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/fm_floorf.function.txt",
+      "bytes": 136,
+      "sha256": "16f3a11f03236f7f35e7de73ca8117aa79754283882f077900eb3fa628a574f4"
+    },
+    {
+      "path": "shared-floor/native/elite/d9_shape_other.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/d9_shape_other.function.txt",
+      "bytes": 7019,
+      "sha256": "62e34d74a96627daa709da99f6aed3e07bd0fae563971b949b892564eba7af1c"
+    },
+    {
+      "path": "shared-floor/native/elite/bank_ratio.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/bank_ratio.function.txt",
+      "bytes": 1460,
+      "sha256": "38e90088469ed892c423c1907306c50c06f1e9d5c9771291d1f812590b128ebb"
+    },
+    {
+      "path": "shared-floor/native/elite/rs_trigger.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/rs_trigger.function.txt",
+      "bytes": 3889,
+      "sha256": "cda15726c232af3e97f6704692e3ba37e9050986457f616e954745b0e892c9c4"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/bank_ratio.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/bank_ratio.function.txt",
+      "bytes": 1460,
+      "sha256": "38e90088469ed892c423c1907306c50c06f1e9d5c9771291d1f812590b128ebb"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/cv_poly_aa.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/cv_poly_aa.function.txt",
+      "bytes": 3068,
+      "sha256": "dba35627f747e16530c7f965b9f6666158ec8cd4938793cc089ddc3782eae095"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/cv_stroke_aa.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/cv_stroke_aa.function.txt",
+      "bytes": 6081,
+      "sha256": "77585255fe39f5a5380c5c3349016bc1c1f09c105f1e4752de2bf174422158d5"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/d8_exp2_cr.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/d8_exp2_cr.function.txt",
+      "bytes": 3547,
+      "sha256": "2cee807b4d70c10f5ee66ac3e82b5aadd1ca390bf16e171e8d9f09dc20592965"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/d9_shape_other.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/d9_shape_other.function.txt",
+      "bytes": 7019,
+      "sha256": "62e34d74a96627daa709da99f6aed3e07bd0fae563971b949b892564eba7af1c"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/disc.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/disc.function.txt",
+      "bytes": 4659,
+      "sha256": "6e73373db4dbaae1f4827c7aef703058b8952a265b55a7ab443439e9fd1f921a"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/ff_to_u32.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/ff_to_u32.function.txt",
+      "bytes": 825,
+      "sha256": "e94728327cd27f92d8e23aadf4d03fae06d0a4e3b18b53f2cc5c64d13b8166af"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/floor_mul.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/floor_mul.function.txt",
+      "bytes": 921,
+      "sha256": "9fe8ddd1f953e1f42ed1f6c7b1b17a8d8b4d9fd9e54b69115dbee58181946943"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/fm_exp2f.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/fm_exp2f.function.txt",
+      "bytes": 696,
+      "sha256": "e7ebcb6fb908e51cc427ac8a1e3c33bf440f0418f62c006b85d0d3098abf7dfe"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/fm_expf.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/fm_expf.function.txt",
+      "bytes": 1166,
+      "sha256": "da7e9c6716898f3564e0be0c3e6533c3f20123d2c990b4c98e5785f094c46c72"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/fm_floorf.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/fm_floorf.function.txt",
+      "bytes": 136,
+      "sha256": "16f3a11f03236f7f35e7de73ca8117aa79754283882f077900eb3fa628a574f4"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/fm_wrap_pi.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/fm_wrap_pi.function.txt",
+      "bytes": 819,
+      "sha256": "b4ff33e819d1c25a4bea53efbf77af9f8448da881e3d5b04e7f418543af43e41"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/function-extraction.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/function-extraction.json",
+      "bytes": 27680,
+      "sha256": "1361de9592fbfc048e6ff8d021182c5166ce9b6a418c1cc848d30bed67e4620d"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/nokr_dry_voice.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/nokr_dry_voice.function.txt",
+      "bytes": 13367,
+      "sha256": "a6313ee57ef885287a26dc53ad238c5d9c62066abc9385682f0f74fafd05b081"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/og_triangle.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/og_triangle.function.txt",
+      "bytes": 657,
+      "sha256": "678a30ad4fea8f135216f602d5906a3cd58a604920c9dd02f3a2433bd6170c61"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/phaser_ch.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/phaser_ch.function.txt",
+      "bytes": 5138,
+      "sha256": "ed1edcb0abb7f1fa2b226aab36adc2f3de01613ccedf70ef73adab8b09795924"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/process.693.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/process.693.function.txt",
+      "bytes": 57871,
+      "sha256": "21928e3c867887b77eebf3184a327005e3c1979dea17cf977bc3ef6ab4d62bf4"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/rs_trigger.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/rs_trigger.function.txt",
+      "bytes": 3889,
+      "sha256": "cda15726c232af3e97f6704692e3ba37e9050986457f616e954745b0e892c9c4"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/s1c_render.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/s1c_render.function.txt",
+      "bytes": 78824,
+      "sha256": "fbe3eb32dfae46c7956849727b160e75a451fd6f18312a36d374b619b19fddb4"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/s1u_phaser_run.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/s1u_phaser_run.function.txt",
+      "bytes": 3514,
+      "sha256": "94c6312eb42a2054cdf2bbb0d8df66b15234326c3d9466d6a62b0d4eb17cd307"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/shape.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/shape.function.txt",
+      "bytes": 6876,
+      "sha256": "bf711c6b1f2932a5dd350a6f9999f02582600a85e1730dd77eaced3cbc80ad74"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/split_upper.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/split_upper.function.txt",
+      "bytes": 7217,
+      "sha256": "9cb063aa824d55ec463c45f1184072f016fd50ad0f642ff7a396e38123985b1d"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/ui_miami_wave_value.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/ui_miami_wave_value.function.txt",
+      "bytes": 4899,
+      "sha256": "f67e222da0f0a8a5f933b029c53356d45ebe4d82bb3eb70e6894675d62cf616c"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/voice_run_generic.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/voice_run_generic.function.txt",
+      "bytes": 41270,
+      "sha256": "719a143a6f3cbca548a39254c0b7bfae2ddfaa8aa5c4a3067b9160b109e59b71"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/voice_run_prepared.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/voice_run_prepared.function.txt",
+      "bytes": 7540,
+      "sha256": "b86cc6c72f26a3acb6722eecd9340977f7e796d9f30432ad0baa978d8c728fab"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/voice_run_prepared_edge.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/voice_run_prepared_edge.function.txt",
+      "bytes": 17544,
+      "sha256": "dd59f9fe903816e63a79e5f124638a9f09cd477910f256f897630e8a58d190a1"
+    },
+    {
+      "path": "shared-floor/native/elite/caller-functions/voice_run_prepared_steady_edge.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/voice_run_prepared_steady_edge.function.txt",
+      "bytes": 11151,
+      "sha256": "397bd28e10e10c22a73b759ba8997b9172ea08e9648d39be708ca1e9d7e195b3"
+    },
+    {
+      "path": "shared-floor/native/pro/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/receipt.json",
+      "bytes": 15873,
+      "sha256": "aa7058df676a3c3304e1fa0069044987e95cf7650d933074d56c214ec5682543"
+    },
+    {
+      "path": "shared-floor/native/pro/build.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/build.log",
+      "bytes": 1790,
+      "sha256": "b48e8200434d1e787055321161955e13b333ed4ba77f2184ce0876bf7150df1e"
+    },
+    {
+      "path": "shared-floor/native/pro/audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/audit.log",
+      "bytes": 206,
+      "sha256": "05bf5b98bca04d8f0155289efa9653c2354ed9c847ffd0d164e0db47a6f5c6e2"
+    },
+    {
+      "path": "shared-floor/native/pro/idle-audit.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/idle-audit.json",
+      "bytes": 3903,
+      "sha256": "5e2f63634c5fcf6f7b029182b6623ba644cb926be7a7f3812c0af6fd93df4348"
+    },
+    {
+      "path": "shared-floor/native/pro/idle-audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/idle-audit.log",
+      "bytes": 350,
+      "sha256": "331ed0fb565b89dafe175a4bca3522df66fe1fe79c94bc472c0c93eff3407cfa"
+    },
+    {
+      "path": "shared-floor/native/pro/flags.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/flags.txt",
+      "bytes": 3195,
+      "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+    },
+    {
+      "path": "shared-floor/native/pro/floor-opcode-inventory.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/floor-opcode-inventory.json",
+      "bytes": 6245,
+      "sha256": "c726e34feccdb93625ec52f13e3b451234dbf27701d087b8e6d72aa4c3717a0f"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/bank_ratio.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/bank_ratio.function.txt",
+      "bytes": 1460,
+      "sha256": "38e90088469ed892c423c1907306c50c06f1e9d5c9771291d1f812590b128ebb"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/cv_poly_aa.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/cv_poly_aa.function.txt",
+      "bytes": 3068,
+      "sha256": "dba35627f747e16530c7f965b9f6666158ec8cd4938793cc089ddc3782eae095"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/cv_stroke_aa.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/cv_stroke_aa.function.txt",
+      "bytes": 6081,
+      "sha256": "77585255fe39f5a5380c5c3349016bc1c1f09c105f1e4752de2bf174422158d5"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/d8_exp2_cr.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/d8_exp2_cr.function.txt",
+      "bytes": 3547,
+      "sha256": "2cee807b4d70c10f5ee66ac3e82b5aadd1ca390bf16e171e8d9f09dc20592965"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/d9_shape_other.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/d9_shape_other.function.txt",
+      "bytes": 7019,
+      "sha256": "62e34d74a96627daa709da99f6aed3e07bd0fae563971b949b892564eba7af1c"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/disc.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/disc.function.txt",
+      "bytes": 4659,
+      "sha256": "6e73373db4dbaae1f4827c7aef703058b8952a265b55a7ab443439e9fd1f921a"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/ff_to_u32.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/ff_to_u32.function.txt",
+      "bytes": 825,
+      "sha256": "e94728327cd27f92d8e23aadf4d03fae06d0a4e3b18b53f2cc5c64d13b8166af"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/floor_mul.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/floor_mul.function.txt",
+      "bytes": 921,
+      "sha256": "9fe8ddd1f953e1f42ed1f6c7b1b17a8d8b4d9fd9e54b69115dbee58181946943"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/fm_exp2f.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/fm_exp2f.function.txt",
+      "bytes": 696,
+      "sha256": "e7ebcb6fb908e51cc427ac8a1e3c33bf440f0418f62c006b85d0d3098abf7dfe"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/fm_expf.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/fm_expf.function.txt",
+      "bytes": 1166,
+      "sha256": "da7e9c6716898f3564e0be0c3e6533c3f20123d2c990b4c98e5785f094c46c72"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/fm_floorf.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/fm_floorf.function.txt",
+      "bytes": 136,
+      "sha256": "16f3a11f03236f7f35e7de73ca8117aa79754283882f077900eb3fa628a574f4"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/fm_wrap_pi.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/fm_wrap_pi.function.txt",
+      "bytes": 819,
+      "sha256": "b4ff33e819d1c25a4bea53efbf77af9f8448da881e3d5b04e7f418543af43e41"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/function-extraction.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/function-extraction.json",
+      "bytes": 27412,
+      "sha256": "a2946e9828ac3ec6de17ba7eddca9d7a42b1a4f4ad9b632f0d24b9ac582d78cb"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/nokr_dry_voice.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/nokr_dry_voice.function.txt",
+      "bytes": 13367,
+      "sha256": "a6313ee57ef885287a26dc53ad238c5d9c62066abc9385682f0f74fafd05b081"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/og_triangle.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/og_triangle.function.txt",
+      "bytes": 657,
+      "sha256": "678a30ad4fea8f135216f602d5906a3cd58a604920c9dd02f3a2433bd6170c61"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/phaser_ch.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/phaser_ch.function.txt",
+      "bytes": 5138,
+      "sha256": "ed1edcb0abb7f1fa2b226aab36adc2f3de01613ccedf70ef73adab8b09795924"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/process.693.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/process.693.function.txt",
+      "bytes": 57871,
+      "sha256": "21928e3c867887b77eebf3184a327005e3c1979dea17cf977bc3ef6ab4d62bf4"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/rs_trigger.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/rs_trigger.function.txt",
+      "bytes": 3889,
+      "sha256": "cda15726c232af3e97f6704692e3ba37e9050986457f616e954745b0e892c9c4"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/s1c_render.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/s1c_render.function.txt",
+      "bytes": 78824,
+      "sha256": "cb71307d4136f7e84eacb2a785f52559fa9cdce00bf5956a97a2b376a988c386"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/s1u_phaser_run.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/s1u_phaser_run.function.txt",
+      "bytes": 3514,
+      "sha256": "94c6312eb42a2054cdf2bbb0d8df66b15234326c3d9466d6a62b0d4eb17cd307"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/shape.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/shape.function.txt",
+      "bytes": 6876,
+      "sha256": "bf711c6b1f2932a5dd350a6f9999f02582600a85e1730dd77eaced3cbc80ad74"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/split_upper.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/split_upper.function.txt",
+      "bytes": 7217,
+      "sha256": "9cb063aa824d55ec463c45f1184072f016fd50ad0f642ff7a396e38123985b1d"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/ui_miami_wave_value.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/ui_miami_wave_value.function.txt",
+      "bytes": 4899,
+      "sha256": "f67e222da0f0a8a5f933b029c53356d45ebe4d82bb3eb70e6894675d62cf616c"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/voice_run_generic.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/voice_run_generic.function.txt",
+      "bytes": 41270,
+      "sha256": "719a143a6f3cbca548a39254c0b7bfae2ddfaa8aa5c4a3067b9160b109e59b71"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/voice_run_prepared.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/voice_run_prepared.function.txt",
+      "bytes": 7540,
+      "sha256": "b86cc6c72f26a3acb6722eecd9340977f7e796d9f30432ad0baa978d8c728fab"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/voice_run_prepared_edge.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/voice_run_prepared_edge.function.txt",
+      "bytes": 17544,
+      "sha256": "dd59f9fe903816e63a79e5f124638a9f09cd477910f256f897630e8a58d190a1"
+    },
+    {
+      "path": "shared-floor/native/pro/caller-functions/voice_run_prepared_steady_edge.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/voice_run_prepared_steady_edge.function.txt",
+      "bytes": 11151,
+      "sha256": "397bd28e10e10c22a73b759ba8997b9172ea08e9648d39be708ca1e9d7e195b3"
+    },
+    {
+      "path": "shared-floor/native/reference/floor-opcode-inventory.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/floor-opcode-inventory.json",
+      "bytes": 6064,
+      "sha256": "1967836543e39b50e41c384df3b6ff29beceed6cdcf20eba4f8e47d3c85d6627"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/bank_ratio.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/bank_ratio.function.txt",
+      "bytes": 1462,
+      "sha256": "90a2e3c342812875393c0090a0aa12639abea1bedd8f6b33ed6de48821175f0a"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/cv_poly_aa.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/cv_poly_aa.function.txt",
+      "bytes": 3068,
+      "sha256": "1da5606a361ca94c33534fd76921e82bf286edefde4eccb116045b9633005f47"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/cv_stroke_aa.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/cv_stroke_aa.function.txt",
+      "bytes": 6081,
+      "sha256": "8755577fe8b14ed592fa2bf2cb18d70df2007ecd6cb8a857073001be19bb6ef9"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/d8_exp2_cr.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/d8_exp2_cr.function.txt",
+      "bytes": 3547,
+      "sha256": "421beeb4b695fb0e6ee0df4fe32f02131cb56a87e8bff7a5bd464a8beff93b14"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/d9_shape_other.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/d9_shape_other.function.txt",
+      "bytes": 7064,
+      "sha256": "044edae59c17dcd0ecb09db7e9cc181c4ca3144e6b53f60357bb0c7149b01085"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/disc.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/disc.function.txt",
+      "bytes": 4659,
+      "sha256": "ad293cf15dc76bf280fc46cba64823792bbd14f4430a6d901008825d996aa15a"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/ff_to_u32.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/ff_to_u32.function.txt",
+      "bytes": 825,
+      "sha256": "4b9427fd8a5b52287524c2ed433df206da719f82c0087e0a13bf436192b11ac5"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/floor_mul.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/floor_mul.function.txt",
+      "bytes": 921,
+      "sha256": "e1d8caa2ddfb3c3a6635619c526f5d1a05b23d3ffeb385fe9830175d5a402936"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/fm_exp2f.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/fm_exp2f.function.txt",
+      "bytes": 696,
+      "sha256": "84bc393435edeef83a6874b0165e9a0bbcf8ff821200f108993bd826066b1b19"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/fm_expf.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/fm_expf.function.txt",
+      "bytes": 1166,
+      "sha256": "359dd844ecb12010c176df1ce0e8591d13ab641a166bfcd4d6cf265ad2f4dbd9"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/fm_floorf.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/fm_floorf.function.txt",
+      "bytes": 400,
+      "sha256": "706ae9a3ca1e2cbad555b1f10e71603e30d328c3ed67bf2827282a367aa09aa4"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/fm_wrap_pi.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/fm_wrap_pi.function.txt",
+      "bytes": 819,
+      "sha256": "9706766ed44226671efac14946c7d3ef82ea02b79e7988e87cab65673583a6d6"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/function-extraction.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/function-extraction.json",
+      "bytes": 27042,
+      "sha256": "29e2c11ff0062f8f84c138669e5280cfde6207db18fb338f0b0c3039599679ba"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/nokr_dry_voice.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/nokr_dry_voice.function.txt",
+      "bytes": 13367,
+      "sha256": "5c8dd565915070cd5e58e7e713da9aa9f179a9c4f873711f44559f193bef5e85"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/og_triangle.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/og_triangle.function.txt",
+      "bytes": 657,
+      "sha256": "1cdd60e774eacc98525cb747b54f68e3952b50ad42fc554e982e93be714042dc"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/phaser_ch.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/phaser_ch.function.txt",
+      "bytes": 5138,
+      "sha256": "9d171d853b30f5b1b7106d47177722743886261aedec8f655d5c49c6e056f308"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/process.693.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/process.693.function.txt",
+      "bytes": 57871,
+      "sha256": "087bfc02101a5cde848eb117c888be912949b7ec716fadb463116f8c2fe87250"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/rs_trigger.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/rs_trigger.function.txt",
+      "bytes": 3889,
+      "sha256": "a6808fb2904ce93062d4c08e1466ad5da1ac749bb3ab23f6f45ef76a347c71b1"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/s1c_render.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/s1c_render.function.txt",
+      "bytes": 78824,
+      "sha256": "7e47721ce1b38b26d7c04671c343709b7eb56910320dc632a2e42cc4f2d51c0c"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/s1u_phaser_run.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/s1u_phaser_run.function.txt",
+      "bytes": 3514,
+      "sha256": "fa4ef3e6403136ed961c46c1238782d99b304e8187604d48d85a8f16ae7da7fd"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/shape.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/shape.function.txt",
+      "bytes": 6876,
+      "sha256": "c66825f208630d25f39fd9ad01c4b9575f3af3099175246481b435dd550fdebc"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/split_upper.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/split_upper.function.txt",
+      "bytes": 7217,
+      "sha256": "37f18929787eb55c425f2affa96016fe7ede346539103b6438e43c42d3df3ce3"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/ui_miami_wave_value.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/ui_miami_wave_value.function.txt",
+      "bytes": 4899,
+      "sha256": "66932c71aa5b7518a538f21028aeed6de527565da8bddafb7257675ebef2cd13"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/voice_run_generic.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/voice_run_generic.function.txt",
+      "bytes": 41270,
+      "sha256": "3df8bca063fe20497ababee7470999fc9f5bfee01c8cab179c72993634db45fb"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/voice_run_prepared.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/voice_run_prepared.function.txt",
+      "bytes": 7540,
+      "sha256": "b86cc6c72f26a3acb6722eecd9340977f7e796d9f30432ad0baa978d8c728fab"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/voice_run_prepared_edge.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/voice_run_prepared_edge.function.txt",
+      "bytes": 17544,
+      "sha256": "270e4313905a91d2ad30e5c824268db2cc530b9c6850dd4d05494028d58ceca6"
+    },
+    {
+      "path": "shared-floor/native/reference/caller-functions/voice_run_prepared_steady_edge.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/voice_run_prepared_steady_edge.function.txt",
+      "bytes": 11151,
+      "sha256": "397bd28e10e10c22a73b759ba8997b9172ea08e9648d39be708ca1e9d7e195b3"
+    },
+    {
+      "path": "shared-floor/proof/README.md",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/README.md",
+      "bytes": 3327,
+      "sha256": "f163cbd22e4e82416c948c992accf96e794533ee52967d59f1607d62d8f31553"
+    },
+    {
+      "path": "shared-floor/proof/app.ld",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/app.ld",
+      "bytes": 306,
+      "sha256": "61891a2c6adec0a6ef7859eec5708870ab944135f09ac436488c2887895a6680"
+    },
+    {
+      "path": "shared-floor/proof/fixture.c",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/fixture.c",
+      "bytes": 4047,
+      "sha256": "f83f19bb07707cb28a598ffa7443a8628b1f29b31feb3c8e89caad0243de235f"
+    },
+    {
+      "path": "shared-floor/proof/vectors.py",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/vectors.py",
+      "bytes": 1029,
+      "sha256": "a41f1483d18af849611ce826b8da9a3674b24b4ba29c1409003b2ea246f05c91"
+    },
+    {
+      "path": "shared-floor/proof/preflight-reference.json",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/preflight-reference.json",
+      "bytes": 2016,
+      "sha256": "bdf49b82714f5cbc980a1c031ad7ab51642b155a3f94caacda1ba3d54798ce07"
+    },
+    {
+      "path": "shared-floor/proof/run.py",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run.py",
+      "bytes": 9194,
+      "sha256": "2ca71d759d806427cb1f4734239debee33df32ab20bcb5eb0daca43df9dd7887"
+    },
+    {
+      "path": "shared-floor/proof/start.S",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/start.S",
+      "bytes": 239,
+      "sha256": "f4a5286a5f3cf82e27b46af718284241ee286850abcd2b52f26c116766a9c20c"
+    },
+    {
+      "path": "shared-floor/proof/run01.log",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run01.log",
+      "bytes": 672,
+      "sha256": "1132d1d3bb104cc8fbfc1dfa22fefd07f941b9cd39cd5b5c502cd8da176f366f"
+    },
+    {
+      "path": "shared-floor/proof/run02.log",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "shared-floor/proof/run01/fixture.c",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run01/fixture.c",
+      "bytes": 4039,
+      "sha256": "45d1776d2a69cc1d742698ad436933ccba9967d95cb017b9166b3b290a031784"
+    },
+    {
+      "path": "shared-floor/proof/run01/run.py",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run01/run.py",
+      "bytes": 9061,
+      "sha256": "ed0a146d2467a04a351f93921a875b7230d34b886c66b95bb083ba61ffcd83b5"
+    },
+    {
+      "path": "shared-floor/proof/run01/failure.log",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run01/0/failure.log",
+      "bytes": 109065,
+      "sha256": "0d6098c7a8ae6aaf9dff8350d2f2d472603f7536e6fb5225c85f3778f2117cdf"
+    },
+    {
+      "path": "shared-floor/proof/run02/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/receipt.json",
+      "bytes": 31198,
+      "sha256": "3c6905cb0faf219fe279af372af458863c91f62e9cf6bd517a23790fd4b0cbdd"
+    },
+    {
+      "path": "shared-floor/proof/run01-analysis/README.md",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run01-analysis/README.md",
+      "bytes": 3928,
+      "sha256": "a60b2d63db6253141c9a96b5068eb32f02d1b4c72aefa0b2141400b847eec3bd"
+    },
+    {
+      "path": "shared-floor/proof/run01-analysis/inputs-and-trace.json",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run01-analysis/inputs-and-trace.json",
+      "bytes": 17723,
+      "sha256": "27f50f6852570181574802115f4b078ff9c466d9a1ef062e239f85e392f6caab"
+    },
+    {
+      "path": "shared-floor/proof/run01-analysis/bundle-screen.json",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run01-analysis/bundle-screen.json",
+      "bytes": 3674,
+      "sha256": "413ba367aabd2bd7eec6b716e144f73e97073007be5ee01e314cf42d52e53280"
+    },
+    {
+      "path": "shared-floor/proof/run01-analysis/production-static.json",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run01-analysis/production-static.json",
+      "bytes": 745,
+      "sha256": "4af33ed9a5b04a1db1d020f59b6e02cc7603180594f5dfe26204232635869c3b"
+    },
+    {
+      "path": "shared-floor/proof/run01-analysis/scan.py",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run01-analysis/scan.py",
+      "bytes": 1803,
+      "sha256": "54bdc4a994046a4ee22771846f92d94665395542009d3d6fde2c874600d1320f"
+    },
+    {
+      "path": "shared-floor/proof/run01-analysis/bundle.dis",
+      "source": "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run01-analysis/bundle.dis",
+      "bytes": 1299,
+      "sha256": "a4634bdbd8a3b9a3869b32423edae0fbbf20ae8023d4c331687c975776593ed2"
+    },
+    {
+      "path": "shared-floor/native/build_shared_floor.py",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/build_shared_floor.py",
+      "bytes": 12175,
+      "sha256": "283c7c6cadd53994cfc8af56d816fb0c1a16eddfcf35cc28e5001f8c80e2708d"
+    },
+    {
+      "path": "shared-floor/native/run_shared_floor_trial.py",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/run_shared_floor_trial.py",
+      "bytes": 13358,
+      "sha256": "d143273c5bad32f56acb2c1f33e08f5d62c27b98184661b33a64eae661140537"
+    },
+    {
+      "path": "shared-floor/native/staging-preflight.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-preflight.json",
+      "bytes": 2889,
+      "sha256": "b7e6baf8488148e89d80e09bcb83e4f05535a72cc83cb9d18753f6760e934443"
+    },
+    {
+      "path": "profile/fmac-peak-location-availability.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-peak-location-availability.json",
+      "bytes": 5412,
+      "sha256": "9c486e671d5d1d7749a04cbe24730bd883578fb0ac85633b63b495091a9f64fa"
+    },
+    {
+      "path": "playback/shared-floor-pair-summary.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-pair-summary.json",
+      "bytes": 5793,
+      "sha256": "e7b76f85337b0ac9ccf78cd4ffa0a09157030daac364aa52d9f4a537ef7983c1"
+    },
+    {
+      "path": "playback/shared-floor-input-comparison.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-input-comparison.json",
+      "bytes": 1499,
+      "sha256": "706b2e7402a45a2dfa9d09f6f47c8c30d0a5e1ff7d8e48d36f1e659e3d78521c"
+    },
+    {
+      "path": "playback/shared-floor-elite-p660-owner-b-8s/capture-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-elite-p660-owner-b-8s/capture-receipt.json",
+      "bytes": 5615,
+      "sha256": "8fce0c5dbe4d35ff8aa16a830216976ba9447843005af97293a60ff9a9360121"
+    },
+    {
+      "path": "playback/shared-floor-elite-p660-owner-b-8s/report.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-elite-p660-owner-b-8s/report.json",
+      "bytes": 6703,
+      "sha256": "1130c8e8d6364e3eef1e59e5a482ccc223b1d98fae2bea802088a7657e4c0e0c"
+    },
+    {
+      "path": "playback/shared-floor-elite-p660-owner-b-8s/runtime-placement.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-elite-p660-owner-b-8s/runtime-placement.json",
+      "bytes": 4001,
+      "sha256": "4a23f3b6df7e5e77cb41f14ce7b70b382cddc68a07a78b58557fd966b59154ad"
+    },
+    {
+      "path": "playback/shared-floor-elite-p660-owner-b-8s/stack-markers.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-elite-p660-owner-b-8s/stack-markers.json",
+      "bytes": 2356,
+      "sha256": "5948ec8182853d9e6a46b3b980efcd90bdc4cf83c4e620296752db57d6b8486d"
+    },
+    {
+      "path": "playback/stage-shared-floor-elite-p660-owner-b-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-floor-elite-p660-owner-b-receipt.json",
+      "bytes": 6503,
+      "sha256": "94d638fe5de603583d17dd7a8c5aa4ce9acb8cbd574222ed859f490a3c27f053"
+    },
+    {
+      "path": "playback/shared-floor-elite-p893-owner-a-8s/capture-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-elite-p893-owner-a-8s/capture-receipt.json",
+      "bytes": 5615,
+      "sha256": "b45e8291c34a5b35fc38e67e3342b6b5bae9e24fe6133511fef02aa0e09d79fb"
+    },
+    {
+      "path": "playback/shared-floor-elite-p893-owner-a-8s/report.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-elite-p893-owner-a-8s/report.json",
+      "bytes": 6947,
+      "sha256": "c76d975dd3ecafb6ce4f9b23ab2afbd4a77db41e7c26133536c69f324862e910"
+    },
+    {
+      "path": "playback/shared-floor-elite-p893-owner-a-8s/runtime-placement.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-elite-p893-owner-a-8s/runtime-placement.json",
+      "bytes": 3998,
+      "sha256": "a44bdc0405d8e8a7ba2d760ca28c85704f7729f55a358919f31327d5d3557a51"
+    },
+    {
+      "path": "playback/shared-floor-elite-p893-owner-a-8s/stack-markers.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-elite-p893-owner-a-8s/stack-markers.json",
+      "bytes": 2356,
+      "sha256": "af992bbe425c3a50de438c7ed55f94b056132cafa16e2501036346507bbf1912"
+    },
+    {
+      "path": "playback/stage-shared-floor-elite-p893-owner-a-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-floor-elite-p893-owner-a-receipt.json",
+      "bytes": 6528,
+      "sha256": "952540ea28adb1ee06e44b3e4dfa09569c38e039296b4765a4e973ebe09ebdfc"
+    },
+    {
+      "path": "profile/fmac-early-invalid/execution.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/execution.json",
+      "bytes": 7819,
+      "sha256": "27e2e86383c6945c2a0d93ceccce667158cc930b1050bb80e3664a387b7c8421"
+    },
+    {
+      "path": "profile/fmac-early-invalid/host-input-delay-source.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/host-input-delay-source.json",
+      "bytes": 3070,
+      "sha256": "aa1dfb3564ec18ce9dd1a7c4dffab2cc3691b1dac09c6e0178975c638b5e281c"
+    },
+    {
+      "path": "profile/fmac-early-invalid/load-verification.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/load-verification.json",
+      "bytes": 6160,
+      "sha256": "152493dcaf397c0cf372bd55e27e4b10c3092aae24731a091da38f94fc432412"
+    },
+    {
+      "path": "profile/fmac-early-invalid/runtime-placement.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/runtime-placement.json",
+      "bytes": 1258,
+      "sha256": "8e67a2131c6feea01c8d0fa7a98c779df65feab1614e087f9f5682ffe793468b"
+    },
+    {
+      "path": "profile/fmac-early-invalid/window-validity.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/window-validity.json",
+      "bytes": 2255,
+      "sha256": "7e77d4f19a1415ac92278193616f943698e4bc6b84cc926fe1aae9bb74482d22"
+    },
+    {
+      "path": "profile/fmac-early-invalid/run_fmac_early_profile.py",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/run_fmac_early_profile.py",
+      "bytes": 6467,
+      "sha256": "7ab97e7d297b9d742277feb7d3468ef85a243e3313b49aa58b19cbdddbc144bf"
+    },
+    {
+      "path": "profile/fmac-early-invalid/early-profile-runner.patch",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/early-profile-runner.patch",
+      "bytes": 3737,
+      "sha256": "178911e99467e6172588b76b507fea654c8afce2995bec19f3ea35402cc4dd26"
+    },
+    {
+      "path": "shared-control/host/README.md",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/README.md",
+      "bytes": 3390,
+      "sha256": "60819dbfb9c591a1218af2deda5ab0a30842147f76c5b130ae0493538065d13f"
+    },
+    {
+      "path": "shared-control/host/TEST-PLAN.md",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/TEST-PLAN.md",
+      "bytes": 4937,
+      "sha256": "26a3afeeaec094ee1d0dd25a0cab224aadf08016c1fa22337772838167491170"
+    },
+    {
+      "path": "shared-control/host/HOST-RESULT.md",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/HOST-RESULT.md",
+      "bytes": 4221,
+      "sha256": "a920b7c89cdbb53fe536095c050a570cff3523d0180220681eb84b4348d1ac39"
+    },
+    {
+      "path": "shared-control/host/candidate.patch",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/candidate.patch",
+      "bytes": 1890,
+      "sha256": "6cff14d205b7f6ff84759e29055e7d1ac8f6978069fb02b6cae8b18473365483"
+    },
+    {
+      "path": "shared-control/host/check.py",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/check.py",
+      "bytes": 8603,
+      "sha256": "546c817f474506e8c9f80298cfcb58d97f5d9768849318ec33511894ff9f229c"
+    },
+    {
+      "path": "shared-control/host/exercise.c",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/exercise.c",
+      "bytes": 12521,
+      "sha256": "e56fc7ec4c77f4884b0226755872a30a45f3984f3dcd07c382001b0a03a4153d"
+    },
+    {
+      "path": "shared-control/host/identities.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/identities.json",
+      "bytes": 1683,
+      "sha256": "35451682b98439f89461a79744bd585ca2aa6545333306cf47f132807523d68f"
+    },
+    {
+      "path": "shared-control/host/test-first-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/test-first-receipt.json",
+      "bytes": 895,
+      "sha256": "3b7dc1684d851f115c58ef639adff2971ea96e2671d9fa786b59039822b042b6"
+    },
+    {
+      "path": "shared-control/host/RANKED-FINDINGS.md",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/RANKED-FINDINGS.md",
+      "bytes": 7783,
+      "sha256": "62035a66446bfa6109571ee061030de11e20a8a49e12f75b0cfe1a22af7a880d"
+    },
+    {
+      "path": "shared-control/host/independent-review.md",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/independent-review.md",
+      "bytes": 2626,
+      "sha256": "81469706f8f3650b81ab7a0f3f4690e6e38826eda9ae75244d42eb7929c7df87"
+    },
+    {
+      "path": "shared-control/host/independent-review.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/independent-review.json",
+      "bytes": 1943,
+      "sha256": "1c10fdadd270db8bf75ed83311a4c1b7f136c1d3b8cf2cde94a94073d5ec24e1"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/baseline-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/baseline-receipt.json",
+      "bytes": 54550,
+      "sha256": "fecb8129e6407938e45726254c8e20e23d13d19d9d5112e8d7372b7ce845b2b2"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/host-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/host-receipt.json",
+      "bytes": 30299,
+      "sha256": "1ed199e429529e2e9367b9bb3c75fa853fc75334d358af85533ba0e278b2fb26"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/base-compile.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/base-compile.log",
+      "bytes": 2024,
+      "sha256": "ef3c93d7fe9a9c4298fbf5ac9c78baebc31c811e7a112c3b5a02817821d2f6e9"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/base-outline-off-compile.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/base-outline-off-compile.log",
+      "bytes": 1742,
+      "sha256": "c36c43a56b4bdb960b7a84af30114e3aab5ec7e5e337bb32b9022e51d2964a76"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/base-outline-off-shared.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/base-outline-off-shared.log",
+      "bytes": 203,
+      "sha256": "0f59c6d2d151651af996d3d701d5fad25e7effc0774f725dc998d17e1e191851"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/base-scope.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/base-scope.log",
+      "bytes": 86,
+      "sha256": "916400aab0e0b0cf54b8bde294921640ff471d2d4a5d87b4db6035d6d2bd6392"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/base-shared.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/base-shared.log",
+      "bytes": 311,
+      "sha256": "12463a3f07e767d0e35ceee3eeff525eb2bea863e23a01398643c5baf64428af"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/base-trace.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/base-trace.log",
+      "bytes": 1099,
+      "sha256": "83dc343fbbf5dd5c0eac8875d937409b11e557c37845376f7ff737d55b6a32d1"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/candidate-compile.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/candidate-compile.log",
+      "bytes": 2064,
+      "sha256": "488f4f1fcc6b9e65319561a365f4caa6848405fc31f94bd3b664b97c9ae48afe"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/candidate-outline-off-compile.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/candidate-outline-off-compile.log",
+      "bytes": 1772,
+      "sha256": "d8a53280f08313b69a06ebb8364da2edcc10ed30b533a4e6c36caf99dc456ed0"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/candidate-outline-off-shared.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/candidate-outline-off-shared.log",
+      "bytes": 203,
+      "sha256": "0f59c6d2d151651af996d3d701d5fad25e7effc0774f725dc998d17e1e191851"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/candidate-scope.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/candidate-scope.log",
+      "bytes": 86,
+      "sha256": "916400aab0e0b0cf54b8bde294921640ff471d2d4a5d87b4db6035d6d2bd6392"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/candidate-shared.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/candidate-shared.log",
+      "bytes": 311,
+      "sha256": "12463a3f07e767d0e35ceee3eeff525eb2bea863e23a01398643c5baf64428af"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/candidate-trace.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/candidate-trace.log",
+      "bytes": 1099,
+      "sha256": "83dc343fbbf5dd5c0eac8875d937409b11e557c37845376f7ff737d55b6a32d1"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/early-threshold-compile.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/early-threshold-compile.log",
+      "bytes": 2112,
+      "sha256": "2738077b0aa1e1fce822bdb7ede377c9aad34cb159f2918a891870f1f5cacab4"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/early-threshold.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/early-threshold.log",
+      "bytes": 60,
+      "sha256": "cfa9e6a8a31c9d7e0b9e9ab6767364a4633121ac0c7cb4d311958c933019b2fb"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/mono-truncate-compile.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/mono-truncate-compile.log",
+      "bytes": 2096,
+      "sha256": "f420304bf6326397e8051d345ed6dc12ca5f5a73637cc39f488fd12d529c7db6"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/mono-truncate.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/mono-truncate.log",
+      "bytes": 71,
+      "sha256": "8404d9199469205f1d51e719748f05173df2253e20adb620af91496c236b285a"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/postlude-first-compile.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/postlude-first-compile.log",
+      "bytes": 2104,
+      "sha256": "7b16d2519294c9ab525d9346a039906c828be3db58f789c0da0b295e5727f6b7"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/postlude-first.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/postlude-first.log",
+      "bytes": 277,
+      "sha256": "941ded0afdc235ab5766c1450283d953a9d242977bc5b76f2fc777abd35a9fcb"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/pre-envelope-compile.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/pre-envelope-compile.log",
+      "bytes": 2088,
+      "sha256": "6ea72f97e810dfccdbbd34d86c10f3b4ebc847650e240e106f71ef08d3893e8e"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/pre-envelope.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/pre-envelope.log",
+      "bytes": 67,
+      "sha256": "865f188094d0fb9ea63f0da0c9c88596a093e25eabc3a8a3ba216bc26ef17c5e"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/prepared-as-generic-compile.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/prepared-as-generic-compile.log",
+      "bytes": 2144,
+      "sha256": "2acea3059c434c27fe7dcc75316ee4412da95e314ac742362c8e77c7c6b9f5cc"
+    },
+    {
+      "path": "shared-control/host/host-verification-01/prepared-as-generic.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/prepared-as-generic.log",
+      "bytes": 73,
+      "sha256": "466922d7dec6b61a09eb9e687d0f4e68aedcd8f0352f50a51d2d7dfc3b03adb3"
+    },
+    {
+      "path": "shared-control/guard/README.md",
+      "source": "/workspace/scratch/108720a099e0/shared-control-guard-recovery/README.md",
+      "bytes": 2373,
+      "sha256": "fd40ae6553a0390bb544bbe0f6515fd483271eddd6fa1d372629fd26206d03b7"
+    },
+    {
+      "path": "shared-control/guard/RESULT.md",
+      "source": "/workspace/scratch/108720a099e0/shared-control-guard-recovery/RESULT.md",
+      "bytes": 4026,
+      "sha256": "fed8688e8445b626ce458130f85ef45cb7c80e01d54630550fadedbe5ddec59a"
+    },
+    {
+      "path": "shared-control/guard/TEST-PLAN.md",
+      "source": "/workspace/scratch/108720a099e0/shared-control-guard-recovery/TEST-PLAN.md",
+      "bytes": 4720,
+      "sha256": "041051cc18c43dd878db3f9be4e8883389b6093193dbae410b125fa780af3741"
+    },
+    {
+      "path": "shared-control/guard/candidate.patch",
+      "source": "/workspace/scratch/108720a099e0/shared-control-guard-recovery/candidate.patch",
+      "bytes": 1948,
+      "sha256": "d48114dff1b14fb439eb2bbdc2d0375bab4414baa5bfa8f5b239b7ae623f56a7"
+    },
+    {
+      "path": "shared-control/guard/fmac-candidate.patch",
+      "source": "/workspace/scratch/108720a099e0/shared-control-guard-recovery/fmac-candidate.patch",
+      "bytes": 2055,
+      "sha256": "37d78e39b2becad903a538d897c2193ce427749c5384c57fa4f63f9ffad72263"
+    },
+    {
+      "path": "shared-control/guard/identities.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-guard-recovery/identities.json",
+      "bytes": 1945,
+      "sha256": "2859c7e78694c65a0179e13082a0d7391efb1f4476a0e51f896f8708a9f6b202"
+    },
+    {
+      "path": "shared-control/guard/test-first-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-guard-recovery/test-first-receipt.json",
+      "bytes": 1068,
+      "sha256": "f73c60fe2ff12c4f2014e38c16016a20d19e42725dd7c59290e42c12b0f7a523"
+    },
+    {
+      "path": "shared-control/guard/patch-attempt-01.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-guard-recovery/patch-attempt-01.json",
+      "bytes": 405,
+      "sha256": "7461a119d56aeb6d95bf117d4557e959d8d7292476392e5b3652d72adde1ea2b"
+    },
+    {
+      "path": "shared-control/guard/check-selection.py",
+      "source": "/workspace/scratch/108720a099e0/shared-control-guard-recovery/check-selection.py",
+      "bytes": 10404,
+      "sha256": "385ff9392b6ef98459ccc76bdc4cef10bf06f84dbd4da8307bb73e0c9d55f33e"
+    },
+    {
+      "path": "shared-control/guard/independent-review.md",
+      "source": "/workspace/scratch/108720a099e0/shared-control-guard-recovery/independent-review.md",
+      "bytes": 1301,
+      "sha256": "08b553f3938fd76a8aadfb68e04ea9b20ef37e9ade27f66d8373ebe2d15c327a"
+    },
+    {
+      "path": "shared-control/guard/independent-review.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-guard-recovery/independent-review.json",
+      "bytes": 1106,
+      "sha256": "1f58ec1b16f1f470baabf715d1518e9b58cfe6ea206cabf647f29c1b27014d6a"
+    },
+    {
+      "path": "shared-control/guard/reference/native-command.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-guard-recovery/reference/native-command.json",
+      "bytes": 5687,
+      "sha256": "023cf36747db514535ae5733d6df1b958a2d61e2af8f5a8378b531ab43cdc512"
+    },
+    {
+      "path": "shared-control/guard/reference/host-command.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-guard-recovery/reference/host-command.json",
+      "bytes": 7567,
+      "sha256": "3c4894489cab5fc807bb761ffd02d150b837de2b63647669c04e609263662301"
+    },
+    {
+      "path": "shared-control/guard/selection-verification-01/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-guard-recovery/selection-verification-01/receipt.json",
+      "bytes": 279574,
+      "sha256": "6b96998f13d7ad4d5409f31224e29faea34ed588858d597621b0b4cbd5efba47"
+    },
+    {
+      "path": "shared-control/guard/selection-verification-01/original-selection.c",
+      "source": "/workspace/scratch/108720a099e0/shared-control-guard-recovery/selection-verification-01/original-selection.c",
+      "bytes": 1319,
+      "sha256": "4e6a9e99d85e3e5a65fab68f59f9faf359dbe8103ee70d2fecf0162e8ebb0412"
+    },
+    {
+      "path": "shared-control/guard/selection-verification-01/candidate-selection.c",
+      "source": "/workspace/scratch/108720a099e0/shared-control-guard-recovery/selection-verification-01/candidate-selection.c",
+      "bytes": 2230,
+      "sha256": "ab1b6828afcb341fa5079a9cdea4c0ae1db78a0812dfea3d1518833f0916bb30"
+    },
+    {
+      "path": "shared-control/guard/selection-verification-01/old-selection.c",
+      "source": "/workspace/scratch/108720a099e0/shared-control-guard-recovery/selection-verification-01/old-selection.c",
+      "bytes": 1782,
+      "sha256": "24cf3ac5cc97f3665cdc1811c207b9e7552d7d58f42f1e1dc1fd14e34acd617a"
+    },
+    {
+      "path": "shared-control/native/default/fit-code-stack-summary.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/fit-code-stack-summary.json",
+      "bytes": 17939,
+      "sha256": "7b6bc37da40ecadafcbe124217c209053483faf0188504bf861f2e6966842452"
+    },
+    {
+      "path": "shared-control/native/default/source-setup.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/source-setup.json",
+      "bytes": 4694,
+      "sha256": "c696bcc2e3092dab4b4d802e7c419fe66ab723af99cd8a71acb7b7a7d83c0bd0"
+    },
+    {
+      "path": "shared-control/native/default/elite/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-elite/receipt.json",
+      "bytes": 16063,
+      "sha256": "c2c14add3fbb8d51522c64df26d4ee5ffb1dfda8078b61633fb610be43d96b59"
+    },
+    {
+      "path": "shared-control/native/default/elite/build.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-elite/build.log",
+      "bytes": 2495,
+      "sha256": "962fcba324e85ea7644292c182786f885bd787e9c8343ac3be69f3a49c13c298"
+    },
+    {
+      "path": "shared-control/native/default/elite/audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-elite/audit.log",
+      "bytes": 206,
+      "sha256": "ccde595e720fe47c6c665968cd6f78ead196412928a51d3f89cd94a204031aca"
+    },
+    {
+      "path": "shared-control/native/default/elite/idle-audit.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-elite/idle-audit.json",
+      "bytes": 3903,
+      "sha256": "a003cb549761dc403876144b4e6fe1961715e203b304e27ebbad27a1f7993a14"
+    },
+    {
+      "path": "shared-control/native/default/elite/idle-audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-elite/idle-audit.log",
+      "bytes": 350,
+      "sha256": "23360b6b676b8c6e1c2d57f92543af4b2d1040dddcca674c7f4d7e9ccdf08d75"
+    },
+    {
+      "path": "shared-control/native/default/elite/flags.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-elite/flags.txt",
+      "bytes": 3195,
+      "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+    },
+    {
+      "path": "shared-control/native/default/elite/function-extraction.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-elite/function-extraction.json",
+      "bytes": 12022,
+      "sha256": "7e6ba5bdc92fd961b1053153f6e067e0de916bc1d00cfe90aa5eb2820991cb66"
+    },
+    {
+      "path": "shared-control/native/default/elite/osc_pair.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-elite/osc_pair.function.txt",
+      "bytes": 5833,
+      "sha256": "1dcd96a9b15d47fc95160282470b7bbb30cb6104ac77de868e1e73ff9a390923"
+    },
+    {
+      "path": "shared-control/native/default/elite/s1c_render.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-elite/s1c_render.function.txt",
+      "bytes": 78824,
+      "sha256": "812b475f8c14de9570d3384ca2c4d9c75626cfd0343203d8f3f629163ca94c58"
+    },
+    {
+      "path": "shared-control/native/default/elite/shape_morph.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-elite/shape_morph.function.txt",
+      "bytes": 8083,
+      "sha256": "608ab9bd4f535dd9c977dafc5fe842c7afc5412c07a875e92232aacdb1ce6d63"
+    },
+    {
+      "path": "shared-control/native/default/elite/split_upper.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-elite/split_upper.function.txt",
+      "bytes": 7217,
+      "sha256": "df15eb54d616efc4fd5662ceba6fa6a9034e1bb172499f930028d1c9be1b4202"
+    },
+    {
+      "path": "shared-control/native/default/elite/voice_run.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-elite/voice_run.function.txt",
+      "bytes": 9416,
+      "sha256": "c4e11cca356e92f26d97aa2519adbc9b7a3b0d9248732bc5280ad0f4bc48f350"
+    },
+    {
+      "path": "shared-control/native/default/elite/voice_run_generic.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-elite/voice_run_generic.function.txt",
+      "bytes": 21660,
+      "sha256": "9b4a3c9acbe7710fcb85ddd42573fb3d93335b9f9cdded207a8d1dd784c1843b"
+    },
+    {
+      "path": "shared-control/native/default/elite/voice_run_prepared.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-elite/voice_run_prepared.function.txt",
+      "bytes": 7540,
+      "sha256": "ead4fcb204fc2c15bfc8cdd4a9ede42bf95dbceea8ac1942f33d55bf43ea7368"
+    },
+    {
+      "path": "shared-control/native/default/elite/voice_run_prepared_edge.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-elite/voice_run_prepared_edge.function.txt",
+      "bytes": 17543,
+      "sha256": "c47e2ab36bc079a3b301065112903944ef931a7eb126f51059b85411555af329"
+    },
+    {
+      "path": "shared-control/native/default/elite/voice_run_prepared_steady_edge.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-elite/voice_run_prepared_steady_edge.function.txt",
+      "bytes": 11151,
+      "sha256": "d64ac18e17fb6615320e7a5e7def01e4b03c48a028e49eb5887851879c122a72"
+    },
+    {
+      "path": "shared-control/native/default/elite/voice_update_prepared_controls.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-elite/voice_update_prepared_controls.function.txt",
+      "bytes": 2789,
+      "sha256": "e955c476824e5482653c0318ed56f500ca50db5adfd6a0d55e342c8bf8ecbdb4"
+    },
+    {
+      "path": "shared-control/native/default/elite/voice_update_shared_controls.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-elite/voice_update_shared_controls.function.txt",
+      "bytes": 18917,
+      "sha256": "773a564f19cc315197853d2280184d2724745156cc241f5f4487556e2b99b6dc"
+    },
+    {
+      "path": "shared-control/native/default/pro/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/receipt.json",
+      "bytes": 15911,
+      "sha256": "569e8d1c0d9f1eec6f28b92042d5467e9a771b6b26400cef2047bd8cd6b18f2e"
+    },
+    {
+      "path": "shared-control/native/default/pro/build.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/build.log",
+      "bytes": 1802,
+      "sha256": "9003d2fd91fe450d2177fc6b7b2a876b65543fa7d422b484fb398125319f7fb9"
+    },
+    {
+      "path": "shared-control/native/default/pro/audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/audit.log",
+      "bytes": 206,
+      "sha256": "ccde595e720fe47c6c665968cd6f78ead196412928a51d3f89cd94a204031aca"
+    },
+    {
+      "path": "shared-control/native/default/pro/idle-audit.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/idle-audit.json",
+      "bytes": 3903,
+      "sha256": "8cce34ccc2d58aa144d03a2789a16abd810fceb1ead60f6b3a1580b70f30fb20"
+    },
+    {
+      "path": "shared-control/native/default/pro/idle-audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/idle-audit.log",
+      "bytes": 350,
+      "sha256": "f36a562ad3a363c28fc463fd97796af2c95c263812bd45d6da68f97ab05d7786"
+    },
+    {
+      "path": "shared-control/native/default/pro/flags.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/flags.txt",
+      "bytes": 3195,
+      "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+    },
+    {
+      "path": "shared-control/native/default/pro/function-extraction.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/function-extraction.json",
+      "bytes": 11904,
+      "sha256": "0650836110bade920fd62d4aa9c61c3b44feb67a67e8d9a0e711c6cff53fc2dc"
+    },
+    {
+      "path": "shared-control/native/default/pro/osc_pair.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/osc_pair.function.txt",
+      "bytes": 5833,
+      "sha256": "1dcd96a9b15d47fc95160282470b7bbb30cb6104ac77de868e1e73ff9a390923"
+    },
+    {
+      "path": "shared-control/native/default/pro/s1c_render.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/s1c_render.function.txt",
+      "bytes": 78824,
+      "sha256": "16ce864e747ada22c3b567433131b7aefd07018e5171b8dffd13d877f379de97"
+    },
+    {
+      "path": "shared-control/native/default/pro/shape_morph.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/shape_morph.function.txt",
+      "bytes": 8083,
+      "sha256": "608ab9bd4f535dd9c977dafc5fe842c7afc5412c07a875e92232aacdb1ce6d63"
+    },
+    {
+      "path": "shared-control/native/default/pro/split_upper.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/split_upper.function.txt",
+      "bytes": 7217,
+      "sha256": "df15eb54d616efc4fd5662ceba6fa6a9034e1bb172499f930028d1c9be1b4202"
+    },
+    {
+      "path": "shared-control/native/default/pro/voice_run.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/voice_run.function.txt",
+      "bytes": 9416,
+      "sha256": "c4e11cca356e92f26d97aa2519adbc9b7a3b0d9248732bc5280ad0f4bc48f350"
+    },
+    {
+      "path": "shared-control/native/default/pro/voice_run_generic.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/voice_run_generic.function.txt",
+      "bytes": 21660,
+      "sha256": "9b4a3c9acbe7710fcb85ddd42573fb3d93335b9f9cdded207a8d1dd784c1843b"
+    },
+    {
+      "path": "shared-control/native/default/pro/voice_run_prepared.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/voice_run_prepared.function.txt",
+      "bytes": 7540,
+      "sha256": "ead4fcb204fc2c15bfc8cdd4a9ede42bf95dbceea8ac1942f33d55bf43ea7368"
+    },
+    {
+      "path": "shared-control/native/default/pro/voice_run_prepared_edge.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/voice_run_prepared_edge.function.txt",
+      "bytes": 17543,
+      "sha256": "c47e2ab36bc079a3b301065112903944ef931a7eb126f51059b85411555af329"
+    },
+    {
+      "path": "shared-control/native/default/pro/voice_run_prepared_steady_edge.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/voice_run_prepared_steady_edge.function.txt",
+      "bytes": 11151,
+      "sha256": "d64ac18e17fb6615320e7a5e7def01e4b03c48a028e49eb5887851879c122a72"
+    },
+    {
+      "path": "shared-control/native/default/pro/voice_update_prepared_controls.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/voice_update_prepared_controls.function.txt",
+      "bytes": 2789,
+      "sha256": "e955c476824e5482653c0318ed56f500ca50db5adfd6a0d55e342c8bf8ecbdb4"
+    },
+    {
+      "path": "shared-control/native/default/pro/voice_update_shared_controls.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/voice_update_shared_controls.function.txt",
+      "bytes": 18917,
+      "sha256": "773a564f19cc315197853d2280184d2724745156cc241f5f4487556e2b99b6dc"
+    },
+    {
+      "path": "history/recovery-shared-control-sources.bundle",
+      "source": "/workspace/scratch/108720a099e0/firmware/docs/sound/synthone-full-arrangement-recovery-20261201/history/recovery-shared-control-sources.bundle",
+      "bytes": 2261,
+      "sha256": "e2b4f5f807bb0ed9271d791859bdbb249dcea9f9a26683eff7c85f6d99d932e9"
+    },
+    {
+      "path": "history/recovery-shared-control-sources.json",
+      "source": "/workspace/scratch/108720a099e0/firmware/docs/sound/synthone-full-arrangement-recovery-20261201/history/recovery-shared-control-sources.json",
+      "bytes": 1258,
+      "sha256": "e519138f66a9eaa7d95071d0253ab87861f8f1ca5631328a789a9aa5ae7c97cb"
+    },
+    {
+      "path": "history/recovery-shared-control-batch-source.bundle",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-source.bundle",
+      "bytes": 1696,
+      "sha256": "560d8600f3036065f7d3ef5582c3150eace380544a61eb37774d99acc49dc2d1"
+    },
+    {
+      "path": "history/recovery-shared-control-batch-source.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-source.json",
+      "bytes": 963,
+      "sha256": "b018571dfcde6c50f34d6be2eccef8dbd7c614858104be881bb70b294fc8b0bd"
+    },
+    {
+      "path": "shared-control-batch/host/README.md",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/README.md",
+      "bytes": 3942,
+      "sha256": "b519bd146ad683505ad259d889f15928d0dbbf34aa9fde59cd9311b9b9456f36"
+    },
+    {
+      "path": "shared-control-batch/host/TEST-PLAN.md",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/TEST-PLAN.md",
+      "bytes": 5379,
+      "sha256": "5931444ec99d9b3d3008183f81a10c59f48f957af6b5b3867b1bfb70d8c9e6f7"
+    },
+    {
+      "path": "shared-control-batch/host/HOST-RESULT.md",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/HOST-RESULT.md",
+      "bytes": 4682,
+      "sha256": "04208518bc9981ad03728460d13d1d34d2e48b7fb6a5646f632e1da647288042"
+    },
+    {
+      "path": "shared-control-batch/host/candidate.patch",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/candidate.patch",
+      "bytes": 3663,
+      "sha256": "33e9a0532b45af961260cc4a9461c7f6f29b004ff2487eca56dc52bec48d6261"
+    },
+    {
+      "path": "shared-control-batch/host/fmac-candidate.patch",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/fmac-candidate.patch",
+      "bytes": 5652,
+      "sha256": "5d2f0fc2be0696a9eea5bc1186c3e0fd1b29d935cf7f92ea539373843c3048e5"
+    },
+    {
+      "path": "shared-control-batch/host/test-first-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/test-first-receipt.json",
+      "bytes": 1180,
+      "sha256": "47ccb417b96ee10d45b32ff878d96119042b95fdd33e4c5ebdffc01b554d0af0"
+    },
+    {
+      "path": "shared-control-batch/host/identities.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/identities.json",
+      "bytes": 2052,
+      "sha256": "5453c740e839de58a48232abcf2e974045f09a40efe6478a4918c6a7dfd4f686"
+    },
+    {
+      "path": "shared-control-batch/host/port-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/port-receipt.json",
+      "bytes": 905,
+      "sha256": "43d957057affe7fbf53109ca597e426616d7d2b7da95f1db99a62216175cf929"
+    },
+    {
+      "path": "shared-control-batch/host/independent-review.md",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/independent-review.md",
+      "bytes": 2306,
+      "sha256": "04f1881b7c3d4078f1c4fd5cd6b87c24157dec138a7eb56434ad869ca7081e1f"
+    },
+    {
+      "path": "shared-control-batch/host/independent-review.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/independent-review.json",
+      "bytes": 1906,
+      "sha256": "94ee8853377fd666e494c2d642da867496562957969ce9ee073f22504a263d5c"
+    },
+    {
+      "path": "shared-control-batch/host/exercise.c",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/exercise.c",
+      "bytes": 14215,
+      "sha256": "ba95d29cf8359ef2af14bbb75943ca4bf38050818168f9dd6e6dba7f684a94cd"
+    },
+    {
+      "path": "shared-control-batch/host/check.py",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/check.py",
+      "bytes": 7147,
+      "sha256": "e816c8544c985fdeb806fcb388a871419a55460342699ca6532822eef97cccb9"
+    },
+    {
+      "path": "shared-control-batch/host/batch-cases.inc",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/batch-cases.inc",
+      "bytes": 3856,
+      "sha256": "d773f0c1a3e96f7f7280faae7380956aa18e05de8513ddcef335d829a05b4b96"
+    },
+    {
+      "path": "shared-control-batch/host/shared-cases.inc",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/shared-cases.inc",
+      "bytes": 7750,
+      "sha256": "549f594a5d8292a7b77be69e1c4bcfd00fa5775ef3427d1ffb96f8011532fa55"
+    },
+    {
+      "path": "shared-control-batch/host/reference/original-batch.patch",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/reference/original-batch.patch",
+      "bytes": 3663,
+      "sha256": "d507148446b4ff53fe592c3ca504224635f0e3e79751ff82df71df7b73ad6607"
+    },
+    {
+      "path": "shared-control-batch/host/host-verification-01/baseline-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/baseline-receipt.json",
+      "bytes": 15370,
+      "sha256": "08c52c1b14051635578c21aad9631204bed5b6f138d8d751a3e41cb08ed5cb0b"
+    },
+    {
+      "path": "shared-control-batch/host/host-verification-01/host-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/host-receipt.json",
+      "bytes": 16382,
+      "sha256": "b7494f1343bfc18e728215925806e45673562b6f118cc6d66ed598e2cc4642e9"
+    },
+    {
+      "path": "shared-control-batch/host/host-verification-01/base-compile.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/base-compile.log",
+      "bytes": 2078,
+      "sha256": "163d9f4b50092ff108d445704fe56c64d3331db978897ac963d35a364c8281c1"
+    },
+    {
+      "path": "shared-control-batch/host/host-verification-01/base-cost.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/base-cost.log",
+      "bytes": 43,
+      "sha256": "66712e283bf93f03f04d78df68052686cc23ef3ca7f3081188c3420cf9ddf1b8"
+    },
+    {
+      "path": "shared-control-batch/host/host-verification-01/base-ranges.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/base-ranges.log",
+      "bytes": 348,
+      "sha256": "52bbe935405342db5274e7ce797ff1c14112743ddf4c8edf039abdc22a9f52ce"
+    },
+    {
+      "path": "shared-control-batch/host/host-verification-01/base-scope.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/base-scope.log",
+      "bytes": 86,
+      "sha256": "916400aab0e0b0cf54b8bde294921640ff471d2d4a5d87b4db6035d6d2bd6392"
+    },
+    {
+      "path": "shared-control-batch/host/host-verification-01/base-shared.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/base-shared.log",
+      "bytes": 311,
+      "sha256": "12463a3f07e767d0e35ceee3eeff525eb2bea863e23a01398643c5baf64428af"
+    },
+    {
+      "path": "shared-control-batch/host/host-verification-01/base-trace.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/base-trace.log",
+      "bytes": 1338,
+      "sha256": "c8294e250efae8d33c83a531f27cc90d0eeda8bfadaa16620c2229d32c15d930"
+    },
+    {
+      "path": "shared-control-batch/host/host-verification-01/candidate-compile.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/candidate-compile.log",
+      "bytes": 2118,
+      "sha256": "e580e53c6cf1653c38a4ea1e806f01f5c035115c54a788e595f27f8e36028854"
+    },
+    {
+      "path": "shared-control-batch/host/host-verification-01/candidate-cost.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/candidate-cost.log",
+      "bytes": 43,
+      "sha256": "6a547df8f986fa9a4a9559c56814ef105d8ad1f96b4be8ccaf88af65c83469d1"
+    },
+    {
+      "path": "shared-control-batch/host/host-verification-01/candidate-ranges.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/candidate-ranges.log",
+      "bytes": 348,
+      "sha256": "52bbe935405342db5274e7ce797ff1c14112743ddf4c8edf039abdc22a9f52ce"
+    },
+    {
+      "path": "shared-control-batch/host/host-verification-01/candidate-scope.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/candidate-scope.log",
+      "bytes": 86,
+      "sha256": "916400aab0e0b0cf54b8bde294921640ff471d2d4a5d87b4db6035d6d2bd6392"
+    },
+    {
+      "path": "shared-control-batch/host/host-verification-01/candidate-shared.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/candidate-shared.log",
+      "bytes": 311,
+      "sha256": "12463a3f07e767d0e35ceee3eeff525eb2bea863e23a01398643c5baf64428af"
+    },
+    {
+      "path": "shared-control-batch/host/host-verification-01/candidate-trace.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/candidate-trace.log",
+      "bytes": 1338,
+      "sha256": "c8294e250efae8d33c83a531f27cc90d0eeda8bfadaa16620c2229d32c15d930"
+    },
+    {
+      "path": "shared-control/host/shared-cases.inc",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/shared-cases.inc",
+      "bytes": 7744,
+      "sha256": "55a9eba912a8a57cd631d8079ee823406605502aed666e6406779935fe6f93f2"
+    },
+    {
+      "path": "shared-control/guard/native/source-setup.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-guard-native/source-setup.json",
+      "bytes": 5046,
+      "sha256": "3210278fff8f94a078ac7034c34ce710c09c4485ee60968d9dadcd9ebe4ac41b"
+    },
+    {
+      "path": "shared-control/guard/native/fit-code-stack-summary.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-guard-native/fit-code-stack-summary.json",
+      "bytes": 26655,
+      "sha256": "3de37b3063dbf72f6413172531b594bac974c0d9a49ddf1d0479af945a52dbc3"
+    },
+    {
+      "path": "shared-control/guard/native/build_shared_control_guard.py",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/build_shared_control_guard.py",
+      "bytes": 12204,
+      "sha256": "267e96bc2e7c1c1246bc36b511dc6edf48379219b4788bb19f09bb88cae76647"
+    },
+    {
+      "path": "shared-control/guard/native/classify_shared_control_guard.py",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/classify_shared_control_guard.py",
+      "bytes": 9164,
+      "sha256": "ca4659f92e2802f772b6875605ed298965f414db8d5c91a7ec5c5f34c1b1dc0b"
+    },
+    {
+      "path": "shared-control/guard/native/compare_shared_control_guard.py",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/compare_shared_control_guard.py",
+      "bytes": 6381,
+      "sha256": "f3adeda214fc46ca95b96079c0eb34d64b702965547871740e6c56227a5d0258"
+    },
+    {
+      "path": "shared-control/guard/native/elite/build.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-guard-native/recovery-shared-control-guard-elite/build.log",
+      "bytes": 2531,
+      "sha256": "74d9509d39d02608c3c693bfb5ff71116d5b68ea90230aefd1b08efef00ce655"
+    },
+    {
+      "path": "shared-control/guard/native/elite/audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-guard-native/recovery-shared-control-guard-elite/audit.log",
+      "bytes": 206,
+      "sha256": "ccde595e720fe47c6c665968cd6f78ead196412928a51d3f89cd94a204031aca"
+    },
+    {
+      "path": "shared-control/guard/native/elite/idle-audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-guard-native/recovery-shared-control-guard-elite/idle-audit.log",
+      "bytes": 350,
+      "sha256": "edcdabf285834be6fb25ab2b63ac8c762abbda90f1a2a11a4c5a1f8539bb0645"
+    },
+    {
+      "path": "shared-control/guard/native/elite/flags.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-guard-native/recovery-shared-control-guard-elite/flags.txt",
+      "bytes": 3195,
+      "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+    },
+    {
+      "path": "shared-control/guard/native/elite/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-guard-native/recovery-shared-control-guard-elite/receipt.json",
+      "bytes": 16491,
+      "sha256": "83b8572c7da4d885a64eb66755b8a0147e820fff4c19bfa656ed5fbdef196e6f"
+    },
+    {
+      "path": "shared-control/guard/native/elite/idle-audit.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-guard-native/recovery-shared-control-guard-elite/idle-audit.json",
+      "bytes": 3903,
+      "sha256": "b8c99e6cb1ff4a0686c31ae4bd38206aecc5861c1d526ae21775140cb90e8afa"
+    },
+    {
+      "path": "shared-control/guard/native/elite/metadata-classification.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-guard-native/recovery-shared-control-guard-elite/metadata-classification.json",
+      "bytes": 11077,
+      "sha256": "59364e672e4cc0157fe92494e40518026eb9ca8e6d3f46d5ec72d1a250f8e08d"
+    },
+    {
+      "path": "shared-control/guard/native/elite/native-equivalence.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-guard-native/recovery-shared-control-guard-elite/native-equivalence.json",
+      "bytes": 9251,
+      "sha256": "c565107f09530e3fc88f582448d8ceda143979d2773af6a90a122ea6767799d5"
+    },
+    {
+      "path": "shared-control/guard/native/pro/build.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-guard-native/recovery-shared-control-guard-pro/build.log",
+      "bytes": 1838,
+      "sha256": "b52cb351ea2a43b2931c13aae9c0faffd04d52e850335ccf98fe5c0c1086b755"
+    },
+    {
+      "path": "shared-control/guard/native/pro/audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-guard-native/recovery-shared-control-guard-pro/audit.log",
+      "bytes": 206,
+      "sha256": "ccde595e720fe47c6c665968cd6f78ead196412928a51d3f89cd94a204031aca"
+    },
+    {
+      "path": "shared-control/guard/native/pro/idle-audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-guard-native/recovery-shared-control-guard-pro/idle-audit.log",
+      "bytes": 350,
+      "sha256": "8075e943bdc50f84207cda37fef3372d820659cfe869c4c5fd2976a86919e4d1"
+    },
+    {
+      "path": "shared-control/guard/native/pro/flags.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-guard-native/recovery-shared-control-guard-pro/flags.txt",
+      "bytes": 3195,
+      "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+    },
+    {
+      "path": "shared-control/guard/native/pro/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-guard-native/recovery-shared-control-guard-pro/receipt.json",
+      "bytes": 16339,
+      "sha256": "825922cf37d651f7ff5d2c62914e5dc88dca12a904a98bf0727e25c1f6484748"
+    },
+    {
+      "path": "shared-control/guard/native/pro/idle-audit.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-guard-native/recovery-shared-control-guard-pro/idle-audit.json",
+      "bytes": 3903,
+      "sha256": "70c48550f6ba103d4eab5b599abc387e1abf8bf7ed0ea45e1181d40394fe0d0a"
+    },
+    {
+      "path": "shared-control/guard/native/pro/metadata-classification.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-guard-native/recovery-shared-control-guard-pro/metadata-classification.json",
+      "bytes": 11013,
+      "sha256": "d6b346c5313a2885b3542460024fdd303bd3f09bdc853c171deeae680a8e6441"
+    },
+    {
+      "path": "shared-control/guard/native/pro/native-equivalence.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-guard-native/recovery-shared-control-guard-pro/native-equivalence.json",
+      "bytes": 9229,
+      "sha256": "b24fef47d165905a879c953afcaaa954819bf44d218c34908ae3c7c14b17bf75"
+    },
+    {
+      "path": "shared-control-batch/native/source-setup.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/source-setup.json",
+      "bytes": 5439,
+      "sha256": "39465e1e76c926a582be2da14f90864b36f7d909e6095f7da6056cf3ff73d0d5"
+    },
+    {
+      "path": "shared-control-batch/native/fit-code-stack-summary.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/fit-code-stack-summary.json",
+      "bytes": 32249,
+      "sha256": "7cb004662029007dcce878846ff545c1ba71e5462a7d18c9b3012409644dbed5"
+    },
+    {
+      "path": "shared-control-batch/native/build_shared_control_batch.py",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/build_shared_control_batch.py",
+      "bytes": 12229,
+      "sha256": "dc94b187f14cc7aa5f36af6e400b221a5bc0fe8963ecc975e7aebbd5044f34ec"
+    },
+    {
+      "path": "shared-control-batch/native/analyze_shared_control_batch_builds.py",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/analyze_shared_control_batch_builds.py",
+      "bytes": 11732,
+      "sha256": "302fa5da7d507dd551c3b4ecfdae5249d577bb21d81e466dc34060ee43d5b5d5"
+    },
+    {
+      "path": "shared-control-batch/native/finalize_shared_control_batch_evidence.py",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/finalize_shared_control_batch_evidence.py",
+      "bytes": 13684,
+      "sha256": "ce0b35c00762208a79277d831d461c1e3b564f33da4729a209a31c560824e89f"
+    },
+    {
+      "path": "shared-control-batch/native/previous-guard-elite/function-extraction.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/previous-guard-elite/function-extraction.json",
+      "bytes": 1398,
+      "sha256": "b074afb3693b625d06a286842ab7df0350b8be1a2324aafe4e5f58dc39dde9d7"
+    },
+    {
+      "path": "shared-control-batch/native/previous-guard-elite/voice_update_shared_controls.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/previous-guard-elite/voice_update_shared_controls.function.txt",
+      "bytes": 18917,
+      "sha256": "773a564f19cc315197853d2280184d2724745156cc241f5f4487556e2b99b6dc"
+    },
+    {
+      "path": "shared-control-batch/native/elite/build.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/build.log",
+      "bytes": 2531,
+      "sha256": "4d16d1c5668751073c5fd5989614ed8e9b86e6755eb95d76b9a0e65adaa38dce"
+    },
+    {
+      "path": "shared-control-batch/native/elite/audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/audit.log",
+      "bytes": 206,
+      "sha256": "5b807ac753f50f786b4610f6eb5a2f9cbb880adeb0f9c1f9e67aecea258a95f5"
+    },
+    {
+      "path": "shared-control-batch/native/elite/idle-audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/idle-audit.log",
+      "bytes": 350,
+      "sha256": "e296d1ae7441eb654f30b792444e90e4828fca9b4f77a626e4eadcd830e6579a"
+    },
+    {
+      "path": "shared-control-batch/native/elite/flags.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/flags.txt",
+      "bytes": 3195,
+      "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+    },
+    {
+      "path": "shared-control-batch/native/elite/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/receipt.json",
+      "bytes": 16507,
+      "sha256": "99d4b93335c62c4d445639fefb41cb727ca14ee242ccf3518768e23f273a743e"
+    },
+    {
+      "path": "shared-control-batch/native/elite/idle-audit.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/idle-audit.json",
+      "bytes": 3903,
+      "sha256": "4b768238db4fb1a0dcc5c33602bc55caea130a677d5bfce6f0bec5cd07785169"
+    },
+    {
+      "path": "shared-control-batch/native/elite/direct-control-call-graph.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/direct-control-call-graph.json",
+      "bytes": 24353,
+      "sha256": "e7d75bacd95d1bf20a07424dc6f8ba60a904648faf1ed0891d0deb67419c990d"
+    },
+    {
+      "path": "shared-control-batch/native/elite/batch-abi-inspection.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/batch-abi-inspection.json",
+      "bytes": 24311,
+      "sha256": "193815f6c78bd8f4062e8143bc41bdbd3ee524dda9fe39902b5d5891211185fc"
+    },
+    {
+      "path": "shared-control-batch/native/elite/function-extraction.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/function-extraction.json",
+      "bytes": 12298,
+      "sha256": "78e2a763df0fac449dd865569f1260281967e7a68a5dc2dd39547c911d0c56c6"
+    },
+    {
+      "path": "shared-control-batch/native/elite/osc_pair.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/osc_pair.function.txt",
+      "bytes": 5833,
+      "sha256": "1dcd96a9b15d47fc95160282470b7bbb30cb6104ac77de868e1e73ff9a390923"
+    },
+    {
+      "path": "shared-control-batch/native/elite/s1c_render.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/s1c_render.function.txt",
+      "bytes": 80472,
+      "sha256": "26e0fd6908f18073c49d84cb795259527839ec8104ab38e46319356827869455"
+    },
+    {
+      "path": "shared-control-batch/native/elite/shape_morph.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/shape_morph.function.txt",
+      "bytes": 8083,
+      "sha256": "608ab9bd4f535dd9c977dafc5fe842c7afc5412c07a875e92232aacdb1ce6d63"
+    },
+    {
+      "path": "shared-control-batch/native/elite/split_upper.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/split_upper.function.txt",
+      "bytes": 8479,
+      "sha256": "51d3f228cf8e8b0043d065f51816f511fba007d97aeb8451f78132b71b010f0a"
+    },
+    {
+      "path": "shared-control-batch/native/elite/voice_run.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/voice_run.function.txt",
+      "bytes": 9416,
+      "sha256": "c6c34344a618af11079930066ff250c444783464208acc6d137394c7351b3a7b"
+    },
+    {
+      "path": "shared-control-batch/native/elite/voice_run_generic.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/voice_run_generic.function.txt",
+      "bytes": 26140,
+      "sha256": "ed978da8fb24bcc8db761a424a5916f4c59a9cd2c987d8adb86eda23174ad543"
+    },
+    {
+      "path": "shared-control-batch/native/elite/voice_run_prepared.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/voice_run_prepared.function.txt",
+      "bytes": 7540,
+      "sha256": "ead4fcb204fc2c15bfc8cdd4a9ede42bf95dbceea8ac1942f33d55bf43ea7368"
+    },
+    {
+      "path": "shared-control-batch/native/elite/voice_run_prepared_edge.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/voice_run_prepared_edge.function.txt",
+      "bytes": 17543,
+      "sha256": "c47e2ab36bc079a3b301065112903944ef931a7eb126f51059b85411555af329"
+    },
+    {
+      "path": "shared-control-batch/native/elite/voice_run_prepared_steady_edge.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/voice_run_prepared_steady_edge.function.txt",
+      "bytes": 11151,
+      "sha256": "d64ac18e17fb6615320e7a5e7def01e4b03c48a028e49eb5887851879c122a72"
+    },
+    {
+      "path": "shared-control-batch/native/elite/voice_update_prepared_controls.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/voice_update_prepared_controls.function.txt",
+      "bytes": 2789,
+      "sha256": "e955c476824e5482653c0318ed56f500ca50db5adfd6a0d55e342c8bf8ecbdb4"
+    },
+    {
+      "path": "shared-control-batch/native/elite/voice_update_shared_controls.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/voice_update_shared_controls.function.txt",
+      "bytes": 18917,
+      "sha256": "11b6fc8350e77ea7001bb4bdebe98692bc8c017e0a1cb0daec0fc1ba003c66d4"
+    },
+    {
+      "path": "shared-control-batch/native/previous-guard-pro/function-extraction.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/previous-guard-pro/function-extraction.json",
+      "bytes": 1380,
+      "sha256": "519bcdd79d2f30aa5649734d746cecbcbd46d00bf5c5552e28ba82c353b877c0"
+    },
+    {
+      "path": "shared-control-batch/native/previous-guard-pro/voice_update_shared_controls.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/previous-guard-pro/voice_update_shared_controls.function.txt",
+      "bytes": 18917,
+      "sha256": "773a564f19cc315197853d2280184d2724745156cc241f5f4487556e2b99b6dc"
+    },
+    {
+      "path": "shared-control-batch/native/pro/build.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/build.log",
+      "bytes": 1838,
+      "sha256": "37578b6c75ab00d7fea4604e3fae62cadb15fac2005206b1eefd9b1d4aa7434b"
+    },
+    {
+      "path": "shared-control-batch/native/pro/audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/audit.log",
+      "bytes": 206,
+      "sha256": "5b807ac753f50f786b4610f6eb5a2f9cbb880adeb0f9c1f9e67aecea258a95f5"
+    },
+    {
+      "path": "shared-control-batch/native/pro/idle-audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/idle-audit.log",
+      "bytes": 350,
+      "sha256": "17624a48fa199567b0c89a2d2681cca4b31bcdb4cc2788f8efc44c4013eb56b9"
+    },
+    {
+      "path": "shared-control-batch/native/pro/flags.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/flags.txt",
+      "bytes": 3195,
+      "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+    },
+    {
+      "path": "shared-control-batch/native/pro/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/receipt.json",
+      "bytes": 16356,
+      "sha256": "880839b318f3453e02881e216242434d222c85fc58cc1b6f541fc27835d1f26a"
+    },
+    {
+      "path": "shared-control-batch/native/pro/idle-audit.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/idle-audit.json",
+      "bytes": 3903,
+      "sha256": "88ca0f6af0b0ac72e15078d972f56de9f6bf6ae159df2502b9e268ab148b4ba9"
+    },
+    {
+      "path": "shared-control-batch/native/pro/direct-control-call-graph.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/direct-control-call-graph.json",
+      "bytes": 24337,
+      "sha256": "ee01f208475fc467fc41bdb02e3b31cbcd98ea3451453a17c0b54a7dc2150a40"
+    },
+    {
+      "path": "shared-control-batch/native/pro/batch-abi-inspection.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/batch-abi-inspection.json",
+      "bytes": 24303,
+      "sha256": "8b334b626f6d6b79e310e9dbcadd6195c9b2b52589f5953ef7e0bca297368bdf"
+    },
+    {
+      "path": "shared-control-batch/native/pro/function-extraction.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/function-extraction.json",
+      "bytes": 11143,
+      "sha256": "1b5bd361957b452f1b667caf44d46ad7fbc60d8ec8197f9efa1c6547d993d6b2"
+    },
+    {
+      "path": "shared-control-batch/native/pro/osc_pair.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/osc_pair.function.txt",
+      "bytes": 5833,
+      "sha256": "1dcd96a9b15d47fc95160282470b7bbb30cb6104ac77de868e1e73ff9a390923"
+    },
+    {
+      "path": "shared-control-batch/native/pro/s1c_render.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/s1c_render.function.txt",
+      "bytes": 80472,
+      "sha256": "92df8df2debfb9f110c01b3c5808b14bf0f3013cd985248fe7c3629b6a4d322b"
+    },
+    {
+      "path": "shared-control-batch/native/pro/shape_morph.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/shape_morph.function.txt",
+      "bytes": 8083,
+      "sha256": "608ab9bd4f535dd9c977dafc5fe842c7afc5412c07a875e92232aacdb1ce6d63"
+    },
+    {
+      "path": "shared-control-batch/native/pro/split_upper.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/split_upper.function.txt",
+      "bytes": 8479,
+      "sha256": "51d3f228cf8e8b0043d065f51816f511fba007d97aeb8451f78132b71b010f0a"
+    },
+    {
+      "path": "shared-control-batch/native/pro/voice_run_generic.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/voice_run_generic.function.txt",
+      "bytes": 26140,
+      "sha256": "ed978da8fb24bcc8db761a424a5916f4c59a9cd2c987d8adb86eda23174ad543"
+    },
+    {
+      "path": "shared-control-batch/native/pro/voice_run_prepared.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/voice_run_prepared.function.txt",
+      "bytes": 7540,
+      "sha256": "ead4fcb204fc2c15bfc8cdd4a9ede42bf95dbceea8ac1942f33d55bf43ea7368"
+    },
+    {
+      "path": "shared-control-batch/native/pro/voice_run_prepared_edge.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/voice_run_prepared_edge.function.txt",
+      "bytes": 17543,
+      "sha256": "c47e2ab36bc079a3b301065112903944ef931a7eb126f51059b85411555af329"
+    },
+    {
+      "path": "shared-control-batch/native/pro/voice_run_prepared_steady_edge.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/voice_run_prepared_steady_edge.function.txt",
+      "bytes": 11151,
+      "sha256": "d64ac18e17fb6615320e7a5e7def01e4b03c48a028e49eb5887851879c122a72"
+    },
+    {
+      "path": "shared-control-batch/native/pro/voice_update_prepared_controls.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/voice_update_prepared_controls.function.txt",
+      "bytes": 2789,
+      "sha256": "e955c476824e5482653c0318ed56f500ca50db5adfd6a0d55e342c8bf8ecbdb4"
+    },
+    {
+      "path": "shared-control-batch/native/pro/voice_update_shared_controls.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/voice_update_shared_controls.function.txt",
+      "bytes": 18917,
+      "sha256": "11b6fc8350e77ea7001bb4bdebe98692bc8c017e0a1cb0daec0fc1ba003c66d4"
+    },
+    {
+      "path": "shared-control-batch/native/build-driver.patch",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/build-driver.patch",
+      "bytes": 4435,
+      "sha256": "cbd5537334b93dccfa6802a12d83f737fb8eeb5b5a9aadfd2472405b9e1a1567"
+    },
+    {
+      "path": "shared-control-batch/native/shared-control-batch-preflight.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-preflight.json",
+      "bytes": 2810,
+      "sha256": "90062417849ca012f6fd52c8623270bc39682a414578c8ad6aa637d082ba0adc"
+    },
+    {
+      "path": "shared-control/guard/proof/README.md",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/README.md",
+      "bytes": 3936,
+      "sha256": "2aa5e6edfac976b9105279aa268e626aec120fddd50472ba445dc7a31c3bf4d3"
+    },
+    {
+      "path": "shared-control/guard/proof/app.ld",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/app.ld",
+      "bytes": 306,
+      "sha256": "61891a2c6adec0a6ef7859eec5708870ab944135f09ac436488c2887895a6680"
+    },
+    {
+      "path": "shared-control/guard/proof/approved-candidate.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/approved-candidate.json",
+      "bytes": 302,
+      "sha256": "db41b802f4c365e73fe5b532af79b48844a764b3bf36310b946f05e326cec34f"
+    },
+    {
+      "path": "shared-control/guard/proof/fixture.c",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/fixture.c",
+      "bytes": 13031,
+      "sha256": "de2a8397a1ef12ec21f25a0222062421f5367299a29cf7ca19a996901d8c7e0d"
+    },
+    {
+      "path": "shared-control/guard/proof/parameters.py",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/parameters.py",
+      "bytes": 1660,
+      "sha256": "20514e18b6fe5e9f99b731970b0039d767692ddbca6258842f9e22aa01c083ee"
+    },
+    {
+      "path": "shared-control/guard/proof/preflight-reference.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/preflight-reference.json",
+      "bytes": 17993,
+      "sha256": "361cdb45e37470d882d524774ab4ece08cba38b4819a7782ccd529088c0af912"
+    },
+    {
+      "path": "shared-control/guard/proof/run.py",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/run.py",
+      "bytes": 20570,
+      "sha256": "5153e6f52db2addb68e00b74c2a35050986b4f2548bc567764e9c4f95e93be91"
+    },
+    {
+      "path": "shared-control/guard/proof/run01/fixture.c",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/run01/fixture.c",
+      "bytes": 13015,
+      "sha256": "dffcbf05bd5a5bed4b6ed4ad7069fb59eccfc911c0d5f0c19df2a94da7a3ed05"
+    },
+    {
+      "path": "shared-control/guard/proof/run01.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/run01.log",
+      "bytes": 6559,
+      "sha256": "cb2b97eb6d029a03270f14dc45f0fb6210c35302af7ef005f41c219c5f1fe39c"
+    },
+    {
+      "path": "shared-control/guard/proof/run02/base/failure.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/run02/base/failure.log",
+      "bytes": 133780,
+      "sha256": "6277cbf7b836d2b59d6b945243ca4f787bae60f8c09beb592ef406d3411d9863"
+    },
+    {
+      "path": "shared-control/guard/proof/run02/fixture.c",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/run02/fixture.c",
+      "bytes": 13043,
+      "sha256": "63b644d90c2b57541fcf5405bf2b8943174eacfcd73b8354aeb47a837d46cfb6"
+    },
+    {
+      "path": "shared-control/guard/proof/run02.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/run02.log",
+      "bytes": 674,
+      "sha256": "887d456064600133abbad6c462f3ea9e986a916a9914e28f7a24a1b2497146a8"
+    },
+    {
+      "path": "shared-control/guard/proof/run03/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/run03/receipt.json",
+      "bytes": 172485,
+      "sha256": "0689d02929a3425aaaa849af72f8f1c7c92108d5eda88f85c9354aadf1b8170b"
+    },
+    {
+      "path": "shared-control/guard/proof/run03.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/run03.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "shared-control/guard/proof/start.S",
+      "source": "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/start.S",
+      "bytes": 407,
+      "sha256": "e89ef1792edea23a359d1a25b81e35f703d8c993d918aaef20556f2c8c16f5af"
+    },
+    {
+      "path": "shared-control-batch/proof/README.md",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/README.md",
+      "bytes": 3109,
+      "sha256": "e67fbe6d55f288254c3c64ab96d361462d78926486fe9bbfdef30467caa52521"
+    },
+    {
+      "path": "shared-control-batch/proof/controls/app.ld",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/controls/app.ld",
+      "bytes": 306,
+      "sha256": "61891a2c6adec0a6ef7859eec5708870ab944135f09ac436488c2887895a6680"
+    },
+    {
+      "path": "shared-control-batch/proof/controls/approved-candidate.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/controls/approved-candidate.json",
+      "bytes": 213,
+      "sha256": "1d9041e1ece9c4c36e708e0b01849a8d1bee858ae8d084742ef3509b17464852"
+    },
+    {
+      "path": "shared-control-batch/proof/controls/fixture.c",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/controls/fixture.c",
+      "bytes": 13292,
+      "sha256": "a3b054b28f723baa00fccc97bbcae9eaea88c51dc236e6aa4c3b938163464a31"
+    },
+    {
+      "path": "shared-control-batch/proof/controls/parameters.py",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/controls/parameters.py",
+      "bytes": 1660,
+      "sha256": "20514e18b6fe5e9f99b731970b0039d767692ddbca6258842f9e22aa01c083ee"
+    },
+    {
+      "path": "shared-control-batch/proof/controls/run.py",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/controls/run.py",
+      "bytes": 20599,
+      "sha256": "7e8f6a6431411a4051de08f63027606507c97d3069c0cce806fe543ada7a09d4"
+    },
+    {
+      "path": "shared-control-batch/proof/controls/start.S",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/controls/start.S",
+      "bytes": 407,
+      "sha256": "e89ef1792edea23a359d1a25b81e35f703d8c993d918aaef20556f2c8c16f5af"
+    },
+    {
+      "path": "shared-control-batch/proof/ranges/app.ld",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/ranges/app.ld",
+      "bytes": 306,
+      "sha256": "61891a2c6adec0a6ef7859eec5708870ab944135f09ac436488c2887895a6680"
+    },
+    {
+      "path": "shared-control-batch/proof/ranges/approved-candidate.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/ranges/approved-candidate.json",
+      "bytes": 213,
+      "sha256": "1d9041e1ece9c4c36e708e0b01849a8d1bee858ae8d084742ef3509b17464852"
+    },
+    {
+      "path": "shared-control-batch/proof/ranges/check_range.py",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/ranges/check_range.py",
+      "bytes": 2786,
+      "sha256": "9062fc5458db9fc5a84fed0d59231109ae3c151139da547dd3e9f96c6fad4fd5"
+    },
+    {
+      "path": "shared-control-batch/proof/ranges/fixture.c",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/ranges/fixture.c",
+      "bytes": 13054,
+      "sha256": "be3c8318d2776aba99941ebd56dd093e237fb0005ecdd8abbd62ba0c4b92ab58"
+    },
+    {
+      "path": "shared-control-batch/proof/ranges/parameters.py",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/ranges/parameters.py",
+      "bytes": 1660,
+      "sha256": "20514e18b6fe5e9f99b731970b0039d767692ddbca6258842f9e22aa01c083ee"
+    },
+    {
+      "path": "shared-control-batch/proof/ranges/run.py",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/ranges/run.py",
+      "bytes": 15029,
+      "sha256": "526be74c39bc9d761082e882ecc5549061623fa00397fddf5e3471fe53cc71e2"
+    },
+    {
+      "path": "shared-control-batch/proof/ranges/start.S",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/ranges/start.S",
+      "bytes": 407,
+      "sha256": "e89ef1792edea23a359d1a25b81e35f703d8c993d918aaef20556f2c8c16f5af"
+    },
+    {
+      "path": "shared-control-batch/proof/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/receipt.json",
+      "bytes": 958,
+      "sha256": "88229be88df7261368195cae1a94d12098b0499cb1ad97a2d7b9f964a4352909"
+    },
+    {
+      "path": "shared-control-batch/proof/run01/check_range.py",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/run01/check_range.py",
+      "bytes": 2786,
+      "sha256": "9062fc5458db9fc5a84fed0d59231109ae3c151139da547dd3e9f96c6fad4fd5"
+    },
+    {
+      "path": "shared-control-batch/proof/run01/controls/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/run01/controls/receipt.json",
+      "bytes": 172637,
+      "sha256": "611f4fb3416dfb4d494e7453fb967d7ad36a423785f050f0e5faaa3cc4890895"
+    },
+    {
+      "path": "shared-control-batch/proof/run01/controls.c",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/run01/controls.c",
+      "bytes": 13292,
+      "sha256": "a3b054b28f723baa00fccc97bbcae9eaea88c51dc236e6aa4c3b938163464a31"
+    },
+    {
+      "path": "shared-control-batch/proof/run01/controls.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/run01/controls.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "shared-control-batch/proof/run01/controls.py",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/run01/controls.py",
+      "bytes": 20599,
+      "sha256": "7e8f6a6431411a4051de08f63027606507c97d3069c0cce806fe543ada7a09d4"
+    },
+    {
+      "path": "shared-control-batch/proof/run01/ranges/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/run01/ranges/receipt.json",
+      "bytes": 266802,
+      "sha256": "4061abaa0ac10392db1e5512af34c130a839b82dfbb88a08d80c1ce5720d0657"
+    },
+    {
+      "path": "shared-control-batch/proof/run01/ranges.c",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/run01/ranges.c",
+      "bytes": 13054,
+      "sha256": "be3c8318d2776aba99941ebd56dd093e237fb0005ecdd8abbd62ba0c4b92ab58"
+    },
+    {
+      "path": "shared-control-batch/proof/run01/ranges.log",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/run01/ranges.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "shared-control-batch/proof/run01/ranges.py",
+      "source": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/run01/ranges.py",
+      "bytes": 15029,
+      "sha256": "526be74c39bc9d761082e882ecc5549061623fa00397fddf5e3471fe53cc71e2"
+    },
+    {
+      "path": "playback/shared-control-batch-pair-summary.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-pair-summary.json",
+      "bytes": 5471,
+      "sha256": "046efaccd8e5f8e6352a85afc1a286825f4c8affaeb97a887c8bdb80d971e63f"
+    },
+    {
+      "path": "playback/shared-control-batch-input-comparison.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-input-comparison.json",
+      "bytes": 1515,
+      "sha256": "9519af904058dbacb3f15dc757033773800a29c8d530f2446b549e110411ebb5"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p660-owner-b-8s/capture-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p660-owner-b-8s/capture-receipt.json",
+      "bytes": 5735,
+      "sha256": "5c20b63d571c280120cb9be37c3695e0947c20f56c8d221c7b0e965f8e1708db"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p660-owner-b-8s/report.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p660-owner-b-8s/report.json",
+      "bytes": 6703,
+      "sha256": "a3690d893831639652fc4528accca38d02ddacc4e7c1f879ef20fde310274782"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p660-owner-b-8s/runtime-placement.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p660-owner-b-8s/runtime-placement.json",
+      "bytes": 4049,
+      "sha256": "483b7fb89a7769fbc52e557c0e1fc370369022b14dc13df3b46a740297a7b5c1"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p660-owner-b-8s/stack-markers.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p660-owner-b-8s/stack-markers.json",
+      "bytes": 2316,
+      "sha256": "f48dd2fccacdda8d18e4af6df0e405ab29f534007f5c66dc262c81ffdf253382"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p660-owner-b-8s/batch-runtime.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p660-owner-b-8s/batch-runtime.json",
+      "bytes": 31943,
+      "sha256": "fb1db2371e3d147ccb98ce5c0936d6e80ddceb503de11bc3a44f5e3968b4fbcc"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p660-owner-b-8s/comparisons.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p660-owner-b-8s/comparisons.json",
+      "bytes": 6011,
+      "sha256": "c79072cc3a1af9e027b6e9dcdf915be45b7903342817e682408d414323dcb7c8"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p660-owner-b-8s/shift0/run.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p660-owner-b-8s/shift0/run.log",
+      "bytes": 5774,
+      "sha256": "8b6e6a220b4260bf69e3791dd4c36efdb1380bcfd4571c32bd6c2d836c240797"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p660-owner-b-8s/shift0/result.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p660-owner-b-8s/shift0/result.json",
+      "bytes": 2473,
+      "sha256": "6c74d9eaf960fea90ad281fb0a7cbfc292c1b3973d336dd7ed294792bac5b31c"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p660-owner-b-8s/shift0/dma.jsonl",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p660-owner-b-8s/shift0/dma.jsonl",
+      "bytes": 297558,
+      "sha256": "9e7744a99957d88ee8acb60b19ed993526d28aa09b3a9fb0538b63d8a65eb409"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p660-owner-b-8s/shift0/scene.keys",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p660-owner-b-8s/shift0/scene.keys",
+      "bytes": 29,
+      "sha256": "4e14a645e88846e9e08feff941807adc06409f0fe101d8d66128a6c3455c3e23"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p660-owner-b-8s-execution.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p660-owner-b-8s-execution.json",
+      "bytes": 9835,
+      "sha256": "f5076313422f884bbd96bb950bb79c109205bb78ca8b3a03d483d1d3ada863ab"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p660-owner-b-8s-replay.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p660-owner-b-8s-replay.log",
+      "bytes": 2571,
+      "sha256": "fe5f385bb4b9cb2dd12aabd69a3a6c58b3cd3856eeca29ba105ae75979d83731"
+    },
+    {
+      "path": "playback/stage-shared-control-batch-elite-p660-owner-b.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-control-batch-elite-p660-owner-b.log",
+      "bytes": 1477,
+      "sha256": "6cb4d5845debeec703afc0f97e46f8ddbfa14dc83c99b9f5ac974ae8752cf30d"
+    },
+    {
+      "path": "playback/stage-shared-control-batch-elite-p660-owner-b-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-control-batch-elite-p660-owner-b-receipt.json",
+      "bytes": 6548,
+      "sha256": "fb416d700fc68e7b1c3f37ca0475724031bad69d9e0847afd97b510e67c2d348"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p893-owner-a-8s/capture-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p893-owner-a-8s/capture-receipt.json",
+      "bytes": 5735,
+      "sha256": "1cc444a50c0572ab5daeb144d8ac0e536961526c77d18df1787f0fe9ddab44ed"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p893-owner-a-8s/report.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p893-owner-a-8s/report.json",
+      "bytes": 6947,
+      "sha256": "ff468c9e6ed0c40bf24557b26b26dafb19858d7ba0bd7bf4bf441aaee4721d20"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p893-owner-a-8s/runtime-placement.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p893-owner-a-8s/runtime-placement.json",
+      "bytes": 4049,
+      "sha256": "95af47b223eb3d9088da291880d4ff4901b8767b4c6da924091b8363f47843a5"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p893-owner-a-8s/stack-markers.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p893-owner-a-8s/stack-markers.json",
+      "bytes": 2316,
+      "sha256": "efab21ab173749857311c9e99a43b933d8a1b5d9ab7599fe774f74e103432acf"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p893-owner-a-8s/batch-runtime.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p893-owner-a-8s/batch-runtime.json",
+      "bytes": 31943,
+      "sha256": "fb2fd039e4b891e33963972969267243f2eef89488c3277e607d639547e8a473"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p893-owner-a-8s/comparisons.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p893-owner-a-8s/comparisons.json",
+      "bytes": 6025,
+      "sha256": "ccf9f91f3780596e27024e1a8ac343e17a2f71d33b736603c1e900efcc1f6fa8"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p893-owner-a-8s/shift0/run.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p893-owner-a-8s/shift0/run.log",
+      "bytes": 5294,
+      "sha256": "88552b8f7e78969e056262c638788dd39fb927784c35cb55ca761a32903ebe0e"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p893-owner-a-8s/shift0/result.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p893-owner-a-8s/shift0/result.json",
+      "bytes": 2477,
+      "sha256": "9e1a48cbaabba853a0848fcafb55fb228e94fc35c9a81db7de1a893bb6d593fb"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p893-owner-a-8s/shift0/dma.jsonl",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p893-owner-a-8s/shift0/dma.jsonl",
+      "bytes": 296946,
+      "sha256": "19963662c9c12a975de68c3f7c92c138ddb863700a69916854a3244bc7073b50"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p893-owner-a-8s/shift0/scene.keys",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p893-owner-a-8s/shift0/scene.keys",
+      "bytes": 29,
+      "sha256": "4e14a645e88846e9e08feff941807adc06409f0fe101d8d66128a6c3455c3e23"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p893-owner-a-8s-execution.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p893-owner-a-8s-execution.json",
+      "bytes": 9838,
+      "sha256": "5dfbdec1d003c71fe0b38a62ffb3a47df1de490c24a41f8c03da869489e9e6f5"
+    },
+    {
+      "path": "playback/shared-control-batch-elite-p893-owner-a-8s-replay.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p893-owner-a-8s-replay.log",
+      "bytes": 2575,
+      "sha256": "2f8aa0b7bcbfea179166e2111c1af76d149ccd27e83e7c68317b10f6c015d402"
+    },
+    {
+      "path": "playback/stage-shared-control-batch-elite-p893-owner-a.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-control-batch-elite-p893-owner-a.log",
+      "bytes": 1493,
+      "sha256": "fba3bb5ee4f9000f6b140dad7b6451b030e99c77008b4314d813d689de44cc98"
+    },
+    {
+      "path": "playback/stage-shared-control-batch-elite-p893-owner-a-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-control-batch-elite-p893-owner-a-receipt.json",
+      "bytes": 6573,
+      "sha256": "267a459f0701640aa6008be3482f97826dd8de020e9f8486ea2287ce90e4cd07"
+    },
+    {
+      "path": "shared-control-batch/native/run_placement_trial.py",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/run_placement_trial.py",
+      "bytes": 11983,
+      "sha256": "ae3d25af856e2710470a138a7e15c753e03ce475849c188c30d8af7d941e7700"
     }
   ]
 }

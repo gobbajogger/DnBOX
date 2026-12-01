@@ -1,0 +1,49 @@
+{
+  "status": "prepared-only",
+  "inputs": [
+    {
+      "elf": "/workspace/scratch/108720a099e0/fmac-native-source/build/recovery-fmac-elite/smk37-elite/x0x.elf",
+      "sha256": "22beb52a7e228f3042dcb1dd689a95c94042c7813239c5e0b1f0f657906324b7",
+      "flags": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc",
+      "source": "33a89cae468154c60292de7dc377e48432b290a7b4a028de51e900b221c38d01",
+      "commit": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+      "entry_addresses": {
+        "_rt_start": "0x1c00400",
+        "_rt_load": "0x2085fe8",
+        "_rt_end": "0x1c0111c",
+        "_data_start": "0x1c3b300",
+        "_data_load": "0x2086d04",
+        "_data_end": "0x1c3b57c",
+        "_s1_hot_load": "0x2000180",
+        "_s1_hot_start": "0x1c08000",
+        "_s1_hot_load_end": "0x200c680",
+        "s1_hot_delta": "0x1c52610",
+        "fm1_delay_code_delta": "0x1c52608",
+        "fm_floorf": "0x2002430",
+        "fm_wrap_pi": "0x2007b52",
+        "floor_mul": "0x201a7e2",
+        "d9_shape_other": "0x200244c",
+        "ui_miami_wave_value": "0x20411b8",
+        "disc": "0x2040bde",
+        "cv_tape_capturing": "0x1c3b680",
+        "cv_tape_error": "0x1c3b684",
+        "cv_y0": "0x1c3b68c",
+        "cv_y1": "0x1c3b690",
+        "cv_oy": "0x1c3b688",
+        "cv_tape_used": "0x1c3b602",
+        "cv_store": "0x1c53900",
+        "original_chicago_fx2_compact_init": "0x20173c4",
+        "select_cold": "0x205ecd6"
+      }
+    }
+  ],
+  "vector_count": 10477,
+  "emulator": "b7b8f392794537764ad421d3149d2ad2b7ca7220af2cb5d4666a0f98dce887cd",
+  "sources": {
+    "fixture.c": "45d1776d2a69cc1d742698ad436933ccba9967d95cb017b9166b3b290a031784",
+    "run.py": "ed0a146d2467a04a351f93921a875b7230d34b886c66b95bb083ba61ffcd83b5",
+    "vectors.py": "a41f1483d18af849611ce826b8da9a3674b24b4ba29c1409003b2ea246f05c91",
+    "start.S": "f4a5286a5f3cf82e27b46af718284241ee286850abcd2b52f26c116766a9c20c",
+    "app.ld": "61891a2c6adec0a6ef7859eec5708870ab944135f09ac436488c2887895a6680"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "bundle": "recovery-shared-control-batch-source.bundle",
+  "bytes": 1696,
+  "sha256": "560d8600f3036065f7d3ef5582c3150eace380544a61eb37774d99acc49dc2d1",
+  "prerequisite_commit": "65658f6c24946fa7a64aa8882e9b87694a348eb2",
+  "source_refs": {
+    "refs/heads/lane/synthone-shared-control-batch-native-20261201": "071b7de448f31a94411625a1d189025d3e3acd35"
+  },
+  "changed_files": [
+    "firmware/src/dsp/s1c/s1c.c"
+  ],
+  "verify_stdout": "The bundle contains this ref:\n071b7de448f31a94411625a1d189025d3e3acd35 refs/heads/lane/synthone-shared-control-batch-native-20261201\nThe bundle requires this ref:\n65658f6c24946fa7a64aa8882e9b87694a348eb2 \nThe bundle uses this hash algorithm: sha1\n",
+  "verify_stderr": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-source.bundle is okay\n",
+  "scope": "One rejected experimental firmware source commit over guarded shared controls. No build products."
+}

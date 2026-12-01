@@ -1,0 +1,123 @@
+{
+  "scope": "Completed strict generic-control-outline capture; unchanged reviewed scoring",
+  "status": "VALID_WORKLOAD_PERFORMANCE_FAIL",
+  "clock_validation_completed_by_replay": true,
+  "all150_verified": true,
+  "full_load_verified": true,
+  "seed_intact": true,
+  "overall_pass": false,
+  "first_failed_dma_edge": {
+    "event": "dma_edge",
+    "seq": 322,
+    "epoch": 1,
+    "scheduled_tick": 12753610694,
+    "observed_tick": 12753610699,
+    "retired_half": 1,
+    "active_half": 0,
+    "active_address": 29655864,
+    "bank_bytes": 4096,
+    "priming": false,
+    "geometry_ok": true,
+    "trace_gap": false,
+    "covered_bytes": 2048,
+    "first_write_tick": 12737703654,
+    "last_write_tick": 12737761072,
+    "retired_active_write": false,
+    "active_fingerprint": "964c7d45380c59af",
+    "retired_fingerprint": "25ed9e15f9533647",
+    "active_nonzero_words": 1024,
+    "retired_nonzero_words": 1024
+  },
+  "first_failed_dma_scheduled_guest_ms": 4428.337046527778,
+  "guard_onset_time": "Unknown; final counter does not timestamp onset",
+  "usb_note_evidence_lines": [
+    "[  4400 ms] usb out: 92 30 58",
+    "[  4403 ms] usb out: 92 34 58",
+    "[  4406 ms] usb out: 92 37 58",
+    "[  4409 ms] usb out: 92 3b 58",
+    "[  4412 ms] usb out: 92 3e 58",
+    "[  4415 ms] usb out: 92 41 58"
+  ],
+  "terminal_evidence_lines": [
+    "irq levels at the end: [3], ie true, skipped 0 cycles",
+    "last 40 ms: 71% of instructions in ISRs = 138.6 M ISR instructions per second (clock 2880 MHz)",
+    "LCD: on the wire 7% of the run (549 ms of 8000 ms)",
+    "LED on-fractions: ",
+    "SMK-37 pads (28 frames): 000000 000000 000000 000000 000000 000000 7f4a14 000000 000000 000000 000000 7f4a14 000000 000000 000000 000000",
+    "SMK-37 button LEDs: 15:1.00 16:0.82",
+    "work/panel.ppm at 8000 ms; LEDs lit: []; audio peak over the last 0.5 s: 13115",
+    "flash: 0 erases / programs"
+  ],
+  "artifacts": {
+    "run.log": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s/shift0/run.log",
+      "bytes": 5686,
+      "sha256": "e940ab728d87a57e124f8aadb38c140c757937920b0a7ee979876d6df3e76907"
+    },
+    "ram.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s/shift0/ram.bin",
+      "bytes": 1048576,
+      "sha256": "4dfd76cd464727b0c1dc8a9a36fb33b0a7433569fd44347b05b5cef6ec23768b"
+    },
+    "stereo.s16le": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s/shift0/stereo.s16le",
+      "bytes": 1288192,
+      "sha256": "65df84049ecabf24744cd1cacd97cb7efc2a929eb9af6f8a4759eeef3cfea124"
+    },
+    "dma.jsonl": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s/shift0/dma.jsonl",
+      "bytes": 297416,
+      "sha256": "9a7ad95de3380ccbab18f57c2be7625c1c9ceebfe678b7136cb46c6028d7ba26"
+    },
+    "flash.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s/shift0/flash.bin",
+      "bytes": 1048576,
+      "sha256": "3e1b12a2ac5ac3e3522f60a1a2b9752465187055ed2e4b2d8e2182c8aa279128"
+    },
+    "scene.keys": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s/shift0/scene.keys",
+      "bytes": 29,
+      "sha256": "4e14a645e88846e9e08feff941807adc06409f0fe101d8d66128a6c3455c3e23"
+    },
+    "result.json": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s/shift0/result.json",
+      "bytes": 2474,
+      "sha256": "fba79ced8e42b116e0f1d80b8f894f742ebeec83e26cbf267846b3f3274d0928"
+    }
+  },
+  "panel": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s/shift0/work/panel.ppm",
+    "bytes": 5068816,
+    "sha256": "12219e6457c2fa9c4d8ea6ebb44960061833eeec4c4de7185f71c676292acbc4"
+  },
+  "report": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s/report.json",
+    "bytes": 6704,
+    "sha256": "4b6edae07a440eabf80f81585514fc228425a5cd4cb77fd687026d16bfbb26b0"
+  },
+  "stack_markers": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s/stack-markers.json",
+    "bytes": 2389,
+    "sha256": "59ef15e2e1cff06777d4f4e9352e416f9d7b9b665f5836467497837064160706"
+  },
+  "runtime_placement": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s/runtime-placement.json",
+    "bytes": 4067,
+    "sha256": "982a82a3ccdc4aa1439e7fdfea9883eedcfb1e3b1fa866bdfb20d9d4f199d017"
+  },
+  "outline_runtime": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s/outline-runtime.json",
+    "bytes": 4339,
+    "sha256": "92af3dc5b1101d325d84812fac09e8e66c9161d6d64cc9f96e50ecca17a4fe41"
+  },
+  "execution_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s-execution.json",
+    "bytes": 9890,
+    "sha256": "0955cb953d626ce49034b1c173c557ea7f130d333413ff8226d6a8cead8d4840"
+  },
+  "comparisons": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s/comparisons.json",
+    "bytes": 6020,
+    "sha256": "cf054b128ab3a94abca046a607a1314312d63cf2c7e3263c7e2cca55e66dd63d"
+  }
+}

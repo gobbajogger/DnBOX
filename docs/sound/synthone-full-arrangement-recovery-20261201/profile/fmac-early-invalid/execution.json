@@ -1,0 +1,173 @@
+{
+  "status": "DIAGNOSTIC_CAPTURE_COMPLETE",
+  "scope": "Diagnostic hotspot attribution only; TPROF changes stepping and may perturb timing",
+  "qualification_credit": false,
+  "normal_dma_verdict": null,
+  "dma_witness": false,
+  "guard_onset_time": "Unknown; requested interval covers first observed DMA failure in canonical capture, not a measured guard onset",
+  "started_utc": "2026-12-01T11:13:59.488606+00:00",
+  "command": [
+    "/workspace/scratch/108720a099e0/recovery-runtime/public-build/release/fm1-live",
+    "--fwsc",
+    "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-fmac-elite-p660-owner-b/bench.fwsc",
+    "--mhz",
+    "360",
+    "--shot",
+    "8000",
+    "--flash",
+    "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/shift0/flash.bin",
+    "--usb"
+  ],
+  "cwd": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/shift0",
+  "environment_overrides": {
+    "FM1_STRICT": "1",
+    "FM1_NO_SKIP": "1",
+    "FM1_BENCH_KEYS": "@/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/shift0/scene.keys",
+    "FM1_DUMPRAM": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/shift0/ram.bin",
+    "FM1_DNBOX_PCM": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/shift0/stereo.s16le",
+    "FM1_USB_SEND": "4400:923058;4403:923458;4406:923758;4409:923b58;4412:923e58;4415:924158",
+    "FM1_TPROF": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/shift0/weights.txt,4400,4500"
+  },
+  "configured_clock_mhz": 360,
+  "cycle_ticks": 8,
+  "profile_weight_ticks": 64,
+  "physical_cycles_per_weight": 8,
+  "requested_profile_window_ms": [
+    4400,
+    4500
+  ],
+  "shot_ms": 8000,
+  "exact_observed_start_end": "Not emitted by the unmodified profiler; actual sample duration is derived from weights",
+  "native_source": {
+    "commit": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+    "tree": "32c28d367b1b8bdc51d5498829b2c8004bcd0403",
+    "status": "",
+    "changed_from_base": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "subtrees": {
+      "firmware": "1a02b726632aad8aaa4276df2e337ab7eac41f12",
+      "tools": "8eed99104ca6771e33f31f7472f11c784fd6755e",
+      "assets": "cc17d62467eb69f8fee3caf177e0f61889a0c76b",
+      "ble": "0d4304546a60f22a06271b22b4881f6304ad439c",
+      "experiments/original_synth": "42e04c98b7e9df9ced04e98820c14f4d5f54fdab",
+      "experiments/wobble": "221a0831ff58a6c3151806a0f5f784a954d094d1"
+    }
+  },
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/fmac-native-source/build/recovery-fmac-elite/smk37-elite/x0x.elf",
+    "bytes": 671536,
+    "sha256": "22beb52a7e228f3042dcb1dd689a95c94042c7813239c5e0b1f0f657906324b7"
+  },
+  "emulator": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-build/release/fm1-live",
+    "bytes": 5185720,
+    "sha256": "cc5d6787ecded77cf8551643c056a3b09da550c97e648939d7c39981292c7ed9"
+  },
+  "emulator_main_source": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-emu/crates/fm1-live/src/main.rs",
+    "bytes": 121304,
+    "sha256": "3c7cd0c9228294f31de12778414ad6eeb284eeb8392635321f49146200054643"
+  },
+  "stage_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-fmac-elite-p660-owner-b-receipt.json",
+    "bytes": 6324,
+    "sha256": "25677e60361b26c516be795f7a023605ae02e473cea9326948003d1987c710c5"
+  },
+  "stage_files": {
+    "inputs.json": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-fmac-elite-p660-owner-b/inputs.json",
+      "bytes": 3206,
+      "sha256": "a55f112a8040ad14b138b00708a7dc70ff2c0056f2fb42c7fcc3e496af088f23"
+    },
+    "seed.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-fmac-elite-p660-owner-b/seed.bin",
+      "bytes": 1048576,
+      "sha256": "f8efe398e123906882ae4f6f379be2d5534142d85f30dc201bc79fb61415c22d"
+    },
+    "project.objects": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-fmac-elite-p660-owner-b/project.objects",
+      "bytes": 4997,
+      "sha256": "9926549dd616d382487f859e36d470cb95e6aa86e918334a08a35d41a8e4edb1"
+    },
+    "bench.fwsc": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-fmac-elite-p660-owner-b/bench.fwsc",
+      "bytes": 857761,
+      "sha256": "74e29aa3c912adf0adfdab42542158c9691a3a11ac0993af8c16988003506848"
+    }
+  },
+  "canonical_execution": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s-execution.json",
+    "bytes": 9546,
+    "sha256": "04212e930e3fd756c8080187bd153023f6d489bec735bda997d79ca0651781b4"
+  },
+  "scene_keys": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/shift0/scene.keys",
+    "bytes": 29,
+    "sha256": "4e14a645e88846e9e08feff941807adc06409f0fe101d8d66128a6c3455c3e23"
+  },
+  "usb_script": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/usb-send.txt",
+    "bytes": 72,
+    "sha256": "a31cd6545bb35c6e6f62958e2c967586fe5a53d7095306115a4e033b6248059b"
+  },
+  "driver": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/run_fmac_early_profile.py",
+    "bytes": 6467,
+    "sha256": "7ab97e7d297b9d742277feb7d3468ef85a243e3313b49aa58b19cbdddbc144bf"
+  },
+  "pid": 19,
+  "returncode": 0,
+  "wall_seconds": 44.62,
+  "ended_utc": "2026-12-01T11:14:44.115641+00:00",
+  "artifacts": {
+    "run.log": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/shift0/run.log",
+      "bytes": 5798,
+      "sha256": "51466055577f21ef53564c80709b690f5c19c605f42f94a819732ef5a5b6f61e"
+    },
+    "weights.txt": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/shift0/weights.txt",
+      "bytes": 325140,
+      "sha256": "2a76a2357ef5a025c6e31df5c31a7b8ec9b0144f69b9a28288ee7f4c5a551390"
+    },
+    "ram.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/shift0/ram.bin",
+      "bytes": 1048576,
+      "sha256": "2a54d7a40ac30a6b4a02acfaffaceb96502601f4e8337ce614b49f2a68efff54"
+    },
+    "stereo.s16le": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/shift0/stereo.s16le",
+      "bytes": 1288192,
+      "sha256": "3972df687fb0b9aafee72e505a2e0546c6d446f5c85e57a786f5c7a7179f0782"
+    },
+    "flash.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/shift0/flash.bin",
+      "bytes": 1048576,
+      "sha256": "f8efe398e123906882ae4f6f379be2d5534142d85f30dc201bc79fb61415c22d"
+    },
+    "scene.keys": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/shift0/scene.keys",
+      "bytes": 29,
+      "sha256": "4e14a645e88846e9e08feff941807adc06409f0fe101d8d66128a6c3455c3e23"
+    },
+    "work/panel.ppm": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/shift0/work/panel.ppm",
+      "bytes": 5068816,
+      "sha256": "fc885173e8c74496ad783de00fa8809b640e9a268af3e82d7dc9c2cfaa241af3"
+    }
+  },
+  "stage_inputs_unchanged": true,
+  "weights": {
+    "0": 4475992,
+    "1": 4475992,
+    "m0": 13886,
+    "m1": 3567
+  },
+  "sampled_milliseconds": {
+    "0": 99.46648888888889,
+    "1": 99.46648888888889
+  },
+  "seed_intact": true,
+  "complete_ram": true
+}

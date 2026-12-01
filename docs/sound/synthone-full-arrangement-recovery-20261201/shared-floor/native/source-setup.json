@@ -1,0 +1,151 @@
+{
+  "status": "CLEAN_SHARED_FLOOR_SOURCE_PREPARED_BUILD_NOT_RUN",
+  "source": "/workspace/scratch/108720a099e0/shared-floor-native-source",
+  "base_commit": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "branch": "lane/synthone-shared-floor-native-20261201",
+  "commit": "73555c670aaae1b83eaa60e51c299328160f4a9e",
+  "tree": "5c4261f52821a43fbabe6a6f70b61349ac9110a0",
+  "firmware_tree": "2aee351c7156e5370a8eb17d3298c984dd5a8803",
+  "patch": {
+    "path": "/workspace/scratch/108720a099e0/shared-floor-recovery/candidate.patch",
+    "bytes": 499,
+    "sha256": "bbdb359515344a4fc0f001b25a3f5a1477fc0b84226763e1683d1b570e16c173"
+  },
+  "candidate_fastmath": {
+    "path": "/workspace/scratch/108720a099e0/shared-floor-native-source/firmware/src/dsp/fastmath.h",
+    "bytes": 9417,
+    "sha256": "69f75a6e13eb836338526a7ddfa0892cf36f61a7902530727b30496bfebd20eb"
+  },
+  "unchanged_s1c": {
+    "path": "/workspace/scratch/108720a099e0/shared-floor-native-source/firmware/src/dsp/s1c/s1c.c",
+    "bytes": 151644,
+    "sha256": "6e10c78c67aa9cd976058e4a3204114922730c97f979e223f98d2851869ae275"
+  },
+  "unchanged_s1u": {
+    "path": "/workspace/scratch/108720a099e0/shared-floor-native-source/firmware/src/dsp/s1c/s1u.c",
+    "bytes": 23165,
+    "sha256": "8f04a00338f2fe78e2d50f64d9aed16d0e301abf8628a33a2af259738158da2f"
+  },
+  "host_proof": {
+    "path": "/workspace/scratch/108720a099e0/shared-floor-recovery/host-bounded01/receipt.json",
+    "bytes": 2188,
+    "sha256": "e4cc4d7b97c12d9fb73a457b9dc281c9c198531839f31512ca1dbb47e0bfd13a"
+  },
+  "build_driver": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_shared_floor.py",
+    "bytes": 12175,
+    "sha256": "283c7c6cadd53994cfc8af56d816fb0c1a16eddfcf35cc28e5001f8c80e2708d"
+  },
+  "driver_parent": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_generic_control_outline.py",
+    "bytes": 12070,
+    "sha256": "d0ec00f2cee4967aef417724b5a47a6bed2b04c61523264e9257e1729e879dcb"
+  },
+  "flags": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-direct-flags.txt",
+    "bytes": 3195,
+    "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+  },
+  "commands": [
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/firmware",
+      "worktree",
+      "add",
+      "-b",
+      "lane/synthone-shared-floor-native-20261201",
+      "/workspace/scratch/108720a099e0/shared-floor-native-source",
+      "e21542a9626c6d1c564fac52948190feb90ffe9d"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-floor-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-floor-native-source",
+      "apply",
+      "--check",
+      "/workspace/scratch/108720a099e0/shared-floor-recovery/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-floor-native-source",
+      "apply",
+      "/workspace/scratch/108720a099e0/shared-floor-recovery/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-floor-native-source",
+      "diff",
+      "--name-only"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-floor-native-source",
+      "diff",
+      "--check"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-floor-native-source",
+      "add",
+      "firmware/src/dsp/fastmath.h"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-floor-native-source",
+      "commit",
+      "-m",
+      "Use the exact native integer-floor path in shared fast math",
+      "-m",
+      "Retain the legacy positive zero result through the integer conversion. Keep the portable fallback and all existing audio and memory settings unchanged."
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-floor-native-source",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-floor-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-floor-native-source",
+      "rev-parse",
+      "HEAD^{tree}"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-floor-native-source",
+      "rev-parse",
+      "HEAD:firmware"
+    ]
+  ],
+  "started_utc": "2026-12-01T11:02:53.930666+00:00",
+  "ended_utc": "2026-12-01T11:02:55.695804+00:00",
+  "build_or_guest_started": false,
+  "planned_profiles": [
+    "recovery-shared-floor-elite",
+    "recovery-shared-floor-pro"
+  ],
+  "no_control_outline_or_cache_composition": true
+}

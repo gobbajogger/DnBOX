@@ -1,0 +1,58 @@
+{
+  "status": "GUARDED_REVISION_FROZEN_SELECTION_EXECUTION_PENDING",
+  "frozen_utc": "2026-12-01T11:26:32.916868+00:00",
+  "files": {
+    "old/s1c.c": {
+      "bytes": 152107,
+      "sha256": "7825da6971152576656eee6f19898c1abe8c1d1cb2fe16ff5702abcd27a7cb8a"
+    },
+    "original/s1c.c": {
+      "bytes": 151644,
+      "sha256": "6e10c78c67aa9cd976058e4a3204114922730c97f979e223f98d2851869ae275"
+    },
+    "candidate/s1c.c": {
+      "bytes": 152555,
+      "sha256": "682c09fa34d6d63c28cdce4796277c11fea3483272a3be1c27b6a388be7043ee"
+    },
+    "candidate.patch": {
+      "bytes": 1948,
+      "sha256": "d48114dff1b14fb439eb2bbdc2d0375bab4414baa5bfa8f5b239b7ae623f56a7"
+    },
+    "fmac-candidate.patch": {
+      "bytes": 2055,
+      "sha256": "37d78e39b2becad903a538d897c2193ce427749c5384c57fa4f63f9ffad72263"
+    },
+    "reference/s1u.h": {
+      "bytes": 6476,
+      "sha256": "6ce036dfb26ff4d6713b7eb958b3c65de57e855881325b96896f42eb1c1e308a"
+    },
+    "reference/native-command.json": {
+      "bytes": 5687,
+      "sha256": "023cf36747db514535ae5733d6df1b958a2d61e2af8f5a8378b531ab43cdc512"
+    },
+    "reference/host-command.json": {
+      "bytes": 7567,
+      "sha256": "3c4894489cab5fc807bb761ffd02d150b837de2b63647669c04e609263662301"
+    },
+    "check-selection.py": {
+      "bytes": 10404,
+      "sha256": "385ff9392b6ef98459ccc76bdc4cef10bf06f84dbd4da8307bb73e0c9d55f33e"
+    },
+    "TEST-PLAN.md": {
+      "bytes": 4720,
+      "sha256": "041051cc18c43dd878db3f9be4e8883389b6093193dbae410b125fa780af3741"
+    },
+    "README.md": {
+      "bytes": 2373,
+      "sha256": "fd40ae6553a0390bb544bbe0f6515fd483271eddd6fa1d372629fd26206d03b7"
+    },
+    "test-first-receipt.json": {
+      "bytes": 1068,
+      "sha256": "f73c60fe2ff12c4f2014e38c16016a20d19e42725dd7c59290e42c12b0f7a523"
+    },
+    "patch-attempt-01.json": {
+      "bytes": 405,
+      "sha256": "7461a119d56aeb6d95bf117d4557e959d8d7292476392e5b3652d72adde1ea2b"
+    }
+  }
+}

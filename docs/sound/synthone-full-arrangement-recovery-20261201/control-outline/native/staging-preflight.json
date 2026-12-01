@@ -1,0 +1,49 @@
+{
+  "status": "INPUTS_AND_NATIVE_PROOF_VERIFIED_NO_GUEST_YET",
+  "source_commit": "ed26b8c856e6ea3c66a6ff8f083f82d256cc16cd",
+  "native_proof": {
+    "path": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/native-probe/run01/receipt.json",
+    "bytes": 124551,
+    "sha256": "bdde6d80cd5ece90c9ba27bcd9681200554d6b90470798b402557df29dcd5ec7"
+  },
+  "runner": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/run_placement_trial.py",
+    "bytes": 11983,
+    "sha256": "ae3d25af856e2710470a138a7e15c753e03ce475849c188c30d8af7d941e7700"
+  },
+  "immediate_comparator": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "scenes": {
+    "660": {
+      "stage_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-generic-control-outline-elite-p660-owner-b-receipt.json",
+        "bytes": 6590,
+        "sha256": "b79bfa039727ab17dcbed7a26e9f32fc970e31e096c27433b9f7f9944e2cdbde"
+      },
+      "project": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-generic-control-outline-elite-p660-owner-b/project.objects",
+        "bytes": 4997,
+        "sha256": "9926549dd616d382487f859e36d470cb95e6aa86e918334a08a35d41a8e4edb1"
+      },
+      "all150_equal_to_fmac": true,
+      "outside_protected_seed_equal_to_fmac": true,
+      "usb_script": "4400:923058;4403:923458;4406:923758;4409:923b58;4412:923e58;4415:924158",
+      "usb_script_identical_to_fmac": true
+    },
+    "893": {
+      "stage_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-generic-control-outline-elite-p893-owner-a-receipt.json",
+        "bytes": 6615,
+        "sha256": "606bd8bc5562a9aa88806d49ec15e1988787e360cc67939b4e494a66229e7e13"
+      },
+      "project": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-generic-control-outline-elite-p893-owner-a/project.objects",
+        "bytes": 4998,
+        "sha256": "65e4528a79e3cc068130048f36454bf6f02e9de8cba22b7cd86729db86cf5ca7"
+      },
+      "all150_equal_to_fmac": true,
+      "outside_protected_seed_equal_to_fmac": true,
+      "usb_script": "4400:913058;4403:913458;4406:913758;4409:913b58;4412:913e58;4415:914158",
+      "usb_script_identical_to_fmac": true
+    }
+  }
+}

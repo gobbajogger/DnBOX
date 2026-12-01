@@ -1,0 +1,13 @@
+{
+  "bundle": "recovery-controls-floor-sources.bundle",
+  "bytes": 1881,
+  "sha256": "21c1d154d72b48d5d8278ab9be11df27dd19dd5589a57ebd0e7222a0ec697cae",
+  "prerequisite_commit": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "source_refs": {
+    "refs/heads/lane/synthone-generic-control-outline-native-20261201": "ed26b8c856e6ea3c66a6ff8f083f82d256cc16cd",
+    "refs/heads/lane/synthone-shared-floor-native-20261201": "73555c670aaae1b83eaa60e51c299328160f4a9e"
+  },
+  "verify_stdout": "The bundle contains these 2 refs:\ned26b8c856e6ea3c66a6ff8f083f82d256cc16cd refs/heads/lane/synthone-generic-control-outline-native-20261201\n73555c670aaae1b83eaa60e51c299328160f4a9e refs/heads/lane/synthone-shared-floor-native-20261201\nThe bundle requires this ref:\ne21542a9626c6d1c564fac52948190feb90ffe9d \nThe bundle uses this hash algorithm: sha1\n",
+  "verify_stderr": "/workspace/scratch/108720a099e0/firmware/docs/sound/synthone-full-arrangement-recovery-20261201/history/recovery-controls-floor-sources.bundle is okay\n",
+  "scope": "Exact source histories of two semantically tested standalone candidates that regressed the strict full-scene peaks; neither is retained. Incremental over FMAC with no root-evidence recursion."
+}

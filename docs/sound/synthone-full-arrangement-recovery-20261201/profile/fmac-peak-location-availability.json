@@ -1,0 +1,141 @@
+{
+  "scope": "Read-only peak-location availability from completed FMAC canonical captures; no guest or observer added",
+  "status": "PEAK_AND_GUARD_TIMESTAMPS_NOT_RETAINED",
+  "source_commit": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/fmac-native-source/build/recovery-fmac-elite/smk37-elite/x0x.elf",
+    "bytes": 671536,
+    "sha256": "22beb52a7e228f3042dcb1dd689a95c94042c7813239c5e0b1f0f657906324b7"
+  },
+  "symbols": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/recovery-fmac-elite/symbols.txt",
+    "bytes": 111483,
+    "sha256": "1a9eca009cfd9d1f9e8f506566d9f3fcdee1d6b65af7f3b5b7c355e0d3cac097"
+  },
+  "worst_record_present": false,
+  "debug_only_symbols_absent": [
+    "x0x_worst",
+    "dbg_tmr",
+    "eng_dbg_wait",
+    "eng_dbg_nsub"
+  ],
+  "source_definition": {
+    "path": "/workspace/scratch/108720a099e0/fmac-native-source/firmware/src/app/main_fm1.c",
+    "bytes": 122619,
+    "sha256": "52db24af0d715a6cb8c350f39e105960ad9456e1933f55116338007ac2f79f72"
+  },
+  "guard_source_definition": {
+    "path": "/workspace/scratch/108720a099e0/fmac-native-source/firmware/src/app/engine.c",
+    "bytes": 187851,
+    "sha256": "abb649b27e2dce57ba937247afbce11362876115cf32ebfdef424692be83b6df"
+  },
+  "rows": [
+    {
+      "preset": 660,
+      "owner": "b",
+      "report": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/report.json",
+        "bytes": 6702,
+        "sha256": "1e2b2986c6381619f825e21672d43eb79d2295d8ec7de71113164c500a2a232a"
+      },
+      "ram": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/shift0/ram.bin",
+        "bytes": 1048576,
+        "sha256": "de9594ac38db871a22e58ff5bf1aa700874038923c793eea7e2dc60884f03adc"
+      },
+      "dma": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/shift0/dma.jsonl",
+        "bytes": 297596,
+        "sha256": "a9f5be9c55ef44d8b38930c13f809296f1880c50b208ad1c572237f35f4ea5d4"
+      },
+      "log": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/shift0/run.log",
+        "bytes": 5798,
+        "sha256": "13d6e1e854e94d430b9b1e4e8726dc51c9f9391016e5d902539f14b9f6ec1f8d"
+      },
+      "x0x_dbg_address": "0x1c7c0d8",
+      "final_x0x_dbg": {
+        "magic": 1145194289,
+        "halves": 598,
+        "max_us": 12009,
+        "nested": 39474,
+        "in_audio": 0,
+        "late": 31,
+        "timer_irqs": 73035,
+        "ui_frames": 199,
+        "last_us": 11877,
+        "cpu_q8": 238,
+        "boots": 1,
+        "stage": 0,
+        "crash_seen": 0
+      },
+      "final_guard_and_cpu_fields": {
+        "guard_on": 1,
+        "guard_avg_q8": 24415,
+        "guard_calm": 0,
+        "eng_guard_count": 1,
+        "audio_cpu_pct": 92
+      },
+      "guard_avg_percent": 95.37109375,
+      "cpu_avg_percent_from_q8": 92.96875,
+      "first_failed_dma_edge": 322,
+      "first_failed_dma_scheduled_guest_ms": 4428.335217361111,
+      "max_callback_guest_ms": null,
+      "first_guard_guest_ms": null
+    },
+    {
+      "preset": 893,
+      "owner": "a",
+      "report": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p893-owner-a-8s/report.json",
+        "bytes": 6947,
+        "sha256": "98b9699b5173df3cd1dd06594358a9d371dc5524f7e1a24fb055a169fb9fbc1b"
+      },
+      "ram": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p893-owner-a-8s/shift0/ram.bin",
+        "bytes": 1048576,
+        "sha256": "242078e8fd24dc024083d81b9505058e18cd44ead5ec223e3898be2ebcd9006d"
+      },
+      "dma": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p893-owner-a-8s/shift0/dma.jsonl",
+        "bytes": 297093,
+        "sha256": "83665fb31b2bcdb1918820ef0a82539a112526c3195ae10a430d960ea2329531"
+      },
+      "log": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p893-owner-a-8s/shift0/run.log",
+        "bytes": 5413,
+        "sha256": "906dfc0872c813bf10969e7662749feb8a9aa32c5cfee7b87c9609bf053bc03e"
+      },
+      "x0x_dbg_address": "0x1c7c0d8",
+      "final_x0x_dbg": {
+        "magic": 1145194289,
+        "halves": 570,
+        "max_us": 12142,
+        "nested": 36798,
+        "in_audio": 1,
+        "late": 58,
+        "timer_irqs": 72995,
+        "ui_frames": 222,
+        "last_us": 11714,
+        "cpu_q8": 243,
+        "boots": 1,
+        "stage": 0,
+        "crash_seen": 0
+      },
+      "final_guard_and_cpu_fields": {
+        "guard_on": 1,
+        "guard_avg_q8": 24917,
+        "guard_calm": 0,
+        "eng_guard_count": 1,
+        "audio_cpu_pct": 94
+      },
+      "guard_avg_percent": 97.33203125,
+      "cpu_avg_percent_from_q8": 94.921875,
+      "first_failed_dma_edge": 322,
+      "first_failed_dma_scheduled_guest_ms": 4432.382492013889,
+      "max_callback_guest_ms": null,
+      "first_guard_guest_ms": null
+    }
+  ],
+  "interpretation": "The first failed physical refill is timestamped after the held-note injection. It is not a timestamp of the maximum callback or first guard activation. Final counters and final averages cannot reconstruct those times."
+}

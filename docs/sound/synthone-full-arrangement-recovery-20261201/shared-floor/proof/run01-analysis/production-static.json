@@ -1,0 +1,20 @@
+{
+  "ref": {
+    "elf": "22beb52a7e228f3042dcb1dd689a95c94042c7813239c5e0b1f0f657906324b7",
+    "disassembly_sha": "89704058120f48e1d2a09532ed73532f4cbd5ef5e290abe4fbdbde661a42df9e",
+    "decoded_pair_heads": 4895,
+    "explicit_single_gpr_double_writes_count": 0,
+    "same_add_immediate_plus_word_load": [],
+    "same_six_bytes": [],
+    "other_WAW_examples": []
+  },
+  "candidate": {
+    "elf": "ce2c0f3519288a885f55a43232f41a5058d367c1768636d2b7746311ecdaa220",
+    "disassembly_sha": "800366ba09560ede7c815f01183d04fb57e0e0960d685918a7df1211603d7607",
+    "decoded_pair_heads": 4896,
+    "explicit_single_gpr_double_writes_count": 0,
+    "same_add_immediate_plus_word_load": [],
+    "same_six_bytes": [],
+    "other_WAW_examples": []
+  }
+}

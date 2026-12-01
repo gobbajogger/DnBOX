@@ -1,0 +1,6204 @@
+{
+  "status": "PASS",
+  "sources": {
+    "fixture.c": "de2a8397a1ef12ec21f25a0222062421f5367299a29cf7ca19a996901d8c7e0d",
+    "start.S": "e89ef1792edea23a359d1a25b81e35f703d8c993d918aaef20556f2c8c16f5af",
+    "app.ld": "61891a2c6adec0a6ef7859eec5708870ab944135f09ac436488c2887895a6680",
+    "parameters.py": "20514e18b6fe5e9f99b731970b0039d767692ddbca6258842f9e22aa01c083ee",
+    "run.py": "5153e6f52db2addb68e00b74c2a35050986b4f2548bc567764e9c4f95e93be91"
+  },
+  "inputs": [
+    {
+      "s1c_source": "6e10c78c67aa9cd976058e4a3204114922730c97f979e223f98d2851869ae275",
+      "s1u_source": "8f04a00338f2fe78e2d50f64d9aed16d0e301abf8628a33a2af259738158da2f",
+      "build_receipt": "b50a67371154d8998b341dd9ad1d5770db5a87f847ccb416c97f43e895bdb80b",
+      "source_commit": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+      "elf": "/workspace/scratch/108720a099e0/fmac-native-source/build/recovery-fmac-elite/smk37-elite/x0x.elf",
+      "sha256": "22beb52a7e228f3042dcb1dd689a95c94042c7813239c5e0b1f0f657906324b7",
+      "flags": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc",
+      "witness": "53da79564c09f4cb392fd9d896cf4587e22dd9d2837fe913fc4de16980692562",
+      "targets_sha256": "680263bde19a3b889828ef77520af0b8968e4f42f6090454ae70cb176656661e",
+      "original_compile": {
+        "command": [
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/clang",
+          "-target",
+          "pi32v2",
+          "-O2",
+          "-ffunction-sections",
+          "-fdata-sections",
+          "-fno-builtin",
+          "-Wall",
+          "-Wno-unused-function",
+          "-DDNBOX_S1_COMMIT_TILE=1",
+          "-DDNBOX_S1_PREFILL_LOWER=1",
+          "-DX0X_D9_IMA_PRECOMPUTE=1",
+          "-DDNBOX_DIAG_CHICAGO_EARLY_B=1",
+          "-DDNBOX_DIAG_HELD_CHICAGO_FIRST=1",
+          "-DDNBOX_DIAG_FMAC=1",
+          "-DDNBOX_S1_SILENT_ADVANCE=1",
+          "-DDNBOX_DIAG_PRENOTE_TOMS=1",
+          "-DDNBOX_DIAG_STEADY_VOICE=1",
+          "-DDNBOX_DIAG_IDLE_BREAK_EARLY=1",
+          "-DDNBOX_DIAG_PREPARED_LEAVES=1",
+          "-DDNBOX_DIAG_D9_STEADY_SYNTH=1",
+          "-DDNBOX_DIAG_CENTERED_FX=1",
+          "-DDNBOX_DIAG_CHICAGO_SPARSE=1",
+          "-DDNBOX_DIAG_HELD_BREAK_EARLY=1",
+          "-DDNBOX_DIAG_PREPARED_MAC=1",
+          "-DDNBOX_DIAG_INLINE_PREPARED_LADDER=1",
+          "-DDNBOX_DIAG_ARP_SKIP_QUIET=1",
+          "-DDNBOX_DIAG_CHICAGO_SETTLED_OUTPUT=1",
+          "-DDNBOX_DIAG_D9_FULL_MAC=1",
+          "-DDNBOX_DIAG_PEER_CHICAGO=1",
+          "-DDNBOX_DIAG_COMP_DB_BOUND=1",
+          "-DDNBOX_DIAG_ARP_LAZY_WORKER=1",
+          "-DDNBOX_DIAG_ARP_CHICAGO_FIRST=1",
+          "-DDNBOX_DIAG_LOWCUT_KERNEL=1",
+          "-DDNBOX_DIAG_D8_COMPACT_CONTROL=1",
+          "-DDNBOX_DIAG_COMP_STEREO=1",
+          "-DDNBOX_INPUT_STEADY_FRAME=1",
+          "-DDNBOX_INPUT_OUTLINE_WATCH=1",
+          "-DDNBOX_DIAG_D9_TOM_TRIPLE=1",
+          "-DDNBOX_DIAG_SPLIT_LOWER=1",
+          "-DX0X_CANVAS_TAPE=1",
+          "-DX0X_CANVAS_TAPE_FINAL=1",
+          "-DDNBOX_DIAG_CHICAGO_VOICE_SRAM=1",
+          "-DDNBOX_DIAG_S1_INLINE_DISPATCH=1",
+          "-DDNBOX_DIAG_S1_STEADY_EDGE=1",
+          "-DDNBOX_DIAG_D8_TOM_BODY=1",
+          "-DDNBOX_DIAG_D8_TOM_BODY_SRAM=1",
+          "-DDNBOX_DIAG_BREAK_CHICAGO_OVERLAP=1",
+          "-DDNBOX_DIAG_S1_SINE_RAM=1",
+          "-DDNBOX_DIAG_D8_RENDER_SRAM=1",
+          "-DDNBOX_DIAG_S1_ROOM_STEREO=1",
+          "-DDNBOX_DIAG_MASTER_STEREO_DJF=1",
+          "-DDNBOX_DIAG_D9_IMA_SAT16=1",
+          "-DDNBOX_DIAG_D9_SAMPLE_SHAPE_SPLIT=1",
+          "-DDNBOX_DIAG_D9_TANH_TAIL16=1",
+          "-DDNBOX_DIAG_D9_TANH_RAM=1",
+          "-DDNBOX_DIAG_D9_TOM_TRIPLE_TILE=1",
+          "-DDNBOX_DIAG_D8_HAT_SPLIT=1",
+          "-DDNBOX_DIAG_D9_TOM_PARTIAL_TILE=1",
+          "-DDNBOX_DIAG_S1_STAGED_LIVENESS=1",
+          "-DDNBOX_DIAG_S1_SETUP_SRAM=1",
+          "-DDNBOX_DIAG_D8_CLAP_SPLIT=1",
+          "-DDNBOX_DIAG_D8_CYM_STAGE_ORDER=1",
+          "-DDNBOX_DIAG_S1_NATIVE_FLOOR=1",
+          "-DDNBOX_DIAG_NATIVE_EXP_FLOOR=1",
+          "-DDNBOX_DIAG_S1_FIXED_WET_COEFFS=1",
+          "-DDNBOX_DIAG_S1_OUTLINE_KR=1",
+          "-DDNBOX_DIAG_S1_WIDEN_H16_INLINE=1",
+          "-DDNBOX_DIAG_CHICAGO_SPARSE_SECOND=1",
+          "-DDNBOX_INPUT_FAST_ADC_SLOT=1",
+          "-DDNBOX_INPUT_UNROLL_WATCH=1",
+          "-DDNBOX_DIAG_COMP_STEREO_SPLIT=1",
+          "-DDNBOX_DIAG_D9_SD_OUTLINE=1",
+          "-DDNBOX_TIMER5_COLD_POLL=1",
+          "-DDNBOX_DIAG_BREAK_IMA_TABLE=1",
+          "-DDNBOX_DIAG_S1_LATE_FOLD=1",
+          "-DDNBOX_DIAG_D8_CYM_BODY_SPLIT=1",
+          "-DDNBOX_DIAG_D8_CLIP_FMAC=1",
+          "-DDNBOX_DIAG_CHICAGO_DRIVE_SHIFT=1",
+          "-DDNBOX_DIAG_CHICAGO_FMA_WORD_ROUND=1",
+          "-DDNBOX_DIAG_CHICAGO_FMA_ALIGN=1",
+          "-DDNBOX_DIAG_D8_EXPM1_FMAC=1",
+          "-DDNBOX_D9_MIX_MONO_DIRECT=1",
+          "-DDNBOX_UI_TAPE_DMA_OVERLAY=1",
+          "-DDNBOX_DIAG_CHICAGO_SCHED_SRAM=1",
+          "-DDNBOX_DIAG_D9_SAMPLE_STEP1=1",
+          "-DDNBOX_DIAG_S1_DYNAMIC_SERIAL=1",
+          "-DDNBOX_DIAG_S1_DELAY_ON_TICK=1",
+          "-DDNBOX_DIAG_S1_DELAY_LADDER_SRAM=1",
+          "-DDNBOX_DIAG_S1_PACKED_COMP=1",
+          "-DDNBOX_DIAG_D9_SAMPLE_CARRY_RUNS=1",
+          "-DDNBOX_UI_TAPE_THIN_RASTER=1",
+          "-DDNBOX_DIAG_S1_NOKR_DRY_TILE=1",
+          "-DDNBOX_DIAG_S1_SHARED_DELAY=1",
+          "-DDNBOX_DIAG_D9_ENGINE_CENTER=1",
+          "-DDNBOX_DIAG_SEQ_CONTROL_SRAM=1",
+          "-DDNBOX_DIAG_RUNTIME_CONTROL_SRAM=1",
+          "-DDNBOX_DIAG_DRUM_CONTROL_SRAM=1",
+          "-DDNBOX_DIAG_CHICAGO_BACKEND_SRAM=1",
+          "-DDNBOX_DIAG_SHARE_TAN_MATH=1",
+          "-DDNBOX_DIAG_D8_TOM_SKIN_ZERO_SHAPER=1",
+          "-DDNBOX_DIAG_S1_ROOM_SPAN=1",
+          "-DDNBOX_DIAG_SEQ_FIRE_SRAM=1",
+          "-DDNBOX_DIAG_S1_KR16=1",
+          "-DDNBOX_DIAG_BREAK_FORWARD_SPAN=1",
+          "-DDNBOX_DIAG_S1_KR16_SLOPE=1",
+          "-DDNBOX_DIAG_D9_TANH_SEED_PACK=1",
+          "-DDNBOX_DIAG_D9_COMPACT_SPEC=1",
+          "-DENG_TAIL_CS=24",
+          "-DDNBOX_DIAG_BUSY_808_TOMS=1",
+          "-DDNBOX_DIAG_DELAY_CODE_LEASE=1",
+          "-DDNBOX_DIAG_MASTER_EACH_SPAN=1",
+          "-DDNBOX_DIAG_S1_906_SPLIT=1",
+          "-DX0X_CORE_PLAN=3",
+          "-DDNBOX_S1_SKIP_FIXED=1",
+          "-DDNBOX_S1_LAZY_PEER=1",
+          "-DDNBOX_S1_WORK_SPLIT=1",
+          "-DDNBOX_S1_SPLIT_START=2",
+          "-DS1C_SPLIT_SPAN=256u",
+          "-mcpu=r3",
+          "-mfprev1",
+          "-ffp-contract=off",
+          "-DBOARD_SMK37=1",
+          "-DSMK_MODEL=\"SMK-37 Elite\"",
+          "-Ifirmware/hal",
+          "-Ifirmware/src",
+          "-Ibuild/recovery-fmac-elite/smk37-elite/gen",
+          "-DX0X_FITTAB_RODATA=1",
+          "-DX0X_FITTAB_IN_APP=1",
+          "-DX0X_CHI_FACTORY_COL=1",
+          "-DX0X_USB_37ELITE=1",
+          "-DX0X_UI_SMALL_CANVAS=1",
+          "-DX0X_WOBBLE=0",
+          "-DX0X_DEV_WOBBLE=1",
+          "-idirafter",
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/include",
+          "-DFELUCCA_ID=\"SMK-37 Elite_900\"",
+          "-DFELUCCA_DATA_FAMILY=\"X0X\"",
+          "-DFELUCCA_DATA_UNTAGGED_OK=0",
+          "-DX0X_VERSION=\"0.0.31\"",
+          "-DX0X_GIT_SHA=\"e21542a9\"",
+          "-DX0X_ORIGINAL_SYNTH=1",
+          "-Iexperiments/original_synth",
+          "-Iexperiments/wobble",
+          "-flto",
+          "-DX0X_SYNTHONE_PATCH=1",
+          "-DX0X_S1C=1",
+          "-DX0X_S1_LEGACY_FDATA=0",
+          "-DX0X_GFINAL_CHANCE_PROBE=1",
+          "-fno-fast-math",
+          "-ffp-contract=off",
+          "-DNDEBUG",
+          "-DORIGINAL_USE_SOFT_FMA",
+          "-DMIAMI_FX_NO_HOST_FENV",
+          "-DX0X_FAST_FMA",
+          "-c",
+          "firmware/src/dsp/s1c/s1c.c",
+          "-o",
+          "build/recovery-fmac-elite/smk37-elite/original/s1c.o",
+          "-fno-unroll-loops"
+        ],
+        "cwd": "/workspace/scratch/108720a099e0/fmac-native-source"
+      },
+      "fixture_compile": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/clang",
+        "-target",
+        "pi32v2",
+        "-O2",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-builtin",
+        "-Wall",
+        "-Wno-unused-function",
+        "-DDNBOX_S1_COMMIT_TILE=1",
+        "-DDNBOX_S1_PREFILL_LOWER=1",
+        "-DX0X_D9_IMA_PRECOMPUTE=1",
+        "-DDNBOX_DIAG_CHICAGO_EARLY_B=1",
+        "-DDNBOX_DIAG_HELD_CHICAGO_FIRST=1",
+        "-DDNBOX_DIAG_FMAC=1",
+        "-DDNBOX_S1_SILENT_ADVANCE=1",
+        "-DDNBOX_DIAG_PRENOTE_TOMS=1",
+        "-DDNBOX_DIAG_STEADY_VOICE=1",
+        "-DDNBOX_DIAG_IDLE_BREAK_EARLY=1",
+        "-DDNBOX_DIAG_PREPARED_LEAVES=1",
+        "-DDNBOX_DIAG_D9_STEADY_SYNTH=1",
+        "-DDNBOX_DIAG_CENTERED_FX=1",
+        "-DDNBOX_DIAG_CHICAGO_SPARSE=1",
+        "-DDNBOX_DIAG_HELD_BREAK_EARLY=1",
+        "-DDNBOX_DIAG_PREPARED_MAC=1",
+        "-DDNBOX_DIAG_INLINE_PREPARED_LADDER=1",
+        "-DDNBOX_DIAG_ARP_SKIP_QUIET=1",
+        "-DDNBOX_DIAG_CHICAGO_SETTLED_OUTPUT=1",
+        "-DDNBOX_DIAG_D9_FULL_MAC=1",
+        "-DDNBOX_DIAG_PEER_CHICAGO=1",
+        "-DDNBOX_DIAG_COMP_DB_BOUND=1",
+        "-DDNBOX_DIAG_ARP_LAZY_WORKER=1",
+        "-DDNBOX_DIAG_ARP_CHICAGO_FIRST=1",
+        "-DDNBOX_DIAG_LOWCUT_KERNEL=1",
+        "-DDNBOX_DIAG_D8_COMPACT_CONTROL=1",
+        "-DDNBOX_DIAG_COMP_STEREO=1",
+        "-DDNBOX_INPUT_STEADY_FRAME=1",
+        "-DDNBOX_INPUT_OUTLINE_WATCH=1",
+        "-DDNBOX_DIAG_D9_TOM_TRIPLE=1",
+        "-DDNBOX_DIAG_SPLIT_LOWER=1",
+        "-DX0X_CANVAS_TAPE=1",
+        "-DX0X_CANVAS_TAPE_FINAL=1",
+        "-DDNBOX_DIAG_CHICAGO_VOICE_SRAM=1",
+        "-DDNBOX_DIAG_S1_INLINE_DISPATCH=1",
+        "-DDNBOX_DIAG_S1_STEADY_EDGE=1",
+        "-DDNBOX_DIAG_D8_TOM_BODY=1",
+        "-DDNBOX_DIAG_D8_TOM_BODY_SRAM=1",
+        "-DDNBOX_DIAG_BREAK_CHICAGO_OVERLAP=1",
+        "-DDNBOX_DIAG_S1_SINE_RAM=1",
+        "-DDNBOX_DIAG_D8_RENDER_SRAM=1",
+        "-DDNBOX_DIAG_S1_ROOM_STEREO=1",
+        "-DDNBOX_DIAG_MASTER_STEREO_DJF=1",
+        "-DDNBOX_DIAG_D9_IMA_SAT16=1",
+        "-DDNBOX_DIAG_D9_SAMPLE_SHAPE_SPLIT=1",
+        "-DDNBOX_DIAG_D9_TANH_TAIL16=1",
+        "-DDNBOX_DIAG_D9_TANH_RAM=1",
+        "-DDNBOX_DIAG_D9_TOM_TRIPLE_TILE=1",
+        "-DDNBOX_DIAG_D8_HAT_SPLIT=1",
+        "-DDNBOX_DIAG_D9_TOM_PARTIAL_TILE=1",
+        "-DDNBOX_DIAG_S1_STAGED_LIVENESS=1",
+        "-DDNBOX_DIAG_S1_SETUP_SRAM=1",
+        "-DDNBOX_DIAG_D8_CLAP_SPLIT=1",
+        "-DDNBOX_DIAG_D8_CYM_STAGE_ORDER=1",
+        "-DDNBOX_DIAG_S1_NATIVE_FLOOR=1",
+        "-DDNBOX_DIAG_NATIVE_EXP_FLOOR=1",
+        "-DDNBOX_DIAG_S1_FIXED_WET_COEFFS=1",
+        "-DDNBOX_DIAG_S1_OUTLINE_KR=1",
+        "-DDNBOX_DIAG_S1_WIDEN_H16_INLINE=1",
+        "-DDNBOX_DIAG_CHICAGO_SPARSE_SECOND=1",
+        "-DDNBOX_INPUT_FAST_ADC_SLOT=1",
+        "-DDNBOX_INPUT_UNROLL_WATCH=1",
+        "-DDNBOX_DIAG_COMP_STEREO_SPLIT=1",
+        "-DDNBOX_DIAG_D9_SD_OUTLINE=1",
+        "-DDNBOX_TIMER5_COLD_POLL=1",
+        "-DDNBOX_DIAG_BREAK_IMA_TABLE=1",
+        "-DDNBOX_DIAG_S1_LATE_FOLD=1",
+        "-DDNBOX_DIAG_D8_CYM_BODY_SPLIT=1",
+        "-DDNBOX_DIAG_D8_CLIP_FMAC=1",
+        "-DDNBOX_DIAG_CHICAGO_DRIVE_SHIFT=1",
+        "-DDNBOX_DIAG_CHICAGO_FMA_WORD_ROUND=1",
+        "-DDNBOX_DIAG_CHICAGO_FMA_ALIGN=1",
+        "-DDNBOX_DIAG_D8_EXPM1_FMAC=1",
+        "-DDNBOX_D9_MIX_MONO_DIRECT=1",
+        "-DDNBOX_UI_TAPE_DMA_OVERLAY=1",
+        "-DDNBOX_DIAG_CHICAGO_SCHED_SRAM=1",
+        "-DDNBOX_DIAG_D9_SAMPLE_STEP1=1",
+        "-DDNBOX_DIAG_S1_DYNAMIC_SERIAL=1",
+        "-DDNBOX_DIAG_S1_DELAY_ON_TICK=1",
+        "-DDNBOX_DIAG_S1_DELAY_LADDER_SRAM=1",
+        "-DDNBOX_DIAG_S1_PACKED_COMP=1",
+        "-DDNBOX_DIAG_D9_SAMPLE_CARRY_RUNS=1",
+        "-DDNBOX_UI_TAPE_THIN_RASTER=1",
+        "-DDNBOX_DIAG_S1_NOKR_DRY_TILE=1",
+        "-DDNBOX_DIAG_S1_SHARED_DELAY=1",
+        "-DDNBOX_DIAG_D9_ENGINE_CENTER=1",
+        "-DDNBOX_DIAG_SEQ_CONTROL_SRAM=1",
+        "-DDNBOX_DIAG_RUNTIME_CONTROL_SRAM=1",
+        "-DDNBOX_DIAG_DRUM_CONTROL_SRAM=1",
+        "-DDNBOX_DIAG_CHICAGO_BACKEND_SRAM=1",
+        "-DDNBOX_DIAG_SHARE_TAN_MATH=1",
+        "-DDNBOX_DIAG_D8_TOM_SKIN_ZERO_SHAPER=1",
+        "-DDNBOX_DIAG_S1_ROOM_SPAN=1",
+        "-DDNBOX_DIAG_SEQ_FIRE_SRAM=1",
+        "-DDNBOX_DIAG_S1_KR16=1",
+        "-DDNBOX_DIAG_BREAK_FORWARD_SPAN=1",
+        "-DDNBOX_DIAG_S1_KR16_SLOPE=1",
+        "-DDNBOX_DIAG_D9_TANH_SEED_PACK=1",
+        "-DDNBOX_DIAG_D9_COMPACT_SPEC=1",
+        "-DENG_TAIL_CS=24",
+        "-DDNBOX_DIAG_BUSY_808_TOMS=1",
+        "-DDNBOX_DIAG_DELAY_CODE_LEASE=1",
+        "-DDNBOX_DIAG_MASTER_EACH_SPAN=1",
+        "-DDNBOX_DIAG_S1_906_SPLIT=1",
+        "-DX0X_CORE_PLAN=3",
+        "-DDNBOX_S1_SKIP_FIXED=1",
+        "-DDNBOX_S1_LAZY_PEER=1",
+        "-DDNBOX_S1_WORK_SPLIT=1",
+        "-DDNBOX_S1_SPLIT_START=2",
+        "-DS1C_SPLIT_SPAN=256u",
+        "-mcpu=r3",
+        "-mfprev1",
+        "-ffp-contract=off",
+        "-DBOARD_SMK37=1",
+        "-DSMK_MODEL=\"SMK-37 Elite\"",
+        "-Ifirmware/hal",
+        "-Ifirmware/src",
+        "-Ibuild/recovery-fmac-elite/smk37-elite/gen",
+        "-DX0X_FITTAB_RODATA=1",
+        "-DX0X_FITTAB_IN_APP=1",
+        "-DX0X_CHI_FACTORY_COL=1",
+        "-DX0X_USB_37ELITE=1",
+        "-DX0X_UI_SMALL_CANVAS=1",
+        "-DX0X_WOBBLE=0",
+        "-DX0X_DEV_WOBBLE=1",
+        "-idirafter",
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/include",
+        "-DFELUCCA_ID=\"SMK-37 Elite_900\"",
+        "-DFELUCCA_DATA_FAMILY=\"X0X\"",
+        "-DFELUCCA_DATA_UNTAGGED_OK=0",
+        "-DX0X_VERSION=\"0.0.31\"",
+        "-DX0X_GIT_SHA=\"e21542a9\"",
+        "-DX0X_ORIGINAL_SYNTH=1",
+        "-Iexperiments/original_synth",
+        "-Iexperiments/wobble",
+        "-DX0X_SYNTHONE_PATCH=1",
+        "-DX0X_S1C=1",
+        "-DX0X_S1_LEGACY_FDATA=0",
+        "-DX0X_GFINAL_CHANCE_PROBE=1",
+        "-fno-fast-math",
+        "-ffp-contract=off",
+        "-DNDEBUG",
+        "-DORIGINAL_USE_SOFT_FMA",
+        "-DMIAMI_FX_NO_HOST_FENV",
+        "-DX0X_FAST_FMA",
+        "-c",
+        "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/fixture.c",
+        "-o",
+        "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/run03/base/fixture.o",
+        "-fno-unroll-loops",
+        "-Ifirmware/src",
+        "-I/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/run03/base"
+      ],
+      "header_sha256": "944107835b7d9bf0d1e4aa7e9e1fae29abeb572772ac653999b1dd997ab5cff1",
+      "hooks": {
+        "plat_cpu2_run": [
+          33595090,
+          58
+        ],
+        "plat_cpu2_wait": [
+          33595012,
+          78
+        ],
+        "plat_cpu2_busy": [
+          33595268,
+          32
+        ]
+      },
+      "addresses": {
+        "_rt_start": 29361152,
+        "_rt_load": 34103272,
+        "_rt_end": 29364508,
+        "_data_start": 29602560,
+        "_data_end": 29603196,
+        "_data_load": 34106628,
+        "_s1_hot_start": 29392896,
+        "_s1_hot_load": 33554816,
+        "_s1_hot_load_end": 33605248,
+        "_delay_lease_load_end": 33691428,
+        "s1_hot_delta": 29697552,
+        "fm1_delay_code_delta": 29697544,
+        "s1c_smid": 34044767,
+        "s1_part_note": 33624770,
+        "s1_part_init": 33656976,
+        "_delay_ring_start": 29443328,
+        "_delay_ring_end": 29601728,
+        "_delay_lease_exec_end": 29529508,
+        "fm1_delay_lease_end": 33595148,
+        "silent_advance": 33680312,
+        "silent_eligible": 33681466,
+        "s1_part_render": 33975152,
+        "s1_part_bind": 33657672,
+        "s1c_set": 33975426,
+        "s1c_split_enable": 33690748,
+        "s1c_render": 33595464,
+        "split_upper": 33600090,
+        "osc_pair": 33582940,
+        "voice_run_generic": 33583306,
+        "s1c_smap": 34044598,
+        "prepare_voice": 33578338,
+        "voice_run_prepared_edge": 33561192,
+        "voice_update_prepared_controls": 33560328,
+        "voice_admit_late_fold": 33580808
+      },
+      "r3": {
+        "args": [
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/objdump",
+          "-d",
+          "--mcpu=r3",
+          "--start-address=33583306",
+          "--stop-address=33586002",
+          "/workspace/scratch/108720a099e0/fmac-native-source/build/recovery-fmac-elite/smk37-elite/x0x.elf"
+        ],
+        "sha256": "28e60d9b1494bc205f2d4027107044fdb8e72590c151b46fec02c4f5907c48d9",
+        "generic_bytes": 2696,
+        "generic_tick_helper": null
+      },
+      "overlay_simple_same_destination_bundle_pcs": [],
+      "overlay_sha256": "9be650f15e985c5472e3825bb888619ea86a1a0d4db32f287577e60020c505a1"
+    },
+    {
+      "s1c_source": "682c09fa34d6d63c28cdce4796277c11fea3483272a3be1c27b6a388be7043ee",
+      "s1u_source": "8f04a00338f2fe78e2d50f64d9aed16d0e301abf8628a33a2af259738158da2f",
+      "build_receipt": "83b8572c7da4d885a64eb66755b8a0147e820fff4c19bfa656ed5fbdef196e6f",
+      "source_commit": "65658f6c24946fa7a64aa8882e9b87694a348eb2",
+      "elf": "/workspace/scratch/108720a099e0/shared-control-guard-native-source/build/recovery-shared-control-guard-elite/smk37-elite/x0x.elf",
+      "sha256": "2c4ec2226a64b7ec325008a506fbc536d606848f11fccfb23e20d2aeb2790ca4",
+      "flags": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc",
+      "witness": "53da79564c09f4cb392fd9d896cf4587e22dd9d2837fe913fc4de16980692562",
+      "targets_sha256": "680263bde19a3b889828ef77520af0b8968e4f42f6090454ae70cb176656661e",
+      "original_compile": {
+        "command": [
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/clang",
+          "-target",
+          "pi32v2",
+          "-O2",
+          "-ffunction-sections",
+          "-fdata-sections",
+          "-fno-builtin",
+          "-Wall",
+          "-Wno-unused-function",
+          "-DDNBOX_S1_COMMIT_TILE=1",
+          "-DDNBOX_S1_PREFILL_LOWER=1",
+          "-DX0X_D9_IMA_PRECOMPUTE=1",
+          "-DDNBOX_DIAG_CHICAGO_EARLY_B=1",
+          "-DDNBOX_DIAG_HELD_CHICAGO_FIRST=1",
+          "-DDNBOX_DIAG_FMAC=1",
+          "-DDNBOX_S1_SILENT_ADVANCE=1",
+          "-DDNBOX_DIAG_PRENOTE_TOMS=1",
+          "-DDNBOX_DIAG_STEADY_VOICE=1",
+          "-DDNBOX_DIAG_IDLE_BREAK_EARLY=1",
+          "-DDNBOX_DIAG_PREPARED_LEAVES=1",
+          "-DDNBOX_DIAG_D9_STEADY_SYNTH=1",
+          "-DDNBOX_DIAG_CENTERED_FX=1",
+          "-DDNBOX_DIAG_CHICAGO_SPARSE=1",
+          "-DDNBOX_DIAG_HELD_BREAK_EARLY=1",
+          "-DDNBOX_DIAG_PREPARED_MAC=1",
+          "-DDNBOX_DIAG_INLINE_PREPARED_LADDER=1",
+          "-DDNBOX_DIAG_ARP_SKIP_QUIET=1",
+          "-DDNBOX_DIAG_CHICAGO_SETTLED_OUTPUT=1",
+          "-DDNBOX_DIAG_D9_FULL_MAC=1",
+          "-DDNBOX_DIAG_PEER_CHICAGO=1",
+          "-DDNBOX_DIAG_COMP_DB_BOUND=1",
+          "-DDNBOX_DIAG_ARP_LAZY_WORKER=1",
+          "-DDNBOX_DIAG_ARP_CHICAGO_FIRST=1",
+          "-DDNBOX_DIAG_LOWCUT_KERNEL=1",
+          "-DDNBOX_DIAG_D8_COMPACT_CONTROL=1",
+          "-DDNBOX_DIAG_COMP_STEREO=1",
+          "-DDNBOX_INPUT_STEADY_FRAME=1",
+          "-DDNBOX_INPUT_OUTLINE_WATCH=1",
+          "-DDNBOX_DIAG_D9_TOM_TRIPLE=1",
+          "-DDNBOX_DIAG_SPLIT_LOWER=1",
+          "-DX0X_CANVAS_TAPE=1",
+          "-DX0X_CANVAS_TAPE_FINAL=1",
+          "-DDNBOX_DIAG_CHICAGO_VOICE_SRAM=1",
+          "-DDNBOX_DIAG_S1_INLINE_DISPATCH=1",
+          "-DDNBOX_DIAG_S1_STEADY_EDGE=1",
+          "-DDNBOX_DIAG_D8_TOM_BODY=1",
+          "-DDNBOX_DIAG_D8_TOM_BODY_SRAM=1",
+          "-DDNBOX_DIAG_BREAK_CHICAGO_OVERLAP=1",
+          "-DDNBOX_DIAG_S1_SINE_RAM=1",
+          "-DDNBOX_DIAG_D8_RENDER_SRAM=1",
+          "-DDNBOX_DIAG_S1_ROOM_STEREO=1",
+          "-DDNBOX_DIAG_MASTER_STEREO_DJF=1",
+          "-DDNBOX_DIAG_D9_IMA_SAT16=1",
+          "-DDNBOX_DIAG_D9_SAMPLE_SHAPE_SPLIT=1",
+          "-DDNBOX_DIAG_D9_TANH_TAIL16=1",
+          "-DDNBOX_DIAG_D9_TANH_RAM=1",
+          "-DDNBOX_DIAG_D9_TOM_TRIPLE_TILE=1",
+          "-DDNBOX_DIAG_D8_HAT_SPLIT=1",
+          "-DDNBOX_DIAG_D9_TOM_PARTIAL_TILE=1",
+          "-DDNBOX_DIAG_S1_STAGED_LIVENESS=1",
+          "-DDNBOX_DIAG_S1_SETUP_SRAM=1",
+          "-DDNBOX_DIAG_D8_CLAP_SPLIT=1",
+          "-DDNBOX_DIAG_D8_CYM_STAGE_ORDER=1",
+          "-DDNBOX_DIAG_S1_NATIVE_FLOOR=1",
+          "-DDNBOX_DIAG_NATIVE_EXP_FLOOR=1",
+          "-DDNBOX_DIAG_S1_FIXED_WET_COEFFS=1",
+          "-DDNBOX_DIAG_S1_OUTLINE_KR=1",
+          "-DDNBOX_DIAG_S1_WIDEN_H16_INLINE=1",
+          "-DDNBOX_DIAG_CHICAGO_SPARSE_SECOND=1",
+          "-DDNBOX_INPUT_FAST_ADC_SLOT=1",
+          "-DDNBOX_INPUT_UNROLL_WATCH=1",
+          "-DDNBOX_DIAG_COMP_STEREO_SPLIT=1",
+          "-DDNBOX_DIAG_D9_SD_OUTLINE=1",
+          "-DDNBOX_TIMER5_COLD_POLL=1",
+          "-DDNBOX_DIAG_BREAK_IMA_TABLE=1",
+          "-DDNBOX_DIAG_S1_LATE_FOLD=1",
+          "-DDNBOX_DIAG_D8_CYM_BODY_SPLIT=1",
+          "-DDNBOX_DIAG_D8_CLIP_FMAC=1",
+          "-DDNBOX_DIAG_CHICAGO_DRIVE_SHIFT=1",
+          "-DDNBOX_DIAG_CHICAGO_FMA_WORD_ROUND=1",
+          "-DDNBOX_DIAG_CHICAGO_FMA_ALIGN=1",
+          "-DDNBOX_DIAG_D8_EXPM1_FMAC=1",
+          "-DDNBOX_D9_MIX_MONO_DIRECT=1",
+          "-DDNBOX_UI_TAPE_DMA_OVERLAY=1",
+          "-DDNBOX_DIAG_CHICAGO_SCHED_SRAM=1",
+          "-DDNBOX_DIAG_D9_SAMPLE_STEP1=1",
+          "-DDNBOX_DIAG_S1_DYNAMIC_SERIAL=1",
+          "-DDNBOX_DIAG_S1_DELAY_ON_TICK=1",
+          "-DDNBOX_DIAG_S1_DELAY_LADDER_SRAM=1",
+          "-DDNBOX_DIAG_S1_PACKED_COMP=1",
+          "-DDNBOX_DIAG_D9_SAMPLE_CARRY_RUNS=1",
+          "-DDNBOX_UI_TAPE_THIN_RASTER=1",
+          "-DDNBOX_DIAG_S1_NOKR_DRY_TILE=1",
+          "-DDNBOX_DIAG_S1_SHARED_DELAY=1",
+          "-DDNBOX_DIAG_D9_ENGINE_CENTER=1",
+          "-DDNBOX_DIAG_SEQ_CONTROL_SRAM=1",
+          "-DDNBOX_DIAG_RUNTIME_CONTROL_SRAM=1",
+          "-DDNBOX_DIAG_DRUM_CONTROL_SRAM=1",
+          "-DDNBOX_DIAG_CHICAGO_BACKEND_SRAM=1",
+          "-DDNBOX_DIAG_SHARE_TAN_MATH=1",
+          "-DDNBOX_DIAG_D8_TOM_SKIN_ZERO_SHAPER=1",
+          "-DDNBOX_DIAG_S1_ROOM_SPAN=1",
+          "-DDNBOX_DIAG_SEQ_FIRE_SRAM=1",
+          "-DDNBOX_DIAG_S1_KR16=1",
+          "-DDNBOX_DIAG_BREAK_FORWARD_SPAN=1",
+          "-DDNBOX_DIAG_S1_KR16_SLOPE=1",
+          "-DDNBOX_DIAG_D9_TANH_SEED_PACK=1",
+          "-DDNBOX_DIAG_D9_COMPACT_SPEC=1",
+          "-DENG_TAIL_CS=24",
+          "-DDNBOX_DIAG_BUSY_808_TOMS=1",
+          "-DDNBOX_DIAG_DELAY_CODE_LEASE=1",
+          "-DDNBOX_DIAG_MASTER_EACH_SPAN=1",
+          "-DDNBOX_DIAG_S1_906_SPLIT=1",
+          "-DX0X_CORE_PLAN=3",
+          "-DDNBOX_S1_SKIP_FIXED=1",
+          "-DDNBOX_S1_LAZY_PEER=1",
+          "-DDNBOX_S1_WORK_SPLIT=1",
+          "-DDNBOX_S1_SPLIT_START=2",
+          "-DS1C_SPLIT_SPAN=256u",
+          "-mcpu=r3",
+          "-mfprev1",
+          "-ffp-contract=off",
+          "-DBOARD_SMK37=1",
+          "-DSMK_MODEL=\"SMK-37 Elite\"",
+          "-Ifirmware/hal",
+          "-Ifirmware/src",
+          "-Ibuild/recovery-shared-control-guard-elite/smk37-elite/gen",
+          "-DX0X_FITTAB_RODATA=1",
+          "-DX0X_FITTAB_IN_APP=1",
+          "-DX0X_CHI_FACTORY_COL=1",
+          "-DX0X_USB_37ELITE=1",
+          "-DX0X_UI_SMALL_CANVAS=1",
+          "-DX0X_WOBBLE=0",
+          "-DX0X_DEV_WOBBLE=1",
+          "-idirafter",
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/include",
+          "-DFELUCCA_ID=\"SMK-37 Elite_900\"",
+          "-DFELUCCA_DATA_FAMILY=\"X0X\"",
+          "-DFELUCCA_DATA_UNTAGGED_OK=0",
+          "-DX0X_VERSION=\"0.0.31\"",
+          "-DX0X_GIT_SHA=\"65658f6c\"",
+          "-DX0X_ORIGINAL_SYNTH=1",
+          "-Iexperiments/original_synth",
+          "-Iexperiments/wobble",
+          "-flto",
+          "-DX0X_SYNTHONE_PATCH=1",
+          "-DX0X_S1C=1",
+          "-DX0X_S1_LEGACY_FDATA=0",
+          "-DX0X_GFINAL_CHANCE_PROBE=1",
+          "-fno-fast-math",
+          "-ffp-contract=off",
+          "-DNDEBUG",
+          "-DORIGINAL_USE_SOFT_FMA",
+          "-DMIAMI_FX_NO_HOST_FENV",
+          "-DX0X_FAST_FMA",
+          "-c",
+          "firmware/src/dsp/s1c/s1c.c",
+          "-o",
+          "build/recovery-shared-control-guard-elite/smk37-elite/original/s1c.o",
+          "-fno-unroll-loops"
+        ],
+        "cwd": "/workspace/scratch/108720a099e0/shared-control-guard-native-source"
+      },
+      "fixture_compile": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/clang",
+        "-target",
+        "pi32v2",
+        "-O2",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-builtin",
+        "-Wall",
+        "-Wno-unused-function",
+        "-DDNBOX_S1_COMMIT_TILE=1",
+        "-DDNBOX_S1_PREFILL_LOWER=1",
+        "-DX0X_D9_IMA_PRECOMPUTE=1",
+        "-DDNBOX_DIAG_CHICAGO_EARLY_B=1",
+        "-DDNBOX_DIAG_HELD_CHICAGO_FIRST=1",
+        "-DDNBOX_DIAG_FMAC=1",
+        "-DDNBOX_S1_SILENT_ADVANCE=1",
+        "-DDNBOX_DIAG_PRENOTE_TOMS=1",
+        "-DDNBOX_DIAG_STEADY_VOICE=1",
+        "-DDNBOX_DIAG_IDLE_BREAK_EARLY=1",
+        "-DDNBOX_DIAG_PREPARED_LEAVES=1",
+        "-DDNBOX_DIAG_D9_STEADY_SYNTH=1",
+        "-DDNBOX_DIAG_CENTERED_FX=1",
+        "-DDNBOX_DIAG_CHICAGO_SPARSE=1",
+        "-DDNBOX_DIAG_HELD_BREAK_EARLY=1",
+        "-DDNBOX_DIAG_PREPARED_MAC=1",
+        "-DDNBOX_DIAG_INLINE_PREPARED_LADDER=1",
+        "-DDNBOX_DIAG_ARP_SKIP_QUIET=1",
+        "-DDNBOX_DIAG_CHICAGO_SETTLED_OUTPUT=1",
+        "-DDNBOX_DIAG_D9_FULL_MAC=1",
+        "-DDNBOX_DIAG_PEER_CHICAGO=1",
+        "-DDNBOX_DIAG_COMP_DB_BOUND=1",
+        "-DDNBOX_DIAG_ARP_LAZY_WORKER=1",
+        "-DDNBOX_DIAG_ARP_CHICAGO_FIRST=1",
+        "-DDNBOX_DIAG_LOWCUT_KERNEL=1",
+        "-DDNBOX_DIAG_D8_COMPACT_CONTROL=1",
+        "-DDNBOX_DIAG_COMP_STEREO=1",
+        "-DDNBOX_INPUT_STEADY_FRAME=1",
+        "-DDNBOX_INPUT_OUTLINE_WATCH=1",
+        "-DDNBOX_DIAG_D9_TOM_TRIPLE=1",
+        "-DDNBOX_DIAG_SPLIT_LOWER=1",
+        "-DX0X_CANVAS_TAPE=1",
+        "-DX0X_CANVAS_TAPE_FINAL=1",
+        "-DDNBOX_DIAG_CHICAGO_VOICE_SRAM=1",
+        "-DDNBOX_DIAG_S1_INLINE_DISPATCH=1",
+        "-DDNBOX_DIAG_S1_STEADY_EDGE=1",
+        "-DDNBOX_DIAG_D8_TOM_BODY=1",
+        "-DDNBOX_DIAG_D8_TOM_BODY_SRAM=1",
+        "-DDNBOX_DIAG_BREAK_CHICAGO_OVERLAP=1",
+        "-DDNBOX_DIAG_S1_SINE_RAM=1",
+        "-DDNBOX_DIAG_D8_RENDER_SRAM=1",
+        "-DDNBOX_DIAG_S1_ROOM_STEREO=1",
+        "-DDNBOX_DIAG_MASTER_STEREO_DJF=1",
+        "-DDNBOX_DIAG_D9_IMA_SAT16=1",
+        "-DDNBOX_DIAG_D9_SAMPLE_SHAPE_SPLIT=1",
+        "-DDNBOX_DIAG_D9_TANH_TAIL16=1",
+        "-DDNBOX_DIAG_D9_TANH_RAM=1",
+        "-DDNBOX_DIAG_D9_TOM_TRIPLE_TILE=1",
+        "-DDNBOX_DIAG_D8_HAT_SPLIT=1",
+        "-DDNBOX_DIAG_D9_TOM_PARTIAL_TILE=1",
+        "-DDNBOX_DIAG_S1_STAGED_LIVENESS=1",
+        "-DDNBOX_DIAG_S1_SETUP_SRAM=1",
+        "-DDNBOX_DIAG_D8_CLAP_SPLIT=1",
+        "-DDNBOX_DIAG_D8_CYM_STAGE_ORDER=1",
+        "-DDNBOX_DIAG_S1_NATIVE_FLOOR=1",
+        "-DDNBOX_DIAG_NATIVE_EXP_FLOOR=1",
+        "-DDNBOX_DIAG_S1_FIXED_WET_COEFFS=1",
+        "-DDNBOX_DIAG_S1_OUTLINE_KR=1",
+        "-DDNBOX_DIAG_S1_WIDEN_H16_INLINE=1",
+        "-DDNBOX_DIAG_CHICAGO_SPARSE_SECOND=1",
+        "-DDNBOX_INPUT_FAST_ADC_SLOT=1",
+        "-DDNBOX_INPUT_UNROLL_WATCH=1",
+        "-DDNBOX_DIAG_COMP_STEREO_SPLIT=1",
+        "-DDNBOX_DIAG_D9_SD_OUTLINE=1",
+        "-DDNBOX_TIMER5_COLD_POLL=1",
+        "-DDNBOX_DIAG_BREAK_IMA_TABLE=1",
+        "-DDNBOX_DIAG_S1_LATE_FOLD=1",
+        "-DDNBOX_DIAG_D8_CYM_BODY_SPLIT=1",
+        "-DDNBOX_DIAG_D8_CLIP_FMAC=1",
+        "-DDNBOX_DIAG_CHICAGO_DRIVE_SHIFT=1",
+        "-DDNBOX_DIAG_CHICAGO_FMA_WORD_ROUND=1",
+        "-DDNBOX_DIAG_CHICAGO_FMA_ALIGN=1",
+        "-DDNBOX_DIAG_D8_EXPM1_FMAC=1",
+        "-DDNBOX_D9_MIX_MONO_DIRECT=1",
+        "-DDNBOX_UI_TAPE_DMA_OVERLAY=1",
+        "-DDNBOX_DIAG_CHICAGO_SCHED_SRAM=1",
+        "-DDNBOX_DIAG_D9_SAMPLE_STEP1=1",
+        "-DDNBOX_DIAG_S1_DYNAMIC_SERIAL=1",
+        "-DDNBOX_DIAG_S1_DELAY_ON_TICK=1",
+        "-DDNBOX_DIAG_S1_DELAY_LADDER_SRAM=1",
+        "-DDNBOX_DIAG_S1_PACKED_COMP=1",
+        "-DDNBOX_DIAG_D9_SAMPLE_CARRY_RUNS=1",
+        "-DDNBOX_UI_TAPE_THIN_RASTER=1",
+        "-DDNBOX_DIAG_S1_NOKR_DRY_TILE=1",
+        "-DDNBOX_DIAG_S1_SHARED_DELAY=1",
+        "-DDNBOX_DIAG_D9_ENGINE_CENTER=1",
+        "-DDNBOX_DIAG_SEQ_CONTROL_SRAM=1",
+        "-DDNBOX_DIAG_RUNTIME_CONTROL_SRAM=1",
+        "-DDNBOX_DIAG_DRUM_CONTROL_SRAM=1",
+        "-DDNBOX_DIAG_CHICAGO_BACKEND_SRAM=1",
+        "-DDNBOX_DIAG_SHARE_TAN_MATH=1",
+        "-DDNBOX_DIAG_D8_TOM_SKIN_ZERO_SHAPER=1",
+        "-DDNBOX_DIAG_S1_ROOM_SPAN=1",
+        "-DDNBOX_DIAG_SEQ_FIRE_SRAM=1",
+        "-DDNBOX_DIAG_S1_KR16=1",
+        "-DDNBOX_DIAG_BREAK_FORWARD_SPAN=1",
+        "-DDNBOX_DIAG_S1_KR16_SLOPE=1",
+        "-DDNBOX_DIAG_D9_TANH_SEED_PACK=1",
+        "-DDNBOX_DIAG_D9_COMPACT_SPEC=1",
+        "-DENG_TAIL_CS=24",
+        "-DDNBOX_DIAG_BUSY_808_TOMS=1",
+        "-DDNBOX_DIAG_DELAY_CODE_LEASE=1",
+        "-DDNBOX_DIAG_MASTER_EACH_SPAN=1",
+        "-DDNBOX_DIAG_S1_906_SPLIT=1",
+        "-DX0X_CORE_PLAN=3",
+        "-DDNBOX_S1_SKIP_FIXED=1",
+        "-DDNBOX_S1_LAZY_PEER=1",
+        "-DDNBOX_S1_WORK_SPLIT=1",
+        "-DDNBOX_S1_SPLIT_START=2",
+        "-DS1C_SPLIT_SPAN=256u",
+        "-mcpu=r3",
+        "-mfprev1",
+        "-ffp-contract=off",
+        "-DBOARD_SMK37=1",
+        "-DSMK_MODEL=\"SMK-37 Elite\"",
+        "-Ifirmware/hal",
+        "-Ifirmware/src",
+        "-Ibuild/recovery-shared-control-guard-elite/smk37-elite/gen",
+        "-DX0X_FITTAB_RODATA=1",
+        "-DX0X_FITTAB_IN_APP=1",
+        "-DX0X_CHI_FACTORY_COL=1",
+        "-DX0X_USB_37ELITE=1",
+        "-DX0X_UI_SMALL_CANVAS=1",
+        "-DX0X_WOBBLE=0",
+        "-DX0X_DEV_WOBBLE=1",
+        "-idirafter",
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/include",
+        "-DFELUCCA_ID=\"SMK-37 Elite_900\"",
+        "-DFELUCCA_DATA_FAMILY=\"X0X\"",
+        "-DFELUCCA_DATA_UNTAGGED_OK=0",
+        "-DX0X_VERSION=\"0.0.31\"",
+        "-DX0X_GIT_SHA=\"65658f6c\"",
+        "-DX0X_ORIGINAL_SYNTH=1",
+        "-Iexperiments/original_synth",
+        "-Iexperiments/wobble",
+        "-DX0X_SYNTHONE_PATCH=1",
+        "-DX0X_S1C=1",
+        "-DX0X_S1_LEGACY_FDATA=0",
+        "-DX0X_GFINAL_CHANCE_PROBE=1",
+        "-fno-fast-math",
+        "-ffp-contract=off",
+        "-DNDEBUG",
+        "-DORIGINAL_USE_SOFT_FMA",
+        "-DMIAMI_FX_NO_HOST_FENV",
+        "-DX0X_FAST_FMA",
+        "-c",
+        "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/fixture.c",
+        "-o",
+        "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/run03/outline/fixture.o",
+        "-fno-unroll-loops",
+        "-Ifirmware/src",
+        "-I/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/run03/outline"
+      ],
+      "header_sha256": "e2e302be14186dc8ec22e935ed35b52797567420c4c3857632c0973b08b32654",
+      "hooks": {
+        "plat_cpu2_run": [
+          33594558,
+          58
+        ],
+        "plat_cpu2_wait": [
+          33594480,
+          78
+        ],
+        "plat_cpu2_busy": [
+          33594736,
+          32
+        ]
+      },
+      "addresses": {
+        "_rt_start": 29361152,
+        "_rt_load": 34102744,
+        "_rt_end": 29364508,
+        "_data_start": 29602560,
+        "_data_end": 29603196,
+        "_data_load": 34106100,
+        "_s1_hot_start": 29392896,
+        "_s1_hot_load": 33554816,
+        "_s1_hot_load_end": 33604716,
+        "_delay_lease_load_end": 33690896,
+        "s1_hot_delta": 29697552,
+        "fm1_delay_code_delta": 29697544,
+        "s1c_smid": 34044239,
+        "s1_part_note": 33624238,
+        "s1_part_init": 33656444,
+        "_delay_ring_start": 29442796,
+        "_delay_ring_end": 29601196,
+        "_delay_lease_exec_end": 29528976,
+        "fm1_delay_lease_end": 33594616,
+        "silent_advance": 33679780,
+        "silent_eligible": 33680934,
+        "s1_part_render": 33974620,
+        "s1_part_bind": 33657140,
+        "s1c_set": 33974894,
+        "s1c_split_enable": 33690216,
+        "s1c_render": 33594932,
+        "split_upper": 33599558,
+        "osc_pair": 33583642,
+        "voice_run_generic": 33584008,
+        "s1c_smap": 34044070,
+        "prepare_voice": 33577752,
+        "voice_run_prepared_edge": 33560606,
+        "voice_update_prepared_controls": 33560328,
+        "voice_admit_late_fold": 33580222
+      },
+      "r3": {
+        "args": [
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/objdump",
+          "-d",
+          "--mcpu=r3",
+          "--start-address=33584008",
+          "--stop-address=33585470",
+          "/workspace/scratch/108720a099e0/shared-control-guard-native-source/build/recovery-shared-control-guard-elite/smk37-elite/x0x.elf"
+        ],
+        "sha256": "8236649722d327e70418ed0ea472f49a0e067af9ffa047afd6c0177328a93fd3",
+        "generic_bytes": 1462,
+        "generic_tick_helper": [
+          33581834,
+          1288
+        ]
+      },
+      "overlay_simple_same_destination_bundle_pcs": [],
+      "overlay_sha256": "d1b4303610553cfbfa2654beb84f75d77a5cb6b00a7881729ea9d56fb2d8b662"
+    }
+  ],
+  "emulator": "b7b8f392794537764ad421d3149d2ad2b7ca7220af2cb5d4666a0f98dce887cd",
+  "matrix": [
+    [
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      2,
+      0,
+      2
+    ],
+    [
+      0,
+      1,
+      4,
+      0
+    ],
+    [
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      2,
+      0,
+      2
+    ],
+    [
+      1,
+      1,
+      4,
+      0
+    ],
+    [
+      2,
+      1,
+      0,
+      0
+    ],
+    [
+      2,
+      2,
+      0,
+      2
+    ],
+    [
+      2,
+      1,
+      4,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      3,
+      0,
+      1
+    ],
+    [
+      1,
+      4,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      1,
+      1,
+      2,
+      1
+    ]
+  ],
+  "direct": [
+    [
+      1,
+      0,
+      8,
+      0
+    ],
+    [
+      1,
+      0,
+      8,
+      1
+    ],
+    [
+      1,
+      1,
+      8,
+      0
+    ],
+    [
+      1,
+      1,
+      8,
+      1
+    ],
+    [
+      1,
+      2,
+      8,
+      0
+    ],
+    [
+      1,
+      2,
+      8,
+      1
+    ],
+    [
+      1,
+      3,
+      8,
+      0
+    ],
+    [
+      1,
+      3,
+      8,
+      1
+    ],
+    [
+      0,
+      0,
+      8,
+      0
+    ],
+    [
+      2,
+      1,
+      8,
+      0
+    ]
+  ],
+  "prepared_and_mixed": [
+    [
+      1,
+      0,
+      9,
+      0
+    ],
+    [
+      1,
+      1,
+      9,
+      0
+    ],
+    [
+      1,
+      2,
+      9,
+      0
+    ],
+    [
+      1,
+      3,
+      9,
+      0
+    ],
+    [
+      1,
+      4,
+      9,
+      0
+    ],
+    [
+      1,
+      5,
+      9,
+      0
+    ],
+    [
+      1,
+      6,
+      9,
+      0
+    ],
+    [
+      1,
+      0,
+      9,
+      1
+    ],
+    [
+      1,
+      0,
+      9,
+      2
+    ],
+    [
+      0,
+      0,
+      9,
+      0
+    ],
+    [
+      2,
+      0,
+      9,
+      0
+    ],
+    [
+      1,
+      1,
+      9,
+      3
+    ],
+    [
+      1,
+      2,
+      9,
+      3
+    ]
+  ],
+  "candidate_s1c": "682c09fa34d6d63c28cdce4796277c11fea3483272a3be1c27b6a388be7043ee",
+  "results": [
+    {
+      "row": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "b692ac64ec17f8a9cf55b946e71161fc1c5a2100c1248b1219982d60d70d690c",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "s1c_render": "0x200a048",
+            "silent_eligible": "0x201f03a",
+            "silent_advance": "0x201ebb8",
+            "split_upper": "0x200b25a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x200a048",
+            "0x201f03a",
+            "0x200b25a",
+            "0x20e0000",
+            "0x200a048",
+            "0x201f03a",
+            "0x200b25a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        },
+        {
+          "resolved_entries": {
+            "s1c_render": "0x2009e34",
+            "silent_eligible": "0x201ee26",
+            "silent_advance": "0x201e9a4",
+            "split_upper": "0x200b046"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x2009e34",
+            "0x201ee26",
+            "0x200b046",
+            "0x20e0000",
+            "0x2009e34",
+            "0x201ee26",
+            "0x200b046"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        }
+      ]
+    },
+    {
+      "row": [
+        0,
+        2,
+        0,
+        2
+      ],
+      "bytes": 20968,
+      "sha256": "60a4384d5973712aaae559b75154b92270de5ff6b207a66a87891633bb8e3c81",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "s1c_render": "0x200a048",
+            "silent_eligible": "0x201f03a",
+            "silent_advance": "0x201ebb8",
+            "split_upper": "0x200b25a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x200a048",
+            "0x201f03a",
+            "0x200b25a",
+            "0x20e0000",
+            "0x200a048",
+            "0x201f03a",
+            "0x200b25a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        },
+        {
+          "resolved_entries": {
+            "s1c_render": "0x2009e34",
+            "silent_eligible": "0x201ee26",
+            "silent_advance": "0x201e9a4",
+            "split_upper": "0x200b046"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x2009e34",
+            "0x201ee26",
+            "0x200b046",
+            "0x20e0000",
+            "0x2009e34",
+            "0x201ee26",
+            "0x200b046"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        }
+      ]
+    },
+    {
+      "row": [
+        0,
+        1,
+        4,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "1746dc8f1dc659e44716c432e8cc58882ea965240a9968b4ff4b700c0b2699e2",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "s1c_render": "0x200a048",
+            "silent_eligible": "0x201f03a",
+            "silent_advance": "0x201ebb8",
+            "split_upper": "0x200b25a"
+          },
+          "marker_and_entry_pcs": [
+            "0x200a048",
+            "0x201f03a",
+            "0x200a048",
+            "0x201f03a",
+            "0x20e0000",
+            "0x200a048",
+            "0x201f03a",
+            "0x201ebb8",
+            "0x20e0000",
+            "0x200a048",
+            "0x201f03a",
+            "0x201ebb8"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        },
+        {
+          "resolved_entries": {
+            "s1c_render": "0x2009e34",
+            "silent_eligible": "0x201ee26",
+            "silent_advance": "0x201e9a4",
+            "split_upper": "0x200b046"
+          },
+          "marker_and_entry_pcs": [
+            "0x2009e34",
+            "0x201ee26",
+            "0x2009e34",
+            "0x201ee26",
+            "0x20e0000",
+            "0x2009e34",
+            "0x201ee26",
+            "0x201e9a4",
+            "0x20e0000",
+            "0x2009e34",
+            "0x201ee26",
+            "0x201e9a4"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "b692ac64ec17f8a9cf55b946e71161fc1c5a2100c1248b1219982d60d70d690c",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11ec8",
+            "silent_eligible": "0x201f03a",
+            "silent_advance": "0x201ebb8",
+            "split_upper": "0x1c130da"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x201f03a",
+            "0x1c130da",
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x201f03a",
+            "0x1c130da"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        },
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11cb4",
+            "silent_eligible": "0x201ee26",
+            "silent_advance": "0x201e9a4",
+            "split_upper": "0x1c12ec6"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x201ee26",
+            "0x1c12ec6",
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x201ee26",
+            "0x1c12ec6"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        2,
+        0,
+        2
+      ],
+      "bytes": 20968,
+      "sha256": "60a4384d5973712aaae559b75154b92270de5ff6b207a66a87891633bb8e3c81",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11ec8",
+            "silent_eligible": "0x201f03a",
+            "silent_advance": "0x201ebb8",
+            "split_upper": "0x1c130da"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x201f03a",
+            "0x1c130da",
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x201f03a",
+            "0x1c130da"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        },
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11cb4",
+            "silent_eligible": "0x201ee26",
+            "silent_advance": "0x201e9a4",
+            "split_upper": "0x1c12ec6"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x201ee26",
+            "0x1c12ec6",
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x201ee26",
+            "0x1c12ec6"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        1,
+        4,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "1746dc8f1dc659e44716c432e8cc58882ea965240a9968b4ff4b700c0b2699e2",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11ec8",
+            "silent_eligible": "0x201f03a",
+            "silent_advance": "0x201ebb8",
+            "split_upper": "0x1c130da"
+          },
+          "marker_and_entry_pcs": [
+            "0x1c11ec8",
+            "0x201f03a",
+            "0x1c11ec8",
+            "0x201f03a",
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x201f03a",
+            "0x201ebb8",
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x201f03a",
+            "0x201ebb8"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        },
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11cb4",
+            "silent_eligible": "0x201ee26",
+            "silent_advance": "0x201e9a4",
+            "split_upper": "0x1c12ec6"
+          },
+          "marker_and_entry_pcs": [
+            "0x1c11cb4",
+            "0x201ee26",
+            "0x1c11cb4",
+            "0x201ee26",
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x201ee26",
+            "0x201e9a4",
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x201ee26",
+            "0x201e9a4"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        }
+      ]
+    },
+    {
+      "row": [
+        2,
+        1,
+        0,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "b692ac64ec17f8a9cf55b946e71161fc1c5a2100c1248b1219982d60d70d690c",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11ec8",
+            "silent_eligible": "0x1c26eba",
+            "silent_advance": "0x1c26a38",
+            "split_upper": "0x1c130da"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x1c26eba",
+            "0x1c130da",
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x1c26eba",
+            "0x1c130da"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        },
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11cb4",
+            "silent_eligible": "0x1c26ca6",
+            "silent_advance": "0x1c26824",
+            "split_upper": "0x1c12ec6"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x1c26ca6",
+            "0x1c12ec6",
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x1c26ca6",
+            "0x1c12ec6"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        }
+      ]
+    },
+    {
+      "row": [
+        2,
+        2,
+        0,
+        2
+      ],
+      "bytes": 20968,
+      "sha256": "60a4384d5973712aaae559b75154b92270de5ff6b207a66a87891633bb8e3c81",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11ec8",
+            "silent_eligible": "0x1c26eba",
+            "silent_advance": "0x1c26a38",
+            "split_upper": "0x1c130da"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x1c26eba",
+            "0x1c130da",
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x1c26eba",
+            "0x1c130da"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        },
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11cb4",
+            "silent_eligible": "0x1c26ca6",
+            "silent_advance": "0x1c26824",
+            "split_upper": "0x1c12ec6"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x1c26ca6",
+            "0x1c12ec6",
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x1c26ca6",
+            "0x1c12ec6"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        }
+      ]
+    },
+    {
+      "row": [
+        2,
+        1,
+        4,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "1746dc8f1dc659e44716c432e8cc58882ea965240a9968b4ff4b700c0b2699e2",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11ec8",
+            "silent_eligible": "0x1c26eba",
+            "silent_advance": "0x1c26a38",
+            "split_upper": "0x1c130da"
+          },
+          "marker_and_entry_pcs": [
+            "0x1c11ec8",
+            "0x1c26eba",
+            "0x1c11ec8",
+            "0x1c26eba",
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x1c26eba",
+            "0x1c26a38",
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x1c26eba",
+            "0x1c26a38"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        },
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11cb4",
+            "silent_eligible": "0x1c26ca6",
+            "silent_advance": "0x1c26824",
+            "split_upper": "0x1c12ec6"
+          },
+          "marker_and_entry_pcs": [
+            "0x1c11cb4",
+            "0x1c26ca6",
+            "0x1c11cb4",
+            "0x1c26ca6",
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x1c26ca6",
+            "0x1c26824",
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x1c26ca6",
+            "0x1c26824"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "bytes": 20968,
+      "sha256": "e5923ea83667660bc2c3f111404409252391ebfd9b47590279ae82126168338e",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11ec8",
+            "silent_eligible": "0x201f03a",
+            "silent_advance": "0x201ebb8",
+            "split_upper": "0x1c130da"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x201f03a",
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x201f03a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        },
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11cb4",
+            "silent_eligible": "0x201ee26",
+            "silent_advance": "0x201e9a4",
+            "split_upper": "0x1c12ec6"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x201ee26",
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x201ee26"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        3,
+        0,
+        1
+      ],
+      "bytes": 20968,
+      "sha256": "3e0493b83fae2b4c2795c92555314fda8695765f333f08c512377d007c28d0df",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11ec8",
+            "silent_eligible": "0x201f03a",
+            "silent_advance": "0x201ebb8",
+            "split_upper": "0x1c130da"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x201f03a",
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x201f03a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        },
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11cb4",
+            "silent_eligible": "0x201ee26",
+            "silent_advance": "0x201e9a4",
+            "split_upper": "0x1c12ec6"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x201ee26",
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x201ee26"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        4,
+        0,
+        1
+      ],
+      "bytes": 20968,
+      "sha256": "e0efd6f6b5650a56c4e7e292362752d340ea773be91fe7e38619f60a69c97208",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11ec8",
+            "silent_eligible": "0x201f03a",
+            "silent_advance": "0x201ebb8",
+            "split_upper": "0x1c130da"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x201f03a",
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x201f03a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        },
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11cb4",
+            "silent_eligible": "0x201ee26",
+            "silent_advance": "0x201e9a4",
+            "split_upper": "0x1c12ec6"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x201ee26",
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x201ee26"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "04776488ccc4823f1b9dfcfd215359537acfd18fd28f72fe199e9590f85d2366",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11ec8",
+            "silent_eligible": "0x201f03a",
+            "silent_advance": "0x201ebb8",
+            "split_upper": "0x1c130da"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x201f03a",
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x201f03a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        },
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11cb4",
+            "silent_eligible": "0x201ee26",
+            "silent_advance": "0x201e9a4",
+            "split_upper": "0x1c12ec6"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x201ee26",
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x201ee26"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "bytes": 20968,
+      "sha256": "1818419286ecefa18eace0eca32652eb4a9a893399a13c3a2e39a89fb7e0c291",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11ec8",
+            "silent_eligible": "0x201f03a",
+            "silent_advance": "0x201ebb8",
+            "split_upper": "0x1c130da"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x201f03a",
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x201f03a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        },
+        {
+          "resolved_entries": {
+            "s1c_render": "0x1c11cb4",
+            "silent_eligible": "0x201ee26",
+            "silent_advance": "0x201e9a4",
+            "split_upper": "0x1c12ec6"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x201ee26",
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x201ee26"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": []
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        0,
+        8,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "235db192c6aad3d46150f16bd6352e64bbe4a00748ecbec7411b235955579984",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0ef4a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": []
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": []
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0f208",
+            "voice_update_shared_controls": "0x1c0e98a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [
+                {
+                  "call": 0,
+                  "voice": 0,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": true
+                },
+                {
+                  "call": 3,
+                  "voice": 3,
+                  "fenv_after": "0x3ee428f6",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 4,
+                  "voice": 4,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 7,
+                  "voice": 1,
+                  "fenv_after": "0x3ecbcccd",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 41,
+                  "voice": 5,
+                  "fenv_after": "0x3e717b84",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 44,
+                  "voice": 2,
+                  "fenv_after": "0x3e2fed82",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 48,
+                  "voice": 0,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": true
+                },
+                {
+                  "call": 51,
+                  "voice": 3,
+                  "fenv_after": "0x3e487c2c",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 52,
+                  "voice": 4,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": false
+                }
+              ]
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [
+                {
+                  "call": 0,
+                  "voice": 0,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 3,
+                  "voice": 3,
+                  "fenv_after": "0x3ee428f6",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 4,
+                  "voice": 4,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 7,
+                  "voice": 1,
+                  "fenv_after": "0x3ecbcccd",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 41,
+                  "voice": 5,
+                  "fenv_after": "0x3e717b84",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 44,
+                  "voice": 2,
+                  "fenv_after": "0x3e2fed82",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 48,
+                  "voice": 0,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 51,
+                  "voice": 3,
+                  "fenv_after": "0x3e487c2c",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 52,
+                  "voice": 4,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        0,
+        8,
+        1
+      ],
+      "bytes": 20968,
+      "sha256": "f86ad502e09a94a60f12d6dbb7908b9da79d674f575231a701f88a393fb7b2e6",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0ef4a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": []
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": []
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0f208",
+            "voice_update_shared_controls": "0x1c0e98a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [
+                {
+                  "call": 1,
+                  "voice": 0,
+                  "fenv_after": "0x3ec40000",
+                  "word_observed_at_entry": true
+                }
+              ]
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [
+                {
+                  "call": 1,
+                  "voice": 0,
+                  "fenv_after": "0x3ec40000",
+                  "word_observed_at_entry": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        1,
+        8,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "5bc036245897acfb46fc6dbdeac1bb394d165a32f98b05ac4c413f443c8dfbf3",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0ef4a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": []
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": []
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0f208",
+            "voice_update_shared_controls": "0x1c0e98a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [
+                {
+                  "call": 0,
+                  "voice": 0,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 3,
+                  "voice": 3,
+                  "fenv_after": "0x3ee428f6",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 4,
+                  "voice": 4,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 7,
+                  "voice": 1,
+                  "fenv_after": "0x3ecbcccd",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 41,
+                  "voice": 5,
+                  "fenv_after": "0x3e717b84",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 44,
+                  "voice": 2,
+                  "fenv_after": "0x3e2fed82",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 48,
+                  "voice": 0,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 51,
+                  "voice": 3,
+                  "fenv_after": "0x3e487c2c",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 52,
+                  "voice": 4,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": false
+                }
+              ]
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [
+                {
+                  "call": 0,
+                  "voice": 0,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": true
+                },
+                {
+                  "call": 3,
+                  "voice": 3,
+                  "fenv_after": "0x3ee428f6",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 4,
+                  "voice": 4,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 7,
+                  "voice": 1,
+                  "fenv_after": "0x3ecbcccd",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 41,
+                  "voice": 5,
+                  "fenv_after": "0x3e717b84",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 44,
+                  "voice": 2,
+                  "fenv_after": "0x3e2fed82",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 48,
+                  "voice": 0,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": true
+                },
+                {
+                  "call": 51,
+                  "voice": 3,
+                  "fenv_after": "0x3e487c2c",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 52,
+                  "voice": 4,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        1,
+        8,
+        1
+      ],
+      "bytes": 20968,
+      "sha256": "375dd3bdbcca7ac3975bd472609813c5fdfb5f7d88b3e8782d00f27a71cd3d4e",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0ef4a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": []
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": []
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0f208",
+            "voice_update_shared_controls": "0x1c0e98a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [
+                {
+                  "call": 1,
+                  "voice": 0,
+                  "fenv_after": "0x3ec40000",
+                  "word_observed_at_entry": false
+                }
+              ]
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [
+                {
+                  "call": 1,
+                  "voice": 0,
+                  "fenv_after": "0x3ec40000",
+                  "word_observed_at_entry": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        2,
+        8,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "31c0efcc09086410e1f431782943e450ce955852fd66a9c39a51bfcf7454b95f",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0ef4a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": []
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": []
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0f208",
+            "voice_update_shared_controls": "0x1c0e98a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [
+                {
+                  "call": 0,
+                  "voice": 0,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": true
+                },
+                {
+                  "call": 3,
+                  "voice": 3,
+                  "fenv_after": "0x3ee428f6",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 4,
+                  "voice": 4,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 7,
+                  "voice": 1,
+                  "fenv_after": "0x3ecbcccd",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 41,
+                  "voice": 5,
+                  "fenv_after": "0x3e717b84",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 44,
+                  "voice": 2,
+                  "fenv_after": "0x3e2fed82",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 48,
+                  "voice": 0,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": true
+                },
+                {
+                  "call": 51,
+                  "voice": 3,
+                  "fenv_after": "0x3e487c2c",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 52,
+                  "voice": 4,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": false
+                }
+              ]
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [
+                {
+                  "call": 0,
+                  "voice": 0,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 3,
+                  "voice": 3,
+                  "fenv_after": "0x3ee428f6",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 4,
+                  "voice": 4,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 7,
+                  "voice": 1,
+                  "fenv_after": "0x3ecbcccd",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 41,
+                  "voice": 5,
+                  "fenv_after": "0x3e717b84",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 44,
+                  "voice": 2,
+                  "fenv_after": "0x3e2fed82",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 48,
+                  "voice": 0,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 51,
+                  "voice": 3,
+                  "fenv_after": "0x3e487c2c",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 52,
+                  "voice": 4,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        2,
+        8,
+        1
+      ],
+      "bytes": 20968,
+      "sha256": "3b24611fc957594cdd4df3c9b1fe538fe4f05281b90ae3dff5676673ea91ee6e",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0ef4a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": []
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": []
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0f208",
+            "voice_update_shared_controls": "0x1c0e98a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [
+                {
+                  "call": 1,
+                  "voice": 0,
+                  "fenv_after": "0x3ec40000",
+                  "word_observed_at_entry": true
+                }
+              ]
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [
+                {
+                  "call": 1,
+                  "voice": 0,
+                  "fenv_after": "0x3ec40000",
+                  "word_observed_at_entry": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        3,
+        8,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "b6be07d76898cfc5021dc78759c302b70f072ed1c4500398b2b7028682aaf239",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0ef4a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": []
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": []
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0f208",
+            "voice_update_shared_controls": "0x1c0e98a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [
+                {
+                  "call": 0,
+                  "voice": 0,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 3,
+                  "voice": 3,
+                  "fenv_after": "0x3ee428f6",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 4,
+                  "voice": 4,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 7,
+                  "voice": 1,
+                  "fenv_after": "0x3ecbcccd",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 41,
+                  "voice": 5,
+                  "fenv_after": "0x3e717b84",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 44,
+                  "voice": 2,
+                  "fenv_after": "0x3e2fed82",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 48,
+                  "voice": 0,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 51,
+                  "voice": 3,
+                  "fenv_after": "0x3e487c2c",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 52,
+                  "voice": 4,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": false
+                }
+              ]
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [
+                {
+                  "call": 0,
+                  "voice": 0,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": true
+                },
+                {
+                  "call": 3,
+                  "voice": 3,
+                  "fenv_after": "0x3ee428f6",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 4,
+                  "voice": 4,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 7,
+                  "voice": 1,
+                  "fenv_after": "0x3ecbcccd",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 41,
+                  "voice": 5,
+                  "fenv_after": "0x3e717b84",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 44,
+                  "voice": 2,
+                  "fenv_after": "0x3e2fed82",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 48,
+                  "voice": 0,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": true
+                },
+                {
+                  "call": 51,
+                  "voice": 3,
+                  "fenv_after": "0x3e487c2c",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 52,
+                  "voice": 4,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        3,
+        8,
+        1
+      ],
+      "bytes": 20968,
+      "sha256": "758b88ab7f9678c4b6d2fc808ce7843ec247aa1923d5174c6aef25f38f123915",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0ef4a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": []
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": []
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0f208",
+            "voice_update_shared_controls": "0x1c0e98a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [
+                {
+                  "call": 1,
+                  "voice": 0,
+                  "fenv_after": "0x3ec40000",
+                  "word_observed_at_entry": false
+                }
+              ]
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [
+                {
+                  "call": 1,
+                  "voice": 0,
+                  "fenv_after": "0x3ec40000",
+                  "word_observed_at_entry": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        0,
+        0,
+        8,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "235db192c6aad3d46150f16bd6352e64bbe4a00748ecbec7411b235955579984",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x20070ca"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20e0000",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca",
+            "0x20070ca"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": []
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": []
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x2007388",
+            "voice_update_shared_controls": "0x2006b0a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x2007388",
+            "0x2006b0a",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2006b0a",
+            "0x2007388",
+            "0x2006b0a",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2006b0a",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2006b0a",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2006b0a",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2006b0a",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2006b0a",
+            "0x2007388",
+            "0x2006b0a",
+            "0x2007388",
+            "0x20e0000",
+            "0x2007388",
+            "0x2006b0a",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2006b0a",
+            "0x2007388",
+            "0x2006b0a",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2006b0a",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2006b0a",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2006b0a",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2006b0a",
+            "0x2007388",
+            "0x2007388",
+            "0x2007388",
+            "0x2006b0a",
+            "0x2007388",
+            "0x2006b0a",
+            "0x2007388"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [
+                {
+                  "call": 0,
+                  "voice": 0,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": true
+                },
+                {
+                  "call": 3,
+                  "voice": 3,
+                  "fenv_after": "0x3ee428f6",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 4,
+                  "voice": 4,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 7,
+                  "voice": 1,
+                  "fenv_after": "0x3ecbcccd",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 41,
+                  "voice": 5,
+                  "fenv_after": "0x3e717b84",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 44,
+                  "voice": 2,
+                  "fenv_after": "0x3e2fed82",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 48,
+                  "voice": 0,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": true
+                },
+                {
+                  "call": 51,
+                  "voice": 3,
+                  "fenv_after": "0x3e487c2c",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 52,
+                  "voice": 4,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": false
+                }
+              ]
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [
+                {
+                  "call": 0,
+                  "voice": 0,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 3,
+                  "voice": 3,
+                  "fenv_after": "0x3ee428f6",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 4,
+                  "voice": 4,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 7,
+                  "voice": 1,
+                  "fenv_after": "0x3ecbcccd",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 41,
+                  "voice": 5,
+                  "fenv_after": "0x3e717b84",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 44,
+                  "voice": 2,
+                  "fenv_after": "0x3e2fed82",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 48,
+                  "voice": 0,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 51,
+                  "voice": 3,
+                  "fenv_after": "0x3e487c2c",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 52,
+                  "voice": 4,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        2,
+        1,
+        8,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "5bc036245897acfb46fc6dbdeac1bb394d165a32f98b05ac4c413f443c8dfbf3",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0ef4a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": []
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": []
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0f208",
+            "voice_update_shared_controls": "0x1c0e98a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [
+                {
+                  "call": 0,
+                  "voice": 0,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 3,
+                  "voice": 3,
+                  "fenv_after": "0x3ee428f6",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 4,
+                  "voice": 4,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 7,
+                  "voice": 1,
+                  "fenv_after": "0x3ecbcccd",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 41,
+                  "voice": 5,
+                  "fenv_after": "0x3e717b84",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 44,
+                  "voice": 2,
+                  "fenv_after": "0x3e2fed82",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 48,
+                  "voice": 0,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 51,
+                  "voice": 3,
+                  "fenv_after": "0x3e487c2c",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 52,
+                  "voice": 4,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": false
+                }
+              ]
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [
+                {
+                  "call": 0,
+                  "voice": 0,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": true
+                },
+                {
+                  "call": 3,
+                  "voice": 3,
+                  "fenv_after": "0x3ee428f6",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 4,
+                  "voice": 4,
+                  "fenv_after": "0x3ee00000",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 7,
+                  "voice": 1,
+                  "fenv_after": "0x3ecbcccd",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 41,
+                  "voice": 5,
+                  "fenv_after": "0x3e717b84",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 44,
+                  "voice": 2,
+                  "fenv_after": "0x3e2fed82",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 48,
+                  "voice": 0,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": true
+                },
+                {
+                  "call": 51,
+                  "voice": 3,
+                  "fenv_after": "0x3e487c2c",
+                  "word_observed_at_entry": false
+                },
+                {
+                  "call": 52,
+                  "voice": 4,
+                  "fenv_after": "0x3e19efd2",
+                  "word_observed_at_entry": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        0,
+        9,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "0d3acbc2dcbe0d4207e269c2935ac50c707ad44023f30d4a03b0d7bb65b00069",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0ef4a",
+            "voice_run_prepared_edge": "0x1c098e8",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e588"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c0e588",
+            "0x20e0000",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c0e588"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [],
+              "leaf_calls": 1
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [],
+              "leaf_calls": 1
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0f208",
+            "voice_run_prepared_edge": "0x1c0969e",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e33e",
+            "voice_update_shared_controls": "0x1c0e98a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0e33e",
+            "0x20e0000",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0e33e"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3e8020c5",
+                  "watched": true
+                }
+              ],
+              "leaf_calls": 1
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3e8020c5",
+                  "watched": false
+                }
+              ],
+              "leaf_calls": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        1,
+        9,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "75db2a445753e26267cff3ad5c3a20fa7c3473c8eba1aeee23d6a1b8eb394fb7",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0ef4a",
+            "voice_run_prepared_edge": "0x1c098e8",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e588"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c0e588",
+            "0x20e0000",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c0e588"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [],
+              "leaf_calls": 1
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [],
+              "leaf_calls": 1
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0f208",
+            "voice_run_prepared_edge": "0x1c0969e",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e33e",
+            "voice_update_shared_controls": "0x1c0e98a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0e33e",
+            "0x20e0000",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0e33e"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3f7e0000",
+                  "watched": false
+                }
+              ],
+              "leaf_calls": 1
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3f7e0000",
+                  "watched": true
+                }
+              ],
+              "leaf_calls": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        2,
+        9,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "3afce011d05bca1865683442535056d862c5540b6a253921c9a2ce65a88970fe",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0ef4a",
+            "voice_run_prepared_edge": "0x1c098e8",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e588"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x20e0000",
+            "0x1c098e8",
+            "0x1c09588"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [],
+              "leaf_calls": 1
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [],
+              "leaf_calls": 1
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0f208",
+            "voice_run_prepared_edge": "0x1c0969e",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e33e",
+            "voice_update_shared_controls": "0x1c0e98a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x20e0000",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3e7fdf3b",
+                  "watched": true
+                }
+              ],
+              "leaf_calls": 1
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3e7fdf3b",
+                  "watched": false
+                }
+              ],
+              "leaf_calls": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        3,
+        9,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "e8a1ac6daa5a5b48f9295ee783280ac670f1fbd4b96f39347f166d2b1d9c291a",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0ef4a",
+            "voice_run_prepared_edge": "0x1c098e8",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e588"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c0e588",
+            "0x20e0000",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c0e588"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [],
+              "leaf_calls": 1
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [],
+              "leaf_calls": 1
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0f208",
+            "voice_run_prepared_edge": "0x1c0969e",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e33e",
+            "voice_update_shared_controls": "0x1c0e98a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0e33e",
+            "0x20e0000",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0e33e"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3e8020c5",
+                  "watched": false
+                }
+              ],
+              "leaf_calls": 1
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3e8020c5",
+                  "watched": true
+                }
+              ],
+              "leaf_calls": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        4,
+        9,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "fc92d9ba80a3e261ffdfb0366b46cc6d8e9365e1fa0c054084046f1c5050c014",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0ef4a",
+            "voice_run_prepared_edge": "0x1c098e8",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e588"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c0e588",
+            "0x20e0000",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c0e588"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [],
+              "leaf_calls": 1
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [],
+              "leaf_calls": 1
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0f208",
+            "voice_run_prepared_edge": "0x1c0969e",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e33e",
+            "voice_update_shared_controls": "0x1c0e98a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0e33e",
+            "0x20e0000",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0e33e"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3e808312",
+                  "watched": true
+                }
+              ],
+              "leaf_calls": 1
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3e808312",
+                  "watched": false
+                }
+              ],
+              "leaf_calls": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        5,
+        9,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "8d20297cf3115403012ca2d33770c0de73a91602a6c9455ccbddf4c620770573",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0ef4a",
+            "voice_run_prepared_edge": "0x1c098e8",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e588"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x20e0000",
+            "0x1c098e8",
+            "0x1c09588"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [],
+              "leaf_calls": 1
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [],
+              "leaf_calls": 1
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0f208",
+            "voice_run_prepared_edge": "0x1c0969e",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e33e",
+            "voice_update_shared_controls": "0x1c0e98a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x20e0000",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3e8020c5",
+                  "watched": false
+                }
+              ],
+              "leaf_calls": 1
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3e8020c5",
+                  "watched": true
+                }
+              ],
+              "leaf_calls": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        6,
+        9,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "f38a51754edf74995ecbc917185bfc5262b1629ef1e62a4ecf56773f2fef2e3d",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0ef4a",
+            "voice_run_prepared_edge": "0x1c098e8",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e588"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x20e0000",
+            "0x1c098e8",
+            "0x1c09588"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [],
+              "leaf_calls": 1
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [],
+              "leaf_calls": 1
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0f208",
+            "voice_run_prepared_edge": "0x1c0969e",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e33e",
+            "voice_update_shared_controls": "0x1c0e98a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x20e0000",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3e8020c5",
+                  "watched": true
+                }
+              ],
+              "leaf_calls": 1
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3e8020c5",
+                  "watched": false
+                }
+              ],
+              "leaf_calls": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        0,
+        9,
+        1
+      ],
+      "bytes": 20968,
+      "sha256": "75818b3c4f2b5c8bf1e81984a0ba395eb568008fcb08ab4f27282b8d84e89498",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0ef4a",
+            "voice_run_prepared_edge": "0x1c098e8",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e588"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c098e8"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [],
+              "leaf_calls": 54
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [],
+              "leaf_calls": 54
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0f208",
+            "voice_run_prepared_edge": "0x1c0969e",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e33e",
+            "voice_update_shared_controls": "0x1c0e98a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0969e",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0969e"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 0,
+                  "filter": 1,
+                  "fenv_after": "0x3e8020c5",
+                  "watched": true
+                },
+                {
+                  "index": 3,
+                  "mode": 0,
+                  "filter": 0,
+                  "fenv_after": "0x3e8020c5",
+                  "watched": false
+                },
+                {
+                  "index": 4,
+                  "mode": 1,
+                  "filter": 4294967295,
+                  "fenv_after": "0x3e8020c5",
+                  "watched": false
+                },
+                {
+                  "index": 7,
+                  "mode": 1,
+                  "filter": 2,
+                  "fenv_after": "0x3e804186",
+                  "watched": false
+                },
+                {
+                  "index": 41,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3e80e50a",
+                  "watched": false
+                },
+                {
+                  "index": 44,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3e8105b2",
+                  "watched": false
+                },
+                {
+                  "index": 48,
+                  "mode": 0,
+                  "filter": 1,
+                  "fenv_after": "0x3e812656",
+                  "watched": true
+                },
+                {
+                  "index": 51,
+                  "mode": 0,
+                  "filter": 0,
+                  "fenv_after": "0x3e812656",
+                  "watched": false
+                },
+                {
+                  "index": 52,
+                  "mode": 1,
+                  "filter": 4294967295,
+                  "fenv_after": "0x3e812656",
+                  "watched": false
+                }
+              ],
+              "leaf_calls": 54
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 0,
+                  "filter": 1,
+                  "fenv_after": "0x3e8020c5",
+                  "watched": false
+                },
+                {
+                  "index": 3,
+                  "mode": 0,
+                  "filter": 0,
+                  "fenv_after": "0x3e8020c5",
+                  "watched": false
+                },
+                {
+                  "index": 4,
+                  "mode": 1,
+                  "filter": 4294967295,
+                  "fenv_after": "0x3e8020c5",
+                  "watched": false
+                },
+                {
+                  "index": 7,
+                  "mode": 1,
+                  "filter": 2,
+                  "fenv_after": "0x3e804186",
+                  "watched": false
+                },
+                {
+                  "index": 41,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3e80e50a",
+                  "watched": false
+                },
+                {
+                  "index": 44,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3e8105b2",
+                  "watched": false
+                },
+                {
+                  "index": 48,
+                  "mode": 0,
+                  "filter": 1,
+                  "fenv_after": "0x3e812656",
+                  "watched": false
+                },
+                {
+                  "index": 51,
+                  "mode": 0,
+                  "filter": 0,
+                  "fenv_after": "0x3e812656",
+                  "watched": false
+                },
+                {
+                  "index": 52,
+                  "mode": 1,
+                  "filter": 4294967295,
+                  "fenv_after": "0x3e812656",
+                  "watched": false
+                }
+              ],
+              "leaf_calls": 54
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        0,
+        9,
+        2
+      ],
+      "bytes": 20968,
+      "sha256": "559ce5d55fd83766e542540d93d323bee1b2e6f66768d9b2f64a01b537a12eab",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0ef4a",
+            "voice_run_prepared_edge": "0x1c098e8",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e588"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x20e0000",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a",
+            "0x1c0ef4a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [],
+              "leaf_calls": 7
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [],
+              "leaf_calls": 7
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0f208",
+            "voice_run_prepared_edge": "0x1c0969e",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e33e",
+            "voice_update_shared_controls": "0x1c0e98a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x20e0000",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a",
+            "0x1c0f208",
+            "0x1c0e98a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 0,
+                  "filter": 1,
+                  "fenv_after": "0x3f000000",
+                  "watched": true
+                },
+                {
+                  "index": 1,
+                  "mode": 0,
+                  "filter": 1,
+                  "fenv_after": "0x3f7e0000",
+                  "watched": true
+                },
+                {
+                  "index": 2,
+                  "mode": 1,
+                  "filter": 1,
+                  "fenv_after": "0x3f000000",
+                  "watched": true
+                },
+                {
+                  "index": 3,
+                  "mode": 0,
+                  "filter": 1,
+                  "fenv_after": "0x3f7e0000",
+                  "watched": true
+                },
+                {
+                  "index": 4,
+                  "mode": 1,
+                  "filter": 1,
+                  "fenv_after": "0x3f000000",
+                  "watched": true
+                },
+                {
+                  "index": 5,
+                  "mode": 0,
+                  "filter": 1,
+                  "fenv_after": "0x3f7e0000",
+                  "watched": true
+                },
+                {
+                  "index": 6,
+                  "mode": 0,
+                  "filter": 1,
+                  "fenv_after": "0x3f000000",
+                  "watched": true
+                }
+              ],
+              "leaf_calls": 7
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 0,
+                  "filter": 1,
+                  "fenv_after": "0x3f000000",
+                  "watched": false
+                },
+                {
+                  "index": 1,
+                  "mode": 0,
+                  "filter": 1,
+                  "fenv_after": "0x3f7e0000",
+                  "watched": false
+                },
+                {
+                  "index": 2,
+                  "mode": 1,
+                  "filter": 1,
+                  "fenv_after": "0x3f000000",
+                  "watched": false
+                },
+                {
+                  "index": 3,
+                  "mode": 0,
+                  "filter": 1,
+                  "fenv_after": "0x3f7e0000",
+                  "watched": false
+                },
+                {
+                  "index": 4,
+                  "mode": 1,
+                  "filter": 1,
+                  "fenv_after": "0x3f000000",
+                  "watched": false
+                },
+                {
+                  "index": 5,
+                  "mode": 0,
+                  "filter": 1,
+                  "fenv_after": "0x3f7e0000",
+                  "watched": false
+                },
+                {
+                  "index": 6,
+                  "mode": 0,
+                  "filter": 1,
+                  "fenv_after": "0x3f000000",
+                  "watched": false
+                }
+              ],
+              "leaf_calls": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "0d3acbc2dcbe0d4207e269c2935ac50c707ad44023f30d4a03b0d7bb65b00069",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x20070ca",
+            "voice_run_prepared_edge": "0x2001a68",
+            "voice_update_prepared_controls": "0x2001708",
+            "voice_admit_late_fold": "0x2006708"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x2001a68",
+            "0x2001708",
+            "0x2006708",
+            "0x20e0000",
+            "0x2001a68",
+            "0x2001708",
+            "0x2006708"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [],
+              "leaf_calls": 1
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [],
+              "leaf_calls": 1
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x2007388",
+            "voice_run_prepared_edge": "0x200181e",
+            "voice_update_prepared_controls": "0x2001708",
+            "voice_admit_late_fold": "0x20064be",
+            "voice_update_shared_controls": "0x2006b0a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x200181e",
+            "0x2001708",
+            "0x2006b0a",
+            "0x20064be",
+            "0x20e0000",
+            "0x200181e",
+            "0x2001708",
+            "0x2006b0a",
+            "0x20064be"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3e8020c5",
+                  "watched": true
+                }
+              ],
+              "leaf_calls": 1
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3e8020c5",
+                  "watched": false
+                }
+              ],
+              "leaf_calls": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        2,
+        0,
+        9,
+        0
+      ],
+      "bytes": 20968,
+      "sha256": "0d3acbc2dcbe0d4207e269c2935ac50c707ad44023f30d4a03b0d7bb65b00069",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0ef4a",
+            "voice_run_prepared_edge": "0x1c098e8",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e588"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c0e588",
+            "0x20e0000",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c0e588"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [],
+              "leaf_calls": 1
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [],
+              "leaf_calls": 1
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0f208",
+            "voice_run_prepared_edge": "0x1c0969e",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e33e",
+            "voice_update_shared_controls": "0x1c0e98a"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0e33e",
+            "0x20e0000",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0e33e"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "voice0_pointer": 30212936,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3e8020c5",
+                  "watched": true
+                }
+              ],
+              "leaf_calls": 1
+            },
+            {
+              "voice0_pointer": 30216300,
+              "control_entries": [
+                {
+                  "index": 0,
+                  "mode": 2,
+                  "filter": 0,
+                  "fenv_after": "0x3e8020c5",
+                  "watched": false
+                }
+              ],
+              "leaf_calls": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        1,
+        9,
+        3
+      ],
+      "bytes": 20968,
+      "sha256": "b65cadbdbf116906d6d87bbd2db54c1a2c95df7e245d6788f252b3bf1413ecdf",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0ef4a",
+            "voice_run_prepared_edge": "0x1c098e8",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e588",
+            "s1c_render": "0x1c11ec8",
+            "split_upper": "0x1c130da"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x1c130da",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x1c130da",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c098e8",
+            "0x1c09588"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "prepared_wrapper_calls": 6,
+              "peer_wrapper_calls": 5
+            },
+            {
+              "prepared_wrapper_calls": 6,
+              "peer_wrapper_calls": 5
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0f208",
+            "voice_run_prepared_edge": "0x1c0969e",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e33e",
+            "voice_update_shared_controls": "0x1c0e98a",
+            "s1c_render": "0x1c11cb4",
+            "split_upper": "0x1c12ec6"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x1c12ec6",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x1c12ec6",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "prepared_wrapper_calls": 6,
+              "peer_wrapper_calls": 5
+            },
+            {
+              "prepared_wrapper_calls": 6,
+              "peer_wrapper_calls": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "row": [
+        1,
+        2,
+        9,
+        3
+      ],
+      "bytes": 20968,
+      "sha256": "eb1f6efd7fd0f1146d1028d649e8565cb8deafed8bbaf6012f273ff0340071e6",
+      "entry_traces": [
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0ef4a",
+            "voice_run_prepared_edge": "0x1c098e8",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e588",
+            "s1c_render": "0x1c11ec8",
+            "split_upper": "0x1c130da"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x1c130da",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x20e0000",
+            "0x1c11ec8",
+            "0x1c130da",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c098e8",
+            "0x1c09588",
+            "0x1c098e8",
+            "0x1c09588"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "prepared_wrapper_calls": 6,
+              "peer_wrapper_calls": 5
+            },
+            {
+              "prepared_wrapper_calls": 6,
+              "peer_wrapper_calls": 5
+            }
+          ]
+        },
+        {
+          "resolved_entries": {
+            "voice_run_generic": "0x1c0f208",
+            "voice_run_prepared_edge": "0x1c0969e",
+            "voice_update_prepared_controls": "0x1c09588",
+            "voice_admit_late_fold": "0x1c0e33e",
+            "voice_update_shared_controls": "0x1c0e98a",
+            "s1c_render": "0x1c11cb4",
+            "split_upper": "0x1c12ec6"
+          },
+          "marker_and_entry_pcs": [
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x1c12ec6",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x20e0000",
+            "0x1c11cb4",
+            "0x1c12ec6",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a",
+            "0x1c0969e",
+            "0x1c09588",
+            "0x1c0e98a"
+          ],
+          "ring_checks_and_worker_fault_bits": 0,
+          "direct_results": [
+            {
+              "prepared_wrapper_calls": 6,
+              "peer_wrapper_calls": 5
+            },
+            {
+              "prepared_wrapper_calls": 6,
+              "peer_wrapper_calls": 5
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

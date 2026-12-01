@@ -1,0 +1,168 @@
+{
+  "status": "CLEAN_COMBINED_SHARED_CONTROL_BATCH_SOURCE_PREPARED_BUILD_NOT_RUN",
+  "source": "/workspace/scratch/108720a099e0/shared-control-batch-native-source",
+  "base_commit": "65658f6c24946fa7a64aa8882e9b87694a348eb2",
+  "branch": "lane/synthone-shared-control-batch-native-20261201",
+  "commit": "071b7de448f31a94411625a1d189025d3e3acd35",
+  "tree": "06bc4f12135cb417dacc3e52c33ec1d355a01004",
+  "firmware_tree": "858d5d07069cf53bd90ce55852e87828aa04a108",
+  "patch": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/candidate.patch",
+    "bytes": 3663,
+    "sha256": "33e9a0532b45af961260cc4a9461c7f6f29b004ff2487eca56dc52bec48d6261"
+  },
+  "candidate_s1c": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-batch-native-source/firmware/src/dsp/s1c/s1c.c",
+    "bytes": 154235,
+    "sha256": "c2e1516b4bf6f121027217477583f202b286a47c8fb92971b75d0f6be2736e74"
+  },
+  "unchanged_s1u": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-batch-native-source/firmware/src/dsp/s1c/s1u.c",
+    "bytes": 23165,
+    "sha256": "8f04a00338f2fe78e2d50f64d9aed16d0e301abf8628a33a2af259738158da2f"
+  },
+  "unchanged_fastmath": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-batch-native-source/firmware/src/dsp/fastmath.h",
+    "bytes": 9235,
+    "sha256": "33a89cae468154c60292de7dc377e48432b290a7b4a028de51e900b221c38d01"
+  },
+  "host_proof": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/host-verification-01/host-receipt.json",
+    "bytes": 16382,
+    "sha256": "b7494f1343bfc18e728215925806e45673562b6f118cc6d66ed598e2cc4642e9"
+  },
+  "driver": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_shared_control_batch.py",
+    "bytes": 12229,
+    "sha256": "dc94b187f14cc7aa5f36af6e400b221a5bc0fe8963ecc975e7aebbd5044f34ec"
+  },
+  "driver_parent": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_shared_control_guard.py",
+    "bytes": 12204,
+    "sha256": "267e96bc2e7c1c1246bc36b511dc6edf48379219b4788bb19f09bb88cae76647"
+  },
+  "driver_patch": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/build-driver.patch",
+    "bytes": 4435,
+    "sha256": "cbd5537334b93dccfa6802a12d83f737fb8eeb5b5a9aadfd2472405b9e1a1567"
+  },
+  "commands": [
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/firmware",
+      "worktree",
+      "add",
+      "--quiet",
+      "-b",
+      "lane/synthone-shared-control-batch-native-20261201",
+      "/workspace/scratch/108720a099e0/shared-control-batch-native-source",
+      "65658f6c24946fa7a64aa8882e9b87694a348eb2"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-batch-native-source",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-batch-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-batch-native-source",
+      "apply",
+      "--check",
+      "/workspace/scratch/108720a099e0/shared-control-batch-recovery/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-batch-native-source",
+      "apply",
+      "/workspace/scratch/108720a099e0/shared-control-batch-recovery/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-batch-native-source",
+      "diff",
+      "--name-only"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-batch-native-source",
+      "diff",
+      "--check"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-batch-native-source",
+      "apply",
+      "--reverse",
+      "--check",
+      "/workspace/scratch/108720a099e0/shared-control-batch-recovery/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-batch-native-source",
+      "add",
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-batch-native-source",
+      "commit",
+      "-m",
+      "Batch generic voices through one shared control kernel",
+      "-m",
+      "Preserve scalar signed zero, incoming sums, inactive worker terms and voice order while sharing the guarded control body. Freeze this private native experiment for fit, closure and target ABI qualification."
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-batch-native-source",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-batch-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-batch-native-source",
+      "rev-parse",
+      "HEAD^{tree}"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-batch-native-source",
+      "rev-parse",
+      "HEAD:firmware"
+    ]
+  ],
+  "started_utc": "2026-12-01T11:45:27.791350+00:00",
+  "ended_utc": "2026-12-01T11:45:29.408158+00:00",
+  "build_or_guest_started": false,
+  "no_shared_floor_or_cache_composition": true,
+  "planned_profiles": [
+    "recovery-shared-control-batch-elite",
+    "recovery-shared-control-batch-pro"
+  ]
+}

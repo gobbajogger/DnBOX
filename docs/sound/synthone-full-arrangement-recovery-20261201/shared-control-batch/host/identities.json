@@ -1,0 +1,62 @@
+{
+  "status": "SOURCE_AND_TESTS_FROZEN_NO_COMPILER_OR_TEST_EXECUTION",
+  "frozen_utc": "2026-12-01T11:40:03.425307+00:00",
+  "files": {
+    "base/s1c.c": {
+      "bytes": 152555,
+      "sha256": "682c09fa34d6d63c28cdce4796277c11fea3483272a3be1c27b6a388be7043ee"
+    },
+    "candidate/s1c.c": {
+      "bytes": 154235,
+      "sha256": "c2e1516b4bf6f121027217477583f202b286a47c8fb92971b75d0f6be2736e74"
+    },
+    "candidate.patch": {
+      "bytes": 3663,
+      "sha256": "33e9a0532b45af961260cc4a9461c7f6f29b004ff2487eca56dc52bec48d6261"
+    },
+    "fmac-candidate.patch": {
+      "bytes": 5652,
+      "sha256": "5d2f0fc2be0696a9eea5bc1186c3e0fd1b29d935cf7f92ea539373843c3048e5"
+    },
+    "reference/original-batch.patch": {
+      "bytes": 3663,
+      "sha256": "d507148446b4ff53fe592c3ca504224635f0e3e79751ff82df71df7b73ad6607"
+    },
+    "exercise.c": {
+      "bytes": 14215,
+      "sha256": "ba95d29cf8359ef2af14bbb75943ca4bf38050818168f9dd6e6dba7f684a94cd"
+    },
+    "shared-cases.inc": {
+      "bytes": 7750,
+      "sha256": "549f594a5d8292a7b77be69e1c4bcfd00fa5775ef3427d1ffb96f8011532fa55"
+    },
+    "batch-cases.inc": {
+      "bytes": 3856,
+      "sha256": "d773f0c1a3e96f7f7280faae7380956aa18e05de8513ddcef335d829a05b4b96"
+    },
+    "check.py": {
+      "bytes": 7147,
+      "sha256": "e816c8544c985fdeb806fcb388a871419a55460342699ca6532822eef97cccb9"
+    },
+    "factory.pack": {
+      "bytes": 85380,
+      "sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
+    },
+    "TEST-PLAN.md": {
+      "bytes": 5379,
+      "sha256": "5931444ec99d9b3d3008183f81a10c59f48f957af6b5b3867b1bfb70d8c9e6f7"
+    },
+    "README.md": {
+      "bytes": 3942,
+      "sha256": "b519bd146ad683505ad259d889f15928d0dbbf34aa9fde59cd9311b9b9456f36"
+    },
+    "test-first-receipt.json": {
+      "bytes": 1180,
+      "sha256": "47ccb417b96ee10d45b32ff878d96119042b95fdd33e4c5ebdffc01b554d0af0"
+    },
+    "port-receipt.json": {
+      "bytes": 905,
+      "sha256": "43d957057affe7fbf53109ca597e426616d7d2b7da95f1db99a62216175cf929"
+    }
+  }
+}

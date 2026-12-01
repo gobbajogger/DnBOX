@@ -1,0 +1,169 @@
+{
+  "status": "DIAGNOSTIC_LOAD_VERIFIED",
+  "qualification_credit": false,
+  "normal_dma_verdict": null,
+  "scope": "Hotspot attribution only. TPROF changes stepping and can perturb timing; no callback, DMA or hardware qualification.",
+  "load_verified": true,
+  "parameters": {
+    "authored_parameter_count": 150,
+    "authored_parameters_verified": true,
+    "mismatched_parameter_ids": [],
+    "authored_parameters_sha256": "680263bde19a3b889828ef77520af0b8968e4f42f6090454ae70cb176656661e",
+    "guest_parameters_sha256": "680263bde19a3b889828ef77520af0b8968e4f42f6090454ae70cb176656661e"
+  },
+  "load": {
+    "bass_kinds": [
+      0,
+      2
+    ],
+    "runtime_status": [
+      1,
+      1
+    ],
+    "peak_meter_909_808_A_B_BREAK": [
+      28672,
+      21652,
+      7226,
+      267,
+      32767
+    ],
+    "triggered_rows_909_808": [
+      11,
+      11
+    ],
+    "max_drum_hit_age_ms": 1115,
+    "last_playhead_steps": [
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "loop_count": 1,
+    "first_catalog_slot_zone": [
+      1,
+      0
+    ],
+    "sample_rate": 44100,
+    "stereo_frames": 322048,
+    "last_half_second_nonzero_words": 44096,
+    "mixer_delay_code_active": false,
+    "mixer_delay_909_send": 0.6692913174629211,
+    "mixer_delay_history_bytes": 158400,
+    "mixer_delay_verified": true,
+    "pcm_sha256": "3972df687fb0b9aafee72e505a2e0546c6d446f5c85e57a786f5c7a7179f0782",
+    "synthone_pack_program": 659,
+    "arp_on": 0,
+    "held_synthone_roots": [
+      48,
+      52,
+      55,
+      59,
+      62,
+      65
+    ],
+    "room_on": 1.0,
+    "room_mix": 0.44999998807907104,
+    "delay_on": 1.0,
+    "delay_mix": 0.36000001430511475,
+    "delay_pool_bytes": 2152
+  },
+  "guard_activations": 1,
+  "drum808_quiet": 0.0031999999191612005,
+  "full_drum_tails": false,
+  "guard_onset_time": "Unknown from final counter; whether guard is active inside this window is unobserved",
+  "runtime_placement": {
+    "s1_hot_delta_hex": "0xffc07e80",
+    "fm1_delay_code_delta": 0,
+    "permanent_bytes": 50432,
+    "permanent_ram_equals_linked_app": true,
+    "permanent_sha256": "d30e3584e9c151f30716e358631e85a7afd49be8b5d7bc45b19b8dfed0b0b0ed",
+    "ring_start": "0x1c14500",
+    "ring_end": "0x1c3afc0",
+    "ring_bytes": 158400
+  },
+  "clock_evidence": "Configured360MHz with pinned8-tick public binary; no independent DMA trace/clock verdict in profiling mode",
+  "requested_profile_window_ms": [
+    4400,
+    4500
+  ],
+  "sampled_milliseconds": {
+    "0": 99.46648888888889,
+    "1": 99.46648888888889
+  },
+  "exact_observed_window_endpoints": "Not emitted by unmodified profiler",
+  "usb_evidence": [
+    "[  4400 ms] usb out: 92 30 58",
+    "[  4500 ms] usb out: 92 34 58",
+    "[  4500 ms] usb out: 92 37 58",
+    "[  4500 ms] usb out: 92 3b 58",
+    "[  4500 ms] usb out: 92 3e 58",
+    "[  4500 ms] usb out: 92 41 58"
+  ],
+  "terminal_evidence": [
+    "irq levels at the end: [3], ie true, skipped 0 cycles",
+    "last 40 ms: 94% of instructions in ISRs = 182.9 M ISR instructions per second (clock 2880 MHz)",
+    "LCD: on the wire 7% of the run (544 ms of 8000 ms)",
+    "LED on-fractions: ",
+    "SMK-37 pads (25 frames): 7f4a14 7f4a14 000000 000000 000000 000000 7f4a14 000000 000000 000000 000000 7f4a14 000000 000000 000000 000000",
+    "SMK-37 button LEDs: 15:1.00",
+    "work/panel.ppm at 8000 ms; LEDs lit: []; audio peak over the last 0.5 s: 13113",
+    "flash: 0 erases / programs"
+  ],
+  "seed_unchanged": true,
+  "execution": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/execution.json",
+    "bytes": 7819,
+    "sha256": "27e2e86383c6945c2a0d93ceccce667158cc930b1050bb80e3664a387b7c8421"
+  },
+  "raw_profile": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/shift0/weights.txt",
+    "bytes": 325140,
+    "sha256": "2a76a2357ef5a025c6e31df5c31a7b8ec9b0144f69b9a28288ee7f4c5a551390"
+  },
+  "ram": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/shift0/ram.bin",
+    "bytes": 1048576,
+    "sha256": "2a54d7a40ac30a6b4a02acfaffaceb96502601f4e8337ce614b49f2a68efff54"
+  },
+  "pcm": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/shift0/stereo.s16le",
+    "bytes": 1288192,
+    "sha256": "3972df687fb0b9aafee72e505a2e0546c6d446f5c85e57a786f5c7a7179f0782"
+  },
+  "canonical_report": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/report.json",
+    "bytes": 6702,
+    "sha256": "1e2b2986c6381619f825e21672d43eb79d2295d8ec7de71113164c500a2a232a"
+  },
+  "baseline_summary_unchanged": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fresh-baseline-summary.json",
+    "bytes": 3125,
+    "sha256": "cceb4b7b56a96db5f1cf6de1014a5f793a2e1ac6d9792e15de6c7bd50ad49003"
+  },
+  "candidate_summary_unchanged": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-pair-summary.json",
+    "bytes": 5332,
+    "sha256": "12e86ecc43d88b77052c04f7289ee5c56016fe6ddc396d3d2c70aaa8b1d4fa68"
+  },
+  "validator": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/verify_fmac_early_profile.py",
+    "bytes": 10355,
+    "sha256": "ccc4ae71cf2a155b3c341563a76e0328b90971d0d2c981f882db1e5ce45761bf"
+  },
+  "layout": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/layouts/target-layout.bin",
+    "bytes": 68,
+    "sha256": "dc0e77484c0539922e517cf1e13e20e59a8f5705d4f2015fe5d8f87a8a2d38a4"
+  },
+  "measure_source": {
+    "path": "/workspace/scratch/108720a099e0/fmac-native-source/experiments/sound-hardware-v1/selected-native/run.py",
+    "bytes": 10733,
+    "sha256": "8a293578a63399fcedc65cd68ae976f9f77516007e4e73ec50350d1d6410b152"
+  },
+  "parameter_witness_source": {
+    "path": "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/parameter_witness.py",
+    "bytes": 1601,
+    "sha256": "2c907053dfa7de4a75c7303fe97185928055a580891fa5e3270f4986e9e9dd4d"
+  }
+}

@@ -1,0 +1,780 @@
+{
+  "status": "STATIC_FIVE_ARGUMENT_ABI_AND_COPIED_CALLER_INSPECTION_PASS",
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-pro/smk37/x0x.elf",
+    "bytes": 671524,
+    "sha256": "1c9d6ae32bc9e4208d4b0c05ebc4292678bed2249aa679c8002faca3c7f1846b"
+  },
+  "arguments": {
+    "r0": "s1c pointer",
+    "r1": "first voice pointer",
+    "r2": "low-byte count plus root/scalar flags",
+    "r3": "optional terms pointer",
+    "caller_sp": "incoming binary32 sum word"
+  },
+  "callee_own_frame_bytes": 120,
+  "callee_fifth_arg_load": "0x0200738e: r4=[sp+120]",
+  "local_sum_slot": 24,
+  "generic_entry": [
+    {
+      "pc": "0x2007388",
+      "bytes": "7f04",
+      "operation": "[--sp] = {rets, r15-r4}",
+      "line": "2007388:    7f 04             \t[--sp] = {rets, r15-r4}"
+    },
+    {
+      "pc": "0x200738a",
+      "bytes": "e28f",
+      "operation": "sp += -68",
+      "line": "200738a:    e2 8f             \tsp += -68"
+    },
+    {
+      "pc": "0x200738c",
+      "bytes": "0fd6",
+      "operation": "r15 = r0  #",
+      "line": "200738c:    0f d6             \tr15 = r0  #"
+    },
+    {
+      "pc": "0x200738e",
+      "bytes": "043e",
+      "operation": "r4 = [sp+120]",
+      "line": "200738e:    04 3e             \t\t r4 = [sp+120]"
+    },
+    {
+      "pc": "0x2007390",
+      "bytes": "8426",
+      "operation": "[sp+24] = r4",
+      "line": "2007390:    84 26             \t[sp+24] = r4"
+    },
+    {
+      "pc": "0x2007392",
+      "bytes": "60ffff201f03",
+      "operation": "if ((r2 & 0xFF) == 0) goto 1598 <voice_run_generic+0x64E : 20079d6 >",
+      "line": "2007392:    60 ff ff 20 1f 03 \tif ((r2 & 0xFF) == 0) goto 1598 <voice_run_generic+0x64E : 20079d6 >"
+    },
+    {
+      "pc": "0x2007398",
+      "bytes": "2017",
+      "operation": "r0 = r2.b0 (u)",
+      "line": "2007398:    20 17             \tr0 = r2.b0 (u)"
+    }
+  ],
+  "generic_results_and_loop": [
+    {
+      "pc": "0x2007994",
+      "bytes": "d0ecf013",
+      "operation": "r1 = [r15+48]",
+      "line": "2007994:    d0 ec f0 13       \tr1 = [r15+48]"
+    },
+    {
+      "pc": "0x2007998",
+      "bytes": "3ff50106",
+      "operation": "r0 = r0 - r6 (f)  #",
+      "line": "2007998:    3f f5 01 06       \tr0 = r0 - r6 (f)  #"
+    },
+    {
+      "pc": "0x200799c",
+      "bytes": "0229",
+      "operation": "r2 = [sp+36]",
+      "line": "200799c:    02 29             \t\t r2 = [sp+36]"
+    },
+    {
+      "pc": "0x200799e",
+      "bytes": "3fe51760",
+      "operation": "r6 += r1 * r0 (f)",
+      "line": "200799e:    3f e5 17 60       \tr6 += r1 * r0 (f)"
+    },
+    {
+      "pc": "0x20079a2",
+      "bytes": "e7e07e55",
+      "operation": "r7 = r5 + 0x3F800000",
+      "line": "20079a2:    e7 e0 7e 55       \tr7 = r5 + 0x3F800000"
+    },
+    {
+      "pc": "0x20079a6",
+      "bytes": "8256",
+      "operation": "if (r2 != 0) goto 44 <voice_run_generic+0x64C : 20079d4 >",
+      "line": "20079a6:    82 56             \tif (r2 != 0) goto 44 <voice_run_generic+0x64C : 20079d4 >"
+    },
+    {
+      "pc": "0x20079a8",
+      "bytes": "33e80090",
+      "operation": "if (r3 == 0) {",
+      "line": "20079a8:    33 e8 00 90       \tif (r3 == 0) {"
+    },
+    {
+      "pc": "0x20079ac",
+      "bytes": "0026",
+      "operation": "r0 = [sp+24]",
+      "line": "20079ac:    00 26             \t\tr0 = [sp+24]"
+    },
+    {
+      "pc": "0x20079ae",
+      "bytes": "3fe50006",
+      "operation": "r0 = r0 + r6 (f)",
+      "line": "20079ae:    3f e5 00 06       \t\tr0 = r0 + r6 (f)"
+    },
+    {
+      "pc": "0x20079b2",
+      "bytes": "8026",
+      "operation": "[sp+24] = r0",
+      "line": "20079b2:    80 26             \t\t[sp+24] = r0"
+    },
+    {
+      "pc": "0x20079b4",
+      "bytes": "d0ecb160",
+      "operation": "[r11+0] = r6",
+      "line": "20079b4:    d0 ec b1 60       \t\t[r11+0] = r6"
+    },
+    {
+      "pc": "0x20079b8",
+      "bytes": "d4e91ce0",
+      "operation": "r14 = [sp+28]",
+      "line": "20079b8:    d4 e9 1c e0       \tr14 = [sp+28]"
+    },
+    {
+      "pc": "0x20079bc",
+      "bytes": "0030",
+      "operation": "r0 = [sp+64]",
+      "line": "20079bc:    00 30             \tr0 = [sp+64]"
+    },
+    {
+      "pc": "0x20079be",
+      "bytes": "00f1bc00",
+      "operation": "r0 = r0 + 188  #",
+      "line": "20079be:    00 f1 bc 00       \tr0 = r0 + 188  #"
+    },
+    {
+      "pc": "0x20079c2",
+      "bytes": "012a",
+      "operation": "r1 = [sp+40]",
+      "line": "20079c2:    01 2a             \t\t r1 = [sp+40]"
+    },
+    {
+      "pc": "0x20079c4",
+      "bytes": "09e10190",
+      "operation": "r9 = r9 + 1",
+      "line": "20079c4:    09 e1 01 90       \tr9 = r9 + 1"
+    },
+    {
+      "pc": "0x20079c8",
+      "bytes": "0be104b0",
+      "operation": "r11 = r11 + 4",
+      "line": "20079c8:    0b e1 04 b0       \tr11 = r11 + 4"
+    },
+    {
+      "pc": "0x20079cc",
+      "bytes": "43ff009166fd",
+      "operation": "if (r9 < r1) goto -1332 <voice_run_generic+0x116 : 200749e >",
+      "line": "20079cc:    43 ff 00 91 66 fd \tif (r9 < r1) goto -1332 <voice_run_generic+0x116 : 200749e >"
+    },
+    {
+      "pc": "0x20079d2",
+      "bytes": "0481",
+      "operation": "goto 2 <voice_run_generic+0x64E : 20079d6 >",
+      "line": "20079d2:    04 81             \tgoto 2 <voice_run_generic+0x64E : 20079d6 >"
+    },
+    {
+      "pc": "0x20079d4",
+      "bytes": "8626",
+      "operation": "[sp+24] = r6",
+      "line": "20079d4:    86 26             \t[sp+24] = r6"
+    },
+    {
+      "pc": "0x20079d6",
+      "bytes": "0026",
+      "operation": "r0 = [sp+24]",
+      "line": "20079d6:    00 26             \tr0 = [sp+24]"
+    },
+    {
+      "pc": "0x20079d8",
+      "bytes": "0291",
+      "operation": "sp += 68",
+      "line": "20079d8:    02 91             \tsp += 68"
+    },
+    {
+      "pc": "0x20079da",
+      "bytes": "5f04",
+      "operation": "{pc, r15-r4} = [sp++]",
+      "line": "20079da:    5f 04             \t{pc, r15-r4} = [sp++]"
+    }
+  ],
+  "sites": [
+    {
+      "name": "main_scalar_poly",
+      "pc": "0x200a5d2",
+      "call_register": "r6",
+      "span": "513: one scalar voice",
+      "terms": "NULL",
+      "fifth_float_word": "zero at caller SP",
+      "instructions": [
+        {
+          "pc": "0x200a5ba",
+          "bytes": "67d6",
+          "operation": "r7 = r6  #",
+          "line": "200a5ba:    67 d6             \tr7 = r6  #"
+        },
+        {
+          "pc": "0x200a5bc",
+          "bytes": "7060",
+          "operation": "r0 = [r7+0] ",
+          "line": "200a5bc:    70 60             \t\t r0 = [r7+0]"
+        },
+        {
+          "pc": "0x200a5be",
+          "bytes": "c2ff88730002",
+          "operation": "r2 = 33584008 <voice_run_generic : 2007388 >",
+          "line": "200a5be:    c2 ff 88 73 00 02 \tr2 = 33584008 <voice_run_generic : 2007388 >"
+        },
+        {
+          "pc": "0x200a5c4",
+          "bytes": "861c",
+          "operation": "r6 = r0 + r2",
+          "line": "200a5c4:    86 1c             \tr6 = r0 + r2"
+        },
+        {
+          "pc": "0x200a5c6",
+          "bytes": "4320",
+          "operation": "r3 = 0",
+          "line": "200a5c6:    43 20             \tr3 = 0"
+        },
+        {
+          "pc": "0x200a5c8",
+          "bytes": "4020",
+          "operation": "r0 = 0",
+          "line": "200a5c8:    40 20             \tr0 = 0"
+        },
+        {
+          "pc": "0x200a5ca",
+          "bytes": "42f00102",
+          "operation": "r2 = 513  # <firmware/src/dsp/master.c+0x200 : 200 >",
+          "line": "200a5ca:    42 f0 01 02       \tr2 = 513  # <firmware/src/dsp/master.c+0x200 : 200 >"
+        },
+        {
+          "pc": "0x200a5ce",
+          "bytes": "8020",
+          "operation": "[sp] = r0",
+          "line": "200a5ce:    80 20             \t\t [sp] = r0"
+        },
+        {
+          "pc": "0x200a5d0",
+          "bytes": "d016",
+          "operation": "r0 = r13",
+          "line": "200a5d0:    d0 16             \tr0 = r13"
+        },
+        {
+          "pc": "0x200a5d2",
+          "bytes": "c600",
+          "operation": "call r6",
+          "line": "200a5d2:    c6 00             \tcall r6"
+        },
+        {
+          "pc": "0x200a5d4",
+          "bytes": "7616",
+          "operation": "r6 = r7",
+          "line": "200a5d4:    76 16             \tr6 = r7"
+        }
+      ]
+    },
+    {
+      "name": "main_summed_root_range",
+      "pc": "0x200a612",
+      "call_register": "r4",
+      "span": "(6-first)|0x100",
+      "terms": "NULL",
+      "fifth_float_word": "live r8 sum stored at 0x0200a5f0",
+      "instructions": [
+        {
+          "pc": "0x200a5ee",
+          "bytes": "7160",
+          "operation": "r1 = [r7+0] ",
+          "line": "200a5ee:    71 60             \tr1 = [r7+0]"
+        },
+        {
+          "pc": "0x200a5f0",
+          "bytes": "d4e90180",
+          "operation": "[sp] = r8",
+          "line": "200a5f0:    d4 e9 01 80       \t[sp] = r8"
+        },
+        {
+          "pc": "0x200a5f4",
+          "bytes": "c2ff88730002",
+          "operation": "r2 = 33584008 <voice_run_generic : 2007388 >",
+          "line": "200a5f4:    c2 ff 88 73 00 02 \tr2 = 33584008 <voice_run_generic : 2007388 >"
+        },
+        {
+          "pc": "0x200a5fa",
+          "bytes": "941c",
+          "operation": "r4 = r1 + r2",
+          "line": "200a5fa:    94 1c             \tr4 = r1 + r2"
+        },
+        {
+          "pc": "0x200a5fc",
+          "bytes": "e1e1b800",
+          "operation": "r1 = r0 * 0xB8",
+          "line": "200a5fc:    e1 e1 b8 00       \tr1 = r0 * 0xB8"
+        },
+        {
+          "pc": "0x200a600",
+          "bytes": "d118",
+          "operation": "r1 += r13",
+          "line": "200a600:    d1 18             \tr1 += r13"
+        },
+        {
+          "pc": "0x200a602",
+          "bytes": "01e14813",
+          "operation": "r1 = r1 + 840",
+          "line": "200a602:    01 e1 48 13       \tr1 = r1 + 840"
+        },
+        {
+          "pc": "0x200a606",
+          "bytes": "a0e00600",
+          "operation": "r0 = 0x6 - r0",
+          "line": "200a606:    a0 e0 06 00       \tr0 = 0x6 - r0"
+        },
+        {
+          "pc": "0x200a60a",
+          "bytes": "42e1800f",
+          "operation": "r2 = r0 | 0x100",
+          "line": "200a60a:    42 e1 80 0f       \tr2 = r0 | 0x100"
+        },
+        {
+          "pc": "0x200a60e",
+          "bytes": "4320",
+          "operation": "r3 = 0",
+          "line": "200a60e:    43 20             \tr3 = 0"
+        },
+        {
+          "pc": "0x200a610",
+          "bytes": "d016",
+          "operation": "r0 = r13",
+          "line": "200a610:    d0 16             \tr0 = r13"
+        },
+        {
+          "pc": "0x200a612",
+          "bytes": "c400",
+          "operation": "call r4",
+          "line": "200a612:    c4 00             \tcall r4"
+        },
+        {
+          "pc": "0x200a614",
+          "bytes": "08d6",
+          "operation": "r8 = r0  #",
+          "line": "200a614:    08 d6             \tr8 = r0  #"
+        }
+      ]
+    },
+    {
+      "name": "main_scalar_mono",
+      "pc": "0x200a646",
+      "call_register": "r4",
+      "span": "513: one scalar voice",
+      "terms": "NULL",
+      "fifth_float_word": "zero r5 at caller SP",
+      "instructions": [
+        {
+          "pc": "0x200a62e",
+          "bytes": "42f00102",
+          "operation": "r2 = 513  # <firmware/src/dsp/master.c+0x200 : 200 >",
+          "line": "200a62e:    42 f0 01 02       \tr2 = 513  # <firmware/src/dsp/master.c+0x200 : 200 >"
+        },
+        {
+          "pc": "0x200a632",
+          "bytes": "7060",
+          "operation": "r0 = [r7+0] ",
+          "line": "200a632:    70 60             \t\t r0 = [r7+0]"
+        },
+        {
+          "pc": "0x200a634",
+          "bytes": "c1ff88730002",
+          "operation": "r1 = 33584008 <voice_run_generic : 2007388 >",
+          "line": "200a634:    c1 ff 88 73 00 02 \tr1 = 33584008 <voice_run_generic : 2007388 >"
+        },
+        {
+          "pc": "0x200a63a",
+          "bytes": "0cdc",
+          "operation": "r4 = r0 + r1  #",
+          "line": "200a63a:    0c dc             \tr4 = r0 + r1  #"
+        },
+        {
+          "pc": "0x200a63c",
+          "bytes": "8520",
+          "operation": "[sp] = r5",
+          "line": "200a63c:    85 20             \t\t [sp] = r5"
+        },
+        {
+          "pc": "0x200a63e",
+          "bytes": "4320",
+          "operation": "r3 = 0",
+          "line": "200a63e:    43 20             \tr3 = 0"
+        },
+        {
+          "pc": "0x200a640",
+          "bytes": "d016",
+          "operation": "r0 = r13",
+          "line": "200a640:    d0 16             \tr0 = r13"
+        },
+        {
+          "pc": "0x200a642",
+          "bytes": "d4e90c11",
+          "operation": "r1 = [sp+268]",
+          "line": "200a642:    d4 e9 0c 11       \tr1 = [sp+268]"
+        },
+        {
+          "pc": "0x200a646",
+          "bytes": "c400",
+          "operation": "call r4",
+          "line": "200a646:    c4 00             \tcall r4"
+        },
+        {
+          "pc": "0x200a648",
+          "bytes": "0816",
+          "operation": "r8 = r0",
+          "line": "200a648:    08 16             \tr8 = r0"
+        }
+      ]
+    },
+    {
+      "name": "main_lower_range",
+      "pc": "0x200aa20",
+      "call_register": "r7",
+      "span": "1: lower voice count",
+      "terms": "NULL",
+      "fifth_float_word": "zero at caller SP, packed instruction reads pre-packet r0",
+      "instructions": [
+        {
+          "pc": "0x200aa02",
+          "bytes": "c0ff1026c501",
+          "operation": "r0 = 29697552 <s1_hot_delta : 1c52610 >",
+          "line": "200aa02:    c0 ff 10 26 c5 01 \tr0 = 29697552 <s1_hot_delta : 1c52610 >"
+        },
+        {
+          "pc": "0x200aa08",
+          "bytes": "0060",
+          "operation": "r0 = [r0+0] ",
+          "line": "200aa08:    00 60             \tr0 = [r0+0]"
+        },
+        {
+          "pc": "0x200aa0a",
+          "bytes": "c1ff88730002",
+          "operation": "r1 = 33584008 <voice_run_generic : 2007388 >",
+          "line": "200aa0a:    c1 ff 88 73 00 02 \tr1 = 33584008 <voice_run_generic : 2007388 >"
+        },
+        {
+          "pc": "0x200aa10",
+          "bytes": "0f1c",
+          "operation": "r7 = r0 + r1",
+          "line": "200aa10:    0f 1c             \tr7 = r0 + r1"
+        },
+        {
+          "pc": "0x200aa12",
+          "bytes": "4221",
+          "operation": "r2 = 1",
+          "line": "200aa12:    42 21             \tr2 = 1"
+        },
+        {
+          "pc": "0x200aa14",
+          "bytes": "4320",
+          "operation": "r3 = 0",
+          "line": "200aa14:    43 20             \tr3 = 0"
+        },
+        {
+          "pc": "0x200aa16",
+          "bytes": "4020",
+          "operation": "r0 = 0",
+          "line": "200aa16:    40 20             \tr0 = 0"
+        },
+        {
+          "pc": "0x200aa18",
+          "bytes": "d0d6",
+          "operation": "r0 = r13  #",
+          "line": "200aa18:    d0 d6             \tr0 = r13  #"
+        },
+        {
+          "pc": "0x200aa1a",
+          "bytes": "8020",
+          "operation": "[sp] = r0",
+          "line": "200aa1a:    80 20             \t\t [sp] = r0"
+        },
+        {
+          "pc": "0x200aa1c",
+          "bytes": "d4e90c11",
+          "operation": "r1 = [sp+268]",
+          "line": "200aa1c:    d4 e9 0c 11       \tr1 = [sp+268]"
+        },
+        {
+          "pc": "0x200aa20",
+          "bytes": "c700",
+          "operation": "call r7",
+          "line": "200aa20:    c7 00             \tcall r7"
+        },
+        {
+          "pc": "0x200aa22",
+          "bytes": "273d",
+          "operation": "r7 = [sp+244]",
+          "line": "200aa22:    27 3d             \tr7 = [sp+244]"
+        },
+        {
+          "pc": "0x200aa24",
+          "bytes": "1482",
+          "operation": "goto 68 <s1c_render+0xB9A : 200aa6a >",
+          "line": "200aa24:    14 82             \tgoto 68 <s1c_render+0xB9A : 200aa6a >"
+        }
+      ]
+    },
+    {
+      "name": "main_lower_scalar_fallback",
+      "pc": "0x200aa60",
+      "call_register": "r7",
+      "span": "513: one scalar voice",
+      "terms": "NULL",
+      "fifth_float_word": "zero at caller SP, packed instruction reads pre-packet r0",
+      "instructions": [
+        {
+          "pc": "0x200aa40",
+          "bytes": "c0ff1026c501",
+          "operation": "r0 = 29697552 <s1_hot_delta : 1c52610 >",
+          "line": "200aa40:    c0 ff 10 26 c5 01 \tr0 = 29697552 <s1_hot_delta : 1c52610 >"
+        },
+        {
+          "pc": "0x200aa46",
+          "bytes": "42f00102",
+          "operation": "r2 = 513  # <firmware/src/dsp/master.c+0x200 : 200 >",
+          "line": "200aa46:    42 f0 01 02       \tr2 = 513  # <firmware/src/dsp/master.c+0x200 : 200 >"
+        },
+        {
+          "pc": "0x200aa4a",
+          "bytes": "0060",
+          "operation": "r0 = [r0+0] ",
+          "line": "200aa4a:    00 60             \t\t r0 = [r0+0]"
+        },
+        {
+          "pc": "0x200aa4c",
+          "bytes": "c1ff88730002",
+          "operation": "r1 = 33584008 <voice_run_generic : 2007388 >",
+          "line": "200aa4c:    c1 ff 88 73 00 02 \tr1 = 33584008 <voice_run_generic : 2007388 >"
+        },
+        {
+          "pc": "0x200aa52",
+          "bytes": "0f1c",
+          "operation": "r7 = r0 + r1",
+          "line": "200aa52:    0f 1c             \tr7 = r0 + r1"
+        },
+        {
+          "pc": "0x200aa54",
+          "bytes": "4320",
+          "operation": "r3 = 0",
+          "line": "200aa54:    43 20             \tr3 = 0"
+        },
+        {
+          "pc": "0x200aa56",
+          "bytes": "4020",
+          "operation": "r0 = 0",
+          "line": "200aa56:    40 20             \tr0 = 0"
+        },
+        {
+          "pc": "0x200aa58",
+          "bytes": "d0d6",
+          "operation": "r0 = r13  #",
+          "line": "200aa58:    d0 d6             \tr0 = r13  #"
+        },
+        {
+          "pc": "0x200aa5a",
+          "bytes": "8020",
+          "operation": "[sp] = r0",
+          "line": "200aa5a:    80 20             \t\t [sp] = r0"
+        },
+        {
+          "pc": "0x200aa5c",
+          "bytes": "d4e90c11",
+          "operation": "r1 = [sp+268]",
+          "line": "200aa5c:    d4 e9 0c 11       \tr1 = [sp+268]"
+        },
+        {
+          "pc": "0x200aa60",
+          "bytes": "c700",
+          "operation": "call r7",
+          "line": "200aa60:    c7 00             \tcall r7"
+        },
+        {
+          "pc": "0x200aa62",
+          "bytes": "273d",
+          "operation": "r7 = [sp+244]",
+          "line": "200aa62:    27 3d             \tr7 = [sp+244]"
+        }
+      ]
+    },
+    {
+      "name": "worker_scalar_fallback",
+      "pc": "0x200b2a6",
+      "call_register": "r7",
+      "span": "513: one scalar voice",
+      "terms": "NULL",
+      "fifth_float_word": "zero r9 stored at 0x0200b2a0",
+      "instructions": [
+        {
+          "pc": "0x200b292",
+          "bytes": "d0ecc000",
+          "operation": "r0 = [r12+0]",
+          "line": "200b292:    d0 ec c0 00       \tr0 = [r12+0]"
+        },
+        {
+          "pc": "0x200b296",
+          "bytes": "b4e0007d",
+          "operation": "r7 = r0 + r13",
+          "line": "200b296:    b4 e0 00 7d       \tr7 = r0 + r13"
+        },
+        {
+          "pc": "0x200b29a",
+          "bytes": "42e00102",
+          "operation": "r2 = 513 <firmware/src/dsp/master.c+0x200 : 200 >",
+          "line": "200b29a:    42 e0 01 02       \tr2 = 513 <firmware/src/dsp/master.c+0x200 : 200 >"
+        },
+        {
+          "pc": "0x200b29e",
+          "bytes": "4320",
+          "operation": "r3 = 0",
+          "line": "200b29e:    43 20             \tr3 = 0"
+        },
+        {
+          "pc": "0x200b2a0",
+          "bytes": "d4e90190",
+          "operation": "[sp] = r9",
+          "line": "200b2a0:    d4 e9 01 90       \t[sp] = r9"
+        },
+        {
+          "pc": "0x200b2a4",
+          "bytes": "4016",
+          "operation": "r0 = r4",
+          "line": "200b2a4:    40 16             \tr0 = r4"
+        },
+        {
+          "pc": "0x200b2a6",
+          "bytes": "c700",
+          "operation": "call r7",
+          "line": "200b2a6:    c7 00             \tcall r7"
+        },
+        {
+          "pc": "0x200b2a8",
+          "bytes": "d8ec430b",
+          "operation": "[r4+r11] = r0",
+          "line": "200b2a8:    d8 ec 43 0b       \t[r4+r11] = r0"
+        }
+      ]
+    },
+    {
+      "name": "worker_upper_terms",
+      "pc": "0x200b2da",
+      "call_register": "r5",
+      "span": "5: upper voice count",
+      "terms": "slot term row",
+      "fifth_float_word": "zero r9 stored at 0x0200b2d2",
+      "instructions": [
+        {
+          "pc": "0x200b2ba",
+          "bytes": "d0ecc000",
+          "operation": "r0 = [r12+0]",
+          "line": "200b2ba:    d0 ec c0 00       \tr0 = [r12+0]"
+        },
+        {
+          "pc": "0x200b2be",
+          "bytes": "b4f0005d",
+          "operation": "r5 = r0 + r13  #",
+          "line": "200b2be:    b4 f0 00 5d       \tr5 = r0 + r13  #"
+        },
+        {
+          "pc": "0x200b2c2",
+          "bytes": "0024",
+          "operation": "r0 = [sp+16]",
+          "line": "200b2c2:    00 24             \t\t r0 = [sp+16]"
+        },
+        {
+          "pc": "0x200b2c4",
+          "bytes": "4018",
+          "operation": "r0 += r4",
+          "line": "200b2c4:    40 18             \tr0 += r4"
+        },
+        {
+          "pc": "0x200b2c6",
+          "bytes": "e1e11460",
+          "operation": "r1 = r6 * 0x14",
+          "line": "200b2c6:    e1 e1 14 60       \tr1 = r6 * 0x14"
+        },
+        {
+          "pc": "0x200b2ca",
+          "bytes": "1018",
+          "operation": "r0 += r1",
+          "line": "200b2ca:    10 18             \tr0 += r1"
+        },
+        {
+          "pc": "0x200b2cc",
+          "bytes": "03e1280b",
+          "operation": "r3 = r0 + 2856",
+          "line": "200b2cc:    03 e1 28 0b       \tr3 = r0 + 2856"
+        },
+        {
+          "pc": "0x200b2d0",
+          "bytes": "4225",
+          "operation": "r2 = 5",
+          "line": "200b2d0:    42 25             \tr2 = 5"
+        },
+        {
+          "pc": "0x200b2d2",
+          "bytes": "d4e90190",
+          "operation": "[sp] = r9",
+          "line": "200b2d2:    d4 e9 01 90       \t[sp] = r9"
+        },
+        {
+          "pc": "0x200b2d6",
+          "bytes": "40d6",
+          "operation": "r0 = r4  #",
+          "line": "200b2d6:    40 d6             \tr0 = r4  #"
+        },
+        {
+          "pc": "0x200b2d8",
+          "bytes": "0125",
+          "operation": "r1 = [sp+20]",
+          "line": "200b2d8:    01 25             \t\t r1 = [sp+20]"
+        },
+        {
+          "pc": "0x200b2da",
+          "bytes": "c500",
+          "operation": "call r5",
+          "line": "200b2da:    c5 00             \tcall r5"
+        },
+        {
+          "pc": "0x200b2dc",
+          "bytes": "c621",
+          "operation": "r6 += 1",
+          "line": "200b2dc:    c6 21             \tr6 += 1"
+        }
+      ]
+    }
+  ],
+  "worker_hot_entry_materialization": [
+    {
+      "pc": "0x200b1bc",
+      "bytes": "ccff1026c501",
+      "operation": "r12 = 29697552 <s1_hot_delta : 1c52610 >",
+      "line": "200b1bc:    cc ff 10 26 c5 01 \tr12 = 29697552 <s1_hot_delta : 1c52610 >"
+    },
+    {
+      "pc": "0x200b1c2",
+      "bytes": "cdff88730002",
+      "operation": "r13 = 33584008 <voice_run_generic : 2007388 >",
+      "line": "200b1c2:    cd ff 88 73 00 02 \tr13 = 33584008 <voice_run_generic : 2007388 >"
+    },
+    {
+      "pc": "0x200b1c8",
+      "bytes": "ceff1e180002",
+      "operation": "r14 = 33560606 <voice_run_prepared_edge : 200181e >",
+      "line": "200b1c8:    ce ff 1e 18 00 02 \tr14 = 33560606 <voice_run_prepared_edge : 200181e >"
+    }
+  ],
+  "pointer_target": "All listed callers form voice_run_generic's linked address plus s1_hot_delta; source and copied caller/kernel are within the audited permanent island.",
+  "source_wrapper_note": "The S1 voice_run source wrapper is inlined into its callers. The separate named voice_run symbol at 0x0201bf7a belongs to D8 and is not this ABI entry.",
+  "limitations": [
+    "R3 parallel packets read operands before the packet; sequential interpretation of printed lines can misclassify outgoing stack values.",
+    "Raw return values, caller sums and mode behavior still require actual native semantic probes."
+  ]
+}

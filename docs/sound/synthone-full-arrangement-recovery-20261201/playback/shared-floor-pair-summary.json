@@ -1,0 +1,137 @@
+{
+  "scope": "Fresh shared-floor matched pair on FMAC; separate from outline, compact cache and historical ledger",
+  "native_source": "73555c670aaae1b83eaa60e51c299328160f4a9e",
+  "immediate_comparator": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "pristine_source": "a75116c5f96cbd975feb18aff89a18f3b29e4041",
+  "build_and_code_summary": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/fit-code-stack-summary.json",
+    "bytes": 28954,
+    "sha256": "86345436c49d42aba88e860a86d931716a283000e6df9f33eeaa6fe72c6c03de"
+  },
+  "separate_native_parity_receipt": {
+    "path": "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/receipt.json",
+    "bytes": 31198,
+    "sha256": "3c6905cb0faf219fe279af372af458863c91f62e9cf6bd517a23790fd4b0cbdd"
+  },
+  "native_proof_limitation": "Bounded emulator-model proof; run01 overlay D8 input issue retained separately for classification, no hardware qualification claim.",
+  "preflight": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-preflight.json",
+    "bytes": 2889,
+    "sha256": "b7e6baf8488148e89d80e09bcb83e4f05535a72cc83cb9d18753f6760e934443"
+  },
+  "input_comparison": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-input-comparison.json",
+    "bytes": 1499,
+    "sha256": "706b2e7402a45a2dfa9d09f6f47c8c30d0a5e1ff7d8e48d36f1e659e3d78521c"
+  },
+  "target_peak_us": 10809,
+  "strict_clock_mhz": 360,
+  "cycle_ticks": 8,
+  "flags_sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc",
+  "profiling": false,
+  "rows": [
+    {
+      "preset": 660,
+      "owner": "b",
+      "duration_ms": 8000,
+      "offset_ms": 0,
+      "peak_callback_us": 12063,
+      "raw_late": 32,
+      "audio_xruns": 32,
+      "dma_failed_edge_count": 63,
+      "dma_scored_halves": 627,
+      "dma_incomplete_refills": 63,
+      "dma_modified_active_banks": 31,
+      "nonzero_same_bank_repeats": 32,
+      "guard_activations": 1,
+      "full_drum_tails": false,
+      "load_verified": true,
+      "authored_parameters_verified": true,
+      "mixer_delay_verified": true,
+      "timing_pass": false,
+      "pass": false,
+      "delta_vs_fmac_us": 54,
+      "delta_vs_pristine_us": -1405,
+      "observed_stack_usage_bytes": {
+        "core0_irq": 2504,
+        "core1_user": 2128
+      },
+      "observed_stack_usage_delta_vs_fmac_bytes": {
+        "core0_irq": -36,
+        "core1_user": 0
+      },
+      "capture_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-elite-p660-owner-b-8s/capture-receipt.json",
+        "bytes": 5615,
+        "sha256": "8fce0c5dbe4d35ff8aa16a830216976ba9447843005af97293a60ff9a9360121"
+      },
+      "comparisons": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-elite-p660-owner-b-8s/comparisons.json",
+        "bytes": 5987,
+        "sha256": "4cb352e3a7431649a8eeef6ca580c9f3ad48c0ee889f7fb852f4aadaac75763f"
+      },
+      "runtime_placement": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-elite-p660-owner-b-8s/runtime-placement.json",
+        "bytes": 4001,
+        "sha256": "4a23f3b6df7e5e77cb41f14ce7b70b382cddc68a07a78b58557fd966b59154ad"
+      },
+      "stack_markers": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-elite-p660-owner-b-8s/stack-markers.json",
+        "bytes": 2356,
+        "sha256": "5948ec8182853d9e6a46b3b980efcd90bdc4cf83c4e620296752db57d6b8486d"
+      }
+    },
+    {
+      "preset": 893,
+      "owner": "a",
+      "duration_ms": 8000,
+      "offset_ms": 0,
+      "peak_callback_us": 12155,
+      "raw_late": 60,
+      "audio_xruns": 60,
+      "dma_failed_edge_count": 119,
+      "dma_scored_halves": 627,
+      "dma_incomplete_refills": 119,
+      "dma_modified_active_banks": 60,
+      "nonzero_same_bank_repeats": 59,
+      "guard_activations": 1,
+      "full_drum_tails": false,
+      "load_verified": true,
+      "authored_parameters_verified": true,
+      "mixer_delay_verified": true,
+      "timing_pass": false,
+      "pass": false,
+      "delta_vs_fmac_us": 13,
+      "delta_vs_pristine_us": -1485,
+      "observed_stack_usage_bytes": {
+        "core0_irq": 2528,
+        "core1_user": 2128
+      },
+      "observed_stack_usage_delta_vs_fmac_bytes": {
+        "core0_irq": -24,
+        "core1_user": 0
+      },
+      "capture_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-elite-p893-owner-a-8s/capture-receipt.json",
+        "bytes": 5615,
+        "sha256": "b45e8291c34a5b35fc38e67e3342b6b5bae9e24fe6133511fef02aa0e09d79fb"
+      },
+      "comparisons": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-elite-p893-owner-a-8s/comparisons.json",
+        "bytes": 6001,
+        "sha256": "a919e03f78596dceb996bdbd30af6b49fda4ec5457d07bcc14011e240d2d0cf8"
+      },
+      "runtime_placement": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-elite-p893-owner-a-8s/runtime-placement.json",
+        "bytes": 3998,
+        "sha256": "a44bdc0405d8e8a7ba2d760ca28c85704f7729f55a358919f31327d5d3557a51"
+      },
+      "stack_markers": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-elite-p893-owner-a-8s/stack-markers.json",
+        "bytes": 2356,
+        "sha256": "af992bbe425c3a50de438c7ed55f94b056132cafa16e2501036346507bbf1912"
+      }
+    }
+  ],
+  "conclusion": "The recorded untouched strict reports determine acceptance. No wider grid, longer shot or Pro workload qualification."
+}

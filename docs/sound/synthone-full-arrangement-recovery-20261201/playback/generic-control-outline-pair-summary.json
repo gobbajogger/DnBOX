@@ -1,0 +1,131 @@
+{
+  "scope": "Fresh generic-control-outline matched pair on FMAC; separate from compact cache and historical ledger",
+  "native_source": "ed26b8c856e6ea3c66a6ff8f083f82d256cc16cd",
+  "immediate_comparator": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "pristine_source": "a75116c5f96cbd975feb18aff89a18f3b29e4041",
+  "build_and_code_summary": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/fit-code-stack-summary.json",
+    "bytes": 20747,
+    "sha256": "84ef3ce87952cb26815f7521aa8a039bb3e2a1e15ad5aa284680f59ed5ba0ce9"
+  },
+  "separate_native_parity_receipt": {
+    "path": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/native-probe/run01/receipt.json",
+    "bytes": 124551,
+    "sha256": "bdde6d80cd5ece90c9ba27bcd9681200554d6b90470798b402557df29dcd5ec7"
+  },
+  "input_comparison": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-input-comparison.json",
+    "bytes": 1521,
+    "sha256": "c3ad4674d6e0a44561c43f5aa592229d8f7db5d074602012bab08228967db000"
+  },
+  "target_peak_us": 10809,
+  "strict_clock_mhz": 360,
+  "cycle_ticks": 8,
+  "flags_sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc",
+  "profiling": false,
+  "rows": [
+    {
+      "preset": 660,
+      "owner": "b",
+      "duration_ms": 8000,
+      "offset_ms": 0,
+      "peak_callback_us": 12040,
+      "raw_late": 40,
+      "audio_xruns": 40,
+      "dma_failed_edge_count": 78,
+      "dma_scored_halves": 627,
+      "dma_incomplete_refills": 78,
+      "dma_modified_active_banks": 38,
+      "nonzero_same_bank_repeats": 39,
+      "guard_activations": 1,
+      "full_drum_tails": false,
+      "load_verified": true,
+      "authored_parameters_verified": true,
+      "mixer_delay_verified": true,
+      "timing_pass": false,
+      "pass": false,
+      "delta_vs_fmac_us": 31,
+      "delta_vs_pristine_us": -1428,
+      "observed_stack_usage_bytes": {
+        "core0_irq": 2516,
+        "core1_user": 2128
+      },
+      "observed_stack_usage_delta_vs_fmac_bytes": {
+        "core0_irq": -24,
+        "core1_user": 0
+      },
+      "capture_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s/capture-receipt.json",
+        "bytes": 5791,
+        "sha256": "77e1951ebed7f622b63f5e5f95f3973efc457b407d261c582ba2e7e47ccda30e"
+      },
+      "comparisons": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s/comparisons.json",
+        "bytes": 6020,
+        "sha256": "cf054b128ab3a94abca046a607a1314312d63cf2c7e3263c7e2cca55e66dd63d"
+      },
+      "runtime_placement": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s/runtime-placement.json",
+        "bytes": 4067,
+        "sha256": "982a82a3ccdc4aa1439e7fdfea9883eedcfb1e3b1fa866bdfb20d9d4f199d017"
+      },
+      "stack_markers": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p660-owner-b-8s/stack-markers.json",
+        "bytes": 2389,
+        "sha256": "59ef15e2e1cff06777d4f4e9352e416f9d7b9b665f5836467497837064160706"
+      }
+    },
+    {
+      "preset": 893,
+      "owner": "a",
+      "duration_ms": 8000,
+      "offset_ms": 0,
+      "peak_callback_us": 12179,
+      "raw_late": 64,
+      "audio_xruns": 64,
+      "dma_failed_edge_count": 128,
+      "dma_scored_halves": 627,
+      "dma_incomplete_refills": 128,
+      "dma_modified_active_banks": 64,
+      "nonzero_same_bank_repeats": 64,
+      "guard_activations": 1,
+      "full_drum_tails": false,
+      "load_verified": true,
+      "authored_parameters_verified": true,
+      "mixer_delay_verified": true,
+      "timing_pass": false,
+      "pass": false,
+      "delta_vs_fmac_us": 37,
+      "delta_vs_pristine_us": -1461,
+      "observed_stack_usage_bytes": {
+        "core0_irq": 2492,
+        "core1_user": 2128
+      },
+      "observed_stack_usage_delta_vs_fmac_bytes": {
+        "core0_irq": -60,
+        "core1_user": 0
+      },
+      "capture_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p893-owner-a-8s/capture-receipt.json",
+        "bytes": 5783,
+        "sha256": "d84ebd0aee4c89ff8b3e73f259048d8b49ce730ad28ade7c26fae79b87e59553"
+      },
+      "comparisons": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p893-owner-a-8s/comparisons.json",
+        "bytes": 6035,
+        "sha256": "719ff9a0ca2c0a27ac3709f60e6ddd482482d56112c0f31d0d47bd8ff021617b"
+      },
+      "runtime_placement": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p893-owner-a-8s/runtime-placement.json",
+        "bytes": 4066,
+        "sha256": "19f44e69f83276340cffdc598fd9bc448fda1bfde0123a1f05bb076f6440c8bd"
+      },
+      "stack_markers": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p893-owner-a-8s/stack-markers.json",
+        "bytes": 2389,
+        "sha256": "db33ab3166ccbd1e213653cf02d1f15388c4e8cba0644d6ef026b6d0d47e31ff"
+      }
+    }
+  ],
+  "conclusion": "The recorded untouched strict reports determine acceptance. No wider grid, longer shot or Pro workload qualification."
+}

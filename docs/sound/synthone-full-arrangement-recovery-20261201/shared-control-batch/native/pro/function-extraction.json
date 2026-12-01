@@ -1,0 +1,217 @@
+{
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-pro/smk37/x0x.elf",
+    "bytes": 671524,
+    "sha256": "1c9d6ae32bc9e4208d4b0c05ebc4292678bed2249aa679c8002faca3c7f1846b"
+  },
+  "functions": {
+    "voice_update_shared_controls": {
+      "address": "0x2006b0a",
+      "bytes": 1288,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x2006b0a",
+        "--stop-address=0x2007012",
+        "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "7a4e76a477807fbbb5f6a76fbf31d6c867204164bea2d124255e3f64aef019a4",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/voice_update_shared_controls.function.txt",
+      "listing_sha256": "11b6fc8350e77ea7001bb4bdebe98692bc8c017e0a1cb0daec0fc1ba003c66d4",
+      "stack_operations": [
+        " 2006b0a:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 2006b0c:    e2 9c             \tsp += -16",
+        " 2006fe2:    02 84             \tsp += 16",
+        " 2006fe4:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "voice_update_prepared_controls": {
+      "address": "0x2001708",
+      "bytes": 140,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x2001708",
+        "--stop-address=0x2001794",
+        "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "12e7b3d3e6e4d74bf0ba02e708fe841551486d8aa88c54fc6f4a71c843ebbd70",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/voice_update_prepared_controls.function.txt",
+      "listing_sha256": "e955c476824e5482653c0318ed56f500ca50db5adfd6a0d55e342c8bf8ecbdb4",
+      "stack_operations": [
+        " 2001708:    76 04             \t[--sp] = {rets, r6-r4}",
+        " 2001792:    56 04             \t{pc, r6-r4} = [sp++]"
+      ]
+    },
+    "voice_run_generic": {
+      "address": "0x2007388",
+      "bytes": 1620,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x2007388",
+        "--stop-address=0x20079dc",
+        "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "26ad4e51107aca9eb1fa2b16e6f6c023e0accd4ecd834013110d5a6fe9c46920",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/voice_run_generic.function.txt",
+      "listing_sha256": "ed978da8fb24bcc8db761a424a5916f4c59a9cd2c987d8adb86eda23174ad543",
+      "stack_operations": [
+        " 2007388:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 200738a:    e2 8f             \tsp += -68",
+        " 20079d8:    02 91             \tsp += 68",
+        " 20079da:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "voice_run_prepared_steady_edge": {
+      "address": "0x200142e",
+      "bytes": 730,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x200142e",
+        "--stop-address=0x2001708",
+        "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "145515fa820ea5f3bcb7dccac4b08bfc6db2ce177e109711859ec904a9670b64",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/voice_run_prepared_steady_edge.function.txt",
+      "listing_sha256": "d64ac18e17fb6615320e7a5e7def01e4b03c48a028e49eb5887851879c122a72",
+      "stack_operations": [
+        " 200142e:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 2001430:    e2 9e             \tsp += -8",
+        " 20016f6:    02 82             \tsp += 8",
+        " 20016f8:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "voice_run_prepared_edge": {
+      "address": "0x200181e",
+      "bytes": 1174,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x200181e",
+        "--stop-address=0x2001cb4",
+        "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "280d2a5931773eb6e456a2112b8a32308bb0b61ac28c50a47905d7e61ba129c8",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/voice_run_prepared_edge.function.txt",
+      "listing_sha256": "c47e2ab36bc079a3b301065112903944ef931a7eb126f51059b85411555af329",
+      "stack_operations": [
+        " 200181e:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 2001820:    e2 99             \tsp += -28",
+        " 2001ca4:    02 87             \tsp += 28",
+        " 2001ca6:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "voice_run_prepared": {
+      "address": "0x2001cb4",
+      "bytes": 530,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x2001cb4",
+        "--stop-address=0x2001ec6",
+        "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "356229ccdcee07d06422839854daf2a37a87b40c599f2aa34cf3ee3635642c85",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/voice_run_prepared.function.txt",
+      "listing_sha256": "ead4fcb204fc2c15bfc8cdd4a9ede42bf95dbceea8ac1942f33d55bf43ea7368",
+      "stack_operations": [
+        " 2001cb4:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 2001cb6:    e2 9e             \tsp += -8",
+        " 2001ec2:    02 82             \tsp += 8",
+        " 2001ec4:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "s1c_render": {
+      "address": "0x2009ed0",
+      "bytes": 4716,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x2009ed0",
+        "--stop-address=0x200b13c",
+        "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "9a732d76b23bac7b87ff7c80102b0c49791d114e40d86daf3d9a7b036fe14ce2",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/s1c_render.function.txt",
+      "listing_sha256": "92df8df2debfb9f110c01b3c5808b14bf0f3013cd985248fe7c3629b6a4d322b",
+      "stack_operations": [
+        " 2009ed0:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 2009ed2:    f0 e8 cc 1c       \tsp += -820",
+        " 200b0f4:    f0 e8 34 03       \tsp += 820",
+        " 200b0f8:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "split_upper": {
+      "address": "0x200b13c",
+      "bytes": 478,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x200b13c",
+        "--stop-address=0x200b31a",
+        "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "c8cae0e1c20c1c9695bb49ce07fd3c7861ce199e1f13aa12ea7b05746b8c2fec",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/split_upper.function.txt",
+      "listing_sha256": "51d3f228cf8e8b0043d065f51816f511fba007d97aeb8451f78132b71b010f0a",
+      "stack_operations": [
+        " 200b13c:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 200b13e:    e2 91             \tsp += -60",
+        " 200b316:    02 8f             \tsp += 60",
+        " 200b318:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "shape_morph": {
+      "address": "0x2007012",
+      "bytes": 520,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x2007012",
+        "--stop-address=0x200721a",
+        "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "a0684fcc8de954999ae9434023bb73ebc6bb0effb83e67adc7db51a978548b48",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/shape_morph.function.txt",
+      "listing_sha256": "608ab9bd4f535dd9c977dafc5fe842c7afc5412c07a875e92232aacdb1ce6d63",
+      "stack_operations": [
+        " 2007012:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 2007014:    e2 9c             \tsp += -16",
+        " 2007216:    02 84             \tsp += 16",
+        " 2007218:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "osc_pair": {
+      "address": "0x200721a",
+      "bytes": 366,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x200721a",
+        "--stop-address=0x2007388",
+        "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "4f7dfc85225f9071afda3e963a9eaea1dd3cf54eb552415ba6f97f7bab6f9a80",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/osc_pair.function.txt",
+      "listing_sha256": "1dcd96a9b15d47fc95160282470b7bbb30cb6104ac77de868e1e73ff9a390923",
+      "stack_operations": [
+        " 200721a:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 200721c:    e2 99             \tsp += -28",
+        " 2007384:    02 87             \tsp += 28",
+        " 2007386:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    }
+  }
+}

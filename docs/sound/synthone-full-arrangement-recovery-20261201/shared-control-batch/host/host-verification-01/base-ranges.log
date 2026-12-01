@@ -1,0 +1,3 @@
+90 direct ranges: literal visits/dense/holes/mixed-kc-gates/raw-controls/signed-zero/fractional-mono/zero-count/negative-stage/root-below-minus-one
+empty ranges: exact signed zeros/finite/infinite/NaN incoming sums; raw invalid controls untouched
+actual worker: inactive sentinel slots preserved; negative stage/root processed; two tiles published

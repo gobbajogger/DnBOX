@@ -1,0 +1,20 @@
+ 2002670:    74 04             	[--sp] = {rets, r4}
+ 2002672:    c1 ff 9a 99 ae c2 	r1 = 3266222490 <_xdata_end+0xC0A3EA0C : c2ae999a >
+ 2002678:    90 e9 80 41       	iff (r0 < r1) {
+ 200267c:    40 20             		r0 = 0
+ 200267e:    54 04             		{pc, r4} = [sp++]
+ 2002680:    c1 ff 66 66 b1 42 	r1 = 1118922342 <_xdata_end+0x40A6B6D8 : 42b16666 >
+ 2002686:    90 ee 80 01       	iff (r0 u<= r1) {
+ 200268a:    01 16             		r1 = r0
+ 200268c:    c2 ff 3b aa b8 3f 	r2 = 1069066811 <_xdata_end+0x3DADFAAC : 3fb8aa3a >
+ 2002692:    60 e0 7c 05       	r0 = 0x3F000000
+ 2002696:    3f e5 17 02       	r0 += r1 * r2 (f)
+ 200269a:    3f e5 3f 00       	r0 = ftoi(r0) (floor)
+ 200269e:    3f e5 8f 30       	r3 = itof(r0)
+ 20026a2:    c4 ff 00 72 31 3f 	r4 = 1060205056 <_xdata_end+0x3D26C272 : 3f317200 >
+ 20026a8:    3f e5 38 14       	r1 -= r3 * r4 (f)
+ 20026ac:    c4 ff 8e be bf 35 	r4 = 901758606 <_xdata_end+0x33B50F00 : 35bfbe8e >
+ 20026b2:    3f e5 38 14       	r1 -= r3 * r4 (f)
+ 20026b6:    3f e5 12 12       	r1 = r1 * r2 (f)
+ 20026ba:    34 04             	{rets, r4} = [sp++]
+ 20026bc:    ff ea b1 ff       	goto -158 <fm_exp2_nf : 2002622 >

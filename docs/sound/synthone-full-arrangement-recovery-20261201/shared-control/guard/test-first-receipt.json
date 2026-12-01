@@ -1,0 +1,33 @@
+{
+  "status": "GUARD_TESTS_WRITTEN_BEFORE_SOURCE_EDIT_EXECUTION_PENDING",
+  "files": {
+    "TEST-PLAN.md": {
+      "bytes": 4720,
+      "sha256": "041051cc18c43dd878db3f9be4e8883389b6093193dbae410b125fa780af3741"
+    },
+    "check-selection.py": {
+      "bytes": 10404,
+      "sha256": "385ff9392b6ef98459ccc76bdc4cef10bf06f84dbd4da8307bb73e0c9d55f33e"
+    },
+    "old/s1c.c": {
+      "bytes": 152107,
+      "sha256": "7825da6971152576656eee6f19898c1abe8c1d1cb2fe16ff5702abcd27a7cb8a"
+    },
+    "original/s1c.c": {
+      "bytes": 151644,
+      "sha256": "6e10c78c67aa9cd976058e4a3204114922730c97f979e223f98d2851869ae275"
+    },
+    "reference/s1u.h": {
+      "bytes": 6476,
+      "sha256": "6ce036dfb26ff4d6713b7eb958b3c65de57e855881325b96896f42eb1c1e308a"
+    },
+    "reference/host-command.json": {
+      "bytes": 7567,
+      "sha256": "3c4894489cab5fc807bb761ffd02d150b837de2b63647669c04e609263662301"
+    },
+    "reference/native-command.json": {
+      "bytes": 5687,
+      "sha256": "023cf36747db514535ae5733d6df1b958a2d61e2af8f5a8378b531ab43cdc512"
+    }
+  }
+}

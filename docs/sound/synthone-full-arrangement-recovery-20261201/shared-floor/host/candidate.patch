@@ -1,0 +1,17 @@
+--- a/firmware/src/dsp/fastmath.h
++++ b/firmware/src/dsp/fastmath.h
+@@ -55,9 +55,14 @@
+ /* floor for |x| < 2^31 */
+ FM_ONE float fm_floorf(float x)
+ {
++#if DNBOX_DIAG_NATIVE_EXP_FLOOR && defined(__PI32V2__)
++    /* The integer result also preserves the legacy conversion of -0 to +0. */
++    return (float)fm_floor_i32(x);
++#else
+     int32_t i = (int32_t)x;
+     float f = (float)i;
+     return f > x ? f - 1.0f : f;
++#endif
+ }
+ 
+ /* 2^n * 2^f for an integer n and |f| <= 0.5 (or a little more) */

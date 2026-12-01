@@ -1,0 +1,32 @@
+
+/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run01/0/fixture.elf:	file format ELF32-pi32v2
+
+Disassembly of section .micro:
+_start:
+
+fixture_done:
+
+fixture:
+ 20c01ce:    cf ff b8 11 04 02 	r15 = 33821112 <fixture_ssp+0x3421B8 : 20411b8 >
+ 20c01d4:    65 05             	r5 = [r6++=4] 
+ 20c01d6:    70 62             	r0 = [r7+8] 
+ 20c01d8:    c1 ff d2 f9 c0 01 	r1 = 29424082 </workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/fixture.c+0x1C0F9D2 : 1c0f9d2 >
+ 20c01de:    80 43             	if (r0 != 0) goto 6 <fixture+0x1D2 : 20c01e6 >
+ 20c01e0:    c1 ff 52 7b 00 02 	r1 = 33586002 <fixture_ssp+0x308B52 : 2007b52 >
+ 20c01e6:    50 16             	r0 = r5
+ 20c01e8:    c1 00             	call r1
+ 20c01ea:    c0 7b             	[r4+-20] = r0
+ 20c01ec:    e0 f0 00 a4       	r0 = r10 + 0x80000000  #
+ 20c01f0:    70 62             		 r0 = [r7+8] 
+ 20c01f2:    3f e5 52 00       	r0 = r5 * r0 (f)
+ 20c01f6:    3f e5 52 5a       	r5 = r5 * r10 (f)
+ 20c01fa:    15 e9 80 08       	iff (r5 u>= r8) {
+ 20c01fe:    50 16             		r0 = r5
+                               	}
+ 20c0200:    b1 16             	r1 = r11
+ 20c0202:    c9 00             	call r9
+ 20c0204:    c0 7c             	[r4+-16] = r0
+ 20c0206:    d3 d6             	r3 = r13  #
+
+
+fixture_begin:

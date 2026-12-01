@@ -1,0 +1,83 @@
+ 20411b8:    76 04             	[--sp] = {rets, r6-r4}
+ 20411ba:    24 16             	r4 = r2
+ 20411bc:    16 16             	r6 = r1
+ 20411be:    05 16             	r5 = r0
+ 20411c0:    40 16             	r0 = r4
+ 20411c2:    be ea 35 09       	call -257430 <fm_floorf : 2002430 >
+ 20411c6:    3f e5 41 40       	r4 = r4 - r0 (f)
+ 20411ca:    16 44             	if (r6 == 0) goto 72 <ui_miami_wave_value+0x5C : 2041214 >
+ 20411cc:    15 51             	if (r5 == 0) goto 98 <ui_miami_wave_value+0x78 : 2041230 >
+ 20411ce:    c0 ff cd cc cc 3d 	r0 = 1036831949 <_xdata_end+0x3BC21D3E : 3dcccccc >
+ 20411d4:    14 e9 80 10       	iff (r4 u>= r0) {
+ 20411d8:    c6 ff 3a 8e e3 bd 		r6 = 3185806906
+ 20411de:    60 e0 7e 65       		r6 = 0x3F800000
+ 20411e2:    e0 e0 00 04       	r0 = r0 + 0x80000000
+ 20411e6:    3f e5 40 50       	r5 = r4 + r0 (f)
+ 20411ea:    50 16             	r0 = r5
+ 20411ec:    be ea 20 09       	call -257472 <fm_floorf : 2002430 >
+ 20411f0:    02 16             	r2 = r0
+ 20411f2:    40 16             	r0 = r4
+ 20411f4:    bf ea b3 ff       	call -154 <wobble_blep : 204115e >
+ 20411f8:    3f e5 60 30       	r3 = r6 + r0 (f)
+ 20411fc:    3f e5 51 02       	r0 = r5 - r2 (f)
+ 2041200:    bf ea ad ff       	call -166 <wobble_blep : 204115e >
+ 2041204:    c1 ff e4 38 8e bf 	r1 = 3213768932 <_xdata_end+0xBD838956 : bf8e38e4 >
+ 204120a:    3f e5 02 01       	r0 = r0 * r1 (f)
+ 204120e:    3f e5 30 00       	r0 = r3 + r0 (f)
+ 2041212:    56 04             	{pc, r6-r4} = [sp++]
+ 2041214:    60 e0 3f 04       	r0 = 0xBF000000
+ 2041218:    3f e5 40 00       	r0 = r4 + r0 (f)
+ 204121c:    b8 3f             	r0 &= 2147483647
+ 204121e:    60 e0 81 14       	r1 = 0x40800000
+ 2041222:    3f e5 02 01       	r0 = r0 * r1 (f)
+ 2041226:    e1 e0 fe 14       	r1 = r1 + 0x7F000000
+ 204122a:    3f e5 00 01       	r0 = r0 + r1 (f)
+ 204122e:    56 04             	{pc, r6-r4} = [sp++]
+ 2041230:    c0 ff db 0f c9 40 	r0 = 1086918619 <_xdata_end+0x3EBE604C : 40c90fda >
+ 2041236:    3f e5 42 40       	r4 = r4 * r0 (f)
+ 204123a:    40 16             	r0 = r4
+ 204123c:    be ea 0f 5a       	call -216034 <fm_sinf : 200c65e >
+ 2041240:    05 16             	r5 = r0
+ 2041242:    c0 ff 00 00 40 40 	r0 = 1077936128 <_xdata_end+0x3E355072 : 40400000 >
+ 2041248:    3f e5 42 00       	r0 = r4 * r0 (f)
+ 204124c:    be ea 07 5a       	call -216050 <fm_sinf : 200c65e >
+ 2041250:    c1 ff e9 4f b4 3e 	r1 = 1052004329 <_xdata_end+0x3CA9A05A : 3eb44fe8 >
+ 2041256:    3f e5 02 01       	r0 = r0 * r1 (f)
+ 204125a:    3f e5 50 50       	r5 = r5 + r0 (f)
+ 204125e:    c0 ff 00 00 a0 40 	r0 = 1084227584 <_xdata_end+0x3E955072 : 40a00000 >
+ 2041264:    3f e5 42 00       	r0 = r4 * r0 (f)
+ 2041268:    be ea f9 59       	call -216078 <fm_sinf : 200c65e >
+ 204126c:    c1 ff c2 79 57 3e 	r1 = 1045920194 <_xdata_end+0x3C4CCA34 : 3e5779c2 >
+ 2041272:    3f e5 02 01       	r0 = r0 * r1 (f)
+ 2041276:    3f e5 50 50       	r5 = r5 + r0 (f)
+ 204127a:    c0 ff 00 00 e0 40 	r0 = 1088421888 <_xdata_end+0x3ED55072 : 40e00000 >
+ 2041280:    3f e5 42 00       	r0 = r4 * r0 (f)
+ 2041284:    be ea eb 59       	call -216106 <fm_sinf : 200c65e >
+ 2041288:    c1 ff b7 d0 0e 3e 	r1 = 1041158327 <_xdata_end+0x3C042128 : 3e0ed0b6 >
+ 204128e:    3f e5 02 01       	r0 = r0 * r1 (f)
+ 2041292:    3f e5 50 50       	r5 = r5 + r0 (f)
+ 2041296:    c0 ff 00 00 10 41 	r0 = 1091567616 <_xdata_end+0x3F055072 : 41100000 >
+ 204129c:    3f e5 42 00       	r0 = r4 * r0 (f)
+ 20412a0:    be ea dd 59       	call -216134 <fm_sinf : 200c65e >
+ 20412a4:    c1 ff 4a 49 bb 3d 	r1 = 1035684170 <_xdata_end+0x3BB099BC : 3dbb494a >
+ 20412aa:    3f e5 02 01       	r0 = r0 * r1 (f)
+ 20412ae:    3f e5 50 50       	r5 = r5 + r0 (f)
+ 20412b2:    c0 ff 00 00 30 41 	r0 = 1093664768 <_xdata_end+0x3F255072 : 41300000 >
+ 20412b8:    3f e5 42 00       	r0 = r4 * r0 (f)
+ 20412bc:    be ea cf 59       	call -216162 <fm_sinf : 200c65e >
+ 20412c0:    c1 ff ea cc 5c 3d 	r1 = 1029491946 <_xdata_end+0x3B521D5C : 3d5cccea >
+ 20412c6:    3f e5 02 01       	r0 = r0 * r1 (f)
+ 20412ca:    3f e5 50 50       	r5 = r5 + r0 (f)
+ 20412ce:    c0 ff 00 00 50 41 	r0 = 1095761920 <_xdata_end+0x3F455072 : 41500000 >
+ 20412d4:    3f e5 42 00       	r0 = r4 * r0 (f)
+ 20412d8:    be ea c1 59       	call -216190 <fm_sinf : 200c65e >
+ 20412dc:    c1 ff 1e db b8 3c 	r1 = 1018747678 <_xdata_end+0x3AAE2B90 : 3cb8db1e >
+ 20412e2:    3f e5 02 01       	r0 = r0 * r1 (f)
+ 20412e6:    3f e5 50 50       	r5 = r5 + r0 (f)
+ 20412ea:    c0 ff 00 00 70 41 	r0 = 1097859072 <_xdata_end+0x3F655072 : 41700000 >
+ 20412f0:    3f e5 42 00       	r0 = r4 * r0 (f)
+ 20412f4:    be ea b3 59       	call -216218 <fm_sinf : 200c65e >
+ 20412f8:    c1 ff e4 4b 8b 3b 	r1 = 998984676 <_xdata_end+0x39809C56 : 3b8b4be4 >
+ 20412fe:    3f e5 02 01       	r0 = r0 * r1 (f)
+ 2041302:    3f e5 50 00       	r0 = r5 + r0 (f)
+ 2041306:    56 04             	{pc, r6-r4} = [sp++]

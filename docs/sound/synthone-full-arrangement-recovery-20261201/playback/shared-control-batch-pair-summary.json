@@ -1,0 +1,131 @@
+{
+  "scope": "Fresh shared-control-batch matched pair on FMAC; separate from compact cache and historical ledger",
+  "native_source": "071b7de448f31a94411625a1d189025d3e3acd35",
+  "immediate_comparator": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "pristine_source": "a75116c5f96cbd975feb18aff89a18f3b29e4041",
+  "build_and_code_summary": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/fit-code-stack-summary.json",
+    "bytes": 32249,
+    "sha256": "7cb004662029007dcce878846ff545c1ba71e5462a7d18c9b3012409644dbed5"
+  },
+  "separate_native_parity_receipt": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/receipt.json",
+    "bytes": 958,
+    "sha256": "88229be88df7261368195cae1a94d12098b0499cb1ad97a2d7b9f964a4352909"
+  },
+  "input_comparison": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-input-comparison.json",
+    "bytes": 1515,
+    "sha256": "9519af904058dbacb3f15dc757033773800a29c8d530f2446b549e110411ebb5"
+  },
+  "target_peak_us": 10809,
+  "strict_clock_mhz": 360,
+  "cycle_ticks": 8,
+  "flags_sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc",
+  "profiling": false,
+  "rows": [
+    {
+      "preset": 660,
+      "owner": "b",
+      "duration_ms": 8000,
+      "offset_ms": 0,
+      "peak_callback_us": 12035,
+      "raw_late": 32,
+      "audio_xruns": 32,
+      "dma_failed_edge_count": 64,
+      "dma_scored_halves": 627,
+      "dma_incomplete_refills": 64,
+      "dma_modified_active_banks": 32,
+      "nonzero_same_bank_repeats": 32,
+      "guard_activations": 1,
+      "full_drum_tails": false,
+      "load_verified": true,
+      "authored_parameters_verified": true,
+      "mixer_delay_verified": true,
+      "timing_pass": false,
+      "pass": false,
+      "delta_vs_fmac_us": 26,
+      "delta_vs_pristine_us": -1433,
+      "observed_stack_usage_bytes": {
+        "core0_irq": 2540,
+        "core1_user": 2128
+      },
+      "observed_stack_usage_delta_vs_fmac_bytes": {
+        "core0_irq": 0,
+        "core1_user": 0
+      },
+      "capture_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p660-owner-b-8s/capture-receipt.json",
+        "bytes": 5735,
+        "sha256": "5c20b63d571c280120cb9be37c3695e0947c20f56c8d221c7b0e965f8e1708db"
+      },
+      "comparisons": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p660-owner-b-8s/comparisons.json",
+        "bytes": 6011,
+        "sha256": "c79072cc3a1af9e027b6e9dcdf915be45b7903342817e682408d414323dcb7c8"
+      },
+      "runtime_placement": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p660-owner-b-8s/runtime-placement.json",
+        "bytes": 4049,
+        "sha256": "483b7fb89a7769fbc52e557c0e1fc370369022b14dc13df3b46a740297a7b5c1"
+      },
+      "stack_markers": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p660-owner-b-8s/stack-markers.json",
+        "bytes": 2316,
+        "sha256": "f48dd2fccacdda8d18e4af6df0e405ab29f534007f5c66dc262c81ffdf253382"
+      }
+    },
+    {
+      "preset": 893,
+      "owner": "a",
+      "duration_ms": 8000,
+      "offset_ms": 0,
+      "peak_callback_us": 12177,
+      "raw_late": 66,
+      "audio_xruns": 66,
+      "dma_failed_edge_count": 132,
+      "dma_scored_halves": 627,
+      "dma_incomplete_refills": 132,
+      "dma_modified_active_banks": 66,
+      "nonzero_same_bank_repeats": 66,
+      "guard_activations": 1,
+      "full_drum_tails": false,
+      "load_verified": true,
+      "authored_parameters_verified": true,
+      "mixer_delay_verified": true,
+      "timing_pass": false,
+      "pass": false,
+      "delta_vs_fmac_us": 35,
+      "delta_vs_pristine_us": -1463,
+      "observed_stack_usage_bytes": {
+        "core0_irq": 2552,
+        "core1_user": 2128
+      },
+      "observed_stack_usage_delta_vs_fmac_bytes": {
+        "core0_irq": 0,
+        "core1_user": 0
+      },
+      "capture_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p893-owner-a-8s/capture-receipt.json",
+        "bytes": 5735,
+        "sha256": "1cc444a50c0572ab5daeb144d8ac0e536961526c77d18df1787f0fe9ddab44ed"
+      },
+      "comparisons": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p893-owner-a-8s/comparisons.json",
+        "bytes": 6025,
+        "sha256": "ccf9f91f3780596e27024e1a8ac343e17a2f71d33b736603c1e900efcc1f6fa8"
+      },
+      "runtime_placement": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p893-owner-a-8s/runtime-placement.json",
+        "bytes": 4049,
+        "sha256": "95af47b223eb3d9088da291880d4ff4901b8767b4c6da924091b8363f47843a5"
+      },
+      "stack_markers": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p893-owner-a-8s/stack-markers.json",
+        "bytes": 2316,
+        "sha256": "efab21ab173749857311c9e99a43b933d8a1b5d9ab7599fe774f74e103432acf"
+      }
+    }
+  ],
+  "conclusion": "The recorded untouched strict reports determine acceptance. No wider grid, longer shot or Pro workload qualification."
+}

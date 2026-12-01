@@ -1,0 +1,574 @@
+{
+  "status": "BOTH_MODELS_FIT_CLOSURE_IDLE_AND_STATIC_CONTROL_PATH_PASS",
+  "source_commit": "ed26b8c856e6ea3c66a6ff8f083f82d256cc16cd",
+  "base_commit": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "source_setup": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/source-setup.json",
+    "bytes": 4872,
+    "sha256": "c6356d1ae3662ed443915bcfd5f00553698f65ae6f538d91e301486f5d59d02f"
+  },
+  "analysis_script": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/analyze_generic_control_outline_builds.py",
+    "bytes": 8476,
+    "sha256": "ff5f39ab1f580cd80505d340fe627363e78f65689aad579a246e3ddbebe6f3fb"
+  },
+  "models": {
+    "elite": {
+      "receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-elite/receipt.json",
+        "bytes": 16685,
+        "sha256": "3a38f6810052b435cac0a8be2e30f68b4e980fbeea8c7ae695711a999a04d671"
+      },
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/generic-control-outline-native-source/build/recovery-generic-control-outline-elite/smk37-elite/x0x.elf",
+        "bytes": 671600,
+        "sha256": "b4e6d165a3121842ef87442db76436c95338af1ffcc3b8b2ee06099689613ea2"
+      },
+      "app": {
+        "path": "/workspace/scratch/108720a099e0/generic-control-outline-native-source/build/recovery-generic-control-outline-elite/smk37-elite/x0x.bin",
+        "bytes": 552612,
+        "sha256": "c72c7a9a9f7e189710d31c52cf122e5be1330e50268b036402089f84b104de43"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/generic-control-outline-native-source/build/recovery-generic-control-outline-elite/x0x-smk37-elite.fwsc",
+        "bytes": 857761,
+        "sha256": "b18d42fbeac6e000dcc3e69f21b967d81e50686d74d6b688706b416db29b5aa6"
+      },
+      "app_bytes": 552612,
+      "xip_free_bytes": 60,
+      "app_growth_vs_fmac_bytes": 64,
+      "permanent_bytes": 50496,
+      "leased_bytes": 86180,
+      "ordinary_ram_free_bytes": 724,
+      "pool_margin_bytes": 688,
+      "audited_transfers": 7087,
+      "full_and_idle_audits_pass": true,
+      "ring_start": "0x1c14540",
+      "ring_end": "0x1c3b000",
+      "ring_bytes": 158400,
+      "ring_to_crt_gap_bytes": 704,
+      "extraction": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-elite/function-extraction.json",
+        "bytes": 12547,
+        "sha256": "86bf583784bab1f00a3a0893f9885f693cf7630a0b6deb62a205be4d249b841a"
+      },
+      "functions": {
+        "voice_update_generic_controls": {
+          "pc": "0x2006d54",
+          "bytes": 1300,
+          "code_sha256": "0181b1588b2d8505d19903e38e4b718a5de2a1986bb85dcca098103d1a22ac8d",
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 16,
+            "own_frame_bytes": 68
+          },
+          "baseline_bytes": 0,
+          "size_delta_bytes": 1300,
+          "identical_to_baseline": false,
+          "permanent": true
+        },
+        "voice_update_prepared_controls": {
+          "pc": "0x2001708",
+          "bytes": 726,
+          "code_sha256": "d947f40901014d117cb3e1551dbfde9438577f68278cd780c6ce4f4e50a5b7f3",
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 12,
+            "own_frame_bytes": 64
+          },
+          "baseline_bytes": 726,
+          "size_delta_bytes": 0,
+          "identical_to_baseline": true,
+          "permanent": true
+        },
+        "voice_run_generic": {
+          "pc": "0x20075de",
+          "bytes": 1462,
+          "code_sha256": "9c31c5708855b097ce148ea664a78046741bb2449db12038af689627d33c7b35",
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 24,
+            "own_frame_bytes": 76
+          },
+          "baseline_bytes": 2696,
+          "size_delta_bytes": -1234,
+          "identical_to_baseline": false,
+          "permanent": true
+        },
+        "s1c_render": {
+          "pc": "0x200a088",
+          "bytes": 4626,
+          "code_sha256": "46f1fda0dcb90b94be80efe1b5b0bb27b320e9cd90e1ae074b60d51c7294e134",
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 816,
+            "own_frame_bytes": 868
+          },
+          "baseline_bytes": 4626,
+          "size_delta_bytes": 0,
+          "identical_to_baseline": false,
+          "permanent": true
+        },
+        "split_upper": {
+          "pc": "0x200b29a",
+          "bytes": 414,
+          "code_sha256": "f54b857a052d485cacc4ef015e2262244e9d6af208a5b7e266cea6848511cccc",
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 44,
+            "own_frame_bytes": 96
+          },
+          "baseline_bytes": 414,
+          "size_delta_bytes": 0,
+          "identical_to_baseline": false,
+          "permanent": true
+        },
+        "voice_run": {
+          "pc": "0x201c096",
+          "bytes": 472,
+          "code_sha256": "c567ba5b302714e7626e598be1c285843da6ba8cd0723946c68e4ace0c79fc17",
+          "own_frame": {
+            "saved_register_bytes": 32,
+            "local_bytes": 0,
+            "own_frame_bytes": 32
+          },
+          "baseline_bytes": 472,
+          "size_delta_bytes": 0,
+          "identical_to_baseline": true,
+          "permanent": false
+        },
+        "voice_run_prepared_steady_edge": {
+          "pc": "0x200142e",
+          "bytes": 730,
+          "code_sha256": "cafef4e9eccbddaf4f44342cb58705fad3692ba2d0d8611cd6192a1cbf229d6a",
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 8,
+            "own_frame_bytes": 60
+          },
+          "baseline_bytes": 730,
+          "size_delta_bytes": 0,
+          "identical_to_baseline": true,
+          "permanent": true
+        },
+        "voice_run_prepared_edge": {
+          "pc": "0x2001a68",
+          "bytes": 1174,
+          "code_sha256": "4ddcd68f64f43d7b8141ddc9fe7d8e81ba8fc1f7027c6c322c8ea2a69779764d",
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 28,
+            "own_frame_bytes": 80
+          },
+          "baseline_bytes": 1174,
+          "size_delta_bytes": 0,
+          "identical_to_baseline": true,
+          "permanent": true
+        },
+        "voice_run_prepared": {
+          "pc": "0x2001efe",
+          "bytes": 530,
+          "code_sha256": "f9005f728d3b44fee34ede4c6314575f40bd794f55fc25bae07074e872df5d32",
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 8,
+            "own_frame_bytes": 60
+          },
+          "baseline_bytes": 530,
+          "size_delta_bytes": 0,
+          "identical_to_baseline": true,
+          "permanent": true
+        },
+        "shape_morph": {
+          "pc": "0x2007268",
+          "bytes": 520,
+          "code_sha256": "c165ee7557bf9a6f9bb155a1748c9d7b0ceafc507ad64065209e40009b394924",
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 16,
+            "own_frame_bytes": 68
+          },
+          "baseline_bytes": 520,
+          "size_delta_bytes": 0,
+          "identical_to_baseline": true,
+          "permanent": true
+        },
+        "osc_pair": {
+          "pc": "0x2007470",
+          "bytes": 366,
+          "code_sha256": "e6efd39b50764670944e36735cff20fc6b772cd89c909c81fb80bafa275d161e",
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 28,
+            "own_frame_bytes": 80
+          },
+          "baseline_bytes": 366,
+          "size_delta_bytes": 0,
+          "identical_to_baseline": true,
+          "permanent": true
+        }
+      },
+      "new_helper_direct_calls": [
+        {
+          "pc": "0x2006e02",
+          "target": "0x20028b2",
+          "name": "fm_exp2f",
+          "permanent": true,
+          "instruction": "2006e02:    bf ea 56 dd       \tcall -17748 <fm_exp2f : 20028b2 >"
+        },
+        {
+          "pc": "0x2006e1a",
+          "target": "0x20028b2",
+          "name": "fm_exp2f",
+          "permanent": true,
+          "instruction": "2006e1a:    bf ea 4a dd       \tcall -17772 <fm_exp2f : 20028b2 >"
+        },
+        {
+          "pc": "0x2007042",
+          "target": "0x20026c0",
+          "name": "fm_log2f",
+          "permanent": true,
+          "instruction": "2007042:    bf ea 3d db       \tcall -18822 <fm_log2f : 20026c0 >"
+        },
+        {
+          "pc": "0x2007146",
+          "target": "0x20013e2",
+          "name": "s1u_ladder_a",
+          "permanent": true,
+          "instruction": "2007146:    bf ea 4c d1       \tcall -23912 <s1u_ladder_a : 20013e2 >"
+        },
+        {
+          "pc": "0x2007196",
+          "target": "0x20028b2",
+          "name": "fm_exp2f",
+          "permanent": true,
+          "instruction": "2007196:    bf ea 8c db       \tcall -18664 <fm_exp2f : 20028b2 >"
+        },
+        {
+          "pc": "0x20071c0",
+          "target": "0x2005ada",
+          "name": "fm_tanf",
+          "permanent": true,
+          "instruction": "20071c0:    bf ea 8b f4       \tcall -5866 <fm_tanf : 2005ada >"
+        },
+        {
+          "pc": "0x20071e2",
+          "target": "0x2006cfe",
+          "name": "fm_cosf",
+          "permanent": true,
+          "instruction": "20071e2:    bf ea 8c fd       \tcall -1256 <fm_cosf : 2006cfe >"
+        },
+        {
+          "pc": "0x200721a",
+          "target": "0x2005ada",
+          "name": "fm_tanf",
+          "permanent": true,
+          "instruction": "200721a:    bf ea 5e f4       \tcall -5956 <fm_tanf : 2005ada >"
+        }
+      ],
+      "generic_body_count": 1
+    },
+    "pro": {
+      "receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-pro/receipt.json",
+        "bytes": 16534,
+        "sha256": "a512f16695632a34457be93a94700fc020aef276912074aca89e756bf7867dad"
+      },
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/generic-control-outline-native-source/build/recovery-generic-control-outline-pro/smk37/x0x.elf",
+        "bytes": 671592,
+        "sha256": "b4c9aeef26589b5a1f10b34f079d1d37ddf87c11c7474f38e19357cca465b32f"
+      },
+      "app": {
+        "path": "/workspace/scratch/108720a099e0/generic-control-outline-native-source/build/recovery-generic-control-outline-pro/smk37/x0x.bin",
+        "bytes": 552604,
+        "sha256": "b8745b0940899029fe35f1ed94f1509a1d29a54a03590065147a55fc22449c23"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/generic-control-outline-native-source/build/recovery-generic-control-outline-pro/x0x-smk37.fwsc",
+        "bytes": 857761,
+        "sha256": "252c502cbdc9fa16def426749b38661a74b982767ca7613a046ce2832ae4f22e"
+      },
+      "app_bytes": 552604,
+      "xip_free_bytes": 68,
+      "app_growth_vs_fmac_bytes": 64,
+      "permanent_bytes": 50496,
+      "leased_bytes": 86180,
+      "ordinary_ram_free_bytes": 724,
+      "pool_margin_bytes": 688,
+      "audited_transfers": 7087,
+      "full_and_idle_audits_pass": true,
+      "ring_start": "0x1c14540",
+      "ring_end": "0x1c3b000",
+      "ring_bytes": 158400,
+      "ring_to_crt_gap_bytes": 704,
+      "extraction": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/generic-control-outline-native/recovery-generic-control-outline-pro/function-extraction.json",
+        "bytes": 12429,
+        "sha256": "d1ebcd029e0dfaefbf65bd337cad5c1e8b6f2ae0c73e177afe2333a47af6d6c2"
+      },
+      "functions": {
+        "voice_update_generic_controls": {
+          "pc": "0x2006d54",
+          "bytes": 1300,
+          "code_sha256": "0181b1588b2d8505d19903e38e4b718a5de2a1986bb85dcca098103d1a22ac8d",
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 16,
+            "own_frame_bytes": 68
+          },
+          "baseline_bytes": 0,
+          "size_delta_bytes": 1300,
+          "identical_to_baseline": false,
+          "permanent": true
+        },
+        "voice_update_prepared_controls": {
+          "pc": "0x2001708",
+          "bytes": 726,
+          "code_sha256": "d947f40901014d117cb3e1551dbfde9438577f68278cd780c6ce4f4e50a5b7f3",
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 12,
+            "own_frame_bytes": 64
+          },
+          "baseline_bytes": 726,
+          "size_delta_bytes": 0,
+          "identical_to_baseline": true,
+          "permanent": true
+        },
+        "voice_run_generic": {
+          "pc": "0x20075de",
+          "bytes": 1462,
+          "code_sha256": "9c31c5708855b097ce148ea664a78046741bb2449db12038af689627d33c7b35",
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 24,
+            "own_frame_bytes": 76
+          },
+          "baseline_bytes": 2696,
+          "size_delta_bytes": -1234,
+          "identical_to_baseline": false,
+          "permanent": true
+        },
+        "s1c_render": {
+          "pc": "0x200a088",
+          "bytes": 4626,
+          "code_sha256": "45bf47c49aa84c0528fd6ebad13e7fa0641f682a917a99876d9d172fe64df179",
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 816,
+            "own_frame_bytes": 868
+          },
+          "baseline_bytes": 4626,
+          "size_delta_bytes": 0,
+          "identical_to_baseline": false,
+          "permanent": true
+        },
+        "split_upper": {
+          "pc": "0x200b29a",
+          "bytes": 414,
+          "code_sha256": "f54b857a052d485cacc4ef015e2262244e9d6af208a5b7e266cea6848511cccc",
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 44,
+            "own_frame_bytes": 96
+          },
+          "baseline_bytes": 414,
+          "size_delta_bytes": 0,
+          "identical_to_baseline": false,
+          "permanent": true
+        },
+        "voice_run": {
+          "pc": "0x201c096",
+          "bytes": 472,
+          "code_sha256": "c567ba5b302714e7626e598be1c285843da6ba8cd0723946c68e4ace0c79fc17",
+          "own_frame": {
+            "saved_register_bytes": 32,
+            "local_bytes": 0,
+            "own_frame_bytes": 32
+          },
+          "baseline_bytes": 472,
+          "size_delta_bytes": 0,
+          "identical_to_baseline": true,
+          "permanent": false
+        },
+        "voice_run_prepared_steady_edge": {
+          "pc": "0x200142e",
+          "bytes": 730,
+          "code_sha256": "cafef4e9eccbddaf4f44342cb58705fad3692ba2d0d8611cd6192a1cbf229d6a",
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 8,
+            "own_frame_bytes": 60
+          },
+          "baseline_bytes": 730,
+          "size_delta_bytes": 0,
+          "identical_to_baseline": true,
+          "permanent": true
+        },
+        "voice_run_prepared_edge": {
+          "pc": "0x2001a68",
+          "bytes": 1174,
+          "code_sha256": "4ddcd68f64f43d7b8141ddc9fe7d8e81ba8fc1f7027c6c322c8ea2a69779764d",
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 28,
+            "own_frame_bytes": 80
+          },
+          "baseline_bytes": 1174,
+          "size_delta_bytes": 0,
+          "identical_to_baseline": true,
+          "permanent": true
+        },
+        "voice_run_prepared": {
+          "pc": "0x2001efe",
+          "bytes": 530,
+          "code_sha256": "f9005f728d3b44fee34ede4c6314575f40bd794f55fc25bae07074e872df5d32",
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 8,
+            "own_frame_bytes": 60
+          },
+          "baseline_bytes": 530,
+          "size_delta_bytes": 0,
+          "identical_to_baseline": true,
+          "permanent": true
+        },
+        "shape_morph": {
+          "pc": "0x2007268",
+          "bytes": 520,
+          "code_sha256": "c165ee7557bf9a6f9bb155a1748c9d7b0ceafc507ad64065209e40009b394924",
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 16,
+            "own_frame_bytes": 68
+          },
+          "baseline_bytes": 520,
+          "size_delta_bytes": 0,
+          "identical_to_baseline": true,
+          "permanent": true
+        },
+        "osc_pair": {
+          "pc": "0x2007470",
+          "bytes": 366,
+          "code_sha256": "e6efd39b50764670944e36735cff20fc6b772cd89c909c81fb80bafa275d161e",
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 28,
+            "own_frame_bytes": 80
+          },
+          "baseline_bytes": 366,
+          "size_delta_bytes": 0,
+          "identical_to_baseline": true,
+          "permanent": true
+        }
+      },
+      "new_helper_direct_calls": [
+        {
+          "pc": "0x2006e02",
+          "target": "0x20028b2",
+          "name": "fm_exp2f",
+          "permanent": true,
+          "instruction": "2006e02:    bf ea 56 dd       \tcall -17748 <fm_exp2f : 20028b2 >"
+        },
+        {
+          "pc": "0x2006e1a",
+          "target": "0x20028b2",
+          "name": "fm_exp2f",
+          "permanent": true,
+          "instruction": "2006e1a:    bf ea 4a dd       \tcall -17772 <fm_exp2f : 20028b2 >"
+        },
+        {
+          "pc": "0x2007042",
+          "target": "0x20026c0",
+          "name": "fm_log2f",
+          "permanent": true,
+          "instruction": "2007042:    bf ea 3d db       \tcall -18822 <fm_log2f : 20026c0 >"
+        },
+        {
+          "pc": "0x2007146",
+          "target": "0x20013e2",
+          "name": "s1u_ladder_a",
+          "permanent": true,
+          "instruction": "2007146:    bf ea 4c d1       \tcall -23912 <s1u_ladder_a : 20013e2 >"
+        },
+        {
+          "pc": "0x2007196",
+          "target": "0x20028b2",
+          "name": "fm_exp2f",
+          "permanent": true,
+          "instruction": "2007196:    bf ea 8c db       \tcall -18664 <fm_exp2f : 20028b2 >"
+        },
+        {
+          "pc": "0x20071c0",
+          "target": "0x2005ada",
+          "name": "fm_tanf",
+          "permanent": true,
+          "instruction": "20071c0:    bf ea 8b f4       \tcall -5866 <fm_tanf : 2005ada >"
+        },
+        {
+          "pc": "0x20071e2",
+          "target": "0x2006cfe",
+          "name": "fm_cosf",
+          "permanent": true,
+          "instruction": "20071e2:    bf ea 8c fd       \tcall -1256 <fm_cosf : 2006cfe >"
+        },
+        {
+          "pc": "0x200721a",
+          "target": "0x2005ada",
+          "name": "fm_tanf",
+          "permanent": true,
+          "instruction": "200721a:    bf ea 5e f4       \tcall -5956 <fm_tanf : 2005ada >"
+        }
+      ],
+      "generic_body_count": 1
+    }
+  },
+  "scope": "Static linked image inspection. Native numerical proof and strict replays have separate receipts.",
+  "no_phaser_cache_composition": true,
+  "machine_bytes_identical_between_models": {
+    "voice_update_generic_controls": true,
+    "voice_update_prepared_controls": true,
+    "voice_run_generic": true,
+    "s1c_render": false,
+    "split_upper": true,
+    "voice_run": true,
+    "voice_run_prepared_steady_edge": true,
+    "voice_run_prepared_edge": true,
+    "voice_run_prepared": true,
+    "shape_morph": true,
+    "osc_pair": true
+  },
+  "control_tick_path": {
+    "original_envelope_return": "0x020077c6",
+    "filter_envelope_store": "0x020077ca",
+    "countdown_read": "0x020077ce",
+    "countdown_decrement": "0x020077d6",
+    "countdown_store": "0x020077d8",
+    "skip_when_positive": "0x020077dc -> 0x020077ec",
+    "four_argument_setup": "0x020077e0..0x020077e6: r0=s, r1=v, r2=previously captured mono, r3=previously captured ft",
+    "helper_call": "0x020077e8 -> 0x02006d54",
+    "helper_countdown_reset": "0x02006d60: v->kc=8",
+    "voice_filter_type_capture": "0x02007602",
+    "mono_capture": "0x020075e4..0x020075f4",
+    "no_extra_sample_loop": true,
+    "one_generic_body": true
+  },
+  "frame_tradeoff": {
+    "baseline_generic_own_bytes": 92,
+    "candidate_generic_own_bytes": 76,
+    "helper_own_bytes": 68,
+    "candidate_generic_plus_helper_bytes": 144,
+    "ordinary_generic_path_delta_bytes": -16,
+    "control_tick_combined_delta_bytes": 52,
+    "main_render_own_bytes": 868,
+    "peer_worker_own_bytes": 96,
+    "main_control_chain_own_frames": 1012,
+    "peer_control_chain_own_frames": 240,
+    "qualification": "Own-frame sums only; further callee frames, entry plumbing and interrupt nesting are excluded. No runtime watermark or full stack bound claimed."
+  },
+  "limitations": [
+    "Static code size and call count are not performance measurements.",
+    "The captured path is checked against the linked source; independent numerical proof is separate."
+  ]
+}

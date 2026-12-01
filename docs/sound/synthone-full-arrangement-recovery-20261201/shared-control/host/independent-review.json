@@ -1,0 +1,25 @@
+{
+  "baseline": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "decision": "GO for pinned FMAC default private native fit; alternate native caller placement requires fallback or separate closure proof before general inclusion",
+  "sha256": {
+    "shared-control-recovery/base/s1c.c": "6e10c78c67aa9cd976058e4a3204114922730c97f979e223f98d2851869ae275",
+    "shared-control-recovery/candidate/s1c.c": "7825da6971152576656eee6f19898c1abe8c1d1cb2fe16ff5702abcd27a7cb8a",
+    "shared-control-recovery/candidate.patch": "6cff14d205b7f6ff84759e29055e7d1ac8f6978069fb02b6cae8b18473365483",
+    "shared-control-recovery/shared-cases.inc": "55a9eba912a8a57cd631d8079ee823406605502aed666e6406779935fe6f93f2",
+    "shared-control-recovery/check.py": "546c817f474506e8c9f80298cfcb58d97f5d9768849318ec33511894ff9f229c",
+    "shared-control-recovery/host-verification-01/baseline-receipt.json": "fecb8129e6407938e45726254c8e20e23d13d19d9d5112e8d7372b7ce845b2b2",
+    "shared-control-recovery/host-verification-01/host-receipt.json": "1ed199e429529e2e9367b9bb3c75fa853fc75334d358af85533ba0e278b2fb26",
+    "fmac-native-source/firmware/app.ld": "e4aae6e6180b7cdf3501d4d6aad62911d45d889fb598c0d340c089ecba20b4f5",
+    "fmac-native-source/firmware/src/dsp/s1c/s1u.h": "6ce036dfb26ff4d6713b7eb958b3c65de57e855881325b96896f42eb1c1e308a"
+  },
+  "host_verdict": "HOST_PASS_NATIVE_UNTESTED",
+  "test_execution_by_reviewer": false,
+  "material_issue": "prepared copied wrapper calls shared helper directly; if generic-placement annotation is disabled, helper has no matching hot-island selector",
+  "native_gates": [
+    "one final linked body, relative closure for both callers and all nested callees",
+    "positive image headroom versus e215 on both models, full delay and pool",
+    "combined stack for generic tick, prepared tick, nested late-fold and interrupts",
+    "matched linked output and state, strict full-scene peaks"
+  ],
+  "performance_claim": false
+}

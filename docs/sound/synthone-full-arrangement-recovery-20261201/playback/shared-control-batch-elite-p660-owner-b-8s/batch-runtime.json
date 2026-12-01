@@ -1,0 +1,1099 @@
+{
+  "status": "RESIDENT_BATCH_KERNEL_SHARED_HELPER_AND_CALL_WINDOWS_VERIFIED",
+  "functions": [
+    {
+      "name": "voice_run_generic",
+      "bytes": 1620,
+      "linked_entry": "0x2007388",
+      "selected_runtime_entry": "0x1c0f208",
+      "ram_matches_linked_app": true
+    },
+    {
+      "name": "voice_update_shared_controls",
+      "bytes": 1288,
+      "linked_entry": "0x2006b0a",
+      "selected_runtime_entry": "0x1c0e98a",
+      "ram_matches_linked_app": true
+    },
+    {
+      "name": "voice_update_prepared_controls",
+      "bytes": 140,
+      "linked_entry": "0x2001708",
+      "selected_runtime_entry": "0x1c09588",
+      "ram_matches_linked_app": true
+    },
+    {
+      "name": "s1c_render",
+      "bytes": 4716,
+      "linked_entry": "0x2009ed0",
+      "selected_runtime_entry": "0x1c11d50",
+      "ram_matches_linked_app": true
+    },
+    {
+      "name": "split_upper",
+      "bytes": 478,
+      "linked_entry": "0x200b13c",
+      "selected_runtime_entry": "0x1c12fbc",
+      "ram_matches_linked_app": true
+    },
+    {
+      "name": "fm_floorf",
+      "bytes": 28,
+      "linked_entry": "0x20021e6",
+      "selected_runtime_entry": "0x1c0a066",
+      "ram_matches_linked_app": true
+    },
+    {
+      "name": "phaser_stage_cos",
+      "bytes": 26,
+      "linked_entry": "0x2009eb6",
+      "selected_runtime_entry": "0x1c11d36",
+      "ram_matches_linked_app": true
+    }
+  ],
+  "relative_transfers": [
+    {
+      "name": "fm_expf",
+      "linked_pc": "0x20018dc",
+      "runtime_pc": "0x1c0975c",
+      "runtime_target": "0x1c0a2a6",
+      "opcode": "80eaa305",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0975c|T 1c0a2a6"
+    },
+    {
+      "name": "fm_expf",
+      "linked_pc": "0x2001938",
+      "runtime_pc": "0x1c097b8",
+      "runtime_target": "0x1c0a2a6",
+      "opcode": "80ea7505",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c097b8|T 1c0a2a6"
+    },
+    {
+      "name": "s1u_env_step",
+      "linked_pc": "0x20019e8",
+      "runtime_pc": "0x1c09868",
+      "runtime_target": "0x1c091b4",
+      "opcode": "bfeaa4fc",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c09868|T 1c091b4"
+    },
+    {
+      "name": "s1u_env_step",
+      "linked_pc": "0x2001a0c",
+      "runtime_pc": "0x1c0988c",
+      "runtime_target": "0x1c091b4",
+      "opcode": "bfea92fc",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0988c|T 1c091b4"
+    },
+    {
+      "name": "voice_update_prepared_controls",
+      "linked_pc": "0x2001a2a",
+      "runtime_pc": "0x1c098aa",
+      "runtime_target": "0x1c09588",
+      "opcode": "bfea6dfe",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c098aa|T 1c09588"
+    },
+    {
+      "name": "s1u_ladder",
+      "linked_pc": "0x2001c94",
+      "runtime_pc": "0x1c09b14",
+      "runtime_target": "0x1c09614",
+      "opcode": "bfea7efd",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c09b14|T 1c09614"
+    },
+    {
+      "name": "fm_floorf",
+      "linked_pc": "0x2001caa",
+      "runtime_pc": "0x1c09b2a",
+      "runtime_target": "0x1c0a066",
+      "opcode": "80ea9c02",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c09b2a|T 1c0a066"
+    },
+    {
+      "name": "voice_update_shared_controls",
+      "linked_pc": "0x2001712",
+      "runtime_pc": "0x1c09592",
+      "runtime_target": "0x1c0e98a",
+      "opcode": "80eafa29",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c09592|T 1c0e98a"
+    },
+    {
+      "name": "voice_admit_late_fold",
+      "linked_pc": "0x200173e",
+      "runtime_pc": "0x1c095be",
+      "runtime_target": "0x1c0e33e",
+      "opcode": "80eabe26",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c095be|T 1c0e33e"
+    },
+    {
+      "name": "lfo01",
+      "linked_pc": "0x2006b84",
+      "runtime_pc": "0x1c0ea04",
+      "runtime_target": "0x1c14390",
+      "opcode": "80eac42c",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0ea04|T 1c14390"
+    },
+    {
+      "name": "fm_exp2f",
+      "linked_pc": "0x2006bba",
+      "runtime_pc": "0x1c0ea3a",
+      "runtime_target": "0x1c0a4e8",
+      "opcode": "bfea55dd",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0ea3a|T 1c0a4e8"
+    },
+    {
+      "name": "fm_exp2f",
+      "linked_pc": "0x2006bd2",
+      "runtime_pc": "0x1c0ea52",
+      "runtime_target": "0x1c0a4e8",
+      "opcode": "bfea49dd",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0ea52|T 1c0a4e8"
+    },
+    {
+      "name": "lfo01",
+      "linked_pc": "0x2006c22",
+      "runtime_pc": "0x1c0eaa2",
+      "runtime_target": "0x1c14390",
+      "opcode": "80ea752c",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0eaa2|T 1c14390"
+    },
+    {
+      "name": "lfo10",
+      "linked_pc": "0x2006d14",
+      "runtime_pc": "0x1c0eb94",
+      "runtime_target": "0x1c1435e",
+      "opcode": "80eae32b",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0eb94|T 1c1435e"
+    },
+    {
+      "name": "lfo01",
+      "linked_pc": "0x2006d42",
+      "runtime_pc": "0x1c0ebc2",
+      "runtime_target": "0x1c14390",
+      "opcode": "80eae52b",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0ebc2|T 1c14390"
+    },
+    {
+      "name": "lfo10",
+      "linked_pc": "0x2006da2",
+      "runtime_pc": "0x1c0ec22",
+      "runtime_target": "0x1c1435e",
+      "opcode": "80ea9c2b",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0ec22|T 1c1435e"
+    },
+    {
+      "name": "fm_log2f",
+      "linked_pc": "0x2006dde",
+      "runtime_pc": "0x1c0ec5e",
+      "runtime_target": "0x1c0a2f6",
+      "opcode": "bfea4adb",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0ec5e|T 1c0a2f6"
+    },
+    {
+      "name": "lfo10",
+      "linked_pc": "0x2006e28",
+      "runtime_pc": "0x1c0eca8",
+      "runtime_target": "0x1c1435e",
+      "opcode": "80ea592b",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0eca8|T 1c1435e"
+    },
+    {
+      "name": "lfo10",
+      "linked_pc": "0x2006e3a",
+      "runtime_pc": "0x1c0ecba",
+      "runtime_target": "0x1c1435e",
+      "opcode": "80ea502b",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0ecba|T 1c1435e"
+    },
+    {
+      "name": "s1u_ladder_a",
+      "linked_pc": "0x2006e8e",
+      "runtime_pc": "0x1c0ed0e",
+      "runtime_target": "0x1c09262",
+      "opcode": "bfeaa8d2",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0ed0e|T 1c09262"
+    },
+    {
+      "name": "fm_exp2f",
+      "linked_pc": "0x2006f14",
+      "runtime_pc": "0x1c0ed94",
+      "runtime_target": "0x1c0a4e8",
+      "opcode": "bfeaa8db",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0ed94|T 1c0a4e8"
+    },
+    {
+      "name": "fm_tanf",
+      "linked_pc": "0x2006f3e",
+      "runtime_pc": "0x1c0edbe",
+      "runtime_target": "0x1c0d710",
+      "opcode": "bfeaa7f4",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0edbe|T 1c0d710"
+    },
+    {
+      "name": "fm_cosf",
+      "linked_pc": "0x2006f60",
+      "runtime_pc": "0x1c0ede0",
+      "runtime_target": "0x1c0e934",
+      "opcode": "bfeaa8fd",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0ede0|T 1c0e934"
+    },
+    {
+      "name": "fm_tanf",
+      "linked_pc": "0x2006f98",
+      "runtime_pc": "0x1c0ee18",
+      "runtime_target": "0x1c0d710",
+      "opcode": "bfea7af4",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0ee18|T 1c0d710"
+    },
+    {
+      "name": "fm_sin_pi",
+      "linked_pc": "0x20058aa",
+      "runtime_pc": "0x1c0d72a",
+      "runtime_target": "0x1c0d6c6",
+      "opcode": "bfeaccff",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0d72a|T 1c0d6c6"
+    },
+    {
+      "name": "fm_sin_pi",
+      "linked_pc": "0x20058b2",
+      "runtime_pc": "0x1c0d732",
+      "runtime_target": "0x1c0d6c6",
+      "opcode": "bfeac8ff",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0d732|T 1c0d6c6"
+    },
+    {
+      "name": "fm_wrap_pi",
+      "linked_pc": "0x2006ab6",
+      "runtime_pc": "0x1c0e936",
+      "runtime_target": "0x1c0f85c",
+      "opcode": "80ea9107",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0e936|T 1c0f85c"
+    },
+    {
+      "name": "fm_sin_pi",
+      "linked_pc": "0x2006ada",
+      "runtime_pc": "0x1c0e95a",
+      "runtime_target": "0x1c0d6c6",
+      "opcode": "ffeab4f6",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "cross_function_branch",
+      "decoder_output": "1c0e95a|T 1c0d6c6"
+    },
+    {
+      "name": "fm_floorf",
+      "linked_pc": "0x20079ee",
+      "runtime_pc": "0x1c0f86e",
+      "runtime_target": "0x1c0a066",
+      "opcode": "bfeafad3",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0f86e|T 1c0a066"
+    },
+    {
+      "name": "fm_exp2_nf",
+      "linked_pc": "0x2002696",
+      "runtime_pc": "0x1c0a516",
+      "runtime_target": "0x1c0a258",
+      "opcode": "ffea9ffe",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "cross_function_branch",
+      "decoder_output": "1c0a516|T 1c0a258"
+    },
+    {
+      "name": "fm_expf",
+      "linked_pc": "0x2001378",
+      "runtime_pc": "0x1c091f8",
+      "runtime_target": "0x1c0a2a6",
+      "opcode": "80ea5508",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c091f8|T 1c0a2a6"
+    },
+    {
+      "name": "fm_expf",
+      "linked_pc": "0x20013d0",
+      "runtime_pc": "0x1c09250",
+      "runtime_target": "0x1c0a2a6",
+      "opcode": "80ea2908",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c09250|T 1c0a2a6"
+    },
+    {
+      "name": "fm_exp2_nf",
+      "linked_pc": "0x2002472",
+      "runtime_pc": "0x1c0a2f2",
+      "runtime_target": "0x1c0a258",
+      "opcode": "ffeab1ff",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "cross_function_branch",
+      "decoder_output": "1c0a2f2|T 1c0a258"
+    },
+    {
+      "name": "fm_floorf",
+      "linked_pc": "0x20016fc",
+      "runtime_pc": "0x1c0957c",
+      "runtime_target": "0x1c0a066",
+      "opcode": "80ea7305",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0957c|T 1c0a066"
+    },
+    {
+      "name": "fm_expf",
+      "linked_pc": "0x2007420",
+      "runtime_pc": "0x1c0f2a0",
+      "runtime_target": "0x1c0a2a6",
+      "opcode": "bfea01d8",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0f2a0|T 1c0a2a6"
+    },
+    {
+      "name": "fm_expf",
+      "linked_pc": "0x2007482",
+      "runtime_pc": "0x1c0f302",
+      "runtime_target": "0x1c0a2a6",
+      "opcode": "bfead0d7",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0f302|T 1c0a2a6"
+    },
+    {
+      "name": "fm_floorf",
+      "linked_pc": "0x200748e",
+      "runtime_pc": "0x1c0f30e",
+      "runtime_target": "0x1c0a066",
+      "opcode": "bfeaaad6",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0f30e|T 1c0a066"
+    },
+    {
+      "name": "s1u_env_step",
+      "linked_pc": "0x2007680",
+      "runtime_pc": "0x1c0f500",
+      "runtime_target": "0x1c091b4",
+      "opcode": "bfea58ce",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0f500|T 1c091b4"
+    },
+    {
+      "name": "s1u_env_step",
+      "linked_pc": "0x20076a4",
+      "runtime_pc": "0x1c0f524",
+      "runtime_target": "0x1c091b4",
+      "opcode": "bfea46ce",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0f524|T 1c091b4"
+    },
+    {
+      "name": "voice_update_shared_controls",
+      "linked_pc": "0x20076ce",
+      "runtime_pc": "0x1c0f54e",
+      "runtime_target": "0x1c0e98a",
+      "opcode": "bfea1cfa",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0f54e|T 1c0e98a"
+    },
+    {
+      "name": "osc_pair",
+      "linked_pc": "0x20076ee",
+      "runtime_pc": "0x1c0f56e",
+      "runtime_target": "0x1c0f09a",
+      "opcode": "bfea94fd",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0f56e|T 1c0f09a"
+    },
+    {
+      "name": "shape_morph",
+      "linked_pc": "0x2007292",
+      "runtime_pc": "0x1c0f112",
+      "runtime_target": "0x1c0ee92",
+      "opcode": "bfeabefe",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "call",
+      "decoder_output": "1c0f112|T 1c0ee92"
+    }
+  ],
+  "statically_resolved_indirect": [
+    {
+      "name": "s1u_hp2",
+      "linked_pc": "0x2007968",
+      "runtime_pc": "0x1c0f7e8",
+      "runtime_target": "0x1c0e770",
+      "opcode": "c400",
+      "resident_opcode_verified": true,
+      "permanent_target": true,
+      "static_transfer_kind": "indirect_resolved_by_constant_plus_hot_delta",
+      "target_scope": "Static literal plus verified current hot delta; not an observed call-register trace"
+    }
+  ],
+  "generic_caller_windows": [
+    {
+      "name": "main_scalar_poly",
+      "call_pc": "0x200a5d2",
+      "selected_generic_entry": "0x1c0f208",
+      "span": "513: one scalar voice",
+      "terms": "NULL",
+      "fifth_float_word": "zero at caller SP",
+      "resident_window": [
+        {
+          "linked_pc": "0x200a5ba",
+          "runtime_pc": "0x1c1243a",
+          "opcode": "67d6",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a5bc",
+          "runtime_pc": "0x1c1243c",
+          "opcode": "7060",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a5be",
+          "runtime_pc": "0x1c1243e",
+          "opcode": "c2ff88730002",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a5c4",
+          "runtime_pc": "0x1c12444",
+          "opcode": "861c",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a5c6",
+          "runtime_pc": "0x1c12446",
+          "opcode": "4320",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a5c8",
+          "runtime_pc": "0x1c12448",
+          "opcode": "4020",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a5ca",
+          "runtime_pc": "0x1c1244a",
+          "opcode": "42f00102",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a5ce",
+          "runtime_pc": "0x1c1244e",
+          "opcode": "8020",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a5d0",
+          "runtime_pc": "0x1c12450",
+          "opcode": "d016",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a5d2",
+          "runtime_pc": "0x1c12452",
+          "opcode": "c600",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a5d4",
+          "runtime_pc": "0x1c12454",
+          "opcode": "7616",
+          "resident_opcode_verified": true
+        }
+      ]
+    },
+    {
+      "name": "main_summed_root_range",
+      "call_pc": "0x200a612",
+      "selected_generic_entry": "0x1c0f208",
+      "span": "(6-first)|0x100",
+      "terms": "NULL",
+      "fifth_float_word": "live r8 sum stored at 0x0200a5f0",
+      "resident_window": [
+        {
+          "linked_pc": "0x200a5ee",
+          "runtime_pc": "0x1c1246e",
+          "opcode": "7160",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a5f0",
+          "runtime_pc": "0x1c12470",
+          "opcode": "d4e90180",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a5f4",
+          "runtime_pc": "0x1c12474",
+          "opcode": "c2ff88730002",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a5fa",
+          "runtime_pc": "0x1c1247a",
+          "opcode": "941c",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a5fc",
+          "runtime_pc": "0x1c1247c",
+          "opcode": "e1e1b800",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a600",
+          "runtime_pc": "0x1c12480",
+          "opcode": "d118",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a602",
+          "runtime_pc": "0x1c12482",
+          "opcode": "01e14813",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a606",
+          "runtime_pc": "0x1c12486",
+          "opcode": "a0e00600",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a60a",
+          "runtime_pc": "0x1c1248a",
+          "opcode": "42e1800f",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a60e",
+          "runtime_pc": "0x1c1248e",
+          "opcode": "4320",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a610",
+          "runtime_pc": "0x1c12490",
+          "opcode": "d016",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a612",
+          "runtime_pc": "0x1c12492",
+          "opcode": "c400",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a614",
+          "runtime_pc": "0x1c12494",
+          "opcode": "08d6",
+          "resident_opcode_verified": true
+        }
+      ]
+    },
+    {
+      "name": "main_scalar_mono",
+      "call_pc": "0x200a646",
+      "selected_generic_entry": "0x1c0f208",
+      "span": "513: one scalar voice",
+      "terms": "NULL",
+      "fifth_float_word": "zero r5 at caller SP",
+      "resident_window": [
+        {
+          "linked_pc": "0x200a62e",
+          "runtime_pc": "0x1c124ae",
+          "opcode": "42f00102",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a632",
+          "runtime_pc": "0x1c124b2",
+          "opcode": "7060",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a634",
+          "runtime_pc": "0x1c124b4",
+          "opcode": "c1ff88730002",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a63a",
+          "runtime_pc": "0x1c124ba",
+          "opcode": "0cdc",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a63c",
+          "runtime_pc": "0x1c124bc",
+          "opcode": "8520",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a63e",
+          "runtime_pc": "0x1c124be",
+          "opcode": "4320",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a640",
+          "runtime_pc": "0x1c124c0",
+          "opcode": "d016",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a642",
+          "runtime_pc": "0x1c124c2",
+          "opcode": "d4e90c11",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a646",
+          "runtime_pc": "0x1c124c6",
+          "opcode": "c400",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200a648",
+          "runtime_pc": "0x1c124c8",
+          "opcode": "0816",
+          "resident_opcode_verified": true
+        }
+      ]
+    },
+    {
+      "name": "main_lower_range",
+      "call_pc": "0x200aa20",
+      "selected_generic_entry": "0x1c0f208",
+      "span": "1: lower voice count",
+      "terms": "NULL",
+      "fifth_float_word": "zero at caller SP, packed instruction reads pre-packet r0",
+      "resident_window": [
+        {
+          "linked_pc": "0x200aa02",
+          "runtime_pc": "0x1c12882",
+          "opcode": "c0ff1026c501",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa08",
+          "runtime_pc": "0x1c12888",
+          "opcode": "0060",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa0a",
+          "runtime_pc": "0x1c1288a",
+          "opcode": "c1ff88730002",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa10",
+          "runtime_pc": "0x1c12890",
+          "opcode": "0f1c",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa12",
+          "runtime_pc": "0x1c12892",
+          "opcode": "4221",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa14",
+          "runtime_pc": "0x1c12894",
+          "opcode": "4320",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa16",
+          "runtime_pc": "0x1c12896",
+          "opcode": "4020",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa18",
+          "runtime_pc": "0x1c12898",
+          "opcode": "d0d6",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa1a",
+          "runtime_pc": "0x1c1289a",
+          "opcode": "8020",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa1c",
+          "runtime_pc": "0x1c1289c",
+          "opcode": "d4e90c11",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa20",
+          "runtime_pc": "0x1c128a0",
+          "opcode": "c700",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa22",
+          "runtime_pc": "0x1c128a2",
+          "opcode": "273d",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa24",
+          "runtime_pc": "0x1c128a4",
+          "opcode": "1482",
+          "resident_opcode_verified": true
+        }
+      ]
+    },
+    {
+      "name": "main_lower_scalar_fallback",
+      "call_pc": "0x200aa60",
+      "selected_generic_entry": "0x1c0f208",
+      "span": "513: one scalar voice",
+      "terms": "NULL",
+      "fifth_float_word": "zero at caller SP, packed instruction reads pre-packet r0",
+      "resident_window": [
+        {
+          "linked_pc": "0x200aa40",
+          "runtime_pc": "0x1c128c0",
+          "opcode": "c0ff1026c501",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa46",
+          "runtime_pc": "0x1c128c6",
+          "opcode": "42f00102",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa4a",
+          "runtime_pc": "0x1c128ca",
+          "opcode": "0060",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa4c",
+          "runtime_pc": "0x1c128cc",
+          "opcode": "c1ff88730002",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa52",
+          "runtime_pc": "0x1c128d2",
+          "opcode": "0f1c",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa54",
+          "runtime_pc": "0x1c128d4",
+          "opcode": "4320",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa56",
+          "runtime_pc": "0x1c128d6",
+          "opcode": "4020",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa58",
+          "runtime_pc": "0x1c128d8",
+          "opcode": "d0d6",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa5a",
+          "runtime_pc": "0x1c128da",
+          "opcode": "8020",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa5c",
+          "runtime_pc": "0x1c128dc",
+          "opcode": "d4e90c11",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa60",
+          "runtime_pc": "0x1c128e0",
+          "opcode": "c700",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200aa62",
+          "runtime_pc": "0x1c128e2",
+          "opcode": "273d",
+          "resident_opcode_verified": true
+        }
+      ]
+    },
+    {
+      "name": "worker_scalar_fallback",
+      "call_pc": "0x200b2a6",
+      "selected_generic_entry": "0x1c0f208",
+      "span": "513: one scalar voice",
+      "terms": "NULL",
+      "fifth_float_word": "zero r9 stored at 0x0200b2a0",
+      "resident_window": [
+        {
+          "linked_pc": "0x200b292",
+          "runtime_pc": "0x1c13112",
+          "opcode": "d0ecc000",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200b296",
+          "runtime_pc": "0x1c13116",
+          "opcode": "b4e0007d",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200b29a",
+          "runtime_pc": "0x1c1311a",
+          "opcode": "42e00102",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200b29e",
+          "runtime_pc": "0x1c1311e",
+          "opcode": "4320",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200b2a0",
+          "runtime_pc": "0x1c13120",
+          "opcode": "d4e90190",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200b2a4",
+          "runtime_pc": "0x1c13124",
+          "opcode": "4016",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200b2a6",
+          "runtime_pc": "0x1c13126",
+          "opcode": "c700",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200b2a8",
+          "runtime_pc": "0x1c13128",
+          "opcode": "d8ec430b",
+          "resident_opcode_verified": true
+        }
+      ]
+    },
+    {
+      "name": "worker_upper_terms",
+      "call_pc": "0x200b2da",
+      "selected_generic_entry": "0x1c0f208",
+      "span": "5: upper voice count",
+      "terms": "slot term row",
+      "fifth_float_word": "zero r9 stored at 0x0200b2d2",
+      "resident_window": [
+        {
+          "linked_pc": "0x200b2ba",
+          "runtime_pc": "0x1c1313a",
+          "opcode": "d0ecc000",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200b2be",
+          "runtime_pc": "0x1c1313e",
+          "opcode": "b4f0005d",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200b2c2",
+          "runtime_pc": "0x1c13142",
+          "opcode": "0024",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200b2c4",
+          "runtime_pc": "0x1c13144",
+          "opcode": "4018",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200b2c6",
+          "runtime_pc": "0x1c13146",
+          "opcode": "e1e11460",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200b2ca",
+          "runtime_pc": "0x1c1314a",
+          "opcode": "1018",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200b2cc",
+          "runtime_pc": "0x1c1314c",
+          "opcode": "03e1280b",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200b2d0",
+          "runtime_pc": "0x1c13150",
+          "opcode": "4225",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200b2d2",
+          "runtime_pc": "0x1c13152",
+          "opcode": "d4e90190",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200b2d6",
+          "runtime_pc": "0x1c13156",
+          "opcode": "40d6",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200b2d8",
+          "runtime_pc": "0x1c13158",
+          "opcode": "0125",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200b2da",
+          "runtime_pc": "0x1c1315a",
+          "opcode": "c500",
+          "resident_opcode_verified": true
+        },
+        {
+          "linked_pc": "0x200b2dc",
+          "runtime_pc": "0x1c1315c",
+          "opcode": "c621",
+          "resident_opcode_verified": true
+        }
+      ]
+    }
+  ],
+  "decoder": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-build/release/fm1-emu",
+    "bytes": 3368952,
+    "sha256": "b7b8f392794537764ad421d3149d2ad2b7ca7220af2cb5d4666a0f98dce887cd"
+  },
+  "static_summary": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/fit-code-stack-summary.json",
+    "bytes": 32249,
+    "sha256": "7cb004662029007dcce878846ff545c1ba71e5462a7d18c9b3012409644dbed5"
+  },
+  "runtime_placement": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p660-owner-b-8s/runtime-placement.json",
+    "bytes": 4049,
+    "sha256": "483b7fb89a7769fbc52e557c0e1fc370369022b14dc13df3b46a740297a7b5c1"
+  },
+  "limitation": "Complete resident island bytes, selected function bytes and copied-PC transfers are verified. Call windows are resident-byte evidence, not instruction/register execution traces; native parity has a separate receipt."
+}

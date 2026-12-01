@@ -1,0 +1,28 @@
+{
+  "status": "PINNED_FUNCTION_ONLY_HEADER_DELTA_VERIFIED",
+  "source_commit": "73555c670aaae1b83eaa60e51c299328160f4a9e",
+  "header": {
+    "path": "/workspace/scratch/108720a099e0/shared-floor-native-source/firmware/src/dsp/fastmath.h",
+    "bytes": 9417,
+    "sha256": "69f75a6e13eb836338526a7ddfa0892cf36f61a7902530727b30496bfebd20eb"
+  },
+  "normalized_header_sha256": "33a89cae468154c60292de7dc377e48432b290a7b4a028de51e900b221c38d01",
+  "normalized_header_equal_to_a751": true,
+  "all_persistent_declarations_unchanged": true,
+  "runner": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/run_shared_floor_trial.py",
+    "bytes": 13358,
+    "sha256": "d143273c5bad32f56acb2c1f33e08f5d62c27b98184661b33a64eae661140537"
+  },
+  "parent_runner": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/run_placement_trial.py",
+    "bytes": 11983,
+    "sha256": "ae3d25af856e2710470a138a7e15c753e03ce475849c188c30d8af7d941e7700"
+  },
+  "patch": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/staging-runner.patch",
+    "bytes": 3530,
+    "sha256": "11e65f58d86aeaf90ee63d429125cff0dc3b173a05c28a896d150472a1a2ece9"
+  },
+  "no_numerical_dma_wet_or_clock_threshold_change": true
+}

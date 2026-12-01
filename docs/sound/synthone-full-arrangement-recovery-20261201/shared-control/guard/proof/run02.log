@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/run.py", line 341, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/run.py", line 329, in main
+    left=sample(img0,sy0,out/'base',row)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/108720a099e0/shared-control-recovery/native-probe/run.py", line 181, in sample
+    assert (done,cases,fault)==(0x534f4e45,2,0),(hex(done),words,cases,fault)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('0x534f4e45', 5242, 2, 3)

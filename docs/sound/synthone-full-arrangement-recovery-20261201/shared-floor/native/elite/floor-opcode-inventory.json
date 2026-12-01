@@ -1,0 +1,204 @@
+{
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/shared-floor-native-source/build/recovery-shared-floor-elite/smk37-elite/x0x.elf",
+    "bytes": 671544,
+    "sha256": "ce2c0f3519288a885f55a43232f41a5058d367c1768636d2b7746311ecdaa220"
+  },
+  "command": [
+    "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+    "-d",
+    "--mcpu=r3",
+    "/workspace/scratch/108720a099e0/shared-floor-native-source/build/recovery-shared-floor-elite/smk37-elite/x0x.elf"
+  ],
+  "raw_output_sha256": "800366ba09560ede7c815f01183d04fb57e0e0960d685918a7df1211603d7607",
+  "floor_opcodes": [
+    {
+      "pc": "0x20015d6",
+      "function": "voice_run_prepared_steady_edge",
+      "offset": 424,
+      "instruction": "20015d6:    3f e5 ff 05       \tr0 = ftof(r5) (floor)"
+    },
+    {
+      "pc": "0x2001dc8",
+      "function": "voice_run_prepared_edge",
+      "offset": 864,
+      "instruction": "2001dc8:    3f e5 ff 06       \tr0 = ftof(r6) (floor)"
+    },
+    {
+      "pc": "0x200205c",
+      "function": "voice_run_prepared",
+      "offset": 350,
+      "instruction": "200205c:    3f e5 ff 10       \tr1 = ftof(r0) (floor)"
+    },
+    {
+      "pc": "0x2002430",
+      "function": "fm_floorf",
+      "offset": 0,
+      "instruction": "2002430:    3f e5 3f 00       \tr0 = ftoi(r0) (floor)"
+    },
+    {
+      "pc": "0x2002686",
+      "function": "fm_expf",
+      "offset": 42,
+      "instruction": "2002686:    3f e5 3f 00       \tr0 = ftoi(r0) (floor)"
+    },
+    {
+      "pc": "0x20028c0",
+      "function": "fm_exp2f",
+      "offset": 34,
+      "instruction": "20028c0:    3f e5 3f 00       \tr0 = ftoi(r0) (floor)"
+    },
+    {
+      "pc": "0x20065be",
+      "function": "nokr_dry_voice",
+      "offset": 494,
+      "instruction": "20065be:    3f e5 ff 64       \tr6 = ftof(r4) (floor)"
+    },
+    {
+      "pc": "0x20073ea",
+      "function": "voice_run_generic",
+      "offset": 820,
+      "instruction": "20073ea:    3f e5 ff 06       \tr0 = ftof(r6) (floor)"
+    }
+  ],
+  "direct_floor_calls": [
+    {
+      "pc": "0x20016fc",
+      "function": "voice_run_prepared_steady_edge",
+      "offset": 718,
+      "instruction": "20016fc:    80 ea 98 06       \tcall 3376 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x2001ef4",
+      "function": "voice_run_prepared_edge",
+      "offset": 1164,
+      "instruction": "2001ef4:    80 ea 9c 02       \tcall 1336 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x2002496",
+      "function": "d9_shape_other",
+      "offset": 92,
+      "instruction": "2002496:    bf ea cb ff       \tcall -106 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x2007b30",
+      "function": "voice_run_generic",
+      "offset": 2682,
+      "instruction": "2007b30:    bf ea 7e d4       \tcall -22276 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x2007b50",
+      "function": "fm_wrap_pi",
+      "offset": 18,
+      "instruction": "2007b50:    bf ea 6e d4       \tcall -22308 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x2014600",
+      "function": "d8_exp2_cr",
+      "offset": 38,
+      "instruction": "2014600:    bf ea 16 6f       \tcall -74196 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x201a7e4",
+      "function": "floor_mul",
+      "offset": 22,
+      "instruction": "201a7e4:    bf ea 24 3e       \tcall -99256 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x201c3b8",
+      "function": "shape",
+      "offset": 414,
+      "instruction": "201c3b8:    bf ea 3a 30       \tcall -106380 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x2022c70",
+      "function": "og_triangle",
+      "offset": 8,
+      "instruction": "2022c70:    be ea de fb       \tcall -133188 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x202aba6",
+      "function": "ff_to_u32",
+      "offset": 6,
+      "instruction": "202aba6:    be ea 43 bc       \tcall -165754 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x202abca",
+      "function": "ff_to_u32",
+      "offset": 42,
+      "instruction": "202abca:    be ea 31 bc       \tcall -165790 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x2040bf8",
+      "function": "disc",
+      "offset": 52,
+      "instruction": "2040bf8:    be ea 1a 0c       \tcall -255948 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x2040c34",
+      "function": "disc",
+      "offset": 112,
+      "instruction": "2040c34:    be ea fc 0b       \tcall -256008 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x2040c64",
+      "function": "disc",
+      "offset": 160,
+      "instruction": "2040c64:    be ea e4 0b       \tcall -256056 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x20411a8",
+      "function": "ui_miami_wave_value",
+      "offset": 10,
+      "instruction": "20411a8:    be ea 42 09       \tcall -257404 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x20411d2",
+      "function": "ui_miami_wave_value",
+      "offset": 52,
+      "instruction": "20411d2:    be ea 2d 09       \tcall -257446 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x204157a",
+      "function": "cv_stroke_aa",
+      "offset": 40,
+      "instruction": "204157a:    be ea 59 07       \tcall -258382 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x2041594",
+      "function": "cv_stroke_aa",
+      "offset": 66,
+      "instruction": "2041594:    be ea 4c 07       \tcall -258408 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x20415ac",
+      "function": "cv_stroke_aa",
+      "offset": 90,
+      "instruction": "20415ac:    be ea 40 07       \tcall -258432 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x20415c8",
+      "function": "cv_stroke_aa",
+      "offset": 118,
+      "instruction": "20415c8:    be ea 32 07       \tcall -258460 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x204172a",
+      "function": "cv_poly_aa",
+      "offset": 86,
+      "instruction": "204172a:    be ea 81 06       \tcall -258814 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x204173a",
+      "function": "cv_poly_aa",
+      "offset": 102,
+      "instruction": "204173a:    be ea 79 06       \tcall -258830 <fm_floorf : 2002430 >"
+    },
+    {
+      "pc": "0x205da2e",
+      "function": "process.693",
+      "offset": 508,
+      "instruction": "205da2e:    bd ea ff 24       \tcall -374274 <fm_floorf : 2002430 >"
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -589,9 +589,27 @@
+ #define S1C_EDGE_FENCE(y) ((void)0)
+ #endif
+ 
++#if DNBOX_DIAG_S1_OUTLINE_KR && DNBOX_DIAG_STEADY_VOICE && \
++    (!defined(__PI32V2__) || (DNBOX_DIAG_S1_SETUP_SRAM && \
++     !defined(DNBOX_S1_GENERIC_XIP) && DNBOX_DIAG_S1_INLINE_DISPATCH))
++/* Native direct calls require both callers and the helper in the copied island. */
++#define S1C_SHARED_CONTROLS 1
++#else
++#define S1C_SHARED_CONTROLS 0
++#endif
++
++#if S1C_SHARED_CONTROLS
++/* One control body for both renderers. Mode is internal: 0/1 generic
++ * poly/mono, 2 prepared; the caller retains its original control captures. */
++static __attribute__((noinline)) S1_GENERIC_CODE(voice_update_shared_controls)
++void voice_update_shared_controls(s1c *s, s1c_voice *v, int mode, int ft)
++{
++    const int prepared = mode >> 1, mono = mode & 1;
++#else
+ static inline __attribute__((always_inline)) void voice_update_controls(s1c *s, s1c_voice *v,
+                                                                         int prepared, int mono, int ft)
+ {
++#endif
+     (void)prepared;
+     v->kc = S1C_KR;
+ #if DNBOX_DIAG_LOWCUT_KERNEL
+@@ -750,7 +768,11 @@
+ /* Keep control-rate register pressure out of prepared non-tick samples. */
+ static __attribute__((noinline, minsize)) void voice_update_prepared_controls(s1c *s, s1c_voice *v)
+ {
++#if S1C_SHARED_CONTROLS
++    voice_update_shared_controls(s, v, 2, 0);
++#else
+     voice_update_controls(s, v, 1, 0, 0);
++#endif
+ #if DNBOX_DIAG_S1_LATE_FOLD
+     /* The current edge sample keeps its renderer. The next sample may use
+      * the prepared leaf, with the same bound as block-entry admission. */
+@@ -846,7 +868,9 @@
+         if (prepared) voice_update_prepared_controls(s, v);
+         else
+ #endif
+-#if DNBOX_DIAG_STEADY_VOICE
++#if S1C_SHARED_CONTROLS
++            voice_update_shared_controls(s, v, mono, ft);
++#elif DNBOX_DIAG_STEADY_VOICE
+             voice_update_controls(s, v, prepared, mono, ft);
+ #else
+             voice_update_controls(s, v, 0, mono, ft);
+@@ -1047,9 +1071,26 @@
+ #endif
+ 
+ #if DNBOX_DIAG_S1_INLINE_DISPATCH
+-static __attribute__((noinline)) S1_GENERIC_CODE(voice_run_generic) float voice_run_generic(s1c *s, s1c_voice *v)
+-{
+-    return voice_run_kernel(s, v, 0);
++enum { S1_GENERIC_ROOT = 1u << 8, S1_GENERIC_SCALAR = 1u << 9 };
++static __attribute__((noinline)) S1_GENERIC_CODE(voice_run_generic) float voice_run_generic(
++    s1c *s, s1c_voice *v, unsigned span, float *terms, float sum)
++{
++    /* One generic kernel body serves scalar, summed and worker-term calls.
++     * Scalar assignment preserves the leaf's signed zero; inactive worker
++     * slots retain their previous bytes. The low byte is the voice count. */
++    const unsigned count = span & 255u;
++#pragma clang loop unroll(disable)
++    for (unsigned j = 0; j < count; ++j) {
++        s1c_voice *voice = v + j;
++        if (!(span & S1_GENERIC_SCALAR) &&
++            (!voice->stage || ((span & S1_GENERIC_ROOT) && voice->root == -1)))
++            continue;
++        float value = voice_run_kernel(s, voice, 0);
++        if (span & S1_GENERIC_SCALAR) return value;
++        if (terms) terms[j] = value;
++        else sum += value;
++    }
++    return sum;
+ }
+ 
+ /* Keep the generic state machine's register frame off prepared calls. */
+@@ -1080,7 +1121,7 @@
+ #endif
+     }
+ #if DNBOX_DIAG_S1_INLINE_DISPATCH
+-    return S1_GENERIC_ENTRY(voice_run_generic)(s, v);
++    return S1_GENERIC_ENTRY(voice_run_generic)(s, v, 1u | S1_GENERIC_SCALAR, NULL, 0.0f);
+ #else
+     return voice_run_kernel(s, v, 0);
+ #endif
+@@ -2288,6 +2329,12 @@
+             if(lfo_active) split_lfo_tick(s,s->lfo,l1_step,l2_step);
+ #if S1C_SPLIT_NOISE
+             if (noise) s->rnd = noise_skip(s->rnd, lower_jump);
++#endif
++#if DNBOX_DIAG_STEADY_VOICE && DNBOX_DIAG_S1_INLINE_DISPATCH
++            if (!s->prepared_voice.active)
++                (void)S1_GENERIC_ENTRY(voice_run_generic)(s, s->v + DNBOX_S1_SPLIT_START,
++                    S1C_SPLIT_UPPER, slot->term[k], 0.0f);
++            else
+ #endif
+             for(unsigned j=0;j<S1C_SPLIT_UPPER;++j) {
+                 s1c_voice *v=&w->copy.v[DNBOX_S1_SPLIT_START+j];
+@@ -3172,6 +3219,11 @@
+                     copy_lfo_pair(lower_lfo[k], s->lfo);
+                 }
+                 float term=0.0f;
++#if DNBOX_DIAG_STEADY_VOICE && DNBOX_DIAG_S1_INLINE_DISPATCH
++                if (!s->prepared_voice.active)
++                    term=S1_GENERIC_ENTRY(voice_run_generic)(s, s->v, DNBOX_S1_SPLIT_START, NULL, term);
++                else
++#endif
+                 for(unsigned j=0;j<DNBOX_S1_SPLIT_START;++j)
+                     if(s->v[j].stage) term+=voice_run(s,&s->v[j]);
+                 lower_term[k]=term;
+@@ -3270,12 +3322,21 @@
+         } else
+ #endif
+         if (P(MONO) > 0.0f) { if (s->v[0].root != -1 && s->v[0].stage) y = voice_run(s, &s->v[0]); }
+-        else for (i =
++        else {
++            const unsigned first =
+ #if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
+                   f<lower_end?DNBOX_S1_SPLIT_START:
+ #endif
+-                  0; i < S1C_VOICES; i++)
++                  0;
++#if DNBOX_DIAG_STEADY_VOICE && DNBOX_DIAG_S1_INLINE_DISPATCH
++            if (!s->prepared_voice.active)
++                y = S1_GENERIC_ENTRY(voice_run_generic)(s, s->v + first,
++                    (S1C_VOICES - first) | S1_GENERIC_ROOT, NULL, y);
++            else
++#endif
++            for (i = first; i < S1C_VOICES; i++)
+             if (s->v[i].root != -1 && s->v[i].stage) y += voice_run(s, &s->v[i]);
++        }
+ #if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
+         }
+ #endif

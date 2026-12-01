@@ -1,0 +1,152 @@
+{
+  "status": "CLEAN_GUARDED_SHARED_CONTROL_SOURCE_PREPARED_BUILD_NOT_RUN",
+  "source": "/workspace/scratch/108720a099e0/shared-control-guard-native-source",
+  "base_commit": "b8aa3f1e566f8b2ec7e0b97858a6348559563ad2",
+  "branch": "lane/synthone-shared-control-guard-native-20261201",
+  "commit": "65658f6c24946fa7a64aa8882e9b87694a348eb2",
+  "tree": "e2901cb87d78984778c6f56e197a20a41716e7ca",
+  "firmware_tree": "ed7dfaeb5758941b661b2acffda3869e0e88947c",
+  "patch": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-guard-recovery/candidate.patch",
+    "bytes": 1948,
+    "sha256": "d48114dff1b14fb439eb2bbdc2d0375bab4414baa5bfa8f5b239b7ae623f56a7"
+  },
+  "candidate_s1c": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-guard-native-source/firmware/src/dsp/s1c/s1c.c",
+    "bytes": 152555,
+    "sha256": "682c09fa34d6d63c28cdce4796277c11fea3483272a3be1c27b6a388be7043ee"
+  },
+  "unchanged_s1u": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-guard-native-source/firmware/src/dsp/s1c/s1u.c",
+    "bytes": 23165,
+    "sha256": "8f04a00338f2fe78e2d50f64d9aed16d0e301abf8628a33a2af259738158da2f"
+  },
+  "unchanged_fastmath": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-guard-native-source/firmware/src/dsp/fastmath.h",
+    "bytes": 9235,
+    "sha256": "33a89cae468154c60292de7dc377e48432b290a7b4a028de51e900b221c38d01"
+  },
+  "selection_proof": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-guard-recovery/selection-verification-01/receipt.json",
+    "bytes": 279574,
+    "sha256": "6b96998f13d7ad4d5409f31224e29faea34ed588858d597621b0b4cbd5efba47"
+  },
+  "prior_host_proof": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/host-receipt.json",
+    "bytes": 30299,
+    "sha256": "1ed199e429529e2e9367b9bb3c75fa853fc75334d358af85533ba0e278b2fb26"
+  },
+  "driver": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_shared_control_guard.py",
+    "bytes": 12204,
+    "sha256": "267e96bc2e7c1c1246bc36b511dc6edf48379219b4788bb19f09bb88cae76647"
+  },
+  "driver_parent": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_shared_control.py",
+    "bytes": 12156,
+    "sha256": "0bfba6672c2dc5d7a236674cae78319f4170688a89ed8524564e5f0c582761c7"
+  },
+  "commands": [
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/firmware",
+      "worktree",
+      "add",
+      "--quiet",
+      "-b",
+      "lane/synthone-shared-control-guard-native-20261201",
+      "/workspace/scratch/108720a099e0/shared-control-guard-native-source",
+      "b8aa3f1e566f8b2ec7e0b97858a6348559563ad2"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-guard-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-guard-native-source",
+      "apply",
+      "--check",
+      "/workspace/scratch/108720a099e0/shared-control-guard-recovery/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-guard-native-source",
+      "apply",
+      "/workspace/scratch/108720a099e0/shared-control-guard-recovery/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-guard-native-source",
+      "diff",
+      "--name-only"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-guard-native-source",
+      "diff",
+      "--check"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-guard-native-source",
+      "add",
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-guard-native-source",
+      "commit",
+      "-m",
+      "Limit shared control calls to compatible native SRAM layouts",
+      "-m",
+      "Select the shared body only when both callers and helper share the copied island. Preserve the original control path in excluded native layouts while retaining identical production033e and host preprocessed bodies."
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-guard-native-source",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-guard-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-guard-native-source",
+      "rev-parse",
+      "HEAD^{tree}"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/shared-control-guard-native-source",
+      "rev-parse",
+      "HEAD:firmware"
+    ]
+  ],
+  "started_utc": "2026-12-01T11:29:21.223865+00:00",
+  "ended_utc": "2026-12-01T11:29:23.155440+00:00",
+  "build_or_guest_started": false,
+  "no_floor_or_cache_composition": true,
+  "planned_profiles": [
+    "recovery-shared-control-guard-elite",
+    "recovery-shared-control-guard-pro"
+  ]
+}

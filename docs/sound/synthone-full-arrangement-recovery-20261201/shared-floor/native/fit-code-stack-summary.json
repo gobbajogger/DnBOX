@@ -1,0 +1,959 @@
+{
+  "status": "BOTH_MODELS_FIT_CLOSURE_IDLE_AND_FLOOR_OPCODE_INSPECTION_PASS",
+  "source_commit": "73555c670aaae1b83eaa60e51c299328160f4a9e",
+  "base_commit": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "source_setup": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/source-setup.json",
+    "bytes": 4729,
+    "sha256": "125bb171f0d5e756b1c392d0b62f26564cbb45eb651850065449d77d7c4fc1e7"
+  },
+  "analysis_script": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/analyze_shared_floor_builds.py",
+    "bytes": 8971,
+    "sha256": "f7bcb521e2af689c8a3c742d0a290fdeda3c52a5c2bd2de876aaef1fc7da0bae"
+  },
+  "models": {
+    "elite": {
+      "receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/receipt.json",
+        "bytes": 16025,
+        "sha256": "f4f4e14008f130c6a5438a4d1f2a8a366a814a2956731df373da06cee808c072"
+      },
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/shared-floor-native-source/build/recovery-shared-floor-elite/smk37-elite/x0x.elf",
+        "bytes": 671544,
+        "sha256": "ce2c0f3519288a885f55a43232f41a5058d367c1768636d2b7746311ecdaa220"
+      },
+      "app": {
+        "path": "/workspace/scratch/108720a099e0/shared-floor-native-source/build/recovery-shared-floor-elite/smk37-elite/x0x.bin",
+        "bytes": 552516,
+        "sha256": "ddbffb38d536cc78df8dcb4f1bfbe02ccf1e074e656547516869d3ecaf27a25f"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/shared-floor-native-source/build/recovery-shared-floor-elite/x0x-smk37-elite.fwsc",
+        "bytes": 857761,
+        "sha256": "3a990e3ebc720b872457c19283b647005c581ac095c5073aac481168248d1f65"
+      },
+      "baseline_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/recovery-fmac-elite/receipt.json",
+        "bytes": 15314,
+        "sha256": "b50a67371154d8998b341dd9ad1d5770db5a87f847ccb416c97f43e895bdb80b"
+      },
+      "app_bytes": 552516,
+      "app_delta_bytes": -32,
+      "xip_free_bytes": 156,
+      "permanent_bytes": 50412,
+      "leased_bytes": 86180,
+      "ordinary_ram_free_bytes": 724,
+      "pool_margin_bytes": 688,
+      "audited_transfers": 7086,
+      "full_and_idle_audits_pass": true,
+      "ring_start": "0x1c144ec",
+      "ring_end": "0x1c3afac",
+      "ring_bytes": 158400,
+      "ring_to_crt_gap_bytes": 788,
+      "named_function_size_changes": {
+        "fm_floorf": {
+          "before": 28,
+          "after": 10,
+          "delta": -18
+        },
+        "d9_shape_other": {
+          "before": 470,
+          "after": 468,
+          "delta": -2
+        },
+        "bank_ratio": {
+          "before": 94,
+          "after": 88,
+          "delta": -6
+        },
+        "rs_trigger": {
+          "before": 262,
+          "after": 254,
+          "delta": -8
+        }
+      },
+      "summed_named_size_delta": -34,
+      "before_floor_opcodes": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/floor-opcode-inventory.json",
+        "bytes": 6064,
+        "sha256": "1967836543e39b50e41c384df3b6ff29beceed6cdcf20eba4f8e47d3c85d6627"
+      },
+      "after_floor_opcodes": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/floor-opcode-inventory.json",
+        "bytes": 6261,
+        "sha256": "26fd5f3514b2a15502de1155c3f4cca1c2891c2fb099fc351f04f27ae45db5ae"
+      },
+      "floor_instruction_counts": {
+        "baseline": 7,
+        "candidate": 8
+      },
+      "newly_inlined_floor_instruction_sites_outside_helper": 0,
+      "unchanged_direct_call_sites_by_function": {
+        "voice_run_prepared_steady_edge": 1,
+        "voice_run_prepared_edge": 1,
+        "d9_shape_other": 1,
+        "voice_run_generic": 1,
+        "fm_wrap_pi": 1,
+        "d8_exp2_cr": 1,
+        "floor_mul": 1,
+        "shape": 1,
+        "og_triangle": 1,
+        "ff_to_u32": 2,
+        "disc": 3,
+        "ui_miami_wave_value": 2,
+        "cv_stroke_aa": 4,
+        "cv_poly_aa": 2,
+        "process.693": 1
+      },
+      "selected_function_frames": {
+        "bank_ratio": {
+          "baseline": {
+            "saved_register_bytes": 40,
+            "local_bytes": 8,
+            "own_frame_bytes": 48
+          },
+          "candidate": {
+            "saved_register_bytes": 32,
+            "local_bytes": 8,
+            "own_frame_bytes": 40
+          },
+          "own_frame_delta": -8
+        },
+        "cv_poly_aa": {
+          "baseline": {
+            "saved_register_bytes": 28,
+            "local_bytes": 16,
+            "own_frame_bytes": 44
+          },
+          "candidate": {
+            "saved_register_bytes": 28,
+            "local_bytes": 16,
+            "own_frame_bytes": 44
+          },
+          "own_frame_delta": 0
+        },
+        "cv_stroke_aa": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 16,
+            "own_frame_bytes": 68
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 16,
+            "own_frame_bytes": 68
+          },
+          "own_frame_delta": 0
+        },
+        "d8_exp2_cr": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 16,
+            "own_frame_bytes": 68
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 16,
+            "own_frame_bytes": 68
+          },
+          "own_frame_delta": 0
+        },
+        "d9_shape_other": {
+          "baseline": {
+            "saved_register_bytes": 24,
+            "local_bytes": 0,
+            "own_frame_bytes": 24
+          },
+          "candidate": {
+            "saved_register_bytes": 24,
+            "local_bytes": 0,
+            "own_frame_bytes": 24
+          },
+          "own_frame_delta": 0
+        },
+        "disc": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 36,
+            "own_frame_bytes": 88
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 36,
+            "own_frame_bytes": 88
+          },
+          "own_frame_delta": 0
+        },
+        "ff_to_u32": {
+          "baseline": {
+            "saved_register_bytes": 12,
+            "local_bytes": 0,
+            "own_frame_bytes": 12
+          },
+          "candidate": {
+            "saved_register_bytes": 12,
+            "local_bytes": 0,
+            "own_frame_bytes": 12
+          },
+          "own_frame_delta": 0
+        },
+        "floor_mul": {
+          "baseline": {
+            "saved_register_bytes": 20,
+            "local_bytes": 8,
+            "own_frame_bytes": 28
+          },
+          "candidate": {
+            "saved_register_bytes": 20,
+            "local_bytes": 8,
+            "own_frame_bytes": 28
+          },
+          "own_frame_delta": 0
+        },
+        "fm_exp2f": {
+          "baseline": {
+            "saved_register_bytes": 0,
+            "local_bytes": 0,
+            "own_frame_bytes": 0
+          },
+          "candidate": {
+            "saved_register_bytes": 0,
+            "local_bytes": 0,
+            "own_frame_bytes": 0
+          },
+          "own_frame_delta": 0
+        },
+        "fm_expf": {
+          "baseline": {
+            "saved_register_bytes": 8,
+            "local_bytes": 0,
+            "own_frame_bytes": 8
+          },
+          "candidate": {
+            "saved_register_bytes": 8,
+            "local_bytes": 0,
+            "own_frame_bytes": 8
+          },
+          "own_frame_delta": 0
+        },
+        "fm_floorf": {
+          "baseline": {
+            "saved_register_bytes": 0,
+            "local_bytes": 0,
+            "own_frame_bytes": 0
+          },
+          "candidate": {
+            "saved_register_bytes": 0,
+            "local_bytes": 0,
+            "own_frame_bytes": 0
+          },
+          "own_frame_delta": 0
+        },
+        "fm_wrap_pi": {
+          "baseline": {
+            "saved_register_bytes": 4,
+            "local_bytes": 0,
+            "own_frame_bytes": 4
+          },
+          "candidate": {
+            "saved_register_bytes": 4,
+            "local_bytes": 0,
+            "own_frame_bytes": 4
+          },
+          "own_frame_delta": 0
+        },
+        "nokr_dry_voice": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 112,
+            "own_frame_bytes": 164
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 112,
+            "own_frame_bytes": 164
+          },
+          "own_frame_delta": 0
+        },
+        "og_triangle": {
+          "baseline": {
+            "saved_register_bytes": 8,
+            "local_bytes": 0,
+            "own_frame_bytes": 8
+          },
+          "candidate": {
+            "saved_register_bytes": 8,
+            "local_bytes": 0,
+            "own_frame_bytes": 8
+          },
+          "own_frame_delta": 0
+        },
+        "phaser_ch": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 24,
+            "own_frame_bytes": 76
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 24,
+            "own_frame_bytes": 76
+          },
+          "own_frame_delta": 0
+        },
+        "process.693": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 432,
+            "own_frame_bytes": 484
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 432,
+            "own_frame_bytes": 484
+          },
+          "own_frame_delta": 0
+        },
+        "rs_trigger": {
+          "baseline": {
+            "saved_register_bytes": 32,
+            "local_bytes": 8,
+            "own_frame_bytes": 40
+          },
+          "candidate": {
+            "saved_register_bytes": 28,
+            "local_bytes": 8,
+            "own_frame_bytes": 36
+          },
+          "own_frame_delta": -4
+        },
+        "s1c_render": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 816,
+            "own_frame_bytes": 868
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 816,
+            "own_frame_bytes": 868
+          },
+          "own_frame_delta": 0
+        },
+        "s1u_phaser_run": {
+          "baseline": {
+            "saved_register_bytes": 48,
+            "local_bytes": 16,
+            "own_frame_bytes": 64
+          },
+          "candidate": {
+            "saved_register_bytes": 48,
+            "local_bytes": 16,
+            "own_frame_bytes": 64
+          },
+          "own_frame_delta": 0
+        },
+        "shape": {
+          "baseline": {
+            "saved_register_bytes": 16,
+            "local_bytes": 0,
+            "own_frame_bytes": 16
+          },
+          "candidate": {
+            "saved_register_bytes": 16,
+            "local_bytes": 0,
+            "own_frame_bytes": 16
+          },
+          "own_frame_delta": 0
+        },
+        "split_upper": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 44,
+            "own_frame_bytes": 96
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 44,
+            "own_frame_bytes": 96
+          },
+          "own_frame_delta": 0
+        },
+        "ui_miami_wave_value": {
+          "baseline": {
+            "saved_register_bytes": 16,
+            "local_bytes": 0,
+            "own_frame_bytes": 16
+          },
+          "candidate": {
+            "saved_register_bytes": 16,
+            "local_bytes": 0,
+            "own_frame_bytes": 16
+          },
+          "own_frame_delta": 0
+        },
+        "voice_run_generic": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 40,
+            "own_frame_bytes": 92
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 40,
+            "own_frame_bytes": 92
+          },
+          "own_frame_delta": 0
+        },
+        "voice_run_prepared": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 8,
+            "own_frame_bytes": 60
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 8,
+            "own_frame_bytes": 60
+          },
+          "own_frame_delta": 0
+        },
+        "voice_run_prepared_edge": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 28,
+            "own_frame_bytes": 80
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 28,
+            "own_frame_bytes": 80
+          },
+          "own_frame_delta": 0
+        },
+        "voice_run_prepared_steady_edge": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 8,
+            "own_frame_bytes": 60
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 8,
+            "own_frame_bytes": 60
+          },
+          "own_frame_delta": 0
+        }
+      },
+      "all_selected_frames_unchanged": false,
+      "before_caller_listings": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-elite/caller-functions/function-extraction.json",
+        "bytes": 27042,
+        "sha256": "29e2c11ff0062f8f84c138669e5280cfde6207db18fb338f0b0c3039599679ba"
+      },
+      "after_caller_listings": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/caller-functions/function-extraction.json",
+        "bytes": 27680,
+        "sha256": "1361de9592fbfc048e6ff8d021182c5166ce9b6a418c1cc848d30bed67e4620d"
+      }
+    },
+    "pro": {
+      "receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/receipt.json",
+        "bytes": 15873,
+        "sha256": "aa7058df676a3c3304e1fa0069044987e95cf7650d933074d56c214ec5682543"
+      },
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/shared-floor-native-source/build/recovery-shared-floor-pro/smk37/x0x.elf",
+        "bytes": 671536,
+        "sha256": "993f014c4b361be9f4a858f4537cb30b283a9303d604390aef39bcd8e97088c6"
+      },
+      "app": {
+        "path": "/workspace/scratch/108720a099e0/shared-floor-native-source/build/recovery-shared-floor-pro/smk37/x0x.bin",
+        "bytes": 552508,
+        "sha256": "f689645f83137b132dc3c40fa51c37bf5b844099eeb0ff38273d6f05bfad5e34"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/shared-floor-native-source/build/recovery-shared-floor-pro/x0x-smk37.fwsc",
+        "bytes": 857761,
+        "sha256": "8e969f88fb810395a69e8568a799d2e75d7abe02420f11ccc329784e34dca452"
+      },
+      "baseline_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/fmac-native/recovery-fmac-pro/receipt.json",
+        "bytes": 15162,
+        "sha256": "4e72f5e4396248900e9615be53d09e664ab22feba86d0bfe35d2670219217bdc"
+      },
+      "app_bytes": 552508,
+      "app_delta_bytes": -32,
+      "xip_free_bytes": 164,
+      "permanent_bytes": 50412,
+      "leased_bytes": 86180,
+      "ordinary_ram_free_bytes": 724,
+      "pool_margin_bytes": 688,
+      "audited_transfers": 7086,
+      "full_and_idle_audits_pass": true,
+      "ring_start": "0x1c144ec",
+      "ring_end": "0x1c3afac",
+      "ring_bytes": 158400,
+      "ring_to_crt_gap_bytes": 788,
+      "named_function_size_changes": {
+        "fm_floorf": {
+          "before": 28,
+          "after": 10,
+          "delta": -18
+        },
+        "d9_shape_other": {
+          "before": 470,
+          "after": 468,
+          "delta": -2
+        },
+        "bank_ratio": {
+          "before": 94,
+          "after": 88,
+          "delta": -6
+        },
+        "rs_trigger": {
+          "before": 262,
+          "after": 254,
+          "delta": -8
+        }
+      },
+      "summed_named_size_delta": -34,
+      "before_floor_opcodes": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-pro/floor-opcode-inventory.json",
+        "bytes": 6048,
+        "sha256": "0ad9f2a7eeaef13d7d90da749e17124a65e1ce6d4efc68a4485daeb121efefce"
+      },
+      "after_floor_opcodes": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/floor-opcode-inventory.json",
+        "bytes": 6245,
+        "sha256": "c726e34feccdb93625ec52f13e3b451234dbf27701d087b8e6d72aa4c3717a0f"
+      },
+      "floor_instruction_counts": {
+        "baseline": 7,
+        "candidate": 8
+      },
+      "newly_inlined_floor_instruction_sites_outside_helper": 0,
+      "unchanged_direct_call_sites_by_function": {
+        "voice_run_prepared_steady_edge": 1,
+        "voice_run_prepared_edge": 1,
+        "d9_shape_other": 1,
+        "voice_run_generic": 1,
+        "fm_wrap_pi": 1,
+        "d8_exp2_cr": 1,
+        "floor_mul": 1,
+        "shape": 1,
+        "og_triangle": 1,
+        "ff_to_u32": 2,
+        "disc": 3,
+        "ui_miami_wave_value": 2,
+        "cv_stroke_aa": 4,
+        "cv_poly_aa": 2,
+        "process.693": 1
+      },
+      "selected_function_frames": {
+        "bank_ratio": {
+          "baseline": {
+            "saved_register_bytes": 40,
+            "local_bytes": 8,
+            "own_frame_bytes": 48
+          },
+          "candidate": {
+            "saved_register_bytes": 32,
+            "local_bytes": 8,
+            "own_frame_bytes": 40
+          },
+          "own_frame_delta": -8
+        },
+        "cv_poly_aa": {
+          "baseline": {
+            "saved_register_bytes": 28,
+            "local_bytes": 16,
+            "own_frame_bytes": 44
+          },
+          "candidate": {
+            "saved_register_bytes": 28,
+            "local_bytes": 16,
+            "own_frame_bytes": 44
+          },
+          "own_frame_delta": 0
+        },
+        "cv_stroke_aa": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 16,
+            "own_frame_bytes": 68
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 16,
+            "own_frame_bytes": 68
+          },
+          "own_frame_delta": 0
+        },
+        "d8_exp2_cr": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 16,
+            "own_frame_bytes": 68
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 16,
+            "own_frame_bytes": 68
+          },
+          "own_frame_delta": 0
+        },
+        "d9_shape_other": {
+          "baseline": {
+            "saved_register_bytes": 24,
+            "local_bytes": 0,
+            "own_frame_bytes": 24
+          },
+          "candidate": {
+            "saved_register_bytes": 24,
+            "local_bytes": 0,
+            "own_frame_bytes": 24
+          },
+          "own_frame_delta": 0
+        },
+        "disc": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 36,
+            "own_frame_bytes": 88
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 36,
+            "own_frame_bytes": 88
+          },
+          "own_frame_delta": 0
+        },
+        "ff_to_u32": {
+          "baseline": {
+            "saved_register_bytes": 12,
+            "local_bytes": 0,
+            "own_frame_bytes": 12
+          },
+          "candidate": {
+            "saved_register_bytes": 12,
+            "local_bytes": 0,
+            "own_frame_bytes": 12
+          },
+          "own_frame_delta": 0
+        },
+        "floor_mul": {
+          "baseline": {
+            "saved_register_bytes": 20,
+            "local_bytes": 8,
+            "own_frame_bytes": 28
+          },
+          "candidate": {
+            "saved_register_bytes": 20,
+            "local_bytes": 8,
+            "own_frame_bytes": 28
+          },
+          "own_frame_delta": 0
+        },
+        "fm_exp2f": {
+          "baseline": {
+            "saved_register_bytes": 0,
+            "local_bytes": 0,
+            "own_frame_bytes": 0
+          },
+          "candidate": {
+            "saved_register_bytes": 0,
+            "local_bytes": 0,
+            "own_frame_bytes": 0
+          },
+          "own_frame_delta": 0
+        },
+        "fm_expf": {
+          "baseline": {
+            "saved_register_bytes": 8,
+            "local_bytes": 0,
+            "own_frame_bytes": 8
+          },
+          "candidate": {
+            "saved_register_bytes": 8,
+            "local_bytes": 0,
+            "own_frame_bytes": 8
+          },
+          "own_frame_delta": 0
+        },
+        "fm_floorf": {
+          "baseline": {
+            "saved_register_bytes": 0,
+            "local_bytes": 0,
+            "own_frame_bytes": 0
+          },
+          "candidate": {
+            "saved_register_bytes": 0,
+            "local_bytes": 0,
+            "own_frame_bytes": 0
+          },
+          "own_frame_delta": 0
+        },
+        "fm_wrap_pi": {
+          "baseline": {
+            "saved_register_bytes": 4,
+            "local_bytes": 0,
+            "own_frame_bytes": 4
+          },
+          "candidate": {
+            "saved_register_bytes": 4,
+            "local_bytes": 0,
+            "own_frame_bytes": 4
+          },
+          "own_frame_delta": 0
+        },
+        "nokr_dry_voice": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 112,
+            "own_frame_bytes": 164
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 112,
+            "own_frame_bytes": 164
+          },
+          "own_frame_delta": 0
+        },
+        "og_triangle": {
+          "baseline": {
+            "saved_register_bytes": 8,
+            "local_bytes": 0,
+            "own_frame_bytes": 8
+          },
+          "candidate": {
+            "saved_register_bytes": 8,
+            "local_bytes": 0,
+            "own_frame_bytes": 8
+          },
+          "own_frame_delta": 0
+        },
+        "phaser_ch": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 24,
+            "own_frame_bytes": 76
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 24,
+            "own_frame_bytes": 76
+          },
+          "own_frame_delta": 0
+        },
+        "process.693": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 432,
+            "own_frame_bytes": 484
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 432,
+            "own_frame_bytes": 484
+          },
+          "own_frame_delta": 0
+        },
+        "rs_trigger": {
+          "baseline": {
+            "saved_register_bytes": 32,
+            "local_bytes": 8,
+            "own_frame_bytes": 40
+          },
+          "candidate": {
+            "saved_register_bytes": 28,
+            "local_bytes": 8,
+            "own_frame_bytes": 36
+          },
+          "own_frame_delta": -4
+        },
+        "s1c_render": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 816,
+            "own_frame_bytes": 868
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 816,
+            "own_frame_bytes": 868
+          },
+          "own_frame_delta": 0
+        },
+        "s1u_phaser_run": {
+          "baseline": {
+            "saved_register_bytes": 48,
+            "local_bytes": 16,
+            "own_frame_bytes": 64
+          },
+          "candidate": {
+            "saved_register_bytes": 48,
+            "local_bytes": 16,
+            "own_frame_bytes": 64
+          },
+          "own_frame_delta": 0
+        },
+        "shape": {
+          "baseline": {
+            "saved_register_bytes": 16,
+            "local_bytes": 0,
+            "own_frame_bytes": 16
+          },
+          "candidate": {
+            "saved_register_bytes": 16,
+            "local_bytes": 0,
+            "own_frame_bytes": 16
+          },
+          "own_frame_delta": 0
+        },
+        "split_upper": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 44,
+            "own_frame_bytes": 96
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 44,
+            "own_frame_bytes": 96
+          },
+          "own_frame_delta": 0
+        },
+        "ui_miami_wave_value": {
+          "baseline": {
+            "saved_register_bytes": 16,
+            "local_bytes": 0,
+            "own_frame_bytes": 16
+          },
+          "candidate": {
+            "saved_register_bytes": 16,
+            "local_bytes": 0,
+            "own_frame_bytes": 16
+          },
+          "own_frame_delta": 0
+        },
+        "voice_run_generic": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 40,
+            "own_frame_bytes": 92
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 40,
+            "own_frame_bytes": 92
+          },
+          "own_frame_delta": 0
+        },
+        "voice_run_prepared": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 8,
+            "own_frame_bytes": 60
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 8,
+            "own_frame_bytes": 60
+          },
+          "own_frame_delta": 0
+        },
+        "voice_run_prepared_edge": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 28,
+            "own_frame_bytes": 80
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 28,
+            "own_frame_bytes": 80
+          },
+          "own_frame_delta": 0
+        },
+        "voice_run_prepared_steady_edge": {
+          "baseline": {
+            "saved_register_bytes": 52,
+            "local_bytes": 8,
+            "own_frame_bytes": 60
+          },
+          "candidate": {
+            "saved_register_bytes": 52,
+            "local_bytes": 8,
+            "own_frame_bytes": 60
+          },
+          "own_frame_delta": 0
+        }
+      },
+      "all_selected_frames_unchanged": false,
+      "before_caller_listings": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/previous-fmac-pro/caller-functions/function-extraction.json",
+        "bytes": 26774,
+        "sha256": "22c0feffbea7a66411e191ed93003a75a34327f15129720710cb96ced360a938"
+      },
+      "after_caller_listings": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/caller-functions/function-extraction.json",
+        "bytes": 27412,
+        "sha256": "a2946e9828ac3ec6de17ba7eddca9d7a42b1a4f4ad9b632f0d24b9ac582d78cb"
+      }
+    }
+  },
+  "scope": "Static linked image inspection. Native emulator parity and full-scene scoring are separate receipts.",
+  "no_control_outline_or_cache_composition": true,
+  "selected_machine_bytes_identical_between_models": {
+    "bank_ratio": true,
+    "cv_poly_aa": true,
+    "cv_stroke_aa": true,
+    "d8_exp2_cr": true,
+    "d9_shape_other": true,
+    "disc": true,
+    "ff_to_u32": true,
+    "floor_mul": true,
+    "fm_exp2f": true,
+    "fm_expf": true,
+    "fm_floorf": true,
+    "fm_wrap_pi": true,
+    "nokr_dry_voice": true,
+    "og_triangle": true,
+    "phaser_ch": true,
+    "process.693": true,
+    "rs_trigger": true,
+    "s1c_render": false,
+    "s1u_phaser_run": true,
+    "shape": true,
+    "split_upper": true,
+    "ui_miami_wave_value": true,
+    "voice_run_generic": true,
+    "voice_run_prepared": true,
+    "voice_run_prepared_edge": true,
+    "voice_run_prepared_steady_edge": true
+  },
+  "actual_floor_helper": {
+    "address": "0x02002430",
+    "bytes": 10,
+    "prior_bytes": 28,
+    "own_stack_frame_bytes": 0,
+    "operations": [
+      "ftoi(r0) (floor)",
+      "itof(r0)",
+      "rts"
+    ],
+    "opcode_hex": "3fe53f003fe58f008000",
+    "permanent": true,
+    "no_direct_calls": true
+  },
+  "limitations": [
+    "Static instruction counts and image size do not establish timing benefit.",
+    "No new floor opcode was inlined into a consumer; existing native phase/exp floor sites remain, and 23 direct helper call sites remain.",
+    "Named size deltas total -34 bytes while final image shrinks 32 bytes due layout/alignment.",
+    "Static own-frame checks do not establish a global or interrupt-inclusive stack bound."
+  ]
+}

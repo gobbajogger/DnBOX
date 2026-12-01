@@ -1,0 +1,345 @@
+{
+  "status": "NAMED_NATIVE_CODE_AND_LAYOUT_IDENTICAL_EXCEPT_EXPLICIT_COMMIT_METADATA",
+  "model": "pro",
+  "source_commit": "65658f6c24946fa7a64aa8882e9b87694a348eb2",
+  "default_source_commit": "b8aa3f1e566f8b2ec7e0b97858a6348559563ad2",
+  "build_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-guard-native/recovery-shared-control-guard-pro/receipt.json",
+    "bytes": 16339,
+    "sha256": "825922cf37d651f7ff5d2c62914e5dc88dca12a904a98bf0727e25c1f6484748"
+  },
+  "raw_comparison": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-guard-native/recovery-shared-control-guard-pro/native-equivalence.json",
+    "bytes": 9229,
+    "sha256": "b24fef47d165905a879c953afcaaa954819bf44d218c34908ae3c7c14b17bf75"
+  },
+  "all_named_function_count": 2308,
+  "named_function_bytes_sizes_addresses_identical": true,
+  "all_allocated_section_addresses_sizes_layout_identical": true,
+  "allocated_difference": {
+    "kind": "embedded Git label only",
+    "before": "b8aa3f1e",
+    "after": "65658f6c",
+    "address": "0x2070b5d",
+    "app_offset": 461373,
+    "string_bytes": 8,
+    "differing_bytes": 7
+  },
+  "app_equal_after_only_exact_git_label_normalization": true,
+  "all_other_allocated_bytes_identical": true,
+  "all_symbol_values_sizes_types_identical": true,
+  "symbol_record_count": 3257,
+  "symbol_metadata_differences": [
+    {
+      "before": {
+        "index": 3014,
+        "name": "build/recovery-shared-control-pro/smk37/fm1_cpu1.o",
+        "value": 0,
+        "size": 0,
+        "info": 4,
+        "other": 0,
+        "section": 65521
+      },
+      "after": {
+        "index": 3014,
+        "name": "build/recovery-shared-control-guard-pro/smk37/fm1_cpu1.o",
+        "value": 0,
+        "size": 0,
+        "info": 4,
+        "other": 0,
+        "section": 65521
+      }
+    }
+  ],
+  "string_table_byte_delta": 6,
+  "elf_file_byte_delta": 4,
+  "elf_header_differences": {
+    "shoff": {
+      "before": 670720,
+      "after": 670724
+    }
+  },
+  "program_headers_identical": true,
+  "raw_section_differences": [
+    {
+      "name": ".text",
+      "allocated": true,
+      "executable": true,
+      "data_identical": false,
+      "metadata_identical": true,
+      "metadata_changes": {},
+      "before_bytes": 548016,
+      "after_bytes": 548016,
+      "before_sha256": "0fb10965f7d34b79c6b184b9172ece9c55baacef21ef491e9ab68b239d032973",
+      "after_sha256": "7f6f6178d04b02d9e6a8f86d5b199965bde90cc349323e846809e10bc0af70bc"
+    },
+    {
+      "name": ".shstrtab",
+      "allocated": false,
+      "executable": false,
+      "data_identical": true,
+      "metadata_identical": false,
+      "metadata_changes": {
+        "offset": {
+          "before": 670548,
+          "after": 670554
+        }
+      },
+      "before_bytes": 169,
+      "after_bytes": 169,
+      "before_sha256": "26411d85dd0af762927b2704709edfd9ebe94c4b933d1d2dd0a311b52dfd80a5",
+      "after_sha256": "26411d85dd0af762927b2704709edfd9ebe94c4b933d1d2dd0a311b52dfd80a5"
+    },
+    {
+      "name": ".symtab",
+      "allocated": false,
+      "executable": false,
+      "data_identical": false,
+      "metadata_identical": true,
+      "metadata_changes": {},
+      "before_bytes": 52112,
+      "after_bytes": 52112,
+      "before_sha256": "6ecd3682201f3683a0c6aa451f6460fba75e566500994ba470935c13e916bbb3",
+      "after_sha256": "7c65d790f4d94bf3bcfc7fbf0a3f4b8f8282693aa8bfc10ca2e8f14288a118ea"
+    },
+    {
+      "name": ".strtab",
+      "allocated": false,
+      "executable": false,
+      "data_identical": false,
+      "metadata_identical": false,
+      "metadata_changes": {
+        "size": {
+          "before": 48180,
+          "after": 48186
+        }
+      },
+      "before_bytes": 48180,
+      "after_bytes": 48186,
+      "before_sha256": "d7596a463f50ad9a9cd30919cd8c9b0cbf7791119132117f8c3907d30e6829cc",
+      "after_sha256": "13c39a7a9e20265f611da8820b17d9974a8a109a96103ef43af899b8e9f7974d"
+    }
+  ],
+  "full_artifact_byte_equality": {
+    "elf": false,
+    "app": false,
+    "app_tail": true,
+    "xdata": true,
+    "unbundled_package": false,
+    "loader_elf": true,
+    "ota": true,
+    "loader": true
+  },
+  "app_bytes": 552012,
+  "xip_free_bytes": 660,
+  "permanent_bytes": 49900,
+  "leased_bytes": 86180,
+  "ordinary_ram_free_bytes": 724,
+  "pool_margin_bytes": 688,
+  "full_ring_bytes": 158400,
+  "full_and_idle_audits_pass": true,
+  "audited_relative_transfers": 7074,
+  "one_shared_control_body_count": 1,
+  "functions": {
+    "voice_update_shared_controls": {
+      "pc": "0x2006b0a",
+      "bytes": 1288,
+      "own_frame": {
+        "saved_register_bytes": 52,
+        "local_bytes": 16,
+        "own_frame_bytes": 68
+      },
+      "code_sha256": "1c68bca21a143e36748eebfbb75d1a7c59785f4c394911dee2d87e8e85d0ca82"
+    },
+    "voice_update_prepared_controls": {
+      "pc": "0x2001708",
+      "bytes": 140,
+      "own_frame": {
+        "saved_register_bytes": 16,
+        "local_bytes": 0,
+        "own_frame_bytes": 16
+      },
+      "code_sha256": "947f39410d7ae40987b719660a04f5747abc1f7114df6a1637f72230e61197af"
+    },
+    "voice_run_generic": {
+      "pc": "0x2007388",
+      "bytes": 1462,
+      "own_frame": {
+        "saved_register_bytes": 52,
+        "local_bytes": 24,
+        "own_frame_bytes": 76
+      },
+      "code_sha256": "46a75b7ffaa3e848a4a4396d1353b2697cf0f6fe24a7db40fc048b727f92768a"
+    },
+    "voice_run_prepared_steady_edge": {
+      "pc": "0x200142e",
+      "bytes": 730,
+      "own_frame": {
+        "saved_register_bytes": 52,
+        "local_bytes": 8,
+        "own_frame_bytes": 60
+      },
+      "code_sha256": "68e9cf6df95014bf099e7d8b1e73134fd2bba7ac52bb5e4997d10ee2d16e734c"
+    },
+    "voice_run_prepared_edge": {
+      "pc": "0x200181e",
+      "bytes": 1174,
+      "own_frame": {
+        "saved_register_bytes": 52,
+        "local_bytes": 28,
+        "own_frame_bytes": 80
+      },
+      "code_sha256": "87a9de837fe10f1a9c84f6733540203ef347ef1d4c14e2baa683d3520a626e9f"
+    },
+    "voice_run_prepared": {
+      "pc": "0x2001cb4",
+      "bytes": 530,
+      "own_frame": {
+        "saved_register_bytes": 52,
+        "local_bytes": 8,
+        "own_frame_bytes": 60
+      },
+      "code_sha256": "f9005f728d3b44fee34ede4c6314575f40bd794f55fc25bae07074e872df5d32"
+    },
+    "s1c_render": {
+      "pc": "0x2009e34",
+      "bytes": 4626,
+      "own_frame": {
+        "saved_register_bytes": 52,
+        "local_bytes": 816,
+        "own_frame_bytes": 868
+      },
+      "code_sha256": "941fe7b55275a4f86ecdf53b753de30407b04f24ddd1ddfd8bf06052de9c8220"
+    },
+    "split_upper": {
+      "pc": "0x200b046",
+      "bytes": 414,
+      "own_frame": {
+        "saved_register_bytes": 52,
+        "local_bytes": 44,
+        "own_frame_bytes": 96
+      },
+      "code_sha256": "ea47ac0542164804f0417ff180ecab2791081315d05c95f506f1dc8834ffeafc"
+    },
+    "voice_run": {
+      "pc": "0x201be42",
+      "bytes": 472,
+      "own_frame": {
+        "saved_register_bytes": 32,
+        "local_bytes": 0,
+        "own_frame_bytes": 32
+      },
+      "code_sha256": "c567ba5b302714e7626e598be1c285843da6ba8cd0723946c68e4ace0c79fc17"
+    },
+    "shape_morph": {
+      "pc": "0x2007012",
+      "bytes": 520,
+      "own_frame": {
+        "saved_register_bytes": 52,
+        "local_bytes": 16,
+        "own_frame_bytes": 68
+      },
+      "code_sha256": "c165ee7557bf9a6f9bb155a1748c9d7b0ceafc507ad64065209e40009b394924"
+    },
+    "osc_pair": {
+      "pc": "0x200721a",
+      "bytes": 366,
+      "own_frame": {
+        "saved_register_bytes": 52,
+        "local_bytes": 28,
+        "own_frame_bytes": 80
+      },
+      "code_sha256": "e6efd39b50764670944e36735cff20fc6b772cd89c909c81fb80bafa275d161e"
+    }
+  },
+  "inherited_static_analysis_basis": "All named native bodies and all symbol values verified identical to the hashed default-model graph; no new runtime stack observation",
+  "conservative_direct_chain_maxima": {
+    "voice_update_shared_controls": {
+      "bytes": 80,
+      "path": [
+        "voice_update_shared_controls",
+        "fm_tanf",
+        "fm_sin_pi"
+      ]
+    },
+    "voice_update_prepared_controls": {
+      "bytes": 96,
+      "path": [
+        "voice_update_prepared_controls",
+        "voice_update_shared_controls",
+        "fm_tanf",
+        "fm_sin_pi"
+      ]
+    },
+    "voice_run_generic": {
+      "bytes": 224,
+      "path": [
+        "voice_run_generic",
+        "osc_pair",
+        "shape_morph"
+      ]
+    },
+    "voice_run_prepared_steady_edge": {
+      "bytes": 60,
+      "path": [
+        "voice_run_prepared_steady_edge",
+        "fm_floorf"
+      ]
+    },
+    "voice_run_prepared_edge": {
+      "bytes": 176,
+      "path": [
+        "voice_run_prepared_edge",
+        "voice_update_prepared_controls",
+        "voice_update_shared_controls",
+        "fm_tanf",
+        "fm_sin_pi"
+      ]
+    },
+    "voice_run_prepared": {
+      "bytes": 60,
+      "path": [
+        "voice_run_prepared"
+      ]
+    }
+  },
+  "static_call_graph": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/direct-control-call-graph.json",
+    "bytes": 24278,
+    "sha256": "61a001df8d727085f79134d9fee6f4c65962d10e8589f171586fa1789b3f603a"
+  },
+  "stack_scope": "Conservative direct callee chains; prepared path maxima include unreachable generic-only branches. Not a full firmware or IRQ stack bound.",
+  "artifacts": {
+    "elf": {
+      "path": "/workspace/scratch/108720a099e0/shared-control-guard-native-source/build/recovery-shared-control-guard-pro/smk37/x0x.elf",
+      "bytes": 671524,
+      "sha256": "f820cf87475d9be83a44be9bad4974ebf16b657b351907085f464f6aa3e5d5d0"
+    },
+    "app": {
+      "path": "/workspace/scratch/108720a099e0/shared-control-guard-native-source/build/recovery-shared-control-guard-pro/smk37/x0x.bin",
+      "bytes": 552012,
+      "sha256": "0582bcb8172f735ba772930a68f322626cc945609b3e9a6e96def95ac4da208d"
+    },
+    "app_tail": {
+      "path": "/workspace/scratch/108720a099e0/shared-control-guard-native-source/build/recovery-shared-control-guard-pro/smk37/app-tail.bin",
+      "bytes": 1295,
+      "sha256": "1c1e81a0bef8d74e54178680961bc987e08f95fbcedfd81d5c55fcc7b45d36a9"
+    },
+    "xdata": {
+      "path": "/workspace/scratch/108720a099e0/shared-control-guard-native-source/build/recovery-shared-control-guard-pro/smk37/xdata.img",
+      "bytes": 8192,
+      "sha256": "287ad97fbe933727b44cfd6865912b14c8a5854b450ca342441d0f16497153b1"
+    },
+    "unbundled_package": {
+      "path": "/workspace/scratch/108720a099e0/shared-control-guard-native-source/build/recovery-shared-control-guard-pro/x0x-smk37.fwsc",
+      "bytes": 857761,
+      "sha256": "5c4de2ff30e4df24b9690335812c6c9f3f0ec4eeea3d9936fff1d85b8e343907"
+    }
+  },
+  "analyzer": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/classify_shared_control_guard.py",
+    "bytes": 9164,
+    "sha256": "ca4659f92e2802f772b6875605ed298965f414db8d5c91a7ec5c5f34c1b1dc0b"
+  },
+  "no_guest_or_native_semantic_qualification": true
+}

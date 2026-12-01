@@ -1,0 +1,25 @@
+In file included from /workspace/scratch/108720a099e0/shared-control-recovery/exercise.c:16:
+/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/candidate.c:726:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  726 | {
+      | ^
+/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/candidate.c:762:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  762 | {
+      | ^
+/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/candidate.c:974:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  974 | {
+      | ^
+/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/candidate.c:1111:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1111 | {
+      | ^
+/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/candidate.c:1984:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1984 | {
+      | ^
+/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/candidate.c:1887:44: warning: ‘always_inline’ function might not be inlinable unless also declared ‘inline’ [-Wattributes]
+ 1887 | static S1_NOKR_LOCAL_INLINE s1c_noise_jump split_noise_jump(const s1c *s, unsigned first, unsigned end)
+      |                                            ^~~~~~~~~~~~~~~~
+/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/candidate.c:76:38: warning: ‘always_inline’ function might not be inlinable unless also declared ‘inline’ [-Wattributes]
+   76 | static S1_NOKR_LOCAL_INLINE uint32_t ph_inc_bounded(float dt) { return (uint32_t)(int32_t)(dt * 2147483520.0f) << 1; }
+      |                                      ^~~~~~~~~~~~~~
+/workspace/scratch/108720a099e0/shared-control-recovery/host-verification-01/candidate.c:54:17: warning: ‘always_inline’ function might not be inlinable unless also declared ‘inline’ [-Wattributes]
+   54 | static uint32_t ph_inc(float dt)
+      |                 ^~~~~~

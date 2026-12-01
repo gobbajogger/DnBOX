@@ -1,0 +1,36 @@
+{
+  "scope": "Diagnostic resident-image check only; no scored report or DMA verdict",
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/fmac-native-source/build/recovery-fmac-elite/smk37-elite/x0x.elf",
+    "bytes": 671536,
+    "sha256": "22beb52a7e228f3042dcb1dd689a95c94042c7813239c5e0b1f0f657906324b7"
+  },
+  "app": {
+    "path": "/workspace/scratch/108720a099e0/fmac-native-source/build/recovery-fmac-elite/smk37-elite/x0x.bin",
+    "bytes": 552548,
+    "sha256": "d7d1e4d4caf5a18cc42bcbc174fc175c092f8011af96c82cb12643773561c69a"
+  },
+  "ram": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/shift0/ram.bin",
+    "bytes": 1048576,
+    "sha256": "2a54d7a40ac30a6b4a02acfaffaceb96502601f4e8337ce614b49f2a68efff54"
+  },
+  "selectors": {
+    "s1_hot_delta_hex": "0xffc07e80",
+    "fm1_delay_code_delta": 0
+  },
+  "permanent": {
+    "bytes": 50432,
+    "ram_code_matches_linked_app": true,
+    "sha256": "d30e3584e9c151f30716e358631e85a7afd49be8b5d7bc45b19b8dfed0b0b0ed",
+    "linked_load": "0x2000180",
+    "linked_end": "0x200c680",
+    "ram_start": "0x1c08000",
+    "ram_end": "0x1c14500"
+  },
+  "delay_ring": {
+    "start": "0x1c14500",
+    "end": "0x1c3afc0",
+    "bytes": 158400
+  }
+}

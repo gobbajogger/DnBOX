@@ -1,0 +1,29 @@
+{
+  "status": "TESTS_WRITTEN_BEFORE_CANDIDATE_SOURCE_EDIT_EXECUTION_WITHHELD",
+  "files": {
+    "TEST-PLAN.md": {
+      "bytes": 4937,
+      "sha256": "26a3afeeaec094ee1d0dd25a0cab224aadf08016c1fa22337772838167491170"
+    },
+    "shared-cases.inc": {
+      "bytes": 7744,
+      "sha256": "55a9eba912a8a57cd631d8079ee823406605502aed666e6406779935fe6f93f2"
+    },
+    "check.py": {
+      "bytes": 8603,
+      "sha256": "546c817f474506e8c9f80298cfcb58d97f5d9768849318ec33511894ff9f229c"
+    },
+    "exercise.c": {
+      "bytes": 12521,
+      "sha256": "e56fc7ec4c77f4884b0226755872a30a45f3984f3dcd07c382001b0a03a4153d"
+    },
+    "factory.pack": {
+      "bytes": 85380,
+      "sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
+    },
+    "base/s1c.c": {
+      "bytes": 151644,
+      "sha256": "6e10c78c67aa9cd976058e4a3204114922730c97f979e223f98d2851869ae275"
+    }
+  }
+}

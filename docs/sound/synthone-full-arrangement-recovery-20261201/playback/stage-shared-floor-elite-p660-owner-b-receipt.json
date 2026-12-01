@@ -1,0 +1,139 @@
+{
+  "scope": "Matched placement candidate measurement; not full qualification",
+  "native_source": {
+    "commit": "73555c670aaae1b83eaa60e51c299328160f4a9e",
+    "tree": "5c4261f52821a43fbabe6a6f70b61349ac9110a0",
+    "status": "",
+    "changed_from_base": [
+      "firmware/src/dsp/fastmath.h"
+    ],
+    "subtrees": {
+      "firmware": "2aee351c7156e5370a8eb17d3298c984dd5a8803",
+      "tools": "8eed99104ca6771e33f31f7472f11c784fd6755e",
+      "assets": "cc17d62467eb69f8fee3caf177e0f61889a0c76b",
+      "ble": "0d4304546a60f22a06271b22b4881f6304ad439c",
+      "experiments/original_synth": "42e04c98b7e9df9ced04e98820c14f4d5f54fdab",
+      "experiments/wobble": "221a0831ff58a6c3151806a0f5f784a954d094d1"
+    }
+  },
+  "elite_build": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-elite/receipt.json",
+    "bytes": 16025,
+    "sha256": "f4f4e14008f130c6a5438a4d1f2a8a366a814a2956731df373da06cee808c072"
+  },
+  "pro_build": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/recovery-shared-floor-pro/receipt.json",
+    "bytes": 15873,
+    "sha256": "aa7058df676a3c3304e1fa0069044987e95cf7650d933074d56c214ec5682543"
+  },
+  "fixture_files": {
+    "project.c": {
+      "path": "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/project.c",
+      "bytes": 6737,
+      "sha256": "cc262e4098c98a701c938c4dbfbbad00bf7960526b3f77ac17ed159c4ebd1c3d"
+    },
+    "project-builder": {
+      "path": "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/project-builder",
+      "bytes": 1232696,
+      "sha256": "9d3f43a137c2f55deb4460df52dde0319db09aee0215f634e82285ee97308d11"
+    },
+    "stage.py": {
+      "path": "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py",
+      "bytes": 8911,
+      "sha256": "cf11dc1c82c03d18c07d709d9b605bb1d24ff9e63339e9a707fcd5ec5b598182"
+    },
+    "replay.py": {
+      "path": "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/replay.py",
+      "bytes": 10650,
+      "sha256": "177434551c4d9140ccd89448930e020b65daa7b204c75c7ebe1e7d19c6a9b02e"
+    },
+    "parameter_witness.py": {
+      "path": "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/parameter_witness.py",
+      "bytes": 1601,
+      "sha256": "2c907053dfa7de4a75c7303fe97185928055a580891fa5e3270f4986e9e9dd4d"
+    }
+  },
+  "fixture_context": "77e5b9afc54414bc0892796fd188d677ded2b49f",
+  "layout": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/layouts/target-layout.bin",
+    "bytes": 68,
+    "sha256": "dc0e77484c0539922e517cf1e13e20e59a8f5705d4f2015fe5d8f87a8a2d38a4"
+  },
+  "layout_reuse_basis": "Identical flags; exact pinned floor function stripped to a751-identical header; all persistent structures unchanged; original_bass native symbol size checked",
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/shared-floor-native-source/build/recovery-shared-floor-elite/smk37-elite/x0x.elf",
+    "bytes": 671544,
+    "sha256": "ce2c0f3519288a885f55a43232f41a5058d367c1768636d2b7746311ecdaa220"
+  },
+  "emulator": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-build/release/fm1-live",
+    "bytes": 5185720,
+    "sha256": "cc5d6787ecded77cf8551643c056a3b09da550c97e648939d7c39981292c7ed9"
+  },
+  "driver": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/run_shared_floor_trial.py",
+    "bytes": 13358,
+    "sha256": "d143273c5bad32f56acb2c1f33e08f5d62c27b98184661b33a64eae661140537"
+  },
+  "status": "FROZEN_READY",
+  "started_utc": "2026-12-01T11:07:30.221586+00:00",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py",
+    "/workspace/scratch/108720a099e0/firmware",
+    "elite",
+    "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-floor-elite-p660-owner-b",
+    "--build",
+    "/workspace/scratch/108720a099e0/shared-floor-native-source/build/recovery-shared-floor-elite",
+    "--six-held",
+    "--s1-owner",
+    "b",
+    "--preset",
+    "660",
+    "--mixer-delay",
+    "85",
+    "--split-pack",
+    "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/s1-906.pack",
+    "--controller-template",
+    "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Elite.fwsc"
+  ],
+  "preset": 660,
+  "owner": "b",
+  "returncode": 0,
+  "log": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-floor-elite-p660-owner-b.log",
+    "bytes": 1477,
+    "sha256": "6cb4d5845debeec703afc0f97e46f8ddbfa14dc83c99b9f5ac974ae8752cf30d"
+  },
+  "ended_utc": "2026-12-01T11:07:32.372850+00:00",
+  "baseline_stage": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-elite-p660-owner-b-cold",
+  "stage_files": {
+    "inputs.json": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-floor-elite-p660-owner-b/inputs.json",
+      "bytes": 3206,
+      "sha256": "c2a118080825c74245d934254ef6683d963414f374830ff50d638117a9eb1f6e"
+    },
+    "seed.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-floor-elite-p660-owner-b/seed.bin",
+      "bytes": 1048576,
+      "sha256": "73ae58b5c21298b1758ed9c431139f68af70bdb6de891d0ad0d7d32e9f8a808a"
+    },
+    "project.objects": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-floor-elite-p660-owner-b/project.objects",
+      "bytes": 4997,
+      "sha256": "9926549dd616d382487f859e36d470cb95e6aa86e918334a08a35d41a8e4edb1"
+    },
+    "bench.fwsc": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-floor-elite-p660-owner-b/bench.fwsc",
+      "bytes": 857761,
+      "sha256": "9116b4e929532759d873fa9b1c6a122d554ee9c9cafc04396defc04563a7479e"
+    }
+  },
+  "full150_equal": true,
+  "project_objects_equal": true,
+  "nonprotected_seed_equal": true,
+  "nonprotected_seed_sha256": "9ee558d4d2f42ecc400607f460bc9cfd8ad5248b9612c9d044873ec13e9d65ee",
+  "package_controller_only_recomposition": true,
+  "native_app_and_fresh1295_tail": true
+}

@@ -1,0 +1,167 @@
+ 201bf7a:    7a 04             	[--sp] = {rets, r10-r4}
+ 201bf7c:    d4 e9 20 a0       	r10 = [sp+32]
+ 201bf80:    38 16             	r8 = r3
+ 201bf82:    25 16             	r5 = r2
+ 201bf84:    02 e1 e8 0a       	r2 = r0 + 2792
+ 201bf88:    01 fc 3d 16       	if (r1 > 11) goto 122 <.GJTIE1192_0_0_+0x4E : 201c006 >
+ 201bf8c:    16 a1             	r6 = r1 << 1
+ 201bf8e:    04 e1 c0 05       	r4 = r0 + 1472
+ 201bf92:    07 e1 d4 07       	r7 = r0 + 2004
+ 201bf96:    09 e1 90 08       	r9 = r0 + 2192
+ 201bf9a:    03 e1 30 09       	r3 = r0 + 2352
+ 201bf9e:    16 01             	tbh [r6]
+ 201bfa0:    3a 00     < 58 : 0x3A >
+ 201bfa2:    49 00     < 73 : 0x49 >
+ 201bfa4:    0c 00     < 12 : 0xC >
+ 201bfa6:    0c 00     < 12 : 0xC >
+ 201bfa8:    0c 00     < 12 : 0xC >
+ 201bfaa:    5a 00     < 90 : 0x5A >
+ 201bfac:    68 00     < 104 : 0x68 >
+ 201bfae:    78 00     < 120 : 0x78 >
+ 201bfb0:    8b 00     < 139 : 0x8B >
+ 201bfb2:    9b 00     < 155 : 0x9B >
+ 201bfb4:    a3 00     < 163 : 0xA3 >
+ 201bfb6:    af 00     < 175 : 0xAF >
+ 201bfb8:    f9 3e             	r1 += -2
+ 201bfba:    e1 e1 64 10       	r1 = r1 * 0x64
+ 201bfbe:    0b 1c             	r3 = r0 + r1
+ 201bfc0:    40 e0 b6 01       	r0 = 438 <firmware/src/dsp/master.c+0x1B6 : 1b6 >
+ 201bfc4:    09 89             	r1 = r0 + 9
+ 201bfc6:    d8 ec 3a 21       	r2 = [r3+r1<<2]
+ 201bfca:    d8 ec 3a 10       	r1 = [r3+r0<<2]
+ 201bfce:    00 e1 a8 36       	r0 = r3 + 1704
+ 201bfd2:    02 fe 0b 00       	ifs (r2 > 0) goto 22 <.GJTIE1192_0_0_+0x34 : 201bfec >
+ 201bfd6:    81 4a             	if (r1 != 0) goto 20 <.GJTIE1192_0_0_+0x34 : 201bfec >
+ 201bfd8:    41 e0 af 01       	r1 = 431 <firmware/src/dsp/master.c+0x1AE : 1ae >
+ 201bfdc:    d8 ec 3a 31       	r3 = [r3+r1<<2]
+ 201bfe0:    c4 ff ac c5 27 37 	r4 = 925353388 <_xdata_end+0x351D161E : 3727c5ac >
+ 201bfe6:    41 20             	r1 = 0
+ 201bfe8:    84 ec a0 38       	iff (r3 <= r4) goto 320 <.GJTIE1192_0_0_+0x174 : 201c12c >
+ 201bfec:    43 21             	r3 = 1
+ 201bfee:    44 21             	r4 = 1
+ 201bff0:    32 ed 01 00       	ifs (r2 >= 1) {
+ 201bff4:    44 20             		r4 = 0
+ 201bff6:    01 41             	if (r1 == 0) goto 2 <.GJTIE1192_0_0_+0x42 : 201bffa >
+ 201bff8:    43 20             	r3 = 0
+ 201bffa:    c3 19             	r3 &= r4
+ 201bffc:    51 16             	r1 = r5
+ 201bffe:    82 16             	r2 = r8
+ 201c000:    bf ea 58 f7       	call -4432 <tom_run_generic : 201aeb4 >
+ 201c004:    54 83             	goto 326 <.GJTIE1192_0_0_+0x194 : 201c14c >
+ 201c006:    00 e1 a4 20       	r0 = r2 + 164
+ 201c00a:    51 16             	r1 = r5
+ 201c00c:    a2 16             	r2 = r10
+ 201c00e:    bf ea 5e ff       	call -324 <cy_run : 201bece >
+ 201c012:    44 9c             	goto 312 <.GJTIE1192_0_0_+0x194 : 201c14c >
+ 201c014:    88 fd 4c 02       	ifs (r8 < 1) goto 152 <.GJTIE1192_0_0_+0xF8 : 201c0b0 >
+ 201c018:    46 20             	r6 = 0
+ 201c01a:    50 ee 44 05       	r0 = b[r4+84] (u)
+ 201c01e:    00 f8 96 00       	if (r0 == 0) goto 300 <.GJTIE1192_0_0_+0x196 : 201c14e >
+ 201c022:    40 16             	r0 = r4
+ 201c024:    bf ea 33 f4       	call -6042 <bd_tick : 201a88e >
+ 201c028:    c6 21             	r6 += 1
+ 201c02a:    d0 05             	[r5++=4] = r0
+ 201c02c:    88 ed f5 61       	ifs (r6 < r8) goto -22 <.GJTIE1192_0_0_+0x62 : 201c01a >
+ 201c030:    44 8e             	goto 284 <.GJTIE1192_0_0_+0x196 : 201c14e >
+ 201c032:    88 fd 3d 02       	ifs (r8 < 1) goto 122 <.GJTIE1192_0_0_+0xF8 : 201c0b0 >
+ 201c036:    07 e1 58 40       	r7 = r4 + 88
+ 201c03a:    46 20             	r6 = 0
+ 201c03c:    50 ee 44 0e       	r0 = b[r4+228] (u)
+ 201c040:    00 f8 85 00       	if (r0 == 0) goto 266 <.GJTIE1192_0_0_+0x196 : 201c14e >
+ 201c044:    70 16             	r0 = r7
+ 201c046:    bf ea 0b f5       	call -5610 <sd_tick : 201aa60 >
+ 201c04a:    c6 21             	r6 += 1
+ 201c04c:    d0 05             	[r5++=4] = r0
+ 201c04e:    88 ed f5 61       	ifs (r6 < r8) goto -22 <.GJTIE1192_0_0_+0x84 : 201c03c >
+ 201c052:    34 9d             	goto 250 <.GJTIE1192_0_0_+0x196 : 201c14e >
+ 201c054:    88 fd 2c 02       	ifs (r8 < 1) goto 88 <.GJTIE1192_0_0_+0xF8 : 201c0b0 >
+ 201c058:    46 20             	r6 = 0
+ 201c05a:    50 ee 91 00       	r0 = b[r9+1] (u)
+ 201c05e:    30 57             	if (r0 == 0) goto 238 <.GJTIE1192_0_0_+0x196 : 201c14e >
+ 201c060:    70 16             	r0 = r7
+ 201c062:    bf ea 77 f7       	call -4370 <rs_tick : 201af54 >
+ 201c066:    c6 21             	r6 += 1
+ 201c068:    d0 05             	[r5++=4] = r0
+ 201c06a:    88 ed f6 61       	ifs (r6 < r8) goto -20 <.GJTIE1192_0_0_+0xA2 : 201c05a >
+ 201c06e:    34 8f             	goto 222 <.GJTIE1192_0_0_+0x196 : 201c14e >
+ 201c070:    88 fd 1e 02       	ifs (r8 < 1) goto 60 <.GJTIE1192_0_0_+0xF8 : 201c0b0 >
+ 201c074:    04 e1 c0 70       	r4 = r7 + 192
+ 201c078:    46 20             	r6 = 0
+ 201c07a:    50 ee 7c 0e       	r0 = b[r7+236] (u)
+ 201c07e:    30 47             	if (r0 == 0) goto 206 <.GJTIE1192_0_0_+0x196 : 201c14e >
+ 201c080:    40 16             	r0 = r4
+ 201c082:    bf ea 3e f8       	call -3972 <cl_tick : 201b102 >
+ 201c086:    c6 21             	r6 += 1
+ 201c088:    d0 05             	[r5++=4] = r0
+ 201c08a:    88 ed f6 61       	ifs (r6 < r8) goto -20 <.GJTIE1192_0_0_+0xC2 : 201c07a >
+ 201c08e:    24 9f             	goto 190 <.GJTIE1192_0_0_+0x196 : 201c14e >
+ 201c090:    88 fd 0e 02       	ifs (r8 < 1) goto 28 <.GJTIE1192_0_0_+0xF8 : 201c0b0 >
+ 201c094:    04 e1 a8 90       	r4 = r9 + 168
+ 201c098:    46 20             	r6 = 0
+ 201c09a:    50 ee 91 0e       	r0 = b[r9+225] (u)
+ 201c09e:    20 57             	if (r0 == 0) goto 174 <.GJTIE1192_0_0_+0x196 : 201c14e >
+ 201c0a0:    40 16             	r0 = r4
+ 201c0a2:    bf ea c1 f8       	call -3710 <ma_tick : 201b228 >
+ 201c0a6:    c6 21             	r6 += 1
+ 201c0a8:    d0 05             	[r5++=4] = r0
+ 201c0aa:    88 ed f6 61       	ifs (r6 < r8) goto -20 <.GJTIE1192_0_0_+0xE2 : 201c09a >
+ 201c0ae:    24 8f             	goto 158 <.GJTIE1192_0_0_+0x196 : 201c14e >
+ 201c0b0:    46 20             	r6 = 0
+ 201c0b2:    40 20             	r0 = 0
+ 201c0b4:    5a 04             	{pc, r10-r4} = [sp++]
+ 201c0b6:    00 e1 f0 70       	r0 = r7 + 240
+ 201c0ba:    88 fd 07 10       	ifs (r8 < 8) goto 14 <.GJTIE1192_0_0_+0x114 : 201c0cc >
+ 201c0be:    39 44             	r1 = b[r3+4] (u)
+ 201c0c0:    01 45             	if (r1 == 0) goto 10 <.GJTIE1192_0_0_+0x114 : 201c0cc >
+ 201c0c2:    a2 f0 c8 8f       	r2 = 0x190 - r8  #
+ 201c0c6:    31 60             		 r1 = [r3+0] 
+ 201c0c8:    82 ee 3c 10       	ifs (r1 <= r2) goto 120 <.GJTIE1192_0_0_+0x18C : 201c144 >
+ 201c0cc:    51 16             	r1 = r5
+ 201c0ce:    82 16             	r2 = r8
+ 201c0d0:    bf ea 9f ed       	call -9410 <cp_run : 2019c12 >
+ 201c0d4:    14 9b             	goto 118 <.GJTIE1192_0_0_+0x194 : 201c14c >
+ 201c0d6:    00 f1 d0 30       	r0 = r3 + 208  #
+ 201c0da:    02 29             		 r2 = [sp+36]
+ 201c0dc:    51 16             	r1 = r5
+ 201c0de:    83 16             	r3 = r8
+ 201c0e0:    bf ea cd ec       	call -9830 <cb_run : 2019a7e >
+ 201c0e4:    14 93             	goto 102 <.GJTIE1192_0_0_+0x194 : 201c14c >
+ 201c0e6:    00 e1 54 0a       	r0 = r0 + 2644
+ 201c0ea:    88 fd 19 10       	ifs (r8 < 8) goto 50 <.GJTIE1192_0_0_+0x168 : 201c120 >
+ 201c0ee:    29 47             	r1 = b[r2+7] (u)
+ 201c0f0:    01 57             	if (r1 == 0) goto 46 <.GJTIE1192_0_0_+0x168 : 201c120 >
+ 201c0f2:    a2 f0 c8 8f       	r2 = 0x190 - r8  #
+ 201c0f6:    21 60             		 r1 = [r2+0] 
+ 201c0f8:    02 ee 12 10       	ifs (r1 > r2) goto 36 <.GJTIE1192_0_0_+0x168 : 201c120 >
+ 201c0fc:    04 9d             	goto 58 <.GJTIE1192_0_0_+0x180 : 201c138 >
+ 201c0fe:    29 88             	r1 = r2 + 8
+ 201c100:    88 fd 0d 10       	ifs (r8 < 8) goto 26 <.GJTIE1192_0_0_+0x166 : 201c11e >
+ 201c104:    42 e0 8b 0b       	r2 = 2955 <firmware/src/dsp/master.c+0xB8A : b8a >
+ 201c108:    d8 ee 00 22       	r2 = b[r0+r2] (u)
+ 201c10c:    02 48             	if (r2 == 0) goto 16 <.GJTIE1192_0_0_+0x166 : 201c11e >
+ 201c10e:    42 e0 e1 02       	r2 = 737 <firmware/src/dsp/master.c+0x2E0 : 2e0 >
+ 201c112:    d8 ec 0a 02       	r0 = [r0+r2<<2]
+ 201c116:    a2 e0 c8 8f       	r2 = 0x190 - r8
+ 201c11a:    82 ee 0c 00       	ifs (r0 <= r2) goto 24 <.GJTIE1192_0_0_+0x17E : 201c136 >
+ 201c11e:    10 16             	r0 = r1
+ 201c120:    51 16             	r1 = r5
+ 201c122:    a2 16             	r2 = r10
+ 201c124:    83 16             	r3 = r8
+ 201c126:    bf ea f0 fb       	call -2080 <hat_run : 201b90a >
+ 201c12a:    04 90             	goto 32 <.GJTIE1192_0_0_+0x194 : 201c14c >
+ 201c12c:    51 16             	r1 = r5
+ 201c12e:    82 16             	r2 = r8
+ 201c130:    bf ea f8 f0       	call -7696 <tom_body_run : 201a324 >
+ 201c134:    04 8b             	goto 22 <.GJTIE1192_0_0_+0x194 : 201c14c >
+ 201c136:    10 16             	r0 = r1
+ 201c138:    51 16             	r1 = r5
+ 201c13a:    a2 16             	r2 = r10
+ 201c13c:    83 16             	r3 = r8
+ 201c13e:    bf ea 46 fb       	call -2420 <hat_run_split : 201b7ce >
+ 201c142:    04 84             	goto 8 <.GJTIE1192_0_0_+0x194 : 201c14c >
+ 201c144:    51 16             	r1 = r5
+ 201c146:    82 16             	r2 = r8
+ 201c148:    bf ea 94 f9       	call -3288 <cp_run_split : 201b474 >
+ 201c14c:    06 16             	r6 = r0
+ 201c14e:    60 16             	r0 = r6
+ 201c150:    5a 04             	{pc, r10-r4} = [sp++]

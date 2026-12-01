@@ -1,0 +1,129 @@
+{
+  "status": "RUNTIME_BINDING_VERIFIED",
+  "scope": "Completed strict capture sidecar; no new guest or instruction observer",
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/shared-floor-native-source/build/recovery-shared-floor-elite/smk37-elite/x0x.elf",
+    "bytes": 671544,
+    "sha256": "ce2c0f3519288a885f55a43232f41a5058d367c1768636d2b7746311ecdaa220"
+  },
+  "app": {
+    "path": "/workspace/scratch/108720a099e0/shared-floor-native-source/build/recovery-shared-floor-elite/smk37-elite/x0x.bin",
+    "bytes": 552516,
+    "sha256": "ddbffb38d536cc78df8dcb4f1bfbe02ccf1e074e656547516869d3ecaf27a25f"
+  },
+  "ram": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-elite-p893-owner-a-8s/shift0/ram.bin",
+    "bytes": 1048576,
+    "sha256": "0f7bf928c9b59f518b7e3154bdc848ae22c9f9e559cd93fed5aa611bfa546f3f"
+  },
+  "report": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-floor-elite-p893-owner-a-8s/report.json",
+    "bytes": 6947,
+    "sha256": "c76d975dd3ecafb6ce4f9b23ab2afbd4a77db41e7c26133536c69f324862e910"
+  },
+  "selectors": {
+    "s1_hot_delta": 4290805376,
+    "s1_hot_delta_hex": "0xffc07e80",
+    "expected_hot_delta": 4290805376,
+    "fm1_delay_code_delta": 0
+  },
+  "permanent": {
+    "linked_load": "0x02000180",
+    "linked_end": "0x0200c66c",
+    "ram_start": "0x01c08000",
+    "ram_end": "0x01c144ec",
+    "bytes": 50412,
+    "ram_code_matches_linked_app": true,
+    "sha256": "ab87a6ade9c236926d214912c3f8eb87e97c2754e38cc6dfd795d410cac8a8fd"
+  },
+  "delay_ring": {
+    "start": "0x01c144ec",
+    "end": "0x01c3afac",
+    "bytes": 158400,
+    "former_lease_bytes": 86180,
+    "former_lease_end": "0x01c29590",
+    "gap_to_crt_bytes": 788,
+    "nonzero_bytes_inside_former_lease": 66841,
+    "nonzero_bytes_after_former_lease": 56286,
+    "sha256": "eb73e90aaca772f49d35daac27290465eb256055d633a5e856c65ced7980171c"
+  },
+  "render_entries": [
+    {
+      "name": "s1c_render",
+      "bytes": 4626,
+      "linked_entry": "0x0200a034",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c11eb4"
+    },
+    {
+      "name": "split_upper",
+      "bytes": 414,
+      "linked_entry": "0x0200b246",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c130c6"
+    },
+    {
+      "name": "split_lfo_active",
+      "bytes": 100,
+      "linked_entry": "0x0200b3e4",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c13264"
+    },
+    {
+      "name": "finish_room_span",
+      "bytes": 1842,
+      "linked_entry": "0x0200b448",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c132c8"
+    },
+    {
+      "name": "s1u_phaser_run",
+      "bytes": 236,
+      "linked_entry": "0x0200c1f4",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c14074"
+    },
+    {
+      "name": "phaser_ch",
+      "bytes": 332,
+      "linked_entry": "0x0200bf46",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c13dc6"
+    },
+    {
+      "name": "voice_run",
+      "bytes": 472,
+      "linked_entry": "0x0201c042",
+      "region": "lease",
+      "selected_entry_with_region_selector": "0x0201c042"
+    }
+  ],
+  "final_core1_mailbox": {
+    "job": 2695,
+    "arg": 0,
+    "fn": 33608780,
+    "check": 2550317595,
+    "poll": 34107484,
+    "park": 0,
+    "alive": 1,
+    "done": 2695,
+    "bad": 0,
+    "bad_job": 0,
+    "bad_done": 0,
+    "bad_fn": 0,
+    "parked": 0,
+    "poll_max": 1718,
+    "fn_hex": "0x0200d44c",
+    "fn_exact_symbols": [
+      "core2_fx"
+    ]
+  },
+  "qualification": {
+    "all150_verified": true,
+    "load_verified": true,
+    "guard_activations": 1,
+    "full_drum_tails": false,
+    "overall_pass": false
+  },
+  "limitation": "Captured selectors and resident bytes bind the audited source entry routing after lease reclamation. This is not a per-instruction PC trace or proof of every possible runtime path."
+}

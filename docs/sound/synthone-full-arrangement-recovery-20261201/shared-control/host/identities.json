@@ -1,0 +1,51 @@
+{
+  "status": "SOURCE_AND_TESTS_FROZEN_HOST_EXECUTION_PENDING",
+  "baseline_commit": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "frozen_utc": "2026-12-01T11:15:42.067583+00:00",
+  "files": {
+    "base/s1c.c": {
+      "bytes": 151644,
+      "sha256": "6e10c78c67aa9cd976058e4a3204114922730c97f979e223f98d2851869ae275"
+    },
+    "candidate/s1c.c": {
+      "bytes": 152107,
+      "sha256": "7825da6971152576656eee6f19898c1abe8c1d1cb2fe16ff5702abcd27a7cb8a"
+    },
+    "candidate.patch": {
+      "bytes": 1890,
+      "sha256": "6cff14d205b7f6ff84759e29055e7d1ac8f6978069fb02b6cae8b18473365483"
+    },
+    "exercise.c": {
+      "bytes": 12521,
+      "sha256": "e56fc7ec4c77f4884b0226755872a30a45f3984f3dcd07c382001b0a03a4153d"
+    },
+    "shared-cases.inc": {
+      "bytes": 7744,
+      "sha256": "55a9eba912a8a57cd631d8079ee823406605502aed666e6406779935fe6f93f2"
+    },
+    "check.py": {
+      "bytes": 8603,
+      "sha256": "546c817f474506e8c9f80298cfcb58d97f5d9768849318ec33511894ff9f229c"
+    },
+    "factory.pack": {
+      "bytes": 85380,
+      "sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
+    },
+    "TEST-PLAN.md": {
+      "bytes": 4937,
+      "sha256": "26a3afeeaec094ee1d0dd25a0cab224aadf08016c1fa22337772838167491170"
+    },
+    "test-first-receipt.json": {
+      "bytes": 895,
+      "sha256": "3b7dc1684d851f115c58ef639adff2971ea96e2671d9fa786b59039822b042b6"
+    },
+    "README.md": {
+      "bytes": 3390,
+      "sha256": "60819dbfb9c591a1218af2deda5ab0a30842147f76c5b130ae0493538065d13f"
+    },
+    "RANKED-FINDINGS.md": {
+      "bytes": 7783,
+      "sha256": "62035a66446bfa6109571ee061030de11e20a8a49e12f75b0cfe1a22af7a880d"
+    }
+  }
+}

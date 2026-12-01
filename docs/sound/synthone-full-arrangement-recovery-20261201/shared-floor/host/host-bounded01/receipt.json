@@ -1,0 +1,73 @@
+{
+  "status": "PASS",
+  "command": "bash shared-floor-recovery/run-host.sh",
+  "arguments": [],
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "bounded_input_visits_per_passing_comparison": 2599961,
+  "matrix": [
+    {
+      "host_mode": "ordinary",
+      "native_exp_floor": 0,
+      "variant": "candidate",
+      "input_visits": 2599961,
+      "observed": "raw binary32 comparisons: 2599961"
+    },
+    {
+      "host_mode": "ordinary",
+      "native_exp_floor": 0,
+      "variant": "mutant",
+      "input_visits": 2599961,
+      "observed": "raw binary32 comparisons: 2599961"
+    },
+    {
+      "host_mode": "ordinary",
+      "native_exp_floor": 1,
+      "variant": "candidate",
+      "input_visits": 2599961,
+      "observed": "raw binary32 comparisons: 2599961"
+    },
+    {
+      "host_mode": "ordinary",
+      "native_exp_floor": 1,
+      "variant": "mutant",
+      "input_visits": 2599961,
+      "observed": "raw binary32 comparisons: 2599961"
+    },
+    {
+      "host_mode": "primitive_model",
+      "native_exp_floor": 0,
+      "variant": "candidate",
+      "input_visits": 2599961,
+      "observed": "raw binary32 comparisons: 2599961"
+    },
+    {
+      "host_mode": "primitive_model",
+      "native_exp_floor": 0,
+      "variant": "mutant",
+      "input_visits": 2599961,
+      "observed": "raw binary32 comparisons: 2599961"
+    },
+    {
+      "host_mode": "primitive_model",
+      "native_exp_floor": 1,
+      "variant": "candidate",
+      "input_visits": 2599961,
+      "observed": "raw binary32 comparisons: 2599961"
+    },
+    {
+      "host_mode": "primitive_model",
+      "native_exp_floor": 1,
+      "variant": "mutant",
+      "input_visits": 1,
+      "observed": "input=80000000 oracle=00000000 old=00000000 new=80000000"
+    }
+  ],
+  "exhaustive": false,
+  "target_opcode_executed": false,
+  "input_and_log_sha256": {
+    "exit.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "inputs.txt": "2af98d44606467cf3b7092bfe766bd4bd216cb9d8e6302206c556bde3d126050",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.txt": "c3a0f4c3a4ebb589ba387f111d45dc5c96ce468dd2e39a94c86b19b50d4ff76d"
+  }
+}

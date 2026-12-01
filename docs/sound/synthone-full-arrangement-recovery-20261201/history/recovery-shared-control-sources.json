@@ -1,0 +1,13 @@
+{
+  "bundle": "recovery-shared-control-sources.bundle",
+  "bytes": 2261,
+  "sha256": "e2b4f5f807bb0ed9271d791859bdbb249dcea9f9a26683eff7c85f6d99d932e9",
+  "prerequisite_commit": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "source_refs": {
+    "refs/heads/lane/synthone-shared-control-native-20261201": "b8aa3f1e566f8b2ec7e0b97858a6348559563ad2",
+    "refs/heads/lane/synthone-shared-control-guard-native-20261201": "65658f6c24946fa7a64aa8882e9b87694a348eb2"
+  },
+  "verify_stdout": "The bundle contains these 2 refs:\nb8aa3f1e566f8b2ec7e0b97858a6348559563ad2 refs/heads/lane/synthone-shared-control-native-20261201\n65658f6c24946fa7a64aa8882e9b87694a348eb2 refs/heads/lane/synthone-shared-control-guard-native-20261201\nThe bundle requires this ref:\ne21542a9626c6d1c564fac52948190feb90ffe9d \nThe bundle uses this hash algorithm: sha1\n",
+  "verify_stderr": "/workspace/scratch/108720a099e0/firmware/docs/sound/synthone-full-arrangement-recovery-20261201/history/recovery-shared-control-sources.bundle is okay\n",
+  "scope": "Source history for shared control body and guarded revision; default both-model fit and host semantics verified, guarded native qualification in progress. Not integrated, no full-scene speed credit. No root archive recursion."
+}

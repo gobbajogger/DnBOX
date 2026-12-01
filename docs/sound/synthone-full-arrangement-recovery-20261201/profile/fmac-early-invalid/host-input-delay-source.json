@@ -1,0 +1,25 @@
+{
+  "status": "PROFILE_HOST_INPUT_DELAY_SOURCE_CONFIRMED",
+  "source": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-emu/crates/fm1-live/src/main.rs",
+    "bytes": 121304,
+    "sha256": "3c7cd0c9228294f31de12778414ad6eeb284eeb8392635321f49146200054643"
+  },
+  "captured_source_matches_execution": true,
+  "source_excerpt_start_line": 1013,
+  "source_excerpt": "        if let Some((_, from, to)) = &tprof {\n            let now = m.soc.periph.ms();\n            if now >= *from && now < *to {\n                if m.soc.miss_hist.is_none() {\n                    m.soc.miss_hist = Some(Default::default());\n                }\n                const P: u64 = 64;\n                for _ in 0..20000 {\n                    let pc0 = m.cpu.pc;\n                    let c0 = m.soc.periph.cycles;\n                    if let Err(e) = m.run(1) {\n                        return halted(&e);\n                    }\n                    let n = m.soc.periph.cycles / P - c0 / P;\n                    if n > 0 {\n                        *tp0.entry(pc0).or_insert(0) += n;\n                        if let Some(c) = m.cpu1.as_ref() {\n                            *tp1.entry(c.pc).or_insert(0) += n;\n                        }\n                    }\n                }\n                continue;\n            }\n            if now >= *to && m.soc.miss_hist.is_some() {\n                let mut o = String::new();\n                for (pc, n) in tp0.iter() { o += &format!(\"0 {pc:#010x} {n}\\n\"); }\n                for (pc, n) in tp1.iter() { o += &format!(\"1 {pc:#010x} {n}\\n\"); }\n                for (k, n) in m.soc.miss_hist.take().unwrap().iter() { o += &format!(\"m{} {:#010x} {n}\\n\", k >> 32, k & 0xffff_ffff); }\n                let _ = std::fs::write(&tprof.as_ref().unwrap().0, o);\n            }\n        }\n        if let Err(e) = m.run(100_000) {\n            usb_audio_save(&m);\n            halted(&e);\n            std::process::exit(1);\n        }\n        usb_headless(&mut m, &mut usb_sends);\n        if let Some(r) = &mut rec {",
+  "mechanism": "While inside the TPROF window, the 20000 single-step loop ends with continue. This bypasses usb_headless until the window has ended. The pending configured supplemental notes are then delivered together.",
+  "observed_evidence": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/window-validity.json",
+    "bytes": 2255,
+    "sha256": "7e77d4f19a1415ac92278193616f943698e4bc6b84cc926fe1aae9bb74482d22"
+  },
+  "no_hotspot_claim": true,
+  "event_free_candidate_window_ms": [
+    4450,
+    4550
+  ],
+  "candidate_basis": "All six supplemental USB note-on events are scheduled by4415ms and are delivered before4450ms while TPROF is still disabled. Physical key events end at3600ms. A later profile should verify all six observed USB deliveries before its requested window. USB transport/MIDI clock servicing can still be perturbed by TPROF; diagnostic-only.",
+  "candidate_is_plan_only": true,
+  "second_profile_launched": false
+}

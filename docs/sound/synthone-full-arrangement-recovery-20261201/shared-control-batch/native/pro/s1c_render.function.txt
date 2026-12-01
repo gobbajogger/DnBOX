@@ -1,0 +1,1547 @@
+ 2009ed0:    7f 04             	[--sp] = {rets, r15-r4}
+ 2009ed2:    f0 e8 cc 1c       	sp += -820
+ 2009ed6:    0d 16             	r13 = r0
+ 2009ed8:    00 e1 90 03       	r0 = r0 + 912
+ 2009edc:    35 d6             	r5 = r3  #
+ 2009ede:    a0 2a             		 [sp+168] = r0
+ 2009ee0:    00 68             	r0 = [r0+32] 
+ 2009ee2:    02 f1 c4 d2       	r2 = r13 + 708  #
+ 2009ee6:    a2 24             		 [sp+144] = r2
+ 2009ee8:    a1 25             	[sp+148] = r1
+ 2009eea:    30 ed 09 80       	ifs (r0 >= 9) {
+ 2009eee:    f8 38             		r0 += -8
+ 2009ef0:    21 2a             		r1 = [sp+168]
+ 2009ef2:    90 68             		[r1+32] = r0
+ 2009ef4:    0f e1 64 d4       	r15 = r13 + 1124
+ 2009ef8:    d0 ec f4 00       	r0 = [r15+4]
+ 2009efc:    30 ee 08 40       	ifs (r0 > 8) {
+ 2009f00:    f8 38             		r0 += -8
+ 2009f02:    d0 ec f5 00       		[r15+4] = r0
+ 2009f06:    0a e1 1c d5       	r10 = r13 + 1308
+ 2009f0a:    d0 ec a4 00       	r0 = [r10+4]
+ 2009f0e:    30 ed 09 40       	ifs (r0 >= 9) {
+ 2009f12:    f8 38             		r0 += -8
+ 2009f14:    d0 ec a5 00       		[r10+4] = r0
+ 2009f18:    08 e1 d4 d5       	r8 = r13 + 1492
+ 2009f1c:    d0 ec 84 00       	r0 = [r8+4]
+ 2009f20:    30 ed 09 40       	ifs (r0 >= 9) {
+ 2009f24:    f8 38             		r0 += -8
+ 2009f26:    d0 ec 85 00       		[r8+4] = r0
+ 2009f2a:    06 e1 8c d6       	r6 = r13 + 1676
+ 2009f2e:    60 61             	r0 = [r6+4] 
+ 2009f30:    30 ed 09 40       	ifs (r0 >= 9) {
+ 2009f34:    f8 38             		r0 += -8
+ 2009f36:    e0 61             		[r6+4] = r0
+ 2009f38:    d4 e9 01 21       	[sp+256] = r2
+ 2009f3c:    0c e1 44 d7       	r12 = r13 + 1860
+ 2009f40:    d0 ec c4 00       	r0 = [r12+4]
+ 2009f44:    30 ed 09 40       	ifs (r0 >= 9) {
+ 2009f48:    f8 38             		r0 += -8
+ 2009f4a:    d0 ec c5 00       		[r12+4] = r0
+ 2009f4e:    40 e0 ad 03       	r0 = 941 <firmware/src/dsp/master.c+0x3AC : 3ac >
+ 2009f52:    d8 ee d0 00       	r0 = b[r13+r0] (u)
+ 2009f56:    01 e1 84 d2       	r1 = r13 + 644
+ 2009f5a:    01 f1 c4 10       	r1 = r1 + 196  #
+ 2009f5e:    81 3f             		 [sp+124] = r1
+ 2009f60:    d4 e9 0d 11       	[sp+268] = r1
+ 2009f64:    01 e1 20 d0       	r1 = r13 + 32
+ 2009f68:    01 f1 ec d0       	r1 = r13 + 236  #
+ 2009f6c:    a1 32             		 [sp+200] = r1
+ 2009f6e:    09 f1 10 d3       	r9 = r13 + 784  #
+ 2009f72:    a1 2f             		 [sp+188] = r1
+ 2009f74:    02 f1 f0 d3       	r2 = r13 + 1008  #
+ 2009f78:    11 67             		 r1 = [r1+28] 
+ 2009f7a:    44 20             	r4 = 0
+ 2009f7c:    02 f1 c0 d4       	r2 = r13 + 1216  #
+ 2009f80:    a2 2e             		 [sp+184] = r2
+ 2009f82:    02 f1 78 d5       	r2 = r13 + 1400  #
+ 2009f86:    82 3e             		 [sp+120] = r2
+ 2009f88:    02 f1 30 d6       	r2 = r13 + 1584  #
+ 2009f8c:    82 3d             		 [sp+116] = r2
+ 2009f8e:    03 f1 e8 d6       	r3 = r13 + 1768  #
+ 2009f92:    82 3c             		 [sp+112] = r2
+ 2009f94:    84 35             	[sp+84] = r4
+ 2009f96:    d4 e9 15 61       	[sp+276] = r6
+ 2009f9a:    84 ee 15 18       	iff (r1 u<= r4) goto 42 <s1c_render+0xF8 : 2009fc8 >
+ 2009f9e:    80 f8 6d 04       	if (r0 != 2) goto 218 <s1c_render+0x1AC : 200a07c >
+ 2009fa2:    d3 ec d0 05       	r0 = [r13+848]
+ 2009fa6:    c1 ff 0a d7 23 3c 	r1 = 1008981770 <_xdata_end+0x3A19277C : 3c23d70a >
+ 2009fac:    01 e9 66 08       	iff (r0 u>= r1) goto 204 <s1c_render+0x1AC : 200a07c >
+ 2009fb0:    20 2a             	r0 = [sp+168]
+ 2009fb2:    01 60             	r1 = [r0+0] 
+ 2009fb4:    40 20             	r0 = 0
+ 2009fb6:    80 e8 61 18       	iff (r1 u!= r0) goto 194 <s1c_render+0x1AC : 200a07c >
+ 2009fba:    21 2a             	r1 = [sp+168]
+ 2009fbc:    11 64             	r1 = [r1+16] 
+ 2009fbe:    80 e8 5d 18       	iff (r1 u!= r0) goto 186 <s1c_render+0x1AC : 200a07c >
+ 2009fc2:    d4 e9 0c 01       	r0 = [sp+268]
+ 2009fc6:    24 98             	goto 176 <s1c_render+0x1A8 : 200a078 >
+ 2009fc8:    80 f8 0b 04       	if (r0 != 2) goto 22 <s1c_render+0x112 : 2009fe2 >
+ 2009fcc:    d3 ec d0 05       	r0 = [r13+848]
+ 2009fd0:    c1 ff 0a d7 23 3c 	r1 = 1008981770 <_xdata_end+0x3A19277C : 3c23d70a >
+ 2009fd6:    90 e9 80 41       	iff (r0 < r1) {
+ 2009fda:    d4 e9 0c 01       		r0 = [sp+268]
+ 2009fde:    80 ea c6 12       		call 9612
+ 2009fe2:    50 ee f1 00       	r0 = b[r15+1] (u)
+ 2009fe6:    80 f8 0b 04       	if (r0 != 2) goto 22 <s1c_render+0x130 : 200a000 >
+ 2009fea:    20 2e             	r0 = [sp+184]
+ 2009fec:    00 66             	r0 = [r0+24] 
+ 2009fee:    c1 ff 0a d7 23 3c 	r1 = 1008981770 <_xdata_end+0x3A19277C : 3c23d70a >
+ 2009ff4:    90 e9 80 41       	iff (r0 < r1) {
+ 2009ff8:    00 e1 f0 90       		r0 = r9 + 240
+ 2009ffc:    80 ea b7 12       		call 9582
+ 200a000:    50 ee a1 00       	r0 = b[r10+1] (u)
+ 200a004:    80 f8 0c 04       	if (r0 != 2) goto 24 <s1c_render+0x150 : 200a020 >
+ 200a008:    00 3e             	r0 = [sp+120]
+ 200a00a:    00 60             	r0 = [r0+0] 
+ 200a00c:    c1 ff 0a d7 23 3c 	r1 = 1008981770 <_xdata_end+0x3A19277C : 3c23d70a >
+ 200a012:    90 e9 80 81       	iff (r0 < r1) {
+ 200a016:    20 2e             		r0 = [sp+184]
+ 200a018:    00 e1 c8 00       		r0 = r0 + 200
+ 200a01c:    80 ea a7 12       		call 9550
+ 200a020:    50 ee 81 00       	r0 = b[r8+1] (u)
+ 200a024:    80 f8 0c 04       	if (r0 != 2) goto 24 <s1c_render+0x170 : 200a040 >
+ 200a028:    00 3d             	r0 = [sp+116]
+ 200a02a:    00 60             	r0 = [r0+0] 
+ 200a02c:    c1 ff 0a d7 23 3c 	r1 = 1008981770 <_xdata_end+0x3A19277C : 3c23d70a >
+ 200a032:    90 e9 80 81       	iff (r0 < r1) {
+ 200a036:    00 3e             		r0 = [sp+120]
+ 200a038:    00 e1 b0 00       		r0 = r0 + 176
+ 200a03c:    80 ea 97 12       		call 9518
+ 200a040:    68 41             	r0 = b[r6+1] (u)
+ 200a042:    80 f8 0c 04       	if (r0 != 2) goto 24 <s1c_render+0x18E : 200a05e >
+ 200a046:    00 3c             	r0 = [sp+112]
+ 200a048:    00 60             	r0 = [r0+0] 
+ 200a04a:    c1 ff 0a d7 23 3c 	r1 = 1008981770 <_xdata_end+0x3A19277C : 3c23d70a >
+ 200a050:    90 e9 80 81       	iff (r0 < r1) {
+ 200a054:    00 3d             		r0 = [sp+116]
+ 200a056:    00 e1 b0 00       		r0 = r0 + 176
+ 200a05a:    80 ea 88 12       		call 9488
+ 200a05e:    50 ee c1 00       	r0 = b[r12+1] (u)
+ 200a062:    80 f8 0b 04       	if (r0 != 2) goto 22 <s1c_render+0x1AC : 200a07c >
+ 200a066:    30 60             	r0 = [r3+0] 
+ 200a068:    c1 ff 0a d7 23 3c 	r1 = 1008981770 <_xdata_end+0x3A19277C : 3c23d70a >
+ 200a06e:    01 e9 05 08       	iff (r0 u>= r1) goto 10 <s1c_render+0x1AC : 200a07c >
+ 200a072:    00 3c             	r0 = [sp+112]
+ 200a074:    00 e1 b0 00       	r0 = r0 + 176
+ 200a078:    80 ea 79 12       	call 9458 <voice_clear : 200c56e >
+ 200a07c:    d0 ec 94 60       	r6 = [r9+4]
+ 200a080:    c0 ff 10 26 c5 01 	r0 = 29697552 <s1_hot_delta : 1c52610 >
+ 200a086:    e1 f0 7e 45       	r1 = r4 + 0x3F800000  #
+ 200a08a:    00 60             		 r0 = [r0+0] 
+ 200a08c:    3f e5 11 76       	r7 = r1 - r6 (f)
+ 200a090:    c1 ff 18 5b 00 02 	r1 = 33577752 <prepare_voice : 2005b18 >
+ 200a096:    0c 1c             	r4 = r0 + r1
+ 200a098:    d0 16             	r0 = r13
+ 200a09a:    71 16             	r1 = r7
+ 200a09c:    62 16             	r2 = r6
+ 200a09e:    53 16             	r3 = r5
+ 200a0a0:    c4 00             	call r4
+ 200a0a2:    c1 ff 80 b9 c3 01 	r1 = 29604224 <s1c_prepared_frames : 1c3b980 >
+ 200a0a8:    00 42             	if (r0 == 0) goto 4 <s1c_render+0x1DE : 200a0ae >
+ 200a0aa:    68 e8 00 15       	[r1+0] += r5
+ 200a0ae:    d4 e9 f9 a0       	[sp+248] = r10
+ 200a0b2:    d4 e9 05 81       	[sp+260] = r8
+ 200a0b6:    d0 d6             	r0 = r13  #
+ 200a0b8:    a7 3b             		 [sp+236] = r7
+ 200a0ba:    a6 3c             	[sp+240] = r6
+ 200a0bc:    80 ea f1 11       	call 9186 <prepared_serial_plan : 200c4a2 >
+ 200a0c0:    80 37             	[sp+92] = r0
+ 200a0c2:    05 49             	if (r5 == 0) goto 18 <s1c_render+0x206 : 200a0d6 >
+ 200a0c4:    40 e0 24 0b       	r0 = 2852 <firmware/src/dsp/master.c+0xB24 : b24 >
+ 200a0c8:    d8 ee d0 00       	r0 = b[r13+r0] (u)
+ 200a0cc:    00 44             	if (r0 == 0) goto 8 <s1c_render+0x206 : 200a0d6 >
+ 200a0ce:    d0 16             	r0 = r13
+ 200a0d0:    51 16             	r1 = r5
+ 200a0d2:    80 ea ed 0c       	call 6618 <dly_retime : 200bab0 >
+ 200a0d6:    00 f1 44 d1       	r0 = r13 + 324  #
+ 200a0da:    a5 2c             		 [sp+176] = r5
+ 200a0dc:    c0 d4             	r8 = 0  #
+ 200a0de:    80 3a             		 [sp+104] = r0
+ 200a0e0:    d0 ec 00 b3       	r11 = [r0+48]
+ 200a0e4:    d0 ec 90 40       	r4 = [r9+0]
+ 200a0e8:    20 2f             	r0 = [sp+188]
+ 200a0ea:    d0 ec 08 a0       	r10 = [r0+8]
+ 200a0ee:    c6 ff 85 7a 07 02 	r6 = 34044549 <smooth_bits+0x12 : 2077a84 >
+ 200a0f4:    47 20             	r7 = 0
+ 200a0f6:    45 20             	r5 = 0
+ 200a0f8:    b4 f0 d0 18       	r1 = r13 + r8  #
+ 200a0fc:    62 07             		 r2 = b[r6++=1] (u)
+ 200a0fe:    22 a2             	r2 = r2 << 2
+ 200a100:    d2 d8             	r2 += r13  #
+ 200a102:    10 60             		 r0 = [r1+0] 
+ 200a104:    d0 ec 28 2b       	r2 = [r2+184]
+ 200a108:    23 3b             	r3 = [sp+236]
+ 200a10a:    3f f5 32 22       	r2 = r3 * r2 (f)  #
+ 200a10e:    23 3c             		 r3 = [sp+240]
+ 200a110:    3f e5 37 20       	r2 += r3 * r0 (f)
+ 200a114:    d4 e9 01 23       	[sp+768] = r2
+ 200a118:    f8 e8 00 03       	r0 = sp + 768
+ 200a11c:    42 24             	r2 = 4
+ 200a11e:    80 ea 0f 12       	call 9246 <memcmp : 200c540 >
+ 200a122:    00 45             	if (r0 == 0) goto 10 <s1c_render+0x25E : 200a12e >
+ 200a124:    f8 e8 06 03       	r0 = sp + 774
+ 200a128:    d8 ee 01 75       	b[r0+r5] = r7
+ 200a12c:    c5 21             	r5 += 1
+ 200a12e:    08 e1 04 80       	r8 = r8 + 4
+ 200a132:    c7 21             	r7 += 1
+ 200a134:    98 f8 e0 71       	if (r8 != 184) goto -64 <s1c_render+0x228 : 200a0f8 >
+ 200a138:    c8 ff 08 26 c5 01 	r8 = 29697544 <fm1_delay_code_delta : 1c52608 >
+ 200a13e:    d0 ec 80 00       	r0 = [r8+0]
+ 200a142:    3f e5 b3 b4       	r11 = r11 / r4 (f)
+ 200a146:    3f e5 a3 a4       	r10 = r10 / r4 (f)
+ 200a14a:    c1 ff 5e ef 01 02 	r1 = 33681246 <silent_eligible : 201ef5e >
+ 200a150:    0c 1c             	r4 = r0 + r1
+ 200a152:    d0 16             	r0 = r13
+ 200a154:    d0 e9 ec 60       	r7_r6 = d[sp+236]
+ 200a158:    61 16             	r1 = r6
+ 200a15a:    72 16             	r2 = r7
+ 200a15c:    d4 e9 b0 e0       	r14 = [sp+176]
+ 200a160:    e3 16             	r3 = r14
+ 200a162:    c4 00             	call r4
+ 200a164:    00 55             	if (r0 == 0) goto 42 <s1c_render+0x2C0 : 200a190 >
+ 200a166:    d0 ec 80 00       	r0 = [r8+0]
+ 200a16a:    e3 d6             	r3 = r14  #
+ 200a16c:    85 25             		 [sp+20] = r5
+ 200a16e:    f8 e8 06 13       	r1 = sp + 774
+ 200a172:    81 24             	[sp+16] = r1
+ 200a174:    d0 e9 09 a0       	d[sp+8] = r11_r10
+ 200a178:    d0 e9 01 60       	d[sp] = r7_r6
+ 200a17c:    c1 ff dc ea 01 02 	r1 = 33680092 <silent_advance : 201eadc >
+ 200a182:    0c dc             	r4 = r0 + r1  #
+ 200a184:    21 25             		 r1 = [sp+148]
+ 200a186:    d0 d6             	r0 = r13  #
+ 200a188:    22 24             		 r2 = [sp+144]
+ 200a18a:    c4 00             	call r4
+ 200a18c:    c0 ea b2 07       	goto 3940 <s1c_render+0x1224 : 200b0f4 >
+ 200a190:    d4 e9 f5 b0       	[sp+244] = r11
+ 200a194:    47 21             	r7 = 1
+ 200a196:    05 41             	if (r5 == 0) goto 2 <s1c_render+0x2CA : 200a19a >
+ 200a198:    47 20             	r7 = 0
+ 200a19a:    04 f1 68 d0       	r4 = r13 + 104  #
+ 200a19e:    a5 33             		 [sp+204] = r5
+ 200a1a0:    d4 e9 09 a1       	[sp+264] = r10
+ 200a1a4:    0e f8 05 00       	if (r14 == 0) goto 10 <s1c_render+0x2E2 : 200a1b2 >
+ 200a1a8:    85 44             	if (r5 != 0) goto 8 <s1c_render+0x2E2 : 200a1b2 >
+ 200a1aa:    40 60             	r0 = [r4+0] 
+ 200a1ac:    bf ea 63 c1       	call -32058 <fm_log2f : 2002476 >
+ 200a1b0:    80 35             	[sp+84] = r0
+ 200a1b2:    a4 2b             	[sp+172] = r4
+ 200a1b4:    d4 e9 7c b0       	r11 = [sp+124]
+ 200a1b8:    d0 ec b4 33       	r3 = [r11+52]
+ 200a1bc:    d0 ec b8 22       	r2 = [r11+40]
+ 200a1c0:    d0 ec bc 11       	r1 = [r11+28]
+ 200a1c4:    ca ff 10 26 c5 01 	r10 = 29697552 <s1_hot_delta : 1c52610 >
+ 200a1ca:    d0 ec a0 00       	r0 = [r10+0]
+ 200a1ce:    d4 e9 00 51       	r5 = [sp+256]
+ 200a1d2:    d0 ec 50 80       	r8 = [r5+0]
+ 200a1d6:    d0 ec 90 40       	r4 = [r9+0]
+ 200a1da:    84 21             	[sp+4] = r4
+ 200a1dc:    c4 ff 16 69 00 02 	r4 = 33581334 <s1u_comp_coef : 2006916 >
+ 200a1e2:    06 1d             	r6 = r0 + r4
+ 200a1e4:    f8 e8 e8 02       	r0 = sp + 744
+ 200a1e8:    d4 e9 01 80       	[sp] = r8
+ 200a1ec:    c6 00             	call r6
+ 200a1ee:    d0 ec b8 33       	r3 = [r11+56]
+ 200a1f2:    d0 ec bc 22       	r2 = [r11+44]
+ 200a1f6:    d0 ec b0 12       	r1 = [r11+32]
+ 200a1fa:    d0 ec a0 00       	r0 = [r10+0]
+ 200a1fe:    d0 ec 54 80       	r8 = [r5+4]
+ 200a202:    d0 ec 90 60       	r6 = [r9+0]
+ 200a206:    06 dd             	r6 = r0 + r4  #
+ 200a208:    86 21             		 [sp+4] = r6
+ 200a20a:    f8 e8 d0 02       	r0 = sp + 720
+ 200a20e:    d4 e9 01 80       	[sp] = r8
+ 200a212:    c6 00             	call r6
+ 200a214:    d0 ec bc 33       	r3 = [r11+60]
+ 200a218:    d0 ec b0 23       	r2 = [r11+48]
+ 200a21c:    d0 ec b4 12       	r1 = [r11+36]
+ 200a220:    d0 ec a0 00       	r0 = [r10+0]
+ 200a224:    04 d8             	r4 += r0  #
+ 200a226:    55 62             		 r5 = [r5+8] 
+ 200a228:    d0 ec 90 60       	r6 = [r9+0]
+ 200a22c:    86 21             	[sp+4] = r6
+ 200a22e:    f8 e8 b8 02       	r0 = sp + 696
+ 200a232:    85 20             	[sp] = r5
+ 200a234:    c4 00             	call r4
+ 200a236:    04 e1 a8 d7       	r4 = r13 + 1960
+ 200a23a:    00 e1 c0 40       	r0 = r4 + 192
+ 200a23e:    c1 ff 04 d8 06 02 	r1 = 34002948 <s1c_render.silent_dlp : 206d804 >
+ 200a244:    4a 28             	r2 = 40
+ 200a246:    80 2e             	[sp+56] = r0
+ 200a248:    80 ea 7a 11       	call 8948 <memcmp : 200c540 >
+ 200a24c:    41 20             	r1 = 0
+ 200a24e:    81 2f             	[sp+60] = r1
+ 200a250:    41 21             	r1 = 1
+ 200a252:    81 3b             	[sp+108] = r1
+ 200a254:    00 42             	if (r0 == 0) goto 4 <s1c_render+0x38A : 200a25a >
+ 200a256:    40 20             	r0 = 0
+ 200a258:    80 3b             	[sp+108] = r0
+ 200a25a:    d4 e9 ac b0       	r11 = [sp+172]
+ 200a25e:    d0 ec b4 00       	r0 = [r11+4]
+ 200a262:    41 20             	r1 = 0
+ 200a264:    03 f1 64 d8       	r3 = r13 + 2148  #
+ 200a268:    26 3c             		 r6 = [sp+240]
+ 200a26a:    ea f0 7e 15       	r10 = r1 + 0x3F800000  #
+ 200a26e:    83 36             		 [sp+88] = r3
+ 200a270:    81 e8 11 08       	iff (r0 u!= r1) goto 34 <s1c_render+0x3C6 : 200a296 >
+ 200a274:    00 3a             	r0 = [sp+104]
+ 200a276:    01 60             	r1 = [r0+0] 
+ 200a278:    40 20             	r0 = 0
+ 200a27a:    80 e8 0c 18       	iff (r1 u!= r0) goto 24 <s1c_render+0x3C6 : 200a296 >
+ 200a27e:    d0 ec b0 13       	r1 = [r11+48]
+ 200a282:    80 e8 08 18       	iff (r1 u!= r0) goto 16 <s1c_render+0x3C6 : 200a296 >
+ 200a286:    01 3f             	r1 = [sp+124]
+ 200a288:    11 61             	r1 = [r1+4] 
+ 200a28a:    80 e8 04 18       	iff (r1 u!= r0) goto 8 <s1c_render+0x3C6 : 200a296 >
+ 200a28e:    31 60             	r1 = [r3+0] 
+ 200a290:    4a ff 80 10 32 07 	iff (r1 >= r0) goto 3684 <s1c_render+0x122A : 200b0fa >
+ 200a296:    40 20             	r0 = 0
+ 200a298:    a0 22             	[sp+136] = r0
+ 200a29a:    00 f1 e8 40       	r0 = r4 + 232  #
+ 200a29e:    a4 3f             		 [sp+252] = r4
+ 200a2a0:    01 f1 f0 40       	r1 = r4 + 240  #
+ 200a2a4:    80 27             		 [sp+28] = r0
+ 200a2a6:    42 28             	r2 = 8
+ 200a2a8:    81 26             	[sp+24] = r1
+ 200a2aa:    80 ea 49 11       	call 8850 <memcmp : 200c540 >
+ 200a2ae:    41 20             	r1 = 0
+ 200a2b0:    01 f1 e4 d7       	r1 = r13 + 2020  #
+ 200a2b4:    a1 23             		 [sp+140] = r1
+ 200a2b6:    d4 e9 11 11       	[sp+272] = r1
+ 200a2ba:    c0 14             	r8 = 0
+ 200a2bc:    80 4d             	if (r0 != 0) goto 26 <s1c_render+0x408 : 200a2d8 >
+ 200a2be:    d4 e9 10 11       	r1 = [sp+272]
+ 200a2c2:    00 e1 dc 10       	r0 = r1 + 220
+ 200a2c6:    01 e1 ec 10       	r1 = r1 + 236
+ 200a2ca:    42 30             	r2 = 16
+ 200a2cc:    80 ea 38 11       	call 8816 <memcmp : 200c540 >
+ 200a2d0:    48 e0 01 00       	r8 = 1 <firmware/src/dsp/master.c : 0 >
+ 200a2d4:    00 41             	if (r0 == 0) goto 2 <s1c_render+0x408 : 200a2d8 >
+ 200a2d6:    c0 14             	r8 = 0
+ 200a2d8:    30 e1 f0 ef       	r0 = r14 + -16
+ 200a2dc:    01 e1 84 d1       	r1 = r13 + 388
+ 200a2e0:    a1 28             	[sp+160] = r1
+ 200a2e2:    10 fc 16 e0       	if (r0 > 240) goto 44 <s1c_render+0x442 : 200a312 >
+ 200a2e6:    d0 e9 90 20       	r3_r2 = d[sp+144]
+ 200a2ea:    b1 1e             	r1 = r3 - r2
+ 200a2ec:    a8 1e             	r0 = r2 - r3
+ 200a2ee:    13 e9 00 02       	if (r3 >= r2) {
+ 200a2f2:    10 16             		r0 = r1
+ 200a2f4:    c0 e1 e2 10       	r1 = r14 << 2
+ 200a2f8:    81 e9 0b 00       	if (r0 < r1) goto 22 <s1c_render+0x442 : 200a312 >
+ 200a2fc:    20 33             	r0 = [sp+204]
+ 200a2fe:    80 49             	if (r0 != 0) goto 18 <s1c_render+0x442 : 200a312 >
+ 200a300:    20 28             	r0 = [sp+160]
+ 200a302:    00 60             	r0 = [r0+0] 
+ 200a304:    41 20             	r1 = 0
+ 200a306:    42 21             	r2 = 1
+ 200a308:    a2 23             	[sp+140] = r2
+ 200a30a:    90 e8 80 41       	iff (r0 u!= r1) {
+ 200a30e:    40 20             		r0 = 0
+ 200a310:    a0 23             		[sp+140] = r0
+ 200a312:    d0 e9 f8 02       	r1_r0 = d[sp+760]
+ 200a316:    d0 e9 f0 22       	r3_r2 = d[sp+752]
+ 200a31a:    d0 e9 e8 42       	r5_r4 = d[sp+744]
+ 200a31e:    d0 e9 79 02       	d[sp+632] = r1_r0
+ 200a322:    d0 e9 71 22       	d[sp+624] = r3_r2
+ 200a326:    d0 e9 69 42       	d[sp+616] = r5_r4
+ 200a32a:    f8 e8 68 42       	r4 = sp + 616
+ 200a32e:    48 98             	r0 = r4 + 24
+ 200a330:    f8 e8 d0 12       	r1 = sp + 720
+ 200a334:    42 38             	r2 = 24
+ 200a336:    bf ea 23 af       	call -41402 <memcpy : 2000180 >
+ 200a33a:    00 f1 30 40       	r0 = r4 + 48  #
+ 200a33e:    84 28             		 [sp+32] = r4
+ 200a340:    f8 e8 b8 12       	r1 = sp + 696
+ 200a344:    42 38             	r2 = 24
+ 200a346:    bf ea 1b af       	call -41418 <memcpy : 2000180 >
+ 200a34a:    d4 e9 b1 72       	[sp+688] = r7
+ 200a34e:    d4 e9 b5 82       	[sp+692] = r8
+ 200a352:    d4 e9 10 01       	r0 = [sp+272]
+ 200a356:    08 40             	r0 = b[r0+0] (u)
+ 200a358:    80 38             	[sp+96] = r0
+ 200a35a:    25 3b             	r5 = [sp+236]
+ 200a35c:    8e f9 70 20       	if (r14 < 16) goto 224 <s1c_render+0x570 : 200a440 >
+ 200a360:    c0 ff 80 b7 c3 01 	r0 = 29603712 <draw_mix.hist_ms : 1c3b780 >
+ 200a366:    d1 ec 04 0f       	r0 = [r0+500]
+ 200a36a:    a0 38             	[sp+224] = r0
+ 200a36c:    30 49             	if (r0 == 0) goto 210 <s1c_render+0x570 : 200a440 >
+ 200a36e:    c0 ff 10 26 c5 01 	r0 = 29697552 <s1_hot_delta : 1c52610 >
+ 200a374:    62 d6             	r2 = r6  #
+ 200a376:    00 60             		 r0 = [r0+0] 
+ 200a378:    c1 ff 6e 59 00 02 	r1 = 33577326 <voice_controls_stable : 200596e >
+ 200a37e:    0c 1c             	r4 = r0 + r1
+ 200a380:    43 23             	r3 = 3
+ 200a382:    d0 16             	r0 = r13
+ 200a384:    51 16             	r1 = r5
+ 200a386:    c4 00             	call r4
+ 200a388:    20 5b             	if (r0 == 0) goto 182 <s1c_render+0x570 : 200a440 >
+ 200a38a:    20 32             	r0 = [sp+200]
+ 200a38c:    00 60             	r0 = [r0+0] 
+ 200a38e:    d4 e9 fc 80       	r8 = [sp+252]
+ 200a392:    41 20             	r1 = 0
+ 200a394:    01 e8 5e 08       	iff (r0 == r1) goto 188 <s1c_render+0x584 : 200a454 >
+ 200a398:    50 ee f1 00       	r0 = b[r15+1] (u)
+ 200a39c:    30 e8 00 b0       	if (r0 == 0) {
+ 200a3a0:    40 21             		r0 = 1
+ 200a3a2:    a0 3a             		[sp+232] = r0
+ 200a3a4:    40 20             		r0 = 0
+ 200a3a6:    c0 ff 0d 66 19 00 		r0 = 1664525 <firmware/src/dsp/master.c+0x19660C : 19660c >
+ 200a3ac:    a0 3a             		[sp+232] = r0
+ 200a3ae:    c0 ff 5f f3 6e 3c 		r0 = 1013904223
+ 200a3b4:    a0 39             	[sp+228] = r0
+ 200a3b6:    20 3e             	r0 = [sp+248]
+ 200a3b8:    08 41             	r0 = b[r0+1] (u)
+ 200a3ba:    00 4d             	if (r0 == 0) goto 26 <s1c_render+0x506 : 200a3d6 >
+ 200a3bc:    c0 ff 0d 66 19 00 	r0 = 1664525 <firmware/src/dsp/master.c+0x19660C : 19660c >
+ 200a3c2:    21 3a             	r1 = [sp+232]
+ 200a3c4:    01 1b             	r1 *= r0
+ 200a3c6:    a1 3a             	[sp+232] = r1
+ 200a3c8:    21 39             	r1 = [sp+228]
+ 200a3ca:    10 1b             	r0 *= r1
+ 200a3cc:    c1 ff 5f f3 6e 3c 	r1 = 1013904223 <_xdata_end+0x3A6443D0 : 3c6ef35e >
+ 200a3d2:    10 18             	r0 += r1
+ 200a3d4:    a0 39             	[sp+228] = r0
+ 200a3d6:    d4 e9 04 01       	r0 = [sp+260]
+ 200a3da:    08 41             	r0 = b[r0+1] (u)
+ 200a3dc:    00 4d             	if (r0 == 0) goto 26 <s1c_render+0x528 : 200a3f8 >
+ 200a3de:    c0 ff 0d 66 19 00 	r0 = 1664525 <firmware/src/dsp/master.c+0x19660C : 19660c >
+ 200a3e4:    21 3a             	r1 = [sp+232]
+ 200a3e6:    01 1b             	r1 *= r0
+ 200a3e8:    a1 3a             	[sp+232] = r1
+ 200a3ea:    21 39             	r1 = [sp+228]
+ 200a3ec:    10 1b             	r0 *= r1
+ 200a3ee:    c1 ff 5f f3 6e 3c 	r1 = 1013904223 <_xdata_end+0x3A6443D0 : 3c6ef35e >
+ 200a3f4:    10 18             	r0 += r1
+ 200a3f6:    a0 39             	[sp+228] = r0
+ 200a3f8:    d4 e9 14 01       	r0 = [sp+276]
+ 200a3fc:    08 41             	r0 = b[r0+1] (u)
+ 200a3fe:    00 4d             	if (r0 == 0) goto 26 <s1c_render+0x54A : 200a41a >
+ 200a400:    c0 ff 0d 66 19 00 	r0 = 1664525 <firmware/src/dsp/master.c+0x19660C : 19660c >
+ 200a406:    21 3a             	r1 = [sp+232]
+ 200a408:    01 1b             	r1 *= r0
+ 200a40a:    a1 3a             	[sp+232] = r1
+ 200a40c:    21 39             	r1 = [sp+228]
+ 200a40e:    10 1b             	r0 *= r1
+ 200a410:    c1 ff 5f f3 6e 3c 	r1 = 1013904223 <_xdata_end+0x3A6443D0 : 3c6ef35e >
+ 200a416:    10 18             	r0 += r1
+ 200a418:    a0 39             	[sp+228] = r0
+ 200a41a:    50 ee c1 00       	r0 = b[r12+1] (u)
+ 200a41e:    41 21             	r1 = 1
+ 200a420:    d4 e9 15 11       	[sp+276] = r1
+ 200a424:    00 5c             	if (r0 == 0) goto 56 <s1c_render+0x58E : 200a45e >
+ 200a426:    c0 ff 0d 66 19 00 	r0 = 1664525 <firmware/src/dsp/master.c+0x19660C : 19660c >
+ 200a42c:    21 3a             	r1 = [sp+232]
+ 200a42e:    01 1b             	r1 *= r0
+ 200a430:    a1 3a             	[sp+232] = r1
+ 200a432:    21 39             	r1 = [sp+228]
+ 200a434:    10 1b             	r0 *= r1
+ 200a436:    c1 ff 5f f3 6e 3c 	r1 = 1013904223 <_xdata_end+0x3A6443D0 : 3c6ef35e >
+ 200a43c:    10 18             	r0 += r1
+ 200a43e:    04 8e             	goto 28 <s1c_render+0x58C : 200a45c >
+ 200a440:    40 20             	r0 = 0
+ 200a442:    d4 e9 15 01       	[sp+276] = r0
+ 200a446:    a0 3a             	[sp+232] = r0
+ 200a448:    a0 39             	[sp+228] = r0
+ 200a44a:    40 20             	r0 = 0
+ 200a44c:    a0 38             	[sp+224] = r0
+ 200a44e:    d4 e9 fc 80       	r8 = [sp+252]
+ 200a452:    04 85             	goto 10 <s1c_render+0x58E : 200a45e >
+ 200a454:    40 20             	r0 = 0
+ 200a456:    d4 e9 15 01       	[sp+276] = r0
+ 200a45a:    a0 3a             	[sp+232] = r0
+ 200a45c:    a0 39             	[sp+228] = r0
+ 200a45e:    00 ff 00 e0 11 06 	if (r14 == 0) goto 3106 <s1c_render+0x11B6 : 200b086 >
+ 200a464:    40 21             	r0 = 1
+ 200a466:    80 2b             	[sp+44] = r0
+ 200a468:    20 33             	r0 = [sp+204]
+ 200a46a:    80 42             	if (r0 != 0) goto 4 <s1c_render+0x5A0 : 200a470 >
+ 200a46c:    20 33             	r0 = [sp+204]
+ 200a46e:    80 2b             	[sp+44] = r0
+ 200a470:    20 2a             	r0 = [sp+168]
+ 200a472:    00 e1 d5 00       	r0 = r0 + 213
+ 200a476:    80 39             	[sp+100] = r0
+ 200a478:    00 3f             	r0 = [sp+124]
+ 200a47a:    01 e1 a4 00       	r1 = r0 + 164
+ 200a47e:    00 f1 94 00       	r0 = r0 + 148  #
+ 200a482:    81 34             		 [sp+80] = r1
+ 200a484:    d4 e9 05 01       	[sp+260] = r0
+ 200a488:    00 e1 b4 c0       	r0 = r12 + 180
+ 200a48c:    00 f1 24 da       	r0 = r13 + 2596  #
+ 200a490:    80 33             		 [sp+76] = r0
+ 200a492:    01 e1 88 00       	r1 = r0 + 136
+ 200a496:    02 f1 08 d9       	r2 = r13 + 2312  #
+ 200a49a:    81 31             		 [sp+68] = r1
+ 200a49c:    01 e1 d8 20       	r1 = r2 + 216
+ 200a4a0:    01 f1 d4 00       	r1 = r0 + 212  #
+ 200a4a4:    81 30             		 [sp+64] = r1
+ 200a4a6:    81 2d             	[sp+52] = r1
+ 200a4a8:    00 f1 dc 00       	r0 = r0 + 220  #
+ 200a4ac:    80 2a             		 [sp+40] = r0
+ 200a4ae:    00 f1 d4 80       	r0 = r8 + 212  #
+ 200a4b2:    80 2c             		 [sp+48] = r0
+ 200a4b4:    00 f1 bc 80       	r0 = r8 + 188  #
+ 200a4b8:    80 29             		 [sp+36] = r0
+ 200a4ba:    00 f1 a4 c0       	r0 = r12 + 164  #
+ 200a4be:    80 32             		 [sp+72] = r0
+ 200a4c0:    00 f1 f0 90       	r0 = r9 + 240  #
+ 200a4c4:    a0 27             		 [sp+156] = r0
+ 200a4c6:    c4 d4             	r12 = 0  #
+ 200a4c8:    a0 20             		 [sp+128] = r0
+ 200a4ca:    44 20             	r4 = 0
+ 200a4cc:    40 20             	r0 = 0
+ 200a4ce:    a0 29             	[sp+164] = r0
+ 200a4d0:    a0 30             	[sp+192] = r0
+ 200a4d2:    a0 37             	[sp+220] = r0
+ 200a4d4:    a0 34             	[sp+208] = r0
+ 200a4d6:    a0 36             	[sp+216] = r0
+ 200a4d8:    a0 31             	[sp+196] = r0
+ 200a4da:    a0 26             	[sp+152] = r0
+ 200a4dc:    a2 21             	[sp+132] = r2
+ 200a4de:    54 96             	goto 364 <s1c_render+0x77C : 200a64c >
+ 200a4e0:    20 2f             	r0 = [sp+188]
+ 200a4e2:    00 67             	r0 = [r0+28] 
+ 200a4e4:    8e ee 29 08       	iff (r0 u<= r14) goto 82 <s1c_render+0x66A : 200a53a >
+ 200a4e8:    d4 e9 00 11       	r1 = [sp+256]
+ 200a4ec:    50 ee 18 0e       	r0 = b[r1+232] (u)
+ 200a4f0:    d4 e9 ac b0       	r11 = [sp+172]
+ 200a4f4:    00 ff ff 00 bb 03 	if (r0 == 255) goto 1910 <s1c_render+0xDA0 : 200ac70 >
+ 200a4fa:    54 ee 19 0e       	r0 = b[r1+233] (s)
+ 200a4fe:    00 ff 00 00 b6 03 	if (r0 == 0) goto 1900 <s1c_render+0xDA0 : 200ac70 >
+ 200a504:    d4 e9 10 11       	r1 = [sp+272]
+ 200a508:    19 40             	r1 = b[r1+0] (u)
+ 200a50a:    01 f8 90 00       	if (r1 == 0) goto 288 <s1c_render+0x75E : 200a62e >
+ 200a50e:    81 f8 84 04       	if (r1 != 2) goto 264 <s1c_render+0x74A : 200a61a >
+ 200a512:    21 2a             	r1 = [sp+168]
+ 200a514:    11 68             	r1 = [r1+32] 
+ 200a516:    81 fd 80 04       	ifs (r1 < 2) goto 256 <s1c_render+0x74A : 200a61a >
+ 200a51a:    21 2e             	r1 = [sp+184]
+ 200a51c:    11 63             	r1 = [r1+12] 
+ 200a51e:    80 e8 7c 10       	if (r1 != r0) goto 248 <s1c_render+0x74A : 200a61a >
+ 200a522:    20 2e             	r0 = [sp+184]
+ 200a524:    01 60             	r1 = [r0+0] 
+ 200a526:    70 60             	r0 = [r7+0] 
+ 200a528:    11 ec 80 1e       	iff (r1 u> r14) {
+ 200a52c:    c1 ff b4 1c 00 02 		r1 = 33561780
+ 200a532:    c1 ff 2e 14 00 02 		r1 = 33559598
+ 200a538:    34 94             	goto 232 <s1c_render+0x752 : 200a622 >
+ 200a53a:    40 21             	r0 = 1
+ 200a53c:    d4 e9 ac b0       	r11 = [sp+172]
+ 200a540:    14 e9 00 06       	if (r4 >= r6) {
+ 200a544:    40 20             		r0 = 0
+ 200a546:    d4 e9 10 11       	r1 = [sp+272]
+ 200a54a:    19 40             	r1 = b[r1+0] (u)
+ 200a54c:    21 50             	if (r1 == 0) goto 160 <s1c_render+0x71E : 200a5ee >
+ 200a54e:    11 3a             	r1 = -6
+ 200a550:    90 e1 00 41       	r4 = r0 | r1
+ 200a554:    e5 e1 b8 00       	r5 = r0 * 0xB8
+ 200a558:    b4 e0 d0 05       	r0 = r13 + r5
+ 200a55c:    41 e0 ac 03       	r1 = 940 <firmware/src/dsp/master.c+0x3AC : 3ac >
+ 200a560:    d8 ee 00 11       	r1 = b[r0+r1] (u)
+ 200a564:    11 f8 3c fe       	if (r1 == 255) goto 120 <s1c_render+0x710 : 200a5e0 >
+ 200a568:    41 e0 ad 03       	r1 = 941 <firmware/src/dsp/master.c+0x3AC : 3ac >
+ 200a56c:    d8 ee 02 21       	r2 = b[r0+r1] (s)
+ 200a570:    12 57             	if (r2 == 0) goto 110 <s1c_render+0x710 : 200a5e0 >
+ 200a572:    d4 e9 10 11       	r1 = [sp+272]
+ 200a576:    01 f1 48 03       	r1 = r0 + 840  #
+ 200a57a:    1b 40             		 r3 = b[r1+0] (u)
+ 200a57c:    03 5e             	if (r3 == 0) goto 60 <s1c_render+0x6EA : 200a5ba >
+ 200a57e:    83 f8 14 04       	if (r3 != 2) goto 40 <s1c_render+0x6DA : 200a5aa >
+ 200a582:    d3 ec 00 3b       	r3 = [r0+944]
+ 200a586:    83 fd 10 04       	ifs (r3 < 2) goto 32 <s1c_render+0x6DA : 200a5aa >
+ 200a58a:    d3 ec 0c 3f       	r3 = [r0+1020]
+ 200a58e:    82 e8 0c 30       	if (r3 != r2) goto 24 <s1c_render+0x6DA : 200a5aa >
+ 200a592:    d3 ec 00 2f       	r2 = [r0+1008]
+ 200a596:    70 60             	r0 = [r7+0] 
+ 200a598:    12 ec 80 1e       	iff (r2 u> r14) {
+ 200a59c:    c2 ff b4 1c 00 02 		r2 = 33561780
+ 200a5a2:    c2 ff 2e 14 00 02 		r2 = 33559598
+ 200a5a8:    04 84             	goto 8 <s1c_render+0x6E2 : 200a5b2 >
+ 200a5aa:    70 60             	r0 = [r7+0] 
+ 200a5ac:    c2 ff 1e 18 00 02 	r2 = 33560606 <voice_run_prepared_edge : 200181e >
+ 200a5b2:    02 18             	r2 += r0
+ 200a5b4:    d0 16             	r0 = r13
+ 200a5b6:    c2 00             	call r2
+ 200a5b8:    04 91             	goto 34 <s1c_render+0x70C : 200a5dc >
+ 200a5ba:    67 d6             	r7 = r6  #
+ 200a5bc:    70 60             		 r0 = [r7+0] 
+ 200a5be:    c2 ff 88 73 00 02 	r2 = 33584008 <voice_run_generic : 2007388 >
+ 200a5c4:    86 1c             	r6 = r0 + r2
+ 200a5c6:    43 20             	r3 = 0
+ 200a5c8:    40 20             	r0 = 0
+ 200a5ca:    42 f0 01 02       	r2 = 513  # <firmware/src/dsp/master.c+0x200 : 200 >
+ 200a5ce:    80 20             		 [sp] = r0
+ 200a5d0:    d0 16             	r0 = r13
+ 200a5d2:    c6 00             	call r6
+ 200a5d4:    76 16             	r6 = r7
+ 200a5d6:    c7 ff 10 26 c5 01 	r7 = 29697552 <s1_hot_delta : 1c52610 >
+ 200a5dc:    3f e5 80 80       	r8 = r8 + r0 (f)
+ 200a5e0:    05 e1 b8 50       	r5 = r5 + 184
+ 200a5e4:    c4 21             	r4 += 1
+ 200a5e6:    d4 58             	if (r4 != 0) goto -144 <s1c_render+0x688 : 200a558 >
+ 200a5e8:    24 3e             	r4 = [sp+248]
+ 200a5ea:    45 20             	r5 = 0
+ 200a5ec:    a5 81             	goto 1666 <s1c_render+0xDA0 : 200ac70 >
+ 200a5ee:    71 60             	r1 = [r7+0] 
+ 200a5f0:    d4 e9 01 80       	[sp] = r8
+ 200a5f4:    c2 ff 88 73 00 02 	r2 = 33584008 <voice_run_generic : 2007388 >
+ 200a5fa:    94 1c             	r4 = r1 + r2
+ 200a5fc:    e1 e1 b8 00       	r1 = r0 * 0xB8
+ 200a600:    d1 18             	r1 += r13
+ 200a602:    01 e1 48 13       	r1 = r1 + 840
+ 200a606:    a0 e0 06 00       	r0 = 0x6 - r0
+ 200a60a:    42 e1 80 0f       	r2 = r0 | 0x100
+ 200a60e:    43 20             	r3 = 0
+ 200a610:    d0 16             	r0 = r13
+ 200a612:    c4 00             	call r4
+ 200a614:    08 d6             	r8 = r0  #
+ 200a616:    24 3e             		 r4 = [sp+248]
+ 200a618:    95 8b             	goto 1622 <s1c_render+0xDA0 : 200ac70 >
+ 200a61a:    70 60             	r0 = [r7+0] 
+ 200a61c:    c1 ff 1e 18 00 02 	r1 = 33560606 <voice_run_prepared_edge : 200181e >
+ 200a622:    0a 1c             	r2 = r0 + r1
+ 200a624:    d0 16             	r0 = r13
+ 200a626:    d4 e9 0c 11       	r1 = [sp+268]
+ 200a62a:    c2 00             	call r2
+ 200a62c:    04 8d             	goto 26 <s1c_render+0x778 : 200a648 >
+ 200a62e:    42 f0 01 02       	r2 = 513  # <firmware/src/dsp/master.c+0x200 : 200 >
+ 200a632:    70 60             		 r0 = [r7+0] 
+ 200a634:    c1 ff 88 73 00 02 	r1 = 33584008 <voice_run_generic : 2007388 >
+ 200a63a:    0c dc             	r4 = r0 + r1  #
+ 200a63c:    85 20             		 [sp] = r5
+ 200a63e:    43 20             	r3 = 0
+ 200a640:    d0 16             	r0 = r13
+ 200a642:    d4 e9 0c 11       	r1 = [sp+268]
+ 200a646:    c4 00             	call r4
+ 200a648:    08 16             	r8 = r0
+ 200a64a:    85 8a             	goto 1556 <s1c_render+0xD90 : 200ac60 >
+ 200a64c:    a4 3e             	[sp+248] = r4
+ 200a64e:    20 37             	r0 = [sp+220]
+ 200a650:    a0 51             	if (r0 != 0) goto 162 <s1c_render+0x824 : 200a6f4 >
+ 200a652:    c7 ff 85 7a 07 02 	r7 = 34044549 <smooth_bits+0x12 : 2077a84 >
+ 200a658:    20 38             	r0 = [sp+224]
+ 200a65a:    20 4f             	if (r0 == 0) goto 158 <s1c_render+0x82A : 200a6fa >
+ 200a65c:    20 30             	r0 = [sp+192]
+ 200a65e:    80 e8 4c 40       	if (r4 != r0) goto 152 <s1c_render+0x82A : 200a6fa >
+ 200a662:    c0 ff 80 b7 c3 01 	r0 = 29603712 <draw_mix.hist_ms : 1c3b780 >
+ 200a668:    d1 ec 08 0f       	r0 = [r0+504]
+ 200a66c:    b4 e0 e2 44       	r4 = r14 - r4
+ 200a670:    00 45             	if (r0 == 0) goto 10 <s1c_render+0x7AC : 200a67c >
+ 200a672:    84 f9 35 20       	if (r4 < 16) goto 106 <s1c_render+0x810 : 200a6e0 >
+ 200a676:    80 ea ec 0e       	call 7640 <bass_claim_peer : 200c452 >
+ 200a67a:    10 52             	if (r0 == 0) goto 100 <s1c_render+0x810 : 200a6e0 >
+ 200a67c:    c4 14             	r12 = 0
+ 200a67e:    c0 ff 80 b7 c3 01 	r0 = 29603712 <draw_mix.hist_ms : 1c3b780 >
+ 200a684:    d1 ec 09 cf       	[r0+504] = r12
+ 200a688:    42 e0 28 0b       	r2 = 2856 <firmware/src/dsp/master.c+0xB28 : b28 >
+ 200a68c:    af d6             	r15 = r10  #
+ 200a68e:    20 38             		 r0 = [sp+224]
+ 200a690:    d1 16             	r1 = r13
+ 200a692:    bf ea 75 ad       	call -42262 <memcpy : 2000180 >
+ 200a696:    34 e9 00 01       	if (r4 >= 256) {
+ 200a69a:    44 e0 00 01       		r4 = 256
+ 200a69e:    d4 e9 e0 a0       	r10 = [sp+224]
+ 200a6a2:    10 e1 98 a3       	r0 = r10 + 5016
+ 200a6a6:    84 62             	[r0+8] = r4
+ 200a6a8:    d0 ec 05 c0       	[r0+4] = r12
+ 200a6ac:    d0 ec 01 c0       	[r0+0] = r12
+ 200a6b0:    bf ea ff fb       	call -2050 <plat_cpu2_sync : 2009eb2 >
+ 200a6b4:    c0 ff 10 26 c5 01 	r0 = 29697552 <s1_hot_delta : 1c52610 >
+ 200a6ba:    00 60             	r0 = [r0+0] 
+ 200a6bc:    c1 ff 3c b1 00 02 	r1 = 33599804 <split_upper : 200b13c >
+ 200a6c2:    10 18             	r0 += r1
+ 200a6c4:    bf ea 49 fb       	call -2414 <plat_cpu2_run : 2009d5a >
+ 200a6c8:    c6 d4             	r14 = 0  #
+ 200a6ca:    21 3e             		 r1 = [sp+248]
+ 200a6cc:    4a 1c             	r2 = r4 + r1
+ 200a6ce:    02 d6             	r2 = r0  #
+ 200a6d0:    a2 30             		 [sp+192] = r2
+ 200a6d2:    a0 37             	[sp+220] = r0
+ 200a6d4:    00 41             	if (r0 == 0) goto 2 <s1c_render+0x808 : 200a6d8 >
+ 200a6d6:    a2 16             	r2 = r10
+ 200a6d8:    fa d6             	r10 = r15  #
+ 200a6da:    a1 29             		 [sp+164] = r1
+ 200a6dc:    a2 38             	[sp+224] = r2
+ 200a6de:    04 8e             	goto 28 <s1c_render+0x82C : 200a6fc >
+ 200a6e0:    20 3e             	r0 = [sp+248]
+ 200a6e2:    c0 28             	r0 += 8
+ 200a6e4:    d4 e9 c1 e0       	[sp+192] = r14
+ 200a6e8:    34 e9 10 00       	if (r4 >= 16) {
+ 200a6ec:    a0 30             		[sp+192] = r0
+ 200a6ee:    40 20             	r0 = 0
+ 200a6f0:    a0 37             	[sp+220] = r0
+ 200a6f2:    04 83             	goto 6 <s1c_render+0x82A : 200a6fa >
+ 200a6f4:    c7 ff 85 7a 07 02 	r7 = 34044549 <smooth_bits+0x12 : 2077a84 >
+ 200a6fa:    c6 14             	r14 = 0
+ 200a6fc:    20 33             	r0 = [sp+204]
+ 200a6fe:    00 54             	if (r0 == 0) goto 40 <s1c_render+0x858 : 200a728 >
+ 200a700:    f8 e8 06 03       	r0 = sp + 774
+ 200a704:    21 33             	r1 = [sp+204]
+ 200a706:    02 07             	r2 = b[r0++=1] (u)
+ 200a708:    d8 ee 20 37       	r3 = b[r2+r7] (u)
+ 200a70c:    33 a2             	r3 = r3 << 2
+ 200a70e:    d3 18             	r3 += r13
+ 200a710:    d0 ec 38 3b       	r3 = [r3+184]
+ 200a714:    d8 ec da 42       	r4 = [r13+r2<<2]
+ 200a718:    3f e5 52 33       	r3 = r5 * r3 (f)
+ 200a71c:    3f e5 67 34       	r3 += r6 * r4 (f)
+ 200a720:    d8 ec db 32       	[r13+r2<<2] = r3
+ 200a724:    01 ea ef ff       	if (--r1 != 0) goto -34 <s1c_render+0x836 : 200a706 >
+ 200a728:    20 32             	r0 = [sp+200]
+ 200a72a:    01 66             	r1 = [r0+24] 
+ 200a72c:    d0 ec 94 03       	r0 = [r9+52]
+ 200a730:    00 e8 10 18       	iff (r1 == r0) goto 32 <s1c_render+0x884 : 200a754 >
+ 200a734:    d0 ec 95 13       	[r9+52] = r1
+ 200a738:    40 20             	r0 = 0
+ 200a73a:    11 ee 80 c0       	iff (r1 > r0) {
+ 200a73e:    d0 ec 90 00       		r0 = [r9+0]
+ 200a742:    3f e5 12 00       		r0 = r1 * r0 (f)
+ 200a746:    3f e5 a3 00       		r0 = r10 / r0 (f)
+ 200a74a:    80 ea 05 0f       		call 7690
+ 200a74e:    d0 ec 91 03       	[r9+48] = r0
+ 200a752:    04 82             	goto 4 <s1c_render+0x888 : 200a758 >
+ 200a754:    d0 ec 90 03       	r0 = [r9+48]
+ 200a758:    d4 e9 e0 f0       	r15 = [sp+224]
+ 200a75c:    24 3e             	r4 = [sp+248]
+ 200a75e:    26 36             	r6 = [sp+216]
+ 200a760:    d0 ec 9c 12       	r1 = [r9+44]
+ 200a764:    d0 ec 98 22       	r2 = [r9+40]
+ 200a768:    3f f5 02 11       	r1 = r0 * r1 (f)  #
+ 200a76c:    27 3d             		 r7 = [sp+244]
+ 200a76e:    3f e5 a1 00       	r0 = r10 - r0 (f)
+ 200a772:    3f e5 02 02       	r0 = r0 * r2 (f)
+ 200a776:    3f e5 00 01       	r0 = r0 + r1 (f)
+ 200a77a:    d0 ec 9d 02       	[r9+44] = r0
+ 200a77e:    50 ee 82 10       	r1 = b[r8+2] (u)
+ 200a782:    3f f5 9f 11       	r1 = utof(r1)  #
+ 200a786:    20 2f             		 r0 = [sp+188]
+ 200a788:    03 f1 f0 da       	r3 = r13 + 2800  #
+ 200a78c:    00 67             		 r0 = [r0+28] 
+ 200a78e:    01 e8 25 08       	iff (r0 == r1) goto 74 <s1c_render+0x90C : 200a7dc >
+ 200a792:    3f e5 1f 00       	r0 = ftoi(r0) (trunc)
+ 200a796:    52 ee 82 00       	b[r8+2] = r0
+ 200a79a:    d4 e9 0c 01       	r0 = [sp+268]
+ 200a79e:    80 ea e6 0e       	call 7628 <voice_clear : 200c56e >
+ 200a7a2:    20 20             	r0 = [sp+128]
+ 200a7a4:    80 ea e3 0e       	call 7622 <voice_clear : 200c56e >
+ 200a7a8:    20 2e             	r0 = [sp+184]
+ 200a7aa:    00 e1 c8 00       	r0 = r0 + 200
+ 200a7ae:    80 ea de 0e       	call 7612 <voice_clear : 200c56e >
+ 200a7b2:    00 3e             	r0 = [sp+120]
+ 200a7b4:    00 e1 b0 00       	r0 = r0 + 176
+ 200a7b8:    80 ea d9 0e       	call 7602 <voice_clear : 200c56e >
+ 200a7bc:    00 3d             	r0 = [sp+116]
+ 200a7be:    00 e1 b0 00       	r0 = r0 + 176
+ 200a7c2:    80 ea d4 0e       	call 7592 <voice_clear : 200c56e >
+ 200a7c6:    00 3c             	r0 = [sp+112]
+ 200a7c8:    00 e1 b0 00       	r0 = r0 + 176
+ 200a7cc:    80 ea cf 0e       	call 7582 <voice_clear : 200c56e >
+ 200a7d0:    40 20             	r0 = 0
+ 200a7d2:    52 ee 8c 00       	b[r8+12] = r0
+ 200a7d6:    52 ee 81 00       	b[r8+1] = r0
+ 200a7da:    b0 67             	[r3+28] = r0
+ 200a7dc:    a3 35             	[sp+212] = r3
+ 200a7de:    06 e9 1f 40       	if (r4 >= r6) goto 62 <s1c_render+0x950 : 200a820 >
+ 200a7e2:    20 34             	r0 = [sp+208]
+ 200a7e4:    40 1e             	r0 = r4 - r0
+ 200a7e6:    00 a5             	r0 = r0 << 5
+ 200a7e8:    f8 e8 48 11       	r1 = sp + 328
+ 200a7ec:    dc ec 12 00       	r0 = [++r1=r0]
+ 200a7f0:    d0 ec 99 00       	[r9+8] = r0
+ 200a7f4:    10 61             	r0 = [r1+4] 
+ 200a7f6:    d0 ec 9d 00       	[r9+12] = r0
+ 200a7fa:    10 62             	r0 = [r1+8] 
+ 200a7fc:    d0 ec 91 01       	[r9+16] = r0
+ 200a800:    10 63             	r0 = [r1+12] 
+ 200a802:    d0 ec 95 01       	[r9+20] = r0
+ 200a806:    10 64             	r0 = [r1+16] 
+ 200a808:    d0 ec 99 01       	[r9+24] = r0
+ 200a80c:    10 65             	r0 = [r1+20] 
+ 200a80e:    d0 ec 9d 01       	[r9+28] = r0
+ 200a812:    10 66             	r0 = [r1+24] 
+ 200a814:    d0 ec 91 02       	[r9+32] = r0
+ 200a818:    10 67             	r0 = [r1+28] 
+ 200a81a:    d0 ec 95 02       	[r9+36] = r0
+ 200a81e:    14 85             	goto 74 <s1c_render+0x99A : 200a86a >
+ 200a820:    20 21             	r0 = [sp+132]
+ 200a822:    04 60             	r4 = [r0+0] 
+ 200a824:    20 32             	r0 = [sp+200]
+ 200a826:    03 61             	r3 = [r0+4] 
+ 200a828:    20 2f             	r0 = [sp+188]
+ 200a82a:    c1 ff 10 26 c5 01 	r1 = 29697552 <s1_hot_delta : 1c52610 >
+ 200a830:    16 d6             	r6 = r1  #
+ 200a832:    00 60             		 r0 = [r0+0] 
+ 200a834:    c2 ff c6 1e 00 02 	r2 = 33562310 <s1u_lfo_tick : 2001ec6 >
+ 200a83a:    28 d6             	r8 = r2  #
+ 200a83c:    61 60             		 r1 = [r6+0] 
+ 200a83e:    95 dc             	r5 = r1 + r2  #
+ 200a840:    84 20             		 [sp] = r4
+ 200a842:    3f e5 1f 20       	r2 = ftoi(r0) (trunc)
+ 200a846:    d0 e9 04 01       	r1_r0 = d[sp+260]
+ 200a84a:    c5 00             	call r5
+ 200a84c:    d0 ec bc 32       	r3 = [r11+44]
+ 200a850:    00 3a             	r0 = [sp+104]
+ 200a852:    61 60             	r1 = [r6+0] 
+ 200a854:    26 36             	r6 = [sp+216]
+ 200a856:    b4 f0 10 58       	r5 = r1 + r8  #
+ 200a85a:    00 6a             		 r0 = [r0+40] 
+ 200a85c:    3f f5 1f 20       	r2 = ftoi(r0) (trunc)  #
+ 200a860:    84 20             		 [sp] = r4
+ 200a862:    71 d6             	r1 = r7  #
+ 200a864:    24 3e             		 r4 = [sp+248]
+ 200a866:    00 34             	r0 = [sp+80]
+ 200a868:    c5 00             	call r5
+ 200a86a:    23 37             	r3 = [sp+220]
+ 200a86c:    20 26             	r0 = [sp+152]
+ 200a86e:    80 e9 39 40       	if (r4 < r0) goto 114 <s1c_render+0xA14 : 200a8e4 >
+ 200a872:    20 31             	r0 = [sp+196]
+ 200a874:    80 e9 36 40       	if (r4 < r0) goto 108 <s1c_render+0xA14 : 200a8e4 >
+ 200a878:    86 e9 34 40       	if (r4 < r6) goto 104 <s1c_render+0xA14 : 200a8e4 >
+ 200a87c:    00 38             	r0 = [sp+96]
+ 200a87e:    80 f8 31 04       	if (r0 != 2) goto 98 <s1c_render+0xA14 : 200a8e4 >
+ 200a882:    93 50             	if (r3 != 0) goto 96 <s1c_render+0xA14 : 200a8e4 >
+ 200a884:    22 30             	r2 = [sp+192]
+ 200a886:    20 d6             	r0 = r2  #
+ 200a888:    21 2c             		 r1 = [sp+176]
+ 200a88a:    3f e8 00 00       	if (r15 == 0) {
+ 200a88e:    10 16             		r0 = r1
+ 200a890:    12 e9 00 01       	if (r2 >= r1) {
+ 200a894:    10 16             		r0 = r1
+ 200a896:    01 1f             	r1 = r0 - r4
+ 200a898:    81 f9 1d 08       	if (r1 < 4) goto 58 <s1c_render+0xA06 : 200a8d6 >
+ 200a89c:    c5 ff 10 26 c5 01 	r5 = 29697552 <s1_hot_delta : 1c52610 >
+ 200a8a2:    50 60             	r0 = [r5+0] 
+ 200a8a4:    c2 ff 1e 61 00 02 	r2 = 33579294 <nokr_dry_span : 200611e >
+ 200a8aa:    02 18             	r2 += r0
+ 200a8ac:    d0 16             	r0 = r13
+ 200a8ae:    c2 00             	call r2
+ 200a8b0:    04 16             	r4 = r0
+ 200a8b2:    84 fd 12 08       	ifs (r4 < 4) goto 36 <s1c_render+0xA0A : 200a8da >
+ 200a8b6:    42 d6             	r2 = r4  #
+ 200a8b8:    50 60             		 r0 = [r5+0] 
+ 200a8ba:    c1 ff aa 65 00 02 	r1 = 33580458 <nokr_dry_tile : 20065aa >
+ 200a8c0:    0b 1c             	r3 = r0 + r1
+ 200a8c2:    f8 e8 48 12       	r1 = sp + 584
+ 200a8c6:    d0 16             	r0 = r13
+ 200a8c8:    c3 00             	call r3
+ 200a8ca:    20 3e             	r0 = [sp+248]
+ 200a8cc:    41 1c             	r1 = r4 + r0
+ 200a8ce:    04 d6             	r4 = r0  #
+ 200a8d0:    a1 31             		 [sp+196] = r1
+ 200a8d2:    a4 34             	[sp+208] = r4
+ 200a8d4:    04 86             	goto 12 <s1c_render+0xA12 : 200a8e2 >
+ 200a8d6:    a0 26             	[sp+152] = r0
+ 200a8d8:    04 85             	goto 10 <s1c_render+0xA14 : 200a8e4 >
+ 200a8da:    20 3e             	r0 = [sp+248]
+ 200a8dc:    01 1f             	r1 = r0 - r4
+ 200a8de:    04 d6             	r4 = r0  #
+ 200a8e0:    a1 26             		 [sp+152] = r1
+ 200a8e2:    23 37             	r3 = [sp+220]
+ 200a8e4:    c3 d4             	r11 = 0  #
+ 200a8e6:    20 31             		 r0 = [sp+196]
+ 200a8e8:    c0 14             	r8 = 0
+ 200a8ea:    00 e9 08 40       	if (r4 >= r0) goto 16 <s1c_render+0xA2E : 200a8fe >
+ 200a8ee:    4b f0 01 00       	r11 = 1  # <firmware/src/dsp/master.c : 0 >
+ 200a8f2:    20 34             		 r0 = [sp+208]
+ 200a8f4:    40 1e             	r0 = r4 - r0
+ 200a8f6:    f8 e8 48 12       	r1 = sp + 584
+ 200a8fa:    d8 ec 1a 80       	r8 = [r1+r0<<2]
+ 200a8fe:    40 21             	r0 = 1
+ 200a900:    03 41             	if (r3 == 0) goto 2 <s1c_render+0xA34 : 200a904 >
+ 200a902:    40 20             	r0 = 0
+ 200a904:    1e e1 98 f3       	r14 = r15 + 5016
+ 200a908:    86 e9 e9 40       	if (r4 < r6) goto 466 <s1c_render+0xC0E : 200aade >
+ 200a90c:    80 f8 e7 00       	if (r0 != 0) goto 462 <s1c_render+0xC0E : 200aade >
+ 200a910:    d0 ec 98 00       	r0 = [r9+8]
+ 200a914:    d0 ec e8 10       	r1 = [r14+8]
+ 200a918:    d4 e9 49 01       	[sp+328] = r0
+ 200a91c:    d0 ec 9c 00       	r0 = [r9+12]
+ 200a920:    d4 e9 4d 01       	[sp+332] = r0
+ 200a924:    d0 ec 90 01       	r0 = [r9+16]
+ 200a928:    d4 e9 51 01       	[sp+336] = r0
+ 200a92c:    d0 ec 94 01       	r0 = [r9+20]
+ 200a930:    d4 e9 55 01       	[sp+340] = r0
+ 200a934:    d0 ec 98 01       	r0 = [r9+24]
+ 200a938:    d4 e9 59 01       	[sp+344] = r0
+ 200a93c:    d0 ec 9c 01       	r0 = [r9+28]
+ 200a940:    d4 e9 5d 01       	[sp+348] = r0
+ 200a944:    d0 ec 90 02       	r0 = [r9+32]
+ 200a948:    d4 e9 61 01       	[sp+352] = r0
+ 200a94c:    d0 ec 94 02       	r0 = [r9+36]
+ 200a950:    22 29             	r2 = [sp+164]
+ 200a952:    22 1f             	r2 = r2 - r4
+ 200a954:    b4 e0 10 f2       	r15 = r1 + r2
+ 200a958:    d4 e9 65 01       	[sp+356] = r0
+ 200a95c:    3f e9 08 00       	if (r15 >= 8) {
+ 200a960:    4f e0 08 00       		r15 = 8
+ 200a964:    0f f8 94 00       	if (r15 == 0) goto 296 <s1c_render+0xBC0 : 200aa90 >
+ 200a968:    45 20             	r5 = 0
+ 200a96a:    f8 e8 48 42       	r4 = sp + 584
+ 200a96e:    46 20             	r6 = 0
+ 200a970:    15 43             	if (r5 == 0) goto 70 <s1c_render+0xAE8 : 200a9b8 >
+ 200a972:    d0 16             	r0 = r13
+ 200a974:    d4 e9 04 11       	r1 = [sp+260]
+ 200a978:    d4 e9 08 21       	r2 = [sp+264]
+ 200a97c:    73 16             	r3 = r7
+ 200a97e:    80 ea 3a 0d       	call 6772 <split_lfo_tick : 200c3f6 >
+ 200a982:    d0 ec 98 00       	r0 = [r9+8]
+ 200a986:    f8 e8 48 11       	r1 = sp + 328
+ 200a98a:    dc ec 13 05       	[++r1=r5] = r0
+ 200a98e:    d0 ec 9c 00       	r0 = [r9+12]
+ 200a992:    90 61             	[r1+4] = r0
+ 200a994:    d0 ec 90 01       	r0 = [r9+16]
+ 200a998:    90 62             	[r1+8] = r0
+ 200a99a:    d0 ec 94 01       	r0 = [r9+20]
+ 200a99e:    90 63             	[r1+12] = r0
+ 200a9a0:    d0 ec 98 01       	r0 = [r9+24]
+ 200a9a4:    90 64             	[r1+16] = r0
+ 200a9a6:    d0 ec 9c 01       	r0 = [r9+28]
+ 200a9aa:    90 65             	[r1+20] = r0
+ 200a9ac:    d0 ec 90 02       	r0 = [r9+32]
+ 200a9b0:    90 66             	[r1+24] = r0
+ 200a9b2:    d0 ec 94 02       	r0 = [r9+36]
+ 200a9b6:    90 67             	[r1+28] = r0
+ 200a9b8:    d4 e9 10 01       	r0 = [sp+272]
+ 200a9bc:    0a 40             	r2 = b[r0+0] (u)
+ 200a9be:    12 41             	if (r2 == 0) goto 66 <s1c_render+0xB32 : 200aa02 >
+ 200a9c0:    d4 e9 00 01       	r0 = [sp+256]
+ 200a9c4:    54 ee 09 1e       	r1 = b[r0+233] (s)
+ 200a9c8:    40 20             	r0 = 0
+ 200a9ca:    21 4f             	if (r1 == 0) goto 158 <s1c_render+0xB9A : 200aa6a >
+ 200a9cc:    12 59             	if (r2 == 0) goto 114 <s1c_render+0xB70 : 200aa40 >
+ 200a9ce:    82 f8 2a 04       	if (r2 != 2) goto 84 <s1c_render+0xB56 : 200aa26 >
+ 200a9d2:    20 2a             	r0 = [sp+168]
+ 200a9d4:    00 68             	r0 = [r0+32] 
+ 200a9d6:    80 fd 26 04       	ifs (r0 < 2) goto 76 <s1c_render+0xB56 : 200aa26 >
+ 200a9da:    20 2e             	r0 = [sp+184]
+ 200a9dc:    00 63             	r0 = [r0+12] 
+ 200a9de:    81 e8 22 00       	if (r0 != r1) goto 68 <s1c_render+0xB56 : 200aa26 >
+ 200a9e2:    20 2e             	r0 = [sp+184]
+ 200a9e4:    01 60             	r1 = [r0+0] 
+ 200a9e6:    c0 ff 10 26 c5 01 	r0 = 29697552 <s1_hot_delta : 1c52610 >
+ 200a9ec:    00 60             	r0 = [r0+0] 
+ 200a9ee:    42 20             	r2 = 0
+ 200a9f0:    11 ec 80 12       	iff (r1 u> r2) {
+ 200a9f4:    c1 ff b4 1c 00 02 		r1 = 33561780
+ 200a9fa:    c1 ff 2e 14 00 02 		r1 = 33559598
+ 200aa00:    04 99             	goto 50 <s1c_render+0xB64 : 200aa34 >
+ 200aa02:    c0 ff 10 26 c5 01 	r0 = 29697552 <s1_hot_delta : 1c52610 >
+ 200aa08:    00 60             	r0 = [r0+0] 
+ 200aa0a:    c1 ff 88 73 00 02 	r1 = 33584008 <voice_run_generic : 2007388 >
+ 200aa10:    0f 1c             	r7 = r0 + r1
+ 200aa12:    42 21             	r2 = 1
+ 200aa14:    43 20             	r3 = 0
+ 200aa16:    40 20             	r0 = 0
+ 200aa18:    d0 d6             	r0 = r13  #
+ 200aa1a:    80 20             		 [sp] = r0
+ 200aa1c:    d4 e9 0c 11       	r1 = [sp+268]
+ 200aa20:    c7 00             	call r7
+ 200aa22:    27 3d             	r7 = [sp+244]
+ 200aa24:    14 82             	goto 68 <s1c_render+0xB9A : 200aa6a >
+ 200aa26:    c0 ff 10 26 c5 01 	r0 = 29697552 <s1_hot_delta : 1c52610 >
+ 200aa2c:    00 60             	r0 = [r0+0] 
+ 200aa2e:    c1 ff 1e 18 00 02 	r1 = 33560606 <voice_run_prepared_edge : 200181e >
+ 200aa34:    0a 1c             	r2 = r0 + r1
+ 200aa36:    d0 16             	r0 = r13
+ 200aa38:    d4 e9 0c 11       	r1 = [sp+268]
+ 200aa3c:    c2 00             	call r2
+ 200aa3e:    04 92             	goto 36 <s1c_render+0xB94 : 200aa64 >
+ 200aa40:    c0 ff 10 26 c5 01 	r0 = 29697552 <s1_hot_delta : 1c52610 >
+ 200aa46:    42 f0 01 02       	r2 = 513  # <firmware/src/dsp/master.c+0x200 : 200 >
+ 200aa4a:    00 60             		 r0 = [r0+0] 
+ 200aa4c:    c1 ff 88 73 00 02 	r1 = 33584008 <voice_run_generic : 2007388 >
+ 200aa52:    0f 1c             	r7 = r0 + r1
+ 200aa54:    43 20             	r3 = 0
+ 200aa56:    40 20             	r0 = 0
+ 200aa58:    d0 d6             	r0 = r13  #
+ 200aa5a:    80 20             		 [sp] = r0
+ 200aa5c:    d4 e9 0c 11       	r1 = [sp+268]
+ 200aa60:    c7 00             	call r7
+ 200aa62:    27 3d             	r7 = [sp+244]
+ 200aa64:    41 20             	r1 = 0
+ 200aa66:    3f e5 00 01       	r0 = r0 + r1 (f)
+ 200aa6a:    c0 05             	[r4++=4] = r0
+ 200aa6c:    d4 e9 14 01       	r0 = [sp+276]
+ 200aa70:    00 4b             	if (r0 == 0) goto 22 <s1c_render+0xBB8 : 200aa88 >
+ 200aa72:    22 3f             	r2 = [sp+252]
+ 200aa74:    20 64             	r0 = [r2+16] 
+ 200aa76:    f8 e8 28 11       	r1 = sp + 296
+ 200aa7a:    d8 ec 1b 06       	[r1+r6<<2] = r0
+ 200aa7e:    21 3a             	r1 = [sp+232]
+ 200aa80:    10 db             	r0 *= r1  #
+ 200aa82:    21 39             		 r1 = [sp+228]
+ 200aa84:    10 18             	r0 += r1
+ 200aa86:    a0 64             	[r2+16] = r0
+ 200aa88:    c6 21             	r6 += 1
+ 200aa8a:    cd 20             	r5 += 32
+ 200aa8c:    8f e9 70 61       	if (r6 < r15) goto -288 <s1c_render+0xAA0 : 200a970 >
+ 200aa90:    d4 e9 48 01       	r0 = [sp+328]
+ 200aa94:    d0 ec 99 00       	[r9+8] = r0
+ 200aa98:    d4 e9 4c 01       	r0 = [sp+332]
+ 200aa9c:    d0 ec 9d 00       	[r9+12] = r0
+ 200aaa0:    d4 e9 50 01       	r0 = [sp+336]
+ 200aaa4:    d0 ec 91 01       	[r9+16] = r0
+ 200aaa8:    d4 e9 54 01       	r0 = [sp+340]
+ 200aaac:    d0 ec 95 01       	[r9+20] = r0
+ 200aab0:    d4 e9 58 01       	r0 = [sp+344]
+ 200aab4:    d0 ec 99 01       	[r9+24] = r0
+ 200aab8:    d4 e9 5c 01       	r0 = [sp+348]
+ 200aabc:    d0 ec 9d 01       	[r9+28] = r0
+ 200aac0:    d4 e9 60 01       	r0 = [sp+352]
+ 200aac4:    d0 ec 91 02       	[r9+32] = r0
+ 200aac8:    d4 e9 64 01       	r0 = [sp+356]
+ 200aacc:    24 3e             	r4 = [sp+248]
+ 200aace:    d0 ec 95 02       	[r9+36] = r0
+ 200aad2:    b4 f0 f0 64       	r6 = r15 + r4  #
+ 200aad6:    a4 34             		 [sp+208] = r4
+ 200aad8:    d4 e9 e0 f0       	r15 = [sp+224]
+ 200aadc:    23 37             	r3 = [sp+220]
+ 200aade:    06 e9 0f 40       	if (r4 >= r6) goto 30 <s1c_render+0xC30 : 200ab00 >
+ 200aae2:    20 34             	r0 = [sp+208]
+ 200aae4:    40 1e             	r0 = r4 - r0
+ 200aae6:    f8 e8 48 12       	r1 = sp + 584
+ 200aaea:    d8 ec 1a 80       	r8 = [r1+r0<<2]
+ 200aaee:    d4 e9 14 11       	r1 = [sp+276]
+ 200aaf2:    01 46             	if (r1 == 0) goto 12 <s1c_render+0xC30 : 200ab00 >
+ 200aaf4:    f8 e8 28 11       	r1 = sp + 296
+ 200aaf8:    d8 ec 1a 00       	r0 = [r1+r0<<2]
+ 200aafc:    21 3f             	r1 = [sp+252]
+ 200aafe:    90 64             	[r1+16] = r0
+ 200ab00:    13 5f             	if (r3 == 0) goto 126 <s1c_render+0xCB0 : 200ab80 >
+ 200ab02:    20 29             	r0 = [sp+164]
+ 200ab04:    44 1e             	r4 = r4 - r0
+ 200ab06:    43 20             	r3 = 0
+ 200ab08:    8c e9 03 40       	if (r4 < r12) goto 6 <s1c_render+0xC42 : 200ab12 >
+ 200ab0c:    80 ea 44 0d       	call 6792 <plat_ticks24 : 200c598 >
+ 200ab10:    03 16             	r3 = r0
+ 200ab12:    45 21             	r5 = 1
+ 200ab14:    c7 ff 10 26 c5 01 	r7 = 29697552 <s1_hot_delta : 1c52610 >
+ 200ab1a:    8c e9 15 40       	if (r4 < r12) goto 42 <s1c_render+0xC78 : 200ab48 >
+ 200ab1e:    61 ff 0f 50 07 00 	if ((r5 & 0xF) != 0) goto 14 <s1c_render+0xC62 : 200ab32 >
+ 200ab24:    80 ea 38 0d       	call 6768 <plat_ticks24 : 200c598 >
+ 200ab28:    88 1e             	r0 = r0 - r3
+ 200ab2a:    41 e0 c0 5d       	r1 = 24000 <firmware/src/dsp/master.c+0x5DC0 : 5dc0 >
+ 200ab2e:    01 ec 0b 00       	if (r0 > r1) goto 22 <s1c_render+0xC78 : 200ab48 >
+ 200ab32:    bf ea 6b f9       	call -3370 <plat_cpu2_busy : 2009e0c >
+ 200ab36:    d0 ec e4 c0       	r12 = [r14+4]
+ 200ab3a:    bf ea ba f9       	call -3212 <plat_cpu2_sync : 2009eb2 >
+ 200ab3e:    80 fd 03 02       	ifs (r0 < 1) goto 6 <s1c_render+0xC78 : 200ab48 >
+ 200ab42:    c5 21             	r5 += 1
+ 200ab44:    0c e9 e9 41       	if (r4 >= r12) goto -46 <s1c_render+0xC4A : 200ab1a >
+ 200ab48:    0c e9 1f 40       	if (r4 >= r12) goto 62 <s1c_render+0xCBA : 200ab8a >
+ 200ab4c:    a7 16             	r7 = r10
+ 200ab4e:    6a 16             	r10 = r6
+ 200ab50:    61 e1 07 40       	r1 = r4 & 0x7
+ 200ab54:    b0 e1 84 41       	r0 = uextra(r4, p:3, l:1)
+ 200ab58:    04 47             	if (r4 == 0) goto 14 <s1c_render+0xC98 : 200ab68 >
+ 200ab5a:    81 46             	if (r1 != 0) goto 12 <s1c_render+0xC98 : 200ab68 >
+ 200ab5c:    bf ea a9 f9       	call -3246 <plat_cpu2_sync : 2009eb2 >
+ 200ab60:    d0 ec e1 40       	[r14+0] = r4
+ 200ab64:    bf ea a5 f9       	call -3254 <plat_cpu2_sync : 2009eb2 >
+ 200ab68:    e1 e1 14 10       	r1 = r1 * 0x14
+ 200ab6c:    e0 e1 87 0e       	r0 = r0 * 0x438
+ 200ab70:    01 18             	r1 += r0
+ 200ab72:    f1 18             	r1 += r15
+ 200ab74:    01 e1 24 1b       	r1 = r1 + 2852
+ 200ab78:    42 20             	r2 = 0
+ 200ab7a:    d4 e9 ac b0       	r11 = [sp+172]
+ 200ab7e:    14 81             	goto 66 <s1c_render+0xCF2 : 200abc2 >
+ 200ab80:    c6 14             	r14 = 0
+ 200ab82:    c7 ff 10 26 c5 01 	r7 = 29697552 <s1_hot_delta : 1c52610 >
+ 200ab88:    04 93             	goto 38 <s1c_render+0xCE0 : 200abb0 >
+ 200ab8a:    bf ea bf f8       	call -3714 <plat_cpu2_wait : 2009d0c >
+ 200ab8e:    04 4d             	if (r4 == 0) goto 26 <s1c_render+0xCDA : 200abaa >
+ 200ab90:    48 8f             	r0 = r4 + 15
+ 200ab92:    b0 e1 84 01       	r0 = uextra(r0, p:3, l:1)
+ 200ab96:    e0 e1 87 0e       	r0 = r0 * 0x438
+ 200ab9a:    f0 18             	r0 += r15
+ 200ab9c:    01 f1 c8 0b       	r1 = r0 + 3016  #
+ 200aba0:    20 20             		 r0 = [sp+128]
+ 200aba2:    42 e0 98 03       	r2 = 920 <firmware/src/dsp/master.c+0x398 : 398 >
+ 200aba6:    bf ea eb aa       	call -43562 <memcpy : 2000180 >
+ 200abaa:    c7 d4             	r15 = 0  #
+ 200abac:    24 3e             		 r4 = [sp+248]
+ 200abae:    c6 14             	r14 = 0
+ 200abb0:    45 20             	r5 = 0
+ 200abb2:    0b f8 3a 00       	if (r11 == 0) goto 116 <s1c_render+0xD5A : 200ac2a >
+ 200abb6:    d4 e9 ac b0       	r11 = [sp+172]
+ 200abba:    24 9a             	goto 180 <s1c_render+0xDA0 : 200ac70 >
+ 200abbc:    53 60             	r3 = [r5+0] 
+ 200abbe:    3f e5 80 83       	r8 = r8 + r3 (f)
+ 200abc2:    e3 f1 b8 20       	r3 = r2 * 0xB8  #
+ 200abc6:    05 39             		 r5 = [sp+100]
+ 200abc8:    53 18             	r3 += r5
+ 200abca:    25 a2             	r5 = r2 << 2
+ 200abcc:    15 18             	r5 += r1
+ 200abce:    02 f9 06 0a       	if (r2 >= 5) goto 12 <s1c_render+0xD0E : 200abde >
+ 200abd2:    d0 ee 38 6b       	r6 = b[r3++=184] (u)
+ 200abd6:    c2 21             	r2 += 1
+ 200abd8:    c5 24             	r5 += 4
+ 200abda:    76 59             	if (r6 == 0) goto -14 <s1c_render+0xCFE : 200abce >
+ 200abdc:    f7 8f             	goto -34 <s1c_render+0xCEC : 200abbc >
+ 200abde:    d4 e9 e0 f0       	r15 = [sp+224]
+ 200abe2:    d4 e9 14 11       	r1 = [sp+276]
+ 200abe6:    01 47             	if (r1 == 0) goto 14 <s1c_render+0xD26 : 200abf6 >
+ 200abe8:    22 3f             	r2 = [sp+252]
+ 200abea:    21 64             	r1 = [r2+16] 
+ 200abec:    23 3a             	r3 = [sp+232]
+ 200abee:    31 db             	r1 *= r3  #
+ 200abf0:    23 39             		 r3 = [sp+228]
+ 200abf2:    31 18             	r1 += r3
+ 200abf4:    a1 64             	[r2+16] = r1
+ 200abf6:    d0 ec e8 10       	r1 = [r14+8]
+ 200abfa:    4a 81             	r2 = r4 + 1
+ 200abfc:    a6 d6             	r6 = r10  #
+ 200abfe:    25 37             		 r5 = [sp+220]
+ 200ac00:    81 e8 30 20       	if (r2 != r1) goto 96 <s1c_render+0xD94 : 200ac64 >
+ 200ac04:    f0 18             	r0 += r15
+ 200ac06:    04 e1 c8 0b       	r4 = r0 + 3016
+ 200ac0a:    bf ea 7f f8       	call -3842 <plat_cpu2_wait : 2009d0c >
+ 200ac0e:    05 d6             	r5 = r0  #
+ 200ac10:    20 20             		 r0 = [sp+128]
+ 200ac12:    42 e0 98 03       	r2 = 920 <firmware/src/dsp/master.c+0x398 : 398 >
+ 200ac16:    41 16             	r1 = r4
+ 200ac18:    bf ea b2 aa       	call -43676 <memcpy : 2000180 >
+ 200ac1c:    c6 14             	r14 = 0
+ 200ac1e:    7a 16             	r10 = r7
+ 200ac20:    05 41             	if (r5 == 0) goto 2 <s1c_render+0xD54 : 200ac24 >
+ 200ac22:    c7 14             	r15 = 0
+ 200ac24:    24 3e             	r4 = [sp+248]
+ 200ac26:    45 20             	r5 = 0
+ 200ac28:    14 80             	goto 64 <s1c_render+0xD9A : 200ac6a >
+ 200ac2a:    00 37             	r0 = [sp+92]
+ 200ac2c:    00 ff 00 00 57 fc 	if (r0 == 0) goto -1874 <s1c_render+0x610 : 200a4e0 >
+ 200ac32:    40 21             	r0 = 1
+ 200ac34:    14 e9 00 06       	if (r4 >= r6) {
+ 200ac38:    40 20             		r0 = 0
+ 200ac3a:    01 a1             	r1 = r0 << 1
+ 200ac3c:    02 37             	r2 = [sp+92]
+ 200ac3e:    92 da             	r2 >>= r1  #
+ 200ac40:    73 60             		 r3 = [r7+0] 
+ 200ac42:    e0 e1 b8 00       	r0 = r0 * 0xB8
+ 200ac46:    d0 18             	r0 += r13
+ 200ac48:    01 e1 48 03       	r1 = r0 + 840
+ 200ac4c:    c0 ff 88 67 00 02 	r0 = 33580936 <render_serial_plan : 2006788 >
+ 200ac52:    34 1c             	r4 = r3 + r0
+ 200ac54:    d0 16             	r0 = r13
+ 200ac56:    83 16             	r3 = r8
+ 200ac58:    c4 00             	call r4
+ 200ac5a:    08 16             	r8 = r0
+ 200ac5c:    d4 e9 ac b0       	r11 = [sp+172]
+ 200ac60:    24 3e             	r4 = [sp+248]
+ 200ac62:    04 86             	goto 12 <s1c_render+0xDA0 : 200ac70 >
+ 200ac64:    c6 d4             	r14 = 0  #
+ 200ac66:    24 3e             		 r4 = [sp+248]
+ 200ac68:    7a 16             	r10 = r7
+ 200ac6a:    c7 ff 10 26 c5 01 	r7 = 29697552 <s1_hot_delta : 1c52610 >
+ 200ac70:    61 ff 07 40 2b 00 	if ((r4 & 0x7) != 0) goto 86 <s1c_render+0xDFC : 200accc >
+ 200ac76:    02 35             	r2 = [sp+84]
+ 200ac78:    20 33             	r0 = [sp+204]
+ 200ac7a:    00 45             	if (r0 == 0) goto 10 <s1c_render+0xDB6 : 200ac86 >
+ 200ac7c:    d0 ec b0 00       	r0 = [r11+0]
+ 200ac80:    bf ea f9 bb       	call -34830 <fm_log2f : 2002476 >
+ 200ac84:    02 16             	r2 = r0
+ 200ac86:    20 28             	r0 = [sp+160]
+ 200ac88:    d0 d6             	r0 = r13  #
+ 200ac8a:    01 67             		 r1 = [r0+28] 
+ 200ac8c:    80 ea 40 0c       	call 6272 <lfo01 : 200c510 >
+ 200ac90:    e1 f0 81 e4       	r1 = r14 + 0x40800000  #
+ 200ac94:    74 60             		 r4 = [r7+0] 
+ 200ac96:    3f e5 02 01       	r0 = r0 * r1 (f)
+ 200ac9a:    3f e5 20 00       	r0 = r2 + r0 (f)
+ 200ac9e:    bf ea e3 bc       	call -34362 <fm_exp2f : 2002668 >
+ 200aca2:    c1 ff 00 80 3b 47 	r1 = 1195081728 <_xdata_end+0x4530D072 : 473b8000 >
+ 200aca8:    12 16             	r2 = r1
+ 200acaa:    90 ee 80 01       	iff (r0 u<= r1) {
+ 200acae:    02 16             		r2 = r0
+ 200acb0:    e1 e0 8a e4       	r1 = r14 + 0x45000000
+ 200acb4:    13 16             	r3 = r1
+ 200acb6:    10 e9 80 03       	iff (r0 u>= r3) {
+ 200acba:    21 16             		r1 = r2
+ 200acbc:    d0 ec 90 20       	r2 = [r9+0]
+ 200acc0:    c0 ff ce 69 00 02 	r0 = 33581518 <s1u_crush_clock : 20069ce >
+ 200acc6:    43 dc             	r3 = r4 + r0  #
+ 200acc8:    20 27             		 r0 = [sp+156]
+ 200acca:    c3 00             	call r3
+ 200accc:    70 60             	r0 = [r7+0] 
+ 200acce:    c1 ff e0 69 00 02 	r1 = 33581536 <s1u_crush_run : 20069e0 >
+ 200acd4:    0a dc             	r2 = r0 + r1  #
+ 200acd6:    20 27             		 r0 = [sp+156]
+ 200acd8:    81 16             	r1 = r8
+ 200acda:    c2 00             	call r2
+ 200acdc:    03 d6             	r3 = r0  #
+ 200acde:    21 28             		 r1 = [sp+160]
+ 200ace0:    d0 d6             	r0 = r13  #
+ 200ace2:    11 68             		 r1 = [r1+32] 
+ 200ace4:    80 ea fb 0b       	call 6134 <lfo10 : 200c4de >
+ 200ace8:    d0 ec b8 20       	r2 = [r11+8]
+ 200acec:    3f f5 32 10       	r1 = r3 * r0 (f)  #
+ 200acf0:    20 22             		 r0 = [sp+136]
+ 200acf2:    d4 e9 e1 f0       	[sp+224] = r15
+ 200acf6:    a6 36             	[sp+216] = r6
+ 200acf8:    a5 37             	[sp+220] = r5
+ 200acfa:    00 5c             	if (r0 == 0) goto 56 <s1c_render+0xE64 : 200ad34 >
+ 200acfc:    d0 ec 90 00       	r0 = [r9+0]
+ 200ad00:    3f f5 23 00       	r0 = r2 / r0 (f)  #
+ 200ad04:    04 36             		 r4 = [sp+88]
+ 200ad06:    43 60             	r3 = [r4+0] 
+ 200ad08:    3f e5 30 00       	r0 = r3 + r0 (f)
+ 200ad0c:    c2 ff 00 00 80 bf 	r2 = 3212836864 <_xdata_end+0xBD755072 : bf800000 >
+ 200ad12:    3f e5 00 22       	r2 = r0 + r2 (f)
+ 200ad16:    10 ed 80 0a       	iff (r0 >= r10) {
+ 200ad1a:    20 16             		r0 = r2
+ 200ad1c:    c0 60             	[r4+0] = r0
+ 200ad1e:    c0 ff f3 04 35 3f 	r0 = 1060439283 <_xdata_end+0x3D2A5564 : 3f3504f2 >
+ 200ad24:    3f e5 12 f0       	r15 = r1 * r0 (f)
+ 200ad28:    d4 e9 21 f1       	[sp+288] = r15
+ 200ad2c:    d4 e9 25 f1       	[sp+292] = r15
+ 200ad30:    f6 16             	r6 = r15
+ 200ad32:    14 85             	goto 74 <s1c_render+0xEAE : 200ad7e >
+ 200ad34:    d0 ec b4 30       	r3 = [r11+4]
+ 200ad38:    d0 ec 90 00       	r0 = [r9+0]
+ 200ad3c:    f8 e8 20 41       	r4 = sp + 288
+ 200ad40:    84 22             	[sp+8] = r4
+ 200ad42:    f8 e8 24 51       	r5 = sp + 292
+ 200ad46:    85 21             	[sp+4] = r5
+ 200ad48:    80 20             	[sp] = r0
+ 200ad4a:    00 32             	r0 = [sp+72]
+ 200ad4c:    80 ea b4 09       	call 4968 <s1u_autopan : 200c0b8 >
+ 200ad50:    d0 ec b0 33       	r3 = [r11+48]
+ 200ad54:    d0 ec b4 03       	r0 = [r11+52]
+ 200ad58:    d0 ec bc 13       	r1 = [r11+60]
+ 200ad5c:    d0 ec b8 23       	r2 = [r11+56]
+ 200ad60:    d0 ec 90 60       	r6 = [r9+0]
+ 200ad64:    86 23             	[sp+12] = r6
+ 200ad66:    42 d6             	r2 = r4  #
+ 200ad68:    82 22             		 [sp+8] = r2
+ 200ad6a:    d0 e9 01 00       	d[sp] = r1_r0
+ 200ad6e:    51 d6             	r1 = r5  #
+ 200ad70:    00 33             		 r0 = [sp+76]
+ 200ad72:    80 ea da 09       	call 5044 <s1u_phaser_run : 200c12a >
+ 200ad76:    d4 e9 20 f1       	r15 = [sp+288]
+ 200ad7a:    d4 e9 24 61       	r6 = [sp+292]
+ 200ad7e:    25 35             	r5 = [sp+212]
+ 200ad80:    d4 e9 1d 61       	[sp+284] = r6
+ 200ad84:    d4 e9 19 f1       	[sp+280] = r15
+ 200ad88:    50 67             	r0 = [r5+28] 
+ 200ad8a:    80 44             	if (r0 != 0) goto 8 <s1c_render+0xEC4 : 200ad94 >
+ 200ad8c:    d0 16             	r0 = r13
+ 200ad8e:    80 ea 42 0a       	call 5252 <dly_partition : 200c216 >
+ 200ad92:    50 67             	r0 = [r5+28] 
+ 200ad94:    24 3e             	r4 = [sp+248]
+ 200ad96:    0b ff 01 00 51 01 	ifs (r0 < 1) goto 674 <s1c_render+0x116E : 200b03e >
+ 200ad9c:    00 3f             	r0 = [sp+124]
+ 200ad9e:    00 60             	r0 = [r0+0] 
+ 200ada0:    a6 2d             	[sp+180] = r6
+ 200ada2:    8e e8 5e 08       	iff (r0 u!= r14) goto 188 <s1c_render+0xF92 : 200ae62 >
+ 200ada6:    60 e1 07 40       	r0 = r4 & 0x7
+ 200adaa:    40 21             	r0 = 1
+ 200adac:    04 41             	if (r4 == 0) goto 2 <s1c_render+0xEE0 : 200adb0 >
+ 200adae:    40 20             	r0 = 0
+ 200adb0:    61 ff 07 40 59 00 	if ((r4 & 0x7) != 0) goto 178 <s1c_render+0xF98 : 200ae68 >
+ 200adb6:    01 2b             	r1 = [sp+44]
+ 200adb8:    10 19             	r0 |= r1
+ 200adba:    20 56             	if (r0 == 0) goto 172 <s1c_render+0xF98 : 200ae68 >
+ 200adbc:    20 32             	r0 = [sp+200]
+ 200adbe:    00 62             	r0 = [r0+8] 
+ 200adc0:    bf ea 59 bb       	call -35150 <fm_log2f : 2002476 >
+ 200adc4:    c1 ff ba da 66 41 	r1 = 1097259706 <_xdata_end+0x3F5C2B2C : 4166daba >
+ 200adca:    12 16             	r2 = r1
+ 200adcc:    90 ee 80 02       	iff (r0 u<= r2) {
+ 200add0:    01 16             		r1 = r0
+ 200add2:    c2 ff 00 00 20 c1 	r2 = 3240099840 <_xdata_end+0xBF155072 : c1200000 >
+ 200add8:    3f f5 10 12       	r1 = r1 + r2 (f)  #
+ 200addc:    24 21             		 r4 = [sp+132]
+ 200adde:    c2 ff 19 3c 67 3e 	r2 = 1046952985 <_xdata_end+0x3C5C8C8A : 3e673c18 >
+ 200ade4:    3f e5 12 22       	r2 = r1 * r2 (f)
+ 200ade8:    41 20             	r1 = 0
+ 200adea:    c3 ff 00 00 20 41 	r3 = 1092616192 <_xdata_end+0x3F155072 : 41200000 >
+ 200adf0:    10 e9 80 03       	iff (r0 u>= r3) {
+ 200adf4:    21 16             		r1 = r2
+ 200adf6:    d4 e9 00 01       	r0 = [sp+256]
+ 200adfa:    00 66             	r0 = [r0+24] 
+ 200adfc:    22 32             	r2 = [sp+200]
+ 200adfe:    c3 ff 00 00 80 bf 	r3 = 3212836864 <_xdata_end+0xBD755072 : bf800000 >
+ 200ae04:    3f f5 00 03       	r0 = r0 + r3 (f)  #
+ 200ae08:    22 62             		 r2 = [r2+8] 
+ 200ae0a:    3f e5 02 01       	r0 = r0 * r1 (f)
+ 200ae0e:    3f e5 00 0a       	r0 = r0 + r10 (f)
+ 200ae12:    3f e5 22 10       	r1 = r2 * r0 (f)
+ 200ae16:    c0 ff 00 44 ac 46 	r0 = 1185694720 <_xdata_end+0x44A19472 : 46ac4400 >
+ 200ae1c:    02 16             	r2 = r0
+ 200ae1e:    91 ee 80 02       	iff (r1 u<= r2) {
+ 200ae22:    10 16             		r0 = r1
+ 200ae24:    e2 e0 03 34       	r2 = r3 + 0x83000000
+ 200ae28:    23 16             	r3 = r2
+ 200ae2a:    11 e9 80 03       	iff (r1 u>= r3) {
+ 200ae2e:    02 16             		r2 = r0
+ 200ae30:    d0 ec 90 00       	r0 = [r9+0]
+ 200ae34:    e1 e0 80 e4       	r1 = r14 + 0x40000000
+ 200ae38:    3f e5 13 00       	r0 = r1 / r0 (f)
+ 200ae3c:    3f e5 02 12       	r1 = r0 * r2 (f)
+ 200ae40:    a0 16             	r0 = r10
+ 200ae42:    91 ee 80 00       	iff (r1 u<= r0) {
+ 200ae46:    10 16             		r0 = r1
+ 200ae48:    71 60             	r1 = [r7+0] 
+ 200ae4a:    c2 ff e2 13 00 02 	r2 = 33559522 <s1u_ladder_a : 20013e2 >
+ 200ae50:    21 18             	r1 += r2
+ 200ae52:    c1 00             	call r1
+ 200ae54:    c0 64             	[r4+16] = r0
+ 200ae56:    01 3b             	r1 = [sp+108]
+ 200ae58:    01 4e             	if (r1 == 0) goto 28 <s1c_render+0xFA6 : 200ae76 >
+ 200ae5a:    29 ff 7e 05 06 00 	if (r0 <= 1065353216) goto 12 <s1c_render+0xF9C : 200ae6c >
+ 200ae60:    04 8a             	goto 20 <s1c_render+0xFA6 : 200ae76 >
+ 200ae62:    64 16             	r4 = r6
+ 200ae64:    f8 16             	r8 = r15
+ 200ae66:    14 84             	goto 72 <s1c_render+0xFE0 : 200aeb0 >
+ 200ae68:    00 3b             	r0 = [sp+108]
+ 200ae6a:    00 45             	if (r0 == 0) goto 10 <s1c_render+0xFA6 : 200ae76 >
+ 200ae6c:    f8 d6             	r8 = r15  #
+ 200ae6e:    24 2d             		 r4 = [sp+180]
+ 200ae70:    90 e1 40 0f       	r0 = r4 | r15
+ 200ae74:    00 5d             	if (r0 == 0) goto 58 <s1c_render+0xFE0 : 200aeb0 >
+ 200ae76:    70 60             	r0 = [r7+0] 
+ 200ae78:    d4 e9 84 80       	r8 = [sp+132]
+ 200ae7c:    d0 ec 80 21       	r2 = [r8+16]
+ 200ae80:    c6 ff 94 17 00 02 	r6 = 33560468 <s1u_ladder : 2001794 >
+ 200ae86:    84 dd             	r4 = r0 + r6  #
+ 200ae88:    00 2e             		 r0 = [sp+56]
+ 200ae8a:    21 2d             	r1 = [sp+180]
+ 200ae8c:    43 20             	r3 = 0
+ 200ae8e:    c4 00             	call r4
+ 200ae90:    04 16             	r4 = r0
+ 200ae92:    40 20             	r0 = 0
+ 200ae94:    80 3b             	[sp+108] = r0
+ 200ae96:    00 2f             	r0 = [sp+60]
+ 200ae98:    00 42             	if (r0 == 0) goto 4 <s1c_render+0xFCE : 200ae9e >
+ 200ae9a:    48 16             	r8 = r4
+ 200ae9c:    04 89             	goto 18 <s1c_render+0xFE0 : 200aeb0 >
+ 200ae9e:    f1 d6             	r1 = r15  #
+ 200aea0:    70 60             		 r0 = [r7+0] 
+ 200aea2:    d0 ec 80 21       	r2 = [r8+16]
+ 200aea6:    06 d8             	r6 += r0  #
+ 200aea8:    00 29             		 r0 = [sp+36]
+ 200aeaa:    43 20             	r3 = 0
+ 200aeac:    c6 00             	call r6
+ 200aeae:    08 16             	r8 = r0
+ 200aeb0:    50 67             	r0 = [r5+28] 
+ 200aeb2:    80 fd 11 04       	ifs (r0 < 2) goto 34 <s1c_render+0x1008 : 200aed8 >
+ 200aeb6:    51 60             	r1 = [r5+0] 
+ 200aeb8:    3f e5 40 11       	r1 = r4 + r1 (f)
+ 200aebc:    d1 60             	[r5+0] = r1
+ 200aebe:    52 61             	r2 = [r5+4] 
+ 200aec0:    3f e5 80 72       	r7 = r8 + r2 (f)
+ 200aec4:    d7 61             	[r5+4] = r7
+ 200aec6:    52 66             	r2 = [r5+24] 
+ 200aec8:    c2 21             	r2 += 1
+ 200aeca:    d2 66             	[r5+24] = r2
+ 200aecc:    00 ed 41 20       	ifs (r2 >= r0) goto 130 <s1c_render+0x1082 : 200af52 >
+ 200aed0:    3f f5 8f 60       	r6 = itof(r0)  #
+ 200aed4:    51 65             		 r1 = [r5+20] 
+ 200aed6:    44 8c             	goto 280 <s1c_render+0x1120 : 200aff0 >
+ 200aed8:    d0 ec b0 12       	r1 = [r11+32]
+ 200aedc:    c2 ff 48 e1 7a 3f 	r2 = 1065017672 <_xdata_end+0x3D7031BA : 3f7ae148 >
+ 200aee2:    2e 16             	r14 = r2
+ 200aee4:    91 ee 80 02       	iff (r1 u<= r2) {
+ 200aee8:    1e 16             		r14 = r1
+ 200aeea:    7a 16             	r10 = r7
+ 200aeec:    d0 ec a0 10       	r1 = [r10+0]
+ 200aef0:    d0 ec 90 20       	r2 = [r9+0]
+ 200aef4:    d0 ec b4 32       	r3 = [r11+36]
+ 200aef8:    c6 ff 36 68 00 02 	r6 = 33581110 <xl_tick : 2006836 >
+ 200aefe:    65 16             	r5 = r6
+ 200af00:    1e 1d             	r6 = r1 + r5
+ 200af02:    3f e5 32 12       	r1 = r3 * r2 (f)
+ 200af06:    3f e5 8f 00       	r0 = itof(r0)
+ 200af0a:    57 16             	r7 = r5
+ 200af0c:    3f f5 13 50       	r5 = r1 / r0 (f)  #
+ 200af10:    00 30             		 r0 = [sp+64]
+ 200af12:    3f e5 50 b5       	r11 = r5 + r5 (f)
+ 200af16:    41 16             	r1 = r4
+ 200af18:    b2 16             	r2 = r11
+ 200af1a:    e3 16             	r3 = r14
+ 200af1c:    c6 00             	call r6
+ 200af1e:    04 d6             	r4 = r0  #
+ 200af20:    21 35             		 r1 = [sp+212]
+ 200af22:    11 68             	r1 = [r1+32] 
+ 200af24:    81 48             	if (r1 != 0) goto 16 <s1c_render+0x1066 : 200af36 >
+ 200af26:    d0 ec a0 00       	r0 = [r10+0]
+ 200af2a:    8e dd             	r6 = r0 + r7  #
+ 200af2c:    00 2a             		 r0 = [sp+40]
+ 200af2e:    81 16             	r1 = r8
+ 200af30:    b2 16             	r2 = r11
+ 200af32:    e3 16             	r3 = r14
+ 200af34:    c6 00             	call r6
+ 200af36:    d0 ec a0 20       	r2 = [r10+0]
+ 200af3a:    3f f5 80 10       	r1 = r8 + r0 (f)  #
+ 200af3e:    00 31             		 r0 = [sp+68]
+ 200af40:    ae 1d             	r6 = r2 + r7
+ 200af42:    52 16             	r2 = r5
+ 200af44:    e3 16             	r3 = r14
+ 200af46:    c6 00             	call r6
+ 200af48:    60 e0 7e a5       	r10 = 0x3F800000
+ 200af4c:    d4 e9 ac b0       	r11 = [sp+172]
+ 200af50:    34 80             	goto 192 <s1c_render+0x1142 : 200b012 >
+ 200af52:    d0 ec 90 e0       	r14 = [r9+0]
+ 200af56:    d0 ec b4 32       	r3 = [r11+36]
+ 200af5a:    d0 ec b0 42       	r4 = [r11+32]
+ 200af5e:    42 20             	r2 = 0
+ 200af60:    d2 66             	[r5+24] = r2
+ 200af62:    d2 61             	[r5+4] = r2
+ 200af64:    d2 60             	[r5+0] = r2
+ 200af66:    56 64             	r6 = [r5+16] 
+ 200af68:    3f f5 8f 60       	r6 = itof(r0)  #
+ 200af6c:    d6 62             		 [r5+8] = r6
+ 200af6e:    3f f5 13 16       	r1 = r1 / r6 (f)  #
+ 200af72:    52 65             		 r2 = [r5+20] 
+ 200af74:    c0 ff 48 e1 7a 3f 	r0 = 1065017672 <_xdata_end+0x3D7031BA : 3f7ae148 >
+ 200af7a:    0b d6             	r11 = r0  #
+ 200af7c:    d2 63             		 [r5+12] = r2
+ 200af7e:    94 ee 80 00       	iff (r4 u<= r0) {
+ 200af82:    4b 16             		r11 = r4
+ 200af84:    c0 ff 10 26 c5 01 	r0 = 29697552 <s1_hot_delta : 1c52610 >
+ 200af8a:    00 60             	r0 = [r0+0] 
+ 200af8c:    ca ff 36 68 00 02 	r10 = 33581110 <xl_tick : 2006836 >
+ 200af92:    b4 e0 00 4a       	r4 = r0 + r10
+ 200af96:    3f e5 32 0e       	r0 = r3 * r14 (f)
+ 200af9a:    3f f5 03 e6       	r14 = r0 / r6 (f)  #
+ 200af9e:    00 30             		 r0 = [sp+64]
+ 200afa0:    3f e5 e0 8e       	r8 = r14 + r14 (f)
+ 200afa4:    82 16             	r2 = r8
+ 200afa6:    b3 16             	r3 = r11
+ 200afa8:    c4 00             	call r4
+ 200afaa:    3f f5 73 76       	r7 = r7 / r6 (f)  #
+ 200afae:    d0 64             		 [r5+16] = r0
+ 200afb0:    51 68             	r1 = [r5+32] 
+ 200afb2:    81 4b             	if (r1 != 0) goto 22 <s1c_render+0x10FA : 200afca >
+ 200afb4:    c0 ff 10 26 c5 01 	r0 = 29697552 <s1_hot_delta : 1c52610 >
+ 200afba:    71 d6             	r1 = r7  #
+ 200afbc:    00 60             		 r0 = [r0+0] 
+ 200afbe:    b4 f0 00 4a       	r4 = r0 + r10  #
+ 200afc2:    00 2a             		 r0 = [sp+40]
+ 200afc4:    82 16             	r2 = r8
+ 200afc6:    b3 16             	r3 = r11
+ 200afc8:    c4 00             	call r4
+ 200afca:    c1 ff 10 26 c5 01 	r1 = 29697552 <s1_hot_delta : 1c52610 >
+ 200afd0:    3f f5 70 10       	r1 = r7 + r0 (f)  #
+ 200afd4:    12 60             		 r2 = [r1+0] 
+ 200afd6:    b4 f0 20 4a       	r4 = r2 + r10  #
+ 200afda:    00 31             		 r0 = [sp+68]
+ 200afdc:    e2 16             	r2 = r14
+ 200afde:    b3 16             	r3 = r11
+ 200afe0:    c4 00             	call r4
+ 200afe2:    01 16             	r1 = r0
+ 200afe4:    60 f0 7e a5       	r10 = 0x3F800000  #
+ 200afe8:    d1 65             		 [r5+20] = r1
+ 200afea:    52 66             	r2 = [r5+24] 
+ 200afec:    d4 e9 ac b0       	r11 = [sp+172]
+ 200aff0:    3f f5 8f 22       	r2 = itof(r2)  #
+ 200aff4:    50 63             		 r0 = [r5+12] 
+ 200aff6:    3f f5 23 26       	r2 = r2 / r6 (f)  #
+ 200affa:    03 2d             		 r3 = [sp+52]
+ 200affc:    3f f5 11 10       	r1 = r1 - r0 (f)  #
+ 200b000:    34 60             		 r4 = [r3+0] 
+ 200b002:    03 2c             	r3 = [sp+48]
+ 200b004:    33 60             	r3 = [r3+0] 
+ 200b006:    3f e5 17 02       	r0 += r1 * r2 (f)
+ 200b00a:    3f e5 31 14       	r1 = r3 - r4 (f)
+ 200b00e:    3f e5 17 42       	r4 += r1 * r2 (f)
+ 200b012:    d0 ec bc 11       	r1 = [r11+28]
+ 200b016:    d0 ec b8 22       	r2 = [r11+40]
+ 200b01a:    3f f5 22 11       	r1 = r2 * r1 (f)  #
+ 200b01e:    26 2d             		 r6 = [sp+180]
+ 200b020:    3f e5 a1 21       	r2 = r10 - r1 (f)
+ 200b024:    3f e5 62 62       	r6 = r6 * r2 (f)
+ 200b028:    3f e5 17 64       	r6 += r1 * r4 (f)
+ 200b02c:    d4 e9 1d 61       	[sp+284] = r6
+ 200b030:    3f e5 22 ff       	r15 = r2 * r15 (f)
+ 200b034:    3f e5 17 f0       	r15 += r1 * r0 (f)
+ 200b038:    d4 e9 19 f1       	[sp+280] = r15
+ 200b03c:    24 3e             	r4 = [sp+248]
+ 200b03e:    40 a2             	r0 = r4 << 2
+ 200b040:    21 25             	r1 = [sp+148]
+ 200b042:    01 d8             	r1 += r0  #
+ 200b044:    22 23             		 r2 = [sp+140]
+ 200b046:    02 45             	if (r2 == 0) goto 10 <s1c_render+0x1182 : 200b052 >
+ 200b048:    96 60             	[r1+0] = r6
+ 200b04a:    20 24             	r0 = [sp+144]
+ 200b04c:    d8 ec 0b f4       	[r0+r4<<2] = r15
+ 200b050:    04 90             	goto 32 <s1c_render+0x11A2 : 200b072 >
+ 200b052:    42 21             	r2 = 1
+ 200b054:    82 23             	[sp+12] = r2
+ 200b056:    84 22             	[sp+8] = r4
+ 200b058:    81 20             	[sp] = r1
+ 200b05a:    21 24             	r1 = [sp+144]
+ 200b05c:    10 18             	r0 += r1
+ 200b05e:    f8 e8 68 12       	r1 = sp + 616
+ 200b062:    f8 e8 1c 21       	r2 = sp + 284
+ 200b066:    f8 e8 18 31       	r3 = sp + 280
+ 200b06a:    d0 d6             	r0 = r13  #
+ 200b06c:    80 21             		 [sp+4] = r0
+ 200b06e:    80 ea 86 01       	call 780 <finish_room_span : 200b37e >
+ 200b072:    d4 e9 b0 e0       	r14 = [sp+176]
+ 200b076:    26 3c             	r6 = [sp+240]
+ 200b078:    25 3b             	r5 = [sp+236]
+ 200b07a:    d4 e9 fc 80       	r8 = [sp+252]
+ 200b07e:    c4 21             	r4 += 1
+ 200b080:    41 ff 00 4e e3 fa 	if (r4 != r14) goto -2618 <s1c_render+0x77C : 200a64c >
+ 200b086:    20 23             	r0 = [sp+140]
+ 200b088:    00 4d             	if (r0 == 0) goto 26 <s1c_render+0x11D4 : 200b0a4 >
+ 200b08a:    d4 e9 0d e0       	[sp+12] = r14
+ 200b08e:    40 20             	r0 = 0
+ 200b090:    d0 d6             	r0 = r13  #
+ 200b092:    80 22             		 [sp+8] = r0
+ 200b094:    23 24             	r3 = [sp+144]
+ 200b096:    83 21             	[sp+4] = r3
+ 200b098:    f8 e8 68 12       	r1 = sp + 616
+ 200b09c:    22 25             	r2 = [sp+148]
+ 200b09e:    82 20             	[sp] = r2
+ 200b0a0:    80 ea 6d 01       	call 730 <finish_room_span : 200b37e >
+ 200b0a4:    00 28             	r0 = [sp+32]
+ 200b0a6:    d0 ec 0c 44       	r4 = [r0+76]
+ 200b0aa:    20 22             	r0 = [sp+136]
+ 200b0ac:    00 45             	if (r0 == 0) goto 10 <s1c_render+0x11E8 : 200b0b8 >
+ 200b0ae:    c0 ff 80 b9 c3 01 	r0 = 29604224 <s1c_prepared_frames : 1c3b980 >
+ 200b0b4:    68 e8 04 0e       	[r0+4] += r14
+ 200b0b8:    00 2f             	r0 = [sp+60]
+ 200b0ba:    00 4b             	if (r0 == 0) goto 22 <s1c_render+0x1202 : 200b0d2 >
+ 200b0bc:    00 f1 d4 80       	r0 = r8 + 212  #
+ 200b0c0:    01 2e             		 r1 = [sp+56]
+ 200b0c2:    42 34             	r2 = 20
+ 200b0c4:    bf ea 5c a8       	call -44872 <memcpy : 2000180 >
+ 200b0c8:    c0 ff 80 b9 c3 01 	r0 = 29604224 <s1c_prepared_frames : 1c3b980 >
+ 200b0ce:    68 e8 08 0e       	[r0+8] += r14
+ 200b0d2:    d4 e9 10 51       	r5 = [sp+272]
+ 200b0d6:    04 4c             	if (r4 == 0) goto 24 <s1c_render+0x1220 : 200b0f0 >
+ 200b0d8:    42 28             	r2 = 8
+ 200b0da:    d0 e9 18 00       	r1_r0 = d[sp+24]
+ 200b0de:    bf ea 4f a8       	call -44898 <memcpy : 2000180 >
+ 200b0e2:    00 e1 ec 50       	r0 = r5 + 236
+ 200b0e6:    01 e1 dc 50       	r1 = r5 + 220
+ 200b0ea:    42 30             	r2 = 16
+ 200b0ec:    bf ea 48 a8       	call -44912 <memcpy : 2000180 >
+ 200b0f0:    40 20             	r0 = 0
+ 200b0f2:    d8 61             	h[r5+2] = r0
+ 200b0f4:    f0 e8 34 03       	sp += 820
+ 200b0f8:    5f 04             	{pc, r15-r4} = [sp++]
+ 200b0fa:    a2 16             	r2 = r10
+ 200b0fc:    48 ff 80 62 ca f8 	iff (r6 u> r2) goto -3692 <s1c_render+0x3C6 : 200a296 >
+ 200b102:    4b ff 80 60 c7 f8 	iff (r6 u< r0) goto -3698 <s1c_render+0x3C6 : 200a296 >
+ 200b108:    42 ff 80 12 c4 f8 	iff (r1 u>= r2) goto -3704 <s1c_render+0x3C6 : 200a296 >
+ 200b10e:    01 3f             	r1 = [sp+124]
+ 200b110:    11 60             	r1 = [r1+0] 
+ 200b112:    80 e8 10 18       	iff (r1 u!= r0) goto 32 <s1c_render+0x1266 : 200b136 >
+ 200b116:    01 f1 d4 40       	r1 = r4 + 212  #
+ 200b11a:    00 2e             		 r0 = [sp+56]
+ 200b11c:    42 34             	r2 = 20
+ 200b11e:    80 ea 0f 0a       	call 5150 <memcmp : 200c540 >
+ 200b122:    41 21             	r1 = 1
+ 200b124:    a1 22             	[sp+136] = r1
+ 200b126:    81 2f             	[sp+60] = r1
+ 200b128:    00 ff 00 00 b6 f8 	if (r0 == 0) goto -3732 <s1c_render+0x3CA : 200a29a >
+ 200b12e:    40 20             	r0 = 0
+ 200b130:    80 2f             	[sp+60] = r0
+ 200b132:    ff ea b2 f8       	goto -3740 <s1c_render+0x3CA : 200a29a >
+ 200b136:    40 21             	r0 = 1
+ 200b138:    ff ea ae f8       	goto -3748 <s1c_render+0x3C8 : 200a298 >

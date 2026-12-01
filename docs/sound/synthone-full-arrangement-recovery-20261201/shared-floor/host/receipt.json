@@ -1,0 +1,120 @@
+{
+  "status": "prepared only",
+  "ref": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "symbol": "02002430 0000001c W fm_floorf",
+  "ELF": "22beb52a7e228f3042dcb1dd689a95c94042c7813239c5e0b1f0f657906324b7",
+  "symbolic_direct_transfers": [
+    {
+      "caller": "voice_run_prepared_steady_edge",
+      "instruction": "20016fc:    80 ea 98 06       \tcall 3376 <fm_floorf : 2002430 >"
+    },
+    {
+      "caller": "voice_run_prepared_edge",
+      "instruction": "2001ef4:    80 ea 9c 02       \tcall 1336 <fm_floorf : 2002430 >"
+    },
+    {
+      "caller": "d9_shape_other",
+      "instruction": "20024aa:    bf ea c1 ff       \tcall -126 <fm_floorf : 2002430 >"
+    },
+    {
+      "caller": "voice_run_generic",
+      "instruction": "2007b44:    bf ea 74 d4       \tcall -22296 <fm_floorf : 2002430 >"
+    },
+    {
+      "caller": "fm_wrap_pi",
+      "instruction": "2007b64:    bf ea 64 d4       \tcall -22328 <fm_floorf : 2002430 >"
+    },
+    {
+      "caller": "d8_exp2_cr",
+      "instruction": "2014614:    bf ea 0c 6f       \tcall -74216 <fm_floorf : 2002430 >"
+    },
+    {
+      "caller": "floor_mul",
+      "instruction": "201a7f8:    bf ea 1a 3e       \tcall -99276 <fm_floorf : 2002430 >"
+    },
+    {
+      "caller": "og_triangle",
+      "instruction": "2022c84:    be ea d4 fb       \tcall -133208 <fm_floorf : 2002430 >"
+    },
+    {
+      "caller": "ff_to_u32",
+      "instruction": "202abba:    be ea 39 bc       \tcall -165774 <fm_floorf : 2002430 >"
+    },
+    {
+      "caller": "disc",
+      "instruction": "2040c12:    be ea 0d 0c       \tcall -255974 <fm_floorf : 2002430 >"
+    },
+    {
+      "caller": "disc",
+      "instruction": "2040c4e:    be ea ef 0b       \tcall -256034 <fm_floorf : 2002430 >"
+    },
+    {
+      "caller": "disc",
+      "instruction": "2040c7e:    be ea d7 0b       \tcall -256082 <fm_floorf : 2002430 >"
+    },
+    {
+      "caller": "ui_miami_wave_value",
+      "instruction": "20411c2:    be ea 35 09       \tcall -257430 <fm_floorf : 2002430 >"
+    },
+    {
+      "caller": "ui_miami_wave_value",
+      "instruction": "20411ec:    be ea 20 09       \tcall -257472 <fm_floorf : 2002430 >"
+    },
+    {
+      "caller": "cv_stroke_aa",
+      "instruction": "2041594:    be ea 4c 07       \tcall -258408 <fm_floorf : 2002430 >"
+    },
+    {
+      "caller": "cv_stroke_aa",
+      "instruction": "20415ae:    be ea 3f 07       \tcall -258434 <fm_floorf : 2002430 >"
+    },
+    {
+      "caller": "cv_stroke_aa",
+      "instruction": "20415c6:    be ea 33 07       \tcall -258458 <fm_floorf : 2002430 >"
+    },
+    {
+      "caller": "cv_stroke_aa",
+      "instruction": "20415e2:    be ea 25 07       \tcall -258486 <fm_floorf : 2002430 >"
+    },
+    {
+      "caller": "cv_poly_aa",
+      "instruction": "2041744:    be ea 74 06       \tcall -258840 <fm_floorf : 2002430 >"
+    },
+    {
+      "caller": "cv_poly_aa",
+      "instruction": "2041754:    be ea 6c 06       \tcall -258856 <fm_floorf : 2002430 >"
+    },
+    {
+      "caller": "process.693",
+      "instruction": "205da50:    bd ea ee 24       \tcall -374308 <fm_floorf : 2002430 >"
+    }
+  ],
+  "paths": {
+    "SCOPE.md": "40046009f89b432475baf0c299e081c7b8edbd7df194d454c2190ac2b7211f6e",
+    "TEST-PLAN.md": "10de3e0752602463901c5b4efb2caa2c259ecc17b1237dae91cb8571000560d3",
+    "alternate-ftof/candidate.patch": "cde10b7102d1d6214c5e3d00f22bd8319c5ece0af1eb7b497641d34f1a254612",
+    "alternate-ftof/fastmath.h": "545f5d71e462decf9db40c4110e4026c279fc93c7d7bed075e9b676e6bc1a34a",
+    "alternate-ftof/preflight.json": "5cf3aa472464f7813bc26e741b7e50bc5be12885331febc54df203c465e72855",
+    "base/firmware/hal/fm_mac.h": "88409079f2e49c41fedeac4a75526726556541013378efcb8226608829232f6d",
+    "base/firmware/src/dsp/fastmath.h": "33a89cae468154c60292de7dc377e48432b290a7b4a028de51e900b221c38d01",
+    "candidate/firmware/hal/fm_mac.h": "88409079f2e49c41fedeac4a75526726556541013378efcb8226608829232f6d",
+    "candidate/firmware/src/dsp/fastmath.h": "69f75a6e13eb836338526a7ddfa0892cf36f61a7902530727b30496bfebd20eb",
+    "candidate.patch": "bbdb359515344a4fc0f001b25a3f5a1477fc0b84226763e1683d1b570e16c173",
+    "direct-source-calls.txt": "543fcc2a5175fb176ebc5cacfef1cb84066d9cade506399cd934195c86c29244",
+    "mutant/firmware/hal/fm_mac.h": "88409079f2e49c41fedeac4a75526726556541013378efcb8226608829232f6d",
+    "mutant/firmware/src/dsp/fastmath.h": "313fd6bab1eceee103991101637c766f70187694da5810b42a8d44924dd45c49",
+    "old-floor-r3.dis": "e64317c0d583a5c8657044bab94940866197718024813b2c48a041a580417ad1",
+    "raw_floor_test.c": "b2ed219e74b33f55d7536854aae9bab0a4d4aa9b6089a117a3040769be179d5d",
+    "run-host.sh": "fb1d743033ba1abb158477b9ded162006048b672aa42bcf19193f03b7181ec01",
+    "wrapper.c": "26788e1444759ded7b36f04f3d7c123e3c9652b15917d3e225ebd702fbda6e21"
+  },
+  "disassembly_command": [
+    "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/objdump",
+    "-d",
+    "--mcpu=r3",
+    "--start-address=0x02002430",
+    "--stop-address=0x0200244c",
+    "/workspace/scratch/108720a099e0/fmac-native-source/build/recovery-fmac-elite/smk37-elite/x0x.elf"
+  ],
+  "selected": "ftoi(floor) + itof. Production flag requires existing native-exp-floor and PI32. Ordinary host unchanged. Earlier ftof-plus-zero comparison is private/uncompiled."
+}

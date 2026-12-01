@@ -1,0 +1,27 @@
+{
+  "decision": "GO for matched native numerical parity, then strict full-scene comparison if exact",
+  "review": "Independent source and archived evidence only",
+  "sha256": {
+    "shared-control-batch-recovery/base/s1c.c": "682c09fa34d6d63c28cdce4796277c11fea3483272a3be1c27b6a388be7043ee",
+    "shared-control-batch-recovery/candidate/s1c.c": "c2e1516b4bf6f121027217477583f202b286a47c8fb92971b75d0f6be2736e74",
+    "shared-control-batch-recovery/candidate.patch": "33e9a0532b45af961260cc4a9461c7f6f29b004ff2487eca56dc52bec48d6261",
+    "shared-control-batch-recovery/port-receipt.json": "43d957057affe7fbf53109ca597e426616d7d2b7da95f1db99a62216175cf929",
+    "shared-control-batch-recovery/host-verification-01/host-receipt.json": "b7494f1343bfc18e728215925806e45673562b6f118cc6d66ed598e2cc4642e9",
+    "recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/receipt.json": "99d4b93335c62c4d445639fefb41cb727ca14ee242ccf3518768e23f273a743e",
+    "recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/direct-control-call-graph.json": "e7d75bacd95d1bf20a07424dc6f8ba60a904648faf1ed0891d0deb67419c990d",
+    "recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/receipt.json": "880839b318f3453e02881e216242434d222c85fc58cc1b6f541fc27835d1f26a",
+    "recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/direct-control-call-graph.json": "ee01f208475fc467fc41bdb02e3b31cbcd98ea3451453a17c0b54a7dc2150a40"
+  },
+  "host_range_cases": 90,
+  "host_full_trace_bytes": 10297912,
+  "native_fit_xip_free_bytes": {
+    "elite": 332,
+    "pro": 340
+  },
+  "open_gates": [
+    "actual-target scalar/sum/store five-argument ABI including nonzero incoming sum and signed zero",
+    "actual linked split prefix and control parity",
+    "strict full-scene timing versus retained FMAC"
+  ],
+  "new_execution": false
+}

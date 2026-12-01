@@ -1,0 +1,24 @@
+# Shared control body: test-first proof plan
+
+## Scope and baseline
+
+This experiment starts from retained FMAC commit `e21542a9626c6d1c564fac52948190feb90ffe9d`, with `s1c.c` SHA-256 `6e10c78c67aa9cd976058e4a3204114922730c97f979e223f98d2851869ae275`. It does not integrate the rejected generic-only outline. The parent reports that outline increased the two strict peaks by 31 and 37 microseconds. This experiment seeks image space for subsequent work; it claims no speed gain.
+
+Use one protected, noinline control function with four arguments `(s, v, mode, ft)`. Internal mode 0 means generic/poly, 1 generic/mono, and 2 prepared. Preserve the original arithmetic arms, the caller's original `P(MONO) > 0.0f` and filter captures, control countdown and envelope order. The prepared wrapper retains its existing late-fold then KR16 postlude after the common control call. Flags outside the existing OUTLINE_KR + STEADY configuration retain the original inline function and calls.
+
+## Tests authored before changing production source
+
+1. **Original cadence and captures.** Reuse the literal nine-frame schedule from initial countdowns `[1,2,8,0,-2,7]`: entry voices `[0,3,4,1,5,2,0,3,4]`, entry countdowns `[0,-1,-3,0,0,0,0,0,0]`, counts `[2,1,1,2,2,1]`. Add a mixed generic/poly, generic/mono, prepared schedule. Record actual control entry, mode, filter, and the already-updated envelope in private instrumented copies. A threshold mutant `<=0` to `<=1` must fail the literal schedule.
+2. **MONO stays a caller comparison.** Exercise raw words for +0, -0, +0.5, -0.5, +infinity, -infinity and NaN with literal expected booleans `0,0,1,0,1,0,0`. In a separate test-only perturbation immediately after the original captures, flip MONO and FTYPE in the engine. The actual control call must still receive the old captured values. Prepared mode must ignore raw global MONO and FTYPE. No test hook goes into the production patch.
+3. **Envelope precedes controls.** A held decay with filter `y=0.25`, `a=0.5`, sustain `0.75` produces literal filter-envelope bits `0x3f000000` at control entry. An attack with `y=0.984375`, `a=0.5` produces `0x3f7e0000` and transitions to decay before control entry. Compare full state after both generic and prepared calls. A real-code mutant moving the original control block ahead of envelopes must fail these literals.
+4. **Prepared admission postlude.** Construct an eligible prepared span through the real `prepare_voice`, then start the tested voice with `fold_stage=0`, `folded_pole=0`, and an expired countdown. Check late-fold admission occurs after new control coefficients and KR16 observes that admission: expected `fold_stage=1`, `kc=16`, and one increment of both existing host counters. Directed rejects cover release stage, frequency above the KR16 limit, filter pole below the envelope threshold, missing late-fold span, and frequency above the folded-filter limit. Include an attack-to-decay threshold case. A prepared-as-generic mode mutant and a postlude-before-controls mutant must be rejected.
+5. **Exact engine corpus.** Reuse the existing 906 factory programs plus INIT, both owners, raw controls, fractional MONO, zero count, signed-zero scalar return, mixed countdowns/gates/releases, BLE on/off, inactive worker sentinels, complete/partial/no-publication/failing-worker paths, output aliasing, delay retiming, full normalized engine bytes, and arena bytes. Add the new directed control tests to the trace. Compare baseline and candidate byte for byte; no float tolerance or NaN canonicalization.
+6. **Inactive compile branch.** A small host scope comparison with OUTLINE_KR, LATE_FOLD and KR16 disabled checks the unchanged inline route remains buildable and exact. This is a preprocessor gate, not a second full corpus.
+
+## Execution order and failure preservation
+
+The parent authorizes source and test preparation now, but withholds the serialized host window. Therefore the plan and fixtures are written before the source patch, while red/green execution remains pending. Do not describe the source as proven until execution is granted and recorded.
+
+On the host grant, run `python3 shared-control-recovery/check.py --baseline-only` first: validate fixtures against the unchanged FMAC baseline, preserve each deliberate mutant's named failure, then run the baseline full trace. Next run the candidate comparison. A setup failure is not an expected mutant rejection; any unexpected failure is recorded and reported before source changes.
+
+Native work belongs to the parent and benchmark/DSP agents. Required later gates: both-model image/closure audit, exactly one shared native body, generic and prepared frame plus nested tick-stack accounting, actual linked mode/ordering and PCM/state proof, and matched strict arrangement timing. Inspect constant-specialization clones. No timing estimate follows from host counts, no tail/voice/quality changes, and no new persistent state.

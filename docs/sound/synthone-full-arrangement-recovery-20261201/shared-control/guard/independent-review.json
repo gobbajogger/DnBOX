@@ -1,0 +1,20 @@
+{
+  "decision": "Source placement finding closed; GO for native qualification of this frozen default recipe",
+  "reference_commit": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "sha256": {
+    "candidate/s1c.c": "682c09fa34d6d63c28cdce4796277c11fea3483272a3be1c27b6a388be7043ee",
+    "candidate.patch": "d48114dff1b14fb439eb2bbdc2d0375bab4414baa5bfa8f5b239b7ae623f56a7",
+    "fmac-candidate.patch": "37d78e39b2becad903a538d897c2193ce427749c5384c57fa4f63f9ffad72263",
+    "selection-verification-01/receipt.json": "6b96998f13d7ad4d5409f31224e29faea34ed588858d597621b0b4cbd5efba47"
+  },
+  "scope": "Guard at declaration and both direct calls; original prepared and generic fallbacks and prepared postlude preserved.",
+  "prior_evidence": "96 extracted selection/syntax rows; default complete normalized preprocessing equal for host and native defines",
+  "remaining_native_gates": [
+    "verified actual layout and outgoing calls",
+    "image and permanent-code savings",
+    "combined stack",
+    "linked numerical parity",
+    "strict full-arrangement timing"
+  ],
+  "new_builds_tests_or_guests": false
+}

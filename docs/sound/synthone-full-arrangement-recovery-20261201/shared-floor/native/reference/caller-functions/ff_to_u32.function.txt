@@ -1,0 +1,16 @@
+ 202abb4:    75 04             	[--sp] = {rets, r5, r4}
+ 202abb6:    14 16             	r4 = r1
+ 202abb8:    05 16             	r5 = r0
+ 202abba:    be ea 39 bc       	call -165774 <fm_floorf : 2002430 >
+ 202abbe:    60 e0 97 14       	r1 = 0x4B800000
+ 202abc2:    95 ed 80 91       	iff (r5 u< r1) {
+ 202abc6:    3f e5 51 10       		r1 = r5 - r0 (f)
+ 202abca:    3f e5 10 44       		r4 = r1 + r4 (f)
+ 202abce:    3f e5 1f 50       		r5 = ftoi(r0) (trunc)
+ 202abd2:    3f e5 5f 55       		r5 = ftou(r5) (trunc)
+ 202abd6:    60 e0 7c 05       	r0 = 0x3F000000
+ 202abda:    3f e5 40 00       	r0 = r4 + r0 (f)
+ 202abde:    be ea 27 bc       	call -165810 <fm_floorf : 2002430 >
+ 202abe2:    3f e5 1f 00       	r0 = ftoi(r0) (trunc)
+ 202abe6:    50 18             	r0 += r5
+ 202abe8:    55 04             	{pc, r5, r4} = [sp++]

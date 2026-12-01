@@ -1,0 +1,43 @@
+ 2001708:    76 04             	[--sp] = {rets, r6-r4}
+ 200170a:    14 16             	r4 = r1
+ 200170c:    05 16             	r5 = r0
+ 200170e:    42 22             	r2 = 2
+ 2001710:    43 20             	r3 = 0
+ 2001712:    80 ea fa 29       	call 21492 <voice_update_shared_controls : 2006b0a >
+ 2001716:    40 e0 f3 03       	r0 = 1011 <firmware/src/dsp/master.c+0x3F2 : 3f2 >
+ 200171a:    d8 ed 58 20       	r2 = h[r5+r0<<1] (u)
+ 200171e:    06 e1 a8 40       	r6 = r4 + 168
+ 2001722:    02 4f             	if (r2 == 0) goto 30 <voice_update_prepared_controls+0x3A : 2001742 >
+ 2001724:    50 ee 45 06       	r0 = b[r4+101] (u)
+ 2001728:    80 f8 0b 02       	if (r0 != 1) goto 22 <voice_update_prepared_controls+0x3A : 2001742 >
+ 200172c:    60 63             	r0 = [r6+12] 
+ 200172e:    00 f8 08 02       	if (r0 == 1) goto 16 <voice_update_prepared_controls+0x3A : 2001742 >
+ 2001732:    60 60             	r0 = [r6+0] 
+ 2001734:    41 20             	r1 = 0
+ 2001736:    10 ee 80 81       	iff (r0 > r1) {
+ 200173a:    50 16             		r0 = r5
+ 200173c:    41 16             		r1 = r4
+ 200173e:    80 ea be 26       		call 19836
+ 2001742:    40 e0 e5 07       	r0 = 2021 <firmware/src/dsp/master.c+0x7E4 : 7e4 >
+ 2001746:    d8 ee 50 00       	r0 = b[r5+r0] (u)
+ 200174a:    10 43             	if (r0 == 0) goto 70 <voice_update_prepared_controls+0x8A : 2001792 >
+ 200174c:    60 63             	r0 = [r6+12] 
+ 200174e:    80 f8 20 02       	if (r0 != 1) goto 64 <voice_update_prepared_controls+0x8A : 2001792 >
+ 2001752:    50 ee 45 06       	r0 = b[r4+101] (u)
+ 2001756:    80 f8 1c 02       	if (r0 != 1) goto 56 <voice_update_prepared_controls+0x8A : 2001792 >
+ 200175a:    61 60             	r1 = [r6+0] 
+ 200175c:    40 20             	r0 = 0
+ 200175e:    80 ee 18 18       	iff (r1 u<= r0) goto 48 <voice_update_prepared_controls+0x8A : 2001792 >
+ 2001762:    41 60             	r1 = [r4+0] 
+ 2001764:    c2 ff 00 00 e1 43 	r2 = 1138819072 <_xdata_end+0x41D65072 : 43e10000 >
+ 200176a:    02 ec 12 18       	iff (r1 u> r2) goto 36 <voice_update_prepared_controls+0x8A : 2001792 >
+ 200176e:    d0 ec 44 25       	r2 = [r4+84]
+ 2001772:    c1 ff 77 be 7f 3f 	r1 = 1065336439 <_xdata_end+0x3D750EE8 : 3f7fbe76 >
+ 2001778:    81 ed 0b 28       	iff (r2 u< r1) goto 22 <voice_update_prepared_controls+0x8A : 2001792 >
+ 200177c:    e1 e0 7e 05       	r1 = r0 + 0x3F800000
+ 2001780:    01 ec 07 28       	iff (r2 u> r1) goto 14 <voice_update_prepared_controls+0x8A : 2001792 >
+ 2001784:    42 63             	r2 = [r4+12] 
+ 2001786:    80 ed 04 28       	iff (r2 u< r0) goto 8 <voice_update_prepared_controls+0x8A : 2001792 >
+ 200178a:    92 ec 80 01       	iff (r2 <= r1) {
+ 200178e:    5a ea 10 40       		[r4+104] = 0x10
+ 2001792:    56 04             	{pc, r6-r4} = [sp++]

@@ -1,0 +1,53 @@
+--- /workspace/scratch/108720a099e0/recovery-runtime/run_placement_profile.py
++++ /workspace/scratch/108720a099e0/recovery-runtime/run_fmac_early_profile.py
+@@ -1,4 +1,4 @@
+-"""One standalone, non-qualifying public TPROF shot of the frozen placement660 scene."""
++"""One standalone, non-qualifying public TPROF shot of the frozen FMAC660 scene."""
+ import datetime
+ import hashlib
+ import json
+@@ -10,9 +10,9 @@
+ R = Path(__file__).resolve().parent
+ ROOT = R.parent
+ BENCH = R / "baseline-benchmark"
+-STAGE = BENCH / "stage-placement-fixed-elite-p660-owner-b"
+-CANONICAL = BENCH / "placement-fixed-elite-p660-owner-b-8s"
+-OUTPUT = R / "diagnostics/placement-fixed-p660-owner-b-6000-6500ms-8s"
++STAGE = BENCH / "stage-fmac-elite-p660-owner-b"
++CANONICAL = BENCH / "fmac-elite-p660-owner-b-8s"
++OUTPUT = R / "diagnostics/fmac-p660-owner-b-4400-4500ms-8s"
+ 
+ 
+ def identity(path):
+@@ -34,7 +34,10 @@
+     canonical_receipt = BENCH / (CANONICAL.name + "-execution.json")
+     canonical = json.loads(canonical_receipt.read_text())
+     assert canonical["result"]["load_verified"] and canonical["result"]["authored_parameters_verified"]
+-    assert canonical["native_source"]["commit"] == "f4dc922ec54f675852b015ada0fe6500136b743e"
++    assert canonical["native_source"]["commit"] == "e21542a9626c6d1c564fac52948190feb90ffe9d"
++    source = ROOT / "fmac-native-source"
++    assert subprocess.check_output(["git", "-C", str(source), "rev-parse", "HEAD"], text=True).strip() == canonical["native_source"]["commit"]
++    assert subprocess.check_output(["git", "-C", str(source), "status", "--porcelain", "--untracked-files=no"], text=True).strip() == ""
+     elf = Path(canonical["elf"]["path"])
+     assert identity(elf) == canonical["elf"]
+     emulator = R / "public-build/release/fm1-live"
+@@ -47,16 +50,17 @@
+     env = {key: value for key, value in os.environ.items() if not key.startswith("FM1_")}
+     env.update(FM1_STRICT="1", FM1_NO_SKIP="1", FM1_BENCH_KEYS="@" + str(out / "scene.keys"),
+                FM1_DUMPRAM=str(out / "ram.bin"), FM1_DNBOX_PCM=str(out / "stereo.s16le"),
+-               FM1_USB_SEND=canonical["usb_script"], FM1_TPROF=str(out / "weights.txt") + ",6000,6500")
++               FM1_USB_SEND=canonical["usb_script"], FM1_TPROF=str(out / "weights.txt") + ",4400,4500")
+     assert "FM1_DNBOX_DMA_TRACE" not in env and "FM1_DNBOX_ABUF" not in env
+     command = [str(emulator), "--fwsc", str(STAGE / "bench.fwsc"), "--mhz", "360", "--shot", "8000",
+                "--flash", str(out / "flash.bin"), "--usb"]
+     receipt = {"status": "RUNNING", "scope": "Diagnostic hotspot attribution only; TPROF changes stepping and may perturb timing",
+                "qualification_credit": False, "normal_dma_verdict": None, "dma_witness": False,
++               "guard_onset_time": "Unknown; requested interval covers first observed DMA failure in canonical capture, not a measured guard onset",
+                "started_utc": now(), "command": command, "cwd": str(out),
+                "environment_overrides": {key: value for key, value in env.items() if key.startswith("FM1_")},
+                "configured_clock_mhz": 360, "cycle_ticks": 8, "profile_weight_ticks": 64,
+-               "physical_cycles_per_weight": 8, "requested_profile_window_ms": [6000, 6500],
++               "physical_cycles_per_weight": 8, "requested_profile_window_ms": [4400, 4500],
+                "shot_ms": 8000, "exact_observed_start_end": "Not emitted by the unmodified profiler; actual sample duration is derived from weights",
+                "native_source": canonical["native_source"], "elf": identity(elf), "emulator": identity(emulator),
+                "emulator_main_source": identity(R / "public-emu/crates/fm1-live/src/main.rs"),

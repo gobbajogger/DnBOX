@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run.py", line 135, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run.py", line 127, in main
+    a,b=[sample(image,sym,out/str(i),mode,copy,w) for i,(_,image,sym) in enumerate(pairs)]
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run.py", line 98, in sample
+    assert result[6*i+1]==int(abs(x)/16*689.0625)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

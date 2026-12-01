@@ -22,8 +22,12 @@ fails flash fit. A compact admission form fits both models (12/20 XIP bytes)
 and passes 736528 linked-native semantic bytes. Its standalone full-scene
 peaks improve 30/82 us versus phase-floor to 12032/12185 us, but both still
 fail DMA and tail-guard gates. It does not include the retained FMAC change.
-The separate FMAC-based generic control outline passes its 9814288-byte host
-trace and remains unbuilt. Neither experiment is integrated. The user explicitly
+The separate FMAC-based generic control outline passes host and linked-native
+proof and fits both models, but its full scenes regress by 31/37 us. It is
+rejected. Shared floor passes bounded host/native proof and both-model fit,
+but its strict peaks also regress by 54/13 us; it is not retained. A separate
+shared generic/prepared control body recovers 528 app bytes on both default
+builds. The guarded standalone body passes linked native parity in 37 groups and has no standalone timing. Combined batching at `071b7de` fits both models and passes linked controls (37 groups) and ranges (76 groups, 14 public groups repeated). Both stock Elite full scenes fail. Peaks of 12035/12177 us regress 26/35 us against retained FMAC, with 32/66 xruns and shortened tails. The combined candidate was rejected. The user explicitly
 requested GitHub checkpoints on
 2026-12-01; push source and sanitized evidence as work progresses, retaining
 the qualification status. No main promotion, device write or release is

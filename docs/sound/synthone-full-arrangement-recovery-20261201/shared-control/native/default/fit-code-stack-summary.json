@@ -1,0 +1,533 @@
+{
+  "status": "DEFAULT_BOTH_MODELS_FIT_ONE_SHARED_BODY_CLOSURE_AND_FRAME_INSPECTION_PASS",
+  "source_commit": "b8aa3f1e566f8b2ec7e0b97858a6348559563ad2",
+  "base_commit": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "source_setup": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/source-setup.json",
+    "bytes": 4694,
+    "sha256": "c696bcc2e3092dab4b4d802e7c419fe66ab723af99cd8a71acb7b7a7d83c0bd0"
+  },
+  "analyzer": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/analyze_shared_control_builds.py",
+    "bytes": 10608,
+    "sha256": "13170990de63c5c59a2cd61f6a16f507857d58abdc231624c3786ad8486dfc74"
+  },
+  "models": {
+    "elite": {
+      "receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-elite/receipt.json",
+        "bytes": 16063,
+        "sha256": "c2c14add3fbb8d51522c64df26d4ee5ffb1dfda8078b61633fb610be43d96b59"
+      },
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/shared-control-native-source/build/recovery-shared-control-elite/smk37-elite/x0x.elf",
+        "bytes": 671528,
+        "sha256": "4ec6f77771d0a45afde861ea294fc5ff92833a50b9d3f623e1265626f103822d"
+      },
+      "app": {
+        "path": "/workspace/scratch/108720a099e0/shared-control-native-source/build/recovery-shared-control-elite/smk37-elite/x0x.bin",
+        "bytes": 552020,
+        "sha256": "aa26e55f4fd4d1c392ba48d60467ab07cff1ee1e9ced17ea44a9f7a35f6c7d61"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/shared-control-native-source/build/recovery-shared-control-elite/x0x-smk37-elite.fwsc",
+        "bytes": 857761,
+        "sha256": "a19f0551006833b6a524329fd36d4a43e43845952e3c388db7174fefa5839a0d"
+      },
+      "app_bytes": 552020,
+      "xip_free_bytes": 652,
+      "app_delta_vs_fmac": -528,
+      "permanent_bytes": 49900,
+      "leased_bytes": 86180,
+      "ordinary_ram_free_bytes": 724,
+      "pool_margin_bytes": 688,
+      "full_and_idle_audits_pass": true,
+      "audited_transfers": 7074,
+      "shared_control_body_count": 1,
+      "functions": {
+        "voice_update_shared_controls": {
+          "pc": "0x2006b0a",
+          "bytes": 1288,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 16,
+            "own_frame_bytes": 68
+          },
+          "code_sha256": "1c68bca21a143e36748eebfbb75d1a7c59785f4c394911dee2d87e8e85d0ca82"
+        },
+        "voice_update_prepared_controls": {
+          "pc": "0x2001708",
+          "bytes": 140,
+          "own_frame": {
+            "saved_register_bytes": 16,
+            "local_bytes": 0,
+            "own_frame_bytes": 16
+          },
+          "code_sha256": "947f39410d7ae40987b719660a04f5747abc1f7114df6a1637f72230e61197af"
+        },
+        "voice_run_generic": {
+          "pc": "0x2007388",
+          "bytes": 1462,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 24,
+            "own_frame_bytes": 76
+          },
+          "code_sha256": "46a75b7ffaa3e848a4a4396d1353b2697cf0f6fe24a7db40fc048b727f92768a"
+        },
+        "voice_run_prepared_steady_edge": {
+          "pc": "0x200142e",
+          "bytes": 730,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 8,
+            "own_frame_bytes": 60
+          },
+          "code_sha256": "68e9cf6df95014bf099e7d8b1e73134fd2bba7ac52bb5e4997d10ee2d16e734c"
+        },
+        "voice_run_prepared_edge": {
+          "pc": "0x200181e",
+          "bytes": 1174,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 28,
+            "own_frame_bytes": 80
+          },
+          "code_sha256": "87a9de837fe10f1a9c84f6733540203ef347ef1d4c14e2baa683d3520a626e9f"
+        },
+        "voice_run_prepared": {
+          "pc": "0x2001cb4",
+          "bytes": 530,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 8,
+            "own_frame_bytes": 60
+          },
+          "code_sha256": "f9005f728d3b44fee34ede4c6314575f40bd794f55fc25bae07074e872df5d32"
+        },
+        "s1c_render": {
+          "pc": "0x2009e34",
+          "bytes": 4626,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 816,
+            "own_frame_bytes": 868
+          },
+          "code_sha256": "fb914db8f175d3485f5fb7b181b1a5719f48daca7af23d7cfe360a6518445bb0"
+        },
+        "split_upper": {
+          "pc": "0x200b046",
+          "bytes": 414,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 44,
+            "own_frame_bytes": 96
+          },
+          "code_sha256": "ea47ac0542164804f0417ff180ecab2791081315d05c95f506f1dc8834ffeafc"
+        },
+        "voice_run": {
+          "pc": "0x201be42",
+          "bytes": 472,
+          "own_frame": {
+            "saved_register_bytes": 32,
+            "local_bytes": 0,
+            "own_frame_bytes": 32
+          },
+          "code_sha256": "c567ba5b302714e7626e598be1c285843da6ba8cd0723946c68e4ace0c79fc17"
+        },
+        "shape_morph": {
+          "pc": "0x2007012",
+          "bytes": 520,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 16,
+            "own_frame_bytes": 68
+          },
+          "code_sha256": "c165ee7557bf9a6f9bb155a1748c9d7b0ceafc507ad64065209e40009b394924"
+        },
+        "osc_pair": {
+          "pc": "0x200721a",
+          "bytes": 366,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 28,
+            "own_frame_bytes": 80
+          },
+          "code_sha256": "e6efd39b50764670944e36735cff20fc6b772cd89c909c81fb80bafa275d161e"
+        }
+      },
+      "ring_start": "0x1c142ec",
+      "ring_end": "0x1c3adac",
+      "ring_bytes": 158400,
+      "ring_to_crt_gap_bytes": 1300,
+      "graph": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-elite/direct-control-call-graph.json",
+        "bytes": 24294,
+        "sha256": "2e4f27fc5fde471c4a0749c24c2e6752735b00fd09ad3b4f3714cb88c642ae14"
+      },
+      "baseline_graph": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/previous-fmac-elite/direct-control-call-graph.json",
+        "bytes": 20944,
+        "sha256": "182c250e0c3006322cd2fdb10097e6abc9146bc4e75c0d64a43f173274d74d68"
+      },
+      "conservative_direct_chain_maxima": {
+        "voice_update_shared_controls": {
+          "bytes": 80,
+          "path": [
+            "voice_update_shared_controls",
+            "fm_tanf",
+            "fm_sin_pi"
+          ]
+        },
+        "voice_update_prepared_controls": {
+          "bytes": 96,
+          "path": [
+            "voice_update_prepared_controls",
+            "voice_update_shared_controls",
+            "fm_tanf",
+            "fm_sin_pi"
+          ]
+        },
+        "voice_run_generic": {
+          "bytes": 224,
+          "path": [
+            "voice_run_generic",
+            "osc_pair",
+            "shape_morph"
+          ]
+        },
+        "voice_run_prepared_steady_edge": {
+          "bytes": 60,
+          "path": [
+            "voice_run_prepared_steady_edge",
+            "fm_floorf"
+          ]
+        },
+        "voice_run_prepared_edge": {
+          "bytes": 176,
+          "path": [
+            "voice_run_prepared_edge",
+            "voice_update_prepared_controls",
+            "voice_update_shared_controls",
+            "fm_tanf",
+            "fm_sin_pi"
+          ]
+        },
+        "voice_run_prepared": {
+          "bytes": 60,
+          "path": [
+            "voice_run_prepared"
+          ]
+        }
+      },
+      "baseline_direct_chain_maxima": {
+        "voice_update_prepared_controls": {
+          "bytes": 88,
+          "path": [
+            "voice_update_prepared_controls",
+            "voice_admit_late_fold"
+          ]
+        },
+        "voice_run_generic": {
+          "bytes": 240,
+          "path": [
+            "voice_run_generic",
+            "osc_pair",
+            "shape_morph"
+          ]
+        },
+        "voice_run_prepared_steady_edge": {
+          "bytes": 60,
+          "path": [
+            "voice_run_prepared_steady_edge",
+            "fm_floorf"
+          ]
+        },
+        "voice_run_prepared_edge": {
+          "bytes": 168,
+          "path": [
+            "voice_run_prepared_edge",
+            "voice_update_prepared_controls",
+            "voice_admit_late_fold"
+          ]
+        },
+        "voice_run_prepared": {
+          "bytes": 60,
+          "path": [
+            "voice_run_prepared"
+          ]
+        }
+      },
+      "generic_control_chain_own_frames": 144,
+      "prepared_control_chain_before_renderer_own_frames": 84
+    },
+    "pro": {
+      "receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/receipt.json",
+        "bytes": 15911,
+        "sha256": "569e8d1c0d9f1eec6f28b92042d5467e9a771b6b26400cef2047bd8cd6b18f2e"
+      },
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/shared-control-native-source/build/recovery-shared-control-pro/smk37/x0x.elf",
+        "bytes": 671520,
+        "sha256": "fb47f3e82e8b6b34be80ba25505e6f19197bb9cc30bb99317d0790c92ddae6e7"
+      },
+      "app": {
+        "path": "/workspace/scratch/108720a099e0/shared-control-native-source/build/recovery-shared-control-pro/smk37/x0x.bin",
+        "bytes": 552012,
+        "sha256": "eb8c26451beafca617cb6340f6baf34155a012dfc233dba07c8cb2a649860cee"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/shared-control-native-source/build/recovery-shared-control-pro/x0x-smk37.fwsc",
+        "bytes": 857761,
+        "sha256": "0806b2bc4aeac80d39f682f7ab66910a145c6fe999b7b0415c211347c34388c2"
+      },
+      "app_bytes": 552012,
+      "xip_free_bytes": 660,
+      "app_delta_vs_fmac": -528,
+      "permanent_bytes": 49900,
+      "leased_bytes": 86180,
+      "ordinary_ram_free_bytes": 724,
+      "pool_margin_bytes": 688,
+      "full_and_idle_audits_pass": true,
+      "audited_transfers": 7074,
+      "shared_control_body_count": 1,
+      "functions": {
+        "voice_update_shared_controls": {
+          "pc": "0x2006b0a",
+          "bytes": 1288,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 16,
+            "own_frame_bytes": 68
+          },
+          "code_sha256": "1c68bca21a143e36748eebfbb75d1a7c59785f4c394911dee2d87e8e85d0ca82"
+        },
+        "voice_update_prepared_controls": {
+          "pc": "0x2001708",
+          "bytes": 140,
+          "own_frame": {
+            "saved_register_bytes": 16,
+            "local_bytes": 0,
+            "own_frame_bytes": 16
+          },
+          "code_sha256": "947f39410d7ae40987b719660a04f5747abc1f7114df6a1637f72230e61197af"
+        },
+        "voice_run_generic": {
+          "pc": "0x2007388",
+          "bytes": 1462,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 24,
+            "own_frame_bytes": 76
+          },
+          "code_sha256": "46a75b7ffaa3e848a4a4396d1353b2697cf0f6fe24a7db40fc048b727f92768a"
+        },
+        "voice_run_prepared_steady_edge": {
+          "pc": "0x200142e",
+          "bytes": 730,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 8,
+            "own_frame_bytes": 60
+          },
+          "code_sha256": "68e9cf6df95014bf099e7d8b1e73134fd2bba7ac52bb5e4997d10ee2d16e734c"
+        },
+        "voice_run_prepared_edge": {
+          "pc": "0x200181e",
+          "bytes": 1174,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 28,
+            "own_frame_bytes": 80
+          },
+          "code_sha256": "87a9de837fe10f1a9c84f6733540203ef347ef1d4c14e2baa683d3520a626e9f"
+        },
+        "voice_run_prepared": {
+          "pc": "0x2001cb4",
+          "bytes": 530,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 8,
+            "own_frame_bytes": 60
+          },
+          "code_sha256": "f9005f728d3b44fee34ede4c6314575f40bd794f55fc25bae07074e872df5d32"
+        },
+        "s1c_render": {
+          "pc": "0x2009e34",
+          "bytes": 4626,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 816,
+            "own_frame_bytes": 868
+          },
+          "code_sha256": "941fe7b55275a4f86ecdf53b753de30407b04f24ddd1ddfd8bf06052de9c8220"
+        },
+        "split_upper": {
+          "pc": "0x200b046",
+          "bytes": 414,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 44,
+            "own_frame_bytes": 96
+          },
+          "code_sha256": "ea47ac0542164804f0417ff180ecab2791081315d05c95f506f1dc8834ffeafc"
+        },
+        "voice_run": {
+          "pc": "0x201be42",
+          "bytes": 472,
+          "own_frame": {
+            "saved_register_bytes": 32,
+            "local_bytes": 0,
+            "own_frame_bytes": 32
+          },
+          "code_sha256": "c567ba5b302714e7626e598be1c285843da6ba8cd0723946c68e4ace0c79fc17"
+        },
+        "shape_morph": {
+          "pc": "0x2007012",
+          "bytes": 520,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 16,
+            "own_frame_bytes": 68
+          },
+          "code_sha256": "c165ee7557bf9a6f9bb155a1748c9d7b0ceafc507ad64065209e40009b394924"
+        },
+        "osc_pair": {
+          "pc": "0x200721a",
+          "bytes": 366,
+          "own_frame": {
+            "saved_register_bytes": 52,
+            "local_bytes": 28,
+            "own_frame_bytes": 80
+          },
+          "code_sha256": "e6efd39b50764670944e36735cff20fc6b772cd89c909c81fb80bafa275d161e"
+        }
+      },
+      "ring_start": "0x1c142ec",
+      "ring_end": "0x1c3adac",
+      "ring_bytes": 158400,
+      "ring_to_crt_gap_bytes": 1300,
+      "graph": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/direct-control-call-graph.json",
+        "bytes": 24278,
+        "sha256": "61a001df8d727085f79134d9fee6f4c65962d10e8589f171586fa1789b3f603a"
+      },
+      "baseline_graph": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/previous-fmac-pro/direct-control-call-graph.json",
+        "bytes": 20928,
+        "sha256": "df29baa407faafd1f7f2c51626534e4116f8f1053c8e03be8523a5321876353a"
+      },
+      "conservative_direct_chain_maxima": {
+        "voice_update_shared_controls": {
+          "bytes": 80,
+          "path": [
+            "voice_update_shared_controls",
+            "fm_tanf",
+            "fm_sin_pi"
+          ]
+        },
+        "voice_update_prepared_controls": {
+          "bytes": 96,
+          "path": [
+            "voice_update_prepared_controls",
+            "voice_update_shared_controls",
+            "fm_tanf",
+            "fm_sin_pi"
+          ]
+        },
+        "voice_run_generic": {
+          "bytes": 224,
+          "path": [
+            "voice_run_generic",
+            "osc_pair",
+            "shape_morph"
+          ]
+        },
+        "voice_run_prepared_steady_edge": {
+          "bytes": 60,
+          "path": [
+            "voice_run_prepared_steady_edge",
+            "fm_floorf"
+          ]
+        },
+        "voice_run_prepared_edge": {
+          "bytes": 176,
+          "path": [
+            "voice_run_prepared_edge",
+            "voice_update_prepared_controls",
+            "voice_update_shared_controls",
+            "fm_tanf",
+            "fm_sin_pi"
+          ]
+        },
+        "voice_run_prepared": {
+          "bytes": 60,
+          "path": [
+            "voice_run_prepared"
+          ]
+        }
+      },
+      "baseline_direct_chain_maxima": {
+        "voice_update_prepared_controls": {
+          "bytes": 88,
+          "path": [
+            "voice_update_prepared_controls",
+            "voice_admit_late_fold"
+          ]
+        },
+        "voice_run_generic": {
+          "bytes": 240,
+          "path": [
+            "voice_run_generic",
+            "osc_pair",
+            "shape_morph"
+          ]
+        },
+        "voice_run_prepared_steady_edge": {
+          "bytes": 60,
+          "path": [
+            "voice_run_prepared_steady_edge",
+            "fm_floorf"
+          ]
+        },
+        "voice_run_prepared_edge": {
+          "bytes": 168,
+          "path": [
+            "voice_run_prepared_edge",
+            "voice_update_prepared_controls",
+            "voice_admit_late_fold"
+          ]
+        },
+        "voice_run_prepared": {
+          "bytes": 60,
+          "path": [
+            "voice_run_prepared"
+          ]
+        }
+      },
+      "generic_control_chain_own_frames": 144,
+      "prepared_control_chain_before_renderer_own_frames": 84
+    }
+  },
+  "scope": "Frozen default033e recipe only. Excluded-layout guard revision remains required before adoption. No native semantic or performance qualification.",
+  "no_floor_or_cache_composition": true,
+  "selected_code_identical_between_models": {
+    "voice_update_shared_controls": true,
+    "voice_update_prepared_controls": true,
+    "voice_run_generic": true,
+    "voice_run_prepared_steady_edge": true,
+    "voice_run_prepared_edge": true,
+    "voice_run_prepared": true,
+    "s1c_render": false,
+    "split_upper": true,
+    "voice_run": true,
+    "shape_morph": true,
+    "osc_pair": true
+  },
+  "frame_notes": [
+    "Generic non-control own frame92\u219276B; control caller+shared own frames144B versus prior92B.",
+    "Prepared wrapper own frame64\u219216B, but wrapper+shared own frames84B versus prior64B. Prepared renderer frames remain60/80/60B.",
+    "Nested math/helper call frames are included separately in the conservative graph maxima; they are not a full firmware/IRQ bound."
+  ]
+}

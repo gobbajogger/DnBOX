@@ -1,0 +1,189 @@
+{
+  "scope": "Matched strict capture observations; PCM differences do not isolate arithmetic from scheduling or guard effects",
+  "candidate_report": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p660-owner-b-8s/report.json",
+    "bytes": 6703,
+    "sha256": "a3690d893831639652fc4528accca38d02ddacc4e7c1f879ef20fde310274782"
+  },
+  "comparators": {
+    "fmac_e21542a9": {
+      "report": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/report.json",
+        "bytes": 6702,
+        "sha256": "1e2b2986c6381619f825e21672d43eb79d2295d8ec7de71113164c500a2a232a"
+      },
+      "metrics": {
+        "peak_callback_us": {
+          "candidate": 12035,
+          "comparator": 12009
+        },
+        "raw_late": {
+          "candidate": 32,
+          "comparator": 31
+        },
+        "audio_xruns": {
+          "candidate": 32,
+          "comparator": 31
+        },
+        "dma_failed_edge_count": {
+          "candidate": 64,
+          "comparator": 58
+        },
+        "dma_scored_halves": {
+          "candidate": 627,
+          "comparator": 627
+        },
+        "dma_incomplete_refills": {
+          "candidate": 64,
+          "comparator": 58
+        },
+        "dma_modified_active_banks": {
+          "candidate": 32,
+          "comparator": 28
+        },
+        "nonzero_same_bank_repeats": {
+          "candidate": 32,
+          "comparator": 30
+        },
+        "guard_activations": {
+          "candidate": 1,
+          "comparator": 1
+        },
+        "full_drum_tails": {
+          "candidate": false,
+          "comparator": false
+        },
+        "load_verified": {
+          "candidate": true,
+          "comparator": true
+        },
+        "authored_parameters_verified": {
+          "candidate": true,
+          "comparator": true
+        },
+        "mixer_delay_verified": {
+          "candidate": true,
+          "comparator": true
+        },
+        "timing_pass": {
+          "candidate": false,
+          "comparator": false
+        },
+        "pass": {
+          "candidate": false,
+          "comparator": false
+        }
+      },
+      "peak_delta_us": 26,
+      "peak_delta_percent": 0.21650428845032893,
+      "pcm": {
+        "candidate": {
+          "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p660-owner-b-8s/shift0/stereo.s16le",
+          "bytes": 1288192,
+          "sha256": "d4c3014339b40df40ae61307669caca930943382f3e1411ad5bc52083d8c7311"
+        },
+        "comparator": {
+          "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s/shift0/stereo.s16le",
+          "bytes": 1288192,
+          "sha256": "72dce430f3b3261da7b6a30e788a3eb7fd32b39456a7dddacf7f544b13ca72bd"
+        },
+        "stereo_frames": 322048,
+        "byte_identical": false,
+        "changed_stereo_frames": 102912,
+        "first_changed_stereo_frame": 165376,
+        "changed_sample_words": 205800,
+        "maximum_absolute_sample_word_difference": 21977
+      }
+    },
+    "pristine_a751": {
+      "report": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p660-owner-b-cold-8s/report.json",
+        "bytes": 6636,
+        "sha256": "7fbd03141ba86d9b83ca98169413989ddecae8015bd9a5f4fa392666dbe57f5f"
+      },
+      "metrics": {
+        "peak_callback_us": {
+          "candidate": 12035,
+          "comparator": 13468
+        },
+        "raw_late": {
+          "candidate": 32,
+          "comparator": 154
+        },
+        "audio_xruns": {
+          "candidate": 32,
+          "comparator": 154
+        },
+        "dma_failed_edge_count": {
+          "candidate": 64,
+          "comparator": 307
+        },
+        "dma_scored_halves": {
+          "candidate": 627,
+          "comparator": 627
+        },
+        "dma_incomplete_refills": {
+          "candidate": 64,
+          "comparator": 307
+        },
+        "dma_modified_active_banks": {
+          "candidate": 32,
+          "comparator": 154
+        },
+        "nonzero_same_bank_repeats": {
+          "candidate": 32,
+          "comparator": 153
+        },
+        "guard_activations": {
+          "candidate": 1,
+          "comparator": 1
+        },
+        "full_drum_tails": {
+          "candidate": false,
+          "comparator": false
+        },
+        "load_verified": {
+          "candidate": true,
+          "comparator": true
+        },
+        "authored_parameters_verified": {
+          "candidate": true,
+          "comparator": true
+        },
+        "mixer_delay_verified": {
+          "candidate": true,
+          "comparator": true
+        },
+        "timing_pass": {
+          "candidate": false,
+          "comparator": false
+        },
+        "pass": {
+          "candidate": false,
+          "comparator": false
+        }
+      },
+      "peak_delta_us": -1433,
+      "peak_delta_percent": -10.64003564003564,
+      "pcm": {
+        "candidate": {
+          "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/shared-control-batch-elite-p660-owner-b-8s/shift0/stereo.s16le",
+          "bytes": 1288192,
+          "sha256": "d4c3014339b40df40ae61307669caca930943382f3e1411ad5bc52083d8c7311"
+        },
+        "comparator": {
+          "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/elite-p660-owner-b-cold-8s/shift0/stereo.s16le",
+          "bytes": 1288192,
+          "sha256": "2d4b10063509ab613a54546bdefc32aa30fe8568f35d38cb6631b489527fa356"
+        },
+        "stereo_frames": 322048,
+        "byte_identical": false,
+        "changed_stereo_frames": 157119,
+        "first_changed_stereo_frame": 164929,
+        "changed_sample_words": 314204,
+        "maximum_absolute_sample_word_difference": 19061
+      }
+    }
+  },
+  "qualification": "The untouched strict report determines acceptance. Native numerical parity is a separate DSP-agent proof."
+}

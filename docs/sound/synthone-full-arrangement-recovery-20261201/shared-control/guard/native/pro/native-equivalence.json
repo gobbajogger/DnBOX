@@ -1,0 +1,291 @@
+{
+  "status": "NATIVE_DIFFERENCES_REQUIRE_REVIEW",
+  "model": "pro",
+  "scope": "Exact033e production recipe only; no semantic/timing claim for excluded layouts",
+  "source_commit": "65658f6c24946fa7a64aa8882e9b87694a348eb2",
+  "default_source_commit": "b8aa3f1e566f8b2ec7e0b97858a6348559563ad2",
+  "candidate_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-guard-native/recovery-shared-control-guard-pro/receipt.json",
+    "bytes": 16339,
+    "sha256": "825922cf37d651f7ff5d2c62914e5dc88dca12a904a98bf0727e25c1f6484748"
+  },
+  "default_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-native/recovery-shared-control-pro/receipt.json",
+    "bytes": 15911,
+    "sha256": "569e8d1c0d9f1eec6f28b92042d5467e9a771b6b26400cef2047bd8cd6b18f2e"
+  },
+  "candidate_elf": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-guard-native-source/build/recovery-shared-control-guard-pro/smk37/x0x.elf",
+    "bytes": 671524,
+    "sha256": "f820cf87475d9be83a44be9bad4974ebf16b657b351907085f464f6aa3e5d5d0"
+  },
+  "default_elf": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-native-source/build/recovery-shared-control-pro/smk37/x0x.elf",
+    "bytes": 671520,
+    "sha256": "fb47f3e82e8b6b34be80ba25505e6f19197bb9cc30bb99317d0790c92ddae6e7"
+  },
+  "all_named_code_count": 2308,
+  "all_named_code_identical": true,
+  "named_code_changes": [],
+  "duplicate_native_symbol_names": {
+    "ONOFF_N": 2
+  },
+  "all_allocated_sections_identical": false,
+  "sections": [
+    {
+      "name": ".text",
+      "allocated": true,
+      "executable": true,
+      "data_identical": false,
+      "metadata_identical": true,
+      "metadata_changes": {},
+      "before_bytes": 548016,
+      "after_bytes": 548016,
+      "before_sha256": "0fb10965f7d34b79c6b184b9172ece9c55baacef21ef491e9ab68b239d032973",
+      "after_sha256": "7f6f6178d04b02d9e6a8f86d5b199965bde90cc349323e846809e10bc0af70bc"
+    },
+    {
+      "name": ".delay_ring",
+      "allocated": true,
+      "executable": false,
+      "data_identical": true,
+      "metadata_identical": true,
+      "metadata_changes": {},
+      "before_bytes": 158400,
+      "after_bytes": 158400,
+      "before_sha256": null,
+      "after_sha256": null
+    },
+    {
+      "name": ".ram_sink",
+      "allocated": true,
+      "executable": false,
+      "data_identical": true,
+      "metadata_identical": true,
+      "metadata_changes": {},
+      "before_bytes": 1024,
+      "after_bytes": 1024,
+      "before_sha256": null,
+      "after_sha256": null
+    },
+    {
+      "name": ".ram_text",
+      "allocated": true,
+      "executable": true,
+      "data_identical": true,
+      "metadata_identical": true,
+      "metadata_changes": {},
+      "before_bytes": 2748,
+      "after_bytes": 2748,
+      "before_sha256": "ab502d49a1d8c0e3ce4ea446134cdb507f40d212f22b84c9dc4b2270f4d0a849",
+      "after_sha256": "ab502d49a1d8c0e3ce4ea446134cdb507f40d212f22b84c9dc4b2270f4d0a849"
+    },
+    {
+      "name": ".c1_text",
+      "allocated": true,
+      "executable": true,
+      "data_identical": true,
+      "metadata_identical": true,
+      "metadata_changes": {},
+      "before_bytes": 608,
+      "after_bytes": 608,
+      "before_sha256": "9ed2696339314cf5c4567e60af141e5a870e4f86096217a89f93f9dc8e8e3e5a",
+      "after_sha256": "9ed2696339314cf5c4567e60af141e5a870e4f86096217a89f93f9dc8e8e3e5a"
+    },
+    {
+      "name": ".data",
+      "allocated": true,
+      "executable": false,
+      "data_identical": true,
+      "metadata_identical": true,
+      "metadata_changes": {},
+      "before_bytes": 636,
+      "after_bytes": 636,
+      "before_sha256": "6902443362b7299790e10365c0cef2a4be59ff0c469e73d8e1029cb1b40a1c85",
+      "after_sha256": "6902443362b7299790e10365c0cef2a4be59ff0c469e73d8e1029cb1b40a1c85"
+    },
+    {
+      "name": ".c1stack",
+      "allocated": true,
+      "executable": false,
+      "data_identical": true,
+      "metadata_identical": true,
+      "metadata_changes": {},
+      "before_bytes": 4608,
+      "after_bytes": 4608,
+      "before_sha256": null,
+      "after_sha256": null
+    },
+    {
+      "name": ".bss",
+      "allocated": true,
+      "executable": false,
+      "data_identical": true,
+      "metadata_identical": true,
+      "metadata_changes": {},
+      "before_bytes": 98476,
+      "after_bytes": 98476,
+      "before_sha256": null,
+      "after_sha256": null
+    },
+    {
+      "name": ".pool",
+      "allocated": true,
+      "executable": false,
+      "data_identical": true,
+      "metadata_identical": true,
+      "metadata_changes": {},
+      "before_bytes": 123984,
+      "after_bytes": 123984,
+      "before_sha256": null,
+      "after_sha256": null
+    },
+    {
+      "name": ".xpool",
+      "allocated": true,
+      "executable": false,
+      "data_identical": true,
+      "metadata_identical": true,
+      "metadata_changes": {},
+      "before_bytes": 9216,
+      "after_bytes": 9216,
+      "before_sha256": null,
+      "after_sha256": null
+    },
+    {
+      "name": ".noinit",
+      "allocated": true,
+      "executable": false,
+      "data_identical": true,
+      "metadata_identical": true,
+      "metadata_changes": {},
+      "before_bytes": 308,
+      "after_bytes": 308,
+      "before_sha256": null,
+      "after_sha256": null
+    },
+    {
+      "name": ".ble_ram",
+      "allocated": true,
+      "executable": false,
+      "data_identical": true,
+      "metadata_identical": true,
+      "metadata_changes": {},
+      "before_bytes": 3884,
+      "after_bytes": 3884,
+      "before_sha256": null,
+      "after_sha256": null
+    },
+    {
+      "name": ".xdata",
+      "allocated": true,
+      "executable": false,
+      "data_identical": true,
+      "metadata_identical": true,
+      "metadata_changes": {},
+      "before_bytes": 8078,
+      "after_bytes": 8078,
+      "before_sha256": "08ffde73b3865a1f5dceb9eadb86712694023722d58e565e2dbb37ecdc631a63",
+      "after_sha256": "08ffde73b3865a1f5dceb9eadb86712694023722d58e565e2dbb37ecdc631a63"
+    },
+    {
+      "name": ".fittab_const",
+      "allocated": true,
+      "executable": false,
+      "data_identical": true,
+      "metadata_identical": true,
+      "metadata_changes": {},
+      "before_bytes": 3393,
+      "after_bytes": 3393,
+      "before_sha256": "2e0809a44b0e166a724a81729b6313f41d24efff12b5735cdb192f33fcbdba70",
+      "after_sha256": "2e0809a44b0e166a724a81729b6313f41d24efff12b5735cdb192f33fcbdba70"
+    },
+    {
+      "name": ".fittab_names",
+      "allocated": true,
+      "executable": false,
+      "data_identical": true,
+      "metadata_identical": true,
+      "metadata_changes": {},
+      "before_bytes": 1278,
+      "after_bytes": 1278,
+      "before_sha256": "5b0bad35afc8950b926f6227346a9dbb5d5a7a01cc711c160b3f9774a3390d6a",
+      "after_sha256": "5b0bad35afc8950b926f6227346a9dbb5d5a7a01cc711c160b3f9774a3390d6a"
+    },
+    {
+      "name": ".app_tail",
+      "allocated": true,
+      "executable": false,
+      "data_identical": true,
+      "metadata_identical": true,
+      "metadata_changes": {},
+      "before_bytes": 1295,
+      "after_bytes": 1295,
+      "before_sha256": "1c1e81a0bef8d74e54178680961bc987e08f95fbcedfd81d5c55fcc7b45d36a9",
+      "after_sha256": "1c1e81a0bef8d74e54178680961bc987e08f95fbcedfd81d5c55fcc7b45d36a9"
+    },
+    {
+      "name": ".shstrtab",
+      "allocated": false,
+      "executable": false,
+      "data_identical": true,
+      "metadata_identical": false,
+      "metadata_changes": {
+        "offset": {
+          "before": 670548,
+          "after": 670554
+        }
+      },
+      "before_bytes": 169,
+      "after_bytes": 169,
+      "before_sha256": "26411d85dd0af762927b2704709edfd9ebe94c4b933d1d2dd0a311b52dfd80a5",
+      "after_sha256": "26411d85dd0af762927b2704709edfd9ebe94c4b933d1d2dd0a311b52dfd80a5"
+    },
+    {
+      "name": ".symtab",
+      "allocated": false,
+      "executable": false,
+      "data_identical": false,
+      "metadata_identical": true,
+      "metadata_changes": {},
+      "before_bytes": 52112,
+      "after_bytes": 52112,
+      "before_sha256": "6ecd3682201f3683a0c6aa451f6460fba75e566500994ba470935c13e916bbb3",
+      "after_sha256": "7c65d790f4d94bf3bcfc7fbf0a3f4b8f8282693aa8bfc10ca2e8f14288a118ea"
+    },
+    {
+      "name": ".strtab",
+      "allocated": false,
+      "executable": false,
+      "data_identical": false,
+      "metadata_identical": false,
+      "metadata_changes": {
+        "size": {
+          "before": 48180,
+          "after": 48186
+        }
+      },
+      "before_bytes": 48180,
+      "after_bytes": 48186,
+      "before_sha256": "d7596a463f50ad9a9cd30919cd8c9b0cbf7791119132117f8c3907d30e6829cc",
+      "after_sha256": "13c39a7a9e20265f611da8820b17d9974a8a109a96103ef43af899b8e9f7974d"
+    }
+  ],
+  "elf_header_identical": false,
+  "program_headers_identical": true,
+  "artifact_bytes_identical": {
+    "elf": false,
+    "app": false,
+    "app_tail": true,
+    "xdata": true,
+    "unbundled_package": false,
+    "loader_elf": true,
+    "ota": true,
+    "loader": true
+  },
+  "analyzer": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/compare_shared_control_guard.py",
+    "bytes": 6381,
+    "sha256": "f3adeda214fc46ca95b96079c0eb34d64b702965547871740e6c56227a5d0258"
+  }
+}

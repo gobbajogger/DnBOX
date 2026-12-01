@@ -1,0 +1,140 @@
+{
+  "scope": "Matched placement candidate measurement; not full qualification",
+  "native_source": {
+    "commit": "071b7de448f31a94411625a1d189025d3e3acd35",
+    "tree": "06bc4f12135cb417dacc3e52c33ec1d355a01004",
+    "status": "",
+    "changed_from_base": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "subtrees": {
+      "firmware": "858d5d07069cf53bd90ce55852e87828aa04a108",
+      "tools": "8eed99104ca6771e33f31f7472f11c784fd6755e",
+      "assets": "cc17d62467eb69f8fee3caf177e0f61889a0c76b",
+      "ble": "0d4304546a60f22a06271b22b4881f6304ad439c",
+      "experiments/original_synth": "42e04c98b7e9df9ced04e98820c14f4d5f54fdab",
+      "experiments/wobble": "221a0831ff58a6c3151806a0f5f784a954d094d1"
+    }
+  },
+  "elite_build": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-elite/receipt.json",
+    "bytes": 16507,
+    "sha256": "99d4b93335c62c4d445639fefb41cb727ca14ee242ccf3518768e23f273a743e"
+  },
+  "pro_build": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-control-batch-native/recovery-shared-control-batch-pro/receipt.json",
+    "bytes": 16356,
+    "sha256": "880839b318f3453e02881e216242434d222c85fc58cc1b6f541fc27835d1f26a"
+  },
+  "fixture_files": {
+    "project.c": {
+      "path": "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/project.c",
+      "bytes": 6737,
+      "sha256": "cc262e4098c98a701c938c4dbfbbad00bf7960526b3f77ac17ed159c4ebd1c3d"
+    },
+    "project-builder": {
+      "path": "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/project-builder",
+      "bytes": 1232696,
+      "sha256": "9d3f43a137c2f55deb4460df52dde0319db09aee0215f634e82285ee97308d11"
+    },
+    "stage.py": {
+      "path": "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py",
+      "bytes": 8911,
+      "sha256": "cf11dc1c82c03d18c07d709d9b605bb1d24ff9e63339e9a707fcd5ec5b598182"
+    },
+    "replay.py": {
+      "path": "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/replay.py",
+      "bytes": 10650,
+      "sha256": "177434551c4d9140ccd89448930e020b65daa7b204c75c7ebe1e7d19c6a9b02e"
+    },
+    "parameter_witness.py": {
+      "path": "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/parameter_witness.py",
+      "bytes": 1601,
+      "sha256": "2c907053dfa7de4a75c7303fe97185928055a580891fa5e3270f4986e9e9dd4d"
+    }
+  },
+  "fixture_context": "77e5b9afc54414bc0892796fd188d677ded2b49f",
+  "layout": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/layouts/target-layout.bin",
+    "bytes": 68,
+    "sha256": "dc0e77484c0539922e517cf1e13e20e59a8f5705d4f2015fe5d8f87a8a2d38a4"
+  },
+  "layout_reuse_basis": "Identical flags and all persistent-structure headers; original_bass native symbol size checked",
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-elite/smk37-elite/x0x.elf",
+    "bytes": 671532,
+    "sha256": "ac03e2ca5dfbeb568301490c241bf5d68c0c0ea8451b51b699b2d8d505c9e540"
+  },
+  "emulator": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-build/release/fm1-live",
+    "bytes": 5185720,
+    "sha256": "cc5d6787ecded77cf8551643c056a3b09da550c97e648939d7c39981292c7ed9"
+  },
+  "driver": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/run_placement_trial.py",
+    "bytes": 11983,
+    "sha256": "ae3d25af856e2710470a138a7e15c753e03ce475849c188c30d8af7d941e7700"
+  },
+  "status": "FROZEN_READY",
+  "started_utc": "2026-12-01T11:53:37.115734+00:00",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "/workspace/scratch/108720a099e0/firmware/docs/engineering-delivery/synth-one-realtime-handoff/fixture/stage.py",
+    "/workspace/scratch/108720a099e0/firmware",
+    "elite",
+    "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-control-batch-elite-p893-owner-a",
+    "--build",
+    "/workspace/scratch/108720a099e0/shared-control-batch-native-source/build/recovery-shared-control-batch-elite",
+    "--six-held",
+    "--s1-owner",
+    "a",
+    "--preset",
+    "893",
+    "--mixer-delay",
+    "85",
+    "--split-pack",
+    "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/s1-906.pack",
+    "--controller-template",
+    "/workspace/scratch/108720a099e0/recovery-runtime/package-archive/DnBOX-0.0.31-SMK37-Elite.fwsc",
+    "--wet-effects"
+  ],
+  "preset": 893,
+  "owner": "a",
+  "returncode": 0,
+  "log": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-control-batch-elite-p893-owner-a.log",
+    "bytes": 1493,
+    "sha256": "fba3bb5ee4f9000f6b140dad7b6451b030e99c77008b4314d813d689de44cc98"
+  },
+  "ended_utc": "2026-12-01T11:53:39.058687+00:00",
+  "baseline_stage": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-elite-p893-owner-a-wet-cold",
+  "stage_files": {
+    "inputs.json": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-control-batch-elite-p893-owner-a/inputs.json",
+      "bytes": 3440,
+      "sha256": "0b246965ca7b5d0acf49712441372b5148f2d692e2652348e605b068079229a4"
+    },
+    "seed.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-control-batch-elite-p893-owner-a/seed.bin",
+      "bytes": 1048576,
+      "sha256": "21adf7829dab97fd41ce7251b24c72d60b1c9094ce98cffa7e69debe305ebd6f"
+    },
+    "project.objects": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-control-batch-elite-p893-owner-a/project.objects",
+      "bytes": 4998,
+      "sha256": "65e4528a79e3cc068130048f36454bf6f02e9de8cba22b7cd86729db86cf5ca7"
+    },
+    "bench.fwsc": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-control-batch-elite-p893-owner-a/bench.fwsc",
+      "bytes": 857761,
+      "sha256": "b4420b7f3e9cbad2abe95df72a9ba9ca331601455bd15e08a928f7066dd56939"
+    }
+  },
+  "full150_equal": true,
+  "project_objects_equal": true,
+  "nonprotected_seed_equal": true,
+  "nonprotected_seed_sha256": "9419058c3914695c72a49c280dd2c9cdcbf650fbeb04dc884b49028f1dfc46b0",
+  "package_controller_only_recomposition": true,
+  "native_app_and_fresh1295_tail": true
+}

@@ -1,0 +1,5 @@
+s1c idle native audit PASS elf_sha256=993f014c4b361be9f4a858f4537cb30b283a9303d604390aef39bcd8e97088c6
+  silent_eligible: 176 instructions, 62 direct transfers
+  silent_advance: 368 instructions, 37 direct transfers
+  silent_history: 47 instructions, 7 direct transfers
+  2 explicit absolute history calls; 4 other register calls reported for review

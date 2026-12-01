@@ -1,0 +1,132 @@
+ 200b046:    7f 04             	[--sp] = {rets, r15-r4}
+ 200b048:    e2 95             	sp += -44
+ 200b04a:    c0 ff 80 b7 c3 01 	r0 = 29603712 <draw_mix.hist_ms : 1c3b780 >
+ 200b050:    d1 ec 04 4f       	r4 = [r0+500]
+ 200b054:    40 16             	r0 = r4
+ 200b056:    80 ea c5 00       	call 394 <split_lfo_active : 200b1e4 >
+ 200b05a:    01 f1 10 43       	r1 = r4 + 784  #
+ 200b05e:    46 68             		 r6 = [r4+32] 
+ 200b060:    12 60             	r2 = [r1+0] 
+ 200b062:    d1 ec 44 37       	r3 = [r4+372]
+ 200b066:    d0 ec 44 5f       	r5 = [r4+244]
+ 200b06a:    47 20             	r7 = 0
+ 200b06c:    80 29             	[sp+36] = r0
+ 200b06e:    86 2a             	[sp+40] = r6
+ 200b070:    07 e8 12 68       	iff (r6 == r7) goto 36 <split_upper+0x52 : 200b098 >
+ 200b074:    40 e0 ad 03       	r0 = 941 <firmware/src/dsp/master.c+0x3AC : 3ac >
+ 200b078:    d8 ee 40 00       	r0 = b[r4+r0] (u)
+ 200b07c:    30 e8 00 b0       	if (r0 == 0) {
+ 200b080:    40 20             		r0 = 0
+ 200b082:    80 28             		[sp+32] = r0
+ 200b084:    40 21             		r0 = 1
+ 200b086:    c0 ff 5f f3 6e 3c 		r0 = 1013904223 <_xdata_end+0x3A6443D0 : 3c6ef35e >
+ 200b08c:    80 28             		[sp+32] = r0
+ 200b08e:    c0 ff 0d 66 19 00 		r0 = 1664525
+ 200b094:    80 27             	[sp+28] = r0
+ 200b096:    04 82             	goto 4 <split_upper+0x56 : 200b09c >
+ 200b098:    80 27             	[sp+28] = r0
+ 200b09a:    80 28             	[sp+32] = r0
+ 200b09c:    16 e1 98 43       	r6 = r4 + 5016
+ 200b0a0:    60 62             	r0 = [r6+8] 
+ 200b0a2:    00 f8 9d 00       	if (r0 == 0) goto 314 <split_upper+0x19A : 200b1e0 >
+ 200b0a6:    3f e5 33 02       	r0 = r3 / r2 (f)
+ 200b0aa:    3f f5 53 02       	r0 = r5 / r2 (f)  #
+ 200b0ae:    80 26             		 [sp+24] = r0
+ 200b0b0:    4c f0 fd 07       	r12 = 2045  # <firmware/src/dsp/master.c+0x7FC : 7fc >
+ 200b0b4:    80 25             		 [sp+20] = r0
+ 200b0b6:    18 88             	r0 = r1 + 8
+ 200b0b8:    05 f1 b8 47       	r5 = r4 + 1976  #
+ 200b0bc:    80 24             		 [sp+16] = r0
+ 200b0be:    00 e1 f0 10       	r0 = r1 + 240
+ 200b0c2:    4a f0 00 02       	r10 = 512  # <firmware/src/dsp/master.c+0x200 : 200 >
+ 200b0c6:    80 20             		 [sp] = r0
+ 200b0c8:    41 20             	r1 = 0
+ 200b0ca:    cd ff 10 26 c5 01 	r13 = 29697552 <s1_hot_delta : 1c52610 >
+ 200b0d0:    c8 ff 88 73 00 02 	r8 = 33584008 <voice_run_generic : 2007388 >
+ 200b0d6:    ce ff 1e 18 00 02 	r14 = 33560606 <voice_run_prepared_edge : 200181e >
+ 200b0dc:    86 21             	[sp+4] = r6
+ 200b0de:    60 60             	r0 = [r6+0] 
+ 200b0e0:    10 1e             	r0 = r1 - r0
+ 200b0e2:    bf ea 98 f6       	call -4816 <plat_cpu2_sync : 2009e16 >
+ 200b0e6:    00 fc fa 1f       	if (r0 > 15) goto -12 <split_upper+0x98 : 200b0de >
+ 200b0ea:    60 62             	r0 = [r6+8] 
+ 200b0ec:    b4 e0 02 91       	r9 = r0 - r1
+ 200b0f0:    39 e9 08 00       	if (r9 >= 8) {
+ 200b0f4:    49 e0 08 00       		r9 = 8
+ 200b0f8:    b0 f1 84 11       	r0 = uextra(r1, p:3, l:1)  #
+ 200b0fc:    81 22             		 [sp+8] = r1
+ 200b0fe:    80 23             	[sp+12] = r0
+ 200b100:    09 f8 58 00       	if (r9 == 0) goto 176 <split_upper+0x16E : 200b1b4 >
+ 200b104:    c7 d4             	r15 = 0  #
+ 200b106:    00 23             		 r0 = [sp+12]
+ 200b108:    e0 e1 87 0e       	r0 = r0 * 0x438
+ 200b10c:    0b e1 28 0b       	r11 = r0 + 2856
+ 200b110:    00 29             	r0 = [sp+36]
+ 200b112:    00 46             	if (r0 == 0) goto 12 <split_upper+0xDA : 200b120 >
+ 200b114:    40 d6             	r0 = r4  #
+ 200b116:    01 24             		 r1 = [sp+16]
+ 200b118:    d0 e9 14 20       	r3_r2 = d[sp+20]
+ 200b11c:    80 ea d0 08       	call 4512 <split_lfo_tick : 200c2c0 >
+ 200b120:    00 2a             	r0 = [sp+40]
+ 200b122:    41 20             	r1 = 0
+ 200b124:    01 e8 06 08       	iff (r0 == r1) goto 12 <split_upper+0xEE : 200b134 >
+ 200b128:    50 60             	r0 = [r5+0] 
+ 200b12a:    01 27             	r1 = [sp+28]
+ 200b12c:    10 db             	r0 *= r1  #
+ 200b12e:    01 28             		 r1 = [sp+32]
+ 200b130:    10 18             	r0 += r1
+ 200b132:    d0 60             	[r5+0] = r0
+ 200b134:    47 e0 68 fc       	r7 = -920 <_xdata_end+0xFFFFFFFFFDF54CDA : fffffffffffffc68 >
+ 200b138:    b6 16             	r6 = r11
+ 200b13a:    c8 1d             	r0 = r4 + r7
+ 200b13c:    d8 ee 02 2c       	r2 = b[r0+r12] (s)
+ 200b140:    12 4f             	if (r2 == 0) goto 94 <split_upper+0x15A : 200b1a0 >
+ 200b142:    50 ee 5c 32       	r3 = b[r5+44] (u)
+ 200b146:    01 e1 98 07       	r1 = r0 + 1944
+ 200b14a:    13 42             	if (r3 == 0) goto 68 <split_upper+0x14A : 200b190 >
+ 200b14c:    83 f8 1b 04       	if (r3 != 2) goto 54 <split_upper+0x140 : 200b186 >
+ 200b150:    d8 ec 0a 3a       	r3 = [r0+r10<<2]
+ 200b154:    83 fd 17 04       	ifs (r3 < 2) goto 46 <split_upper+0x140 : 200b186 >
+ 200b158:    43 e0 13 02       	r3 = 531 <firmware/src/dsp/master.c+0x212 : 212 >
+ 200b15c:    d8 ec 0a 33       	r3 = [r0+r3<<2]
+ 200b160:    82 e8 11 30       	if (r3 != r2) goto 34 <split_upper+0x140 : 200b186 >
+ 200b164:    42 e0 10 02       	r2 = 528 <firmware/src/dsp/master.c+0x210 : 210 >
+ 200b168:    d8 ec 0a 22       	r2 = [r0+r2<<2]
+ 200b16c:    d0 ec d0 00       	r0 = [r13+0]
+ 200b170:    43 20             	r3 = 0
+ 200b172:    12 ec 80 13       	iff (r2 u> r3) {
+ 200b176:    c2 ff b4 1c 00 02 		r2 = 33561780
+ 200b17c:    c2 ff 2e 14 00 02 		r2 = 33559598
+ 200b182:    02 18             	r2 += r0
+ 200b184:    04 89             	goto 18 <split_upper+0x152 : 200b198 >
+ 200b186:    d0 ec d0 00       	r0 = [r13+0]
+ 200b18a:    b4 e0 00 2e       	r2 = r0 + r14
+ 200b18e:    04 84             	goto 8 <split_upper+0x152 : 200b198 >
+ 200b190:    d0 ec d0 00       	r0 = [r13+0]
+ 200b194:    b4 e0 00 28       	r2 = r0 + r8
+ 200b198:    40 16             	r0 = r4
+ 200b19a:    c2 00             	call r2
+ 200b19c:    d8 ec 43 06       	[r4+r6] = r0
+ 200b1a0:    07 e1 b8 70       	r7 = r7 + 184
+ 200b1a4:    c6 24             	r6 += 4
+ 200b1a6:    e7 49             	if (r7 != 0) goto -110 <split_upper+0xF4 : 200b13a >
+ 200b1a8:    0f e1 01 f0       	r15 = r15 + 1
+ 200b1ac:    0b e1 14 b0       	r11 = r11 + 20
+ 200b1b0:    89 e9 ae f1       	if (r15 < r9) goto -164 <split_upper+0xCA : 200b110 >
+ 200b1b4:    42 f0 98 03       	r2 = 920  # <firmware/src/dsp/master.c+0x398 : 398 >
+ 200b1b8:    00 23             		 r0 = [sp+12]
+ 200b1ba:    e0 f1 87 0e       	r0 = r0 * 0x438  #
+ 200b1be:    01 20             		 r1 = [sp]
+ 200b1c0:    40 18             	r0 += r4
+ 200b1c2:    00 e1 c8 0b       	r0 = r0 + 3016
+ 200b1c6:    bf ea db a7       	call -45130 <memcpy : 2000180 >
+ 200b1ca:    01 22             	r1 = [sp+8]
+ 200b1cc:    91 18             	r1 += r9
+ 200b1ce:    bf ea 22 f6       	call -5052 <plat_cpu2_sync : 2009e16 >
+ 200b1d2:    06 21             	r6 = [sp+4]
+ 200b1d4:    e1 61             	[r6+4] = r1
+ 200b1d6:    bf ea 1e f6       	call -5060 <plat_cpu2_sync : 2009e16 >
+ 200b1da:    60 62             	r0 = [r6+8] 
+ 200b1dc:    80 e9 7f 11       	if (r1 < r0) goto -258 <split_upper+0x98 : 200b0de >
+ 200b1e0:    02 8b             	sp += 44
+ 200b1e2:    5f 04             	{pc, r15-r4} = [sp++]

@@ -1,0 +1,14 @@
+cc (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+33a89cae468154c60292de7dc377e48432b290a7b4a028de51e900b221c38d01  base/firmware/src/dsp/fastmath.h
+88409079f2e49c41fedeac4a75526726556541013378efcb8226608829232f6d  base/firmware/hal/fm_mac.h
+69f75a6e13eb836338526a7ddfa0892cf36f61a7902530727b30496bfebd20eb  candidate/firmware/src/dsp/fastmath.h
+88409079f2e49c41fedeac4a75526726556541013378efcb8226608829232f6d  candidate/firmware/hal/fm_mac.h
+313fd6bab1eceee103991101637c766f70187694da5810b42a8d44924dd45c49  mutant/firmware/src/dsp/fastmath.h
+bbdb359515344a4fc0f001b25a3f5a1477fc0b84226763e1683d1b570e16c173  candidate.patch
+b2ed219e74b33f55d7536854aae9bab0a4d4aa9b6089a117a3040769be179d5d  raw_floor_test.c
+26788e1444759ded7b36f04f3d7c123e3c9652b15917d3e225ebd702fbda6e21  wrapper.c
+fb1d743033ba1abb158477b9ded162006048b672aa42bcf19193f03b7181ec01  run-host.sh

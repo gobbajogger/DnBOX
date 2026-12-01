@@ -1,0 +1,60 @@
+{
+  "status": "INPUTS_AND_BOUNDED_NATIVE_MODEL_PROOF_VERIFIED_NO_GUEST_YET",
+  "source_commit": "73555c670aaae1b83eaa60e51c299328160f4a9e",
+  "native_proof": {
+    "path": "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/receipt.json",
+    "bytes": 31198,
+    "sha256": "3c6905cb0faf219fe279af372af458863c91f62e9cf6bd517a23790fd4b0cbdd"
+  },
+  "proof_limitation": "Bounded emulator model evidence only; run01 overlay D8 input issue retained for classification, no hardware qualification claim.",
+  "runner": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/run_shared_floor_trial.py",
+    "bytes": 13358,
+    "sha256": "d143273c5bad32f56acb2c1f33e08f5d62c27b98184661b33a64eae661140537"
+  },
+  "header_gate": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/staging-header-gate.json",
+    "bytes": 1240,
+    "sha256": "824d6eaa00963100f048bffde4016d1bbb2975d1036c0d7a038f854c59656d8c"
+  },
+  "runner_patch": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/shared-floor-native/staging-runner.patch",
+    "bytes": 3530,
+    "sha256": "11e65f58d86aeaf90ee63d429125cff0dc3b173a05c28a896d150472a1a2ece9"
+  },
+  "immediate_comparator": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "scenes": {
+    "660": {
+      "stage_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-floor-elite-p660-owner-b-receipt.json",
+        "bytes": 6503,
+        "sha256": "94d638fe5de603583d17dd7a8c5aa4ce9acb8cbd574222ed859f490a3c27f053"
+      },
+      "project": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-floor-elite-p660-owner-b/project.objects",
+        "bytes": 4997,
+        "sha256": "9926549dd616d382487f859e36d470cb95e6aa86e918334a08a35d41a8e4edb1"
+      },
+      "all150_equal_to_fmac": true,
+      "outside_protected_seed_equal_to_fmac": true,
+      "usb_script": "4400:923058;4403:923458;4406:923758;4409:923b58;4412:923e58;4415:924158",
+      "usb_script_identical_to_fmac": true
+    },
+    "893": {
+      "stage_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-floor-elite-p893-owner-a-receipt.json",
+        "bytes": 6528,
+        "sha256": "952540ea28adb1ee06e44b3e4dfa09569c38e039296b4765a4e973ebe09ebdfc"
+      },
+      "project": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-floor-elite-p893-owner-a/project.objects",
+        "bytes": 4998,
+        "sha256": "65e4528a79e3cc068130048f36454bf6f02e9de8cba22b7cd86729db86cf5ca7"
+      },
+      "all150_equal_to_fmac": true,
+      "outside_protected_seed_equal_to_fmac": true,
+      "usb_script": "4400:913058;4403:913458;4406:913758;4409:913b58;4412:913e58;4415:914158",
+      "usb_script_identical_to_fmac": true
+    }
+  }
+}

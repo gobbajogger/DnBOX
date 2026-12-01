@@ -1,0 +1,30 @@
+ 202abea:    7c 04             	[--sp] = {rets, r12-r4}
+ 202abec:    e2 9e             	sp += -8
+ 202abee:    60 e0 81 24       	r2 = 0x40800000
+ 202abf2:    08 16             	r8 = r0
+ 202abf4:    91 ee 80 02       	iff (r1 u<= r2) {
+ 202abf8:    12 16             		r2 = r1
+ 202abfa:    60 e0 7a 95       	r9 = 0x3E800000
+ 202abfe:    11 e9 80 09       	iff (r1 u>= r9) {
+ 202ac02:    29 16             		r9 = r2
+ 202ac04:    0c e1 18 00       	r12 = r0 + 24
+ 202ac08:    f8 e8 00 b0       	r11 = sp + 0
+ 202ac0c:    c2 14             	r10 = 0
+ 202ac0e:    c7 ff ac bb 06 02 	r7 = 33995692 <k_bank_inc : 206bbac >
+ 202ac14:    46 20             	r6 = 0
+ 202ac16:    93 d6             	r3 = r9  #
+ 202ac18:    72 61             		 r2 = [r7+4] 
+ 202ac1a:    d8 ec 78 10       	r1 = [r7++=8]
+ 202ac1e:    88 80             	r0 = sp + 0
+ 202ac20:    bf ea ac ff       	call -168 <ff_mulf : 202ab7c >
+ 202ac24:    d0 ec b4 10       	r1 = [r11+4]
+ 202ac28:    00 20             	r0 = [sp]
+ 202ac2a:    bf ea c3 ff       	call -122 <ff_to_u32 : 202abb4 >
+ 202ac2e:    d8 ec ca 16       	r1 = [r12+r6<<2]
+ 202ac32:    90 e8 00 01       	if (r0 != r1) {
+ 202ac36:    52 ee 81 a7       		b[r8+113] = r10
+ 202ac3a:    d8 ec cb 06       	[r12+r6<<2] = r0
+ 202ac3e:    c6 21             	r6 += 1
+ 202ac40:    86 f8 e9 0d       	if (r6 != 6) goto -46 <bank_ratio+0x2C : 202ac16 >
+ 202ac44:    02 82             	sp += 8
+ 202ac46:    5c 04             	{pc, r12-r4} = [sp++]

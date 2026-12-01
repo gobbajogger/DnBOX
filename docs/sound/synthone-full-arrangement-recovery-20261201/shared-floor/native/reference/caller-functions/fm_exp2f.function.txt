@@ -1,0 +1,13 @@
+ 20028b2:    c1 ff 00 00 fc c2 	r1 = 3271294976 <_xdata_end+0xC0F15072 : c2fc0000 >
+ 20028b8:    90 e9 80 41       	iff (r0 < r1) {
+ 20028bc:    40 20             		r0 = 0
+ 20028be:    80 00             		rts
+ 20028c0:    c1 ff 00 00 fe 42 	r1 = 1123942400 <_xdata_end+0x40F35072 : 42fe0000 >
+ 20028c6:    90 ee 80 01       	iff (r0 u<= r1) {
+ 20028ca:    01 16             		r1 = r0
+ 20028cc:    60 e0 7c 05       	r0 = 0x3F000000
+ 20028d0:    3f e5 10 00       	r0 = r1 + r0 (f)
+ 20028d4:    3f e5 3f 00       	r0 = ftoi(r0) (floor)
+ 20028d8:    3f e5 8f 20       	r2 = itof(r0)
+ 20028dc:    3f e5 11 12       	r1 = r1 - r2 (f)
+ 20028e0:    ff ea 9f fe       	goto -706 <fm_exp2_nf : 2002622 >

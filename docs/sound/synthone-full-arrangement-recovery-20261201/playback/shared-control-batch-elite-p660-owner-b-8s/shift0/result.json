@@ -1,0 +1,103 @@
+{
+  "bass_kinds": [
+    0,
+    2
+  ],
+  "runtime_status": [
+    1,
+    1
+  ],
+  "peak_meter_909_808_A_B_BREAK": [
+    28672,
+    24496,
+    7226,
+    224,
+    32767
+  ],
+  "triggered_rows_909_808": [
+    11,
+    11
+  ],
+  "max_drum_hit_age_ms": 1103,
+  "last_playhead_steps": [
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "user_zones": [
+    0,
+    1,
+    0
+  ],
+  "loop_count": 1,
+  "first_catalog_slot_zone": [
+    1,
+    0
+  ],
+  "sample_rate": 44100,
+  "stereo_frames": 322048,
+  "first_half_second_nonzero_words": 0,
+  "last_half_second_nonzero_words": 44100,
+  "peak_pcm16": 13162,
+  "pcm_sha256": "d4c3014339b40df40ae61307669caca930943382f3e1411ad5bc52083d8c7311",
+  "observed_halves": 596,
+  "peak_callback_us": 12035,
+  "raw_late": 32,
+  "audio_xruns": 32,
+  "mixer_delay_code_active": false,
+  "mixer_delay_909_send": 0.6692913174629211,
+  "mixer_delay_history_bytes": 158400,
+  "mixer_delay_verified": true,
+  "physical_dac_halves": 629,
+  "nonzero_same_bank_repeats": 32,
+  "dma_refill_verified": false,
+  "dma_traced_halves": 629,
+  "dma_scored_halves": 627,
+  "dma_incomplete_refills": 64,
+  "dma_late_refills": 0,
+  "dma_modified_active_banks": 32,
+  "dma_failed_edge_count": 64,
+  "dma_first_failed_edge": 341,
+  "dma_trace_sha256": "9e7744a99957d88ee8acb60b19ed993526d28aa09b3a9fb0538b63d8a65eb409",
+  "dma_period_ticks": 33423360,
+  "first_edge_tick": 2024725326,
+  "last_edge_tick": 23014595406,
+  "shot_overshoot_ticks": 32,
+  "duration_ms": 8000,
+  "coverage_start_ms": 1000,
+  "loaded_audio_halves": 171,
+  "loaded_silent_halves": 0,
+  "authored_parameter_count": 150,
+  "authored_parameters_verified": true,
+  "mismatched_parameter_ids": [],
+  "authored_parameters_sha256": "680263bde19a3b889828ef77520af0b8968e4f42f6090454ae70cb176656661e",
+  "guest_parameters_sha256": "680263bde19a3b889828ef77520af0b8968e4f42f6090454ae70cb176656661e",
+  "guard_activations": 1,
+  "drum808_quiet": 0.0031999999191612005,
+  "tail_evidence": "missing_or_shed",
+  "full_drum_tails": false,
+  "offset_ms": 0,
+  "physical_events": 2,
+  "synthone_pack_program": 659,
+  "arp_on": 0,
+  "room_on": 1.0,
+  "room_mix": 0.44999998807907104,
+  "delay_on": 1.0,
+  "delay_mix": 0.36000001430511475,
+  "delay_pool_bytes": 2152,
+  "held_synthone_roots": [
+    48,
+    52,
+    55,
+    59,
+    62,
+    65
+  ],
+  "seed_intact": true,
+  "scene_sha256": "4e14a645e88846e9e08feff941807adc06409f0fe101d8d66128a6c3455c3e23",
+  "load_verified": true,
+  "timing_pass": false,
+  "pass": false
+}

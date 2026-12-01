@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "groups_including_14_public_repeated_in_both_suites": 113,
+  "suites": {
+    "controls": {
+      "pairs": 37,
+      "bytes": 775816,
+      "receipt": "611f4fb3416dfb4d494e7453fb967d7ad36a423785f050f0e5faaa3cc4890895",
+      "overlays_same_dest": [
+        [],
+        []
+      ]
+    },
+    "ranges": {
+      "pairs": 76,
+      "bytes": 1504800,
+      "receipt": "4061abaa0ac10392db1e5512af34c130a839b82dfbb88a08d80c1ce5720d0657",
+      "overlays_same_dest": [
+        [],
+        []
+      ],
+      "watched": 150,
+      "observed": 150,
+      "order": [
+        {
+          "kind": 7,
+          "owner": 0,
+          "increasing": "0x3e000004",
+          "reverse": "0x3e000008"
+        },
+        {
+          "kind": 7,
+          "owner": 1,
+          "increasing": "0x3e000004",
+          "reverse": "0x3e000008"
+        }
+      ],
+      "check_range": "9062fc5458db9fc5a84fed0d59231109ae3c151139da547dd3e9f96c6fad4fd5"
+    }
+  }
+}

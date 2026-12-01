@@ -1,0 +1,90 @@
+ 2040bc4:    7f 04             	[--sp] = {rets, r15-r4}
+ 2040bc6:    e2 97             	sp += -36
+ 2040bc8:    44 e0 00 01       	r4 = 256 <firmware/src/dsp/master.c+0x100 : 100 >
+ 2040bcc:    c5 ff 80 b5 c3 01 	r5 = 29603200 <ui_theme_light : 1c3b580 >
+ 2040bd2:    d8 ee 50 54       	r5 = b[r5+r4] (u)
+ 2040bd6:    3a 16             	r10 = r3
+ 2040bd8:    29 16             	r9 = r2
+ 2040bda:    14 16             	r4 = r1
+ 2040bdc:    0c 16             	r12 = r0
+ 2040bde:    15 43             	if (r5 == 0) goto 70 <disc+0x62 : 2040c26 >
+ 2040be0:    d8 e9 23 30       	h[sp+34] = r3
+ 2040be4:    3f f5 41 02       	r0 = r4 - r2 (f)  #
+ 2040be8:    80 25             		 [sp+20] = r0
+ 2040bea:    84 26             	[sp+24] = r4
+ 2040bec:    c1 ff 00 00 80 bf 	r1 = 3212836864 <_xdata_end+0xBD755072 : bf800000 >
+ 2040bf2:    3f f5 00 01       	r0 = r0 + r1 (f)  #
+ 2040bf6:    82 27             		 [sp+28] = r2
+ 2040bf8:    be ea 1a 0c       	call -255948 <fm_floorf : 2002430 >
+ 2040bfc:    41 2c             	r1 = 12
+ 2040bfe:    60 f0 80 24       	r2 = 0x40000000  #
+ 2040c02:    81 22             		 [sp+8] = r1
+ 2040c04:    89 94             	r1 = sp + 20
+ 2040c06:    3f f5 40 19       	r1 = r4 + r9 (f)  #
+ 2040c0a:    81 21             		 [sp+4] = r1
+ 2040c0c:    45 22             	r5 = 2
+ 2040c0e:    3f f5 10 12       	r1 = r1 + r2 (f)  #
+ 2040c12:    85 20             		 [sp] = r5
+ 2040c14:    3f e5 1f 21       	r2 = ftoi(r1) (trunc)
+ 2040c18:    3f e5 1f 10       	r1 = ftoi(r0) (trunc)
+ 2040c1c:    ab 82             	r3 = sp + 34
+ 2040c1e:    40 24             	r0 = 4
+ 2040c20:    bf ea 70 08       	call -126752 <cv_tape_write : 2021d04 >
+ 2040c24:    24 9e             	goto 188 <disc+0x11E : 2040ce2 >
+ 2040c26:    3f e5 01 02       	r0 = r0 - r2 (f)
+ 2040c2a:    c5 ff 00 00 80 bf 	r5 = 3212836864 <_xdata_end+0xBD755072 : bf800000 >
+ 2040c30:    3f e5 00 05       	r0 = r0 + r5 (f)
+ 2040c34:    be ea fc 0b       	call -256008 <fm_floorf : 2002430 >
+ 2040c38:    3f e5 40 19       	r1 = r4 + r9 (f)
+ 2040c3c:    ee e0 00 54       	r14 = r5 + 0x80000000
+ 2040c40:    3f e5 10 1e       	r1 = r1 + r14 (f)
+ 2040c44:    3f e5 1f 11       	r1 = ftoi(r1) (trunc)
+ 2040c48:    3f f5 c0 19       	r1 = r12 + r9 (f)  #
+ 2040c4c:    81 24             		 [sp+16] = r1
+ 2040c4e:    3f e5 10 1e       	r1 = r1 + r14 (f)
+ 2040c52:    3f e5 1f 71       	r7 = ftoi(r1) (trunc)
+ 2040c56:    3f e5 1f 00       	r0 = ftoi(r0) (trunc)
+ 2040c5a:    3f f5 41 09       	r0 = r4 - r9 (f)  #
+ 2040c5e:    80 23             		 [sp+12] = r0
+ 2040c60:    3f e5 00 05       	r0 = r0 + r5 (f)
+ 2040c64:    be ea e4 0b       	call -256056 <fm_floorf : 2002430 >
+ 2040c68:    3f e5 1f 50       	r5 = ftoi(r0) (trunc)
+ 2040c6c:    60 e0 7c 65       	r6 = 0x3F000000
+ 2040c70:    ef e0 20 67       	r15 = r6 + 0x2800000
+ 2040c74:    c0 14             	r8 = 0
+ 2040c76:    14 92             	goto 100 <disc+0x118 : 2040cdc >
+ 2040c78:    3f e5 8f 05       	r0 = itof(r5)
+ 2040c7c:    3f e5 00 06       	r0 = r0 + r6 (f)
+ 2040c80:    3f e5 01 04       	r0 = r0 - r4 (f)
+ 2040c84:    3f e5 02 b0       	r11 = r0 * r0 (f)
+ 2040c88:    4d d6             	r13 = r4  #
+ 2040c8a:    04 23             		 r4 = [sp+12]
+ 2040c8c:    14 83             	goto 70 <disc+0x110 : 2040cd4 >
+ 2040c8e:    3f e5 8f 04       	r0 = itof(r4)
+ 2040c92:    3f e5 00 06       	r0 = r0 + r6 (f)
+ 2040c96:    3f e5 01 0c       	r0 = r0 - r12 (f)
+ 2040c9a:    3f e5 02 00       	r0 = r0 * r0 (f)
+ 2040c9e:    3f e5 b0 00       	r0 = r11 + r0 (f)
+ 2040ca2:    bf ea 64 ff       	call -312 <fm_sqrtf : 2040b6e >
+ 2040ca6:    3f e5 91 00       	r0 = r9 - r0 (f)
+ 2040caa:    3f e5 00 06       	r0 = r0 + r6 (f)
+ 2040cae:    e1 16             	r1 = r14
+ 2040cb0:    90 ee 80 01       	iff (r0 u<= r1) {
+ 2040cb4:    01 16             		r1 = r0
+ 2040cb6:    3f e5 12 1f       	r1 = r1 * r15 (f)
+ 2040cba:    3f e5 10 16       	r1 = r1 + r6 (f)
+ 2040cbe:    3f e5 5f 11       	r1 = ftou(r1) (trunc)
+ 2040cc2:    43 20             	r3 = 0
+ 2040cc4:    10 e9 80 08       	iff (r0 u>= r8) {
+ 2040cc8:    13 16             		r3 = r1
+ 2040cca:    40 15             	r1_r0 = r5_r4
+ 2040ccc:    a2 16             	r2 = r10
+ 2040cce:    bf ea 66 fa       	call -2868 <px_blend : 204019e >
+ 2040cd2:    c4 21             	r4 += 1
+ 2040cd4:    87 ee db 41       	ifs (r4 <= r7) goto -74 <disc+0xCA : 2040c8e >
+ 2040cd8:    c5 21             	r5 += 1
+ 2040cda:    d4 16             	r4 = r13
+ 2040cdc:    00 24             	r0 = [sp+16]
+ 2040cde:    80 ee cb 51       	ifs (r5 <= r0) goto -106 <disc+0xB4 : 2040c78 >
+ 2040ce2:    02 89             	sp += 36
+ 2040ce4:    5f 04             	{pc, r15-r4} = [sp++]

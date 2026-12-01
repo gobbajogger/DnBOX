@@ -1,0 +1,62 @@
+{
+  "status": "REJECTED_FOR_SIX_HELD_OVERLOAD_WINDOW_ATTRIBUTION",
+  "qualification_credit": false,
+  "execution": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/execution.json",
+    "bytes": 7819,
+    "sha256": "27e2e86383c6945c2a0d93ceccce667158cc930b1050bb80e3664a387b7c8421"
+  },
+  "final_load_verification": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/load-verification.json",
+    "bytes": 6160,
+    "sha256": "152493dcaf397c0cf372bd55e27e4b10c3092aae24731a091da38f94fc432412"
+  },
+  "canonical_execution": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/fmac-elite-p660-owner-b-8s-execution.json",
+    "bytes": 9546,
+    "sha256": "04212e930e3fd756c8080187bd153023f6d489bec735bda997d79ca0651781b4"
+  },
+  "requested_window_ms": [
+    4400,
+    4500
+  ],
+  "actual_weighted_span_ms": {
+    "0": 99.46648888888889,
+    "1": 99.46648888888889
+  },
+  "configured_note_times_ms": [
+    4400,
+    4403,
+    4406,
+    4409,
+    4412,
+    4415
+  ],
+  "observed_note_times_ms": [
+    4400,
+    4500,
+    4500,
+    4500,
+    4500,
+    4500
+  ],
+  "observed_note_lines": [
+    "[  4400 ms] usb out: 92 30 58",
+    "[  4500 ms] usb out: 92 34 58",
+    "[  4500 ms] usb out: 92 37 58",
+    "[  4500 ms] usb out: 92 3b 58",
+    "[  4500 ms] usb out: 92 3e 58",
+    "[  4500 ms] usb out: 92 41 58"
+  ],
+  "configured_usb_script_matches_canonical": true,
+  "final_all150_load_and_seed_checks_pass": true,
+  "profile_window_six_voice_workload_equivalent": false,
+  "interpretation": "The first note was delivered at4400ms; five remaining notes were delivered at4500ms. Flat-PC weights therefore cannot identify the canonical six-held first-overload bottleneck. The unmodified profiler perturbs host-input service during its window.",
+  "guard_onset_time": "Unknown; final count alone does not timestamp onset.",
+  "additional_guest_started": false,
+  "raw_profile": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/diagnostics/fmac-p660-owner-b-4400-4500ms-8s/shift0/weights.txt",
+    "bytes": 325140,
+    "sha256": "2a76a2357ef5a025c6e31df5c31a7b8ec9b0144f69b9a28288ee7f4c5a551390"
+  }
+}

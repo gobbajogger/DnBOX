@@ -1,0 +1,147 @@
+{
+  "status": "CLEAN_GENERIC_CONTROL_OUTLINE_SOURCE_PREPARED_BUILD_NOT_RUN",
+  "source": "/workspace/scratch/108720a099e0/generic-control-outline-native-source",
+  "base_commit": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "branch": "lane/synthone-generic-control-outline-native-20261201",
+  "commit": "ed26b8c856e6ea3c66a6ff8f083f82d256cc16cd",
+  "tree": "19d935ee10ea5def00316b633d192cd5932633de",
+  "firmware_tree": "1bfed309d88ae3ab1a000c2d3696fe26c6a1748c",
+  "patch": {
+    "path": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/candidate.patch",
+    "bytes": 1036,
+    "sha256": "0b47ac2d0b58dc3da9294272a99bf8e953836bd8a83aa5b5a9b269165063628c"
+  },
+  "candidate_s1c": {
+    "path": "/workspace/scratch/108720a099e0/generic-control-outline-native-source/firmware/src/dsp/s1c/s1c.c",
+    "bytes": 151967,
+    "sha256": "143e35ecfac7a856e1a9167e88cced02d605286b1ebb4dde5b38c932f1b7d898"
+  },
+  "unchanged_s1u": {
+    "path": "/workspace/scratch/108720a099e0/generic-control-outline-native-source/firmware/src/dsp/s1c/s1u.c",
+    "bytes": 23165,
+    "sha256": "8f04a00338f2fe78e2d50f64d9aed16d0e301abf8628a33a2af259738158da2f"
+  },
+  "host_proof": {
+    "path": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/host-receipt.json",
+    "bytes": 27960,
+    "sha256": "e87146191e321b79f361aef80c995f838c13a3a966cc25d423c7f0e505763d74"
+  },
+  "build_driver": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_generic_control_outline.py",
+    "bytes": 12070,
+    "sha256": "d0ec00f2cee4967aef417724b5a47a6bed2b04c61523264e9257e1729e879dcb"
+  },
+  "driver_parent": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_fmac.py",
+    "bytes": 11940,
+    "sha256": "23911018e2ac6bf5f8a4c822b37b08fa25dd42d8853fd8e7b04c2094616cdaf9"
+  },
+  "flags": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-direct-flags.txt",
+    "bytes": 3195,
+    "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+  },
+  "commands": [
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/firmware",
+      "worktree",
+      "add",
+      "-b",
+      "lane/synthone-generic-control-outline-native-20261201",
+      "/workspace/scratch/108720a099e0/generic-control-outline-native-source",
+      "e21542a9626c6d1c564fac52948190feb90ffe9d"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/generic-control-outline-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/generic-control-outline-native-source",
+      "apply",
+      "--check",
+      "/workspace/scratch/108720a099e0/generic-control-outline-recovery/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/generic-control-outline-native-source",
+      "apply",
+      "/workspace/scratch/108720a099e0/generic-control-outline-recovery/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/generic-control-outline-native-source",
+      "diff",
+      "--name-only"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/generic-control-outline-native-source",
+      "diff",
+      "--check"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/generic-control-outline-native-source",
+      "add",
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/generic-control-outline-native-source",
+      "commit",
+      "-m",
+      "Outline generic Synth One control ticks into their SRAM closure",
+      "-m",
+      "Keep generic control updates at their original countdown boundary and pass the already captured mono/filter choices. Leave prepared control behavior and all sample/state update ordering unchanged."
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/generic-control-outline-native-source",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/generic-control-outline-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/generic-control-outline-native-source",
+      "rev-parse",
+      "HEAD^{tree}"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/generic-control-outline-native-source",
+      "rev-parse",
+      "HEAD:firmware"
+    ]
+  ],
+  "started_utc": "2026-12-01T10:45:56.830814+00:00",
+  "ended_utc": "2026-12-01T10:45:58.347163+00:00",
+  "build_or_guest_started": false,
+  "planned_profiles": [
+    "recovery-generic-control-outline-elite",
+    "recovery-generic-control-outline-pro"
+  ],
+  "authorization": "Source-only preparation authorized; explicit new root build grant required",
+  "phaser_cache_composed": false
+}

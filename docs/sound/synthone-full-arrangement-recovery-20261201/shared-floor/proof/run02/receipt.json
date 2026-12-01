@@ -1,0 +1,984 @@
+{
+  "status": "PASS",
+  "inputs": [
+    {
+      "elf": "/workspace/scratch/108720a099e0/fmac-native-source/build/recovery-fmac-elite/smk37-elite/x0x.elf",
+      "sha256": "22beb52a7e228f3042dcb1dd689a95c94042c7813239c5e0b1f0f657906324b7",
+      "flags": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc",
+      "source": "33a89cae468154c60292de7dc377e48432b290a7b4a028de51e900b221c38d01",
+      "commit": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+      "entry_addresses": {
+        "_rt_start": "0x1c00400",
+        "_rt_load": "0x2085fe8",
+        "_rt_end": "0x1c0111c",
+        "_data_start": "0x1c3b300",
+        "_data_load": "0x2086d04",
+        "_data_end": "0x1c3b57c",
+        "_s1_hot_load": "0x2000180",
+        "_s1_hot_start": "0x1c08000",
+        "_s1_hot_load_end": "0x200c680",
+        "s1_hot_delta": "0x1c52610",
+        "fm1_delay_code_delta": "0x1c52608",
+        "fm_floorf": "0x2002430",
+        "fm_wrap_pi": "0x2007b52",
+        "floor_mul": "0x201a7e2",
+        "d9_shape_other": "0x200244c",
+        "ui_miami_wave_value": "0x20411b8",
+        "disc": "0x2040bde",
+        "cv_tape_capturing": "0x1c3b680",
+        "cv_tape_error": "0x1c3b684",
+        "cv_y0": "0x1c3b68c",
+        "cv_y1": "0x1c3b690",
+        "cv_oy": "0x1c3b688",
+        "cv_tape_used": "0x1c3b602",
+        "cv_store": "0x1c53900",
+        "original_chicago_fx2_compact_init": "0x20173c4",
+        "select_cold": "0x205ecd6"
+      },
+      "commands": [
+        [
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/clang",
+          "-target",
+          "pi32v2",
+          "-O2",
+          "-ffunction-sections",
+          "-fdata-sections",
+          "-fno-builtin",
+          "-Wall",
+          "-Wno-unused-function",
+          "-DDNBOX_S1_COMMIT_TILE=1",
+          "-DDNBOX_S1_PREFILL_LOWER=1",
+          "-DX0X_D9_IMA_PRECOMPUTE=1",
+          "-DDNBOX_DIAG_CHICAGO_EARLY_B=1",
+          "-DDNBOX_DIAG_HELD_CHICAGO_FIRST=1",
+          "-DDNBOX_DIAG_FMAC=1",
+          "-DDNBOX_S1_SILENT_ADVANCE=1",
+          "-DDNBOX_DIAG_PRENOTE_TOMS=1",
+          "-DDNBOX_DIAG_STEADY_VOICE=1",
+          "-DDNBOX_DIAG_IDLE_BREAK_EARLY=1",
+          "-DDNBOX_DIAG_PREPARED_LEAVES=1",
+          "-DDNBOX_DIAG_D9_STEADY_SYNTH=1",
+          "-DDNBOX_DIAG_CENTERED_FX=1",
+          "-DDNBOX_DIAG_CHICAGO_SPARSE=1",
+          "-DDNBOX_DIAG_HELD_BREAK_EARLY=1",
+          "-DDNBOX_DIAG_PREPARED_MAC=1",
+          "-DDNBOX_DIAG_INLINE_PREPARED_LADDER=1",
+          "-DDNBOX_DIAG_ARP_SKIP_QUIET=1",
+          "-DDNBOX_DIAG_CHICAGO_SETTLED_OUTPUT=1",
+          "-DDNBOX_DIAG_D9_FULL_MAC=1",
+          "-DDNBOX_DIAG_PEER_CHICAGO=1",
+          "-DDNBOX_DIAG_COMP_DB_BOUND=1",
+          "-DDNBOX_DIAG_ARP_LAZY_WORKER=1",
+          "-DDNBOX_DIAG_ARP_CHICAGO_FIRST=1",
+          "-DDNBOX_DIAG_LOWCUT_KERNEL=1",
+          "-DDNBOX_DIAG_D8_COMPACT_CONTROL=1",
+          "-DDNBOX_DIAG_COMP_STEREO=1",
+          "-DDNBOX_INPUT_STEADY_FRAME=1",
+          "-DDNBOX_INPUT_OUTLINE_WATCH=1",
+          "-DDNBOX_DIAG_D9_TOM_TRIPLE=1",
+          "-DDNBOX_DIAG_SPLIT_LOWER=1",
+          "-DX0X_CANVAS_TAPE=1",
+          "-DX0X_CANVAS_TAPE_FINAL=1",
+          "-DDNBOX_DIAG_CHICAGO_VOICE_SRAM=1",
+          "-DDNBOX_DIAG_S1_INLINE_DISPATCH=1",
+          "-DDNBOX_DIAG_S1_STEADY_EDGE=1",
+          "-DDNBOX_DIAG_D8_TOM_BODY=1",
+          "-DDNBOX_DIAG_D8_TOM_BODY_SRAM=1",
+          "-DDNBOX_DIAG_BREAK_CHICAGO_OVERLAP=1",
+          "-DDNBOX_DIAG_S1_SINE_RAM=1",
+          "-DDNBOX_DIAG_D8_RENDER_SRAM=1",
+          "-DDNBOX_DIAG_S1_ROOM_STEREO=1",
+          "-DDNBOX_DIAG_MASTER_STEREO_DJF=1",
+          "-DDNBOX_DIAG_D9_IMA_SAT16=1",
+          "-DDNBOX_DIAG_D9_SAMPLE_SHAPE_SPLIT=1",
+          "-DDNBOX_DIAG_D9_TANH_TAIL16=1",
+          "-DDNBOX_DIAG_D9_TANH_RAM=1",
+          "-DDNBOX_DIAG_D9_TOM_TRIPLE_TILE=1",
+          "-DDNBOX_DIAG_D8_HAT_SPLIT=1",
+          "-DDNBOX_DIAG_D9_TOM_PARTIAL_TILE=1",
+          "-DDNBOX_DIAG_S1_STAGED_LIVENESS=1",
+          "-DDNBOX_DIAG_S1_SETUP_SRAM=1",
+          "-DDNBOX_DIAG_D8_CLAP_SPLIT=1",
+          "-DDNBOX_DIAG_D8_CYM_STAGE_ORDER=1",
+          "-DDNBOX_DIAG_S1_NATIVE_FLOOR=1",
+          "-DDNBOX_DIAG_NATIVE_EXP_FLOOR=1",
+          "-DDNBOX_DIAG_S1_FIXED_WET_COEFFS=1",
+          "-DDNBOX_DIAG_S1_OUTLINE_KR=1",
+          "-DDNBOX_DIAG_S1_WIDEN_H16_INLINE=1",
+          "-DDNBOX_DIAG_CHICAGO_SPARSE_SECOND=1",
+          "-DDNBOX_INPUT_FAST_ADC_SLOT=1",
+          "-DDNBOX_INPUT_UNROLL_WATCH=1",
+          "-DDNBOX_DIAG_COMP_STEREO_SPLIT=1",
+          "-DDNBOX_DIAG_D9_SD_OUTLINE=1",
+          "-DDNBOX_TIMER5_COLD_POLL=1",
+          "-DDNBOX_DIAG_BREAK_IMA_TABLE=1",
+          "-DDNBOX_DIAG_S1_LATE_FOLD=1",
+          "-DDNBOX_DIAG_D8_CYM_BODY_SPLIT=1",
+          "-DDNBOX_DIAG_D8_CLIP_FMAC=1",
+          "-DDNBOX_DIAG_CHICAGO_DRIVE_SHIFT=1",
+          "-DDNBOX_DIAG_CHICAGO_FMA_WORD_ROUND=1",
+          "-DDNBOX_DIAG_CHICAGO_FMA_ALIGN=1",
+          "-DDNBOX_DIAG_D8_EXPM1_FMAC=1",
+          "-DDNBOX_D9_MIX_MONO_DIRECT=1",
+          "-DDNBOX_UI_TAPE_DMA_OVERLAY=1",
+          "-DDNBOX_DIAG_CHICAGO_SCHED_SRAM=1",
+          "-DDNBOX_DIAG_D9_SAMPLE_STEP1=1",
+          "-DDNBOX_DIAG_S1_DYNAMIC_SERIAL=1",
+          "-DDNBOX_DIAG_S1_DELAY_ON_TICK=1",
+          "-DDNBOX_DIAG_S1_DELAY_LADDER_SRAM=1",
+          "-DDNBOX_DIAG_S1_PACKED_COMP=1",
+          "-DDNBOX_DIAG_D9_SAMPLE_CARRY_RUNS=1",
+          "-DDNBOX_UI_TAPE_THIN_RASTER=1",
+          "-DDNBOX_DIAG_S1_NOKR_DRY_TILE=1",
+          "-DDNBOX_DIAG_S1_SHARED_DELAY=1",
+          "-DDNBOX_DIAG_D9_ENGINE_CENTER=1",
+          "-DDNBOX_DIAG_SEQ_CONTROL_SRAM=1",
+          "-DDNBOX_DIAG_RUNTIME_CONTROL_SRAM=1",
+          "-DDNBOX_DIAG_DRUM_CONTROL_SRAM=1",
+          "-DDNBOX_DIAG_CHICAGO_BACKEND_SRAM=1",
+          "-DDNBOX_DIAG_SHARE_TAN_MATH=1",
+          "-DDNBOX_DIAG_D8_TOM_SKIN_ZERO_SHAPER=1",
+          "-DDNBOX_DIAG_S1_ROOM_SPAN=1",
+          "-DDNBOX_DIAG_SEQ_FIRE_SRAM=1",
+          "-DDNBOX_DIAG_S1_KR16=1",
+          "-DDNBOX_DIAG_BREAK_FORWARD_SPAN=1",
+          "-DDNBOX_DIAG_S1_KR16_SLOPE=1",
+          "-DDNBOX_DIAG_D9_TANH_SEED_PACK=1",
+          "-DDNBOX_DIAG_D9_COMPACT_SPEC=1",
+          "-DENG_TAIL_CS=24",
+          "-DDNBOX_DIAG_BUSY_808_TOMS=1",
+          "-DDNBOX_DIAG_DELAY_CODE_LEASE=1",
+          "-DDNBOX_DIAG_MASTER_EACH_SPAN=1",
+          "-DDNBOX_DIAG_S1_906_SPLIT=1",
+          "-DX0X_CORE_PLAN=3",
+          "-DDNBOX_S1_SKIP_FIXED=1",
+          "-DDNBOX_S1_LAZY_PEER=1",
+          "-DDNBOX_S1_WORK_SPLIT=1",
+          "-DDNBOX_S1_SPLIT_START=2",
+          "-DS1C_SPLIT_SPAN=256u",
+          "-mcpu=r3",
+          "-mfprev1",
+          "-ffp-contract=off",
+          "-DBOARD_SMK37=1",
+          "-DSMK_MODEL=\"SMK-37 Elite\"",
+          "-Ifirmware/hal",
+          "-Ifirmware/src",
+          "-Ibuild/recovery-fmac-elite/smk37-elite/gen",
+          "-DX0X_FITTAB_RODATA=1",
+          "-DX0X_FITTAB_IN_APP=1",
+          "-DX0X_CHI_FACTORY_COL=1",
+          "-DX0X_USB_37ELITE=1",
+          "-DX0X_UI_SMALL_CANVAS=1",
+          "-DX0X_WOBBLE=0",
+          "-DX0X_DEV_WOBBLE=1",
+          "-idirafter",
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/include",
+          "-DFELUCCA_ID=\"SMK-37 Elite_900\"",
+          "-DFELUCCA_DATA_FAMILY=\"X0X\"",
+          "-DFELUCCA_DATA_UNTAGGED_OK=0",
+          "-DX0X_VERSION=\"0.0.31\"",
+          "-DX0X_GIT_SHA=\"e21542a9\"",
+          "-DX0X_ORIGINAL_SYNTH=1",
+          "-Iexperiments/original_synth",
+          "-Iexperiments/wobble",
+          "-DX0X_SYNTHONE_PATCH=1",
+          "-DX0X_S1C=1",
+          "-DX0X_S1_LEGACY_FDATA=0",
+          "-DX0X_GFINAL_CHANCE_PROBE=1",
+          "-fno-fast-math",
+          "-ffp-contract=off",
+          "-DNDEBUG",
+          "-DORIGINAL_USE_SOFT_FMA",
+          "-DMIAMI_FX_NO_HOST_FENV",
+          "-DX0X_FAST_FMA",
+          "-c",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/fixture.c",
+          "-o",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/0/f.o",
+          "-fno-unroll-loops",
+          "-I/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/0",
+          "-Ifirmware/src/dsp",
+          "-Iexperiments/original_synth"
+        ],
+        [
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/clang",
+          "-target",
+          "pi32v2",
+          "-c",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/start.S",
+          "-o",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/0/start.o"
+        ],
+        [
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld",
+          "--gc-sections",
+          "-T",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/app.ld",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/0/start.o",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/0/f.o",
+          "-o",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/0/fixture.elf"
+        ],
+        [
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/objcopy",
+          "-O",
+          "binary",
+          "-j",
+          ".micro",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/0/fixture.elf",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/0/micro.bin"
+        ],
+        [
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/objcopy",
+          "-O",
+          "binary",
+          "-j",
+          ".marker",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/0/fixture.elf",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/0/marker.bin"
+        ]
+      ]
+    },
+    {
+      "elf": "/workspace/scratch/108720a099e0/shared-floor-native-source/build/recovery-shared-floor-elite/smk37-elite/x0x.elf",
+      "sha256": "ce2c0f3519288a885f55a43232f41a5058d367c1768636d2b7746311ecdaa220",
+      "flags": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc",
+      "source": "69f75a6e13eb836338526a7ddfa0892cf36f61a7902530727b30496bfebd20eb",
+      "commit": "73555c670aaae1b83eaa60e51c299328160f4a9e",
+      "entry_addresses": {
+        "_rt_start": "0x1c00400",
+        "_rt_load": "0x2085fc8",
+        "_rt_end": "0x1c0111c",
+        "_data_start": "0x1c3b300",
+        "_data_load": "0x2086ce4",
+        "_data_end": "0x1c3b57c",
+        "_s1_hot_load": "0x2000180",
+        "_s1_hot_start": "0x1c08000",
+        "_s1_hot_load_end": "0x200c66c",
+        "s1_hot_delta": "0x1c52610",
+        "fm1_delay_code_delta": "0x1c52608",
+        "fm_floorf": "0x2002430",
+        "fm_wrap_pi": "0x2007b3e",
+        "floor_mul": "0x201a7ce",
+        "d9_shape_other": "0x200243a",
+        "ui_miami_wave_value": "0x204119e",
+        "disc": "0x2040bc4",
+        "cv_tape_capturing": "0x1c3b680",
+        "cv_tape_error": "0x1c3b684",
+        "cv_y0": "0x1c3b68c",
+        "cv_y1": "0x1c3b690",
+        "cv_oy": "0x1c3b688",
+        "cv_tape_used": "0x1c3b602",
+        "cv_store": "0x1c53900",
+        "original_chicago_fx2_compact_init": "0x20173b0",
+        "select_cold": "0x205ecb4"
+      },
+      "commands": [
+        [
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/clang",
+          "-target",
+          "pi32v2",
+          "-O2",
+          "-ffunction-sections",
+          "-fdata-sections",
+          "-fno-builtin",
+          "-Wall",
+          "-Wno-unused-function",
+          "-DDNBOX_S1_COMMIT_TILE=1",
+          "-DDNBOX_S1_PREFILL_LOWER=1",
+          "-DX0X_D9_IMA_PRECOMPUTE=1",
+          "-DDNBOX_DIAG_CHICAGO_EARLY_B=1",
+          "-DDNBOX_DIAG_HELD_CHICAGO_FIRST=1",
+          "-DDNBOX_DIAG_FMAC=1",
+          "-DDNBOX_S1_SILENT_ADVANCE=1",
+          "-DDNBOX_DIAG_PRENOTE_TOMS=1",
+          "-DDNBOX_DIAG_STEADY_VOICE=1",
+          "-DDNBOX_DIAG_IDLE_BREAK_EARLY=1",
+          "-DDNBOX_DIAG_PREPARED_LEAVES=1",
+          "-DDNBOX_DIAG_D9_STEADY_SYNTH=1",
+          "-DDNBOX_DIAG_CENTERED_FX=1",
+          "-DDNBOX_DIAG_CHICAGO_SPARSE=1",
+          "-DDNBOX_DIAG_HELD_BREAK_EARLY=1",
+          "-DDNBOX_DIAG_PREPARED_MAC=1",
+          "-DDNBOX_DIAG_INLINE_PREPARED_LADDER=1",
+          "-DDNBOX_DIAG_ARP_SKIP_QUIET=1",
+          "-DDNBOX_DIAG_CHICAGO_SETTLED_OUTPUT=1",
+          "-DDNBOX_DIAG_D9_FULL_MAC=1",
+          "-DDNBOX_DIAG_PEER_CHICAGO=1",
+          "-DDNBOX_DIAG_COMP_DB_BOUND=1",
+          "-DDNBOX_DIAG_ARP_LAZY_WORKER=1",
+          "-DDNBOX_DIAG_ARP_CHICAGO_FIRST=1",
+          "-DDNBOX_DIAG_LOWCUT_KERNEL=1",
+          "-DDNBOX_DIAG_D8_COMPACT_CONTROL=1",
+          "-DDNBOX_DIAG_COMP_STEREO=1",
+          "-DDNBOX_INPUT_STEADY_FRAME=1",
+          "-DDNBOX_INPUT_OUTLINE_WATCH=1",
+          "-DDNBOX_DIAG_D9_TOM_TRIPLE=1",
+          "-DDNBOX_DIAG_SPLIT_LOWER=1",
+          "-DX0X_CANVAS_TAPE=1",
+          "-DX0X_CANVAS_TAPE_FINAL=1",
+          "-DDNBOX_DIAG_CHICAGO_VOICE_SRAM=1",
+          "-DDNBOX_DIAG_S1_INLINE_DISPATCH=1",
+          "-DDNBOX_DIAG_S1_STEADY_EDGE=1",
+          "-DDNBOX_DIAG_D8_TOM_BODY=1",
+          "-DDNBOX_DIAG_D8_TOM_BODY_SRAM=1",
+          "-DDNBOX_DIAG_BREAK_CHICAGO_OVERLAP=1",
+          "-DDNBOX_DIAG_S1_SINE_RAM=1",
+          "-DDNBOX_DIAG_D8_RENDER_SRAM=1",
+          "-DDNBOX_DIAG_S1_ROOM_STEREO=1",
+          "-DDNBOX_DIAG_MASTER_STEREO_DJF=1",
+          "-DDNBOX_DIAG_D9_IMA_SAT16=1",
+          "-DDNBOX_DIAG_D9_SAMPLE_SHAPE_SPLIT=1",
+          "-DDNBOX_DIAG_D9_TANH_TAIL16=1",
+          "-DDNBOX_DIAG_D9_TANH_RAM=1",
+          "-DDNBOX_DIAG_D9_TOM_TRIPLE_TILE=1",
+          "-DDNBOX_DIAG_D8_HAT_SPLIT=1",
+          "-DDNBOX_DIAG_D9_TOM_PARTIAL_TILE=1",
+          "-DDNBOX_DIAG_S1_STAGED_LIVENESS=1",
+          "-DDNBOX_DIAG_S1_SETUP_SRAM=1",
+          "-DDNBOX_DIAG_D8_CLAP_SPLIT=1",
+          "-DDNBOX_DIAG_D8_CYM_STAGE_ORDER=1",
+          "-DDNBOX_DIAG_S1_NATIVE_FLOOR=1",
+          "-DDNBOX_DIAG_NATIVE_EXP_FLOOR=1",
+          "-DDNBOX_DIAG_S1_FIXED_WET_COEFFS=1",
+          "-DDNBOX_DIAG_S1_OUTLINE_KR=1",
+          "-DDNBOX_DIAG_S1_WIDEN_H16_INLINE=1",
+          "-DDNBOX_DIAG_CHICAGO_SPARSE_SECOND=1",
+          "-DDNBOX_INPUT_FAST_ADC_SLOT=1",
+          "-DDNBOX_INPUT_UNROLL_WATCH=1",
+          "-DDNBOX_DIAG_COMP_STEREO_SPLIT=1",
+          "-DDNBOX_DIAG_D9_SD_OUTLINE=1",
+          "-DDNBOX_TIMER5_COLD_POLL=1",
+          "-DDNBOX_DIAG_BREAK_IMA_TABLE=1",
+          "-DDNBOX_DIAG_S1_LATE_FOLD=1",
+          "-DDNBOX_DIAG_D8_CYM_BODY_SPLIT=1",
+          "-DDNBOX_DIAG_D8_CLIP_FMAC=1",
+          "-DDNBOX_DIAG_CHICAGO_DRIVE_SHIFT=1",
+          "-DDNBOX_DIAG_CHICAGO_FMA_WORD_ROUND=1",
+          "-DDNBOX_DIAG_CHICAGO_FMA_ALIGN=1",
+          "-DDNBOX_DIAG_D8_EXPM1_FMAC=1",
+          "-DDNBOX_D9_MIX_MONO_DIRECT=1",
+          "-DDNBOX_UI_TAPE_DMA_OVERLAY=1",
+          "-DDNBOX_DIAG_CHICAGO_SCHED_SRAM=1",
+          "-DDNBOX_DIAG_D9_SAMPLE_STEP1=1",
+          "-DDNBOX_DIAG_S1_DYNAMIC_SERIAL=1",
+          "-DDNBOX_DIAG_S1_DELAY_ON_TICK=1",
+          "-DDNBOX_DIAG_S1_DELAY_LADDER_SRAM=1",
+          "-DDNBOX_DIAG_S1_PACKED_COMP=1",
+          "-DDNBOX_DIAG_D9_SAMPLE_CARRY_RUNS=1",
+          "-DDNBOX_UI_TAPE_THIN_RASTER=1",
+          "-DDNBOX_DIAG_S1_NOKR_DRY_TILE=1",
+          "-DDNBOX_DIAG_S1_SHARED_DELAY=1",
+          "-DDNBOX_DIAG_D9_ENGINE_CENTER=1",
+          "-DDNBOX_DIAG_SEQ_CONTROL_SRAM=1",
+          "-DDNBOX_DIAG_RUNTIME_CONTROL_SRAM=1",
+          "-DDNBOX_DIAG_DRUM_CONTROL_SRAM=1",
+          "-DDNBOX_DIAG_CHICAGO_BACKEND_SRAM=1",
+          "-DDNBOX_DIAG_SHARE_TAN_MATH=1",
+          "-DDNBOX_DIAG_D8_TOM_SKIN_ZERO_SHAPER=1",
+          "-DDNBOX_DIAG_S1_ROOM_SPAN=1",
+          "-DDNBOX_DIAG_SEQ_FIRE_SRAM=1",
+          "-DDNBOX_DIAG_S1_KR16=1",
+          "-DDNBOX_DIAG_BREAK_FORWARD_SPAN=1",
+          "-DDNBOX_DIAG_S1_KR16_SLOPE=1",
+          "-DDNBOX_DIAG_D9_TANH_SEED_PACK=1",
+          "-DDNBOX_DIAG_D9_COMPACT_SPEC=1",
+          "-DENG_TAIL_CS=24",
+          "-DDNBOX_DIAG_BUSY_808_TOMS=1",
+          "-DDNBOX_DIAG_DELAY_CODE_LEASE=1",
+          "-DDNBOX_DIAG_MASTER_EACH_SPAN=1",
+          "-DDNBOX_DIAG_S1_906_SPLIT=1",
+          "-DX0X_CORE_PLAN=3",
+          "-DDNBOX_S1_SKIP_FIXED=1",
+          "-DDNBOX_S1_LAZY_PEER=1",
+          "-DDNBOX_S1_WORK_SPLIT=1",
+          "-DDNBOX_S1_SPLIT_START=2",
+          "-DS1C_SPLIT_SPAN=256u",
+          "-mcpu=r3",
+          "-mfprev1",
+          "-ffp-contract=off",
+          "-DBOARD_SMK37=1",
+          "-DSMK_MODEL=\"SMK-37 Elite\"",
+          "-Ifirmware/hal",
+          "-Ifirmware/src",
+          "-Ibuild/recovery-shared-floor-elite/smk37-elite/gen",
+          "-DX0X_FITTAB_RODATA=1",
+          "-DX0X_FITTAB_IN_APP=1",
+          "-DX0X_CHI_FACTORY_COL=1",
+          "-DX0X_USB_37ELITE=1",
+          "-DX0X_UI_SMALL_CANVAS=1",
+          "-DX0X_WOBBLE=0",
+          "-DX0X_DEV_WOBBLE=1",
+          "-idirafter",
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/include",
+          "-DFELUCCA_ID=\"SMK-37 Elite_900\"",
+          "-DFELUCCA_DATA_FAMILY=\"X0X\"",
+          "-DFELUCCA_DATA_UNTAGGED_OK=0",
+          "-DX0X_VERSION=\"0.0.31\"",
+          "-DX0X_GIT_SHA=\"73555c67\"",
+          "-DX0X_ORIGINAL_SYNTH=1",
+          "-Iexperiments/original_synth",
+          "-Iexperiments/wobble",
+          "-DX0X_SYNTHONE_PATCH=1",
+          "-DX0X_S1C=1",
+          "-DX0X_S1_LEGACY_FDATA=0",
+          "-DX0X_GFINAL_CHANCE_PROBE=1",
+          "-fno-fast-math",
+          "-ffp-contract=off",
+          "-DNDEBUG",
+          "-DORIGINAL_USE_SOFT_FMA",
+          "-DMIAMI_FX_NO_HOST_FENV",
+          "-DX0X_FAST_FMA",
+          "-c",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/fixture.c",
+          "-o",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/1/f.o",
+          "-fno-unroll-loops",
+          "-I/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/1",
+          "-Ifirmware/src/dsp",
+          "-Iexperiments/original_synth"
+        ],
+        [
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/clang",
+          "-target",
+          "pi32v2",
+          "-c",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/start.S",
+          "-o",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/1/start.o"
+        ],
+        [
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld",
+          "--gc-sections",
+          "-T",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/app.ld",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/1/start.o",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/1/f.o",
+          "-o",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/1/fixture.elf"
+        ],
+        [
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/objcopy",
+          "-O",
+          "binary",
+          "-j",
+          ".micro",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/1/fixture.elf",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/1/micro.bin"
+        ],
+        [
+          "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/objcopy",
+          "-O",
+          "binary",
+          "-j",
+          ".marker",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/1/fixture.elf",
+          "/workspace/scratch/108720a099e0/shared-floor-recovery/native-probe/run02/1/marker.bin"
+        ]
+      ]
+    }
+  ],
+  "vector_count": 10477,
+  "emulator": "b7b8f392794537764ad421d3149d2ad2b7ca7220af2cb5d4666a0f98dce887cd",
+  "sources": {
+    "fixture.c": "f83f19bb07707cb28a598ffa7443a8628b1f29b31feb3c8e89caad0243de235f",
+    "run.py": "2ca71d759d806427cb1f4734239debee33df32ab20bcb5eb0daca43df9dd7887",
+    "vectors.py": "a41f1483d18af849611ce826b8da9a3674b24b4ba29c1409003b2ea246f05c91",
+    "start.S": "f4a5286a5f3cf82e27b46af718284241ee286850abcd2b52f26c116766a9c20c",
+    "app.ld": "61891a2c6adec0a6ef7859eec5708870ab944135f09ac436488c2887895a6680"
+  },
+  "results": [
+    {
+      "mode": 0,
+      "copy": 0,
+      "input_count": 1024,
+      "counts": [
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        },
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        }
+      ],
+      "bytes": 4096,
+      "sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+    },
+    {
+      "mode": 0,
+      "copy": 0,
+      "input_count": 1024,
+      "counts": [
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        },
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        }
+      ],
+      "bytes": 4096,
+      "sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+    },
+    {
+      "mode": 0,
+      "copy": 0,
+      "input_count": 1024,
+      "counts": [
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        },
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        }
+      ],
+      "bytes": 4096,
+      "sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+    },
+    {
+      "mode": 0,
+      "copy": 0,
+      "input_count": 1024,
+      "counts": [
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        },
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        }
+      ],
+      "bytes": 4096,
+      "sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+    },
+    {
+      "mode": 0,
+      "copy": 0,
+      "input_count": 1024,
+      "counts": [
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        },
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        }
+      ],
+      "bytes": 4096,
+      "sha256": "0ddbe15c9cd7323104e778f706db794a5bb284039d6d05e10a556ed54cbb5d42"
+    },
+    {
+      "mode": 0,
+      "copy": 0,
+      "input_count": 1024,
+      "counts": [
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        },
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        }
+      ],
+      "bytes": 4096,
+      "sha256": "dec547ad0c07cfdd92ba4aba32794f1e61d1c97c5825519d571784bce6465a5d"
+    },
+    {
+      "mode": 0,
+      "copy": 0,
+      "input_count": 1024,
+      "counts": [
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        },
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        }
+      ],
+      "bytes": 4096,
+      "sha256": "3bc7cae6686a910e6fbe8f7e816f7cc21fe97ea6639f3aa88fa9d42c571f402a"
+    },
+    {
+      "mode": 0,
+      "copy": 0,
+      "input_count": 1024,
+      "counts": [
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        },
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        }
+      ],
+      "bytes": 4096,
+      "sha256": "3bc7cae6686a910e6fbe8f7e816f7cc21fe97ea6639f3aa88fa9d42c571f402a"
+    },
+    {
+      "mode": 0,
+      "copy": 0,
+      "input_count": 1024,
+      "counts": [
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        },
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        }
+      ],
+      "bytes": 4096,
+      "sha256": "3bc7cae6686a910e6fbe8f7e816f7cc21fe97ea6639f3aa88fa9d42c571f402a"
+    },
+    {
+      "mode": 0,
+      "copy": 0,
+      "input_count": 1024,
+      "counts": [
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        },
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        }
+      ],
+      "bytes": 4096,
+      "sha256": "8a1929d95f69896d85c52d32d97b2944f74955f027f1f1cf738ebb9b410f3de0"
+    },
+    {
+      "mode": 0,
+      "copy": 0,
+      "input_count": 237,
+      "counts": [
+        {
+          "fm_floorf": 237,
+          "convert": 237,
+          "restore": 237
+        },
+        {
+          "fm_floorf": 237,
+          "convert": 237,
+          "restore": 237
+        }
+      ],
+      "bytes": 948,
+      "sha256": "3cb62774ac17137d64a19f3e9063b2d3f75ef6b5a9fcf32b1b555b4387ceb89d"
+    },
+    {
+      "mode": 0,
+      "copy": 1,
+      "input_count": 1024,
+      "counts": [
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        },
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        }
+      ],
+      "bytes": 4096,
+      "sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+    },
+    {
+      "mode": 0,
+      "copy": 1,
+      "input_count": 1024,
+      "counts": [
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        },
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        }
+      ],
+      "bytes": 4096,
+      "sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+    },
+    {
+      "mode": 0,
+      "copy": 1,
+      "input_count": 1024,
+      "counts": [
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        },
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        }
+      ],
+      "bytes": 4096,
+      "sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+    },
+    {
+      "mode": 0,
+      "copy": 1,
+      "input_count": 1024,
+      "counts": [
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        },
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        }
+      ],
+      "bytes": 4096,
+      "sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+    },
+    {
+      "mode": 0,
+      "copy": 1,
+      "input_count": 1024,
+      "counts": [
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        },
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        }
+      ],
+      "bytes": 4096,
+      "sha256": "0ddbe15c9cd7323104e778f706db794a5bb284039d6d05e10a556ed54cbb5d42"
+    },
+    {
+      "mode": 0,
+      "copy": 1,
+      "input_count": 1024,
+      "counts": [
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        },
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        }
+      ],
+      "bytes": 4096,
+      "sha256": "dec547ad0c07cfdd92ba4aba32794f1e61d1c97c5825519d571784bce6465a5d"
+    },
+    {
+      "mode": 0,
+      "copy": 1,
+      "input_count": 1024,
+      "counts": [
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        },
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        }
+      ],
+      "bytes": 4096,
+      "sha256": "3bc7cae6686a910e6fbe8f7e816f7cc21fe97ea6639f3aa88fa9d42c571f402a"
+    },
+    {
+      "mode": 0,
+      "copy": 1,
+      "input_count": 1024,
+      "counts": [
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        },
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        }
+      ],
+      "bytes": 4096,
+      "sha256": "3bc7cae6686a910e6fbe8f7e816f7cc21fe97ea6639f3aa88fa9d42c571f402a"
+    },
+    {
+      "mode": 0,
+      "copy": 1,
+      "input_count": 1024,
+      "counts": [
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        },
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        }
+      ],
+      "bytes": 4096,
+      "sha256": "3bc7cae6686a910e6fbe8f7e816f7cc21fe97ea6639f3aa88fa9d42c571f402a"
+    },
+    {
+      "mode": 0,
+      "copy": 1,
+      "input_count": 1024,
+      "counts": [
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        },
+        {
+          "fm_floorf": 1024,
+          "convert": 1024,
+          "restore": 1024
+        }
+      ],
+      "bytes": 4096,
+      "sha256": "8a1929d95f69896d85c52d32d97b2944f74955f027f1f1cf738ebb9b410f3de0"
+    },
+    {
+      "mode": 0,
+      "copy": 1,
+      "input_count": 237,
+      "counts": [
+        {
+          "fm_floorf": 237,
+          "convert": 237,
+          "restore": 237
+        },
+        {
+          "fm_floorf": 237,
+          "convert": 237,
+          "restore": 237
+        }
+      ],
+      "bytes": 948,
+      "sha256": "3cb62774ac17137d64a19f3e9063b2d3f75ef6b5a9fcf32b1b555b4387ceb89d"
+    },
+    {
+      "mode": 1,
+      "copy": 0,
+      "input_count": 55,
+      "counts": [
+        {
+          "fm_floorf": 275,
+          "fm_wrap_pi": 55,
+          "d9_shape_other": 55,
+          "floor_mul": 55,
+          "ui_miami_wave_value": 55
+        },
+        {
+          "fm_floorf": 275,
+          "fm_wrap_pi": 55,
+          "d9_shape_other": 55,
+          "floor_mul": 55,
+          "ui_miami_wave_value": 55
+        }
+      ],
+      "bytes": 1320,
+      "sha256": "29ad6714654d7504af69e1b5e606ff1d4a1ef4bed2b4a3dfc03ba9c04dc8090b"
+    },
+    {
+      "mode": 2,
+      "copy": 0,
+      "input_count": 55,
+      "counts": [
+        {
+          "fm_floorf": 55,
+          "disc": 55
+        },
+        {
+          "fm_floorf": 55,
+          "disc": 55
+        }
+      ],
+      "bytes": 1320,
+      "sha256": "36055765ae430152305d0751e32c40300b0fbbdbaf110faf320bdc0aded4321e"
+    },
+    {
+      "mode": 3,
+      "copy": 0,
+      "input_count": 1,
+      "counts": [
+        {
+          "fm_floorf": 288,
+          "select_cold": 1
+        },
+        {
+          "fm_floorf": 288,
+          "select_cold": 1
+        }
+      ],
+      "bytes": 4576,
+      "sha256": "fa38b29fb03edf473d1763e7307bed21c6a2c1c434952cb4aa7d62a9afefa201"
+    },
+    {
+      "mode": 4,
+      "copy": 0,
+      "input_count": 1,
+      "counts": [
+        {
+          "fm_floorf": 0,
+          "select_cold": 1
+        },
+        {
+          "fm_floorf": 0,
+          "select_cold": 1
+        }
+      ],
+      "bytes": 4576,
+      "sha256": "7deb671d068f11a9bdb2a0b226613cb647343ee35bb5d2bdbb499d41e81b376f"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "status": "INPUTS_AND_NATIVE_PROOF_VERIFIED_NO_GUEST_YET",
+  "source_commit": "071b7de448f31a94411625a1d189025d3e3acd35",
+  "native_proof": {
+    "path": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/receipt.json",
+    "bytes": 958,
+    "sha256": "88229be88df7261368195cae1a94d12098b0499cb1ad97a2d7b9f964a4352909"
+  },
+  "native_suites": {
+    "controls": {
+      "path": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/run01/controls/receipt.json",
+      "bytes": 172637,
+      "sha256": "611f4fb3416dfb4d494e7453fb967d7ad36a423785f050f0e5faaa3cc4890895"
+    },
+    "ranges": {
+      "path": "/workspace/scratch/108720a099e0/shared-control-batch-recovery/native-probe/run01/ranges/receipt.json",
+      "bytes": 266802,
+      "sha256": "4061abaa0ac10392db1e5512af34c130a839b82dfbb88a08d80c1ce5720d0657"
+    }
+  },
+  "runner": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/run_placement_trial.py",
+    "bytes": 11983,
+    "sha256": "ae3d25af856e2710470a138a7e15c753e03ce475849c188c30d8af7d941e7700"
+  },
+  "immediate_comparator": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "scenes": {
+    "660": {
+      "stage_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-control-batch-elite-p660-owner-b-receipt.json",
+        "bytes": 6548,
+        "sha256": "fb416d700fc68e7b1c3f37ca0475724031bad69d9e0847afd97b510e67c2d348"
+      },
+      "project": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-control-batch-elite-p660-owner-b/project.objects",
+        "bytes": 4997,
+        "sha256": "9926549dd616d382487f859e36d470cb95e6aa86e918334a08a35d41a8e4edb1"
+      },
+      "all150_equal_to_fmac": true,
+      "outside_protected_seed_equal_to_fmac": true,
+      "usb_script": "4400:923058;4403:923458;4406:923758;4409:923b58;4412:923e58;4415:924158",
+      "usb_script_identical_to_fmac": true
+    },
+    "893": {
+      "stage_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-control-batch-elite-p893-owner-a-receipt.json",
+        "bytes": 6573,
+        "sha256": "267a459f0701640aa6008be3482f97826dd8de020e9f8486ea2287ce90e4cd07"
+      },
+      "project": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-shared-control-batch-elite-p893-owner-a/project.objects",
+        "bytes": 4998,
+        "sha256": "65e4528a79e3cc068130048f36454bf6f02e9de8cba22b7cd86729db86cf5ca7"
+      },
+      "all150_equal_to_fmac": true,
+      "outside_protected_seed_equal_to_fmac": true,
+      "usb_script": "4400:913058;4403:913458;4406:913758;4409:913b58;4412:913e58;4415:914158",
+      "usb_script_identical_to_fmac": true
+    }
+  }
+}

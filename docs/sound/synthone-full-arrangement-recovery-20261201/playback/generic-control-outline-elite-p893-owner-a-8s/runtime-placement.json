@@ -1,0 +1,129 @@
+{
+  "status": "RUNTIME_BINDING_VERIFIED",
+  "scope": "Completed strict capture sidecar; no new guest or instruction observer",
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/generic-control-outline-native-source/build/recovery-generic-control-outline-elite/smk37-elite/x0x.elf",
+    "bytes": 671600,
+    "sha256": "b4e6d165a3121842ef87442db76436c95338af1ffcc3b8b2ee06099689613ea2"
+  },
+  "app": {
+    "path": "/workspace/scratch/108720a099e0/generic-control-outline-native-source/build/recovery-generic-control-outline-elite/smk37-elite/x0x.bin",
+    "bytes": 552612,
+    "sha256": "c72c7a9a9f7e189710d31c52cf122e5be1330e50268b036402089f84b104de43"
+  },
+  "ram": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p893-owner-a-8s/shift0/ram.bin",
+    "bytes": 1048576,
+    "sha256": "bad7e930e3f1d294fae32acab7dcd298838a1db114783ca5d519f8d73f88399e"
+  },
+  "report": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/generic-control-outline-elite-p893-owner-a-8s/report.json",
+    "bytes": 6947,
+    "sha256": "b8b37f9d2b8115df91ecb216cb20c6316efade59150582995842b32e9f320155"
+  },
+  "selectors": {
+    "s1_hot_delta": 4290805376,
+    "s1_hot_delta_hex": "0xffc07e80",
+    "expected_hot_delta": 4290805376,
+    "fm1_delay_code_delta": 0
+  },
+  "permanent": {
+    "linked_load": "0x02000180",
+    "linked_end": "0x0200c6c0",
+    "ram_start": "0x01c08000",
+    "ram_end": "0x01c14540",
+    "bytes": 50496,
+    "ram_code_matches_linked_app": true,
+    "sha256": "799b1de94df3e6ea3eda91dbbff7ff2d241c8146602caee8b293eae249fe1405"
+  },
+  "delay_ring": {
+    "start": "0x01c14540",
+    "end": "0x01c3b000",
+    "bytes": 158400,
+    "former_lease_bytes": 86180,
+    "former_lease_end": "0x01c295e4",
+    "gap_to_crt_bytes": 704,
+    "nonzero_bytes_inside_former_lease": 66841,
+    "nonzero_bytes_after_former_lease": 56291,
+    "sha256": "1aa659f33d0fd5740de41e49677266116269fceeb9db4d7e9f2c2fd178abca85"
+  },
+  "render_entries": [
+    {
+      "name": "s1c_render",
+      "bytes": 4626,
+      "linked_entry": "0x0200a088",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c11f08"
+    },
+    {
+      "name": "split_upper",
+      "bytes": 414,
+      "linked_entry": "0x0200b29a",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c1311a"
+    },
+    {
+      "name": "split_lfo_active",
+      "bytes": 100,
+      "linked_entry": "0x0200b438",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c132b8"
+    },
+    {
+      "name": "finish_room_span",
+      "bytes": 1842,
+      "linked_entry": "0x0200b49c",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c1331c"
+    },
+    {
+      "name": "s1u_phaser_run",
+      "bytes": 236,
+      "linked_entry": "0x0200c248",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c140c8"
+    },
+    {
+      "name": "phaser_ch",
+      "bytes": 332,
+      "linked_entry": "0x0200bf9a",
+      "region": "permanent",
+      "selected_entry_with_region_selector": "0x01c13e1a"
+    },
+    {
+      "name": "voice_run",
+      "bytes": 472,
+      "linked_entry": "0x0201c096",
+      "region": "lease",
+      "selected_entry_with_region_selector": "0x0201c096"
+    }
+  ],
+  "final_core1_mailbox": {
+    "job": 2665,
+    "arg": 0,
+    "fn": 29438234,
+    "check": 239133315,
+    "poll": 34107484,
+    "park": 0,
+    "alive": 1,
+    "done": 2665,
+    "bad": 0,
+    "bad_job": 0,
+    "bad_done": 0,
+    "bad_fn": 0,
+    "parked": 0,
+    "poll_max": 1658,
+    "fn_hex": "0x01c1311a",
+    "fn_exact_symbols": [
+      "split_upper"
+    ]
+  },
+  "qualification": {
+    "all150_verified": true,
+    "load_verified": true,
+    "guard_activations": 1,
+    "full_drum_tails": false,
+    "overall_pass": false
+  },
+  "limitation": "Captured selectors and resident bytes bind the audited source entry routing after lease reclamation. This is not a per-instruction PC trace or proof of every possible runtime path."
+}

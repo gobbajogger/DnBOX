@@ -1,0 +1,25 @@
+fmac-native-source/firmware/src/app/ui.c:6293:    if (cv_tape_capturing) { CV_RECORD_FLOAT(CVT_DISC, (int)fm_floorf(cy-r-1), (int)(cy+r+2), c, cx,cy,r); return; }
+fmac-native-source/firmware/src/app/ui.c:6295:    int32_t x0 = (int32_t)fm_floorf(cx - r - 1.0f), x1 = (int32_t)(cx + r + 1.0f);
+fmac-native-source/firmware/src/app/ui.c:6296:    int32_t y0 = (int32_t)fm_floorf(cy - r - 1.0f), y1 = (int32_t)(cy + r + 1.0f), x, y;
+fmac-native-source/firmware/src/app/ui.c:9796:    return 1.f - 4.f * fm_fabsf(phase - fm_floorf(phase) - .5f);
+fmac-native-source/firmware/src/app/ui_waveform.h:13:    phase -= fm_floorf(phase);
+fmac-native-source/firmware/src/app/ui_waveform.h:17:        float shifted=phase-duty; shifted-=fm_floorf(shifted);
+fmac-native-source/firmware/src/app/chicago_crush.h:78:        float q = fm_floorf(x * c1 + 0.5f) * g;
+fmac-native-source/firmware/src/app/ui_glyph_renderer.h:13:    int xmin=(int)fm_floorf((x0<x1?x0:x1)-r-.5f);
+fmac-native-source/firmware/src/app/ui_glyph_renderer.h:14:    int xmax=(int)fm_floorf((x0>x1?x0:x1)+r+.5f);
+fmac-native-source/firmware/src/app/ui_glyph_renderer.h:15:    int ymin=(int)fm_floorf((y0<y1?y0:y1)-r-.5f);
+fmac-native-source/firmware/src/app/ui_glyph_renderer.h:16:    int ymax=(int)fm_floorf((y0>y1?y0:y1)+r+.5f);
+fmac-native-source/firmware/src/app/ui_glyph_renderer.h:38:        cv_tape_write(CVT_POLY,(int)fm_floorf(lo-1.5f),(int)fm_floorf(hi+2.5f),args,sizeof args,xy,2*n*sizeof *xy);
+fmac-native-source/firmware/src/dsp/drum909_dsp.h:341:        float q = fm_floorf(x * s->c1 + 0.5f) * s->g;
+fmac-native-source/firmware/src/dsp/s1c/s1c.c:40:#define fm_floorf floorf
+fmac-native-source/firmware/src/dsp/s1c/s1c.c:63:        dt -= fm_floorf(dt);
+fmac-native-source/firmware/src/dsp/drum808.c:192:    n = fm_floorf(x + 0.5f);
+fmac-native-source/firmware/src/dsp/drum808.c:214:    float fl = fm_floorf(v.hi);
+fmac-native-source/firmware/src/dsp/drum808.c:224:    return u + (uint32_t)(int32_t)fm_floorf(fr + 0.5f);
+fmac-native-source/firmware/src/dsp/drum808.c:231:    float fl = fm_floorf(p.hi);
+fmac-native-source/firmware/src/dsp/drum808.c:1990:        v = fm_floorf(x * p->steps + 0.5f) / p->steps;
+fmac-native-source/firmware/src/dsp/fastmath.h:56:FM_ONE float fm_floorf(float x)
+fmac-native-source/firmware/src/dsp/fastmath.h:95:    float fl = fm_floorf(x + 0.5f);
+fmac-native-source/firmware/src/dsp/fastmath.h:112:    float n = fm_floorf(scaled);
+fmac-native-source/firmware/src/dsp/fastmath.h:200:    float k = fm_floorf(fm_mac_add(0.5f, x, 1.0f / FM_TWO_PI));
+fmac-native-source/firmware/src/dsp/fastmath.h:228:    float x = ph - fm_floorf(ph + 0.5f);          /* [-0.5, 0.5) */

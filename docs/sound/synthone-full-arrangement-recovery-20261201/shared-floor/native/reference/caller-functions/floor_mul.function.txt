@@ -1,0 +1,18 @@
+ 201a7e2:    77 04             	[--sp] = {rets, r7-r4}
+ 201a7e4:    e2 9e             	sp += -8
+ 201a7e6:    01 16             	r1 = r0
+ 201a7e8:    88 80             	r0 = sp + 0
+ 201a7ea:    c2 ff 00 44 2c 44 	r2 = 1143751680 <_xdata_end+0x42219472 : 442c4400 >
+ 201a7f0:    bf ea e8 fe       	call -560 <ff_tprod : 201a5c4 >
+ 201a7f4:    04 20             	r4 = [sp]
+ 201a7f6:    40 16             	r0 = r4
+ 201a7f8:    bf ea 1a 3e       	call -99276 <fm_floorf : 2002430 >
+ 201a7fc:    01 16             	r1 = r0
+ 201a7fe:    3f e5 1f 01       	r0 = ftoi(r1) (trunc)
+ 201a802:    84 e8 05 18       	iff (r1 u!= r4) goto 10 <floor_mul+0x2E : 201a810 >
+ 201a806:    01 21             	r1 = [sp+4]
+ 201a808:    42 20             	r2 = 0
+ 201a80a:    91 e9 80 02       	iff (r1 < r2) {
+ 201a80e:    f8 3f             		r0 += -1
+ 201a810:    02 82             	sp += 8
+ 201a812:    57 04             	{pc, r7-r4} = [sp++]

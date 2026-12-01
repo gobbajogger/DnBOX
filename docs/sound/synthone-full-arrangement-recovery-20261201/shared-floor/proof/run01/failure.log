@@ -1,0 +1,842 @@
+
+break c0 pc=0x020e0000 [15994] sp=0x01cfbf28 rets=0x020c009c irq_levels=[] r0-11=[0, 1c52608, 1c3b300, 0, 1, 0, 0, 20f0000, 0, 0, 0, 0]
+    r1 -> "........................................"
+    r2 -> "........................................"
+    0x020c0044 sp=0x01cfbf28 r_mov_b_r_r_u
+    0x020c0048 sp=0x01cfbf28 b_r_r_mov_r
+    0x020c004c sp=0x01cfbf28 r_add_i
+    0x020c004e sp=0x01cfbf28 if_r_ne_i_goto_i_6
+    0x020c0044 sp=0x01cfbf28 r_mov_b_r_r_u
+    0x020c0048 sp=0x01cfbf28 b_r_r_mov_r
+    0x020c004c sp=0x01cfbf28 r_add_i
+    0x020c004e sp=0x01cfbf28 if_r_ne_i_goto_i_6
+    0x020c0044 sp=0x01cfbf28 r_mov_b_r_r_u
+    0x020c0048 sp=0x01cfbf28 b_r_r_mov_r
+    0x020c004c sp=0x01cfbf28 r_add_i
+    0x020c004e sp=0x01cfbf28 if_r_ne_i_goto_i_6
+    0x020c0044 sp=0x01cfbf28 r_mov_b_r_r_u
+    0x020c0048 sp=0x01cfbf28 b_r_r_mov_r
+    0x020c004c sp=0x01cfbf28 r_add_i
+    0x020c004e sp=0x01cfbf28 if_r_ne_i_goto_i_6
+    0x020c0044 sp=0x01cfbf28 r_mov_b_r_r_u
+    0x020c0048 sp=0x01cfbf28 b_r_r_mov_r
+    0x020c004c sp=0x01cfbf28 r_add_i
+    0x020c004e sp=0x01cfbf28 if_r_ne_i_goto_i_6
+    0x020c0044 sp=0x01cfbf28 r_mov_b_r_r_u
+    0x020c0048 sp=0x01cfbf28 b_r_r_mov_r
+    0x020c004c sp=0x01cfbf28 r_add_i
+    0x020c004e sp=0x01cfbf28 if_r_ne_i_goto_i_6
+    0x020c0044 sp=0x01cfbf28 r_mov_b_r_r_u
+    0x020c0048 sp=0x01cfbf28 b_r_r_mov_r
+    0x020c004c sp=0x01cfbf28 r_add_i
+    0x020c004e sp=0x01cfbf28 if_r_ne_i_goto_i_6
+    0x020c0044 sp=0x01cfbf28 r_mov_b_r_r_u
+    0x020c0048 sp=0x01cfbf28 b_r_r_mov_r
+    0x020c004c sp=0x01cfbf28 r_add_i
+    0x020c004e sp=0x01cfbf28 if_r_ne_i_goto_i_6
+    0x020c0044 sp=0x01cfbf28 r_mov_b_r_r_u
+    0x020c0048 sp=0x01cfbf28 b_r_r_mov_r
+    0x020c004c sp=0x01cfbf28 r_add_i
+    0x020c004e sp=0x01cfbf28 if_r_ne_i_goto_i_6
+    0x020c0044 sp=0x01cfbf28 r_mov_b_r_r_u
+    0x020c0048 sp=0x01cfbf28 b_r_r_mov_r
+    0x020c004c sp=0x01cfbf28 r_add_i
+    0x020c004e sp=0x01cfbf28 if_r_ne_i_goto_i_6
+    0x020c0044 sp=0x01cfbf28 r_mov_b_r_r_u
+    0x020c0048 sp=0x01cfbf28 b_r_r_mov_r
+    0x020c004c sp=0x01cfbf28 r_add_i
+    0x020c004e sp=0x01cfbf28 if_r_ne_i_goto_i_6
+    0x020c0044 sp=0x01cfbf28 r_mov_b_r_r_u
+    0x020c0048 sp=0x01cfbf28 b_r_r_mov_r
+    0x020c004c sp=0x01cfbf28 r_add_i
+    0x020c004e sp=0x01cfbf28 if_r_ne_i_goto_i_6
+    0x020c0044 sp=0x01cfbf28 r_mov_b_r_r_u
+    0x020c0048 sp=0x01cfbf28 b_r_r_mov_r
+    0x020c004c sp=0x01cfbf28 r_add_i
+    0x020c004e sp=0x01cfbf28 if_r_ne_i_goto_i_6
+    0x020c0044 sp=0x01cfbf28 r_mov_b_r_r_u
+    0x020c0048 sp=0x01cfbf28 b_r_r_mov_r
+    0x020c004c sp=0x01cfbf28 r_add_i
+    0x020c004e sp=0x01cfbf28 if_r_ne_i_goto_i_6
+    0x020c0044 sp=0x01cfbf28 r_mov_b_r_r_u
+    0x020c0048 sp=0x01cfbf28 b_r_r_mov_r
+    0x020c004c sp=0x01cfbf28 r_add_i
+    0x020c004e sp=0x01cfbf28 if_r_ne_i_goto_i_6
+    0x020c0044 sp=0x01cfbf28 r_mov_b_r_r_u
+    0x020c0048 sp=0x01cfbf28 b_r_r_mov_r
+    0x020c004c sp=0x01cfbf28 r_add_i
+    0x020c004e sp=0x01cfbf28 if_r_ne_i_goto_i_6
+    0x020c0044 sp=0x01cfbf28 r_mov_b_r_r_u
+    0x020c0048 sp=0x01cfbf28 b_r_r_mov_r
+    0x020c004c sp=0x01cfbf28 r_add_i
+    0x020c004e sp=0x01cfbf28 if_r_ne_i_goto_i_6
+    0x020c0054 sp=0x01cfbf28 r_mov_i
+    0x020c005a sp=0x01cfbf28 r_mov_r_i
+    0x020c005c sp=0x01cfbf28 if_r_eq_i_goto_i
+    0x020c007c sp=0x01cfbf28 r_mov_r_i
+    0x020c007e sp=0x01cfbf28 if_r_eq_i_goto_i
+    0x020c0086 sp=0x01cfbf28 r_mov_i
+    0x020c008c sp=0x01cfbf28 r_i_mov_r
+    0x020c008e sp=0x01cfbf28 r_mov_i_l2
+    0x020c0090 sp=0x01cfbf28 r_i_mov_r
+    0x020c0092 sp=0x01cfbf28 r_mov_r_i
+    0x020c0094 sp=0x01cfbf28 r_mov_r_i_4
+    0x020c0098 sp=0x01cfbf28 call_i_3
+break c0 pc=0x02007b52 [16029] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c1bd0000, 2007b52, 3e000000, 41000000, 1c80024, c1bd0000, 20f0014, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [16035] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[c050a46b, 3e22f983, 3e000000, c1bd0000, 1c80024, c1bd0000, 20f0014, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [16058] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, c0400000, 3fc0fdaa, 1c80024, bfbd0000, 20f0014, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [16089] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bfbd0000, 20f0014, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [16114] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bfbd0000, 1cfbfb0, 200244c, 1c80024, bfbd0000, 20f0014, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".. ............?...>...A.. @............"
+break c0 pc=0x02002430 [16124] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c1350000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0014, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".. ............?...>...A.. @............"
+break c0 pc=0x020411b8 [16150] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bfbd0000, 1cfbfb0, 1c80024, bfbd0000, 20f0014, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [16156] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bfbd0000, 1, bfbd0000, 1cfbfb0, bfbd0000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [16173] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3ed8cccd, bfbd0000, bf800000, 1cfbfb0, 3f060000, 3ed8cccd, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [16212] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c1b60000, 2007b52, 0, bde38e3a, 1c8003c, c1b60000, 20f0018, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [16218] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[c047bac6, 3e22f983, 0, c1b60000, 1c8003c, c1b60000, 20f0018, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [16241] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, c0400000, 40187ed5, 1c8003c, bfb60000, 20f0018, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [16272] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bfb60000, 20f0018, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [16297] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bfb60000, 1cfbfb0, 200244c, 1c8003c, bfb60000, 20f0018, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".. ....?.......?...>...A.. @............"
+break c0 pc=0x02002430 [16307] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c12e0000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0018, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".. ....?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [16333] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bfb60000, 1cfbfb0, 1c8003c, bfb60000, 20f0018, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [16339] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bfb60000, 1, bfb60000, 1cfbfb0, bfb60000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [16356] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3ef4cccd, bfb60000, bf800000, 1cfbfb0, 3f140000, 3ef4cccd, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [16395] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c1af0000, 2007b52, 0, bde38e3a, 1c80054, c1af0000, 20f001c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [16401] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[c03ed121, 3e22f983, 0, c1af0000, 1c80054, c1af0000, 20f001c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [16424] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, c0000000, c041a0e0, 1c80054, bfaf0000, 20f001c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [16455] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bfaf0000, 20f001c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [16480] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bfaf0000, 1cfbfb0, 200244c, 1c80054, bfaf0000, 20f001c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".. ....@.......?...>...A.. @............"
+break c0 pc=0x02002430 [16490] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c1270000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f001c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".. ....@.......?...>...A.. @............"
+break c0 pc=0x020411b8 [16518] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bfaf0000, 1cfbfb0, 1c80054, bfaf0000, 20f001c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [16524] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bfaf0000, 1, bfaf0000, 1cfbfb0, bfaf0000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [16541] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f086666, bfaf0000, bf800000, 1cfbfb0, 3f220000, 3f086666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [16580] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c1a80000, 2007b52, 0, bde38e3a, 1c8006c, c1a80000, 20f0020, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [16586] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[c035e77c, 3e22f983, 0, c1a80000, 1c8006c, c1a80000, 20f0020, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [16609] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, c0000000, c009a0e0, 1c8006c, bfa80000, 20f0020, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [16640] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bfa80000, 20f0020, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [16665] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bfa80000, 1cfbfb0, 200244c, 1c8006c, bfa80000, 20f0020, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x02002430 [16675] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c1200000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0020, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [16702] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bfa80000, 1cfbfb0, 1c8006c, bfa80000, 20f0020, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [16708] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bfa80000, 1, bfa80000, 1cfbfb0, bfa80000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [16725] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f166666, bfa80000, bf800000, 1cfbfb0, 3f300000, 3f166666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [16764] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c1a10000, 2007b52, 0, bde38e3a, 1c80084, c1a10000, 20f0024, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [16770] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[c02cfdd7, 3e22f983, 0, c1a10000, 1c80084, c1a10000, 20f0024, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [16793] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, c0000000, bfa341c0, 1c80084, bfa10000, 20f0024, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [16824] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bfa10000, 20f0024, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [16849] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bfa10000, 1cfbfb0, 200244c, 1c80084, bfa10000, 20f0024, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x02002430 [16859] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c1190000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0024, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [16887] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bfa10000, 1cfbfb0, 1c80084, bfa10000, 20f0024, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [16893] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bfa10000, 1, bfa10000, 1cfbfb0, bfa10000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [16910] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f246666, bfa10000, bf800000, 1cfbfb0, 3f3e0000, 3f246666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [16949] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c19a0000, 2007b52, 0, bde38e3a, 1c8009c, c19a0000, 20f0028, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [16955] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[c0241432, 3e22f983, 0, c19a0000, 1c8009c, c19a0000, 20f0028, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [16978] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, c0000000, becd0702, 1c8009c, bf9a0000, 20f0028, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [17009] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bf9a0000, 20f0028, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [17034] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bf9a0000, 1cfbfb0, 200244c, 1c8009c, bf9a0000, 20f0028, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "...............?...>...A.. @............"
+break c0 pc=0x02002430 [17044] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c1120000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0028, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "...............?...>...A.. @............"
+break c0 pc=0x020411b8 [17070] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bf9a0000, 1cfbfb0, 1c8009c, bf9a0000, 20f0028, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [17076] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bf9a0000, 1, bf9a0000, 1cfbfb0, bf9a0000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [17093] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f326666, bf9a0000, bf800000, 1cfbfb0, 3f4c0000, 3f326666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [17132] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c1930000, 2007b52, 0, bde38e3a, 1c800b4, c1930000, 20f002c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [17138] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[c01b2a8c, 3e22f983, 0, c1930000, 1c800b4, c1930000, 20f002c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [17161] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, c0000000, 3ef2f8fe, 1c800b4, bf930000, 20f002c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [17192] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bf930000, 20f002c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [17217] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bf930000, 1cfbfb0, 200244c, 1c800b4, bf930000, 20f002c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x02002430 [17227] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c10b0000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f002c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [17253] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bf930000, 1cfbfb0, 1c800b4, bf930000, 20f002c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [17259] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bf930000, 1, bf930000, 1cfbfb0, bf930000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [17276] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f406666, bf930000, bf800000, 1cfbfb0, 3f5a0000, 3f406666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [17315] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c18c0000, 2007b52, 0, bde38e3a, 1c800cc, c18c0000, 20f0030, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [17321] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[c01240e7, 3e22f983, 0, c18c0000, 1c800cc, c18c0000, 20f0030, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [17344] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, c0000000, 3facbe40, 1c800cc, bf8c0000, 20f0030, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [17375] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bf8c0000, 20f0030, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [17400] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bf8c0000, 1cfbfb0, 200244c, 1c800cc, bf8c0000, 20f0030, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".......@.......?...>...A.. @............"
+break c0 pc=0x02002430 [17410] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c1040000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0030, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".......@.......?...>...A.. @............"
+break c0 pc=0x020411b8 [17438] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bf8c0000, 1cfbfb0, 1c800cc, bf8c0000, 20f0030, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [17444] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bf8c0000, 1, bf8c0000, 1cfbfb0, bf8c0000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [17461] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f4e6666, bf8c0000, bf800000, 1cfbfb0, 3f680000, 3f4e6666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [17500] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c1850000, 2007b52, 0, bde38e3a, 1c800e4, c1850000, 20f0034, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [17506] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[c0095742, 3e22f983, 0, c1850000, 1c800e4, c1850000, 20f0034, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [17529] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, c0000000, 400e5f20, 1c800e4, bf850000, 20f0034, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [17560] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bf850000, 20f0034, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [17585] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bf850000, 1cfbfb0, 200244c, 1c800e4, bf850000, 20f0034, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x02002430 [17595] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c0fa0000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0034, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [17621] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bf850000, 1cfbfb0, 1c800e4, bf850000, 20f0034, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [17627] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bf850000, 1, bf850000, 1cfbfb0, bf850000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [17644] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f5c6666, bf850000, bf800000, 1cfbfb0, 3f760000, 3f5c6666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [17683] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c17c0000, 2007b52, 0, bde38e3a, 1c800fc, c17c0000, 20f0038, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [17689] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[c0006d9d, 3e22f983, 0, c17c0000, 1c800fc, c17c0000, 20f0038, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [17712] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, c0000000, 40465f20, 1c800fc, bf7c0000, 20f0038, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [17743] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bf7c0000, 20f0038, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [17768] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bf7c0000, 1cfbfb0, 200244c, 1c800fc, bf7c0000, 20f0038, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x02002430 [17778] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c0ec0000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0038, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [17806] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bf7c0000, 1cfbfb0, 1c800fc, bf7c0000, 20f0038, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [17812] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bf7c0000, 1, bf7c0000, 1cfbfb0, bf7c0000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [17829] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[bdaccccd, bf7c0000, 0, 1cfbfb0, 3c800000, bdaccccd, 3f800000, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [17867] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c16e0000, 2007b52, bf800000, 3f800000, 1c80114, c16e0000, 20f003c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [17873] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[bfef07f0, 3e22f983, bf800000, c16e0000, 1c80114, c16e0000, 20f003c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [17896] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, bf800000, c013c095, 1c80114, bf6e0000, 20f003c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [17927] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bf6e0000, 20f003c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [17952] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bf6e0000, 1cfbfb0, 200244c, 1c80114, bf6e0000, 20f003c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "...............?...>...A.. @............"
+break c0 pc=0x02002430 [17962] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c0de0000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f003c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "...............?...>...A.. @............"
+break c0 pc=0x020411b8 [17988] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bf6e0000, 1cfbfb0, 1c80114, bf6e0000, 20f003c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [17994] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bf6e0000, 1, bf6e0000, 1cfbfb0, bf6e0000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [18011] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[bcf33334, bf6e0000, 0, 1cfbfb0, 3d900000, bcf33334, 3f800000, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [18049] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c1600000, 2007b52, bf800000, 3f800000, 1c8012c, c1600000, 20f0040, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [18055] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[bfdd34a6, 3e22f983, bf800000, c1600000, 1c8012c, c1600000, 20f0040, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [18078] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, bf800000, bfb7812b, 1c8012c, bf600000, 20f0040, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [18109] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bf600000, 20f0040, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [18134] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bf600000, 1cfbfb0, 200244c, 1c8012c, bf600000, 20f0040, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x02002430 [18144] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c0d00000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0040, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [18170] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bf600000, 1cfbfb0, 1c8012c, bf600000, 20f0040, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [18176] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bf600000, 1, bf600000, 1cfbfb0, bf600000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [18193] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3ccccccc, bf600000, 0, 1cfbfb0, 3e000000, 3ccccccc, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [18232] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c1520000, 2007b52, 0, bde38e3a, 1c80144, c1520000, 20f0044, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [18238] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[bfcb615a, 3e22f983, 0, c1520000, 1c80144, c1520000, 20f0044, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [18261] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, bf800000, bf0f0256, 1c80144, bf520000, 20f0044, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [18292] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bf520000, 20f0044, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [18317] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bf520000, 1cfbfb0, 200244c, 1c80144, bf520000, 20f0044, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".......@.......?...>...A.. @............"
+break c0 pc=0x02002430 [18327] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c0c20000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0044, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".......@.......?...>...A.. @............"
+break c0 pc=0x020411b8 [18355] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bf520000, 1cfbfb0, 1c80144, bf520000, 20f0044, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [18361] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bf520000, 1, bf520000, 1cfbfb0, bf520000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [18378] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3da33333, bf520000, 0, 1cfbfb0, 3e380000, 3da33333, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [18417] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c1440000, 2007b52, 0, bde38e3a, 1c8015c, c1440000, 20f0048, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [18423] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[bfb98e11, 3e22f983, 0, c1440000, 1c8015c, c1440000, 20f0048, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [18446] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, bf800000, 3ea1fb54, 1c8015c, bf440000, 20f0048, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [18477] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bf440000, 20f0048, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [18502] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bf440000, 1cfbfb0, 200244c, 1c8015c, bf440000, 20f0048, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "..`....?.......?...>...A.. @............"
+break c0 pc=0x02002430 [18512] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c0b40000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0048, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "..`....?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [18538] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bf440000, 1cfbfb0, 1c8015c, bf440000, 20f0048, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [18544] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bf440000, 1, bf440000, 1cfbfb0, bf440000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [18561] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3e09999a, bf440000, 0, 1cfbfb0, 3e700000, 3e09999a, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [18600] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c1360000, 2007b52, 0, bde38e3a, 1c80174, c1360000, 20f004c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [18606] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[bfa7bac6, 3e22f983, 0, c1360000, 1c80174, c1360000, 20f004c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [18629] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, bf800000, 3f987ed5, 1c80174, bf360000, 20f004c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [18660] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bf360000, 20f004c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [18685] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bf360000, 1cfbfb0, 200244c, 1c80174, bf360000, 20f004c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "..`....?.......?...>...A.. @............"
+break c0 pc=0x02002430 [18695] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c0a60000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f004c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "..`....?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [18723] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bf360000, 1cfbfb0, 1c80174, bf360000, 20f004c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [18729] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bf360000, 1, bf360000, 1cfbfb0, bf360000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [18746] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3e41999a, bf360000, 0, 1cfbfb0, 3e940000, 3e41999a, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [18785] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c1280000, 2007b52, 0, bde38e3a, 1c8018c, c1280000, 20f0050, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [18791] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[bf95e77c, 3e22f983, 0, c1280000, 1c8018c, c1280000, 20f0050, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [18814] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, bf800000, 40043f6b, 1c8018c, bf280000, 20f0050, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [18845] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bf280000, 20f0050, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [18870] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bf280000, 1cfbfb0, 200244c, 1c8018c, bf280000, 20f0050, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "..@............?...>...A.. @............"
+break c0 pc=0x02002430 [18880] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c0980000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0050, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "..@............?...>...A.. @............"
+break c0 pc=0x020411b8 [18906] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bf280000, 1cfbfb0, 1c8018c, bf280000, 20f0050, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [18912] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bf280000, 1, bf280000, 1cfbfb0, bf280000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [18929] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3e79999a, bf280000, 0, 1cfbfb0, 3eb00000, 3e79999a, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [18968] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c11a0000, 2007b52, 0, bde38e3a, 1c801a4, c11a0000, 20f0054, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [18974] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[bf841432, 3e22f983, 0, c11a0000, 1c801a4, c11a0000, 20f0054, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [18997] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, bf800000, 403c3f6b, 1c801a4, bf1a0000, 20f0054, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [19028] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bf1a0000, 20f0054, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [19053] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bf1a0000, 1cfbfb0, 200244c, 1c801a4, bf1a0000, 20f0054, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "..@....?.......?...>...A.. @............"
+break c0 pc=0x02002430 [19063] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c08a0000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0054, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "..@....?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [19089] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bf1a0000, 1cfbfb0, 1c801a4, bf1a0000, 20f0054, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [19095] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bf1a0000, 1, bf1a0000, 1cfbfb0, bf1a0000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [19112] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3e98cccd, bf1a0000, 0, 1cfbfb0, 3ecc0000, 3e98cccd, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [19151] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c10c0000, 2007b52, 0, bde38e3a, 1c801bc, c10c0000, 20f0058, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [19157] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[bf6481ce, 3e22f983, 0, c10c0000, 1c801bc, c10c0000, 20f0058, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [19180] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, 0, c01de04b, 1c801bc, bf0c0000, 20f0058, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [19211] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bf0c0000, 20f0058, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [19236] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bf0c0000, 1cfbfb0, 200244c, 1c801bc, bf0c0000, 20f0058, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "..@....@.......?...>...A.. @............"
+break c0 pc=0x02002430 [19246] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c0780000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0058, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "..@....@.......?...>...A.. @............"
+break c0 pc=0x020411b8 [19274] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bf0c0000, 1cfbfb0, 1c801bc, bf0c0000, 20f0058, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [19280] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bf0c0000, 1, bf0c0000, 1cfbfb0, bf0c0000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [19297] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3eb4cccd, bf0c0000, 0, 1cfbfb0, 3ee80000, 3eb4cccd, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [19336] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c0fc0000, 2007b52, 0, bde38e3a, 1c801d4, c0fc0000, 20f005c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [19342] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[bf40db3a, 3e22f983, 0, c0fc0000, 1c801d4, c0fc0000, 20f005c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [19365] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, 0, bfcbc095, 1c801d4, befc0000, 20f005c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [19396] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, befc0000, 20f005c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [19421] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, befc0000, 1cfbfb0, 200244c, 1c801d4, befc0000, 20f005c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x02002430 [19431] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c05c0000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f005c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [19457] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, befc0000, 1cfbfb0, 1c801d4, befc0000, 20f005c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [19463] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[befc0000, 1, befc0000, 1cfbfb0, befc0000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [19480] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3ed0cccd, befc0000, 0, 1cfbfb0, 3f020000, 3ed0cccd, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [19519] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c0e00000, 2007b52, 0, bde38e3a, 1c801ec, c0e00000, 20f0060, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [19525] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[bf1d34a6, 3e22f983, 0, c0e00000, 1c801ec, c0e00000, 20f0060, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [19548] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, 0, bf37812b, 1c801ec, bee00000, 20f0060, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [19579] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bee00000, 20f0060, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [19604] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bee00000, 1cfbfb0, 200244c, 1c801ec, bee00000, 20f0060, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x02002430 [19614] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c0400000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0060, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [19643] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bee00000, 1cfbfb0, 1c801ec, bee00000, 20f0060, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [19649] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bee00000, 1, bee00000, 1cfbfb0, bee00000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [19666] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3eeccccd, bee00000, 0, 1cfbfb0, 3f100000, 3eeccccd, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [19705] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c0c40000, 2007b52, 0, bde38e3a, 1c80204, c0c40000, 20f0064, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [19711] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[bef31c22, 3e22f983, 0, c0c40000, 1c80204, c0c40000, 20f0064, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [19734] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, 0, 3e21fb54, 1c80204, bec40000, 20f0064, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [19765] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bec40000, 20f0064, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [19790] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bec40000, 1cfbfb0, 200244c, 1c80204, bec40000, 20f0064, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "...............?...>...A.. @............"
+break c0 pc=0x02002430 [19800] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c0240000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0064, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "...............?...>...A.. @............"
+break c0 pc=0x020411b8 [19826] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bec40000, 1cfbfb0, 1c80204, bec40000, 20f0064, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [19832] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bec40000, 1, bec40000, 1cfbfb0, bec40000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [19849] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f046666, bec40000, 0, 1cfbfb0, 3f1e0000, 3f046666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [19888] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c0a80000, 2007b52, 0, bde38e3a, 1c8021c, c0a80000, 20f0068, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [19894] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[beabcef8, 3e22f983, 0, c0a80000, 1c8021c, c0a80000, 20f0068, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [19917] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, 0, 3f843f6b, 1c8021c, bea80000, 20f0068, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [19948] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bea80000, 20f0068, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [19973] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bea80000, 1cfbfb0, 200244c, 1c8021c, bea80000, 20f0068, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x02002430 [19983] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[c0080000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0068, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [20009] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bea80000, 1cfbfb0, 1c8021c, bea80000, 20f0068, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [20015] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bea80000, 1, bea80000, 1cfbfb0, bea80000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [20032] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f126666, bea80000, 0, 1cfbfb0, 3f2c0000, 3f126666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [20071] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c08c0000, 2007b52, 0, bde38e3a, 1c80234, c08c0000, 20f006c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [20077] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[be49039c, 3e22f983, 0, c08c0000, 1c80234, c08c0000, 20f006c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [20100] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, 0, 3ff43f6b, 1c80234, be8c0000, 20f006c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [20131] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, be8c0000, 20f006c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [20156] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, be8c0000, 1cfbfb0, 200244c, 1c80234, be8c0000, 20f006c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".......@.......?...>...A.. @............"
+break c0 pc=0x02002430 [20166] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[bfd80000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f006c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".......@.......?...>...A.. @............"
+break c0 pc=0x020411b8 [20194] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, be8c0000, 1cfbfb0, 1c80234, be8c0000, 20f006c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [20200] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[be8c0000, 1, be8c0000, 1cfbfb0, be8c0000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [20217] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f206666, be8c0000, 0, 1cfbfb0, 3f3a0000, 3f206666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [20256] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c0600000, 2007b52, 0, bde38e3a, 1c8024c, c0600000, 20f0070, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [20262] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[bd69a530, 3e22f983, 0, c0600000, 1c8024c, c0600000, 20f0070, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [20285] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, 0, 40321fb5, 1c8024c, be600000, 20f0070, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [20316] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, be600000, 20f0070, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [20341] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, be600000, 1cfbfb0, 200244c, 1c8024c, be600000, 20f0070, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x02002430 [20351] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[bfa00000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0070, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [20377] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, be600000, 1cfbfb0, 1c8024c, be600000, 20f0070, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [20383] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[be600000, 1, be600000, 1cfbfb0, be600000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [20400] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f2e6666, be600000, 0, 1cfbfb0, 3f480000, 3f2e6666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [20439] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[c0280000, 2007b52, 0, bde38e3a, 1c80264, c0280000, 20f0074, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [20445] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[3da86210, 3e22f983, 0, c0280000, 1c80264, c0280000, 20f0074, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [20469] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, 0, c0280000, 1c80264, be280000, 20f0074, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [20500] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, be280000, 20f0074, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [20525] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, be280000, 1cfbfb0, 200244c, 1c80264, be280000, 20f0074, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x02002430 [20535] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[bf500000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0074, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [20563] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, be280000, 1cfbfb0, 1c80264, be280000, 20f0074, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [20569] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[be280000, 1, be280000, 1cfbfb0, be280000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [20586] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f3c6666, be280000, 0, 1cfbfb0, 3f560000, 3f3c6666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [20625] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[bfe00000, 2007b52, 0, bde38e3a, 1c8027c, bfe00000, 20f0078, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [20631] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[3e62cb5a, 3e22f983, 0, bfe00000, 1c8027c, bfe00000, 20f0078, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [20655] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, 0, bfe00000, 1c8027c, bde00000, 20f0078, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [20686] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bde00000, 20f0078, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [20711] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bde00000, 1cfbfb0, 200244c, 1c8027c, bde00000, 20f0078, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "...............?...>...A.. @............"
+break c0 pc=0x02002430 [20721] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[bec00000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0078, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "...............?...>...A.. @............"
+break c0 pc=0x020411b8 [20747] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bde00000, 1cfbfb0, 1c8027c, bde00000, 20f0078, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [20753] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bde00000, 1, bde00000, 1cfbfb0, bde00000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [20770] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f4a6666, bde00000, 0, 1cfbfb0, 3f640000, 3f4a6666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [20809] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[bf600000, 2007b52, 0, bde38e3a, 1c80294, bf600000, 20f007c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [20815] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[3eb8b2d6, 3e22f983, 0, bf600000, 1c80294, bf600000, 20f007c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [20839] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[80000000, 442c4400, 0, bf600000, 1c80294, bd600000, 20f007c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [20870] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[80000000, 0, 3d800000, 0, 80000000, bd600000, 20f007c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [20895] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, bd600000, 1cfbfb0, 200244c, 1c80294, bd600000, 20f007c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x02002430 [20905] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[3d800000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f007c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [20932] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, bd600000, 1cfbfb0, 1c80294, bd600000, 20f007c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [20938] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[bd600000, 1, bd600000, 1cfbfb0, bd600000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [20955] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f586666, bd600000, 0, 1cfbfb0, 3f720000, 3f586666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [20994] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[0, 2007b52, 0, bde38e3a, 1c802ac, 0, 20f0080, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [21000] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[3f000000, 3e22f983, 0, 0, 1c802ac, 0, 20f0080, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [21025] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[0, 442c4400, 0, 0, 1c802ac, 0, 20f0080, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [21056] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[0, 0, 3d800000, 0, 0, 0, 20f0080, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [21081] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 0, 1cfbfb0, 200244c, 1c802ac, 0, 20f0080, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".......@.......?...>...A.. @............"
+break c0 pc=0x02002430 [21091] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[3f000000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0080, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".......@.......?...>...A.. @............"
+break c0 pc=0x020411b8 [21120] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 0, 1cfbfb0, 1c802ac, 0, 20f0080, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [21126] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[0, 1, 0, 1cfbfb0, 0, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [21144] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[bdcccccd, 0, 0, 1cfbfb0, 0, bdcccccd, 3f800000, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [21187] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[3f600000, 2007b52, bf800000, 0, 1c802c4, 3f600000, 20f0084, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [21193] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[3f23a695, 3e22f983, bf800000, 3f600000, 1c802c4, 3f600000, 20f0084, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [21218] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3d600000, 442c4400, 0, 3f600000, 1c802c4, 3d600000, 20f0084, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [21249] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[4216bb80, 0, 3d800000, 0, 4216bb80, 3d600000, 20f0084, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [21271] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3d600000, 1cfbfb0, 200244c, 1c802c4, 3d600000, 20f0084, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x02002430 [21281] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[3f700000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0084, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [21308] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3d600000, 1cfbfb0, 1c802c4, 3d600000, 20f0084, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [21314] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3d600000, 1, 3d600000, 1cfbfb0, 3d600000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [21332] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[bd39999a, 3d600000, 0, 1cfbfb0, 3d600000, bd39999a, 3f800000, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [21370] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[3fe00000, 2007b52, bf800000, 3f800000, 1c802dc, 3fe00000, 20f0088, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [21376] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[3f474d2a, 3e22f983, bf800000, 3fe00000, 1c802dc, 3fe00000, 20f0088, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [21401] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3de00000, 442c4400, 0, 3fe00000, 1c802dc, 3de00000, 20f0088, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [21432] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[4296bb80, 0, 3d800000, 0, 4296bb80, 3de00000, 20f0088, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [21454] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3de00000, 1cfbfb0, 200244c, 1c802dc, 3de00000, 20f0088, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x02002430 [21464] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[3fb00000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0088, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".......?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [21493] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3de00000, 1cfbfb0, 1c802dc, 3de00000, 20f0088, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [21499] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3de00000, 1, 3de00000, 1cfbfb0, 3de00000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [21517] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3c199998, 3de00000, 0, 1cfbfb0, 3de00000, 3c199998, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [21556] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[40280000, 2007b52, 0, bde38e3a, 1c802f4, 40280000, 20f008c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [21562] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[3f6af3be, 3e22f983, 0, 40280000, 1c802f4, 40280000, 20f008c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [21587] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3e280000, 442c4400, 0, 40280000, 1c802f4, 3e280000, 20f008c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [21618] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[42e21940, 0, 3d800000, 0, 42e21940, 3e280000, 20f008c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [21640] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3e280000, 1cfbfb0, 200244c, 1c802f4, 3e280000, 20f008c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "...>...........?...>...A.. @............"
+break c0 pc=0x02002430 [21650] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[3fe80000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f008c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "...>...........?...>...A.. @............"
+break c0 pc=0x020411b8 [21677] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3e280000, 1cfbfb0, 1c802f4, 3e280000, 20f008c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [21683] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3e280000, 1, 3e280000, 1cfbfb0, 3e280000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [21701] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3d833333, 3e280000, 0, 1cfbfb0, 3e280000, 3d833333, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [21740] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[40600000, 2007b52, 0, bde38e3a, 1c8030c, 40600000, 20f0090, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [21746] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[3f874d2a, 3e22f983, 0, 40600000, 1c8030c, 40600000, 20f0090, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [21771] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3e600000, 442c4400, 3f800000, c0321fb5, 1c8030c, 3e600000, 20f0090, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [21802] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[4316bb80, 0, 3d800000, 0, 4316bb80, 3e600000, 20f0090, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [21824] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3e600000, 1cfbfb0, 200244c, 1c8030c, 3e600000, 20f0090, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "...>...?.......?...>...A.. @............"
+break c0 pc=0x02002430 [21834] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[40100000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0090, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "...>...?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [21861] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3e600000, 1cfbfb0, 1c8030c, 3e600000, 20f0090, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [21867] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3e600000, 1, 3e600000, 1cfbfb0, 3e600000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [21885] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3df33333, 3e600000, 0, 1cfbfb0, 3e600000, 3df33333, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [21924] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[408c0000, 2007b52, 0, bde38e3a, 1c80324, 408c0000, 20f0094, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [21930] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[3f992074, 3e22f983, 0, 408c0000, 1c80324, 408c0000, 20f0094, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [21955] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3e8c0000, 442c4400, 3f800000, bff43f6b, 1c80324, 3e8c0000, 20f0094, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [21986] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[433c6a60, 0, 3d800000, 0, 433c6a60, 3e8c0000, 20f0094, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [22008] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3e8c0000, 1cfbfb0, 200244c, 1c80324, 3e8c0000, 20f0094, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "...>...@.......?...>...A.. @............"
+break c0 pc=0x02002430 [22018] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[402c0000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0094, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "...>...@.......?...>...A.. @............"
+break c0 pc=0x020411b8 [22047] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3e8c0000, 1cfbfb0, 1c80324, 3e8c0000, 20f0094, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [22053] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3e8c0000, 1, 3e8c0000, 1cfbfb0, 3e8c0000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [22071] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3e31999a, 3e8c0000, 0, 1cfbfb0, 3e8c0000, 3e31999a, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [22110] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[40a80000, 2007b52, 0, bde38e3a, 1c8033c, 40a80000, 20f0098, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [22116] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[3faaf3be, 3e22f983, 0, 40a80000, 1c8033c, 40a80000, 20f0098, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [22141] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3ea80000, 442c4400, 3f800000, bf843f6b, 1c8033c, 3ea80000, 20f0098, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [22172] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[43621940, 0, 3d800000, 0, 43621940, 3ea80000, 20f0098, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [22194] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3ea80000, 1cfbfb0, 200244c, 1c8033c, 3ea80000, 20f0098, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "...>...?.......?...>...A.. @............"
+break c0 pc=0x02002430 [22204] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[40480000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f0098, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "...>...?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [22231] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3ea80000, 1cfbfb0, 1c8033c, 3ea80000, 20f0098, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [22237] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3ea80000, 1, 3ea80000, 1cfbfb0, 3ea80000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [22255] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3e69999a, 3ea80000, 0, 1cfbfb0, 3ea80000, 3e69999a, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [22294] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[40c40000, 2007b52, 0, bde38e3a, 1c80354, 40c40000, 20f009c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [22300] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[3fbcc708, 3e22f983, 0, 40c40000, 1c80354, 40c40000, 20f009c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [22325] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3ec40000, 442c4400, 3f800000, be21fb54, 1c80354, 3ec40000, 20f009c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [22356] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[4383e410, 0, 3d800000, 0, 4383e410, 3ec40000, 20f009c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [22378] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3ec40000, 1cfbfb0, 200244c, 1c80354, 3ec40000, 20f009c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "...>...?.......?...>...A.. @............"
+break c0 pc=0x02002430 [22388] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[40640000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f009c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "...>...?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [22417] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3ec40000, 1cfbfb0, 1c80354, 3ec40000, 20f009c, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [22423] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3ec40000, 1, 3ec40000, 1cfbfb0, 3ec40000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [22441] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3e90cccd, 3ec40000, 0, 1cfbfb0, 3ec40000, 3e90cccd, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [22480] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[40e00000, 2007b52, 0, bde38e3a, 1c8036c, 40e00000, 20f00a0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [22486] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[3fce9a53, 3e22f983, 0, 40e00000, 1c8036c, 40e00000, 20f00a0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [22511] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3ee00000, 442c4400, 3f800000, 3f37812b, 1c8036c, 3ee00000, 20f00a0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [22542] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[4396bb80, 0, 3d800000, 0, 4396bb80, 3ee00000, 20f00a0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [22564] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3ee00000, 1cfbfb0, 200244c, 1c8036c, 3ee00000, 20f00a0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "...>...........?...>...A.. @............"
+break c0 pc=0x02002430 [22574] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[40800000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f00a0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "...>...........?...>...A.. @............"
+break c0 pc=0x020411b8 [22601] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3ee00000, 1cfbfb0, 1c8036c, 3ee00000, 20f00a0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [22607] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3ee00000, 1, 3ee00000, 1cfbfb0, 3ee00000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [22625] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3eaccccd, 3ee00000, 0, 1cfbfb0, 3ee00000, 3eaccccd, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [22664] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[40fc0000, 2007b52, 0, bde38e3a, 1c80384, 40fc0000, 20f00a4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [22670] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[3fe06d9d, 3e22f983, 0, 40fc0000, 1c80384, 40fc0000, 20f00a4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [22695] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3efc0000, 442c4400, 3f800000, 3fcbc095, 1c80384, 3efc0000, 20f00a4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [22726] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[43a992f0, 0, 3d800000, 0, 43a992f0, 3efc0000, 20f00a4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [22748] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3efc0000, 1cfbfb0, 200244c, 1c80384, 3efc0000, 20f00a4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "...>...?.......?...>...A.. @............"
+break c0 pc=0x02002430 [22758] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[408e0000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f00a4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "...>...?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [22785] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3efc0000, 1cfbfb0, 1c80384, 3efc0000, 20f00a4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [22791] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3efc0000, 1, 3efc0000, 1cfbfb0, 3efc0000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [22809] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3ec8cccd, 3efc0000, 0, 1cfbfb0, 3efc0000, 3ec8cccd, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [22848] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[410c0000, 2007b52, 0, bde38e3a, 1c8039c, 410c0000, 20f00a8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [22854] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[3ff240e7, 3e22f983, 0, 410c0000, 1c8039c, 410c0000, 20f00a8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [22879] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3f0c0000, 442c4400, 3f800000, 401de04b, 1c8039c, 3f0c0000, 20f00a8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [22910] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[43bc6a60, 0, 3d800000, 0, 43bc6a60, 3f0c0000, 20f00a8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [22932] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3f0c0000, 1cfbfb0, 200244c, 1c8039c, 3f0c0000, 20f00a8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "...>...@.......?...>...A.. @............"
+break c0 pc=0x02002430 [22942] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[409c0000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f00a8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "...>...@.......?...>...A.. @............"
+break c0 pc=0x020411b8 [22971] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3f0c0000, 1cfbfb0, 1c8039c, 3f0c0000, 20f00a8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [22977] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3f0c0000, 1, 3f0c0000, 1cfbfb0, 3f0c0000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [22995] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3ee4cccd, 3f0c0000, 0, 1cfbfb0, 3f0c0000, 3ee4cccd, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [23034] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[411a0000, 2007b52, 0, bde38e3a, 1c803b4, 411a0000, 20f00ac, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [23040] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[40020a19, 3e22f983, 0, 411a0000, 1c803b4, 411a0000, 20f00ac, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [23065] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3f1a0000, 442c4400, 40000000, c03c3f6b, 1c803b4, 3f1a0000, 20f00ac, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [23096] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[43cf41d0, 0, 3d800000, 0, 43cf41d0, 3f1a0000, 20f00ac, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [23118] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3f1a0000, 1cfbfb0, 200244c, 1c803b4, 3f1a0000, 20f00ac, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "...?...?.......?...>...A.. @............"
+break c0 pc=0x02002430 [23128] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[40aa0000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f00ac, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "...?...?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [23155] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3f1a0000, 1cfbfb0, 1c803b4, 3f1a0000, 20f00ac, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [23161] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3f1a0000, 1, 3f1a0000, 1cfbfb0, 3f1a0000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [23179] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f006666, 3f1a0000, 0, 1cfbfb0, 3f1a0000, 3f006666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [23218] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[41280000, 2007b52, 0, bde38e3a, 1c803cc, 41280000, 20f00b0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [23224] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[400af3be, 3e22f983, 0, 41280000, 1c803cc, 41280000, 20f00b0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [23249] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3f280000, 442c4400, 40000000, c0043f6b, 1c803cc, 3f280000, 20f00b0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [23280] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[43e21940, 0, 3d800000, 0, 43e21940, 3f280000, 20f00b0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [23302] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3f280000, 1cfbfb0, 200244c, 1c803cc, 3f280000, 20f00b0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "...?...?.......?...>...A.. @............"
+break c0 pc=0x02002430 [23312] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[40b80000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f00b0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "...?...?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [23341] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3f280000, 1cfbfb0, 1c803cc, 3f280000, 20f00b0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [23347] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3f280000, 1, 3f280000, 1cfbfb0, 3f280000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [23365] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f0e6666, 3f280000, 0, 1cfbfb0, 3f280000, 3f0e6666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [23404] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[41360000, 2007b52, 0, bde38e3a, 1c803e4, 41360000, 20f00b4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [23410] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[4013dd63, 3e22f983, 0, 41360000, 1c803e4, 41360000, 20f00b4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [23435] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3f360000, 442c4400, 40000000, bf987ed5, 1c803e4, 3f360000, 20f00b4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [23466] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[43f4f0b0, 0, 3d800000, 0, 43f4f0b0, 3f360000, 20f00b4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [23488] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3f360000, 1cfbfb0, 200244c, 1c803e4, 3f360000, 20f00b4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".. ?...........?...>...A.. @............"
+break c0 pc=0x02002430 [23498] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[40c60000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f00b4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".. ?...........?...>...A.. @............"
+break c0 pc=0x020411b8 [23525] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3f360000, 1cfbfb0, 1c803e4, 3f360000, 20f00b4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [23531] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3f360000, 1, 3f360000, 1cfbfb0, 3f360000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [23549] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f1c6666, 3f360000, 0, 1cfbfb0, 3f360000, 3f1c6666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [23588] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[41440000, 2007b52, 0, bde38e3a, 1c803fc, 41440000, 20f00b8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [23594] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[401cc708, 3e22f983, 0, 41440000, 1c803fc, 41440000, 20f00b8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [23619] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3f440000, 442c4400, 40000000, bea1fb54, 1c803fc, 3f440000, 20f00b8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [23650] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[4403e410, 0, 3d800000, 0, 4403e410, 3f440000, 20f00b8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [23672] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3f440000, 1cfbfb0, 200244c, 1c803fc, 3f440000, 20f00b8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".. ?...?.......?...>...A.. @............"
+break c0 pc=0x02002430 [23682] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[40d40000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f00b8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".. ?...?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [23709] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3f440000, 1cfbfb0, 1c803fc, 3f440000, 20f00b8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [23715] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3f440000, 1, 3f440000, 1cfbfb0, 3f440000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [23733] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f2a6666, 3f440000, 0, 1cfbfb0, 3f440000, 3f2a6666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [23772] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[41520000, 2007b52, 0, bde38e3a, 1c80414, 41520000, 20f00bc, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [23778] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[4025b0ad, 3e22f983, 0, 41520000, 1c80414, 41520000, 20f00bc, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [23803] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3f520000, 442c4400, 40000000, 3f0f0256, 1c80414, 3f520000, 20f00bc, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [23834] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[440d4fc8, 0, 3d800000, 0, 440d4fc8, 3f520000, 20f00bc, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [23856] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3f520000, 1cfbfb0, 200244c, 1c80414, 3f520000, 20f00bc, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> ".. ?...@.......?...>...A.. @............"
+break c0 pc=0x02002430 [23866] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[40e20000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f00bc, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> ".. ?...@.......?...>...A.. @............"
+break c0 pc=0x020411b8 [23895] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3f520000, 1cfbfb0, 1c80414, 3f520000, 20f00bc, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [23901] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3f520000, 1, 3f520000, 1cfbfb0, 3f520000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [23919] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f386666, 3f520000, 0, 1cfbfb0, 3f520000, 3f386666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [23958] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[41600000, 2007b52, 0, bde38e3a, 1c8042c, 41600000, 20f00c0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [23964] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[402e9a53, 3e22f983, 0, 41600000, 1c8042c, 41600000, 20f00c0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [23989] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3f600000, 442c4400, 40000000, 3fb7812b, 1c8042c, 3f600000, 20f00c0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [24020] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[4416bb80, 0, 3d800000, 0, 4416bb80, 3f600000, 20f00c0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [24042] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3f600000, 1cfbfb0, 200244c, 1c8042c, 3f600000, 20f00c0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "..`?...?.......?...>...A.. @............"
+break c0 pc=0x02002430 [24052] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[40f00000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f00c0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "..`?...?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [24079] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3f600000, 1cfbfb0, 1c8042c, 3f600000, 20f00c0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [24085] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3f600000, 1, 3f600000, 1cfbfb0, 3f600000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [24103] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f466666, 3f600000, 0, 1cfbfb0, 3f600000, 3f466666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [24142] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[416e0000, 2007b52, 0, bde38e3a, 1c80444, 416e0000, 20f00c4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [24148] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[403783f8, 3e22f983, 0, 416e0000, 1c80444, 416e0000, 20f00c4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [24173] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3f6e0000, 442c4400, 40000000, 4013c095, 1c80444, 3f6e0000, 20f00c4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [24204] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[44202738, 0, 3d800000, 0, 44202738, 3f6e0000, 20f00c4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [24226] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3f6e0000, 1cfbfb0, 200244c, 1c80444, 3f6e0000, 20f00c4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "..`?...?.......?...>...A.. @............"
+break c0 pc=0x02002430 [24236] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[40fe0000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f00c4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "..`?...?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [24265] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3f6e0000, 1cfbfb0, 1c80444, 3f6e0000, 20f00c4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [24271] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3f6e0000, 1, 3f6e0000, 1cfbfb0, 3f6e0000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [24289] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f546666, 3f6e0000, 0, 1cfbfb0, 3f6e0000, 3f546666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [24328] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[417c0000, 2007b52, 0, bde38e3a, 1c8045c, 417c0000, 20f00c8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [24334] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[40406d9d, 3e22f983, 0, 417c0000, 1c8045c, 417c0000, 20f00c8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [24359] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3f7c0000, 442c4400, 40400000, c0465f20, 1c8045c, 3f7c0000, 20f00c8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [24390] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[442992f0, 0, 3d800000, 0, 442992f0, 3f7c0000, 20f00c8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [24412] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3f7c0000, 1cfbfb0, 200244c, 1c8045c, 3f7c0000, 20f00c8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "..`?...........?...>...A.. @............"
+break c0 pc=0x02002430 [24422] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[41060000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f00c8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "..`?...........?...>...A.. @............"
+break c0 pc=0x020411b8 [24449] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3f7c0000, 1cfbfb0, 1c8045c, 3f7c0000, 20f00c8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [24455] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3f7c0000, 1, 3f7c0000, 1cfbfb0, 3f7c0000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [24473] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3f626666, 3f7c0000, 0, 1cfbfb0, 3f7c0000, 3f626666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [24512] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[41850000, 2007b52, 0, bde38e3a, 1c80474, 41850000, 20f00cc, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [24518] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[40495742, 3e22f983, 0, 41850000, 1c80474, 41850000, 20f00cc, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [24543] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3f850000, 442c4400, 40400000, c00e5f20, 1c80474, 3f850000, 20f00cc, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [24574] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[4432fea8, 0, 3d800000, 0, 4432fea8, 3f850000, 20f00cc, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [24596] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3f850000, 1cfbfb0, 200244c, 1c80474, 3f850000, 20f00cc, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "..`?...?.......?...>...A.. @............"
+break c0 pc=0x02002430 [24606] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[410d0000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f00cc, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "..`?...?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [24633] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3f850000, 1cfbfb0, 1c80474, 3f850000, 20f00cc, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [24639] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3f850000, 1, 3f850000, 1cfbfb0, 3f850000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [24657] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[bd79999a, 3f850000, 3f800000, 1cfbfb0, 3d200000, bd79999a, 3f800000, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [24695] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[418c0000, 2007b52, bf800000, 3f800000, 1c8048c, 418c0000, 20f00d0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [24701] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[405240e7, 3e22f983, bf800000, 418c0000, 1c8048c, 418c0000, 20f00d0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [24726] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3f8c0000, 442c4400, 40400000, bfacbe40, 1c8048c, 3f8c0000, 20f00d0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [24757] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[443c6a60, 0, 3d800000, 0, 443c6a60, 3f8c0000, 20f00d0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [24779] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3f8c0000, 1cfbfb0, 200244c, 1c8048c, 3f8c0000, 20f00d0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "..`?...@.......?...>...A.. @............"
+break c0 pc=0x02002430 [24789] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[41140000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f00d0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "..`?...@.......?...>...A.. @............"
+break c0 pc=0x020411b8 [24818] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3f8c0000, 1cfbfb0, 1c8048c, 3f8c0000, 20f00d0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [24824] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3f8c0000, 1, 3f8c0000, 1cfbfb0, 3f8c0000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [24842] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[bbccccd0, 3f8c0000, 3f800000, 1cfbfb0, 3dc00000, bbccccd0, 3f800000, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [24888] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[41930000, 2007b52, bf800000, 3f800000, 1c804a4, 41930000, 20f00d4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [24894] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[405b2a8c, 3e22f983, bf800000, 41930000, 1c804a4, 41930000, 20f00d4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [24919] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3f930000, 442c4400, 40400000, bef2f8fe, 1c804a4, 3f930000, 20f00d4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [24950] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[4445d618, 0, 3d800000, 0, 4445d618, 3f930000, 20f00d4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [24972] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3f930000, 1cfbfb0, 200244c, 1c804a4, 3f930000, 20f00d4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "...?...?.......?...>...A.. @............"
+break c0 pc=0x02002430 [24982] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[411b0000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f00d4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "...?...?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [25009] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3f930000, 1cfbfb0, 1c804a4, 3f930000, 20f00d4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [25015] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3f930000, 1, 3f930000, 1cfbfb0, 3f930000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [25033] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3d466666, 3f930000, 3f800000, 1cfbfb0, 3e180000, 3d466666, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [25072] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[419a0000, 2007b52, 0, bde38e3a, 1c804bc, 419a0000, 20f00d8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [25078] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[40641432, 3e22f983, 0, 419a0000, 1c804bc, 419a0000, 20f00d8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [25103] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3f9a0000, 442c4400, 40400000, 3ecd0702, 1c804bc, 3f9a0000, 20f00d8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [25134] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[444f41d0, 0, 3d800000, 0, 444f41d0, 3f9a0000, 20f00d8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [25156] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3f9a0000, 1cfbfb0, 200244c, 1c804bc, 3f9a0000, 20f00d8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "...?...?.......?...>...A.. @............"
+break c0 pc=0x02002430 [25166] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[41220000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f00d8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "...?...?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [25195] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3f9a0000, 1cfbfb0, 1c804bc, 3f9a0000, 20f00d8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [25201] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3f9a0000, 1, 3f9a0000, 1cfbfb0, 3f9a0000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [25219] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3dd33333, 3f9a0000, 3f800000, 1cfbfb0, 3e500000, 3dd33333, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [25258] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[41a10000, 2007b52, 0, bde38e3a, 1c804d4, 41a10000, 20f00dc, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [25264] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[406cfdd7, 3e22f983, 0, 41a10000, 1c804d4, 41a10000, 20f00dc, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [25289] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3fa10000, 442c4400, 40400000, 3fa341c0, 1c804d4, 3fa10000, 20f00dc, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [25320] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[4458ad88, 0, 3d800000, 0, 4458ad88, 3fa10000, 20f00dc, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [25342] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3fa10000, 1cfbfb0, 200244c, 1c804d4, 3fa10000, 20f00dc, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "...?...........?...>...A.. @............"
+break c0 pc=0x02002430 [25352] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[41290000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f00dc, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "...?...........?...>...A.. @............"
+break c0 pc=0x020411b8 [25379] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3fa10000, 1cfbfb0, 1c804d4, 3fa10000, 20f00dc, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [25385] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3fa10000, 1, 3fa10000, 1cfbfb0, 3fa10000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [25403] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3e21999a, 3fa10000, 3f800000, 1cfbfb0, 3e840000, 3e21999a, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [25442] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[41a80000, 2007b52, 0, bde38e3a, 1c804ec, 41a80000, 20f00e0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [25448] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[4075e77c, 3e22f983, 0, 41a80000, 1c804ec, 41a80000, 20f00e0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [25473] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3fa80000, 442c4400, 40400000, 4009a0e0, 1c804ec, 3fa80000, 20f00e0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [25504] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[44621940, 0, 3d800000, 0, 44621940, 3fa80000, 20f00e0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [25526] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3fa80000, 1cfbfb0, 200244c, 1c804ec, 3fa80000, 20f00e0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "...?...?.......?...>...A.. @............"
+break c0 pc=0x02002430 [25536] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[41300000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f00e0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "...?...?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [25563] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3fa80000, 1cfbfb0, 1c804ec, 3fa80000, 20f00e0, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [25569] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3fa80000, 1, 3fa80000, 1cfbfb0, 3fa80000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [25587] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3e59999a, 3fa80000, 3f800000, 1cfbfb0, 3ea00000, 3e59999a, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [25626] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[41af0000, 2007b52, 0, bde38e3a, 1c80504, 41af0000, 20f00e4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [25632] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[407ed121, 3e22f983, 0, 41af0000, 1c80504, 41af0000, 20f00e4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [25657] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3faf0000, 442c4400, 40400000, 4041a0e0, 1c80504, 3faf0000, 20f00e4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [25688] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[446b84f8, 0, 3d800000, 0, 446b84f8, 3faf0000, 20f00e4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [25710] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3faf0000, 1cfbfb0, 200244c, 1c80504, 3faf0000, 20f00e4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "...?...@.......?...>...A.. @............"
+break c0 pc=0x02002430 [25720] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[41370000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f00e4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "...?...@.......?...>...A.. @............"
+break c0 pc=0x020411b8 [25749] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3faf0000, 1cfbfb0, 1c80504, 3faf0000, 20f00e4, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [25755] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3faf0000, 1, 3faf0000, 1cfbfb0, 3faf0000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [25773] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3e88cccd, 3faf0000, 3f800000, 1cfbfb0, 3ebc0000, 3e88cccd, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [25812] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[41b60000, 2007b52, 0, bde38e3a, 1c8051c, 41b60000, 20f00e8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [25818] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[4083dd63, 3e22f983, 0, 41b60000, 1c8051c, 41b60000, 20f00e8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [25843] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3fb60000, 442c4400, 40800000, c0187ed5, 1c8051c, 3fb60000, 20f00e8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [25874] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[4474f0b0, 0, 3d800000, 0, 4474f0b0, 3fb60000, 20f00e8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [25896] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3fb60000, 1cfbfb0, 200244c, 1c8051c, 3fb60000, 20f00e8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "...?...?.......?...>...A.. @............"
+break c0 pc=0x02002430 [25906] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[413e0000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f00e8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "...?...?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [25933] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3fb60000, 1cfbfb0, 1c8051c, 3fb60000, 20f00e8, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [25939] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3fb60000, 1, 3fb60000, 1cfbfb0, 3fb60000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [25957] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3ea4cccd, 3fb60000, 3f800000, 1cfbfb0, 3ed80000, 3ea4cccd, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02007b52 [25996] sp=0x01cfbf28 rets=0x020c01ea irq_levels=[] r0-11=[41bd0000, 2007b52, 0, bde38e3a, 1c80534, 41bd0000, 20f00ec, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r1 -> "........\">`.|.?.7...d......@?..1..\"..:?."
+break c0 pc=0x02002430 [26002] sp=0x01cfbf24 rets=0x02007b68 irq_levels=[] r0-11=[40885236, 3e22f983, 0, 41bd0000, 1c80534, 41bd0000, 20f00ec, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0201a7e2 [26027] sp=0x01cfbf28 rets=0x020c0204 irq_levels=[] r0-11=[3fbd0000, 442c4400, 40800000, bfc0fdaa, 1c80534, 3fbd0000, 20f00ec, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [26058] sp=0x01cfbf0c rets=0x0201a7fc irq_levels=[] r0-11=[447e5c68, 0, 3d800000, 0, 447e5c68, 3fbd0000, 20f00ec, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x0200244c [26080] sp=0x01cfbf28 rets=0x020c021e irq_levels=[] r0-11=[1cfbfb8, 3fbd0000, 1cfbfb0, 200244c, 1c80534, 3fbd0000, 20f00ec, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r0 -> ".......?...>...A.. @...................."
+    r2 -> "...?...?.......?...>...A.. @............"
+break c0 pc=0x02002430 [26090] sp=0x01cfbf10 rets=0x020024ae irq_levels=[] r0-11=[41450000, 3f000000, 1cfbfb0, 1cfbfb0, 1cfbfb8, 6, 20f00ec, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+    r2 -> "...?...?.......?...>...A.. @............"
+break c0 pc=0x020411b8 [26119] sp=0x01cfbf28 rets=0x020c0234 irq_levels=[] r0-11=[1, 1, 3fbd0000, 1cfbfb0, 1c80534, 3fbd0000, 20f00ec, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [26125] sp=0x01cfbf18 rets=0x020411c6 irq_levels=[] r0-11=[3fbd0000, 1, 3fbd0000, 1cfbfb0, 3fbd0000, 1, 1, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+break c0 pc=0x02002430 [26143] sp=0x01cfbf18 rets=0x020411f0 irq_levels=[] r0-11=[3ec0cccd, 3fbd0000, 3f800000, 1cfbfb0, 3ef40000, 3ec0cccd, bde38e3a, 20f0000, 0, 201a7e2, 3d800000, 442c4400]
+dump 0x01c80000 (334 words):
+  0x01c80000: 53464c52 0000014e 00000037 00000000 3fc0fdaa 00000000 bf200000 bf200000
+  0x01c80020: 3f800000 bde38e3a 40187ed5 00000000 bf200000 bf200000 40000000 bde38e3a
+  0x01c80040: c041a0e0 00000000 bfb00000 bfb00000 3f000000 bde38e3a c009a0e0 00000000
+  0x01c80060: bfb00000 bfb00000 3fc00000 bde38e3a bfa341c0 00000000 bfa00000 bfa00000
+  0x01c80080: 00000000 bde38e3a becd0702 00000000 bfa00000 bfa00000 3f800000 bde38e3a
+  0x01c800a0: 3ef2f8fe 00000000 bfa00000 bfa00000 40000000 bde38e3a 3facbe40 00000000
+  0x01c800c0: bf900000 bf900000 3f000000 bde38e3a 400e5f20 00000000 bf900000 bf900000
+  0x01c800e0: 3fc00000 bde38e3a 40465f20 00000000 bf800000 bf800000 00000000 3f800000
+  0x01c80100: c013c095 00000000 bf800000 bf800000 3f800000 3f800000 bfb7812b 00000000
+  0x01c80120: bf800000 bf800000 40000000 bde38e3a bf0f0256 00000000 bf600000 bf600000
+  0x01c80140: 3f000000 bde38e3a 3ea1fb54 00000000 bf600000 bf600000 3fc00000 bde38e3a
+  0x01c80160: 3f987ed5 00000000 bf400000 bf400000 00000000 bde38e3a 40043f6b 00000000
+  0x01c80180: bf400000 bf400000 3f800000 bde38e3a 403c3f6b 00000000 bf400000 bf400000
+  0x01c801a0: 40000000 bde38e3a c01de04b 00000000 bf000000 bf000000 3f000000 bde38e3a
+  0x01c801c0: bfcbc095 00000000 bf000000 bf000000 3fc00000 bde38e3a bf37812b 00000000
+  0x01c801e0: bec00000 bec00000 00000000 bde38e3a 3e21fb54 00000000 bec00000 bec00000
+  0x01c80200: 3f800000 bde38e3a 3f843f6b 00000000 bec00000 bec00000 40000000 bde38e3a
+  0x01c80220: 3ff43f6b 00000000 be800000 be800000 3f000000 bde38e3a 40321fb5 00000000
+  0x01c80240: be800000 be800000 3fc00000 bde38e3a c0280000 00000000 be000000 be000000
+  0x01c80260: 00000000 bde38e3a bfe00000 00000000 be000000 be000000 3f800000 bde38e3a
+  0x01c80280: bf600000 00000000 be000000 be000000 40000000 bde38e3a 00000000 00000000
+  0x01c802a0: 00000000 00000000 3f000000 00000000 3f600000 00000025 00000000 00000000
+  0x01c802c0: 3fc00000 3f800000 3fe00000 0000004b 3e000000 3e000000 00000000 bde38e3a
+  0x01c802e0: 40280000 00000071 3e000000 3e000000 3f800000 bde38e3a c0321fb5 00000096
+  0x01c80300: 3e000000 3e000000 40000000 bde38e3a bff43f6b 000000bc 3e800000 3e800000
+  0x01c80320: 3f000000 bde38e3a bf843f6b 000000e2 3e800000 3e800000 3fc00000 bde38e3a
+  0x01c80340: be21fb54 00000107 3ec00000 3ec00000 00000000 bde38e3a 3f37812b 0000012d
+  0x01c80360: 3ec00000 3ec00000 3f800000 bde38e3a 3fcbc095 00000153 3ec00000 3ec00000
+  0x01c80380: 40000000 bde38e3a 401de04b 00000178 3f000000 3f000000 3f000000 bde38e3a
+  0x01c803a0: c03c3f6b 0000019e 3f000000 3f000000 3fc00000 bde38e3a c0043f6b 000001c4
+  0x01c803c0: 3f200000 3f200000 00000000 bde38e3a bf987ed5 000001e9 3f200000 3f200000
+  0x01c803e0: 3f800000 bde38e3a bea1fb54 0000020f 3f200000 3f200000 40000000 bde38e3a
+  0x01c80400: 3f0f0256 00000235 3f600000 3f600000 3f000000 bde38e3a 3fb7812b 0000025a
+  0x01c80420: 3f600000 3f600000 3fc00000 bde38e3a 4013c095 00000280 3f600000 3f600000
+  0x01c80440: 00000000 bde38e3a c0465f20 000002a6 3f600000 3f600000 3f800000 bde38e3a
+  0x01c80460: c00e5f20 000002cb 3f600000 3f600000 40000000 3f800000 bfacbe40 000002f1
+  0x01c80480: 3f900000 3f900000 3f000000 3f749f61 bef2f8fe 00000317 3f900000 3f900000
+  0x01c804a0: 3fc00000 bde38e3a 3ecd0702 0000033d 3fa00000 3fa00000 00000000 bde38e3a
+  0x01c804c0: 3fa341c0 00000362 3fa00000 3fa00000 3f800000 bde38e3a 4009a0e0 00000388
+  0x01c804e0: 3fa00000 3fa00000 40000000 bde38e3a 4041a0e0 000003ae 3fb00000 3fb00000
+  0x01c80500: 3f000000 bde38e3a c0187ed5 000003d3 3fb00000 3fb00000 3fc00000 bde38e3a
+  0x01c80520: bfc0fdaa 000003f9 3fc00000 3fc00000 00000000 bde38e3a
