@@ -10456,6 +10456,8 @@ static UI_DRAW void draw_knobs(void)
             cell_value(cx-(r.kind==R_ENG && r.a==T_MST && r.c==MST_PUMP),
                        vc(&FONT_B,53,13),num,unit,touched?C_WHITE:C_HI);
     }
+    if(ui.part==PART_BRK && ui.view==V_SEQ && ui.overlay==O_NONE && ui.help)
+        break_seq_page0_slices();
     if(ui.view==V_SEQ && ui.overlay==O_NONE && !ui.help)draw_step_lane();
     cv_commit_knobs(3);
 }

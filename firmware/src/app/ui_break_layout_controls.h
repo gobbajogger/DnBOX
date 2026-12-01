@@ -33,9 +33,21 @@ static int break_groove_pips(pref_t r,int value,int cx,uint16_t col)
     }
     return 1;
 }
+static const int16_t break_knob_cx[4]={32,90,149,207};
+/* SEQ page 0 only. Same words, centres, face, and canvas y on the page and
+ * on help, so the A/B SLICES of that box cannot drift from each other. */
+static void break_seq_page0_slices(void)
+{
+    if(ui.view!=V_SEQ || cur_page()!=0) return;
+    for(int b=0;b<2;b++){
+        char t[20];
+        put_i(put_s(t,b?"B SLICES ":"A SLICES "),(int)brk_slice_count(&cur_pat()->brk,b));
+        text_c(break_knob_cx[b+1],vc(&FONT_T,24,10),&FONT_T,t,C_GRAY);
+    }
+}
 static void break_layout_controls(void)
 {
-    static const int16_t centers[4]={32,90,149,207};
+    const int16_t *centers=break_knob_cx;
     int pgi=cur_page();
     night_panel(3,146-KNOB_Y,234,64,0);
     for(int i=0;i<4;i++){
@@ -71,13 +83,7 @@ static void break_layout_controls(void)
         pref_value_of(r,val,num,unit);
         cell_value(cx,vc(&FONT_B,39,13),num,unit,touched?C_WHITE:C_HI);
     }
-    if(ui.view==V_SEQ&&pgi==0){
-        /* The read-only slice counts sit centred in the empty cells beside
-         * RATE (one column each), not bunched in a corner. */
-        for(int b=0;b<2;b++){
-            char t[20];
-            put_i(put_s(t,b?"B SLICES ":"A SLICES "),(int)brk_slice_count(&cur_pat()->brk,b));
-            text_c(centers[b+1],vc(&FONT_T,24,10),&FONT_T,t,C_GRAY);
-        }
-    }
+    /* The read-only slice counts sit centred in the empty cells beside
+     * RATE (one column each), not bunched in a corner. */
+    break_seq_page0_slices();
 }
