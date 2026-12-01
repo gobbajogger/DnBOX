@@ -305,11 +305,17 @@ static inline __attribute__((always_inline)) float shape(int k, float t, float d
     if (bl) { float u = t + 1.0f - w; if (u >= 1.0f) u -= 1.0f; y += blep(u, dt) - blep(t, dt); }
     return y;
 }
-/* Both shapes of a morph in one call: the shared edge correction is computed once. */
-static S1_GENERIC_CODE(shape) float shape_morph(int k, float f, float t, float dt, int bl)
+/* Both band-limited shapes of a morph in one call. */
+static S1_GENERIC_CODE(shape) float shape_morph(int k, float f, float t, float dt)
 {
-    float y = shape(k, t, dt, bl);
-    if (f > 0.0f) y += f * (shape(k + 1, t, dt, bl) - y);
+    /* One copy of the band-limited shape, evaluated for k and, when morphing, k + 1. */
+    float r[2];
+    const int n = f > 0.0f ? 2 : 1;
+#pragma clang loop unroll(disable)
+    for (int i = 0; i < n; ++i)
+        r[i] = shape(k + i, t, dt, 1);
+    float y = r[0];
+    if (f > 0.0f) y += f * (r[1] - y);
     return y;
 }
 static inline __attribute__((always_inline)) float morph_body(uint32_t *ph, float dt, float pos, int bl, uint32_t step)
@@ -320,7 +326,7 @@ static inline __attribute__((always_inline)) float morph_body(uint32_t *ph, floa
     f -= k;
     float y;
     if (bl)
-        y = shape_morph(k, f, t, dt, bl);
+        y = shape_morph(k, f, t, dt);
     else {                                           /* no band-limiting: the plain shapes, inline */
         y = shape(k, t, dt, 0);
         if (f > 0.0f) y += f * (shape(k + 1, t, dt, 0) - y);
@@ -917,7 +923,12 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
     if (steady_edge) fo = s1u_ladder_inline(v->lp, y, v->kA, v->kfb);
     else
 #endif
+#if DNBOX_DIAG_STEADY_VOICE
+    if (ft == 0) fo = prepared ? ladder(v->lp, y, v->kA, v->kfb)
+                               : s1u_ladder_inline(v->lp, y, v->kA, v->kfb);   /* s1u_ladder's body */
+#else
     if (ft == 0) fo = ladder(v->lp, y, v->kA, v->kfb);
+#endif
     else if (ft == 2) fo = hp2(v->bq, y, v->ka1, v->ka4, v->ka5);
     else {
         float t = y - v->ka4 * v->bq[0] - v->ka5 * v->bq[1];
