@@ -7775,7 +7775,8 @@ static UI_DRAW void draw_readout(void)
     {   /* one row: the name on the left, the value (+ unit) on the right, both on the box's middle */
         const int32_t bx = 8, by = 14, bw = 224, bh = 50;
         const felucca_font_t *vf = &FONT_M;           /* (the 31 px face for numbers was dropped: 7.6 KB of flash) */
-        int32_t ly, uw = unit[0] ? tw(&FONT_S, unit) + 3 : 0;
+        const felucca_font_t *uf = unit[0] && unit[1] && unit[2] == 'e' ? &FONT_T : &FONT_S;
+        int32_t ly, uw = unit[0] ? tw(uf, unit) + 3 : 0;
         if ((r.kind == R_ENG && r.a == T_303) || r.kind == R_BENGINE || r.kind == R_BPRESET || r.kind == R_BSTATUS) {
             int room = bw-24-tw(&FONT_B,nm)-10-uw;
             if (tw(vf,num) > room) {
@@ -7792,7 +7793,7 @@ static UI_DRAW void draw_readout(void)
         x = bx + bw - 12 - uw - w;
         cv_text(x, ly, vf, num, C_WHITE);
         if (unit[0])
-            cv_text(bx + bw - 12 - uw + 3, base_y(vf, ly, &FONT_S), &FONT_S, unit, C_GRAY);
+            cv_text(bx + bw - 12 - uw + 3, base_y(vf, ly, uf), uf, unit, C_GRAY);
     }
 }
 
@@ -8624,6 +8625,7 @@ static UI_DRAW void draw_selector_name(const char *name,int cx,int y,int height,
 #endif
 
 static UI_DRAW void orig_strip_glyph(pref_t r,int val,int gx,int gy,uint16_t col);
+static UI_DRAW void og_octave_stairs(int gx,int gy,int n,int idx,uint16_t col);
 static UI_DRAW void s1_rate_glyph(pref_t r,int val,int x,int y,int width,uint16_t ink);
 #if X0X_SYNTHONE_PATCH
 static UI_DRAW void filter_glyph(int cx,int y,int mode,int cutoff,int resonance,uint16_t col,int floor_depth);
@@ -8699,6 +8701,17 @@ static UI_DRAW void draw_s1_control(pref_t r,int val,int x,int y,int width,int h
        ) {
         matrix_glyph(cx-5,gy+gh/2-5,GL_POWER,ink,active?SOUND_SELECT:SOUND_FACE);
         if(val)cv_rect(cx-9,gy+gh+2,18,2,ink);
+#if X0X_ARP_HOOKS
+    } else if(r.kind==R_ARP && r.a==ARP_F_RANGE) {
+        int n=d->max+1,idx=val;
+        if(idx<0)idx=0; if(n<1)n=1; if(idx>n-1)idx=n-1;
+        og_octave_stairs(cx-13,gy+(gh-18)/2,n,idx,ink);   /* Chicago RANGE stairs, unstretched */
+    } else if(r.kind==R_ARP && r.a==ARP_F_MODE) {
+        if(val>=0 && val<=2)  /* SEQ has no arrow; do not draw BOTH, do not keep the rail */
+            matrix_glyph(cx-5,gy+gh/2-5,val==0?GL_UP:val==1?GL_DOWN:GL_BOTH,ink,active?SOUND_SELECT:SOUND_FACE);
+    } else if(r.kind==R_ARP && r.a==ARP_F_SPEED) {
+        matrix_glyph(cx-5,gy+gh/2-5,GL_CLOCK,ink,active?SOUND_SELECT:SOUND_FACE);
+#endif
     } else if(format==S1_UI_ROUTE) {
         for(int n=0;n<4;n++) {
             int gx=cx-16+n*10;
@@ -8740,7 +8753,7 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
 {
     const x0x_param_t *d=pref_desc(r);
     char num[16],unit[8],value[24];
-    int cx=x+width/2,val,shape=0,mix=0,lv,discrete=0,glyph=GL_NONE,unused=0,orig_glyph=0;
+    int cx=x+width/2,val,shape=0,mix=0,lv,discrete=0,glyph=GL_NONE,unused=0,orig_glyph=0,arp_stairs=0;
     const felucca_font_t *font;
     uint16_t ink=night?(active?SOUND_INK:SOUND_WHITE):(active?C_BLACK:C_WHITE);
     int value_y=height>49?35:26, bar_y=height-4;
@@ -8771,6 +8784,15 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
             if(r.c==16) glyph=GL_CLOCK;
         }
     }
+#if X0X_ARP_HOOKS
+    if(r.kind==R_ARP && engine_bass_sound_bank(&proj.sound,r.b)==ORIGINAL_SOUND_JUNO) {
+        orig_glyph=1;                 /* keep ON / 1 OCT / UP / 1/16; do not rewrite to DN / UP/DN */
+        if(r.a==ARP_F_ON) glyph=GL_POWER;
+        else if(r.a==ARP_F_MODE && val>=0 && val<=2) glyph=val==0?GL_UP:val==1?GL_DOWN:GL_BOTH;
+        else if(r.a==ARP_F_SPEED) glyph=GL_CLOCK;
+        else if(r.a==ARP_F_RANGE) arp_stairs=1;
+    }
+#endif
     if(0) {
         if(r.c>=CHI_ARP_SWITCH && r.c<=CHI_ARP_SPEED) {
             discrete=1;
@@ -8888,12 +8910,25 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
         else if(discrete && r.c==CHI_ARP_RANGE) put_i(num,val+1);
         else if(glyph==GL_DOWN || glyph==GL_UP || glyph==GL_BOTH) put_s(num,glyph==GL_DOWN?"DN":glyph==GL_UP?"UP":"UP/DN");
         put_s(put_s(put_s(value,num),unit[0]?" ":""),unit);
+#if X0X_ARP_HOOKS
+        if(arp_stairs) {
+            int n=d->max+1,idx=val;
+            if(idx<0)idx=0; if(n<1)n=1; if(idx>n-1)idx=n-1;
+            og_octave_stairs(x+3,y+22,n,idx,ink);     /* same stairs as Chicago RANGE, left of the word */
+            font=&FONT_B;                             /* the face this cell already used */
+            {int lane=x+3+26+2, right=x+width-2; /* OG_W: stairs stay 26, word starts after them */
+             if(lane+tw(font,value)<=right) cv_text(lane,y+28,font,value,ink);
+             else strip_value(x+width-14,y+28,num,unit,ink,0);} /* FONT_B does not fit beside 26px stairs; Chicago's right-hand FONT_T lane */
+        } else
+#endif
+        {
         int limit=glyph?39:54;
         font=tw(&FONT_B,value)<=limit?&FONT_B:&FONT_XS;
         if(tw(font,value)>limit) font=&FONT_T;
         int w=tw(font,value), left=cx-(w+(glyph?14:0))/2;
         if(glyph) matrix_glyph(left,y+value_y+1,glyph,ink,night?(active?SOUND_SELECT:SOUND_FACE):(active?col:C_BLACK));
         cv_text(left+(glyph?14:0),y+value_y,font,value,ink);
+        }
         if(!unused) {
             cv_rect(x+8,y+bar_y,width-17,1,night?(active?SOUND_SELECT_SIDE:SOUND_LINE):(active?dim(col,3):C_LINE));
             if(val>0 && d->max) cv_rect(x+8,y+bar_y,1+(width-18)*(val>d->max?d->max:val)/d->max,1,ink);
@@ -9143,8 +9178,6 @@ static UI_DRAW void draw_drum_amp_inline(int p,int active,int y,int h,int level_
     } else {
     char label[32];
     int raw=matrix_value(r);
-    physical_stage_label(label,0,'D',raw);
-    text_c(75,y+8,&FONT_T,label,edited?SOUND_INK:SOUND_GRAY);
     dv_readout(label,r,raw);
     int vx=232-tw(&FONT_T,label);
     cv_text(vx,y,&FONT_T,label,edited?SOUND_INK:SOUND_GRAY);
@@ -9786,6 +9819,11 @@ static UI_DRAW void juno_strip_glyph(pref_t r, float q, int gx, int gy, uint16_t
         if (wet) cv_rect(gx,bot-4,wet,3,col);
     }
 }
+static UI_DRAW void og_octave_stairs(int gx,int gy,int n,int idx,uint16_t col)
+{
+    int bot=gy+OG_H,sw=OG_W/(n?n:1);
+    for(int k=0;k<n;k++){int h=3+k*(OG_H-3)/(n>1?n-1:1);cv_rect(gx+k*sw,bot-h+1,sw-2,h,k<=idx?col:C_LINE);}
+}
 static UI_DRAW void orig_strip_glyph(pref_t r,int val,int gx,int gy,uint16_t col)
 {
     const x0x_param_t *d=pref_desc(r);
@@ -9857,8 +9895,8 @@ static UI_DRAW void orig_strip_glyph(pref_t r,int val,int gx,int gy,uint16_t col
     } else if(level_role) {                     /* LEVEL / OUTPUT: live segmented meter */
         og_level(gx, gy, q, sounding, amp, col);
     } else if(chi && c==15) {                    /* RANGE: octave stairs */
-        int idx,n=og_states(r,val,&idx),sw=OG_W/(n?n:1);
-        for(int k=0;k<n;k++){int h=3+k*(OG_H-3)/(n>1?n-1:1);cv_rect(gx+k*sw,bot-h+1,sw-2,h,k<=idx?col:C_LINE);}
+        int idx,n=og_states(r,val,&idx);
+        og_octave_stairs(gx,gy,n,idx,col);
     } else if(chi && c==17) {                    /* FX TYPE: recognizable effect picture */
         orig_fx_glyph(val,gx,gy,col);
     } else if(!chi && c==2) {                    /* SUB: osc square + sub-octave square */
