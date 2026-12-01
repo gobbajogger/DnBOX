@@ -3420,6 +3420,33 @@ static uint32_t plan_cost(uint32_t m, const uint32_t *c)
     k = (int)(m >> 4 & 1u); t[k] += c[JB_BRK];          /* mixed by core 0 after both */
     return t[0] > t[1] ? t[0] : t[1];
 }
+#if defined(X0X_CORE_PLAN) && !defined(X0X_HOST) && !defined(DNBOX_SECOND_SYNTH_PEER)
+#define DNBOX_SECOND_SYNTH_PEER 1
+#endif
+#if defined(X0X_CORE_PLAN) && !defined(X0X_HOST) && DNBOX_SECOND_SYNTH_PEER
+#define ENG_SECOND_SYNTH_PEER 1
+#else
+#define ENG_SECOND_SYNTH_PEER 0
+#endif
+#if ENG_SECOND_SYNTH_PEER
+/* A full arrangement can pair Synth One with a second Synth One, Miami or
+ * SuperJ6. The fixed kit plan then leaves both synths serial on core 0, about
+ * 13 ms per 11.6 ms half. Move that second synth (part B for two Synth Ones)
+ * to core 1 together with the 808; the 909, the first Synth One and BREAK
+ * stay on core 0. Chicago keeps its checkpointed peer path. Core 1's stack
+ * high-water mark with Synth One, Miami or SuperJ6 there stays near 1.8 KiB
+ * of its 4,352 B. Mixing keeps the fixed 909, 808, A, B, BREAK order. */
+static uint32_t second_synth_peer(void)
+{
+    const unsigned a = original_bass[0].kind, b = original_bass[1].kind;
+    if (a == ORIGINAL_SOUND_SYNTHONE && (b == ORIGINAL_SOUND_SYNTHONE || b == ORIGINAL_SOUND_MIAMI ||
+                                         b == ORIGINAL_SOUND_JUNO))
+        return 1u << JB_B;
+    if (b == ORIGINAL_SOUND_SYNTHONE && (a == ORIGINAL_SOUND_MIAMI || a == ORIGINAL_SOUND_JUNO))
+        return 1u << JB_A;
+    return 0u;
+}
+#endif
 /* jobs core 1 may take: a Chicago part stays on core 0. Its note start (voice resume, the
  * full note mask) goes about 3 KB deep, more than core 1's 2,816-byte stack (fm1-emu stack
  * mark: 2,988 B with Chicago there; static path 2,384 B plus indirect calls). */
@@ -3428,6 +3455,9 @@ static uint32_t c1_allowed(void)
     uint32_t m = (1u << JB_909) | (1u << JB_808) | (1u << JB_BRK);
     if (original_bass[0].kind == ORIGINAL_SOUND_MIAMI) m |= 1u << JB_A;
     if (original_bass[1].kind == ORIGINAL_SOUND_MIAMI) m |= 1u << JB_B;
+#if ENG_SECOND_SYNTH_PEER
+    m |= second_synth_peer();
+#endif
     return m;
 }
 /* before a stretch of n frames: the split to use (sticky; idle jobs stay on core 0) */
@@ -3441,6 +3471,13 @@ static uint32_t plan_pick(uint32_t n)
     if (drum808_active(&d808)) act |= 1u << JB_808;
     act |= 1u << JB_A | 1u << JB_B;
     if (!breaks_silent(&brk)) act |= 1u << JB_BRK;
+#if ENG_SECOND_SYNTH_PEER
+    {
+        const uint32_t second = second_synth_peer();
+        if (second)
+            return (second | 1u << JB_808) & act & ok;
+    }
+#endif
     return (uint32_t)(X0X_CORE_PLAN) & act & ok;
 #endif
     if (drum909_active(&d909)) act |= 1u << JB_909;
