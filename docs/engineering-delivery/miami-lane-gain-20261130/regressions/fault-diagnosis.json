@@ -1,0 +1,169 @@
+{
+  "blocked_source_commit": "ea32338fe12a88987ebef9bb80321b103556e5b7",
+  "fixed_source_commit": "c48859111f0eb7bcc5877ad6f7290847a199a93d",
+  "status": "CONFIRMED",
+  "relocation_delta": -4161920,
+  "copied_load_range": [
+    "0x02000180",
+    "0x02021108"
+  ],
+  "copied_exec_range": [
+    "0x01c08000",
+    "0x01c28f88"
+  ],
+  "escaped_transfers": [
+    {
+      "caller": "run_job",
+      "call_pc": "0x02009a40",
+      "target_symbol": "mix_settled_bass",
+      "linked_target": "0x0205ba28",
+      "shifted_target": "0x01c638a8",
+      "shifted_return": "0x01c118c4",
+      "observed_fault_pc": "0x01c638aa",
+      "observed_fault_offset_bytes": 2
+    },
+    {
+      "caller": "run_job",
+      "call_pc": "0x02009a82",
+      "target_symbol": "mix_gain_factor",
+      "linked_target": "0x0205bb06",
+      "shifted_target": "0x01c63986",
+      "shifted_return": "0x01c11906",
+      "execution": "Not reached before first fault; statically confirmed escaped relative target"
+    }
+  ],
+  "cause": "The renamed mix_settled_bass retained the old .text.mix_unity_bass linker selector; new mix_gain_factor also lacked copied-code membership. Relative calls moved by the copied caller delta and landed in the data pool.",
+  "repair": "Replace stale linker selector with .text.mix_settled_bass and add .text.mix_gain_factor to the same leased code list.",
+  "runtime_evidence": [
+    {
+      "model": "elite",
+      "scene": "loaded",
+      "crash_pc": "0x1c638aa",
+      "saved_return": "0x1c118c4",
+      "vector": 1,
+      "debug_cause": "0x1000",
+      "uptime_ms": 710,
+      "crash_count": 1,
+      "dma_epochs": [
+        {
+          "reason": "arm",
+          "seconds": 0.696813
+        },
+        {
+          "reason": "disarm",
+          "seconds": 0.710513
+        },
+        {
+          "reason": "reset",
+          "seconds": 4.81828
+        },
+        {
+          "reason": "arm",
+          "seconds": 7.780118
+        }
+      ],
+      "score": "ERROR: DMA was reconfigured during playback",
+      "detail_receipt": "/home/agent/dnbox-lane-gain-builds/emu-ea32338f-rerun1/elite-loaded/failure-analysis.json",
+      "detail_sha256": "88e3520fbb60bb5cb89fd00a58f0a0d16a75a6211abf5a47f83c13e1b164899c"
+    },
+    {
+      "model": "elite",
+      "scene": "miami-gain",
+      "crash_pc": "0x1c638aa",
+      "saved_return": "0x1c118c4",
+      "vector": 1,
+      "debug_cause": "0x1000",
+      "uptime_ms": 681,
+      "crash_count": 1,
+      "dma_epochs": [
+        {
+          "reason": "arm",
+          "seconds": 0.669385
+        },
+        {
+          "reason": "disarm",
+          "seconds": 0.681599
+        },
+        {
+          "reason": "reset",
+          "seconds": 4.789365
+        },
+        {
+          "reason": "arm",
+          "seconds": 7.723776
+        }
+      ],
+      "score": "ERROR: DMA was reconfigured during playback",
+      "detail_receipt": "/home/agent/dnbox-lane-gain-builds/emu-ea32338f-rerun1/elite-miami-gain/failure-analysis.json",
+      "detail_sha256": "322836abe4c3226734ffd55f2007d7ced63a24b93532f9d16899d61fe174825a"
+    },
+    {
+      "model": "pro",
+      "scene": "loaded",
+      "crash_pc": "0x1c638aa",
+      "saved_return": "0x1c118c4",
+      "vector": 1,
+      "debug_cause": "0x1000",
+      "uptime_ms": 710,
+      "crash_count": 1,
+      "dma_epochs": [
+        {
+          "reason": "arm",
+          "seconds": 0.696815
+        },
+        {
+          "reason": "disarm",
+          "seconds": 0.710516
+        },
+        {
+          "reason": "reset",
+          "seconds": 4.818282
+        },
+        {
+          "reason": "arm",
+          "seconds": 7.780122
+        }
+      ],
+      "score": "ERROR: DMA was reconfigured during playback",
+      "detail_receipt": "/home/agent/dnbox-lane-gain-builds/emu-ea32338f-rerun1/pro-loaded/failure-analysis.json",
+      "detail_sha256": "f8f8ea102105307395394767188e03fe4e55d04eb173c1a491608c7f76bd0d28"
+    },
+    {
+      "model": "pro",
+      "scene": "miami-gain",
+      "crash_pc": "0x1c638aa",
+      "saved_return": "0x1c118c4",
+      "vector": 1,
+      "debug_cause": "0x1000",
+      "uptime_ms": 681,
+      "crash_count": 1,
+      "dma_epochs": [
+        {
+          "reason": "arm",
+          "seconds": 0.669387
+        },
+        {
+          "reason": "disarm",
+          "seconds": 0.681602
+        },
+        {
+          "reason": "reset",
+          "seconds": 4.789368
+        },
+        {
+          "reason": "arm",
+          "seconds": 7.723781
+        }
+      ],
+      "score": "ERROR: DMA was reconfigured during playback",
+      "detail_receipt": "/home/agent/dnbox-lane-gain-builds/emu-ea32338f-rerun1/pro-miami-gain/failure-analysis.json",
+      "detail_sha256": "c6f580944609c61b5f7f0f34bc0302ff09a4cadb0e5a2f62134d0880573d1c70"
+    }
+  ],
+  "audit_receipt": "results.json",
+  "notes": [
+    "Both old native images fit but are not accepted for runtime use.",
+    "The unchanged full two-decoder audit is RED on both old images and GREEN on both repaired images.",
+    "No timing/PCM performance result from the rebooted runs is accepted."
+  ]
+}

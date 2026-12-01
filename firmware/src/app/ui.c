@@ -451,6 +451,7 @@ enum { R_S1PATCH = R_NOTELOCK + 1 };
 #if X0X_S1C
 enum { R_S1BANK = R_NOTELOCK + 3 };
 #endif
+enum { R_LANEGAIN = R_NOTELOCK + 4 };
 #if X0X_ARP_HOOKS
 enum { R_ARP = R_NOTELOCK + 2 };          /* a: ARP_F_* field, b: bass voice */
 static const x0x_param_t *arp_desc(unsigned field);
@@ -753,6 +754,10 @@ static const x0x_param_t *pref_desc(pref_t r)
     case R_SPAT: return &SONG_P[r.a % NPARTS];
     case R_MIDICH: return &MIDICH_P[r.a % NPARTS];
     case R_PARTON: return &PARTON_P[r.a % NPARTS];
+    case R_LANEGAIN: {
+        static const x0x_param_t d = {"GAIN", LANE_GAIN_MAX, LANE_GAIN_ZERO, 0};
+        return &d;
+    }
     case R_QUEUEMUTE: return &QUEUEMUTE_P;
     case R_BRKRATE: return &BRKRATE_P;
     case R_OUTLOUD: return &OUT_P;
@@ -879,6 +884,7 @@ static UI_DRAW int pref_get(pref_t r)
     }
     case R_MIDICH: return seq.ch[r.a % NPARTS] == SEQ_CH_OFF ? 0 : seq.ch[r.a % NPARTS] + 1;
     case R_PARTON: return !SEQ_PART_OFF(&seq, r.a % NPARTS);
+    case R_LANEGAIN: return engine_lane_gain_get(&proj.sound, r.a);
     case R_QUEUEMUTE: return seq.queued_mutes;
     case R_BPATSND: {
         uint8_t ps = pat_of(PART_303A + (r.b & 1))->rsv[r.b & 1];
@@ -1056,6 +1062,7 @@ X0X_COLD static void pref_set_impl(pref_t r, int v, int from_keyboard)
     }
     case R_MIDICH: seq.ch[r.a % NPARTS] = (uint8_t)(v ? v - 1 : SEQ_CH_OFF); break;
     case R_PARTON: seq.part_off = (uint8_t)(v ? seq.part_off & ~(1u << (r.a % NPARTS)) : seq.part_off | 1u << (r.a % NPARTS)); break;
+    case R_LANEGAIN: (void)engine_lane_gain_set(&proj.sound, r.a, v); break;
     case R_QUEUEMUTE:
         PROJ_SET_QMUTE(&proj.set, v);
         seq.queued_mutes = (uint8_t)PROJ_QMUTE_OF(&proj.set);
@@ -1197,9 +1204,10 @@ static const char *pref_name(pref_t r)
     if(r.kind==R_SECTION)return GLOBAL_SECTIONS[r.a<6?r.a:0];
     if ((r.kind == R_PARTON || r.kind == R_SPAT) && part_is_303(r.a % NPARTS))
         return part_name(r.a % NPARTS);                /* the engine, never "303" for Miami */
-    if (r.kind == R_MIDICH && part_is_303(r.a % NPARTS)) {
+    if (r.kind == R_LANEGAIN || (r.kind == R_MIDICH && part_is_303(r.a % NPARTS))) {
         static char t[24];
-        put_s(put_s(t, part_name(r.a % NPARTS)), " MIDI CH");
+        put_s(put_s(t, r.kind == R_LANEGAIN ? PART_N[r.a % NPARTS] : part_name(r.a % NPARTS)),
+              r.kind == R_LANEGAIN ? " GAIN" : " MIDI CH");
         return t;
     }
     static const char *const MIXN[NPARTS][MX_NPARAMS] = {{"909", "909 REV", "909 DLY", "909 PAN", "909 CUT"},
@@ -1642,6 +1650,8 @@ X0X_COLD static void pref_value_of(pref_t r, int v, char *num, char *unit)
         return;
     case R_BRKSET: put_i(num, v); put_s(unit, "%"); return;
     case R_TEMPO: put_i(num, v + 20); put_s(unit, "bpm"); return;
+    case R_LANEGAIN:
+        put_i(v > LANE_GAIN_ZERO ? put_s(num, "+") : num, v - LANE_GAIN_ZERO); put_s(unit, "dB"); return;
     case R_FINETUNE: {
         int tsteps = v - 64, milli = tsteps * 625;
         char *e = num;
@@ -2408,7 +2418,7 @@ static void global_section(int g)
 #else
         {0},
 #endif
-        {R_OUTLOUD,R_USBFULL,R_FINETUNE,PER_PART|R_PARTON,R_QUEUEMUTE,R_NOTELOCK},
+        {R_OUTLOUD,R_USBFULL,R_FINETUNE,PER_PART|R_PARTON,R_QUEUEMUTE,R_NOTELOCK,PER_PART|R_LANEGAIN},
         {R_KEYLED,R_KEYSOUND,R_PALETTE},
         {R_ACT,ACT_SAVE,R_ACT,ACT_LOAD,R_AUTOSAVE,R_ACT,ACT_CLEAR_PAT,R_ACT,ACT_RESET},
         {
@@ -2896,6 +2906,7 @@ static void do_undo(int redo)
     engine_bass_edit_hold(0);
 #endif
     song_structure_revision++;                     /* undo may restore/reorder song bars */
+    engine_lane_gain_reload(&proj.sound);            /* includes the tagged gain cells outside ordinary sound pots */
     if (undo_lanes)
         engine_motion_reset();
     engine_brk_loops();

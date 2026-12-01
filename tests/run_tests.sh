@@ -103,6 +103,7 @@ RES="$OUT/.results"
 # simulator's CPU guard uses the host time, so a busy host changes the result). P: host-only, parallel.
 test_class() {
     case "$1" in
+    lane-gain-audio) TEST_CLASS=G ;;
     drum909-tanh-pair|ui-clock-comp|ui-layer-restoration|smc-caption-geometry|ui-808-accent|ui-step-lane|ui-step-lane-edit|ui-step-lane-transaction|break-step-velocity-engine|ui-overlay-battery|ui-toast-battery|ui-shared-parameter-panel|ui-held-target-visibility|break-preview-integration|break-direct-selection|break-held-edit-journey|break-family-layout|break-context-label|break-outline-snapshot|ui-chance-framebuffer|ui-break-seq-phase|ui-break-seq-metadata) TEST_CLASS=G ;;
     install-slots-web) TEST_CLASS=W ;;
     installer|installer-f02-bind|installer-f02-bind-web|installer-targets|installer-slots|slot-build-safe|installer-restore-status|slot-backup|slot-backup-durable|slot-archive-zone|slot-verify-order|slot-read-reply|slot-ack-integrity|slot-echo-7bit|ctl-publish-atomic|upload-tools|\
@@ -448,6 +449,7 @@ run native-nightly-probe python3 tests/host/test_native_nightly_build_probe.py
 run freeplay-rate-pads python3 tests/host/test_freeplay_rate_pad_port.py
 run freeplay-live-keys sh tests/host/freeplay_live_keys_test.sh
 run synth-bus-mute sh tests/host/synth_bus_mute_test.sh
+run lane-gain-audio sh tests/host/lane_gain_audio_test.sh
 run storage-warning sh tests/host/storage_warning_test.sh
 run freeplay-latency sh tests/host/freeplay_latency_test.sh
 run lcd-bounded-tiles sh tests/host/lcd_bounded_test.sh

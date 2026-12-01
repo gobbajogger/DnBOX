@@ -1,0 +1,262 @@
+{
+  "README.md": {
+    "bytes": 8549,
+    "sha256": "6b2099d1b706affe34c12e333f0017464350e8e9f3bcdbf81810600f1e81a339"
+  },
+  "emulator/elite-loaded/dma.jsonl.gz": {
+    "bytes": 90701,
+    "sha256": "45f14cc99e173b6318b4741af33c39e516109d3a6e50f15917f50d459fcaee12"
+  },
+  "emulator/elite-loaded/invocation.json": {
+    "bytes": 2215,
+    "sha256": "70f151ea7a83c63cf65c3af0a5c4323fa427ae297a566e5cb3e7a291544e2af4"
+  },
+  "emulator/elite-loaded/result.json": {
+    "bytes": 1768,
+    "sha256": "ddcf80edac68fe3c91167587ddf0fb81e25887ce5c8a211c2b4fa16f731a822c"
+  },
+  "emulator/elite-loaded/run.log": {
+    "bytes": 25381,
+    "sha256": "3ceabf4a0b86e10123bd1f2f7f0aa8e8a6ab089e974f0809bcaf135a822a9bda"
+  },
+  "emulator/elite-miami-gain/dma.jsonl.gz": {
+    "bytes": 90860,
+    "sha256": "107db2aeb9e0baaed8a10ef0c2f3379f92c27e29eaa0074e95a90fc93d6973d8"
+  },
+  "emulator/elite-miami-gain/invocation.json": {
+    "bytes": 2152,
+    "sha256": "44daf9558237f40790bfa0c5d8024f418f1e1c18ebc2efe274e95b193a661858"
+  },
+  "emulator/elite-miami-gain/result.json": {
+    "bytes": 1850,
+    "sha256": "7db274cd57eda6ec2e14844826f9f50451c1ccd598c1813bd765b8d45daad8fd"
+  },
+  "emulator/elite-miami-gain/run.log": {
+    "bytes": 25224,
+    "sha256": "5cf36f7c7e7405edaa02aa188261a50de54c4a828b3a773a34017a3a75662307"
+  },
+  "emulator/emulator-results.json": {
+    "bytes": 7832,
+    "sha256": "92a2bc3a12a6a45d1cc52836076e0ff9d7ddf5d968b6a91597812fe0412d0c53"
+  },
+  "emulator/miami-gain-project.c": {
+    "bytes": 5117,
+    "sha256": "277944c51722c1919ce1abc1c0ad527946f85c4c19bc7dd16a5e04b0588dd186"
+  },
+  "emulator/pro-loaded/dma.jsonl.gz": {
+    "bytes": 90630,
+    "sha256": "e5eb6fcd4360aa9f0f135c405314f6f27c738a1a00c5a17ee33d843c606559ca"
+  },
+  "emulator/pro-loaded/invocation.json": {
+    "bytes": 2207,
+    "sha256": "79f94d6a6a0b4bf4706ce0b74265c18959fee9e72effa4d5ed72ec79cb6da91f"
+  },
+  "emulator/pro-loaded/result.json": {
+    "bytes": 1773,
+    "sha256": "59fcd093e8cf30092af59ee08646cf4de9b208bfc400843da57df4ee83b3c428"
+  },
+  "emulator/pro-loaded/run.log": {
+    "bytes": 25379,
+    "sha256": "7a39570278d88b7fc790475fee5205fd3ec5073bf55fa9b708f60ebeda2f0509"
+  },
+  "emulator/pro-miami-gain/dma.jsonl.gz": {
+    "bytes": 90700,
+    "sha256": "2d42e42a9386ba6c8590f7ffdefe821540d0bdb0aebc55e76259827b3499f3ba"
+  },
+  "emulator/pro-miami-gain/invocation.json": {
+    "bytes": 2144,
+    "sha256": "ab009d91e50e169316dbbe55bf52181d01cca8b2e6f3ca7117c7a4c97dccd1f1"
+  },
+  "emulator/pro-miami-gain/result.json": {
+    "bytes": 1846,
+    "sha256": "aef4dedf5fbf8cd5a769bce0d5ab7df62f333a0f4a91e6d123b462c91992b2d1"
+  },
+  "emulator/pro-miami-gain/run.log": {
+    "bytes": 25222,
+    "sha256": "e3ddf2f98439d42641dcb4a427ed3b885bc534f0513371692f2e07814330f55e"
+  },
+  "emulator/project-build-capacities.json": {
+    "bytes": 84,
+    "sha256": "2b26aa1ed2f8e0e2dd7ed8688046b22d842bac5c5c87d9846e17787de771a33f"
+  },
+  "emulator/project-builder.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "emulator/project-serialize.log": {
+    "bytes": 104,
+    "sha256": "e4af5c47a668923be44b7cb7cdb726cc8488894405f6f6fe1c6fd1a46e67d41d"
+  },
+  "host/audio-cutoff-red.log": {
+    "bytes": 11147,
+    "sha256": "504173e2b4e253aa42148d3873b187aa7ae2262a5028917539d8c2ea8aa5bdd4"
+  },
+  "host/audio-packed-pass.log": {
+    "bytes": 11130,
+    "sha256": "99a2c087d1f84a9a888697bd0fc263dab251b532fa24d63ef512cffc73f51db1"
+  },
+  "host/audio-pass.log": {
+    "bytes": 11130,
+    "sha256": "99a2c087d1f84a9a888697bd0fc263dab251b532fa24d63ef512cffc73f51db1"
+  },
+  "host/audio-red.log": {
+    "bytes": 11416,
+    "sha256": "71b17190c335bf8c87defc41942947799a04834178b9f3c6e7da8aac7952e280"
+  },
+  "host/baseline-focused.log": {
+    "bytes": 1537,
+    "sha256": "a24022714a4df06c1551b87aa0619ce10b4003c71ecdda677e62e201c79068eb"
+  },
+  "host/focused-61838e0e.log": {
+    "bytes": 1632,
+    "sha256": "050169e2f8d0efd89e5f33361feb005078d0f989b6e4f30a528e240094fc8a37"
+  },
+  "host/lane-gain-audio.log": {
+    "bytes": 11130,
+    "sha256": "99a2c087d1f84a9a888697bd0fc263dab251b532fa24d63ef512cffc73f51db1"
+  },
+  "host/pads-in-settings.log": {
+    "bytes": 118,
+    "sha256": "3e9439390eb1f76cc36c8e297a031a0cf08ed33ee3b4ec1f62e325adf24e84fe"
+  },
+  "host/project-runtime.log": {
+    "bytes": 9820,
+    "sha256": "7e1270f5c2d6876b7f6d56f0a6f49f8ca9d8a99d6a91c98c88e233072a1cc994"
+  },
+  "host/project-save-preflight.log": {
+    "bytes": 216,
+    "sha256": "410315ddd38215d173deebd368ff18f825585b33531978f3f1988a8f940c7014"
+  },
+  "host/project-stage.log": {
+    "bytes": 403,
+    "sha256": "646c183d97811db910c8b33cb769e53eabd3972c37db959b5a936d19bf81bcd0"
+  },
+  "host/smc-mixer-edges.log": {
+    "bytes": 39,
+    "sha256": "77dd7ed4a534bed68abccd844fa74cc71b6f2c788b01c7b5e7e0755c22f4a3a8"
+  },
+  "host/smc-mixer-page.log": {
+    "bytes": 11828,
+    "sha256": "896484acf707436c1ba864a796163aaccbfc36f8e9e77ed061251449860ca404"
+  },
+  "host/smk-storage.log": {
+    "bytes": 1498,
+    "sha256": "7a64ab0b3132df05a1b95d4054c8d89ef34ada87f036e22d42056d67d2b8d5c0"
+  },
+  "host/storage-packed-pass.log": {
+    "bytes": 403,
+    "sha256": "646c183d97811db910c8b33cb769e53eabd3972c37db959b5a936d19bf81bcd0"
+  },
+  "host/storage-pass.log": {
+    "bytes": 403,
+    "sha256": "646c183d97811db910c8b33cb769e53eabd3972c37db959b5a936d19bf81bcd0"
+  },
+  "host/storage-red.log": {
+    "bytes": 1028,
+    "sha256": "88c8fc4684b028ebf3b23cdaec6d33df2ad7081be87285de82c53767621f524e"
+  },
+  "host/storage-scratch.log": {
+    "bytes": 385,
+    "sha256": "07c82f340a8a59d540dc10a9259d40152de582b16e41669e8fff00655276334e"
+  },
+  "host/synth-bus-mute.log": {
+    "bytes": 11000,
+    "sha256": "95a4309f7b39f1c1baf190f64ff414cf82230797311cfffd315fc3567aac309f"
+  },
+  "host/ui-packed-pass.log": {
+    "bytes": 30052,
+    "sha256": "70c0914b718d7cfc77c24f1850e0eb77e56b081b0db65249cd17c1b0fcb069c5"
+  },
+  "host/ui-pass.log": {
+    "bytes": 28855,
+    "sha256": "7c7eafd396e36f5d369b6c06b324e6c0bf2ba261f329212e4c00ae1094cdc3b9"
+  },
+  "host/ui-red.log": {
+    "bytes": 69,
+    "sha256": "fde8a4143321ee52bba3bc6fa5b6344f3883fa17fd2ef4f55aa3fb4be73f5c21"
+  },
+  "host/ui-settings-sections.log": {
+    "bytes": 28855,
+    "sha256": "7c7eafd396e36f5d369b6c06b324e6c0bf2ba261f329212e4c00ae1094cdc3b9"
+  },
+  "host-evidence-sha256.json": {
+    "bytes": 3542,
+    "sha256": "a484d2627e418886e6edbecd87d944898e3c99baea2b315024f2744c2bd8ef73"
+  },
+  "native/copied-code-audit.json": {
+    "bytes": 5043,
+    "sha256": "1586d47fc075be0a7e939f5bfcbed441b9a4974badd4380716c157ee70c62ca9"
+  },
+  "native/copied-code-elite-pass.log": {
+    "bytes": 132,
+    "sha256": "5693eb2db72e9d553c8078c03e358ed2349b1b07d1e45f1fa0e3b42ca4f40baa"
+  },
+  "native/copied-code-pro-pass.log": {
+    "bytes": 132,
+    "sha256": "5693eb2db72e9d553c8078c03e358ed2349b1b07d1e45f1fa0e3b42ca4f40baa"
+  },
+  "native/independent-decoder-build.json": {
+    "bytes": 2786,
+    "sha256": "3d8ce47fa4a60565bec8a0182cc9e6bdbce5ff7140323a9802800e02edcaa4bc"
+  },
+  "native/native-build.json": {
+    "bytes": 7928,
+    "sha256": "0443e516efb7d01566b8cf519f1ffa16cb55b3ac2756f1cae038b52a63ca6213"
+  },
+  "native/native-elite.log": {
+    "bytes": 2559,
+    "sha256": "3466929584dd3f28b06935b5ccf120175aa6068abc23a313267fe875d094525c"
+  },
+  "native/native-pro.log": {
+    "bytes": 1868,
+    "sha256": "ada44a5ab26451ff24d5c5d62b0fa2df54fc5d4abbbe3759342290e17745ebfc"
+  },
+  "regressions/copied-code-elite-red.log": {
+    "bytes": 145,
+    "sha256": "184c825dc11c2c29ec6ae59ab8d5ea108fe3245772dda31fc5df203b4d94b7c3"
+  },
+  "regressions/copied-code-pro-red.log": {
+    "bytes": 145,
+    "sha256": "184c825dc11c2c29ec6ae59ab8d5ea108fe3245772dda31fc5df203b4d94b7c3"
+  },
+  "regressions/elite-escaping-transfers.json": {
+    "bytes": 645,
+    "sha256": "c271be30b56df6691e2223a004b9ac4c857ee4469fea2c61f71bbc4beff675ad"
+  },
+  "regressions/emulator-ea32338f-error.json": {
+    "bytes": 603,
+    "sha256": "ceff28775b3d365db8a49d64924278fcb591cb384a869d7b77117b866b5dcf78"
+  },
+  "regressions/fault-diagnosis.json": {
+    "bytes": 5062,
+    "sha256": "cb8b5144f1b6e97e9af1216b289c3e123b6ab44373f10ac58c11bed586f6a79a"
+  },
+  "regressions/pro-escaping-transfers.json": {
+    "bytes": 645,
+    "sha256": "c271be30b56df6691e2223a004b9ac4c857ee4469fea2c61f71bbc4beff675ad"
+  },
+  "review.md": {
+    "bytes": 3267,
+    "sha256": "203d2ce07de325ec55ba00f7c542ac2ad7a36f219e7c37b7c2099ec51c3b7cef"
+  },
+  "screens/audio-gains-amber.png": {
+    "bytes": 173118,
+    "sha256": "1857cd027b0ffa95aa4d4f84ad61071988cc1c850d6d96c93c20f886fda74c2b"
+  },
+  "screens/audio-gains-light.png": {
+    "bytes": 173118,
+    "sha256": "dfb7cf5b37f664b76149b9b13c0d250de9f605ba8836c66b369f985c3462bc41"
+  },
+  "source-provenance.json": {
+    "bytes": 2745,
+    "sha256": "4bc6972f348799ef52b25205223fbcd7936c46e07299faf2df62e0aba6214e26"
+  },
+  "verification/run_emulator.py": {
+    "bytes": 15346,
+    "sha256": "d8e676cc7ffecda26d54eb617f45d10a15799595a6ff23322be86fb3c9ec2eb4"
+  },
+  "verification/run_native.py": {
+    "bytes": 8546,
+    "sha256": "1202e3e60440671e15c7b27e58e740a7a1153251af9b70e6cbaa0504cf1ccec9"
+  }
+}

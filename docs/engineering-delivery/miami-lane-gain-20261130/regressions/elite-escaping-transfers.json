@@ -1,0 +1,25 @@
+{
+  "source": "ea32338fe12a88987ebef9bb80321b103556e5b7",
+  "island": [
+    "0x2000180",
+    "0x2021108"
+  ],
+  "failures": [
+    {
+      "function": "run_job",
+      "site": "0x2009a40",
+      "kind": "call",
+      "target_name": "mix_settled_bass",
+      "target": "0x205ba28",
+      "disassembly": "2009a40:    82 ea f2 8f       \tcall 335844 <mix_settled_bass : 205ba28 >"
+    },
+    {
+      "function": "run_job",
+      "site": "0x2009a82",
+      "kind": "call",
+      "target_name": "mix_gain_factor",
+      "target": "0x205bb06",
+      "disassembly": "2009a82:    82 ea 40 90       \tcall 336000 <mix_gain_factor : 205bb06 >"
+    }
+  ]
+}

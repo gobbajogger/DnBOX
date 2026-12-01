@@ -1,0 +1,164 @@
+{
+  "source": {
+    "commit": "c48859111f0eb7bcc5877ad6f7290847a199a93d",
+    "tree": "b317886869b9c71bfea2b06cf99184f673dfb489",
+    "status": ""
+  },
+  "source_checkout": "/home/agent/dnbox-lane-gain-builds/native-c4885911/source",
+  "version": "0.0.31",
+  "verified_toolchain_sdk": {
+    "compiler_sha256": "c45189ee624de0430deb0db02e6dce171fb5538e7fe323e3964dc8ac6236240f",
+    "compiler_version": "clang version 4.0.1 () ()",
+    "sdk_pins_sha256": {
+      "cpu/wl82/tools/uboot.boot": "64ccc63e4df3238046fadb200f1b134311d8fe6ec6e3ccb8c8b81379231b867e",
+      "cpu/wl82/tools/cfg_tool.bin": "276579954f076886a6a7694f65dc71c034a63a2c204b76749065c0ac7b010d1b",
+      "cpu/wl82/tools/cfg/eq_cfg_hw.bin": "179ac9f4501d2cf8c3bdbc06fcda1e46228b7ace7e339342c767bb6568de57d8"
+    }
+  },
+  "input_pins": {
+    "nightly-direct-flags.txt": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc",
+    "nightly-payloads/s1-906.pack": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43",
+    "nightly-payloads/slot1.img": "77ae0a208740797b35f5a92164980e8a48b1529e5c003ff9e706481719500cf8",
+    "nightly-payloads/slot2.img": "5c87d668124fff63d092acb0493c94515a9010463c148c0fc9bf522bea0ee947"
+  },
+  "scope": "Native builds and memory fit only; no device write or publication",
+  "models": {
+    "elite": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/home/agent/dnbox-lane-gain-builds/native-c4885911/native_link_map.py",
+        "/home/agent/dnbox-lane-gain-builds/native-c4885911/native-elite.map",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/build-diagnostic.py",
+        "elite",
+        "--profile",
+        "lane-gain-elite",
+        "--flags",
+        "/home/agent/dnbox-lane-gain-builds/native-c4885911/inputs/nightly-direct-flags.txt",
+        "--settings",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/realtime-playback/direct-settings.json",
+        "--nightly-version",
+        "0.0.31"
+      ],
+      "exit": 0,
+      "seconds": 19.671,
+      "log": "/home/agent/dnbox-lane-gain-builds/native-c4885911/logs/native-elite.log",
+      "log_sha256": "3466929584dd3f28b06935b5ccf120175aa6068abc23a313267fe875d094525c",
+      "summary": [
+        "loader: image 9844 B at 0x1c0a800, bss end 0x1c0fca0",
+        "loader: ota.bin 8724 B",
+        "XIP free: 4 B",
+        "pool raw free: 8880 B",
+        "pool reserve: 8192 B",
+        "pool margin: 688 B",
+        "  ok    image 552668 B; RAM .data+.bss 99124 B of 99840; pool 123984 B of 132864",
+        "XDATA: 8078 B of 8192 (flash 0xad000), 114 B spare",
+        "FITTAB: 4817 B of 4864 (flash 0x9bc00), 47 B spare",
+        "package  /home/agent/dnbox-lane-gain-builds/native-c4885911/source/build/lane-gain-elite/x0x-smk37-elite.fwsc  857761 B, identity SMK-37 Elite_900, board smk37"
+      ],
+      "artifacts": {
+        "app": {
+          "path": "/home/agent/dnbox-lane-gain-builds/native-c4885911/source/build/lane-gain-elite/smk37-elite/x0x.bin",
+          "bytes": 552668,
+          "sha256": "12a3cb611f954e20c6f18c84ba62d5ef156b598e62a10782826e15bc4e10cae7"
+        },
+        "elf": {
+          "path": "/home/agent/dnbox-lane-gain-builds/native-c4885911/source/build/lane-gain-elite/smk37-elite/x0x.elf",
+          "bytes": 671032,
+          "sha256": "260de69ee8cec844746998dfa5b319e0d27a2488b52e7e3abbf0b84bd47a1136"
+        },
+        "ota": {
+          "path": "/home/agent/dnbox-lane-gain-builds/native-c4885911/source/build/lane-gain-elite/smk37-elite/loader/ota.bin",
+          "bytes": 8724,
+          "sha256": "42d68029bf7e4b3ce9b20755fc7322a6c5c7b6fd37a3b1adfc46ce91075d3cb1"
+        },
+        "xdata": {
+          "path": "/home/agent/dnbox-lane-gain-builds/native-c4885911/source/build/lane-gain-elite/smk37-elite/xdata.img",
+          "bytes": 8192,
+          "sha256": "287ad97fbe933727b44cfd6865912b14c8a5854b450ca342441d0f16497153b1"
+        },
+        "font_header": {
+          "path": "/home/agent/dnbox-lane-gain-builds/native-c4885911/source/build/lane-gain-elite/smk37-elite/gen/felucca_font.h",
+          "bytes": 73479,
+          "sha256": "8eff1102705486430101cf35bb4d162ca3018667b8ac84b6d4b4ae72ad992d05"
+        },
+        "unbundled_package": {
+          "path": "/home/agent/dnbox-lane-gain-builds/native-c4885911/source/build/lane-gain-elite/x0x-smk37-elite.fwsc",
+          "bytes": 857761,
+          "sha256": "b3b17fad9017810b3052dda3d41ec2611bce4733aedf1b25d25c2f71a1790609"
+        }
+      }
+    },
+    "pro": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/home/agent/dnbox-lane-gain-builds/native-c4885911/native_link_map.py",
+        "/home/agent/dnbox-lane-gain-builds/native-c4885911/native-pro.map",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/build-diagnostic.py",
+        "pro",
+        "--profile",
+        "lane-gain-pro",
+        "--flags",
+        "/home/agent/dnbox-lane-gain-builds/native-c4885911/inputs/nightly-direct-flags.txt",
+        "--settings",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/realtime-playback/direct-settings.json",
+        "--nightly-version",
+        "0.0.31"
+      ],
+      "exit": 0,
+      "seconds": 15.924,
+      "log": "/home/agent/dnbox-lane-gain-builds/native-c4885911/logs/native-pro.log",
+      "log_sha256": "ada44a5ab26451ff24d5c5d62b0fa2df54fc5d4abbbe3759342290e17745ebfc",
+      "summary": [
+        "loader: image 9836 B at 0x1c0a800, bss end 0x1c0fc90",
+        "loader: ota.bin 8718 B",
+        "XIP free: 16 B",
+        "pool raw free: 8880 B",
+        "pool reserve: 8192 B",
+        "pool margin: 688 B",
+        "  ok    image 552656 B; RAM .data+.bss 99124 B of 99840; pool 123984 B of 132864",
+        "XDATA: 8078 B of 8192 (flash 0xad000), 114 B spare",
+        "FITTAB: 4817 B of 4864 (flash 0x9bc00), 47 B spare",
+        "package  /home/agent/dnbox-lane-gain-builds/native-c4885911/source/build/lane-gain-pro/x0x-smk37.fwsc  857761 B, identity SMK-37 Pro_900, board smk37"
+      ],
+      "artifacts": {
+        "app": {
+          "path": "/home/agent/dnbox-lane-gain-builds/native-c4885911/source/build/lane-gain-pro/smk37/x0x.bin",
+          "bytes": 552656,
+          "sha256": "d3adeca164f0245db3da4dd63ce2f42753cee848585a7e4e05fb5dd396c0ab3c"
+        },
+        "elf": {
+          "path": "/home/agent/dnbox-lane-gain-builds/native-c4885911/source/build/lane-gain-pro/smk37/x0x.elf",
+          "bytes": 671024,
+          "sha256": "0c7a434755dad7ace7a13ac94e5350c8a871f852900e42dec61ad4eab3f7b2d4"
+        },
+        "ota": {
+          "path": "/home/agent/dnbox-lane-gain-builds/native-c4885911/source/build/lane-gain-pro/smk37/loader/ota.bin",
+          "bytes": 8718,
+          "sha256": "ff559f708faaf956dec352ae4ee015dc7f2240404d887627186582c0bf16575c"
+        },
+        "xdata": {
+          "path": "/home/agent/dnbox-lane-gain-builds/native-c4885911/source/build/lane-gain-pro/smk37/xdata.img",
+          "bytes": 8192,
+          "sha256": "287ad97fbe933727b44cfd6865912b14c8a5854b450ca342441d0f16497153b1"
+        },
+        "font_header": {
+          "path": "/home/agent/dnbox-lane-gain-builds/native-c4885911/source/build/lane-gain-pro/smk37/gen/felucca_font.h",
+          "bytes": 73479,
+          "sha256": "8eff1102705486430101cf35bb4d162ca3018667b8ac84b6d4b4ae72ad992d05"
+        },
+        "unbundled_package": {
+          "path": "/home/agent/dnbox-lane-gain-builds/native-c4885911/source/build/lane-gain-pro/x0x-smk37.fwsc",
+          "bytes": 857761,
+          "sha256": "7809e5577decb19fc7a92b34151ea37f90778fd590f3fe67f0bd761287979625"
+        }
+      }
+    }
+  },
+  "source_after": {
+    "commit": "c48859111f0eb7bcc5877ad6f7290847a199a93d",
+    "tree": "b317886869b9c71bfea2b06cf99184f673dfb489",
+    "status": ""
+  }
+}

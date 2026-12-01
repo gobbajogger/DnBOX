@@ -565,6 +565,15 @@ static const x0x_param_t MIX_P[MX_NPARAMS] = {{"LEVEL", 127, 100, 0}, {"REV", 12
                                                {"PAN", 127, 64, 0}, {"CUT", 127, 127, 0}};
 static const char *const PART_NAMES[NPARTS] = {"909", "808", "BASS A", "BASS B", "BREAK"};
 static float mix_level[NPARTS], mix_rev[NPARTS], mix_dly[NPARTS], mix_cut[NPARTS];
+static float mix_gain[NPARTS];
+static float mix_gain_factor(int part)
+{
+    float g = mix_gain[part];
+    if ((unsigned)(part-PART_303A) < NBASS &&
+        original_bass[part-PART_303A].kind == ORIGINAL_SOUND_MIAMI)
+        g *= 2.0f;
+    return g;
+}
 /* Momentary bus FX, snapshotted once per stretch so both cores see the same hold. */
 static volatile uint8_t bfx_down_pub;
 static volatile uint8_t bfx_fx_pub[SMCFX_N];
@@ -932,6 +941,8 @@ static void apply_param(int t, int v, int i, int val)    /* ISR */
             x0x_pan_gains(val, &mix_pl[v], &mix_pr[v]);
         else if (i == MX_CUT)
             mix_cut[v] = (float)val;
+        else if (i == MX_GAIN)
+            mix_gain[v] = (unsigned)val <= LANE_GAIN_MAX ? fm_db2lin((float)(val-LANE_GAIN_ZERO)) : 1.0f;
         break;
     case T_MST: master_set(&mst, i, val); break;
     default: break;
@@ -947,6 +958,27 @@ void engine_set(int t, int v, int i, int val)
     if (cq_put((uint32_t)t, (uint32_t)v, (uint32_t)i, (uint32_t)val) &&
         t == T_303 && (unsigned)v < NBASS && i == mod_param(v)) mod_ctl[v] = -1;
     plat_cq_unlock(lock);
+}
+X0X_COLD int engine_lane_gain_get(const sound_t *s, int part)
+{
+    return (unsigned)part < NPARTS && engine_lane_gain_tagged(s) &&
+        s->v[T_MIX][NPARTS][LANE_GAIN_VALUES_OFFSET+part] <= LANE_GAIN_MAX ? s->v[T_MIX][NPARTS][LANE_GAIN_VALUES_OFFSET+part] : LANE_GAIN_ZERO;
+}
+X0X_COLD int engine_lane_gain_set(sound_t *s, int part, int position)
+{
+    if (!s || (unsigned)part >= NPARTS || (unsigned)position > LANE_GAIN_MAX) return 0;
+    if (!engine_lane_gain_tagged(s)) {
+        __builtin_memset(s->v[T_MIX][NPARTS] + LANE_GAIN_VALUES_OFFSET, LANE_GAIN_ZERO, NPARTS);
+        __builtin_memcpy(s->v[T_MIX][NPARTS] + LANE_GAIN_TAG_OFFSET, "LG01", 4);
+    }
+    s->v[T_MIX][NPARTS][LANE_GAIN_VALUES_OFFSET+part]=(uint8_t)position;
+    engine_set(T_MIX, part, MX_GAIN, position);
+    return 1;
+}
+X0X_COLD void engine_lane_gain_reload(const sound_t *s)
+{
+    for (int p=0; p<NPARTS; ++p)
+        engine_set(T_MIX, p, MX_GAIN, engine_lane_gain_get(s,p));
 }
 void engine_set_base(int t, int v, int i) { cq_put(C_BASE, (uint32_t)t, (uint32_t)v, (uint32_t)i); }
 static void apply_base(int t, int v, int i)
@@ -1094,6 +1126,7 @@ X0X_COLD void engine_apply_sound(const sound_t *s)
                     && (t!=T_303 || engine_bass_sound_bank(s,v)>=0)
 #endif
                     ) engine_set(t, v, i, s->v[t][v][i]);
+    engine_lane_gain_reload(s);
 }
 
 #if X0X_DIAG_STATE_TRACE
@@ -2337,6 +2370,7 @@ static glide_t mix_glide[NPARTS][GL_N] = {
     {{-1, 0}, {-1, 0}, {-1, 0}, {-1, 0}, {-1, 0}, {-1, 0}}};
 __attribute__((noinline)) static void mix_targets(int p, float g, uint8_t solo)        /* g: the part level */
 {
+    g *= mix_gain_factor(p);
     /* Synth mute gates only this bus's dry/send gains. MIDI, allocator, ARP,
      * envelopes and insert histories keep advancing, so unmute needs no note. */
     if ((p == PART_303A || p == PART_303B) && seq_part_muted(&seq, p))
@@ -2460,7 +2494,7 @@ __attribute__((noinline)) static void kit_sends(int b, const float *m, uint32_t 
 {
     add_glide(rev, m, &mix_glide[b][GL_REV], n);
     add_glide(dly, m, &mix_glide[b][GL_DLY], n);
-    meter(b, m, mix_level[b], n);
+    meter(b, m, mix_level[b] * mix_gain_factor(b), n);
 }
 
 #if DNBOX_D9_MIX_MONO_DIRECT
@@ -2472,7 +2506,7 @@ __attribute__((noinline)) static float kit_mono_909(uint32_t n, glide_t *gr, gli
     float cr = gr->cur, trv = gr->tgt, cd = gd->cur, td = gd->tgt;
     int ramp_r = cr != trv, ramp_d = cd != td;
     int send_r = ramp_r || cr != 0.0f, send_d = ramp_d || cd != 0.0f;
-    float peak = part_peak[PART_909], level = mix_level[PART_909];
+    float peak = part_peak[PART_909], level = mix_level[PART_909] * mix_gain_factor(PART_909);
 
     for (uint32_t i = 0; i < n; ++i) {
         float mono_sample = (dry_l[i] + dry_r[i]) * 0.5f;
@@ -2978,26 +3012,26 @@ static unsigned trailing_quiet(const float *l, const float *r, unsigned n, unsig
     return previous + n < 512u ? previous + n : 512u;
 }
 
-/* Unity dry gains and closed sends are common on the bass parts. The two
- * buses, then the peak meter, are the only consumers of this scratch. */
-static int mix_unity_bass(int p, const float *l, const float *r, unsigned n)
+/* Settled dry gains and closed sends share one mix/meter pass, including
+ * Miami's boost and lane trims. No additional per-sample gain pass is needed. */
+static int mix_settled_bass(int p, const float *l, const float *r, unsigned n)
 {
     const glide_t *g = mix_glide[p];
-    if (g[GL_L].cur != 1.0f || g[GL_L].tgt != 1.0f ||
-        g[GL_R].cur != 1.0f || g[GL_R].tgt != 1.0f ||
+    if (g[GL_L].cur != g[GL_L].tgt ||
+        g[GL_R].cur != g[GL_R].tgt ||
         g[GL_REV].cur != 0.0f || g[GL_REV].tgt != 0.0f ||
         g[GL_DLY].cur != 0.0f || g[GL_DLY].tgt != 0.0f)
         return 0;
-    float pk = 0.0f;
+    float pk = 0.0f, gl = g[GL_L].cur, gr = g[GL_R].cur;
     for (unsigned i = 0; i < n; ++i) {
         float a = l[i], b = r[i];
-        dry_l[i] += a;
-        dry_r[i] += b;
+        dry_l[i] += a * gl;
+        dry_r[i] += b * gr;
         if (fm_fabsf(a) > pk) pk = fm_fabsf(a);
         if (fm_fabsf(b) > pk) pk = fm_fabsf(b);
     }
     /* All part levels are nonnegative, so scale the maximum once. */
-    pk *= mix_level[p];
+    pk *= mix_level[p] * mix_gain_factor(p);
     if (pk > part_peak[p]) part_peak[p] = pk;
     return 1;
 }
@@ -3187,11 +3221,11 @@ FM1_DELAY_CODE(run_job) static int run_job(int j, int core)
             original_quiet_samples[bv] = bass_quiet_next[bv];
             mix_targets(p, mix_level[p], solo_parts);
             if (solo_out) for (i = 0; i < GL_N; ++i) mix_glide[p][i].cur = 0.0f;
-            if (!mix_unity_bass(p, bl, br, n)) {
+            if (!mix_settled_bass(p, bl, br, n)) {
                 add_glide(dry_l, bb[bv], &mix_glide[p][GL_L], n);
                 add_glide(dry_r, bb[1-bv], &mix_glide[p][GL_R], n);
                 {
-                    float pk = part_peak[p], g = mix_level[p];
+                    float pk = part_peak[p], g = mix_level[p] * mix_gain_factor(p);
                     for (i = 0; i < n; ++i) {
                         float l = bb[bv][i], r = bb[1-bv][i];
                         float a = fm_fabsf(l) * g;
@@ -3527,7 +3561,7 @@ FM1_DELAY_CODE(render_sub_jobs) static void render_sub_jobs(float *out_l, float 
         add_glide(dry_r, kbuf, &mix_glide[PART_BRK][GL_R], n);
         add_glide(rev, kbuf, &mix_glide[PART_BRK][GL_REV], n);
         add_glide(dly, kbuf, &mix_glide[PART_BRK][GL_DLY], n);
-        meter(PART_BRK, kbuf, g, n);
+        meter(PART_BRK, kbuf, g * mix_gain_factor(PART_BRK), n);
     }
     bfx_send_shape(0, rev, (int)n);
     bfx_send_shape(1, dly, (int)n);
@@ -4203,6 +4237,7 @@ X0X_COLD void engine_init(pattern_t *patterns, song_t *song, lane_t *lanes, cons
     bass_restore_sound(base);
     for (p = 0; p < NPARTS; p++) {
         mix_level[p] = 1.0f;
+        mix_gain[p] = 1.0f;
         mix_rev[p] = mix_dly[p] = 0.0f;
         mix_pl[p] = mix_pr[p] = 1.0f;
         part_peak[p] = 0.0f;
