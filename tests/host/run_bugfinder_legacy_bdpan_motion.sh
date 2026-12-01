@@ -4,6 +4,7 @@
 # Built like run_project_stage.sh (original-synth units; bass303.c is gone).
 set -e
 cd "$(dirname "$0")/../.."
+. tests/host/s1c_host_defs.sh
 case "$(uname -s)" in
     Darwin) GC=-Wl,-dead_strip ;;
     *) GC=-Wl,--gc-sections ;;
@@ -33,7 +34,7 @@ PYCODE
 $STAGE_CC -std=c99 -O2 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-function ${SAN_FLAGS:-} \
     -ffunction-sections -fdata-sections -DX0X_HOST -DBOARD_SMK37=1 \
     -DX0X_ORIGINAL_SYNTH=1 -DX0X_WOBBLE=0 -DX0X_DEV_WOBBLE=1 \
-    -DORIGINAL_USE_SOFT_FMA -DMIAMI_FX_NO_HOST_FENV \
+    -DORIGINAL_USE_SOFT_FMA -DMIAMI_FX_NO_HOST_FENV ${S1C_HOST_DEFS} \
     -Ibuild/gen -Ifirmware/src -Iexperiments/original_synth -Iexperiments/wobble -Itests/host tests/host/bugfinder_legacy_bdpan_motion_test.c \
     firmware/src/app/engine.c firmware/src/app/chicago_param_tables.c firmware/src/app/smc_fx_map_tables.c \
     firmware/src/seq/pattern.c firmware/src/seq/tb3po.c \

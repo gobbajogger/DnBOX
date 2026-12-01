@@ -70,8 +70,9 @@ enum { I1, I2, BAL, SEMI1, SEMI2, VOL1, VOL2, SUBV, SUBOCT, SUBSQ, FMV, FMA, NOI
        CRREL, CWREL, CMG, CRG, CWG, DICT, DIRES, TSYNC, PB = S1C_P_PB, PBMIN, PBMAX, A4, PORT,
        PITCH_SCALE, BLE, TMULT, TRANS, KTRK };   /* 145, the retired oversampling ID, stores the derived pitch factor */
 
-_Static_assert(MVOL == S1C_P_MVOL && BCSR == S1C_P_BCSR && PANA == S1C_P_PANA && RVMIX == S1C_P_RVMIX &&
-               DLMIX == S1C_P_DLMIX && PHMIX == S1C_P_PHMIX && PHW == S1C_P_PHW && WIDEN == S1C_P_WIDEN, "public ids");
+_Static_assert((int)MVOL == (int)S1C_P_MVOL && (int)BCSR == (int)S1C_P_BCSR && (int)PANA == (int)S1C_P_PANA &&
+               (int)RVMIX == (int)S1C_P_RVMIX && (int)DLMIX == (int)S1C_P_DLMIX && (int)PHMIX == (int)S1C_P_PHMIX &&
+               (int)PHW == (int)S1C_P_PHW && (int)WIDEN == (int)S1C_P_WIDEN, "public ids");
 #if DNBOX_DIAG_S1_SETUP_SRAM
 #define S1_SETUP_LOCAL_INLINE inline __attribute__((always_inline))
 #else
@@ -289,14 +290,14 @@ static void sequencer(s1c *s)
 /* ---- oscillators ---- */
 #endif
 
-static float blep(float t, float dt)
+static inline __attribute__((always_inline)) float blep(float t, float dt)
 {
     if (t < dt) { t /= dt; return t + t - t * t - 1.0f; }
     if (t > 1.0f - dt) { t = (t - 1.0f) / dt; return t * t + t + t + 1.0f; }
     return 0.0f;
 }
 /* the four morph shapes: triangle, square, 1/8 pulse, saw; polyBLEP when band-limiting is on */
-static float shape(int k, float t, float dt, int bl)
+static inline __attribute__((always_inline)) float shape(int k, float t, float dt, int bl)
 {
     if (k == 0) return t < 0.5f ? 4.0f * t - 1.0f : 3.0f - 4.0f * t;
     if (k == 3) return 2.0f * t - 1.0f - (bl ? blep(t, dt) : 0.0f);
@@ -304,16 +305,50 @@ static float shape(int k, float t, float dt, int bl)
     if (bl) { float u = t + 1.0f - w; if (u >= 1.0f) u -= 1.0f; y += blep(u, dt) - blep(t, dt); }
     return y;
 }
-static float morph_step(uint32_t *ph, float dt, float pos, int bl, uint32_t step)
+/* Both band-limited shapes of a morph in one call. */
+static S1_GENERIC_CODE(shape) float shape_morph(int k, float f, float t, float dt)
+{
+    /* One copy of the band-limited shape, evaluated for k and, when morphing, k + 1. */
+    float r[2];
+    const int n = f > 0.0f ? 2 : 1;
+#pragma clang loop unroll(disable)
+    for (int i = 0; i < n; ++i)
+        r[i] = shape(k + i, t, dt, 1);
+    float y = r[0];
+    if (f > 0.0f) y += f * (r[1] - y);
+    return y;
+}
+static inline __attribute__((always_inline)) float morph_body(uint32_t *ph, float dt, float pos, int bl, uint32_t step)
 {
     float t = (float)*ph * (1.0f / Q32);
     if (pos > 1.0f) pos -= (int)pos;
     float f = pos * 3.0f; int k = (int)f; if (k > 2) k = 2;
     f -= k;
-    float y = shape(k, t, dt, bl);
-    if (f > 0.0f) y += f * (shape(k + 1, t, dt, bl) - y);
+    float y;
+    if (bl)
+        y = shape_morph(k, f, t, dt);
+    else {                                           /* no band-limiting: the plain shapes, inline */
+        y = shape(k, t, dt, 0);
+        if (f > 0.0f) y += f * (shape(k + 1, t, dt, 0) - y);
+    }
     *ph += step;
     return y;
+}
+static S1_GENERIC_CODE(morph) float morph_step(uint32_t *ph, float dt, float pos, int bl, uint32_t step)
+{
+    return morph_body(ph, dt, pos, bl, step);
+}
+/* Both generic oscillators in one call: the same per-oscillator expressions,
+ * mixed exactly as the voice kernel mixes them. */
+static S1_GENERIC_CODE(osc_pair) float osc_pair(s1c_voice *v, float pos1, float pos2,
+                                                 float vol1, float vol2, int bl)
+{
+    float o[2];
+    const float pos[2] = {pos1, pos2}, vol[2] = {vol1, vol2};
+#pragma clang loop unroll(disable)
+    for (int i = 0; i < 2; ++i)
+        o[i] = morph_body(&v->ph[i], v->osc_dt[i], pos[i], bl, v->osc_step[i]) * v->vamp * vol[i];
+    return fm_mac_add((1.0f - v->kbal) * o[0], v->kbal, o[1]);
 }
 static float morph(uint32_t *ph, float hz, float pos, int bl, float sr)
 {
@@ -795,19 +830,18 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
 #endif
     }
     int bl = P(BLE) > 0.0f;
+    float y;
 #if DNBOX_DIAG_STEADY_VOICE
-    float osc1 = prepared ? prepared_pulse_saw(&v->ph[0], v->osc_step[0], s->prepared_voice.blend[0])
-                          : morph_step(&v->ph[0], v->osc_dt[0], P(I1), bl, v->osc_step[0]);
-    float osc2 = prepared ? prepared_pulse_saw(&v->ph[1], v->osc_step[1], s->prepared_voice.blend[1])
-                          : morph_step(&v->ph[1], v->osc_dt[1], P(I2), bl, v->osc_step[1]);
-    float o1 = osc1 * v->vamp * P(VOL1), o2 = osc2 * v->vamp * P(VOL2);
-#else
-    float o1 = morph_step(&v->ph[0], v->osc_dt[0], P(I1), bl, v->osc_step[0]) * v->vamp * P(VOL1);
-    float o2 = morph_step(&v->ph[1], v->osc_dt[1], P(I2), bl, v->osc_step[1]) * v->vamp * P(VOL2);
+    if (prepared) {
+        float osc1 = prepared_pulse_saw(&v->ph[0], v->osc_step[0], s->prepared_voice.blend[0]);
+        float osc2 = prepared_pulse_saw(&v->ph[1], v->osc_step[1], s->prepared_voice.blend[1]);
+        float o1 = osc1 * v->vamp * P(VOL1), o2 = osc2 * v->vamp * P(VOL2);
+        y = fm_mac_add((1.0f - v->kbal) * o1, v->kbal, o2);
+    } else
 #endif
-    float y = fm_mac_add((1.0f - v->kbal) * o1, v->kbal, o2);
+        y = osc_pair(v, P(I1), P(I2), P(VOL1), P(VOL2), bl);
 #if DNBOX_DIAG_PREPARED_LEAVES
-#define VOICE_SINE(phase) (prepared ? s1u_sin_inline(phase) : sine_t(phase))
+#define VOICE_SINE(phase) s1u_sin_inline(phase)      /* s1u_sin is this same table read */
 #else
 #define VOICE_SINE(phase) sine_t(phase)
 #endif
@@ -889,7 +923,12 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
     if (steady_edge) fo = s1u_ladder_inline(v->lp, y, v->kA, v->kfb);
     else
 #endif
+#if DNBOX_DIAG_STEADY_VOICE
+    if (ft == 0) fo = prepared ? ladder(v->lp, y, v->kA, v->kfb)
+                               : s1u_ladder_inline(v->lp, y, v->kA, v->kfb);   /* s1u_ladder's body */
+#else
     if (ft == 0) fo = ladder(v->lp, y, v->kA, v->kfb);
+#endif
     else if (ft == 2) fo = hp2(v->bq, y, v->ka1, v->ka4, v->ka5);
     else {
         float t = y - v->ka4 * v->bq[0] - v->ka5 * v->bq[1];
@@ -992,7 +1031,7 @@ static __attribute__((noinline)) float voice_run_prepared(s1c *s, s1c_voice *v)
 #endif
 
 #if DNBOX_DIAG_S1_INLINE_DISPATCH
-static __attribute__((noinline)) float voice_run_generic(s1c *s, s1c_voice *v)
+static __attribute__((noinline)) S1_GENERIC_CODE(voice_run_generic) float voice_run_generic(s1c *s, s1c_voice *v)
 {
     return voice_run_kernel(s, v, 0);
 }
@@ -1025,7 +1064,7 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
 #endif
     }
 #if DNBOX_DIAG_S1_INLINE_DISPATCH
-    return voice_run_generic(s, v);
+    return S1_GENERIC_ENTRY(voice_run_generic)(s, v);
 #else
     return voice_run_kernel(s, v, 0);
 #endif
@@ -3045,7 +3084,6 @@ FM1_DELAY_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, uns
 #endif
         }
         /* LFOs */
-        float x;
         float lc2 = s->lfo_c2;
 #if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
         if (f<lower_end) copy_lfo_pair(s->lfo, lower_lfo[f-lower_at]);

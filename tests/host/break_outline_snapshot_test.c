@@ -41,15 +41,15 @@ int main(void)
   pref_set(PR(R_BRKSLOT,0,0,0),nb+asset);audio_block();
   check_outline(0,asset);check_outline(1,0);
  }
- CHECK(brk_choice_turn(PR(R_BRKSLOT,1,0,0),1));audio_block();
- CHECK(engine_brk_preview_active());CHECK(ui.brk_choice_slot==nb+1);
+ CHECK(engine_brk_preview(nb+1));audio_block();
+ CHECK(engine_brk_preview_active());
  check_outline(0,1);check_outline(1,0);shot("break-actual-audition-waveform");
- brk_choice_cancel();audio_block();engine_brk_flush();now_ms+=2000;
+ engine_brk_preview_end();audio_block();engine_brk_flush();now_ms+=2000;
  check_outline(0,2);check_outline(1,0);shot("break-restored-waveform");
  /* Audio-owner performance takeover restores publication without a UI cancel. */
- CHECK(brk_choice_turn(PR(R_BRKSLOT,1,0,0),1));audio_block();check_outline(0,1);
+ CHECK(engine_brk_preview(nb+1));audio_block();check_outline(0,1);
  engine_brk_live(0,1);audio_block();CHECK(!engine_brk_preview_active());
- check_outline(0,2);engine_brk_live(0,0);audio_block();brk_choice_cancel();
+ check_outline(0,2);engine_brk_live(0,0);audio_block();engine_brk_preview_end();
  check_outline(0,2);
  /* Same storage address and length can contain newly loaded material. */
  engine_brk_drop_range(outline_assets[2],sizeof outline_assets[2]);

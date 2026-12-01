@@ -3,6 +3,7 @@
 #include "chicago_chorus_span.h"
 #ifndef ORIGINAL_MODULATION_COEFFICIENTS
 #define ORIGINAL_MODULATION_COEFFICIENTS "modulation_private.h"
+#define ORIGINAL_MODULATION_PRODUCTION_CURVES 1
 #endif
 #include ORIGINAL_MODULATION_COEFFICIENTS
 #include <string.h>
@@ -23,6 +24,25 @@ static inline int32_t mod_linear_at(unsigned p)
     return p==127u ? 32767 : (int32_t)(258u*p);
 #else
     return mod_linear[p];
+#endif
+}
+
+/* Exact original Edit2 curves, evaluated only when a chorus control changes.
+ * Keep the hash-pinned tables as the oracle and honor injected test tables. */
+static inline int32_t mod_feedback_at(unsigned p)
+{
+#if defined(ORIGINAL_MODULATION_PRODUCTION_CURVES) && !defined(X0X_SYNTH684_STUB_INPUTS)
+    return p <= 32u ? 0 : (int32_t)((p - 32u) * 32440u / 95u);
+#else
+    return mod_feedback[p];
+#endif
+}
+static inline int32_t mod_wet_at(unsigned p)
+{
+#if defined(ORIGINAL_MODULATION_PRODUCTION_CURVES) && !defined(X0X_SYNTH684_STUB_INPUTS)
+    return p < 32u ? (int32_t)(p * 1024u) : 32767;
+#else
+    return mod_wet[p];
 #endif
 }
 
@@ -91,7 +111,7 @@ int original_chicago_chorus_set(original_chicago_chorus *s,unsigned p,unsigned v
  if(!s||v>127||(p!=2&&p!=3))return 0;
  if(p==2)s->edit1=(uint8_t)v;
  else s->edit2=(uint8_t)v;
- s->pending_speed=mod_speed[s->edit1];s->pending_feedback=mod_feedback[s->edit2];s->pending_wet=mod_wet[s->edit2];s->dirty=1;return 1;
+ s->pending_speed=mod_speed[s->edit1];s->pending_feedback=mod_feedback_at(s->edit2);s->pending_wet=mod_wet_at(s->edit2);s->dirty=1;return 1;
 }
 static int32_t feedback_twice(int32_t y){int32_t a=sub(shl(y,1),shl(y,15));for(unsigned j=0;j<2;j++)a=sub(shl(asr(a,15),1),si((uint32_t)a&0xffff8000u));return asr(a,15);}
 int original_chicago_chorus_process(original_chicago_chorus *s,int16_t *l,int16_t *r,uint32_t n){

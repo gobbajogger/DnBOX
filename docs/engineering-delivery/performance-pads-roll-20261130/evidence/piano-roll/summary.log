@@ -1,0 +1,8 @@
+PASS ui-seq-piano-roll 1303 checks, 0 failures
+PASS ui-seq-piano-roll 1470 checks, 0 failures
+PASS production tape cached framebuffers match forced repaint
+mutant rejected: seq-backdrop (SEQ_KEYBOARD_BLACK_KEY_MISSING)
+mutant rejected: root-only (CHORD_PITCH_MISSING)
+mutant rejected: wrong-owner (CHORD_PITCH_MISSING)
+mutant rejected: stopped-playhead (STOPPED_PLAYHEAD_RETAINED)
+PASS ui-seq-piano-roll (production framebuffer + 4 runtime negatives)

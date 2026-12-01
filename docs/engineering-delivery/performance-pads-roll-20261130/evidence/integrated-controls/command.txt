@@ -1,0 +1,1 @@
+env PIANO_ROLL_MUTANTS=0 X0X_TEST_JOBS=2 bash tests/run_tests.sh ui-performance-controls ui-seq-piano-roll freeplay-rate-pads smk-wheel-mode pads-in-settings freeplay-live-keys seq-pad-led sound-input-hotfix perf-wheel-motion perf-wheel-noise

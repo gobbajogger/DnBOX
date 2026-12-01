@@ -1,0 +1,15 @@
+  ok   freeplay-rate-pads
+  ok   freeplay-live-keys
+  ok   pads-in-settings
+  ok   smk-wheel-mode
+  ok   ui-seq-piano-roll
+  ok   ui-performance-controls
+  skip SMK-37 Pro package tests (needs build/smk37 app/loader and AC79_SDK; run ./build.sh --board smk37)
+  ok   seq-pad-led
+  ok   perf-wheel-motion
+  ok   perf-wheel-noise
+  FAIL sound-input-hotfix (see build/host/sound-input-hotfix.log)
+       ==2321==LeakSanitizer has encountered a fatal error.
+       ==2321==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+       ==2321==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+TESTS FAILED

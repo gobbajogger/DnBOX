@@ -1,0 +1,9 @@
+rate_pad_1: /tmp/x0x-rate-pad-vd4ybrgj/rate_pad.c:145: main: Assertion `division_pad_owner()==1' failed.
+Traceback (most recent call last):
+  File "/tmp/dnbox-pads-roll-20261130/controls/tests/host/test_freeplay_rate_pad_port.py", line 264, in <module>
+    compile_and_run()
+  File "/tmp/dnbox-pads-roll-20261130/controls/tests/host/test_freeplay_rate_pad_port.py", line 260, in compile_and_run
+    subprocess.run([str(exe)],check=True)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/tmp/x0x-rate-pad-vd4ybrgj/rate_pad_1']' died with <Signals.SIGABRT: 6>.

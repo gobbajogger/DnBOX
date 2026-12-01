@@ -1,0 +1,21 @@
+{
+  "commit": "e6afd990e7a86ed4bffa71d3c533457d7cc364af",
+  "tree": "c792954661ad9610787b6cb55b825f216499bcd8",
+  "base_commit": "a161895db982d2bc58e0f559e95b0bcbba2c8974",
+  "base_tree": "6802338aafc41a6d5cb7c8997710047bb949f58c",
+  "changed_paths": [
+    "tests/host/ui_synthone_tape_test.sh"
+  ],
+  "tracked_status": "",
+  "tested_script_sha256": "c3e5a2de53c269ea199c5fd8aab3ae5526859ed50a74ef0bea7277ca319e8b12",
+  "production_subtrees": {
+    "firmware": {
+      "base": "8e09fde7ecae6748c0ae89d00c02146398477d20",
+      "commit": "8e09fde7ecae6748c0ae89d00c02146398477d20"
+    },
+    "experiments": {
+      "base": "b9ba727354a681c6318d360dd51b101a84935781",
+      "commit": "b9ba727354a681c6318d360dd51b101a84935781"
+    }
+  }
+}

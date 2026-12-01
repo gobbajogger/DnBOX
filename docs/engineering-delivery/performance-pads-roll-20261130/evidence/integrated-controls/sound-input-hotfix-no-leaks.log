@@ -1,0 +1,2 @@
+PASS physical Pattern role never changes sound on ENGINE/PRESET row; K6 still changes presets
+PASS empty off-pattern lanes never veto; existing automation survives presets; another engine parks it

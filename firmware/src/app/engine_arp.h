@@ -46,7 +46,9 @@ typedef struct {
 
 enum { ARP_F_ON, ARP_F_MODE, ARP_F_RANGE, ARP_F_SPEED, ARP_F_LENGTH, ARP_F_INTERVAL,
        ARP_F_GATE, ARP_F_S1_RATE, ARP_NF };
-enum { ARP_S_OFFSET, ARP_S_ON, ARP_S_OCT };    /* per-step field */
+/* PITCH assigns effective pitch and enables the step atomically. S1 uses
+ * OCT+ for +13..24; otherwise OCT+ is cleared. Stored offset limits remain. */
+enum { ARP_S_OFFSET, ARP_S_ON, ARP_S_OCT, ARP_S_PITCH };
 
 /* Persistent block, explicit bytes (layout in engine_arp_block_* below). */
 #define ARP_BLOCK_BYTES 32u

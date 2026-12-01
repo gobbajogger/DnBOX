@@ -1,0 +1,39 @@
+{
+  "source": "/tmp/dnbox-pads-roll-20261130/integrated-controls",
+  "commit": "fdef56f1a4669f485af826413f26b44f168e3f0b",
+  "tree": "ffa6acd81caf371b56ebafb577fe52fe03280ab2",
+  "initial_status": "",
+  "started_utc": "2026-11-30T13:34:09.261059+00:00",
+  "command": [
+    "env",
+    "PIANO_ROLL_MUTANTS=0",
+    "X0X_TEST_JOBS=2",
+    "bash",
+    "tests/run_tests.sh",
+    "ui-performance-controls",
+    "ui-seq-piano-roll",
+    "freeplay-rate-pads",
+    "smk-wheel-mode",
+    "pads-in-settings",
+    "freeplay-live-keys",
+    "seq-pad-led",
+    "sound-input-hotfix",
+    "perf-wheel-motion",
+    "perf-wheel-noise"
+  ],
+  "tests": [
+    "ui-performance-controls",
+    "ui-seq-piano-roll",
+    "freeplay-rate-pads",
+    "smk-wheel-mode",
+    "pads-in-settings",
+    "freeplay-live-keys",
+    "seq-pad-led",
+    "sound-input-hotfix",
+    "perf-wheel-motion",
+    "perf-wheel-noise"
+  ],
+  "exit_code": 1,
+  "finished_utc": "2026-11-30T13:36:29.458911+00:00",
+  "final_status": ""
+}

@@ -15,7 +15,11 @@ enum { S1_PATCH_FIRST_BYTE = 8, S1_PATCH_COUNT = 13, S1_PATCH_STEPS = 127 };
 /* Two independent banks of three existing 32-byte sound rows. The marker
  * makes older readers reject a patch whose added controls they cannot restore. */
 enum { S1_EXTRA_FIRST_ROW = 4, S1_EXTRA_BYTES = 96 };
-enum { S1_EXTRA_SYNC_BPM = 64, S1_EXTRA_TEMPO_SYNC = 139 };
+enum { S1_EXTRA_SYNC_BPM = 64, S1_EXTRA_TEMPO_SYNC = 139, S1_EXTRA_MOD_ROUTE = 150 };
+/* Stored route positions: OFF, the original app's three destinations, then
+ * continuous editor controls. Append new choices; never reorder stored ones. */
+enum { S1_MOD_ROUTES = 62, S1_MOD_CRUSH_ROUTE = 29, S1_EXTRA_MOD_BYTE = 33 };
+int s1_mod_target(unsigned route); /* native factory ID, or -1 for OFF/invalid */
 #define S1_EXTRA_MASK (UINT32_C(1) << 31)
 #define S1_EXTRA_OFFSET(voice) (S1_EXTRA_FIRST_ROW * 32u + (voice) * S1_EXTRA_BYTES)
 int s1_extra_index(unsigned factory_id);

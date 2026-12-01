@@ -1,0 +1,450 @@
+{
+  "source_commit": "67688064b1dbc02b4ee5652b57cac03038019ede",
+  "source_tree": "0b795fad516e0611cc09c89fa44c8e3e14b653a4",
+  "entries": [
+    {
+      "path": "reproduction/run_native.py",
+      "bytes": 18214,
+      "sha256": "9a96376922335138618bc9dfc39c67f5e9a8d48cbe4ef178b13963393bf48be4",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/run_native.py",
+      "original_bytes": 18214,
+      "original_sha256": "9a96376922335138618bc9dfc39c67f5e9a8d48cbe4ef178b13963393bf48be4",
+      "gzip": false
+    },
+    {
+      "path": "reproduction/native_trace.py",
+      "bytes": 2265,
+      "sha256": "921f58e1dbdb350e13ae713f9cc8b68ad2b2587ee2f54864fa69bf63bd43471e",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/native_trace.py",
+      "original_bytes": 2265,
+      "original_sha256": "921f58e1dbdb350e13ae713f9cc8b68ad2b2587ee2f54864fa69bf63bd43471e",
+      "gzip": false
+    },
+    {
+      "path": "reproduction/candidate_artifacts.py",
+      "bytes": 4276,
+      "sha256": "bb48ec84556350f166c50aed0569171a5e922cd5601e204be8eb93a9fc42c0f5",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/candidate_artifacts.py",
+      "original_bytes": 4276,
+      "original_sha256": "bb48ec84556350f166c50aed0569171a5e922cd5601e204be8eb93a9fc42c0f5",
+      "gzip": false
+    },
+    {
+      "path": "reproduction/compose_candidate.py",
+      "bytes": 12630,
+      "sha256": "71789dfff16c8b890deac0968c531259101d10114d97572f080180d9a5f09d8d",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/compose_candidate.py",
+      "original_bytes": 12630,
+      "original_sha256": "71789dfff16c8b890deac0968c531259101d10114d97572f080180d9a5f09d8d",
+      "gzip": false
+    },
+    {
+      "path": "reproduction/run_emulator.py",
+      "bytes": 13160,
+      "sha256": "566d1c67d81dc3678f0d7cbeeae19e131da7320ff4640f93cad6bf099722c00e",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/run_emulator.py",
+      "original_bytes": 13160,
+      "original_sha256": "566d1c67d81dc3678f0d7cbeeae19e131da7320ff4640f93cad6bf099722c00e",
+      "gzip": false
+    },
+    {
+      "path": "reproduction/README.md",
+      "bytes": 5473,
+      "sha256": "3de648297e957ae08f182cc661aadf1d99e25b0848b2f04c7f7ced0b851c4c56",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/README.md",
+      "original_bytes": 5473,
+      "original_sha256": "3de648297e957ae08f182cc661aadf1d99e25b0848b2f04c7f7ced0b851c4c56",
+      "gzip": false
+    },
+    {
+      "path": "preflight/composition-inputs.json",
+      "bytes": 2493,
+      "sha256": "45016440f018da5fe14da6d61616a891c5f287902fa33f9ec54fda97593cbb51",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/composition-inputs.json",
+      "original_bytes": 2493,
+      "original_sha256": "45016440f018da5fe14da6d61616a891c5f287902fa33f9ec54fda97593cbb51",
+      "gzip": false
+    },
+    {
+      "path": "preflight/runner-preparation.json",
+      "bytes": 2084,
+      "sha256": "473ff2b5d048efff7306b44937b2171525c571055e0df590a4b62e5982b4991c",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runner-preparation.json",
+      "original_bytes": 2084,
+      "original_sha256": "473ff2b5d048efff7306b44937b2171525c571055e0df590a4b62e5982b4991c",
+      "gzip": false
+    },
+    {
+      "path": "preflight/baseline-pad-proof.json",
+      "bytes": 7953,
+      "sha256": "e422cedab030d8782ac1620528e02186286e02bc411992f243cd94c2ec8ca13c",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/baseline-pad-proof.json",
+      "original_bytes": 7953,
+      "original_sha256": "e422cedab030d8782ac1620528e02186286e02bc411992f243cd94c2ec8ca13c",
+      "gzip": false
+    },
+    {
+      "path": "initial-fit-failure/native-fit.md",
+      "bytes": 3986,
+      "sha256": "70f2ff8011032f9247d2ea84b99843dd54311d35130221aff576668c3bb57a5d",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/f52b50459626f3bf5e0c24dced773b858638b1ab/native-fit.md",
+      "original_bytes": 3986,
+      "original_sha256": "70f2ff8011032f9247d2ea84b99843dd54311d35130221aff576668c3bb57a5d",
+      "gzip": false
+    },
+    {
+      "path": "initial-fit-failure/native-build.json",
+      "bytes": 43041,
+      "sha256": "5cc12fb3a2775be4aa7512e5a4f381dd6e8d21ba63076e6a9c923805bf77ad23",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/f52b50459626f3bf5e0c24dced773b858638b1ab/native-build.json",
+      "original_bytes": 43041,
+      "original_sha256": "5cc12fb3a2775be4aa7512e5a4f381dd6e8d21ba63076e6a9c923805bf77ad23",
+      "gzip": false
+    },
+    {
+      "path": "initial-fit-failure/map-delta.json",
+      "bytes": 37430,
+      "sha256": "960c7f24c6b6076348aee426a90f6f2bef09f3e0e9b01162cf8601ca34f292e4",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/f52b50459626f3bf5e0c24dced773b858638b1ab/map-delta.json",
+      "original_bytes": 37430,
+      "original_sha256": "960c7f24c6b6076348aee426a90f6f2bef09f3e0e9b01162cf8601ca34f292e4",
+      "gzip": false
+    },
+    {
+      "path": "initial-fit-failure/logs/native-elite.log",
+      "bytes": 2007,
+      "sha256": "088e8238fd1ea07662ba6bca339c0d6d9bb3c9e21146f36b360b6e39afb9828a",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/f52b50459626f3bf5e0c24dced773b858638b1ab/logs/native-elite.log",
+      "original_bytes": 2007,
+      "original_sha256": "088e8238fd1ea07662ba6bca339c0d6d9bb3c9e21146f36b360b6e39afb9828a",
+      "gzip": false
+    },
+    {
+      "path": "initial-fit-failure/logs/native-pro.log",
+      "bytes": 1332,
+      "sha256": "4baff017b8586e245057d256c9fc5515b32b3a8a08458fbd2f3d200402653a4b",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/f52b50459626f3bf5e0c24dced773b858638b1ab/logs/native-pro.log",
+      "original_bytes": 1332,
+      "original_sha256": "4baff017b8586e245057d256c9fc5515b32b3a8a08458fbd2f3d200402653a4b",
+      "gzip": false
+    },
+    {
+      "path": "local-size-proof/native-build.json",
+      "bytes": 49793,
+      "sha256": "ff27746667dfbe3801eda440c0be7f05e148523a33f5a4193fafdadf2d2736c8",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/7ad8b701ebc8212acc0c98f6ef5f412a2408bcf0/native-build.json",
+      "original_bytes": 49793,
+      "original_sha256": "ff27746667dfbe3801eda440c0be7f05e148523a33f5a4193fafdadf2d2736c8",
+      "gzip": false
+    },
+    {
+      "path": "local-size-proof/optimization-size.json",
+      "bytes": 5687,
+      "sha256": "ce57d46d97147a865916de0d12813a0dacf51e059505fbca8ff224c036c57cb2",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/7ad8b701ebc8212acc0c98f6ef5f412a2408bcf0/optimization-size.json",
+      "original_bytes": 5687,
+      "original_sha256": "ce57d46d97147a865916de0d12813a0dacf51e059505fbca8ff224c036c57cb2",
+      "gzip": false
+    },
+    {
+      "path": "final/native-build.json",
+      "bytes": 50217,
+      "sha256": "854c57d474a52ab9431e76ffbc57f752ed7afe7d8f2a8c85e3184877c78b3aa9",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/native-build.json",
+      "original_bytes": 50217,
+      "original_sha256": "854c57d474a52ab9431e76ffbc57f752ed7afe7d8f2a8c85e3184877c78b3aa9",
+      "gzip": false
+    },
+    {
+      "path": "final/package-manifest.json",
+      "bytes": 14477,
+      "sha256": "a2fa49e377ea5a554bf34a74a7cb28bd4c5d9efc06522e257cadd0a44c20f65b",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/package-manifest.json",
+      "original_bytes": 14477,
+      "original_sha256": "a2fa49e377ea5a554bf34a74a7cb28bd4c5d9efc06522e257cadd0a44c20f65b",
+      "gzip": false
+    },
+    {
+      "path": "final/logs/native-elite.log",
+      "bytes": 2684,
+      "sha256": "b83168c6584b96d4580f0960271cf4377478e4b832131e10cff065fb977ed760",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/logs/native-elite.log",
+      "original_bytes": 2684,
+      "original_sha256": "b83168c6584b96d4580f0960271cf4377478e4b832131e10cff065fb977ed760",
+      "gzip": false
+    },
+    {
+      "path": "final/logs/native-pro.log",
+      "bytes": 1991,
+      "sha256": "e6ce03970074b47f3e09cb14c2f7833a92bfe6ef221fc1bac5a7506800ed0e06",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/logs/native-pro.log",
+      "original_bytes": 1991,
+      "original_sha256": "e6ce03970074b47f3e09cb14c2f7833a92bfe6ef221fc1bac5a7506800ed0e06",
+      "gzip": false
+    },
+    {
+      "path": "final/logs/memory-elite.log",
+      "bytes": 992,
+      "sha256": "a9485e19c03aa46840d0c46fb8e808bba7bfb2b38ec8482c2f9f2868bd3cb250",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/logs/memory-elite.log",
+      "original_bytes": 992,
+      "original_sha256": "a9485e19c03aa46840d0c46fb8e808bba7bfb2b38ec8482c2f9f2868bd3cb250",
+      "gzip": false
+    },
+    {
+      "path": "final/logs/memory-pro.log",
+      "bytes": 988,
+      "sha256": "e5598a9692c4a1934e4c3622db5835c914df585e5d83effe8b6b0c93e253ebf1",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/logs/memory-pro.log",
+      "original_bytes": 988,
+      "original_sha256": "e5598a9692c4a1934e4c3622db5835c914df585e5d83effe8b6b0c93e253ebf1",
+      "gzip": false
+    },
+    {
+      "path": "final/logs/original-inputs.log",
+      "bytes": 3697,
+      "sha256": "948682a8f47797e53eb12d971e71a6b08071a7473ebc95577b10fd04e7ae0239",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/logs/original-inputs.log",
+      "original_bytes": 3697,
+      "original_sha256": "948682a8f47797e53eb12d971e71a6b08071a7473ebc95577b10fd04e7ae0239",
+      "gzip": false
+    },
+    {
+      "path": "final/logs/locked-settings.log",
+      "bytes": 38,
+      "sha256": "82f10fc3f906cea581f2c2717f57bc70e6de5e320a72625ede9b4401e1d38589",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/logs/locked-settings.log",
+      "original_bytes": 38,
+      "original_sha256": "82f10fc3f906cea581f2c2717f57bc70e6de5e320a72625ede9b4401e1d38589",
+      "gzip": false
+    },
+    {
+      "path": "final/inputs/nightly-direct-flags.txt",
+      "bytes": 3195,
+      "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/inputs/nightly-direct-flags.txt",
+      "original_bytes": 3195,
+      "original_sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc",
+      "gzip": false
+    },
+    {
+      "path": "final/source-files.json.gz",
+      "bytes": 201288,
+      "sha256": "f4649401a7c738e6b355e6822c95b36aa26548c672e783dca2f39e3347465b0e",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/source-files.json",
+      "original_bytes": 624927,
+      "original_sha256": "59be8af5721bd9b323c8c1d430944c2a8d4eaa28707d08748653aa8c9c267af1",
+      "gzip": true
+    },
+    {
+      "path": "final/native-elite.map.gz",
+      "bytes": 39968,
+      "sha256": "2af7c1f0a0f822d980932cb5f7c0103fffcbf3ce6dfde26f947d7a13760715cd",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/native-elite.map",
+      "original_bytes": 470343,
+      "original_sha256": "35fc22160845bc4b51fd64f9152a7805ae8a96fa8599b3fa1ef57db226af7e84",
+      "gzip": true
+    },
+    {
+      "path": "final/native-pro.map.gz",
+      "bytes": 39966,
+      "sha256": "eb0ac9e335eaaa8a7047f4335502666afd47f90e33bb8e181d29d8557d55b696",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/native-pro.map",
+      "original_bytes": 466623,
+      "original_sha256": "fd58b621374493b3cedc45f8fee55f7c1c7a061a636b3d6aa3360a12b59a2f1a",
+      "gzip": true
+    },
+    {
+      "path": "final/native-elite-commands.jsonl.gz",
+      "bytes": 8672,
+      "sha256": "a0432133813bc634de575d04d3ccaba1a696826df10365ac7b17fb869361652b",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/native-elite-commands.jsonl",
+      "original_bytes": 408759,
+      "original_sha256": "636b84f2a797e8e33a27883460cff481d322c73cd90b0b5b8588c0673c2da057",
+      "gzip": true
+    },
+    {
+      "path": "final/native-pro-commands.jsonl.gz",
+      "bytes": 8619,
+      "sha256": "db41299a6a14e432d1da358fd2d159d67ea25fdd82592601ab7e8915c8b3baa0",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/native-pro-commands.jsonl",
+      "original_bytes": 403640,
+      "original_sha256": "8edc80f3b85c7b42f4eb14558e5a0164e1962da215a6de508085f6e8c81d55ca",
+      "gzip": true
+    },
+    {
+      "path": "final/emulator-results.json",
+      "bytes": 14106,
+      "sha256": "3e63d6d7a69bbbde51c04413096c6fbbade0b0a7c5d9a6063610c3aa4c991273",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator-results.json",
+      "original_bytes": 14106,
+      "original_sha256": "3e63d6d7a69bbbde51c04413096c6fbbade0b0a7c5d9a6063610c3aa4c991273",
+      "gzip": false
+    },
+    {
+      "path": "final/emulator/elite-play24/invocation.json",
+      "bytes": 6388,
+      "sha256": "cbd6d1ff62269cb4d78651177375cbcbc13284b73c91d89bb7c4f91ea41f3f82",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/elite-play24/invocation.json",
+      "original_bytes": 6388,
+      "original_sha256": "cbd6d1ff62269cb4d78651177375cbcbc13284b73c91d89bb7c4f91ea41f3f82",
+      "gzip": false
+    },
+    {
+      "path": "final/emulator/elite-play24/result.json",
+      "bytes": 4974,
+      "sha256": "eaa6208182449d261ffceda392acc24d7df57432c6ed8e34595ac7963e30bfdf",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/elite-play24/result.json",
+      "original_bytes": 4974,
+      "original_sha256": "eaa6208182449d261ffceda392acc24d7df57432c6ed8e34595ac7963e30bfdf",
+      "gzip": false
+    },
+    {
+      "path": "final/emulator/elite-play24/run.log",
+      "bytes": 25381,
+      "sha256": "ba8fec1c2c1d2536b06ef93c13faa7bc27dab205bd3ea75a847e6aae984dd633",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/elite-play24/run.log",
+      "original_bytes": 25381,
+      "original_sha256": "ba8fec1c2c1d2536b06ef93c13faa7bc27dab205bd3ea75a847e6aae984dd633",
+      "gzip": false
+    },
+    {
+      "path": "final/emulator/elite-play24/dma.jsonl.gz",
+      "bytes": 90645,
+      "sha256": "e06d21b437f5d72089e603d470d9644b579d8ccef4387c69bd5a85e222ebe01d",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/elite-play24/dma.jsonl",
+      "original_bytes": 956450,
+      "original_sha256": "4086a4030cfe58fdabcfb4c15dde8d93636ce007dfaecd8ffa5c861874ebcc5c",
+      "gzip": true
+    },
+    {
+      "path": "final/emulator/elite-play24/symbols.txt.gz",
+      "bytes": 34198,
+      "sha256": "d3b940778dd6d4982ab8188777af99e1231a77609bdf659d095e027a5490ece6",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/elite-play24/symbols.txt",
+      "original_bytes": 110575,
+      "original_sha256": "6cfad6fac735e3a9b816378933d0df020890c60dc45cd8d3a5e65317753a6e8c",
+      "gzip": true
+    },
+    {
+      "path": "final/emulator/elite-stage/provenance.json",
+      "bytes": 1544,
+      "sha256": "57afeba81f3c785af8df79c2f121b8fd044db5c21344cebe490ff4ea0e052d99",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/elite-stage/provenance.json",
+      "original_bytes": 1544,
+      "original_sha256": "57afeba81f3c785af8df79c2f121b8fd044db5c21344cebe490ff4ea0e052d99",
+      "gzip": false
+    },
+    {
+      "path": "final/packages/DnBOX-0.0.31-SMK37-Elite.json",
+      "bytes": 4770,
+      "sha256": "cbea91f58fe46c47c72df4269098fd4a0a30e00193e55b8226cc77be9aa6ee00",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/packages/DnBOX-0.0.31-SMK37-Elite.json",
+      "original_bytes": 4770,
+      "original_sha256": "cbea91f58fe46c47c72df4269098fd4a0a30e00193e55b8226cc77be9aa6ee00",
+      "gzip": false
+    },
+    {
+      "path": "final/emulator/elite-play24/lcd.png",
+      "bytes": 9217,
+      "sha256": "80d155d1295fcbebab04376c5aed44471cb399944861994e3dbb53e9cef9b6e2",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/elite-play24/work/lcd.ppm",
+      "original_bytes": 172815,
+      "original_sha256": "8c8f8823fe03d7ca13f1fe9a5bc53345f57f4108ae284a50beea39ae9b6fe957",
+      "lossless_ppm_to_png": true,
+      "pixel_sha256": "9ed7647486cc7bbd38c11d5659d76cc5798edd7d2767dc3f0d07dbf324f05256"
+    },
+    {
+      "path": "final/emulator/pro-play24/invocation.json",
+      "bytes": 6352,
+      "sha256": "8dd45fde46712a84693a29dc73cc362a6a6c8b421406a9825f8764524ffe2115",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/invocation.json",
+      "original_bytes": 6352,
+      "original_sha256": "8dd45fde46712a84693a29dc73cc362a6a6c8b421406a9825f8764524ffe2115",
+      "gzip": false
+    },
+    {
+      "path": "final/emulator/pro-play24/result.json",
+      "bytes": 4942,
+      "sha256": "9ab92860f5d8bc88be39af046cf3db172fe2fbac92205f58b6a420f4314cca75",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/result.json",
+      "original_bytes": 4942,
+      "original_sha256": "9ab92860f5d8bc88be39af046cf3db172fe2fbac92205f58b6a420f4314cca75",
+      "gzip": false
+    },
+    {
+      "path": "final/emulator/pro-play24/run.log",
+      "bytes": 25379,
+      "sha256": "9bc034bb218dd169ae698947490a70838e1ed653a0743adc887c764577389f3e",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/run.log",
+      "original_bytes": 25379,
+      "original_sha256": "9bc034bb218dd169ae698947490a70838e1ed653a0743adc887c764577389f3e",
+      "gzip": false
+    },
+    {
+      "path": "final/emulator/pro-play24/dma.jsonl.gz",
+      "bytes": 90890,
+      "sha256": "700ea93ca8494b9b4a6213de9d869e28bce9203ac53915e951345cb624e4c4bd",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/dma.jsonl",
+      "original_bytes": 956450,
+      "original_sha256": "169b896285761ab9e81079b53b78e3ecda7ccdaad9d877a146ad88712aa1b676",
+      "gzip": true
+    },
+    {
+      "path": "final/emulator/pro-play24/symbols.txt.gz",
+      "bytes": 34204,
+      "sha256": "0903767660899a761ead25b55b3b466869622eeb251fd9e14c409255a26d88e1",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/symbols.txt",
+      "original_bytes": 110575,
+      "original_sha256": "c85d5ae1ba2bd9b305d9fc285dd23b0eaec4b84ccc729e0f4eea1f3c317e9eb5",
+      "gzip": true
+    },
+    {
+      "path": "final/emulator/pro-stage/provenance.json",
+      "bytes": 1542,
+      "sha256": "2b5545ab0c86bed9271554095cf7cdd2242ee06dfe42d42f6753627392a9734d",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-stage/provenance.json",
+      "original_bytes": 1542,
+      "original_sha256": "2b5545ab0c86bed9271554095cf7cdd2242ee06dfe42d42f6753627392a9734d",
+      "gzip": false
+    },
+    {
+      "path": "final/packages/DnBOX-0.0.31-SMK37-Pro.json",
+      "bytes": 4710,
+      "sha256": "91089f3c4c536909c3d30589364a6a644427d7fd9f4eed66aa78358ce1e4a18f",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/packages/DnBOX-0.0.31-SMK37-Pro.json",
+      "original_bytes": 4710,
+      "original_sha256": "91089f3c4c536909c3d30589364a6a644427d7fd9f4eed66aa78358ce1e4a18f",
+      "gzip": false
+    },
+    {
+      "path": "final/emulator/pro-play24/lcd.png",
+      "bytes": 9225,
+      "sha256": "44369f8fd19e942ea4b0e697ba549dd2525980f9f37b95c307fb73bd3969990c",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-play24/work/lcd.ppm",
+      "original_bytes": 172815,
+      "original_sha256": "3028b4fabb0e7c898e7e1a3db9600ecb11188ee0b4f76bf7d02568df9cbbfeb3",
+      "lossless_ppm_to_png": true,
+      "pixel_sha256": "d4177718cf5eacaaa007f1bdb7a65c474a2b921bbdadc4b9f851255ad45e74c1"
+    },
+    {
+      "path": "final/evidence-files.json",
+      "bytes": 35620,
+      "sha256": "c2e3ad11984adc226814e84d45c75a6b846e25209bf9ba5c74d71106bacf60ed",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/evidence-files.json",
+      "original_bytes": 35620,
+      "original_sha256": "c2e3ad11984adc226814e84d45c75a6b846e25209bf9ba5c74d71106bacf60ed",
+      "gzip": false
+    },
+    {
+      "path": "final/validation-summary.md",
+      "bytes": 4534,
+      "sha256": "e66e9903daac9f8b8b4a494fa4063d323941efa764f6ae5802283769382e7c9f",
+      "original_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/validation-summary.md",
+      "original_bytes": 4534,
+      "original_sha256": "e66e9903daac9f8b8b4a494fa4063d323941efa764f6ae5802283769382e7c9f",
+      "gzip": false
+    }
+  ],
+  "emulator_status": "PASS"
+}

@@ -1,0 +1,19 @@
+PASS owner A factory SEQ pattern, transport timing, stop and restart
+PASS owner A factory ARP includes arrangement chord and octave order
+PASS owner A short recorded gate starts immediately and releases the generated pitch
+PASS owner A generated root gate closes while its arrangement input remains held
+PASS owner A adjacent root change starts its short gate before the next arp tick
+PASS owner A sequence/live source overlap, repeated roots and MIDI channel isolation
+PASS owner A direct non-arp playback and arp on/off with a held arrangement root
+PASS owner A preset changes retire old arp notes and restore factory/direct playback
+PASS owner A SuperJ6 arrangement retains direct playback with live arp enabled
+PASS owner B factory SEQ pattern, transport timing, stop and restart
+PASS owner B factory ARP includes arrangement chord and octave order
+PASS owner B short recorded gate starts immediately and releases the generated pitch
+PASS owner B generated root gate closes while its arrangement input remains held
+PASS owner B adjacent root change starts its short gate before the next arp tick
+PASS owner B sequence/live source overlap, repeated roots and MIDI channel isolation
+PASS owner B direct non-arp playback and arp on/off with a held arrangement root
+PASS owner B preset changes retire old arp notes and restore factory/direct playback
+PASS owner B SuperJ6 arrangement retains direct playback with live arp enabled
+synthone-sequence-arp: PASS

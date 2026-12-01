@@ -1,0 +1,60 @@
+{
+  "base_commit": "e7333f30f62628a4b11488e4b177bc8be3321eef",
+  "reference_commit": "94197fc839b00aff47b98ca02f3c6396e4a6eabf",
+  "production_commit": "dec9c6b8e723a05b98dad8c2249a2a4bfe97ff0e",
+  "production_tree": "0714ada87cebf59389d8607644b499a0143f9e0d",
+  "equivalent_local_commit": "d02ba59624c90e8f07b35934aa4f201f7081a114",
+  "scope": "Focused BREAK selection and preserved engine behavior; not full product or physical-device qualification",
+  "checks": [
+    {
+      "name": "baseline direct selection",
+      "result": "EXPECTED_FAIL",
+      "reason": "Physical encoder turn did not update selected slot",
+      "log": "host/baseline-red.log"
+    },
+    {
+      "name": "direct selection",
+      "result": "PASS",
+      "checks": 216,
+      "log": "host/direct-selection.log"
+    },
+    {
+      "name": "family layout",
+      "result": "PASS",
+      "frames": 15,
+      "log": "host/family-layout.log"
+    },
+    {
+      "name": "outline snapshot and held count",
+      "result": "PASS",
+      "log": "host/outline-snapshot.log"
+    },
+    {
+      "name": "engine audition and MIDI takeover",
+      "result": "PASS",
+      "log": "host/engine-audition.log"
+    },
+    {
+      "name": "physical routes",
+      "result": "PASS",
+      "checks": 17,
+      "log": "host/physical-routes.log"
+    },
+    {
+      "name": "engine preview actual decoder",
+      "result": "PASS",
+      "log": "host/engine-preview-decoder.log"
+    },
+    {
+      "name": "preview snapshot interruption",
+      "result": "PASS",
+      "log": "host/preview-snapshot.log"
+    },
+    {
+      "name": "suite registration",
+      "result": "PASS",
+      "checks": 7,
+      "log": "host/suite-registration.log"
+    }
+  ]
+}

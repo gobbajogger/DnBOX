@@ -1,0 +1,38 @@
+{
+  "baseline_seed": {
+    "bytes": 1048576,
+    "path": "/tmp/dnbox-pads-roll-20261130/validation/fixtures/emulator-fixtures/stage-pro/seed.bin",
+    "resolved_path": "/workspace/scratch/c97819977719/emu-baseline/stage-pro/seed.bin",
+    "sha256": "2414682cc3dfcf7f466d928744da8cc5c104d13cac60742054ac220bf303dd48"
+  },
+  "model": "pro",
+  "package": {
+    "bytes": 857761,
+    "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-stage/bench.fwsc",
+    "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-stage/bench.fwsc",
+    "sha256": "4d159776aa049f40696ceb0bafd7bc581fc0e79269248865b87648d53477bc30"
+  },
+  "protected_flash_sha256": "92898226bec3d0163a14f0663308f685ff6e40a1a56cedc8bc3dc0106185af8d",
+  "replaced_ranges": [
+    [
+      0,
+      643072
+    ],
+    [
+      708608,
+      716800
+    ]
+  ],
+  "same_project_samples_bank_and_settings_as_playback_fixture": true,
+  "seed": {
+    "bytes": 1048576,
+    "path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-stage/seed.bin",
+    "resolved_path": "/tmp/dnbox-pads-roll-20261130/validation/runs/67688064b1dbc02b4ee5652b57cac03038019ede/emulator/pro-stage/seed.bin",
+    "sha256": "9924a345d9128fedff2290fb4fa1729aecf173495000e0da10e67c27a46a5347"
+  },
+  "source": {
+    "commit": "67688064b1dbc02b4ee5652b57cac03038019ede",
+    "status": "",
+    "tree": "0b795fad516e0611cc09c89fa44c8e3e14b653a4"
+  }
+}

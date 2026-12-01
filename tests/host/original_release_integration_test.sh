@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 set -eu
 cd "$(dirname "$0")/../.."
+. tests/host/s1c_host_defs.sh
 DARWIN=
 [ "$(uname -s)" != Darwin ] || DARWIN=-D_DARWIN_C_SOURCE
 OUT=${1:?output directory}
@@ -27,7 +28,7 @@ for mode in normal sanitized; do
     # Focused new modules are separately checked with -Werror.
     ${CC:-cc} -std=c99 $FLAGS -Wall -Wextra -Wno-unused-function -Wno-unused-parameter \
         -D_POSIX_C_SOURCE=200809L $DARWIN ${X0X_HOST_DEFS:-} -DX0X_HOST -DX0X_ORIGINAL_SYNTH=1 -DX0X_DEV_WOBBLE=0 -DX0X_WOBBLE=0 \
-        -DORIGINAL_USE_SOFT_FMA -DMIAMI_FX_NO_HOST_FENV -fno-fast-math -ffp-contract=off \
+        -DORIGINAL_USE_SOFT_FMA -DMIAMI_FX_NO_HOST_FENV ${S1C_HOST_DEFS} -fno-fast-math -ffp-contract=off \
         -Ifirmware/src -Ifirmware/src/dsp -Ibuild/gen -Iexperiments/original_synth -Iexperiments/wobble \
         tests/host/original_release_integration_test.c $U -lm -o "$OUT/$mode" > "$OUT/$mode.compile.log" 2>&1
     "$OUT/$mode" "$OUT/$mode-images" > "$OUT/$mode.log" 2>&1

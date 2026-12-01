@@ -1,0 +1,152 @@
+{
+  "local_commit": "fdef56f1a4669f485af826413f26b44f168e3f0b",
+  "public_commit_same_tree": "f52b50459626f3bf5e0c24dced773b858638b1ab",
+  "tree": "ffa6acd81caf371b56ebafb577fe52fe03280ab2",
+  "entries": [
+    {
+      "path": "integrated-controls/command.txt",
+      "bytes": 243,
+      "sha256": "df0fd0971574003450eab2bc73ef5bbc7b33a8d17c6602f4206c3aaf39eeacf3"
+    },
+    {
+      "path": "integrated-controls/exit-code.txt",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "integrated-controls/report.md",
+      "bytes": 2644,
+      "sha256": "e12a4afdca1ab6059250680626c605658ecae7b989a4f1ef5d2d908e20d5f0ab"
+    },
+    {
+      "path": "integrated-controls/run.json",
+      "bytes": 981,
+      "sha256": "77133092fc4069126320f12bebdbb914884386ac411d56ba3cfe99d14f5fc794"
+    },
+    {
+      "path": "integrated-controls/suite.log",
+      "bytes": 656,
+      "sha256": "64bcad6b12f762c0a22a7275d04d834e20b7983e12811bd1ebe598916a0cc054"
+    },
+    {
+      "path": "integrated-controls/hotfix-baseline.log",
+      "bytes": 225,
+      "sha256": "8ef333ade2a9c618dc0e22ff487245dfc73792cb7c34048460a75637497969a7"
+    },
+    {
+      "path": "integrated-controls/sound-input-hotfix-no-leaks.log",
+      "bytes": 197,
+      "sha256": "30865a42bac0740e8f37370be2228808d0554737f04e201f7411ae28954bdaf8"
+    },
+    {
+      "path": "integrated-controls/hotfix-baseline-no-leaks.log",
+      "bytes": 197,
+      "sha256": "30865a42bac0740e8f37370be2228808d0554737f04e201f7411ae28954bdaf8"
+    },
+    {
+      "path": "integrated-controls/hotfix-comparison.json",
+      "bytes": 784,
+      "sha256": "034fc0bb84239a6116c432d16b8b70a74e2c5adacfa0b50f2dde61a266bb6ed0"
+    },
+    {
+      "path": "integrated-controls/logs/freeplay-live-keys.log",
+      "bytes": 196,
+      "sha256": "6c046af53ea7419473c6a298896a62be4c4b9795627f0179b8059a9a400107b1"
+    },
+    {
+      "path": "integrated-controls/logs/freeplay-rate-pads.log",
+      "bytes": 368,
+      "sha256": "d5cfbf027886519d13f92dc648af93ede36aa083e0d31a1c4f58811da98e1e00"
+    },
+    {
+      "path": "integrated-controls/logs/pads-in-settings.log",
+      "bytes": 118,
+      "sha256": "3e9439390eb1f76cc36c8e297a031a0cf08ed33ee3b4ec1f62e325adf24e84fe"
+    },
+    {
+      "path": "integrated-controls/logs/perf-wheel-motion.log",
+      "bytes": 11332,
+      "sha256": "7d3e383d2f25b71b03a62046db3368bfb3fdd5ac3fbb9f37be35db9bf54174a6"
+    },
+    {
+      "path": "integrated-controls/logs/perf-wheel-noise.log",
+      "bytes": 11294,
+      "sha256": "3f966a2c56afc80c6d662b818d400ffaf70b62d90dbfa5f5ad03404439300816"
+    },
+    {
+      "path": "integrated-controls/logs/seq-pad-led.log",
+      "bytes": 18,
+      "sha256": "7e87227d25de3e58b2b4080e80411c0a46a330ecf19fffc999463f8efbd597dc"
+    },
+    {
+      "path": "integrated-controls/logs/smk-wheel-mode.log",
+      "bytes": 21982,
+      "sha256": "a537b800496d981ba0396b6e377811a7d16b54b8ebe28f28228f2ccfdf79b739"
+    },
+    {
+      "path": "integrated-controls/logs/sound-input-hotfix.log",
+      "bytes": 228,
+      "sha256": "e3402882cc5ee12182a56757de506d110342a7d603e91d8fe4cf452baa274d1e"
+    },
+    {
+      "path": "integrated-controls/logs/ui-performance-controls.log",
+      "bytes": 77,
+      "sha256": "40bc9345fcf3a219db878256893f231a404872f1d60dde6b6fc5fe4be637f804"
+    },
+    {
+      "path": "integrated-controls/logs/ui-seq-piano-roll.log",
+      "bytes": 156,
+      "sha256": "20e7554effc51b92c006530a67e70e9d0da7955efcfed772272d058fe4452111"
+    },
+    {
+      "path": "integrated-render/suite.log",
+      "bytes": 322,
+      "sha256": "f479ff80010086215257bb81e7b52bec8fbf3eacf0c64a4eb4a12743f65d9115"
+    },
+    {
+      "path": "integrated-render/receipt.json",
+      "bytes": 884,
+      "sha256": "cdd31c41e2a820c3d4d254c2bd850328f8f3f48d3dff5c9eadf8ba4ec872f4da"
+    },
+    {
+      "path": "integrated-render/logs/ui-synthone-direct.log",
+      "bytes": 15553,
+      "sha256": "6c3fc023910c17020eaf85992cd4319ec2c32befe390f85a087c80de2c2a77a7"
+    },
+    {
+      "path": "integrated-render/logs/ui-synthone-tape.log",
+      "bytes": 1011,
+      "sha256": "b6ad121f597b427d78062d0ad2b8042c1876012b47294c2ee1ae10bf214d161c"
+    },
+    {
+      "path": "integrated-render/logs/ui-playback-raster.log",
+      "bytes": 13550,
+      "sha256": "6987b1fd66e1c42812b78f8ccf1ac0e06cb093821af62dc85a29cd421175a51f"
+    },
+    {
+      "path": "integrated-render/logs/ui-key-sound-state.log",
+      "bytes": 227,
+      "sha256": "6e08748d9179cf59a157ea62aab9adf418bf1fcc5bbf0dd225a310e672bbfd19"
+    },
+    {
+      "path": "integrated-render/logs/ui-freeplay-state.log",
+      "bytes": 87,
+      "sha256": "0fda7561743bc53344e3745a18933e5cb4a17bb6fa95640f7c696aa822afd479"
+    },
+    {
+      "path": "integrated-render/logs/ui-synth-step-footer.log",
+      "bytes": 77,
+      "sha256": "ff77b89f9549aee7a2d006728f89dce8992596ba41b18d6db8c48f5bfe9bd96f"
+    },
+    {
+      "path": "integrated-render/logs/roll-marks.log",
+      "bytes": 515,
+      "sha256": "dd2d57e297867fe53fa955e0aaf7fd2f4a76a603d872c0d965d8ad0ff5430cb7"
+    },
+    {
+      "path": "integrated-render/logs/seq-lane-label-tap.log",
+      "bytes": 25,
+      "sha256": "ec23f580eb588f6254effd3435ccc49e7a51a274c72aef1a790a32cad6dd0f76"
+    }
+  ]
+}

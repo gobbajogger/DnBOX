@@ -1,0 +1,18 @@
+engine memory (elite): bytes by engine (lower bounds; shared = UI, sequencer, platform, shared DSP)
+  engine                flash      ram     pool    other
+  synthone               5220       84     2152     1167
+  superj6                3966        0        0        0
+  chicago               36137      173        0     2884
+  miami                 16573       76        0        0
+  909                   72837      105     9748        0
+  808                    5616      969     3652        0
+  break                  6502      152     9116        0
+  bass                   9188      162        0     4096
+  fx                     7542      641    26886   158400
+  original-runtime      15427       92    16068     6028
+  shared               359971    96543    56358     8497
+XIP free: 96 B (min 0)
+pool margin: 688 B (min 512; pool 123984 of 132864, reserve 8192)
+ordinary RAM: 99108 of 99840 B, 732 B free
+XDATA: 8078 of 8192 B (flash 0xAD000), 114 B free
+engine-memory: PASS elite

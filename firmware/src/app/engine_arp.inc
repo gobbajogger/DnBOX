@@ -134,8 +134,8 @@ static int arp_edit(unsigned v, uint32_t revision, unsigned step, unsigned field
     static const uint8_t hi[ARP_NF] = {1, ARP_NMODES - 1, 4, 9, 16, 12, 100, ARP_S1_RATE_COUNT};
     if (v >= NBASS) return S1_EDIT_REJECTED;
     if (step == 0xFFu ? (field >= ARP_NF || value < lo[field] || value > hi[field])
-                      : (step >= ARP_STEPS || field > ARP_S_OCT ||
-                         (field == ARP_S_OFFSET ? (value < -24 || value > 24) : (value < 0 || value > 1))))
+                      : (step >= ARP_STEPS || field > ARP_S_PITCH ||
+                         (field == ARP_S_OFFSET || field == ARP_S_PITCH ? (value < -24 || value > 24) : (value < 0 || value > 1))))
         return S1_EDIT_REJECTED;
     uint32_t lock = plat_cq_lock();
     int status = S1_EDIT_REJECTED;
@@ -149,7 +149,15 @@ static int arp_edit(unsigned v, uint32_t revision, unsigned step, unsigned field
             if (step != 0xFFu) {
                 uint16_t bit = (uint16_t)(1u << step);
                 int lim = original_bass[v].kind == ORIGINAL_SOUND_SYNTHONE ? 12 : 24;
-                if (field == ARP_S_OFFSET) c->offset[step] = (int8_t)(value < -lim ? -lim : value > lim ? lim : value);
+                if (field == ARP_S_OFFSET || field == ARP_S_PITCH) {
+                    if (field == ARP_S_PITCH) {
+                        int oct = lim == 12 && value > 12;
+                        if (oct) value -= 12;
+                        c->on_mask |= bit;
+                        c->oct_mask = (uint16_t)(oct ? c->oct_mask | bit : c->oct_mask & ~bit);
+                    }
+                    c->offset[step] = (int8_t)(value < -lim ? -lim : value > lim ? lim : value);
+                }
                 else if (field == ARP_S_ON) c->on_mask = (uint16_t)(value ? c->on_mask | bit : c->on_mask & ~bit);
                 else c->oct_mask = (uint16_t)(value ? c->oct_mask | bit : c->oct_mask & ~bit);
             } else if (field == ARP_F_S1_RATE) {

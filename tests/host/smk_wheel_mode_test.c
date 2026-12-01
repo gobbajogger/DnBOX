@@ -169,6 +169,10 @@ int main(int argc, char **argv)
         assert(last_param == mod_param(part) && last_value == 57);
         assert(engine_original_value_bits(part, (unsigned)mod_param(part)) ==
             edited_bits(part, mod_param(part), 57));
+        assert(pref_get(PR(R_ENG, T_303, part, mod_param(part))) == 57 &&
+            "wheel must update the knob readback without editing the saved patch");
+        assert(original_display_value(PR(R_ENG, T_303, part, mod_param(part))) == 57);
+        assert(matrix_value(PR(R_ENG, T_303, part, mod_param(part))) == 57);
     }
     if (locks) {
         const int lane = motion_alloc(proj.arr.lane, 0, PART_303A + part,
@@ -200,7 +204,8 @@ int main(int argc, char **argv)
         assert(live != UINT32_MAX);
         if (!locks || !playing) assert(live == initial_bits);
         hash ^= live; hash *= UINT64_C(1099511628211);
-        assert(pref_get(PR(R_ENG, T_303, part, mod_param(part))) == 30 + 10 * part);
+        assert(pref_get(PR(R_ENG, T_303, part, mod_param(part))) ==
+            ((gesture & 1) && (!locks || !playing) ? 57 : 30 + 10 * part));
         assert(proj.sound.v[T_303][part][mod_param(part)] == 30 + 10 * part);
     }
     assert(peak_sample > 0);

@@ -1,0 +1,5 @@
+tuple sizes old16=0 raw_legacy=33668 raw_tuple=36380 packed_legacy=11067 packed_tuple=11548 cap=15332
+tuple sizes old16=1 raw_legacy=33668 raw_tuple=36380 packed_legacy=11076 packed_tuple=11554 cap=15332
+capacity seam legacy fits 14876, tuple over cap untouched
+tuple power cuts=216, fenced/exportable recoveries=148
+project staging: 47625 checks, 0 failures; real storage, defaults and sample metadata

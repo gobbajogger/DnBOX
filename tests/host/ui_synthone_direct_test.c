@@ -11,14 +11,14 @@ static void tap(int button)
 static const struct {
     const char *name;
     unsigned banks;
-    uint8_t ids[3][4];
+    uint8_t ids[4][4];
 } families[] = {
     {"OSCILLATORS",3,{{0,3,5,255},{1,4,6,30},{2,31,146,255}}},
     {"SUB FM NOISE",2,{{7,8,9,255},{10,11,12,255}}},
     {"VOICING",2,{{20,120,21,148},{143,141,142,144}}},
     {"FILTER",2,{{16,17,19,115},{18,149,255,255}}},
     {"ENVELOPES",2,{{22,23,24,25},{26,27,28,29}}},
-    {"LFOS",2,{{13,14,15,255},{45,46,47,255}}},
+    {"MODULATION",3,{{13,14,15,255},{45,46,47,255},{150,255,255,255}}},
     {"LFO ROUTING",3,{{48,49,56,52},{50,55,57,54},{51,53,58,59}}},
     {"OUTPUT",2,{{32,34,255,255},{35,36,121,255}}},
     {"ROOM",1,{{37,38,39,40}}},
@@ -63,7 +63,7 @@ static void coverage(const char *out)
 {
     for (unsigned voice = 0; voice < 2; ++voice) {
         fixture((int)voice, ORIGINAL_SOUND_SYNTHONE);
-        uint8_t seen[150] = {0};
+        uint8_t seen[151] = {0};
         unsigned count = 0;
         for (unsigned family = 0; family < sizeof families / sizeof *families; ++family) {
             jump(families[family].name);
@@ -106,7 +106,7 @@ static void coverage(const char *out)
                 }
             }
         }
-        CHECK(count == 91);
+        CHECK(count == 92);
         for (unsigned id = 0; id < sizeof seen; ++id) {
             int expected = (id < 60 && id != 33) || (id >= 115 && id <= 137) ||
                 id == 139 || id == 64 || (id >= 141 && id <= 144) || id == 146 || id >= 148;
@@ -212,7 +212,7 @@ static void navigation(const char *out)
 static void navigation_cycle(void)
 {
     /* Expected first binding identifies each visual bank, including ARP and SOUND. */
-    pref_t expected[31];
+    pref_t expected[32];
     unsigned total = 0;
     for (unsigned f = 0; f < sizeof families / sizeof *families; ++f) {
         for (unsigned b = 0; b < families[f].banks; ++b)
@@ -221,7 +221,7 @@ static void navigation_cycle(void)
     expected[total++] = PR(R_ARP, ARP_F_ON, 0, 0);
     expected[total++] = PR(R_ARP, ARP_F_LENGTH, 0, 0);
     expected[total++] = PR(R_BENGINE, 0, 0, 0);
-    CHECK(total == 31);
+    CHECK(total == 32);
     jump("OSCILLATORS");
     for (int direction = 1; direction >= -1; direction -= 2) {
         for (unsigned step = 0; step < total; ++step) {
@@ -321,10 +321,91 @@ static void extreme_readouts(void)
     }
 }
 
+static void mod_wheel_editor(const char *out)
+{
+    static const char *const labels[] = {"OFF", "CUTOFF", "RATE", "RATE"};
+    for (unsigned voice = 0; voice < 2; ++voice) {
+        fixture((int)voice, ORIGINAL_SOUND_SYNTHONE);
+        jump("MODULATION");
+        for (unsigned bank = 0; bank < 2; ++bank) turn(EN_SELECT, 1);
+        CHECK(!strcmp(pg.title[cur_page()], "MOD WHEEL"));
+        pref_t route = pg.r[cur_page()][0];
+        CHECK(identity(route) == 150 && !strcmp(pref_name(route), "TARGET"));
+        CHECK(pref_desc(route)->max == S1_MOD_ROUTES - 1);
+        s1_patch_value saved[3], current;
+        unsigned ids[] = {16, 15, 47};
+        for (unsigned i = 0; i < 3; ++i) CHECK(engine_s1_patch_read(voice, ids[i], &saved[i]));
+        for (unsigned choice = 0; choice < S1_MOD_ROUTES; ++choice) {
+            pref_set(route, (int)choice); audio();
+            CHECK(pref_get(route) == (int)choice);
+            char value[16], unit[8];
+            pref_value(route, value, unit);
+            CHECK(unit[0] == 0);
+            if (choice < 4) CHECK(!strcmp(value, labels[choice]));
+            else CHECK(value[0] && strcmp(value, "OFF"));
+            for (unsigned i = 0; i < 3; ++i) {
+                CHECK(engine_s1_patch_read(voice, ids[i], &current));
+                CHECK(current.physical == saved[i].physical);
+            }
+            if (!voice && (choice < 4 || s1_mod_target(choice) == 126)) {
+                char name[48];
+                snprintf(name, sizeof name, "s1-wheel-route-%u", choice);
+                shot(out, name);
+            }
+        }
+    }
+}
+
+/* Every advertised destination must use its live value for the next real
+ * target-knob edit. CRUSH is deliberately included: it uses R_ENG, while the
+ * other Synth One targets use the native patch editor. */
+static void mod_wheel_target_takeover(void)
+{
+    for (unsigned voice = 0; voice < 2; ++voice) {
+        for (unsigned choice = 1; choice < S1_MOD_ROUTES; ++choice) {
+            fixture((int)voice, ORIGINAL_SOUND_SYNTHONE);
+            const unsigned id = (unsigned)s1_mod_target(choice);
+            s1_patch_value route, value;
+            CHECK(engine_s1_patch_read(voice, S1_EXTRA_MOD_ROUTE, &route));
+            CHECK(engine_s1_patch_set(voice, route.revision, S1_EXTRA_MOD_ROUTE, choice) == S1_EDIT_QUEUED);
+            audio();
+            int found = 0;
+            for (unsigned family = 0; family < sizeof families / sizeof *families && !found; ++family)
+                for (unsigned bank = 0; bank < families[family].banks && !found; ++bank)
+                    for (unsigned knob = 0; knob < 4 && !found; ++knob) {
+                        if (families[family].ids[bank][knob] != id) continue;
+                        jump(families[family].name);
+                        for (unsigned page = 0; page < bank; ++page) turn(EN_SELECT, 1);
+                        const pref_t ref = pg.r[cur_page()][knob];
+                        CHECK(identity(ref) == id);
+                        engine_bass_mod((int)voice, 96); audio();
+                        int expected = 127 - 96; /* CRUSH's existing knob domain runs high Hz to low. */
+                        if (id != 34) {
+                            CHECK(engine_s1_patch_read(voice, id, &value));
+                            expected = (int)s1_extra_position(id, value.physical);
+                        }
+                        int before = pref_get(ref), max = pref_desc(ref)->max;
+                        if (before != expected) fprintf(stderr, "wheel target readback id=%u part=%u expected=%d got=%d\n", id, voice, expected, before);
+                        CHECK(before == expected);
+                        const int delta = before == max ? -1 : 1;
+                        turn(EN_K1 + (int)knob, delta); audio();
+                        CHECK(pref_get(ref) == before + delta);
+                        CHECK(engine_bass_perf((int)voice, 2, 1) < 0);
+                        engine_bass_mod((int)voice, 64); audio();
+                        CHECK(engine_bass_perf((int)voice, 2, 1) == 64);
+                        found = 1;
+                    }
+            CHECK(found);
+        }
+    }
+}
+
 int main(int argc, char **argv)
 {
     CHECK(argc == 2); boot(); run_ms(50); engine_guard_enable(0);
     env_depth_glyph(); navigation(argv[1]); navigation_cycle(); remember_families(); coverage(argv[1]); extreme_readouts();
-    printf("PASS %u Synth One direct UI checks; 91 sound controls on both parts, navigation, chooser ownership, ADSR, filter glyph and 66 native frames\n", checks);
+    mod_wheel_editor(argv[1]);
+    mod_wheel_target_takeover();
+    printf("PASS %u Synth One direct UI checks; 92 sound controls on both parts, wheel destinations, navigation, chooser ownership, ADSR and filter glyph\n", checks);
     return 0;
 }

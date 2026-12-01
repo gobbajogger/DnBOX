@@ -1,0 +1,3735 @@
+{
+  "elf": "/home/agent/dnbox-s1-wheel-arp-20261130/validation/runs/a161895db982d2bc58e0f559e95b0bcbba2c8974/source/build/nightly-direct-elite/smk37-elite/x0x.elf",
+  "elf_sha256": "f93062ac411c1e566cf71a522506aea69ddd0d76df1235746c339b0236966e47",
+  "script_sha256": "345b30b38136c72a78ef2f762c4c6b1a9168072298d96871a7a401d4f72abb2a",
+  "copied_load_range": [
+    "0x2000180",
+    "0x2020f58"
+  ],
+  "copied_exec_range": [
+    "0x1c08000",
+    "0x1c28dd8"
+  ],
+  "relocation_delta": -4161920,
+  "functions": {
+    "midi_in": {
+      "address": "0x200b35e",
+      "size": 2494,
+      "instructions": 768,
+      "data_bytes": 12,
+      "direct_transfers": [
+        {
+          "pc": "0x200b366",
+          "instruction": "if (r6 == 3) goto 200 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b386",
+          "instruction": "if ((r0 & r1) == 0) goto 48 <midi_in+0x5C : 200b3ba >",
+          "kind": "goto",
+          "target": "0x200b3ba",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b392",
+          "instruction": "if (r1 > 10) goto 326 <midi_in+0x17E : 200b4dc >",
+          "kind": "goto",
+          "target": "0x200b4dc",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b39e",
+          "instruction": "if (r2 == 0) goto 314 <midi_in+0x17E : 200b4dc >",
+          "kind": "goto",
+          "target": "0x200b4dc",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b3aa",
+          "instruction": "if (r2 != 1) goto 136 <midi_in+0xD8 : 200b436 >",
+          "kind": "goto",
+          "target": "0x200b436",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b3b8",
+          "instruction": "goto 290 <midi_in+0x17E : 200b4dc >",
+          "kind": "goto",
+          "target": "0x200b4dc",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b3e2",
+          "instruction": "call 35848 <original_runtime_release_source : 2013fee >",
+          "kind": "call",
+          "target": "0x2013fee",
+          "symbols": [
+            "original_runtime_release_source"
+          ]
+        },
+        {
+          "pc": "0x200b3ea",
+          "instruction": "if (r0 == 0) goto 28 <midi_in+0xAA : 200b408 >",
+          "kind": "goto",
+          "target": "0x200b408",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b404",
+          "instruction": "call 46314 <seq_rec_cancel : 20168f2 >",
+          "kind": "call",
+          "target": "0x20168f2",
+          "symbols": [
+            "seq_rec_cancel"
+          ]
+        },
+        {
+          "pc": "0x200b40e",
+          "instruction": "if (r4 != 2) goto -52 <midi_in+0x80 : 200b3de >",
+          "kind": "goto",
+          "target": "0x200b3de",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b416",
+          "instruction": "if (r0 != r6) goto 12 <midi_in+0xC8 : 200b426 >",
+          "kind": "goto",
+          "target": "0x200b426",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b41c",
+          "instruction": "call 46050 <breaks_bend : 2016802 >",
+          "kind": "call",
+          "target": "0x2016802",
+          "symbols": [
+            "breaks_bend"
+          ]
+        },
+        {
+          "pc": "0x200b428",
+          "instruction": "call 27252 <brk_link_end : 2011ea0 >",
+          "kind": "call",
+          "target": "0x2011ea0",
+          "symbols": [
+            "brk_link_end"
+          ]
+        },
+        {
+          "pc": "0x200b442",
+          "instruction": "if (r7 != r3) goto 32 <midi_in+0x108 : 200b466 >",
+          "kind": "goto",
+          "target": "0x200b466",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b446",
+          "instruction": "if (r4 == 242) goto 146 <midi_in+0x17E : 200b4dc >",
+          "kind": "goto",
+          "target": "0x200b4dc",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b44a",
+          "instruction": "if (r4 == 248) goto 134 <midi_in+0x176 : 200b4d4 >",
+          "kind": "goto",
+          "target": "0x200b4d4",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b44e",
+          "instruction": "if (r4 != 252) goto 120 <midi_in+0x16C : 200b4ca >",
+          "kind": "goto",
+          "target": "0x200b4ca",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b464",
+          "instruction": "goto 118 <midi_in+0x17E : 200b4dc >",
+          "kind": "goto",
+          "target": "0x200b4dc",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b466",
+          "instruction": "if (r7 == 0) goto 38 <midi_in+0x130 : 200b48e >",
+          "kind": "goto",
+          "target": "0x200b48e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b46c",
+          "instruction": "if (r7 != 250) goto -62 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b478",
+          "instruction": "if (r7 == 0) goto -72 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b488",
+          "instruction": "if (r7 < 2205) goto -92 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b48e",
+          "instruction": "if (r4 == 242) goto 74 <midi_in+0x17E : 200b4dc >",
+          "kind": "goto",
+          "target": "0x200b4dc",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b492",
+          "instruction": "if (r4 == 252) goto 70 <midi_in+0x17E : 200b4dc >",
+          "kind": "goto",
+          "target": "0x200b4dc",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b49e",
+          "instruction": "if (r7 == 0) goto 28 <midi_in+0x15E : 200b4bc >",
+          "kind": "goto",
+          "target": "0x200b4bc",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b4a0",
+          "instruction": "if (r7 == r3) goto 24 <midi_in+0x15E : 200b4bc >",
+          "kind": "goto",
+          "target": "0x200b4bc",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b4c8",
+          "instruction": "goto -132 <midi_in+0xE8 : 200b446 >",
+          "kind": "goto",
+          "target": "0x200b446",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b4f4",
+          "instruction": "if (r0 > 5) goto 118 <.GJTIE1297_0_0_+0x6E : 200b56e >",
+          "kind": "goto",
+          "target": "0x200b56e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b50e",
+          "instruction": "goto 94 <.GJTIE1297_0_0_+0x6E : 200b56e >",
+          "kind": "goto",
+          "target": "0x200b56e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b518",
+          "instruction": "if (r1 == 0) goto 68 <.GJTIE1297_0_0_+0x5E : 200b55e >",
+          "kind": "goto",
+          "target": "0x200b55e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b524",
+          "instruction": "if (r2 > 246) goto 40 <.GJTIE1297_0_0_+0x50 : 200b550 >",
+          "kind": "goto",
+          "target": "0x200b550",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b52c",
+          "instruction": "if (r2 == 0) goto 42 <.GJTIE1297_0_0_+0x58 : 200b558 >",
+          "kind": "goto",
+          "target": "0x200b558",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b53a",
+          "instruction": "goto 30 <.GJTIE1297_0_0_+0x5A : 200b55a >",
+          "kind": "goto",
+          "target": "0x200b55a",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b548",
+          "instruction": "goto 36 <.GJTIE1297_0_0_+0x6E : 200b56e >",
+          "kind": "goto",
+          "target": "0x200b56e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b54a",
+          "instruction": "call 47306 <smk_ck_midi_stop : 2016e18 >",
+          "kind": "call",
+          "target": "0x2016e18",
+          "symbols": [
+            "smk_ck_midi_stop"
+          ]
+        },
+        {
+          "pc": "0x200b54e",
+          "instruction": "goto 30 <.GJTIE1297_0_0_+0x6E : 200b56e >",
+          "kind": "goto",
+          "target": "0x200b56e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b552",
+          "instruction": "if (r1 >= 251) goto 4 <.GJTIE1297_0_0_+0x5A : 200b55a >",
+          "kind": "goto",
+          "target": "0x200b55a",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b556",
+          "instruction": "goto 6 <.GJTIE1297_0_0_+0x5E : 200b55e >",
+          "kind": "goto",
+          "target": "0x200b55e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b572",
+          "instruction": "if (r0 > 2) goto 16 <.GJTIE1297_0_0_+0x86 : 200b586 >",
+          "kind": "goto",
+          "target": "0x200b586",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b576",
+          "instruction": "call 47358 <smk_clip_mode_on : 2016e78 >",
+          "kind": "call",
+          "target": "0x2016e78",
+          "symbols": [
+            "smk_clip_mode_on"
+          ]
+        },
+        {
+          "pc": "0x200b57a",
+          "instruction": "if (r0 == 0) goto 10 <.GJTIE1297_0_0_+0x86 : 200b586 >",
+          "kind": "goto",
+          "target": "0x200b586",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b592",
+          "instruction": "if (r1 > 4) goto 22 <.GJTIE1297_1_1_+0xE : 200b5ac >",
+          "kind": "goto",
+          "target": "0x200b5ac",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b59e",
+          "instruction": "if (r0 == 1) goto -368 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b5aa",
+          "instruction": "goto -378 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b5b8",
+          "instruction": "if (r6 > 1) goto 102 <.GJTIE1297_1_1_+0x84 : 200b622 >",
+          "kind": "goto",
+          "target": "0x200b622",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b5c6",
+          "instruction": "ifs (r0 < 0) goto 88 <.GJTIE1297_1_1_+0x84 : 200b622 >",
+          "kind": "goto",
+          "target": "0x200b622",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b5ca",
+          "instruction": "if (r1 != 15) goto 84 <.GJTIE1297_1_1_+0x84 : 200b622 >",
+          "kind": "goto",
+          "target": "0x200b622",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b5dc",
+          "instruction": "if (r0 == 0) goto 68 <.GJTIE1297_1_1_+0x84 : 200b622 >",
+          "kind": "goto",
+          "target": "0x200b622",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b5e2",
+          "instruction": "if (r3 == 128) goto 10 <.GJTIE1297_1_1_+0x52 : 200b5f0 >",
+          "kind": "goto",
+          "target": "0x200b5f0",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b5e6",
+          "instruction": "if (r3 == 176) goto 1678 <.GJTIE1297_1_1_+0x6DC : 200bc7a >",
+          "kind": "goto",
+          "target": "0x200bc7a",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b5ec",
+          "instruction": "if (r3 != 144) goto 50 <.GJTIE1297_1_1_+0x84 : 200b622 >",
+          "kind": "goto",
+          "target": "0x200b622",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b5f2",
+          "instruction": "if (r0 < 32) goto 1678 <.GJTIE1297_1_1_+0x6E8 : 200bc86 >",
+          "kind": "goto",
+          "target": "0x200bc86",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b5fc",
+          "instruction": "if (r0 < 4) goto 1668 <.GJTIE1297_1_1_+0x6E8 : 200bc86 >",
+          "kind": "goto",
+          "target": "0x200bc86",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b606",
+          "instruction": "if (r0 < 4) goto 1658 <.GJTIE1297_1_1_+0x6E8 : 200bc86 >",
+          "kind": "goto",
+          "target": "0x200bc86",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b612",
+          "instruction": "if (r0 < 5) goto 1646 <.GJTIE1297_1_1_+0x6E8 : 200bc86 >",
+          "kind": "goto",
+          "target": "0x200bc86",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b61c",
+          "instruction": "if (r0 == 96) goto 1636 <.GJTIE1297_1_1_+0x6E8 : 200bc86 >",
+          "kind": "goto",
+          "target": "0x200bc86",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b62e",
+          "instruction": "if (r0 != 144) goto 124 <.GJTIE1297_1_1_+0x110 : 200b6ae >",
+          "kind": "goto",
+          "target": "0x200b6ae",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b63c",
+          "instruction": "if (r5 > 39) goto 70 <.GJTIE1297_1_1_+0xE8 : 200b686 >",
+          "kind": "goto",
+          "target": "0x200b686",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b640",
+          "instruction": "call 47156 <smk_clip_mode_on : 2016e78 >",
+          "kind": "call",
+          "target": "0x2016e78",
+          "symbols": [
+            "smk_clip_mode_on"
+          ]
+        },
+        {
+          "pc": "0x200b644",
+          "instruction": "if (r0 == 0) goto 104 <.GJTIE1297_1_1_+0x110 : 200b6ae >",
+          "kind": "goto",
+          "target": "0x200b6ae",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b64a",
+          "instruction": "if (r1 != r0) goto -542 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b650",
+          "instruction": "goto 92 <.GJTIE1297_1_1_+0x110 : 200b6ae >",
+          "kind": "goto",
+          "target": "0x200b6ae",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b652",
+          "instruction": "if (r0 == 1) goto -550 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b65a",
+          "instruction": "call 47186 <request_start : 2016eb0 >",
+          "kind": "call",
+          "target": "0x2016eb0",
+          "symbols": [
+            "request_start"
+          ]
+        },
+        {
+          "pc": "0x200b65e",
+          "instruction": "goto -558 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b660",
+          "instruction": "if (r0 == 1) goto -564 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b66a",
+          "instruction": "call 43100 <request_play : 2015eca >",
+          "kind": "call",
+          "target": "0x2015eca",
+          "symbols": [
+            "request_play"
+          ]
+        },
+        {
+          "pc": "0x200b66e",
+          "instruction": "goto -574 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b670",
+          "instruction": "if (r0 == 1) goto -580 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b676",
+          "instruction": "call 45112 <seq_stop : 20166b2 >",
+          "kind": "call",
+          "target": "0x20166b2",
+          "symbols": [
+            "seq_stop"
+          ]
+        },
+        {
+          "pc": "0x200b684",
+          "instruction": "goto -596 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b69a",
+          "instruction": "if (r1 != 0) goto 18 <.GJTIE1297_1_1_+0x110 : 200b6ae >",
+          "kind": "goto",
+          "target": "0x200b6ae",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b6a0",
+          "instruction": "call 46060 <smk_apc_transport_led_set : 2016a90 >",
+          "kind": "call",
+          "target": "0x2016a90",
+          "symbols": [
+            "smk_apc_transport_led_set"
+          ]
+        },
+        {
+          "pc": "0x200b6a4",
+          "instruction": "call 47056 <smk_clip_mode_on : 2016e78 >",
+          "kind": "call",
+          "target": "0x2016e78",
+          "symbols": [
+            "smk_clip_mode_on"
+          ]
+        },
+        {
+          "pc": "0x200b6a8",
+          "instruction": "if (r0 != 0) goto -636 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b6bc",
+          "instruction": "if (r4 != 0) goto 2 <.GJTIE1297_1_1_+0x122 : 200b6c0 >",
+          "kind": "goto",
+          "target": "0x200b6c0",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b6c6",
+          "instruction": "if (r1 == 128) goto 72 <.GJTIE1297_1_1_+0x174 : 200b712 >",
+          "kind": "goto",
+          "target": "0x200b712",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b6ca",
+          "instruction": "if (r1 == 144) goto 68 <.GJTIE1297_1_1_+0x174 : 200b712 >",
+          "kind": "goto",
+          "target": "0x200b712",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b6d0",
+          "instruction": "if (r1 != 224) goto 328 <.GJTIE1297_1_1_+0x27E : 200b81c >",
+          "kind": "goto",
+          "target": "0x200b81c",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b6da",
+          "instruction": "if (r0 != r8) goto 318 <.GJTIE1297_1_1_+0x27E : 200b81c >",
+          "kind": "goto",
+          "target": "0x200b81c",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b6e2",
+          "instruction": "if (r0 != 0) goto -694 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b6f4",
+          "instruction": "call 45322 <breaks_bend : 2016802 >",
+          "kind": "call",
+          "target": "0x2016802",
+          "symbols": [
+            "breaks_bend"
+          ]
+        },
+        {
+          "pc": "0x200b708",
+          "instruction": "if (r1 == 0) goto 2 <.GJTIE1297_1_1_+0x16E : 200b70c >",
+          "kind": "goto",
+          "target": "0x200b70c",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b710",
+          "instruction": "goto -736 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b716",
+          "instruction": "if (r0 != 0) goto 30 <.GJTIE1297_1_1_+0x198 : 200b736 >",
+          "kind": "goto",
+          "target": "0x200b736",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b720",
+          "instruction": "if (r0 != 0) goto 20 <.GJTIE1297_1_1_+0x198 : 200b736 >",
+          "kind": "goto",
+          "target": "0x200b736",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b72a",
+          "instruction": "if (r0 != 0) goto 10 <.GJTIE1297_1_1_+0x198 : 200b736 >",
+          "kind": "goto",
+          "target": "0x200b736",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b734",
+          "instruction": "if (r0 == 0) goto 30 <.GJTIE1297_1_1_+0x1B6 : 200b754 >",
+          "kind": "goto",
+          "target": "0x200b754",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b75a",
+          "instruction": "if (r0 != 144) goto 188 <.GJTIE1297_1_1_+0x27C : 200b81a >",
+          "kind": "goto",
+          "target": "0x200b81a",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b764",
+          "instruction": "if (r0 != r8) goto 180 <.GJTIE1297_1_1_+0x27E : 200b81c >",
+          "kind": "goto",
+          "target": "0x200b81c",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b76e",
+          "instruction": "if (r1 != 144) goto 1190 <.GJTIE1297_1_1_+0x67C : 200bc1a >",
+          "kind": "goto",
+          "target": "0x200bc1a",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b778",
+          "instruction": "if ((r0 & 0x10) != 0) goto -844 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b786",
+          "instruction": "call 3812 <brk_preview_interrupt : 200c66e >",
+          "kind": "call",
+          "target": "0x200c66e",
+          "symbols": [
+            "brk_preview_interrupt"
+          ]
+        },
+        {
+          "pc": "0x200b78c",
+          "instruction": "call 87126 <breaks_count : 2020be6 >",
+          "kind": "call",
+          "target": "0x2020be6",
+          "symbols": [
+            "breaks_count"
+          ]
+        },
+        {
+          "pc": "0x200b7ae",
+          "instruction": "call 45546 <breaks_slice_on : 201699c >",
+          "kind": "call",
+          "target": "0x201699c",
+          "symbols": [
+            "breaks_slice_on"
+          ]
+        },
+        {
+          "pc": "0x200b7b4",
+          "instruction": "call 28018 <seq_rec_step : 201252a >",
+          "kind": "call",
+          "target": "0x201252a",
+          "symbols": [
+            "seq_rec_step"
+          ]
+        },
+        {
+          "pc": "0x200b7bc",
+          "instruction": "if (r1 == 0) goto -912 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b7ca",
+          "instruction": "if (r1 == 0) goto -926 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b7da",
+          "instruction": "if (r1 > 15) goto -942 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b818",
+          "instruction": "goto -1000 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b86c",
+          "instruction": "if (r0 != 0) goto 194 <.GJTIE1297_1_1_+0x392 : 200b930 >",
+          "kind": "goto",
+          "target": "0x200b930",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b878",
+          "instruction": "if (r0 != 0) goto 182 <.GJTIE1297_1_1_+0x392 : 200b930 >",
+          "kind": "goto",
+          "target": "0x200b930",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b896",
+          "instruction": "if (r0 != r3) goto 124 <.GJTIE1297_1_1_+0x378 : 200b916 >",
+          "kind": "goto",
+          "target": "0x200b916",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b8b2",
+          "instruction": "call 27764 <seq_rec_step : 201252a >",
+          "kind": "call",
+          "target": "0x201252a",
+          "symbols": [
+            "seq_rec_step"
+          ]
+        },
+        {
+          "pc": "0x200b8bc",
+          "instruction": "if (r1 == 0) goto 88 <.GJTIE1297_1_1_+0x378 : 200b916 >",
+          "kind": "goto",
+          "target": "0x200b916",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b8c2",
+          "instruction": "if (r1 == 0) goto 82 <.GJTIE1297_1_1_+0x378 : 200b916 >",
+          "kind": "goto",
+          "target": "0x200b916",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b8d0",
+          "instruction": "if (r1 > 15) goto 66 <.GJTIE1297_1_1_+0x378 : 200b916 >",
+          "kind": "goto",
+          "target": "0x200b916",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b91c",
+          "instruction": "if (r5 != 11) goto -142 <.GJTIE1297_1_1_+0x2F4 : 200b892 >",
+          "kind": "goto",
+          "target": "0x200b892",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b936",
+          "instruction": "if (r4 != 2) goto -230 <.GJTIE1297_1_1_+0x2B6 : 200b854 >",
+          "kind": "goto",
+          "target": "0x200b854",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b940",
+          "instruction": "if (r5 == 0) goto 12 <.GJTIE1297_1_1_+0x3B0 : 200b94e >",
+          "kind": "goto",
+          "target": "0x200b94e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b948",
+          "instruction": "if (r0 == 144) goto -1308 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b9cc",
+          "instruction": "if (r0 != r1) goto 564 <.GJTIE1297_1_1_+0x668 : 200bc06 >",
+          "kind": "goto",
+          "target": "0x200bc06",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b9d4",
+          "instruction": "if (r0 != 144) goto 56 <.GJTIE1297_1_1_+0x472 : 200ba10 >",
+          "kind": "goto",
+          "target": "0x200ba10",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b9e4",
+          "instruction": "if (r0 != 0) goto 540 <.GJTIE1297_1_1_+0x668 : 200bc06 >",
+          "kind": "goto",
+          "target": "0x200bc06",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b9ea",
+          "instruction": "if (r14 == 0) goto 110 <.GJTIE1297_1_1_+0x4BE : 200ba5c >",
+          "kind": "goto",
+          "target": "0x200ba5c",
+          "symbols": []
+        },
+        {
+          "pc": "0x200b9f2",
+          "instruction": "call 3056 <live_rec_legato : 200c5e6 >",
+          "kind": "call",
+          "target": "0x200c5e6",
+          "symbols": [
+            "live_rec_legato"
+          ]
+        },
+        {
+          "pc": "0x200b9f6",
+          "instruction": "if (r0 == 0) goto 178 <.GJTIE1297_1_1_+0x50C : 200baaa >",
+          "kind": "goto",
+          "target": "0x200baaa",
+          "symbols": []
+        },
+        {
+          "pc": "0x200ba0e",
+          "instruction": "goto 160 <.GJTIE1297_1_1_+0x512 : 200bab0 >",
+          "kind": "goto",
+          "target": "0x200bab0",
+          "symbols": []
+        },
+        {
+          "pc": "0x200ba18",
+          "instruction": "if (r0 == 128) goto 152 <.GJTIE1297_1_1_+0x516 : 200bab4 >",
+          "kind": "goto",
+          "target": "0x200bab4",
+          "symbols": []
+        },
+        {
+          "pc": "0x200ba1c",
+          "instruction": "if (r15 == 0) goto 24 <.GJTIE1297_1_1_+0x49A : 200ba38 >",
+          "kind": "goto",
+          "target": "0x200ba38",
+          "symbols": []
+        },
+        {
+          "pc": "0x200ba24",
+          "instruction": "call 2874 <mod_apply : 200c562 >",
+          "kind": "call",
+          "target": "0x200c562",
+          "symbols": [
+            "mod_apply"
+          ]
+        },
+        {
+          "pc": "0x200ba36",
+          "instruction": "goto 462 <.GJTIE1297_1_1_+0x668 : 200bc06 >",
+          "kind": "goto",
+          "target": "0x200bc06",
+          "symbols": []
+        },
+        {
+          "pc": "0x200ba3a",
+          "instruction": "if (r0 == 0) goto 42 <.GJTIE1297_1_1_+0x4C8 : 200ba66 >",
+          "kind": "goto",
+          "target": "0x200ba66",
+          "symbols": []
+        },
+        {
+          "pc": "0x200ba4a",
+          "instruction": "call 3222 <original_sound_bend_id.892 : 200c6e4 >",
+          "kind": "call",
+          "target": "0x200c6e4",
+          "symbols": [
+            "original_sound_bend_id.892"
+          ]
+        },
+        {
+          "pc": "0x200ba56",
+          "instruction": "call 36560 <perf_apply : 201492a >",
+          "kind": "call",
+          "target": "0x201492a",
+          "symbols": [
+            "perf_apply"
+          ]
+        },
+        {
+          "pc": "0x200ba5a",
+          "instruction": "goto 426 <.GJTIE1297_1_1_+0x668 : 200bc06 >",
+          "kind": "goto",
+          "target": "0x200bc06",
+          "symbols": []
+        },
+        {
+          "pc": "0x200ba64",
+          "instruction": "goto 78 <.GJTIE1297_1_1_+0x516 : 200bab4 >",
+          "kind": "goto",
+          "target": "0x200bab4",
+          "symbols": []
+        },
+        {
+          "pc": "0x200ba68",
+          "instruction": "if (r0 == 0) goto 410 <.GJTIE1297_1_1_+0x668 : 200bc06 >",
+          "kind": "goto",
+          "target": "0x200bc06",
+          "symbols": []
+        },
+        {
+          "pc": "0x200ba7c",
+          "instruction": "call 3172 <original_sound_bend_id.892 : 200c6e4 >",
+          "kind": "call",
+          "target": "0x200c6e4",
+          "symbols": [
+            "original_sound_bend_id.892"
+          ]
+        },
+        {
+          "pc": "0x200baa4",
+          "instruction": "call 35018 <original_runtime_param : 2014372 >",
+          "kind": "call",
+          "target": "0x2014372",
+          "symbols": [
+            "original_runtime_param"
+          ]
+        },
+        {
+          "pc": "0x200baa8",
+          "instruction": "goto 348 <.GJTIE1297_1_1_+0x668 : 200bc06 >",
+          "kind": "goto",
+          "target": "0x200bc06",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bac0",
+          "instruction": "call 25012 <original_runtime_key : 2011c78 >",
+          "kind": "call",
+          "target": "0x2011c78",
+          "symbols": [
+            "original_runtime_key"
+          ]
+        },
+        {
+          "pc": "0x200bac4",
+          "instruction": "if (r0 != 1) goto 318 <.GJTIE1297_1_1_+0x668 : 200bc06 >",
+          "kind": "goto",
+          "target": "0x200bc06",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bac8",
+          "instruction": "if (r10 == 0) goto 74 <.GJTIE1297_1_1_+0x578 : 200bb16 >",
+          "kind": "goto",
+          "target": "0x200bb16",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bad0",
+          "instruction": "if (r5 != 0) goto 2 <.GJTIE1297_1_1_+0x536 : 200bad4 >",
+          "kind": "goto",
+          "target": "0x200bad4",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bae2",
+          "instruction": "call 7662 <seq_rec_bass : 200d8d4 >",
+          "kind": "call",
+          "target": "0x200d8d4",
+          "symbols": [
+            "seq_rec_bass"
+          ]
+        },
+        {
+          "pc": "0x200bb0a",
+          "instruction": "call 2882 <live_rec_accept : 200c650 >",
+          "kind": "call",
+          "target": "0x200c650",
+          "symbols": [
+            "live_rec_accept"
+          ]
+        },
+        {
+          "pc": "0x200bb14",
+          "instruction": "goto 194 <.GJTIE1297_1_1_+0x63A : 200bbd8 >",
+          "kind": "goto",
+          "target": "0x200bbd8",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bb18",
+          "instruction": "call 43808 <seq_bass_poly : 201663c >",
+          "kind": "call",
+          "target": "0x201663c",
+          "symbols": [
+            "seq_bass_poly"
+          ]
+        },
+        {
+          "pc": "0x200bb1c",
+          "instruction": "if (r0 == 0) goto 92 <.GJTIE1297_1_1_+0x5DC : 200bb7a >",
+          "kind": "goto",
+          "target": "0x200bb7a",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bb2a",
+          "instruction": "call 7590 <seq_rec_bass : 200d8d4 >",
+          "kind": "call",
+          "target": "0x200d8d4",
+          "symbols": [
+            "seq_rec_bass"
+          ]
+        },
+        {
+          "pc": "0x200bb42",
+          "instruction": "if (r1 != r6) goto 146 <.GJTIE1297_1_1_+0x63A : 200bbd8 >",
+          "kind": "goto",
+          "target": "0x200bbd8",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bb4c",
+          "instruction": "if (r1 != r3) goto 136 <.GJTIE1297_1_1_+0x63A : 200bbd8 >",
+          "kind": "goto",
+          "target": "0x200bbd8",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bb66",
+          "instruction": "if (r1 != 0) goto 112 <.GJTIE1297_1_1_+0x63A : 200bbd8 >",
+          "kind": "goto",
+          "target": "0x200bbd8",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bb78",
+          "instruction": "goto 94 <.GJTIE1297_1_1_+0x63A : 200bbd8 >",
+          "kind": "goto",
+          "target": "0x200bbd8",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bb8e",
+          "instruction": "if (r0 != r6) goto 70 <.GJTIE1297_1_1_+0x63A : 200bbd8 >",
+          "kind": "goto",
+          "target": "0x200bbd8",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bb98",
+          "instruction": "if (r0 != r1) goto 60 <.GJTIE1297_1_1_+0x63A : 200bbd8 >",
+          "kind": "goto",
+          "target": "0x200bbd8",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bbb2",
+          "instruction": "if (r0 != 0) goto 36 <.GJTIE1297_1_1_+0x63A : 200bbd8 >",
+          "kind": "goto",
+          "target": "0x200bbd8",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bbc2",
+          "instruction": "call 7438 <seq_rec_bass : 200d8d4 >",
+          "kind": "call",
+          "target": "0x200d8d4",
+          "symbols": [
+            "seq_rec_bass"
+          ]
+        },
+        {
+          "pc": "0x200bbe2",
+          "instruction": "if (--r1 != 0) goto -8 <.GJTIE1297_1_1_+0x640 : 200bbde >",
+          "kind": "goto",
+          "target": "0x200bbde",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bc12",
+          "instruction": "if (r4 != 2) goto -598 <.GJTIE1297_1_1_+0x424 : 200b9c2 >",
+          "kind": "goto",
+          "target": "0x200b9c2",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bc18",
+          "instruction": "goto -2024 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bc26",
+          "instruction": "call 85948 <breaks_count : 2020be6 >",
+          "kind": "call",
+          "target": "0x2020be6",
+          "symbols": [
+            "breaks_count"
+          ]
+        },
+        {
+          "pc": "0x200bc34",
+          "instruction": "if ((r3 & r2) == 0) goto -2054 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bc52",
+          "instruction": "if (r2 != 0) goto -2086 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bc5e",
+          "instruction": "call 39768 <brk_src_slice : 20157ba >",
+          "kind": "call",
+          "target": "0x20157ba",
+          "symbols": [
+            "brk_src_slice"
+          ]
+        },
+        {
+          "pc": "0x200bc62",
+          "instruction": "if (r0 != 0) goto -2102 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bc6a",
+          "instruction": "ifs (r5 <= 2) goto -20 <.GJTIE1297_1_1_+0x6BC : 200bc5a >",
+          "kind": "goto",
+          "target": "0x200bc5a",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bc72",
+          "instruction": "call 43770 <breaks_slice_hold : 2016770 >",
+          "kind": "call",
+          "target": "0x2016770",
+          "symbols": [
+            "breaks_slice_hold"
+          ]
+        },
+        {
+          "pc": "0x200bc76",
+          "instruction": "goto -2120 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bc7e",
+          "instruction": "if (r0 == 16) goto 4 <.GJTIE1297_1_1_+0x6E8 : 200bc86 >",
+          "kind": "goto",
+          "target": "0x200bc86",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bc82",
+          "instruction": "if (r0 != 40) goto 140 <.GJTIE1297_1_1_+0x774 : 200bd12 >",
+          "kind": "goto",
+          "target": "0x200bd12",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bcb6",
+          "instruction": "call 26514 <smc_spill_put : 201244c >",
+          "kind": "call",
+          "target": "0x201244c",
+          "symbols": [
+            "smc_spill_put"
+          ]
+        },
+        {
+          "pc": "0x200bcba",
+          "instruction": "if (r0 != 0) goto -2190 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bcca",
+          "instruction": "if (r0 > 31) goto 32 <.GJTIE1297_1_1_+0x750 : 200bcee >",
+          "kind": "goto",
+          "target": "0x200bcee",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bcea",
+          "instruction": "goto -2236 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bcf4",
+          "instruction": "call 40882 <smc_is_solo_release : 2015caa >",
+          "kind": "call",
+          "target": "0x2015caa",
+          "symbols": [
+            "smc_is_solo_release"
+          ]
+        },
+        {
+          "pc": "0x200bcf8",
+          "instruction": "if (r0 == 0) goto -2252 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bd08",
+          "instruction": "if (r11 != 93) goto -2268 <midi_in+0xD4 : 200b432 >",
+          "kind": "goto",
+          "target": "0x200b432",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bd10",
+          "instruction": "goto -1900 <.GJTIE1297_1_1_+0x8 : 200b5a6 >",
+          "kind": "goto",
+          "target": "0x200b5a6",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bd1a",
+          "instruction": "goto -1646 <.GJTIE1297_1_1_+0x110 : 200b6ae >",
+          "kind": "goto",
+          "target": "0x200b6ae",
+          "symbols": []
+        }
+      ],
+      "absolute_register_transfers": [],
+      "unresolved_register_transfers": [
+        {
+          "pc": "0x200b750",
+          "instruction": "call r3"
+        },
+        {
+          "pc": "0x200b8a8",
+          "instruction": "call r10"
+        }
+      ],
+      "table_transfers": [
+        {
+          "pc": "0x200b4f8",
+          "instruction": "tbb [r0]",
+          "table": ".GJTIS1297_0_0_",
+          "resolution": "reported; table target/index semantics outside this direct-transfer audit"
+        },
+        {
+          "pc": "0x200b596",
+          "instruction": "tbb [r1]",
+          "table": ".GJTIS1297_1_1_",
+          "resolution": "reported; table target/index semantics outside this direct-transfer audit"
+        }
+      ],
+      "errors": []
+    },
+    "drain": {
+      "address": "0x200bd1c",
+      "size": 2118,
+      "instructions": 653,
+      "data_bytes": 0,
+      "direct_transfers": [
+        {
+          "pc": "0x200bd5a",
+          "instruction": "if (r0 == r1) goto 16 <drain+0x52 : 200bd6e >",
+          "kind": "goto",
+          "target": "0x200bd6e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bd60",
+          "instruction": "if (r1 > 2) goto 10 <drain+0x52 : 200bd6e >",
+          "kind": "goto",
+          "target": "0x200bd6e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bd66",
+          "instruction": "call 33564 <original_runtime_cut_source : 2014086 >",
+          "kind": "call",
+          "target": "0x2014086",
+          "symbols": [
+            "original_runtime_cut_source"
+          ]
+        },
+        {
+          "pc": "0x200bd88",
+          "instruction": "if (r7 != 48) goto -66 <drain+0x2E : 200bd4a >",
+          "kind": "goto",
+          "target": "0x200bd4a",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bdac",
+          "instruction": "if (r0 == r1) goto 66 <drain+0xD6 : 200bdf2 >",
+          "kind": "goto",
+          "target": "0x200bdf2",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bdc2",
+          "instruction": "call 33320 <original_runtime_release_source : 2013fee >",
+          "kind": "call",
+          "target": "0x2013fee",
+          "symbols": [
+            "original_runtime_release_source"
+          ]
+        },
+        {
+          "pc": "0x200bdd6",
+          "instruction": "if (r6 != 3) goto -28 <drain+0xA2 : 200bdbe >",
+          "kind": "goto",
+          "target": "0x200bdbe",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bdf4",
+          "instruction": "if (r7 != 2) goto -92 <drain+0x80 : 200bd9c >",
+          "kind": "goto",
+          "target": "0x200bd9c",
+          "symbols": []
+        },
+        {
+          "pc": "0x200be12",
+          "instruction": "if (r0 == 0) goto 12 <drain+0x104 : 200be20 >",
+          "kind": "goto",
+          "target": "0x200be20",
+          "symbols": []
+        },
+        {
+          "pc": "0x200be2e",
+          "instruction": "if (r0 == 0) goto 360 <drain+0x27E : 200bf9a >",
+          "kind": "goto",
+          "target": "0x200bf9a",
+          "symbols": []
+        },
+        {
+          "pc": "0x200be62",
+          "instruction": "call 43660 <seq_rec_cancel : 20168f2 >",
+          "kind": "call",
+          "target": "0x20168f2",
+          "symbols": [
+            "seq_rec_cancel"
+          ]
+        },
+        {
+          "pc": "0x200be68",
+          "instruction": "if (r6 != 2) goto -14 <drain+0x142 : 200be5e >",
+          "kind": "goto",
+          "target": "0x200be5e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200be76",
+          "instruction": "call 44850 <bass_and_brk_stop : 2016dac >",
+          "kind": "call",
+          "target": "0x2016dac",
+          "symbols": [
+            "bass_and_brk_stop"
+          ]
+        },
+        {
+          "pc": "0x200be90",
+          "instruction": "call 29694 <original_runtime_all_off : 2013292 >",
+          "kind": "call",
+          "target": "0x2013292",
+          "symbols": [
+            "original_runtime_all_off"
+          ]
+        },
+        {
+          "pc": "0x200be98",
+          "instruction": "call 33106 <original_runtime_release_source : 2013fee >",
+          "kind": "call",
+          "target": "0x2013fee",
+          "symbols": [
+            "original_runtime_release_source"
+          ]
+        },
+        {
+          "pc": "0x200beba",
+          "instruction": "call 82660 <memset : 20201a2 >",
+          "kind": "call",
+          "target": "0x20201a2",
+          "symbols": [
+            "memset"
+          ]
+        },
+        {
+          "pc": "0x200bece",
+          "instruction": "if (r5 != 2) goto -68 <drain+0x172 : 200be8e >",
+          "kind": "goto",
+          "target": "0x200be8e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bef0",
+          "instruction": "if (--r3 != 0) goto -6 <drain+0x1D2 : 200beee >",
+          "kind": "goto",
+          "target": "0x200beee",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bef8",
+          "instruction": "if (r2 != 3) goto -26 <drain+0x1C6 : 200bee2 >",
+          "kind": "goto",
+          "target": "0x200bee2",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bf06",
+          "instruction": "call 43110 <breaks_slice_hold : 2016770 >",
+          "kind": "call",
+          "target": "0x2016770",
+          "symbols": [
+            "breaks_slice_hold"
+          ]
+        },
+        {
+          "pc": "0x200bf0c",
+          "instruction": "if (r6 != 32) goto -14 <drain+0x1E6 : 200bf02 >",
+          "kind": "goto",
+          "target": "0x200bf02",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bf2e",
+          "instruction": "call 38972 <drum909_all_off : 201576e >",
+          "kind": "call",
+          "target": "0x201576e",
+          "symbols": [
+            "drum909_all_off"
+          ]
+        },
+        {
+          "pc": "0x200bf92",
+          "instruction": "if (r2 != 300) goto -12 <drain+0x26E : 200bf8a >",
+          "kind": "goto",
+          "target": "0x200bf8a",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bf96",
+          "instruction": "call 44670 <smk_ck_midi_stop : 2016e18 >",
+          "kind": "call",
+          "target": "0x2016e18",
+          "symbols": [
+            "smk_ck_midi_stop"
+          ]
+        },
+        {
+          "pc": "0x200bfa2",
+          "instruction": "if (r4 == r0) goto 38 <drain+0x2B0 : 200bfcc >",
+          "kind": "goto",
+          "target": "0x200bfcc",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bfaa",
+          "instruction": "call 24306 <brk_link_end : 2011ea0 >",
+          "kind": "call",
+          "target": "0x2011ea0",
+          "symbols": [
+            "brk_link_end"
+          ]
+        },
+        {
+          "pc": "0x200bfb0",
+          "instruction": "if (r6 != 3) goto -12 <drain+0x28C : 200bfa8 >",
+          "kind": "goto",
+          "target": "0x200bfa8",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bfb8",
+          "instruction": "if (r0 >= 3) goto 12 <drain+0x2AC : 200bfc8 >",
+          "kind": "goto",
+          "target": "0x200bfc8",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bfbe",
+          "instruction": "call 43072 <breaks_bend : 2016802 >",
+          "kind": "call",
+          "target": "0x2016802",
+          "symbols": [
+            "breaks_bend"
+          ]
+        },
+        {
+          "pc": "0x200bfe8",
+          "instruction": "if (r4 != 0) goto 94 <drain+0x32C : 200c048 >",
+          "kind": "goto",
+          "target": "0x200c048",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bfee",
+          "instruction": "if (r4 != 0) goto 6 <drain+0x2DA : 200bff6 >",
+          "kind": "goto",
+          "target": "0x200bff6",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bff4",
+          "instruction": "if (r4 == 0) goto 6 <drain+0x2E0 : 200bffc >",
+          "kind": "goto",
+          "target": "0x200bffc",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bffa",
+          "instruction": "if (r4 != 0) goto 76 <drain+0x32C : 200c048 >",
+          "kind": "goto",
+          "target": "0x200c048",
+          "symbols": []
+        },
+        {
+          "pc": "0x200bffe",
+          "instruction": "if (r4 == 0) goto 36 <drain+0x308 : 200c024 >",
+          "kind": "goto",
+          "target": "0x200c024",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c016",
+          "instruction": "if (r4 == 0) goto 48 <drain+0x32C : 200c048 >",
+          "kind": "goto",
+          "target": "0x200c048",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c020",
+          "instruction": "if (r5 != r4) goto 36 <drain+0x32C : 200c048 >",
+          "kind": "goto",
+          "target": "0x200c048",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c030",
+          "instruction": "if (r4 != 1) goto 10 <drain+0x322 : 200c03e >",
+          "kind": "goto",
+          "target": "0x200c03e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c03c",
+          "instruction": "if (r4 != 0) goto 10 <drain+0x32C : 200c048 >",
+          "kind": "goto",
+          "target": "0x200c048",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c042",
+          "instruction": "ifs (r1 < 2) goto -98 <drain+0x2C8 : 200bfe4 >",
+          "kind": "goto",
+          "target": "0x200bfe4",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c046",
+          "instruction": "goto 24 <drain+0x344 : 200c060 >",
+          "kind": "goto",
+          "target": "0x200c060",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c064",
+          "instruction": "if (r15 == r0) goto 1030 <drain+0x754 : 200c470 >",
+          "kind": "goto",
+          "target": "0x200c470",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c072",
+          "instruction": "goto 1010 <drain+0x74A : 200c466 >",
+          "kind": "goto",
+          "target": "0x200c466",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c078",
+          "instruction": "if (r0 == 0) goto 38 <drain+0x384 : 200c0a0 >",
+          "kind": "goto",
+          "target": "0x200c0a0",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c07e",
+          "instruction": "if (r15 != r0) goto 30 <drain+0x384 : 200c0a0 >",
+          "kind": "goto",
+          "target": "0x200c0a0",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c08a",
+          "instruction": "if (r0 == 0) goto 170 <drain+0x41A : 200c136 >",
+          "kind": "goto",
+          "target": "0x200c136",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c09e",
+          "instruction": "goto 150 <drain+0x41A : 200c136 >",
+          "kind": "goto",
+          "target": "0x200c136",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c0ba",
+          "instruction": "if (r1 == 0) goto 68 <drain+0x3E4 : 200c100 >",
+          "kind": "goto",
+          "target": "0x200c100",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c0ea",
+          "instruction": "if (r0 != 0) goto 24 <drain+0x3E8 : 200c104 >",
+          "kind": "goto",
+          "target": "0x200c104",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c0f0",
+          "instruction": "if (r0 > 13) goto 16 <drain+0x3E8 : 200c104 >",
+          "kind": "goto",
+          "target": "0x200c104",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c0fc",
+          "instruction": "if (r0 != 0) goto 56 <drain+0x41A : 200c136 >",
+          "kind": "goto",
+          "target": "0x200c136",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c0fe",
+          "instruction": "goto 4 <drain+0x3E8 : 200c104 >",
+          "kind": "goto",
+          "target": "0x200c104",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c124",
+          "instruction": "ifs (r12 < 0) goto 26 <drain+0x426 : 200c142 >",
+          "kind": "goto",
+          "target": "0x200c142",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c12e",
+          "instruction": "call 12028 <apply_param : 200f02e >",
+          "kind": "call",
+          "target": "0x200f02e",
+          "symbols": [
+            "apply_param"
+          ]
+        },
+        {
+          "pc": "0x200c13a",
+          "instruction": "if (r15 != r0) goto 806 <drain+0x74A : 200c466 >",
+          "kind": "goto",
+          "target": "0x200c466",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c140",
+          "instruction": "goto 814 <drain+0x754 : 200c470 >",
+          "kind": "goto",
+          "target": "0x200c470",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c146",
+          "instruction": "if (r0 == 8) goto 16 <drain+0x43E : 200c15a >",
+          "kind": "goto",
+          "target": "0x200c15a",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c14a",
+          "instruction": "if (r0 == 14) goto 54 <drain+0x468 : 200c184 >",
+          "kind": "goto",
+          "target": "0x200c184",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c14e",
+          "instruction": "if (r0 != 15) goto 66 <drain+0x478 : 200c194 >",
+          "kind": "goto",
+          "target": "0x200c194",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c154",
+          "instruction": "call 1034 <mod_apply : 200c562 >",
+          "kind": "call",
+          "target": "0x200c562",
+          "symbols": [
+            "mod_apply"
+          ]
+        },
+        {
+          "pc": "0x200c158",
+          "instruction": "goto -40 <drain+0x416 : 200c132 >",
+          "kind": "goto",
+          "target": "0x200c132",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c182",
+          "instruction": "goto -82 <drain+0x416 : 200c132 >",
+          "kind": "goto",
+          "target": "0x200c132",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c184",
+          "instruction": "if (r4 > 6) goto 62 <drain+0x4AA : 200c1c6 >",
+          "kind": "goto",
+          "target": "0x200c1c6",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c18e",
+          "instruction": "call 29504 <apply_base : 20134d2 >",
+          "kind": "call",
+          "target": "0x20134d2",
+          "symbols": [
+            "apply_base"
+          ]
+        },
+        {
+          "pc": "0x200c192",
+          "instruction": "goto -98 <drain+0x416 : 200c132 >",
+          "kind": "goto",
+          "target": "0x200c132",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c198",
+          "instruction": "if (r0 != 13) goto 70 <drain+0x4C6 : 200c1e2 >",
+          "kind": "goto",
+          "target": "0x200c1e2",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c19c",
+          "instruction": "if (r4 > 1) goto 66 <drain+0x4C6 : 200c1e2 >",
+          "kind": "goto",
+          "target": "0x200c1e2",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c1a0",
+          "instruction": "if (r7 != 13) goto 122 <drain+0x502 : 200c21e >",
+          "kind": "goto",
+          "target": "0x200c21e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c1aa",
+          "instruction": "call 1080 <live_rec_legato : 200c5e6 >",
+          "kind": "call",
+          "target": "0x200c5e6",
+          "symbols": [
+            "live_rec_legato"
+          ]
+        },
+        {
+          "pc": "0x200c1ae",
+          "instruction": "if (r0 == 0) goto 190 <drain+0x552 : 200c26e >",
+          "kind": "goto",
+          "target": "0x200c26e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c1be",
+          "instruction": "if (r0 != r2) goto 178 <drain+0x558 : 200c274 >",
+          "kind": "goto",
+          "target": "0x200c274",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c1c4",
+          "instruction": "goto 92 <drain+0x506 : 200c222 >",
+          "kind": "goto",
+          "target": "0x200c222",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c1ce",
+          "instruction": "call 28658 <mot_base : 20131c4 >",
+          "kind": "call",
+          "target": "0x20131c4",
+          "symbols": [
+            "mot_base"
+          ]
+        },
+        {
+          "pc": "0x200c1dc",
+          "instruction": "call 28246 <mot_apply : 2013036 >",
+          "kind": "call",
+          "target": "0x2013036",
+          "symbols": [
+            "mot_apply"
+          ]
+        },
+        {
+          "pc": "0x200c1e0",
+          "instruction": "goto -176 <drain+0x416 : 200c132 >",
+          "kind": "goto",
+          "target": "0x200c132",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c1e2",
+          "instruction": "if (r7 != 10) goto 64 <drain+0x50A : 200c226 >",
+          "kind": "goto",
+          "target": "0x200c226",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c1e6",
+          "instruction": "if (r4 > 1) goto 60 <drain+0x50A : 200c226 >",
+          "kind": "goto",
+          "target": "0x200c226",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c1f2",
+          "instruction": "if (r0 != 3) goto 92 <drain+0x536 : 200c252 >",
+          "kind": "goto",
+          "target": "0x200c252",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c1f8",
+          "instruction": "call 42048 <seq_bass_poly : 201663c >",
+          "kind": "call",
+          "target": "0x201663c",
+          "symbols": [
+            "seq_bass_poly"
+          ]
+        },
+        {
+          "pc": "0x200c1fc",
+          "instruction": "if (r0 == 0) goto 334 <drain+0x632 : 200c34e >",
+          "kind": "goto",
+          "target": "0x200c34e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c20c",
+          "instruction": "if (r5 == 0) goto 466 <drain+0x6C6 : 200c3e2 >",
+          "kind": "goto",
+          "target": "0x200c3e2",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c216",
+          "instruction": "call 23134 <original_runtime_key : 2011c78 >",
+          "kind": "call",
+          "target": "0x2011c78",
+          "symbols": [
+            "original_runtime_key"
+          ]
+        },
+        {
+          "pc": "0x200c21c",
+          "instruction": "goto 482 <drain+0x6E4 : 200c400 >",
+          "kind": "goto",
+          "target": "0x200c400",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c224",
+          "instruction": "goto 78 <drain+0x558 : 200c274 >",
+          "kind": "goto",
+          "target": "0x200c274",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c226",
+          "instruction": "if (r7 != 11) goto -244 <drain+0x41A : 200c136 >",
+          "kind": "goto",
+          "target": "0x200c136",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c22a",
+          "instruction": "if (r5 == 0) goto 362 <drain+0x67C : 200c398 >",
+          "kind": "goto",
+          "target": "0x200c398",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c22e",
+          "instruction": "if (r2 == 0) goto 518 <drain+0x71E : 200c43a >",
+          "kind": "goto",
+          "target": "0x200c43a",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c242",
+          "instruction": "ifs (r0 < 0) goto -272 <drain+0x41A : 200c136 >",
+          "kind": "goto",
+          "target": "0x200c136",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c250",
+          "instruction": "goto 512 <drain+0x736 : 200c452 >",
+          "kind": "goto",
+          "target": "0x200c452",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c25e",
+          "instruction": "if (r5 == 0) goto 326 <drain+0x68C : 200c3a8 >",
+          "kind": "goto",
+          "target": "0x200c3a8",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c268",
+          "instruction": "call 23052 <original_runtime_key : 2011c78 >",
+          "kind": "call",
+          "target": "0x2011c78",
+          "symbols": [
+            "original_runtime_key"
+          ]
+        },
+        {
+          "pc": "0x200c26c",
+          "instruction": "goto 342 <drain+0x6A8 : 200c3c4 >",
+          "kind": "goto",
+          "target": "0x200c3c4",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c278",
+          "instruction": "call 41920 <seq_bass_poly : 201663c >",
+          "kind": "call",
+          "target": "0x201663c",
+          "symbols": [
+            "seq_bass_poly"
+          ]
+        },
+        {
+          "pc": "0x200c27e",
+          "instruction": "if (r5 == 0) goto 24 <drain+0x57C : 200c298 >",
+          "kind": "goto",
+          "target": "0x200c298",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c294",
+          "instruction": "call 23008 <original_runtime_key : 2011c78 >",
+          "kind": "call",
+          "target": "0x2011c78",
+          "symbols": [
+            "original_runtime_key"
+          ]
+        },
+        {
+          "pc": "0x200c298",
+          "instruction": "if (r7 != 13) goto 60 <drain+0x5BC : 200c2d8 >",
+          "kind": "goto",
+          "target": "0x200c2d8",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c2a8",
+          "instruction": "if (r1 != r0) goto 44 <drain+0x5BC : 200c2d8 >",
+          "kind": "goto",
+          "target": "0x200c2d8",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c2d4",
+          "instruction": "call 5628 <seq_rec_bass : 200d8d4 >",
+          "kind": "call",
+          "target": "0x200d8d4",
+          "symbols": [
+            "seq_rec_bass"
+          ]
+        },
+        {
+          "pc": "0x200c2f0",
+          "instruction": "if (r3 != 0) goto 6 <drain+0x5DC : 200c2f8 >",
+          "kind": "goto",
+          "target": "0x200c2f8",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c304",
+          "instruction": "if (r5 != 0) goto 12 <drain+0x5F6 : 200c312 >",
+          "kind": "goto",
+          "target": "0x200c312",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c30e",
+          "instruction": "call 22886 <original_runtime_key : 2011c78 >",
+          "kind": "call",
+          "target": "0x2011c78",
+          "symbols": [
+            "original_runtime_key"
+          ]
+        },
+        {
+          "pc": "0x200c348",
+          "instruction": "call 772 <live_rec_accept : 200c650 >",
+          "kind": "call",
+          "target": "0x200c650",
+          "symbols": [
+            "live_rec_accept"
+          ]
+        },
+        {
+          "pc": "0x200c34c",
+          "instruction": "goto -540 <drain+0x416 : 200c132 >",
+          "kind": "goto",
+          "target": "0x200c132",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c34e",
+          "instruction": "if (r5 == 0) goto 8 <drain+0x63C : 200c358 >",
+          "kind": "goto",
+          "target": "0x200c358",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c354",
+          "instruction": "if (r0 != r2) goto 256 <drain+0x73C : 200c458 >",
+          "kind": "goto",
+          "target": "0x200c458",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c368",
+          "instruction": "if (r0 != 3) goto -364 <drain+0x4E4 : 200c200 >",
+          "kind": "goto",
+          "target": "0x200c200",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c384",
+          "instruction": "call 5452 <seq_rec_bass : 200d8d4 >",
+          "kind": "call",
+          "target": "0x200d8d4",
+          "symbols": [
+            "seq_rec_bass"
+          ]
+        },
+        {
+          "pc": "0x200c396",
+          "instruction": "goto -408 <drain+0x4E4 : 200c200 >",
+          "kind": "goto",
+          "target": "0x200c200",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c398",
+          "instruction": "if (r2 == 0) goto 8 <drain+0x686 : 200c3a2 >",
+          "kind": "goto",
+          "target": "0x200c3a2",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c39c",
+          "instruction": "call 718 <brk_preview_interrupt : 200c66e >",
+          "kind": "call",
+          "target": "0x200c66e",
+          "symbols": [
+            "brk_preview_interrupt"
+          ]
+        },
+        {
+          "pc": "0x200c3a6",
+          "instruction": "goto 170 <drain+0x736 : 200c452 >",
+          "kind": "goto",
+          "target": "0x200c452",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c3ac",
+          "instruction": "call 31806 <original_runtime_release_source : 2013fee >",
+          "kind": "call",
+          "target": "0x2013fee",
+          "symbols": [
+            "original_runtime_release_source"
+          ]
+        },
+        {
+          "pc": "0x200c3c0",
+          "instruction": "call 81374 <memset : 20201a2 >",
+          "kind": "call",
+          "target": "0x20201a2",
+          "symbols": [
+            "memset"
+          ]
+        },
+        {
+          "pc": "0x200c3c6",
+          "instruction": "call 41586 <seq_bass_poly : 201663c >",
+          "kind": "call",
+          "target": "0x201663c",
+          "symbols": [
+            "seq_bass_poly"
+          ]
+        },
+        {
+          "pc": "0x200c3ca",
+          "instruction": "if (r0 == 0) goto -670 <drain+0x416 : 200c132 >",
+          "kind": "goto",
+          "target": "0x200c132",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c3dc",
+          "instruction": "call 5364 <seq_rec_bass : 200d8d4 >",
+          "kind": "call",
+          "target": "0x200d8d4",
+          "symbols": [
+            "seq_rec_bass"
+          ]
+        },
+        {
+          "pc": "0x200c3e0",
+          "instruction": "goto -688 <drain+0x416 : 200c132 >",
+          "kind": "goto",
+          "target": "0x200c132",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c3e6",
+          "instruction": "call 31748 <original_runtime_release_source : 2013fee >",
+          "kind": "call",
+          "target": "0x2013fee",
+          "symbols": [
+            "original_runtime_release_source"
+          ]
+        },
+        {
+          "pc": "0x200c3fc",
+          "instruction": "call 81314 <memset : 20201a2 >",
+          "kind": "call",
+          "target": "0x20201a2",
+          "symbols": [
+            "memset"
+          ]
+        },
+        {
+          "pc": "0x200c406",
+          "instruction": "call 41522 <seq_bass_poly : 201663c >",
+          "kind": "call",
+          "target": "0x201663c",
+          "symbols": [
+            "seq_bass_poly"
+          ]
+        },
+        {
+          "pc": "0x200c40a",
+          "instruction": "if (r0 == 0) goto 22 <drain+0x706 : 200c422 >",
+          "kind": "goto",
+          "target": "0x200c422",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c41a",
+          "instruction": "call 5302 <seq_rec_bass : 200d8d4 >",
+          "kind": "call",
+          "target": "0x200d8d4",
+          "symbols": [
+            "seq_rec_bass"
+          ]
+        },
+        {
+          "pc": "0x200c422",
+          "instruction": "if (r5 == 0) goto 10 <drain+0x712 : 200c42e >",
+          "kind": "goto",
+          "target": "0x200c42e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c428",
+          "instruction": "if (r0 != r6) goto -760 <drain+0x41A : 200c136 >",
+          "kind": "goto",
+          "target": "0x200c136",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c438",
+          "instruction": "goto -772 <drain+0x41A : 200c136 >",
+          "kind": "goto",
+          "target": "0x200c136",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c442",
+          "instruction": "if (r0 == 0) goto -786 <drain+0x41A : 200c136 >",
+          "kind": "goto",
+          "target": "0x200c136",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c452",
+          "instruction": "call 33496 <brk_local_event : 201472e >",
+          "kind": "call",
+          "target": "0x201472e",
+          "symbols": [
+            "brk_local_event"
+          ]
+        },
+        {
+          "pc": "0x200c456",
+          "instruction": "goto -806 <drain+0x416 : 200c132 >",
+          "kind": "goto",
+          "target": "0x200c132",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c464",
+          "instruction": "goto -598 <drain+0x4F4 : 200c210 >",
+          "kind": "goto",
+          "target": "0x200c210",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c46a",
+          "instruction": "if (r10 != 0) goto -1020 <drain+0x358 : 200c074 >",
+          "kind": "goto",
+          "target": "0x200c074",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c482",
+          "instruction": "if (r3 == r0) goto 20 <drain+0x77E : 200c49a >",
+          "kind": "goto",
+          "target": "0x200c49a",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c488",
+          "instruction": "call 41846 <breaks_bend : 2016802 >",
+          "kind": "call",
+          "target": "0x2016802",
+          "symbols": [
+            "breaks_bend"
+          ]
+        },
+        {
+          "pc": "0x200c48e",
+          "instruction": "if (r3 != 0) goto 2 <drain+0x776 : 200c492 >",
+          "kind": "goto",
+          "target": "0x200c492",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c4b0",
+          "instruction": "call 42184 <fm1_irq_mask_save : 201697c >",
+          "kind": "call",
+          "target": "0x201697c",
+          "symbols": [
+            "fm1_irq_mask_save"
+          ]
+        },
+        {
+          "pc": "0x200c4be",
+          "instruction": "if (r2 == r3) goto 132 <drain+0x82A : 200c546 >",
+          "kind": "goto",
+          "target": "0x200c546",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c4e4",
+          "instruction": "call 41570 <fm1_irq_mask_restore : 201674a >",
+          "kind": "call",
+          "target": "0x201674a",
+          "symbols": [
+            "fm1_irq_mask_restore"
+          ]
+        },
+        {
+          "pc": "0x200c4ee",
+          "instruction": "if (r0 == 0) goto 62 <drain+0x812 : 200c52e >",
+          "kind": "goto",
+          "target": "0x200c52e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c506",
+          "instruction": "if (r7 == r3) goto 36 <drain+0x812 : 200c52e >",
+          "kind": "goto",
+          "target": "0x200c52e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c50e",
+          "instruction": "if (r3 != 144) goto 6 <drain+0x7FC : 200c518 >",
+          "kind": "goto",
+          "target": "0x200c518",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c516",
+          "instruction": "goto 36 <drain+0x820 : 200c53c >",
+          "kind": "goto",
+          "target": "0x200c53c",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c518",
+          "instruction": "if (r2 != 176) goto 18 <drain+0x812 : 200c52e >",
+          "kind": "goto",
+          "target": "0x200c52e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c532",
+          "instruction": "if (r1 != 0) goto 8 <drain+0x820 : 200c53c >",
+          "kind": "goto",
+          "target": "0x200c53c",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c534",
+          "instruction": "if (r0 != 0) goto 6 <drain+0x820 : 200c53c >",
+          "kind": "goto",
+          "target": "0x200c53c",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c538",
+          "instruction": "call -4574 <midi_in : 200b35e >",
+          "kind": "call",
+          "target": "0x200b35e",
+          "symbols": [
+            "midi_in"
+          ]
+        },
+        {
+          "pc": "0x200c540",
+          "instruction": "ifs (r5 > 0) goto -152 <drain+0x790 : 200c4ac >",
+          "kind": "goto",
+          "target": "0x200c4ac",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c544",
+          "instruction": "goto 8 <drain+0x832 : 200c54e >",
+          "kind": "goto",
+          "target": "0x200c54e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c548",
+          "instruction": "call 41470 <fm1_irq_mask_restore : 201674a >",
+          "kind": "call",
+          "target": "0x201674a",
+          "symbols": [
+            "fm1_irq_mask_restore"
+          ]
+        }
+      ],
+      "absolute_register_transfers": [],
+      "unresolved_register_transfers": [
+        {
+          "pc": "0x200be1e",
+          "instruction": "call r3"
+        },
+        {
+          "pc": "0x200c05e",
+          "instruction": "call r3"
+        },
+        {
+          "pc": "0x200c180",
+          "instruction": "call r5"
+        }
+      ],
+      "table_transfers": [],
+      "errors": []
+    },
+    "mod_apply": {
+      "address": "0x200c562",
+      "size": 132,
+      "instructions": 45,
+      "data_bytes": 0,
+      "direct_transfers": [
+        {
+          "pc": "0x200c566",
+          "instruction": "if (r4 > 1) goto 122 <mod_apply+0x82 : 200c5e4 >",
+          "kind": "goto",
+          "target": "0x200c5e4",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c57e",
+          "instruction": "if (r0 == 2) goto 24 <mod_apply+0x38 : 200c59a >",
+          "kind": "goto",
+          "target": "0x200c59a",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c582",
+          "instruction": "if (r0 != 3) goto 50 <mod_apply+0x56 : 200c5b8 >",
+          "kind": "goto",
+          "target": "0x200c5b8",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c598",
+          "instruction": "goto 54 <mod_apply+0x6E : 200c5d0 >",
+          "kind": "goto",
+          "target": "0x200c5d0",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c5a2",
+          "instruction": "if (r0 == 0) goto 64 <mod_apply+0x82 : 200c5e4 >",
+          "kind": "goto",
+          "target": "0x200c5e4",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c5b6",
+          "instruction": "goto 24 <mod_apply+0x6E : 200c5d0 >",
+          "kind": "goto",
+          "target": "0x200c5d0",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c5d6",
+          "instruction": "call 10836 <apply_param : 200f02e >",
+          "kind": "call",
+          "target": "0x200f02e",
+          "symbols": [
+            "apply_param"
+          ]
+        }
+      ],
+      "absolute_register_transfers": [],
+      "unresolved_register_transfers": [],
+      "table_transfers": [],
+      "errors": []
+    },
+    "live_rec_legato": {
+      "address": "0x200c5e6",
+      "size": 106,
+      "instructions": 31,
+      "data_bytes": 0,
+      "direct_transfers": [
+        {
+          "pc": "0x200c600",
+          "instruction": "if (r3 == 0) goto 76 <live_rec_legato+0x68 : 200c64e >",
+          "kind": "goto",
+          "target": "0x200c64e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c612",
+          "instruction": "if (r5 != r3) goto 56 <live_rec_legato+0x68 : 200c64e >",
+          "kind": "goto",
+          "target": "0x200c64e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c620",
+          "instruction": "if (r3 != r1) goto 42 <live_rec_legato+0x68 : 200c64e >",
+          "kind": "goto",
+          "target": "0x200c64e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c638",
+          "instruction": "if (r4 != r2) goto 18 <live_rec_legato+0x68 : 200c64e >",
+          "kind": "goto",
+          "target": "0x200c64e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c640",
+          "instruction": "if (r2 == 0) goto 12 <live_rec_legato+0x68 : 200c64e >",
+          "kind": "goto",
+          "target": "0x200c64e",
+          "symbols": []
+        }
+      ],
+      "absolute_register_transfers": [],
+      "unresolved_register_transfers": [],
+      "table_transfers": [],
+      "errors": []
+    },
+    "live_rec_accept": {
+      "address": "0x200c650",
+      "size": 30,
+      "instructions": 11,
+      "data_bytes": 0,
+      "direct_transfers": [],
+      "absolute_register_transfers": [],
+      "unresolved_register_transfers": [],
+      "table_transfers": [],
+      "errors": []
+    },
+    "brk_preview_interrupt": {
+      "address": "0x200c66e",
+      "size": 98,
+      "instructions": 30,
+      "data_bytes": 0,
+      "direct_transfers": [
+        {
+          "pc": "0x200c688",
+          "instruction": "ifs (r2 > -1) goto 4 <brk_preview_interrupt+0x22 : 200c690 >",
+          "kind": "goto",
+          "target": "0x200c690",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c68c",
+          "instruction": "if ((r1 & 1) == 0) goto 62 <brk_preview_interrupt+0x60 : 200c6ce >",
+          "kind": "goto",
+          "target": "0x200c6ce",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c690",
+          "instruction": "if ((r1 & 1) == 0) goto 50 <brk_preview_interrupt+0x58 : 200c6c6 >",
+          "kind": "goto",
+          "target": "0x200c6c6",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c6a2",
+          "instruction": "call 37140 <brk_src_slice : 20157ba >",
+          "kind": "call",
+          "target": "0x20157ba",
+          "symbols": [
+            "brk_src_slice"
+          ]
+        },
+        {
+          "pc": "0x200c6a6",
+          "instruction": "if (r0 != 0) goto 26 <brk_preview_interrupt+0x54 : 200c6c2 >",
+          "kind": "goto",
+          "target": "0x200c6c2",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c6ac",
+          "instruction": "call 37130 <brk_src_slice : 20157ba >",
+          "kind": "call",
+          "target": "0x20157ba",
+          "symbols": [
+            "brk_src_slice"
+          ]
+        },
+        {
+          "pc": "0x200c6b0",
+          "instruction": "if (r0 != 0) goto 16 <brk_preview_interrupt+0x54 : 200c6c2 >",
+          "kind": "goto",
+          "target": "0x200c6c2",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c6b6",
+          "instruction": "call 37120 <brk_src_slice : 20157ba >",
+          "kind": "call",
+          "target": "0x20157ba",
+          "symbols": [
+            "brk_src_slice"
+          ]
+        },
+        {
+          "pc": "0x200c6ba",
+          "instruction": "if (r0 != 0) goto 6 <brk_preview_interrupt+0x54 : 200c6c2 >",
+          "kind": "goto",
+          "target": "0x200c6c2",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c6be",
+          "instruction": "call 41134 <breaks_slice_hold : 2016770 >",
+          "kind": "call",
+          "target": "0x2016770",
+          "symbols": [
+            "breaks_slice_hold"
+          ]
+        },
+        {
+          "pc": "0x200c6c2",
+          "instruction": "call 75136 <perf_sync : 201ec46 >",
+          "kind": "call",
+          "target": "0x201ec46",
+          "symbols": [
+            "perf_sync"
+          ]
+        },
+        {
+          "pc": "0x200c6ca",
+          "instruction": "call 38300 <breaks_preview_restore : 2015c6a >",
+          "kind": "call",
+          "target": "0x2015c6a",
+          "symbols": [
+            "breaks_preview_restore"
+          ]
+        }
+      ],
+      "absolute_register_transfers": [],
+      "unresolved_register_transfers": [],
+      "table_transfers": [],
+      "errors": []
+    },
+    "original_sound_bend_id": {
+      "address": "0x200c6d0",
+      "size": 20,
+      "instructions": 8,
+      "data_bytes": 0,
+      "direct_transfers": [
+        {
+          "pc": "0x200c6d6",
+          "instruction": "if (r1 == 2) goto 8 <original_sound_bend_id+0x12 : 200c6e2 >",
+          "kind": "goto",
+          "target": "0x200c6e2",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c6dc",
+          "instruction": "call 41988 <original_sound_count : 2016ae4 >",
+          "kind": "call",
+          "target": "0x2016ae4",
+          "symbols": [
+            "original_sound_count"
+          ]
+        }
+      ],
+      "absolute_register_transfers": [],
+      "unresolved_register_transfers": [],
+      "table_transfers": [],
+      "errors": []
+    },
+    "original_sound_bend_id.892": {
+      "address": "0x200c6e4",
+      "size": 20,
+      "instructions": 8,
+      "data_bytes": 0,
+      "direct_transfers": [
+        {
+          "pc": "0x200c6ea",
+          "instruction": "if (r1 == 2) goto 8 <original_sound_bend_id.892+0x12 : 200c6f6 >",
+          "kind": "goto",
+          "target": "0x200c6f6",
+          "symbols": []
+        },
+        {
+          "pc": "0x200c6f0",
+          "instruction": "call 41968 <original_sound_count : 2016ae4 >",
+          "kind": "call",
+          "target": "0x2016ae4",
+          "symbols": [
+            "original_sound_count"
+          ]
+        }
+      ],
+      "absolute_register_transfers": [],
+      "unresolved_register_transfers": [],
+      "table_transfers": [],
+      "errors": []
+    },
+    "apply_param": {
+      "address": "0x200f02e",
+      "size": 680,
+      "instructions": 211,
+      "data_bytes": 20,
+      "direct_transfers": [
+        {
+          "pc": "0x200f038",
+          "instruction": "if (r0 > 6) goto 282 <.GJTIE683_1_1_+0x5A : 200f156 >",
+          "kind": "goto",
+          "target": "0x200f156",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f054",
+          "instruction": "call 1224 <drum909_set : 200f520 >",
+          "kind": "call",
+          "target": "0x200f520",
+          "symbols": [
+            "drum909_set"
+          ]
+        },
+        {
+          "pc": "0x200f058",
+          "instruction": "goto 252 <.GJTIE683_1_1_+0x5A : 200f156 >",
+          "kind": "goto",
+          "target": "0x200f156",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f05e",
+          "instruction": "call 9334 <drum808_param : 20114d8 >",
+          "kind": "call",
+          "target": "0x20114d8",
+          "symbols": [
+            "drum808_param"
+          ]
+        },
+        {
+          "pc": "0x200f062",
+          "instruction": "if (r0 == 0) goto 242 <.GJTIE683_1_1_+0x5A : 200f156 >",
+          "kind": "goto",
+          "target": "0x200f156",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f06c",
+          "instruction": "call 24690 <d8_pmap_at : 20150e2 >",
+          "kind": "call",
+          "target": "0x20150e2",
+          "symbols": [
+            "d8_pmap_at"
+          ]
+        },
+        {
+          "pc": "0x200f088",
+          "instruction": "if (r1 > 4) goto 300 <.GJTIE683_1_1_+0xBC : 200f1b8 >",
+          "kind": "goto",
+          "target": "0x200f1b8",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f096",
+          "instruction": "call 31444 <track_sound : 2016b6e >",
+          "kind": "call",
+          "target": "0x2016b6e",
+          "symbols": [
+            "track_sound"
+          ]
+        },
+        {
+          "pc": "0x200f09a",
+          "instruction": "goto 268 <.GJTIE683_1_1_+0xAC : 200f1a8 >",
+          "kind": "goto",
+          "target": "0x200f1a8",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f09c",
+          "instruction": "if (r4 > 1) goto 182 <.GJTIE683_1_1_+0x5A : 200f156 >",
+          "kind": "goto",
+          "target": "0x200f156",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f0b2",
+          "instruction": "if (r6 != 3) goto 164 <.GJTIE683_1_1_+0x5E : 200f15a >",
+          "kind": "goto",
+          "target": "0x200f15a",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f0ba",
+          "instruction": "if (r0 != 2) goto 156 <.GJTIE683_1_1_+0x5E : 200f15a >",
+          "kind": "goto",
+          "target": "0x200f15a",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f0ca",
+          "instruction": "goto 138 <.GJTIE683_1_1_+0x5A : 200f156 >",
+          "kind": "goto",
+          "target": "0x200f156",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f0d0",
+          "instruction": "call 29708 <breaks_set : 20164e0 >",
+          "kind": "call",
+          "target": "0x20164e0",
+          "symbols": [
+            "breaks_set"
+          ]
+        },
+        {
+          "pc": "0x200f0d4",
+          "instruction": "goto 128 <.GJTIE683_1_1_+0x5A : 200f156 >",
+          "kind": "goto",
+          "target": "0x200f156",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f0e0",
+          "instruction": "call 4624 <fxbus_set : 20102f4 >",
+          "kind": "call",
+          "target": "0x20102f4",
+          "symbols": [
+            "fxbus_set"
+          ]
+        },
+        {
+          "pc": "0x200f0e4",
+          "instruction": "goto 112 <.GJTIE683_1_1_+0x5A : 200f156 >",
+          "kind": "goto",
+          "target": "0x200f156",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f0e6",
+          "instruction": "if (r4 > 4) goto 108 <.GJTIE683_1_1_+0x5A : 200f156 >",
+          "kind": "goto",
+          "target": "0x200f156",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f0ea",
+          "instruction": "if (r6 > 4) goto 104 <.GJTIE683_1_1_+0x5A : 200f156 >",
+          "kind": "goto",
+          "target": "0x200f156",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f0fc",
+          "instruction": "if (r5 > 127) goto 318 <.GJTIE683_1_1_+0x142 : 200f23e >",
+          "kind": "goto",
+          "target": "0x200f23e",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f11c",
+          "instruction": "call -61344 <memcpy : 2000180 >",
+          "kind": "call",
+          "target": "0x2000180",
+          "symbols": [
+            "memcpy"
+          ]
+        },
+        {
+          "pc": "0x200f140",
+          "instruction": "call -61380 <memcpy : 2000180 >",
+          "kind": "call",
+          "target": "0x2000180",
+          "symbols": [
+            "memcpy"
+          ]
+        },
+        {
+          "pc": "0x200f146",
+          "instruction": "goto 264 <.GJTIE683_1_1_+0x154 : 200f250 >",
+          "kind": "goto",
+          "target": "0x200f250",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f152",
+          "instruction": "call 17990 <master_set : 201379c >",
+          "kind": "call",
+          "target": "0x201379c",
+          "symbols": [
+            "master_set"
+          ]
+        },
+        {
+          "pc": "0x200f166",
+          "instruction": "if (r0 == 0) goto 10 <.GJTIE683_1_1_+0x76 : 200f172 >",
+          "kind": "goto",
+          "target": "0x200f172",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f17a",
+          "instruction": "if (r1 != 21) goto 2 <.GJTIE683_1_1_+0x84 : 200f180 >",
+          "kind": "goto",
+          "target": "0x200f180",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f17e",
+          "instruction": "if (r0 == 0) goto 22 <.GJTIE683_1_1_+0x9A : 200f196 >",
+          "kind": "goto",
+          "target": "0x200f196",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f180",
+          "instruction": "if (r1 != 17) goto 8 <.GJTIE683_1_1_+0x90 : 200f18c >",
+          "kind": "goto",
+          "target": "0x200f18c",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f188",
+          "instruction": "if (r1 == 3) goto 10 <.GJTIE683_1_1_+0x9A : 200f196 >",
+          "kind": "goto",
+          "target": "0x200f196",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f18e",
+          "instruction": "if ((r6 & r1) != 0) goto 248 <.GJTIE683_1_1_+0x18E : 200f28a >",
+          "kind": "goto",
+          "target": "0x200f28a",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f192",
+          "instruction": "if (r0 != 2) goto 244 <.GJTIE683_1_1_+0x18E : 200f28a >",
+          "kind": "goto",
+          "target": "0x200f28a",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f19e",
+          "instruction": "call 22408 <perf_apply : 201492a >",
+          "kind": "call",
+          "target": "0x201492a",
+          "symbols": [
+            "perf_apply"
+          ]
+        },
+        {
+          "pc": "0x200f1a2",
+          "instruction": "goto -78 <.GJTIE683_1_1_+0x5A : 200f156 >",
+          "kind": "goto",
+          "target": "0x200f156",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f1aa",
+          "instruction": "call 9872 <set_pot : 201183e >",
+          "kind": "call",
+          "target": "0x201183e",
+          "symbols": [
+            "set_pot"
+          ]
+        },
+        {
+          "pc": "0x200f1ae",
+          "instruction": "goto -90 <.GJTIE683_1_1_+0x5A : 200f156 >",
+          "kind": "goto",
+          "target": "0x200f156",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f1b6",
+          "instruction": "goto -98 <.GJTIE683_1_1_+0x5A : 200f156 >",
+          "kind": "goto",
+          "target": "0x200f156",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f1be",
+          "instruction": "call 28648 <kit_apply : 20161aa >",
+          "kind": "call",
+          "target": "0x20161aa",
+          "symbols": [
+            "kit_apply"
+          ]
+        },
+        {
+          "pc": "0x200f1c2",
+          "instruction": "goto -110 <.GJTIE683_1_1_+0x5A : 200f156 >",
+          "kind": "goto",
+          "target": "0x200f156",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f1da",
+          "instruction": "goto 78 <.GJTIE683_1_1_+0x12E : 200f22a >",
+          "kind": "goto",
+          "target": "0x200f22a",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f1dc",
+          "instruction": "if (r5 > 127) goto 122 <.GJTIE683_1_1_+0x15E : 200f25a >",
+          "kind": "goto",
+          "target": "0x200f25a",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f1fa",
+          "instruction": "goto 108 <.GJTIE683_1_1_+0x16C : 200f268 >",
+          "kind": "goto",
+          "target": "0x200f268",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f1fc",
+          "instruction": "if (r5 > 127) goto 114 <.GJTIE683_1_1_+0x176 : 200f272 >",
+          "kind": "goto",
+          "target": "0x200f272",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f21a",
+          "instruction": "goto 100 <.GJTIE683_1_1_+0x184 : 200f280 >",
+          "kind": "goto",
+          "target": "0x200f280",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f22a",
+          "instruction": "call 21366 <x0x_pan_gains : 20145a4 >",
+          "kind": "call",
+          "target": "0x20145a4",
+          "symbols": [
+            "x0x_pan_gains"
+          ]
+        },
+        {
+          "pc": "0x200f22e",
+          "instruction": "goto -218 <.GJTIE683_1_1_+0x5A : 200f156 >",
+          "kind": "goto",
+          "target": "0x200f156",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f23c",
+          "instruction": "goto -232 <.GJTIE683_1_1_+0x5A : 200f156 >",
+          "kind": "goto",
+          "target": "0x200f156",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f258",
+          "instruction": "goto -260 <.GJTIE683_1_1_+0x5A : 200f156 >",
+          "kind": "goto",
+          "target": "0x200f156",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f270",
+          "instruction": "goto -284 <.GJTIE683_1_1_+0x5A : 200f156 >",
+          "kind": "goto",
+          "target": "0x200f156",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f288",
+          "instruction": "goto -308 <.GJTIE683_1_1_+0x5A : 200f156 >",
+          "kind": "goto",
+          "target": "0x200f156",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f28a",
+          "instruction": "if (r0 == 3) goto 26 <.GJTIE683_1_1_+0x1AC : 200f2a8 >",
+          "kind": "goto",
+          "target": "0x200f2a8",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f28e",
+          "instruction": "if (r0 != 2) goto 16 <.GJTIE683_1_1_+0x1A6 : 200f2a2 >",
+          "kind": "goto",
+          "target": "0x200f2a2",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f29c",
+          "instruction": "if (r2 != 0) goto 12 <.GJTIE683_1_1_+0x1AE : 200f2aa >",
+          "kind": "goto",
+          "target": "0x200f2aa",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f2a0",
+          "instruction": "goto 8 <.GJTIE683_1_1_+0x1AE : 200f2aa >",
+          "kind": "goto",
+          "target": "0x200f2aa",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f2a4",
+          "instruction": "if (r0 == 1) goto 2 <.GJTIE683_1_1_+0x1AE : 200f2aa >",
+          "kind": "goto",
+          "target": "0x200f2aa",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f2c2",
+          "instruction": "call 22690 <original_sound_control_value : 2014b68 >",
+          "kind": "call",
+          "target": "0x2014b68",
+          "symbols": [
+            "original_sound_control_value"
+          ]
+        },
+        {
+          "pc": "0x200f2c6",
+          "instruction": "if (r0 == 0) goto -372 <.GJTIE683_1_1_+0x5A : 200f156 >",
+          "kind": "goto",
+          "target": "0x200f156",
+          "symbols": []
+        },
+        {
+          "pc": "0x200f2d0",
+          "instruction": "call 20638 <original_runtime_param : 2014372 >",
+          "kind": "call",
+          "target": "0x2014372",
+          "symbols": [
+            "original_runtime_param"
+          ]
+        },
+        {
+          "pc": "0x200f2d4",
+          "instruction": "goto -384 <.GJTIE683_1_1_+0x5A : 200f156 >",
+          "kind": "goto",
+          "target": "0x200f156",
+          "symbols": []
+        }
+      ],
+      "absolute_register_transfers": [
+        {
+          "pc": "0x200f0c8",
+          "instruction": "call r2",
+          "target": "0x20667a6",
+          "symbols": [
+            "s1_part_mod"
+          ]
+        },
+        {
+          "pc": "0x200f164",
+          "instruction": "call r2",
+          "target": "0x205bb6e",
+          "symbols": [
+            "s1_mod_crush"
+          ]
+        },
+        {
+          "pc": "0x200f170",
+          "instruction": "call r1",
+          "target": "0x205bba0",
+          "symbols": [
+            "s1_mod_takeover"
+          ]
+        }
+      ],
+      "unresolved_register_transfers": [],
+      "table_transfers": [
+        {
+          "pc": "0x200f042",
+          "instruction": "tbb [r0]",
+          "table": ".GJTIS683_0_0_",
+          "resolution": "reported; table target/index semantics outside this direct-transfer audit"
+        },
+        {
+          "pc": "0x200f08c",
+          "instruction": "tbb [r1]",
+          "table": ".GJTIS683_2_2_",
+          "resolution": "reported; table target/index semantics outside this direct-transfer audit"
+        },
+        {
+          "pc": "0x200f0f4",
+          "instruction": "tbb [r6]",
+          "table": ".GJTIS683_1_1_",
+          "resolution": "reported; table target/index semantics outside this direct-transfer audit"
+        }
+      ],
+      "errors": []
+    },
+    "s1_patch_boundary": {
+      "address": "0x2011120",
+      "size": 374,
+      "instructions": 108,
+      "data_bytes": 0,
+      "direct_transfers": [
+        {
+          "pc": "0x201112e",
+          "instruction": "if (r0 != 0) goto 352 <s1_patch_boundary+0x172 : 2011292 >",
+          "kind": "goto",
+          "target": "0x2011292",
+          "symbols": []
+        },
+        {
+          "pc": "0x201113c",
+          "instruction": "if (r1 != 0) goto 8 <s1_patch_boundary+0x26 : 2011146 >",
+          "kind": "goto",
+          "target": "0x2011146",
+          "symbols": []
+        },
+        {
+          "pc": "0x2011142",
+          "instruction": "if (r1 == 0) goto 332 <s1_patch_boundary+0x172 : 2011292 >",
+          "kind": "goto",
+          "target": "0x2011292",
+          "symbols": []
+        },
+        {
+          "pc": "0x2011166",
+          "instruction": "goto 268 <s1_patch_boundary+0x154 : 2011274 >",
+          "kind": "goto",
+          "target": "0x2011274",
+          "symbols": []
+        },
+        {
+          "pc": "0x2011170",
+          "instruction": "if (r12 == 0) goto 272 <s1_patch_boundary+0x164 : 2011284 >",
+          "kind": "goto",
+          "target": "0x2011284",
+          "symbols": []
+        },
+        {
+          "pc": "0x2011178",
+          "instruction": "if (r0 != 2) goto 264 <s1_patch_boundary+0x164 : 2011284 >",
+          "kind": "goto",
+          "target": "0x2011284",
+          "symbols": []
+        },
+        {
+          "pc": "0x2011180",
+          "instruction": "if (r0 != 1) goto 256 <s1_patch_boundary+0x164 : 2011284 >",
+          "kind": "goto",
+          "target": "0x2011284",
+          "symbols": []
+        },
+        {
+          "pc": "0x201118c",
+          "instruction": "if (r9 < 13) goto 6 <s1_patch_boundary+0x76 : 2011196 >",
+          "kind": "goto",
+          "target": "0x2011196",
+          "symbols": []
+        },
+        {
+          "pc": "0x2011194",
+          "instruction": "goto 14 <s1_patch_boundary+0x84 : 20111a4 >",
+          "kind": "goto",
+          "target": "0x20111a4",
+          "symbols": []
+        },
+        {
+          "pc": "0x20111a4",
+          "instruction": "if (r15 == 150) goto 14 <s1_patch_boundary+0x96 : 20111b6 >",
+          "kind": "goto",
+          "target": "0x20111b6",
+          "symbols": []
+        },
+        {
+          "pc": "0x20111b2",
+          "instruction": "if (r15 != r0) goto 10 <s1_patch_boundary+0xA0 : 20111c0 >",
+          "kind": "goto",
+          "target": "0x20111c0",
+          "symbols": []
+        },
+        {
+          "pc": "0x20111c0",
+          "instruction": "if (r9 < 13) goto 90 <s1_patch_boundary+0xFE : 201121e >",
+          "kind": "goto",
+          "target": "0x201121e",
+          "symbols": []
+        },
+        {
+          "pc": "0x20111ea",
+          "instruction": "ifs (r1 < 0) goto 16 <s1_patch_boundary+0xDE : 20111fe >",
+          "kind": "goto",
+          "target": "0x20111fe",
+          "symbols": []
+        },
+        {
+          "pc": "0x2011214",
+          "instruction": "call 64394 <bass_tag_set : 2020da2 >",
+          "kind": "call",
+          "target": "0x2020da2",
+          "symbols": [
+            "bass_tag_set"
+          ]
+        },
+        {
+          "pc": "0x201121c",
+          "instruction": "goto 102 <s1_patch_boundary+0x164 : 2011284 >",
+          "kind": "goto",
+          "target": "0x2011284",
+          "symbols": []
+        },
+        {
+          "pc": "0x2011226",
+          "instruction": "ifs (r15 < 0) goto 90 <s1_patch_boundary+0x164 : 2011284 >",
+          "kind": "goto",
+          "target": "0x2011284",
+          "symbols": []
+        },
+        {
+          "pc": "0x2011234",
+          "instruction": "call 94 <original_sound_valid : 2011296 >",
+          "kind": "call",
+          "target": "0x2011296",
+          "symbols": [
+            "original_sound_valid"
+          ]
+        },
+        {
+          "pc": "0x201123c",
+          "instruction": "if (r0 == 0) goto 70 <s1_patch_boundary+0x164 : 2011284 >",
+          "kind": "goto",
+          "target": "0x2011284",
+          "symbols": []
+        },
+        {
+          "pc": "0x2011242",
+          "instruction": "if (r0 != 2) goto 62 <s1_patch_boundary+0x164 : 2011284 >",
+          "kind": "goto",
+          "target": "0x2011284",
+          "symbols": []
+        },
+        {
+          "pc": "0x201125a",
+          "instruction": "call 22490 <original_sound_edit_mask : 2016a38 >",
+          "kind": "call",
+          "target": "0x2016a38",
+          "symbols": [
+            "original_sound_edit_mask"
+          ]
+        },
+        {
+          "pc": "0x2011264",
+          "instruction": "call 23310 <original_sound_put_mask : 2016d76 >",
+          "kind": "call",
+          "target": "0x2016d76",
+          "symbols": [
+            "original_sound_put_mask"
+          ]
+        },
+        {
+          "pc": "0x201126e",
+          "instruction": "call 16606 <s1_part_apply_cell : 2015350 >",
+          "kind": "call",
+          "target": "0x2015350",
+          "symbols": [
+            "s1_part_apply_cell"
+          ]
+        },
+        {
+          "pc": "0x2011272",
+          "instruction": "goto -152 <s1_patch_boundary+0xBC : 20111dc >",
+          "kind": "goto",
+          "target": "0x20111dc",
+          "symbols": []
+        },
+        {
+          "pc": "0x2011276",
+          "instruction": "if (r0 == 0) goto 12 <s1_patch_boundary+0x164 : 2011284 >",
+          "kind": "goto",
+          "target": "0x2011284",
+          "symbols": []
+        },
+        {
+          "pc": "0x2011280",
+          "instruction": "if (r0 == 0) goto -284 <s1_patch_boundary+0x48 : 2011168 >",
+          "kind": "goto",
+          "target": "0x2011168",
+          "symbols": []
+        },
+        {
+          "pc": "0x201128e",
+          "instruction": "if (r4 != 2) goto -30 <s1_patch_boundary+0x154 : 2011274 >",
+          "kind": "goto",
+          "target": "0x2011274",
+          "symbols": []
+        }
+      ],
+      "absolute_register_transfers": [
+        {
+          "pc": "0x201119e",
+          "instruction": "call r1",
+          "target": "0x2034d80",
+          "symbols": [
+            "s1_patch_at"
+          ]
+        },
+        {
+          "pc": "0x20111b0",
+          "instruction": "call r1",
+          "target": "0x203defa",
+          "symbols": [
+            "s1_mod_target"
+          ]
+        },
+        {
+          "pc": "0x20111be",
+          "instruction": "call r1",
+          "target": "0x205bba0",
+          "symbols": [
+            "s1_mod_takeover"
+          ]
+        },
+        {
+          "pc": "0x20111da",
+          "instruction": "call r15",
+          "target": "0x205bc30",
+          "symbols": [
+            "s1_patch_store_extra"
+          ]
+        },
+        {
+          "pc": "0x20111fc",
+          "instruction": "call r2",
+          "target": "0x20667a6",
+          "symbols": [
+            "s1_part_mod"
+          ]
+        }
+      ],
+      "unresolved_register_transfers": [],
+      "table_transfers": [],
+      "errors": []
+    },
+    "apply_base": {
+      "address": "0x20134d2",
+      "size": 244,
+      "instructions": 80,
+      "data_bytes": 0,
+      "direct_transfers": [
+        {
+          "pc": "0x20134da",
+          "instruction": "if (r4 > 31) goto 146 <apply_base+0x9E : 2013570 >",
+          "kind": "goto",
+          "target": "0x2013570",
+          "symbols": []
+        },
+        {
+          "pc": "0x20134de",
+          "instruction": "if (r5 > 11) goto 142 <apply_base+0x9E : 2013570 >",
+          "kind": "goto",
+          "target": "0x2013570",
+          "symbols": []
+        },
+        {
+          "pc": "0x20134e2",
+          "instruction": "if (r0 > 6) goto 138 <apply_base+0x9E : 2013570 >",
+          "kind": "goto",
+          "target": "0x2013570",
+          "symbols": []
+        },
+        {
+          "pc": "0x20134f0",
+          "instruction": "if (r1 == 0) goto 126 <apply_base+0x9E : 2013570 >",
+          "kind": "goto",
+          "target": "0x2013570",
+          "symbols": []
+        },
+        {
+          "pc": "0x20134f2",
+          "instruction": "if (r0 != 2) goto 54 <apply_base+0x5A : 201352c >",
+          "kind": "goto",
+          "target": "0x201352c",
+          "symbols": []
+        },
+        {
+          "pc": "0x20134f6",
+          "instruction": "if (r5 > 1) goto 50 <apply_base+0x5A : 201352c >",
+          "kind": "goto",
+          "target": "0x201352c",
+          "symbols": []
+        },
+        {
+          "pc": "0x201350e",
+          "instruction": "if (r4 != 3) goto 50 <apply_base+0x72 : 2013544 >",
+          "kind": "goto",
+          "target": "0x2013544",
+          "symbols": []
+        },
+        {
+          "pc": "0x2013512",
+          "instruction": "if (r0 != 2) goto 46 <apply_base+0x72 : 2013544 >",
+          "kind": "goto",
+          "target": "0x2013544",
+          "symbols": []
+        },
+        {
+          "pc": "0x201352a",
+          "instruction": "goto 68 <apply_base+0x9E : 2013570 >",
+          "kind": "goto",
+          "target": "0x2013570",
+          "symbols": []
+        },
+        {
+          "pc": "0x201353e",
+          "instruction": "call -17684 <apply_param : 200f02e >",
+          "kind": "call",
+          "target": "0x200f02e",
+          "symbols": [
+            "apply_param"
+          ]
+        },
+        {
+          "pc": "0x2013542",
+          "instruction": "goto 44 <apply_base+0x9E : 2013570 >",
+          "kind": "goto",
+          "target": "0x2013570",
+          "symbols": []
+        },
+        {
+          "pc": "0x2013548",
+          "instruction": "if (r3 != 21) goto 40 <apply_base+0xA2 : 2013574 >",
+          "kind": "goto",
+          "target": "0x2013574",
+          "symbols": []
+        },
+        {
+          "pc": "0x201354c",
+          "instruction": "if (r0 != 0) goto 38 <apply_base+0xA2 : 2013574 >",
+          "kind": "goto",
+          "target": "0x2013574",
+          "symbols": []
+        },
+        {
+          "pc": "0x2013550",
+          "instruction": "if (r0 == 2) goto 8 <apply_base+0x8A : 201355c >",
+          "kind": "goto",
+          "target": "0x201355c",
+          "symbols": []
+        },
+        {
+          "pc": "0x2013554",
+          "instruction": "call 13708 <original_sound_count : 2016ae4 >",
+          "kind": "call",
+          "target": "0x2016ae4",
+          "symbols": [
+            "original_sound_count"
+          ]
+        },
+        {
+          "pc": "0x201356c",
+          "instruction": "call 5050 <perf_apply : 201492a >",
+          "kind": "call",
+          "target": "0x201492a",
+          "symbols": [
+            "perf_apply"
+          ]
+        },
+        {
+          "pc": "0x20135a0",
+          "instruction": "if ((r7 & r9) != 0) goto -86 <apply_base+0x7C : 201354e >",
+          "kind": "goto",
+          "target": "0x201354e",
+          "symbols": []
+        },
+        {
+          "pc": "0x20135a4",
+          "instruction": "if (r8 != 0) goto -90 <apply_base+0x7C : 201354e >",
+          "kind": "goto",
+          "target": "0x201354e",
+          "symbols": []
+        },
+        {
+          "pc": "0x20135b4",
+          "instruction": "call -3088 <original_sound_value : 20129a8 >",
+          "kind": "call",
+          "target": "0x20129a8",
+          "symbols": [
+            "original_sound_value"
+          ]
+        },
+        {
+          "pc": "0x20135b8",
+          "instruction": "if (r0 == 0) goto -74 <apply_base+0x9E : 2013570 >",
+          "kind": "goto",
+          "target": "0x2013570",
+          "symbols": []
+        },
+        {
+          "pc": "0x20135c0",
+          "instruction": "call 3502 <original_runtime_param : 2014372 >",
+          "kind": "call",
+          "target": "0x2014372",
+          "symbols": [
+            "original_runtime_param"
+          ]
+        },
+        {
+          "pc": "0x20135c4",
+          "instruction": "goto -86 <apply_base+0x9E : 2013570 >",
+          "kind": "goto",
+          "target": "0x2013570",
+          "symbols": []
+        }
+      ],
+      "absolute_register_transfers": [
+        {
+          "pc": "0x2013528",
+          "instruction": "call r2",
+          "target": "0x20667a6",
+          "symbols": [
+            "s1_part_mod"
+          ]
+        }
+      ],
+      "unresolved_register_transfers": [],
+      "table_transfers": [],
+      "errors": []
+    }
+  },
+  "source": {
+    "firmware/src/app/engine.c": {
+      "sha256": "dd46b0664e0970a0117c61af40e18140df975556c62aa6ae9a64d125b7ce566f"
+    },
+    "firmware/src/app/original_presets.inc": {
+      "sha256": "934884025ca3a73b565997b0f73af143a3960a13a10ca34f54b4854222dd9a2f"
+    }
+  },
+  "source_wrapper_checks": [
+    {
+      "caller": "apply_param",
+      "callee": "s1_part_mod",
+      "explicit_xip_calls": 1,
+      "unwrapped_calls": 0,
+      "pass": true
+    },
+    {
+      "caller": "apply_param",
+      "callee": "s1_mod_crush",
+      "explicit_xip_calls": 1,
+      "unwrapped_calls": 0,
+      "pass": true
+    },
+    {
+      "caller": "apply_param",
+      "callee": "s1_mod_takeover",
+      "explicit_xip_calls": 1,
+      "unwrapped_calls": 0,
+      "pass": true
+    },
+    {
+      "caller": "apply_base",
+      "callee": "s1_part_mod",
+      "explicit_xip_calls": 1,
+      "unwrapped_calls": 0,
+      "pass": true
+    },
+    {
+      "caller": "s1_patch_boundary",
+      "callee": "s1_patch_at",
+      "explicit_xip_calls": 1,
+      "unwrapped_calls": 0,
+      "pass": true
+    },
+    {
+      "caller": "s1_patch_boundary",
+      "callee": "s1_mod_target",
+      "explicit_xip_calls": 1,
+      "unwrapped_calls": 0,
+      "pass": true
+    },
+    {
+      "caller": "s1_patch_boundary",
+      "callee": "s1_mod_takeover",
+      "explicit_xip_calls": 1,
+      "unwrapped_calls": 0,
+      "pass": true
+    },
+    {
+      "caller": "s1_patch_boundary",
+      "callee": "s1_patch_store_extra",
+      "explicit_xip_calls": 1,
+      "unwrapped_calls": 0,
+      "pass": true
+    },
+    {
+      "caller": "s1_patch_boundary",
+      "callee": "s1_part_mod",
+      "explicit_xip_calls": 1,
+      "unwrapped_calls": 0,
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "scope": "Direct calls/gotos in named dispatch/helper families plus explicit source XIP wrappers. Register/table transfers are separately reported, not a full dynamic closure proof.",
+  "absent_optional_families": [],
+  "source_commit": "a161895db982d2bc58e0f559e95b0bcbba2c8974",
+  "source_status": "",
+  "source_identity_note": "Source hashes/commit are recorded; the parent build receipt must bind this source to the ELF.",
+  "result": "PASS"
+}

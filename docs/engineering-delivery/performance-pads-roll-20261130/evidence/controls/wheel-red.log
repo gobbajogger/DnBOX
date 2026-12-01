@@ -1,0 +1,134 @@
+In file included from /tmp/dnbox-pads-roll-20261130/controls/host/x0x_host.c:342,
+                 from /tmp/dnbox-pads-roll-20261130/controls/tests/host/smk_wheel_mode_test.c:7:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘pref_set_impl’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:1057:57: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 1057 |     case R_MIDICH: seq.ch[r.a % NPARTS] = (uint8_t)(v ? v - 1 : SEQ_CH_OFF); break;
+      |                                                         ^~~~~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘original_value_text’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:1379:40: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]
+ 1379 |         put_s(num, value >= 0 && value <= ORIGINAL_SOUND_JUNO ? BENGINE_N[value] : "INVALID");
+      |                                        ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘prob_turn’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:3870:43: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 3870 |         l->val[s] = (uint8_t)(nv != 100 ? nv : MOT_NONE);
+      |                                           ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘bass_key_press’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:4210:37: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 4210 |                                     velocity : BASS_VELOCITY_DEFAULT);
+      |                                     ^~~~~~~~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘draw_adsr_inline’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9255:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9255 |             if(level<0)level=0; if(level>1)level=1;
+      |             ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9255:33: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9255 |             if(level<0)level=0; if(level>1)level=1;
+      |                                 ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9284:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9284 |             if(lv<0)lv=0; if(lv>1)lv=1;
+      |             ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9284:27: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9284 |             if(lv<0)lv=0; if(lv>1)lv=1;
+      |                           ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘og_wave_width’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9632:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9632 |         if(v>1)v=1; if(v<-1)v=-1;
+      |         ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9632:21: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9632 |         if(v>1)v=1; if(v<-1)v=-1;
+      |                     ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘og_gnaw’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9643:5: warning: this ‘while’ clause does not guard... [-Wmisleading-indentation]
+ 9643 |     while(v>1||v<-1) v=v>1?2-v:-2-v; return v;}             /* wavefolder */
+      |     ^~~~~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9643:38: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘while’
+ 9643 |     while(v>1||v<-1) v=v>1?2-v:-2-v; return v;}             /* wavefolder */
+      |                                      ^~~~~~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘orig_strip_glyph’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9786:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9786 |     if(q<0)q=0; if(q>1)q=1;
+      |     ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9786:17: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9786 |     if(q<0)q=0; if(q>1)q=1;
+      |                 ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9789:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9789 |     if(amp<0)amp=0; if(amp>1)amp=1;
+      |     ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9789:21: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9789 |     if(amp<0)amp=0; if(amp>1)amp=1;
+      |                     ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9804:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9804 |         if(eg<0)eg=0; if(eg>1)eg=1; if(pq<0)pq=0; if(pq>1)pq=1;
+      |         ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9804:23: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9804 |         if(eg<0)eg=0; if(eg>1)eg=1; if(pq<0)pq=0; if(pq>1)pq=1;
+      |                       ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9825:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9825 |         if(f<0)f=0; if(f>1)f=1;
+      |         ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9825:21: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9825 |         if(f<0)f=0; if(f>1)f=1;
+      |                     ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9894:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9894 |             if(mod<0)mod=0; if(mod>1)mod=1;
+      |             ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9894:29: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9894 |             if(mod<0)mod=0; if(mod>1)mod=1;
+      |                             ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘dg_tail’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9955:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9955 |     if(xe<2)xe=2; if(xe>OG_W-1)xe=OG_W-1;
+      |     ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:9955:19: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9955 |     if(xe<2)xe=2; if(xe>OG_W-1)xe=OG_W-1;
+      |                   ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘drum_strip_glyph’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:10052:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+10052 |     if(q<0)q=0; if(q>1)q=1;
+      |     ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:10052:17: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+10052 |     if(q<0)q=0; if(q>1)q=1;
+      |                 ^~
+In file included from /tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:10131:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui_drum_voice.inc: In function ‘dv_sweep_level’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui_drum_voice.inc:260:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  260 |     if(level<0)level=0;if(level>1)level=1;
+      |     ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui_drum_voice.inc:260:24: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  260 |     if(level<0)level=0;if(level>1)level=1;
+      |                        ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘ui_frame’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:10903:26: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+10903 |     else { int visible=0;for(unsigned row=ui.list_top;row<ui.list_n && row<ui.list_top+6u;row++)
+      |                          ^~~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:10905:9: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+10905 |         if(!visible)peer_scroll.active=0; }
+      |         ^~
+/tmp/dnbox-pads-roll-20261130/controls/host/x0x_host.c: In function ‘simulator_main’:
+/tmp/dnbox-pads-roll-20261130/controls/host/x0x_host.c:1110:44: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 1110 |             seq.ch[part] = (uint8_t)(chn ? chn - 1 : SEQ_CH_OFF);
+      |                                            ^~~~~~~
+In file included from /tmp/dnbox-pads-roll-20261130/controls/tests/host/smk_wheel_mode_test.c:75:
+/tmp/dnbox-pads-roll-20261130/controls/firmware/src/app/smc_mixer.c: In function ‘smc_fx_bus’:
+/tmp/dnbox-pads-roll-20261130/controls/firmware/src/app/smc_mixer.c:2021:44: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 2021 |     int strip = note < 32u ? (note & 7u) : -1;
+      |                                            ^~
+/tmp/dnbox-pads-roll-20261130/controls/firmware/src/app/smc_mixer.c: At top level:
+/tmp/dnbox-pads-roll-20261130/controls/firmware/src/app/smc_mixer.c:2486:5: warning: missing initializer for field ‘pending’ of ‘smc_panic_peer_t’ [-Wmissing-field-initializers]
+ 2486 |     {{0, 0}, 0, -1}
+      |     ^
+/tmp/dnbox-pads-roll-20261130/controls/firmware/src/app/smc_mixer.c:2483:13: note: ‘pending’ declared here
+ 2483 |     uint8_t pending;              /* single BANK action waits for its physical release */
+      |             ^~~~~~~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: In function ‘unit_value’:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:1486:25: warning: this statement may fall through [-Wimplicit-fallthrough=]
+ 1486 |     case X0X_U_RATIO: x = 12.0f * fm_log2f(x); /* fall through: semitones */
+      |                       ~~^~~~~~~~~~~~~~~~~~~~~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:1487:5: note: here
+ 1487 |     case X0X_U_ST: put_d1(num, x, 1); put_s(unit, "st"); return;
+      |     ^~~~
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c: At top level:
+/tmp/dnbox-pads-roll-20261130/controls/host/../firmware/src/app/ui.c:4344:38: warning: ‘smk_mute_known’ defined but not used [-Wunused-variable]
+ 4344 | static uint8_t smk_mute_intended[4], smk_mute_known, smk_mute_active, smk_mute_edit, smk_mute_bank;
+      |                                      ^~~~~~~~~~~~~~
+probe: /tmp/dnbox-pads-roll-20261130/controls/tests/host/smk_wheel_mode_test.c:172: main: Assertion `pref_get(PR(R_ENG, T_303, part, mod_param(part))) == 57 && "wheel must update the knob readback without editing the saved patch"' failed.
+tests/host/smk_wheel_mode_test.sh: line 34:   192 Aborted                 "$OUT/probe" 1 "$@"

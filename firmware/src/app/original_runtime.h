@@ -21,8 +21,8 @@ typedef union {
     struct { juno6_t synth; juno6_chorus_t chorus; } juno;
     s1_dry_part synthone;
 } original_runtime_backend;
-/* Shared live arp / ARP SEQ for SYNTHONE and JUNO owners (engine_arp.h). Live
- * sources feed held[]; SEQUENCE playback bypasses it. Audio context only. */
+/* Shared arp / ARP SEQ for SYNTHONE and JUNO owners (engine_arp.h). Live
+ * sources and Synth One arrangement notes feed held[]. Audio context only. */
 #if X0X_ARP_ENGINE
 #include "../dsp/synthone/sequencer/S1Sequencer.h"
 typedef struct {

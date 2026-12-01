@@ -1,0 +1,8 @@
+test_original_ui_rate_flag_does_not_activate_legacy_dsp_sources (__main__.OriginalBuildCompositionTests.test_original_ui_rate_flag_does_not_activate_legacy_dsp_sources) ... ok
+test_rate_pad_port_preserves_574f_press_ownership_and_native_eight_rates (__main__.OriginalBuildCompositionTests.test_rate_pad_port_preserves_574f_press_ownership_and_native_eight_rates) ... ok
+test_pad_feedback_keeps_normal_header_and_cached_knob_signature (__main__.OriginalBuildCompositionTests.test_pad_feedback_keeps_normal_header_and_cached_knob_signature) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.028s
+
+OK

@@ -1,0 +1,8 @@
+PASS ui-arp-seq 107 checks
+mutant pads-to-pattern rejected
+mutant effect-first rejected
+mutant fake-playhead rejected
+mutant led-playhead rejected
+mutant k8-edits rejected
+mutant undo-no-reload rejected
+PASS ui-arp-seq (base + hooks-off + 6 mutants)

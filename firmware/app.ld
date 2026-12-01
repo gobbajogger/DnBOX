@@ -73,6 +73,7 @@ SECTIONS
         *(.text.fm_sin_pi .text.fm_tanhf .text.fm_tanf .text.x0x_glide_block .text.d8_render_guarded
           .text.fm1_audio_irq_body .text.render_sub)
         *(.text.s1_setup_sram.*)
+        *(.text.s1_generic_sram.* .text.fm_cosf .text.fm_wrap_pi)
         *(.text.chicago_schedule_sram.*)
         *(.text.realtime_control_sram.*)
         . = ALIGN(4);
@@ -103,6 +104,11 @@ SECTIONS
         /* Delay-backed placement */
         *(.text.midi_in)
         *(.text.drain)
+        /* Shared event helpers must relocate with their direct-call owners. */
+        *(.text.mod_apply)
+        *(.text.live_rec_legato .text.live_rec_accept)
+        *(.text.brk_preview_interrupt)
+        *(.text.original_sound_bend_id .text.original_sound_bend_id.*)
         *(.text.original_chicago_backend_init_compact)
         *(.text.original_chicago_voice_compile)
         *(.text.original_miami_backend_init)
@@ -464,7 +470,8 @@ SECTIONS
         *(.text.s1u_autopan)
         *(.text.retire_peer_chicago)
         *(.text.s1u_phaser_run)
-        *(.text.mix_unity_bass)
+        *(.text.mix_settled_bass)
+        *(.text.mix_gain_factor)
         *(.text.engine_bass_preset_pending)
         *(.text.dly_partition)
         *(.text.bfx_shape)

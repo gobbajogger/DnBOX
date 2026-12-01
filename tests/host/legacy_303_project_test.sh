@@ -3,6 +3,7 @@
 # Old bass303 projects load safely as the Chicago default (no crash, no save).
 set -eu
 cd "$(dirname "$0")/../.."
+. tests/host/s1c_host_defs.sh
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT HUP INT TERM
 sh host/build_host.sh --generate-only >"$OUT/assets.log" 2>&1 || { cat "$OUT/assets.log"; exit 1; }
@@ -17,7 +18,7 @@ for stream in (3,6):
     (out/('v%d.bin'%stream)).write_bytes(b)
 PY
 ${CC:-cc} -std=c99 -O1 -g -w -ffp-contract=off -fno-fast-math -D_POSIX_C_SOURCE=200809L -DX0X_HOST \
-  -DX0X_ORIGINAL_SYNTH=1 -DX0X_WOBBLE=0 -DX0X_DEV_WOBBLE=1 -DORIGINAL_USE_SOFT_FMA -DMIAMI_FX_NO_HOST_FENV \
+  -DX0X_ORIGINAL_SYNTH=1 -DX0X_WOBBLE=0 -DX0X_DEV_WOBBLE=1 -DORIGINAL_USE_SOFT_FMA -DMIAMI_FX_NO_HOST_FENV ${S1C_HOST_DEFS} \
   -Ifirmware/src -Ifirmware/src/dsp -Ibuild/gen -Iexperiments/original_synth -Iexperiments/wobble \
   tests/host/legacy_303_project_test.c -o "$OUT/probe" -lm $(python3 - <<'PY'
 import importlib.util

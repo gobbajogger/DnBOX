@@ -42,19 +42,24 @@ ${CC:-cc} -O1 -g -ffp-contract=off -std=c99 -Wall -Wextra -Wno-unused-function -
 "$OUT/test" force > "$OUT/forced-frames.txt" 2> "$OUT/forced.log"
 diff -u "$OUT/forced-frames.txt" "$OUT/warm-frames.txt" > "$OUT/warm-forced.diff"
 "$OUT/test" stale > "$OUT/stale-frames.txt" 2> "$OUT/stale.log"
+cat "$OUT/warm.log" "$OUT/forced.log" "$OUT/stale.log"
 python3 - "$OUT" <<'PY'
 from pathlib import Path
 import hashlib, json, re, sys
 out=Path(sys.argv[1]); warm=(out/'warm-frames.txt').read_text().splitlines(); forced=(out/'forced-frames.txt').read_text().splitlines(); stale=(out/'stale-frames.txt').read_text().splitlines()
-assert len(warm)==len(forced)==len(stale)==1488
+assert len(warm)==len(forced)==len(stale)==1536
 assert warm==forced
 mismatches=[i for i,(a,b) in enumerate(zip(warm,stale)) if a!=b]
 assert mismatches, 'Deliberately stale command hashes must fail the framebuffer oracle'
 rows={mode:int(re.search(r'(\d+) raster rows', (out/(mode+'.log')).read_text()).group(1)) for mode in ('warm','forced','stale')}
 assert rows['warm'] < rows['forced'], rows
-report={'panels':124,'banks':31,'parts':2,'themes':2,'frames':1488,'live_edits':392,'cached_matches_forced':True,'tape_rejects':0,'raster_rows':rows,'negative_control_mismatches':len(mismatches),'first_negative_mismatch':{'line':mismatches[0]+1,'expected':warm[mismatches[0]],'stale':stale[mismatches[0]]},'frame_sha256':hashlib.sha256((out/'warm-frames.txt').read_bytes()).hexdigest()}
+counts=re.search(r'^PASS (\d+) direct Synth One tape panels; (\d+) frames; (\d+) live edits; (\d+) checks; \d+ raster rows; \d+ LCD pixels; (\d+) tape rejects$', (out/'warm.log').read_text(), re.M)
+assert counts, 'Missing successful tape runtime summary'
+panels,frames,edits,checks,rejects=map(int,counts.groups())
+parts,themes,banks=(len({frame.split()[field] for frame in warm}) for field in range(3))
+assert frames==len(warm) and panels==parts*themes*banks and rejects==0
+report={'panels':panels,'banks':banks,'parts':parts,'themes':themes,'frames':frames,'live_edits':edits,'checks':checks,'cached_matches_forced':True,'tape_rejects':rejects,'raster_rows':rows,'negative_control_mismatches':len(mismatches),'first_negative_mismatch':{'line':mismatches[0]+1,'expected':warm[mismatches[0]],'stale':stale[mismatches[0]]},'frame_sha256':hashlib.sha256((out/'warm-frames.txt').read_bytes()).hexdigest()}
 (out/'result.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps(report,indent=2))
+print(f'PASS {frames} direct Synth One cached framebuffers match forced repaint; stale-command negative control detected')
 PY
-cat "$OUT/warm.log" "$OUT/forced.log" "$OUT/stale.log"
-printf '%s\n' 'PASS 1488 direct Synth One cached framebuffers match forced repaint; stale-command negative control detected'
