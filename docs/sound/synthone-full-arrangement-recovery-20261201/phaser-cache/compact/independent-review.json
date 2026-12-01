@@ -1,0 +1,86 @@
+{
+  "phaser": {
+    "decision": "GO for matched stock-clock full-arrangement timing pair",
+    "source_commit": "7eaab7d13e2d05434040dd20d823595445dbdf3a",
+    "reference_commit": "271f496044bbb7162da0dc0b20111c51a4375a7c",
+    "files": [
+      {
+        "path": "phaser-cache-compact-recovery/candidate.patch",
+        "sha256": "66703d0cb92f345261bca4b0584d93841fcf7436916ba1192fad5d88ab967323"
+      },
+      {
+        "path": "phaser-cache-compact-native-source/firmware/src/dsp/s1c/s1c.c",
+        "sha256": "0508df3ea54cb2cea59f210a181a570d091006d2a051be93dd654b3c4b4fc4b1"
+      },
+      {
+        "path": "phaser-cache-compact-native-source/firmware/src/dsp/s1c/s1u.c",
+        "sha256": "1af516d7d065bd8e16105f83b1d152c1690ced4b21f4a8e25b1648d4501afb2d"
+      },
+      {
+        "path": "phaser-cache-compact-native-source/firmware/src/dsp/s1c/s1u.h",
+        "sha256": "331bd528c5eb7cfcfb02ae664c370a9561d84d101777d846225b09b0b0c6e463"
+      }
+    ],
+    "receipts": [
+      {
+        "path": "phaser-cache-compact-recovery/host-verification-01/receipt.json",
+        "sha256": "1a7742a40d893078de140b718adc127e0cbdf013a1efd035b2d713f0f63371ee"
+      },
+      {
+        "path": "phaser-cache-compact-recovery/interval-shared-base-verification-01/receipt.json",
+        "sha256": "44a11ccaa519d925838b4636deb4abb940a608d5fb1044d944df9d67e4428fb8"
+      },
+      {
+        "path": "recovery-runtime/phaser-cache-compact-native/fit-code-stack-summary.json",
+        "sha256": "b015f19884b51b14540d3001106c9dab40f3979a002e108a2eb6cc9f019f2d11"
+      },
+      {
+        "path": "phaser-cache-compact-recovery/native-probe/run02/receipt.json",
+        "sha256": "c733002b0d4d9a2f4ed0553311fa046cd3abb2f132e15800b849d8b2cc539d88"
+      }
+    ],
+    "native_numeric_model": "Elite",
+    "paired_scenarios": 26,
+    "compared_bytes": 736528,
+    "Pro_numeric_replay": "not run",
+    "stock_timing": "not established by this review",
+    "stack_high_water": "not measured"
+  },
+  "generic_outline": {
+    "decision": "GO for private native fit",
+    "reference_commit": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+    "files": [
+      {
+        "path": "generic-control-outline-recovery/base/s1c.c",
+        "sha256": "6e10c78c67aa9cd976058e4a3204114922730c97f979e223f98d2851869ae275"
+      },
+      {
+        "path": "generic-control-outline-recovery/candidate/s1c.c",
+        "sha256": "143e35ecfac7a856e1a9167e88cced02d605286b1ebb4dde5b38c932f1b7d898"
+      },
+      {
+        "path": "generic-control-outline-recovery/candidate.patch",
+        "sha256": "0b47ac2d0b58dc3da9294272a99bf8e953836bd8a83aa5b5a9b269165063628c"
+      }
+    ],
+    "receipts": [
+      {
+        "path": "generic-control-outline-recovery/verification-summary.json",
+        "sha256": "490daab70d407a59ef8f64387f7ca4108aba117b715b3b230933020b8ad911e3"
+      },
+      {
+        "path": "generic-control-outline-recovery/host-receipt.json",
+        "sha256": "e87146191e321b79f361aef80c995f838c13a3a966cc25d423c7f0e505763d74"
+      },
+      {
+        "path": "generic-control-outline-recovery/baseline-receipt.json",
+        "sha256": "06700860e913f642c1d55e8ca572a40a3f98a811d9342ed4ddd0506d94b72c3b"
+      }
+    ],
+    "host_scope_bytes": 118560,
+    "host_full_trace_bytes": 9814288,
+    "native_proof": "not established by the inspected receipts"
+  },
+  "cache_plus_FMAC_composition": "not tested",
+  "review_method": "source and existing receipts only; no new compilation, tests or guest"
+}

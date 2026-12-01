@@ -1,0 +1,386 @@
+{
+  "status": "BOTH_MODELS_FIT_CLOSURE_IDLE_AND_STATIC_CACHE_PATHS_PASS",
+  "scope": "Compact phaser cache on phase-floor271f via originalcachef56; no FMAC composition. Native numerical proof and strict timing pending.",
+  "source_commit": "7eaab7d13e2d05434040dd20d823595445dbdf3a",
+  "parent_commit": "f56bcc68de82700a6140bea8c577ab2138b62cca",
+  "phase_floor_reference": "271f496044bbb7162da0dc0b20111c51a4375a7c",
+  "source_setup": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/source-setup.json",
+    "bytes": 5709,
+    "sha256": "8a172235c0c04ce2e3ba1122e7e82427fd17097d6be2720fda0f57b2eb7eea7a"
+  },
+  "s1c_sha256": "0508df3ea54cb2cea59f210a181a570d091006d2a051be93dd654b3c4b4fc4b1",
+  "s1u_sha256": "1af516d7d065bd8e16105f83b1d152c1690ced4b21f4a8e25b1648d4501afb2d",
+  "s1u_header_sha256": "331bd528c5eb7cfcfb02ae664c370a9561d84d101777d846225b09b0b0c6e463",
+  "models": {
+    "elite": {
+      "receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/receipt.json",
+        "bytes": 16585,
+        "sha256": "11c6a0827cb528452c6424829ca5c468f06ae2a5c37444b404d3cca0e74731b7"
+      },
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-elite/smk37-elite/x0x.elf",
+        "bytes": 671588,
+        "sha256": "2b77dcd6247c1a352b7d8bcacae35545ac619a31041de24427784022fd3f212a"
+      },
+      "app": {
+        "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-elite/smk37-elite/x0x.bin",
+        "bytes": 552660,
+        "sha256": "b5e475795a640d6a1450bb04daacd2c604e8682df2a7041fb12cf3ae768ce358"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-elite/x0x-smk37-elite.fwsc",
+        "bytes": 857761,
+        "sha256": "5d76a183fb3ed231b8e627c96381282125cf987529b4b7172378e14173066f3f"
+      },
+      "app_bytes": 552660,
+      "xip_free_bytes": 12,
+      "ordinary_ram_free_bytes": 724,
+      "permanent_bytes": 50540,
+      "leased_bytes": 86180,
+      "pool_margin_bytes": 688,
+      "audited_transfers": 7092,
+      "delay_ring_start": "0x1c1456c",
+      "delay_ring_end": "0x1c3b02c",
+      "delay_ring_bytes": 158400,
+      "ring_to_crt_gap_bytes": 660,
+      "static_frames": {
+        "s1u_phaser_run_cached": {
+          "saved_register_bytes": 48,
+          "local_bytes": 16,
+          "own_frame_bytes": 64,
+          "symbol_bytes": 252
+        },
+        "s1u_phaser_run": {
+          "saved_register_bytes": 20,
+          "local_bytes": 20,
+          "own_frame_bytes": 40,
+          "symbol_bytes": 32
+        },
+        "phaser_ch": {
+          "saved_register_bytes": 52,
+          "local_bytes": 24,
+          "own_frame_bytes": 76,
+          "symbol_bytes": 332
+        },
+        "phaser_stage_cos": {
+          "saved_register_bytes": 0,
+          "local_bytes": 0,
+          "own_frame_bytes": 0,
+          "symbol_bytes": 26
+        },
+        "silent_advance": {
+          "saved_register_bytes": 52,
+          "local_bytes": 92,
+          "own_frame_bytes": 144,
+          "symbol_bytes": 1154
+        },
+        "s1c_render": {
+          "saved_register_bytes": 52,
+          "local_bytes": 824,
+          "own_frame_bytes": 876,
+          "symbol_bytes": 4684
+        },
+        "voice_run_generic": {
+          "saved_register_bytes": 52,
+          "local_bytes": 40,
+          "own_frame_bytes": 92,
+          "symbol_bytes": 2696
+        },
+        "split_upper": {
+          "saved_register_bytes": 52,
+          "local_bytes": 44,
+          "own_frame_bytes": 96,
+          "symbol_bytes": 414
+        },
+        "voice_run": {
+          "saved_register_bytes": 32,
+          "local_bytes": 0,
+          "own_frame_bytes": 32,
+          "symbol_bytes": 472
+        },
+        "shape_morph": {
+          "saved_register_bytes": 52,
+          "local_bytes": 16,
+          "own_frame_bytes": 68,
+          "symbol_bytes": 520
+        },
+        "osc_pair": {
+          "saved_register_bytes": 52,
+          "local_bytes": 28,
+          "own_frame_bytes": 80,
+          "symbol_bytes": 366
+        }
+      },
+      "cache_path_gate": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/cache-path-gate.json",
+        "bytes": 6861,
+        "sha256": "8643c6755c77940432a5d59da8c0c3964043cd50c10f09c294f92491e117148e"
+      },
+      "function_extraction": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/function-extraction.json",
+        "bytes": 12049,
+        "sha256": "483c1e18b9734f97668c27b77c0ea70d1a85657c3253f5526c318a526d465f25"
+      }
+    },
+    "pro": {
+      "receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/receipt.json",
+        "bytes": 16434,
+        "sha256": "3beb6ac1d39aa484fc513f5e683f4e23adb8a953962c3114ca2f93b732f9f5eb"
+      },
+      "elf": {
+        "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-pro/smk37/x0x.elf",
+        "bytes": 671580,
+        "sha256": "5f28aa544e602ea474b30ee1a0a8d191803b6b10db55b14903d7768568502585"
+      },
+      "app": {
+        "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-pro/smk37/x0x.bin",
+        "bytes": 552652,
+        "sha256": "e3ae78d51f1946559bb1ddec8858d6f31226e25a5b291c3e50af249e39dc1928"
+      },
+      "package": {
+        "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-pro/x0x-smk37.fwsc",
+        "bytes": 857761,
+        "sha256": "b2f93b56aee38c00745c33d7ba04688282aa3196f26de9a19bf06502b3e50139"
+      },
+      "app_bytes": 552652,
+      "xip_free_bytes": 20,
+      "ordinary_ram_free_bytes": 724,
+      "permanent_bytes": 50540,
+      "leased_bytes": 86180,
+      "pool_margin_bytes": 688,
+      "audited_transfers": 7092,
+      "delay_ring_start": "0x1c1456c",
+      "delay_ring_end": "0x1c3b02c",
+      "delay_ring_bytes": 158400,
+      "ring_to_crt_gap_bytes": 660,
+      "static_frames": {
+        "s1u_phaser_run_cached": {
+          "saved_register_bytes": 48,
+          "local_bytes": 16,
+          "own_frame_bytes": 64,
+          "symbol_bytes": 252
+        },
+        "s1u_phaser_run": {
+          "saved_register_bytes": 20,
+          "local_bytes": 20,
+          "own_frame_bytes": 40,
+          "symbol_bytes": 32
+        },
+        "phaser_ch": {
+          "saved_register_bytes": 52,
+          "local_bytes": 24,
+          "own_frame_bytes": 76,
+          "symbol_bytes": 332
+        },
+        "phaser_stage_cos": {
+          "saved_register_bytes": 0,
+          "local_bytes": 0,
+          "own_frame_bytes": 0,
+          "symbol_bytes": 26
+        },
+        "silent_advance": {
+          "saved_register_bytes": 52,
+          "local_bytes": 92,
+          "own_frame_bytes": 144,
+          "symbol_bytes": 1154
+        },
+        "s1c_render": {
+          "saved_register_bytes": 52,
+          "local_bytes": 824,
+          "own_frame_bytes": 876,
+          "symbol_bytes": 4684
+        },
+        "voice_run_generic": {
+          "saved_register_bytes": 52,
+          "local_bytes": 40,
+          "own_frame_bytes": 92,
+          "symbol_bytes": 2696
+        },
+        "split_upper": {
+          "saved_register_bytes": 52,
+          "local_bytes": 44,
+          "own_frame_bytes": 96,
+          "symbol_bytes": 414
+        },
+        "voice_run": {
+          "saved_register_bytes": 32,
+          "local_bytes": 0,
+          "own_frame_bytes": 32,
+          "symbol_bytes": 472
+        },
+        "shape_morph": {
+          "saved_register_bytes": 52,
+          "local_bytes": 16,
+          "own_frame_bytes": 68,
+          "symbol_bytes": 520
+        },
+        "osc_pair": {
+          "saved_register_bytes": 52,
+          "local_bytes": 28,
+          "own_frame_bytes": 80,
+          "symbol_bytes": 366
+        }
+      },
+      "cache_path_gate": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/cache-path-gate.json",
+        "bytes": 6829,
+        "sha256": "ecdbdac27ac939a0a3ea982772ee49e9d0428d143855249395d36e795d879069"
+      },
+      "function_extraction": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/function-extraction.json",
+        "bytes": 11931,
+        "sha256": "8cd16a71eb89f8fef4bbedca37d677a3d3602bb96f55217ec1596da3347763b7"
+      }
+    }
+  },
+  "selected_model_code": {
+    "shape_morph": {
+      "bytes": 520,
+      "byte_identical": true,
+      "elite_sha256": "c165ee7557bf9a6f9bb155a1748c9d7b0ceafc507ad64065209e40009b394924",
+      "pro_sha256": "c165ee7557bf9a6f9bb155a1748c9d7b0ceafc507ad64065209e40009b394924"
+    },
+    "osc_pair": {
+      "bytes": 366,
+      "byte_identical": true,
+      "elite_sha256": "e6efd39b50764670944e36735cff20fc6b772cd89c909c81fb80bafa275d161e",
+      "pro_sha256": "e6efd39b50764670944e36735cff20fc6b772cd89c909c81fb80bafa275d161e"
+    },
+    "voice_run_generic": {
+      "bytes": 2696,
+      "byte_identical": true,
+      "elite_sha256": "8d42de6de1c813461447b2e3e65cab266b33e5ddd6b67de453a3289826e9f770",
+      "pro_sha256": "8d42de6de1c813461447b2e3e65cab266b33e5ddd6b67de453a3289826e9f770"
+    },
+    "phaser_stage_cos": {
+      "bytes": 26,
+      "byte_identical": true,
+      "elite_sha256": "a14936233e482b8ba99e6163c038e25daa6e9d7bff5e11104fa40428d2737d23",
+      "pro_sha256": "a14936233e482b8ba99e6163c038e25daa6e9d7bff5e11104fa40428d2737d23"
+    },
+    "s1u_phaser_run_cached": {
+      "bytes": 252,
+      "byte_identical": true,
+      "elite_sha256": "400a6358549d40ff83a2b927cca290c3fa599cb737d0a6a1466add7c2716eabe",
+      "pro_sha256": "400a6358549d40ff83a2b927cca290c3fa599cb737d0a6a1466add7c2716eabe"
+    },
+    "s1c_render": {
+      "bytes": 4684,
+      "byte_identical": false,
+      "elite_sha256": "9d8907e8ad8a756a820a58bce74bd8657cd75e73270dec9b52d3d7ef5635c33f",
+      "pro_sha256": "876804e87d1235da09769004875c90f2064c82535b9e063298a1f4c5299f15ba"
+    },
+    "s1u_phaser_run": {
+      "bytes": 32,
+      "byte_identical": true,
+      "elite_sha256": "53f4a30813c8f33ec1748031e697444c2559c0e3078315ee20ad717a5069d701",
+      "pro_sha256": "53f4a30813c8f33ec1748031e697444c2559c0e3078315ee20ad717a5069d701"
+    },
+    "split_upper": {
+      "bytes": 414,
+      "byte_identical": true,
+      "elite_sha256": "fb2bd561d5cd6c244a00c4c5c0bc0fdc3df1497109a98200c8492e8ba3cb7699",
+      "pro_sha256": "fb2bd561d5cd6c244a00c4c5c0bc0fdc3df1497109a98200c8492e8ba3cb7699"
+    },
+    "phaser_ch": {
+      "bytes": 332,
+      "byte_identical": true,
+      "elite_sha256": "f6e6be18239b5850d6cfc95bf4da2f77877d31c377589a957ee5205619fd4440",
+      "pro_sha256": "f6e6be18239b5850d6cfc95bf4da2f77877d31c377589a957ee5205619fd4440"
+    },
+    "voice_run": {
+      "bytes": 472,
+      "byte_identical": true,
+      "elite_sha256": "c567ba5b302714e7626e598be1c285843da6ba8cd0723946c68e4ace0c79fc17",
+      "pro_sha256": "c567ba5b302714e7626e598be1c285843da6ba8cd0723946c68e4ace0c79fc17"
+    },
+    "silent_advance": {
+      "bytes": 1154,
+      "byte_identical": false,
+      "elite_sha256": "5094f628b772439f04a22626e29c7557e68c5fcd5855b3d049cbe21575e42b03",
+      "pro_sha256": "65f300789487003412cb3ce7fcfa0a919049396f040da1f1578111a8a258c982"
+    }
+  },
+  "explained_model_operand_differences": {
+    "s1c_render": {
+      "differing_byte_offsets": [
+        530,
+        1658,
+        1828
+      ],
+      "cause": "Encoded immediate pointer to the end of model-specific smooth_bits table; all19 table bytes identical."
+    },
+    "silent_advance": {
+      "differing_byte_offsets": [
+        108
+      ],
+      "cause": "Encoded immediate pointer to the end of model-specific smooth_bits table; all19 table bytes identical."
+    }
+  },
+  "smooth_bits_identity": {
+    "elite": {
+      "address": "0x2077bbc",
+      "bytes": 19,
+      "end": "0x2077bcf",
+      "sha256": "c08e9c161af05019c151f6623f64b27900fdf6e3dffbae6744d4db39f54e7dad"
+    },
+    "pro": {
+      "address": "0x2077bb2",
+      "bytes": 19,
+      "end": "0x2077bc5",
+      "sha256": "c08e9c161af05019c151f6623f64b27900fdf6e3dffbae6744d4db39f54e7dad"
+    }
+  },
+  "baseline_function_extraction": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/phase-floor-reference-functions/function-extraction.json",
+    "bytes": 3487,
+    "sha256": "f3d1ab4cfdc1aa3bb4289f06767129201d6b0a4ed0c91a17c54c1b011178b123"
+  },
+  "baseline_phaser_frames": {
+    "s1u_phaser_run": {
+      "saved_register_bytes": 48,
+      "local_bytes": 16,
+      "own_frame_bytes": 64,
+      "symbol_bytes": 236
+    },
+    "silent_advance": {
+      "saved_register_bytes": 52,
+      "local_bytes": 92,
+      "own_frame_bytes": 144,
+      "symbol_bytes": 1154
+    },
+    "phaser_ch": {
+      "saved_register_bytes": 52,
+      "local_bytes": 24,
+      "own_frame_bytes": 76,
+      "symbol_bytes": 332
+    }
+  },
+  "size_changes_vs_phase_floor": {
+    "renderer_bytes": 58,
+    "phaser_body_plus_public_wrapper_bytes": 48,
+    "named_code_net_bytes": 106,
+    "permanent_bytes": 108,
+    "packaged_app_bytes": 112
+  },
+  "stack_changes_vs_phase_floor": {
+    "main_renderer_own_frame_bytes": 8,
+    "cached_body_own_frame_vs_original_phaser_bytes": 0,
+    "new_public_wrapper_own_frame_bytes": 40,
+    "silent_advance_own_frame_bytes": 0,
+    "generic_own_frame_bytes": 0,
+    "main_direct_phaser_chain_added_own_frames_bytes": 8,
+    "main_silent_phaser_chain_added_own_frames_bytes": 48
+  },
+  "stack_limitation": "Own static frames do not bound complete call depth or interrupts. No runtime stack-marker capture for this candidate yet.",
+  "firmware_guests_launched": false,
+  "host_proof": {
+    "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/receipt.json",
+    "bytes": 153848,
+    "sha256": "1a7742a40d893078de140b718adc127e0cbdf013a1efd035b2d713f0f63371ee"
+  },
+  "heavy_window_released": true
+}

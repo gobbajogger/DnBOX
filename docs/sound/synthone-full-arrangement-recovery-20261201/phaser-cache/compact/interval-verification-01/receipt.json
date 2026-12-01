@@ -1,0 +1,232 @@
+{
+  "status": "INTEGER_INTERVAL_IDENTITY_PASS",
+  "compiler": {
+    "path": "/usr/bin/x86_64-linux-gnu-gcc-14",
+    "bytes": 1162264,
+    "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f"
+  },
+  "compiler_version": "cc (Debian 14.2.0-19) 14.2.0",
+  "source": {
+    "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval.c",
+    "bytes": 5169,
+    "sha256": "262594b4690c98f42fe43a43ea82ecdfadc02253da27bfbfa3cf6a3ca8d4a448"
+  },
+  "runner": {
+    "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/check_interval.py",
+    "bytes": 1915,
+    "sha256": "d429411fc42750f9cf93ba8bfc20f5bd11dc429af7e71e36005fb0779fe83e3e"
+  },
+  "steps": [
+    {
+      "name": "mutant-1-build",
+      "command": [
+        "/usr/bin/cc",
+        "-std=c11",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all",
+        "-DMUTANT=1",
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval.c",
+        "-o",
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/mutant-1"
+      ],
+      "returncode": 0,
+      "expected": 0,
+      "log": {
+        "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/mutant-1-build.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "mutant-1",
+      "command": [
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/mutant-1"
+      ],
+      "returncode": 3,
+      "expected": 3,
+      "log": {
+        "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/mutant-1.log",
+        "bytes": 154,
+        "sha256": "5e96bfdfdf322afd1421981d6b3d7898e0e7c7b94eb40e20cd3bbb434037cce6"
+      },
+      "result": {
+        "status": "MISMATCH",
+        "mutant": 1,
+        "bits": 8,
+        "state": "0000000000000000",
+        "out": "00000000000000fc",
+        "size": 1,
+        "length": 4,
+        "reference": 1,
+        "previous": 1,
+        "proposed": 0
+      }
+    },
+    {
+      "name": "mutant-2-build",
+      "command": [
+        "/usr/bin/cc",
+        "-std=c11",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all",
+        "-DMUTANT=2",
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval.c",
+        "-o",
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/mutant-2"
+      ],
+      "returncode": 0,
+      "expected": 0,
+      "log": {
+        "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/mutant-2-build.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "mutant-2",
+      "command": [
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/mutant-2"
+      ],
+      "returncode": 3,
+      "expected": 3,
+      "log": {
+        "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/mutant-2.log",
+        "bytes": 154,
+        "sha256": "103a44ce0ea0727cc87cc361e3183a17b2ad5fedfd089a847e39baa766f4cd21"
+      },
+      "result": {
+        "status": "MISMATCH",
+        "mutant": 2,
+        "bits": 8,
+        "state": "0000000000000000",
+        "out": "0000000000000001",
+        "size": 1,
+        "length": 4,
+        "reference": 1,
+        "previous": 1,
+        "proposed": 0
+      }
+    },
+    {
+      "name": "mutant-3-build",
+      "command": [
+        "/usr/bin/cc",
+        "-std=c11",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all",
+        "-DMUTANT=3",
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval.c",
+        "-o",
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/mutant-3"
+      ],
+      "returncode": 0,
+      "expected": 0,
+      "log": {
+        "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/mutant-3-build.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "mutant-3",
+      "command": [
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/mutant-3"
+      ],
+      "returncode": 3,
+      "expected": 3,
+      "log": {
+        "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/mutant-3.log",
+        "bytes": 155,
+        "sha256": "a2b1da4536499eb2383ee94646dd5875032cffa5fabc349f390bc4b83bc28cbc"
+      },
+      "result": {
+        "status": "MISMATCH",
+        "mutant": 3,
+        "bits": 32,
+        "state": "0000000000000001",
+        "out": "0000000000000000",
+        "size": 1,
+        "length": 4,
+        "reference": 0,
+        "previous": 0,
+        "proposed": 1
+      }
+    },
+    {
+      "name": "correct-build",
+      "command": [
+        "/usr/bin/cc",
+        "-std=c11",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all",
+        "-DMUTANT=0",
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval.c",
+        "-o",
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/correct"
+      ],
+      "returncode": 0,
+      "expected": 0,
+      "log": {
+        "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/correct-build.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "correct",
+      "command": [
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/correct"
+      ],
+      "returncode": 0,
+      "expected": 0,
+      "log": {
+        "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/correct.log",
+        "bytes": 320,
+        "sha256": "d1a0aa49070c85d949199d79fc9c9e390f90517e7e81d0a44a800e3795138b26"
+      },
+      "result": {
+        "status": "PASS",
+        "mutant": 0,
+        "domains": [
+          {
+            "bits": 8,
+            "cases": 3928288,
+            "wrapped_subtractions": 1967960,
+            "overlaps": 269920,
+            "adjacent": 30528
+          },
+          {
+            "bits": 32,
+            "cases": 1383876,
+            "wrapped_subtractions": 638130,
+            "overlaps": 224320,
+            "adjacent": 81221
+          },
+          {
+            "bits": 64,
+            "cases": 1383876,
+            "wrapped_subtractions": 637521,
+            "overlaps": 224319,
+            "adjacent": 81221
+          }
+        ]
+      }
+    }
+  ]
+}

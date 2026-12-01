@@ -1,0 +1,234 @@
+{
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-pro/smk37/x0x.elf",
+    "bytes": 671580,
+    "sha256": "5f28aa544e602ea474b30ee1a0a8d191803b6b10db55b14903d7768568502585"
+  },
+  "functions": {
+    "s1u_phaser_run_cached": {
+      "address": "0x200a048",
+      "bytes": 252,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x200a048",
+        "--stop-address=0x200a144",
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "8a3582ffd543421767d607941f7eb5ed164a8412a97d2aee6584fe4ff3a2f027",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/s1u_phaser_run_cached.function.txt",
+      "listing_sha256": "d061e6e60e183fda483d309276ee6bce7166fd6f8dacb6c7200acc159829076a",
+      "stack_operations": [
+        " 200a048:    7e 04             \t[--sp] = {rets, r14-r4}",
+        " 200a04a:    e2 9c             \tsp += -16",
+        " 200a140:    02 84             \tsp += 16",
+        " 200a142:    5e 04             \t{pc, r14-r4} = [sp++]"
+      ]
+    },
+    "s1u_phaser_run": {
+      "address": "0x200b390",
+      "bytes": 32,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x200b390",
+        "--stop-address=0x200b3b0",
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "7ccf202544625a88d987c8ed1505ef9440ad76f04c7962ba8bedc6a8d0d37e32",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/s1u_phaser_run.function.txt",
+      "listing_sha256": "0f609092ea82fbba8f226ca0639c380d39174434b6fd9ac6ce5ff20bbdd76e01",
+      "stack_operations": [
+        " 200b390:    77 04             \t[--sp] = {rets, r7-r4}",
+        " 200b392:    e2 9b             \tsp += -20",
+        " 200b3ac:    02 85             \tsp += 20",
+        " 200b3ae:    57 04             \t{pc, r7-r4} = [sp++]"
+      ]
+    },
+    "phaser_ch": {
+      "address": "0x200c0b0",
+      "bytes": 332,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x200c0b0",
+        "--stop-address=0x200c1fc",
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "ecf27d13304e9233077603188cf5419eb43cfd357e5fbdc5f7033d1519342b66",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/phaser_ch.function.txt",
+      "listing_sha256": "25a0ca23433d890893fd7242e44ec7208e83050096140d93d642f372254e0ac4",
+      "stack_operations": [
+        " 200c0b0:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 200c0b2:    e2 9a             \tsp += -24",
+        " 200c1f8:    02 86             \tsp += 24",
+        " 200c1fa:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "phaser_stage_cos": {
+      "address": "0x200a02e",
+      "bytes": 26,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x200a02e",
+        "--stop-address=0x200a048",
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "a52ac103ad40fd1fe9c3c135b2cb1c5c996c12ce42774c93877e9fd6f5491a0a",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/phaser_stage_cos.function.txt",
+      "listing_sha256": "a36b5f32799b3798ed2bc390d5e2f624800ff403b5f467be803d22657c241519",
+      "stack_operations": []
+    },
+    "silent_advance": {
+      "address": "0x201ec24",
+      "bytes": 1154,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x201ec24",
+        "--stop-address=0x201f0a6",
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "8b7e0ef776a756e68d888558e35856f75d61732fa7d36ff1ef802292b8c6124d",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/silent_advance.function.txt",
+      "listing_sha256": "94020cf8e6b988bd3ee66571f4d8ced0e8bb6a3ca8f9f50d2f338ace9a91ac20",
+      "stack_operations": [
+        " 201ec24:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 201ec26:    e2 89             \tsp += -92",
+        " 201f0a2:    02 97             \tsp += 92",
+        " 201f0a4:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "s1c_render": {
+      "address": "0x200a144",
+      "bytes": 4684,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x200a144",
+        "--stop-address=0x200b390",
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "27f607c4e51bd4369327611a0c8684baeac3de7ae621912cceee0c42c303c795",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/s1c_render.function.txt",
+      "listing_sha256": "1afcec960898000d06875b37ca8d29d741ecd77237f1c5fd6bef0312f4d333ca",
+      "stack_operations": [
+        " 200a144:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 200a146:    f0 e8 c8 1c       \tsp += -824",
+        " 200b376:    f0 e8 38 03       \tsp += 824",
+        " 200b37a:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "voice_run_generic": {
+      "address": "0x20070ca",
+      "bytes": 2696,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x20070ca",
+        "--stop-address=0x2007b52",
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "0e6ce4fae55725555a79c9dda79929a82863b7d0e5a4bf6ba4870919b78b5805",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/voice_run_generic.function.txt",
+      "listing_sha256": "72eec6e2248476b4c257aa3e2c6a0df65e6a06c041c0899774743065b77b98c0",
+      "stack_operations": [
+        " 20070ca:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 20070cc:    e2 96             \tsp += -40",
+        " 2007a86:    02 8a             \tsp += 40",
+        " 2007a88:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "split_upper": {
+      "address": "0x200b3b0",
+      "bytes": 414,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x200b3b0",
+        "--stop-address=0x200b54e",
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "b343ad39f6cf60c98bb81696af7ee8055764e8e329b62d70be632f0652d0a243",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/split_upper.function.txt",
+      "listing_sha256": "3c5b41b873cf033c1213ec032fbdd803bde496a97d449eb9025f01f833d43bee",
+      "stack_operations": [
+        " 200b3b0:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 200b3b2:    e2 95             \tsp += -44",
+        " 200b54a:    02 8b             \tsp += 44",
+        " 200b54c:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "voice_run": {
+      "address": "0x201c0c2",
+      "bytes": 472,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x201c0c2",
+        "--stop-address=0x201c29a",
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "28a026974340e0005432625d406cdb333d606f68753f761fc09c6662fe48c49b",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/voice_run.function.txt",
+      "listing_sha256": "21aefd427f0af47906d8094ac507d8efcba6d3969b861befe3c2c18d3ec33d57",
+      "stack_operations": [
+        " 201c0c2:    7a 04             \t[--sp] = {rets, r10-r4}",
+        " 201c1fc:    5a 04             \t{pc, r10-r4} = [sp++]",
+        " 201c298:    5a 04             \t{pc, r10-r4} = [sp++]"
+      ]
+    },
+    "shape_morph": {
+      "address": "0x2006d54",
+      "bytes": 520,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x2006d54",
+        "--stop-address=0x2006f5c",
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "add0bbd1c840b9c99c3bf01a2456241c66a2898cfe269202841cd8a80e2964ac",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/shape_morph.function.txt",
+      "listing_sha256": "4e7104fabcee64078ca1917af030c93cce7a749689923695d60ac05aa89a7c40",
+      "stack_operations": [
+        " 2006d54:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 2006d56:    e2 9c             \tsp += -16",
+        " 2006f58:    02 84             \tsp += 16",
+        " 2006f5a:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    },
+    "osc_pair": {
+      "address": "0x2006f5c",
+      "bytes": 366,
+      "command": [
+        "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+        "-d",
+        "--mcpu=r3",
+        "--start-address=0x2006f5c",
+        "--stop-address=0x20070ca",
+        "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-pro/smk37/x0x.elf"
+      ],
+      "raw_output_sha256": "ae37f4c2a467c179552495e6e2983527a3000ded47fba3667ae0ec3de397464a",
+      "listing_path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/osc_pair.function.txt",
+      "listing_sha256": "61984919dc91c4732c3911325090e6cde571626589e7cdadaa6892c3696c67a3",
+      "stack_operations": [
+        " 2006f5c:    7f 04             \t[--sp] = {rets, r15-r4}",
+        " 2006f5e:    e2 99             \tsp += -28",
+        " 20070c6:    02 87             \tsp += 28",
+        " 20070c8:    5f 04             \t{pc, r15-r4} = [sp++]"
+      ]
+    }
+  }
+}

@@ -1,0 +1,76 @@
+ 200a048:    7e 04             	[--sp] = {rets, r14-r4}
+ 200a04a:    e2 9c             	sp += -16
+ 200a04c:    c6 14             	r14 = 0
+ 200a04e:    35 16             	r5 = r3
+ 200a050:    2a 16             	r10 = r2
+ 200a052:    1b 16             	r11 = r1
+ 200a054:    07 16             	r7 = r0
+ 200a056:    0e e8 73 58       	iff (r5 == r14) goto 230 <s1u_phaser_run_cached+0xF8 : 200a140 >
+ 200a05a:    01 30             	r1 = [sp+64]
+ 200a05c:    d4 e9 4c d0       	r13 = [sp+76]
+ 200a060:    c2 ff 70 77 d6 3d 	r2 = 1037465456 <_xdata_end+0x3BCBC7E2 : 3dd67770 >
+ 200a066:    70 60             	r0 = [r7+0] 
+ 200a068:    3f f5 12 12       	r1 = r1 * r2 (f)  #
+ 200a06c:    04 34             		 r4 = [sp+80]
+ 200a06e:    3f e5 13 6d       	r6 = r1 / r13 (f)
+ 200a072:    80 ea 29 13       	call 9810 <fm_sinf : 200c6c8 >
+ 200a076:    09 d6             	r9 = r0  #
+ 200a078:    71 60             		 r1 = [r7+0] 
+ 200a07a:    10 16             	r0 = r1
+ 200a07c:    bf ea 3f e6       	call -13186 <fm_cosf : 2006cfe >
+ 200a080:    08 d6             	r8 = r0  #
+ 200a082:    71 60             		 r1 = [r7+0] 
+ 200a084:    3f e5 60 21       	r2 = r6 + r1 (f)
+ 200a088:    c1 ff db 0f c9 c0 	r1 = 3234402267 <_xdata_end+0xBEBE604C : c0c90fda >
+ 200a08e:    3f e5 20 11       	r1 = r2 + r1 (f)
+ 200a092:    c3 ff db 0f c9 40 	r3 = 1086918619 <_xdata_end+0x3EBE604C : 40c90fda >
+ 200a098:    92 ee 80 03       	iff (r2 u<= r3) {
+ 200a09c:    21 16             		r1 = r2
+ 200a09e:    d4 e9 48 c0       	r12 = [sp+72]
+ 200a0a2:    f1 60             	[r7+0] = r1
+ 200a0a4:    04 43             	if (r4 == 0) goto 6 <s1u_phaser_run_cached+0x64 : 200a0ac >
+ 200a0a6:    46 60             	r6 = [r4+0] 
+ 200a0a8:    0e ed 14 68       	iff (r6 >= r14) goto 40 <s1u_phaser_run_cached+0x8C : 200a0d4 >
+ 200a0ac:    00 31             	r0 = [sp+68]
+ 200a0ae:    c1 ff d0 0f 49 c0 	r1 = 3226013648 <_xdata_end+0xBE3E6042 : c0490fd0 >
+ 200a0b4:    3f e5 02 01       	r0 = r0 * r1 (f)
+ 200a0b8:    3f e5 03 0d       	r0 = r0 / r13 (f)
+ 200a0bc:    bf ea d8 c2       	call -31312 <fm_expf : 2002670 >
+ 200a0c0:    e1 e0 40 e4       	r1 = r14 + 0xC0000000
+ 200a0c4:    3f e5 02 e1       	r14 = r0 * r1 (f)
+ 200a0c8:    3f e5 02 60       	r6 = r0 * r0 (f)
+ 200a0cc:    04 45             	if (r4 == 0) goto 10 <s1u_phaser_run_cached+0x90 : 200a0d8 >
+ 200a0ce:    24 eb 40 40       	[r4+] = {r14, r6}
+ 200a0d2:    04 82             	goto 4 <s1u_phaser_run_cached+0x90 : 200a0d8 >
+ 200a0d4:    d0 ec 44 e0       	r14 = [r4+4]
+ 200a0d8:    d0 ec b0 20       	r2 = [r11+0]
+ 200a0dc:    d0 e9 09 c0       	d[sp+8] = r13_r12
+ 200a0e0:    d4 e9 05 e0       	[sp+4] = r14
+ 200a0e4:    78 84             	r0 = r7 + 4
+ 200a0e6:    01 f1 64 70       	r1 = r7 + 100  #
+ 200a0ea:    86 20             		 [sp] = r6
+ 200a0ec:    93 16             	r3 = r9
+ 200a0ee:    80 ea df 0f       	call 8126 <phaser_ch : 200c0b0 >
+ 200a0f2:    d0 ec a0 20       	r2 = [r10+0]
+ 200a0f6:    04 16             	r4 = r0
+ 200a0f8:    d0 e9 09 c0       	d[sp+8] = r13_r12
+ 200a0fc:    d4 e9 05 e0       	[sp+4] = r14
+ 200a100:    00 f1 34 70       	r0 = r7 + 52  #
+ 200a104:    86 20             		 [sp] = r6
+ 200a106:    01 e1 68 70       	r1 = r7 + 104
+ 200a10a:    83 16             	r3 = r8
+ 200a10c:    80 ea d0 0f       	call 8096 <phaser_ch : 200c0b0 >
+ 200a110:    d0 ec b0 10       	r1 = [r11+0]
+ 200a114:    3f e5 42 25       	r2 = r4 * r5 (f)
+ 200a118:    60 e0 7e 35       	r3 = 0x3F800000
+ 200a11c:    3f e5 31 35       	r3 = r3 - r5 (f)
+ 200a120:    3f e5 32 11       	r1 = r3 * r1 (f)
+ 200a124:    3f e5 20 11       	r1 = r2 + r1 (f)
+ 200a128:    d0 ec b1 10       	[r11+0] = r1
+ 200a12c:    d0 ec a0 10       	r1 = [r10+0]
+ 200a130:    3f e5 02 05       	r0 = r0 * r5 (f)
+ 200a134:    3f e5 32 11       	r1 = r3 * r1 (f)
+ 200a138:    3f e5 00 01       	r0 = r0 + r1 (f)
+ 200a13c:    d0 ec a1 00       	[r10+0] = r0
+ 200a140:    02 84             	sp += 16
+ 200a142:    5e 04             	{pc, r14-r4} = [sp++]

@@ -1,0 +1,167 @@
+{
+  "status": "CLEAN_COMPACT_PHASER_CACHE_SOURCE_PREPARED",
+  "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source",
+  "base_commit": "f56bcc68de82700a6140bea8c577ab2138b62cca",
+  "phase_floor_ancestor": "271f496044bbb7162da0dc0b20111c51a4375a7c",
+  "branch": "lane/synthone-phaser-cache-compact-native-20261201",
+  "commit": "7eaab7d13e2d05434040dd20d823595445dbdf3a",
+  "tree": "fc693f018187d8ba7460ef0c95f682647c9e670c",
+  "firmware_tree": "71f39ddd54622070efeaa14278be7b1db7673aff",
+  "revision_patch": {
+    "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/revision.patch",
+    "bytes": 1986,
+    "sha256": "8a611dbf4224f55ed7d943633a061fa21f3406338905717e1340b7d36e117aaa"
+  },
+  "source_files": {
+    "firmware/src/dsp/s1c/s1c.c": {
+      "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/firmware/src/dsp/s1c/s1c.c",
+      "bytes": 153074,
+      "sha256": "0508df3ea54cb2cea59f210a181a570d091006d2a051be93dd654b3c4b4fc4b1"
+    },
+    "firmware/src/dsp/s1c/s1u.c": {
+      "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/firmware/src/dsp/s1c/s1u.c",
+      "bytes": 23988,
+      "sha256": "1af516d7d065bd8e16105f83b1d152c1690ced4b21f4a8e25b1648d4501afb2d"
+    },
+    "firmware/src/dsp/s1c/s1u.h": {
+      "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/firmware/src/dsp/s1c/s1u.h",
+      "bytes": 6849,
+      "sha256": "331bd528c5eb7cfcfb02ae664c370a9561d84d101777d846225b09b0b0c6e463"
+    }
+  },
+  "host_proof": {
+    "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/receipt.json",
+    "bytes": 153848,
+    "sha256": "1a7742a40d893078de140b718adc127e0cbdf013a1efd035b2d713f0f63371ee"
+  },
+  "interval_proofs": [
+    {
+      "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/receipt.json",
+      "bytes": 7177,
+      "sha256": "737c298dbb940450d921d9e10785de874c1d0d18c2d70e92bdaa81a30001b06d"
+    },
+    {
+      "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-shared-base-verification-01/receipt.json",
+      "bytes": 7441,
+      "sha256": "44a11ccaa519d925838b4636deb4abb940a608d5fb1044d944df9d67e4428fb8"
+    }
+  ],
+  "build_driver": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_phaser_cache_compact.py",
+    "bytes": 12234,
+    "sha256": "2404e87298a202699369d9cf8a642bb71ad6050de878cf4942ae727ba5f7e5f2"
+  },
+  "driver_parent": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_phaser_cache.py",
+    "bytes": 12234,
+    "sha256": "329bb41d2cf94a462b06d866352892a98b495b454238711a07a0ee1d9b6e4cf9"
+  },
+  "flags": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-direct-flags.txt",
+    "bytes": 3195,
+    "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+  },
+  "commands": [
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/firmware",
+      "worktree",
+      "add",
+      "-b",
+      "lane/synthone-phaser-cache-compact-native-20261201",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source",
+      "f56bcc68de82700a6140bea8c577ab2138b62cca"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source",
+      "apply",
+      "--check",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/revision.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source",
+      "apply",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/revision.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source",
+      "diff",
+      "--name-only"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source",
+      "diff",
+      "--check"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source",
+      "add",
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source",
+      "commit",
+      "-m",
+      "Compact the fixed phaser coefficient-cache admission",
+      "-m",
+      "Use the proved unsigned disjoint interval and initialize only the cache sentinel. Leave mix bypass at the public shared helper and retain exact fixed-point, frame-count and alias guards."
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source",
+      "rev-parse",
+      "HEAD^{tree}"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source",
+      "rev-parse",
+      "HEAD:firmware"
+    ]
+  ],
+  "started_utc": "2026-12-01T10:23:13.411557+00:00",
+  "ended_utc": "2026-12-01T10:23:15.480338+00:00",
+  "build_or_guest_started": false,
+  "planned_profiles": [
+    "recovery-phaser-cache-compact-elite",
+    "recovery-phaser-cache-compact-pro"
+  ],
+  "authorization": "Root granted Elite fit/full closure/idle then Pro sequentially only if Elite passes; no guest",
+  "fmac_composed": false
+}

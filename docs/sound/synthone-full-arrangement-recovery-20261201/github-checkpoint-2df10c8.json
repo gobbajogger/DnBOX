@@ -1,0 +1,15 @@
+{
+  "repository": "gobbajogger/DnBOX",
+  "branch": "lane/sound-full-arrangement-recovery-20261201",
+  "remote_commit": "2df10c8a7c993cb38cce9ab3a7e30cceba29419f",
+  "local_checkpoint": "657c43d686f307fd2b9d7f29a5759ec2bdd15238",
+  "verified_root_tree": "7280c1171b064beb4d4306b84bdb86d9296c4f63",
+  "firmware_subtree": "1a02b726632aad8aaa4276df2e337ab7eac41f12",
+  "readback_report_blob": "1d3f3c2751e72028b3891e6b1cf4e0674a06f5f3",
+  "readback_history_metadata_blob": "e15bdd39b6cfbeae0a9de1188e432c2f29bba68e",
+  "file_delta_count": 83,
+  "evidence_files": 438,
+  "transport": "Connected GitHub Git-data API, non-force expected-head update",
+  "qualification": "Both native models fit; bounded native semantic proofs PASS; both strict full-scene timing/zero-dropout/full-tail gates FAIL",
+  "public_url": "https://github.com/gobbajogger/DnBOX/commit/2df10c8a7c993cb38cce9ab3a7e30cceba29419f"
+}

@@ -1,0 +1,41 @@
+--- /workspace/scratch/108720a099e0/recovery-runtime/run_placement_trial.py
++++ /workspace/scratch/108720a099e0/recovery-runtime/run_phaser_cache_compact_trial.py
+@@ -178,9 +178,24 @@
+     build, source = checked_build(args.elite_receipt, "elite")
+     pro, pro_source = checked_build(args.pro_receipt, "pro")
+     assert build["source_after"] == pro["source_after"] and source == pro_source
+-    # The matched layout remains valid: all persistent-structure headers are unchanged.
++    # Permit only this exact declaration-only header delta; every type/member
++    # remains byte-identical to the pinned baseline after removing that block.
++    assert build["source_after"]["commit"] == "7eaab7d13e2d05434040dd20d823595445dbdf3a"
+     headers = git(source, "diff", "--name-only", BASE, "--", "firmware/**/*.h").splitlines()
+-    assert set(headers) <= {"firmware/hal/fm_mac.h"}, headers
++    assert set(headers) == {"firmware/hal/fm_mac.h", "firmware/src/dsp/s1c/s1u.h"}, headers
++    header_path = source / "firmware/src/dsp/s1c/s1u.h"
++    header = header_path.read_bytes()
++    assert hashlib.sha256(header).hexdigest() == "331bd528c5eb7cfcfb02ae664c370a9561d84d101777d846225b09b0b0c6e463"
++    declaration = b'#if DNBOX_DIAG_S1_FIXED_WET_COEFFS\n/* Private per-render cache: initialize coefficients[0] negative, and reuse\n * only while width and sample rate remain identical. NULL keeps fallback. */\nvoid s1u_phaser_run_cached(s1u_phaser *p, float *l, float *r, float mix, float rate,\n                          float width_hz, float feedback, float sr, float coefficients[2]);\n#endif\n'
++    assert header.count(declaration) == 1
++    stripped_header = header.replace(declaration, b"", 1)
++    baseline_header = subprocess.check_output(["git", "-C", str(source), "show", BASE + ":firmware/src/dsp/s1c/s1u.h"])
++    assert stripped_header == baseline_header
++    assert hashlib.sha256(baseline_header).hexdigest() == "6ce036dfb26ff4d6713b7eb958b3c65de57e855881325b96896f42eb1c1e308a"
++    header_gate = dict(header=identity(header_path), declaration_only=True,
++                      removed_declaration_sha256=hashlib.sha256(declaration).hexdigest(),
++                      stripped_header_sha256=hashlib.sha256(stripped_header).hexdigest(),
++                      exact_baseline_header_equal=True)
+     assert identity(source / "experiments/sound-hardware-v1/selected-native/run.py")["sha256"] == "8a293578a63399fcedc65cd68ae976f9f77516007e4e73ec50350d1d6410b152"
+     assert identity(R / "public-build/release/fm1-live")["sha256"] == "cc5d6787ecded77cf8551643c056a3b09da550c97e648939d7c39981292c7ed9"
+     layout = identity(BENCH / "layouts/target-layout.bin")
+@@ -188,9 +203,9 @@
+     symbols = subprocess.check_output(["nm", "-S", build["artifacts"]["elf"]["path"]], text=True, stderr=subprocess.DEVNULL)
+     bass = next(line.split() for line in symbols.splitlines() if line.endswith(" original_bass"))
+     assert int(bass[1], 16) == 2 * struct.unpack_from("<I", (BENCH / "layouts/target-layout.bin").read_bytes())[0]
+-    context = dict(scope="Matched placement candidate measurement; not full qualification", native_source=build["source_after"],
++    context = dict(scope="Matched compact phaser-cache candidate measurement; not full qualification", native_source=build["source_after"],
+                    elite_build=identity(args.elite_receipt), pro_build=identity(args.pro_receipt), fixture_files=fixtures(),
+-                   fixture_context=git(SOURCE, "rev-parse", "HEAD"), layout=layout, layout_reuse_basis="Identical flags and all persistent-structure headers; original_bass native symbol size checked",
++                   fixture_context=git(SOURCE, "rev-parse", "HEAD"), layout=layout, header_layout_gate=header_gate, layout_reuse_basis="Identical flags and persistent types: exact six-line API declaration removed reproduces baseline header bytes; original_bass native symbol size checked",
+                    elf=build["artifacts"]["elf"], emulator=identity(R / "public-build/release/fm1-live"), driver=identity(__file__))
+     if args.action == "stage":
+         for preset in (660, 893):

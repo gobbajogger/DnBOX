@@ -1,0 +1,177 @@
+{
+  "status": "STATIC_CACHE_CALL_PATHS_VERIFIED",
+  "scope": "Audited linked instructions and selected transfer double-decode; not native numerical or timing proof",
+  "elf": {
+    "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-pro/smk37/x0x.elf",
+    "bytes": 671580,
+    "sha256": "5f28aa544e602ea474b30ee1a0a8d191803b6b10db55b14903d7768568502585"
+  },
+  "source": "7eaab7d13e2d05434040dd20d823595445dbdf3a",
+  "entry_abi": {
+    "registers": {
+      "r0": "phaser state",
+      "r1": "left sample pointer",
+      "r2": "right sample pointer",
+      "r3": "mix"
+    },
+    "entry_stack_offsets": {
+      "0": "rate",
+      "4": "width",
+      "8": "feedback",
+      "12": "sample rate",
+      "16": "coefficient pair pointer"
+    },
+    "cached_own_frame_bytes": 64,
+    "coefficient_argument_load_after_prologue": "[sp+80] at0x0200a06c"
+  },
+  "zero_mix": {
+    "compare_pc": "0x0200a056",
+    "return_pc": "0x0200a140",
+    "observation": "Floating equality branch reaches epilogue before phaser, sample or coefficient-buffer loads."
+  },
+  "coefficient_paths": {
+    "phase_store_before_cache_test": "0x0200a0a2",
+    "null_test": "0x0200a0a4",
+    "first_word_load": "0x0200a0a6",
+    "hit_test": "0x0200a0a8",
+    "miss_exp_call": "0x0200a0bc",
+    "miss_pair_store": "0x0200a0ce",
+    "hit_second_word_load": "0x0200a0d4",
+    "channel_calls": [
+      "0x0200a0ee",
+      "0x0200a10c"
+    ],
+    "public_null_argument_store": "0x0200b396",
+    "renderer_sentinel_store": "0x0200a424",
+    "renderer_count_gate": "0x0200a436",
+    "renderer_fixed_point_gate": "0x0200a43e",
+    "renderer_disjoint_checks": [
+      "0x0200a454",
+      "0x0200a462"
+    ],
+    "renderer_cache_pointer_slot": "sp+104",
+    "observation": "The public wrapper forwards null. Main renderer supplies the local pair only through count/fixed-point/disjoint admission. Silent path still calls the public fallback."
+  },
+  "call_sites": [
+    {
+      "pc": "0x200a072",
+      "target": "0x200c6c8",
+      "symbol": "fm_sinf",
+      "encoded": "80 ea 29 13",
+      "operation": "call 9810 <fm_sinf : 200c6c8 >"
+    },
+    {
+      "pc": "0x200a07c",
+      "target": "0x2006cfe",
+      "symbol": "fm_cosf",
+      "encoded": "bf ea 3f e6",
+      "operation": "call -13186 <fm_cosf : 2006cfe >"
+    },
+    {
+      "pc": "0x200a0bc",
+      "target": "0x2002670",
+      "symbol": "fm_expf",
+      "encoded": "bf ea d8 c2",
+      "operation": "call -31312 <fm_expf : 2002670 >"
+    },
+    {
+      "pc": "0x200a0ee",
+      "target": "0x200c0b0",
+      "symbol": "phaser_ch",
+      "encoded": "80 ea df 0f",
+      "operation": "call 8126 <phaser_ch : 200c0b0 >"
+    },
+    {
+      "pc": "0x200a10c",
+      "target": "0x200c0b0",
+      "symbol": "phaser_ch",
+      "encoded": "80 ea d0 0f",
+      "operation": "call 8096 <phaser_ch : 200c0b0 >"
+    },
+    {
+      "pc": "0x200b3a8",
+      "target": "0x200a048",
+      "symbol": "s1u_phaser_run_cached",
+      "encoded": "bf ea 4e f6",
+      "operation": "call -4964 <s1u_phaser_run_cached : 200a048 >"
+    },
+    {
+      "pc": "0x200afb2",
+      "target": "0x200a048",
+      "symbol": "s1u_phaser_run_cached",
+      "encoded": "bf ea 49 f8",
+      "operation": "call -3950 <s1u_phaser_run_cached : 200a048 >"
+    },
+    {
+      "pc": "0x201ef1a",
+      "target": "0x200b390",
+      "symbol": "s1u_phaser_run",
+      "encoded": "bf ea 39 62",
+      "operation": "call -80782 <s1u_phaser_run : 200b390 >"
+    }
+  ],
+  "independent_decoder": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-build/release/fm1-emu",
+    "bytes": 3368952,
+    "sha256": "b7b8f392794537764ad421d3149d2ad2b7ca7220af2cb5d4666a0f98dce887cd"
+  },
+  "decoder_command": [
+    "/workspace/scratch/108720a099e0/recovery-runtime/public-build/release/fm1-emu",
+    "--describe",
+    "/dev/stdin"
+  ],
+  "decoder_input_sha256": "1a957744d8a8174cdbdad586f265a2e4903efcd54fdcab5e0ef21fa07758fc91",
+  "decoder_output": "200a072|T 200c6c8\n200a07c|T 2006cfe\n200a0bc|T 2002670\n200a0ee|T 200c0b0\n200a10c|T 200c0b0\n200b3a8|T 200a048\n200afb2|T 200a048\n201ef1a|T 200b390\n",
+  "function_extraction": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/function-extraction.json",
+    "bytes": 11931,
+    "sha256": "8cd16a71eb89f8fef4bbedca37d677a3d3602bb96f55217ec1596da3347763b7"
+  },
+  "full_closure_audit": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/realtime-playback/audit-layout.py",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-pro/smk37/x0x.elf",
+      "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+      "/workspace/scratch/108720a099e0/recovery-runtime/public-build/release/fm1-emu",
+      "--direct",
+      "--s1-permanent",
+      "--source",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source"
+    ],
+    "cwd": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source",
+    "returncode": 0,
+    "seconds": 0.322,
+    "log": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/audit.log",
+      "bytes": 206,
+      "sha256": "10bb7173764cc8065ee2a827435f14f82ddcdf0983f3bbb5a54d5fec5421c71b"
+    },
+    "summary": [
+      "Permanent code 50540 B, delay-backed code 86180 B, audio queue 0 B",
+      "Pool margin 688 B, 7092 independently decoded relative transfers"
+    ]
+  },
+  "idle_audit": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/tests/host/s1c_idle_native_audit.py",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-pro/smk37/x0x.elf",
+      "--toolchain",
+      "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1",
+      "--json",
+      "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/idle-audit.json"
+    ],
+    "cwd": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source",
+    "returncode": 0,
+    "seconds": 0.306,
+    "log": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/idle-audit.log",
+      "bytes": 350,
+      "sha256": "70e74b307caafa2935cee246e21db437b8e64d98175003f69ddbb7bdf7481f39"
+    },
+    "summary": []
+  }
+}

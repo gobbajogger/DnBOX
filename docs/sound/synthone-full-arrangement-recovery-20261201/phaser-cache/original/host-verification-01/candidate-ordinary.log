@@ -1,0 +1,16 @@
+preset 893 LBC 1 BCSR 46533.8516 I1 0.748126686 I2 0.82138133
+preset 660 LBC 0 BCSR 19479.5293 I1 0 I2 1
+preset 289 LBC 0 BCSR 48000 I1 0.471649498 I2 0.357476622
+preset 797 LBC 3 BCSR 18382.4512 I1 0.196335077 I2 0.27431047
+preset 518 LBC 3 BCSR 6900.20703 I1 0.9458763 I2 0.946261704
+worker 0 owner 0 0/0/0
+worker 0 owner 1 0/0/0
+worker 1 owner 0 1/16/1
+worker 1 owner 1 1/16/1
+worker 2 owner 0 1/8/1
+worker 2 owner 1 1/8/1
+worker 3 owner 0 1/0/1
+worker 3 owner 1 1/0/1
+worker 4 owner 0 1/0/0
+worker 4 owner 1 1/0/0
+active amp A/D/R 84/731/261 mixed 46 live-retime dirty=1 old=448 final=656

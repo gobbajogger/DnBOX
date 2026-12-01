@@ -1,0 +1,58 @@
+{
+  "status": "MATCHED_INPUTS_AND_NATIVE_PARITY_PINNED",
+  "source": "7eaab7d13e2d05434040dd20d823595445dbdf3a",
+  "native_proof": {
+    "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/run02/receipt.json",
+    "bytes": 233775,
+    "sha256": "c733002b0d4d9a2f4ed0553311fa046cd3abb2f132e15800b849d8b2cc539d88"
+  },
+  "stage_runner": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/run_phaser_cache_compact_trial.py",
+    "bytes": 13585,
+    "sha256": "7a0b483ee7a6d8571453384c2f5229d8504aded6dfe1bed50ec3e74be2d5f600"
+  },
+  "runner_patch": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/staging-runner.patch",
+    "bytes": 4123,
+    "sha256": "9927174368a68e6655336b3203f65bfb648d5c46ae77787720376ff7a1c69c58"
+  },
+  "rows": [
+    {
+      "preset": 660,
+      "owner": "b",
+      "stage_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-phaser-cache-compact-elite-p660-owner-b-receipt.json",
+        "bytes": 7166,
+        "sha256": "bcdc82969934c2eb2a4a77291cf140b44c787ab3f7ab7fe758cbb650e938879d"
+      },
+      "comparison_stage": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-phase-floor-elite-p660-owner-b",
+      "project_and_all150_equal": true,
+      "seed_outside_protected_prefix_equal": true,
+      "planned_usb_script_equal": true,
+      "planned_usb_script": "4400:923058;4403:923458;4406:923758;4409:923b58;4412:923e58;4415:924158",
+      "full1295_tail_verified": true
+    },
+    {
+      "preset": 893,
+      "owner": "a",
+      "stage_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-phaser-cache-compact-elite-p893-owner-a-receipt.json",
+        "bytes": 7191,
+        "sha256": "968367709784c3a88b9f009170aa2b3c906556368808efc68544050d93e262ee"
+      },
+      "comparison_stage": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-phase-floor-elite-p893-owner-a",
+      "project_and_all150_equal": true,
+      "seed_outside_protected_prefix_equal": true,
+      "planned_usb_script_equal": true,
+      "planned_usb_script": "4400:913058;4403:913458;4406:913758;4409:913b58;4412:913e58;4415:914158",
+      "full1295_tail_verified": true
+    }
+  ],
+  "guest_started": false,
+  "clock_mhz": 360,
+  "cycle_ticks": 8,
+  "duration_ms": 8000,
+  "offset_ms": 0,
+  "target_peak_us": 10809,
+  "profiling": false
+}

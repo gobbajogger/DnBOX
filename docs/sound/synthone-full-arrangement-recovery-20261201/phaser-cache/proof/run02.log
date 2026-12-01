@@ -1,0 +1,17 @@
+/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/fixture.c:137:24: warning: unused variable 's1c_smap' [-Wunused-variable]
+    const signed char *s1c_smap=(const signed char*)A_s1c_smap;
+                       ^
+/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/fixture.c:74:20: warning: unused typedef 'cached_fn' [-Wunused-local-typedef]
+    typedef void (*cached_fn)(s1u_phaser*,float*,float*,float,float,float,float,float,float*);
+                   ^
+/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/fixture.c:79:18: warning: unused typedef 'assert_phaser_size' [-Wunused-local-typedef]
+    typedef char assert_phaser_size[(sizeof(s1u_phaser)==108)?1:-1];
+                 ^
+3 warnings generated.
+/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/fixture.c:137:24: warning: unused variable 's1c_smap' [-Wunused-variable]
+    const signed char *s1c_smap=(const signed char*)A_s1c_smap;
+                       ^
+/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/fixture.c:79:18: warning: unused typedef 'assert_phaser_size' [-Wunused-local-typedef]
+    typedef char assert_phaser_size[(sizeof(s1u_phaser)==108)?1:-1];
+                 ^
+2 warnings generated.

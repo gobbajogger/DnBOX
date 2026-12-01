@@ -1,0 +1,112 @@
+diff --git a/firmware/src/dsp/s1c/s1c.c b/firmware/src/dsp/s1c/s1c.c
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -2902,6 +2902,16 @@
+ }
+ #endif
+ 
++#if DNBOX_DIAG_S1_FIXED_WET_COEFFS
++static inline __attribute__((always_inline)) int phaser_output_disjoint(const s1c *s, const float *out, unsigned n)
++{
++    /* Called only for 1..256 valid output frames. Unsigned distances avoid
++     * overflowing endpoint additions or comparing unrelated pointers. */
++    const uintptr_t at = (uintptr_t)out, state = (uintptr_t)s;
++    return at - state >= sizeof *s && state - at >= n * sizeof *out;
++}
++#endif
++
+ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+ {
+     unsigned f, i;
+@@ -2957,6 +2967,13 @@
+ #endif
+     const int wet_coeffs_fixed = moving_n == 0;
+     const float crush_log = wet_coeffs_fixed && n ? log2f(P(BCSR)) : 0.0f;
++    /* Width is smoothed. Reuse only an exact current fixed point, and keep
++     * output writes from changing that control through engine-state aliasing.
++     * The first actual active sample initializes the two local coefficients. */
++    float phaser_coefficients[2] = {-1.0f, 0.0f};
++    float *phaser_cache = wet_coeffs_fixed && n - 1u < 256u && P(PHMIX) != 0.0f &&
++        phaser_output_disjoint(s, outl, n) && phaser_output_disjoint(s, outr, n)
++        ? phaser_coefficients : 0;
+ #endif
+     s1c_cc cm, cr, cw;   /* compressor parameters are not smoothed: coefficients once per block */
+     comp_coef(&cm, P(CMR), P(CMT), P(CMA), P(CMREL), s->sr);
+@@ -3317,7 +3334,11 @@
+ #endif
+         {
+             s1u_autopan(&s->pan_ph, y, P(PANF), P(PANA), s->sr, &L, &R);
++#if DNBOX_DIAG_S1_FIXED_WET_COEFFS
++            s1u_phaser_run_cached(&s->ph, &L, &R, P(PHMIX), P(PHRATE), P(PHW), P(PHFB), s->sr, phaser_cache);
++#else
+             s1u_phaser_run(&s->ph, &L, &R, P(PHMIX), P(PHRATE), P(PHW), P(PHFB), s->sr);
++#endif
+         }
+ #if !S1C_BUSFX
+ #if S1C_LIVE_DELAY
+diff --git a/firmware/src/dsp/s1c/s1u.c b/firmware/src/dsp/s1c/s1u.c
+--- a/firmware/src/dsp/s1c/s1u.c
++++ b/firmware/src/dsp/s1c/s1u.c
+@@ -324,7 +324,13 @@
+     *fb = out;
+     return out;
+ }
++#if DNBOX_DIAG_S1_FIXED_WET_COEFFS
++FM1_RENDER_CODE(s1u_phaser_run_cached)
++void s1u_phaser_run_cached(s1u_phaser *p, float *l, float *r, float pm, float rate,
++                          float width, float fbk, float sr, float coefficients[2])
++#else
+ void s1u_phaser_run(s1u_phaser *p, float *l, float *r, float pm, float rate, float width, float fbk, float sr)
++#endif
+ {
+     if (pm == 0.0f) return;
+     float sl = sinf(p->ph), cl = cosf(p->ph);
+@@ -332,11 +338,31 @@
+     if (p->ph > S1U_TWO_PI) p->ph -= S1U_TWO_PI;
+     /* Both channels use the same width and sample rate. Keep each
+      * coefficient expression and the two channel updates unchanged. */
+-    float g = expf(-3.14159f * width / sr), f4 = g * g, f5 = -2.0f * g;
++    float f4, f5;
++#if DNBOX_DIAG_S1_FIXED_WET_COEFFS
++    if (coefficients && coefficients[0] >= 0.0f) {
++        f4 = coefficients[0]; f5 = coefficients[1];
++    } else
++#endif
++    {
++        float g = expf(-3.14159f * width / sr);
++        f4 = g * g; f5 = -2.0f * g;
++#if DNBOX_DIAG_S1_FIXED_WET_COEFFS
++        if (coefficients) { coefficients[0] = f4; coefficients[1] = f5; }
++#endif
++    }
+     float pl = phaser_ch(p->rec[0], &p->out[0], *l, sl, f4, f5, fbk, sr);
+     float pr = phaser_ch(p->rec[1], &p->out[1], *r, cl, f4, f5, fbk, sr);
+     *l = (1.0f - pm) * *l + pm * pl; *r = (1.0f - pm) * *r + pm * pr;
+ }
++
++#if DNBOX_DIAG_S1_FIXED_WET_COEFFS
++FM1_RENDER_CODE(s1u_phaser_run)
++void s1u_phaser_run(s1u_phaser *p, float *l, float *r, float pm, float rate, float width, float fbk, float sr)
++{
++    s1u_phaser_run_cached(p, l, r, pm, rate, width, fbk, sr, 0);
++}
++#endif
+ 
+ /* ---- bit-crush ---- */
+ void S1_SETUP_CODE(s1u_crush_clock) s1u_crush_clock(s1u_crush *c, float hz, float sr)
+diff --git a/firmware/src/dsp/s1c/s1u.h b/firmware/src/dsp/s1c/s1u.h
+--- a/firmware/src/dsp/s1c/s1u.h
++++ b/firmware/src/dsp/s1c/s1u.h
+@@ -98,6 +98,12 @@
+ /* ---- phaser: four notch allpasses with feedback, notch sweep 100..800 Hz, stereo LFO (sin/cos) ---- */
+ typedef struct { float ph, rec[2][4][3], out[2]; } s1u_phaser;
+ void s1u_phaser_run(s1u_phaser *p, float *l, float *r, float mix, float rate, float width_hz, float feedback, float sr);
++#if DNBOX_DIAG_S1_FIXED_WET_COEFFS
++/* Private per-render cache: initialize coefficients[0] negative, and reuse
++ * only while width and sample rate remain identical. NULL keeps fallback. */
++void s1u_phaser_run_cached(s1u_phaser *p, float *l, float *r, float mix, float rate,
++                          float width_hz, float feedback, float sr, float coefficients[2]);
++#endif
+ 
+ /* ---- bit-crush: sample-and-hold at clock_hz (2048..48000), set the clock at block rate ---- */
+ typedef struct { float idx, n, v, inc; } s1u_crush;

@@ -1,0 +1,156 @@
+{
+  "status": "CLEAN_PHASER_CACHE_SOURCE_PREPARED",
+  "source": "/workspace/scratch/108720a099e0/phaser-cache-native-source",
+  "base_commit": "271f496044bbb7162da0dc0b20111c51a4375a7c",
+  "branch": "lane/synthone-phaser-cache-native-20261201",
+  "commit": "f56bcc68de82700a6140bea8c577ab2138b62cca",
+  "tree": "a425040cc400e564f3f5c51c612c96082245a3f6",
+  "firmware_tree": "e920412f308e39855836debb57c7aa843b95602e",
+  "patch": {
+    "path": "/workspace/scratch/108720a099e0/phaser-cache-recovery/candidate.patch",
+    "bytes": 4884,
+    "sha256": "ee3258e2cc3eee35562d58ce777cf70dfafea512b2a8790a9f111ac17f3cf7c8"
+  },
+  "source_files": {
+    "firmware/src/dsp/s1c/s1c.c": {
+      "path": "/workspace/scratch/108720a099e0/phaser-cache-native-source/firmware/src/dsp/s1c/s1c.c",
+      "bytes": 153120,
+      "sha256": "a6ba9f5e2ea7e2cc8f525e5ca2d3766d1e423dc0c0a51ad7e3ca688331229847"
+    },
+    "firmware/src/dsp/s1c/s1u.c": {
+      "path": "/workspace/scratch/108720a099e0/phaser-cache-native-source/firmware/src/dsp/s1c/s1u.c",
+      "bytes": 23988,
+      "sha256": "1af516d7d065bd8e16105f83b1d152c1690ced4b21f4a8e25b1648d4501afb2d"
+    },
+    "firmware/src/dsp/s1c/s1u.h": {
+      "path": "/workspace/scratch/108720a099e0/phaser-cache-native-source/firmware/src/dsp/s1c/s1u.h",
+      "bytes": 6849,
+      "sha256": "331bd528c5eb7cfcfb02ae664c370a9561d84d101777d846225b09b0b0c6e463"
+    }
+  },
+  "host_proof": {
+    "path": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/receipt.json",
+    "bytes": 141172,
+    "sha256": "c6f0ad7bac0116e96424dbee93428c6ff7d2d6842555aab317ec6db7819610c2"
+  },
+  "build_driver": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_phaser_cache.py",
+    "bytes": 12234,
+    "sha256": "329bb41d2cf94a462b06d866352892a98b495b454238711a07a0ee1d9b6e4cf9"
+  },
+  "driver_parent": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_fmac.py",
+    "bytes": 11940,
+    "sha256": "23911018e2ac6bf5f8a4c822b37b08fa25dd42d8853fd8e7b04c2094616cdaf9"
+  },
+  "flags": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-direct-flags.txt",
+    "bytes": 3195,
+    "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+  },
+  "commands": [
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/firmware",
+      "worktree",
+      "add",
+      "-b",
+      "lane/synthone-phaser-cache-native-20261201",
+      "/workspace/scratch/108720a099e0/phaser-cache-native-source",
+      "271f496044bbb7162da0dc0b20111c51a4375a7c"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-native-source",
+      "apply",
+      "--check",
+      "/workspace/scratch/108720a099e0/phaser-cache-recovery/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-native-source",
+      "apply",
+      "/workspace/scratch/108720a099e0/phaser-cache-recovery/candidate.patch"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-native-source",
+      "diff",
+      "--name-only"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-native-source",
+      "diff",
+      "--check"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-native-source",
+      "add",
+      "firmware/src/dsp/s1c/s1c.c",
+      "firmware/src/dsp/s1c/s1u.c",
+      "firmware/src/dsp/s1c/s1u.h"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-native-source",
+      "commit",
+      "-m",
+      "Reuse fixed Synth One phaser coefficients within a render",
+      "-m",
+      "Prepare the original coefficient pair on the first active sample only when all smoothed controls are exact fixed points and outputs cannot alias engine state. Keep the public per-sample fallback, raw phaser state and silent path unchanged."
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-native-source",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-native-source",
+      "status",
+      "--porcelain"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-native-source",
+      "rev-parse",
+      "HEAD^{tree}"
+    ],
+    [
+      "git",
+      "-C",
+      "/workspace/scratch/108720a099e0/phaser-cache-native-source",
+      "rev-parse",
+      "HEAD:firmware"
+    ]
+  ],
+  "started_utc": "2026-12-01T10:07:01.025163+00:00",
+  "ended_utc": "2026-12-01T10:07:02.476154+00:00",
+  "build_or_guest_started": false,
+  "planned_profiles": [
+    "recovery-phaser-cache-elite",
+    "recovery-phaser-cache-pro"
+  ],
+  "authorization": "Root granted Elite fit/full closure/idle then Pro sequentially only if Elite passes; no guest",
+  "fmac_composed": false
+}

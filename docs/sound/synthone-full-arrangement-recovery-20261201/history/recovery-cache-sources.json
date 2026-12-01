@@ -1,0 +1,14 @@
+{
+  "bundle": "recovery-cache-sources.bundle",
+  "bytes": 4411,
+  "sha256": "e1dccc2cf84b6da11fb0865a088ad170dc2df562a3686210636a557e12b3f221",
+  "prerequisite_commit": "271f496044bbb7162da0dc0b20111c51a4375a7c",
+  "source_refs": {
+    "refs/heads/lane/synthone-worker-batch-native-20261201": "1cb643d73f5fd511972fc7d7a5165042da388a69",
+    "refs/heads/lane/synthone-phaser-cache-native-20261201": "f56bcc68de82700a6140bea8c577ab2138b62cca",
+    "refs/heads/lane/synthone-phaser-cache-compact-native-20261201": "7eaab7d13e2d05434040dd20d823595445dbdf3a"
+  },
+  "verify_stdout": "The bundle contains these 3 refs:\n1cb643d73f5fd511972fc7d7a5165042da388a69 refs/heads/lane/synthone-worker-batch-native-20261201\nf56bcc68de82700a6140bea8c577ab2138b62cca refs/heads/lane/synthone-phaser-cache-native-20261201\n7eaab7d13e2d05434040dd20d823595445dbdf3a refs/heads/lane/synthone-phaser-cache-compact-native-20261201\nThe bundle requires this ref:\n271f496044bbb7162da0dc0b20111c51a4375a7c \nThe bundle uses this hash algorithm: sha1\n",
+  "verify_stderr": "/workspace/scratch/108720a099e0/firmware/docs/sound/synthone-full-arrangement-recovery-20261201/history/recovery-cache-sources.bundle is okay\n",
+  "scope": "Incremental exact source history for failed worker-only batch, failed original phaser cache and compact cache candidate; no release, no SDK/toolchain and no root evidence archive recursion."
+}

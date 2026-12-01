@@ -1,0 +1,27 @@
+/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/fixture.c:137:24: warning: unused variable 's1c_smap' [-Wunused-variable]
+    const signed char *s1c_smap=(const signed char*)A_s1c_smap;
+                       ^
+/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/fixture.c:79:18: warning: unused typedef 'assert_phaser_size' [-Wunused-local-typedef]
+    typedef char assert_phaser_size[(sizeof(s1u_phaser)==108)?1:-1];
+                 ^
+/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/fixture.c:74:20: warning: unused typedef 'cached_fn' [-Wunused-local-typedef]
+    typedef void (*cached_fn)(s1u_phaser*,float*,float*,float,float,float,float,float,float*);
+                   ^
+3 warnings generated.
+/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/run01/base/fixture.o: In function `fixture':
+/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/fixture.c:(.text.fixture+0x5fc): undefined reference to `memcpy'
+/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/fixture.c:(.text.fixture+0x5fc): relocation truncated to fit: R_PI32V2_LONG_JUMP_23M2 against undefined symbol `memcpy'
+Traceback (most recent call last):
+  File "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/run.py", line 240, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/run.py", line 222, in main
+    entries=[prepare(i,out/name,bool(args.execute),archive,pin) for i,(archive,pin,name) in enumerate(builds)]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/run.py", line 117, in prepare
+    run([cc.parent/'ld','-T',HERE/'app.ld',directory/'start.o',directory/'fixture.o','-o',overlay])
+  File "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/run.py", line 106, in run
+    subprocess.run(args,cwd=original['cwd'],check=True)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '[PosixPath('/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld'), '-T', PosixPath('/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/app.ld'), PosixPath('/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/run01/base/start.o'), PosixPath('/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/run01/base/fixture.o'), '-o', PosixPath('/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/run01/base/probe.elf')]' returned non-zero exit status 1.

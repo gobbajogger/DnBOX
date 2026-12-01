@@ -1,5 +1,5 @@
 {
-  "scope": "Recovered runtime; retained placement, exact waveform, phaser, guarded phase-floor and two-round generic MAC optimizations; bounded native semantic proofs; thirteen failed strict eight-second captures; three batch fit failures; attribution-only profile. Zero-dropout/full-tail goal remains unqualified.",
+  "scope": "Recovered runtime and retained exact DSP improvements; bounded host and linked-native semantic proofs; failed strict full-scene captures and rejected flash-fit candidates; compact phaser cache and generic control outline experiments; attribution-only profile. Zero-dropout/full-tail goal remains unqualified; consult README and each receipt for scope.",
   "files": [
     {
       "path": "fixture-review.md",
@@ -2590,8 +2590,8 @@
     {
       "path": "history/README.md",
       "source": "/workspace/scratch/108720a099e0/firmware/docs/sound/synthone-full-arrangement-recovery-20261201/history/README.md",
-      "bytes": 1250,
-      "sha256": "6ea15c11073ff96db45b1f4262f74548db2122314b4d8476e920b8114e174f23"
+      "bytes": 2335,
+      "sha256": "3b3f4c3613a5c7baa000ea0e2cf297b0ebd8d2df75acbf152aaa0ad122ee8866"
     },
     {
       "path": "history/recovery-through-e21542a.bundle",
@@ -2628,6 +2628,1122 @@
       "source": "/workspace/scratch/108720a099e0/recovery-runtime/worker-batch-native/recovery-worker-batch-elite/build.log",
       "bytes": 1904,
       "sha256": "b41316828bfd30aaab29c1cf32288ade4ed79e0549cdec6fa338fd201fc65b27"
+    },
+    {
+      "path": "phaser-cache/original/README.md",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/README.md",
+      "bytes": 4868,
+      "sha256": "ea0f0884a747753752492de2f9e1269ed16c4520c1f49d63adee737172febeb1"
+    },
+    {
+      "path": "phaser-cache/original/HOST-RESULTS.md",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/HOST-RESULTS.md",
+      "bytes": 6044,
+      "sha256": "7eadce57bea74f84fe13d5d7145ca0f62b3fe76af7d2a3d773b90ef2f0e0336d"
+    },
+    {
+      "path": "phaser-cache/original/TEST-PLAN.md",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/TEST-PLAN.md",
+      "bytes": 5268,
+      "sha256": "5cc3e0fc2c9b17ad0f60c9838e73e41378b96932eba2d1cc6fab3adc3b2c7a67"
+    },
+    {
+      "path": "phaser-cache/original/candidate.patch",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/candidate.patch",
+      "bytes": 4884,
+      "sha256": "ee3258e2cc3eee35562d58ce777cf70dfafea512b2a8790a9f111ac17f3cf7c8"
+    },
+    {
+      "path": "phaser-cache/original/check.py",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/check.py",
+      "bytes": 11494,
+      "sha256": "ba0c3707b5faf73f7de660cbf6f9d5cdde555bcd1a79a74c283f33aacb0e8b14"
+    },
+    {
+      "path": "phaser-cache/original/prepare.py",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/prepare.py",
+      "bytes": 5845,
+      "sha256": "9cfa7fce26167bc9201bd7b4197e549467f55ca6246949f610f0d65b9b8643f1"
+    },
+    {
+      "path": "phaser-cache/original/engine.c",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/engine.c",
+      "bytes": 6400,
+      "sha256": "9cb3787a93ce4581a6409fdf76d9c1265aec4e0a51e00b88c27cc6c56f65f835"
+    },
+    {
+      "path": "phaser-cache/original/cache-oracle.c",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/cache-oracle.c",
+      "bytes": 3171,
+      "sha256": "d20d97f5a339c331eb167cc7a70af635751fcc79cc64399c7e0e130fbe7e919d"
+    },
+    {
+      "path": "phaser-cache/original/unit-wrapper.c",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/unit-wrapper.c",
+      "bytes": 1156,
+      "sha256": "f5a21a9a37fcfce0a7b43a7077c32728cc220cd967ae17ff4aebaf83460d8d90"
+    },
+    {
+      "path": "phaser-cache/original/identities.json",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/identities.json",
+      "bytes": 891,
+      "sha256": "6a474bb367d87ac35868d069119f88c07aaa7d9a10e730fa945c9f2ac4f4440f"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/baseline-red-cost.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/baseline-red-cost.log",
+      "bytes": 78,
+      "sha256": "006c8524dfe2a16ad5f095801d943a415bd2ad54bfa17c6ca805c90f9b380021"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/candidate-counted-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/candidate-counted-build.log",
+      "bytes": 2220,
+      "sha256": "09cdfcf94400a46c44b919f0675846958a9682a5a93f0d9d3dabb3154a979319"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/candidate-counted.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/candidate-counted.log",
+      "bytes": 4307,
+      "sha256": "31c5962de0668158eb576b362bbf0213a6d59209bcc1cf369b021d24774f3368"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/candidate-green-cost.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/candidate-green-cost.log",
+      "bytes": 77,
+      "sha256": "2fdfa169c729d7754c14be97842ca81618d2b19c525dbf85cd34e54bad9b3626"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/candidate-ordinary-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/candidate-ordinary-build.log",
+      "bytes": 2140,
+      "sha256": "cbbb54ed9280795a11e92de20a1113c85cdbb2c119ae2fbc7c92b4a25a99258b"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/candidate-ordinary.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/candidate-ordinary.log",
+      "bytes": 593,
+      "sha256": "7f876df495541e2e03541ca95e90d5cd0255d0651674d4eff9d0603cf8600820"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/fastmath-candidate-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/fastmath-candidate-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/fastmath-oracle-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/fastmath-oracle-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/fastmath-public-and-cache.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/fastmath-public-and-cache.log",
+      "bytes": 486,
+      "sha256": "6e523c9467fb1101d807dd34e6bb9e6bbff1dfc984e409b71e4ad1168b74ec98"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/fastmath-reference-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/fastmath-reference-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/libm-candidate-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/libm-candidate-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/libm-oracle-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/libm-oracle-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/libm-public-and-cache.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/libm-public-and-cache.log",
+      "bytes": 486,
+      "sha256": "09e4b53a00e6247e69104685424089cb3ab97138c7b451dad9abb9f6d23f15d7"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/libm-reference-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/libm-reference-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/mutant-alias-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/mutant-alias-build.log",
+      "bytes": 2180,
+      "sha256": "02f43c1a1b7b66aa0418ea09e02a16201666ee54f84cbe89c773f8bdaded74e6"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/mutant-alias.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/mutant-alias.log",
+      "bytes": 1245,
+      "sha256": "bd41662d5a9bea135becc6777589cd1f339cbca03c56a90d5cb77300955f1021"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/mutant-bypass-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/mutant-bypass-build.log",
+      "bytes": 2188,
+      "sha256": "efacf5ea636099bdc23b67870f3062cc441a336194a9448060e02e5b6ca1a82f"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/mutant-bypass.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/mutant-bypass.log",
+      "bytes": 1984,
+      "sha256": "8b1b43c3acc5bc2521338ce62d8d79fb0c15face3c074b04d66fe8df9dddfbf8"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/mutant-moving-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/mutant-moving-build.log",
+      "bytes": 2188,
+      "sha256": "bc75ebe453625e406ad600fa2951c4b0a3270bb83f516d4ba1c32c32fc213ac3"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/mutant-moving.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/mutant-moving.log",
+      "bytes": 1758,
+      "sha256": "f5cb838c58a26afa31b3db30a01f68634da7a0c91f48801ded4edbcd68462453"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/mutant-target-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/mutant-target-build.log",
+      "bytes": 2188,
+      "sha256": "a67d314a4b2089ab21f8de7c25509b6f637492f27762c45e4c309987f376ab70"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/mutant-target.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/mutant-target.log",
+      "bytes": 4307,
+      "sha256": "31c5962de0668158eb576b362bbf0213a6d59209bcc1cf369b021d24774f3368"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/receipt.json",
+      "bytes": 141172,
+      "sha256": "c6f0ad7bac0116e96424dbee93428c6ff7d2d6842555aab317ec6db7819610c2"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/reference-counted-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/reference-counted-build.log",
+      "bytes": 2220,
+      "sha256": "1dcddbffccec6b7888adce77ef92735a254f8d6f5281c228fc2ed2b4787560df"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/reference-counted.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/reference-counted.log",
+      "bytes": 4359,
+      "sha256": "ba73f51e52358bbaaae830479005d7ea89c73c2bf50d14074da0fe87af5c9980"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/reference-ordinary-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/reference-ordinary-build.log",
+      "bytes": 2140,
+      "sha256": "beb89a2e5bc5b7773c4d740c10887a0ca992fd0fa92adc46348a65da35ffed4b"
+    },
+    {
+      "path": "phaser-cache/original/host-verification-01/reference-ordinary.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/reference-ordinary.log",
+      "bytes": 593,
+      "sha256": "7f876df495541e2e03541ca95e90d5cd0255d0651674d4eff9d0603cf8600820"
+    },
+    {
+      "path": "phaser-cache/compact/README.md",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/README.md",
+      "bytes": 4752,
+      "sha256": "cf761b871bdde20b7705da946ccdbbeff28bfd9fa5803fd7fb7c58da9fa95021"
+    },
+    {
+      "path": "phaser-cache/compact/HOST-RESULTS.md",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/HOST-RESULTS.md",
+      "bytes": 5623,
+      "sha256": "5237342c288c6db56d735e6e5417f6d4c6e9ed9f30ec0d8f89d4721466e4dad7"
+    },
+    {
+      "path": "phaser-cache/compact/TEST-PLAN.md",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/TEST-PLAN.md",
+      "bytes": 3922,
+      "sha256": "d624c67dbd27e54a9b02cdf65352de59cb6dd67bb412c678bb522eafdcac4749"
+    },
+    {
+      "path": "phaser-cache/compact/candidate.patch",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/candidate.patch",
+      "bytes": 4685,
+      "sha256": "66703d0cb92f345261bca4b0584d93841fcf7436916ba1192fad5d88ab967323"
+    },
+    {
+      "path": "phaser-cache/compact/check.py",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/check.py",
+      "bytes": 12538,
+      "sha256": "a491eb8892b83d7b00a37ee3a84fcbcf2e84998d53b35faece4477b240dec544"
+    },
+    {
+      "path": "phaser-cache/compact/prepare.py",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/prepare.py",
+      "bytes": 4596,
+      "sha256": "921828e3be28763adf98c44dc3b8506727e43a4f1d563288d3b6b3c09d3a9223"
+    },
+    {
+      "path": "phaser-cache/compact/engine.c",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/engine.c",
+      "bytes": 6400,
+      "sha256": "9cb3787a93ce4581a6409fdf76d9c1265aec4e0a51e00b88c27cc6c56f65f835"
+    },
+    {
+      "path": "phaser-cache/compact/cache-oracle.c",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/cache-oracle.c",
+      "bytes": 4279,
+      "sha256": "953a5b185f1b1932c2f56b9fae829c4b514350d3e9642b137446c14cc6592afe"
+    },
+    {
+      "path": "phaser-cache/compact/unit-wrapper.c",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/unit-wrapper.c",
+      "bytes": 1156,
+      "sha256": "f5a21a9a37fcfce0a7b43a7077c32728cc220cd967ae17ff4aebaf83460d8d90"
+    },
+    {
+      "path": "phaser-cache/compact/identities.json",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/identities.json",
+      "bytes": 1473,
+      "sha256": "a7873ab14f4679acb3696d9a9fff5d757dcba56eedb09a3f08e304ba0b790e87"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/baseline-red-cost.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/baseline-red-cost.log",
+      "bytes": 78,
+      "sha256": "006c8524dfe2a16ad5f095801d943a415bd2ad54bfa17c6ca805c90f9b380021"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/candidate-counted-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/candidate-counted-build.log",
+      "bytes": 2292,
+      "sha256": "5eb21beea58516c3a2465658a5dd33b912160dddfbcd23db41fdff2018f56a07"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/candidate-counted.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/candidate-counted.log",
+      "bytes": 4307,
+      "sha256": "31c5962de0668158eb576b362bbf0213a6d59209bcc1cf369b021d24774f3368"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/candidate-green-cost.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/candidate-green-cost.log",
+      "bytes": 77,
+      "sha256": "2fdfa169c729d7754c14be97842ca81618d2b19c525dbf85cd34e54bad9b3626"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/candidate-ordinary-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/candidate-ordinary-build.log",
+      "bytes": 2204,
+      "sha256": "b95398ef302ba970b3aa863a0de4fa67479e54f4110448651454f5be30323b63"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/candidate-ordinary.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/candidate-ordinary.log",
+      "bytes": 593,
+      "sha256": "7f876df495541e2e03541ca95e90d5cd0255d0651674d4eff9d0603cf8600820"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/fastmath-candidate-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/fastmath-candidate-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/fastmath-oracle-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/fastmath-oracle-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/fastmath-public-and-cache.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/fastmath-public-and-cache.log",
+      "bytes": 514,
+      "sha256": "75a8488c11625be05231fe316f5ce8acf25de6b4da17b4c96913dc6baf058cb6"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/fastmath-reference-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/fastmath-reference-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/libm-candidate-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/libm-candidate-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/libm-oracle-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/libm-oracle-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/libm-public-and-cache.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/libm-public-and-cache.log",
+      "bytes": 514,
+      "sha256": "6370cabc8c6475a2558605ab62ab21d48dc6bf5413e3371638c281cb3055379c"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/libm-reference-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/libm-reference-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/mutant-alias-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/mutant-alias-build.log",
+      "bytes": 2252,
+      "sha256": "a6165bb8df661fa3cafa7e84775caa2e7b37217ce81f50e69f83e55f636fd204"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/mutant-alias.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/mutant-alias.log",
+      "bytes": 1245,
+      "sha256": "bd41662d5a9bea135becc6777589cd1f339cbca03c56a90d5cb77300955f1021"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/mutant-bypass-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/mutant-bypass-build.log",
+      "bytes": 2260,
+      "sha256": "08e431eebcc451e169a533ba7d1ab2240a63f1968c6acb5b41fd47767edcd104"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/mutant-bypass.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/mutant-bypass.log",
+      "bytes": 1984,
+      "sha256": "8b1b43c3acc5bc2521338ce62d8d79fb0c15face3c074b04d66fe8df9dddfbf8"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/mutant-moving-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/mutant-moving-build.log",
+      "bytes": 2260,
+      "sha256": "fc02a1c34542a62f6e04e4a272663113999259490c407071b507524ec41fc68a"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/mutant-moving.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/mutant-moving.log",
+      "bytes": 1758,
+      "sha256": "f5cb838c58a26afa31b3db30a01f68634da7a0c91f48801ded4edbcd68462453"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/mutant-target-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/mutant-target-build.log",
+      "bytes": 2260,
+      "sha256": "ba2817358a4050ea30690534d97379126e8c7d0425a22b0fdf1d40bb507d9f0e"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/mutant-target.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/mutant-target.log",
+      "bytes": 4307,
+      "sha256": "31c5962de0668158eb576b362bbf0213a6d59209bcc1cf369b021d24774f3368"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/original-cache-counted-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/original-cache-counted-build.log",
+      "bytes": 2332,
+      "sha256": "9d64c27cdcfab243243b345c8913c0f1d49e580ba62500103b30ed1059b8ec76"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/original-cache-counted.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/original-cache-counted.log",
+      "bytes": 4307,
+      "sha256": "31c5962de0668158eb576b362bbf0213a6d59209bcc1cf369b021d24774f3368"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/receipt.json",
+      "bytes": 153848,
+      "sha256": "1a7742a40d893078de140b718adc127e0cbdf013a1efd035b2d713f0f63371ee"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/reference-counted-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/reference-counted-build.log",
+      "bytes": 2292,
+      "sha256": "9aff70bb9cf6e00d2d2a0c3be346cf3aab91002ee1e81399f4b399c2280c64ab"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/reference-counted.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/reference-counted.log",
+      "bytes": 4359,
+      "sha256": "ba73f51e52358bbaaae830479005d7ea89c73c2bf50d14074da0fe87af5c9980"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/reference-ordinary-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/reference-ordinary-build.log",
+      "bytes": 2204,
+      "sha256": "f0f26ebfeb633c67ec80ab87a48a213ba074ac58a05285b2d6a68298e0956285"
+    },
+    {
+      "path": "phaser-cache/compact/host-verification-01/reference-ordinary.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/host-verification-01/reference-ordinary.log",
+      "bytes": 593,
+      "sha256": "7f876df495541e2e03541ca95e90d5cd0255d0651674d4eff9d0603cf8600820"
+    },
+    {
+      "path": "phaser-cache/compact/revision.patch",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/revision.patch",
+      "bytes": 1986,
+      "sha256": "8a611dbf4224f55ed7d943633a061fa21f3406338905717e1340b7d36e117aaa"
+    },
+    {
+      "path": "phaser-cache/compact/check_interval.py",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/check_interval.py",
+      "bytes": 1915,
+      "sha256": "d429411fc42750f9cf93ba8bfc20f5bd11dc429af7e71e36005fb0779fe83e3e"
+    },
+    {
+      "path": "phaser-cache/compact/check_interval_shared_base.py",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/check_interval_shared_base.py",
+      "bytes": 1951,
+      "sha256": "f89e19aec14c2aaf0b2c79484e39cb0e7daf36551ff2a932c1c6ed8ad8483d26"
+    },
+    {
+      "path": "phaser-cache/compact/interval.c",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval.c",
+      "bytes": 5169,
+      "sha256": "262594b4690c98f42fe43a43ea82ecdfadc02253da27bfbfa3cf6a3ca8d4a448"
+    },
+    {
+      "path": "phaser-cache/compact/interval_shared_base.c",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval_shared_base.c",
+      "bytes": 5221,
+      "sha256": "e91ad34f8c2c3d205ebb53eef265ed9d5999135c55003e4d363163daf5092dca"
+    },
+    {
+      "path": "phaser-cache/compact/evidence-index.json",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/evidence-index.json",
+      "bytes": 2710,
+      "sha256": "edc88a358e97c420f1c38dd91537bb7db281f5be0ff0824dbbddc512df27f0c2"
+    },
+    {
+      "path": "phaser-cache/compact/interval-verification-01/correct-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/correct-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "phaser-cache/compact/interval-verification-01/correct.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/correct.log",
+      "bytes": 320,
+      "sha256": "d1a0aa49070c85d949199d79fc9c9e390f90517e7e81d0a44a800e3795138b26"
+    },
+    {
+      "path": "phaser-cache/compact/interval-verification-01/mutant-1-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/mutant-1-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "phaser-cache/compact/interval-verification-01/mutant-1.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/mutant-1.log",
+      "bytes": 154,
+      "sha256": "5e96bfdfdf322afd1421981d6b3d7898e0e7c7b94eb40e20cd3bbb434037cce6"
+    },
+    {
+      "path": "phaser-cache/compact/interval-verification-01/mutant-2-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/mutant-2-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "phaser-cache/compact/interval-verification-01/mutant-2.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/mutant-2.log",
+      "bytes": 154,
+      "sha256": "103a44ce0ea0727cc87cc361e3183a17b2ad5fedfd089a847e39baa766f4cd21"
+    },
+    {
+      "path": "phaser-cache/compact/interval-verification-01/mutant-3-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/mutant-3-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "phaser-cache/compact/interval-verification-01/mutant-3.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/mutant-3.log",
+      "bytes": 155,
+      "sha256": "a2b1da4536499eb2383ee94646dd5875032cffa5fabc349f390bc4b83bc28cbc"
+    },
+    {
+      "path": "phaser-cache/compact/interval-verification-01/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-verification-01/receipt.json",
+      "bytes": 7177,
+      "sha256": "737c298dbb940450d921d9e10785de874c1d0d18c2d70e92bdaa81a30001b06d"
+    },
+    {
+      "path": "phaser-cache/compact/interval-shared-base-verification-01/correct-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-shared-base-verification-01/correct-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "phaser-cache/compact/interval-shared-base-verification-01/correct.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-shared-base-verification-01/correct.log",
+      "bytes": 320,
+      "sha256": "d1a0aa49070c85d949199d79fc9c9e390f90517e7e81d0a44a800e3795138b26"
+    },
+    {
+      "path": "phaser-cache/compact/interval-shared-base-verification-01/mutant-1-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-shared-base-verification-01/mutant-1-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "phaser-cache/compact/interval-shared-base-verification-01/mutant-1.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-shared-base-verification-01/mutant-1.log",
+      "bytes": 154,
+      "sha256": "5e96bfdfdf322afd1421981d6b3d7898e0e7c7b94eb40e20cd3bbb434037cce6"
+    },
+    {
+      "path": "phaser-cache/compact/interval-shared-base-verification-01/mutant-2-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-shared-base-verification-01/mutant-2-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "phaser-cache/compact/interval-shared-base-verification-01/mutant-2.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-shared-base-verification-01/mutant-2.log",
+      "bytes": 154,
+      "sha256": "103a44ce0ea0727cc87cc361e3183a17b2ad5fedfd089a847e39baa766f4cd21"
+    },
+    {
+      "path": "phaser-cache/compact/interval-shared-base-verification-01/mutant-3-build.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-shared-base-verification-01/mutant-3-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "phaser-cache/compact/interval-shared-base-verification-01/mutant-3.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-shared-base-verification-01/mutant-3.log",
+      "bytes": 155,
+      "sha256": "a2b1da4536499eb2383ee94646dd5875032cffa5fabc349f390bc4b83bc28cbc"
+    },
+    {
+      "path": "phaser-cache/compact/interval-shared-base-verification-01/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/interval-shared-base-verification-01/receipt.json",
+      "bytes": 7441,
+      "sha256": "44a11ccaa519d925838b4636deb4abb940a608d5fb1044d944df9d67e4428fb8"
+    },
+    {
+      "path": "phaser-cache/native/original-failed/failure-summary.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-native/failure-summary.json",
+      "bytes": 6784,
+      "sha256": "6b3e62d6cbe8358d4d90f9af4c4c80f8d0a810cbd5b9a45f288714b7714c4ddd"
+    },
+    {
+      "path": "phaser-cache/native/original-failed/source-setup.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-native/source-setup.json",
+      "bytes": 5040,
+      "sha256": "f4551010d0dcb1a993af23ce1ec542096b575d734e62c4fb26c86e18f12bf108"
+    },
+    {
+      "path": "phaser-cache/native/original-failed/elite/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-native/recovery-phaser-cache-elite/receipt.json",
+      "bytes": 11098,
+      "sha256": "ce627622128c44d7fbda9dafefcdf049522d38ba910fb337d2a61e60315ca96a"
+    },
+    {
+      "path": "phaser-cache/native/original-failed/elite/build.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-native/recovery-phaser-cache-elite/build.log",
+      "bytes": 1903,
+      "sha256": "3ac6a04b62dc2516bbb471a55021c0bdda6f6a259cc1acb86398f482928e215f"
+    },
+    {
+      "path": "phaser-cache/native/original-failed/elite/flags.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-native/recovery-phaser-cache-elite/flags.txt",
+      "bytes": 3195,
+      "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+    },
+    {
+      "path": "phaser-cache/native/compact/fit-code-stack-summary.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/fit-code-stack-summary.json",
+      "bytes": 14420,
+      "sha256": "b015f19884b51b14540d3001106c9dab40f3979a002e108a2eb6cc9f019f2d11"
+    },
+    {
+      "path": "phaser-cache/native/compact/source-setup.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/source-setup.json",
+      "bytes": 5709,
+      "sha256": "8a172235c0c04ce2e3ba1122e7e82427fd17097d6be2720fda0f57b2eb7eea7a"
+    },
+    {
+      "path": "phaser-cache/native/compact/elite/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/receipt.json",
+      "bytes": 16585,
+      "sha256": "11c6a0827cb528452c6424829ca5c468f06ae2a5c37444b404d3cca0e74731b7"
+    },
+    {
+      "path": "phaser-cache/native/compact/elite/build.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/build.log",
+      "bytes": 2529,
+      "sha256": "c7554574594cc1595ec823134e94c6e6ae88aeea5ffb9f044323c3e8b44326e4"
+    },
+    {
+      "path": "phaser-cache/native/compact/elite/audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/audit.log",
+      "bytes": 206,
+      "sha256": "10bb7173764cc8065ee2a827435f14f82ddcdf0983f3bbb5a54d5fec5421c71b"
+    },
+    {
+      "path": "phaser-cache/native/compact/elite/idle-audit.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/idle-audit.json",
+      "bytes": 3903,
+      "sha256": "8457a4d261b8884983e3d6674abbdda3ea149e5950cebabb4edb7d18e34f6a4b"
+    },
+    {
+      "path": "phaser-cache/native/compact/elite/idle-audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/idle-audit.log",
+      "bytes": 350,
+      "sha256": "5d6d6d5181061f10842642df5943b7a35e1590ffb9e388a043033759d9b96819"
+    },
+    {
+      "path": "phaser-cache/native/compact/elite/flags.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/flags.txt",
+      "bytes": 3195,
+      "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+    },
+    {
+      "path": "phaser-cache/native/compact/elite/cache-path-gate.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/cache-path-gate.json",
+      "bytes": 6861,
+      "sha256": "8643c6755c77940432a5d59da8c0c3964043cd50c10f09c294f92491e117148e"
+    },
+    {
+      "path": "phaser-cache/native/compact/elite/function-extraction.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/function-extraction.json",
+      "bytes": 12049,
+      "sha256": "483c1e18b9734f97668c27b77c0ea70d1a85657c3253f5526c318a526d465f25"
+    },
+    {
+      "path": "phaser-cache/native/compact/elite/s1c_render.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/s1c_render.function.txt",
+      "bytes": 79580,
+      "sha256": "223aeabf4d2ec5b5da52affb8d4b515fd52c15030ba5dfcee21057ab5bda2097"
+    },
+    {
+      "path": "phaser-cache/native/compact/elite/s1u_phaser_run.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/s1u_phaser_run.function.txt",
+      "bytes": 708,
+      "sha256": "0f609092ea82fbba8f226ca0639c380d39174434b6fd9ac6ce5ff20bbdd76e01"
+    },
+    {
+      "path": "phaser-cache/native/compact/elite/s1u_phaser_run_cached.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/s1u_phaser_run_cached.function.txt",
+      "bytes": 3978,
+      "sha256": "d061e6e60e183fda483d309276ee6bce7166fd6f8dacb6c7200acc159829076a"
+    },
+    {
+      "path": "phaser-cache/native/compact/elite/silent_advance.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/silent_advance.function.txt",
+      "bytes": 18764,
+      "sha256": "e74d7675c2eda7bed11d02ac068f0644751140c4c4b3783c79b23426e6836769"
+    },
+    {
+      "path": "phaser-cache/native/compact/pro/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/receipt.json",
+      "bytes": 16434,
+      "sha256": "3beb6ac1d39aa484fc513f5e683f4e23adb8a953962c3114ca2f93b732f9f5eb"
+    },
+    {
+      "path": "phaser-cache/native/compact/pro/build.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/build.log",
+      "bytes": 1836,
+      "sha256": "871309449fbe9b93335531e3a6fa385ca6cc901d8acaf823fccd6298ce57b2d6"
+    },
+    {
+      "path": "phaser-cache/native/compact/pro/audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/audit.log",
+      "bytes": 206,
+      "sha256": "10bb7173764cc8065ee2a827435f14f82ddcdf0983f3bbb5a54d5fec5421c71b"
+    },
+    {
+      "path": "phaser-cache/native/compact/pro/idle-audit.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/idle-audit.json",
+      "bytes": 3903,
+      "sha256": "19d188b841f8eb63a13ea81ce43157e58a9728ad194c8d3c58233d3b800789d1"
+    },
+    {
+      "path": "phaser-cache/native/compact/pro/idle-audit.log",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/idle-audit.log",
+      "bytes": 350,
+      "sha256": "70e74b307caafa2935cee246e21db437b8e64d98175003f69ddbb7bdf7481f39"
+    },
+    {
+      "path": "phaser-cache/native/compact/pro/flags.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/flags.txt",
+      "bytes": 3195,
+      "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+    },
+    {
+      "path": "phaser-cache/native/compact/pro/cache-path-gate.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/cache-path-gate.json",
+      "bytes": 6829,
+      "sha256": "ecdbdac27ac939a0a3ea982772ee49e9d0428d143855249395d36e795d879069"
+    },
+    {
+      "path": "phaser-cache/native/compact/pro/function-extraction.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/function-extraction.json",
+      "bytes": 11931,
+      "sha256": "8cd16a71eb89f8fef4bbedca37d677a3d3602bb96f55217ec1596da3347763b7"
+    },
+    {
+      "path": "phaser-cache/native/compact/pro/s1c_render.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/s1c_render.function.txt",
+      "bytes": 79580,
+      "sha256": "1afcec960898000d06875b37ca8d29d741ecd77237f1c5fd6bef0312f4d333ca"
+    },
+    {
+      "path": "phaser-cache/native/compact/pro/s1u_phaser_run.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/s1u_phaser_run.function.txt",
+      "bytes": 708,
+      "sha256": "0f609092ea82fbba8f226ca0639c380d39174434b6fd9ac6ce5ff20bbdd76e01"
+    },
+    {
+      "path": "phaser-cache/native/compact/pro/s1u_phaser_run_cached.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/s1u_phaser_run_cached.function.txt",
+      "bytes": 3978,
+      "sha256": "d061e6e60e183fda483d309276ee6bce7166fd6f8dacb6c7200acc159829076a"
+    },
+    {
+      "path": "phaser-cache/native/compact/pro/silent_advance.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-pro/silent_advance.function.txt",
+      "bytes": 18764,
+      "sha256": "94020cf8e6b988bd3ee66571f4d8ced0e8bb6a3ca8f9f50d2f338ace9a91ac20"
+    },
+    {
+      "path": "phaser-cache/native/compact/reference-functions/function-extraction.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/phase-floor-reference-functions/function-extraction.json",
+      "bytes": 3487,
+      "sha256": "f3d1ab4cfdc1aa3bb4289f06767129201d6b0a4ed0c91a17c54c1b011178b123"
+    },
+    {
+      "path": "phaser-cache/native/compact/reference-functions/phaser_ch.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/phase-floor-reference-functions/phaser_ch.function.txt",
+      "bytes": 5138,
+      "sha256": "9d171d853b30f5b1b7106d47177722743886261aedec8f655d5c49c6e056f308"
+    },
+    {
+      "path": "phaser-cache/native/compact/reference-functions/s1u_phaser_run.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/phase-floor-reference-functions/s1u_phaser_run.function.txt",
+      "bytes": 3514,
+      "sha256": "fa4ef3e6403136ed961c46c1238782d99b304e8187604d48d85a8f16ae7da7fd"
+    },
+    {
+      "path": "phaser-cache/native/compact/reference-functions/silent_advance.function.txt",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/phase-floor-reference-functions/silent_advance.function.txt",
+      "bytes": 18764,
+      "sha256": "775e0c1bcce9e14e1c26afef5f874419798dc85e1278c8cc67a3c0169cdbf12b"
+    },
+    {
+      "path": "phaser-cache/proof/README.md",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/README.md",
+      "bytes": 2967,
+      "sha256": "3e8a22ea58dc7c79762bee8629d97fab441b591d1d84ca3c7c702295663b0528"
+    },
+    {
+      "path": "phaser-cache/proof/app.ld",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/app.ld",
+      "bytes": 306,
+      "sha256": "61891a2c6adec0a6ef7859eec5708870ab944135f09ac436488c2887895a6680"
+    },
+    {
+      "path": "phaser-cache/proof/fixture.c",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/fixture.c",
+      "bytes": 10007,
+      "sha256": "5617a0a34bf10f598a443a09f68a49af79af824f32e73397809c8229bec2f676"
+    },
+    {
+      "path": "phaser-cache/proof/parameters.py",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/parameters.py",
+      "bytes": 1660,
+      "sha256": "20514e18b6fe5e9f99b731970b0039d767692ddbca6258842f9e22aa01c083ee"
+    },
+    {
+      "path": "phaser-cache/proof/preflight-both.json",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/preflight-both.json",
+      "bytes": 34451,
+      "sha256": "7be40e1386b3fb8db04614a54191d4f558b65eeeea53342496f50762daacfa0d"
+    },
+    {
+      "path": "phaser-cache/proof/preflight-reference.json",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/preflight-reference.json",
+      "bytes": 18266,
+      "sha256": "08dc7fd6a3478e5b4873f4061044d2a6cd5081cd88038169c027deaf5b735c2f"
+    },
+    {
+      "path": "phaser-cache/proof/run.py",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/run.py",
+      "bytes": 14315,
+      "sha256": "a1624157bbd634132501b007ef99d87e8e598c0e8e83dffe57ddec9cd3cf86a5"
+    },
+    {
+      "path": "phaser-cache/proof/start.S",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/start.S",
+      "bytes": 407,
+      "sha256": "e89ef1792edea23a359d1a25b81e35f703d8c993d918aaef20556f2c8c16f5af"
+    },
+    {
+      "path": "phaser-cache/proof/run01.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/run01.log",
+      "bytes": 2908,
+      "sha256": "1a887e17e5b868aee8f0a62f9446d94a076e44886b9824302e4368e94810e060"
+    },
+    {
+      "path": "phaser-cache/proof/run02.log",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/run02.log",
+      "bytes": 1289,
+      "sha256": "cf403681c538b2386282a4986e042aec04d4f2b8de0a655743406d1db3cc3ccd"
+    },
+    {
+      "path": "phaser-cache/proof/run01/fixture.c",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/run01/fixture.c",
+      "bytes": 9972,
+      "sha256": "b849a639a6516870324ee7916e8032b3a083259236dd7ea9345602f4dc6d7b36"
+    },
+    {
+      "path": "phaser-cache/proof/run02/receipt.json",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/run02/receipt.json",
+      "bytes": 233775,
+      "sha256": "c733002b0d4d9a2f4ed0553311fa046cd3abb2f132e15800b849d8b2cc539d88"
+    },
+    {
+      "path": "control-outline/host/README.md",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/README.md",
+      "bytes": 4590,
+      "sha256": "2db798e262fde3236c49f67326b6994b50a5e5d9d349d274e73dd5d841a4e0c3"
+    },
+    {
+      "path": "control-outline/host/TEST-PLAN.md",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/TEST-PLAN.md",
+      "bytes": 3898,
+      "sha256": "a773243bfa454af02d82d8e7f330a534b3ce3a8070a802434f45100667df16c3"
+    },
+    {
+      "path": "control-outline/host/candidate.patch",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/candidate.patch",
+      "bytes": 1036,
+      "sha256": "0b47ac2d0b58dc3da9294272a99bf8e953836bd8a83aa5b5a9b269165063628c"
+    },
+    {
+      "path": "control-outline/host/check.py",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/check.py",
+      "bytes": 3549,
+      "sha256": "7ed559678c4f41660d736b175a9cbfa4591a3f0ea42265995f82b36ef1d6d82c"
+    },
+    {
+      "path": "control-outline/host/exercise.c",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/exercise.c",
+      "bytes": 12302,
+      "sha256": "ebf6219a2db9c14b4c748d1e4ccec491c6c6187be6585d11a505612f110dcc38"
+    },
+    {
+      "path": "control-outline/host/identities.json",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/identities.json",
+      "bytes": 1879,
+      "sha256": "96642442fd777fc82900bd4506f129723d9375c1d201d0f210800169b83cbdcc"
+    },
+    {
+      "path": "control-outline/host/baseline-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/baseline-receipt.json",
+      "bytes": 18084,
+      "sha256": "06700860e913f642c1d55e8ca572a40a3f98a811d9342ed4ddd0506d94b72c3b"
+    },
+    {
+      "path": "control-outline/host/host-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/host-receipt.json",
+      "bytes": 27960,
+      "sha256": "e87146191e321b79f361aef80c995f838c13a3a966cc25d423c7f0e505763d74"
+    },
+    {
+      "path": "control-outline/host/verification-summary.json",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/verification-summary.json",
+      "bytes": 2341,
+      "sha256": "490daab70d407a59ef8f64387f7ca4108aba117b715b3b230933020b8ad911e3"
+    },
+    {
+      "path": "control-outline/host/base-compile.log",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/base-compile.log",
+      "bytes": 1937,
+      "sha256": "1ec8d7cd1aea8a7b0fd9df3cd0aec4138e3168ea18e63f2cc8ce599a4ffdcf86"
+    },
+    {
+      "path": "control-outline/host/base-scope.log",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/base-scope.log",
+      "bytes": 86,
+      "sha256": "916400aab0e0b0cf54b8bde294921640ff471d2d4a5d87b4db6035d6d2bd6392"
+    },
+    {
+      "path": "control-outline/host/base-trace.log",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/base-trace.log",
+      "bytes": 788,
+      "sha256": "eff0c4102ef8a0b1ebe2dbd0318972cf3b154b17f689b589c48e0f3c2245ae53"
+    },
+    {
+      "path": "control-outline/host/candidate-compile.log",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/candidate-compile.log",
+      "bytes": 1977,
+      "sha256": "d8c3a0ba74131a1ca5bf284fa2e65d1f496a4097ae9dbff2d542ca9436eabd90"
+    },
+    {
+      "path": "control-outline/host/candidate-scope.log",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/candidate-scope.log",
+      "bytes": 86,
+      "sha256": "916400aab0e0b0cf54b8bde294921640ff471d2d4a5d87b4db6035d6d2bd6392"
+    },
+    {
+      "path": "control-outline/host/candidate-trace.log",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/candidate-trace.log",
+      "bytes": 788,
+      "sha256": "eff0c4102ef8a0b1ebe2dbd0318972cf3b154b17f689b589c48e0f3c2245ae53"
+    },
+    {
+      "path": "control-outline/host/early-control-mutant-compile.log",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/early-control-mutant-compile.log",
+      "bytes": 2065,
+      "sha256": "2ce3ed41e60e30b394bd299aef26d18c79f94011400ef757ffdf2d7208c34079"
+    },
+    {
+      "path": "control-outline/host/early-control-mutant-scope.log",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/early-control-mutant-scope.log",
+      "bytes": 60,
+      "sha256": "cfa9e6a8a31c9d7e0b9e9ab6767364a4633121ac0c7cb4d311958c933019b2fb"
+    },
+    {
+      "path": "control-outline/host/paired-run.log",
+      "source": "/workspace/scratch/108720a099e0/generic-control-outline-recovery/paired-run.log",
+      "bytes": 7987,
+      "sha256": "9ba77484472c8c20d43e6a3400fa56288c944c02f1882531afcb70534cdd1f77"
+    },
+    {
+      "path": "runtime/curate_cache_outline_evidence.py",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/curate_cache_outline_evidence.py",
+      "bytes": 6592,
+      "sha256": "11f8bcc2dc347ae6647eab5081bc75f15c00fbbe1f46edaa16dec04b06e99b43"
+    },
+    {
+      "path": "github-checkpoint-2df10c8.json",
+      "source": "/workspace/scratch/108720a099e0/firmware/docs/sound/synthone-full-arrangement-recovery-20261201/github-checkpoint-2df10c8.json",
+      "bytes": 896,
+      "sha256": "3fa465696e4119e5ea71b9e8eb2a45cfa12ffee70750cc22b625452da0df68de"
+    },
+    {
+      "path": "history/recovery-cache-sources.bundle",
+      "source": "/workspace/scratch/108720a099e0/firmware/docs/sound/synthone-full-arrangement-recovery-20261201/history/recovery-cache-sources.bundle",
+      "bytes": 4411,
+      "sha256": "e1dccc2cf84b6da11fb0865a088ad170dc2df562a3686210636a557e12b3f221"
+    },
+    {
+      "path": "history/recovery-cache-sources.json",
+      "source": "/workspace/scratch/108720a099e0/firmware/docs/sound/synthone-full-arrangement-recovery-20261201/history/recovery-cache-sources.json",
+      "bytes": 1401,
+      "sha256": "6229f98a03a272efd45d02e0bfa51b68118f5284efe8e6127c0f0e62146eda11"
+    },
+    {
+      "path": "phaser-cache/compact/independent-review.md",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/independent-review.md",
+      "bytes": 2165,
+      "sha256": "176184b995d0183001f7fb207d001c037302177e07db4cec825c28358d5a191f"
+    },
+    {
+      "path": "phaser-cache/compact/independent-review.json",
+      "source": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/independent-review.json",
+      "bytes": 3471,
+      "sha256": "0ea6fcfdfb629f9c34e295e996d7f26318e1dc26af4da241cd5136f922ff1407"
+    },
+    {
+      "path": "phaser-cache/native/compact/staging-runner.patch",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/staging-runner.patch",
+      "bytes": 4123,
+      "sha256": "9927174368a68e6655336b3203f65bfb648d5c46ae77787720376ff7a1c69c58"
+    },
+    {
+      "path": "phaser-cache/native/compact/run_phaser_cache_compact_trial.py",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/run_phaser_cache_compact_trial.py",
+      "bytes": 13585,
+      "sha256": "7a0b483ee7a6d8571453384c2f5229d8504aded6dfe1bed50ec3e74be2d5f600"
+    },
+    {
+      "path": "phaser-cache/native/compact/staging-preflight.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phaser-cache-compact-preflight.json",
+      "bytes": 2478,
+      "sha256": "63a8d20e925bd23e2481e8c68e42c5b019a2a66cbd52c6dedeccc12e0aa2598f"
+    },
+    {
+      "path": "playback/phaser-cache-compact-pair-summary.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phaser-cache-compact-pair-summary.json",
+      "bytes": 6020,
+      "sha256": "1be2d719a5ea0a4ad3b9b4839d680f9d5adf45656e0eafc31744baf5af7b5eb1"
+    },
+    {
+      "path": "playback/phaser-cache-compact-input-comparison.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phaser-cache-compact-input-comparison.json",
+      "bytes": 1529,
+      "sha256": "d5fb7444cf0e625a660617854e112f352064eda4c607ce04ef2f7ec61218a0b4"
+    },
+    {
+      "path": "playback/phaser-cache-compact-elite-p660-owner-b-8s/capture-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phaser-cache-compact-elite-p660-owner-b-8s/capture-receipt.json",
+      "bytes": 5735,
+      "sha256": "f8549298ad4ff0a72a916cd9b3827b3f13c2f3e2604bffc6e842bb75ddb31f8b"
+    },
+    {
+      "path": "playback/phaser-cache-compact-elite-p660-owner-b-8s/report.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phaser-cache-compact-elite-p660-owner-b-8s/report.json",
+      "bytes": 6702,
+      "sha256": "6e1e28b7c249e0e7d8ce28f204707b07485a2539b9b8e8146a33496321fbb9ae"
+    },
+    {
+      "path": "playback/phaser-cache-compact-elite-p660-owner-b-8s/runtime-placement.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phaser-cache-compact-elite-p660-owner-b-8s/runtime-placement.json",
+      "bytes": 4046,
+      "sha256": "f08452bb9fc9d4137b839afdcb24255af8b810423601a759e8168024939f4047"
+    },
+    {
+      "path": "playback/phaser-cache-compact-elite-p660-owner-b-8s/stack-markers.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phaser-cache-compact-elite-p660-owner-b-8s/stack-markers.json",
+      "bytes": 2316,
+      "sha256": "f2b37a17ee61ae2ebb48a731c9be03f3fa0c84dd0b893bff50aed21debe6ea18"
+    },
+    {
+      "path": "playback/stage-phaser-cache-compact-elite-p660-owner-b-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-phaser-cache-compact-elite-p660-owner-b-receipt.json",
+      "bytes": 7166,
+      "sha256": "bcdc82969934c2eb2a4a77291cf140b44c787ab3f7ab7fe758cbb650e938879d"
+    },
+    {
+      "path": "playback/phaser-cache-compact-elite-p893-owner-a-8s/capture-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phaser-cache-compact-elite-p893-owner-a-8s/capture-receipt.json",
+      "bytes": 5735,
+      "sha256": "80f330969e2d0ae26f253d3dc1aacc784befbd8c119140359aee1d0119e6505d"
+    },
+    {
+      "path": "playback/phaser-cache-compact-elite-p893-owner-a-8s/report.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phaser-cache-compact-elite-p893-owner-a-8s/report.json",
+      "bytes": 6947,
+      "sha256": "fe957e7d9cfcc84ac87c5c2e42fdfd3f57c3c40ef1a08b4a77b3e2a6baaead53"
+    },
+    {
+      "path": "playback/phaser-cache-compact-elite-p893-owner-a-8s/runtime-placement.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phaser-cache-compact-elite-p893-owner-a-8s/runtime-placement.json",
+      "bytes": 4047,
+      "sha256": "afa7e8d1fcce9fcf56979921bbaa3a7ab8cba6763a71097506e015195caf94bc"
+    },
+    {
+      "path": "playback/phaser-cache-compact-elite-p893-owner-a-8s/stack-markers.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phaser-cache-compact-elite-p893-owner-a-8s/stack-markers.json",
+      "bytes": 2316,
+      "sha256": "7909db1a7c3eedfc598ef5134dcff97a5c7736de776caeb308f04636df4cfada"
+    },
+    {
+      "path": "playback/stage-phaser-cache-compact-elite-p893-owner-a-receipt.json",
+      "source": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/stage-phaser-cache-compact-elite-p893-owner-a-receipt.json",
+      "bytes": 7191,
+      "sha256": "968367709784c3a88b9f009170aa2b3c906556368808efc68544050d93e262ee"
     }
   ]
 }

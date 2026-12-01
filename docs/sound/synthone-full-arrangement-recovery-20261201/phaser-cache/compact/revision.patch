@@ -1,0 +1,40 @@
+diff --git a/firmware/src/dsp/s1c/s1c.c b/firmware/src/dsp/s1c/s1c.c
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -2902,16 +2902,6 @@
+ }
+ #endif
+ 
+-#if DNBOX_DIAG_S1_FIXED_WET_COEFFS
+-static inline __attribute__((always_inline)) int phaser_output_disjoint(const s1c *s, const float *out, unsigned n)
+-{
+-    /* Called only for 1..256 valid output frames. Unsigned distances avoid
+-     * overflowing endpoint additions or comparing unrelated pointers. */
+-    const uintptr_t at = (uintptr_t)out, state = (uintptr_t)s;
+-    return at - state >= sizeof *s && state - at >= n * sizeof *out;
+-}
+-#endif
+-
+ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+ {
+     unsigned f, i;
+@@ -2970,9 +2960,16 @@
+     /* Width is smoothed. Reuse only an exact current fixed point, and keep
+      * output writes from changing that control through engine-state aliasing.
+      * The first actual active sample initializes the two local coefficients. */
+-    float phaser_coefficients[2] = {-1.0f, 0.0f};
+-    float *phaser_cache = wet_coeffs_fixed && n - 1u < 256u && P(PHMIX) != 0.0f &&
+-        phaser_output_disjoint(s, outl, n) && phaser_output_disjoint(s, outr, n)
++    float phaser_coefficients[2];
++    phaser_coefficients[0] = -1.0f; /* A miss writes both before any hit. */
++    /* Shift the two overlap intervals into one unsigned range. The frame
++     * gate bounds pad and span; a mix bypass never reads the local cache. */
++    const uintptr_t phaser_pad = n * sizeof *outl - 1u;
++    const uintptr_t phaser_base = (uintptr_t)s - phaser_pad;
++    const uintptr_t phaser_bound = sizeof *s + phaser_pad;
++    float *phaser_cache = wet_coeffs_fixed && n - 1u < 256u &&
++        (uintptr_t)outl - phaser_base >= phaser_bound &&
++        (uintptr_t)outr - phaser_base >= phaser_bound
+         ? phaser_coefficients : 0;
+ #endif
+     s1c_cc cm, cr, cw;   /* compressor parameters are not smoothed: coefficients once per block */

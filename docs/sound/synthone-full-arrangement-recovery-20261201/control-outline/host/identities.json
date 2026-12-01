@@ -1,0 +1,50 @@
+{
+  "status": "SOURCE_AND_TEST_PREPARATION_ONLY_NO_COMPILER_OR_TEST_RUN",
+  "base_commit": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "native_baseline": {
+    "generic_body_bytes": 2696,
+    "saved_register_bytes": 52,
+    "local_frame_bytes": 40,
+    "total_frame_bytes": 92,
+    "prepared_control_helper_bytes": 726
+  },
+  "files": {
+    "base/s1c.c": {
+      "bytes": 151644,
+      "sha256": "6e10c78c67aa9cd976058e4a3204114922730c97f979e223f98d2851869ae275"
+    },
+    "candidate/s1c.c": {
+      "bytes": 151967,
+      "sha256": "143e35ecfac7a856e1a9167e88cced02d605286b1ebb4dde5b38c932f1b7d898"
+    },
+    "candidate.patch": {
+      "bytes": 1036,
+      "sha256": "0b47ac2d0b58dc3da9294272a99bf8e953836bd8a83aa5b5a9b269165063628c"
+    },
+    "TEST-PLAN.md": {
+      "bytes": 3898,
+      "sha256": "a773243bfa454af02d82d8e7f330a534b3ce3a8070a802434f45100667df16c3"
+    },
+    "exercise.c": {
+      "bytes": 12302,
+      "sha256": "ebf6219a2db9c14b4c748d1e4ccec491c6c6187be6585d11a505612f110dcc38"
+    },
+    "check.py": {
+      "bytes": 3549,
+      "sha256": "7ed559678c4f41660d736b175a9cbfa4591a3f0ea42265995f82b36ef1d6d82c"
+    },
+    "factory.pack": {
+      "bytes": 85380,
+      "sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
+    },
+    "README.md": {
+      "bytes": 3069,
+      "sha256": "56f5c0a33016b366116de39df40c9050d43ff4e28b54ea3fd9589d06fdf8a5fb"
+    }
+  },
+  "native_evidence_sha256": {
+    "recovery-runtime/fmac-native/recovery-fmac-elite/voice_run_generic.function.txt": "3df8bca063fe20497ababee7470999fc9f5bfee01c8cab179c72993634db45fb",
+    "recovery-runtime/fmac-native/recovery-fmac-elite/native.map": "98f380f02145a7ba41b9240f98de2dcb183ed3704369c0b7f9243df6a33e4923",
+    "recovery-runtime/fmac-native/recovery-fmac-pro/generic-extraction.json": "49388960f62901aa3a3a66da31bc36d39a8c315ba0d1bdd6173ac9a8d36136ad"
+  }
+}

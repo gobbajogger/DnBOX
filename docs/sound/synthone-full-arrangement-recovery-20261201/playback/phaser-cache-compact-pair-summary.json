@@ -1,0 +1,141 @@
+{
+  "scope": "Fresh compact phaser-cache matched pair; separate from phase-floor, failed batch variants and historical ledger",
+  "native_source": "7eaab7d13e2d05434040dd20d823595445dbdf3a",
+  "immediate_comparator": "271f496044bbb7162da0dc0b20111c51a4375a7c",
+  "pristine_source": "a75116c5f96cbd975feb18aff89a18f3b29e4041",
+  "build_and_code_summary": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/fit-code-stack-summary.json",
+    "bytes": 14420,
+    "sha256": "b015f19884b51b14540d3001106c9dab40f3979a002e108a2eb6cc9f019f2d11"
+  },
+  "staging_preflight": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phaser-cache-compact-preflight.json",
+    "bytes": 2478,
+    "sha256": "63a8d20e925bd23e2481e8c68e42c5b019a2a66cbd52c6dedeccc12e0aa2598f"
+  },
+  "staging_runner_patch": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/staging-runner.patch",
+    "bytes": 4123,
+    "sha256": "9927174368a68e6655336b3203f65bfb648d5c46ae77787720376ff7a1c69c58"
+  },
+  "separate_native_parity_receipt": {
+    "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-recovery/native-probe/run02/receipt.json",
+    "bytes": 233775,
+    "sha256": "c733002b0d4d9a2f4ed0553311fa046cd3abb2f132e15800b849d8b2cc539d88"
+  },
+  "input_comparison": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phaser-cache-compact-input-comparison.json",
+    "bytes": 1529,
+    "sha256": "d5fb7444cf0e625a660617854e112f352064eda4c607ce04ef2f7ec61218a0b4"
+  },
+  "target_peak_us": 10809,
+  "strict_clock_mhz": 360,
+  "cycle_ticks": 8,
+  "flags_sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc",
+  "profiling": false,
+  "rows": [
+    {
+      "preset": 660,
+      "owner": "b",
+      "duration_ms": 8000,
+      "offset_ms": 0,
+      "peak_callback_us": 12032,
+      "raw_late": 31,
+      "audio_xruns": 31,
+      "dma_failed_edge_count": 62,
+      "dma_scored_halves": 627,
+      "dma_incomplete_refills": 62,
+      "dma_modified_active_banks": 31,
+      "nonzero_same_bank_repeats": 31,
+      "guard_activations": 1,
+      "full_drum_tails": false,
+      "load_verified": true,
+      "authored_parameters_verified": true,
+      "mixer_delay_verified": true,
+      "timing_pass": false,
+      "pass": false,
+      "delta_vs_phase_floor_us": -30,
+      "delta_vs_pristine_us": -1436,
+      "observed_stack_usage_bytes": {
+        "core0_irq": 2552,
+        "core1_user": 2128
+      },
+      "observed_stack_usage_delta_vs_phase_floor_bytes": {
+        "core0_irq": 12,
+        "core1_user": 0
+      },
+      "capture_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phaser-cache-compact-elite-p660-owner-b-8s/capture-receipt.json",
+        "bytes": 5735,
+        "sha256": "f8549298ad4ff0a72a916cd9b3827b3f13c2f3e2604bffc6e842bb75ddb31f8b"
+      },
+      "comparisons": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phaser-cache-compact-elite-p660-owner-b-8s/comparisons.json",
+        "bytes": 6033,
+        "sha256": "ef0ee310486764474f7d806fc3c969103cbf59b046a4e42353f17877bfb9e146"
+      },
+      "runtime_placement": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phaser-cache-compact-elite-p660-owner-b-8s/runtime-placement.json",
+        "bytes": 4046,
+        "sha256": "f08452bb9fc9d4137b839afdcb24255af8b810423601a759e8168024939f4047"
+      },
+      "stack_markers": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phaser-cache-compact-elite-p660-owner-b-8s/stack-markers.json",
+        "bytes": 2316,
+        "sha256": "f2b37a17ee61ae2ebb48a731c9be03f3fa0c84dd0b893bff50aed21debe6ea18"
+      }
+    },
+    {
+      "preset": 893,
+      "owner": "a",
+      "duration_ms": 8000,
+      "offset_ms": 0,
+      "peak_callback_us": 12185,
+      "raw_late": 64,
+      "audio_xruns": 64,
+      "dma_failed_edge_count": 127,
+      "dma_scored_halves": 627,
+      "dma_incomplete_refills": 127,
+      "dma_modified_active_banks": 63,
+      "nonzero_same_bank_repeats": 64,
+      "guard_activations": 1,
+      "full_drum_tails": false,
+      "load_verified": true,
+      "authored_parameters_verified": true,
+      "mixer_delay_verified": true,
+      "timing_pass": false,
+      "pass": false,
+      "delta_vs_phase_floor_us": -82,
+      "delta_vs_pristine_us": -1455,
+      "observed_stack_usage_bytes": {
+        "core0_irq": 2552,
+        "core1_user": 2128
+      },
+      "observed_stack_usage_delta_vs_phase_floor_bytes": {
+        "core0_irq": 48,
+        "core1_user": 0
+      },
+      "capture_receipt": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phaser-cache-compact-elite-p893-owner-a-8s/capture-receipt.json",
+        "bytes": 5735,
+        "sha256": "80f330969e2d0ae26f253d3dc1aacc784befbd8c119140359aee1d0119e6505d"
+      },
+      "comparisons": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phaser-cache-compact-elite-p893-owner-a-8s/comparisons.json",
+        "bytes": 6048,
+        "sha256": "df5447c690a0c1cacbebfefa6d980e8732244eebf4e01c139f2390b0eb594731"
+      },
+      "runtime_placement": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phaser-cache-compact-elite-p893-owner-a-8s/runtime-placement.json",
+        "bytes": 4047,
+        "sha256": "afa7e8d1fcce9fcf56979921bbaa3a7ab8cba6763a71097506e015195caf94bc"
+      },
+      "stack_markers": {
+        "path": "/workspace/scratch/108720a099e0/recovery-runtime/baseline-benchmark/phaser-cache-compact-elite-p893-owner-a-8s/stack-markers.json",
+        "bytes": 2316,
+        "sha256": "7909db1a7c3eedfc598ef5134dcff97a5c7736de776caeb308f04636df4cfada"
+      }
+    }
+  ],
+  "conclusion": "The recorded untouched strict reports determine acceptance. No wider grid, longer shot or Pro workload qualification."
+}

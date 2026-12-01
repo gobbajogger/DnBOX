@@ -1,0 +1,64 @@
+{
+  "status": "HOST_PASS_NATIVE_UNTESTED",
+  "base_commit": "e21542a9626c6d1c564fac52948190feb90ffe9d",
+  "base_source_sha256": "6e10c78c67aa9cd976058e4a3204114922730c97f979e223f98d2851869ae275",
+  "candidate_source_sha256": "143e35ecfac7a856e1a9167e88cced02d605286b1ebb4dde5b38c932f1b7d898",
+  "patch_sha256": "0b47ac2d0b58dc3da9294272a99bf8e953836bd8a83aa5b5a9b269165063628c",
+  "host_receipt_sha256": "e87146191e321b79f361aef80c995f838c13a3a966cc25d423c7f0e505763d74",
+  "baseline_receipt_sha256": "06700860e913f642c1d55e8ca572a40a3f98a811d9342ed4ddd0506d94b72c3b",
+  "scope_bytes": 118560,
+  "scope_sha256": "4394462e661c8f938e385ecee11c5cc9e66e07583a74dcb452711d3bb5771ab2",
+  "full_trace_bytes": 9814288,
+  "full_trace_sha256": "df91502931b987e173ae4d3e8f5dbe2bac91be9c9f4e381b3c823b0678343d60",
+  "scope_witness": {
+    "held_entries": 0,
+    "expired_entries": 1,
+    "mixed_entries": 9,
+    "mixed_per_voice": [
+      2,
+      1,
+      1,
+      2,
+      2,
+      1
+    ],
+    "owners": 2,
+    "filter_types": [
+      0,
+      1,
+      2,
+      -1
+    ],
+    "fields_compared": [
+      "voice",
+      "countdown_at_entry",
+      "captured_mono",
+      "captured_filter_type",
+      "post_envelope_fenv_bits"
+    ]
+  },
+  "negative_control": {
+    "threshold_mutation": "kc <= 0 to kc <= 1",
+    "exit_code": 14,
+    "entries": 10,
+    "per_voice": [
+      2,
+      2,
+      1,
+      2,
+      2,
+      1
+    ]
+  },
+  "host_warnings": "same inherited GCC ignored-minsize and always_inline attribute warnings in both versions",
+  "native_performance_credit": false,
+  "common_dependencies": {
+    "firmware/src/dsp/s1c/s1u.c": "8f04a00338f2fe78e2d50f64d9aed16d0e301abf8628a33a2af259738158da2f",
+    "firmware/src/dsp/s1c/s1c_config.h": "e70d26783deb4ebc86c9744c182b5a845b44490ec3511dbf85a766140f72c421",
+    "firmware/hal/fm_mac.h": "88409079f2e49c41fedeac4a75526726556541013378efcb8226608829232f6d",
+    "firmware/src/dsp/s1c/s1c_front.c": "da96f965737d5361ef4fd79053302a547e9c120d8da3e75dfd9e306e01c9bd5c",
+    "firmware/src/dsp/s1pack/s1pack.c": "a2bf5979d7cdcd05a9bb3ee9c7295842d7e3f6edd850137e9afbfa350cd19d57",
+    "firmware/src/app/s1c_part.c": "35c46b9dae3002e95448fcf7809091d891fc0793b80ecb3aae48dd345e8e5fcb",
+    "firmware/src/dsp/dnbx_s1_envelope.c": "4a5037f847f9488e3b44ee6252176ddfe5344380c6f59dc235d72cdf0c69caf9"
+  }
+}

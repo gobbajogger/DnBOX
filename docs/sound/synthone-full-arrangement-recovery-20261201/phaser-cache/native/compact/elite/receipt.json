@@ -1,0 +1,320 @@
+{
+  "status": "PASS",
+  "source_before": {
+    "commit": "7eaab7d13e2d05434040dd20d823595445dbdf3a",
+    "tree": "fc693f018187d8ba7460ef0c95f682647c9e670c",
+    "status": "",
+    "changed_from_base": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "subtrees": {
+      "firmware": "71f39ddd54622070efeaa14278be7b1db7673aff",
+      "tools": "8eed99104ca6771e33f31f7472f11c784fd6755e",
+      "assets": "cc17d62467eb69f8fee3caf177e0f61889a0c76b",
+      "ble": "0d4304546a60f22a06271b22b4881f6304ad439c",
+      "experiments/original_synth": "42e04c98b7e9df9ced04e98820c14f4d5f54fdab",
+      "experiments/wobble": "221a0831ff58a6c3151806a0f5f784a954d094d1"
+    }
+  },
+  "source_checkout": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source",
+  "model": "elite",
+  "profile": "recovery-phaser-cache-compact-elite",
+  "version_label": "0.0.31",
+  "firmware_guests_launched": false,
+  "scope": "Private compact fixed-point phaser coefficient cache on exact f56bcc68; no FMAC composition or native semantic/timing qualification",
+  "base_commit": "f56bcc68de82700a6140bea8c577ab2138b62cca",
+  "build_requested": true,
+  "verified_toolchain_sdk": {
+    "compiler_sha256": "c45189ee624de0430deb0db02e6dce171fb5538e7fe323e3964dc8ac6236240f",
+    "compiler_version": "clang version 4.0.1 () ()",
+    "sdk_pins_sha256": {
+      "cpu/wl82/tools/uboot.boot": "64ccc63e4df3238046fadb200f1b134311d8fe6ec6e3ccb8c8b81379231b867e",
+      "cpu/wl82/tools/cfg_tool.bin": "276579954f076886a6a7694f65dc71c034a63a2c204b76749065c0ac7b010d1b",
+      "cpu/wl82/tools/cfg/eq_cfg_hw.bin": "179ac9f4501d2cf8c3bdbc06fcda1e46228b7ace7e339342c767bb6568de57d8"
+    }
+  },
+  "environment": {
+    "JIELI_TOOLCHAIN": "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1",
+    "AC79_SDK": "/workspace/scratch/108720a099e0/recovery-runtime/fw-AC79_AIoT_SDK-AC79NN_SDK_V1.2.14_2026-10-13",
+    "JIELI_DOCKER": "0",
+    "X0X_S1C": "1",
+    "X0X_SYNTHONE_PATCH": "1",
+    "X0X_DEV_PADCAL": "0",
+    "X0X_FITTAB_IN_APP": "1",
+    "X0X_FITTAB_RODATA": "1",
+    "X0X_JOBS": "1",
+    "DNBOX_LOCAL_S1_906_PACK": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/s1-906.pack",
+    "DNBOX_LOCAL_FIVE_BREAKS": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads",
+    "X0X_GEN_CACHE": "/workspace/scratch/108720a099e0/recovery-runtime/generated-cache",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "host": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+  },
+  "flags": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/flags.txt",
+    "bytes": 3195,
+    "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+  },
+  "settings": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/direct-settings.json",
+    "bytes": 523,
+    "sha256": "1f33f5a4a7ce5a691b11c0c61b308d54c2baf4bcf958ee6321209f9e7001f02f"
+  },
+  "wrapper": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/native_link_map.py",
+    "bytes": 1213,
+    "sha256": "2b27a00aa63a0f31ac4a2631fe8dd56b1d06b5528091195ee8dae85fd71d2eef"
+  },
+  "driver": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/build_phaser_cache_compact.py",
+    "bytes": 12234,
+    "sha256": "2404e87298a202699369d9cf8a642bb71ad6050de878cf4942ae727ba5f7e5f2"
+  },
+  "inputs": {
+    "s1-906.pack": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/s1-906.pack",
+      "bytes": 85380,
+      "sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
+    },
+    "slot1.img": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/slot1.img",
+      "bytes": 60237,
+      "sha256": "77ae0a208740797b35f5a92164980e8a48b1529e5c003ff9e706481719500cf8"
+    },
+    "slot2.img": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/slot2.img",
+      "bytes": 50061,
+      "sha256": "5c87d668124fff63d092acb0493c94515a9010463c148c0fc9bf522bea0ee947"
+    },
+    "published-controller.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/published-controller.bin",
+      "bytes": 61552,
+      "sha256": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984"
+    },
+    "elite-published-ota.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/elite-published-ota.bin",
+      "bytes": 8724,
+      "sha256": "800c5ea56487f85c047466ed4e3970b2d070c4f73551582c926e3de82622d4fa"
+    },
+    "pro-published-ota.bin": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/nightly-payloads/pro-published-ota.bin",
+      "bytes": 8718,
+      "sha256": "67ffe2a63fc555e0462f0e0ab783f510cecb7a64fa870a4d3a1a007644a6b9b4"
+    }
+  },
+  "source_files": {
+    "tools/build.py": "7e1c2b8d6d7d407d38e266ae2e2b96e6a98e9d41c8e9dca8bdfdde31d411602d",
+    "tools/fm1pkg_make.py": "2dd965f7b5448422bf0d1e796710a8beaa713586163cf9a2518f95856b1413de",
+    "firmware/app.ld": "e4aae6e6180b7cdf3501d4d6aad62911d45d889fb598c0d340c089ecba20b4f5",
+    "firmware/hal/fm_mac.h": "88409079f2e49c41fedeac4a75526726556541013378efcb8226608829232f6d",
+    "firmware/src/dsp/s1c/s1c.c": "0508df3ea54cb2cea59f210a181a570d091006d2a051be93dd654b3c4b4fc4b1",
+    "firmware/src/dsp/s1c/s1u.c": "1af516d7d065bd8e16105f83b1d152c1690ced4b21f4a8e25b1648d4501afb2d",
+    "firmware/src/dsp/s1c/s1u.h": "331bd528c5eb7cfcfb02ae664c370a9561d84d101777d846225b09b0b0c6e463",
+    "firmware/src/app/s1c_part.c": "35c46b9dae3002e95448fcf7809091d891fc0793b80ecb3aae48dd345e8e5fcb",
+    "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/build-diagnostic.py": "9329bc6f70187522df5cba272cf223fc6fc85d7201105534db6f115715dcd41d",
+    "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/../fixture/cold-units.txt": "f7ede46e6152274cb6fd6a2560ebf348ef5dd9ce734ddb1573e5108291d63e72",
+    "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/realtime-playback/audit-layout.py": "e41729dc70814b4b3f7217dc4aebcf1de25ca0083417d2ef9ff2567fc26e2891"
+  },
+  "planned_build_command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "/workspace/scratch/108720a099e0/recovery-runtime/native_link_map.py",
+    "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/native.map",
+    "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/build-diagnostic.py",
+    "elite",
+    "--profile",
+    "recovery-phaser-cache-compact-elite",
+    "--flags",
+    "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/flags.txt",
+    "--settings",
+    "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/direct-settings.json",
+    "--nightly-version",
+    "0.0.31"
+  ],
+  "build": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/workspace/scratch/108720a099e0/recovery-runtime/native_link_map.py",
+      "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/native.map",
+      "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/build-diagnostic.py",
+      "elite",
+      "--profile",
+      "recovery-phaser-cache-compact-elite",
+      "--flags",
+      "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/flags.txt",
+      "--settings",
+      "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/direct-settings.json",
+      "--nightly-version",
+      "0.0.31"
+    ],
+    "cwd": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source",
+    "returncode": 0,
+    "seconds": 18.08,
+    "log": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/build.log",
+      "bytes": 2529,
+      "sha256": "c7554574594cc1595ec823134e94c6e6ae88aeea5ffb9f044323c3e8b44326e4"
+    },
+    "summary": [
+      "loader: image 9844 B at 0x1c0a800, bss end 0x1c0fca0",
+      "loader: ota.bin 8724 B",
+      "XIP free: 12 B",
+      "pool raw free: 8880 B",
+      "pool reserve: 8192 B",
+      "pool margin: 688 B",
+      "  ok    image 552660 B; RAM .data+.bss 99116 B of 99840; pool 123984 B of 132864",
+      "XDATA: 8078 B of 8192 (flash 0xad000), 114 B spare",
+      "FITTAB: 4817 B of 4864 (flash 0x9bc00), 47 B spare",
+      "app      /workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-elite/smk37-elite/x0x.bin  552660 B",
+      "package  /workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-elite/x0x-smk37-elite.fwsc  857761 B, identity SMK-37 Elite_900, board smk37"
+    ]
+  },
+  "artifacts": {
+    "app": {
+      "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-elite/smk37-elite/x0x.bin",
+      "bytes": 552660,
+      "sha256": "b5e475795a640d6a1450bb04daacd2c604e8682df2a7041fb12cf3ae768ce358"
+    },
+    "elf": {
+      "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-elite/smk37-elite/x0x.elf",
+      "bytes": 671588,
+      "sha256": "2b77dcd6247c1a352b7d8bcacae35545ac619a31041de24427784022fd3f212a"
+    },
+    "app_tail": {
+      "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-elite/smk37-elite/app-tail.bin",
+      "bytes": 1295,
+      "sha256": "1c1e81a0bef8d74e54178680961bc987e08f95fbcedfd81d5c55fcc7b45d36a9"
+    },
+    "xdata": {
+      "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-elite/smk37-elite/xdata.img",
+      "bytes": 8192,
+      "sha256": "287ad97fbe933727b44cfd6865912b14c8a5854b450ca342441d0f16497153b1"
+    },
+    "loader_elf": {
+      "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-elite/smk37-elite/loader/loader.elf",
+      "bytes": 12964,
+      "sha256": "9394e419501624cab595e495f39b297ac0da0a7b72d42f382e8e8f73d52b548e"
+    },
+    "ota": {
+      "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-elite/smk37-elite/loader/ota.bin",
+      "bytes": 8724,
+      "sha256": "42d68029bf7e4b3ce9b20755fc7322a6c5c7b6fd37a3b1adfc46ce91075d3cb1"
+    },
+    "loader": {
+      "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-elite/smk37-elite/loader/loader.bin",
+      "bytes": 9844,
+      "sha256": "90893ffe698891ed5f40e3b005367d8a87a2c53634a871739393bfe97e9241dd"
+    },
+    "font_header": {
+      "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-elite/smk37-elite/gen/felucca_font.h",
+      "bytes": 73479,
+      "sha256": "8eff1102705486430101cf35bb4d162ca3018667b8ac84b6d4b4ae72ad992d05"
+    },
+    "unbundled_package": {
+      "path": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-elite/x0x-smk37-elite.fwsc",
+      "bytes": 857761,
+      "sha256": "5d76a183fb3ed231b8e627c96381282125cf987529b4b7172378e14173066f3f"
+    },
+    "map": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/native.map",
+      "bytes": 297309,
+      "sha256": "de0a17dceedd419507a2301f1023d15a648bf03ca0e35b8e466e1e729469f223"
+    },
+    "link_argv": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/native.argv.json",
+      "bytes": 7523,
+      "sha256": "837854434a2a864f3c9280c2522f2e5e34aa000041e5617d9879456cdde8a76d"
+    },
+    "subprocess_commands": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/native.commands.jsonl",
+      "bytes": 397417,
+      "sha256": "99700da0967f0a212c7e567370b44e5cacfed8a677bf6c312f01a8b734e5234d"
+    }
+  },
+  "audit_decoder": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/public-build/release/fm1-emu",
+    "bytes": 3368952,
+    "sha256": "b7b8f392794537764ad421d3149d2ad2b7ca7220af2cb5d4666a0f98dce887cd"
+  },
+  "audit_objdump": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+    "bytes": 3523120,
+    "sha256": "f7e449e2c8001d5ed4493a45d1f5f304c8910418e4074acdc8715079ef64e08a"
+  },
+  "audit": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/realtime-playback/audit-layout.py",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-elite/smk37-elite/x0x.elf",
+      "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1/common/bin/objdump",
+      "/workspace/scratch/108720a099e0/recovery-runtime/public-build/release/fm1-emu",
+      "--direct",
+      "--s1-permanent",
+      "--source",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source"
+    ],
+    "cwd": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source",
+    "returncode": 0,
+    "seconds": 0.287,
+    "log": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/audit.log",
+      "bytes": 206,
+      "sha256": "10bb7173764cc8065ee2a827435f14f82ddcdf0983f3bbb5a54d5fec5421c71b"
+    },
+    "summary": [
+      "Permanent code 50540 B, delay-backed code 86180 B, audio queue 0 B",
+      "Pool margin 688 B, 7092 independently decoded relative transfers"
+    ]
+  },
+  "symbols": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/symbols.txt",
+    "bytes": 111525,
+    "sha256": "9ddb570502963fc8af44bd7d9130de9094b2161600ea0d484dd2276fabd1c029"
+  },
+  "idle_audit": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/tests/host/s1c_idle_native_audit.py",
+      "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source/build/recovery-phaser-cache-compact-elite/smk37-elite/x0x.elf",
+      "--toolchain",
+      "/workspace/scratch/108720a099e0/recovery-runtime/jieli-linux-toolchains-20260730.1",
+      "--json",
+      "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/idle-audit.json"
+    ],
+    "cwd": "/workspace/scratch/108720a099e0/phaser-cache-compact-native-source",
+    "returncode": 0,
+    "seconds": 0.228,
+    "log": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/idle-audit.log",
+      "bytes": 350,
+      "sha256": "5d6d6d5181061f10842642df5943b7a35e1590ffb9e388a043033759d9b96819"
+    },
+    "summary": []
+  },
+  "idle_audit_json": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-compact-native/recovery-phaser-cache-compact-elite/idle-audit.json",
+    "bytes": 3903,
+    "sha256": "8457a4d261b8884983e3d6674abbdda3ea149e5950cebabb4edb7d18e34f6a4b"
+  },
+  "source_after": {
+    "commit": "7eaab7d13e2d05434040dd20d823595445dbdf3a",
+    "tree": "fc693f018187d8ba7460ef0c95f682647c9e670c",
+    "status": "",
+    "changed_from_base": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "subtrees": {
+      "firmware": "71f39ddd54622070efeaa14278be7b1db7673aff",
+      "tools": "8eed99104ca6771e33f31f7472f11c784fd6755e",
+      "assets": "cc17d62467eb69f8fee3caf177e0f61889a0c76b",
+      "ble": "0d4304546a60f22a06271b22b4881f6304ad439c",
+      "experiments/original_synth": "42e04c98b7e9df9ced04e98820c14f4d5f54fdab",
+      "experiments/wobble": "221a0831ff58a6c3151806a0f5f784a954d094d1"
+    }
+  }
+}

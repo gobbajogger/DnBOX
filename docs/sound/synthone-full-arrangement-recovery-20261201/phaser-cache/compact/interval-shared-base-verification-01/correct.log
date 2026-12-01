@@ -1,0 +1,1 @@
+{"status":"PASS","mutant":0,"domains":[{"bits":8,"cases":3928288,"wrapped_subtractions":1967960,"overlaps":269920,"adjacent":30528},{"bits":32,"cases":1383876,"wrapped_subtractions":638130,"overlaps":224320,"adjacent":81221},{"bits":64,"cases":1383876,"wrapped_subtractions":637521,"overlaps":224319,"adjacent":81221}]}

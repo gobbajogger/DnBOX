@@ -143,12 +143,14 @@ serialized project and event tape. Every seed stays unchanged.
 | Compact shape + exact phaser d7f4329 | 660, owner B | 12131 us | 50 | 99 / 627 | 1 | FAIL |
 | Guarded native phase floor 271f496 | 660, owner B | 12062 us | 46 | 91 / 627 | 1 | FAIL |
 | Exact generic MAC e21542a | 660, owner B | 12009 us | 31 | 58 / 627 | 1 | FAIL |
+| Compact phaser cache 7eaab7d, without FMAC | 660, owner B | 12032 us | 31 | 62 / 627 | 1 | FAIL |
 | Pristine a751 | 893 wet, owner A | 13640 us | 154 | 308 / 627 | 1 | FAIL |
 | Permanent placement f4dc922 | 893 wet, owner A | 13388 us | 154 | 308 / 627 | 1 | FAIL |
 | Exact shape paths c117799 | 893 wet, owner A | 12641 us | 121 | 241 / 627 | 1 | FAIL |
 | Compact shape + exact phaser d7f4329 | 893 wet, owner A | 12324 us | 83 | 166 / 627 | 1 | FAIL |
 | Guarded native phase floor 271f496 | 893 wet, owner A | 12267 us | 82 | 164 / 627 | 1 | FAIL |
 | Exact generic MAC e21542a | 893 wet, owner A | 12142 us | 58 | 113 / 627 | 1 | FAIL |
+| Compact phaser cache 7eaab7d, without FMAC | 893 wet, owner A | 12185 us | 64 | 127 / 627 | 1 | FAIL |
 
 The waveform candidate's 35-us peak reduction does not close the gap. It
 fits both models and passes linked-code closure audits, but its native
@@ -386,6 +388,76 @@ integrated. Host and failed native receipts are in `worker-batch/`.
 
 ## Current profiling direction
 
+### Compact phaser cache: semantic proof passed; full scenes still fail
+
+The standalone cache candidate is `7eaab7d13e2d05434040dd20d823595445dbdf3a`
+on phase-floor `271f496`, without the retained FMAC change. It keeps two
+coefficient values on the renderer's stack. Reuse requires an exact settled
+control state, 1–256 frames and both output spans disjoint from the engine
+object. A target value is not substituted for the smoothed current width.
+The first active phaser call initializes both values at the original
+coefficient point. Either sign of zero mix still returns before accessing
+state or cache. The original public entry uses a null cache.
+
+The first cache design passes its host comparisons but exceeds Elite flash
+by 48 bytes and produces no final ELF. Compacting the admission predicate
+reduces permanent code by 56 bytes and restores fit without changing its
+overlap decisions. Both unsigned
+interval formulations pass the same 6696040-case matrix and reject three
+broken boundary/wrap variants. The fresh three-way engine comparison yields
+9599712 identical bytes for phase-floor, original cache and compact cache.
+Both fastmath and libm comparisons additionally verify the complete phaser
+state, aliases and poisoned second-cache-word initialization.
+
+Both compact native builds fit and pass all 7092 decoded transfer and idle
+checks. Elite/Pro retain 12/20 XIP bytes. Permanent code is 50540 bytes, the
+ring-to-CRT gap is 660 bytes, the full delay ring remains 158400 bytes and
+pool margin remains 688 bytes. The main renderer's static frame grows by
+eight bytes. The public wrapper adds 40 bytes to the silent phaser call
+chain; static frames do not bound total interrupted stack depth.
+
+The linked Elite proof passes 26 paired scenarios across both owner
+instances, comparing 736528 exact bytes. Fixed active spans reduce actual
+coefficient exponential entries from sixteen to one in all three code-copy
+modes. Moving controls, overlapping state, 257-frame spans and public/null
+cache calls retain the original call counts. Re-priming across a width and
+sample-rate change produces two misses over 32 frames. The initial diagnostic
+overlay failed to link a compiler-generated `memcpy`; the second attempt
+uses the fixture's existing byte-copy loop and preserves every DSP assertion.
+Both attempts are archived. Native proof receipt:
+`phaser-cache/proof/run02/receipt.json`.
+
+The matched strict eight-second Elite pair measures 12032 us for 660 owner B
+and 12185 us for wet 893 owner A, improving its phase-floor reference by
+30 and 82 us. Both still activate the tail guard, with 31/64 xruns and
+62/127 failed DMA edges out of 627. Every existing scene, target, wet-effect,
+clock and seed check passes. All 50540 permanent code bytes match the native
+application in each RAM capture. Observed stack-marker use is 2552/2128
+bytes on main/worker for both scenes, with intact guards. The overloaded
+PCM differs from the comparators; it does not isolate arithmetic behavior.
+
+The standalone candidate still has no Pro numerical replay or combined
+cache-plus-FMAC qualification. It is not integrated into the retained FMAC
+source at this checkpoint. Source, tests, independent review, failed original
+fit, compact fit and linked proof are preserved under `phaser-cache/`; the
+matched results are in `playback/phaser-cache-compact-pair-summary.json`.
+
+### Generic control outline: host proof passed
+
+The separate outline candidate starts from retained FMAC `e21542a`. It moves
+only the existing generic control-update body into a protected noinline
+helper, preserving countdown decrement, envelope-before-controls ordering,
+and the mono/filter values captured earlier in the sample. Prepared code
+and every arithmetic expression are unchanged.
+
+The dedicated schedule comparison passes 118560 bytes and the complete
+PCM/state/worker trace passes 9814288 bytes. The mixed countdown fixture
+requires nine updates with per-voice counts `[2,1,1,2,2,1]`; a deliberately
+early update triggers ten and is rejected. These tests support semantic
+equivalence, not reduced register spills or speed. Native size, caller/helper
+closure, ordinary and control-tick stack use, linked parity and strict timing
+remain open. Evidence is under `control-outline/host/`.
+
 A separate loaded-660 diagnostic profile samples a requested 6000–6500 ms
 window, with 500.024289 ms of weight per core. It verifies scene identity,
 but its terminal guard count is one and guard onset is unknown. Profiling
@@ -398,13 +470,11 @@ including unused work for the pure-triangle oscillator in 660. This led to
 the measured waveform improvement above. These profile shares are attribution,
 not a predicted callback saving.
 
-Current private follow-ups test per-render phaser-coefficient reuse under
-exact fixed-point admission and outlining generic control updates to reduce
-per-sample register pressure without a new voice loop.
-PHW is smoothed, so unconditional reuse or use of its target would be wrong.
-The retained arithmetic improvement is measured above. New candidates
-require independent native fit, equivalence and timing gates. Physical
-multiply/add rounding behavior has not been qualified on either device.
+The phaser cache and generic control outline pursue reduced effect work and
+per-sample register pressure without a new voice loop. The retained arithmetic
+improvement is measured above. Each experiment retains separate source and
+qualification identities. Physical multiply/add rounding behavior has not
+been qualified on either device.
 
 ## Next steps
 
@@ -433,6 +503,13 @@ on `lane/sound-full-arrangement-recovery-20261201`. Its complete tree matches
 local checkpoint `5a155df6ee7db0f52065d1db6193c8530145b91d` exactly. The
 connected GitHub API publishes a new commit identity because local Git has
 no login. [Publication receipt](github-checkpoint-421b59d.json).
+
+The next checkpoint,
+[`2df10c8`](https://github.com/gobbajogger/DnBOX/commit/2df10c8a7c993cb38cce9ab3a7e30cceba29419f),
+matches the complete local `657c43d` tree. It adds the retained FMAC change,
+its semantic proof and failed full-scene results, with 438 indexed evidence
+files and exact private source history.
+[Publication receipt](github-checkpoint-2df10c8.json).
 
 The [source history archive](history/README.md) preserves the exact local
 commit objects used by the native proofs, including rejected batch candidates.

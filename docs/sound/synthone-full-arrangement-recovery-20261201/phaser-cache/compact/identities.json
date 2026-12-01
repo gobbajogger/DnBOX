@@ -1,0 +1,27 @@
+{
+  "status": "SOURCE_REVISION_HOST_PROOF_PENDING",
+  "reference_commit": "271f496044bbb7162da0dc0b20111c51a4375a7c",
+  "original_cache_commit": "f56bcc68de82700a6140bea8c577ab2138b62cca",
+  "original_cache_patch_sha256": "ee3258e2cc3eee35562d58ce777cf70dfafea512b2a8790a9f111ac17f3cf7c8",
+  "files": {
+    "s1c.c": {
+      "reference": "36eeca125f42aab3405372ee1fd3607c0524bda64da9f2e92dd202a6a01068c1",
+      "original_cache": "a6ba9f5e2ea7e2cc8f525e5ca2d3766d1e423dc0c0a51ad7e3ca688331229847",
+      "candidate": "0508df3ea54cb2cea59f210a181a570d091006d2a051be93dd654b3c4b4fc4b1"
+    },
+    "s1u.c": {
+      "reference": "8f04a00338f2fe78e2d50f64d9aed16d0e301abf8628a33a2af259738158da2f",
+      "original_cache": "1af516d7d065bd8e16105f83b1d152c1690ced4b21f4a8e25b1648d4501afb2d",
+      "candidate": "1af516d7d065bd8e16105f83b1d152c1690ced4b21f4a8e25b1648d4501afb2d"
+    },
+    "s1u.h": {
+      "reference": "6ce036dfb26ff4d6713b7eb958b3c65de57e855881325b96896f42eb1c1e308a",
+      "original_cache": "331bd528c5eb7cfcfb02ae664c370a9561d84d101777d846225b09b0b0c6e463",
+      "candidate": "331bd528c5eb7cfcfb02ae664c370a9561d84d101777d846225b09b0b0c6e463"
+    }
+  },
+  "unchanged_shared_unit": true,
+  "unchanged_s1c_h_sha256": "770742f6cfa4102b6f4c6af585eee4424f66f468029bfc34d8e06d08afab8aae",
+  "patch_sha256": "66703d0cb92f345261bca4b0584d93841fcf7436916ba1192fad5d88ab967323",
+  "revision_sha256": "8a611dbf4224f55ed7d943633a061fa21f3406338905717e1340b7d36e117aaa"
+}

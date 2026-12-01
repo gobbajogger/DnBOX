@@ -1,0 +1,123 @@
+base-compile 0  In file included from /workspace/scratch/108720a099e0/generic-control-outline-recovery/exercise.c:15:
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/base.c:717:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  717 | {
+      | ^
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/base.c:753:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  753 | {
+      | ^
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/base.c:965:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  965 | {
+      | ^
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/base.c:1102:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1102 | {
+      | ^
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/base.c:1975:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1975 | {
+      | ^
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/base.c:1878:44: warning: ‘always_inline’ function might not be inlinable unless also declared ‘inline’ [-Wattributes]
+ 1878 | static S1_NOKR_LOCAL_INLINE s1c_noise_jump split_noise_jump(const s1c *s, unsigned first, unsigned end)
+      |                                            ^~~~~~~~~~~~~~~~
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/base.c:76:38: warning: ‘always_inline’ function might not be inlinable unless also declared ‘inline’ [-Wattributes]
+   76 | static S1_NOKR_LOCAL_INLINE uint32_t ph_inc_bounded(float dt) { return (uint32_t)(int32_t)(dt * 2147483520.0f) << 1; }
+      |                                      ^~~~~~~~~~~~~~
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/base.c:54:17: warning: ‘always_inline’ function might not be inlinable unless also declared ‘inline’ [-Wattributes]
+   54 | static uint32_t ph_inc(float dt)
+      |                 ^~~~~~
+
+base-scope 0 control scope: held0 expired1 mixed9; counts2,1,1,2,2,1; both owners and4filter types
+ 
+early-control-mutant-compile 0  In file included from /workspace/scratch/108720a099e0/generic-control-outline-recovery/exercise.c:15:
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/early-control-mutant.c:717:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  717 | {
+      | ^
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/early-control-mutant.c:753:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  753 | {
+      | ^
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/early-control-mutant.c:965:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  965 | {
+      | ^
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/early-control-mutant.c:1102:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1102 | {
+      | ^
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/early-control-mutant.c:1975:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1975 | {
+      | ^
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/early-control-mutant.c:1878:44: warning: ‘always_inline’ function might not be inlinable unless also declared ‘inline’ [-Wattributes]
+ 1878 | static S1_NOKR_LOCAL_INLINE s1c_noise_jump split_noise_jump(const s1c *s, unsigned first, unsigned end)
+      |                                            ^~~~~~~~~~~~~~~~
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/early-control-mutant.c:76:38: warning: ‘always_inline’ function might not be inlinable unless also declared ‘inline’ [-Wattributes]
+   76 | static S1_NOKR_LOCAL_INLINE uint32_t ph_inc_bounded(float dt) { return (uint32_t)(int32_t)(dt * 2147483520.0f) << 1; }
+      |                                      ^~~~~~~~~~~~~~
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/early-control-mutant.c:54:17: warning: ‘always_inline’ function might not be inlinable unless also declared ‘inline’ [-Wattributes]
+   54 | static uint32_t ph_inc(float dt)
+      |                 ^~~~~~
+
+early-control-mutant-scope 14  wrong mixed control schedule: entries=10 counts=2,2,1,2,2,1
+
+base-trace 0 preset 893 LBC 1 BCSR 46533.8516 I1 0.748126686 I2 0.82138133
+preset 660 LBC 0 BCSR 19479.5293 I1 0 I2 1
+preset 289 LBC 0 BCSR 48000 I1 0.471649498 I2 0.357476622
+preset 797 LBC 3 BCSR 18382.4512 I1 0.196335077 I2 0.27431047
+preset 518 LBC 3 BCSR 6900.20703 I1 0.9458763 I2 0.946261704
+worker 0 owner 0 0/0/0
+worker 0 owner 1 0/0/0
+worker 1 owner 0 1/16/1
+worker 1 owner 1 1/16/1
+worker 2 owner 0 1/8/1
+worker 2 owner 1 1/8/1
+worker 3 owner 0 1/0/1
+worker 3 owner 1 1/0/1
+worker 4 owner 0 1/0/0
+worker 4 owner 1 1/0/0
+active amp A/D/R 84/731/261 mixed 46 live-retime dirty=1 old=448 final=656
+direct ranges: dense/holes/mixed-kc-gates/raw-controls/signed-zero/fractional-mono/zero-count/negative-stage
+control scope: held0 expired1 mixed9; counts2,1,1,2,2,1; both owners and4filter types
+ 
+candidate-compile 0  In file included from /workspace/scratch/108720a099e0/generic-control-outline-recovery/exercise.c:15:
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/candidate.c:717:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  717 | {
+      | ^
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/candidate.c:760:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  760 | {
+      | ^
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/candidate.c:971:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+  971 | {
+      | ^
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/candidate.c:1108:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1108 | {
+      | ^
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/candidate.c:1981:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1981 | {
+      | ^
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/candidate.c:1884:44: warning: ‘always_inline’ function might not be inlinable unless also declared ‘inline’ [-Wattributes]
+ 1884 | static S1_NOKR_LOCAL_INLINE s1c_noise_jump split_noise_jump(const s1c *s, unsigned first, unsigned end)
+      |                                            ^~~~~~~~~~~~~~~~
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/candidate.c:76:38: warning: ‘always_inline’ function might not be inlinable unless also declared ‘inline’ [-Wattributes]
+   76 | static S1_NOKR_LOCAL_INLINE uint32_t ph_inc_bounded(float dt) { return (uint32_t)(int32_t)(dt * 2147483520.0f) << 1; }
+      |                                      ^~~~~~~~~~~~~~
+/workspace/scratch/108720a099e0/generic-control-outline-recovery/candidate.c:54:17: warning: ‘always_inline’ function might not be inlinable unless also declared ‘inline’ [-Wattributes]
+   54 | static uint32_t ph_inc(float dt)
+      |                 ^~~~~~
+
+candidate-scope 0 control scope: held0 expired1 mixed9; counts2,1,1,2,2,1; both owners and4filter types
+ 
+candidate-trace 0 preset 893 LBC 1 BCSR 46533.8516 I1 0.748126686 I2 0.82138133
+preset 660 LBC 0 BCSR 19479.5293 I1 0 I2 1
+preset 289 LBC 0 BCSR 48000 I1 0.471649498 I2 0.357476622
+preset 797 LBC 3 BCSR 18382.4512 I1 0.196335077 I2 0.27431047
+preset 518 LBC 3 BCSR 6900.20703 I1 0.9458763 I2 0.946261704
+worker 0 owner 0 0/0/0
+worker 0 owner 1 0/0/0
+worker 1 owner 0 1/16/1
+worker 1 owner 1 1/16/1
+worker 2 owner 0 1/8/1
+worker 2 owner 1 1/8/1
+worker 3 owner 0 1/0/1
+worker 3 owner 1 1/0/1
+worker 4 owner 0 1/0/0
+worker 4 owner 1 1/0/0
+active amp A/D/R 84/731/261 mixed 46 live-retime dirty=1 old=448 final=656
+direct ranges: dense/holes/mixed-kc-gates/raw-controls/signed-zero/fractional-mono/zero-count/negative-stage
+control scope: held0 expired1 mixed9; counts2,1,1,2,2,1; both owners and4filter types
+ 
+HOST_PASS_NATIVE_UNTESTED

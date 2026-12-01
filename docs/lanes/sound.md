@@ -17,8 +17,13 @@ effects, stock 360 MHz clock and 688-byte pool margin are preserved.
 [Current report and indexed evidence](../sound/synthone-full-arrangement-recovery-20261201/README.md)
 separate bounded native sound/state comparisons from failed full-scene
 timing. Both broader voice-batch builds and the smaller worker-only build
-exceed flash capacity and are not retained. Generic control outlining and
-fixed-point phaser reuse remain under evaluation. The user explicitly
+exceed flash capacity and are not retained. The original phaser cache also
+fails flash fit. A compact admission form fits both models (12/20 XIP bytes)
+and passes 736528 linked-native semantic bytes. Its standalone full-scene
+peaks improve 30/82 us versus phase-floor to 12032/12185 us, but both still
+fail DMA and tail-guard gates. It does not include the retained FMAC change.
+The separate FMAC-based generic control outline passes its 9814288-byte host
+trace and remains unbuilt. Neither experiment is integrated. The user explicitly
 requested GitHub checkpoints on
 2026-12-01; push source and sanitized evidence as work progresses, retaining
 the qualification status. No main promotion, device write or release is

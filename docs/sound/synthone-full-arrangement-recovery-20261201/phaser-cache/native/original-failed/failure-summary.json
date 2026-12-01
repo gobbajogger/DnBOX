@@ -1,0 +1,210 @@
+{
+  "status": "ELITE_LINK_FIT_FAIL_STOPPED",
+  "source_commit": "f56bcc68de82700a6140bea8c577ab2138b62cca",
+  "base_commit": "271f496044bbb7162da0dc0b20111c51a4375a7c",
+  "scope": "Read-only comparison of retained failed linker map with successful phase-floor Elite map; no successful candidate application ELF or image",
+  "build_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-native/recovery-phaser-cache-elite/receipt.json",
+    "bytes": 11098,
+    "sha256": "ce627622128c44d7fbda9dafefcdf049522d38ba910fb337d2a61e60315ca96a"
+  },
+  "build_log": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-native/recovery-phaser-cache-elite/build.log",
+    "bytes": 1903,
+    "sha256": "3ac6a04b62dc2516bbb471a55021c0bdda6f6a259cc1acb86398f482928e215f"
+  },
+  "source_setup": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-native/source-setup.json",
+    "bytes": 5040,
+    "sha256": "f4551010d0dcb1a993af23ce1ec542096b575d734e62c4fb26c86e18f12bf108"
+  },
+  "baseline_receipt": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-elite/receipt.json",
+    "bytes": 15812,
+    "sha256": "c24bc0ecfbe4e0f7d110a26a4198e107de27ec22e482f1da30d44a2deb785f4a"
+  },
+  "maps": {
+    "candidate": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-native/recovery-phaser-cache-elite/native.map",
+      "bytes": 293597,
+      "sha256": "de779ced1ac3635d71c0394b65a182f756383d37886b9c6c825998d005dac839"
+    },
+    "baseline": {
+      "path": "/workspace/scratch/108720a099e0/recovery-runtime/phase-floor-native/recovery-phase-floor-elite/native.map",
+      "bytes": 292954,
+      "sha256": "bbbdbc6e87ae6162ecda5956fe255b9c8651a717dc6d4c4438278a55aee711e1"
+    }
+  },
+  "flags": {
+    "path": "/workspace/scratch/108720a099e0/recovery-runtime/phaser-cache-native/recovery-phaser-cache-elite/flags.txt",
+    "bytes": 3195,
+    "sha256": "033e7b057f845b9f3130719fb081b0642fa68e99f846d61c0c4365df2b23d0fc"
+  },
+  "patch": {
+    "path": "/workspace/scratch/108720a099e0/phaser-cache-recovery/candidate.patch",
+    "bytes": 4884,
+    "sha256": "ee3258e2cc3eee35562d58ce777cf70dfafea512b2a8790a9f111ac17f3cf7c8"
+  },
+  "candidate_source_sha256": {
+    "firmware/src/dsp/s1c/s1c.c": "a6ba9f5e2ea7e2cc8f525e5ca2d3766d1e423dc0c0a51ad7e3ca688331229847",
+    "firmware/src/dsp/s1c/s1u.c": "1af516d7d065bd8e16105f83b1d152c1690ced4b21f4a8e25b1648d4501afb2d",
+    "firmware/src/dsp/s1c/s1u.h": "331bd528c5eb7cfcfb02ae664c370a9561d84d101777d846225b09b0b0c6e463"
+  },
+  "host_receipt": {
+    "path": "/workspace/scratch/108720a099e0/phaser-cache-recovery/host-verification-01/receipt.json",
+    "bytes": 141172,
+    "sha256": "c6f0ad7bac0116e96424dbee93428c6ff7d2d6842555aab317ec6db7819610c2"
+  },
+  "fmac_composed": false,
+  "linker_xip_overflow_bytes": 48,
+  "baseline_map_xip_headroom_bytes": 128,
+  "baseline_packaged_app_xip_headroom_bytes": 124,
+  "raw_load_extent": {
+    "origin": "0x2000120",
+    "limit": "0x2087000",
+    "baseline_end": "0x2086f80",
+    "candidate_end": "0x2087030",
+    "baseline_bytes": 552544,
+    "candidate_bytes": 552720,
+    "delta_bytes": 176,
+    "packaged_image_note": "No candidate x0x.bin emitted. Successful baseline packaging appends4 CRC bytes, so its124B published free XIP differs from128B map headroom; failed candidate linker overflow is48B."
+  },
+  "named_code_size_changes": [
+    {
+      "section": ".text.put.1118",
+      "baseline_bytes": 30,
+      "candidate_bytes": 0,
+      "delta_bytes": -30,
+      "baseline_entries": [
+        {
+          "address": 33635186,
+          "bytes": 30
+        }
+      ],
+      "candidate_entries": []
+    },
+    {
+      "section": ".text.put.1120",
+      "baseline_bytes": 0,
+      "candidate_bytes": 30,
+      "delta_bytes": 30,
+      "baseline_entries": [],
+      "candidate_entries": [
+        {
+          "address": 33635350,
+          "bytes": 30
+        }
+      ]
+    },
+    {
+      "section": ".text.render_permanent.s1c_render",
+      "baseline_bytes": 4626,
+      "candidate_bytes": 4740,
+      "delta_bytes": 114,
+      "baseline_entries": [
+        {
+          "address": 33595464,
+          "bytes": 4626
+        }
+      ],
+      "candidate_entries": [
+        {
+          "address": 33595716,
+          "bytes": 4740
+        }
+      ]
+    },
+    {
+      "section": ".text.render_permanent.s1u_phaser_run",
+      "baseline_bytes": 0,
+      "candidate_bytes": 32,
+      "delta_bytes": 32,
+      "baseline_entries": [],
+      "candidate_entries": [
+        {
+          "address": 33600456,
+          "bytes": 32
+        }
+      ]
+    },
+    {
+      "section": ".text.render_permanent.s1u_phaser_run_cached",
+      "baseline_bytes": 0,
+      "candidate_bytes": 252,
+      "delta_bytes": 252,
+      "baseline_entries": [],
+      "candidate_entries": [
+        {
+          "address": 33595464,
+          "bytes": 252
+        }
+      ]
+    },
+    {
+      "section": ".text.s1u_phaser_run",
+      "baseline_bytes": 236,
+      "candidate_bytes": 0,
+      "delta_bytes": -236,
+      "baseline_entries": [
+        {
+          "address": 33604104,
+          "bytes": 236
+        }
+      ],
+      "candidate_entries": []
+    }
+  ],
+  "total_text_section_delta_bytes": 176,
+  "named_code_delta_bytes": 162,
+  "remaining_alignment_or_padding_delta_bytes": 14,
+  "selected_function_input_sections": {
+    ".text.render_permanent.s1u_phaser_run_cached": [
+      {
+        "address": 33595464,
+        "bytes": 252
+      }
+    ],
+    ".text.render_permanent.s1u_phaser_run": [
+      {
+        "address": 33600456,
+        "bytes": 32
+      }
+    ],
+    ".text.phaser_ch": [
+      {
+        "address": 33603816,
+        "bytes": 332
+      }
+    ],
+    ".text.silent_advance": [
+      {
+        "address": 33680476,
+        "bytes": 1154
+      }
+    ]
+  },
+  "candidate_map_memory": {
+    "permanent_bytes": 50596,
+    "leased_bytes": 86180,
+    "ring_bytes": 158400,
+    "ring_start": "0x1c145a4",
+    "ring_end": "0x1c3b064",
+    "ring_to_crt_gap_bytes": 604,
+    "ordinary_ram_free_bytes": 724,
+    "pool_margin_bytes": 688
+  },
+  "completed_gates": {
+    "elite_fit": false,
+    "full_closure_audit": false,
+    "idle_audit": false,
+    "pro_build": false,
+    "native_target_parity": false,
+    "full_guest": false
+  },
+  "limitations": [
+    "No successful application ELF, so no actual native disassembly/frame/ABI, zero-mix path or helper-closure claim.",
+    "Failed map places the cached helper and wrapper in the permanent region, but this does not replace the mandatory complete transfer audit.",
+    "Source, failed profile, exact command logs and map are retained unchanged. No flag or memory limit changes."
+  ],
+  "heavy_window_released": true
+}
