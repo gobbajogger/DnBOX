@@ -1,0 +1,17 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -405,6 +405,14 @@
+         }
+         return y;
+     }
++#if DNBOX_DIAG_S1_DIRECT_K1
++    if (k == 1) {
++        /* Same generic branch with constants, original rounding preserved.
++         * The cheap integer-edge bypass above hasn't changed. */
++        const float y = shape(1, t, dt, 1, b);
++        return f > 0.0f ? y + f * (shape(2, t, dt, 1, b) - y) : y;
++    }
++#endif
+     /* One copy of the band-limited shape, evaluated for k and, when morphing, k + 1. */
+     float r[2];
+     const int n = f > 0.0f ? 2 : 1;
