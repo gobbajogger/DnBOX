@@ -1,11 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* SMC eight-strip knob labels and knob values: every FONT_T word is on the
- * canvas, and neighbouring words keep three empty pixels. Words that already
- * read stay on their strip centre. */
+/* The encoder words stay centered within their physical SMC strips. */
 #define SMC_UI_MAIN retained_fixture_main
 #include "smc_ui_test.c"
-
-enum { STRIP_GAP = 3 };
 
 static void theme(int light) { pref_set(PR(R_PALETTE, 0, 0, 0), light ? 5 : 0); }
 static void page(int view, int part, int pg_, int voice)
@@ -64,60 +60,61 @@ static int word_at(int y, const char *s, int x)
     return 0;
 }
 
-/* Same place as smc_row_lefts in smc_mixer.c. The pixels must be those words. */
-static void place(const char *const s[8], int left[8])
+static void check_owned_word(int y, int strip, const char *word)
 {
-    int w[8], i;
-    for (i = 0; i < 8; i++) {
-        w[i] = (int)tw(&FONT_T, s[i]);
-        left[i] = i * 30 + 15 - w[i] / 2;
-        if (left[i] < 0) left[i] = 0;
-    }
-    for (i = 1; i < 8; i++) {
-        int minl = left[i - 1] + w[i - 1] + STRIP_GAP;
-        if (left[i] < minl) left[i] = minl;
+    int width = tw(&FONT_T, word);
+    CHECK(width <= 28);
+    if (!word_at(y, word, strip * 30 + 15 - width / 2)) {
+        fprintf(stderr, "SMC strip %d misses centered %s at y=%d\n", strip + 1, word, y);
+        CHECK(0);
     }
 }
 
-static void row(const char *name, int y, const char *const s[8], const int stay[8])
+static void row(const char *name, int y, const char *const words[8])
 {
-    int i, left[8], w;
     ui_frame();
-    place(s, left);
-    for (i = 0; i < 8; i++) {
-        w = (int)tw(&FONT_T, s[i]);
-        int nat = i * 30 + 15 - w / 2;
-        if (nat < 0) nat = 0;
-        if (i) CHECK(left[i] - (left[i - 1] + (int)tw(&FONT_T, s[i - 1])) >= STRIP_GAP);
-        if (stay[i]) {
-            if (left[i] != nat)
-                fprintf(stderr, "SMC_STRIP_WORDS %s y=%d [%d] [%s] would move %d -> %d\n",
-                        name, y, i, s[i], nat, left[i]);
-            CHECK(left[i] == nat);
-        }
-        if (!word_at(y, s[i], left[i]))
-            fprintf(stderr, "SMC_STRIP_WORDS %s y=%d [%d] [%s] not at %d\n", name, y, i, s[i], left[i]);
-        CHECK(word_at(y, s[i], left[i]));
-        (void)w;
-    }
+    for (int strip = 0; strip < 8; strip++)
+        check_owned_word(y, strip, words[strip]);
     shot(name);
+}
+
+static void wide_page_words(int light)
+{
+    page(V_SEQ, PART_BRK, 0, 0);
+    theme(light);
+    smc_page_set(1);
+    knob(0, 4);
+    ui_frame();
+    check_owned_word(MAIN_Y + 14, 4, "2X");
+    check_owned_word(MAIN_Y + 14, 7, "8X");
+    shot(light ? "break-groove-light" : "break-groove-dark");
+
+    page(V_PART, PART_303B, 0, 0);
+    theme(light);
+    smc_page_set(6);
+    /* The original-sound selector has its own display order. */
+    int choice = 0;
+    while (choice < ORIGINAL_CHICAGO_FX_CHOICES &&
+           strcmp(original_sound_fx_name(choice), "COMPRESSOR"))
+        choice++;
+    CHECK(choice < ORIGINAL_CHICAGO_FX_CHOICES);
+    pref_set(smc_knob_target(0), choice);
+    pref_set(smc_knob_target(1), 127);
+    knob(1, 1);
+    ui_frame();
+    check_owned_word(MAIN_Y + 46, 0, "COMP");
+    check_owned_word(MAIN_Y + 46, 1, "100");
+    shot(light ? "chicago-effect-light" : "chicago-effect-dark");
 }
 
 int main(void)
 {
-    const int stay909[8] = {1, 1, 0, 1, 1, 1, 1, 1};          /* DEPTH moves */
-    const int stay808[8] = {1, 1, 1, 0, 0, 1, 1, 1};          /* DECAY, ACCENT move */
-    const int stayclap[8] = {1, 1, 1, 1, 0, 1, 1, 1};         /* ACCENT moves */
-    const int stayfx[8] = {1, 1, 0, 1, 1, 1, 1, 1};           /* LOW CUT moves */
-    const int staybrk[8] = {1, 1, 0, 0, 1, 1, 1, 1};          /* B CHANCE, PITCH move */
-    const int stayall[8] = {1, 1, 1, 1, 1, 1, 1, 1};
-    const int stayval[8] = {0, 0, 1, 1, 1, 1, 1, 1};          /* SAW/PUL on canvas; 14 may shift */
-    const char *r909[8] = {"TUNE", "ATTACK", "DEPTH", "PITCH", "DECAY", "--", "--", "--"};
-    const char *r808[8] = {"TUNE", "TONE", "ATTACK", "DECAY", "ACCENT", "--", "--", "--"};
-    const char *rcl[8] = {"TUNE", "ATTACK", "TYPE", "DECAY", "ACCENT", "--", "--", "--"};
-    const char *rfx[8] = {"DECAY", "TONE", "LOW CUT", "--", "TIME", "FDBK", "TONE", "TAPE"};
-    const char *rb[8] = {"LOOP A", "LOOP B", "B CHANCE", "PITCH", "--", "--", "--", "--"};
-    const char *r303[8] = {"WAVE", "GLIDE", "--", "--", "CUTOFF", "PEAK", "ENV", "--"};
+    const char *r909[8] = {"TUNE", "ATK", "DEPTH", "PITCH", "DECAY", "--", "--", "--"};
+    const char *r808[8] = {"TUNE", "TONE", "ATK", "DECAY", "ACC", "--", "--", "--"};
+    const char *rcl[8] = {"TUNE", "ATK", "TYPE", "DECAY", "ACC", "--", "--", "--"};
+    const char *rfx[8] = {"DECAY", "TONE", "HPF", "--", "TIME", "FDBK", "TONE", "TAPE"};
+    const char *rb[8] = {"LOOP A", "LOOP B", "B CH", "PITCH", "--", "--", "--", "--"};
+    const char *r303[8] = {"WAVE", "GLIDE", "--", "--", "CUT", "PEAK", "ENV", "--"};
     const char *r303a[8] = {"WAVE", "LEVEL", "SUB", "PITCH", "WAVE", "LEVEL", "TUNE", "DEPTH"};
     int light, y = MAIN_Y + 14, vy = MAIN_Y + 46;
     char v[8][32];
@@ -125,27 +122,28 @@ int main(void)
     int i;
 
     for (light = 0; light < 2; light++) {
+        wide_page_words(light);
         const char *L = light ? "-light" : "";
         char n[96];
-#define SH(fmt, y, s, stay) do { snprintf(n, sizeof n, fmt "%s", L); row(n, y, s, stay); } while (0)
+#define SH(fmt, y, s) do { snprintf(n, sizeof n, fmt "%s", L); row(n, y, s); } while (0)
 
         page(V_PART, PART_909, 0, 0); theme(light); knob(0, 4);
-        SH("popup-part-909-kick-knob1", y, r909, stay909);
+        SH("popup-part-909-kick-knob1", y, r909);
 
         page(V_PART, PART_808, 0, 6); theme(light); knob(1, 4);
-        SH("popup-part-808-clap-knob2", y, r808, stay808);
+        SH("popup-part-808-clap-knob2", y, r808);
 
         page(V_PART, PART_808, 0, 6); smc.sel[PART_808] = 6; build_pages(); theme(light); knob(1, 4);
-        SH("x-popup-part-808-clap-sel-knob2", y, rcl, stayclap);
+        SH("x-popup-part-808-clap-sel-knob2", y, rcl);
 
         page(V_FX, PART_909, 0, 0); theme(light); knob(0, 4);
-        SH("popup-fx-knob1", y, rfx, stayfx);
+        SH("popup-fx-knob1", y, rfx);
 
         page(V_PART, PART_BRK, 0, 0); theme(light); knob(0, 4);
-        SH("popup-part-break-knob1", y, rb, staybrk);
+        SH("popup-part-break-knob1", y, rb);
 
         page(V_PART, PART_303B, 0, 0); theme(light); knob(0, 4);
-        SH("popup-part-303b-knob1", y, r303, stayall);
+        SH("popup-part-303b-knob1", y, r303);
         for (i = 0; i < 8; i++) {
             pref_t k = smc_knob_target(i);
             if (k.kind == R_NONE) put_s(v[i], "--");
@@ -153,15 +151,12 @@ int main(void)
             pv[i] = v[i];
         }
         CHECK(!strcmp(v[0], "SAW/PUL"));
-        {   int w = (int)tw(&FONT_T, v[0]);
-            CHECK(word_at(vy, v[0], 0));
-            CHECK(w == 39);
-        }
+        pv[0] = "S+P";
         snprintf(n, sizeof n, "popup-part-303b-knob1-values%s", L);
-        row(n, vy, pv, stayval);
+        row(n, vy, pv);
 
         page(V_PART, PART_303A, 0, 0); theme(light); knob(0, 4);
-        SH("popup-part-303a-knob1", y, r303a, stayall);
+        SH("popup-part-303a-knob1", y, r303a);
 #undef SH
     }
     printf("PASS smc strip words (%u checks)\n", checks);

@@ -2015,8 +2015,7 @@ CK_FN static void ck_chord_text(const ck_chord_input_t *chord, char *text)
                 q = put_s(q, " ");
             q = put_s(q, ck_chord_note_name(pc));
         }
-    if (!shown)
-        put_s(text, "-");
+    *q = 0;
 }
 
 static const uint8_t CK_WI[12] = {0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6};   /* the white key of each pitch class */
@@ -2151,7 +2150,10 @@ static void ck_draw_field(uint32_t pg, uint32_t n, uint32_t selected, uint32_t v
     int32_t row = (int32_t)(n < rows ? n : n - rows);
     int32_t y = pg == 2u ? 2 + row * 12 : 8 + row * 30;
     int32_t h = pg == 2u ? 12 : 20;
-    rbox(x - 2, y, 116, h, 3, field == selected ? dim(CK_MODE_C[pg], 4) : UI_N_FACE);
+    int focused = field == selected;
+    rbox(x - 2, y, 116, h, 3, focused ? UI_N_SELECT : UI_N_FACE);
+    if (focused)
+        cv_rect(x, y + 3, 2, h - 6, C_WHITE);
     cv_text(x + 3, vc(&FONT_T, y, h), &FONT_T, ck_nm(CK_FLD_N, field), C_GRAY);
     text_r(x + 109, vc(&FONT_XS, y, h), &FONT_XS, ck_val_txt(field, value, t), C_WHITE);
 }

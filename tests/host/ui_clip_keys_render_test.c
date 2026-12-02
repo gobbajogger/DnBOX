@@ -74,8 +74,14 @@ int main(void){
   ck.pg=pg|(CK_PAGE_FIELDS[pg-1][field]<<4);ck_t saved=ck;settings_t settings=proj.set;
   render_page(pixels);
   assert(!memcmp(&saved,&ck,sizeof ck));assert(!memcmp(&settings,&proj.set,sizeof settings));
+  unsigned rows = pg == 3 ? 5 : 2;
+  for (unsigned item = 0; item < (pg == 3 ? 9u : 4u); item++) {
+   unsigned x = 4 + (item / rows) * 120;
+   unsigned y = pg == 3 ? 2 + (item % rows) * 12 : 8 + (item % rows) * 30;
+   assert((pixels[(y + 4) * 240 + x] == swap16(C_WHITE)) == (item == field));
+  }
   if (pg < 3 && field == 2)
-   assert(pixels[15 * 240 + 233] == swap16(dim(CK_MODE_C[pg - 1], 4)));
+   assert(pixels[15 * 240 + 233] == swap16(UI_N_SELECT));
   unsigned ink=0;for(unsigned i=0;i<240*138;i++)ink+=pixels[i]!=swap16(C_BLACK);assert(ink>0);
   if(field)assert(memcmp(previous,pixels,sizeof previous));memcpy(previous,pixels,sizeof previous);
   char name[64];sprintf(name,"page-%u-field-%u.rgb565be",pg,field);FILE*f=fopen(name,"wb");assert(f);

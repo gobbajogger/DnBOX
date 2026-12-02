@@ -7720,7 +7720,8 @@ static UI_DRAW void draw_mix(int band)
         night_panel(0,46,240,22,0);
         int gr_db = (int)(engine_gr_db() + 0.5f);
         put_s(put_i(put_s(t, "WET GR "), -gr_db), " dB");
-        cv_text(4, 20, &FONT_B, t, gr_db ? RGB(255, 110, 90) : C_GRAY);
+        uint16_t alert = UI_N_AMBER;
+        cv_text(4, 20, &FONT_B, t, gr_db ? alert : C_GRAY);
         if (!master && !wave) {
             night_panel(120,14,120,31,0);
             pref_value(PR(R_ENG, T_MST, 0, MST_PUMP), a, u);
@@ -7728,11 +7729,12 @@ static UI_DRAW void draw_mix(int band)
             put_s(u[0] ? put_s(q, " ") : q, u);
             cv_text(124, 20, &FONT_B, t, proj.sound.v[T_MST][0][MST_PUMP] ? C_HI : C_GRAY);
         }
-        put_s(put_i(a, (int)plat_cpu_pct()), "%");
+        uint32_t load = plat_cpu_pct();
+        put_s(put_i(a, (int)load), "%");
         cv_text(4, 50, &FONT_XS, "AUDIO LOAD", C_DIM);
-        cv_text(70, 50, &FONT_XS, a, plat_cpu_pct() > 85u ? RGB(255, 60, 60) : C_GRAY);
+        cv_text(70, 50, &FONT_XS, a, load > 85u ? alert : C_GRAY);
         if (engine_guard_active())                    /* the overload guard is saving the CPU */
-            cv_text(100, 50, &FONT_XS, "GUARD", C_AMB);
+            cv_text(100, 50, &FONT_XS, "GUARD", alert);
     }
 }
 

@@ -15,6 +15,13 @@ static unsigned frame_delta(const uint16_t *before,int x0,int x1,int y0,int y1)
 static void mix_master_wave_status(void)
 {
     setup(V_MIX, PART_303B);
+    engine_set(T_MST, 0, MST_COMP1, 127);
+    for (int hit = 0; hit < 24; hit++) {
+        engine_drum(PART_909, hit % 2, 1);
+        audio_block();
+    }
+    CHECK(engine_gr_db() > 0.5f);
+    cpu_pct = 90;
     for (int theme = 0; theme < 2; theme++) {
         palette_set(theme ? 5 : 0);
         *page_of(V_MIX) = MIX_FIRST_KIT_PAGE + NKIT;
@@ -25,7 +32,16 @@ static void mix_master_wave_status(void)
         cv_begin(240, BAND_H, C_BLACK);
         draw_mix(1);
         CHECK(!memcmp(context, cv_px, BAND_H * 240 * sizeof *context));
+        unsigned gr_ink = 0, load_ink = 0;
+        for (int y = 20; y < 64; y++)
+            for (int x = 4; x < 115; x++)
+                if (cv_px[y * 240 + x] == swap16(UI_N_AMBER)) {
+                    if (y < 42) gr_ink++;
+                    if (y >= 50) load_ink++;
+                }
+        CHECK(gr_ink > 0 && load_ink > 0);
     }
+    cpu_pct = 0;
     palette_set(0);
 }
 
