@@ -1,0 +1,77 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -320,11 +320,74 @@
+     if (bl) { float u = t + 1.0f - w; if (u >= 1.0f) u -= 1.0f; y += blep(u, dt) - b; }
+     return y;
+ }
++#if DNBOX_DIAG_S1_EDGEFREE
++static inline __attribute__((always_inline)) float shape_morph_plain(int k, float f, float t);
++#ifdef X0X_HOST
++unsigned s1c_edgefree_ticks;
++#endif
++static inline __attribute__((always_inline)) int morph_shift_quiet(float t, float w, float dt, float hi)
++{
++    /* Use the original rounded shift, wrap and boundary, not |t-w|. */
++    float u = t + 1.0f - w;
++    if (u >= 1.0f) u -= 1.0f;
++    return u >= dt && u <= hi;
++}
++static inline __attribute__((always_inline)) int morph_edge_free(int k, float f, float t, float dt)
++{
++    const float hi = 1.0f - dt;
++    if (!(t >= dt && t <= hi) || (unsigned)k > 2) return 0;
++    if (k != 2 && !morph_shift_quiet(t, 0.5f, dt, hi)) return 0;
++    return (k != 2 && (k != 1 || !(f>0.0f))) || morph_shift_quiet(t, 0.125f, dt, hi);
++}
++#endif
++#if DNBOX_DIAG_S1_BLEP_KIND0
++#ifdef X0X_HOST
++unsigned s1c_blep_kind0_ticks;
++#endif
++static inline __attribute__((always_inline)) float square_shift_blep(float t, float dt)
++{
++    float u = t + 1.0f - 0.5f;
++    if (u >= 1.0f) u -= 1.0f;
++    return blep(u, dt);
++}
++#endif
+ /* Both band-limited shapes of a morph in one call. */
+ static S1_GENERIC_CODE(shape) float shape_morph(int k, float f, float t, float dt)
+ {
++#if DNBOX_DIAG_S1_BLEP_KIND0
++    if (k == 0) {
++        const int low = t < 0.5f;
++        const float tri = low ? 4.0f * t - 1.0f : 3.0f - 4.0f * t;
++        if (!(f > 0.0f)) return tri;
++#ifdef X0X_HOST
++        __atomic_add_fetch(&s1c_blep_kind0_ticks, 1u, __ATOMIC_RELAXED);
++#endif
++        float sq = low ? -1.0f : 1.0f;
++        /* In the middle half, the phase edge has no correction. Outside
++         * that half, the original rounded shifted phase is in [1/4,3/4],
++         * so its edge has no correction. Both inclusions hold at dt=1/4.
++         * Keep the exact original ordering when edges can overlap. */
++        if (dt >= 0.0f && dt <= 0.25f && t >= 0.0f && t <= 1.0f) {
++            if (t >= 0.25f && t <= 0.75f) sq += square_shift_blep(t, dt);
++            else sq -= blep(t, dt);
++        } else {
++            const float b = blep(t, dt);
++            sq += square_shift_blep(t, dt) - b;
++        }
++        return tri + f * (sq - tri);
++    }
++#else
+     if (k == 0 && !(f > 0.0f))
+         return t < 0.5f ? 4.0f * t - 1.0f : 3.0f - 4.0f * t;
++#endif
++#if DNBOX_DIAG_S1_EDGEFREE
++    if (morph_edge_free(k, f, t, dt)) {
++#ifdef X0X_HOST
++        __atomic_add_fetch(&s1c_edgefree_ticks,1u,__ATOMIC_RELAXED);
++#endif
++        return shape_morph_plain(k, f, t);
++    }
++#endif
+     float b = blep(t, dt);
+     if (k == 2) {
+         /* Pulse and saw use the same phase-edge correction. Keep the morph
