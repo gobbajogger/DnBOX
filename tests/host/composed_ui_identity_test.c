@@ -161,7 +161,7 @@ int main(void)
     setup(V_HOME,PART_303A);held_btn=1u<<B_SEL;input();now_ms+=HELP_HOLD+1;input();CHECK(ui.help==B_SEL+1);same_header();held_btn=0;input();CHECK(!ui.help);same_header();
     ask(ACT_CLEAR_PART,PART_303A,"CLEAR PART?","TEST ONLY");CHECK(ui.overlay==O_ASK);same_header();button_tap(B_HOME);CHECK(ui.overlay==O_NONE);same_header();
     for(int theme=0;theme<6;theme++)
-    for(int bipolar=0;bipolar<2;bipolar++)for(int value=0;value<128;value++) {
+    for(int bipolar=0;bipolar<2;bipolar++)for(int value=0;value<=UINT8_MAX;value++) {
         palette_set(theme);int x=value%3==0?0:value%3==1?120:239;
         cv_begin(240,69,C_LINE);arc_reference(x,35,8,value/127.0f,C_GRAY,C_HI,bipolar);
         memcpy(reference_pixels,cv_px,240*69*2);

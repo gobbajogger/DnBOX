@@ -6281,6 +6281,7 @@ static void dot(int32_t x, int32_t y, int32_t r, uint16_t c) { disc((float)x + 0
 #include "ui_arc8_geometry.h"
 static void arc(int32_t cx, int32_t cy, uint8_t value, uint16_t track, uint16_t fill, int bipolar)
 {
+    if (value > 127) value = 127;
 #if X0X_CANVAS_TAPE
     if (cv_tape_capturing) {
         CV_RECORD(CVT_ARC, cy-13, cy+14, cx, cy, value, track, fill, bipolar);
