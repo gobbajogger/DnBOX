@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Unchanged actual grid renderer with explicit fixture feedback. No device I/O. */
+/* Full-raster grid fixture for the inventory. See ui_clip_canvas_test.c for the LCD path. */
 #define smk_clip_lcd_draw substitute_clip_lcd_draw
 #define SMC_UI_MAIN retained_fixture_main
 #include "smc_ui_test.c"
@@ -11,6 +11,8 @@
 #define SMK_CLIP_LCD_MIN_MS 64u
 #define fm1_ms now_ms
 static uint8_t was_on;
+static uint32_t irq_save(void) { return 0; }
+static void irq_restore(uint32_t state) { (void)state; }
 static volatile uint8_t apc_led_velocity[SMK_APC40_CLIP_COUNT];
 static volatile uint8_t apc_cell_flags[SMK_APC40_CLIP_COUNT];
 static uint8_t apc_cols,apc_rows,apc_origin_col,apc_origin_row,apc_view,apc_view_has_clips;

@@ -8,6 +8,7 @@
 #include "felucca_font.h"
 #include "chord_metrics.inc"
 static int32_t tw(const felucca_font_t *f, const char *s) { return text_w(f,s); }
+#include "ui_theme.h"
 #define C_LINE 0x2222
 #define C_AMB 0xffff
 #define C_GRAY 0x8888
@@ -84,30 +85,30 @@ static void verify_summary(void)
 #define KEY(n) (UINT64_C(1)<<(n))
 int main(void)
 {
-    fresh();show("-");
+    fresh();show("NO NOTES");
     hold(KEY(0)|KEY(4)|KEY(7));show("C");
-    hold(KEY(0)|KEY(4));show("C E");hold(KEY(0));show("C");hold(0);show("-");
+    hold(KEY(0)|KEY(4));show("C E");hold(KEY(0));show("C");hold(0);show("NO NOTES");
     hold(KEY(0)|KEY(1)|KEY(2)|KEY(3)|KEY(4));show("C C# D D# +");
     fresh();ck.on=CK_M_SCALE;hold(KEY(1)|KEY(4)|KEY(7));show("C");
     hold(KEY(0)|KEY(1)|KEY(4)|KEY(7));show("C");hold(KEY(1)|KEY(4)|KEY(7));show("C");
-    proj.set.ck_snap=1;ck_all_off();hold(0);hold(KEY(1));show("-");
+    proj.set.ck_snap=1;ck_all_off();hold(0);hold(KEY(1));show("NO NOTES");
     fresh();ck.on=CK_M_CHORD;proj.set.ck_chord=0;proj.set.ck_inv=1;
     hold(KEY(0));show("C");
     fresh();ck.on=CK_M_CHORD;proj.set.ck_x2=15u<<4;proj.set.ck_x1=7u<<3;
-    hold(KEY(0));assert(ck.nk);show("C");run(400);show("C");hold(0);show("-");
+    hold(KEY(0));assert(ck.nk);show("C");run(400);show("C");hold(0);show("NO NOTES");
     fresh();ck.on=CK_M_ARP;proj.set.ck_ord=CK_ORD_RANDOM;proj.set.ck_oct=2;proj.set.ck_x2=1;
     hold(KEY(0)|KEY(4)|KEY(7));show("C");
     for(unsigned i=0;i<40;i++){run(25);show("C");if(fake_tx_n>180)fake_tx_n=0;if(ble_tx_n>180)ble_tx_n=0;}
     ck.fl|=CK_F_LATCH;hold(0);show("C");assert(strstr(detail_draw,"LATCH"));
     hold(KEY(2)|KEY(5)|KEY(9));show("Dm");assert(!strstr(detail_draw,"LATCH"));
-    hold(0);show("Dm");ck_set(CK_E_LATCH,0);show("-");
-    fresh();hold(KEY(0)|KEY(4)|KEY(7));show("C");smk_ck_midi_stop();run(1);show("-");
-    hold(0);hold(KEY(0)|KEY(4)|KEY(7));proj.set.ck_ch=3;run(1);show("-");
-    hold(0);hold(KEY(0)|KEY(4)|KEY(7));bt_up=0;run(1);show("-");
+    hold(0);show("Dm");ck_set(CK_E_LATCH,0);show("NO NOTES");
+    fresh();hold(KEY(0)|KEY(4)|KEY(7));show("C");smk_ck_midi_stop();run(1);show("NO NOTES");
+    hold(0);hold(KEY(0)|KEY(4)|KEY(7));proj.set.ck_ch=3;run(1);show("NO NOTES");
+    hold(0);hold(KEY(0)|KEY(4)|KEY(7));bt_up=0;run(1);show("NO NOTES");
     fresh();plug();hold(KEY(0)|KEY(4)|KEY(7));show("C");
-    host=0;fake_intrusb=0x04u;run(1);show("-");
-    fresh();hold(KEY(0)|KEY(4)|KEY(7));clip_grid_mode=0;run(1);show("-");
-    clip_grid_mode=1;run(1);show("-");hold(0);hold(KEY(0)|KEY(4)|KEY(7));show("C");
+    host=0;fake_intrusb=0x04u;run(1);show("NO NOTES");
+    fresh();hold(KEY(0)|KEY(4)|KEY(7));clip_grid_mode=0;run(1);show("NO NOTES");
+    clip_grid_mode=1;run(1);show("NO NOTES");hold(0);hold(KEY(0)|KEY(4)|KEY(7));show("C");
     /* Same pitch classes, changed bass must invalidate the screen signature. */
     fresh();hold(KEY(0)|KEY(4)|KEY(7)|KEY(9));show("C6");
     uint32_t sig=0;smk_ck_panel(&sig,1);

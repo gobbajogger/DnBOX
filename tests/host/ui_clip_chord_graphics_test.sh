@@ -6,7 +6,7 @@ OUT=${OUT:-build/host/clip-chord-graphics}
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)
 export OUT
-sh tests/host/ui_clip_keys_render_test.sh > "$OUT/setup.log" 2>&1
+CK_COMPONENT_ONLY=1 sh tests/host/ui_clip_keys_render_test.sh > "$OUT/setup.log" 2>&1
 mkdir -p "$OUT/unobserved"
 cp "$OUT"/*.rgb565be "$OUT/unobserved/"
 python3 tests/host/prepare_clip_chord_graphics.py "$OUT"

@@ -12,11 +12,14 @@ static void lcd_blit(uint32_t x,uint32_t y,uint32_t w,uint32_t h,const uint16_t*
 assert s.count('static void ck_page_draw(void) {}')==1
 s=s.replace('static void ck_page_draw(void) {}','static void ck_page_draw(void);').replace('int main(', 'int retained_knob_main(')
 u=(src/'app/ui.c').read_text()
-for anchor in ('static uint16_t blend(','static uint16_t dim(','/* the radius that suits a box'):
+for anchor in ('static uint16_t blend(','static uint16_t dim(','/* the radius that suits a box','/* Shared flat surface','static void pat_glyph_row(int32_t x,int32_t y,const uint8_t strength[8],uint16_t c,int current);'):
  assert u.count(anchor)==1,('UI anchor',anchor)
 a=u.index('static uint16_t blend(');b=u.index('{',a);depth=1;e=b+1
 while depth:depth+=(u[e]=='{')-(u[e]=='}');e+=1
 helpers=u[a:e]+'\n'+u[u.index('static uint16_t dim('):u.index('/* the radius that suits a box')].replace('#include "ui_glyph_renderer.h"','')
+materials='\n'.join(line for line in u.splitlines() if line.startswith('#define SOUND_'))
+panel=u[u.index('/* Shared flat surface'):u.index('static void pat_glyph_row(int32_t x,int32_t y,const uint8_t strength[8],uint16_t c,int current);')]
+helpers+=materials+'\n'+panel
 main=(src/'app/main_fm1.c').read_text()
 for anchor in ('/* ------- clip mode screen:','/* every main loop pass'):
  assert main.count(anchor)==1,('main anchor',anchor)

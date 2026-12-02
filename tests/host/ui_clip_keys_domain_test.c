@@ -12,6 +12,7 @@ int main(void) {
  audit_call=0; audit_text(115,0,&FONT_T,"ROOT",C_WHITE);
  assert(audit_clipped && audit_overlap && audit_overrun);
  audit_call=audit_draws=audit_clipped=audit_overlap=audit_overrun=0;
+ audit_stage=1;
  for (unsigned pg=1; pg<=3; pg++) for (unsigned slot=0; slot<(pg==3?9u:4u); slot++) {
   unsigned field=CK_PAGE_FIELDS[pg-1][slot]; expected+=CK_FMAX[field]+1;
   for (unsigned raw=0; raw<=CK_FMAX[field]; raw++) {

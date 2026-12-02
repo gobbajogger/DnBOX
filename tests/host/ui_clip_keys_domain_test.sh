@@ -6,7 +6,7 @@ OUT=${OUT:-build/host/clip-key-domains}
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)
 export OUT
-sh tests/host/ui_clip_keys_render_test.sh > "$OUT/setup.log" 2>&1
+CK_COMPONENT_ONLY=1 sh tests/host/ui_clip_keys_render_test.sh > "$OUT/setup.log" 2>&1
 mkdir -p "$OUT/unobserved"
 cp "$OUT"/*.rgb565be "$OUT/unobserved/"
 cp tests/host/ui_clip_keys_text_observer.inc "$OUT/"
