@@ -69,7 +69,7 @@ def instrument(root):
     pixel_finish(curve_before,curve_owner);
     if(geo_enabled&&getenv("PIXEL_MUTATE_OVERPAINT"))memcpy(cv_px,curve_before,cv_w*cv_h*sizeof *curve_before);
     if(geo_enabled&&!getenv("PRESENCE_MUTATE_GLYPH")&&!getenv("ENVELOPE_MUTATE_CURVE")){if(presence_nglyph>=256)exit(2);unsigned *q=presence_glyph[presence_nglyph++];q[0]=r.kind;q[1]=r.a;q[2]=r.b;q[3]=r.c;}
-'''+a);p.write_text(s)
+''');p.write_text(s)
 
     # Actual bound-stage polylines have parameter ownership, not fake small
     # cells. Combined MA assigns each real phase's pixels to its bound control.
