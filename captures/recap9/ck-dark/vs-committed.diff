@@ -1,0 +1,4 @@
+6c6
+<  palette_set(1);proj.set.ck_ch=2;proj.set.ck_gate=4;proj.set.ck_rate=8;
+---
+>  palette_set(0);proj.set.ck_ch=2;proj.set.ck_gate=4;proj.set.ck_rate=8;

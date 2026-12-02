@@ -1,0 +1,8 @@
+SAME-AS-PREVIOUS page 3 field 3
+SAME-AS-PREVIOUS page 3 field 4
+SAME-AS-PREVIOUS page 3 field 5
+SAME-AS-PREVIOUS page 3 field 6
+SAME-AS-PREVIOUS page 3 field 7
+SAME-AS-PREVIOUS page 3 field 8
+keys strip cv_w=240 cv_h=82 committed bands=0 rows=0
+PASS tape ck harness: 17 states palette 5

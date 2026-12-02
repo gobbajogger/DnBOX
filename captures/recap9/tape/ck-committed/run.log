@@ -1,0 +1,1 @@
+render-tape-committed: /workspace/fw-ux-runs/fix-onego/impl-check/src/tape/ck_tape.c:33: main: Assertion `memcmp(previous,frame,sizeof previous)' failed.

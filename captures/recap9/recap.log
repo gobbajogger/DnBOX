@@ -1,0 +1,164 @@
+BEGIN s1route 10:04:10
+END s1route rc=1 10:04:29 pngs=0 ifree=687
+found 0 route knobs, painted 0 frames
+FAIL no S1 mod route knob
+BEGIN brkdirect 10:04:29
+END brkdirect rc=0 10:04:47 pngs=8 ifree=687
+  378 | #pragma clang loop unroll(disable)
+BREAK direct selection: 216 checks, both banks/themes, stored/audio identity, stopped/playing/held selection, bounds and normal SCALE/PATCH navigation PASS
+BEGIN s1route 10:05:44
+END s1route rc=0 10:06:05 pngs=252 ifree=687
+found 2 route knobs, painted 252 frames
+PASS paint-s1route
+BEGIN hdrpads 10:07:21
+END hdrpads rc=0 10:07:39 pngs=64 ifree=685
+painted 64 frames, 48 with div_owner
+PASS paint-hdrpads
+FULL START 10:07:59
+BEGIN walk-dark 10:07:59
+END walk-dark rc=0 10:08:21 pngs=1542 ifree=686
+WALK {"kind":"screen","id":"modal-3","family":"modal"}
+WALK {"kind":"complete","screens":1542}
+BEGIN walk-light 10:08:21
+END walk-light rc=0 10:08:41 pngs=1542 ifree=686
+WALK {"kind":"screen","id":"modal-3","family":"modal"}
+WALK {"kind":"complete","screens":1542}
+BEGIN rest_light 10:08:41
+END rest_light rc=0 10:08:59 pngs=95 ifree=685
+  378 | #pragma clang loop unroll(disable)
+PASS rest_light
+BEGIN look2 10:08:59
+END look2 rc=0 10:09:16 pngs=63 ifree=685
+chia light=1 pages=8 bank=0 bidx=0
+PASS fwux_look2
+BEGIN smc1 10:09:16
+END smc1 rc=0 10:09:34 pngs=66 ifree=685
+SHOT peek-locked-mix909-fader1-picked-light peek=1 active=1 kind=0 strip=0
+PASS fwux_smc1
+BEGIN hdr 10:09:34
+END hdr rc=0 10:09:51 pngs=3 ifree=685
+  378 | #pragma clang loop unroll(disable)
+PASS hdr_light
+BEGIN brk 10:09:51
+END brk rc=1 10:10:02 pngs=0 ifree=685
+firmware/src/dsp/s1c/s1c.c:378: warning: ignoring ‘#pragma clang loop’ [-Wunknown-pragmas]
+  378 | #pragma clang loop unroll(disable)
+BEGIN brk-light 10:10:02
+END brk-light rc=1 10:10:14 pngs=0 ifree=685
+firmware/src/dsp/s1c/s1c.c:378: warning: ignoring ‘#pragma clang loop’ [-Wunknown-pragmas]
+  378 | #pragma clang loop unroll(disable)
+BEGIN seqhelp 10:10:14
+END seqhelp rc=0 10:10:31 pngs=70 ifree=685
+mia seq pages 3
+PASS seq_help_fix
+BEGIN readout 10:10:31
+END readout rc=0 10:10:49 pngs=242 ifree=685
+painted 242 frames
+PASS paint-readout
+BEGIN mixsel 10:10:49
+END mixsel rc=0 10:11:05 pngs=24 ifree=685
+painted 24 frames mid=5 last=10 NDRUM=11
+PASS paint-mixsel
+BEGIN brkdirect 10:11:05
+END brkdirect rc=0 10:11:22 pngs=8 ifree=685
+  378 | #pragma clang loop unroll(disable)
+BREAK direct selection: 216 checks, both banks/themes, stored/audio identity, stopped/playing/held selection, bounds and normal SCALE/PATCH navigation PASS
+BEGIN s1route 10:11:22
+END s1route rc=0 10:11:40 pngs=252 ifree=685
+found 2 route knobs, painted 252 frames
+PASS paint-s1route
+BEGIN hdrpads 10:11:40
+END hdrpads rc=0 10:11:57 pngs=64 ifree=685
+painted 64 frames, 48 with div_owner
+PASS paint-hdrpads
+BEGIN clip-pal5 10:11:57
+END clip-pal5 rc=0 10:12:13 pngs=5 ifree=685
+ACTUAL_GRID clip-grid-compact-offset cols=4 rows=4 origin=2,1 view=0
+PASS actual clip-grid renderer: 1131 checks; five fixture states, not hardware or complete clip subpages
+BEGIN clip-grid 10:12:13
+END clip-grid rc=0 10:12:29 pngs=5 ifree=685
+ACTUAL_GRID clip-grid-compact-offset cols=4 rows=4 origin=2,1 view=0
+PASS actual clip-grid renderer: 1131 checks; five fixture states, not hardware or complete clip subpages
+TAPE2 X0X_HOST_DEFS=-DX0X_S1C=1 -DX0X_SYNTHONE_PATCH=1 -DX0X_UI_SMALL_CANVAS=1 -DX0X_CANVAS_TAPE=1 -DX0X_CANVAS_TAPE_FINAL=1 -DDNBOX_UI_TAPE_THIN_RASTER=1 -DDNBOX_UI_TAPE_DMA_OVERLAY=1
+BEGIN tape-walk-dark 10:12:29
+END tape-walk-dark rc=0 10:12:50 pngs=1542 ifree=685
+WALK {"kind":"screen","id":"modal-3","family":"modal"}
+WALK {"kind":"complete","screens":1542}
+BEGIN tape-walk-light 10:12:50
+END tape-walk-light rc=0 10:13:11 pngs=1542 ifree=685
+WALK {"kind":"screen","id":"modal-3","family":"modal"}
+WALK {"kind":"complete","screens":1542}
+BEGIN tape-rest_light 10:13:11
+END tape-rest_light rc=0 10:13:29 pngs=95 ifree=685
+  378 | #pragma clang loop unroll(disable)
+PASS rest_light
+BEGIN tape-look2 10:13:29
+END tape-look2 rc=0 10:13:46 pngs=63 ifree=685
+chia light=1 pages=8 bank=0 bidx=0
+PASS fwux_look2
+BEGIN tape-smc1 10:13:46
+END tape-smc1 rc=0 10:14:05 pngs=66 ifree=685
+SHOT peek-locked-mix909-fader1-picked-light peek=1 active=1 kind=0 strip=0
+PASS fwux_smc1
+BEGIN tape-hdr 10:14:05
+END tape-hdr rc=0 10:19:22 pngs=3 ifree=722
+  378 | #pragma clang loop unroll(disable)
+PASS hdr_light
+BEGIN tape-brk 10:19:22
+END tape-brk rc=1 10:19:34 pngs=0 ifree=722
+firmware/src/dsp/s1c/s1c.c:378: warning: ignoring ‘#pragma clang loop’ [-Wunknown-pragmas]
+  378 | #pragma clang loop unroll(disable)
+BEGIN tape-brk-light 10:19:34
+END tape-brk-light rc=1 10:19:45 pngs=0 ifree=721
+firmware/src/dsp/s1c/s1c.c:378: warning: ignoring ‘#pragma clang loop’ [-Wunknown-pragmas]
+  378 | #pragma clang loop unroll(disable)
+BEGIN tape-seqhelp 10:19:45
+END tape-seqhelp rc=0 10:20:03 pngs=70 ifree=721
+mia seq pages 3
+PASS seq_help_fix
+BEGIN tape-readout 10:20:03
+END tape-readout rc=0 10:20:21 pngs=242 ifree=718
+painted 242 frames
+PASS paint-readout
+BEGIN tape-mixsel 10:20:21
+END tape-mixsel rc=0 10:20:49 pngs=24 ifree=683
+painted 24 frames mid=5 last=10 NDRUM=11
+PASS paint-mixsel
+BEGIN tape-brkdirect 10:20:49
+END tape-brkdirect rc=0 10:21:09 pngs=8 ifree=689
+  378 | #pragma clang loop unroll(disable)
+BREAK direct selection: 216 checks, both banks/themes, stored/audio identity, stopped/playing/held selection, bounds and normal SCALE/PATCH navigation PASS
+BEGIN tape-s1route 10:21:09
+END tape-s1route rc=0 10:21:28 pngs=252 ifree=689
+found 2 route knobs, painted 252 frames
+PASS paint-s1route
+BEGIN tape-hdrpads 10:21:28
+END tape-hdrpads rc=0 10:21:45 pngs=64 ifree=688
+painted 64 frames, 48 with div_owner
+PASS paint-hdrpads
+BEGIN tape-clip-pal5 10:21:45
+END tape-clip-pal5 rc=0 10:22:01 pngs=5 ifree=688
+ACTUAL_GRID clip-grid-compact-offset cols=4 rows=4 origin=2,1 view=0
+PASS actual clip-grid renderer: 1131 checks; five fixture states, not hardware or complete clip subpages
+BEGIN tape-clip-grid 10:22:01
+END tape-clip-grid rc=0 10:22:17 pngs=5 ifree=688
+ACTUAL_GRID clip-grid-compact-offset cols=4 rows=4 origin=2,1 view=0
+PASS actual clip-grid renderer: 1131 checks; five fixture states, not hardware or complete clip subpages
+TAPEDONE
+ALLDONE
+BEGIN brk 10:27:13
+END brk rc=0 10:27:32 pngs=12 ifree=687
+  378 | #pragma clang loop unroll(disable)
+BREAK physical route checks: 17
+BEGIN brk-light 10:27:32
+END brk-light rc=0 10:27:48 pngs=12 ifree=687
+  378 | #pragma clang loop unroll(disable)
+BREAK physical route checks: 17
+BEGIN tape-brk 10:27:48
+END tape-brk rc=0 10:28:05 pngs=12 ifree=687
+  378 | #pragma clang loop unroll(disable)
+BREAK physical route checks: 17
+BEGIN tape-brk-light 10:28:05
+END tape-brk-light rc=0 10:28:20 pngs=12 ifree=687
+  378 | #pragma clang loop unroll(disable)
+BREAK physical route checks: 17

@@ -1,0 +1,25 @@
+In file included from /dev/shm/fwux-recap9/tape/ck/actual-clip-key-host.inc:108,
+                 from /workspace/fw-ux-runs/fix-onego/impl-check/src/tape/ck_tape.c:11:
+/dev/shm/fwux-recap9/tape/ck/ck_a.inc:49:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+   49 | {
+      | ^
+/dev/shm/fwux-recap9/tape/ck/actual-clip-key-host.inc:4:12: warning: ‘part_at’ used but never defined
+    4 | static int part_at(int position);
+      |            ^~~~~~~
+/dev/shm/fwux-recap9/tape/ck/actual-clip-key-host.inc:5:20: warning: ‘part_display’ used but never defined
+    5 | static const char *part_display(int part);
+      |                    ^~~~~~~~~~~~
+/workspace/fw-ux-runs/fix-onego/impl-check/src/tape/ck_tape.c: In function ‘main’:
+/workspace/fw-ux-runs/fix-onego/impl-check/src/tape/ck_tape.c:29:4: warning: ‘memcpy’ reading 33120 bytes from a region of size 11072 [-Wstringop-overread]
+   29 |    memcpy(frame+band*SMK_CLIP_BAND_ROWS*240,cv_px,2u*240*SMK_CLIP_BAND_ROWS);
+      |    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /dev/shm/fwux-recap9/tape/ck/actual-clip-key-host.inc:56:
+firmware/src/gfx.c:121:3: note: source object ‘cv_store’ of size 11072
+  121 | } cv_store __attribute__((section(".pool")));
+      |   ^~~~~~~~
+/workspace/fw-ux-runs/fix-onego/impl-check/src/tape/ck_tape.c:29:4: warning: ‘memcpy’ reading 33120 bytes from a region of size 11072 [-Wstringop-overread]
+   29 |    memcpy(frame+band*SMK_CLIP_BAND_ROWS*240,cv_px,2u*240*SMK_CLIP_BAND_ROWS);
+      |    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+firmware/src/gfx.c:121:3: note: source object ‘cv_store’ of size 11072
+  121 | } cv_store __attribute__((section(".pool")));
+      |   ^~~~~~~~

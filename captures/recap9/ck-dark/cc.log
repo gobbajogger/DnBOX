@@ -1,0 +1,11 @@
+In file included from /dev/shm/fwux-recap9/ck/actual-clip-key-host.inc:108,
+                 from /dev/shm/fwux-recap9/ck-dark/ui_clip_keys_render_test.c:2:
+/dev/shm/fwux-recap9/ck/ck_a.inc:49:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+   49 | {
+      | ^
+/dev/shm/fwux-recap9/ck/actual-clip-key-host.inc:4:12: warning: ‘part_at’ used but never defined
+    4 | static int part_at(int position);
+      |            ^~~~~~~
+/dev/shm/fwux-recap9/ck/actual-clip-key-host.inc:5:20: warning: ‘part_display’ used but never defined
+    5 | static const char *part_display(int part);
+      |                    ^~~~~~~~~~~~
