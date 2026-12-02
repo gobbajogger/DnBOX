@@ -19,6 +19,15 @@ int main(void){
    pixels++;if(fb[(origin+y)*240+x]!=swap16(part_col())){missing++;fprintf(stderr,"BREAK_CONTEXT_MISSING title=%s theme=%d x=%d y=%d\n",title[p],theme,x,origin+y);}
   }
   CHECK(pixels>0);CHECK(missing==0);
+  if(pg.n>1){
+   char counter[24];snprintf(counter,sizeof counter,"%d/%d",cur_page()+1,pg.n);
+   cv_begin(240,20,C_BLACK);text_r(230,0,&FONT_T,counter,C_GRAY);
+   pixels=0;
+   for(int y=0;y<20;y++)for(int x=180;x<240;x++)if(cv_px[y*240+x]==swap16(C_GRAY)){
+    CHECK(fb[(origin+y)*240+x]==swap16(C_GRAY));pixels++;
+   }
+   CHECK(pixels>0);
+  }
  }
  printf("BREAK context complete title ink: %u checks PASS\n",checks);return 0;
 }
