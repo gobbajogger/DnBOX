@@ -962,7 +962,7 @@ static void smc_ui_label(pref_t r, char *text)
         name = r.c == MX_LEVEL ? "LEVEL" : r.c == MX_PAN ? "PAN" : r.c == MX_CUT ? "CUTOFF" : pref_name(r);
         *q++ = ' ';
     } else if (r.kind == R_ENG && (r.a == T_909 || r.a == T_808) && r.b < NDRUM) {
-        q = put_s(q, engine_voice_name(r.a, r.b));
+        q = put_s(q, dv_voice_name(r.a, r.b));
         *q++ = ' ';
     }
     if (r.kind == R_ENG && r.a == T_FX && r.c == FX_RV_DECAY) name = "REVERB DECAY";
@@ -1072,8 +1072,19 @@ static int smc_button_symbol(int note, const char *s)
     return UI_G_NONE;
 }
 
-/* The encoder and fader use the same bounded native value rendering. Keeping
- * one outline avoids duplicating formatting and width trimming in every grid. */
+/* A voice keeps the same name in SEQ and MIX. These short forms fit the
+ * physical 30-pixel strips while the large feedback line uses the full name. */
+static UI_DRAW const char *smc_drum_title(int kit, int track)
+{
+    static const char *const compact[] = {
+        [DR_LT] = "L TOM", [DR_MT] = "M TOM", [DR_HT] = "H TOM",
+        [DR_RS] = "RIM", [DR_CP] = "CLAP", [DR_CH] = "C HAT", [DR_OH] = "O HAT",
+        [NDRUM] = "BELL", [NDRUM + 1] = "CYMB"
+    };
+    if (track < 0) return "--";
+    int voice = kit == PART_808 && track >= D8_CB ? DV_808_TAIL[track - D8_CB] : track;
+    return compact[voice] ? compact[voice] : DV_VOICE_NAMES[voice];
+}
 
 #if X0X_UI_SMALL_CANVAS && !X0X_CANVAS_TAPE
 typedef struct {
@@ -1155,16 +1166,11 @@ static UI_DRAW void smc_ui_grid(smc_grid_scene *scene)
         uint16_t fc = active && smc_ui.kind == 0 ? C_HI : C_GRAY;
         uint16_t kc = active && smc_ui.kind == 1 ? C_HI : C_GRAY;
         if (n) smc_grid_rect(scene, x, 0, 1, 138, C_LINE);
-        if (kit >= 0) {
-            int track = smc_drum_track(kit, n);
-            if (track < 0) put_s(name, "--");
-            else if ((smc.locked ? smc.lock_view : smc.view) == V_SEQ)
-                put_s(name, engine_voice_name(kit ? T_808 : T_909, track));
-            else put_i(name, track + 1);
-        } else put_s(name, n < NPARTS ? part_s(part_at(n)) : MAIN_FX[n - NPARTS]);
+        const char *title = kit >= 0 ? smc_drum_title(kit, smc_drum_track(kit, n)) :
+                            n < NPARTS ? part_s(part_at(n)) : MAIN_FX[n - NPARTS];
         int page_knobs = kit < 0 && view != V_HOME && !(view == V_MIX && smc_page_now() == 0);
         if (n == selected) smc_grid_rect(scene, x + 1, 0, 28, 13, UI_N_SELECT);
-        smc_grid_text(scene, x + 15, 1, &FONT_T, name,
+        smc_grid_text(scene, x + 15, 1, &FONT_T, title,
                n == selected ? SOUND_INK : page_knobs ? C_DIM : C_WHITE);
         const felucca_font_t *label_font = &FONT_T;
         if (k.kind == R_NONE) put_s(name, "--");
@@ -1287,16 +1293,11 @@ static UI_DRAW void smc_ui_grid(void)
         uint16_t fc = active && smc_ui.kind == 0 ? C_HI : C_GRAY;
         uint16_t kc = active && smc_ui.kind == 1 ? C_HI : C_GRAY;
         if (n) cv_rect(x, 0, 1, 138, C_LINE);
-        if (kit >= 0) {
-            int track = smc_drum_track(kit, n);
-            if (track < 0) put_s(name, "--");
-            else if ((smc.locked ? smc.lock_view : smc.view) == V_SEQ)
-                put_s(name, engine_voice_name(kit ? T_808 : T_909, track));
-            else put_i(name, track + 1);
-        } else put_s(name, n < NPARTS ? part_s(part_at(n)) : MAIN_FX[n - NPARTS]);
+        const char *title = kit >= 0 ? smc_drum_title(kit, smc_drum_track(kit, n)) :
+                            n < NPARTS ? part_s(part_at(n)) : MAIN_FX[n - NPARTS];
         int page_knobs = kit < 0 && view != V_HOME && !(view == V_MIX && smc_page_now() == 0);
         if (n == selected) cv_rect(x + 1, 0, 28, 13, UI_N_SELECT);
-        text_c(x + 15, 1, &FONT_T, name,
+        text_c(x + 15, 1, &FONT_T, title,
                n == selected ? SOUND_INK : page_knobs ? C_DIM : C_WHITE);
         const felucca_font_t *label_font = &FONT_T;
         if (k.kind == R_NONE) put_s(name, "--");
@@ -2338,7 +2339,7 @@ static void smc_button_apply(uint8_t note, int mmc)
             case 1:
                 smc_solo_press(note & 7, NPARTS + 1 + kit * NDRUM + track, mmc);
                 say(smc.drum_solo[kit] & (1u << track) ? "SOLO" : "UNSOLO",
-                    engine_voice_name(kit ? T_808 : T_909, track));
+                    dv_voice_name(kit ? T_808 : T_909, track));
                 break;
             case 2:
                 mute_track(kit, track);

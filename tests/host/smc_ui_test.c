@@ -641,21 +641,19 @@ static void test_selected_lane(void)
 }
 
 
-/* Compare the actual native title pixels with independently specified sound
- * names. MIX retains its numbered strips even when ui.part is another kit. */
-static void check_drum_titles(int kit, int bank, int names)
+/* Compare the native titles with the same voice names in MIX and SEQ. */
+static void check_drum_titles(int kit, int bank)
 {
     static const char *const voices[2][11] = {
-        {"BD","SD","LT","MT","HT","RS","CP","CH","OH","CR","RD"},
-        {"BD","SD","LT","MT","HT","RS","CP","CB","CY","OH","CH"}
+        {"KICK","SNARE","L TOM","M TOM","H TOM","RIM","CLAP","C HAT","O HAT","CRASH","RIDE"},
+        {"KICK","SNARE","L TOM","M TOM","H TOM","RIM","CLAP","BELL","CYMB","O HAT","C HAT"}
     };
     uint32_t old_hash = blit_hash[1];
     memcpy(active_fb, fb, sizeof fb);
     cv_begin(240, 13, C_BLACK); cv_band(0, 13);
     for (int n = 0; n < 8; n++) {
-        char number[8]; int track = bank * 8 + n;
-        const char *label = track >= NDRUM ? "--" : names ? voices[kit][track] :
-            (put_i(number, track + 1), number);
+        int track = bank * 8 + n;
+        const char *label = track >= NDRUM ? "--" : voices[kit][track];
         int selected = smc.sel[kit] == track;
         if (n) cv_rect(n * 30, 0, 1, 13, C_LINE);
         if (selected) cv_rect(n * 30 + 1, 0, 28, 13, UI_N_SELECT);
@@ -671,16 +669,16 @@ static void test_drum_titles(void)
 {
     for (int kit = 0; kit < 2; kit++) for (int bank = 0; bank < 2; bank++) {
         setup(V_SEQ, kit); smc.sel[kit] = bank * 8; build_pages();
-        knob(0, 1); ui_frame(); check_drum_titles(kit, bank, 1);
+        knob(0, 1); ui_frame(); check_drum_titles(kit, bank);
         shot(kit ? bank ? "25-808-seq-bank2-names" : "24-808-seq-bank1-names" :
                    bank ? "23-909-seq-bank2-names" : "22-909-seq-bank1-names");
         CHECK(smc_lock_toggle());
         ui.part = 1 - kit; ui.sel[kit] = bank ? 0 : 8; set_view(V_HOME); build_pages();
-        knob(0, 1); ui_frame(); check_drum_titles(kit, bank, 1);
+        knob(0, 1); ui_frame(); check_drum_titles(kit, bank);
         setup(V_MIX, 1 - kit); *page_of(V_MIX) = kit + 1; smc.sel[kit] = bank * 8; build_pages(); smc_page_set(kit + 1);
-        knob(0, 1); ui_frame(); check_drum_titles(kit, bank, 0);
+        knob(0, 1); ui_frame(); check_drum_titles(kit, bank);
     }
-    puts("PASS drum titles: 909/808 SEQ names in both banks, inactive lanes, captured kit/view/bank; MIX numbers unchanged");
+    puts("PASS drum titles: 909/808 SEQ and MIX names in both banks, inactive lanes and locked ownership");
 }
 
 static void test_action_captions_and_knobs(void)
