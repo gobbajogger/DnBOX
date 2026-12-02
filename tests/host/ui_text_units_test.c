@@ -33,10 +33,12 @@ int main(void) {
  for(int c=0;c<16;c++){const char *n=pref_name(PR(R_BRKSET,0,0,c));
   CHECK(strcmp(n,"Cmplx")&&strcmp(n,"Rtg2x")&&strcmp(n,"A Len")&&strcmp(n,"B Len")&&strcmp(n,"BChnc"));}
  { pref_t t=find_ref(T_808,D8_LT,"Sound");CHECK(pref_desc(t)!=0);CHECK(!strcmp(pref_name(t),"TYPE")); }
- /* MIX strip names: the part's full name where its 38 px column fits it */
- {const char *nm[NPARTS];mix_strip_names(nm);
-  for(int pos=0;pos<NPARTS;pos++){printf("MIX strip %d: %s %d px\n",pos,nm[pos],(int)tw(&FONT_XS,nm[pos]));
-   CHECK(strcmp(nm[pos],"BRK")&&strcmp(nm[pos],"CHI")&&strcmp(nm[pos],"MIA"));
-   if(pos)CHECK(tw(&FONT_XS,nm[pos])/2+tw(&FONT_XS,nm[pos-1])/2+1<=38);}}   /* no collision */
+ /* MIX strip names use 39 pixels of the 41 pixel column, leaving a gap. */
+ for(int pos=0;pos<NPARTS;pos++){
+  const char *name=part_fit(part_at(pos),&FONT_T,39);
+  printf("MIX strip %d: %s %d px\n",pos,name,(int)tw(&FONT_T,name));
+  CHECK(strcmp(name,"BRK")&&strcmp(name,"CHI")&&strcmp(name,"MIA"));
+  CHECK(tw(&FONT_T,name)<=39);
+ }
  printf("UI text/units PASS %u checks\n",checks);return 0;
 }

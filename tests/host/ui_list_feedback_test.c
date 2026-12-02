@@ -8,9 +8,8 @@ static uint16_t captured[240*240];
 static void capture(const char *name){ui.msg_until=0;ui_frame();memcpy(captured,fb,sizeof fb);if(name)shot(name);}
 static int word(const char *s,int row){
  const felucca_font_t *fonts[]={&FONT_XS,&FONT_S,&FONT_B};
- /* Each row stays 23 px tall. Short lists spread those rows within the body. */
- int pitch=ui.list_n<6 ? 138/ui.list_n : 23;
- int y0=MAIN_Y+(row-ui.list_top)*pitch+(pitch-23)/2;
+ /* Global rows stay on a contiguous 23 px pitch. */
+ int y0=MAIN_Y+(row-ui.list_top)*23;
  for(unsigned f=0;f<3;f++){
   cv_begin(240,24,C_BLACK);cv_band(0,24);cv_text(0,0,fonts[f],s,C_WHITE);int w=tw(fonts[f],s),h=0;
   for(int y=0;y<24;y++)for(int x=0;x<w;x++)if(cv_px[y*240+x]!=swap16(C_BLACK)&&y+1>h)h=y+1;
@@ -46,9 +45,9 @@ static void short_rows(void)
     CHECK(ui.list_n == 3 && list_rows[0].kind == R_KEYLED);
     ui.list_sel = ui.list_top = 0;
     pref_set(list_rows[0], 1);
-    enum { ROW = MAIN_Y + 11 };
+    enum { ROW = MAIN_Y };
     capture(NULL);
-    EXPECT(captured[(ROW - 1) * 240 + 3] == swap16(C_BLACK));
+    EXPECT(captured[ROW * 240 + 3] == swap16(C_BLACK));
     EXPECT(captured[(ROW + 3) * 240 + 3] == swap16(part_col()));
     EXPECT(captured[(ROW + 21) * 240 + 100] == swap16(SOUND_EDGE));
     EXPECT(captured[(ROW + 22) * 240 + 100] == swap16(C_BLACK));

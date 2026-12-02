@@ -99,7 +99,7 @@ static void required_other_content(const char *screen) {
  if(ui.help)return;
  if(ui.overlay==O_LIST) {
   int visible=ui.view==V_PART && (is_drum() || is_303()) ? 9 : 6;
-  int pitch=ui.list_n && ui.list_n<visible ? visible*23/ui.list_n : 23;
+  int pitch=ui.view!=V_GLO && ui.list_n && ui.list_n<visible ? visible*23/ui.list_n : 23;
   for(int row=ui.list_top;row<ui.list_n&&row<ui.list_top+visible;row++) {
    pref_t r=list_rows[row];char label[64],num[64],unit[8];int y=HDR_H+(row-ui.list_top)*pitch+(pitch-23)/2;
    if(r.kind==R_HDR){hdr_name(r.a,label);expect_region(screen,"list-section",label,0,y,240,y+23);list_presence_checks++;continue;}
@@ -359,6 +359,7 @@ static void required_dead_space(const char *screen) {
  for(unsigned i=0;i<sizeof exempt/sizeof*exempt;i++)if(!strncmp(screen,exempt[i],strlen(exempt[i])))return;
  if(ui.view==V_MIX&&cur_page()==3)return;                       /* MASTER scope */
  if(ui.view==V_PERF&&ui.overlay==O_LIST&&ui.list_n<=2)return;   /* Sparse developer PERF list. */
+ if(ui.view==V_GLO&&ui.overlay==O_LIST&&ui.list_n<=3)return;    /* Short settings menus use contiguous rows. */
  enum{Y0=HDR_H,H=240-HDR_H};static uint16_t px[240*H];memcpy(px,fb+Y0*240,sizeof px);
  qsort(px,240*H,2,u16cmp);uint16_t c1=0,c2=0;int n1=0,n2=0;
  for(int i=0;i<240*H;){int j=i;while(j<240*H&&px[j]==px[i])j++;int n=j-i;

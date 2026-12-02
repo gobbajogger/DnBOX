@@ -6186,16 +6186,6 @@ static int matrix_three_rows(void)
 static uint16_t dim(uint16_t c, int t) { return blend(C_BLACK, c, t); }
 
 static int32_t tw(const felucca_font_t *f, const char *s) { return text_w(f, s); }
-/* MIX strip names (38 px pitch): full words unless two neighbours would collide */
-static UI_DRAW void mix_strip_names(const char *nm[NPARTS])
-{
-    for (int pos = 0; pos < NPARTS; pos++) nm[pos] = part_display(part_at(pos));
-    for (int pos = 0; pos + 1 < NPARTS; pos++)
-        if (tw(&FONT_XS, nm[pos]) / 2 + tw(&FONT_XS, nm[pos + 1]) / 2 + 1 > 38) {   /* >= 1 px apart, different inks */
-            int wide = tw(&FONT_XS, nm[pos]) >= tw(&FONT_XS, nm[pos + 1]) ? pos : pos + 1;
-            nm[wide] = part_s(part_at(wide));
-        }
-}
 /* a part's full name where its column fits it (BREAK, CHICAGO, MIAMI); the short form only
  * where it does not (FINAL-REFERENCES: BRK/CHI/MIA read as cryptic) */
 static UI_DRAW const char *part_fit(int p, const felucca_font_t *f, int width)
@@ -7360,39 +7350,44 @@ static UI_DRAW void draw_song(int band)
 {
     const song_t *sg = song();
     int r, p, top = ui.song_sel > 5 ? ui.song_sel - 5 : 0;
-    for (r = 0; r < 6; r++) {
-        int row = band * 6 + r, y = r * 11, k = top + row - 1;
+    /* Row six crosses the canvas split. Paint it in both clipped bands. */
+    for (r = band * 6; r < 7 + band * 5; r++) {
+        int y = r * 11 - band * BAND_H, k = top + r - 1;
+        int ty = vc(&FONT_T, y, 11);
         char t[8];
-        if (row == 0) {                                /* the heading */
-            cv_text(8, vc(&FONT_XS, y, 11), &FONT_XS, "BAR", C_GRAY);
+        if (r == 0) {
+            cv_text(8, ty, &FONT_T, "BAR", C_GRAY);
             for (int pos = 0; pos < NPARTS; pos++) {
                 p = part_at(pos);
-                text_c(58 + pos * 36, vc(&FONT_XS, y, 11), &FONT_XS, part_fit(p, &FONT_XS, 35), PART_COL[p]);
+                text_c(52 + pos * 37, ty, &FONT_T, part_fit(p, &FONT_T, 35), PART_COL[p]);
             }
             continue;
         }
         if (k > sg->len || k >= NSONG)
             break;
-        night_panel(3, y, 234, 11, k == ui.song_sel);
+        int selected = k == ui.song_sel;
+        night_panel(3, y, 234, 11, selected);
         put_i(t, k + 1);
-        cv_text(8, vc(&FONT_XS, y, 11), &FONT_XS, t, k == ui.song_sel ? C_WHITE : C_GRAY);
+        cv_text(8, ty, &FONT_T, t, selected ? C_WHITE : C_GRAY);
         if (seq.song_on && seq.playing && k == seq.song_pos)
-            play_icon(26, y + 1, seq.song_rec ? RGB(255, 80, 70) : C_WHITE);
+            ui_pictogram(28, y + 1, seq.song_rec ? UI_G_RECORD : UI_G_PLAY, 1,
+                         seq.song_rec ? PART_COL[PART_808] : C_WHITE);
         if (k == sg->len) {                            /* one past the end: where the song grows */
-            cv_text(50, vc(&FONT_XS, y, 11), &FONT_XS, k ? "END" : "EMPTY", k == ui.song_sel ? C_WHITE : C_DIM);
+            cv_text(50, ty, &FONT_T, k ? "END" : "EMPTY", selected ? C_WHITE : C_DIM);
             continue;
         }
+        const song_bar_t *bar = &sg->bar[k];
         for (int pos = 0; pos < NPARTS; pos++) {
             p = part_at(pos);
-            int muted = sg->bar[k].mute >> p & 1u;
+            int muted = bar->mute >> p & 1u;
             t[0] = 'P';
-            put_i(t + 1, sg->bar[k].pat[p] + 1);
-            text_c(58 + pos * 36, vc(&FONT_XS, y, 11), &FONT_XS, muted ? "-" : t, muted ? C_DIM : PART_COL[p]);
+            put_i(t + 1, bar->pat[p] + 1);
+            text_c(52 + pos * 37, ty, &FONT_T, muted ? "-" : t, muted ? C_DIM : PART_COL[p]);
         }
-        if (SONG_REP(&sg->bar[k]) > 1) {               /* a bar played more than once: x2 .. x8 */
+        if (SONG_REP(bar) > 1) {
             t[0] = 'x';
-            put_i(t + 1, SONG_REP(&sg->bar[k]));
-            text_r(232, vc(&FONT_XS, y, 11), &FONT_XS, t, C_WHITE);
+            put_i(t + 1, SONG_REP(bar));
+            text_r(232, base_y(&FONT_T, ty, &FONT_XS), &FONT_XS, t, C_WHITE);
         }
     }
 }
@@ -7429,12 +7424,11 @@ static UI_DRAW void draw_fx(int band)
     }
     pref_value(PR(R_ENG,T_FX,0,FX_DL_TYPE),a,u);
     put_s(q,a);cv_text(9,96-off,&FONT_S,t,C_HI);
-    int x = delay ? 3 : 123;
-    night_panel(x,116-off,114,20,0);
-    cv_text(x+6,121-off,&FONT_T,delay ? "RV DECAY" : "FEEDBACK",C_GRAY);
+    night_panel(3,116-off,234,20,0);
+    cv_text(9,121-off,&FONT_T,delay ? "REVERB DECAY" : "DELAY FEEDBACK",C_GRAY);
     pref_value(PR(R_ENG,T_FX,0,delay ? FX_RV_DECAY : FX_DL_FDBK),a,u);
     put_s(put_s(t,a),u);
-    text_r(x+108,121-off,&FONT_T,t,C_WHITE);
+    text_r(232,121-off,&FONT_T,t,C_WHITE);
 }
 
 /* MIX, a drum machine's page: its eleven tracks' levels (and pans), the selected one lit */
@@ -7551,6 +7545,7 @@ static UI_DRAW void draw_mix(int band)
     int page = ui.page[V_MIX][0];
     int master = page == MIX_FIRST_KIT_PAGE + NKIT;
     int wave = page > MIX_FIRST_KIT_PAGE + NKIT;
+    int parts = !master && !wave;
     /* MASTER peak history: fixed 98 columns. A scrolling ring rewrote every column each
      * frame, so cv_commit_rect sent nearly the whole main band (~18 ms SPI) — panel tear
      * ("broken" hist) and knob-strip lag (draw_knobs waits on that blit). Write-head
@@ -7580,59 +7575,57 @@ static UI_DRAW void draw_mix(int band)
     }
     if (band == 0 && wave)
         draw_master_wave();
-    if (band == 0 && !master && !wave) {               /* channel strips */
+    if (band == 0 && parts) {                         /* channel strips */
         for (int pos = 0; pos < NPARTS; pos++) {
             p = part_at(pos);
-            int x = 6 + pos * 38, lvl = proj.sound.v[T_MIX][p][0], pk = eng_peak[p] * 64 / 32768;
+            int x = 6 + pos * 41, lvl = proj.sound.v[T_MIX][p][0], pk = eng_peak[p] * 64 / 32768;
             int selected=cur_page()==0 && p==ui.mixsel;
-            surface_panel(x-2,0,30,BAND_H,selected?dim(PART_COL[p],3):SOUND_FACE,
+            surface_panel(x-2,0,34,BAND_H,selected?dim(PART_COL[p],3):SOUND_FACE,
                           selected?PART_COL[p]:0);
-            cv_rect(x + 10, 4, 6, 64, C_LINE);
+            cv_rect(x + 12, 4, 6, 64, C_LINE);
             if (pk > 1)
-                cv_rect(x + 10, 68 - pk, 6, pk, part_muted(p) ? C_DIM : PART_COL[p]);
-            cv_rect(x + 4, 67 - lvl * 64 / 127, 18, 3, C_WHITE);
+                cv_rect(x + 12, 68 - pk, 6, pk, part_muted(p) ? C_DIM : PART_COL[p]);
+            cv_rect(x + 6, 67 - lvl * 64 / 127, 18, 3, C_WHITE);
             if (part_muted(p))
                 cv_rect(x + 1, 33, 3, 1, C_GRAY);
         }
     }
-    if (band == 0) {                                   /* the master's gain reduction (MASTER and WAVE) */
-        {
-            int gr = (int)(engine_gr_db() * 64.0f / 24.0f);
-            gr = gr > 64 ? 64 : gr;
-            night_panel(205,1,32,66,0);
-            cv_rect(208,5,7,61,C_LINE);
-            if (gr > 1)
-                cv_rect(208,5,7,gr>61?61:gr,RGB(255,80,60));
-            cv_text(218,4,&FONT_T,"GR",C_GRAY);
-        }
+    uint16_t warning = PART_COL[PART_808];
+    if (band == 0) {
+        int gr = (int)(engine_gr_db() * 64.0f / 24.0f);
+        night_panel(205,1,32,66,0);
+        cv_rect(208,5,7,61,C_LINE);
+        if (gr > 1)
+            cv_rect(208,5,7,gr > 61 ? 61 : gr,warning);
+        cv_text(218,4,&FONT_T,"GR",C_GRAY);
     } else {
-        char t[24], a[12], u[8], *q;
-        if (!master && !wave) {                        /* strip names: full words unless two neighbours collide */
-            const char *nm[NPARTS];
-            mix_strip_names(nm);
+        char t[24], a[12], u[8];
+        if (parts) {
             for (int pos = 0; pos < NPARTS; pos++) {
                 p = part_at(pos);
-                text_c(6 + pos * 38 + 13, 0, &FONT_XS, nm[pos], part_muted(p) ? C_GRAY : PART_COL[p]);
+                text_c(21 + pos * 41, -1, &FONT_T, part_fit(p, &FONT_T, 39),
+                       part_muted(p) ? C_GRAY : PART_COL[p]);
             }
         }
-        night_panel(0,14,118,31,0);
-        night_panel(0,46,240,22,0);
+        night_panel(3,14,234,31,0);
+        night_panel(3,46,234,22,0);
         int reduction = (int)(engine_gr_db() + 0.5f);
-        q = put_s(t, reduction ? "WET GR -" : "WET GR ");
-        put_s(put_i(q, reduction), " dB");
-        cv_text(8, 20, &FONT_B, t, reduction ? RGB(255, 110, 90) : C_GRAY);
-        if (!master && !wave) {
-            night_panel(120,14,120,31,0);
-            pref_value(PR(R_ENG, T_MST, 0, MST_PUMP), a, u);
-            q = put_s(put_s(t, "PUMP "), a);
-            put_s(u[0] ? put_s(q, " ") : q, u);
-            cv_text(124, 20, &FONT_B, t, proj.sound.v[T_MST][0][MST_PUMP] ? C_HI : C_GRAY);
+        put_s(put_i(t, -reduction), " dB");
+        cv_text(9,22,&FONT_XS,"WET GR",C_GRAY);
+        text_r(parts ? 111 : 232,22,&FONT_XS,t,reduction ? warning : C_WHITE);
+        if (parts) {
+            pref_value(PR(R_ENG,T_MST,0,MST_PUMP),a,u);
+            put_s(put_s(put_s(t,a)," "),u);
+            cv_text(128,22,&FONT_XS,"PUMP",C_GRAY);
+            text_r(232,22,&FONT_XS,t,proj.sound.v[T_MST][0][MST_PUMP] ? C_HI : C_WHITE);
         }
         unsigned load = plat_cpu_pct();
-        put_s(put_i(put_s(t, "AUDIO LOAD "), (int)load), "%");
-        cv_text(8, 50, &FONT_XS, t, load > 85u ? C_AMB : C_GRAY);
+        uint16_t load_ink = load > 85u ? SOUND_AMBER : C_GRAY;
+        put_s(put_i(t,(int)load),"%");
+        cv_text(9,49,&FONT_XS,"AUDIO LOAD",load_ink);
+        text_r(232,49,&FONT_XS,t,load_ink);
         if (engine_guard_active())                    /* the overload guard is saving the CPU */
-            text_r(232, 50, &FONT_XS, "GUARD", C_AMB);
+            text_r(184,49,&FONT_XS,"GUARD",SOUND_AMBER);
     }
 }
 
@@ -7924,7 +7917,7 @@ static int peer_offset(const char *text,const plat_ble_peers_t *peers,int travel
 static UI_DRAW void draw_list(int band)
 {
     int visible = visible_list_rows();
-    int pitch = ui.list_n && ui.list_n < visible ? visible * 23 / ui.list_n : 23;
+    int pitch = ui.view != V_GLO && ui.list_n && ui.list_n < visible ? visible * 23 / ui.list_n : 23;
     for (int i = 0; i < visible; i++) {
         int y = i * pitch + (pitch - 23) / 2 - band * BAND_H;
         if (y + 23 <= 0 || y >= BAND_H) continue;

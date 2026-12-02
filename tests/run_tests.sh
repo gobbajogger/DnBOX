@@ -103,7 +103,7 @@ RES="$OUT/.results"
 # simulator's CPU guard uses the host time, so a busy host changes the result). P: host-only, parallel.
 test_class() {
     case "$1" in
-    lane-gain-audio) TEST_CLASS=G ;;
+    lane-gain-audio|ui-open-grid-layout) TEST_CLASS=G ;;
     ui-pattern-field-dispatch) TEST_CLASS=G ;;
     drum909-tanh-pair|ui-clock-comp|ui-layer-restoration|smc-caption-geometry|ui-808-accent|ui-step-lane|ui-step-lane-edit|ui-step-lane-transaction|break-step-velocity-engine|ui-overlay-battery|ui-toast-battery|ui-shared-parameter-panel|ui-held-target-visibility|break-preview-integration|break-direct-selection|break-held-edit-journey|break-family-layout|break-context-label|break-outline-snapshot|ui-chance-framebuffer|ui-break-seq-phase|ui-break-seq-metadata) TEST_CLASS=G ;;
     install-slots-web) TEST_CLASS=W ;;
@@ -582,6 +582,7 @@ run ui-terse-action-copy env SMC_UI_TEST_FILE=tests/host/ui_terse_action_copy_te
 run ui-terse-action-copy-sel env X0X_HOST_DEFS="${X0X_HOST_DEFS:-} -DX0X_SMK_CAPTIONS=0" SMC_UI_TEST_FILE=tests/host/ui_terse_action_copy_test.c SMC_UI_OUT=build/host/ui-terse-action-copy-sel sh tests/host/smc_ui_test.sh
 run ui-envelope-graph env X0X_SYNTHONE_PATCH=1 X0X_HOST_DEFS="${X0X_HOST_DEFS:-} -DX0X_SYNTHONE_PATCH=1" SMC_UI_TEST_FILE=tests/host/ui_envelope_graph_test.c SMC_UI_OUT=build/host/ui-envelope-graph sh tests/host/smc_ui_test.sh
 run ui-shared-parameter-panel sh tests/host/ui_shared_parameter_panel_test.sh
+run ui-open-grid-layout sh tests/host/ui_open_grid_layout_test.sh
 run ui-held-target-visibility sh tests/host/ui_held_target_visibility_test.sh
 run ui-overlay-battery-registration python3 tests/host/test_ui_overlay_battery_registration.py
 run smc-remainder sh tests/host/smc_remainder_test.sh
