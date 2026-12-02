@@ -27,10 +27,12 @@ static int word(const char *s,int row){
  }return 0;
 }
 static void group(int g){global_index();ui.list_sel=g;button_tap(B_SEL);CHECK(ui.glo_section==g);}
+/* AUDIO includes five PART ON and five LANE GAIN entries. */
+enum { AUDIO_ROWS = 15 };
 static void cue_cases(int palette){
  char name[80];global_index();ui.list_sel=2;snprintf(name,sizeof name,"palette%d-global-categories",palette);capture(name);
  for(int r=0;r<6;r++)EXPECT(word("SCALE",r)==(r==2));   /* the cue on the selected row only */
- button_tap(B_SEL);CHECK(ui.glo_section==2&&ui.list_n==10);button_tap(B_HOME);CHECK(ui.glo_section==-1&&ui.list_sel==2);
+ button_tap(B_SEL);CHECK(ui.glo_section==2&&ui.list_n==AUDIO_ROWS);button_tap(B_HOME);CHECK(ui.glo_section==-1&&ui.list_sel==2);
  group(4);ui.list_sel=3;capture(NULL);CHECK(word("OFF",2));for(int r=0;r<5;r++)EXPECT(word("SCALE",r)==(r==3));
  button_tap(B_SEL);CHECK(ui.overlay==O_ASK&&ui.ask_act==ACT_CLEAR_PAT);button_tap(B_HOME);CHECK(ui.overlay==O_LIST&&ui.list_sel==3);
  group(5);ui.list_sel=1;snprintf(name,sizeof name,"palette%d-about-action",palette);capture(name);EXPECT(word("SCALE",1));
@@ -38,7 +40,7 @@ static void cue_cases(int palette){
  global_index();capture(NULL);for(int r=0;r<6;r++)EXPECT(!word("SCALE",r));clip_grid_mode=clip_on=0;
 }
 static void part_cases(int palette){
- static const int parts[]={PART_909,PART_808,PART_BRK,PART_303B,PART_303A};char name[100];group(2);CHECK(ui.list_n==10);
+ static const int parts[]={PART_909,PART_808,PART_BRK,PART_303B,PART_303A};char name[100];group(2);CHECK(ui.list_n==AUDIO_ROWS);
  for(int i=0;i<5;i++){
   int row=3+i,p=parts[i];CHECK(list_rows[row].kind==R_PARTON&&list_rows[row].a==p);
   ui.list_sel=0;ui.list_top=0;list_move(row);CHECK(ui.list_sel==row&&ui.list_top==(row>5?row-5:0));
@@ -48,7 +50,21 @@ static void part_cases(int palette){
    CHECK(seq.part_off==(uint8_t)(on?prior&~(1u<<p):prior|(1u<<p)));CHECK(pref_get(list_rows[row])==on);
    snprintf(name,sizeof name,"palette%d-part%d-%s-%s",palette,p,on?"on":"off",selected?"selected":"idle");capture(name);
    EXPECT(word(on?"ON":"OFF",row));EXPECT(!word(on?"OFF":"ON",row));
-   uint16_t saved[240*23];int y=MAIN_Y+(row-ui.list_top)*23;memcpy(saved,captured+y*240,sizeof saved);
+   int y=MAIN_Y+(row-ui.list_top)*23;
+   uint16_t face=selected?dim(part_col(),6):SOUND_FACE;
+   uint16_t focus=selected?part_col():face,ink=PART_COL[p];
+   EXPECT(captured[(y+1)*240+5]==swap16(face));
+   EXPECT(captured[(y+10)*240+3]==swap16(focus));
+   EXPECT(captured[(y+10)*240+4]==swap16(face));
+   EXPECT(captured[(y+10)*240+5]==swap16(ink));
+   EXPECT(captured[(y+10)*240+6]==swap16(ink));
+   EXPECT(captured[(y+19)*240+5]==swap16(ink));
+   EXPECT(captured[(y+20)*240+5]==swap16(face));
+   EXPECT(captured[(y+21)*240+3]==swap16(SOUND_EDGE));
+   EXPECT(captured[(y+21)*240+5]==swap16(SOUND_EDGE));
+   EXPECT(captured[(y+10)*240+(on?203:193)]==swap16(on?ink:C_GRAY));
+   EXPECT(captured[(y+10)*240+(on?193:203)]==swap16(face));
+   uint16_t saved[240*23];memcpy(saved,captured+y*240,sizeof saved);
    seq.mute^=MUTE_MASK[p];capture(NULL);CHECK(!memcmp(saved,captured+y*240,sizeof saved));EXPECT(word(on?"ON":"OFF",row));seq.mute^=MUTE_MASK[p];pref_t level=PR(R_ENG,T_MIX,p,MX_LEVEL);int old=pref_get(level);pref_set(level,old?0:127);
    capture(NULL);CHECK(!memcmp(saved,captured+y*240,sizeof saved));EXPECT(word(on?"ON":"OFF",row));pref_set(level,old);
   }

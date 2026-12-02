@@ -8016,7 +8016,7 @@ static UI_DRAW void draw_list(int band)
         if (r.kind == R_PARTON) {                      /* part stripe and switch; value text shares the descriptor */
             int on = pref_get(r);
             uint16_t ink = PART_COL[r.a % NPARTS];
-            cv_rect(3, y + 1, 2, 21, ink);
+            cv_rect(5, y + 2, 2, 18, ink);
             if (on) ui_pictogram(168, y + 6, UI_G_CHECK, 1, ink);
             ui_state_toggle(190, y + 6, on, on ? ink : C_GRAY);
         }

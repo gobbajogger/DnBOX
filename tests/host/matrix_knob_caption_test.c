@@ -33,17 +33,19 @@ static void check_caption(const char *caption,const char *name)
     CHECK(!memcmp(&before,&proj.sound,sizeof before));CHECK(!memcmp(refs,pg.r[page],sizeof refs));
     CHECK(cur_page()==page && ui.dirty==dirty && save_wait==sw);
     uint16_t label=SOUND_INK;
-    /* Independent exact flat surface geometry, not the production wrapper.
-     * The obsolete raised bevel/glare is no longer an accepted oracle. */
+    /* Compose the selected row's face, divider and focus mark independently. */
     cv_begin(240,49,SOUND_BASE);
-    rbox(3,0,234,49,8,SOUND_SELECT_EDGE);
-    rbox(4,1,232,47,7,SOUND_SELECT);
+    cv_rect(3,0,234,48,SOUND_SELECT);
+    cv_rect(3,48,234,1,SOUND_EDGE);
+    cv_rect(3,2,1,45,SOUND_SELECT_EDGE);
     cv_text(8,0,&FONT_T,title,label);text_r(232,0,&FONT_T,caption,label);
     /* Chicago ENVELOPE row: the ADSR graph draws its K5-K8 A/D/S/R values at
      * rest (#746); ui-glyph-polish checks those pixels. */
-    if(!(engine_bass_bank(bidx())==ORIGINAL_SOUND_CHICAGO && page==3))
-    for(int y=0;y<11;y++)for(int x=8;x<232;x++)if(fb[(top+y)*240+x]!=cv_px[y*240+x]) {
-        fprintf(stderr,"caption %s mismatch page%d top%d x%d y%d got%04x want%04x\n",name,page,top,x,y,fb[(top+y)*240+x],cv_px[y*240+x]);CHECK(0);
+    if(!(engine_bass_bank(bidx())==ORIGINAL_SOUND_CHICAGO && page==3)) {
+        CHECK(fb[(top+48)*240+3]==cv_px[48*240+3]);
+        for(int y=0;y<11;y++)for(int x=3;x<232;x++)if(fb[(top+y)*240+x]!=cv_px[y*240+x]) {
+            fprintf(stderr,"caption %s mismatch page%d top%d x%d y%d got%04x want%04x\n",name,page,top,x,y,fb[(top+y)*240+x],cv_px[y*240+x]);CHECK(0);
+        }
     }
     expect_sound_step_footer();
 }
