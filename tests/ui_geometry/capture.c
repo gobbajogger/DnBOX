@@ -320,7 +320,20 @@ static void required_calm_text(const char *screen) {
   * every control to its min/max on purpose, so they are exempt) */
  if(!strncmp(screen,"edge-",5))return;
  for(unsigned k=0;k<geo_nframe;k++){const geo_label *e=&geo_frame[k];if(e->y<HDR_H||(e->value!=2&&e->value!=3))continue;
-  unsigned n=0,first=1;for(unsigned j=0;j<geo_nframe;j++){const geo_label *o=&geo_frame[j];if((o->value==2||o->value==3)&&o->y>=HDR_H&&!strcmp(o->text,e->text)){n++;if(j<k)first=0;}}
+  unsigned n=0,first=1;
+  for(unsigned j=0;j<geo_nframe;j++) {
+   const geo_label *o=&geo_frame[j];
+   if((o->value!=2&&o->value!=3)||o->y<HDR_H||strcmp(o->text,e->text))continue;
+   if(j<k)first=0;
+   /* A renderer can submit the same caption in multiple clipped bands. */
+   unsigned previous=0;
+   while(previous<j) {
+    const geo_label *p=&geo_frame[previous];
+    if((p->value==2||p->value==3)&&p->x==o->x&&p->y==o->y&&!strcmp(p->text,o->text))break;
+    previous++;
+   }
+   n+=previous==j;
+  }
   if(first&&n>=6){dupread_bad++;printf("DUP_UNIFORM screen=%s text=[%s] strips=%u\n",screen,e->text,n);}}
 }
 /* Row 63 dead space: the largest rectangle of background (the frame's two most common colours)
@@ -333,6 +346,9 @@ static void required_dead_space(const char *screen) {
  static const char *const exempt[]={"help-","edge-","view-06-","list-view-06-","engine-seq-","view-08-part-02-","view-08-part-03-","home-"};
  for(unsigned i=0;i<sizeof exempt/sizeof*exempt;i++)if(!strncmp(screen,exempt[i],strlen(exempt[i])))return;
  if(ui.view==V_MIX&&cur_page()==3)return;                       /* MASTER scope */
+ /* A decaying envelope is a data canvas. Elapsed time after the curve
+  * settles is meaningful, just as a silent interval on the master scope. */
+ if(ui.view==V_PART&&is_303()&&ui.overlay==O_NONE&&pg.n>0&&adsr_row(cur_page()))return;
  if(ui.view==V_PERF&&ui.overlay==O_LIST&&ui.list_n<=2)return;   /* Sparse developer PERF list. */
  if(ui.view==V_GLO&&ui.overlay==O_LIST&&ui.list_n<=3)return;    /* Short settings menus use contiguous rows. */
  enum{Y0=HDR_H,H=240-HDR_H};static uint16_t px[240*H];memcpy(px,fb+Y0*240,sizeof px);
