@@ -1,0 +1,72 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -374,11 +374,11 @@
+     }
+     return sq;
+ }
+-static inline __attribute__((always_inline)) float shape_kind0(float f, float t, float dt, int quiet)
++static inline __attribute__((always_inline)) float shape_kind0_opt(float f, float t, float dt, int quiet, int known_positive)
+ {
+     const int low = t < 0.5f;
+     const float tri = low ? 4.0f * t - 1.0f : 3.0f - 4.0f * t;
+-    if (!(f > 0.0f)) return tri;
++    if (!known_positive && !(f > 0.0f)) return tri;
+ #ifdef X0X_HOST
+     __atomic_add_fetch(&s1c_blep_kind0_ticks, 1u, __ATOMIC_RELAXED);
+ #endif
+@@ -386,6 +386,7 @@
+     if (!quiet) sq = shape_kind0_correction(t, dt, sq);
+     return tri + f * (sq - tri);
+ }
++#define shape_kind0(f,t,dt,q) shape_kind0_opt((f),(t),(dt),(q),0)
+ #endif
+ /* Both band-limited shapes of a morph in one call. */
+ static S1_GENERIC_CODE(shape) float shape_morph(int k, float f, float t, float dt)
+@@ -492,7 +493,7 @@
+ #if !(DNBOX_DIAG_S1_DIRECT_KIND0 && DNBOX_DIAG_S1_BLEP_KIND0)
+ #error "Kind tag requires the exact direct band-limited kernel"
+ #endif
+-#define S1_KIND0_TAG 3
++#define S1_KIND0_TAG 7
+ #define S1_TAG_PARAM , int tagged
+ #define S1_TAG_ARG(v) , v
+ #else
+@@ -507,8 +508,14 @@
+     if (tagged ? k == S1_KIND0_TAG : (bl && k == 0)) {
+         const uint32_t rad = (step + 1024u) << 1;
+         const int quiet = step <= (1u << 28) && ((*ph << 1) + rad) > (rad << 1);
+-        y = shape_kind0(f, t, dt, quiet);
+-    } else
++        y = shape_kind0_opt(f, t, dt, quiet, tagged);
++        *ph += step;
++        return y;
++    }
++    if (tagged && k >= 0) {
++        bl = k & 1;
++        k >>= 1;
++    }
+ #endif
+     if (bl) {
+ #if DNBOX_DIAG_S1_DIRECT_KIND0 && DNBOX_DIAG_S1_BLEP_KIND0 && !DNBOX_DIAG_S1_KIND0_TAG
+@@ -549,10 +556,17 @@
+ {
+     morph_decode(pos, &s->prepared_voice.osc_kind[i], &s->prepared_voice.osc_frac[i]);
+ #if DNBOX_DIAG_S1_KIND0_TAG
+-    /* 3 cannot be returned by the stock decoder; refresh whenever the
+-     * smoothed morph position crosses a bin. BLE is not smoothed. */
+-    if (!s->prepared_voice.osc_kind[i] && (s->prepared_voice.mode_flags & 2u))
+-        s->prepared_voice.osc_kind[i] = S1_KIND0_TAG;
++    /* Pack the ordinary kind and its unsmoothed BLE decision. For kind
++     * 0 with no positive morph component the raw triangle is identical
++     * with BLE on or off, so reserve the positive morph path as tag 7.
++     * The stock decoder caps positive kind at 2; negative fallbacks
++     * keep their raw kind and original BLE switch unchanged. */
++    const int raw = s->prepared_voice.osc_kind[i];
++    const int bl = !!(s->prepared_voice.mode_flags & 2u);
++    if (raw == 0)
++        s->prepared_voice.osc_kind[i] = bl && s->prepared_voice.osc_frac[i] > 0.0f ? S1_KIND0_TAG : 0;
++    else if (raw > 0)
++        s->prepared_voice.osc_kind[i] = (raw << 1) | bl;
+ #endif
+ }
+ enum { R_LPITCH=3, R_LDET=6, R_LFM=9, R_LMIX=12, R_LRES=15, R_LCUT=18,
