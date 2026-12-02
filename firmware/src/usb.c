@@ -417,7 +417,7 @@ static void apc40_introduction_reply(void)
  * bcdDevice: 3.00 MIDI, +0.01 CDC, +0.20 audio in and out (+0.10 was in only; hosts cache
  * descriptors per version). SMK apps add 0.02 for the named MIDI descriptors. */
 #if BOARD_SMK37 && !defined(FELUCCA_LOADER)
-#define USB_MIDI_NAME 2u    /* iProduct: model-specific DnBOX string */
+#define USB_MIDI_NAME 3u    /* separate short MIDI label; keep iProduct model-specific */
 #define USB_MIDI_NAME_REV 0x02u
 #else
 #define USB_MIDI_NAME 0u
@@ -511,6 +511,10 @@ static const uint8_t STR2[] = {30, 3, 'F', 0, 'e', 0, 'l', 0, 'u', 0, 'c', 0, 'c
 static const uint8_t STR2[] = {18, 3, 'X', 0, '0', 0, 'X', 0, ' ', 0, 'F', 0, 'M', 0, '-', 0, '1', 0};   /* legacy */
 #endif
 
+#if USB_MIDI_NAME
+static const uint8_t STR3[] = {12, 3, 'D', 0, 'n', 0, 'B', 0, 'O', 0, 'X', 0};
+#endif
+
 static int get_desc(uint32_t wvalue, const uint8_t **d, uint16_t *l)
 {
     switch (wvalue >> 8) {
@@ -536,6 +540,12 @@ static int get_desc(uint32_t wvalue, const uint8_t **d, uint16_t *l)
             *d = (const uint8_t *)&STR2;
             *l = sizeof STR2;
             return 1;
+#if USB_MIDI_NAME
+        case USB_MIDI_NAME:
+            *d = STR3;
+            *l = sizeof STR3;
+            return 1;
+#endif
         default:
             return 0;
         }

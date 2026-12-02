@@ -91,23 +91,22 @@ static uint32_t ble_msg_of_usb(uint32_t pkt, uint8_t b[3])
     return n;
 }
 
-/* Keep the address and suffix stable. Use the same model build flags as
- * USB branding; keep names short enough for both advertising and GAP reads. */
-#if BOARD_SMK37
-#if defined(X0X_USB_37ELITE)
-#define BLE_DEVICE_NAME_PREFIX "DnBOX Elite-"
-#elif defined(X0X_USB_37PRO)
-#define BLE_DEVICE_NAME_PREFIX "DnBOX Pro-"
+/* Keep the factory-derived address stable; only the visible name changes. */
+#if BOARD_SMK37 && (defined(X0X_USB_37ELITE) || defined(X0X_USB_37PRO))
+#define BLE_DEVICE_NAME_PREFIX "DnBOX"
+#define BLE_DEVICE_NAME_SUFFIX 0u
 #else
+#if BOARD_SMK37
 #ifndef SMK_MODEL
 #define SMK_MODEL "SMK-37 Pro"
 #endif
 #define BLE_DEVICE_NAME_PREFIX SMK_MODEL "-"
-#endif
 #else
 #define BLE_DEVICE_NAME_PREFIX "X0X-"
 #endif
-#define BLE_DEVICE_NAME_SIZE (sizeof(BLE_DEVICE_NAME_PREFIX) + 4u)
+#define BLE_DEVICE_NAME_SUFFIX 4u
+#endif
+#define BLE_DEVICE_NAME_SIZE (sizeof(BLE_DEVICE_NAME_PREFIX) + BLE_DEVICE_NAME_SUFFIX)
 _Static_assert(BLE_DEVICE_NAME_SIZE - 1u <= BLEH_NAME_MAX,
                "BLE model name and suffix exceed host name capacity");
 static void ble_addr_of(const uint8_t *rec, uint32_t n, uint8_t addr[6], char name[BLE_DEVICE_NAME_SIZE])
@@ -122,10 +121,12 @@ static void ble_addr_of(const uint8_t *rec, uint32_t n, uint8_t addr[6], char na
     unsigned i;
     for (i = 0; i < sizeof(BLE_DEVICE_NAME_PREFIX) - 1u; i++)
         name[i] = BLE_DEVICE_NAME_PREFIX[i];
+#if BLE_DEVICE_NAME_SUFFIX
     name[i++] = "0123456789ABCDEF"[addr[1] >> 4];
     name[i++] = "0123456789ABCDEF"[addr[1] & 15u];
     name[i++] = "0123456789ABCDEF"[addr[0] >> 4];
     name[i++] = "0123456789ABCDEF"[addr[0] & 15u];
+#endif
     name[i] = 0;
 }
 

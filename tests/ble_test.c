@@ -426,18 +426,13 @@ static void t_glue(void)
     uint32_t ca = xb_crc32(0, rec, sizeof rec), cb = xb_crc32(0x5A5A5A5Au, rec, sizeof rec);
     const uint8_t expected_addr[6] = {(uint8_t)ca, (uint8_t)(ca >> 8), (uint8_t)(ca >> 16),
         (uint8_t)(ca >> 24), (uint8_t)cb, (uint8_t)((cb >> 8) | 0xC0u)};
+    CHECK(!memcmp(a1, expected_addr, sizeof a1));
+#if BOARD_SMK37 && (defined(X0X_USB_37ELITE) || defined(X0X_USB_37PRO))
+    CHECK(!strcmp(n1, "DnBOX"));
+#else
     char suffix[5];
     snprintf(suffix, sizeof suffix, "%02X%02X", a1[1], a1[0]);
-    CHECK(!memcmp(a1, expected_addr, sizeof a1));
     CHECK(!strcmp(n1 + sizeof(BLE_DEVICE_NAME_PREFIX)-1u, suffix));
-#if BOARD_SMK37 && defined(X0X_USB_37ELITE)
-    char expected_name[BLE_DEVICE_NAME_SIZE + 8u];
-    snprintf(expected_name, sizeof expected_name, "DnBOX Elite-%s", suffix);
-    CHECK(!strcmp(n1, expected_name));
-#elif BOARD_SMK37 && defined(X0X_USB_37PRO)
-    char expected_name[BLE_DEVICE_NAME_SIZE + 8u];
-    snprintf(expected_name, sizeof expected_name, "DnBOX Pro-%s", suffix);
-    CHECK(!strcmp(n1, expected_name));
 #endif
     /* Verify the real host emits the entire generated name in scan response
      * and exposes the same bytes through its GAP Device Name attribute. */

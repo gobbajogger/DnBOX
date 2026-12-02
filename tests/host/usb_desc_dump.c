@@ -32,5 +32,6 @@ int main(void)
     dump("device", 0x0100);
     dump("config", 0x0200);
     dump("string2", 0x0302);
+    dump("string3", 0x0303);
     return 0;
 }

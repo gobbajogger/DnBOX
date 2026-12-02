@@ -197,6 +197,11 @@ def validate_midi_name(name, d, expected_label, revision, index, vid_pid):
     check((u16(dev, 8), u16(dev, 10)) == vid_pid, prefix + "unchanged USB VID/PID")
     check(dev[15] == 2 and label[2:].decode("utf-16-le") == expected_label,
           prefix + "product string remains the verified model label")
+    if index:
+        check(d["string3"] == bytes([12, 3]) + "DnBOX".encode("utf-16-le"),
+              prefix + "exact DnBOX MIDI string")
+    else:
+        check(d["string3"] is None, prefix + "legacy or loader has no new string")
     midi_iface, jack_ids, in_midi, i = [], [], False, 0
     while i < len(cfg):
         item = cfg[i:i + cfg[i]]
@@ -222,7 +227,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 name = f"SMK-37 {model} audio={uac} console={cdc}"
                 data = build_and_dump(defs + [f"FELUCCA_UAC={uac}", f"FELUCCA_CDC={cdc}"], tmp)
                 validate_midi_name(name, data, f"DnBOX 0.0.31 SMK-37 {model}",
-                                   0x0302 + 0x20 * uac + cdc, 2, (0x1209, 1))
+                                   0x0302 + 0x20 * uac + cdc, 3, (0x1209, 1))
                 if uac:
                     validate(name, data, bool(cdc))
     validate_midi_name("legacy FM-1", build_and_dump([], tmp),
