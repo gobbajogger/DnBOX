@@ -24,9 +24,9 @@ class CurrentSourceHooks(unittest.TestCase):
             self.prepare(root)
             instrument(root)
             source = (root / FILES[2]).read_text()
-            for role in ('control-banks', 'active-bank', 'voice-body', 'owner-stage-banks'):
+            for role in ('control-banks', 'active-bank', 'voice-body'):
                 self.assertEqual(source.count('first_panel("'+role+'"'), 1)
-            self.assertEqual(source.count('UI_PANEL_RADIUS'), 4)
+            self.assertEqual(source.count('first_panel('), 3)
 
     def test_native_curve_writes_observed_once(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -60,15 +60,15 @@ class CurrentSourceHooks(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     instrument(root)
 
-    def test_owner_curve_and_shared_steps_observed(self):
+    def test_shared_curve_and_steps_observed(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp);self.prepare(root);instrument(root)
             source=(root/FILES[2]).read_text()
-            self.assertEqual(source.count('first_finish(stage_before,"envelope-curve",13,top-off,0);'),1)
+            self.assertEqual(source.count('first_finish(curve_before,"envelope-curve",13,top,0);'),1)
             self.assertEqual(source.count('first_finish(before,"step",sx,step_y,0);'),1)
 
-    def test_owner_stage_missing_duplicate_rejected(self):
-        anchor='static UI_DRAW void dv_bound_stage(drum_curve_t *v,int stage,int top,int off,uint16_t col)'
+    def test_shared_curve_stroke_missing_duplicate_rejected(self):
+        anchor='    cv_poly_aa(points,used/2,col);'
         for replacement in ('',anchor+anchor):
             with self.subTest(replacement=replacement),tempfile.TemporaryDirectory() as temp:
                 root=Path(temp);self.prepare(root);p=root/FILES[2];source=p.read_text()
