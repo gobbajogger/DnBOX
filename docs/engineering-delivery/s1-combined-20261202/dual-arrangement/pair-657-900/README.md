@@ -96,3 +96,34 @@ Independent DMA JSONL SHA-256 (Elite, Pro):
 
 - `7e899832620ce2d305e18422577575077150c38b7310c17d3caeeac0f098cab4`
 - `ee1852c9fa1d9417b3349cd5b24ba7abe70cb64636af32f8cdd39e02217ca950`
+
+## Same-build Pro hot-path comparison
+
+The passive stage replay for #657 + #900 and the passive instruction
+profiles for #657 + #900 and dual #827 each matched their own ordinary
+runs byte for byte in PCM, DMA trace, terminal RAM and NOR. The two
+profiled peaks both partition 184 + 72 + 256 samples and use route 0x0A
+(909 then A on core 0; 808 then B on core 1). Edge 378 reaches 13.019 ms
+with #657 + #900 and 13.510 ms with dual #827.
+
+| Grouped Pro workload | Generic voice fetches C0 / C1 | Room finish C0 / C1 | Phaser channel C0 / C1 |
+| --- | ---: | ---: | ---: |
+| #657 + #900 | 1,000,833 / 951,618 | 182,606 / 241,895 | 119,808 / 119,808 |
+| #827 + #827 | 999,774 / 999,774 | 241,943 / 241,943 | 119,808 / 119,808 |
+| #867 + #900 (prior control, route 0x06) | 951,541 / 836,628 | 241,582 / 241,622 | 119,808 / 119,808 |
+
+The #657 and #827 core-0 generic function histograms share 999,205
+fetches at identical instruction addresses (minimum multiplicity per
+address); only 2,197 absolute fetch-count differences across the whole
+function. #900 in unlike pair B vs prior #900 at a different route
+shares 951,361, with 437 absolute differences. This is a shared
+executed instruction footprint, not equal DSP inputs, state, or audio.
+Generic stack memory instructions account for about 9–10% of these
+fetches. Fetch counts rank code, not processor cycles or wall time.
+
+For #657 + #900 the sum of positive B-publication-after-A-mix
+intervals is 1.010 ms at this peak. Even deleting those intervals alone
+would leave 12.009 ms vs 10.809 ms required. The equivalent dual
+#827 bound is 1.005 ms. This does not bound all conceivable rescheduling,
+but excludes simply advancing the existing B publication as a complete
+fix. The common generic body is the next shared target; no code enabled.
