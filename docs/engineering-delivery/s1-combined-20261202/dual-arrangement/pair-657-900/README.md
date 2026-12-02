@@ -127,3 +127,43 @@ would leave 12.009 ms vs 10.809 ms required. The equivalent dual
 #827 bound is 1.005 ms. This does not bound all conceivable rescheduling,
 but excludes simply advancing the existing B publication as a complete
 fix. The common generic body is the next shared target; no code enabled.
+
+## Paired band-limited triangle-to-square experiment (not enabled)
+
+The shared two-oscillator leaf admits the live, smoothed waveform kinds
+once, preserves the original ordered sample math and effect state, and
+uses the previous general renderer for other waveform combinations.
+[Exact tested patch](bl-k0-pair-frame.patch) is an opt-in diagnostic
+on the grouped source with `-DDNBOX_DIAG_S1_BL_K0_PAIR=1`, not an enabled
+firmware change.
+
+Initial variants exceeded fast RAM; outlining the general fallback and
+sizing both leaves brings it inside all Pro memory limits. The first
+size-fitting image contained a relative call escaping the copied
+renderer region and failed early boot. Forcing the refresh helper inline
+removed the escaped call; vendor and independent decoders agree on
+6,951 relative transfers. The fixed ELF SHA-256 is
+`60e75c68d23d0c22dd700e0d489d5b0d369b1a1d0d6ed4df923266021065d9dd`.
+468 B XIP free, 688 B above pool reserve, 50,880 B permanent code,
+84,736 B delay-backed code, unchanged delay ring, zero audio queue.
+
+Host PCM, voice state, RNG and LFO digests matched grouped reference
+for all 906 presets and 13 live edits, with 5,340,287 and 140,166
+paired-path admissions respectively. The 8.5 s Pro strict replays
+verified actual presets, roots, FX, both kits and BREAK load, as well
+as active/fired authored ARP for the #900 row. Virtual NOR unchanged
+on all; clean #827 + Chicago DAC bytes match baseline exactly.
+
+| Pro workload | Peak baseline → pair | XRUNs | Independently failed DMA | Guard |
+| --- | ---: | ---: | ---: | ---: |
+| #657 + #900 held | 13.019 → 13.404 ms | 170 → 176 | 337 → 352 / 669 | 1 → 1 |
+| Dual #827 held | 13.510 → 13.366 ms | 175 → 175 | 350 → 349 / 669 | 1 → 1 |
+| Dual #900 authored ARP | 13.743 → 14.275 ms | 165 → 166 | 329 → 332 / 668 | 1 → 1 |
+| #827 + Chicago | 10.650 → 10.557 ms | 0 → 0 | 0 → 0 / 671 | 0 → 0 |
+
+Do not enable this candidate. It makes the homogeneous held workload
+slightly faster, but loses much more on unlike and live-ARP workloads.
+The next diagnostic keeps the existing inline fallback and isolates
+the exact quiet-phase simplification rather than moving general
+oscillator execution behind a call. No physical hardware or release
+changes.
