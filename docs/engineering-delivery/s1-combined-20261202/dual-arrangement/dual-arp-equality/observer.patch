@@ -1,0 +1,46 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -1351,6 +1351,43 @@
+     #[inline(always)]
+     fn fetch_cost(&mut self, pc: u32) {
+         dnbox_count_pc(self.periph.cycles, pc, self.core1_charging);
++        // Probe the exact grouped Pro render span entry before either owner runs.
++        if pc == 0x0200d37c && !self.core1_charging {
++            static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++            let now = self.periph.cycles;
++            if *ON.get_or_init(|| std::env::var_os("FM1_DNBOX_DUAL_ARP_EQUALITY").is_some())
++                && (12_672_000_000..17_856_000_000).contains(&now) {
++                const A: u32 = 0x01c61e88;
++                const SIZE: u32 = 5344;
++                const POINTERS: [u32; 9] = [2340,2344,2348,2508,2528,2596,2732,2836,3332];
++                let read32 = |p| self.ram.read32(p - RAM_BASE);
++                let points = |part| POINTERS.map(|p| read32(part+p));
++                let valid = |part, m, d| {
++                    points(part) == [m,m+1856,m+1972,part+2856,d,d+832,d+1664,d,m]
++                      && read32(part+2840) == 2152 && read32(part+2664) == 0
++                };
++                let good = read32(0x01c5278c) == 0 &&
++                    valid(A, 0x01c6d750, 0x01c6df84) && valid(A+SIZE, 0x01c6e7ec, 0x01c6f020);
++                if good {
++                    let rd = |p| self.ram.read8(p-RAM_BASE);
++                    let neq = |p:u32,q:u32,n:u32| (0..n).filter(|i|rd(p+*i)!=rd(q+*i)).count();
++                    let mut n = 0;
++                    let mut first = None;
++                    for i in 0..SIZE {
++                        if !POINTERS.iter().any(|p| *p <= i && i < *p+4) && rd(A+i)!=rd(A+SIZE+i) {
++                            n += 1;
++                            if first.is_none() { first=Some(i); }
++                        }
++                    }
++                    eprintln!("dnbox-arp-equivalence,{now},1,{n},{},{},{}",
++                        first.unwrap_or(SIZE),neq(0x01c6d750,0x01c6e7ec,2100),
++                        neq(0x01c6df84,0x01c6f020,2152));
++                } else {
++                    eprintln!("dnbox-arp-equivalence,{now},0,0,0,0,0");
++                }
++            }
++        }
++
+         // The exact pinned ELF publishes its SRAM hot-island relocation here.
+         let linked_pc = if (0x01c0ef46..0x01c0fb8c).contains(&pc) {
+             pc.wrapping_sub(self.ram.read32(0x01c52794 - RAM_BASE))
