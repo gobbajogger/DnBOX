@@ -5,6 +5,15 @@
 #define SMC_UI_MAIN retained_fixture_main
 #include "../host/smc_ui_test.c"
 
+static void setup_walk(int view, int part)
+{
+    setup(view, part);
+    if (getenv("SMC_UI_LIGHT")) {
+        proj.set.palette = 5;
+        palette_set(proj.set.palette);
+    }
+}
+
 /* Same frozen identity contract as the presence-only walker. */
 static void walkshot(const char *name) {
  const char *family="ordinary";
@@ -82,18 +91,17 @@ static void required_other_content(const char *screen) {
  if(ui.overlay==O_LIST) {
   int visible=ui.view==V_PART && (is_drum() || is_303()) ? 9 : 6;
   int pitch=ui.list_n && ui.list_n<visible ? visible*23/ui.list_n : 23;
-  int extra=visible==6?(pitch-23)/2:0;
   for(int row=ui.list_top;row<ui.list_n&&row<ui.list_top+visible;row++) {
-   pref_t r=list_rows[row];char label[64],num[64],unit[8];int y=HDR_H+(row-ui.list_top)*pitch+(pitch-23-extra)/2;
-   if(r.kind==R_HDR){hdr_name(r.a,label);expect_region(screen,"list-section",label,0,y,240,y+23+extra);list_presence_checks++;continue;}
-   list_naming=1;snprintf(label,sizeof label,"%s",caps_of(pref_name(r)));list_naming=0;expect_region(screen,"list-label",label,0,y,240,y+23+extra);list_presence_checks++;
+   pref_t r=list_rows[row];char label[64],num[64],unit[8];int y=HDR_H+(row-ui.list_top)*pitch+(pitch-23)/2;
+   if(r.kind==R_HDR){hdr_name(r.a,label);expect_region(screen,"list-section",label,0,y,240,y+23);list_presence_checks++;continue;}
+   list_naming=1;snprintf(label,sizeof label,"%s",caps_of(pref_name(r)));list_naming=0;expect_region(screen,"list-label",label,0,y,240,y+23);list_presence_checks++;
    if(r.kind==R_SECTION||r.kind==R_ACT||r.kind==R_BTNAME||r.kind==R_PARTON)continue;
    pref_value(r,num,unit);
    if(visible==9 && r.kind==R_ENG && pref_desc(r) && pref_desc(r)->names)
     for(char *c=num;*c;c++)if(*c>='a' && *c<='z')*c=(char)(*c-'a'+'A');
    if(r.kind==R_BPRESET){const char *name=original_sound_name((unsigned)engine_bass_requested_bank(r.b),(unsigned)engine_bass_requested_preset(r.b));snprintf(num,sizeof num,"%s",caps_of(name?name:"USER"));}
-   expect_region(screen,"list-value",num,0,y,240,y+23+extra);list_presence_checks++;
-   if(unit[0]){expect_region(screen,"list-unit",unit,0,y,240,y+23+extra);list_presence_checks++;}
+   expect_region(screen,"list-value",num,0,y,240,y+23);list_presence_checks++;
+   if(unit[0]){expect_region(screen,"list-unit",unit,0,y,240,y+23);list_presence_checks++;}
   }
  }
  if(ui.overlay==O_NONE&&ui.view==V_PART&&is_303()) {
@@ -199,9 +207,9 @@ static void required_drum_pixels(const char *screen) {
   if(ui.part!=PART_808&&ui.sel[ui.part]==DR_BD&&KICK_AMP(r)){x0=3;x1=237;height=240-y;} /* 837530d99 lower LEVEL/TIME panel */
   /* 808 HANDCLAP: standard bank cells like every other 808 voice (bespoke stage regions retired). */
   if(ui.part==PART_909&&ui.sel[PART_909]==DR_BD&&drum_amp_ref(r)&&pg.group[page]!=GR_KIT){
-   /* Approved 909 Kick AMP: a 32 px K5 DECAY summary bank; its LEVEL/TIME
+   /* The 909 Kick AMP uses a compact K5 DECAY summary bank; its LEVEL/TIME
     * curve fills the lower panel below that bank, inside the screen. */
-   x0=6;x1=234;y+=32;height=237-y;
+   x0=6;x1=234;y+=20;height=237-y;
   }
   for(int sy=0;sy<240;sy++)for(int sx=0;sx<240;sx++)if(pixel_frame_owner[sy*240+sx]==owner){
    pixels++;if(fb[sy*240+sx]!=pixel_frame_color[sy*240+sx])missing++;
@@ -414,7 +422,7 @@ int main(void)
         if(view==V_GEN && (part<PART_303A || part>PART_303B)) continue;
         int voices=(view==V_PART && part<NKIT)?NDRUM:1;
         for(int voice=0;voice<voices;voice++) {
-            setup(view,part);
+            setup_walk(view,part);
             if(part<NKIT) ui.sel[part]=(uint8_t)voice;
             build_pages(); int pages=pg.n;
             CHECK(pages>0 && pages<=32);
@@ -436,7 +444,7 @@ int main(void)
         }
     }
     /* A bare V_GLO is not a reachable screen: GLOBAL requires O_LIST and its real rows. */
-    setup(V_HOME,PART_303A);button_tap(B_GLO);
+    setup_walk(V_HOME,PART_303A);button_tap(B_GLO);
     CHECK(ui.view==V_GLO && ui.overlay==O_LIST);
     for(int section=-1;section<6;section++) {
         global_index();
@@ -457,7 +465,7 @@ int main(void)
   if(view==V_GEN && (part<PART_303A || part>PART_303B))continue;
   int voices=(view==V_PART && part<NKIT)?NDRUM:1;
   for(int voice=0;voice<voices;voice++) {
-   setup(view,part);if(part<NKIT)ui.sel[part]=(uint8_t)voice;
+   setup_walk(view,part);if(part<NKIT)ui.sel[part]=(uint8_t)voice;
    build_pages();button_tap(B_SEL);if(ui.overlay!=O_LIST)continue;
    CHECK(ui.list_n>0 && ui.list_n<=LIST_MAX);lists++;
    for(int back=0;back<LIST_MAX;back++){int before=ui.list_sel;list_move(-1);if(ui.list_sel==before)break;}
@@ -479,7 +487,7 @@ int main(void)
  }
 
     for(unsigned kind=0;kind<4;kind++)for(int part=PART_303A;part<=PART_303B;part++) {
-      setup(V_PART,part);
+      setup_walk(V_PART,part);
       CHECK(engine_bass_select_preset(part-PART_303A,kind,0,&proj.sound)==0);
       for(int block=0;block<12;block++){int32_t audio[512];engine_render(audio,256);}
       CHECK(!engine_bass_preset_pending(part-PART_303A));build_pages();int pages=pg.n;
@@ -493,7 +501,7 @@ int main(void)
 
     /* Owner-review routes omitted by the ordinary default-bank traversal. */
     for(unsigned kind=0;kind<4;kind++)for(int part=PART_303A;part<=PART_303B;part++) {
-      setup(V_SEQ,part);
+      setup_walk(V_SEQ,part);
       CHECK(engine_bass_select_preset(part-PART_303A,kind,0,&proj.sound)==0);
       for(int block=0;block<12;block++){int32_t audio[512];engine_render(audio,256);}
       CHECK(!engine_bass_preset_pending(part-PART_303A));build_pages();int pages=pg.n;
@@ -514,13 +522,13 @@ int main(void)
        char name[80];snprintf(name,sizeof name,"engine-seq-%u-part-%d-page-%d",kind,part,page);walkshot(name);geo_audit(name);total++;
       }
     }
-    setup(V_HOME,PART_909);button_tap(B_PLAY);{int32_t audio[512];engine_render(audio,256);}CHECK(seq.playing);
+    setup_walk(V_HOME,PART_909);button_tap(B_PLAY);{int32_t audio[512];engine_render(audio,256);}CHECK(seq.playing);
     {geo_nframe=0;memset(pixel_frame_owner,0,sizeof pixel_frame_owner);presence_nglyph=0;geo_enabled=1;
      memset(blit_hash,0,sizeof blit_hash);memset(cv_tile_valid,0,sizeof cv_tile_valid);ui_frame();
      const char *name="home-playing";walkshot(name);geo_audit(name);total++;
     }
     button_tap(B_PLAY);{int32_t audio[512];engine_render(audio,256);}CHECK(!seq.playing);
-    setup(V_HOME,PART_909);button_tap(B_GLO);CHECK(ui.overlay==O_LIST);
+    setup_walk(V_HOME,PART_909);button_tap(B_GLO);CHECK(ui.overlay==O_LIST);
     ui.list_sel=4;button_tap(B_SEL);CHECK(ui.glo_section==4);
     int clear_row=-1;
     for(int row=0;row<ui.list_n;row++)if(list_rows[row].kind==R_ACT && list_rows[row].a==ACT_CLEAR_PAT)clear_row=row;
@@ -532,12 +540,12 @@ int main(void)
 
     for(int view=0;view<NVIEWS;view++)for(int part=0;part<NPARTS;part++)for(int button=0;button<NB;button++) {
       if(view==V_GLO || (view==V_GEN && (part<PART_303A||part>PART_303B)))continue;
-      setup(view,part);held_btn=ui.btn=1u<<button;ui.help=button+1;
+      setup_walk(view,part);held_btn=ui.btn=1u<<button;ui.help=button+1;
       geo_nframe=0;memset(pixel_frame_owner,0,sizeof pixel_frame_owner);presence_nglyph=0;geo_enabled=1;memset(blit_hash,0,sizeof blit_hash);memset(cv_tile_valid,0,sizeof cv_tile_valid);ui_frame();
       CHECK(ui.help==button+1);char name[80];snprintf(name,sizeof name,"help-view-%d-part-%d-button-%d",view,part,button);walkshot(name);geo_audit(name);total++;
     }
     for(int modal=0;modal<4;modal++) {
-      setup(V_HOME,PART_909);
+      setup_walk(V_HOME,PART_909);
       if(modal==0)ask(ACT_RESET,0,"RESET PROJECT","SAMPLES KEPT; EDITS LOST");
       if(modal==1)say("SAVED",0);
       if(modal==2)say("NEXT: PAT 16",0);
@@ -550,6 +558,7 @@ int main(void)
 
     printf("WALK {\"kind\":\"complete\",\"screens\":%u}\n",total);
     printf("AUDIT {\"kind\":\"complete\",\"screens\":%u}\n",audit_frames);
+    printf("PALETTE light=%u\n", (unsigned)ui_theme_light);
     printf("GEOMETRY findings=%u screens=%u\n",geo_findings,total);
     printf("STRIP_PRESENCE checks=%u\n",strip_presence_checks);printf("FAMILY_PRESENCE list=%u synth=%u\n",list_presence_checks,synth_presence_checks);printf("PRESENCE checks=%u missing=%u\n",presence_checks,presence_missing);printf("GLYPH_PIXELS checks=%u missing=%u damaged=%u\n",pixel_checks,pixel_missing,pixel_damaged);
     printf("BATTERY checks=%u missing=%u levels=%u,%u,%u,%u\n",battery_checks,battery_missing,battery_level_seen[0],battery_level_seen[1],battery_level_seen[2],battery_level_seen[3]);

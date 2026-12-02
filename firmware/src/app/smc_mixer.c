@@ -1097,17 +1097,13 @@ static UI_DRAW uint16_t smc_ink(int n, int knob)
 
 static void smc_row_lefts(const char *const s[8], int left[8])
 {
-    int w[8], has[8], i;
-    for (i = 0; i < 8; i++) {
-        has[i] = s[i] && s[i][0];
-        w[i] = has[i] ? (int)tw(&FONT_T, s[i]) : 0;
-        left[i] = i * 30 + 15 - w[i] / 2;
-        if (left[i] < 0) left[i] = 0;   /* SAW/PUL was cut at x = 0 */
-    }
-    for (i = 1; i < 8; i++) {
-        if (!has[i] || !has[i - 1]) continue;
-        int minl = left[i - 1] + w[i - 1] + SMC_ROW_GAP;
-        if (left[i] < minl) left[i] = minl;
+    int next = 0;
+    for (int i = 0; i < 8; i++) {
+        int width = s[i] && s[i][0] ? tw(&FONT_T, s[i]) : 0;
+        int center = i * 30 + 15;
+        int x = center - width / 2;
+        left[i] = width && x < next ? next : x;
+        next = width ? left[i] + width + SMC_ROW_GAP : 0;
     }
 }
 
@@ -1213,7 +1209,7 @@ static UI_DRAW void smc_ui_grid(smc_grid_scene *scene)
         view == V_MIX ? (smc_page_now() == 3 ? 7 : part_position(smc.mixsel)) : part_position(smc.locked ? smc.lock_part : smc.part);
     char slab[8][24], sval[8][32];
     const char *pslab[8], *psval[8];
-    uint16_t sc_lab[8], sc_val[8];
+    uint16_t sc_lab[8];
     int sl_lab[8], sl_val[8];
     for (int sn = 0; sn < 8; sn++) {
         pref_t sk = smc_knob_target(sn);
@@ -1229,13 +1225,13 @@ static UI_DRAW void smc_ui_grid(smc_grid_scene *scene)
             pref_value_of(sk, pref_get(sk), sval[sn], unit);
         }
         psval[sn] = sval[sn];
-        sc_val[sn] = sc_lab[sn];
     }
     smc_row_lefts(pslab, sl_lab);
     smc_row_lefts(psval, sl_val);
     for (int n = 0; n < 8; n++) {
         pref_t f = smc_target(n), k = smc_knob_target(n);
-        char name[24];
+        char number[8];
+        const char *name;
         int x = n * 30, active = smc_ui.kind < 2 && n == smc_ui.strip;
         uint16_t fc = active && smc_ui.kind == 0 ? smc_ink(n, 0) : C_GRAY;
         uint16_t kc = active && smc_ui.kind == 1 ? smc_ink(n, 1) : C_GRAY;
@@ -1248,11 +1244,10 @@ static UI_DRAW void smc_ui_grid(smc_grid_scene *scene)
         }
         if (kit >= 0) {
             int track = smc_drum_track(kit, n);
-            if (track < 0) put_s(name, "--");
-            else if ((smc.locked ? smc.lock_view : smc.view) == V_SEQ)
-                put_s(name, engine_voice_name(kit ? T_808 : T_909, track));
-            else put_i(name, track + 1);
-        } else put_s(name, n < NPARTS ? part_s(part_at(n)) : MAIN_FX[n - NPARTS]);
+            if (track < 0) name = "--";
+            else if (view == V_SEQ) name = engine_voice_name(kit ? T_808 : T_909, track);
+            else { put_i(number, track + 1); name = number; }
+        } else name = n < NPARTS ? part_s(part_at(n)) : MAIN_FX[n - NPARTS];
         int page_knobs = kit < 0 && view != V_HOME && !(view == V_MIX && smc_page_now() == 0);
         if (n == selected) smc_grid_rect(scene, x + 1, 0, 28, 13, UI_N_SELECT);
         smc_grid_text(scene, x + 15, 1, &FONT_T, name,
@@ -1265,7 +1260,7 @@ static UI_DRAW void smc_ui_grid(smc_grid_scene *scene)
             if (bipolar) smc_grid_rect(scene, x + 14, 25, 2, 3, C_WHITE);
             smc_grid_arc(scene, x + 15, 36, 8, (float)smc_scaled(k) / 127.0f, C_LINE, kc, bipolar);
         } else smc_grid_text(scene, x + 15, 30, &FONT_T, "--", C_DIM);
-        smc_grid_text(scene, sl_val[n] + (int)tw(&FONT_T, psval[n]) / 2, 46, &FONT_T, psval[n], sc_val[n]);
+        smc_grid_text(scene, sl_val[n] + (int)tw(&FONT_T, psval[n]) / 2, 46, &FONT_T, psval[n], sc_lab[n]);
         smc_grid_rect(scene, x + 3, 64, 2, 51, f.kind == R_NONE ? C_LINE : C_DIM);
         if (f.kind != R_NONE) {
             int target = 111 - smc_scaled(f) * 45 / 127;
@@ -1354,7 +1349,7 @@ static UI_DRAW void smc_ui_grid(void)
         view == V_MIX ? (smc_page_now() == 3 ? 7 : part_position(smc.mixsel)) : part_position(smc.locked ? smc.lock_part : smc.part);
     char slab[8][24], sval[8][32];
     const char *pslab[8], *psval[8];
-    uint16_t sc_lab[8], sc_val[8];
+    uint16_t sc_lab[8];
     int sl_lab[8], sl_val[8];
     for (int sn = 0; sn < 8; sn++) {
         pref_t sk = smc_knob_target(sn);
@@ -1370,13 +1365,13 @@ static UI_DRAW void smc_ui_grid(void)
             pref_value_of(sk, pref_get(sk), sval[sn], unit);
         }
         psval[sn] = sval[sn];
-        sc_val[sn] = sc_lab[sn];
     }
     smc_row_lefts(pslab, sl_lab);
     smc_row_lefts(psval, sl_val);
     for (int n = 0; n < 8; n++) {
         pref_t f = smc_target(n), k = smc_knob_target(n);
-        char name[24];
+        char number[8];
+        const char *name;
         int x = n * 30, active = smc_ui.kind < 2 && n == smc_ui.strip;
         uint16_t fc = active && smc_ui.kind == 0 ? smc_ink(n, 0) : C_GRAY;
         uint16_t kc = active && smc_ui.kind == 1 ? smc_ink(n, 1) : C_GRAY;
@@ -1389,16 +1384,15 @@ static UI_DRAW void smc_ui_grid(void)
         }
         if (kit >= 0) {
             int track = smc_drum_track(kit, n);
-            if (track < 0) put_s(name, "--");
-            else if ((smc.locked ? smc.lock_view : smc.view) == V_SEQ)
-                put_s(name, engine_voice_name(kit ? T_808 : T_909, track));
-            else put_i(name, track + 1);
-        } else put_s(name, n < NPARTS ? part_s(part_at(n)) : MAIN_FX[n - NPARTS]);
+            if (track < 0) name = "--";
+            else if (view == V_SEQ) name = engine_voice_name(kit ? T_808 : T_909, track);
+            else { put_i(number, track + 1); name = number; }
+        } else name = n < NPARTS ? part_s(part_at(n)) : MAIN_FX[n - NPARTS];
         int page_knobs = kit < 0 && view != V_HOME && !(view == V_MIX && smc_page_now() == 0);
         if (n == selected) cv_rect(x + 1, 0, 28, 13, UI_N_SELECT);
         text_c(x + 15, 1, &FONT_T, name,
                n == selected ? SOUND_INK : page_knobs ? C_DIM : C_WHITE);
-        text_c(sl_lab[n] + (int)tw(&FONT_T, pslab[n]) / 2, 14, &FONT_T, pslab[n], sc_lab[n]);   /* the page word, always FONT_T */
+        cv_text(sl_lab[n], 14, &FONT_T, pslab[n], sc_lab[n]);
         /* Same authoritative value/arc renderer as the keyboard knob strip. */
         if (k.kind != R_NONE) {
             int bipolar = k.kind == R_BTRANS || is_pan(k) ||
@@ -1406,7 +1400,7 @@ static UI_DRAW void smc_ui_grid(void)
             if (bipolar) cv_rect(x + 14, 25, 2, 3, C_WHITE);
             arc(x + 15, 36, 8, (float)smc_scaled(k) / 127.0f, C_LINE, kc, bipolar);
         } else text_c(x + 15, 30, &FONT_T, "--", C_DIM);
-        text_c(sl_val[n] + (int)tw(&FONT_T, psval[n]) / 2, 46, &FONT_T, psval[n], sc_val[n]);
+        cv_text(sl_val[n], 46, &FONT_T, psval[n], sc_lab[n]);
         cv_rect(x + 3, 64, 2, 51, f.kind == R_NONE ? C_LINE : C_DIM);
         if (f.kind != R_NONE) {
             int target = 111 - smc_scaled(f) * 45 / 127;

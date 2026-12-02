@@ -22,6 +22,9 @@ for anchor in ('/* ------- clip mode screen:','/* every main loop pass'):
  assert main.count(anchor)==1,('main anchor',anchor)
 a=main.index('/* ------- clip mode screen:');b=main.index('/* every main loop pass',a)
 (out/'actual-clip-key-renderers.inc').write_text(main[a:b])
+s=s.replace('static void ck_page_draw(void);','''#if !X0X_UI_SMALL_CANVAS
+static void ck_page_draw(void);
+#endif''')
 # ui.c's draw attribute and the two part names its helpers use are defined outside the extracted block.
 prelude='#ifndef UI_DRAW\n#define UI_DRAW\n#endif\nstatic int part_at(int position);\nstatic const char *part_display(int part);\n'
 (out/'actual-clip-key-host.inc').write_text(prelude+s+'\n'+helpers+'\n#include "actual-clip-key-renderers.inc"\n')

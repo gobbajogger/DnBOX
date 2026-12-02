@@ -32,10 +32,11 @@ def run(source,output,mutants=False):
     env.pop('FWUI_TEXT_TRACE', None)
     # Validate actual output before any PASS or mutants: catches truncated walks,
     # failed PNG writes (including disk full), blank frames and wrong identities.
-    inventory=validate_frames((output/'render.log').read_text(),output/'host',result.returncode)
+    render_text=(output/'render.log').read_text()
+    inventory=validate_frames(render_text,output/'host',result.returncode)
     (output/'inventory.json').write_text(json.dumps(inventory,indent=2)+'\n')
-    audits=validate_audits((output/'render.log').read_text())
-    matches=re.findall(r'^GEOMETRY findings=(\d+) screens=(\d+)$',(output/'render.log').read_text(),re.M)
+    audits=validate_audits(render_text)
+    matches=re.findall(r'^GEOMETRY findings=(\d+) screens=(\d+)$',render_text,re.M)
     report={'status':'FAIL','rendererExit':result.returncode,'audits':audits,'scope':'semantic-caption clipping/occlusion in reached final frames; component/glyph geometry is separate'}
     if len(matches)==1:
         findings,screens=map(int,matches[0]);report.update(findings=findings,screens=screens)
@@ -51,6 +52,9 @@ def run(source,output,mutants=False):
                 if not (negative.returncode!=0 and len(m)==1 and int(m[0][0])>0 and int(m[0][1])==screens):
                     report['status']='FAIL'
     presence=re.findall(r'^PRESENCE checks=(\d+) missing=(\d+)$',(output/'render.log').read_text(),re.M)
+    palette=re.findall(r'^PALETTE light=([01])$',render_text,re.M)
+    report['palette']=palette
+    if palette!=['1' if env.get('SMC_UI_LIGHT') else '0']:report['status']='FAIL'
     report['presenceScope']='active 909/808 controls, region-bound reachable lists, synth controls and ordinary knob strips; not all-screen R22 qualification'
     if len(presence)!=1 or int(presence[0][0])==0 or int(presence[0][1])!=0:report['status']='FAIL'
     else:

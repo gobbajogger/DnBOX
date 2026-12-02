@@ -25,6 +25,21 @@ static uint32_t screen_curve(int ep,int voice)
     CHECK(ink>0);
     return hash;
 }
+static void kick_amp_focus(int page)
+{
+    *page_of(V_PART) = page;
+    for (int theme = 0; theme < 2; theme++) {
+        palette_set(theme ? 5 : 0);
+        draw_main();
+        draw_knobs();
+        uint16_t focus = swap16(theme ? SOUND_SELECT : RGB(36,48,54));
+        CHECK(fb[78 * 240 + 100] == focus);
+        /* The decay readout sits in a compact selected row. Reserve the
+         * rest of the height for the lower LEVEL/TIME graph. */
+        CHECK(fb[95 * 240 + 220] != focus);
+    }
+    palette_set(0);
+}
 static void physical_amp_caption(int ep)
 {
  static const int raw[3]={0,64,127};
@@ -75,6 +90,7 @@ int main(void){
    else CHECK(!adsr_row(p));
   }
   CHECK(ep>=0);physical_amp_caption(ep);
+  if (voice == DR_BD) kick_amp_focus(ep);
   for(int i=0;i<engine_nparams(T_909,voice);i++){
    const x0x_param_t *d=engine_param(T_909,voice,i);
    if(name_is(d,"Drive")||name_is(d,"Dist")||name_is(d,"Level")||name_is(d,"Pan")||name_is(d,"Rev")||name_is(d,"Dly"))continue;

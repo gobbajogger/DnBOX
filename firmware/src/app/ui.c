@@ -7530,7 +7530,7 @@ static UI_DRAW void draw_fx(int band)
     }
     pref_value(PR(R_ENG,T_FX,0,FX_DL_TYPE),a,u);
     put_s(q,a);cv_text(9,96-off,&FONT_S,t,C_HI);
-    int x = delay ? 123 : 3;
+    int x = delay ? 3 : 123;
     night_panel(x,116-off,114,20,0);
     cv_text(x+6,121-off,&FONT_T,delay ? "RV DECAY" : "FEEDBACK",C_GRAY);
     pref_value(PR(R_ENG,T_FX,0,delay ? FX_RV_DECAY : FX_DL_FDBK),a,u);
@@ -7663,6 +7663,7 @@ static UI_DRAW void draw_mix(int band)
         static uint16_t peak_hold;
         int x, pk = 0;
         uint32_t now = plat_ms();
+        night_panel(3,1,198,66,0);
         for (p = 0; p < NPARTS; p++)
             pk = eng_peak[p] > pk ? eng_peak[p] : pk;
         if ((uint16_t)pk > peak_hold)
@@ -7675,7 +7676,7 @@ static UI_DRAW void draw_mix(int band)
         }
         for (x = 0; x < HIST_N; x++) {
             int h = hist[x];
-            cv_rect(4 + x * 2, 66 - h, 2, h + 1, part_col());
+            cv_rect(4 + x * 2, 65 - h, 2, h + 1, part_col());
         }
     }
     if (band == 0 && wave)
@@ -7707,18 +7708,6 @@ static UI_DRAW void draw_mix(int band)
         }
     } else {
         char t[24], a[12], u[8], *q;
-        if(wave) {
-            night_panel(3,3,114,34,0);
-            cv_text(9,6,&FONT_T,"WET GR",C_GRAY);
-            if(engine_gr_db()>0.5f)put_s(put_i(put_s(t,"-"),(int)(engine_gr_db()+0.5f))," dB");
-            else put_s(t,"0 dB");
-            cv_text(9,20,&FONT_S,t,C_WHITE);
-            night_panel(3,42,234,24,0);
-            put_s(put_i(put_s(t,"AUDIO LOAD "),(int)plat_cpu_pct()),"%");
-            cv_text(9,49,&FONT_XS,t,plat_cpu_pct()>85u?C_AMB:C_GRAY);
-            if(engine_guard_active())text_r(229,49,&FONT_XS,"GUARD",C_AMB);
-            return;
-        }
         if (!master && !wave) {                        /* strip names: full page names, FONT_T */
             const char *nm[NPARTS];
             mix_strip_names(nm);
@@ -7729,12 +7718,10 @@ static UI_DRAW void draw_mix(int band)
         }
         night_panel(0,14,118,31,0);
         night_panel(0,46,240,22,0);
-        if ((int)(engine_gr_db() + 0.5f))
-            put_s(put_i(put_s(t, "WET GR -"), (int)(engine_gr_db() + 0.5f)), " dB");
-        else
-            put_s(t, "WET GR 0 dB");   /* value and unit spaced as on the WAVE tile */
-        cv_text(4, 20, &FONT_B, t, engine_gr_db() > 0.5f ? RGB(255, 110, 90) : C_GRAY);
-        if (!master) {
+        int gr_db = (int)(engine_gr_db() + 0.5f);
+        put_s(put_i(put_s(t, "WET GR "), -gr_db), " dB");
+        cv_text(4, 20, &FONT_B, t, gr_db ? RGB(255, 110, 90) : C_GRAY);
+        if (!master && !wave) {
             night_panel(120,14,120,31,0);
             pref_value(PR(R_ENG, T_MST, 0, MST_PUMP), a, u);
             q = put_s(put_s(t, "PUMP "), a);
@@ -8083,10 +8070,9 @@ static UI_DRAW void draw_list(int band)
 {
     int visible = visible_list_rows();
     int pitch = ui.list_n && ui.list_n < visible ? visible * 23 / ui.list_n : 23;
-    int extra = visible == 6 ? (pitch - 23) / 2 : 0;
     for (int i = 0; i < visible; i++) {
-        int y = i * pitch + (pitch - 23 - extra) / 2 - band * BAND_H;
-        if (y + 23 + extra <= 0 || y >= BAND_H) continue;
+        int y = i * pitch + (pitch - 23) / 2 - band * BAND_H;
+        if (y + 23 <= 0 || y >= BAND_H) continue;
         int row = ui.list_top + i, sel = row == ui.list_sel;
         pref_t r;
         char num[36], unit[8];
@@ -8103,15 +8089,14 @@ static UI_DRAW void draw_list(int band)
         }
         d = pref_desc(r);
         int has_bar = d && !d->names && d->max >= 24;
-        int inset = has_bar ? 0 : 3;
-        surface_panel(3,y+1,229,21+extra,sel,sel?dim(part_col(),6):SOUND_FACE,
+        int text_h = has_bar ? 18 : 21;
+        surface_panel(3,y+1,229,21,sel,sel?dim(part_col(),6):SOUND_FACE,
                       sel?part_col():SOUND_EDGE,SOUND_SIDE);
         list_naming = 1;
         const char *row_name = caps_of(pref_name(r));
-        int is_tune = has_bar && name_is(&(x0x_param_t){row_name, 0, 0, 0}, "TUNE");   /* every TUNE row */
+        int is_tune = has_bar && !memcmp(row_name, "TUNE", sizeof "TUNE");
         list_naming = 0;
-        cv_text(8, vc(sel ? &FONT_B : &FONT_S, y + 1 - inset, 18), sel ? &FONT_B : &FONT_S, row_name, sel ? C_WHITE : C_GRAY);
-        y += extra;
+        cv_text(8, vc(sel ? &FONT_B : &FONT_S, y + 1, text_h), sel ? &FONT_B : &FONT_S, row_name, sel ? C_WHITE : C_GRAY);
         if (r.kind == R_SECTION) {                     /* a GLOBAL category: its chevron */
             cv_line(221,y+8,225,y+11,sel?C_AMB:C_DIM);cv_line(225,y+11,221,y+14,sel?C_AMB:C_DIM);
         }
@@ -8120,10 +8105,10 @@ static UI_DRAW void draw_list(int band)
             if (r.kind == R_ACT && r.a == ACT_ABOUT) {
                 int32_t lx, lw;
                 if (release_label_box(X0X_RELEASE_LABEL, sel, &lx, &lw))
-                    cv_text(lx, vc(&FONT_XS, y + 1 + inset, 18), &FONT_XS, X0X_RELEASE_LABEL, sel ? C_WHITE : C_HI);
+                    cv_text(lx, vc(&FONT_XS, y + 1, text_h), &FONT_XS, X0X_RELEASE_LABEL, sel ? C_WHITE : C_HI);
             }
             /* the SCALE cue on the selected row only: six identical cues were filler (calm lists) */
-            if (sel) text_r(r.kind==R_SECTION?213:226,vc(&FONT_XS,y+1+inset,18),&FONT_XS,action_key_cue(),ac);
+            if (sel) text_r(r.kind==R_SECTION?213:226,vc(&FONT_XS,y+1,text_h),&FONT_XS,action_key_cue(),ac);
             continue;
         }
         if(r.kind==R_BTNAME) {                       /* connected peers: one line, scrolls when long */
@@ -8131,7 +8116,7 @@ static UI_DRAW void draw_list(int band)
             plat_ble_peers(&peers);peer_join(shown,&peers);
             int left=8+tw(nf,"NAME")+8, width=226-left, travel=tw(nf,shown)-width;
             int offset=peer_offset(shown,&peers,travel,plat_ms());
-            cv_text_clip(left-(travel<0?travel:offset),vc(nf,y+1+inset,18),nf,shown,sel?C_WHITE:C_HI,left,226);continue;
+            cv_text_clip(left-(travel<0?travel:offset),vc(nf,y+1,text_h),nf,shown,sel?C_WHITE:C_HI,left,226);continue;
         }
         if (r.kind == R_PARTON) {                      /* part stripe and switch; value text shares the descriptor */
             int on = pref_get(r);
@@ -8164,13 +8149,13 @@ static UI_DRAW void draw_list(int band)
         {
             const felucca_font_t *nf = sel ? &FONT_B : &FONT_S;
             if ((r.kind == R_ENG && r.a == T_303) || r.kind == R_BENGINE || r.kind == R_BPRESET || r.kind == R_BSTATUS) {
-                int room = 226-8-tw(sel ? &FONT_B : &FONT_S,caps_of(pref_name(r)))-8-
+                int room = 226-8-tw(sel ? &FONT_B : &FONT_S,row_name)-8-
                            (unit[0] ? tw(&FONT_XS,unit)+2 : 0);
                 if (tw(nf,num) > room) nf = tw(&FONT_XS,num) <= room ? &FONT_XS : &FONT_T;
             }
             /* "steps" in the caps-only T face reads STEPS, as on the SEQ page (cell_value) */
             const felucca_font_t *uf = unit[0] && unit[1] && unit[2] == 'e' ? &FONT_T : &FONT_XS;
-            int32_t ny = vc(nf, y + 1 + inset, 18), ux = (r.kind==R_PARTON?158:226) - tw(uf, unit);
+            int32_t ny = vc(nf, y + 1, text_h), ux = (r.kind==R_PARTON?158:226) - tw(uf, unit);
             cv_text(ux, base_y(nf, ny, uf), uf, unit, sel ? C_WHITE : C_GRAY);
             text_r(unit[0] ? ux - 2 : ux, ny, nf, num, sel ? C_WHITE : C_HI);
         }
@@ -10524,32 +10509,6 @@ static UI_DRAW void knob_tag(char *t)
 #if X0X_CANVAS_TAPE
 #include "canvas_tape_replay.h"
 #endif
-/* Column labels stay centred on their control unless that would put one on
- * the x3/x236 panel border: then it sits inside it, from x8 under the panel
- * title (as the page's COMPLEXITY does) to x233 (as RETRIG 8X already does),
- * and a neighbour it would now run into gives way to keep 8 blank px,
- * clearly more than a word space. Labels that already fit do not move. */
-static UI_DRAW void knob_label_xs(const int32_t w[4], int32_t x[4])
-{
-    enum { LABEL_L = 8, LABEL_R = 234, LABEL_GAP = 8 };
-    int i, j, k;
-    for (i = 0; i < 4; i++) {
-        x[i] = i * 60 + 30 - w[i] / 2;
-        if (w[i] <= 0) continue;
-        if (x[i] < LABEL_L) x[i] = LABEL_L;
-        if (x[i] + w[i] > LABEL_R) x[i] = LABEL_R - w[i];
-    }
-    /* k 0..2: a right-edge label (3..1) pushes left; k 3..5: a left-edge label (0..2) pushes right */
-    for (k = 0; k < 6; k++) {
-        int s = k < 3 ? -1 : 1;
-        i = k < 3 ? 3 - k : k - 3;
-        for (j = i + s; (unsigned)j < 4u && w[j] <= 0; j += s) {}
-        if ((unsigned)j >= 4u || w[i] <= 0) continue;
-        if (s < 0) {
-            if (x[j] + w[j] + LABEL_GAP > x[i] && x[i] + w[i] == LABEL_R) x[j] = x[i] - LABEL_GAP - w[j];
-        } else if (x[i] + w[i] + LABEL_GAP > x[j] && x[i] == LABEL_L) x[j] = x[i] + w[i] + LABEL_GAP;
-    }
-}
 static UI_DRAW void draw_knobs(void)
 {
     static uint32_t last_sig;
@@ -10655,10 +10614,6 @@ static UI_DRAW void draw_knobs(void)
         return;
     }
     uint16_t control_col=mix_kit>=0?PART_COL[mix_kit]:part_col();   /* the kit's own colour: 808 MIX in 808 red */
-    int32_t label_w[4], label_x[4];
-    for (i = 0; i < 4; i++)
-        label_w[i] = pref_desc(pg.r[pgi][i]) ? tw(&FONT_XS, caps_of(pref_name(pg.r[pgi][i]))) : 0;
-    knob_label_xs(label_w, label_x);
     for (i = 0; i < 4; i++) {
         pref_t r = pg.r[pgi][i];
         const x0x_param_t *d = pref_desc(r);
@@ -10668,7 +10623,9 @@ static UI_DRAW void draw_knobs(void)
         if (!d)
             continue;
         /* Selection is the label/value color; no independent tile or relief. */
-        cv_text(label_x[i], vc(&FONT_XS, 13, 10), &FONT_XS, caps_of(pref_name(r)), touched ? C_WHITE : C_GRAY);
+        const char *label = caps_of(pref_name(r));
+        const felucca_font_t *label_font = tw(&FONT_XS, label) > 54 ? &FONT_T : &FONT_XS;
+        text_c(cx, vc(label_font, 13, 10), label_font, label, touched ? C_WHITE : C_GRAY);
         val = pref_get(r);
         if (lock_step() >= 0) {                        /* a held step: its own value (amber mark: locked) */
             int lv = lock_of(r, lock_step());

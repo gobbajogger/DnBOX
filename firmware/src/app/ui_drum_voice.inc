@@ -738,6 +738,8 @@ static UI_DRAW void dv_bank_focus(int y,int height)
     rbox(6,y,228,height,UI_PANEL_RADIUS,ui_theme_light?SOUND_SELECT:RGB(36,48,54));
 }
 
+enum { DV_KICK_AMP_FOCUS_H = 20 };
+
 static UI_DRAW void draw_drum_voice(int band)
 {
     int off = band * BAND_H, bh = dv_band_h(band);
@@ -769,7 +771,7 @@ static UI_DRAW void draw_drum_voice(int band)
         for (p = 0; p < n; p++) {
             if(t==T_909 && v==DR_BD && drum_amp_ref(pg.r[p][0])) {
                 bd_amp=p;
-                if(p==page || kick_kit) used+=32; /* K5 focus summary, not a second graph */
+                used += p == page ? DV_KICK_AMP_FOCUS_H : kick_kit ? 32 : 0;
                 continue;
             }
             int cells = 0;
@@ -787,11 +789,11 @@ static UI_DRAW void draw_drum_voice(int band)
             if(p==bd_amp) {
                 if(p==page || kick_kit) {
                     if(p==page)
-                        dv_bank_focus(y-off,32);
+                        dv_bank_focus(y-off,DV_KICK_AMP_FOCUS_H);
                     cv_text(11,y+5-off,&FONT_T,"AMP",gray);
                     dv_kick_decay_caption(bd_amp,232,y+5-off,p==page?SOUND_INK:gray);
                     if(kick_kit)draw_drum_amp_inline(bd_amp,0,y-off,32,-1);
-                    y+=32;
+                    y += p == page ? DV_KICK_AMP_FOCUS_H : 32;
                 }
                 continue;
             }
@@ -923,8 +925,8 @@ static UI_DRAW void draw_drum_voice(int band)
                 const char *role="AMP ENV";
                 if(graph) {
                     if(kick_kit)role="PITCH ENV";
-                    if((t==T_909 && v==DR_SD) || (t==T_808 && v==D8_SD))role="NOISE ENV";
-                    else if((t==T_909 && v==DR_CP) || (t==T_808 && v==D8_CP && curve.delay>0))role="TAIL ENV";
+                    else if(v==DR_SD)role="NOISE ENV"; /* shared 808/909 voice slot */
+                    else if(v==DR_CP && (t==T_909 || curve.delay>0))role="TAIL ENV";
                     else if(t==T_808 && v==D8_CB)role="BODY ENV";
                     else if(t==T_808 && v==D8_CY)role="SUSTAIN";
                 }

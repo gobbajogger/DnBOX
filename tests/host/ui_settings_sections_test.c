@@ -4,6 +4,23 @@ static char bt_name_fixture[21];
 #define SMC_UI_MAIN unused_smc_ui_main
 #include "smc_ui_test.c"
 static void enter_group(int g){ui.msg_until=0;global_index();ui.list_sel=(uint8_t)g;list_enter();CHECK(ui.glo_section==g);}
+static void check_list_row_alignment(const char *label, int top)
+{
+    uint16_t row[23 * 240];
+    cv_begin(240, BAND_H, C_BLACK);
+    draw_list(0);
+    memcpy(row, cv_px + top * 240, sizeof row);
+    cv_begin(240, 23, C_BLACK);
+    cv_text(8, vc(&FONT_B, 1, 21), &FONT_B, label, C_WHITE);
+    unsigned ink = 0;
+    for (int y = 1; y < 22; y++)
+        for (int x = 8; x < 8 + tw(&FONT_B, label); x++)
+            if (cv_px[y * 240 + x] == swap16(C_WHITE)) {
+                CHECK(row[y * 240 + x] == swap16(C_WHITE));
+                ink++;
+            }
+    CHECK(ink > 0);
+}
 static unsigned gain_meter(void)
 {
  int32_t out[512];unsigned peak=0;
@@ -17,6 +34,11 @@ static unsigned gain_meter(void)
 }
 int main(void){
  setup(V_HOME,PART_909);pref_set(PR(R_ENG,T_MST,0,MST_PUMP),0);audio_due_ms=now_ms;run_ms(20);button_tap(B_GLO);CHECK(ui.glo_section==-1&&ui.list_n==6);ui_frame();shot("01-global-sections");
+ for (int theme = 0; theme < 2; theme++) {
+  palette_set(theme ? 5 : 0);
+  check_list_row_alignment("MIDI + CLOCK", 0);
+ }
+ palette_set(proj.set.palette);
  project_t *keep=malloc(sizeof proj);CHECK(keep);memcpy(keep,&proj,sizeof proj);turn_ref(list_rows[0],1,EN_ALGO);CHECK(!memcmp(keep,&proj,sizeof proj));
  pref_t seen[48];int count=0;const int counts[]={9,5,15,3,5,2+X0X_UI_PERF};   /* AUDIO also exposes five independent lane gains. */
  for(int g=0;g<6;g++){

@@ -12,6 +12,23 @@ static unsigned frame_delta(const uint16_t *before,int x0,int x1,int y0,int y1)
     return delta;
 }
 
+static void mix_master_wave_status(void)
+{
+    setup(V_MIX, PART_303B);
+    for (int theme = 0; theme < 2; theme++) {
+        palette_set(theme ? 5 : 0);
+        *page_of(V_MIX) = MIX_FIRST_KIT_PAGE + NKIT;
+        cv_begin(240, BAND_H, C_BLACK);
+        draw_mix(1);
+        memcpy(context, cv_px, BAND_H * 240 * sizeof *context);
+        ++*page_of(V_MIX);
+        cv_begin(240, BAND_H, C_BLACK);
+        draw_mix(1);
+        CHECK(!memcmp(context, cv_px, BAND_H * 240 * sizeof *context));
+    }
+    palette_set(0);
+}
+
 static void touch_in_own_strip(int fx)
 {
     setup(V_HOME,PART_909);
@@ -90,6 +107,7 @@ static void fx_list_tone_names(void)
 
 int main(void)
 {
+    mix_master_wave_status();
     static const int raw[]={0,1,52,126,127};
     static const char *const value[]={"0","1","35","84","85"};
     for(int mode=0;mode<2;mode++)for(unsigned k=0;k<sizeof raw/sizeof raw[0];k++) {
@@ -102,7 +120,7 @@ int main(void)
         uint32_t before=project_hash();
         draw_main();memcpy(context,fb,sizeof context);
         CHECK(before==project_hash());
-        int width=tw(&FONT_T,want),x0=111-width,y0=141;
+        int width=tw(&FONT_T,want),x0=231-width,y0=141;
         cv_begin(240,138,0);cv_text(0,0,&FONT_T,want,C_WHITE);
         int ink=0;
         for(int y=0;y<FONT_T.h;y++)for(int x=0;x<width;x++)
