@@ -142,5 +142,7 @@
 {"case":"held-607-518-six-long-phase5","model":"elite","mode":"three held per lane","programs":[607,518],"duration_ms":24000,"phase_ms":5,"min_dma_scored_halves":1950},
 {"case":"held-607-518-six-long-phase5","model":"pro","mode":"three held per lane","programs":[607,518],"duration_ms":24000,"phase_ms":5,"min_dma_scored_halves":1950},
 {"case":"held-867-460-six-long-phase5","model":"elite","mode":"three held per lane","programs":[867,460],"duration_ms":24000,"phase_ms":5,"min_dma_scored_halves":1950},
-{"case":"held-867-460-six-long-phase5","model":"pro","mode":"three held per lane","programs":[867,460],"duration_ms":24000,"phase_ms":5,"min_dma_scored_halves":1950}
+{"case":"held-867-460-six-long-phase5","model":"pro","mode":"three held per lane","programs":[867,460],"duration_ms":24000,"phase_ms":5,"min_dma_scored_halves":1950},
+{"case":"p627-chi-long-phase5","model":"elite","mode":"six held + Chicago","programs":[627,0],"duration_ms":24000,"phase_ms":5,"min_dma_scored_halves":1950},
+{"case":"p627-chi-long-phase5","model":"pro","mode":"six held + Chicago","programs":[627,0],"duration_ms":24000,"phase_ms":5,"min_dma_scored_halves":1950}
 ]

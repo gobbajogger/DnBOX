@@ -1,8 +1,8 @@
 # Known heavy-playback case manifest
 
-This initial release checklist contains **144 board/workload rows**:
+This initial release checklist contains **146 board/workload rows**:
 108 short rows for the 54 selected single presets on both models;
-28 short rows for held and authored-ARP pairs; and eight separate
+28 short rows for held and authored-ARP pairs; and ten separate
 offset/long controls. Earlier results are baselines only. Add other
 previously tested heavy workloads if recovered, and add phase, tail,
 restart or retrigger cases before final qualification. Do not remove
