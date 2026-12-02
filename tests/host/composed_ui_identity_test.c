@@ -17,20 +17,20 @@ static void expect_current_battery(void)
         CHECK(fb[y*240+x]==expected);
     }
 }
-static void expect_current_title(const char *expected)
+static void expect_header_title(const char *expected, const felucca_font_t *font, int y0)
 {
-    CHECK(tw(&FONT_B,expected)<=121);
+    CHECK(tw(font,expected)<=121);
 
-    /* draw_header currently paints the rounded background before status
-     * dispatch and again on the ordinary-title path. Preserve both AA passes:
-     * a single pass differs at the rounded border before any title ink. */
     cv_begin(240,HDR_H,C_BLACK);night_panel(0,0,240,HDR_H,0);
-    sound_slab(0,0,240,HDR_H,0);
-    cv_text_clip(4,2,&FONT_B,expected,part_col(),4,125);
+    cv_text(4,y0,font,expected,part_col());
     for(int y=0;y<HDR_H;y++)for(int x=4;x<125;x++){
         if(fb[y*240+x]!=cv_px[y*240+x])fprintf(stderr,"CURRENT_TITLE_MISMATCH expected=%s x=%d y=%d\n",expected,x,y);
         CHECK(fb[y*240+x]==cv_px[y*240+x]);
     }
+}
+static void expect_current_title(const char *expected)
+{
+    expect_header_title(expected, &FONT_B, 2);
 }
 static void same_header(void)
 {
@@ -42,6 +42,44 @@ static void same_header(void)
     if(memcmp(reference_pixels,fb,240*HDR_H*2))fprintf(stderr,"CURRENT_HEADER_CACHE_MISMATCH view=%u part=%u\n",ui.view,ui.part);
     CHECK(!memcmp(reference_pixels,fb,240*HDR_H*2));
     expect_current_battery();
+}
+static void select_identity_bank(int voice, int bank)
+{
+    int32_t audio[512];
+    CHECK(engine_bass_select_preset(voice, bank, 0, &proj.sound) == 0);
+    for (int n = 0; n < 1024 && engine_bass_preset_pending(voice); ++n)
+        engine_render(audio, 256);
+    CHECK(!engine_bass_preset_pending(voice));
+    CHECK(engine_bass_bank(voice) == bank);
+}
+
+static void synthone_seq_and_dual_identity(void)
+{
+    static const char *const part_title[2] = {"SYNTH ONE A", "SYNTH ONE B"};
+    static const char *const seq_title[2] = {"SYNTH ONE A SEQ", "SYNTH ONE B SEQ"};
+    static const char *const free_title[2] = {"SYNTH ONE A FREE PLAY", "SYNTH ONE B FREE PLAY"};
+    for (int voice = 0; voice < 2; ++voice) {
+        setup(V_SEQ, PART_303A + voice);
+        select_identity_bank(voice, ORIGINAL_SOUND_SYNTHONE);
+        build_pages();
+        same_header();
+        expect_current_title(seq_title[voice]);
+
+        select_identity_bank(1 - voice, ORIGINAL_SOUND_SYNTHONE);
+        for (int theme = 0; theme < 2; ++theme) {
+            palette_set(theme ? 5 : 0);
+            set_view(V_PART);
+            same_header();
+            expect_current_title(part_title[voice]);
+            set_view(V_SEQ);
+            same_header();
+            expect_current_title(seq_title[voice]);
+            ui.freeplay[voice] = 1;
+            same_header();
+            expect_header_title(free_title[voice], &FONT_T, 4);
+            ui.freeplay[voice] = 0;
+        }
+    }
 }
 int main(void)
 {
@@ -65,16 +103,13 @@ int main(void)
     static const struct {int kind; const char *name[2]; const char *tag;} identity[]={
         {ORIGINAL_SOUND_CHICAGO,{"CHICAGO A","CHICAGO B"},"chicago"},
         {ORIGINAL_SOUND_MIAMI,{"MIAMI A","MIAMI B"},"miami"},
-        {ORIGINAL_SOUND_SYNTHONE,{"S1 A","S1 B"},"synthone"},
+        {ORIGINAL_SOUND_SYNTHONE,{"SYNTH ONE A","SYNTH ONE B"},"synthone"},
         {ORIGINAL_SOUND_JUNO,{"SUPERJ6 A","SUPERJ6 B"},"superj6"}
     };
     for(int voice=0;voice<2;voice++) {
         setup(V_PART,PART_303A+voice);
         for(unsigned bank=0;bank<sizeof identity/sizeof identity[0];bank++) {
-            int32_t audio[512];
-            CHECK(engine_bass_select_preset(voice,identity[bank].kind,0,&proj.sound)==0);
-            for(int n=0;n<1024&&engine_bass_preset_pending(voice);n++)engine_render(audio,256);
-            CHECK(!engine_bass_preset_pending(voice));CHECK(engine_bass_bank(voice)==identity[bank].kind);
+            select_identity_bank(voice, identity[bank].kind);
             build_pages();ui.msg_until=0;
             /* Same part/theme, primed cache: bank change itself must refresh the title. */
             same_header();expect_current_title(identity[bank].name[voice]);
@@ -87,6 +122,7 @@ int main(void)
             }
         }
     }
+    synthone_seq_and_dual_identity();
     static const char *drum_title[2][2]={{"909 KICK","909 RIMSHOT"},{"808 KICK","808 RIMSHOT"}};
     for(int kit=0;kit<2;kit++){
         setup(V_PART,kit);

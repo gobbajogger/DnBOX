@@ -6521,10 +6521,11 @@ static const char *header_save_label(int state)
 /* One identity owner for both cached and freshly painted part headers. */
 static UI_DRAW const char *bass_header_name(void)
 {
-    return engine_bass_bank(bidx()) == ORIGINAL_SOUND_JUNO ? (bidx()?"SUPERJ6 B":"SUPERJ6 A") :
-        engine_bass_bank(bidx()) == ORIGINAL_SOUND_SYNTHONE ? (bidx()?"S1 B":"S1 A") :
-        engine_bass_bank(bidx()) == ORIGINAL_SOUND_MIAMI ? (bidx()?"MIAMI B":"MIAMI A") :
-        (bidx()?"CHICAGO B":"CHICAGO A");
+    int voice = bidx(), bank = engine_bass_bank(voice);
+    return bank == ORIGINAL_SOUND_JUNO ? (voice ? "SUPERJ6 B" : "SUPERJ6 A") :
+        bank == ORIGINAL_SOUND_SYNTHONE ? (voice ? "SYNTH ONE B" : "SYNTH ONE A") :
+        bank == ORIGINAL_SOUND_MIAMI ? (voice ? "MIAMI B" : "MIAMI A") :
+        (voice ? "CHICAGO B" : "CHICAGO A");
 }
 /* The MIDI cancellation uses the ordinary context, not a queued-pattern card. */
 static UI_DRAW int cancel_pattern_cue(void)
@@ -6645,7 +6646,12 @@ static UI_DRAW void draw_header(void)
         }
         int free_mode=ui.view==V_SEQ && is_303() && ui.freeplay[bidx()] && !ui.rec;
         if(ui.view==V_SEQ || ui.view==V_GEN) {
-            name=free_mode?bass_header_name():part_display(ui.part);
+            int synthone_seq = ui.view == V_SEQ && is_303() && engine_bass_bank(bidx()) == ORIGINAL_SOUND_SYNTHONE
+#if X0X_BASS_TAGGED_SOUND
+                && engine_bass_sound_bank(&proj.sound, bidx()) >= 0
+#endif
+                ;
+            name=free_mode || synthone_seq ? bass_header_name() : part_display(ui.part);
             if(ui.view!=V_GEN || engine_bass_bank(bidx())!=ORIGINAL_SOUND_MIAMI) {
                 put_s(put_s(put_s(context_title,name)," "),free_mode?"FREE PLAY":VIEW_N[ui.view]);
                 name=context_title;
