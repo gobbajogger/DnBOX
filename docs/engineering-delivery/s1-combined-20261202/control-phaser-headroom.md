@@ -1,0 +1,73 @@
+# Exact control routing, fixed pitch steps and phaser coefficients
+
+Parent: `5a4605a006c9d71381634fe6740cebca180096e1`.
+
+- Capture the unsmoothed filter, mono, band-limit, sub shape and LFO route
+  selectors once before any worker snapshot. The four meaningful LFO
+  destinations use the original arithmetic and the original out-of-range
+  fallback. A nonzero invalid detune selector still multiplies by zero.
+- For generic polyphonic voices with no pitch modulation and exactly
+  stable pitch/detune and zero keytracking, reuse the oscillator steps
+  after the first original control update in that render span. Recompute
+  on the first update of the next span. Other controls and filter updates
+  keep their original timing. The extra marker shares existing generic
+  scratch; no voice-state storage or pool capacity is added.
+- For the fixed-control phaser path, calculate the original increment and
+  width exponential once per span. Share the phase reduction common to
+  the two fast-math oscillators without changing either sine polynomial.
+  Moving controls use the ordinary scalar path. The filter topology,
+  oscillator math, delay/reverb capacities and release guard stay intact.
+
+## Native linked and measured result
+
+Strict 360 MHz pinned runner with the same five BREAKs, full kit
+arrangement, effects, and exact 906-preset pack as the
+[previous checkpoint](guard-onset-profile.md). Both board images pass
+the independent nightly-direct relocation audit (6,997 relative
+transfers). Free app flash is 1,868 / 1,876 B, permanent copied code
+51,076 B, and pool margin 688 B above the 8 KiB reserve on each.
+
+| 24 s, +5 ms | Elite peak before → after | Pro peak before → after | Failed edges / xruns | Guard |
+| --- | ---: | ---: | ---: | ---: |
+| 607 + 518, 12 held voices | 11,233 → 11,206 µs | 11,279 → 11,237 µs | 0 / 0 on both | 1 each |
+| 867 + 460, six held voices | 11,202 → 11,124 µs | 11,192 → 11,147 µs | 0 / 0 on both | 1 each |
+
+Each DAC capture is byte-identical to the corresponding parent capture,
+with 2,004 / 2,005 independently checked edges. The host comparison
+`S1_VOICE_CHECK_SOURCE="$PWD/docs/engineering-delivery/s1-combined-20261202/control-route-state-check.c"`
+with `run-moving-voice-check.sh` exercises 869 active generic polyphonic
+blocks with live mode, route, keytracking, waveform, semitone and sustain
+edits. Exact PCM and dynamic voice state match (except declared scratch):
+`839f25553b89a520b0b71dcf679cc7061cbdf8ddd8afd72c5c257e9c5b58a166`.
+
+A separate guard-off **diagnostic**, never production code, checked the
+Elite phase-0 8.5 s replay. At six voices 867+460 went from 11,725 to
+11,582 µs, one firmware xrun to zero, and two bad DMA edges to zero.
+Both raw captures match through frame 238,079, up to the failed
+baseline refill. At 12 voices 607+518 both guard-off runs were
+dropout-free and byte-identical; their peak moved 11,302 → 11,364 µs.
+Do not treat the diagnostic-only settings or one short passing case as
+a substitute for the ordinary release gate.
+
+## Newly added hardest-pair 12-voice case
+
+The existing six-voice test does **not** cover 867+460 at 12 voices.
+The paired fixture now includes the unsuffixed case for both boards.
+On the unchanged production configuration, at phase 0 over 8.5 s:
+
+| 867 + 460, 12 held voices | Peak | Firmware xruns | Failed DMA edges | Guard |
+| --- | ---: | ---: | ---: | ---: |
+| Elite | 13,523 µs | 176 | 351 | 1 |
+| Pro | 13,563 µs | 176 | 351 | 1 |
+
+Previous Elite checkpoint: 13,584 µs, same 176 xruns and failed edges.
+Do not evaluate waveform nulls across incomplete buffers. This harder
+fixture is a release blocker, not proof either is worst among all 906
+presets. The existing 10,909 µs target and no-guard conditions are not
+met; no hardware writes, merge or nightly publication.
+
+The prototype letting the peer render an exact private upper voice
+span while it waited for the other mix produced 320 handoffs in the
+short 607+518 run but no peak benefit (11,285 µs, same PCM). It was not
+included. The harder 12-voice run shows that scheduling a waiting peer
+alone will not address the full load.

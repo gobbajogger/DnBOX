@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 set -eu
 [ "$#" = 4 ] || { echo "usage: $0 baseline candidate exact-906.pack new-output-dir" >&2; exit 2; }
-source=$(realpath "$(dirname "$0")/moving-voice-check.c")
+source=$(realpath "${S1_VOICE_CHECK_SOURCE:-$(dirname "$0")/moving-voice-check.c}")
 base=$(realpath "$1")
 candidate=$(realpath "$2")
 pack=$(realpath "$3")

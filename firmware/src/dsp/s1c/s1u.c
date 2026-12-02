@@ -324,18 +324,32 @@ static float phaser_ch(float r[4][3], float *fb, float in, float lfo, float f4, 
     *fb = out;
     return out;
 }
-void s1u_phaser_run(s1u_phaser *p, float *l, float *r, float pm, float rate, float width, float fbk, float sr)
+void s1u_phaser_fixed(s1u_phaser *p, float *l, float *r, float pm, float step, float g, float fbk, float sr)
 {
     if (pm == 0.0f) return;
+#ifdef S1C_FASTMATH
+    /* Both exact scalar routes reduce the same unshifted phase. */
+    const float w = fm_wrap_pi(p->ph);
+    float sl = fm_sin_pi(w), c = w + 0.5f * FM_PI;
+    if (c >= FM_PI) c -= FM_TWO_PI;
+    float cl = fm_sin_pi(c);
+#else
     float sl = sinf(p->ph), cl = cosf(p->ph);
-    p->ph += 0.10472f * rate / sr;
+#endif
+    p->ph += step;
     if (p->ph > S1U_TWO_PI) p->ph -= S1U_TWO_PI;
     /* Both channels use the same width and sample rate. Keep each
      * coefficient expression and the two channel updates unchanged. */
-    float g = expf(-3.14159f * width / sr), f4 = g * g, f5 = -2.0f * g;
+    float f4 = g * g, f5 = -2.0f * g;
     float pl = phaser_ch(p->rec[0], &p->out[0], *l, sl, f4, f5, fbk, sr);
     float pr = phaser_ch(p->rec[1], &p->out[1], *r, cl, f4, f5, fbk, sr);
     *l = (1.0f - pm) * *l + pm * pl; *r = (1.0f - pm) * *r + pm * pr;
+}
+
+void s1u_phaser_run(s1u_phaser *p, float *l, float *r, float pm, float rate, float width, float fbk, float sr)
+{
+    if (pm == 0.0f) return;
+    s1u_phaser_fixed(p, l, r, pm, 0.10472f * rate / sr, expf(-3.14159f * width / sr), fbk, sr);
 }
 
 /* ---- bit-crush ---- */

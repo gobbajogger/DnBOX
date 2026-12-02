@@ -161,7 +161,7 @@ typedef struct {
 #if DNBOX_DIAG_LOWCUT_KERNEL
         union {
             struct { float osc_gain[2], osc_offset, pulse_gain[2], sub_gain; };
-            struct { float osc_frac[2]; int osc_kind[2]; };
+            struct { float osc_frac[2]; int osc_kind[2], filter_type; unsigned mode_flags; };
         };
 #endif
         uint8_t active;

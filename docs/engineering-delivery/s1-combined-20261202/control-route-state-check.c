@@ -1,0 +1,86 @@
+/* Compare exact rendered PCM across the same production-engine inputs. */
+#include <stdio.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#include "dsp/s1c/s1c_config.h"
+#include "dsp/s1c/s1c.c"
+#include "dsp/s1c/s1c_front.h"
+#include "app/s1c_part.h"
+#include <assert.h>
+
+extern unsigned dnbox_s1_silent_frames;
+int plat_cpu2_run(void (*fn)(uint32_t), uint32_t arg) {(void)fn;(void)arg;return 0;}
+int plat_cpu2_wait(void) {return 0;}
+int plat_cpu2_busy(void) {return 0;}
+void plat_cpu2_sync(void) {}
+uint32_t plat_ticks24(void) {return 0;}
+static s1_dry_part owner;
+static _Alignas(8) uint8_t arena[S1C_ARENA_BYTES];
+static uint16_t spare[S1C_DLY_WORDS];
+
+int main(int argc, char **argv)
+{
+    assert(argc == 3);
+    FILE *p = fopen(argv[1], "rb"), *out = fopen(argv[2], "wb");
+    static uint8_t pack[100000];
+    assert(p && out);
+    assert(s1_part_set_pack(pack, fread(pack, 1, sizeof pack, p)) == 906);
+    fclose(p);
+    s1_part_init(&owner);
+    s1_part_bind_delay_spare(&owner, spare);
+    s1_part_bind(&owner, arena);
+    const unsigned presets[] = {606,517,866,459,384,293,825,876,898,655,456,S1_PART_INIT};
+    unsigned generic_live=0, prepared_live=0;
+    for (unsigned k=0;k<sizeof presets/sizeof *presets;k++) {
+        assert(s1_part_program(&owner,presets[k]));
+        double power=0;
+        for (unsigned b=0;b<180;b++) {
+            float l[256],r[256];
+            unsigned n=b%5==1?193:b%5==2?31:256;
+            if (b==6) for (unsigned i=0;i<6;i++) s1c_start(&owner.e,48+i*3,96+i);
+            if (b>=12 && b<=26) {
+                assert(s1c_front_set(&owner.e,I1,(float)(b-12)/14.0f));
+                assert(s1c_front_set(&owner.e,I2,(float)(26-b)/14.0f));
+            }
+            if (b==36) assert(s1c_front_set(&owner.e,AS,0.125f));
+            if (b==52) assert(s1c_front_set(&owner.e,FS,0.625f));
+            if (b==60) assert(s1c_front_set(&owner.e,AS,0.75f));
+            if (b==37) assert(s1c_front_set(&owner.e,LDET,2.0f));
+            if (b==44) assert(s1c_front_set(&owner.e,LRES,3.0f));
+            if (b==48) assert(s1c_front_set(&owner.e,LNOISE,1.0f));
+            if (b==52) assert(s1c_front_set(&owner.e,LPITCH,3.0f));
+            if (b==61) assert(s1c_front_set(&owner.e,LDET,0.0f));
+            if (b==65) assert(s1c_front_set(&owner.e,LPITCH,0.0f));
+            if (b==71) assert(s1c_front_set(&owner.e,FTYPE,1.0f));
+            if (b==73) assert(s1c_front_set(&owner.e,KTRK,0.375f));
+            if (b==28) assert(s1c_front_set(&owner.e,SEMI1,-13.0f));
+            if (b==42) assert(s1c_front_set(&owner.e,SEMI2,7.0f));
+            if (b==66) assert(s1c_front_set(&owner.e,SEMI1,0.0f));
+            if (b==85) for (unsigned i=0;i<6;i++) s1c_stop(&owner.e,48+i*3);
+            s1_part_render(&owner,l,r,n);
+            if (6<=b && b<85) {
+                unsigned v=0;
+                for (unsigned i=0;i<S1C_VOICES;i++) v+=owner.e.v[i].stage!=0;
+                if(v>1) {
+                    if(owner.e.prepared_voice.active) prepared_live++;
+                    else generic_live++;
+            }
+            }
+            for(unsigned i=0;i<n;i++)power+=(double)l[i]*l[i]+(double)r[i]*r[i];
+            assert(fwrite(l,sizeof *l,n,out)==n && fwrite(r,sizeof *r,n,out)==n);
+            /* Voice phases and live filter/envelope states must also match. */
+            s1c_voice state[S1C_VOICES];
+            memcpy(state,owner.e.v,sizeof state);
+            for (unsigned j = 0; j < S1C_VOICES; ++j) {
+                state[j].fold_stage = 0;
+                state[j].amp_drive = state[j].filter_drive = 0.0f;
+            }
+            assert(fwrite(state,sizeof state,1,out)==1);
+        }
+        assert(power>0);
+    }
+    fprintf(stderr,"generic poly blocks %u; prepared poly blocks %u; silent frames %u\n",generic_live,prepared_live,dnbox_s1_silent_frames);
+    assert(generic_live>0);
+    return fclose(out)!=0;
+}

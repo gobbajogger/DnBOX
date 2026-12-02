@@ -98,6 +98,7 @@ void s1u_comp_st_advance(float st[2][4], float *l, float *r, const s1u_cc *k);
 /* ---- phaser: four notch allpasses with feedback, notch sweep 100..800 Hz, stereo LFO (sin/cos) ---- */
 typedef struct { float ph, rec[2][4][3], out[2]; } s1u_phaser;
 void s1u_phaser_run(s1u_phaser *p, float *l, float *r, float mix, float rate, float width_hz, float feedback, float sr);
+void s1u_phaser_fixed(s1u_phaser *p, float *l, float *r, float mix, float phase_step, float gain, float feedback, float sr);
 
 /* ---- bit-crush: sample-and-hold at clock_hz (2048..48000), set the clock at block rate ---- */
 typedef struct { float idx, n, v, inc; } s1u_crush;

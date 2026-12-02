@@ -19,5 +19,6 @@ PRESET_B=518 inputs/project-heavy 2 2 2 inputs/p607-518-six.objects s1-906.pack 
 PRESET_B=607 inputs/project-heavy 2 2 2 inputs/p518-607-six.objects s1-906.pack 1 518 85
 PRESET_B=460 inputs/project-heavy 2 2 2 inputs/p867-460-six.objects s1-906.pack 1 867 85
 cp inputs/p607-518-six.objects inputs/p607-518.objects
+cp inputs/p867-460-six.objects inputs/p867-460.objects
 cp inputs/p518-607-six.objects inputs/p518-607.objects
 inputs/project-dual 1 s1-906.pack inputs/idle-dual.objects

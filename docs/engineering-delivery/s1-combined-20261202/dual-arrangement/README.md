@@ -29,6 +29,7 @@ for model in elite pro; do
   bash witness.sh src "$model" p607-518 24000 5
   bash witness.sh src "$model" p518-607 8500 0
   bash witness.sh src "$model" p867-460-six 24000 5
+  bash witness.sh src "$model" p867-460 8500 0
   bash witness.sh src "$model" idle-dual 6500 0
 done
 python3 witness-score.py
