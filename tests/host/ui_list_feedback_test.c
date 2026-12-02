@@ -8,10 +8,9 @@ static uint16_t captured[240*240];
 static void capture(const char *name){ui.msg_until=0;ui_frame();memcpy(captured,fb,sizeof fb);if(name)shot(name);}
 static int word(const char *s,int row){
  const felucca_font_t *fonts[]={&FONT_XS,&FONT_S,&FONT_B};
- /* The GLOBAL menu occupies 138 px above the lower controls. Its four- and
-  * five-item sections center taller slabs in each row. */
+ /* Short sections center the same 21 px slabs within their wider pitch. */
  int pitch=ui.list_n<6 ? 138/ui.list_n : 23;
- int height=21+(pitch-23)/2;
+ int height=21;
  int y0=MAIN_Y+(row-ui.list_top)*pitch+(pitch-2-height)/2;
  for(unsigned f=0;f<3;f++){
   cv_begin(240,24,C_BLACK);cv_band(0,24);cv_text(0,0,fonts[f],s,C_WHITE);int w=tw(fonts[f],s),h=0;
@@ -30,7 +29,7 @@ static void group(int g){global_index();ui.list_sel=g;button_tap(B_SEL);CHECK(ui
 static void cue_cases(int palette){
  char name[80];global_index();ui.list_sel=2;snprintf(name,sizeof name,"palette%d-global-categories",palette);capture(name);
  for(int r=0;r<6;r++)EXPECT(word("SCALE",r)==(r==2));   /* the cue on the selected row only */
- button_tap(B_SEL);CHECK(ui.glo_section==2&&ui.list_n==10);button_tap(B_HOME);CHECK(ui.glo_section==-1&&ui.list_sel==2);
+ button_tap(B_SEL);CHECK(ui.glo_section==2&&ui.list_n==15);button_tap(B_HOME);CHECK(ui.glo_section==-1&&ui.list_sel==2);
  group(4);ui.list_sel=3;capture(NULL);CHECK(word("OFF",2));for(int r=0;r<5;r++)EXPECT(word("SCALE",r)==(r==3));
  button_tap(B_SEL);CHECK(ui.overlay==O_ASK&&ui.ask_act==ACT_CLEAR_PAT);button_tap(B_HOME);CHECK(ui.overlay==O_LIST&&ui.list_sel==3);
  group(5);ui.list_sel=1;snprintf(name,sizeof name,"palette%d-about-action",palette);capture(name);EXPECT(word("SCALE",1));
@@ -38,7 +37,7 @@ static void cue_cases(int palette){
  global_index();capture(NULL);for(int r=0;r<6;r++)EXPECT(!word("SCALE",r));clip_grid_mode=clip_on=0;
 }
 static void part_cases(int palette){
- static const int parts[]={PART_909,PART_808,PART_BRK,PART_303B,PART_303A};char name[100];group(2);CHECK(ui.list_n==10);
+ static const int parts[]={PART_909,PART_808,PART_BRK,PART_303B,PART_303A};char name[100];group(2);CHECK(ui.list_n==15);
  for(int i=0;i<5;i++){
   int row=3+i,p=parts[i];CHECK(list_rows[row].kind==R_PARTON&&list_rows[row].a==p);
   ui.list_sel=0;ui.list_top=0;list_move(row);CHECK(ui.list_sel==row&&ui.list_top==(row>5?row-5:0));

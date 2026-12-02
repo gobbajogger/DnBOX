@@ -136,46 +136,40 @@ static int part_neighbor(int part, int direction)
     return part_at(position < 0 ? 0 : position >= NPARTS ? NPARTS - 1 : position);
 }
 /* Lane labels: PART_N except BREAK → BRK (4 chars). Beats a second 5-pointer table. */
-#if X0X_BASS_PRESET_PREVIEW
 static const char *bass_display_name(int bank,int other,int voice)
 {
     if (bank == ORIGINAL_SOUND_JUNO) return bank == other ? (voice?"SUPERJ6 B":"SUPERJ6 A"):"SUPERJ6";
     if (bank == ORIGINAL_SOUND_SYNTHONE) return bank == other ?
-        (voice ? "S1 B" : "S1 A") : "SYNTH ONE";
+        (voice ? "SYNTH ONE B" : "SYNTH ONE A") : "SYNTH ONE";
     if(bank==other) return bank?(voice?"MIAMI B":"MIAMI A"):(voice?"CHICAGO B":"CHICAGO A");
     return bank?"MIAMI":"CHICAGO";
 }
-#endif
 /* Full drum voice names (KICK, CLOSED HAT), ui_drum_voice.inc; never BD/SD on screen. */
 static const char *dv_voice_name(int t, int v);
 /* TUNE's one R22 picture (the 909 KICK pitch contour), ui_drum_voice.inc. */
 static UI_DRAW void dv_tune_shape(float ox,float oy,float sx,float sy,float p,uint16_t col);
-static const char *part_display(int part)
+static UI_DRAW const char *part_label(int part, const char *unassigned)
 {
 #if X0X_BASS_PRESET_PREVIEW
     if (part_is_303(part)) {
         int voice=part-PART_303A;
 #if X0X_BASS_TAGGED_SOUND
-        if(engine_bass_sound_bank(&proj.sound,voice)<0)return "CHOOSE ENGINE";
+        if (engine_bass_sound_bank(&proj.sound, voice) < 0)
+            return unassigned ? unassigned : PART_N[part];
 #endif
         return bass_display_name(engine_bass_bank(voice),engine_bass_bank(1-voice),voice);
     }
 #endif
+    (void)unassigned;
     return PART_N[part];
 }
-/* A part's shown name uses the synth slot's actual engine kind. */
+static const char *part_display(int part)
+{
+    return part_label(part, "CHOOSE ENGINE");
+}
 static const char *part_name(int part)
 {
-#if X0X_BASS_PRESET_PREVIEW
-    if (part_is_303(part)) {
-        int voice=part-PART_303A;
-#if X0X_BASS_TAGGED_SOUND
-        if(engine_bass_sound_bank(&proj.sound,voice)<0)return PART_N[part];
-#endif
-        return bass_display_name(engine_bass_bank(voice),engine_bass_bank(1-voice),voice);
-    }
-#endif
-    return PART_N[part];
+    return part_label(part, NULL);
 }
 static const char *part_s(int i)
 {
@@ -2492,15 +2486,18 @@ static void global_section(int g)
     put_s(list_title,GLOBAL_SECTIONS[g]);ui.list_sel=ui.glo_sel[g]<ui.list_n?ui.glo_sel[g]:0;
     ui.list_top=ui.glo_top[g]<=ui.list_sel?ui.glo_top[g]:0;ui.overlay=O_LIST;
 }
+static void global_remember_cursor(void)
+{
+    int section = ui.glo_section;
+    if (section >= 0 && section < 6) {
+        ui.glo_sel[section] = ui.list_sel;
+        ui.glo_top[section] = ui.list_top;
+    }
+}
 static void global_back(void)
 {
-    int g=ui.glo_section;
-    if(g>=0&&g<6){ui.glo_sel[g]=ui.list_sel;ui.glo_top[g]=ui.list_top;}
+    global_remember_cursor();
     global_index();
-}
-static void open_global(void)
-{
-    memset(ui.glo_sel,0,sizeof ui.glo_sel);memset(ui.glo_top,0,sizeof ui.glo_top);ui.glo_index=0;global_index();
 }
 
 /* ================================================================ questions === */
@@ -3552,6 +3549,8 @@ static int32_t accel(int role, int32_t s, int range)
 static void set_view(int v)
 {
     bass_layout_accept();
+    if (ui.view == V_GLO && v != V_GLO && ui.overlay == O_LIST)
+        global_remember_cursor();
     /* A step held on SEQ may carry its p-lock gesture to EDIT's sound knobs.
      * Return to SEQ after key-up so lock_release still uses those knob refs. */
     if (ui.view == V_PART && v == V_SEQ && (ui.held_step >= 0 || ui.hold_step >= 0 || ui.brk_held >= 0)) {
@@ -4879,7 +4878,6 @@ static int ui_menu_arrow(int d)
 static void close_overlay(void)
 {
     if (ui.view == V_GLO) {
-        ui.overlay = O_NONE;
         set_view(ui.prev_view == V_GLO ? V_PART : ui.prev_view);
         return;
     }
@@ -5065,7 +5063,7 @@ X0X_COLD static void button_tap(int b)
             close_overlay();
         else {
             set_view(V_GLO);
-            open_global();
+            global_index();
         }
         break;
     case B_SEQ:                                       /* the part's steps; again: the next page */
@@ -6503,10 +6501,9 @@ static UI_DRAW int ui_position_badge(int glyph,int position,int queued,uint16_t 
 /* Shared flat surface: consistent rounded outline, no per-edge bevel or glare.
  * Callers retain their selected face/edge colors and exact control geometry. */
 enum { UI_PANEL_RADIUS = 8 };
-static UI_DRAW void surface_panel(int x,int y,int w,int h,int active,uint16_t face,uint16_t edge,uint16_t side)
+static UI_DRAW void surface_panel(int x,int y,int w,int h,uint16_t face,uint16_t edge)
 {
     int r=UI_PANEL_RADIUS;
-    (void)active; (void)side;
     if(w<=0 || h<=0) return;
     if(r>(w-1)/2) r=(w-1)/2;
     if(r>(h-1)/2) r=(h-1)/2;
@@ -6515,8 +6512,7 @@ static UI_DRAW void surface_panel(int x,int y,int w,int h,int active,uint16_t fa
 }
 static UI_DRAW void night_panel(int x,int y,int w,int h,int active)
 {
-    surface_panel(x,y,w,h,active,active?SOUND_SELECT:SOUND_FACE,
-                  active?SOUND_SELECT_EDGE:SOUND_EDGE,active?SOUND_SELECT_SIDE:SOUND_SIDE);
+    surface_panel(x,y,w,h,active?SOUND_SELECT:SOUND_FACE,active?SOUND_SELECT_EDGE:SOUND_EDGE);
 }
 #define sound_slab night_panel
 
@@ -6582,10 +6578,8 @@ static const char *header_save_label(int state)
 /* One identity owner for both cached and freshly painted part headers. */
 static UI_DRAW const char *bass_header_name(void)
 {
-    return engine_bass_bank(bidx()) == ORIGINAL_SOUND_JUNO ? (bidx()?"SUPERJ6 B":"SUPERJ6 A") :
-        engine_bass_bank(bidx()) == ORIGINAL_SOUND_SYNTHONE ? (bidx()?"S1 B":"S1 A") :
-        engine_bass_bank(bidx()) == ORIGINAL_SOUND_MIAMI ? (bidx()?"MIAMI B":"MIAMI A") :
-        (bidx()?"CHICAGO B":"CHICAGO A");
+    int voice = bidx(), bank = engine_bass_bank(voice);
+    return bass_display_name(bank, bank, voice);
 }
 /* The MIDI cancellation uses the ordinary context, not a queued-pattern card. */
 static UI_DRAW int cancel_pattern_cue(void)
@@ -6807,7 +6801,7 @@ static UI_DRAW void draw_drum(int band)
         if (y < -DROW || y >= BAND_H)
             continue;
         if (sel)
-            surface_panel(0,y-1,32,DROW,1,col,col,dim(col,5));
+            surface_panel(0,y-1,32,DROW,col,col);
         uint16_t ink = sel ? C_BLACK : v < NDRUM ? C_GRAY : C_WHITE;
         if (v < NDRUM)
             dv_body_pictogram(engine,v,-18,y-12,.23f,0,ink);
@@ -7199,8 +7193,7 @@ static UI_DRAW void draw_part_sound(int band)
         char t[32];
         if (p>=pg.n || y+height<=0 || y>=(band==2?KNOB_H:BAND_H)) continue;
         if (night) sound_slab(3,y,234,height,active);
-        else surface_panel(3,y,234,height,active,active?col:SOUND_FACE,
-                           active?blend(col,C_WHITE,5):SOUND_EDGE,active?dim(col,8):SOUND_SIDE);
+        else surface_panel(3,y,234,height,active?col:SOUND_FACE,active?blend(col,C_WHITE,5):SOUND_EDGE);
         put_s(put_s(put_i(t,(tail ? p : row)+1),"  "),matrix_group(p));
         cv_text(8,y,&FONT_T,t,label);
         if (adsr_row(p)) { draw_adsr_inline(p,active,y+off,height,off); continue; } /* graph replaces A/D/S/R, any row */
@@ -7441,14 +7434,14 @@ static UI_DRAW void draw_home(int band)
     }
 }
 
-/* SONG: a table of bars, twelve rows across the two bands (the first is the heading) */
+/* SONG: the heading and bar table can straddle the two main bands. */
 /* SONG columns: always the full lane names (CHICAGO, MIAMI, SYNTH ONE), spaced by
  * their real widths between the bar number and the x2..x8 repeat column. */
 static UI_DRAW void song_columns(int *cx)
 {
     int w[NPARTS], sum = 0, x = 36, gap;
     for (int pos = 0; pos < NPARTS; pos++) {
-        w[pos] = tw(&FONT_XS, part_display(part_at(pos)));
+        w[pos] = tw(&FONT_T, part_display(part_at(pos)));
         if (w[pos] < 16) w[pos] = 16;             /* room for "P16" */
         sum += w[pos];
     }
@@ -7458,29 +7451,30 @@ static UI_DRAW void song_columns(int *cx)
 static UI_DRAW void draw_song(int band)
 {
     const song_t *sg = song();
-    int r, p, top = ui.song_sel > 5 ? ui.song_sel - 5 : 0, song_x[NPARTS];
+    enum { ROW_H = 12, ROWS = 11 };
+    int p, top = ui.song_sel > 5 ? ui.song_sel - 5 : 0, song_x[NPARTS];
     song_columns(song_x);
-    for (r = 0; r < 6; r++) {
-        int row = band * 6 + r, y = r * 11, k = top + row - 1;
+    for (int row = 0; row < ROWS; row++) {
+        int y = 2 + row * ROW_H - band * BAND_H, k = top + row - 1;
+        if (y + ROW_H <= 0) continue;
+        if (y >= BAND_H || k > sg->len || k >= NSONG) break;
         char t[8];
         if (row == 0) {                                /* the heading */
-            cv_text(8, vc(&FONT_XS, y, 11), &FONT_XS, "BAR", C_GRAY);
+            cv_text(8, vc(&FONT_T, y, ROW_H), &FONT_T, "BAR", C_GRAY);
             for (int pos = 0; pos < NPARTS; pos++) {
                 p = part_at(pos);
-                text_c(song_x[pos], vc(&FONT_XS, y, 11), &FONT_XS, part_display(p), PART_COL[p]);
+                text_c(song_x[pos], vc(&FONT_T, y, ROW_H), &FONT_T, part_display(p), PART_COL[p]);
             }
             continue;
         }
-        if (k > sg->len || k >= NSONG)
-            break;
-        surface_panel(3,y,234,11,k==ui.song_sel,k==ui.song_sel?SOUND_SELECT:SOUND_FACE,
-                      k==ui.song_sel?SOUND_SELECT_EDGE:SOUND_EDGE,SOUND_SIDE);
+        night_panel(3, y, 234, ROW_H, k == ui.song_sel);
+        int ty = vc(&FONT_T, y, ROW_H) - 1;
         put_i(t, k + 1);
-        cv_text(8, vc(&FONT_XS, y, 11), &FONT_XS, t, k == ui.song_sel ? C_WHITE : C_GRAY);
+        cv_text(9, ty, &FONT_T, t, k == ui.song_sel ? C_WHITE : C_GRAY);
         if (seq.song_on && seq.playing && k == seq.song_pos)
             play_icon(26, y + 1, seq.song_rec ? RGB(255, 80, 70) : C_WHITE);
         if (k == sg->len) {                            /* one past the end: where the song grows */
-            cv_text(50, vc(&FONT_XS, y, 11), &FONT_XS, k ? "END" : "EMPTY", k == ui.song_sel ? C_WHITE : C_DIM);
+            cv_text(50, ty, &FONT_T, k ? "END" : "EMPTY", k == ui.song_sel ? C_WHITE : C_DIM);
             continue;
         }
         for (int pos = 0; pos < NPARTS; pos++) {
@@ -7488,12 +7482,12 @@ static UI_DRAW void draw_song(int band)
             int muted = sg->bar[k].mute >> p & 1u;
             t[0] = 'P';
             put_i(t + 1, sg->bar[k].pat[p] + 1);
-            text_c(song_x[pos], vc(&FONT_XS, y, 11), &FONT_XS, muted ? "-" : t, muted ? C_DIM : PART_COL[p]);
+            text_c(song_x[pos], ty, &FONT_T, muted ? "-" : t, muted ? C_DIM : PART_COL[p]);
         }
         if (SONG_REP(&sg->bar[k]) > 1) {               /* a bar played more than once: x2 .. x8 */
             t[0] = 'x';
             put_i(t + 1, SONG_REP(&sg->bar[k]));
-            text_r(238, vc(&FONT_XS, y, 11), &FONT_XS, t, C_WHITE);
+            text_r(232, ty, &FONT_T, t, C_WHITE);
         }
     }
 }
@@ -7530,7 +7524,7 @@ static UI_DRAW void draw_fx(int band)
     }
     pref_value(PR(R_ENG,T_FX,0,FX_DL_TYPE),a,u);
     put_s(q,a);cv_text(9,96-off,&FONT_S,t,C_HI);
-    int x = delay ? 123 : 3;
+    int x = delay ? 3 : 123;
     night_panel(x,116-off,114,20,0);
     cv_text(x+6,121-off,&FONT_T,delay ? "RV DECAY" : "FEEDBACK",C_GRAY);
     pref_value(PR(R_ENG,T_FX,0,delay ? FX_RV_DECAY : FX_DL_FDBK),a,u);
@@ -7657,6 +7651,7 @@ static UI_DRAW void draw_mix(int band)
      * ("broken" hist) and knob-strip lag (draw_knobs waits on that blit). Write-head
      * overwrite + wall-clock sample keeps geometry stable and dirties ~one column. */
     if (band == 0 && master) {
+        night_panel(3, 1, 198, 66, 0);
         enum { HIST_N = 98, HIST_MS = 20 };             /* ~2 s window; never shrink width */
         static uint8_t hist[HIST_N];
         static uint32_t hw, hist_ms;                    /* hw was uint8_t: ring broke every 256 */
@@ -7675,7 +7670,7 @@ static UI_DRAW void draw_mix(int band)
         }
         for (x = 0; x < HIST_N; x++) {
             int h = hist[x];
-            cv_rect(4 + x * 2, 66 - h, 2, h + 1, part_col());
+            cv_rect(4 + x * 2, 65 - h, 2, h + 1, part_col());
         }
     }
     if (band == 0 && wave)
@@ -7685,8 +7680,8 @@ static UI_DRAW void draw_mix(int band)
             p = part_at(pos);
             int x = 6 + pos * 38, lvl = proj.sound.v[T_MIX][p][0], pk = eng_peak[p] * 64 / 32768;
             int selected=cur_page()==0 && p==ui.mixsel;
-            surface_panel(x-2,0,30,BAND_H,selected,selected?dim(PART_COL[p],3):SOUND_FACE,
-                          selected?PART_COL[p]:SOUND_EDGE,SOUND_SIDE);
+            surface_panel(x-2,0,30,BAND_H,selected?dim(PART_COL[p],3):SOUND_FACE,
+                          selected?PART_COL[p]:SOUND_EDGE);
             rbox(x + 10, 4, 6, 64, 3, C_LINE);
             if (pk > 1)
                 rbox(x + 10, 68 - pk, 6, pk, 3, part_muted(p) ? C_DIM : PART_COL[p]);
@@ -7707,18 +7702,6 @@ static UI_DRAW void draw_mix(int band)
         }
     } else {
         char t[24], a[12], u[8], *q;
-        if(wave) {
-            night_panel(3,3,114,34,0);
-            cv_text(9,6,&FONT_T,"WET GR",C_GRAY);
-            if(engine_gr_db()>0.5f)put_s(put_i(put_s(t,"-"),(int)(engine_gr_db()+0.5f))," dB");
-            else put_s(t,"0 dB");
-            cv_text(9,20,&FONT_S,t,C_WHITE);
-            night_panel(3,42,234,24,0);
-            put_s(put_i(put_s(t,"AUDIO LOAD "),(int)plat_cpu_pct()),"%");
-            cv_text(9,49,&FONT_XS,t,plat_cpu_pct()>85u?C_AMB:C_GRAY);
-            if(engine_guard_active())text_r(229,49,&FONT_XS,"GUARD",C_AMB);
-            return;
-        }
         if (!master && !wave) {                        /* strip names: full page names, FONT_T */
             const char *nm[NPARTS];
             mix_strip_names(nm);
@@ -7729,23 +7712,23 @@ static UI_DRAW void draw_mix(int band)
         }
         night_panel(0,14,118,31,0);
         night_panel(0,46,240,22,0);
-        if ((int)(engine_gr_db() + 0.5f))
-            put_s(put_i(put_s(t, "WET GR -"), (int)(engine_gr_db() + 0.5f)), " dB");
-        else
-            put_s(t, "WET GR 0 dB");   /* value and unit spaced as on the WAVE tile */
-        cv_text(4, 20, &FONT_B, t, engine_gr_db() > 0.5f ? RGB(255, 110, 90) : C_GRAY);
-        if (!master) {
+        int reduction = (int)(engine_gr_db() + 0.5f);
+        q = put_s(t, "WET GR ");
+        if (reduction) q = put_s(q, "-");
+        put_s(put_i(q, reduction), " dB");
+        cv_text(8, 20, &FONT_B, t, reduction ? RGB(255, 110, 90) : C_GRAY);
+        if (!master && !wave) {
             night_panel(120,14,120,31,0);
             pref_value(PR(R_ENG, T_MST, 0, MST_PUMP), a, u);
             q = put_s(put_s(t, "PUMP "), a);
             put_s(u[0] ? put_s(q, " ") : q, u);
             cv_text(124, 20, &FONT_B, t, proj.sound.v[T_MST][0][MST_PUMP] ? C_HI : C_GRAY);
         }
-        put_s(put_i(a, (int)plat_cpu_pct()), "%");
-        cv_text(4, 50, &FONT_XS, "AUDIO LOAD", C_DIM);
-        cv_text(70, 50, &FONT_XS, a, plat_cpu_pct() > 85u ? RGB(255, 60, 60) : C_GRAY);
+        unsigned load = plat_cpu_pct();
+        put_s(put_i(put_s(t, "AUDIO LOAD "), (int)load), "%");
+        cv_text(8, 50, &FONT_XS, t, load > 85u ? C_AMB : C_GRAY);
         if (engine_guard_active())                    /* the overload guard is saving the CPU */
-            cv_text(100, 50, &FONT_XS, "GUARD", C_AMB);
+            text_r(231, 50, &FONT_XS, "GUARD", C_AMB);
     }
 }
 
@@ -7828,9 +7811,8 @@ static UI_DRAW void draw_perf(int band)
             q = put_i(q, perf.stall[1]);
             q = put_s(q, "%  WRITE ");
             put_s(put_i(q, perf.stall[2]), "%");
-        } else
-            put_s(t, "STALLS OFF");
-        cv_text(4, 46, &FONT_XS, t, perf.stalls_on ? C_GRAY : C_DIM);
+            cv_text(4, 46, &FONT_XS, t, C_GRAY);
+        }
         if (!perf.stalls_on && plat_irq_stack_size()) {   /* the interrupts' 8 KiB: the deepest so far */
             q = put_s(t, "IRQ STACK ");
             q = put_i(q, (int)plat_irq_stack_used());
@@ -7880,10 +7862,9 @@ static UI_DRAW void draw_perf(int band)
         put_s(q, " CYCLES / SAMPLE");
         cv_text(4, 44, &FONT_XS, t, C_GRAY);
     }
-    q = put_s(t, engine_guard_active() ? "GUARD ON  " : "GUARD ");   /* the overload guard: engaged, times */
-    put_s(put_i(q, (int)eng_guard_count), "x");
+    q = put_s(t, engine_guard_active() ? "GUARD ON  " : "GUARD ");
+    put_s(put_i(q, (int)eng_guard_count), " HITS");
     text_r(236, 55, &FONT_XS, t, engine_guard_active() ? C_AMB : C_DIM);
-    cv_text(4, 55, &FONT_XS, "", C_DIM);
 }
 #endif
 
@@ -8083,10 +8064,9 @@ static UI_DRAW void draw_list(int band)
 {
     int visible = visible_list_rows();
     int pitch = ui.list_n && ui.list_n < visible ? visible * 23 / ui.list_n : 23;
-    int extra = visible == 6 ? (pitch - 23) / 2 : 0;
     for (int i = 0; i < visible; i++) {
-        int y = i * pitch + (pitch - 23 - extra) / 2 - band * BAND_H;
-        if (y + 23 + extra <= 0 || y >= BAND_H) continue;
+        int y = i * pitch + (pitch - 23) / 2 - band * BAND_H;
+        if (y + 23 <= 0 || y >= BAND_H) continue;
         int row = ui.list_top + i, sel = row == ui.list_sel;
         pref_t r;
         char num[36], unit[8];
@@ -8103,15 +8083,14 @@ static UI_DRAW void draw_list(int band)
         }
         d = pref_desc(r);
         int has_bar = d && !d->names && d->max >= 24;
-        int inset = has_bar ? 0 : 3;
-        surface_panel(3,y+1,229,21+extra,sel,sel?dim(part_col(),6):SOUND_FACE,
-                      sel?part_col():SOUND_EDGE,SOUND_SIDE);
+        int text_height = has_bar ? 16 : 21;
+        surface_panel(3,y+1,229,21,sel?dim(part_col(),6):SOUND_FACE,sel?part_col():SOUND_EDGE);
         list_naming = 1;
         const char *row_name = caps_of(pref_name(r));
         int is_tune = has_bar && name_is(&(x0x_param_t){row_name, 0, 0, 0}, "TUNE");   /* every TUNE row */
         list_naming = 0;
-        cv_text(8, vc(sel ? &FONT_B : &FONT_S, y + 1 - inset, 18), sel ? &FONT_B : &FONT_S, row_name, sel ? C_WHITE : C_GRAY);
-        y += extra;
+        const felucca_font_t *label_font = sel ? &FONT_B : &FONT_S;
+        cv_text(8, vc(label_font, y + 1, text_height), label_font, row_name, sel ? C_WHITE : C_GRAY);
         if (r.kind == R_SECTION) {                     /* a GLOBAL category: its chevron */
             cv_line(221,y+8,225,y+11,sel?C_AMB:C_DIM);cv_line(225,y+11,221,y+14,sel?C_AMB:C_DIM);
         }
@@ -8120,10 +8099,10 @@ static UI_DRAW void draw_list(int band)
             if (r.kind == R_ACT && r.a == ACT_ABOUT) {
                 int32_t lx, lw;
                 if (release_label_box(X0X_RELEASE_LABEL, sel, &lx, &lw))
-                    cv_text(lx, vc(&FONT_XS, y + 1 + inset, 18), &FONT_XS, X0X_RELEASE_LABEL, sel ? C_WHITE : C_HI);
+                    cv_text(lx, vc(&FONT_XS, y + 1, text_height), &FONT_XS, X0X_RELEASE_LABEL, sel ? C_WHITE : C_HI);
             }
             /* the SCALE cue on the selected row only: six identical cues were filler (calm lists) */
-            if (sel) text_r(r.kind==R_SECTION?213:226,vc(&FONT_XS,y+1+inset,18),&FONT_XS,action_key_cue(),ac);
+            if (sel) text_r(r.kind==R_SECTION?213:226,vc(&FONT_XS,y+1,text_height),&FONT_XS,action_key_cue(),ac);
             continue;
         }
         if(r.kind==R_BTNAME) {                       /* connected peers: one line, scrolls when long */
@@ -8131,7 +8110,7 @@ static UI_DRAW void draw_list(int band)
             plat_ble_peers(&peers);peer_join(shown,&peers);
             int left=8+tw(nf,"NAME")+8, width=226-left, travel=tw(nf,shown)-width;
             int offset=peer_offset(shown,&peers,travel,plat_ms());
-            cv_text_clip(left-(travel<0?travel:offset),vc(nf,y+1+inset,18),nf,shown,sel?C_WHITE:C_HI,left,226);continue;
+            cv_text_clip(left-(travel<0?travel:offset),vc(nf,y+1,text_height),nf,shown,sel?C_WHITE:C_HI,left,226);continue;
         }
         if (r.kind == R_PARTON) {                      /* part stripe and switch; value text shares the descriptor */
             int on = pref_get(r);
@@ -8170,7 +8149,7 @@ static UI_DRAW void draw_list(int band)
             }
             /* "steps" in the caps-only T face reads STEPS, as on the SEQ page (cell_value) */
             const felucca_font_t *uf = unit[0] && unit[1] && unit[2] == 'e' ? &FONT_T : &FONT_XS;
-            int32_t ny = vc(nf, y + 1 + inset, 18), ux = (r.kind==R_PARTON?158:226) - tw(uf, unit);
+            int32_t ny = vc(nf, y + 1, text_height), ux = (r.kind==R_PARTON?158:226) - tw(uf, unit);
             cv_text(ux, base_y(nf, ny, uf), uf, unit, sel ? C_WHITE : C_GRAY);
             text_r(unit[0] ? ux - 2 : ux, ny, nf, num, sel ? C_WHITE : C_HI);
         }

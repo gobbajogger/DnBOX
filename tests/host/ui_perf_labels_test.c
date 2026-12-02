@@ -13,7 +13,7 @@ int main(void) {
  setup(V_PERF,PART_909);
  perf.test=-1;perf.stalls_on=0;
  cv_begin(240,80,C_BLACK);draw_perf(0);
- expected_bottom("STALLS OFF",C_DIM);
+ expected_bottom(NULL,C_DIM);
  perf.stalls_on=1;perf.stall[0]=2;perf.stall[1]=3;perf.stall[2]=4;
  cv_begin(240,80,C_BLACK);draw_perf(0);
  expected_bottom("STALLS  FETCH 2%  READ 3%  WRITE 4%",C_GRAY);

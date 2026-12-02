@@ -21,7 +21,7 @@ static void drum_rows_use_r22_pictograms(void)
                 cv_begin(240,11,C_BLACK);
                 if (v == 0) {
                     uint16_t col = PART_COL[kit];
-                    surface_panel(0,0,32,11,1,col,col,dim(col,5));
+                    surface_panel(0,0,32,11,col,col);
                 }
                 if (v == NDRUM)
                     ui_pictogram(11,1,UI_G_UP,1,C_WHITE);

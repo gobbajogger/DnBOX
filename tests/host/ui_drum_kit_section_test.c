@@ -40,7 +40,7 @@ static void check_list_slab(int displayed, int y)
     int selected = displayed == ui.list_sel;
     uint16_t face = selected ? dim(part_col(),6) : SOUND_FACE;
     cv_begin(240, 23, C_BLACK);
-    surface_panel(3, 1, 229, 21, selected, face, selected ? part_col() : SOUND_EDGE, SOUND_SIDE);
+    surface_panel(3, 1, 229, 21, face, selected ? part_col() : SOUND_EDGE);
     int xmin = 231, xmax = 3, ymin = 21, ymax = 1;
     for (int dy = 2; dy <= 20; ++dy) {
         for (int x = 4; x <= 230; ++x) {

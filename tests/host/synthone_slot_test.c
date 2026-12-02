@@ -230,7 +230,7 @@ int main(void)
         CHECK(engine_bass_voice_view(voice,&level,&mod,&state,&down));
         CHECK(!down);
         ui.help=0;ui.msg_until=0;draw_main();draw_knobs();draw_footer();draw_header();
-        CHECK(!strcmp(part_header_snapshot.name,voice?"S1 B":"S1 A"));
+        CHECK(!strcmp(part_header_snapshot.name,voice?"SYNTH ONE B":"SYNTH ONE A"));
         shot(voice?"synthone-b":"synthone-a");
         ui.help=1;draw_header();shot(voice?"synthone-b-help":"synthone-a-help");ui.help=0;
         CHECK(engine_bass_select_preset(voice,ORIGINAL_SOUND_CHICAGO,0,&proj.sound)==0);

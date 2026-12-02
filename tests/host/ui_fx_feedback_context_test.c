@@ -74,7 +74,7 @@ static void fx_list_tone_names(void)
         shot(i == 0 ? "fx-list-reverb-tone" : "fx-list-delay-tone");
         memcpy(context,fb,sizeof context);
 
-        int y0 = vc(&FONT_B,1,18);
+        int y0 = vc(&FONT_B,1,16);
         cv_begin(240,BAND_H,C_BLACK);
         cv_text(8,y0,&FONT_B,labels[i],C_WHITE);
         unsigned ink = 0;
@@ -102,7 +102,7 @@ int main(void)
         uint32_t before=project_hash();
         draw_main();memcpy(context,fb,sizeof context);
         CHECK(before==project_hash());
-        int width=tw(&FONT_T,want),x0=111-width,y0=141;
+        int width=tw(&FONT_T,want),x0=231-width,y0=141;
         cv_begin(240,138,0);cv_text(0,0,&FONT_T,want,C_WHITE);
         int ink=0;
         for(int y=0;y<FONT_T.h;y++)for(int x=0;x<width;x++)

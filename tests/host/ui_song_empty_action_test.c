@@ -5,8 +5,8 @@ static uint16_t actual[240*240];
 static void cue(void)
 {
  const char *s="EMPTY";
- const felucca_font_t *f=&FONT_XS;
- int x=50,y=HDR_H+vc(f,11,11),w=tw(f,s),ink=0;
+ const felucca_font_t *f=&FONT_T;
+ int x=50,y=HDR_H+vc(f,14,12)-1,w=tw(f,s),ink=0;
  CHECK(x+w<=240);
  memcpy(actual,fb,sizeof actual);
  cv_begin(240,138,C_BLACK);cv_text(0,0,f,s,C_WHITE);

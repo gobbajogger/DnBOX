@@ -15,7 +15,30 @@ static unsigned gain_meter(void)
  }
  return peak;
 }
+static void resume_scrolled_section(void)
+{
+ setup(V_SEQ,PART_909);
+ button_tap(B_GLO);
+ CHECK(ui.glo_section==-1 && ui.list_sel==0);
+ list_move(2);
+ button_tap(B_SEL);
+ CHECK(ui.glo_section==2);
+ list_move(12);
+ int row=ui.list_sel, top=ui.list_top;
+ CHECK(row==12 && top>0);
+ button_tap(B_GLO);
+ CHECK(ui.view==V_SEQ && ui.overlay==O_NONE);
+ button_tap(B_GLO);
+ CHECK(ui.glo_section==-1 && ui.list_sel==2);
+ button_tap(B_SEL);
+ CHECK(ui.glo_section==2 && ui.list_sel==row && ui.list_top==top);
+ button_tap(B_HOME);
+ CHECK(ui.glo_section==-1 && ui.list_sel==2);
+ button_tap(B_GLO);
+ CHECK(ui.view==V_SEQ);
+}
 int main(void){
+ resume_scrolled_section();
  setup(V_HOME,PART_909);pref_set(PR(R_ENG,T_MST,0,MST_PUMP),0);audio_due_ms=now_ms;run_ms(20);button_tap(B_GLO);CHECK(ui.glo_section==-1&&ui.list_n==6);ui_frame();shot("01-global-sections");
  project_t *keep=malloc(sizeof proj);CHECK(keep);memcpy(keep,&proj,sizeof proj);turn_ref(list_rows[0],1,EN_ALGO);CHECK(!memcmp(keep,&proj,sizeof proj));
  pref_t seen[48];int count=0;const int counts[]={9,5,15,3,5,2+X0X_UI_PERF};   /* AUDIO also exposes five independent lane gains. */
@@ -28,8 +51,8 @@ int main(void){
  enter_group(0);for(int i=0;i<5;i++)CHECK(list_rows[3+i].a==part_at(i));list_move(8);CHECK(ui.list_sel==8&&ui.list_top==3);ui_frame();shot("midi-scroll");button_tap(B_HOME);list_enter();CHECK(ui.list_sel==8&&ui.list_top==3);
  button_tap(B_GLO);CHECK(ui.view!=V_GLO);button_tap(B_GLO);CHECK(ui.glo_section==-1&&ui.list_sel==0);
  /* Physical > entry consumes the held repeat until release, including clip mode. */
- clip_grid_mode=clip_on=1;memset(&host_arw,0,sizeof host_arw);arrows_held=2;host_arrows();CHECK(ui.glo_section==0);int value=pref_get(list_rows[0]);
- for(int t=0;t<20;t++){now_ms+=80;host_arrows();CHECK(pref_get(list_rows[0])==value);}arrows_held=0;host_arrows();arrows_held=2;host_arrows();CHECK(pref_get(list_rows[0])==value+1);arrows_held=0;host_arrows();
+ clip_grid_mode=clip_on=1;memset(&host_arw,0,sizeof host_arw);arrows_held=2;host_arrows();CHECK(ui.glo_section==0&&ui.list_sel==8);pref_t resumed=list_rows[ui.list_sel];int value=pref_get(resumed);
+ for(int t=0;t<20;t++){now_ms+=80;host_arrows();CHECK(pref_get(resumed)==value);}arrows_held=0;host_arrows();arrows_held=2;host_arrows();CHECK(pref_get(resumed)==value+1);arrows_held=0;host_arrows();
  /* Physical < leaves a section like HOME; the held repeat never edits a row. */
  enter_group(3);ui.list_sel=1;int v3=pref_get(list_rows[1]);memset(&host_arw,0,sizeof host_arw);arrows_held=1;host_arrows();CHECK(ui.glo_section==-1&&ui.list_sel==3);
  for(int t=0;t<20;t++){now_ms+=80;host_arrows();CHECK(ui.glo_section==-1&&ui.list_sel==3);}arrows_held=0;host_arrows();ui_frame();shot("back-arrow");

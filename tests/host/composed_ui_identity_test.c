@@ -68,7 +68,7 @@ int main(void)
     static const struct {int kind; const char *name[2]; const char *tag;} identity[]={
         {ORIGINAL_SOUND_CHICAGO,{"CHICAGO A","CHICAGO B"},"chicago"},
         {ORIGINAL_SOUND_MIAMI,{"MIAMI A","MIAMI B"},"miami"},
-        {ORIGINAL_SOUND_SYNTHONE,{"S1 A","S1 B"},"synthone"},
+        {ORIGINAL_SOUND_SYNTHONE,{"SYNTH ONE A","SYNTH ONE B"},"synthone"},
         {ORIGINAL_SOUND_JUNO,{"SUPERJ6 A","SUPERJ6 B"},"superj6"}
     };
     for(int voice=0;voice<2;voice++) {

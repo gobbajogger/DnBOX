@@ -128,17 +128,72 @@ static void mix_level(int light)
             for (int y = KNOB_Y + 66; y < KNOB_Y + 76; y++) CHECK(!row_ink(y, 14, 46, bg));
         }
 }
+static void master_wave_status(int light)
+{
+    uint16_t master[240 * BAND_H];
+    paint(V_MIX, PART_909, MIX_FIRST_KIT_PAGE + NKIT, 0, light);
+    shot(light ? "master-light" : "master-dark");
+    memcpy(master, fb + (MAIN_Y + BAND_H) * 240, sizeof master);
+    paint(V_MIX, PART_909, MIX_FIRST_KIT_PAGE + NKIT + 1, 0, light);
+    shot(light ? "wave-light" : "wave-dark");
+    CHECK(!memcmp(master, fb + (MAIN_Y + BAND_H) * 240, sizeof master));
+}
+
+static int selected_word_row(int x0, int x1, int from_bottom)
+{
+    for (int i = 3; i < 38; i++) {
+        int y = MAIN_Y + (from_bottom ? 40 - i : i);
+        for (int x = x0; x < x1; x++)
+            if (at(x, y) == swap16(C_WHITE)) return y;
+    }
+    return -1;
+}
+
+static void settings_row(int light)
+{
+    paint(V_HOME, PART_909, 0, 0, light);
+    button_tap(B_GLO);
+    list_move(3);
+    button_tap(B_SEL);
+    CHECK(ui.glo_section == 3 && ui.list_sel == 0);
+    repaint();
+    shot(light ? "keys-screen-light" : "keys-screen-dark");
+    int label = selected_word_row(8, 70, 0), value = selected_word_row(198, 226, 0);
+    CHECK(label >= 0 && value >= 0 && abs(label - value) <= 1);
+    label = selected_word_row(8, 70, 1);
+    value = selected_word_row(198, 226, 1);
+    CHECK(label >= 0 && value >= 0 && abs(label - value) <= 1);
+}
+
 /* 9: the SONG row pill inset from the screen edge, its number clear of the cap */
 static void song_pill(int light)
 {
     paint(V_SONG, 0, 0, 0, light);
-    int y = MAIN_Y + 11 + 5;                  /* the first bar row's middle */
+    int y = MAIN_Y + 14 + 6;                  /* the first bar row's middle */
     uint16_t screen = at(1, MAIN_Y + 60);
     for (int x = 0; x < 3; x++) CHECK(at(x, y) == screen);
     CHECK(at(3, y) != screen);
     uint16_t face = at(20, y);
-    for (int x = 6; x < 8; x++) CHECK(!col_ink(x, MAIN_Y + 14, MAIN_Y + 19, face));
-    CHECK(col_ink(8, MAIN_Y + 13, MAIN_Y + 20, face) || col_ink(9, MAIN_Y + 13, MAIN_Y + 20, face));
+    for (int x = 6; x < 9; x++) CHECK(!col_ink(x, MAIN_Y + 18, MAIN_Y + 22, face));
+    CHECK(col_ink(9, MAIN_Y + 16, MAIN_Y + 24, face) || col_ink(10, MAIN_Y + 16, MAIN_Y + 24, face));
+}
+
+static void song_row_clearance(int light)
+{
+    paint(V_SONG, PART_909, 0, 0, light);
+    shot(light ? "song-empty-light" : "song-empty-dark");
+    const uint16_t edge = swap16(SOUND_SELECT_EDGE);
+    const uint16_t word = swap16(C_WHITE);
+    int top = -1, bottom = -1, first = -1, last = -1;
+    for (int y = MAIN_Y + 10; y < MAIN_Y + 45; y++) {
+        if (at(130, y) == edge) { if (top < 0) top = y; bottom = y; }
+        for (int x = 50; x < 97; x++) {
+            if (at(x, y) != word) continue;
+            if (first < 0) first = y;
+            last = y;
+        }
+    }
+    CHECK(top >= 0 && first >= top + 2 && last <= bottom - 2 && last >= first);
 }
 /* 10: one rounded red outline: round bottom corners, a straight side */
 static void modal_frame(int light, int clear)
@@ -166,7 +221,10 @@ int main(void)
         envelope_gap(light);
         break_rate(light);
         mix_level(light);
+        master_wave_status(light);
+        settings_row(light);
         song_pill(light);
+        song_row_clearance(light);
         modal_frame(light, 0);
         modal_frame(light, 1);
     }
