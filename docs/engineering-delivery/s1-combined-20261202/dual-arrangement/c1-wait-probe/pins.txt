@@ -1,0 +1,11 @@
+75c5b2c4f69fd0017850723ae7cd2d80ee206309480712a4de068a0a1ad06b36  original
+5bbdb89831de9db5ec483cb1f33b51603cba0072f4583673f0fb26867ba1f453  ../emu/target/release/fm1-live
+93be791675847d2f6480aadc98db7fc0fd9a462fefb4acbea377088dfbd90873  ../forced6inline/build/nightly-direct-pro/smk37/x0x.elf
+970dd525e4bc5d6d08e41e43e89bb32007710445e74b465f220ef1ce1b65cff3  ../forced10inline/build/nightly-direct-pro/smk37/x0x.elf
+c3263c09b2f44f72f29142a98bc227b09360755681e0c9b91f828ed87502dd0f  ../inlinepair/build/nightly-direct-pro/smk37/x0x.elf
+b3e5349a336d2b56652e873d8e2a7f2667d6c14f4bcc9f6b8d808b28d1546ea1  ../forced6inline-pro-p867-900-directpair/run.fwsc
+ac5059fc45728a1a09844070b4937b56fbf9831c63e4197aee1b6e190c5ccc2c  ../forced6inline-pro-p867-900-directpair/flash.bin
+41eed26b0cf544b3d49fc14cdd79c1dbae71d6fd8474bece646daa9952bb1d8f  ../forced10inline-pro-p867-900-directpair/run.fwsc
+9b6e53df1f9d78392b7651d7ceda58c6ec848e5ca0b885202ec8aceec126fc37  ../forced10inline-pro-p867-900-directpair/flash.bin
+6b4962835ca8dd87ad81177a4caad67e754047bb2fe64448f9517550b6f907b9  ../inlinepair-pro-p867-900-directpair/run.fwsc
+5152dd60f86b2ad5cd27a3d9daa40949cde24b54f6e7a91299c7822b4d7bf9e8  ../inlinepair-pro-p867-900-directpair/flash.bin
