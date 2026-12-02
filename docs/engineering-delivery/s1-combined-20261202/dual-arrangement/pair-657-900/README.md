@@ -337,3 +337,37 @@ combined, Pro combined):
 - `e23eeb466c856c1368555ab8072fb97ae47d29bfef5e41f6837b74b9b20f7523`
 - `9e675c3f1add4103b95cc0cdaa25198135d39556a8ec9ed4e2ae77cd2b0159cd`
 - `995ad8605879ee37aacc8612d3f42fe70e5b4876d7d051aaf2f136c4079c02ef`
+
+## Predict quiet kind-0 phases across the existing eight-frame control interval
+
+[Opt-in patch](bl-k0-horizon.patch), `-DDNBOX_DIAG_S1_K0_HORIZON=1`
+on grouped baseline only (not combined with 808/Room). For a small
+constant phase step, test whether the full eight-sample interval stays
+in the stock quiet range without crossing the half-period wrap. Cache
+only those two derived booleans in the spare voice byte, clear at
+render entry or prepared updates, and keep the stock per-sample test
+for every false hint. No PCM buffering, layout, control-rate or audio
+algorithm change. Worker copies carry the hint with phase and countdown.
+
+An independent math test checked 336,000,000 windows and all
+502,423,680 samples on admitted intervals. Host tests required actual
+hint use and compared against the old check on 15,353,212 bank and
+799,547 directed samples. All 906 preset and 13 live edit audio/state
+digests matched after normalizing only the derived byte (alongside
+the existing baseline normalization).
+
+Pro ELF `d316c526c3cdd49bf187fe027de621fc72225df9c9d49bcc7e8d98a016cab7e6`,
+276 B XIP free, 688 B pool margin, 51,084 B permanent, 84,736 B
+delay-backed, zero queue, 6,978 checked copied-code relative transfers.
+
+| Pro 8.5 s | Baseline → horizon peak | XRUNs | Bad independent edges |
+| --- | ---: | ---: | ---: |
+| #657 + #900 | 13.019 → 13.034 ms | 170 → 168 | 337 → 334 / 669 |
+| Dual #827 | 13.510 → 13.492 ms | 175 → 175 | 350 → 350 / 669 |
+| Dual #900 authored ARP | 13.743 → 13.799 ms | 165 → 164 | 329 → 327 / 668 |
+| #827 + Chicago | 10.650 → 10.655 ms | 0 → 0 | 0 → 0 / 671 |
+
+Actual load, unchanged virtual NOR and byte-identical clean PCM
+verified. Guards unchanged. Gains are small, two hard peaks grow,
+and the release gate fails. Do not activate or treat it as a better
+base than the independently checked 808/Room combined experiment.
