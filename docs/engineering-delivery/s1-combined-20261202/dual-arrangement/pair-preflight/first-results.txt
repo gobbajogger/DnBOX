@@ -1,0 +1,2 @@
+120000 ARP windows: 61739 exact admissions including 5924 first-sample events; 58261 fallbacks; 51085 event windows
+120000 ARP windows: 61739 exact admissions including 5924 first-sample events; 58261 fallbacks; 51085 event windows
