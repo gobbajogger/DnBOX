@@ -154,18 +154,25 @@ int main(void)
         2, 18, 18, 2, 2, 2, 2, 2, 18, 9, 2, 2, 2, 2,
     };
     CHECK(sizeof original_lengths == 114);
-    unsigned coordinate = 0;
-    for (unsigned p = 0; p < sizeof original_lengths; p++) {
-        unsigned path=dv_path(p),offset=path&2047u,count=path>>11;
-        CHECK(count == original_lengths[p]);
-        CHECK(offset < sizeof DV_XY_PACKED);
-        for (unsigned i = 0; i < 2u * count; i++) {
-            float actual = (float)dv_coordinate_next(&offset) / 1000.0f;
-            CHECK(coordinate < sizeof reference_xy / sizeof reference_xy[0]);
-            CHECK(!memcmp(&actual, &reference_xy[coordinate], sizeof actual));
-            coordinate++;
+    unsigned coordinate = 0, original = 0;
+    for (unsigned kit = 0; kit < NKIT; ++kit) {
+        for (unsigned voice = 0; voice < NDRUM; ++voice) {
+            const dv_body_t *body = &DV_BODY[kit][voice];
+            for (unsigned p = 0; p < body->npoly; ++p) {
+                unsigned path = dv_path(body->first + p), offset = path & 2047u, count = path >> 11;
+                CHECK(original < sizeof original_lengths);
+                CHECK(count == original_lengths[original++]);
+                CHECK(offset < sizeof DV_XY_PACKED);
+                for (unsigned i = 0; i < 2u * count; ++i) {
+                    float actual = (float)dv_coordinate_next(&offset) / 1000.0f;
+                    CHECK(coordinate < sizeof reference_xy / sizeof reference_xy[0]);
+                    CHECK(!memcmp(&actual, &reference_xy[coordinate], sizeof actual));
+                    coordinate++;
+                }
+            }
         }
     }
+    CHECK(original == sizeof original_lengths);
     CHECK(coordinate == sizeof reference_xy / sizeof reference_xy[0]);
     printf("PASS bit-identical R22 coordinates: %u checks\n",checks);
     return 0;
