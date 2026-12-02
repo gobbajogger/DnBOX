@@ -394,7 +394,7 @@ static S1_GENERIC_CODE(osc_pair) float osc_pair(s1c_voice *v, float pos1, float 
     float o[2];
 #if S1_GENERIC_MORPH_CACHE
     const float vol[2] = {P(VOL1), P(VOL2)};
-#pragma clang loop unroll(disable)
+#pragma clang loop unroll(full)
     for (int i = 0; i < 2; ++i)
         o[i] = morph_decoded(&v->ph[i], v->osc_dt[i], s->prepared_voice.osc_kind[i],
                              s->prepared_voice.osc_frac[i], bl, v->osc_step[i]) * v->vamp * vol[i];
