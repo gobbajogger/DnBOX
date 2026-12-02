@@ -287,3 +287,53 @@ control guard stays zero and PCM matches exactly. All three heavy
 rows still invoke the guard. Room alone is not a universal improvement;
 a two-board combined experiment is separate. No physical hardware or
 shipping changes.
+
+## Combine exact 808 and Room changes on both models
+
+Apply [the two-stage 808 patch](d8-cym-hp1-stage.patch) and
+[the Room direct-state patch](room-direct-state.patch) to the grouped
+source with Room's diagnostic flag. No other DSP or policy change.
+Native Pro/Elite ELF SHA-256:
+
+- `487fb39392aa2c7286f4d153ab3eac79c49dfdd5197fef578f5063ba7f570d8e`
+- `8a3b846cc63fb5687b709aac2b6c5e7eed73ace8ed6c4180eff3969a3d1539e0`
+
+Pro/Elite XIP free 180/172 B, 688 B pool margin, 51,096 B permanent
+copied code and 84,816 B delay-backed, zero audio queue and the full
+delay ring. Both copied-code verification passes included 6,976 checked
+relative transfers. Virtual NOR unchanged. All 8.5-second tests verify
+actual preset load, roots, Room and Delay, both kits, BREAKs, and ARP
+where authored.
+
+| Phase-zero 8.5 s | Pro baseline → combined peak / XRUN / bad DMA | Elite baseline → combined peak / XRUN / bad DMA |
+| --- | --- | --- |
+| #657 + #900 | 13.019 / 170 / 337 → 12.838 ms / 163 / 324 | 12.964 / 168 / 335 → 12.872 ms / 162 / 322 |
+| Dual #827 | 13.510 / 175 / 350 → 13.394 ms / 175 / 350 | 13.487 / 175 / 350 → 13.396 ms / 175 / 350 |
+| Dual #900 authored ARP | 13.743 / 165 / 329 → 13.641 ms / 161 / 321 | 13.769 / 165 / 329 → 13.644 ms / 160 / 319 |
+| #827 + Chicago | 10.650 → 10.635 ms / 0 / 0 | 10.660 → 10.632 ms / 0 / 0 |
+
+Dual held cases independently score 669 edges/run and dual ARP 668.
+The control scores 671, with zero guard and byte-identical DAC output
+on both boards against the exact grouped reference. Each hard row
+still invokes the guard once. Failed output is not parity evidence.
+
+### Matched 24-second, +5 ms shifted #657 + #900
+
+| Model | Peak baseline → combined | XRUNs | Failed independent DMA edges |
+| --- | ---: | ---: | ---: |
+| Pro | 12.974 → 12.874 ms | 809 → 783 | 1,613 → 1,566 / 2,004 |
+| Elite | 12.971 → 12.867 ms | 806 → 784 | 1,611 → 1,568 / 2,004 |
+
+Full load and unchanged virtual NOR verified separately for every run;
+one guard each. The longer run confirms a small savings on both models,
+but the worst callback remains 2.065 ms over the release limit and
+misses many refills. Combined remains diagnostic. No release, hardware,
+sample, or installer writes.
+
+Raw independent DMA SHA-256 (Elite baseline, Pro baseline, Elite
+combined, Pro combined):
+
+- `e8d594535f4df027343f8f67de84807f7551d0774f5228248770f5870243a314`
+- `e23eeb466c856c1368555ab8072fb97ae47d29bfef5e41f6837b74b9b20f7523`
+- `9e675c3f1add4103b95cc0cdaa25198135d39556a8ec9ed4e2ae77cd2b0159cd`
+- `995ad8605879ee37aacc8612d3f42fe70e5b4876d7d051aaf2f136c4079c02ef`
