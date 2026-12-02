@@ -1,0 +1,48 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -949,11 +949,45 @@
+     fn observe_dma_store(&mut self, addr: u32, width: u32) {
+         if let Some(witness) = &mut self.dnbox_dma_witness {
+             witness.store(self.periph.cycles, addr, width);
+         }
++
++        // These shared addresses are pinned to the two Pro #827+Chicago ELFs.
++        // Observe post-store only; never perform guest or cycle-charging I/O.
++        if addr == 0x01c7c0e8 && width == 4 && !self.core1_charging {
++            self.dnbox_native_state_on_callback_end();
++        }
+         if self.dnbox_stage_words.iter().any(|&(a, sz)| addr < a + sz as u32 && addr + width > a) {
+             self.dnbox_stage_line(self.periph.cycles, addr, 0);
+         }
++    }
++
++    #[cold]
++    fn dnbox_native_state_on_callback_end(&self) {
++        use std::fmt::Write as _;
++        static TARGET: std::sync::OnceLock<Option<u32>> = std::sync::OnceLock::new();
++        let target = *TARGET.get_or_init(|| {
++            std::env::var("FM1_DNBOX_NATIVE_STATE_CALLBACK").ok()?.parse().ok()
++        });
++        let rd = |a| self.ram.read32(a - RAM_BASE);
++        const DBG: u32 = 0x01c7c0d8;
++        const OWNER: u32 = 0x01c61e88;
++        let done = rd(DBG+4);
++        if target != Some(done) || rd(DBG) != 0x44424731 || rd(DBG+16) != 0 {
++            return;
++        }
++        // Read only the contiguous prefix containing the selected v1 fields.
++        // Validate magic, phase and exact ELF in the consuming verifier.
++        let mut data = String::with_capacity(1974 * 2);
++        for i in 0..1974 {
++            write!(&mut data, "{:02x}", self.ram.read8(OWNER + i - RAM_BASE))
++                .expect("write to String");
++        }
++        // Identity fields are a separate validated projection input.
++        eprintln!("dnbox-state-end-v1,{},{},{},{:08x},{:08x},{:02x},{:02x},{}",
++            self.periph.cycles, self.periph.audio_halves, done,
++            rd(OWNER+3336), rd(OWNER+3720),
++            self.ram.read8(OWNER+5340-RAM_BASE), self.ram.read8(OWNER+5341-RAM_BASE), data);
+     }
+ 
+     #[cold]
+     fn dnbox_stage_line(&self, tick: u64, address: u32, edge: u64) {
