@@ -14,6 +14,7 @@ import tempfile
 
 from PIL import Image
 
+from native_routes import reference_images, themed_reference
 from run import exact_function
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -63,14 +64,14 @@ INPUTS = (
     "tests/ui_inventory/startup_loop.py", "tests/ui_inventory/run.py",
     "tests/host/smc_ui_test.c", "tests/host/smc_ui_test.sh", "host/x0x_host.c",
     "firmware/src/app/slots.c", "firmware/src/seq/sequencer.c",
+    "firmware/src/gfx.c", "firmware/src/ui_theme.h", "tests/ui_inventory/native_routes.py",
 )
 
 
 def main(output):
     output.mkdir(parents=True, exist_ok=True)
-    with (ROOT/"docs/lanes/fwui/screens/screen-index.tsv").open() as index:
-        splashes = {row["state_id"]: row for row in csv.DictReader(index, delimiter="\t")
-                    if row["state_id"] in SPLASH_IDS}
+    splash_digests = {name: hashlib.sha256(themed_reference(name, image).tobytes()).hexdigest()
+                      for name, image in reference_images(SPLASH_IDS).items()}
     with tempfile.TemporaryDirectory() as temporary:
         tmp = Path(temporary)
         for name in ("firmware","host","tools","tests","assets","experiments"):
@@ -108,11 +109,9 @@ def main(output):
                     digest=hashlib.sha256(rgb.tobytes()).hexdigest()
                     if digests.setdefault(path.stem,digest) != digest:
                         raise ValueError(f"inconsistent frame: {path.stem}")
-                    if path.stem in SPLASH_IDS:
-                        if digest != splashes[path.stem]["rgb_sha256"]:
-                            raise ValueError(f"archived splash differs: {path.stem}")
-                    else:
-                        rgb.save(output/path.name,optimize=True)
+                    if path.stem in splash_digests and digest != splash_digests[path.stem]:
+                        raise ValueError(f"archived splash differs in the new palette: {path.stem}")
+                    rgb.save(output/path.name,optimize=True)
     expected={"startup-store-cleared","update-hold-3","update-hold-2","update-hold-1",
               "update-hold-0","update-hold-cancelled","update-last-tick-release",
               "update-cancel-staggered","octave-tap-after-cancel"}
@@ -123,7 +122,7 @@ def main(output):
         raise ValueError("missing post-recovery splash or first UI frame")
     if set(case_frames["live-shadow"]) != {"boot-custom-text", "startup-sample-already-live"}:
         raise ValueError("missing live-slot control frame")
-    if digests["startup-recovered-splash"] != splashes["boot-custom-text"]["rgb_sha256"]:
+    if digests["startup-recovered-splash"] != splash_digests["boot-custom-text"]:
         raise ValueError("post-recovery splash differs from archived custom-text splash")
     if digests["startup-sample-recovered"] != digests["startup-sample-already-live"]:
         raise ValueError("first ordinary frame differs for identical restored and already-live sample")
@@ -132,20 +131,17 @@ def main(output):
         writer = csv.writer(dest, delimiter="\t", lineterminator="\n")
         writer.writerow(["state_id","scope","file","png_path_in_archive","rgb_sha256"])
         for state, digest in sorted(digests.items()):
-            row = splashes.get(state)
-            filename = "../../../screens/"+row["archive"] if row else state+".png"
-            writer.writerow([state, "normal-fm1_main/host-hardware", filename,
-                             row["png_path"] if row else "", digest])
+            writer.writerow([state, "normal-fm1_main/host-hardware", state+".png", "", digest])
     report = dict(
         status="PASS", registeredTest="ui-startup-loop", screenIndex="screen-index.tsv",
         sourceSha256=source_hashes, extractedInputSha256=generated_hashes,
-        stateIds=len(digests), newPngs=len(digests)-len(SPLASH_IDS),
+        stateIds=len(digests), newPngs=len(digests),
         archivedSplashComparisons=len(SPLASH_IDS), frameSize=[240,240],
         caseFrames=case_frames, captionInkPixels=masks, captionInkTotal=sum(masks.values()),
         rgbSha256=digests,
         bounds="All final caption masks match the native font, including antialiasing, within x3..213 and above the lower edge of the native header.",
         cases={
-            "recover": "Matching owner, erased live sample sector, valid shadow. Sixteen ordered 256-byte writes restore the complete sector before LCD initialization. The archived custom splash is reproduced and the first UI frame matches the already-live sample control after project initialization.",
+            "recover": "Matching owner, erased live sample sector, valid shadow. Sixteen ordered 256-byte writes restore the complete sector before LCD initialization. The custom splash matches the archived pixel positions in the approved palette and the first UI frame matches the already-live sample control after project initialization.",
             "live-shadow": "Matching owner, valid live sample and a different valid shadow. Startup clears the stale shadow without erasing or programming the live sample.",
             "normal": "Foreign owner with custom data, no pending sample shadow and stale OTA staging. Native owner reset restores the factory splash. Five OTA sectors clear. OLD DATA CLEARED expires. Releasing both octaves after the 1.. frame renders UPDATE MODE CANCELLED, then the notice expires.",
             "owned": "Matching owner, custom text splash, first ordinary frame without a clear notice.",

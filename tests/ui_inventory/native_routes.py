@@ -94,10 +94,10 @@ def board_image(path):
     return Image.frombytes("RGB", (240, 240), bytes(rgb))
 
 
-def reference_images():
+def reference_images(states=ARCHIVED):
     with (SCREENS / "screen-index.tsv").open() as f:
-        rows = [r for r in csv.DictReader(f, delimiter="\t") if r["state_id"] in ARCHIVED]
-    if len(rows) != len(ARCHIVED):
+        rows = [r for r in csv.DictReader(f, delimiter="\t") if r["state_id"] in states]
+    if {r["state_id"] for r in rows} != states or len(rows) != len(states):
         raise ValueError("missing or duplicate archived state")
     images = {}
     for archive in {r["archive"] for r in rows}:
@@ -110,8 +110,45 @@ def reference_images():
     return images
 
 
+def shade_rgb565(base, ink, *coverages):
+    """Apply the native 4-bit text coverage to quantized RGB565 channels."""
+    quantized_base = tuple(value >> shift for value, shift in zip(base, (3, 2, 3)))
+    quantized_ink = tuple(value >> shift for value, shift in zip(ink, (3, 2, 3)))
+    for alpha in coverages:
+        quantized_base = tuple((b * (15 - alpha) + c * alpha) // 15
+                               for b, c in zip(quantized_base, quantized_ink))
+    return tuple(value * 255 // maximum for value, maximum in zip(quantized_base, (31, 63, 31)))
+
+
+def themed_reference(name, archive):
+    """Project approved dark palette colors onto the archived pixel positions."""
+    old_base, new_base = (5, 10, 13), (8, 12, 16)
+    old_white, new_white = (222, 231, 223), (233, 238, 238)
+    amber, gray, dim, warning = (255, 184, 70), (156, 170, 168), (128, 146, 148), (255, 80, 60)
+
+    def ramp(old, new):
+        return {shade_rgb565(old_base, old, a): shade_rgb565(new_base, new, a) for a in range(16)}
+
+    fault_red = shade_rgb565(old_base, (160, 0, 0), 15)
+    colors = {fault_red: fault_red} | ramp(old_white, new_white) | ramp(amber, amber) | ramp(gray, gray) | ramp(warning, warning)
+    # Two antialiased glyph-edge pixels overlap in the archived safe-mode title.
+    colors[shade_rgb565(old_base, amber, 2, 3)] = shade_rgb565(new_base, amber, 2, 3)
+    # The dim BREAK footer shares some quantized shades with gray captions.
+    footer = ramp(dim, dim)
+    has_footer = name == "boot-default" or name.startswith("boot-post-crash-")
+    rgb = archive.tobytes()
+    pixels = zip(rgb[0::3], rgb[1::3], rgb[2::3])
+    projected = Image.new("RGB", archive.size)
+    try:
+        projected.putdata([(footer if has_footer and 154 <= i // 240 < 170 else colors)[pixel]
+                           for i, pixel in enumerate(pixels)])
+    except KeyError as exc:
+        raise ValueError(f"unknown archived palette color for {name}: {exc.args[0]}") from exc
+    return projected
+
+
 def compare(tmp, output):
-    reference = reference_images()
+    reference = {name: themed_reference(name, img) for name, img in reference_images().items()}
     bg = reference["boot-safe-mode"].getpixel((0,0))
     clear = Image.new("RGB", (240,240), bg)
     for name in CLEAR:
@@ -215,12 +252,12 @@ def main(output):
     report = dict(status="PASS", evidenceKind="Complete production wrappers with modeled board endpoints",
                   startup="Complete fm1_cstart control flow with RAM linker regions, through the fm1_main RAM-only prefix to the end of its crash notice, or the complete safe-mode branch.",
                   functions=["fm1_cstart", "lcd_init", "panel_setup", "safe_main", "fm1_fault", "enter_uboot"],
-                  geometry="All pixels equal independently archived frames or their explicitly composed references.",
+                  geometry="All pixels match digest-checked archived positions in the approved dark palette, including frames composed from those references.",
                   failedUpdateRepaintNegativeControl=no_repaint,
                   waveFallback=waveform, geometryNegativeControl=negative, archivedFrames=len(ARCHIVED), additionalFrames=len(frames)-len(ARCHIVED),
                   rgbSha256=frames, inputSha256={p:sha((ROOT/p).read_bytes()) for p in inputs})
     (output / "report.json").write_text(json.dumps(report, indent=2)+"\n")
-    print(f"PASS {len(frames)} actual 240x240 host frames, {len(ARCHIVED)} exact archive matches")
+    print(f"PASS {len(frames)} actual 240x240 host frames, {len(ARCHIVED)} palette-adjusted archive matches")
 
 
 if __name__ == "__main__":
