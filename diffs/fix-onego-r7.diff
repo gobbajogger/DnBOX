@@ -1,0 +1,631 @@
+diff --git a/firmware/src/app/ui.c b/firmware/src/app/ui.c
+index 878db4df9..ae75fe95b 100644
+--- a/firmware/src/app/ui.c
++++ b/firmware/src/app/ui.c
+@@ -6202,6 +6202,42 @@ static void rbox(int32_t x,int32_t y,int32_t w,int32_t h,int32_t r,uint16_t c)
+ static void rframe(int32_t x,int32_t y,int32_t w,int32_t h,int32_t r,uint16_t c)
+ { rounded_box(x,y,w,h,r,c,1); }
+ 
++/* 1 while this frame draws the knob readout box over the bottom band: a page
++ * panel that the readout's clear cuts off above the box closes there instead,
++ * and a label the box covers is not left as a sliver beside it. */
++static uint8_t readout_box;
++/* 1 when an 8-row line whose top is main-area row y would be cut by that box */
++static UI_DRAW int readout_covers(int y)
++{ return readout_box && y + 8 > BAND_H + 14 && y < BAND_H + 14 + 50; }
++
++/* The foot of a night_panel (edge ring, face inside) whose last row is yb: the
++ * two bottom corners and the bottom edge, over what is already painted above
++ * them. A page panel the readout's clear cuts off closes with it, rounded as
++ * the page's own panel is. */
++static UI_DRAW void panel_foot(int x,int yb)
++{
++    enum { r = RMAX };                                   /* UI_PANEL_RADIUS */
++    int w=240-2*x;                                       /* BREAK GEN x3 w234 ringed; drum MIX x4 w232 fill-only */
++    int fill=x==4;
++    uint16_t face=SOUND_FACE, edge=fill?face:SOUND_EDGE;
++    /* A fill-only panel (drum MIX) already holds its face and the selected
++     * strip's highlight: clip those pixels to the arc, do not refill the
++     * corner with face (that left a square notch in the highlight). A ringed
++     * panel's corner tiles are cleared and drawn again as edge, then face
++     * inset one pixel, the way surface_panel paints them. */
++    for(int side=0;side<2;side++)
++        for(int j=0;j<r;j++)for(int i=0;i<r;i++){
++            uint32_t a=corner_fill_at(r,j,i);
++            int px=side?x+w-1-i:x+i, py=yb-j;
++            px_blend(px,py,C_BLACK,fill?16u-a:16u);
++            if(!fill){
++                px_blend(px,py,edge,a);
++                if(i&&j)px_blend(px,py,face,corner_fill_at(r-1,j-1,i-1));
++            }
++        }
++    if(!fill)cv_rect(x+r,yb,w-2*r,1,edge);
++}
++
+ /* the radius that suits a box of height h: soft, never round */
+ static int32_t rad_of(int32_t h) { return h >= 30 ? 6 : h >= 18 ? 4 : h >= 9 ? 3 : 2; }
+ static void box(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c) { rbox(x, y, w, h, rad_of(h < w ? h : w), c); }
+@@ -6326,6 +6362,8 @@ static UI_DRAW void ui_pictogram(int x,int y,int glyph,int scale,uint16_t ink)
+ #if X0X_CANVAS_TAPE
+     if (cv_tape_capturing) { CV_RECORD(CVT_ICON, y, y+9*scale, x,y,glyph,scale,ink); return; }
+ #endif
++    /* UI_G_COUNT: a page panel's foot under the readout (panel_foot, last row y+8) */
++    if (glyph==UI_G_COUNT) { panel_foot(x,y+8); return; }
+     if ((unsigned)glyph>=UI_G_COUNT || scale<1 || scale>3) return;
+     for (int row=0;row<9;row++) {
+         uint16_t bits=ui_pictogram_row((unsigned)glyph,(unsigned)row);
+@@ -6791,7 +6829,9 @@ static UI_DRAW void draw_303(int band, int gen)
+             int y = note_y(n, lo, hi) - o;
+             put_note(t, n);
+             cv_rect(SEQ_GRID_X, y + 2, 240 - SEQ_GRID_X, 1, C_LINE);
+-            cv_text(1, y - 4, &FONT_XS, t, C_DIM);
++            /* a note name the readout box covers is not left as its first letter beside it */
++            if (!readout_covers(y - 4 + o))
++                cv_text(1, y - 4, &FONT_XS, t, C_DIM);
+         }
+     }
+     for (c = 0; c < 16; c++) {
+@@ -7224,7 +7264,9 @@ static UI_DRAW void draw_home_live(int band)
+             put_s(put_s(identity,engine),voice?" B":" A");name=identity;
+         }
+         cv_text(8,y+1,&FONT_T,name,col);
+-        cv_text(8,y+11,&FONT_T,range,SOUND_GRAY);
++        /* a pill's range line the readout box would cut through is not left half drawn */
++        if(!readout_covers(y+11+off))
++            cv_text(8,y+11,&FONT_T,range,SOUND_GRAY);
+         for(int c=0;c<16;c++) {
+             int x=85+c*9,on=(bits>>c)&1u;
+             cv_rect(x,y+5,7,10,base+c<len?SOUND_EDGE:SOUND_SIDE);
+@@ -7246,7 +7288,9 @@ static UI_DRAW void draw_home(int band)
+     int sw=tw(&FONT_T,status)+10;
+     rbox(237-sw,3-off,sw,14,7,SOUND_FACE);
+     text_r(232,6-off,&FONT_T,status,SOUND_GRAY);
+-    rbox(3,20-off,234,112,UI_PANEL_RADIUS,SOUND_FACE);
++    /* under the readout the panel ends, rounded, in the gap above the BREAK row (screen y93):
++     * the 808 cells keep the page's 2 px face margin round their last corner */
++    rbox(3,20-off,234,readout_box?BAND_H-15:112,UI_PANEL_RADIUS,SOUND_FACE);
+     for(int c=0;c<16;c++) {
+         char n[4];put_i(n,c0+c+1);
+         text_c(HOME_X0+5+c*12,24-off,&FONT_T,n,SOUND_GRAY);
+@@ -7299,7 +7343,7 @@ static UI_DRAW void draw_song(int band)
+         int row = band * 6 + r, y = r * 11, k = top + row - 1;
+         char t[8];
+         if (row == 0) {                                /* the heading */
+-            cv_text(4, vc(&FONT_XS, y, 11), &FONT_XS, "BAR", C_GRAY);
++            cv_text(8, vc(&FONT_XS, y, 11), &FONT_XS, "BAR", C_GRAY);
+             for (int pos = 0; pos < NPARTS; pos++) {
+                 p = part_at(pos);
+                 text_c(song_x[pos], vc(&FONT_XS, y, 11), &FONT_XS, part_display(p), PART_COL[p]);
+@@ -7308,10 +7352,10 @@ static UI_DRAW void draw_song(int band)
+         }
+         if (k > sg->len || k >= NSONG)
+             break;
+-        surface_panel(0,y,236,11,k==ui.song_sel,k==ui.song_sel?SOUND_SELECT:SOUND_FACE,
++        surface_panel(3,y,234,11,k==ui.song_sel,k==ui.song_sel?SOUND_SELECT:SOUND_FACE,
+                       k==ui.song_sel?SOUND_SELECT_EDGE:SOUND_EDGE,SOUND_SIDE);
+         put_i(t, k + 1);
+-        cv_text(4, vc(&FONT_XS, y, 11), &FONT_XS, t, k == ui.song_sel ? C_WHITE : C_GRAY);
++        cv_text(8, vc(&FONT_XS, y, 11), &FONT_XS, t, k == ui.song_sel ? C_WHITE : C_GRAY);
+         if (seq.song_on && seq.playing && k == seq.song_pos)
+             play_icon(26, y + 1, seq.song_rec ? RGB(255, 80, 70) : C_WHITE);
+         if (k == sg->len) {                            /* one past the end: where the song grows */
+@@ -7722,6 +7766,39 @@ static UI_DRAW void draw_perf(int band)
+ }
+ #endif
+ 
++/* Where the readout's clear starts in the bottom band (band rows): below
++ * the page row that crosses the band edge, so that row stays whole. */
++static int readout_clear_y(void)
++{
++    if (ui.view == V_FX)
++        return 14 + 3 * 15 + 13 - BAND_H;            /* below the CHICAGO send row */
++#if X0X_UI_PERF
++    if (ui.view == V_PERF)                            /* below the first stage row, clear of the box */
++#if X0X_LCD_TRACE && !defined(X0X_HOST)
++        return 0;                                     /* the trace rows: a different table */
++#else
++        return perf.test < 0 ? 12 : 0;
++#endif
++#endif
++    if (ui.view == V_MIX) {
++        if (drum_mix_page() >= 0)                     /* the fader bank stays down to the box */
++            return 14;
++        /* the channel strips' names stay; MASTER and WAVE start their panels at the band top */
++        return ui.page[V_MIX][0] < MIX_FIRST_KIT_PAGE + NKIT ? 13 : 0;
++    }
++    if (ui.view == V_HOME)                            /* PATTERNS: the panel's foot is in the gap above the BREAK row;
++                                                       * LIVE STEPS: below the BREAK pill, which runs on behind the box whole */
++        return ui.home_live ? 18 + 2 * 24 + 22 - BAND_H : 94 - MAIN_Y - BAND_H;
++    if (ui.view == V_SONG)
++        return 0;
++    if (is_drum())                                    /* the step grid: below the row across the edge */
++        return (BAND_H - 1 + DROW - 1) / DROW * DROW + 1 - BAND_H;
++    if (is_303())                                     /* the roll stays; its caption line goes */
++        return 122 - BAND_H;
++    return 95 - MAIN_Y - BAND_H;                      /* BREAK: below the slice numbers and the panel's foot */
++}
++
++
+ /* the readout: the knob being turned, large, across the bottom band */
+ static UI_DRAW void draw_readout(void)
+ {
+@@ -7759,6 +7836,12 @@ static UI_DRAW void draw_readout(void)
+         }
+     }
+     pref_value(r, num, unit);
++    /* A master value with no leading number (FILTER "OFF") comes back as a bare unit:
++     * it is the value, in the big face like every other boxed value and the page's own. */
++    if (r.kind == R_ENG && r.a == T_MST && !num[0] && unit[0]) {
++        put_s(num, unit);
++        unit[0] = 0;
++    }
+     if (r.kind == R_BPRESET) {
+         const char *name = original_sound_name((unsigned)engine_bass_requested_bank(r.b),
+                                                (unsigned)engine_bass_requested_preset(r.b));
+@@ -7786,6 +7869,14 @@ static UI_DRAW void draw_readout(void)
+             }
+         }
+         ly = vc(vf, by, bh);
++        /* No page glyph is left sliced around the box: the band is cleared
++         * full width from the first page row the top band does not reach. */
++        int clear_y = readout_clear_y();
++        cv_rect(0, clear_y, 240, BAND_H - clear_y, C_BLACK);
++        /* BREAK GEN: the slice panel ends here; drum MIX: the fader panel ends at the box.
++         * Through ui_pictogram so the production tape records it and paints it on replay. */
++        if ((ui.view == V_GEN && ui.part == PART_BRK) || (ui.view == V_MIX && drum_mix_page() >= 0))
++            ui_pictogram(ui.view == V_MIX ? 4 : 3, clear_y - 9, UI_G_COUNT, 1, 0);
+         box(bx, by, bw, bh, C_BLACK);
+         frame(bx, by, bw, bh, part_col());
+         cv_text(bx + 12, vc(&FONT_B, by, bh), &FONT_B, nm, C_GRAY);
+@@ -8009,15 +8100,12 @@ static void cv_capture_modal(cv_modal_scene *s)
+ static UI_DRAW void draw_ask(int band, const cv_modal_scene *s)
+ {
+     uint16_t red = RGB(255, 80, 60);
++    /* One rounded outline from y10 of the first band to y44 of the second. */
++    frame(6, 10 - band * BAND_H, 228, BAND_H + 35, red);
+     if (band == 0) {
+-        frame(6, 10, 228, 62, red);
+-        cv_rect(7, 71, 226, 1, s->bg);
+         text_c(120, 24, &FONT_B, s->text.ask[0], s->white);
+         text_c(120, 46, &FONT_S, s->text.ask[1], s->gray);
+     } else {
+-        cv_rect(6, 0, 1, 44, red);
+-        cv_rect(233, 0, 1, 44, red);
+-        cv_rect(7, 44, 226, 1, red);
+         box(22, 10, 92, 24, red);
+         text_c(68, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_SEL " YES", s->bg);
+         frame(126, 10, 92, 24, s->gray);
+@@ -8044,15 +8132,12 @@ static UI_DRAW void draw_help(int band, const cv_modal_scene *s)
+ static UI_DRAW void draw_ask(int band)
+ {
+     uint16_t red = RGB(255, 80, 60);
++    /* One rounded outline from y10 of the first band to y44 of the second. */
++    frame(6, 10 - band * BAND_H, 228, BAND_H + 35, red);
+     if (band == 0) {
+-        frame(6, 10, 228, 62, red);
+-        cv_rect(7, 71, 226, 1, C_BLACK);
+         text_c(120, 24, &FONT_B, ui.ask_q[0], C_WHITE);
+         text_c(120, 46, &FONT_S, ui.ask_q[1], C_GRAY);
+     } else {
+-        cv_rect(6, 0, 1, 44, red);
+-        cv_rect(233, 0, 1, 44, red);
+-        cv_rect(7, 44, 226, 1, red);
+         box(22, 10, 92, 24, red);
+         text_c(68, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_SEL " YES", C_BLACK);
+         frame(126, 10, 92, 24, C_GRAY);
+@@ -8202,6 +8287,10 @@ static UI_DRAW void draw_main(void)
+     int envelope = readout && adsr_touch_active();
+     if (!readout)
+         ui.touched = -1;
++    readout_box = (uint8_t)(readout && !envelope &&
++        !(ui.part==PART_BRK && (ui.view==V_PART || ui.view==V_SEQ)) &&
++        !(ui.brk_choice_on && engine_brk_preview_active()) &&
++        !(ui.view == V_PART && (is_drum() || is_303())));
+ #if BOARD_SMK37
+     {
+         /* Clip mode: the main area shows the clip grid (main_fm1.c smk_clip_lcd_draw).
+@@ -8316,10 +8405,7 @@ static UI_DRAW void draw_main(void)
+             draw_303(band, ui.view == V_GEN);
+         else
+             draw_break(band);
+-        if (band == 1 && readout && !envelope &&
+-            !(ui.part==PART_BRK && (ui.view==V_PART || ui.view==V_SEQ)) &&
+-            !(ui.brk_choice_on && engine_brk_preview_active()) &&
+-            !(ui.view == V_PART && (is_drum() || is_303())))
++        if (band == 1 && readout_box)
+             draw_readout();
+ #if X0X_UI_SMALL_CANVAS
+ #if X0X_CANVAS_TAPE
+@@ -9207,7 +9293,9 @@ static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
+     ui_adsr_t e;
+     int k,touched=active && ui.touched>=0 && ui.touched<4 &&
+         (int32_t)(ui.touch_until-plat_ms())>0?ui.touched:-1,edited=-1;
+-    int x0=13,y0=y+h-5,top=y+22,xs[5];
++    /* A/D/S/R sit 3 blank rows under the row title, as every other row's
++     * labels do; the graph keeps its 3 rows under them. */
++    int x0=13,y0=y+h-5,top=y+25,xs[5];
+     uint16_t col=active?matrix_col():SOUND_WHITE,hi=SOUND_INK;   /* inactive: the inactive-row ink */
+     float dur[3];
+     adsr_values(&e,p);
+@@ -9286,11 +9374,11 @@ static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
+             put_s(end, active ? "" : num);
+             /* The selected run's taller value font rises 1 px above the caption;
+              * keep it clear of the row header's last ink row. */
+-            strip_value(31+e.slot[k]*59,y+(active?9:8)-off,active ? num : label,unit,edited==k?hi:SOUND_GRAY,active ? label : 0);
++            strip_value(31+e.slot[k]*59,y+(active?12:11)-off,active ? num : label,unit,edited==k?hi:SOUND_GRAY,active ? label : 0);
+             continue;
+         }
+         physical_stage_label(label,e.slot[k],"ADSR"[k],matrix_value(pg.r[p][e.slot[k]]));
+-        text_c(31+e.slot[k]*59,y+8-off,&FONT_T,label,edited==k?hi:SOUND_GRAY);
++        text_c(31+e.slot[k]*59,y+11-off,&FONT_T,label,edited==k?hi:SOUND_GRAY);
+     }
+     {   /* Native state1 contains both decay and sustain. Classify within 1% of S.
+          * Cursor level is always the live EG; the horizontal axis names stages. */
+@@ -9557,10 +9645,12 @@ static UI_DRAW int control_glyph(pref_t r,int val,int cx,uint16_t col)
+             int x=left+(j%4)*10,y=30+(j/4)*10;
+             rbox(x,y,7,7,1,j<=q*7/127?col:C_LINE);
+         }
+-    } else if(r.kind==R_DRATE || r.kind==R_BRATE) {
++    } else if(r.kind==R_DRATE || r.kind==R_BRATE || r.kind==R_BRKRATE) {
+         cv_rect(left,38,37,1,C_LINE);
+-        /* Pips show actual step starts within one quarter note (24 clocks). */
+-        int ticks=seq_rate_ticks(val);
++        /* Pips show actual step starts within one quarter note (24 clocks).
++         * BREAK stores the same pattern.h RATE_16/8/4 behind its 3 positions (0, 1, 2). */
++        _Static_assert(RATE_4 == RATE_8 + 1, "BREAK RATE positions 1 and 2 are RATE_8 and RATE_4");
++        int ticks=seq_rate_ticks(r.kind==R_BRKRATE?(val?val+RATE_8-1:RATE_16):val);
+         for(int tick=0;tick<24;tick+=ticks)
+             cv_rect(left+1+(tick*36+12)/24,31,2,15,col);
+     } else if(r.kind==R_BDIR) {
+@@ -10070,7 +10160,8 @@ static UI_DRAW void drum_mix_level(pref_t r, int val)
+     int ceiling = (int)(q * 7 + .5f);
+     int lit = drum_live(r, &age, &env) ? (int)(q * env * 7 + .5f) : 0;
+     for (int i = 0; i < 7; i++) {
+-        int h = 5 + i * 23 / 6;
++        /* tallest bar tops out 3 rows under the LEVEL label of the label row */
++        int h = 5 + i * 16 / 6;
+         cv_rect(9 + i * 45 / 6, 47 - h, 3, h,
+                 i < lit ? C_WHITE : i < ceiling ? PART_COL[drum_mix_page()] : RGB(41,56,57));   /* the kit's colour */
+     }
+@@ -10306,6 +10397,32 @@ static UI_DRAW void knob_tag(char *t)
+ #if X0X_CANVAS_TAPE
+ #include "canvas_tape_replay.h"
+ #endif
++/* Column labels stay centred on their control unless that would put one on
++ * the x3/x236 panel border: then it sits inside it, from x8 under the panel
++ * title (as the page's COMPLEXITY does) to x233 (as RETRIG 8X already does),
++ * and a neighbour it would now run into gives way to keep 8 blank px,
++ * clearly more than a word space. Labels that already fit do not move. */
++static UI_DRAW void knob_label_xs(const int32_t w[4], int32_t x[4])
++{
++    enum { LABEL_L = 8, LABEL_R = 234, LABEL_GAP = 8 };
++    int i, j, k;
++    for (i = 0; i < 4; i++) {
++        x[i] = i * 60 + 30 - w[i] / 2;
++        if (w[i] <= 0) continue;
++        if (x[i] < LABEL_L) x[i] = LABEL_L;
++        if (x[i] + w[i] > LABEL_R) x[i] = LABEL_R - w[i];
++    }
++    /* k 0..2: a right-edge label (3..1) pushes left; k 3..5: a left-edge label (0..2) pushes right */
++    for (k = 0; k < 6; k++) {
++        int s = k < 3 ? -1 : 1;
++        i = k < 3 ? 3 - k : k - 3;
++        for (j = i + s; (unsigned)j < 4u && w[j] <= 0; j += s) {}
++        if ((unsigned)j >= 4u || w[i] <= 0) continue;
++        if (s < 0) {
++            if (x[j] + w[j] + LABEL_GAP > x[i] && x[i] + w[i] == LABEL_R) x[j] = x[i] - LABEL_GAP - w[j];
++        } else if (x[i] + w[i] + LABEL_GAP > x[j] && x[i] == LABEL_L) x[j] = x[i] + w[i] + LABEL_GAP;
++    }
++}
+ static UI_DRAW void draw_knobs(void)
+ {
+     static uint32_t last_sig;
+@@ -10411,6 +10528,10 @@ static UI_DRAW void draw_knobs(void)
+         return;
+     }
+     uint16_t control_col=mix_kit>=0?PART_COL[mix_kit]:part_col();   /* the kit's own colour: 808 MIX in 808 red */
++    int32_t label_w[4], label_x[4];
++    for (i = 0; i < 4; i++)
++        label_w[i] = pref_desc(pg.r[pgi][i]) ? tw(&FONT_XS, caps_of(pref_name(pg.r[pgi][i]))) : 0;
++    knob_label_xs(label_w, label_x);
+     for (i = 0; i < 4; i++) {
+         pref_t r = pg.r[pgi][i];
+         const x0x_param_t *d = pref_desc(r);
+@@ -10420,7 +10541,7 @@ static UI_DRAW void draw_knobs(void)
+         if (!d)
+             continue;
+         /* Selection is the label/value color; no independent tile or relief. */
+-        text_c(cx, vc(&FONT_XS, mix_kit >= 0 && i == 0 ? 66 : 13, 10), &FONT_XS, caps_of(pref_name(r)), touched ? C_WHITE : C_GRAY);
++        cv_text(label_x[i], vc(&FONT_XS, 13, 10), &FONT_XS, caps_of(pref_name(r)), touched ? C_WHITE : C_GRAY);
+         val = pref_get(r);
+         if (lock_step() >= 0) {                        /* a held step: its own value (amber mark: locked) */
+             int lv = lock_of(r, lock_step());
+@@ -10456,8 +10577,10 @@ static UI_DRAW void draw_knobs(void)
+             cell_value(cx-(r.kind==R_ENG && r.a==T_MST && r.c==MST_PUMP),
+                        vc(&FONT_B,53,13),num,unit,touched?C_WHITE:C_HI);
+     }
+-    if(ui.part==PART_BRK && ui.view==V_SEQ && ui.overlay==O_NONE && ui.help)
+-        break_seq_page0_slices();
++    /* Help and the SEL list draw this box with the shared strip: the page's
++     * A/B SLICES stay beside RATE there too. */
++    if(ui.part==PART_BRK && ui.view==V_SEQ && (ui.overlay==O_LIST || (ui.overlay==O_NONE && ui.help)))
++        break_seq_page0_slices(BREAK_HELP_DY);
+     if(ui.view==V_SEQ && ui.overlay==O_NONE && !ui.help)draw_step_lane();
+     cv_commit_knobs(3);
+ }
+diff --git a/firmware/src/app/ui_break_layout_controls.h b/firmware/src/app/ui_break_layout_controls.h
+index 433bf5680..bd9a40a4c 100644
+--- a/firmware/src/app/ui_break_layout_controls.h
++++ b/firmware/src/app/ui_break_layout_controls.h
+@@ -34,15 +34,18 @@ static int break_groove_pips(pref_t r,int value,int cx,uint16_t col)
+     return 1;
+ }
+ static const int16_t break_knob_cx[4]={32,90,149,207};
+-/* SEQ page 0 only. Same words, centres, face, and canvas y on the page and
+- * on help, so the A/B SLICES of that box cannot drift from each other. */
+-static void break_seq_page0_slices(void)
++/* Help draws this box with the shared strip, whose RATE glyph sits 13 rows
++ * lower than the page's (cv_oy-13 below); its slices move with it. */
++#define BREAK_HELP_DY 13
++/* SEQ page 0 only. Same words, centres and face on the page and on help,
++ * at the same offset from the RATE glyph, so the A/B SLICES stay beside it. */
++static void break_seq_page0_slices(int dy)
+ {
+     if(ui.view!=V_SEQ || cur_page()!=0) return;
+     for(int b=0;b<2;b++){
+         char t[20];
+         put_i(put_s(t,b?"B SLICES ":"A SLICES "),(int)brk_slice_count(&cur_pat()->brk,b));
+-        text_c(break_knob_cx[b+1],vc(&FONT_T,24,10),&FONT_T,t,C_GRAY);
++        text_c(break_knob_cx[b+1],vc(&FONT_T,24+dy,10),&FONT_T,t,C_GRAY);
+     }
+ }
+ static void break_layout_controls(void)
+@@ -69,12 +72,8 @@ static void break_layout_controls(void)
+         /* Canonical body occupies173..191; preserve existing glyph value law
+          * while moving its established y28 body to the new y15 local cell. */
+         int old_oy=cv_oy;cv_oy-=13;
+-#if X0X_GFINAL_CHANCE_PROBE
+-        chance_knob_status[i]=(uint8_t)chance_native_knob(r,d,val,cx);
+-        if(chance_knob_status[i]==CHANCE_DRAWN) {
+-            /* Canonical body at local y15 via the existing cv_oy=-13. */
+-        } else
+-#endif
++        /* The chance controls (ROLL, RETRIG, B CHANCE) draw the shared ramp
++         * meter here too, in either palette, the same as light and every help. */
+         if(!(break_groove_pips(r,val,cx,part_col())||perform_glyph(r,val,cx,part_col())||control_glyph(r,val,cx,part_col()))&&d->names&&d->max<12){
+             int n=d->max+1,pw=n>6?3:6,w=n*(pw+2)-2;
+             for(int k=0;k<n;k++)box(cx-w/2+k*(pw+2),33,pw,9,k==val?part_col():C_LINE);
+@@ -85,5 +84,5 @@ static void break_layout_controls(void)
+     }
+     /* The read-only slice counts sit centred in the empty cells beside
+      * RATE (one column each), not bunched in a corner. */
+-    break_seq_page0_slices();
++    break_seq_page0_slices(0);
+ }
+diff --git a/tests/host/chicago_adsr_graph_test.c b/tests/host/chicago_adsr_graph_test.c
+index eab3d8aa6..356d655ac 100644
+--- a/tests/host/chicago_adsr_graph_test.c
++++ b/tests/host/chicago_adsr_graph_test.c
+@@ -138,8 +138,10 @@ static void set_env(int a, int d, int s, int r)
+      * the next audio block, as on the device. Let two blocks run. */
+     run_ms(12);
+ }
+-/* Panel geometry from draw_part_sound: four 49 px rows on a 50 px step. */
+-enum { ROW_Y = 4 + 3 * 50, ROW_H = 49, GX0 = 13, GW = 214 };
++/* Panel geometry from draw_part_sound: four 49 px rows on a 50 px step.
++ * The graph starts GRAPH_TOP under the row: the A/D/S/R labels sit 3 blank
++ * rows under the row title, and the graph 3 rows under them. */
++enum { ROW_Y = 4 + 3 * 50, ROW_H = 49, GX0 = 13, GW = 214, GRAPH_TOP = 25 };
+ static void layout(int xs[5], float dur[3], ui_adsr_t *e)
+ {
+     adsr_values(e, env_page());
+@@ -147,7 +149,7 @@ static void layout(int xs[5], float dur[3], ui_adsr_t *e)
+ }
+ static int curve_y(int x, uint16_t c)  /* topmost curve pixel in a column, or -1 */
+ {
+-    for (int y = ROW_Y + 22; y <= ROW_Y + ROW_H - 5; y++)
++    for (int y = ROW_Y + GRAPH_TOP; y <= ROW_Y + ROW_H - 5; y++)
+         if (fb[(MAIN_Y + y) * 240 + x] == swap16(c)) return y;
+     return -1;
+ }
+@@ -158,7 +160,7 @@ static void render_check(int a, int d, int s, int r)
+     ui.touched = -1; now_ms += 50; ui_frame();
+     layout(xs, dur, &e);
+     uint16_t c = matrix_col();
+-    int top = ROW_Y + 22, y0 = ROW_Y + ROW_H - 5; /* K5-K8 readouts reserve the upper 8 px. */
++    int top = ROW_Y + GRAPH_TOP, y0 = ROW_Y + ROW_H - 5; /* K5-K8 readouts reserve the rows above. */
+     /* Layout: ordered, every timed stage visible, fixed right edge. */
+     CHECK(xs[0] == GX0 && xs[4] == GX0 + GW);
+     for (int k = 0; k < 4; k++) CHECK(xs[k + 1] > xs[k]);
+@@ -218,7 +220,7 @@ int main(void)
+         *page_of(V_PART) = 0; build_pages(); ui.touched = -1; now_ms += 50; ui_frame();
+         CHECK(adsr_row(p) && cur_page() != p);
+         int lit = 0, xs[5]; float dur[3]; ui_adsr_t e; layout(xs, dur, &e);
+-        int top = ROW_Y + 22, y0 = ROW_Y + ROW_H - 5;
++        int top = ROW_Y + GRAPH_TOP, y0 = ROW_Y + ROW_H - 5;
+         int ys = y0 - (int)(e.sustain * (float)(y0 - top) + 0.5f);
+         for (int x = xs[2] + 2; x < xs[3] - 1; x++) lit += fb[(MAIN_Y + ys) * 240 + x] == swap16(SOUND_WHITE);
+         CHECK(lit >= xs[3] - xs[2] - 4);
+diff --git a/tests/host/ui_break_seq_page0_help_slices_test.c b/tests/host/ui_break_seq_page0_help_slices_test.c
+index be04797b0..9b2ddab62 100644
+--- a/tests/host/ui_break_seq_page0_help_slices_test.c
++++ b/tests/host/ui_break_seq_page0_help_slices_test.c
+@@ -1,4 +1,7 @@
+-/* BREAK SEQ page 0 help keeps the page's A/B SLICES in the empty cells beside RATE. */
++/* BREAK SEQ page 0 help keeps the page's A/B SLICES in the empty cells beside
++ * RATE, at the same offset from the RATE glyph as on the page: the help box
++ * draws RATE 13 rows lower, so the slices move down with it. The SEL list's
++ * footer draws the same box, so it shows them the same way on every row. */
+ #define SMC_UI_MAIN unused_smc_ui_main
+ #include "smc_ui_test.c"
+ 
+@@ -19,13 +22,40 @@ static void paint(int help, int page, int light)
+     memset(cv_tile_valid, 0, sizeof cv_tile_valid);
+     ui_frame();
+ }
+-static int rect_equal(const uint16_t *a, const uint16_t *b, int x0, int y0, int x1, int y1)
++/* The SEL list over BREAK SEQ, one row selected. */
++static void paint_list(int row, int light)
++{
++    setup(V_SEQ, PART_BRK);
++    proj.set.palette = light ? 5 : 0;
++    palette_set(proj.set.palette);
++    *page_of(V_SEQ) = 0;
++    build_pages();
++    button_tap(B_SEL);
++    CHECK(ui.overlay == O_LIST);
++    ui.list_sel = (uint8_t)row;
++    ui.list_top = (uint8_t)(row > 5 ? row - 5 : 0);
++    ui.touched = -1;
++    ui.touch_until = 0;
++    ui.msg_until = 0;
++    memset(blit_hash, 0, sizeof blit_hash);
++    memset(cv_tile_valid, 0, sizeof cv_tile_valid);
++    ui_frame();
++}
++static int rect_equal(const uint16_t *a, const uint16_t *b, int x0, int y0, int x1, int y1, int dy)
+ {
+     for (int y = y0; y < y1; y++)
+         for (int x = x0; x < x1; x++)
+-            if (a[y * 240 + x] != b[y * 240 + x]) return 0;
++            if (a[y * 240 + x] != b[(y + dy) * 240 + x]) return 0;
+     return 1;
+ }
++/* First and last row holding RATE's tick ink (part colour) in column x0..x1. */
++static void ink_rows(const uint16_t *p, int x0, int x1, uint16_t col, int *top, int *bot)
++{
++    *top = *bot = -1;
++    for (int y = KNOB_Y; y < 216; y++)
++        for (int x = x0; x < x1; x++)
++            if (p[y * 240 + x] == swap16(col)) { if (*top < 0) *top = y; *bot = y; break; }
++}
+ /* Antialiased FONT_T is not a flat C_GRAY. Ink is any pixel not the cell's
+  * most common colour. */
+ static int rect_ink(const uint16_t *p, int x0, int y0, int x1, int y1)
+@@ -50,20 +80,53 @@ int main(void)
+     static uint16_t pagefb[240 * 240];
+     const int ay0 = 183, ay1 = 191, ax0 = 65, ax1 = 115, bx0 = 125, bx1 = 175;
+     for (int light = 0; light < 2; light++) {
++        int page_top, page_bot;
+         paint(0, 0, light);
+         memcpy(pagefb, fb, sizeof pagefb);
+         CHECK(rect_ink(pagefb, ax0, ay0, ax1, ay1) > 20);
+         CHECK(rect_ink(pagefb, bx0, ay0, bx1, ay1) > 20);
++        ink_rows(pagefb, 12, 50, part_col(), &page_top, &page_bot);
++        CHECK(page_top > KNOB_Y && page_bot > page_top);
+         for (int help = 1; help <= NB; help++) {
++            int top, bot;
+             paint(help, 0, light);
+-            CHECK(rect_equal(pagefb, fb, ax0, ay0, ax1, ay1));
+-            CHECK(rect_equal(pagefb, fb, bx0, ay0, bx1, ay1));
++            ink_rows(fb, 12, 50, part_col(), &top, &bot);
++            /* the same RATE glyph, and the slices at the same offset from it */
++            CHECK(top - page_top == BREAK_HELP_DY && bot - page_bot == BREAK_HELP_DY);
++            CHECK(rect_equal(pagefb, fb, ax0, ay0, ax1, ay1, BREAK_HELP_DY));
++            CHECK(rect_equal(pagefb, fb, bx0, ay0, bx1, ay1, BREAK_HELP_DY));
++            /* nothing left at the page's y, between RATE's label and glyph */
++            CHECK(rect_ink(fb, ax0, ay0, ax1, ay1) == 0);
++            CHECK(rect_ink(fb, bx0, ay0, bx1, ay1) == 0);
++        }
++        /* The SEL list footer: the same words, face, x and offset from RATE
++         * as the page and the helps, on every selectable row. */
++        {
++            int rows = 0, n;
++            paint_list(0, light);
++            n = ui.list_n;
++            CHECK(n > 1);
++            for (int row = 0; row < n; row++) {
++                int top, bot;
++                if (list_skip(row)) continue;
++                paint_list(row, light);
++                rows++;
++                ink_rows(fb, 12, 50, part_col(), &top, &bot);
++                CHECK(top - page_top == BREAK_HELP_DY && bot - page_bot == BREAK_HELP_DY);
++                CHECK(rect_equal(pagefb, fb, ax0, ay0, ax1, ay1, BREAK_HELP_DY));
++                CHECK(rect_equal(pagefb, fb, bx0, ay0, bx1, ay1, BREAK_HELP_DY));
++                CHECK(rect_ink(fb, ax0, ay0 + BREAK_HELP_DY, ax1, ay1 + BREAK_HELP_DY) > 20);
++                CHECK(rect_ink(fb, bx0, ay0 + BREAK_HELP_DY, bx1, ay1 + BREAK_HELP_DY) > 20);
++                CHECK(rect_ink(fb, ax0, ay0, ax1, ay1) == 0);
++                CHECK(rect_ink(fb, bx0, ay0, bx1, ay1) == 0);
++            }
++            CHECK(rows > 1);
+         }
+         /* GROOVE help must not gain this page's A/B SLICES. Its own box stays
+          * the four GROOVE knobs (checked on pixels against the page's look). */
+         paint(1, 1, light);
+-        CHECK(!rect_equal(pagefb, fb, ax0, ay0, ax1, ay1));
+-        CHECK(!rect_equal(pagefb, fb, bx0, ay0, bx1, ay1));
++        CHECK(!rect_equal(pagefb, fb, ax0, ay0, ax1, ay1, BREAK_HELP_DY));
++        CHECK(!rect_equal(pagefb, fb, bx0, ay0, bx1, ay1, BREAK_HELP_DY));
+     }
+     printf("BREAK SEQ page 0 help A/B SLICES: %u checks PASS\n", checks);
+     return 0;
+diff --git a/tests/host/ui_chance_framebuffer_test.c b/tests/host/ui_chance_framebuffer_test.c
+index bd7cf9de7..db3b41341 100644
+--- a/tests/host/ui_chance_framebuffer_test.c
++++ b/tests/host/ui_chance_framebuffer_test.c
+@@ -1,4 +1,6 @@
+-/* Actual native UI dispatch and framebuffer against the hash-pinned Python oracle. */
++/* Actual native UI dispatch and framebuffer: the BREAK chance controls draw the
++ * shared ramp meter on the page, checked against the hash-pinned CHANCE oracle
++ * they no longer draw. The canonical renderer's guards stay pinned below. */
+ #define SMC_UI_MAIN inherited_chance_fixture
+ #include "smc_ui_test.c"
+ #if !X0X_GFINAL_CHANCE_PROBE
+@@ -14,22 +16,30 @@ int main(void){
+   {V_SEQ,2,2,BRK_R4,"r4"},{V_SEQ,2,3,BRK_R8,"r8"}
+  };
+  static const int cx[4]={32,90,149,207};
++ /* The page draws the shared ramp meter, the same picture as the light page
++  * and every help, in the dark palette too: not the canonical CHANCE square,
++  * so 5% does not read as 0%. */
+  for(unsigned k=0;k<sizeof binding/sizeof binding[0];k++){
+   setup(binding[k].view,PART_BRK);ui.page[ui.view][PART_BRK]=(uint8_t)binding[k].page;build_pages();
+   pref_t ref=PR(R_BRKSET,0,0,binding[k].param);int slot=binding[k].slot,x0=cx[slot]-20;
+   CHECK(pg.r[cur_page()][slot].kind==ref.kind&&pg.r[cur_page()][slot].c==ref.c);
++  unsigned lit_prev=0;
+   rewind(oracle);
+   for(int v=0;v<=100;v++){
+-   pref_set(ref,v);draw_header();draw_main();draw_knobs();CHECK(chance_knob_status[slot]==CHANCE_DRAWN);CHECK(pref_get(ref)==v);
+-   /* Canonical dark background quantizes to the same shared panel face:
+-    * no individually shaded glyph tile may reappear on the common plane. */
+-   CHECK(!ui_theme_light && SOUND_FACE==0x10c3);
+-   for(int y=171;y<195;y++) {
+-    CHECK(fb[y*240+x0-1]==swap16(SOUND_FACE));
+-    CHECK(fb[y*240+x0+40]==swap16(SOUND_FACE));
+-    for(int x=x0;x<x0+40;x++)CHECK(fb[y*240+x]==swap16(oracle_pixel(oracle)));
++   pref_set(ref,v);draw_header();draw_main();draw_knobs();CHECK(chance_knob_status[slot]==CHANCE_NOT_TARGET);CHECK(pref_get(ref)==v);
++   CHECK(!ui_theme_light);
++   unsigned lit=0,line=0,same=1;
++   for(int y=171;y<195;y++)for(int x=x0;x<x0+40;x++){
++    uint16_t px=fb[y*240+x];
++    if(y<192){lit+=px==swap16(part_col());line+=px==swap16(C_LINE);} /* bars; the value tick is below */
++    if(px!=swap16(oracle_pixel(oracle)))same=0;
+    }
+-   if(v==0||v==50||v==100){char name[64];snprintf(name,sizeof name,"break-canonical-%s-%d",binding[k].name,v);shot(name);}
++   CHECK(!same);                      /* not the canonical square */
++   CHECK(v?lit>0:lit==0);             /* 1..100% lights the first bar; 0% none */
++   if(v==5)CHECK(lit>0);
++   CHECK(lit+line>=7*3*3);            /* seven bars are drawn */
++   CHECK(lit>=lit_prev);lit_prev=lit; /* the ramp fills as the value rises */
++   if(v==0||v==5||v==50||v==100){char name[64];snprintf(name,sizeof name,"break-ramp-%s-%d",binding[k].name,v);shot(name);}
+   }
+   CHECK(fgetc(oracle)==EOF);
+  }
+@@ -56,11 +66,11 @@ int main(void){
+  CHECK(chance_native_knob(PR(R_BRKSET,0,0,BRK_FILL),d,50,149)==CHANCE_NOT_TARGET);
+  for(int i=0;i<240*KNOB_H;i++)CHECK(cv_px[i]==swap16(0x1234));
+  proj.set.palette=NPALETTES-1;palette_set(proj.set.palette);draw_header();draw_main();draw_knobs();
+- CHECK(ui_theme_light);CHECK(chance_knob_status[2]==CHANCE_LIGHT_PENDING);CHECK(pref_get(ref)==100);
+- shot("break-chance-light-pending");
++ CHECK(ui_theme_light);CHECK(chance_knob_status[2]==CHANCE_NOT_TARGET);CHECK(pref_get(ref)==100);
++ shot("break-chance-light-ramp");
+  setup(V_SEQ,PART_BRK);ui.page[V_SEQ][PART_BRK]=2;build_pages();
+  proj.set.palette=NPALETTES-1;palette_set(proj.set.palette);draw_header();draw_main();draw_knobs();
+- for(int pos=0;pos<4;pos++)CHECK(chance_knob_status[pos]==CHANCE_LIGHT_PENDING);
+- shot("break-retrig-light-pending");
+- puts("CHANCE actual native UI:606 exact oracle strips across six real configured-probability controls, bounds/domain guards PASS; light explicitly pending");return 0;
++ for(int pos=0;pos<4;pos++)CHECK(chance_knob_status[pos]==CHANCE_NOT_TARGET);
++ shot("break-retrig-light-ramp");
++ puts("CHANCE actual native UI: six configured-probability controls draw the shared ramp on the dark page (606 values, not the canonical square), bounds/domain guards PASS");return 0;
+ }

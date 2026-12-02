@@ -1,0 +1,274 @@
+In file included from host/x0x_host.c:345:
+host/../firmware/src/app/ui.c: In function ‘pref_set_impl’:
+host/../firmware/src/app/ui.c:1117:57: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 1117 |     case R_MIDICH: seq.ch[r.a % NPARTS] = (uint8_t)(v ? v - 1 : SEQ_CH_OFF); break;
+      |                                                         ^~~~~
+host/../firmware/src/app/ui.c: In function ‘original_value_text’:
+host/../firmware/src/app/ui.c:1400:40: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]
+ 1400 |         put_s(num, value >= 0 && value <= ORIGINAL_SOUND_JUNO ? BENGINE_N[value] : "INVALID");
+      |                                        ^~
+host/../firmware/src/app/ui.c: In function ‘prob_turn’:
+host/../firmware/src/app/ui.c:3899:43: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 3899 |         l->val[s] = (uint8_t)(nv != 100 ? nv : MOT_NONE);
+      |                                           ^~
+host/../firmware/src/app/ui.c: In function ‘bass_key_press’:
+host/../firmware/src/app/ui.c:4237:37: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 4237 |                                     velocity : BASS_VELOCITY_DEFAULT);
+      |                                     ^~~~~~~~
+host/../firmware/src/app/ui.c: In function ‘draw_param_widget’:
+host/../firmware/src/app/ui.c:9114:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9114 |             if(idx<0)idx=0; if(n<1)n=1; if(idx>n-1)idx=n-1;
+      |             ^~
+host/../firmware/src/app/ui.c:9114:29: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9114 |             if(idx<0)idx=0; if(n<1)n=1; if(idx>n-1)idx=n-1;
+      |                             ^~
+host/../firmware/src/app/ui.c: In function ‘draw_adsr_inline’:
+host/../firmware/src/app/ui.c:9502:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9502 |             if(level<0)level=0; if(level>1)level=1;
+      |             ^~
+host/../firmware/src/app/ui.c:9502:33: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9502 |             if(level<0)level=0; if(level>1)level=1;
+      |                                 ^~
+host/../firmware/src/app/ui.c:9531:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9531 |             if(lv<0)lv=0; if(lv>1)lv=1;
+      |             ^~
+host/../firmware/src/app/ui.c:9531:27: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9531 |             if(lv<0)lv=0; if(lv>1)lv=1;
+      |                           ^~
+host/../firmware/src/app/ui.c: In function ‘og_wave_width’:
+host/../firmware/src/app/ui.c:9883:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 9883 |         if(v>1)v=1; if(v<-1)v=-1;
+      |         ^~
+host/../firmware/src/app/ui.c:9883:21: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 9883 |         if(v>1)v=1; if(v<-1)v=-1;
+      |                     ^~
+host/../firmware/src/app/ui.c: In function ‘og_gnaw’:
+host/../firmware/src/app/ui.c:9894:5: warning: this ‘while’ clause does not guard... [-Wmisleading-indentation]
+ 9894 |     while(v>1||v<-1) v=v>1?2-v:-2-v; return v;}             /* wavefolder */
+      |     ^~~~~
+host/../firmware/src/app/ui.c:9894:38: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘while’
+ 9894 |     while(v>1||v<-1) v=v>1?2-v:-2-v; return v;}             /* wavefolder */
+      |                                      ^~~~~~
+host/../firmware/src/app/ui.c: In function ‘orig_strip_glyph’:
+host/../firmware/src/app/ui.c:10042:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+10042 |     if(q<0)q=0; if(q>1)q=1;
+      |     ^~
+host/../firmware/src/app/ui.c:10042:17: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+10042 |     if(q<0)q=0; if(q>1)q=1;
+      |                 ^~
+host/../firmware/src/app/ui.c:10045:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+10045 |     if(amp<0)amp=0; if(amp>1)amp=1;
+      |     ^~
+host/../firmware/src/app/ui.c:10045:21: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+10045 |     if(amp<0)amp=0; if(amp>1)amp=1;
+      |                     ^~
+host/../firmware/src/app/ui.c:10060:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+10060 |         if(eg<0)eg=0; if(eg>1)eg=1; if(pq<0)pq=0; if(pq>1)pq=1;
+      |         ^~
+host/../firmware/src/app/ui.c:10060:23: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+10060 |         if(eg<0)eg=0; if(eg>1)eg=1; if(pq<0)pq=0; if(pq>1)pq=1;
+      |                       ^~
+host/../firmware/src/app/ui.c:10081:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+10081 |         if(f<0)f=0; if(f>1)f=1;
+      |         ^~
+host/../firmware/src/app/ui.c:10081:21: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+10081 |         if(f<0)f=0; if(f>1)f=1;
+      |                     ^~
+host/../firmware/src/app/ui.c:10152:13: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+10152 |             if(mod<0)mod=0; if(mod>1)mod=1;
+      |             ^~
+host/../firmware/src/app/ui.c:10152:29: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+10152 |             if(mod<0)mod=0; if(mod>1)mod=1;
+      |                             ^~
+host/../firmware/src/app/ui.c: In function ‘dg_tail’:
+host/../firmware/src/app/ui.c:10202:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+10202 |     if(xe<2)xe=2; if(xe>OG_W-1)xe=OG_W-1;
+      |     ^~
+host/../firmware/src/app/ui.c:10202:19: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+10202 |     if(xe<2)xe=2; if(xe>OG_W-1)xe=OG_W-1;
+      |                   ^~
+host/../firmware/src/app/ui.c: In function ‘drum_strip_glyph’:
+host/../firmware/src/app/ui.c:10300:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+10300 |     if(q<0)q=0; if(q>1)q=1;
+      |     ^~
+host/../firmware/src/app/ui.c:10300:17: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+10300 |     if(q<0)q=0; if(q>1)q=1;
+      |                 ^~
+host/../firmware/src/app/ui.c:10294:44: warning: unused variable ‘right’ [-Wunused-variable]
+10294 |     int top=gy+1,bot=gy+OG_H,mid=gy+OG_H/2,right=gx+OG_W-1;
+      |                                            ^~~~~
+host/../firmware/src/app/ui.c:10294:9: warning: unused variable ‘top’ [-Wunused-variable]
+10294 |     int top=gy+1,bot=gy+OG_H,mid=gy+OG_H/2,right=gx+OG_W-1;
+      |         ^~~
+In file included from host/../firmware/src/app/ui.c:10357:
+host/../firmware/src/app/ui_drum_voice.inc: In function ‘dv_tune_contour’:
+host/../firmware/src/app/ui_drum_voice.inc:247:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  247 |     if(k<0)k=0;if(k>DV_TUNE_N-1)k=DV_TUNE_N-1;
+      |     ^~
+host/../firmware/src/app/ui_drum_voice.inc:247:16: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  247 |     if(k<0)k=0;if(k>DV_TUNE_N-1)k=DV_TUNE_N-1;
+      |                ^~
+host/../firmware/src/app/ui_drum_voice.inc: In function ‘dv_sweep_level’:
+host/../firmware/src/app/ui_drum_voice.inc:281:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  281 |     if(level<0)level=0;if(level>1)level=1;
+      |     ^~
+host/../firmware/src/app/ui_drum_voice.inc:281:24: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  281 |     if(level<0)level=0;if(level>1)level=1;
+      |                        ^~
+host/../firmware/src/app/ui.c: In function ‘ui_frame’:
+host/../firmware/src/app/ui.c:11167:26: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+11167 |     else { int visible=0;for(unsigned row=ui.list_top;row<ui.list_n && row<ui.list_top+6u;row++)
+      |                          ^~~
+host/../firmware/src/app/ui.c:11169:9: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+11169 |         if(!visible)peer_scroll.active=0; }
+      |         ^~
+host/x0x_host.c: In function ‘main’:
+host/x0x_host.c:1128:44: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+ 1128 |             seq.ch[part] = (uint8_t)(chn ? chn - 1 : SEQ_CH_OFF);
+      |                                            ^~~~~~~
+host/../firmware/src/app/ui.c: In function ‘unit_value’:
+host/../firmware/src/app/ui.c:1507:25: warning: this statement may fall through [-Wimplicit-fallthrough=]
+ 1507 |     case X0X_U_RATIO: x = 12.0f * fm_log2f(x); /* fall through: semitones */
+      |                       ~~^~~~~~~~~~~~~~~~~~~~~
+host/../firmware/src/app/ui.c:1508:5: note: here
+ 1508 |     case X0X_U_ST: put_d1(num, x, 1); put_s(unit, "st"); return;
+      |     ^~~~
+host/../firmware/src/app/ui.c: At top level:
+host/../firmware/src/app/ui.c:4371:38: warning: ‘smk_mute_known’ defined but not used [-Wunused-variable]
+ 4371 | static uint8_t smk_mute_intended[4], smk_mute_known, smk_mute_active, smk_mute_edit, smk_mute_bank;
+      |                                      ^~~~~~~~~~~~~~
+firmware/src/app/s1c_part.c:3:2: error: #error "s1c_part.c requires -DX0X_S1C=1 so s1c.c includes s1c_config.h and provides s1c_attach"
+    3 | #error "s1c_part.c requires -DX0X_S1C=1 so s1c.c includes s1c_config.h and provides s1c_attach"
+      |  ^~~~~
+In file included from firmware/src/app/s1c_part.c:5:
+firmware/src/app/s1c_part.h:67:59: error: ‘S1_EXTRA_BYTES’ undeclared here (not in a function); did you mean ‘S1C_ARENA_BYTES’?
+   67 | void s1_part_set_extra(s1_dry_part *, const uint8_t extra[S1_EXTRA_BYTES], unsigned id);
+      |                                                           ^~~~~~~~~~~~~~
+      |                                                           S1C_ARENA_BYTES
+firmware/src/app/s1c_part.h:68:61: error: ‘S1_EXTRA_BYTES’ undeclared here (not in a function); did you mean ‘S1C_ARENA_BYTES’?
+   68 | void s1_part_apply_extra(s1_dry_part *, const uint8_t extra[S1_EXTRA_BYTES]);
+      |                                                             ^~~~~~~~~~~~~~
+      |                                                             S1C_ARENA_BYTES
+firmware/src/app/s1c_part.c: In function ‘s1_part_program’:
+firmware/src/app/s1c_part.c:176:15: error: ‘S1_EXTRA_TEMPO_SYNC’ undeclared (first use in this function)
+  176 |     if (!e->t[S1_EXTRA_TEMPO_SYNC])
+      |               ^~~~~~~~~~~~~~~~~~~
+firmware/src/app/s1c_part.c:176:15: note: each undeclared identifier is reported only once for each function it appears in
+firmware/src/app/s1c_part.c: At top level:
+firmware/src/app/s1c_part.c:235:34: error: ‘S1_MOD_ROUTES’ undeclared here (not in a function)
+  235 | static const uint8_t mod_targets[S1_MOD_ROUTES] = {
+      |                                  ^~~~~~~~~~~~~
+firmware/src/app/s1c_part.c: In function ‘s1_extra_index’:
+firmware/src/app/s1c_part.c:312:15: error: ‘S1_EXTRA_MOD_ROUTE’ undeclared (first use in this function)
+  312 |     if (id == S1_EXTRA_MOD_ROUTE) return S1_EXTRA_MOD_BYTE;
+      |               ^~~~~~~~~~~~~~~~~~
+firmware/src/app/s1c_part.c:312:42: error: ‘S1_EXTRA_MOD_BYTE’ undeclared (first use in this function)
+  312 |     if (id == S1_EXTRA_MOD_ROUTE) return S1_EXTRA_MOD_BYTE;
+      |                                          ^~~~~~~~~~~~~~~~~
+firmware/src/app/s1c_part.c:313:15: error: ‘S1_EXTRA_SYNC_BPM’ undeclared (first use in this function)
+  313 |     if (id == S1_EXTRA_SYNC_BPM) return S1_EXTRA_BYTES - 1;
+      |               ^~~~~~~~~~~~~~~~~
+firmware/src/app/s1c_part.c:313:41: error: ‘S1_EXTRA_BYTES’ undeclared (first use in this function); did you mean ‘S1C_ARENA_BYTES’?
+  313 |     if (id == S1_EXTRA_SYNC_BPM) return S1_EXTRA_BYTES - 1;
+      |                                         ^~~~~~~~~~~~~~
+      |                                         S1C_ARENA_BYTES
+firmware/src/app/s1c_part.c: In function ‘s1_extra_steps’:
+firmware/src/app/s1c_part.c:327:15: error: ‘S1_EXTRA_MOD_ROUTE’ undeclared (first use in this function)
+  327 |     if (id == S1_EXTRA_MOD_ROUTE) return S1_MOD_ROUTES - 1u;
+      |               ^~~~~~~~~~~~~~~~~~
+firmware/src/app/s1c_part.c:331:15: error: ‘S1_EXTRA_SYNC_BPM’ undeclared (first use in this function)
+  331 |     if (id == S1_EXTRA_SYNC_BPM) return S1_PATCH_STEPS;
+      |               ^~~~~~~~~~~~~~~~~
+firmware/src/app/s1c_part.c: In function ‘s1_extra_position’:
+firmware/src/app/s1c_part.c:339:15: error: ‘S1_EXTRA_MOD_ROUTE’ undeclared (first use in this function)
+  339 |     if (id == S1_EXTRA_MOD_ROUTE) return (unsigned)physical;
+      |               ^~~~~~~~~~~~~~~~~~
+firmware/src/app/s1c_part.c: In function ‘s1_part_set_position’:
+firmware/src/app/s1c_part.c:346:15: error: ‘S1_EXTRA_MOD_ROUTE’ undeclared (first use in this function)
+  346 |     if (id == S1_EXTRA_MOD_ROUTE) {
+      |               ^~~~~~~~~~~~~~~~~~
+firmware/src/app/s1c_part.c: In function ‘s1_extra_id’:
+firmware/src/app/s1c_part.c:361:18: error: ‘S1_EXTRA_MOD_BYTE’ undeclared (first use in this function)
+  361 |     if (index == S1_EXTRA_MOD_BYTE) return S1_EXTRA_MOD_ROUTE;
+      |                  ^~~~~~~~~~~~~~~~~
+firmware/src/app/s1c_part.c:361:44: error: ‘S1_EXTRA_MOD_ROUTE’ undeclared (first use in this function)
+  361 |     if (index == S1_EXTRA_MOD_BYTE) return S1_EXTRA_MOD_ROUTE;
+      |                                            ^~~~~~~~~~~~~~~~~~
+firmware/src/app/s1c_part.c:363:21: error: ‘S1_EXTRA_BYTES’ undeclared (first use in this function); did you mean ‘S1C_ARENA_BYTES’?
+  363 |     return index == S1_EXTRA_BYTES - 1 ? S1_EXTRA_SYNC_BPM : index + 55;
+      |                     ^~~~~~~~~~~~~~
+      |                     S1C_ARENA_BYTES
+firmware/src/app/s1c_part.c:363:42: error: ‘S1_EXTRA_SYNC_BPM’ undeclared (first use in this function)
+  363 |     return index == S1_EXTRA_BYTES - 1 ? S1_EXTRA_SYNC_BPM : index + 55;
+      |                                          ^~~~~~~~~~~~~~~~~
+firmware/src/app/s1c_part.c: At top level:
+firmware/src/app/s1c_part.c:366:40: error: ‘S1_EXTRA_BYTES’ undeclared here (not in a function); did you mean ‘S1C_ARENA_BYTES’?
+  366 | int s1_extra_valid(const uint8_t extra[S1_EXTRA_BYTES])
+      |                                        ^~~~~~~~~~~~~~
+      |                                        S1C_ARENA_BYTES
+firmware/src/app/s1c_part.c: In function ‘s1_extra_valid’:
+firmware/src/app/s1c_part.c:369:30: error: ‘S1_EXTRA_BYTES’ undeclared (first use in this function); did you mean ‘S1C_ARENA_BYTES’?
+  369 |     for (unsigned i = 0; i < S1_EXTRA_BYTES; ++i) {
+      |                              ^~~~~~~~~~~~~~
+      |                              S1C_ARENA_BYTES
+firmware/src/app/s1c_part.c: At top level:
+firmware/src/app/s1c_part.c:378:71: error: ‘S1_EXTRA_BYTES’ undeclared here (not in a function); did you mean ‘S1C_ARENA_BYTES’?
+  378 | static void s1_part_sync_rates(s1_dry_part *part, const uint8_t extra[S1_EXTRA_BYTES])
+      |                                                                       ^~~~~~~~~~~~~~
+      |                                                                       S1C_ARENA_BYTES
+firmware/src/app/s1c_part.c:387:63: error: ‘S1_EXTRA_BYTES’ undeclared here (not in a function); did you mean ‘S1C_ARENA_BYTES’?
+  387 | void s1_part_set_extra(s1_dry_part *part, const uint8_t extra[S1_EXTRA_BYTES], unsigned id)
+      |                                                               ^~~~~~~~~~~~~~
+      |                                                               S1C_ARENA_BYTES
+firmware/src/app/s1c_part.c: In function ‘s1_part_set_extra’:
+firmware/src/app/s1c_part.c:390:15: error: ‘S1_EXTRA_TEMPO_SYNC’ undeclared (first use in this function)
+  390 |     if (id == S1_EXTRA_TEMPO_SYNC || id == S1_EXTRA_SYNC_BPM)
+      |               ^~~~~~~~~~~~~~~~~~~
+firmware/src/app/s1c_part.c:390:44: error: ‘S1_EXTRA_SYNC_BPM’ undeclared (first use in this function)
+  390 |     if (id == S1_EXTRA_TEMPO_SYNC || id == S1_EXTRA_SYNC_BPM)
+      |                                            ^~~~~~~~~~~~~~~~~
+firmware/src/app/s1c_part.c:391:34: error: type of formal parameter 2 is incomplete
+  391 |         s1_part_sync_rates(part, extra);
+      |                                  ^~~~~
+firmware/src/app/s1c_part.c: At top level:
+firmware/src/app/s1c_part.c:394:65: error: ‘S1_EXTRA_BYTES’ undeclared here (not in a function); did you mean ‘S1C_ARENA_BYTES’?
+  394 | void s1_part_apply_extra(s1_dry_part *part, const uint8_t extra[S1_EXTRA_BYTES])
+      |                                                                 ^~~~~~~~~~~~~~
+      |                                                                 S1C_ARENA_BYTES
+firmware/src/app/s1c_part.c: In function ‘s1_part_apply_extra’:
+firmware/src/app/s1c_part.c:396:30: error: ‘S1_EXTRA_BYTES’ undeclared (first use in this function); did you mean ‘S1C_ARENA_BYTES’?
+  396 |     for (unsigned i = 0; i < S1_EXTRA_BYTES; ++i)
+      |                              ^~~~~~~~~~~~~~
+      |                              S1C_ARENA_BYTES
+firmware/src/app/s1c_part.c:398:15: error: ‘S1_EXTRA_TEMPO_SYNC’ undeclared (first use in this function)
+  398 |     if (extra[S1_EXTRA_TEMPO_SYNC - 55] || extra[S1_EXTRA_BYTES - 1])
+      |               ^~~~~~~~~~~~~~~~~~~
+firmware/src/app/s1c_part.c:399:34: error: type of formal parameter 2 is incomplete
+  399 |         s1_part_sync_rates(part, extra);
+      |                                  ^~~~~
+firmware/src/app/s1c_part.c: In function ‘s1_mod_target’:
+firmware/src/app/s1c_part.c:242:68: warning: control reaches end of non-void function [-Wreturn-type]
+  242 | { return route && route < S1_MOD_ROUTES ? mod_targets[route] : -1; }
+      |                                                                    ^
+firmware/src/app/s1c_part.c: At top level:
+firmware/src/app/s1c_part.c:235:22: warning: ‘mod_targets’ defined but not used [-Wunused-variable]
+  235 | static const uint8_t mod_targets[S1_MOD_ROUTES] = {
+      |                      ^~~~~~~~~~~
+firmware/src/dsp/s1c/s1c.c: In function ‘shape_morph’:
+firmware/src/dsp/s1c/s1c.c:344: warning: ignoring ‘#pragma clang loop’ [-Wunknown-pragmas]
+  344 | #pragma clang loop unroll(disable)
+firmware/src/dsp/s1c/s1c.c: In function ‘osc_pair’:
+firmware/src/dsp/s1c/s1c.c:378: warning: ignoring ‘#pragma clang loop’ [-Wunknown-pragmas]
+  378 | #pragma clang loop unroll(disable)
+firmware/src/dsp/s1c/s1c.c:380:39: error: ‘s1c_voice’ has no member named ‘osc_dt’
+  380 |         o[i] = morph_body(&v->ph[i], v->osc_dt[i], pos[i], bl, v->osc_step[i]) * v->vamp * vol[i];
+      |                                       ^~
+firmware/src/dsp/s1c/s1c.c:380:65: error: ‘s1c_voice’ has no member named ‘osc_step’
+  380 |         o[i] = morph_body(&v->ph[i], v->osc_dt[i], pos[i], bl, v->osc_step[i]) * v->vamp * vol[i];
+      |                                                                 ^~
+firmware/src/dsp/s1c/s1c.c:381:32: error: ‘s1c_voice’ has no member named ‘kbal’
+  381 |     return fm_mac_add((1.0f - v->kbal) * o[0], v->kbal, o[1]);
+      |                                ^~
+firmware/src/dsp/s1c/s1c.c:381:49: error: ‘s1c_voice’ has no member named ‘kbal’
+  381 |     return fm_mac_add((1.0f - v->kbal) * o[0], v->kbal, o[1]);
+      |                                                 ^~

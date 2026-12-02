@@ -1,0 +1,27 @@
+PASS 128 direct Synth One tape panels; 1536 frames; 396 live edits; 3763 checks; 89114 raster rows; 6906080 LCD pixels; 0 tape rejects
+PASS 128 direct Synth One tape panels; 1536 frames; 396 live edits; 3763 checks; 368880 raster rows; 88531200 LCD pixels; 0 tape rejects
+PASS 128 direct Synth One tape panels; 1536 frames; 396 live edits; 3763 checks; 240 raster rows; 57600 LCD pixels; 0 tape rejects
+{
+  "panels": 128,
+  "banks": 32,
+  "parts": 2,
+  "themes": 2,
+  "frames": 1536,
+  "live_edits": 396,
+  "checks": 3763,
+  "cached_matches_forced": true,
+  "tape_rejects": 0,
+  "raster_rows": {
+    "warm": 89114,
+    "forced": 368880,
+    "stale": 240
+  },
+  "negative_control_mismatches": 1536,
+  "first_negative_mismatch": {
+    "line": 1,
+    "expected": "0 0 0 0 6d09c722f75c4fa8",
+    "stale": "0 0 0 0 e557ab0c01dfead2"
+  },
+  "frame_sha256": "818baef1b0d80d854228bd1724f6b4743fa187e228067166339a60d8ac8c105c"
+}
+PASS 1536 direct Synth One cached framebuffers match forced repaint; stale-command negative control detected

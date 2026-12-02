@@ -1,0 +1,5 @@
+elite rc=1
+/workspace/build-inputs/jieli/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: region `XIP' overflowed by 252 bytes
+pro rc=1
+/workspace/build-inputs/jieli/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: region `XIP' overflowed by 244 bytes
+DONE

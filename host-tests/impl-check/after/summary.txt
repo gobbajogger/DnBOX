@@ -1,0 +1,29 @@
+page-wrong rc=0 PAGE-WRONG 6f0cd654 list: 3492 checks PASS
+brk-slices rc=0 BREAK SEQ page 0 help A/B SLICES: 150 checks PASS
+chance rc=0 CHANCE actual native UI: six configured-probability controls draw the shared ramp on the dark page (606 values, not the canonical square), bounds/domain guards PASS
+break_rate rc=0 
+break_family_layout_probe rc=0 
+break_outline_snapshot rc=0 BREAK actual assigned/audition/restored waveform snapshot PASS
+break_context_label rc=0 BREAK context complete title ink: 218 checks PASS
+break_held_edit_journey rc=1 
+chicago_adsr_graph rc=1 FAIL tests/host/chicago_adsr_graph_test.c:180: fb[(MAIN_Y + ys) * 240 + x] == swap16(c)
+chicago_presentation rc=1    15 | #define CHECK(x) do { checks++; if(!(x)) {fprintf(stderr,"FAIL %d: %s
+",__LINE__,#x);exit(1);} } while(0)
+smc_ui rc=0 smc_ui: PASS (8839 checks)
+smc_ui_popup rc=0 smc_own_popup: PASS (5278 checks, immediate keyboard invariance)
+smc_ui_bounds rc=0 smc_ui_bounds: PASS (385 checks; three physical rows; no mapping or UI redesign)
+night_ui rc=1 FAIL tests/host/night_ui_test.c:34: fb[(y+4)*240+x]==swap16(SOUND_FACE)
+play_question_ui rc=0 play-question-ui: PASS (55 checks)
+matrix_knob_caption rc=0 PASS 1244 mapped-knob caption checks; SMK captions=1
+song_actions rc=1 
+smc_mixer_page rc=0 smc_mixer_page: PASS (484 checks; peers, banks, lock, keyboard isolation)
+smc_caption_geometry rc=1 FAIL tests/host/smc_caption_geometry_test.c:16: expected==swap16(C_GRAY)||expected==swap16(C_HI)||expected==swap16(C_DIM)
+ui_overlay_battery rc=0 
+ui_toast_battery rc=0 PASS toast battery: 4 states x 4 levels; text/state preserved; 9747 checks
+ui_shared_parameter_panel rc=1 FAIL tests/host/ui_shared_parameter_panel_test.c:20: fb[(KNOB_Y+y)*240+seam*60]==cv_px[y*240+seam*60]
+composed-ui-identity rc=0 Composed UI identity: 1183787 checks PASS
+smc-strip-words rc=0 PASS smc strip words (356 checks)
+break-seq-phase rc=0 
+break-seq-metadata rc=0 
+original-release-ui rc=0 PASS original_release_ui checks=36098 captures=99 cache=92 view=32 ui=628 pages=472 freeplay=576
+DONE

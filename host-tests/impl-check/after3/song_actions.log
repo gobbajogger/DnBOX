@@ -1,0 +1,7 @@
+/usr/bin/ld: /tmp/cclm45Ij.o: in function `attach':
+s1c_part.c:(.text+0x190): undefined reference to `s1c_attach'
+/usr/bin/ld: /tmp/cclm45Ij.o: in function `s1_part_bind_delay_spare':
+s1c_part.c:(.text+0x6b3): undefined reference to `s1c_attach_delay_spare'
+/usr/bin/ld: /tmp/cclm45Ij.o: in function `attach':
+s1c_part.c:(.text+0x1e0): undefined reference to `s1c_attach_delay_spare'
+collect2: error: ld returned 1 exit status

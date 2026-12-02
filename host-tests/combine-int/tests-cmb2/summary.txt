@@ -1,0 +1,7 @@
+composed-ui-identity rc=1 
+ui-synthone-patch-compact rc=1 FAIL tests/host/ui_synthone_patch_test.c:197: pg.n == 1 && cur_page() == 0 && pg.r[0][0].kind == R_BENGINE
+chicago-readout rc=1 FAIL 23: !strcmp(num,status) && !unit[0]
+selected-adsr-readout rc=1 FAIL tests/host/ui_selected_adsr_readout_test.c:113: filter>=0
+ui_seq_piano_roll rc=1 PASS production tape cached framebuffers match forced repaint
+display_canvas_ab rc=1 
+DONE

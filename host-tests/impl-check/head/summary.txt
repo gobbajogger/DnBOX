@@ -1,0 +1,8 @@
+night_ui rc=1 FAIL tests/host/night_ui_test.c:34: fb[(y+4)*240+x]==swap16(SOUND_FACE)
+smc_caption_geometry rc=1 FAIL tests/host/smc_caption_geometry_test.c:16: expected==swap16(C_GRAY)||expected==swap16(C_HI)||expected==swap16(C_DIM)
+chicago_presentation rc=1    15 | #define CHECK(x) do { checks++; if(!(x)) {fprintf(stderr,"FAIL %d: %s
+",__LINE__,#x);exit(1);} } while(0)
+song_actions rc=1 
+break_held_edit_journey rc=1 
+chicago_adsr_graph rc=0 chicago_adsr_graph: PASS (681514 checks)
+RESTORED

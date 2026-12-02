@@ -1,0 +1,35 @@
+readout-clear rc=1 FAIL tests/host/ui_readout_clear_test.c:115: fb[y * 240 + x] == bg
+page-wrong rc=0 PAGE-WRONG 6f0cd654 list: 3492 checks PASS
+brk-slices rc=0 BREAK SEQ page 0 help A/B SLICES: 348 checks PASS
+chance rc=0 CHANCE actual native UI: six configured-probability controls draw the shared ramp on the dark page (606 values, not the 
+chicago-adsr-graph rc=0 chicago_adsr_graph: PASS (681514 checks)
+smc-strip-words rc=0 PASS smc strip words (356 checks)
+composed-ui-identity rc=1 
+break-seq-phase rc=0 
+break-seq-metadata rc=0 
+chicago-readout rc=1 FAIL 23: !strcmp(num,status) && !unit[0]
+selected-adsr-readout rc=1 FAIL tests/host/ui_selected_adsr_readout_test.c:113: filter>=0
+ui_gen_keyed_roll rc=2 
+ui_owner_units rc=0 OWNER UNITS PASS 1964 checks
+ui_drum_glyph rc=0 PASS actual 808 marker absence rejected at source-state framebuffer assertion
+ui_808_stage_rows rc=0 PASS standard clap page rejects foreign stage text, missing caption, wrong role and dead step lane
+ui_drum_amp_graph rc=0 PASS missing DECAY and leftover D caption rejected by real pixel oracle
+ui_break_direct_select rc=0 BREAK direct selection: 216 checks, both banks/themes, stored/audio identity, stopped/playing/held selection, bounds and
+ui_synthone_direct rc=0 PASS 5687 Synth One direct UI checks; 92 sound controls on both parts, wheel destinations, navigation, chooser ownership
+ui_synthone_tape rc=0 PASS 1536 direct Synth One cached framebuffers match forced repaint; stale-command negative control detected
+ui_playback_raster rc=0 PASS 300 playback framebuffers match forced repaint
+ui-pattern-field-dispatch rc=0 PASS UI pattern field dispatch: 49537 checks; both owners, live/bound patterns, clamping, seed and stale state
+chicago-modulation-controls rc=0 PASS modulation controls: 98322 checks, all 16384 edit pairs; pinned integer coefficients, pending state, histories and 
+chicago-drive-controls rc=0 PASS Chicago drive controls: 528 checks, all 128 pinned values and full state equality
+ui-synthone-patch-compact rc=1 FAIL tests/host/ui_synthone_patch_test.c:197: pg.n == 1 && cur_page() == 0 && pg.r[0][0].kind == R_BENGINE
+ui-synthone-frames rc=0 PASS Synth One F7 frame ownership and geometry
+ui-drum-tune-role rc=0 PASS native BD Tune contour/live marker, shared TUNE contour and two production negatives
+ui-owner-copy rc=0 
+break-preview-integration rc=0 BREAK explicit engine audition: queued cancellation, MIDI takeover and storage identity PASS
+original-release-ui rc=0 PASS original_release_ui checks=36098 captures=99 cache=92 view=32 ui=624 pages=472 freeplay=576
+display_canvas_ab rc=1 
+default-readout-clear rc=1 FAIL tests/host/ui_readout_clear_test.c:115: fb[y * 240 + x] == bg
+default-page-wrong rc=0 PAGE-WRONG 6f0cd654 list: 3492 checks PASS
+default-brk-slices rc=0 BREAK SEQ page 0 help A/B SLICES: 348 checks PASS
+default-chance rc=0 CHANCE actual native UI: six configured-probability controls draw the shared ramp on the dark page (606 values, not the 
+DONE

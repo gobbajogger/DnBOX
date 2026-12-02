@@ -1,0 +1,26 @@
+PASS ui-seq-piano-roll 1303 checks, 0 failures
+PASS ui-seq-piano-roll 1470 checks, 0 failures
+PASS production tape cached framebuffers match forced repaint
+mutant rejected: seq-backdrop (SEQ_KEYBOARD_BLACK_KEY_MISSING)
+mutant rejected: root-only (CHORD_PITCH_MISSING)
+Mutant failed without its runtime witness: wrong-owner
+/dev/shm/int-tree/firmware/src/app/smc_mixer.c:2483:13: note: ‘pending’ declared here
+ 2483 |     uint8_t pending;              /* single BANK action waits for its physical release */
+      |             ^~~~~~~
+/tmp/cmb-b-int/mut-wrong-owner/ui.c: In function ‘unit_value’:
+/tmp/cmb-b-int/mut-wrong-owner/ui.c:1503:25: warning: this statement may fall through [-Wimplicit-fallthrough=]
+ 1503 |     case X0X_U_RATIO: x = 12.0f * fm_log2f(x); /* fall through: semitones */
+      |                       ~~^~~~~~~~~~~~~~~~~~~~~
+/tmp/cmb-b-int/mut-wrong-owner/ui.c:1504:5: note: here
+ 1504 |     case X0X_U_ST: put_d1(num, x, 1); put_s(unit, "st"); return;
+      |     ^~~~
+/tmp/cmb-b-int/mut-wrong-owner/ui.c: At top level:
+/tmp/cmb-b-int/mut-wrong-owner/ui.c:4367:38: warning: ‘smk_mute_known’ defined but not used [-Wunused-variable]
+ 4367 | static uint8_t smk_mute_intended[4], smk_mute_known, smk_mute_active, smk_mute_edit, smk_mute_bank;
+      |                                      ^~~~~~~~~~~~~~
+firmware/src/app/engine.c: In function ‘mod_param’:
+firmware/src/app/engine.c:904:82: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+  904 |         return original_bass[v].dsp.synthone.mod_route ? ORIGINAL_SYNTHONE_MOD : -1;
+      |                                                                                  ^~
+Cannot create temporary file in /tmp/: No space left on device
+Aborted

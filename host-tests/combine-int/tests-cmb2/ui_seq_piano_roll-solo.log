@@ -1,0 +1,8 @@
+PASS ui-seq-piano-roll 1303 checks, 0 failures
+PASS ui-seq-piano-roll 1470 checks, 0 failures
+PASS production tape cached framebuffers match forced repaint
+mutant rejected: seq-backdrop (SEQ_KEYBOARD_BLACK_KEY_MISSING)
+mutant rejected: root-only (CHORD_PITCH_MISSING)
+Mutant failed without its runtime witness: wrong-owner
+tests/host/smc_ui_test.sh: 19: cannot create /tmp/cmb-pr/mut-wrong-owner/generate.log: No space left on device
+cat: /tmp/cmb-pr/mut-wrong-owner/generate.log: No such file or directory

@@ -1,0 +1,7 @@
+elite rc=0
+XIP free: 64 B
+pool margin: 688 B
+pro rc=0
+XIP free: 72 B
+pool margin: 688 B
+DONE

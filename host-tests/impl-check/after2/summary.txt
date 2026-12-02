@@ -1,0 +1,8 @@
+ui_synthone_tape rc=0 PASS 1488 direct Synth One cached framebuffers match forced repaint; stale-command negative control detected
+ui_playback_raster rc=0 PASS 300 playback framebuffers match forced repaint
+display_canvas_ab rc=1 
+default-page-wrong rc=0 PAGE-WRONG 6f0cd654 list: 3492 checks PASS
+default-brk-slices rc=0 BREAK SEQ page 0 help A/B SLICES: 150 checks PASS
+default-chance rc=0 CHANCE actual native UI: six configured-probability controls draw the shared ramp on the dark page (606 values, not the canonical square), bounds/domain guards PASS
+default-adsr rc=0 chicago_adsr_graph: PASS (681514 checks)
+DONE

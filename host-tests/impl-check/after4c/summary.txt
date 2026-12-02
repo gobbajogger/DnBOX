@@ -1,0 +1,5 @@
+readout-clear rc=0 readout clear: 18212 checks PASS
+chicago-readout rc=1 FAIL 23: !strcmp(num,status) && !unit[0]
+selected-adsr-readout rc=1 FAIL tests/host/ui_selected_adsr_readout_test.c:113: filter>=0
+default-readout-clear rc=0 readout clear: 18212 checks PASS
+DONE
