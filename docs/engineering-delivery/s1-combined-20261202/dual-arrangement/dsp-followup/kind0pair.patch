@@ -1,0 +1,33 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -542,6 +542,19 @@
+ {
+     return morph_body(ph, dt, pos, bl, step);
+ }
++#if DNBOX_DIAG_S1_PAIR_KIND0 && S1_GENERIC_MORPH_CACHE && DNBOX_DIAG_S1_DIRECT_KIND0 && DNBOX_DIAG_S1_BLEP_KIND0
++/* Bypass the generic wave dispatch for two known kind-0 oscillators.
++ * morph_decoded still contains the original phase advance and correction. */
++static __attribute__((noinline)) S1_GENERIC_CODE(osc_pair_bl0)
++float osc_pair_bl0(const s1c *s, s1c_voice *v)
++{
++    const float o0 = morph_decoded(&v->ph[0], v->osc_dt[0], 0,
++                                  s->prepared_voice.osc_frac[0], 1, v->osc_step[0]) * v->vamp * P(VOL1);
++    const float o1 = morph_decoded(&v->ph[1], v->osc_dt[1], 0,
++                                  s->prepared_voice.osc_frac[1], 1, v->osc_step[1]) * v->vamp * P(VOL2);
++    return fm_mac_add((1.0f - v->kbal) * o0, v->kbal, o1);
++}
++#endif
+ /* Both generic oscillators in one call: the same per-oscillator expressions,
+  * mixed exactly as the voice kernel mixes them. */
+ #if S1_GENERIC_MORPH_CACHE
+@@ -551,6 +564,10 @@
+                                                  float vol1, float vol2, int bl)
+ #endif
+ {
++#if DNBOX_DIAG_S1_PAIR_KIND0 && S1_GENERIC_MORPH_CACHE && DNBOX_DIAG_S1_DIRECT_KIND0 && DNBOX_DIAG_S1_BLEP_KIND0
++    if (bl && (s->prepared_voice.osc_kind[0] | s->prepared_voice.osc_kind[1]) == 0)
++        return osc_pair_bl0(s, v);
++#endif
+     float o[2];
+ #if S1_GENERIC_MORPH_CACHE
+     const float vol[2] = {P(VOL1), P(VOL2)};

@@ -1,0 +1,12 @@
+657-900 7045
+{"lane": 0, "program": 657, "sr": 44100.0, "c2": 0.9998428225517273, "room_lfo": 0.0, "moving": [], "room_moving": [], "old_fixed_gate": true, "new_fixed_gate": true}
+{"lane": 1, "program": 900, "sr": 44100.0, "c2": 0.9998428225517273, "room_lfo": 1.0, "moving": [], "room_moving": [], "old_fixed_gate": false, "new_fixed_gate": false}
+657-900 7110
+{"lane": 0, "program": 657, "sr": 44100.0, "c2": 0.9998428225517273, "room_lfo": 0.0, "moving": [], "room_moving": [], "old_fixed_gate": true, "new_fixed_gate": true}
+{"lane": 1, "program": 900, "sr": 44100.0, "c2": 0.9998428225517273, "room_lfo": 1.0, "moving": [], "room_moving": [], "old_fixed_gate": false, "new_fixed_gate": false}
+900-657 7045
+{"lane": 0, "program": 900, "sr": 44100.0, "c2": 0.9998428225517273, "room_lfo": 1.0, "moving": [], "room_moving": [], "old_fixed_gate": false, "new_fixed_gate": false}
+{"lane": 1, "program": 657, "sr": 44100.0, "c2": 0.9998428225517273, "room_lfo": 0.0, "moving": [], "room_moving": [], "old_fixed_gate": true, "new_fixed_gate": true}
+900-657 7110
+{"lane": 0, "program": 900, "sr": 44100.0, "c2": 0.9998428225517273, "room_lfo": 1.0, "moving": [], "room_moving": [], "old_fixed_gate": false, "new_fixed_gate": false}
+{"lane": 1, "program": 657, "sr": 44100.0, "c2": 0.9998428225517273, "room_lfo": 0.0, "moving": [], "room_moving": [], "old_fixed_gate": true, "new_fixed_gate": true}

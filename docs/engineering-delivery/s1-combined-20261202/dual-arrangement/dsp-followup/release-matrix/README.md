@@ -1,0 +1,32 @@
+# Known heavy-playback case manifest
+
+This initial release checklist contains **144 board/workload rows**:
+108 short rows for the 54 selected single presets on both models;
+28 short rows for held and authored-ARP pairs; and eight separate
+offset/long controls. Earlier results are baselines only. Add other
+previously tested heavy workloads if recovered, and add phase, tail,
+restart or retrigger cases before final qualification. Do not remove
+a required case merely because it failed. All 906 programs are still
+screened on the host, which is separate from native qualification.
+
+The historical single-only exporter silently skipped missing proofs.
+`audit.py` fails on missing, duplicate, out-of-manifest or stale receipts,
+bad workload readback, insufficient witness coverage, shortened runs,
+any deadline failure, CPU guard activation, XRUN or failed DMA edge.
+Run `python3 -m unittest -v test_audit.py` for the gate self-tests.
+A positive synthetic gate test is **not** a native pass.
+
+After fitting the exact joined candidate, the runner must produce
+valid JSONL receipts from the actual native load checker and independent
+DMA scorer. Each receipt identifies case, model, duration_ms, phase_ms,
+elf_sha256, runner_sha256 and fixture_sha256 (the immutable project,
+MIDI tape, content seed and arrangement specification, before model
+firmware is applied). It records load_verified, dma_refill_verified,
+dma_scored_halves, the observed witness_clock_hz and witness_end_tick,
+peak_us, guard_activations, firmware_xruns and dma_failed_edge_count.
+Pin the final Elite and Pro ELF hashes, runner hash, fixture hash by
+case and manifest SHA-256 in JSON keys `elf_sha256_by_model`,
+`runner_sha256`, `fixture_sha256_by_case` and `manifest_sha256`.
+Then run `python3 audit.py known-cases.json pins.json receipts.jsonl`.
+One final joined candidate must pass all rows; the gate does not
+prove sound or firmware fit beyond the input receipts.

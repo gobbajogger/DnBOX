@@ -1,0 +1,42 @@
+core 0: 110333 generic / 641703 total samples
+ 3.81% of core  22.13% of generic  Filter and output
+ 3.46% of core  20.13% of generic  Other / unattributed generic
+ 3.00% of core  17.43% of generic  FM
+ 2.17% of core  12.63% of generic  Control updates
+ 1.78% of core  10.36% of generic  Sub oscillator
+ 1.48% of core   8.58% of generic  Noise
+ 1.09% of core   6.35% of generic  Envelope
+ 0.41% of core   2.40% of generic  Oscillator dispatch (excludes osc_pair)
+   1.28%  voice_run_kernel_mode s1c.c:?
+   1.13%  voice_run_generic s1c.c:1355
+   1.06%  fm_mac_add fm_mac.h:97
+   1.01%  voice_run_generic s1c.c:1354
+   0.66%  s1u_sin_inline s1u.h:46
+   0.62%  s1u_sin_inline s1u.h:44
+   0.57%  s1u_ladder_inline s1u.h:77
+   0.56%  voice_run_kernel_mode s1c.c:1075 (discriminator 1)
+   0.45%  voice_run_kernel_mode s1c.c:1215 (discriminator 2)
+   0.39%  fm_mac_add fm_mac.h:?
+   0.37%  voice_run_kernel_mode s1c.c:1153
+   0.34%  voice_run_kernel_mode s1c.c:1216
+core 1: 100635 generic / 641703 total samples
+ 3.19% of core  20.36% of generic  Other / unattributed generic
+ 3.18% of core  20.25% of generic  FM
+ 2.62% of core  16.74% of generic  Control updates
+ 2.30% of core  14.67% of generic  Sub oscillator
+ 1.57% of core  10.00% of generic  Noise
+ 1.41% of core   8.99% of generic  Filter and output
+ 1.13% of core   7.22% of generic  Envelope
+ 0.28% of core   1.77% of generic  Oscillator dispatch (excludes osc_pair)
+   1.79%  voice_run_kernel_mode s1c.c:?
+   1.36%  voice_run_generic s1c.c:1354
+   1.18%  voice_run_kernel_mode s1c.c:1164
+   0.91%  voice_run_kernel_mode s1c.c:1253
+   0.72%  voice_run_kernel_mode s1c.c:1124
+   0.62%  ph_inc s1c.c:59
+   0.60%  voice_run_kernel_mode s1c.c:1077
+   0.56%  s1u_sin_inline s1u.h:45
+   0.54%  voice_run_kernel_mode s1c.c:1165
+   0.52%  s1u_sin_inline s1u.h:46
+   0.52%  voice_run_kernel_mode s1c.c:1215 (discriminator 2)
+   0.52%  voice_run_kernel_mode s1c.c:1221 (discriminator 3)
