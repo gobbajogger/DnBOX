@@ -7,27 +7,80 @@ This conservative lexical audit inventories every application function that
 paints, or calls one that paints. Preprocessor-disabled routes remain visible
 and unobserved; they cannot silently disappear from qualification.
 """
-import argparse, hashlib, json, re
+import argparse, bisect, hashlib, json, re
 from pathlib import Path
 
 def masked(text):
     pattern=r'/\*[\s\S]*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\''
     return re.sub(pattern,lambda m:''.join('\n' if c=='\n' else ' ' for c in m[0]),text)
 
+def conditional_groups(clean):
+    groups=[]; stack=[]
+    for match in re.finditer(r'(?m)^[ \t]*#[ \t]*(if|ifdef|ifndef|elif|else|endif)\b[^\n]*',clean):
+        directive=match[1]
+        if directive in ('if','ifdef','ifndef'):
+            stack.append([match.span()])
+        elif stack:
+            stack[-1].append(match.span())
+            if directive=='endif':groups.append(stack.pop())
+    return groups
+
+def branch_projection(text, ranges):
+    segments=[]; pos=0
+    for start,end in ranges:
+        segments.extend((text[pos:start],re.sub(r'[^\n]',' ',text[start:end])))
+        pos=end
+    return ''.join(segments)+text[pos:]
+
 def functions(path, text):
     clean=masked(text)
+    groups=conditional_groups(clean)
+    braces=re.compile(r'[{}]')
     # Function definitions only: declarations, control statements, macros and
     # initializer braces do not match the required return type at line start.
-    pattern=r'(?m)^[ \t]*(?:(?:static|inline|extern|UI_DRAW|X0X_COLD|CK_FN|CK_CD_FN)\s+)*(?:__attribute__\s*\(\([^\n]*?\)\)\s*)?(?:void|int|unsigned|float|double|char|uint\d+_t|int\d+_t|pref_t|const\s+char\s*\*)\s*\**\s+(\w+)\s*\([^;{}]*\)\s*\{'
+    pattern=r'(?m)^[ \t]*(?:(?:static|inline|extern|UI_DRAW|X0X_COLD|CK_FN|CK_CD_FN)\s+)*(?:__attribute__\s*\(\([^\n]*?\)\)\s*)?(?:void|int|unsigned|float|double|char|uint\d+_t|int\d+_t|pref_t|const\s+char\s*\*)\s*\**\s+(\w+)\s*\([^;{}]*\)\s*(?:#[ \t]*endif[^\n]*\s*)?\{'
     rows=[]
     for match in re.finditer(pattern,clean):
-        opening=match.end()-1; depth=1; end=opening+1
-        while depth and end<len(clean):
-            depth+=(clean[end]=='{')-(clean[end]=='}');end+=1
+        opening=match.end()-1
+        # If the definition opens in one preprocessor arm, only that arm can
+        # contribute its opening braces. Other definitions are scanned in their
+        # own arms, including inactive ones. Internal branches stay lexical.
+        ranges=[]
+        for group in groups:
+            for arm, following in zip(group,group[1:]):
+                if arm[1]<opening<following[0]:
+                    ranges.append((following[0],group[-1][1]))
+                    break
+        # Nested conditionals can share or overlap a suffix to be removed.
+        clipped=[]
+        for start,end in sorted(ranges):
+            if clipped and start<=clipped[-1][1]:
+                clipped[-1]=(clipped[-1][0],max(end,clipped[-1][1]))
+            else:clipped.append((start,end))
+        view=branch_projection(clean,clipped) if clipped else clean
+        # A conditional inside a function can split one syntactic unit over
+        # multiple arms. Follow its first arm for brace matching, but keep
+        # calls from every arm in the conservative lexical closure below.
+        alternatives=sorted((group[1][0],group[-1][1]) for group in groups
+                            if len(group)>2 and group[0][0]>opening)
+        ignored=[]
+        for start,end in sorted(clipped+alternatives):
+            if ignored and start<=ignored[-1][1]:
+                ignored[-1]=(ignored[-1][0],max(end,ignored[-1][1]))
+            else:ignored.append((start,end))
+        starts=[start for start,_ in ignored]
+        depth=1
+        for brace in braces.finditer(clean,opening+1):
+            arm=bisect.bisect_right(starts,brace.start())-1
+            if arm>=0 and brace.start()<ignored[arm][1]:continue
+            depth+=1 if brace[0]=='{' else -1
+            if not depth:break
         if depth:raise ValueError('unclosed function: '+path+':'+match[1])
-        body=clean[opening+1:end-1]
+        end=brace.end()
+        body=view[opening+1:end-1]
         rows.append(dict(id=path+'::'+match[1],path=path,symbol=match[1],line=text.count('\n',0,match.start())+1,
-                         start=match.start(),opening=opening,end=end,calls=sorted(set(re.findall(r'\b(\w+)\s*\(',body)))))
+                         start=match.start(),opening=opening,end=end,branchRanges=clipped,
+                         calls=sorted({c for c in re.findall(r'\b(\w+)\s*\(',body) if c not in ('if','while','for','switch')})))
     return rows
 
 def inventory(root):
@@ -50,7 +103,13 @@ def inventory(root):
         more={r['id'] for r in rows if names.intersection(r['calls'])}
         if more<=selected:break
         selected|=more
-    result=[r for r in rows if r['id'] in selected]
+    merged={}
+    for row in rows:
+        if row['id'] not in selected:continue
+        entry=merged.setdefault(row['id'],{k:v for k,v in row.items() if k!='branchRanges'}|{'openings':[]})
+        entry['openings'].append(row['opening'])
+        entry['calls']=sorted(set(entry['calls'])|set(row['calls']))
+    result=list(merged.values())
     if not result:raise ValueError('empty renderer inventory')
     # Registration follows the actual production translation unit, independently
     # of which files the host walker happens to include. Preserve conditional

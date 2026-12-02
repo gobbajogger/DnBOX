@@ -360,6 +360,7 @@ static void required_dead_space(const char *screen) {
  static const char *const exempt[]={"help-","edge-","view-06-","list-view-06-","engine-seq-","view-08-part-02-","view-08-part-03-","home-"};
  for(unsigned i=0;i<sizeof exempt/sizeof*exempt;i++)if(!strncmp(screen,exempt[i],strlen(exempt[i])))return;
  if(ui.view==V_MIX&&cur_page()==3)return;                       /* MASTER scope */
+ if(ui.view==V_PERF&&ui.overlay==O_LIST&&ui.list_n<=2)return;   /* Sparse developer PERF list. */
  enum{Y0=HDR_H,H=240-HDR_H};static uint16_t px[240*H];memcpy(px,fb+Y0*240,sizeof px);
  qsort(px,240*H,2,u16cmp);uint16_t c1=0,c2=0;int n1=0,n2=0;
  for(int i=0;i<240*H;){int j=i;while(j<240*H&&px[j]==px[i])j++;int n=j-i;

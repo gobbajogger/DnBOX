@@ -208,9 +208,9 @@ static void reach_step(int owner, int target)
     CHECK(0 && "sequencer did not reach the requested step");
 }
 
-static void check_playback(int owner)
+static void check_playback(int owner, int bank, int light)
 {
-    prime(owner, ORIGINAL_SOUND_JUNO, 0);
+    prime(owner, bank, light);
     seq.ppat[ui.part] = 9;
     seq.ppat[PART_303A + (owner ^ 1)] = 11;
     bpart_t *bp = &cur_pat()->bass[owner];
@@ -335,8 +335,9 @@ int main(int argc, char **argv)
             if (bank >= 2) check_chord(owner, bank, light);
         }
         check_chord_boundaries(owner, 0); check_chord_boundaries(owner, 1);
-        check_playback(owner);
+        check_playback(owner, ORIGINAL_SOUND_JUNO, 0);
         for (int light = 0; light < 2; ++light) {
+            check_playback(owner, ORIGINAL_SOUND_SYNTHONE, light);
             check_arp_isolation(owner, ORIGINAL_SOUND_SYNTHONE, light);
             check_arp_isolation(owner, ORIGINAL_SOUND_JUNO, light);
         }

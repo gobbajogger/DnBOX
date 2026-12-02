@@ -13,7 +13,7 @@ sys.path.append(str(Path(__file__).resolve().parents[1]/"ui_defects/first_slice"
 from screen_walk import validate as validate_frames
 from full_geometry import validate_audits
 
-def run(source,output,mutants=False):
+def run(source,output,mutants=False,palette='dark'):
     """mutants=False is the per-push path. On demand: --mutants or UI_GEOMETRY_MUTANTS=1."""
     source=source.resolve();output=output.resolve()
     if output.exists():raise ValueError('use a new output directory; stale results are not accepted')
@@ -21,7 +21,8 @@ def run(source,output,mutants=False):
     output.mkdir(parents=True);work=output/'source'
     shutil.copytree(source,work,symlinks=True,ignore=shutil.ignore_patterns('.git','build','__pycache__','node_modules','.output'))
     instrument(work)
-    env=dict(os.environ,SMC_UI_OUT=str(output/'host'),SMC_UI_TEST_FILE='tests/ui_geometry/capture.c')
+    env=dict(os.environ,SMC_UI_OUT=str(output/'host'),SMC_UI_TEST_FILE='tests/ui_geometry/capture.c',
+             DNBOX_FWUI_CAPTURE_PALETTE=palette)
     env.pop('GEOMETRY_MUTATE',None)
     env.pop('AUDIT_MUTATE_SKIP',None);env.pop('AUDIT_MUTATE_ZERO',None)
     for key in ('PIXEL_MUTATE_BLANK','PIXEL_MUTATE_SHIFT','PIXEL_MUTATE_OVERPAINT','ENVELOPE_MUTATE_CURVE','ENVELOPE_MUTATE_BLANK'):env.pop(key,None)
@@ -36,7 +37,7 @@ def run(source,output,mutants=False):
     (output/'inventory.json').write_text(json.dumps(inventory,indent=2)+'\n')
     audits=validate_audits((output/'render.log').read_text())
     matches=re.findall(r'^GEOMETRY findings=(\d+) screens=(\d+)$',(output/'render.log').read_text(),re.M)
-    report={'status':'FAIL','rendererExit':result.returncode,'audits':audits,'scope':'semantic-caption clipping/occlusion in reached final frames; component/glyph geometry is separate'}
+    report={'status':'FAIL','palette':palette,'rendererExit':result.returncode,'audits':audits,'scope':'semantic-caption clipping/occlusion in reached final frames; component/glyph geometry is separate'}
     if len(matches)==1:
         findings,screens=map(int,matches[0]);report.update(findings=findings,screens=screens)
         if result.returncode==0 and findings==0 and screens==inventory['screens'] and audits['findings']==findings:
@@ -170,8 +171,9 @@ def run(source,output,mutants=False):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--source',type=Path,default=Path(__file__).resolve().parents[2]);p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--palette',choices=('dark','light'),default='dark')
     p.add_argument('--mutants',action='store_true',help='run mutation self-tests (on demand; not in the per-push gate)')
     a=p.parse_args()
     mutants=a.mutants or os.environ.get('UI_GEOMETRY_MUTANTS','') in ('1','true','yes')
-    try:raise SystemExit(run(a.source,a.output,mutants=mutants))
+    try:raise SystemExit(run(a.source,a.output,mutants=mutants,palette=a.palette))
     except (OSError,ValueError,subprocess.SubprocessError) as error:print(json.dumps({'status':'FAIL','reason':str(error)}));raise SystemExit(1)

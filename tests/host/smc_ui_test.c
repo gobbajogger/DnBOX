@@ -115,6 +115,11 @@ static void setup(int view, int part)
     clip_grid_mode = clip_waiting = ck.pg = 0; clip_dirty = 1;
     memset(fields, 0, sizeof fields);
     boot();
+    const char *capture_palette = getenv("DNBOX_FWUI_CAPTURE_PALETTE");
+    if (capture_palette) {
+        CHECK(!strcmp(capture_palette, "dark") || !strcmp(capture_palette, "light"));
+        pref_set(PR(R_PALETTE, 0, 0, 0), !strcmp(capture_palette, "light") ? NPALETTES - 1 : 1);
+    }
     now_ms = 1000;
     proj.set.autosave_off = 1;
     proj.set.bt = PROJ_BT_SMC_CENTRAL;
