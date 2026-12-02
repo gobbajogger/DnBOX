@@ -1,0 +1,8 @@
+held BP->prepared LP no-KR transition exact
+held BP->prepared LP no-KR transition exact
+exact same-tick BP coefficient hits: 239147
+3e549e1f05046f126f92649ee0ddc2781aea41a188cdd7ff3060e62f5642b538  -
+held BP->prepared LP no-KR transition exact
+held BP->prepared LP no-KR transition exact
+exact same-tick BP coefficient hits: 44112
+647fd19c7d1cb4e8eaef267aaf3befdc21ee5099629687e449c1f8dd28e7ff83  -
