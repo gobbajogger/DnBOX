@@ -8,16 +8,14 @@ static uint16_t captured[240*240];
 static void capture(const char *name){ui.msg_until=0;ui_frame();memcpy(captured,fb,sizeof fb);if(name)shot(name);}
 static int word(const char *s,int row){
  const felucca_font_t *fonts[]={&FONT_XS,&FONT_S,&FONT_B};
- /* The GLOBAL menu occupies 138 px above the lower controls. Its four- and
-  * five-item sections center taller slabs in each row. */
+ /* Each row stays 23 px tall. Short lists spread those rows within the body. */
  int pitch=ui.list_n<6 ? 138/ui.list_n : 23;
- int height=21+(pitch-23)/2;
- int y0=MAIN_Y+(row-ui.list_top)*pitch+(pitch-2-height)/2;
+ int y0=MAIN_Y+(row-ui.list_top)*pitch+(pitch-23)/2;
  for(unsigned f=0;f<3;f++){
   cv_begin(240,24,C_BLACK);cv_band(0,24);cv_text(0,0,fonts[f],s,C_WHITE);int w=tw(fonts[f],s),h=0;
   for(int y=0;y<24;y++)for(int x=0;x<w;x++)if(cv_px[y*240+x]!=swap16(C_BLACK)&&y+1>h)h=y+1;
   if(!h)continue;
-  for(int y=y0;y+h<=y0+height+1;y++)for(int x=120;x+w<=228;x++){
+  for(int y=y0;y+h<=y0+23;y++)for(int x=120;x+w<=228;x++){
    uint16_t ink=0;int ok=1;
    for(int j=0;j<h&&ok;j++)for(int i=0;i<w;i++)if(cv_px[j*240+i]==swap16(C_WHITE)){
     uint16_t p=captured[(y+j)*240+x+i];if(!ink)ink=p;else if(p!=ink){ok=0;break;}}
@@ -27,6 +25,43 @@ static int word(const char *s,int row){
  }return 0;
 }
 static void group(int g){global_index();ui.list_sel=g;button_tap(B_SEL);CHECK(ui.glo_section==g);}
+
+static void check_aligned_text(int x, int row, const felucca_font_t *font, const char *label)
+{
+    cv_begin(240, 23, C_BLACK);
+    cv_text(x, vc(font, 1, 21), font, label, C_WHITE);
+    unsigned ink = 0;
+    for (int y = 0; y < 23; ++y)
+        for (int p = 0; p < 240; ++p)
+            if (cv_px[y * 240 + p] == swap16(C_WHITE)) {
+                ++ink;
+                EXPECT(captured[(row + y) * 240 + p] == swap16(C_WHITE));
+            }
+    CHECK(ink > 0);
+}
+
+static void short_rows(void)
+{
+    group(3);
+    CHECK(ui.list_n == 3 && list_rows[0].kind == R_KEYLED);
+    ui.list_sel = ui.list_top = 0;
+    pref_set(list_rows[0], 1);
+    enum { ROW = MAIN_Y + 11 };
+    capture(NULL);
+    EXPECT(captured[(ROW - 1) * 240 + 3] == swap16(C_BLACK));
+    EXPECT(captured[(ROW + 3) * 240 + 3] == swap16(part_col()));
+    EXPECT(captured[(ROW + 21) * 240 + 100] == swap16(SOUND_EDGE));
+    EXPECT(captured[(ROW + 22) * 240 + 100] == swap16(C_BLACK));
+    check_aligned_text(8, ROW, &FONT_B, "LIGHTS");
+    check_aligned_text(226 - tw(&FONT_B, "ON"), ROW, &FONT_B, "ON");
+#ifdef FONT_XDATA_LEN
+    gfx_xdata_ok = 0;
+    capture(NULL);
+    check_aligned_text(8, ROW, &FONT_T, "LIGHTS");
+    check_aligned_text(226 - tw(&FONT_T, "ON"), ROW, &FONT_T, "ON");
+    gfx_xdata_ok = 1;
+#endif
+}
 /* AUDIO includes five PART ON and five LANE GAIN entries. */
 enum { AUDIO_ROWS = 15 };
 static void cue_cases(int palette){
@@ -72,4 +107,4 @@ static void part_cases(int palette){
  }
  ui.list_sel=0;ui.list_top=0;list_move(9);CHECK(ui.list_sel==9&&ui.list_top==4);button_tap(B_HOME);CHECK(ui.glo_section==-1);button_tap(B_SEL);CHECK(ui.list_sel==9&&ui.list_top==4);
 }
-int main(void){setup(V_HOME,PART_909);button_tap(B_GLO);for(int p=0;p<2;p++){pref_set(PR(R_PALETTE,0,0,0),p?5:0);cue_cases(p);part_cases(p);}printf("list feedback: %u expectations, %u missing; %u preserved behavior checks\n",expectations,failures,checks);return failures?1:0;}
+int main(void){setup(V_HOME,PART_909);button_tap(B_GLO);for(int p=0;p<2;p++){pref_set(PR(R_PALETTE,0,0,0),p?5:0);cue_cases(p);part_cases(p);short_rows();}printf("list feedback: %u expectations, %u missing; %u preserved behavior checks\n",expectations,failures,checks);return failures?1:0;}

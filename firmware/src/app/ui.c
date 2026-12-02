@@ -6206,9 +6206,9 @@ static UI_DRAW const char *part_fit(int p, const felucca_font_t *f, int width)
 
 /* gen_font measures these rows before encoding the bitmap, identically for
  * all codecs. Reading packed bytes as raw alpha would move the baseline. */
-static const capm_t *caps(const felucca_font_t *f)
+static UI_DRAW const capm_t *caps(const felucca_font_t *f)
 {
-    return &f->cap;
+    return &font_live(f)->cap;
 }
 /* parts of a line ("A 909 GR", "B 909 FL") with a real gap between them: a proportional face's
  * space is too narrow to separate them. A NULL ends the list. */
@@ -7958,10 +7958,9 @@ static UI_DRAW void draw_list(int band)
 {
     int visible = visible_list_rows();
     int pitch = ui.list_n && ui.list_n < visible ? visible * 23 / ui.list_n : 23;
-    int extra = visible == 6 ? (pitch - 23) / 2 : 0;
     for (int i = 0; i < visible; i++) {
-        int y = i * pitch + (pitch - 23 - extra) / 2 - band * BAND_H;
-        if (y + 23 + extra <= 0 || y >= BAND_H) continue;
+        int y = i * pitch + (pitch - 23) / 2 - band * BAND_H;
+        if (y + 23 <= 0 || y >= BAND_H) continue;
         int row = ui.list_top + i, sel = row == ui.list_sel;
         pref_t r;
         char num[36], unit[8];
@@ -7978,13 +7977,13 @@ static UI_DRAW void draw_list(int band)
         }
         d = pref_desc(r);
         int has_bar = d && !d->names && d->max >= 24;
-        int inset = has_bar ? 0 : 3;
-        surface_panel(3,y+1,229,21+extra,sel?dim(part_col(),6):SOUND_FACE,sel?part_col():0);
+        int text_height = has_bar ? 16 : 21;
+        surface_panel(3,y+1,229,21,sel?dim(part_col(),6):SOUND_FACE,sel?part_col():0);
         list_naming = 1;
         const char *row_name = caps_of(pref_name(r));
         list_naming = 0;
-        cv_text(8, vc(sel ? &FONT_B : &FONT_S, y + 1 - inset, 18), sel ? &FONT_B : &FONT_S, row_name, sel ? C_WHITE : C_GRAY);
-        y += extra;
+        const felucca_font_t *label_font = sel ? &FONT_B : &FONT_S;
+        cv_text(8, vc(label_font, y + 1, text_height), label_font, row_name, sel ? C_WHITE : C_GRAY);
         if (r.kind == R_SECTION) {                     /* a GLOBAL category: its chevron */
             cv_line(221,y+8,225,y+11,sel?C_AMB:C_DIM);cv_line(225,y+11,221,y+14,sel?C_AMB:C_DIM);
         }
@@ -7993,10 +7992,10 @@ static UI_DRAW void draw_list(int band)
             if (r.kind == R_ACT && r.a == ACT_ABOUT) {
                 int32_t lx, lw;
                 if (release_label_box(X0X_RELEASE_LABEL, sel, &lx, &lw))
-                    cv_text(lx, vc(&FONT_XS, y + 1 + inset, 18), &FONT_XS, X0X_RELEASE_LABEL, sel ? C_WHITE : C_HI);
+                    cv_text(lx, vc(&FONT_XS, y + 1, text_height), &FONT_XS, X0X_RELEASE_LABEL, sel ? C_WHITE : C_HI);
             }
             /* the SCALE cue on the selected row only: six identical cues were filler (calm lists) */
-            if (sel) text_r(r.kind==R_SECTION?213:226,vc(&FONT_XS,y+1+inset,18),&FONT_XS,action_key_cue(),ac);
+            if (sel) text_r(r.kind==R_SECTION?213:226,vc(&FONT_XS,y+1,text_height),&FONT_XS,action_key_cue(),ac);
             continue;
         }
         if(r.kind==R_BTNAME) {                       /* connected peers: one line, scrolls when long */
@@ -8004,7 +8003,7 @@ static UI_DRAW void draw_list(int band)
             plat_ble_peers(&peers);peer_join(shown,&peers);
             int left=8+tw(nf,"NAME")+8, width=226-left, travel=tw(nf,shown)-width;
             int offset=peer_offset(shown,&peers,travel,plat_ms());
-            cv_text_clip(left-(travel<0?travel:offset),vc(nf,y+1+inset,18),nf,shown,sel?C_WHITE:C_HI,left,226);continue;
+            cv_text_clip(left-(travel<0?travel:offset),vc(nf,y+1,text_height),nf,shown,sel?C_WHITE:C_HI,left,226);continue;
         }
         if (r.kind == R_PARTON) {                      /* part stripe and switch; value text shares the descriptor */
             int on = pref_get(r);
@@ -8035,13 +8034,13 @@ static UI_DRAW void draw_list(int band)
         }
 #endif
         {
-            const felucca_font_t *nf = sel ? &FONT_B : &FONT_S;
+            const felucca_font_t *nf = label_font;
             if ((r.kind == R_ENG && r.a == T_303) || r.kind == R_BENGINE || r.kind == R_BPRESET || r.kind == R_BSTATUS) {
-                int room = 226-8-tw(sel ? &FONT_B : &FONT_S,caps_of(pref_name(r)))-8-
+                int room = 226-8-tw(label_font,caps_of(pref_name(r)))-8-
                            (unit[0] ? tw(&FONT_XS,unit)+2 : 0);
                 if (tw(nf,num) > room) nf = tw(&FONT_XS,num) <= room ? &FONT_XS : &FONT_T;
             }
-            int32_t ny = vc(nf, y + 1 + inset, 18), ux = (r.kind==R_PARTON?158:226) - tw(&FONT_XS, unit);
+            int32_t ny = vc(nf, y + 1, text_height), ux = (r.kind==R_PARTON?158:226) - tw(&FONT_XS, unit);
             cv_text(ux, base_y(nf, ny, &FONT_XS), &FONT_XS, unit, sel ? C_WHITE : C_GRAY);
             text_r(unit[0] ? ux - 2 : ux, ny, nf, num, sel ? C_WHITE : C_HI);
         }
@@ -9219,7 +9218,6 @@ static UI_DRAW void draw_drum_amp_inline(int p,int active,int y,int h,int level_
 #endif
     if(level_time<0)return; /* inactive KIT summary shares the curve without axes or a meter */
     if(level_time) {
-        cv_text(142,y+3,&FONT_T,"LEVEL/TIME",SOUND_GRAY);
         text_r(29,top-3,&FONT_T,"100%",SOUND_GRAY);
         text_r(29,y0-3,&FONT_T,"0%",SOUND_GRAY);
         cv_text(x0,y0+1,&FONT_T,"0 ms",SOUND_GRAY);
