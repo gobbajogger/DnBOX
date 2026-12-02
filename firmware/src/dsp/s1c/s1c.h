@@ -159,7 +159,10 @@ typedef struct {
     struct {
         float blend[2], semitone[2];
 #if DNBOX_DIAG_LOWCUT_KERNEL
-        float osc_gain[2], osc_offset, pulse_gain[2], sub_gain;
+        union {
+            struct { float osc_gain[2], osc_offset, pulse_gain[2], sub_gain; };
+            struct { float osc_frac[2]; int osc_kind[2]; };
+        };
 #endif
         uint8_t active;
 #if DNBOX_DIAG_S1_KR16

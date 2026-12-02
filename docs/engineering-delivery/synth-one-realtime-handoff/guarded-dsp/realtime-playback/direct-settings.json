@@ -32,5 +32,15 @@
     "fxbus": [
       "-Oz"
     ]
-  }
+  },
+  "additional_cold_units": [
+    "chicago_control_owner",
+    "chicago_key_admission",
+    "chicago_program_output",
+    "chicago_voice_snapshot",
+    "engine_events",
+    "chicago_scheduler",
+    "dnbx_s1_envelope",
+    "chicago_voice_owner"
+  ]
 }

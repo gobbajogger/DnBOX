@@ -348,12 +348,16 @@ static S1_GENERIC_CODE(shape) float shape_morph(int k, float f, float t, float d
     if (f > 0.0f) y += f * (r[1] - y);
     return y;
 }
-static inline __attribute__((always_inline)) float morph_body(uint32_t *ph, float dt, float pos, int bl, uint32_t step)
+static inline __attribute__((always_inline)) void morph_decode(float pos, int *kind, float *fraction)
 {
-    float t = (float)*ph * (1.0f / Q32);
     if (pos > 1.0f) pos -= (int)pos;
     float f = pos * 3.0f; int k = (int)f; if (k > 2) k = 2;
-    f -= k;
+    *kind = k;
+    *fraction = f - k;
+}
+static inline __attribute__((always_inline)) float morph_decoded(uint32_t *ph, float dt, int k, float f, int bl, uint32_t step)
+{
+    float t = (float)*ph * (1.0f / Q32);
     float y;
     if (bl)
         y = shape_morph(k, f, t, dt);
@@ -364,20 +368,42 @@ static inline __attribute__((always_inline)) float morph_body(uint32_t *ph, floa
     *ph += step;
     return y;
 }
+static inline __attribute__((always_inline)) float morph_body(uint32_t *ph, float dt, float pos, int bl, uint32_t step)
+{
+    int k; float f;
+    morph_decode(pos, &k, &f);
+    return morph_decoded(ph, dt, k, f, bl, step);
+}
+#if DNBOX_DIAG_STEADY_VOICE && DNBOX_DIAG_LOWCUT_KERNEL && DNBOX_S1_SKIP_FIXED && S1C_FAST && S1C_CSM && S1C_NO_SEQ
+#define S1_GENERIC_MORPH_CACHE 1
+#endif
+
 static S1_GENERIC_CODE(morph) float morph_step(uint32_t *ph, float dt, float pos, int bl, uint32_t step)
 {
     return morph_body(ph, dt, pos, bl, step);
 }
 /* Both generic oscillators in one call: the same per-oscillator expressions,
  * mixed exactly as the voice kernel mixes them. */
+#if S1_GENERIC_MORPH_CACHE
+static S1_GENERIC_CODE(osc_pair) float osc_pair(const s1c *s, s1c_voice *v, int bl)
+#else
 static S1_GENERIC_CODE(osc_pair) float osc_pair(s1c_voice *v, float pos1, float pos2,
                                                  float vol1, float vol2, int bl)
+#endif
 {
     float o[2];
+#if S1_GENERIC_MORPH_CACHE
+    const float vol[2] = {P(VOL1), P(VOL2)};
+#pragma clang loop unroll(disable)
+    for (int i = 0; i < 2; ++i)
+        o[i] = morph_decoded(&v->ph[i], v->osc_dt[i], s->prepared_voice.osc_kind[i],
+                             s->prepared_voice.osc_frac[i], bl, v->osc_step[i]) * v->vamp * vol[i];
+#else
     const float pos[2] = {pos1, pos2}, vol[2] = {vol1, vol2};
 #pragma clang loop unroll(disable)
     for (int i = 0; i < 2; ++i)
         o[i] = morph_body(&v->ph[i], v->osc_dt[i], pos[i], bl, v->osc_step[i]) * v->vamp * vol[i];
+#endif
     return fm_mac_add((1.0f - v->kbal) * o[0], v->kbal, o[1]);
 }
 static float morph(uint32_t *ph, float hz, float pos, int bl, float sr)
@@ -870,7 +896,11 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
         y = fm_mac_add((1.0f - v->kbal) * o1, v->kbal, o2);
     } else
 #endif
+#if S1_GENERIC_MORPH_CACHE
+        y = osc_pair(s, v, bl);
+#else
         y = osc_pair(v, P(I1), P(I2), P(VOL1), P(VOL2), bl);
+#endif
 #if DNBOX_DIAG_PREPARED_LEAVES
 #define VOICE_SINE(phase) s1u_sin_inline(phase)      /* s1u_sin is this same table read */
 #else
@@ -2971,6 +3001,14 @@ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, un
     }
 #endif
 #if DNBOX_DIAG_STEADY_VOICE
+#if S1_GENERIC_MORPH_CACHE
+    /* Both split renderers require I1/I2 to be exact smoothing fixed points.
+     * Populate the per-engine cache before a split makes its state copy. */
+    if (!s->prepared_voice.active) {
+        morph_decode(P(I1), &s->prepared_voice.osc_kind[0], &s->prepared_voice.osc_frac[0]);
+        morph_decode(P(I2), &s->prepared_voice.osc_kind[1], &s->prepared_voice.osc_frac[1]);
+    }
+#endif
     if ((int)P(FTYPE) == 1) s->prepared_voice.blend[0] = -1.0f;
     /* SEMI1/2 are block-stable, including in the generic voice path. */
     const int sem1 = (int)P(SEMI1), sem2 = (int)P(SEMI2);
@@ -3114,6 +3152,11 @@ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, un
         for (unsigned k = 0; k < moving_n; ++k) {
             i = moving[k];
             s->c[i] = fm_mac_add(c1 * s->t[s1c_smid[i]], c2, s->c[i]);
+#if S1_GENERIC_MORPH_CACHE
+            /* Compact smoother slots 0 and 1 map to I1 and I2. */
+            if (i <= 1u && !s->prepared_voice.active)
+                morph_decode(s->c[i], &s->prepared_voice.osc_kind[i], &s->prepared_voice.osc_frac[i]);
+#endif
         }
 #elif S1C_CSM
         for (i = 0; i < (int)sizeof s1c_smid; i++) s->c[i] = fm_mac_add(c1 * s->t[s1c_smid[i]], c2, s->c[i]);
