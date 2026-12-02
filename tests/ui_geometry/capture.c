@@ -100,18 +100,17 @@ static void required_other_content(const char *screen) {
  if(ui.overlay==O_LIST) {
   int visible=ui.view==V_PART && (is_drum() || is_303()) ? 9 : 6;
   int pitch=ui.list_n && ui.list_n<visible ? visible*23/ui.list_n : 23;
-  int extra=visible==6?(pitch-23)/2:0;
   for(int row=ui.list_top;row<ui.list_n&&row<ui.list_top+visible;row++) {
-   pref_t r=list_rows[row];char label[64],num[64],unit[8];int y=HDR_H+(row-ui.list_top)*pitch+(pitch-23-extra)/2;
-   if(r.kind==R_HDR){hdr_name(r.a,label);expect_region(screen,"list-section",label,0,y,240,y+23+extra);list_presence_checks++;continue;}
-   list_naming=1;snprintf(label,sizeof label,"%s",caps_of(pref_name(r)));list_naming=0;expect_region(screen,"list-label",label,0,y,240,y+23+extra);list_presence_checks++;
+   pref_t r=list_rows[row];char label[64],num[64],unit[8];int y=HDR_H+(row-ui.list_top)*pitch+(pitch-23)/2;
+   if(r.kind==R_HDR){hdr_name(r.a,label);expect_region(screen,"list-section",label,0,y,240,y+23);list_presence_checks++;continue;}
+   list_naming=1;snprintf(label,sizeof label,"%s",caps_of(pref_name(r)));list_naming=0;expect_region(screen,"list-label",label,0,y,240,y+23);list_presence_checks++;
    if(r.kind==R_SECTION||r.kind==R_ACT||r.kind==R_BTNAME||r.kind==R_PARTON)continue;
    pref_value(r,num,unit);
    if(visible==9 && r.kind==R_ENG && pref_desc(r) && pref_desc(r)->names)
     for(char *c=num;*c;c++)if(*c>='a' && *c<='z')*c=(char)(*c-'a'+'A');
    if(r.kind==R_BPRESET){const char *name=original_sound_name((unsigned)engine_bass_requested_bank(r.b),(unsigned)engine_bass_requested_preset(r.b));snprintf(num,sizeof num,"%s",caps_of(name?name:"USER"));}
-   expect_region(screen,"list-value",num,0,y,240,y+23+extra);list_presence_checks++;
-   if(unit[0]){expect_region(screen,"list-unit",unit,0,y,240,y+23+extra);list_presence_checks++;}
+   expect_region(screen,"list-value",num,0,y,240,y+23);list_presence_checks++;
+   if(unit[0]){expect_region(screen,"list-unit",unit,0,y,240,y+23);list_presence_checks++;}
   }
  }
  if(ui.overlay==O_NONE&&ui.view==V_PART&&is_303()) {
@@ -221,9 +220,8 @@ static void required_drum_pixels(const char *screen) {
    else {x0=11;x1=230;if(matrix_value(PR(R_ENG,T_808,D8_CP,4))){y=114;height=52;}else{y=k==1?98:142;height=24;}}
   }
   if(ui.part==PART_909&&ui.sel[PART_909]==DR_BD&&drum_amp_ref(r)&&pg.group[page]!=GR_KIT){
-   /* Approved 909 Kick AMP: a 32 px K5 DECAY summary bank; its LEVEL/TIME
-    * curve fills the lower panel below that bank, inside the screen. */
-   x0=6;x1=234;y+=32;height=237-y;
+   /* The active Kick AMP curve shares its lower panel with the DECAY readout. */
+   x0=6;x1=234;y=106;height=237-y;
   }
   for(int sy=0;sy<240;sy++)for(int sx=0;sx<240;sx++)if(pixel_frame_owner[sy*240+sx]==owner){
    pixels++;if(fb[sy*240+sx]!=pixel_frame_color[sy*240+sx])missing++;
@@ -292,7 +290,7 @@ static void required_header(const char *screen) {
  int name=0,ctx=0,bpm=0;
  for(unsigned k=0;k<geo_nframe;k++){const geo_label *e=&geo_frame[k];if(e->y>=HDR_H)continue;
   if(e->x<=8&&e->f==&FONT_B)name=1;
-  else if(e->x>=120&&e->x<180&&(e->text[0]=='P'||e->text[0]=='S'||!strncmp(e->text,"STEP",4)))ctx=1;
+  else if(e->x>=120&&e->x<180&&(e->text[0]=='P'||e->text[0]=='S'||!strncmp(e->text,"BAR ",4)))ctx=1;
   else if(e->x>=150){const char *q=e->text;int d=*q!=0;for(;*q;q++)if(*q<'0'||*q>'9')d=0;if(d)bpm=1;}}
  header_checks++;
  if(!name||!ctx||!bpm){header_bad++;printf("HEADER_MISSING screen=%s name=%d context=%d bpm=%d\n",screen,name,ctx,bpm);}
