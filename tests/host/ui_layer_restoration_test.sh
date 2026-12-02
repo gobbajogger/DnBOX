@@ -30,6 +30,6 @@ assert len(frames)==3
 
 assert 'PASS actual tempo overlay bounds and full base-main restoration (' in positive
 assert 'LAYER_RESTORE_MISSING pixels=1' in negative
-proof={'status':'PASS','sources':sources,'frames':frames,'popupBounds':[8,103,232,153],'outsidePopupChanges':0,'baseMainRestoration':'BYTE_IDENTICAL','damagedRestorationRejected':True,'positiveLogSHA256':hashlib.sha256(positive.encode()).hexdigest(),'negativeLogSHA256':hashlib.sha256(negative.encode()).hexdigest()}
+proof={'status':'PASS','sources':sources,'frames':frames,'popupBounds':[8,103,232,153],'panelCleanupBounds':[3,87,237,153],'outsideOverlayChanges':0,'baseMainRestoration':'BYTE_IDENTICAL','damagedRestorationRejected':True,'positiveLogSHA256':hashlib.sha256(positive.encode()).hexdigest(),'negativeLogSHA256':hashlib.sha256(negative.encode()).hexdigest()}
 (out/'layer-proof.json').write_text(json.dumps(proof,indent=2)+'\n')
 PYCODE

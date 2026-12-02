@@ -3,10 +3,7 @@
 #define SMC_UI_MAIN retained_fixture_main
 #include "smc_ui_test.c"
 static uint16_t reference_pixels[240 * MAIN_ROWS];
-static void reference_header_commit(void){memcpy(reference_pixels,cv_px,240*HDR_H*2);}
-#define cv_commit_header reference_header_commit
 #include "reference/ui_perf_8be_reference.inc"
-#undef cv_commit_header
 static void expect_current_battery(void)
 {
     /* Four levels are an outlined battery with zero through three filled cells. */

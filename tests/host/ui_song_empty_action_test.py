@@ -17,7 +17,9 @@ if p.returncode or 'PASS empty SONG' not in p.stdout:raise SystemExit(p.stdout[-
 s=(ROOT/'firmware/src/app/ui.c').read_text()
 mutants=[
  ('missing-cue','k ? "END" : "EMPTY"','k ? "END" : ""','EMPTY_SONG_ACTION_CUE_MISSING'),
- ('unreadable-selection','k==ui.song_sel?SOUND_SELECT:SOUND_FACE','k==ui.song_sel?C_WHITE:SOUND_FACE','SONG_SELECTED_CONTRAST_MISSING')]
+ ('unreadable-selection','night_panel(3, y, 234, ROW_H, k == ui.song_sel);',
+  'surface_panel(3, y, 234, ROW_H, k == ui.song_sel ? C_WHITE : SOUND_FACE, SOUND_EDGE);',
+  'SONG_SELECTED_CONTRAST_MISSING')]
 for name,anchor,replacement,marker in mutants:
     if s.count(anchor)!=1:raise SystemExit('missing/duplicate SONG mutation anchor: '+name)
     with tempfile.TemporaryDirectory(prefix='song-action-negative-') as d:
