@@ -39,4 +39,4 @@ receipt['scope'] = 'Final instrumented include, not original setup include. Orig
 (out / 'domain-provenance.json').write_text(json.dumps(receipt, indent=2) + '\n')
 PY_RECEIPT
 tail -n 1 "$OUT/domains.log"
-echo 'PASS text observer leaves all 18 baseline rasters byte-identical; fixed context, not all combinations or visual acceptance'
+echo 'PASS text observer leaves the paired baseline rasters byte-identical'

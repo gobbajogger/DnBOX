@@ -6,11 +6,18 @@ int main(void) {
  proj.set.ck_ch=2; proj.set.ck_gate=4; proj.set.ck_rate=8;
  ck_t base_ck=ck; settings_t base_settings=proj.set;
  /* Positive controls: instrumentation must detect clipping, overlap, and a cell overrun. */
+ audit_pg=3;
  cv_begin(240,138,C_BLACK); cv_band(0,138);
  audit_text(-40,0,&FONT_T,"ROOT",C_WHITE);
  audit_text(-40,0,&FONT_T,"ROOT",C_WHITE);
- audit_call=0; audit_text(115,0,&FONT_T,"ROOT",C_WHITE);
- assert(audit_clipped && audit_overlap && audit_overrun);
+ assert(audit_clipped && audit_overlap);
+ unsigned overruns=audit_overrun;
+ audit_call=0;
+ audit_text(115,0,&FONT_T,"ROOT",C_WHITE);
+ assert(audit_overrun==overruns+1); /* past the left ARP cell's right edge */
+ audit_call=10;
+ audit_text(110,0,&FONT_T,"ROOT",C_WHITE);
+ assert(audit_overrun==overruns+2); /* before the right ARP cell's left edge */
  audit_call=audit_draws=audit_clipped=audit_overlap=audit_overrun=0;
  for (unsigned pg=1; pg<=3; pg++) for (unsigned slot=0; slot<(pg==3?9u:4u); slot++) {
   unsigned field=CK_PAGE_FIELDS[pg-1][slot]; expected+=CK_FMAX[field]+1;

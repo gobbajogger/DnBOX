@@ -14,7 +14,11 @@ static int32_t audit_text(int32_t x,int32_t y,const felucca_font_t*f,const char*
   }pen+=font_advance(f,gi);
  }
  unsigned value=audit_call%2,overlap=value&&left<=audit_label_right;
- unsigned cell_right=(audit_call/2<5)?119:239,overrun=right>(int)cell_right;
+ /* SCALE and CHORD occupy one wide column. Only ARP splits after row five. */
+ unsigned second_column=audit_pg==3 && audit_call/2>=5;
+ int cell_left=second_column?120:8;
+ int cell_right=audit_pg==3 && !second_column?118:230;
+ unsigned overrun=left<cell_left || right>cell_right;
  if(!value)audit_label_right=right;
  audit_draws++;audit_call++;audit_clipped+=clipped;audit_overlap+=overlap;audit_overrun+=overrun;
  printf("TEXT pg=%u selected=%u raw=%u role=%s left=%d right=%d clipped=%u overlap=%u overrun=%u text=%s\n",audit_pg,audit_field,audit_raw,value?"value":"label",left,right,clipped,overlap,overrun,s);
