@@ -7760,10 +7760,7 @@ static UI_DRAW void draw_readout(void)
 #if X0X_ARP_HOOKS
             (arp_held < 0 || !arp_seq_page()) &&
 #endif
-            ui.held_step < 0 && ui.touch_view == ui.view &&
-            ui.touch_part == ui.part && ui.touch_page == cur_page() &&
-            ui.touch_kind == r.kind && ui.touch_a == r.a &&
-            ui.touch_b == r.b && ui.touch_c == r.c && pref_desc(r))
+            ui.held_step < 0 && matrix_touch_matches(r, ui.touched) && pref_desc(r))
             return;
         /* A bound strip already shows the active label, glyph and value. */
 #if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
