@@ -39,6 +39,8 @@ class Manifest(unittest.TestCase):
                 ("held-607-518-long-phase5", "six held per lane", [607,518], 24000, 5),
                 ("held-607-518-six-long-phase5", "three held per lane", [607,518], 24000, 5),
                 ("pchi-827", "Chicago + six held", [0,827], 8500, 0),
+                ("held-607-518-six-long-phase0", "three held per lane", [607,518], 24000, 0),
+                ("held-867-460-six", "three held per lane", [867,460], 8500, 0),
             ):
                 with self.subTest(case=c, model=m):
                     row = keyed[(c,m)]

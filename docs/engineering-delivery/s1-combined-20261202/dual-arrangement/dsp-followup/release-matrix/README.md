@@ -1,8 +1,8 @@
 # Known heavy-playback case manifest
 
-This initial release checklist contains **152 board/workload rows**:
+This initial release checklist contains **156 board/workload rows**:
 110 short rows for the 54 selected single presets on both models plus Chicago + #827 (reverse routing);
-30 short rows for held and authored-ARP pairs; and twelve separate
+32 short rows for held and authored-ARP pairs; and fourteen separate
 offset/long controls. Earlier results are baselines only. Add other
 previously tested heavy workloads if recovered, and add phase, tail,
 restart or retrigger cases before final qualification. Do not remove
@@ -37,3 +37,10 @@ Do not use the three-held-per-lane fixture denoted by `-six` for this
 last case. Authored ARP rows require actual firing and planned held
 inputs; use case-specific sounding overlap evidence before claiming
 sounding polyphony. The 360 MHz direct runner witnesses at 2.88 GHz.
+
+The four further rows recover historical phase-zero three-held-
+per-lane workloads without replacing any longer or 12-voice cases.
+`strict_witness.py` binds output hashes and requires exact direct
+cadence, a single initial arm, full PCM halves and requested run
+length before invoking the existing independent DMA scorer. Run
+`python3 -m unittest -v test_audit.py test_strict_witness.py`.

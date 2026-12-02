@@ -150,5 +150,9 @@
 {"case":"held-607-518-long-phase5","model":"elite","mode":"six held per lane","programs":[607,518],"duration_ms":24000,"phase_ms":5,"min_dma_scored_halves":1950},
 {"case":"held-607-518-long-phase5","model":"pro","mode":"six held per lane","programs":[607,518],"duration_ms":24000,"phase_ms":5,"min_dma_scored_halves":1950},
 {"case":"pchi-827","model":"elite","mode":"Chicago + six held","programs":[0,827],"duration_ms":8500,"phase_ms":0,"min_dma_scored_halves":600},
-{"case":"pchi-827","model":"pro","mode":"Chicago + six held","programs":[0,827],"duration_ms":8500,"phase_ms":0,"min_dma_scored_halves":600}
+{"case":"pchi-827","model":"pro","mode":"Chicago + six held","programs":[0,827],"duration_ms":8500,"phase_ms":0,"min_dma_scored_halves":600},
+{"case":"held-607-518-six-long-phase0","model":"elite","mode":"three held per lane","programs":[607,518],"duration_ms":24000,"phase_ms":0,"min_dma_scored_halves":1950},
+{"case":"held-607-518-six-long-phase0","model":"pro","mode":"three held per lane","programs":[607,518],"duration_ms":24000,"phase_ms":0,"min_dma_scored_halves":1950},
+{"case":"held-867-460-six","model":"elite","mode":"three held per lane","programs":[867,460],"duration_ms":8500,"phase_ms":0,"min_dma_scored_halves":600},
+{"case":"held-867-460-six","model":"pro","mode":"three held per lane","programs":[867,460],"duration_ms":8500,"phase_ms":0,"min_dma_scored_halves":600}
 ]
