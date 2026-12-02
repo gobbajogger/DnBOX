@@ -2,7 +2,12 @@
 #define SMC_UI_MAIN retained_fixture_main
 /* Hold the metered reduction steady while painting both palettes and pages. */
 #define engine_gr_db fixture_gr_db
+#if X0X_UI_SMALL_CANVAS && X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL
+/* The included fixture also builds its legacy non-tape drum-title check. */
+#define cv_commit_rect(region, x, y) cv_tape_commit_whole_main()
+#endif
 #include "smc_ui_test.c"
+#undef cv_commit_rect
 #undef engine_gr_db
 static float reduction_db;
 float fixture_gr_db(void) { return reduction_db; }
@@ -11,17 +16,22 @@ static void expect_text_on(int x, int y, const felucca_font_t *font, const char 
 {
     int width = tw(font, s);
     unsigned pixels = 0;
-    cv_begin(240, 20, face);
-    cv_text(2, 0, font, s, ink);
-    for (int dy = 0; dy < font->h; dy++)
-        for (int dx = 0; dx < width; dx++)
-            if (cv_px[dy * 240 + 2 + dx] != swap16(face)) {
-                if (fb[(y + dy) * 240 + x + dx] != cv_px[dy * 240 + 2 + dx]) {
+    for (int top = 0; top < font->h; top += CV_ROWS) {
+        int rows = font->h - top;
+        if (rows > (int)CV_ROWS) rows = CV_ROWS;
+        cv_begin(240, rows, face);
+        cv_text(2, -top, font, s, ink);
+        for (int dy = 0; dy < rows; dy++)
+            for (int dx = 0; dx < width; dx++) {
+                uint16_t pixel = cv_px[dy * 240 + 2 + dx];
+                if (pixel == swap16(face)) continue;
+                if (fb[(y + top + dy) * 240 + x + dx] != pixel) {
                     fprintf(stderr, "Missing %s pixels at (%d,%d)\n", s, x, y);
                     CHECK(0);
                 }
                 pixels++;
             }
+    }
     CHECK(pixels > 0);
 }
 
