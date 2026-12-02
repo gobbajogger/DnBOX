@@ -1129,6 +1129,46 @@ static UI_DRAW void smc_draw_knob_caption(int center, const char *caption, uint1
                  center - 14, center + 15);
 }
 
+static UI_DRAW void smc_draw_strip_value(int center, int y, char *value, uint16_t color)
+{
+    if (tw(&FONT_T, value) <= 27) {
+        text_c(center, y, &FONT_T, value, color);
+        return;
+    }
+
+    /* Break between words or wave names when possible. Keep the slash. */
+    char *best = NULL;
+    int best_width = 28;
+    for (char *end = value + 1; *end; ++end) {
+        char c = *end;
+        *end = 0;
+        int width = tw(&FONT_T, value);
+        *end = c;
+        if (width > 27) break;
+        int right = tw(&FONT_T, end + (c == ' '));
+        if (right > 27) continue;
+        if (c == ' ' || end[-1] == '/') {
+            best = end;
+            break;
+        }
+        int widest = width > right ? width : right;
+        if (widest < best_width) {
+            best = end;
+            best_width = widest;
+        }
+    }
+    if (best) {
+        char c = *best;
+        *best = 0;
+        text_c(center, y - 2, &FONT_T, value, color);
+        *best = c;
+        text_c(center, y + 6, &FONT_T, best + (c == ' '), color);
+    } else {
+        /* Any future wider enum remains readable in the touched-control panel. */
+        text_c(center, y, &FONT_T, "...", color);
+    }
+}
+
 #if X0X_UI_SMALL_CANVAS && !X0X_CANVAS_TAPE
 typedef struct {
     uint32_t value;
@@ -1167,14 +1207,15 @@ static void smc_grid_icon(smc_grid_scene *s,int x,int y,int symbol,int scale,uin
     const smc_grid_op op={.kind=2,.x=x,.y=y,.a=symbol,.b=scale,.c=color};
     smc_grid_add(s,&op);
 }
-static void smc_grid_text(smc_grid_scene *s,int x,int y,const felucca_font_t *f,const char *str,uint16_t c,int caption)
+enum { SMC_TEXT_NORMAL, SMC_TEXT_CAPTION, SMC_TEXT_VALUE };
+static void smc_grid_text(smc_grid_scene *s,int x,int y,const felucca_font_t *f,const char *str,uint16_t c,int role)
 {
     if (s->bad || s->nt == SMC_GRID_TEXTS) { s->bad=1; return; }
     unsigned n=0;
     while(n<31u&&str[n]) ++n;
     if(str[n]) { s->bad=1; return; }
     memcpy(smc_grid_string(s->nt),str,n+1u);
-    const smc_grid_op op={.kind=3,.x=x,.y=y,.a=(uint8_t)caption,.font=f==&FONT_XS,.c=c,.text=s->nt++};
+    const smc_grid_op op={.kind=3,.x=x,.y=y,.a=(uint8_t)role,.font=f==&FONT_XS,.c=c,.text=s->nt++};
     smc_grid_add(s,&op);
 }
 static UI_DRAW void smc_ui_strip_value(smc_grid_scene *scene, pref_t r, int x, int y, uint16_t color)
@@ -1182,8 +1223,7 @@ static UI_DRAW void smc_ui_strip_value(smc_grid_scene *scene, pref_t r, int x, i
     char value[32], unit[12];
     if (r.kind == R_NONE) put_s(value, "--");
     else pref_value_of(r, pref_get(r), value, unit);
-    smc_fit_strip_text(value, 27);
-    smc_grid_text(scene, x, y, &FONT_T, value, color, 0);
+    smc_grid_text(scene, x, y, &FONT_T, value, color, SMC_TEXT_VALUE);
 }
 
 /* Eight physical strips, left to right: encoder above, fader left of M/S/R.
@@ -1215,7 +1255,7 @@ static UI_DRAW void smc_ui_grid(smc_grid_scene *scene)
         smc_grid_text(scene, x + 15, 1, &FONT_T, title,
                n == selected ? SOUND_INK : page_knobs ? C_DIM : C_WHITE, 0);
         smc_knob_caption(k, name);
-        smc_grid_text(scene, x + 15, 14, &FONT_T, name, k.kind == R_NONE ? C_DIM : kc, 1);
+        smc_grid_text(scene, x + 15, 14, &FONT_T, name, k.kind == R_NONE ? C_DIM : kc, SMC_TEXT_CAPTION);
         /* Same authoritative value/arc renderer as the keyboard knob strip. */
         if (k.kind != R_NONE) {
             int bipolar = k.kind == R_BTRANS || is_pan(k) ||
@@ -1280,10 +1320,13 @@ static void smc_ui_grid_striped(void)
             case 0: cv_rect(op.x,op.y,op.a,op.b,op.c); break;
             case 1: if (!band) arc(op.x,op.y,(uint8_t)op.value,op.c,op.fill,op.bipolar); break;
             case 2: ui_pictogram(op.x,op.y,op.a,op.b,op.c); break;
-            case 3:
-                if (op.a) smc_draw_knob_caption(op.x,smc_grid_string(op.text),op.c);
-                else text_c(op.x,op.y,op.font?&FONT_XS:&FONT_T,smc_grid_string(op.text),op.c);
+            case 3: {
+                char *value = smc_grid_string(op.text);
+                if (op.a == SMC_TEXT_CAPTION) smc_draw_knob_caption(op.x, value, op.c);
+                else if (op.a == SMC_TEXT_VALUE) smc_draw_strip_value(op.x, op.y, value, op.c);
+                else text_c(op.x, op.y, op.font ? &FONT_XS : &FONT_T, value, op.c);
                 break;
+            }
             }
         }
         cv_commit_main_band(band);
@@ -1295,8 +1338,7 @@ static UI_DRAW void smc_ui_strip_value(pref_t r, int x, int y, uint16_t color)
     char value[32], unit[12];
     if (r.kind == R_NONE) put_s(value, "--");
     else pref_value_of(r, pref_get(r), value, unit);
-    smc_fit_strip_text(value, 27);
-    text_c(x, y, &FONT_T, value, color);
+    smc_draw_strip_value(x, y, value, color);
 }
 
 /* Eight physical strips, left to right: encoder above, fader left of M/S/R.

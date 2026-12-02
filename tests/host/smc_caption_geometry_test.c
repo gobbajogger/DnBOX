@@ -59,6 +59,65 @@ static void check_break_retrigger_captions(void)
         CHECK(!strcmp(caption,labels[i]) && tw(&FONT_T,caption)<=28);
     }
 }
+
+static void check_chicago_wave_value(void)
+{
+    /* A dual oscillator mix has to show both names in the first strip. */
+    for (int light = 0; light < 2; light++) {
+        setup(V_PART, PART_303B);
+        palette_set(light ? 5 : 1);
+        smc_page_set(0);
+        knob(0, 4);
+        pref_t wave = smc_knob_target(0);
+        char value[32], unit[12];
+        CHECK(wave.kind == R_ENG && wave.a == T_303 && wave.b == 1 && wave.c == 0);
+        pref_value_of(wave, pref_get(wave), value, unit);
+        CHECK(!strcmp(value, "SAW/PUL"));
+        ui_frame();
+        int center = 15;
+        opaque_text(center - tw(&FONT_T, "SAW/") / 2, MAIN_Y + 44, &FONT_T, "SAW/", C_HI);
+        opaque_text(center - tw(&FONT_T, "PUL") / 2, MAIN_Y + 52, &FONT_T, "PUL", C_HI);
+        opaque_text(120 - tw(&FONT_M, "SAW/PUL") / 2, KNOB_Y + 22, &FONT_M, "SAW/PUL", C_HI);
+        for (int y = MAIN_Y + 44; y < MAIN_Y + 62; y++) CHECK(fb[y * 240 + 30] == swap16(C_LINE));
+        shot(light ? "smc-chicago-dual-wave-light" : "smc-chicago-dual-wave-dark");
+    }
+}
+
+static void check_chicago_effect_value(void)
+{
+    setup(V_PART, PART_303B);
+    palette_set(5);
+    pref_t target = NONE;
+    int strip = -1;
+    for (int page = 0; page < smc_page_count() && strip < 0; page++) {
+        smc_page_set(page);
+        for (int n = 0; n < 8; n++) {
+            pref_t candidate = smc_knob_target(n);
+            if (candidate.kind == R_ENG && candidate.a == T_303 && candidate.b == 1 && candidate.c == 17) {
+                target = candidate;
+                strip = n;
+                break;
+            }
+        }
+    }
+    CHECK(strip >= 0);
+    const char *const values[] = {"RING MOD", "COMPRESSOR"};
+    const char *const first[] = {"RING", "COMPR"};
+    const char *const second[] = {"MOD", "ESSOR"};
+    for (int i = 0; i < 2; i++) {
+        pref_set(target, 3 + i);
+        char value[32], unit[12];
+        pref_value_of(target, pref_get(target), value, unit);
+        CHECK(!strcmp(value, values[i]));
+        smc_ui_begin(strip, 1);
+        ui_frame();
+        int center = strip * 30 + 15;
+        opaque_text(center - tw(&FONT_T, first[i]) / 2, MAIN_Y + 44, &FONT_T, first[i], C_HI);
+        opaque_text(center - tw(&FONT_T, second[i]) / 2, MAIN_Y + 52, &FONT_T, second[i], C_HI);
+        opaque_text(120 - tw(&FONT_M, values[i]) / 2, KNOB_Y + 22, &FONT_M, values[i], C_HI);
+    }
+}
+
 int main(void)
 {
     pattern_sound("smc-caption-pattern-sound-grid",0,0);
@@ -66,6 +125,8 @@ int main(void)
     pattern_sound("smc-caption-pattern-sound-field",0,1);
     check_fx_knob_captions();
     check_break_retrigger_captions();
+    check_chicago_wave_value();
+    check_chicago_effect_value();
     setup(V_FX,PART_909);smc.view=V_FX;smc_ui_begin(2,0);smc_ui.kind=3;smc_ui.action=SMC_FILL_NOTE;
     CHECK(smc_fx_bus_now(SMC_FILL_NOTE)>=0);ui_frame();
     shot("smc-caption-fx-before-audit");
