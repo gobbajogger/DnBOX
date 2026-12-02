@@ -1675,7 +1675,7 @@ X0X_COLD static void pref_value_of(pref_t r, int v, char *num, char *unit)
         put_i(num, v);
         return;
     case R_DLEN:
-    case R_BLEN: put_i(num, v + 1); put_s(unit, "steps"); return;
+    case R_BLEN: put_i(num, v + 1); put_s(unit, "STEPS"); return;
     case R_ACCENT: put_i(num,(v*100+63)/127);put_s(unit,"%");return;
     case R_BTRANS: {
         char *q = num;
@@ -6669,7 +6669,18 @@ static UI_DRAW void draw_header(void)
         } else cv_rect(170,7,5,5,SOUND_GRAY);
         if(ui.rec) dot(pickup?190:206,9,3,RGB(255,50,50));
         dv_header_battery(219, 5);
-        if(ss!=SAVE_SAVED) dot(pickup?237:211,3,1,ss==SAVE_FAILED?RGB(255,70,70):C_AMB);
+        if (ss != SAVE_SAVED) {
+            int mark = pickup ? 235 : 209;
+            if (ss == SAVE_FAILED) {
+                cv_rect(mark+2,1,1,3,C_WHITE);
+                cv_rect(mark+2,5,1,1,C_WHITE);
+            } else if (ss == SAVE_QUEUED) {
+                cv_rect(mark,1,5,1,C_AMB);
+                cv_rect(mark+1,2,3,2,C_AMB);
+                cv_rect(mark,4,5,1,C_AMB);
+            } else
+                dot(mark+2,3,2,C_AMB);
+        }
         cv_commit_header();
         if (cacheable) { part_header_snapshot = snapshot; part_header_snapshot_valid = 1; }
         return;
@@ -7743,6 +7754,17 @@ static UI_DRAW void draw_readout(void)
         nm = "TEMPO";
     } else {
         r = pg.r[cur_page()][ui.touched];
+        /* A real sequencer edit already lights its own bound cell. Keep
+         * the roll visible unless a held-step panel owns that strip. */
+        if ((ui.view == V_SEQ || ui.view == V_GEN) && is_303() &&
+#if X0X_ARP_HOOKS
+            (arp_held < 0 || !arp_seq_page()) &&
+#endif
+            ui.held_step < 0 && ui.touch_view == ui.view &&
+            ui.touch_part == ui.part && ui.touch_page == cur_page() &&
+            ui.touch_kind == r.kind && ui.touch_a == r.a &&
+            ui.touch_b == r.b && ui.touch_c == r.c && pref_desc(r))
+            return;
         /* A bound strip already shows the active label, glyph and value. */
 #if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
         /* Compare kind, target and parameter; ignore the bound MIX part. */
@@ -8044,8 +8066,8 @@ static UI_DRAW void draw_help(int band, const cv_modal_scene *s)
     int n = s->n, k;
     uint16_t c = s->part;
     if (band == 0) {
-        cv_rect(6, 4, 228, 24, c);
-        text_c(120, vc(&FONT_B, 4, 24), &FONT_B, s->text.help.title, s->bg);
+        surface_panel(6, 4, 228, 24, SOUND_FACE, c);
+        text_c(120, vc(&FONT_B, 4, 24), &FONT_B, s->text.help.title, s->white);
     }
     for (k = 0; k < n; k++) {                            /* evenly spaced; a line across the bands in both */
         int32_t y = 34 + k * 18 - band * BAND_H;
@@ -8081,8 +8103,8 @@ static UI_DRAW void draw_help(int band)
     int n = help_lines(ui.help - 1, l), k;
     uint16_t c = part_col();
     if (band == 0) {
-        cv_rect(6, 4, 228, 24, c);
-        text_c(120, vc(&FONT_B, 4, 24), &FONT_B, btn_label(ui.help - 1), C_BLACK);
+        surface_panel(6, 4, 228, 24, SOUND_FACE, c);
+        text_c(120, vc(&FONT_B, 4, 24), &FONT_B, btn_label(ui.help - 1), C_WHITE);
     }
     for (k = 0; k < n; k++) {                            /* evenly spaced; a line across the bands in both */
         int32_t y = 34 + k * 18 - band * BAND_H;
@@ -8366,8 +8388,6 @@ static UI_DRAW void draw_main(void)
 /* -------------------------------------------------------------- knob strip --- */
 static void cell_value(int cx, int y, const char *num, const char *unit, uint16_t c)
 {
-    /* The compact face has a partial lowercase alphabet for musical units. */
-    if (!strcmp_s(unit, "steps")) unit = "STEPS";
     int32_t w = tw(&FONT_B, num) + (unit[0] ? tw(&FONT_XS, unit) + 1 : 0), x = cx - w / 2;
     x = cv_text(x, y, &FONT_B, num, c);
     if (unit[0])

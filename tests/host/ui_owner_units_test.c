@@ -6,7 +6,7 @@ static void units(pref_t r,int v,const char *want) {
  char n[32],u[16];pref_value_of(r,v,n,u);printf("UNIT kind=%d a=%d b=%d c=%d v=%d result=%s%s want=%s\n",r.kind,r.a,r.b,r.c,v,n,u,want);CHECK(!strcmp(u,want));CHECK(n[0]);
 }
 int main(void) {
- setup(V_SEQ,PART_909);units(PR(R_DLEN,0,0,0),15,"steps");units(PR(R_BLEN,0,0,0),15,"steps");
+ setup(V_SEQ,PART_909);units(PR(R_DLEN,0,0,0),15,"STEPS");units(PR(R_BLEN,0,0,0),15,"STEPS");
  units(PR(R_ACCENT,0,0,0),127,"%");
  units(PR(R_ENG,T_909,0,0),34,"ms");units(PR(R_ENG,T_909,0,5),45,"st");
  units(PR(R_ENG,T_909,11,1),127,"%");units(PR(R_ENG,T_808,11,1),127,"%");

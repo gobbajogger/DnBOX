@@ -113,6 +113,29 @@ static void check_pickup_at_song_ends(int light)
     check_pickup_context("P16", "49-64", 0);
 }
 
+static void check_save_marks(int light)
+{
+    unsigned masks[4] = {0};
+    setup(V_HOME, PART_909);
+    palette_set(light ? 5 : 0);
+    ui.msg_until = 0;
+    for (int state = SAVE_SAVED; state <= SAVE_FAILED; ++state) {
+        ui.dirty = state == SAVE_UNSAVED;
+        save_wait = state == SAVE_QUEUED;
+        ui.save_failed = state == SAVE_FAILED;
+        CHECK(save_state() == state);
+        draw_header();
+        for (int y = 1; y < 6; ++y)
+            for (int x = 209; x < 214; ++x)
+                if (fb[y * 240 + x] != swap16(SOUND_FACE))
+                    masks[state] |= 1u << ((y - 1) * 5 + x - 209);
+    }
+    CHECK(masks[SAVE_SAVED] == 0);
+    for (int state = SAVE_UNSAVED; state <= SAVE_FAILED; ++state)
+        for (int earlier = SAVE_SAVED; earlier < state; ++earlier)
+            CHECK(masks[state] != masks[earlier]);
+}
+
 int main(void)
 {
     for (int light = 0; light < 2; ++light) {
@@ -137,6 +160,7 @@ int main(void)
         check_context("SAVED", 0, "SAVED", 1);
         check_context("NEXT: PAT ", "16", "> P16", 1);
         check_pickup_at_song_ends(light);
+        check_save_marks(light);
     }
     printf("ui header context: %u checks PASS\n", checks);
     return 0;
