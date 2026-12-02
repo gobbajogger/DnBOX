@@ -167,3 +167,34 @@ The next diagnostic keeps the existing inline fallback and isolates
 the exact quiet-phase simplification rather than moving general
 oscillator execution behind a call. No physical hardware or release
 changes.
+
+## Preserve the inline renderer: exact quiet-phase mask only
+
+[Isolated patch](bl-k0-quiet-mask.patch). Only
+`-DDNBOX_DIAG_S1_K0_QUIET_EXACT=1` was set in this timing run.
+Retain the entire grouped dispatcher and general waveform path.
+Dividing both even unsigned-compare operands by two makes the phase
+mask equivalent; the existing step bound ensures no compare limit
+overflow. Directed and randomized quiet-guard proof: 182,000,000 matches.
+The separate reflected triangle was host-exact across 268,435,457
+binary32 candidates plus zero, but the combined native image exceeded
+permanent SRAM, so it was not enabled in the measured image.
+
+Measured Pro ELF SHA-256
+`696dcf7e5e5e88a728bf51b39f8cd3a622928e579d0f29e78f23739722b5b615`.
+164 B XIP free, 688 B pool margin, 51,196 B permanent and 84,736 B
+delay-backed, zero queue; 6,977 independently verified transfers.
+Host digests matched 906 presets and 13 directed live edits, with the
+direct kind-0 path exercised 15,717,505 and 893,028 times respectively.
+
+| Pro workload, 8.5 s | Peak baseline → mask | XRUNs | Independently failed DMA | Guard |
+| --- | ---: | ---: | ---: | ---: |
+| #657 + #900 held | 13.019 → 12.983 ms | 170 → 168 | 337 → 334 / 669 | 1 → 1 |
+| Dual #827 held | 13.510 → 13.524 ms | 175 → 175 | 350 → 350 / 669 | 1 → 1 |
+| Dual #900 authored ARP | 13.743 → 13.753 ms | 165 → 165 | 329 → 329 / 668 | 1 → 1 |
+
+All three retained native replays completed after scratch copies were
+deduplicated. Actual presets, roots, effects, both kits, BREAKs, authored
+ARP when applicable, and unchanged virtual NOR were checked. No
+meaningful net throughput gain; do not activate. No release or hardware
+changes.
