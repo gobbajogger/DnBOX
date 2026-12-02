@@ -99,7 +99,9 @@ def prepare(work,manifest):
         row=candidates[0]
         text=branch_projection(main,row['branchRanges'])[row['start']:row['end']]+'\n'
         if symbol=='smk_clip_lcd_draw' and 'smk_clip_grid_paint' in row['calls']:
-            start=main.rindex('/* Snapshot grid feedback before an LCD commit can service input. */',0,row['start'])
+            # Keep the same bounded Clip implementation as the host grid fixture,
+            # including its canvas selection and shared painter dependencies.
+            start=main.rindex('#define SMK_CLIP_BAND_ROWS ',0,row['start'])
             text=main[start:row['end']]+'\n'
         (work/'tests/ui_geometry'/filename).write_text(text)
         text=(work/'tests/host'/(stem+'.c')).read_text()
