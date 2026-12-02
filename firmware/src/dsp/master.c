@@ -354,11 +354,15 @@ void master_process(master_t *m, float *x, int n, float volume)
     m->gr_view = grmax > m->gr_view ? grmax : m->gr_view * 0.93f;   /* the meter: peak, falling */
 }
 
-/* Byte-zero guards preserve signed zeros and all limiter history. */
-static int master_zero_bytes(const void *p, unsigned n)
+/* Word-zero guards preserve signed zeros and all limiter history. memcpy
+ * is a bit cast, not a floating comparison (negative zero must not pass). */
+static int master_zero_words(const float *p, unsigned n)
 {
-    const unsigned char *b = p;
-    for (unsigned i = 0; i < n; ++i) if (b[i]) return 0;
+    for (unsigned i = 0; i < n; ++i) {
+        uint32_t bits;
+        __builtin_memcpy(&bits, p + i, sizeof bits);
+        if (bits) return 0;
+    }
     return 1;
 }
 static int master_settled_zero(master_t *m, const float *l, const float *r, int n, float volume)
@@ -366,15 +370,17 @@ static int master_settled_zero(master_t *m, const float *l, const float *r, int 
     if (n < 32 || m->comp_on || m->pot[MST_MODE] ||
         !(volume > 0.0f && volume <= 1.0f) || m->vol_cur != volume) return 0;
     if (m->pot[MST_LIMIT] &&
-        (m->gain != 1.0f || !master_zero_bytes(&m->env, sizeof m->env) ||
-         !master_zero_bytes(&m->inv_env, sizeof m->inv_env) ||
-         !master_zero_bytes(m->la, sizeof m->la) ||
-         !master_zero_bytes(m->la_r, sizeof m->la_r))) return 0;
-    if (!master_zero_bytes(l, (unsigned)n * sizeof *l) ||
-        !master_zero_bytes(r, (unsigned)n * sizeof *r)) return 0;
+        (!(m->gain > 0.0f && m->gain <= 1.0f) ||
+         !(m->env >= 0.0f && m->env <= 0.8f) ||
+         !master_zero_words(m->la, MST_LA) || !master_zero_words(m->la_r, MST_LA))) return 0;
+    if (!master_zero_words(l, (unsigned)n) || !master_zero_words(r, (unsigned)n)) return 0;
     if (m->pot[MST_LIMIT]) {
+        /* In a zero ring, only the detector/gain recurrence remains. */
+        if (m->env == 0.0f && m->gain == 1.0f)
+            limit_env(m, 0.0f);
+        else
+            for (int i = 0; i < n; ++i) limit_env(m, 0.0f);
         m->la_pos = (m->la_pos + (n & (MST_LA - 1))) & (MST_LA - 1);
-        m->hold = MST_LA;
     }
     m->gr_view = 0.0f > m->gr_view ? 0.0f : m->gr_view * 0.93f;
     return 1;
