@@ -1,0 +1,21 @@
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -144,6 +144,7 @@
+         *(.text.original_miami_voice_compile)
+         *(.text.bass_preset_boundary_voice)
+         *(.text.s1_part_note)
++        *(.text.pitch_scale .text.s1c_attach_delay_spare)
+         *(.text.apply_param)
+         *(.text.original_chicago_control_owner_edit)
+         *(.text.drum909_set)
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -133,7 +133,7 @@
+ #define S1C_NOISE_MUL 1664525u
+ static inline S1_NOKR_LOCAL_INLINE uint32_t noise_next(uint32_t seed) { return seed * S1C_NOISE_MUL + 1013904223u; }
+ static S1_SETUP_LOCAL_INLINE float clampf(float x, float a, float b) { return x < a ? a : x > b ? b : x; }
+-static float note_hz(const s1c *s, int n) { n = n < 0 ? 0 : n > 127 ? 127 : n; return s->t[A4] * exp2f((n - 69) / 12.0f); }
++static inline __attribute__((always_inline)) float note_hz(const s1c *s, int n) { n = n < 0 ? 0 : n > 127 ? 127 : n; return s->t[A4] * exp2f((n - 69) / 12.0f); }
+ static __attribute__((noinline)) float lfo01_code(const s1c *s, int k)
+ {
+     return k == 1 ? s->lfo[0].o01 : k == 2 ? s->lfo[1].o01 : k == 3 ? 0.5f * (s->lfo[0].o01 + s->lfo[1].o01) : 0.0f;
