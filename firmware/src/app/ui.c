@@ -2499,6 +2499,10 @@ static void global_back(void)
     global_remember_cursor();
     global_index();
 }
+static void open_global(void)
+{
+    global_index();
+}
 
 /* ================================================================ questions === */
 static void ask(int act, int arg, const char *q1, const char *q2)
@@ -5063,7 +5067,7 @@ X0X_COLD static void button_tap(int b)
             close_overlay();
         else {
             set_view(V_GLO);
-            global_index();
+            open_global();
         }
         break;
     case B_SEQ:                                       /* the part's steps; again: the next page */
