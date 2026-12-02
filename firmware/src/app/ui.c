@@ -6697,11 +6697,21 @@ static UI_DRAW void draw_header(void)
              * ordinary pattern context. Release restores the normal header;
              * engine identity, tempo, transport and battery remain visible. */
             if(edit_step>=0 && !pickup) put_i(put_s(pattern,"STEP "),edit_step+1);
-            int context_end=cv_text(132,4,&FONT_T,pattern,edit_step>=0?C_AMB:pending?C_AMB:C_WHITE);
+            int title_y = 4;
             if(pickup) {
                 char detail[12];header_pickup_detail(detail,pending);
-                cv_text(context_end+3,4,&FONT_T,detail,SOUND_GRAY);
+                if (detail[0]) {
+                    int detail_x = 135 + tw(&FONT_T, pattern), detail_y = title_y;
+                    if (detail_x + tw(&FONT_T, detail) > 175) {
+                        title_y = vc(&FONT_T, 0, HDR_H / 2);
+                        detail_x = 132;
+                        detail_y = title_y + HDR_H / 2;
+                    }
+                    cv_text_clip(detail_x, detail_y, &FONT_T, detail, SOUND_GRAY, 126, 175);
+                }
             }
+            cv_text_clip(132, title_y, &FONT_T, pattern, edit_step >= 0 || pending ? C_AMB : C_WHITE,
+                         126, pickup ? 175 : 168);
         }
         {   /* tempo, same readout as the shared header */
             char b[8];
