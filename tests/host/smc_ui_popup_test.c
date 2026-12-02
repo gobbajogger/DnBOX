@@ -143,8 +143,23 @@ static void pattern_notice(const char *value)
     char expected[24];put_s(put_s(expected,"NEXT: PAT "),value);
     CHECK(!strcmp(ui.msg,expected));
     ui_frame();memcpy(active_fb,fb,sizeof fb);
+    CHECK(ui.msg_until==now_ms+1000);
     cv_begin(240,HDR_H,C_BLACK);
     night_panel(0,0,240,HDR_H,0);
+    if (!smc_ui_active()) {
+        char cue[8];put_s(put_s(cue,"> P"),value);
+        CHECK(tw(&FONT_T,cue)<=40);
+        cv_text(128,4,&FONT_T,cue,C_AMB);
+        /* Idle and inline states share the rest of the header. */
+        for (int y=0;y<HDR_H;y++) for (int x=0;x<240;x++) {
+            int i=y*240+x;
+            uint16_t pixel=x>=126 && x<168 ? cv_px[i] : before_fb[i];
+            if (active_fb[i]!=pixel)
+                fprintf(stderr,"inline cue %s at %d,%d: %04x expected %04x\n",value,x,y,active_fb[i],pixel);
+            CHECK(active_fb[i]==pixel);
+        }
+        return;
+    }
     cv_rect(0,0,240,HDR_H-1,part_col());
     char arrow[16];put_s(put_s(arrow,"> "),value);
     int x=(214-tw(&FONT_B,"NEXT")-6-12-6-tw(&FONT_B,arrow))/2;
@@ -171,7 +186,6 @@ static void pattern_notice(const char *value)
     for(int cell=0;cell<3;cell++)cv_rect(221+cell*4,7,3,4,SOUND_GRAY);
     cv_commit(0,0,0);
     CHECK(!memcmp(active_fb,fb,HDR_H*240*sizeof *fb));
-    CHECK(ui.msg_until==now_ms+1000);
 }
 
 /* A cancelled cue says NEXT -- without replacing the header context (ccf451a6). */
@@ -202,6 +216,7 @@ static void test_pattern_notice(void)
         proj.pat[4].bass[0].step[14].flags=G_NOTE;
         proj.pat[4].bass[0].step[14].velocity=100;
         proj.pat[5].brk.steps=1u<<4;
+        ui.msg_until=0; /* The cue starts on the ordinary header after setup notices clear. */
         if(open) smc_fader(0,0); /* Establish the same existing popup for every input route. */
         CHECK(smc_ui_active()==open);
         ui_frame();memcpy(before_fb,fb,sizeof fb);
@@ -223,7 +238,7 @@ static void test_pattern_notice(void)
         CHECK(seq_cue_of(&seq,PART_909)==-1);cancel_notice();
         transport_event(route,0x5b,0);keyboard_unchanged(keyboard);
         CHECK(!seq.playing && !seq.req_start && !seq.req_stop);
-        /* Cue a pattern card again so its expiry can be observed. */
+        /* Cue a pattern again so the notification's expiry can be observed. */
         seq.ppat[PART_909]=3;transport_event(route,0x5c,1);CHECK(seq_cue_of(&seq,PART_909)==4);
         pattern_notice("5");transport_event(route,0x5c,0);keyboard_unchanged(keyboard);
         /* Keep an existing popup alive while its notification alone expires. */
