@@ -1,0 +1,11 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -504,7 +504,7 @@
+     float t = (float)*ph * (1.0f / Q32);
+     float y;
+ #if DNBOX_DIAG_S1_KIND0_TAG
+-    if (tagged ? k == S1_KIND0_TAG : (bl && k == 0)) {
++    if (__builtin_expect(tagged ? k == S1_KIND0_TAG : (bl && k == 0), 0)) {
+         const uint32_t rad = (step + 1024u) << 1;
+         const int quiet = step <= (1u << 28) && ((*ph << 1) + rad) > (rad << 1);
+         y = shape_kind0(f, t, dt, quiet);
