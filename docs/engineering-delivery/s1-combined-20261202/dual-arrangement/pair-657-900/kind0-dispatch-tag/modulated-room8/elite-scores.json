@@ -1,0 +1,88 @@
+{
+  "model": "SMK-37 Elite",
+  "duration_ms": 8500,
+  "phase_ms": 0,
+  "builds": {
+    "delay_only": {
+      "elf_sha256": "195cfd3243955e037540d23690def011e743675fbd185b6d508d97bd462d1373",
+      "app_flash_free_bytes": 332,
+      "permanent_code_bytes": 50928,
+      "relative_transfer_checks": 6976
+    },
+    "room_8_and_delay": {
+      "elf_sha256": "81b37c2f80978d5d0d49633ebdab4053f5ef9a448e206932778e2df6af19720b",
+      "app_flash_free_bytes": 92,
+      "permanent_code_bytes": 51180,
+      "relative_transfer_checks": 6986
+    }
+  },
+  "pool_margin_bytes": 688,
+  "workloads": {
+    "p827-827-directpair": {
+      "delay_only": {
+        "case": "packed-room-donorbase-elite-p827-827-directpair",
+        "peak_us": 12916,
+        "guard": 1,
+        "xruns": 154,
+        "pcm_sha": "39745156b39e2a02ebfb62bbc9860d3c45f4b1e7369568839075373b93f8c5f8",
+        "dma_refill_verified": false,
+        "dma_traced_halves": 671,
+        "dma_scored_halves": 669,
+        "dma_incomplete_refills": 308,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 154,
+        "dma_failed_edge_count": 308,
+        "dma_first_failed_edge": 321
+      },
+      "room_8_and_delay": {
+        "case": "packed-lfo-room8-elite-p827-827-directpair",
+        "peak_us": 12765,
+        "guard": 1,
+        "xruns": 138,
+        "pcm_sha": "56df10df37f7482124fc8e1212d35727377c238852b10d4cdc94da843f105d16",
+        "dma_refill_verified": false,
+        "dma_traced_halves": 671,
+        "dma_scored_halves": 669,
+        "dma_incomplete_refills": 275,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 137,
+        "dma_failed_edge_count": 275,
+        "dma_first_failed_edge": 321
+      },
+      "tile_vs_delay_peak_savings_us": 151
+    },
+    "p827-chi": {
+      "delay_only": {
+        "case": "packed-room-donorbase-elite-p827-chi",
+        "peak_us": 10301,
+        "guard": 0,
+        "xruns": 0,
+        "pcm_sha": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+        "dma_refill_verified": true,
+        "dma_traced_halves": 673,
+        "dma_scored_halves": 671,
+        "dma_incomplete_refills": 0,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 0,
+        "dma_failed_edge_count": 0,
+        "dma_first_failed_edge": null
+      },
+      "room_8_and_delay": {
+        "case": "packed-lfo-room8-elite-p827-chi",
+        "peak_us": 10211,
+        "guard": 0,
+        "xruns": 0,
+        "pcm_sha": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+        "dma_refill_verified": true,
+        "dma_traced_halves": 673,
+        "dma_scored_halves": 671,
+        "dma_incomplete_refills": 0,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 0,
+        "dma_failed_edge_count": 0,
+        "dma_first_failed_edge": null
+      },
+      "tile_vs_delay_peak_savings_us": 90
+    }
+  }
+}

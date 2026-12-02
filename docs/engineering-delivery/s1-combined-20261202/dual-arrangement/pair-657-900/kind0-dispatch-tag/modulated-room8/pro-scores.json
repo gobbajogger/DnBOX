@@ -1,0 +1,222 @@
+{
+  "model": "SMK-37 Pro",
+  "duration_ms": 8500,
+  "phase_ms": 0,
+  "builds": {
+    "packed": {
+      "elf_sha256": "1adb2958555d3bb0051d951a8a7831c4683bc369f01a397c5360a008cf3d4712",
+      "app_flash_free_bytes": 260,
+      "permanent_code_bytes": 51008,
+      "relative_transfer_checks": 6976
+    },
+    "delay_only": {
+      "elf_sha256": "39074bf0c5c27a4d06f3ba80bb3671e5e5424773403b89affecd0fb15b1ae0ec",
+      "app_flash_free_bytes": 340,
+      "permanent_code_bytes": 50928,
+      "relative_transfer_checks": 6976
+    },
+    "room_8_and_delay": {
+      "elf_sha256": "3f3e73943f62a3e5e6ac3e56f3ab1103b396cbce02f057ea82466183ff1bc44c",
+      "app_flash_free_bytes": 100,
+      "permanent_code_bytes": 51180,
+      "relative_transfer_checks": 6986
+    }
+  },
+  "pool_margin_bytes": 688,
+  "delay_backed_code_bytes": 84816,
+  "audio_queue_bytes": 0,
+  "workloads": {
+    "p827-827-directpair": {
+      "packed": {
+        "case": "k0-packed-tag-pro-p827-827-directpair",
+        "peak_us": 12887,
+        "guard": 1,
+        "xruns": 152,
+        "pcm_sha": "323c2ab5bd8d047d4e6b5bc51e0e74a466c98f60a28baff76e7d34c5a4a8212e",
+        "dma_refill_verified": false,
+        "dma_traced_halves": 671,
+        "dma_scored_halves": 669,
+        "dma_incomplete_refills": 304,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 152,
+        "dma_failed_edge_count": 304,
+        "dma_first_failed_edge": 321
+      },
+      "delay_only": {
+        "case": "packed-room-donorbase-pro-p827-827-directpair",
+        "peak_us": 12911,
+        "guard": 1,
+        "xruns": 155,
+        "pcm_sha": "0060ab805827e801707e78b9fd20d215c62b5911fef39c437ab821e2876a5273",
+        "dma_refill_verified": false,
+        "dma_traced_halves": 671,
+        "dma_scored_halves": 669,
+        "dma_incomplete_refills": 308,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 154,
+        "dma_failed_edge_count": 308,
+        "dma_first_failed_edge": 321
+      },
+      "room_8_and_delay": {
+        "case": "packed-lfo-room8-pro-p827-827-directpair",
+        "peak_us": 12791,
+        "guard": 1,
+        "xruns": 139,
+        "pcm_sha": "b67ce5350744099bd70ec096cd74688efdfb9e863707f1611783638295e99d31",
+        "dma_refill_verified": false,
+        "dma_traced_halves": 671,
+        "dma_scored_halves": 669,
+        "dma_incomplete_refills": 277,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 138,
+        "dma_failed_edge_count": 277,
+        "dma_first_failed_edge": 321
+      },
+      "tile_vs_delay_peak_savings_us": 120
+    },
+    "p657-900-directpair": {
+      "packed": {
+        "case": "k0-packed-tag-pro-p657-900-directpair",
+        "peak_us": 12984,
+        "guard": 1,
+        "xruns": 163,
+        "pcm_sha": "f0f58875ec12feca4f682f8f2abfd66afe0d49703d7310ee918e7ca8805b3c4f",
+        "dma_refill_verified": false,
+        "dma_traced_halves": 671,
+        "dma_scored_halves": 669,
+        "dma_incomplete_refills": 323,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 161,
+        "dma_failed_edge_count": 323,
+        "dma_first_failed_edge": 322
+      },
+      "delay_only": {
+        "case": "packed-room-donorbase-pro-p657-900-directpair",
+        "peak_us": 13004,
+        "guard": 1,
+        "xruns": 167,
+        "pcm_sha": "e1bd4d4b1d16a7995fba9de0ac2d6707539474576a744056ed25c8b0ecbf2008",
+        "dma_refill_verified": false,
+        "dma_traced_halves": 671,
+        "dma_scored_halves": 669,
+        "dma_incomplete_refills": 334,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 167,
+        "dma_failed_edge_count": 334,
+        "dma_first_failed_edge": 321
+      },
+      "room_8_and_delay": {
+        "case": "packed-lfo-room8-pro-p657-900-directpair",
+        "peak_us": 12895,
+        "guard": 1,
+        "xruns": 153,
+        "pcm_sha": "1ad3ca84003250859b105a2dbf4832fc37a4c908ea0d89720bcfdccb103e13d8",
+        "dma_refill_verified": false,
+        "dma_traced_halves": 671,
+        "dma_scored_halves": 669,
+        "dma_incomplete_refills": 306,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 153,
+        "dma_failed_edge_count": 306,
+        "dma_first_failed_edge": 322
+      },
+      "tile_vs_delay_peak_savings_us": 109
+    },
+    "p900-900-arptrial": {
+      "packed": {
+        "case": "k0-packed-tag-pro-p900-900-arptrial",
+        "peak_us": 13749,
+        "guard": 1,
+        "xruns": 164,
+        "pcm_sha": "5e0524a2a74f56f110471ef7ded654000d0f723cee36204376d0eb3083c7920c",
+        "dma_refill_verified": false,
+        "dma_traced_halves": 670,
+        "dma_scored_halves": 668,
+        "dma_incomplete_refills": 327,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 164,
+        "dma_failed_edge_count": 327,
+        "dma_first_failed_edge": 339
+      },
+      "delay_only": {
+        "case": "packed-room-donorbase-pro-p900-900-arptrial",
+        "peak_us": 13802,
+        "guard": 1,
+        "xruns": 164,
+        "pcm_sha": "d38969f50149d3412851ea78625efea760580f14e70d5eaef5c45de200db07a0",
+        "dma_refill_verified": false,
+        "dma_traced_halves": 670,
+        "dma_scored_halves": 668,
+        "dma_incomplete_refills": 327,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 163,
+        "dma_failed_edge_count": 327,
+        "dma_first_failed_edge": 339
+      },
+      "room_8_and_delay": {
+        "case": "packed-lfo-room8-pro-p900-900-arptrial",
+        "peak_us": 13681,
+        "guard": 1,
+        "xruns": 161,
+        "pcm_sha": "38467e0d251cbbd2839f715565e1b35d9774494ca33d6248b897a3a1582b6f69",
+        "dma_refill_verified": false,
+        "dma_traced_halves": 670,
+        "dma_scored_halves": 668,
+        "dma_incomplete_refills": 320,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 159,
+        "dma_failed_edge_count": 320,
+        "dma_first_failed_edge": 339
+      },
+      "tile_vs_delay_peak_savings_us": 121
+    },
+    "p827-chi": {
+      "packed": {
+        "case": "k0-packed-tag-pro-p827-chi",
+        "peak_us": 10290,
+        "guard": 0,
+        "xruns": 0,
+        "pcm_sha": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+        "dma_refill_verified": true,
+        "dma_traced_halves": 673,
+        "dma_scored_halves": 671,
+        "dma_incomplete_refills": 0,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 0,
+        "dma_failed_edge_count": 0,
+        "dma_first_failed_edge": null
+      },
+      "delay_only": {
+        "case": "packed-room-donorbase-pro-p827-chi",
+        "peak_us": 10302,
+        "guard": 0,
+        "xruns": 0,
+        "pcm_sha": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+        "dma_refill_verified": true,
+        "dma_traced_halves": 673,
+        "dma_scored_halves": 671,
+        "dma_incomplete_refills": 0,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 0,
+        "dma_failed_edge_count": 0,
+        "dma_first_failed_edge": null
+      },
+      "room_8_and_delay": {
+        "case": "packed-lfo-room8-pro-p827-chi",
+        "peak_us": 10164,
+        "guard": 0,
+        "xruns": 0,
+        "pcm_sha": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+        "dma_refill_verified": true,
+        "dma_traced_halves": 673,
+        "dma_scored_halves": 671,
+        "dma_incomplete_refills": 0,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 0,
+        "dma_failed_edge_count": 0,
+        "dma_first_failed_edge": null
+      },
+      "tile_vs_delay_peak_savings_us": 138
+    }
+  }
+}
