@@ -67,7 +67,7 @@ static void header_scene(const char *label, unsigned marker, uint16_t bg, uint8_
     cv_text(26, 10, &FONT_S, label, 0xeffe);
     cv_rect(220, 5, 3, 3, obscured_ink);
     cv_rect(220, 5, 3, 3, 0x326a);
-    arc(12, 9, 8, .5f, 0x4a69, 0x7c37, 0);
+    arc(12, 9, 64, 0x4a69, 0x7c37, 0);
     cv_rect(marker, 18, 1, 1, 0x7bef);
     cv_commit_header();
 }

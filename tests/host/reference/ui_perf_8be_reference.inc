@@ -1,5 +1,18 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Frozen 8be16486 renderers before PR860 performance composition. */
+static float arc_reference_turns(float y, float x)
+{
+    float ax = fm_fabsf(x), ay = fm_fabsf(y), a = ax < ay ? ax / (ay + 1e-9f) : ay / (ax + 1e-9f), s = a * a, r;
+    r = ((-0.0464964749f * s + 0.15931422f) * s - 0.327622764f) * s * a + a;   /* atan on [0, 1] */
+    if (ay > ax)
+        r = 1.57079637f - r;
+    if (x < 0.0f)
+        r = FM_PI - r;
+    if (y < 0.0f)
+        r = FM_TWO_PI - r;
+    return r * (1.0f / FM_TWO_PI);
+}
+
 static void arc_reference(int32_t cx, int32_t cy, int32_t r, float v, uint16_t track, uint16_t fill, int bipolar)
 {
     const float th = 3.4f, a0 = 0.375f, sweep = 0.75f;  /* start at 135 degrees, in turns */
@@ -13,7 +26,7 @@ static void arc_reference(int32_t cx, int32_t cy, int32_t r, float v, uint16_t t
             a = fm_clampf(ro + 0.5f - d, 0.0f, 1.0f) * fm_clampf(d - ri + 0.5f, 0.0f, 1.0f);
             if (a <= 0.0f)
                 continue;
-            t = turns(dy, dx) - a0;
+            t = arc_reference_turns(dy, dx) - a0;
             if (t < 0.0f)
                 t += 1.0f;
             t /= sweep;

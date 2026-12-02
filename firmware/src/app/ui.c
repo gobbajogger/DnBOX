@@ -6276,64 +6276,30 @@ static void disc(float cx, float cy, float r, uint16_t c)
 }
 static void dot(int32_t x, int32_t y, int32_t r, uint16_t c) { disc((float)x + 0.5f, (float)y + 0.5f, (float)r + 0.3f, c); }
 
-/* atan2 in turns, 0..1 from +x going clockwise on screen (y down) */
-static float turns(float y, float x)
-{
-    float ax = fm_fabsf(x), ay = fm_fabsf(y), a = ax < ay ? ax / (ay + 1e-9f) : ay / (ax + 1e-9f), s = a * a, r;
-    r = ((-0.0464964749f * s + 0.15931422f) * s - 0.327622764f) * s * a + a;   /* atan on [0, 1] */
-    if (ay > ax)
-        r = 1.57079637f - r;
-    if (x < 0.0f)
-        r = FM_PI - r;
-    if (y < 0.0f)
-        r = FM_TWO_PI - r;
-    return r * (1.0f / FM_TWO_PI);
-}
-
-/* a knob: a 270-degree track from 7:30 to 4:30, thickness th, anti-aliased, round ends; the
- * value filled from the start (or from the top, for a bipolar value) and a round handle */
+/* A 270-degree knob track with the original round ends and handle. The
+ * track thresholds are exact for the 128 positions of the physical knob. */
 #include "ui_arc8_geometry.h"
-static void arc(int32_t cx, int32_t cy, int32_t r, float v, uint16_t track, uint16_t fill, int bipolar)
+static void arc(int32_t cx, int32_t cy, uint8_t value, uint16_t track, uint16_t fill, int bipolar)
 {
 #if X0X_CANVAS_TAPE
     if (cv_tape_capturing) {
-#ifdef X0X_HOST
-        if(r!=8)__builtin_trap();
-#endif
-        const int16_t args[]={cx,cy,track,fill,bipolar};
-        cv_tape_write(CVT_ARC,cy-13,cy+14,args,sizeof args,&v,sizeof v);
+        CV_RECORD(CVT_ARC, cy-13, cy+14, cx, cy, value, track, fill, bipolar);
         return;
     }
 #endif
-    const float th = 3.4f, a0 = 0.375f, sweep = 0.75f;  /* start at 135 degrees, in turns */
-    float ro = (float)r, ri = ro - th, rm = ro - th * 0.5f, fx = (float)cx + 0.5f, fy = (float)cy + 0.5f;
+    const float th = 3.4f, a0 = 0.375f, sweep = 0.75f;
+    const float rm = 8.0f - th * 0.5f;
+    float fx = (float)cx + 0.5f, fy = (float)cy + 0.5f;
+    float v = (float)value / 127.0f;
     float lo = bipolar ? (v < 0.5f ? v : 0.5f) : 0.0f, hi = bipolar ? (v < 0.5f ? 0.5f : v) : v;
-    int32_t x, y;
-    v = fm_clampf(v, 0.0f, 1.0f);
-    if (r == 8) {
-        /* Keep original y/x order, exact float t bits and rounded coverage.
-         * Caps/handle below and every other radius retain the original path. */
-        for (unsigned i = 0; i < sizeof arc8_pixels / sizeof *arc8_pixels; ++i) {
-            unsigned pixel = arc8_pixels[i];
-            float t;
-            memcpy(&t, &arc8_turns[i], sizeof t);
-            px_blend(cx + (int)(pixel & 31u) - 8, cy + (int)((pixel >> 5) & 31u) - 8,
-                     (t >= lo && t <= hi) ? fill : track, pixel >> 10);
-        }
-    } else for (y = -r - 1; y <= r + 1; y++)
-        for (x = -r - 1; x <= r + 1; x++) {
-            float dx = (float)x + 0.5f - 0.5f, dy = (float)y + 0.5f - 0.5f, d = fm_sqrtf(dx * dx + dy * dy), t, a;
-            a = fm_clampf(ro + 0.5f - d, 0.0f, 1.0f) * fm_clampf(d - ri + 0.5f, 0.0f, 1.0f);
-            if (a <= 0.0f)
-                continue;
-            t = turns(dy, dx) - a0;
-            if (t < 0.0f)
-                t += 1.0f;
-            t /= sweep;
-            if (t > 1.0f)
-                continue;                              /* the gap at the bottom; the caps close it */
-            px_blend(cx + x, cy + y, (t >= lo && t <= hi) ? fill : track, (uint32_t)(a * 16.0f + 0.5f));
-        }
+    for (unsigned i = 0; i < sizeof arc8_pixels / sizeof *arc8_pixels; ++i) {
+        unsigned pixel = arc8_pixels[i], threshold = arc8_thresholds[i];
+        int active = bipolar && threshold <= 64
+            ? threshold == 64 || value < threshold
+            : value >= threshold;
+        px_blend(cx + (int)(pixel & 31u) - 8, cy + (int)((pixel >> 5) & 31u) - 8,
+                 active ? fill : track, pixel >> 10);
+    }
     {   /* round ends: the track's, then the fill's, then the handle */
         float e0 = (a0) * FM_TWO_PI, e1 = (a0 + sweep) * FM_TWO_PI, ev = (a0 + sweep * v) * FM_TWO_PI;
         float el = (a0 + sweep * lo) * FM_TWO_PI;

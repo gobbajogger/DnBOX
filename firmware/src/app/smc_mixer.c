@@ -1131,7 +1131,7 @@ static UI_DRAW void smc_draw_knob_caption(int center, const char *caption, uint1
 
 #if X0X_UI_SMALL_CANVAS && !X0X_CANVAS_TAPE
 typedef struct {
-    float v;
+    uint32_t value;
     uint16_t c, fill;
     uint8_t x,y,a,b,kind,bipolar,text,font;
 } smc_grid_op;
@@ -1157,9 +1157,9 @@ static void smc_grid_rect(smc_grid_scene *s,int x,int y,int w,int h,uint16_t c)
     const smc_grid_op op={.kind=0,.x=x,.y=y,.a=w,.b=h,.c=c};
     smc_grid_add(s,&op);
 }
-static void smc_grid_arc(smc_grid_scene *s,int x,int y,int r,float v,uint16_t track,uint16_t fill,int bipolar)
+static void smc_grid_arc(smc_grid_scene *s,int x,int y,uint8_t value,uint16_t track,uint16_t fill,int bipolar)
 {
-    const smc_grid_op op={.kind=1,.x=x,.y=y,.a=r,.v=v,.c=track,.fill=fill,.bipolar=bipolar};
+    const smc_grid_op op={.kind=1,.x=x,.y=y,.value=value,.c=track,.fill=fill,.bipolar=bipolar};
     smc_grid_add(s,&op);
 }
 static void smc_grid_icon(smc_grid_scene *s,int x,int y,int symbol,int scale,uint16_t color)
@@ -1221,7 +1221,7 @@ static UI_DRAW void smc_ui_grid(smc_grid_scene *scene)
             int bipolar = k.kind == R_BTRANS || is_pan(k) ||
                 (k.kind == R_ENG && k.a == T_MST && k.c == MST_DJF);
             if (bipolar) smc_grid_rect(scene, x + 14, 25, 2, 3, C_WHITE);
-            smc_grid_arc(scene, x + 15, 36, 8, (float)smc_scaled(k) / 127.0f, C_LINE, kc, bipolar);
+            smc_grid_arc(scene, x + 15, 36, smc_scaled(k), C_LINE, kc, bipolar);
         } else smc_grid_text(scene, x + 15, 30, &FONT_T, "--", C_DIM, 0);
         smc_ui_strip_value(scene, k, x + 15, 46, k.kind == R_NONE ? C_DIM : kc);
         smc_grid_rect(scene, x + 3, 64, 2, 51, f.kind == R_NONE ? C_LINE : C_DIM);
@@ -1278,7 +1278,7 @@ static void smc_ui_grid_striped(void)
             memcpy(&op,smc_grid_storage()+i*sizeof(op),sizeof(op));
             switch(op.kind) {
             case 0: cv_rect(op.x,op.y,op.a,op.b,op.c); break;
-            case 1: if (!band) arc(op.x,op.y,op.a,op.v,op.c,op.fill,op.bipolar); break;
+            case 1: if (!band) arc(op.x,op.y,(uint8_t)op.value,op.c,op.fill,op.bipolar); break;
             case 2: ui_pictogram(op.x,op.y,op.a,op.b,op.c); break;
             case 3:
                 if (op.a) smc_draw_knob_caption(op.x,smc_grid_string(op.text),op.c);
@@ -1334,7 +1334,7 @@ static UI_DRAW void smc_ui_grid(void)
             int bipolar = k.kind == R_BTRANS || is_pan(k) ||
                 (k.kind == R_ENG && k.a == T_MST && k.c == MST_DJF);
             if (bipolar) cv_rect(x + 14, 25, 2, 3, C_WHITE);
-            arc(x + 15, 36, 8, (float)smc_scaled(k) / 127.0f, C_LINE, kc, bipolar);
+            arc(x + 15, 36, smc_scaled(k), C_LINE, kc, bipolar);
         } else text_c(x + 15, 30, &FONT_T, "--", C_DIM);
         smc_ui_strip_value(k, x + 15, 46, k.kind == R_NONE ? C_DIM : kc);
         cv_rect(x + 3, 64, 2, 51, f.kind == R_NONE ? C_LINE : C_DIM);
