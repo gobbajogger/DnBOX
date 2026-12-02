@@ -37,7 +37,7 @@ static void geo_blit(int x,int y) {
  s=once(s,'static void f1_reset(void){','static void f2_reset(void);\nstatic void f1_reset(void){f2_reset();');p.write_text(s)
  p=work/'tests/host/smc_ui_test.c';s=p.read_text();a='static void shot(const char *name)\n{';s=once(s,a,'static void f2_extra_audit(const char *screen);\n'+a+'\n f2_extra_audit(name);');p.write_text(s)
  p=work/'firmware/src/app/ui.c';s=p.read_text()
- s=once(s,'        box(bx, by, bw, bh, C_BLACK);','''        box(bx, by, bw, bh, C_BLACK);
+ s=once(s,'        cv_rect(bx, by, bw, bh, C_BLACK);','''        cv_rect(bx, by, bw, bh, C_BLACK);
         if(f2_extra_enabled && ui.touched==4) {
           f2_layer_active=1;f2_layer_generation=1;
           f2_layer_rect[0]=bx;f2_layer_rect[1]=MAIN_Y+cv_oy+by;

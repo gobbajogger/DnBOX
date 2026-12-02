@@ -69,24 +69,17 @@ def instrument(root):
     text=once(text,'y += ah;','first_control=-1;\n            y += ah;')
     text=once(text,'/* lower panel: body pictogram, voice name, P1/16, 16-step strip */','first_row=-1;first_control=-1;\n    /* lower panel: body pictogram, voice name, P1/16, 16-step strip */')
     # Actual panel rectangles, including otherwise-empty body; no padded fake nodes.
-    text=once(text,'rbox(3, by, 234, body_h, UI_PANEL_RADIUS, SOUND_FACE);','{first_panel("control-banks",3,by,234,body_h);rbox(3, by, 234, body_h, UI_PANEL_RADIUS, SOUND_FACE);}')
-    active_panels = (
-        'rbox(6, ay, 228, ah, UI_PANEL_RADIUS, ui_theme_light?SOUND_SELECT:RGB(36,48,54));',
-        'dv_bank_focus(ay,ah);',
-    )
-    matches = [anchor for anchor in active_panels if anchor in text]
-    if len(matches) != 1:
-        raise ValueError('Expected exactly one supported active-bank panel anchor')
-    anchor = matches[0]
+    text=once(text,'cv_rect(3, by, 234, body_h, SOUND_FACE);','{first_panel("control-banks",3,by,234,body_h);cv_rect(3, by, 234, body_h, SOUND_FACE);}')
+    anchor = 'dv_bank_focus(ay,ah);'
     text=once(text,anchor,'{first_panel("active-bank",6,ay,228,ah);'+anchor+'}')
-    text=once(text,'rbox(3, py, 234, ph, UI_PANEL_RADIUS, SOUND_FACE);','first_panel("voice-body",3,py,234,ph);rbox(3, py, 234, ph, UI_PANEL_RADIUS, SOUND_FACE);')
+    text=once(text,'cv_rect(3, py, 234, ph, SOUND_FACE);','first_panel("voice-body",3,py,234,ph);cv_rect(3, py, 234, ph, SOUND_FACE);')
     if 'dv_voice_steps(' in text:
         step='cv_rect(sx,step_y,11,4,live?C_WHITE:hit?col:SOUND_LINE);'
         text=once(text,step,'{uint16_t before[CV_MAX];first_snapshot(before);'+step+'first_finish(before,"step",sx,step_y,0);}')
     else:
         text=once(text,'cv_rect(sx, sy, 11, 4, sc);','{uint16_t before[CV_MAX];first_snapshot(before);cv_rect(sx, sy, 11, 4, sc);first_finish(before,"step",sx,sy,0);}')
     if 'dv_cp_stage_page(' in text:
-        text=once(text,'rbox(3,24-off,234,213,UI_PANEL_RADIUS,SOUND_FACE);','first_panel("owner-stage-banks",3,24-off,234,213);rbox(3,24-off,234,213,UI_PANEL_RADIUS,SOUND_FACE);')
+        text=once(text,'cv_rect(3,24-off,234,213,SOUND_FACE);','first_panel("owner-stage-banks",3,24-off,234,213);cv_rect(3,24-off,234,213,SOUND_FACE);')
     sig='static '+draw+'void dv_tune_fork(float ox, float oy, float sx, float sy, float tune01, uint16_t col)'
     text=once(text,sig+'\n{',sig+'\n{\n    first_glyph_type="tuning-fork";')
     # Route marker belongs to actual Pitch branch if present, not inferred from name.
