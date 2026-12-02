@@ -46,48 +46,80 @@ static uint16_t half_ink(uint16_t face, uint16_t ink)
 
 static int square_glyph(int glyph)
 {
-    return glyph == UI_G_STOP || glyph == UI_G_PATTERN || glyph == UI_G_KEY ||
-           glyph == UI_G_FX_GATE8 || glyph == UI_G_FX_TRANCE;
+    switch (glyph) {
+    case UI_G_PATTERN:
+    case UI_G_STOP:
+    case UI_G_MIX:
+    case UI_G_SONG:
+    case UI_G_LIST:
+    case UI_G_SELECT:
+    case UI_G_FADER:
+    case UI_G_KEY:
+    case UI_G_TARGET:
+    case UI_G_FX_GATE8:
+    case UI_G_FX_GATE16:
+    case UI_G_FX_TRANCE:
+    case UI_G_FX_STUTTER:
+    case UI_G_FX_SHUFFLE:
+        return 1;
+    default:
+        return 0;
+    }
 }
 
+#define ALTERNATE_FACE RGB(75,109,173)
 static void draw_icon(int glyph, int scale, int x, int y, uint16_t face, uint16_t ink)
 {
     cv_rect(x, y, 9 * scale, 9 * scale, face);
+    cv_rect(x + 5 * scale, y, 4 * scale, 9 * scale, ALTERNATE_FACE);
     ui_pictogram(x, y, glyph, scale, ink);
 }
 
-static void check_icon(int glyph, int scale, int x, int y, uint16_t bg, uint16_t face, uint16_t ink)
+static void check_icon(int glyph, int scale, int x, int y, int offset,
+                       uint16_t bg, uint16_t face, uint16_t ink)
 {
     cv_tape_scene scene;
     cv_begin(240, 240, bg);
+    cv_band(offset, 240 - offset);
     cv_tape_scene_begin(&scene);
     draw_icon(glyph, scale, x, y, face, ink);
     cv_tape_scene_end(&scene);
     cv_tape_capturing = 0;
     CHECK(!cv_tape_error);
-    const unsigned start = y > (int)CV_ROWS ? (unsigned)y / CV_ROWS * CV_ROWS - CV_ROWS : 0;
-    unsigned end = (unsigned)(y + 9 * scale + (int)CV_ROWS);
+    const int absolute_y = y + offset;
+    const unsigned start = absolute_y > (int)CV_ROWS ? (unsigned)absolute_y / CV_ROWS * CV_ROWS - CV_ROWS : 0;
+    unsigned end = (unsigned)(absolute_y + 9 * scale + (int)CV_ROWS);
     if (end > 240) end = 240;
 
     for (unsigned row = start; row < end; row += CV_ROWS) {
         cv_window(240, 240, row, CV_ROWS, bg);
+        cv_band(offset, 240 - offset);
         draw_icon(glyph, scale, x, y, face, ink);
         for (int sy = (int)row; sy < (int)row + (int)CV_ROWS; ++sy) {
             for (int sx = 0; sx < 240; ++sx) {
-                int dx = sx - x, dy = sy - y;
+                int dx = sx - x, dy = sy - absolute_y;
                 uint16_t p = cv_px[(sy - row) * 240 + sx];
                 if (dx < 0 || dx >= 9 * scale || dy < 0 || dy >= 9 * scale) {
                     CHECK(p == swap16(bg));
                 } else {
-                    unsigned mask = ui_pictogram_row(glyph, dy / scale);
-                    if (mask & (1u << (8 - dx / scale))) CHECK(p == swap16(ink));
-                    else if (square_glyph(glyph) || glyph == UI_G_NONE) CHECK(p == swap16(face));
-                    /* PLAY's concave stair begins at atlas column 4, row 1.
-                     * Its triangular edge touches the cell's lower left. */
-                    if (glyph == UI_G_PLAY && dx / scale == 4 && dy / scale == 1) {
-                        int toward_edge = dx % scale + scale - 1 - dy % scale;
+                    int column = dx / scale, atlas_row = dy / scale;
+                    uint16_t surface = column < 5 ? face : ALTERNATE_FACE;
+                    unsigned mask = ui_pictogram_row(glyph, atlas_row);
+                    if (mask & (1u << (8 - column))) CHECK(p == swap16(ink));
+                    else if (square_glyph(glyph) || glyph == UI_G_NONE) CHECK(p == swap16(surface));
+                    /* Measure both PLAY slopes and the mirrored CHECK slope.
+                     * The latter two sit over the alternate surface color. */
+                    int sub_x = dx % scale, sub_y = dy % scale;
+                    int toward_edge = -1;
+                    if (glyph == UI_G_PLAY && column == 4 && atlas_row == 1)
+                        toward_edge = sub_x + scale - 1 - sub_y;
+                    if (glyph == UI_G_PLAY && column == 5 && atlas_row == 6)
+                        toward_edge = sub_x + sub_y;
+                    if (glyph == UI_G_CHECK && column == 7 && atlas_row == 1)
+                        toward_edge = 2 * (scale - 1) - sub_x - sub_y;
+                    if (toward_edge >= 0) {
                         uint16_t expected = toward_edge < scale - 1 ? ink :
-                                            toward_edge == scale - 1 ? half_ink(face, ink) : face;
+                                            toward_edge == scale - 1 ? half_ink(surface, ink) : surface;
                         CHECK(p == swap16(expected));
                     }
                 }
@@ -113,9 +145,11 @@ int main(int argc, char **argv)
         if (argc == 1 || !strcmp(argv[1], "icon")) {
             for (int scale = 1; scale <= 3; ++scale) {
                 for (int glyph = UI_G_NONE; glyph < UI_G_COUNT; ++glyph)
-                    check_icon(glyph, scale, 17, 65, C_BLACK, SOUND_FACE, C_WHITE);
-                check_icon(UI_G_CHECK, scale, -3, -2, C_BLACK, SOUND_FACE, C_WHITE);
-                check_icon(UI_G_LOCK, scale, 234, 234, C_BLACK, SOUND_FACE, C_WHITE);
+                    check_icon(glyph, scale, 17, 65, 0, C_BLACK, SOUND_FACE, C_WHITE);
+                check_icon(UI_G_CHECK, scale, -3, -2, 0, C_BLACK, SOUND_FACE, C_WHITE);
+                check_icon(UI_G_LOCK, scale, 234, 234, 0, C_BLACK, SOUND_FACE, C_WHITE);
+                check_icon(UI_G_PLAY, scale, 17, 2, 69, C_BLACK, SOUND_FACE, C_WHITE);
+                check_icon(UI_G_CHECK, scale, 190, 2, 69, C_BLACK, SOUND_FACE, C_WHITE);
             }
         }
     }
