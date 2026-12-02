@@ -736,7 +736,7 @@ static UI_DRAW void dv_cp_stage_page(int band)
         dv_bound_stage(&decay,0,116,off,col);
     } else {
         if(have_a)dv_bound_stage(&attack,1,100,off,col);
-        text_c(120,132-off,&FONT_T,"CLAP DECAY",SOUND_GRAY);
+        cv_text(13,132-off,&FONT_T,"CLAP DECAY",SOUND_GRAY);
         dv_stage_value(label,'D',0,decay_owner==D8S_CP+1,decay.fall*4.60517f,matrix_value(pg.r[0][3]));
         text_r(227,132-off,&FONT_T,label,ink);
         if(decay_owner==D8S_CP+1)dv_bound_stage(&decay,2,144,off,col);
