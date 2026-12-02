@@ -1,8 +1,8 @@
 # Known heavy-playback case manifest
 
-This initial release checklist contains **156 board/workload rows**:
+This release checklist contains **160 board/workload rows**:
 110 short rows for the 54 selected single presets on both models plus Chicago + #827 (reverse routing);
-32 short rows for held and authored-ARP pairs; and fourteen separate
+32 short rows for held and authored-ARP pairs; and eighteen separate
 offset/long controls. Earlier results are baselines only. Add other
 previously tested heavy workloads if recovered, and add phase, tail,
 restart or retrigger cases before final qualification. Do not remove
@@ -44,3 +44,5 @@ per-lane workloads without replacing any longer or 12-voice cases.
 cadence, a single initial arm, full PCM halves and requested run
 length before invoking the existing independent DMA scorer. Run
 `python3 -m unittest -v test_audit.py test_strict_witness.py`.
+
+The four latest rows restore 24-second, +5 ms cases on both boards: six held per lane on #657 + #900, and six held on #827 paired with Chicago. Each requires at least 1,950 scored DMA halves. The shorter, reverse-order and phase-zero controls remain required. The new manifest SHA-256 is `17dd94938c242ed19f61f18098ef98e544f13ff3de7ffc95f4a0082f591a9e0d`. Historical receipts never substitute for the final candidate; pin and replay these rows on that candidate.

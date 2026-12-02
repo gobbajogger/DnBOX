@@ -47,5 +47,19 @@ class Manifest(unittest.TestCase):
                     self.assertEqual((mode,programs,duration,phase),
                         tuple(row[k] for k in ("mode","programs","duration_ms","phase_ms")))
 
+    def test_sustained_phase5_heavy_regressions(self):
+        rows = json.loads(Path(__file__).with_name("known-cases.json").read_text())
+        keyed = {(row["case"], row["model"]): row for row in rows}
+        self.assertEqual(len(rows), len(keyed))
+        for model in ("elite", "pro"):
+            for case, mode, programs in (
+                ("held-657-900-long-phase5", "six held per lane", [657, 900]),
+                ("p827-chi-long-phase5", "six held + Chicago", [827, 0]),
+            ):
+                with self.subTest(case=case, model=model):
+                    self.assertEqual(keyed.get((case, model)), dict(
+                        case=case, model=model, mode=mode, programs=programs,
+                        duration_ms=24000, phase_ms=5, min_dma_scored_halves=1950))
+
 if __name__ == "__main__":
     unittest.main()
