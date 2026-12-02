@@ -71,3 +71,28 @@ For observation, export the symbol words from `guard-words.py` and
 point `pair-callback.py` at the passive run. Baseline and candidate
 native evidence is in the two witness receipts. No distribution,
 device writes or changes to defaults.
+
+## Grouped renderer: unlike pair still misses on both models
+
+Replayed #657 A + #900 B for 8.5 seconds at phase zero with the same
+native grouped binaries as the sustained #827 + Chicago control.
+Terminal native RAM confirmed programs and all six roots per lane,
+Delay and Room on both lanes, both kits at 11/11, and five BREAKs loaded
+with a nonzero BREAK mixer peak. ARP disabled for this held-note row.
+Virtual NOR matched each input byte for byte.
+
+| Model | Peak | Firmware XRUNs | Independent failed edges | First failed edge | Guard |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Elite | 12.964 ms | 168 | 335/669 | 323 | 1 |
+| Pro | 13.019 ms | 170 | 337/669 | 322 | 1 |
+
+Versus the earlier attack candidate, peak falls by 0.608/0.557 ms
+and XRUNs by 8/6 on Elite/Pro, but the grouped candidate still misses
+10.809 ms by 2.155/2.210 ms. This unlike pair does not depend on #867
+or the dual #827 workload to reproduce the failure. Failed runs cannot
+establish PCM parity; no implementation or release status changes here.
+
+Independent DMA JSONL SHA-256 (Elite, Pro):
+
+- `7e899832620ce2d305e18422577575077150c38b7310c17d3caeeac0f098cab4`
+- `ee1852c9fa1d9417b3349cd5b24ba7abe70cb64636af32f8cdd39e02217ca950`
