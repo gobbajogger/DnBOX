@@ -5,7 +5,7 @@
 The check finds overlaps between the regions of the BOARD_SMK37 map.
 It also compares the map with the layout that the owner approved (a65 and later):
 one Bluetooth block of 64 KiB at 0x8B000, the store at 0x9D000-0xAFFFF (with the owner tag at 0xAF000),
-the 44 KiB VM spare at 0xB0000-0xBAFFF (sector-0 shadows, then sample slot 3 from 0xB3000), no piece 2 (FL_CTL2) and no FL_BOND.
+the 44 KiB VM spare at 0xB0000-0xBAFFF (sector-0 shadows, sample slot 3 from 0xB3000, then FL_FDATA), no piece 2 (FL_CTL2) and no FL_BOND.
 The owner tag (ST_OWNER_SECTOR in firmware/src/storage.c) must be at 0xAF000, in the last sector of the store.
 XDATA (FL_XDATA, the font bitmaps the update loader installs) must be exactly 0xAD000-0xAEFFF, between the boot
 screens and the owner tag, and the owner check's foreign-store clear (ST_CLEAR_HI) must stop at its start.
@@ -25,7 +25,6 @@ d = {k: int(v, 16) for k, v in re.findall(r"#define (FL_\w+)\s+0x([0-9A-Fa-f]+)u
 errors = []
 regions = [("head", 0, d["FL_HEAD_HI"]), ("app code", 0x4120, d["FL_BLE_LO"]),
            ("Bluetooth block", d["FL_BLE_LO"], d["FL_BLE_HI"]), ("app slot end and cfg", d["FL_BLE_HI"], d["FL_APP_HI"]),
-           ("VM spare", d["FL_SMPV_LO"], d["FL_SMPV_HI"]),
            ("OTA", d["FL_OTA_LO"], d["FL_OTA_HI"]), ("BTIF and USRTRIM", d["FL_CAL_LO"], d["FL_CAL_HI"]),
            ("USR", d["FL_USRRES_LO"], d["FL_USRRES_HI"]),
            ("key_mac", d["FL_KEYMAC_LO"], 0x100000)]
@@ -54,24 +53,27 @@ if "FL_XDATA_LO" in d and "FL_XDATA_HI" in d:
 else:
     regions += [("store", d["FL_DATA_LO"], d["FL_DATA_HI"])]
     errors.append("no FL_XDATA_LO / FL_XDATA_HI")
-# Factory synth data (FL_FDATA): the top FL_FDATA_SIZE bytes of FL_SMP, cut from the end of slot 2.
-# Slots 1, 2 and 3 keep their start offsets; slot 1 (80 KiB) and slot 3 (32 KiB) keep their sizes.
+# FL_FDATA (the DNR3 Remote code; owner 2026-12-02 00:24 "Use slot 3 space"): the top FL_FDATA_SIZE bytes
+# of the VM spare FL_SMPV, cut from the end of slot 3 (FL_FDATA_LO / FL_FDATA_HI, literal in the header).
+# Slots 1, 2 and 3 keep their start offsets; slots 1 (80 KiB) and 2 (120 KiB) keep their full sizes.
 fdata = d.get("FL_FDATA_SIZE")
 if fdata is None:
     errors.append("no FL_FDATA_SIZE")
     fdata = 0
-if fdata % 0x1000 or fdata > 0x1E000 - 0x1000:
-    errors.append(f"FL_FDATA_SIZE {fdata:#x} is not whole sectors leaving slot 2 at least 4 KiB")
-fdata_lo = d["FL_SMP_HI"] - fdata
+fdata_lo, fdata_hi = d.get("FL_FDATA_LO", d["FL_SMPV_HI"]), d.get("FL_FDATA_HI", d["FL_SMPV_HI"])
+if fdata % 0x1000 or fdata_hi - fdata_lo != fdata or fdata_hi != d["FL_SMPV_HI"] or fdata_lo < 0xB3000 + 0x1000:
+    errors.append(f"FL_FDATA {fdata_lo:#x}-{fdata_hi:#x} ({fdata:#x}) is not whole sectors at the end of FL_SMPV "
+                  "leaving slot 3 at least 4 KiB")
 slot1 = (d["FL_SMP_LO"], d["FL_SMP_LO"] + 0x14000)
-slot2 = (slot1[1], fdata_lo)
-regions += [("sample slot 1", *slot1), ("sample slot 2", *slot2)]
+slot2 = (slot1[1], d["FL_SMP_HI"])
+regions += [("sample slot 1", *slot1), ("sample slot 2", *slot2),
+            ("slot shadows and sample slot 3", d["FL_SMPV_LO"], fdata_lo)]
 if fdata:
-    regions += [("factory synth data (FL_FDATA)", fdata_lo, d["FL_SMP_HI"])]
+    regions += [("DNR3 Remote code (FL_FDATA)", fdata_lo, fdata_hi)]
     if "(FL_FDATA_SIZE && FL_IN(off, n, FL_FDATA_LO, FL_FDATA_HI))" not in smk:
-        errors.append("FL_LDR_RANGE_OK does not allow FL_FDATA (the loader installs the pack there)")
-    if "FL_IN(off, n, FL_SMP_LO, FL_FDATA_LO)" not in smk:
-        errors.append("FL_STORE_OK does not stop the sample slots at FL_FDATA")
+        errors.append("FL_LDR_RANGE_OK does not allow FL_FDATA (the loader installs the DNR3 blob there)")
+    if "FL_IN(off, n, FL_SMPV_LO, FL_FDATA_LO)" not in smk:
+        errors.append("FL_STORE_OK does not stop slot 3 at FL_FDATA")
 if (slot1[0], slot2[0]) != (0xC2000, 0xD6000):
     errors.append("sample slots 1/2 moved: they must stay at 0xC2000 / 0xD6000")
 if "FL_CTL2_LO" in d:
@@ -107,7 +109,8 @@ else:
     if not (d["FL_DATA_LO"] <= owner and owner + 0x1000 <= d["FL_DATA_HI"]):
         errors.append(f"ST_OWNER_SECTOR {owner:#x} is not in the store")
 print(f"sample slot 2: {slot2[0]:#x}-{slot2[1] - 1:#x}, {(slot2[1] - slot2[0]) // 1024} KiB; "
-      f"factory synth data: {fdata // 1024} KiB" + (f" at {fdata_lo:#x}-{d['FL_SMP_HI'] - 1:#x}" if fdata else ""))
+      f"sample slot 3: 0xb3000-{fdata_lo - 1:#x}, {(fdata_lo - 0xB3000) // 1024} KiB; "
+      f"DNR3 FL_FDATA: {fdata // 1024} KiB" + (f" at {fdata_lo:#x}-{fdata_hi - 1:#x}" if fdata else ""))
 print(f"VM spare: {d['FL_SMPV_LO']:#x}-{d['FL_SMPV_HI'] - 1:#x}, {(d['FL_SMPV_HI'] - d['FL_SMPV_LO']) // 1024} KiB")
 print("flashmap: PASS" if not errors else "flashmap: FAIL " + "; ".join(errors))
 sys.exit(1 if errors else 0)

@@ -17,20 +17,19 @@ typedef struct {
 /* SMK-37 Pro (fm1_flash_map.h; the host simulator, host/x0x_host.c, uses this map too). Slots 1 and 2 keep the flash offsets of the earlier layouts, so
  * their data stays valid: slot 1 0xC2000-0xD5FFF (80 KiB), slot 2 0xD6000-0xF3FFF (120 KiB), both in FL_SMP.
  * Slot 3 is back in the VM spare (FL_SMPV), restored from bb32802e (cut in e758e195 / #351 without an
- * owner reason): 0xB3000-0xBAFFF (32 KiB). The first 12 KiB of FL_SMPV, 0xB0000-0xB2FFF, hold the
- * per-slot sector-0 shadows (one 4 KiB sector per slot), so slot 3 is 32 KiB and not bb32802e's 44 KiB. */
+ * owner reason): 0xB3000-0xB8FFF (24 KiB). The first 12 KiB of FL_SMPV, 0xB0000-0xB2FFF, hold the
+ * per-slot sector-0 shadows (one 4 KiB sector per slot); the last FL_FDATA_SIZE bytes, 0xB9000-0xBAFFF,
+ * are FL_FDATA (the DNR3 Remote code; owner 2026-12-02 00:24 "Use slot 3 space"), so slot 3 ends there. */
 #define SMP_USER_SLOTS 3
 #define SMP_USER_OFF(k) ((k) == 0u ? 0xC2000u : (k) == 1u ? 0xD6000u : 0xB3000u)
-/* Slot 2 ends where the factory synth data (FL_FDATA, fm1_flash_map.h) starts; 0x1E000 without it. */
-#ifdef FL_FDATA_SIZE
-#define SMP_SLOT2_SIZE (0x1E000u - FL_FDATA_SIZE)
-#else
+/* Slot 2 fills FL_SMP to its end (FL_FDATA is no longer cut from slot 2). Slot 3 ends where FL_FDATA
+ * (fm1_flash_map.h) starts: 0x8000 - FL_FDATA_SIZE = 0x6000. */
 #define SMP_SLOT2_SIZE 0x1E000u
-#endif
+#define SMP_SLOT3_SIZE 0x6000u
 #if DNBOX_DIAG_S1_906_SPLIT
-#define SMP_USER_SIZE(k) ((k)==0u ? DNBOX_S1_906_BREAK1_SIZE : (k)==1u ? DNBOX_S1_906_BREAK2_SIZE : 0x8000u)
+#define SMP_USER_SIZE(k) ((k)==0u ? DNBOX_S1_906_BREAK1_SIZE : (k)==1u ? DNBOX_S1_906_BREAK2_SIZE : SMP_SLOT3_SIZE)
 #else
-#define SMP_USER_SIZE(k) ((k) == 0u ? 0x14000u : (k) == 1u ? SMP_SLOT2_SIZE : 0x8000u)
+#define SMP_USER_SIZE(k) ((k) == 0u ? 0x14000u : (k) == 1u ? SMP_SLOT2_SIZE : 0x6000u)
 #endif
 #define SMP_USER_MAX (SMP_SLOT2_SIZE > 0x14000u ? SMP_SLOT2_SIZE : 0x14000u)  /* the largest slot */
 /* First 12 KiB of FL_SMPV: per-slot 4 KiB shadow of sector 0 so a mid-WRITE
@@ -46,14 +45,16 @@ _Static_assert(SMP_USER_OFF(0u) + SMP_USER_SIZE(0u) == DNBOX_S1_906_BANK_TAIL_OF
                "seeded pack extents do not overlap sample writes");
 #else
 _Static_assert(SMP_USER_OFF(0u) == FL_SMP_LO && SMP_USER_OFF(0u) + SMP_USER_SIZE(0u) == SMP_USER_OFF(1u) &&
-               SMP_USER_OFF(1u) + SMP_USER_SIZE(1u) == FL_FDATA_LO,
-               "SMK: slots 1 and 2 must fill FL_SMP up to the factory synth data (FL_FDATA)");
+               SMP_USER_OFF(1u) + SMP_USER_SIZE(1u) == FL_SMP_HI,
+               "SMK: slots 1 and 2 must fill FL_SMP");
 #endif
 _Static_assert(SMP_USER_OFF(0u) >= FL_SMPV_HI, "SMK: slots 1 and 2 must not use the VM spare");
 _Static_assert(SMP_SEC0_BACKUP_OFF(0u) >= FL_SMPV_LO &&
                SMP_SEC0_BACKUP_OFF(SMP_USER_SLOTS - 1u) + 0x1000u == SMP_USER_OFF(2u),
                "SMK: the sector-0 shadows sit in FL_SMPV just below slot 3");
-_Static_assert(SMP_USER_OFF(2u) + SMP_USER_SIZE(2u) == FL_SMPV_HI, "SMK: slot 3 fills the rest of FL_SMPV");
+_Static_assert(SMP_SLOT3_SIZE == 0x6000u && SMP_USER_SIZE(2u) == SMP_SLOT3_SIZE &&
+               SMP_USER_OFF(2u) + SMP_USER_SIZE(2u) == FL_FDATA_LO && FL_FDATA_HI == FL_SMPV_HI,
+               "SMK: slot 3 fills FL_SMPV up to FL_FDATA (sample writes never reach 0xB9000)");
 #endif
 #else
 /* FM-1: two slots of 80 KiB at 0xA0000 and 0xB4000. The old third slot at 0xC8000 is not offered,

@@ -14,6 +14,17 @@
 #define S1_SETUP_CODE(name)
 #define S1_SETUP_ENTRY(name) (name)
 #endif
+/* Synth One's generic voice path (every program outside the prepared fast
+ * path) and its leaves run from the SRAM hot island; from XIP it cost about a
+ * quarter of a 512-frame half in a full arrangement. Callers outside the island
+ * use S1_GENERIC_ENTRY; copied code reaches these directly. */
+#if DNBOX_DIAG_S1_SETUP_SRAM && defined(__PI32V2__) && !defined(DNBOX_S1_GENERIC_XIP)
+#define S1_GENERIC_CODE(name) __attribute__((noinline, section(".text.s1_generic_sram." #name)))
+#define S1_GENERIC_ENTRY(name) FM1_RENDER_ENTRY(name)
+#else
+#define S1_GENERIC_CODE(name)
+#define S1_GENERIC_ENTRY(name) (name)
+#endif
 
 /* ---- ADSR: one-pole segments; attack aims at 1 with tau*0.6 and turns to decay at 0.99 ---- */
 typedef struct { float y, a, prev; uint8_t mode, pad[3]; } s1u_env;

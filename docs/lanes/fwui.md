@@ -1,5 +1,11 @@
 # Firmware UI lane
 
+## Direct BREAK sound selection — 30 November 2026
+
+The latest user request restores build-0.0.26 behavior: LOOP A/B changes immediately with K5/K6, without preview or an extra SCALE/PATCH press. Source [`dec9c6b8`](https://github.com/gobbajogger/DnBOX/commit/dec9c6b8e723a05b98dad8c2249a2a4bfe97ff0e) removes the chooser and uses the existing direct setter. This supersedes older firmware preview-before-choosing acceptance text; sample storage and the engine's held-voice/count-change handling remain intact.
+
+Focused verification passes: 216 direct-control checks, 15 family-layout captures, 17 physical-route checks, waveform/count deferral, engine audition/MIDI/storage tests, registration and independent source/test review. Native Elite/Pro builds from the public source pass with 1,716/1,724 B free XIP, 752 B free ordinary RAM and unchanged 688 B pool margin above the 8,192 B reserve. Version remains 0.0.31. [Evidence, source identities, deliberate obsolete-test replacements and reproduction](../engineering-delivery/break-direct-selection-20261130/README.md). Physical-device testing and installer publication are not asserted.
+
 ## Synth One direct editor — 30 November 2026
 
 Source [`56f8aed3`](https://github.com/gobbajogger/DnBOX/commit/56f8aed338db2f188e57433c38526a532a471a36) starts from current nightly source `2743ed2`. All 91 supported sound controls now have physical K5–K8 bindings on 28 named banks. K2/PARA crosses section boundaries; SCALE opens one section chooser and immediately returns to knob editing after selection. Two ARP banks and SOUND complete the 31-bank editor. Each part remembers its own section. Full-width native ADSRs, readable units, value-bound glyphs and the 16-step footer remain visible. This supersedes the older F7 navigation description below.

@@ -120,6 +120,11 @@ static void ble_sysex_in(const uint8_t *p, uint32_t n, int end, void *ctx)
         ble_sx_n = ble_sx_over = ble_sx_reply = 0;
         return;                                 /* discard the old device link during a role change */
     }
+#if X0X_REMOTE_DNR3 && REMOTE_DNR3_FDATA
+    /* DNR3 over Bluetooth: every piece and the end go to the DNR3 code in FL_FDATA (remote_dnr3.c
+     * rd_ble_in), which gathers the same frame as USB; nothing here when the blob is missing (-1). */
+    (void)remote_dnr3_call(5, (uint32_t)(uintptr_t)p, (uint32_t)end << 16 | n);
+#endif
     if (!end) {
         while (n--) {
             if (ble_sx_n < sizeof ble_sx) ble_sx[ble_sx_n++] = *p++;
@@ -147,6 +152,17 @@ static void ble_sysex_in(const uint8_t *p, uint32_t n, int end, void *ctx)
     ble_sx_n = 0;
     ble_sx_over = 0;
 }
+#if X0X_REMOTE_DNR3 && REMOTE_DNR3_FDATA
+/* DNR3 replies and notifications to the BLE host that sent DNR3 on this link (usb.c remote_dnr3_out,
+ * main loop inside remote_dnr3_call: interrupts off, so TIMER5's bleh_poll / ble_sx_answer cannot run
+ * in between). Never waits: busy (a SysEx still going out) drops the frame, as a full USB ring does. */
+__attribute__((section(".dnr3_text"))) static void remote_dnr3_ble_out(const uint8_t *frame, uint32_t n, uint16_t conn)
+{
+    bleh_t *h = &ble_r.host.h;
+    if (!ble_central_role && !smc_ble_role_get() && ble_host_on && bleh_notifying(h) && h->conn == conn)
+        (void)bleh_sysex_send(h, frame, n, (uint16_t)(fm1_ms & 0x1FFFu));
+}
+#endif
 static void ble_sx_answer(bleh_t *h)
 {
     uint8_t m[35];

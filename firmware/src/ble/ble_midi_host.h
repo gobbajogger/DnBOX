@@ -25,7 +25,7 @@
 #define BLEH_NAME_MAX 20u
 #define BLEH_MIDIQ 32u
 #define BLEH_INQ 64u                         /* attempt 32: MIDI in (iPhone colour bursts); a power of 2 */
-#define BLEH_SYSEX_MAX 64u               /* the longest SysEx bleh_sysex_send takes */
+#define BLEH_SYSEX_MAX 254u              /* the longest SysEx bleh_sysex_send takes (a DNR3 frame: <= 256 with F0 F7) */
 
 enum { BLEH_H4_CMD = 1, BLEH_H4_ACL = 2, BLEH_H4_EVT = 4 };
 enum { BLEH_IDLE = 0, BLEH_STARTING, BLEH_ADVERTISING, BLEH_CONNECTED, BLEH_ERROR };

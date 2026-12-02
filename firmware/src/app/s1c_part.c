@@ -1,4 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+#if !defined(X0X_S1C) || !X0X_S1C
+#error "s1c_part.c requires -DX0X_S1C=1 so s1c.c includes s1c_config.h and provides s1c_attach"
+#endif
 #include "s1c_part.h"
 #include "../dsp/s1c/s1c_front.h"
 #include "../dsp/s1pack/s1pack.h"
@@ -31,6 +34,23 @@ static void fit_apply(s1c *e)
 
 #if X0X_SYNTHONE_PATCH
 static const uint8_t synced_rates[] = {15, 47, 36, 43};
+#include "s1_mod_routes.inc"
+static unsigned s1_program_mod_route(unsigned program)
+{
+    /* Foreign S1PK files have no app metadata and use the original default.
+     * Bind the side table only to the two verified native payloads. */
+    if (s1_part_pack &&
+        ((s1_part_pack_count == 694u && s1pack_crc(s1_part_pack) == 0x8a4fc17bu) ||
+         (s1_part_pack_count == 906u && s1pack_crc(s1_part_pack) == 0x2d5682feu))) {
+        unsigned at = (unsigned)-1;
+        for (unsigned i = 0; i < sizeof s1_factory_mod_routes; ++i) {
+            const unsigned route = s1_factory_mod_routes[i], delta = route & 127u;
+            at += delta ? delta : 127u;
+            if (delta && program == at) return 2u + (route >> 7);
+        }
+    }
+    return 1;
+}
 #endif
 
 static void emit(void *context, unsigned id, float physical)
@@ -46,6 +66,10 @@ static void emit(void *context, unsigned id, float physical)
 static void load_init(s1_dry_part *part)
 {
     s1c_init(&part->e, S1C_SR, NULL);
+#if X0X_SYNTHONE_PATCH
+    part->mod_route = 1;
+    part->mod_active = 0;
+#endif
     for (unsigned i = 0; i < 150u; ++i) emit(part, i, s1c_front_init(i));
 }
 
@@ -146,6 +170,8 @@ int s1_part_program(s1_dry_part *part, unsigned program)
         if (s1_part_read(program, name, emit, part) < 0) { load_init(part); program = S1_PART_INIT; ok = 0; }
     }
 #if X0X_SYNTHONE_PATCH
+    /* App metadata is not a DSP column in historical S1PK streams. */
+    part->mod_route = (uint8_t)FM1_XIP_ENTRY(s1_program_mod_route)(program);
     /* Keep the factory's original audible rates when a program starts unsynced. */
     if (!e->t[S1_EXTRA_TEMPO_SYNC])
         for (unsigned i = 0; i < sizeof synced_rates; ++i)
@@ -206,6 +232,30 @@ void s1_part_all_off(s1_dry_part *part)
 }
 
 #if X0X_SYNTHONE_PATCH
+static const uint8_t mod_targets[S1_MOD_ROUTES] = {
+    255,16,15,47,0,1,2,5,6,7,10,11,12,14,17,18,19,21,22,23,24,25,26,27,28,29,
+    30,31,32,34,35,36,38,39,40,42,43,44,46,116,117,118,119,121,
+    122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,144,149
+};
+
+int s1_mod_target(unsigned route)
+{ return route && route < S1_MOD_ROUTES ? mod_targets[route] : -1; }
+
+void s1_part_mod(s1_dry_part *part, int position)
+{
+    const int id = s1_mod_target(part->mod_route);
+    if (id < 0) return;
+    if (position < 0) {
+        if (part->mod_active) (void)s1c_front_set(&part->e, (unsigned)id, part->mod_base);
+        part->mod_active = 0;
+        return;
+    }
+    if (position > 127) return;
+    if (!part->mod_active) part->mod_base = part->e.t[id];
+    part->mod_active = (uint8_t)(position + 1);
+    s1c_front_mod(&part->e, (unsigned)id, (unsigned)position);
+}
+
 /* Linear 7-bit edits across the original physical domains. The INIT preset
  * retains its exact unquantized values. Storage order must never change. */
 static const s1_patch_descriptor patch_parameters[S1_PATCH_COUNT] = {
@@ -259,6 +309,7 @@ void s1_part_apply_cell(s1_dry_part *part, const uint8_t cell[32])
  * Three original IDs are unused by the source signal path. */
 int s1_extra_index(unsigned id)
 {
+    if (id == S1_EXTRA_MOD_ROUTE) return S1_EXTRA_MOD_BYTE;
     if (id == S1_EXTRA_SYNC_BPM) return S1_EXTRA_BYTES - 1;
     if (id < 60) return id == 33 || id == S1C_P_BCSR ? -1 : (int)id;
     if (id < 115 || id >= 150 || id == 138 || id == 140 || id == 145 || id == 147)
@@ -273,26 +324,30 @@ static float s1_extra_bound(unsigned id, int upper)
 
 unsigned s1_extra_steps(unsigned id)
 {
+    if (id == S1_EXTRA_MOD_ROUTE) return S1_MOD_ROUTES - 1u;
     if (s1_extra_index(id) < 0) return 0;
-    switch (id) {
-    case 3: case 4: case 8: case 9: case 13: case 20: case 37: case 41: case 45:
-    case 48: case 49: case 50: case 51: case 52: case 53: case 54: case 55:
-    case 56: case 57: case 58: case 59: case 115: case 120: case 139:
-    case 141: case 142: case 143: case 146: case 148:
-        return (unsigned)(s1_extra_bound(id, 1) - s1_extra_bound(id, 0));
-    default:
-        return S1_PATCH_STEPS;
-    }
+    /* The wheel catalog already identifies every continuous patch field.
+     * Tempo is continuous too, but retains its dedicated clock control. */
+    if (id == S1_EXTRA_SYNC_BPM) return S1_PATCH_STEPS;
+    for (unsigned route = 1; route < S1_MOD_ROUTES; ++route)
+        if (mod_targets[route] == id) return S1_PATCH_STEPS;
+    return (unsigned)(s1_extra_bound(id, 1) - s1_extra_bound(id, 0));
 }
 
 unsigned s1_extra_position(unsigned id, float physical)
 {
+    if (id == S1_EXTRA_MOD_ROUTE) return (unsigned)physical;
     const float minimum = s1_extra_bound(id, 0), maximum = s1_extra_bound(id, 1);
     return (unsigned)((physical - minimum) * (float)s1_extra_steps(id) / (maximum - minimum) + .5f);
 }
 
 static void s1_part_set_position(s1_dry_part *part, unsigned id, unsigned position)
 {
+    if (id == S1_EXTRA_MOD_ROUTE) {
+        part->mod_route = (uint8_t)position;
+        part->mod_active = 0;
+        return;
+    }
     const float minimum = s1_extra_bound(id, 0), maximum = s1_extra_bound(id, 1);
     const unsigned steps = s1_extra_steps(id);
     const float value = steps == S1_PATCH_STEPS
@@ -303,6 +358,7 @@ static void s1_part_set_position(s1_dry_part *part, unsigned id, unsigned positi
 
 static unsigned s1_extra_id(unsigned index)
 {
+    if (index == S1_EXTRA_MOD_BYTE) return S1_EXTRA_MOD_ROUTE;
     if (index < 60) return index;
     return index == S1_EXTRA_BYTES - 1 ? S1_EXTRA_SYNC_BPM : index + 55;
 }
@@ -417,5 +473,5 @@ void s1_part_render(s1_dry_part *part, float *left, float *right, unsigned frame
         memset(right, 0, frames * sizeof *right);
         return;
     }
-    FM1_DELAY_ENTRY(s1c_render)(&part->e, left, right, frames);
+    FM1_RENDER_ENTRY(s1c_render)(&part->e, left, right, frames);
 }

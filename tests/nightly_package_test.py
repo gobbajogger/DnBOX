@@ -184,10 +184,11 @@ def main(argv=None):
         refused(lambda: make_package(model, app_tail=cold_data + b"x"), "app tail")
         # New compact firmware must carry the reviewed FDATA region and reduced geometry together.
         if pm.FDATA_SIZE:
+            # the smallest valid DNR3 region (fm1_flash_map.h FL_FDATA_DNR3) at FL_XIP(FL_FDATA_LO)
             fd = bytearray(b"\xff" * pm.FDATA_SIZE)
-            fd[:32] = bytes(32)
-            struct.pack_into("<4sHH", fd, 0, b"S1PK", 1, 694)
-            struct.pack_into("<II", fd, 12, 32, 0)
+            base = 0x02000000 + pm.FDATA_LO - 0x4000
+            struct.pack_into("<IIIIII", fd, 0, 0x33524E44, 0x1234567, base + 16, 1, 0xCCADB1BB, 0x1234567)
+            assert pm.valid_fdata(bytes(fd))
             fdata_pkg = make_package(model, fdata=fd, reserve_fdata=True)
             nightly.compose(fdata_pkg, ctl, model, digest, size)
             for wrong in (make_package(model, fdata=fd), make_package(model, reserve_fdata=True)):

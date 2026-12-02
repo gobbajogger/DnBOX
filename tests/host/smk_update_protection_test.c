@@ -44,12 +44,14 @@ int main(void)
     assert(FL_GUARD(0xBB000u, 0x5000u));
     assert(FL_LDR_RANGE_OK(0x4000u, 0x99000u));
     assert(FL_LDR_RANGE_OK(0xAF000u, 0x11000u));
-    assert(FL_STORE_OK(0xC2000u, FL_FDATA_LO - 0xC2000u));
+    assert(FL_STORE_OK(0xC2000u, FL_SMP_HI - 0xC2000u));
+    assert(FL_STORE_OK(FL_SMPV_LO, FL_FDATA_LO - FL_SMPV_LO));
 #if FL_FDATA_SIZE
     assert(!FL_STORE_OK(FL_FDATA_LO, 4096));
     assert(!FL_RANGE_OK(FL_FDATA_LO, 4096));
     assert(FL_LDR_RANGE_OK(FL_FDATA_LO, FL_FDATA_SIZE));
-    assert(!FL_LDR_RANGE_OK(FL_FDATA_LO - 4096, 8192));
+    assert(FL_FDATA_LO == 0xB9000u && FL_FDATA_HI == 0xBB000u && !FL_STORE_OK(FL_FDATA_LO - 4096, 8192));
+    assert(!FL_LDR_RANGE_OK(FL_FDATA_LO, FL_CAL_HI - FL_FDATA_LO));
 #endif
     for (unsigned erased = 0; erased < 2; erased++) {
         memset(flash, 0x5A, sizeof flash);

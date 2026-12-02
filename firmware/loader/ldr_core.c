@@ -13,8 +13,8 @@
  *      sectors that are already equal, and verifies each one; the flash head
  *      (SPL, isd_config) is never written; SMK: then the XDATA region
  *      0xAD000..0xAEFFF from the package's xdata.bin entry, if it has one,
- *      then the FITTAB sector 0xFE000..0xFEFFF from fittab.bin, then FDATA (the Synth One
- *      factory pack, the end of sample slot 2) from fdata.bin, each if it has one;
+ *      then the FITTAB sector 0xFE000..0xFEFFF from fittab.bin, then FDATA (the DNR3 Remote
+ *      code, 0xB9000..0xBAFFF, the end of sample slot 3) from fdata.bin, each if it has one;
  *   4. asks 0xF0000000 ("success"), then invalidates the update record (RAM
  *      and flash) so the SPL boots the new app, and resets.
  * Power loss during 3: the record is still there, the SPL runs the loader
@@ -218,29 +218,46 @@ static int ldr_region(const uint8_t *hdr, uint8_t *sec, uint8_t *cur, uint32_t w
     return 0;
 }
 #define ldr_fittab(hdr, sec, cur, write) ldr_region(hdr, sec, cur, write, LDR_FT_TYPE, LDR_FT_LO, LDR_FT_HI, -14)
-/* FDATA (fm1_flash_map.h FL_FDATA, plain, the end of sample slot 2): the Synth One factory pack from the
- * package's "fdata.bin" entry (type 103, exactly FL_FDATA_SIZE bytes: tools/build.py fdata_image). Same
- * rules as FITTAB: a wrong length -16, a wrong CRC -17, no entry leaves the region (the app then finds no
- * pack and Synth One plays INIT). Slot 2 ends at FL_FDATA_LO (app/slots.c); the installers back up and
- * restore a slot-2 sample that the shorter slot no longer holds before this runs. */
+/* FDATA (fm1_flash_map.h FL_FDATA, plain, 0xB9000-0xBAFFF: the end of sample slot 3 in FL_SMPV): the
+ * DNR3 Remote code from the package's "fdata.bin" entry (type 103, exactly FL_FDATA_SIZE bytes:
+ * tools/build.py fdata_image). Same rules as FITTAB: a wrong length -16, a wrong CRC -17, no entry
+ * leaves the region (the app then finds no DNR3 blob of its build and DNR3 is off). Slot 3 ends at
+ * FL_FDATA_LO (app/slots.c). */
 #if DNBOX_INSTALL_S1_906
 #include "ldr_sample_bound.h"
 #define BANK_HEAD 104u
 #define BANK_TAIL 105u
-/* Require one and only one of each extent, before any writes. No legacy
- * type-103 entry can accompany the replacement. */
+/* Require one and only one of each extent, before any writes. A type-103 FDATA entry may accompany
+ * them (owner 2026-12-02 00:24: FL_FDATA moved to 0xB9000-0xBB000, clear of both extents), but only
+ * one, of exactly FL_FDATA_SIZE bytes, and only while FL_FDATA cannot reach either extent. */
+#if FL_FDATA_SIZE
+_Static_assert(FL_FDATA_HI <= DNBOX_S1_906_BANK_TAIL_OFF ||
+               FL_FDATA_LO >= DNBOX_S1_906_BANK_TAIL_OFF + DNBOX_S1_906_BANK_TAIL_SIZE,
+               "FDATA overlaps the 906 bank tail");
+_Static_assert(FL_FDATA_HI <= DNBOX_S1_906_BANK_HEAD_OFF || FL_FDATA_LO >= FL_SMP_HI,
+               "FDATA overlaps the 906 bank head");
+#endif
 static int ldr_906(const uint8_t *hdr, uint8_t *sec, uint8_t *cur, unsigned write)
 {
-    unsigned head = 0, tail = 0, legacy = 0;
+    unsigned head = 0, tail = 0, fd = 0;
     int rc;
     for (unsigned i = 0; i < ota_rd16(hdr + 8); i++) {
         const uint8_t *e = hdr + 0x40 + i * 0x50u;
         unsigned t = ota_rd16(e);
         if ((t == BANK_HEAD || t == BANK_TAIL) && ota_rd32(e + 8) < 0x400u)
             return -18;
-        head += t == BANK_HEAD; tail += t == BANK_TAIL; legacy += t == 103u;
+        if (t == 103u) {
+            /* FDATA must be exactly the FL_FDATA region, and that region clear of both bank extents */
+            if (!FL_FDATA_SIZE || ota_rd32(e + 12) != FL_FDATA_SIZE ||
+                (FL_FDATA_LO < FL_SMP_HI && FL_FDATA_HI > DNBOX_S1_906_BANK_HEAD_OFF) ||
+                (FL_FDATA_LO < DNBOX_S1_906_BANK_TAIL_OFF + DNBOX_S1_906_BANK_TAIL_SIZE &&
+                 FL_FDATA_HI > DNBOX_S1_906_BANK_TAIL_OFF))
+                return -18;
+            fd++;
+        }
+        head += t == BANK_HEAD; tail += t == BANK_TAIL;
     }
-    if (head != 1u || tail != 1u || legacy) return -18;
+    if (head != 1u || tail != 1u || fd > 1u) return -18;
     if (!write) {
         const uint32_t sample[] = {0xC2000u, 0xD6000u, 0xB0000u, 0xB1000u};
         for (unsigned i = 0; i < 4u; i++) {
@@ -261,8 +278,9 @@ static int ldr_906(const uint8_t *hdr, uint8_t *sec, uint8_t *cur, unsigned writ
 #endif
 #define LDR_FD_TYPE 103u
 #if FL_FDATA_SIZE
-_Static_assert(FL_FDATA_LO % 0x1000u == 0u && FL_FDATA_HI == 0xF4000u && FL_FDATA_LO >= 0xC2000u,
-               "FDATA is whole sectors at the end of the sample slots, below the stock USR resources");
+_Static_assert(FL_FDATA_LO % 0x1000u == 0u && FL_FDATA_HI - FL_FDATA_LO == FL_FDATA_SIZE &&
+               FL_FDATA_HI == FL_SMPV_HI && FL_FDATA_LO >= FL_SMPV_LO && FL_FDATA_HI <= FL_OTA_LO,
+               "FDATA is whole sectors at the end of FL_SMPV (slot 3), below the OTA staging area");
 #define ldr_fdata(hdr, sec, cur, write) ldr_region(hdr, sec, cur, write, LDR_FD_TYPE, FL_FDATA_LO, FL_FDATA_HI, -16)
 #else
 #define ldr_fdata(hdr, sec, cur, write) 0

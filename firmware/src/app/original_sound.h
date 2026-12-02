@@ -22,6 +22,8 @@
 #define ORIGINAL_SYNTHONE_FACTORIES 1u
 #define ORIGINAL_SYNTHONE_NPARAMS 3u
 #define ORIGINAL_SYNTHONE_CRUSH 2u
+/* Runtime-only motion address; not an extra byte in the 32-byte saved cell. */
+#define ORIGINAL_SYNTHONE_MOD 3u
 #define ORIGINAL_SYNTHONE_INIT_FACTORY 0u
 #define ORIGINAL_CHICAGO_FX_CHOICES 12u
 
