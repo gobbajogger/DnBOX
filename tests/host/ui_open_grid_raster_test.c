@@ -243,6 +243,48 @@ static void check_original_wave(uint16_t bg, uint16_t ink)
     }
 }
 
+/* Repeated envelope knots and a zero-length final attack segment must not
+ * change the coverage of a path. Check the actual RGB565 canvas and replay,
+ * with a clipped band and with the ordinary full-height band. */
+static void check_poly_knots(uint16_t bg, uint16_t ink, int offset, int height)
+{
+    const float path[] = {3.25f,4.5f,16.25f,10.5f,28.5f,25.25f};
+    const float repeated[] = {3.25f,4.5f,3.25f,4.5f,16.25f,10.5f,
+        16.25f,10.5f,16.25f,10.5f,28.5f,25.25f,28.5f,25.25f};
+    const float dot[] = {16.25f,10.5f,16.25f,10.5f};
+    const float dots[] = {16.25f,10.5f,16.25f,10.5f,16.25f,10.5f,16.25f,10.5f};
+    for (int collapsed=0; collapsed<2; ++collapsed) {
+        const float *a=collapsed?dot:path, *b=collapsed?dots:repeated;
+        int na=collapsed?2:3, nb=collapsed?4:7;
+        cv_tape_scene scene;
+        cv_begin(240,240,bg);
+        cv_band(offset,height);
+        cv_tape_scene_begin(&scene);
+        cv_rect(16,0,224,height,ALTERNATE_FACE);
+        cv_poly_aa(b,nb,ink);
+        cv_tape_scene_end(&scene);
+        cv_tape_capturing=0;
+        CHECK(!cv_tape_error);
+        for (unsigned row=0; row<240; row+=CV_ROWS) {
+            cv_window(240,240,row,CV_ROWS,bg);
+            cv_band(offset,height);
+            cv_rect(16,0,224,height,ALTERNATE_FACE);
+            cv_poly_aa(a,na,ink);
+            memcpy(direct,cv_px,sizeof direct);
+            cv_poly_aa(a,0,ink);
+            cv_poly_aa(a,1,ink);
+            CHECK(!memcmp(direct,cv_px,sizeof direct));
+            cv_window(240,240,row,CV_ROWS,bg);
+            cv_band(offset,height);
+            cv_rect(16,0,224,height,ALTERNATE_FACE);
+            cv_poly_aa(b,nb,ink);
+            CHECK(!memcmp(direct,cv_px,sizeof direct));
+            cv_tape_replay(&scene,row,CV_ROWS);
+            CHECK(!memcmp(direct,cv_px,sizeof direct));
+        }
+    }
+}
+
 int main(int argc, char **argv)
 {
     for (int theme = 0; theme < 2; ++theme) {
@@ -256,6 +298,10 @@ int main(int argc, char **argv)
         }
         if (argc == 1 || !strcmp(argv[1], "trace"))
             check_traces(SOUND_FACE, C_AMB);
+        if (argc == 1 || !strcmp(argv[1], "poly")) {
+            check_poly_knots(SOUND_FACE, C_AMB, 0, 240);
+            check_poly_knots(SOUND_FACE, C_AMB, 69, 15);
+        }
         if (argc == 1 || !strcmp(argv[1], "wave"))
             check_original_wave(SOUND_FACE, C_AMB);
         if (argc == 1 || !strcmp(argv[1], "icon")) {

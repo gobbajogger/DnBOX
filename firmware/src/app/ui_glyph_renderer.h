@@ -39,8 +39,16 @@ static void cv_poly_aa(const float *xy,int n,uint16_t col)
         return;
     }
 #endif
-    for(int i=1;i<n;i++)
+    /* Repeated time/level knots do not add geometry. Painting their zero-length
+     * caps again would compound partial RGB565 coverage and make dark/bright
+     * spots at the joins. A fully collapsed polyline is still one round dot. */
+    int drawn=0;
+    for(int i=1;i<n;i++) {
+        if(xy[2*i-2]==xy[2*i] && xy[2*i-1]==xy[2*i+1])continue;
         cv_stroke_aa(xy[2*i-2],xy[2*i-1],xy[2*i],xy[2*i+1],2.f,col);
+        drawn=1;
+    }
+    if(!drawn && n>=2)cv_stroke_aa(xy[0],xy[1],xy[0],xy[1],2.f,col);
 }
 static void cv_line_aa(float x0,float y0,float x1,float y1,uint16_t col)
 {

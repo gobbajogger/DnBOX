@@ -1,5 +1,66 @@
 # Firmware UI lane
 
+## Open Grid polish checkpoint — 3 December 2026
+
+Base: [`2231870a1`](https://github.com/gobbajogger/DnBOX/commit/2231870a1b9b987a9935a407114ff0278ac112ce).
+Source review follows [UI source of truth](../design/UI-SOURCE-OF-TRUTH.md)
+and [defect-test specification](../design/UI-DEFECT-TESTS-SPEC.md).
+Related work checked: #1020 playback raster, #1021 Synth One editor,
+#1025 performance pads and piano rolls, #1026 direct BREAK selection,
+#1031 drum layout, #1032 integrated build, #1035 header/readout context.
+Do not replace these changes with older screenshots or merge their
+branches blindly. This checkpoint preserves Open Grid and its input ownership.
+
+### Implemented
+
+- Shared rounded AA polyline: skip zero-length segments from repeated
+  vertices (e.g. maximum attack amount and coincident drum envelope
+  stage boundaries). Repeated RGB565 source-over coverage previously
+  thickened edge pixels without adding geometry. A fully collapsed
+  path still paints a single round dot, and distinct segments keep
+  their existing projection, stroke width, ink and clipping.
+- Extend the existing Open Grid raster test with repeated leading,
+  interior and trailing vertices, a collapsed path, empty/single
+  vertex paths, two themes, a contrasting underlying surface, band
+  clipping and direct/command-tape equality. No new runtime buffer,
+  font, parameter, page, audio or persistence state.
+
+### Evidence and remaining gates
+
+An isolated C99 probe compiled the exact baseline and candidate
+`cv_stroke_aa` / `cv_poly_aa` excerpts (FNV-1a 32-bit
+`fbe4834e` / `b6eb02a1`) with standard floor/sqrt and an
+independent RGB565 blend harness. Across 96 cases spanning light/dark
+inks, split surfaces, four-row windows and origin offsets: baseline
+76/96; candidate 96/96. This is a narrow raster result, not the
+production host or tape test. Both connected build hosts were offline
+and this execution environment could not clone the repository.
+Production raster, independent review, Elite/Pro build, XIP/pool
+headroom, audio timing and device checks: **NOT RUN**.
+
+Remaining acceptance matrix (all rows require fresh native-size
+captures; none signed off by this checkpoint):
+
+| Domain | Review and regression scope |
+|---|---|
+| Shared header and footer | Identity/context, transport, BPM, battery, value/lock/held indicators, expiry and narrowest text; consistent baselines and insets. |
+| 808 / 909 | All sound banks, level/mix, sequencer, envelope and tune curves; min/mid/max and live hits, muted/selected states, physical knob ownership. |
+| BREAK | All A/B slots, slice windows/counts, pending adoption, waveform, groove, sequence, retrigger, Help/list overlays, step locks and direct selection. |
+| Chicago / Miami / Synth One / SuperJ6 | Every reachable bank/page, labels/glyphs/units, ADSRs, waveform selectors, presets and lists, modulation, ARP/SEQ, piano-roll bounds, note entry and held state. |
+| FX / Mix / Song / Global | Shared panel padding, row and value alignment, FX state and amount, pan, warnings, scroll/selection, navigation and settings. |
+| Clip Keys / controller / transient views | Mode versus page selection, touch/SMC, help, confirmations, saving, startup, crashes and error visibility. |
+
+Run focused `ui-open-grid-raster`, `ui-open-grid-layout`,
+`ui-glyph-polish`, `ui-chance-framebuffer`, `ui-shared-parameter-panel`,
+`ui-native-routes` and `composed-ui-identity`; sweep
+`tests/ui_geometry/run.py` for dark and light into distinct output
+directories. Inspect actual 240x240 captures at native size and zoom,
+review all glyph states (not just semantic-caption geometry), and
+require independent review, zero geometry findings and both stock
+builds with existing memory and real-time gates before accepting this
+as an all-pages finish. No release or hardware write. No claim of
+complete UI polish or all-page visual verification.
+
 ## Open Grid finish — 2 December 2026
 
 This pass starts at [Open Grid `3318c438`](https://github.com/gobbajogger/DnBOX/commit/3318c43808d99d061f083d7dda3d5306badf8a60).
