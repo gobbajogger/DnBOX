@@ -131,6 +131,15 @@ static void check_icon(int glyph, int scale, int x, int y, int offset,
     }
 }
 
+/* RGB565 with coverage in sixteenths, for the trace pixel oracle. */
+static uint16_t covered_ink(uint16_t bg, uint16_t ink, unsigned coverage)
+{
+    unsigned r = ((bg >> 11) * (16 - coverage) + (ink >> 11) * coverage) / 16;
+    unsigned g = (((bg >> 5) & 63) * (16 - coverage) + ((ink >> 5) & 63) * coverage) / 16;
+    unsigned b = ((bg & 31) * (16 - coverage) + (ink & 31) * coverage) / 16;
+    return (uint16_t)(r << 11 | g << 5 | b);
+}
+
 /* The hand-derived coverage is in sixteenths, indexed by row then sample. */
 static void check_trace(uint16_t bg, uint16_t ink, int x, int y, int offset, int height,
                         const int16_t *points, unsigned count, const uint8_t *coverage,
@@ -156,10 +165,7 @@ static void check_trace(uint16_t bg, uint16_t ink, int x, int y, int offset, int
                 unsigned a = dy < rows && dx < count && sy >= offset && sy < offset + height
                              ? coverage[dy * count + dx] : 0;
                 uint16_t col = a && (points[dx] & 1) ? SOUND_INK : ink;
-                unsigned r = ((bg >> 11) * (16 - a) + (col >> 11) * a) / 16;
-                unsigned g = (((bg >> 5) & 63) * (16 - a) + ((col >> 5) & 63) * a) / 16;
-                unsigned b = ((bg & 31) * (16 - a) + (col & 31) * a) / 16;
-                CHECK(cv_px[(sy - row) * 240 + sx] == swap16(r << 11 | g << 5 | b));
+                CHECK(cv_px[(sy - row) * 240 + sx] == swap16(covered_ink(bg, col, a)));
             }
         }
         memcpy(direct, cv_px, sizeof direct);
@@ -206,6 +212,37 @@ static void check_traces(uint16_t bg, uint16_t ink)
     check_trace(bg, ink, 238, -1, 11, 3, clipped, 3, clipped_coverage, 5);
 }
 
+/* A falling wobble ramp begins at row -1 within this logical band. The
+ * next sample is 1 5/8 pixels below the glyph origin, so its midpoint
+ * leaves five sixteenths of ink in the first visible row. */
+static void check_original_wave(uint16_t bg, uint16_t ink)
+{
+    enum { X = 20, Y = -2, CLIP_TOP = 11, CLIP_HEIGHT = 15 };
+    ui_original_wave_cache wave = {0};
+    ui_original_curve(&wave, 2, 1, 0, 1);
+    cv_tape_scene scene;
+    cv_begin(240, 240, bg);
+    cv_band(CLIP_TOP, CLIP_HEIGHT);
+    cv_tape_scene_begin(&scene);
+    draw_original_wave(X + 14, Y, &wave, 2, ink, bg);
+    cv_tape_scene_end(&scene);
+    cv_tape_capturing = 0;
+    CHECK(!cv_tape_error);
+
+    for (unsigned row = 6; row < 30; row += CV_ROWS) {
+        cv_window(240, 240, row, CV_ROWS, bg);
+        cv_band(CLIP_TOP, CLIP_HEIGHT);
+        draw_original_wave(X + 14, Y, &wave, 2, ink, bg);
+        if (row == 6)
+            CHECK(cv_px[(CLIP_TOP - row) * 240 + X] == swap16(covered_ink(bg, ink, 5)));
+        if (row == 18)
+            CHECK(cv_px[X] == swap16(blend(bg, ink, 3))); /* row 9 is the DC guide */
+        memcpy(direct, cv_px, sizeof direct);
+        cv_tape_replay(&scene, row, CV_ROWS);
+        CHECK(!memcmp(direct, cv_px, sizeof direct));
+    }
+}
+
 int main(int argc, char **argv)
 {
     for (int theme = 0; theme < 2; ++theme) {
@@ -219,6 +256,8 @@ int main(int argc, char **argv)
         }
         if (argc == 1 || !strcmp(argv[1], "trace"))
             check_traces(SOUND_FACE, C_AMB);
+        if (argc == 1 || !strcmp(argv[1], "wave"))
+            check_original_wave(SOUND_FACE, C_AMB);
         if (argc == 1 || !strcmp(argv[1], "icon")) {
             for (int scale = 1; scale <= 3; ++scale) {
                 for (int glyph = UI_G_NONE; glyph < UI_G_COUNT; ++glyph)

@@ -6,7 +6,9 @@
  * audio after modulation, filter or effects. It is sampled only when the
  * shown cell or its lock/motion preview changes, never per pixel or frame.
  * Include after ui_original_controls.h. */
-enum { UI_ORIGINAL_WAVE_W=29, UI_ORIGINAL_WAVE_H=19 };
+/* The 19-row cue fits 1/8-pixel samples in the existing byte cache. */
+enum { UI_ORIGINAL_WAVE_W=29, UI_ORIGINAL_WAVE_H=19, UI_ORIGINAL_WAVE_SCALE=8 };
+enum { UI_ORIGINAL_WAVE_STEP=32768/16 }; /* signal units per display row */
 /* The preview masks of ca8299b6: a superset of the macros that move the
  * native fields read below (Chicago shapes 1/9, gains 3/11, width 22;
  * Miami shapes 1/5/43, width 22). */
@@ -39,20 +41,21 @@ static int32_t ui_original_mg(unsigned shape,int32_t p)
     if(shape==2)return p/4;
     return p>=0?-16384:16384;
 }
-static uint8_t ui_original_plot(int32_t z,int32_t lo,int32_t hi)
+static uint8_t ui_original_plot(int32_t z,int32_t hi)
 {
-    int32_t y=1+((hi-z)*16+(hi-lo)/2)/(hi-lo);
-    return (uint8_t)(y<0?0:y>=UI_ORIGINAL_WAVE_H?UI_ORIGINAL_WAVE_H-1:y);
+    const int32_t step = UI_ORIGINAL_WAVE_STEP / UI_ORIGINAL_WAVE_SCALE;
+    const int32_t bottom = (UI_ORIGINAL_WAVE_H - 1) * UI_ORIGINAL_WAVE_SCALE;
+    int32_t y = (UI_ORIGINAL_WAVE_STEP + hi - z + step / 2) / step;
+    return (uint8_t)(y < 0 ? 0 : y > bottom ? bottom : y);
 }
 static void ui_original_curve(ui_original_wave_cache *v,unsigned slot,unsigned shape,int32_t width,int mg)
 {
-    int32_t lo=-16384,hi=16384;
-    if(!mg && shape>=2){lo=-width/2;hi=32768-width/2;}
-    v->zero[slot]=ui_original_plot(0,lo,hi);
+    int32_t hi = !mg && shape >= 2 ? 32768 - width / 2 : 16384;
+    v->zero[slot] = 1 + (hi + UI_ORIGINAL_WAVE_STEP / 2) / UI_ORIGINAL_WAVE_STEP;
     for(unsigned i=0;i<UI_ORIGINAL_WAVE_W;i++){
         int32_t phase=65536-(int32_t)(131072u*i/(UI_ORIGINAL_WAVE_W-1u));
         int32_t z=mg?ui_original_mg(shape,-phase):ui_original_wave(shape,phase,width);
-        v->wave[slot][i]=ui_original_plot(z,lo,hi);
+        v->wave[slot][i]=ui_original_plot(z,hi);
     }
 }
 static int32_t ui_original_width(unsigned shape,float native_width)
@@ -91,7 +94,7 @@ static int ui_original_wave_project(ui_original_wave_cache *out,const uint8_t ce
             int32_t phase=65536-(int32_t)(131072u*i/(UI_ORIGINAL_WAVE_W-1u));
             /* Prehalving keeps each product <= 2^29 and the sum in int32_t. */
             int32_t z=((ui_original_wave(a,phase,wa)/2)*gain+(ui_original_wave(b,phase,wb)/2)*other)/16384;
-            out->wave[0][i]=ui_original_plot(z,-16384,16384);
+            out->wave[0][i]=ui_original_plot(z,16384);
         }
     }else{
         original_miami_program *p=&program.miami;

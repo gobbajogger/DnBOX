@@ -8431,9 +8431,12 @@ static int original_wave_slot(unsigned kind,int p)
 }
 static UI_DRAW void draw_original_wave(int cx,int y,const ui_original_wave_cache *v,int slot,uint16_t ink,uint16_t face)
 {
-    cv_rect(cx-14,y+v->zero[slot],UI_ORIGINAL_WAVE_W,1,blend(face,ink,3));
-    for(int i=1;i<UI_ORIGINAL_WAVE_W;i++)
-        cv_line(cx-15+i,y+v->wave[slot][i-1],cx-14+i,y+v->wave[slot][i],ink);
+    int x = cx - UI_ORIGINAL_WAVE_W / 2;
+    int16_t points[UI_ORIGINAL_WAVE_W];
+    cv_rect(x, y + v->zero[slot], UI_ORIGINAL_WAVE_W, 1, blend(face, ink, 3));
+    for (unsigned i = 0; i < UI_ORIGINAL_WAVE_W; i++)
+        points[i] = y * TRACE_SCALE + v->wave[slot][i] * (TRACE_SCALE / UI_ORIGINAL_WAVE_SCALE);
+    cv_trace(x, points, UI_ORIGINAL_WAVE_W, ink);
 }
 
 enum { MIAMI_WAVE_HEIGHT=19, MIAMI_WAVE_ZERO=9, MIAMI_WAVE_GAIN=8 };

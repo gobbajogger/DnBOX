@@ -299,7 +299,8 @@ static void restored_wave_cases(void)
                 pref_t r=PR(R_ENG,T_303,voice,id);
                 const ui_original_wave_cache *v=original_wave_view(r,pref_get(r));
                 CHECK(v && v->valid && v->voice==voice && v->kind==kind);
-                for(int i=0;i<UI_ORIGINAL_WAVE_W;i++) CHECK(v->wave[slot][i]<UI_ORIGINAL_WAVE_H);
+                for(int i=0;i<UI_ORIGINAL_WAVE_W;i++)
+                    CHECK(v->wave[slot][i]<=(UI_ORIGINAL_WAVE_H-1)*UI_ORIGINAL_WAVE_SCALE);
             }
         }
         CHECK(!memcmp(saved,proj.sound.v[T_303][voice],sizeof saved));
@@ -327,11 +328,15 @@ static void restored_wave_cases(void)
      * display, UP rises, and TRI returns to its starting level. */
     ui_original_wave_cache v={0};
     ui_original_curve(&v,2,1,0,1);
-    CHECK(v.wave[2][0]==1 && v.wave[2][14]==9 && v.wave[2][28]==17);
+    CHECK(v.wave[2][0]==8 && v.wave[2][1]==13 && v.wave[2][14]==72 && v.wave[2][28]==136);
     ui_original_curve(&v,2,2,0,1);
-    CHECK(v.wave[2][0]==17 && v.wave[2][14]==9 && v.wave[2][28]==1);
+    CHECK(v.wave[2][0]==136 && v.wave[2][14]==72 && v.wave[2][28]==8);
     ui_original_curve(&v,2,0,0,1);
-    CHECK(v.wave[2][0]==17 && v.wave[2][14]==1 && v.wave[2][28]==17);
+    CHECK(v.wave[2][0]==136 && v.wave[2][14]==8 && v.wave[2][28]==136);
+    ui_original_curve(&v,2,3,0,1);
+    CHECK(v.wave[2][0]==8 && v.wave[2][13]==8 && v.wave[2][14]==136 && v.wave[2][28]==136);
+    ui_original_curve(&v,0,3,6554,0);
+    CHECK(v.zero[0]==15); /* asymmetric pulse retains its DC reference */
     uint8_t cell[ORIGINAL_SOUND_BYTES],preview[22]={0};
     CHECK(original_sound_init(cell,ORIGINAL_SOUND_MIAMI,0));
     CHECK(ui_original_wave_update(&v,0,cell,preview,0));
