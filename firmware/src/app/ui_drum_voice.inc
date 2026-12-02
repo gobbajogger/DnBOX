@@ -784,18 +784,19 @@ static const dv_bank_slot_t dv_bank_slots[2][2] = {
 };
 
 /* The AMP bank's slot zero is K5 on SMK (K1 on the generic host). */
-static UI_DRAW __attribute__((noinline)) void dv_kick_decay_caption(int page,int x,int y,uint16_t col)
+static UI_DRAW void dv_kick_decay_caption(int page,int y,int active)
 {
     char caption[32];
-    char *value=put_s(caption,"DECAY ")   /* no K-number prefix: "K5DECAY" read as one cryptic word */;
+    char *value=put_s(caption,"DECAY ");
     pref_t r=pg.r[page][0];
     dv_readout(value,r,matrix_value(r));
-    text_r(x,y,&FONT_T,caption,col);
+    const felucca_font_t *font=active?&FONT_B:&FONT_T;
+    text_r(232,base_y(&FONT_T,y,font),font,caption,active?SOUND_INK:SOUND_GRAY);
 }
 
 static UI_DRAW void dv_bank_focus(int y,int height)
 {
-    cv_rect(6,y,228,height,ui_theme_light?SOUND_SELECT:RGB(36,48,54));
+    night_panel(6,y,228,height,1);
 }
 
 static UI_DRAW void draw_drum_voice(int band)
@@ -830,7 +831,7 @@ static UI_DRAW void draw_drum_voice(int band)
         for (p = 0; p < n; p++) {
             if(t==T_909 && v==DR_BD && drum_amp_ref(pg.r[p][0])) {
                 bd_amp=p;
-                if(p==page || kick_kit) used+=32; /* K5 focus summary, not a second graph */
+                if(kick_kit) used+=32; /* Compact amplitude preview beside the KIT pitch plot. */
                 continue;
             }
             int cells = 0;
@@ -846,12 +847,10 @@ static UI_DRAW void draw_drum_voice(int band)
         y = yb + 2;
         for (p = 0; p < n; p++) {
             if(p==bd_amp) {
-                if(p==page || kick_kit) {
-                    if(p==page)
-                        dv_bank_focus(y-off,32);
+                if(kick_kit) {
                     cv_text(11,y+5-off,&FONT_T,"AMP",gray);
-                    dv_kick_decay_caption(bd_amp,232,y+5-off,p==page?SOUND_INK:gray);
-                    if(kick_kit)draw_drum_amp_inline(bd_amp,0,y-off,32,-1);
+                    dv_kick_decay_caption(bd_amp,y+5-off,0);
+                    draw_drum_amp_inline(bd_amp,0,y-off,32,-1);
                     y+=32;
                 }
                 continue;
@@ -951,9 +950,12 @@ static UI_DRAW void draw_drum_voice(int band)
                 graph=1;
             } else graph=t==T_808?engine_drum808_curve(v,&curve):dv_909_curve(v,&curve);
             if(bd_amp>=0 && !kick_kit) {
+                int selected=bd_amp==page;
+                if(selected)dv_bank_focus(py,step_top-body_y-1);
                 dv_body_pictogram(t,v,31,body_y-9-off,.32f,env,col);
-                draw_drum_amp_inline(bd_amp,bd_amp==page,py,step_top-body_y,1);
-                if(bd_amp!=page)dv_kick_decay_caption(bd_amp,139,body_y+3-off,gray);
+                cv_text(100,py+3,&FONT_T,"AMP ENV",gray);
+                dv_kick_decay_caption(bd_amp,py+3,selected);
+                draw_drum_amp_inline(bd_amp,selected,py,step_top-body_y,1);
             } else if(graph) {
                 /* Keep the existing physical knobs, voice and all 16 steps.
                  * The editable envelope uses the full width between them. */

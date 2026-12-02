@@ -11,9 +11,8 @@ static uint32_t screen_curve(int ep,int voice)
 {
     *page_of(V_PART)=ep;
     draw_main();draw_knobs();
-    /* BD now draws a full LEVEL/TIME graph in the lower panel; SD keeps
-     * the inline AMP bank. Both regions contain real curve ink, not labels. */
-    int first_y=voice==DR_BD?159:92,last_y=voice==DR_BD?200:119;
+    /* Check curve ink in the reached Kick panel and Snare's inline AMP row. */
+    int first_y=voice==DR_BD?127:92,last_y=voice==DR_BD?200:119;
     int first_x=voice==DR_BD?33:13,last_x=voice==DR_BD?226:227;
     uint32_t hash=2166136261u;
     int ink=0;
@@ -24,6 +23,51 @@ static uint32_t screen_curve(int ep,int voice)
     }
     CHECK(ink>0);
     return hash;
+}
+
+static void expect_kick_caption(int x, int y, const felucca_font_t *font, const char *caption)
+{
+    cv_begin(240, 20, SOUND_SELECT);
+    cv_text(x, 0, font, caption, SOUND_INK);
+    int ink = 0;
+    for (int dy = 0; dy < font->h; ++dy) {
+        for (int px = x; px < 232; ++px) {
+            if (cv_px[dy * 240 + px] != swap16(SOUND_INK)) continue;
+            CHECK(fb[(y + dy) * 240 + px] == swap16(SOUND_INK));
+            ++ink;
+        }
+    }
+    CHECK(ink > 0);
+}
+
+static void kick_amp_panel(int page)
+{
+    static const char *const captions[] = {"DECAY 100ms", "DECAY 642ms", "DECAY 4.0s"};
+    const int raw[] = {0, 64, 127};
+    const pref_t decay = pg.r[page][0];
+    for (int light = 0; light < 2; ++light) {
+        pref_set(PR(R_PALETTE, 0, 0, 0), light ? 5 : 0);
+        for (int i = 0; i < 3; ++i) {
+            pref_set(decay, raw[i]);
+            tick_ms(8);
+            *page_of(V_PART) = page;
+            draw_header();draw_main();draw_knobs();draw_footer();
+            /* A detached header-only bank leaves the plot at y159. The new
+             * focus rail, single readout and curve share the lower panel. */
+            CHECK(fb[110 * 240 + 6] == swap16(SOUND_SELECT_EDGE));
+            CHECK(fb[127 * 240 + 33] == swap16(matrix_col()));
+            const int x = 232 - tw(&FONT_B, captions[i]);
+            const int y = 109 + FONT_T.cap.bot - FONT_B.cap.bot;
+            CHECK(x > 141);
+            expect_kick_caption(x, y, &FONT_B, captions[i]);
+            for (int step = 0; step < 16; ++step) {
+                const int hit = sm_get(cur_pat()->drum[PART_909].hit[DR_BD], step);
+                CHECK(fb[213 * 240 + 9 + 14 * step] == swap16(hit ? part_col() : SOUND_LINE));
+            }
+            if (i == 1) shot(light ? "kick-amp-light" : "kick-amp-dark");
+        }
+    }
+    pref_set(PR(R_PALETTE, 0, 0, 0), 0);
 }
 static void physical_amp_caption(int ep)
 {
@@ -79,6 +123,7 @@ int main(void){
 
   pref_set(r,0);tick_ms(8);uint32_t screen_lo=screen_curve(ep,voice);
   pref_set(r,127);tick_ms(8);CHECK(screen_curve(ep,voice)!=screen_lo);
+  if(voice==DR_BD)kick_amp_panel(ep);
   pref_set(r,64);tick_ms(8);engine_drum(PART_909,voice,1);tick_ms(8);
   *page_of(V_PART)=ep;draw_header();draw_main();draw_knobs();draw_footer();shot(voice==DR_BD?"drum-bd-envelope":"drum-sd-envelope");
  }
