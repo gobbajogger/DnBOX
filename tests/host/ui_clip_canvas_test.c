@@ -68,12 +68,17 @@ static void capture(const char *theme, const char *state)
 
 static void grid(const char *theme, const char *state)
 {
-    smk_clip_lcd_force();
     frame_clip();
     capture(theme, state);
     smk_apc40_lcd_map_t map = smk_apc40_lcd_map(apc_cols, apc_rows, apc_origin_col, apc_origin_row,
                                                apc_view_has_clips, 240, 2 * BAND_H);
     CHECK(map.pitch && map.ncols && map.nrows);
+    uint8_t in_view[SMK_APC40_CLIP_COUNT] = {0};
+    for (unsigned pad = 0; pad < SMK_APC40_PAD_COUNT; ++pad) {
+        unsigned note = smk_apc40_note_for_pad_view(apc_cols, apc_rows, apc_origin_col, apc_origin_row, apc_view, pad);
+        if (note < SMK_APC40_CLIP_COUNT)
+            in_view[note] = 1u;
+    }
     for (unsigned row = 0; row < map.nrows; ++row)
         for (unsigned col = 0; col < map.ncols; ++col) {
             unsigned note = (map.row0 + row) * SMK_APC40_SOURCE_COLS + map.col0 + col;
@@ -83,8 +88,12 @@ static void grid(const char *theme, const char *state)
             uint16_t expected = (apc_cell_flags[note] & SMK_APC40_CELL_QUEUED) ? C_WHITE :
                 apc_led_velocity[note] ? smk_clip_lcd565(apc_led_velocity[note]) : C_DIM;
             CHECK(pixel(x, MAIN_Y + y) == expected);
+            CHECK(pixel(x - map.pitch / 2, MAIN_Y + y - map.pitch / 2) == (in_view[note] ? C_WHITE : C_BLACK));
         }
     uint32_t total = blits;
+    draw_main();
+    CHECK(blits == total);
+    now_ms += 64;
     draw_main();
     CHECK(blits == total);
 }
@@ -133,6 +142,7 @@ int main(int argc, char **argv)
         const char *theme = light ? "light" : "dark";
         palette_set(light ? 5 : 0);
         memset(blit_hash, 0, sizeof blit_hash);
+        smk_clip_lcd_force();
         ck.pg = ck.on = 0;
         ck.keys[0] = ck.keys[1] = 0;
         apc_cols = 8;
