@@ -1,0 +1,2 @@
+21267584 bitwise kind-0 comparisons passed
+21267584 bitwise kind-0 comparisons passed

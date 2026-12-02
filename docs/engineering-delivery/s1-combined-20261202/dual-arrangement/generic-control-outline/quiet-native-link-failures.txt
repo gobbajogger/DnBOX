@@ -1,0 +1,8 @@
+onsetquiet:
+ld: address 0x1c3b310 of build/nightly-direct-pro/smk37/x0x.elf section `.delay_ring' is not within region `DLYREG'
+ld: address 0x1c3b310 of build/nightly-direct-pro/smk37/x0x.elf section `.delay_ring' is not within region `DLYREG'
+ld: prepared voice code exceeds RAMHOT
+onsetfused:
+ld: address 0x1c3b2d4 of build/nightly-direct-pro/smk37/x0x.elf section `.delay_ring' is not within region `DLYREG'
+ld: address 0x1c3b2d4 of build/nightly-direct-pro/smk37/x0x.elf section `.delay_ring' is not within region `DLYREG'
+ld: prepared voice code exceeds RAMHOT

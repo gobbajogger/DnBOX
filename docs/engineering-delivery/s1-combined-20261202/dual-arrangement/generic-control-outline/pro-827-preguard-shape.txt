@@ -1,0 +1,29 @@
+core 0: 51812 / 566454 shape_morph / all
+ 2.09% of core    11853  s1c.c:?
+ 2.08% of core    11796  s1c.c:356
+ 1.72% of core     9762  s1c.c:417 (discriminator 2)
+ 0.76% of core     4282  s1c.c:311
+ 0.61% of core     3439  s1c.c:310
+ 0.46% of core     2585  s1c.c:365
+ 0.34% of core     1918  s1c.c:359
+ 0.24% of core     1343  s1c.c:360 (discriminator 2)
+ 0.24% of core     1339  s1c.c:360 (discriminator 1)
+ 0.22% of core     1246  s1c.c:350 (discriminator 1)
+ 0.18% of core     1001  s1c.c:349
+ 0.14% of core      786  s1c.c:361
+ 0.03% of core      166  s1c.c:360
+ 0.02% of core      129  s1c.c:310 (discriminator 1)
+ 0.02% of core       97  s1c.c:311 (discriminator 1)
+ 0.01% of core       70  s1c.c:350
+core 1: 17954 / 566454 shape_morph / all
+ 1.08% of core     6109  s1c.c:?
+ 0.82% of core     4617  s1c.c:356
+ 0.26% of core     1467  s1c.c:311
+ 0.26% of core     1462  s1c.c:361
+ 0.25% of core     1430  s1c.c:310
+ 0.21% of core     1196  s1c.c:365
+ 0.17% of core      954  s1c.c:360
+ 0.08% of core      450  s1c.c:350
+ 0.03% of core      197  s1c.c:349
+ 0.01% of core       37  s1c.c:311 (discriminator 1)
+ 0.01% of core       35  s1c.c:310 (discriminator 1)

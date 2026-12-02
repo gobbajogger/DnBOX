@@ -1,0 +1,51 @@
+core 0: 96911 generic / 566454 total samples
+ 4.04% of core  23.59% of generic  Other / unattributed generic
+ 3.08% of core  18.03% of generic  Filter and output
+ 2.61% of core  15.23% of generic  Envelope
+ 2.54% of core  14.83% of generic  FM
+ 1.91% of core  11.16% of generic  Control updates
+ 1.45% of core   8.46% of generic  Sub oscillator
+ 1.17% of core   6.84% of generic  Noise
+ 0.32% of core   1.87% of generic  Oscillator dispatch (excludes osc_pair)
+  control detail:  0.77% of core  Pitch and oscillator steps
+  control detail:  0.32% of core  FM/balance/resonance/key track
+  control detail:  0.19% of core  Filter coefficients
+  control detail:  0.18% of core  Filter modulation and clamp
+  control detail:  0.02% of core  Other control PCs
+   2.11%  voice_run_kernel_mode s1c.c:?
+   1.28%  fm_mac_add fm_mac.h:97
+   0.92%  voice_run_generic s1c.c:1260
+   0.79%  voice_run_generic s1c.c:1259
+   0.74%  voice_run_kernel_mode s1c.c:985 (discriminator 1)
+   0.59%  s1u_sin_inline s1u.h:46
+   0.50%  s1u_sin_inline s1u.h:44
+   0.44%  s1u_ladder_inline s1u.h:77
+   0.43%  voice_run_kernel_mode s1c.c:1008 (discriminator 6)
+   0.43%  voice_run_kernel_mode s1c.c:1029
+   0.37%  voice_run_kernel_mode s1c.c:994
+   0.35%  voice_run_kernel_mode s1c.c:1120 (discriminator 2)
+core 1: 40313 generic / 566454 total samples
+ 1.79% of core  25.18% of generic  Other / unattributed generic
+ 1.12% of core  15.80% of generic  Filter and output
+ 1.07% of core  15.00% of generic  FM
+ 1.04% of core  14.65% of generic  Envelope
+ 0.77% of core  10.87% of generic  Sub oscillator
+ 0.70% of core   9.88% of generic  Control updates
+ 0.61% of core   8.63% of generic  Noise
+  control detail:  0.28% of core  Pitch and oscillator steps
+  control detail:  0.09% of core  FM/balance/resonance/key track
+  control detail:  0.06% of core  Other control PCs
+  control detail:  0.06% of core  Filter modulation and clamp
+  control detail:  0.06% of core  Filter coefficients
+   1.16%  voice_run_kernel_mode s1c.c:?
+   0.71%  fm_mac_add fm_mac.h:97
+   0.44%  voice_run_generic s1c.c:1259
+   0.37%  fm_mac_sub fm_mac.h:107
+   0.37%  voice_run_kernel_mode s1c.c:1069
+   0.34%  voice_run_kernel_mode s1c.c:1008 (discriminator 6)
+   0.24%  voice_run_kernel_mode s1c.c:990
+   0.21%  ph_inc s1c.c:59
+   0.19%  voice_run_kernel_mode s1c.c:1070
+   0.19%  s1u_ladder_inline s1u.h:76
+   0.18%  voice_run_kernel_mode s1c.c:958 (discriminator 2)
+   0.18%  voice_run_kernel_mode s1c.c:1120 (discriminator 2)
