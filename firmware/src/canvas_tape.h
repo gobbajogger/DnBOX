@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 enum cv_tape_kind {
     CVT_RECT, CVT_LINE, CVT_TEXT, CVT_BOX, CVT_DISC, CVT_ARC,
-    CVT_PLAY, CVT_ICON, CVT_WAVE, CVT_POLY, CVT_DRUM, CVT_CHANCE, CVT_PAT_GLYPH, CVT_TRACE
+    CVT_ICON, CVT_WAVE, CVT_POLY, CVT_DRUM, CVT_CHANCE, CVT_PAT_GLYPH, CVT_TRACE
 };
 typedef struct {
     uint16_t begin, end, bg;

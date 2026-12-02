@@ -47,7 +47,6 @@ static UI_DRAW void cv_tape_replay(const cv_tape_scene *scene, uint32_t y, uint3
             disc(f[0],f[1],f[2],(uint16_t)a[0]); break;
         }
         case CVT_ARC: arc(a[0],a[1],(uint8_t)a[2],(uint16_t)a[3],(uint16_t)a[4],a[5]); break;
-        case CVT_PLAY: play_icon(a[0],a[1],(uint16_t)a[2]); break;
         case CVT_ICON: ui_pictogram(a[0],a[1],a[2],a[3],(uint16_t)a[4]); break;
         case CVT_WAVE: draw_wave_glyph(a[0],a[1],a[2],a[3],(uint16_t)a[4],(uint16_t)a[5]); break;
         case CVT_PAT_GLYPH: pat_glyph_row(a[0],a[1],data+8,(uint16_t)a[2],a[3]); break;

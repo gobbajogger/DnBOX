@@ -1,5 +1,36 @@
 # Firmware UI lane
 
+## Open Grid finish — 2 December 2026
+
+This pass starts at [Open Grid `3318c438`](https://github.com/gobbajogger/DnBOX/commit/3318c43808d99d061f083d7dda3d5306badf8a60).
+Its consolidated base includes the [playback raster work](https://github.com/gobbajogger/DnBOX/pull/1020),
+the [direct Synth One editor](https://github.com/gobbajogger/DnBOX/pull/1021) and
+the [combined 0.0.31 integration](https://github.com/gobbajogger/DnBOX/pull/1032).
+The related [firmware UI draft](https://github.com/gobbajogger/DnBOX/pull/1031)
+identified missing BREAK context under Help. The Open Grid renderer now
+keeps both A/B slice counts visible under Help and the parameter list.
+
+- FX, Mix, Song and Global use regular Open Grid insets, row spacing and
+  readable warning states in both palettes. Song and the header use the
+  shared transport glyphs.
+- Drum amplitude, bass ADSR and the Master waveform preserve fractional
+  display samples through the RGB565 raster. Straight pixel-aligned rails
+  stay solid. BREAK uses the same dice states in Dark and Light.
+- Clip Keys separates enabled modes from the open page with the shared
+  panel treatment. Crash and confirmation labels use high-contrast ink.
+- Shared drum paths and integer SMC arc thresholds retain their existing
+  pixels while reducing flash use. The SMC oracle checks every raw byte
+  in both directions and all six palettes.
+
+Reproduce the ordinary Dark and Light screen sweeps with
+`tests/ui_geometry/run.py --palette dark` and `--palette light`, supplying a
+new output directory for each run. The focused registrations
+`ui-open-grid-layout`, `ui-open-grid-raster`, `ui-chance-framebuffer`,
+`ui-shared-parameter-panel`, `ui-native-routes` and `composed-ui-identity`
+cover updated table layouts, tape parity, glyph states, overlays and startup.
+Software framebuffer and native package checks are separate from testing
+on the keyboard.
+
 ## Direct BREAK sound selection — 30 November 2026
 
 The latest user request restores build-0.0.26 behavior: LOOP A/B changes immediately with K5/K6, without preview or an extra SCALE/PATCH press. Source [`dec9c6b8`](https://github.com/gobbajogger/DnBOX/commit/dec9c6b8e723a05b98dad8c2249a2a4bfe97ff0e) removes the chooser and uses the existing direct setter. This supersedes older firmware preview-before-choosing acceptance text; sample storage and the engine's held-voice/count-change handling remain intact.

@@ -6303,21 +6303,6 @@ static void arc(int32_t cx, int32_t cy, uint8_t value, uint16_t track, uint16_t 
     }
 }
 
-static void play_icon(int32_t x, int32_t y, uint16_t c)
-{
-#if X0X_CANVAS_TAPE
-    if (cv_tape_capturing) { CV_RECORD(CVT_PLAY, y, y+11, x,y,c); return; }
-#endif
-    int32_t i, j;
-    for (j = 0; j < 11; j++)                           /* a triangle, edges anti-aliased */
-        for (i = 0; i < 9; i++) {
-            float fy = (float)j + 0.5f - 5.5f, fx = (float)i + 0.5f;
-            float edge = 8.0f - fx - fm_fabsf(fy) * 1.3f;
-            float a = fm_clampf(edge * 0.7f + 0.5f, 0.0f, 1.0f) * fm_clampf(fx + 0.5f, 0.0f, 1.0f);
-            px_blend(x + i, y + j, c, (uint32_t)(a * 16.0f + 0.5f));
-        }
-}
-
 /* the length of the part on screen, when its keys are steps (0: they are not) */
 static int steps_len(void)
 {
