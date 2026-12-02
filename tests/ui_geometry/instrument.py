@@ -2,11 +2,17 @@
 """Checked instrumentation in a disposable source copy, never production code."""
 from pathlib import Path
 import importlib.util
+import re
 HERE=Path(__file__).resolve().parent
 
 def once(s,a,b):
     if s.count(a)!=1: raise ValueError(f'expected exactly one hook: {a[:70]}')
     return s.replace(a,b,1)
+
+def matching_hook(source, pattern):
+    matches=re.findall(pattern,source,re.M)
+    if len(matches)!=1:raise ValueError(f'expected exactly one hook for {pattern}')
+    return matches[0]
 
 def instrument(root):
     p=root/'firmware/src/gfx.c';s=p.read_text()
@@ -37,11 +43,11 @@ def instrument(root):
     s=once(s,a,a+'\n    if(getenv("PRESENCE_MUTATE_VALUE"))return;');p.write_text(s)
 
     p=root/'firmware/src/app/ui.c';s=p.read_text()
-    a='        cv_text(8, vc(sel ? &FONT_B : &FONT_S, y + 1 - inset, 18), sel ? &FONT_B : &FONT_S, row_name, sel ? C_WHITE : C_GRAY);'
+    a=matching_hook(s,r'^        cv_text\([^\n]*, row_name, sel \? C_WHITE : C_GRAY\);$')
     s=once(s,a,'        if(!getenv("PRESENCE_MUTATE_LIST"))'+a.strip())
     a='static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int active, uint16_t col, int height, int night)\n{'
     s=once(s,a,a+'\n    if(getenv("PRESENCE_MUTATE_SYNTH"))return;');p.write_text(s)
-    a='        text_c(31+e.slot[k]*59,y+8-off,&FONT_T,label,edited==k?hi:SOUND_GRAY);'
+    a='        text_c(31+e.slot[k]*59,y+11-off,&FONT_T,label,edited==k?hi:SOUND_GRAY);'
     # caption "A 27%" (stage letter, value; no knob number since FINAL-REFERENCES 23 Nov)
     s=once(s,a,'''        if(getenv("PRESENCE_MUTATE_ENV_KNOB"))label[1]='0';
         if(getenv("PRESENCE_MUTATE_ENV_STAGE"))label[0]='X';
@@ -51,8 +57,8 @@ def instrument(root):
 
 
     p=root/'firmware/src/app/ui.c';s=p.read_text()
-    a='        text_c(cx, vc(&FONT_XS, mix_kit >= 0 && i == 0 ? 66 : 13, 10), &FONT_XS, caps_of(pref_name(r)), touched ? C_WHITE : C_GRAY);'
-    s=once(s,a,'        if(getenv("DUPLABEL_MUTATE"))text_c(cx+30, vc(&FONT_XS, mix_kit >= 0 && i == 0 ? 66 : 13, 10), &FONT_XS, caps_of(pref_name(r)), C_GRAY);\n        if(!getenv("PRESENCE_MUTATE_STRIP"))'+a.strip());p.write_text(s)
+    a='        cv_text(label_x[i], vc(&FONT_XS, 13, 10), &FONT_XS, caps_of(pref_name(r)), touched ? C_WHITE : C_GRAY);'
+    s=once(s,a,'        if(getenv("DUPLABEL_MUTATE"))cv_text(label_x[i]+30, vc(&FONT_XS, 13, 10), &FONT_XS, caps_of(pref_name(r)), C_GRAY);\n        if(!getenv("PRESENCE_MUTATE_STRIP"))'+a.strip());p.write_text(s)
     a='            text_r(pickup?215:200, 3, &FONT_T, b, seq.ext ? C_AMB : C_HI);'
     s=once(s,a,'            if(!getenv("HEADER_MUTATE"))'+a.strip());p.write_text(s)
 
@@ -84,32 +90,20 @@ def instrument(root):
     if(geo_enabled&&!getenv("PRESENCE_MUTATE_GLYPH")&&!getenv("ENVELOPE_MUTATE_CURVE")){if(presence_nglyph>=256)exit(2);unsigned *q=presence_glyph[presence_nglyph++];q[0]=r.kind;q[1]=r.a;q[2]=r.b;q[3]=r.c;}
 '''+a);p.write_text(s)
 
-    # Actual bound-stage polylines have parameter ownership, not fake small
-    # cells. Combined MA assigns each real phase's pixels to its bound control.
+    # The 808 clap/attack owner now uses the shared full-width curve. Audit
+    # its pixels separately from the active mini-controls above the graph.
     p=root/'firmware/src/app/ui_drum_voice.inc';s=p.read_text()
-    if 'dv_bound_stage(' in s:
-        a='    cv_poly_aa(points,used,col);'
-        s=once(s,a,r'''
-    uint16_t stage_before[CV_MAX];pixel_snapshot(stage_before);
-    if(getenv("PIXEL_MUTATE_SHIFT"))for(int z=0;z<used;z++)points[2*z]+=80;
-    if(!getenv("PRESENCE_MUTATE_GLYPH")&&!getenv("ENVELOPE_MUTATE_CURVE"))cv_poly_aa(points,used,col);
-    if(geo_enabled&&(getenv("PIXEL_MUTATE_BLANK")||getenv("ENVELOPE_MUTATE_BLANK")))memcpy(cv_px,stage_before,cv_w*cv_h*sizeof *stage_before);
-    if(geo_enabled&&!getenv("PRESENCE_MUTATE_GLYPH")&&!getenv("ENVELOPE_MUTATE_CURVE")){
-      pref_t a=PR(R_ENG,T_808,D8_CP,3),d=PR(R_ENG,T_808,D8_CP,2);
-      uint32_t ao=1u+((uint32_t)a.kind<<24)+((uint32_t)a.a<<16)+((uint32_t)a.b<<8)+a.c;
-      uint32_t dd=1u+((uint32_t)d.kind<<24)+((uint32_t)d.a<<16)+((uint32_t)d.b<<8)+d.c;
-      int split=14+(int)(214.f*v->rise_end/window);
-      for(int yy=cv_y0;yy<cv_y1;yy++)for(unsigned xx=0;xx<cv_w;xx++)if(stage_before[yy*cv_w+xx]!=cv_px[yy*cv_w+xx]){
-        pixel_tile_owner[yy*cv_w+xx]=stage==1||(stage==0&&(int)xx<=split)?ao:dd;
-        pixel_tile_color[yy*cv_w+xx]=cv_px[yy*cv_w+xx];
-      }
-      for(int k=0;k<2;k++)if(stage==0 || stage==k+1){
-        pref_t r=k?d:a;if(presence_nglyph>=256)exit(2);unsigned *q=presence_glyph[presence_nglyph++];q[0]=r.kind;q[1]=r.a;q[2]=r.b;q[3]=r.c;
-      }
+    a='    cv_poly_aa(points,used/2,col);'
+    s=once(s,a,r'''    int clap_curve=geo_enabled && ui.part==PART_808 && ui.sel[PART_808]==D8_CP;
+    uint16_t graph_before[CV_MAX];
+    if(clap_curve)pixel_snapshot(graph_before);
+    if(!clap_curve || !getenv("ENVELOPE_MUTATE_CURVE"))cv_poly_aa(points,used/2,col);
+    if(clap_curve){
+        if(getenv("ENVELOPE_MUTATE_BLANK"))memcpy(cv_px,graph_before,cv_w*cv_h*sizeof *graph_before);
+        pixel_finish(graph_before,UINT32_MAX);
     }
-    if(geo_enabled&&getenv("PIXEL_MUTATE_OVERPAINT"))memcpy(cv_px,stage_before,cv_w*cv_h*sizeof *stage_before);
 ''')
-        p.write_text(s)
+    p.write_text(s)
 
     helper=root/'tests/ui_defects/first_slice/instrument.py'
     spec=importlib.util.spec_from_file_location('first_slice_wrappers',helper);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)

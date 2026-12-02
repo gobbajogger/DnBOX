@@ -67,6 +67,16 @@ static int seen_region(const char *text,int x0,int y0,int x1,int y1) {
 static void expect_region(const char *screen,const char *kind,const char *text,int x0,int y0,int x1,int y1) {
  presence_checks++;if(!seen_region(text,x0,y0,x1,y1)){presence_missing++;printf("MISSING_CONTENT screen=%s kind=%s expected=[%s] region=%d,%d..%d,%d\n",screen,kind,text,x0,y0,x1,y1);}
 }
+static void expect_strip_label(const char *screen,const char *label,int slot) {
+ presence_checks++;
+ for(unsigned i=0;i<geo_nframe;i++){
+  const geo_label *e=&geo_frame[i];
+  if(e->y<KNOB_Y || e->y+e->f->h>240 || strcmp(e->text,label))continue;
+  int width=tw(e->f,e->text), center=e->x+width/2;
+  if(e->x>=3 && e->x+width<=237 && center/60==slot)return;
+ }
+ presence_missing++;printf("MISSING_CONTENT screen=%s kind=strip-label expected=[%s] slot=%d\n",screen,label,slot);
+}
 /* A selected envelope row draws the stage caption "A " and its value as separate runs;
  * any other row keeps the joined "A 50" caption (no knob-number prefix). */
 static void expect_envelope(const char *screen,const char *kind,const char *label,int x0,int y0,int x1,int y1) {
@@ -100,6 +110,9 @@ static void required_other_content(const char *screen) {
   int page=cur_page(), three=matrix_three_rows(), rows=three?3:4, row=page%4;
   int height=three?66:49,step=three?67:50;
   if(pg.n >= rows && pg.n-page+row < rows) row=rows-(pg.n-page);
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+  if(s1_direct_editor()) { row=page; step=201/pg.n; height=step-1; }
+#endif
   int y=HDR_H+4+row*step;
 #if !X0X_SYNTHONE_PATCH
   if(engine_bass_bank(bidx())==ORIGINAL_SOUND_SYNTHONE && pg.r[page][0].kind==R_BENGINE) {
@@ -120,10 +133,26 @@ static void required_other_content(const char *screen) {
             pg.r[page][2].kind!=R_NONE ? 78 : pg.r[page][1].kind!=R_NONE ? 118 : 232;
   for(int k=0;k<4;k++) {
    pref_t r=pg.r[page][k];if(!pref_desc(r))continue;char label[64],num[32],unit[8],joined[48];
-#if X0X_SYNTHONE_PATCH
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+   if(r.kind==R_S1PATCH && adsr_row(page)){
+    static const char *const stages[]={"ATTACK","DECAY","SUSTAIN","RELEASE"};
+    unsigned id=s1_ref_id(r);
+    if(id<22 || id>29){
+     presence_missing++;printf("MISSING_CONTENT screen=%s kind=synthone-envelope invalid-control=%u\n",screen,id);
+     continue;
+    }
+    const char *stage=stages[(id-22)%4];
+    pref_value_of(r,matrix_value(r),num,unit);
+    snprintf(joined,sizeof joined,"%s%s%s",num,unit[0]?" ":"",unit);
+    expect_region(screen,"synthone-envelope-label",stage,k*59,y,(k+1)*59+4,y+height);
+    expect_region(screen,"synthone-envelope-value",joined,k*59,y,(k+1)*59+4,y+height);
+    synth_presence_checks+=2;
+    continue;
+   }
+#elif X0X_SYNTHONE_PATCH
    if(r.kind==R_S1PATCH && r.c>=5 && r.c<=12){
     int stage=(r.c-5)%4;
-    CHECK(stage==k);
+    if(stage!=k){presence_missing++;printf("MISSING_CONTENT screen=%s kind=synthone-envelope mismatched-slot=%d stage=%d\n",screen,k,stage);}
     pref_value_of(r,matrix_value(r),num,unit);
     snprintf(label,sizeof label,"%c %s%s","ADSR"[stage],num,
              !strcmp(unit,"%") ? "%" : "");
@@ -174,7 +203,7 @@ static void required_strip_content(const char *screen) {
  for(int k=0;k<4;k++) {
   pref_t r=pg.r[page][k];if(!pref_desc(r))continue;
   char label[64],num[32],unit[8];snprintf(label,sizeof label,"%s",caps_of(pref_name(r)));
-  expect_region(screen,"strip-label",label,k*60,KNOB_Y,(k+1)*60,240);strip_presence_checks++;
+  expect_strip_label(screen,label,k);strip_presence_checks++;
   int val=pref_get(r);if(lock_step()>=0){int lv=lock_of(r,lock_step());if(lv>=0)val=lv;}else if(has_motion(r)){int mv=motion_now(r);if(mv>=0)val=mv;}
   if(r.kind==R_BDIR)continue; /* native direction uses FWD/REV/PING/RND glyph */
   pref_value_of(r,val,num,unit);
@@ -368,12 +397,27 @@ static void required_knob_groups(unsigned kind,int part) {
  for(unsigned id=0;id<want;id++){knob_group_checks++;
   if(!(seen>>id&1u)){knob_group_bad++;printf("KNOB_GROUPS kind=%u part=%d unreachable=%s\n",kind,part,ui_original_name(kind,id));}}
 }
+static unsigned graph_checks,graph_bad;
+static void required_handclap_graph(const char *screen) {
+ if(ui.view!=V_PART || ui.part!=PART_808 || ui.sel[PART_808]!=D8_CP || ui.overlay!=O_NONE || ui.help)return;
+ unsigned pixels=0,damaged=0;
+ for(int y=0;y<240;y++)for(int x=0;x<240;x++)if(pixel_frame_owner[y*240+x]==UINT32_MAX){
+  pixels++;
+  damaged+=x<12 || x>228 || y<HDR_H+17 || y>=215 || fb[y*240+x]!=pixel_frame_color[y*240+x];
+ }
+ graph_checks++;
+ if(!pixels || damaged){
+  graph_bad++;
+  printf("GLYPH_GRAPH_BAD screen=%s pixels=%u damaged=%u\n",screen,pixels,damaged);
+ }
+}
 static unsigned audit_frames;
 static void geo_audit(const char *screen) {
  static unsigned calls;
  if(calls++==0 && getenv("AUDIT_MUTATE_SKIP"))return;
  unsigned audited=0,before=geo_findings;
  required_drum_pixels(screen);
+ required_handclap_graph(screen);
  required_strip_content(screen);
  required_other_content(screen);
  required_drum_content(screen);
@@ -552,6 +596,7 @@ int main(void)
     printf("AUDIT {\"kind\":\"complete\",\"screens\":%u}\n",audit_frames);
     printf("GEOMETRY findings=%u screens=%u\n",geo_findings,total);
     printf("STRIP_PRESENCE checks=%u\n",strip_presence_checks);printf("FAMILY_PRESENCE list=%u synth=%u\n",list_presence_checks,synth_presence_checks);printf("PRESENCE checks=%u missing=%u\n",presence_checks,presence_missing);printf("GLYPH_PIXELS checks=%u missing=%u damaged=%u\n",pixel_checks,pixel_missing,pixel_damaged);
+    printf("GLYPH_GRAPH checks=%u bad=%u\n",graph_checks,graph_bad);
     printf("BATTERY checks=%u missing=%u levels=%u,%u,%u,%u\n",battery_checks,battery_missing,battery_level_seen[0],battery_level_seen[1],battery_level_seen[2],battery_level_seen[3]);
     printf("PAN_FORMAT checks=%u bad=%u\n",pan_format_checks,pan_format_bad);
     printf("R22_ROLL screens=%u missing=%u\n",r22_roll_screens,r22_roll_missing);
@@ -567,5 +612,7 @@ int main(void)
     printf("KNOB_GROUPS checks=%u bad=%u\n",knob_group_checks,knob_group_bad);
     printf("UNIT_NAMES checks=%u bad=%u\n",unitname_checks,unitname_bad);
     printf("HEADERS checks=%u bad=%u\n",header_checks,header_bad);
-    return knob_group_bad||!knob_group_checks||type_bad||dupread_bad||duplabel_bad||kprefix_bad||abbrev_bad||dead_bad||raw_bad||unitname_bad||!unitname_checks||header_bad||!header_checks||unit_missing||!unit_checks||geo_findings||presence_missing||pixel_missing||pixel_damaged||battery_missing||pan_format_bad||!pan_format_checks||r22_roll_missing||r22_roll_screens<8?1:0;
+    /* Exit 3 preserves a complete, measured failing walk. CHECK failures
+     * exit 1 and must never be treated as completed geometry evidence. */
+    return knob_group_bad||!knob_group_checks||type_bad||dupread_bad||duplabel_bad||kprefix_bad||abbrev_bad||dead_bad||raw_bad||unitname_bad||!unitname_checks||header_bad||!header_checks||unit_missing||!unit_checks||geo_findings||presence_missing||pixel_missing||pixel_damaged||graph_bad||!graph_checks||battery_missing||pan_format_bad||!pan_format_checks||r22_roll_missing||r22_roll_screens<8?3:0;
 }

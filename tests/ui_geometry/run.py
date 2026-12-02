@@ -10,8 +10,10 @@ from pathlib import Path
 from instrument import instrument
 from scan_text import scan
 sys.path.append(str(Path(__file__).resolve().parents[1]/"ui_defects/first_slice"))
-from screen_walk import validate as validate_frames
+from screen_walk import validate_completed
 from full_geometry import validate_audits
+
+GEOMETRY_FINDINGS_EXIT=3
 
 def run(source,output,mutants=False):
     """mutants=False is the per-push path. On demand: --mutants or UI_GEOMETRY_MUTANTS=1."""
@@ -32,7 +34,9 @@ def run(source,output,mutants=False):
     env.pop('FWUI_TEXT_TRACE', None)
     # Validate actual output before any PASS or mutants: catches truncated walks,
     # failed PNG writes (including disk full), blank frames and wrong identities.
-    inventory=validate_frames((output/'render.log').read_text(),output/'host',result.returncode)
+    if result.returncode not in (0,GEOMETRY_FINDINGS_EXIT):
+        raise ValueError(f'host screen walker failed: exit {result.returncode}')
+    inventory=validate_completed((output/'render.log').read_text(),output/'host')
     (output/'inventory.json').write_text(json.dumps(inventory,indent=2)+'\n')
     audits=validate_audits((output/'render.log').read_text())
     matches=re.findall(r'^GEOMETRY findings=(\d+) screens=(\d+)$',(output/'render.log').read_text(),re.M)
@@ -117,8 +121,13 @@ def run(source,output,mutants=False):
         report[key]={'exit':mrun.returncode,'counts':pm}
         if mrun.returncode==0 or len(pm)!=1 or int(pm[0][1])==0:report['status']='FAIL'
     pix=re.findall(r'^GLYPH_PIXELS checks=(\d+) missing=(\d+) damaged=(\d+)$',(output/'render.log').read_text(),re.M)
+    graphs=re.findall(r'^GLYPH_GRAPH checks=(\d+) bad=(\d+)$',(output/'render.log').read_text(),re.M)
     report['glyphPixelScope']='active 909/808 controls: positive raster deltas, own bank/cell bounds and final-frame survival'
     report['glyphPixels']=pix
+    report['handclapGraph']=graphs
+    clap_frames={row['id'] for row in inventory['inventory'] if re.search(r'view-01-part-01-voice-06-page-\d\d$',row['id'])}
+    if len(graphs)!=1 or not clap_frames or tuple(map(int,graphs[0]))!=(len(clap_frames),0):
+        report['status']='FAIL'
     if len(pix)!=1 or int(pix[0][0])==0 or int(pix[0][1])+int(pix[0][2])!=0:report['status']='FAIL'
     elif mutants:
         for key in ('PIXEL_MUTATE_BLANK','PIXEL_MUTATE_SHIFT','PIXEL_MUTATE_OVERPAINT','ENVELOPE_MUTATE_CURVE','ENVELOPE_MUTATE_BLANK'):
@@ -131,14 +140,12 @@ def run(source,output,mutants=False):
             if mrun.returncode==0 or len(pm)!=1 or int(pm[0][1])+int(pm[0][2])==0:report['status']='FAIL'
             if key.startswith('ENVELOPE_'):
                 expected={prefix+f'view-01-part-00-voice-{voice:02d}-page-01' for voice in (0,1) for prefix in ('','edge-0-','edge-1-')}
-                # Both bound CP/MA stages belong to the SOUND bank. The KIT
-                # bank still shows the graphs but its active control is Accent.
-                expected.update(prefix+'view-01-part-01-voice-06-page-00'
-                                for prefix in ('','edge-0-','edge-1-'))
                 actual=set(re.findall(r'^GLYPH_PIXEL_MISSING screen=(\S+)',lp.read_text(),re.M))
+                graph_failures=set(re.findall(r'^GLYPH_GRAPH_BAD screen=(\S+) pixels=0 ',lp.read_text(),re.M))
                 report[key]['expectedGraphFailures']=sorted(expected)
                 report[key]['actualGraphFailures']=sorted(actual)
-                if actual!=expected:report['status']='FAIL'
+                report[key]['missingHandclapCurves']=sorted(graph_failures)
+                if actual!=expected or graph_failures!=clap_frames:report['status']='FAIL'
 
     if mutants:
       for key in ('AUDIT_MUTATE_SKIP','AUDIT_MUTATE_ZERO'):

@@ -10,6 +10,33 @@ class SourceInventoryTests(unittest.TestCase):
         self.assertEqual([r['symbol'] for r in rows],['paint'])
         self.assertIn('cv_text',rows[0]['calls'])
 
+    def test_alternate_definitions_can_share_closing_braces(self):
+        text = '''#if SMALL_CANVAS
+static void paint(void) {
+    for (int band = 0; band < 2; ++band) { cv_commit_main_band(band);
+#else
+static void paint(void) {
+    { cv_text(0);
+#endif
+    }
+}
+'''
+        rows = functions('ui.c', text)
+        self.assertEqual([row['calls'] for row in rows],
+                         [['cv_commit_main_band'], ['cv_text']])
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            app = root / 'firmware/src/app'
+            app.mkdir(parents=True)
+            (app / 'ui.c').write_text(text)
+            audit = inventory(root)
+            self.assertEqual(len(audit['renderers']), 1)
+            self.assertEqual(audit['renderers'][0]['calls'],
+                             ['cv_commit_main_band', 'cv_text'])
+            self.assertEqual(audit['renderers'][0]['openings'],
+                             [row['opening'] for row in rows])
+            self.assertEqual(audit['unparsedPaintSites'], [])
+
     def test_new_route_is_independent_of_walker_output(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);app=root/'firmware/src/app';app.mkdir(parents=True)

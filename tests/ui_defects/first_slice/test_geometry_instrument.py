@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[3]
 SPEC = importlib.util.spec_from_file_location('geometry_instrument', ROOT / 'tests/ui_geometry/instrument.py')
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
-LABEL = '        text_c(cx, vc(&FONT_XS, mix_kit >= 0 && i == 0 ? 66 : 13, 10), &FONT_XS, caps_of(pref_name(r)), touched ? C_WHITE : C_GRAY);'
+LABEL = '        cv_text(label_x[i], vc(&FONT_XS, 13, 10), &FONT_XS, caps_of(pref_name(r)), touched ? C_WHITE : C_GRAY);'
+CLAP_CURVE = '    cv_poly_aa(points,used/2,col);'
 
 class InstrumentSourceTests(unittest.TestCase):
     def exercise(self, mutation=None, stage_mutation=None, return_stage=False):
@@ -32,7 +33,7 @@ class InstrumentSourceTests(unittest.TestCase):
                 ui.write_text(source.replace(LABEL, mutation, 1))
             stage = root / 'firmware/src/app/ui_drum_voice.inc'
             if stage_mutation is not None:
-                stage.write_text(stage.read_text().replace('    cv_poly_aa(points,used,col);', stage_mutation))
+                stage.write_text(stage.read_text().replace(CLAP_CURVE, stage_mutation))
             MODULE.instrument(root)
             return stage.read_text() if return_stage else ui.read_text()
 
@@ -60,15 +61,14 @@ class InstrumentSourceTests(unittest.TestCase):
         output = self.exercise()
         self.assertEqual(output.count('if(!getenv("PRESENCE_MUTATE_STRIP"))' + LABEL.strip()), 1)
 
-    def test_bound_stage_tracks_real_curve_pixels(self):
+    def test_handclap_tracks_shared_curve_pixels(self):
         output = self.exercise(return_stage=True)
-        self.assertEqual(output.count('uint16_t stage_before[CV_MAX];pixel_snapshot(stage_before);'), 1)
-        self.assertIn('stage_before[yy*cv_w+xx]!=cv_px[yy*cv_w+xx]', output)
-        self.assertIn('ENVELOPE_MUTATE_CURVE', output)
-        self.assertIn('pixel_tile_owner[yy*cv_w+xx]=stage==1', output)
+        self.assertEqual(output.count('if(clap_curve)pixel_snapshot(graph_before);'), 1)
+        self.assertIn('if(!clap_curve || !getenv("ENVELOPE_MUTATE_CURVE"))'+CLAP_CURVE.strip(), output)
+        self.assertIn('pixel_finish(graph_before,UINT32_MAX);', output)
 
-    def test_missing_duplicate_bound_curve_rejected(self):
-        anchor = '    cv_poly_aa(points,used,col);'
+    def test_missing_duplicate_shared_curve_rejected(self):
+        anchor = CLAP_CURVE
         for replacement in ('/* missing actual curve */', anchor+'\n'+anchor):
             with self.subTest(replacement=replacement), self.assertRaisesRegex(ValueError, 'expected exactly one hook'):
                 self.exercise(stage_mutation=replacement)

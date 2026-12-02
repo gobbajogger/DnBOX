@@ -6,7 +6,7 @@ cd "$(dirname "$0")/../.."
 # These inventories describe the shipping Elite/Pro Synth One pages.
 case ${SMC_UI_TEST_FILE:-} in
     tests/ui_geometry/capture.c|tests/host/ui_screen_walk.c)
-        export X0X_SYNTHONE_PATCH=1
+        export X0X_S1C=1 X0X_SYNTHONE_PATCH=1
         X0X_HOST_DEFS="${X0X_HOST_DEFS:-} -DX0X_SYNTHONE_PATCH=1"
         ;;
 esac

@@ -4,7 +4,7 @@
 import argparse,hashlib,importlib.util,json,os,shutil,subprocess,sys
 from pathlib import Path
 from PIL import Image
-from source_inventory import inventory
+from source_inventory import branch_projection, functions, inventory
 BRANCHES=('firmware/src/app/ui.c::draw_adsr_inline::active-playhead',
           'firmware/src/app/smc_mixer.c::smc_ui_draw_peer::pickup-direction',
           'firmware/src/app/smc_mixer.c::smc_ui_draw::peek-pickup',
@@ -54,8 +54,9 @@ def prepare(work,manifest):
         # instrument their exact bodies, never the substituted host painters.
         if path=='firmware/src/gfx.c':continue # geometry hooks authenticate original primitive bodies first
         p=work/path;s=p.read_text()
-        for index,row in sorted(items,key=lambda item:item[1]['opening'],reverse=True):
-            offset=row['opening']+1;s=s[:offset]+f' f1_seen[{index}]=1; '+s[offset:]
+        placements=[(opening,index) for index,row in items for opening in row['openings']]
+        for opening,index in sorted(placements,reverse=True):
+            offset=opening+1;s=s[:offset]+f' f1_seen[{index}]=1; '+s[offset:]
         p.write_text(s)
     p=work/'firmware/src/gfx.c';s=p.read_text()
     prefix='static unsigned char f1_seen[%d],f1_branch[%d];\n'%(len(rows),len(BRANCHES))
@@ -86,13 +87,21 @@ def prepare(work,manifest):
     p=work/'tests/ui_geometry/capture.c';s=p.read_text()
     native=[]
     main=(work/'firmware/src/app/main_fm1.c').read_text()
-    for symbol,filename in [('smk_clip_lcd_draw','actual_clip_grid.inc'),('smk_padcal_draw','actual_padcal.inc')]:
-        from source_inventory import functions
-        row=next(r for r in functions('main_fm1.c',main) if r['symbol']==symbol)
-        anchor='uint8_t '+symbol+'(uint32_t w, uint32_t h)'
-        text=main[main.index(anchor):row['end']]+'\n'
+    main_functions=functions('main_fm1.c',main)
+    painters=[('smk_clip_lcd_draw','actual_clip_grid.inc','ui_clip_grid_render_test')]
+    if any(row['symbol']=='smk_padcal_draw' for row in main_functions):
+        painters.append(('smk_padcal_draw','actual_padcal.inc','ui_padcal_render_test'))
+    for symbol,filename,stem in painters:
+        # These fixtures compile the full-buffer variants. The banded
+        # variants remain independently discoverable under the same ID.
+        candidates=[r for r in main_functions if r['symbol']==symbol and 'cv_begin' in r['calls']]
+        if len(candidates)!=1:raise ValueError('nonunique full-buffer painter '+symbol)
+        row=candidates[0]
+        text=branch_projection(main,row['branchRanges'])[row['start']:row['end']]+'\n'
+        if symbol=='smk_clip_lcd_draw' and 'smk_clip_grid_paint' in row['calls']:
+            start=main.rindex('/* Snapshot grid feedback before an LCD commit can service input. */',0,row['start'])
+            text=main[start:row['end']]+'\n'
         (work/'tests/ui_geometry'/filename).write_text(text)
-    for stem in ('ui_clip_grid_render_test','ui_padcal_render_test'):
         text=(work/'tests/host'/(stem+'.c')).read_text()
         marker='#undef smk_clip_lcd_draw' if 'grid' in stem else '#undef smk_padcal_draw'
         text=text[text.index(marker)+len(marker):]
@@ -107,6 +116,8 @@ def prepare(work,manifest):
     ck_start=main.index('typedef struct {',main.index('/* --------------------------------------------- clip mode keybed'))
     ck_end=main.index('static ck_t ck SMK_BIG;',ck_start)+len('static ck_t ck SMK_BIG;')
     ck_types=main[ck_start:ck_end].replace(' SMK_BIG','')
+    oct_end=main.index('} ck_oct;',ck_end)+len('} ck_oct;')
+    ck_oct=main[main.rindex('static struct {',ck_end,oct_end):oct_end].replace('} ck_oct;','} f1_native_ck_oct;')
     ck_tables=main[main.index('static const char CK_MODE_N[]'):main.index('/* Set field f to v.')]
     ck_screens=main[main.index('/* ------- clip mode screen:'):main.index('/* every main loop pass',main.index('/* ------- clip mode screen:'))]
     ck_screens=ck_screens.replace(exact_function(ck_screens,'uint8_t smk_ck_ext(void)'),'')
@@ -120,7 +131,7 @@ def prepare(work,manifest):
 #define CK_FLD_N F1_NATIVE_CK_FLD_N
 #define CK_BASE ck_t *cp=&ck
 #define CK_SET settings_t *sp=&proj.set
-'''+ck_types+'\n'+ck_constants+'\n'+exact_function(main,'CK_FN static uint32_t ck_key_notes(uint32_t k, uint8_t *out)')+'\n'+ck_tables+'\n'+exact_function(main,'CK_FN static const char *ck_val_txt(uint32_t f, uint32_t v, char *buf)')+'\n'+ck_screens+'''
+'''+ck_types+'\n'+ck_oct+'\n'+ck_constants+'\n'+exact_function(main,'CK_FN static uint32_t ck_key_notes(uint32_t k, uint8_t *out)').replace('ck_oct.','f1_native_ck_oct.')+'\n'+ck_tables+'\n'+exact_function(main,'CK_FN static const char *ck_val_txt(uint32_t f, uint32_t v, char *buf)')+'\n'+ck_screens+'''
 static void f1_native_clip_keys(void) {
  setup(V_SEQ,PART_909);clip_grid_mode=1;memset(&ck,0,sizeof ck);
  for(unsigned page=1;page<=3;page++)for(unsigned field=0;field<(page==3?9u:4u);field++) {
@@ -238,7 +249,7 @@ static void f1_panel_displays(void) {
     # fixture shots have their original names and renderer identity receipts.
     s=hook_once(s,'    printf("INVENTORY %u ordinary/global/list/engine/help/modal states\\n",total);',
       '''    retained_fixture_main();
-    geo_enabled=0;f1_ui_clip_grid_render_test();f1_ui_padcal_render_test();f1_native_clip_keys();f1_boot_displays();f1_panel_displays();
+    geo_enabled=0;f1_ui_clip_grid_render_test();F1_PADCAL_CALL f1_native_clip_keys();f1_boot_displays();f1_panel_displays();
     F1_LANE_CALL
     setup(V_HOME,PART_909);ui.touched=4;ui.touch_until=plat_ms()+1000;
     memset(blit_hash,0,sizeof blit_hash);memset(cv_tile_valid,0,sizeof cv_tile_valid);ui_frame();shot("readout-tempo");
@@ -274,6 +285,7 @@ static void f1_panel_displays(void) {
     memset(blit_hash,0,sizeof blit_hash);memset(cv_tile_valid,0,sizeof cv_tile_valid);ui_frame();shot("home-live");
     printf("INVENTORY %u ordinary/global/list/engine/help/modal states\\n",total);''')
     s=s.replace('    F1_LANE_CALL','    f1_step_lane_main();' if lane.is_file() else '')
+    s=s.replace('F1_PADCAL_CALL','f1_ui_padcal_render_test();' if len(painters)==2 else '')
     p.write_text(s)
 
 def run(source,out):
@@ -299,14 +311,13 @@ def run(source,out):
     from instrument import instrument
     instrument(work)
     shutil.copyfile(work/'tests/ui_geometry/native-display-slices.json',out/'native-display-slices.json')
-    from source_inventory import functions
     p=work/'firmware/src/gfx.c';text=p.read_text();positions=[]
     parsed=functions('firmware/src/gfx.c',text)
     for index,row in enumerate(manifest['renderers']):
         if row['path']!='firmware/src/gfx.c':continue
         matches=[r for r in parsed if r['symbol']==row['symbol']]
-        if len(matches)!=1:raise ValueError('nonunique post-geometry graphics function '+row['id'])
-        positions.append((matches[0]['opening']+1,index))
+        if len(matches)!=len(row['openings']):raise ValueError('changed post-geometry graphics definitions '+row['id'])
+        positions.extend((match['opening']+1,index) for match in matches)
     for offset,index in sorted(positions,reverse=True):text=text[:offset]+f' f1_seen[{index}]=1; '+text[offset:]
     p.write_text(text)
     if verify_tree(source)!=tree_receipt:raise ValueError('input production tree changed during preparation')
@@ -365,7 +376,8 @@ def run(source,out):
                 sourceCoverage={'status':'PARTIAL' if missing else 'COMPLETE','observedFunctions':len(observed),'inventoriedFunctions':len(manifest['renderers']),'unobservedFunctions':len(missing)},
                 branchCoverage='PARTIAL',selectedBranches={b:('OBSERVED' if b in observed_branches else 'NOT_RUN') for b in BRANCHES},pixelConformance='NOT_RUN',F1='UNREVIEWED',R22VisualReview='UNREVIEWED',laneAcceptance='EXTERNAL_NOT_EVALUATED',semanticSites=manifest['semanticSites'],
                 displaySlices=json.loads((out/'native-display-slices.json').read_text()),
-                scope='Source renderer function inventory and actual host invocation receipts; no exhaustive branch or R22 acceptance. Native clip grid, clip-key pages/panel and pad-calibration painters use exact source bodies with explicit test RAM state. Boot safe/crash/UBOOT and hardware-calibration display slices exclude hardware/control-flow tails and do not certify invocation of their complete wrappers. No hardware/device qualification.')
+                padCalibration='SOURCE_PAINTER_PRESENT' if any(r['symbol']=='smk_padcal_draw' for r in manifest['renderers']) else 'LEGACY_PAINTER_ABSENT_FROM_SOURCE',
+                scope='Source renderer function inventory and actual host invocation receipts; no exhaustive branch or R22 acceptance. Available native clip grid, clip-key pages/panel and legacy pad-calibration painters use exact source bodies with explicit test RAM state. Boot safe/crash/UBOOT and hardware-calibration display slices exclude hardware/control-flow tails and do not certify invocation of their complete wrappers. No hardware/device qualification.')
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps({k:v for k,v in report.items() if k!='frames'}));return 1 if errors else 0
 

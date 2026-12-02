@@ -23,6 +23,10 @@ def require_drum_source(root):
 def validate(log, root, renderer_exit):
     if renderer_exit:
         raise ValueError(f'host screen walker failed: exit {renderer_exit}')
+    return validate_completed(log,root)
+
+def validate_completed(log, root):
+    """Check every expected frame after the caller validates process status."""
     screens=[]; complete=None; seen=set(); families=set()
     for line in log.splitlines():
         if not line.startswith('WALK '):continue
