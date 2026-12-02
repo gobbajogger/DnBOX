@@ -1,0 +1,102 @@
+{
+  "packed_first_guard": {
+    "pro": {
+      "halves_before": 340,
+      "ticks": 13396330397,
+      "emulated_ms": 4651.503610069444,
+      "last_us": 11022,
+      "instant_pct": 94,
+      "avg_q8": 20074,
+      "avg_pct": 78.4140625,
+      "instantaneous": true,
+      "rolling": false,
+      "prev_instant_us": 9723,
+      "prev_avg_pct": 77.375,
+      "fired_after_us": 0.018055555555555554,
+      "source_writes": 86
+    },
+    "elite": {
+      "halves_before": 340,
+      "ticks": 13396386979,
+      "emulated_ms": 4651.523256597222,
+      "last_us": 11039,
+      "instant_pct": 95,
+      "avg_q8": 20102,
+      "avg_pct": 78.5234375,
+      "instantaneous": true,
+      "rolling": false,
+      "prev_instant_us": 9732,
+      "prev_avg_pct": 77.42578125,
+      "fired_after_us": 0.018055555555555554,
+      "source_writes": 86
+    }
+  },
+  "pro_observer_parity": [
+    {
+      "dac.s16le": "e1a85acc0c67c1791e9b8f8d3456de8e7b8edf3b43060ca5e1c4c207a478397b",
+      "dma.jsonl": "19853fb7daeaba6bcee92177b650738161cd478a2187bcc34da8141465aac5fd",
+      "ram.bin": "3fd8d76807d0ddf5a4204d04e1f0207d3d0bd6a4a938f7b5efc204f5e0d8bad1",
+      "flash.bin": "cb73c95eb218f3ccbb196c71a1403f4c50d3d9220a058a5e89310e2161a290c8"
+    },
+    {
+      "dac.s16le": "e1a85acc0c67c1791e9b8f8d3456de8e7b8edf3b43060ca5e1c4c207a478397b",
+      "dma.jsonl": "19853fb7daeaba6bcee92177b650738161cd478a2187bcc34da8141465aac5fd",
+      "ram.bin": "3fd8d76807d0ddf5a4204d04e1f0207d3d0bd6a4a938f7b5efc204f5e0d8bad1",
+      "flash.bin": "cb73c95eb218f3ccbb196c71a1403f4c50d3d9220a058a5e89310e2161a290c8"
+    }
+  ],
+  "pro_selected_changes_us": [
+    {
+      "voice_run_generic": 807.482,
+      "s1c_render": -125.705,
+      "s_step": 70.745,
+      "plat_cpu2_busy": -66.738,
+      "shape_morph": 31.634,
+      "plat_cpu2_sync": -21.375,
+      "split_lfo_tick": -18.433,
+      "trailing_quiet": -15.783,
+      "lfo10_code": 11.553,
+      "fx_reverb": 10.942,
+      "memcpy": -8.722,
+      "lfo01_code": 8.204,
+      "fm1_input_tick": 7.42,
+      "render_sub": -7.269,
+      "fx_delay": 7.045,
+      "fm1_t5w_check": 7.006,
+      "memcmp": 6.844,
+      "original_engine_events_bind": 6.093,
+      "s1u_ladder_a": 5.625,
+      "finish_room_span": 5.392,
+      "memset": 5.21,
+      "clock_step": 3.719,
+      "ff_tprod": 3.646,
+      "fire_step": 3.533
+    },
+    {
+      "voice_run_generic": -907.733,
+      "<unmapped>": 441.066,
+      "original_chicago_voice_span": 420.529,
+      "tom_tick_mode": 243.374,
+      "settled_output": 165.117,
+      "d9_render": -123.972,
+      "d9_tom_add_partial": 118.761,
+      "d9_tom_finish_tile": 99.135,
+      "split_upper": -81.011,
+      "hat_split_gate": 80.976,
+      "hat_run_split": 68.432,
+      "lane_mix": 61.147,
+      "fm1_c1_main": 58.674,
+      "d9_tom_seed_partial": 55.201,
+      "hat_split_shell": 53.296,
+      "d9_tom_stick": 52.154,
+      "s1u_lfo_tick": -47.645,
+      "shape_morph": -31.08,
+      "lane_meter": 29.292,
+      "bank_block": -26.53,
+      "memset": -26.451,
+      "tom_run_generic": 21.916,
+      "shaper": 21.672,
+      "split_lfo_tick": -21.067
+    }
+  ]
+}
