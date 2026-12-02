@@ -21,8 +21,8 @@ p=run('positive')
 if p.returncode or 'PASS all22 drum' not in p.stdout:raise SystemExit(p.stdout[-4000:])
 s=(ROOT/'firmware/src/app/ui_drum_voice.inc').read_text()
 for name,anchor in [
- ('missing-generic-cue','if(!key_sounds())\n        cv_text(91,28-off,&FONT_T,"KEY SOUND OFF",SOUND_GRAY);'),
- ('missing-cp-stage-cue','if(!key_sounds())cv_text(91,28-off,&FONT_T,"KEY SOUND OFF",SOUND_GRAY);')]:
+ ('missing-generic-cue','if(!key_sounds())\n        text_r(231,28-off,&FONT_T,"KEY SOUND OFF",SOUND_GRAY);'),
+ ('missing-cp-stage-cue','if(!key_sounds())text_r(231,28-off,&FONT_T,"KEY SOUND OFF",SOUND_GRAY);')]:
     if s.count(anchor)!=1:raise SystemExit('missing/duplicate key-state mutation anchor: '+name)
     d=OUT/(name+'-source');d.mkdir(exist_ok=True)
     f=d/'ui.c';f.write_bytes((ROOT/'firmware/src/app/ui.c').read_bytes());(d/'ui_drum_voice.inc').write_text(s.replace(anchor,'(void)0; /* missing state */'))

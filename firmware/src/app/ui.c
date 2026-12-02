@@ -7016,11 +7016,16 @@ static UI_DRAW const char *matrix_group(int page)
 /* Describe only mapped slots; sparse rows keep their physical knob numbers. */
 static UI_DRAW void matrix_knob_caption(char *text, int page)
 {
-    int last=3;
-    while(last && pg.r[page][last].kind==R_NONE)last--;
-    int first=X0X_SMK_CAPTIONS?5:1;
-    char *q=put_i(put_s(text,"K"),first);
-    if(last)put_i(put_s(q,"-K"),first+last);
+    text[0]=0;
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if(s1_direct_editor()){
+        int last=3;while(last && pg.r[page][last].kind==R_NONE)last--;
+        char *q=put_s(text,"K5");
+        if(last)put_i(put_s(q,"-K"),5+last);
+    }
+#else
+    (void)page;
+#endif
 }
 
 static UI_DRAW void draw_drum_voice(int band);

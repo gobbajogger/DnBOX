@@ -4,8 +4,8 @@
 static uint16_t rendered[240*240],selection_only[240*240];
 static void expect_state(int off)
 {
- const char *text="KEY SOUND OFF";int x=91,y=28,w=tw(&FONT_T,text),ink=0,match=0;
- CHECK(x+w<210);memcpy(rendered,fb,sizeof rendered);
+ const char *text="KEY SOUND OFF";int w=tw(&FONT_T,text),x=231-w,y=28,ink=0,match=0;
+ CHECK(x+w==231);memcpy(rendered,fb,sizeof rendered);
  cv_begin(240,138,C_BLACK);cv_text(0,0,&FONT_T,text,SOUND_GRAY);
  for(int dy=0;dy<FONT_T.h;dy++)for(int dx=0;dx<w;dx++)
   if(cv_px[dy*240+dx]==swap16(SOUND_GRAY)){
@@ -28,12 +28,21 @@ int main(void)
    CHECK(key_sounds()==!off);draw_header();draw_main();draw_knobs();expect_state(off);
    if(mode==1)memcpy(selection_only,rendered,sizeof rendered);
    if(mode==5)for(int y=HDR_H;y<HDR_H+2*BAND_H;y++)for(int x=0;x<240;x++)
-    if(!(x>=91&&x<91+tw(&FONT_T,"KEY SOUND OFF")&&y>=28&&y<28+FONT_T.h))
+    if(!(x>=231-tw(&FONT_T,"KEY SOUND OFF")&&x<231&&y>=28&&y<28+FONT_T.h))
      CHECK(rendered[y*240+x]==selection_only[y*240+x]);
    if(kit==0&&voice==2&&mode==1)shot(theme?"key-sound-off-light":"key-sound-off-dark");
    if(choices==2&&mode==1){char name[80];snprintf(name,sizeof name,"key-sound-off-%s-%s",choice?"maracas":"clap",theme?"light":"dark");shot(name);}
   }
   }
+ }
+ for(int voice=DR_BD;voice<=DR_SD;voice++){
+  setup(V_PART,PART_909);ui.sel[PART_909]=voice;build_pages();*page_of(V_PART)=1;
+  seq.playing=1;ui.rec=0;proj.set.keysound=0;
+  draw_header();draw_main();draw_knobs();expect_state(1);
+  cv_begin(240,FONT_B.h,SOUND_FACE);
+  cv_text(10,0,&FONT_B,"AMP ENVELOPE",part_col());
+  for(int y=0;y<FONT_B.h;y++)for(int x=10;x<10+tw(&FONT_B,"AMP ENVELOPE");x++)
+   CHECK(fb[(25+y)*240+x]==cv_px[y*240+x]);
  }
  puts("PASS all22 drum key-sound state visibility across transport/record/mode/themes");
  puts("PASS 352 established mode combinations plus16 alternate MARACAS combinations; unchanged y28 oracle and redraw mask");

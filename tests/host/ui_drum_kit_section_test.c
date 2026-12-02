@@ -29,7 +29,7 @@ static void render_check(int choice,int state)
   text_region("TUNE",83-tw(&FONT_T,"TUNE")/2,40,tw(&FONT_T,"TUNE"),SOUND_GRAY,"KIT_TUNE_CONTROL_LOST");
   text_region("TYPE",155-tw(&FONT_T,"TYPE")/2,40,tw(&FONT_T,"TYPE"),SOUND_GRAY,"KIT_SOUND_CONTROL_LOST");
  }
- text_region("KEY SOUND OFF",91,28,80,SOUND_GRAY,"KIT_KEY_SOUND_CUE_LOST");
+ text_region("KEY SOUND OFF",231-tw(&FONT_T,"KEY SOUND OFF"),28,tw(&FONT_T,"KEY SOUND OFF"),SOUND_GRAY,"KIT_KEY_SOUND_CUE_LOST");
  /* Independently composed complete sixteen-step lane, including absolute labels. */
  cv_begin(240,16,SOUND_BASE);cv_rect(3,0,234,16,SOUND_FACE);
  for(int s=0;s<16;s++){cv_rect(9+s*14,0,11,4,s==0?C_WHITE:(s&1)?part_col():SOUND_LINE);char n[4];put_i(n,s+1);text_c(14+s*14,6,&FONT_T,n,SOUND_GRAY);}

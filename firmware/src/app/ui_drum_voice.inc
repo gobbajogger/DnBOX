@@ -695,18 +695,17 @@ static UI_DRAW void dv_stage_value(char *out,char stage,int lettered,int have,fl
 
 static UI_DRAW void dv_cp_stage_page(int band)
 {
-    int off=HDR_H+band*BAND_H,page=cur_page();
-    uint16_t col=part_col(),ink=page==0?SOUND_INK:SOUND_GRAY;
+    int off=HDR_H+band*BAND_H;
+    uint16_t col=part_col(),ink=SOUND_INK;
     drum_curve_t attack={.elapsed=-1},decay={.elapsed=-1};
     int choice=matrix_value(pg.r[0][2]);
     int attack_owner=engine_drum808_param_curve_preview(D8_CP,3,choice,matrix_value(pg.r[0][1]),&attack);
     int decay_owner=engine_drum808_param_curve_preview(D8_CP,2,choice,matrix_value(pg.r[0][3]),&decay);
     int selected=decay_owner==D8S_MA+1;
     cv_rect(3,24-off,234,213,SOUND_FACE);
-    cv_text(11,28-off,&FONT_T,page==0?"SOUND":"KIT",ink);
-    if(!key_sounds())cv_text(91,28-off,&FONT_T,"KEY SOUND OFF",SOUND_GRAY);
-    char label[32];put_i(put_s(put_i(label,page+1),"/"),pg.n);
-    text_r(232,28-off,&FONT_T,label,SOUND_GRAY);
+    cv_text(11,28-off,&FONT_T,"SOUND",ink);
+    if(!key_sounds())text_r(231,28-off,&FONT_T,"KEY SOUND OFF",SOUND_GRAY);
+    char label[32];
     const int slots[2]={0,2};
     for(int i=0;i<2;i++) {
         pref_t r=pg.r[0][slots[i]];int center=i?155:83,value=matrix_value(r);
@@ -760,7 +759,7 @@ static UI_DRAW void draw_drum_voice(int band)
     cv_rect(3,23-off,234,214,SOUND_FACE);
     cv_text(10,25-off,&FONT_B,editor_bank_name(page),col);
     if(!key_sounds())
-        cv_text(91,28-off,&FONT_T,"KEY SOUND OFF",SOUND_GRAY);
+        text_r(231,28-off,&FONT_T,"KEY SOUND OFF",SOUND_GRAY);
     cv_rect(3,44-off,234,1,SOUND_EDGE);
     if(drum_amp_ref(pg.r[page][0])) {
         pref_t ref=pg.r[page][0];
