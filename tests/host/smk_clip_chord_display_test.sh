@@ -13,7 +13,7 @@ import pathlib,sys
 src,out=map(pathlib.Path,sys.argv[1:])
 s=(src/'app/main_fm1.c').read_text()
 a=s.index('/* ------- clip mode screen:')
-b=s.index('/* The stage settings',a)
+b=s.index('static void ck_page_rows(',a)
 (out/'chord_screen.inc').write_text(s[a:b])
 g=(src/'gfx.c').read_text(); u=(src/'app/ui.c').read_text()
 def fn(s,name):
@@ -29,7 +29,7 @@ font_live = ('#ifdef FONT_XDATA_LEN\nstatic uint8_t gfx_xdata_ok = 1;\n' +
 (out/'chord_metrics.inc').write_text(font_live+fn(g,'static inline uint32_t font_offset(')+
  fn(g,'static inline uint32_t font_advance(')+fn(g,'static inline uint32_t font_bitmap_width(')+
  fn(g,'static uint32_t glyph(')+fn(g,'static int32_t text_w(')+
- fn(u,'static const capm_t *caps(')+fn(u,'static int32_t vc('))
+ fn(u,'*caps(const felucca_font_t *').replace('UI_DRAW ', '', 1)+fn(u,'static int32_t vc('))
 PY
 # CK_RATE_T / ck_arp_pick live in smk_clip_arp_share.c (size share); same link as smk-clip-keys.
 # Match the existing BOARD_SMK37 host fixture with an explicit Pro identity.

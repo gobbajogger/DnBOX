@@ -33,15 +33,16 @@ static void flat_surface_contract(void){
    CHECK(fb[x]==swap16(SOUND_FACE));
    CHECK(fb[(HDR_H-1)*240+x]==swap16(SOUND_EDGE));
   }
-  const int selected_row=MAIN_Y+11;
-  CHECK(fb[selected_row*240]==swap16(SOUND_SELECT));
+  const int selected_row=MAIN_Y+11, left=3, right=237;
+  CHECK(fb[selected_row*240+left]==swap16(SOUND_SELECT));
   for(int y=selected_row+2;y<selected_row+9;y++){
-   CHECK(fb[y*240]==swap16(SOUND_SELECT_EDGE));
-   CHECK(fb[y*240+1]==swap16(SOUND_SELECT));
-   CHECK(fb[y*240+235]==swap16(SOUND_SELECT));
-   CHECK(fb[y*240+236]==swap16(C_BLACK));
+   CHECK(fb[y*240+left-1]==swap16(C_BLACK));
+   CHECK(fb[y*240+left]==swap16(SOUND_SELECT_EDGE));
+   CHECK(fb[y*240+left+1]==swap16(SOUND_SELECT));
+   CHECK(fb[y*240+right-1]==swap16(SOUND_SELECT));
+   CHECK(fb[y*240+right]==swap16(C_BLACK));
   }
-  CHECK(fb[(selected_row+10)*240]==swap16(SOUND_EDGE));
+  CHECK(fb[(selected_row+10)*240+left]==swap16(SOUND_EDGE));
  }
 }
 static void bounded_selected_surfaces(void){
