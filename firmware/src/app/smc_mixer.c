@@ -1088,9 +1088,21 @@ static UI_DRAW uint16_t smc_ink(int n, int knob)
 }
 
 
-static const char *smc_strip_knob_name(pref_t k)
+enum { SMC_CELL_TEXT_W = 28 };
+
+static void smc_fit_strip_text(char *text)
+{
+    char *end = text + 4;
+    while (tw(&FONT_T, text) > SMC_CELL_TEXT_W) put_s(end--, "...");
+}
+
+static const char *smc_strip_knob_name(pref_t k, char *compact)
 {
     if (k.kind == R_NONE) return "--";
+    if (k.kind == R_BRKSET && k.c >= BRK_R2 && k.c <= BRK_R8) {
+        static const char retrig[][3] = {"2X", "3X", "4X", "8X"};
+        return retrig[k.c - BRK_R2];
+    }
     const char *label = pref_name(k);
     if (k.kind == R_ENG && k.a == T_MIX && k.c == MX_PAN) label = "PAN";
     if (k.kind == R_ENG && k.a == T_MIX && k.c == MX_CUT) label = "CUT";
@@ -1103,7 +1115,24 @@ static const char *smc_strip_knob_name(pref_t k)
     if (k.kind == R_BTRANS) label = "TRNS";
     if (k.kind == R_FREEPLAY) label = "FREE";
     if (k.kind == R_BPATSND) label = "SOUND";
-    return caps_of(label);
+    label = caps_of(label);
+    if (tw(&FONT_T, label) <= SMC_CELL_TEXT_W) return label;
+
+    static const char *const short_labels[][2] = {
+        {"COMPLEXITY", "CMPLX"}, {"ANCHOR", "ANCH"},
+        {"ATTACK", "ATTK"}, {"SUSTAIN", "SUST"}, {"RELEASE", "REL"},
+        {"ACCENT", "ACCNT"}, {"LOW CUT", "LO CUT"}, {"CUTOFF", "CUT"},
+        {"B CHANCE", "B ODDS"},
+    };
+    for (unsigned i = 0; i < sizeof short_labels / sizeof short_labels[0]; i++) {
+        if (!strcmp_s(label, short_labels[i][0])) {
+            label = short_labels[i][1];
+            break;
+        }
+    }
+    put_s(compact, label);
+    smc_fit_strip_text(compact);
+    return compact;
 }
 
 static const char *smc_drum_title(int kit, int track)
@@ -1202,7 +1231,6 @@ static UI_DRAW void smc_ui_grid(SMC_GRID_ARG)
     int selected = kit >= 0 ? smc.sel[kit] - smc_drum_track(kit, 0) :
         view == V_FX ? 5 + smc_page_now() :
         view == V_MIX ? (smc_page_now() == 3 ? 7 : part_position(smc.mixsel)) : part_position(smc.locked ? smc.lock_part : smc.part);
-    int next_label_left = 0;
     for (int n = 0; n < 8; n++) {
         pref_t f = smc_target(n), k = smc_knob_target(n);
         int x = n * 30, cx = x + 15, active = smc_ui.kind < 2 && n == smc_ui.strip;
@@ -1219,13 +1247,8 @@ static UI_DRAW void smc_ui_grid(SMC_GRID_ARG)
         int page_knobs = kit < 0 && view != V_HOME && !(view == V_MIX && smc_page_now() == 0);
         if (n == selected) SMC_RECT(x + 1, 0, 28, 13, UI_N_SELECT);
         SMC_TEXT(cx, 1, &FONT_T, name, n == selected ? SOUND_INK : page_knobs ? C_DIM : C_WHITE);
-        /* Keep the established three empty pixels between neighboring labels. */
-        const char *label = smc_strip_knob_name(k);
-        int width = tw(&FONT_T, label);
-        int left = cx - width / 2;
-        if (left < next_label_left) left = next_label_left;
-        next_label_left = width ? left + width + 3 : 0;
-        SMC_TEXT(left + width / 2, 14, &FONT_T, label, knob_ink);
+        char value[32];
+        SMC_TEXT(cx, 14, &FONT_T, smc_strip_knob_name(k, value), knob_ink);
         /* Same authoritative value/arc renderer as the keyboard knob strip. */
         if (k.kind != R_NONE) {
             int bipolar = k.kind == R_BTRANS || is_pan(k) ||
@@ -1233,7 +1256,6 @@ static UI_DRAW void smc_ui_grid(SMC_GRID_ARG)
             if (bipolar) SMC_RECT(x + 14, 25, 2, 3, C_WHITE);
             SMC_ARC(x + 15, 36, 8, (float)smc_scaled(k) / 127.0f, C_LINE, kc, bipolar);
         } else SMC_TEXT(x + 15, 30, &FONT_T, "--", C_DIM);
-        char value[32];
         smc_strip_value(k, value);
         /* Chicago's dual wave is wider than its cell. Keep both names above
          * the buttons and use the unmodified value in the selected readout. */
@@ -1243,8 +1265,7 @@ static UI_DRAW void smc_ui_grid(SMC_GRID_ARG)
             value[4] = 'P';
             SMC_TEXT(cx, 52, &FONT_T, value + 4, knob_ink);
         } else {
-            char *end = value + 4;
-            while (tw(&FONT_T, value) > 28) put_s(end--, "...");
+            smc_fit_strip_text(value);
             SMC_TEXT(cx, 46, &FONT_T, value, knob_ink);
         }
         SMC_RECT(x + 3, 64, 2, 51, f.kind == R_NONE ? C_LINE : C_DIM);
