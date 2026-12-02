@@ -198,3 +198,30 @@ deduplicated. Actual presets, roots, effects, both kits, BREAKs, authored
 ARP when applicable, and unchanged virtual NOR were checked. No
 meaningful net throughput gain; do not activate. No release or hardware
 changes.
+
+[Cycle-attributed three-pair comparison](cycle-attribution/README.md)
+shows the dual #827 selected DSP work alone needs 11.281 ms even under
+ideal equal two-core allocation of the same operations. Wait-only
+rearrangement cannot qualify that case at 10.809 ms in this model.
+
+## Isolated native minsize on the original generic body
+
+[Opt-in source patch](generic-minsize.patch), only
+`-DDNBOX_DIAG_S1_GENERIC_MINSIZE=1` added to grouped flags. No waveform,
+routing or C arithmetic changes. Native Pro ELF:
+`159dd79feb80e88d4d4d903e1629299450894bbe0e9b411c3ad839d160c51b01`.
+The generic body shrinks 3,370 → 2,652 B; XIP free
+148 → 868 B. Permanent copied code 50,484 B, delay-backed 84,736 B, no
+audio queue, 688 B pool margin, 6,940 checked relative transfers.
+
+| Pro 8.5-second workload | Baseline → minsize peak | XRUNs | Failed independent refills | Guard |
+| --- | ---: | ---: | ---: | ---: |
+| #657 + #900 | 13.019 → 13.196 ms | 170 → 175 | 337 → 350 / 669 | 1 → 1 |
+| Dual #827 | 13.510 → 13.731 ms | 175 → 176 | 350 → 351 / 669 | 1 → 1 |
+| Dual #900 authored ARP | 13.743 → 13.981 ms | 165 → 166 | 329 → 332 / 668 | 1 → 1 |
+| #827 + Chicago | 10.650 → 10.692 ms | 0 → 0 | 0 → 0 / 671 | 0 → 1 |
+
+All four runs verified actual load and virtual NOR unchanged. The clean
+control's PCM differs when the guard changes state, so do not infer
+native sound parity. The 720 B XIP recovery is real but the runtime
+tradeoff is rejected. No defaults, release or hardware changes.
