@@ -1779,22 +1779,25 @@ static void page_title(char dst[12], const char *name)
     dst[n]=0;
 }
 
-static void add_page_row(page_emitter_t *emit, const char *name, const pref_t refs[4])
+static UI_DRAW void add_page_row(page_emitter_t *emit, const char *name, const pref_t refs[4])
 {
     page_query_t *query=emit->query;
     pages_t *pages=emit->pages;
+    pref_t *dst;
+    char *title;
     if (query) {
-        if (query->n++ == query->page) {
-            memcpy(query->r,refs,sizeof query->r);
-            page_title(query->title,name);
-        }
-        return;
+        if (query->n++ != query->page) return;
+        dst=query->r;
+        title=query->title;
+    } else {
+        if (pages->n >= MAXPAGES) return;
+        int page=pages->n++;
+        dst=pages->r[page];
+        title=pages->title[page];
+        pages->group[page]=emit->group;
     }
-    if (pages->n >= MAXPAGES) return;
-    int page=pages->n++;
-    memcpy(pages->r[page],refs,sizeof pages->r[page]);
-    page_title(pages->title[page],name);
-    pages->group[page]=emit->group;
+    memcpy(dst,refs,4*sizeof *dst);
+    page_title(title,name);
 }
 
 #if X0X_ARP_HOOKS

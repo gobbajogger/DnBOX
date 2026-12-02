@@ -2366,13 +2366,6 @@ static int zero_bytes(const void *ptr, unsigned len)
         if (*p++) return 0;
         --len;
     }
-    while (len >= 16) {
-        uint32_t v[4];
-        __builtin_memcpy(v, __builtin_assume_aligned(p, 4), sizeof v);
-        if (v[0] | v[1] | v[2] | v[3]) return 0;
-        p += 16;
-        len -= 16;
-    }
     while (len >= sizeof(uint32_t)) {
         uint32_t value;
         __builtin_memcpy(&value, __builtin_assume_aligned(p, 4), sizeof value);

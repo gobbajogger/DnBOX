@@ -124,6 +124,38 @@ static void idle_stereo_equivalence(void)
     CHECK(ok, "idle stereo spans vs scalar: %u exact PCM and complete-state comparisons", compared);
 }
 
+/* A compressor that is enabled but has never received material remains
+ * active in settings. Quiet-span and ordinary one-sample processing must
+ * leave the same exact control counter, gain, limiter and filter state. */
+static void active_compressor_idle_equivalence(void)
+{
+    static const int spans[] = {23, 24, 25, 27, 31, 32, 63, 64, 65, 256};
+    unsigned compared = 0;
+    for (unsigned scenario = 0; scenario < 4; ++scenario) {
+        master_t fast, scalar;
+        master_init(&fast);
+        master_set(&fast, MST_MAKEUP, (scenario & 1u) ? 96 : 0);
+        master_set(&fast, MST_RATIO, 4);
+        master_set(&fast, MST_LIMIT, (scenario >> 1) & 1u);
+        fast.vol_cur = 0.5f;
+        memcpy(&scalar, &fast, sizeof fast);
+        for (unsigned b = 0; b < sizeof spans / sizeof spans[0]; ++b) {
+            float l[256] = {0}, r[256] = {0}, sl[256] = {0}, sr[256] = {0};
+            int n = spans[b];
+            master_process_st(&fast, l, r, n, 0.5f);
+            for (int i = 0; i < n; ++i)
+                master_process_st(&scalar, sl + i, sr + i, 1, 0.5f);
+            if (memcmp(l, sl, sizeof l) || memcmp(r, sr, sizeof r) ||
+                memcmp(&fast, &scalar, sizeof fast)) {
+                CHECK(0, "enabled compressor idle state diverged: case %u span %d", scenario, n);
+                return;
+            }
+            ++compared;
+        }
+    }
+    CHECK(1, "enabled settled compressor: %u exact silent PCM and state comparisons", compared);
+}
+
 int main(void)
 {
     int i;
@@ -293,6 +325,7 @@ int main(void)
               "limiter unchanged (%s): live look-ahead remains intact", stereo ? "stereo" : "mono");
     }
     idle_stereo_equivalence();
+    active_compressor_idle_equivalence();
     printf("master: %s\n", fails ? "FAIL" : "ok");
     return fails != 0;
 }

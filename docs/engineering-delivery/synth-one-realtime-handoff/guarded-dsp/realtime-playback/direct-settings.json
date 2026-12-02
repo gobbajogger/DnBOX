@@ -30,7 +30,7 @@
       "-fno-unroll-loops"
     ],
     "fxbus": [
-      "-Os"
+      "-Oz"
     ]
   }
 }
