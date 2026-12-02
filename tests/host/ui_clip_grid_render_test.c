@@ -11,6 +11,8 @@
 #define SMK_CLIP_LCD_MIN_MS 64u
 #define fm1_ms now_ms
 static uint8_t was_on;
+static uint32_t irq_save(void) { return 0; }
+static void irq_restore(uint32_t state) { (void)state; }
 static volatile uint8_t apc_led_velocity[SMK_APC40_CLIP_COUNT];
 static volatile uint8_t apc_cell_flags[SMK_APC40_CLIP_COUNT];
 static uint8_t apc_cols,apc_rows,apc_origin_col,apc_origin_row,apc_view,apc_view_has_clips;
@@ -31,7 +33,7 @@ static void render_grid(const char *name)
         unsigned note=(map.row0+row)*SMK_APC40_SOURCE_COLS+map.col0+col;
         CHECK(note<40);CHECK(x>=0 && x+map.pitch<=240);
         CHECK(y>=0 && y+map.pitch<=2*BAND_H);
-        uint16_t expected=(apc_cell_flags[note]&SMK_APC40_CELL_QUEUED)?C_WHITE:
+        uint16_t expected=(apc_cell_flags[note]&SMK_APC40_CELL_QUEUED)?C_AMB:
             apc_led_velocity[note]?smk_clip_lcd565(apc_led_velocity[note]):C_DIM;
         CHECK(fb[(MAIN_Y+y+map.pitch/2)*240+x+map.pitch/2]==swap16(expected));
     }

@@ -51,6 +51,7 @@ int plat_ble_state(void) { return bt_up ? PLAT_BLE_CONNECTED : 0; }
 #define C_BLACK 0
 #define C_WHITE 0xFFFF
 #define C_DIM 0x4208
+#define C_AMB 0xFD20
 #define RGB(r, g, b) ((uint16_t)((((r) >> 3) << 11) | (((g) >> 2) << 5) | ((b) >> 3)))
 static void cv_begin(uint32_t w, uint32_t h, uint16_t c) { (void)w; (void)h; (void)c; }
 static void cv_band(int32_t a, int32_t b) { (void)a; (void)b; }

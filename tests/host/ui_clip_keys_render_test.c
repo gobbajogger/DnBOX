@@ -50,7 +50,7 @@ int main(void){
   ck.pg=pg|(CK_PAGE_FIELDS[pg-1][field]<<4);ck_t saved=ck;settings_t settings=proj.set;
   cv_begin(240,138,C_BLACK);cv_band(0,138);ck_page_draw();
   assert(!memcmp(&saved,&ck,sizeof ck));assert(!memcmp(&settings,&proj.set,sizeof settings));
-  int height=pg==3?13:16,x=8+(int)(field/5)*112,y=3+(int)(field%5)*height;
+  int height=pg==3?11:14,x=6+(int)(field/5)*116,y=16+(int)(field%5)*height;
   assert(cv_px[(y+2)*240+x]==swap16(UI_N_ACCENT));
   assert(cv_px[(y+height-1)*240+x]==swap16(UI_N_EDGE));
   assert(cv_px[(y+2)*240+x+2]==swap16(UI_N_SELECT));

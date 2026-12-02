@@ -20,6 +20,7 @@ static uint8_t smk_pad_grid = 1;
 #define C_BLACK 0
 #define C_WHITE 0xFFFF
 #define C_DIM 0x4208
+#define C_AMB 0xFD20
 static void cv_begin(uint32_t w, uint32_t h, uint16_t c) { (void)w; (void)h; (void)c; }
 static void cv_band(int32_t a, int32_t b) { (void)a; (void)b; }
 static void cv_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c) { (void)x; (void)y; (void)w; (void)h; (void)c; }

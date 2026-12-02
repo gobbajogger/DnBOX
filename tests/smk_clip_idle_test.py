@@ -72,9 +72,6 @@ same = [v for v in range(128) if v not in IDLE and lcd.get(v) != tab[v]]
 check(not same, "all other velocities (0-6, other shades, 60-127, 63) == APC40_LCD565[v], byte-exact")
 check(src[63] != 0 and not (63 - 2 in range(4, 60)), "63 is not in an Akai shade group (groups are 4-59): no change")
 
-main = (APP / "main_fm1.c").read_text()
-draw = main.split("uint8_t smk_clip_lcd_draw(uint32_t w, uint32_t h)\n{")[1].split("\n}\n")[0]
-check("uint16_t c = smk_clip_lcd565(v);" in draw and "APC40_LCD565[" not in draw,
-      "smk_clip_lcd_draw draws smk_clip_lcd565(v)")
+# The native Clip canvas test verifies the colors reach the LCD.
 print(f"smk-clip-idle: {fails} fail(s)")
 sys.exit(1 if fails else 0)

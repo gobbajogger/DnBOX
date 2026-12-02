@@ -737,36 +737,29 @@ uint8_t smk_clip_wait(void)
 {
     return (uint8_t)(!apc_link_host && !ck_page_on());
 }
-#if X0X_UI_SMALL_CANVAS
-/* Main-area global logical coordinates; physical store holds one 69-row band. */
-void cv_window(uint32_t w, uint32_t logical_h, uint32_t y0, uint32_t rows, uint16_t bg);
-void cv_commit_main_band(unsigned band);
 #define SMK_CLIP_BAND_ROWS 69u
-typedef struct {
-    uint32_t keys[2];
-    uint8_t pg, value[9];
-    uint16_t black;
-} ck_page_scene;
-static void ck_page_snapshot(ck_page_scene *scene);
-static void ck_page_draw(const ck_page_scene *scene, unsigned band);
+#if X0X_UI_SMALL_CANVAS && !(X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL)
+#define CK_SPLIT_RASTER 1
+static void ck_page_draw_split(uint32_t w, uint32_t h);
+#else
+static void ck_page_draw(void);
+#endif
+
 typedef struct {
     uint8_t cols, rows, origin_col, origin_row, view, has_clips;
-    uint16_t white, black, dim;
+    uint16_t white, black, dim, pending;
     uint8_t velocity[SMK_APC40_CLIP_COUNT];
     uint8_t queued[SMK_APC40_CLIP_COUNT / 8];
     uint8_t view_bits[SMK_APC40_CLIP_COUNT / 8];
 } smk_clip_lcd_scene;
-static void smk_clip_grid_band(const smk_clip_lcd_scene *s, const smk_apc40_lcd_map_t *m, unsigned band)
+
+static void smk_clip_grid_paint(const smk_clip_lcd_scene *s, const smk_apc40_lcd_map_t *m)
 {
     int32_t p = m->pitch, gap = p >= 24 ? 3 : 2;
-    int32_t y0 = (int32_t)(band * SMK_CLIP_BAND_ROWS);
     for (uint8_t row = 0; row < m->nrows; ++row) {
-        /* Absolute logical y, including cards that cross the physical seam. */
         int32_t y = m->y0 + (int32_t)smk_apc40_lcd_screen_row(m, (uint8_t)(m->row0 + row)) * p;
-        if (y + p <= y0 || y >= y0 + (int32_t)SMK_CLIP_BAND_ROWS)
-            continue;
         for (uint8_t col = 0; col < m->ncols; ++col) {
-            int32_t x = m->x0 + (int32_t)col * p, q = p / 4;
+            int32_t x = m->x0 + (int32_t)col * p;
             unsigned n = (m->row0 + row) * SMK_APC40_SOURCE_COLS + m->col0 + col;
             unsigned bit = 1u << (n & 7u);
             uint8_t v = s->velocity[n];
@@ -776,36 +769,44 @@ static void smk_clip_grid_band(const smk_clip_lcd_scene *s, const smk_apc40_lcd_
                 cv_rect(x + gap + 1, y + gap + 1, p - 2 * gap - 2, p - 2 * gap - 2, smk_clip_lcd565(v));
             else
                 cv_rect(x + p / 2 - 2, y + p / 2 - 2, 4, 4, s->dim);
-            if (s->queued[n >> 3] & bit)
-                cv_rect(x + p / 2 - q / 2, y + p / 2 - q / 2, q, q, s->white);
+            if (s->queued[n >> 3] & bit) {
+                int32_t q = p / 4, left = x + p / 2 - q / 2, top = y + p / 2 - q / 2;
+                cv_rect(left, top, q, q, s->black);
+                cv_rect(left + 1, top + 1, q - 2, q - 2, s->pending);
+            }
         }
     }
 }
+
 uint8_t smk_clip_lcd_draw(uint32_t w, uint32_t h)
 {
     static uint32_t last_ms, last_sig;
     uint32_t now = fm1_ms;
+#if X0X_UI_SMALL_CANVAS
     if (h != 2u * SMK_CLIP_BAND_ROWS)
         return 0u;
-    if (ck_page_on()) {
-        if (now - last_ms < SMK_CLIP_LCD_MIN_MS)
-            return 0u;
-        ck_page_scene scene;
-        ck_page_snapshot(&scene);
+#endif
+    uint32_t page = ck_page_on();
+    if ((page || was_on) && now - last_ms < SMK_CLIP_LCD_MIN_MS)
+        return 0u;
+    if (page) {
         last_ms = now;
         was_on = 0u;
-        for (unsigned band = 0; band < 2u; ++band) {
-            cv_window(w, h, band * SMK_CLIP_BAND_ROWS, SMK_CLIP_BAND_ROWS, scene.black);
-            ck_page_draw(&scene, band);
-            cv_commit_main_band(band);
-        }
+#if CK_SPLIT_RASTER
+        ck_page_draw_split(w, h);
+#else
+        cv_begin(w, h, C_BLACK);
+        cv_band(0, (int32_t)h);
+        ck_page_draw();
+#if X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL
+        goto commit;
+#endif
+#endif
         return 1u;
     }
-    if (was_on && now - last_ms < SMK_CLIP_LCD_MIN_MS)
-        return 0u;
-    smk_clip_lcd_scene scene = {.white=C_WHITE,.black=C_BLACK,.dim=C_DIM};
-    /* Capture all IRQ/BLE-mutated fields at once, restoring IRQ before any
-     * signature, layout, rendering, DMA, or existing LCD input service. */
+
+    /* LCD transfers can service input. Keep one frame's feedback together. */
+    smk_clip_lcd_scene scene = {.white=C_WHITE,.black=C_BLACK,.dim=C_DIM,.pending=C_AMB};
     uint32_t irq = irq_save();
     scene.cols = apc_cols;
     scene.rows = apc_rows;
@@ -815,104 +816,46 @@ uint8_t smk_clip_lcd_draw(uint32_t w, uint32_t h)
     scene.has_clips = apc_view_has_clips;
     for (unsigned n = 0; n < SMK_APC40_CLIP_COUNT; ++n) {
         scene.velocity[n] = apc_led_velocity[n];
-        scene.queued[n >> 3] |= (uint8_t)((!!(apc_cell_flags[n] & SMK_APC40_CELL_QUEUED)) << (n & 7u));
+        if (apc_cell_flags[n] & SMK_APC40_CELL_QUEUED)
+            scene.queued[n >> 3] |= (uint8_t)(1u << (n & 7u));
     }
     irq_restore(irq);
+
+    uint32_t sig = (uint32_t)scene.cols | (uint32_t)scene.rows << 8 |
+                   (uint32_t)scene.origin_col << 16 | (uint32_t)scene.origin_row << 24;
+    sig = (sig ^ (scene.has_clips | (uint32_t)scene.view << 8)) * 16777619u;
+    for (unsigned n = 0; n < SMK_APC40_CLIP_COUNT; ++n)
+        sig = (sig ^ scene.velocity[n]) * 16777619u;
+    for (unsigned n = 0; n < sizeof scene.queued; ++n)
+        sig = (sig ^ scene.queued[n]) * 16777619u;
+    if (was_on && sig == last_sig && now - last_ms < 1000u)
+        return 0u;
     for (uint8_t pad = 0; pad < SMK_APC40_PAD_COUNT; ++pad) {
         uint8_t n = smk_apc40_note_for_pad_view(scene.cols, scene.rows, scene.origin_col,
                                                scene.origin_row, scene.view, pad);
         if (n < SMK_APC40_CLIP_COUNT)
             scene.view_bits[n >> 3] |= (uint8_t)(1u << (n & 7u));
     }
-    uint32_t sig = 2166136261u;
-    for (unsigned n = 0; n < SMK_APC40_CLIP_COUNT; ++n) {
-        sig = (sig ^ scene.velocity[n]) * 16777619u;
-        sig = (sig ^ ((scene.queued[n >> 3] >> (n & 7u) & 1u) ? SMK_APC40_CELL_QUEUED : 0u)) * 16777619u;
-    }
-    for (unsigned n = 0; n < SMK_APC40_CLIP_COUNT; ++n)
-        sig = (sig ^ (scene.view_bits[n >> 3] >> (n & 7u) & 1u)) * 16777619u;
-    sig = (sig ^ ((uint32_t)scene.cols | (uint32_t)scene.rows << 8 | (uint32_t)scene.origin_col << 16 |
-                  (uint32_t)scene.origin_row << 24)) * 16777619u;
-    sig = (sig ^ scene.has_clips) * 16777619u;
-    if (was_on && sig == last_sig && now - last_ms < 1000u)
-        return 0u;
     was_on = 1u;
     last_sig = sig;
     last_ms = now;
     const smk_apc40_lcd_map_t m = smk_apc40_lcd_map(scene.cols, scene.rows, scene.origin_col, scene.origin_row,
                                                     scene.has_clips, (uint16_t)w, (uint16_t)h);
+#if CK_SPLIT_RASTER
     for (unsigned band = 0; band < 2u; ++band) {
         cv_window(w, h, band * SMK_CLIP_BAND_ROWS, SMK_CLIP_BAND_ROWS, scene.black);
-        smk_clip_grid_band(&scene, &m, band);
+        smk_clip_grid_paint(&scene, &m);
         cv_commit_main_band(band);
+    }
 #else
-static void ck_page_draw(void);
-uint8_t smk_clip_lcd_draw(uint32_t w, uint32_t h)
-{
-    static uint32_t last_ms, last_sig;
-    uint32_t sig = 2166136261u, note;
-    uint8_t pad, in_view[SMK_APC40_CLIP_COUNT];
-    if (ck_page_on()) {                             /* the SCALE / CHORD / ARP page is over the grid */
-        if (fm1_ms - last_ms < SMK_CLIP_LCD_MIN_MS)
-            return 0u;
-        last_ms = fm1_ms;
-        was_on = 0u;                                /* (the grid draws at once when the page closes) */
-        cv_begin(w, h, C_BLACK);
-        cv_band(0, (int32_t)h);
-        ck_page_draw();
-        return 1u;
-    }
-    for (note = 0; note < SMK_APC40_CLIP_COUNT; note++) {
-        in_view[note] = 0u;
-        sig = (sig ^ apc_led_velocity[note]) * 16777619u;
-        sig = (sig ^ (apc_cell_flags[note] & SMK_APC40_CELL_QUEUED)) * 16777619u;
-    }
-    for (pad = 0; pad < SMK_APC40_PAD_COUNT; pad++) {
-        uint8_t n = smk_apc40_note_for_pad_view(apc_cols, apc_rows, apc_origin_col,
-                                                apc_origin_row, apc_view, pad);
-        if (n < SMK_APC40_CLIP_COUNT)
-            in_view[n] = 1u;
-    }
-    for (note = 0; note < SMK_APC40_CLIP_COUNT; note++)
-        sig = (sig ^ in_view[note]) * 16777619u;
-    sig = (sig ^ ((uint32_t)apc_cols | (uint32_t)apc_rows << 8 | (uint32_t)apc_origin_col << 16 |
-                  (uint32_t)apc_origin_row << 24)) * 16777619u;
-    sig = (sig ^ apc_view_has_clips) * 16777619u;
-    if (was_on && sig == last_sig && fm1_ms - last_ms < 1000u)
-        return 0u;                                  /* nothing changed (1 s refresh anyway) */
-    if (was_on && fm1_ms - last_ms < SMK_CLIP_LCD_MIN_MS)
-        return 0u;                                  /* rate limit */
-    was_on = 1u;
-    last_sig = sig;
-    last_ms = fm1_ms;
-    cv_begin(w, h, C_BLACK);
+    cv_begin(w, h, scene.black);
     cv_band(0, (int32_t)h);
-    {
-        smk_apc40_lcd_map_t m = smk_apc40_lcd_map(apc_cols, apc_rows, apc_origin_col, apc_origin_row,
-                                                  apc_view_has_clips, (uint16_t)w, (uint16_t)h);
-        int32_t p = m.pitch, gap = p >= 24 ? 3 : 2;
-        uint8_t col, row;
-        for (row = 0u; row < m.nrows; row++)
-            for (col = 0u; col < m.ncols; col++) {
-                /* The highest APC row is the top Loopy row: draw it on top. */
-                int32_t x = m.x0 + (int32_t)col * p, y = m.y0 + (int32_t)smk_apc40_lcd_screen_row(&m, (uint8_t)(m.row0 + row)) * p;
-                uint8_t n = (uint8_t)((m.row0 + row) * SMK_APC40_SOURCE_COLS + m.col0 + col);
-                uint8_t v = apc_led_velocity[n];
-                /* The Akai colour as plain RGB565. An idle shade: half of the full shade (CLP-05). */
-                uint16_t c = smk_clip_lcd565(v);
-                int32_t q = p / 4;
-                if (in_view[n])
-                    cv_rect(x, y, p, p, C_WHITE);
-                cv_rect(x + gap, y + gap, p - 2 * gap, p - 2 * gap, C_BLACK);
-                if (v)
-                    cv_rect(x + gap + 1, y + gap + 1, p - 2 * gap - 2, p - 2 * gap - 2, c);
-                else
-                    cv_rect(x + p / 2 - 2, y + p / 2 - 2, 4, 4, C_DIM);
-                if (apc_cell_flags[n] & SMK_APC40_CELL_QUEUED)
-                    cv_rect(x + p / 2 - q / 2, y + p / 2 - q / 2, q, q, C_WHITE);
-            }
+    smk_clip_grid_paint(&scene, &m);
+#if X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL
+commit:
+    cv_tape_commit_whole_main();
 #endif
-    }
+#endif
     return 1u;
 }
 /* Called from the USB interrupt (usb_poll, 2 kHz). The cell state and the burst
@@ -2137,71 +2080,63 @@ uint8_t smk_ck_panel(uint32_t *last, uint32_t force)
         cv_rect(4 + (int32_t)i * 8, 76, 5, 4, i + 1u == pos ? C_WHITE : ck_rhy_hit(rh, i) ? dim(CK_MODE_C[2], 9) : C_LINE);
     return 1u;
 }
-/* Edit fields use the same positions and focus in the full and banded canvases. */
-static void ck_page_rows(uint32_t page, const uint8_t *values)
+/* Keep the controls above the live physical keybed. */
+static void ck_page_paint(uint32_t page, const uint32_t keys[2], const uint8_t *values)
 {
     uint32_t pg = (page & 3u) - 1u, count = pg == 2u ? 9u : 4u;
-    int32_t width = pg == 2u ? 112 : 224;
-    int32_t height = pg == 2u ? 13 : 16;
-    int32_t x = 8, y = 3;
+    int32_t width = pg == 2u ? 112 : 228, height = pg == 2u ? 11 : 14;
+    int32_t x = 6, y = 16;
+    uint16_t col[CK_NKEY];
     char t[12];
+
+    cv_rect(3, 2, 234, 72, UI_N_FACE);
+    cv_text(11, vc(&FONT_XS, 2, 14), &FONT_XS, ck_nm(CK_MODE_N, pg), UI_N_INK);
     for (uint32_t n = 0; n < count; ++n) {
         uint32_t f = CK_PAGE_FIELDS[pg][n];
         if (f == page >> 4) {
             cv_rect(x, y, width - 1, height - 1, UI_N_SELECT);
-            cv_rect(x, y + 2, 1, height - 4, UI_N_ACCENT);
+            cv_rect(x, y + 2, 2, height - 4, UI_N_ACCENT);
         }
         cv_rect(x, y + height - 1, width - 1, 1, UI_N_EDGE);
         cv_text(x + 5, vc(&FONT_T, y, height - 1), &FONT_T, ck_nm(CK_FLD_N, f), UI_N_INK);
         const char *value = ck_val_txt(f, values ? values[n] : ck_get(f), t);
-        cv_text(x + width - 5 - tw(&FONT_XS, value), vc(&FONT_XS, y, height - 1), &FONT_XS, value, UI_N_INK);
+        cv_text(x + width - 6 - tw(&FONT_XS, value), vc(&FONT_XS, y, height - 1), &FONT_XS, value, UI_N_INK);
         y += height;
         if (n == 4u) {
-            x += 112;
-            y = 3;
+            x += 116;
+            y = 16;
         }
     }
-}
-
-/* The keybed plays MIDI; its colours indicate the held notes. */
+    for (uint32_t k = 0; k < CK_NKEY; ++k)
+        col[k] = CK_BIT(keys, k) ? UI_N_ACCENT : CK_BLK(k) ? UI_N_EDGE : UI_N_GRAY;
 #if X0X_UI_SMALL_CANVAS
-static void ck_page_snapshot(ck_page_scene *scene)
-{
-    /* Only main-loop service mutates these fields. No such service runs
-     * here; all nine field values and the keybed are frozen before SPI. */
-    scene->pg = ck.pg;
-    scene->black = C_BLACK;
-    scene->keys[0] = ck.keys[0];
-    scene->keys[1] = ck.keys[1];
-    unsigned pg = (scene->pg & 3u) - 1u, count = pg == 2u ? 9u : 4u;
-    for (unsigned n = 0; n < count; ++n)
-        scene->value[n] = (uint8_t)ck_get(CK_PAGE_FIELDS[pg][n]);
-}
-static void ck_page_draw(const ck_page_scene *scene, unsigned band)
-{
-    uint32_t pg = (scene->pg & 3u) - 1u;
-    uint16_t c = CK_MODE_C[pg];
-    if (band == 0u) {
-        ck_page_rows(scene->pg, scene->value);
-    } else {
-        uint16_t col[CK_NKEY];
-        for (uint32_t k = 0; k < CK_NKEY; ++k)
-            col[k] = CK_BIT(scene->keys, k) ? c : CK_BLK(k) ? RGB(25, 25, 25) : RGB(60, 60, 60);
-        ck_kbd(10, 76, 10, 46, CK_NKEY, col, scene->black);
-    }
+    ck_kbd(10, 76, 10, 46, CK_NKEY, col, C_BLACK);
 #else
-static void ck_page_draw(void)
-{
-    CK_BASE;
-    uint16_t col[CK_NKEY];
-    uint32_t pg = (cp->pg & 3u) - 1u;
-    uint16_t c = CK_MODE_C[pg];
-    ck_page_rows(cp->pg, NULL);
-    for (uint32_t k = 0; k < CK_NKEY; k++)
-        col[k] = CK_BIT(cp->keys, k) ? c : CK_BLK(k) ? RGB(25, 25, 25) : RGB(60, 60, 60);
     ck_kbd(10, 76, 10, 46, CK_NKEY, col);
 #endif
 }
+
+#if CK_SPLIT_RASTER
+static void ck_page_draw_split(uint32_t w, uint32_t h)
+{
+    uint32_t page = ck.pg, keys[2] = {ck.keys[0], ck.keys[1]};
+    uint32_t pg = (page & 3u) - 1u, count = pg == 2u ? 9u : 4u;
+    uint8_t values[9];
+    for (uint32_t n = 0; n < count; ++n)
+        values[n] = (uint8_t)ck_get(CK_PAGE_FIELDS[pg][n]);
+    uint16_t black = C_BLACK;
+    for (unsigned band = 0; band < 2u; ++band) {
+        cv_window(w, h, band * SMK_CLIP_BAND_ROWS, SMK_CLIP_BAND_ROWS, black);
+        ck_page_paint(page, keys, values);
+        cv_commit_main_band(band);
+    }
+}
+#else
+static void ck_page_draw(void)
+{
+    ck_page_paint(ck.pg, ck.keys, NULL);
+}
+#endif
 /* every main loop pass (also between frames, for the arp timing) */
 CK_FN void smk_ck_poll(void)
 {

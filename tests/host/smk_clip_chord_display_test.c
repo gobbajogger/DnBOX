@@ -7,13 +7,13 @@
 #include "chord_font_types.inc"
 #include "felucca_font.h"
 #include "chord_metrics.inc"
+#include "ui_theme.h"
 static int32_t tw(const felucca_font_t *f, const char *s) { return text_w(f,s); }
 #define C_LINE 0x2222
-#define C_AMB 0xffff
 #define C_GRAY 0x8888
 static uint16_t dim(uint16_t c,int t) { (void)t; return c; }
-static void frame(int32_t x,int32_t y,int32_t w,int32_t h,uint16_t c)
-{ cv_rect(x,y,w,h,c); }
+static void surface_panel(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t face, uint16_t accent)
+{ (void)accent; cv_rect(x, y, w, h, face); }
 static char chord_draw[64], detail_draw[64];
 static unsigned draws, checks;
 static int32_t cv_text(int32_t x,int32_t y,const felucca_font_t *f,const char *s,uint16_t c)

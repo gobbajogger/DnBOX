@@ -13,7 +13,7 @@ import pathlib,sys
 src,out=map(pathlib.Path,sys.argv[1:])
 s=(src/'app/main_fm1.c').read_text()
 a=s.index('/* ------- clip mode screen:')
-b=s.index('static void ck_page_rows(',a)
+b=s.index('static void ck_page_paint(',a)
 (out/'chord_screen.inc').write_text(s[a:b])
 g=(src/'gfx.c').read_text(); u=(src/'app/ui.c').read_text()
 def fn(s,name):
