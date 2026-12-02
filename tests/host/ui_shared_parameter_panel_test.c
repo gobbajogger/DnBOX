@@ -95,8 +95,34 @@ static void break_actual_bank_feedback(void){
  draw_main();
  for(int x=10;x<116;x++)CHECK(fb[111*240+x]==swap16(SOUND_FACE));
 }
+static void break_slice_counts_in_overlays(void)
+{
+ for (unsigned light = 0; light < 2; ++light) {
+  setup(V_SEQ, PART_BRK);
+  pref_set(PR(R_PALETTE, 0, 0, 0), light ? NPALETTES - 1 : 1);
+  ui.help = B_SEQ + 1;
+  for (unsigned list = 0; list < 2; ++list) {
+   if (list) {
+    ui.help = 0;
+    button_tap(B_SEL);
+    CHECK(ui.overlay == O_LIST);
+   }
+   draw_header(); draw_main(); blit_hash[3] = 0; draw_knobs();
+   cv_begin(240, KNOB_H, SOUND_FACE);
+   char text[20];
+   for (int bank = 0; bank < 2; ++bank) {
+    put_i(put_s(text, bank ? "B SLICES " : "A SLICES "), brk_slice_count(&cur_pat()->brk, bank));
+    cv_text(105, vc(&FONT_T, 17 + bank * 14, 10), &FONT_T, text, C_GRAY);
+   }
+   for (int y = 15; y < 43; ++y)
+    for (int x = 105; x < 180; ++x)
+     CHECK(fb[(KNOB_Y + y) * 240 + x] == cv_px[y * 240 + x]);
+  }
+ }
+}
 int main(void){
  flat_surface_contract();bounded_selected_surfaces();break_actual_bank_feedback();
+ break_slice_counts_in_overlays();
  const int views[]={V_HOME,V_PART,V_FX,V_MIX,V_GLO,V_SONG,V_PERF,V_SEQ};
  for(unsigned v=0;v<sizeof views/sizeof views[0];v++)for(int part=0;part<NPARTS;part++){
   if(views[v]==V_PART&&part!=PART_BRK)continue;

@@ -402,12 +402,15 @@ static void picture_rule_cases(void)
         seq.pcue[PART_909]=NPAT-2;
         uint8_t prior_phase=seq.metro_view;
         seq.playing=1;seq.metro_view=0;eng_step[TRK_DRUM]=0;draw_header();
-        CHECK(fb[9*240+169]==swap16(C_DIM));
+        cv_begin(240,HDR_H,SOUND_FACE);
+        ui_pictogram(168,5,UI_G_PLAY,1,C_DIM);
+        for(int y=4;y<15;y++)for(int x=168;x<177;x++)
+            CHECK(fb[y*240+x]==cv_px[y*240+x]);
         uint32_t step=picture_pixels(fb,168,4,9,11);
         eng_step[TRK_DRUM]=1;now_ms+=1000;draw_header();
         CHECK(picture_pixels(fb,168,4,9,11)==step); /* audio phase, not track step/wall time */
-        seq.metro_view=1;draw_header();CHECK(fb[9*240+169]==swap16(C_WHITE));
-        seq.metro_view=5;draw_header();CHECK(fb[9*240+169]==swap16(C_HI));
+        seq.metro_view=1;draw_header();CHECK(fb[9*240+170]==swap16(C_WHITE));
+        seq.metro_view=5;draw_header();CHECK(fb[9*240+170]==swap16(C_HI));
         seq.metro_view=prior_phase;
         seq.playing=0;
     }
@@ -415,8 +418,8 @@ static void picture_rule_cases(void)
     palette_set(proj.set.palette);
     /* The current header uses this bounded triangle while playing; its
      * stopped square remains static regardless of audio clock phase. */
-    cv_begin(240,HDR_H,C_BLACK); play_icon(10,4,C_DIM);
-    for(int y=0;y<HDR_H;y++)for(int x=0;x<240;x++)if(cv_px[y*240+x]!=swap16(C_BLACK))CHECK(x>=10&&x<19&&y>=4&&y<15);
+    cv_begin(240,HDR_H,C_BLACK); ui_pictogram(10,5,UI_G_PLAY,1,C_DIM);
+    for(int y=0;y<HDR_H;y++)for(int x=0;x<240;x++)if(cv_px[y*240+x]!=swap16(C_BLACK))CHECK(x>=10&&x<19&&y>=5&&y<14);
     screen(V_HOME,PART_909,0); ui.msg_until=0; seq.metro_view=0; draw_header();
     for(int y=7;y<12;y++)for(int x=170;x<175;x++)CHECK(fb[y*240+x]==swap16(SOUND_GRAY));
     uint32_t stopped=picture_pixels(fb,168,4,9,11);

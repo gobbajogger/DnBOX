@@ -33,6 +33,18 @@ static int break_groove_pips(pref_t r,int value,int cx,uint16_t col)
     }
     return 1;
 }
+
+static UI_DRAW void break_seq_slice_counts(void)
+{
+    if (ui.view != V_SEQ || cur_page() != 0) return;
+    for (int bank = 0; bank < 2; ++bank) {
+        char text[20];
+        put_i(put_s(text, bank ? "B SLICES " : "A SLICES "),
+              (int)brk_slice_count(&cur_pat()->brk, bank));
+        cv_text(105, vc(&FONT_T, 17 + bank * 14, 10), &FONT_T, text, C_GRAY);
+    }
+}
+
 static void break_layout_controls(void)
 {
     static const int16_t centers[4]={32,90,149,207};
@@ -71,11 +83,5 @@ static void break_layout_controls(void)
         pref_value_of(r,val,num,unit);
         cell_value(cx,vc(&FONT_B,39,13),num,unit,touched?C_WHITE:C_HI);
     }
-    if(ui.view==V_SEQ&&pgi==0){
-        char t[20];
-        put_i(put_s(t,"A SLICES "),(int)brk_slice_count(&cur_pat()->brk,0));
-        cv_text(105,vc(&FONT_T,17,10),&FONT_T,t,C_GRAY);
-        put_i(put_s(t,"B SLICES "),(int)brk_slice_count(&cur_pat()->brk,1));
-        cv_text(105,vc(&FONT_T,31,10),&FONT_T,t,C_GRAY);
-    }
+    break_seq_slice_counts();
 }

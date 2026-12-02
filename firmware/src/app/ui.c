@@ -6516,11 +6516,7 @@ static UI_DRAW void draw_header(void)
     part_header_snapshot_t snapshot = {0};
     int cacheable = edit_step < 0 && !seq.ext && !ui.msg_until && ui.view == V_PART && (is_drum() || is_303()) &&
         ui.overlay == O_NONE && !ui.help &&
-        seq_cue_of(&seq, ui.part) < 0
-#if BOARD_SMK37
-        && !smk_clip_mode_on()
-#endif
-        ;
+        seq_cue_of(&seq, ui.part) < 0 && !clip_mode;
     if (cacheable) {
         snapshot.name = part_display(ui.part);
         if (is_303()) snapshot.name = bass_header_name();
@@ -6690,11 +6686,11 @@ static UI_DRAW void draw_header(void)
             put_i(b, shown);
             text_r(pickup?215:200, 3, &FONT_T, b, seq.ext ? C_AMB : C_HI);
         }
-        if(clip_mode || pickup) {
+        if(clip_mode || pickup || seq.playing) {
             uint8_t phase=seq.metro_view;
-            play_icon(pickup?177:168,4,!phase?C_DIM:phase<=4u?C_WHITE:C_HI);
-        } else if(seq.playing) play_icon(168,4,!seq.metro_view?C_DIM:seq.metro_view<=4u?C_WHITE:C_HI);
-        else cv_rect(170,7,5,5,SOUND_GRAY);
+            ui_pictogram(pickup ? 177 : 168, 5, UI_G_PLAY, 1,
+                          !phase ? C_DIM : phase <= 4u ? C_WHITE : C_HI);
+        } else cv_rect(170,7,5,5,SOUND_GRAY);
         if(ui.rec) dot(pickup?190:206,9,3,RGB(255,50,50));
         dv_header_battery(219, 5);
         if(ss!=SAVE_SAVED) dot(pickup?237:211,3,1,ss==SAVE_FAILED?RGB(255,70,70):C_AMB);
@@ -8413,6 +8409,8 @@ static UI_DRAW void draw_main(void)
 /* -------------------------------------------------------------- knob strip --- */
 static void cell_value(int cx, int y, const char *num, const char *unit, uint16_t c)
 {
+    /* The compact face has a partial lowercase alphabet for musical units. */
+    if (!strcmp_s(unit, "steps")) unit = "STEPS";
     int32_t w = tw(&FONT_B, num) + (unit[0] ? tw(&FONT_XS, unit) + 1 : 0), x = cx - w / 2;
     x = cv_text(x, y, &FONT_B, num, c);
     if (unit[0])
@@ -10503,6 +10501,7 @@ static UI_DRAW void draw_knobs(void)
             cell_value(cx-(r.kind==R_ENG && r.a==T_MST && r.c==MST_PUMP),
                        vc(&FONT_B,53,13),num,unit,touched?C_WHITE:C_HI);
     }
+    if (ui.part == PART_BRK && ui.overlay != O_ASK) break_seq_slice_counts();
     if(ui.view==V_SEQ && ui.overlay==O_NONE && !ui.help)draw_step_lane();
     cv_commit_knobs(3);
 }

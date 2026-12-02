@@ -278,7 +278,7 @@ static void required_no_raw(const char *screen) {
   raw_bad++;printf("RAW_VALUE screen=%s ref=%08x name=%s value=[%s]\n",screen,raw_seen[i].ref,raw_seen[i].name,raw_seen[i].num);}
 }
 static void required_unit_names(const char *screen) {
- static const char *const ok[]={"st","ms","s","Hz","kHz","dB","%","bpm","bar","steps","ct","oct","x"};
+ static const char *const ok[]={"st","ms","s","Hz","kHz","dB","%","bpm","bar","steps","STEPS","ct","oct","x"};
  for(unsigned i=0;i<unit_nseen;i++){const char *u=unit_seen[i].unit;int good=0;
   for(unsigned k=0;k<sizeof ok/sizeof*ok;k++)if(!strcmp(u,ok[k]))good=1;
   unitname_checks++;if(!good){unitname_bad++;printf("UNIT_NAME screen=%s ref=%08x value=[%s] unit=[%s]\n",screen,unit_seen[i].ref,unit_seen[i].num,u);}}
@@ -337,7 +337,7 @@ static void required_calm_text(const char *screen) {
    if(e->value&&o->value&&e->ref&&e->ref==o->ref){dupread_bad++;printf("DUP_READOUT screen=%s ref=%08x text=[%s]\n",screen,e->ref,t);break;}
    /* a repeated name inside one section/row band (24 px); group-scoped names under different
     * titled groups (Miami CARRIER WAVE vs XMOD WAVE) are separate controls */
-   static const char *const benign[]={"kHz","Hz","ms","dB","bpm","steps","oct","ON","OFF"};   /* units and list values */
+   static const char *const benign[]={"kHz","Hz","ms","dB","bpm","steps","STEPS","oct","ON","OFF"};   /* units and list values */
    int ok=0;for(unsigned i=0;i<sizeof benign/sizeof*benign;i++)if(!strcmp(t,benign[i]))ok=1;
    if(!ok&&!e->value&&!o->value&&letters(t)>=3&&abs(o->y-e->y)<=24){duplabel_bad++;printf("DUP_LABEL screen=%s text=[%s]\n",screen,t);break;}}
   if(e->value)dupread_checks++;else duplabel_checks++;}
