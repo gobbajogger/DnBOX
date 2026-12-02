@@ -1,0 +1,113 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -6,6 +6,9 @@
+ #include "s1c.h"
+ #include "../../../hal/fm_mac.h"
+ #include "s1u.h"
++#if DNBOX_DIAG_S1_XL_H16_INLINE
++#include "s1_h16_bits.h"
++#endif
+ #include "../../x0x_cold.h"
+ #include <string.h>
+ #ifndef S1C_NO_SEQ
+@@ -1653,11 +1656,19 @@
+     int i = (int)pos; float f = pos - (float)i;
+     int j = i + 1 == d->len ? 0 : i + 1;
+     const uint16_t *b = (const uint16_t *)d->buf;
++#if DNBOX_DIAG_S1_XL_H16_INLINE
++    return s1_h16_decode(b[i]) * (1.0f - f) + s1_h16_decode(b[j]) * f;
++#else
+     return s1u_h16_get(b[i]) * (1.0f - f) + s1u_h16_get(b[j]) * f;
++#endif
+ }
+ static S1_SETUP_CODE(xl_tick) float xl_tick(s1c_dline *d, float in, float del, float fb)
+ {
++#if DNBOX_DIAG_S1_XL_H16_INLINE
++    ((uint16_t *)d->buf)[d->w] = s1_h16_encode(in + d->prev * fb);
++#else
+     ((uint16_t *)d->buf)[d->w] = s1u_h16_put(in + d->prev * fb);
++#endif
+     float o = xl_read(d, del);
+     if (++d->w == d->len) d->w = 0;
+     d->prev = o;
+--- a/firmware/src/dsp/s1c/s1u.c
++++ b/firmware/src/dsp/s1c/s1u.c
+@@ -2,6 +2,7 @@
+ /* Synth One shared units (see s1u.h). The control laws are the compact engine's; moving them here
+  * changes no output (checked bit-exact against the inline versions on the device configuration). */
+ #include "s1u.h"
++#include "s1_h16_bits.h"
+ #include "../../../hal/fm_mac.h"
+ #ifdef X0X_S1C
+ #include "s1c_config.h"
+@@ -406,30 +407,14 @@
+ 
+ /* ---- half floats ---- */
+ typedef union { float f; uint32_t u; } s1u_fb;
+-static inline __attribute__((always_inline)) uint16_t h16_encode(float x)
+-{
+-    s1u_fb b; b.f = x;
+-    uint32_t a = (b.u & 0x7FFFFFFFu) + 0x1000u;          /* round the dropped 13 bits */
+-    uint32_t e = a >> 23;
+-    if (e < 113) return 0;
+-    if (e > 142) a = 142u << 23 | 0x7FFFFFu;
+-    return (uint16_t)((b.u >> 16 & 0x8000u) | ((a >> 13) - (112u << 10)));
+-}
+-static inline __attribute__((always_inline)) float h16_decode(uint16_t h)
+-{
+-    s1u_fb b;
+-    b.u = h & 0x7FFFu ? (uint32_t)(h & 0x8000u) << 16 | ((uint32_t)(h & 0x7FFFu) + (112u << 10)) << 13 : 0u;
+-    return b.f;
+-}
+-
+ uint16_t S1_SETUP_CODE(s1u_h16_put) s1u_h16_put(float x)
+ {
+-    return h16_encode(x);
++    return s1_h16_encode(x);
+ }
+ 
+ float S1_SETUP_CODE(s1u_h16_get) s1u_h16_get(uint16_t h)
+ {
+-    return h16_decode(h);
++    return s1_h16_decode(h);
+ }
+ 
+ /* ---- widen ---- */
+@@ -442,9 +427,9 @@
+     for (int q = 0; q < 3; q++) {            /* Schroeder allpass, g = WAP_G */
+         int w = wd->w[q];
+ #if DNBOX_DIAG_S1_WIDEN_H16_INLINE
+-        float d = h16_decode(wb[w]);
++        float d = s1_h16_decode(wb[w]);
+         float v = fm_mac_add(d0, WAP_G, d);
+-        wb[w] = h16_encode(v);
++        wb[w] = s1_h16_encode(v);
+ #else
+         float d = s1u_h16_get(wb[w]);
+         float v = fm_mac_add(d0, WAP_G, d);
+--- /dev/null
++++ b/firmware/src/dsp/s1c/s1_h16_bits.h
+@@ -0,0 +1,23 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++#ifndef DNBOX_S1_H16_BITS_H
++#define DNBOX_S1_H16_BITS_H
++#include <stdint.h>
++/* Private bit codec for the existing Synth One delay/widen storage format. */
++typedef union { float f; uint32_t u; } s1_h16_bits_u;
++static inline __attribute__((always_inline)) uint16_t s1_h16_encode(float x)
++{
++    s1_h16_bits_u b; b.f = x;
++    uint32_t a = (b.u & 0x7FFFFFFFu) + 0x1000u;          /* round the dropped 13 bits */
++    uint32_t e = a >> 23;
++    if (e < 113) return 0;
++    if (e > 142) a = 142u << 23 | 0x7FFFFFu;
++    return (uint16_t)((b.u >> 16 & 0x8000u) | ((a >> 13) - (112u << 10)));
++}
++static inline __attribute__((always_inline)) float s1_h16_decode(uint16_t h)
++{
++    s1_h16_bits_u b;
++    b.u = h & 0x7FFFu ? (uint32_t)(h & 0x8000u) << 16 | ((uint32_t)(h & 0x7FFFu) + (112u << 10)) << 13 : 0u;
++    return b.f;
++}
++
++#endif
