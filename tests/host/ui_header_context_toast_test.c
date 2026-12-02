@@ -125,6 +125,9 @@ static void check_save_marks(int light)
         ui.save_failed = state == SAVE_FAILED;
         CHECK(save_state() == state);
         draw_header();
+        uint16_t ink = state == SAVE_FAILED ? (light ? RGB(166,45,33) : RGB(255,70,70)) :
+                       state == SAVE_QUEUED ? SOUND_AMBER : state == SAVE_UNSAVED ? SOUND_GRAY : SOUND_FACE;
+        CHECK(fb[3 * 240 + 211] == swap16(ink));
         for (int y = 1; y < 6; ++y)
             for (int x = 209; x < 214; ++x)
                 if (fb[y * 240 + x] != swap16(SOUND_FACE))

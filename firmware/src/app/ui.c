@@ -6486,6 +6486,8 @@ static UI_DRAW void draw_header(void)
     char b[24];
     int32_t x;
     int ss = save_state();
+    uint16_t save_ink = ss == SAVE_FAILED ? (ui_theme_light ? RGB(166,45,33) : RGB(255,70,70)) :
+                        ss == SAVE_QUEUED ? SOUND_AMBER : SOUND_GRAY;
     int edit_step = lock_step();
     int pickup = ui.msg[0] == 'P' && ui.msg[1] == 'I' && ui.msg[2] == 'C' &&
                  ui.msg[3] == 'K' && ui.msg[4] == ' ';
@@ -6605,12 +6607,11 @@ static UI_DRAW void draw_header(void)
             const char *label=header_save_label(ss);
             const felucca_font_t *font=pickup?&FONT_S:&FONT_B;
             int left=4+tw(font,name)+6,width=tw(&FONT_XS,label)+10;
-            uint16_t ink=ss==SAVE_FAILED?RGB(255,70,70):C_AMB;
             if(left+width<=130) {
-                cv_rect(left,3,width,13,ink);
+                cv_rect(left,3,width,13,save_ink);
                 text_c(left+width/2,vc(&FONT_XS,3,13),&FONT_XS,label,C_BLACK);
             } else if(left+11<=130) {
-                cv_rect(left,3,11,13,ink);
+                cv_rect(left,3,11,13,save_ink);
                 text_c(left+5,vc(&FONT_XS,3,13),&FONT_XS,ss==SAVE_FAILED?"!":ss==SAVE_QUEUED?"Q":"*",C_BLACK);
             }
         }
@@ -6672,14 +6673,14 @@ static UI_DRAW void draw_header(void)
         if (ss != SAVE_SAVED) {
             int mark = pickup ? 235 : 209;
             if (ss == SAVE_FAILED) {
-                cv_rect(mark+2,1,1,3,C_WHITE);
-                cv_rect(mark+2,5,1,1,C_WHITE);
+                cv_rect(mark+2,1,1,3,save_ink);
+                cv_rect(mark+2,5,1,1,save_ink);
             } else if (ss == SAVE_QUEUED) {
-                cv_rect(mark,1,5,1,C_AMB);
-                cv_rect(mark+1,2,3,2,C_AMB);
-                cv_rect(mark,4,5,1,C_AMB);
+                cv_rect(mark,1,5,1,save_ink);
+                cv_rect(mark+1,2,3,2,save_ink);
+                cv_rect(mark,4,5,1,save_ink);
             } else
-                dot(mark+2,3,2,C_AMB);
+                dot(mark+2,3,2,save_ink);
         }
         cv_commit_header();
         if (cacheable) { part_header_snapshot = snapshot; part_header_snapshot_valid = 1; }
@@ -8246,6 +8247,10 @@ static void cv_tape_scene_end(cv_tape_scene *scene);
 #endif
 static UI_DRAW void draw_main(void)
 {
+    /* Page and part changes must not retarget an edit that is still fading. */
+    if (ui.touched >= 0 && ui.touched < 4 && ui.touch_kind != R_NONE &&
+        (pg.n <= 0 || !matrix_touch_matches(pg.r[cur_page()][ui.touched], ui.touched)))
+        ui.touched = -1;
     int band, readout = ui.touched >= 0 && (int32_t)(ui.touch_until - plat_ms()) > 0 &&
                         ui.overlay == O_NONE && !ui.help &&
                         (ui.touched >= 4 || pg.n <= 0 || pg.r[cur_page()][ui.touched].kind != R_NONE);   /* never an empty readout */

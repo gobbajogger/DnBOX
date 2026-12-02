@@ -65,7 +65,11 @@ static void check_bound_touch(int view, int part, int light)
     CHECK(ui.touched == 1);
     ui_frame();
     memcpy(touched, fb, sizeof touched);
-    shot(view == V_SEQ ? "bound-seq" : "bound-gen");
+    char name[48];
+    snprintf(name, sizeof name, "bass-%c-%s-focused-%s",
+             part == PART_303A ? 'a' : 'b', view == V_SEQ ? "seq" : "gen",
+             light ? "light" : "dark");
+    shot(name);
     now_ms = ui.touch_until;
     ui_frame();
     CHECK(ui.touched == -1);
@@ -75,6 +79,21 @@ static void check_bound_touch(int view, int part, int light)
                  KNOB_H * 240 * sizeof *fb));
 }
 
+static void check_page_change_clears_touch(void)
+{
+    setup(V_SEQ, PART_303A);
+    now_ms += 128;
+    enc_acc[EN_K1] = 1;
+    ui_input_only();
+    CHECK(ui.touched == 0 && ui.touch_kind != R_NONE);
+    int page = cur_page();
+    enc_acc[EN_SELECT] = 1;
+    ui_input_only();
+    CHECK(cur_page() != page);
+    CHECK((int32_t)(ui.touch_until - plat_ms()) > 0);
+    ui_frame();
+    CHECK(ui.touched == -1);
+}
 int main(void)
 {
     for (int light = 0; light < 2; ++light)
@@ -84,6 +103,7 @@ int main(void)
             check_bound_touch(V_SEQ, part, light);
             check_bound_touch(V_GEN, part, light);
         }
+    check_page_change_clears_touch();
     printf("bass readout: %u checks PASS\n", checks);
     return 0;
 }
