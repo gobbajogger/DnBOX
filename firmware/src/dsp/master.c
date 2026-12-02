@@ -367,8 +367,16 @@ static int master_zero_words(const float *p, unsigned n)
 }
 static int master_settled_zero(master_t *m, const float *l, const float *r, int n, float volume)
 {
-    if (n < 24 || m->comp_on || m->pot[MST_MODE] ||
+    if (n < 24 || m->pot[MST_MODE] ||
         !(volume > 0.0f && volume <= 1.0f) || m->vol_cur != volume) return 0;
+    /* A settled, silent compressor still clocks its control counter,
+     * but its six zero signal memories and makeup gain are fixed points. */
+    if (m->comp_on &&
+        (((fm_bits_t){.f = m->ms}.u | (fm_bits_t){.f = m->gr}.u |
+          (fm_bits_t){.f = m->want}.u | (fm_bits_t){.f = m->pump}.u |
+          (fm_bits_t){.f = m->pump_tgt}.u | (fm_bits_t){.f = m->g_step}.u) ||
+         !(m->g_lin > 0.0f && m->g_lin <= 16.0f && m->g_lin == m->makeup) ||
+         m->cr >= MST_CR)) return 0;
     if (!master_zero_words(l, (unsigned)n) || !master_zero_words(r, (unsigned)n)) return 0;
     if (m->pot[MST_LIMIT]) {
         if (!(m->gain > 0.0f && m->gain <= 1.0f) ||
@@ -403,6 +411,7 @@ static int master_settled_zero(master_t *m, const float *l, const float *r, int 
         m->hold = hold;
         m->la_pos = (m->la_pos + (n & (MST_LA - 1))) & (MST_LA - 1);
     }
+    if (m->comp_on) m->cr = (m->cr - (unsigned)n) & (MST_CR - 1u);
     m->gr_view = 0.0f > m->gr_view ? 0.0f : m->gr_view * 0.93f;
     return 1;
 }
