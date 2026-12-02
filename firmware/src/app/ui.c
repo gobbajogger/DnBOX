@@ -6571,9 +6571,25 @@ static UI_DRAW void draw_header(void)
     part_header_snapshot_valid = 0;
     cv_begin(240, HDR_H, C_BLACK);
     night_panel(0,0,240,HDR_H,0);
-    if (ui.msg_until && (int32_t)(ui.msg_until - plat_ms()) > 0 && !pickup && !cancel_pattern_cue()) {   /* what a button just did */
+    int message = ui.msg_until && (int32_t)(ui.msg_until - plat_ms()) > 0;
+    int next = message && !memcmp(ui.msg, "NEXT: PAT ", 10);
+    const char *context = cancel_pattern_cue() ? ui.msg : NULL;
+    /* Routine status uses the ordinary context field. The queued-pattern
+     * graphic still belongs to the dedicated SMC and clip display routes. */
+    if (message && !pickup && !clip_mode) {
+        if (!memcmp(ui.msg, "SAVED", sizeof "SAVED")) context = ui.msg;
+        else if (next
+#if BOARD_SMK37
+                 && !smc_ui_active()
+#endif
+                 ) {
+            put_s(put_s(b, "> P"), ui.msg + 10);
+            context = b;
+        }
+    }
+    if (message && !pickup && !context) {
         cv_rect(0, 0, 240, HDR_H - 1, part_col());
-        if (!memcmp(ui.msg, "NEXT: PAT ", 10)) {
+        if (next) {
             unsigned pattern=(uint8_t)(ui.msg[10]-'0');
             if (ui.msg[11]) pattern=pattern*10u+(uint8_t)(ui.msg[11]-'0');
             put_s(put_s(b, "> "), ui.msg+10);
@@ -6589,7 +6605,7 @@ static UI_DRAW void draw_header(void)
                 }
             }
             cv_text(x+18,vc(&FONT_B,0,HDR_H-1),&FONT_B,b,C_BLACK);
-        } else {   /* #800 NEXT pattern glyph; other messages keep #806's long-text font fallback */
+        } else {
             /* Reserve the same battery cell as ordinary R22 headers. Long
              * About identities use two tiny-font rows, not clipped text. */
             const felucca_font_t *font = tw(&FONT_B, ui.msg) <= 206 ? &FONT_B : &FONT_XS;
@@ -6614,7 +6630,7 @@ static UI_DRAW void draw_header(void)
         cv_commit_header();
         return;
     }
-    if ((!pickup && !cancel_pattern_cue()) || (int32_t)(ui.msg_until - plat_ms()) <= 0)
+    if (!message)
         ui.msg_until = pickup = 0;
     { /* All status headers use R22; retain pickup and clip identities below. */
         const char *name=ui.view==V_PART?part_display(ui.part):
@@ -6661,8 +6677,8 @@ static UI_DRAW void draw_header(void)
             cv_text(132,4,&FONT_T,smk_ck_ext()?"EXT":"INT",smk_ck_ext()?C_AMB:SOUND_GRAY);
         } else
 #endif
-        if(cancel_pattern_cue() && edit_step<0)
-            cv_text_clip(128,4,&FONT_T,ui.msg,C_AMB,126,168);
+        if(context && edit_step<0)
+            cv_text_clip(128,4,&FONT_T,context,C_AMB,126,168);
         else {
             char pattern[16];
             int header_part=part_view()?ui.part:PART_909;
@@ -7863,7 +7879,10 @@ static UI_DRAW void draw_readout(void)
             }
         }
         ly = vc(vf, by, bh);
-        cv_rect(bx, by, bw, bh, C_BLACK);
+        if (is_303() && (ui.view == V_SEQ || ui.view == V_GEN))
+            cv_rect(0, by, 240, BAND_H - by, C_BLACK);
+        else
+            cv_rect(bx, by, bw, bh, C_BLACK);
         frame(bx, by, bw, bh, part_col());
         cv_text(bx + 12, vc(&FONT_B, by, bh), &FONT_B, nm, C_GRAY);
         w = tw(vf, num);
