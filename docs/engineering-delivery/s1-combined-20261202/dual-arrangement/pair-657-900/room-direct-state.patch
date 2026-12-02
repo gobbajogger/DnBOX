@@ -1,0 +1,34 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -3137,8 +3137,18 @@
+     }
+     const float h0 = s->hpk[0] * 2.0f, h1 = s->hpk[1], h2 = s->hpk[2];
+ #if S1C_RVB && S1C_RVB_DEC > 1
++#if DNBOX_DIAG_S1_ROOM_DIRECT_STATE
++    /* Only this render owner sees these decimator memories. Advance them
++     * in place instead of copying all six words in and out of a 1-frame
++     * call. The network and write order are unchanged. */
++    float *const ra = s->ra, *const r0 = s->r0, *const r1 = s->r1;
++#if defined(X0X_HOST) && defined(DNBOX_TEST_ROOM_DIRECT_STATE)
++    s1_direct_room_frames += count;
++#endif
++#else
+     float ra[2] = {s->ra[0],s->ra[1]};
+     float r0[2] = {s->r0[0],s->r0[1]}, r1[2] = {s->r1[0],s->r1[1]};
++#endif
+     int rk = s->rk;
+ #endif
+ #if DNBOX_DIAG_S1_ROOM_INLINE_HP
+@@ -3269,10 +3279,12 @@
+     }
+ #if S1C_RVB && S1C_RVB_DEC > 1
+     s->rk = rk;
++#if !DNBOX_DIAG_S1_ROOM_DIRECT_STATE
+     s->ra[0] = ra[0];s->ra[1] = ra[1];
+     s->r0[0] = r0[0];s->r0[1] = r0[1];
+     s->r1[0] = r1[0];s->r1[1] = r1[1];
+ #endif
++#endif
+     span->room_twin = room_twin;
+ #undef cm
+ #undef cr

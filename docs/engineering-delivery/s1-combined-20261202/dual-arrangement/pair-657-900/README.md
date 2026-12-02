@@ -225,3 +225,65 @@ All four runs verified actual load and virtual NOR unchanged. The clean
 control's PCM differs when the guard changes state, so do not infer
 native sound parity. The 720 B XIP recovery is real but the runtime
 tradeoff is rejected. No defaults, release or hardware changes.
+
+## Independent exact 808 and Room state cuts
+
+Both are isolated diagnostics. No combinations, defaults, thresholds or
+deployment are implied by these independent results.
+
+### 808 cymbal high-pass state
+
+[Two-stage patch](d8-cym-hp1-stage.patch) keeps the two hot recurrences
+in their private body and combine loops. The third sustain stage
+remains unchanged because its standalone register allocation spilled,
+and the all-three native image exceeded XIP by 72 B. Exact host kits
+matched output and DSP state across 8,404,765 frames and 6,336 forced
+quiet-boundary cases in each of three configurations. Native body and
+combine no longer call the per-sample high-pass helper; sustain still
+does. Pro/Elite ELF SHA-256:
+
+- `e95721476a0c36378e6a5f7053c5b41a116af1e8b2485742e5c68d494a9ac214`
+- `be89343f2c51a90c0b22275cf960cbf8166ede2fcdd976e1f8a45e6c6065a7a7`
+
+XIP free 68 / 60 B on Pro/Elite; pool margin 688 B, 51,200 B permanent,
+84,816 B delay-backed, full delay ring and zero extra queue. Both
+relocation checks passed for 6,976 transfers.
+
+| Exact 8.5 s load | Pro baseline → candidate peak / XRUN / bad DMA | Elite baseline → candidate peak / XRUN / bad DMA |
+| --- | --- | --- |
+| #657 + #900 held | 13.019 ms / 170 / 337 → 12.889 ms / 161 / 322 | 12.964 ms / 168 / 335 → 12.931 ms / 162 / 323 |
+| Dual #827 held | 13.510 ms / 175 / 350 → 13.443 ms / 175 / 350 | 13.487 ms / 175 / 350 → 13.453 ms / 175 / 350 |
+| Dual #900 authored ARP | 13.743 ms / 165 / 329 → 13.683 ms / 163 / 325 | 13.769 ms / 165 / 329 → 13.684 ms / 163 / 325 |
+| #827 + Chicago control | 10.650 → 10.663 ms / 0 / 0 | 10.660 → 10.663 ms / 0 / 0 |
+
+The held cases score 669 independent edges per run, ARP 668 and clean
+control 671. The three heavy rows invoke the guard once on each model;
+the clean controls have no guard and identical raw PCM to their
+controls. Actual load and unchanged virtual NOR verified.
+
+### Room decimator state in place
+
+[Room patch](room-direct-state.patch) retains all Room coefficients,
+smoothing, network and arithmetic. It avoids copying six private float
+words into and back from each single-frame helper call, without new
+state or scratch. Red test caught no admissions; with the patch, host
+PCM, voice, RNG/LFO and four Room decimator state fields matched for
+906 presets and 13 live edits, with 6,698,058 / 245,024 admitted frames.
+Pro ELF is
+`1de3d20e4d9167e64846391071e9f9240659eb9d75e9796170c0c1d1541ff160`.
+XIP free 260 B, pool margin 688 B, permanent 51,096 B, delay-backed
+84,736 B, no queue, 6,977 relative transfers checked.
+
+| Pro 8.5 s load | Baseline → Room peak | XRUN | Bad independent edges |
+| --- | ---: | ---: | ---: |
+| #657 + #900 held | 13.019 → 12.899 ms | 170 → 162 | 337 → 323 / 669 |
+| Dual #827 held | 13.510 → 13.444 ms | 175 → 176 | 350 → 351 / 669 |
+| Dual #900 authored ARP | 13.743 → 13.664 ms | 165 → 162 | 329 → 324 / 668 |
+| #827 + Chicago control | 10.650 → 10.661 ms | 0 → 0 | 0 → 0 / 671 |
+
+Strict replays used complete artifacts after an out-of-space capture
+was discarded. All loads and unchanged virtual NOR verified. Clean
+control guard stays zero and PCM matches exactly. All three heavy
+rows still invoke the guard. Room alone is not a universal improvement;
+a two-board combined experiment is separate. No physical hardware or
+shipping changes.
