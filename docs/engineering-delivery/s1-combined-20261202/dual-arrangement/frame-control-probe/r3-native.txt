@@ -11,6 +11,6 @@ XDATA: 8078 B of 8192 (flash 0xad000), 114 B spare
 FITTAB: 4817 B of 4864 (flash 0x9bc00), 47 B spare
 DNR3: 5480 B blob at 0x20b5000, link id 0x99acb7c7
 FDATA: 5480 B of 8192 (flash 0xb9000), 2712 B spare
-app      /tmp/dnperf/frame-control-probe/host/build/framecompact-pro/smk37/x0x.bin  552236 B
-loader   /tmp/dnperf/frame-control-probe/host/build/framecompact-pro/smk37/loader/ota.bin  8319 B
-package  /tmp/dnperf/frame-control-probe/host/build/framecompact-pro/x0x-smk37.fwsc  668948 B, identity SMK-37 Pro_900, board smk37
+app      frame-control-probe/host/build/framecompact-pro/smk37/x0x.bin  552236 B
+loader   frame-control-probe/host/build/framecompact-pro/smk37/loader/ota.bin  8319 B
+package  frame-control-probe/host/build/framecompact-pro/x0x-smk37.fwsc  668948 B, identity SMK-37 Pro_900, board smk37

@@ -1,0 +1,8 @@
+XIP free: 24 B
+pool margin: 688 B
+C1 VMA 0x01c00ebc..0x01c013a8, load 0x02086880; BLE gap 1112 B
+One short local tom call and four register calls to named delay-lease-aware targets.
+XIP free: 16 B
+pool margin: 688 B
+C1 VMA 0x01c00ebc..0x01c013a8, load 0x02086888; BLE gap 1112 B
+One short local tom call and four register calls to named delay-lease-aware targets.
