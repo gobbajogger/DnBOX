@@ -1,0 +1,12 @@
+shared
+Permanent code 50976 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6963 independently decoded relative transfers
+XIP free: 372 B
+eight
+Permanent code 50976 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6963 independently decoded relative transfers
+XIP free: 372 B
+compact
+Permanent code 50836 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6961 independently decoded relative transfers
+XIP free: 516 B

@@ -1,0 +1,184 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -570,6 +570,53 @@
+ #endif
+     return fm_mac_add((1.0f - v->kbal) * o[0], v->kbal, o[1]);
+ }
++#if DNBOX_DIAG_S1_PHASE_TILE
++#if !S1_GENERIC_MORPH_CACHE || !DNBOX_DIAG_S1_SAMPLE_GROUP || !DNBOX_S1_WORK_SPLIT || !S1C_NO_SEQ
++#error "This experiment is scheduled only for the owner-serial generic poly path"
++#endif
++typedef struct {
++    float terms[7];
++    uint8_t used, count;
++} s1_phase_slot;
++typedef struct {
++    s1_phase_slot slots[S1C_VOICES];
++    unsigned left;
++} s1_phase_tile;
++#ifdef X0X_HOST
++static unsigned s1_phase_tiled_frames;
++#endif
++static __attribute__((noinline)) S1_GENERIC_CODE(phase_tile_side)
++uint32_t phase_tile_side(uint32_t phase, uint32_t step, float dt, int shape,
++    float fraction, int bl, float vamp, float vol, float *out, unsigned n)
++{
++    for (unsigned i=0; i<n; ++i)
++        out[i]=morph_decoded(&phase,dt,shape,fraction,bl,step)*vamp*vol;
++    return phase;
++}
++static __attribute__((noinline)) S1_GENERIC_CODE(phase_fill)
++void phase_fill(const s1c *s, s1c_voice *v, int bl, float *out, unsigned n)
++{
++    float lhs[7];
++    v->ph[0]=phase_tile_side(v->ph[0],v->osc_step[0],v->osc_dt[0],
++      s->prepared_voice.osc_kind[0],s->prepared_voice.osc_frac[0],bl,v->vamp,P(VOL1),lhs,n);
++    v->ph[1]=phase_tile_side(v->ph[1],v->osc_step[1],v->osc_dt[1],
++      s->prepared_voice.osc_kind[1],s->prepared_voice.osc_frac[1],bl,v->vamp,P(VOL2),out,n);
++    const float bal=v->kbal,opp=1.0f-bal;
++    for (unsigned i=0;i<n;++i) out[i]=fm_mac_add(opp*lhs[i],bal,out[i]);
++#ifdef X0X_HOST
++    __atomic_add_fetch(&s1_phase_tiled_frames,n,__ATOMIC_RELAXED);
++#endif
++}
++#define PHASE_KERNEL_FORMAL , s1_phase_slot *phase, unsigned s1_phase_left
++#define PHASE_KERNEL_NULL , NULL, 0u
++#define PHASE_GROUP_FORMAL , s1_phase_tile *tile
++#define PHASE_GROUP_NULL , NULL
++#else
++#define PHASE_KERNEL_FORMAL
++#define PHASE_KERNEL_NULL
++#define PHASE_GROUP_FORMAL
++#define PHASE_GROUP_NULL
++#endif
+ static float morph(uint32_t *ph, float hz, float pos, int bl, float sr)
+ {
+     float dt = hz / sr;
+@@ -1039,7 +1086,7 @@
+ 
+ #if DNBOX_DIAG_STEADY_VOICE
+ static inline __attribute__((always_inline)) float voice_run_kernel_mode(s1c *s, s1c_voice *v,
+-                                                                        int prepared, int steady_edge)
++                                                                        int prepared, int steady_edge PHASE_KERNEL_FORMAL)
+ #else
+ static float voice_run_kr(s1c *s, s1c_voice *v)
+ #endif
+@@ -1154,7 +1201,22 @@
+     } else
+ #endif
+ #if S1_GENERIC_MORPH_CACHE
++#if DNBOX_DIAG_S1_PHASE_TILE
++    {
++        if (phase && phase->used < phase->count) {
++            y=phase->terms[phase->used++];
++        } else if (phase && v->kc >= 4 && s1_phase_left >= 4) {
++            unsigned count=s1_phase_left < (unsigned)v->kc ? s1_phase_left : (unsigned)v->kc;
++            if(count>7) count=7;
++            phase_fill(s,v,bl,phase->terms,count);
++            phase->used=1;
++            phase->count=(uint8_t)count;
++            y=phase->terms[0];
++        } else y=osc_pair(s,v,bl);
++    }
++#else
+         y = osc_pair(s, v, bl);
++#endif
+ #else
+         y = osc_pair(v, P(I1), P(I2), P(VOL1), P(VOL2), bl);
+ #endif
+@@ -1273,7 +1335,7 @@
+     return fm_mac_add(y, P(FMIX), fo - y);
+ }
+ #if DNBOX_DIAG_STEADY_VOICE
+-#define voice_run_kernel(s, v, prepared) voice_run_kernel_mode(s, v, prepared, 0)
++#define voice_run_kernel(s, v, prepared) voice_run_kernel_mode(s, v, prepared, 0 PHASE_KERNEL_NULL)
+ #if DNBOX_DIAG_LOWCUT_KERNEL
+ #ifdef X0X_HOST
+ volatile uint32_t s1c_half_frames;
+@@ -1294,7 +1356,7 @@
+ #ifdef X0X_HOST
+     __atomic_fetch_add(&s1c_steady_edge_frames, 1u, __ATOMIC_RELAXED);
+ #endif
+-    return voice_run_kernel_mode(s, v, 1, 1);
++    return voice_run_kernel_mode(s, v, 1, 1 PHASE_KERNEL_NULL);
+ }
+ #endif
+ 
+@@ -1368,7 +1430,7 @@
+ #if DNBOX_DIAG_S1_INLINE_DISPATCH
+ static __attribute__((noinline)) S1_GENERIC_CODE(voice_run_generic) float voice_run_generic(s1c *s, s1c_voice *v
+ #if DNBOX_DIAG_S1_SAMPLE_GROUP
+-        , int grouped, float sum
++        , int grouped, float sum PHASE_GROUP_FORMAL
+ #endif
+ )
+ {
+@@ -1377,9 +1439,21 @@
+      * grouped path traverses the existing serial slot order for one frame.
+      * Keep one native generic kernel, not a duplicated pair body. */
+     const s1c_voice *end = v + (grouped ? S1C_VOICES : 1u);
++#if DNBOX_DIAG_S1_PHASE_TILE
++    s1_phase_slot *slot = tile ? tile->slots : NULL;
++    const unsigned left = tile ? tile->left : 0;
++#endif
+     for (; v < end; ++v) {
++#if DNBOX_DIAG_S1_PHASE_TILE
++        s1_phase_slot *phase = slot;
++        if (slot) ++slot;
++#endif
+         if (grouped && (v->root == -1 || !v->stage)) continue;
++#if DNBOX_DIAG_S1_PHASE_TILE
++        const float term = voice_run_kernel_mode(s, v, 0, 0, phase, left);
++#else
+         const float term = voice_run_kernel(s, v, 0);
++#endif
+         if (!grouped) return term;
+         sum += term;
+     }
+@@ -1419,7 +1493,7 @@
+ #if DNBOX_DIAG_S1_INLINE_DISPATCH
+     return S1_GENERIC_ENTRY(voice_run_generic)(s, v
+ #if DNBOX_DIAG_S1_SAMPLE_GROUP
+-        , 0, 0.0f
++        , 0, 0.0f PHASE_GROUP_NULL
+ #endif
+     );
+ #else
+@@ -3485,6 +3559,20 @@
+     s1u_lfo split_seed[2];
+ #endif
+ #endif
++#if DNBOX_DIAG_S1_PHASE_TILE
++    s1_phase_tile phase_tile;
++    /* Four smoothed controls are consumed by the oscillator pair. The
++     * admission certificate is immutable within this backend call. A
++     * possible worker claim stays on the original path for the full call. */
++    unsigned phase_enabled = !work && !s->prepared_voice.active;
++    for (unsigned j=0;j<moving_n;++j) {
++        const unsigned id=s1c_smid[moving[j]];
++        if (id==I1 || id==I2 || id==VOL1 || id==VOL2) phase_enabled=0;
++    }
++    if (phase_enabled)
++        for (unsigned j=0;j<S1C_VOICES;++j)
++            phase_tile.slots[j].used=phase_tile.slots[j].count=0;
++#endif
+     for (f = 0; f < n; f++) {
+ #if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
+ #if DNBOX_S1_LAZY_PEER
+@@ -3735,8 +3823,16 @@
+                  && f >= lower_end
+ #endif
+         )
++        {
++#if DNBOX_DIAG_S1_PHASE_TILE
++            if (phase_enabled) phase_tile.left=n-f;
++            y = S1_GENERIC_ENTRY(voice_run_generic)(s, s->v, 1, y,
++                     phase_enabled ? &phase_tile : NULL);
++#else
+             y = S1_GENERIC_ENTRY(voice_run_generic)(s, s->v, 1, y);
+ #endif
++        }
++#endif
+         else for (i =
+ #if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
+                   f<lower_end?DNBOX_S1_SPLIT_START:

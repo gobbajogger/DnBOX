@@ -1,0 +1,6 @@
+dnbox-pc-count,0,01c0f230,6540
+dnbox-pc-count,0,01c0f80e,3276
+dnbox-pc-count,0,01c0f82c,3264
+dnbox-pc-count,1,01c0f230,6558
+dnbox-pc-count,1,01c0f80e,3282
+dnbox-pc-count,1,01c0f82c,3276

@@ -1,0 +1,3 @@
+prepared voice code exceeds RAMHOT
+global delay ring reaches CRT status
+region `XIP' overflowed by 840 bytes
