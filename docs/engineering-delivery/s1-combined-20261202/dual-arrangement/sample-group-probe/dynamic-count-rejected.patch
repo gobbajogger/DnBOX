@@ -1,0 +1,60 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1366,9 +1366,27 @@
+ #endif
+ 
+ #if DNBOX_DIAG_S1_INLINE_DISPATCH
+-static __attribute__((noinline)) S1_GENERIC_CODE(voice_run_generic) float voice_run_generic(s1c *s, s1c_voice *v)
+-{
++static __attribute__((noinline)) S1_GENERIC_CODE(voice_run_generic) float voice_run_generic(s1c *s, s1c_voice *v
++#if DNBOX_DIAG_S1_SAMPLE_GROUP
++        , unsigned count, float sum
++#endif
++)
++{
++#if DNBOX_DIAG_S1_SAMPLE_GROUP
++    /* A zero count is the original single-voice raw-term call. Nonzero
++     * count traverses the existing serial slot order for a full frame.
++     * Keep one native generic kernel, not a duplicated pair body. */
++    const s1c_voice *end = v + (count ? count : 1u);
++    for (; v < end; ++v) {
++        if (count && (v->root == -1 || !v->stage)) continue;
++        const float term = voice_run_kernel(s, v, 0);
++        if (!count) return term;
++        sum += term;
++    }
++    return sum;
++#else
+     return voice_run_kernel(s, v, 0);
++#endif
+ }
+ 
+ /* Keep the generic state machine's register frame off prepared calls. */
+@@ -1399,7 +1417,11 @@
+ #endif
+     }
+ #if DNBOX_DIAG_S1_INLINE_DISPATCH
+-    return S1_GENERIC_ENTRY(voice_run_generic)(s, v);
++    return S1_GENERIC_ENTRY(voice_run_generic)(s, v
++#if DNBOX_DIAG_S1_SAMPLE_GROUP
++        , 0, 0.0f
++#endif
++    );
+ #else
+     return voice_run_kernel(s, v, 0);
+ #endif
+@@ -3707,6 +3729,14 @@
+         } else
+ #endif
+         if (P(MONO) > 0.0f) { if (s->v[0].root != -1 && s->v[0].stage) y = voice_run(s, &s->v[0]); }
++#if DNBOX_DIAG_S1_SAMPLE_GROUP
++        else if (!s->prepared_voice.active
++#if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
++                 && f >= lower_end
++#endif
++        )
++            y = S1_GENERIC_ENTRY(voice_run_generic)(s, s->v, S1C_VOICES, y);
++#endif
+         else for (i =
+ #if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
+                   f<lower_end?DNBOX_S1_SPLIT_START:
