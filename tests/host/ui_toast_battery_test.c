@@ -5,12 +5,13 @@ static void check_toast(const char *id)
 {
     char before[sizeof ui.msg]; memcpy(before,ui.msg,sizeof before);
     uint32_t until=ui.msg_until;
+    const int view=ui.view, part=ui.part;
     pattern_t pattern_before=proj.pat[15];
     for(int level=0;level<4;level++) {
         host_battery_level=level;now_ms+=25;ui_frame();
         CHECK(ui.msg_until==until && ui.msg_until>now_ms);
         CHECK(!memcmp(before,ui.msg,sizeof before));
-        CHECK(ui.view==V_HOME && ui.part==PART_909);
+        CHECK(ui.view==view && ui.part==part);
         CHECK(!memcmp(&pattern_before,&proj.pat[15],sizeof pattern_before));
         for(int x=219;x<233;x++) {
             CHECK(fb[5*240+x]==swap16(SOUND_GRAY));
@@ -74,10 +75,16 @@ int main(void)
     setup(V_HOME,PART_909);say("SAVED",0);check_toast("toast-saved");
     setup(V_HOME,PART_909);sm_set(proj.pat[15].drum[PART_909].hit[0],0);
     sm_set(proj.pat[15].drum[PART_909].hit[0],8);
-    say("NEXT: PAT 16",0);check_toast("toast-next-pattern");next_pattern_is_preserved();
+    say("NEXT: PAT 16",0);check_toast("toast-next-pattern");
+    /* Routine NEXT is now a bounded context cue. The original preview card
+     * remains part of the dedicated retained SMC route; test it there. */
+    setup(V_HOME,PART_909);sm_set(proj.pat[15].drum[PART_909].hit[0],0);
+    sm_set(proj.pat[15].drum[PART_909].hit[0],8);
+    fader(0,0);CHECK(smc_ui_active());
+    say("NEXT: PAT 16",0);check_toast("toast-next-pattern-smc");next_pattern_is_preserved();
     setup(V_HOME,PART_909);run_action(ACT_ABOUT,0);check_toast("toast-about-host-identity");
     setup(V_HOME,PART_909);say("DnBOX 99.99.99_openbeta  MEM 100%  CPU 100% g123456789abc",0);
     check_toast("toast-about-synthetic-long");long_text_is_complete();
-    printf("PASS toast battery: 4 states x 4 levels; text/state preserved; %u checks\n",checks);
+    printf("PASS toast battery: 5 states x 4 levels; text/state preserved; %u checks\n",checks);
     return 0;
 }
