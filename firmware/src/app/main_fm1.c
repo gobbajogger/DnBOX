@@ -2093,10 +2093,7 @@ uint8_t smk_ck_panel(uint32_t *last, uint32_t force)
     for (i = 0; i < 4u; i++) {                              /* SCALE CHORD ARP LATCH */
         uint32_t on = i < 3u ? cp->on >> i & 1u : cp->fl & CK_F_LATCH;
         int32_t x = 3 + (int32_t)i * 59;
-        if (on) {
-            cv_rect(x, 4, 55, 13, C_LINE);
-            cv_rect(x, 7, 2, 7, C_WHITE);
-        } else frame(x, 4, 55, 13, C_LINE);
+        surface_panel(x, 4, 55, 13, UI_N_FACE, on ? UI_N_ACCENT : 0);
         text_c(x + 27, vc(&FONT_T, 4, 13), &FONT_T, i < 3u ? ck_nm(CK_MODE_N, i) : "LATCH", on ? C_WHITE : C_GRAY);
         if ((cp->pg & 3u) == i + 1u)                        /* the page on the screen */
             cv_rect(x + 8, 18, 39, 2, C_WHITE);

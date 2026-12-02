@@ -3,7 +3,7 @@ import pathlib,subprocess,sys,tempfile,unittest
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 class Anchors(unittest.TestCase):
  def test_duplicate_anchors_reject(self):
-  groups={'tests/host/smk_clip_knob_test.c':['#define C_BLACK','enum { O_NONE','int main('], 'firmware/src/app/ui.c':['static uint16_t blend(','static uint16_t dim(','static UI_DRAW void frame('], 'firmware/src/app/main_fm1.c':['/* ------- clip mode screen:','/* every main loop pass']}
+  groups={'tests/host/smk_clip_knob_test.c':['#define C_BLACK','enum { O_NONE','int main('], 'firmware/src/app/ui.c':['static uint16_t blend(','static uint16_t dim(','static UI_DRAW void surface_panel('], 'firmware/src/app/main_fm1.c':['/* ------- clip mode screen:','/* every main loop pass']}
   for path,anchors in groups.items():
    for anchor in anchors:
     with self.subTest(anchor=anchor),tempfile.TemporaryDirectory() as d:

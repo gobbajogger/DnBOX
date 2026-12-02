@@ -4,5 +4,6 @@
 #include <stdint.h>
 /* Native BChance 0..100 only. Not a generic normalized-double replacement. */
 int ui_chance_prepare_native(int value, uint8_t *prepared);
-int ui_chance_exact_row(uint8_t prepared,int row,uint16_t out[26]);
+/* Requires a prepared state in 0..6. */
+uint16_t ui_chance_pip_mask(uint8_t prepared);
 #endif

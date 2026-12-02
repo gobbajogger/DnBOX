@@ -17,9 +17,9 @@ def helper(anchor):
  a=u.index(anchor);b=u.index('{',a);depth=1;e=b+1
  while depth:depth+=(u[e]=='{')-(u[e]=='}');e+=1
  return u[a:e].replace('UI_DRAW ', '', 1)
-helpers='\n'.join(map(helper,('static uint16_t blend(','static uint16_t dim(',
+helpers='#define SOUND_EDGE UI_N_EDGE\n'+'\n'.join(map(helper,('static uint16_t blend(','static uint16_t dim(',
     'static int32_t tw(','static UI_DRAW const capm_t *caps(','static int32_t vc(',
-    'static void text_c(','static UI_DRAW void frame(')))
+    'static void text_c(','static UI_DRAW void surface_panel(')))
 main=(src/'app/main_fm1.c').read_text()
 for anchor in ('/* ------- clip mode screen:','/* every main loop pass'):
  assert main.count(anchor)==1,('main anchor',anchor)
