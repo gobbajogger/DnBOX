@@ -144,3 +144,92 @@ hash on the tested ordering. The forced mask trades a 0.400 ms gain in
 one order for a 0.800 ms loss in the other, without stopping overruns
 in either. All three diagnostics are rejected. No player, guard,
 firmware-build flag, or buffering change is made by this checkpoint.
+
+## Split global mixer delay cost from its RAM code lease
+
+Run the optional fixture with `DNBOX_FIXTURE_DELAY_AB=1 bash fixture.sh` before
+staging. It verifies the additional object set differs by just one byte
+(909 global delay send 85 → 0). Do not use the send-zero case to qualify
+playback: the release reference is the original send-85 case. Stage
+and score both with the pinned witness, Elite, phase zero, 8.5 seconds:
+
+```bash
+python3 stage.py stage src elite
+for case in p460-867 p460-867-noglobaldelay; do
+  bash witness.sh src elite "$case" 8500 0
+done
+python3 witness-score.py
+```
+
+For the no-lease diagnostic, use a second checkout at the same firmware
+source with only `DNBOX_DIAG_DELAY_CODE_LEASE=0` in a copied direct flags
+file, pass its absolute path as `DNBOX_FLAGS` for `build.sh`, then stage
+and replay using that checkout's name. This changes link addresses and
+start-up work, so it is a cross-check of the two same-image on/off
+comparisons, not an instruction-by-instruction split of their peaks.
+No candidate in this experiment disables the global delay or removes
+the optional lease from the product.
+
+| Elite diagnostic, 460 + 867 at 12 sounding voices | Peak | Firmware overruns | Failed independent DMA edges |
+| --- | ---: | ---: | ---: |
+| Stock image, send 85 | 13.865 ms | 176 | 352 |
+| Same image, send 0 | 13.036 ms | 172 | 343 |
+| No-lease image, send 85 | 13.875 ms | 176 | 351 |
+| Same no-lease image, send 0 | 13.397 ms | 176 | 351 |
+| Stock send 85, global FX built at -O2 without loop unroll | 13.894 ms | 176 | 351 |
+| Stock send 85, scalar-unrolled phaser stage loop | 13.865 ms | 176 | 352 |
+
+All cases tripped the guard. The two stock-image 8.5 s RAM dumps
+verified the same six held roots and exact preset per lane, both lanes'
+own Delay and Room enabled, all eleven rows of each drum kit triggered,
+and audible BREAK. The no-lease send-85 peak is within 10 µs of the
+normal send-85 peak. The same-image no-lease switch isolates a measured
+478 µs peak difference attributable to the global-delay workload, but
+separate maxima need not occur on the same refill. Removing that
+workload does not cure the sustained synthesis overload. -O2 global
+FX cost 112 extra flash bytes without improving overruns; the unrolled
+phaser run reproduced the baseline PCM hash and deadline counts. Neither
+alternative is adopted.
+
+For lease attribution, use the passive observer as above, widen its
+observation interval to 0–4800 ms, and set `FM1_DNBOX_STAGE_WORDS` to
+the address of `fm1_delay_code_delta` followed by `:4`. Nonzero
+publication was at 702.875 ms. With send 85 the pointer returned to
+zero at 3564.322 ms, before the held notes; with send 0 it remained
+nonzero past the first missed edges. Each 4.8 s observer run was checked
+against the stock witness and matched stereo PCM, DMA trace, RAM, and
+virtual NOR byte for byte for its own fixture.
+
+Separate 4410–4530 ms PC sampling (no witness, diagnostic only) attributed
+about 14% of each core's window to the generic Synth One voice kernel
+and another 6% to its oscillator-pair leaf; the global mixer delay leaf
+was about 2% of core 1. The next performance candidates should remove
+work in the generic voice hot loop on both cores or overlap proven
+independent work rather than reducing the global send or shortening
+tails.
+
+### Generic voice control refresh trial
+
+Move the unchanged generic `voice_update_controls(s, v, 0, mono, ft)`
+into a noinline `S1_GENERIC_CODE` leaf; call it only at the original KR
+refresh point when `DNBOX_DIAG_S1_OUTLINE_KR` is active. The aim was to avoid
+the refresh register frame on the other seven samples, as the prepared
+path already does. The generic voice function shrank 2,382 → 1,384 bytes,
+but its new leaf and padding made the Elite and Pro apps 32 bytes larger.
+Both link audits passed at 51,156 B of permanent code, 688 B above the
+8 KiB pool reserve, no queue, and 6,999 relative transfers. The route and
+state host comparison enabled `DNBOX_DIAG_S1_OUTLINE_KR` on both sides
+and matched PCM and voice states across 869 live generic polyphonic blocks
+per side.
+
+| Candidate, send 85, 8.5 s | Elite peak before → after | Pro peak before → after |
+| --- | ---: | ---: |
+| 460 + 867 | 13.865 → 13.843 ms | 13.860 → 13.841 ms |
+| 867 + 460 | 13.249 → 13.246 ms | 13.254 → 13.258 ms |
+
+All four cases still had 176 firmware overruns, one guard activation,
+and at least 351 failed edges. Each verified both programs, twelve held
+roots, both wet synth paths, all drum rows and BREAK. Not adopted: no
+reduction in overruns, and the tiny peak movement does not justify the
+code-size increase. Further work needs a larger change to the critical
+path than moving this control helper or retuning global mixer chunks.

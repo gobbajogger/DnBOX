@@ -23,3 +23,14 @@ cp inputs/p607-518-six.objects inputs/p607-518.objects
 cp inputs/p867-460-six.objects inputs/p867-460.objects
 cp inputs/p518-607-six.objects inputs/p518-607.objects
 inputs/project-dual 1 s1-906.pack inputs/idle-dual.objects
+if [[ "${DNBOX_FIXTURE_DELAY_AB:-0}" == 1 ]]; then
+    DNBOX_FIXTURE_PRESET_B=867 inputs/project-heavy 2 2 2 inputs/p460-867-noglobaldelay.objects s1-906.pack 1 460 0
+    python3 - <<'PY'
+from pathlib import Path
+a = Path("inputs/p460-867.objects").read_bytes()
+b = Path("inputs/p460-867-noglobaldelay.objects").read_bytes()
+differences = [(i, left, right) for i, (left, right) in enumerate(zip(a, b)) if left != right]
+if len(a) != len(b) or len(differences) != 1 or differences[0][1:] != (85, 0):
+    raise SystemExit(f"Delay A/B must change only the 909 send: {differences}")
+PY
+fi

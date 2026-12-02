@@ -111,7 +111,7 @@ int main(int argc, char **argv)
     pat->brk.set[BRK_COMPLEX] = 0;
     if (argc == 9) {
         const int delay_send = atoi(argv[8]);
-        assert(delay_send > 0 && delay_send <= 127);
+        assert(delay_send >= 0 && delay_send <= 127);
         proj.sound.v[T_MIX][PART_909][MX_DLY] = (uint8_t)delay_send;
     }
     assert(project_save() == 0);
