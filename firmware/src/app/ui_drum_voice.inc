@@ -723,13 +723,17 @@ static UI_DRAW void dv_untimed_row(int t,int v,int top,int bottom,uint16_t col)
     cv_poly_aa(xy,65,col);
 }
 
-static UI_DRAW void dv_kick_decay_caption(int page,int y,uint16_t col)
+static UI_DRAW void dv_kick_decay_caption(int page,int y,int active)
 {
     char caption[32];
     char *value=put_s(caption,"DECAY ");
     pref_t r=pg.r[page][0];
     dv_readout(value,r,matrix_value(r));
-    text_r(232,y,&FONT_XS,caption,col);
+    if(active) {
+        int vx=232-tw(&FONT_B,value);
+        text_r(vx-5,y,&FONT_XS,"DECAY",SOUND_INK);
+        cv_text(vx,base_y(&FONT_XS,y,&FONT_B),&FONT_B,value,SOUND_INK);
+    } else text_r(232,y,&FONT_XS,caption,SOUND_GRAY);
 }
 
 static UI_DRAW void dv_bank_focus(int y,int height)
@@ -786,7 +790,7 @@ static UI_DRAW void draw_drum_voice(int band)
             if(p==bd_amp) {
                 if(kick_kit) {
                     cv_text(11,y+5-off,&FONT_T,"AMP",gray);
-                    dv_kick_decay_caption(bd_amp,y+4-off,gray);
+                    dv_kick_decay_caption(bd_amp,y+4-off,0);
                     draw_drum_amp_inline(bd_amp,0,y-off,32,-1);
                     y+=32;
                 }
@@ -918,7 +922,7 @@ static UI_DRAW void draw_drum_voice(int band)
             dv_body_pictogram(icon_t,v,icon_x,body_y-9-off,.32f,env,col);
             if(bd_amp>=0 && !kick_kit) {
                 draw_drum_amp_inline(bd_amp,bd_amp==page,py,step_top-body_y,1);
-                dv_kick_decay_caption(bd_amp,py+2,bd_amp==page?SOUND_INK:gray);
+                dv_kick_decay_caption(bd_amp,py+2,bd_amp==page);
             } else {
                 /* Keep the existing physical knobs, voice and all 16 steps; the
                  * envelope uses the full width between them. Without an engine

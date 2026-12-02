@@ -33,27 +33,8 @@ static void required_drum_content(const char *screen) {
   pref_value_of(r,matrix_value(r),num,unit);snprintf(value,sizeof value,"%s%s",num,unit);
   unsigned glyph=0;for(unsigned z=0;z<presence_nglyph;z++)if(presence_glyph[z][0]==r.kind&&presence_glyph[z][1]==r.a&&presence_glyph[z][2]==r.b&&presence_glyph[z][3]==r.c)glyph++;
   presence_checks++;if(!glyph){presence_missing++;printf("MISSING_CONTENT screen=%s kind=glyph expected=[%s]\n",screen,caption);}
-  /* The 909 Kick AMP panel puts its "DECAY <value>" caption on the graph. */
-  if(ui.part!=PART_808 && ui.sel[ui.part]==DR_BD){
-   if(KICK_AMP(r)){
-    char physical[48];snprintf(physical,sizeof physical,"DECAY %s",value);  /* guideline: no K-number prefix */
-    presence_checks++;if(!seen_text(physical)){presence_missing++;printf("MISSING_CONTENT screen=%s kind=kick-decay expected=[%s]\n",screen,physical);}
-    continue;
-   }
-   if(pg.group[page]==GR_KIT && r.kind==R_ENG && r.b==NDRUM)strcpy(caption,"VELOCITY DEPTH");
-  }
-  /* 808 HANDCLAP uses the standard SOUND/KIT/AMP drum page: the generic caption+glyph+value
-   * checks above/below apply to it like every other 808 voice (bespoke stage rows retired). */
-  if(ui.part==PART_909 && ui.sel[PART_909]==DR_BD) {
-   /* Approved 909 Kick layout (837530d9): the AMP bank is one physical-knob
-    * caption with its value, and the kick KIT row names velocity depth. */
-   if(drum_amp_ref(r)) {
-    char joined[64];snprintf(joined,sizeof joined,"DECAY %s",value);
-    presence_checks++;if(!seen_text(joined)){presence_missing++;printf("MISSING_CONTENT screen=%s kind=kick-amp-caption expected=[%s]\n",screen,joined);}
-    continue;
-   }
-   if(r.kind==R_ENG && r.b==NDRUM && k==0)strcpy(caption,"VELOCITY DEPTH");
-  }
+  if(ui.part==PART_909 && ui.sel[PART_909]==DR_BD && pg.group[page]==GR_KIT &&
+     r.kind==R_ENG && r.b==NDRUM)strcpy(caption,"VELOCITY DEPTH");
   const char *expected[2]={caption,value};
   for(int n=0;n<2;n++){presence_checks++;if(!seen_text(expected[n])){presence_missing++;printf("MISSING_CONTENT screen=%s kind=%s expected=[%s]\n",screen,n?"value+unit":"label",expected[n]);}}
  }

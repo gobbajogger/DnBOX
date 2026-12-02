@@ -76,10 +76,16 @@ static void kick_amp_panel(void)
         int collapsed_unit=0;
         for(int x=20;x<65;x++)collapsed_unit+=text_matches(&FONT_XS,tune,x,55,SOUND_WHITE,SOUND_FACE);
         CHECK(collapsed_unit==1);
-        const char *decay="DECAY 4.0s",*window="4.04s";
+        const char *decay="DECAY",*value="4.0s",*window="4.04s";
+        int value_x=232-tw(&FONT_B,value);
+        int decay_x=value_x-5-tw(&FONT_XS,decay);
+        CHECK(FONT_B.cap.bot-FONT_B.cap.top+1>=11);
+        CHECK(decay_x>142);
         int captions=0,axis=0;
         for(int y=96;y<210;y++){
-            captions+=text_matches(&FONT_XS,decay,232-tw(&FONT_XS,decay),y,SOUND_INK,focus);
+            int value_y=base_y(&FONT_XS,y,&FONT_B);
+            captions+=text_matches(&FONT_XS,decay,decay_x,y,SOUND_INK,focus) &&
+                      text_matches(&FONT_B,value,value_x,value_y,SOUND_INK,focus);
             axis+=text_matches(&FONT_XS,window,226-tw(&FONT_XS,window),y,SOUND_GRAY,focus);
         }
         CHECK(captions==1);CHECK(axis==1);
