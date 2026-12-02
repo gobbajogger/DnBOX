@@ -304,7 +304,7 @@ static void required_header(const char *screen) {
 }
 /* #62 type scale at 240x240 (UI-DEFECT-TESTS-SPEC): a label's cap height >= 8 px, a value's
  * (a number the walk formatted through pref_value) >= 11 px. Cap = measured ink rows of "0H". */
-static unsigned type_checks,type_bad,type_census[5][32];
+static unsigned type_checks,type_bad,type_census[6][32];
 static int font_cap(const felucca_font_t *f) {
  static const felucca_font_t *seen[16];static int cap[16];static unsigned n;
  for(unsigned i=0;i<n;i++)if(seen[i]==f)return cap[i];
@@ -316,10 +316,9 @@ static void required_type_scale(const char *screen) {
  if(!strncmp(screen,"help-",5))return;     /* hold-button help sheets: documented exception */
  for(unsigned k=0;k<geo_nframe;k++){const geo_label *e=&geo_frame[k];if(e->y<HDR_H||!e->text[0])continue;
   int cap=font_cap(e->f),fn=e->value;
-  /* primary knob readouts (cell_value) and large drum readouts are values: >= 11 px. Compact
-   * strip/cell readouts (fn 2..4, small drum) are secondary context in approved layouts and
-   * share the label floor; they are counted separately in the census. */
-  int primary=fn==1||(fn==4&&e->f!=&FONT_T),need=primary?11:8;
+  /* Primary values use the same floor regardless of measured font. Compact
+   * summaries are secondary context and share the label floor. */
+  int primary=fn==1||fn==4,need=primary?11:8;
   type_census[fn][cap<32?cap:31]++;type_checks++;
   if(cap<need){type_bad++;if(type_bad<=40)printf("TYPE_SCALE_BAD screen=%s fn=%d text=[%s] cap=%d need=%d x=%d y=%d\n",screen,fn,e->text,cap,need,e->x,e->y);}}
 }
@@ -600,7 +599,8 @@ int main(void)
     printf("R22_ROLL screens=%u missing=%u\n",r22_roll_screens,r22_roll_missing);
     printf("UNITS checks=%u missing=%u\n",unit_checks,unit_missing);
     printf("RAW_VALUES checks=%u bad=%u\n",raw_checks,raw_bad);
-    for(int v=0;v<5;v++){static const char *const N[5]={"label","cell_value","strip_value","strip_value_fit","dv_value_text"};printf("TYPE_CENSUS %s:",N[v]);for(int c=0;c<32;c++)if(type_census[v][c])printf(" cap%d=%u",c,type_census[v][c]);printf("\n");}
+    static const char *const type_name[]={"label","cell_value","strip_value","strip_value_fit","drum_value","drum_summary"};
+    for(unsigned v=0;v<sizeof type_name/sizeof *type_name;v++){printf("TYPE_CENSUS %s:",type_name[v]);for(int c=0;c<32;c++)if(type_census[v][c])printf(" cap%d=%u",c,type_census[v][c]);printf("\n");}
     printf("TYPE_SCALE checks=%u bad=%u\n",type_checks,type_bad);
     printf("DUP_READOUT checks=%u bad=%u\n",dupread_checks,dupread_bad);
     printf("DUP_LABEL checks=%u bad=%u\n",duplabel_checks,duplabel_bad);

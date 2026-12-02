@@ -1,6 +1,6 @@
 static unsigned presence_nglyph,presence_glyph[256][4];
 typedef struct { const felucca_font_t *f; char text[128]; int x,y; unsigned col; int value; unsigned ref; } geo_label;
-/* #62: text drawn inside a value formatter (1 cell_value, 2 strip_value, 3 strip_value_fit, 4 dv_value_text), minus its unit/caption */
+/* #62: cell_value=1, strip_value=2, strip_value_fit=3, dv_value_text large=4 or compact=5. */
 static int geo_value_fn;static const char *geo_skip_a,*geo_skip_b;
 /* the control a value formatter is drawing (1+kind/a/b/c), from the last pref_value_of */
 static unsigned geo_last_ref,geo_value_ref;

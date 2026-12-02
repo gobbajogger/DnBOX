@@ -161,9 +161,11 @@ def instrument(root):
         p=root/path;s=p.read_text();name=sig.split('(')[0].split()[-1]
         a,b=skips.split(',')
         ref='1u+(((unsigned)r.kind<<24)|((unsigned)r.a<<16)|((unsigned)r.b<<8)|r.c)' if fn==4 else 'geo_last_ref'
+        role='large?4:5' if fn==4 else str(fn)
+        if fn==4:call='r,ev_i,cx,y,col,large&&!getenv("TYPESCALE_MUTATE")'
         # DUPREAD_MUTATE draws every primary knob readout a second time 20 px lower.
         twice='    if(getenv("DUPREAD_MUTATE"))first_original_%s(cx,y+20,num,unit,c);\n'%name if fn==1 else ''
-        w=sig+'\n{\n    int was=geo_value_fn;unsigned wr=geo_value_ref;const char *sa=geo_skip_a,*sb=geo_skip_b;geo_value_fn=%d;geo_value_ref=%s;geo_skip_a=%s;geo_skip_b=%s;\n    first_original_%s(%s);\n%s    geo_value_fn=was;geo_value_ref=wr;geo_skip_a=sa;geo_skip_b=sb;\n}\n'%(fn,ref,a,b,name,call,twice)
+        w=sig+'\n{\n    int was=geo_value_fn;unsigned wr=geo_value_ref;const char *sa=geo_skip_a,*sb=geo_skip_b;geo_value_fn=%s;geo_value_ref=%s;geo_skip_a=%s;geo_skip_b=%s;\n    first_original_%s(%s);\n%s    geo_value_fn=was;geo_value_ref=wr;geo_skip_a=sa;geo_skip_b=sb;\n}\n'%(role,ref,a,b,name,call,twice)
         s=module.wrap(s,sig,name,w)
         if fn==1:
             s=once(s,'    x = cv_text(x, y, &FONT_B, num, c);','    x = cv_text(x, y, getenv("TYPESCALE_MUTATE")?&FONT_T:&FONT_B, num, c);')

@@ -67,6 +67,11 @@ class InstrumentSourceTests(unittest.TestCase):
         self.assertIn('if(!clap_curve || !getenv("ENVELOPE_MUTATE_CURVE"))'+CLAP_CURVE.strip(), output)
         self.assertIn('pixel_finish(graph_before,UINT32_MAX);', output)
 
+    def test_drum_value_role_survives_font_mutant(self):
+        output = self.exercise(return_stage=True)
+        self.assertIn('geo_value_fn=large?4:5;', output)
+        self.assertIn('first_original_dv_value_text(r,ev_i,cx,y,col,large&&!getenv("TYPESCALE_MUTATE"));', output)
+
     def test_missing_duplicate_shared_curve_rejected(self):
         anchor = CLAP_CURVE
         for replacement in ('/* missing actual curve */', anchor+'\n'+anchor):
