@@ -6684,7 +6684,7 @@ static UI_DRAW void draw_header(void)
             int header_part=part_view()?ui.part:PART_909;
             int cue=seq_cue_of(&seq,header_part);
             int pending=cue>=0 && cue!=seq.ppat[header_part] && !seq.song_on;
-            char *end=put_i(put_s(pattern,seq.song_on?"S":"P"),
+            char *end=put_i(put_s(pattern,seq.song_on?"BAR ":"P"),
                 (seq.song_on?(seq.playing?seq.song_pos:ui.song_sel):seq.ppat[header_part])+1);
             if(pending)put_i(put_s(end,">"),cue+1);
             /* During held-step editing the actual target takes priority over
@@ -7385,7 +7385,7 @@ static UI_DRAW void draw_song(int band)
         int row = band * 6 + r, y = r * 11, k = top + row - 1;
         char t[8];
         if (row == 0) {                                /* the heading */
-            cv_text(4, vc(&FONT_XS, y, 11), &FONT_XS, "BAR", C_GRAY);
+            cv_text(8, vc(&FONT_XS, y, 11), &FONT_XS, "BAR", C_GRAY);
             for (int pos = 0; pos < NPARTS; pos++) {
                 p = part_at(pos);
                 text_c(58 + pos * 36, vc(&FONT_XS, y, 11), &FONT_XS, part_fit(p, &FONT_XS, 35), PART_COL[p]);
@@ -7394,9 +7394,9 @@ static UI_DRAW void draw_song(int band)
         }
         if (k > sg->len || k >= NSONG)
             break;
-        night_panel(0,y,236,11,k==ui.song_sel);
+        night_panel(3, y, 234, 11, k == ui.song_sel);
         put_i(t, k + 1);
-        cv_text(4, vc(&FONT_XS, y, 11), &FONT_XS, t, k == ui.song_sel ? C_WHITE : C_GRAY);
+        cv_text(8, vc(&FONT_XS, y, 11), &FONT_XS, t, k == ui.song_sel ? C_WHITE : C_GRAY);
         if (seq.song_on && seq.playing && k == seq.song_pos)
             play_icon(26, y + 1, seq.song_rec ? RGB(255, 80, 70) : C_WHITE);
         if (k == sg->len) {                            /* one past the end: where the song grows */
@@ -7413,7 +7413,7 @@ static UI_DRAW void draw_song(int band)
         if (SONG_REP(&sg->bar[k]) > 1) {               /* a bar played more than once: x2 .. x8 */
             t[0] = 'x';
             put_i(t + 1, SONG_REP(&sg->bar[k]));
-            text_r(238, vc(&FONT_XS, y, 11), &FONT_XS, t, C_WHITE);
+            text_r(232, vc(&FONT_XS, y, 11), &FONT_XS, t, C_WHITE);
         }
     }
 }
@@ -7446,11 +7446,11 @@ static UI_DRAW void draw_fx(int band)
     q=put_s(t,"DELAY ");
     if(!delay) {
         pref_value(PR(R_ENG,T_FX,0,FX_DL_TIME),a,u);
-        q=put_s(put_s(q,a),"  ");
+        q=put_s(put_s(q,a)," ");
     }
     pref_value(PR(R_ENG,T_FX,0,FX_DL_TYPE),a,u);
     put_s(q,a);cv_text(9,96-off,&FONT_S,t,C_HI);
-    int x = delay ? 123 : 3;
+    int x = delay ? 3 : 123;
     night_panel(x,116-off,114,20,0);
     cv_text(x+6,121-off,&FONT_T,delay ? "RV DECAY" : "FEEDBACK",C_GRAY);
     pref_value(PR(R_ENG,T_FX,0,delay ? FX_RV_DECAY : FX_DL_FDBK),a,u);
@@ -7577,6 +7577,7 @@ static UI_DRAW void draw_mix(int band)
      * ("broken" hist) and knob-strip lag (draw_knobs waits on that blit). Write-head
      * overwrite + wall-clock sample keeps geometry stable and dirties ~one column. */
     if (band == 0 && master) {
+        night_panel(3, 1, 198, 66, 0);
         enum { HIST_N = 98, HIST_MS = 20 };             /* ~2 s window; never shrink width */
         static uint8_t hist[HIST_N];
         static uint32_t hw, hist_ms;                    /* hw was uint8_t: ring broke every 256 */
@@ -7627,18 +7628,6 @@ static UI_DRAW void draw_mix(int band)
         }
     } else {
         char t[24], a[12], u[8], *q;
-        if(wave) {
-            night_panel(3,3,114,34,0);
-            cv_text(9,6,&FONT_T,"WET GR",C_GRAY);
-            if(engine_gr_db()>0.5f)put_s(put_i(put_s(t,"-"),(int)(engine_gr_db()+0.5f))," dB");
-            else put_s(t,"0 dB");
-            cv_text(9,20,&FONT_S,t,C_WHITE);
-            night_panel(3,42,234,24,0);
-            put_s(put_i(put_s(t,"AUDIO LOAD "),(int)plat_cpu_pct()),"%");
-            cv_text(9,49,&FONT_XS,t,plat_cpu_pct()>85u?C_AMB:C_GRAY);
-            if(engine_guard_active())text_r(229,49,&FONT_XS,"GUARD",C_AMB);
-            return;
-        }
         if (!master && !wave) {                        /* strip names: full words unless two neighbours collide */
             const char *nm[NPARTS];
             mix_strip_names(nm);
@@ -7649,23 +7638,22 @@ static UI_DRAW void draw_mix(int band)
         }
         night_panel(0,14,118,31,0);
         night_panel(0,46,240,22,0);
-        if ((int)(engine_gr_db() + 0.5f))
-            put_s(put_i(put_s(t, "WET GR -"), (int)(engine_gr_db() + 0.5f)), "dB");
-        else
-            put_s(t, "WET GR 0dB");
-        cv_text(4, 20, &FONT_B, t, engine_gr_db() > 0.5f ? RGB(255, 110, 90) : C_GRAY);
-        if (!master) {
+        int reduction = (int)(engine_gr_db() + 0.5f);
+        q = put_s(t, reduction ? "WET GR -" : "WET GR ");
+        put_s(put_i(q, reduction), " dB");
+        cv_text(8, 20, &FONT_B, t, reduction ? RGB(255, 110, 90) : C_GRAY);
+        if (!master && !wave) {
             night_panel(120,14,120,31,0);
             pref_value(PR(R_ENG, T_MST, 0, MST_PUMP), a, u);
             q = put_s(put_s(t, "PUMP "), a);
-            put_s(q, u);
+            put_s(u[0] ? put_s(q, " ") : q, u);
             cv_text(124, 20, &FONT_B, t, proj.sound.v[T_MST][0][MST_PUMP] ? C_HI : C_GRAY);
         }
-        put_s(put_i(a, (int)plat_cpu_pct()), "%");
-        cv_text(4, 50, &FONT_XS, "AUDIO LOAD", C_DIM);
-        cv_text(70, 50, &FONT_XS, a, plat_cpu_pct() > 85u ? RGB(255, 60, 60) : C_GRAY);
+        unsigned load = plat_cpu_pct();
+        put_s(put_i(put_s(t, "AUDIO LOAD "), (int)load), "%");
+        cv_text(8, 50, &FONT_XS, t, load > 85u ? C_AMB : C_GRAY);
         if (engine_guard_active())                    /* the overload guard is saving the CPU */
-            cv_text(100, 50, &FONT_XS, "GUARD", C_AMB);
+            text_r(232, 50, &FONT_XS, "GUARD", C_AMB);
     }
 }
 

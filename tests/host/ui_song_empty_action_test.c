@@ -17,6 +17,9 @@ static void cue(void)
    }ink++;
   }
  CHECK(ink);
+ /* Row selection and the first label leave a gutter at the left edge. */
+ CHECK(actual[(HDR_H+16)*240+0]==swap16(C_BLACK));
+ CHECK(actual[(HDR_H+16)*240+3]==swap16(SOUND_SELECT_EDGE));
  /* Actual selected-row surface must contrast with its text in either theme,
   * not merely contain the expected dark-on-dark pixels. */
  unsigned bg=swap16(actual[(HDR_H+16)*240+225]),fg=C_WHITE;
@@ -25,6 +28,26 @@ static void cue(void)
  int delta=abs((br*3+bg8*6+bb)-(fr*3+fg8*6+fb8))/10;
  if(delta<90)fprintf(stderr,"SONG_SELECTED_CONTRAST_MISSING delta=%d\n",delta);
  CHECK(delta>=90);
+}
+
+static void last_bar_header(void)
+{
+ const char *label = "BAR 192";
+ seq.song_on = seq.playing = 1;
+ seq.song_pos = 191;
+ draw_header();
+ memcpy(actual, fb, sizeof actual);
+ CHECK(132 + tw(&FONT_T, label) <= 168);
+ cv_begin(240, HDR_H, C_BLACK);
+ cv_text(132, 4, &FONT_T, label, C_WHITE);
+ unsigned ink = 0;
+ for (int y = 0; y < HDR_H; ++y)
+  for (int x = 132; x < 168; ++x)
+   if (cv_px[y * 240 + x] == swap16(C_WHITE)) {
+    CHECK(actual[y * 240 + x] == swap16(C_WHITE));
+    ++ink;
+   }
+ CHECK(ink > 0);
 }
 int main(void)
 {
@@ -35,6 +58,7 @@ int main(void)
   CHECK(key>=0);held_keys=1u<<key;input();held_keys=0;input();
   CHECK(song()->len==1);CHECK(ui.song_sel==1);
   for(int p=0;p<NPARTS;p++)CHECK(song()->bar[0].pat[p]==3);
+  last_bar_header();
  }
  puts("PASS empty SONG visible action and real white-key five-part assignment");
  return 0;

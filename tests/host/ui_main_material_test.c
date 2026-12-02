@@ -72,6 +72,23 @@ static void mute_marks_are_visible(void)
     }
 }
 
+static void master_readouts_share_a_layout(void)
+{
+    static uint16_t master[240 * BAND_H];
+    for (int light = 0; light < 2; ++light) {
+        setup(V_MIX, PART_909);
+        pref_set(PR(R_PALETTE, 0, 0, 0), light ? 5 : 0);
+        *page_of(V_MIX) = 3;
+        build_pages();
+        draw_main();
+        memcpy(master, fb + 240 * (MAIN_Y + BAND_H), sizeof master);
+        *page_of(V_MIX) = 4;
+        build_pages();
+        draw_main();
+        CHECK(!memcmp(master, fb + 240 * (MAIN_Y + BAND_H), sizeof master));
+    }
+}
+
 int main(void){
  drum_rows_use_r22_pictograms();
  /* Each sequencer cell is a crisp rectangle with its hit/empty color. */
@@ -104,5 +121,6 @@ int main(void){
  setup(V_MIX,PART_909);*page_of(V_MIX)=1;build_pages();for(int v=0;v<NDRUM;v++)eng_hit[0][v]=20+20*v;snap("active-mix909");
  setup(V_MIX,PART_303B);*page_of(V_MIX)=4;build_pages();now_ms=5000;for(int i=0;i<SCOPE_N;i++)eng_scope[i]=(int16_t)(20000*sinf(i*.12f));eng_scope_w+=SCOPE_N;snap("active-wave-fixture");
  mute_marks_are_visible();
+ master_readouts_share_a_layout();
  printf("main_material PASS %u checks; synthetic engine telemetry, no hardware\n",checks);return 0;
 }
