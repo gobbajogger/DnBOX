@@ -2084,7 +2084,7 @@ uint8_t smk_ck_panel(uint32_t *last, uint32_t force)
     sig = (sig ^ (cp->on | (cp->fl & CK_F_LATCH) << 3 | snd << 4 | (uint32_t)cp->pg << 20)) * 16777619u;
     sig = (sig ^ ((uint32_t)chord.pcs | (uint32_t)chord.upper_pcs << 16)) * 16777619u;
     sig = (sig ^ (chord.bass | (uint32_t)chord.upper_bass << 8 | latched << 16)) * 16777619u;
-    sig = (sig ^ pos) * 16777619u;
+    sig = (sig ^ (pos | (uint32_t)sp->palette << 16)) * 16777619u;
     if (!force && sig == *last)
         return 0u;
     *last = sig;
@@ -2146,12 +2146,10 @@ static void ck_page_rows(uint32_t page, const uint8_t *values)
     uint32_t pg = (page & 3u) - 1u, count = pg == 2u ? 9u : 4u;
     int32_t width = pg == 2u ? 112 : 224;
     int32_t height = pg == 2u ? 13 : 16;
+    int32_t x = 8, y = 3;
     char t[12];
-    cv_rect(8, 0, 224, 69, UI_N_FACE);
     for (uint32_t n = 0; n < count; ++n) {
         uint32_t f = CK_PAGE_FIELDS[pg][n];
-        int32_t x = 8 + (int32_t)(n / 5u) * 112;
-        int32_t y = 3 + (int32_t)(n % 5u) * height;
         if (f == page >> 4) {
             cv_rect(x, y, width - 1, height - 1, UI_N_SELECT);
             cv_rect(x, y + 2, 1, height - 4, UI_N_ACCENT);
@@ -2160,6 +2158,11 @@ static void ck_page_rows(uint32_t page, const uint8_t *values)
         cv_text(x + 5, vc(&FONT_T, y, height - 1), &FONT_T, ck_nm(CK_FLD_N, f), UI_N_INK);
         const char *value = ck_val_txt(f, values ? values[n] : ck_get(f), t);
         cv_text(x + width - 5 - tw(&FONT_XS, value), vc(&FONT_XS, y, height - 1), &FONT_XS, value, UI_N_INK);
+        y += height;
+        if (n == 4u) {
+            x += 112;
+            y = 3;
+        }
     }
 }
 

@@ -20,5 +20,10 @@ int main(void){
  }
  uint32_t sig=0;ck_t saved=ck;assert(smk_ck_panel(&sig,1));assert(!memcmp(&saved,&ck,sizeof ck));
  assert(cv_w==240 && cv_h==82);FILE*f=fopen("keys-strip.rgb565be","wb");assert(f);assert(fwrite(cv_px,2,240*82,f)==240*82);fclose(f);
+ proj.set.palette=1;palette_set(proj.set.palette);
+ assert(smk_ck_panel(&sig,1));assert(!smk_ck_panel(&sig,0));
+ proj.set.palette=5;palette_set(proj.set.palette);
+ assert(smk_ck_panel(&sig,0));assert(!smk_ck_panel(&sig,0));
+ assert(cv_px[240*81+239]==swap16(C_BLACK));
  assert(checked==34);printf("PASS actual clip-key graphics: %u selected-field states plus real bottom strip\n",checked);return 0;
 }

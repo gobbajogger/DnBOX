@@ -28,6 +28,7 @@ void smc_mmc_host(uint8_t cmd, uint8_t src) { (void)cmd; (void)src; }
 #include "app/plat.h"
 typedef struct {                    /* the clip keys fields of settings_t (app/x0x.h) */
     uint8_t ck_ch, ck_root, ck_scale, ck_snap, ck_chord, ck_inv, ck_ord, ck_rate, ck_oct, ck_gate, ck_x1, ck_x2;
+    uint8_t palette;
     uint8_t autosave_off;
 } settings_t;
 static struct { settings_t set; } proj;

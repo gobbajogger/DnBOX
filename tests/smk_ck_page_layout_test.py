@@ -37,10 +37,10 @@ check("ck_nm(CK_MODE_N, i)" in panel and "cp->on >> i & 1u" in panel,
       "KEYS strip retains stage names and ON state")
 check('"PLAY KEYS"' not in pd and '"KNOB2 FIELD' not in pd,
       "page has no explanatory keyboard or knob instructions")
-field = re.search(r"y = (\d+) \+ \(int32_t\)\(n % 5u\) \* height", rows)
+field = re.search(r"x = 8, y = (\d+);", rows)
 height = re.search(r"height = pg == 2u \? (\d+) : (\d+)", rows)
 keyboard = re.search(r"ck_kbd\(10, (\d+), 10, (\d+), CK_NKEY, col\)", pd)
-check(bool(field and height and keyboard) and
+check(bool(field and height and keyboard) and "y += height;" in rows and
       int(field.group(1)) + max(5 * int(height.group(1)), 4 * int(height.group(2))) <= int(keyboard.group(1))
       and int(keyboard.group(1)) + int(keyboard.group(2)) <= 138,
       "fields and keyboard do not overlap and fit the stage page")

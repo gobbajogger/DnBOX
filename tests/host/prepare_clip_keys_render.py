@@ -18,7 +18,7 @@ def helper(anchor):
  while depth:depth+=(u[e]=='{')-(u[e]=='}');e+=1
  return u[a:e].replace('UI_DRAW ', '', 1)
 helpers='\n'.join(map(helper,('static uint16_t blend(','static uint16_t dim(',
-    'static int32_t tw(','static const capm_t *caps(','static int32_t vc(',
+    'static int32_t tw(','static UI_DRAW const capm_t *caps(','static int32_t vc(',
     'static void text_c(','static UI_DRAW void frame(')))
 main=(src/'app/main_fm1.c').read_text()
 for anchor in ('/* ------- clip mode screen:','/* every main loop pass'):
