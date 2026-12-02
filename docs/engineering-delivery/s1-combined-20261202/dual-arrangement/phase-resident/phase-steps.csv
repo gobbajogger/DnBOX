@@ -1,0 +1,3 @@
+shape_pair,scalar_steps,local_steps,side_steps,local_removed_per_frame,side_removed_per_frame
+triangle-triangle,248809,204855,207927,24.528,22.814
+triangle-square,278762,233773,229677,25.105,27.391

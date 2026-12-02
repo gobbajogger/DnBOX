@@ -1,0 +1,5 @@
+image,window,core0_line_misses,core1_line_misses,aggregate_modeled_charge_ms
+samplegroup,wide,51886,2389,45.229167
+samplegroup,e373,629,353,0.818333
+phasermac,wide,49033,2428,42.884167
+phasermac,e373,624,355,0.815833
