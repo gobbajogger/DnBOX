@@ -1,4 +1,6 @@
+import json
 import unittest
+from pathlib import Path
 from audit import audit
 
 class Audit(unittest.TestCase):
@@ -21,10 +23,27 @@ class Audit(unittest.TestCase):
     def test_every_dimension(self):
         for field, val in [("peak_us",10810),("guard_activations",1),("dma_failed_edge_count",1),
                            ("firmware_xruns",1),("load_verified",False),("dma_refill_verified",False),
-                           ("dma_scored_halves",589),("witness_end_tick",23000000000),("phase_ms",5),("duration_ms",24000),
+                           ("dma_scored_halves",589),("witness_end_tick",23000000000),("witness_clock_hz",1),("phase_ms",5),("duration_ms",24000),
                            ("runner_sha256","e"*64),("elf_sha256","e"*64),("fixture_sha256","e"*64)]:
             with self.subTest(field=field):
                 self.assertEqual(1,len(audit(self.keys,self.pins,self.rows[:1]+[dict(self.rows[1],**{field:val})])))
+
+class Manifest(unittest.TestCase):
+    def test_previously_missed_heavy_variants(self):
+        rows = json.loads(Path(__file__).with_name("known-cases.json").read_text())
+        keyed = {(x["case"], x["model"]):x for x in rows}
+        self.assertEqual(len(rows), len(keyed))
+        for m in ("elite", "pro"):
+            for c, mode, programs, duration, phase in (
+                ("held-867-900", "six held per lane", [867,900], 8500, 0),
+                ("held-607-518-long-phase5", "six held per lane", [607,518], 24000, 5),
+                ("held-607-518-six-long-phase5", "three held per lane", [607,518], 24000, 5),
+                ("pchi-827", "Chicago + six held", [0,827], 8500, 0),
+            ):
+                with self.subTest(case=c, model=m):
+                    row = keyed[(c,m)]
+                    self.assertEqual((mode,programs,duration,phase),
+                        tuple(row[k] for k in ("mode","programs","duration_ms","phase_ms")))
 
 if __name__ == "__main__":
     unittest.main()

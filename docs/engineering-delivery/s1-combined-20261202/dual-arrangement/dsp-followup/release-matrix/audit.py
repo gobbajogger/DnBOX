@@ -7,6 +7,8 @@ import re
 from collections import Counter
 from pathlib import Path
 
+DIRECT_WITNESS_CLOCK_HZ = 2_880_000_000  # 360 MHz, 8 witness ticks per cycle
+
 def key(row):
     return row["case"], row["model"]
 
@@ -40,7 +42,7 @@ def audit(cases, pins, data):
             if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value) or row.get(field) != value:
                 problems.append(field)
         hz, end = row.get("witness_clock_hz"), row.get("witness_end_tick")
-        if type(hz) is not int or hz <= 0 or type(end) is not int or 1000*end < want["duration_ms"]*hz:
+        if type(hz) is not int or hz != DIRECT_WITNESS_CLOCK_HZ or type(end) is not int or 1000*end < want["duration_ms"]*hz:
             problems.append("truncated witness")
         if row.get("load_verified") is not True:
             problems.append("load")

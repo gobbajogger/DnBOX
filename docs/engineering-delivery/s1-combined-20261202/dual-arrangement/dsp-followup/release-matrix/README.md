@@ -1,8 +1,8 @@
 # Known heavy-playback case manifest
 
-This initial release checklist contains **146 board/workload rows**:
-108 short rows for the 54 selected single presets on both models;
-28 short rows for held and authored-ARP pairs; and ten separate
+This initial release checklist contains **152 board/workload rows**:
+110 short rows for the 54 selected single presets on both models plus Chicago + #827 (reverse routing);
+30 short rows for held and authored-ARP pairs; and twelve separate
 offset/long controls. Earlier results are baselines only. Add other
 previously tested heavy workloads if recovered, and add phase, tail,
 restart or retrigger cases before final qualification. Do not remove
@@ -30,3 +30,10 @@ case and manifest SHA-256 in JSON keys `elf_sha256_by_model`,
 Then run `python3 audit.py known-cases.json pins.json receipts.jsonl`.
 One final joined candidate must pass all rows; the gate does not
 prove sound or firmware fit beyond the input receipts.
+
+The added rows cover #867 + #900, Chicago + #827 (Synth One on B),
+and #607 + #518 for 24 s at phase +5 ms with six held notes **per lane**.
+Do not use the three-held-per-lane fixture denoted by `-six` for this
+last case. Authored ARP rows require actual firing and planned held
+inputs; use case-specific sounding overlap evidence before claiming
+sounding polyphony. The 360 MHz direct runner witnesses at 2.88 GHz.
