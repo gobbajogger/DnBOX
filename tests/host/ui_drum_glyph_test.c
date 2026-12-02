@@ -64,19 +64,17 @@ static void test_dispatch(void)
     for (int p = 0; p < pg.n; p++) for (int k = 0; k < 4; k++) CHECK(!role_of(p, k, NULL));
     puts("PASS dispatch: 909/808 roles by control, BRK and other views untouched");
 }
-/* 837530d99: the kick AMP graph is the lower full-width panel; other voices keep it in the AMP row. */
-enum { AMP_H=54 };
-static int AMP_TOP=86;
-/* Actual compositor full-row graph, excluding every caption/readout. The
- * ordinary first row is42px, then the active singleton AMP row is56px. */
-static void amp_curve_copy(uint16_t *out)
+/* Sample the actual full-row graph below its caption. */
+enum { AMP_WIDTH = 222 };
+static void amp_curve_copy(uint16_t *out, int top, int bottom)
 {
-    for(int y=AMP_TOP;y<AMP_TOP+AMP_H;y++) memcpy(out+(y-AMP_TOP)*222,fb+y*240+7,222*sizeof *out);
+    for (int y = top; y < bottom; ++y)
+        memcpy(out+(y-top)*AMP_WIDTH,fb+y*240+7,AMP_WIDTH*sizeof *out);
 }
-static int amp_marker_x(void)
+static int amp_marker_x(int top, int bottom)
 {
     /* the canonical 3x3 live marker (axis ticks and labels are thinner) */
-    for(int x=8;x<228;x++)for(int y=AMP_TOP+1;y<AMP_TOP+AMP_H-1;y++){
+    for(int x=8;x<228;x++)for(int y=top+1;y<bottom-1;y++){
         int full=1;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)full&=fb[(y+j)*240+x+i]==swap16(SOUND_INK);
         if(full)return x;
     }
@@ -84,29 +82,31 @@ static int amp_marker_x(void)
 }
 static void test_amp_motion(int voice)
 {
-    uint16_t idle[222*AMP_H], first[222*AMP_H], later[222*AMP_H];
+    const int top = voice == DR_BD ? 126 : 80;
+    const int bottom = voice == DR_BD ? 202 : 134;
+    const int pixels = (bottom - top) * AMP_WIDTH;
+    uint16_t idle[pixels], first[pixels], later[pixels];
     drum909_amp_snapshot a,b;
-    AMP_TOP=voice==0?156:80;
     setup(V_PART,PART_909);ui.sel[PART_909]=(uint8_t)voice;build_pages();
     CHECK(smc_same(pg.r[1][0],PR(R_ENG,T_909,voice,voice==0?2:3)));
     CHECK(adsr_row(1));*page_of(V_PART)=1;
     pref_set(pg.r[1][0],64);drain_ms(6000);ui_frame();
-    CHECK(engine_drum909_amp_view(voice,&a));CHECK(!a.active);amp_curve_copy(idle);
+    CHECK(engine_drum909_amp_view(voice,&a));CHECK(!a.active);amp_curve_copy(idle,top,bottom);
     engine_drum(PART_909,voice,1.0f);drain_ms(20);now_ms++;ui_frame();
     CHECK(engine_drum909_amp_view(voice,&a));CHECK(a.active);
     CHECK(a.hold_active||a.ramp_valid);CHECK(a.raw_level>0);
-    amp_curve_copy(first);CHECK(memcmp(idle,first,sizeof idle));int first_x=amp_marker_x();CHECK(first_x>=0);
+    amp_curve_copy(first,top,bottom);CHECK(memcmp(idle,first,sizeof idle));int first_x=amp_marker_x(top,bottom);CHECK(first_x>=0);
     drain_ms(150);now_ms++;ui_frame();
     CHECK(engine_drum909_amp_view(voice,&b));CHECK(b.active&&b.ramp_valid);
     CHECK(b.raw_level<a.raw_level);CHECK(b.ramp_left<b.ramp_ticks);
-    amp_curve_copy(later);CHECK(memcmp(first,later,sizeof first));
+    amp_curve_copy(later,top,bottom);CHECK(memcmp(first,later,sizeof first));
     /* The live marker follows the real counter: it exists while the voice
      * sounds and moves right as the ramp advances (no marker when idle). */
     CHECK(b.raw_level>=0 && b.raw_level<=1);
-    int later_x=amp_marker_x();CHECK(later_x>first_x);
+    int later_x=amp_marker_x(top,bottom);CHECK(later_x>first_x);
     drain_ms(6000);now_ms++;ui_frame();
     CHECK(engine_drum909_amp_view(voice,&b));CHECK(!b.active);
-    amp_curve_copy(later);CHECK(!memcmp(idle,later,sizeof idle));
+    amp_curve_copy(later,top,bottom);CHECK(!memcmp(idle,later,sizeof idle));
     printf("PASS 909 voice%d full AMP: hit, actual counter/level motion, idle restoration\n",voice);
 }
 static void test_motion(int part)
