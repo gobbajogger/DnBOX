@@ -1,0 +1,45 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -25,6 +25,34 @@
+ 
+ use fm1_core::Bus;
+ 
++// Optional native-PC observation on the ordinary costed replay path. These
++// counters are outside guest memory and never drive emulator behavior.
++fn dnbox_count_pc(now: u64, pc: u32, core: bool) {
++    static RANGE: std::sync::OnceLock<Option<(u64, u64)>> = std::sync::OnceLock::new();
++    let r = RANGE.get_or_init(|| {
++        let s = std::env::var("FM1_DNBOX_PC_COUNTS").ok()?;
++        let (lo, hi) = s.split_once(':')?;
++        let (lo, hi) = (lo.parse::<u64>().ok()?, hi.parse::<u64>().ok()?);
++        (lo < hi).then_some((lo, hi))
++    });
++    let Some((lo, hi)) = r else { return; };
++    if now < *lo { return; }
++    type Counts = std::collections::BTreeMap<(bool, u32), u64>;
++    thread_local! {
++        static COUNTS: std::cell::RefCell<Option<Counts>> = std::cell::RefCell::new(Some(Counts::new()));
++    }
++    COUNTS.with(|slot| {
++        let mut slot = slot.borrow_mut();
++        if now < *hi {
++            if let Some(c) = slot.as_mut() { *c.entry((core, pc)).or_default() += 1; }
++        } else if let Some(c) = slot.take() {
++            eprintln!("dnbox-pc-count-window,{lo},{hi},{}", c.len());
++            for ((core, pc), n) in c { eprintln!("dnbox-pc-count,{},{pc:08x},{n}", core as u8); }
++        }
++    });
++}
++
++
+ pub mod script;
+ pub mod dnbox_dma;
+ pub mod flaky;
+@@ -1322,6 +1350,7 @@
+ 
+     #[inline(always)]
+     fn fetch_cost(&mut self, pc: u32) {
++        dnbox_count_pc(self.periph.cycles, pc, self.core1_charging);
+         // The exact pinned ELF publishes its SRAM hot-island relocation here.
+         let linked_pc = if (0x01c0ef46..0x01c0fb8c).contains(&pc) {
+             pc.wrapping_sub(self.ram.read32(0x01c52794 - RAM_BASE))
