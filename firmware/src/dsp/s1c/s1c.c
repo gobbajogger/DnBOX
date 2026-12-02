@@ -2480,6 +2480,9 @@ static X0X_COLD __attribute__((noinline)) void silent_advance(s1c *s, float *lef
 {
     (void)FM1_XIP_ENTRY(silent_history)(s, 1);
     unsigned phaser_ticks = 0;
+    /* With no smoothed controls and no LFO routing, every crusher clock
+     * update in this block would write the same increment. */
+    const unsigned fixed_crush = !moving_n && !(int)P(LBC);
     for (unsigned f = 0; f < n; ++f) {
         for (unsigned k = 0; k < moving_n; ++k) {
             unsigned i = moving[k];
@@ -2491,8 +2494,10 @@ static X0X_COLD __attribute__((noinline)) void silent_advance(s1c *s, float *lef
         FM1_RENDER_ENTRY(s1u_lfo_tick)(&s->lfo[0], l1_step, (int)P(L1I), P(L1A), s->lfo_c2);
         FM1_RENDER_ENTRY(s1u_lfo_tick)(&s->lfo[1], l2_step, (int)P(L2I), P(L2A), s->lfo_c2);
         if ((f & 7) == 0) {
-            float bsr = log2f(P(BCSR)) + 4.0f * lfo01(s, P(LBC));
-            S1_SETUP_ENTRY(s1u_crush_clock)(&s->crush, clampf(exp2f(bsr), 2048.0f, 48000.0f), s->sr);
+            if (!f || !fixed_crush) {
+                float bsr = log2f(P(BCSR)) + 4.0f * lfo01(s, P(LBC));
+                S1_SETUP_ENTRY(s1u_crush_clock)(&s->crush, clampf(exp2f(bsr), 2048.0f, 48000.0f), s->sr);
+            }
             if (f + 8 >= n) {
                 if (P(FTYPE) == 0.0f) {
                     float pv = clampf(log2f(P(CUT)), 10.0f, 14.4284f);
@@ -2504,7 +2509,12 @@ static X0X_COLD __attribute__((noinline)) void silent_advance(s1c *s, float *lef
                 s->hpk[0] = a1; s->hpk[1] = 2.0f * (cc * cc - 1.0f) * a1; s->hpk[2] = (1.0f - 1.41421356f * cc + cc * cc) * a1;
             }
         }
-        (void)S1_SETUP_ENTRY(s1u_crush_run)(&s->crush, 0.0f);
+        /* silent_history already established v = +0, and a zero-input
+         * tick cannot change it. Advance the same two counters in place. */
+        if (s->crush.idx <= s->crush.n) {
+            s->crush.idx += s->crush.inc - s->crush.n;
+            s->crush.n = 1.0f;
+        } else s->crush.n += 1.0f;
         s->pan_ph += P(PANF) / s->sr;
         if (s->pan_ph >= 1.0f) s->pan_ph -= 1.0f;
         if (P(PHMIX) != 0.0f) {

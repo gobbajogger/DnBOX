@@ -525,18 +525,21 @@ static inline __attribute__((always_inline)) float fx_comp_gain(float mag, float
 /* Master: distortion, glue (master_glue), volume                         */
 /* ===================================================================== */
 /* Skip only a settled positive-zero detector/envelope; sends and tails still run. */
-static int fx_comp_zero_bytes(const void *p, unsigned n)
+static int fx_comp_zero_words(const float *p, unsigned n)
 {
-    const unsigned char *b = p;
-    for (unsigned i = 0; i < n; ++i) if (b[i]) return 0;
+    for (unsigned i = 0; i < n; ++i) {
+        uint32_t bits;
+        __builtin_memcpy(&bits, p + i, sizeof bits);
+        if (bits) return 0;
+    }
     return 1;
 }
 static int fx_comp_settled_zero(const fxbus_t *f, const float *l, const float *r, int n)
 {
-    return n >= 32 && fx_comp_zero_bytes(&f->comp_det, sizeof f->comp_det) &&
-        fx_comp_zero_bytes(&f->comp_env_db, sizeof f->comp_env_db) &&
-        fx_comp_zero_bytes(l, (unsigned)n * sizeof *l) &&
-        (!r || fx_comp_zero_bytes(r, (unsigned)n * sizeof *r));
+    return n >= 24 && fx_comp_zero_words(&f->comp_det, 1) &&
+        fx_comp_zero_words(&f->comp_env_db, 1) &&
+        fx_comp_zero_words(l, (unsigned)n) &&
+        (!r || fx_comp_zero_words(r, (unsigned)n));
 }
 
 void fxbus_process(fxbus_t *f, const float *dry, const float *rev, const float *dly, float *out, int n)

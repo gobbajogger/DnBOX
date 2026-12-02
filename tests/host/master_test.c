@@ -49,6 +49,81 @@ static float peak_db(const float *x, int n)
     return 20.0f * log10f(p + 1e-12f);
 }
 
+/* Compare complete stereo state against the same production scalar path with
+ * one sample per call (n < 24 can never take the silent-span shortcut).
+ * Compressor off keeps gr_view exactly zero regardless of chunk size. */
+static void idle_stereo_equivalence(void)
+{
+    static const int spans[] = {1, 23, 24, 25, 31, 32, 33, 63, 64, 65, 127, 128, 255, 256};
+    master_t fast, scalar;
+    float l[256], r[256], sl[256], sr[256];
+    int ok = 1;
+    unsigned compared = 0;
+    for (int scenario = 0; scenario < 4; ++scenario) {
+        master_init(&fast);
+        master_set(&fast, MST_LIMIT, scenario != 3);
+        memcpy(&scalar, &fast, sizeof scalar);
+        for (int block = 0; block < 1800; ++block) {
+            int n = spans[block % (sizeof spans / sizeof spans[0])];
+            float volume = scenario == 2 && block >= 20 && block < 1000 ? 0.5f : 1.0f;
+            memset(l, 0, sizeof l);
+            memset(r, 0, sizeof r);
+            /* Cold idle, then an unequal stereo transient (including an
+             * over-ceiling peak), followed by release and a fresh note. */
+            if (block == 12 || block == 1100) {
+                for (int i = 0; i < n; ++i) {
+                    l[i] = scenario == 0 ? 0.25f : 1.6f;
+                    r[i] = -0.75f;
+                }
+            }
+            if (block == 1200) {
+                /* A negative zero must not be treated as positive-zero PCM. */
+                l[n - 1] = -0.0f;
+            }
+            if (block == 1250)
+                r[n - 1] = 0.000000001f;
+            if (block == 1400 || block == 1402) {
+                master_set(&fast, MST_LIMIT, block == 1402);
+                master_set(&scalar, MST_LIMIT, block == 1402);
+            }
+            memcpy(sl, l, sizeof l);
+            memcpy(sr, r, sizeof r);
+            master_process_st(&fast, l, r, n, volume);
+            for (int i = 0; i < n; ++i)
+                master_process_st(&scalar, sl + i, sr + i, 1, volume);
+            if (memcmp(l, sl, sizeof l) || memcmp(r, sr, sizeof r) ||
+                memcmp(&fast, &scalar, sizeof fast)) {
+                printf("idle stereo mismatch scenario %d block %d span %d\n", scenario, block, n);
+                ok = 0;
+                break;
+            }
+            ++compared;
+        }
+    }
+    /* A long release can stall at a subnormal detector and an unchanged
+     * gain. The exact fixed-state check must not change any stored bits. */
+    master_init(&fast);
+    fast.vol_cur = 1.0f;
+    fast.env = 0x1p-140f;
+    fast.inv_env = INFINITY;
+    fast.gain = 0.99999f;
+    fast.hold = 0;
+    memcpy(&scalar, &fast, sizeof scalar);
+    memset(l, 0, sizeof l);
+    memset(r, 0, sizeof r);
+    memset(sl, 0, sizeof sl);
+    memset(sr, 0, sizeof sr);
+    for (int block = 0; block < 128; ++block) {
+        master_process_st(&fast, l, r, 24, 1.0f);
+        for (int i = 0; i < 24; ++i)
+            master_process_st(&scalar, sl + i, sr + i, 1, 1.0f);
+        if (memcmp(l, sl, sizeof l) || memcmp(r, sr, sizeof r) ||
+            memcmp(&fast, &scalar, sizeof fast)) { ok = 0; break; }
+        ++compared;
+    }
+    CHECK(ok, "idle stereo spans vs scalar: %u exact PCM and complete-state comparisons", compared);
+}
+
 int main(void)
 {
     int i;
@@ -217,6 +292,7 @@ int main(void)
               (!stereo || fabsf(r[0] - 0.125f) < 0.00001f),
               "limiter unchanged (%s): live look-ahead remains intact", stereo ? "stereo" : "mono");
     }
+    idle_stereo_equivalence();
     printf("master: %s\n", fails ? "FAIL" : "ok");
     return fails != 0;
 }
