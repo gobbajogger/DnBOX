@@ -71,6 +71,19 @@ static const uint8_t UI_PICTOGRAM_HIGH[] = {
     164, 227, 16, 0, 224, 0, 240, 31, 0, 63, 126, 0, 32, 252, 255, 15,
     240, 127, 0, 0, 16, 7, 188, 31, 240, 31,
 };
+
+/* Step grids, fader slots and square indicators have intentional 90° edges. */
+#define PICTOGRAM_BIT(glyph) (1u << ((glyph) & 7u))
+static const uint8_t UI_PICTOGRAM_SQUARE[] = {
+    PICTOGRAM_BIT(UI_G_NONE) | PICTOGRAM_BIT(UI_G_PATTERN) | PICTOGRAM_BIT(UI_G_STOP),
+    PICTOGRAM_BIT(UI_G_MIX) | PICTOGRAM_BIT(UI_G_SONG) | PICTOGRAM_BIT(UI_G_LIST) | PICTOGRAM_BIT(UI_G_SELECT),
+    PICTOGRAM_BIT(UI_G_FADER) | PICTOGRAM_BIT(UI_G_KEY),
+    PICTOGRAM_BIT(UI_G_TARGET) | PICTOGRAM_BIT(UI_G_FX_GATE8),
+    PICTOGRAM_BIT(UI_G_FX_GATE16) | PICTOGRAM_BIT(UI_G_FX_TRANCE) |
+        PICTOGRAM_BIT(UI_G_FX_STUTTER) | PICTOGRAM_BIT(UI_G_FX_SHUFFLE),
+};
+#undef PICTOGRAM_BIT
+
 static uint16_t ui_pictogram_row(unsigned glyph,unsigned row)
 {
     unsigned i=glyph*9+row;

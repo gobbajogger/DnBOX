@@ -112,7 +112,7 @@ test_class() {
     smk-clip-ble-clear|smk-clip-ble-notify|installer-ctl|ctl-read-framing|installer-backup-snapshot) TEST_CLASS=S ;;
     composed-features|composed-panic-cutover|panic-clear|panic-order|panic-mutants|live-key-epoch|midi-epoch-step|composed-ui-identity|synthone-slot|juno-slot-integration|held-chord-integration|poly-chord-integration|project-rates-companion|composed-smc-panic) TEST_CLASS=G ;;
     s1c-slot|s1c-programs|s1c-delay-wrap|s1c-fx-controls|s1c-silent-advance|s1c-idle-matrix|s1c-idle-engine|s1c-idle-tail|synth-arp-hooks|synthone-sequence-arp|synthone-mod-factory|synthone-mod-wheel|ui-arp-keybed) TEST_CLASS=G ;;
-    ui-synthone-patch|ui-synthone-patch-compact|ui-synthone-frames|ui-synthone-direct|ui-synthone-tape|ui-playback-raster|ui-seq-piano-roll|ui-performance-controls) TEST_CLASS=G ;;   # SMK host fixtures regenerate build/gen
+    ui-synthone-patch|ui-synthone-patch-compact|ui-synthone-frames|ui-synthone-direct|ui-synthone-tape|ui-playback-raster|ui-open-grid-raster|ui-seq-piano-roll|ui-performance-controls) TEST_CLASS=G ;;   # SMK host fixtures regenerate build/gen
     rec-live-smk) TEST_CLASS=S ;;   # these read build/gen from host-build (phase 1)
     save-note-quiet|original-release-integration|original-release-ui|freeplay-rate-pads|freeplay-live-keys|rec-37-physical-keys|synth-bus-mute|storage-warning|freeplay-latency|pads-in-settings|boot-screen|ui-theme) TEST_CLASS=G ;;
     rec-held-duration|rec-endpoint-lifecycle|rec-endpoint-storage|rec-nonforward-guard|pattern-preset-notelock) TEST_CLASS=G ;;
@@ -560,7 +560,7 @@ run miami-coef-cache sh tests/host/run_miami_coef_cache.sh
 run drum909-tune-pitch sh tests/host/drum909_tune_pitch_test.sh
 run legacy-303-project sh tests/host/legacy_303_project_test.sh   # old bass303 projects load as the Chicago default, no crash, no save
 run_on_demand smc-interaction-negative python3 tests/host/smc_interaction_negative_test.py
-run corner-coverage python3 tests/host/corner_coverage_test.py
+run ui-open-grid-raster sh tests/host/ui_open_grid_raster_test.sh
 run part-order sh tests/host/part_order_test.sh
 run synthone-short-label python3 tests/host/test_synthone_short_label.py
 run synthone-pack python3 tests/host/test_s1pack.py   # 694 packed factory programs decode bit for bit, fit 15 sectors

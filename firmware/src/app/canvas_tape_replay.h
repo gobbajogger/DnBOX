@@ -35,7 +35,7 @@ static UI_DRAW void cv_tape_replay(const cv_tape_scene *scene, uint32_t y, uint3
         case CVT_TEXT:
             cv_text_clip(a[0],a[1],cv_tape_fonts[a[5]],(const char *)(data+12),(uint16_t)a[2],a[3],a[4]);
             break;
-        case CVT_BOX: rounded_box(a[0],a[1],a[2],a[3],a[4],(uint16_t)a[5],a[6]); break;
+        case CVT_BOX: frame(a[0],a[1],a[2],a[3],(uint16_t)a[4]); break;
         case CVT_DISC: {
             float f[3]; memcpy(f,data+2,sizeof f);
             disc(f[0],f[1],f[2],(uint16_t)a[0]); break;

@@ -65,7 +65,7 @@ static void break_layout_controls(void)
 #endif
         if(!(break_groove_pips(r,val,cx,part_col())||perform_glyph(r,val,cx,part_col())||control_glyph(r,val,cx,part_col()))&&d->names&&d->max<12){
             int n=d->max+1,pw=n>6?3:6,w=n*(pw+2)-2;
-            for(int k=0;k<n;k++)box(cx-w/2+k*(pw+2),33,pw,9,k==val?part_col():C_LINE);
+            for(int k=0;k<n;k++)cv_rect(cx-w/2+k*(pw+2),33,pw,9,k==val?part_col():C_LINE);
         }
         cv_oy=old_oy;
         pref_value_of(r,val,num,unit);

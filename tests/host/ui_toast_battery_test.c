@@ -26,7 +26,7 @@ static void next_pattern_is_preserved(void)
     uint16_t actual[HDR_H*214];
     for(int y=0;y<HDR_H;y++)for(int x=0;x<214;x++)actual[y*214+x]=fb[y*240+x];
     cv_begin(240,HDR_H,C_BLACK);night_panel(0,0,240,HDR_H,0);
-    box(0,0,240,HDR_H-1,part_col());
+    cv_rect(0,0,240,HDR_H-1,part_col());
     cv_text(65,vc(&FONT_B,0,19),&FONT_B,"NEXT",C_BLACK);
     frame(104,1,12,17,C_BLACK);
     for(int pos=0;pos<NPARTS;pos++) {
@@ -60,7 +60,7 @@ static void long_text_is_complete(void)
     uint16_t actual[HDR_H*214];
     for(int y=0;y<HDR_H;y++)for(int x=0;x<214;x++)actual[y*214+x]=fb[y*240+x];
     cv_begin(240,HDR_H,C_BLACK);night_panel(0,0,240,HDR_H,0);
-    box(0,0,240,HDR_H-1,part_col());
+    cv_rect(0,0,240,HDR_H-1,part_col());
     const char *first="DnBOX 99.99.99_openbeta  MEM 100%  CPU 100%";
     const char *second="g123456789abc";
     CHECK(tw(&FONT_T,first)<=206 && tw(&FONT_T,second)<=206);

@@ -145,7 +145,7 @@ static void pattern_notice(const char *value)
     ui_frame();memcpy(active_fb,fb,sizeof fb);
     cv_begin(240,HDR_H,C_BLACK);
     night_panel(0,0,240,HDR_H,0);
-    box(0,0,240,HDR_H-1,part_col());
+    cv_rect(0,0,240,HDR_H-1,part_col());
     char arrow[16];put_s(put_s(arrow,"> "),value);
     int x=(214-tw(&FONT_B,"NEXT")-6-12-6-tw(&FONT_B,arrow))/2;
     x=cv_text(x,vc(&FONT_B,0,HDR_H-1),&FONT_B,"NEXT",C_BLACK)+6;
@@ -164,7 +164,7 @@ static void pattern_notice(const char *value)
     cv_text(x+18,vc(&FONT_B,0,HDR_H-1),&FONT_B,arrow,C_BLACK);
     /* Independent full-battery pixels; the notice must reserve its cell. */
     CHECK(host_battery_level==3);
-    rbox(219,5,14,8,1,SOUND_FACE);
+    cv_rect(219,5,14,8,SOUND_FACE);
     cv_rect(219,5,14,1,SOUND_GRAY);cv_rect(219,12,14,1,SOUND_GRAY);
     cv_rect(219,5,1,8,SOUND_GRAY);cv_rect(232,5,1,8,SOUND_GRAY);
     cv_rect(233,7,2,4,SOUND_GRAY);

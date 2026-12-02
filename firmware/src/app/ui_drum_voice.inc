@@ -182,7 +182,7 @@ static void dv_header_battery(int x, int y)
     bars = lvl < 0 ? 0 : lvl > 3 ? 3 : lvl;
     if (bars < 0) bars = 0;
     /* r20 battery: 14 x 8 outline, three cells. */
-    rbox(x, y, 14, 8, 1, SOUND_FACE);
+    cv_rect(x, y, 14, 8, SOUND_FACE);
     cv_rect(x, y, 14, 1, ink);
     cv_rect(x, y+7, 14, 1, ink);
     cv_rect(x, y, 1, 8, ink);
@@ -708,7 +708,7 @@ static UI_DRAW void dv_cp_stage_page(int band)
     int attack_owner=engine_drum808_param_curve_preview(D8_CP,3,choice,matrix_value(pg.r[0][1]),&attack);
     int decay_owner=engine_drum808_param_curve_preview(D8_CP,2,choice,matrix_value(pg.r[0][3]),&decay);
     int selected=decay_owner==D8S_MA+1;
-    rbox(3,24-off,234,213,UI_PANEL_RADIUS,SOUND_FACE);
+    cv_rect(3,24-off,234,213,SOUND_FACE);
     cv_text(11,28-off,&FONT_T,page==0?"SOUND":"KIT",ink);
     if(!key_sounds())cv_text(91,28-off,&FONT_T,"KEY SOUND OFF",SOUND_GRAY);
     char label[32];put_i(put_s(put_i(label,page+1),"/"),pg.n);
@@ -795,7 +795,7 @@ static UI_DRAW __attribute__((noinline)) void dv_kick_decay_caption(int page,int
 
 static UI_DRAW void dv_bank_focus(int y,int height)
 {
-    rbox(6,y,228,height,UI_PANEL_RADIUS,ui_theme_light?SOUND_SELECT:RGB(36,48,54));
+    cv_rect(6,y,228,height,ui_theme_light?SOUND_SELECT:RGB(36,48,54));
 }
 
 static UI_DRAW void draw_drum_voice(int band)
@@ -841,7 +841,7 @@ static UI_DRAW void draw_drum_voice(int band)
         }
         body_h = used + 4;
         if (by + body_h > 0 && by < bh)
-            rbox(3, by, 234, body_h, UI_PANEL_RADIUS, SOUND_FACE);
+            cv_rect(3, by, 234, body_h, SOUND_FACE);
         /* banks */
         y = yb + 2;
         for (p = 0; p < n; p++) {
@@ -937,7 +937,7 @@ static UI_DRAW void draw_drum_voice(int band)
         int ph = 237 - HDR_H - body_y; /* to screen y=237 */
         if (ph < 40) ph = 40;
         if (py + ph > 0 && py < bh) {
-            rbox(3, py, 234, ph, UI_PANEL_RADIUS, SOUND_FACE);
+            cv_rect(3, py, 234, ph, SOUND_FACE);
             /* Real voice identity and actual16 steps share the remaining
              * context surface. Rows reflow; no activity or data is invented. */
             /* One continuous16-step window, matching the white-key input.

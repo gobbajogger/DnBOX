@@ -74,8 +74,7 @@ static void mute_marks_are_visible(void)
 
 int main(void){
  drum_rows_use_r22_pictograms();
- /* Compare every pixel of the actual first two sequencer cells to their flat
-  * roundrects, including the antialiased corners and hit/empty semantics. */
+ /* Each sequencer cell is a crisp rectangle with its hit/empty color. */
  setup(V_SEQ,PART_909);
  ui.sel[0]=0;
  dpart_t *drum=&cur_pat()->drum[0];
@@ -84,18 +83,12 @@ int main(void){
  sm_set(drum->hit[0],0);
  seq.playing=0;
  const uint16_t bg=RGB(3,7,11);
- uint16_t expected[2][DROW-2][SEQ_CELL_W];
- cv_begin(240,BAND_H,bg);
- for(int c=0;c<2;c++) {
-  box(seq_col_x(c),1,SEQ_CELL_W,DROW-2,c==0?part_col():C_LINE);
-  for(int y=0;y<DROW-2;y++)
-   memcpy(expected[c][y],&cv_px[(1+y)*240+seq_col_x(c)],sizeof expected[c][y]);
- }
  cv_begin(240,BAND_H,bg);
  draw_drum(0);
  for(int c=0;c<2;c++)
   for(int y=0;y<DROW-2;y++)
-   CHECK(!memcmp(expected[c][y],&cv_px[(1+y)*240+seq_col_x(c)],sizeof expected[c][y]));
+   for(int x=0;x<SEQ_CELL_W;x++)
+    CHECK(cv_px[(1+y)*240+seq_col_x(c)+x]==swap16(c==0?part_col():C_LINE));
  setup(V_HOME,PART_909);open_global();snap("main-global-selected");
  ui.list_sel=ui.list_n-1;ui.list_top=ui.list_sel>5?ui.list_sel-5:0;snap("main-global-last-row");
  ask(ACT_RESET,0,"RESET PROJECT?","SAMPLES ARE KEPT");snap("main-reset-confirmation-no-action");

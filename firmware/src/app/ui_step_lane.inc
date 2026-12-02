@@ -173,7 +173,7 @@ static UI_DRAW void draw_step_lane(void)
         uint16_t ink=(snapshot.notes & (1u<<c))?part_col():SOUND_LINE;
         cv_rect(x,72,1,8,SOUND_LINE);
         if(value<0) {cv_rect(x-1,78,3,1,SOUND_GRAY);continue;}
-        if(kind==UI_LANE_CHANCE && value>100) {box(x-2,72,5,7,ink);continue;}
+        if(kind==UI_LANE_CHANCE && value>100) {cv_rect(x-2,72,5,7,ink);continue;}
         if(value>maximum)value=maximum;
         int h=(value*7+maximum/2)/maximum;
         cv_rect(x-1,79-h,3,h+1,ink);

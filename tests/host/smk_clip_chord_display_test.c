@@ -12,10 +12,8 @@ static int32_t tw(const felucca_font_t *f, const char *s) { return text_w(f,s); 
 #define C_AMB 0xffff
 #define C_GRAY 0x8888
 static uint16_t dim(uint16_t c,int t) { (void)t; return c; }
-static void rbox(int32_t x,int32_t y,int32_t w,int32_t h,int32_t r,uint16_t c)
-{ (void)x;(void)y;(void)w;(void)h;(void)r;(void)c; }
-static void rframe(int32_t x,int32_t y,int32_t w,int32_t h,int32_t r,uint16_t c)
-{ rbox(x,y,w,h,r,c); }
+static void frame(int32_t x,int32_t y,int32_t w,int32_t h,uint16_t c)
+{ cv_rect(x,y,w,h,c); }
 static char chord_draw[64], detail_draw[64];
 static unsigned draws, checks;
 static int32_t cv_text(int32_t x,int32_t y,const felucca_font_t *f,const char *s,uint16_t c)

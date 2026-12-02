@@ -6245,76 +6245,19 @@ static void text_r(int32_t rx, int32_t y, const felucca_font_t *f, const char *s
 
 #include "ui_glyph_renderer.h"
 
-/* corner coverage of a radius-r quarter circle, pixel (x, y) of the r x r corner square,
- * 4 x 4 supersampled; and of its 1-px ring (for outlines). Constant data in flash, packed: the
- * r x r square of radius r starts at CORNER_OFF[r]. The values are those that the old start-up
- * loop (corners_init) calculated, to the byte. */
-#define RMAX 8
-static const uint8_t CORNER_OFF[RMAX + 1] = {0, 0, 1, 5, 14, 30, 55, 91, 140};
-/* Lossless nibble encoding: coverage 8 is absent, so nibble 8 encodes 16.
- * FILL's 204 values precede RING's 204 values. Every other coverage is literal. */
-static const uint8_t CORNER_PACKED[204] = {
-    0x6d, 0xff, 0x08, 0xf9, 0x89, 0xf8, 0x88, 0x30, 0x8b, 0xf3, 0x88, 0x8b, 0x88, 0x88, 0x88, 0x00,
-    0xc5, 0x08, 0x8a, 0x88, 0x85, 0x88, 0xc8, 0x88, 0x88, 0x88, 0x88, 0x08, 0x00, 0xd7, 0x08, 0xd1,
-    0x88, 0x08, 0x8d, 0x88, 0x78, 0x88, 0x88, 0xd8, 0x88, 0x88, 0x88, 0x88, 0x88, 0x08, 0x00, 0x92,
-    0x8d, 0x00, 0xf6, 0x88, 0x08, 0x86, 0x88, 0x88, 0xf2, 0x88, 0x88, 0x98, 0x88, 0x88, 0x88, 0x8d,
-    0x88, 0x88, 0x88, 0x88, 0x88, 0x88, 0x00, 0x00, 0xa3, 0x8e, 0x00, 0x91, 0x88, 0x88, 0x10, 0x8d,
-    0x88, 0x88, 0x90, 0x88, 0x88, 0x88, 0x83, 0x88, 0x88, 0x88, 0x8a, 0x88, 0x88, 0x88, 0x8e, 0x88,
-    0x88, 0x88, 0x88, 0x88, 0x88, 0x88, 0x6d, 0xff, 0x03, 0xf9, 0xa9, 0xf1, 0x01, 0x30, 0x8b, 0xf3,
-    0x17, 0x7b, 0x00, 0x18, 0x00, 0x00, 0xc5, 0x08, 0xda, 0x05, 0xd5, 0x01, 0xc0, 0x05, 0x00, 0x08,
-    0x00, 0x00, 0x00, 0xd7, 0x08, 0xd1, 0x4b, 0x00, 0x6d, 0x00, 0x70, 0x0b, 0x00, 0xd0, 0x04, 0x00,
-    0x80, 0x00, 0x00, 0x00, 0x00, 0x92, 0x8d, 0x00, 0xf6, 0x39, 0x00, 0xf6, 0x03, 0x00, 0xf2, 0x03,
-    0x00, 0x90, 0x09, 0x00, 0x00, 0x3d, 0x00, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0xa3, 0x8e,
-    0x00, 0x91, 0x7e, 0x03, 0x10, 0xad, 0x01, 0x00, 0x90, 0x0a, 0x00, 0x00, 0xe3, 0x01, 0x00, 0x00,
-    0x7a, 0x00, 0x00, 0x00, 0x3e, 0x00, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00,
-};
-_Static_assert(sizeof CORNER_PACKED * 2u == 408u, "complete corner coverage table");
-static __attribute__((noinline)) uint32_t corner_coverage(uint32_t index)
+/* An outlined cell records one command across raster-slice boundaries. */
+static UI_DRAW void frame(int x,int y,int w,int h,uint16_t c)
 {
-    uint32_t a = (CORNER_PACKED[index >> 1] >> ((index & 1u) * 4u)) & 15u;
-    return a == 8u ? 16u : a;
-}
-#define corner_fill_at(r, j, i) corner_coverage(CORNER_OFF[r] + (uint32_t)(j) * (uint32_t)(r) + (uint32_t)(i))
-#define corner_ring_at(r, j, i) corner_coverage(204u + CORNER_OFF[r] + (uint32_t)(j) * (uint32_t)(r) + (uint32_t)(i))
-
-/* Filled and outlined boxes use the same clamped radius and edge geometry.
- * The outline still paints its top, bottom and side pixels in that order. */
-static UI_DRAW void rounded_box(int x,int y,int w,int h,int r,uint16_t c,int border)
-{
+    if(w<=0 || h<=0)return;
+    if(w<=2 || h<=2){cv_rect(x,y,w,h,c);return;}
 #if X0X_CANVAS_TAPE
-    if (cv_tape_capturing) { CV_RECORD(CVT_BOX, y-1, y+h+1, x,y,w,h,r,c,border); return; }
+    if(cv_tape_capturing){CV_RECORD(CVT_BOX,y,y+h,x,y,w,h,c);return;}
 #endif
-    if(!border && (w<=0 || h<=0))return;
-    if(r>w/2)r=w/2;
-    if(r>h/2)r=h/2;
-    if(r>RMAX)r=RMAX;
-    if(r<1){
-        if(!border){cv_rect(x,y,w,h,c);return;}
-        r=1;
-    }
-    int span=w-2*r,side=border?1:r;
-    cv_rect(x+r,y,span,border?1:h,c);
-    if(border)cv_rect(x+r,y+h-1,span,1,c);
-    cv_rect(x,y+r,side,h-2*r,c);
-    cv_rect(x+w-side,y+r,side,h-2*r,c);
-    unsigned index=(border?204u:0u)+CORNER_OFF[r];
-    for(int j=0;j<r;j++)for(int i=0;i<r;i++){
-        uint32_t a=corner_coverage(index++);
-        px_blend(x+i,y+j,c,a);
-        px_blend(x+w-1-i,y+j,c,a);
-        px_blend(x+i,y+h-1-j,c,a);
-        px_blend(x+w-1-i,y+h-1-j,c,a);
-    }
+    cv_rect(x,y,w,1,c);
+    cv_rect(x,y+h-1,w,1,c);
+    cv_rect(x,y+1,1,h-2,c);
+    cv_rect(x+w-1,y+1,1,h-2,c);
 }
-static void rbox(int32_t x,int32_t y,int32_t w,int32_t h,int32_t r,uint16_t c)
-{ rounded_box(x,y,w,h,r,c,0); }
-static void rframe(int32_t x,int32_t y,int32_t w,int32_t h,int32_t r,uint16_t c)
-{ rounded_box(x,y,w,h,r,c,1); }
-
-/* the radius that suits a box of height h: soft, never round */
-static int32_t rad_of(int32_t h) { return h >= 30 ? 6 : h >= 18 ? 4 : h >= 9 ? 3 : 2; }
-static void box(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c) { rbox(x, y, w, h, rad_of(h < w ? h : w), c); }
-static void frame(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c) { rframe(x, y, w, h, rad_of(h < w ? h : w), c); }
 
 /* an anti-aliased disc of radius r (float) at (cx, cy) */
 static void disc(float cx, float cy, float r, uint16_t c)
@@ -6429,26 +6372,58 @@ static int steps_len(void)
 }
 
 /* -------------------------------------------------------------- header --- */
-/* Horizontal runs keep the small-cell atlas cheap to paint at either scale. */
+/* Packed subpixel distances for a cell adjacent to ink on its first edge,
+ * last edge, or both. Each pair of bits describes the nearest ink edge. */
+static const uint8_t pictogram_edge_distance[3][3] = {
+    {0, 0, 0}, {4, 1, 0}, {36, 6, 4},
+};
+
+/* Fill the hard mask as runs. At a diagonal stair, the empty cell between
+ * two ink edges receives a triangle with half coverage at its sloped edge.
+ * The triangle stays within the icon and blends into the actual surface. */
 static UI_DRAW void ui_pictogram(int x,int y,int glyph,int scale,uint16_t ink)
 {
+    if ((unsigned)glyph>=UI_G_COUNT || scale<1 || scale>3) return;
 #if X0X_CANVAS_TAPE
     if (cv_tape_capturing) { CV_RECORD(CVT_ICON, y, y+9*scale, x,y,glyph,scale,ink); return; }
 #endif
-    if ((unsigned)glyph>=UI_G_COUNT || scale<1 || scale>3) return;
+    int smooth = !(UI_PICTOGRAM_SQUARE[glyph >> 3] & (1u << (glyph & 7)));
+    const uint8_t *distance = pictogram_edge_distance[scale-1];
     for (int row=0;row<9;row++) {
-        uint16_t bits=ui_pictogram_row((unsigned)glyph,(unsigned)row);
+        int cell_y = y + row * scale;
+        if (cell_y + cv_oy >= cv_y1 || cell_y + scale + cv_oy <= cv_y0) continue;
+        unsigned bits = ui_pictogram_row((unsigned)glyph, (unsigned)row);
+        unsigned above = smooth && row > 0 ? ui_pictogram_row((unsigned)glyph, (unsigned)row - 1) : 0;
+        unsigned below = smooth && row < 8 ? ui_pictogram_row((unsigned)glyph, (unsigned)row + 1) : 0;
+        unsigned fringe = (above | below) & ((bits << 1) | (bits >> 1)) & ~bits;
         for (int col=0;col<9;) {
-            if (!(bits & (1u<<(8-col)))) { col++; continue; }
-            int start=col;
-            do { col++; } while (col<9 && (bits & (1u<<(8-col))));
-            cv_rect(x+start*scale,y+row*scale,(col-start)*scale,scale,ink);
+            unsigned bit = 1u << (8-col);
+            int cell_x = x + col * scale;
+            if (bits & bit) {
+                int start = col;
+                do { ++col; } while (col<9 && (bits & (1u<<(8-col))));
+                cv_rect(cell_x, cell_y, (col-start)*scale, scale, ink);
+                continue;
+            }
+            if (fringe & bit) {
+                unsigned dx = distance[!(bits & (bit << 1)) ? 1 : (bits & (bit >> 1)) ? 2 : 0];
+                unsigned dy = distance[!(above & bit) ? 1 : (below & bit) ? 2 : 0];
+                for (int sy=0; sy<scale; ++sy, dy>>=2) {
+                    int reach = scale-1 - (int)(dy & 3u);
+                    unsigned d = dx;
+                    for (int sx=0; sx<scale; ++sx, d>>=2) {
+                        int gap = reach - (int)(d & 3u);
+                        if (gap>=0) px_blend(cell_x+sx, cell_y+sy, ink, gap ? 16 : 8);
+                    }
+                }
+            }
+            ++col;
         }
     }
 }
 static UI_DRAW void ui_state_toggle(int x,int y,int on,uint16_t ink)
 {
-    rframe(x,y,18,9,2,ink);
+    frame(x,y,18,9,ink);
     cv_rect(x+(on?12:2),y+2,4,5,ink);
 }
 /* Complete sequence identity stays clear of tempo/transport at the right. */
@@ -6469,7 +6444,6 @@ static UI_DRAW int ui_position_badge(int glyph,int position,int queued,uint16_t 
     }
     return x;
 }
-enum { UI_PANEL_RADIUS = 8 };
 /* A shared face and lower rule align adjacent groups. The focus bar fits
  * inside the existing left gutter without moving any control. */
 static UI_DRAW void surface_panel(int x,int y,int w,int h,uint16_t face,uint16_t focus)
@@ -6598,7 +6572,7 @@ static UI_DRAW void draw_header(void)
     cv_begin(240, HDR_H, C_BLACK);
     night_panel(0,0,240,HDR_H,0);
     if (ui.msg_until && (int32_t)(ui.msg_until - plat_ms()) > 0 && !pickup && !cancel_pattern_cue()) {   /* what a button just did */
-        box(0, 0, 240, HDR_H - 1, part_col());
+        cv_rect(0, 0, 240, HDR_H - 1, part_col());
         if (!memcmp(ui.msg, "NEXT: PAT ", 10)) {
             unsigned pattern=(uint8_t)(ui.msg[10]-'0');
             if (ui.msg[11]) pattern=pattern*10u+(uint8_t)(ui.msg[11]-'0');
@@ -6673,10 +6647,10 @@ static UI_DRAW void draw_header(void)
             int left=4+tw(font,name)+6,width=tw(&FONT_XS,label)+10;
             uint16_t ink=ss==SAVE_FAILED?RGB(255,70,70):C_AMB;
             if(left+width<=130) {
-                box(left,3,width,13,ink);
+                cv_rect(left,3,width,13,ink);
                 text_c(left+width/2,vc(&FONT_XS,3,13),&FONT_XS,label,C_BLACK);
             } else if(left+11<=130) {
-                box(left,3,11,13,ink);
+                cv_rect(left,3,11,13,ink);
                 text_c(left+5,vc(&FONT_XS,3,13),&FONT_XS,ss==SAVE_FAILED?"!":ss==SAVE_QUEUED?"Q":"*",C_BLACK);
             }
         }
@@ -6773,14 +6747,14 @@ static UI_DRAW void draw_drum(int band)
             }
             if (v == NDRUM) {                          /* the accent row: white marks */
                 if (hit)
-                    box(x + 2, y + 2, SEQ_CELL_W - 4, 5, C_WHITE);
+                    cv_rect(x + 2, y + 2, SEQ_CELL_W - 4, 5, C_WHITE);
                 else
                     cv_rect(x + 2, y + 4, SEQ_CELL_W - 4, 1, C_LINE);
                 continue;
             }
-            box(x, y, SEQ_CELL_W, DROW - 2, hit ? (muted ? C_DIM : sel ? col : on_dim) : (s == ph ? C_DIM : C_LINE));
+            cv_rect(x, y, SEQ_CELL_W, DROW - 2, hit ? (muted ? C_DIM : sel ? col : on_dim) : (s == ph ? C_DIM : C_LINE));
             if (hit && s == ph && engine_drum_fired(k, v, s, (uint32_t)(15000.0f / (seq.bpm >= 20.0f ? seq.bpm : 120.0f)) + 20u))
-                box(x + 2, y + 2, SEQ_CELL_W - 4, DROW - 6, C_WHITE); /* only on a real hit */
+                cv_rect(x + 2, y + 2, SEQ_CELL_W - 4, DROW - 6, C_WHITE); /* only on a real hit */
             if (hit && sel && ((lmarks >> c) & 1u))      /* the step's own values (p-locks): a notch */
                 cv_rect(x + SEQ_CELL_W - 4, y + 1, 3, 3, C_BLACK);
         }
@@ -6919,7 +6893,7 @@ static UI_DRAW void draw_303(int band, int gen)
             int count = roll_notes(bp->step[start].note, start, chord, notes);
             for (int i = 0; i < count; ++i) {
                 int y = note_y(notes[i], lo, hi) - o;
-                box(x, y, width, 5, fc); /* captured 1..15 release fraction of this step */
+                cv_rect(x, y, width, 5, fc); /* captured 1..15 release fraction of this step */
                 if (s == held && (st->flags & BS_ACCENT)) {
                     int inset = width > 2;
                     cv_rect(x + inset, y + 1, width - 2 * inset, 3, col);
@@ -7354,9 +7328,9 @@ static UI_DRAW void draw_home(int band)
     cv_text(8,6-off,&FONT_T,title,SOUND_GRAY);
     const char *status=save_state()==SAVE_SAVED?"SAVED":header_save_label(save_state());
     int sw=tw(&FONT_T,status)+10;
-    rbox(237-sw,3-off,sw,14,7,SOUND_FACE);
+    cv_rect(237-sw,3-off,sw,14,SOUND_FACE);
     text_r(232,6-off,&FONT_T,status,SOUND_GRAY);
-    rbox(3,20-off,234,112,UI_PANEL_RADIUS,SOUND_FACE);
+    cv_rect(3,20-off,234,112,SOUND_FACE);
     for(int c=0;c<16;c++) {
         char n[4];put_i(n,c0+c+1);
         text_c(HOME_X0+5+c*12,24-off,&FONT_T,n,SOUND_GRAY);
@@ -7371,9 +7345,9 @@ static UI_DRAW void draw_home(int band)
         for(int c=0;c<16;c++) {
             int pattern=c0+c,x=HOME_X0+c*12,current=seq.ppat[p]==pattern;
             int cue=seq_cue_of(&seq,p),queued=cue==pattern&&cue!=seq.ppat[p];
-            rbox(x,y,10,12,2,UI_N_SIDE);
-            if(current)rframe(x,y,10,12,2,PART_COL[p]);
-            if(queued&&(ui.frame&16u))rframe(x,y,10,12,2,C_WHITE);
+            cv_rect(x,y,10,12,UI_N_SIDE);
+            if(current)frame(x,y,10,12,PART_COL[p]);
+            if(queued&&(ui.frame&16u))frame(x,y,10,12,C_WHITE);
             if(part_used(&proj.pat[pattern],p)) {
                 uint8_t strength[8];
                 home_pattern_strength8(&proj.pat[pattern],proj.arr.lane,pattern,p,
@@ -7478,7 +7452,7 @@ static UI_DRAW void draw_drum_mix(int band, int k)
         /* the edited voice is named once, in the panel title below (calm MIX, FINAL-REFERENCES) */
         text_r(232,6,&FONT_T,saved==SAVE_SAVED?"SAVED":header_save_label(saved),C_GRAY);
     }
-    rbox(4,21-o,232,126,UI_PANEL_RADIUS,SOUND_FACE);
+    cv_rect(4,21-o,232,126,SOUND_FACE);
     for(int v=0;v<NDRUM;v++) {
         int x=8+v*21, sel=v==selected;
         int muted=part_muted(k) || track_muted(k,v);
@@ -7486,7 +7460,7 @@ static UI_DRAW void draw_drum_mix(int band, int k)
         uint16_t ink=sel?col:muted?C_DIM:C_GRAY;
         pref_t lv=find_ref(t,v,"Level"), pn=find_ref(t,v,"Pan");
         int level=pref_get(lv), pan=pref_get(pn), f=level*64/127;
-        if(sel)rbox(x-3,24-o,19,106,2,SOUND_EDGE);
+        if(sel)cv_rect(x-3,24-o,19,106,SOUND_EDGE);
         if (!band)
             dv_body_pictogram(t,v,x-26,16,.26f,0,ink);
         if(muted)cv_line(x,37-o,x+15,26-o,C_GRAY);
@@ -7617,10 +7591,10 @@ static UI_DRAW void draw_mix(int band)
             int selected=cur_page()==0 && p==ui.mixsel;
             surface_panel(x-2,0,30,BAND_H,selected?dim(PART_COL[p],3):SOUND_FACE,
                           selected?PART_COL[p]:0);
-            rbox(x + 10, 4, 6, 64, 3, C_LINE);
+            cv_rect(x + 10, 4, 6, 64, C_LINE);
             if (pk > 1)
-                rbox(x + 10, 68 - pk, 6, pk, 3, part_muted(p) ? C_DIM : PART_COL[p]);
-            rbox(x + 4, 67 - lvl * 64 / 127, 18, 3, 1, C_WHITE);
+                cv_rect(x + 10, 68 - pk, 6, pk, part_muted(p) ? C_DIM : PART_COL[p]);
+            cv_rect(x + 4, 67 - lvl * 64 / 127, 18, 3, C_WHITE);
             if (part_muted(p))
                 cv_rect(x + 1, 33, 3, 1, C_GRAY);
         }
@@ -7630,9 +7604,9 @@ static UI_DRAW void draw_mix(int band)
             int gr = (int)(engine_gr_db() * 64.0f / 24.0f);
             gr = gr > 64 ? 64 : gr;
             night_panel(205,1,32,66,0);
-            rbox(208,5,7,61,3,C_LINE);
+            cv_rect(208,5,7,61,C_LINE);
             if (gr > 1)
-                rbox(208,5,7,gr>61?61:gr,3,RGB(255,80,60));
+                cv_rect(208,5,7,gr>61?61:gr,RGB(255,80,60));
             cv_text(218,4,&FONT_T,"GR",C_GRAY);
         }
     } else {
@@ -7889,7 +7863,7 @@ static UI_DRAW void draw_readout(void)
             }
         }
         ly = vc(vf, by, bh);
-        box(bx, by, bw, bh, C_BLACK);
+        cv_rect(bx, by, bw, bh, C_BLACK);
         frame(bx, by, bw, bh, part_col());
         cv_text(bx + 12, vc(&FONT_B, by, bh), &FONT_B, nm, C_GRAY);
         w = tw(vf, num);
@@ -8054,16 +8028,16 @@ static UI_DRAW void draw_list(int band)
         }
         if (has_bar) {
             int v = pref_get(r);
-            rbox(108, y + 18, 70, 3, 1, C_LINE);
+            cv_rect(108, y + 18, 70, 3, C_LINE);
             if (v)
-                rbox(108, y + 18, 3 + v * 67 / d->max, 3, 1, sel ? part_col() : C_DIM);
+                cv_rect(108, y + 18, 3 + v * 67 / d->max, 3, sel ? part_col() : C_DIM);
         }
     }
     if (ui.list_n > visible) {
         int height = visible * 23;
         int h = height * visible / ui.list_n, y = height * ui.list_top / ui.list_n - band * BAND_H;
-        rbox(235, 0, 3, BAND_H, 1, C_LINE);
-        rbox(235, y, 3, h, 1, C_HI);
+        cv_rect(235, 0, 3, BAND_H, C_LINE);
+        cv_rect(235, y, 3, h, C_HI);
     }
 }
 
@@ -8115,7 +8089,7 @@ static UI_DRAW void draw_ask(int band, const cv_modal_scene *s)
         cv_rect(6, 0, 1, 44, red);
         cv_rect(233, 0, 1, 44, red);
         cv_rect(7, 44, 226, 1, red);
-        box(22, 10, 92, 24, red);
+        cv_rect(22, 10, 92, 24, red);
         text_c(68, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_SEL " YES", s->bg);
         frame(126, 10, 92, 24, s->gray);
         text_c(172, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_HOME " NO", s->gray);
@@ -8127,7 +8101,7 @@ static UI_DRAW void draw_help(int band, const cv_modal_scene *s)
     int n = s->n, k;
     uint16_t c = s->part;
     if (band == 0) {
-        box(6, 4, 228, 24, c);
+        cv_rect(6, 4, 228, 24, c);
         text_c(120, vc(&FONT_B, 4, 24), &FONT_B, s->text.help.title, s->bg);
     }
     for (k = 0; k < n; k++) {                            /* evenly spaced; a line across the bands in both */
@@ -8150,7 +8124,7 @@ static UI_DRAW void draw_ask(int band)
         cv_rect(6, 0, 1, 44, red);
         cv_rect(233, 0, 1, 44, red);
         cv_rect(7, 44, 226, 1, red);
-        box(22, 10, 92, 24, red);
+        cv_rect(22, 10, 92, 24, red);
         text_c(68, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_SEL " YES", C_BLACK);
         frame(126, 10, 92, 24, C_GRAY);
         text_c(172, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_HOME " NO", C_GRAY);
@@ -8163,7 +8137,7 @@ static UI_DRAW void draw_help(int band)
     int n = help_lines(ui.help - 1, l), k;
     uint16_t c = part_col();
     if (band == 0) {
-        box(6, 4, 228, 24, c);
+        cv_rect(6, 4, 228, 24, c);
         text_c(120, vc(&FONT_B, 4, 24), &FONT_B, btn_label(ui.help - 1), C_BLACK);
     }
     for (k = 0; k < n; k++) {                            /* evenly spaced; a line across the bands in both */
@@ -9549,7 +9523,7 @@ static UI_DRAW int semantic_amount_glyph(pref_t r,int val,int cx,uint16_t col)
 }
 
 static UI_DRAW int glyph_identity_index(int count,int val){if(count<=0)return -1;if(count<=8)return val;return val*7/(count-1);}
-static UI_DRAW void glyph_identity(int count,int val,int l,uint16_t col){int n=count>8?8:count,selected=glyph_identity_index(count,val);for(int j=0;j<n;j++)rbox(l+(j%4)*10,30+j/4*10,7,7,1,j==selected?col:C_LINE);if(!count)cv_rect(l+12,38,13,1,C_LINE);}
+static UI_DRAW void glyph_identity(int count,int val,int l,uint16_t col){int n=count>8?8:count,selected=glyph_identity_index(count,val);for(int j=0;j<n;j++)cv_rect(l+(j%4)*10,30+j/4*10,7,7,j==selected?col:C_LINE);if(!count)cv_rect(l+12,38,13,1,C_LINE);}
 
 /* Qualitative parameter schematics: ordinal TIME spacing, not a measured beat/ms axis. */
 /* Fixed-phase sinusoid progressively flattened toward square as stored DRIVE rises.
@@ -9569,7 +9543,7 @@ static UI_DRAW void loop_identity_glyph(int count,int val,int cx,uint16_t col){
  if(!count){cv_rect(cx-6,38,13,1,C_LINE);return;}
  int rows=(n+3)/4;
  for(int row=0;row<rows;row++){int nr=n-row*4;if(nr>4)nr=4;int left=cx-(nr*10-3)/2,y=rows==1?35:30+10*row;
- for(int k=0;k<nr;k++)rbox(left+k*10,y,7,7,1,row*4+k==selected?col:C_LINE);}
+ for(int k=0;k<nr;k++)cv_rect(left+k*10,y,7,7,row*4+k==selected?col:C_LINE);}
 }
 
 static UI_DRAW int all_glyph_semantics(pref_t r,int val,int cx,uint16_t col){
@@ -9612,7 +9586,7 @@ static UI_DRAW int control_glyph(pref_t r,int val,int cx,uint16_t col)
     } else if(r.kind==R_DLEN || r.kind==R_BLEN || r.kind==R_SLEN) {
         for(int j=0;j<8;j++) {
             int x=left+(j%4)*10,y=30+(j/4)*10;
-            rbox(x,y,7,7,1,j<=q*7/127?col:C_LINE);
+            cv_rect(x,y,7,7,j<=q*7/127?col:C_LINE);
         }
     } else if(r.kind==R_DRATE || r.kind==R_BRATE) {
         cv_rect(left,38,37,1,C_LINE);
@@ -10216,7 +10190,7 @@ static UI_DRAW void drum_strip_glyph(pref_t r,int val,int gx,int gy,uint16_t col
         for(int k=0;k<n;k++){
             int x=gx+1+k*w,h=9;
             if(k==val){ if(live) h+=(int)(e*4+.5f); cv_rect(x,mid+4-h,w-3,h,col); }
-            else rbox(x,mid-5,w-3,9,1,C_LINE);
+            else cv_rect(x,mid-5,w-3,9,C_LINE);
         }
     } break;
     case DG_LEVEL: {                            /* value is ceiling, real envelope pulses segments */
@@ -10434,7 +10408,7 @@ static UI_DRAW void draw_knobs(void)
     /* One shared bounded parameter panel, including its context caption.
      * Touch/lock/motion remain content states, never separate raised tiles. */
     int mix_kit=drum_mix_page();
-    if(mix_kit>=0)rbox(3,11,234,71,UI_PANEL_RADIUS,SOUND_FACE);
+    if(mix_kit>=0)cv_rect(3,11,234,71,SOUND_FACE);
     else night_panel(3,0,234,68,0);
     {   /* the rule; at its right end, where you are: the tag, then the page dots */
         char t[36];                    /* room for "303A P-LOCK STEP 16 · WBL1 (1/2)" */
@@ -10524,7 +10498,7 @@ static UI_DRAW void draw_knobs(void)
         } else if (d->names && d->max < 12) {           /* a switch: positions as pips */
             int n = d->max + 1, k, pw = n > 6 ? 3 : 6, gap = 2, w0 = n * (pw + gap) - gap;
             for (k = 0; k < n; k++)
-                box(cx - w0 / 2 + k * (pw + gap), 33, pw, 9, k == val ? col : C_LINE);
+                cv_rect(cx - w0 / 2 + k * (pw + gap), 33, pw, 9, k == val ? col : C_LINE);
         }
         pref_value_of(r,val,num,unit);
         if(r.kind==R_ENG && r.a==T_MST && r.c==MST_DJF) {

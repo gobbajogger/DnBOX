@@ -23,7 +23,7 @@ def check(ok, msg):
 
 check("CK_PAGE_FIELDS[pg][n]" in pd and "CK_E_ON" in header and "ck_get(f)" in pd,
       "page draws its selectable fields, including ON")
-check("rbox(fx - 2, fy" in pd and "f == (uint32_t)cp->pg >> 4" in pd,
+check("cv_rect(fx - 2, fy" in pd and "f == (uint32_t)cp->pg >> 4" in pd,
       "page marks the selected field")
 check("ck_zones" not in pd and "CK_ZONE" not in header and "k - lo == v" not in pd,
       "page does not show editable key zones or value keys")

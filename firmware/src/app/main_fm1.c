@@ -2095,9 +2095,9 @@ uint8_t smk_ck_panel(uint32_t *last, uint32_t force)
         uint16_t c = i < 3u ? CK_MODE_C[i] : C_AMB;
         int32_t x = 3 + (int32_t)i * 59;
         if (on)
-            rbox(x, 4, 55, 13, 4, c);
+            cv_rect(x, 4, 55, 13, c);
         else
-            rframe(x, 4, 55, 13, 4, dim(c, 7));
+            frame(x, 4, 55, 13, dim(c, 7));
         text_c(x + 27, vc(&FONT_T, 4, 13), &FONT_T, i < 3u ? ck_nm(CK_MODE_N, i) : "LATCH", on ? C_BLACK : dim(c, 11));
         if ((cp->pg & 3u) == i + 1u)                        /* the page on the screen */
             cv_rect(x + 8, 18, 39, 2, C_WHITE);
@@ -2167,7 +2167,7 @@ static void ck_page_draw(const ck_page_scene *scene, unsigned band)
             int32_t fx = 4 + (int32_t)(n / 5u) * 120, fy = 2 + (int32_t)(n % 5u) * 12;
             const char *nm = ck_nm(CK_FLD_N, f);
             if (f == (uint32_t)scene->pg >> 4)
-                rbox(fx - 2, fy, 116, 12, 3, dim(c, 4));
+                cv_rect(fx - 2, fy, 116, 12, dim(c, 4));
             cv_text(fx, vc(&FONT_T, fy, 12), &FONT_T, nm, C_GRAY);
             cv_text(fx + 44, vc(&FONT_XS, fy, 12), &FONT_XS, ck_val_txt(f, scene->value[n], t), C_WHITE);
         }
@@ -2190,7 +2190,7 @@ static void ck_page_draw(void)
         int32_t fx = 4 + (int32_t)(n / 5u) * 120, fy = 2 + (int32_t)(n % 5u) * 12;
         const char *nm = ck_nm(CK_FLD_N, f);
         if (f == (uint32_t)cp->pg >> 4)
-            rbox(fx - 2, fy, 116, 12, 3, dim(c, 4));
+            cv_rect(fx - 2, fy, 116, 12, dim(c, 4));
         cv_text(fx, vc(&FONT_T, fy, 12), &FONT_T, nm, C_GRAY);
         cv_text(fx + 44, vc(&FONT_XS, fy, 12), &FONT_XS, ck_val_txt(f, ck_get(f), t), C_WHITE);
     }
