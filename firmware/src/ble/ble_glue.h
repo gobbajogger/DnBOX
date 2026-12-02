@@ -91,13 +91,19 @@ static uint32_t ble_msg_of_usb(uint32_t pkt, uint8_t b[3])
     return n;
 }
 
-/* Keep the factory-derived address and four-hex-digit suffix stable. Only
- * the advertised/GATT name gains the selected keyboard model. */
+/* Keep the address and suffix stable. Use the same model build flags as
+ * USB branding; keep names short enough for both advertising and GAP reads. */
 #if BOARD_SMK37
+#if defined(X0X_USB_37ELITE)
+#define BLE_DEVICE_NAME_PREFIX "DnBOX Elite-"
+#elif defined(X0X_USB_37PRO)
+#define BLE_DEVICE_NAME_PREFIX "DnBOX Pro-"
+#else
 #ifndef SMK_MODEL
 #define SMK_MODEL "SMK-37 Pro"
 #endif
 #define BLE_DEVICE_NAME_PREFIX SMK_MODEL "-"
+#endif
 #else
 #define BLE_DEVICE_NAME_PREFIX "X0X-"
 #endif
