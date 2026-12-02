@@ -286,3 +286,65 @@ critical path. This rules out pursuing next-stretch/mixer-tail overlap
 as the primary fix; it does not rule out using spare time inside the
 two lane-render jobs as part of a larger improvement. No shipping
 firmware or effect schedule was changed.
+
+## Exact envelope attack reuse and band-pass cutoff cache trials
+
+The generic path previously cached the ADSR input only when both held
+envelopes were already in decay. A long attack also has a fixed target
+of 1. Using the existing conservative attack bound, the prototype
+reuses the two original input multiplications for a span that cannot
+reach the transition sample. Decay still needs its own sustain control
+to be at an exact smoothing fixed point. Each envelope is qualified
+independently: requiring a fixed sustain even during attack admitted
+none in the focused check. No note or envelope timing changes.
+
+The first native build of the broader admission overflowed the
+permanent RAM code island. Sharing the existing repeated threshold
+predicate as a single noinline function fits and reduces permanent
+code and app flash by 208 B per board. The other experiment combines
+that change with per-voice reuse of the exact band-pass coefficients
+on an unchanged clamped cutoff, only when resonance is bit-stable and
+has no attached LFO. It clears the cache every render span and stores
+the key in existing prepared-lowpass scratch that is unused for this
+band-pass path. The combined variant saves 48 B versus the reference.
+Neither changes persistent RAM, queue depth, nor the 688 B pool margin.
+
+These are two **alternative patches**, not a stack. Apply one to a
+clean native checkout and use the exact direct flags plus
+`-DDNBOX_DIAG_S1_ATTACK_DRIVE=1`. For the combined patch, also add
+`-DDNBOX_DIAG_S1_BP_CUTOFF_CACHE=1`.
+
+```bash
+git -C candidate apply /path/to/voice-attack-fold.patch
+# Or apply voice-attack-bp-cache.patch, with both flags.
+sh /path/to/run-voice-attack-checks.sh src candidate s1-906.pack new-proof-dir
+# Set S1_ATTACK_BANDPASS_CACHE=1 for the combined host comparison.
+```
+
+The host comparison passes on all 906 preset entries including live
+control changes and note release: 18,098 generic polyphonic blocks
+with exact stereo PCM and voice states (except named scratch keys).
+It confirmed 14,820 eligible attack voice-spans and the same 1,186
+completed attack transitions against each baseline. Both candidate
+images pass the native relocation audit for Elite and Pro.
+
+Results, peak ms / firmware overruns, phase 0, 8.5 s, stock independent
+DMA witness:
+
+| Model and arrangement | Reference | Attack reuse | Attack + BP cutoff reuse |
+| --- | ---: | ---: | ---: |
+| Elite, 460 + 867 | 13.864 / 176 | 13.439 / 176 | 13.478 / 175 |
+| Pro, 460 + 867 | 13.843 / 176 | 13.442 / 176 | 13.454 / 175 |
+| Elite, 867 + 460 | 13.258 / 176 | 13.179 / 175 | 13.086 / 174 |
+| Pro, 867 + 460 | 13.252 / 176 | 13.199 / 175 | 13.151 / 175 |
+| Elite, authored ARP 35 + 38 | 12.172 / 13 | 12.142 / 18 | 12.101 / 18 |
+| Pro, authored ARP 35 + 38 | 12.162 / 18 | 12.132 / 18 | 12.159 / 18 |
+
+Both variants still engaged the overload guard. The held-note runs
+verify six held roots and exact preset on each lane, both lanes' own
+Delay/Room active, both kits with all rows and audible BREAK. The ARP
+test verifies six input roots and actual authored ARP/SEQ firing per
+lane, not twelve simultaneous voices. The lower ARP peak on Elite does
+not offset the increased overruns. No candidate is enabled in firmware
+or qualified for release. Retain the tested source separately as an
+optimization building block; leave the gate, default and Nightly alone.
