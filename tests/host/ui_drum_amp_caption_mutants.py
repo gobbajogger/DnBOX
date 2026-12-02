@@ -4,7 +4,7 @@ import os,signal,subprocess,tempfile
 from pathlib import Path
 root=Path(__file__).resolve().parents[2];out=root/'build/host/drum-amp-caption';out.mkdir(parents=True,exist_ok=True)
 s=(root/'firmware/src/app/ui.c').read_text()
-decay='text_r(vx-5,y,&FONT_T,"DECAY",edited?SOUND_INK:SOUND_GRAY);'
+decay='text_r(vx-5,base_y(&FONT_XS,y,&FONT_T),&FONT_T,"DECAY",edited?SOUND_INK:SOUND_GRAY);'
 readout='dv_readout(label,r,raw);'
 if s.count(decay)!=1: raise SystemExit('missing/duplicate AMP DECAY caption')
 if s.count("physical_stage_label(label,0,'D',raw);")!=0: raise SystemExit('leftover D caption returned')

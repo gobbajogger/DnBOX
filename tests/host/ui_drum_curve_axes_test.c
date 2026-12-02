@@ -3,12 +3,12 @@
 #define SMC_UI_MAIN retained_fixture_main
 #include "smc_ui_test.c"
 static uint16_t rendered[240*138];
-static void label_at(int x,int y,const char *s)
+static void label_at(int x,int y,const felucca_font_t *font,const char *s)
 {
-    cv_begin(240,138,SOUND_FACE);cv_text(0,0,&FONT_T,s,SOUND_GRAY);
-    int width=tw(&FONT_T,s),matched=0;
-    CHECK(x>=0 && x+width<=240 && y>=0 && y+FONT_T.h<=138);
-    for(int dy=0;dy<FONT_T.h;dy++)for(int dx=0;dx<width;dx++)
+    cv_begin(240,138,SOUND_FACE);cv_text(0,0,font,s,SOUND_GRAY);
+    int width=tw(font,s),matched=0;
+    CHECK(x>=0 && x+width<=240 && y>=0 && y+font->h<=138);
+    for(int dy=0;dy<font->h;dy++)for(int dx=0;dx<width;dx++)
         if(cv_px[dy*240+dx]!=swap16(SOUND_FACE)) {
             if(rendered[(y+dy)*240+x+dx]!=cv_px[dy*240+dx])fprintf(stderr,"axis label pixel mismatch: %s at %d,%d\n",s,x+dx,y+dy);
             CHECK(rendered[(y+dy)*240+x+dx]==cv_px[dy*240+dx]);matched++;
@@ -22,12 +22,12 @@ static void chart(float window,const char *half,const char *end)
     cv_begin(240,138,0);cv_rect(0,0,240,138,SOUND_FACE);
     dv_curve_row(&v,0,20,90,PART_COL[PART_909]);
     memcpy(rendered,cv_px,sizeof rendered);
-    label_at(33,78,"0");
-    label_at(130-tw(&FONT_T,half)/2,78,half);
-    label_at(227-tw(&FONT_T,end),78,end);
-    label_at(29-tw(&FONT_T,"100%"),18,"100%");
-    label_at(29-tw(&FONT_T,"50%"),45,"50%");
-    label_at(29-tw(&FONT_T,"0%"),72,"0%");
+    label_at(33,76,&FONT_XS,"0");
+    label_at(130-tw(&FONT_XS,half)/2,76,&FONT_XS,half);
+    label_at(227-tw(&FONT_XS,end),76,&FONT_XS,end);
+    label_at(29-tw(&FONT_T,"100%"),18,&FONT_T,"100%");
+    label_at(29-tw(&FONT_T,"50%"),45,&FONT_T,"50%");
+    label_at(29-tw(&FONT_T,"0%"),72,&FONT_T,"0%");
     /* Real curve ink is independent of gray labels/guides. A missing curve
      * cannot qualify merely because its axes occupy the panel. */
     int ink=0;

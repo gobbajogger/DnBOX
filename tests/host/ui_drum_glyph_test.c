@@ -65,7 +65,7 @@ static void test_dispatch(void)
     puts("PASS dispatch: 909/808 roles by control, BRK and other views untouched");
 }
 /* 837530d99: the kick AMP graph is the lower full-width panel; other voices keep it in the AMP row. */
-enum { AMP_H=54 };
+enum { AMP_H=78 };
 static int AMP_TOP=86;
 /* Actual compositor full-row graph, excluding every caption/readout. The
  * ordinary first row is42px, then the active singleton AMP row is56px. */
@@ -86,7 +86,7 @@ static void test_amp_motion(int voice)
 {
     uint16_t idle[222*AMP_H], first[222*AMP_H], later[222*AMP_H];
     drum909_amp_snapshot a,b;
-    AMP_TOP=voice==0?156:80;
+    AMP_TOP=voice==0?124:80;
     setup(V_PART,PART_909);ui.sel[PART_909]=(uint8_t)voice;build_pages();
     CHECK(smc_same(pg.r[1][0],PR(R_ENG,T_909,voice,voice==0?2:3)));
     CHECK(adsr_row(1));*page_of(V_PART)=1;

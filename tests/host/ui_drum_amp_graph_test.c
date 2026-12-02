@@ -25,6 +25,90 @@ static uint32_t screen_curve(int ep,int voice)
     CHECK(ink>0);
     return hash;
 }
+
+static int text_matches(const felucca_font_t *font,const char *label,int x,int y,
+                        uint16_t color,uint16_t background)
+{
+    cv_begin(240,24,background);
+    cv_text(0,0,font,label,color);
+    for(int dy=0;dy<font->h;dy++)for(int dx=0;dx<tw(font,label);dx++){
+        uint16_t pixel=cv_px[dy*240+dx];
+        if(pixel!=swap16(background) && pixel!=fb[(y+dy)*240+x+dx])return 0;
+    }
+    return 1;
+}
+
+static void kick_page(int page,const char *name,int theme)
+{
+    *page_of(V_PART)=page;
+    build_pages();draw_header();draw_main();draw_knobs();draw_footer();
+    char file[48];
+    snprintf(file,sizeof file,"kick-%s-%s",name,theme?"light":"dark");
+    shot(file);
+}
+
+static void kick_amp_panel(void)
+{
+    for(int theme=0;theme<2;theme++){
+        setup(V_PART,PART_909);ui.sel[PART_909]=DR_BD;build_pages();
+        palette_set(theme?5:0);
+        CHECK(smc_same(pg.r[1][0],PR(R_ENG,T_909,DR_BD,2)));
+        pref_set(pg.r[0][0],34); /* 13 ms sweep time constant */
+        pref_set(pg.r[1][0],127); /* 4 s decay plus the fixed 40 ms hold */
+        dpart_t *part=&cur_pat()->drum[PART_909];
+        part->len=16;
+        memset(part->hit[DR_BD],0,sizeof part->hit[DR_BD]);
+        for(int s=0;s<16;s+=4)sm_set(part->hit[DR_BD],s);
+        tick_ms(100);
+        kick_page(0,"sound",theme);
+        uint16_t focus=theme?SOUND_SELECT:RGB(36,48,54);
+        int count=0;
+        const char *tune="13ms";
+        CHECK(FONT_S.last>='s' && FONT_XS.last>='s');
+        int active_x=34-tw(&FONT_S,tune)/2;
+        int active_unit=text_matches(&FONT_S,tune,active_x,82,SOUND_WHITE,focus);
+        kick_page(2,"kit",theme);
+        kick_page(1,"amp",theme);
+        for(int y=118;y<197;y++)count+=fb[y*240+230]==swap16(focus);
+        CHECK(count>=70); /* the selected surface carries the full envelope */
+        CHECK(fb[82*240+230]!=swap16(focus));
+        CHECK(active_unit);
+        int collapsed_unit=0;
+        for(int x=20;x<65;x++)collapsed_unit+=text_matches(&FONT_XS,tune,x,55,SOUND_WHITE,SOUND_FACE);
+        CHECK(collapsed_unit==1);
+        const char *decay="DECAY 4.0s",*window="4.04s";
+        int captions=0,axis=0;
+        for(int y=96;y<210;y++){
+            captions+=text_matches(&FONT_XS,decay,232-tw(&FONT_XS,decay),y,SOUND_INK,focus);
+            axis+=text_matches(&FONT_XS,window,226-tw(&FONT_XS,window),y,SOUND_GRAY,focus);
+        }
+        CHECK(captions==1);CHECK(axis==1);
+        for(int s=0;s<16;s++)for(int dy=0;dy<4;dy++)for(int dx=0;dx<11;dx++)
+            CHECK(fb[(212+dy)*240+9+14*s+dx]==swap16(s%4==0?PART_COL[PART_909]:SOUND_LINE));
+        int raw=pref_get(pg.r[1][0]);
+        enc_acc[EN_K1]=-1;ui_input_only();
+        CHECK(pref_get(pg.r[1][0])<raw);
+        CHECK(pref_get(pg.r[0][0])==34);
+        tick_ms(80);engine_drum(PART_909,DR_BD,1.f);tick_ms(52);
+        kick_page(1,"amp-hit",theme);
+    }
+}
+
+static void collapsed_clap_choice(void)
+{
+    for(int theme=0;theme<2;theme++){
+        setup(V_PART,PART_808);ui.sel[PART_808]=D8_CP;build_pages();
+        palette_set(theme?5:0);
+        pref_set(find_ref(T_808,D8_CP,"Sound"),1);
+        *page_of(V_PART)=1;
+        build_pages();draw_header();draw_main();draw_knobs();draw_footer();
+        shot(theme?"maracas-kit-light":"maracas-kit-dark");
+        const char *label="MARACAS";
+        int width=tw(&FONT_XS,label);
+        CHECK(width<=53); /* 57 px cell with 2 px sides */
+        CHECK(text_matches(&FONT_XS,label,148-width/2,55,SOUND_WHITE,SOUND_FACE));
+    }
+}
 static void physical_amp_caption(int ep)
 {
  static const int raw[3]={0,64,127};
@@ -34,7 +118,7 @@ static void physical_amp_caption(int ep)
  for(int theme=0;theme<2;theme++)for(int i=0;i<3;i++){
   proj.set.palette=theme?5:0;palette_set(proj.set.palette);CHECK(ui_theme_light==(unsigned)theme);ui.touched=-1;pref_set(pg.r[ep][0],raw[i]);
   char label[32]; dv_readout(label,pg.r[ep][0],raw[i]);
-  int vx=232-tw(&FONT_T,label);
+  int vx=232-tw(&FONT_XS,label);
   cv_begin(240,82,C_BLACK);draw_adsr_inline(ep,1,4,69,0);
   for(int y=0;y<12;y++)memcpy(slot+y*120,cv_px+(y+12)*240,120*sizeof(uint16_t));
   for(int y=0;y<16;y++)memcpy(decay+y*80,cv_px+(y+4)*240+vx-40,80*sizeof(uint16_t));
@@ -51,8 +135,8 @@ static void physical_amp_caption(int ep)
   if(d_present) fprintf(stderr,"AMP_LEFTOVER_D_CAPTION_PRESENT\n");
   CHECK(!d_present);
   cv_begin(240,82,C_BLACK);
-  cv_text(vx,4,&FONT_T,label,SOUND_GRAY);
-  text_r(vx-5,4,&FONT_T,"DECAY",SOUND_GRAY);
+  cv_text(vx,4,&FONT_XS,label,SOUND_GRAY);
+  text_r(vx-5,base_y(&FONT_XS,4,&FONT_T),&FONT_T,"DECAY",SOUND_GRAY);
   int decay_ok=1;
   for(int y=0;y<16;y++)for(int x=0;x<80;x++){
    uint16_t want=cv_px[(y+4)*240+vx-40+x];
@@ -64,6 +148,8 @@ static void physical_amp_caption(int ep)
  proj.set.palette=0;palette_set(0);
 }
 int main(void){
+ kick_amp_panel();
+ collapsed_clap_choice();
  drum909_amp_snapshot v;CHECK(!engine_drum909_amp_view(-1,&v));CHECK(!engine_drum909_amp_view(DR_LT,&v));CHECK(!engine_drum909_amp_view(DR_BD,0));
  for(int voice=DR_BD;voice<=DR_SD;voice++){
   setup(V_PART,PART_909);ui.sel[PART_909]=voice;build_pages();

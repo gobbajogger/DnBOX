@@ -33,8 +33,7 @@ static void required_drum_content(const char *screen) {
   pref_value_of(r,matrix_value(r),num,unit);snprintf(value,sizeof value,"%s%s",num,unit);
   unsigned glyph=0;for(unsigned z=0;z<presence_nglyph;z++)if(presence_glyph[z][0]==r.kind&&presence_glyph[z][1]==r.a&&presence_glyph[z][2]==r.b&&presence_glyph[z][3]==r.c)glyph++;
   presence_checks++;if(!glyph){presence_missing++;printf("MISSING_CONTENT screen=%s kind=glyph expected=[%s]\n",screen,caption);}
-  /* 837530d99: the 909 Kick AMP bank is one "DECAY <value>" caption over the
-   * lower LEVEL/TIME graph, and its KIT bank names the velocity depth. */
+  /* The 909 Kick AMP panel puts its "DECAY <value>" caption on the graph. */
   if(ui.part!=PART_808 && ui.sel[ui.part]==DR_BD){
    if(KICK_AMP(r)){
     char physical[48];snprintf(physical,sizeof physical,"DECAY %s",value);  /* guideline: no K-number prefix */
@@ -228,9 +227,8 @@ static void required_drum_pixels(const char *screen) {
   if(ui.part!=PART_808&&ui.sel[ui.part]==DR_BD&&KICK_AMP(r)){x0=3;x1=237;height=240-y;} /* 837530d99 lower LEVEL/TIME panel */
   /* 808 HANDCLAP: standard bank cells like every other 808 voice (bespoke stage regions retired). */
   if(ui.part==PART_909&&ui.sel[PART_909]==DR_BD&&drum_amp_ref(r)&&pg.group[page]!=GR_KIT){
-   /* Approved 909 Kick AMP: a 32 px K5 DECAY summary bank; its LEVEL/TIME
-    * curve fills the lower panel below that bank, inside the screen. */
-   x0=6;x1=234;y+=32;height=237-y;
+   /* The integrated AMP panel follows the two collapsed 42/32 px rows. */
+   x0=6;x1=234;y=106;height=237-y;
   }
   for(int sy=0;sy<240;sy++)for(int sx=0;sx<240;sx++)if(pixel_frame_owner[sy*240+sx]==owner){
    pixels++;if(fb[sy*240+sx]!=pixel_frame_color[sy*240+sx])missing++;

@@ -4,7 +4,7 @@
 static uint16_t actual[240*28];
 /* BD Tune is the pitch drop's time constant: the shared TUNE contour of the
  * engine's own law at full depth, sampled independently of dv_glyph. */
-static void expected_sweep(int raw)
+static void expected_sweep(int raw,float ox,float oy,float sx,float sy,uint16_t ink)
 {
  float tau,pm,lv[DV_TUNE_N];
  CHECK(drum909_param_si(0,0,raw,&tau)==X0X_U_MS);
@@ -14,7 +14,7 @@ static void expected_sweep(int raw)
   float level=fm_log2f(hz/40.f)/3.32f;if(level<0)level=0;if(level>1)level=1;
   lv[i]=level;
  }
- dv_tune_contour(4,4,1,19.f/18.f,lv,tau/100.f,SOUND_INK);
+ dv_tune_contour(ox,oy,sx,sy,lv,tau/100.f,ink);
 }
 static int nonkick_marker(pref_t tune)
 {
@@ -29,6 +29,21 @@ static int nonkick_marker(pref_t tune)
     return marker;
 }
 
+static int steady_tune_height(pref_t tune)
+{
+    cv_begin(240,28,C_BLACK);
+    dv_glyph(tune,pref_get(tune),4,4,1,1,SOUND_INK);
+    int common=-1;
+    for(int x=8;x<=32;x+=4){
+        int y=4;
+        while(y<17 && cv_px[y*240+x]!=swap16(SOUND_INK))y++;
+        if(common<0)common=y;
+        if(y==17 || y!=common)fprintf(stderr,"STATIC_TUNE_SLOPE voice=%d x=%d y=%d expected=%d\n",tune.b,x,y,common);
+        CHECK(y<17 && y==common);
+    }
+    return common;
+}
+
 static void test_nonkick_hit(int part, int voice)
 {
     setup(V_PART,part);
@@ -38,6 +53,10 @@ static void test_nonkick_hit(int part, int voice)
     while (slot < 4 && drum_strip_role(pg.r[0][slot]) != DG_TUNE) ++slot;
     CHECK(slot < 4);
     pref_t tune = pg.r[0][slot];
+    pref_set(tune,32);
+    int low=steady_tune_height(tune);
+    pref_set(tune,96);
+    CHECK(steady_tune_height(tune)<low);
     pref_set(tune,64);
     run_ms(300);
     CHECK(pref_get(tune) == 64);
@@ -73,12 +92,19 @@ static void test_nonkick_hit(int part, int voice)
 /* List rows named TUNE draw the shared TUNE contour in the bar slot (x 108),
  * part colour when selected; other bar rows keep the bar. */
 #define LIST_BANDS 3                    /* draw_list(2) is the strip a 9-row list runs into */
+static void expected_list_tune(pref_t r,uint16_t ink)
+{
+    int raw=pref_get(r);
+    if(smc_same(r,PR(R_ENG,T_909,DR_BD,0)))expected_sweep(raw,108,4,1.4f,1.f,ink);
+    else dv_tune_shape(108,4,1.4f,1.f,(float)raw/pref_desc(r)->max,ink);
+}
+
 static int list_shape_at(pref_t r,const uint16_t *band)
 {
     static uint16_t a[240*24],b[240*24];
-    const x0x_param_t *d=pref_desc(r);float q=(float)pref_get(r)/d->max;uint16_t ink=part_col();
-    cv_begin(240,24,C_BLACK);dv_tune_shape(108,4,1.4f,1.f,q,ink);memcpy(a,cv_px,sizeof a);
-    cv_begin(240,24,C_WHITE);dv_tune_shape(108,4,1.4f,1.f,q,ink);memcpy(b,cv_px,sizeof b);
+    uint16_t ink=part_col();
+    cv_begin(240,24,C_BLACK);expected_list_tune(r,ink);memcpy(a,cv_px,sizeof a);
+    cv_begin(240,24,C_WHITE);expected_list_tune(r,ink);memcpy(b,cv_px,sizeof b);
     for(int y=0;y+24<=LIST_BANDS*BAND_H;y++){
         int opaque=0,same=0,inked=0;   /* every opaque contour pixel (curve, hatch, baseline) must be on the row */
         for(int i=0;i<240*24;i++)if(a[i]==b[i]){opaque++;if(band[y*240+i]==a[i])same++;if(a[i]==swap16(ink))inked++;}
@@ -113,7 +139,7 @@ int main(void)
   pref_set(PR(R_ENG,T_909,0,4),depth==0?0:depth==1?64:127);
   for(int v=0;v<128;v++){
    cv_begin(240,28,C_BLACK);dv_glyph(r,v,4,4,1,19.f/18.f,SOUND_INK);memcpy(actual,cv_px,sizeof actual);
-   cv_begin(240,28,C_BLACK);expected_sweep(v);
+   cv_begin(240,28,C_BLACK);expected_sweep(v,4,4,1,19.f/18.f,SOUND_INK);
    if(memcmp(actual,cv_px,sizeof actual))fprintf(stderr,"BD_TUNE_RASTER_MISMATCH raw=%d depth=%d\n",v,depth);
    CHECK(!memcmp(actual,cv_px,sizeof actual));
   }

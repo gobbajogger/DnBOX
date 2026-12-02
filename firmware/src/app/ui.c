@@ -146,8 +146,9 @@ static const char *bass_display_name(int bank,int other,int voice)
 }
 /* Full drum voice names (KICK, CLOSED HAT), ui_drum_voice.inc; never BD/SD on screen. */
 static const char *dv_voice_name(int t, int v);
-/* TUNE's one R22 picture (the 909 KICK pitch contour), ui_drum_voice.inc. */
+/* R22 tuning setpoint and 909 Kick sweep, ui_drum_voice.inc. */
 static UI_DRAW void dv_tune_shape(float ox,float oy,float sx,float sy,float p,uint16_t col);
+static UI_DRAW void dv_kick_tune(float ox,float oy,float sx,float sy,int raw,uint32_t age,uint16_t col);
 static UI_DRAW const char *part_label(int part, const char *unassigned)
 {
 #if X0X_BASS_PRESET_PREVIEW
@@ -8157,8 +8158,12 @@ static UI_DRAW void draw_list(int band)
             cv_text(ux, base_y(nf, ny, uf), uf, unit, sel ? C_WHITE : C_GRAY);
             text_r(unit[0] ? ux - 2 : ux, ny, nf, num, sel ? C_WHITE : C_HI);
         }
-        if (is_tune) {                                 /* TUNE rows (voices, GLOBAL TUNE): the shared TUNE contour */
-            dv_tune_shape(108, y + 4, 1.4f, 1.f, (float)pref_get(r) / d->max, sel ? part_col() : C_DIM);
+        if (is_tune) {
+            int raw=pref_get(r);
+            uint16_t ink=sel ? part_col() : C_DIM;
+            if(r.kind==R_ENG && r.a==T_909 && r.b==DR_BD)
+                dv_kick_tune(108,y+4,1.4f,1.f,raw,UINT32_MAX,ink);
+            else dv_tune_shape(108,y+4,1.4f,1.f,(float)raw/d->max,ink);
         } else if (has_bar) {
             int v = pref_get(r);
             rbox(108, y + 18, 70, 3, 1, C_LINE);
@@ -9344,7 +9349,7 @@ static UI_DRAW void draw_drum_amp_inline(int p,int active,int y,int h,int level_
     drum909_param_si(r.b,r.c,matrix_value(r),&decay);   /* the committed DECAY, not the engine's last-applied copy */
     int span=214;
     if(level_time<0) { x0=11;top=y+20;y0=y+28;span=215; }
-    else if(level_time) { x0=33;top=y+21;y0-=7;span=193;
+    else if(level_time) { x0=33;top=y+21;y0-=FONT_XS.h-5;span=193;
         cv_rect(x0,(top+y0)/2,194,1,SOUND_LINE);
     }
     cv_rect(x0,y0,span+1,1,SOUND_SELECT_SIDE);
@@ -9365,19 +9370,19 @@ static UI_DRAW void draw_drum_amp_inline(int p,int active,int y,int h,int level_
     cv_poly_aa(amp_points,used,ink);
     if(level_time<0)return; /* inactive KIT summary shares the curve without axes or a meter */
     if(level_time) {
-        cv_text(142,y+3,&FONT_T,"LEVEL/TIME",SOUND_GRAY);
+        cv_text(112,y+3,&FONT_T,"AMP",SOUND_GRAY);
         text_r(29,top-3,&FONT_T,"100%",SOUND_GRAY);
         text_r(29,y0-3,&FONT_T,"0%",SOUND_GRAY);
-        cv_text(x0,y0+1,&FONT_T,"0 ms",SOUND_GRAY);
+        cv_text(x0,y0+1,&FONT_XS,"0ms",SOUND_GRAY);
         /* BD domain: 4.0 s maximum decay plus the fixed 40 ms hold. */
-        text_r(x0+span,y0+1,&FONT_T,"4.04s",SOUND_GRAY);
+        text_r(x0+span,y0+1,&FONT_XS,"4.04s",SOUND_GRAY);
     } else {
     char label[32];
     int raw=matrix_value(r);
     dv_readout(label,r,raw);
-    int vx=232-tw(&FONT_T,label);
-    cv_text(vx,y,&FONT_T,label,edited?SOUND_INK:SOUND_GRAY);
-    text_r(vx-5,y,&FONT_T,"DECAY",edited?SOUND_INK:SOUND_GRAY);
+    int vx=232-tw(&FONT_XS,label);
+    cv_text(vx,y,&FONT_XS,label,edited?SOUND_INK:SOUND_GRAY);
+    text_r(vx-5,base_y(&FONT_XS,y,&FONT_T),&FONT_T,"DECAY",edited?SOUND_INK:SOUND_GRAY);
     if(edited)cv_rect(x0,y0+2,215,2,SOUND_INK);
     }
     if(v.active && (v.hold_active || v.ramp_valid)) {

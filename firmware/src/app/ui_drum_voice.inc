@@ -233,12 +233,9 @@ static UI_DRAW void dv_body_pictogram(int t, int v, int x, int y, float scale, f
     }
 }
 
-/* TUNE: one R22 pitch contour for every tune control, drawn after the 909 KICK
- * law (hold, then the pitch drop). Unit box 0..32 x 0..13 on the same scale as
- * ATTACK/DECAY: lv 1 = top, a part-colour antialiased contour over a dim baseline,
- * and a dim tick from the contour down to the baseline at `mark` (the kick's
- * time constant; the hold end elsewhere). DEPTH (no baseline) and PITCH (a
- * carrier wave) stay distinct. */
+/* TUNE pitch trace in the shared R22 style. Unit box 0..32 x 0..13:
+ * level 1 = top, with an antialiased trace over the dim baseline and tick.
+ * The kick's tick marks its time constant. */
 #define DV_TUNE_N 25
 static UI_DRAW void dv_tune_contour(float ox,float oy,float sx,float sy,const float *lv,float mark,uint16_t col)
 {
@@ -258,19 +255,18 @@ static UI_DRAW void dv_tune_contour(float ox,float oy,float sx,float sy,const fl
     }
     cv_poly_aa(xy,DV_TUNE_N,col);
 }
-/* The same contour where the engine has no pitch-drop law: the height follows the
- * tune position p (0..1 on the control's own axis), the drop shape is fixed. */
-static UI_DRAW float dv_tune_level(float p,float t)
+/* A tuning setpoint is constant. The trace height follows the knob position
+ * on its own tuning axis and leaves the hit cursor free to show activity. */
+static float dv_tune_level(float p)
 {
-    float top=.35f+.6f*fm_clampf(p,0.f,1.f);
-    float h=1.f+8.3f*(t-.25f);                /* ~exp2(-12x) fall, without exp */
-    return t<.25f?top:top-.3f*(1.f-1.f/(h*h));
+    return .35f+.6f*fm_clampf(p,0.f,1.f);
 }
 static UI_DRAW void dv_tune_shape(float ox,float oy,float sx,float sy,float p,uint16_t col)
 {
     float lv[DV_TUNE_N];
-    for(int i=0;i<DV_TUNE_N;i++)lv[i]=dv_tune_level(p,(float)i/(DV_TUNE_N-1));
-    dv_tune_contour(ox,oy,sx,sy,lv,.25f,col);
+    float level=dv_tune_level(p);
+    for(int i=0;i<DV_TUNE_N;i++)lv[i]=level;
+    dv_tune_contour(ox,oy,sx,sy,lv,.5f,col);
 }
 
 /* One projection for the small kick preview and its actual sounding marker.
@@ -293,6 +289,23 @@ static UI_DRAW void dv_kick_pitch_controls(float *out,int edit,int value)
         out[i]=dg_si(r,pot,pot==edit?value:matrix_value(r));
     }
     out[1]*=.01f;
+}
+
+static UI_DRAW void dv_kick_tune(float ox,float oy,float sx,float sy,int raw,uint32_t age,uint16_t col)
+{
+    float controls[3],lv[DV_TUNE_N];
+    dv_kick_pitch_controls(controls,0,raw);
+    float tau=controls[0],pm=controls[2];
+    /* Tune is the sweep time constant, sampled at full depth. */
+    for (int i = 0; i < DV_TUNE_N; i++)
+        lv[i] = dv_sweep_level(engine_bd909_hz(tau,1.f,pm,(float)i*100.f/(DV_TUNE_N-1)));
+    dv_tune_contour(ox,oy,sx,sy,lv,tau/100.f,col);
+    if(age<100u) {
+        float t = (float)age / 100.f;
+        float level = dv_sweep_level(engine_bd909_hz(tau,1.f,pm,(float)age));
+        ui_curve_cursor((int)(ox + (1.f + 30.f * t) * sx + .5f),
+                        (int)(oy + (1.f + 11.f * (1.f - level)) * sy + .5f), C_WHITE);
+    }
 }
 
 /* Scale of the selected single-control bank on the standard drum page. */
@@ -326,13 +339,12 @@ static UI_DRAW void dv_glyph(pref_t r, float ev, float ox, float oy, float sx, f
         cv_poly_aa(xy,n,col);return;
     }
     if (role == DG_TUNE || (role == DG_NONE && d && name_is(d, "Tune"))) {
-        float p = q;                          /* the knob position, as the fork used */
-        dv_tune_shape(ox, oy, sx, sy, p, col);
+        dv_tune_shape(ox, oy, sx, sy, q, col);
         if (live) {
             /* The hit cursor rides the contour as the struck voice decays. */
             float t = 1.f - e;
             ui_curve_cursor((int)(ox + (1.f + 30.f * t) * sx + .5f),
-                            (int)(oy + (1.f + 11.f * (1.f - dv_tune_level(p, t))) * sy + .5f), C_WHITE);
+                            (int)(oy + (1.f + 11.f * (1.f - dv_tune_level(q))) * sy + .5f), C_WHITE);
         }
         return;
     }
@@ -418,29 +430,16 @@ static UI_DRAW void dv_glyph(pref_t r, float ev, float ox, float oy, float sx, f
         return;
     }
     if (role == DG_BDSWEEP) { /* Tune and Depth preview the kick pitch drop. */
-        float controls[3];
-        dv_kick_pitch_controls(controls,r.c,val);
-        float tau=controls[0],m=controls[1],pm=controls[2];
         if (r.c == 0) {
-            /* TUNE is the drop's time constant: draw the engine's own hold-then-drop
-             * law at full depth (DEPTH draws the applied amount), with the tick at
-             * the time constant. One antialiased contour at every slot size. */
-            float lv[DV_TUNE_N];
-            for (i = 0; i < DV_TUNE_N; i++)
-                lv[i] = dv_sweep_level(engine_bd909_hz(tau, 1.f, pm, (float)i * 100.f / (DV_TUNE_N - 1)));
             if (live && age == UINT32_MAX) age = 0;  /* bit-zero sentinel on an even tick */
             float back = dg_live_back(r, live);
             if (!live && back < 1.f) col = blend(C_LINE, col, (int)(16.f * back));
-            dv_tune_contour(ox, oy, sx, sy, lv, tau / 100.f, col);
-            if (live && age < 100u) {
-                /* X follows the hit age along the same law. */
-                float t = (float)age / 100.f;
-                float level = dv_sweep_level(engine_bd909_hz(tau, 1.f, pm, (float)age));
-                ui_curve_cursor((int)(ox + (1.f + 30.f * t) * sx + .5f),
-                                (int)(oy + (1.f + 11.f * (1.f - level)) * sy + .5f), C_WHITE);
-            }
+            dv_kick_tune(ox,oy,sx,sy,val,live?age:UINT32_MAX,col);
             return;
         }
+        float controls[3];
+        dv_kick_pitch_controls(controls,r.c,val);
+        float tau=controls[0],m=controls[1],pm=controls[2];
         n = 0;
         for (i = 0; i <= 24; i++) {
             float tms = (float)i * 100.0f / 24.0f;
@@ -549,7 +548,7 @@ static UI_DRAW void dv_glyph(pref_t r, float ev, float ox, float oy, float sx, f
 static UI_DRAW void dv_value_text(pref_t r, int ev_i, int cx, int y, uint16_t col, int large)
 {
     char t[24];
-    const felucca_font_t *f = large ? &FONT_S : &FONT_T;
+    const felucca_font_t *f = large ? &FONT_S : &FONT_XS;
     dv_readout(t,r,ev_i);
     text_c(cx, y, f, t, col);
 }
@@ -617,15 +616,15 @@ static UI_DRAW void dv_curve_row(drum_curve_t *v,int kick,int top,int bottom,uin
         /* A physical time/level scale explains natural empty plot regions.
          * The plotted window is not the selected decay control. Dense rows
          * keep their existing plot instead of squeezing in unreadable axes. */
-        int end=bottom;
+        int ticks_y=base_y(&FONT_T,bottom-FONT_T.h,&FONT_XS);
         char time[16];
         left=33;width=194;bottom=dv_level_axes(top,bottom);
         cv_line(left+width/2,top,left+width/2,bottom,SOUND_LINE);
-        cv_text(left,end-FONT_T.h,&FONT_T,"0",SOUND_GRAY);
+        cv_text(left,ticks_y,&FONT_XS,"0",SOUND_GRAY);
         put_i(time,(int)(v->window*.5f+.5f));
-        text_c(left+width/2,end-FONT_T.h,&FONT_T,time,SOUND_GRAY);
+        text_c(left+width/2,ticks_y,&FONT_XS,time,SOUND_GRAY);
         put_s(put_i(time,(int)(v->window+.5f)),"ms");
-        text_r(left+width,end-FONT_T.h,&FONT_T,time,SOUND_GRAY);
+        text_r(left+width,ticks_y,&FONT_XS,time,SOUND_GRAY);
     }
     float points[72];
     float onset[3]={v->delay,v->delay+v->rise_end,v->delay+v->rise_end+v->hold};
@@ -724,13 +723,13 @@ static UI_DRAW void dv_untimed_row(int t,int v,int top,int bottom,uint16_t col)
     cv_poly_aa(xy,65,col);
 }
 
-static UI_DRAW __attribute__((noinline)) void dv_kick_decay_caption(int page,int x,int y,uint16_t col)
+static UI_DRAW void dv_kick_decay_caption(int page,int y,uint16_t col)
 {
     char caption[32];
-    char *value=put_s(caption,"DECAY ")   /* no K-number prefix: "K5DECAY" read as one cryptic word */;
+    char *value=put_s(caption,"DECAY ");
     pref_t r=pg.r[page][0];
     dv_readout(value,r,matrix_value(r));
-    text_r(x,y,&FONT_T,caption,col);
+    text_r(232,y,&FONT_XS,caption,col);
 }
 
 static UI_DRAW void dv_bank_focus(int y,int height)
@@ -769,7 +768,7 @@ static UI_DRAW void draw_drum_voice(int band)
         for (p = 0; p < n; p++) {
             if(t==T_909 && v==DR_BD && drum_amp_ref(pg.r[p][0])) {
                 bd_amp=p;
-                if(p==page || kick_kit) used+=32; /* K5 focus summary, not a second graph */
+                if(kick_kit) used+=32;
                 continue;
             }
             int cells = 0;
@@ -785,12 +784,10 @@ static UI_DRAW void draw_drum_voice(int band)
         y = yb + 2;
         for (p = 0; p < n; p++) {
             if(p==bd_amp) {
-                if(p==page || kick_kit) {
-                    if(p==page)
-                        dv_bank_focus(y-off,32);
+                if(kick_kit) {
                     cv_text(11,y+5-off,&FONT_T,"AMP",gray);
-                    dv_kick_decay_caption(bd_amp,232,y+5-off,p==page?SOUND_INK:gray);
-                    if(kick_kit)draw_drum_amp_inline(bd_amp,0,y-off,32,-1);
+                    dv_kick_decay_caption(bd_amp,y+4-off,gray);
+                    draw_drum_amp_inline(bd_amp,0,y-off,32,-1);
                     y+=32;
                 }
                 continue;
@@ -846,16 +843,24 @@ static UI_DRAW void draw_drum_voice(int band)
                 int multi = cells > 1;
                 const dv_bank_slot_t *slot = &dv_bank_slots[active][multi];
                 int row_y = y - off;
+                gy = row_y + slot->glyph_y;
                 if (multi) {
                     int center = 6 + (228*(2*k+1))/(2*cells);
-                    gx = center - 22;
-                    vx = active ? center : gx + 40;
-                    dv_control_caption(r, center, row_y + 14);
+                    gx = center - (active ? 22 : 24);
+                    vx = active ? center : center + 13;
+                    int caption_x = center;
+                    if (!active && t == T_808 && v == D8_CP && k == 2) {
+                        /* MARACAS needs its own line in the collapsed TYPE cell. */
+                        caption_x -= 7;
+                        gx = center + 10;
+                        gy = row_y + 14;
+                        vx = center;
+                    }
+                    dv_control_caption(r, caption_x, row_y + 14);
                 } else {
                     gx = active ? 92 : 98;
                     vx = 214;
                 }
-                gy = row_y + slot->glyph_y;
                 if (gy < bh && (slot->visible_height == 0 || gy + slot->visible_height > 0))
                     dv_glyph(r, ev, (float)gx, (float)gy, slot->sx, slot->sy, active ? ink : gray);
                 int vy = row_y + slot->value_y;
@@ -881,6 +886,7 @@ static UI_DRAW void draw_drum_voice(int band)
             /* One continuous16-step window, matching the white-key input.
              * Keep the voice identity above it, never over the step lane. */
             int step_top=body_y+ph-25;
+            if(bd_amp==page)dv_bank_focus(py,step_top-body_y-1);
             drum_curve_t curve;
             int graph;
             if(kick_kit){
@@ -912,7 +918,7 @@ static UI_DRAW void draw_drum_voice(int band)
             dv_body_pictogram(icon_t,v,icon_x,body_y-9-off,.32f,env,col);
             if(bd_amp>=0 && !kick_kit) {
                 draw_drum_amp_inline(bd_amp,bd_amp==page,py,step_top-body_y,1);
-                if(bd_amp!=page)dv_kick_decay_caption(bd_amp,139,body_y+3-off,gray);
+                dv_kick_decay_caption(bd_amp,py+2,bd_amp==page?SOUND_INK:gray);
             } else {
                 /* Keep the existing physical knobs, voice and all 16 steps; the
                  * envelope uses the full width between them. Without an engine
