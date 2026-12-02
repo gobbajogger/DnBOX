@@ -23,32 +23,39 @@ static void render_blocks(unsigned count)
     while (count--) engine_render(audio,256);
 }
 #if !X0X_SYNTHONE_PATCH
-/* Compare ink in the completed framebuffer with independently composed labels,
- * readouts and pictograms. A missing or misplaced item fails its own row. */
-static void selector_row(int row, const char *label, const char *value, int glyph, int selected)
+/* Compare each completed column with separately composed label, pictogram and
+ * readout. Include the blank area around the ink to catch clipping and overlap. */
+static void selector_cell(int column,const char *label,const char *value,int glyph)
 {
-    int y = 24 + row * 67;
-    uint16_t ink = selected ? SOUND_INK : SOUND_WHITE;
-    uint16_t face = selected ? SOUND_SELECT : SOUND_FACE;
-    cv_begin(218, 60, face);
-    cv_text(0, 0, &FONT_XS, label, ink);
-    const felucca_font_t *font = tw(&FONT_M, value) <= 187 ? &FONT_M : &FONT_B;
-    CHECK(tw(font, value) <= 187);
-    text_r(217, base_y(&FONT_M,35,font), font, value, ink);
-    ui_pictogram(91, 19, glyph, 2, ink);
-    for (int dy = 0; dy < 60; ++dy) {
-        int equal = !memcmp(fb + (y + 3 + dy) * 240 + 12, cv_px + dy * 218, 218 * sizeof(*fb));
-        if (!equal) fprintf(stderr, "Stock INIT row %s, value %s, mismatched line %d\n",label,value,dy);
-        CHECK(equal);
+    static const int centers[]={42,119,197};
+    int cx=centers[column];
+    cv_begin(72,14,SOUND_FACE);
+    text_c(36,0,&FONT_T,label,SOUND_INK);
+    for(int y=0;y<14;y++)CHECK(!memcmp(fb+(65+y)*240+cx-36,cv_px+y*72,72*sizeof(*fb)));
+    cv_begin(72,16,SOUND_FACE);
+    ui_pictogram(29,0,glyph,1,SOUND_INK);
+    for(int y=0;y<16;y++)CHECK(!memcmp(fb+(109+y)*240+cx-36,cv_px+y*72,72*sizeof(*fb)));
+
+    cv_begin(72,32,SOUND_FACE);
+    if(column==1 && !strcmp(value,"NETWORK GONE BAD FX")) {
+        text_c(36,2,&FONT_T,"NETWORK",SOUND_INK);
+        text_c(36,2+FONT_T.h,&FONT_T,"GONE BAD FX",SOUND_INK);
+    }else{
+        const felucca_font_t *font=column==1 || tw(&FONT_B,value)>71?&FONT_T:&FONT_B;
+        text_c(36,8,font,value,SOUND_INK);
+    }
+    for(int y=0;y<32;y++)if(memcmp(fb+(163+y)*240+cx-36,cv_px+y*72,72*sizeof(*fb))){
+        fprintf(stderr,"Stock selector %s value %s mismatched at y=%d\n",label,value,163+y);
+        CHECK(0);
     }
 }
 
 static void selector_frame(const char *bank, const char *preset, const char *status, int locked)
 {
     ui_frame();
-    selector_row(0, "ENGINE", bank, UI_G_SOUND, 1);
-    selector_row(1, "PRESET", preset, locked ? UI_G_LOCK : UI_G_LIST, 0);
-    selector_row(2, "STATUS", status, !strcmp(status,"READY") ? UI_G_CHECK : UI_G_HOLD, 0);
+    selector_cell(0,"ENGINE",bank,UI_G_SOUND);
+    selector_cell(1,"PRESET",preset,locked?UI_G_LOCK:UI_G_LIST);
+    selector_cell(2,"STATUS",status,!strcmp(status,"READY")?UI_G_CHECK:UI_G_HOLD);
     /* Number positions follow the sixteen physical white-key steps in bank 1. */
     uint16_t background = fb[230 * 240 + 239];
     for (int k = 0; k < 16; ++k) {
@@ -209,7 +216,11 @@ int main(void)
         CHECK(engine_bass_preset_index(voice)==0);
         CHECK(engine_bass_sound_bank(&proj.sound,voice)==ORIGINAL_SOUND_SYNTHONE);
         ui.part=(uint8_t)(PART_303A+voice);build_pages();
-#if X0X_ARP_HOOKS
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+        s1_panel_group[voice]=S1_UI_SOUND;
+        build_pages();
+        CHECK(pg.n==1 && pg.r[0][0].kind==R_BENGINE && pg.r[0][0].b==voice);
+#elif X0X_ARP_HOOKS
         CHECK(pg.n == UI_ORIGINAL_SYNTHONE_PAGES + 2);
         CHECK(!strcmp(pg.title[UI_ORIGINAL_SYNTHONE_PAGES - 1], "ARPEGGIATOR"));
 #else
