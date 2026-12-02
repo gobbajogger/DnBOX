@@ -1,9 +1,9 @@
 # Known heavy-playback case manifest
 
-This release checklist contains **160 board/workload rows**:
+This release checklist contains **166 board/workload rows**:
 110 short rows for the 54 selected single presets on both models plus Chicago + #827 (reverse routing);
-32 short rows for held and authored-ARP pairs; and eighteen separate
-offset/long controls. Earlier results are baselines only. Add other
+32 short rows for held and authored-ARP pairs, two selected-idle rows,
+two explicitly wet #627 rows, and twenty separate offset/long controls. Earlier results are baselines only. Add other
 previously tested heavy workloads if recovered, and add phase, tail,
 restart or retrigger cases before final qualification. Do not remove
 a required case merely because it failed. All 906 programs are still
@@ -46,3 +46,56 @@ length before invoking the existing independent DMA scorer. Run
 `python3 -m unittest -v test_audit.py test_strict_witness.py`.
 
 The four latest rows restore 24-second, +5 ms cases on both boards: six held per lane on #657 + #900, and six held on #827 paired with Chicago. Each requires at least 1,950 scored DMA halves. The shorter, reverse-order and phase-zero controls remain required. The new manifest SHA-256 is `17dd94938c242ed19f61f18098ef98e544f13ff3de7ffc95f4a0082f591a9e0d`. Historical receipts never substitute for the final candidate; pin and replay these rows on that candidate.
+
+
+The twin #827 controls are distinct. `p827-827-idle-b` uses 8.5 s at phase
+zero, program 827 selected and ready on **both** Synth One lanes, six
+roots on A only, and silent B. It is not `p827-chi`, and must not use
+the dual-held MIDI tape. In addition to the usual `load_verified: true`,
+attach the native load checker output as the `load_evidence` object.
+It provides the ordered lane entries (kind, status, program and roots),
+`peak_909_808_A_B_BREAK`, `triggered_909_808` and `loops`. Require audible
+A/808/909/BREAK, all eleven rows per kit and the standard five BREAK
+loops; zero is the expected B peak, not an excuse to omit the B
+selection/readiness check.
+
+`held-827-827-long-phase5` instead requires six held per lane, 24 s at
+phase +5 ms and at least 1,950 scored DMA halves. Both cases need their
+own immutable fixture pins. Do not reuse short, Chicago-paired, or
+selected-idle receipts for the long case. The 166-row manifest SHA-256
+is `96d9ceee36f9e2f88f05629d9c97c3341205a7f724a5253bfc37a432280e5b42`;
+historical failing runs justify coverage, not qualification.
+
+### Producing the native load evidence
+
+After replaying the pinned project, content and MIDI tape in the strict
+runner, use its terminal RAM and the exact ABI layout and ELF for that
+board (the existing 17-word `target-layout.bin` is not an ELF section).
+The native producer prints the required `load_evidence` object. Its exit
+status verifies workload only, not DMA, latency, or the guard.
+
+```sh
+python3 -B native_load_profiles.py --case p827-827-idle-b \
+    "$layout" "$elf" "$run/ram.bin" > "$run/load-evidence.json"
+# Or --case p627-wet-chi for the separate mixed arrangement.
+```
+
+The selected-idle case reuses the same dual-#827 project with the MIDI
+tape delivering the six held roots only to A. The 827 catalog number
+is one-based; the native stored index must be 826. A and B both remain
+ready, with saved Delay and Room settings and allocated state; the end
+snapshot confirms six active stages on A and none on B. The `eng_peak`
+proof is the held meter from the uninterrupted arrangement (quantized
+to 16-bit meter units), not a claim about sub-meter floating-point
+samples. Do not reset the project or meter between the arrangement and
+the snapshot. The independent DMA witness verifies refill behavior.
+
+The separate `p627-wet-chi` rows pin the UI-authored #627 variant that
+enabled saved Delay On, leaving Room on, rather than changing the
+original `p627-chi` factory fixture. Known project object SHA-256:
+`eb2bf23dbc0ee850b583f418f4e8df08c25b93de8343e0d1beb55bc43a85993d`.
+That identifies only the project object, not the full fixture pin
+(project + MIDI tape + content seed + arrangement). The load evidence
+requires six real active held voices on #627, positive Room and Delay
+on/mix fields and delay allocation, ready and audible Chicago, both
+kits and BREAK. Existing `p627-chi` rows remain intact.

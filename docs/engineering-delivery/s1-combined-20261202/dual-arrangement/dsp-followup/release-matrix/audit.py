@@ -12,6 +12,47 @@ DIRECT_WITNESS_CLOCK_HZ = 2_880_000_000  # 360 MHz, 8 witness ticks per cycle
 def key(row):
     return row["case"], row["model"]
 
+LOAD_CASES = {
+    "p827-827-idle-b": "s1-twin-selected-idle-b",
+    "p627-wet-chi": "s1-627-wet-chicago",
+}
+
+
+def profiled_load_ok(evidence, profile, programs):
+    if not isinstance(evidence, dict) or evidence.get("load_verified") is not True:
+        return False
+    lanes = evidence.get("lanes")
+    if not isinstance(lanes, list) or len(lanes) != 2:
+        return False
+    idle_b = profile == "s1-twin-selected-idle-b"
+    if not idle_b and profile != "s1-627-wet-chicago":
+        return False
+    for i, lane in enumerate(lanes):
+        if not isinstance(lane, dict):
+            return False
+        if i == 1 and not idle_b:
+            if type(lane.get("kind")) is not int or lane["kind"] != 0:
+                return False
+            if type(lane.get("status")) is not int or lane["status"] != 1:
+                return False
+            continue
+        roots = [48,52,55,59,62,65] if i == 0 else []
+        if lane.get("roots") != roots:
+            return False
+        for field, want in (("kind",2),("status",1),("program",programs[i]),
+                            ("arp_on",0),("active_voices",len(roots))):
+            if type(lane.get(field)) is not int or lane[field] != want:
+                return False
+        for field in ("room_on","room_mix","delay_on","delay_mix","pool_bytes"):
+            value = lane.get(field)
+            if type(value) not in (int, float) or not (0 < value <= 2147483647):
+                return False
+    peaks = evidence.get("peak_909_808_A_B_BREAK")
+    if not isinstance(peaks, list) or len(peaks) != 5 or any(type(x) is not int or x < 0 for x in peaks):
+        return False
+    return (all(peaks[i] > 0 for i in (0,1,2,4)) and (peaks[3] == 0 if idle_b else peaks[3] > 0)
+            and evidence.get("triggered_909_808") == [11,11] and evidence.get("loops") == 5)
+
 def audit(cases, pins, data):
     expected = {key(row): row for row in cases}
     if len(cases) != len(expected):
@@ -46,6 +87,9 @@ def audit(cases, pins, data):
             problems.append("truncated witness")
         if row.get("load_verified") is not True:
             problems.append("load")
+        if "load_profile" in want and not profiled_load_ok(
+                    row.get("load_evidence"), want["load_profile"], want["programs"]):
+            problems.append(want["load_profile"] + " load evidence")
         if row.get("dma_refill_verified") is not True:
             problems.append("dma verification")
         if type(row.get("dma_scored_halves")) is not int or row["dma_scored_halves"] < want["min_dma_scored_halves"]:
