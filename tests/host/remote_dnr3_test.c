@@ -85,7 +85,7 @@ static int usb_test_emit(const uint8_t *p, uint32_t n)
         return 0;
     if (usb_test_count_credit)
         usb_test_room -= ((n + 2u) / 3u) * 3u;
-    sink(p, n);
+    remote_dnr3_out(p, n);
     return 1;
 }
 static uint32_t crc32_ref(const uint8_t *p, uint32_t n)        /* zlib CRC-32, bitwise */
