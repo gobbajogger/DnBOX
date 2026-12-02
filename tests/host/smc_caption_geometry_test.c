@@ -6,7 +6,7 @@ static void opaque_text(int x,int y,const felucca_font_t *font,const char *text,
 {
     unsigned pixels=0,missing=0;
     uint16_t expected=swap16(color);
-    cv_begin(240,138,C_BLACK);cv_text(10,0,font,text,C_WHITE);
+    cv_begin(240,font->h,C_BLACK);cv_text(10,0,font,text,C_WHITE);
     for(int yy=0;yy<font->h;yy++)for(int xx=0;xx<240;xx++)if(cv_px[yy*240+xx]==swap16(C_WHITE)) {
         int sx=x+xx-10,sy=y+yy;
         if(!pixels && !color && sx>=0&&sx<240&&sy>=0&&sy<240) {
@@ -31,11 +31,41 @@ static void pattern_sound(const char *name,int waiting,int field)
     opaque_text(135-tw(&FONT_T,"SOUND")/2,MAIN_Y+14,&FONT_T,"SOUND",C_GRAY);
     shot(name);
 }
+static void check_fx_knob_captions(void)
+{
+    for (int light=0;light<2;light++) {
+        setup(V_HOME,PART_909);
+        palette_set(light?5:0);
+        smc.view=V_FX;
+        smc_ui_begin(2,0);smc_ui.kind=3;smc_ui.action=SMC_FILL_NOTE;
+        pref_t knob=smc_knob_target(2);
+        CHECK(ui.view==V_HOME && knob.kind==R_ENG && knob.a==T_FX && knob.c==FX_RV_HPF);
+        ui_frame();
+        for (int y=MAIN_Y+14;y<MAIN_Y+25;y++) for (int n=1;n<8;n++) {
+            if(fb[y*240+n*30]!=swap16(C_LINE))
+                fprintf(stderr,"SMC_KNOB_CAPTION crossed strip %d at row %d\n",n,y);
+            CHECK(fb[y*240+n*30]==swap16(C_LINE));
+        }
+        opaque_text(75-tw(&FONT_T,"LO CUT")/2, MAIN_Y+14, &FONT_T, "LO CUT", C_GRAY);
+        shot(light?"smc-fx-knobs-light":"smc-fx-knobs-dark");
+    }
+}
+static void check_break_retrigger_captions(void)
+{
+    static const char *const labels[] = {"RTG2X","RTG3X","RTG4X","RTG8X"};
+    for (int i=0;i<4;i++) {
+        char caption[24];
+        smc_knob_caption(PR(R_BRKSET,0,0,BRK_R2+i),caption);
+        CHECK(!strcmp(caption,labels[i]) && tw(&FONT_T,caption)<=28);
+    }
+}
 int main(void)
 {
     pattern_sound("smc-caption-pattern-sound-grid",0,0);
     pattern_sound("smc-caption-pattern-sound-wait",1,0);
     pattern_sound("smc-caption-pattern-sound-field",0,1);
+    check_fx_knob_captions();
+    check_break_retrigger_captions();
     setup(V_FX,PART_909);smc.view=V_FX;smc_ui_begin(2,0);smc_ui.kind=3;smc_ui.action=SMC_FILL_NOTE;
     CHECK(smc_fx_bus_now(SMC_FILL_NOTE)>=0);ui_frame();
     shot("smc-caption-fx-before-audit");

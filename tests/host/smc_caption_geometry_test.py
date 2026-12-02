@@ -8,12 +8,9 @@ def main():
  env=os.environ.copy();env.update(SMC_UI_TEST_FILE='tests/host/smc_caption_geometry_test.c',SMC_UI_OUT=str(out/'positive'))
  p=subprocess.run(['sh','tests/host/smc_ui_test.sh'],cwd=ROOT,env=env);assert p.returncode==0,'SMC caption positive failed'
  source=(ROOT/'firmware/src/app/smc_mixer.c').read_text()
- sound='            if (k.kind == R_BPATSND) label = "SOUND";\n'
- direct='            smc_ui_text(name, label);\n' \
-        '            if (tw(label_font, caps_of(name)) > 27) label_font = &FONT_XS;\n' \
-        '        }\n        text_c(x + 15, 14, label_font,'
+ sound='    if (k.kind == R_BPATSND) label = "SOUND";\n'
  mutants={
- 'pattern-sound':(sound+direct,direct),
+ 'pattern-sound':(sound,''),
  'button-edge':('text_c(x + 18, text_y, font, caption, c);','text_c(x + 19, text_y, font, caption, c);')}
  receipts={}
  for name,(before,after) in mutants.items():
