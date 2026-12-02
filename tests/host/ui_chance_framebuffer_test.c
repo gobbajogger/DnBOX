@@ -50,16 +50,16 @@ int main(void){
  fclose(oracle);
  setup(V_PART,PART_BRK);pref_t ref=PR(R_BRKSET,0,0,BRK_BCHANCE);pref_set(ref,100);
  const x0x_param_t *d=pref_desc(ref);CHECK(d&&d->max==100);
- const int rows=CV_ROWS<KNOB_H?8:KNOB_H;
+ const int rows=CV_ROWS<KNOB_H?CV_ROWS:KNOB_H;
  for(int pos=0;pos<4;pos++){
-  cv_begin(240,rows,0x1234);cv_oy=rows==8?-35:-13;
+  cv_begin(240,rows,0x1234);cv_oy=rows<KNOB_H?-35:-13;
   CHECK(chance_native_knob(ref,d,50,cx[pos])==CHANCE_DRAWN);
   for(int y=0;y<rows;y++)for(int x=0;x<240;x++)
-   if(x<cx[pos]-20||x>=cx[pos]+20||(rows>8&&(y<13||y>=37)))
+   if(x<cx[pos]-20||x>=cx[pos]+20||(rows==KNOB_H&&(y<13||y>=37)))
     CHECK(cv_px[y*240+x]==swap16(0x1234));
  }
  x0x_param_t wrong=*d;wrong.max=99;
- cv_begin(240,8,0x1234);
+ cv_begin(240,rows,0x1234);
  CHECK(chance_native_knob(ref,&wrong,50,149)==CHANCE_NATIVE_LAW_PENDING);
  CHECK(chance_native_knob(ref,0,50,149)==CHANCE_NATIVE_LAW_PENDING);
  CHECK(chance_native_knob(PR(R_BRKSET,1,0,BRK_BCHANCE),d,50,149)==CHANCE_NOT_TARGET);
@@ -70,7 +70,7 @@ int main(void){
  CHECK(chance_native_knob(PR(R_BRKSET,0,0,BRK_ANCHOR),d,50,149)==CHANCE_NOT_TARGET);
  CHECK(chance_native_knob(PR(R_BRKSET,0,0,BRK_COMPLEX),d,50,149)==CHANCE_NOT_TARGET);
  CHECK(chance_native_knob(PR(R_BRKSET,0,0,BRK_FILL),d,50,149)==CHANCE_NOT_TARGET);
- for(int i=0;i<240*8;i++)CHECK(cv_px[i]==swap16(0x1234));
+ for(int i=0;i<240*rows;i++)CHECK(cv_px[i]==swap16(0x1234));
 #if X0X_CANVAS_TAPE
  CHECK(cv_tape_highwater>0);
  CHECK(!cv_tape_rejects);
