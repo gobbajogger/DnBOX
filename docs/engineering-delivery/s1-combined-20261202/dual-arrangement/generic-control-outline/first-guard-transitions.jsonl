@@ -1,0 +1,8 @@
+{"case":"wet-pro-p900-chi","halves_before":426,"emulated_ms":5655.088848263889,"last_us":10491,"instant_pct":90,"avg_pct":85.16796875,"rolling":true,"instantaneous":false}
+{"case":"wet-pro-p827-chi","halves_before":321,"emulated_ms":4431.642668055556,"last_us":11251,"instant_pct":96,"avg_pct":56.22265625,"rolling":false,"instantaneous":true}
+{"case":"wet-elite-p900-chi","halves_before":426,"emulated_ms":5655.090883333333,"last_us":10494,"instant_pct":90,"avg_pct":85.07421875,"rolling":true,"instantaneous":false}
+{"case":"wet-elite-p827-chi","halves_before":321,"emulated_ms":4431.635276388889,"last_us":11244,"instant_pct":96,"avg_pct":56.28515625,"rolling":false,"instantaneous":true}
+{"case":"outlined-pro-p900-chi","halves_before":602,"emulated_ms":7697.538301041666,"last_us":10423,"instant_pct":89,"avg_pct":85.02734375,"rolling":true,"instantaneous":false}
+{"case":"outlined-pro-p827-chi","halves_before":321,"emulated_ms":4431.648898958333,"last_us":11276,"instant_pct":97,"avg_pct":56.24609375,"rolling":false,"instantaneous":true}
+{"case":"outlined-elite-p900-chi","halves_before":426,"emulated_ms":5655.0287322916665,"last_us":10451,"instant_pct":90,"avg_pct":85.01171875,"rolling":true,"instantaneous":false}
+{"case":"outlined-elite-p827-chi","halves_before":321,"emulated_ms":4431.639874305555,"last_us":11266,"instant_pct":97,"avg_pct":56.25390625,"rolling":false,"instantaneous":true}

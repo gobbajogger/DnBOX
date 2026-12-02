@@ -1,0 +1,7 @@
+Rejected first native link, not a timing result. The copied
+voice_generic_env_slow at 0x02006c1e directly called pole at XIP
+0x02066b88. The layout audit rejected this relative transfer. A
+parallel early smoke boot of the same unqualified image reached the
+branch in the #827 attack and halted at an invalid relocated PC.
+Fix the copied closure before interpreting any timing. No hardware
+or published image was involved.
