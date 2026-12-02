@@ -288,18 +288,14 @@ static void presentation(const char *dir)
             if (p < count)
                 while (controls && want[p][controls-1] < 0) --controls;
             if (controls < 4) {
-                int width = controls == 2 ? 118 : 78;
-                int first = p < 4 ? 0 : pg.n - 4;
-                int top = 24 + 50 * (p - first);
-                cv_begin(240, 49, SOUND_SELECT);
-                for (int k = 0; k < controls; ++k) {
-                    int x = 4 + k * width;
-                    if (k) cv_rect(x, 14, 1, 31, SOUND_SELECT_SIDE);
-                    draw_param_widget(pg.r[p][k], x, 0, width, 1, matrix_col(), 49, 1);
+                int h=(bank==ORIGINAL_SOUND_CHICAGO && (p==0 || p==4))?90:148;
+                for(int k=0;k<controls;k++){
+                    int x=4+232*k/controls,w=4+232*(k+1)/controls-x;
+                    cv_begin(240,32,SOUND_FACE);
+                    draw_param_widget(pg.r[p][k],x,17-h/2,w,1,matrix_col(),h,1);
+                    for(int y=7;y<27;y++)CHECK(!memcmp(fb+(46+h/2-17+y)*240+x+2,
+                        cv_px+y*240+x+2,(w-4)*sizeof(*fb)));
                 }
-                for (int y = 16; y < 43; ++y)
-                    CHECK(!memcmp(fb + (top + y)*240 + 9, cv_px + y*240 + 9,
-                                  222*sizeof(*fb)));
             }
         }
         *page_of(V_PART)=count;engine_bass_wheel_owners(1u<<v);request(v,bank^1);
@@ -319,8 +315,17 @@ static void presentation(const char *dir)
             for(int k=0;k<4;k++) {
                 if(orig_strip_slot(pg.r[arp][k]))continue; /* #746 knob-strip glyph: ui-glyph-polish */
                 uint16_t ink=!on && k?SOUND_DIM:SOUND_INK;
-                CHECK(fb[(24+50+45)*240+12+k*59]==swap16(q[k]?ink:SOUND_SELECT_SIDE));
-                CHECK(fb[(24+50+45)*240+53+k*59]==swap16(q[k]==127?ink:SOUND_SELECT_SIDE));
+                int cx=33+58*k;
+                char text[20],unit[8];pref_value(pg.r[arp][k],text,unit);
+                int glyph=k==0?GL_POWER:k==3?GL_CLOCK:
+                    !strcmp(text,"DOWN")?GL_DOWN:!strcmp(text,"UP")?GL_UP:GL_BOTH;
+                cv_begin(240,20,SOUND_FACE);
+                matrix_glyph(cx-5,2,glyph,ink,SOUND_FACE);
+                for(int y=2;y<14;y++){
+                    int same=!memcmp(fb+(107+y)*240+cx-5,cv_px+y*240+cx-5,11*sizeof(*fb));
+                    if(!same)fprintf(stderr,"ARP glyph owner=%d on=%d mode=%d range=%d speed=%d k=%d y=%d\n",v,on,mode,range,speed,k,y);
+                    CHECK(same);
+                }
             }
         }
         /* An OFF arpeggiator retains its editable native selector states. */

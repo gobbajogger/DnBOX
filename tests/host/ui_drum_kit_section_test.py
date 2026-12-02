@@ -31,13 +31,13 @@ if code or 'PASS CP/MA real framebuffer' not in output:
     raise SystemExit(output[-4000:])
 
 include = (root / 'firmware/src/app/ui_drum_voice.inc').read_text()
-anchor = 'cv_text(11,28-off,&FONT_T,page==0?"SOUND":"KIT",ink);'
+anchor = 'cv_text(10,25-off,&FONT_B,editor_bank_name(page),col);'
 if include.count(anchor) != 1:
     raise SystemExit('current-source association mutant anchor absent or ambiguous')
 mutant = out / 'wrong-association-source'
 mutant.mkdir(exist_ok=True)
 (mutant / 'ui.c').write_bytes((root / 'firmware/src/app/ui.c').read_bytes())
-(mutant / 'ui_drum_voice.inc').write_text(include.replace(anchor, 'cv_text(11,28-off,&FONT_T,"SOUND",ink);'))
+(mutant / 'ui_drum_voice.inc').write_text(include.replace(anchor, 'cv_text(10,25-off,&FONT_B,"SOUND",col);'))
 code, output = run('wrong-association', mutant / 'ui.c')
 if not code or 'KIT_SECTION_PAGE_ASSOCIATION_WRONG' not in output or 'FAIL ' not in output:
     raise SystemExit('compiled runtime association mutant was not rejected as intended:\n' + output[-4000:])

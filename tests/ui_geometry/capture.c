@@ -18,8 +18,6 @@ static void walkshot(const char *name) {
 }
 
 static unsigned presence_checks,presence_missing;
-/* Independent retained ID of the 909 Kick main-AMP decay (not production drum_amp_ref()). */
-#define KICK_AMP(r) ((r).kind==R_ENG&&(r).a==T_909&&(r).b==DR_BD&&(r).c==2)
 static int seen_text(const char *text) {for(unsigned i=0;i<geo_nframe;i++)if(!strcmp(text,geo_frame[i].text))return 1;return 0;}
 static void required_drum_content(const char *screen) {
  if(ui.view!=V_PART || ui.part>PART_808 || ui.overlay!=O_NONE || ui.help)return;
@@ -98,20 +96,6 @@ static void required_other_content(const char *screen) {
  }
  if(ui.overlay==O_NONE&&ui.view==V_PART&&is_303()) {
   int page=cur_page();
-#if !X0X_SYNTHONE_PATCH
-  if(engine_bass_bank(bidx())==ORIGINAL_SOUND_SYNTHONE && pg.r[page][0].kind==R_BENGINE) {
-   CHECK(pg.n==2);
-   const char *labels[]={"ENGINE","PRESET","STATUS"};
-   const char *values[]={"SYNTH ONE","INIT","READY"};
-   for(int k=0;k<3;k++){
-    int top=HDR_H+4+k*57;
-    expect_region(screen,"stock-init-label",labels[k],6,top,100,top+26);
-    expect_region(screen,"stock-init-value",values[k],32,top+33,231,top+66);
-    synth_presence_checks+=2;
-   }
-   return;
-  }
-#endif
   int count=4;
   while(count>1 && pg.r[page][count-1].kind==R_NONE)count--;
 
@@ -386,6 +370,9 @@ static void geo_audit(const char *screen) {
  static unsigned calls;
  if(calls++==0 && getenv("AUDIT_MUTATE_SKIP"))return;
  unsigned audited=0,before=geo_findings;
+ /* Only production paints contribute formatter observations. The independent
+  * expectations below also call pref_value_of, including raw drum pots. */
+ geo_enabled=0;
  required_drum_pixels(screen);
  required_strip_content(screen);
  required_other_content(screen);
@@ -399,7 +386,6 @@ static void geo_audit(const char *screen) {
  required_unit_names(screen);
  required_header(screen);
  required_units(screen);
- geo_enabled=0;
  for(unsigned i=0;i<geo_nframe;i++) {
   geo_label e=geo_frame[i];unsigned expected=0,missing=0;
   cv_begin(240,138,0);cv_text(10,0,e.f,e.text,65535);

@@ -75,16 +75,16 @@ static void check_compact_widgets(int owner)
             CHECK(!strcmp(combined, expected[id][j]));
             if (id >= 5 && id <= 8) continue;  /* dedicated shared envelope graph */
             CHECK(orig_strip_slot(r));
-            cv_begin(240,49,C_BLACK);
-            draw_param_widget(r, 0, 0, 59, 1, C_HI, 49, 1);
+            cv_begin(240,90,C_BLACK);
+            draw_param_widget(r, 0, 0, 59, 1, C_HI, 90, 1);
             unsigned changed = 0, ink = 0;
             for (int y = 0; y < 19; ++y) for (int x = 0; x < 26; ++x) {
-                uint16_t pixel = cv_px[(y+22)*240+x+3];
+                uint16_t pixel = cv_px[(y+34)*240+x+16];
                 ink += pixel == swap16(SOUND_INK);
                 if (!j) low[y][x] = pixel; else changed += pixel != low[y][x];
             }
             /* Zero level leaves the six unlit gain segments in the line color. */
-            if (id == 15 && !j) CHECK(!ink && cv_px[(22+18)*240+3] == swap16(C_LINE));
+            if (id == 15 && !j) CHECK(!ink && cv_px[(34+18)*240+16] == swap16(C_LINE));
             else CHECK(ink > 10);
             if (j == 2) {
                 if (changed < 5) fprintf(stderr,"glyph id=%d changed=%u\n",id,changed);
@@ -94,16 +94,16 @@ static void check_compact_widgets(int owner)
              * has two square cycles at half the carrier frequency. The PWM
              * oscillator is triangular and starts at its minimum. */
             if (id == 0 && j != 1)
-                CHECK(cv_px[(22+9+(j ? -7 : 7))*240+3] == swap16(SOUND_INK));
+                CHECK(cv_px[(34+9+(j ? -7 : 7))*240+16] == swap16(SOUND_INK));
             if (id == 1 && j != 1) {
-                int rail = 22+18-(j ? 7 : 0);
-                CHECK(cv_px[rail*240+5] == swap16(SOUND_INK));
-                CHECK(cv_px[rail*240+17] == swap16(SOUND_INK));
+                int rail = 34+18-(j ? 7 : 0);
+                CHECK(cv_px[rail*240+18] == swap16(SOUND_INK));
+                CHECK(cv_px[rail*240+30] == swap16(SOUND_INK));
             }
             if (id == 10 && j != 1) {
                 int crossings = 0;
                 for (int x = 0; x < 26; ++x) {
-                    uint16_t pixel = cv_px[(22+9)*240+x+3];
+                    uint16_t pixel = cv_px[(34+9)*240+x+16];
                     /* A sloped trace can cover the midline without an opaque pixel. */
                     crossings += j ? pixel != low[9][x] : pixel == swap16(SOUND_INK);
                 }

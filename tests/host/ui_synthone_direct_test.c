@@ -127,6 +127,19 @@ static void coverage(const char *out)
                 }
             }
         }
+        jump("ARPEGGIATOR");
+        for(int bank=0;bank<3;bank++){
+            if(bank)turn(EN_SELECT,1);
+            for(int light=0;light<2;light++){
+                char name[48];set_test_theme(light);
+                snprintf(name,sizeof name,"s1-%c-%s-%s",'A'+voice,bank==2?"sound":bank?"arp-1":"arp-0",light?"light":"dark");
+                shot(out,name);
+                const char *left=bank==2?"ARP STEPS":bank?"ARPEGGIATOR":"WET GAIN";
+                const char *right=bank==2?"OSC 1":bank?"SOUND":"ARP STEPS";
+                expect_bank_text(left,17,199);
+                expect_bank_text(right,223-tw(&FONT_T,right),199);
+            }
+        }
         CHECK(count == 92);
         for (unsigned id = 0; id < sizeof seen; ++id) {
             int expected = (id < 60 && id != 33) || (id >= 115 && id <= 137) ||

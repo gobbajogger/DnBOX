@@ -759,7 +759,8 @@ static UI_DRAW void draw_drum_voice(int band)
 
     cv_rect(3,23-off,234,214,SOUND_FACE);
     cv_text(10,25-off,&FONT_B,editor_bank_name(page),col);
-    if(!key_sounds())text_r(231,28-off,&FONT_T,"KEY SOUND OFF",SOUND_GRAY);
+    if(!key_sounds())
+        cv_text(91,28-off,&FONT_T,"KEY SOUND OFF",SOUND_GRAY);
     cv_rect(3,44-off,234,1,SOUND_EDGE);
     if(drum_amp_ref(pg.r[page][0])) {
         pref_t ref=pg.r[page][0];

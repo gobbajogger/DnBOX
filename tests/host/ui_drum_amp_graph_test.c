@@ -20,8 +20,8 @@ static uint32_t screen_curve(int ep,int voice)
     *page_of(V_PART)=ep;
     draw_main();draw_knobs();
     /* Check curve ink in the reached Kick panel and Snare's inline AMP row. */
-    int first_y=voice==DR_BD?127:92,last_y=voice==DR_BD?200:119;
-    int first_x=voice==DR_BD?33:13,last_x=voice==DR_BD?226:227;
+    int first_y=69,last_y=163;
+    int first_x=33,last_x=226;
     uint32_t hash=2166136261u;
     int ink=0;
     for(int y=first_y;y<last_y;y++)for(int x=first_x;x<=last_x;x++) {
@@ -50,7 +50,7 @@ static void expect_kick_caption(int x, int y, const felucca_font_t *font, const 
 
 static void kick_amp_panel(int page)
 {
-    static const char *const captions[] = {"DECAY 100ms", "DECAY 642ms", "DECAY 4.0s"};
+    static const char *const captions[] = {"100ms", "642ms", "4.0s"};
     const int raw[] = {0, 64, 127};
     const pref_t decay = pg.r[page][0];
     for (int light = 0; light < 2; ++light) {
@@ -60,13 +60,10 @@ static void kick_amp_panel(int page)
             tick_ms(8);
             *page_of(V_PART) = page;
             draw_header();draw_main();draw_knobs();draw_footer();
-            /* A detached header-only bank leaves the plot at y159. The new
-             * focus rail, single readout and curve share the lower panel. */
-            CHECK(fb[110 * 240 + 6] == swap16(SOUND_SELECT_EDGE));
-            CHECK(fb[127 * 240 + 33] == swap16(matrix_col()));
-            const int x = 232 - tw(&FONT_B, captions[i]);
-            const int y = 109 + FONT_T.cap.bot - FONT_B.cap.bot;
-            CHECK(x > 141);
+            CHECK(fb[44 * 240 + 6] == swap16(SOUND_EDGE));
+            CHECK(fb[69 * 240 + 33] == swap16(matrix_col()));
+            const int x = 228 - tw(&FONT_B, captions[i]);
+            const int y = 46;
             expect_kick_caption(x, y, &FONT_B, captions[i]);
             for (int step = 0; step < 16; ++step) {
                 const int hit = sm_get(cur_pat()->drum[PART_909].hit[DR_BD], step);

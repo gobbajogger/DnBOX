@@ -82,6 +82,18 @@ static void pitch_chart_and_dense(void)
     for(int i=0;i<240*138;i++) {gray+=cv_px[i]==swap16(SOUND_GRAY);ink+=cv_px[i]==swap16(PART_COL[PART_909]);}
     CHECK(gray==0);CHECK(ink>100);
 }
+static void active_amp_axis(void)
+{
+    const char *ends[]={"4.04s","800ms"};
+    for(int voice=DR_BD;voice<=DR_SD;voice++){
+        setup(V_PART,PART_909);ui.sel[PART_909]=(uint8_t)voice;build_pages();
+        *page_of(V_PART)=1;CHECK(drum_amp_ref(pg.r[cur_page()][0]));
+        draw_main();draw_knobs();
+        memcpy(rendered,fb+100*240,sizeof rendered);
+        const char *end=ends[voice];
+        label_at(226-tw(&FONT_T,end),63,end);
+    }
+}
 static void composed_steps(void)
 {
     for(int kit=0;kit<2;kit++)for(int voice=0;voice<NDRUM;voice++) {
@@ -100,6 +112,7 @@ int main(void)
     chart(1000,"500","1000ms");
     chart(7500,"3750","7500ms");
     pitch_chart_and_dense();
+    active_amp_axis();
     composed_steps();
     printf("PASS native graph time window, amplitude axes, actual curve ink: %u checks\n",checks);
     return 0;

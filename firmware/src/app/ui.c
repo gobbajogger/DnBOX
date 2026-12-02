@@ -7042,41 +7042,6 @@ static UI_DRAW void sound_step_footer(void)
     }
 }
 
-#if X0X_SYNTHONE_PATCH
-#endif
-#if !X0X_SYNTHONE_PATCH
-static const char *matrix_preset_name(int voice);
-/* The compact SOUND page shows the engine, preset and application state. */
-static UI_DRAW void draw_init_selector(int band)
-{
-    int off = band * BAND_H;
-    for (int k = 0; k < 3; ++k) {
-        int y = 4 + 57*k - off;
-        if (y + 66 <= 0 || y >= (band == 2 ? KNOB_H : BAND_H)) continue;
-        pref_t r = pg.r[cur_page()][k];
-        char label[24], num[36], unit[8];
-        char *end = label;
-        put_s(end, caps_of(pref_name(r)));
-        pref_value(r, num, unit);
-        const char *value = num;
-        int glyph = UI_G_SOUND;
-        if (k == 1) {
-            value = caps_of(preset_shown(matrix_preset_name(r.b)));
-            glyph = pref_read_only(r) ? UI_G_LOCK : UI_G_LIST;
-        } else if (k == 2) {
-            glyph = !strcmp_s(num, "READY") ? UI_G_CHECK : UI_G_HOLD;
-        }
-        int selected = ui.overlay == O_LIST ? k == ui.list_sel : k == 0;
-        cv_rect(3, y, 234, 56, selected ? SOUND_SELECT : SOUND_FACE);
-        uint16_t ink = selected ? SOUND_INK : SOUND_WHITE;
-        cv_text(12, y+3, &FONT_XS, label, ink);
-        ui_pictogram(103, y+22, glyph, 2, ink);
-        const felucca_font_t *font = tw(&FONT_M, value) <= 187 ? &FONT_M : &FONT_B;
-        text_r(229, base_y(&FONT_M, y+38, font), font, value, ink);
-    }
-    if (band == 2) sound_step_footer();
-}
-#endif
 /* The two footer names follow the same wrapping page order as the encoder.
  * A Synth One family boundary points into the adjacent section's actual bank. */
 static UI_DRAW const char *editor_bank_name(int page)
@@ -7116,10 +7081,18 @@ static UI_DRAW void editor_neighbors(int off)
     int y=199-off;
     cv_rect(3,y-3,234,16,SOUND_FACE);
     cv_rect(3,y-4,234,1,SOUND_EDGE);
-    nav_arrow(8,y+2,-1,SOUND_GRAY);
-    cv_text(17,y,&FONT_T,editor_neighbor(-1),SOUND_GRAY);
-    text_r(223,y,&FONT_T,editor_neighbor(1),SOUND_GRAY);
-    nav_arrow(227,y+2,1,SOUND_GRAY);
+    const char *left=editor_neighbor(-1),*right=editor_neighbor(1);
+    if(!strcmp_s(left,right)){
+        int x=120-tw(&FONT_T,left)/2;
+        nav_arrow(x-12,y+2,-1,SOUND_GRAY);
+        int end=cv_text(x,y,&FONT_T,left,SOUND_GRAY);
+        nav_arrow(end+6,y+2,1,SOUND_GRAY);
+    } else {
+        nav_arrow(8,y+2,-1,SOUND_GRAY);
+        cv_text(17,y,&FONT_T,left,SOUND_GRAY);
+        text_r(223,y,&FONT_T,right,SOUND_GRAY);
+        nav_arrow(227,y+2,1,SOUND_GRAY);
+    }
 }
 
 enum { NO_CONTEXT_ENV=-1, S1_FILTER_CONTEXT=-2, S1_AMP_CONTEXT=-3 };
@@ -7151,17 +7124,6 @@ static UI_DRAW void draw_part_sound(int band)
     s1_patch_snapshot patch;
     if (engine_bass_bank(bidx()) == ORIGINAL_SOUND_SYNTHONE &&
         engine_s1_patch_snapshot(bidx(), &patch)) s1_draw_patch = &patch;
-#endif
-#if !X0X_SYNTHONE_PATCH
-    if (pg.r[cur_page()][0].kind == R_BENGINE &&
-#if X0X_S1C
-        pg.r[cur_page()][1].kind != R_S1BANK &&
-#endif
-        engine_bass_bank(bidx()) == ORIGINAL_SOUND_SYNTHONE) {
-        draw_init_selector(band);
-        editor_neighbors(HDR_H+band*BAND_H);
-        return;
-    }
 #endif
     int page=cur_page(), off=HDR_H+band*BAND_H;
     uint16_t col=matrix_col();
@@ -9147,8 +9109,9 @@ static UI_DRAW void draw_drum_amp_inline(int p,int active,int y,int h,int level_
         text_r(29,top-3,&FONT_T,"100%",SOUND_GRAY);
         text_r(29,y0-3,&FONT_T,"0%",SOUND_GRAY);
         cv_text(x0,y0+1,&FONT_T,"0 ms",SOUND_GRAY);
-        /* BD domain: 4.0 s maximum decay plus the fixed 40 ms hold. */
-        text_r(x0+span,y0+1,&FONT_T,"4.04s",SOUND_GRAY);
+        char end[16];
+        put_s(put_i(end,(int)(horizon+.5f)),"ms");
+        text_r(x0+span,y0+1,&FONT_T,horizon==4040.f?"4.04s":end,SOUND_GRAY);
     } else {
     char label[32];
     int raw=matrix_value(r);
@@ -9205,6 +9168,7 @@ static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
         put_s(put_s(put_s(put_s(t,names[edited])," "),num),unit);
         text_r(232,y-off,&FONT_T,t,hi);
     }
+    if(active)cv_rect(x0,(top+y0)/2-off,215,1,SOUND_LINE);
     cv_rect(x0,y0-off,215,1,SOUND_SELECT_SIDE);
     if(e.present&8u)cv_line(xs[3],top-off,xs[3],ys-2-off,SOUND_DIM); /* note-off only for release */
     int16_t points[215];

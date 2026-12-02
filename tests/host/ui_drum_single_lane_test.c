@@ -76,8 +76,8 @@ int main(void){
     for(int window=0;window<NSTEPS/16;window++){
      ui.spage=(uint8_t)window;check_lane(voice,NSTEPS,-1);
      check_no_wrapped_hit_lane();
-     if(page==0)check_neighbor("KIT",17);
-     if(page==pg.n-1)check_neighbor("SOUND",223-tw(&FONT_T,"SOUND"));
+     if(page==0)check_neighbor("KIT",pg.n==2?120-tw(&FONT_T,"KIT")/2:17);
+     if(page==pg.n-1)check_neighbor("SOUND",pg.n==2?120-tw(&FONT_T,"SOUND")/2:223-tw(&FONT_T,"SOUND"));
     }
    }
   }

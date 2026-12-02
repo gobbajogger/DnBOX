@@ -115,7 +115,7 @@ static void selector_window(unsigned owner)
     CHECK(pg.r[0][1].kind == R_BPRESET && pref_read_only(pg.r[0][1]));
     CHECK(pg.r[0][2].kind == R_BSTATUS && pref_read_only(pg.r[0][2]));
     CHECK(pg.r[0][3].kind == R_NONE);
-    CHECK(contains_ink("1  SOUND", &FONT_T, SOUND_INK, SOUND_SELECT, 8, 24, 140, 38));
+    CHECK(contains_ink("SOUND", &FONT_B, matrix_col(), SOUND_FACE, 8, 24, 140, 44));
     CHECK(contains_ink("1", &FONT_T, SOUND_GRAY, SOUND_BASE, 8, 224, 20, 237));
     CHECK(contains_ink("16", &FONT_T, SOUND_DIM, SOUND_BASE, 218, 224, 232, 237) ||
           contains_ink("16", &FONT_T, SOUND_GRAY, SOUND_BASE, 218, 224, 232, 237));
@@ -126,7 +126,7 @@ static void selector_window(unsigned owner)
     CHECK(!memcmp(baseline[owner], fb, sizeof fb));
     step_bank(-1);
     CHECK(cur_page() == 1 && pg.n == 2 && pg.r[1][0].kind == R_ARP);
-    CHECK(contains_ink("2  ARP STEPS", &FONT_T, SOUND_INK, SOUND_SELECT, 8, 124, 140, 138));
+    CHECK(contains_ink("ARP STEPS", &FONT_B, matrix_col(), SOUND_FACE, 8, 24, 140, 44));
 }
 
 static void filter_labels(void)
@@ -143,14 +143,14 @@ static void filter_labels(void)
             for (int knob = 0; knob < 4; ++knob) {
                 const pref_t ref = pg.r[0][knob];
                 CHECK(ref.kind == R_S1PATCH && s1_ref_id(ref) == ids[knob]);
-                int left = 4 + knob * CELL_W;
-                CHECK(contains_ink(matrix_name(ref), &FONT_T, SOUND_INK, SOUND_SELECT,
-                                  left, 38, left + CELL_W, 56));
+                int left = 4 + knob * 58;
+                CHECK(contains_ink(matrix_name(ref), &FONT_T, SOUND_INK, SOUND_FACE,
+                                  left, 55, left + 58, 75));
                 char number[24], unit[12], text[40];
                 pref_value(ref, number, unit);
                 snprintf(text, sizeof text, "%s%s%s", number, *unit ? " " : "", unit);
-                CHECK(contains_ink(text, &FONT_B, SOUND_INK, SOUND_SELECT,
-                                  left, 85, left + CELL_W, 124));
+                CHECK(contains_ink(text, &FONT_B, SOUND_INK, SOUND_FACE,
+                                  left, 110, left + 58, 133));
             }
         }
     }
@@ -160,9 +160,6 @@ static void filter_labels(void)
  * the selected part's knob assignments, and refresh the step footer. */
 static void selector_window(unsigned owner)
 {
-    static const char *const titles[] = {
-        "4  AMP ENVELOPE", "5  ARPEGGIATOR", "6  EFFECT", "7  SOUND"
-    };
     show(owner);
     *page_of(V_PART) = 5;
     draw_main(); draw_knobs();
@@ -181,18 +178,10 @@ static void selector_window(unsigned owner)
         CHECK(pg.r[6][1].kind == R_BPRESET && pref_read_only(pg.r[6][1]));
         CHECK(pg.r[6][2].kind == R_BSTATUS && pref_read_only(pg.r[6][2]));
         CHECK(pg.r[6][3].kind == R_NONE);
-        for (int row = 0; row < 4; ++row) {
-            uint16_t ink = swap16(row == 3 ? SOUND_INK : SOUND_GRAY);
-            cv_begin(240, 14, C_BLACK);
-            cv_text(8, 0, &FONT_T, titles[row], C_WHITE);
-            int marked = 0;
-            for (int i = 0; i < 240*14; ++i) {
-                if (cv_px[i] != swap16(C_WHITE)) continue;
-                CHECK(fb[(24 + row*50)*240 + i] == ink);
-                ++marked;
-            }
-            CHECK(marked > 5);
-        }
+        cv_begin(240,FONT_B.h,SOUND_FACE);
+        cv_text(9,0,&FONT_B,"SOUND",matrix_col());
+        for(int y=0;y<FONT_B.h;y++)for(int x=9;x<9+tw(&FONT_B,"SOUND");x++)
+            CHECK(fb[(25+y)*240+x]==cv_px[y*240+x]);
     }
 }
 
@@ -208,14 +197,14 @@ static void filter_labels(void)
     for (unsigned slot = 2; slot <= 4; ++slot) {
         pref_t ref = PR(R_S1PATCH,0,0,slot);
         cv_begin(CELL_W,CELL_H,C_BLACK);
-        text_c(CELL_W/2,11,&FONT_T,matrix_name(ref),SOUND_INK);
+        text_c(CELL_W/2,90/6-5,&FONT_T,matrix_name(ref),SOUND_INK);
         memcpy(label_pixels,cv_px,sizeof label_pixels);
         for (unsigned cutoff = 0; cutoff <= S1_PATCH_STEPS; ++cutoff) {
             snapshot.physical[2] = s1_patch_physical(s1_patch_at(2),cutoff);
             for (unsigned resonance = 0; resonance <= S1_PATCH_STEPS; ++resonance) {
                 snapshot.physical[3] = s1_patch_physical(s1_patch_at(3),resonance);
                 cv_begin(CELL_W,CELL_H,C_BLACK);
-                draw_param_widget(ref,0,0,CELL_W,1,matrix_col(),CELL_H,1);
+                draw_param_widget(ref,0,0,CELL_W,1,matrix_col(),90,1);
                 unsigned damaged = 0;
                 for (unsigned i = 0; i < sizeof label_pixels/sizeof label_pixels[0]; ++i)
                     if (label_pixels[i] != swap16(C_BLACK) && cv_px[i] != label_pixels[i])
@@ -282,16 +271,15 @@ static void busy_frame(void)
 static unsigned compare(unsigned owner, const char *name, int all_rows_must_move)
 {
     show(owner);
-#if X0X_S1C
-    enum { ROWS = 2, ROW_H = 100 };
-#else
-    enum { ROWS = 4, ROW_H = 50 };
-#endif
-    unsigned count = 0, rows[ROWS] = {0};
-    for (int i=0; i<PIXELS; ++i) if (fb[i] != baseline[owner][i]) {
+    unsigned count = 0, graph_changes=0;
+    for(int i=0;i<PIXELS;i++)if(fb[i]!=baseline[owner][i]){
         ++count;
         int y=i/240;
-        if (y>=24 && y<224) ++rows[(y-24)/ROW_H];
+#if X0X_S1C
+        graph_changes+=y>=94 && y<188;
+#else
+        graph_changes+=y>=154 && y<189;
+#endif
     }
     float amplitude,filter; unsigned stage,held;
     CHECK(engine_bass_voice_view(owner,&amplitude,&filter,&stage,&held));
@@ -299,7 +287,7 @@ static unsigned compare(unsigned owner, const char *name, int all_rows_must_move
            name,amplitude,filter,stage,held,count);
     if (all_rows_must_move) {
         CHECK(amplitude>0 && filter>0 && stage!=6 && held);
-        for (unsigned i = 0; i < ROWS; ++i) CHECK(rows[i]);
+        CHECK(graph_changes);
     } else CHECK(!count && stage==6 && !held);
     shot(name);
     return count;

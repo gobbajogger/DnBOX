@@ -138,8 +138,8 @@ static void set_env(int a, int d, int s, int r)
      * the next audio block, as on the device. Let two blocks run. */
     run_ms(12);
 }
-/* Panel geometry from draw_part_sound: four 49 px rows on a 50 px step. */
-enum { ROW_Y = 4 + 3 * 50, ROW_H = 49, GX0 = 13, GW = 214 };
+/* Focused envelope bank, in coordinates relative to MAIN_Y. */
+enum { ROW_Y = 47 - MAIN_Y, ROW_H = 145, GX0 = 13, GW = 214 };
 static void layout(int xs[5], float dur[3], ui_adsr_t *e)
 {
     adsr_values(e, env_page());
@@ -158,15 +158,15 @@ static uint16_t expect_coverage(uint16_t face, uint16_t ink, unsigned a)
     unsigned b = ((face & 31) * (16 - a) + (ink & 31) * a) / 16;
     return swap16(r << 11 | g << 5 | b);
 }
-static void check_sustain(const int xs[5], float sustain, uint16_t face, uint16_t ink)
+static void check_sustain(const int xs[5], float sustain, uint16_t face, uint16_t ink, int top, int y0)
 {
-    int y0 = ROW_Y + ROW_H - 5;
-    int height = y0 - (ROW_Y + 22);
+    int height = y0 - top;
     int drop = (int)floorf(sustain * height * 16 + 0.5f);
     int bottom = y0 - drop / 16;
     unsigned upper = (unsigned)drop % 16;
-    uint16_t expected_top = expect_coverage(face, ink, upper);
-    uint16_t expected_bottom = expect_coverage(bottom == y0 ? SOUND_SELECT_SIDE : face, ink, 16 - upper);
+    int mid=(y0+top)/2;
+    uint16_t expected_top = expect_coverage(ink!=SOUND_WHITE && bottom-1==mid ? SOUND_LINE : face, ink, upper);
+    uint16_t expected_bottom = expect_coverage(bottom == y0 ? SOUND_SELECT_SIDE : ink!=SOUND_WHITE && bottom==mid ? SOUND_LINE : face, ink, 16 - upper);
     for (int x = xs[2] + 2; x < xs[3] - 1; x++) {
         CHECK(fb[(MAIN_Y + bottom - 1) * 240 + x] == expected_top);
         CHECK(fb[(MAIN_Y + bottom) * 240 + x] == expected_bottom);
@@ -197,7 +197,7 @@ static void render_check(int a, int d, int s, int r)
     for (int x = xs[3] + 1; x <= xs[4]; x++) { int y = curve_y(x, c); if (y >= 0) { if (prev >= 0) CHECK(y >= prev); prev = y; } }
     /* Sustain plateau height tracks S. */
     CHECK(fabsf(e.sustain - (float)s / 127.0f) < 1e-3f);   /* native 34, 1001-step map */
-    check_sustain(xs, e.sustain, SOUND_SELECT, c);
+    check_sustain(xs, e.sustain, SOUND_FACE, c,top,y0);
 }
 static void shot_env(const char *name, int a, int d, int s, int r)
 {
@@ -238,7 +238,7 @@ int main(void)
         *page_of(V_PART) = 0; build_pages(); ui.touched = -1; now_ms += 50; ui_frame();
         CHECK(adsr_row(p) && cur_page() != p);
         int xs[5]; float dur[3]; ui_adsr_t e; layout(xs, dur, &e);
-        check_sustain(xs, e.sustain, SOUND_FACE, SOUND_WHITE);
+        check_sustain(xs, e.sustain, SOUND_FACE, SOUND_WHITE,154-MAIN_Y,188-MAIN_Y);
     }
     {   /* a note runs a playhead over the active graph */
         *page_of(V_PART) = (uint8_t)p; build_pages(); ui.touched = -1; now_ms += 50; ui_frame();
