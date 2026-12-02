@@ -256,6 +256,9 @@ int main(void)
     calibration(CAL_KNOB_TIMEOUT,"calibration-encoder-timeout-clear");
     calibration(CAL_SUCCESS,"calibration-saved-clear");
     recovery(FAULT,1,"","boot-crash-diagnostics");
+    palette_set(NPALETTES - 1);
+    recovery(FAULT,1,"","boot-crash-diagnostics-light");
+    palette_set(1);
     recovery(UBOOT,-1,"","boot-uboot");
     recovery(SAFE_PLAY,-1,"boot-safe-mode","safe-retry-without-crash");
     recovery(SAFE_USB,0,"boot-safe-crash-core-0","boot-uboot-usb");

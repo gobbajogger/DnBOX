@@ -547,13 +547,13 @@ static int32_t text_w(const felucca_font_t *f, const char *s)
     return w;
 }
 
-/* one-shot: text in a box, cleared to black, blitted */
-static void draw_text_box(uint32_t x, uint32_t y, uint32_t w, const felucca_font_t *f, const char *s,
-                          uint16_t c, int align)
+/* Paint the text and its antialiased edges over the destination surface. */
+static void draw_text_box_on(uint32_t x, uint32_t y, uint32_t w, const felucca_font_t *f, const char *s,
+                             uint16_t c, int align, uint16_t background)
 {
     int32_t tw = text_w(f, s), tx = 0;
 #if !X0X_CANVAS_TAPE || !X0X_CANVAS_TAPE_FINAL
-    cv_begin(w, f->h, C_BLACK);
+    cv_begin(w, f->h, background);
 #endif
     if (align == 1)
         tx = ((int32_t)w - tw) / 2;
@@ -562,7 +562,7 @@ static void draw_text_box(uint32_t x, uint32_t y, uint32_t w, const felucca_font
 #if X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL
     for(unsigned row=0;row<f->h;row+=CV_ROWS) {
         unsigned rows=f->h-row<CV_ROWS?f->h-row:CV_ROWS;
-        cv_window(w,f->h,row,rows,C_BLACK);
+        cv_window(w,f->h,row,rows,background);
         cv_text(tx,0,f,s,c);
         cv_blit(x,y+row);
     }
@@ -571,6 +571,12 @@ static void draw_text_box(uint32_t x, uint32_t y, uint32_t w, const felucca_font
     cv_blit(x, y);
 #endif
     lcd_sync();                     /* one-shots (boot, crash, UBOOT, update) finish here */
+}
+
+static void draw_text_box(uint32_t x, uint32_t y, uint32_t w, const felucca_font_t *f, const char *s,
+                          uint16_t c, int align)
+{
+    draw_text_box_on(x, y, w, f, s, c, align, C_BLACK);
 }
 
 /* One static frame, using the existing validated still-picture record. */

@@ -8082,6 +8082,7 @@ static void cv_capture_modal(cv_modal_scene *s)
     if (!s->route) return;
     s->bg = C_BLACK; s->white = C_WHITE; s->gray = C_GRAY;
     if (s->route == 2) {
+        s->part = ui_theme_light ? PART_COL[PART_808] : RGB(255, 80, 60);
         memcpy(s->text.ask, ui.ask_q, sizeof s->text.ask);
         return;
     }
@@ -8101,7 +8102,7 @@ static void cv_capture_modal(cv_modal_scene *s)
 }
 static UI_DRAW void draw_ask(int band, const cv_modal_scene *s)
 {
-    uint16_t red = RGB(255, 80, 60);
+    uint16_t red = s->part;
     if (band == 0) {
         frame(6, 10, 228, 62, red);
         cv_rect(7, 71, 226, 1, s->bg);
@@ -8112,7 +8113,8 @@ static UI_DRAW void draw_ask(int band, const cv_modal_scene *s)
         cv_rect(233, 0, 1, 44, red);
         cv_rect(7, 44, 226, 1, red);
         cv_rect(22, 10, 92, 24, red);
-        text_c(68, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_SEL " YES", s->bg);
+        text_c(68, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_SEL " YES",
+               red == RGB(255, 80, 60) ? s->bg : RGB(233, 238, 238));
         frame(126, 10, 92, 24, s->gray);
         text_c(172, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_HOME " NO", s->gray);
     }
@@ -8136,7 +8138,7 @@ static UI_DRAW void draw_help(int band, const cv_modal_scene *s)
 #else
 static UI_DRAW void draw_ask(int band)
 {
-    uint16_t red = RGB(255, 80, 60);
+    uint16_t red = ui_theme_light ? PART_COL[PART_808] : RGB(255, 80, 60);
     if (band == 0) {
         frame(6, 10, 228, 62, red);
         cv_rect(7, 71, 226, 1, C_BLACK);
@@ -8147,7 +8149,8 @@ static UI_DRAW void draw_ask(int band)
         cv_rect(233, 0, 1, 44, red);
         cv_rect(7, 44, 226, 1, red);
         cv_rect(22, 10, 92, 24, red);
-        text_c(68, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_SEL " YES", C_BLACK);
+        text_c(68, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_SEL " YES",
+               ui_theme_light ? RGB(233, 238, 238) : C_BLACK);
         frame(126, 10, 92, 24, C_GRAY);
         text_c(172, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_HOME " NO", C_GRAY);
     }

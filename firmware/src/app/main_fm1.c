@@ -2396,19 +2396,20 @@ static void fm1_fault(const fm1_crash_t *c)
 {
     char b[12];
     uint32_t t0;
+    const uint16_t face = RGB(160, 0, 0), ink = RGB(233, 238, 238);
     fm1_audio_stop();
-    lcd_fill(0, 0, 240, 240, RGB(160, 0, 0));
-    draw_text_box(0, 8, 240, &FONT_S, "DnBOX CRASH", C_WHITE, 1);
+    lcd_fill(0, 0, 240, 240, face);
+    draw_text_box_on(0, 8, 240, &FONT_S, "DnBOX CRASH", ink, 1, face);
     hexs(b, c->vec);
-    draw_text_box(10, 40, 220, &FONT_S, b, C_WHITE, 0);
+    draw_text_box_on(10, 40, 220, &FONT_S, b, ink, 0, face);
     hexs(b, c->pc);
-    draw_text_box(10, 60, 220, &FONT_S, b, C_WHITE, 0);
+    draw_text_box_on(10, 60, 220, &FONT_S, b, ink, 0, face);
     hexs(b, c->emu);
-    draw_text_box(10, 84, 220, &FONT_S, b, C_WHITE, 0);
+    draw_text_box_on(10, 84, 220, &FONT_S, b, ink, 0, face);
     hexs(b, c->dbg);
-    draw_text_box(10, 102, 220, &FONT_S, b, C_WHITE, 0);
+    draw_text_box_on(10, 102, 220, &FONT_S, b, ink, 0, face);
     hexs(b, c->rets);
-    draw_text_box(10, 120, 220, &FONT_S, b, C_WHITE, 0);
+    draw_text_box_on(10, 120, 220, &FONT_S, b, ink, 0, face);
     t0 = fm1_ticks();
     while ((uint32_t)(fm1_ticks() - t0) < 4000u * 1000u * FM1_TICKS_PER_US)
         ;

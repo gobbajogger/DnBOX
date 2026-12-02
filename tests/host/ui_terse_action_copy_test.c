@@ -40,6 +40,17 @@ static void expect_modal(const char *frame, int act, int arg, const char *title,
     text_is(ui.ask_q[1], warning);
     CHECK(tw(&FONT_B, ui.ask_q[0]) <= 222 && tw(&FONT_S, ui.ask_q[1]) <= 222);
     ui_frame();
+    if (ui_theme_light) {
+        const int top = HDR_H + BAND_H + 10;
+        const uint16_t face = swap16(PART_COL[PART_808]);
+        const uint16_t ink = swap16(RGB(233,238,238));
+        CHECK(fb[(top + 1) * 240 + 23] == face);
+        unsigned caption = 0;
+        for (int y = top; y < top + 24; ++y)
+            for (int x = 22; x < 114; ++x)
+                caption += fb[y * 240 + x] == ink;
+        CHECK(caption > 0);
+    }
     shot(frame);
     tap(B_HOME);                          /* physical PATCH: reject */
     CHECK(ui.overlay != O_ASK);
@@ -151,6 +162,8 @@ int main(void)
     CHECK(ui.overlay == O_LIST);
     song()->len = 2;
     sm_set(proj.pat[2].drum[PART_909].hit[0], 3);
+    pref_set(PR(R_PALETTE, 0, 0, 0), NPALETTES - 1);
+    CHECK(ui_theme_light);
     select_action(ACT_SONG_CLR);
     expect_modal("clear-song", ACT_SONG_CLR, 0, "CLEAR SONG", "BARS REMOVED; PATTERNS KEPT");
     CHECK(song()->len == 2 && sm_get(proj.pat[2].drum[PART_909].hit[0], 3));

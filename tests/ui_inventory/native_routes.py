@@ -130,6 +130,16 @@ def themed_reference(name, archive):
         return {shade_rgb565(old_base, old, a): shade_rgb565(new_base, new, a) for a in range(16)}
 
     fault_red = shade_rgb565(old_base, (160, 0, 0), 15)
+    if name == "boot-crash-diagnostics":
+        # Keep the archived glyph positions and coverage over one alert face.
+        colors = {fault_red: fault_red} | {
+            shade_rgb565(old_base, old_white, a): shade_rgb565((160, 0, 0), new_white, a)
+            for a in range(16)
+        }
+        projected = archive.copy()
+        rgb = archive.tobytes()
+        projected.putdata([colors[pixel] for pixel in zip(rgb[0::3], rgb[1::3], rgb[2::3])])
+        return projected
     colors = {fault_red: fault_red} | ramp(old_white, new_white) | ramp(amber, amber) | ramp(gray, gray) | ramp(warning, warning)
     # Two antialiased glyph-edge pixels overlap in the archived safe-mode title.
     colors[shade_rgb565(old_base, amber, 2, 3)] = shade_rgb565(new_base, amber, 2, 3)
@@ -149,6 +159,7 @@ def themed_reference(name, archive):
 
 def compare(tmp, output):
     reference = {name: themed_reference(name, img) for name, img in reference_images().items()}
+    reference["boot-crash-diagnostics-light"] = reference["boot-crash-diagnostics"]
     bg = reference["boot-safe-mode"].getpixel((0,0))
     clear = Image.new("RGB", (240,240), bg)
     for name in CLEAR:
@@ -252,7 +263,7 @@ def main(output):
     report = dict(status="PASS", evidenceKind="Complete production wrappers with modeled board endpoints",
                   startup="Complete fm1_cstart control flow with RAM linker regions, through the fm1_main RAM-only prefix to the end of its crash notice, or the complete safe-mode branch.",
                   functions=["fm1_cstart", "lcd_init", "panel_setup", "safe_main", "fm1_fault", "enter_uboot"],
-                  geometry="All pixels match digest-checked archived positions in the approved dark palette, including frames composed from those references.",
+                  geometry="All pixels match digest-checked archive geometry. Crash text uses one red surface in both palettes.",
                   failedUpdateRepaintNegativeControl=no_repaint,
                   waveFallback=waveform, geometryNegativeControl=negative, archivedFrames=len(ARCHIVED), additionalFrames=len(frames)-len(ARCHIVED),
                   rgbSha256=frames, inputSha256={p:sha((ROOT/p).read_bytes()) for p in inputs})
