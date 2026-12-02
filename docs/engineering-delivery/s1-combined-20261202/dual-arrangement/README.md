@@ -348,3 +348,105 @@ lane, not twelve simultaneous voices. The lower ARP peak on Elite does
 not offset the increased overruns. No candidate is enabled in firmware
 or qualified for release. Retain the tested source separately as an
 optimization building block; leave the gate, default and Nightly alone.
+
+## Restrict the attack reuse path to four or more held voices
+
+In each generic Synth One span, only enable the new attack admission
+when at least four of the six slots are in the held stage. Sparse
+spans keep the original decay admission. Compare the separated count
+in the delay-backed code area with a count folded into the existing
+voice-retirement scan. These are independent alternatives, not patches
+to stack. Apply either `voice-dense-attack*.patch` to a clean checkout;
+add `-DDNBOX_DIAG_S1_ATTACK_DRIVE=1 -DDNBOX_DIAG_S1_DENSE_ATTACK=1` to the
+direct profile and set `S1_ATTACK_DENSE=1` for the host comparison.
+
+Both host comparisons match stereo samples and dynamic state while
+varying requested polyphony from one to six across all 906 preset
+entries. They exercise 14,981 generic polyphonic blocks, preserve 776
+attack transitions and log 5,844 admitted attack voice-spans with
+zero admissions below four notes. Both models pass the native copied
+code audit, with 1,708/1,716 B XIP free for the separate count and
+1,772/1,780 B for the fused count; no change to the pool reserve.
+
+| 8.5 s, stock DMA witness | Reference peak ms / overruns | Separate count | Fused count |
+| --- | ---: | ---: | ---: |
+| Elite, 460 + 867 | 13.864 / 176 | 13.451 / 176 | 13.464 / 176 |
+| Pro, 460 + 867 | 13.843 / 176 | 13.445 / 176 | 13.475 / 176 |
+| Elite, 867 + 460 | 13.258 / 176 | 13.167 / 175 | 13.182 / 175 |
+| Pro, 867 + 460 | 13.252 / 176 | 13.193 / 175 | 13.202 / 175 |
+| Elite, authored ARP 35 + 38 | 12.172 / 13 | 12.152 / 16 | 12.161 / 18 |
+| Pro, authored ARP 35 + 38 | 12.162 / 18 | 12.130 / 15 | 12.187 / 17 |
+
+The four-note gate keeps most of the held-note speedup but does **not**
+remove the Elite authored ARP regression. Do not equate exact audio
+math or no host admissions on sparse spans with timing equivalence in
+linked firmware. Both variants are rejected as defaults; their tests
+and source are retained. The tables above report the exact current
+branch reference, not a result borrowed from an earlier image.
+
+For the coverage check, also set `S1_ATTACK_DIRECTED=1`. The basic
+all-906 replay stops at block 42 and thus never ran the original
+source's eleven late edits. The directed mode keeps notes held to
+block 85, asserts a sounding voice at each of those edits, and
+requires all eleven edit bits for each selected program. Both dense
+candidates pass that extended state/PCM comparison separately from
+the all-bank run.
+
+## Independent follow-up trials
+
+See the [ranked work map](optimization-frontier.md) for all six
+optimization areas, which costs remain on the critical path and the
+next measurements to avoid guessing. The patches below are
+diagnostic alternatives; they are not enabled in the reference.
+
+- `voice-bp-mac.patch`: replace native band-pass arithmetic with the
+  existing two-round PI32 MAC primitives, preserving multiply and
+  subtract order. Both board layout audits pass and the 906-entry
+  host comparison is byte-exact. XIP: +16 B free on both models.
+- `voice-square-sub.patch` + `-DDNBOX_DIAG_S1_SQUARE_SUB_SIGN=1`:
+  square sub uses only the sign, so skip the sine interpolation with
+  the equivalent phase predicate. The 906-entry host comparison
+  passes. The accompanying `square-sub-boundary.c` verifies 67,108,864
+  boundary predicates against the actual table, at O0/O2 without FP
+  contraction for both const and boot expanded tables. Both native
+  layout audits pass; this costs 48 B of flash.
+- `room-committed-closure.patch` + `-DDNBOX_DIAG_S1_ROOM_COMMITTED=1`:
+  the flag alone **cannot boot correctly** with this layout. A copied
+  caller branches to the XIP helper at the wrong relocated address.
+  Move the 50 B admission helper into the permanent copy and rerun
+  the audit before running the native witness. The audited version
+  retains exact Room parameters. The previously tested host
+  geometry/tick comparison is a separate correctness receipt.
+- `delay-topology-xip.patch`: move the cold topology/resampling code
+  to XIP and use absolute entries from copied callers. It saves
+  1,584 B of permanent code RAM on both models (51,124 → 49,540 B),
+  spending 16 B of app flash with delay length and pool reserve
+  unchanged. Both board audits pass. A separate host run edited
+  delay time and feedback while rendering each of the 906 programs:
+  exact stereo PCM and voice states. This does not certify target
+  timing during live topology edits.
+- `delay-topology-xip-hot-mixer.patch`: includes the preceding cold
+  change and spends 1,180 B of the reclaimed permanent space on the
+  active global delay leaf and its tap, sine and saturation helpers.
+  Audited permanent total: 50,720 B. Do not stack the two patches.
+
+### Matched results for the independent trials
+
+Each cell is peak ms / firmware overruns, phase 0, 8.5 s.
+All cases retained one guard activation, had failed independent
+DMA edges, and their native RAM verified the requested scene.
+
+| Board / workload | Reference | BP MAC | Square sub | Committed Room | Cold delay to XIP | Hot mixer delay |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Elite 460-867 | 13.864 / 176 | 13.858 / 176 | 13.884 / 176 | 13.874 / 176 | 13.820 / 176 | 13.872 / 176 |
+| Elite 867-460 | 13.258 / 176 | 13.242 / 176 | 13.277 / 176 | 13.235 / 176 | 13.237 / 176 | 13.242 / 176 |
+| Elite 35-38-arp | 12.172 / 13 | 12.167 / 16 | 12.158 / 17 | 12.150 / 16 | 12.150 / 16 | 12.173 / 19 |
+| Pro 460-867 | 13.843 / 176 | 13.854 / 176 | 13.866 / 176 | 13.835 / 176 | 13.865 / 176 | 13.863 / 175 |
+| Pro 867-460 | 13.252 / 176 | 13.234 / 176 | 13.271 / 176 | 13.229 / 176 | 13.236 / 176 | 13.249 / 176 |
+| Pro 35-38-arp | 12.162 / 18 | 12.190 / 16 | 12.188 / 19 | 12.141 / 16 | 12.116 / 16 | 12.170 / 16 |
+
+None of these isolates resolves the sustained held-note misses.
+Keep code placement available for a larger hot-path improvement,
+but do not ship the relocation without live target delay edits
+and the full timing gates. Cold-code RAM savings are a capacity
+result, not a 1.55 KiB audio buffer gain or a dropout fix.

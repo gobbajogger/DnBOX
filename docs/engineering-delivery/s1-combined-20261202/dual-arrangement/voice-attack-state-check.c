@@ -56,41 +56,80 @@ int main(int argc, char **argv)
     s1_part_bind_delay_spare(&owner, spare);
     s1_part_bind(&owner, arena);
     unsigned generic_live=0, prepared_live=0, attack_admits=0, saw_attack_edge=0;
-    for (unsigned k=0;k<906;k++) {
+    unsigned sparse_attacks=0;
+#if DNBOX_TEST_S1_DIRECTED_LIVE_EDITS
+    static const unsigned directed_programs[] = {606,517,866,459,384,293,825,876,898,655,456};
+    const unsigned programs = sizeof directed_programs / sizeof directed_programs[0];
+    const unsigned blocks = 100, release_block = 85;
+#else
+    const unsigned programs = 906, blocks = 42, release_block = 32;
+#endif
+    for (unsigned k=0;k<programs;k++) {
+#if DNBOX_DIAG_S1_DENSE_ATTACK
+        const unsigned held = k % 6u + 1u;
+#else
+        const unsigned held = 6;
+#endif
+#if DNBOX_TEST_S1_DIRECTED_LIVE_EDITS
+        assert(s1_part_program(&owner,directed_programs[k]));
+        unsigned edit_mask = 0;
+#else
         assert(s1_part_program(&owner,k));
+#endif
         double power=0;
-        for (unsigned b=0;b<42;b++) {
+        for (unsigned b=0;b<blocks;b++) {
             float l[256],r[256];
             unsigned n=b%5==1?193:b%5==2?31:256;
-            if (b==6) for (unsigned i=0;i<6;i++) s1c_start(&owner.e,48+i*3,96+i);
+            if (b==6) for (unsigned i=0;i<held;i++) s1c_start(&owner.e,48+i*3,96+i);
             if (b>=12 && b<=26) {
                 assert(s1c_front_set(&owner.e,I1,(float)(b-12)/14.0f));
                 assert(s1c_front_set(&owner.e,I2,(float)(26-b)/14.0f));
             }
-            if (b==36) assert(s1c_front_set(&owner.e,AS,0.125f));
-            if (b==52) assert(s1c_front_set(&owner.e,FS,0.625f));
-            if (b==60) assert(s1c_front_set(&owner.e,AS,0.75f));
-            if (b==37) assert(s1c_front_set(&owner.e,LDET,2.0f));
-            if (b==44) assert(s1c_front_set(&owner.e,LRES,3.0f));
-            if (b==48) assert(s1c_front_set(&owner.e,LNOISE,1.0f));
-            if (b==52) assert(s1c_front_set(&owner.e,LPITCH,3.0f));
-            if (b==61) assert(s1c_front_set(&owner.e,LDET,0.0f));
-            if (b==65) assert(s1c_front_set(&owner.e,LPITCH,0.0f));
-            if (b==71) assert(s1c_front_set(&owner.e,FTYPE,1.0f));
-            if (b==73) assert(s1c_front_set(&owner.e,KTRK,0.375f));
             if (b==28) assert(s1c_front_set(&owner.e,SEMI1,-13.0f));
-            if (b==42) assert(s1c_front_set(&owner.e,SEMI2,7.0f));
-            if (b==66) assert(s1c_front_set(&owner.e,SEMI1,0.0f));
-            if (b==32) for (unsigned i=0;i<6;i++) s1c_stop(&owner.e,48+i*3);
+            if (b==36) assert(s1c_front_set(&owner.e,AS,0.125f));
+            if (b==37) assert(s1c_front_set(&owner.e,LDET,2.0f));
+#if DNBOX_TEST_S1_DIRECTED_LIVE_EDITS
+#define LIVE_EDIT(when, param, value, bit) do { \
+            if (b == (when)) { \
+                unsigned sounding = 0; \
+                for (unsigned q=0;q<S1C_VOICES;q++) sounding += owner.e.v[q].stage == 1; \
+                assert(sounding && s1c_front_set(&owner.e, (param), (value))); \
+                edit_mask |= 1u << (bit); \
+            } \
+        } while (0)
+            LIVE_EDIT(42, SEMI2, 7.0f, 0);
+            LIVE_EDIT(44, LRES, 3.0f, 1);
+            LIVE_EDIT(48, LNOISE, 1.0f, 2);
+            LIVE_EDIT(52, FS, 0.625f, 3);
+            LIVE_EDIT(52, LPITCH, 3.0f, 4);
+            LIVE_EDIT(60, AS, 0.75f, 5);
+            LIVE_EDIT(61, LDET, 0.0f, 6);
+            LIVE_EDIT(65, LPITCH, 0.0f, 7);
+            LIVE_EDIT(66, SEMI1, 0.0f, 8);
+            LIVE_EDIT(71, FTYPE, 1.0f, 9);
+            LIVE_EDIT(73, KTRK, 0.375f, 10);
+#undef LIVE_EDIT
+#endif
+            if (b==release_block) for (unsigned i=0;i<held;i++) s1c_stop(&owner.e,48+i*3);
             int was_attack[S1C_VOICES];
             for (unsigned j=0;j<S1C_VOICES;++j)
                 was_attack[j] = owner.e.v[j].ea.mode == E_ATK || owner.e.v[j].ef.mode == E_ATK;
+#if DNBOX_TEST_S1_DELAY_EDITS
+            if (b == 11) assert(s1c_front_set(&owner.e, DLON, 1.0f));
+            if (b == 13) assert(s1c_front_set(&owner.e, DLT, 0.125f));
+            if (b == 16) assert(s1c_front_set(&owner.e, DLT, 1.875f));
+            if (b == 24) assert(s1c_front_set(&owner.e, DLT, 0.375f));
+            if (b == 30) assert(s1c_front_set(&owner.e, DLFB, 0.92f));
+            if (b == 36) assert(s1c_front_set(&owner.e, DLT, 0.75f));
+#endif
             s1_part_render(&owner,l,r,n);
             for (unsigned j=0;j<S1C_VOICES;++j) {
                 const s1c_voice *vv = &owner.e.v[j];
-                if ((vv->fold_stage & 0x7fu) == 3 && (vv->ea.mode == E_ATK || vv->ef.mode == E_ATK))
+                if ((vv->fold_stage & 0x7fu) == 3 && (vv->ea.mode == E_ATK || vv->ef.mode == E_ATK)) {
                     ++attack_admits;
-                if (b < 32 && was_attack[j] && vv->ea.mode == E_DEC && vv->ef.mode == E_DEC)
+                    if (held < 4) ++sparse_attacks;
+                }
+                if (b < release_block && was_attack[j] && vv->ea.mode == E_DEC && vv->ef.mode == E_DEC)
                     ++saw_attack_edge;
             }
             if (6<=b && b<85) {
@@ -117,9 +156,13 @@ int main(int argc, char **argv)
             assert(fwrite(state,sizeof state,1,out)==1);
         }
         assert(power >= 0.0);
+#if DNBOX_TEST_S1_DIRECTED_LIVE_EDITS
+        assert(edit_mask == 0x7ffu);
+#endif
     }
     fprintf(stderr,"generic poly blocks %u; prepared poly blocks %u; silent frames %u\n",generic_live,prepared_live,dnbox_s1_silent_frames);
     fprintf(stderr,"attack voice-span admissions %u; completed attack edges %u\n",attack_admits,saw_attack_edge);
-    assert(generic_live>0 && saw_attack_edge>0);
+    fprintf(stderr,"sparse attack admissions %u\n",sparse_attacks);
+    assert(generic_live>0 && saw_attack_edge>0 && sparse_attacks==0);
     return fclose(out)!=0;
 }
