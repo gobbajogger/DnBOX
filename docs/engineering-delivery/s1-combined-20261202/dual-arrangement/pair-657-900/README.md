@@ -371,3 +371,47 @@ Actual load, unchanged virtual NOR and byte-identical clean PCM
 verified. Guards unchanged. Gains are small, two hard peaks grow,
 and the release gate fails. Do not activate or treat it as a better
 base than the independently checked 808/Room combined experiment.
+
+## Broaden the combined load comparison and isolate the Pro route regression
+
+The previously checked six hard peaks do not cover all reachable
+combinations. Same phase-zero 8.5-second strict replays, full kits,
+effects and BREAKs. Each run scored 669 independent edges; guard one
+in every row. Virtual NOR unchanged. Both authored #35/#38 ARPs fired
+with six held roots each; terminal active counts are 1 and 6, not
+a dual six-voice steady-hold substitute.
+
+| Workload | Pro grouped → 808+Room peak / XRUN / bad DMA | Elite grouped → 808+Room peak / XRUN / bad DMA |
+| --- | --- | --- |
+| #35 + #38 authored | 12.154 ms / 11 / 22 → 11.879 ms / 6 / 12 | 12.147 ms / 14 / 28 → 11.905 ms / 7 / 14 |
+| #867 + #900 held | 12.726 ms / 153 / 305 → 12.876 ms / 156 / 311 | 12.975 ms / 167 / 333 → 12.873 ms / 156 / 311 |
+
+The Pro #867 + #900 peak regression reproduces with either change
+alone under normal planning (808-only 12.925 ms / 155 / 310;
+Room-only 12.908 ms / 157 / 315). Read-only stage replays on both
+natural variants match all four ordinary files including full PCM,
+independent DMA, RAM and NOR. The original peak edge 373 runs
+184+72+256 with mask 6 (808 and #867 on core 1); combined edge 372
+uses the same geometry but mask 10 (808 and #900 on core 1).
+They are different edges, so that observation alone does not
+establish causation.
+
+For a controlled routing test, the [existing force-only switch](force-dual-plan-combined.patch)
+was applied to the exact combined source, scoped to the legal dual
+synth selector. The two linked native app images have identical
+symbols and code layout (besides the build-generated link ID); the
+only five changed app bytes are that four-byte ID and the single
+read-only mask. Both passed load, relocation and NOR verification.
+The fixed clock, FX, notes and guard are unchanged.
+
+| Pro diagnostic mask | Worst | XRUN | Bad independent / scored |
+| --- | ---: | ---: | ---: |
+| 6 | 12.611 ms | 139 | 276 / 669 |
+| 10 | 12.844 ms | 155 | 309 / 669 |
+
+Thus worker selection can account for the direction and more than
+the 0.150 ms natural peak regression on this fixture, without
+pointing to changed audio arithmetic. It is not a release fix:
+mask 6 still misses the deadline and guard, and there is no evidence
+that globally forcing a route is safe across paths. Keep both as
+diagnostic only and retain the full-load release hold.
