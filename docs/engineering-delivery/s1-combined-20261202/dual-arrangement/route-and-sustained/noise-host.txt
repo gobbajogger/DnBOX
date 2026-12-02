@@ -1,0 +1,8 @@
+noise refresh: scalar=4435800 lower=0 upper=0, voice uses=15298920
+7cf4e10c875b3d75d2a1ac6c3645ef43be57881374ce14eb546e657d383fc634  -
+noise refresh: scalar=6619722 lower=0 upper=0, voice uses=24091857
+8097ae632dcdfc517e4335a843802ce2f077fc3e327818ffc933de4c7d51bff6  -
+peer=132, complete=64, partial fallback=68
+peer=132, complete=64, partial fallback=68
+noise refresh: scalar=2752 lower=2816 upper=2112, voice uses=23040
+7921fe94bc03fb4ead25995d92cf46e36041befc04fb63f8efdf07d51896871e  -
