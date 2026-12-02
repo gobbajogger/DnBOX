@@ -606,15 +606,7 @@ static inline __attribute__((always_inline)) void voice_update_controls(s1c *s, 
     float plfo = 1.0f + (prepared ? s->lfo[0].o01 : lfo01(s, P(LPITCH))) * 0.0594630944f;
 #endif
     float k = P(PITCH_SCALE) * plfo;
-    float ratio[2];
-    if (prepared) {
-        ratio[0] = s->prepared_voice.semitone[0];
-        ratio[1] = s->prepared_voice.semitone[1];
-    } else {
-        int sem1 = (int)P(SEMI1), sem2 = (int)P(SEMI2);
-        ratio[0] = sem1 ? exp2f(sem1 / 12.0f) : 1.0f;
-        ratio[1] = sem2 ? exp2f(sem2 / 12.0f) : 1.0f;
-    }
+    const float *ratio = s->prepared_voice.semitone;
     float osc1_hz = clampf(base * ratio[0] * k, 0.0f, half);
     float det = P(DET2) * (v->freq / 261.6255653f);
     if (!prepared && (int)P(LDET)) det *= lfo01(s, P(LDET));
@@ -686,8 +678,20 @@ static inline __attribute__((always_inline)) void voice_update_controls(s1c *s, 
             v->folded_pole = v->kA * v->kA;
 #endif
     } else if (ft == 1) {
+#if DNBOX_DIAG_STEADY_VOICE
+        /* Bandpass never admits the prepared lowpass path. Reuse its
+         * scratch fields for the last exact bandwidth input and result. */
+        if (s->prepared_voice.blend[0] != resonance) {
+            float bw = 0.0625f * s->sr * (exp2f(clampf(1.0f - resonance, 0.0f, 1.0f)) - 1.0f);
+            s->prepared_voice.blend[1] = 1.0f / tanf(3.14159265f * bw / s->sr);
+            s->prepared_voice.blend[0] = resonance;
+        }
+        float cc = s->prepared_voice.blend[1];
+#else
         float bw = 0.0625f * s->sr * (exp2f(clampf(1.0f - resonance, 0.0f, 1.0f)) - 1.0f);
-        float cc = 1.0f / tanf(3.14159265f * bw / s->sr), d = 2.0f * cosf(TWO_PI * cut / s->sr), a1 = 1.0f / (1.0f + cc);
+        float cc = 1.0f / tanf(3.14159265f * bw / s->sr);
+#endif
+        float d = 2.0f * cosf(TWO_PI * cut / s->sr), a1 = 1.0f / (1.0f + cc);
         v->ka1 = a1; v->ka4 = -cc * d * a1; v->ka5 = (cc - 1.0f) * a1;
     } else {
         float cc = tanf(3.14159265f * cut / s->sr), a1 = 1.0f / (1.0f + 1.41421356f * cc + cc * cc);
@@ -2362,6 +2366,13 @@ static int zero_bytes(const void *ptr, unsigned len)
         if (*p++) return 0;
         --len;
     }
+    while (len >= 16) {
+        uint32_t v[4];
+        __builtin_memcpy(v, __builtin_assume_aligned(p, 4), sizeof v);
+        if (v[0] | v[1] | v[2] | v[3]) return 0;
+        p += 16;
+        len -= 16;
+    }
     while (len >= sizeof(uint32_t)) {
         uint32_t value;
         __builtin_memcpy(&value, __builtin_assume_aligned(p, 4), sizeof value);
@@ -2409,6 +2420,7 @@ static X0X_COLD __attribute__((noinline)) int silent_history(s1c *s, unsigned cl
         RANGE(ph.out, 2)
     };
 #undef RANGE
+    uint32_t tiny = 0;
     for (unsigned i = 0; i < sizeof ranges / sizeof *ranges; ++i) {
         uint8_t *p = (uint8_t *)s + (ranges[i] >> 5) * sizeof(float);
         for (unsigned j = 0; j < (ranges[i] & 15u); ++j, p += sizeof(float)) {
@@ -2417,13 +2429,14 @@ static X0X_COLD __attribute__((noinline)) int silent_history(s1c *s, unsigned cl
             if (!clear) {
                 if ((bits & 0x7fffffffu) >= 0x00800000u ||
                     (bits == 0x80000000u && !(ranges[i] & SIGNED_ZERO))) return 0;
+                tiny |= bits << 1;
             } else if (bits << 1) {
                 bits = 0;
                 __builtin_memcpy(p, &bits, sizeof bits);
             }
         }
     }
-    return 1;
+    return 1 + (tiny != 0);
 }
 
 static X0X_COLD __attribute__((noinline)) int silent_eligible(s1c *s, float c1, float c2, unsigned n)
@@ -2460,7 +2473,9 @@ static X0X_COLD __attribute__((noinline)) int silent_eligible(s1c *s, float c1, 
         if (!(s->rv.g[i] >= 0.0f && s->rv.g[i] <= 1.0f && s->rv.d[i] >= 0.0f && s->rv.d[i] <= 1.0f)) return 0;
     /* These callers are copied into the render lease; the shared history
      * helper remains in flash and needs its original absolute entry. */
-    if (!(s->rv.fit[0] > 0.0f && s->rv.fit[0] < 16.0f) || !FM1_XIP_ENTRY(silent_history)(s, 0)) return 0;
+    if (!(s->rv.fit[0] > 0.0f && s->rv.fit[0] < 16.0f)) return 0;
+    const int history = FM1_XIP_ENTRY(silent_history)(s, 0);
+    if (!history) return 0;
     for (unsigned i = 0; i < 4; ++i) {
         if (i == 2 || (i == 1 && s->dmono)) continue;
         const s1c_dline *d = &s->dl[i];
@@ -2471,14 +2486,18 @@ static X0X_COLD __attribute__((noinline)) int silent_eligible(s1c *s, float c1, 
     /* A silent block keeps its old mantissas; the exponent masks them. */
     for (unsigned i = 0; i < s->rv.off[4]; i += 16)
         if (s->rv.e[i >> 4] != -128 && !zero_bytes(s->rv.m + i, 16)) return 0;
-    return zero_bytes(s->rv.st, 64u * sizeof *s->rv.st) &&
-           zero_bytes(s->wid.buf, (WAP_L0 + WAP_L1 + WAP_L2) * sizeof *s->wid.buf);
+    if (!zero_bytes(s->rv.st, 64u * sizeof *s->rv.st) ||
+        !zero_bytes(s->wid.buf, (WAP_L0 + WAP_L1 + WAP_L2) * sizeof *s->wid.buf))
+        return 0;
+    /* The already clean case needs no second scan. Do not normalize
+     * anything until every buffer and control guard has passed. */
+    if (history == 2) (void)FM1_XIP_ENTRY(silent_history)(s, 1);
+    return 1;
 }
 
 static X0X_COLD __attribute__((noinline)) void silent_advance(s1c *s, float *left, float *right, unsigned n,
     float c1, float c2, float l1_step, float l2_step, const uint8_t *moving, unsigned moving_n)
 {
-    (void)FM1_XIP_ENTRY(silent_history)(s, 1);
     unsigned phaser_ticks = 0;
     /* With no smoothed controls and no LFO routing, every crusher clock
      * update in this block would write the same increment. */
@@ -2665,11 +2684,8 @@ static __attribute__((noinline)) S1_SETUP_CODE(prepare_voice) int prepare_voice(
         if (!(pos[i] <= 1.0f && blend[i] > 0.0f && semitone[i] >= -48.0f && semitone[i] <= 48.0f)) return 0;
     }
     if (!voice_controls_stable(s, c1, c2, 1u)) return 0;
-    for (unsigned i = 0; i < 2; ++i) {
-        int sem = (int)semitone[i];
-        s->prepared_voice.blend[i] = blend[i];
-        s->prepared_voice.semitone[i] = sem ? exp2f(sem / 12.0f) : 1.0f;
-    }
+    s->prepared_voice.blend[0] = blend[0];
+    s->prepared_voice.blend[1] = blend[1];
     s->prepared_voice.active = 1;
 #if DNBOX_DIAG_LOWCUT_KERNEL
     if (P(FMIX) < 0.99f || s->sr != 44100.0f) return 1;
@@ -2960,6 +2976,13 @@ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, un
         FM1_DELAY_ENTRY(silent_advance)(s, outl, outr, n, c1, c2, l1_step, l2_step, moving, moving_n);
         return;
     }
+#endif
+#if DNBOX_DIAG_STEADY_VOICE
+    if ((int)P(FTYPE) == 1) s->prepared_voice.blend[0] = -1.0f;
+    /* SEMI1/2 are block-stable, including in the generic voice path. */
+    const int sem1 = (int)P(SEMI1), sem2 = (int)P(SEMI2);
+    s->prepared_voice.semitone[0] = sem1 ? exp2f(sem1 / 12.0f) : 1.0f;
+    s->prepared_voice.semitone[1] = sem2 ? exp2f(sem2 / 12.0f) : 1.0f;
 #endif
 #if DNBOX_DIAG_S1_FIXED_WET_COEFFS
 #if !DNBOX_S1_SKIP_FIXED || !S1C_FAST || !S1C_CSM || !S1C_NO_SEQ || S1C_BUSFX
