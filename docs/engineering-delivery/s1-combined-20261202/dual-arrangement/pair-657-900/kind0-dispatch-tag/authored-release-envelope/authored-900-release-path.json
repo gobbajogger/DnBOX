@@ -1,0 +1,106 @@
+{
+  "image_elf_sha256": "a7af6352fb77f064e83edb283b4e2efb4df67c87b59a97f49e20f867f017a01a",
+  "matched_peak_callback": {
+    "seq": 460,
+    "deadline_ms": 6055.581709027778,
+    "covered_bytes": 2048,
+    "retired_active_write": false,
+    "last_us": 13639,
+    "reported_at_us": 13640.439,
+    "spans": [
+      {
+        "frames": 20,
+        "begin": 83.553,
+        "offset": 0,
+        "mix_0": 84.438,
+        "mask": 10,
+        "mix_1": 239.698,
+        "mix_2": 304.749,
+        "bass_A": 611.297,
+        "mix_3": 629.731,
+        "bass_B": 645.493,
+        "mix_4": 645.493
+      },
+      {
+        "frames": 236,
+        "begin": 979.305,
+        "offset": 0,
+        "mix_0": 979.356,
+        "mask": 10,
+        "mix_1": 2103.988,
+        "mix_2": 2618.155,
+        "bass_A": 6138.779,
+        "mix_3": 6172.306,
+        "bass_B": 6525.187,
+        "mix_4": 6541.304,
+        "tail_done": 7044.534
+      },
+      {
+        "frames": 256,
+        "begin": 7148.415,
+        "offset": 0,
+        "mix_0": 7149.299,
+        "mask": 10,
+        "mix_1": 8322.945,
+        "mix_2": 8829.523,
+        "bass_A": 12655.76,
+        "mix_3": 12682.706,
+        "bass_B": 13042.362,
+        "mix_4": 13059.035,
+        "tail_done": 13597.591
+      }
+    ]
+  },
+  "window_eighth_cycles": [
+    17406892595,
+    17445936426
+  ],
+  "same_image_raw_sha256": {
+    "dac.s16le": "a64d4b6b7636cede274a2dc9a6850ae8529e08068f8d480f188b438dfac58dee",
+    "dma.jsonl": "cb1a7669bd3454969682137f4221168cfb37cc07d7da70ce98876e0c35b5961e",
+    "ram.bin": "dd971e0068ba1ca0bd84f2c11bb45fde664aa0626ebf44d96fdae5ce9e456bf2",
+    "flash.bin": "b4ea721e1527f9a7b64c5735926db836afded63da725976c5f23e3f2add068b4"
+  },
+  "env_call_sites_xip": {
+    "entry": "0x2006b54",
+    "held": "0x2006ba4",
+    "settled_release": "0x2006cae",
+    "fallback": "0x2006d00"
+  },
+  "observed_counts_by_core": {
+    "entry": [
+      2952,
+      2952
+    ],
+    "held": [
+      0,
+      0
+    ],
+    "settled_release": [
+      2952,
+      2952
+    ],
+    "fallback": [
+      0,
+      0
+    ]
+  },
+  "selected_instruction_model_us": {
+    "voice_run_generic": [
+      3680.7104,
+      3680.7104
+    ],
+    "voice_generic_env_slow": [
+      705.2,
+      705.2
+    ],
+    "finish_room_span": [
+      668.1035,
+      668.1035
+    ],
+    "phaser_ch": [
+      566.0444,
+      566.0444
+    ]
+  }
+}

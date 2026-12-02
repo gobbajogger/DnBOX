@@ -1,0 +1,98 @@
+{
+  "p900-900-arptrial": {
+    "plain": {
+      "case": "packed-room-frame-noise-pro-p900-900-arptrial",
+      "peak_us": 13639,
+      "guard": 1,
+      "xruns": 161,
+      "pcm_sha": "a64d4b6b7636cede274a2dc9a6850ae8529e08068f8d480f188b438dfac58dee",
+      "dma_refill_verified": false,
+      "dma_traced_halves": 670,
+      "dma_scored_halves": 668,
+      "dma_incomplete_refills": 321,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 161,
+      "dma_failed_edge_count": 321,
+      "dma_first_failed_edge": 339
+    },
+    "release_first": {
+      "case": "packed-room-releasefirst-pro-p900-900-arptrial",
+      "peak_us": 13605,
+      "guard": 1,
+      "xruns": 160,
+      "pcm_sha": "eaff2782db6575b41316c1fbec7705543ce11a050a72a6a01b1a7ac9942853df",
+      "dma_refill_verified": false,
+      "dma_traced_halves": 670,
+      "dma_scored_halves": 668,
+      "dma_incomplete_refills": 319,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 160,
+      "dma_failed_edge_count": 319,
+      "dma_first_failed_edge": 339
+    }
+  },
+  "p827-chi": {
+    "plain": {
+      "case": "packed-room-frame-noise-pro-p827-chi",
+      "peak_us": 10141,
+      "guard": 0,
+      "xruns": 0,
+      "pcm_sha": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+      "dma_refill_verified": true,
+      "dma_traced_halves": 673,
+      "dma_scored_halves": 671,
+      "dma_incomplete_refills": 0,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 0,
+      "dma_failed_edge_count": 0,
+      "dma_first_failed_edge": null
+    },
+    "release_first": {
+      "case": "packed-room-releasefirst-pro-p827-chi",
+      "peak_us": 10145,
+      "guard": 0,
+      "xruns": 0,
+      "pcm_sha": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+      "dma_refill_verified": true,
+      "dma_traced_halves": 673,
+      "dma_scored_halves": 671,
+      "dma_incomplete_refills": 0,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 0,
+      "dma_failed_edge_count": 0,
+      "dma_first_failed_edge": null
+    }
+  },
+  "p657-900-directpair": {
+    "plain": {
+      "case": "packed-room-frame-noise-pro-p657-900-directpair",
+      "peak_us": 12884,
+      "guard": 1,
+      "xruns": 154,
+      "pcm_sha": "9f5c1b32a31bf5b1d9f73a5c4722682c3bcd8da6f893a1e44d8873fdb5861d5a",
+      "dma_refill_verified": false,
+      "dma_traced_halves": 671,
+      "dma_scored_halves": 669,
+      "dma_incomplete_refills": 306,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 153,
+      "dma_failed_edge_count": 306,
+      "dma_first_failed_edge": 322
+    },
+    "release_first": {
+      "case": "packed-room-releasefirst-pro-p657-900-directpair",
+      "peak_us": 12879,
+      "guard": 1,
+      "xruns": 153,
+      "pcm_sha": "1ad3ca84003250859b105a2dbf4832fc37a4c908ea0d89720bcfdccb103e13d8",
+      "dma_refill_verified": false,
+      "dma_traced_halves": 671,
+      "dma_scored_halves": 669,
+      "dma_incomplete_refills": 305,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 152,
+      "dma_failed_edge_count": 305,
+      "dma_first_failed_edge": 322
+    }
+  }
+}
