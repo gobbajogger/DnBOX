@@ -124,6 +124,9 @@ SECTIONS
         *(.text.fm_sinf)
         *(.text.dly_length)
         *(.text.plat_ticks24)
+        /* Shared relative-call closure for the named render profile. */
+        *(.text.bfx_flt_shape .text.bfx_flt_shape.*)
+        *(.text.tape_after_fx .text.tape_after_fx.*)
         . = ALIGN(4);
         _s1_hot_load_end = .;
         *(.text.delay_lease.*)
@@ -553,6 +556,21 @@ SECTIONS
         *(.text.guard_apply)
         *(.text.bass_tag_set)
         *(.text.bass_identity_check)
+        /* Shared relative-call closure for the named render profile. */
+        *(.text.arp_store .text.arp_store.*)
+        *(.text.bass_cell_preset .text.bass_cell_preset.*)
+        *(.text.bass_request_snapshot .text.bass_request_snapshot.*)
+        *(.text.brk_any_slice .text.brk_any_slice.*)
+        *(.text.engine_bass_sound_bank .text.engine_bass_sound_bank.*)
+        *(.text.fx_comp_zero_words .text.fx_comp_zero_words.*)
+        *(.text.live_key_context_retire .text.live_key_context_retire.*)
+        *(.text.mod_param .text.mod_param.*)
+        *(.text.original_motion_performance .text.original_motion_performance.*)
+        *(.text.rec_ev_put .text.rec_ev_put.*)
+        *(.text.request_continue .text.request_continue.*)
+        *(.text.s1_patch_replaced .text.s1_patch_replaced.*)
+        *(.text.s_boff .text.s_boff.*)
+        *(.text.valid_control .text.valid_control.*)
         . = ALIGN(4);
         _delay_lease_load_end = .;
         *(.text*) *(.rodata*) . = ALIGN(4); _etext = .;

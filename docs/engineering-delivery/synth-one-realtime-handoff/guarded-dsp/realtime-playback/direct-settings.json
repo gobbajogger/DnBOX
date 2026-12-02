@@ -27,7 +27,8 @@
       "-fno-unroll-loops"
     ],
     "engine": [
-      "-fno-unroll-loops"
+      "-fno-unroll-loops",
+      "-Os"
     ],
     "fxbus": [
       "-Oz"

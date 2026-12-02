@@ -1,7 +1,7 @@
 #!/bin/bash
 set -eu
-cd "$1"
 root=$(cd "$(dirname "$0")" && pwd)
+cd "$1"
 : "${JIELI_TOOLCHAIN:?set JIELI_TOOLCHAIN to the pinned toolchain}"
 : "${AC79_SDK:?set AC79_SDK to the pinned SDK}"
 export JIELI_TOOLCHAIN AC79_SDK JIELI_DOCKER=0 X0X_S1C=1 X0X_SYNTHONE_PATCH=1 X0X_DEV_PADCAL=0 X0X_FITTAB_IN_APP=1 X0X_FITTAB_RODATA=1

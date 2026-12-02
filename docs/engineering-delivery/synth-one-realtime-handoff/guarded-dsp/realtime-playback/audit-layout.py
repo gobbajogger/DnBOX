@@ -20,6 +20,12 @@ LEASE_ENTRIES = (
 )
 
 
+NIGHTLY_PERMANENT_ENTRIES = (
+    "s1c_render", "render_sub", "voice_run_generic", "osc_pair",
+    "voice_run_prepared_steady_edge",
+)
+
+
 def check(condition, message):
     if not condition:
         raise ValueError(message)
@@ -73,7 +79,7 @@ def disassemble(elf, objdump, lower, upper, functions):
     return rows
 
 
-def audit(elf, objdump, decoder, *, direct=False):
+def audit(elf, objdump, decoder, *, direct=False, nightly_direct=False):
     symbols, functions = load_symbols(elf)
 
     def address(name):
@@ -88,7 +94,7 @@ def audit(elf, objdump, decoder, *, direct=False):
     check(permanent_end == ram + split - load == ring_start, "Invalid permanent code range")
     check(lease_end == ram + end - load <= ring_end, "Code extends beyond delay storage")
     check(ring_end - ring_start == 158400, "Global delay must retain all 79,200 samples")
-    if direct:
+    if direct or nightly_direct:
         check("audio_queued" not in symbols, "Direct DMA must have no software audio bank")
     else:
         check(queued_size == 4096 and ring_end <= queued < queued + queued_size <= crt,
@@ -104,7 +110,13 @@ def audit(elf, objdump, decoder, *, direct=False):
     check(address("_xpool_end") <= address("_guard0") == 0x01C77600 and address("_guard1") == 0x01C7A000,
           "Audio workspaces overlap a stack guard")
 
+    permanent = NIGHTLY_PERMANENT_ENTRIES if nightly_direct else ()
+    for name in permanent:
+        start, size = symbols[name]
+        check(size and load <= start < start + size <= split, f"{name} is outside permanent copied code")
     for name in LEASE_ENTRIES:
+        if name in permanent:
+            continue
         start, size = symbols[name]
         check(size and split <= start < start + size <= end, f"{name} is outside the delay-backed code")
 
@@ -132,9 +144,11 @@ def main():
     parser.add_argument("objdump", type=Path)
     parser.add_argument("decoder", type=Path)
     parser.add_argument("--direct", action="store_true", help="require a build without a software DMA half")
+    parser.add_argument("--nightly-direct", action="store_true",
+                        help="require direct DMA and the current permanent Synth One layout")
     args = parser.parse_args()
     try:
-        audit(args.elf, args.objdump, args.decoder, direct=args.direct)
+        audit(args.elf, args.objdump, args.decoder, direct=args.direct, nightly_direct=args.nightly_direct)
     except (KeyError, ValueError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
 
