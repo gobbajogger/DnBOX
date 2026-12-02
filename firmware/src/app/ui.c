@@ -7472,7 +7472,7 @@ static UI_DRAW void draw_song(int band)
             continue;
         }
         night_panel(3, y, 234, ROW_H, k == ui.song_sel);
-        int ty = vc(&FONT_T, y, ROW_H) - 1;
+        int ty = vc(&FONT_T, y, ROW_H);
         put_i(t, k + 1);
         cv_text(9, ty, &FONT_T, t, k == ui.song_sel ? C_WHITE : C_GRAY);
         if (seq.song_on && seq.playing && k == seq.song_pos)
