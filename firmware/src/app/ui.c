@@ -6689,6 +6689,15 @@ static UI_DRAW void draw_header(void)
 
 /* -------------------------------------------------------------- the views --- */
 static int step_of(int col) { return ui.spage * 16 + col; }
+static int part_track(int part)
+{
+    return part < NKIT ? TRK_DRUM + part : part == PART_BRK ? TRK_BRK : TRK_BASS0 + part - PART_303A;
+}
+static int part_pattern_length(const pattern_t *pattern, int part)
+{
+    return part < NKIT ? pattern->drum[part].len :
+           part == PART_BRK ? 16 : pattern->bass[part - PART_303A].len;
+}
 #define DROW 11
 #define SEQ_GRID_X 36
 #define SEQ_CELL_W 11
@@ -6705,6 +6714,8 @@ static UI_DRAW void draw_drum(int band)
     uint16_t col = part_col(), on_dim = dim(col, 8);
     uint32_t lmarks = lock_marks(engine, ui.sel[k], ui.spage * 16) |
                       lock_marks(T_PROB, k << 4 | ui.sel[k], ui.spage * 16);
+    for (c = 0; c < 16; c += 4)
+        cv_rect(seq_col_x(c) - 1, -band * BAND_H, 1, (NDRUM + 1) * DROW, C_DIM);
     for (v = 0; v <= NDRUM; v++) {
         int y = v * DROW + 1 - band * BAND_H, sel = v < NDRUM && v == ui.sel[k];
         const uint32_t *bits = v < NDRUM ? d->hit[v] : d->accent;
@@ -7263,12 +7274,12 @@ static UI_DRAW void draw_home_live(int band)
     int off=band*BAND_H;
     cv_text(8,3-off,&FONT_T,"LIVE STEPS",SOUND_GRAY);
     for(int pos=0;pos<NPARTS;pos++) {
-        int p=part_at(pos),track=p<NKIT?TRK_DRUM+p:p==PART_BRK?TRK_BRK:TRK_BASS0+p-PART_303A;
+        int p=part_at(pos);
         const pattern_t *pt=pat_of(p);
-        int len=p<NKIT?pt->drum[p].len:p==PART_BRK?16:pt->bass[p-PART_303A].len;
-        int ph=seq.playing?eng_step[track]:-1;
+        int len=part_pattern_length(pt,p);
+        int ph=seq.playing?eng_step[part_track(p)]:-1;
+        if(ph>=len)ph=-1;
         int base=ph>=0?(ph/16)*16:0;
-        if(base>=len)base=0;
         uint32_t bits=0;
         if(p<NKIT)for(int c=0;c<16&&base+c<len;c++)for(int v=0;v<NDRUM;v++)
             if(sm_get(pt->drum[p].hit[v],base+c))bits|=1u<<c;
@@ -7292,6 +7303,7 @@ static UI_DRAW void draw_home_live(int band)
         cv_text(8,y+11,&FONT_T,range,SOUND_GRAY);
         for(int c=0;c<16;c++) {
             int x=85+c*9,on=(bits>>c)&1u;
+            if(c && !(c&3))cv_rect(x-1,y+5,1,10,SOUND_EDGE);
             cv_rect(x,y+5,7,10,base+c<len?SOUND_EDGE:SOUND_SIDE);
             if(base+c<len&&on)cv_rect(x+1,y+6,5,8,col);
             if(ph==base+c)cv_rect(x,y+17,7,2,SOUND_WHITE);
@@ -7399,9 +7411,14 @@ static UI_DRAW void night_send(int x,int y,int w,int value,uint16_t col)
 
 static UI_DRAW void draw_fx(int band)
 {
-    int off=band*BAND_H;
+    int off=band*BAND_H, delay=cur_page()==1;
     char a[16],u[8],t[40],*q;
-    text_c(98,1-off,&FONT_T,"REVERB",C_GRAY);text_c(192,1-off,&FONT_T,"DELAY",C_GRAY);
+    if (!band) {
+        night_panel(60,0,76,12,!delay);
+        night_panel(154,0,76,12,delay);
+        text_c(98,1,&FONT_T,"REVERB",delay?C_GRAY:C_WHITE);
+        text_c(192,1,&FONT_T,"DELAY",delay?C_WHITE:C_GRAY);
+    }
     for(int pos=0;pos<NPARTS;pos++) {
         int p=part_at(pos),y=14+pos*15-off;
         night_panel(3,y,234,13,0);
@@ -7411,7 +7428,6 @@ static UI_DRAW void draw_fx(int band)
         night_send(60,y+3,76,proj.sound.v[T_MIX][p][1],PART_COL[p]);
         night_send(154,y+3,76,proj.sound.v[T_MIX][p][2],PART_COL[p]);
     }
-    int delay = cur_page() == 1;
     night_panel(3,92-off,234,20,0);
     q=put_s(t,"DELAY ");
     if(!delay) {
@@ -10185,6 +10201,7 @@ static UI_DRAW uint32_t knobs_sig(void)
         step_lane_snapshot_t lane;
         step_lane_snapshot(&lane,ui_step_lane);
         MIXIN(ui_step_lane);
+        MIXIN(lane.steps | (lane.cursor + 1) << 8);
         MIXIN(lane.notes);
         for(int c=0;c<16;c++)MIXIN(lane.value[c]);
     }

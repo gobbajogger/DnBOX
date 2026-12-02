@@ -73,6 +73,132 @@ static void fx_rows(void)
     }
 }
 
+static void fx_owner(void)
+{
+    for (int delay = 0; delay < 2; ++delay) {
+        setup(V_FX, PART_909);
+        *page_of(V_FX) = delay;
+        build_pages();
+        ui_frame();
+        shot(delay ? "delay-owner" : "reverb-owner");
+        expect_text_on(98 - tw(&FONT_T, "REVERB") / 2, 21, &FONT_T, "REVERB",
+                       delay ? C_GRAY : C_WHITE, delay ? SOUND_FACE : SOUND_SELECT);
+        expect_text_on(192 - tw(&FONT_T, "DELAY") / 2, 21, &FONT_T, "DELAY",
+                       delay ? C_WHITE : C_GRAY, delay ? SOUND_SELECT : SOUND_FACE);
+    }
+}
+
+static void sequence_grid(void)
+{
+    static const int parts[] = {PART_909, PART_808, PART_303A, PART_303B};
+    for (unsigned p = 0; p < sizeof parts / sizeof *parts; ++p) {
+        int part = parts[p];
+        int track = part < NKIT ? TRK_DRUM + part : TRK_BASS0 + part - PART_303A;
+        setup(V_SEQ, part);
+        if (part < NKIT) {
+            dpart_t *drum = &cur_pat()->drum[part];
+            drum->len = 8;
+            memset(drum->hit, 0, sizeof drum->hit);
+            sm_set(drum->hit[ui.sel[part]], 10);
+        } else {
+            bpart_t *bass = &cur_pat()->bass[part - PART_303A];
+            bass->len = 8;
+            memset(bass->step, 0, sizeof bass->step);
+            bass->step[10] = (bstep_t){60, G_NOTE, 127};
+        }
+        ui_step_lane = UI_LANE_VELOCITY;
+        seq.playing = 1;
+        eng_step[track] = 4;
+        ui_frame();
+        char name[32];
+        snprintf(name, sizeof name, "seq-part-%d-playing", part);
+        shot(name);
+
+        /* Even a silent step has a position. Its cue belongs above, and
+         * on the same centre as, the expression fader. */
+        for (int x = 90; x <= 94; ++x)
+            CHECK(fb[229 * 240 + x] == swap16(C_WHITE));
+        CHECK(fb[237 * 240 + 92] == swap16(SOUND_LINE));
+        CHECK(fb[237 * 240 + 167] == swap16(SOUND_SIDE));
+        if (part < NKIT) {
+            CHECK(fb[28 * 240 + 86] == swap16(C_DIM));
+            CHECK(fb[28 * 240 + 98] == swap16(C_BLACK));
+        }
+
+        /* The visible page and the signature follow a moving cursor. */
+        eng_step[track] = 5;
+        ui_frame();
+        CHECK(fb[229 * 240 + 92] == swap16(SOUND_FACE));
+        CHECK(fb[229 * 240 + 104] == swap16(C_WHITE));
+        ui.spage = 1;
+        ui_frame();
+        CHECK(fb[229 * 240 + 104] == swap16(SOUND_FACE));
+        CHECK(fb[237 * 240 + 92] == swap16(SOUND_SIDE));
+        seq.playing = 0;
+        ui.spage = 0;
+        ui_frame();
+        CHECK(fb[229 * 240 + 104] == swap16(SOUND_FACE));
+    }
+}
+
+static void home_live_grid(void)
+{
+    setup(V_HOME, PART_909);
+    ui.home_live = 1;
+    dpart_t *drum = &cur_pat()->drum[PART_909];
+    drum->len = 8;
+    seq.playing = 1;
+    eng_step[TRK_DRUM] = 7;
+    ui_frame();
+    shot("home-live-playing");
+    CHECK(fb[55 * 240 + 148] == swap16(SOUND_WHITE));
+    CHECK(fb[46 * 240 + 120] == swap16(SOUND_EDGE));
+    CHECK(fb[46 * 240 + 129] == swap16(SOUND_FACE));
+
+    /* A count reduction may precede the next audio step. The now disabled
+     * position may remain in telemetry, but has no visible play marker. */
+    drum->len = 7;
+    ui_frame();
+    shot("home-live-reduced-length");
+    CHECK(fb[55 * 240 + 148] == swap16(SOUND_FACE));
+}
+
+static void break_bank_context(void)
+{
+    setup(V_PART, PART_BRK);
+    pref_set(PR(R_BRKSLICE, 0, 0, 0), 0);
+    pref_set(PR(R_BRKSLICE, 1, 0, 0), 2);
+    audio_block();
+    ui.msg_until = 0;
+    ui_frame();
+    shot("break-edit-bank-b");
+    expect_text(63 - tw(&FONT_T, "A 1-4 / 4") / 2, vc(&FONT_T, 114, 10),
+                &FONT_T, "A 1-4 / 4", C_GRAY);
+    expect_text(177 - tw(&FONT_T, "B SLICES 16") / 2, vc(&FONT_T, 114, 10),
+                &FONT_T, "B SLICES 16", C_WHITE);
+
+    pref_set(PR(R_BRKSLICE, 0, 0, 0), 1);
+    audio_block();
+    ui.msg_until = 0;
+    ui_frame();
+    shot("break-edit-bank-a");
+    expect_text(63 - tw(&FONT_T, "A 1-8 / 8") / 2, vc(&FONT_T, 114, 10),
+                &FONT_T, "A 1-8 / 8", C_WHITE);
+    expect_text(177 - tw(&FONT_T, "B SLICES 16") / 2, vc(&FONT_T, 114, 10),
+                &FONT_T, "B SLICES 16", C_GRAY);
+
+    engine_brk_live(32, 1);
+    audio_block();
+    pref_set(PR(R_BRKSLICE, 0, 0, 0), 0);
+    CHECK(engine_brk_count(0) == 8);
+    ui.msg_until = 0;
+    ui_frame();
+    shot("break-bank-a-pending");
+    expect_text(63 - tw(&FONT_T, "A 1-8 / 8") / 2, vc(&FONT_T, 114, 10),
+                &FONT_T, "A 1-8 / 8", C_WHITE);
+    expect_text(10, vc(&FONT_T, 126, 10), &FONT_T, "PENDING A 4", C_HI);
+}
+
 static void mix_rows(void)
 {
     const int pages[] = {0, MIX_FIRST_KIT_PAGE + NKIT, MIX_FIRST_KIT_PAGE + NKIT + 1};
@@ -179,6 +305,10 @@ int main(void)
 {
     const char *screen = getenv("OPEN_GRID_LAYOUT_SCREEN");
     if (!screen || !strcmp(screen, "fx")) fx_rows();
+    if (!screen || !strcmp(screen, "fx-owner")) fx_owner();
+    if (!screen || !strcmp(screen, "seq")) sequence_grid();
+    if (!screen || !strcmp(screen, "home-live")) home_live_grid();
+    if (!screen || !strcmp(screen, "break-bank")) break_bank_context();
     if (!screen || !strcmp(screen, "mix")) mix_rows();
     if (!screen || !strcmp(screen, "song")) song_rows();
     if (!screen || !strcmp(screen, "global")) global_rows();

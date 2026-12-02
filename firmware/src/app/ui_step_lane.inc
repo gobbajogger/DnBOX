@@ -130,7 +130,7 @@ static int step_lane_has_note(int part,int voice,int step)
 typedef struct {
     int16_t value[16];
     uint16_t notes;
-    int maximum;
+    int maximum, steps, cursor;
 } step_lane_snapshot_t;
 
 /* Take the same coherent view for the strip and its redraw signature. Release
@@ -141,12 +141,18 @@ static void step_lane_snapshot(step_lane_snapshot_t *snapshot,int kind)
     uint32_t guard=part==PART_BRK?plat_cq_lock():0;
     step_lane_context_t context;
     step_lane_prepare(&context,part,voice,kind);
+    int base = part == PART_BRK ? 0 : step_of(0);
+    int remaining = context.pat ? part_pattern_length(context.pat, part) - base : 0;
+    int phase = seq.playing && remaining > 0 ? eng_step[part_track(part)] - base : -1;
     snapshot->maximum=context.maximum;
     snapshot->notes=0;
+    snapshot->steps = remaining < 0 ? 0 : remaining > 16 ? 16 : remaining;
+    snapshot->cursor = phase >= 0 && phase < snapshot->steps ? phase : -1;
     for(int c=0;c<16;c++) {
-        int conditional,step=part==PART_BRK?c:step_of(c);
-        snapshot->value[c]=(int16_t)step_lane_read(&context,step,&conditional);
-        if(step_lane_has_note(part,voice,step))snapshot->notes|=(uint16_t)(1u<<c);
+        int conditional, step = base + c;
+        snapshot->value[c] = c < snapshot->steps ? (int16_t)step_lane_read(&context, step, &conditional) : -1;
+        if (c < snapshot->steps && step_lane_has_note(part, voice, step))
+            snapshot->notes |= (uint16_t)(1u << c);
     }
     if(part==PART_BRK)plat_cq_unlock(guard);
 }
@@ -162,14 +168,15 @@ static UI_DRAW void draw_step_lane(void)
     step_lane_snapshot_t snapshot;step_lane_snapshot(&snapshot,kind);
     cv_rect(0,69,240,13,SOUND_FACE); /* replace only the old footer, preserve four knobs */
     cv_text(is_break ? 4 : 2,69,&FONT_T,labels[kind],SOUND_GRAY);
-    /* BREAK's playback position remains visible even when the step is a rest. */
-    if(is_break && seq.playing) {
-        unsigned phase=eng_step[TRK_BRK];
-        if(phase<16)cv_rect(67+phase*10,71,5,1,part_col());
-    }
     for(int c=0;c<16;c++) {
         int maximum=snapshot.maximum,value=snapshot.value[c];
         int x=is_break ? 69 + c * 10 : seq_col_x(c) + SEQ_CELL_W / 2;
+        if (c >= snapshot.steps) {
+            cv_rect(x - 1, 79, 3, 1, SOUND_SIDE);
+            continue;
+        }
+        /* Position stays visible independently of a stored note or hit. */
+        if (c == snapshot.cursor) cv_rect(x - 2, 71, 5, 1, is_break ? part_col() : C_WHITE);
         uint16_t ink=(snapshot.notes & (1u<<c))?part_col():SOUND_LINE;
         cv_rect(x,72,1,8,SOUND_LINE);
         if(value<0) {cv_rect(x-1,78,3,1,SOUND_GRAY);continue;}

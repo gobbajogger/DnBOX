@@ -26,6 +26,7 @@ static void break_layout_main(int band)
     const brkpart_t *bp=&cur_pat()->brk;
     const char *const *names=engine_brk_slot_names();
     int ns=engine_brk_nslots(),count=engine_brk_count(0),slice,bank,div,running;
+    int count_b=engine_brk_count(1),edit_b=ui.brk_count_target;
     int off=MAIN_Y+band*BAND_H;
     uint16_t col=part_col();
     char t[40],*q;
@@ -61,12 +62,16 @@ static void break_layout_main(int band)
         if(active&&bank==b)cv_rect(b?124:10,111-off,106,1,col);
     }
     q=put_i(put_s(t,"A "),page*8+1);q=put_i(put_s(q,"-"),count<8?count:page*8+8);put_i(put_s(q," / "),count);
-    cv_text(10,vc(&FONT_T,114-off,10),&FONT_T,t,C_GRAY);
-    q=put_s(t,ui.brk_count_target?"EDIT B ":"EDIT A ");put_i(q,(int)brk_slice_count(bp,ui.brk_count_target));
-    text_r(230,vc(&FONT_T,114-off,10),&FONT_T,t,C_GRAY);
+    text_c(63,vc(&FONT_T,114-off,10),&FONT_T,t,edit_b?C_GRAY:C_WHITE);
+    put_i(put_s(t,"B SLICES "),count_b);
+    text_c(177,vc(&FONT_T,114-off,10),&FONT_T,t,edit_b?C_WHITE:C_GRAY);
+    int requested_a=(int)brk_slice_count(bp,0),requested_b=(int)brk_slice_count(bp,1);
     t[0]=0;
-    if(count!=(int)brk_slice_count(bp,0))put_s(t,"PENDING");
-    else if(active){q=put_s(t,audition?"LIVE A ":bank?"PLAY B ":"PLAY A ");put_i(q,slice+1);}
+    if(count!=requested_a || count_b!=requested_b) {
+        q=put_s(t,"PENDING");
+        if(count!=requested_a)q=put_i(put_s(q," A "),requested_a);
+        if(count_b!=requested_b)put_i(put_s(q," B "),requested_b);
+    } else if(active){q=put_s(t,audition?"LIVE A ":bank?"PLAY B ":"PLAY A ");put_i(q,slice+1);}
     cv_text(10,vc(&FONT_T,126-off,10),&FONT_T,t,C_HI);
     text_r(230,vc(&FONT_T,126-off,10),&FONT_T,"MORE",C_HI);
     /* Same physical panel crosses the strip boundary; no buffer repartition. */
