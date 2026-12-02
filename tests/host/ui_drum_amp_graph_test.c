@@ -7,6 +7,14 @@ static uint32_t graph_hash(int p){
  uint32_t h=2166136261u;for(int y=26;y<68;y++)for(int x=13;x<=227;x++)h=(h^cv_px[y*240+x])*16777619u;
  return h;
 }
+static uint16_t curve_coverage(unsigned coverage)
+{
+    unsigned ink = matrix_col(), face = C_BLACK, rest = 16 - coverage;
+    unsigned r = ((ink >> 11) * coverage + (face >> 11) * rest) / 16;
+    unsigned g = (((ink >> 5) & 63) * coverage + ((face >> 5) & 63) * rest) / 16;
+    unsigned b = ((ink & 31) * coverage + (face & 31) * rest) / 16;
+    return swap16(r << 11 | g << 5 | b);
+}
 static uint32_t screen_curve(int ep,int voice)
 {
     *page_of(V_PART)=ep;
@@ -107,6 +115,12 @@ int main(void){
   pref_t r=pg.r[ep][0];pref_set(r,0);tick_ms(12);uint32_t lo=graph_hash(ep);
   if(!getenv("DRUM_GRAPH_STATIC"))pref_set(r,127);tick_ms(12);CHECK(graph_hash(ep)!=lo);
   CHECK(engine_drum909_amp_view(voice,&v));CHECK(v.target_decay_ms>0);
+  /* At full decay these are the two covered rows in sample column 47.
+   * BD has a 40 ms hold and SD has none, so their coverage differs. */
+  if(!getenv("DRUM_GRAPH_STATIC")) {
+   CHECK(cv_px[64*240+60]==curve_coverage(voice==DR_BD?13:8));
+   CHECK(cv_px[65*240+60]==curve_coverage(voice==DR_BD?7:12));
+  }
   uint32_t idle=graph_hash(ep);engine_drum(PART_909,voice,1);tick_ms(8);
   CHECK(engine_drum909_amp_view(voice,&v));CHECK(v.active);CHECK(v.target_hold_ms==(voice==DR_BD?40.0f:0.0f));CHECK(v.hold_active||v.ramp_valid);CHECK(graph_hash(ep)!=idle);
   uint32_t first=graph_hash(ep);tick_ms(8);CHECK(graph_hash(ep)!=first);

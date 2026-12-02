@@ -53,7 +53,7 @@ static UI_DRAW void draw_master_wave_reference(void)
     static uint32_t last_ms, last_w, last_hash;
     static uint8_t have;
     uint32_t now = plat_ms(), w = eng_scope_w, h, base;
-    int i, x, y0, y1;
+    int i;
     if (!have || (int32_t)(now - last_ms) >= 100) {
         base = w;
         h = 2166136261u;
@@ -70,20 +70,23 @@ static UI_DRAW void draw_master_wave_reference(void)
     }
     night_panel(3,1,198,66,0);
     cv_rect(X0,MID,W,1,C_LINE);
-    y0 = MID - (int)latched[0] * AMP / 32768;
-    if (y0 < 2)
-        y0 = 2;
-    if (y0 > BAND_H - 3)
-        y0 = BAND_H - 3;
-    for (x = 1; x < W; x++) {
+    /* Retain the reference latch and panel. Intersect the fractional stroke
+     * with each pixel to check the new trace across all latch transitions. */
+    float points[W];
+    for (int x = 0; x < W; x++) {
         int si = x * (int)SCOPE_N / W;
-        y1 = MID - (int)latched[si] * AMP / 32768;
-        if (y1 < 2)
-            y1 = 2;
-        if (y1 > BAND_H - 3)
-            y1 = BAND_H - 3;
-        cv_line(X0 + x - 1, y0, X0 + x, y1, part_col());
-        y0 = y1;
+        points[x] = MID - floorf(latched[si] * (AMP / 2048.0f) + 0.5f) / 16.0f;
+    }
+    for (int x = 0; x < W; x++) {
+        float y = points[x];
+        float left = x ? (points[x - 1] + y) / 2 : y;
+        float right = x + 1 < W ? (points[x + 1] + y) / 2 : y;
+        float top = fminf(y, fminf(left, right)) - 0.5f;
+        float bottom = fmaxf(y, fmaxf(left, right)) + 0.5f;
+        for (int row = 0; row < BAND_H; row++) {
+            float overlap = fminf(bottom, row + 0.5f) - fmaxf(top, row - 0.5f);
+            if (overlap > 0)
+                px_blend(X0 + x, row, part_col(), (unsigned)(overlap * 16 + 0.5f));
+        }
     }
 }
-

@@ -353,29 +353,52 @@ static void cv_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint16_t c)
     }
 }
 
-#if X0X_CANVAS_TAPE
-/* Consecutive integer x coordinates, with the original line raster and
- * paint order. Store the exact projected y values, not envelope settings. */
-static void cv_integer_trace(int x,const int16_t *points,unsigned n,uint16_t ink)
+/* Consecutive x columns. The upper bits retain signed 1/16-pixel y; the low
+ * bit selects the edited-stage ink. Two adjacent samples give an exact
+ * midpoint in 1/32-pixel units without growing the point payload. */
+enum { TRACE_SCALE = 32, TRACE_ACCENT = 1 };
+#if defined(__clang__) && !defined(X0X_HOST)
+__attribute__((minsize, noinline))
+#endif
+static void cv_trace(int x, const int16_t *points, unsigned n, uint16_t ink)
 {
-    if(cv_tape_capturing){
-        int low=points[0], high=low;
-        for(unsigned i=1;i<n;i++){
-            if(points[i]<low)low=points[i];
-            if(points[i]>high)high=points[i];
+    if (!n) return;
+#if X0X_CANVAS_TAPE
+    if (cv_tape_capturing) {
+        int low = points[0], high = low;
+        for (unsigned i = 1; i < n; i++) {
+            if (points[i] < low) low = points[i];
+            if (points[i] > high) high = points[i];
         }
-        const int16_t args[]={x,n,ink};
-        cv_tape_write(CVT_TRACE,low-1,high+2,args,sizeof args,points,n*sizeof *points);
+        const int16_t args[] = { x, n, ink };
+        /* Ceiling of the high sample, with its possible accent bit ignored. */
+        cv_tape_write(CVT_TRACE, low >> 5, ((high + TRACE_SCALE - 2) >> 5) + 1,
+                      args, sizeof args, points, n * sizeof *points);
         return;
     }
-    const int top=cv_y0-cv_oy-1,bottom=cv_y1-cv_oy+1;
-    for(unsigned i=1;i<n;i++){
-        int a=points[i-1],b=points[i];
-        if((a>=top || b>=top) && (a<bottom || b<bottom))
-            cv_line(x+(int)i-1,a,x+(int)i,b,ink);
+#endif
+    const int clip_top = (cv_y0 - cv_oy) * TRACE_SCALE, clip_bottom = (cv_y1 - cv_oy) * TRACE_SCALE;
+    int prev = points[0] & ~TRACE_ACCENT;
+    for (unsigned i = 0; i < n; i++, x++) {
+        int p = points[i] & ~TRACE_ACCENT;
+        int next = i + 1 < n ? points[i + 1] & ~TRACE_ACCENT : p;
+        /* Work in 1/32-pixel units from the top of row zero. The radius
+         * cancels the half-row origin shift at the top and adds 32 below. */
+        int left = (prev + p) >> 1, right = (p + next) >> 1;
+        int top = left < p ? left : p;
+        int bottom = left > p ? left : p;
+        if (right < top) top = right;
+        if (right > bottom) bottom = right;
+        bottom += 32;
+        prev = p;
+        if (top >= clip_bottom || bottom <= clip_top) continue;
+        int first = top >> 5, end = bottom >> 5;
+        uint16_t col = points[i] & TRACE_ACCENT ? UI_N_INK : ink;
+        if (top & 31) px_blend(x, first++, col, (33 - (top & 31)) >> 1);
+        if (first < end) cv_rect(x, first, 1, end - first, col);
+        if (bottom & 31) px_blend(x, end, col, ((bottom & 31) + 1) >> 1);
     }
 }
-#endif
 
 /* glyph index of a character: lower case folds to upper case when the font
  * has none, anything missing (and C1 controls) draws as '?' */

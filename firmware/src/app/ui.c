@@ -7479,7 +7479,7 @@ static UI_DRAW void draw_master_wave(void)
     static uint32_t last_ms, last_w, last_hash;
     static uint8_t have, flat;
     uint32_t now = plat_ms(), w = eng_scope_w, h, base;
-    int i, x, y0, y1;
+    int i;
     if (!have || (int32_t)(now - last_ms) >= 100) {
         base = w;
         h = 2166136261u;
@@ -7500,38 +7500,16 @@ static UI_DRAW void draw_master_wave(void)
     night_panel(3,1,198,66,0);
     cv_rect(X0,MID,W,1,C_LINE);
     if (flat) {
-        /* Same inclusive horizontal pixels as 187 adjacent one-pixel spans. */
-        cv_line(X0, MID, X0 + W - 1, MID, part_col());
+        cv_rect(X0,MID,W,1,part_col());
         return;
     }
-#if X0X_CANVAS_TAPE
     int16_t points[W];
-    x=0;
-#else
-    y0 = MID - (int)latched[0] * AMP / 32768;
-    if (y0 < 2)
-        y0 = 2;
-    if (y0 > BAND_H - 3)
-        y0 = BAND_H - 3;
-    x=1;
-#endif
-    for (; x < W; x++) {
+    /* Signed samples project inside rows MID-AMP through MID+AMP. */
+    for (int x = 0; x < W; x++) {
         int si = x * (int)SCOPE_N / W;
-        y1 = MID - (int)latched[si] * AMP / 32768;
-        if (y1 < 2)
-            y1 = 2;
-        if (y1 > BAND_H - 3)
-            y1 = BAND_H - 3;
-#if X0X_CANVAS_TAPE
-        points[x]=y1;
-#else
-        cv_line(X0 + x - 1, y0, X0 + x, y1, part_col());
-        y0 = y1;
-#endif
+        points[x] = MID * TRACE_SCALE - 2 * (((int)latched[si] * AMP + 1024) >> 11);
     }
-#if X0X_CANVAS_TAPE
-    cv_integer_trace(X0,points,W,part_col());
-#endif
+    cv_trace(X0,points,W,part_col());
 }
 
 static UI_DRAW void draw_mix(int band)
@@ -9162,25 +9140,15 @@ static UI_DRAW void draw_drum_amp_inline(int p,int active,int y,int h,int level_
     else if(level_time) { x0=33;top=y+21;y0-=7;span=193;
         cv_rect(x0,(top+y0)/2,194,1,SOUND_LINE);
     }
-#if X0X_CANVAS_TAPE
-    int16_t points[216]; points[0]=top;
-#else
-    int prevx=x0,prevy=top;
-#endif
+    int16_t points[216];
+    points[0]=top*TRACE_SCALE;
     cv_rect(x0,y0,span+1,1,SOUND_SELECT_SIDE);
     for(int x=1;x<=span;x++) {
         float ms=horizon*x/(float)span;
         float level=ms<=hold?1.0f:ms>=hold+decay?0.0f:fm_expf(fm_logf(.00001f)*(ms-hold)/decay);
-        int yy=y0-(int)(level*(y0-top)+.5f);
-#if X0X_CANVAS_TAPE
-        points[x]=yy;
-#else
-        cv_line(prevx,prevy,x0+x,yy,ink);prevx=x0+x;prevy=yy;
-#endif
+        points[x]=y0*TRACE_SCALE-2*(int)(level*((y0-top)*(TRACE_SCALE/2))+.5f);
     }
-#if X0X_CANVAS_TAPE
-    cv_integer_trace(x0,points,span+1,ink);
-#endif
+    cv_trace(x0,points,span+1,ink);
     if(level_time<0)return; /* inactive KIT summary shares the curve without axes or a meter */
     if(level_time) {
         text_r(29,top-3,&FONT_T,"100%",SOUND_GRAY);
@@ -9246,38 +9214,31 @@ static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
     }
     cv_rect(x0,y0-off,215,1,SOUND_SELECT_SIDE);
     if(e.present&8u)cv_line(xs[3],top-off,xs[3],ys-2-off,SOUND_DIM); /* note-off only for release */
-#if X0X_CANVAS_TAPE
     int16_t points[215];
-#endif
-    for(k=0;k<3;k++) {
-        int stage=k==2?3:k, xa=xs[k==2?3:k], xb=xs[k==2?4:k+1], i;
-#if !X0X_CANVAS_TAPE
-        int px=xa,py;
-#endif
-        if(!(e.present&(1u<<stage)))continue;
-        float d=dur[k];
-        float l0=stage==0?0.0f:stage==1?1.0f:e.sustain;
-#if X0X_CANVAS_TAPE
-        points[0]=y0-(int)(l0*(y0-top)+0.5f)-off;
-#else
-        py=y0-(int)(l0*(y0-top)+0.5f);
-#endif
-        int n=xb-xa; if(n<1) n=1;
-        for(i=1;i<=n;i++) {
-            float level=adsr_original_level(&e,k,d*(float)i/(float)n);
-            if(k==2 && i==n) level=0.0f;
-            int ny=y0-(int)(level*(y0-top)+0.5f);
-#if X0X_CANVAS_TAPE
-            points[i]=ny-off;
-#else
-            cv_line(px,py-off,xa+i,ny-off,edited==stage?hi:col);px=xa+i;py=ny;
-#endif
+    int trace_start=x0, base=(y0-off)*TRACE_SCALE, rise=(y0-top)*(TRACE_SCALE/2);
+    for (int stage=0;stage<4;stage++) {
+        if (!(e.present&(1u<<stage))) continue;
+        int xa=xs[stage], xb=xs[stage+1], n=xb-xa;
+        int16_t *samples=points+(xa-trace_start);
+        int accent=edited==stage ? TRACE_ACCENT : 0;
+        /* Sustain owns its shared release column, just as when the plateau
+         * was painted last. The next stage owns the attack/decay join. */
+        int first=stage==3 && (e.present&4u);
+        for (int i=first;i<=n;i++) {
+            float level=stage==0?0.0f:stage==1?1.0f:e.sustain;
+            if (i && stage!=2)
+                level=stage==3 && i==n ? 0.0f :
+                    adsr_original_level(&e,stage<2?stage:2,dur[stage<2?stage:2]*i/(float)n);
+            samples[i]=(base-2*(int)(level*rise+.5f))|accent;
         }
-#if X0X_CANVAS_TAPE
-        cv_integer_trace(xa,points,n+1,edited==stage?hi:col);
-#endif
+        /* Without decay, a partial row can jump from full attack to the
+         * sustain or release level at the same x. Keep those caps separate. */
+        if (stage==0 && !(e.present&2u) && (e.present&12u)) {
+            cv_trace(trace_start,points,n+1,col);
+            trace_start=xb;
+        }
     }
-    if(e.present&4u)cv_line(xs[2],ys-off,xs[3],ys-off,edited==2?hi:col);
+    cv_trace(trace_start,points,xs[4]-trace_start+1,col);
     for(k=0;k<4;k++) {
         /* Keep A/D/S/R percentage visible at rest as well as during K5-K8
          * turns. Same quantisation as the native Chicago value readout. */

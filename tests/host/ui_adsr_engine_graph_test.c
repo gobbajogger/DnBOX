@@ -10,6 +10,16 @@ static int envelope_page(int first) {
  }
  return -1;
 }
+static int curve_pixel(uint16_t pixel) {
+ unsigned ink=matrix_col(), face=C_BLACK, seen=swap16(pixel);
+ for(unsigned a=8;a<=16;a++) {
+  unsigned r=((ink>>11)*a+(face>>11)*(16-a))/16;
+  unsigned g=(((ink>>5)&63)*a+((face>>5)&63)*(16-a))/16;
+  unsigned b=((ink&31)*a+(face&31)*(16-a))/16;
+  if(seen==(r<<11|g<<5|b))return 1;
+ }
+ return 0;
+}
 static uint32_t graph(int page) {
  cv_begin(240,82,C_BLACK);
  if(!getenv("ADSR_MISSING_NEGATIVE"))draw_adsr_inline(page,1,4,69,0);
@@ -17,7 +27,7 @@ static uint32_t graph(int page) {
   * This is a negative fixture, never a production rendering option. */
  if(getenv("ADSR_CURVE_NEGATIVE"))
   for(int yy=26;yy<68;yy++)for(int xx=13;xx<=227;xx++)
-   if(cv_px[yy*240+xx]==swap16(matrix_col()))cv_px[yy*240+xx]=swap16(C_BLACK);
+   if(curve_pixel(cv_px[yy*240+xx]))cv_px[yy*240+xx]=swap16(C_BLACK);
  /* Only curve/marker area: changing percentage text cannot satisfy this. */
  uint32_t hash=2166136261u;
  for(int y=26;y<=68;y++)for(int x=13;x<=227;x++)hash=(hash^cv_px[y*240+x])*16777619u;
@@ -38,7 +48,7 @@ static void partial_rows_need_graph(int p) {
   for(int k=0;k<4;k++) {
    if(mask&(1u<<k)) {
     int segment_ink=0;
-    for(int x=xs[k]+1;x<xs[k+1];x++)for(int y=26;y<68;y++)segment_ink+=cv_px[y*240+x]==swap16(matrix_col());
+    for(int x=xs[k]+1;x<xs[k+1];x++)for(int y=26;y<68;y++)segment_ink+=curve_pixel(cv_px[y*240+x]);
     CHECK(segment_ink>0); /* baseline/text cannot satisfy a missing stage curve */
    } else {
     /* Label band only: y=25 is the anti-aliased halo of a curve drawn at top=26. */

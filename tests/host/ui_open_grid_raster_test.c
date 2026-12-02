@@ -131,6 +131,81 @@ static void check_icon(int glyph, int scale, int x, int y, int offset,
     }
 }
 
+/* The hand-derived coverage is in sixteenths, indexed by row then sample. */
+static void check_trace(uint16_t bg, uint16_t ink, int x, int y, int offset, int height,
+                        const int16_t *points, unsigned count, const uint8_t *coverage,
+                        unsigned rows)
+{
+    cv_tape_scene scene;
+    cv_begin(240, 240, bg);
+    cv_band(offset, height);
+    cv_tape_scene_begin(&scene);
+    cv_trace(x, points, count, ink);
+    cv_tape_scene_end(&scene);
+    cv_tape_capturing = 0;
+    CHECK(!cv_tape_error);
+    CHECK((unsigned)(scene.end - scene.begin) == sizeof(cv_tape_record) + (3 + count) * sizeof *points);
+
+    for (unsigned row = 0; row < 240; row += CV_ROWS) {
+        cv_window(240, 240, row, CV_ROWS, bg);
+        cv_band(offset, height);
+        cv_trace(x, points, count, ink);
+        for (int sy = (int)row; sy < (int)row + (int)CV_ROWS; ++sy) {
+            for (int sx = 0; sx < 240; ++sx) {
+                unsigned dy = (unsigned)(sy - offset - y), dx = (unsigned)(sx - x);
+                unsigned a = dy < rows && dx < count && sy >= offset && sy < offset + height
+                             ? coverage[dy * count + dx] : 0;
+                uint16_t col = a && (points[dx] & 1) ? SOUND_INK : ink;
+                unsigned r = ((bg >> 11) * (16 - a) + (col >> 11) * a) / 16;
+                unsigned g = (((bg >> 5) & 63) * (16 - a) + ((col >> 5) & 63) * a) / 16;
+                unsigned b = ((bg & 31) * (16 - a) + (col & 31) * a) / 16;
+                CHECK(cv_px[(sy - row) * 240 + sx] == swap16(r << 11 | g << 5 | b));
+            }
+        }
+        memcpy(direct, cv_px, sizeof direct);
+        cv_tape_replay(&scene, row, CV_ROWS);
+        CHECK(!memcmp(direct, cv_px, sizeof direct));
+    }
+}
+
+static void check_traces(uint16_t bg, uint16_t ink)
+{
+    const int16_t axis[] = { 11*32, 11*32, 11*32 };
+    const uint8_t axis_coverage[] = { 16, 16, 16 };
+    check_trace(bg, ink, 20, 11, 0, 240, axis, 3, axis_coverage, 1);
+
+    const int16_t shallow[] = { 11*32, (11*32+16)|1, 12*32 };
+    const uint8_t shallow_coverage[] = { 16, 12, 4, 4, 12, 16 };
+    check_trace(bg, ink, 20, 11, 0, 240, shallow, 3, shallow_coverage, 2);
+
+    const int16_t half_step[] = { 11*32, 11*32+2, 11*32 };
+    const uint8_t half_step_coverage[] = { 16, 16, 16, 1, 1, 1 };
+    check_trace(bg, ink, 20, 11, 0, 240, half_step, 3, half_step_coverage, 2);
+
+    const int16_t turn[] = { 11*32, 17*32, 11*32 };
+    const uint8_t turn_coverage[] = {
+        16, 0, 16,
+        16, 0, 16,
+        16, 0, 16,
+        16, 16, 16,
+        0, 16, 0,
+        0, 16, 0,
+        0, 16, 0,
+    };
+    check_trace(bg, ink, -1, 11, 0, 240, turn, 3, turn_coverage, 7);
+
+    /* The span extends outside its band. The band edges share strip rows with it. */
+    const int16_t clipped[] = { -32, 3*32, -32 };
+    const uint8_t clipped_coverage[] = {
+        16, 0, 16,
+        16, 0, 16,
+        16, 16, 16,
+        0, 16, 0,
+        0, 16, 0,
+    };
+    check_trace(bg, ink, 238, -1, 11, 3, clipped, 3, clipped_coverage, 5);
+}
+
 int main(int argc, char **argv)
 {
     for (int theme = 0; theme < 2; ++theme) {
@@ -142,6 +217,8 @@ int main(int argc, char **argv)
             check_frames(C_BLACK, C_WHITE, 15, 15, 1, 8);
             check_frames(C_BLACK, C_WHITE, 15, 15, 8, 1);
         }
+        if (argc == 1 || !strcmp(argv[1], "trace"))
+            check_traces(SOUND_FACE, C_AMB);
         if (argc == 1 || !strcmp(argv[1], "icon")) {
             for (int scale = 1; scale <= 3; ++scale) {
                 for (int glyph = UI_G_NONE; glyph < UI_G_COUNT; ++glyph)

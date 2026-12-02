@@ -151,6 +151,27 @@ static int curve_y(int x, uint16_t c)  /* topmost curve pixel in a column, or -1
         if (fb[(MAIN_Y + y) * 240 + x] == swap16(c)) return y;
     return -1;
 }
+static uint16_t expect_coverage(uint16_t face, uint16_t ink, unsigned a)
+{
+    unsigned r = ((face >> 11) * (16 - a) + (ink >> 11) * a) / 16;
+    unsigned g = (((face >> 5) & 63) * (16 - a) + ((ink >> 5) & 63) * a) / 16;
+    unsigned b = ((face & 31) * (16 - a) + (ink & 31) * a) / 16;
+    return swap16(r << 11 | g << 5 | b);
+}
+static void check_sustain(const int xs[5], float sustain, uint16_t face, uint16_t ink)
+{
+    int y0 = ROW_Y + ROW_H - 5;
+    int height = y0 - (ROW_Y + 22);
+    int drop = (int)floorf(sustain * height * 16 + 0.5f);
+    int bottom = y0 - drop / 16;
+    unsigned upper = (unsigned)drop % 16;
+    uint16_t expected_top = expect_coverage(face, ink, upper);
+    uint16_t expected_bottom = expect_coverage(bottom == y0 ? SOUND_SELECT_SIDE : face, ink, 16 - upper);
+    for (int x = xs[2] + 2; x < xs[3] - 1; x++) {
+        CHECK(fb[(MAIN_Y + bottom - 1) * 240 + x] == expected_top);
+        CHECK(fb[(MAIN_Y + bottom) * 240 + x] == expected_bottom);
+    }
+}
 static void render_check(int a, int d, int s, int r)
 {
     int xs[5]; float dur[3]; ui_adsr_t e;
@@ -175,9 +196,8 @@ static void render_check(int a, int d, int s, int r)
     prev = -1;
     for (int x = xs[3] + 1; x <= xs[4]; x++) { int y = curve_y(x, c); if (y >= 0) { if (prev >= 0) CHECK(y >= prev); prev = y; } }
     /* Sustain plateau height tracks S. */
-    int ys = y0 - (int)(e.sustain * (float)(y0 - top) + 0.5f);
     CHECK(fabsf(e.sustain - (float)s / 127.0f) < 1e-3f);   /* native 34, 1001-step map */
-    for (int x = xs[2] + 2; x < xs[3] - 1; x++) CHECK(fb[(MAIN_Y + ys) * 240 + x] == swap16(c));
+    check_sustain(xs, e.sustain, SOUND_SELECT, c);
 }
 static void shot_env(const char *name, int a, int d, int s, int r)
 {
@@ -217,11 +237,8 @@ int main(void)
         set_env(40, 60, 80, 40);
         *page_of(V_PART) = 0; build_pages(); ui.touched = -1; now_ms += 50; ui_frame();
         CHECK(adsr_row(p) && cur_page() != p);
-        int lit = 0, xs[5]; float dur[3]; ui_adsr_t e; layout(xs, dur, &e);
-        int top = ROW_Y + 22, y0 = ROW_Y + ROW_H - 5;
-        int ys = y0 - (int)(e.sustain * (float)(y0 - top) + 0.5f);
-        for (int x = xs[2] + 2; x < xs[3] - 1; x++) lit += fb[(MAIN_Y + ys) * 240 + x] == swap16(SOUND_WHITE);
-        CHECK(lit >= xs[3] - xs[2] - 4);
+        int xs[5]; float dur[3]; ui_adsr_t e; layout(xs, dur, &e);
+        check_sustain(xs, e.sustain, SOUND_FACE, SOUND_WHITE);
     }
     {   /* a note runs a playhead over the active graph */
         *page_of(V_PART) = (uint8_t)p; build_pages(); ui.touched = -1; now_ms += 50; ui_frame();

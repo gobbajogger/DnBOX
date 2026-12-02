@@ -31,7 +31,13 @@ static UI_DRAW void cv_tape_replay(const cv_tape_scene *scene, uint32_t y, uint3
             break;
         }
         case CVT_LINE: cv_line(a[0],a[1],a[2],a[3],(uint16_t)a[4]); break;
-        case CVT_TRACE: cv_integer_trace(a[0],a+3,a[1],(uint16_t)a[2]); break;
+        case CVT_TRACE:
+            if (record.top > cv_y0) cv_y0 = record.top;
+            if (record.bottom < cv_y1) cv_y1 = record.bottom;
+            cv_trace(a[0],a+3,a[1],(uint16_t)a[2]);
+            cv_y0 = y;
+            cv_y1 = y + rows;
+            break;
         case CVT_TEXT:
             cv_text_clip(a[0],a[1],cv_tape_fonts[a[5]],(const char *)(data+12),(uint16_t)a[2],a[3],a[4]);
             break;
