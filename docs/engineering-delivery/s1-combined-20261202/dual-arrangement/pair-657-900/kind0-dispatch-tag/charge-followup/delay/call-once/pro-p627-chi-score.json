@@ -1,0 +1,1 @@
+{"case": "xl-call-once-pro-p627-chi", "peak_us": 10984, "guard": 1, "xruns": 0, "pcm_sha": "48f04ef27acefd416a7d7f6c2a67b56b34e0610efb8adb8bc9d1751e14e9f994", "dma_refill_verified": true, "dma_traced_halves": 673, "dma_scored_halves": 671, "dma_incomplete_refills": 0, "dma_late_refills": 0, "dma_modified_active_banks": 0, "dma_failed_edge_count": 0, "dma_first_failed_edge": null}

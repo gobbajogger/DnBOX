@@ -68,7 +68,7 @@ def main():
     try:
         result = read_evidence(a.layout.read_bytes(), a.elf, a.ram.read_bytes(), a.nm)
         result["load_verified"] = True
-        programs = [827, 827] if a.case == "p827-827-idle-b" else [627, 0]
+        programs = [627,0] if a.case == "p627-wet-chi" else [827,827]
         result["load_verified"] = profiled_load_ok(result, LOAD_CASES[a.case], programs)
     except (OSError, ValueError, KeyError, struct.error, subprocess.CalledProcessError) as e:
         p.error(str(e))

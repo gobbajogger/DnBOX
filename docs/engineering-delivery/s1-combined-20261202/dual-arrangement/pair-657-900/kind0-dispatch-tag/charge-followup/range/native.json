@@ -1,0 +1,202 @@
+{
+  "pro-unlike-24-score.json": {
+    "case": "poly-glide-fixed-pro-p657-900-directpair",
+    "peak_us": 12943,
+    "guard": 1,
+    "xruns": 763,
+    "pcm_sha": "404d9062cbd5198017f8a9d788c869ad9212a407c4caa523a419f9fb4efc87f3",
+    "dma_refill_verified": false,
+    "dma_traced_halves": 2006,
+    "dma_scored_halves": 2004,
+    "dma_incomplete_refills": 1520,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 758,
+    "dma_failed_edge_count": 1520,
+    "dma_first_failed_edge": 321
+  },
+  "elite-unlike-24-score.json": {
+    "case": "poly-glide-fixed-elite-p657-900-directpair",
+    "peak_us": 12950,
+    "guard": 1,
+    "xruns": 765,
+    "pcm_sha": "9aed2b5c6b0bb64659def901c9881fb379360da2b2f173cfbdf274bd89a7f252",
+    "dma_refill_verified": false,
+    "dma_traced_halves": 2006,
+    "dma_scored_halves": 2004,
+    "dma_incomplete_refills": 1522,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 757,
+    "dma_failed_edge_count": 1522,
+    "dma_first_failed_edge": 321
+  },
+  "pro-unlike-24-load.json": {
+    "lanes": [
+      {
+        "arp_on": 0,
+        "delay_mix": 0.20000000298023224,
+        "delay_on": 1.0,
+        "kind": 2,
+        "pool_bytes": 2152,
+        "program": 657,
+        "room_mix": 1.0,
+        "room_on": 1.0,
+        "roots": [
+          48,
+          52,
+          55,
+          59,
+          62,
+          65
+        ],
+        "status": 1
+      },
+      {
+        "arp_on": 0,
+        "delay_mix": 0.05685346946120262,
+        "delay_on": 1.0,
+        "kind": 2,
+        "pool_bytes": 2152,
+        "program": 900,
+        "room_mix": 0.05554872378706932,
+        "room_on": 1.0,
+        "roots": [
+          48,
+          52,
+          55,
+          59,
+          62,
+          65
+        ],
+        "status": 1
+      }
+    ],
+    "load_verified": true,
+    "loops": 5,
+    "peak_909_808_A_B_BREAK": [
+      14612,
+      13981,
+      7170,
+      25325,
+      19500
+    ],
+    "triggered_909_808": [
+      11,
+      11
+    ]
+  },
+  "elite-unlike-24-load.json": {
+    "lanes": [
+      {
+        "arp_on": 0,
+        "delay_mix": 0.20000000298023224,
+        "delay_on": 1.0,
+        "kind": 2,
+        "pool_bytes": 2152,
+        "program": 657,
+        "room_mix": 1.0,
+        "room_on": 1.0,
+        "roots": [
+          48,
+          52,
+          55,
+          59,
+          62,
+          65
+        ],
+        "status": 1
+      },
+      {
+        "arp_on": 0,
+        "delay_mix": 0.05685346946120262,
+        "delay_on": 1.0,
+        "kind": 2,
+        "pool_bytes": 2152,
+        "program": 900,
+        "room_mix": 0.05554872378706932,
+        "room_on": 1.0,
+        "roots": [
+          48,
+          52,
+          55,
+          59,
+          62,
+          65
+        ],
+        "status": 1
+      }
+    ],
+    "load_verified": true,
+    "loops": 5,
+    "peak_909_808_A_B_BREAK": [
+      21810,
+      20868,
+      8331,
+      26971,
+      29106
+    ],
+    "triggered_909_808": [
+      11,
+      11
+    ]
+  },
+  "p827-chi-score.json": {
+    "case": "k0-range-tag-pro-p827-chi",
+    "peak_us": 10281,
+    "guard": 0,
+    "xruns": 0,
+    "pcm_sha": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+    "dma_refill_verified": true,
+    "dma_traced_halves": 673,
+    "dma_scored_halves": 671,
+    "dma_incomplete_refills": 0,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 0,
+    "dma_failed_edge_count": 0,
+    "dma_first_failed_edge": null
+  },
+  "p827-827-directpair-score.json": {
+    "case": "k0-range-tag-pro-p827-827-directpair",
+    "peak_us": 12917,
+    "guard": 1,
+    "xruns": 154,
+    "pcm_sha": "062b12309155d06ef6c65369d7f106ef17966698d9a86394753a51ea63370e96",
+    "dma_refill_verified": false,
+    "dma_traced_halves": 671,
+    "dma_scored_halves": 669,
+    "dma_incomplete_refills": 308,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 154,
+    "dma_failed_edge_count": 308,
+    "dma_first_failed_edge": 321
+  },
+  "p900-900-arptrial-score.json": {
+    "case": "k0-range-tag-pro-p900-900-arptrial",
+    "peak_us": 13991,
+    "guard": 1,
+    "xruns": 166,
+    "pcm_sha": "c9412645f7c12536e08bf209356572874611a279d543aec747e922f225bd6863",
+    "dma_refill_verified": false,
+    "dma_traced_halves": 670,
+    "dma_scored_halves": 668,
+    "dma_incomplete_refills": 332,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 166,
+    "dma_failed_edge_count": 332,
+    "dma_first_failed_edge": 339
+  },
+  "p657-900-directpair-score.json": {
+    "case": "k0-range-tag-pro-p657-900-directpair",
+    "peak_us": 13186,
+    "guard": 1,
+    "xruns": 171,
+    "pcm_sha": "3bd6e1de896f57f5f75cfbd234127d4d95244e3760cf2639697918d9c94e8f7c",
+    "dma_refill_verified": false,
+    "dma_traced_halves": 671,
+    "dma_scored_halves": 669,
+    "dma_incomplete_refills": 341,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 170,
+    "dma_failed_edge_count": 341,
+    "dma_first_failed_edge": 321
+  }
+}

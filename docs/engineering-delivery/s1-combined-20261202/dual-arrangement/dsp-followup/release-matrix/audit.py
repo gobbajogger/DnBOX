@@ -15,6 +15,8 @@ def key(row):
 LOAD_CASES = {
     "p827-827-idle-b": "s1-twin-selected-idle-b",
     "p627-wet-chi": "s1-627-wet-chicago",
+    "held-827-827": "s1-twin-held-827",
+    "held-827-827-long-phase5": "s1-twin-held-827",
 }
 
 
@@ -25,18 +27,19 @@ def profiled_load_ok(evidence, profile, programs):
     if not isinstance(lanes, list) or len(lanes) != 2:
         return False
     idle_b = profile == "s1-twin-selected-idle-b"
-    if not idle_b and profile != "s1-627-wet-chicago":
+    dual = profile == "s1-twin-held-827"
+    if not (idle_b or dual or profile == "s1-627-wet-chicago"):
         return False
     for i, lane in enumerate(lanes):
         if not isinstance(lane, dict):
             return False
-        if i == 1 and not idle_b:
+        if i == 1 and not (idle_b or dual):
             if type(lane.get("kind")) is not int or lane["kind"] != 0:
                 return False
             if type(lane.get("status")) is not int or lane["status"] != 1:
                 return False
             continue
-        roots = [48,52,55,59,62,65] if i == 0 else []
+        roots = [48,52,55,59,62,65] if i == 0 or dual else []
         if lane.get("roots") != roots:
             return False
         for field, want in (("kind",2),("status",1),("program",programs[i]),
@@ -87,9 +90,9 @@ def audit(cases, pins, data):
             problems.append("truncated witness")
         if row.get("load_verified") is not True:
             problems.append("load")
-        if "load_profile" in want and not profiled_load_ok(
-                    row.get("load_evidence"), want["load_profile"], want["programs"]):
-            problems.append(want["load_profile"] + " load evidence")
+        profile = want.get("load_profile", LOAD_CASES.get(want["case"]))
+        if profile and not profiled_load_ok(row.get("load_evidence"), profile, want["programs"]):
+            problems.append(profile + " load evidence")
         if row.get("dma_refill_verified") is not True:
             problems.append("dma verification")
         if type(row.get("dma_scored_halves")) is not int or row["dma_scored_halves"] < want["min_dma_scored_halves"]:
@@ -108,6 +111,7 @@ if __name__ == "__main__":
     p.add_argument("manifest",type=Path)
     p.add_argument("pins",type=Path)
     p.add_argument("receipts",type=Path)
+    p.add_argument("--audio-pins", type=Path, help="trusted per-case/model native references for release evaluation")
     a = p.parse_args()
     b = a.manifest.read_bytes()
     cases = json.loads(b)
@@ -116,5 +120,13 @@ if __name__ == "__main__":
         raise SystemExit("pins refer to a different workload manifest")
     rows = [json.loads(l) for l in a.receipts.read_text().splitlines() if l]
     failed = audit(cases,pins,rows)
-    print(json.dumps(dict(expected=len(cases),received=len(rows),problems=failed),indent=2))
+    mode = "performance-only"
+    if a.audio_pins:
+        from audio_parity import release_audio_failures
+        audio_pins = json.loads(a.audio_pins.read_text())
+        if audio_pins.get("manifest_sha256") != pins["manifest_sha256"]:
+            raise SystemExit("audio pins refer to a different workload manifest")
+        mode = "performance-plus-audio-receipts"
+        failed = sorted(set(failed + release_audio_failures(cases, rows, audio_pins.get("references"))))
+    print(json.dumps(dict(mode=mode,expected=len(cases),received=len(rows),problems=failed),indent=2))
     raise SystemExit(bool(failed))

@@ -1,0 +1,29 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -513,8 +513,13 @@
+         return y;
+     }
+     if (tagged && k >= 0) {
++#if DNBOX_DIAG_S1_K0_RANGE_TAG
++        bl = k >= 4;
++        if (bl) k -= 3;
++#else
+         bl = k & 1;
+         k >>= 1;
++#endif
+     }
+ #endif
+     if (bl) {
+@@ -566,8 +571,12 @@
+     if (raw == 0)
+         s->prepared_voice.osc_kind[i] = bl && s->prepared_voice.osc_frac[i] > 0.0f ? S1_KIND0_TAG : 0;
+     else if (raw > 0)
++#if DNBOX_DIAG_S1_K0_RANGE_TAG
++        s->prepared_voice.osc_kind[i] = raw + 3 * bl;
++#else
+         s->prepared_voice.osc_kind[i] = (raw << 1) | bl;
+ #endif
++#endif
+ }
+ enum { R_LPITCH=3, R_LDET=6, R_LFM=9, R_LMIX=12, R_LRES=15, R_LCUT=18,
+        R_LFENV=21, R_LDEC=24, R_LNOISE=27 };
