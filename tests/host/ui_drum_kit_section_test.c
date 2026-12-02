@@ -30,65 +30,100 @@ static void render_check(int choice,int state)
  for(int s=0;s<16;s++){cv_rect(9+s*14,0,11,4,s==0?C_WHITE:(s&1)?part_col():SOUND_LINE);char n[4];put_i(n,s+1);text_c(14+s*14,6,&FONT_T,n,SOUND_GRAY);}
  CHECK(!memcmp(fb+212*240,cv_px,240*16*sizeof(uint16_t)));
 }
-/* Compare every interactive slab with its unlabelled native surface, retaining
- * only the real text, readout and value meter. Each slab is 227x19 inside its
- * outline, so even its complete interior is below the 12%-of-LCD area limit. */
+/* Sample the glyph coverage inside a known caption slot, including soft edges. */
+static void check_list_text(const felucca_font_t *font, const char *text, int x, int y,
+                            uint16_t ink, uint16_t face)
+{
+    int width = tw(font, text), height = font_live(font)->h, pixels = 0;
+    CHECK(x >= 8 && x + width <= 226);
+    cv_begin(240, height, face);
+    cv_text(0, 0, font, text, ink);
+    for (int dy = 0; dy < height; ++dy)
+        for (int dx = 0; dx < width; ++dx) {
+            uint16_t expected = cv_px[dy * 240 + dx];
+            if (expected == swap16(face)) continue;
+            if (fb[(y + dy) * 240 + x + dx] != expected)
+                fprintf(stderr, "Missing list caption %s at (%d,%d)\n", text, x, y);
+            CHECK(fb[(y + dy) * 240 + x + dx] == expected);
+            ++pixels;
+        }
+    CHECK(pixels > 0);
+}
+
 static void check_list_slab(int displayed, int y)
 {
     pref_t r = list_rows[displayed];
     if (r.kind == R_HDR) return;
     int selected = displayed == ui.list_sel;
     uint16_t face = selected ? dim(part_col(),6) : SOUND_FACE;
-    cv_begin(240, 23, C_BLACK);
-    surface_panel(3, 1, 229, 21, face, selected ? part_col() : 0);
-    int xmin = 231, xmax = 3, ymin = 21, ymax = 1;
-    for (int dy = 2; dy <= 20; ++dy) {
-        for (int x = 4; x <= 230; ++x) {
-            if (fb[(y + dy) * 240 + x] == cv_px[dy * 240 + x]) continue;
-            if (x < xmin) xmin = x;
-            if (x > xmax) xmax = x;
-            if (dy < ymin) ymin = dy;
-            if (dy > ymax) ymax = dy;
-        }
-    }
-    int area = xmin <= xmax ? (xmax - xmin + 1) * (ymax - ymin + 1) : 0;
-    if (100 * area < 70 * (227 * 19))
-        fprintf(stderr, "Underfilled list row %s (%d, %d) bounds %d,%d to %d,%d\n",
-                pref_name(r), ui.part, displayed, xmin, ymin, xmax, ymax);
-    CHECK(100 * area >= 70 * (227 * 19));
+    CHECK(fb[(y + 2) * 240 + 3] == swap16(face));
+    CHECK(fb[(y + 3) * 240 + 3] == swap16(selected ? part_col() : face));
+    CHECK(fb[(y + 20) * 240 + 3] == swap16(face));
+    CHECK(fb[(y + 21) * 240 + 3] == swap16(SOUND_EDGE));
 
-    /* The 909 descriptor spells this value Diode. Its face has a lowercase
-     * d, so a naive draw would literally produce a mixture of cases. */
     const x0x_param_t *d = pref_desc(r);
-    if (ui.part == PART_909 && selected && d && d->names &&
-        !strcmp(d->names[pref_get(r)], "Diode")) {
-        cv_begin(240, 23, face);
-        text_r(226, vc(&FONT_B, 4, 18), &FONT_B, "DIODE", C_WHITE);
-        int pixels = 0;
-        for (int dy = 2; dy <= 20; ++dy)
-            for (int x = 180; x < 226; ++x) {
-                uint16_t expected = cv_px[dy * 240 + x];
-                if (expected == swap16(face)) continue;
-                ++pixels;
-                CHECK(fb[(y + dy) * 240 + x] == expected);
-            }
-        CHECK(pixels > 0);
+    int has_bar = d && !d->names && d->max >= 24;
+    int height = has_bar ? 16 : 21;
+    const felucca_font_t *font = selected ? &FONT_B : &FONT_S;
+    list_naming = 1;
+    const char *label = caps_of(pref_name(r));
+    list_naming = 0;
+    int label_end = 8 + tw(font, label);
+    check_list_text(font, label, 8, vc(font, y + 1, height), selected ? C_WHITE : C_GRAY, face);
+    if (r.kind == R_ACT || r.kind == R_SECTION) return;
+
+    char value[36], unit[8];
+    pref_value(r, value, unit);
+    if (r.kind == R_ENG && d && d->names) put_s(value, caps_of(value));
+    if (r.kind == R_BPRESET) {
+        const char *name = original_sound_name((unsigned)engine_bass_requested_bank(r.b),
+                                               (unsigned)engine_bass_requested_preset(r.b));
+        put_s(value, caps_of(name ? name : "USER"));
+    }
+    /* Literal witness for the descriptor's mixed-case "Diode". */
+    if (ui.part == PART_909 && selected && d && d->names && !strcmp(d->names[pref_get(r)], "Diode"))
+        CHECK(!strcmp(value, "DIODE"));
+    int right = 226 - tw(&FONT_XS, unit) - (unit[0] ? 2 : 0);
+    int room = right - label_end - 8;
+    if (tw(font, value) > room) font = tw(&FONT_XS, value) <= room ? &FONT_XS : &FONT_T;
+    int value_y = vc(font, y + 1, height);
+    check_list_text(font, value, right - tw(font, value), value_y, selected ? C_WHITE : C_HI, face);
+    if (unit[0])
+        check_list_text(&FONT_XS, unit, right + 2, base_y(font, value_y, &FONT_XS),
+                        selected ? C_WHITE : C_GRAY, face);
+    if (has_bar) {
+        int value_i = pref_get(r);
+        int fill = value_i ? 3 + value_i * 67 / d->max : 0;
+        for (int x = 0; x < 70; ++x)
+            CHECK(fb[(y + 19) * 240 + 108 + x] == swap16(x < fill ? (selected ? part_col() : C_DIM) : C_LINE));
     }
 }
 
 /* Replay every selectable row of the ordinary drum and bass parts through SCALE and K2.
  * A seven- or eight-row list formerly stopped before the lower LCD strip. */
-static void check_list_spacing(void)
+static void check_list_spacing(int light)
 {
     unsigned captured = 0;
     for (int part = PART_909; part <= PART_303B; ++part) {
         int voices = part < NKIT ? NDRUM : 1;
         for (int voice = 0; voice < voices; ++voice) {
             setup(V_PART, part);
+            pref_set(PR(R_PALETTE, 0, 0, 0), light ? 5 : 0);
             if (part < NKIT) ui.sel[part] = (uint8_t)voice;
             build_pages();
             button_tap(B_SEL);
             CHECK(ui.overlay == O_LIST);
+            if (part == PART_909 && voice == DR_BD) {
+                int diode = 0;
+                for (int i = 0; i < ui.list_n; ++i) {
+                    const x0x_param_t *d = pref_desc(list_rows[i]);
+                    if (d && d->names && !strcmp(d->names[0], "Diode")) {
+                        pref_set(list_rows[i], 0);
+                        ++diode;
+                    }
+                }
+                CHECK(diode == 1);
+            }
             for (;;) {
                 unsigned row = ui.list_sel;
                 ui_frame();
@@ -119,7 +154,7 @@ static void check_list_spacing(void)
             CHECK(ui.overlay == O_NONE);
         }
     }
-    printf("Drum and bass lists: %u complete physical selection frames passed panel and empty-band limits\n", captured);
+    printf("Drum and bass lists, palette %d: %u complete selection frames passed captions, focus and empty bands\n", light, captured);
 }
 int main(void)
 {
@@ -136,7 +171,7 @@ int main(void)
    enc_acc[EN_SELECT]=1;ui_input_only();
   }
  }
- check_list_spacing();
+ for(int light=0;light<2;light++)check_list_spacing(light);
  fprintf(stderr,"KIT_SECTION_STATES=%u failures=%u checks=%u\n",states,failures,checks);
  CHECK(!failures);puts("PASS CP/MA real framebuffer SOUND/KIT page association, both palettes, physical navigation/held/released and full step lane");return 0;
 }
