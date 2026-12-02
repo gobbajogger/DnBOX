@@ -536,7 +536,7 @@ static int fx_comp_zero_words(const float *p, unsigned n)
 }
 static int fx_comp_settled_zero(const fxbus_t *f, const float *l, const float *r, int n)
 {
-    return n >= 32 && fx_comp_zero_words(&f->comp_det, 1) &&
+    return n >= 24 && fx_comp_zero_words(&f->comp_det, 1) &&
         fx_comp_zero_words(&f->comp_env_db, 1) &&
         fx_comp_zero_words(l, (unsigned)n) &&
         (!r || fx_comp_zero_words(r, (unsigned)n));
