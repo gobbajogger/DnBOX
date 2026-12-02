@@ -4,8 +4,19 @@
 /* Complete materials follow the existing revision-13 palette byte. */
 static uint8_t ui_theme_light;
 static const uint16_t ui_material[2][16] = {
-    {RGB(5,10,13),RGB(16,26,31),RGB(38,56,61),RGB(28,44,49),RGB(7,14,17),RGB(2,4,6),RGB(37,59,45),RGB(62,92,64),RGB(21,39,27),RGB(224,235,214),RGB(222,231,223),RGB(156,170,168),RGB(128,146,148),RGB(40,56,61),RGB(143,191,121),RGB(196,155,69)},
-    {RGB(236,239,232),RGB(250,252,246),RGB(180,193,180),RGB(210,220,206),RGB(166,181,163),RGB(146,161,144),RGB(205,223,196),RGB(88,121,74),RGB(147,176,133),RGB(24,41,31),RGB(24,41,31),RGB(64,81,62),RGB(80,97,77),RGB(180,193,180),RGB(36,91,43),RGB(130,84,14)}
+    {
+        /* The dark face also backs the preblended BREAK chance glyph. */
+        RGB(8,12,16), RGB(16,26,31), RGB(56,64,69), RGB(42,48,53), RGB(28,34,38), RGB(5,8,11),
+        RGB(34,45,49), RGB(139,150,155), RGB(49,59,64),
+        RGB(236,240,240), RGB(233,238,238), RGB(174,183,184), RGB(153,163,165), RGB(56,64,69),
+        RGB(143,191,121), RGB(196,155,69)
+    },
+    {
+        RGB(240,237,230), RGB(250,248,241), RGB(188,188,179), RGB(214,211,203), RGB(171,172,164), RGB(153,155,146),
+        RGB(226,226,217), RGB(91,101,96), RGB(145,153,148),
+        RGB(30,36,35), RGB(30,36,35), RGB(63,72,69), RGB(76,84,81), RGB(188,188,179),
+        RGB(36,91,43), RGB(130,84,14)
+    }
 };
 #define UI_N_BASE ui_material[ui_theme_light][0]
 #define UI_N_FACE ui_material[ui_theme_light][1]

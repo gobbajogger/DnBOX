@@ -6469,23 +6469,19 @@ static UI_DRAW int ui_position_badge(int glyph,int position,int queued,uint16_t 
     }
     return x;
 }
-/* Shared flat surface: consistent rounded outline, no per-edge bevel or glare.
- * Callers retain their selected face/edge colors and exact control geometry. */
 enum { UI_PANEL_RADIUS = 8 };
-static UI_DRAW void surface_panel(int x,int y,int w,int h,int active,uint16_t face,uint16_t edge,uint16_t side)
+/* A shared face and lower rule align adjacent groups. The focus bar fits
+ * inside the existing left gutter without moving any control. */
+static UI_DRAW void surface_panel(int x,int y,int w,int h,uint16_t face,uint16_t focus)
 {
-    int r=UI_PANEL_RADIUS;
-    (void)active; (void)side;
-    if(w<=0 || h<=0) return;
-    if(r>(w-1)/2) r=(w-1)/2;
-    if(r>(h-1)/2) r=(h-1)/2;
-    rbox(x,y,w,h,r,edge);
-    if(w>2 && h>2) rbox(x+1,y+1,w-2,h-2,r>0?r-1:0,face);
+    if (w <= 0 || h <= 0) return;
+    cv_rect(x,y,w,h,face);
+    if (h > 1) cv_rect(x,y+h-1,w,1,SOUND_EDGE);
+    if (focus && h > 4) cv_rect(x,y+2,1,h-4,focus);
 }
 static UI_DRAW void night_panel(int x,int y,int w,int h,int active)
 {
-    surface_panel(x,y,w,h,active,active?SOUND_SELECT:SOUND_FACE,
-                  active?SOUND_SELECT_EDGE:SOUND_EDGE,active?SOUND_SELECT_SIDE:SOUND_SIDE);
+    surface_panel(x,y,w,h,active?SOUND_SELECT:SOUND_FACE,active?SOUND_SELECT_EDGE:0);
 }
 #define sound_slab night_panel
 
@@ -6669,7 +6665,6 @@ static UI_DRAW void draw_header(void)
         if(mix_kit>=0)name=pg.title[cur_page()];
         if(clip_mode)name="LP";
         if(pickup)name=ui.msg;
-        sound_slab(0,0,240,HDR_H,0);
         /* R22 r20 header: engine + voice in the part colour, not a filled badge. */
         cv_text_clip(4,free_mode&&!pickup&&!clip_mode?4:2,pickup?&FONT_S:free_mode&&!clip_mode?&FONT_T:&FONT_B,name,pickup?C_AMB:mix_kit>=0?DRUM_MIX_ACCENT:part_view()?part_col():SOUND_WHITE,4,125);
         if((pickup || clip_mode) && ss!=SAVE_SAVED) {
@@ -6762,7 +6757,7 @@ static UI_DRAW void draw_drum(int band)
         if (y < -DROW || y >= BAND_H)
             continue;
         if (sel)
-            surface_panel(0,y-1,32,DROW,1,col,col,dim(col,5));
+            surface_panel(0,y-1,32,DROW,col,C_BLACK);
         uint16_t ink = sel ? C_BLACK : v < NDRUM ? C_GRAY : C_WHITE;
         if (v < NDRUM)
             dv_body_pictogram(engine,v,-18,y-12,.23f,0,ink);
@@ -7154,8 +7149,7 @@ static UI_DRAW void draw_part_sound(int band)
         char t[32];
         if (p>=pg.n || y+height<=0 || y>=(band==2?KNOB_H:BAND_H)) continue;
         if (night) sound_slab(3,y,234,height,active);
-        else surface_panel(3,y,234,height,active,active?col:SOUND_FACE,
-                           active?blend(col,C_WHITE,5):SOUND_EDGE,active?dim(col,8):SOUND_SIDE);
+        else surface_panel(3,y,234,height,active?col:SOUND_FACE,active?C_BLACK:0);
         put_s(put_s(put_i(t,(tail ? p : row)+1),"  "),matrix_group(p));
         cv_text(8,y,&FONT_T,t,label);
         if (adsr_row(p)) { draw_adsr_inline(p,active,y+off,height,off); continue; } /* graph replaces A/D/S/R, any row */
@@ -7410,8 +7404,7 @@ static UI_DRAW void draw_song(int band)
         }
         if (k > sg->len || k >= NSONG)
             break;
-        surface_panel(0,y,236,11,k==ui.song_sel,k==ui.song_sel?SOUND_SELECT:SOUND_FACE,
-                      k==ui.song_sel?SOUND_SELECT_EDGE:SOUND_EDGE,SOUND_SIDE);
+        night_panel(0,y,236,11,k==ui.song_sel);
         put_i(t, k + 1);
         cv_text(4, vc(&FONT_XS, y, 11), &FONT_XS, t, k == ui.song_sel ? C_WHITE : C_GRAY);
         if (seq.song_on && seq.playing && k == seq.song_pos)
@@ -7622,8 +7615,8 @@ static UI_DRAW void draw_mix(int band)
             p = part_at(pos);
             int x = 6 + pos * 38, lvl = proj.sound.v[T_MIX][p][0], pk = eng_peak[p] * 64 / 32768;
             int selected=cur_page()==0 && p==ui.mixsel;
-            surface_panel(x-2,0,30,BAND_H,selected,selected?dim(PART_COL[p],3):SOUND_FACE,
-                          selected?PART_COL[p]:SOUND_EDGE,SOUND_SIDE);
+            surface_panel(x-2,0,30,BAND_H,selected?dim(PART_COL[p],3):SOUND_FACE,
+                          selected?PART_COL[p]:0);
             rbox(x + 10, 4, 6, 64, 3, C_LINE);
             if (pk > 1)
                 rbox(x + 10, 68 - pk, 6, pk, 3, part_muted(p) ? C_DIM : PART_COL[p]);
@@ -7993,8 +7986,7 @@ static UI_DRAW void draw_list(int band)
         d = pref_desc(r);
         int has_bar = d && !d->names && d->max >= 24;
         int inset = has_bar ? 0 : 3;
-        surface_panel(3,y+1,229,21+extra,sel,sel?dim(part_col(),6):SOUND_FACE,
-                      sel?part_col():SOUND_EDGE,SOUND_SIDE);
+        surface_panel(3,y+1,229,21+extra,sel?dim(part_col(),6):SOUND_FACE,sel?part_col():0);
         list_naming = 1;
         const char *row_name = caps_of(pref_name(r));
         list_naming = 0;

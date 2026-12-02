@@ -24,14 +24,24 @@ static void shared_plane(void){
  blit_hash[3]=0;draw_knobs();CHECK(!memcmp(saved_strip,fb+KNOB_Y*240,sizeof saved_strip));
 }
 static void flat_surface_contract(void){
- static uint16_t actual[240*80];
- for(int active=0;active<2;active++){
-  cv_begin(240,80,C_BLACK);
-  surface_panel(3,2,234,68,active,SOUND_FACE,SOUND_EDGE,SOUND_SIDE);
-  memcpy(actual,cv_px,sizeof actual);
-  cv_begin(240,80,C_BLACK);
-  rbox(3,2,234,68,8,SOUND_EDGE);rbox(4,3,232,66,7,SOUND_FACE);
-  CHECK(!memcmp(actual,cv_px,sizeof actual));
+ for(int light=0;light<2;light++){
+  setup(V_SONG,PART_909);
+  palette_set(light?5:0);
+  ui.song_sel=0;
+  draw_header();draw_main();
+  for(int x=0;x<240;x++){
+   CHECK(fb[x]==swap16(SOUND_FACE));
+   CHECK(fb[(HDR_H-1)*240+x]==swap16(SOUND_EDGE));
+  }
+  const int selected_row=MAIN_Y+11;
+  CHECK(fb[selected_row*240]==swap16(SOUND_SELECT));
+  for(int y=selected_row+2;y<selected_row+9;y++){
+   CHECK(fb[y*240]==swap16(SOUND_SELECT_EDGE));
+   CHECK(fb[y*240+1]==swap16(SOUND_SELECT));
+   CHECK(fb[y*240+235]==swap16(SOUND_SELECT));
+   CHECK(fb[y*240+236]==swap16(C_BLACK));
+  }
+  CHECK(fb[(selected_row+10)*240]==swap16(SOUND_EDGE));
  }
 }
 static void bounded_selected_surfaces(void){
@@ -48,8 +58,8 @@ static void bounded_selected_surfaces(void){
   }
  }
  cv_begin(240,80,C_BLACK);
- surface_panel(2,3,0,11,1,SOUND_SELECT,SOUND_SELECT_EDGE,SOUND_SIDE);
- surface_panel(2,3,19,0,1,SOUND_SELECT,SOUND_SELECT_EDGE,SOUND_SIDE);
+ surface_panel(2,3,0,11,SOUND_SELECT,SOUND_SELECT_EDGE);
+ surface_panel(2,3,19,0,SOUND_SELECT,SOUND_SELECT_EDGE);
  for(int i=0;i<240*80;i++)CHECK(cv_px[i]==swap16(C_BLACK));
 }
 static void break_actual_bank_feedback(void){
