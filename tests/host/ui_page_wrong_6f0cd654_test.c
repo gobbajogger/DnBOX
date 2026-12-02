@@ -132,11 +132,34 @@ static void master_wave_status(int light)
 {
     uint16_t master[240 * BAND_H];
     paint(V_MIX, PART_909, MIX_FIRST_KIT_PAGE + NKIT, 0, light);
+    const uint16_t trace = swap16(part_col());
+    for (int x = 4; x < 12; ++x) {
+        CHECK(at(x, MAIN_Y + 59) == trace);
+        CHECK(at(x, MAIN_Y + 65) != trace);
+    }
     shot(light ? "master-light" : "master-dark");
     memcpy(master, fb + (MAIN_Y + BAND_H) * 240, sizeof master);
     paint(V_MIX, PART_909, MIX_FIRST_KIT_PAGE + NKIT + 1, 0, light);
     shot(light ? "wave-light" : "wave-dark");
     CHECK(!memcmp(master, fb + (MAIN_Y + BAND_H) * 240, sizeof master));
+}
+
+static void mixer_strip_names_fit(int light)
+{
+    paint(V_MIX, PART_909, 0, 0, light);
+    for (int voice = 0; voice < 2; voice++) {
+        int32_t audio[512];
+        CHECK(engine_bass_select_preset(voice, ORIGINAL_SOUND_SYNTHONE, 0, &proj.sound) == 0);
+        for (int n = 0; n < 128 && engine_bass_preset_pending(voice); n++)
+            engine_render(audio, 256);
+        CHECK(engine_bass_bank(voice) == ORIGINAL_SOUND_SYNTHONE);
+    }
+    const char *names[NPARTS];
+    mix_strip_names(names);
+    for (int pos = 0; pos < NPARTS; pos++) CHECK(tw(&FONT_T, names[pos]) <= 34);
+    CHECK(strcmp(names[part_position(PART_303A)], names[part_position(PART_303B)]));
+    repaint();
+    shot(light ? "mixer-two-synth-one-light" : "mixer-two-synth-one-dark");
 }
 
 static int selected_word_row(int x0, int x1, int from_bottom)
@@ -222,6 +245,7 @@ int main(void)
         break_rate(light);
         mix_level(light);
         master_wave_status(light);
+        mixer_strip_names_fit(light);
         settings_row(light);
         song_pill(light);
         song_row_clearance(light);

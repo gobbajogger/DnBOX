@@ -36,6 +36,13 @@ static void resume_scrolled_section(void)
  CHECK(ui.glo_section==-1 && ui.list_sel==2);
  button_tap(B_GLO);
  CHECK(ui.view==V_SEQ);
+ button_tap(B_GLO);
+ CHECK(ui.list_sel==2);
+ list_move(1);
+ CHECK(ui.list_sel==3);
+ button_tap(B_GLO);
+ button_tap(B_GLO);
+ CHECK(ui.glo_section==-1 && ui.list_sel==3);
 }
 int main(void){
  resume_scrolled_section();

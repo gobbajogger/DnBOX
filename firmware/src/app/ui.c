@@ -2490,7 +2490,9 @@ static void global_section(int g)
 static void global_remember_cursor(void)
 {
     int section = ui.glo_section;
-    if (section >= 0 && section < 6) {
+    if (section < 0) {
+        ui.glo_index = ui.list_sel;
+    } else if (section < 6) {
         ui.glo_sel[section] = ui.list_sel;
         ui.glo_top[section] = ui.list_top;
     }
@@ -6193,11 +6195,15 @@ static int matrix_three_rows(void)
 static uint16_t dim(uint16_t c, int t) { return blend(C_BLACK, c, t); }
 
 static int32_t tw(const felucca_font_t *f, const char *s) { return text_w(f, s); }
-/* MIX strip names (38 px pitch): the full page name in the caption face.
- * FONT_T CHICAGO is 34 px, so neighbours keep >= 8 px; no short names. */
+enum { MIX_PART_PITCH = 38 };
+/* Keep four pixels of separation even with two copies of a long engine name. */
 static UI_DRAW void mix_strip_names(const char *nm[NPARTS])
 {
-    for (int pos = 0; pos < NPARTS; pos++) nm[pos] = part_display(part_at(pos));
+    for (int pos = 0; pos < NPARTS; pos++) {
+        int part = part_at(pos);
+        const char *name = part_display(part);
+        nm[pos] = tw(&FONT_T, name) <= MIX_PART_PITCH - 4 ? name : part_s(part);
+    }
 }
 
 /* gen_font measures these rows before encoding the bitmap, identically for
@@ -7657,7 +7663,7 @@ static UI_DRAW void draw_mix(int band)
      * overwrite + wall-clock sample keeps geometry stable and dirties ~one column. */
     if (band == 0 && master) {
         night_panel(3, 1, 198, 66, 0);
-        enum { HIST_N = 98, HIST_MS = 20 };             /* ~2 s window; never shrink width */
+        enum { HIST_N = 98, HIST_MS = 20, HIST_BOTTOM = 59, HIST_H = 50 };
         static uint8_t hist[HIST_N];
         static uint32_t hw, hist_ms;                    /* hw was uint8_t: ring broke every 256 */
         static uint16_t peak_hold;
@@ -7668,14 +7674,14 @@ static UI_DRAW void draw_mix(int band)
         if ((uint16_t)pk > peak_hold)
             peak_hold = (uint16_t)pk;
         if (!hist_ms || (int32_t)(now - hist_ms) >= HIST_MS) {
-            hist[hw % (uint32_t)HIST_N] = (uint8_t)(peak_hold * 62 / 32768);
+            hist[hw % (uint32_t)HIST_N] = (uint8_t)(peak_hold * HIST_H / 32768);
             hw++;
             peak_hold = 0;
             hist_ms = now;                             /* one column per paint when overdue */
         }
         for (x = 0; x < HIST_N; x++) {
             int h = hist[x];
-            cv_rect(4 + x * 2, 65 - h, 2, h + 1, part_col());
+            cv_rect(4 + x * 2, HIST_BOTTOM - h, 2, h + 1, part_col());
         }
     }
     if (band == 0 && wave)
@@ -7683,7 +7689,7 @@ static UI_DRAW void draw_mix(int band)
     if (band == 0 && !master && !wave) {               /* channel strips */
         for (int pos = 0; pos < NPARTS; pos++) {
             p = part_at(pos);
-            int x = 6 + pos * 38, lvl = proj.sound.v[T_MIX][p][0], pk = eng_peak[p] * 64 / 32768;
+            int x = 6 + pos * MIX_PART_PITCH, lvl = proj.sound.v[T_MIX][p][0], pk = eng_peak[p] * 64 / 32768;
             int selected=cur_page()==0 && p==ui.mixsel;
             surface_panel(x-2,0,30,BAND_H,selected?dim(PART_COL[p],3):SOUND_FACE,
                           selected?PART_COL[p]:SOUND_EDGE);
@@ -7712,7 +7718,7 @@ static UI_DRAW void draw_mix(int band)
             mix_strip_names(nm);
             for (int pos = 0; pos < NPARTS; pos++) {
                 p = part_at(pos);
-                text_c(6 + pos * 38 + 13, 1, &FONT_T, nm[pos], part_muted(p) ? C_GRAY : PART_COL[p]);
+                text_c(6 + pos * MIX_PART_PITCH + 13, 1, &FONT_T, nm[pos], part_muted(p) ? C_GRAY : PART_COL[p]);
             }
         }
         night_panel(0,14,118,31,0);
