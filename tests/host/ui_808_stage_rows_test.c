@@ -92,7 +92,7 @@ int main(void){
    * its decay coefficient uses .0385 of that, 99% fall takes ln(100). */
   CHECK((int)(350.*pow(8.,64./127.)*.0385*log(100.)+.5)==177);
   expect_ink(227-tw(&FONT_T,"177ms"),132,"177ms",SOUND_INK);
-  expect_ink(11,200,"HANDCLAP 808/7",part_col());
+  expect_ink(11,180,"HANDCLAP 808/7",part_col());
   char name[64];snprintf(name,sizeof name,"clap-two-real-owners-theme%d",light);shot(name);
  }
  /* The alternate selected owner must retain one AD graph and both bindings. */

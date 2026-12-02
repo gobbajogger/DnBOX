@@ -163,7 +163,8 @@ def instrument(root):
         p.write_text(s)
     # Calm-page text mutants: a knob-number prefix, a listed abbreviation, a repeated label.
     p=root/'firmware/src/app/ui_drum_voice.inc';s=p.read_text()
-    s=once(s,'put_s(caption,"DECAY ")','put_s(caption,getenv("KPREFIX_MUTATE")?"K5 DECAY ":"DECAY ")');p.write_text(s)
+    a='cv_text(12,48-off,&FONT_T,"DECAY",SOUND_GRAY);'
+    s=once(s,a,a.replace('"DECAY"','getenv("KPREFIX_MUTATE")?"K5 DECAY":"DECAY"'));p.write_text(s)
     p=root/'firmware/src/app/ui.c';s=p.read_text()
     # KNOBGROUP_MUTATE drops SuperJ6's last group (LFO/CHORUS): four controls unreachable.
     s=once(s,'                pref_t refs[4];\n                for (int col = 0; col < 4; col++) refs[col] = rows[row][col] < 0','                pref_t refs[4];\n                if(getenv("KNOBGROUP_MUTATE") && kind == ORIGINAL_SOUND_JUNO && row == count - 1) continue;\n                for (int col = 0; col < 4; col++) refs[col] = rows[row][col] < 0')

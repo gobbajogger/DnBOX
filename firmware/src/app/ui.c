@@ -7016,15 +7016,11 @@ static UI_DRAW const char *matrix_group(int page)
 /* Describe only mapped slots; sparse rows keep their physical knob numbers. */
 static UI_DRAW void matrix_knob_caption(char *text, int page)
 {
-    text[0]=0;
-#if X0X_S1C && X0X_SYNTHONE_PATCH
-    if(s1_direct_editor()) {
-        int last=3;while(last && pg.r[page][last].kind==R_NONE)last--;
-        put_s(text,"K5");if(last)put_i(put_s(text+2,"-K"),5+last);
-    }
-#else
-    (void)page;
-#endif
+    int last=3;
+    while(last && pg.r[page][last].kind==R_NONE)last--;
+    int first=X0X_SMK_CAPTIONS?5:1;
+    char *q=put_i(put_s(text,"K"),first);
+    if(last)put_i(put_s(q,"-K"),first+last);
 }
 
 static UI_DRAW void draw_drum_voice(int band);
@@ -7055,7 +7051,7 @@ static UI_DRAW void draw_init_selector(int band)
 {
     int off = band * BAND_H;
     for (int k = 0; k < 3; ++k) {
-        int y = 4 + 67*k - off;
+        int y = 4 + 57*k - off;
         if (y + 66 <= 0 || y >= (band == 2 ? KNOB_H : BAND_H)) continue;
         pref_t r = pg.r[cur_page()][k];
         char label[24], num[36], unit[8];
@@ -7071,7 +7067,7 @@ static UI_DRAW void draw_init_selector(int band)
             glyph = !strcmp_s(num, "READY") ? UI_G_CHECK : UI_G_HOLD;
         }
         int selected = ui.overlay == O_LIST ? k == ui.list_sel : k == 0;
-        sound_slab(3, y, 234, 66, selected);
+        cv_rect(3, y, 234, 56, selected ? SOUND_SELECT : SOUND_FACE);
         uint16_t ink = selected ? SOUND_INK : SOUND_WHITE;
         cv_text(12, y+3, &FONT_XS, label, ink);
         ui_pictogram(103, y+22, glyph, 2, ink);
@@ -7081,6 +7077,74 @@ static UI_DRAW void draw_init_selector(int band)
     if (band == 2) sound_step_footer();
 }
 #endif
+/* The two footer names follow the same wrapping page order as the encoder.
+ * A Synth One family boundary points into the adjacent section's actual bank. */
+static UI_DRAW const char *editor_bank_name(int page)
+{
+    if(is_drum()) return pg.group[page]==GR_KIT?"KIT":
+        drum_amp_ref(pg.r[page][0])?"AMP ENVELOPE":"SOUND";
+    return matrix_group(page);
+}
+
+static UI_DRAW const char *editor_neighbor(int direction)
+{
+    int page=cur_page()+direction;
+    if(page>=0 && page<pg.n)return editor_bank_name(page);
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if(is_303() && s1_direct_editor()){
+        unsigned group=(s1_panel_group[bidx()]+direction)&(S1_UI_GROUPS-1u);
+#if !X0X_ARP_HOOKS
+        if(group==S1_UI_ARP)group=(group+direction)&(S1_UI_GROUPS-1u);
+#endif
+        if(group==S1_UI_SOUND)return "SOUND";
+        if(group==S1_UI_ARP)return direction>0?"ARPEGGIATOR":"ARP STEPS";
+        unsigned row=s1_editor_family_rows[group]+1;
+        if(direction<0){
+            unsigned last=row;
+            while(++row<S1_EDITOR_ROWS && s1_editor_controls[row][0]!=255)
+                if(s1_editor_controls[row][0]==254)last=row;
+            row=last;
+        }
+        return s1_editor_name(s1_editor_controls[row]);
+    }
+#endif
+    return editor_bank_name(direction<0?pg.n-1:0);
+}
+
+static UI_DRAW void editor_neighbors(int off)
+{
+    int y=199-off;
+    cv_rect(3,y-3,234,16,SOUND_FACE);
+    cv_rect(3,y-4,234,1,SOUND_EDGE);
+    nav_arrow(8,y+2,-1,SOUND_GRAY);
+    cv_text(17,y,&FONT_T,editor_neighbor(-1),SOUND_GRAY);
+    text_r(223,y,&FONT_T,editor_neighbor(1),SOUND_GRAY);
+    nav_arrow(227,y+2,1,SOUND_GRAY);
+}
+
+enum { NO_CONTEXT_ENV=-1, S1_FILTER_CONTEXT=-2, S1_AMP_CONTEXT=-3 };
+
+/* Use the voice's native envelope only on banks shaping that sound. The
+ * compact Synth One editor materializes one family at a time. Its two named
+ * previews read the same DSP snapshot as the full envelope banks. */
+static UI_DRAW int editor_context_env(int page)
+{
+    int bank=engine_bass_bank(bidx());
+#if X0X_S1C && X0X_SYNTHONE_PATCH
+    if(bank==ORIGINAL_SOUND_SYNTHONE){
+        int family=s1_panel_group[bidx()];
+        if(family==3)return S1_FILTER_CONTEXT;
+        return family<=2 || family==7?S1_AMP_CONTEXT:NO_CONTEXT_ENV;
+    }
+#endif
+    if(bank==ORIGINAL_SOUND_JUNO && page<2)return 2;
+    if(bank==ORIGINAL_SOUND_CHICAGO && (page==0 || page==4))return 3;
+#if X0X_SYNTHONE_PATCH && !X0X_S1C
+    if(bank==ORIGINAL_SOUND_SYNTHONE && page<2)return page?2:3;
+#endif
+    return NO_CONTEXT_ENV;
+}
+
 static UI_DRAW void draw_part_sound(int band)
 {
 #if X0X_SYNTHONE_PATCH && !X0X_S1C
@@ -7095,81 +7159,40 @@ static UI_DRAW void draw_part_sound(int band)
 #endif
         engine_bass_bank(bidx()) == ORIGINAL_SOUND_SYNTHONE) {
         draw_init_selector(band);
+        editor_neighbors(HDR_H+band*BAND_H);
         return;
     }
 #endif
-    int page=cur_page(), first=page/4*4, row, k, off=band*BAND_H;
-    int three=matrix_three_rows(), night=three || X0X_ORIGINAL_SYNTH;
-    int rows=three?3:4, height=three?66:49, step=three?67:50;
-#if X0X_S1C && X0X_SYNTHONE_PATCH
-    if (s1_direct_editor()) { first=0; rows=pg.n; step=201/rows; height=step-1; }
-#endif
-    /* A partial final bank shares preceding rows with the previous view.
-     * Keep the selected page and its physical encoder bindings unchanged. */
-    int tail = pg.n >= rows && first + rows > pg.n;
-    if (tail) first = pg.n - rows;
+    int page=cur_page(), off=HDR_H+band*BAND_H;
     uint16_t col=matrix_col();
-    if(night) cv_rect(0,0,240,band==2?KNOB_H:BAND_H,SOUND_BASE);
-    for (row=0;row<rows;row++) {
-        int p=first+row, y=4+row*step-off, active=p==page;
-        uint16_t label=night?(active?SOUND_INK:SOUND_GRAY):(active?C_BLACK:C_GRAY);
-        char t[32];
-        if (p>=pg.n || y+height<=0 || y>=(band==2?KNOB_H:BAND_H)) continue;
-        if (night) sound_slab(3,y,234,height,active);
-        else surface_panel(3,y,234,height,active?col:SOUND_FACE,active?C_BLACK:0);
-        put_s(put_s(put_i(t,(tail ? p : row)+1),"  "),matrix_group(p));
-        cv_text(8,y,&FONT_T,t,label);
-        if (adsr_row(p)) { draw_adsr_inline(p,active,y+off,height,off); continue; } /* graph replaces A/D/S/R, any row */
-        if (active) {
-            char knobs[20];matrix_knob_caption(knobs,p);
-            text_r(232,y,&FONT_T,knobs,label);
+    cv_rect(3,23-off,234,172,SOUND_FACE);
+    cv_text(9,25-off,&FONT_B,editor_bank_name(page),col);
+    char knobs[16];matrix_knob_caption(knobs,page);
+    text_r(230,28-off,&FONT_T,knobs,SOUND_GRAY);
+    cv_rect(3,44-off,234,1,SOUND_EDGE);
+
+    if(adsr_row(page)) {
+        draw_adsr_inline(page,1,47,145,off);
+    } else {
+        int count=4;
+        while(count>1 && pg.r[page][count-1].kind==R_NONE)count--;
+        int context=editor_context_env(page);
+        int height=context==NO_CONTEXT_ENV?148:90;
+        for(int k=0;k<count;k++) {
+            int x=4+232*k/count, right=4+232*(k+1)/count, y=46-off;
+            if(k)cv_rect(x-1,y+4,1,height-8,SOUND_LINE);
+            if(y+height>0 && y<(band==2?KNOB_H:BAND_H))
+                draw_param_widget(pg.r[page][k],x,y,right-x,1,col,height,1);
         }
-        /* Original page descriptors keep all their mapped knobs on the left.
-         * Spread those same controls across the panel without moving a binding. */
-        int columns = 4;
-        if (X0X_ORIGINAL_SYNTH && pg.r[p][3].kind == R_NONE)
-            columns = pg.r[p][1].kind == R_NONE ? 1 : pg.r[p][2].kind == R_NONE ? 2 : 3;
-        int cell_width = columns == 4 ? 59 : columns == 3 ? 78 : columns == 2 ? 118 : 232;
-        for (k=0;k<columns;k++) {
-            int x=4+k*cell_width;
-            if (k && (pg.r[p][k].kind!=R_NONE
-#if X0X_BASS_PRESET_PREVIEW
-                || (k==2 && pg.r[p][0].kind==R_BENGINE)
-#endif
-                )) cv_rect(x,y+14,1,night?height-18:32,night?(active?SOUND_SELECT_SIDE:SOUND_LINE):(active?dim(col,3):C_LINE));
-            draw_param_widget(pg.r[p][k],x,y,cell_width,active,col,height,night);
+        if(context!=NO_CONTEXT_ENV) {
+            cv_rect(3,137-off,234,1,SOUND_EDGE);
+            const char *name=context==S1_FILTER_CONTEXT?"FILTER ENVELOPE":
+                context==S1_AMP_CONTEXT?"AMP ENVELOPE":matrix_group(context);
+            cv_text(9,140-off,&FONT_T,name,SOUND_GRAY);
+            draw_adsr_inline(context,0,152,41,off);
         }
-#if X0X_BASS_PRESET_PREVIEW
-        if (!X0X_ORIGINAL_SYNTH && pg.r[p][0].kind==R_BENGINE && pg.r[p][3].kind==R_NONE) {
-            int b=bidx(), pending=engine_bass_preset_pending(b), preset=engine_bass_preset_index(b);
-            int edited=engine_bass_preset_edited(b);
-            const char *status=pending?"WAIT":preset<0?"USER":edited?"EDITED":"ACTIVE";
-            const char *reason=pending==2?"WAIT FOR NOTES/TAIL":pending==3?"CENTER PITCH BEND":
-                pending==5?"WAIT FOR INPUT":
-                pending==6?"WAIT FOR UPDATE":"WAIT FOR AUDIO";
-            int iw=pending?9:edited?8:10, vy=y+(night?(pending?31:36):(pending?24:29));
-#if X0X_BASS_TAGGED_SOUND
-            if (engine_bass_sound_bank(&proj.sound,b)<0) {status="UNKNOWN";iw=0;}
-#endif
-            /* K7/K8 stay unmapped. Their shared right half is a status display,
-             * with a compact group measured from the actual text advance and
-             * each primitive's ink width, separated by two pixels. */
-            int gx=180-(tw(&FONT_T,status)+iw+(iw?2:0))/2;
-            uint16_t c=night?(active?SOUND_INK:SOUND_WHITE):(active?C_BLACK:C_HI);
-            text_c(180,y+(night?14:11),&FONT_T,"STATUS",label);
-            cv_text(gx+iw+(iw?2:0),vy,&FONT_T,status,c);
-            if(pending) {
-                cv_line(gx,vy,gx+8,vy,c);cv_line(gx,vy+8,gx+8,vy+8,c);
-                cv_line(gx+1,vy+1,gx+7,vy+7,c);cv_line(gx+7,vy+1,gx+1,vy+7,c);
-                text_c(180,y+(night?49:37),&FONT_T,reason,c);
-            } else if(iw && edited) {
-                cv_line(gx,vy+7,gx+6,vy+1,c);cv_line(gx+1,vy+8,gx+7,vy+2,c);
-            } else if(iw) {
-                cv_line(gx,vy+4,gx+3,vy+7,c);cv_line(gx+3,vy+7,gx+9,vy+1,c);
-            }
-        }
-#endif
     }
+    editor_neighbors(off);
     if(band==2)sound_step_footer();
 
 #if X0X_SYNTHONE_PATCH && !X0X_S1C
@@ -8739,13 +8762,11 @@ static UI_DRAW void draw_s1_control(pref_t r,int val,int x,int y,int width,int h
     const x0x_param_t *d=pref_desc(r);
     unsigned id=r.kind==R_S1PATCH?s1_ref_id(r):255;
     unsigned format=r.kind==R_S1PATCH?(s1_editor_row(r)[1]&15u):0;
-    int cx=x+width/2, gy=y+(height<=66?28:height/2-13), gh=height<=66?12:26;
+    int cx=x+width/2, gy=y+(height<=66?28:height/2-13), gh=height<=66?12:24;
     uint16_t ink=active?SOUND_INK:SOUND_WHITE;
     float q=d->max?(float)val/d->max:0;
-    text_c(cx,y+(height<=100?14:29),&FONT_T,matrix_name(r),active?SOUND_INK:SOUND_GRAY);
-    if(format==S1_UI_WHEEL) {
-        /* A named destination is the complete value; it has no numeric rail. */
-    } else if(format==S1_UI_SWITCH
+    text_c(cx,y+(height<=66?14:height/6-5),&FONT_T,matrix_name(r),active?SOUND_INK:SOUND_GRAY);
+    if(format==S1_UI_SWITCH
 #if X0X_ARP_HOOKS
        || (r.kind==R_ARP && r.a==ARP_F_ON)
 #endif
@@ -8790,15 +8811,11 @@ static UI_DRAW void draw_s1_control(pref_t r,int val,int x,int y,int width,int h
 static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int active, uint16_t col, int height, int night)
 {
     const x0x_param_t *d=pref_desc(r);
-    char num[16],unit[8],value[24];
-    int cx=x+width/2,val,shape=0,mix=0,lv,discrete=0,glyph=GL_NONE,unused=0,orig_glyph=0;
-    const felucca_font_t *font;
-    uint16_t ink=night?(active?SOUND_INK:SOUND_WHITE):(active?C_BLACK:C_WHITE);
-    int value_y=height>49?35:26, bar_y=height-4;
-    if(!d) return;
-    int rate_row = width == 232 && r.kind == R_ENG && r.a == T_303 &&
-        r.c == ORIGINAL_SYNTHONE_CRUSH && engine_bass_sound_bank(&proj.sound,r.b) == ORIGINAL_SOUND_SYNTHONE;
-    val=matrix_value(r);
+    char num[16],unit[8];
+    if(!d)return;
+    int cx=x+width/2, gy=y+height/2-11, vy=y+height-23;
+    int val=matrix_value(r),mix=0,glyph=GL_NONE;
+    uint16_t ink=SOUND_INK;
 #if X0X_S1C && X0X_SYNTHONE_PATCH
     if(s1_direct_editor() && (r.kind==R_S1PATCH
 #if X0X_ARP_HOOKS
@@ -8814,38 +8831,14 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
         /* Original Chicago slots: 13 ON, 14 MODE, 16 SPEED; readout text stays original. */
         if(r.c>=13 && r.c<=16) {
             const ui_original_control_view *o=original_text_view(PR(R_ENG,T_303,r.b,13),matrix_value(PR(R_ENG,T_303,r.b,13)));
-            discrete=orig_glyph=1;
-            if(r.c!=13 && o && !o->arp_on) ink=night?SOUND_DIM:(active?dim(col,4):C_GRAY);
+            if(r.c!=13 && o && !o->arp_on) ink=SOUND_DIM;
             if(r.c==13) glyph=GL_POWER;
             if(r.c==14) { const ui_original_control_view *m=original_text_view(r,val);
                 glyph=m && m->arp_mode==1?GL_DOWN:m && m->arp_mode==2?GL_UP:GL_BOTH; }
             if(r.c==16) glyph=GL_CLOCK;
         }
     }
-    if(0) {
-        if(r.c>=CHI_ARP_SWITCH && r.c<=CHI_ARP_SPEED) {
-            discrete=1;
-            if(r.c!=CHI_ARP_SWITCH && !matrix_value(PR(R_ENG,T_303,r.b,CHI_ARP_SWITCH)))
-                ink=night?SOUND_DIM:(active?dim(col,4):C_GRAY);
-            if(r.c==CHI_ARP_SWITCH) glyph=GL_POWER;
-            if(r.c==CHI_ARP_MODE) glyph=val==CHI_ARP_DOWN?GL_DOWN:val==CHI_ARP_UP?GL_UP:GL_BOTH;
-            if(r.c==CHI_ARP_SPEED) glyph=GL_CLOCK;
-        }
-        if(r.c==CHI_DAMPER) {discrete=1;glyph=GL_PEDAL;}
-        if(r.c==CHI_FX_TYPE) discrete=1;
-        if(r.c==CHI_FX_EDIT1 || r.c==CHI_FX_EDIT2) {
-            int ty=matrix_value(PR(R_ENG,T_303,r.b,CHI_FX_TYPE));
-            if(ty==CHI_FX_OFF || (r.c==CHI_FX_EDIT2 && (ty==CHI_FX_COMP || ty==CHI_FX_DECIM)))
-                {unused=discrete=1;ink=night?SOUND_DIM:(active?dim(col,4):C_GRAY);}
-        }
-    }
-    {
-        int yy=y+(height>49?14:11);
-        uint16_t label = unused ? SOUND_DIM : active ? (night ? SOUND_INK : C_BLACK)
-                                                    : (night ? SOUND_GRAY : C_GRAY);
-        if (rate_row) cv_text(x+8, yy, &FONT_T, matrix_name(r), label);
-        else text_c(cx, yy, &FONT_T, matrix_name(r), label);
-    }
+    text_c(cx,y+height/6-5,&FONT_T,matrix_name(r),SOUND_INK);
 #if X0X_BASS_PRESET_PREVIEW
     if(r.kind==R_BPRESET
 #if X0X_S1C
@@ -8861,9 +8854,9 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
         } else
 #endif
             name = preset_shown(matrix_preset_name(r.b));
-        draw_selector_name(name,cx,y,height,ink);
-        cv_rect(x+8,y+bar_y,width-17,1,night?(active?SOUND_SELECT_SIDE:SOUND_LINE):(active?dim(col,3):C_LINE));
-        if(val>0 && d->max) cv_rect(x+8,y+bar_y,1+(width-18)*(val>d->max?d->max:val)/d->max,1,ink);
+        ui_pictogram(cx-7,gy,pref_read_only(r)?UI_G_LOCK:UI_G_LIST,1,ink);
+        if(tw(&FONT_T,name)<=width-6)text_c(cx,vy,&FONT_T,name,ink);
+        else draw_selector_name(name,cx,vy-34,66,ink);
         return;
     }
 #endif
@@ -8881,10 +8874,10 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
         for (int i=0; i<6; i++) {
             uint16_t color = i<lit ? (active ? SOUND_BASE : SOUND_INK) :
                              i<ceiling ? ink : SOUND_DIM;
-            cv_rect(cx-3*pitch+pitch*i,y+31-2*i,pitch-2,2,color);
+            cv_rect(cx-3*pitch+pitch*i,gy+12-2*i,pitch-2,2,color);
         }
         pref_value_of(r, val, num, unit);
-        strip_value(cx, y+35, num, unit, ink,0);
+        strip_value(cx, vy, num, unit, ink,0);
         return;
     }
     if (r.kind == R_S1PATCH && !r.a && s1_draw_patch && r.c >= 2 && r.c <= 4) {
@@ -8895,64 +8888,37 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
         float hz = params[2] * (1.f - params[4] * (1.f - env));
         hz = fm_minf(22050.f, fm_maxf(64.f, hz));
         int knee = (int)((hz-64.f) * (127.f / (22050.f-64.f)) + .5f);
-        filter_glyph(cx, y+21, 1, knee, (int)(params[3]*(127.f/.98f)+.5f), ink,14);
+        filter_glyph(cx, gy, 1, knee, (int)(params[3]*(127.f/.98f)+.5f), ink,14);
         pref_value_of(r, val, num, unit);
-        strip_value(cx, y+36, num, unit, ink,0);
+        strip_value(cx, vy, num, unit, ink,0);
         return;
     }
 #endif
-    if(r.kind==R_ENG && val>=0 && val<=d->max) shape=wave_shape(r,val,&mix);
-    if(!shape && !unused && val>=0 && orig_strip_slot(r)) {
-        /* Drum parts draw their own rows in draw_drum_voice. */
-        pref_value_of(r,val,num,unit);
-        if (rate_row) {
-            s1_rate_glyph(r,val,x+34,y+23,108,ink);
-            strip_value(x+width-29,y+34,num,unit,ink,0);
-        } else {
-            orig_strip_glyph(r,val,x+3,y+22,ink);
-            if (engine_bass_sound_bank(&proj.sound, r.b) == ORIGINAL_SOUND_JUNO)
-                strip_value_fit(x, y+28, num, unit, ink);
-            else {
-                int inset=14;
-                if (unit[0] && unit[0]!='%') {
-                    int pixels=tw(&FONT_T,num)+tw(&FONT_XS,unit)+1;
-                    int right=(pixels+1)/2+2;          /* clear the next cell divider */
-                    if (right>inset) inset=right;
-                }
-                strip_value(x+width-inset,y+28,num,unit,ink,0);
-            }
-        }
-    } else
+    int shape=wave_shape(r,val,&mix);
+    pref_value_of(r,val,num,unit);
     if(shape) {
         int slot=original_wave_slot((unsigned)engine_bass_sound_bank(&proj.sound,r.b),r.c);
         const ui_original_wave_cache *wave=slot>=0?original_wave_view(r,val):0;
-        uint16_t face=night?(active?SOUND_SELECT:SOUND_FACE):(active?col:SOUND_FACE);
-        if(wave) draw_original_wave(cx-10,y+25,wave,slot,ink,face);
-        else draw_wave_glyph(cx-10,y+((shape==2 || shape==3)?25:28),shape,mix,ink,face);
-        pref_value_of(r,val,num,unit);           /* original readout text */
-        strip_value(cx+17,y+28,num,unit,ink,0);
+        if(wave)draw_original_wave(cx,gy,wave,slot,ink,SOUND_FACE);
+        else draw_wave_glyph(cx,gy,shape,mix,ink,SOUND_FACE);
+    } else if(orig_strip_slot(r))orig_strip_glyph(r,val,cx-13,gy,ink);
+    else if(glyph)matrix_glyph(cx-5,gy,glyph,ink,SOUND_FACE);
+    else if(r.kind==R_BENGINE || r.kind==R_BSTATUS) {
+        int pict=r.kind==R_BENGINE?UI_G_SOUND:
+            !strcmp_s(num,"READY")||!strcmp_s(num,"ACTIVE")?UI_G_CHECK:UI_G_HOLD;
+        ui_pictogram(cx-7,gy,pict,1,ink);
     } else {
-        pref_value_of(r,val,num,unit);
-        if(unused) {put_s(num,"--");unit[0]=0;}
-        else if(orig_glyph) {}
-        else if(glyph==GL_POWER || glyph==GL_PEDAL) put_s(num,val>=(glyph==GL_PEDAL?64:1)?"ON":"OFF");
-        else if(discrete && r.c==CHI_ARP_RANGE) put_i(num,val+1);
-        else if(glyph==GL_DOWN || glyph==GL_UP || glyph==GL_BOTH) put_s(num,glyph==GL_DOWN?"DN":glyph==GL_UP?"UP":"UP/DN");
-        put_s(put_s(put_s(value,num),unit[0]?" ":""),unit);
-        int limit=glyph?39:54;
-        font=tw(&FONT_B,value)<=limit?&FONT_B:&FONT_XS;
-        if(tw(font,value)>limit) font=&FONT_T;
-        int w=tw(font,value), left=cx-(w+(glyph?14:0))/2;
-        if(glyph) matrix_glyph(left,y+value_y+1,glyph,ink,night?(active?SOUND_SELECT:SOUND_FACE):(active?col:C_BLACK));
-        cv_text(left+(glyph?14:0),y+value_y,font,value,ink);
-        if(!unused) {
-            cv_rect(x+8,y+bar_y,width-17,1,night?(active?SOUND_SELECT_SIDE:SOUND_LINE):(active?dim(col,3):C_LINE));
-            if(val>0 && d->max) cv_rect(x+8,y+bar_y,1+(width-18)*(val>d->max?d->max:val)/d->max,1,ink);
-        }
+        cv_rect(cx-18,gy+9,37,1,SOUND_LINE);
+        int thumb=d->max?36*val/d->max:0;
+        cv_rect(cx-19+thumb,gy+5,3,9,ink);
     }
-    lv=lock_of(r,lock_step());
-    if(lv>=0 || (lock_step()<0 && has_motion(r)))
-        cv_rect(x+53,y+24,2,2,night?SOUND_INK:(active?C_BLACK:lv>=0?C_AMB:C_HI));
+    if(unit[0])strip_value(cx,vy,num,unit,ink,0);
+    else {
+        const felucca_font_t *font=tw(&FONT_B,num)<=width-6?&FONT_B:&FONT_T;
+        text_c(cx,vy,font,num,ink);
+    }
+    if(lock_of(r,lock_step())>=0 || (lock_step()<0 && has_motion(r)))
+        cv_rect(x+width-5,y+4,2,2,ink);
 }
 
 /* Stage-normalised parameter preview, not a millisecond axis or an audio trace.
@@ -9004,7 +8970,8 @@ static UI_DRAW void adsr_values(ui_adsr_t *e,int p)
 {
     int i;
     float *time[3]={&e->attack,&e->decay,&e->release};
-    *e=(ui_adsr_t){0};e->present=adsr_stage_slots(p,e->slot);
+    *e=(ui_adsr_t){0};
+    e->present=p<NO_CONTEXT_ENV?15:adsr_stage_slots(p,e->slot);
     if(!e->present)return;
     /* Only the two admitted original owners below can enable a graph. */
     if(engine_bass_sound_bank(&proj.sound,bidx())==ORIGINAL_SOUND_JUNO) {
@@ -9038,8 +9005,8 @@ static UI_DRAW void adsr_values(ui_adsr_t *e,int p)
         /* Applied physical seconds/level of this ADSR; the live gauge reads
          * the loudest started voice's own amp or filter envelope. */
         s1_patch_snapshot v;float lv=0;unsigned st=0,held=0;
-        int first=-1;
-        for(i=0;i<4;i++)if(e->slot[i]>=0){first=(int)s1_ref_id(pg.r[p][e->slot[i]])-i;break;}
+        int first=p==S1_FILTER_CONTEXT?22:p==S1_AMP_CONTEXT?26:-1;
+        for(i=0;first<0 && i<4;i++)if(e->slot[i]>=0){first=(int)s1_ref_id(pg.r[p][e->slot[i]])-i;break;}
         if(first!=22 && first!=26){e->enabled=0;return;}
         first=first==22?5:9;
         if(!engine_s1_patch_snapshot(bidx(),&v)){e->enabled=0;return;}
@@ -9211,7 +9178,7 @@ static UI_DRAW void draw_drum_amp_inline(int p,int active,int y,int h,int level_
 }
 static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
 {
-    if(drum_amp_ref(pg.r[p][0])){draw_drum_amp_inline(p,active,y-off,h,0);return;}
+    if(p>=0 && drum_amp_ref(pg.r[p][0])){draw_drum_amp_inline(p,active,y-off,h,0);return;}
     static const char *const names[4]={"ATTACK","DECAY","SUSTAIN","RELEASE"};
     ui_adsr_t e;
     int k,touched=active && ui.touched>=0 && ui.touched<4 &&
@@ -9225,11 +9192,11 @@ static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
     int direct=e.enabled==4;
     if(direct)top=y+47;
 #endif
-    for(k=0;k<4;k++)if(e.slot[k]>=0 && e.slot[k]==touched)edited=k;
+    if(!active)top=y+2;
+    for(k=0;active && k<4;k++)if(e.slot[k]>=0 && e.slot[k]==touched)edited=k;
     adsr_layout(&e,x0,214,xs,dur);
     int ys=y0-(int)(e.sustain*(y0-top)+0.5f);
 #if X0X_S1C && X0X_SYNTHONE_PATCH
-    if(direct && active) { char knobs[20];matrix_knob_caption(knobs,p);text_r(232,y-off,&FONT_T,knobs,SOUND_INK); }
     if(!direct)
 #endif
     if(edited>=0) { /* the selected or turned stage and its live value */
@@ -9265,7 +9232,7 @@ static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
         }
     }
     cv_trace(trace_start,points,xs[4]-trace_start+1,col);
-    for(k=0;k<4;k++) {
+    for(k=0;active && k<4;k++) {
         /* Keep A/D/S/R percentage visible at rest as well as during K5-K8
          * turns. Same quantisation as the native Chicago value readout. */
         if(!(e.present&(1u<<k)))continue;

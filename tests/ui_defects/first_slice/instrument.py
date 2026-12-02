@@ -62,17 +62,35 @@ def instrument(root):
     ui.write_text(body)
     dv=root/'firmware/src/app/ui_drum_voice.inc';text=dv.read_text()
     draw='UI_DRAW ' if 'static UI_DRAW void dv_glyph(' in text else ''
-    text=once(text,'int off = band * BAND_H, bh = dv_band_h(band);','int off = band * BAND_H, bh = dv_band_h(band);\n    first_offset=band==2?158:20;first_control=-1;first_row=-1;')
-    text=once(text,'/* labels */','/* labels */\n            first_row=p;first_control=-1;')
-    text=once(text,'if(adsr_row(p)) {','if(adsr_row(p)) {\n                pref_t graph_ref=pg.r[p][0];first_row=p;first_control=0;\n                first_ref[0]=graph_ref.kind;first_ref[1]=graph_ref.a;first_ref[2]=graph_ref.b;first_ref[3]=graph_ref.c;\n                first_name=pref_desc(graph_ref)?pref_desc(graph_ref)->name:"";')
-    text=once(text,'if (r.kind == R_NONE) continue;','if (r.kind == R_NONE) continue;\n                first_control=k;first_ref[0]=r.kind;first_ref[1]=r.a;first_ref[2]=r.b;first_ref[3]=r.c;first_name=pref_desc(r)?pref_desc(r)->name:"";')
-    text=once(text,'y += ah;','first_control=-1;\n            y += ah;')
-    text=once(text,'/* lower panel: body pictogram, voice name, P1/16, 16-step strip */','first_row=-1;first_control=-1;\n    /* lower panel: body pictogram, voice name, P1/16, 16-step strip */')
-    # Actual panel rectangles, including otherwise-empty body; no padded fake nodes.
-    text=once(text,'cv_rect(3, by, 234, body_h, SOUND_FACE);','{first_panel("control-banks",3,by,234,body_h);cv_rect(3, by, 234, body_h, SOUND_FACE);}')
-    anchor = 'dv_bank_focus(ay,ah);'
-    text=once(text,anchor,'{first_panel("active-bank",6,ay,228,ah);'+anchor+'}')
-    text=once(text,'cv_rect(3, py, 234, ph, SOUND_FACE);','first_panel("voice-body",3,py,234,ph);cv_rect(3, py, 234, ph, SOUND_FACE);')
+    if 'editor_neighbors(off);' in text:
+        a='    int kit=ui.part==PART_808?T_808:T_909, voice=ui.sel[ui.part];'
+        text=once(text,a,'    first_offset=band==2?158:20;first_control=-1;first_row=cur_page();\n'+a)
+        a='            if(ref.kind==R_NONE)continue;'
+        text=once(text,a,a+'\n            first_control=k;')
+        a='        char decay[24];'
+        text=once(text,a,'        first_control=0;\n'+a)
+        a='    dv_voice_steps(kit,voice,180-off,212-off,0);'
+        text=once(text,a,'    first_control=-1;first_row=-1;\n'+a)
+        a='        cv_rect(3,110-off,234,1,SOUND_EDGE);'
+        text=once(text,a,'        first_control=-1;first_row=-1;\n'+a)
+        a='cv_rect(3,23-off,234,214,SOUND_FACE);'
+        text=once(text,a,'    first_panel("active-bank",3,23-off,234,214);\n'+a)
+        a='pref_t r=pg.r[0][slots[i]];'
+        text=once(text,a,'first_control=slots[i];'+a)
+        a='    cv_text(13,88-off'
+        text=once(text,a,'    first_control=-1;\n'+a)
+    else:
+        text=once(text,'int off = band * BAND_H, bh = dv_band_h(band);','int off = band * BAND_H, bh = dv_band_h(band);\n    first_offset=band==2?158:20;first_control=-1;first_row=-1;')
+        text=once(text,'/* labels */','/* labels */\n            first_row=p;first_control=-1;')
+        text=once(text,'if(adsr_row(p)) {','if(adsr_row(p)) {\n                pref_t graph_ref=pg.r[p][0];first_row=p;first_control=0;\n                first_ref[0]=graph_ref.kind;first_ref[1]=graph_ref.a;first_ref[2]=graph_ref.b;first_ref[3]=graph_ref.c;\n                first_name=pref_desc(graph_ref)?pref_desc(graph_ref)->name:"";')
+        text=once(text,'if (r.kind == R_NONE) continue;','if (r.kind == R_NONE) continue;\n                first_control=k;first_ref[0]=r.kind;first_ref[1]=r.a;first_ref[2]=r.b;first_ref[3]=r.c;first_name=pref_desc(r)?pref_desc(r)->name:"";')
+        text=once(text,'y += ah;','first_control=-1;\n            y += ah;')
+        text=once(text,'/* lower panel: body pictogram, voice name, P1/16, 16-step strip */','first_row=-1;first_control=-1;\n    /* lower panel: body pictogram, voice name, P1/16, 16-step strip */')
+        # Actual panel rectangles, including otherwise-empty body; no padded fake nodes.
+        text=once(text,'cv_rect(3, by, 234, body_h, SOUND_FACE);','{first_panel("control-banks",3,by,234,body_h);cv_rect(3, by, 234, body_h, SOUND_FACE);}')
+        anchor = 'dv_bank_focus(ay,ah);'
+        text=once(text,anchor,'{first_panel("active-bank",6,ay,228,ah);'+anchor+'}')
+        text=once(text,'cv_rect(3, py, 234, ph, SOUND_FACE);','first_panel("voice-body",3,py,234,ph);cv_rect(3, py, 234, ph, SOUND_FACE);')
     if 'dv_voice_steps(' in text:
         step='cv_rect(sx,step_y,11,4,live?C_WHITE:hit?col:SOUND_LINE);'
         text=once(text,step,'{uint16_t before[CV_MAX];first_snapshot(before);'+step+'first_finish(before,"step",sx,step_y,0);}')

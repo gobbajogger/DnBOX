@@ -735,22 +735,8 @@ static UI_DRAW void dv_cp_stage_page(int band)
         text_r(227,132-off,&FONT_T,label,ink);
         if(decay_owner==D8S_CP+1)dv_bound_stage(&decay,2,144,off,col);
     }
-    pref_t kit=pg.r[1][0];int kv=matrix_value(kit);
-    cv_text(11,180-off,&FONT_T,"KIT ACCENT",page==1?SOUND_INK:SOUND_GRAY);
-    dv_glyph(kit,ui_ease_float(kit,kv),105,179-off,.7f,.7f,col);
-    dv_value_text(kit,kv,214,180-off,SOUND_WHITE,0);
-    dv_voice_steps(T_808,D8_CP,200-off,212-off,1);
-}
-
-static UI_DRAW void dv_upper_caption(char *caption,const x0x_param_t *d,int max)
-{
-    if(d && d->name && name_is(d,"P.Dpth")){put_s(caption,"DEPTH");return;}
-    int j=0;
-    if(d && d->name)for(;j<max && d->name[j];j++){
-        char ch=d->name[j];
-        caption[j]=ch>='a' && ch<='z'?ch-32:ch;
-    }
-    caption[j]=0;
+    dv_voice_steps(T_808,D8_CP,180-off,212-off,1);
+    editor_neighbors(off);
 }
 
 static UI_DRAW void dv_control_caption(pref_t r,int cx,int y)
@@ -762,214 +748,64 @@ static UI_DRAW void dv_control_caption(pref_t r,int cx,int y)
     text_c(cx,y,&FONT_T,caption,SOUND_GRAY);
 }
 
-/* Existing placements in a standard drum bank, indexed by selection and
- * whether the bank has multiple controls. Offsets are from the row top.
- * A zero visible height keeps the selected single slot's lower-edge test only.
- * The selected multi-control row is 72 px high: value y = 72 - 16, and
- * glyph clipping height = 18 * 1.5 + 2. */
-typedef struct {
-    float sx, sy;
-    uint8_t glyph_y, value_y, visible_height;
-} dv_bank_slot_t;
-static const dv_bank_slot_t dv_bank_slots[2][2] = {
-    { /* Summary */  {1.3f, 1.5f, 5, 15, 20}, {.62f, .76f, 29, 29, 17} },
-    { /* Selected */ {DV_ACTIVE_SINGLE_SCALE, DV_ACTIVE_SINGLE_SCALE, 23, 35, 0},
-                     {1.375f, 1.5f, 28, 56, 29} }
-};
-
-/* The AMP bank's slot zero is K5 on SMK (K1 on the generic host). */
-static UI_DRAW void dv_kick_decay_caption(int page,int y,int active)
-{
-    char caption[32];
-    char *value=put_s(caption,"DECAY ");
-    pref_t r=pg.r[page][0];
-    dv_readout(value,r,matrix_value(r));
-    const felucca_font_t *font=active?&FONT_B:&FONT_T;
-    text_r(232,base_y(&FONT_T,y,font),font,caption,active?SOUND_INK:SOUND_GRAY);
-}
-
-static UI_DRAW void dv_bank_focus(int y,int height)
-{
-    night_panel(6,y,228,height,1);
-}
-
 static UI_DRAW void draw_drum_voice(int band)
 {
-    int off = band * BAND_H, bh = dv_band_h(band);
-    int t = ui.part == PART_808 ? T_808 : T_909;
-    int v = ui.sel[ui.part];
-    int page = cur_page();
-    int bd_amp = -1;
-    int kick_kit = t == T_909 && v == DR_BD && pg.group[page] == GR_KIT;
-    int n = pg.n;
-    int p, y, active;
-    uint16_t col = part_col();
-    uint16_t ink = col, gray = SOUND_GRAY;
-    uint32_t age = 0;
-    float env = 0;
-    int live;
-    int body_y, yb;
-    cv_rect(0, 0, 240, bh, SOUND_BASE);
-    if(t==T_808 && v==D8_CP){dv_cp_stage_page(band);return;}
+    int off=HDR_H+band*BAND_H;
+    int kit=ui.part==PART_808?T_808:T_909, voice=ui.sel[ui.part];
+    int page=cur_page();
+    uint16_t col=part_col();
+    cv_rect(0,0,240,dv_band_h(band),SOUND_BASE);
+    if(kit==T_808 && voice==D8_CP && page==0){dv_cp_stage_page(band);return;}
 
-    /* body surface + banks: R22 y=24 (screen) => main y=4, height grows with bank count. */
-    yb = DV_MAIN(24);
-    /* Keep the lower voice/step panel compact. Spare space belongs to the
-     * active controls, not an empty box between the pictogram and steps. */
-    {
-        int by = yb - off;
-        int body_h;
-        int used = 0;
-        uint8_t bank_cells[MAXPAGES];
-        int ah;
-        for (p = 0; p < n; p++) {
-            if(t==T_909 && v==DR_BD && drum_amp_ref(pg.r[p][0])) {
-                bd_amp=p;
-                if(kick_kit) used+=32; /* Compact amplitude preview beside the KIT pitch plot. */
-                continue;
-            }
-            int cells = 0;
-            for(int k=0;k<4;k++)if(pg.r[p][k].kind!=R_NONE)cells++;
-            bank_cells[p]=(uint8_t)cells;
-            ah = (p == page) ? (cells==1?56:72) : (cells>1?42:32);
-            used += ah;
+    cv_rect(3,23-off,234,214,SOUND_FACE);
+    cv_text(10,25-off,&FONT_B,editor_bank_name(page),col);
+    if(!key_sounds())text_r(231,28-off,&FONT_T,"KEY SOUND OFF",SOUND_GRAY);
+    cv_rect(3,44-off,234,1,SOUND_EDGE);
+    if(drum_amp_ref(pg.r[page][0])) {
+        pref_t ref=pg.r[page][0];
+        char decay[24];
+        dv_readout(decay,ref,matrix_value(ref));
+        cv_text(12,48-off,&FONT_T,"DECAY",SOUND_GRAY);
+        text_r(228,46-off,&FONT_B,decay,SOUND_INK);
+        draw_drum_amp_inline(page,1,48-off,126,1);
+    } else {
+        int slots=4;
+        while(slots>1 && pg.r[page][slots-1].kind==R_NONE)slots--;
+        for(int k=0;k<slots;k++){
+            pref_t ref=pg.r[page][k];
+            if(ref.kind==R_NONE)continue;
+            int cx=4+232*(2*k+1)/(2*slots), val=matrix_value(ref);
+            if(k)cv_rect(4+232*k/slots,50-off,1,55,SOUND_LINE);
+            if(kit==T_909 && voice==DR_BD && pg.group[page]==GR_KIT)
+                text_c(cx,48-off,&FONT_T,"VELOCITY DEPTH",SOUND_GRAY);
+            else dv_control_caption(ref,cx,48-off);
+            dv_glyph(ref,ui_ease_float(ref,val),cx-22,63-off,1.375f,1.375f,col);
+            dv_value_text(ref,val,cx,89-off,SOUND_INK,1);
         }
-        body_h = used + 4;
-        if (by + body_h > 0 && by < bh)
-            cv_rect(3, by, 234, body_h, SOUND_FACE);
-        /* banks */
-        y = yb + 2;
-        for (p = 0; p < n; p++) {
-            if(p==bd_amp) {
-                if(kick_kit) {
-                    cv_text(11,y+5-off,&FONT_T,"AMP",gray);
-                    dv_kick_decay_caption(bd_amp,y+5-off,0);
-                    draw_drum_amp_inline(bd_amp,0,y-off,32,-1);
-                    y+=32;
-                }
-                continue;
-            }
-            int cells = bank_cells[p],k;
-            if (cells < 1) cells = 1;
-            active = (p == page);
-            ah = active ? (cells==1?56:72) : (cells>1?42:32);
-            if (active) {
-                int ay = y - off;
-                if (ay + ah > 0 && ay < bh)
-                    dv_bank_focus(ay,ah);
-            }
-            if(adsr_row(p)) {
-                cv_text(11,y-off,&FONT_T,"AMP",gray);
-                draw_adsr_inline(p,active,y,ah,off);y+=ah;continue;
-            }
-            /* labels */
-            {
-                                int ly = y + 2 - off;
-                char pgind[8], a[16], b[16];
-                const x0x_param_t *pd0;
-                b[0] = 0;
-                if (pg.r[p][0].kind == R_ENG && pg.r[p][0].b == NDRUM) {
-                    put_s(a,"KIT");
-                    put_s(b,kick_kit?"VELOCITY DEPTH":pref_name(pg.r[p][0]));
-                } else {
-                    put_s(a, "SOUND");
-                    pd0 = pref_desc(pg.r[p][0]);
-                    /* Multi-control rows already label each cell; a second
-                     * first-control summary would overprint that caption. */
-                    if (cells==1) dv_upper_caption(b,pd0,12);
-                }
-                if (ly + 12 > 0 && ly < bh) {
-                    cv_text(11, ly, &FONT_T, a, gray);
-                    if(p==0 && !key_sounds())cv_text(91,ly,&FONT_T,"KEY SOUND OFF",gray);
-                    put_i(put_s(put_i(pgind,p+1),"/"),pg.n);
-                    text_r(232, ly, &FONT_T, pgind, gray);
-                }
-                /* The second line may enter this strip after the first line
-                 * has left it. Test its own bounds, not the first line's. */
-                if (b[0] && ly + 24 > 0 && ly + 12 < bh)
-                    cv_text(11, ly + 12, &FONT_T, b, gray);
-            }
-            /* glyphs + values */
-            for (k = 0; k < 4; k++) {
-                pref_t r = pg.r[p][k];
-                int ev_i, vx, gy, gx;
-                float ev;
-                if (r.kind == R_NONE) continue;
-                ev_i = matrix_value(r);
-                ev = ui_ease_float(r,ev_i);
-                /* Only the pictogram eases; numeric state is committed now. */
-                int multi = cells > 1;
-                const dv_bank_slot_t *slot = &dv_bank_slots[active][multi];
-                int row_y = y - off;
-                if (multi) {
-                    int center = 6 + (228*(2*k+1))/(2*cells);
-                    gx = center - 22;
-                    vx = active ? center : gx + 40;
-                    dv_control_caption(r, center, row_y + 14);
-                } else {
-                    gx = active ? 92 : 98;
-                    vx = 214;
-                }
-                gy = row_y + slot->glyph_y;
-                if (gy < bh && (slot->visible_height == 0 || gy + slot->visible_height > 0))
-                    dv_glyph(r, ev, (float)gx, (float)gy, slot->sx, slot->sy, active ? ink : gray);
-                int vy = row_y + slot->value_y;
-                if (!active || !multi || (vy < bh && vy + 16 > 0))
-                    dv_value_text(r,ev_i,vx,vy,SOUND_WHITE,active || !multi);
-            }
-            y += ah;
-        }
-        body_y = yb + body_h + 4; /* gap before the lower panel */
-    }
-
-    /* lower panel: body pictogram, voice name, P1/16, 16-step strip */
-    live = engine_drum_view(ui.part, v, &age, &env);
-    if (!live) env = 0;
-    {
-        int py = body_y - off;
-        int ph = 237 - HDR_H - body_y; /* to screen y=237 */
-        if (ph < 40) ph = 40;
-        if (py + ph > 0 && py < bh) {
-            cv_rect(3, py, 234, ph, SOUND_FACE);
-            /* Real voice identity and actual16 steps share the remaining
-             * context surface. Rows reflow; no activity or data is invented. */
-            /* One continuous16-step window, matching the white-key input.
-             * Keep the voice identity above it, never over the step lane. */
-            int step_top=body_y+ph-25;
-            drum_curve_t curve;
-            int graph;
-            if(kick_kit){
-                memset(&curve,0,sizeof curve);
-                curve.window=160;
-                graph=1;
-            } else graph=t==T_808?engine_drum808_curve(v,&curve):dv_909_curve(v,&curve);
-            if(bd_amp>=0 && !kick_kit) {
-                int selected=bd_amp==page;
-                if(selected)dv_bank_focus(py,step_top-body_y-1);
-                dv_body_pictogram(t,v,31,body_y-9-off,.32f,env,col);
-                cv_text(100,py+3,&FONT_T,"AMP ENV",gray);
-                dv_kick_decay_caption(bd_amp,py+3,selected);
-                draw_drum_amp_inline(bd_amp,selected,py,step_top-body_y,1);
-            } else if(graph) {
-                /* Keep the existing physical knobs, voice and all 16 steps.
-                 * The editable envelope uses the full width between them. */
-                dv_body_pictogram(t,v,79,body_y-9-off,.32f,env,col);
-                const char *role=kick_kit?"PITCH ENV":"AMP ENV";
-                if((t==T_909 && v==DR_SD) || (t==T_808 && v==D8_SD))role="NOISE ENV";
-                else if((t==T_909 && v==DR_CP) || (t==T_808 && v==D8_CP && curve.delay>0))role="TAIL ENV";
-                else if(t==T_808 && v==D8_CB)role="BODY ENV";
-                else if(t==T_808 && v==D8_CY)role="SUSTAIN";
-                cv_text(133,body_y+3-off,&FONT_T,role,gray);
-                dv_curve_row(&curve,kick_kit,body_y+17-off,step_top-4-off,col);
-            } else if(ph>44) {
-                /* Reserve 28 px for the identity and step lane; keep the
-                 * larger icon and its live pulse in the remaining body. */
-                float scale=fm_minf(3.f,(float)(ph-28)/44.f);
-                dv_body_pictogram(t,v,89,py+(ph-11)/2-16,scale,env,col);
-            }
-            dv_voice_steps(t,v,body_y+3-off,step_top-off,0);
+        cv_rect(3,110-off,234,1,SOUND_EDGE);
+        drum_curve_t curve;
+        int kick=kit==T_909 && voice==DR_BD;
+        int graph;
+        if(kick){
+            memset(&curve,0,sizeof curve);
+            curve.window=160;
+            graph=1;
+        } else graph=kit==T_808?engine_drum808_curve(voice,&curve):dv_909_curve(voice,&curve);
+        if(graph){
+            const char *role=kick?"PITCH ENV":"AMP ENV";
+            if((kit==T_909 && voice==DR_SD)||(kit==T_808 && voice==D8_SD))role="NOISE ENV";
+            else if((kit==T_909 && voice==DR_CP)||(kit==T_808 && voice==D8_CP && curve.delay>0))role="TAIL ENV";
+            else if(kit==T_808 && voice==D8_CB)role="BODY ENV";
+            else if(kit==T_808 && voice==D8_CY)role="SUSTAIN";
+            cv_text(11,114-off,&FONT_T,role,SOUND_GRAY);
+            dv_curve_row(&curve,kick,128-off,174-off,col);
+        } else {
+            uint32_t age=0;
+            float env=0;
+            if(!engine_drum_view(ui.part,voice,&age,&env))env=0;
+            dv_body_pictogram(kit,voice,89,137-off,1.1f,env,col);
         }
     }
+    dv_voice_steps(kit,voice,180-off,212-off,0);
+    editor_neighbors(off);
 }
-
-

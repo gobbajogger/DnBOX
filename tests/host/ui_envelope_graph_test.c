@@ -19,11 +19,9 @@ static void audio(unsigned n){int32_t a[512];for(unsigned i=0;i<n;i++)engine_ren
 static int row_y0=0,row_y1=240;
 static void row_rect(int p,int synth)
 {
-    row_y0=0;row_y1=240;
-    if(!synth)return;
-    int three=matrix_three_rows(),rows=three?3:4,height=three?66:49,step=three?67:50;
-    int first=p/4*4;if(pg.n>=rows&&first+rows>pg.n)first=pg.n-rows;
-    row_y0=HDR_H+4+(p-first)*step;row_y1=row_y0+height;
+    (void)p;
+    row_y0=synth?69:68;
+    row_y1=synth?188:163;
 }
 static uint32_t screen_hash(void)
 {

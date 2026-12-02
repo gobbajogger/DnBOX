@@ -38,9 +38,9 @@ static void chart(float window,const char *half,const char *end)
 static void pitch_chart_and_dense(void)
 {
     setup(V_PART,PART_909);
-    /* Follow the real 909 KIT route. Its lower-panel graph is 29 px high;
+    /* Follow the real 909 KIT route. Its lower-panel graph is 46 px high;
      * a synthetic 70 px pitch plot cannot be reached by this layout. */
-    const int left=13,right=227,top=179,bottom=208,window=160;
+    const int left=13,right=227,top=128,bottom=174,window=160;
     ui.sel[PART_909]=DR_BD;
     build_pages();
     int kit=0;

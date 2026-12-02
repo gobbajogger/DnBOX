@@ -33,16 +33,9 @@ static void required_drum_content(const char *screen) {
   pref_value_of(r,matrix_value(r),num,unit);snprintf(value,sizeof value,"%s%s",num,unit);
   unsigned glyph=0;for(unsigned z=0;z<presence_nglyph;z++)if(presence_glyph[z][0]==r.kind&&presence_glyph[z][1]==r.a&&presence_glyph[z][2]==r.b&&presence_glyph[z][3]==r.c)glyph++;
   presence_checks++;if(!glyph){presence_missing++;printf("MISSING_CONTENT screen=%s kind=glyph expected=[%s]\n",screen,caption);}
-  /* 837530d99: the 909 Kick AMP bank is one "DECAY <value>" caption over the
-   * lower LEVEL/TIME graph, and its KIT bank names the velocity depth. */
-  if(ui.part!=PART_808 && ui.sel[ui.part]==DR_BD){
-   if(KICK_AMP(r)){
-    char physical[48];snprintf(physical,sizeof physical,"DECAY %s",value);  /* guideline: no K-number prefix */
-    presence_checks++;if(!seen_text(physical)){presence_missing++;printf("MISSING_CONTENT screen=%s kind=kick-decay expected=[%s]\n",screen,physical);}
-    continue;
-   }
-   if(pg.group[page]==GR_KIT && r.kind==R_ENG && r.b==NDRUM)strcpy(caption,"VELOCITY DEPTH");
-  }
+  if(drum_amp_ref(r))strcpy(caption,"DECAY");
+  if(ui.part==PART_909 && ui.sel[PART_909]==DR_BD && pg.group[page]==GR_KIT)
+   strcpy(caption,"VELOCITY DEPTH");
   if(ui.part==PART_808 && ui.sel[PART_808]==D8_CP){
    if(page==0 && (k==1||k==3)){
     /* one readout per stage (FINAL-REFERENCES): the physical 99% duration, lettered only in the
@@ -61,17 +54,7 @@ static void required_drum_content(const char *screen) {
     continue;
    }
    if(page==0)snprintf(caption,sizeof caption,"%s",k==0?"TUNE":"TYPE");
-   else strcpy(caption,"KIT ACCENT");
-  }
-  if(ui.part==PART_909 && ui.sel[PART_909]==DR_BD) {
-   /* Approved 909 Kick layout (837530d9): the AMP bank is one physical-knob
-    * caption with its value, and the kick KIT row names velocity depth. */
-   if(drum_amp_ref(r)) {
-    char joined[64];snprintf(joined,sizeof joined,"DECAY %s",value);
-    presence_checks++;if(!seen_text(joined)){presence_missing++;printf("MISSING_CONTENT screen=%s kind=kick-amp-caption expected=[%s]\n",screen,joined);}
-    continue;
-   }
-   if(r.kind==R_ENG && r.b==NDRUM && k==0)strcpy(caption,"VELOCITY DEPTH");
+
   }
   const char *expected[2]={caption,value};
   for(int n=0;n<2;n++){presence_checks++;if(!seen_text(expected[n])){presence_missing++;printf("MISSING_CONTENT screen=%s kind=%s expected=[%s]\n",screen,n?"value+unit":"label",expected[n]);}}
@@ -114,18 +97,14 @@ static void required_other_content(const char *screen) {
   }
  }
  if(ui.overlay==O_NONE&&ui.view==V_PART&&is_303()) {
-  int page=cur_page(), three=matrix_three_rows(), rows=three?3:4, row=page%4;
-  int height=three?66:49,step=three?67:50;
-  if(pg.n >= rows && pg.n-page+row < rows) row=rows-(pg.n-page);
-  int y=HDR_H+4+row*step;
+  int page=cur_page();
 #if !X0X_SYNTHONE_PATCH
   if(engine_bass_bank(bidx())==ORIGINAL_SOUND_SYNTHONE && pg.r[page][0].kind==R_BENGINE) {
    CHECK(pg.n==2);
-   const char *labels[]={BOARD_SMK37?"K5  ENGINE":"K1  ENGINE",
-                         BOARD_SMK37?"K6  PRESET":"K2  PRESET","STATUS"};
+   const char *labels[]={"ENGINE","PRESET","STATUS"};
    const char *values[]={"SYNTH ONE","INIT","READY"};
    for(int k=0;k<3;k++){
-    int top=HDR_H+4+k*67;
+    int top=HDR_H+4+k*57;
     expect_region(screen,"stock-init-label",labels[k],6,top,100,top+26);
     expect_region(screen,"stock-init-value",values[k],32,top+33,231,top+66);
     synth_presence_checks+=2;
@@ -133,10 +112,13 @@ static void required_other_content(const char *screen) {
    return;
   }
 #endif
-  int width=!X0X_ORIGINAL_SYNTH || pg.r[page][3].kind!=R_NONE ? 59 :
-            pg.r[page][2].kind!=R_NONE ? 78 : pg.r[page][1].kind!=R_NONE ? 118 : 232;
+  int count=4;
+  while(count>1 && pg.r[page][count-1].kind==R_NONE)count--;
+
   for(int k=0;k<4;k++) {
    pref_t r=pg.r[page][k];if(!pref_desc(r))continue;char label[64],num[32],unit[8],joined[48];
+   int x=4+232*k/count,width=4+232*(k+1)/count-x,y=46,height=148;
+   if(adsr_row(page)){x=k*59;width=59;y=47;height=145;}
 #if X0X_SYNTHONE_PATCH
    if(r.kind==R_S1PATCH && r.c>=5 && r.c<=12){
     int stage=(r.c-5)%4;
@@ -144,10 +126,10 @@ static void required_other_content(const char *screen) {
     pref_value_of(r,matrix_value(r),num,unit);
     snprintf(label,sizeof label,"%c %s%s","ADSR"[stage],num,
              !strcmp(unit,"%") ? "%" : "");
-    expect_envelope(screen,"synthone-envelope",label,k*width,y,(k+1)*width+4,y+height);
+    expect_envelope(screen,"synthone-envelope",label,x,y,x+width,y+height);
     synth_presence_checks++;
     if(unit[0] && strcmp(unit,"%")){
-     expect_region(screen,"synthone-envelope-unit",unit,k*width,y,(k+1)*width+4,y+height);
+     expect_region(screen,"synthone-envelope-unit",unit,x,y,x+width,y+height);
      synth_presence_checks++;
     }
     continue;
@@ -164,19 +146,19 @@ static void required_other_content(const char *screen) {
      pref_value_of(r,matrix_value(r),num,unit);
      snprintf(label,sizeof label,"%s%s",num,!strcmp(unit,"%") ? "%" : "");
      if(strcmp(unit,"%")) {
-      expect_region(screen,"synth-envelope-unit",unit,k*width,y,(k+1)*width+4,y+height);
+      expect_region(screen,"synth-envelope-unit",unit,x,y,x+width,y+height);
       synth_presence_checks++;
      }
     } else snprintf(label,sizeof label,"%c %d%%","ADSR"[stage],(matrix_value(r)*100+63)/127);
-    expect_envelope(screen,"synth-envelope",label,k*width,y,(k+1)*width+4,y+height);synth_presence_checks++;continue;
+    expect_envelope(screen,"synth-envelope",label,x,y,x+width,y+height);synth_presence_checks++;continue;
    }
-   snprintf(label,sizeof label,"%s",matrix_name(r));expect_region(screen,"synth-label",label,k*width,y,(k+1)*width+4,y+height);synth_presence_checks++;
+   snprintf(label,sizeof label,"%s",matrix_name(r));expect_region(screen,"synth-label",label,x,y,x+width,y+height);synth_presence_checks++;
    if(r.kind==R_BPRESET)continue; /* wrapped preset names have their own tested formatter */
    pref_value_of(r,matrix_value(r),num,unit);snprintf(joined,sizeof joined,"%s%s",num,unit);
-   int present=seen_region(joined,k*width,y,(k+1)*width+4,y+height);
+   int present=seen_region(joined,x,y,x+width,y+height);
    snprintf(joined,sizeof joined,"%s%s%s",num,unit[0]?" ":"",unit);
-   present|=seen_region(joined,k*width,y,(k+1)*width+4,y+height);
-   present|=seen_region(num,k*width,y,(k+1)*width+4,y+height)&&(!unit[0]||seen_region(unit,k*width,y,(k+1)*width+4,y+height));
+   present|=seen_region(joined,x,y,x+width,y+height);
+   present|=seen_region(num,x,y,x+width,y+height)&&(!unit[0]||seen_region(unit,x,y,x+width,y+height));
    presence_checks++;synth_presence_checks++;
    if(!present){presence_missing++;printf("MISSING_CONTENT screen=%s kind=synth-value expected=[%s%s]\n",screen,num,unit);}
   }
@@ -204,24 +186,17 @@ static void required_strip_content(const char *screen) {
 static unsigned pixel_checks,pixel_missing,pixel_damaged;
 static void required_drum_pixels(const char *screen) {
  if(ui.view!=V_PART||!is_drum()||ui.overlay!=O_NONE||ui.help)return;
- int page=cur_page(),y=26,cells=0;
- for(int p=0;p<page;p++){int n=0;for(int k=0;k<4;k++)if(pg.r[p][k].kind!=R_NONE)n++;y+=n>1?42:32;}
+ int page=cur_page(),cells=0;
  for(int k=0;k<4;k++)if(pg.r[page][k].kind!=R_NONE)cells++;
- int height=cells==1?56:72;
  for(int k=0;k<4;k++) {
   pref_t r=pg.r[page][k];if(r.kind==R_NONE)continue;
   uint32_t owner=1u+((uint32_t)r.kind<<24)+((uint32_t)r.a<<16)+((uint32_t)r.b<<8)+r.c;
   unsigned pixels=0,missing=0,outside=0;int bx0=240,by0=240,bx1=-1,by1=-1;
-  int x0=cells==1?6:6+228*k/cells,x1=cells==1?234:6+228*(k+1)/cells;
-  if(ui.part!=PART_808&&ui.sel[ui.part]==DR_BD&&KICK_AMP(r)){x0=3;x1=237;height=240-y;} /* 837530d99 lower LEVEL/TIME panel */
-  if(ui.part==PART_808&&ui.sel[PART_808]==D8_CP){
-   if(page==1){x0=103;x1=140;y=177;height=20;}
-   else if(k==0||k==2){x0=k?128:60;x1=k?183:108;y=50;height=26;}
+  int x0=4+232*k/cells,x1=4+232*(k+1)/cells,y=61,height=29;
+  if(drum_amp_ref(r)){x0=32;x1=228;y=68;height=96;}
+  if(ui.part==PART_808&&ui.sel[PART_808]==D8_CP&&page==0){
+   if(k==0||k==2){x0=k?128:60;x1=k?183:108;y=50;height=26;}
    else {x0=11;x1=230;if(matrix_value(PR(R_ENG,T_808,D8_CP,4))){y=114;height=52;}else{y=k==1?98:142;height=24;}}
-  }
-  if(ui.part==PART_909&&ui.sel[PART_909]==DR_BD&&drum_amp_ref(r)&&pg.group[page]!=GR_KIT){
-   /* The active Kick AMP curve shares its lower panel with the DECAY readout. */
-   x0=6;x1=234;y=106;height=237-y;
   }
   for(int sy=0;sy<240;sy++)for(int sx=0;sx<240;sx++)if(pixel_frame_owner[sy*240+sx]==owner){
    pixels++;if(fb[sy*240+sx]!=pixel_frame_color[sy*240+sx])missing++;

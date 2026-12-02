@@ -31,6 +31,12 @@ static void check_lane(int voice,int length,int playhead){
  CHECK(!memcmp(fb+212*240,cv_px,240*16*sizeof(uint16_t)));
 
 }
+static void check_neighbor(const char *name,int x){
+ cv_begin(240,16,SOUND_FACE);
+ cv_text(0,0,&FONT_T,name,SOUND_GRAY);
+ for(int y=0;y<FONT_T.h;y++)for(int i=0;i<tw(&FONT_T,name);i++)
+  if(cv_px[y*240+i]!=swap16(SOUND_FACE))CHECK(fb[(199+y)*240+x+i]==cv_px[y*240+i]);
+}
 static void check_no_wrapped_hit_lane(void){
  static uint16_t empty[240*240];
  dpart_t *dp=&cur_pat()->drum[ui.part];int voice=ui.sel[ui.part];
@@ -70,6 +76,8 @@ int main(void){
     for(int window=0;window<NSTEPS/16;window++){
      ui.spage=(uint8_t)window;check_lane(voice,NSTEPS,-1);
      check_no_wrapped_hit_lane();
+     if(page==0)check_neighbor("KIT",17);
+     if(page==pg.n-1)check_neighbor("SOUND",223-tw(&FONT_T,"SOUND"));
     }
    }
   }

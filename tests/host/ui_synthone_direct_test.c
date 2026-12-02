@@ -59,6 +59,22 @@ static void set_test_theme(int light)
     CHECK(pref_get(theme) == palette && ui_theme_light == light);
 }
 
+/* Sample native antialiased ink over the navigation row's actual surface. */
+static void expect_bank_text(const char *name,int x,int y)
+{
+    int width=tw(&FONT_T,name);
+    cv_begin(240,FONT_T.h,SOUND_FACE);
+    cv_text(0,0,&FONT_T,name,SOUND_GRAY);
+    unsigned ink=0;
+    for(int dy=0;dy<FONT_T.h;dy++)for(int dx=0;dx<width;dx++) {
+        uint16_t pixel=cv_px[dy*240+dx];
+        if(pixel==swap16(SOUND_FACE))continue;
+        CHECK(fb[(y+dy)*240+x+dx]==pixel);
+        ink++;
+    }
+    CHECK(ink>0);
+}
+
 static void coverage(const char *out)
 {
     for (unsigned voice = 0; voice < 2; ++voice) {
@@ -98,11 +114,16 @@ static void coverage(const char *out)
                     CHECK(engine_s1_patch_read(voice, bank ? 26 : 22, &value));
                     CHECK(envelope.attack == value.physical);
                 }
-                if (!voice) for (int light = 0; light < 2; ++light) {
+                for (int light = 0; light < 2; ++light) {
                     set_test_theme(light);
                     char name[80];
-                    snprintf(name, sizeof name, "s1-%02u-%u-%s", family, bank, light ? "light" : "dark");
+                    snprintf(name, sizeof name, "s1-%c-%02u-%u-%s", 'A'+voice, family, bank, light ? "light" : "dark");
                     shot(out, name);
+                    if (bank) expect_bank_text(matrix_group(bank-1), 17, 199);
+                    if (bank+1<pg.n) {
+                        const char *next=matrix_group(bank+1);
+                        expect_bank_text(next,223-tw(&FONT_T,next),199);
+                    }
                 }
             }
         }
@@ -269,10 +290,10 @@ static void env_depth_glyph(void)
         ui.touched = -1; ui.msg_until = 0;
         draw_main(); draw_knobs();
         for (int cell = 0; cell < 2; ++cell) {
-            int left = cell ? 130 : 12; /* ENV DEPTH and unrelated CUTOFF. */
+            int left = cell ? 129 : 12; /* ENV DEPTH and unrelated CUTOFF. */
             int different = 0;
             for (int y = 0; y < 32; ++y) {
-                const uint16_t *pixels = &fb[(y + 59) * 240 + left];
+                const uint16_t *pixels = &fb[(y + 78) * 240 + left];
                 if (!end) memcpy(baseline[cell][y], pixels, sizeof baseline[cell][y]);
                 else different |= memcmp(baseline[cell][y], pixels, sizeof baseline[cell][y]) != 0;
             }
