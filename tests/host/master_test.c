@@ -50,11 +50,11 @@ static float peak_db(const float *x, int n)
 }
 
 /* Compare complete stereo state against the same production scalar path with
- * one sample per call (n < 32 can never take the silent-span shortcut).
+ * one sample per call (n < 24 can never take the silent-span shortcut).
  * Compressor off keeps gr_view exactly zero regardless of chunk size. */
 static void idle_stereo_equivalence(void)
 {
-    static const int spans[] = {1, 31, 32, 33, 63, 64, 65, 127, 128, 255, 256};
+    static const int spans[] = {1, 23, 24, 25, 31, 32, 33, 63, 64, 65, 127, 128, 255, 256};
     master_t fast, scalar;
     float l[256], r[256], sl[256], sr[256];
     int ok = 1;
@@ -99,6 +99,27 @@ static void idle_stereo_equivalence(void)
             }
             ++compared;
         }
+    }
+    /* A long release can stall at a subnormal detector and an unchanged
+     * gain. The exact fixed-state check must not change any stored bits. */
+    master_init(&fast);
+    fast.vol_cur = 1.0f;
+    fast.env = 0x1p-140f;
+    fast.inv_env = INFINITY;
+    fast.gain = 0.99999f;
+    fast.hold = 0;
+    memcpy(&scalar, &fast, sizeof scalar);
+    memset(l, 0, sizeof l);
+    memset(r, 0, sizeof r);
+    memset(sl, 0, sizeof sl);
+    memset(sr, 0, sizeof sr);
+    for (int block = 0; block < 128; ++block) {
+        master_process_st(&fast, l, r, 24, 1.0f);
+        for (int i = 0; i < 24; ++i)
+            master_process_st(&scalar, sl + i, sr + i, 1, 1.0f);
+        if (memcmp(l, sl, sizeof l) || memcmp(r, sr, sizeof r) ||
+            memcmp(&fast, &scalar, sizeof fast)) { ok = 0; break; }
+        ++compared;
     }
     CHECK(ok, "idle stereo spans vs scalar: %u exact PCM and complete-state comparisons", compared);
 }
