@@ -1,0 +1,58 @@
+diff --git a/crates/fm1-soc/src/lib.rs b/crates/fm1-soc/src/lib.rs
+index ad00989..db8c87f 100644
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -263,6 +263,7 @@ pub struct Soc {
+     pub xip: Vec<u8>,
+     pub ram: Ram,
+     pub dnbox_dma_witness: Option<dnbox_dma::Witness>,
++    dnbox_stage_words: Vec<(u32, usize)>,
+     pub lcd: Lcd,
+     /// SPI0 + the external NOR flash (1 MiB; `--flash` image loaded at 0).
+     pub flash: SpiFlash,
+@@ -532,6 +533,14 @@ impl Soc {
+             xip,
+             ram: Ram::new(ram_size),
+             dnbox_dma_witness: None,
++            dnbox_stage_words: std::env::var("FM1_DNBOX_STAGE_WORDS").ok().and_then(|v|
++                v.split(',').map(|x| {
++                    let (a,sz) = x.split_once(':')?;
++                    let addr = u32::from_str_radix(a,16).ok()?;
++                    let size = sz.parse::<usize>().ok()?;
++                    (addr >= RAM_BASE && addr < RAM_BASE + 0x7fffcu32 && (size == 1 || size == 4)).then_some((addr,size))
++                }).collect::<Option<Vec<_>>>()
++            ).unwrap_or_default(),
+             ovl: Ram::new(512 * 1024),
+             sram2: Ram::new(256 * 1024),
+             lcd: Lcd::new(),
+@@ -797,6 +806,9 @@ impl Soc {
+         if let (Some(witness), Some(edge)) = (&mut self.dnbox_dma_witness, due.audio_edge) {
+             witness.edge(&self.ram, edge);
+         }
++        if let Some(edge) = due.audio_edge {
++            self.dnbox_stage_line(self.periph.cycles, 0, edge.seq);
++        }
+         if due.wdt {
+             self.reset_req.get_or_insert(p33::P33::RST_WDT);
+         }
+@@ -837,6 +849,20 @@ impl Soc {
+         if let Some(witness) = &mut self.dnbox_dma_witness {
+             witness.store(self.periph.cycles, addr, width);
+         }
++        if self.dnbox_stage_words.iter().any(|&(a, sz)| addr < a + sz as u32 && addr + width > a) {
++            self.dnbox_stage_line(self.periph.cycles, addr, 0);
++        }
++    }
++
++    #[cold]
++    fn dnbox_stage_line(&self, tick: u64, address: u32, edge: u64) {
++        if self.dnbox_stage_words.is_empty() || !(4300..=4500).contains(&self.periph.ms()) {
++            return;
++        }
++        let vals: Vec<u32> = self.dnbox_stage_words.iter().map(|&(a,n)| {
++            if n == 4 { self.ram.read32(a - RAM_BASE) } else { self.ram.read8(a - RAM_BASE) as u32 }
++        }).collect();
++        eprintln!("dnbox-stage {tick} {address:x} {edge} {:?}", vals);
+     }
+ 
+     /// A USB cable to a host (usb.rs): the SIE answers, and a frame every millisecond.
