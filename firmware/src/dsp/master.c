@@ -367,19 +367,40 @@ static int master_zero_words(const float *p, unsigned n)
 }
 static int master_settled_zero(master_t *m, const float *l, const float *r, int n, float volume)
 {
-    if (n < 32 || m->comp_on || m->pot[MST_MODE] ||
+    if (n < 24 || m->comp_on || m->pot[MST_MODE] ||
         !(volume > 0.0f && volume <= 1.0f) || m->vol_cur != volume) return 0;
-    if (m->pot[MST_LIMIT] &&
-        (!(m->gain > 0.0f && m->gain <= 1.0f) ||
-         !(m->env >= 0.0f && m->env <= 0.8f) ||
-         !master_zero_words(m->la, MST_LA) || !master_zero_words(m->la_r, MST_LA))) return 0;
     if (!master_zero_words(l, (unsigned)n) || !master_zero_words(r, (unsigned)n)) return 0;
     if (m->pot[MST_LIMIT]) {
-        /* In a zero ring, only the detector/gain recurrence remains. */
-        if (m->env == 0.0f && m->gain == 1.0f)
-            limit_env(m, 0.0f);
-        else
-            for (int i = 0; i < n; ++i) limit_env(m, 0.0f);
+        if (!(m->gain > 0.0f && m->gain <= 1.0f) ||
+            !(m->env >= 0.0f && m->env <= 0.8f) ||
+            !master_zero_words(m->la, MST_LA) || !master_zero_words(m->la_r, MST_LA)) return 0;
+        /* Under the ceiling and with silent input, want stays exactly 1.
+         * Preserve every rounded detector update and the held peak. Only
+         * skip repeated gain steps after the zero-input state is stationary. */
+        float env = m->env, inv = m->inv_env, gain = m->gain;
+        int hold = m->hold;
+        for (int i = 0; i < n; ++i) {
+            float next = fm_mac_add(gain, 1.0f - gain, 0.002f);
+            if (env == 0.0f) {
+                env = inv = 0.0f;
+                hold = MST_LA;
+                if (next == gain) break;
+            } else if (hold) {
+                --hold;
+            } else {
+                const fm_bits_t before_env = {.f = env}, before_inv = {.f = inv};
+                env *= 0.99985f;
+                inv *= 1.0001500225f;
+                const fm_bits_t after_env = {.f = env}, after_inv = {.f = inv};
+                if (before_env.u == after_env.u && before_inv.u == after_inv.u && next == gain)
+                    break;
+            }
+            gain = next;
+        }
+        m->env = env;
+        m->inv_env = inv;
+        m->gain = gain;
+        m->hold = hold;
         m->la_pos = (m->la_pos + (n & (MST_LA - 1))) & (MST_LA - 1);
     }
     m->gr_view = 0.0f > m->gr_view ? 0.0f : m->gr_view * 0.93f;
