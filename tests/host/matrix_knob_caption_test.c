@@ -19,34 +19,18 @@ static void check_caption(const char *caption,const char *name)
     int bank=engine_bass_bank(bidx());
     CHECK(bank==ORIGINAL_SOUND_CHICAGO || bank==ORIGINAL_SOUND_MIAMI);
     CHECK(page>=0 && page<(bank==ORIGINAL_SOUND_CHICAGO?8:6));
-    /* Miami pages 5 and 6 occupy rows 3 and 4 of the final four-row window. */
-    int tail = bank == ORIGINAL_SOUND_MIAMI && page >= 4;
-    int r = tail ? page - 2 : page % 4, top = 24 + r * 50;
-    const char *expected_title=bank==ORIGINAL_SOUND_CHICAGO?chi_titles[page]:mia_titles[page];
-    CHECK(!strcmp_s(matrix_group(page),expected_title));
-    char title[80];put_s(put_s(put_i(title,(tail ? page : r)+1),"  "),expected_title);
-    
-    CHECK(8+tw(&FONT_T,title)+8<=232-tw(&FONT_T,caption));
+    const char *title=bank==ORIGINAL_SOUND_CHICAGO?chi_titles[page]:mia_titles[page];
+    CHECK(!strcmp_s(matrix_group(page),title));
     sound_t before=proj.sound;int dirty=ui.dirty,sw=save_wait;
     pref_t refs[4];memcpy(refs,pg.r[page],sizeof refs);
     shot(out,name);
     CHECK(!memcmp(&before,&proj.sound,sizeof before));CHECK(!memcmp(refs,pg.r[page],sizeof refs));
     CHECK(cur_page()==page && ui.dirty==dirty && save_wait==sw);
-    uint16_t label=SOUND_INK;
-    /* Compose the selected row's face, divider and focus mark independently. */
-    cv_begin(240,49,SOUND_BASE);
-    cv_rect(3,0,234,48,SOUND_SELECT);
-    cv_rect(3,48,234,1,SOUND_EDGE);
-    cv_rect(3,2,1,45,SOUND_SELECT_EDGE);
-    cv_text(8,0,&FONT_T,title,label);text_r(232,0,&FONT_T,caption,label);
-    /* Chicago ENVELOPE row: the ADSR graph draws its K5-K8 A/D/S/R values at
-     * rest (#746); ui-glyph-polish checks those pixels. */
-    if(!(engine_bass_bank(bidx())==ORIGINAL_SOUND_CHICAGO && page==3)) {
-        CHECK(fb[(top+48)*240+3]==cv_px[48*240+3]);
-        for(int y=0;y<11;y++)for(int x=3;x<232;x++)if(fb[(top+y)*240+x]!=cv_px[y*240+x]) {
-            fprintf(stderr,"caption %s mismatch page%d top%d x%d y%d got%04x want%04x\n",name,page,top,x,y,fb[(top+y)*240+x],cv_px[y*240+x]);CHECK(0);
-        }
-    }
+    cv_begin(240,22,SOUND_FACE);
+    cv_text(9,2,&FONT_B,title,matrix_col());text_r(230,5,&FONT_T,caption,SOUND_GRAY);
+    cv_rect(3,21,234,1,SOUND_EDGE);
+    for(int y=0;y<22;y++)for(int x=3;x<237;x++)
+        CHECK(fb[(23+y)*240+x]==cv_px[y*240+x]);
     expect_sound_step_footer();
 }
 /* Owner-declared native page order; changing a binding must fail before a

@@ -38,18 +38,16 @@ static void factory_name_pixels(int selected)
     sound_t before=proj.sound;unsigned writes=store_writes;
     shot(out,selected?"accepted-chicago-sound":"unselected-preset-name");
     CHECK(!memcmp(&before,&proj.sound,sizeof before) && store_writes==writes);
-    /* The SOUND row has three 78px controls. Its 48px preset name is centered
-     * in the second cell (x=82..159).
-     * SOUND is row 4 of the current bank, starting at canvas y=154.
-     * Its name is in the real knob-strip blit, below screen y=158. */
-    uint16_t bg=selected?RGB(37,59,45):RGB(16,26,31),ink=selected?RGB(224,235,214):RGB(222,231,223);
-    CHECK(!matrix_three_rows());
     CHECK(!strcmp(matrix_preset_name(0),"Bite Bass"));
-    CHECK(tw(&FONT_XS,"BITE BASS")==48);
-    cv_begin(240,49,bg);text_c(121,26,&FONT_XS,"BITE BASS",ink);
-    for(int y=25;y<43;y++)for(int x=83;x<160;x++)
-        CHECK(fb[(MAIN_Y+154+y)*240+x]==cv_px[y*240+x]);
-    CHECK(fb[(MAIN_Y+154+43)*240+181]==swap16(bg)); /* right-half STATUS has no fourth-cell divider */
+    if(selected){
+        cv_begin(240,FONT_T.h,SOUND_FACE);text_c(119,0,&FONT_T,"Bite Bass",SOUND_INK);
+        for(int y=0;y<FONT_T.h;y++)for(int x=90;x<149;x++)
+            CHECK(fb[(171+y)*240+x]==cv_px[y*240+x]);
+    }else{
+        cv_begin(240,FONT_T.h,SOUND_FACE);text_r(223,0,&FONT_T,"SOUND",SOUND_GRAY);
+        for(int y=0;y<FONT_T.h;y++)for(int x=194;x<224;x++)
+            CHECK(fb[(199+y)*240+x]==cv_px[y*240+x]);
+    }
 }
 static void physical_and_history(int voice)
 {
@@ -70,6 +68,7 @@ static void physical_and_history(int voice)
     for(int i=0;i<engine_nparams(T_303,voice);i++)if(i!=10)
         CHECK(before.v[T_303][voice][i]==after.v[T_303][voice][i]);
     do_undo(0);CHECK(!undo_wait && !memcmp(&before,&proj.sound,sizeof before));
+    audio(); /* drain engine commands queued by undo before issuing redo */
     do_undo(1);CHECK(!undo_wait && !memcmp(&after,&proj.sound,sizeof after));
     *page_of(V_PART)=row(R_BENGINE,0);int page=cur_page(),dirty=ui.dirty;unsigned writes=store_writes;
     for(int k=2;k<4;k++) {now_ms+=1000;enc_acc[EN_K1+k]=1;ui_input_only();}

@@ -6,7 +6,7 @@
 static const char *output_dir;
 static void check_readout(const char *status,int selected,const char *name)
 {
-    int snd=row(R_BENGINE,0),top=24+3*50,v=bidx();
+    int snd=row(R_BENGINE,0),v=bidx();
     *page_of(V_PART)=selected?snd:snd-1;
     sound_t before=proj.sound;int page=cur_page(),sw=save_wait;
     uint32_t dirty=ui.dirty,serial=engine_bass_choice_serial(),rev=song_structure_revision;
@@ -21,18 +21,19 @@ static void check_readout(const char *status,int selected,const char *name)
     CHECK(pref_read_only(refs[2]));
     char num[16],unit[8];pref_value_of(refs[2],pref_get(refs[2]),num,unit);
     CHECK(!strcmp(num,status) && !unit[0]);
-    /* Independent cell-interior oracle: one flat label and native text. The
-     * STATUS cell has no legacy shared-half icon, reason line or K8 divider. */
-    uint16_t bg=selected?SOUND_SELECT:SOUND_FACE;
-    uint16_t ink=selected?SOUND_INK:SOUND_WHITE,label=selected?SOUND_INK:SOUND_GRAY;
-    cv_begin(240,49,bg);
-    int center=4+2*78+78/2;
-    int x=center-tw(&FONT_T,"STATUS")/2;
-    cv_text(x,11,&FONT_T,"STATUS",label);
-    const felucca_font_t *font=!strcmp(status,"FX WAIT")?&FONT_XS:&FONT_B;
-    CHECK(tw(font,status)<=54);cv_text(center-tw(font,status)/2,26,font,status,ink);
-    for(int y=10;y<44;y++)for(int xx=162;xx<233;xx++)
-        CHECK(fb[(top+y)*240+xx]==cv_px[y*240+xx]);
+    if(selected){
+        int cx=197;
+        cv_begin(240,FONT_B.h,SOUND_FACE);text_c(cx,0,&FONT_B,status,SOUND_INK);
+        for(int y=0;y<FONT_B.h;y++)for(int x=163;x<233;x++)
+            CHECK(fb[(171+y)*240+x]==cv_px[y*240+x]);
+        cv_begin(240,FONT_T.h,SOUND_FACE);text_c(cx,0,&FONT_T,"STATUS",SOUND_INK);
+        for(int y=0;y<FONT_T.h;y++)for(int x=163;x<233;x++)
+            CHECK(fb[(65+y)*240+x]==cv_px[y*240+x]);
+    }else{
+        cv_begin(240,FONT_T.h,SOUND_FACE);text_r(223,0,&FONT_T,"SOUND",SOUND_GRAY);
+        for(int y=0;y<FONT_T.h;y++)for(int x=194;x<224;x++)
+            CHECK(fb[(199+y)*240+x]==cv_px[y*240+x]);
+    }
     expect_sound_step_footer();
 }
 static void inert_status_knobs(int v)
@@ -49,7 +50,7 @@ static void inert_status_knobs(int v)
 }
 static void cases(int v,int bank)
 {
-    static const char *const names[]={"READY","WAIT","HELD","WHEEL","LOCKS","INPUT","WAIT"};
+    static const char *const names[]={"READY","WAIT","HELD","BEND","WAIT","INPUT","WAIT"};
     fixture(v,bank);for(int i=0;i<3;i++)audio();check_readout("READY",1,"ready");check_readout("READY",0,"unselected-ready");
     int p=bank?1:ORIGINAL_CHICAGO_CUTOFF;
     pref_t ref=PR(R_ENG,T_303,v,p);int value=pref_get(ref);
@@ -70,7 +71,9 @@ static void cases(int v,int bank)
         request(v,bank^1);
         if(cause==4) {proj.arr.lane[0].used=1;proj.arr.lane[0].t=T_303;proj.arr.lane[0].v=v;}
         if(cause==6)unstable=1; /* Existing fixture injects a torn query into the real UI. */
-        CHECK((cause==6?cancel_test_pending(v):engine_bass_preset_pending(v))==cause);
+        /* Stored automation leaves an otherwise ready factory request eligible. */
+        int pending=cause==4?1:cause;
+        CHECK((cause==6?cancel_test_pending(v):engine_bass_preset_pending(v))==pending);
         check_readout(names[cause],1,"pending");check_readout(names[cause],0,"unselected-pending");
         if(cause!=6)inert_status_knobs(v);
         if(cause==2) {

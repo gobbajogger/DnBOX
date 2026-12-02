@@ -116,13 +116,11 @@ static void geometry(void)
         fixture(0,bank);sound_t before=proj.sound;
         for(int page=0;page<pg.n;page++) {
             *page_of(V_PART)=page;render();
-            /* The current slab geometry retains the original palette. */
-            /* The last two Miami pages share a window with FILTER and WOBBLE. */
-            int active = bank == ORIGINAL_SOUND_MIAMI && page >= 4 ? page - 2 : page % 4;
-            for(int r=0;r<4;r++) {
-                int y=24+r*50+24;
-                CHECK(fb[y*240+7]==swap16(r==active?SOUND_SELECT:SOUND_FACE));
-            }
+            cv_begin(240,FONT_B.h,SOUND_FACE);
+            cv_text(9,0,&FONT_B,pg.title[page],matrix_col());
+            for(int y=0;y<FONT_B.h;y++)for(int x=8;x<140;x++)
+                CHECK(fb[(25+y)*240+x]==cv_px[y*240+x]);
+            CHECK(fb[44*240+3]==swap16(SOUND_EDGE));
             for(int state=SAVE_SAVED;state<=SAVE_FAILED;state++) {
                 ui.dirty=state==SAVE_UNSAVED;save_wait=state==SAVE_QUEUED;ui.save_failed=state==SAVE_FAILED;
                 ui.msg_until=0;draw_header();
