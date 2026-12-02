@@ -1,0 +1,46 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -784,6 +784,10 @@
+     v->folded_pole = 0.0f;
+ #endif
+     float osc1_hz = 0.0f;
++#if DNBOX_DIAG_S1_BP_STABLE_COEFF && S1_GENERIC_MORPH_CACHE
++    const int bp_same = !prepared && (v->fold_stage & 0x80u) &&
++                        (s->prepared_voice.mode_flags & 0x40000000u);
++#endif
+ #if S1_GENERIC_MORPH_CACHE
+     if (prepared || !(s->prepared_voice.mode_flags & 0x80000000u) || !(v->fold_stage & 0x80u)) {
+ #endif
+@@ -885,8 +889,18 @@
+         float bw = 0.0625f * s->sr * (exp2f(clampf(1.0f - resonance, 0.0f, 1.0f)) - 1.0f);
+         float cc = 1.0f / tanf(3.14159265f * bw / s->sr);
+ #endif
+-        float d = 2.0f * cosf(TWO_PI * cut / s->sr), a1 = 1.0f / (1.0f + cc);
++        float d = 2.0f * cosf(TWO_PI * cut / s->sr);
++#if DNBOX_DIAG_S1_BP_STABLE_COEFF && S1_GENERIC_MORPH_CACHE
++        if (!bp_same) {
++            const float a1 = 1.0f / (1.0f + cc);
++            v->ka1 = a1;
++            v->ka5 = (cc - 1.0f) * a1;
++        }
++        v->ka4 = -cc * d * v->ka1;
++#else
++        const float a1 = 1.0f / (1.0f + cc);
+         v->ka1 = a1; v->ka4 = -cc * d * a1; v->ka5 = (cc - 1.0f) * a1;
++#endif
+     } else {
+         float cc = tanf(3.14159265f * cut / s->sr), a1 = 1.0f / (1.0f + 1.41421356f * cc + cc * cc);
+         v->ka1 = a1; v->ka4 = 2.0f * (cc * cc - 1.0f) * a1; v->ka5 = (1.0f - 1.41421356f * cc + cc * cc) * a1;
+@@ -3331,6 +3345,12 @@
+             stable_float_equal(sc, fm_mac_add(c1 * s->t[PITCH_SCALE], c2, sc)) &&
+             stable_float_equal(de, fm_mac_add(c1 * s->t[DET2], c2, de)))
+             s->prepared_voice.mode_flags |= 0x80000000u;
++#if DNBOX_DIAG_S1_BP_STABLE_COEFF
++        const float res = P(RES);
++        if (s->prepared_voice.filter_type == 1 && P(LRES) == 0.0f &&
++            stable_float_equal(res, fm_mac_add(c1 * s->t[RES], c2, res)))
++            s->prepared_voice.mode_flags |= 0x40000000u;
++#endif
+         const float as = P(AS), fs = P(FS);
+         const int fixed_a = stable_float_equal(as, fm_mac_add(c1 * s->t[AS], c2, as));
+         const int fixed_f = stable_float_equal(fs, fm_mac_add(c1 * s->t[FS], c2, fs));
