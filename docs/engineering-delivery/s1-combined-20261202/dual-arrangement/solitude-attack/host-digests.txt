@@ -1,0 +1,6 @@
+0 b728a6cbae9e51c25e655aa8ee71dc763bdc63e3edb3817c40f21ace09237336  -
+1 c621452f51a30682051d28e77754e1a18407595f04ba1bea052908a904741c4a  -
+attack voice-span admissions 0; completed attack edges 1186
+attack voice-span admissions 14820; completed attack edges 1186
+attack voice-span admissions 0; completed attack edges 37
+attack voice-span admissions 1903; completed attack edges 37

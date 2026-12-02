@@ -1,0 +1,12 @@
+pro: XIP free: 916 B
+Permanent code 50440 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6950 independently decoded relative transfers
+39572bc06b48fcb93dafd69bd0746dbc9e09eb5b0478ee8ccefde385144db360  solitudeattack/build/nightly-direct-pro/smk37/x0x.elf
+{"lanes": [{"arp_on": 0, "delay_mix": 0.7549999952316284, "delay_on": 0.0, "kind": 2, "pool_bytes": 2152, "program": 627, "room_mix": 0.7749999761581421, "room_on": 1.0, "roots": [48, 52, 55, 59, 62, 65], "status": 1}, {"kind": 0, "status": 1}], "load_verified": true, "loops": 5, "peak_909_808_A_B_BREAK": [25088, 19191, 5645, 7228, 28672], "triggered_909_808": [11, 11]}
+flash: 0 erases / programs
+elite: XIP free: 908 B
+Permanent code 50440 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6950 independently decoded relative transfers
+7a1e5afbbf6763b8ebd1cb15b80d0a18e7f1d7cac7c1597183e90f8f3ca0369b  solitudeattack/build/nightly-direct-elite/smk37-elite/x0x.elf
+{"lanes": [{"arp_on": 0, "delay_mix": 0.7549999952316284, "delay_on": 0.0, "kind": 2, "pool_bytes": 2152, "program": 627, "room_mix": 0.7749999761581421, "room_on": 1.0, "roots": [48, 52, 55, 59, 62, 65], "status": 1}, {"kind": 0, "status": 1}], "load_verified": true, "loops": 5, "peak_909_808_A_B_BREAK": [28672, 20649, 5645, 7228, 28672], "triggered_909_808": [11, 11]}
+flash: 0 erases / programs
