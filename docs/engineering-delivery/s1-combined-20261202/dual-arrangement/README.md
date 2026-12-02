@@ -233,3 +233,56 @@ roots, both wet synth paths, all drum rows and BREAK. Not adopted: no
 reduction in overruns, and the tiny peak movement does not justify the
 code-size increase. Further work needs a larger change to the critical
 path than moving this control helper or retuning global mixer chunks.
+
+## Bound no-added-latency mixer-tail overlap
+
+Before introducing an alternate mix buffer or changing delivery order,
+measure how much of a 512-frame refill could be shortened by starting
+its second render stretch during the first stretch's mixer tail. The
+generous bound subtracts **all** the first tail's measured time, from
+the worker-ready reset to its last 256-frame publication. No time is
+charged for preparing the next stretch, preserving master/USB order,
+or handing off the worker. Some of that tail already overlaps mastering
+in the real implementation. Keep the second tail: it can't overlap a
+third stretch in the same DMA half. This is not a speed estimate for
+unrelated DSP cuts, or for a queue that adds output latency.
+
+With the same pinned witness and fixtures, apply the passive observer
+patch to a separate emulator build and extend its observation window
+from 4300–4500 to 4300–8500 ms. Copy the two `fx-overlap-*.py` helpers
+to the staging directory. For each model and each held-voice ordering,
+run an ordinary 8.5 s witness first and retain its output directory
+separately. Then run the observer on the exact same image and phase:
+
+```bash
+elf=src/build/nightly-direct-elite/smk37-elite/x0x.elf
+"$DNBOX_NM" -S "$elf" | python3 fx-overlap-symbols.py > overlap-symbols.txt
+export FM1_DNBOX_STAGE_WORDS="$(awk '{print $1":4"}' overlap-symbols.txt | paste -sd ,)"
+DNBOX_FM1_LIVE=/path/to/observer/fm1-live bash witness.sh src elite p460-867 8500 0
+python3 fx-overlap-bound.py overlap-symbols.txt src-elite-p460-867/witness-0-8500
+```
+
+The scorer takes the cost when `last_us` publishes, after the completed
+refill counter increments. The two full-length tail publications belong
+to that refill. Partial windows, callbacks containing shorter event
+stretches, and unmapped fields are not treated as complete. Measure
+only 4440–8350 ms so the actual sustained twelve-voice section is covered.
+
+| Board and lane order | Full two-tail refills | Maximum first-tail window | Worst remaining even if that whole window is hidden | Still over 11.605 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Elite, 460 + 867 | 71 | 0.521 ms | 13.027 ms | 71 |
+| Pro, 460 + 867 | 71 | 0.518 ms | 13.021 ms | 71 |
+| Elite, 867 + 460 | 71 | 0.524 ms | 12.308 ms | 71 |
+| Pro, 867 + 460 | 71 | 0.524 ms | 12.303 ms | 71 |
+
+All four cases retain the exact 12 held roots, both synth Delay/Room
+paths, both kits, BREAK, and global 909 send 85. Matching stock and
+observed runs reproduce DAC PCM, the independent DMA trace, RAM and
+virtual NOR byte-for-byte. The observer doesn't change guest code.
+Even perfect coverage of this overlap window alone would not meet
+the DMA period, let alone the 10.809 ms target. In the slowest sampled
+case at least 2.218 ms more would still have to come out of the
+critical path. This rules out pursuing next-stretch/mixer-tail overlap
+as the primary fix; it does not rule out using spare time inside the
+two lane-render jobs as part of a larger improvement. No shipping
+firmware or effect schedule was changed.
