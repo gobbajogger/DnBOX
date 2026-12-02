@@ -1,0 +1,31 @@
+--- a/combined-oscillator/check.c
++++ b/combined-oscillator/check.c
+@@ -87,7 +87,7 @@
+     unsigned generic_live=0, prepared_live=0, attack_admits=0, saw_attack_edge=0;
+     unsigned sparse_attacks=0;
+ #if DNBOX_TEST_S1_DIRECTED_LIVE_EDITS
+-    static const unsigned directed_programs[] = {606,517,866,459,384,293,825,876,898,655,456};
++    static const unsigned directed_programs[] = {606,517,866,459,384,293,826,876,899,656,290,619,456};
+     const unsigned programs = sizeof directed_programs / sizeof directed_programs[0];
+     const unsigned blocks = 100, release_block = 85;
+ #else
+@@ -206,6 +206,8 @@
+     assert(generic_live>0 && saw_attack_edge>0 && sparse_attacks==0);
+ #if TEST_EDGEFREE
+     fprintf(stderr,"full render: %u edge-free morphs\n",s1c_edgefree_ticks);
++    fprintf(stderr,"full render: %u small-step morphs\n",s1c_blep_kind12_ticks);
++    assert(s1c_blep_kind12_ticks>0);
+     assert(s1c_edgefree_ticks>0);
+ #endif
+     return fclose(out)!=0;
+--- a/combined-oscillator/run.sh
++++ b/combined-oscillator/run.sh
+@@ -18,7 +18,7 @@
+ if [[ ${RED:-0} == 1 ]]; then run "$base" red -DTEST_EDGEFREE=1; exit; fi
+ for edits in 0 1; do
+  run "$base" "base-$edits" -DDNBOX_TEST_S1_DIRECTED_LIVE_EDITS="$edits"
+- run "$cand" "candidate-$edits" -DDNBOX_TEST_S1_DIRECTED_LIVE_EDITS="$edits" -DTEST_EDGEFREE=1 -DDNBOX_DIAG_S1_EDGEFREE=1 -DDNBOX_DIAG_S1_BLEP_KIND0=1
++ run "$cand" "candidate-$edits" -DDNBOX_TEST_S1_DIRECTED_LIVE_EDITS="$edits" -DTEST_EDGEFREE=1 -DDNBOX_DIAG_S1_EDGEFREE=1 -DDNBOX_DIAG_S1_BLEP_KIND0=1 -DDNBOX_DIAG_S1_BLEP_KIND12=1
+  cmp "$out/base-$edits.sha" "$out/candidate-$edits.sha"
+  cat "$out/candidate-$edits.sha"
+ done
