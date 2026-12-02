@@ -1,0 +1,90 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1037,9 +1037,16 @@
+ }
+ #endif
+ 
++#if DNBOX_DIAG_S1_GROUP_NOISE && !(DNBOX_DIAG_STEADY_VOICE && DNBOX_DIAG_S1_SAMPLE_GROUP)
++#error "Shared frame noise is meaningful only inside the serial grouped kernel"
++#endif
+ #if DNBOX_DIAG_STEADY_VOICE
+ static inline __attribute__((always_inline)) float voice_run_kernel_mode(s1c *s, s1c_voice *v,
+-                                                                        int prepared, int steady_edge)
++                                                                        int prepared, int steady_edge
++#if DNBOX_DIAG_S1_GROUP_NOISE
++                                                                        , float noise_vol, float noise_level
++#endif
++)
+ #else
+ static float voice_run_kr(s1c *s, s1c_voice *v)
+ #endif
+@@ -1226,15 +1233,24 @@
+ #undef VOICE_SINE
+     S1C_STEADY_FENCE(y);
+ #if DNBOX_DIAG_STEADY_VOICE
+-    if (prepared || P(NOISEV) != 0.0f) {
++#if DNBOX_DIAG_S1_GROUP_NOISE
++    const float nv = prepared ? P(NOISEV) : noise_vol;
++#else
++    const float nv = P(NOISEV);
++#endif
++    if (prepared || nv != 0.0f) {
+         s->rnd = noise_next(s->rnd);
++#if DNBOX_DIAG_S1_GROUP_NOISE
++        float level = prepared ? 1.0f : noise_level;
++#else
+         float level = prepared ? 1.0f : VLFO10(LNOISE);
++#endif
+         float noise = ((float)(int32_t)s->rnd * (1.0f / 2147483648.0f)) * v->vamp;
+ #if DNBOX_DIAG_PREPARED_MAC
+-        if (prepared) y = fm_mac_add(y, noise, P(NOISEV));
++        if (prepared) y = fm_mac_add(y, noise, nv);
+         else
+ #endif
+-            y += noise * P(NOISEV) * level;
++            y += noise * nv * level;
+     }
+ #else
+     if (P(NOISEV) != 0.0f) {
+@@ -1273,7 +1289,11 @@
+     return fm_mac_add(y, P(FMIX), fo - y);
+ }
+ #if DNBOX_DIAG_STEADY_VOICE
++#if DNBOX_DIAG_S1_GROUP_NOISE
++#define voice_run_kernel(s, v, prepared) voice_run_kernel_mode(s, v, prepared, 0, P(NOISEV), (prepared) ? 1.0f : VLFO10(LNOISE))
++#else
+ #define voice_run_kernel(s, v, prepared) voice_run_kernel_mode(s, v, prepared, 0)
++#endif
+ #if DNBOX_DIAG_LOWCUT_KERNEL
+ #ifdef X0X_HOST
+ volatile uint32_t s1c_half_frames;
+@@ -1294,7 +1314,11 @@
+ #ifdef X0X_HOST
+     __atomic_fetch_add(&s1c_steady_edge_frames, 1u, __ATOMIC_RELAXED);
+ #endif
++#if DNBOX_DIAG_S1_GROUP_NOISE
++    return voice_run_kernel_mode(s, v, 1, 1, 0.0f, 1.0f);
++#else
+     return voice_run_kernel_mode(s, v, 1, 1);
++#endif
+ }
+ #endif
+ 
+@@ -1377,9 +1401,17 @@
+      * grouped path traverses the existing serial slot order for one frame.
+      * Keep one native generic kernel, not a duplicated pair body. */
+     const s1c_voice *end = v + (grouped ? S1C_VOICES : 1u);
++#if DNBOX_DIAG_S1_GROUP_NOISE
++    const float volume = P(NOISEV);
++    const float level = volume != 0.0f ? VLFO10(LNOISE) : 1.0f;
++#endif
+     for (; v < end; ++v) {
+         if (grouped && (v->root == -1 || !v->stage)) continue;
++#if DNBOX_DIAG_S1_GROUP_NOISE
++        const float term = voice_run_kernel_mode(s, v, 0, 0, volume, level);
++#else
+         const float term = voice_run_kernel(s, v, 0);
++#endif
+         if (!grouped) return term;
+         sum += term;
+     }
