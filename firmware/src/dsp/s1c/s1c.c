@@ -356,16 +356,44 @@ static inline __attribute__((always_inline)) void morph_decode(float pos, int *k
     *kind = k;
     *fraction = f - k;
 }
+/* Adjacent plain waveforms share threshold tests. Preserve the original
+ * interpolation even for fraction == 1, and return the primary shape
+ * directly at fraction <= 0 to retain the original arithmetic. */
+static inline __attribute__((always_inline)) float shape_morph_plain(int k, float f, float t)
+{
+    float y, z;
+    switch (k) {
+    case 0: {
+        const int low = t < 0.5f;
+        const float q = 4.0f * t;
+        y = low ? q - 1.0f : 3.0f - q;
+        z = low ? -1.0f : 1.0f;
+        break;
+    }
+    case 1:
+        y = t < 0.5f ? -1.0f : 1.0f;
+        z = t < 0.125f ? -1.0f : 1.0f;
+        break;
+    case 2:
+        y = t < 0.125f ? -1.0f : 1.0f;
+        z = 2.0f * t - 1.0f;
+        break;
+    default:
+        y = shape(k, t, 0.0f, 0, 0.0f);
+        z = shape(k + 1, t, 0.0f, 0, 0.0f);
+        break;
+    }
+    if (f > 0.0f) y += f * (z - y);
+    return y;
+}
 static inline __attribute__((always_inline)) float morph_decoded(uint32_t *ph, float dt, int k, float f, int bl, uint32_t step)
 {
     float t = (float)*ph * (1.0f / Q32);
     float y;
     if (bl)
         y = shape_morph(k, f, t, dt);
-    else {                                           /* no band-limiting: the plain shapes, inline */
-        y = shape(k, t, dt, 0, 0.0f);
-        if (f > 0.0f) y += f * (shape(k + 1, t, dt, 0, 0.0f) - y);
-    }
+    else
+        y = shape_morph_plain(k, f, t);
     *ph += step;
     return y;
 }

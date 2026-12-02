@@ -19,9 +19,34 @@ static s1_dry_part owner;
 static _Alignas(8) uint8_t arena[S1C_ARENA_BYTES];
 static uint16_t spare[S1C_DLY_WORDS];
 
+#if defined(DNBOX_TEST_PLAIN_MORPH)
+static int verify_plain_morph(void)
+{
+    uint32_t word = 0x8bef235u;
+    unsigned count = 0;
+    for (int kind = 0; kind < 3; ++kind)
+        for (unsigned fidx = 0; fidx <= 32; ++fidx)
+            for (unsigned i = 0; i < 18000; ++i) {
+                word = word * 1664525u + 1013904223u;
+                const uint32_t p = i < 64 ? (i & 7u) + ((i >> 3) << 29) - 4u : word;
+                const float f = fidx == 32 ? -0.5f : fidx * (1.0f / 31.0f);
+                const float t = (float)p * (1.0f / Q32);
+                float y = shape(kind, t, 0.0f, 0, 0.0f);
+                if (f > 0.0f) y += f * (shape(kind + 1, t, 0.0f, 0, 0.0f) - y);
+                const float actual = shape_morph_plain(kind, f, t);
+                assert(memcmp(&actual, &y, sizeof y) == 0);
+                ++count;
+            }
+    fprintf(stderr, "plain morph exact samples %u\n", count);
+    return 0;
+}
+#endif
 int main(int argc, char **argv)
 {
     assert(argc == 3);
+#ifdef DNBOX_TEST_PLAIN_MORPH
+    assert(!verify_plain_morph());
+#endif
     FILE *p = fopen(argv[1], "rb"), *out = fopen(argv[2], "wb");
     static uint8_t pack[100000];
     assert(p && out);

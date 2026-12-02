@@ -11,7 +11,11 @@ mkdir "$out"
 printf 'd5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43  %s\n' "$pack" | sha256sum -c -
 build() (
     cd "$1"
-    "${CC:-cc}" -std=c11 -O2 -fno-fast-math -ffp-contract=off -ffunction-sections -fdata-sections \
+    test_define=
+    if [ "$2" = candidate ] && [ "${S1_TEST_PLAIN_MORPH:-0}" = 1 ]; then
+        test_define=-DDNBOX_TEST_PLAIN_MORPH
+    fi
+    "${CC:-cc}" $test_define -std=c11 -O2 -fno-fast-math -ffp-contract=off -ffunction-sections -fdata-sections \
         -DX0X_S1C=1 -DDNBOX_S1_SKIP_FIXED=1 -DDNBOX_S1_SILENT_ADVANCE=1 \
         -DDNBOX_DIAG_STEADY_VOICE=1 -DDNBOX_DIAG_LOWCUT_KERNEL=1 -DDNBOX_DIAG_PREPARED_MAC=1 \
         -DDNBOX_DIAG_PREPARED_LEAVES=1 -DDNBOX_DIAG_FMAC=1 \

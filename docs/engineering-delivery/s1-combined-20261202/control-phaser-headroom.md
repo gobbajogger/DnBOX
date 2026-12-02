@@ -71,3 +71,47 @@ span while it waited for the other mix produced 320 handoffs in the
 short 607+518 run but no peak benefit (11,285 µs, same PCM). It was not
 included. The harder 12-voice run shows that scheduling a waiting peer
 alone will not address the full load.
+
+## Plain oscillator pair specialization
+
+The exact preset pack confirms band-limiting is off for all four test
+patches (607, 518, 867 and 460). The generic oscillator was still
+decoding adjacent plain waveform shapes twice for every oscillator
+sample. Select the adjacent forms together and share the triangle/square
+threshold. Keep the original amplitude interpolation and the entire
+band-limited path. The probe does not change control cadence, voice count,
+effects or guard behavior.
+
+Run the same host state/PCM test as above with
+`S1_TEST_PLAIN_MORPH=1` to also compare 1,782,000 plain waveform outputs
+bit-for-bit, including wrap, waveform threshold edges, and exact morph
+endpoints. The 869 live generic blocks retain the same host PCM/state hash.
+
+Native copied-code audit independently decoded 6,997 relative transfers
+on each board. Permanent copied code is 51,124 B, leaving 76 B.
+App flash free is 1,820 / 1,828 B and the pool margin stays 688 B
+above the 8 KiB reserve. No change to DMA buffering.
+
+| Fixture | Elite peak before → after | Pro peak before → after | Candidate firmware xruns (Elite / Pro) | Candidate bad DMA edges (Elite / Pro) |
+| --- | ---: | ---: | ---: | ---: |
+| 607 + 518, 12 voices, 24 s, +5 ms | 11,206 → 11,025 µs | 11,237 → 11,004 µs | 0 / 0 | 0 / 0 |
+| 867 + 460, six voices, 24 s, +5 ms | 11,124 → 11,105 µs | 11,147 → 11,034 µs | 0 / 0 | 0 / 0 |
+| 867 + 460, 12 voices, 8.5 s, phase 0 | 13,523 → 13,249 µs | 13,563 → 13,254 µs | 176 / 176 | 351 / 351 |
+
+Every run still triggered the unchanged guard once. The longer
+candidate replays independently checked 2,004 / 2,005 refills per board.
+For each long scene the two board captures match one another, but their
+hashes do not match the previous guarded captures. Do not equate exact
+DSP math with measured whole-arrangement output parity at an overloaded
+guard threshold. Phase-zero Elite 607 + 518 is bit-identical end to end
+to the parent (8.5 s, 11,158 → 11,003 µs, no bad refills). The hardest
+pair remains more than 2.3 ms away from the render target. Treat this
+as an optimization checkpoint, not a release candidate.
+
+For the +5 ms Elite 607 + 518 pair of 8.5 s strict runs, both checked 668
+refills without failure and matched through DAC frame 169,424. First PCM
+difference was frame 169,425 (about 4,553 ms). Separate passive observation
+with the same inputs put first guard activation at 4,530 ms before the
+change, and 4,658 ms after it. This supports a guard-timing explanation
+for that case. These observations do not make a guarded playback result
+equivalent to full-quality, unguarded playback.
