@@ -1,0 +1,2 @@
+intedge-elite-p900-chi: PCM/DMA/RAM/NOR byte-identical
+intedge-pro-p900-chi: PCM/DMA/RAM/NOR byte-identical
