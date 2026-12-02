@@ -1,7 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* SMC eight-strip knob labels and knob values: every FONT_T word is on the
- * canvas, and neighbouring words keep three empty pixels. Words that already
- * read stay on their strip centre. */
+/* Verify FONT_T label spacing and Chicago's column-local octave controls. */
 #define SMC_UI_MAIN retained_fixture_main
 #include "smc_ui_test.c"
 
@@ -64,7 +62,7 @@ static int word_at(int y, const char *s, int x)
     return 0;
 }
 
-/* Same place as smc_row_lefts in smc_mixer.c. The pixels must be those words. */
+/* Expected centered positions, allowing the three-pixel inter-label gap. */
 static void place(const char *const s[8], int left[8])
 {
     int w[8], i;
@@ -103,6 +101,40 @@ static void row(const char *name, int y, const char *const s[8], const int stay[
     shot(name);
 }
 
+static void chicago_values(const char *capture)
+{
+    const int value_y = MAIN_Y + 46;
+    pref_t wave = smc_knob_target(0);
+    char values[8][32], unit[12];
+    CHECK(wave.kind == R_ENG && wave.a == T_303 && wave.b == 1 && wave.c == 0);
+    for (int n = 0; n < 8; n++) {
+        pref_t target = smc_knob_target(n);
+        if (target.kind == R_NONE) put_s(values[n], "--");
+        else pref_value_of(target, pref_get(target), values[n], unit);
+    }
+    CHECK(!strcmp(values[0], "SAW/PUL"));
+    CHECK(tw(&FONT_T, values[0]) > 30);
+    ui_frame();
+    shot(capture);
+    for (unsigned y = 0, rows; y < 16; y += rows) {
+        rows = expected_band(y, 16);
+        text_c(15, -2, &FONT_T, "SAW/", smc_ink(0, 1));
+        text_c(15, 6, &FONT_T, "PUL", smc_ink(0, 1));
+        for (int n = 1; n < 8; n++) {
+            cv_rect(n * 30, 0, 1, 16, C_LINE);
+            text_c(n * 30 + 15, 0, &FONT_T, values[n],
+                   smc_knob_target(n).kind == R_NONE ? C_DIM : C_GRAY);
+        }
+        check_band(value_y, y, rows);
+    }
+
+    for (unsigned y = 0, rows; y < 26; y += rows) {
+        rows = expected_band(y, 26);
+        text_c(120, 0, &FONT_M, values[0], smc_ink(0, 1));
+        check_band(KNOB_Y + 22, y, rows);
+    }
+}
+
 int main(void)
 {
     const int stay909[8] = {1, 1, 0, 1, 1, 1, 1, 1};          /* DEPTH moves */
@@ -111,7 +143,6 @@ int main(void)
     const int stayfx[8] = {1, 1, 0, 1, 1, 1, 1, 1};           /* LOW CUT moves */
     const int staybrk[8] = {1, 1, 0, 0, 1, 1, 1, 1};          /* B CHANCE, PITCH move */
     const int stayall[8] = {1, 1, 1, 1, 1, 1, 1, 1};
-    const int stayval[8] = {0, 0, 1, 1, 1, 1, 1, 1};          /* SAW/PUL on canvas; 14 may shift */
     const char *r909[8] = {"TUNE", "ATTACK", "DEPTH", "PITCH", "DECAY", "--", "--", "--"};
     const char *r808[8] = {"TUNE", "TONE", "ATTACK", "DECAY", "ACCENT", "--", "--", "--"};
     const char *rcl[8] = {"TUNE", "ATTACK", "TYPE", "DECAY", "ACCENT", "--", "--", "--"};
@@ -119,10 +150,7 @@ int main(void)
     const char *rb[8] = {"LOOP A", "LOOP B", "B CHANCE", "PITCH", "--", "--", "--", "--"};
     const char *r303[8] = {"WAVE", "GLIDE", "--", "--", "CUTOFF", "PEAK", "ENV", "--"};
     const char *r303a[8] = {"WAVE", "LEVEL", "SUB", "PITCH", "WAVE", "LEVEL", "TUNE", "DEPTH"};
-    int light, y = MAIN_Y + 14, vy = MAIN_Y + 46;
-    char v[8][32];
-    const char *pv[8];
-    int i;
+    int light, y = MAIN_Y + 14;
 
     for (light = 0; light < 2; light++) {
         const char *L = light ? "-light" : "";
@@ -146,19 +174,8 @@ int main(void)
 
         page(V_PART, PART_303B, 0, 0); theme(light); knob(0, 4);
         SH("popup-part-303b-knob1", y, r303, stayall);
-        for (i = 0; i < 8; i++) {
-            pref_t k = smc_knob_target(i);
-            if (k.kind == R_NONE) put_s(v[i], "--");
-            else { char unit[12]; pref_value_of(k, pref_get(k), v[i], unit); }
-            pv[i] = v[i];
-        }
-        CHECK(!strcmp(v[0], "SAW/PUL"));
-        {   int w = (int)tw(&FONT_T, v[0]);
-            CHECK(word_at(vy, v[0], 0));
-            CHECK(w == 39);
-        }
         snprintf(n, sizeof n, "popup-part-303b-knob1-values%s", L);
-        row(n, vy, pv, stayval);
+        chicago_values(n);
 
         page(V_PART, PART_303A, 0, 0); theme(light); knob(0, 4);
         SH("popup-part-303a-knob1", y, r303a, stayall);

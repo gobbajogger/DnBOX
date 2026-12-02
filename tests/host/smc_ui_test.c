@@ -636,46 +636,76 @@ static void test_selected_lane(void)
 }
 
 
-/* Compare the actual native title pixels with independently specified sound
- * names. MIX retains its numbered strips even when ui.part is another kit. */
-static void check_drum_titles(int kit, int bank, int names)
+/* Use the active raster size when constructing an independent framebuffer oracle. */
+static unsigned expected_band(unsigned start, unsigned end)
+{
+    unsigned rows = end - start;
+    if (rows > CV_ROWS) rows = CV_ROWS;
+#if X0X_UI_SMALL_CANVAS
+    cv_window(240, end, start, rows, C_BLACK);
+#else
+    cv_begin(240, end, C_BLACK);
+#endif
+    return rows;
+}
+static void check_band(unsigned screen_y, unsigned start, unsigned rows)
+{
+    CHECK(!memcmp(cv_px + (start - cv_row_base) * 240, fb + (screen_y + start) * 240,
+                  (size_t)rows * 240 * sizeof *fb));
+}
+
+/* Terms shared by the Mix and Seq SMC headers, in each kit's physical order. */
+static void check_drum_titles(int kit, int bank)
 {
     static const char *const voices[2][11] = {
-        {"BD","SD","LT","MT","HT","RS","CP","CH","OH","CR","RD"},
-        {"BD","SD","LT","MT","HT","RS","CP","CB","CY","OH","CH"}
+        {"KICK","SNARE","L TOM","M TOM","H TOM","RIM","CLAP","C HAT","O HAT","CRASH","RIDE"},
+        {"KICK","SNARE","L TOM","M TOM","H TOM","RIM","CLAP","BELL","CYMB","O HAT","C HAT"}
     };
-    uint32_t old_hash = blit_hash[1];
-    memcpy(active_fb, fb, sizeof fb);
-    cv_begin(240, 13, C_BLACK); cv_band(0, 13);
-    for (int n = 0; n < 8; n++) {
-        char number[8]; int track = bank * 8 + n;
-        const char *label = track >= NDRUM ? "--" : names ? voices[kit][track] :
-            (put_i(number, track + 1), number);
-        int selected = smc.sel[kit] == track;
-        if (n) cv_rect(n * 30, 0, 1, 13, C_LINE);
-        if (selected) cv_rect(n * 30 + 1, 0, 28, 13, UI_N_SELECT);
-        text_c(n * 30 + 15, 1, &FONT_T, label, selected ? SOUND_INK : C_WHITE);
-        CHECK(tw(&FONT_T, label) <= 27);
+    for (unsigned y = 0, rows; y < 13; y += rows) {
+        rows = expected_band(y, 13);
+        for (int n = 0; n < 8; n++) {
+            int track = bank * 8 + n;
+            const char *label = track >= NDRUM ? "--" : voices[kit][track];
+            int selected = smc.sel[kit] == track;
+            if (n) cv_rect(n * 30, 0, 1, 13, C_LINE);
+            if (selected) cv_rect(n * 30 + 1, 0, 28, 13, UI_N_SELECT);
+            text_c(n * 30 + 15, 1, &FONT_T, label, selected ? SOUND_INK : C_WHITE);
+            CHECK(tw(&FONT_T, label) <= 27);
+        }
+        check_band(MAIN_Y, y, rows);
     }
-    cv_commit_rect(1, 0, MAIN_Y);
-    CHECK(!memcmp(active_fb + MAIN_Y * 240, fb + MAIN_Y * 240, 13 * 240 * sizeof *fb));
-    memcpy(fb, active_fb, sizeof fb);
-    blit_hash[1] = old_hash;
+}
+static void check_drum_readout(void)
+{
+    for (unsigned y = 4, rows; y < 20; y += rows) {
+        rows = expected_band(y, 20);
+        text_c(120, 4, &FONT_S, "CLOSED HAT PAN", C_WHITE);
+        check_band(KNOB_Y, y, rows);
+    }
 }
 static void test_drum_titles(void)
 {
-    for (int kit = 0; kit < 2; kit++) for (int bank = 0; bank < 2; bank++) {
-        setup(V_SEQ, kit); smc.sel[kit] = bank * 8; build_pages();
-        knob(0, 1); ui_frame(); check_drum_titles(kit, bank, 1);
-        shot(kit ? bank ? "25-808-seq-bank2-names" : "24-808-seq-bank1-names" :
-                   bank ? "23-909-seq-bank2-names" : "22-909-seq-bank1-names");
-        CHECK(smc_lock_toggle());
-        ui.part = 1 - kit; ui.sel[kit] = bank ? 0 : 8; set_view(V_HOME); build_pages();
-        knob(0, 1); ui_frame(); check_drum_titles(kit, bank, 1);
-        setup(V_MIX, 1 - kit); *page_of(V_MIX) = kit + 1; smc.sel[kit] = bank * 8; build_pages(); smc_page_set(kit + 1);
-        knob(0, 1); ui_frame(); check_drum_titles(kit, bank, 0);
-    }
-    puts("PASS drum titles: 909/808 SEQ names in both banks, inactive lanes, captured kit/view/bank; MIX numbers unchanged");
+    for (int light = 0; light < 2; light++)
+        for (int kit = 0; kit < 2; kit++) for (int bank = 0; bank < 2; bank++) {
+            char capture[64];
+            int touch = kit == PART_909 && !bank ? 7 : 0;
+            setup(V_SEQ, kit); smc.sel[kit] = bank * 8; build_pages();
+            pref_set(PR(R_PALETTE, 0, 0, 0), light ? 5 : 0);
+            knob(touch, 1); ui_frame();
+            snprintf(capture, sizeof capture, "popup-seq-%s-bank%d%s", kit ? "808" : "909", bank + 1, light ? "-light" : "");
+            shot(capture); check_drum_titles(kit, bank);
+            if (touch) check_drum_readout();
+            CHECK(smc_lock_toggle());
+            ui.part = 1 - kit; ui.sel[kit] = bank ? 0 : 8; set_view(V_HOME); build_pages();
+            knob(touch, 1); ui_frame(); check_drum_titles(kit, bank);
+            setup(V_MIX, 1 - kit); *page_of(V_MIX) = kit + 1; smc.sel[kit] = bank * 8; build_pages(); smc_page_set(kit + 1);
+            pref_set(PR(R_PALETTE, 0, 0, 0), light ? 5 : 0);
+            knob(touch, 1); ui_frame();
+            snprintf(capture, sizeof capture, "popup-mix-%s-bank%d%s", kit ? "808" : "909", bank + 1, light ? "-light" : "");
+            shot(capture); check_drum_titles(kit, bank);
+            if (touch) check_drum_readout();
+        }
+    puts("PASS drum titles: 909/808 Mix and Seq show the same voices in both banks and themes, including inactive lanes and locked targets");
 }
 
 static void test_action_captions_and_knobs(void)

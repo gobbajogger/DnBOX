@@ -13,17 +13,18 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "firmware/src/app/smc_mixer.c"
 text = SOURCE.read_text()
 MUTANTS = {
-    "drum-seq-numbered": (
-        'put_s(name, engine_voice_name(kit ? T_808 : T_909, track));',
-        'put_i(name, track + 1);',
+    "drum-mix-numbered": (
+        'const char *name = kit >= 0 ? smc_drum_title(kit, smc_drum_track(kit, n)) :',
+        'char lane[8]; const char *name = kit >= 0 ? (view == V_MIX && smc_drum_track(kit, n) >= 0 ?'
+        ' (put_i(lane, smc_drum_track(kit, n) + 1), lane) : smc_drum_title(kit, smc_drum_track(kit, n))) :',
     ),
-    "drum-seq-wrong-kit": (
-        'put_s(name, engine_voice_name(kit ? T_808 : T_909, track));',
-        'put_s(name, engine_voice_name(T_909, track));',
+    "drum-wrong-kit": (
+        'kit == PART_808 && track >= D8_CB ? DV_808_TAIL[track - D8_CB] : track;',
+        'track;',
     ),
-    "drum-seq-ignores-captured-view": (
-        'else if ((smc.locked ? smc.lock_view : smc.view) == V_SEQ)',
-        'else if (smc.view == V_SEQ)',
+    "drum-ignores-captured-bank": (
+        'smc_drum_title(kit, smc_drum_track(kit, n))',
+        'smc_drum_title(kit, (smc.sel[kit] / 8) * 8 + n < NDRUM ? (smc.sel[kit] / 8) * 8 + n : -1)',
     ),
     "filter-shows-false-solo": (
         # Strip 8 row 2 now resolves before the SMC_VIEW table (its V_PART entry is unreachable).
@@ -38,8 +39,8 @@ MUTANTS = {
         '    cv_text(5, 69, &FONT_T, "> R << >> [< >] ^ v < >", C_GRAY);\n    cv_commit_popup_knobs();',
     ),
     "selection-follows-touch": (
-        "if (n == selected) cv_rect(x + 1, 0, 28, 13, UI_N_SELECT);",
-        "if (n == smc_ui.strip) cv_rect(x + 1, 0, 28, 13, UI_N_SELECT);",
+        "if (n == selected) SMC_RECT(x + 1, 0, 28, 13, UI_N_SELECT);",
+        "if (n == smc_ui.strip) SMC_RECT(x + 1, 0, 28, 13, UI_N_SELECT);",
     ),
     "visible-kit-requires-part": (
         "kit >= 0 ? smc.sel[kit] - smc_drum_track(kit, 0) :",
@@ -84,9 +85,9 @@ int main(void)
     int n=which?atoi(which):-1;
     if(n<3) {
         test_drum_titles();
-        /* Deliberately diverge live SMC view too: captured view must win. */
-        setup(V_SEQ,PART_808);CHECK(smc_lock_toggle());smc.view=V_MIX;
-        knob(0,1);ui_frame();check_drum_titles(PART_808,0,1);
+        /* Deliberately diverge the live bank and view from the lock. */
+        setup(V_SEQ,PART_808);CHECK(smc_lock_toggle());smc.view=V_MIX;smc.sel[PART_808]=8;
+        knob(0,1);ui_frame();check_drum_titles(PART_808,0);
     } else if(n<6) test_action_captions_and_knobs();
     else if(n<9) {
         setup(V_MIX,PART_303A);smc.mixsel=PART_BRK;
