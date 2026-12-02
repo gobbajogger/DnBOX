@@ -18,8 +18,8 @@ int remote_dnr3_call(int which, uint32_t a, uint32_t b);
 #define remote_dnr3_frame(p, n) remote_dnr3_call(0, (uint32_t)(uintptr_t)(p), (n))
 #define remote_dnr3_tick(now) ((void)remote_dnr3_call(1, (now), 0))
 #define remote_touch(kind, at) ((void)remote_dnr3_call(2, (uint32_t)(kind), (at)))
-/* editor.c ed_service: tick, then the pending frame if it is DNR3 (answered, ota_frame_done). 0: nothing
- * more for ed_service (no frame, or a DNR3 one handled); else the frame (if any) is not DNR3 / DNR3 off */
+/* editor.c ed_service: service the pending USB DNR3 frame before WATCH. 0: no
+ * frame for the editor (DNR3 handled or waiting); else DNR3 is off or this is an editor/OTA frame. */
 #define remote_dnr3_service() remote_dnr3_call(4, 0, 0)
 #else
 #define REMOTE_DNR3_FDATA 0
@@ -30,7 +30,11 @@ void remote_touch(int kind, uint32_t at);
                                           (uint32_t)(r)->b << 16 | (uint32_t)(r)->c << 24)
 #define remote_touch_edit(part) remote_touch(1, (uint32_t)(part) | 0x7F7F00u)
 #endif
-void remote_dnr3_out(const uint8_t *frame, uint32_t n); /* platform: send one frame F0 .. F7, n <= 256 */
+#if REMOTE_DNR3_FDATA
+int remote_dnr3_out(const uint8_t *frame, uint32_t n); /* returns whether the lease's transport accepted the frame */
+#else
+void remote_dnr3_out(const uint8_t *frame, uint32_t n); /* host and web emulator: send one frame F0 .. F7 */
+#endif
 /* firmware: a state change (main loop only). kind = NOTIFY kind, at = its address, one byte each from
  * bit 0 (0 PARAM: kind,a,b,c, a pref_t; 1 STEP: part,pat,step; 127 = any); REMOTE_TOUCH_ALL: everything,
  * the Remote re-reads. Rev bumps once per main-loop pass however many sites touch. */

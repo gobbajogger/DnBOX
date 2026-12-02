@@ -4,6 +4,21 @@
  * go to remote_dnr3_frame(); replies and NOTIFYs come back through remote_dnr3_out() (host_remote_sink).
  * The codec here is written from the spec and checked against the Web Remote's byte vectors.
  * Build: tests/host/remote_dnr3_test.sh (needs build/gen from host/build_host.sh). */
+#include <stdint.h>
+static const uint8_t *usb_test_frame;
+static uint32_t usb_test_length, usb_test_arrival, usb_test_room = 192u;
+static int usb_test_reset, usb_test_count_credit;
+static int ota_frame_get(const uint8_t **p, uint32_t *n)
+{
+    *p = usb_test_frame; *n = usb_test_length;
+    return *p != 0;
+}
+static void ota_frame_done(void) { usb_test_frame = 0; }
+static int remote_dnr3_usb_room(uint32_t n) { return usb_test_room >= n; }
+static int remote_dnr3_usb_current(uint32_t now) { return !usb_test_reset && now - usb_test_arrival < 20u; }
+static int usb_test_emit(const uint8_t *p, uint32_t n);
+#define REMOTE_DNR3_USB_TEST 1
+#define REMOTE_DNR3_EMIT usb_test_emit
 #define main x0x_host_main
 #include "../../host/x0x_host.c"
 #undef main
@@ -63,6 +78,15 @@ static void sink(const uint8_t *f, uint32_t n)
 {
     if (nof < NF && n <= 256u) { memcpy(of[nof], f, n); on[nof] = n; }
     nof++;
+}
+static int usb_test_emit(const uint8_t *p, uint32_t n)
+{
+    if (!remote_dnr3_usb_room(n))
+        return 0;
+    if (usb_test_count_credit)
+        usb_test_room -= ((n + 2u) / 3u) * 3u;
+    sink(p, n);
+    return 1;
 }
 static uint32_t crc32_ref(const uint8_t *p, uint32_t n)        /* zlib CRC-32, bitwise */
 {
@@ -649,6 +673,126 @@ static void t9_transport(void)
     tick(1000);
     clksrc(SEQ_CLK_AUTO);
 }
+static rep_t tempo_request(unsigned value, unsigned expect, int expect_bytes)
+{
+    ep(); pu(value, 2); pu(expect, expect_bytes);
+    return req(0x27);
+}
+static void t9_guarded_tempo(void)
+{
+    rep_t r;
+    p7(3); r = req(0);
+    CHECK(r.status == 0 && gu(r.fl + 26, 4) == 0x40FFu,
+          "[tempo] HELLO advertises guarded Tempo while keeping the legacy capabilities");
+    keep();
+    clksrc(SEQ_CLK_INT);
+    r = tempo_request(1214, 0, 0);
+    CHECK(r.status == 0 && gu(r.fl, 2) == 1214u, "[tempo] legacy Tempo keeps exact tenths");
+    r = tempo_request(1217, 1214, 2);
+    CHECK(r.status == 0 && gu(r.fl, 2) == 1217u, "[tempo] matching guard applies exact tenths");
+    CHECK(tempo_request(1299, 1214, 2).status == 5, "[tempo] stale expected tempo conflicts");
+    CHECK(tempo_request(1299, 1217, 1).status == 2, "[tempo] truncated guard is malformed");
+    CHECK(tempo_request(1299, 1217, 3).status == 2, "[tempo] trailing bytes are malformed");
+    CHECK(tempo_request(1299, 16383, 2).status == 2, "[tempo] there is no unguarded sentinel in the extended form");
+    r = req(0x30);
+    CHECK(r.status == 0 && gu(r.fl + 4, 2) == 1217u, "[tempo] failed edits left exact STATE tempo untouched");
+    clksrc(SEQ_CLK_EXT);
+    CHECK(tempo_request(1299, 1217, 2).status == 8, "[tempo] external clock selection denies guarded edits");
+    clksrc(SEQ_CLK_AUTO);
+    for (int i = 0; i < 16; i++) { host_midi_put(0xFu | 0xF8u << 8); tick(20); }
+    CHECK(seq.ext && tempo_request(1299, 1217, 2).status == 8, "[tempo] AUTO following external MIDI clock denies guarded edits");
+    r = req(0x30);
+    CHECK(r.status == 0 && gu(r.fl + 4, 2) == 1217u, "[tempo] external clock refusal left internal tempo untouched");
+    clksrc(SEQ_CLK_INT);
+    clksrc(SEQ_CLK_AUTO);
+    r = req(0x30);
+    CHECK(tempo_request(1231, gu(r.fl + 4, 2), 2).status == 0, "[tempo] idle AUTO accepts a guarded edit");
+}
+
+static void usb_queue(int op, uint32_t now)
+{
+    usb_test_length = frame_mk(F, 3, op, sq_next++, P, pn) - 2u;
+    usb_test_frame = F + 1;
+    usb_test_arrival = now;
+    pn = nof = 0;
+}
+static void t9_usb_priority(void)
+{
+    rep_t r;
+    uint32_t now;
+    usb_test_room = 192u;
+    keep();
+    ep(); pu(1u << 3, 4);
+    CHECK(req(0x08).status == 0, "[USB] subscribe to transport WATCH");
+    clksrc(SEQ_CLK_INT);
+    r = tempo_request(1214, 0, 0);
+    CHECK(r.status == 0, "[USB] baseline Tempo applied");
+    now = now_ms + 21u;
+    usb_test_count_credit = 1;
+
+    ep(); pu(1217, 2); pu(1214, 2); usb_queue(0x27, now);
+    usb_test_room = 10u;
+    rd_usb_service(now);
+    CHECK(usb_test_frame && !nof && rd_bpm10() == 1214u, "[USB] insufficient reply room leaves one request pending without mutation");
+    usb_test_room = 64u;
+    rd_usb_service(now + 19u);
+    CHECK(!usb_test_frame && nof == 2 && !parse(0, &r) && r.op == 0x67 && r.status == 0
+          && rd_bpm10() == 1217u && !parse(1, &r) && r.op == 0x7Fu,
+          "[USB] coalesced WATCH follows the solicited reply when capacity returns");
+
+    ep(); pu(1218, 2); pu(1217, 2); usb_queue(0x27, now + 20u);
+    usb_test_room = 0;
+    rd_usb_service(now + 20u);
+    usb_test_room = 192u;
+    rd_usb_service(now + 40u);
+    CHECK(!usb_test_frame && rd_bpm10() == 1217u, "[USB] no mutation at the 20 ms expiry even when capacity returns");
+
+    ep(); pu(1218, 2); pu(1217, 2); usb_queue(0x27, now + 41u);
+    usb_test_reset = 1;
+    rd_usb_service(now + 42u);
+    CHECK(!usb_test_frame && rd_bpm10() == 1217u, "[USB] pending request is discarded after a USB reset");
+    usb_test_reset = 0;
+
+    nof = 0;
+    usb_test_room = 10u;
+    RD_TOUCH(RN_TRANSPORT, 0);
+    rd_usb_service(now + 60u);
+    CHECK(!nof, "[USB] rejected WATCH is not sent");
+    usb_test_room = 192u;
+    rd_usb_service(now + 61u);
+    CHECK(notifies(RN_TRANSPORT, 0) == 1, "[USB] rejected WATCH remains due until the ring accepts it");
+    usb_test_count_credit = 0;
+    usb_test_room = 192u;
+    tick(100);
+}
+
+static void t9_autosave_quiet(void)
+{
+    const uint32_t base_bpm = rd_bpm10();
+    const int level = pref_get(PR(R_ENG, T_MIX, 0, MX_LEVEL));
+    const int new_level = level == 61 ? 62 : 61;
+    const uint32_t new_bpm = base_bpm == 1213u ? 1214u : 1213u;
+    keep();
+    CHECK(!seq.playing && !ui.rec, "[autosave] fixture is stopped");
+    ui.overlay = O_NONE;
+    proj.set.autosave_off = 0;
+    ui.saved_t = 0;
+    ui.act_t = now_ms - AUTOSAVE_QUIET;
+    CHECK(tempo_request(new_bpm, base_bpm, 2).status == 0, "[autosave] guarded Tempo applies");
+    autosave();
+    CHECK(ui.dirty && ui.saved_t == 0, "[autosave] stopped Tempo drag postpones a due autosave");
+
+    ui.saved_t = 0;
+    ui.act_t = now_ms - AUTOSAVE_QUIET;
+    CHECK(pset(R_ENG, T_MIX, 0, MX_LEVEL, level, new_level, 0) == 0, "[autosave] guarded Mix level applies");
+    autosave();
+    CHECK(ui.dirty && ui.saved_t == 0, "[autosave] stopped Mix drag postpones a due autosave");
+    ui.act_t = now_ms - AUTOSAVE_QUIET;
+    CHECK(tempo_request(base_bpm, base_bpm, 2).status == 5, "[autosave] stale write refused");
+    (void)req(0x30);
+    autosave();
+    CHECK(!ui.dirty && ui.saved_t == now_ms, "[autosave] one save after quiet, despite rejected edit and STATE read");
+}
 /* ---- 10 MUTE ---- */
 static int mute(int bit, int onoff, int queued) { rep_t r; ep(); p7(bit); p7(onoff); p7(queued); r = req(0x28); return r.status; }
 static void t10_mute(void)
@@ -804,6 +948,9 @@ int main(void)
     t7_dump();
     t8_cue();
     t9_transport();
+    t9_guarded_tempo();
+    t9_usb_priority();
+    t9_autosave_quiet();
     t10_mute();
     t11_rev();
     t12_busy();

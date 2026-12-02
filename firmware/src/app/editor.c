@@ -1177,7 +1177,7 @@ static int ed_service(void)
         ed_project_end(0);
     boot_housekeep();
 #if REMOTE_DNR3_FDATA
-    if (!remote_dnr3_service())                       /* tick, then a pending DNR3 frame answered and done */
+    if (!remote_dnr3_service())                       /* DNR3 owns this frame or there is none */
         return 0;
 #elif X0X_REMOTE_DNR3
     remote_dnr3_tick(plat_ms());

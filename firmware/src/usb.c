@@ -154,6 +154,9 @@ static uint8_t sx_frame[640];
 static uint32_t sx_pos;
 static volatile uint32_t sx_frame_len;
 static volatile uint8_t sx_ready, sx_collect, sx_busy;
+#if REMOTE_DNR3_FDATA
+static volatile uint32_t sx_received __attribute__((section(".bss.dnr3_state")));
+#endif
 #define SXQ 64u
 static uint32_t sx_out_q[SXQ];
 static volatile uint32_t so_w, so_r;
@@ -1008,6 +1011,9 @@ static void sysex_byte(uint8_t b)
         }
         else if (sx_collect && sx_pos) {
             sx_frame_len = sx_pos;
+#if REMOTE_DNR3_FDATA
+            sx_received = fm1_ms;
+#endif
             RING_PUBLISH();
             sx_ready = 1;                               /* main loop: ota_take() / ed_service() */
         }
@@ -1103,24 +1109,40 @@ static int ota_wire_send(const uint8_t *p, uint32_t n)   /* F0..F7 -> USB-MIDI S
     sx_busy = 0;
     return 0;
 }
-/* DNR3 Remote replies and notifications (app/remote_dnr3.h): never wait for the host; a frame that does
- * not fit the ring now is dropped (the Remote retries, or re-reads on the revision gap). */
+/* DNR3 checks and enqueues complete frames with IRQs held by remote_dnr3_call.
+ * The capacity check prevents entering ota_wire_send's wait. OTA/editor use its
+ * existing blocking path directly. */
 #if X0X_REMOTE_DNR3
-#if defined(FL_FDATA_DNR3) && FL_FDATA_DNR3 && FL_FDATA_SIZE && !defined(X0X_HOST)
-#if BOARD_SMK37
+#if REMOTE_DNR3_FDATA
 #define USB_DNR3_BLE 1                             /* ble.c remote_dnr3_ble_out: the Bluetooth copy */
-static void remote_dnr3_ble_reply(const uint8_t *frame, uint32_t n);   /* remote_dnr3.c, in FL_FDATA */
-#endif
-__attribute__((section(".dnr3_text")))             /* only remote_dnr3.c calls it: in FL_FDATA with it */
-#endif
+static int remote_dnr3_ble_reply(const uint8_t *frame, uint32_t n); /* remote_dnr3.c */
+
+__attribute__((section(".dnr3_text"), noinline))
+static int remote_dnr3_usb_room(uint32_t n)
+{
+    return usb.config && !sx_busy && SXQ - (so_w - so_r) >= (n + 2u) / 3u;
+}
+
+__attribute__((section(".dnr3_text"), noinline))
+static int remote_dnr3_usb_current(uint32_t now)
+{
+    uint32_t received = sx_received;
+    return usb.config && !usb.suspended && received && now - received < 20u;
+}
+
+__attribute__((section(".dnr3_text")))
+int remote_dnr3_out(const uint8_t *frame, uint32_t n)
+{
+    return remote_dnr3_ble_reply(frame, n)
+           || (remote_dnr3_usb_room(n) && ota_wire_send(frame, n) == 0);
+}
+#else
 void remote_dnr3_out(const uint8_t *frame, uint32_t n)
 {
     if (!sx_busy && SXQ - (so_w - so_r) >= (n + 2u) / 3u)
         (void)ota_wire_send(frame, n);
-#ifdef USB_DNR3_BLE
-    remote_dnr3_ble_reply(frame, n);               /* and to a BLE DNR3 host, when there is one */
-#endif
 }
+#endif
 #endif
 static int ota_frame_get(const uint8_t **p, uint32_t *n)
 {
@@ -1573,6 +1595,9 @@ static void usb_poll(void)                              /* TIMER5 ISR, 2 kHz */
 #if FELUCCA_OTA
         so_r = so_w;
         sx_collect = 0;
+#if REMOTE_DNR3_FDATA
+        sx_received = 0;                                /* expire DNR3 without consuming an editor/OTA frame */
+#endif
 #endif
         usb.e0_tx = 0;
         usb.has_pend_addr = 0;

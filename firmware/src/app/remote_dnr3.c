@@ -49,6 +49,13 @@
 #ifndef REMOTE_DNR3_BUSY
 #define REMOTE_DNR3_BUSY() 0
 #endif
+#ifndef REMOTE_DNR3_EMIT
+#if RD_IN_FDATA
+#define REMOTE_DNR3_EMIT remote_dnr3_out
+#else
+#define REMOTE_DNR3_EMIT(frame, n) (remote_dnr3_out(frame, n), 1)
+#endif
+#endif
 #ifdef REMOTE_DNR3_OUTBUF
 #define RD_OUT REMOTE_DNR3_OUTBUF
 #else
@@ -60,7 +67,8 @@ enum { RD_HELLO = 0, RD_OPEN = 1, RD_KEEP = 6, RD_CLOSE = 7, RD_WATCH = 8, RD_DE
 enum { RS_OK, RS_QUEUED, RS_BAD, RS_BUSY, RS_STALE, RS_CONFLICT, RS_UNSUPPORTED, RS_FULL, RS_DENIED };
 enum { RN_PARAM, RN_STEP, RN_CUE, RN_TRANSPORT, RN_MUTE, RN_VOICE, RN_POSITION, RN_PATTERN, RN_N };
 #define RD_WBIT(k) ((k) == RN_PATTERN ? 4u : 1u << (k))   /* the WATCH bit of a NOTIFY kind */
-#define RD_CAPS 0xFFu        /* PARAM STEP CUE TRANSPORT MUTE WATCH PATTERN_DUMP PC; later caps (VOICE, bank guard, RECORD, MOTION, TYPED_SYNTH, SYNTH_OWNER) are off until those ops exist */
+#define RD_TEMPO_GUARD (1u << 14)
+#define RD_CAPS (0xFFu | RD_TEMPO_GUARD)   /* PARAM STEP CUE TRANSPORT MUTE WATCH PATTERN_DUMP PC TEMPO_GUARD */
 #define RD_WATCHABLE 0x5Fu   /* WATCH bits served: all but VOICE (5) */
 #define RD_LEASE_MS 2000u
 #define RD_GAP_MS 20u        /* >= 20 ms between notifications: <= 50 frames/s (HELLO watch_max_hz) */
@@ -71,19 +79,19 @@ enum { RN_PARAM, RN_STEP, RN_CUE, RN_TRANSPORT, RN_MUTE, RN_VOICE, RN_POSITION, 
 static struct {
     uint32_t rev, epoch, client, deadline, last_tx, ccrc, fp[4], par[4], step;   /* par: PARAM changes waiting, kind|a|b|c */
     uint16_t cseq, nout;
-    uint8_t active, watch, dirty, pend, cop, clen, np;
+    uint8_t active, watch, dirty, pend, cop, clen, np; /* active: 0 none, 1 USB (or host), 2 BLE */
     uint8_t pos[NTRACKS], cache[48];   /* the last write's reply: an exact retry gets it again */
 } rd RD_STATE_AT;
 #if RD_IN_FDATA && X0X_BLE && BOARD_SMK37
 /* DNR3 over Bluetooth (ble.c ble_sysex_in, TIMER5, calls remote_dnr3_call 5 for each SysEx piece and its
  * end): the same frames as USB, gathered here in FL_FDATA code and DNR3 RAM (not ble.c's 16 B or XIP).
  * st 0 gathering, 1 skipping to the next SysEx, 2 one frame waiting for the main loop (case 4 answers
- * it with interrupts off, like a USB frame). Replies go to USB as before and to this link. */
+ * it with interrupts off, like a USB frame). Replies go to the request's transport. */
 static struct {
     uint8_t b[RD_MAXOUT];
     uint16_t n, conn;
     volatile uint8_t st;
-    uint8_t on;
+    uint8_t dispatching;
 } rdb RD_STATE_AT;
 RD_FD static void rd_ble_in(const uint8_t *p, uint32_t n, int end)
 {
@@ -110,13 +118,16 @@ RD_FD static void rd_ble_in(const uint8_t *p, uint32_t n, int end)
     }
     rdb.st = 0, rdb.n = 0;
 }
-RD_FD static void remote_dnr3_ble_reply(const uint8_t *frame, uint32_t n)
+RD_FD static int remote_dnr3_ble_reply(const uint8_t *frame, uint32_t n)
 {
-    if (rdb.on)
-        remote_dnr3_ble_out(frame, n, rdb.conn);
+    if (!(frame[5] == 0x7Fu ? rd.active == 2u : rdb.dispatching))
+        return 0;
+    remote_dnr3_ble_out(frame, n, rdb.conn);
+    return 1;                           /* BLE retains its best-effort delivery */
 }
 #elif RD_IN_FDATA && defined(USB_DNR3_BLE)
-RD_FD static void remote_dnr3_ble_reply(const uint8_t *frame, uint32_t n) { (void)frame, (void)n; }   /* no ble.c */
+RD_FD static int remote_dnr3_ble_reply(const uint8_t *frame, uint32_t n)
+{ (void)frame; (void)n; return 0; }   /* no ble.c */
 #endif
 
 /* ---- what changed ----------------------------------------------------------------------------- */
@@ -196,7 +207,7 @@ RD_FD static void rd_u(uint32_t v, int k)
         rd_b(v);
 }
 /* the header (status < 0: a notification of kind -1 - status) and the crc; then out */
-RD_FD static void rd_send(int op, uint32_t sq, int status)
+RD_FD static int rd_send(int op, uint32_t sq, int status)
 {
     RD_FC static const uint8_t h[5] = {0xF0, 0x7D, 0x44, 0x4E, 0x03};
     uint32_t n = rd.nout;
@@ -212,7 +223,7 @@ RD_FD static void rd_send(int op, uint32_t sq, int status)
     rd.nout = (uint16_t)n;
     rd_u(x0x_crc32(RD_OUT + 5, n - 5u), 5);
     RD_OUT[rd.nout++] = 0xF7;
-    remote_dnr3_out(RD_OUT, rd.nout);
+    return REMOTE_DNR3_EMIT(RD_OUT, rd.nout);
 }
 /* ed_put7: per 7 bytes one byte of their high bits, then the 7 low parts */
 RD_FD static void rd_put7(const uint8_t *s, uint32_t n)
@@ -378,6 +389,7 @@ RD_FD static int rd_step_set(int part, int pat, int step, const uint8_t *rec)
         s->flags = (uint8_t)(rec[1] | (rec[2] ? BS_ACCENT : 0u) | (rec[3] ? BS_SLIDE : 0u) | rec[5] << BS_END_SHIFT);
     }
     ui.dirty = 1;                                         /* SAVE has work to do; the change is the Remote's */
+    ui.act_t = plat_ms();                                 /* count accepted Remote edits toward autosave quiet */
     RD_TOUCH(RN_STEP, (uint32_t)part | (uint32_t)pat << 8 | (uint32_t)step << 16);
     return 0;
 }
@@ -411,8 +423,8 @@ __attribute__((noinline)) RD_ENTRY void RD_TICK(uint32_t now)
     for (k = 0; k < RN_N; k++) {
         if (!(rd.pend >> k & 1u))
             continue;
-        rd.pend &= (uint8_t)~(1u << k);
         if (!(rd.watch & RD_WBIT(k))) {
+            rd.pend &= (uint8_t)~(1u << k);
             if (!k)
                 rd.np = 0;
             continue;
@@ -423,9 +435,6 @@ __attribute__((noinline)) RD_ENTRY void RD_TICK(uint32_t now)
             v = rd_pget(e, &d);
             rd_bytes(e, 4, 128);
             rd_u(v < 0 ? 0x3FFFu : (uint32_t)v, 2);
-            rd.par[0] = rd.par[1], rd.par[1] = rd.par[2], rd.par[2] = rd.par[3];
-            if (--rd.np)
-                rd.pend |= 1u << RN_PARAM;
         } else if (k == RN_STEP) {
             rd_bytes((const uint8_t *)&rd.step, 3, 128);
             v = rd.step >> 8 & 255u;
@@ -438,7 +447,14 @@ __attribute__((noinline)) RD_ENTRY void RD_TICK(uint32_t now)
             rd_bytes(rd.pos, NTRACKS, 128);
         else
             rd_cues();                                    /* CUE, PATTERN */
-        rd_send(0x7F, 0, -1 - k);
+        if (!rd_send(0x7F, 0, -1 - k))
+            return;                                      /* retained, coalesced until accepted */
+        rd.pend &= (uint8_t)~(1u << k);
+        if (k == RN_PARAM) {
+            rd.par[0] = rd.par[1], rd.par[1] = rd.par[2], rd.par[2] = rd.par[3];
+            if (--rd.np)
+                rd.pend |= 1u << RN_PARAM;
+        }
         rd.last_tx = now;
         return;
     }
@@ -467,7 +483,7 @@ RD_FD __attribute__((noinline)) static int rd_op(uint32_t op, const uint8_t *a, 
     int k, v;
     switch (op) {
     case RD_HELLO: {
-        RD_FC static const uint8_t t[8] = {RD_CAPS & 127u, RD_CAPS >> 7, 0, 0, NPAT, NSTEPS, NDRUM, NKIT};
+        RD_FC static const uint8_t t[8] = {RD_CAPS & 127u, (RD_CAPS >> 7) & 127u, RD_CAPS >> 14, 0, NPAT, NSTEPS, NDRUM, NKIT};
         uint8_t sha[20] = {0};
         const char *h = X0X_GIT_SHA;
         if (a[0] != 3u)
@@ -496,6 +512,9 @@ RD_FD __attribute__((noinline)) static int rd_op(uint32_t op, const uint8_t *a, 
         rd.epoch += !rd.epoch;
         rd.active = 1;
         rd.watch = rd.clen = 0;
+#if RD_IN_FDATA && X0X_BLE && BOARD_SMK37
+        rd.active += rdb.dispatching;
+#endif
         rd.deadline = plat_ms() + RD_LEASE_MS;
         rd_u(rd.epoch, 4);
         rd_u(RD_LEASE_MS, 2);
@@ -541,8 +560,11 @@ RD_FD __attribute__((noinline)) static int rd_op(uint32_t op, const uint8_t *a, 
             return RS_UNSUPPORTED;
         if (rd_g(q + 4, 2) != 0x3FFFu && rd_g(q + 4, 2) != (uint32_t)v)
             return RS_CONFLICT;
+        k = v;
         if ((v = ui_remote_pref(q, 1, (int)rd_g(q + 6, 2), &d)) < 0)
             return RS_UNSUPPORTED;                        /* read only here (a performance value, BSTATUS) */
+        if (v != k)
+            ui.act_t = plat_ms();
         rd_bytes(q, 4, 128);
         rd_u((uint32_t)v, 2);
         return 0;
@@ -577,9 +599,13 @@ RD_FD __attribute__((noinline)) static int rd_op(uint32_t op, const uint8_t *a, 
         _Static_assert(RATE_16 == 0 && RATE_4 == RATE_8 + 1, "R_BRKRATE: 0 16th, 1 8th, 2 4th");
         if (kind == R_BRKRATE)
             v = !v ? 0 : v == RATE_8 || v == RATE_4 ? v - (RATE_8 - 1) : -1;
-        if (rd_pget(e, &d) < 0 || v < 0 || v > d->max)
+        k = rd_pget(e, &d);
+        if (k < 0 || v < 0 || v > d->max)
             return RS_BAD;
-        v = ui_remote_pref(e, 1, v, &d) + !f;
+        v = ui_remote_pref(e, 1, v, &d);
+        if (v >= 0 && v != k)
+            ui.act_t = plat_ms();
+        v += !f;
         if (kind == R_BRKRATE && v)
             v += RATE_8 - 1;
         rd_bytes(q, 3, 128);
@@ -631,8 +657,19 @@ RD_FD __attribute__((noinline)) static int rd_op(uint32_t op, const uint8_t *a, 
         return 0;
     case RD_TEMPO:
         v = (int)rd_g(q, 2);
-        if (v < 200 || v > 3000)
+        if ((len != 6u && len != 8u) || v < 200 || v > 3000)
             return RS_BAD;
+        if (len == 8u) {
+            uint32_t expected = rd_g(q + 2, 2);
+            if (expected < 200u || expected > 3000u)
+                return RS_BAD;
+            if (seq.clk_src == SEQ_CLK_EXT || (seq.clk_src == SEQ_CLK_AUTO && seq.ext))
+                return RS_DENIED;
+            if (expected != rd_bpm10())
+                return RS_CONFLICT;
+        }
+        if ((uint32_t)v != rd_bpm10())
+            ui.act_t = plat_ms();
         seq.bpm = (float)v / 10.0f;
         ui.dirty = 1;
         rd_u(rd_bpm10(), 2);
@@ -665,12 +702,17 @@ RD_FD __attribute__((noinline)) static int rd_op(uint32_t op, const uint8_t *a, 
     }
 }
 
+RD_FD static int rd_header(const uint8_t *p, uint32_t n)
+{
+    return n >= 4u && p[0] == 0x7Du && p[1] == 0x44u && p[2] == 0x4Eu;
+}
+
 /* p: the frame without F0/F7. 0: a DNR frame (answered or dropped), -1: not one (the editor's, OTA) */
 __attribute__((noinline)) RD_ENTRY int RD_FRAME(const uint8_t *p, uint32_t n)
 {
     uint32_t i = 0, op, sq, len = 0, crc = 0, f = 0;
     int st;
-    if (n < 4u || p[0] != 0x7Du || p[1] != 0x44u || p[2] != 0x4Eu)
+    if (!rd_header(p, n))
         return -1;
     if (n < 7u || p[4] > 0x3Fu || p[5] > 0x7Fu || p[6] > 0x7Fu)
         return 0;                                         /* no readable op/seq (or a reply/notify echo): dropped */
@@ -725,6 +767,61 @@ reply:
     return 0;
 }
 
+#if RD_IN_FDATA || defined(REMOTE_DNR3_USB_TEST)
+/* Bound the complete reply before executing an operation. The stock 64-event USB
+ * ring holds 192 SysEx bytes. Valid chunked reads fit without changing the wire. */
+RD_FD static uint32_t rd_reply_bound(const uint8_t *p, uint32_t n)
+{
+    uint32_t count;
+    if (n < 14u)
+        return RD_HEAD + 6u;
+    switch (p[4]) {
+    case RD_HELLO: return 58u;
+    case RD_DESCRIBE: return 192u;
+    case RD_PGET:
+        count = n >= 15u && p[9] <= 16u ? p[9] : 0u;
+        return 22u + 8u * count;
+    case RD_DUMP:
+        count = n >= 18u && p[12] <= 112u ? p[12] : 0u;
+        return 29u + count + (count + 6u) / 7u;
+    case RD_STATE: return 41u + 4u * NTRACKS + 2u * NPAT;
+    default: return 33u;                /* CUE is the largest of the short replies */
+    }
+}
+
+/* 1: the editor/OTA owns the frame; -1: waiting for reply room, so WATCH yields. */
+RD_FD static int rd_usb_frame(uint32_t now)
+{
+    const uint8_t *p;
+    uint32_t n;
+    if (!ota_frame_get(&p, &n))
+        return 0;
+    if (!rd_header(p, n))
+        return 1;
+    if (remote_dnr3_usb_current(now)) {
+        if (!remote_dnr3_usb_room(rd_reply_bound(p, n)))
+            return -1;
+        (void)RD_FRAME(p, n);
+    }
+    ota_frame_done();
+    return 0;
+}
+
+#if RD_IN_FDATA && X0X_BLE && BOARD_SMK37
+RD_FD static void rd_ble_service(void);
+#endif
+RD_FD static int rd_usb_service(uint32_t now)
+{
+    int pending = rd_usb_frame(now);
+#if RD_IN_FDATA && X0X_BLE && BOARD_SMK37
+    rd_ble_service();
+#endif
+    if (pending >= 0)
+        RD_TICK(now);
+    return pending > 0;
+}
+#endif
+
 #if RD_IN_FDATA
 /* The FL_FDATA blob: this header first, the code and tables, this trailer last (app.ld .dnr3). The id is
  * tools/build.py's link id (--defsym __dnr3_link_id: a hash of this link's objects and script), so a
@@ -749,8 +846,9 @@ RD_FD static void rd_ble_service(void)
 {
     if (rdb.st != 2u)
         return;
-    rdb.on = 1;                                           /* replies to this link from now on */
+    rdb.dispatching = 1;
     (void)rd_frame_fd(rdb.b, rdb.n);
+    rdb.dispatching = 0;
     rdb.st = 1, rdb.n = 0;                                /* until the next SysEx starts */
 }
 #endif
@@ -769,20 +867,7 @@ __attribute__((noinline)) RD_FD static int rd_body_fd(int which, uint32_t a, uin
         else
             rd_touch_fd(RN_PARAM, (uint32_t)r->kind | (uint32_t)r->a << 8 | (uint32_t)r->b << 16 | (uint32_t)r->c << 24);
         break;
-    case 4: {                                             /* editor.c ed_service: as tick + get + frame there */
-        const uint8_t *p;
-        uint32_t n;
-        rd_tick_fd(plat_ms());
-#if X0X_BLE && BOARD_SMK37
-        rd_ble_service();                                 /* a DNR3 frame from Bluetooth */
-#endif
-        if (!ota_frame_get(&p, &n))
-            return 0;                                     /* no frame: ed_service returns 0 */
-        if (rd_frame_fd(p, n))
-            return 1;                                     /* not DNR3: ed_service goes on with this frame */
-        ota_frame_done();
-        return 0;
-    }
+    case 4: return rd_usb_service(plat_ms());               /* USB requests take priority over WATCH */
 #if X0X_BLE && BOARD_SMK37
     case 5:                                               /* ble.c ble_sysex_in (TIMER5): b = end << 16 | n */
         rd_ble_in((const uint8_t *)(uintptr_t)a, b & 0xFFFFu, (int16_t)(b >> 16));
