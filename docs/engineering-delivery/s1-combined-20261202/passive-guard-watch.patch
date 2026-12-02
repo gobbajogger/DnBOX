@@ -1,0 +1,31 @@
+diff --git a/crates/fm1-live/src/main.rs b/crates/fm1-live/src/main.rs
+index 6ccfd96..3a0e3d3 100644
+--- a/crates/fm1-live/src/main.rs
++++ b/crates/fm1-live/src/main.rs
+@@ -1004,6 +1004,11 @@ fn shot(o: &Opts, ms: u64, theme: &'static panel::Theme) {
+         let mut it = v.split(',');
+         Some((it.next()?.to_string(), it.next()?.parse().ok()?, it.next()?.parse().ok()?))
+     });
++    let raw_watch = std::env::var("FM1_DNBOX_WATCH_WORDS").unwrap_or_default();
++    let mut words: Vec<(u32, u32)> = raw_watch.split(',')
++        .filter_map(|x| u32::from_str_radix(x.trim_start_matches("0x"), 16).ok())
++        .filter(|&x| x >= 0x01c00000 && (x - 0x01c00000) + 4 <= m.soc.ram.len() as u32 && x % 4 == 0)
++        .map(|x| (x, 0)).collect();
+     let mut tp0: std::collections::HashMap<u32, u64> = Default::default();
+     let mut tp1: std::collections::HashMap<u32, u64> = Default::default();
+     while m.soc.periph.ms() + 40 < ms {
+@@ -1046,6 +1051,14 @@ fn shot(o: &Opts, ms: u64, theme: &'static panel::Theme) {
+             halted(&e);
+             std::process::exit(1);
+         }
++        for (addr, old) in &mut words {
++            let new = m.soc.ram.read32(*addr - 0x01c00000);
++            if new != *old {
++                println!("watch {}ms cycles={} {:#x} {}->{}", m.soc.periph.ms(),
++                    m.soc.periph.cycles, addr, old, new);
++                *old = new;
++            }
++        }
+         usb_headless(&mut m, &mut usb_sends);
+         if let Some(r) = &mut rec {
+             if m.soc.periph.ms() >= r.next_ms {

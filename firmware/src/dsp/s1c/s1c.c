@@ -833,6 +833,12 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
         }
     } else
 #endif
+#if S1_GENERIC_MORPH_CACHE
+    if (!prepared && v->fold_stage == 3) {
+        v->amp = v->ea.y = fm_mac_add(v->amp_drive, v->ea.a, v->ea.y);
+        v->fenv = v->ef.y = v->filter_drive + v->ef.a * v->ef.y;
+    } else
+#endif
     if (v->gate == 1.0f && v->ea.prev == 1.0f && v->ef.prev == 1.0f &&
         (v->ea.mode == E_ATK || v->ea.mode == E_DEC) &&
         (v->ef.mode == E_ATK || v->ef.mode == E_DEC)) {
@@ -3005,6 +3011,22 @@ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, un
     /* Both split renderers require I1/I2 to be exact smoothing fixed points.
      * Populate the per-engine cache before a split makes its state copy. */
     if (!s->prepared_voice.active) {
+        const float as = P(AS), fs = P(FS);
+        const int fixed_env = stable_float_equal(as, fm_mac_add(c1 * s->t[AS], c2, as)) &&
+                              stable_float_equal(fs, fm_mac_add(c1 * s->t[FS], c2, fs));
+        for (unsigned j = 0; j < S1C_VOICES; ++j) {
+            s1c_voice *v = &s->v[j];
+            v->fold_stage = 0;
+            /* No in-render sequencer; a held voice in decay has no mode
+             * edge before the next span. Match its two original recurrences. */
+            if (fixed_env && v->stage == 1 && v->gate == 1.0f &&
+                v->ea.prev == 1.0f && v->ef.prev == 1.0f &&
+                v->ea.mode == E_DEC && v->ef.mode == E_DEC) {
+                v->amp_drive = (1.0f - v->ea.a) * as;
+                v->filter_drive = (1.0f - v->ef.a) * fs;
+                v->fold_stage = 3;
+            }
+        }
         morph_decode(P(I1), &s->prepared_voice.osc_kind[0], &s->prepared_voice.osc_frac[0]);
         morph_decode(P(I2), &s->prepared_voice.osc_kind[1], &s->prepared_voice.osc_frac[1]);
     }

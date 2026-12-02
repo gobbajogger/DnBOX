@@ -2591,15 +2591,16 @@ __attribute__((noinline)) static void kit_sends(int b, const float *m, uint32_t 
 /* The 909 stage owns dry_l/r, rev/dly and its glide states until publication.
  * The kit sees the filtered L/R pair before pan and after voice-send scaling.
  * These two glides are private until the original publication sequence. */
-__attribute__((noinline)) static float kit_mono_909(uint32_t n, glide_t *gr, glide_t *gd)
+__attribute__((noinline)) static float kit_mono_direct(uint32_t n, glide_t *gr, glide_t *gd,
+                                                        const float *left, const float *right, int part)
 {
     float cr = gr->cur, trv = gr->tgt, cd = gd->cur, td = gd->tgt;
     int ramp_r = cr != trv, ramp_d = cd != td;
     int send_r = ramp_r || cr != 0.0f, send_d = ramp_d || cd != 0.0f;
-    float peak = part_peak[PART_909], level = mix_level[PART_909] * mix_gain_factor(PART_909);
+    float peak = part_peak[part], level = mix_level[part] * mix_gain_factor(part);
 
     for (uint32_t i = 0; i < n; ++i) {
-        float mono_sample = (dry_l[i] + dry_r[i]) * 0.5f;
+        float mono_sample = (left[i] + right[i]) * 0.5f;
         if (ramp_r)
             cr += (trv - cr) * GLIDE_A;
         if (ramp_d)
@@ -2632,7 +2633,7 @@ __attribute__((noinline)) static void mix_909_in_place(uint32_t n)
     glide_t kit_r = mix_glide[PART_909][GL_REV], kit_d = mix_glide[PART_909][GL_DLY];
     scale_glide(rev, &voice_r, n);
     scale_glide(dly, &voice_d, n);
-    const float peak = kit_mono_909(n, &kit_r, &kit_d);
+    const float peak = FM1_XIP_ENTRY(kit_mono_direct)(n, &kit_r, &kit_d, dry_l, dry_r, PART_909);
 
     /* None of the mix buffers is usable until stage 1. A failed peer can
      * restart this stage with the same ordered prefix of authoritative
@@ -2734,7 +2735,9 @@ static void job_cost(int j, uint32_t ticks, uint32_t n)
 
 static void mix_808(float *left808, float *right808, uint32_t n, uint8_t solo_parts)
 {
+#if !DNBOX_D9_MIX_MONO_DIRECT
     uint32_t i;
+#endif
     if (!d808_was_active)
         return;
     mix_targets(PART_808, mix_level[PART_808], solo_parts);
@@ -2742,9 +2745,14 @@ static void mix_808(float *left808, float *right808, uint32_t n, uint8_t solo_pa
     add_glide(dry_r, right808, &mix_glide[PART_808][GL_R], n);
     add_glide(rev, t1, &mix_glide[PART_808][GL_VREV], n);
     add_glide(dly, t2, &mix_glide[PART_808][GL_VDLY], n);
+#if DNBOX_D9_MIX_MONO_DIRECT
+    part_peak[PART_808] = FM1_XIP_ENTRY(kit_mono_direct)(n, &mix_glide[PART_808][GL_REV],
+        &mix_glide[PART_808][GL_DLY], left808, right808, PART_808);
+#else
     for (i = 0; i < n; i++)
         left808[i] = (left808[i] + right808[i]) * 0.5f;
     kit_sends(PART_808, left808, n);
+#endif
 }
 
 /* wait for a stage. Core 1 spins (core 0 never stops). Core 0: 0 = reached, 1 = core 1
