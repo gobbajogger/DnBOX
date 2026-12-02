@@ -1,0 +1,32 @@
+onsetleaf Pro XIP free: 740 B
+Permanent code 50612 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6950 independently decoded relative transfers
+49672b062d7b77bec6e251add2ebcd3d64e71cd556b804ec3dc623ed20e2de60  onsetleaf/build/nightly-direct-pro/smk37/x0x.elf
+onsetlean Pro XIP free: 820 B
+Permanent code 50536 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6947 independently decoded relative transfers
+60055ff67c05c4b9cd94362bdec70ab2655a35ad840125b94b413e8d44da9317  onsetlean/build/nightly-direct-pro/smk37/x0x.elf
+onsetloop Pro XIP free: 1012 B
+Permanent code 50340 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6919 independently decoded relative transfers
+7da573cbc8b97387252b32192b9d00ab8ca923d9f3b159b9043409012c39c057  onsetloop/build/nightly-direct-pro/smk37/x0x.elf
+onsetlikely Pro XIP free: 692 B
+Permanent code 50660 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6955 independently decoded relative transfers
+606c86c1e2b5f5019afbdfeb57f03fbc42b2aa098c7d2391e0eeb46be4cf0419  onsetlikely/build/nightly-direct-pro/smk37/x0x.elf
+onsetwrap Pro XIP free: 692 B
+Permanent code 50656 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6953 independently decoded relative transfers
+13ef4237dca6d10c8a53402bed6f60c1cb4b27c57af43720b7489ad5aa6bbeda  onsetwrap/build/nightly-direct-pro/smk37/x0x.elf
+onsetorder Pro XIP free: 692 B
+Permanent code 50664 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6953 independently decoded relative transfers
+8fec6f5e70dfadfe031c6f8f04caa44e05e04c157b7b88d4a143c7bc246aea68  onsetorder/build/nightly-direct-pro/smk37/x0x.elf
+onsetsplit Pro XIP free: 708 B
+Permanent code 50652 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6953 independently decoded relative transfers
+5985046d034a1dbfe7be24084ea59af540d22203cac2cb78801f931854704d2a  onsetsplit/build/nightly-direct-pro/smk37/x0x.elf
+Permanent code 50652 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6953 independently decoded relative transfers
+XIP free: 700 B
+1a99278c29e801a3b0d48b53928ebec39c487f2a0f6f18487e49b962b22f3f21  onsetsplit/build/nightly-direct-elite/smk37-elite/x0x.elf
