@@ -1,0 +1,36 @@
+In file included from /dev/shm/fwux-recap8/tape/ck/actual-clip-key-host.inc:108,
+                 from /dev/shm/fwux-recap8/tape/ck/ui_clip_keys_render_test.c:2:
+/dev/shm/fwux-recap8/tape/ck/ck_a.inc:49:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+   49 | {
+      | ^
+/dev/shm/fwux-recap8/tape/ck/actual-clip-key-host.inc:110:13: error: conflicting types for ‘ck_page_draw’; have ‘void(void)’
+  110 | static void ck_page_draw(void);
+      |             ^~~~~~~~~~~~
+In file included from /dev/shm/fwux-recap8/tape/ck/actual-clip-key-host.inc:96:
+/dev/shm/fwux-recap8/tape/ck/apc_b.inc:403:13: note: previous declaration of ‘ck_page_draw’ with type ‘void(const ck_page_scene *, unsigned int)’
+  403 | static void ck_page_draw(const ck_page_scene *scene, unsigned band);
+      |             ^~~~~~~~~~~~
+In file included from /dev/shm/fwux-recap8/tape/ck/actual-clip-key-host.inc:621:
+/dev/shm/fwux-recap8/tape/ck/actual-clip-key-renderers.inc:196:13: error: conflicting types for ‘ck_page_draw’; have ‘void(const ck_page_scene *, unsigned int)’
+  196 | static void ck_page_draw(const ck_page_scene *scene, unsigned band)
+      |             ^~~~~~~~~~~~
+/dev/shm/fwux-recap8/tape/ck/actual-clip-key-host.inc:110:13: note: previous declaration of ‘ck_page_draw’ with type ‘void(void)’
+  110 | static void ck_page_draw(void);
+      |             ^~~~~~~~~~~~
+/dev/shm/fwux-recap8/tape/ck/ui_clip_keys_render_test.c: In function ‘main’:
+/dev/shm/fwux-recap8/tape/ck/ui_clip_keys_render_test.c:9:44: error: too few arguments to function ‘ck_page_draw’
+    9 |   cv_begin(240,138,C_BLACK);cv_band(0,138);ck_page_draw();
+      |                                            ^~~~~~~~~~~~
+/dev/shm/fwux-recap8/tape/ck/actual-clip-key-renderers.inc:196:13: note: declared here
+  196 | static void ck_page_draw(const ck_page_scene *scene, unsigned band)
+      |             ^~~~~~~~~~~~
+/dev/shm/fwux-recap8/tape/ck/actual-clip-key-host.inc: At top level:
+/dev/shm/fwux-recap8/tape/ck/actual-clip-key-host.inc:4:12: warning: ‘part_at’ used but never defined
+    4 | static int part_at(int position);
+      |            ^~~~~~~
+/dev/shm/fwux-recap8/tape/ck/actual-clip-key-host.inc:5:20: warning: ‘part_display’ used but never defined
+    5 | static const char *part_display(int part);
+      |                    ^~~~~~~~~~~~
+/dev/shm/fwux-recap8/tape/ck/apc_b.inc:403:13: warning: ‘ck_page_draw’ used but never defined
+  403 | static void ck_page_draw(const ck_page_scene *scene, unsigned band);
+      |             ^~~~~~~~~~~~

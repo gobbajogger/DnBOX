@@ -1,0 +1,29 @@
+{
+  "inputs": {
+    "tools/gen_font.py": "6c6b35945f6261838b2bb5fc96e1a58114323f04ffa7e5d8a16d64dec95bcb71",
+    "/workspace/fw-ux/tests/host/prepare_clip_keys_render.py": "4cd5fc126fea5c1e208deb8cd2ddbf5c2fa93585a4bb21aec11df7307bfbd759",
+    "tests/host/ui_clip_keys_render_test.c": "81aee2dfa2d2ccdf28224cd718139b3a4eda5e41ea82284f9e48a972ec2cf6ea",
+    "tests/host/ui_clip_keys_render_test.sh": "7a42d3f02b67880c416284d508a5d9030b7eec2e4c1f39e1f0ed3eaa2fda9ca8",
+    "tests/host/smk_clip_knob_test.sh": "9ac456addc612f68808897309e643d574157c9aa28d9eb2ec6812bb7338ac940",
+    "tests/host/smk_clip_knob_fake_usb.h": "51185361f4b2aff612c3fff675f42686a5494c4a07de475b18161d29dbd2ca07",
+    "tests/host/smk_clip_knob_test.c": "80a941ab9a3d19ab9781ffb00e627b68e3d804df903cb5f42a4d2bb3933802d0",
+    "firmware/src/app/ui.c": "eec83f8c2b19c933b29861f79efa7c250fc723cc9f112e758840e13a330ee64d",
+    "firmware/src/app/main_fm1.c": "207f91bb8d315b28f83372efda4abdc47c74608019a8e00363abf4fc3af406b5",
+    "firmware/src/gfx.c": "f1026e67e4601fc775d830fc368607b67c55b1e2c6208365cecd8b1ecff2420e",
+    "firmware/src/app/smk_clip_keys.h": "7f7b0f372aedec2ed4702c4a76d35f08d131f6afc4be9ddb6d5d7b35dde5405f",
+    "firmware/src/app/smk_clip_arp_share.c": "66ce3455b3373d5f723f5238a9cdaba4dcedd438f13a670b457bfc9c4cf1e97b"
+  },
+  "generated": {
+    "actual-clip-key-host.inc": "4dbc7543a4e701687ed95361988948324e09a2637456f2dab227e63e7bd4df2f",
+    "actual-clip-key-renderers.inc": "366864735177a4569fe14a69c4605cbb75952b2624bf3b10386f4d326d4a1de5",
+    "clip_arrows.inc": "e176b663ba57f8b3abec34d1ff1489ffb41646fedeb9020e67e1d357ac2b1259",
+    "padled.inc": "c16aa0dc8acd0da7f4857f58bebe5d537df1f4c5ccd4c0d168223406bdad1b3a",
+    "autosave.inc": "4aaca1a27e627fc476aa2175cdaaf4fccad5ff866a4cda052693c0157697016c",
+    "ck_b.inc": "ed28a7d9c5ebf73b756567ea0cc53d4f2f19b8693f997224afbb58596b2eef1a",
+    "ck_a.inc": "d37fd483d4910262497d7fdeadfb30e4617d819835bb1cfea71acb1ee4b8df78",
+    "apc_b.inc": "e33d8c03cc1f6ef50bbd53e6275bf4cbd6af1d8002bc7cd5a9cef738ec7e716b",
+    "apc_a.inc": "e5fa59c648075b4a074f269ebbe7014428f4e981ad90182c6d66f6aff1371d05",
+    "felucca_font.h": "8eff1102705486430101cf35bb4d162ca3018667b8ac84b6d4b4ae72ad992d05"
+  },
+  "scope": "Actual graphics + CK renderer with existing mocked hardware fixture, no device I/O; 240x138 main and240x82 strip, not full-screen qualification."
+}

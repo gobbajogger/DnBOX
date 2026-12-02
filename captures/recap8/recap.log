@@ -1,0 +1,112 @@
+BEGIN walk-dark 08:58:01
+END walk-dark rc=0 08:58:21 pngs=1537 ifree=989
+WALK {"kind":"screen","id":"modal-3","family":"modal"}
+WALK {"kind":"complete","screens":1537}
+BEGIN walk-light 08:58:21
+END walk-light rc=0 08:58:41 pngs=1537 ifree=989
+WALK {"kind":"screen","id":"modal-3","family":"modal"}
+WALK {"kind":"complete","screens":1537}
+BEGIN rest_light 08:58:41
+END rest_light rc=0 08:58:58 pngs=90 ifree=989
+      |               ^
+PASS rest_light
+BEGIN look2 08:58:58
+END look2 rc=0 08:59:16 pngs=63 ifree=989
+chia light=1 pages=8 bank=0 bidx=0
+PASS fwux_look2
+BEGIN smc1 08:59:16
+END smc1 rc=0 08:59:34 pngs=66 ifree=989
+SHOT peek-locked-mix909-fader1-picked-light peek=1 active=1 kind=0 strip=0
+PASS fwux_smc1
+BEGIN hdr 08:59:34
+END hdr rc=0 08:59:50 pngs=3 ifree=989
+      |               ^
+PASS hdr_light
+BEGIN brk 08:59:50
+END brk rc=0 09:00:07 pngs=16 ifree=989
+      |               ^
+BREAK physical route checks: 25
+BEGIN brk-light 09:00:07
+END brk-light rc=0 09:00:24 pngs=16 ifree=989
+      |               ^
+BREAK physical route checks: 25
+BEGIN seqhelp 09:00:24
+END seqhelp rc=0 09:00:41 pngs=70 ifree=989
+mia seq pages 3
+PASS seq_help_fix
+BEGIN readout 09:00:41
+END readout rc=0 09:00:58 pngs=242 ifree=988
+painted 242 frames
+PASS paint-readout
+BEGIN mixsel 09:00:58
+END mixsel rc=0 09:01:14 pngs=24 ifree=988
+painted 24 frames mid=5 last=10 NDRUM=11
+PASS paint-mixsel
+BEGIN ck 09:01:14
+ck cc rc=0
+END ck rc=0 09:01:14
+BEGIN clip-pal5 09:01:14
+END clip-pal5 rc=0 09:01:30 pngs=5 ifree=987
+ACTUAL_GRID clip-grid-compact-offset cols=4 rows=4 origin=2,1 view=0
+PASS actual clip-grid renderer: 1131 checks; five fixture states, not hardware or complete clip subpages
+BEGIN clip-grid 09:01:30
+END clip-grid rc=0 09:01:47 pngs=5 ifree=988
+ACTUAL_GRID clip-grid-compact-offset cols=4 rows=4 origin=2,1 view=0
+PASS actual clip-grid renderer: 1131 checks; five fixture states, not hardware or complete clip subpages
+TAPE2 X0X_HOST_DEFS=-DX0X_S1C=1 -DX0X_SYNTHONE_PATCH=1 -DX0X_UI_SMALL_CANVAS=1 -DX0X_CANVAS_TAPE=1 -DX0X_CANVAS_TAPE_FINAL=1 -DDNBOX_UI_TAPE_THIN_RASTER=1 -DDNBOX_UI_TAPE_DMA_OVERLAY=1
+BEGIN tape-walk-dark 09:01:47
+END tape-walk-dark rc=0 09:02:07 pngs=1537 ifree=988
+WALK {"kind":"screen","id":"modal-3","family":"modal"}
+WALK {"kind":"complete","screens":1537}
+BEGIN tape-walk-light 09:02:07
+END tape-walk-light rc=0 09:02:26 pngs=1537 ifree=988
+WALK {"kind":"screen","id":"modal-3","family":"modal"}
+WALK {"kind":"complete","screens":1537}
+BEGIN tape-rest_light 09:02:26
+END tape-rest_light rc=0 09:02:42 pngs=90 ifree=988
+      |               ^
+PASS rest_light
+BEGIN tape-look2 09:02:42
+END tape-look2 rc=0 09:02:58 pngs=63 ifree=988
+chia light=1 pages=8 bank=0 bidx=0
+PASS fwux_look2
+BEGIN tape-smc1 09:02:58
+END tape-smc1 rc=0 09:03:14 pngs=66 ifree=988
+SHOT peek-locked-mix909-fader1-picked-light peek=1 active=1 kind=0 strip=0
+PASS fwux_smc1
+BEGIN tape-hdr 09:03:14
+END tape-hdr rc=0 09:03:30 pngs=3 ifree=988
+      |               ^
+PASS hdr_light
+BEGIN tape-brk 09:03:30
+END tape-brk rc=0 09:03:47 pngs=16 ifree=987
+      |               ^
+BREAK physical route checks: 25
+BEGIN tape-brk-light 09:03:47
+END tape-brk-light rc=0 09:04:02 pngs=16 ifree=987
+      |               ^
+BREAK physical route checks: 25
+BEGIN tape-seqhelp 09:04:02
+END tape-seqhelp rc=0 09:04:17 pngs=70 ifree=988
+mia seq pages 3
+PASS seq_help_fix
+BEGIN tape-readout 09:04:17
+END tape-readout rc=0 09:04:34 pngs=242 ifree=988
+painted 242 frames
+PASS paint-readout
+BEGIN tape-mixsel 09:04:34
+END tape-mixsel rc=0 09:04:49 pngs=24 ifree=989
+painted 24 frames mid=5 last=10 NDRUM=11
+PASS paint-mixsel
+BEGIN tape-clip-pal5 09:04:49
+END tape-clip-pal5 rc=0 09:05:05 pngs=5 ifree=989
+ACTUAL_GRID clip-grid-compact-offset cols=4 rows=4 origin=2,1 view=0
+PASS actual clip-grid renderer: 1131 checks; five fixture states, not hardware or complete clip subpages
+BEGIN tape-clip-grid 09:05:05
+END tape-clip-grid rc=0 09:05:21 pngs=5 ifree=990
+ACTUAL_GRID clip-grid-compact-offset cols=4 rows=4 origin=2,1 view=0
+PASS actual clip-grid renderer: 1131 checks; five fixture states, not hardware or complete clip subpages
+TAPEDONE
+BEGIN tape-ck 09:05:21
+tape-ck cc rc=1
+ALLDONE

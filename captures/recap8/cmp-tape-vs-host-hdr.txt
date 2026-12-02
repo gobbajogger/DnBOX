@@ -1,0 +1,2 @@
+hdr-clip-dark.png
+hdr-clip-light.png
