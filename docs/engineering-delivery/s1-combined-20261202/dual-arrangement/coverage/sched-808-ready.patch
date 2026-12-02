@@ -1,0 +1,28 @@
+diff --git a/firmware/src/app/engine.c b/firmware/src/app/engine.c
+index 8de1b95394..e95970152a 100644
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -2686,6 +2686,8 @@ static uint8_t eng_brk_mark;                           /* brk_midi_count before
+  * is visible. No added audio latency; the sums are the same bits. */
+ static uint8_t eng_808_split;
+ static volatile uint8_t eng_808_body;                  /* 1: BD+SD is in left808/right808 */
++/* Diagnostic publication only; never used to choose or order work. */
++static volatile uint32_t eng_808_diag_phase;
+ #if DNBOX_DIAG_BUSY_808_TOMS
+ #if !DNBOX_DIAG_PRENOTE_TOMS || !X0X_S1C || !X0X_ARP_ENGINE
+ #error "busy 808 tom prefix requires PRENOTE_TOMS, Synth One and arp support"
+@@ -3236,11 +3238,14 @@ FM1_DELAY_CODE(run_job) static int run_job(int j, int core)
+             active = 0;
+             drum808_pan_settle(&d808);
+         }
++        eng_808_diag_phase = 1;    /* private render + shaping returned */
+         w0 = plat_ticks24();
+         if (stage_wait(1, core))
+             return 0;
+         wt = plat_ticks24() - w0;
++        eng_808_diag_phase = 2;    /* wait on 909 returned */
+         mix_808(left808, right808, n, solo_parts);
++        eng_808_diag_phase = 3;    /* ordered mix returned */
+         if (!core)
+             PROF_ADD(PR_808, p8);
+         eng_sync();
