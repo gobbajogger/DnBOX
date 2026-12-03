@@ -1,0 +1,202 @@
+{
+  "base": {
+    "peak_us": 12043,
+    "xrun": 7,
+    "guard": 1,
+    "dma": {
+      "dma_refill_verified": false,
+      "dma_traced_halves": 670,
+      "dma_scored_halves": 668,
+      "dma_incomplete_refills": 14,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 7,
+      "dma_failed_edge_count": 14,
+      "dma_first_failed_edge": 370,
+      "failed_edges": [
+        370,
+        371,
+        402,
+        403,
+        434,
+        435,
+        559,
+        560,
+        570,
+        571,
+        592,
+        593,
+        624,
+        625
+      ]
+    },
+    "pcm": "539cd4b8f910e5a2af4b6693659b49cb19b043feac014e4c789d7034ffce1ace",
+    "elf": "3d515385f8e494e5670e2ff4f876ed15d7488370088b98b398a7ae66a8b237db",
+    "dma_sha": "cc0ea477bc92b63b0df041842dbf65e8d04c13573280db27809030559b5cb33b",
+    "ram_sha": "12c2a3e6f3d7168cf23a9d471c50054465a40dd96cf7f8ccf05ae436288378d1",
+    "package": "590455cc01be66c92161389148a2a5787e908573c0943d9d2cb9cdd739372d69",
+    "nor_sha": "0305b9e35f742abd25aa55a6190994581c8ecc67bc4f3edc9085293a73f0c940",
+    "nor_unchanged": true,
+    "project_regions": "8956760a94ac48d8a47a2fccc58a333a885439f3fb8a6a45a01dbf4d4b4eea74",
+    "arm": 2086919654,
+    "cadence": "1e2921712d438e272fa1856cbf5f9090e9e07e92ca622576b852d146fcb59639",
+    "input": "97b8a9a3385097d0e5ed6a0573818bb58898484038e7833cc7acb2b90f07ba03",
+    "sent_rows": 12
+  },
+  "linear": {
+    "peak_us": 11922,
+    "xrun": 6,
+    "guard": 1,
+    "dma": {
+      "dma_refill_verified": false,
+      "dma_traced_halves": 670,
+      "dma_scored_halves": 668,
+      "dma_incomplete_refills": 12,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 6,
+      "dma_failed_edge_count": 12,
+      "dma_first_failed_edge": 370,
+      "failed_edges": [
+        370,
+        371,
+        402,
+        403,
+        434,
+        435,
+        569,
+        570,
+        591,
+        592,
+        623,
+        624
+      ]
+    },
+    "pcm": "f67d8645d31367e26d9390b8e2b4e1a85a517117bfccf9df9062687978c42ca3",
+    "elf": "41f29824c6a676bfd965fdd4ffc96741bfc2f43a39001e10483aeff5c04d7f80",
+    "dma_sha": "af3a989c516cada2411eaeb2b9d5765e1004f42a699e54480044cb9f6c927e89",
+    "ram_sha": "891b41114d59d43f818883bff0103ec19601a857a7a2ddfbc5b772d43b2be996",
+    "package": "5761979947f7397d8fa5d58521ead1b52b93df986f9fce72f6a60f7c7fe229a3",
+    "nor_sha": "342dd62624e9a3647d95725e0945c3837133240dca2e73434838f6cebef07b47",
+    "nor_unchanged": true,
+    "project_regions": "8956760a94ac48d8a47a2fccc58a333a885439f3fb8a6a45a01dbf4d4b4eea74",
+    "arm": 2086894301,
+    "cadence": "1e2921712d438e272fa1856cbf5f9090e9e07e92ca622576b852d146fcb59639",
+    "input": "97b8a9a3385097d0e5ed6a0573818bb58898484038e7833cc7acb2b90f07ba03",
+    "sent_rows": 12
+  },
+  "load": [
+    {
+      "lanes": [
+        {
+          "arp_active": 1,
+          "arp_fired": true,
+          "arp_held": 6,
+          "arp_on": 1,
+          "delay_mix": 1.0,
+          "delay_on": 1.0,
+          "kind": 2,
+          "pool_bytes": 2152,
+          "program": 35,
+          "room_mix": 0.07499998807907104,
+          "room_on": 1.0,
+          "roots": [
+            66
+          ],
+          "status": 1
+        },
+        {
+          "arp_active": 6,
+          "arp_fired": true,
+          "arp_held": 6,
+          "arp_on": 1,
+          "delay_mix": 1.0,
+          "delay_on": 1.0,
+          "kind": 2,
+          "pool_bytes": 2152,
+          "program": 38,
+          "room_mix": 0.1850000023841858,
+          "room_on": 1.0,
+          "roots": [
+            44
+          ],
+          "status": 1
+        }
+      ],
+      "load_verified": true,
+      "loops": 5,
+      "peak_909_808_A_B_BREAK": [
+        32767,
+        26607,
+        24126,
+        27816,
+        32767
+      ],
+      "triggered_909_808": [
+        11,
+        11
+      ]
+    },
+    {
+      "lanes": [
+        {
+          "arp_active": 1,
+          "arp_fired": true,
+          "arp_held": 6,
+          "arp_on": 1,
+          "delay_mix": 1.0,
+          "delay_on": 1.0,
+          "kind": 2,
+          "pool_bytes": 2152,
+          "program": 35,
+          "room_mix": 0.07499998807907104,
+          "room_on": 1.0,
+          "roots": [
+            66
+          ],
+          "status": 1
+        },
+        {
+          "arp_active": 6,
+          "arp_fired": true,
+          "arp_held": 6,
+          "arp_on": 1,
+          "delay_mix": 1.0,
+          "delay_on": 1.0,
+          "kind": 2,
+          "pool_bytes": 2152,
+          "program": 38,
+          "room_mix": 0.1850000023841858,
+          "room_on": 1.0,
+          "roots": [
+            44
+          ],
+          "status": 1
+        }
+      ],
+      "load_verified": true,
+      "loops": 5,
+      "peak_909_808_A_B_BREAK": [
+        28672,
+        24338,
+        21111,
+        28672,
+        28672
+      ],
+      "triggered_909_808": [
+        11,
+        11
+      ]
+    }
+  ],
+  "new_physical": [
+    569,
+    591,
+    623
+  ],
+  "recovered": [
+    559,
+    560,
+    571,
+    593,
+    625
+  ]
+}
