@@ -1,0 +1,9 @@
+test_diagnostic_selection_cannot_include_unknown_recipe (test_matrix_coverage.MatrixCoverage.test_diagnostic_selection_cannot_include_unknown_recipe) ... ok
+test_duplicate_and_missing_board_rejected (test_matrix_coverage.MatrixCoverage.test_duplicate_and_missing_board_rejected) ... ok
+test_mismatched_board_fixtures_rejected (test_matrix_coverage.MatrixCoverage.test_mismatched_board_fixtures_rejected) ... ok
+test_nominal_counts_do_not_claim_activity (test_matrix_coverage.MatrixCoverage.test_nominal_counts_do_not_claim_activity) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+OK
