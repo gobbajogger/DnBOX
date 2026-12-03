@@ -1,0 +1,49 @@
+--- baseline-meter
++++ matched-off
+@@ -1414,16 +1414,10 @@
+                                              float *restrict floor, float *restrict top,
+                                              const float *restrict bus, int n)
+ {
+-    const float hp_a = v->body_hpa.a;
+-    float hp_y = v->body_hpa.y, hp_z = v->body_hpa.z;
+     for (int i = 0; i < n; ++i) {
+         const float b2 = opamp_clip(bq3_run(&v->bp2, k_cy_bp2, bus[i]), 14.0f, 1.0f / 14.0f);
+-        hp_y = hp_a * ((hp_y + b2) - hp_z);
+-        hp_z = b2;
+-        body[i] = bq_run(&v->body_sk, hp_y);
++        body[i] = bq_run(&v->body_sk, hp1_run(&v->body_hpa, b2));
+     }
+-    v->body_hpa.y = hp_y;
+-    v->body_hpa.z = hp_z;
+ #if DNBOX_DIAG_D8_CYM_BODY_SPLIT
+     /* cy_run owns a private filter snapshot. Each branch reads the same
+      * pre-drive signal, so finish floor and top before overwriting it. */
+@@ -1463,8 +1457,6 @@
+ D8_RENDER_HOT(cy_combine) __attribute__((noinline)) static void cy_combine(d8_cy_t *restrict v, float *restrict sustain,
+                                                 const float strips[restrict 4][CHUNK], int n)
+ {
+-    const float hp_a = v->dc.a;
+-    float hp_y = v->dc.y, hp_z = v->dc.z;
+     for (int i = 0; i < n; ++i) {
+         cy_envelopes(v);
+         const float g1 = knee_gate(v->e1);
+@@ -1479,18 +1471,13 @@
+         /* Keep the five-strip mix separate from output filter history. */
+         y = fm_stage_fence(y);
+ #endif
+-        const float filtered = bq_run(&v->out_hp, y * 0.74f);
+-        hp_y = hp_a * ((hp_y + filtered) - hp_z);
+-        hp_z = filtered;
+-        y = hp_y;
++        y = hp1_run(&v->dc, bq_run(&v->out_hp, y * 0.74f));
+         sustain[i] = y;
+         if (y > 3.2e-5f || y < -3.2e-5f)
+             v->quiet = 0;
+         else if (++v->quiet > 400 && v->e1 < DIODE_VON * 0.5f && v->e2 < DIODE_VON && v->e3 < DIODE_VON)
+             v->active = 0;
+     }
+-    v->dc.y = hp_y;
+-    v->dc.z = hp_z;
+ }
+ 
+ D8_RENDER_HOT(cy_run) __attribute__((noinline)) static int cy_run(d8_cy_t *restrict v, float *restrict buf, const float *restrict bus, int m)
