@@ -99,3 +99,31 @@ That identifies only the project object, not the full fixture pin
 requires six real active held voices on #627, positive Room and Delay
 on/mix fields and delay allocation, ready and audible Chicago, both
 kits and BREAK. Existing `p627-chi` rows remain intact.
+
+
+# DnBOX release matrix candidate: 170 rows
+
+Exactly preserves the first 166 rows from 96d9ceee36f9e2f88f05629d9c97c3341205a7f724a5253bfc37a432280e5b42
+and appends two ordered wet fixture cases on both boards at phase zero,
+8500 ms, requiring at least 669 independent scored halves. Both require exact
+12 held roots/active voices, saved #627 wet levels and unchanged #827 factory
+wet levels in correct lane order, positive pools and all five arrangement
+meters, 11/11 rows per kit and 5 installed loops. Terminal proof only; does
+not imply per-window wet activity, clean DMA or sound parity.
+
+The exact project object hash is separately stored in manifest and required
+in evidence. native_load_profiles.py requires --project and --seed-nor for
+these rows; it verifies all seven stored project wrappers and payloads against
+the original pre-run raw NOR, then emits both hashes. The full fixture hash
+pin must still be derived by trusted runner pipeline from actual staged content
+seed, arrangement and tape, as for prior release rows. A JSON hash by itself
+does not prove actual bytes executed.
+
+    python3 -B -m unittest -q
+    python3 -B native_load_profiles.py <same-build-layout> <ELF> <terminal-RAM>       --case p627-wet-827-directpair --project <exact-object> --seed-nor <pre-run-NOR>
+
+The observed failing runs justify mandatory coverage, not successful
+receipts. Same 10,809 µs, guard/XRUN/independent-edge and parity rules apply.
+No release, no replay and no Git changes were made.
+
+Four new native-load receipts confirm both orders/boards and exact staged project payloads; this is not a release pass. Phase-zero #627 wet A + #827 B: Elite/Pro 12.702/12.668 ms, 348 bad of 669 each. Swapped: 13.222/13.194 ms, 347 bad of 669 each. All four 174 XRUN and one guard. No other qualification threshold changes. Current manifest SHA-256 `3affaf6f9968953a4053a0e3a22da13c881e60a81d03b5f10682ac675c77e227` supersedes the earlier 166-row manifest while preserving its rows.
