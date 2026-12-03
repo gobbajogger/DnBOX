@@ -12,14 +12,16 @@ The five pairs of example frames use the production host renderer at native 240 
 | --- | --- |
 | Firmware source | `a5af30960b2086d307837d35af52d3cbb2024faa`. The follow-up `09dc8f2d` changes the AMP test only. |
 | Geometry | 1,550 frames per theme, zero findings, 249 active 808/909 glyph raster checks per theme. |
+| Additional palettes | The same host geometry walk passed 1,550 frames each in Amber, Cyan, Red, and Mono. This checks geometry with their actual palette tokens. |
 | Glyph fixture | 342 mapped slots across 96 pages. The new native raster check rejects hard-edged diagonal pictograms at scales 1–3 and keeps the square stop icon crisp. |
-| Native recovery routes | 42 host frames passed, with 33 exact archived pixel matches. |
+| Startup and recovery routes | Startup passed 18 named host states. Recovery passed 42 host frames, with 33 exact archived pixel matches. |
 | AMP fixture | 170 focused graph and focus checks passed. Missing and static graph controls were rejected. |
 | Independent browser review | 192 pixel-exact comparisons across both revisions and themes at 1440 × 900, 390 × 844, and 844 × 390. The LCD remained visible in every case. |
 | Canvas replay | Playback raster, Clip Keys render, and Synth One tape tests passed. |
+| Strict playback with navigation and encoder input | Both models passed 971 scored DMA refills with zero late or incomplete refills, xruns, or guards. Peak callbacks were 9,426 µs (Elite) and 9,442 µs (Pro). [Playback receipt](flat-firmware-playback.json) |
 | Native links | Elite 84 B and Pro 96 B free XIP. Both retain 688 B pool margin above the 8,192 B reserve. Both native package integrity probes passed. |
 
-The geometry report only covers the states it reaches. The full painter inventory, remaining physical routes, palette-by-palette inspection, full integration gate, and device checks remain open. No release or integration merge is represented by this checkpoint.
+The geometry report only covers the states it reaches. The full painter inventory, remaining physical routes, exhaustive contrast and glyph-by-glyph inspection, full integration gate, and device checks remain open. No release or integration merge is represented by this checkpoint.
 
 ## Native renders
 
