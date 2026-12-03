@@ -1,0 +1,11 @@
+# Compact 808 meter under sustained dense Pro load
+
+Linear outlined global reverb versus the same configuration plus compact 808 metering. The native compiler profiles/flags matched; the meter build substitutes only the candidate `drum808.c` source. The 808 cymbal improvement, S1 tags, and outlined reverb were not removed. Strict 360 MHz Pro emulator, native firmware; not a physical keyboard result.
+
+- Dense #656/#627, 24 s: 14.126 → 14.008 ms, 769 → 745 firmware XRUNs, 1,534 → 1,488 failed DMA edges out of 2,004 (+111 newly failed physical ordinals, 157 recovered). Guard activated once in each. Both extended each configuration's own shorter replay exactly through 650 DMA edges and 1,331,200 PCM bytes. A different physical edge ordinal is not evidence of a different DSP regression.
+- Unlike #867/#900, short: 12.188 → 12.140 ms, 59 → 44 XRUNs, 114 → 87 failed edges out of 669 (+48/-75), guard1 both. Held pitches, active FX, kits/BREAKs, payload sequence, project digest and relative DMA cadence match.
+- Dense has 12 held synth notes plus two 24-packet kit bursts. Both Rooms and A Delay are active; B Delay is intentionally off. Both kit counters cover 11/11 rows, both synth and BREAK meters are positive and five BREAK loops are available. The two runs transported the same 60 ordered MIDI payloads; this extended replay does not independently witness per-packet guest dequeue.
+- Narrow fixed windows around both bursts account for only 21/1,534 linear failures and 19/1,488 meter failures. The larger issue is sustained playback: 1,347 and 1,310 physical misses occur after those windows. This split does not attribute causal effects of a trigger into later callbacks.
+- Pro meter build has 424 B free application area and 688 B pool margin beyond the 8,192 B reserve. Do not promote: heavy cases still miss both timing and independent DMA qualification. Dropped-playback PCM differs, so no paired audio-parity claim for these heavy samples.
+
+To inspect captured raw evidence locally, `verify-dense.py <run-folder> <input-tape> linear meter` expects the named run subfolders, each with the scorer output, actual emulator console and native RAM layout JSON as `terminal.json`. The generic checker flags the dense fixture's intentional B Delay state as not both-wet; verify the dense fixture-specific settings instead.
