@@ -1,0 +1,33 @@
+{
+  "stock-s1c": {
+    "sha256": "46646b3f116884496b9e76a35b0bebf55286b58a96d13dbdcdfa849c8feebd96",
+    "bytes": 38320,
+    "symbols": [
+      "         U s1u_hp2",
+      "00000000 00000b5e t voice_run_generic"
+    ]
+  },
+  "stock-s1u": {
+    "sha256": "4f340de77d9b70b30832114674191ed782270c71d7f1388391b24dc1e2e2f8ba",
+    "bytes": 10144,
+    "symbols": [
+      "00000000 00000026 T s1u_hp2"
+    ]
+  },
+  "abi3-s1c": {
+    "sha256": "7eecdb13f1c10fe60863f960b1b4b0a5621a5144228b14751bdebddd4a472f11",
+    "bytes": 38348,
+    "symbols": [
+      "         U s1u_hp2_generic_abi3",
+      "00000000 00000b58 t voice_run_generic"
+    ]
+  },
+  "abi3-s1u": {
+    "sha256": "e2857dbd33fc62965b07f1318c9d0dd22ffcc68961c7197d5c59c6726bbe5da7",
+    "bytes": 10304,
+    "symbols": [
+      "00000000 00000026 T s1u_hp2",
+      "00000000 0000002a T s1u_hp2_generic_abi3"
+    ]
+  }
+}
