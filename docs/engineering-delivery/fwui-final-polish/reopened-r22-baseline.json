@@ -1,0 +1,272 @@
+{
+  "dark": {
+    "sha": "b826979f95dc48fbfee3eff7063744feb4b375b2",
+    "scope": {
+      "status": "PASS",
+      "rendererExit": 0,
+      "audits": {
+        "screens": 1550,
+        "texts": 43322,
+        "findings": 0
+      },
+      "scope": "semantic-caption clipping/occlusion in reached final frames; component/glyph geometry is separate",
+      "findings": 0,
+      "screens": 1550,
+      "palette": [
+        "0"
+      ],
+      "presenceScope": "active 909/808 controls, region-bound reachable lists, synth controls and ordinary knob strips; not all-screen R22 qualification",
+      "presenceChecks": 19895,
+      "battery": [
+        [
+          "1550",
+          "0",
+          "387",
+          "388",
+          "387",
+          "388"
+        ]
+      ],
+      "panFormat": [
+        [
+          "750",
+          "0"
+        ]
+      ],
+      "r22Roll": [
+        [
+          "46",
+          "0"
+        ]
+      ],
+      "units": [
+        [
+          "9040",
+          "0"
+        ]
+      ],
+      "raw_values": [
+        [
+          "12286",
+          "0"
+        ]
+      ],
+      "unit_names": [
+        [
+          "11402",
+          "0"
+        ]
+      ],
+      "headers": [
+        [
+          "765",
+          "0"
+        ]
+      ],
+      "type_scale": [
+        [
+          "33811",
+          "0"
+        ]
+      ],
+      "dup_readout": [
+        [
+          "4931",
+          "0"
+        ]
+      ],
+      "knob_prefix": [
+        [
+          "33811",
+          "0"
+        ]
+      ],
+      "abbrev": [
+        [
+          "33811",
+          "0"
+        ]
+      ],
+      "dup_label": [
+        [
+          "28880",
+          "0"
+        ]
+      ],
+      "dead_space": [
+        [
+          "665",
+          "0"
+        ]
+      ],
+      "knob_groups": [
+        [
+          "158",
+          "0"
+        ]
+      ],
+      "glyphPixelScope": "active 909/808 controls: positive raster deltas, own bank/cell bounds and final-frame survival",
+      "glyphPixels": [
+        [
+          "249",
+          "0",
+          "0"
+        ]
+      ],
+      "screenText": {
+        "audited_screens": 1550,
+        "distinct_strings": 745,
+        "known_instructional_copy": {}
+      },
+      "textFixtures": {
+        "truncated": true,
+        "plural_ok": true,
+        "cryptic": true,
+        "instruction": true
+      }
+    },
+    "frame_families": {
+      "ordinary": 394,
+      "global": 46,
+      "list": 505,
+      "engine": 82,
+      "modal": 5,
+      "help": 518
+    }
+  },
+  "light": {
+    "sha": "b826979f95dc48fbfee3eff7063744feb4b375b2",
+    "scope": {
+      "status": "PASS",
+      "rendererExit": 0,
+      "audits": {
+        "screens": 1550,
+        "texts": 43322,
+        "findings": 0
+      },
+      "scope": "semantic-caption clipping/occlusion in reached final frames; component/glyph geometry is separate",
+      "findings": 0,
+      "screens": 1550,
+      "palette": [
+        "1"
+      ],
+      "presenceScope": "active 909/808 controls, region-bound reachable lists, synth controls and ordinary knob strips; not all-screen R22 qualification",
+      "presenceChecks": 19895,
+      "battery": [
+        [
+          "1550",
+          "0",
+          "387",
+          "388",
+          "387",
+          "388"
+        ]
+      ],
+      "panFormat": [
+        [
+          "750",
+          "0"
+        ]
+      ],
+      "r22Roll": [
+        [
+          "46",
+          "0"
+        ]
+      ],
+      "units": [
+        [
+          "9040",
+          "0"
+        ]
+      ],
+      "raw_values": [
+        [
+          "12286",
+          "0"
+        ]
+      ],
+      "unit_names": [
+        [
+          "11402",
+          "0"
+        ]
+      ],
+      "headers": [
+        [
+          "765",
+          "0"
+        ]
+      ],
+      "type_scale": [
+        [
+          "33811",
+          "0"
+        ]
+      ],
+      "dup_readout": [
+        [
+          "4931",
+          "0"
+        ]
+      ],
+      "knob_prefix": [
+        [
+          "33811",
+          "0"
+        ]
+      ],
+      "abbrev": [
+        [
+          "33811",
+          "0"
+        ]
+      ],
+      "dup_label": [
+        [
+          "28880",
+          "0"
+        ]
+      ],
+      "dead_space": [
+        [
+          "665",
+          "0"
+        ]
+      ],
+      "knob_groups": [
+        [
+          "158",
+          "0"
+        ]
+      ],
+      "glyphPixelScope": "active 909/808 controls: positive raster deltas, own bank/cell bounds and final-frame survival",
+      "glyphPixels": [
+        [
+          "249",
+          "0",
+          "0"
+        ]
+      ],
+      "screenText": {
+        "audited_screens": 1550,
+        "distinct_strings": 745,
+        "known_instructional_copy": {}
+      },
+      "textFixtures": {
+        "truncated": true,
+        "plural_ok": true,
+        "cryptic": true,
+        "instruction": true
+      }
+    },
+    "frame_families": {
+      "ordinary": 394,
+      "global": 46,
+      "list": 505,
+      "engine": 82,
+      "modal": 5,
+      "help": 518
+    }
+  }
+}
