@@ -19,11 +19,16 @@ class TapeTest(unittest.TestCase):
         self.assertIn("17507:924158",events)
 
     def test_authored_needs_two_lanes_and_long_duration(self):
-        for programs, duration in (([0,900],24000),([900,900],8500)):
+        for programs, duration in (([0,900],24000),([900,900],10000)):
             with self.assertRaises(ValueError):
                 build("authored-dual",0,duration,"pro",programs,self.obj)
         spec=build("authored-dual",0,24000,"pro",[900,900],self.obj)
         self.assertEqual(len(spec["midi"].split(";")),12)
+
+    def test_authored_short_has_native_historical_same_time_input(self):
+        spec=build("authored-dual",0,8500,"pro",[900,900],self.obj)
+        self.assertEqual(spec["midi"].split(";")[:4],["4400:913058","4400:923058","4403:913458","4403:923458"])
+        self.assertLess(spec["windows"][-1]["end_ms"],8500)
 
     def test_terminal_arp_hint_is_not_observer_proof(self):
         tape=build("authored-dual",0,24000,"pro",[900,900],self.obj)

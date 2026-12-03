@@ -49,3 +49,35 @@ A terminal fired flag, held-root count, meter peak, loaded slot count, late dry
 voice tail, or output hash alone is insufficient. Example inactive history
 does not prove FX was not enabled, and still-live history does not prove an
 audible return. No claim of all paths or exact native cross-image parity.
+
+## Native runner adapter (blocked until native observer driver exists)
+
+`run-native-tape` uses the existing rolling conductor and exact symbol-backed
+RAM metrics. It exits on stderr before staging if DN_TAIL_OBSERVER is absent.
+Provision one observer driver and use absolute paths:
+
+    export DN_TAIL_PROJECT=/tmp/dnperf/inputs/p900-900-arptrial.objects
+    ./tape.py authored-dual "$DN_TAIL_PROJECT" pro 900 900 --duration 8500 > authored-short.json
+    export DN_TAIL_TAPE="$PWD/authored-short.json"
+    export DN_TAIL_EXPECTATIONS=/absolute/approved-observer-expectations.json
+    export DN_TAIL_OBSERVER=/absolute/pinned-native-observer-driver
+    ./run-native-tape packed-room-frame-noise /tmp/dnperf/emu/target/release/fm1-live /absolute/fresh-output-dir
+
+Use `--duration 24000 --phase 5` for distinct long authored discovery or
+`held-tail` with the distinct #827 + Chicago fixture. The 8.5-second authored
+tape reproduces the historical same-time A/B MIDI payload; observer phase
+windows are additional metadata, not an assertion of past coverage.
+The adapter binds both emulator+ELF hashes plus tape, exact fixture object,
+published model/content seed, package and preset pack, expectation file,
+stage and driver logic. Expectations is a two-lane JSON list of independently
+reviewed cohort dicts: expected_sounding plus feature booleans delay, room,
+late_wet_required and require_fully_idle (set only when the fixture design
+requires these). For Chicago use null or an empty dict in its position.
+
+Observer driver contract: argv is <run-dir> <tape> <elf> <strict-runner> and
+then literal emulator arguments. It must invoke that exact pinned runner
+with provided FM1_* controls, enable actual passive event/voice/FX trace
+capture, and produce observer.jsonl raw and observations.json from those
+traces. It must not invent events from wall-clock tape positions. No observer,
+no raw output, missing configured windows/events, or contradictory timing
+fails before writing load.json, so it cannot complete a receipt.

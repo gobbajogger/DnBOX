@@ -8,8 +8,9 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 def build(mode, phase, duration, model, programs, fixture):
-    if mode not in MODES or model not in ("pro","elite") or not 0 <= phase <= 10 or duration < 24000:
-        raise ValueError("require known mode/model, phase +0..+10 ms and at least 24 s")
+    short_arp = mode=="authored-dual" and duration==8500
+    if mode not in MODES or model not in ("pro","elite") or not 0 <= phase <= 10 or (duration < 24000 and not short_arp):
+        raise ValueError("require phase +0..+10 ms and authored 8.5 s or at least 24 s")
     if len(programs)!=2 or any(type(p) is not int or not 0<=p<=906 for p in programs):
         raise ValueError("invalid A/B preset")
     if mode=="authored-dual" and not all(programs) or mode=="held-tail" and not any(programs):
@@ -21,11 +22,14 @@ def build(mode, phase, duration, model, programs, fixture):
         for lane,p in enumerate(programs):
             if p:
                 for index, note in enumerate(order):
-                    events.append((when+phase+index*stagger+2*lane,
+                    events.append((when+phase+index*stagger+(0 if short_arp else 2*lane),
                                    f'{(0x91 if on else 0x81)+lane:02x}{note:02x}{88 if on else 0:02x}'))
     send(4400, True)
     names=[("attack",4400,4600),("held",4600,8200)]
-    if mode=="authored-dual":
+    if short_arp:
+        names=[("attack",4400,4600),("held",4600,5200),
+               ("authored_arp_early",5200,6500),("authored_arp_late",6500,8300)]
+    elif mode=="authored-dual":
         names.append(("authored_arp_early",8200,12000))
         names.append(("authored_arp_late",16000,duration-phase-500))
     else:
@@ -35,7 +39,7 @@ def build(mode, phase, duration, model, programs, fixture):
         names.extend([("release",8200,10000),("late_tail",10000,17450),
                       ("staggered_retrigger",17500,18200),("retrigger_held",18200,20100),
                       ("post_release_idle",20100,duration-phase-500)])
-    events.sort()
+    events.sort(key=lambda e:e[0])
     midi=";".join(f"{t}:{data}" for t,data in events)
     return dict(schema="dnbox-discovery-tape-v1",classification="discovery-only",
                 mode=mode,phase_ms=phase,duration_ms=duration,model=model,programs=programs,
