@@ -1,0 +1,19 @@
+{
+  "case": "thin",
+  "fields": [
+    "tag0",
+    "tag1",
+    "BLE bit",
+    "balance=1",
+    "level1 nonzero",
+    "level2 nonzero"
+  ],
+  "counts": {
+    "0:1c61e88": {
+      "(7, 5, 2, False, True, True)": 3072
+    },
+    "1:1c63368": {
+      "(3, 3, 2, False, True, True)": 3072
+    }
+  }
+}
