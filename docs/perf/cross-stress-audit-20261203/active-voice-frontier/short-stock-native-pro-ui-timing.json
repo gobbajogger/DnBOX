@@ -1,0 +1,82 @@
+{
+  "results": {
+    "baseline": {
+      "score": {
+        "peak_us": 10244,
+        "xrun": 0,
+        "guard": 0,
+        "dma": {
+          "dma_refill_verified": true,
+          "dma_traced_halves": 673,
+          "dma_scored_halves": 671,
+          "dma_incomplete_refills": 0,
+          "dma_late_refills": 0,
+          "dma_modified_active_banks": 0,
+          "dma_failed_edge_count": 0,
+          "dma_first_failed_edge": null,
+          "failed_edges": []
+        },
+        "pcm": "69ab4e62c5c551dc27f84d49d98296937b1fec9d90d1c0384850dde3e04fb7a8",
+        "elf": "adc326983bf3c19ff9c67fe61bbdbcd45e25128bd67db35ab18c7b1ff348101e",
+        "dma_sha": "2b51210e2388da9e9940f74e075a6c1a153d5f21bffb6d5dba7962635bd11003",
+        "ram_sha": "bc4be849cdda70aa9d8c1d1514337dfeafc1f65b36c922210d0c50b1e84a5908",
+        "package": "afe7749ee842e0c534b55bbd1758654122c4e76b68c1b59fa94b9c568518f3eb",
+        "nor_sha": "da50dfc25823dc238a9d9edba6dc5fe501bb6743cd0c459a7a48dae2f909c31f",
+        "nor_unchanged": true,
+        "project_regions": "ab32ae4117050153d8c91b716818652b800dad5e043aae3ae04248d10d0b2649",
+        "arm": 2014284498,
+        "cadence": "392c30e4174f572ba60ac0019c1824f2cdc8147134f356a930f0e9398bf3b0a4",
+        "input": "90263deb0ff1f783cfaa3eb2a94532d1f0f5b0bee22cb82c5aff65826a83c53b",
+        "sent_rows": 0
+      },
+      "lcd_wire_ms": 927,
+      "duration_ms": 8500,
+      "ui_frames": 193,
+      "ui_frame_terminal_counter": 192,
+      "transport_start_console_lines": [
+        "[  3559 ms] usb in:  fa"
+      ],
+      "fixed_host_tape_summary": "dnbox-usb-fixed-final,24480000007,6,6,0,0"
+    },
+    "short6k": {
+      "score": {
+        "peak_us": 10248,
+        "xrun": 0,
+        "guard": 0,
+        "dma": {
+          "dma_refill_verified": true,
+          "dma_traced_halves": 673,
+          "dma_scored_halves": 671,
+          "dma_incomplete_refills": 0,
+          "dma_late_refills": 0,
+          "dma_modified_active_banks": 0,
+          "dma_failed_edge_count": 0,
+          "dma_first_failed_edge": null,
+          "failed_edges": []
+        },
+        "pcm": "69ab4e62c5c551dc27f84d49d98296937b1fec9d90d1c0384850dde3e04fb7a8",
+        "elf": "d2935f365b97d05930531294292c2ff15cf2986f7891cf9a074f01248ad5552a",
+        "dma_sha": "1750933d693b9bc30f17aaa22822fb3c93bd61ddaf294366ef1096a80f81c127",
+        "ram_sha": "55818cb3c2ffa562c2238d96e6af809f2bb11b4ab9b5b7b0e3d1c8b92b522bbd",
+        "package": "b7b12f33f8524db3a0317100ee16661c8b2957fedfd7c98a38ee0b93a010926b",
+        "nor_sha": "807209fa48013e20c287eb5b776f40b749aff26af730ab3f6838c6565217ccd9",
+        "nor_unchanged": true,
+        "project_regions": "ab32ae4117050153d8c91b716818652b800dad5e043aae3ae04248d10d0b2649",
+        "arm": 2014331777,
+        "cadence": "392c30e4174f572ba60ac0019c1824f2cdc8147134f356a930f0e9398bf3b0a4",
+        "input": "90263deb0ff1f783cfaa3eb2a94532d1f0f5b0bee22cb82c5aff65826a83c53b",
+        "sent_rows": 0
+      },
+      "lcd_wire_ms": 917,
+      "duration_ms": 8500,
+      "ui_frames": 194,
+      "ui_frame_terminal_counter": 193,
+      "transport_start_console_lines": [
+        "[  3559 ms] usb in:  fa"
+      ],
+      "fixed_host_tape_summary": "dnbox-usb-fixed-final,24480000000,6,6,0,0"
+    }
+  },
+  "same_pcm": true,
+  "both_clean": true
+}
