@@ -81,7 +81,7 @@ int main(void){
    assert((pixels[(y + 4) * 240 + x] == swap16(C_WHITE)) == (item == field));
   }
   if (pg < 3 && field == 2)
-   assert(pixels[15 * 240 + 233] == swap16(UI_N_SELECT));
+   assert(pixels[15 * 240 + 233] == swap16(C_BLACK));
   unsigned ink=0;for(unsigned i=0;i<240*138;i++)ink+=pixels[i]!=swap16(C_BLACK);assert(ink>0);
   if(field)assert(memcmp(previous,pixels,sizeof previous));memcpy(previous,pixels,sizeof previous);
   char name[64];sprintf(name,"page-%u-field-%u.rgb565be",pg,field);FILE*f=fopen(name,"wb");assert(f);

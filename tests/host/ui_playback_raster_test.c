@@ -188,6 +188,33 @@ static void frame_hashes(int force)
     }
 }
 
+static void wave_band_replay(void)
+{
+    setup(V_MIX, PART_303B);
+    *page_of(V_MIX)=MIX_FIRST_KIT_PAGE+NKIT+1;
+    build_pages();
+    now_ms+=1000;
+    for (unsigned i=0;i<SCOPE_N;i++)
+        eng_scope[i]=i&16 ? 29000 : -29000;
+    eng_scope_w+=SCOPE_N;
+    unsigned rejects=cv_tape_rejects;
+    ui_frame();
+    CHECK(cv_tape_rejects==rejects);
+    unsigned lower=0;
+    for (int y=MAIN_Y+BAND_H; y<125; y++)
+        for (int x=8; x<=208; x++)
+            lower+=fb[y*240+x]==swap16(part_col());
+    CHECK(lower>100);
+    shot("mix-wave-active");
+    for (int band=1;band>=0;band--)
+        for (unsigned row=0;row<BAND_H;row+=CV_ROWS) {
+            cv_window(240,BAND_H,row,CV_ROWS,C_BLACK);
+            cv_band(0,BAND_H);
+            draw_mix(band);
+            CHECK(!memcmp(cv_px,fb+(MAIN_Y+band*BAND_H+row)*240,cv_h*240*sizeof *fb));
+        }
+}
+
 int main(int argc, char **argv)
 {
     if (argc == 2) {
@@ -195,6 +222,7 @@ int main(int argc, char **argv)
         frame_hashes(!strcmp(argv[1], "force"));
         return 0;
     }
+    wave_band_replay();
     unchanged_frame();
     playback_panel(V_PART, PART_909);
     playback_panel(V_PART, PART_303A);

@@ -2151,7 +2151,6 @@ static void ck_draw_field(uint32_t pg, uint32_t n, uint32_t selected, uint32_t v
     int32_t y = pg == 2u ? 2 + row * 12 : 8 + row * 30;
     int32_t h = pg == 2u ? 12 : 20;
     int focused = field == selected;
-    rbox(x - 2, y, 116, h, 3, focused ? UI_N_SELECT : UI_N_FACE);
     if (focused)
         cv_rect(x, y + 3, 2, h - 6, C_WHITE);
     cv_text(x + 3, vc(&FONT_T, y, h), &FONT_T, ck_nm(CK_FLD_N, field), C_GRAY);

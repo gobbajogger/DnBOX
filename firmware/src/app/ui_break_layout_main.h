@@ -38,7 +38,6 @@ static void break_layout_main(int band)
         ui.outline_ok=(uint8_t)engine_brk_outline_snapshot(0,ui.outline,232,&ui.outline_revision);
         ui.outline_slot=bp->slot_a;
     }
-    night_panel(3,24-off,234,118,0);
     /* Eight real A-owned slices. Labels have a separate ink band below80. */
     for(int c=0;c<8;c++){
         int local=page*8+c,x=9+c*222/8,w=(c+1)*222/8-c*222/8;

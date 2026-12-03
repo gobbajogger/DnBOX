@@ -6522,20 +6522,13 @@ static UI_DRAW int ui_position_badge(int glyph,int position,int queued,uint16_t 
 enum { UI_PANEL_RADIUS = 8 };
 static UI_DRAW void surface_panel(int x,int y,int w,int h,int active,uint16_t face,uint16_t edge,uint16_t side)
 {
-    int r=UI_PANEL_RADIUS;
     (void)active; (void)side;
-    if(w<=0 || h<=0) return;
-    if(r>(w-1)/2) r=(w-1)/2;
-    if(r>(h-1)/2) r=(h-1)/2;
-    rbox(x,y,w,h,r,edge);
-    if(w>2 && h>2) rbox(x+1,y+1,w-2,h-2,r>0?r-1:0,face);
+    rbox(x,y,w,h,UI_PANEL_RADIUS,edge);
+    rbox(x+1,y+1,w-2,h-2,UI_PANEL_RADIUS-1,face);
 }
 static UI_DRAW void night_panel(int x,int y,int w,int h,int active)
 {
-    if (active)
-        surface_panel(x,y,w,h,1,SOUND_SELECT,SOUND_SELECT_EDGE,SOUND_SELECT_SIDE);
-    else
-        rbox(x,y,w,h,UI_PANEL_RADIUS,SOUND_FACE);
+    rbox(x,y,w,h,UI_PANEL_RADIUS,active?SOUND_SELECT:SOUND_FACE);
 }
 #define sound_slab night_panel
 
@@ -7353,7 +7346,6 @@ static void lane(int y, int p, uint32_t bits, int ph, int len, int base)
     int c, muted = part_muted(p);
     uint16_t accent = muted ? C_DIM : PART_COL[p];
     const char *name = part_display(p);
-    night_panel(3,y,234,18,0);
     cv_rect(4,y+3,2,11,accent);
     /* Full names fit the default engines. Same-engine A/B and unknown states
      * retain the stable short lane names instead of colliding with the grid. */
@@ -7393,7 +7385,6 @@ static UI_DRAW void draw_home_live(int band)
         uint16_t col=muted?SOUND_DIM:PART_COL[p];
         char range[20],*q=put_i(range,base+1);
         q=put_i(put_s(q,"-"),base+16<len?base+16:len);put_i(put_s(q," / "),len);
-        night_panel(3,y,234,22,0);
         char identity[24];
         const char *name=part_display(p);
         if(part_is_303(p)) {
@@ -7425,12 +7416,7 @@ static UI_DRAW void draw_home(int band)
     put_i(put_s(put_i(put_s(title,"PATTERNS "),c0+1),"-"),c0+16);
     cv_text(8,6-off,&FONT_T,title,SOUND_GRAY);
     const char *status=save_state()==SAVE_SAVED?"SAVED":header_save_label(save_state());
-    int sw=tw(&FONT_T,status)+10;
-    rbox(237-sw,3-off,sw,14,7,SOUND_FACE);
     text_r(232,6-off,&FONT_T,status,SOUND_GRAY);
-    /* under the readout the panel ends, rounded, in the gap above the BREAK row (screen y93):
-     * the 808 cells keep the page's 2 px face margin round their last corner */
-    rbox(3,20-off,234,readout_box?BAND_H-15:112,UI_PANEL_RADIUS,SOUND_FACE);
     for(int c=0;c<16;c++) {
         char n[4];put_i(n,c0+c+1);
         text_c(HOME_X0+5+c*12,24-off,&FONT_T,n,SOUND_GRAY);
@@ -7492,8 +7478,7 @@ static UI_DRAW void draw_song(int band)
         }
         if (k > sg->len || k >= NSONG)
             break;
-        surface_panel(3,y,234,11,k==ui.song_sel,k==ui.song_sel?SOUND_SELECT:SOUND_FACE,
-                      k==ui.song_sel?SOUND_SELECT_EDGE:SOUND_EDGE,SOUND_SIDE);
+        if(k==ui.song_sel)cv_rect(4,y+2,2,7,UI_N_AMBER);
         put_i(t, k + 1);
         cv_text(8, vc(&FONT_XS, y, 11), &FONT_XS, t, k == ui.song_sel ? C_WHITE : C_GRAY);
         if (seq.song_on && seq.playing && k == seq.song_pos)
@@ -7533,7 +7518,6 @@ static UI_DRAW void draw_fx(int band)
     text_c(98,1-off,&FONT_T,"REVERB",C_GRAY);text_c(192,1-off,&FONT_T,"DELAY",C_GRAY);
     for(int pos=0;pos<NPARTS;pos++) {
         int p=part_at(pos),y=14+pos*15-off;
-        night_panel(3,y,234,13,0);
         const char *name=part_display(p);
         if(tw(&FONT_T,name)>49)name=part_s(p);
         cv_text(7,y+2,&FONT_T,name,PART_COL[p]);
@@ -7541,7 +7525,7 @@ static UI_DRAW void draw_fx(int band)
         night_send(154,y+3,76,proj.sound.v[T_MIX][p][2],PART_COL[p]);
     }
     int delay = cur_page() == 1;
-    night_panel(3,92-off,234,20,0);
+    cv_rect(8,92-off,224,1,C_LINE);
     q=put_s(t,"DELAY ");
     if(!delay) {
         pref_value(PR(R_ENG,T_FX,0,FX_DL_TIME),a,u);
@@ -7550,7 +7534,6 @@ static UI_DRAW void draw_fx(int band)
     pref_value(PR(R_ENG,T_FX,0,FX_DL_TYPE),a,u);
     put_s(q,a);cv_text(9,96-off,&FONT_S,t,C_HI);
     int x = delay ? 3 : 123;
-    night_panel(x,116-off,114,20,0);
     cv_text(x+6,121-off,&FONT_T,delay ? "RV DECAY" : "FEEDBACK",C_GRAY);
     pref_value(PR(R_ENG,T_FX,0,delay ? FX_RV_DECAY : FX_DL_FDBK),a,u);
     put_s(put_s(t,a),u);
@@ -7598,65 +7581,44 @@ static UI_DRAW void draw_drum_mix(int band, int k)
 
 /* WAVE page: mid-line plot of eng_scope (post-master L+R). Latch ≤10 Hz; skip if shape/write
  * index unchanged so SPI stays calm (Baud Girl FM-1+VA scope policy). No second audio tap. */
-static UI_DRAW void draw_master_wave(void)
+static UI_DRAW void draw_master_wave(int band)
 {
-    enum { X0=8,W=188,MID=34,AMP=26 };
+    enum { X0=8, W=201, MID=57, AMP=47 };
     static int16_t latched[SCOPE_N];
-    static uint32_t last_ms, last_w, last_hash;
+    static uint32_t last_ms;
     static uint8_t have, flat;
-    uint32_t now = plat_ms(), w = eng_scope_w, h, base;
-    int i, x, y0, y1;
-    if (!have || (int32_t)(now - last_ms) >= 100) {
-        base = w;
-        h = 2166136261u;
-        for (i = 0; i < (int)SCOPE_N; i++)
-            h = (h ^ (uint32_t)(uint16_t)eng_scope[(base + (uint32_t)i) & (SCOPE_N - 1u)]) * 16777619u;
-        if (!have || h != last_hash || w != last_w) {
-            flat = 1;
-            for (i = 0; i < (int)SCOPE_N; i++) {
-                latched[i] = eng_scope[(base + (uint32_t)i) & (SCOPE_N - 1u)];
-                if (latched[i]) flat = 0;
-            }
-            last_hash = h;
-            last_w = w;
-            have = 1;
+    uint32_t now=plat_ms();
+    /* The small canvas paints band 1 first. Both bands use that frame's
+     * snapshot even if playback advances during the second paint. */
+    if (band == !!X0X_UI_SMALL_CANVAS && (!have || now-last_ms >= 100u)) {
+        uint32_t base=eng_scope_w;
+        flat=1;
+        for (unsigned i=0; i<SCOPE_N; i++) {
+            latched[i]=eng_scope[(base+i)&(SCOPE_N-1u)];
+            if (latched[i]) flat=0;
         }
-        last_ms = now;
+        last_ms=now;
+        have=1;
     }
-    night_panel(3,1,198,66,0);
-    cv_rect(X0,MID,W,1,C_LINE);
+    int mid=MID-band*BAND_H;
+    uint16_t ink=part_col();
     if (flat) {
-        /* Same inclusive horizontal pixels as 187 adjacent one-pixel spans. */
-        cv_line(X0, MID, X0 + W - 1, MID, part_col());
+        cv_rect(X0,mid,W,1,ink);
         return;
     }
+    cv_rect(X0,mid,W,1,C_LINE);
 #if X0X_CANVAS_TAPE
     int16_t points[W];
-    x=0;
+    for (int x=0;x<W;x++)
+        points[x]=mid-(((int)latched[(x*163)>>8]*AMP)>>15);
+    cv_integer_trace(X0,points,W,ink);
 #else
-    y0 = MID - (int)latched[0] * AMP / 32768;
-    if (y0 < 2)
-        y0 = 2;
-    if (y0 > BAND_H - 3)
-        y0 = BAND_H - 3;
-    x=1;
-#endif
-    for (; x < W; x++) {
-        int si = x * (int)SCOPE_N / W;
-        y1 = MID - (int)latched[si] * AMP / 32768;
-        if (y1 < 2)
-            y1 = 2;
-        if (y1 > BAND_H - 3)
-            y1 = BAND_H - 3;
-#if X0X_CANVAS_TAPE
-        points[x]=y1;
-#else
-        cv_line(X0 + x - 1, y0, X0 + x, y1, part_col());
-        y0 = y1;
-#endif
+    int previous=mid-(((int)latched[0]*AMP)>>15);
+    for (int x=1;x<W;x++) {
+        int y=mid-(((int)latched[(x*163)>>8]*AMP)>>15);
+        cv_line(X0+x-1,previous,X0+x,y,ink);
+        previous=y;
     }
-#if X0X_CANVAS_TAPE
-    cv_integer_trace(X0,points,W,part_col());
 #endif
 }
 
@@ -7682,7 +7644,6 @@ static UI_DRAW void draw_mix(int band)
         static uint16_t peak_hold;
         int x, pk = 0;
         uint32_t now = plat_ms();
-        night_panel(3,1,198,66,0);
         for (p = 0; p < NPARTS; p++)
             pk = eng_peak[p] > pk ? eng_peak[p] : pk;
         if ((uint16_t)pk > peak_hold)
@@ -7698,62 +7659,48 @@ static UI_DRAW void draw_mix(int band)
             cv_rect(4 + x * 2, 65 - h, 2, h + 1, part_col());
         }
     }
-    if (band == 0 && wave)
-        draw_master_wave();
+    if (wave) draw_master_wave(band);
     if (band == 0 && !master && !wave) {               /* channel strips */
         for (int pos = 0; pos < NPARTS; pos++) {
             p = part_at(pos);
             int x = 6 + pos * 38, lvl = proj.sound.v[T_MIX][p][0], pk = eng_peak[p] * 64 / 32768;
             int selected=cur_page()==0 && p==ui.mixsel;
-            surface_panel(x-2,0,30,BAND_H,selected,selected?dim(PART_COL[p],3):SOUND_FACE,
-                          selected?PART_COL[p]:SOUND_EDGE,SOUND_SIDE);
-            rbox(x + 10, 4, 6, 64, 3, C_LINE);
+            if (selected) cv_rect(x-1,26,2,9,PART_COL[p]);
+            cv_rect(x+10,4,6,64,C_LINE);
             if (pk > 1)
-                rbox(x + 10, 68 - pk, 6, pk, 3, part_muted(p) ? C_DIM : PART_COL[p]);
-            rbox(x + 4, 67 - lvl * 64 / 127, 18, 3, 1, C_WHITE);
+                cv_rect(x+10,68-pk,6,pk,part_muted(p)?C_DIM:PART_COL[p]);
+            cv_rect(x+4,67-lvl*64/127,18,3,C_WHITE);
             if (part_muted(p))
                 cv_rect(x + 1, 33, 3, 1, C_GRAY);
         }
     }
-    if (band == 0) {                                   /* the master's gain reduction (MASTER and WAVE) */
-        {
-            int gr = (int)(engine_gr_db() * 64.0f / 24.0f);
-            gr = gr > 64 ? 64 : gr;
-            night_panel(205,1,32,66,0);
-            rbox(208,5,7,61,3,C_LINE);
-            if (gr > 1)
-                rbox(208,5,7,gr>61?61:gr,3,RGB(255,80,60));
-            cv_text(218,4,&FONT_T,"GR",C_GRAY);
-        }
-    } else {
+    int off=band*BAND_H, height=wave?90:53;
+    int q_gr=(int)(engine_gr_db()*4.f);
+    int gr=wave?q_gr*15/16:q_gr*9/16;
+    cv_rect(222,15-off,4,height,C_LINE);
+    if (gr > 0) cv_rect(222,15-off,4,gr>height?height:gr,UI_N_AMBER);
+    cv_text(219,2-off,&FONT_T,"GR",C_GRAY);
+    if (band) {
         char t[24], a[12], u[8], *q;
-        if (!master && !wave) {                        /* strip names: full page names, FONT_T */
+        if (!master && !wave) {
             const char *nm[NPARTS];
             mix_strip_names(nm);
-            for (int pos = 0; pos < NPARTS; pos++) {
-                p = part_at(pos);
-                text_c(6 + pos * 38 + 13, 1, &FONT_T, nm[pos], part_muted(p) ? C_GRAY : PART_COL[p]);
+            for (int pos=0;pos<NPARTS;pos++) {
+                p=part_at(pos);
+                text_c(6+pos*38+13,1,&FONT_T,nm[pos],part_muted(p)?C_GRAY:PART_COL[p]);
             }
+            pref_value(PR(R_ENG,T_MST,0,MST_PUMP),a,u);
+            q=put_s(put_s(t,"PUMP "),a);
+            put_s(u[0]?put_s(q," "):q,u);
+            cv_text(8,25,&FONT_XS,t,proj.sound.v[T_MST][0][MST_PUMP]?C_HI:C_GRAY);
         }
-        night_panel(0,14,118,31,0);
-        night_panel(0,46,240,22,0);
-        int gr_db = (int)(engine_gr_db() + 0.5f);
-        put_s(put_i(put_s(t, "WET GR "), -gr_db), " dB");
-        uint16_t alert = UI_N_AMBER;
-        cv_text(4, 20, &FONT_B, t, gr_db ? alert : C_GRAY);
-        if (!master && !wave) {
-            night_panel(120,14,120,31,0);
-            pref_value(PR(R_ENG, T_MST, 0, MST_PUMP), a, u);
-            q = put_s(put_s(t, "PUMP "), a);
-            put_s(u[0] ? put_s(q, " ") : q, u);
-            cv_text(124, 20, &FONT_B, t, proj.sound.v[T_MST][0][MST_PUMP] ? C_HI : C_GRAY);
-        }
-        uint32_t load = plat_cpu_pct();
-        put_s(put_i(a, (int)load), "%");
-        cv_text(4, 50, &FONT_XS, "AUDIO LOAD", C_DIM);
-        cv_text(70, 50, &FONT_XS, a, load > 85u ? alert : C_GRAY);
-        if (engine_guard_active())                    /* the overload guard is saving the CPU */
-            cv_text(100, 50, &FONT_XS, "GUARD", alert);
+        int gr_db=(q_gr+2)/4;
+        put_s(put_i(put_s(t,"WET GR "),-gr_db)," dB");
+        cv_text(8,49,&FONT_XS,t,gr_db?UI_N_AMBER:C_GRAY);
+        unsigned load=plat_cpu_pct();
+        put_s(put_i(put_s(t,"AUDIO LOAD "),(int)load),"%");
+        cv_text(96,49,&FONT_XS,t,load>85u?UI_N_AMBER:C_GRAY);
+        if (engine_guard_active()) cv_text(198,49,&FONT_XS,"GUARD",UI_N_AMBER);
     }
 }
 
@@ -8247,7 +8194,7 @@ static UI_DRAW void draw_ask(int band, const cv_modal_scene *s)
         text_c(120, 46, &FONT_S, s->text.ask[1], s->gray);
     } else {
         box(22, 10, 92, 24, red);
-        text_c(68, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_SEL " YES", s->bg);
+        text_c(68, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_SEL " YES", RGB(5,10,13));
         frame(126, 10, 92, 24, s->gray);
         text_c(172, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_HOME " NO", s->gray);
     }
@@ -8279,7 +8226,7 @@ static UI_DRAW void draw_ask(int band)
         text_c(120, 46, &FONT_S, ui.ask_q[1], C_GRAY);
     } else {
         box(22, 10, 92, 24, red);
-        text_c(68, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_SEL " YES", C_BLACK);
+        text_c(68, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_SEL " YES", RGB(5,10,13));
         frame(126, 10, 92, 24, C_GRAY);
         text_c(172, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_HOME " NO", C_GRAY);
     }
@@ -8428,6 +8375,7 @@ static UI_DRAW void draw_main(void)
     if (!readout)
         ui.touched = -1;
     readout_box = (uint8_t)(readout && !envelope &&
+        !(ui.view==V_MIX && cur_page()>MIX_FIRST_KIT_PAGE+NKIT) &&
         !(ui.part==PART_BRK && (ui.view==V_PART || ui.view==V_SEQ)) &&
         !(ui.view == V_PART && (is_drum() || is_303())));
 #if BOARD_SMK37
@@ -10579,7 +10527,11 @@ static UI_DRAW void draw_knobs(void)
      * Touch/lock/motion remain content states, never separate raised tiles. */
     int mix_kit=drum_mix_page();
     if(mix_kit>=0)rbox(3,11,234,71,UI_PANEL_RADIUS,SOUND_FACE);
-    else surface_panel(3,0,234,68,0,SOUND_FACE,SOUND_EDGE,SOUND_SIDE);
+    else if(ui.view==V_MIX && pgi>MIX_FIRST_KIT_PAGE+NKIT) {
+        cv_rect(8,0,224,1,C_LINE);
+        if ((unsigned)ui.touched<4u)
+            cv_rect(25+ui.touched*60,27,10,2,UI_N_AMBER);
+    } else surface_panel(3,0,234,68,0,SOUND_FACE,SOUND_EDGE,SOUND_SIDE);
     {   /* the rule; at its right end, where you are: the tag, then the page dots */
         char t[36];                    /* room for "303A P-LOCK STEP 16 · WBL1 (1/2)" */
         int dots = mix_kit < 0 && pg.n > 1 && ui.view != V_GLO;

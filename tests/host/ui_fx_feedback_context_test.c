@@ -31,18 +31,51 @@ static void mix_master_wave_status(void)
         ++*page_of(V_MIX);
         cv_begin(240, BAND_H, C_BLACK);
         draw_mix(1);
-        CHECK(!memcmp(context, cv_px, BAND_H * 240 * sizeof *context));
+        /* The read-only status line occupies one baseline and no card. */
+        CHECK(cv_px[22 * 240 + 7] == swap16(C_BLACK));
+        CHECK(!memcmp(context + 46 * 240, cv_px + 46 * 240,
+                      (BAND_H - 46) * 240 * sizeof *context));
         unsigned gr_ink = 0, load_ink = 0;
-        for (int y = 20; y < 64; y++)
-            for (int x = 4; x < 115; x++)
+        for (int y = 46; y < 64; y++)
+            for (int x = 8; x < 190; x++)
                 if (cv_px[y * 240 + x] == swap16(UI_N_AMBER)) {
-                    if (y < 42) gr_ink++;
-                    if (y >= 50) load_ink++;
+                    if (x < 96) gr_ink++;
+                    else load_ink++;
                 }
         CHECK(gr_ink > 0 && load_ink > 0);
     }
     cpu_pct = 0;
     palette_set(0);
+}
+
+static void wave_guard_and_control_focus(void)
+{
+    setup(V_MIX,PART_303B);
+    *page_of(V_MIX)=MIX_FIRST_KIT_PAGE+NKIT+1;
+    build_pages();
+    engine_guard_enable(1);
+    engine_load(1000,256);
+    CHECK(engine_guard_active());
+    cpu_pct=100;
+    ui_frame();
+    unsigned guard_ink=0;
+    for (int y=138;y<152;y++)
+        for (int x=198;x<232;x++)
+            guard_ink+=fb[y*240+x]==swap16(UI_N_AMBER);
+    CHECK(guard_ink>0);
+    engine_guard_enable(0);
+    engine_load(0,256);
+    engine_guard_enable(1);
+    cpu_pct=0;
+    for (int slot=0;slot<4;slot++) {
+        now_ms+=128;
+        enc_acc[EN_K1+slot]=1;
+        ui_input_only();
+        ui_frame();
+        CHECK(ui.touched==slot && !readout_box);
+        CHECK(fb[(KNOB_Y+27)*240+30+60*slot]==swap16(UI_N_AMBER));
+    }
+    shot("mix-wave-focused");
 }
 
 static void touch_in_own_strip(int fx)
@@ -124,6 +157,7 @@ static void fx_list_tone_names(void)
 int main(void)
 {
     mix_master_wave_status();
+    wave_guard_and_control_focus();
     static const int raw[]={0,1,52,126,127};
     static const char *const value[]={"0","1","35","84","85"};
     for(int mode=0;mode<2;mode++)for(unsigned k=0;k<sizeof raw/sizeof raw[0];k++) {
