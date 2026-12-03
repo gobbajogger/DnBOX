@@ -1,0 +1,50 @@
+{
+  "paired_spans": 592,
+  "fully_active_comparable_spans": 588,
+  "xrun_delta_counts": {
+    "(0, 0)": 588
+  },
+  "by_span_reverse_minus_forward": {
+    "parallel_synth_work": {
+      "definitely_less": 576,
+      "definitely_more": 0,
+      "median_delta_us_bounds": [
+        -88.807,
+        -80.282
+      ]
+    },
+    "simultaneous_synth": {
+      "definitely_less": 551,
+      "definitely_more": 18,
+      "median_delta_us_bounds": [
+        -163.746,
+        -151.692
+      ]
+    },
+    "post808_to_mixB": {
+      "definitely_less": 0,
+      "definitely_more": 0,
+      "median_delta_us_bounds": [
+        -5431.766,
+        5526.331
+      ]
+    },
+    "core0_synth_work": {
+      "definitely_less": 587,
+      "definitely_more": 1,
+      "median_delta_us_bounds": [
+        -339.8,
+        -339.8
+      ]
+    },
+    "core1_synth_work": {
+      "definitely_less": 0,
+      "definitely_more": 575,
+      "median_delta_us_bounds": [
+        323.494,
+        342.405
+      ]
+    }
+  },
+  "scope": "Actual render/ack spans matched by logical position, length and voices; no matched full-voice span crossed an XRUN. Ordered stage intervals overlap and cannot prove why the full failing callback exceeded deadline."
+}
