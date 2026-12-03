@@ -1,0 +1,89 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -1217,12 +1217,38 @@
+         output[i] = d9_biquad_tick(&filter->dc, shaped) * gain;
+     }
+ }
++
++D9_NOINLINE void d9_tom_finish_stick_tile(float *restrict output, const float *restrict mixes,
++                                         int n, d9_tom_tile_filter_t *restrict filter,
++                                         d9_tom_t *restrict tom, const float *restrict nz,
++                                         float gain)
++{
++    const int left = tom->noise_env.left;
++    const int end = left < n ? left : n;
++    const float k = filter->k, g = filter->g, out = filter->gain;
++    for (int i = 0; i < end; ++i) {
++        const float noise = d9_biquad_tick(&tom->noise_bp, nz[i]);
++        const float env = d9_env_tick(&tom->noise_env);
++        const float stick = noise * env * gain;
++        const float shaped = d9_tanh_inline(k * (mixes[i] * 0.55f + stick)) * g;
++        output[i] = d9_biquad_tick(&filter->dc, shaped) * out;
++    }
++    if (end < n) {
++        filter->has_stick = 0;
++        d9_tom_finish_tile(output + end, mixes + end, n - end, filter);
++        filter->has_stick = 1;
++    }
++}
+ #endif
+ 
+ /* The caller admits only uninterrupted anchored ramps. Retain the original
+  * sample graph while keeping its four active ramps in local state. */
+ D9_NOINLINE void d9_tom_sweep_three(d9_tom_t *restrict t, const d9_shape_t *restrict shape,
+-                                    float *restrict output, int m, int has_stick)
++                                    float *restrict output, int m, int has_stick
++#if DNBOX_DIAG_D9_TOM_TRIPLE_TILE
++                                    , const float *restrict nz, float stick_gain
++#endif
++                                    )
+ {
+     float f = t->pitch.v, amp0 = t->env[0].v, amp1 = t->env[1].v, amp2 = t->env[2].v;
+     const float fr = t->pitch.r, r0 = t->env[0].r, r1 = t->env[1].r, r2 = t->env[2].r;
+@@ -1282,7 +1308,12 @@
+         }
+ #endif
+ #if DNBOX_DIAG_D9_TOM_TRIPLE_TILE
+-        d9_tom_finish_tile(output + offset, mixes, count, &filter);
++        if (nz && t->noise_env.left)
++            d9_tom_finish_stick_tile(output + offset, mixes, count, &filter, t, nz + offset, stick_gain);
++        else {
++            if (nz) filter.has_stick = 0;
++            d9_tom_finish_tile(output + offset, mixes, count, &filter);
++        }
+ #endif
+     }
+ #if DNBOX_DIAG_D9_TOM_TRIPLE_TILE && DNBOX_DIAG_D9_TOM_PARTIAL_TILE
+@@ -1413,7 +1444,14 @@
+     }
+ #if DNBOX_DIAG_D9_TOM_TRIPLE
+     const int has_stick = t->noise_env.left != 0;
+-    if (has_stick)
++    const int triple = m >= 16 && t->pitch.left > m &&
++        p->shape.type == 0 && t->env[0].left > m &&
++        t->env[1].left > m && t->env[2].left > m;
++    if (has_stick
++#if DNBOX_DIAG_D9_TOM_TRIPLE_TILE
++        && !triple
++#endif
++        )
+         d9_tom_stick(t, nz, bus->y, m, stick_g);
+ #endif
+ #if DNBOX_DIAG_D9_STEADY_SYNTH
+@@ -1429,10 +1467,12 @@
+     else
+ #endif
+ #if DNBOX_DIAG_D9_TOM_TRIPLE
+-    if (m >= 16 && t->pitch.left > m &&
+-        p->shape.type == 0 && t->env[0].left > m &&
+-        t->env[1].left > m && t->env[2].left > m)
+-        d9_tom_sweep_three(t, &p->shape, bus->y, m, has_stick);
++    if (triple)
++        d9_tom_sweep_three(t, &p->shape, bus->y, m, has_stick
++#if DNBOX_DIAG_D9_TOM_TRIPLE_TILE
++                           , has_stick ? nz : 0, stick_g
++#endif
++                           );
+     else
+ #endif
+     for (int i = 0; i < m; ++i) {

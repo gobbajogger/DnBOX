@@ -1,0 +1,11 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -68,7 +68,7 @@
+ D9_INLINE float d9_diode20_phase(uint32_t ph)
+ {
+     const uint32_t fold = ph ^ (uint32_t)((int32_t)ph >> 31);
+-    return d9_diode_coord((float)(int32_t)fold * (1.0f / 4194304.0f) - 256.0f, D9_INV_TANH_2_0);
++    return d9_diode_coord(D9_ACCUMULATE(-256.0f, (float)(int32_t)fold, 0x1p-22f), D9_INV_TANH_2_0);
+ }
+ /* d9_shape with the diode (every voice's default type) inline, tanh included */
+ D9_INLINE float d9_shape_v(const d9_shape_t *s, float x, float *st)
