@@ -70,15 +70,25 @@ static void test_nonkick_hit(int part, int voice)
 }
 
 
-/* List rows named TUNE draw the shared TUNE contour in the bar slot (x 108),
- * part colour when selected; other bar rows keep the bar. */
+/* TUNE lists render the same role as the editor in the bar slot. */
 #define LIST_BANDS 3                    /* draw_list(2) is the strip a 9-row list runs into */
+static void list_expected_shape(pref_t r,uint16_t background)
+{
+    const x0x_param_t *d=pref_desc(r);
+    int v=pref_get(r);
+    cv_begin(240,24,background);
+    if(r.kind==R_ENG && r.a==T_909 && r.b==DR_BD && r.c==0)
+        dv_glyph(r,v,108,4,1.4f,1.f,part_col());
+    else
+        dv_tune_shape(108,4,1.4f,1.f,(float)v/d->max,part_col());
+}
+
 static int list_shape_at(pref_t r,const uint16_t *band)
 {
     static uint16_t a[240*24],b[240*24];
-    const x0x_param_t *d=pref_desc(r);float q=(float)pref_get(r)/d->max;uint16_t ink=part_col();
-    cv_begin(240,24,C_BLACK);dv_tune_shape(108,4,1.4f,1.f,q,ink);memcpy(a,cv_px,sizeof a);
-    cv_begin(240,24,C_WHITE);dv_tune_shape(108,4,1.4f,1.f,q,ink);memcpy(b,cv_px,sizeof b);
+    uint16_t ink=part_col();
+    list_expected_shape(r,C_BLACK);memcpy(a,cv_px,sizeof a);
+    list_expected_shape(r,C_WHITE);memcpy(b,cv_px,sizeof b);
     for(int y=0;y+24<=LIST_BANDS*BAND_H;y++){
         int opaque=0,same=0,inked=0;   /* every opaque contour pixel (curve, hatch, baseline) must be on the row */
         for(int i=0;i<240*24;i++)if(a[i]==b[i]){opaque++;if(band[y*240+i]==a[i])same++;if(a[i]==swap16(ink))inked++;}
@@ -105,8 +115,27 @@ static void test_list_tune(int part,int voice,int min_tune)
     CHECK(tunes>=min_tune&&bars>0);
 }
 
+static void test_steady_tune_and_focus(void)
+{
+    setup(V_PART, PART_808);
+    cv_begin(240, 28, SOUND_BASE);
+    dv_tune_shape(4, 4, 1.f, 1.f, .5f, SOUND_INK);
+    int pitch_rows = 0;
+    for (int y = 5; y < 17; y++) {
+        CHECK(cv_px[y*240+8] == cv_px[y*240+31]);
+        if (cv_px[y*240+8] != swap16(SOUND_BASE)) pitch_rows++;
+    }
+    CHECK(pitch_rows > 0);
+
+    cv_begin(240, 28, SOUND_BASE);
+    dv_bank_focus(4, 20);
+    CHECK(cv_px[8*240+6] == swap16(SOUND_AMBER));
+    CHECK(cv_px[12*240+120] == swap16(SOUND_BASE));
+}
+
 int main(void)
 {
+ test_steady_tune_and_focus();
  setup(V_PART,PART_909);ui.sel[PART_909]=0;build_pages();
  pref_t r=PR(R_ENG,T_909,0,0);CHECK(drum_strip_role(r)==DG_BDSWEEP);
  for(int depth=0;depth<3;depth++){   /* Depth must not change the Tune picture */
@@ -139,5 +168,5 @@ int main(void)
  test_nonkick_hit(PART_808,D8_SD);
  test_nonkick_hit(PART_909,DR_LT);
  test_list_tune(PART_909,DR_BD,1);test_list_tune(PART_909,DR_LT,1);test_list_tune(PART_808,D8_BD,1);test_list_tune(PART_303A,0,1);
- puts("PASS BD Tune draws the shared TUNE contour of its native pitch-drop law; other Tunes and every list TUNE row share the contour");return 0;
+ puts("PASS BD Tune draws the shared TUNE contour of its native pitch-drop law; steady pitch Tunes and list TUNE rows render their roles");return 0;
 }

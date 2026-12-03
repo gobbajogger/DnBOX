@@ -148,7 +148,7 @@ static const char *bass_display_name(int bank,int other,int voice)
 #endif
 /* Full drum voice names (KICK, CLOSED HAT), ui_drum_voice.inc; never BD/SD on screen. */
 static const char *dv_voice_name(int t, int v);
-/* TUNE's one R22 picture (the 909 KICK pitch contour), ui_drum_voice.inc. */
+/* Steady-pitch tuning and the dedicated 909 KICK response. */
 static UI_DRAW void dv_tune_shape(float ox,float oy,float sx,float sy,float p,uint16_t col);
 static const char *part_display(int part)
 {
@@ -480,6 +480,7 @@ static int arp_get(unsigned voice, unsigned field);
 static void arp_set(unsigned voice, unsigned field, int v);
 #endif
 typedef struct { uint8_t kind, a, b, c; } pref_t;
+static UI_DRAW void dv_glyph(pref_t r,float ev,float ox,float oy,float sx,float sy,uint16_t col);
 #define PR(k, a, b, c) ((pref_t){(k), (a), (b), (c)})
 #define NONE PR(R_NONE, 0, 0, 0)
 
@@ -6515,8 +6516,10 @@ static UI_DRAW void surface_panel(int x,int y,int w,int h,int active,uint16_t fa
 }
 static UI_DRAW void night_panel(int x,int y,int w,int h,int active)
 {
-    surface_panel(x,y,w,h,active,active?SOUND_SELECT:SOUND_FACE,
-                  active?SOUND_SELECT_EDGE:SOUND_EDGE,active?SOUND_SELECT_SIDE:SOUND_SIDE);
+    if (active)
+        surface_panel(x,y,w,h,1,SOUND_SELECT,SOUND_SELECT_EDGE,SOUND_SELECT_SIDE);
+    else
+        rbox(x,y,w,h,UI_PANEL_RADIUS,SOUND_FACE);
 }
 #define sound_slab night_panel
 
@@ -7198,7 +7201,7 @@ static UI_DRAW void draw_part_sound(int band)
         uint16_t label=night?(active?SOUND_INK:SOUND_GRAY):(active?C_BLACK:C_GRAY);
         char t[32];
         if (p>=pg.n || y+height<=0 || y>=(band==2?KNOB_H:BAND_H)) continue;
-        if (night) sound_slab(3,y,234,height,active);
+        if (night) { if (active) cv_rect(4,y+3,2,8,SOUND_AMBER); }
         else surface_panel(3,y,234,height,active,active?col:SOUND_FACE,
                            active?blend(col,C_WHITE,5):SOUND_EDGE,active?dim(col,8):SOUND_SIDE);
         put_s(put_s(put_i(t,(tail ? p : row)+1),"  "),matrix_group(p));
@@ -7216,11 +7219,11 @@ static UI_DRAW void draw_part_sound(int band)
         int cell_width = columns == 4 ? 59 : columns == 3 ? 78 : columns == 2 ? 118 : 232;
         for (k=0;k<columns;k++) {
             int x=4+k*cell_width;
-            if (k && (pg.r[p][k].kind!=R_NONE
+            if (!night && k && (pg.r[p][k].kind!=R_NONE
 #if X0X_BASS_PRESET_PREVIEW
                 || (k==2 && pg.r[p][0].kind==R_BENGINE)
 #endif
-                )) cv_rect(x,y+14,1,night?height-18:32,night?(active?SOUND_SELECT_SIDE:SOUND_LINE):(active?dim(col,3):C_LINE));
+                )) cv_rect(x,y+14,1,32,active?dim(col,3):C_LINE);
             draw_param_widget(pg.r[p][k],x,y,cell_width,active,col,height,night);
         }
 #if X0X_BASS_PRESET_PREVIEW
@@ -8092,8 +8095,7 @@ static UI_DRAW void draw_list(int band)
         d = pref_desc(r);
         int has_bar = d && !d->names && d->max >= 24;
         int text_h = has_bar ? 18 : 21;
-        surface_panel(3,y+1,229,21,sel,sel?dim(part_col(),6):SOUND_FACE,
-                      sel?part_col():SOUND_EDGE,SOUND_SIDE);
+        if (sel) cv_rect(4,y+5,2,13,SOUND_AMBER);
         list_naming = 1;
         const char *row_name = caps_of(pref_name(r));
         int is_tune = has_bar && !memcmp(row_name, "TUNE", sizeof "TUNE");
@@ -8123,7 +8125,7 @@ static UI_DRAW void draw_list(int band)
         if (r.kind == R_PARTON) {                      /* part stripe and switch; value text shares the descriptor */
             int on = pref_get(r);
             uint16_t ink = PART_COL[r.a % NPARTS];
-            cv_rect(3, y + 1, 2, 21, ink);
+            if (!sel) cv_rect(3, y + 1, 2, 21, ink);
             if (on) ui_pictogram(168, y + 6, UI_G_CHECK, 1, ink);
             ui_state_toggle(190, y + 6, on, on ? ink : C_GRAY);
         }
@@ -8161,8 +8163,13 @@ static UI_DRAW void draw_list(int band)
             cv_text(ux, base_y(nf, ny, uf), uf, unit, sel ? C_WHITE : C_GRAY);
             text_r(unit[0] ? ux - 2 : ux, ny, nf, num, sel ? C_WHITE : C_HI);
         }
-        if (is_tune) {                                 /* TUNE rows (voices, GLOBAL TUNE): the shared TUNE contour */
-            dv_tune_shape(108, y + 4, 1.4f, 1.f, (float)pref_get(r) / d->max, sel ? part_col() : C_DIM);
+        if (is_tune) {
+            int v=pref_get(r);
+            uint16_t ink=sel?part_col():C_DIM;
+            if (r.kind==R_ENG && r.a==T_909 && r.b==DR_BD && r.c==0)
+                dv_glyph(r,v,108,y+4,1.4f,1.f,ink);
+            else
+                dv_tune_shape(108,y+4,1.4f,1.f,(float)v/d->max,ink);
         } else if (has_bar) {
             int v = pref_get(r);
             rbox(108, y + 18, 70, 3, 1, C_LINE);
@@ -8899,7 +8906,7 @@ static UI_DRAW void draw_s1_control(pref_t r,int val,int x,int y,int width,int h
        || (r.kind==R_ARP && r.a==ARP_F_ON)
 #endif
        ) {
-        matrix_glyph(cx-5,gy+gh/2-5,GL_POWER,ink,active?SOUND_SELECT:SOUND_FACE);
+        matrix_glyph(cx-5,gy+gh/2-5,GL_POWER,ink,SOUND_BASE);
         if(val)cv_rect(cx-9,gy+gh+2,18,2,ink);
 #if X0X_ARP_HOOKS
     } else if(r.kind==R_ARP && r.a==ARP_F_RANGE) {
@@ -8908,9 +8915,9 @@ static UI_DRAW void draw_s1_control(pref_t r,int val,int x,int y,int width,int h
         og_octave_stairs(cx-13,gy+(gh-18)/2,n,idx,ink);   /* Chicago RANGE stairs, unstretched */
     } else if(r.kind==R_ARP && r.a==ARP_F_MODE) {
         if(val>=0 && val<=2)  /* SEQ has no arrow; do not draw BOTH, do not keep the rail */
-            matrix_glyph(cx-5,gy+gh/2-5,val==0?GL_UP:val==1?GL_DOWN:GL_BOTH,ink,active?SOUND_SELECT:SOUND_FACE);
+            matrix_glyph(cx-5,gy+gh/2-5,val==0?GL_UP:val==1?GL_DOWN:GL_BOTH,ink,SOUND_BASE);
     } else if(r.kind==R_ARP && r.a==ARP_F_SPEED) {
-        matrix_glyph(cx-5,gy+gh/2-5,GL_CLOCK,ink,active?SOUND_SELECT:SOUND_FACE);
+        matrix_glyph(cx-5,gy+gh/2-5,GL_CLOCK,ink,SOUND_BASE);
 #endif
     } else if(format==S1_UI_ROUTE) {
         for(int n=0;n<4;n++) {
@@ -8929,7 +8936,7 @@ static UI_DRAW void draw_s1_control(pref_t r,int val,int x,int y,int width,int h
             points[2*n]=cx-16+n;points[2*n+1]=gy+gh*.5f-sample*(gh*.5f-1);
         }
         cv_poly_aa(points,32,ink);
-    } else if(id==3 || id==4) {                  /* OSC TUNE: the shared TUNE contour (DETUNE keeps its rail) */
+    } else if(id==3 || id==4) {                  /* OSC TUNE shows a steady pitch level. */
         dv_tune_shape((float)cx-16,(float)gy,1.f,gh/13.f,q,ink);
     } else if(id==16 || id==17 || id==115) {
         s1_patch_value cut,res,type;
@@ -9050,7 +9057,7 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
         int ceiling = (int)(gain*6.f+.5f);
         int pitch = (width - 24) / 6;
         for (int i=0; i<6; i++) {
-            uint16_t color = i<lit ? (active ? SOUND_BASE : SOUND_INK) :
+            uint16_t color = i<lit ? (night ? C_HI : active ? SOUND_BASE : SOUND_INK) :
                              i<ceiling ? ink : SOUND_DIM;
             cv_rect(cx-3*pitch+pitch*i,y+31-2*i,pitch-2,2,color);
         }
@@ -9084,10 +9091,10 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
             if (engine_bass_sound_bank(&proj.sound, r.b) == ORIGINAL_SOUND_JUNO)
                 strip_value_fit(x, y+28, num, unit, ink);
             else {
-                int inset=14;
+                int inset=17;
                 if (unit[0] && unit[0]!='%') {
                     int pixels=tw(&FONT_T,num)+tw(&FONT_XS,unit)+1;
-                    int right=(pixels+1)/2+2;          /* clear the next cell divider */
+                    int right=(pixels+1)/2+4;          /* clear the next cell divider */
                     if (right>inset) inset=right;
                 }
                 strip_value(x+width-inset,y+28,num,unit,ink,0);
@@ -9097,11 +9104,11 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
     if(shape) {
         int slot=original_wave_slot((unsigned)engine_bass_sound_bank(&proj.sound,r.b),r.c);
         const ui_original_wave_cache *wave=slot>=0?original_wave_view(r,val):0;
-        uint16_t face=night?(active?SOUND_SELECT:SOUND_FACE):(active?col:SOUND_FACE);
+        uint16_t face=night?SOUND_BASE:(active?col:SOUND_FACE);
         if(wave) draw_original_wave(cx-10,y+25,wave,slot,ink,face);
         else draw_wave_glyph(cx-10,y+((shape==2 || shape==3)?25:28),shape,mix,ink,face);
         pref_value_of(r,val,num,unit);           /* original readout text */
-        strip_value(cx+17,y+28,num,unit,ink,0);
+        strip_value(cx+14,y+28,num,unit,ink,0);
     } else {
         pref_value_of(r,val,num,unit);
         if(unused) {put_s(num,"--");unit[0]=0;}
@@ -9126,7 +9133,7 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
         font=tw(&FONT_B,value)<=limit?&FONT_B:&FONT_XS;
         if(tw(font,value)>limit) font=&FONT_T;
         int w=tw(font,value), left=cx-(w+(glyph?14:0))/2;
-        if(glyph) matrix_glyph(left,y+value_y+1,glyph,ink,night?(active?SOUND_SELECT:SOUND_FACE):(active?col:C_BLACK));
+        if(glyph) matrix_glyph(left,y+value_y+1,glyph,ink,night?SOUND_BASE:(active?col:C_BLACK));
         cv_text(left+(glyph?14:0),y+value_y,font,value,ink);
         }
         if(!unused) {
@@ -10105,7 +10112,7 @@ static UI_DRAW void orig_strip_glyph(pref_t r,int val,int gx,int gy,uint16_t col
         orig_fx_glyph(val,gx,gy,col);
     } else if(!chi && c==2) {                    /* SUB: osc square + sub-octave square */
         og_sub(gx, gy, 1+(int)(q*6.f+.5f), col);
-    } else if(!chi && c==7) {                    /* XMOD TUNE: the shared TUNE contour */
+    } else if(!chi && c==7) {                    /* XMOD TUNE sets the modulator pitch offset. */
         dv_tune_shape((float)gx+1,(float)gy+1,23.f/32.f,16.f/18.f,q,col);
     } else if(!chi && c==3) {                    /* PITCH: centre needle */
         float ang=(q*2-1)*1.05f; int px=gx+12,py=bot;
@@ -10265,7 +10272,6 @@ static UI_DRAW void dg_accent(int gx,int gy,int w,int h,float q,int live,float e
     #undef ACC_Y
 }
 
-static UI_DRAW void dv_glyph(pref_t r,float ev,float ox,float oy,float sx,float sy,uint16_t col);
 /* The MIX LEVEL glyph shares the track's live envelope with the sound row. */
 static UI_DRAW void drum_mix_level(pref_t r, int val)
 {

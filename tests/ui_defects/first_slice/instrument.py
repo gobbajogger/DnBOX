@@ -68,18 +68,12 @@ def instrument(root):
     text=once(text,'if (r.kind == R_NONE) continue;','if (r.kind == R_NONE) continue;\n                first_control=k;first_ref[0]=r.kind;first_ref[1]=r.a;first_ref[2]=r.b;first_ref[3]=r.c;first_name=pref_desc(r)?pref_desc(r)->name:"";')
     text=once(text,'y += ah;','first_control=-1;\n            y += ah;')
     text=once(text,'/* lower panel: body pictogram, voice name, P1/16, 16-step strip */','first_row=-1;first_control=-1;\n    /* lower panel: body pictogram, voice name, P1/16, 16-step strip */')
-    # Actual panel rectangles, including otherwise-empty body; no padded fake nodes.
-    text=once(text,'rbox(3, by, 234, body_h, UI_PANEL_RADIUS, SOUND_FACE);','{first_panel("control-banks",3,by,234,body_h);rbox(3, by, 234, body_h, UI_PANEL_RADIUS, SOUND_FACE);}')
-    active_panels = (
-        'rbox(6, ay, 228, ah, UI_PANEL_RADIUS, ui_theme_light?SOUND_SELECT:RGB(36,48,54));',
-        'dv_bank_focus(ay,ah);',
-    )
-    matches = [anchor for anchor in active_panels if anchor in text]
-    if len(matches) != 1:
-        raise ValueError('Expected exactly one supported active-bank panel anchor')
-    anchor = matches[0]
-    text=once(text,anchor,'{first_panel("active-bank",6,ay,228,ah);'+anchor+'}')
-    text=once(text,'rbox(3, py, 234, ph, UI_PANEL_RADIUS, SOUND_FACE);','first_panel("voice-body",3,py,234,ph);rbox(3, py, 234, ph, UI_PANEL_RADIUS, SOUND_FACE);')
+    # Record the painted focus rail and section rule. Open banks have no
+    # panel rectangle to trace.
+    rail='cv_rect(6,y+3,2,height<20?height/2:8,SOUND_AMBER);'
+    text=once(text,rail,'first_panel("bank-focus",6,y+3,2,height<20?height/2:8);'+rail)
+    rule='cv_rect(8,py,224,1,SOUND_LINE);'
+    text=once(text,rule,'first_panel("voice-rule",8,py,224,1);'+rule)
     if 'dv_voice_steps(' in text:
         step='cv_rect(sx,step_y,11,4,live?C_WHITE:hit?col:SOUND_LINE);'
         text=once(text,step,'{uint16_t before[CV_MAX];first_snapshot(before);'+step+'first_finish(before,"step",sx,step_y,0);}')

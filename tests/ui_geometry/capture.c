@@ -339,7 +339,9 @@ static void required_calm_text(const char *screen) {
 /* Row 63 dead space: the largest rectangle of background (the frame's two most common colours)
  * inside the main area stays under 25% of the 240x240 screen. Data canvases that are empty only
  * because the walk has no data are exempt and listed: SONG rows (empty song), synth SEQ rolls (no
- * notes), the MASTER scope (silence); help sheets and partial edge redraws too. */
+ * notes), the MASTER scope (silence); help sheets and partial edge redraws too.
+ * Open lists deliberately leave a clear gutter between left labels and right values.
+ * Their dead-space check measures broad empty bands, not the inter-column gutter. */
 static unsigned dead_checks,dead_bad;
 static int u16cmp(const void *a,const void *b){return (int)*(const uint16_t*)a-(int)*(const uint16_t*)b;}
 static void required_dead_space(const char *screen) {
@@ -350,11 +352,12 @@ static void required_dead_space(const char *screen) {
  qsort(px,240*H,2,u16cmp);uint16_t c1=0,c2=0;int n1=0,n2=0;
  for(int i=0;i<240*H;){int j=i;while(j<240*H&&px[j]==px[i])j++;int n=j-i;
   if(n>n1){c2=c1;n2=n1;c1=px[i];n1=n;}else if(n>n2){c2=px[i];n2=n;}i=j;}
+ int min_width=(ui.view==V_GLO || ui.overlay==O_LIST)?180:1;
  static int hist[240];memset(hist,0,sizeof hist);int best=0,bx=0,by=0,bw=0,bh=0;
  for(int y=0;y<H;y++){for(int x=0;x<240;x++){uint16_t c=fb[(Y0+y)*240+x];hist[x]=(c==c1||c==c2)?hist[x]+1:0;}
   int st[241],sh[241],top=0;
   for(int x=0;x<=240;x++){int cur=x<240?hist[x]:0,start=x;
-   while(top&&sh[top-1]>=cur){top--;int a=sh[top]*(x-st[top]);if(a>best){best=a;bx=st[top];bw=x-st[top];bh=sh[top];by=y-bh+1;}start=st[top];}
+   while(top&&sh[top-1]>=cur){top--;int w=x-st[top],a=sh[top]*w;if(w>=min_width&&a>best){best=a;bx=st[top];bw=w;bh=sh[top];by=y-bh+1;}start=st[top];}
    st[top]=start;sh[top]=cur;top++;}}
  dead_checks++;
  if(best*4>240*240){dead_bad++;printf("DEAD_SPACE screen=%s area=%.3f box=%d,%d %dx%d\n",screen,best/(240.*240.),bx,by+Y0,bw,bh);}

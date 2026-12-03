@@ -233,12 +233,8 @@ static UI_DRAW void dv_body_pictogram(int t, int v, int x, int y, float scale, f
     }
 }
 
-/* TUNE: one R22 pitch contour for every tune control, drawn after the 909 KICK
- * law (hold, then the pitch drop). Unit box 0..32 x 0..13 on the same scale as
- * ATTACK/DECAY: lv 1 = top, a part-colour antialiased contour over a dim baseline,
- * and a dim tick from the contour down to the baseline at `mark` (the kick's
- * time constant; the hold end elsewhere). DEPTH (no baseline) and PITCH (a
- * carrier wave) stay distinct. */
+/* 909 KICK TUNE is the time constant of the engine's hold-and-drop law.
+ * Draw it over a baseline with a tick at that time constant. */
 #define DV_TUNE_N 25
 static UI_DRAW void dv_tune_contour(float ox,float oy,float sx,float sy,const float *lv,float mark,uint16_t col)
 {
@@ -258,19 +254,12 @@ static UI_DRAW void dv_tune_contour(float ox,float oy,float sx,float sy,const fl
     }
     cv_poly_aa(xy,DV_TUNE_N,col);
 }
-/* The same contour where the engine has no pitch-drop law: the height follows the
- * tune position p (0..1 on the control's own axis), the drop shape is fixed. */
-static UI_DRAW float dv_tune_level(float p,float t)
-{
-    float top=.35f+.6f*fm_clampf(p,0.f,1.f);
-    float h=1.f+8.3f*(t-.25f);                /* ~exp2(-12x) fall, without exp */
-    return t<.25f?top:top-.3f*(1.f-1.f/(h*h));
-}
+/* A steady pitch is a horizontal level. Its height follows the tune knob. */
 static UI_DRAW void dv_tune_shape(float ox,float oy,float sx,float sy,float p,uint16_t col)
 {
-    float lv[DV_TUNE_N];
-    for(int i=0;i<DV_TUNE_N;i++)lv[i]=dv_tune_level(p,(float)i/(DV_TUNE_N-1));
-    dv_tune_contour(ox,oy,sx,sy,lv,.25f,col);
+    float y=oy+(2.f+9.f*(1.f-p))*sy;
+    cv_line_aa(ox+sx,y,ox+31.f*sx,y,col);
+    cv_rect((int)(ox+sx+.5f),(int)(oy+13.f*sy+.5f),(int)(30.f*sx+.5f),1,C_LINE);
 }
 
 /* One projection for the small kick preview and its actual sounding marker.
@@ -329,10 +318,10 @@ static UI_DRAW void dv_glyph(pref_t r, float ev, float ox, float oy, float sx, f
         float p = q;                          /* the knob position, as the fork used */
         dv_tune_shape(ox, oy, sx, sy, p, col);
         if (live) {
-            /* The hit cursor rides the contour as the struck voice decays. */
+            /* Hit progress moves horizontally at the unchanged pitch. */
             float t = 1.f - e;
             ui_curve_cursor((int)(ox + (1.f + 30.f * t) * sx + .5f),
-                            (int)(oy + (1.f + 11.f * (1.f - dv_tune_level(p, t))) * sy + .5f), C_WHITE);
+                            (int)(oy + (2.f + 9.f * (1.f - p)) * sy + .5f), C_WHITE);
         }
         return;
     }
@@ -735,7 +724,7 @@ static UI_DRAW __attribute__((noinline)) void dv_kick_decay_caption(int page,int
 
 static UI_DRAW void dv_bank_focus(int y,int height)
 {
-    rbox(6,y,228,height,UI_PANEL_RADIUS,ui_theme_light?SOUND_SELECT:RGB(36,48,54));
+    cv_rect(6,y+3,2,height<20?height/2:8,SOUND_AMBER);
 }
 
 enum { DV_KICK_AMP_FOCUS_H = 20 };
@@ -763,7 +752,6 @@ static UI_DRAW void draw_drum_voice(int band)
     /* Keep the lower voice/step panel compact. Spare space belongs to the
      * active controls, not an empty box between the pictogram and steps. */
     {
-        int by = yb - off;
         int body_h;
         int used = 0;
         uint8_t bank_cells[MAXPAGES];
@@ -781,8 +769,6 @@ static UI_DRAW void draw_drum_voice(int band)
             used += ah;
         }
         body_h = used + 4;
-        if (by + body_h > 0 && by < bh)
-            rbox(3, by, 234, body_h, UI_PANEL_RADIUS, SOUND_FACE);
         /* banks */
         y = yb + 2;
         for (p = 0; p < n; p++) {
@@ -877,7 +863,7 @@ static UI_DRAW void draw_drum_voice(int band)
         int ph = 237 - HDR_H - body_y; /* to screen y=237 */
         if (ph < 40) ph = 40;
         if (py + ph > 0 && py < bh) {
-            rbox(3, py, 234, ph, UI_PANEL_RADIUS, SOUND_FACE);
+            cv_rect(8,py,224,1,SOUND_LINE);
             /* Real voice identity and actual16 steps share the remaining
              * context surface. Rows reflow; no activity or data is invented. */
             /* One continuous16-step window, matching the white-key input.

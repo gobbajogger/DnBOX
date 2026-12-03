@@ -34,6 +34,13 @@ static void flat_surface_contract(void){
   CHECK(!memcmp(actual,cv_px,sizeof actual));
  }
 }
+static void passive_surface_has_no_outline(void)
+{
+    cv_begin(240,80,C_BLACK);
+    night_panel(3,2,234,68,0);
+    CHECK(cv_px[2*240+120]==swap16(SOUND_FACE));
+    CHECK(cv_px[20*240+120]==swap16(SOUND_FACE));
+}
 static void bounded_selected_surfaces(void){
  const int sizes[][2]={{19,69},{17,12},{236,11},{229,21},{24,18},{1,1},{2,2}};
  static uint16_t unselected[240*80];
@@ -85,7 +92,7 @@ static void break_actual_bank_feedback(void){
  for(int x=10;x<116;x++)CHECK(fb[111*240+x]==swap16(SOUND_FACE));
 }
 int main(void){
- flat_surface_contract();bounded_selected_surfaces();break_actual_bank_feedback();
+ passive_surface_has_no_outline();flat_surface_contract();bounded_selected_surfaces();break_actual_bank_feedback();
  const int views[]={V_HOME,V_PART,V_FX,V_MIX,V_GLO,V_SONG,V_PERF,V_SEQ};
  for(unsigned v=0;v<sizeof views/sizeof views[0];v++)for(int part=0;part<NPARTS;part++){
   if(views[v]==V_PART&&part!=PART_BRK)continue;
