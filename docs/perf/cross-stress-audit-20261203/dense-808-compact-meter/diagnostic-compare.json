@@ -1,0 +1,138 @@
+{
+  "dense": {
+    "baseline": {
+      "peak_us": 15079,
+      "guard": 1,
+      "xruns": 176,
+      "dma_sha256": "1f146c23d1cddf83f9fe308574631b0e6ad718154c5120465cb103b93159b62c",
+      "pcm_sha256": "fa0bb8b97e5e6cb0806de02ac72f879178dff8d001df99045d56e8b9e218e1ed",
+      "dma_refill_verified": false,
+      "dma_traced_halves": 671,
+      "dma_scored_halves": 669,
+      "dma_incomplete_refills": 352,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 176,
+      "dma_failed_edge_count": 352,
+      "dma_first_failed_edge": 320
+    },
+    "candidate": {
+      "peak_us": 14971,
+      "guard": 1,
+      "xruns": 176,
+      "dma_sha256": "16fea6b91645d0864fed18671423c96bd429992f53845dc85ca8b7b71a179522",
+      "pcm_sha256": "fa0bb8b97e5e6cb0806de02ac72f879178dff8d001df99045d56e8b9e218e1ed",
+      "dma_refill_verified": false,
+      "dma_traced_halves": 671,
+      "dma_scored_halves": 669,
+      "dma_incomplete_refills": 352,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 176,
+      "dma_failed_edge_count": 352,
+      "dma_first_failed_edge": 320
+    },
+    "dl_us": -108,
+    "initial_absolute_dma_tick_delta": 15990,
+    "unchanged_failed_edges": 352,
+    "newly_failed": [],
+    "recovered": [],
+    "terminal_synth": [
+      {
+        "program": 656,
+        "roots": [
+          48,
+          52,
+          55,
+          59,
+          62,
+          65
+        ],
+        "room_on": 1.0,
+        "delay_on": 1.0
+      },
+      {
+        "program": 627,
+        "roots": [
+          48,
+          52,
+          55,
+          59,
+          62,
+          65
+        ],
+        "room_on": 1.0,
+        "delay_on": 0.0
+      }
+    ],
+    "common_clean_halves": 317,
+    "common_clean_pcm_identical_halves": 317,
+    "caveat": "Ordinal/relative cadence aligned, absolute DMA arm retained separately. Clean PCM comparison excludes both runs\u2019 identified failed edges; failed tape is not sound qualification."
+  },
+  "held": {
+    "baseline": {
+      "peak_us": 13788,
+      "guard": 1,
+      "xruns": 176,
+      "dma_sha256": "0ac291221e9b1b9f5f37730cd2c2eef99427eacb30824fdd72076c0c90f5d880",
+      "pcm_sha256": "379f955480ff5b6776ecc9a7d4ad1667f69798f58ef48a8f84b6802ba0ab3ca6",
+      "dma_refill_verified": false,
+      "dma_traced_halves": 671,
+      "dma_scored_halves": 669,
+      "dma_incomplete_refills": 352,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 176,
+      "dma_failed_edge_count": 352,
+      "dma_first_failed_edge": 320
+    },
+    "candidate": {
+      "peak_us": 13703,
+      "guard": 1,
+      "xruns": 176,
+      "dma_sha256": "377a82f2639894e6237e558bbf4dbb6c927634a813a9bbd813348d97d54044b4",
+      "pcm_sha256": "379f955480ff5b6776ecc9a7d4ad1667f69798f58ef48a8f84b6802ba0ab3ca6",
+      "dma_refill_verified": false,
+      "dma_traced_halves": 671,
+      "dma_scored_halves": 669,
+      "dma_incomplete_refills": 352,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 176,
+      "dma_failed_edge_count": 352,
+      "dma_first_failed_edge": 320
+    },
+    "dl_us": -85,
+    "initial_absolute_dma_tick_delta": 15990,
+    "unchanged_failed_edges": 352,
+    "newly_failed": [],
+    "recovered": [],
+    "terminal_synth": [
+      {
+        "program": 656,
+        "roots": [
+          48,
+          52,
+          55,
+          59,
+          62,
+          65
+        ],
+        "room_on": 1.0,
+        "delay_on": 1.0
+      },
+      {
+        "program": 627,
+        "roots": [
+          48,
+          52,
+          55,
+          59,
+          62,
+          65
+        ],
+        "room_on": 1.0,
+        "delay_on": 0.0
+      }
+    ],
+    "common_clean_halves": 317,
+    "common_clean_pcm_identical_halves": 317,
+    "caveat": "Ordinal/relative cadence aligned, absolute DMA arm retained separately. Clean PCM comparison excludes both runs\u2019 identified failed edges; failed tape is not sound qualification."
+  }
+}
