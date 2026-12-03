@@ -1,4 +1,23 @@
-# Continuous 180-second Synth One stress pilot
+# Continuous Synth One stress replay
+
+## Default: one minute
+
+Run `python -B run.py` (or explicitly `python -B run.py performance-60`).
+It measures 60 active seconds after 4.5 seconds of setup, with four
+15-second windows. The scene and per-second MIDI workload are unchanged:
+same wet #867/#900 full arrangement, bend, mod wheel, damper and held-note
+retriggers. It sends 256 MIDI events including the opening held notes and
+the four final bend/damper checks. The final checks move to just before the
+new cutoff. The gate remains 10.809 ms, zero guard activations, zero
+firmware XRUNs and zero missed DMA refills.
+
+Use `python -B run.py --plan` to print the window and full MIDI event tape
+without the emulator. `python -B test_one_minute.py` verifies the default
+duration, windows, event count, starting notes, preserved stress sequence
+and moved final checks. The first independent 60-second baseline replay
+is in progress. This is not a patch-parameter sweep.
+
+## Archived three-minute reference
 
 This checkpoint verifies the completed 180-second Pro replay. No firmware change.
 
@@ -50,5 +69,7 @@ test with `python -B probe.py`, and place it next to `run.py`. Supply
 the pinned Pro ELF (`STRESS_ELF`), its staged #867/#900 package and
 compressed NOR (`STRESS_STAGE`), Pi32 nm (`DNBOX_NM`), and the calibrated
 runner workspace (`R`). Run `python -B run.py aa`, compare all digests
-to the mixed-stress baseline, then `performance-short` and `performance`.
+to the mixed-stress baseline, then `performance-short` and the default one-minute run. Explicit
+`performance` reproduces the archived three-minute trace; it is not the
+routine stress run.
 All sample and DMA outputs are from the emulator. No hardware writes.

@@ -2,33 +2,23 @@
 import gzip, hashlib, json, lzma, os, re, struct, subprocess, sys
 from pathlib import Path
 w=Path(__file__).resolve().parent
-r=Path(os.environ['R'])
-q=Path(os.environ['STRESS_STAGE'])
-elf=Path(os.environ['STRESS_ELF'])
-runner=r/'emu/target/release/fm1-live'
-sys.path.insert(0,str(r/'src/docs/engineering-delivery/synth-one-realtime-handoff/fixture'))
-from dma_score import score_dma_trace
-h=lambda b:hashlib.sha256(b).hexdigest()
-assert h(elf.read_bytes())=='2c05d9eeee8788c4635182b7fa840e52ba7a93e3a801a3913d1482e68a524482'
-assert h(runner.read_bytes())=='4e7f62ad54bdcacf4dbdd4d8384de1c47350565043f39f64b0640bf59ac1277b'
-symbols={f[-1]:int(f[0],16) for l in subprocess.check_output([os.environ['DNBOX_NM'],'-nS',elf],text=True).splitlines() if len(f:=l.split())==4}
 rate=2880000000
 period=33423360
-start,end=4500,184500
-mode=sys.argv[1]
-assert mode in ('aa','performance-short','performance')
-is_long=mode=='performance'
-shot=end if is_long else 8500
-d=w/mode
-d.mkdir()
-(d/'work').mkdir()
-flash=lzma.open(q/'flash.bin.xz').read()
-(d/'flash.bin').write_bytes(flash)
+start=4500
+plan_only='--plan' in sys.argv[1:]
+args=[arg for arg in sys.argv[1:] if arg!='--plan']
+usage='usage: run.py [--plan] [performance-60|aa|performance-short|performance]'
+if len(args)>1 or (args and args[0] not in ('performance-60','aa','performance-short','performance')):
+ raise SystemExit(usage)
+mode=args[0] if args else 'performance-60'
+phase_count={'performance-60':4, 'performance':12}.get(mode,0)
+shot=start+15000*phase_count if phase_count else 8500
+end=shot
 events=[(4400+3*i, bytes((ch,n,88))) for i,n in enumerate((48,52,55,59,62,65)) for ch in (0x91,0x92)]
 if mode!='aa':
- for phase in range(12 if is_long else 1):
+ for phase in range(phase_count or 1):
   base=start+15000*phase
-  for i in range(5 if is_long else 1):
+  for i in range(5 if phase_count else 1):
    t=base+3000*i+50*phase
    bend=(0x20,0x7f,0x55,0x11,0x40)[(phase+i)%5]
    for j in range(2):
@@ -44,6 +34,25 @@ if mode!='aa':
  events.extend((last+45+20*j,bytes((0xb1+j,64,127-127*j))) for j in range(2))
 events.sort()
 tape=';'.join(f'{t}:{msg.hex()}' for t,msg in events)
+if plan_only:
+ print(json.dumps(dict(mode=mode,window_ms=[start,end],bin_starts_ms=[
+     start+15000*i for i in range(phase_count)],events=[(t,m.hex()) for t,m in events])))
+ raise SystemExit(0)
+r=Path(os.environ['R'])
+q=Path(os.environ['STRESS_STAGE'])
+elf=Path(os.environ['STRESS_ELF'])
+runner=r/'emu/target/release/fm1-live'
+sys.path.insert(0,str(r/'src/docs/engineering-delivery/synth-one-realtime-handoff/fixture'))
+from dma_score import score_dma_trace
+h=lambda b:hashlib.sha256(b).hexdigest()
+assert h(elf.read_bytes())=='2c05d9eeee8788c4635182b7fa840e52ba7a93e3a801a3913d1482e68a524482'
+assert h(runner.read_bytes())=='4e7f62ad54bdcacf4dbdd4d8384de1c47350565043f39f64b0640bf59ac1277b'
+symbols={f[-1]:int(f[0],16) for l in subprocess.check_output([os.environ['DNBOX_NM'],'-nS',elf],text=True).splitlines() if len(f:=l.split())==4}
+d=w/mode
+d.mkdir()
+(d/'work').mkdir()
+flash=lzma.open(q/'flash.bin.xz').read()
+(d/'flash.bin').write_bytes(flash)
 (d/'input.txt').write_text(tape+'\n')
 fds={k:os.memfd_create('dnbox-'+k) for k in ('trace','pcm','ram')}
 alias=lambda k:f'/proc/self/fd/{fds[k]}'
@@ -73,8 +82,8 @@ assert footer['next_scheduled_tick']==origin+(len(edges)+1)*period and footer['t
 assert len(edges)==(footer['tick']-origin)//period
 bad=set(score['failed_edges'])
 bins=[]
-if is_long:
- for i in range(12):
+if phase_count:
+ for i in range(phase_count):
   lo,hi=(start+15000*i)*rate//1000,(start+15000*(i+1))*rate//1000
   a=[x for x in edges if lo<=x['scheduled_tick']<hi]
   assert len(a) in (1292,1293)
@@ -86,7 +95,7 @@ if mode!='aa':
  assert applied==bytes((51,127,77,0)),applied.hex()
  sent=[bytes.fromhex(m) for m in re.findall(r'usb out: +([0-9A-Fa-f ]+)',console)]
  assert sent==[m for _,m in events], (len(sent),len(events))
-record=dict(mode=mode,shot_ms=shot,active_ms=180000 if is_long else None,peak_us=u32('x0x_dbg',2),
+record=dict(mode=mode,shot_ms=shot,active_ms=end-start if phase_count else None,peak_us=u32('x0x_dbg',2),
  xrun=u32('audio_xruns'),guard=u32('eng_guard_count'),pcm_sha=h(pcm),ram_sha=h(ram),dma_sha=h(trace),
  nor_sha=h(flash),dma={k:v for k,v in score.items() if k!='failed_edges'},phase_bins=bins,
  midi_events=len(events),terminal_bend_damper=applied.hex(),conclusion='terminal controls only; no exhaustive preset coverage')
