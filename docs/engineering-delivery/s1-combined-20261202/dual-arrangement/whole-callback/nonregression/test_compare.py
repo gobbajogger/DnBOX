@@ -47,6 +47,7 @@ class CohortTest(unittest.TestCase):
                 event=[dict(sample=1 if k==("pro","candidate") else 0,kind="midi")]
                 return dict(receipt=receipt(peak=t),values=[t],first_failure=None,
                     path={"pcm":f,"state":f},events=event,pcm_halves=1,arm_tick=0,
+                    score={"failed_edges":[]},callback_faults={"guard_activations":[0],"firmware_xruns":[0]},
                     lay=dict(dma_bank_bytes=4096,dma_frames=512,audio_queue_bytes=0))
             with patch("compare.assess",side_effect=cooked):
                 r=evaluate(cases,pins,cases,cases,None,None,cohort=("held",))
@@ -54,3 +55,24 @@ class CohortTest(unittest.TestCase):
             self.assertFalse(r["release_approval"])
             self.assertIn("events/presentation samples differ",r["rows"][1]["problems"])
             self.assertIn("individual callback slower",r["rows"][1]["problems"])
+
+class EdgeRegressionTest(unittest.TestCase):
+    def test_same_count_shift_rejected_and_reported(self):
+        from compare import evaluate
+        from unittest.mock import patch
+        cases=[dict(case="held",model=m) for m in ("elite","pro")]
+        pins=dict(elf_by_side={s:{m:s+m for m in ("elite","pro")} for s in ("baseline","candidate")})
+        with tempfile.TemporaryDirectory() as d:
+            f=Path(d)/"a"; f.write_bytes(b"x"*2048*10)
+            def cooked(row,want,side,*_):
+                bad=[5,9] if want["model"]=="pro" and side=="candidate" else [5,8]
+                return dict(receipt=receipt(peak=1000,failed=2),values=[1000]*8,first_failure=5,
+                    score={"failed_edges":bad},path={"pcm":f,"state":f},events=[],pcm_halves=10,arm_tick=0,
+                    callback_faults={"guard_activations":[0]*8,"firmware_xruns":[0]*8},
+                    lay=dict(dma_bank_bytes=4096,dma_frames=512,audio_queue_bytes=0))
+            with patch("compare.assess",side_effect=cooked):
+                r=evaluate(cases,pins,cases,cases,None,None,cohort=("held",))
+            self.assertFalse(r["no_observed_regression"])
+            self.assertIn("newly failed DMA edge",r["rows"][1]["problems"])
+            self.assertEqual([9],r["rows"][1]["newly_failed_dma_edges"])
+            self.assertEqual([8],r["rows"][1]["recovered_dma_edges"])

@@ -9,7 +9,9 @@ COHORT=("p827-chi","p827-chi-long-phase5","p827-827-idle-b",
         "held-827-827","held-827-827-long-phase5","arp-900-900","arp-35-38",
         "p627-wet-827-directpair","p827-627-wet-directpair",
         "p655-460-directpair","p460-655-directpair",
-        "p656-627-directpair","p627-656-directpair")
+        "p656-627-directpair","p627-656-directpair",
+        "p656-627-directpair-long-phase5","p627-656-directpair-long-phase5",
+        "held-657-900","held-900-657","held-657-900-long-phase5","held-867-900")
 
 def insist(cond,msg):
     if not cond: raise ValueError(msg)
@@ -24,6 +26,11 @@ def integer(obj,k,lo=0):
 
 def compare_rows(a,b):
     return [k for k in METRICS if integer(b,k)>integer(a,k)]
+
+def dma_edge_delta(left,right):
+    """Return sorted physical failure-set changes for an already aligned pair."""
+    a,b=(set(x["score"]["failed_edges"]) for x in (left,right))
+    return sorted(b-a),sorted(a-b)
 
 def compare_pcm(a,b,halves):
     if halves==0:return "unavailable"
@@ -114,10 +121,12 @@ def assess(variant,want,side,pins,geometry,scorer):
     for k,v in pins["minimum_reserve"].items():
         insist(integer(lay,k)>=v,f"below reserve: {k}")
     end=[i for i in score["failed_edges"]]
+    insist(len(end)==len(set(end))==score["dma_failed_edge_count"] and
+           all(type(x) is int and 3<=x<=pcm_halves for x in end), "invalid scored DMA edge set")
     end.extend(x["edge"] for x in cb if x["guard_activations"] or x["firmware_xruns"])
     return dict(receipt=r, score=score, path=path, events=events, values=vals,
                 first_failure=min(end) if end else None, lay=lay, pcm_halves=pcm_halves,
-                arm_tick=trace[1]["tick"])
+                arm_tick=trace[1]["tick"], callback_faults={k:[x[k] for x in cb] for k in METRICS[1:3]})
 
 def evaluate(manifest,pins,left,right,geometry,score_fn,cohort=COHORT,load_audit=None):
     valid=rows_index(manifest); a=rows_index(left);b=rows_index(right)
@@ -142,6 +151,11 @@ def evaluate(manifest,pins,left,right,geometry,score_fn,cohort=COHORT,load_audit
         insist(pa["pcm_halves"]==pb["pcm_halves"] and pa["arm_tick"]==pb["arm_tick"],
                "incommensurate physical presentation interval")
         bad=compare_rows(pa["receipt"],pb["receipt"])
+        newly_failed,recovered=dma_edge_delta(pa,pb)
+        if newly_failed:bad.append("newly failed DMA edge")
+        shifted={k:[i for i,(x,y) in enumerate(zip(pa["callback_faults"][k],pb["callback_faults"][k],strict=True),3) if y>x] for k in METRICS[1:3]}
+        if shifted["guard_activations"]:bad.append("new or worse callback guard")
+        if shifted["firmware_xruns"]:bad.append("new or worse callback XRUN")
         regr=sum(y>x for x,y in zip(pa["values"],pb["values"],strict=True))
         if regr:bad.append("individual callback slower")
         if pa["events"]!=pb["events"]:bad.append("events/presentation samples differ")
@@ -162,6 +176,8 @@ def evaluate(manifest,pins,left,right,geometry,score_fn,cohort=COHORT,load_audit
             bad.append("added audio latency")
         outcome.append(dict(case=key[0],model=key[1],disposition=meaning,
             pcm=pcm,compared_halves=n,regressed_callback_count=regr,problems=bad,
+            newly_failed_dma_edges=newly_failed,recovered_dma_edges=recovered,
+            newly_worse_callback_faults=shifted,
             baseline={k:pa["receipt"][k] for k in METRICS},candidate={k:pb["receipt"][k] for k in METRICS}))
     return dict(release_approval=False,
         mode="comparison-only: existing strict release+native parity gate still required",

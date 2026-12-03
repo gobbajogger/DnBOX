@@ -1,12 +1,12 @@
 # Exact native candidate comparison (never a release gate)
 
-This is a paired non-regression preflight. It requires 26 paired rows:
+This is a paired non-regression preflight. It requires 38 paired rows:
 both models for known short/long 6-voice Chicago, selected-idle,
 12-voice dual #827, two authored ARP cases, and three unlike wet pairs
-in both lane orders. These cases have existing diagnostic performance/load
+in both lane orders, both orders of 24-second #656/#627, short held #657/#900 in both lane orders, short held #867/#900, and 24-second #657/#900. These cases have existing diagnostic performance/load
 observations; this does NOT imply complete matched PCM/state, callback,
 presentation event or layout artifacts in the current stash. No row is
-dropped to make incomplete evidence pass. The separate 178-row release
+dropped to make incomplete evidence pass. The separate 182-row release
 and trusted clean-native parity gates remain unchanged.
 
 Inputs to compare.py: matrix-178 known-cases.json, comparison pins JSON,
@@ -63,3 +63,5 @@ every captured byte and canonical state and requires event presentation match.
 Insufficient evidence exits 2; measured regression exits 1. Exit 0 means
 this paired screen observed no regression, NOT zero-dropout acceptance,
 release audio approval or assurance of any unmeasured workload.
+
+Exact aligned pairs report sorted newly failed and recovered physical DMA edge IDs, in addition to aggregate counters; any newly failed edge fails the screen even when the total decreased. Likewise, any matched callback that gets an extra guard or firmware XRUN fails. Nonaligned physical intervals remain insufficient evidence.
