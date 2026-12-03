@@ -1,0 +1,60 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1034,6 +1034,49 @@
+     e->prev = gate;
+     return e->y = (1.0f - e->a) * (gate * sustain) + e->a * e->y;
+ }
++#if DNBOX_DIAG_S1_PLAIN02_ENV_XIP
++/* Only coefficient mode transitions and atypical gate/envelope state.
++ * Held and steady release recurrences remain in permanent SRAM. */
++static __attribute__((noinline, section(".text.s1_plain02_env_decay_xip")))
++float voice_generic_env_decay_xip(s1c *s, int amp)
++{
++    const float t = amp ? clampf(P(AD) * VLFO10(LDEC), 0.005f, 2.0f) : P(FD);
++    return voice_env_pole(t, s->sr);
++}
++static __attribute__((noinline, section(".text.s1_plain02_env_fallback_xip")))
++void voice_generic_env_fallback_xip(s1c *s, s1c_voice *v)
++{
++    v->amp = env_step(&v->ea, v->gate, P(AA), clampf(P(AD) * VLFO10(LDEC), 0.005f, 2.0f), P(AS), P(AR), s->sr);
++    v->fenv = env_step(&v->ef, v->gate, P(FA), P(FD), P(FS), P(FR), s->sr);
++}
++static __attribute__((noinline)) S1_GENERIC_CODE(voice_generic_env_slow)
++void voice_generic_env_slow(s1c *s, s1c_voice *v)
++{
++    if (v->gate == 1.0f && v->ea.prev == 1.0f && v->ef.prev == 1.0f &&
++        (v->ea.mode == E_ATK || v->ea.mode == E_DEC) &&
++        (v->ef.mode == E_ATK || v->ef.mode == E_DEC)) {
++        int ea_atk = v->ea.mode == E_ATK, ef_atk = v->ef.mode == E_ATK;
++        v->amp = v->ea.y = fm_mac_add((1.0f - v->ea.a) * (ea_atk ? 1.0f : P(AS)), v->ea.a, v->ea.y);
++        if (ea_atk && v->ea.y > 0.99f) {
++            v->ea.mode = E_DEC;
++            v->ea.a = FM1_XIP_ENTRY(voice_generic_env_decay_xip)(s, 1);
++        }
++        v->fenv = v->ef.y = (1.0f - v->ef.a) * (ef_atk ? 1.0f : P(FS)) + v->ef.a * v->ef.y;
++        if (ef_atk && v->ef.y > 0.99f) {
++            v->ef.mode = E_DEC;
++            v->ef.a = FM1_XIP_ENTRY(voice_generic_env_decay_xip)(s, 0);
++        }
++#if DNBOX_DIAG_PREPARED_LEAVES
++    } else if (v->gate == 0.0f && v->ea.prev == 0.0f && v->ef.prev == 0.0f &&
++               v->ea.mode == E_REL && v->ef.mode == E_REL) {
++        v->amp = voice_env_release(&v->ea, v->gate, P(AS));
++        v->fenv = voice_env_release(&v->ef, v->gate, P(FS));
++#endif
++    } else {
++        FM1_XIP_ENTRY(voice_generic_env_fallback_xip)(s, v);
++    }
++}
++#else
+ static __attribute__((noinline)) S1_GENERIC_CODE(voice_generic_env_slow)
+ void voice_generic_env_slow(s1c *s, s1c_voice *v)
+ {
+@@ -1077,6 +1120,7 @@
+         v->fenv = env_step(&v->ef, v->gate, P(FA), P(FD), P(FS), P(FR), s->sr);
+     }
+ }
++#endif
+ #endif
+ 
+ #if DNBOX_DIAG_S1_FRAME_NOISE_LFO
