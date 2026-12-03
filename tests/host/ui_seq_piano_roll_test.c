@@ -25,7 +25,7 @@ static uint16_t ordinary_note(void)
 }
 
 static const uint8_t chord_notes[] = {48, 52, 55, 60, 64, 72};
-static const int chord_y[] = {131, 115, 103, 83, 67, 35};
+static const int chord_y[] = {137, 118, 104, 81, 63, 26};
 static const int column_x[] = {36,48,60,72,87,99,111,123,138,150,162,174,189,201,213,225};
 
 static void render(const char *tag)
@@ -75,9 +75,9 @@ static void check_backdrop(void)
 {
     /* Range 48..72: C# is a short black key, with white behind it. */
     if (ui.view == V_SEQ && !arp_seq_page()) {
-        EXPECT(pixel(20, 126) == swap16(ROLL_KEY_BLACK), "SEQ_KEYBOARD_BLACK_KEY_MISSING");
-        EXPECT(pixel(7, 126) == swap16(ROLL_KEY_WHITE), "SEQ_KEYBOARD_KEY_MISSING");
-        EXPECT(pixel(20, 130) == swap16(ROLL_KEY_WHITE), "SEQ_KEYBOARD_WHITE_KEY_MISSING");
+        EXPECT(pixel(20, 132) == swap16(ROLL_KEY_BLACK), "SEQ_KEYBOARD_BLACK_KEY_MISSING");
+        EXPECT(pixel(7, 132) == swap16(ROLL_KEY_WHITE), "SEQ_KEYBOARD_KEY_MISSING");
+        EXPECT(pixel(20, 137) == swap16(ROLL_KEY_WHITE), "SEQ_KEYBOARD_WHITE_KEY_MISSING");
     } else {
         EXPECT(pixel(6, 126) == swap16(C_LINE), "SEQ_KEYBOARD_BLACK_KEY_MISSING");
         EXPECT(pixel(21, 126) == swap16(C_GRAY), "SEQ_KEYBOARD_KEY_MISSING");
@@ -95,9 +95,9 @@ static void check_basic(int owner, int bank, int light)
     bp->step[4] = (bstep_t){60, G_NOTE | BS_ACCENT, 96};
     bp->step[8] = (bstep_t){72, G_NOTE, 96};
     render("seq"); check_backdrop();
-    EXPECT(pixel(40, 131) == ordinary_note(), "SEQ_LOW_NOTE_MISSING");
-    EXPECT(pixel(91, 83) == swap16(part_col()), "SEQ_ACCENT_MISSING");
-    EXPECT(pixel(142, 35) == ordinary_note(), "SEQ_HIGH_NOTE_MISSING");
+    EXPECT(pixel(40, 137) == ordinary_note(), "SEQ_LOW_NOTE_MISSING");
+    EXPECT(pixel(91, 81) == swap16(part_col()), "SEQ_ACCENT_MISSING");
+    EXPECT(pixel(142, 26) == ordinary_note(), "SEQ_HIGH_NOTE_MISSING");
     EXPECT(pixel(91, 25) != swap16(dim(part_col(), 2)), "STOPPED_PLAYHEAD");
     bpart_t saved = *bp;
     button_tap(B_ARP);
@@ -198,9 +198,9 @@ static void check_sparse_validation(void)
     for (unsigned n = 0; n < sizeof invalid; ++n) {
         proj.arr.lane[lane].val[0] = invalid[n];
         render("chord-valid-prefix");
-        /* Only C3/E3 remain. The 14-semitone window centers on D3. */
-        EXPECT(pixel(40, 98) == ordinary_note(), "INVALID_CHORD_CHANGED_BOUNDS");
-        EXPECT(pixel(40, 66) == ordinary_note(), "VALID_CHORD_PREFIX_LOST");
+        /* Only C3/E3 remain. The octave centers on D3. */
+        EXPECT(pixel(40, 97) == ordinary_note(), "INVALID_CHORD_CHANGED_BOUNDS");
+        EXPECT(pixel(40, 61) == ordinary_note(), "VALID_CHORD_PREFIX_LOST");
     }
     for (int step = 0; step < 16; ++step) bp->step[step].flags = G_TIE;
     render("orphan-ties");
@@ -346,6 +346,42 @@ static void check_dense_chords(void)
         EXPECT(pixel(column_x[step] + 4, chord_y[n]) == swap16(step & 1 ? dim(part_col(), 9) : part_col()), "DENSE_CHORD_PITCH_MISSING");
 }
 
+static void check_keyboard_window(void)
+{
+    prime(0, ORIGINAL_SOUND_SYNTHONE, 0);
+    bpart_t *bp = &cur_pat()->bass[0];
+    bp->step[0] = (bstep_t){48,G_NOTE,96};
+    render("single-note-octave");
+    EXPECT(pixel(40, 79) == ordinary_note(), "SINGLE_NOTE_OCTAVE_CENTER");
+
+    bp->step[8] = (bstep_t){60,G_NOTE,96};
+    render("one-octave");
+    EXPECT(pixel(40, 133) == ordinary_note(), "OCTAVE_BOTTOM_NOTE");
+    EXPECT(pixel(142, 26) == ordinary_note(), "OCTAVE_TOP_NOTE");
+    EXPECT(pixel(27, 133) == swap16(ROLL_KEY_WHITE), "OCTAVE_BOTTOM_TICK");
+    EXPECT(pixel(27, 26) == swap16(ROLL_KEY_WHITE), "OCTAVE_TOP_TICK");
+    EXPECT(pixel(7, 135) == swap16(ROLL_KEY_WHITE), "BOTTOM_KEY_TOO_SHORT");
+
+    bp->step[8].note = 84;
+    render("three-octaves");
+    EXPECT(pixel(40, 138) == ordinary_note(), "WIDE_RANGE_BOTTOM_NOTE");
+    EXPECT(pixel(142, 26) == ordinary_note(), "WIDE_RANGE_TOP_NOTE");
+
+    bp->step[8].note = 104;
+    render("last-uncompressed-keyboard");
+    EXPECT(pixel(40, 139) == ordinary_note(), "WIDE_BOTTOM_NOTE_OFF_KEYBOARD");
+    EXPECT(pixel(27, 139) == swap16(ROLL_KEY_WHITE), "WIDE_BOTTOM_TICK_OFF_KEYBOARD");
+    EXPECT(pixel(27, 140) != swap16(ROLL_KEY_WHITE), "WIDE_TICK_OVERDREW_KEYBOARD");
+
+    bp->step[0].note = 0;
+    bp->step[8].flags = G_REST;
+    render("lowest-midi-octave");
+    EXPECT(pixel(40, 133) == ordinary_note(), "LOWEST_MIDI_NOTE");
+    bp->step[0].note = 127;
+    render("highest-midi-octave");
+    EXPECT(pixel(40, 26) == ordinary_note(), "HIGHEST_MIDI_NOTE");
+}
+
 static void check_adaptive_chord(int owner, int light)
 {
     prime(owner, ORIGINAL_SOUND_SYNTHONE, light);
@@ -399,8 +435,8 @@ static void check_keyboard_palettes(void)
         palette_set(i);
         bp->transpose = 24;
         render(PALETTES[i].name);
-        /* The range is 44..58. C3's key is white at its note-bar center. */
-        int center = 22 + 117 - (48 - 44) * 113 / 14;
+        /* The range is 45..57. C3's key is white at its note-bar center. */
+        int center = 106;
         EXPECT(pixel(20, center) == swap16(ROLL_KEY_WHITE), "KEYBOARD_NATURAL_SHAPE");
         EXPECT(pixel(40, center) == ordinary_note(), "KEYBOARD_NATURAL_NOTE");
         bp->transpose = 25;
@@ -504,7 +540,7 @@ int main(int argc, char **argv)
         }
     }
     check_sparse_validation(); check_slide_without_destination(); check_dense_chords();
-    check_keyboard_palettes(); check_full_scale_dense();
+    check_keyboard_window(); check_keyboard_palettes(); check_full_scale_dense();
     printf("%s ui-seq-piano-roll %u checks, %u failures\n", failures ? "FAIL" : "PASS", expectations, failures);
     return failures != 0;
 }

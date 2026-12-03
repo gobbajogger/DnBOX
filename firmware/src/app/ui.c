@@ -6882,11 +6882,16 @@ static UI_DRAW int roll_layout(uint8_t *rows, int lo, int hi, int used)
     if (span > height / 2) {
         gap = used <= height / 2 ? 2 : 1;
         reserved = used * gap;
+    } else {
+        /* Divide the keyboard into pitch rows, including the lowest key face. */
+        ++span;
+        height += 3;
     }
     int occupied = 0;
-    for (int n = lo; n <= hi; ++n) {
-        if (rows[n]) occupied += gap;
-        rows[n] |= ROLL_BOT - occupied - (n - lo) * (height - reserved) / span;
+    for (int n = hi; n >= lo; --n) {
+        int used_pitch = rows[n];
+        rows[n] = used_pitch | (ROLL_TOP + occupied + (hi - n) * (height - reserved) / span);
+        if (used_pitch) occupied += gap;
     }
     int thick = height / span - 1;
     return reserved ? 1 : thick < 5 ? thick : 5;
@@ -7008,17 +7013,20 @@ static UI_DRAW void draw_303(int band, int gen)
     }
     if (lo > hi)
         lo = hi = 12 * (bp->gen.base_oct + 1) + bp->gen.root;
-    lo -= 2;
-    hi += 2;
-    if (hi - lo < 14) {
-        if (adaptive) lo -= (14 - (hi - lo)) / 2;
-        hi = lo + 14;
-    }
     if (adaptive) {
-        /* At the MIDI endpoints, shift the minimum window inward. */
-        if (lo < 0) { lo = 0; if (hi < 14) hi = 14; }
-        if (hi > 127) { hi = 127; if (lo > 113) lo = 113; }
+        int span = hi - lo;
+        if (span < 12) {
+            /* Center one octave, shifting it inward at either MIDI endpoint. */
+            lo -= (12 - span) / 2;
+            if (lo < 0) lo = 0;
+            if (lo > 115) lo = 115;
+            hi = lo + 12;
+        }
         thickness = roll_layout(rows, lo, hi, used);
+    } else {
+        lo -= 2;
+        hi += 2;
+        if (hi - lo < 14) hi = lo + 14;
     }
     draw_piano_roll(ph < len ? ph - step_of(0) : -1, lo, hi, o,
                     adaptive ? rows : 0, bp->transpose - 24);

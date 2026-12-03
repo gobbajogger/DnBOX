@@ -69,8 +69,8 @@ static void step_lanes_align_with_grid(void)
                 /* Anchor the empty roll at the same MIDI 48 as the visible notes. */
                 bass->gen.base_oct = 3;
                 bass->gen.root = 0;
-                /* Sample inside the five-pixel note above its pitch guide. */
-                notes_y = MAIN_Y + note_y(48,41,55) + 1;
+                /* In the centered octave, the note center is at row 59. */
+                notes_y = MAIN_Y + 58;
                 ui_frame();
                 memcpy(empty, &fb[notes_y * 240], sizeof empty);
                 for (int step = 16; step < 32; ++step)
