@@ -1,0 +1,5 @@
+In file included from /tmp/dnbox-tape-native-verify/synth-room-prefix-host/check.c:7:
+firmware/src/dsp/s1c/s1c.c:1361:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1361 | {
+      | ^
+exact ordered Room prefix chains: 36
