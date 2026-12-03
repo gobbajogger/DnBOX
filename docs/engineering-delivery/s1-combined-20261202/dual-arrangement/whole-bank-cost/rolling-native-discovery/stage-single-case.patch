@@ -1,12 +1,14 @@
 --- a/stage-mixed.py
 +++ b/stage-mixed.py
-@@ -1,5 +1,5 @@
+@@ -1,6 +1,6 @@
  from pathlib import Path
 -import struct,sys,zlib,hashlib
-+import argparse,struct,sys,zlib,hashlib
- root=Path(__file__).resolve().parent
+-root=Path(__file__).resolve().parent
++import argparse,os,struct,sys,zlib,hashlib
++root=Path(os.environ.get("DNPERF_STAGE_ROOT", Path(__file__).resolve().parent)).resolve()
  sys.path.insert(0,str(root/'src/tools'))
  import add_ctl as a,fm1pkg_make as pm
+ from fm1_rescue import package_flash_image
 @@ -15,6 +15,19 @@
    assert pm.crc16(blob)==struct.unpack_from('<H',e,4)[0]
    result[typ]=blob

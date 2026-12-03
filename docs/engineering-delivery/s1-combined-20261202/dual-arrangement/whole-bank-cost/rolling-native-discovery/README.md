@@ -29,3 +29,23 @@ runaway file allocation; run serially until space is available. The tool
 does not claim release parity or implementation of new feature probes.
 
 Run `python3 -B -m unittest -v` in this directory.
+
+## One actual held-control pilot
+
+After native replay is permitted and there is enough scratch, run:
+
+```sh
+/path/to/dnbox-bank-screen-worker/run-held-pilot pro packed-room-frame-noise \
+  /workspace/scratch/3a7051e761a0/s1-held-pro-pilot
+```
+
+The output directory must not exist. The optional fourth argument overrides the
+emulator path with the intended strict runner. This generates provenance, then
+runs #827 + Chicago, six held notes on A and original Room/Delay settings, in
+the 8.5 s phase-zero arrangement. It verifies pin matching and uses the staged
+project, actual USB MIDI tape and keys, native workload checker, actual ELF-
+symbol counters, and strict DMA scorer. Output is still discovery-only. It
+does not test release/retrigger/long-tail behavior or qualify sound parity.
+
+## Native pilot readback
+Same phase-zero 8.5 s held #827 + Chicago fixture on the exact model builds. Pro peak 10.141 ms, Elite 10.152 ms; both 671 independently scored refills, zero failed DMA edges, zero firmware XRUN and zero guard activation. The fixture, case and full hashed discovery receipts are included. This verifies the one-case bench on both models, not the full bank, authored ARP, release, or all-preset playback.
