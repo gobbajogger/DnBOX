@@ -1,0 +1,94 @@
+{
+  "#460+#655 @361": [
+    {
+      "all_possible_register_resident_ladder_reads": {
+        "instructions": 0,
+        "eighth_cycles": 0,
+        "model_us": 0.0
+      },
+      "all_possible_register_resident_ladder_writes": {
+        "instructions": 0,
+        "eighth_cycles": 0,
+        "model_us": 0.0
+      },
+      "ladder_coefficient_loads_and_constant": {
+        "instructions": 0,
+        "eighth_cycles": 0,
+        "model_us": 0.0
+      },
+      "repeated_lp_mode_dispatch": {
+        "instructions": 9216,
+        "eighth_cycles": 211968,
+        "model_us": 73.6
+      }
+    },
+    {
+      "all_possible_register_resident_ladder_reads": {
+        "instructions": 15360,
+        "eighth_cycles": 153600,
+        "model_us": 53.333
+      },
+      "all_possible_register_resident_ladder_writes": {
+        "instructions": 12288,
+        "eighth_cycles": 168960,
+        "model_us": 58.667
+      },
+      "ladder_coefficient_loads_and_constant": {
+        "instructions": 12288,
+        "eighth_cycles": 110592,
+        "model_us": 38.4
+      },
+      "repeated_lp_mode_dispatch": {
+        "instructions": 9216,
+        "eighth_cycles": 73728,
+        "model_us": 25.6
+      }
+    }
+  ],
+  "#656+#627 @484": [
+    {
+      "all_possible_register_resident_ladder_reads": {
+        "instructions": 0,
+        "eighth_cycles": 0,
+        "model_us": 0.0
+      },
+      "all_possible_register_resident_ladder_writes": {
+        "instructions": 0,
+        "eighth_cycles": 0,
+        "model_us": 0.0
+      },
+      "ladder_coefficient_loads_and_constant": {
+        "instructions": 0,
+        "eighth_cycles": 0,
+        "model_us": 0.0
+      },
+      "repeated_lp_mode_dispatch": {
+        "instructions": 6144,
+        "eighth_cycles": 190464,
+        "model_us": 66.133
+      }
+    },
+    {
+      "all_possible_register_resident_ladder_reads": {
+        "instructions": 15360,
+        "eighth_cycles": 153600,
+        "model_us": 53.333
+      },
+      "all_possible_register_resident_ladder_writes": {
+        "instructions": 12288,
+        "eighth_cycles": 168960,
+        "model_us": 58.667
+      },
+      "ladder_coefficient_loads_and_constant": {
+        "instructions": 12288,
+        "eighth_cycles": 110592,
+        "model_us": 38.4
+      },
+      "repeated_lp_mode_dispatch": {
+        "instructions": 9216,
+        "eighth_cycles": 73728,
+        "model_us": 25.6
+      }
+    }
+  ]
+}
