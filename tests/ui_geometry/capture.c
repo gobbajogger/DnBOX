@@ -8,9 +8,12 @@
 static void setup_walk(int view, int part)
 {
     setup(view, part);
-    if (getenv("SMC_UI_LIGHT")) {
-        proj.set.palette = 5;
+    const char *palette = getenv("FWUI_PALETTE");
+    if (palette || getenv("SMC_UI_LIGHT")) {
+        CHECK(!palette || (palette[0] >= '0' && palette[0] <= '5' && palette[1] == 0));
+        proj.set.palette = palette ? palette[0] - '0' : 5;
         palette_set(proj.set.palette);
+        CHECK(!memcmp(pal, PALETTES[proj.set.palette].c, sizeof pal));
     }
 }
 
@@ -379,7 +382,7 @@ static void required_knob_groups(unsigned kind,int part) {
  for(unsigned id=0;id<want;id++){knob_group_checks++;
   if(!(seen>>id&1u)){knob_group_bad++;printf("KNOB_GROUPS kind=%u part=%d unreachable=%s\n",kind,part,ui_original_name(kind,id));}}
 }
-static unsigned audit_frames;
+static unsigned audit_frames, contrast_labels, contrast_candidates;
 static void geo_audit(const char *screen) {
  static unsigned calls;
  if(calls++==0 && getenv("AUDIT_MUTATE_SKIP"))return;
@@ -407,6 +410,13 @@ static void geo_audit(const char *screen) {
    if(sx<0||sx>=240||sy<0||sy>=240||fb[sy*240+sx]!=swap16(e.col))missing++;
   }
   if(expected)audited++;
+  if(expected && !missing && e.contrast>0) {
+   contrast_labels++;
+   if(e.contrast<4.5) {
+    contrast_candidates++;
+    printf("CONTRAST CANDIDATE screen=%s x=%d y=%d ratio=%.2f text=%s\n",screen,e.x,e.y,e.contrast,e.text);
+   }
+  }
   if(expected && !missing && getenv("FWUI_TEXT_TRACE"))
       printf("UI_TEXT\t%s\t%d\t%d\t%s\n", screen, e.x, e.y, e.text);
   if(missing){geo_findings++;printf("GEOMETRY screen=%s text=[%s] at=%d,%d missing=%u/%u\n",screen,e.text,e.x,e.y,missing,expected);}
@@ -561,7 +571,11 @@ int main(void)
 
     printf("WALK {\"kind\":\"complete\",\"screens\":%u}\n",total);
     printf("AUDIT {\"kind\":\"complete\",\"screens\":%u}\n",audit_frames);
+    printf("CONTRAST labels=%u below_4_5=%u\n",contrast_labels,contrast_candidates);
     printf("PALETTE light=%u\n", (unsigned)ui_theme_light);
+    for (unsigned i=0;i<NPALETTES;++i)
+        if (!memcmp(pal, PALETTES[i].c, sizeof pal))
+            printf("PALETTE index=%u\n", i);
     printf("GEOMETRY findings=%u screens=%u\n",geo_findings,total);
     printf("STRIP_PRESENCE checks=%u\n",strip_presence_checks);printf("FAMILY_PRESENCE list=%u synth=%u\n",list_presence_checks,synth_presence_checks);printf("PRESENCE checks=%u missing=%u\n",presence_checks,presence_missing);printf("GLYPH_PIXELS checks=%u missing=%u damaged=%u\n",pixel_checks,pixel_missing,pixel_damaged);
     printf("BATTERY checks=%u missing=%u levels=%u,%u,%u,%u\n",battery_checks,battery_missing,battery_level_seen[0],battery_level_seen[1],battery_level_seen[2],battery_level_seen[3]);

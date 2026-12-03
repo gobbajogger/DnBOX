@@ -34,6 +34,25 @@ def exact_function(text,signature):
         depth+=(clean[end]=='{')-(clean[end]=='}');end+=1
     return text[start:end]+'\n'
 
+def native_clip_keys_source(main):
+    start = main.index('typedef struct {', main.index('/* --------------------------------------------- clip mode keybed'))
+    end = main.index('static ck_t ck SMK_BIG;', start) + len('static ck_t ck SMK_BIG;')
+    tables = main.index('static const char CK_MODE_N[]', end)
+    octave = main.find('} ck_oct;', end, tables)
+    if octave >= 0:
+        end = octave + len('} ck_oct;')
+    constants = main.index('enum { CK_F_LATCH')
+    screens = main.index('/* ------- clip mode screen:')
+    displays = main[screens:main.index('/* every main loop pass', screens)]
+    return '\n'.join([
+        main[start:end].replace(' SMK_BIG', ''),
+        main[constants:main.index('/* HUMAN timing:', constants)],
+        exact_function(main, 'CK_FN static uint32_t ck_key_notes(uint32_t k, uint8_t *out)'),
+        main[tables:main.index('/* Set field f to v.', tables)],
+        exact_function(main, 'CK_FN static const char *ck_val_txt(uint32_t f, uint32_t v, char *buf)'),
+        displays.replace(exact_function(displays, 'uint8_t smk_ck_ext(void)'), ''),
+    ])
+
 def verify_tree(source):
     reference=source/'production-tree.json'
     if not reference.is_file():return {'status':'NOT_SUPPLIED'}
@@ -105,16 +124,6 @@ def prepare(work,manifest):
     # The CK hardware/MIDI fixture has a different state type. Extract only the
     # real pure state/formatting/keybed painters into a test namespace, retaining
     # the exact function bodies. Hardware registers and MIDI dispatch are absent.
-    ck_start=main.index('typedef struct {',main.index('/* --------------------------------------------- clip mode keybed'))
-    ck_end=main.index('static ck_t ck SMK_BIG;',ck_start)+len('static ck_t ck SMK_BIG;')
-    octave_state=main.find('} ck_oct;',ck_end,main.index('static const char CK_MODE_N[]',ck_end))
-    if octave_state >= 0:
-        ck_end=octave_state+len('} ck_oct;')
-    ck_types=main[ck_start:ck_end].replace(' SMK_BIG','')
-    ck_tables=main[main.index('static const char CK_MODE_N[]'):main.index('/* Set field f to v.')]
-    ck_screens=main[main.index('/* ------- clip mode screen:'):main.index('/* every main loop pass',main.index('/* ------- clip mode screen:'))]
-    ck_screens=ck_screens.replace(exact_function(ck_screens,'uint8_t smk_ck_ext(void)'),'')
-    ck_constants=main[main.index('enum { CK_F_LATCH'):main.index('/* HUMAN timing:',main.index('enum { CK_F_LATCH'))]
     native.append('''
 #define ck f1_native_ck
 #define ck_get f1_native_ck_get
@@ -124,7 +133,7 @@ def prepare(work,manifest):
 #define CK_FLD_N F1_NATIVE_CK_FLD_N
 #define CK_BASE ck_t *cp=&ck
 #define CK_SET settings_t *sp=&proj.set
-'''+ck_types+'\n'+ck_constants+'\n'+exact_function(main,'CK_FN static uint32_t ck_key_notes(uint32_t k, uint8_t *out)')+'\n'+ck_tables+'\n'+exact_function(main,'CK_FN static const char *ck_val_txt(uint32_t f, uint32_t v, char *buf)')+'\n'+ck_screens+'''
+'''+native_clip_keys_source(main)+'''
 static void f1_native_clip_keys(void) {
  setup(V_SEQ,PART_909);clip_grid_mode=1;memset(&ck,0,sizeof ck);
  for(unsigned page=1;page<=3;page++)for(unsigned field=0;field<(page==3?9u:4u);field++) {

@@ -111,6 +111,32 @@ executes the production LCD driver, calibration, fault and safe-mode functions
 and the boot guard at RAM-only endpoints. Its exact archive comparisons, new
 frames and geometry negative control can be rerun without the primary walker.
 
+### Production canvas routes
+
+```sh
+python3 tests/ui_inventory/production_routes.py --source /new/source-freeze \
+  --profile production-tape --output /new/production-routes
+```
+
+The production profile compiles the banded, thin-tape UI with the compact
+Synth One editor. It captures release edges, encoder turns, real help holds and
+SMC MIDI messages through their firmware dispatchers. TB-3PO is available only
+on the two bass parts. Pressing it on BREAK leaves HOME in place with the
+unavailable notice. Moving from bass TB-3PO to BREAK opens LOOPS. A BREAK GEN
+frame created by assigning a view is an injected state.
+
+The same runner captures exact banded Clip Grid and Clip Keys painters with
+explicit clip feedback and editor RAM. Its receipt labels those frames
+`fixture-ram`. Input-dispatch frames use `host-input`. Select the optional
+`alternate-striped`, `alternate-nonfinal-tape`, or `alternate-init-selector`
+profile to inspect variants. Running without `--profile` runs all profiles.
+Each profile has its own invocation and RGB hashes. The fixture does not count
+physical keyboard hardware, MIDI transport, archive slices or alternate-build
+entries as production input evidence.
+
+[PR #1039 baseline renderer dispositions](renderer-audit.md) records the
+observed delta and source references for every remaining ID.
+
 The registered `ui-startup-loop` test follows accepted flash through the
 ordinary application loop. Seven private host runs produce 16 full-frame states
 and compare the visible ink in seven notices. The [normal-loop index](../../docs/lanes/fwui/current/native-routes/normal-loop/screen-index.tsv)

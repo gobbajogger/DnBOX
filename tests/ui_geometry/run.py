@@ -54,7 +54,20 @@ def run(source,output,mutants=False):
     presence=re.findall(r'^PRESENCE checks=(\d+) missing=(\d+)$',(output/'render.log').read_text(),re.M)
     palette=re.findall(r'^PALETTE light=([01])$',render_text,re.M)
     report['palette']=palette
-    if palette!=['1' if env.get('SMC_UI_LIGHT') else '0']:report['status']='FAIL'
+    selected=env.get('FWUI_PALETTE')
+    is_light=selected=='5' if selected is not None else bool(env.get('SMC_UI_LIGHT'))
+    if palette!=['1' if is_light else '0']:report['status']='FAIL'
+    actual_palette=re.findall(r'^PALETTE index=([0-5])$',render_text,re.M)
+    report['paletteIndex']=actual_palette
+    if actual_palette!=[selected if selected is not None else '5' if is_light else '0']:
+        report['status']='FAIL'
+    contrast=re.findall(r'^CONTRAST labels=(\d+) below_4_5=(\d+)$',render_text,re.M)
+    if len(contrast)!=1 or int(contrast[0][0])==0:
+        report['status']='FAIL'
+    else:
+        labels,candidates=map(int,contrast[0])
+        report['textContrast']={'measured':labels,'candidatesBelow4_5':candidates,
+                                'scope':'minimum underlying RGB565 contrast at opaque pixels of visible labels'}
     report['presenceScope']='active 909/808 controls, region-bound reachable lists, synth controls and ordinary knob strips; not all-screen R22 qualification'
     if len(presence)!=1 or int(presence[0][0])==0 or int(presence[0][1])!=0:report['status']='FAIL'
     else:

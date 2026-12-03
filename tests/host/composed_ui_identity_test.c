@@ -3,10 +3,7 @@
 #define SMC_UI_MAIN retained_fixture_main
 #include "smc_ui_test.c"
 static uint16_t reference_pixels[240 * MAIN_ROWS];
-static void reference_header_commit(void){memcpy(reference_pixels,cv_px,240*HDR_H*2);}
-#define cv_commit_header reference_header_commit
 #include "reference/ui_perf_8be_reference.inc"
-#undef cv_commit_header
 static void expect_current_battery(void)
 {
     /* Four levels are an outlined battery with zero through three filled cells. */
@@ -46,6 +43,56 @@ static void same_header(void)
     CHECK(!memcmp(reference_pixels,fb,240*HDR_H*2));
     expect_current_battery();
 }
+static int16_t scope_sample(int state, unsigned slot)
+{
+    if (state % 3 == 0) return 0;
+    if (state % 3 == 2) return 32000;
+    return (int16_t)(slot * 997 + state);
+}
+
+static void expect_open_wave(void)
+{
+    enum { LEFT = 8, WIDTH = 201, MID = 57, AMPLITUDE = 47 };
+    setup(V_MIX, PART_909);
+    uint32_t capture_ms = now_ms;
+    int captured_state = 0;
+    for (int state = 0; state < 240; state++) {
+        palette_set(state % 6);
+        ui.part = (uint8_t)(state % NPARTS);
+        eng_scope_w = (uint32_t)(state * 7) % SCOPE_N;
+        for (unsigned i = 0; i < SCOPE_N; i++) eng_scope[i] = scope_sample(state, i);
+        now_ms += state % 2 ? 100 : 99;
+        if (state == 0 || now_ms - capture_ms >= 100) {
+            capture_ms = now_ms;
+            captured_state = state;
+        }
+
+        cv_begin(240, MAIN_ROWS, C_BLACK);
+        cv_rect(LEFT, MID, WIDTH, 1, captured_state % 3 == 0 ? part_col() : C_LINE);
+        if (captured_state % 3 != 0) {
+            int prior_y = 0;
+            for (unsigned x = 0; x < WIDTH; x++) {
+                unsigned slot = (captured_state * 7 + x * 163 / 256) % SCOPE_N;
+                int product = scope_sample(captured_state, slot) * AMPLITUDE;
+                /* Signed samples round down before they are subtracted from the axis. */
+                int y = MID - (product - (product < 0 ? 32767 : 0)) / 32768;
+                if (x) cv_line(LEFT + x - 1, prior_y, LEFT + x, y, part_col());
+                prior_y = y;
+            }
+        }
+        memcpy(reference_pixels, cv_px, sizeof reference_pixels);
+
+        cv_begin(240, MAIN_ROWS, C_BLACK);
+        for (int band = 0; band < 2; band++) {
+            cv_band(band * BAND_H, BAND_H);
+            draw_master_wave(band);
+        }
+        if (memcmp(reference_pixels, cv_px, sizeof reference_pixels))
+            fprintf(stderr, "CURRENT_WAVE_MISMATCH state=%d captured=%d\n", state, captured_state);
+        CHECK(!memcmp(reference_pixels, cv_px, sizeof reference_pixels));
+    }
+}
+
 int main(void)
 {
     for(int theme=0;theme<6;theme++)for(int part=0;part<NPARTS;part++) {
@@ -135,15 +182,6 @@ int main(void)
         cv_begin(240,69,C_LINE);arc(x,35,radius,value/127.0f,C_GRAY,C_HI,bipolar);
         CHECK(!memcmp(reference_pixels,cv_px,240*69*2));
     }
-    setup(V_MIX,PART_909);
-    for(int state=0;state<240;state++) {
-        palette_set(state%6);ui.part=(uint8_t)(state%NPARTS);eng_scope_w=(uint32_t)(state*7)&(SCOPE_N-1u);
-        for(unsigned i=0;i<SCOPE_N;i++)eng_scope[i]=state%3==0?0:state%3==1?(int16_t)(i*997+state):32000;
-        now_ms+=state%2?100:99;
-        cv_begin(240,MAIN_ROWS,C_BLACK);cv_band(0,BAND_H);draw_master_wave_reference();
-        memcpy(reference_pixels,cv_px,sizeof reference_pixels);
-        cv_begin(240,MAIN_ROWS,C_BLACK);cv_band(0,BAND_H);draw_master_wave();
-        CHECK(!memcmp(reference_pixels,cv_px,sizeof reference_pixels));
-    }
+    expect_open_wave();
     printf("Composed UI identity: %u checks PASS\n",checks);return 0;
 }

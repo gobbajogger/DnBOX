@@ -49,6 +49,19 @@ class SourceInventoryTests(unittest.TestCase):
             self.assertIn(full_call, renderers[prefix + symbol]['calls'])
             self.assertIn(band_call, renderers[prefix + symbol + '@banded']['calls'])
 
+    def test_tape_and_striped_renderer_identities(self):
+        root = Path(__file__).resolve().parents[2]
+        tape = 'firmware/src/app/canvas_tape_replay.h'
+        smc = 'firmware/src/app/smc_mixer.c'
+        rows = {row['id']: row for path in (tape, smc)
+                for row in functions(path, (root / path).read_text())}
+        self.assertIn('cv_tape_commands_hash', rows[tape + '::cv_tape_tiles']['calls'])
+        self.assertNotIn('cv_tape_commands_hash', rows[tape + '::cv_tape_tiles@nonfinal']['calls'])
+        self.assertIn('smc_grid_rect', rows[smc + '::smc_ui_grid@striped']['calls'])
+        self.assertNotIn('smc_grid_rect', rows[smc + '::smc_ui_grid']['calls'])
+        inventoried = {row['id'] for row in inventory(root)['renderers']}
+        self.assertIn(smc + '::smc_ui_strip_value@striped', inventoried)
+
     def test_empty_inventory_rejected(self):
         with tempfile.TemporaryDirectory() as td:
             with self.assertRaises(ValueError):inventory(Path(td))

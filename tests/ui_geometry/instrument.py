@@ -15,12 +15,22 @@ def instrument(root):
     s=once(s,'{ lcd_blit(x, y, cv_w, cv_h, cv_px); }','{ geo_blit(x,y); lcd_blit(x, y, cv_w, cv_h, cv_px); }')
     s=once(s,'    if (r0 < cv_h)\n        lcd_blit','    geo_blit(x,y);\n    if (r0 < cv_h)\n        lcd_blit')
     a='    uint32_t r = c >> 11, g = (c >> 5) & 63u, b = c & 31u;'
-    s=once(s,a,'    const char *geo_text=s; int geo_x=x,geo_y=y+cv_oy; unsigned geo_visible=0;\n'+a)
-    s=once(s,'                if (a == 15u) {','                geo_visible++;\n                if (a == 15u) {')
+    s=once(s,a,'''    const char *geo_text=s;
+    int geo_x=x, geo_y=y+cv_oy;
+    double geo_ratio=0, geo_ink=geo_enabled?geo_luminance(c):0;
+'''+a)
+    a='                if (a == 15u) {'
+    s=once(s,a,a+'''
+                    if (geo_enabled) {
+                        uint16_t under=swap16(cv_px[((uint32_t)py-cv_row_base)*cv_w+(uint32_t)px]);
+                        double ratio=geo_contrast(geo_ink,geo_luminance(under));
+                        if (!geo_ratio || ratio<geo_ratio) geo_ratio=ratio;
+                    }''')
     a='    return x;\n}\n\nstatic int32_t cv_text('
     s=once(s,a,'''    if(geo_enabled) {
      if(geo_ntile>=256 || strlen(geo_text)>=128){fprintf(stderr,"geometry text overflow\\n");exit(1);}
      geo_label *e=&geo_tile[geo_ntile++];e->f=f;e->x=geo_x;e->y=geo_y;e->col=c;strcpy(e->text,geo_text);e->value=geo_value_fn&&!(geo_skip_a&&!strcmp(geo_text,geo_skip_a))&&!(geo_skip_b&&!strcmp(geo_text,geo_skip_b))?geo_value_fn:0;e->ref=e->value?geo_value_ref:0;
+     e->contrast=geo_ratio;
     }
 '''+a);p.write_text(s)
     p=root/'firmware/src/app/ui.c';s=p.read_text()

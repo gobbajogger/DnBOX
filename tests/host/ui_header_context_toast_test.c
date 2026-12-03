@@ -50,9 +50,36 @@ static void check_context(const char *msg, const char *suffix, const char *label
     CHECK(!memcmp(idle_header, fb, sizeof idle_header));
 }
 
+static void check_controller_next(int light)
+{
+    setup(V_HOME, PART_909);
+    palette_set(light ? 5 : 0);
+    seq.ppat[PART_909] = 14;
+    fader(0, 0);
+    CHECK(smc_ui_active());
+    ui_frame();
+    memcpy(before_fb, fb, sizeof fb);
+
+    message(0x90, 0x5C, 127);  /* Controller forward queues pattern 16. */
+    CHECK(seq_cue_of(&seq, PART_909) == 15);
+    CHECK(!strcmp(ui.msg, "NEXT: PAT 16"));
+    uint32_t expires = ui.msg_until;
+    ui_frame();
+    CHECK(smc_ui_active());
+    CHECK(memcmp(before_fb, fb, sizeof idle_header));
+    CHECK(!memcmp(before_fb + 240 * HDR_H, fb + 240 * HDR_H,
+                  sizeof fb - sizeof idle_header));
+
+    now_ms = expires;
+    ui_frame();
+    CHECK(smc_ui_active());
+    CHECK(!memcmp(before_fb, fb, sizeof fb));
+}
+
 int main(void)
 {
     for (int light = 0; light < 2; ++light) {
+        check_controller_next(light);
         setup(V_HOME, PART_909);
         proj.set.palette = light ? 5 : 0;
         palette_set(proj.set.palette);
