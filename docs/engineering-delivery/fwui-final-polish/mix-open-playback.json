@@ -1,0 +1,37 @@
+{
+  "source": "839fb75805ce50b624892fdd231199874afef015",
+  "durationMs": 12000,
+  "modeledClockMHz": 360,
+  "models": {
+    "elite": {
+      "pass": true,
+      "peak_callback_us": 9433,
+      "dma_scored_halves": 971,
+      "dma_late_refills": 0,
+      "dma_incomplete_refills": 0,
+      "audio_xruns": 0,
+      "guard_activations": 0,
+      "load_verified": true,
+      "physical_events": 20,
+      "dma_trace_sha256": "3dc3c5cbf5776923a7bc9bed7a2ebb11d76fe225eaa9d354ef8ccdec195defdd",
+      "elf_sha256": "6e23995325afb8b1c8ea7b46fa06d6684b174d58aedb5c886d17cc5828a6ad98",
+      "package_sha256": "cec45faeb0dd181a30b0d168deb54c32f6b6cb5c89d13aa70ba4d7d1dea28bba",
+      "keyTape": "3550:SEQ PLAY,3600:SEQ PLAY^,5200:NOTE REPEAT,5270:NOTE REPEAT^,5500:NOTE REPEAT,5570:NOTE REPEAT^,5800:NOTE REPEAT,5870:NOTE REPEAT^,6100:NOTE REPEAT,6170:NOTE REPEAT^,6400:NOTE REPEAT,6470:NOTE REPEAT^,7100:e4:+1,7300:e4:-1,7500:e5:+1,7700:e5:-1,7900:e6:+1,8100:e6:-1,8300:e7:+1,8500:e7:-1"
+    },
+    "pro": {
+      "pass": true,
+      "peak_callback_us": 9436,
+      "dma_scored_halves": 971,
+      "dma_late_refills": 0,
+      "dma_incomplete_refills": 0,
+      "audio_xruns": 0,
+      "guard_activations": 0,
+      "load_verified": true,
+      "physical_events": 20,
+      "dma_trace_sha256": "04613aa191763c2969c97de6889c4b87a6409eed853406fb6c3a68a0db489350",
+      "elf_sha256": "5de1008c934691fbca22ffee6cbc3e51b6363be06158bc2b8e99d066acfb110d",
+      "package_sha256": "445599a54dc15a0e8ef6649da7d53f016baeb742d394601005eae0db90085113",
+      "keyTape": "3550:SEQ PLAY,3600:SEQ PLAY^,5200:NOTE REPEAT,5270:NOTE REPEAT^,5500:NOTE REPEAT,5570:NOTE REPEAT^,5800:NOTE REPEAT,5870:NOTE REPEAT^,6100:NOTE REPEAT,6170:NOTE REPEAT^,6400:NOTE REPEAT,6470:NOTE REPEAT^,7100:e4:+1,7300:e4:-1,7500:e5:+1,7700:e5:-1,7900:e6:+1,8100:e6:-1,8300:e7:+1,8500:e7:-1"
+    }
+  }
+}

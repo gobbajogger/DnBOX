@@ -2,6 +2,10 @@
 
 The [R22 design guide](../../design/UI-SOURCE-OF-TRUTH.md) and [defect test specification](../../design/UI-DEFECT-TESTS-SPEC.md) define the layout, control ownership, and visual checks. This lane uses the approved shared TUNE shape from [#1031](https://github.com/gobbajogger/DnBOX/pull/1031). The value, unit, and applicable hit cues still come from the control's bound instrument.
 
+## MIX/WAVE follow-up
+
+The waveform layout, broader page review, before-and-after images, and playback evidence are in the [MIX/WAVE layout review](mix-open-layout.md).
+
 ## Flat firmware checkpoint
 
 The owner approved an open layout with small focus rails. [Design review](reopened-r22-review.md) · [Dark before and after](flat-firmware-dark.png) · [Light before and after](flat-firmware-light.png)

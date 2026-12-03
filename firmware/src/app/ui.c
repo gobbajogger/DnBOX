@@ -7579,8 +7579,7 @@ static UI_DRAW void draw_drum_mix(int band, int k)
     }
 }
 
-/* WAVE page: mid-line plot of eng_scope (post-master L+R). Latch ≤10 Hz; skip if shape/write
- * index unchanged so SPI stays calm (Baud Girl FM-1+VA scope policy). No second audio tap. */
+/* WAVE plots the post-master scope ring. Refresh the snapshot at most 10 Hz. */
 static UI_DRAW void draw_master_wave(int band)
 {
     enum { X0=8, W=201, MID=57, AMP=47 };

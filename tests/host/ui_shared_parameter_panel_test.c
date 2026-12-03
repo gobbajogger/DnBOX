@@ -8,7 +8,8 @@ static void shared_plane(void){
  draw_header();draw_main();draw_knobs();
  /* Legitimate sparse-page read-only text may cross a former card seam.
   * Expected ink is explicit; a retained vertical divider must still fail. */
- cv_begin(240,KNOB_H,SOUND_FACE);
+ uint16_t strip_bg=ui.view==V_MIX && page>MIX_FIRST_KIT_PAGE+NKIT ? C_BLACK : SOUND_FACE;
+ cv_begin(240,KNOB_H,strip_bg);
  if(ui.part==PART_BRK&&ui.view==V_SEQ&&cur_page()==0){
   char t[20];
   put_i(put_s(t,"A SLICES "),(int)brk_slice_count(&cur_pat()->brk,0));
@@ -78,7 +79,7 @@ static void break_actual_bank_feedback(void){
   int y=111;
   for(int x=0;x<106;x++){
    CHECK(fb[y*240+(wanted?124:10)+x]==swap16(part_col()));
-   CHECK(fb[y*240+(wanted?10:124)+x]==swap16(SOUND_FACE));
+   CHECK(fb[y*240+(wanted?10:124)+x]==swap16(C_BLACK));
   }
   shot(wanted?"break-playing-B":"break-playing-A");seq.req_stop=1;audio_block();
  }
@@ -93,7 +94,7 @@ static void break_actual_bank_feedback(void){
  for(int x=10;x<116;x++)CHECK(fb[111*240+x]==swap16(part_col()));
  shot("break-stopped-audition-A");engine_brk_live(32,0);audio_block();CHECK(!engine_brk_held());
  draw_main();
- for(int x=10;x<116;x++)CHECK(fb[111*240+x]==swap16(SOUND_FACE));
+ for(int x=10;x<116;x++)CHECK(fb[111*240+x]==swap16(C_BLACK));
 }
 int main(void){
  passive_surface_has_no_outline();flat_surface_contract();bounded_selected_surfaces();break_actual_bank_feedback();
@@ -112,7 +113,7 @@ int main(void){
   pref_set(PR(R_BRKSLICE,0,0,0),mode);audio_block();CHECK(engine_brk_count(0)==(4<<mode));
   for(int page=0;page<(int)(engine_brk_count(0)+7)/8;page++){
    ui.brk_page=page;blit_hash[3]=0;shared_plane();
-   CHECK(fb[(MAIN_Y+BAND_H+30)*240+120]==swap16(SOUND_FACE));
+   CHECK(fb[(MAIN_Y+BAND_H+30)*240+120]==swap16(C_BLACK));
   }
  }
  pref_set(PR(R_BRKSLICE,0,0,0),1);ui.brk_page=0;audio_block();
