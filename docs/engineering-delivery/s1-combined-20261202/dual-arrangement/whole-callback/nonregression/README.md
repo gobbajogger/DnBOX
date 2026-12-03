@@ -65,3 +65,5 @@ this paired screen observed no regression, NOT zero-dropout acceptance,
 release audio approval or assurance of any unmeasured workload.
 
 Exact aligned pairs report sorted newly failed and recovered physical DMA edge IDs, in addition to aggregate counters; any newly failed edge fails the screen even when the total decreased. Likewise, any matched callback that gets an extra guard or firmware XRUN fails. Nonaligned physical intervals remain insufficient evidence.
+
+Callback records must now carry independently bound raw DMA/PCM, physical arm, actual ELF, fixture manifest and runner evidence. See CALLBACK-PROVENANCE.md. The approved native producer still needs matched raw observer A/A and complete observed timing/callback coverage; do not create metadata after capture or infer an absent audio callback.

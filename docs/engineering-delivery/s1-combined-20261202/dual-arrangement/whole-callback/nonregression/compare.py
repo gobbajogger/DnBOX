@@ -2,6 +2,7 @@
 """Compare exact native workload pairs. Never emits release approval."""
 import argparse, hashlib, importlib.util, json, re
 from pathlib import Path
+from provenance import validate as validate_callback_provenance
 
 HALF=2048
 METRICS=("dma_failed_edge_count","guard_activations","firmware_xruns","peak_us")
@@ -72,7 +73,7 @@ def assess(variant,want,side,pins,geometry,scorer):
     insist(r.get("elf_sha256")==pins["elf_by_side"][side][want["model"]],"wrong board image")
     insist(r.get("load_verified") is True,"native load unverified")
     path={k:bound(paths,k,variant["artifact_pins"]) for k in
-          ("pcm","dma","events","callbacks","layout","state","elf")}
+          ("pcm","dma","events","callbacks","layout","state","elf","fixture","runner")}
     insist(sha(path["elf"])==r["elf_sha256"],"wrong actual ELF")
     insist(r.get("state_schema_sha256")==pins["state_schema_sha256"],"unapproved canonical DSP state")
     for k in ("elf_sha256","state_schema_sha256"):
@@ -102,7 +103,12 @@ def assess(variant,want,side,pins,geometry,scorer):
     timing=load(path["callbacks"])
     insist(timing.get("schema_sha256")==pins["callback_schema_sha256"]
            and timing.get("source_sha256")==pins["observer_source_sha256"],"unapproved callback instrumentation")
-    cb=timing["scored_callbacks"]
+    cb=validate_callback_provenance(timing,path,{
+        "elf_sha256":r["elf_sha256"],"fixture_sha256":r["fixture_sha256"],
+        "runner_sha256":r["runner_sha256"],
+        "dma_sha256":variant["artifact_pins"]["dma_sha256"],
+        "pcm_sha256":variant["artifact_pins"]["pcm_sha256"],
+        },failed_edges=set(score["failed_edges"]))
     insist([x.get("edge") for x in cb]==list(range(3,pcm_halves+1)),"missing exact callback coverage")
     insist(all(type(x.get("edge")) is int for x in cb),"noninteger callback edge")
     vals=[integer(x,"render_us",1) for x in cb]
@@ -122,7 +128,7 @@ def assess(variant,want,side,pins,geometry,scorer):
         insist(integer(lay,k)>=v,f"below reserve: {k}")
     end=[i for i in score["failed_edges"]]
     insist(len(end)==len(set(end))==score["dma_failed_edge_count"] and
-           all(type(x) is int and 3<=x<=pcm_halves for x in end), "invalid scored DMA edge set")
+           all(type(x) is int and 0<=x<=pcm_halves for x in end), "invalid scored DMA edge set")
     end.extend(x["edge"] for x in cb if x["guard_activations"] or x["firmware_xruns"])
     return dict(receipt=r, score=score, path=path, events=events, values=vals,
                 first_failure=min(end) if end else None, lay=lay, pcm_halves=pcm_halves,

@@ -1,0 +1,1 @@
+{"event_counts": {"early_lane_a": [12, 12], "early_lane_b": [72, 72], "late_lane_a": [11, 11], "late_lane_b": [66, 66]}, "native_progress_verified": true, "physical_dac_alignment_verified": false, "release_verified": false, "scope": "authored-backend-progress-logical-render-samples", "simultaneous_12_verified": false}
