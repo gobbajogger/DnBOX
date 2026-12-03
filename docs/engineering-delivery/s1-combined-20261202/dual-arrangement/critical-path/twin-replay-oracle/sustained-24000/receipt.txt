@@ -1,0 +1,35 @@
+Pro held dual #827, matched +5 ms transport and both MIDI streams, 24-second window, 100 µs CPU0 debit per eligible B leaf.
+sustained/plus5-c100-pro-replay-p827-827-directpair (1145194289, 2006, 9724, 158247, 1, 0, 232883, 353, 9051, 190, 1, 0, 0) {'eng_guard_count': 0, 'audio_xruns': 0} {'dma_refill_verified': True, 'dma_traced_halves': 2007, 'dma_scored_halves': 2005, 'dma_incomplete_refills': 0, 'dma_late_refills': 0, 'dma_modified_active_banks': 0, 'dma_failed_edge_count': 0, 'dma_first_failed_edge': None} 4ba7f8d51e6c5453103415b6d4c80ed60df91c8a03d76402a36d0aa52781a94f
+scope interior-window edges 1692 failed 0
+exact cadence: anchor=2033021376, period=33423360, n=2007, footer=69147128256
+window refill counters 1692 peak_us 9724 over_10809 0
+guard/xrun start (12527956451, 0, 314, [5357, 0, 0, 0, 313]) window end (69113704902, 0, 2007, [9051, 0, 0, 0, 2006])
+0x1c3b87c []
+0x1c3b600 []
+0x1c3b6f8 []
+scheduler above-debit ticks 0 0
+4362 eligible transfers charged 100 us each; callback reentry adds 5465..28245 ticks
+0x1c3b87c ['dnbox-stage 182248 1c3b87c 0 [0, 0, 0, 0, 0]']
+0x1c3b600 ['dnbox-stage 174457 1c3b600 0 [0, 0, 0, 0, 0]', 'dnbox-stage 987281405 1c3b600 0 [0, 0, 0, 0, 0]']
+0x1c3b6f8 ['dnbox-stage 177495 1c3b6f8 0 [0, 0, 0, 0, 0]']
+max changed bytes 1919
+{"lanes": [{"active_voices": 6, "arp_on": 0, "delay_mix": 0.05512190982699394, "delay_on": 1.0, "kind": 2, "pool_bytes": 2152, "program": 827, "room_mix": 0.1311221420764923, "room_on": 1.0, "roots": [48, 52, 55, 59, 62, 65], "status": 1}, {"active_voices": 6, "arp_on": 0, "delay_mix": 0.05512190982699394, "delay_on": 1.0, "kind": 2, "pool_bytes": 2152, "program": 827, "room_mix": 0.1311221420764923, "room_on": 1.0, "roots": [48, 52, 55, 59, 62, 65], "status": 1}], "load_verified": true, "loops": 5, "peak_909_808_A_B_BREAK": [27131, 17788, 7, 7, 32767], "triggered_909_808": [11, 11]}
+0-runtime    01c61e88..01c63368
+0-Room       01c6d750..01c6df84
+0-Delay      01c6df84..01c6e7ec
+0-pcm arg slot 1 01c75200..01c75600
+0-pcm arg slot 2 01c75600..01c75a00
+1-runtime    01c63368..01c64848
+1-Room       01c6e7ec..01c6f020
+1-Delay      01c6f020..01c6f888
+1-pcm arg slot 1 01c75a00..01c75e00
+1-pcm arg slot 2 01c75e00..01c76200
+01c61e88 held root / stage: [(48, 1), (52, 1), (55, 1), (59, 1), (62, 1), (65, 1)]
+01c63368 held root / stage: [(48, 1), (52, 1), (55, 1), (59, 1), (62, 1), (65, 1)]
+NOR identical
+All USB note tape rows identical to +5 existing fixture
+4ba7f8d51e6c5453103415b6d4c80ed60df91c8a03d76402a36d0aa52781a94f  sustained/plus5-c100-pro-replay-p827-827-directpair/dac.s16le
+e6ef71a4ca124a542ed4b44b9d542d195f6c0a29e1ef0c9dfd8d5c98b398c896  sustained/plus5-c100-pro-replay-p827-827-directpair/dma.jsonl
+f575ee6d31f69aa0a22f588257274da99977b4c689d2cd533f9af56208ff0468  sustained/plus5-c100-pro-replay-p827-827-directpair/flash.bin
+b65a5c0a212bf43bfd805b78fd4f3e21879173d83862d4f7c3adef60f337872e  sustained/plus5-c100-pro-replay-p827-827-directpair/ram.bin
+b79852e7fccae86c30f406b0c2e0c1ca5c7573d62df004f27d640707987f2a35  sustained/fm1-live
