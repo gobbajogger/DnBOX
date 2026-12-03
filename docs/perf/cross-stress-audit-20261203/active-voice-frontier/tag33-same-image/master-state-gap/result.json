@@ -1,0 +1,551 @@
+{
+  "calls": [
+    44,
+    45
+  ],
+  "matched_count": 43,
+  "raw_stereo_equal_all_matched": true,
+  "changes": [
+    {
+      "key": [
+        401,
+        205312,
+        29686240,
+        29687264,
+        24
+      ],
+      "volume_equal": true,
+      "input_equal": true,
+      "output_equal": true,
+      "semantic_prestate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "semantic_poststate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "determinism_candidate": false
+    },
+    {
+      "key": [
+        401,
+        205312,
+        29686336,
+        29687360,
+        24
+      ],
+      "volume_equal": true,
+      "input_equal": true,
+      "output_equal": true,
+      "semantic_prestate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "semantic_poststate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "determinism_candidate": false
+    },
+    {
+      "key": [
+        401,
+        205312,
+        29686432,
+        29687456,
+        24
+      ],
+      "volume_equal": true,
+      "input_equal": true,
+      "output_equal": true,
+      "semantic_prestate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "semantic_poststate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "determinism_candidate": false
+    },
+    {
+      "key": [
+        401,
+        205312,
+        29686528,
+        29687552,
+        24
+      ],
+      "volume_equal": true,
+      "input_equal": true,
+      "output_equal": true,
+      "semantic_prestate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "semantic_poststate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "determinism_candidate": false
+    },
+    {
+      "key": [
+        401,
+        205312,
+        29686624,
+        29687648,
+        24
+      ],
+      "volume_equal": true,
+      "input_equal": true,
+      "output_equal": true,
+      "semantic_prestate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "semantic_poststate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "determinism_candidate": false
+    },
+    {
+      "key": [
+        401,
+        205312,
+        29686720,
+        29687744,
+        24
+      ],
+      "volume_equal": true,
+      "input_equal": true,
+      "output_equal": true,
+      "semantic_prestate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "semantic_poststate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "determinism_candidate": false
+    },
+    {
+      "key": [
+        401,
+        205312,
+        29686816,
+        29687840,
+        24
+      ],
+      "volume_equal": true,
+      "input_equal": true,
+      "output_equal": true,
+      "semantic_prestate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "semantic_poststate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "determinism_candidate": false
+    },
+    {
+      "key": [
+        401,
+        205312,
+        29686912,
+        29687936,
+        24
+      ],
+      "volume_equal": true,
+      "input_equal": true,
+      "output_equal": true,
+      "semantic_prestate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "semantic_poststate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "determinism_candidate": false
+    },
+    {
+      "key": [
+        401,
+        205312,
+        29687008,
+        29688032,
+        24
+      ],
+      "volume_equal": true,
+      "input_equal": true,
+      "output_equal": true,
+      "semantic_prestate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "semantic_poststate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "determinism_candidate": false
+    },
+    {
+      "key": [
+        401,
+        205312,
+        29687104,
+        29688128,
+        24
+      ],
+      "volume_equal": true,
+      "input_equal": true,
+      "output_equal": true,
+      "semantic_prestate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "semantic_poststate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "determinism_candidate": false
+    },
+    {
+      "key": [
+        401,
+        205312,
+        29687200,
+        29688224,
+        16
+      ],
+      "volume_equal": true,
+      "input_equal": true,
+      "output_equal": true,
+      "semantic_prestate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "semantic_poststate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "determinism_candidate": false
+    },
+    {
+      "key": [
+        401,
+        205568,
+        29686240,
+        29687264,
+        24
+      ],
+      "volume_equal": true,
+      "input_equal": true,
+      "output_equal": true,
+      "semantic_prestate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "semantic_poststate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "determinism_candidate": false
+    },
+    {
+      "key": [
+        401,
+        205568,
+        29686336,
+        29687360,
+        24
+      ],
+      "volume_equal": true,
+      "input_equal": true,
+      "output_equal": true,
+      "semantic_prestate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "semantic_poststate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "determinism_candidate": false
+    },
+    {
+      "key": [
+        401,
+        205568,
+        29686432,
+        29687456,
+        24
+      ],
+      "volume_equal": true,
+      "input_equal": true,
+      "output_equal": true,
+      "semantic_prestate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "semantic_poststate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "determinism_candidate": false
+    },
+    {
+      "key": [
+        401,
+        205568,
+        29686528,
+        29687552,
+        24
+      ],
+      "volume_equal": true,
+      "input_equal": true,
+      "output_equal": true,
+      "semantic_prestate_diffs": [
+        [
+          "gr_view display meter",
+          1,
+          [
+            92
+          ]
+        ]
+      ],
+      "semantic_poststate_diffs": [],
+      "determinism_candidate": false
+    }
+  ],
+  "normalized_split": {
+    "key": [
+      400,
+      205190
+    ],
+    "chunks": [
+      [
+        26
+      ],
+      [
+        24,
+        2
+      ]
+    ],
+    "identical_stereo_inputs_outputs": true,
+    "identical_before_split_state": true,
+    "final_meter_word": [
+      "0x412c8f06",
+      "0x41207ac6"
+    ]
+  },
+  "unmatched": [
+    {
+      "key": [
+        400,
+        205190,
+        29687160,
+        29688184,
+        24
+      ],
+      "counts": [
+        0,
+        1
+      ]
+    },
+    {
+      "key": [
+        400,
+        205190,
+        29687160,
+        29688184,
+        26
+      ],
+      "counts": [
+        1,
+        0
+      ]
+    },
+    {
+      "key": [
+        400,
+        205190,
+        29687256,
+        29688280,
+        2
+      ],
+      "counts": [
+        0,
+        1
+      ]
+    }
+  ],
+  "witness": {
+    "observe": {
+      "ordered_sha256": [
+        "cc53c30de33a7802c912310180da5a82596af51903d5d8965684fd6493bfb891",
+        "e518f2514293edfe097b4bd8fcfa05348db2de615c4e5480f1ddfca76d3a76e2",
+        "d710e2ef2911b2fb2b91a64c5345c1660c953168c7f1bc3d7dea62a3595902a2",
+        "691a8fefe0495b7204b2eb0ee7034b0002f063820b8173b1327a23872e8cffee"
+      ],
+      "pcm_sha256": "ede61d02bb256d00e3062b131f899f269c175e4d559a18deac4f4397846d8605",
+      "ram_sha256": "ea36f4e5c8c8feab93e0067b44c5e3ff275ed2e9591f659b0933a2039cce7efe"
+    },
+    "fallback": {
+      "ordered_sha256": [
+        "cc53c30de33a7802c912310180da5a82596af51903d5d8965684fd6493bfb891",
+        "824f81813edf41a1fbdcf58663430634ee97953a146c46383e04dfb4eeba4b7f",
+        "d710e2ef2911b2fb2b91a64c5345c1660c953168c7f1bc3d7dea62a3595902a2",
+        "bb5d2147b22e9e9b3df0d1ee29c78e9305575dcaf4e172ba1b354776996d3bbf"
+      ],
+      "pcm_sha256": "630c3558ad082c3bbded38a84c4e4292bf566fc60b31dc1af3c4e82088401067",
+      "ram_sha256": "eded0d893e0b9f296a4da9c1a24d89022f53af220aaf474a7b10064d627207a3"
+    }
+  }
+}

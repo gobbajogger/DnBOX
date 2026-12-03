@@ -1,0 +1,85 @@
+--- a/crates/fm1-core/src/lib.rs
++++ b/crates/fm1-core/src/lib.rs
+@@ -968,7 +968,7 @@
+                     // plain micro-op: cannot start or end a pair, block or loop
+                     if COST {
+                         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++                        if matches!(pc, 0x01c0ca0c | 0x01c0ceec | 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+                     }
+@@ -982,7 +982,7 @@
+                     sync!();
+                     if COST {
+                         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++                        if matches!(pc, 0x01c0ca0c | 0x01c0ceec | 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+                     }
+@@ -1503,7 +1503,7 @@
+         let (fast, len) = (self.icache[slot].fast, self.icache[slot].len);
+         let named = self.icache_x[slot].map(|x| (x.entry.name, x.win));
+         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++                        if matches!(pc, 0x01c0ca0c | 0x01c0ceec | 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+         self.step_one(bus)?;
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -1463,6 +1463,53 @@
+ 
+     #[inline(always)]
+     fn observe_dnbox_entry(&mut self, pc:u32, regs:&[u32;16]) {
++        // Passive master instrumentation for exact 2c05d9... replay only.
++        if matches!(pc,0x01c0ca0c|0x01c0ceec) {
++            static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++            if !*ON.get_or_init(|| std::env::var_os("FM1_DNBOX_MASTER_GAP_2C05").is_some()) {return;}
++            if self.core1_charging {return;}
++            let raw=|a:u32|self.ram.read32(a-RAM_BASE);
++            let h=raw(0x01c7c0dc);
++            let seq=raw(0x01c3b868);
++            let active=matches!(h,400|401) && (204800..=205824).contains(&seq) && raw(0x01c7c0e8)==1;
++            std::thread_local! {
++                static GAP_OPEN: std::cell::Cell<Option<(u32,u32,u32,u32,u32,u32)>> = const {std::cell::Cell::new(None)};
++                static GAP_ROWS: std::cell::Cell<u32> = const {std::cell::Cell::new(0)};
++            }
++            if !active && GAP_OPEN.with(|s|s.get().is_none()) {return;}
++            if raw(0x01c52794)!=0xffc07e80 {eprintln!("dnbox-master-gap-error,alias");return;}
++            let hash=|addr:u32,n:u32| {
++                let mut x=0xcbf29ce484222325u64;
++                for i in 0..n {x=(x ^ u64::from(raw(addr+4*i))).wrapping_mul(0x100000001b3);}
++                x
++            };
++            let ctx=if pc==0x01c0ca0c {
++                let (l,r,n)=(regs[1],regs[2],regs[3]);
++                if regs[0]!=0x01c6d374 || n==0||n>256 ||
++                    ![l,r].into_iter().all(|v|v&3==0 && v>=RAM_BASE && v<=0x01c80000-4*n) ||
++                    !active || GAP_OPEN.with(|s|s.get().is_some()) {
++                    eprintln!("dnbox-master-gap-error,abi,{h},{seq},{l:08x},{r:08x},{n}");
++                    return;
++                }
++                let v=(h,seq,l,r,n,raw(0x01c3b8c4));
++                GAP_OPEN.with(|s|s.set(Some(v)));
++                v
++            } else {
++                let Some(v)=GAP_OPEN.with(|s|s.take()) else {return;};
++                if !active || (h,seq)!=(v.0,v.1) {eprintln!("dnbox-master-gap-error,unpaired");return;}
++                v
++            };
++            let id=GAP_ROWS.with(|s|{let n=s.get();s.set(n+1);n});
++            if id>=192 {eprintln!("dnbox-master-gap-error,overflow");return;}
++            let (h,seq,l,r,n,vol)=ctx;
++            let data:Vec<u32>=(0..166).map(|j|raw(0x01c6d374+4*j)).collect();
++            let lhash=hash(l,n); let rhash=hash(r,n);
++            let lf:Vec<u32>=(0..n).map(|j|raw(l+4*j)).collect();
++            let rf:Vec<u32>=(0..n).map(|j|raw(r+4*j)).collect();
++            eprintln!("dnbox-master-gap,{id},{},{h},{seq},{l:08x},{r:08x},{n},{vol:08x},{lhash:016x},{rhash:016x},{:?},{:?},{:?}",
++                      if pc==0x01c0ca0c {"in"} else {"out"},data,lf,rf);
++            return;
++        }
+         if matches!(pc,0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+             DNBOX_QUIET.with(|p| {
+                 let mut p=p.borrow_mut();
