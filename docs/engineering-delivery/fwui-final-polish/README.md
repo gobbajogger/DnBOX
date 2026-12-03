@@ -14,6 +14,7 @@ The five pairs of example frames use the production host renderer at native 240 
 | Geometry | 1,550 frames per theme, zero findings, 249 active 808/909 glyph raster checks per theme. |
 | Additional palettes | The same host geometry walk passed 1,550 frames each in Amber, Cyan, Red, and Mono. This checks geometry with their actual palette tokens. |
 | Glyph fixture | 342 mapped slots across 96 pages. The new native raster check rejects hard-edged diagonal pictograms at scales 1–3 and keeps the square stop icon crisp. |
+| Painter inventory | Both Clip Keys canvas variants are indexed. The host run passed 1,705 frames, including all 17 Clip Keys field states, and observed 112 of 164 renderer entries. |
 | Startup and recovery routes | Startup passed 18 named host states. Recovery passed 42 host frames, with 33 exact archived pixel matches. |
 | AMP fixture | 170 focused graph and focus checks passed. Missing and static graph controls were rejected. |
 | Independent browser review | 192 pixel-exact comparisons across both revisions and themes at 1440 × 900, 390 × 844, and 844 × 390. The LCD remained visible in every case. |

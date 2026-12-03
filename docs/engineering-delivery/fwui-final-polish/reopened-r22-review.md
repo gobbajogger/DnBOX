@@ -14,7 +14,7 @@ The current geometry walker passed in both palettes, with 1,550 native frames, 4
 | GREEN, AMBER, CYAN, RED, MONO and LIGHT | Review contrast across all six foreground palettes on actual adjacent RGB565 surfaces. Keep the full geometry sweeps for the default and light surfaces. |
 | Glyphs outside active drum captures | Check a live atlas covering controls, transport, battery, warnings, modulation, navigation and controller glyphs at the sizes in which they ship. Add evidence for optical centering and role accuracy. |
 
-The source-derived painter inventory currently stops at the Clip Keys small/full-canvas conditional layout. The geometry and startup captures are available independently. Closing the source inventory gap requires a branch-aware audit that preserves coverage of both render variants.
+The painter inventory now records separate full-canvas and banded Clip Keys renderers. The host runner passed 1,705 frames, including all 17 Clip Keys field states, and observed 112 of 164 renderer entries. The report lists the remaining 52 entries as unobserved.
 
 The nightly-direct profiles reproduced both native links at the baseline, with 52 B and 64 B of XIP free on Elite and Pro respectively. Both reported a 688 B pool margin after the 8,192 B reserve. The ordinary build command without the nightly-direct profile overflowed the pool on both models.
 

@@ -14,7 +14,57 @@ def masked(text):
     pattern=r'/\*[\s\S]*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\''
     return re.sub(pattern,lambda m:''.join('\n' if c=='\n' else ' ' for c in m[0]),text)
 
+CANVAS_IF = re.compile(r'^\s*#\s*if\s+(!?)X0X_UI_SMALL_CANVAS\s*$')
+DIRECTIVE = re.compile(r'^\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b')
+
+def project_canvas(text, banded):
+    """Mask only Clip Keys canvas alternatives, preserving source offsets."""
+    output = []
+    branches = []
+    active = True
+    for line, clean in zip(text.splitlines(keepends=True), masked(text).splitlines(keepends=True)):
+        directive = DIRECTIVE.match(clean)
+        keep = active
+        if directive:
+            op = directive[1]
+            if op in ('if', 'ifdef', 'ifndef'):
+                condition = CANVAS_IF.match(clean)
+                selected = None if condition is None else banded != bool(condition[1])
+                branches.append((active, selected))
+                if selected is not None:
+                    active = active and selected
+                    keep = False
+            elif op in ('elif', 'else'):
+                parent, selected = branches[-1]
+                if selected is not None:
+                    if op == 'elif':
+                        raise ValueError('unsupported Clip Keys canvas elif')
+                    active = parent and not selected
+                    keep = False
+            else:
+                parent, selected = branches.pop()
+                active = parent
+                if selected is not None:
+                    keep = False
+        output.append(line if keep else ''.join('\n' if c == '\n' else ' ' for c in line))
+    return ''.join(output)
+
 def functions(path, text):
+    if Path(path).name not in ('main_fm1.c', 'ui.c') or not any(CANVAS_IF.match(line) for line in masked(text).splitlines()):
+        return lexical_functions(path, text)
+    full = lexical_functions(path, project_canvas(text, False))
+    by_opening = {row['opening']: row for row in full}
+    for row in lexical_functions(path, project_canvas(text, True)):
+        shared = by_opening.get(row['opening'])
+        if shared is None:
+            row['id'] += '@banded'
+            full.append(row)
+        else:
+            shared['calls'] = sorted(set(shared['calls']) | set(row['calls']))
+            shared['end'] = max(shared['end'], row['end'])
+    return sorted(full, key=lambda row: row['opening'])
+
+def lexical_functions(path, text):
     clean=masked(text)
     # Function definitions only: declarations, control statements, macros and
     # initializer braces do not match the required return type at line start.
