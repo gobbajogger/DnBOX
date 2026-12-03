@@ -1,0 +1,147 @@
+{
+  "raw_parity": true,
+  "range": "18185819704:18225531296",
+  "lines": 573,
+  "per_core": {
+    "0": {
+      "total": 611,
+      "max_cost_us": 509.1666666666667,
+      "top": [
+        [
+          "run_job",
+          39
+        ],
+        [
+          "drain",
+          20
+        ],
+        [
+          "render_sub_jobs",
+          19
+        ],
+        [
+          "breaks_render_main",
+          19
+        ],
+        [
+          "bass_render_job",
+          16
+        ],
+        [
+          "fx_delay",
+          15
+        ],
+        [
+          "kit_mono_direct",
+          11
+        ],
+        [
+          "unmapped",
+          10
+        ],
+        [
+          "plan_pick",
+          9
+        ],
+        [
+          "bfx_send_shape",
+          7
+        ],
+        [
+          "s_brk",
+          7
+        ],
+        [
+          "arp_adopt/arp_tempo/chi_col_bits/chi_col_u16",
+          6
+        ],
+        [
+          "S1Sequencer_setStep/bass_preset_boundary/track_sound/voice_to_free",
+          6
+        ],
+        [
+          "mix_settled_bass",
+          6
+        ],
+        [
+          "x0x_smp_crash",
+          6
+        ],
+        [
+          "x0x_smp_ride",
+          6
+        ]
+      ]
+    },
+    "1": {
+      "total": 301,
+      "max_cost_us": 250.83333333333334,
+      "top": [
+        [
+          "bank_block",
+          30
+        ],
+        [
+          "unmapped",
+          22
+        ],
+        [
+          "tom_body_run",
+          17
+        ],
+        [
+          "lane_mix",
+          14
+        ],
+        [
+          "sd_tick",
+          13
+        ],
+        [
+          "bd_tick",
+          12
+        ],
+        [
+          "tom_tick_mode",
+          11
+        ],
+        [
+          "cy_combine",
+          11
+        ],
+        [
+          "cb_run",
+          10
+        ],
+        [
+          "cy_body",
+          10
+        ],
+        [
+          "d8_render",
+          9
+        ],
+        [
+          "voice_run",
+          8
+        ],
+        [
+          "run_job",
+          7
+        ],
+        [
+          "cy_sustain",
+          7
+        ],
+        [
+          "fx_delay",
+          7
+        ],
+        [
+          "hat_split_gate",
+          6
+        ]
+      ]
+    }
+  }
+}

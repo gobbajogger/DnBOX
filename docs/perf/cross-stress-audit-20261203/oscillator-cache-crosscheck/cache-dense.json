@@ -1,0 +1,147 @@
+{
+  "raw_parity": true,
+  "range": "19054823539:19098253655",
+  "lines": 640,
+  "per_core": {
+    "0": {
+      "total": 603,
+      "max_cost_us": 502.5,
+      "top": [
+        [
+          "run_job",
+          44
+        ],
+        [
+          "render_sub_jobs",
+          21
+        ],
+        [
+          "drain",
+          21
+        ],
+        [
+          "breaks_render_main",
+          19
+        ],
+        [
+          "midi_in",
+          17
+        ],
+        [
+          "bass_render_job",
+          15
+        ],
+        [
+          "kit_mono_direct",
+          12
+        ],
+        [
+          "drum909_trigger",
+          8
+        ],
+        [
+          "arp_adopt/arp_tempo/chi_col_bits/chi_col_u16",
+          7
+        ],
+        [
+          "plan_pick",
+          7
+        ],
+        [
+          "S1Sequencer_setStep/bass_preset_boundary/track_sound/voice_to_free",
+          7
+        ],
+        [
+          "fm1_input_tick",
+          7
+        ],
+        [
+          "original_rec_recover_off",
+          6
+        ],
+        [
+          "LCD_SEQ/SMK_LEDC",
+          6
+        ],
+        [
+          "x0x_smp_ride",
+          6
+        ],
+        [
+          "unmapped",
+          5
+        ]
+      ]
+    },
+    "1": {
+      "total": 394,
+      "max_cost_us": 328.33333333333337,
+      "top": [
+        [
+          "unmapped",
+          37
+        ],
+        [
+          "bank_block",
+          30
+        ],
+        [
+          "fx_delay",
+          26
+        ],
+        [
+          "rs_tick",
+          16
+        ],
+        [
+          "run_job",
+          14
+        ],
+        [
+          "hat_run",
+          12
+        ],
+        [
+          "sd_tick",
+          11
+        ],
+        [
+          "tom_tick_mode",
+          11
+        ],
+        [
+          "cp_split_source",
+          11
+        ],
+        [
+          "lane_mix",
+          11
+        ],
+        [
+          "voice_run",
+          10
+        ],
+        [
+          "fxbus_process_st",
+          9
+        ],
+        [
+          "cb_run",
+          9
+        ],
+        [
+          "cp_run",
+          9
+        ],
+        [
+          "cy_body",
+          9
+        ],
+        [
+          "bd_tick",
+          9
+        ]
+      ]
+    }
+  }
+}
