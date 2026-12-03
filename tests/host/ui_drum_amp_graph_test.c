@@ -32,10 +32,14 @@ static void kick_amp_focus(int page)
         palette_set(theme ? 5 : 0);
         draw_main();
         draw_knobs();
-        uint16_t focus = swap16(theme ? SOUND_SELECT : RGB(36,48,54));
-        CHECK(fb[78 * 240 + 100] == focus);
-        /* The decay readout sits in a compact selected row. Reserve the
-         * rest of the height for the lower LEVEL/TIME graph. */
+        uint16_t focus = swap16(SOUND_AMBER);
+        for (int y=71; y<79; y++) {
+            CHECK(fb[y * 240 + 6] == focus);
+            CHECK(fb[y * 240 + 7] == focus);
+            CHECK(fb[y * 240 + 100] == swap16(SOUND_BASE));
+        }
+        CHECK(fb[70 * 240 + 6] != focus);
+        CHECK(fb[79 * 240 + 6] != focus);
         CHECK(fb[95 * 240 + 220] != focus);
     }
     palette_set(0);
