@@ -1,0 +1,175 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -3414,6 +3414,88 @@
+ }
+ #endif
+ 
++/* Host proof payload only, temporary native diagnostic. No playback recovery. */
++#if DNBOX_DIAG_S1_WET_SAVE_COST
++#if !defined(__PI32V2__) || defined(X0X_HOST) || !S1C_RVB || S1C_RVB_DEC != 2 || !S1C_RVB_NOMOD || !S1C_EXT || !S1C_FAST || !S1C_NO_SEQ || S1C_HFR || S1C_BUSFX || !DNBOX_DIAG_S1_ROOM_SPAN || !DNBOX_S1_SKIP_FIXED || !DNBOX_DIAG_S1_FIXED_WET_COEFFS || !DNBOX_S1_ROOM_MONO_INPUT || WAP_L0 != 31 || WAP_L1 != 73 || WAP_L2 != 131
++#error "wet save diagnostic requires pinned Pi32 private fixed Room"
++#endif
++/* Defined in engine.c; the sole writer is the lane B job entry/exit. */
++extern const s1c *volatile s1_wet_save_owner;
++extern volatile uint32_t eng_stage;
++extern float eng_bass_buf[4][256];
++extern void plat_cpu2_sync(void);
++#define WET_FIELDS(X) X(hp_y) X(hpk) X(cmp) X(ra) X(r0) X(r1) X(rk) X(wid.w) X(rv.w) X(rv.bn) X(rv.lp) X(rv.fb) X(rv.g) X(rv.d)
++#define WET_BYTES(f) +sizeof (((s1c*)0)->f)
++enum { WET_LIVE=0 WET_FIELDS(WET_BYTES), WET_STAGE=128, WET_WIDEN=470 };
++#undef WET_BYTES
++_Static_assert(WET_LIVE==236 && sizeof(void*)==4, "pinned typed write set / target ABI");
++typedef struct {
++    unsigned char live[WET_LIVE], st[WET_STAGE], widen[WET_WIDEN], blocks[4][8][17];
++} s1_wet_undo_cost_payload;
++_Static_assert(sizeof(s1_wet_undo_cost_payload)==1378, "raw wet snapshot bytes");
++_Static_assert(2*256*sizeof(float)>=1378, "bounded A planar donor");
++
++/* Separate cold XIP; invoked by absolute entry. Entry/return and stamp
++ * nop are observer boundaries; no guest timer or full-journal checksum. */
++static __attribute__((noinline,cold)) void
++s1_wet_snapshot_save(const s1c *s, unsigned n)
++{
++    const s1u_rvb *r=&s->rv;
++    if (!r->off || !r->m || !s->wid.buf || !s->wid.len ||
++        r->off[0] || r->off[4]!=1856 || r->e!=r->m+1856 ||
++        (const void *)r->st!=(const void *)(r->e+116) ||
++        s->wid.len[0]!=31 || s->wid.len[1]!=73 || s->wid.len[2]!=131 ||
++        (unsigned)s->rk>=2u || n<16u || n>256u)
++        return;
++    for (unsigned i=0;i<4u;i++) {
++        const int len=r->off[i+1]-r->off[i];
++        if (len<128 || (len&15) || (unsigned)r->w[i]>=(unsigned)len ||
++            r->bn[i]!=(r->w[i]&15)) return;
++    }
++
++    /* Access the original float-array object representation via char.
++     * All byte offsets bounded to the first two (A) planes. No struct
++     * lvalue aliases the array and no C0-written region is borrowed live. */
++    unsigned char *const dst=(unsigned char *)&eng_bass_buf;
++    unsigned char *p=dst;
++#define WO(f) __builtin_offsetof(s1c,f)
++#define WN(f) sizeof s->f
++#define ADJ(a,b) _Static_assert(WO(a)+WN(a)==WO(b),"wet journal layout")
++    ADJ(hp_y,cmp); ADJ(ra,r0); ADJ(r0,r1); ADJ(r1,rk);
++    ADJ(rv.g,rv.d); ADJ(rv.d,rv.lp);
++#undef ADJ
++#define WSAVE(f,n) do { memcpy(p,(const unsigned char *)s+WO(f),(n));p+=(n); } while(0)
++    WSAVE(hp_y,WN(hp_y)+WN(cmp)); WSAVE(hpk,WN(hpk));
++    WSAVE(ra,WN(ra)+WN(r0)+WN(r1)+WN(rk)); WSAVE(wid.w,WN(wid.w));
++    WSAVE(rv.w,WN(rv.w)); WSAVE(rv.bn,WN(rv.bn));
++    WSAVE(rv.g,WN(rv.g)+WN(rv.d)+WN(rv.lp)); WSAVE(rv.fb,WN(rv.fb));
++#undef WSAVE
++#undef WN
++#undef WO
++    memcpy(dst+WET_LIVE,r->st,WET_STAGE);
++    memcpy(dst+WET_LIVE+WET_STAGE,s->wid.buf,WET_WIDEN);
++    const unsigned steps=(n+(unsigned)s->rk)>>1;
++    for (unsigned i=0;i<4u;i++) {
++        const unsigned len=r->off[i+1]-r->off[i], off=r->off[i];
++        unsigned k=(unsigned)r->w[i]&~15u;
++        const unsigned count=(((unsigned)r->w[i]&15u)+steps)>>4;
++        for (unsigned b=0;b<count;b++) {
++            unsigned char *rec=dst+WET_LIVE+WET_STAGE+WET_WIDEN+(8u*i+b)*17u;
++            memcpy(rec,r->m+off+k,16);
++            rec[16]=(unsigned char)r->e[(off+k)>>4];
++            k+=16;
++            if(k==len)k=0;
++        }
++    }
++    /* Only publication to the passive verifier: the opaque memory
++     * barrier makes the complete buffer escape without a runtime scan. */
++    /* One completion marker, never scan the journal. Confirm actual
++     * unique instruction PC in the linked observer manifest. */
++    __asm__ volatile ("nop" : : "r"(dst) : "memory");
++}
++#undef WET_FIELDS
++#endif
++
+ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+ {
+     unsigned f, i;
+@@ -4317,8 +4399,19 @@
+ #endif
+     }
+ #if DNBOX_DIAG_S1_ROOM_SPAN
+-    if (defer_room)
++    if (defer_room) {
++#if DNBOX_DIAG_S1_WET_SAVE_COST
++        if (s1_wet_save_owner==s && eng_stage==3u) {
++            /* Current span: C0 stage==3 was exported after its A mix
++             * barrier; C1 B return/ACK precedes the next span reset.
++             * Never spin for a donor or reuse a plane otherwise. */
++            FM1_XIP_ENTRY(plat_cpu2_sync)();
++            if (eng_stage==3u && s1_wet_save_owner==s)
++                FM1_XIP_ENTRY(s1_wet_snapshot_save)(s,n);
++        }
++#endif
+         finish_room_span(s, &span, outl, outr, outl, outr, 0, n);
++    }
+     room_twin = span.room_twin;
+ #endif
+ #if DNBOX_DIAG_CENTERED_FX && S1C_FAST && S1C_NO_SEQ && !S1C_BUSFX
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -2668,11 +2668,19 @@
+ static uint8_t d808_was_active;
+ /* each bass's L/R, and bass B's own workspace (A keeps original_workspace): XPOOL, which
+  * either core may write (core 0's stacks are closed to core 1's writes, fm1_guard.h) */
+-static float eng_bass_buf[2 * NBASS][256] X0X_XPOOL;
++#if DNBOX_DIAG_S1_WET_SAVE_COST
++_Static_assert(NBASS==2, "A planes occupy exactly the first half of the donor");
++#else
++static
++#endif
++float eng_bass_buf[2 * NBASS][256] X0X_XPOOL;
+ static engine_render_workspace original_workspace_b X0X_XPOOL;
+ static uint32_t bass_quiet_next[NBASS];               /* the quiet count after this stretch's render */
+ static uint8_t bass_render_ok[NBASS];
+-static volatile uint32_t eng_stage;                    /* mixes done this stretch: 1 909, 2 808, 3 basses */
++#if !DNBOX_DIAG_S1_WET_SAVE_COST
++static
++#endif
++volatile uint32_t eng_stage;                    /* mixes done this stretch: 1 909, 2 808, 3 basses */
+ static volatile uint8_t eng_c1_next;                   /* core 1: the next of its jobs to start */
+ static uint8_t eng_c1_mask;                            /* jobs on core 1 this stretch (bit per JB_*) */
+ static uint8_t eng_plan;                               /* the plan in force (the same bits) */
+@@ -2940,6 +2948,12 @@
+     return 1;
+ }
+ #endif
++#if DNBOX_DIAG_S1_WET_SAVE_COST
++#if !defined(__PI32V2__) || !X0X_S1C || !DNBOX_S1_WORK_SPLIT
++#error "wet save diagnostic requires the native split owner"
++#endif
++const s1c *volatile s1_wet_save_owner X0X_POOL;
++#endif
+ static int bass_render_job(int bv, int core, unsigned n, float *bl, float *br)
+ {
+         PROF_T(pb);
+@@ -2982,8 +2996,25 @@
+         }
+ #endif
+ #endif
++#if DNBOX_DIAG_S1_WET_SAVE_COST
++        /* Only the natural core1 808+B dispatch, its exact part and planes.
++         * Revoke on C0 fallback B entry even if failed C1 never returned. */
++        if (bv==1) s1_wet_save_owner = core==1 &&
++            eng_c1_mask==((1u<<JB_808)|(1u<<JB_B)) && eng_c1_next==JB_B &&
++            bl==eng_bass_buf[2] && br==eng_bass_buf[3] &&
++            original_bass[1].kind==ORIGINAL_SOUND_SYNTHONE &&
++            original_bass[1].dsp.synthone.program==626 &&
++            original_bass[1].dsp.synthone.arena &&
++            (const void *)original_bass[1].dsp.synthone.e.rv.m==
++                (const void *)original_bass[1].dsp.synthone.arena &&
++            original_bass[1].dsp.synthone.e.wid.buf==original_bass[1].dsp.synthone.wbuf
++            ? &original_bass[1].dsp.synthone.e : 0;
++#endif
+         int status = FM1_RUNTIME_CONTROL_ENTRY(original_runtime_render)(&original_bass[bv], bv ? &original_workspace_b.render : &original_workspace.render,
+                                              bl, br, n);
++#if DNBOX_DIAG_S1_WET_SAVE_COST
++        if (bv==1) s1_wet_save_owner=0;
++#endif
+ #if DNBOX_S1_WORK_SPLIT && X0X_S1C
+ #if DNBOX_S1_LAZY_PEER
+         if (lazy_split) s1c_split_enable(0,0);
