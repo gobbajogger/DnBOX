@@ -1,0 +1,34 @@
+[
+  {
+    "half": 400,
+    "spans": [
+      {
+        "ack_job": 1763,
+        "next_job": 1764,
+        "upper_ticks": 966299
+      },
+      {
+        "ack_job": 1765,
+        "next_job": 1766,
+        "upper_ticks": 334879
+      }
+    ],
+    "upper_us": 451.79791666666665
+  },
+  {
+    "half": 348,
+    "spans": [
+      {
+        "ack_job": 1502,
+        "next_job": 1503,
+        "upper_ticks": 851412
+      },
+      {
+        "ack_job": 1504,
+        "next_job": 1505,
+        "upper_ticks": 342447
+      }
+    ],
+    "upper_us": 414.534375
+  }
+]
