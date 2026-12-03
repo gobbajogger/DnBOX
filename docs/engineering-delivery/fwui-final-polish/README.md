@@ -2,6 +2,24 @@
 
 The [R22 design guide](../../design/UI-SOURCE-OF-TRUTH.md) and [defect test specification](../../design/UI-DEFECT-TESTS-SPEC.md) define the layout, control ownership, and visual checks. This lane uses the approved shared TUNE shape from [#1031](https://github.com/gobbajogger/DnBOX/pull/1031). The value, unit, and applicable hit cues still come from the control's bound instrument.
 
+## Flat firmware checkpoint
+
+The owner approved an open layout with small focus rails. [Design review](reopened-r22-review.md) · [Dark before and after](flat-firmware-dark.png) · [Light before and after](flat-firmware-light.png)
+
+The five pairs of example frames use the production host renderer at native 240 × 240. The firmware opens drum and synth banks, removes per-row settings cards, and keeps a boundary for the shared physical controls. Steady tuning shows a level and 909 KICK TUNE keeps its engine sweep. The glyph atlas shades diagonal steps while leaving straight edges crisp.
+
+| Evidence | Result |
+| --- | --- |
+| Firmware source | `a5af30960b2086d307837d35af52d3cbb2024faa`. The follow-up `09dc8f2d` changes the AMP test only. |
+| Geometry | 1,550 frames per theme, zero findings, 249 active 808/909 glyph raster checks per theme. |
+| Glyph fixture | 342 mapped slots across 96 pages. The new native raster check rejects hard-edged diagonal pictograms at scales 1–3 and keeps the square stop icon crisp. |
+| AMP fixture | 170 focused graph and focus checks passed. Missing and static graph controls were rejected. |
+| Independent browser review | 192 pixel-exact comparisons across both revisions and themes at 1440 × 900, 390 × 844, and 844 × 390. The LCD remained visible in every case. |
+| Canvas replay | Playback raster, Clip Keys render, and Synth One tape tests passed. |
+| Native links | Elite 84 B and Pro 96 B free XIP. Both retain 688 B pool margin above the 8,192 B reserve. Both native package integrity probes passed. |
+
+The geometry report only covers the states it reaches. The full painter inventory, remaining physical routes, palette-by-palette inspection, full integration gate, and device checks remain open. No release or integration merge is represented by this checkpoint.
+
 ## Native renders
 
 The dark comparisons use the stacked draft [`4dd23698`](https://github.com/gobbajogger/DnBOX/commit/4dd236988a945f409d68c57cf6bef8b8999b218d) and the lane's host renderer. Each full frame is 240 × 240. The Clip Keys samples show the settings and bottom-strip regions at their native dimensions.

@@ -1,0 +1,40 @@
+{
+  "pass": true,
+  "shell_sha256": {
+    "index.html": "f71232cecb99b66ef3ae8512f047e27bde4ff4a7a70c40c49614db0b7d6861df",
+    "style.css": "f9d8c09ebe689442f027b038482488a6e02db255db7553127b92b907b68cd5b8"
+  },
+  "compared": 192,
+  "viewports": [
+    [
+      1440,
+      900
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      844,
+      390
+    ]
+  ],
+  "screens": [
+    "view-00-part-00-voice-00-page-00",
+    "view-01-part-01-voice-00-page-00",
+    "view-01-part-00-voice-00-page-01",
+    "view-01-part-04-voice-00-page-00",
+    "view-02-part-02-voice-00-page-00",
+    "view-03-part-00-voice-00-page-00",
+    "view-04-part-00-voice-00-page-00",
+    "view-06-part-00-voice-00-page-00",
+    "view-07-part-00-voice-00-page-00",
+    "view-08-part-00-voice-00-page-00",
+    "modal-0",
+    "global-section-0-row-00",
+    "list-view-00-part-00-voice-00-row-00",
+    "help-view-0-part-0-button-0",
+    "engine-0-part-2-page-0",
+    "engine-1-part-2-page-1"
+  ]
+}
