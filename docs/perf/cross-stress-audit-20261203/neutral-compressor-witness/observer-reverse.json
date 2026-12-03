@@ -1,0 +1,42 @@
+[
+  {
+    "core": 0,
+    "total": 3072,
+    "admitted": 0,
+    "fraction": 0.0,
+    "exclusive_reasons": {
+      "1": 3072
+    },
+    "owner_addresses": [
+      "1c61e88"
+    ],
+    "voice_addresses": [
+      "1c621d0",
+      "1c62288",
+      "1c62340",
+      "1c623f8",
+      "1c624b0",
+      "1c62568"
+    ]
+  },
+  {
+    "core": 1,
+    "total": 3072,
+    "admitted": 0,
+    "fraction": 0.0,
+    "exclusive_reasons": {
+      "1": 3072
+    },
+    "owner_addresses": [
+      "1c63368"
+    ],
+    "voice_addresses": [
+      "1c636b0",
+      "1c63768",
+      "1c63820",
+      "1c638d8",
+      "1c63990",
+      "1c63a48"
+    ]
+  }
+]
