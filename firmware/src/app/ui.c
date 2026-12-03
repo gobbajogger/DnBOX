@@ -6459,7 +6459,7 @@ static int steps_len(void)
 }
 
 /* -------------------------------------------------------------- header --- */
-/* Horizontal runs keep the small-cell atlas cheap to paint at either scale. */
+/* Rasterize the nine-cell atlas at the display's three native sizes. */
 static UI_DRAW void ui_pictogram(int x,int y,int glyph,int scale,uint16_t ink)
 {
 #if X0X_CANVAS_TAPE
@@ -6468,30 +6468,32 @@ static UI_DRAW void ui_pictogram(int x,int y,int glyph,int scale,uint16_t ink)
     /* UI_G_COUNT: a page panel's foot under the readout (panel_foot, last row y+8) */
     if (glyph==UI_G_COUNT) { panel_foot(x,y+8); return; }
     if ((unsigned)glyph>=UI_G_COUNT || scale<1 || scale>3) return;
-    for (int row=0;row<9;row++) {
-        unsigned bits=ui_pictogram_row(glyph,row);
-        unsigned above=row ? ui_pictogram_row(glyph,row-1) : 0;
+    unsigned above=0,bits=ui_pictogram_row(glyph,0);
+    for (int row=0;row<9;row++,y+=scale) {
         unsigned below=row<8 ? ui_pictogram_row(glyph,row+1) : 0;
-        for (int col=0;col<9;) {
-            unsigned bit=1u<<(8-col);
-            if (!(bits & bit)) {
-                /* A diagonal step meets an empty cell at a corner. Shade that
-                 * corner only, preserving opaque runs and aligned straight edges. */
-                for (int corner=0;corner<4;corner++) {
-                    int right=corner&1, lower=corner>>1;
-                    if (!(bits & (right ? bit>>1 : bit<<1)) ||
-                        !((lower ? below : above) & bit)) continue;
-                    px_blend(x+col*scale+right*(scale-1),
-                             y+row*scale+lower*(scale-1),ink,4);
-                    if (scale==1) break;
-                }
-                col++;
+        int cell=x;
+        for (unsigned bit=256;bit;bit>>=1,cell+=scale) {
+            if (bits & bit) {
+                cv_rect(cell,y,scale,scale,ink);
                 continue;
             }
-            int start=col;
-            do { col++; } while (col<9 && (bits & (1u<<(8-col))));
-            cv_rect(x+start*scale,y+row*scale,(col-start)*scale,scale,ink);
+            /* Fill diagonal corners while keeping aligned edges opaque. */
+            for (int corner=0;corner<4;corner++) {
+                int right=corner&1, lower=corner>>1;
+                if (!(bits & (right ? bit>>1 : bit<<1)) ||
+                    !((lower ? below : above) & bit)) continue;
+                int edge_x=cell+right*(scale-1), edge_y=y+lower*(scale-1);
+                int dx=right?-1:1, dy=lower?-1:1;
+                for (int span=scale;span>0;span--,edge_y+=dy) {
+                    int px=edge_x;
+                    for (int left=span;left>0;left--,px+=dx)
+                        px_blend(px,edge_y,ink,left==1?4:12);
+                }
+                if (scale==1) break;
+            }
         }
+        above=bits;
+        bits=below;
     }
 }
 static UI_DRAW void ui_state_toggle(int x,int y,int on,uint16_t ink)
@@ -6872,8 +6874,11 @@ static int held_note_of(const bpart_t *bp, int s)
 /* SEQ and GEN share the keyed pitch/time backdrop. */
 static UI_DRAW void draw_piano_roll(int active, int lo, int hi, int o)
 {
-    if ((unsigned)active < 16)
-        cv_rect(seq_col_x(active), ROLL_TOP - 4 - o, SEQ_CELL_W, ROLL_BOT - ROLL_TOP + 10, dim(part_col(), 2));
+    if ((unsigned)active < 16) {
+        int x = seq_col_x(active);
+        cv_rect(x, ROLL_TOP - 4 - o, SEQ_CELL_W, ROLL_BOT - ROLL_TOP + 10, dim(part_col(), 2));
+        cv_rect(x + 2, ROLL_TOP - 4 - o, SEQ_CELL_W - 4, 2, C_WHITE);
+    }
     for (int c = 0; c <= 16; ++c)
         cv_rect(seq_col_x(c) - 1, ROLL_TOP - 4 - o, 1, ROLL_BOT + 6,
                 (c & 3) ? C_LINE : C_DIM);
@@ -6941,6 +6946,7 @@ static UI_DRAW void draw_303(int band, int gen)
         ph = as.on && engine_arp_view((unsigned)b, &arp_ph, &age) && age < 250u ? (int)arp_ph : -1;
 #endif
     uint16_t col = part_col();
+    uint16_t note_ink = dim(col, ui_theme_light ? 14 : 9);
     uint32_t lmarks = gen || arp ? 0 : lock_marks(-1, -1, ui.spage * 16);
     const uint8_t *chord[HELD_CHORD_NOTES - 1] = {0};
     uint8_t notes[HELD_CHORD_NOTES];
@@ -6975,7 +6981,7 @@ static UI_DRAW void draw_303(int band, int gen)
         const bstep_t *st = &bp->step[s];
         int start = note_start_of(bp, s);
         if (start >= 0) {
-            uint16_t fc = s == held ? C_WHITE : (st->flags & BS_ACCENT) ? col : dim(col, 9);
+            uint16_t fc = s == held ? C_WHITE : (st->flags & BS_ACCENT) ? col : note_ink;
             int end = st->flags >> BS_END_SHIFT;
             int width = end ? (end * SEQ_CELL_W + 14) / 15 : SEQ_CELL_W;
             int count = roll_notes(bp->step[start].note, start, chord, notes);

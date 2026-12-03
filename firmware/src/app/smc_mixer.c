@@ -1429,33 +1429,60 @@ static int smc_fx_symbol(uint8_t fx)
     return fx < SMCFX_NFX ? symbols[fx] : UI_G_FX_EMPTY;
 }
 
+/* Select the footer's contrasting surfaces and inks with one lookup. The
+ * light row uses the R22 face, select, line, amber and accent materials. */
+typedef struct {
+    uint16_t face[3], bottom[3];
+    uint16_t held_badge, teal, amber, green;
+} smc_fx_paint_t;
+
+static const smc_fx_paint_t smc_fx_paint[] = {
+    {{RGB(13,31,36), RGB(14,27,32), RGB(15,32,37)},
+     {RGB(45,70,72), RGB(68,76,64), RGB(45,70,72)},
+     RGB(22,61,64), RGB(145,239,246), RGB(255,190,77), RGB(152,247,160)},
+    {{RGB(250,252,246), RGB(250,252,246), RGB(250,252,246)},
+     {RGB(180,193,180), RGB(180,193,180), RGB(180,193,180)},
+     RGB(205,223,196), RGB(22,88,94), RGB(130,84,14), RGB(36,91,43)},
+};
+
+enum { SMC_HELD_FX_BOX, SMC_FILL_BOX, SMC_REPLACED_FX_BOX };
+
+static __attribute__((noinline)) void smc_fx_box(unsigned box, const smc_fx_paint_t *paint,
+                                                uint16_t top)
+{
+    static const uint8_t bounds[][4] = {{5,5,230,72}, {5,7,108,67}, {125,7,110,67}};
+    const uint8_t *r = bounds[box];
+    int x = r[0], y = r[1], w = r[2], h = r[3];
+    cv_rect(x, y, w, h, paint->face[box]);
+    cv_rect(x, y, w, 1, top);
+    cv_rect(x, y + h - 1, w, 1, paint->bottom[box]);
+}
+
 /* #815 item6-after-fill: left, the fill (pattern, roll, play and eight step
  * bars that light as the bar passes; amber = waiting for the bar); right, the
  * effect this key no longer throws, greyed, between the arrows. */
 static void smc_fill_panel(int bus)
 {
-    const uint16_t amber=RGB(255,190,77), bright=RGB(145,239,246);
-    const uint16_t green=RGB(152,247,160), dim_ink=RGB(45,70,72);
-    int on = seq.fill_on && seq.fill_req, len = seq_part_len(&seq, TRK_DRUM);
-    int lit = on && len > 0 ? (seq.t[TRK_DRUM].pos * 8) / len : -1;
+    const smc_fx_paint_t *paint = &smc_fx_paint[ui_theme_light];
+    const uint16_t amber=paint->amber, bright=paint->teal, dim_ink=paint->bottom[SMC_HELD_FX_BOX], green=paint->green;
+    int requested = seq.fill_req, on = seq.fill_on && requested;
+    int len = seq_part_len(&seq, TRK_DRUM);
+    int lit = on ? (len > 0 ? (seq.t[TRK_DRUM].pos * 8) / len : -1) : requested ? 7 : -1;
+    uint16_t progress = on ? green : amber;
     uint8_t under = smcfx_strip_get(&smc.fx_strip, smc.fx_page, bus, smcfx_button(SMC_FILL_NOTE));
-    cv_rect(5,7,108,67,RGB(14,27,32));
-    cv_rect(5,7,108,1,seq.fill_req?C_WHITE:dim_ink);
-    cv_rect(5,73,108,1,RGB(68,76,64));
-    cv_rect(125,7,110,67,RGB(15,32,37));
-    cv_rect(125,7,110,1,bright);
-    cv_rect(125,73,110,1,dim_ink);
+    smc_fx_box(SMC_FILL_BOX, paint, requested ? C_WHITE : dim_ink);
+    smc_fx_box(SMC_REPLACED_FX_BOX, paint, bright);
     ui_pictogram(15,15,UI_G_PATTERN,2,amber);
-    ui_pictogram(49,14,UI_G_FX_STUTTER,2,seq.fill_req?C_WHITE:C_GRAY);
-    ui_pictogram(84,19,on?UI_G_PLAY:UI_G_HOLD,1,on?green:amber);
+    ui_pictogram(49,14,UI_G_FX_STUTTER,2,requested?C_WHITE:C_GRAY);
+    ui_pictogram(84,19,on?UI_G_PLAY:UI_G_HOLD,1,progress);
+    static const uint8_t heights[] = {12,7,16,12,7,16,12,7};
     for(int k=0;k<8;k++) {
-        int h=(k%3==0?12:k%3==1?7:16), x=12+k*12;
-        uint16_t c=on?(k<=lit?green:dim_ink):(seq.fill_req?amber:dim_ink);
-        cv_rect(x,64-h,7,h,c);
+        int h=heights[k], x=12+k*12;
+        cv_rect(x,64-h,7,h,k<=lit?progress:dim_ink);
         cv_rect(x,65,7,2,dim_ink);
     }
     ui_pictogram(137,25,UI_G_PREV,2,bright);
-    ui_pictogram(166,21,under==SMCFX_EMPTY?UI_G_FX_EMPTY:smc_fx_symbol(under),3,C_GRAY);
+    ui_pictogram(166,21,smc_fx_symbol(under),3,C_GRAY);
     ui_pictogram(207,25,UI_G_NEXT,2,bright);
     ui_pictogram(175,54,UI_G_HOLD,1,C_GRAY);
     cv_rect(157,65,55,2,dim_ink);
@@ -1602,12 +1629,12 @@ static void smc_ui_draw_peer(void)
     }
     if (held_fx >= 0) {
         /* #815 item 6 (approved): one panel; HOLD + effect glyph, FX + < >, the effect name large. */
-        const uint16_t bright=RGB(145,239,246), dim_ink=RGB(45,70,72), amber=RGB(255,190,77);
-        int symbol = held_fx == SMCFX_EMPTY ? UI_G_FX_EMPTY : smc_fx_symbol((uint8_t)held_fx);
-        cv_rect(5,5,230,72,RGB(13,31,36));
-        cv_rect(5,5,230,1,bright); cv_rect(5,76,230,1,dim_ink);
+        const smc_fx_paint_t *paint = &smc_fx_paint[ui_theme_light];
+        const uint16_t bright=paint->teal, dim_ink=paint->bottom[SMC_HELD_FX_BOX], amber=paint->amber;
+        int symbol = smc_fx_symbol((uint8_t)held_fx);
+        smc_fx_box(SMC_HELD_FX_BOX, paint, bright);
         cv_rect(5,5,1,72,dim_ink); cv_rect(234,5,1,72,dim_ink);
-        cv_rect(11,9,51,18,RGB(22,61,64));
+        cv_rect(11,9,51,18,paint->held_badge);
         ui_pictogram(15,10,UI_G_HOLD,1,amber);
         ui_pictogram(33,10,symbol,1,bright);
         text_c(146,10,&FONT_B,"FX + < >",C_WHITE);

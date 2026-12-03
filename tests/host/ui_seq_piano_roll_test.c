@@ -19,6 +19,11 @@ static int force_frames = 1, report_frames;
     fprintf(stderr, "FAIL %s line=%d owner=%d bank=%d theme=%d\n", tag, __LINE__, \
             bidx(), engine_bass_bank(bidx()), ui_theme_light); } } while (0)
 static uint16_t pixel(int x, int y) { return fb[y * 240 + x]; }
+static uint16_t ordinary_note(void)
+{
+    return swap16(dim(part_col(), ui_theme_light ? 14 : 9));
+}
+
 static const uint8_t chord_notes[] = {48, 52, 55, 60, 64, 72};
 static const int chord_y[] = {131, 115, 103, 83, 67, 35};
 static const int column_x[] = {36,48,60,72,87,99,111,123,138,150,162,174,189,201,213,225};
@@ -84,9 +89,9 @@ static void check_basic(int owner, int bank, int light)
     bp->step[4] = (bstep_t){60, G_NOTE | BS_ACCENT, 96};
     bp->step[8] = (bstep_t){72, G_NOTE, 96};
     render("seq"); check_backdrop();
-    EXPECT(pixel(40, 131) == swap16(dim(part_col(), 9)), "SEQ_LOW_NOTE_MISSING");
+    EXPECT(pixel(40, 131) == ordinary_note(), "SEQ_LOW_NOTE_MISSING");
     EXPECT(pixel(91, 83) == swap16(part_col()), "SEQ_ACCENT_MISSING");
-    EXPECT(pixel(142, 35) == swap16(dim(part_col(), 9)), "SEQ_HIGH_NOTE_MISSING");
+    EXPECT(pixel(142, 35) == ordinary_note(), "SEQ_HIGH_NOTE_MISSING");
     EXPECT(pixel(91, 25) != swap16(dim(part_col(), 2)), "STOPPED_PLAYHEAD");
     bpart_t saved = *bp;
     button_tap(B_ARP);
@@ -121,9 +126,9 @@ static void check_chord(int owner, int bank, int light)
     memcpy(saved_lanes, proj.arr.lane, sizeof saved_lanes);
     render("chord"); check_backdrop();
     for (unsigned n = 0; n < 6; ++n) {
-        EXPECT(pixel(40, chord_y[n]) == swap16(dim(part_col(), 9)), "CHORD_PITCH_MISSING");
-        EXPECT(pixel(52, chord_y[n]) == swap16(dim(part_col(), 9)), "CHORD_TIE_MISSING");
-        EXPECT(pixel(54, chord_y[n]) != swap16(dim(part_col(), 9)), "CHORD_RELEASE_OVERDRAW");
+        EXPECT(pixel(40, chord_y[n]) == ordinary_note(), "CHORD_PITCH_MISSING");
+        EXPECT(pixel(52, chord_y[n]) == ordinary_note(), "CHORD_TIE_MISSING");
+        EXPECT(pixel(54, chord_y[n]) != ordinary_note(), "CHORD_RELEASE_OVERDRAW");
     }
     EXPECT(!memcmp(cur_pat(), &saved_pattern, sizeof saved_pattern), "SEQ_DRAW_CHANGED_PATTERN");
     EXPECT(!memcmp(proj.arr.lane, saved_lanes, sizeof saved_lanes), "SEQ_DRAW_CHANGED_CHORDS");
@@ -166,13 +171,13 @@ static void check_chord_boundaries(int owner, int wrap)
     bp->step[wrap ? 0 : 16] = (bstep_t){127, G_TIE, 96};
     render(wrap ? "loop-out" : "page-out");
     for (unsigned n = 0; n < 6; ++n)
-        EXPECT(pixel(236, chord_y[n]) == swap16(dim(part_col(), 9)), "CHORD_RIGHT_CONTINUATION_MISSING");
+        EXPECT(pixel(236, chord_y[n]) == ordinary_note(), "CHORD_RIGHT_CONTINUATION_MISSING");
     if (!wrap) button_tap(B_OCTUP);
     CHECK(ui.spage == !wrap);
     render(wrap ? "loop-in" : "page-in");
     for (unsigned n = 0; n < 6; ++n) {
-        EXPECT(pixel(30, chord_y[n]) == swap16(dim(part_col(), 9)), "CHORD_LEFT_CONTINUATION_MISSING");
-        EXPECT(pixel(40, chord_y[n]) == swap16(dim(part_col(), 9)), "CHORD_ORIGIN_LOST");
+        EXPECT(pixel(30, chord_y[n]) == ordinary_note(), "CHORD_LEFT_CONTINUATION_MISSING");
+        EXPECT(pixel(40, chord_y[n]) == ordinary_note(), "CHORD_ORIGIN_LOST");
     }
 }
 
@@ -188,14 +193,14 @@ static void check_sparse_validation(void)
         proj.arr.lane[lane].val[0] = invalid[n];
         render("chord-valid-prefix");
         /* Only C3/E3 remain. Their padded 14-semitone viewport ends at C4. */
-        EXPECT(pixel(40, 123) == swap16(dim(part_col(), 9)), "INVALID_CHORD_CHANGED_BOUNDS");
-        EXPECT(pixel(40, 91) == swap16(dim(part_col(), 9)), "VALID_CHORD_PREFIX_LOST");
+        EXPECT(pixel(40, 123) == ordinary_note(), "INVALID_CHORD_CHANGED_BOUNDS");
+        EXPECT(pixel(40, 91) == ordinary_note(), "VALID_CHORD_PREFIX_LOST");
     }
     for (int step = 0; step < 16; ++step) bp->step[step].flags = G_TIE;
     render("orphan-ties");
     unsigned notes = 0;
     for (int y = 20; y < 142; ++y) for (int x = 36; x < 240; ++x)
-        notes += pixel(x, y) == swap16(dim(part_col(), 9));
+        notes += pixel(x, y) == ordinary_note();
     EXPECT(notes == 0, "ORPHAN_CHORD_INVENTED_NOTE");
 }
 
@@ -208,9 +213,9 @@ static void reach_step(int owner, int target)
     CHECK(0 && "sequencer did not reach the requested step");
 }
 
-static void check_playback(int owner)
+static void check_playback(int owner, int bank, int light)
 {
-    prime(owner, ORIGINAL_SOUND_JUNO, 0);
+    prime(owner, bank, light);
     seq.ppat[ui.part] = 9;
     seq.ppat[PART_303A + (owner ^ 1)] = 11;
     bpart_t *bp = &cur_pat()->bass[owner];
@@ -223,6 +228,7 @@ static void check_playback(int owner)
     reach_step(owner, 4);
     CHECK(seq.ppat[ui.part] == 9 && eng_step[TRK_BASS0 + (owner ^ 1)] != 4);
     render("wide-playing-rest");
+    EXPECT(pixel(91, 20) == swap16(C_WHITE), "REST_PLAYHEAD_MARKER_MISSING");
     for (int y = 33; y < 57; ++y) {
         EXPECT(pixel(86, y) == swap16(C_DIM), "WIDE_BEAT_RAIL_LOST");
         EXPECT(pixel(98, y) == swap16(C_LINE), "WIDE_STEP_RAIL_LOST");
@@ -230,12 +236,15 @@ static void check_playback(int owner)
     }
     reach_step(owner, 5);
     render("wide-next-step");
+    EXPECT(pixel(103, 20) == swap16(C_WHITE), "PLAYHEAD_MARKER_DID_NOT_ADVANCE");
+    EXPECT(pixel(91, 20) != swap16(C_WHITE), "OLD_PLAYHEAD_MARKER_RETAINED");
     EXPECT(pixel(103, 40) == swap16(dim(part_col(), 2)), "PLAYHEAD_DID_NOT_ADVANCE");
     EXPECT(pixel(91, 40) != swap16(dim(part_col(), 2)), "OLD_PLAYHEAD_RETAINED");
     button_tap(B_PLAY);
     { int32_t audio[512]; engine_render(audio, 256); }
     CHECK(!seq.playing);
     render("wide-stopped");
+    EXPECT(pixel(103, 20) != swap16(C_WHITE), "STOPPED_PLAYHEAD_MARKER_RETAINED");
     EXPECT(pixel(103, 40) != swap16(dim(part_col(), 2)), "STOPPED_PLAYHEAD_RETAINED");
 }
 
@@ -277,9 +286,9 @@ static void check_arp_isolation(int owner, int bank, int light)
     *page_of(V_SEQ) = 3; build_pages();
     CHECK(arp_seq_page());
     render("arp"); check_backdrop();
-    EXPECT(pixel(40, 83) == swap16(dim(part_col(), 9)), "ARP_ROOT_STEP_MISSING");
-    EXPECT(pixel(91, 35) == swap16(dim(part_col(), 9)), "ARP_HIGH_STEP_MISSING");
-    EXPECT(pixel(142, 131) == swap16(dim(part_col(), 9)), "ARP_LOW_STEP_MISSING");
+    EXPECT(pixel(40, 83) == ordinary_note(), "ARP_ROOT_STEP_MISSING");
+    EXPECT(pixel(91, 35) == ordinary_note(), "ARP_HIGH_STEP_MISSING");
+    EXPECT(pixel(142, 131) == ordinary_note(), "ARP_LOW_STEP_MISSING");
     memcpy(before_fb, fb, sizeof fb);
     seed_chord(0, 6);
     render("arp-pattern-chord-control");
@@ -295,6 +304,7 @@ static void check_arp_isolation(int owner, int bank, int light)
         if (!engine_arp_view(owner, &current, &age) || age >= 250 || current == first) continue;
         CHECK(current < 16);
         render(moves ? "arp-moving" : "arp-started");
+        EXPECT(pixel(column_x[current] + 4, 20) == swap16(C_WHITE), "ARP_PLAYHEAD_MARKER_MISSING");
         EXPECT(pixel(column_x[current] + 4, 25) == swap16(dim(part_col(), 2)), "ARP_REAL_PLAYHEAD_MISSING");
         if (moves) EXPECT(pixel(column_x[first] + 4, 25) != swap16(dim(part_col(), 2)), "ARP_OLD_PLAYHEAD_RETAINED");
         first = current; ++moves;
@@ -303,6 +313,7 @@ static void check_arp_isolation(int owner, int bank, int light)
     for (int n = 0; n < 60; ++n) { int32_t audio[512]; engine_render(audio, 256); }
     CHECK(engine_arp_view(owner, &current, &age) && current == first && age >= 250);
     render("arp-stale");
+    EXPECT(pixel(column_x[current] + 4, 20) != swap16(C_WHITE), "ARP_STALE_MARKER_RETAINED");
     EXPECT(pixel(column_x[current] + 4, 25) != swap16(dim(part_col(), 2)), "ARP_STALE_PLAYHEAD_RETAINED");
     arp_setting(owner, ARP_F_ON, 0); render("arp-off");
     for (int step = 0; step < 16; ++step)
@@ -332,10 +343,10 @@ int main(int argc, char **argv)
     for (int owner = 0; owner < 2; ++owner) {
         for (int bank = 0; bank < 4; ++bank) for (int light = 0; light < 2; ++light) {
             check_basic(owner, bank, light);
+            check_playback(owner, bank, light);
             if (bank >= 2) check_chord(owner, bank, light);
         }
         check_chord_boundaries(owner, 0); check_chord_boundaries(owner, 1);
-        check_playback(owner);
         for (int light = 0; light < 2; ++light) {
             check_arp_isolation(owner, ORIGINAL_SOUND_SYNTHONE, light);
             check_arp_isolation(owner, ORIGINAL_SOUND_JUNO, light);

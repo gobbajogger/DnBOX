@@ -4,6 +4,7 @@
 static void test_pictogram_edges(void)
 {
  setup(V_HOME, PART_909);
+ int previous=0;
  for (int scale=1; scale<=3; scale++) {
   cv_begin(240,KNOB_H,C_BLACK);
   ui_pictogram(8,4,UI_G_NEXT,scale,C_WHITE);
@@ -15,7 +16,8 @@ static void test_pictogram_edges(void)
    else if (pixel!=swap16(C_BLACK) && pixel!=swap16(C_WHITE))
     blended++;
   }
-  CHECK(blended>0);
+  CHECK(blended>previous);
+  previous=blended;
   cv_begin(240,KNOB_H,C_BLACK);
   ui_pictogram(8,4,UI_G_STOP,scale,C_WHITE);
   for (int i=0; i<240*KNOB_H; i++)
@@ -23,9 +25,45 @@ static void test_pictogram_edges(void)
  }
 }
 
+static void test_pictogram_atlas(void)
+{
+ static const int palettes[]={0,5};
+ for(unsigned p=0;p<sizeof palettes/sizeof palettes[0];p++) {
+  palette_set(palettes[p]);
+  for(int scale=1;scale<=3;scale++) {
+   int size=9*scale;
+   for(int id=0;id<UI_G_COUNT;id++) {
+    cv_begin(32,32,C_BLACK);
+    ui_pictogram(2,2,id,scale,C_WHITE);
+    unsigned solids=0;
+    for(int y=0;y<32;y++)for(int x=0;x<32;x++) {
+     uint16_t pixel=cv_px[y*32+x];
+     if(x<2||x>=2+size||y<2||y>=2+size)CHECK(pixel==swap16(C_BLACK));
+     if(pixel==swap16(C_WHITE))solids++;
+    }
+    CHECK((solids>0)==(id!=UI_G_NONE));
+   }
+   for(int band=0;band<2;band++) {
+    cv_begin(240,120,C_BLACK);
+    for(int cell=0;cell<21;cell++) {
+     int id=band*21+cell;
+     if(id<UI_G_COUNT)
+      ui_pictogram(6+cell%7*33+(27-size)/2,6+cell/7*37+(27-size)/2,id,scale,C_WHITE);
+    }
+    lcd_blit(0,band*120,240,120,cv_px);
+   }
+   char name[48];
+   snprintf(name,sizeof name,"pictograms-%s-%dpx",p?"light":"dark",size);
+   shot(name);
+  }
+ }
+ palette_set(0);
+}
+
 int main(void)
 {
  test_pictogram_edges();
+ test_pictogram_atlas();
  const int views[]={V_HOME,V_SEQ,V_GEN,V_FX,V_MIX,V_SONG,V_GLO,V_PART};
  unsigned slots=0,pages=0;
  for(unsigned vi=0;vi<sizeof views/sizeof views[0];vi++)for(int part=0;part<NPARTS;part++) {
