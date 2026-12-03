@@ -1,0 +1,135 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -95,6 +95,103 @@
+             for ((core,pc),(n,t)) in m {
+                 eprintln!("dnbox-op-cost,{},{pc:08x},{n},{t}",core as u8);
+             }
++        }
++    });
++}
++
++// Packed linear+meter observer (exact ELF adc32698...). Never affects guest
++// state, clocks or scheduler. C1 tick/spent/debt are raw emulator counters.
++fn dnbox_late_wait(soc: &Soc, pc: u32, cost: u32, in_irq: bool, spent: Option<u64>) {
++    static WINDOW: std::sync::OnceLock<Option<(u64,u64)>> = std::sync::OnceLock::new();
++    let window = WINDOW.get_or_init(|| {
++        let arg = std::env::var("FM1_DNBOX_LATE_WAIT").ok()?;
++        let (a,b) = arg.split_once(':')?;
++        let (a,b) = (a.parse::<u64>().ok()?, b.parse::<u64>().ok()?);
++        (a<b).then_some((a,b))
++    });
++    let Some(&(lo,hi)) = window.as_ref() else {return;};
++    let now = soc.periph.cycles;
++    if now < lo {return;}
++    let c1 = spent.is_some();
++    let ble = c1 && (0x02087000..0x02097000).contains(&pc);
++    // Lease is inactive in this wet workload. Keep marker addresses literal
++    // and emit the actual mailbox function; reject inconsistent maps offline.
++    let event = match (c1,pc) {
++        (false,0) => "publish",  // after the actual aligned JOB store
++        (false,0x0200a050) => "wait-enter",
++        (false,0x0200a09c) => "wait-ok",
++        (false,0x0200a098) => "wait-fault",
++        (true,0x0200d7a0) => "jobs-enter",
++        (true,0x0200d720) => "fx-enter",
++        (true,0x01c00f98) => "ack", // after actual store, check DONE below
++        _ => "",
++    };
++    if now<hi && !ble && event.is_empty() {return;}
++
++    #[derive(Default)]
++    struct LateWait {
++        entered: Option<u32>,
++        wait: Option<(u32,u32)>, // observer-local serial and job at C0 wait entry
++        wait_serial: u32,
++        events: usize,
++        overflow: bool,
++        // JOB, DONE, actually entered, IRQ, open wait serial, open wait JOB.
++        ble: std::collections::BTreeMap<(u32,u32,bool,bool,u32,u32),(u64,u64,u64,u64)>,
++    }
++    thread_local! {
++        static LOG: std::cell::RefCell<Option<LateWait>> =
++            std::cell::RefCell::new(Some(LateWait::default()));
++    }
++    LOG.with(|l| {
++        let mut slot=l.borrow_mut();
++        if now>=hi {
++            if let Some(s)=slot.take() {
++                eprintln!("dnbox-late-wait-window,{lo},{hi},{},{},{}",s.events,s.ble.len(),s.overflow as u8);
++                for ((job,done,entered,irq,seq,wait_job),(n,t,first,last)) in s.ble {
++                    eprintln!("dnbox-late-wait-ble,{job},{done},{},{},{seq},{wait_job},{n},{t},{first},{last}",
++                              entered as u8,irq as u8);
++                }
++            }
++            return;
++        }
++        let Some(s)=slot.as_mut() else {return;};
++        let read=|a| soc.ram.read32(a-RAM_BASE);
++        let job=read(0x01c3b300);
++        let done=read(0x01c3b344);
++        if ble {
++            let (seq,wait_job)=s.wait.unwrap_or((0,0));
++            let key=(job,done,job!=done && s.entered==Some(job),in_irq,seq,wait_job);
++            if s.ble.len()>=128 && !s.ble.contains_key(&key) {
++                s.overflow=true;
++                return;
++            }
++            let entry=s.ble.entry(key).or_insert((0,0,now,now));
++            entry.0+=1;
++            entry.1+=u64::from(cost);
++            entry.3=now;
++            return;
++        }
++        if !in_irq {
++            match event {
++                "jobs-enter" | "fx-enter" => s.entered=Some(job),
++                "ack" => s.entered=None,
++                "wait-enter" => {
++                    s.wait_serial+=1;
++                    s.wait=Some((s.wait_serial,job));
++                }
++                _ => {}
++            }
++        }
++        let (seq,wait_job)=s.wait.unwrap_or((0,0));
++        if s.events<256 {
++            s.events+=1;
++            eprintln!("dnbox-late-wait-event,{now},{event},{},{},{pc:08x},{job},{done},{:08x},{seq},{wait_job},{},{},{}",
++                      c1 as u8,in_irq as u8,read(0x01c3b308),spent.unwrap_or(0),soc.core1_ticks,soc.core1_debt);
++        } else {
++            s.overflow=true;
++        }
++        if !in_irq && matches!(event,"wait-ok"|"wait-fault") {
++            s.wait=None;
+         }
+     });
+ }
+@@ -1582,6 +1679,8 @@
+     fn observe_dnbox_op_cost(&mut self, pc: u32, cost: u32, in_irq: bool) {
+         if self.core1_charging {
+             dnbox_ble_charge(self, pc, cost, in_irq);
++        } else if matches!(pc, 0x0200a050 | 0x0200a098 | 0x0200a09c) {
++            dnbox_late_wait(self, pc, cost, in_irq, None);
+         }
+         dnbox_op_cost(self.periph.cycles, pc, self.core1_charging, cost);
+     }
+@@ -1717,6 +1816,9 @@
+         if o as u64 + 4 <= self.ram.len() as u64 {
+             self.ram.write32(o as u32, value);
+             self.observe_dma_store(addr, 4);
++            if addr == 0x01c3b300 && !self.core1_charging {
++                dnbox_late_wait(self, 0, 0, false, None);
++            }
+             return;
+         }
+         self.write32_slow(addr, value)
+--- a/crates/fm1-soc/src/machine.rs
++++ b/crates/fm1-soc/src/machine.rs
+@@ -114,6 +114,7 @@
+         fm1_core::Bus::fetch_cost(&mut *self.soc, pc);
+     }
+     fn observe_dnbox_op_cost(&mut self, pc: u32, cost: u32, in_irq: bool) {
++        crate::dnbox_late_wait(&*self.soc, pc, cost, in_irq, Some(self.spent));
+         fm1_core::Bus::observe_dnbox_op_cost(&mut *self.soc, pc, cost, in_irq);
+     }
+     fn observe_dnbox_entry(&mut self, pc: u32, regs: &[u32; 16]) {
