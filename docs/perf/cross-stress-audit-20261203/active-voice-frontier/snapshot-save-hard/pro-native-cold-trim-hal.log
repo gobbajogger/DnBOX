@@ -1,0 +1,84 @@
+patching file firmware/src/app/ui_arc8_geometry.h
+patching file firmware/src/app/ui.c
+patching file firmware/src/gfx.c
+patching file firmware/src/canvas_tape.h
+patching file firmware/src/app/canvas_tape_replay.h
+patching file firmware/src/dsp/s1c/s1c.c
+patching file firmware/src/app/engine.c
+patching file firmware/hal/fm_diag_wet_marker.h
+patching file firmware/src/gfx.c
+Hunk #1 succeeded at 493 (offset 16 lines).
+check_locked_settings: 20 settings ok
+In file included from firmware/src/x0x.c:213:
+firmware/src/app/ui.c:7548:15: warning: unused variable 'y0' [-Wunused-variable]
+    int i, x, y0, y1;
+              ^
+1 warning generated.
+/tmp/dnbox-tape-native-verify/synth-room-wet-undo-native/pro/candidate-cold-trim-hal/firmware/src/dsp/s1c/s1c.c:3759:31: warning: unused variable 'comp_stereo' [-Wunused-variable]
+        const s1_comp_pair_fn comp_stereo =
+                              ^
+1 warning generated.
+boot stream ramtext.bin: 2748→1899, reserve 1920
+boot stream data.bin: 632→180, reserve 192
+XIP free: 0 B
+pool raw free: 10924 B
+pool reserve: 8192 B
+pool margin: 2732 B
+  ok    .ram_text: 852 insns, no calls
+  ok    app code area 552672 B, 0 B free (Bluetooth block at app.bin 0x86ee0)
+  ok    no soft-double routines (single-precision FPU only)
+  ok    image 552672 B; RAM .data+.bss 99504 B of 99840; pool 121940 B of 132864
+  ok    register access: hal/ only (src/, loader/ clean)
+XDATA: 8078 B of 8192 (flash 0xad000), 114 B spare
+FITTAB: 4817 B of 4864 (flash 0x9bc00), 47 B spare
+DNR3: 5480 B blob at 0x20b5000, link id 0x2b3e47d4
+FDATA: 5480 B of 8192 (flash 0xb9000), 2712 B spare
+app      /tmp/dnbox-tape-native-verify/synth-room-wet-undo-native/pro/candidate-cold-trim-hal/build/nightly-direct-pro/smk37/x0x.bin  552672 B
+loader   /tmp/dnbox-tape-native-verify/synth-room-wet-undo-native/pro/candidate-cold-trim-hal/build/nightly-direct-pro/smk37/loader/ota.bin  8319 B
+package  /tmp/dnbox-tape-native-verify/synth-room-wet-undo-native/pro/candidate-cold-trim-hal/build/nightly-direct-pro/x0x-smk37.fwsc  668948 B, identity SMK-37 Pro_900, board smk37
+{
+  "changed_objects": {
+    "x0x.o": "b5b4c5c93e513c46cd61ee6c1778735159c1b03672db197ab3b87fb5561a6ec0",
+    "o2/app_engine.o": "2ff91d5ddf1f96b65d8e4fc103fc56148cda9584320d6bb7a9ba3053fb3fd916",
+    "original/s1c.o": "722a3b6675da003bf1c6c0ba230054e9d94758c8206d819004f9e040a5c7bd1c"
+  },
+  "link": [
+    "--defsym=__dnr3_link_id=0x2b3e47d4"
+  ],
+  "object": "b5b4c5c93e513c46cd61ee6c1778735159c1b03672db197ab3b87fb5561a6ec0",
+  "mode": "candidate",
+  "model": "pro",
+  "files": {
+    "x0x.elf": {
+      "sha": "1312699f0eeff494e98e93ac0acf5c5c7ac4d91ab4fcd206f30e8a98afb9a845",
+      "baseline": "a330f654fd74582543225fec28f56452e09c29bc05183ee51850bf26c718c400",
+      "equal": false
+    },
+    "x0x.bin": {
+      "sha": "e0afd6929b0bfe564d1032817a41115e339a5118d80db00bf7f7bc041effbe53",
+      "baseline": "fe54ea588a94208d6cc82cde882a53d580ce37afad81f4660422f7d380877594",
+      "equal": false
+    },
+    "fdata.img": {
+      "sha": "4a3132ea08b386f882aa11fd7e965d295e071445b7df8785f3a2f50610b90ca5",
+      "baseline": "2d3b8a13f01d5c677e55fe7602aa1b7db5f30cd4f68b29c9574b1abf3e01a56e",
+      "equal": false
+    },
+    "xdata.img": {
+      "sha": "287ad97fbe933727b44cfd6865912b14c8a5854b450ca342441d0f16497153b1",
+      "baseline": "287ad97fbe933727b44cfd6865912b14c8a5854b450ca342441d0f16497153b1",
+      "equal": true
+    },
+    "fittab.img": {
+      "sha": "ec0b197148b9366475bc4ba80647112b937422197ee6bcc11e4b74bc862c77e6",
+      "baseline": "ec0b197148b9366475bc4ba80647112b937422197ee6bcc11e4b74bc862c77e6",
+      "equal": true
+    },
+    "*.fwsc": {
+      "sha": "77be20a46b404312e9238c920c465fdc8dbdd0bd76c76fab962713675028f139",
+      "baseline": "ac81ed659f5c02bcbaefe5e83830039e7d2a474efa2794ff9dde332abbdc8fed",
+      "equal": false
+    }
+  },
+  "exact_archived_artifacts": false
+}
