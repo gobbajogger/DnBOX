@@ -1,0 +1,48 @@
+--- a/firmware/src/dsp/drum808.c
++++ b/firmware/src/dsp/drum808.c
+@@ -738,6 +738,35 @@
+ /* A closed gate and the bit pattern +0 leave the pulse shaper at
+  * exactly +0, even while the skin oscillator still runs. All state
+  * affected by the skin, sweep and feedback is published per sample. */
++/* Keep the exact zero-shaper guard. Fuse only the stationary-pulse path;
++ * the independent skin noise, sweep, filter, and abort stores are unchanged. */
++D8_RENDER_HOT(tom_run_zero_shaper) __attribute__((noinline)) static int
++tom_run_zero_shaper(d8_tom_t *v, float *out, int n)
++{
++    const float pitch_scale = v->mode == 0 ? 0.085f : 0.03f;
++    int i;
++    for (i = 0; i < n && v->active; ++i) {
++        float strike = 0.0f, skin = 0.0f;
++        v->strike_lp_z = fm_mac_add(v->strike_lp_z, strike - v->strike_lp_z, v->strike_lp_c);
++        strike = v->strike_lp_z;
++        if (v->skin_env > 1e-5f) {
++            float n = rng_frand2(&v->rng) * v->skin_env * 0.095f * v->accent_v;
++            v->skin_lp_z = fm_mac_add(v->skin_lp_z, n - v->skin_lp_z, v->skin_lp_c);
++            skin = v->skin_lp_z;
++            v->skin_env *= D8_TOM_SKIN_C;
++        }
++        v->pitch_env *= D8_TOM_PITCH_C;
++        if (v->pitch_env < 1e-5f)
++            v->pitch_env = 0.0f;
++        if (D8_UNLIKELY(--v->coef_age <= 0)) {
++            v->coef_age = 16;
++            bp_set(&v->bt, v->f0 * (1.0f + pitch_scale * v->pitch_env), TOM_Q);
++        }
++        out[i] = tom_finish(v, strike, skin);
++    }
++    return i;
++}
++
+ D8_RENDER_HOT(tom_run_generic) __attribute__((noinline)) static int
+ tom_run_generic(d8_tom_t *v, float *out, int n, int zero_shaper)
+ {
+@@ -2848,7 +2877,8 @@
+ #endif
+ #if DNBOX_DIAG_D8_TOM_SKIN_ZERO_SHAPER
+         const fm_bits_t pulse = {.f = t->shp};
+-        i = tom_run_generic(t, buf, m, t->gate <= 0 && pulse.u == 0u);
++        i = t->gate <= 0 && pulse.u == 0u
++            ? tom_run_zero_shaper(t, buf, m) : tom_run_generic(t, buf, m, 0);
+ #else
+         for (i = 0; i < m && t->active; i++) buf[i] = tom_tick(t);
+ #endif
