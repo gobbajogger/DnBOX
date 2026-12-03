@@ -29,3 +29,29 @@ instrument and sample regions checked:
   cannot prove release-quality audio from already failing captures.
 - Virtual NOR unchanged. Only Pro here. No default or release change.
   Preserve as a real but small composable candidate, not a big fix.
+
+## Different engine control on both boards
+
+One six-voice Synth One #827 + Chicago, no dense hit overlay:
+Elite 10.152→10.080 ms, Pro 10.141→10.085 ms. Both candidate controls
+preserve complete byte-identical captured PCM, all 671 scored refills
+and remain clean (zero XRUNs, guard, and independently failed DMA).
+Elite links with 28 bytes XIP free, same guarded RAM reserve margin.
+This is a clean control, not qualification of the heavy meter variant
+on Elite or pass of the full release matrix.
+
+## Hard different-preset test disqualifies general promotion
+
+For #867/#900, held six notes on each lane, relative cadence and fixture
+matched but the linked candidate's ground-truth DMA arm shifted by
+~5.3 us. At nominal phase zero the Elite peak decreased 12.876→12.801 ms
+and Pro 12.869→12.604 ms. Failed totals decreased (309→307 and 308→277).
+However, Elite introduced 3 new failed edge IDs and Pro 28, while recovering
+5 and 59 others. Captured DAC streams differed including some common
+clean physical halves, which does not establish an arithmetic mismatch
+because invalid earlier refills have already changed render history.
+Guard remains active. Aggregate improvement is not a pass and this
+candidate must stay out of the default firmware. A cycle-aligned A/B
+or direct post-DSP/coincident phase proof would be required before
+claiming whether any differences are introduced by the exact kernel,
+layout jitter, or propagation from existing underruns.

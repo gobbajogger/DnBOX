@@ -13,8 +13,8 @@ firmware/src/dsp/s1c/s1c.c:3641:31: warning: unused variable 'comp_stereo' [-Wun
         const s1_comp_pair_fn comp_stereo =
                               ^
 1 warning generated.
-/workspace/scratch/3a7051e761a0/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: build/nightly-direct-pro/smk37/x0x.elf section `.data' will not fit in region `XIP'
-/workspace/scratch/3a7051e761a0/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: region `XIP' overflowed by 24 bytes
+<worktree>/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: build/nightly-direct-pro/smk37/x0x.elf section `.data' will not fit in region `XIP'
+<worktree>/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: region `XIP' overflowed by 24 bytes
 Chicago FAST32 a: 16385 bit-exact coefficients in 4078 B
 loader: image 9400 B at 0x1c0a800, bss end 0x1c0fae0
 loader: ota.bin 8319 B
