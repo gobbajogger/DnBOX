@@ -1,0 +1,47 @@
+--- a/stage-mixed.py
++++ b/stage-mixed.py
+@@ -1,5 +1,5 @@
+ from pathlib import Path
+-import struct,sys,zlib,hashlib
++import argparse,struct,sys,zlib,hashlib
+ root=Path(__file__).resolve().parent
+ sys.path.insert(0,str(root/'src/tools'))
+ import add_ctl as a,fm1pkg_make as pm
+@@ -15,6 +15,19 @@
+   assert pm.crc16(blob)==struct.unpack_from('<H',e,4)[0]
+   result[typ]=blob
+  return logical,result
++cli=argparse.ArgumentParser()
++cli.add_argument('action',choices=('extract','stage'))
++cli.add_argument('cfg',nargs='?')
++cli.add_argument('model',nargs='?',choices=('elite','pro'))
++cli.add_argument('--project',type=Path)
++cli.add_argument('--output-dir',type=Path)
++args=cli.parse_args()
++if args.action=='stage' and (not args.cfg or not args.model):
++ cli.error('stage requires cfg and model')
++if bool(args.project)!=bool(args.output_dir) or (args.project and args.action!='stage'):
++ cli.error('--project and --output-dir are paired one-case staging options')
++if args.project and not args.project.is_file():
++ cli.error('--project must be an existing project object file')
+ pins = {
+  'elite':'3be2748e4581aa9fdee48023e63d8aae00942ef2de01b142cbf385dec17f0532',
+  'pro':'4d4b567a01a190a3fcdc8fe922fc52180477b213c68154ea720a86ecef711345',
+@@ -26,13 +39,13 @@
+  pack=(p[104]+p[105])[:85380]
+  assert hashlib.sha256(pack).hexdigest()=='d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43'
+  if not (root/'s1-906.pack').exists(): (root/'s1-906.pack').write_bytes(pack)
+- if sys.argv[1]=='extract' or model!=sys.argv[3]:continue
+- cfg=sys.argv[2]; build=root/cfg/'build'/f'nightly-direct-{model}'
++ if args.action=='extract' or model!=args.model:continue
++ cfg=args.cfg; build=root/cfg/'build'/f'nightly-direct-{model}'
+  raw=a.add((build/f'x0x-{tag}.fwsc').read_bytes(),a.controller_of(lp))
+  _,d=parse(raw)
+  assert len(d[103])==8192
+- for projectfile in sorted((root/'inputs').glob('*chi*.objects')):
+-  out=root/f'{cfg}-{model}-{projectfile.stem}'; out.mkdir(exist_ok=True)
++ for projectfile in ([args.project] if args.project else sorted((root/'inputs').glob('*chi*.objects'))):
++  out=args.output_dir or (root/f'{cfg}-{model}-{projectfile.stem}'); out.mkdir(exist_ok=True)
+   (out/'run.fwsc').write_bytes(raw)
+   nor=bytearray(b'\xff'*1048576)
+   flash=package_flash_image(raw)
