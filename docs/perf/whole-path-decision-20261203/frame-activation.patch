@@ -1,0 +1,118 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1079,6 +1079,23 @@
+ }
+ #endif
+ 
++#if DNBOX_DIAG_S1_FRAME_ACTIVATION
++#if !DNBOX_DIAG_S1_FRAME_NOISE_LFO
++#error "Generic frame activation shares the existing frame noise admission"
++#endif
++/* Local to one generic frame. The grouped callback and the control and
++ * envelope leaves do not change the parameter table during voice work. */
++enum { S1_FRAME_FM = 8u, S1_FRAME_NOISE = 16u };
++#define S1_FRAME_ACTIVATION_PARAM , unsigned frame_mode
++#define S1_FRAME_ACTIVATION_PASS(value) , (value)
++#if defined(X0X_HOST) && TEST_FRAME_ACTIVATION && !defined(S1_ACTIVATION_WITNESS_DECLARED)
++static unsigned s1c_activation_checks, s1c_activation_samples;
++#endif
++#else
++#define S1_FRAME_ACTIVATION_PARAM
++#define S1_FRAME_ACTIVATION_PASS(value)
++#endif
++
+ #if DNBOX_DIAG_S1_FRAME_NOISE_LFO
+ #if !S1_GENERIC_MORPH_CACHE || !DNBOX_DIAG_S1_SAMPLE_GROUP || !DNBOX_DIAG_S1_INLINE_DISPATCH
+ #error "Frame noise lookup sharing requires grouped generic voices"
+@@ -1092,7 +1109,7 @@
+ 
+ #if DNBOX_DIAG_STEADY_VOICE
+ static inline __attribute__((always_inline)) float voice_run_kernel_mode(s1c *s, s1c_voice *v,
+-                                                                        int prepared, int steady_edge S1_FRAME_NOISE_PARAM)
++                                                                        int prepared, int steady_edge S1_FRAME_NOISE_PARAM S1_FRAME_ACTIVATION_PARAM)
+ #else
+ static float voice_run_kr(s1c *s, s1c_voice *v)
+ #endif
+@@ -1102,7 +1119,11 @@
+ #endif
+ #if DNBOX_DIAG_STEADY_VOICE
+ #if S1_GENERIC_MORPH_CACHE
++#if DNBOX_DIAG_S1_FRAME_ACTIVATION
++    const unsigned mode = prepared ? 0u : frame_mode;
++#else
+     const unsigned mode = prepared ? 0u : s->prepared_voice.mode_flags;
++#endif
+     int mono = (int)(mode & 1u);
+     int ft = prepared ? 0 : s->prepared_voice.filter_type;
+ #else
+@@ -1243,7 +1264,11 @@
+ #endif
+  (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
+     }
++#if DNBOX_DIAG_S1_FRAME_ACTIVATION
++    if (prepared || (mode & S1_FRAME_FM)) {
++#else
+     if (prepared || P(FMV) != 0.0f) {
++#endif
+ #else
+     y += P(SUBSQ) != 0.0f ? (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
+     }
+@@ -1279,7 +1304,11 @@
+ #undef VOICE_SINE
+     S1C_STEADY_FENCE(y);
+ #if DNBOX_DIAG_STEADY_VOICE
++#if DNBOX_DIAG_S1_FRAME_ACTIVATION
++    if (prepared || (mode & S1_FRAME_NOISE)) {
++#else
+     if (prepared || P(NOISEV) != 0.0f) {
++#endif
+         s->rnd = noise_next(s->rnd);
+ #if DNBOX_DIAG_S1_FRAME_NOISE_LFO
+         float level = prepared ? 1.0f : frame_noise_lfo;
+@@ -1331,7 +1360,7 @@
+ }
+ #if DNBOX_DIAG_STEADY_VOICE
+ #define voice_run_kernel(s, v, prepared) voice_run_kernel_mode(s, v, prepared, 0 \
+-    S1_FRAME_NOISE_PASS((prepared) || P(NOISEV) == 0.0f ? 1.0f : VLFO10(LNOISE)))
++    S1_FRAME_NOISE_PASS((prepared) || P(NOISEV) == 0.0f ? 1.0f : VLFO10(LNOISE)) S1_FRAME_ACTIVATION_PASS(0u))
+ #if DNBOX_DIAG_LOWCUT_KERNEL
+ #ifdef X0X_HOST
+ volatile uint32_t s1c_half_frames;
+@@ -1352,7 +1381,7 @@
+ #ifdef X0X_HOST
+     __atomic_fetch_add(&s1c_steady_edge_frames, 1u, __ATOMIC_RELAXED);
+ #endif
+-    return voice_run_kernel_mode(s, v, 1, 1 S1_FRAME_NOISE_PASS(1.0f));
++    return voice_run_kernel_mode(s, v, 1, 1 S1_FRAME_NOISE_PASS(1.0f) S1_FRAME_ACTIVATION_PASS(0u));
+ }
+ #endif
+ 
+@@ -1439,12 +1468,27 @@
+     /* The LFO tick precedes this function; synth voice update, envelope,
+      * oscillators and shared RNG never write the LFOs or the noise route.
+      * The worker owns a separate copy. Reuse only the scalar lookup. */
++#if DNBOX_DIAG_S1_FRAME_ACTIVATION
++    const int noisy = P(NOISEV) != 0.0f;
++    const unsigned frame_mode = (s->prepared_voice.mode_flags & 7u)
++        | (P(FMV) != 0.0f ? S1_FRAME_FM : 0u)
++        | (noisy ? S1_FRAME_NOISE : 0u);
++    const float noise_lfo = noisy ? VLFO10(LNOISE) : 1.0f;
++#if defined(X0X_HOST) && TEST_FRAME_ACTIVATION
++    ++s1c_activation_checks;
++#endif
++#else
+     const float noise_lfo = P(NOISEV) != 0.0f ? VLFO10(LNOISE) : 1.0f;
+ #endif
++#endif
+     for (; v < end; ++v) {
+         if (grouped && (v->root == -1 || !v->stage)) continue;
+ #if DNBOX_DIAG_S1_FRAME_NOISE_LFO
+-        const float term = voice_run_kernel_mode(s, v, 0, 0, noise_lfo);
++#if defined(X0X_HOST) && DNBOX_DIAG_S1_FRAME_ACTIVATION && TEST_FRAME_ACTIVATION
++        ++s1c_activation_samples;
++#endif
++        const float term = voice_run_kernel_mode(s, v, 0, 0, noise_lfo
++            S1_FRAME_ACTIVATION_PASS(frame_mode));
+ #else
+         const float term = voice_run_kernel(s, v, 0);
+ #endif
