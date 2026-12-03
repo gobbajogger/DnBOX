@@ -6,6 +6,7 @@ import gzip
 import json
 import lzma
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -20,6 +21,7 @@ def main():
     p.add_argument("capture",type=Path)
     p.add_argument("edge",type=int)
     p.add_argument("--clean",action="store_true",help="Require a clean refill after another clean refill")
+    p.add_argument("--handoff",action="store_true",help="Trace matched tag33 mailbox and engine stores")
     args=p.parse_args()
     root=Path(os.environ["R"])
     stage=Path(os.environ["STRESS_STAGE"])
@@ -64,6 +66,9 @@ def main():
                      FM1_DNBOX_PCM=f"/proc/self/fd/{pcm}",FM1_DUMPRAM=f"/proc/self/fd/{ram}",
                      FM1_DNBOX_PC_COUNTS=f"{lo}:{hi}",FM1_STRICT="1",FM1_NO_SKIP="1",
                      FM1_BENCH_KEYS="3550:SEQ PLAY,3600:SEQ PLAY^",FM1_USB_SEND=tape)
+            if args.handoff:
+                # Addresses checked against the exact pinned ELF/disassembly.
+                env["FM1_DNBOX_STAGE_WORDS"]="1c3b300:4,1c3b344:4,1c3b308:4,1c3b8f4:4,1c3b8f0:4,1c3b8dc:4,1c3b5f2:1,1c3b6f8:4,1c3b87c:4,1c7c0dc:4,1c7c0e8:4,1c7c0ec:4,1c7c0f8:4,1c3b5f4:1,1c3b5f1:1,1c3b8d8:4"
             q=subprocess.run([runner,"--fwsc",package,"--flash",d/"flash.bin","--mhz","360",
                               "--shot",str(shot),"--usb","--lcd-only"], cwd=d,env=env,
                              pass_fds=(fd,pcm,ram),capture_output=True,check=True)
@@ -86,13 +91,40 @@ def main():
             f"Profile changed replay prefix or lost deadline {args.edge}: mismatch={mismatch}, "
             f"last_edge={test[-2].get('seq')}, footer_tick={test[-1].get('tick')}, shot={shot}")
     cutoff=measured[-1]["observed_tick"]//2880000
-    import re
     def dispatch(console):
         return [(int(t),m) for t,m in re.findall(r"^\[\s*(\d+) ms\] usb out: (.+)$",console,re.M)
                 if int(t)<=cutoff]
     require(dispatch(q.stdout.decode())==dispatch((args.capture/"console.log").read_text()),
             "Profile MIDI dispatch drifted before the verified deadline")
     stderr=q.stderr.decode("ascii").splitlines()
+    handoff=None
+    if args.handoff:
+        stage_rows=[]
+        pc_rows=[]
+        low=edge_rows[args.edge-3]["observed_tick"]
+        high=edge_rows[args.edge+2]["observed_tick"]
+        for line in stderr:
+            m=re.fullmatch(r"dnbox-stage (\d+) ([0-9a-f]+) (\d+) (\[.*\])",line)
+            if not m:
+                pc_rows.append(line)
+                continue
+            tick,addr,ordinal,raw=m.groups()
+            tick,ordinal=int(tick),int(ordinal)
+            if low<=tick<=high:
+                words=json.loads(raw)
+                require(len(words)==16,"Invalid stage observation")
+                stage_rows.append(dict(tick=tick,store=addr,edge=ordinal,job=words[0],
+                   done=words[1],function=f"{words[2]:08x}",stage=words[3],packed_arg=words[4],
+                   fx_done=words[5],waited=words[6],xrun=words[7],guard=words[8],
+                   render_half=words[9],in_audio=words[10],firmware_late=words[11],
+                   last_render_us=words[12],worker_mask=words[13],worker_next=words[14],fx_frames=words[15]))
+        expected=list(range(args.edge-3,args.edge+3))
+        require([r["edge"] for r in stage_rows if r["edge"]]==expected,
+                "Handoff did not cover all six DMA boundaries")
+        require(all(a["tick"]<=b["tick"] for a,b in zip(stage_rows,stage_rows[1:])),
+                "Nonmonotonic handoff stage records")
+        handoff=stage_rows
+        stderr=pc_rows
     require(stderr and stderr[0].startswith(f"dnbox-pc-count-window,{lo},{hi},"),"Unverified PC window")
     counts=[]
     for line in stderr[1:]:
@@ -134,6 +166,7 @@ def main():
                           core_instructions={c:sum(t.values()) for c,t in totals.items()},
                           top_symbols={c:t.most_common(16) for c,t in totals.items()},
                           unmapped_pc_examples={c:t.most_common(4) for c,t in unmapped.items()},
+                          mailbox_and_stage=handoff,
                           scope="whole DMA bank lease; modeled PC counts, not DSP cycles or callback attribution"),
                      indent=2))
 
