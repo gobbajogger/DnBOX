@@ -1,0 +1,766 @@
+{
+  "label": "conditional bounds only; unknown transfer and no measured speedup",
+  "destination": "C0 matching mailbox waits only; C1 BLE poll is not proven idle",
+  "rows": [
+    {
+      "transfer_us": 0,
+      "callbacks": [
+        {
+          "edge": 348,
+          "callback_us": 12884.136458333332,
+          "lower_ticks": 217961,
+          "upper_ticks": 3488205,
+          "tiles_credited": 8
+        },
+        {
+          "edge": 400,
+          "callback_us": 12786.821180555555,
+          "lower_ticks": 180267,
+          "upper_ticks": 2940646,
+          "tiles_credited": 8
+        },
+        {
+          "edge": 338,
+          "callback_us": 12707.757638888888,
+          "lower_ticks": 197514,
+          "upper_ticks": 2653188,
+          "tiles_credited": 7
+        },
+        {
+          "edge": 431,
+          "callback_us": 12617.970833333333,
+          "lower_ticks": 96893,
+          "upper_ticks": 2144419,
+          "tiles_credited": 5
+        },
+        {
+          "edge": 513,
+          "callback_us": 12606.561458333334,
+          "lower_ticks": 144621,
+          "upper_ticks": 3124513,
+          "tiles_credited": 7
+        },
+        {
+          "edge": 462,
+          "callback_us": 12590.144791666668,
+          "lower_ticks": 174662,
+          "upper_ticks": 3149835,
+          "tiles_credited": 8
+        },
+        {
+          "edge": 410,
+          "callback_us": 12550.77048611111,
+          "lower_ticks": 99609,
+          "upper_ticks": 2504247,
+          "tiles_credited": 5
+        },
+        {
+          "edge": 422,
+          "callback_us": 12524.105902777777,
+          "lower_ticks": 197902,
+          "upper_ticks": 3250607,
+          "tiles_credited": 9
+        },
+        {
+          "edge": 369,
+          "callback_us": 12504.600347222222,
+          "lower_ticks": 172176,
+          "upper_ticks": 2769945,
+          "tiles_credited": 7
+        },
+        {
+          "edge": 401,
+          "callback_us": 12462.626041666666,
+          "lower_ticks": 175104,
+          "upper_ticks": 2788517,
+          "tiles_credited": 8
+        },
+        {
+          "edge": 351,
+          "callback_us": 12448.368402777778,
+          "lower_ticks": 248746,
+          "upper_ticks": 3504273,
+          "tiles_credited": 10
+        },
+        {
+          "edge": 421,
+          "callback_us": 12440.12986111111,
+          "lower_ticks": 173472,
+          "upper_ticks": 3447648,
+          "tiles_credited": 8
+        },
+        {
+          "edge": 451,
+          "callback_us": 12390.818402777777,
+          "lower_ticks": 57770,
+          "upper_ticks": 1986948,
+          "tiles_credited": 3
+        },
+        {
+          "edge": 339,
+          "callback_us": 12385.785763888889,
+          "lower_ticks": 174090,
+          "upper_ticks": 2642761,
+          "tiles_credited": 7
+        },
+        {
+          "edge": 349,
+          "callback_us": 12381.886458333332,
+          "lower_ticks": 254548,
+          "upper_ticks": 3709982,
+          "tiles_credited": 10
+        },
+        {
+          "edge": 453,
+          "callback_us": 12375.37638888889,
+          "lower_ticks": 173210,
+          "upper_ticks": 2841431,
+          "tiles_credited": 8
+        },
+        {
+          "edge": 455,
+          "callback_us": 12369.384722222223,
+          "lower_ticks": 131874,
+          "upper_ticks": 2682316,
+          "tiles_credited": 7
+        },
+        {
+          "edge": 350,
+          "callback_us": 12364.773263888888,
+          "lower_ticks": 226813,
+          "upper_ticks": 3260049,
+          "tiles_credited": 9
+        },
+        {
+          "edge": 403,
+          "callback_us": 12361.388541666667,
+          "lower_ticks": 127413,
+          "upper_ticks": 2614431,
+          "tiles_credited": 6
+        },
+        {
+          "edge": 370,
+          "callback_us": 12359.580208333333,
+          "lower_ticks": 225397,
+          "upper_ticks": 3250117,
+          "tiles_credited": 9
+        },
+        {
+          "edge": 456,
+          "callback_us": 12350.328472222222,
+          "lower_ticks": 166174,
+          "upper_ticks": 2692249,
+          "tiles_credited": 8
+        }
+      ]
+    },
+    {
+      "transfer_us": 1,
+      "callbacks": [
+        {
+          "edge": 348,
+          "callback_us": 12884.136458333332,
+          "lower_ticks": 171881,
+          "upper_ticks": 3488205,
+          "tiles_credited": 8
+        },
+        {
+          "edge": 400,
+          "callback_us": 12786.821180555555,
+          "lower_ticks": 134187,
+          "upper_ticks": 2940646,
+          "tiles_credited": 8
+        },
+        {
+          "edge": 338,
+          "callback_us": 12707.757638888888,
+          "lower_ticks": 157194,
+          "upper_ticks": 2653188,
+          "tiles_credited": 7
+        },
+        {
+          "edge": 431,
+          "callback_us": 12617.970833333333,
+          "lower_ticks": 68093,
+          "upper_ticks": 2144419,
+          "tiles_credited": 5
+        },
+        {
+          "edge": 513,
+          "callback_us": 12606.561458333334,
+          "lower_ticks": 104301,
+          "upper_ticks": 3124513,
+          "tiles_credited": 7
+        },
+        {
+          "edge": 462,
+          "callback_us": 12590.144791666668,
+          "lower_ticks": 128582,
+          "upper_ticks": 3149835,
+          "tiles_credited": 8
+        },
+        {
+          "edge": 410,
+          "callback_us": 12550.77048611111,
+          "lower_ticks": 70809,
+          "upper_ticks": 2504247,
+          "tiles_credited": 5
+        },
+        {
+          "edge": 422,
+          "callback_us": 12524.105902777777,
+          "lower_ticks": 146062,
+          "upper_ticks": 3250607,
+          "tiles_credited": 9
+        },
+        {
+          "edge": 369,
+          "callback_us": 12504.600347222222,
+          "lower_ticks": 131856,
+          "upper_ticks": 2769945,
+          "tiles_credited": 7
+        },
+        {
+          "edge": 401,
+          "callback_us": 12462.626041666666,
+          "lower_ticks": 129024,
+          "upper_ticks": 2788517,
+          "tiles_credited": 8
+        },
+        {
+          "edge": 351,
+          "callback_us": 12448.368402777778,
+          "lower_ticks": 191146,
+          "upper_ticks": 3504273,
+          "tiles_credited": 10
+        },
+        {
+          "edge": 421,
+          "callback_us": 12440.12986111111,
+          "lower_ticks": 127392,
+          "upper_ticks": 3447648,
+          "tiles_credited": 8
+        },
+        {
+          "edge": 451,
+          "callback_us": 12390.818402777777,
+          "lower_ticks": 40490,
+          "upper_ticks": 1986948,
+          "tiles_credited": 3
+        },
+        {
+          "edge": 339,
+          "callback_us": 12385.785763888889,
+          "lower_ticks": 133770,
+          "upper_ticks": 2642761,
+          "tiles_credited": 7
+        },
+        {
+          "edge": 349,
+          "callback_us": 12381.886458333332,
+          "lower_ticks": 196948,
+          "upper_ticks": 3709982,
+          "tiles_credited": 10
+        },
+        {
+          "edge": 453,
+          "callback_us": 12375.37638888889,
+          "lower_ticks": 127130,
+          "upper_ticks": 2841431,
+          "tiles_credited": 8
+        },
+        {
+          "edge": 455,
+          "callback_us": 12369.384722222223,
+          "lower_ticks": 91554,
+          "upper_ticks": 2682316,
+          "tiles_credited": 7
+        },
+        {
+          "edge": 350,
+          "callback_us": 12364.773263888888,
+          "lower_ticks": 174973,
+          "upper_ticks": 3260049,
+          "tiles_credited": 9
+        },
+        {
+          "edge": 403,
+          "callback_us": 12361.388541666667,
+          "lower_ticks": 92853,
+          "upper_ticks": 2614431,
+          "tiles_credited": 6
+        },
+        {
+          "edge": 370,
+          "callback_us": 12359.580208333333,
+          "lower_ticks": 173557,
+          "upper_ticks": 3250117,
+          "tiles_credited": 9
+        },
+        {
+          "edge": 456,
+          "callback_us": 12350.328472222222,
+          "lower_ticks": 120094,
+          "upper_ticks": 2692249,
+          "tiles_credited": 8
+        }
+      ]
+    },
+    {
+      "transfer_us": 3,
+      "callbacks": [
+        {
+          "edge": 348,
+          "callback_us": 12884.136458333332,
+          "lower_ticks": 79721,
+          "upper_ticks": 3488205,
+          "tiles_credited": 8
+        },
+        {
+          "edge": 400,
+          "callback_us": 12786.821180555555,
+          "lower_ticks": 42027,
+          "upper_ticks": 2940646,
+          "tiles_credited": 8
+        },
+        {
+          "edge": 338,
+          "callback_us": 12707.757638888888,
+          "lower_ticks": 76554,
+          "upper_ticks": 2653188,
+          "tiles_credited": 7
+        },
+        {
+          "edge": 431,
+          "callback_us": 12617.970833333333,
+          "lower_ticks": 11219,
+          "upper_ticks": 2144419,
+          "tiles_credited": 4
+        },
+        {
+          "edge": 513,
+          "callback_us": 12606.561458333334,
+          "lower_ticks": 23661,
+          "upper_ticks": 3124513,
+          "tiles_credited": 7
+        },
+        {
+          "edge": 462,
+          "callback_us": 12590.144791666668,
+          "lower_ticks": 36422,
+          "upper_ticks": 3149835,
+          "tiles_credited": 8
+        },
+        {
+          "edge": 410,
+          "callback_us": 12550.77048611111,
+          "lower_ticks": 13209,
+          "upper_ticks": 2504247,
+          "tiles_credited": 5
+        },
+        {
+          "edge": 422,
+          "callback_us": 12524.105902777777,
+          "lower_ticks": 42382,
+          "upper_ticks": 3250607,
+          "tiles_credited": 9
+        },
+        {
+          "edge": 369,
+          "callback_us": 12504.600347222222,
+          "lower_ticks": 51216,
+          "upper_ticks": 2769945,
+          "tiles_credited": 7
+        },
+        {
+          "edge": 401,
+          "callback_us": 12462.626041666666,
+          "lower_ticks": 37102,
+          "upper_ticks": 2788517,
+          "tiles_credited": 7
+        },
+        {
+          "edge": 351,
+          "callback_us": 12448.368402777778,
+          "lower_ticks": 75946,
+          "upper_ticks": 3504273,
+          "tiles_credited": 10
+        },
+        {
+          "edge": 421,
+          "callback_us": 12440.12986111111,
+          "lower_ticks": 36488,
+          "upper_ticks": 3447648,
+          "tiles_credited": 6
+        },
+        {
+          "edge": 451,
+          "callback_us": 12390.818402777777,
+          "lower_ticks": 5930,
+          "upper_ticks": 1986948,
+          "tiles_credited": 3
+        },
+        {
+          "edge": 339,
+          "callback_us": 12385.785763888889,
+          "lower_ticks": 55053,
+          "upper_ticks": 2642761,
+          "tiles_credited": 6
+        },
+        {
+          "edge": 349,
+          "callback_us": 12381.886458333332,
+          "lower_ticks": 81748,
+          "upper_ticks": 3709982,
+          "tiles_credited": 10
+        },
+        {
+          "edge": 453,
+          "callback_us": 12375.37638888889,
+          "lower_ticks": 34970,
+          "upper_ticks": 2841431,
+          "tiles_credited": 8
+        },
+        {
+          "edge": 455,
+          "callback_us": 12369.384722222223,
+          "lower_ticks": 16228,
+          "upper_ticks": 2682316,
+          "tiles_credited": 6
+        },
+        {
+          "edge": 350,
+          "callback_us": 12364.773263888888,
+          "lower_ticks": 71293,
+          "upper_ticks": 3260049,
+          "tiles_credited": 9
+        },
+        {
+          "edge": 403,
+          "callback_us": 12361.388541666667,
+          "lower_ticks": 23769,
+          "upper_ticks": 2614431,
+          "tiles_credited": 5
+        },
+        {
+          "edge": 370,
+          "callback_us": 12359.580208333333,
+          "lower_ticks": 69877,
+          "upper_ticks": 3250117,
+          "tiles_credited": 9
+        },
+        {
+          "edge": 456,
+          "callback_us": 12350.328472222222,
+          "lower_ticks": 28305,
+          "upper_ticks": 2692249,
+          "tiles_credited": 7
+        }
+      ]
+    },
+    {
+      "transfer_us": 5,
+      "callbacks": [
+        {
+          "edge": 348,
+          "callback_us": 12884.136458333332,
+          "lower_ticks": 12859,
+          "upper_ticks": 3488205,
+          "tiles_credited": 2
+        },
+        {
+          "edge": 400,
+          "callback_us": 12786.821180555555,
+          "lower_ticks": 2912,
+          "upper_ticks": 2940646,
+          "tiles_credited": 2
+        },
+        {
+          "edge": 338,
+          "callback_us": 12707.757638888888,
+          "lower_ticks": 6383,
+          "upper_ticks": 2653188,
+          "tiles_credited": 1
+        },
+        {
+          "edge": 431,
+          "callback_us": 12617.970833333333,
+          "lower_ticks": 0,
+          "upper_ticks": 2144419,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 513,
+          "callback_us": 12606.561458333334,
+          "lower_ticks": 411,
+          "upper_ticks": 3124513,
+          "tiles_credited": 1
+        },
+        {
+          "edge": 462,
+          "callback_us": 12590.144791666668,
+          "lower_ticks": 3236,
+          "upper_ticks": 3149835,
+          "tiles_credited": 2
+        },
+        {
+          "edge": 410,
+          "callback_us": 12550.77048611111,
+          "lower_ticks": 0,
+          "upper_ticks": 2504247,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 422,
+          "callback_us": 12524.105902777777,
+          "lower_ticks": 2268,
+          "upper_ticks": 3250607,
+          "tiles_credited": 2
+        },
+        {
+          "edge": 369,
+          "callback_us": 12504.600347222222,
+          "lower_ticks": 4961,
+          "upper_ticks": 2769945,
+          "tiles_credited": 1
+        },
+        {
+          "edge": 401,
+          "callback_us": 12462.626041666666,
+          "lower_ticks": 2817,
+          "upper_ticks": 2788517,
+          "tiles_credited": 2
+        },
+        {
+          "edge": 351,
+          "callback_us": 12448.368402777778,
+          "lower_ticks": 5306,
+          "upper_ticks": 3504273,
+          "tiles_credited": 1
+        },
+        {
+          "edge": 421,
+          "callback_us": 12440.12986111111,
+          "lower_ticks": 2649,
+          "upper_ticks": 3447648,
+          "tiles_credited": 2
+        },
+        {
+          "edge": 451,
+          "callback_us": 12390.818402777777,
+          "lower_ticks": 0,
+          "upper_ticks": 1986948,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 339,
+          "callback_us": 12385.785763888889,
+          "lower_ticks": 0,
+          "upper_ticks": 2642761,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 349,
+          "callback_us": 12381.886458333332,
+          "lower_ticks": 10381,
+          "upper_ticks": 3709982,
+          "tiles_credited": 2
+        },
+        {
+          "edge": 453,
+          "callback_us": 12375.37638888889,
+          "lower_ticks": 239,
+          "upper_ticks": 2841431,
+          "tiles_credited": 1
+        },
+        {
+          "edge": 455,
+          "callback_us": 12369.384722222223,
+          "lower_ticks": 0,
+          "upper_ticks": 2682316,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 350,
+          "callback_us": 12364.773263888888,
+          "lower_ticks": 5709,
+          "upper_ticks": 3260049,
+          "tiles_credited": 1
+        },
+        {
+          "edge": 403,
+          "callback_us": 12361.388541666667,
+          "lower_ticks": 1546,
+          "upper_ticks": 2614431,
+          "tiles_credited": 1
+        },
+        {
+          "edge": 370,
+          "callback_us": 12359.580208333333,
+          "lower_ticks": 10681,
+          "upper_ticks": 3250117,
+          "tiles_credited": 2
+        },
+        {
+          "edge": 456,
+          "callback_us": 12350.328472222222,
+          "lower_ticks": 733,
+          "upper_ticks": 2692249,
+          "tiles_credited": 1
+        }
+      ]
+    },
+    {
+      "transfer_us": 8,
+      "callbacks": [
+        {
+          "edge": 348,
+          "callback_us": 12884.136458333332,
+          "lower_ticks": 0,
+          "upper_ticks": 3406451,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 400,
+          "callback_us": 12786.821180555555,
+          "lower_ticks": 0,
+          "upper_ticks": 2932818,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 338,
+          "callback_us": 12707.757638888888,
+          "lower_ticks": 0,
+          "upper_ticks": 2653188,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 431,
+          "callback_us": 12617.970833333333,
+          "lower_ticks": 0,
+          "upper_ticks": 2144419,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 513,
+          "callback_us": 12606.561458333334,
+          "lower_ticks": 0,
+          "upper_ticks": 3009365,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 462,
+          "callback_us": 12590.144791666668,
+          "lower_ticks": 0,
+          "upper_ticks": 3030737,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 410,
+          "callback_us": 12550.77048611111,
+          "lower_ticks": 0,
+          "upper_ticks": 2504247,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 422,
+          "callback_us": 12524.105902777777,
+          "lower_ticks": 0,
+          "upper_ticks": 3026755,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 369,
+          "callback_us": 12504.600347222222,
+          "lower_ticks": 0,
+          "upper_ticks": 2769945,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 401,
+          "callback_us": 12462.626041666666,
+          "lower_ticks": 0,
+          "upper_ticks": 2788517,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 351,
+          "callback_us": 12448.368402777778,
+          "lower_ticks": 0,
+          "upper_ticks": 3309182,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 421,
+          "callback_us": 12440.12986111111,
+          "lower_ticks": 0,
+          "upper_ticks": 3025807,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 451,
+          "callback_us": 12390.818402777777,
+          "lower_ticks": 0,
+          "upper_ticks": 1986948,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 339,
+          "callback_us": 12385.785763888889,
+          "lower_ticks": 0,
+          "upper_ticks": 2642761,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 349,
+          "callback_us": 12381.886458333332,
+          "lower_ticks": 0,
+          "upper_ticks": 3281598,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 453,
+          "callback_us": 12375.37638888889,
+          "lower_ticks": 0,
+          "upper_ticks": 2841431,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 455,
+          "callback_us": 12369.384722222223,
+          "lower_ticks": 0,
+          "upper_ticks": 2682316,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 350,
+          "callback_us": 12364.773263888888,
+          "lower_ticks": 0,
+          "upper_ticks": 3260049,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 403,
+          "callback_us": 12361.388541666667,
+          "lower_ticks": 0,
+          "upper_ticks": 2614431,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 370,
+          "callback_us": 12359.580208333333,
+          "lower_ticks": 0,
+          "upper_ticks": 3219549,
+          "tiles_credited": 0
+        },
+        {
+          "edge": 456,
+          "callback_us": 12350.328472222222,
+          "lower_ticks": 0,
+          "upper_ticks": 2692249,
+          "tiles_credited": 0
+        }
+      ]
+    }
+  ]
+}

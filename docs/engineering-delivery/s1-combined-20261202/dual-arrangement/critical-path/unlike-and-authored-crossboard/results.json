@@ -1,0 +1,70 @@
+{
+  "p35-38-arptrial": {
+    "elite": {
+      "peak_us": 12046,
+      "xrun": 7,
+      "guard": 1,
+      "hashes": {
+        "dac.s16le": "255f7904304d17d87d8da14ed2d3909ceebf44f8c3b3153b47143186e5e719c4",
+        "dma.jsonl": "ea3dfd1d752bafe7f97daedff1aeb8385d95e801e5bb00d59c038d7ce4104fde",
+        "ram.bin": "1a9b34331425581dd11c1d421989e36ec49b19eaece3dd97040df3b78f637211",
+        "flash.bin": "c3530fca864a659bdc316ab2b21fd638658d48923490b4299d69611a033c92ca"
+      },
+      "observer_pair_spans": 391,
+      "matching_preflights": 0,
+      "observer_a_a": true,
+      "failed_dma_edges": 14,
+      "scored_dma_edges": 669
+    },
+    "pro": {
+      "peak_us": 12068,
+      "xrun": 9,
+      "guard": 1,
+      "hashes": {
+        "dac.s16le": "824eedbb8c3ff11751a63e961484a6470e1087c1b46e0361346bb6f99282bee0",
+        "dma.jsonl": "dd443257c737db77b56b3e3ff16c43382c27efd215027a4679bd18e8bd36e6d3",
+        "ram.bin": "9531991f1f17fc1480a65417a10dda57f224a7beb048c8615b9bedfa20c08e83",
+        "flash.bin": "c7e05c9dbbafa0a0515f6eb94e67bbfc8ac92bf9acf7d95a7e41b1a149cdf3f0"
+      },
+      "observer_pair_spans": 389,
+      "matching_preflights": 0,
+      "observer_a_a": true,
+      "failed_dma_edges": 18,
+      "scored_dma_edges": 669
+    }
+  },
+  "p867-900-directpair": {
+    "elite": {
+      "peak_us": 12876,
+      "xrun": 155,
+      "guard": 1,
+      "hashes": {
+        "dac.s16le": "05315b5fff5d69fab514671c89401b1861d67293c6953a30cf50e825e02b441c",
+        "dma.jsonl": "c3839573e50fff554d29a9382e74dad4b7a2c921067db8aa1b54bbc5dc36af5a",
+        "ram.bin": "ada6f773a270d9cc3a496a90d07516c665d79aaf372389940aa7c6e1bee527f6",
+        "flash.bin": "281113f45a608f581e4238617843f9275ef3660c0a487bd15f2e2a5f07605149"
+      },
+      "observer_pair_spans": 0,
+      "matching_preflights": 0,
+      "observer_a_a": null,
+      "failed_dma_edges": 309,
+      "scored_dma_edges": 669
+    },
+    "pro": {
+      "peak_us": 12869,
+      "xrun": 155,
+      "guard": 1,
+      "hashes": {
+        "dac.s16le": "05315b5fff5d69fab514671c89401b1861d67293c6953a30cf50e825e02b441c",
+        "dma.jsonl": "6cc477780cc00366a28d24ba0d34b9623bcefe408b2799cd51975720b253ef73",
+        "ram.bin": "3c0d0703684febeb8e24894d9eb1b026e6f51b121a4466510b9dbb176e1d456a",
+        "flash.bin": "74137b4442e0cf41c694ae17a1dff8adeaf0e334af7c535e009431f150b47b3d"
+      },
+      "observer_pair_spans": 0,
+      "matching_preflights": 0,
+      "observer_a_a": null,
+      "failed_dma_edges": 308,
+      "scored_dma_edges": 669
+    }
+  }
+}
