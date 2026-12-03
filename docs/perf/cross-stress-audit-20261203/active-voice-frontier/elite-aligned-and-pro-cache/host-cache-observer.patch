@@ -1,0 +1,107 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -171,6 +171,62 @@
+     });
+ }
+ 
++
++// Observe the already charged miss only (0 data, 1 fetch PC, 2 fetch PC+4).
++fn dnbox_late_cache_scope(soc: &Soc, src: Option<u8>) {
++    static RANGE: std::sync::OnceLock<Option<(u64,u64)>> = std::sync::OnceLock::new();
++    let r=RANGE.get_or_init(|| {
++        let s=std::env::var("FM1_DNBOX_LATE_CACHE_SCOPE").ok()?;
++        let (a,b)=s.split_once(':')?;
++        let (a,b)=(a.parse::<u64>().ok()?,b.parse::<u64>().ok()?);
++        (a<b).then_some((a,b))
++    });
++    let Some(&(lo,hi))=r.as_ref() else {return;};
++    let now=soc.periph.cycles;
++    if now<lo || (now<hi && src.is_none()) {return;}
++    #[derive(Default)]
++    struct Scoped {
++        // core, scope (0 or 1, 2 unknown), source, firmware half
++        buckets: std::collections::BTreeMap<(bool,u8,u8,u32),u64>,
++        total: [u64;2],
++        dropped: u64,
++    }
++    thread_local! {
++        static LOG: std::cell::RefCell<Option<Scoped>> =
++            std::cell::RefCell::new(Some(Scoped::default()));
++    }
++    LOG.with(|cell| {
++        let mut slot=cell.borrow_mut();
++        if now>=hi {
++            if let Some(s)=slot.take() {
++                eprintln!("dnbox-late-cache-window,{lo},{hi},{},{},{},{}",
++                          s.buckets.len(),s.total[0],s.total[1],s.dropped);
++                for ((core,scope,source,half),count) in s.buckets {
++                    eprintln!("dnbox-late-cache,{},{scope},{source},{half},{count}",core as u8);
++                }
++            }
++            return;
++        }
++        if let (Some(s),Some(source))=(slot.as_mut(),src) {
++            const DBG: u32 = 0x01c7c0d8 - RAM_BASE;
++            let magic=soc.ram.read32(DBG);
++            let (scope,half)=if magic==0x44424731 {
++                let audio=soc.ram.read32(DBG+16);
++                (if audio<=1 {audio as u8} else {2},soc.ram.read32(DBG+4))
++            } else {
++                (2,u32::MAX)
++            };
++            let c=soc.core1_charging;
++            s.total[c as usize]+=1;
++            let key=(c,scope,source,half);
++            if s.buckets.len()>=256 && !s.buckets.contains_key(&key) {
++                s.dropped+=1;
++                return;
++            }
++            *s.buckets.entry(key).or_default()+=1;
++        }
++    });
++}
+ 
+ // Add observer-only cache miss counts to the ordinary strict path, avoiding
+ // the alternate single-step schedule used by FM1_TPROF.
+@@ -1190,7 +1246,8 @@
+ 
+     /// FM1_TPROF: a flash cache miss counted by core and line
+     #[cold]
+-    fn miss_note(&mut self, addr: u32) {
++    fn miss_note(&mut self, addr: u32, source: u8) {
++        dnbox_late_cache_scope(self, Some(source));
+         dnbox_cache_window(self.periph.cycles, Some((self.core1_charging,addr)));
+         let core = self.core1_charging as u64;
+         if let Some(h) = self.miss_hist.as_mut() {
+@@ -1531,7 +1588,7 @@
+             if let Some(c) = self.xip_cache.as_mut() {
+                 if c.access(addr) {
+                     self.xip_charge(XipCache::MISS_TICKS);
+-                    self.miss_note(addr);
++                    self.miss_note(addr, 0);
+                 }
+             }
+             return u32::from_le_bytes([self.xip[x], self.xip[x + 1], self.xip[x + 2], self.xip[x + 3]]);
+@@ -1587,7 +1644,10 @@
+     }
+ 
+     fn fetch_cost(&mut self, pc: u32) {
+-        if !self.core1_charging { dnbox_cache_window(self.periph.cycles,None); }
++        if !self.core1_charging {
++            dnbox_cache_window(self.periph.cycles,None);
++            dnbox_late_cache_scope(self, None);
++        }
+         if pc==0x0200d37c && !self.core1_charging { dnbox_pair_span_start(self.periph.cycles); }
+         dnbox_count_pc(self.periph.cycles, pc, self.core1_charging);
+         // Probe the exact grouped Pro render span entry before either owner runs.
+@@ -1661,8 +1721,8 @@
+                 let (m1, m2) = (c.access(pc), c.access(pc.wrapping_add(4)));   /* (a 6-byte one may cross a line) */
+                 let miss = m1 as u64 + m2 as u64;
+                 self.xip_charge(miss * XipCache::MISS_TICKS);
+-                if m1 { self.miss_note(pc); }
+-                if m2 { self.miss_note(pc.wrapping_add(4)); }
++                if m1 { self.miss_note(pc, 1); }
++                if m2 { self.miss_note(pc.wrapping_add(4), 2); }
+             }
+         }
+     }

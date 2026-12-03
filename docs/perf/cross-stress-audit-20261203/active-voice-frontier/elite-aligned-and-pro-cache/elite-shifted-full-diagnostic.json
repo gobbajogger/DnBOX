@@ -1,0 +1,203 @@
+{
+  "actual_load": [
+    {
+      "lanes": [
+        {
+          "arp_on": 0,
+          "delay_mix": 0.05512190982699394,
+          "delay_on": 1.0,
+          "kind": 2,
+          "pool_bytes": 2152,
+          "program": 827,
+          "room_mix": 0.1311221420764923,
+          "room_on": 1.0,
+          "roots": [
+            48,
+            52,
+            55,
+            59,
+            62,
+            65
+          ],
+          "status": 1
+        },
+        {
+          "kind": 0,
+          "status": 1
+        }
+      ],
+      "load_verified": true,
+      "loops": 5,
+      "peak_909_808_A_B_BREAK": [
+        31059,
+        20329,
+        7,
+        7229,
+        32767
+      ],
+      "triggered_909_808": [
+        11,
+        11
+      ]
+    },
+    {
+      "lanes": [
+        {
+          "arp_on": 0,
+          "delay_mix": 0.05512190982699394,
+          "delay_on": 1.0,
+          "kind": 2,
+          "pool_bytes": 2152,
+          "program": 827,
+          "room_mix": 0.1311221420764923,
+          "room_on": 1.0,
+          "roots": [
+            48,
+            52,
+            55,
+            59,
+            62,
+            65
+          ],
+          "status": 1
+        },
+        {
+          "kind": 0,
+          "status": 1
+        }
+      ],
+      "load_verified": true,
+      "loops": 5,
+      "peak_909_808_A_B_BREAK": [
+        31059,
+        20329,
+        7,
+        7229,
+        32767
+      ],
+      "triggered_909_808": [
+        11,
+        11
+      ]
+    }
+  ],
+  "diagnostic": {
+    "arm": 2003849894,
+    "cadence": "2d9931d1c7717d873226eb02526df5ab390a57e803c5aee36b35aa4da965998c",
+    "dma": {
+      "dma_failed_edge_count": 0,
+      "dma_first_failed_edge": null,
+      "dma_incomplete_refills": 0,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 0,
+      "dma_refill_verified": true,
+      "dma_scored_halves": 2007,
+      "dma_traced_halves": 2009,
+      "failed_edges": []
+    },
+    "dma_sha": "cefb0ed8584211ba4eb46b6cec93856745d2964acc54d42a929ecd9d23600ba0",
+    "elf": "fcba9eceee1c1f2afd76c00c4dcc6d2071058ecd4598593b18f74a767d9202b2",
+    "guard": 0,
+    "input": "d82439ca74ec7cc2f450df927f54763b290367d16e590806368346d72c2208dd",
+    "nor_sha": "701af93025f314daa75aa98976b4fb08a7543f7a578a5d651abdf0d6579f5128",
+    "nor_unchanged": true,
+    "package": "960ee990253790284b57e17d562578a64eaea47c58364e3a835ccd33c66e3519",
+    "pcm": "4f2a9669eadb6a71f9412872dc54a35d5be60f091a5acab62bfdefc5c75b1f99",
+    "peak_us": 10018,
+    "project_regions": "1a38bfb10c592528a4c7807722a78e2d96227a867c52abbb784d430be2627f1e",
+    "ram_sha": "912774513d1ded42fbd962ab9d4c3931ae6a742f034dba670c6cdcaba5dd0cdb",
+    "sent_rows": 6,
+    "xrun": 0
+  },
+  "full_pcm": {
+    "equal": true,
+    "first_difference_byte": null,
+    "pcm_bytes": 4114432,
+    "pcm_sha256": "4f2a9669eadb6a71f9412872dc54a35d5be60f091a5acab62bfdefc5c75b1f99",
+    "reference_bytes": 4114432,
+    "reference_pcm_sha256": "4f2a9669eadb6a71f9412872dc54a35d5be60f091a5acab62bfdefc5c75b1f99"
+  },
+  "note_messages": [
+    [
+      [
+        4405,
+        "91 30 58"
+      ],
+      [
+        4408,
+        "91 34 58"
+      ],
+      [
+        4411,
+        "91 37 58"
+      ],
+      [
+        4414,
+        "91 3b 58"
+      ],
+      [
+        4417,
+        "91 3e 58"
+      ],
+      [
+        4420,
+        "91 41 58"
+      ]
+    ],
+    [
+      [
+        4405,
+        "91 30 58"
+      ],
+      [
+        4407,
+        "91 34 58"
+      ],
+      [
+        4411,
+        "91 37 58"
+      ],
+      [
+        4414,
+        "91 3b 58"
+      ],
+      [
+        4417,
+        "91 3e 58"
+      ],
+      [
+        4420,
+        "91 41 58"
+      ]
+    ]
+  ],
+  "qualified": false,
+  "reference": {
+    "arm": 2003816655,
+    "cadence": "2d9931d1c7717d873226eb02526df5ab390a57e803c5aee36b35aa4da965998c",
+    "dma": {
+      "dma_failed_edge_count": 0,
+      "dma_first_failed_edge": null,
+      "dma_incomplete_refills": 0,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 0,
+      "dma_refill_verified": true,
+      "dma_scored_halves": 2007,
+      "dma_traced_halves": 2009,
+      "failed_edges": []
+    },
+    "dma_sha": "d3c51355b7096be1864c3f34af5021b33c6c418967b3d9ad53cc194c8a6898f8",
+    "elf": "41f29824c6a676bfd965fdd4ffc96741bfc2f43a39001e10483aeff5c04d7f80",
+    "guard": 0,
+    "input": "c5cad12c530234d026b74142b873b97c9893ba0a2cc97d5e3388e8a73f952212",
+    "nor_sha": "caa42819081f95f3b1c599acf9fffe5ab43882466cf3c4363a5716f5b52d1d38",
+    "nor_unchanged": true,
+    "package": "5761979947f7397d8fa5d58521ead1b52b93df986f9fce72f6a60f7c7fe229a3",
+    "pcm": "4f2a9669eadb6a71f9412872dc54a35d5be60f091a5acab62bfdefc5c75b1f99",
+    "peak_us": 10126,
+    "project_regions": "1a38bfb10c592528a4c7807722a78e2d96227a867c52abbb784d430be2627f1e",
+    "ram_sha": "efce3da084290845406b9b11ee28161d010f381ec31dd531d92fe304a8766f20",
+    "sent_rows": 6,
+    "xrun": 0
+  }
+}
