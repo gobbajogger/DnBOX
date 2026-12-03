@@ -1,0 +1,68 @@
+--- a/firmware/src/app/ui_arc8_geometry.h
++++ b/firmware/src/app/ui_arc8_geometry.h
+@@ -1,4 +1,25 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
++#if DNBOX_DIAG_COLD_UI_FIT
++static const uint8_t half_arc_rows[14] = {2,4,5,6,39,55,72,88,88,88,72,55,71,86};
++static const uint8_t half_arc_alpha[8] = {2,4,6,7,8,11,14,16};
++static const uint8_t arc24_rhs[195] = {0,0,0,144,193,6,185,79,13,0,0,0,149,181,7,83,31,15,224,255,21,236,50,28,0,0,0,12,249,8,203,123,17,60,48,25,89,239,31,128,190,37,0,0,0,176,185,10,229,172,20,83,90,29,79,167,36,127,173,42,215,150,47,60,48,25,165,243,34,127,173,42,5,174,48,251,101,53,105,34,57,127,173,42,176,97,50,3,251,55,25,37,60,117,85,63,25,37,60,113,168,64,137,217,67,1,54,70,155,5,72,167,155,74,72,92,76,191,159,77,197,147,78,85,85,85,85,85,85,85,85,85,85,85,85,5,15,96,99,78,94,235,10,93,229,22,92,145,133,110,59,2,106,32,209,102,168,116,100,15,165,98,45,253,127,251,72,120,168,175,114,145,133,110,53,85,107,45,253,127,165,252,121,176,68,117,67,136,113,45,253,127,213,19,123};
++static const uint8_t arc24_meta[65] = {144,109,47,240,237,238,211,109,240,237,238,243,237,176,208,243,242,241,238,243,179,83,207,243,239,238,114,19,208,241,237,207,77,239,239,233,44,241,240,241,111,207,239,239,143,243,244,236,111,83,248,235,235,45,0,197,229,243,205,224,229,251,117,224,165};
++/* Return the original 32-bit threshold, not a numerical approximation.
++ * On the right, all source words begin with 0x3f. A negative x uses the
++ * positive right mantissa to normalize the exact dyadic complement and
++ * adds a signed correction in original IEEE bit space. Generation proves
++ * q>0 for every mirrored sample: __builtin_clz never receives zero. */
++static inline uint32_t arc8_exact_bits(const uint8_t *p,unsigned meta,int mirrored)
++{
++    uint32_t n=(uint32_t)p[0]|((uint32_t)p[1]<<8)|((uint32_t)p[2]<<16);
++    if (!mirrored) return 0x3f000000u|n;
++    uint32_t q=0x800000u-n;
++    unsigned sh=(unsigned)__builtin_clz(q)-8u;
++    int delta=(int)(meta&31u)-16;
++    if (delta==-16) delta=-5461;
++    return (((126u-sh)<<23)|((q<<sh)&0x7fffffu))+(uint32_t)delta;
++}
++#else
+ /* The tuples come from tests/host/gen_arc8_table.c. Drop entries with zero
+  * rounded coverage because px_blend does no drawing for them. */
+ #define ARC8_PIXELS \
+@@ -138,3 +159,4 @@
+ static const uint32_t arc8_turns[] = { ARC8_PIXELS };
+ #undef PIXEL
+ #undef ARC8_PIXELS
++#endif
+--- a/firmware/src/app/ui.c
++++ b/firmware/src/app/ui.c
+@@ -6371,6 +6371,24 @@
+     int32_t x, y;
+     v = fm_clampf(v, 0.0f, 1.0f);
+     if (r == 8) {
++#if DNBOX_DIAG_COLD_UI_FIT
++        const uint8_t *row=arc24_meta, *rhs=arc24_rhs;
++        for (unsigned j=0; j<sizeof half_arc_rows; ++j) {
++            unsigned ext=half_arc_rows[j];
++            int near=ext>>4, far=ext&15, y=(int)j-8;
++            for (int x=-far; x<=far; ++x) {
++                int ax=x<0 ? -x : x;
++                if (ax<near) continue;
++                unsigned ix=(unsigned)(ax-near), meta=row[ix];
++                uint32_t bits=arc8_exact_bits(rhs+3u*ix,meta,x<0);
++                float t;
++                memcpy(&t,&bits,sizeof t);
++                px_blend(cx+x,cy+y,(t>=lo && t<=hi) ? fill : track,half_arc_alpha[meta>>5]);
++            }
++            row+=far-near+1;
++            rhs+=3*(far-near+1);
++        }
++#else
+         /* Keep original y/x order, exact float t bits and rounded coverage.
+          * Caps/handle below and every other radius retain the original path. */
+         for (unsigned i = 0; i < sizeof arc8_pixels / sizeof *arc8_pixels; ++i) {
+@@ -6380,6 +6398,7 @@
+             px_blend(cx + (int)(pixel & 31u) - 8, cy + (int)((pixel >> 5) & 31u) - 8,
+                      (t >= lo && t <= hi) ? fill : track, pixel >> 10);
+         }
++#endif
+     } else for (y = -r - 1; y <= r + 1; y++)
+         for (x = -r - 1; x <= r + 1; x++) {
+             float dx = (float)x + 0.5f - 0.5f, dy = (float)y + 0.5f - 0.5f, d = fm_sqrtf(dx * dx + dy * dy), t, a;
