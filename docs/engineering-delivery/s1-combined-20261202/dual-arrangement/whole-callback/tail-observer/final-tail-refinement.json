@@ -1,0 +1,17 @@
+{
+  "n": 91,
+  "fx_definitely_late": 77,
+  "fx_definitely_early": 13,
+  "fx_straddles": 1,
+  "master_late": 78,
+  "fx_return_vs_deadline_median_us": [
+    162.576,
+    170.08
+  ],
+  "master_return_vs_deadline_median_us": 176.867,
+  "master_after_fx_median_us": [
+    7.903,
+    15.0
+  ],
+  "convert_entry_after_master_median_us": 9.346
+}
