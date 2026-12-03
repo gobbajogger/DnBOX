@@ -1,0 +1,199 @@
+
+/workspace/scratch/3a7051e761a0/dnbox-unlike-voice-cost-worker/.plain-pair.8k0WlX/plain.o:	file format ELF32-pi32v2
+
+Disassembly of section .text.model_voice:
+model_voice:
+       0:    7d 04             	[--sp] = {rets, r13-r4}
+       2:    60 f0 3e b5       	r11 = 0x2F800000  #
+       6:    02 60             		 r2 = [r0+0] 
+       8:    3f f5 9f 62       	r6 = utof(r2)  #
+       c:    13 60             		 r3 = [r1+0] 
+       e:    3f f5 62 7b       	r7 = r6 * r11 (f)  #
+      12:    15 63             		 r5 = [r1+12] 
+      14:    03 f8 14 02       	if (r3 == 1) goto 40 <model_voice+0x40 : 40 >
+      18:    93 43             	if (r3 != 0) goto 70 <model_voice+0x60 : 60 >
+      1a:    e3 e0 88 b5       	r3 = r11 + 0x11000000
+      1e:    e6 e0 78 b6       	r6 = r11 + 0xF800000
+      22:    3f e5 72 33       	r3 = r7 * r3 (f)
+      26:    17 e9 80 a6       	iff (r7 u>= r6) {
+      2a:    e6 e0 a0 67       		r6 = r6 + 0x1400000
+      2e:    3f e5 61 33       		r3 = r6 - r3 (f)
+      32:    e6 e0 80 b5       		r6 = r11 + 0x10000000
+                               	} else {
+      36:    e6 e0 10 b4       		r6 = r11 + 0x90000000
+      3a:    3f e5 30 36       		r3 = r3 + r6 (f)
+                               	}
+      3e:    04 9d             	goto 58 <model_voice+0x7A : 7a >
+      40:    e3 e0 10 b4       	r3 = r11 + 0x90000000
+      44:    e9 e0 fd 34       	r9 = r3 + 0x7E800000
+      48:    e8 e0 00 34       	r8 = r3 + 0x80000000
+      4c:    36 16             	r6 = r3
+      4e:    17 e9 80 09       	iff (r7 u>= r9) {
+      52:    86 16             		r6 = r8
+                               	}
+      54:    e4 e0 ff 34       	r4 = r3 + 0x7F800000
+      58:    17 e9 80 04       	iff (r7 u>= r4) {
+      5c:    83 16             		r3 = r8
+                               	}
+      5e:    04 8d             	goto 26 <model_voice+0x7A : 7a >
+      60:    e6 e0 10 b4       	r6 = r11 + 0x90000000
+      64:    e4 e0 fd 64       	r4 = r6 + 0x7E800000
+      68:    63 16             	r3 = r6
+      6a:    17 e9 80 04       	iff (r7 u>= r4) {
+      6e:    e3 e0 00 34       		r3 = r3 + 0x80000000
+                               	}
+      72:    3f e5 70 47       	r4 = r7 + r7 (f)
+      76:    3f e5 40 66       	r6 = r4 + r6 (f)
+      7a:    c0 14             	r8 = 0
+      7c:    15 ee 80 88       	iff (r5 > r8) {
+      80:    3f e5 61 43       		r4 = r6 - r3 (f)
+      84:    3f e5 52 44       		r4 = r5 * r4 (f)
+      88:    3f e5 30 34       		r3 = r3 + r4 (f)
+                               	}
+      8c:    04 62             	r4 = [r0+8] 
+      8e:    42 18             	r2 += r4
+      90:    d0 ec 14 91       	r9 = [r1+20]
+      94:    d0 ec 00 a1       	r10 = [r0+16]
+      98:    82 60             	[r0+0] = r2
+      9a:    05 61             	r5 = [r0+4] 
+      9c:    3f f5 9f 25       	r2 = utof(r5)  #
+      a0:    16 61             		 r6 = [r1+4] 
+      a2:    3f f5 22 2b       	r2 = r2 * r11 (f)  #
+      a6:    17 64             		 r7 = [r1+16] 
+      a8:    3f e5 32 da       	r13 = r3 * r10 (f)
+      ac:    06 52             	if (r6 == 0) goto 36 <model_voice+0xD2 : d2 >
+      ae:    86 f8 23 02       	if (r6 != 1) goto 70 <model_voice+0xF8 : f8 >
+      b2:    e4 e0 10 b4       	r4 = r11 + 0x90000000
+      b6:    ec e0 fd 44       	r12 = r4 + 0x7E800000
+      ba:    eb e0 00 44       	r11 = r4 + 0x80000000
+      be:    46 16             	r6 = r4
+      c0:    12 e9 80 0c       	iff (r2 u>= r12) {
+      c4:    b6 16             		r6 = r11
+                               	}
+      c6:    e3 e0 ff 44       	r3 = r4 + 0x7F800000
+      ca:    12 e9 80 03       	iff (r2 u>= r3) {
+      ce:    b4 16             		r4 = r11
+                               	}
+      d0:    14 80             	goto 64 <model_voice+0x112 : 112 >
+      d2:    e3 e0 81 84       	r3 = r8 + 0x40800000
+      d6:    e6 e0 7c 85       	r6 = r8 + 0x3F000000
+      da:    3f e5 22 43       	r4 = r2 * r3 (f)
+      de:    12 e9 80 a6       	iff (r2 u>= r6) {
+      e2:    e2 e0 a0 67       		r2 = r6 + 0x1400000
+      e6:    3f e5 21 44       		r4 = r2 - r4 (f)
+      ea:    e6 e0 7f 34       		r6 = r3 + 0xFF000000
+                               	} else {
+      ee:    e6 e0 fe 34       		r6 = r3 + 0x7F000000
+      f2:    3f e5 40 46       		r4 = r4 + r6 (f)
+                               	}
+      f6:    04 8d             	goto 26 <model_voice+0x112 : 112 >
+      f8:    e6 e0 10 b4       	r6 = r11 + 0x90000000
+      fc:    e3 e0 fd 64       	r3 = r6 + 0x7E800000
+     100:    64 16             	r4 = r6
+     102:    12 e9 80 03       	iff (r2 u>= r3) {
+     106:    e4 e0 c0 37       		r4 = r3 + 0x1800000
+                               	}
+     10a:    3f e5 20 22       	r2 = r2 + r2 (f)
+     10e:    3f e5 20 66       	r6 = r2 + r6 (f)
+     112:    3f e5 d2 29       	r2 = r13 * r9 (f)
+     116:    17 ee 80 88       	iff (r7 > r8) {
+     11a:    3f e5 61 34       		r3 = r6 - r4 (f)
+     11e:    3f e5 72 33       		r3 = r7 * r3 (f)
+     122:    3f e5 40 43       		r4 = r4 + r3 (f)
+                               	}
+     126:    03 63             	r3 = [r0+12] 
+     128:    53 d8             	r3 += r5  #
+     12a:    11 66             		 r1 = [r1+24] 
+     12c:    83 61             	[r0+4] = r3
+     12e:    3f f5 42 0a       	r0 = r4 * r10 (f)  #
+     132:    03 65             		 r3 = [r0+20] 
+     134:    3f e5 02 11       	r1 = r0 * r1 (f)
+     138:    e0 e0 7e 85       	r0 = r8 + 0x3F800000
+     13c:    3f e5 01 03       	r0 = r0 - r3 (f)
+     140:    3f e5 02 02       	r0 = r0 * r2 (f)
+     144:    3f e5 37 01       	r0 += r3 * r1 (f)
+     148:    5d 04             	{pc, r13-r4} = [sp++]
+
+Disassembly of section .text.admit:
+admit:
+       0:    74 04             	[--sp] = {rets, r4}
+       2:    01 16             	r1 = r0
+       4:    12 62             	r2 = [r1+8] 
+       6:    40 20             	r0 = 0
+       8:    82 54             	if (r2 != 0) goto 40 <admit+0x32 : 32 >
+       a:    12 60             	r2 = [r1+0] 
+       c:    82 52             	if (r2 != 0) goto 36 <admit+0x32 : 32 >
+       e:    12 61             	r2 = [r1+4] 
+      10:    82 f8 0f 04       	if (r2 != 2) goto 30 <admit+0x32 : 32 >
+      14:    14 63             	r4 = [r1+12] 
+      16:    43 20             	r3 = 0
+      18:    83 ee 0b 48       	iff (r4 u<= r3) goto 22 <admit+0x32 : 32 >
+      1c:    e2 e0 7e 05       	r2 = r0 + 0x3F800000
+      20:    02 ec 07 48       	iff (r4 u> r2) goto 14 <admit+0x32 : 32 >
+      24:    11 64             	r1 = [r1+16] 
+      26:    83 ee 04 18       	iff (r1 u<= r3) goto 8 <admit+0x32 : 32 >
+      2a:    40 21             	r0 = 1
+      2c:    11 ec 80 02       	iff (r1 u> r2) {
+      30:    40 20             		r0 = 0
+                               	}
+      32:    54 04             	{pc, r4} = [sp++]
+
+Disassembly of section .text.profile_voice_02:
+profile_voice_02:
+       0:    7c 04             	[--sp] = {rets, r12-r4}
+       2:    05 60             	r5 = [r0+0] 
+       4:    02 62             	r2 = [r0+8] 
+       6:    2c dd             	r4 = r2 + r5  #
+       8:    16 66             		 r6 = [r1+24] 
+       a:    d0 ec 14 91       	r9 = [r1+20]
+       e:    d0 ec 1c a0       	r10 = [r1+12]
+      12:    03 64             	r3 = [r0+16] 
+      14:    11 64             	r1 = [r1+16] 
+      16:    02 61             	r2 = [r0+4] 
+      18:    84 60             	[r0+0] = r4
+      1a:    04 63             	r4 = [r0+12] 
+      1c:    24 18             	r4 += r2
+      1e:    c7 ff 00 00 80 bf 	r7 = 3212836864 <profile_voice_02+0xBF800000 : bf800000 >
+      24:    cb ff f0 ff ff 1f 	r11 = 536870896 <profile_voice_02+0x1FFFFFF0 : 1ffffff0 >
+      2a:    e8 f0 00 74       	r8 = r7 + 0x80000000  #
+      2e:    84 61             		 [r0+4] = r4
+      30:    74 16             	r4 = r7
+      32:    12 e9 00 0b       	if (r2 >= r11) {
+      36:    84 16             		r4 = r8
+                               	}
+      38:    3f e5 9f 22       	r2 = utof(r2)
+      3c:    ec e0 e0 74       	r12 = r7 + 0x70000000
+      40:    3f e5 22 2c       	r2 = r2 * r12 (f)
+      44:    3f e5 20 22       	r2 = r2 + r2 (f)
+      48:    3f e5 20 27       	r2 = r2 + r7 (f)
+      4c:    3f e5 21 24       	r2 = r2 - r4 (f)
+      50:    3f e5 12 12       	r1 = r1 * r2 (f)
+      54:    3f e5 40 11       	r1 = r4 + r1 (f)
+      58:    3f e5 32 11       	r1 = r3 * r1 (f)
+      5c:    3f e5 62 b1       	r11 = r6 * r1 (f)
+      60:    c4 ff c0 ff ff 7f 	r4 = 2147483584 <profile_voice_02+0x7FFFFFC0 : 7fffffc0 >
+      66:    71 16             	r1 = r7
+      68:    15 e9 00 04       	if (r5 >= r4) {
+      6c:    81 16             		r1 = r8
+                               	}
+      6e:    3f e5 9f 25       	r2 = utof(r5)
+      72:    3f e5 22 2c       	r2 = r2 * r12 (f)
+      76:    e6 e0 01 74       	r6 = r7 + 0x81000000
+      7a:    3f e5 22 26       	r2 = r2 * r6 (f)
+      7e:    e6 e0 40 88       	r6 = r8 + 0xC00000
+      82:    3f e5 61 62       	r6 = r6 - r2 (f)
+      86:    3f e5 20 27       	r2 = r2 + r7 (f)
+      8a:    15 e9 00 04       	if (r5 >= r4) {
+      8e:    62 16             		r2 = r6
+                               	}
+      90:    3f f5 11 12       	r1 = r1 - r2 (f)  #
+      94:    04 65             		 r4 = [r0+20] 
+      96:    3f e5 a2 11       	r1 = r10 * r1 (f)
+      9a:    3f e5 20 01       	r0 = r2 + r1 (f)
+      9e:    3f e5 32 00       	r0 = r3 * r0 (f)
+      a2:    3f e5 92 00       	r0 = r9 * r0 (f)
+      a6:    3f e5 81 14       	r1 = r8 - r4 (f)
+      aa:    3f e5 02 01       	r0 = r0 * r1 (f)
+      ae:    3f e5 47 0b       	r0 += r4 * r11 (f)
+      b2:    5c 04             	{pc, r12-r4} = [sp++]
+
