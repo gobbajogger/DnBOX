@@ -1,0 +1,8 @@
+{
+  "scope": "Pro strict virtual boot, outer fresh package; corrupt inner CRC",
+  "first_observed_update_marker_tick": 3438011,
+  "marker": "usb_update_mode",
+  "native_playback_not_admitted": true,
+  "flash_unchanged": true,
+  "emulator_end_status": "Repeated virtual recovery resets filled trace scratch; initial fail-closed marker witnessed before repetition. USB updater end-to-end not exercised."
+}

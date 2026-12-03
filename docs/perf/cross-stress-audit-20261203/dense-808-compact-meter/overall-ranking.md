@@ -26,10 +26,10 @@ promote a gain spotted only on one case.
 3. **Create flash/RAM headroom without reducing features.** The built
    candidate has 28/36 bytes XIP free for Elite/Pro. Additive DSP tuning
    needs more room. Do not count already-used 2,240-byte closure as new.
-   Older exact packed tanh gave ~1KiB on older build, but decoding it on
-   the hot 909 path could consume dense deadline budget; this is a
-   candidate for cold/startup separation and native equivalence tests,
-   not an accepted current donor. Keep required RAM reserve and pools.
+   The pinned native build already uses a boot-packed 909 tanh seed and
+   cold Delay relocation; neither can be counted again. Keep required RAM
+   reserve and pools. A separate [boot-copy trial](../boot-pack/linked-result.md)
+   reclaimed 932 bytes on both boards without changing that audio processing.
 4. **Treat routing, master/FX and control service separately.** On the
    dense edge, perfect redistribution of existing selected compute is
    still 11.504ms before overhead. Removing all observed shared FX,
