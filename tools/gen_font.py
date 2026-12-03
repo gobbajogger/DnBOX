@@ -376,8 +376,36 @@ def main(out, compressed=True, codec=None):
                     prefix.append(128 | subtables.index(sub))
             prefixes.append(prefix)
         assert len(subtables) < 128
-        for cname, table, width in [("FONT_ALPHA_PREFIX", prefixes, 16),
-                                     ("FONT_ALPHA_SUB", subtables, 8)]:
+        # A four-bit prefix can lead to two, four, or eight distinct suffix
+        # positions. Length-five leaves need only their two alpha nibbles.
+        groups = {2: [], 4: [], 8: []}
+        for index, table in enumerate(subtables):
+            for width in groups:
+                stride = 8 // width
+                if all(table[i] == table[(i // stride) * stride] for i in range(8)):
+                    break
+            values = table[::stride]
+            if width == 2:
+                assert all(value >> 4 == 5 for value in values)
+                values = [(values[0] & 15) << 4 | (values[1] & 15)]
+            groups[width].append((index, values))
+        ordered = [index for tables in groups.values() for index, _ in tables]
+        codes = {index: 128 | new for new, index in enumerate(ordered)}
+        prefixes = [[codes[entry & 127] if entry & 128 else entry for entry in row] for row in prefixes]
+        five = len(groups[2])
+        lines += [f"#define FONT_ALPHA_SUB5_COUNT {five}u",
+                  f"#define FONT_ALPHA_SUB6_END {five + len(groups[4])}u"]
+        if all(len(set(row[:4])) == 1 and row[4] == row[5] for row in prefixes):
+            lines.append("#define FONT_ALPHA_PREFIX_COMPACT 1")
+            tables = [("FONT_ALPHA_PREFIX", [[row[0], row[4], *row[6:]] for row in prefixes], 12)]
+        else:
+            tables = [("FONT_ALPHA_PREFIX", prefixes, 16)]
+        tables += [(f"FONT_ALPHA_SUB{length}", [row for _, row in groups[size]] or [[0] * width], width)
+                   for length, size, width in ((5, 2, 1), (6, 4, 4), (7, 8, 8))]
+        for cname, table, width in tables:
+            if cname == "FONT_ALPHA_SUB7" and len(table) == 1:
+                lines += ["#if X0X_FITTAB_IN_APP && X0X_S1C && X0X_SYNTHONE_PATCH",
+                          '__attribute__((section(".app_tail.font_alpha")))', "#endif"]
             lines.append(f"static const uint8_t {cname}[{len(table)}][{width}] = {{")
             for row in table:
                 lines.append("    {" + ", ".join(map(str, row)) + "},")

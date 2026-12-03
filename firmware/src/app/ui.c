@@ -6245,31 +6245,24 @@ static void text_r(int32_t rx, int32_t y, const felucca_font_t *f, const char *s
  * loop (corners_init) calculated, to the byte. */
 #define RMAX 8
 static const uint8_t CORNER_OFF[RMAX + 1] = {0, 0, 1, 5, 14, 30, 55, 91, 140};
-/* Lossless nibble encoding: coverage 8 is absent, so nibble 8 encodes 16.
- * FILL's 204 values precede RING's 204 values. Every other coverage is literal. */
-static const uint8_t CORNER_PACKED[204] = {
+/* Lossless nibbles: coverage 8 is absent, so nibble 8 encodes 16.
+ * An outline subtracts the inset radius-(r-1) fill from the outer fill. */
+static const uint8_t CORNER_PACKED[102] = {
     0x6d, 0xff, 0x08, 0xf9, 0x89, 0xf8, 0x88, 0x30, 0x8b, 0xf3, 0x88, 0x8b, 0x88, 0x88, 0x88, 0x00,
     0xc5, 0x08, 0x8a, 0x88, 0x85, 0x88, 0xc8, 0x88, 0x88, 0x88, 0x88, 0x08, 0x00, 0xd7, 0x08, 0xd1,
     0x88, 0x08, 0x8d, 0x88, 0x78, 0x88, 0x88, 0xd8, 0x88, 0x88, 0x88, 0x88, 0x88, 0x08, 0x00, 0x92,
     0x8d, 0x00, 0xf6, 0x88, 0x08, 0x86, 0x88, 0x88, 0xf2, 0x88, 0x88, 0x98, 0x88, 0x88, 0x88, 0x8d,
     0x88, 0x88, 0x88, 0x88, 0x88, 0x88, 0x00, 0x00, 0xa3, 0x8e, 0x00, 0x91, 0x88, 0x88, 0x10, 0x8d,
     0x88, 0x88, 0x90, 0x88, 0x88, 0x88, 0x83, 0x88, 0x88, 0x88, 0x8a, 0x88, 0x88, 0x88, 0x8e, 0x88,
-    0x88, 0x88, 0x88, 0x88, 0x88, 0x88, 0x6d, 0xff, 0x03, 0xf9, 0xa9, 0xf1, 0x01, 0x30, 0x8b, 0xf3,
-    0x17, 0x7b, 0x00, 0x18, 0x00, 0x00, 0xc5, 0x08, 0xda, 0x05, 0xd5, 0x01, 0xc0, 0x05, 0x00, 0x08,
-    0x00, 0x00, 0x00, 0xd7, 0x08, 0xd1, 0x4b, 0x00, 0x6d, 0x00, 0x70, 0x0b, 0x00, 0xd0, 0x04, 0x00,
-    0x80, 0x00, 0x00, 0x00, 0x00, 0x92, 0x8d, 0x00, 0xf6, 0x39, 0x00, 0xf6, 0x03, 0x00, 0xf2, 0x03,
-    0x00, 0x90, 0x09, 0x00, 0x00, 0x3d, 0x00, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0xa3, 0x8e,
-    0x00, 0x91, 0x7e, 0x03, 0x10, 0xad, 0x01, 0x00, 0x90, 0x0a, 0x00, 0x00, 0xe3, 0x01, 0x00, 0x00,
-    0x7a, 0x00, 0x00, 0x00, 0x3e, 0x00, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00,
+    0x88, 0x88, 0x88, 0x88, 0x88, 0x88,
 };
-_Static_assert(sizeof CORNER_PACKED * 2u == 408u, "complete corner coverage table");
+_Static_assert(sizeof CORNER_PACKED * 2u == 204u, "complete corner coverage table");
 static __attribute__((noinline)) uint32_t corner_coverage(uint32_t index)
 {
     uint32_t a = (CORNER_PACKED[index >> 1] >> ((index & 1u) * 4u)) & 15u;
     return a == 8u ? 16u : a;
 }
 #define corner_fill_at(r, j, i) corner_coverage(CORNER_OFF[r] + (uint32_t)(j) * (uint32_t)(r) + (uint32_t)(i))
-#define corner_ring_at(r, j, i) corner_coverage(204u + CORNER_OFF[r] + (uint32_t)(j) * (uint32_t)(r) + (uint32_t)(i))
 
 /* Filled and outlined boxes use the same clamped radius and edge geometry.
  * The outline still paints its top, bottom and side pixels in that order. */
@@ -6291,9 +6284,10 @@ static UI_DRAW void rounded_box(int x,int y,int w,int h,int r,uint16_t c,int bor
     if(border)cv_rect(x+r,y+h-1,span,1,c);
     cv_rect(x,y+r,side,h-2*r,c);
     cv_rect(x+w-side,y+r,side,h-2*r,c);
-    unsigned index=(border?204u:0u)+CORNER_OFF[r];
+    unsigned index=CORNER_OFF[r], inner=CORNER_OFF[r-1];
     for(int j=0;j<r;j++)for(int i=0;i<r;i++){
         uint32_t a=corner_coverage(index++);
+        if(border && i && j)a-=corner_coverage(inner++);
         px_blend(x+i,y+j,c,a);
         px_blend(x+w-1-i,y+j,c,a);
         px_blend(x+i,y+h-1-j,c,a);
@@ -6325,8 +6319,15 @@ static UI_DRAW int readout_covers(int y)
 static UI_DRAW void panel_foot(int x,int yb)
 {
     enum { r = RMAX };                                   /* UI_PANEL_RADIUS */
-    int w=240-2*x;                                       /* BREAK GEN x3 w234 ringed; drum MIX x4 w232 fill-only */
+#ifdef X0X_HOST
+    /* The framebuffer fixture also injects the legacy BREAK GEN panel. */
     int fill=x==4;
+#else
+    /* Physical and SMC navigation reserve GEN for bass. */
+    x=4;
+    const int fill=1;
+#endif
+    int w=240-2*x;
     uint16_t face=SOUND_FACE, edge=fill?face:SOUND_EDGE;
     /* A fill-only panel (drum MIX) already holds its face and the selected
      * strip's highlight: clip those pixels to the arc, do not refill the
@@ -6871,8 +6872,31 @@ static int held_note_of(const bpart_t *bp, int s)
     return bp->step[start >= 0 ? start : s].note;
 }
 
+/* The low bits store a shared note row, and the high bit marks pitches used
+ * on this page. Only unusually wide ranges redistribute unused pitch space. */
+#define ROLL_USED 128u
+#define ROLL_ROW 127u
+static UI_DRAW int roll_layout(uint8_t *rows, int lo, int hi, int used)
+{
+    int span = hi - lo, height = ROLL_BOT - ROLL_TOP, reserved = 0, gap = 0;
+    if (span > height / 2) {
+        gap = used <= height / 2 ? 2 : 1;
+        reserved = used * gap;
+    }
+    int occupied = 0;
+    for (int n = lo; n <= hi; ++n) {
+        if (rows[n]) occupied += gap;
+        rows[n] |= ROLL_BOT - occupied - (n - lo) * (height - reserved) / span;
+    }
+    int thick = height / span - 1;
+    return reserved ? 1 : thick < 5 ? thick : 5;
+}
+
+#define ROLL_KEY_WHITE RGB(222,232,220)
+#define ROLL_KEY_BLACK RGB(25,39,36)
+
 /* SEQ and GEN share the keyed pitch/time backdrop. */
-static UI_DRAW void draw_piano_roll(int active, int lo, int hi, int o)
+static UI_DRAW void draw_piano_roll(int active, int lo, int hi, int o, const uint8_t *rows, int transpose)
 {
     if ((unsigned)active < 16) {
         int x = seq_col_x(active);
@@ -6882,21 +6906,27 @@ static UI_DRAW void draw_piano_roll(int active, int lo, int hi, int o)
     for (int c = 0; c <= 16; ++c)
         cv_rect(seq_col_x(c) - 1, ROLL_TOP - 4 - o, 1, ROLL_BOT + 6,
                 (c & 3) ? C_LINE : C_DIM);
-    int prev_y = ROLL_BOT + 1;
-    cv_rect(5, ROLL_TOP - o, 18, ROLL_BOT + 1 - ROLL_TOP, C_LINE);
-    /* Give adjacent pitch guides a background row for the time rail and
-     * cursor to remain visible. Keys and notes keep their original positions. */
-    int pitch_guides=hi-lo<=(ROLL_BOT-ROLL_TOP)/2;
-    int n = lo;
-    do {
-        int y = note_y(n, lo, hi);
+    int prev_y = ROLL_BOT + (rows ? 3 : 1);
+    int pitch = (lo + (rows ? transpose + 24 : 12)) % 12;
+    int pitch_guides = hi - lo <= (ROLL_BOT - ROLL_TOP) / 2;
+    cv_rect(rows ? 3 : 5, ROLL_TOP - o, rows ? 26 : 18,
+            prev_y - ROLL_TOP, rows ? ROLL_KEY_BLACK : C_LINE);
+    uint16_t face = rows ? ROLL_KEY_WHITE : C_GRAY;
+    for (int n = lo; n <= hi; ++n) {
+        int y = rows ? rows[n] & ROLL_ROW : note_y(n, lo, hi);
         int h = prev_y - y;
+        int black = (0x54au >> pitch) & 1u;
+        int used = rows && (rows[n] & ROLL_USED);
         prev_y = y;
-        unsigned pitch = (unsigned)(n + 12) % 12;
-        int inset = (0x54au & (1u << pitch)) ? 12 : 0;
-        cv_rect(5 + inset, y - o, 18 - inset, h - (h > 1), C_GRAY);
-        if(pitch_guides) cv_rect(SEQ_GRID_X, y + 2 - o, 240 - SEQ_GRID_X - 2, 1, pitch ? C_LINE : C_DIM);
-    } while (n++ < hi);
+        int gap = (h > 1) + (rows && !pitch && h > 2);
+        cv_rect(rows ? 3 : 5 + 12 * black, y - o,
+                rows ? 22 - 13 * black : 18 - 12 * black, h - gap, face);
+        /* A dark edge gives every used pitch the same high-contrast tick. */
+        if (used) cv_rect(25, y + 2 - o, 4, 1, ROLL_KEY_WHITE);
+        if (pitch_guides && (!rows || !pitch))
+            cv_rect(SEQ_GRID_X, y + 2 - o, 240 - SEQ_GRID_X - 2, 1, pitch ? C_LINE : C_DIM);
+        if (++pitch == 12) pitch = 0;
+    }
 }
 
 /* The sparse lanes are resolved once per draw, then reused for every step's
@@ -6956,22 +6986,45 @@ static UI_DRAW void draw_303(int band, int gen)
         chord[c] = proj.arr.lane[lane].val;
     }
     char t[40], *q = t;
-    for (c = 0; c < len; c++) {
-        if (bstep_gate(&bp->step[c]) == G_NOTE) {
-            int count = roll_notes(bp->step[c].note, c, chord, notes);
-            for (int i = 0; i < count; ++i) {
-                if (notes[i] < lo) lo = notes[i];
-                if (notes[i] > hi) hi = notes[i];
+    uint8_t rows[128];
+    int adaptive = ui.view == V_SEQ && !arp;
+    int first = adaptive ? step_of(0) : 0;
+    int last = adaptive && first + 16 < len ? first + 16 : len;
+    int used = 0, thickness = 5;
+    if (adaptive) memset(rows, 0, sizeof rows);
+    for (int c = first; c < last; ++c) {
+        int start = adaptive ? note_start_of(bp, c) : bstep_gate(&bp->step[c]) == G_NOTE ? c : -1;
+        if (start < 0) continue;
+        int count = roll_notes(bp->step[start].note, start, chord, notes);
+        for (int i = 0; i < count; ++i) {
+            int pitch = notes[i];
+            if (adaptive && !rows[pitch]) {
+                rows[pitch] = ROLL_USED;
+                ++used;
             }
+            if (pitch < lo) lo = pitch;
+            if (pitch > hi) hi = pitch;
         }
     }
     if (lo > hi)
         lo = hi = 12 * (bp->gen.base_oct + 1) + bp->gen.root;
     lo -= 2;
     hi += 2;
-    if (hi - lo < 14)
+    if (hi - lo < 14) {
+        if (adaptive) lo -= (14 - (hi - lo)) / 2;
         hi = lo + 14;
-    draw_piano_roll(ph < len ? ph - step_of(0) : -1, lo, hi, o);
+    }
+    if (adaptive) {
+        /* At the MIDI endpoints, shift the minimum window inward. */
+        if (lo < 0) { lo = 0; if (hi < 14) hi = 14; }
+        if (hi > 127) { hi = 127; if (lo > 113) lo = 113; }
+        thickness = roll_layout(rows, lo, hi, used);
+    }
+    draw_piano_roll(ph < len ? ph - step_of(0) : -1, lo, hi, o,
+                    adaptive ? rows : 0, bp->transpose - 24);
+    int half = thickness / 2;
+    int tie_half = thickness >= 3;
+    int dense = used > (ROLL_BOT - ROLL_TOP) / 2;
     for (c = 0; c < 16; c++) {
         int s = step_of(c), x = seq_col_x(c);
         if (s >= len) {
@@ -6986,36 +7039,54 @@ static UI_DRAW void draw_303(int band, int gen)
             int width = end ? (end * SEQ_CELL_W + 14) / 15 : SEQ_CELL_W;
             int count = roll_notes(bp->step[start].note, start, chord, notes);
             for (int i = 0; i < count; ++i) {
-                int y = note_y(notes[i], lo, hi) - o;
-                box(x, y, width, 5, fc); /* captured 1..15 release fraction of this step */
+                int center = adaptive ? rows[notes[i]] & ROLL_ROW : note_y(notes[i], lo, hi);
+                center += 2 - o;
+                int y = center - half;
+                /* When more than 56 pitches leave some adjacent rows without
+                 * a blank pixel, alternate chord tones in primary ink. */
+                uint16_t ink = dense && (i & 1) ? (s == held ? note_ink : C_WHITE) : fc;
+                rbox(x, y, width, thickness, 2, ink);
                 if (s == held && (st->flags & BS_ACCENT)) {
                     int inset = width > 2;
-                    cv_rect(x + inset, y + 1, width - 2 * inset, 3, col);
+                    if (tie_half) cv_rect(x + inset, y + 1, width - 2 * inset, thickness - 2, col);
+                    else if (inset) cv_rect(x + 1, y, 1, 1, col);
                 }
-                if ((lmarks >> c) & 1u)                  /* the step's own values (p-locks): a notch */
-                    cv_rect(x + SEQ_CELL_W / 2 - 1, y - 3, 3, 2, C_WHITE);
+                if ((lmarks >> c) & 1u) {               /* the step's own values (p-locks): a notch */
+                    if (thickness == 5)
+                        cv_rect(x + SEQ_CELL_W / 2 - 1, y - 3, 3, 2, C_WHITE);
+                    else
+                        cv_rect(x + width - 1, y, 1, thickness, ink == C_WHITE ? col : C_WHITE);
+                }
                 if (bstep_gate(st) == G_TIE) {
                     if (c > 0) {                         /* continued from previous visible step */
                         int lead = x - seq_col_x(c - 1) - SEQ_CELL_W + 6;
-                        cv_rect(x - lead, y, lead + (width < 6 ? width : 6), 5, fc);
+                        cv_rect(x - lead, y, lead + (width < 6 ? width : 6), thickness, ink);
                     } else {                               /* page 16→17 or loop last→first */
-                        cv_rect(SEQ_GRID_X - 4, y + 1 + gen, 4, gen ? 1 : 3, fc);
+                        int tail = gen ? 0 : tie_half;
+                        cv_rect(SEQ_GRID_X - 4, center - tail, 4, 1 + 2 * tail, ink);
                         if (!gen)
-                            cv_rect(SEQ_GRID_X - 7, y + 2, 3, 1, fc);
+                            cv_rect(SEQ_GRID_X - 7, center, 3, 1, ink);
                     }
                 }
                 const bstep_t *next = &bp->step[s + 1 == len ? 0 : s + 1];
                 if (c == 15 && bstep_gate(next) == G_TIE) {
-                    cv_rect(x + SEQ_CELL_W, y + 1, 239 - x - SEQ_CELL_W, 3, fc);
-                    cv_rect(239, y + 2, 1, 1, fc);
+                    cv_rect(x + SEQ_CELL_W, center - tie_half, 239 - x - SEQ_CELL_W, 1 + 2 * tie_half, ink);
+                    cv_rect(239, center, 1, 1, ink);
                 }
                 if (!i && (st->flags & BS_SLIDE)) {
                     /* The anchor owns the slide. A rest or tie has no new pitch. */
-                    int ny = bstep_gate(next) != G_NOTE ? y : note_y(next->note, lo, hi) - o;
-                    if (c < 15)
-                        cv_line(x + SEQ_CELL_W - 1, y + 2, seq_col_x(c + 1), ny + 2, C_WHITE);
-                    else
-                        cv_line(x + SEQ_CELL_W, y + 2, x + SEQ_CELL_W + 2, y + 2 + ((ny > y) - (ny < y)) * 2, C_WHITE);
+                    int pitch = next->note;
+                    int dest = bstep_gate(next) == G_NOTE && (unsigned)pitch <= 127;
+                    if (c < 15 && !(adaptive && s+1 == len)) {
+                        int ny = !dest ? center : (adaptive ? rows[pitch] & ROLL_ROW :
+                                                   note_y(pitch, lo, hi)) + 2 - o;
+                        cv_line(x + SEQ_CELL_W - 1, center, seq_col_x(c + 1), ny, C_WHITE);
+                    } else {
+                        int delta = !dest ? 0 : adaptive ? notes[i] - pitch :
+                                    note_y(pitch, lo, hi) + 2 - o - center;
+                        int dir = (delta > 0) - (delta < 0);
+                        cv_line(x + SEQ_CELL_W, center, x + SEQ_CELL_W + 2, center + dir * 2, C_WHITE);
+                    }
                 }
             }
         }
@@ -7963,10 +8034,14 @@ static UI_DRAW void draw_readout(void)
          * full width from the first page row the top band does not reach. */
         int clear_y = readout_clear_y();
         cv_rect(0, clear_y, 240, BAND_H - clear_y, C_BLACK);
-        /* BREAK GEN: the slice panel ends here; drum MIX: the fader panel ends at the box.
-         * Through ui_pictogram so the production tape records it and paints it on replay. */
-        if ((ui.view == V_GEN && ui.part == PART_BRK) || (ui.view == V_MIX && drum_mix_page() >= 0))
-            ui_pictogram(ui.view == V_MIX ? 4 : 3, clear_y - 9, UI_G_COUNT, 1, 0);
+        /* Close the drum MIX fader panel where the readout covers it.
+         * The pictogram command keeps this operation in the drawing tape. */
+        if (ui.view == V_MIX && drum_mix_page() >= 0)
+            ui_pictogram(4, clear_y - 9, UI_G_COUNT, 1, 0);
+#ifdef X0X_HOST
+        else if (ui.view == V_GEN && ui.part == PART_BRK)
+            ui_pictogram(3, clear_y - 9, UI_G_COUNT, 1, 0);
+#endif
         box(bx, by, bw, bh, C_BLACK);
         frame(bx, by, bw, bh, part_col());
         cv_text(bx + 12, vc(&FONT_B, by, bh), &FONT_B, nm, C_GRAY);

@@ -54,7 +54,7 @@ static void break_layout_controls(void)
     int pgi=cur_page();
     night_panel(3,146-KNOB_Y,234,64,0);
     for(int i=0;i<4;i++){
-#if X0X_GFINAL_CHANCE_PROBE
+#if X0X_GFINAL_CHANCE_PROBE && defined(X0X_HOST)
         chance_knob_status[i]=CHANCE_NOT_TARGET;
 #endif
         pref_t r=pg.r[pgi][i];const x0x_param_t *d=pref_desc(r);
