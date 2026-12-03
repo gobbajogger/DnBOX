@@ -1,0 +1,1585 @@
+{
+  "410": {
+    "shortcut": {
+      "h": 388,
+      "starting_edge": 409,
+      "phase_us": 0.008,
+      "misses_physical": [
+        410
+      ],
+      "logical": [
+        198656,
+        198912,
+        199016
+      ],
+      "n": [
+        256,
+        104,
+        152
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        48.192,
+        5569.265,
+        8105.205
+      ],
+      "stage4": [
+        4922.962,
+        7590.402,
+        11270.279
+      ],
+      "emit": [
+        5507.237,
+        11709.953
+      ],
+      "close": [
+        11734.569
+      ],
+      "hashes": [
+        [
+          "3727af0208476a2b",
+          "9904186b34fa9790",
+          "4dee43f0026c7754",
+          "48eab27c7de9960a",
+          "78471d7243888b0a",
+          "290e17bf181c20f8",
+          "9c4f0c519526449f"
+        ],
+        [
+          "06a6db1dc0ff232b",
+          "027574e77bac66a1",
+          "94a0ca2188e6744c",
+          "99e9f7b19f7992de",
+          "e8b530027761868a",
+          "6208c78d58843e8c",
+          "f9befa3604a81230"
+        ],
+        [
+          "8c60a1b9b17dd950",
+          "4b0ad8434236138a",
+          "e9c412cc8cdcac96",
+          "ed79f28f03f596ee",
+          "bf50b9f976820f57",
+          "80d72cf832dd578c",
+          "fad76e40b9ee1a02"
+        ]
+      ],
+      "active_reverb": 23,
+      "reverb_entries": 23
+    },
+    "fallback": {
+      "h": 388,
+      "starting_edge": 446,
+      "phase_us": 0.716,
+      "misses_physical": [
+        447
+      ],
+      "logical": [
+        198656,
+        198912,
+        199016
+      ],
+      "n": [
+        256,
+        104,
+        152
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        41.777,
+        5768.993,
+        8360.161
+      ],
+      "stage4": [
+        5152.42,
+        7865.938,
+        11580.869
+      ],
+      "emit": [
+        5709.287,
+        11971.359
+      ],
+      "close": [
+        11993.939
+      ],
+      "hashes": [
+        [
+          "3727af0208476a2b",
+          "9904186b34fa9790",
+          "4dee43f0026c7754",
+          "48eab27c7de9960a",
+          "78471d7243888b0a",
+          "290e17bf181c20f8",
+          "9c4f0c519526449f"
+        ],
+        [
+          "06a6db1dc0ff232b",
+          "027574e77bac66a1",
+          "94a0ca2188e6744c",
+          "99e9f7b19f7992de",
+          "e8b530027761868a",
+          "6208c78d58843e8c",
+          "f9befa3604a81230"
+        ],
+        [
+          "8c60a1b9b17dd950",
+          "4b0ad8434236138a",
+          "e9c412cc8cdcac96",
+          "ed79f28f03f596ee",
+          "bf50b9f976820f57",
+          "80d72cf832dd578c",
+          "fad76e40b9ee1a02"
+        ]
+      ],
+      "active_reverb": 23,
+      "reverb_entries": 23
+    },
+    "logical_state_equal": [
+      true,
+      true,
+      true
+    ],
+    "delta_final_B_us": -310.59,
+    "delta_second_emit_us": -261.41,
+    "fallback_target": 447,
+    "shortcut_target": 410,
+    "fallback_witness": {
+      "covered_bytes": 2048,
+      "retired_active_write": false,
+      "trace_gap": false,
+      "geometry_ok": true,
+      "scheduled_tick": 16992732027
+    },
+    "shortcut_witness": {
+      "covered_bytes": 2048,
+      "retired_active_write": false,
+      "trace_gap": false,
+      "geometry_ok": true,
+      "scheduled_tick": 15756067707
+    }
+  },
+  "426": {
+    "shortcut": {
+      "h": 401,
+      "starting_edge": 425,
+      "phase_us": 0.002,
+      "misses_physical": [
+        426
+      ],
+      "logical": [
+        205312,
+        205568
+      ],
+      "n": [
+        256,
+        256
+      ],
+      "mask": [
+        10,
+        10
+      ],
+      "stage0": [
+        83.017,
+        6011.644
+      ],
+      "stage4": [
+        5363.754,
+        11173.305
+      ],
+      "emit": [
+        5946.763,
+        11723.134
+      ],
+      "close": [
+        11747.659
+      ],
+      "hashes": [
+        [
+          "c1a55cad860fe69d",
+          "d0ec2c11249e1437",
+          "fc8bb68fba2512fa",
+          "c8764c9b83b6e479",
+          "fef01f6c07b3b05c",
+          "6b1fc8abf92b7f06",
+          "d9a602d8574ec1ce"
+        ],
+        [
+          "121b2ac0415fdf9d",
+          "f82ba504a25b395e",
+          "1d3b85de146e17da",
+          "88702d6bb3f7dcbb",
+          "e6baef10d5215882",
+          "8e39c6450d1790c5",
+          "d2b56be16bff6a7f"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "fallback": {
+      "h": 401,
+      "starting_edge": 472,
+      "phase_us": 0.009,
+      "misses_physical": [
+        473
+      ],
+      "logical": [
+        205312,
+        205568
+      ],
+      "n": [
+        256,
+        256
+      ],
+      "mask": [
+        10,
+        10
+      ],
+      "stage0": [
+        65.286,
+        6233.213
+      ],
+      "stage4": [
+        5593.337,
+        11646.181
+      ],
+      "emit": [
+        6166.33,
+        12198.555
+      ],
+      "close": [
+        12221.171
+      ],
+      "hashes": [
+        [
+          "c1a55cad860fe69d",
+          "d0ec2c11249e1437",
+          "fc8bb68fba2512fa",
+          "c8764c9b83b6e479",
+          "fef01f6c07b3b05c",
+          "6b1fc8abf92b7f06",
+          "a4e8c5aa6b70730e"
+        ],
+        [
+          "121b2ac0415fdf9d",
+          "f82ba504a25b395e",
+          "1d3b85de146e17da",
+          "88702d6bb3f7dcbb",
+          "e6baef10d5215882",
+          "8e39c6450d1790c5",
+          "2f440ade766119bb"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "logical_state_equal": [
+      false,
+      false
+    ],
+    "delta_final_B_us": -472.88,
+    "delta_second_emit_us": -475.42,
+    "fallback_target": 473,
+    "shortcut_target": 426,
+    "fallback_witness": {
+      "covered_bytes": 2048,
+      "retired_active_write": false,
+      "trace_gap": false,
+      "geometry_ok": true,
+      "scheduled_tick": 17861739387
+    },
+    "shortcut_witness": {
+      "covered_bytes": 2048,
+      "retired_active_write": false,
+      "trace_gap": false,
+      "geometry_ok": true,
+      "scheduled_tick": 16290841467
+    }
+  },
+  "446": {
+    "shortcut": {
+      "h": 413,
+      "starting_edge": 445,
+      "phase_us": 0.756,
+      "misses_physical": [
+        446
+      ],
+      "logical": [
+        211456,
+        211712
+      ],
+      "n": [
+        256,
+        256
+      ],
+      "mask": [
+        10,
+        10
+      ],
+      "stage0": [
+        87.31,
+        5969.518
+      ],
+      "stage4": [
+        5318.004,
+        11077.137
+      ],
+      "emit": [
+        5905.126,
+        11639.937
+      ],
+      "close": [
+        11663.395
+      ],
+      "hashes": [
+        [
+          "b035d7bf3a2bbbc1",
+          "948cdc21f17199e8",
+          "fd13903f331d668e",
+          "55f0d41f6de53acd",
+          "e53d540a75a18885",
+          "a0314da5320e71aa",
+          "bca048b67b5d40ed"
+        ],
+        [
+          "bec1f9afd37079c1",
+          "9450de303b17c6d2",
+          "56be7f7fee577771",
+          "a2402d03df8acb22",
+          "96d0d1becea89adf",
+          "8ba0768f968cbcd7",
+          "af873f3011df1651"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "fallback": {
+      "h": 413,
+      "starting_edge": 496,
+      "phase_us": 0.007,
+      "misses_physical": [
+        497
+      ],
+      "logical": [
+        211456,
+        211712
+      ],
+      "n": [
+        256,
+        256
+      ],
+      "mask": [
+        10,
+        10
+      ],
+      "stage0": [
+        84.777,
+        6192.447
+      ],
+      "stage4": [
+        5547.531,
+        11595.427
+      ],
+      "emit": [
+        6128.133,
+        12152.122
+      ],
+      "close": [
+        12177.607
+      ],
+      "hashes": [
+        [
+          "b035d7bf3a2bbbc1",
+          "948cdc21f17199e8",
+          "fd13903f331d668e",
+          "55f0d41f6de53acd",
+          "e53d540a75a18885",
+          "a0314da5320e71aa",
+          "bca048b67b5d40ed"
+        ],
+        [
+          "bec1f9afd37079c1",
+          "9450de303b17c6d2",
+          "56be7f7fee577771",
+          "a2402d03df8acb22",
+          "96d0d1becea89adf",
+          "8ba0768f968cbcd7",
+          "af873f3011df1651"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "logical_state_equal": [
+      true,
+      true
+    ],
+    "delta_final_B_us": -518.29,
+    "delta_second_emit_us": -512.18,
+    "fallback_target": 497,
+    "shortcut_target": 446,
+    "fallback_witness": {
+      "covered_bytes": 2048,
+      "retired_active_write": false,
+      "trace_gap": false,
+      "geometry_ok": true,
+      "scheduled_tick": 18663900027
+    },
+    "shortcut_witness": {
+      "covered_bytes": 2048,
+      "retired_active_write": false,
+      "trace_gap": false,
+      "geometry_ok": true,
+      "scheduled_tick": 16959308667
+    }
+  },
+  "618": {
+    "shortcut": {
+      "h": 548,
+      "starting_edge": 617,
+      "phase_us": 0.381,
+      "misses_physical": [
+        618
+      ],
+      "logical": [
+        280576,
+        280832,
+        281042
+      ],
+      "n": [
+        256,
+        210,
+        46
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        44.788,
+        5768.098,
+        10466.452
+      ],
+      "stage4": [
+        5028.855,
+        9876.608,
+        11437.431
+      ],
+      "emit": [
+        5702.883,
+        11603.831
+      ],
+      "close": [
+        11629.439
+      ],
+      "hashes": [
+        [
+          "b69c1efbb01fc8d4",
+          "b0832390e8f297da",
+          "405b0626529b54b0",
+          "339dd0f8f8dfc8ef",
+          "67ec838c478cc495",
+          "96f179848554ac89",
+          "4f1d6c8d8001b4bc"
+        ],
+        [
+          "e71d4e5dfbd461d4",
+          "5ec0c85573839122",
+          "f692909fcc46f8b5",
+          "2b419c43c35089b5",
+          "08d2e0062601ece2",
+          "57ae8fb8fbebe21e",
+          "77731ba60af4fb1c"
+        ],
+        [
+          "505af3ec09ccffb6",
+          "2602c6656c7fd77f",
+          "7a1a28b12d706c9f",
+          "ef8130afc0dd5711",
+          "3bd7e20b73b3762e",
+          "8b8d95d467ccb605",
+          "f22091a99d347b10"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "fallback": {
+      "h": 548,
+      "starting_edge": 730,
+      "phase_us": 0.506,
+      "misses_physical": [
+        731
+      ],
+      "logical": [
+        280576,
+        280832,
+        281042
+      ],
+      "n": [
+        256,
+        210,
+        46
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        80.1,
+        5994.014,
+        10795.317
+      ],
+      "stage4": [
+        5352.026,
+        10304.257,
+        11787.366
+      ],
+      "emit": [
+        5932.16,
+        11935.602
+      ],
+      "close": [
+        11958.218
+      ],
+      "hashes": [
+        [
+          "b69c1efbb01fc8d4",
+          "b0832390e8f297da",
+          "405b0626529b54b0",
+          "339dd0f8f8dfc8ef",
+          "67ec838c478cc495",
+          "96f179848554ac89",
+          "4f1d6c8d8001b4bc"
+        ],
+        [
+          "e71d4e5dfbd461d4",
+          "5ec0c85573839122",
+          "f692909fcc46f8b5",
+          "2b419c43c35089b5",
+          "08d2e0062601ece2",
+          "57ae8fb8fbebe21e",
+          "77731ba60af4fb1c"
+        ],
+        [
+          "505af3ec09ccffb6",
+          "2602c6656c7fd77f",
+          "7a1a28b12d706c9f",
+          "ef8130afc0dd5711",
+          "3bd7e20b73b3762e",
+          "8b8d95d467ccb605",
+          "f22091a99d347b10"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "logical_state_equal": [
+      true,
+      true,
+      true
+    ],
+    "delta_final_B_us": -349.93,
+    "delta_second_emit_us": -331.77,
+    "fallback_target": 731,
+    "shortcut_target": 618,
+    "fallback_witness": {
+      "covered_bytes": 2048,
+      "retired_active_write": false,
+      "trace_gap": false,
+      "geometry_ok": true,
+      "scheduled_tick": 26484966267
+    },
+    "shortcut_witness": {
+      "covered_bytes": 2180,
+      "retired_active_write": false,
+      "trace_gap": false,
+      "geometry_ok": true,
+      "scheduled_tick": 22708126587
+    }
+  },
+  "625": {
+    "shortcut": {
+      "h": 554,
+      "starting_edge": 624,
+      "phase_us": 0.005,
+      "misses_physical": [
+        625
+      ],
+      "logical": [
+        283648,
+        283688,
+        283904
+      ],
+      "n": [
+        40,
+        216,
+        256
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        51.953,
+        1301.585,
+        6408.586
+      ],
+      "stage4": [
+        909.867,
+        5720.377,
+        11475.709
+      ],
+      "emit": [
+        6338.242,
+        12063.205
+      ],
+      "close": [
+        12087.82
+      ],
+      "hashes": [
+        [
+          "0e5d7be5d8df4ad4",
+          "be829b27b746cae2",
+          "c0b617b50bbfaeff",
+          "f6a7ba300161c591",
+          "199519f7a61e6da7",
+          "1b2dd3e3b9fd80b6",
+          "b099914f11e62f11"
+        ],
+        [
+          "0ee7e8925ec1ca0f",
+          "b9290c933e4f4d8b",
+          "1ef5603651c47406",
+          "115c57284da57bb9",
+          "5e784a2efde5326c",
+          "5af3dd535604738a",
+          "8d7a31e229909b51"
+        ],
+        [
+          "340006ea39586437",
+          "0d91ef32d978d3cf",
+          "7dbeb79828f196a3",
+          "e8559c1a67f2c4e4",
+          "9c207ddcc3fdf504",
+          "d96f9bbccb457985",
+          "8680c788f37968a1"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "fallback": {
+      "h": 554,
+      "starting_edge": 739,
+      "phase_us": 0.75,
+      "misses_physical": [
+        740
+      ],
+      "logical": [
+        283648,
+        283688,
+        283904
+      ],
+      "n": [
+        40,
+        216,
+        256
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        67.312,
+        1341.662,
+        6455.276
+      ],
+      "stage4": [
+        964.578,
+        5875.159,
+        11719.802
+      ],
+      "emit": [
+        6387.921,
+        12274.152
+      ],
+      "close": [
+        12296.768
+      ],
+      "hashes": [
+        [
+          "0e5d7be5d8df4ad4",
+          "be829b27b746cae2",
+          "c0b617b50bbfaeff",
+          "f6a7ba300161c591",
+          "199519f7a61e6da7",
+          "1b2dd3e3b9fd80b6",
+          "b099914f11e62f11"
+        ],
+        [
+          "0ee7e8925ec1ca0f",
+          "b9290c933e4f4d8b",
+          "1ef5603651c47406",
+          "115c57284da57bb9",
+          "5e784a2efde5326c",
+          "5af3dd535604738a",
+          "8d7a31e229909b51"
+        ],
+        [
+          "340006ea39586437",
+          "0d91ef32d978d3cf",
+          "7dbeb79828f196a3",
+          "e8559c1a67f2c4e4",
+          "9c207ddcc3fdf504",
+          "d96f9bbccb457985",
+          "8680c788f37968a1"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "logical_state_equal": [
+      true,
+      true,
+      true
+    ],
+    "delta_final_B_us": -244.09,
+    "delta_second_emit_us": -210.95,
+    "fallback_target": 740,
+    "shortcut_target": 625,
+    "fallback_witness": {
+      "covered_bytes": 2048,
+      "retired_active_write": false,
+      "trace_gap": false,
+      "geometry_ok": true,
+      "scheduled_tick": 26785776507
+    },
+    "shortcut_witness": {
+      "covered_bytes": 2048,
+      "retired_active_write": false,
+      "trace_gap": false,
+      "geometry_ok": true,
+      "scheduled_tick": 22942090107
+    }
+  },
+  "627": {
+    "shortcut": {
+      "h": 555,
+      "starting_edge": 626,
+      "phase_us": 0.0,
+      "misses_physical": [
+        627
+      ],
+      "logical": [
+        284160,
+        284416,
+        284570
+      ],
+      "n": [
+        256,
+        154,
+        102
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        82.299,
+        5875.362,
+        9323.711
+      ],
+      "stage4": [
+        5190.581,
+        8935.018,
+        11380.335
+      ],
+      "emit": [
+        5810.997,
+        11631.56
+      ],
+      "close": [
+        11654.185
+      ],
+      "hashes": [
+        [
+          "ab3e241c48539d37",
+          "da63c570619e4b62",
+          "f2be89d55bff1ddd",
+          "1096089206521663",
+          "4e688fbf91010f0a",
+          "c57eaee73d95e925",
+          "49b4236a76a923fe"
+        ],
+        [
+          "80dc9df1f0205b37",
+          "5035bf110f3c13e4",
+          "ae847520d5fb50c6",
+          "be358b15c7d438f6",
+          "8181dbc035a35fe0",
+          "41f4dc847f587603",
+          "e228035789bfe5de"
+        ],
+        [
+          "77a828afdc36d2cd",
+          "6064f689430bc91d",
+          "003f8fd46571a004",
+          "085de7ca01849c68",
+          "15197cab0b494299",
+          "8ef3ff9274428b86",
+          "2b96cc3bdf118531"
+        ]
+      ],
+      "active_reverb": 23,
+      "reverb_entries": 23
+    },
+    "fallback": {
+      "h": 555,
+      "starting_edge": 741,
+      "phase_us": 0.0,
+      "misses_physical": [
+        742
+      ],
+      "logical": [
+        284160,
+        284416,
+        284570
+      ],
+      "n": [
+        256,
+        154,
+        102
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        78.28,
+        6032.782,
+        9555.282
+      ],
+      "stage4": [
+        5396.641,
+        9190.777,
+        11663.698
+      ],
+      "emit": [
+        5972.085,
+        11898.867
+      ],
+      "close": [
+        11921.492
+      ],
+      "hashes": [
+        [
+          "ab3e241c48539d37",
+          "da63c570619e4b62",
+          "f2be89d55bff1ddd",
+          "1096089206521663",
+          "4e688fbf91010f0a",
+          "c57eaee73d95e925",
+          "49b4236a76a923fe"
+        ],
+        [
+          "80dc9df1f0205b37",
+          "5035bf110f3c13e4",
+          "ae847520d5fb50c6",
+          "be358b15c7d438f6",
+          "8181dbc035a35fe0",
+          "41f4dc847f587603",
+          "e228035789bfe5de"
+        ],
+        [
+          "77a828afdc36d2cd",
+          "6064f689430bc91d",
+          "003f8fd46571a004",
+          "085de7ca01849c68",
+          "15197cab0b494299",
+          "8ef3ff9274428b86",
+          "2b96cc3bdf118531"
+        ]
+      ],
+      "active_reverb": 23,
+      "reverb_entries": 23
+    },
+    "logical_state_equal": [
+      true,
+      true,
+      true
+    ],
+    "delta_final_B_us": -283.36,
+    "delta_second_emit_us": -267.31,
+    "fallback_target": 742,
+    "shortcut_target": 627,
+    "fallback_witness": {
+      "covered_bytes": 2048,
+      "retired_active_write": false,
+      "trace_gap": false,
+      "geometry_ok": true,
+      "scheduled_tick": 26852623227
+    },
+    "shortcut_witness": {
+      "covered_bytes": 2048,
+      "retired_active_write": false,
+      "trace_gap": false,
+      "geometry_ok": true,
+      "scheduled_tick": 23008936827
+    }
+  },
+  "637": {
+    "shortcut": {
+      "h": 564,
+      "starting_edge": 636,
+      "phase_us": 0.103,
+      "misses_physical": [
+        637
+      ],
+      "logical": [
+        288768,
+        288980,
+        289024
+      ],
+      "n": [
+        212,
+        44,
+        256
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        55.596,
+        4915.244,
+        6138.163
+      ],
+      "stage4": [
+        4193.555,
+        5939.716,
+        11399.359
+      ],
+      "emit": [
+        6071.134,
+        11959.073
+      ],
+      "close": [
+        11981.689
+      ],
+      "hashes": [
+        [
+          "8548ca2305c34e37",
+          "68dbc212f6884568",
+          "bf13cfd39df0b3f3",
+          "a401c43402853b29",
+          "9372ae4e5f946ef0",
+          "d3f70dca9492dc7c",
+          "76f4231181ab533d"
+        ],
+        [
+          "0a7f4ecd80f27122",
+          "fe95382f6c6f2810",
+          "607f672ea533a77f",
+          "ef20300d40e66f50",
+          "f78087f0316fa31e",
+          "c3862ba3e03063de",
+          "ef49e03e37313cc8"
+        ],
+        [
+          "910e7c74ba303836",
+          "cb31179889abf0d3",
+          "ccf2039d521c38dc",
+          "90c33dc5817ce103",
+          "061f2ae092e7bf66",
+          "9ead88d3cf955e25",
+          "f80748d2eae54551"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "fallback": {
+      "h": 564,
+      "starting_edge": 759,
+      "phase_us": 0.824,
+      "misses_physical": [
+        760
+      ],
+      "logical": [
+        288768,
+        288980,
+        289024
+      ],
+      "n": [
+        212,
+        44,
+        256
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        85.622,
+        5199.955,
+        6449.268
+      ],
+      "stage4": [
+        4485.142,
+        6248.87,
+        11970.153
+      ],
+      "emit": [
+        6383.589,
+        12522.182
+      ],
+      "close": [
+        12544.789
+      ],
+      "hashes": [
+        [
+          "8548ca2305c34e37",
+          "68dbc212f6884568",
+          "bf13cfd39df0b3f3",
+          "a401c43402853b29",
+          "9372ae4e5f946ef0",
+          "d3f70dca9492dc7c",
+          "76f4231181ab533d"
+        ],
+        [
+          "0a7f4ecd80f27122",
+          "fe95382f6c6f2810",
+          "607f672ea533a77f",
+          "ef20300d40e66f50",
+          "f78087f0316fa31e",
+          "c3862ba3e03063de",
+          "ef49e03e37313cc8"
+        ],
+        [
+          "910e7c74ba303836",
+          "cb31179889abf0d3",
+          "ccf2039d521c38dc",
+          "90c33dc5817ce103",
+          "061f2ae092e7bf66",
+          "9ead88d3cf955e25",
+          "f80748d2eae54551"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "logical_state_equal": [
+      true,
+      true,
+      true
+    ],
+    "delta_final_B_us": -570.79,
+    "delta_second_emit_us": -563.11,
+    "fallback_target": 760,
+    "shortcut_target": 637,
+    "fallback_witness": {
+      "covered_bytes": 2048,
+      "retired_active_write": false,
+      "trace_gap": false,
+      "geometry_ok": true,
+      "scheduled_tick": 27454243707
+    },
+    "shortcut_witness": {
+      "covered_bytes": 2048,
+      "retired_active_write": false,
+      "trace_gap": false,
+      "geometry_ok": true,
+      "scheduled_tick": 23343170427
+    }
+  },
+  "639": {
+    "shortcut": {
+      "h": 565,
+      "starting_edge": 638,
+      "phase_us": 0.464,
+      "misses_physical": [
+        639
+      ],
+      "logical": [
+        289280,
+        289536
+      ],
+      "n": [
+        256,
+        256
+      ],
+      "mask": [
+        10,
+        10
+      ],
+      "stage0": [
+        80.286,
+        6053.803
+      ],
+      "stage4": [
+        5406.976,
+        11274.332
+      ],
+      "emit": [
+        5989.429,
+        11828.639
+      ],
+      "close": [
+        11852.097
+      ],
+      "hashes": [
+        [
+          "9d77694fd7a45136",
+          "f1d05475bfe23b30",
+          "6eeaeff25822ab25",
+          "9410f19df6abb6ab",
+          "3fc1cca36566ca4b",
+          "696e7df6c2b51e46",
+          "67306a92032ce2e8"
+        ],
+        [
+          "b9f914e3eff23636",
+          "2144bef198fa4d75",
+          "7d36ad5aa5d2c97b",
+          "ff7bdd75176027de",
+          "6efbc9064935f203",
+          "1dd36de4bdba8f0b",
+          "81cb58e5a0da5b46"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "fallback": {
+      "h": 565,
+      "starting_edge": 761,
+      "phase_us": 0.008,
+      "misses_physical": [
+        762
+      ],
+      "logical": [
+        289280,
+        289536
+      ],
+      "n": [
+        256,
+        256
+      ],
+      "mask": [
+        10,
+        10
+      ],
+      "stage0": [
+        78.884,
+        6293.663
+      ],
+      "stage4": [
+        5643.171,
+        11765.993
+      ],
+      "emit": [
+        6229.326,
+        12320.083
+      ],
+      "close": [
+        12345.451
+      ],
+      "hashes": [
+        [
+          "9d77694fd7a45136",
+          "f1d05475bfe23b30",
+          "6eeaeff25822ab25",
+          "9410f19df6abb6ab",
+          "3fc1cca36566ca4b",
+          "696e7df6c2b51e46",
+          "67306a92032ce2e8"
+        ],
+        [
+          "b9f914e3eff23636",
+          "2144bef198fa4d75",
+          "7d36ad5aa5d2c97b",
+          "ff7bdd75176027de",
+          "6efbc9064935f203",
+          "1dd36de4bdba8f0b",
+          "81cb58e5a0da5b46"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "logical_state_equal": [
+      true,
+      true
+    ],
+    "delta_final_B_us": -491.66,
+    "delta_second_emit_us": -491.44,
+    "fallback_target": 762,
+    "shortcut_target": 639,
+    "fallback_witness": {
+      "covered_bytes": 2048,
+      "retired_active_write": false,
+      "trace_gap": false,
+      "geometry_ok": true,
+      "scheduled_tick": 27521090427
+    },
+    "shortcut_witness": {
+      "covered_bytes": 2048,
+      "retired_active_write": false,
+      "trace_gap": false,
+      "geometry_ok": true,
+      "scheduled_tick": 23410017147
+    }
+  },
+  "641": {
+    "shortcut": {
+      "h": 566,
+      "starting_edge": 640,
+      "phase_us": 0.0,
+      "misses_physical": [
+        641
+      ],
+      "logical": [
+        289792,
+        289862,
+        290048
+      ],
+      "n": [
+        70,
+        186,
+        256
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        62.786,
+        1842.094,
+        6096.678
+      ],
+      "stage4": [
+        1620.294,
+        5621.618,
+        11281.324
+      ],
+      "emit": [
+        6028.973,
+        11837.047
+      ],
+      "close": [
+        11859.663
+      ],
+      "hashes": [
+        [
+          "16ef14edd4ec2c36",
+          "e6941592130628fe",
+          "ef4962c77d451d65",
+          "5a2612c8cf76d2a5",
+          "b4209cb73e42f79b",
+          "f047597dbc4cff77",
+          "72d04ad868cf9602"
+        ],
+        [
+          "7717802178541ce0",
+          "a07406293154aaec",
+          "799b23a4c56b2c19",
+          "b770b81978e955d8",
+          "e37b76544c98e3f7",
+          "e00e9fefaeae60c5",
+          "42e215baf80bf209"
+        ],
+        [
+          "b12532b12b6da936",
+          "df302bd50d39bd36",
+          "2de72e20b623233f",
+          "d47e87ae02ee5425",
+          "eb7f651bf5d65fa8",
+          "ed38ea9eb13fa416",
+          "1ea4c4f88f4b8023"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "fallback": {
+      "h": 566,
+      "starting_edge": 763,
+      "phase_us": 0.011,
+      "misses_physical": [
+        764
+      ],
+      "logical": [
+        289792,
+        289862,
+        290048
+      ],
+      "n": [
+        70,
+        186,
+        256
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        65.621,
+        1915.542,
+        6359.768
+      ],
+      "stage4": [
+        1691.129,
+        5879.786,
+        11803.65
+      ],
+      "emit": [
+        6292.061,
+        12358.537
+      ],
+      "close": [
+        12381.153
+      ],
+      "hashes": [
+        [
+          "16ef14edd4ec2c36",
+          "e6941592130628fe",
+          "ef4962c77d451d65",
+          "5a2612c8cf76d2a5",
+          "b4209cb73e42f79b",
+          "f047597dbc4cff77",
+          "72d04ad868cf9602"
+        ],
+        [
+          "7717802178541ce0",
+          "a07406293154aaec",
+          "799b23a4c56b2c19",
+          "b770b81978e955d8",
+          "e37b76544c98e3f7",
+          "e00e9fefaeae60c5",
+          "42e215baf80bf209"
+        ],
+        [
+          "b12532b12b6da936",
+          "df302bd50d39bd36",
+          "2de72e20b623233f",
+          "d47e87ae02ee5425",
+          "eb7f651bf5d65fa8",
+          "ed38ea9eb13fa416",
+          "1ea4c4f88f4b8023"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "logical_state_equal": [
+      true,
+      true,
+      true
+    ],
+    "delta_final_B_us": -522.33,
+    "delta_second_emit_us": -521.49,
+    "fallback_target": 764,
+    "shortcut_target": 641,
+    "fallback_witness": {
+      "covered_bytes": 2048,
+      "retired_active_write": false,
+      "trace_gap": false,
+      "geometry_ok": true,
+      "scheduled_tick": 27587937147
+    },
+    "shortcut_witness": {
+      "covered_bytes": 2048,
+      "retired_active_write": false,
+      "trace_gap": false,
+      "geometry_ok": true,
+      "scheduled_tick": 23476863867
+    }
+  },
+  "643": {
+    "shortcut": {
+      "h": 567,
+      "starting_edge": 642,
+      "phase_us": 1.308,
+      "misses_physical": [
+        643
+      ],
+      "logical": [
+        290304,
+        290560,
+        290744
+      ],
+      "n": [
+        256,
+        184,
+        72
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        83.944,
+        6002.149,
+        10172.389
+      ],
+      "stage4": [
+        5356.372,
+        9744.894,
+        11683.208
+      ],
+      "emit": [
+        5936.762,
+        11866.7
+      ],
+      "close": [
+        11892.14
+      ],
+      "hashes": [
+        [
+          "65a88f2a98b77d36",
+          "5a19a5c596f74a8a",
+          "4d22072e9cf9a3f1",
+          "7c7e1a1a49babd80",
+          "0e7e170632d41527",
+          "51f29c2b78a6029a",
+          "e684fc0aa724e54a"
+        ],
+        [
+          "a9c80dc421fc3236",
+          "058e1cb5dd206bd9",
+          "11cbc4602b5544ff",
+          "6ac5ec9b6f7b0c52",
+          "259b93d9ce5db4aa",
+          "5847e86bda61533a",
+          "417e71ee467524a6"
+        ],
+        [
+          "e6839c240a90a96e",
+          "51f2995818ae6013",
+          "7a048dc18eff551e",
+          "e969beb8ced9cb00",
+          "4980fadb504040eb",
+          "494384c1f5cee859",
+          "f5eafe58e1b52602"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "fallback": {
+      "h": 567,
+      "starting_edge": 765,
+      "phase_us": 0.119,
+      "misses_physical": [
+        766
+      ],
+      "logical": [
+        290304,
+        290560,
+        290744
+      ],
+      "n": [
+        256,
+        184,
+        72
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        89.109,
+        6279.535,
+        10649.402
+      ],
+      "stage4": [
+        5630.737,
+        10212.414,
+        12219.727
+      ],
+      "emit": [
+        6214.329,
+        12407.815
+      ],
+      "close": [
+        12433.266
+      ],
+      "hashes": [
+        [
+          "65a88f2a98b77d36",
+          "5a19a5c596f74a8a",
+          "4d22072e9cf9a3f1",
+          "7c7e1a1a49babd80",
+          "0e7e170632d41527",
+          "51f29c2b78a6029a",
+          "e684fc0aa724e54a"
+        ],
+        [
+          "a9c80dc421fc3236",
+          "058e1cb5dd206bd9",
+          "11cbc4602b5544ff",
+          "6ac5ec9b6f7b0c52",
+          "259b93d9ce5db4aa",
+          "5847e86bda61533a",
+          "417e71ee467524a6"
+        ],
+        [
+          "e6839c240a90a96e",
+          "51f2995818ae6013",
+          "7a048dc18eff551e",
+          "e969beb8ced9cb00",
+          "4980fadb504040eb",
+          "494384c1f5cee859",
+          "f5eafe58e1b52602"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "logical_state_equal": [
+      true,
+      true,
+      true
+    ],
+    "delta_final_B_us": -536.52,
+    "delta_second_emit_us": -541.11,
+    "fallback_target": 766,
+    "shortcut_target": 643,
+    "fallback_witness": {
+      "covered_bytes": 2048,
+      "retired_active_write": false,
+      "trace_gap": false,
+      "geometry_ok": true,
+      "scheduled_tick": 27654783867
+    },
+    "shortcut_witness": {
+      "covered_bytes": 2048,
+      "retired_active_write": false,
+      "trace_gap": false,
+      "geometry_ok": true,
+      "scheduled_tick": 23543710587
+    }
+  }
+}

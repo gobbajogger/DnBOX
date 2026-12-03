@@ -1,0 +1,90 @@
+--- a/firmware/src/dsp/fxbus.c
++++ b/firmware/src/dsp/fxbus.c
+@@ -251,14 +251,31 @@
+ /* ===================================================================== */
+ /* Reverb (er99_verb_tick), adds its return into out                      */
+ /* ===================================================================== */
+-static void fx_reverb(fxbus_t *f, const float *in, float *out, float *out_r, int n)
++#if DNBOX_DIAG_FX_REV_DRY_COPY
++/* The engine supplies distinct stereo dry and destination spans. Mono has
++ * already made its original copy and deliberately uses out as its base. */
++#define RV_DRY_ARGS , const float *dry_l, const float *dry_r
++#define RV_DRY_PASS(l, r) , (l), (r)
++#define RV_ADD(dst, dry, i, wet) ((dst)[i] = (dry)[i] + (wet))
++#else
++#define RV_DRY_ARGS
++#define RV_DRY_PASS(l, r)
++#define RV_ADD(dst, dry, i, wet) ((dst)[i] += (wet))
++#endif
++static void fx_reverb(fxbus_t *f, const float *in, float *out, float *out_r, int n RV_DRY_ARGS)
+ {
+     if (f->rv_quiet >= FX_RV_QUIET) {
+         int any = 0;
+         for (int i = 0; i < n; ++i)
+             if (in[i] != 0.0f) { any = 1; break; }
+-        if (!any)
++        if (!any) {
++#if DNBOX_DIAG_FX_REV_DRY_COPY
++            /* No wet write at all: copy the dry bits, including signed zero. */
++            if (out != dry_l) __builtin_memcpy(out, dry_l, (unsigned)n * sizeof(float));
++            if (out_r && out_r != dry_r) __builtin_memcpy(out_r, dry_r, (unsigned)n * sizeof(float));
++#endif
+             return;                         /* silent in, silent lines: 0 out */
++        }
+     }
+ #if DNBOX_DIAG_LINEAR_VERB
+     const float damp = f->rv_damp, fb = f->rv_decay;
+@@ -301,14 +318,14 @@
+             a0[k] = y + q0 * 0.5f;
+             y = q0 - y * 0.5f;
+             a1[k] = y + q1 * 0.5f;
+-            out[i] += (q1 - y * 0.5f) * lvl;
++            RV_ADD(out, dry_l, i, (q1 - y * 0.5f) * lvl);
+             if (out_r) {
+                 y = (sums[0] - sums[1]) * (1.0f / 8192.0f);
+                 const float t0 = r0[k], t1 = r1[k];
+                 r0[k] = y + t0 * 0.5f;
+                 y = t0 - y * 0.5f;
+                 r1[k] = y + t1 * 0.5f;
+-                out_r[i] += (t1 - y * 0.5f) * lvl;
++                RV_ADD(out_r, dry_r, i, (t1 - y * 0.5f) * lvl);
+             }
+             quiet = (wr == 0 && in[i] == 0.0f) ? quiet + 1 : 0;
+         }
+@@ -351,12 +368,12 @@
+         float y = acc * 0.25f;
+         y = rv_ap(ab0, &f->apos[0], fx_al[0], y);
+         y = rv_ap(ab1, &f->apos[1], fx_al[1], y);
+-        out[i] += y * lvl;
++        RV_ADD(out, dry_l, i, y * lvl);
+         if (out_r) {                        /* the right: the combs, alternate signs, its own allpasses */
+             float yr = acc_r * 0.25f;
+             yr = rv_ap(ar0, &f->aposr[0], fx_alr[0], yr);
+             yr = rv_ap(ar1, &f->aposr[1], fx_alr[1], yr);
+-            out_r[i] += yr * lvl;
++            RV_ADD(out_r, dry_r, i, yr * lvl);
+         }
+         quiet = (wr == 0 && in[i] == 0.0f) ? quiet + 1 : 0;
+     }
+@@ -547,7 +564,7 @@
+     if (n > 256)
+         n = 256;
+     __builtin_memcpy(out, dry, (unsigned)n * sizeof(float));
+-    FM1_RENDER_ENTRY(fx_reverb)(f, rev, out, 0, n);
++    FM1_RENDER_ENTRY(fx_reverb)(f, rev, out, 0, n RV_DRY_PASS(out, 0));
+     fx_delay(f, dly, out, 0, n);
+ 
+     if (f->dist_mode >= 1) {
+@@ -578,9 +595,11 @@
+ {
+     if (n > 256)
+         n = 256;
++#if !DNBOX_DIAG_FX_REV_DRY_COPY
+     __builtin_memcpy(out_l, dry_l, (unsigned)n * sizeof(float));
+     __builtin_memcpy(out_r, dry_r, (unsigned)n * sizeof(float));
+-    FM1_RENDER_ENTRY(fx_reverb)(f, rev, out_l, out_r, n);
++#endif
++    FM1_RENDER_ENTRY(fx_reverb)(f, rev, out_l, out_r, n RV_DRY_PASS(dry_l, dry_r));
+     fx_delay(f, dly, out_l, out_r, n);
+     if (f->dist_mode >= 1) {
+         const float k = f->drive;
