@@ -1,0 +1,86 @@
+{
+  "generic_voices": [
+    {
+      "cost_us": 3423.063,
+      "prior_us": 3423.767,
+      "delta_us": -0.705
+    },
+    {
+      "cost_us": 4058.969,
+      "prior_us": 4057.918,
+      "delta_us": 1.051
+    }
+  ],
+  "909_tom": [
+    {
+      "cost_us": 1014.611,
+      "prior_us": 326.474,
+      "delta_us": 688.137
+    },
+    {
+      "cost_us": 0,
+      "prior_us": 0,
+      "delta_us": 0
+    }
+  ],
+  "808_tom": [
+    {
+      "cost_us": 0,
+      "prior_us": 0,
+      "delta_us": 0
+    },
+    {
+      "cost_us": 748.199,
+      "prior_us": 599.653,
+      "delta_us": 148.546
+    }
+  ],
+  "808_rim": [
+    {
+      "cost_us": 0,
+      "prior_us": 0,
+      "delta_us": 0
+    },
+    {
+      "cost_us": 260.138,
+      "prior_us": 0,
+      "delta_us": 260.138
+    }
+  ],
+  "kit_mix": [
+    {
+      "cost_us": 239.61,
+      "prior_us": 216.364,
+      "delta_us": 23.246
+    },
+    {
+      "cost_us": 397.813,
+      "prior_us": 304.217,
+      "delta_us": 93.596
+    }
+  ],
+  "room": [
+    {
+      "cost_us": 644.322,
+      "prior_us": 643.904,
+      "delta_us": 0.418
+    },
+    {
+      "cost_us": 644.0,
+      "prior_us": 643.763,
+      "delta_us": 0.237
+    }
+  ],
+  "wait_dependency": [
+    {
+      "cost_us": 2725.612,
+      "prior_us": 2186.162,
+      "delta_us": 539.45
+    },
+    {
+      "cost_us": 0,
+      "prior_us": 0,
+      "delta_us": 0
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "captured_closed_callbacks": 167,
+  "max_reported_us": 15079,
+  "max_callbacks": [
+    {
+      "open_tick": 19054823539,
+      "irq_start": 413,
+      "xruns_start": 95,
+      "stage0": [
+        [
+          19055868217,
+          256,
+          true
+        ],
+        [
+          19077327370,
+          164,
+          true
+        ],
+        [
+          19090695198,
+          92,
+          true
+        ]
+      ],
+      "near_hit_states": [
+        19060749062,
+        19062990270,
+        19071685800,
+        19075418633,
+        19080030795,
+        19081515049,
+        19087076107,
+        19089534493,
+        19092177553,
+        19093037595,
+        19096170964,
+        19097550049
+      ],
+      "writes": [
+        [
+          19077106268,
+          0
+        ]
+      ],
+      "close_tick": 19098253655,
+      "irq_end": 414,
+      "xruns_end": 95,
+      "last_us": 15079,
+      "postclose_xrun_delta": 1,
+      "wall_us": 15079.901,
+      "frame_count": 512,
+      "physical_prior_edge": 509,
+      "open_after_prior_edge_us": 0.161,
+      "physical_bank_target": {
+        "seq": 510,
+        "scheduled_tick": 19088246389,
+        "observed_tick": 19088246392,
+        "active_half": 0,
+        "first_write_tick": 19077106268
+      },
+      "late_to_target_us": 3474.745,
+      "bounded_ordinary_target": true
+    }
+  ],
+  "dense_examples": [
+    {
+      "open_tick": 13640241628,
+      "irq_start": 332,
+      "xruns_start": 14,
+      "stage0": [
+        [
+          13641302119,
+          256,
+          true
+        ],
+        [
+          13662678869,
+          182,
+          true
+        ],
+        [
+          13677316099,
+          74,
+          true
+        ]
+      ],
+      "near_hit_states": [
+        13646173899,
+        13648338808,
+        13657111096,
+        13660782601,
+        13665653630,
+        13667169025,
+        13673445153,
+        13676051804,
+        13678533596,
+        13679229584,
+        13681785306,
+        13682880359
+      ],
+      "writes": [
+        [
+          13662457784,
+          0
+        ]
+      ],
+      "close_tick": 13683502966,
+      "irq_end": 333,
+      "xruns_end": 14,
+      "last_us": 15021,
+      "postclose_xrun_delta": 1,
+      "wall_us": 15021.298,
+      "frame_count": 512,
+      "physical_prior_edge": 347,
+      "open_after_prior_edge_us": 0.994,
+      "physical_bank_target": {
+        "seq": 348,
+        "scheduled_tick": 13673662069,
+        "observed_tick": 13673662078,
+        "active_half": 0,
+        "first_write_tick": 13662457784
+      },
+      "late_to_target_us": 3416.978,
+      "bounded_ordinary_target": true
+    },
+    {
+      "open_tick": 19054823539,
+      "irq_start": 413,
+      "xruns_start": 95,
+      "stage0": [
+        [
+          19055868217,
+          256,
+          true
+        ],
+        [
+          19077327370,
+          164,
+          true
+        ],
+        [
+          19090695198,
+          92,
+          true
+        ]
+      ],
+      "near_hit_states": [
+        19060749062,
+        19062990270,
+        19071685800,
+        19075418633,
+        19080030795,
+        19081515049,
+        19087076107,
+        19089534493,
+        19092177553,
+        19093037595,
+        19096170964,
+        19097550049
+      ],
+      "writes": [
+        [
+          19077106268,
+          0
+        ]
+      ],
+      "close_tick": 19098253655,
+      "irq_end": 414,
+      "xruns_end": 95,
+      "last_us": 15079,
+      "postclose_xrun_delta": 1,
+      "wall_us": 15079.901,
+      "frame_count": 512,
+      "physical_prior_edge": 509,
+      "open_after_prior_edge_us": 0.161,
+      "physical_bank_target": {
+        "seq": 510,
+        "scheduled_tick": 19088246389,
+        "observed_tick": 19088246392,
+        "active_half": 0,
+        "first_write_tick": 19077106268
+      },
+      "late_to_target_us": 3474.745,
+      "bounded_ordinary_target": true
+    }
+  ],
+  "uncertainty": "Bank association only from stores to bank first word. Delayed/coalesced callbacks are not baseline lockstep; absence is not zero timing."
+}
