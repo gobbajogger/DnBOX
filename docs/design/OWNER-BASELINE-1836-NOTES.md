@@ -1,3 +1,5 @@
+> **Historical visual reference — superseded for Remote redesign on 2026-12-03.** Current design: [Remote DAW execution baseline](REMOTE-DAW-EXECUTION-BASELINE.md). Keep the original eight notes below as dated regression evidence for still-applicable functionality and semantics, not instructions to restore the previous layout, old glyphs or obsolete parameter names.
+
 > Design reference only. Rules: `RULES.md` (v2) at the repo root. Status: `docs/lanes/*.md`.
 
 # Owner baseline 18:36: "first good starting point, ~50% of the way"

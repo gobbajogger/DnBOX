@@ -2,6 +2,8 @@
 
 # DnBOX UI source of truth
 
+> Remote design authority: [2026-12-04 execution baseline](REMOTE-DAW-EXECUTION-BASELINE.md), including approved desktop A/touch B and current native visual candidates. Use approved later firmware polish within R22; source examples below are historical anchors, not frozen universal sizes. Reconcile actual source and state before deriving or updating glyphs.
+
 ## Design system
 
 - **Informative without crowding or wasted space.** Show what the musician needs for the current action, once, with room to read it. Use available space for real controls, graphs or musical context. Purposeful whitespace is correct for a prompt, an empty state, or an unassigned physical knob. Never fill space with a duplicate readout, fake control or decorative graph.
@@ -22,7 +24,7 @@ Reuse the firmware [panel radius](https://github.com/gobbajogger/DnBOX/blob/1d72
 
 ### Worked component: 808/909 TUNE
 
-**Use when** the control edits tuning or a documented pitch-sweep parameter. Do not use the TUNE glyph to represent TONE, DECAY or another parameter. Keep the voice's actual meaning and unit: for example, 808 Snare uses semitones, 909 Low Tom uses Hz, and the approved 909 Kick sweep uses ms. Do not copy the kick shape to other voices.
+**Use when** the control edits tuning or a documented pitch-sweep parameter. Do not use the TUNE glyph to represent TONE, DECAY or another parameter. Keep the voice's actual meaning and unit: for example, 808 Snare uses semitones, 909 Low Tom uses Hz, and the approved 909 Kick sweep uses ms. Do not copy the kick shape to other voices: the approved open-layout firmware candidate keeps its falling sweep for the real 909 KICK and uses a steady-level cue for steady tuning. Audit actual source, values and units for every role.
 
 **Anatomy:** `TUNE` identifies the control; the shared mini-glyph shows the actual setting; `67 Hz` is an example of the value and unit for 909 Low Tom. Keep all three in one control cell. Compare finish with the adjacent mini-curves and the approved kick artwork, not with a full-width envelope.
 
@@ -40,10 +42,10 @@ The [fixed-value Snare and Low Tom repro](https://github.com/gobbajogger/DnBOX/p
 
 ## Remote
 
-- Keep the approved page-01 header, compared in the same part, transport and layout state. Keep the copy short and musician-facing. Preserve the R22 grid, visible playhead and strong bar > beat > subdivision hierarchy on both black and white rows. The thin per-step lane stays below roll and drums; switch velocity/chance/pitch/pan by tapping its label. Dim unselected values.
+- Use approved A desktop/B touch header and workspace from the execution baseline; show concise actual transport, BPM, selected track/pattern and confirmed connection context. Earlier Page-01 is retired; its SSIM is diagnostic, not pass/fail. Preserve R22 grid, device-confirmed playhead, bar > beat > subdivision hierarchy, modeless editing, thin velocity/chance/pitch/pan lane and accessible keyboard/touch alternatives. No duplicate or simulated live state.
 - Preserve mode-free gesture editing and zoom/pan: no permanent tool row or selected-note panel. Provide discoverable keyboard operation for essential edits and zoom. Separately provide an equivalent click/tap path without dragging or multipoint gestures unless that gesture is intrinsic. A keyboard shortcut does not replace a click/tap path. Preserve cancellation, Undo and focus. Keep rows at least 16 px; check labels, controls and touch targets at desktop, portrait and phone landscape. Keep contextual help off the working surface.
 
 ## References and review
 
-- Use one owner-approved visual reference for each affected semantic page and representative state. Older mocks may inform the work but are not simultaneous pixel targets. Preserve the required owner Remote baseline under Rule 20. Compare 0.0.26 behavior separately using matched input where the behavior existed; record a new feature as new, not as a shipping regression.
+- Use one owner-approved visual reference for each affected semantic page and representative state. Older mocks may inform the work but are not simultaneous pixel targets. Use the selected December 3 A/B reference for redesigned Remote states; preserve previous owner PDF and notes as historical regression evidence. Compare 0.0.26 behavior separately using matched input where the behavior existed; record a new feature as new, not as a shipping regression.
 - Review native edges and spacing alongside real-input behavior. All verified collisions, lost context, unreachable or clipped controls, unreadable information and behavior regressions block acceptance; a score cannot cancel a defect. Use the focused and final gates at the points required by repository policy and the owner's explicit instructions. A mock, screenshot or identity hash is not conformance evidence.

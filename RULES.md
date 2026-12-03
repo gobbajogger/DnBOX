@@ -9,6 +9,10 @@ Live specs:
 
 DOT-BRIEF, G-FINAL and FWUI-REVIEW are not specs. Guidelines and reference GIFs help; FINAL-GOAL.md is the target.
 
+## 2026-12-04 — Remote-specific owner direction
+
+Read [Remote DAW execution baseline](docs/design/REMOTE-DAW-EXECUTION-BASELINE.md) for Remote and its firmware dependencies. It records the selected desktop A/touch B design, current integration owner, source pins and acceptance. This replaces old Remote layout/ownership instructions and does **not** reactivate the historical v2 rules below or change project-wide hard limits. The old PDF is historical visual evidence. Continue existing drafts #215/#216 and paired #1037/#1039; no automatic ready, merge, publish or device writes.
+
 The text below is kept as history only.
 
 ---
