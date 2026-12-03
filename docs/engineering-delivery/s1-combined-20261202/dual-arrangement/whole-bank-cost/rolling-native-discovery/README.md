@@ -47,5 +47,24 @@ project, actual USB MIDI tape and keys, native workload checker, actual ELF-
 symbol counters, and strict DMA scorer. Output is still discovery-only. It
 does not test release/retrigger/long-tail behavior or qualify sound parity.
 
-## Native pilot readback
-Same phase-zero 8.5 s held #827 + Chicago fixture on the exact model builds. Pro peak 10.141 ms, Elite 10.152 ms; both 671 independently scored refills, zero failed DMA edges, zero firmware XRUN and zero guard activation. The fixture, case and full hashed discovery receipts are included. This verifies the one-case bench on both models, not the full bank, authored ARP, release, or all-preset playback.
+Hold-screen any factory preset by appending a runner path, preset and lane
+to the pilot arguments; e.g. /tmp/dnperf/emu/target/release/fm1-live 1 b.
+The pinned default and FTZ host distributions must agree on the expected
+active cohort for every preset; the terminal native check may not supply
+its own expectation. Six key-downs are delivered, preserving authored mono.
+
+The rolling, sequential range sweep (does not run release or authored ARP):
+
+```sh
+./sweep-held packed-room-frame-noise /path/to/new-elite-pro-held.jsonl.gz \
+  /tmp/dnperf/emu/target/release/fm1-live 1 906
+```
+
+Use disjoint range/ledger shards for staged rollout. Each gzip member keeps
+its case and fixture pins, optional validated receipt, and completion
+marker. An observed bad performance row still has a receipt. Missing or
+invalid evidence has no receipt; the loop proceeds and exits nonzero.
+At most one case of raw artifacts is retained under DNPERF_SCREEN_SCRATCH
+(default /tmp). The compressed ledger is persistent and grows with coverage.
+
+Both original native #827 + Chicago phase-zero pilot receipts are included next to this file: Elite 10.152 ms, Pro 10.141 ms, 0 guard/XRUN/failed DMA of 671 each. These used the original adapter before the new preset/lane parameters, and do not validate the generalized sweep. First shard running separately.

@@ -9,7 +9,7 @@ case "$model" in pro) tag=smk37;; elite) tag=smk37-elite;; *) exit 2;; esac
 elf="$R/$cfg/build/nightly-direct-$model/$tag/x0x.elf"
 export DNPERF_SINGLE_STAGER="$out/stage-single-case.py"
 patch --silent --output="$DNPERF_SINGLE_STAGER" "$R/stage-mixed.py" "$here/stage-single-case.patch"
-python3 -B "$here/pilot.py" pin "$model" "$cfg" "$DNPERF_SINGLE_STAGER" > "$out/fixture.json"
+python3 -B "$here/pilot.py" pin "$model" "$cfg" "$DNPERF_SINGLE_STAGER" --program "${5:-827}" --lane "${6:-a}" > "$out/fixture.json"
 python3 -B - "$out/fixture.json" "$elf" "$runner" > "$out/case.json" <<'PY'
 import hashlib,json,sys
 from pathlib import Path

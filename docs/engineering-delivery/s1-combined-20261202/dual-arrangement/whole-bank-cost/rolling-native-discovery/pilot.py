@@ -1,5 +1,6 @@
 """Native held-control adapters; strictly not release or whole-bank coverage."""
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -9,10 +10,11 @@ import subprocess
 import sys
 
 ROOT = Path(os.environ.get("DNPERF", "/tmp/dnperf")).resolve()
-OBJECT_COMMAND = ["2", "0", "2", "1", "827", "85"]
 LAYOUT = ROOT / "layout/target-layout.bin"
 FEATURES = ROOT / "src/docs/engineering-delivery/s1-combined-20261202/dual-arrangement/coverage/preset-features.csv"
 CHECKER = FEATURES.parent.parent / "whole-bank-cost/check-scan.py"
+VOICE_TABLES = tuple(CHECKER.parent/f"host-{mode}-median.csv" for mode in ("default","ftz"))
+
 def h(path):
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
@@ -22,25 +24,51 @@ def files(model, cfg, stager):
     return dict(project_generator=ROOT/"inputs/project-scan", pack=ROOT/"s1-906.pack",
                 published=ROOT/f"{model}-published.fwsc", layout=LAYOUT, features=FEATURES,
                 checker=CHECKER, stager=stager, adapter=Path(__file__),
+                voices_default=VOICE_TABLES[0], voices_ftz=VOICE_TABLES[1],
                 fwsc=ROOT/cfg/f"build/nightly-direct-{model}/x0x-{tag}.fwsc")
 
-def semantics(model, cfg, stager):
+def voice_expectations(tables):
+    result = None
+    for path in tables:
+        current = {}
+        with path.open(newline="") as f:
+            for row in csv.DictReader(f):
+                program, voices = int(row["program"]), int(row["held_voices"])
+                if program in current or voices not in (1, 6):
+                    raise ValueError("invalid host held-voice cohort")
+                current[program] = voices
+        if set(current) != set(range(1, 907)) or (result is not None and current != result):
+            raise ValueError("missing or divergent host held-voice cohorts")
+        result = current
+    if result is None:
+        raise ValueError("no host voice table")
+    return result
+
+def semantics(model, cfg, stager, program=827, lane="a"):
     # Every literal below is used by the actual adapter.
     if model not in ("pro", "elite") or Path(cfg).name != cfg or cfg in (".",".."):
         raise ValueError("invalid board/build selection")
+    if type(program) is not int or not 1 <= program <= 906 or lane not in ("a","b"):
+        raise ValueError("invalid held preset or lane")
+    expected = voice_expectations(VOICE_TABLES)[program]
     roots = [48,52,55,59,62,65]
-    return dict(case="p827-chi", model=model, cfg=cfg,
+    channel = "91" if lane == "a" else "92"
+    order = ["2","0"] if lane == "a" else ["0","2"]
+    programs = [program,0] if lane == "a" else [0,program]
+    case_id = f"p{program}-chi" if lane == "a" else f"pchi-{program}"
+    return dict(case=case_id, model=model, cfg=cfg, preset_number=program, lane=lane,
                 duration_ms=8500, phase_ms=0, min_halves=671, mhz=360,
                 keys="3550:SEQ PLAY,3600:SEQ PLAY^",
-                midi=";".join(f"{4400+3*i}:91{key:02x}58" for i,key in enumerate(roots)),
-                roots=roots, programs=[827,0], voices=6, object_command=OBJECT_COMMAND,
+                midi=";".join(f"{4400+3*i}:{channel}{key:02x}58" for i,key in enumerate(roots)),
+                roots=roots, programs=programs, voices=expected,
+                object_command=order+["2","1",str(program),"85"],
                 inputs_sha256={k:h(v) for k,v in files(model,cfg,stager).items()})
 
 def validated():
     spec = json.loads(Path(os.environ["DN_SCREEN_FIXTURE"]).read_text())
     case = json.loads(Path(os.environ["DN_SCREEN_CASE"]).read_text())
     stager = Path(os.environ["DNPERF_SINGLE_STAGER"]).resolve(strict=True)
-    expected = semantics(case["model"], spec["cfg"], stager)
+    expected = semantics(case["model"], spec["cfg"], stager, spec["preset_number"], spec["lane"])
     if spec != expected or any(case[k] != expected[k] for k in
             ("case","model","duration_ms","phase_ms","min_halves")):
         raise ValueError("fixture does not match invoked held-control inputs")
@@ -113,11 +141,13 @@ def main():
     p.add_argument("model")
     p.add_argument("cfg")
     p.add_argument("stager",type=Path)
+    p.add_argument("--program", type=int, default=827)
+    p.add_argument("--lane", choices=("a","b"), default="a")
     for op in ("stage","replay"):
         sub.add_parser(op).add_argument("run",type=Path)
     opts=parser.parse_args()
     if opts.op=="pin":
-        print(json.dumps(semantics(opts.model,opts.cfg,opts.stager.resolve()),sort_keys=True))
+        print(json.dumps(semantics(opts.model,opts.cfg,opts.stager.resolve(),opts.program,opts.lane),sort_keys=True))
         return
     spec,stager,elf=validated()
     if opts.op=="stage":
