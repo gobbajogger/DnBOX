@@ -1,0 +1,208 @@
+{
+  "scope": "usb-control-state-query-with-native-playback",
+  "state_replies": 17,
+  "distinct_first_part_steps": [
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "max_guest_polling_roundtrip_ms": 250,
+  "replies": [
+    {
+      "seq": 99,
+      "op": 0,
+      "status": 0,
+      "requested_ms": 4875,
+      "enqueue_ms": 4875,
+      "reply_ms": 4892
+    },
+    {
+      "seq": 100,
+      "op": 48,
+      "status": 0,
+      "requested_ms": 5000,
+      "enqueue_ms": 5000,
+      "reply_ms": 5011
+    },
+    {
+      "seq": 101,
+      "op": 48,
+      "status": 0,
+      "requested_ms": 5125,
+      "enqueue_ms": 5125,
+      "reply_ms": 5334
+    },
+    {
+      "seq": 102,
+      "op": 48,
+      "requested_ms": 5250,
+      "enqueue_ms": 5250,
+      "missing_reply": true
+    },
+    {
+      "seq": 103,
+      "op": 48,
+      "status": 0,
+      "requested_ms": 5375,
+      "enqueue_ms": 5375,
+      "reply_ms": 5407
+    },
+    {
+      "seq": 104,
+      "op": 48,
+      "status": 0,
+      "requested_ms": 5500,
+      "enqueue_ms": 5500,
+      "reply_ms": 5525
+    },
+    {
+      "seq": 105,
+      "op": 48,
+      "status": 0,
+      "requested_ms": 5625,
+      "enqueue_ms": 5625,
+      "reply_ms": 5661
+    },
+    {
+      "seq": 106,
+      "op": 48,
+      "status": 0,
+      "requested_ms": 5750,
+      "enqueue_ms": 5750,
+      "reply_ms": 5797
+    },
+    {
+      "seq": 107,
+      "op": 48,
+      "status": 0,
+      "requested_ms": 5875,
+      "enqueue_ms": 5875,
+      "reply_ms": 5891
+    },
+    {
+      "seq": 108,
+      "op": 48,
+      "status": 0,
+      "requested_ms": 6000,
+      "enqueue_ms": 6000,
+      "reply_ms": 6006
+    },
+    {
+      "seq": 109,
+      "op": 48,
+      "status": 0,
+      "requested_ms": 6125,
+      "enqueue_ms": 6125,
+      "reply_ms": 6267
+    },
+    {
+      "seq": 110,
+      "op": 48,
+      "requested_ms": 6250,
+      "enqueue_ms": 6250,
+      "missing_reply": true
+    },
+    {
+      "seq": 111,
+      "op": 48,
+      "status": 0,
+      "requested_ms": 6375,
+      "enqueue_ms": 6375,
+      "reply_ms": 6384
+    },
+    {
+      "seq": 112,
+      "op": 48,
+      "status": 0,
+      "requested_ms": 6500,
+      "enqueue_ms": 6500,
+      "reply_ms": 6750
+    },
+    {
+      "seq": 113,
+      "op": 48,
+      "requested_ms": 6625,
+      "enqueue_ms": 6625,
+      "missing_reply": true
+    },
+    {
+      "seq": 114,
+      "op": 48,
+      "status": 0,
+      "requested_ms": 6750,
+      "enqueue_ms": 6750,
+      "reply_ms": 6775
+    },
+    {
+      "seq": 115,
+      "op": 48,
+      "status": 0,
+      "requested_ms": 6875,
+      "enqueue_ms": 6875,
+      "reply_ms": 6909
+    },
+    {
+      "seq": 116,
+      "op": 48,
+      "status": 0,
+      "requested_ms": 7000,
+      "enqueue_ms": 7000,
+      "reply_ms": 7195
+    },
+    {
+      "seq": 117,
+      "op": 48,
+      "requested_ms": 7125,
+      "enqueue_ms": 7125,
+      "missing_reply": true
+    },
+    {
+      "seq": 118,
+      "op": 48,
+      "status": 0,
+      "requested_ms": 7250,
+      "enqueue_ms": 7250,
+      "reply_ms": 7259
+    },
+    {
+      "seq": 119,
+      "op": 48,
+      "status": 0,
+      "requested_ms": 7375,
+      "enqueue_ms": 7375,
+      "reply_ms": 7380
+    },
+    {
+      "seq": 120,
+      "op": 48,
+      "status": 2,
+      "requested_ms": 7510,
+      "enqueue_ms": 7510,
+      "reply_ms": 7683
+    },
+    {
+      "seq": 121,
+      "op": 48,
+      "status": 0,
+      "requested_ms": 7750,
+      "enqueue_ms": 7751,
+      "reply_ms": 7769
+    }
+  ],
+  "every_expected_reply": false,
+  "missing_reply_seq": [
+    102,
+    110,
+    113,
+    117
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "voices": {
+    "sustained_12_voice_stage_snapshots": [
+      106,
+      87
+    ],
+    "voice_stage_transitions": [
+      {
+        "source": "USB MIDI / native held voice slot",
+        "lane": 0,
+        "root": 48,
+        "slot": 0,
+        "off_requested_ms": 5650,
+        "on_requested_ms": 5746,
+        "release_tick": 16314552621,
+        "retrigger_tick": 16581859032
+      },
+      {
+        "source": "USB MIDI / native held voice slot",
+        "lane": 1,
+        "root": 52,
+        "slot": 1,
+        "off_requested_ms": 6250,
+        "on_requested_ms": 6346,
+        "release_tick": 18052567400,
+        "retrigger_tick": 18319898715
+      },
+      {
+        "source": "USB MIDI / native held voice slot",
+        "lane": 0,
+        "root": 65,
+        "slot": 5,
+        "off_requested_ms": 6900,
+        "on_requested_ms": 6996,
+        "release_tick": 19924267731,
+        "retrigger_tick": 20191597792
+      },
+      {
+        "source": "USB MIDI / native held voice slot",
+        "lane": 1,
+        "root": 59,
+        "slot": 3,
+        "off_requested_ms": 7350,
+        "on_requested_ms": 7446,
+        "release_tick": 21194360151,
+        "retrigger_tick": 21461733866
+      }
+    ]
+  },
+  "ui": {
+    "scope": "native-applied-ui-navigation-with-frame-crops",
+    "changes": [
+      {
+        "key": "PARA",
+        "input_ms": 5030,
+        "view": 1,
+        "applied_view_tick": 14681095491,
+        "i": 329,
+        "tape_index": 0,
+        "window_nominal_ms": 5264,
+        "crop_sha256": "d33e05aaa69d94fb5c257e71f4d661962a2b00f536e147f619996003660ff3f0",
+        "pixel_colors": 77
+      },
+      {
+        "key": "FX",
+        "input_ms": 5500,
+        "view": 3,
+        "applied_view_tick": 16036566061,
+        "i": 358,
+        "tape_index": 1,
+        "window_nominal_ms": 5728,
+        "crop_sha256": "53dd306d98e0abd088bb99f458ad3d1955913b88b64639d19a5b6b07cb071a67",
+        "pixel_colors": 72
+      },
+      {
+        "key": "SEQ",
+        "input_ms": 5970,
+        "view": 8,
+        "applied_view_tick": 17420253681,
+        "i": 388,
+        "tape_index": 2,
+        "window_nominal_ms": 6208,
+        "crop_sha256": "4ad04bb5bc1f3e352b9376bda74ab980ca48a1b36ed34dcf552ddbd3891083da",
+        "pixel_colors": 113
+      },
+      {
+        "key": "PARA",
+        "input_ms": 6440,
+        "view": 1,
+        "applied_view_tick": 18758159300,
+        "i": 417,
+        "tape_index": 3,
+        "window_nominal_ms": 6672,
+        "crop_sha256": "d33e05aaa69d94fb5c257e71f4d661962a2b00f536e147f619996003660ff3f0",
+        "pixel_colors": 77
+      },
+      {
+        "key": "FX",
+        "input_ms": 6910,
+        "view": 3,
+        "applied_view_tick": 20095459214,
+        "i": 446,
+        "tape_index": 4,
+        "window_nominal_ms": 7136,
+        "crop_sha256": "6601448cc077a6b0a7263e678067009ba46ed9bcfa14609bfe30fc9ae46f0a53",
+        "pixel_colors": 71
+      },
+      {
+        "key": "SEQ",
+        "input_ms": 7380,
+        "view": 8,
+        "applied_view_tick": 21446257239,
+        "i": 476,
+        "tape_index": 5,
+        "window_nominal_ms": 7616,
+        "crop_sha256": "ca77f55051a8b31f0dd9379138e28f8a5fd03f00e159169ee0b392d287c6b3ab",
+        "pixel_colors": 113
+      }
+    ]
+  },
+  "midi_enqueued": [
+    [
+      4400,
+      "913058"
+    ],
+    [
+      4400,
+      "923058"
+    ],
+    [
+      4403,
+      "913458"
+    ],
+    [
+      4403,
+      "923458"
+    ],
+    [
+      4406,
+      "913758"
+    ],
+    [
+      4406,
+      "923758"
+    ],
+    [
+      4409,
+      "913b58"
+    ],
+    [
+      4409,
+      "923b58"
+    ],
+    [
+      4412,
+      "913e58"
+    ],
+    [
+      4412,
+      "923e58"
+    ],
+    [
+      4415,
+      "914158"
+    ],
+    [
+      4415,
+      "924158"
+    ],
+    [
+      5650,
+      "813000"
+    ],
+    [
+      5746,
+      "913058"
+    ],
+    [
+      6250,
+      "823400"
+    ],
+    [
+      6346,
+      "923458"
+    ],
+    [
+      6900,
+      "814100"
+    ],
+    [
+      6996,
+      "914158"
+    ],
+    [
+      7351,
+      "823b00"
+    ],
+    [
+      7446,
+      "923b58"
+    ]
+  ]
+}

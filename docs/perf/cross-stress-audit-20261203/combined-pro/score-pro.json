@@ -1,0 +1,27 @@
+{
+  "artifact_sha256": {
+    "crops.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dac.s16le": "a9fa1d6663f4d9a0d8c1d0165282c6f29256c5a86543bbc0c76ad44f62a78221",
+    "dma.jsonl": "43e68c076653e4540434424c4c09033c4492fa079cb7ea5b2e59034b28b840bf",
+    "flash.bin": "4a4861ea4705140844b4fc4fc5d09a78a92e079fb9e3960a3c9e236b60e97537",
+    "ram.bin": "e2baaa50e4d18ea43d246e0ac9a1f153873a66a9208063f475cc32d2378001ed",
+    "run.log": "49cc223195fa163700d214f1ef5fb285aab719a7c60ad63aabf8bd43488429f2"
+  },
+  "audio_gate": false,
+  "case": "Pro #656/#627",
+  "dma": {
+    "dma_failed_edge_count": 352,
+    "dma_first_failed_edge": 320,
+    "dma_incomplete_refills": 352,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 176,
+    "dma_refill_verified": false,
+    "dma_scored_halves": 669,
+    "dma_traced_halves": 671
+  },
+  "duration_ms": 8500,
+  "guard": 1,
+  "peak_us": 13902,
+  "phase_ms": 0,
+  "xruns": 176
+}
