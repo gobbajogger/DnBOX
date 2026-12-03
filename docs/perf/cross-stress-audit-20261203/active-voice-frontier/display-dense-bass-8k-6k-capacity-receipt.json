@@ -1,0 +1,22 @@
+{
+  "warm": {
+    "baseline_rows": 24,
+    "candidate_rows": 4,
+    "first_max_baseline": "DENSE 0 0 1 0 16 0 0 7020 7596 576 230 aa64576831a01a1d e43cf554f5aafe7d",
+    "first_max_candidate": "DENSE 0 0 1 0 16 0 1 1130 1706 576 100 4fc818596d0ace35 f4480089bf652ee7",
+    "baseline_rows_sha": "d9b4bb11f0fa36696cf7ab5047666685dc78a5f9707392caa1823b1722806c0d",
+    "candidate_rows_sha": "5727853fd6a13e96572346ba37d114a5adaab6e43d7ab222f79eeaa09074650a",
+    "baseline_assertions": "DENSE_SUMMARY checks=3842 rejects=0",
+    "candidate_rejected": true
+  },
+  "force": {
+    "baseline_rows": 24,
+    "candidate_rows": 4,
+    "first_max_baseline": "DENSE 0 0 1 0 16 1 0 7020 7596 576 230 aa64576831a01a1d e43cf554f5aafe7d",
+    "first_max_candidate": "DENSE 0 0 1 0 16 1 1 1130 1706 576 100 4fc818596d0ace35 f4480089bf652ee7",
+    "baseline_rows_sha": "7144c2cecd5fc67de33ea5614cdfae7ae00ccc8a74e7d421bf9d9d15070987f6",
+    "candidate_rows_sha": "ab11597100274cab12657f2946312b81843b2807934247ae8c0e36dfc3024e0c",
+    "baseline_assertions": "DENSE_SUMMARY checks=5866 rejects=0",
+    "candidate_rejected": true
+  }
+}
