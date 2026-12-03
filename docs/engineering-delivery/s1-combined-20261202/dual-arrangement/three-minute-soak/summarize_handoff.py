@@ -9,7 +9,7 @@ def summarize(report, trace):
     edges = {r["edge"]:r for r in rows if r["edge"]}
     dma = {r["seq"]:r for r in trace if r["event"]=="dma_edge"}
     result = []
-    for edge in (339,340):
+    for edge in (report["edge"]-1, report["edge"]):
         boundary = edges[edge]
         # An in-progress edge shows the emitting callback. For a clean edge,
         # the previous finish incremented its callback ordinal once.

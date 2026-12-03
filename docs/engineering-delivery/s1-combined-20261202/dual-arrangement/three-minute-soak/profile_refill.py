@@ -97,6 +97,7 @@ def main():
     require(dispatch(q.stdout.decode())==dispatch((args.capture/"console.log").read_text()),
             "Profile MIDI dispatch drifted before the verified deadline")
     stderr=q.stderr.decode("ascii").splitlines()
+    other_stderr=[]
     handoff=None
     if args.handoff:
         stage_rows=[]
@@ -106,7 +107,12 @@ def main():
         for line in stderr:
             m=re.fullmatch(r"dnbox-stage (\d+) ([0-9a-f]+) (\d+) (\[.*\])",line)
             if not m:
-                pc_rows.append(line)
+                if line.startswith(("dnbox-pc-count,","dnbox-pc-count-window,")):
+                    pc_rows.append(line)
+                else:
+                    # Preserve any non-stage output for inspection. Replay
+                    # validity still depends on exact DMA and MIDI prefix.
+                    other_stderr.append(line)
                 continue
             tick,addr,ordinal,raw=m.groups()
             tick,ordinal=int(tick),int(ordinal)
@@ -166,7 +172,7 @@ def main():
                           core_instructions={c:sum(t.values()) for c,t in totals.items()},
                           top_symbols={c:t.most_common(16) for c,t in totals.items()},
                           unmapped_pc_examples={c:t.most_common(4) for c,t in unmapped.items()},
-                          mailbox_and_stage=handoff,
+                          mailbox_and_stage=handoff,observer_other_stderr=other_stderr,
                           scope="whole DMA bank lease; modeled PC counts, not DSP cycles or callback attribution"),
                      indent=2))
 
