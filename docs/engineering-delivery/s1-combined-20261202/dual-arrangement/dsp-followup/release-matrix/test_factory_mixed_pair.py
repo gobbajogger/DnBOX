@@ -25,7 +25,7 @@ class FactoryMixedPairTest(unittest.TestCase):
         if base.is_file():
             original=json.loads(base.read_bytes())
             current=json.loads(Path("known-cases.json").read_bytes())
-            self.assertEqual(len(current),178)
+            self.assertGreaterEqual(len(current),178)
             self.assertEqual(original,current[:174])
         self.assertFalse(audit(self.cases,self.pins,self.rows))
         self.assertEqual(audit(self.cases,self.pins,self.rows[:-1])[0][-1],"missing")

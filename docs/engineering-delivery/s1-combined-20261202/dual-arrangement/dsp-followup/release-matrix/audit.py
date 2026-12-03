@@ -30,6 +30,10 @@ WET_PAIR_CASES = {
     "p656-627-directpair": ([656,627], "14a5e1ea9c869c1b151d6206968b49e8e6f607561c91a8e00dcfa92e013013ce"),
     "p627-656-directpair": ([627,656], "81ffac18bf6d5602e28481398df64c20fb3c2f586997e97b005f3858bc2283e5"),
 }
+WET_PAIR_CASES.update({
+    stem + "-long-phase5": WET_PAIR_CASES[stem]
+    for stem in ("p656-627-directpair", "p627-656-directpair")
+})
 LOAD_CASES = {
     **{k: next(profile for profile,settings in WET_PAIR_SETTINGS.items() if set(v[0]) == settings.keys())
        for k,v in WET_PAIR_CASES.items()},
