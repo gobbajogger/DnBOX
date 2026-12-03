@@ -19,6 +19,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("capture",type=Path)
     p.add_argument("edge",type=int)
+    p.add_argument("--clean",action="store_true",help="Require a clean refill after another clean refill")
     args=p.parse_args()
     root=Path(os.environ["R"])
     stage=Path(os.environ["STRESS_STAGE"])
@@ -33,8 +34,15 @@ def main():
     original=[json.loads(l) for l in source.splitlines()]
     edge_rows={e["seq"]:e for e in original if e["event"]=="dma_edge"}
     prev,edge=edge_rows[args.edge-1],edge_rows[args.edge]
-    require(args.edge in verified["active_failed_edges"] and 0<edge["covered_bytes"]<4096
-            and prev["covered_bytes"]==4096,"Select a partial refill after a complete one")
+    failed=set(verified["active_failed_edges"])
+    require(prev["seq"] not in failed and prev["covered_bytes"]==4096,
+            "Previous refill must be clean and complete")
+    if args.clean:
+        require(args.edge not in failed and edge["covered_bytes"]==4096,
+                "Selected clean refill was not complete")
+    else:
+        require(args.edge in failed and 0<edge["covered_bytes"]<4096,
+                "Select a partial refill after a complete one")
     lo,hi=prev["observed_tick"],edge["observed_tick"]
     shot=hi//2880000+150
     require(shot<verified["window_ms"][1],"No room for a prefix profile at capture end")
