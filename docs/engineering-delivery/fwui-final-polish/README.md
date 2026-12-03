@@ -6,13 +6,14 @@ The [R22 design guide](../../design/UI-SOURCE-OF-TRUTH.md) and [defect test spec
 
 The owner approved an open layout with small focus rails. [Design review](reopened-r22-review.md) · [Dark before and after](flat-firmware-dark.png) · [Light before and after](flat-firmware-light.png)
 
-The five pairs of example frames use the production host renderer at native 240 × 240. The firmware opens drum and synth banks, removes per-row settings cards, and keeps a boundary for the shared physical controls. Steady tuning shows a level and 909 KICK TUNE keeps its engine sweep. The glyph atlas shades diagonal steps while leaving straight edges crisp.
+The five pairs of example frames use the production host renderer at native 240 × 240. The [screen index](flat-firmware-screen-index.tsv) gives the route family and decoded pixel hash for every reached frame. The complete [dark](flat-firmware-dark.tar.xz) and [light](flat-firmware-light.tar.xz) archives each contain 1,550 native PNGs. The firmware opens drum and synth banks, removes per-row settings cards, and keeps a boundary for the shared physical controls. Steady tuning shows a level and 909 KICK TUNE keeps its engine sweep. The glyph atlas shades diagonal steps while leaving straight edges crisp.
 
 | Evidence | Result |
 | --- | --- |
 | Firmware source | `a5af30960b2086d307837d35af52d3cbb2024faa`. The follow-up `09dc8f2d` changes the AMP test only. |
 | Geometry | 1,550 frames per theme, zero findings, 249 active 808/909 glyph raster checks per theme. |
 | Glyph fixture | 342 mapped slots across 96 pages. The new native raster check rejects hard-edged diagonal pictograms at scales 1–3 and keeps the square stop icon crisp. |
+| Native recovery routes | 42 host frames passed, with 33 exact archived pixel matches. |
 | AMP fixture | 170 focused graph and focus checks passed. Missing and static graph controls were rejected. |
 | Independent browser review | 192 pixel-exact comparisons across both revisions and themes at 1440 × 900, 390 × 844, and 844 × 390. The LCD remained visible in every case. |
 | Canvas replay | Playback raster, Clip Keys render, and Synth One tape tests passed. |
