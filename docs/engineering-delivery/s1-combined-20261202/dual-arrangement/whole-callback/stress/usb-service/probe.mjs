@@ -17,7 +17,8 @@ const frames=[one(4875,d.OP.HELLO,99,{client_proto:3}),
  one(7510,d.OP.STATE,120,{},true),one(7750,d.OP.STATE,121)];
 if(process.argv[2]==='fixture') {
  console.log(notes.concat(frames).map(f=>f.t+':'+f.b.toString('hex')).join(';'));
-} else if(process.argv[2]==='receipt') {
+} else if(['receipt','report'].includes(process.argv[2])) {
+ const strict=process.argv[2]==='receipt';
  const evidence=[];
  for(const line of fs.readFileSync(0,'utf8').split('\n')) {
   const m=line.match(/^\[\s*(\d+) ms\] usb (in|out):\s*(.*)$/);
@@ -31,8 +32,10 @@ if(process.argv[2]==='fixture') {
  const joined=frames.map(f=>{
   const sent=evidence.filter(x=>x.seq===f.seq&&x.dir==='out');
   const ack=evidence.filter(x=>x.seq===f.seq&&x.dir==='in');
-  assert.equal(sent.length,1,'sent '+f.seq);assert.equal(ack.length,1,'replied '+f.seq);
+  assert.equal(sent.length,1,'sent '+f.seq);
   assert(sent[0].b.equals(f.b),'sent bytes '+f.seq);
+  if(!strict && !ack.length) return {seq:f.seq,op:f.op,requested_ms:f.t,enqueue_ms:sent[0].t,missing_reply:true};
+  assert.equal(ack.length,1,'replied '+f.seq);
   const r=d.decodeReply(ack[0].b);
   assert.equal(r.op,f.op);
   assert.equal(r.status,f.bad?d.STATUS.BAD:d.STATUS.OK,'status '+f.seq);
@@ -45,7 +48,10 @@ if(process.argv[2]==='fixture') {
  const state=joined.filter(x=>x.op===d.OP.STATE&&x.status===0);
  for(const key of ['clk_src','ch','ppat','pattern_crc'])for(const x of state)assert.deepEqual(x.fields[key],state[0].fields[key],key);
  assert(new Set(state.map(x=>x.fields.step_pos[0])).size>=3,'sequencer not observed moving');
- console.log(JSON.stringify({scope:'usb-control-state-query-with-native-playback',state_replies:state.length,
+ const absent=joined.filter(x=>x.missing_reply).map(x=>x.seq);
+ const summary={scope:'usb-control-state-query-with-native-playback',state_replies:state.length,
   distinct_first_part_steps:[...new Set(state.map(x=>x.fields.step_pos[0]))],
-  max_guest_polling_roundtrip_ms:Math.max(...joined.map(x=>x.reply_ms-x.enqueue_ms)),replies:joined},null,2));
+  max_guest_polling_roundtrip_ms:Math.max(...joined.filter(x=>!x.missing_reply).map(x=>x.reply_ms-x.enqueue_ms)),replies:joined};
+ if(!strict)Object.assign(summary,{every_expected_reply:absent.length===0,missing_reply_seq:absent});
+ console.log(JSON.stringify(summary,null,2));
 } else throw Error('expected fixture or receipt');

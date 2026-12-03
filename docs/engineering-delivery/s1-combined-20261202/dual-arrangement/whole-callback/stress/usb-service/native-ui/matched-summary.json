@@ -1,0 +1,31 @@
+{
+  "no_navigation": {
+    "peak_us": 13790,
+    "firmware_xruns": 176,
+    "guard_activations": 1,
+    "failed_dma": 352,
+    "scored_dma": 669,
+    "usb_valid_state": 21,
+    "missing_usb_seq": [],
+    "max_usb_guest_polling_roundtrip_ms": 72,
+    "pcm_sha256": "379f955480ff5b6776ecc9a7d4ad1667f69798f58ef48a8f84b6802ba0ab3ca6"
+  },
+  "with_navigation": {
+    "peak_us": 13771,
+    "firmware_xruns": 176,
+    "guard_activations": 1,
+    "failed_dma": 352,
+    "scored_dma": 669,
+    "usb_valid_state": 18,
+    "missing_usb_seq": [
+      102,
+      110,
+      117
+    ],
+    "max_usb_guest_polling_roundtrip_ms": 209,
+    "pcm_sha256": "379f955480ff5b6776ecc9a7d4ad1667f69798f58ef48a8f84b6802ba0ab3ca6"
+  },
+  "controls_changed": "six read-only PARA/FX/SEQ taps, same LCD recording",
+  "full_audio_pass": false,
+  "usb_with_ui_pass": false
+}
