@@ -1,0 +1,377 @@
+{
+  "edges": [
+    405,
+    406
+  ],
+  "callbacks": [
+    377,
+    378
+  ],
+  "cores": {
+    "0": {
+      "base_charge_clean_us": 11118.739,
+      "base_charge_failed_us": 11608.12,
+      "largest_changes": [
+        {
+          "routine": "d9_tom_add_partial",
+          "clean_us": 0.0,
+          "failed_us": 77.037,
+          "delta_us": 77.037
+        },
+        {
+          "routine": "d9_render",
+          "clean_us": 883.422,
+          "failed_us": 957.249,
+          "delta_us": 73.827
+        },
+        {
+          "routine": "s_step",
+          "clean_us": 0.0,
+          "failed_us": 70.745,
+          "delta_us": 70.745
+        },
+        {
+          "routine": "d9_tom_finish_tile",
+          "clean_us": 0.0,
+          "failed_us": 65.302,
+          "delta_us": 65.302
+        },
+        {
+          "routine": "d9_tom_stick",
+          "clean_us": 0.0,
+          "failed_us": 45.469,
+          "delta_us": 45.469
+        },
+        {
+          "routine": "d9_tom_seed_partial",
+          "clean_us": 0.0,
+          "failed_us": 35.818,
+          "delta_us": 35.818
+        },
+        {
+          "routine": "d9_emit_block",
+          "clean_us": 135.867,
+          "failed_us": 155.137,
+          "delta_us": 19.27
+        },
+        {
+          "routine": "plat_cpu2_wait",
+          "clean_us": 58.624,
+          "failed_us": 42.319,
+          "delta_us": -16.305
+        },
+        {
+          "routine": "voice_run_generic",
+          "clean_us": 3575.883,
+          "failed_us": 3560.802,
+          "delta_us": -15.081
+        },
+        {
+          "routine": "d9_warm",
+          "clean_us": 0.0,
+          "failed_us": 14.695,
+          "delta_us": 14.695
+        },
+        {
+          "routine": "render_sub",
+          "clean_us": 328.974,
+          "failed_us": 338.317,
+          "delta_us": 9.343
+        },
+        {
+          "routine": "memcmp",
+          "clean_us": 15.438,
+          "failed_us": 23.156,
+          "delta_us": 7.719
+        },
+        {
+          "routine": "s1c_render",
+          "clean_us": 646.882,
+          "failed_us": 654.409,
+          "delta_us": 7.527
+        },
+        {
+          "routine": "plat_cpu2_busy",
+          "clean_us": 249.246,
+          "failed_us": 256.197,
+          "delta_us": 6.951
+        },
+        {
+          "routine": "fm1_input_tick",
+          "clean_us": 63.433,
+          "failed_us": 67.772,
+          "delta_us": 4.339
+        },
+        {
+          "routine": "d9_tom_sweep_three",
+          "clean_us": 0.0,
+          "failed_us": 4.024,
+          "delta_us": 4.024
+        },
+        {
+          "routine": "fm1_t5w_check",
+          "clean_us": 61.433,
+          "failed_us": 65.206,
+          "delta_us": 3.772
+        },
+        {
+          "routine": "ff_tprod",
+          "clean_us": 0.0,
+          "failed_us": 3.646,
+          "delta_us": 3.646
+        },
+        {
+          "routine": "fire_step",
+          "clean_us": 0.0,
+          "failed_us": 3.533,
+          "delta_us": 3.533
+        },
+        {
+          "routine": "d8_exp2_cr",
+          "clean_us": 0.0,
+          "failed_us": 3.068,
+          "delta_us": 3.068
+        }
+      ],
+      "selected": [
+        {
+          "routine": "d9_render",
+          "clean_us": 883.422,
+          "failed_us": 957.249,
+          "delta_us": 73.827
+        },
+        {
+          "routine": "d9_render_sd",
+          "clean_us": 369.61,
+          "failed_us": 370.149,
+          "delta_us": 0.539
+        },
+        {
+          "routine": "d9_warm",
+          "clean_us": 0.0,
+          "failed_us": 14.695,
+          "delta_us": 14.695
+        },
+        {
+          "routine": "d9_tom_add_partial",
+          "clean_us": 0.0,
+          "failed_us": 77.037,
+          "delta_us": 77.037
+        },
+        {
+          "routine": "d9_tom_sweep_three",
+          "clean_us": 0.0,
+          "failed_us": 4.024,
+          "delta_us": 4.024
+        },
+        {
+          "routine": "d9_emit_block",
+          "clean_us": 135.867,
+          "failed_us": 155.137,
+          "delta_us": 19.27
+        },
+        {
+          "routine": "kit_sends",
+          "clean_us": 0.0,
+          "failed_us": 0.0,
+          "delta_us": 0.0
+        },
+        {
+          "routine": "plat_cpu2_wait",
+          "clean_us": 58.624,
+          "failed_us": 42.319,
+          "delta_us": -16.305
+        },
+        {
+          "routine": "voice_run_generic",
+          "clean_us": 3575.883,
+          "failed_us": 3560.802,
+          "delta_us": -15.081
+        }
+      ]
+    },
+    "1": {
+      "base_charge_clean_us": 11243.791,
+      "base_charge_failed_us": 11830.647,
+      "largest_changes": [
+        {
+          "routine": "<BLE controller>",
+          "clean_us": 267.718,
+          "failed_us": 502.869,
+          "delta_us": 235.151
+        },
+        {
+          "routine": "tom_tick_mode",
+          "clean_us": 0.0,
+          "failed_us": 164.349,
+          "delta_us": 164.349
+        },
+        {
+          "routine": "<unmapped>",
+          "clean_us": 36.049,
+          "failed_us": 67.403,
+          "delta_us": 31.355
+        },
+        {
+          "routine": "bank_block",
+          "clean_us": 242.889,
+          "failed_us": 266.905,
+          "delta_us": 24.016
+        },
+        {
+          "routine": "shaper",
+          "clean_us": 104.178,
+          "failed_us": 126.257,
+          "delta_us": 22.079
+        },
+        {
+          "routine": "lane_mix",
+          "clean_us": 149.889,
+          "failed_us": 171.119,
+          "delta_us": 21.231
+        },
+        {
+          "routine": "tom_run_generic",
+          "clean_us": 0.0,
+          "failed_us": 14.201,
+          "delta_us": 14.201
+        },
+        {
+          "routine": "lane_meter",
+          "clean_us": 70.978,
+          "failed_us": 82.922,
+          "delta_us": 11.944
+        },
+        {
+          "routine": "d8_expm1",
+          "clean_us": 0.0,
+          "failed_us": 11.924,
+          "delta_us": 11.924
+        },
+        {
+          "routine": "memcmp",
+          "clean_us": 15.438,
+          "failed_us": 23.156,
+          "delta_us": 7.719
+        },
+        {
+          "routine": "s1c_render",
+          "clean_us": 645.831,
+          "failed_us": 653.429,
+          "delta_us": 7.598
+        },
+        {
+          "routine": "bp_set",
+          "clean_us": 7.0,
+          "failed_us": 11.594,
+          "delta_us": 4.594
+        },
+        {
+          "routine": "d8_render",
+          "clean_us": 26.599,
+          "failed_us": 29.894,
+          "delta_us": 3.295
+        },
+        {
+          "routine": "memcpy",
+          "clean_us": 54.016,
+          "failed_us": 57.004,
+          "delta_us": 2.988
+        },
+        {
+          "routine": "voice_run",
+          "clean_us": 51.322,
+          "failed_us": 54.118,
+          "delta_us": 2.796
+        },
+        {
+          "routine": "fm_sin_pi",
+          "clean_us": 353.889,
+          "failed_us": 356.562,
+          "delta_us": 2.674
+        },
+        {
+          "routine": "cp_run",
+          "clean_us": 0.0,
+          "failed_us": 2.169,
+          "delta_us": 2.169
+        },
+        {
+          "routine": "d9_tanh",
+          "clean_us": 48.778,
+          "failed_us": 50.533,
+          "delta_us": 1.756
+        },
+        {
+          "routine": "shape_morph",
+          "clean_us": 60.848,
+          "failed_us": 59.252,
+          "delta_us": -1.596
+        },
+        {
+          "routine": "prepared_attack_stable",
+          "clean_us": 2.933,
+          "failed_us": 4.4,
+          "delta_us": 1.467
+        }
+      ],
+      "selected": [
+        {
+          "routine": "d9_render",
+          "clean_us": 0.0,
+          "failed_us": 0.0,
+          "delta_us": 0.0
+        },
+        {
+          "routine": "d9_render_sd",
+          "clean_us": 0.0,
+          "failed_us": 0.0,
+          "delta_us": 0.0
+        },
+        {
+          "routine": "d9_warm",
+          "clean_us": 0.0,
+          "failed_us": 0.0,
+          "delta_us": 0.0
+        },
+        {
+          "routine": "d9_tom_add_partial",
+          "clean_us": 0.0,
+          "failed_us": 0.0,
+          "delta_us": 0.0
+        },
+        {
+          "routine": "d9_tom_sweep_three",
+          "clean_us": 0.0,
+          "failed_us": 0.0,
+          "delta_us": 0.0
+        },
+        {
+          "routine": "d9_emit_block",
+          "clean_us": 0.0,
+          "failed_us": 0.0,
+          "delta_us": 0.0
+        },
+        {
+          "routine": "kit_sends",
+          "clean_us": 0.0,
+          "failed_us": 0.0,
+          "delta_us": 0.0
+        },
+        {
+          "routine": "plat_cpu2_wait",
+          "clean_us": 0.0,
+          "failed_us": 0.0,
+          "delta_us": 0.0
+        },
+        {
+          "routine": "voice_run_generic",
+          "clean_us": 3294.157,
+          "failed_us": 3294.734,
+          "delta_us": 0.577
+        }
+      ]
+    }
+  },
+  "scope": "exclusive modeled instruction charge, not elapsed time or causal stage spans"
+}

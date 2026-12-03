@@ -22,7 +22,11 @@ def main():
     p.add_argument("edge",type=int)
     p.add_argument("--clean",action="store_true",help="Require a clean refill after another clean refill")
     p.add_argument("--handoff",action="store_true",help="Trace matched tag33 mailbox and engine stores")
+    p.add_argument("--charge-from",type=Path,help="Use exact callback window from the verified handoff")
+    p.add_argument("--observer",type=Path,help="Pinned compressed passive instruction-charge observer")
     args=p.parse_args()
+    require(bool(args.charge_from)==bool(args.observer),"Supply both charge reference and observer")
+    require(not (args.charge_from and args.handoff),"Run stage snapshots and charge separately")
     root=Path(os.environ["R"])
     stage=Path(os.environ["STRESS_STAGE"])
     elf=Path(os.environ["STRESS_ELF"])
@@ -46,6 +50,18 @@ def main():
         require(args.edge in failed and 0<edge["covered_bytes"]<4096,
                 "Select a partial refill after a complete one")
     lo,hi=prev["observed_tick"],edge["observed_tick"]
+    callback=None
+    if args.charge_from:
+        report=json.loads(args.charge_from.read_text())
+        require(report["verified_prefix_edges"]>=args.edge+2,"Incomplete callback reference")
+        rows=report["mailbox_and_stage"]
+        boundary=next(r for r in rows if r["edge"]==args.edge)
+        require(boundary["tick"]==hi,"Reference deadline differs")
+        callback=boundary["render_half"]-(not boundary["in_audio"])
+        lo=next(r["tick"] for r in rows if r["store"]=="1c7c0e8" and r["in_audio"]
+                and r["render_half"]==callback)
+        hi=next(r["tick"] for r in rows if r["store"]=="1c7c0e8" and not r["in_audio"]
+                and r["render_half"]==callback+1 and r["tick"]>lo)
     shot=hi//2880000+150
     require(shot<verified["window_ms"][1],"No room for a prefix profile at capture end")
     tape=(args.capture/"input.txt").read_text().strip()
@@ -69,9 +85,25 @@ def main():
             if args.handoff:
                 # Addresses checked against the exact pinned ELF/disassembly.
                 env["FM1_DNBOX_STAGE_WORDS"]="1c3b300:4,1c3b344:4,1c3b308:4,1c3b8f4:4,1c3b8f0:4,1c3b8dc:4,1c3b5f2:1,1c3b6f8:4,1c3b87c:4,1c7c0dc:4,1c7c0e8:4,1c7c0ec:4,1c7c0f8:4,1c3b5f4:1,1c3b5f1:1,1c3b8d8:4"
-            q=subprocess.run([runner,"--fwsc",package,"--flash",d/"flash.bin","--mhz","360",
+            command=[runner]
+            observer_fd=None
+            if args.charge_from:
+                image=lzma.decompress(args.observer.read_bytes())
+                require(sha(image)=="aa70b57fe76fd9f2a854ae6e0b3dd775f1df254ad5570987a5bc615c7a0b4588",
+                        "Unpinned charged observer")
+                observer_fd=os.memfd_create("dnbox-charge-observer")
+                with os.fdopen(os.dup(observer_fd),"wb") as target: target.write(image)
+                os.fchmod(observer_fd,0o500)
+                env.pop("FM1_DNBOX_PC_COUNTS",None)
+                env["FM1_DNBOX_OP_COST"]=f"{lo}:{hi}"
+                command=[f"/proc/self/fd/{observer_fd}"]
+            try:
+                q=subprocess.run([*command,"--fwsc",package,"--flash",d/"flash.bin","--mhz","360",
                               "--shot",str(shot),"--usb","--lcd-only"], cwd=d,env=env,
-                             pass_fds=(fd,pcm,ram),capture_output=True,check=True)
+                             pass_fds=(fd,pcm,ram)+(() if observer_fd is None else (observer_fd,)),
+                             capture_output=True,check=True)
+            finally:
+                if observer_fd is not None: os.close(observer_fd)
             test=[json.loads(l) for l in Path(f"/proc/self/fd/{fd}").read_bytes().splitlines()]
         finally:
             for handle in (fd,pcm,ram): os.close(handle)
@@ -131,14 +163,17 @@ def main():
                 "Nonmonotonic handoff stage records")
         handoff=stage_rows
         stderr=pc_rows
-    require(stderr and stderr[0].startswith(f"dnbox-pc-count-window,{lo},{hi},"),"Unverified PC window")
+    header, rowtag=("dnbox-op-window","dnbox-op-cost") if args.charge_from else (
+        "dnbox-pc-count-window","dnbox-pc-count")
+    require(stderr and stderr[0].startswith(f"{header},{lo},{hi},"),"Unverified instruction window")
     counts=[]
     for line in stderr[1:]:
-        marker,cpu,pc,n=line.split(",")
-        require(marker=="dnbox-pc-count" and cpu in ("0","1"),"Unexpected profile output")
-        counts.append((int(cpu),int(pc,16),int(n)))
+        marker,cpu,pc,n,*charge=line.split(",")
+        require(marker==rowtag and cpu in ("0","1") and len(charge)==bool(args.charge_from),
+                "Unexpected profile output")
+        counts.append((int(cpu),int(pc,16),int(n),int(charge[0]) if charge else 0))
     require(len(counts)==int(stderr[0].split(",")[-1]) and
-            len(counts)==len({(core,pc) for core,pc,_ in counts}),"Incomplete PC records")
+            len(counts)==len({(core,pc) for core,pc,_,_ in counts}),"Incomplete PC records")
     lines=subprocess.check_output([os.environ["DNBOX_NM"],"-nS",elf],text=True).splitlines()
     symbols={f[-1]:int(f[0],16) for line in lines if len(f:=line.split()) in (3,4)}
     regions={}
@@ -163,11 +198,18 @@ def main():
         return "<unmapped>"
     totals={0:Counter(),1:Counter()}
     unmapped={0:Counter(),1:Counter()}
-    for core,pc,n in counts:
+    charges={0:Counter(),1:Counter()}
+    for core,pc,n,charge in counts:
         name=resolve(pc)
         totals[core][name]+=n
+        charges[core][name]+=charge
         if name=="<unmapped>": unmapped[core][f"0x{pc:08x}"]+=n
+    evidence={}
+    if args.charge_from:
+        evidence=dict(callback=callback, charged_base_ticks_by_symbol=charges,
+                    all_instructions_by_symbol=totals, unit="2.88 GHz emulator ticks; no stalls or idle")
     print(json.dumps(dict(edge=args.edge,coverage=edge["covered_bytes"],nominal_deadline=edge["scheduled_tick"],
+                          **evidence,
                           observed_window=[lo,hi],verified_prefix_edges=measured[-1]["seq"],
                           core_instructions={c:sum(t.values()) for c,t in totals.items()},
                           top_symbols={c:t.most_common(16) for c,t in totals.items()},
