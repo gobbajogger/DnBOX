@@ -1,0 +1,19 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -2149,8 +2149,16 @@
+                         bass_held[k] = 0;
+                     }
+                 }
++#if DNBOX_DIAG_MIDI_NOTEOFF_HELD_SCAN
++                /* An accepted Note On already increased this source's count.
++                 * Preserve the full scan for Note Off and stale ownership. */
++                int held = velocity != 0;
++                if (!held)
++                    for (unsigned key = 0; key < 128; ++key) held |= original_bass[k].keys[src][key];
++#else
+                 int held = 0;
+                 for (unsigned key = 0; key < 128; ++key) held |= original_bass[k].keys[src][key];
++#endif
+                 if (held) src_held[src] |= (uint16_t)(1u << k);
+                 else src_held[src] &= (uint16_t)~(1u << k);
+             } else if (ty == 0xb0 && d1 == 1) {
