@@ -1,0 +1,7 @@
+# Hard e484 sampled post-delay stereo store order
+
+Same pinned #656+#627 Pro hard replay with passive sampled RAM-store observation. Full PCM, DMA, RAM and virtual NOR SHA-256 reproduced the uninstrumented image. No DSP or firmware change. Independently scored severe reference remains at **352 / 669 failed DMA edges**.
+
+Each of B's verified deferred jobs (1763/1764/1766, 20/236/256 frames) has one monotonic left then right store at every sampled index inside its native Synth One entry and original whole-span Room entry. **2/3, 9/11, and 10/12** such pairs appear in the observer's line order before C0 enters that job's wait. This gives an executable-data reason to examine a prefix handoff rather than only whole defer. These are sampled post-delay dry words, not wet output or evidence of available overlap. Store observer rows lack a source-local cycle bracket, so the counts **do not prove cross-core ready time, transferable work, safe visibility, or any speed gain**. No scheduler variant enabled.
+
+Next trace the actual checked left/right retired stores with local cycle interval provenance, compare conservative prefix readiness against C0 wait/Room state ownership, and only then try an exact bounded handoff. Host kernel prefix parity is a separate checkpoint. Raw sampled log SHA-256 `3250e5b75e6dda55bfbae2c79fb608993f54f19519fc395bdf5b0b69b30775e1`.
