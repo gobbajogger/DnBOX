@@ -1,0 +1,119 @@
+--- a/crates/fm1-soc/src/usb.rs
++++ b/crates/fm1-soc/src/usb.rs
+@@ -112,8 +112,42 @@
+     Silent,
+ }
+ 
++// Host-only, append bounded diagnostics without affecting USB transactions.
++pub fn dnbox_usb_ingress(tick:u64, row:Option<std::fmt::Arguments<'_>>) -> Option<bool> {
++    static W:std::sync::OnceLock<Option<(bool,u64,u64)>>=std::sync::OnceLock::new();
++    let w=W.get_or_init(|| {
++        let s=std::env::var("FM1_DNBOX_ELITE_USB").ok()?;
++        let mut it=s.split(':');
++        let scalar=match it.next()? {"canonical"=>false,"scalar"=>true,_=>return None};
++        let lo=it.next()?.parse::<u64>().ok()?;
++        let hi=it.next()?.parse::<u64>().ok()?;
++        (lo<hi && it.next().is_none()).then_some((scalar,lo,hi))
++    });
++    let Some(&(scalar,lo,hi))=w.as_ref() else {return None;};
++    if tick<lo {return None;}
++    thread_local! {
++        static COUNT:std::cell::Cell<Option<(u32,u32)>> =
++            const { std::cell::Cell::new(Some((0,0))) };
++    }
++    COUNT.with(|c| {
++        let (n,drop)=c.get()?;
++        if tick>=hi {
++            eprintln!("dnbox-elite-usb-window,{},{lo},{hi},{n},{drop}",scalar as u8);
++            c.set(None);
++            return None;
++        }
++        if let Some(row)=row {
++            if n<512 {eprintln!("dnbox-elite-usb,{row}"); c.set(Some((n+1,drop)));}
++            else {c.set(Some((n,drop+1)));}
++        }
++        Some(scalar)
++    })
++}
++
++
+ /// Where the controller's DMA reads and writes (the SoC's bus).
+ pub trait Dma {
++    fn dnbox_midi_out(&self, _frame:u64, _ep:usize, _reply:&str, _data:&[u8]) {}
+     fn dma_read8(&mut self, addr: u32) -> u8;
+     fn dma_write8(&mut self, addr: u32, v: u8);
+ }
+@@ -946,7 +980,14 @@
+         if self.midi_out_ep != 0 && !self.out_q.is_empty() {
+             let n = self.out_q.len().min(16);
+             let data: Vec<u8> = self.out_q.iter().take(n).flatten().copied().collect();
+-            if self.dev_out(dma, addr, (self.midi_out_ep & 0xf) as usize, &data) == Reply::Ack {
++            let ep=(self.midi_out_ep & 0xf) as usize;
++            let reply=self.dev_out(dma,addr,ep,&data);
++            if ep==1 {
++                let kind=match &reply { Reply::Ack=>"ack",Reply::Nak=>"nak",
++                    Reply::Stall=>"stall",Reply::Silent=>"silent",Reply::Data(_)=>"data" };
++                dma.dnbox_midi_out(self.frames as u64,ep,kind,&data);
++            }
++            if reply == Reply::Ack {
+                 self.out_q.drain(..n);
+                 self.out_packets += 1;
+                 self.log(|| format!("OUT {data:02x?}"));
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -1580,6 +1580,22 @@
+     }
+ 
+     fn observe_dnbox_op_cost(&mut self, pc: u32, cost: u32, in_irq: bool) {
++        if !self.core1_charging && matches!(pc,0x0200c99c|0x01c1481c|0x0200c974|0x01c147f4|0x0202522e|0x02025206) {
++            let tick=self.periph.cycles;
++            if let Some(scalar)=usb::dnbox_usb_ingress(tick,None) {
++                let kind=match (scalar,pc) {
++                    (false,0x0200c99c|0x01c1481c)|(true,0x0200c974|0x01c147f4)=>Some("gate"),
++                    (false,0x0202522e)|(true,0x02025206)=>Some("poll"),
++                    _=>None,
++                };
++                if let Some(kind)=kind {
++                    let r=|a| self.ram.read32(a-RAM_BASE);
++                    let due=self.ram.read8(0x01c3b7ec-RAM_BASE);
++                    let _=usb::dnbox_usb_ingress(tick,Some(format_args!("{},{tick},{pc:08x},{},{},{due},{}",
++                           kind,in_irq as u8,r(0x01c7c0e8),r(0x01c7c0dc))));
++                }
++            }
++        }
+         if self.core1_charging {
+             dnbox_ble_charge(self, pc, cost, in_irq);
+         }
+@@ -2513,6 +2529,13 @@
+ }
+ 
+ impl usb::Dma for Soc {
++    fn dnbox_midi_out(&self, frame:u64, ep:usize, reply:&str, data:&[u8]) {
++        let tick=self.periph.cycles;
++        if usb::dnbox_usb_ingress(tick,None).is_some() {
++            let bytes:String=data.iter().map(|b|format!("{b:02x}")).collect();
++            let _=usb::dnbox_usb_ingress(tick,Some(format_args!("out,{tick},{frame},{ep},{reply},{bytes}")));
++        }
++    }
+     fn dma_read8(&mut self, addr: u32) -> u8 {
+         self.read8(addr)
+     }
+--- a/crates/fm1-live/src/main.rs
++++ b/crates/fm1-live/src/main.rs
+@@ -1218,8 +1218,15 @@
+ /// --shot with --usb: the scripted MIDI out over USB, and what happened on the bus.
+ fn usb_headless(m: &mut Machine, sends: &mut VecDeque<(u64, Vec<u8>)>) {
+     let now = m.soc.periph.ms();
++    let tick=m.soc.periph.cycles;
++    let scope=fm1_soc::usb::dnbox_usb_ingress(tick,None).is_some();
+     while sends.front().is_some_and(|(t, _)| *t <= now) {
+-        let (_, msg) = sends.pop_front().unwrap();
++        let (requested, msg) = sends.pop_front().unwrap();
++        if scope {
++            let target=m.soc.periph.cycle_of_ms(requested);
++            let bytes=hex(&msg);
++            let _=fm1_soc::usb::dnbox_usb_ingress(tick,Some(format_args!("host,{tick},{requested},{target},{bytes}")));
++        }
+         println!("[{now:6} ms] usb out: {}", hex(&msg));
+         m.soc.usb.midi_send(&msg);
+     }

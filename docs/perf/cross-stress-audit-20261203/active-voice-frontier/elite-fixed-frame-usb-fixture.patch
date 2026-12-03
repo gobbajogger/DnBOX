@@ -1,0 +1,92 @@
+--- a/crates/fm1-soc/src/usb.rs
++++ b/crates/fm1-soc/src/usb.rs
+@@ -255,6 +255,9 @@
+     midi_in_ep: u8,
+     midi_out_ep: u8,
+     out_q: VecDeque<[u8; 4]>,
++    dnbox_fixed_midi: Option<VecDeque<(u64, Vec<u8>)>>,
++    dnbox_fixed_total: usize,
++    dnbox_fixed_released: usize,
+     in_q: VecDeque<[u8; 4]>,
+     rx_sysex: Vec<u8>,
+     /// USB audio: the rate to record at (`audio_record`), the stream found, where it is.
+@@ -690,6 +693,39 @@
+     /// One MIDI message from the computer (a complete one, SysEx included) to the device.
+     pub fn midi_send(&mut self, msg: &[u8]) {
+         self.out_q.extend(usb_midi_packets(msg));
++    }
++
++    /// Research fixture, transfer the already parsed original scripted tape.
++    pub fn dnbox_fixed_midi_arm(&mut self, q:VecDeque<(u64,Vec<u8>)>) {
++        self.dnbox_fixed_total=q.len();
++        self.dnbox_fixed_released=0;
++        self.dnbox_fixed_midi=Some(q);
++    }
++
++    pub fn dnbox_fixed_midi_frame(&mut self, nominal:u64, actual:u64) {
++        let frame=self.frames+1;
++        let mut n=0;
++        while self.dnbox_fixed_midi.as_ref().and_then(|q|q.front()).is_some_and(|(at,_)| *at<=nominal) {
++            let (requested,msg)=self.dnbox_fixed_midi.as_mut().unwrap().pop_front().unwrap();
++            if dnbox_usb_ingress(actual,None).is_some() {
++                let bytes:String=msg.iter().map(|b|format!("{b:02x}")).collect();
++                let _=dnbox_usb_ingress(actual,Some(format_args!("fix-send,{actual},{requested},{nominal},{frame},{bytes}")));
++            }
++            self.midi_send(&msg);
++            n+=1;
++        }
++        self.dnbox_fixed_released+=n;
++        if self.dnbox_fixed_midi.is_some() {
++            let _=dnbox_usb_ingress(actual,Some(format_args!("fix-frame,{actual},{nominal},{frame},{n}")));
++        }
++    }
++
++    pub fn dnbox_fixed_midi_footer(&self, now:u64) {
++        if let Some(q)=&self.dnbox_fixed_midi {
++            let due=q.iter().take_while(|(at,_)|*at<=now).count();
++            eprintln!("dnbox-usb-fixed-final,{now},{},{},{},{due}",
++                      self.dnbox_fixed_total,self.dnbox_fixed_released,q.len());
++        }
+     }
+ 
+     /// Bytes waiting to go to the device.
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -981,6 +981,7 @@
+     /// audio half out of RAM (int32 L/R holding a 24-bit sample in the low
+     /// bits — Felucca writes Q15 << 7, audio.c OUT_SHIFT — so >> 8 to i16).
+     pub fn advance(&mut self, n: u64) {
++        let scheduled_usb=self.periph.usb_next;
+         let due = self.periph.advance(n);
+         if let (Some(witness), Some(edge)) = (&mut self.dnbox_dma_witness, due.audio_edge) {
+             witness.edge(&self.ram, edge);
+@@ -997,6 +998,7 @@
+         if due.usb_frame {
+             let pullup = self.sfr_get(usb::USB_IO_CON0) & 0x40 != 0;
+             let mut u = std::mem::take(&mut self.usb);
++            u.dnbox_fixed_midi_frame(scheduled_usb,self.periph.cycles);
+             u.frame(self, pullup);
+             self.periph.set_usb_irqs(u.irq_lines());
+             self.usb = u;
+--- a/crates/fm1-live/src/main.rs
++++ b/crates/fm1-live/src/main.rs
+@@ -991,6 +991,11 @@
+     let want_skip = m.soc.periph.skip_idle;
+     m.soc.periph.skip_idle = want_skip && skip_from == 0;
+     let mut usb_sends = usb_script();
++    if std::env::var("FM1_DNBOX_USB_FIXED_FIXTURE").ok().as_deref()==Some("1") {
++        assert!(o.usb && !usb_sends.is_empty(), "fixed USB fixture needs --usb and a complete tape");
++        let tape=usb_sends.drain(..).map(|(ms,bytes)|(m.soc.periph.cycle_of_ms(ms),bytes)).collect();
++        m.soc.usb.dnbox_fixed_midi_arm(tape);
++    }
+     let mut rec = o.record.as_deref().map(|target| {
+         Recorder::new(target, o.lcd_only, m.soc.board, theme).unwrap_or_else(|e| {
+             eprintln!("--record {target}: {e}");
+@@ -1078,6 +1083,7 @@
+         in_isr as f64 / 0.04 / 1e6,
+         m.soc.periph.hz / 1_000_000
+     );
++    m.soc.usb.dnbox_fixed_midi_footer(m.soc.periph.cycles);
+     let leds = m.soc.periph.led_take();
+     if let (Some(path), Some(h)) = (std::env::var_os("FM1_ISA_HIST"), m.cpu.isa_hist.as_ref()) {
+         // executed instructions by ISA form, as JSON {syntax: count} (FM1_NO_BLOCKS: every step)
