@@ -1,0 +1,99 @@
+{
+  "fallback_failures": 309,
+  "shortcut_failures": 167,
+  "recovered": 162,
+  "new_physical": 20,
+  "stale_follow_ons": [
+    425,
+    427,
+    615,
+    619,
+    626,
+    628,
+    638,
+    640,
+    642,
+    644
+  ],
+  "matched_earlier_existing": [
+    {
+      "shortcut_edge": 410,
+      "fallback_edge": 447,
+      "output_lead_us": 261.406
+    },
+    {
+      "shortcut_edge": 426,
+      "fallback_edge": 473,
+      "output_lead_us": 475.421
+    },
+    {
+      "shortcut_edge": 446,
+      "fallback_edge": 497,
+      "output_lead_us": 512.185
+    },
+    {
+      "shortcut_edge": 618,
+      "fallback_edge": 731,
+      "output_lead_us": 331.771
+    },
+    {
+      "shortcut_edge": 625,
+      "fallback_edge": 740,
+      "output_lead_us": 210.947
+    },
+    {
+      "shortcut_edge": 627,
+      "fallback_edge": 742,
+      "output_lead_us": 267.307
+    },
+    {
+      "shortcut_edge": 637,
+      "fallback_edge": 760,
+      "output_lead_us": 563.109
+    },
+    {
+      "shortcut_edge": 639,
+      "fallback_edge": 762,
+      "output_lead_us": 491.444
+    },
+    {
+      "shortcut_edge": 641,
+      "fallback_edge": 764,
+      "output_lead_us": 521.49
+    },
+    {
+      "shortcut_edge": 643,
+      "fallback_edge": 766,
+      "output_lead_us": 541.115
+    }
+  ],
+  "earlier_emit_us_range": [
+    210.947,
+    563.109
+  ],
+  "unmatched_sampled_state": [
+    {
+      "edge": 426,
+      "segment": 0,
+      "regions": [
+        6
+      ]
+    },
+    {
+      "edge": 426,
+      "segment": 1,
+      "regions": [
+        6
+      ]
+    }
+  ],
+  "extended_fallback_prefix_edges": 668,
+  "receipt_sha256": [
+    "427ea8b209cd31d7cd612dde35bd8aa41cca6deb626a0eb9b6fd271a40d34b8f",
+    "727acf9cb7e88ab0cee51df3b5b76c461cf56598888feb1f2f84884044c3a2ca",
+    "5d8cf8bcfad372ae115be5cd9533a82d1d376b451c4063eec545df9c5010ab3e",
+    "9139e77ea35b7b850a670411424df7ffa374f5e33fe639df132a4d039dad1f5f",
+    "3614d09a7dd228374739d2493561121ed882fbcf52deb0f65c9440548a7bbd2b",
+    "d6d0f77744845525b00a229d7924d51af4d40d4c75ecb6d79889f5f40694dae5"
+  ]
+}
