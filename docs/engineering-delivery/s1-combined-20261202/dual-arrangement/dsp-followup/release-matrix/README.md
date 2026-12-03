@@ -1,21 +1,22 @@
-# DnBOX release matrix candidate: 174 rows
+# DnBOX release matrix candidate: 178 rows
 
-The first 170 rows are unchanged from manifest
-3affaf6f9968953a4053a0e3a22da13c881e60a81d03b5f10682ac675c77e227.
-New manifest: 2747396b0b8a490f9c38c919bd64d3f693af12b3e026f6b3994d566b6c8d44dc.
-Adds original factory wet #655/#460 in both lane orders, both Elite/Pro,
-8.5 seconds at phase zero, at least 669 independently scored halves,
-new structured profile s1-655-460-wet-held. The two ordered project pins
-are not interchangeable. The native producer verifies ordered project
-hash plus the actual pre-run seed NOR project payload/CRC, then reads
-exact native held roots and six active voices each. It requires correct
-factory wet mixes and enable bits, real allocation, all five arrangement
-meters, 11/11 kit hits and five BREAK slots. This is terminal workload
-evidence, not a per-window contribution, zero-dropout or sound-parity result.
+Preserves all 174 existing rows from
+2747396b0b8a490f9c38c919bd64d3f693af12b3e026f6b3994d566b6c8d44dc.
+Appends both factory #656/#627 lane orders on Elite and Pro, 8.5 seconds
+at phase zero, minimum 669 scored independent halves, profile
+s1-656-627-factory-held. #656 Delay must be on/.11 with Room on/1.
+#627 factory Delay must remain off/.755 with Room on/.775. The previous
+saved-wet edit is specifically rejected, even if the patch label is right.
+
+Exact ordered project hash, pre-run NOR object payloads/wrappers, six real
+active voices + exact six held roots in each lane, both kits (11/11), all
+arrangement meters and five BREAKs are checked. The factory delay-off lane
+need not have a nonzero Delay allocation. This is terminal workload proof,
+not native transition, sustained wet return or sound parity evidence.
 
     python3 -B -m unittest -q
-    python3 -B native_load_profiles.py <layout> <ELF> <terminal-RAM>       --case p655-460-directpair --project ../p655-460-directpair.objects       --seed-nor <exact-pre-run-seed>
+    python3 -B native_load_profiles.py <layout> <ELF> <terminal-RAM>       --case p656-627-directpair --project ../pair-656-627/p656-627-directpair.objects       --seed-nor <exact-pre-run-seed>
 
-Full fixture pin, ELF/runner pins, independent DMA, 10.809 ms, zero guard,
-XRUNs and failed DMA edges, and distinct trusted whole-audio parity checks
-are unchanged. No replay, firmware write, repo edit or release performed.
+Same full fixture/runner/ELF pins, zero guard/XRUN/failed DMA, <=10.809 ms,
+and trusted native audio parity apply. The known measured failures are
+evidence for coverage, not passing receipts. No replay or repo changes.

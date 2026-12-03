@@ -15,18 +15,23 @@ def key(row):
 
 WET_PAIR_PROFILE = "s1-627-827-wet-held"
 WET_FACTORY_PAIR_PROFILE = "s1-655-460-wet-held"
+MIXED_FACTORY_PAIR_PROFILE = "s1-656-627-factory-held"
 WET_PAIR_SETTINGS = {
-    WET_PAIR_PROFILE: {627:(.775,.755),827:(.131122,.0551219)},
-    WET_FACTORY_PAIR_PROFILE: {655:(1.,.29),460:(1.,1.)},
+    # (room mix, delay mix, delay enabled)
+    WET_PAIR_PROFILE: {627:(.775,.755,1),827:(.131122,.0551219,1)},
+    WET_FACTORY_PAIR_PROFILE: {655:(1.,.29,1),460:(1.,1.,1)},
+    MIXED_FACTORY_PAIR_PROFILE: {656:(1.,.11,1),627:(.775,.755,0)},
 }
 WET_PAIR_CASES = {
     "p627-wet-827-directpair": ([627,827], "15b1253b769d0e8822015e3e5ee4959b7560cd113adb359e6a171f92d13dd0a3"),
     "p827-627-wet-directpair": ([827,627], "9b41ba1950efe936813cb8a87b100faa8699d0d2ac64262a8cb90be2cba2e6f6"),
     "p655-460-directpair": ([655,460], "6a0fe558f502077fb00d7c65b8fc1e3c240ac5534dc4fe37791af510b1d3a07f"),
     "p460-655-directpair": ([460,655], "19aa8453918b4f13b66bc778c57840ab5bfef37ba35f75d45f9d777816deab99"),
+    "p656-627-directpair": ([656,627], "14a5e1ea9c869c1b151d6206968b49e8e6f607561c91a8e00dcfa92e013013ce"),
+    "p627-656-directpair": ([627,656], "81ffac18bf6d5602e28481398df64c20fb3c2f586997e97b005f3858bc2283e5"),
 }
 LOAD_CASES = {
-    **{k: (WET_PAIR_PROFILE if set(v[0]) == {627,827} else WET_FACTORY_PAIR_PROFILE)
+    **{k: next(profile for profile,settings in WET_PAIR_SETTINGS.items() if set(v[0]) == settings.keys())
        for k,v in WET_PAIR_CASES.items()},
     "p827-827-idle-b": "s1-twin-selected-idle-b",
     "p627-wet-chi": "s1-627-wet-chicago",
@@ -68,13 +73,21 @@ def profiled_load_ok(evidence, profile, programs, project_hash=None):
                             ("arp_on",0),("active_voices",len(roots))):
             if type(lane.get(field)) is not int or lane[field] != want:
                 return False
+        delay_off = wet_pair and WET_PAIR_SETTINGS[profile][programs[i]][2] == 0
         for field in ("room_on","room_mix","delay_on","delay_mix","pool_bytes"):
+            if delay_off and field in ("delay_on","pool_bytes"):
+                v = lane.get(field)
+                if type(v) not in (int,float) or not 0 <= v <= 2147483647:
+                    return False
+                continue
             value = lane.get(field)
             if type(value) not in (int, float) or not (0 < value <= 2147483647):
                 return False
+        if profile == MIXED_FACTORY_PAIR_PROFILE and type(lane.get("pool_bytes")) is not int:
+            return False
         if wet_pair:
-            room, delay = WET_PAIR_SETTINGS[profile][programs[i]]
-            if lane["room_on"] != 1 or lane["delay_on"] != 1 or not (
+            room, delay, delay_enabled = WET_PAIR_SETTINGS[profile][programs[i]]
+            if lane["room_on"] != 1 or lane["delay_on"] != delay_enabled or not (
                 math.isclose(lane["room_mix"],room,rel_tol=0,abs_tol=1e-5)
                 and math.isclose(lane["delay_mix"],delay,rel_tol=0,abs_tol=1e-5)):
                 return False

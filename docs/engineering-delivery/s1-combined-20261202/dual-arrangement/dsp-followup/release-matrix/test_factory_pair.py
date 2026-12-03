@@ -25,7 +25,7 @@ class FactoryWetPairTest(unittest.TestCase):
         if base.is_file():
             original=json.loads(base.read_bytes())
             current=json.loads(Path("known-cases.json").read_bytes())
-            self.assertEqual(len(current),174)
+            self.assertGreaterEqual(len(current),174)
             self.assertEqual(original,current[:170])
         self.assertFalse(audit(self.cases,self.pins,self.rows))
         self.assertEqual(audit(self.cases,self.pins,self.rows[:-1])[0][-1],"missing")
