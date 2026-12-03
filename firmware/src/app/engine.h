@@ -278,6 +278,8 @@ void engine_smc_solo_targets(uint8_t parts, uint16_t kit909, uint16_t kit808); /
 void engine_fx_mute(uint8_t mask);                          /* runtime output gates, never edits intended pots or motion */
 uint8_t engine_fx_muted(void);
 uint8_t engine_tape_active(void); /* actual tape input/wet activity, presentation only */
+struct fx_plot_view;
+void engine_fx_plot_view(struct fx_plot_view *out);
 void engine_smc_busfx(uint8_t down, const uint8_t effect[8]); /* SMC momentary buses; effect may be null */
 void engine_motion_reset(void);                             /* lanes replaced (undo): knobs to their own values */
 /* overload guard (engine.c): the platform reports each block's load after rendering it */
@@ -364,6 +366,7 @@ uint32_t engine_brk_held(void); /* aggregate slice ownership, macros excluded */
 #define REC_EV_STEP(e) ((int)(((e) >> 17) & 255u))
 int engine_rec_ev_get(uint32_t *ev);   /* 1 = a current-generation event was taken; stale entries are dropped */
 int engine_brk_count(int bank); /* currently applied snapshot count; requested changes may wait for release */
+int engine_brk_display_slot(int bank, int *pending, int *previous_voice);
 int engine_brk_preview_active(void);
 int engine_brk_preview(int slot); /* pending, runtime-only whole-loop audition */
 void engine_brk_preview_end(void); /* cancel/finish and restore selected loops */

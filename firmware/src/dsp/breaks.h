@@ -35,6 +35,7 @@ typedef struct {
     uint32_t rate;          /* 22050 (or 44100) */
     uint8_t bars;           /* musical length of the loop in bars (the user states it; 1..8) */
     uint8_t slices;         /* 0 = default 8; 1 = transient whole-loop preview; otherwise 4,8,16,32 */
+    uint8_t display_slot;   /* catalog index + 1, or 0 for a source without a catalog name */
 } brk_loop_t;
 
 /* indices of breaks_param() past the per-pattern settings */
@@ -52,6 +53,7 @@ typedef struct brk_bank {
     volatile uint8_t valid;           /* 0 while this snapshot is being built; published only when 1 */
     uint8_t gen;                      /* bumped on every load of this snapshot */
     uint8_t slices;                   /* immutable count for this snapshot */
+    uint8_t display_slot;             /* identifies the loop published in this snapshot */
 } brk_bank_t;
 
 typedef struct {

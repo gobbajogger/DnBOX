@@ -293,12 +293,32 @@ static void check_arp_isolation(int owner, int bank, int light)
         CHECK(engine_arp_step_set(owner, settings.revision, step, field, value) == S1_EDIT_QUEUED);
         int32_t audio[512]; engine_render(audio, 256);
     }
+    ui.spage = 2; /* enter ARP from ordinary steps 33–48 */
     *page_of(V_SEQ) = 3; build_pages();
     CHECK(arp_seq_page());
+    arp_setting(owner, ARP_F_ON, 0);
+    button_tap(B_OCTUP);
+    EXPECT(ui.spage == 2, "ARP_OCTAVE_MOVED_PATTERN_WINDOW");
     render("arp"); check_backdrop();
-    EXPECT(pixel(40, 83) == ordinary_note(), "ARP_ROOT_STEP_MISSING");
-    EXPECT(pixel(91, 35) == ordinary_note(), "ARP_HIGH_STEP_MISSING");
-    EXPECT(pixel(142, 131) == ordinary_note(), "ARP_LOW_STEP_MISSING");
+    uint16_t inactive_note = swap16(dim(part_col(), light ? 12 : 7));
+    EXPECT(pixel(40, 83) == inactive_note, "ARP_ROOT_STEP_MISSING");
+    EXPECT(pixel(91, 35) == inactive_note, "ARP_HIGH_STEP_MISSING");
+    EXPECT(pixel(142, 131) == inactive_note, "ARP_LOW_STEP_MISSING");
+    ui.rec = 1; leds();
+    EXPECT((lit_keys & (1u << WHITE_KEY[0])) != 0, "ARP_REC_PAD_LED_MISSING");
+    key_event(WHITE_KEY[0], 1, 1);
+    key_event(WHITE_KEY[0], 0, 1);
+    { int32_t audio[512]; engine_render(audio, 256); }
+    engine_arp_steps programmed;
+    CHECK(engine_arp_steps_read(owner, &programmed));
+    EXPECT(!(programmed.on_mask & 1u), "ARP_REC_PAD_EDITED_WRONG_OWNER");
+    EXPECT(bstep_gate(&cur_pat()->bass[owner].step[32]) == G_REST, "ARP_REC_PAD_CHANGED_PATTERN");
+    key_event(WHITE_KEY[0], 1, 1);
+    key_event(WHITE_KEY[0], 0, 1);
+    { int32_t audio[512]; engine_render(audio, 256); }
+    ui.rec = 0; ui.freeplay[owner] = 1; leds();
+    EXPECT((lit_keys & (1u << WHITE_KEY[0])) != 0, "ARP_FREE_PLAY_PAD_LED_MISSING");
+    ui.freeplay[owner] = 0;
     memcpy(before_fb, fb, sizeof fb);
     seed_chord(0, 6);
     render("arp-pattern-chord-control");
@@ -332,6 +352,30 @@ static void check_arp_isolation(int owner, int bank, int light)
     button_tap(B_PLAY);
     { int32_t audio[512]; engine_render(audio, 256); }
     CHECK(!seq.playing);
+    button_tap(B_SEQ);
+    EXPECT(!arp_seq_page() && ui.spage == 2, "ARP_RETURN_LOST_PATTERN_WINDOW");
+}
+
+static void check_generator_undo(void)
+{
+    prime(0, ORIGINAL_SOUND_SYNTHONE, 0);
+    seed_chord(0, 4);
+    bpart_t *bp = &cur_pat()->bass[0];
+    bpart_t before = *bp;
+    uint8_t expected[HELD_CHORD_NOTES], restored[HELD_CHORD_NOTES];
+    int count = held_chord_get(proj.arr.lane, seq.ppat[ui.part], 0, 0, bp->step[0].note, expected);
+    CHECK(count == 4);
+    undo_start();
+    button_tap(B_ARP);
+    button_tap(B_OCTUP);
+    CHECK(held_chord_find(proj.arr.lane, seq.ppat[ui.part], 0, 0) < 0);
+    held_btn = 1u << B_HOME; ++now_ms; input();
+    held_btn |= 1u << B_REC; ++now_ms; input();
+    held_btn &= ~(1u << B_REC); ++now_ms; input();
+    held_btn = 0; ++now_ms; input();
+    EXPECT(!memcmp(bp, &before, sizeof before), "GEN_UNDO_LOST_PATTERN");
+    EXPECT(held_chord_get(proj.arr.lane, seq.ppat[ui.part], 0, 0, bp->step[0].note, restored) == count &&
+           !memcmp(expected, restored, count), "GEN_UNDO_LOST_CHORD");
 }
 
 static void check_dense_chords(void)
@@ -471,9 +515,13 @@ static void check_full_scale_dense(void)
         EXPECT(rows == 6, "DENSE_KEY_ROWS_COLLIDED");
     }
     bp->step[0].flags |= BS_ACCENT;
+    int chance=motion_alloc(proj.arr.lane,seq.ppat[ui.part],ui.part,T_PROB,ui.part<<4,0);
+    CHECK(chance>=0);
+    proj.arr.lane[chance].val[0]=50;
     held_keys = 1u << WHITE_KEY[0]; ++now_ms; input();
     CHECK(ui.held_step == 0);
     render("dense-held-accent");
+    EXPECT(lock_marks(-1, -1, 0) == 0, "CHORD_WRONGLY_MARKED_AS_LOCK");
     unsigned focus = 0, secondary = 0, accents = 0;
     for (int y = 22; y < 142; ++y) {
         uint16_t c = pixel(40, y);
@@ -484,6 +532,7 @@ static void check_full_scale_dense(void)
     }
     EXPECT(focus == 3 && secondary == 3, "DENSE_HELD_CHORD_MERGED");
     EXPECT(accents == 6, "DENSE_HELD_ACCENT_MISSING");
+    memcpy(before_fb, fb, sizeof fb);
 
     /* Maximize recorded bars, lock notches and slide connectors in one frame. */
     int lock = motion_alloc(proj.arr.lane, seq.ppat[ui.part], ui.part, T_MIX, ui.part, MX_LEVEL);
@@ -493,6 +542,7 @@ static void check_full_scale_dense(void)
     CHECK(lock_of(PR(R_ENG, T_MIX, PART_303B, MX_LEVEL), 0) == 64);
     CHECK(lock_marks(-1, -1, 0) == UINT16_MAX);
     render("dense-held-lock");
+    EXPECT(memcmp(before_fb, fb, sizeof fb) != 0, "REAL_LOCK_NOT_VISIBLE");
     memcpy(before_fb, fb, sizeof fb);
     for (int step = 0; step < 16; ++step)
         bp->step[step].flags |= BS_SLIDE;
@@ -503,10 +553,9 @@ static void check_full_scale_dense(void)
             uint16_t ink = pixel(column_x[step] + 4, y);
             if (ink != ordinary_note() && ink != swap16(C_WHITE)) continue;
             ++notes;
-            int edge = column_x[step] + SEQ_CELL_W - 1;
-            uint16_t notch = ink == swap16(C_WHITE) ? swap16(part_col()) : swap16(C_WHITE);
-            EXPECT(before_fb[240 * y + edge] == notch, "DENSE_LOCK_NOTCH_MISSING");
         }
+        EXPECT(pixel(column_x[step] + SEQ_CELL_W / 2, MAIN_Y + ROLL_BOT + 4) == swap16(C_AMB),
+               "DENSE_LOCK_NOTCH_MISSING");
         EXPECT(notes == 6, "DENSE_LOCK_SLIDE_LOST_NEIGHBOR_BAR");
         if (step < 15) {
             unsigned connector = 0;
@@ -539,7 +588,7 @@ int main(int argc, char **argv)
             check_arp_isolation(owner, ORIGINAL_SOUND_JUNO, light);
         }
     }
-    check_sparse_validation(); check_slide_without_destination(); check_dense_chords();
+    check_sparse_validation(); check_slide_without_destination(); check_dense_chords(); check_generator_undo();
     check_keyboard_window(); check_keyboard_palettes(); check_full_scale_dense();
     printf("%s ui-seq-piano-roll %u checks, %u failures\n", failures ? "FAIL" : "PASS", expectations, failures);
     return failures != 0;

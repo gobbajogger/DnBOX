@@ -66,6 +66,19 @@ static void render_page(uint16_t pixels[240 * 138])
 #endif
 }
 
+static void check_key_order(uint16_t pixels[240 * 138])
+{
+ ck.pg = 1 | CK_E_ON << 4;
+ memset(ck.keys, 0, sizeof ck.keys);
+ for (int theme = 0; theme < 2; ++theme) {
+  palette_set(theme ? 5 : 0);
+  render_page(pixels);
+  double white = luminance(pixels[82 * 240 + 12]);
+  double black = luminance(pixels[82 * 240 + 20]);
+  assert((white + .05) / (black + .05) >= 3);
+ }
+}
+
 int main(void){
  unsigned checked=0;uint16_t previous[240*138], pixels[240*138];
  palette_set(getenv("CLIP_KEYS_LIGHT") ? 5 : 1);
@@ -90,5 +103,6 @@ int main(void){
  uint32_t sig=0;ck_t saved=ck;assert(smk_ck_panel(&sig,1));assert(!memcmp(&saved,&ck,sizeof ck));
  assert(cv_w==240 && cv_h==82);FILE*f=fopen("keys-strip.rgb565be","wb");assert(f);assert(fwrite(cv_px,2,240*82,f)==240*82);fclose(f);
  check_chip_contrast();
+ check_key_order(pixels);
  assert(checked==17);printf("PASS actual clip-key graphics: %u selected-field states and chip contrast in both palettes\n",checked);return 0;
 }

@@ -32,4 +32,6 @@ const char *original_chicago_program_name(unsigned factory);
  * master_squared is native96 squared once; downstream must not square again.
  * Native105 is the per-tick bend source; do not sum a second raw MIDI path. */
 int original_chicago_program_routing(const original_chicago_program *p,original_chicago_routing *out);
+/* Quarter-note subdivisions from the same base and multiplier as the scheduler. */
+unsigned original_chicago_program_arp_ticks(const original_chicago_program *p);
 #endif

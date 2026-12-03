@@ -38,7 +38,7 @@ static void accepted(void *ctx,int sl,int bank,unsigned gen)
 {(void)ctx;(void)sl;(void)bank;(void)gen;events++;}
 static void setup(breaks_t *b,int count,int jungle,int rev,int bend)
 {
-    breaks_init(b);brk_loop_t l={data,N,44100,1,(uint8_t)count};
+    breaks_init(b);brk_loop_t l={data,N,44100,1,(uint8_t)count,0};
     breaks_set_loop(b,0,&l);breaks_set_loop(b,1,&l);
     b->sp16=(float)N/16.0f;breaks_bend(b,bend);
     breaks_live(b,9,jungle);breaks_live(b,8,rev);breaks_slice_on(b,0);
@@ -95,7 +95,7 @@ int main(void)
         }
         // Reload cannot rewrite a grain's sounding immutable snapshot.
         const brk_bank_t *old=a.v[a.cur].snap;
-        brk_loop_t l={replacement,N,44100,1,(uint8_t)count};breaks_set_loop(&a,0,&l);
+        brk_loop_t l={replacement,N,44100,1,(uint8_t)count,0};breaks_set_loop(&a,0,&l);
         render(&a,whole,BRK_GRAIN_HOP+1,256);C(a.v[a.cur].snap==old);C(old->adpcm==data);
         breaks_live(&a,9,0);breaks_slice_hold(&a,0,0);breaks_stop(&a);
         render(&a,whole,256,256);C(breaks_silent(&a));

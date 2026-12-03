@@ -10,8 +10,8 @@
 
 enum { FRAMES = 256 };
 static uint8_t data[4096], alternate[4096];
-static brk_loop_t loop = {data, 8192, 44100, 1, 8};
-static brk_loop_t preview = {alternate, 8192, 44100, 1, 1};
+static brk_loop_t loop = {data, 8192, 44100, 1, 8,0};
+static brk_loop_t preview = {alternate, 8192, 44100, 1, 1,0};
 static breaks_t reference, subject, old_only, new_only;
 static unsigned checked_frames;
 

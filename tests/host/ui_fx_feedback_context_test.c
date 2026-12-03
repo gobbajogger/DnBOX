@@ -111,7 +111,7 @@ static void touch_in_own_strip(int fx)
     CHECK(!center&&footer>0&&ui.touched<0);
 }
 
-static void unrelated_fx_touch_keeps_feedback_card(void)
+static void tone_touch_preserves_bus_context(void)
 {
     setup(V_HOME,PART_909);button_tap(B_FX);ui_input_only();button_tap(B_FX);ui_input_only();
     CHECK(ui.view==V_FX&&cur_page()==1);
@@ -120,7 +120,114 @@ static void unrelated_fx_touch_keeps_feedback_card(void)
     CHECK(ui.touched==2);
     ui_frame();shot("fx-tone-unrelated-02-touched");memcpy(context,fb,sizeof context);
     now_ms+=1200;ui_frame();shot("fx-tone-unrelated-03-settled");
-    CHECK(frame_delta(context,8,232,103,154)>1000);
+    CHECK(frame_delta(context,8,232,103,154)==0);
+}
+
+static void fx_glyph_signal_semantics(void)
+{
+    setup(V_FX, PART_909);
+    ui_frame();
+    cv_begin(240, KNOB_H, C_BLACK);
+    uint16_t ink = C_HI;
+    control_glyph(PR(R_ENG,T_FX,0,FX_RV_HPF),62,90,ink);
+    int low = -1, high = -1;
+    for (int y=28; y<48; y++) {
+        if (cv_px[y*240+72] == swap16(ink)) low=y;
+        if (cv_px[y*240+108] == swap16(ink)) high=y;
+    }
+    CHECK(high>=28 && low>high+3);
+
+    setup(V_MIX, PART_909);
+    *page_of(V_MIX) = MIX_FIRST_KIT_PAGE + NKIT;
+    build_pages();
+    for (unsigned i=0; i<8; ++i) audio_block();
+    engine_set(T_MST,0,MST_COMP1,0);
+    engine_set(T_MST,0,MST_MIX,127);
+    engine_set(T_MST,0,MST_RATIO,0);
+    engine_set(T_MST,0,MST_PUMP,0);
+    audio_block();
+    CHECK(engine_master_get(MST_RATIO)==0 && engine_master_get(MST_PUMP)==0);
+    pref_t comp = PR(R_ENG,T_MST,0,MST_COMP1);
+    cv_begin(240,KNOB_H,C_BLACK);
+    control_glyph(comp,0,90,ink);
+    CHECK(cv_px[38*240+72] == swap16(C_DIM));
+    CHECK(cv_px[38*240+108] == swap16(C_DIM));
+    memcpy(context,cv_px,KNOB_H*240*sizeof *context);
+    engine_set(T_MST,0,MST_RATIO,6);
+    audio_block();
+    CHECK(engine_master_get(MST_COMP1)==0 && engine_master_get(MST_RATIO)==6);
+    cv_begin(240,KNOB_H,C_BLACK);
+    control_glyph(comp,0,90,ink);
+    CHECK(memcmp(context,cv_px,KNOB_H*240*sizeof *context));
+
+    pref_t drive = PR(R_ENG,T_FX,0,FX_DRIVE);
+    pref_set(drive,64);
+    audio_block();
+    ui_frame();
+    CHECK(!fx_plot.dist_mode && pref_get(drive)==64);
+    cv_begin(240,KNOB_H,C_BLACK);
+    control_glyph(drive,64,30,ink);
+    memcpy(context,cv_px,KNOB_H*240*sizeof *context);
+    cv_begin(240,KNOB_H,C_BLACK);
+    text_c(30,34,&FONT_T,"BYPASS",C_GRAY);
+    CHECK(!memcmp(context,cv_px,KNOB_H*240*sizeof *context));
+    shot("drive-bypass");
+    memcpy(context,fb,sizeof context);
+    engine_set(T_FX,0,FX_DIST,2);
+    audio_block();
+    ui_frame();
+    CHECK(frame_delta(context,0,60,KNOB_Y+28,KNOB_Y+51)>0);
+    CHECK(fb[(KNOB_Y+47)*240+12]==swap16(C_LINE)); /* clean reference under the clip curve */
+    shot("drive-clip");
+    memcpy(context,fb,sizeof context);
+    blit_hash[3]=0;
+    ui_frame();
+    CHECK(!frame_delta(context,0,60,KNOB_Y+28,KNOB_Y+51));
+
+    engine_set(T_FX,0,FX_DIST,7);
+    audio_block();
+    ui_frame();
+    CHECK(fx_plot.shape.type==6);
+    cv_begin(240,KNOB_H,C_BLACK);
+    control_glyph(drive,64,30,ink);
+    /* Reference ramp at audio sample cadence. The preview holds each sample
+     * until the real decimation counter updates. Check each held level. */
+    float state[2]={0,0};
+    int repeats=0, changes=0, previous=38;
+    for(int x=0;x<=36;++x){
+        float output=d9_shape(&fx_plot.shape,(x-18)*(fx_plot.drive/18.0f),state)*0.7f;
+        int y=(int)(38.5f-9.f*fm_maxf(-1.f,fm_minf(1.f,output)));
+        CHECK(cv_px[y*240+12+x] == swap16(ink));
+        if(x) { repeats+=y==previous; changes+=y!=previous; }
+        previous=y;
+    }
+    CHECK(repeats>changes && changes>1);
+    shot("drive-crush");
+
+    engine_set(T_FX,0,FX_DIST,6);
+    audio_block();
+    ui_frame();
+    shot("drive-fold");
+
+    setup(V_FX,PART_909);
+    *page_of(V_FX)=1;
+    build_pages();
+    for (unsigned i=0; i<8; ++i) audio_block();
+    engine_set(T_FX,0,FX_DL_TYPE,1);
+    engine_set(T_FX,0,FX_DL_TIME,12);
+    engine_set(T_FX,0,FX_DL_WEAR,0);
+    seq.bpm=60.0f;
+    audio_block();
+    ui_frame();
+    /* 1/2. is three beats. The real ring cannot retain three seconds. */
+    CHECK(fx_plot.delay_ms > 1499.0f && fx_plot.delay_ms < 1501.0f);
+    int pulse=12+(int)(36*fx_plot.delay_ms/fx_plot.delay_window_ms+0.5f);
+    CHECK(fb[(KNOB_Y+41)*240+pulse]==swap16(PART_COL[PART_909]));
+    memcpy(context,fb,sizeof context);
+    engine_set(T_FX,0,FX_DL_WEAR,127);
+    audio_block();
+    ui_frame();
+    CHECK(frame_delta(context,120,180,KNOB_Y+28,KNOB_Y+48)>0);
 }
 
 static void fx_list_tone_names(void)
@@ -156,6 +263,7 @@ static void fx_list_tone_names(void)
 
 int main(void)
 {
+    fx_glyph_signal_semantics();
     mix_master_wave_status();
     wave_guard_and_control_focus();
     static const int raw[]={0,1,52,126,127};
@@ -183,7 +291,7 @@ int main(void)
         CHECK(ink>0);
     }
     fx_list_tone_names();
-    touch_in_own_strip(1);touch_in_own_strip(0);unrelated_fx_touch_keeps_feedback_card();
+    touch_in_own_strip(1);touch_in_own_strip(0);tone_touch_preserves_bus_context();
     printf("PASS FX configured feedback context/knob boundaries: %u checks\n",checks);
     return 0;
 }

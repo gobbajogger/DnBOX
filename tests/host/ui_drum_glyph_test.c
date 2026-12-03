@@ -65,7 +65,7 @@ static void test_dispatch(void)
     puts("PASS dispatch: 909/808 roles by control, BRK and other views untouched");
 }
 /* 837530d99: the kick AMP graph is the lower full-width panel; other voices keep it in the AMP row. */
-enum { AMP_H=54 };
+enum { AMP_H=64 };
 static int AMP_TOP=86;
 /* Actual compositor full-row graph, excluding every caption/readout. The
  * ordinary first row is42px, then the active singleton AMP row is56px. */
@@ -86,7 +86,7 @@ static void test_amp_motion(int voice)
 {
     uint16_t idle[222*AMP_H], first[222*AMP_H], later[222*AMP_H];
     drum909_amp_snapshot a,b;
-    AMP_TOP=voice==0?156:80;
+    AMP_TOP=voice==0?141:80; /* The compact KICK bank puts its live hold marker above y=156. */
     setup(V_PART,PART_909);ui.sel[PART_909]=(uint8_t)voice;build_pages();
     CHECK(smc_same(pg.r[1][0],PR(R_ENG,T_909,voice,voice==0?2:3)));
     CHECK(adsr_row(1));*page_of(V_PART)=1;
@@ -369,4 +369,19 @@ static void test_shared_return_fade(void)
     now_ms=saved_now;dg_last[0][1]=saved_last;
     puts("PASS shared300ms return-fade clock contract");
 }
-int main(void) { test_dispatch(); test_808_circuit_curves(); test_secondary_decay_rows(); test_snare_noise_row(); test_kick_pitch_row(); test_amp_motion(0); test_amp_motion(1); test_motion(PART_808); test_tune_band_separation(); test_value_motion_bounds();test_noise_tail_motion();test_shared_return_fade(); printf("PASS ui-drum-glyph (%u checks)\n", checks); return 0; }
+static void test_rimshot_body(void)
+{
+    setup(V_PART, PART_909);
+    ui.sel[PART_909] = DR_RS;
+    sm_set(cur_pat()->drum[PART_909].hit[DR_RS], 0);
+    build_pages();
+    ui_frame();
+    /* A small identifying icon belongs next to the caption, not in the body. */
+    for (int y = 139; y < 168; ++y) for (int x = 96; x < 147; ++x)
+        CHECK(fb[y * 240 + x] == swap16(SOUND_BASE));
+    int shown = 0;
+    for (int y = 168; y < 199; ++y) shown |= fb[y * 240 + 9] == swap16(part_col());
+    CHECK(shown);
+}
+
+int main(void) { test_rimshot_body(); test_dispatch(); test_808_circuit_curves(); test_secondary_decay_rows(); test_snare_noise_row(); test_kick_pitch_row(); test_amp_motion(0); test_amp_motion(1); test_motion(PART_808); test_tune_band_separation(); test_value_motion_bounds();test_noise_tail_motion();test_shared_return_fade(); printf("PASS ui-drum-glyph (%u checks)\n", checks); return 0; }

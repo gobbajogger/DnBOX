@@ -472,6 +472,26 @@ void engine_brk_bend(int value)
 int engine_brk_bend_value(void) { return brk.bend; }
 #endif
 static fxbus_t fx POOL;
+X0X_COLD void engine_fx_plot_view(fx_plot_view_t *out)
+{
+    uint32_t flags = plat_cq_lock();
+    out->hp_a1 = fx.rv_hp.a1;
+    out->hp_a2 = fx.rv_hp.a2;
+    out->rv_damp = fx.rv_damp;
+    out->rv_decay = fx.rv_decay;
+    out->dl_tc = fx.dl_tc;
+    out->dl_fdbk = fx.dl_fdbk;
+    if (fx.dl_type) {
+        out->dl_tc *= 0.6f - 0.3f * fx.wear;
+        out->dl_fdbk *= 1.15f / 0.85f;
+    }
+    out->delay_ms = fx.dl_time_ms;
+    out->delay_window_ms = (float)(fx.dlen - 256) * (1000.0f / D9_SR);
+    out->dist_mode = fx.dist_mode;
+    out->drive = fx.drive;
+    out->shape = fx.shape;
+    plat_cq_unlock(flags);
+}
 static volatile uint8_t tape_signal_seen;
 static volatile uint32_t tape_signal_at;
 /* The original ca8299b6 visual activity observer. No DSP output change. */
@@ -4287,6 +4307,7 @@ X0X_COLD void engine_brk_loops(void)
             else __builtin_memset(&L[w], 0, sizeof L[w]);
         }
         L[w].slices = (!w && preview >= 0) ? 1 : (uint8_t)brk_slice_count(bp, (unsigned)w);
+        L[w].display_slot = d ? slot + 1 : builtin_count() ? (slot < nb ? slot : 0) + 1 : 0;
         breaks_set_loop_request(&brk, w, &L[w], epoch);
     }
 }
@@ -4342,6 +4363,18 @@ uint32_t engine_brk_held(void) { return brk.slices; }
 void engine_brk_flush(void) { breaks_flush(&brk); }
 void engine_brk_edit_hold(int held) { brk.local_guard = (uint8_t)(held != 0); }
 int engine_brk_count(int bank) { return breaks_count(&brk, bank); }
+
+X0X_COLD int engine_brk_display_slot(int bank, int *pending, int *previous_voice)
+{
+    uint32_t irq = plat_cq_lock();
+    const brk_bank_t *published = breaks_bank(&brk, bank);
+    const brk_voice_t *voice = &brk.v[brk.cur];
+    int slot = published && published->valid ? (int)published->display_slot - 1 : -1;
+    *pending = brk.pend_on[bank];
+    *previous_voice = voice->on && voice->bank == bank && voice->snap != published;
+    plat_cq_unlock(irq);
+    return slot;
+}
 
 void engine_brk_drop_range(const uint8_t *base, uint32_t nbytes)
 {

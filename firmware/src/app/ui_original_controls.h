@@ -88,7 +88,10 @@ typedef struct {
     uint8_t kind, arp_on, arp_mode, arp_range, arp_speed, amp_gate;
     uint8_t shape[3], wobble_rate;
     int8_t carrier_pitch, env_percent;
-    int16_t xmod_tune;
+    union {
+        int16_t xmod_tune;
+        uint16_t arp_ticks;
+    };                            /* exclusive Miami/Chicago metadata */
     uint8_t wave_on; /* Chicago oscillator gain mask; fits previous alignment padding. */
     float vca[4];                 /* Chicago native 32..35: VCA EG A, D, S, R as original_vca_tick takes them */
 } ui_original_control_view;
@@ -136,6 +139,7 @@ static int ui_original_controls_project(ui_original_control_view *out,
         out->arp_range++;
         CN(amp_gate,107,2);
         out->arp_speed = (uint8_t)ui_original_quant(p->macro[16],10);
+        out->arp_ticks = (uint16_t)original_chicago_program_arp_ticks(p);
         if (!original_chicago_program_native(p,26,&x)) return 0;
         out->env_percent = (int8_t)((int)ui_original_quant(x,201)-100);
         for (unsigned i = 0; i < 4; i++) if (!original_chicago_program_native(p,32+i,&out->vca[i])) return 0;

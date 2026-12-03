@@ -396,6 +396,7 @@ X0X_COLD void breaks_set_loop_request(breaks_t *b, int which, const brk_loop_t *
         brk_config_unlock(irq); return;
     }
     if (loop_same(k, loop)) {
+        k->display_slot = loop->display_slot;
         b->pend_on[which] = 0;
         brk_config_unlock(irq); return;
     }
@@ -415,6 +416,7 @@ X0X_COLD void breaks_set_loop_request(breaks_t *b, int which, const brk_loop_t *
         next->gen++;
     } else
         bank_fill(next, loop); /* unbounded decode is main-loop only */
+    next->display_slot = loop->display_slot;
     irq = brk_config_lock();
     if (preview_epoch >= 0 && (!b->preview_pin || b->preview_epoch != preview_epoch)) {
         brk_config_unlock(irq); return;

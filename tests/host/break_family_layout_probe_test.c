@@ -42,6 +42,9 @@ int main(void){
    CHECK(!engine_brk_preview_active());
    if(bank)original.slot_b=(uint8_t)(old+delta);else original.slot_a=(uint8_t)(old+delta);
    CHECK(!memcmp(bp,&original,sizeof original));
+   int pending,previous_voice;
+   CHECK(engine_brk_display_slot(bank,&pending,&previous_voice)==old+delta);
+   CHECK(!pending);
    snprintf(name,sizeof name,"break-family-direct-%c-%s",bank?'B':'A',theme?"light":"dark");shot(name);
   }
  }
@@ -51,6 +54,10 @@ int main(void){
   pref_set(PR(R_BRKSLICE,0,0,0),mode);audio_block();CHECK(engine_brk_count(0)==(4<<mode));
   for(int window=0;window<(((4<<mode)+7)>>3);window++){
    ui.brk_page=window;break_probe_frame();
+   if(!mode) {
+    CHECK(fb[54*240+216]==swap16(C_BLACK)); /* no waveform axis through unassigned keys */
+    CHECK(fb[40*240+203]==swap16(C_BLACK)); /* no full-height slice divider */
+   }
    brkpart_t before=cur_pat()->brk;
    draw_main();draw_knobs();CHECK(!memcmp(&before,&cur_pat()->brk,sizeof before));
   }
@@ -61,11 +68,27 @@ int main(void){
  cur_pat()->brk.steps=0xffff;cur_pat()->brk.slice[0]=8;
  engine_brk_live(32,1);audio_block();CHECK(engine_brk_held());
  pref_set(PR(R_BRKSLICE,0,0,0),0);CHECK(engine_brk_count(0)==8);
+ int pending,previous_voice;
+ CHECK(engine_brk_display_slot(0,&pending,&previous_voice)==cur_pat()->brk.slot_a);
+ CHECK(pending);
  break_probe_frame();static uint16_t pending_footer[240*26];
  memcpy(pending_footer,fb+214*240,sizeof pending_footer);
+ /* A queued change and the sounding slice remain visible at the same time. */
+ cv_begin(240,BAND_H,C_BLACK);
+ text_c(120,vc(&FONT_T,126-(MAIN_Y+BAND_H),10),&FONT_T,"LIVE A 1",C_HI);
+ unsigned live_ink=0;
+ for(int y=126;y<136;y++)for(int x=90;x<150;x++){
+  uint16_t expected=cv_px[(y-MAIN_Y-BAND_H)*240+x];
+  if(expected==swap16(C_BLACK))continue;
+  CHECK(fb[y*240+x]==expected);
+  live_ink++;
+ }
+ CHECK(live_ink>0);
  brkpart_t pending_project=cur_pat()->brk;
  engine_brk_live(32,0);audio_block();CHECK(!engine_brk_held());
  engine_brk_flush();CHECK(engine_brk_count(0)==4);
+ CHECK(engine_brk_display_slot(0,&pending,&previous_voice)==cur_pat()->brk.slot_a);
+ CHECK(!pending);
  CHECK(!memcmp(&pending_project,&cur_pat()->brk,sizeof pending_project));
  draw_knobs();unsigned label_changes=0;
  for(int y=214;y<240;y++)for(int x=0;x<240;x++)if(pending_footer[(y-214)*240+x]!=fb[y*240+x]){
@@ -92,7 +115,7 @@ int main(void){
  setup(V_PART,PART_BRK);cur_pat()->brk.steps=0xffff;
  int lane=motion_alloc(proj.arr.lane,0,PART_BRK,T_BRK,0,1);CHECK(lane>=0);
  proj.arr.lane[lane].val[15]=13;break_probe_frame();CHECK(lock_marks(-1,-1,0)&(1u<<15));
- for(int y=238;y<240;y++)for(int x=223;x<226;x++)CHECK(fb[y*240+x]==swap16(C_AMB));
+ for(int y=236;y<238;y++)for(int x=223;x<226;x++)CHECK(fb[y*240+x]==swap16(C_AMB));
  shot("break-family-lock-step16");
  puts("BREAK family experimental geometry:15 actual captures, all slice windows, actual A/B and footer state/cache checks; canonical glyph admission pending");return 0;
 }

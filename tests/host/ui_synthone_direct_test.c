@@ -282,6 +282,113 @@ static void env_depth_glyph(void)
     }
 }
 
+/* The glyph crop deliberately excludes the parameter label and value. */
+static void filter_pixels(pref_t cutoff, uint16_t out[25][42])
+{
+    cv_begin(240, 64, SOUND_BASE);
+    draw_s1_control(cutoff, pref_get(cutoff), 0, 0, 60, 66, 1);
+    for (int y = 0; y < 25; ++y) memcpy(out[y], cv_px + (y + 20) * 240 + 9, sizeof out[y]);
+}
+
+static void filter_mode_glyph(void)
+{
+    fixture(0, ORIGINAL_SOUND_SYNTHONE);
+    jump("FILTER");
+    pref_t cutoff = pg.r[0][0], resonance = pg.r[0][1], type = pg.r[0][3];
+    uint16_t baseline[25][42], changed[25][42];
+    pref_set(cutoff, 65); audio();
+    pref_set(type, 2); audio();
+    pref_set(resonance, 0); audio(); filter_pixels(cutoff, baseline);
+    pref_set(resonance, 127); audio(); filter_pixels(cutoff, changed);
+    /* Butterworth high-pass has no resonance input. */
+    CHECK(!memcmp(baseline, changed, sizeof baseline));
+    pref_set(type, 1); audio(); filter_pixels(cutoff, changed);
+    CHECK(memcmp(baseline, changed, sizeof baseline));
+    memcpy(baseline, changed, sizeof baseline);
+    pref_set(resonance, 0); audio(); filter_pixels(cutoff, changed);
+    /* Band-pass opens up as its resonance decreases. */
+    int narrow = 0, wide = 0;
+    for (int y = 0; y < 16; ++y) for (int x = 0; x < 42; ++x) {
+        narrow += baseline[y][x] == swap16(SOUND_INK);
+        wide += changed[y][x] == swap16(SOUND_INK);
+    }
+    CHECK(wide > narrow);
+}
+
+static void lfo_phase_glyph(void)
+{
+    fixture(0, ORIGINAL_SOUND_SYNTHONE);
+    jump("MODULATION");
+    pref_t shape = pg.r[0][0];
+    CHECK(identity(shape) == 13);
+    pref_set(shape, 1); audio();
+    cv_begin(240, 64, SOUND_BASE);
+    draw_s1_control(shape, pref_get(shape), 0, 0, 60, 66, 1);
+    /* A square wave starts low in the DSP, then goes high. */
+    CHECK(cv_px[39 * 240 + 18] == swap16(SOUND_INK));
+    CHECK(cv_px[29 * 240 + 40] == swap16(SOUND_INK));
+}
+
+static void compound_macro_glyphs(void)
+{
+    static const struct { int engine, id; } cases[] = {
+        {ORIGINAL_SOUND_CHICAGO, 6}, {ORIGINAL_SOUND_MIAMI, 8}, {ORIGINAL_SOUND_MIAMI, 10},
+    };
+    for (unsigned i = 0; i < sizeof cases / sizeof *cases; ++i) {
+        fixture(0, cases[i].engine);
+        pref_t ref = PR(R_ENG, T_303, 0, cases[i].id);
+        int maximum = pref_desc(ref)->max;
+        for (int end = 0; end < 2; ++end) {
+            cv_begin(240, 64, SOUND_BASE);
+            orig_strip_glyph(ref, end ? maximum : 0, 11, 10, SOUND_INK);
+            int thumb = end ? 35 : 12;
+            for (int x = 11; x < 37; ++x)
+                CHECK((cv_px[16 * 240 + x] == swap16(SOUND_INK)) == (abs(x - thumb) <= 1));
+        }
+    }
+}
+
+static void arp_rate_glyph(void)
+{
+    fixture(0, ORIGINAL_SOUND_SYNTHONE);
+    jump("ARPEGGIATOR");
+    pref_t speed = pg.r[0][3];
+    CHECK(speed.kind == R_ARP && speed.a == ARP_F_SPEED);
+    uint16_t slow[20][42];
+    for (int fast = 0; fast < 2; ++fast) {
+        int value = fast ? 11 : 0;
+        pref_set(speed, value); audio();
+        CHECK(pref_get(speed) == value);
+        cv_begin(240, 64, SOUND_BASE);
+        draw_s1_control(speed, value, 0, 0, 60, 66, 1);
+        int differs = 0;
+        for (int y = 0; y < 20; ++y) {
+            const uint16_t *pixels = cv_px + (y + 20) * 240 + 9;
+            if (fast) differs |= memcmp(slow[y], pixels, sizeof slow[y]) != 0;
+            else memcpy(slow[y], pixels, sizeof slow[y]);
+        }
+        if (fast) CHECK(differs);
+    }
+}
+
+static void arp_step_glyphs(void)
+{
+    pref_t length = PR(R_ARP,ARP_F_LENGTH,0,0), gate = PR(R_ARP,ARP_F_GATE,0,0);
+    cv_begin(240,64,SOUND_BASE);
+    CHECK(sound_arp_field(length,4,30,37,SOUND_INK));
+    CHECK(cv_px[34*240+13] == swap16(SOUND_INK));
+    CHECK(cv_px[34*240+32] == swap16(SOUND_INK));
+    CHECK(cv_px[34*240+36] == swap16(SOUND_LINE));
+    CHECK(cv_px[34*240+29] == swap16(SOUND_BASE)); /* space between groups */
+    CHECK(cv_px[39*240+13] == swap16(SOUND_LINE));
+
+    cv_begin(240,64,SOUND_BASE);
+    CHECK(sound_arp_field(gate,99,30,37,SOUND_INK));
+    CHECK(cv_px[35*240+13] == swap16(SOUND_INK));
+    CHECK(cv_px[39*240+47] == swap16(SOUND_INK));
+    CHECK(cv_px[34*240+30] == swap16(C_LINE));
+}
+
 /* Paint the real value formatter in its panel cell width. Use the actual ink
  * bounds so fallback type, combined units, and negative signs all count. */
 static void extreme_readouts(void)
@@ -403,6 +510,7 @@ static void mod_wheel_target_takeover(void)
 int main(int argc, char **argv)
 {
     CHECK(argc == 2); boot(); run_ms(50); engine_guard_enable(0);
+    filter_mode_glyph(); lfo_phase_glyph(); compound_macro_glyphs(); arp_rate_glyph(); arp_step_glyphs();
     env_depth_glyph(); navigation(argv[1]); navigation_cycle(); remember_families(); coverage(argv[1]); extreme_readouts();
     mod_wheel_editor(argv[1]);
     mod_wheel_target_takeover();

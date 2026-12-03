@@ -132,7 +132,7 @@ static void render_sub(float *l, float *r, uint32_t n, uint32_t offset)
  * a measurable discontinuity without relying on a fortunate sine phase. */
 #define LOOP_N 88200u
 static uint8_t loop_data[LOOP_N / 2u];
-static const brk_loop_t loop = {loop_data, LOOP_N, 22050, 2, 8};
+static const brk_loop_t loop = {loop_data, LOOP_N, 22050, 2, 8,0};
 static pattern_t pattern;
 
 static void make_loop(void)

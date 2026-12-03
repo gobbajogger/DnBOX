@@ -6,9 +6,9 @@
  * is not a generated pattern, captured hits, or absolute probability.
  * Protected anchors mark the two maximum-protection positions in the real
  * anchor curve (positions 0 and 4); other positions are not hard-locked. */
-static int break_groove_pips(pref_t r,int value,int cx,uint16_t col)
+static UI_DRAW int break_groove_pips(pref_t r,int value,int cx,uint16_t col)
 {
-    if(r.kind!=R_BRKSET || (r.c!=BRK_COMPLEX && r.c!=BRK_ANCHOR && r.c!=BRK_FILL))return 0;
+    if(r.kind!=R_BRKSET)return 0;
     int ink=(value*16+50)/100;
     if(r.c==BRK_COMPLEX){
         for(int i=0;i<8;i++){
@@ -22,7 +22,7 @@ static int break_groove_pips(pref_t r,int value,int cx,uint16_t col)
             cv_rect(x,38,3,3,C_LINE);
             if(protected)cv_rect(x,32,3,12,blend(C_LINE,col,ink));
         }
-    } else {
+    } else if(r.c==BRK_FILL) {
         int enabled=pref_get(PR(R_BRKSET,0,0,BRK_PHRASE))!=0;
         for(int i=0;i<8;i++){
             int x=cx-18+i*4+(i>=4)*4;
@@ -30,7 +30,22 @@ static int break_groove_pips(pref_t r,int value,int cx,uint16_t col)
             if(i>=4)cv_rect(x,32,3,4,enabled?blend(C_LINE,col,ink):C_LINE);
         }
         cv_rect(cx-1,32,1,14,C_LINE);
-    }
+    } else if(r.c>=BRK_R2&&r.c<=BRK_R8) {
+        static const uint8_t divisions[]={2,3,4,8};
+        int division=divisions[r.c-BRK_R2];
+        for(int i=0;i<division;i++)cv_rect(cx-17+i*35/division,32,2,8,col);
+        cv_rect(cx-18,46,36,2,C_LINE);
+        int amount=(value*36+50)/100;
+        if(amount)cv_rect(cx-18,46,amount,2,col);
+    } else if(r.c==BRK_BCHANCE||r.c==BRK_ROLL) {
+        /* One split represents a choice, not generated hits. The right
+         * side is B for loop selection or a repeat for ROLL. */
+        int amount=(value*33+50)/100;
+        cv_rect(cx-18,38,36,3,C_LINE);
+        cv_rect(cx-18,32,2,7,C_HI);
+        cv_rect(cx+16,32,2,7,col);
+        cv_rect(cx-17+amount,37,2,6,col);
+    } else return 0;
     return 1;
 }
 static const int16_t break_knob_cx[4]={32,90,149,207};
@@ -72,9 +87,7 @@ static void break_layout_controls(void)
         /* Canonical body occupies173..191; preserve existing glyph value law
          * while moving its established y28 body to the new y15 local cell. */
         int old_oy=cv_oy;cv_oy-=13;
-        /* The chance controls (ROLL, RETRIG, B CHANCE) draw the shared ramp
-         * meter here too, in either palette, the same as light and every help. */
-        if(!(break_groove_pips(r,val,cx,part_col())||perform_glyph(r,val,cx,part_col())||control_glyph(r,val,cx,part_col()))&&d->names&&d->max<12){
+        if(!(perform_glyph(r,val,cx,part_col())||control_glyph(r,val,cx,part_col()))&&d->names&&d->max<12){
             int n=d->max+1,pw=n>6?3:6,w=n*(pw+2)-2;
             for(int k=0;k<n;k++)box(cx-w/2+k*(pw+2),33,pw,9,k==val?part_col():C_LINE);
         }

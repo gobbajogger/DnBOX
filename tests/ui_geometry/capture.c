@@ -93,9 +93,9 @@ static void required_other_content(const char *screen) {
  if(ui.help)return;
  if(ui.overlay==O_LIST) {
   int visible=ui.view==V_PART && (is_drum() || is_303()) ? 9 : 6;
-  int pitch=ui.list_n && ui.list_n<visible ? visible*23/ui.list_n : 23;
+  int top=ui.view!=V_GLO&&ui.list_n<visible?(visible-ui.list_n)*23/2:0;
   for(int row=ui.list_top;row<ui.list_n&&row<ui.list_top+visible;row++) {
-   pref_t r=list_rows[row];char label[64],num[64],unit[8];int y=HDR_H+(row-ui.list_top)*pitch+(pitch-23)/2;
+   pref_t r=list_rows[row];char label[64],num[64],unit[8];int y=HDR_H+top+(row-ui.list_top)*23;
    if(r.kind==R_HDR){hdr_name(r.a,label);expect_region(screen,"list-section",label,0,y,240,y+23);list_presence_checks++;continue;}
    list_naming=1;snprintf(label,sizeof label,"%s",caps_of(pref_name(r)));list_naming=0;expect_region(screen,"list-label",label,0,y,240,y+23);list_presence_checks++;
    if(r.kind==R_SECTION||r.kind==R_ACT||r.kind==R_BTNAME||r.kind==R_PARTON)continue;
@@ -179,6 +179,15 @@ static void required_other_content(const char *screen) {
 
 static unsigned strip_presence_checks;
 static void required_strip_content(const char *screen) {
+ if(ui.overlay==O_ASK) {
+  presence_checks++;
+  for(unsigned i=0;i<geo_nframe;i++)if(geo_frame[i].y>=KNOB_Y) {
+   presence_missing++;
+   printf("DISABLED_STRIP_CONTENT screen=%s label=[%s]\n",screen,geo_frame[i].text);
+   break;
+  }
+  return;
+ }
  if(ui.view==V_PART&&(is_drum()||is_303()))return;
  if(ui.view==V_SEQ&&is_303()&&ui.held_step>=0)return;
  int page=cur_page();
@@ -251,6 +260,7 @@ static void required_r22_roll(const char *screen) {
 /* Row 7: a value drawn on its own must have its unit drawn in the same frame. */
 static void required_units(const char *screen) {
  unsigned n=unit_nseen;unit_nseen=0;
+ if(ui.overlay==O_ASK)return;  /* the disabled strip has no readouts */
  for(unsigned i=0;i<n;i++) {
   const unit_fmt *u=&unit_seen[i];int drawn=0,has_unit=0;
   for(unsigned k=0;k<geo_nframe;k++){if(!strcmp(geo_frame[k].text,u->num))drawn=1;if(strstr(geo_frame[k].text,u->unit))has_unit=1;}
@@ -350,6 +360,8 @@ static int u16cmp(const void *a,const void *b){return (int)*(const uint16_t*)a-(
 static void required_dead_space(const char *screen) {
  static const char *const exempt[]={"help-","edge-","view-06-","list-view-06-","engine-seq-","view-08-part-02-","view-08-part-03-","home-"};
  for(unsigned i=0;i<sizeof exempt/sizeof*exempt;i++)if(!strncmp(screen,exempt[i],strlen(exempt[i])))return;
+ if(ui.overlay==O_ASK)return; /* the inactive control strip is deliberately clear */
+ if(ui.view==V_GLO && ui.overlay==O_LIST && ui.list_n<=3)return; /* row rhythm stays constant in short sections */
  if(ui.view==V_MIX&&cur_page()>=MIX_FIRST_KIT_PAGE+NKIT)return; /* Silent history/scope needs real plot space. */
  enum{Y0=HDR_H,H=240-HDR_H};static uint16_t px[240*H];memcpy(px,fb+Y0*240,sizeof px);
  qsort(px,240*H,2,u16cmp);uint16_t c1=0,c2=0;int n1=0,n2=0;

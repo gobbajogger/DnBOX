@@ -17,7 +17,7 @@ static int guarded_decode(const uint8_t *data,uint32_t i,int32_t *p,int32_t *idx
 #include "dsp/breaks.c"
 int main(void){
  static uint8_t a[4096],c[4096];memset(a,0x12,sizeof a);memset(c,0x45,sizeof c);original=a;
- breaks_t b;breaks_init(&b);brk_loop_t base={a,8192,22050,1,8},candidate={c,8192,22050,1,1};
+ breaks_t b;breaks_init(&b);brk_loop_t base={a,8192,22050,1,8,1},candidate={c,8192,22050,1,1,2};
  breaks_set_loop(&b,0,&base);breaks_set_loop(&b,1,&base);const brk_bank_t *saved=breaks_bank(&b,0);
  assert(breaks_preview_begin(&b));interrupted=&b;breaks_set_loop(&b,0,&candidate);
  assert(!interrupted);assert(!b.preview_pin);assert(breaks_bank(&b,0)==saved);assert(breaks_count(&b,0)==8);assert(b.slices&2);assert(!b.pend_on[0]);

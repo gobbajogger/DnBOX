@@ -18,7 +18,7 @@ int main(void)
     const unsigned counts[]={4,8,16,32}, lengths[]={64,65,511,512,513,8193};
     for(unsigned ni=0;ni<4;ni++) for(unsigned li=0;li<6;li++) {
         breaks_t b;breaks_init(&b);b.accepted=accepted;
-        brk_loop_t l={data,lengths[li],22050,1,(uint8_t)counts[ni]};
+        brk_loop_t l={data,lengths[li],22050,1,(uint8_t)counts[ni],0};
         breaks_set_loop(&b,0,&l);const brk_bank_t *k=breaks_bank(&b,0);
         CHECK(k->valid && k->slices==counts[ni]);
         int32_t pred=0,idx=0;
@@ -53,7 +53,7 @@ int main(void)
         CHECK(b.perf.reverse && b.perf.jungle && b.perf.stutter);CHECK(b.slices==(1u<<31));
         breaks_slice_hold(&b,31,0);render(&b,2);CHECK(b.perf.reverse && b.perf.jungle && b.perf.stutter);
     }
-    {breaks_t b;breaks_init(&b);b.accepted=accepted;brk_loop_t a={data,8193,22050,1,4},z={other,8193,22050,1,32};
+    {breaks_t b;breaks_init(&b);b.accepted=accepted;brk_loop_t a={data,8193,22050,1,4,0},z={other,8193,22050,1,32,0};
      breaks_set_loop(&b,0,&a);breaks_set_loop(&b,1,&z);breaks_set(&b,BRK_COMPLEX,100);breaks_set(&b,BRK_ROLL,100);
      b.engine_bank=1;b.running=1;b.step_on=1;
      for(int i=0;i<1024;i++){fire_trigger(&b,i&7,0);CHECK(b.st_slice>=0&&b.st_slice<32);}

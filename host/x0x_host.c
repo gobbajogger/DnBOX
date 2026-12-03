@@ -339,6 +339,10 @@ void plat_stalls_enable(int on) { (void)on; }
 #include "../firmware/src/app/smk_clip_arp_share.c"   /* one ck_arp_pick + CK_RATE_T for engine + clip MIDI */
 #include "../firmware/src/app/smc_fx_map_tables.c"    /* one SMC FX map table for engine + smc_mixer */
 #include "../firmware/src/app/project.c"
+#if BOARD_SMK37
+static uint8_t host_clip_transport_state;
+uint8_t smk_clip_transport_state(void) { return host_clip_transport_state; }
+#endif
 #ifndef X0X_HOST_UI_SOURCE
 #define X0X_HOST_UI_SOURCE "../firmware/src/app/ui.c"
 #endif

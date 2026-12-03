@@ -71,6 +71,8 @@ int engine_arp_from_s1(engine_arp_cfg *, unsigned id, float value);
 void engine_arp_s1_select(engine_arp_cfg *, unsigned rate);   /* 1..19 */
 /* Frames (44.1 kHz) per arp step at bpm for a SPEED index. */
 uint32_t engine_arp_step_frames(float bpm, unsigned speed);
+/* Configured division at 192 ticks per quarter note (one MIDI beat). */
+unsigned engine_arp_period_ticks(unsigned speed, unsigned s1_rate);
 
 #if X0X_ARP_ENGINE
 #if !X0X_SYNTHONE_PATCH

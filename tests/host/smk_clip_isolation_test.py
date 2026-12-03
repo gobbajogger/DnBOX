@@ -37,9 +37,11 @@ prefix = r'''
 #define SMK_KEY_F3 5
 #define SMK_BTN_KNOB_BANK 0
 #define SMK_WHITE_OF_PAD(p) (smk_pad_grid ? (p) : (p) < 8u ? (p) + 8u : (p) - 8u)
-enum {B_REC, B_PLAY, B_OCTDN, B_OCTUP};
-static struct {uint8_t btn[4];} panel = {{1,2,3,4}};
+enum {B_REC, B_PLAY, B_OCTDN, B_OCTUP, B_SEL, B_ENV, B_ARP, B_LFO, NB};
+#define FM1_BTN_OCT_UP 4
+static struct {uint8_t btn[NB];} panel = {{1,2,3,4,8,9,10,11}};
 static uint8_t clip_grid_mode, knob_bank_prev, smk_pad_piano, smk_pad_grid = 1;
+static uint8_t menu_open;
 static uint8_t apc_cols=8, apc_rows=5, apc_origin_col, apc_origin_row, apc_view;
 static uint8_t apc_led_velocity[40];
 static uint8_t smk_pad_note[16];
@@ -64,6 +66,7 @@ static void irq_restore(uint32_t old) {(void)old; CHECK(irq); irq=0;}
 static void midi_out_event(uint32_t p) {if(require_lock) CHECK(irq); usb_packets[usb_n++]=p;}
 static void ble_out(uint32_t p) {if(require_lock) CHECK(irq); ble_packets[ble_n++]=p;}
 static uint8_t smk_clip_mode_on(void) {return clip_grid_mode;}
+uint8_t smk_ck_knobs_owned(void) {return clip_grid_mode && !menu_open;}
 static void say(const char *s, unsigned n) {(void)s;(void)n;}
 static int smk_extkey_take(void) {return -1;}
 static void smk_arrows(void) {}
@@ -80,6 +83,7 @@ static void clear_packets(void) {usb_n=ble_n=0;}
 
 body = "\n".join(function(main, n) for n in ("apc_out", "apc_note"))
 body += "\n" + function(plat, "plat_midi_out")
+body += "\n" + function(plat, "plat_buttons")
 body += "\n" + function(main, "smk_clip_history_button")
 body += "\n" + function(hal, "smk__padq")
 if "static void smk_clip_mode_poll(void)" in main:
@@ -91,6 +95,16 @@ body += "\nstatic void frame(void) {smk_clip_mode_poll(); smk_frame();}\n"
 
 suffix = r'''
 int main(void) {
+ /* SCALE belongs to the editor only when it is visible. Opening a menu
+  * while SCALE is held must never turn that hold into a menu action. */
+ clip_grid_mode=1;
+ fm1_in.buttons=1u<<panel.btn[B_SEL]; CHECK(!plat_buttons());
+ menu_open=1; CHECK(!plat_buttons());
+ fm1_in.buttons=0; CHECK(!plat_buttons());
+ fm1_in.buttons=1u<<panel.btn[B_SEL]; CHECK(plat_buttons()==(1u<<B_SEL));
+ fm1_in.buttons=0; CHECK(!plat_buttons());
+ menu_open=0; clip_grid_mode=0;
+
  /* Generic engine notes, CC, program, clock and transport never enter the clip stream. */
  const uint32_t messages[]={0x7f5d9009,0x005d8008,0x7f30b00b,0x0001c00c,0x0000f80f,0x0000fa0f,0x0000fb0f,0x0000fc0f};
  clip_grid_mode=1;

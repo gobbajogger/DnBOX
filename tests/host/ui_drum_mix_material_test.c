@@ -26,18 +26,17 @@ static void light_pending_mutes(void)
         shot(kit ? "mix808-light-pending" : "mix909-light-pending");
         memcpy(pending,fb+(BAND_H+MAIN_Y)*240,sizeof pending);
         for (int v = 0; v < 2; ++v) {
-            int x0 = 8 + v*21, right = x0 + 17, y0 = 96 - BAND_H;
-            cv_begin(240,BAND_H,C_BLACK);
-            memcpy(cv_px,baseline,sizeof baseline);
-            text_r(right,y0,&FONT_T,"0",ink);
+            int x0 = 8 + v*21 + 11, y0 = 93 - BAND_H;
             unsigned pixels = 0;
-            for (int y = y0; y < y0 + FONT_T.h; ++y)
-                for (int x = x0; x < right; ++x)
-                    if (cv_px[y*240+x] != baseline[y*240+x]) {
-                        CHECK(pending[y*240+x] == cv_px[y*240+x]);
+            for (int dy = 0; dy < 5; ++dy)
+                for (int dx = 0; dx < 5; ++dx) {
+                    int i = (y0+dy)*240+x0+dx;
+                    if (abs(dx-2) + abs(dy-2) <= 2) {
+                        CHECK(pending[i] == swap16(ink));
                         ++pixels;
-                    }
-            CHECK(pixels > 0);
+                    } else CHECK(pending[i] == baseline[i]);
+                }
+            CHECK(pixels == 13);
         }
     }
 }
@@ -86,7 +85,7 @@ int main(void)
    * a grey mute slash, and blank columns between strips. */
   uint16_t col=PART_COL[kit];
   cv_begin(240,BAND_H,C_BLACK);draw_drum_mix(0,kit);
-  for(int y=44;y<BAND_H;y++)CHECK(cv_px[y*240+15]==swap16(hit&&!muted?col:C_LINE));   /* y=43 is under the cap */
+  for(int y=45;y<BAND_H;y++)CHECK(cv_px[y*240+15]==swap16(hit&&!muted?col:C_LINE));   /* 43–44: the cap */
   CHECK(cv_px[43*240+12]==swap16(C_WHITE)&&cv_px[43*240+20]==swap16(C_WHITE)); /* level 127: cap at the top */
   /* the blended slash (1ec2d61a8) changes the strip's top when muted */
   uint32_t slash=2166136261u;for(int y=26;y<=37;y++)for(int x=8;x<=23;x++)slash=(slash^cv_px[y*240+x])*16777619u;

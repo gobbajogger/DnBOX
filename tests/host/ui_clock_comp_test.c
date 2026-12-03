@@ -71,13 +71,14 @@ static void master_curve(uint16_t *out)
 
 static void check_master_curve(void)
 {
-    uint16_t active[23 * 39], unity[23 * 39], dry[23 * 39];
+    uint16_t active[23 * 39], unity[23 * 39], dry[23 * 39], pump[23 * 39];
     setup(V_MIX, PART_909);
     pref_set(PR(R_ENG, T_MST, 0, MST_COMP1), 95);
     pref_set(PR(R_ENG, T_MST, 0, MST_RATIO), 4);
     pref_set(PR(R_ENG, T_MST, 0, MST_MIX), 127);
     master_curve(active);
     pref_set(PR(R_ENG, T_MST, 0, MST_RATIO), 0);
+    pref_set(PR(R_ENG, T_MST, 0, MST_PUMP), 0);
     master_curve(unity);
     pref_set(PR(R_ENG, T_MST, 0, MST_RATIO), 4);
     pref_set(PR(R_ENG, T_MST, 0, MST_MIX), 0);
@@ -85,6 +86,14 @@ static void check_master_curve(void)
     CHECK(memcmp(active, unity, sizeof active));
     CHECK(memcmp(active, dry, sizeof active));
     CHECK(!memcmp(unity, dry, sizeof dry));
+
+    /* PUMP can turn on the shared wet stage and its makeup independently. */
+    pref_set(PR(R_ENG, T_MST, 0, MST_RATIO), 0);
+    pref_set(PR(R_ENG, T_MST, 0, MST_MIX), 127);
+    pref_set(PR(R_ENG, T_MST, 0, MST_MAKEUP), 32);
+    pref_set(PR(R_ENG, T_MST, 0, MST_PUMP), 20);
+    master_curve(pump);
+    CHECK(memcmp(unity, pump, sizeof pump));
 }
 
 int main(void)

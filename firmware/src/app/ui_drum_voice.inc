@@ -181,10 +181,7 @@ static int dv_band_h(int band) { return band == 2 ? KNOB_H : BAND_H; }
 static void dv_header_battery(int x, int y)
 {
     int lvl = plat_battery();
-    int bars, i;
     uint16_t ink = SOUND_GRAY;
-    bars = lvl < 0 ? 0 : lvl > 3 ? 3 : lvl;
-    if (bars < 0) bars = 0;
     /* r20 battery: 14 x 8 outline, three cells. */
     rbox(x, y, 14, 8, 1, SOUND_FACE);
     cv_rect(x, y, 14, 1, ink);
@@ -192,8 +189,21 @@ static void dv_header_battery(int x, int y)
     cv_rect(x, y, 1, 8, ink);
     cv_rect(x+13, y, 1, 8, ink);
     cv_rect(x+14, y+2, 2, 4, ink);
-    for (i = 0; i < 3; i++) {
-        uint16_t c = (i < bars) ? ink : SOUND_LINE;
+    if (lvl == 4) {                  /* USB power: a short lightning mark */
+        cv_rect(x+6,y+1,3,2,ink);
+        cv_rect(x+4,y+3,5,2,ink);
+        cv_rect(x+5,y+5,2,2,ink);
+        return;
+    }
+    if (lvl < 0) {                   /* unknown charge: a small question mark */
+        cv_rect(x+5,y+1,4,1,ink);
+        cv_rect(x+8,y+2,1,2,ink);
+        cv_rect(x+6,y+3,2,2,ink);
+        cv_rect(x+6,y+6,2,1,ink);
+        return;
+    }
+    for (int i = 0; i < 3; i++) {
+        uint16_t c = (i < lvl) ? ink : SOUND_LINE;
         cv_rect(x+2+i*4, y+2, 3, 4, c);
     }
 }
@@ -465,12 +475,15 @@ static UI_DRAW void dv_glyph(pref_t r, float ev, float ox, float oy, float sx, f
         return;
     }
     if (role == DG_ACCENT) {
-        /* 909 KICK's focused KIT VELOCITY DEPTH keeps the shared strike peaks;
-         * every 808 KIT ACCENT uses the four growing bars (page-00, HANDCLAP). */
-        if (sx == DV_ACTIVE_SINGLE_SCALE && sy == DV_ACTIVE_SINGLE_SCALE &&
-            pg.n && pg.group[cur_page()] == GR_KIT &&
-            r.a == T_909 && ui.sel[PART_909] == DR_BD && r.b == NDRUM && r.c == 1) {
-            dg_accent((int)ox+4,(int)oy,43,22,q,live,e,col);
+        if (r.a == T_909 && r.b == NDRUM && r.c == 1) {
+            /* The trigger mixes unity with key velocity. At zero depth the
+             * softest and hardest hits are equally loud; at maximum depth
+             * the soft end approaches zero and the hard end stays at unity. */
+            float base = oy + 12.f * sy;
+            float soft = ox + 8.f * sx, hard = ox + 24.f * sx;
+            cv_line_aa(ox,base,ox+32.f*sx,base,C_LINE);
+            cv_line_aa(soft,base,soft,oy+12.f*q*sy,col);
+            cv_line_aa(hard,base,hard,oy,col);
             return;
         }
         /* four ticks, height follows accent */
@@ -609,7 +622,7 @@ static UI_DRAW void dv_curve_row(drum_curve_t *v,int kick,int top,int bottom,uin
         cv_text(left,end-FONT_T.h,&FONT_T,"0",SOUND_GRAY);
         put_i(time,(int)(v->window*.5f+.5f));
         text_c(left+width/2,end-FONT_T.h,&FONT_T,time,SOUND_GRAY);
-        put_s(put_i(time,(int)(v->window+.5f)),"ms");
+        put_s(put_i(time,(int)(v->window+.5f))," ms");
         text_r(left+width,end-FONT_T.h,&FONT_T,time,SOUND_GRAY);
     }
     float points[72];
@@ -688,26 +701,10 @@ typedef struct {
     uint8_t glyph_y, value_y, visible_height;
 } dv_bank_slot_t;
 static const dv_bank_slot_t dv_bank_slots[2][2] = {
-    { /* Summary */  {1.3f, 1.5f, 5, 15, 20}, {.62f, .76f, 29, 29, 17} },
+    { /* Summary */  {1.3f, 1.5f, 5, 15, 20}, {.62f, .5f, 24, 34, 11} },
     { /* Selected */ {DV_ACTIVE_SINGLE_SCALE, DV_ACTIVE_SINGLE_SCALE, 23, 35, 0},
                      {1.375f, 1.5f, 28, 56, 29} }
 };
-
-/* The AMP bank's slot zero is K5 on SMK (K1 on the generic host). */
-/* Level axes without a time scale. An 808 voice with a DECAY knob but no engine
- * time law (KICK, toms) draws the knob-driven untimed fall (geometric per sample,
- * steeper as DECAY drops), with no ms window; otherwise chrome only. */
-static UI_DRAW void dv_untimed_row(int t,int v,int top,int bottom,uint16_t col)
-{
-    if(bottom<cv_y0 || top>=cv_y1 || bottom-top<20)return;
-    bottom=dv_level_axes(top,bottom);
-    cv_line(33,bottom,227,bottom,SOUND_LINE);
-    pref_t r=find_ref(t,v,"Decay");          /* only 808 voices reach here */          /* 808 pots are 0..127 */
-    if(r.kind!=R_ENG)return;
-    float q=(float)matrix_value(r)/127.f,g=.1f+q*(.3f+.535f*q),lv=1.f,x=33.f,xy[130];
-    for(int i=0;i<130;i+=2,lv*=g,x+=3.03125f){xy[i]=x;xy[i+1]=bottom-(bottom-top)*lv;}
-    cv_poly_aa(xy,65,col);
-}
 
 static UI_DRAW __attribute__((noinline)) void dv_kick_decay_caption(int page,int x,int y,uint16_t col)
 {
@@ -832,8 +829,8 @@ static UI_DRAW void draw_drum_voice(int band)
                 int row_y = y - off;
                 if (multi) {
                     int center = 6 + (228*(2*k+1))/(2*cells);
-                    gx = center - 22;
-                    vx = active ? center : gx + 40;
+                    gx = active ? center - 22 : center - 10;
+                    vx = center;
                     dv_control_caption(r, center, row_y + 14);
                 } else {
                     gx = active ? 92 : 98;
@@ -851,7 +848,7 @@ static UI_DRAW void draw_drum_voice(int band)
         body_y = yb + body_h + 4; /* gap before the lower panel */
     }
 
-    /* lower panel: body pictogram, voice name, P1/16, 16-step strip */
+    /* Lower panel: voice identity, engine envelope when available, steps. */
     live = engine_drum_view(ui.part, v, &age, &env);
     if (!live) env = 0;
     {
@@ -860,10 +857,7 @@ static UI_DRAW void draw_drum_voice(int band)
         if (ph < 40) ph = 40;
         if (py + ph > 0 && py < bh) {
             cv_rect(8,py,224,1,SOUND_LINE);
-            /* Real voice identity and actual16 steps share the remaining
-             * context surface. Rows reflow; no activity or data is invented. */
-            /* One continuous16-step window, matching the white-key input.
-             * Keep the voice identity above it, never over the step lane. */
+            /* Keep the continuous 16-step ruler aligned with the white keys. */
             int step_top=body_y+ph-25;
             drum_curve_t curve;
             int graph;
@@ -897,29 +891,20 @@ static UI_DRAW void draw_drum_voice(int band)
             if(bd_amp>=0 && !kick_kit) {
                 draw_drum_amp_inline(bd_amp,bd_amp==page,py,step_top-body_y,1);
                 if(bd_amp!=page)dv_kick_decay_caption(bd_amp,139,body_y+3-off,gray);
-            } else {
-                /* Keep the existing physical knobs, voice and all 16 steps; the
-                 * envelope uses the full width between them. Without an engine
-                 * time law (drum808_sound_curve has none for 808 KICK/toms; 909
-                 * RIMSHOT has no decay view) the same AMP ENV graph keeps its level
-                 * axes and no ms window; 808 KICK/toms draw their DECAY knob's
-                 * untimed fall. */
+            } else if(graph) {
+                /* The lower panel shows an envelope only where the engine
+                 * supplies its law. Other voices already have a decay control. */
                 const char *role="AMP ENV";
-                if(graph) {
-                    if(kick_kit)role="PITCH ENV";
-                    else if(v==DR_SD)role="NOISE ENV"; /* shared 808/909 voice slot */
-                    else if(v==DR_CP && (t==T_909 || curve.delay>0))role="TAIL ENV";
-                    else if(t==T_808 && v==D8_CB)role="BODY ENV";
-                    else if(t==T_808 && v==D8_CY)role="SUSTAIN";
-                }
-                /* 909 RIMSHOT: no engine decay view, so no empty AMP ENV chart;
-                 * its own body glyph (hit-animated) holds the panel instead. */
-                if(!graph && t==T_909)dv_body_pictogram(t,v,87,body_y+12-off,1.f,env,col);
-                else {
-                    cv_text(133,body_y+3-off,&FONT_T,role,gray);
-                    if(graph)dv_curve_row(&curve,kick_kit,body_y+17-off,step_top-4-off,col);
-                    else dv_untimed_row(t,v,body_y+17-off,step_top-4-off,col);
-                }
+                if(kick_kit)role="PITCH ENV";
+                else if(v==DR_SD)role="NOISE ENV"; /* shared 808/909 voice slot */
+                else if(v==DR_CP && (t==T_909 || curve.delay>0))role="TAIL ENV";
+                else if(t==T_808 && v==D8_CB)role="BODY ENV";
+                else if(t==T_808 && v==D8_CY)role="SUSTAIN";
+                cv_text(133,body_y+3-off,&FONT_T,role,gray);
+                dv_curve_row(&curve,kick_kit,body_y+17-off,step_top-4-off,col);
+            } else {
+                /* Without a curve, center the pattern ruler in the pane. */
+                step_top=(body_y+step_top)/2+5;
             }
             dv_voice_steps(t,v,body_y+3-off,step_top-off,0);
         }

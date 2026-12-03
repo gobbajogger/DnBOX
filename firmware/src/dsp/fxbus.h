@@ -67,6 +67,15 @@ struct fxbus {
 };
 typedef struct fxbus fxbus_t;
 
+/* Applied settings for the front-panel reference plots. No audio history. */
+typedef struct fx_plot_view {
+    float hp_a1, hp_a2;
+    float rv_damp, rv_decay, dl_tc, dl_fdbk, delay_ms, delay_window_ms;
+    int dist_mode;
+    float drive;
+    d9_shape_t shape;
+} fx_plot_view_t;
+
 void fxbus_init(fxbus_t *f, int16_t *dly_buf, int dly_len);
 void fxbus_set_bpm(fxbus_t *f, float bpm);
 void fxbus_process(fxbus_t *f, const float *dry, const float *rev, const float *dly, float *out, int n);

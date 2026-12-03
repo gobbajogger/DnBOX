@@ -16,7 +16,7 @@ p=run('positive')
 if p.returncode or 'PASS empty SONG' not in p.stdout:raise SystemExit(p.stdout[-4000:])
 s=(ROOT/'firmware/src/app/ui.c').read_text()
 mutants=[
- ('missing-cue','k ? "END" : "EMPTY"','k ? "END" : ""','EMPTY_SONG_ACTION_CUE_MISSING'),
+ ('missing-cue','"NEW BAR", k == ui.song_sel','"", k == ui.song_sel','EMPTY_SONG_ACTION_CUE_MISSING'),
  ('unreadable-selection','if(k==ui.song_sel)cv_rect(4,y+2,2,7,UI_N_AMBER);','if(k==ui.song_sel){cv_rect(4,y+2,2,7,UI_N_AMBER);cv_rect(48,y,185,11,C_WHITE);}','SONG_SELECTED_CONTRAST_MISSING')]
 for name,anchor,replacement,marker in mutants:
     if s.count(anchor)!=1:raise SystemExit('missing/duplicate SONG mutation anchor: '+name)

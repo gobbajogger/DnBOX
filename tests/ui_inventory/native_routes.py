@@ -45,6 +45,21 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def require_fault_title_contrast(image, name):
+    def luminance(rgb):
+        use = [c / 255 for c in rgb]
+        linear = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in use]
+        return sum(c * weight for c, weight in zip(linear, (.2126, .7152, .0722)))
+    background = luminance(image.getpixel((0, 8)))
+    legible = 0
+    for y in range(8, 24):
+        for x in range(70, 170):
+            value = luminance(image.getpixel((x, y)))
+            legible += (max(value, background) + .05) / (min(value, background) + .05) >= 4.5
+    if legible < 20:
+        raise ValueError(f"unreadable diagnostic title: {name}")
+
+
 def compile_fixture(tmp):
     src = (SRC / "app/main_fm1.c").read_text()
     ota_show = exact_function((SRC / "x0x.c").read_text(), "static void ota_show(uint32_t step, int32_t code)")
@@ -125,16 +140,39 @@ def compare(tmp, output):
     reference["safe-retry-without-crash"] = retry
     reference["safe-after-failed-update"] = reference["boot-safe-crash-core-1"]
     reference["safe-retry-after-failed-update"] = reference["boot-safe-retry"]
+    reference["boot-safe-update-available"] = reference["boot-safe-crash-core-1"]
+    reference["boot-crash-diagnostics-light"] = reference["boot-crash-diagnostics"]
     paths = {p.stem:p for p in tmp.glob("*.rgb565")}
     if paths.keys() != reference.keys():
         raise ValueError("unexpected state inventory: " + str(paths.keys() ^ reference.keys()))
     result = {}
     for name, path in sorted(paths.items()):
         img = board_image(path)
-        if img.tobytes() != reference[name].tobytes():
+        expected = reference[name]
+        # Copy changes are intentional inside these bands. Keep the archived
+        # pixel oracle for everything outside, including the PLAY retry row.
+        safe = name.startswith(("boot-safe", "safe-retry", "safe-after"))
+        if name.startswith("hardware-calibration-"):
+            bands = ((80, 159),)
+        elif name in CLEAR:
+            bands = ((100, 142),)
+        elif name.startswith("boot-crash-diagnostics"):
+            bands = ((8, 168),)
+            require_fault_title_contrast(img, name)
+        elif name == "boot-update-failed":
+            bands = ((124, 140),)
+        elif safe:
+            bands = ((52, 68), (142, 158))
+        else:
+            bands = ()
+        masked = img.copy()
+        for lo, hi in bands:
+            section = (0, lo, 240, hi)
+            masked.paste(expected.crop(section), (0, lo))
+        if masked.tobytes() != expected.tobytes():
             raise ValueError(f"native frame or reference geometry changed: {name}")
         result[name] = sha(img.tobytes())
-        if name not in ARCHIVED:
+        if bands or name not in ARCHIVED:
             img.save(output / (name + ".png"), optimize=True)
     return result
 
@@ -215,12 +253,12 @@ def main(output):
     report = dict(status="PASS", evidenceKind="Complete production wrappers with modeled board endpoints",
                   startup="Complete fm1_cstart control flow with RAM linker regions, through the fm1_main RAM-only prefix to the end of its crash notice, or the complete safe-mode branch.",
                   functions=["fm1_cstart", "lcd_init", "panel_setup", "safe_main", "fm1_fault", "enter_uboot"],
-                  geometry="All pixels equal independently archived frames or their explicitly composed references.",
+                  geometry="Unchanged regions equal independently archived frames or their composed references. Revised recovery and calibration text bands are captured separately.",
                   failedUpdateRepaintNegativeControl=no_repaint,
                   waveFallback=waveform, geometryNegativeControl=negative, archivedFrames=len(ARCHIVED), additionalFrames=len(frames)-len(ARCHIVED),
                   rgbSha256=frames, inputSha256={p:sha((ROOT/p).read_bytes()) for p in inputs})
     (output / "report.json").write_text(json.dumps(report, indent=2)+"\n")
-    print(f"PASS {len(frames)} actual 240x240 host frames, {len(ARCHIVED)} exact archive matches")
+    print(f"PASS {len(frames)} actual 240x240 host frames, archived regions and changed copy bands")
 
 
 if __name__ == "__main__":

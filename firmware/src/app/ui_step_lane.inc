@@ -54,7 +54,14 @@ static int step_lane_read(const step_lane_context_t *c,int step,int *conditional
         if(c->part<NKIT)return value?value:sm_get(c->pat->drum[c->part].accent,step)?127:seq.accent_q7;
         if(c->part==PART_BRK)return value;
         return bstep_velocity(&c->pat->bass[c->part-PART_303A].step[step]);
-    } else if(c->kind==UI_LANE_PITCH && part_is_303(c->part))return c->pat->bass[c->part-PART_303A].step[step].note;
+    } else if(c->kind==UI_LANE_PITCH && part_is_303(c->part)) {
+        const bpart_t *bass=&c->pat->bass[c->part-PART_303A];
+        if (bstep_gate(&bass->step[step])==G_TIE) {
+            step=note_start_of(bass,step);
+            if (step<0) return -1;
+        }
+        return bass->step[step].note;
+    }
     return value;
 }
 /* SEQ + a held step + K3 (FM-1 ALGO) edits the visible stored lane.
@@ -124,13 +131,13 @@ static int step_lane_has_note(int part,int voice,int step)
 {
     const pattern_t *pat=pat_of(part);
     if(part<NKIT)return sm_get(pat->drum[part].hit[voice],step);
-    if(part_is_303(part))return bstep_gate(&pat->bass[part-PART_303A].step[step])!=G_REST;
+    if(part_is_303(part))return note_start_of(&pat->bass[part-PART_303A],step)>=0;
     return step<16 && !!(pat->brk.steps&(1u<<step));
 }
 typedef struct {
     int16_t value[16];
     uint16_t notes;
-    int maximum;
+    int maximum, held_chance;
 } step_lane_snapshot_t;
 
 /* Take the same coherent view for the strip and its redraw signature. Release
@@ -143,10 +150,18 @@ static void step_lane_snapshot(step_lane_snapshot_t *snapshot,int kind)
     step_lane_prepare(&context,part,voice,kind);
     snapshot->maximum=context.maximum;
     snapshot->notes=0;
+    snapshot->held_chance=-1;
+    int base=part==PART_BRK?0:step_of(0);
+    int len=part<NKIT?context.pat->drum[part].len :
+            part==PART_BRK?16:context.pat->bass[part-PART_303A].len;
+    int held=kind==UI_LANE_CHANCE?held_any_step():-1;
     for(int c=0;c<16;c++) {
-        int conditional,step=part==PART_BRK?c:step_of(c);
+        int conditional,step=base+c;
+        snapshot->value[c]=-1;
+        if(step>=len)continue;
         snapshot->value[c]=(int16_t)step_lane_read(&context,step,&conditional);
         if(step_lane_has_note(part,voice,step))snapshot->notes|=(uint16_t)(1u<<c);
+        if(step==held)snapshot->held_chance=snapshot->value[c];
     }
     if(part==PART_BRK)plat_cq_unlock(guard);
 }
@@ -161,7 +176,19 @@ static UI_DRAW void draw_step_lane(void)
     int is_break=ui.part==PART_BRK;
     step_lane_snapshot_t snapshot;step_lane_snapshot(&snapshot,kind);
     cv_rect(0,69,240,13,SOUND_FACE); /* replace only the old footer, preserve four knobs */
-    cv_text(is_break ? 4 : 2,69,&FONT_T,labels[kind],SOUND_GRAY);
+    const char *label=labels[kind];
+    char chance[12];
+    if(snapshot.held_chance>=0) {
+        char *q=put_s(chance,"CH ");
+        int value=snapshot.held_chance;
+        if(value>100) {
+            int a,b;
+            prob_cond(value-PROB_COND,&a,&b);
+            put_i(put_s(put_i(q,a),":"),b);
+        } else put_s(put_i(q,value),"%");
+        label=chance;
+    }
+    cv_text(is_break ? 4 : 2,69,&FONT_T,label,SOUND_GRAY);
     /* BREAK's playback position remains visible even when the step is a rest. */
     if(is_break && seq.playing) {
         unsigned phase=eng_step[TRK_BRK];
@@ -171,8 +198,15 @@ static UI_DRAW void draw_step_lane(void)
         int maximum=snapshot.maximum,value=snapshot.value[c];
         int x=is_break ? 69 + c * 10 : seq_col_x(c) + SEQ_CELL_W / 2;
         uint16_t ink=(snapshot.notes & (1u<<c))?part_col():SOUND_LINE;
+        if(value<0) {cv_rect(x-1,78,3,1,SOUND_LINE);continue;}
+        if(kind==UI_LANE_PAN) {
+            int at=x-3+(value*6+maximum/2)/maximum;
+            cv_rect(x-3,77,7,1,SOUND_LINE);
+            cv_rect(x,76,1,3,SOUND_GRAY);
+            cv_rect(at,75,1,5,ink);
+            continue;
+        }
         cv_rect(x,72,1,8,SOUND_LINE);
-        if(value<0) {cv_rect(x-1,78,3,1,SOUND_GRAY);continue;}
         if(kind==UI_LANE_CHANCE && value>100) {box(x-2,72,5,7,ink);continue;}
         if(value>maximum)value=maximum;
         int h=(value*7+maximum/2)/maximum;

@@ -332,6 +332,12 @@ static const uint16_t s1_rate_ticks[ARP_S1_RATE_COUNT] = {
 };
 static const uint8_t arp_ticks[ARP_NSPEED] = {48, 36, 32, 24, 18, 16, 12, 8, 6, 3};
 
+unsigned engine_arp_period_ticks(unsigned speed, unsigned s1_rate)
+{
+    if (s1_rate && s1_rate <= ARP_S1_RATE_COUNT) return s1_rate_ticks[s1_rate - 1];
+    return 8u * arp_ticks[speed < ARP_NSPEED ? speed : ARP_SPEED_1_16];
+}
+
 void engine_arp_s1_select(engine_arp_cfg *c, unsigned rate)
 {
     if (!rate || rate > ARP_S1_RATE_COUNT) return;

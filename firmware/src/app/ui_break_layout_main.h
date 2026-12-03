@@ -30,44 +30,61 @@ static void break_layout_main(int band)
     uint16_t col=part_col();
     char t[40],*q;
     engine_brk_state(&slice,&bank,&div,&running);
-    int audition=engine_brk_held()!=0,active=running||audition;
+    int audition=engine_brk_held()!=0,active=running||audition, pending[2], previous[2];
+    int slots[2];
+    for(int b=0;b<2;b++)slots[b]=engine_brk_display_slot(b,&pending[b],&previous[b]);
+    int highlight=active&&!previous[0]&&bank==0;
     if(count<1)count=1;
     int page=ui.brk_page*8<count?ui.brk_page:(count-1)/8;
-    if(!ui.outline_ok||ui.outline_slot!=bp->slot_a||
-       ui.outline_revision!=engine_brk_outline_revision(0)){
+    if(!ui.outline_ok||ui.outline_revision!=engine_brk_outline_revision(0))
         ui.outline_ok=(uint8_t)engine_brk_outline_snapshot(0,ui.outline,232,&ui.outline_revision);
-        ui.outline_slot=bp->slot_a;
-    }
     /* Eight real A-owned slices. Labels have a separate ink band below80. */
     for(int c=0;c<8;c++){
         int local=page*8+c,x=9+c*222/8,w=(c+1)*222/8-c*222/8;
-        if(active&&bank==0&&slice==local)cv_rect(x,32-off,w-1,45,dim(col,5));
-        if(local<count)put_i(t,local+1);else put_s(t,"-");
-        text_c(x+w/2,vc(&FONT_T,83-off,10),&FONT_T,t,active&&bank==0&&slice==local?C_WHITE:C_GRAY);
+        if(local>=count){
+            cv_rect(x+w/2-1,88-off,3,1,C_LINE);
+            continue;
+        }
+        if(highlight&&slice==local)cv_rect(x,32-off,w-1,45,dim(col,5));
+        put_i(t,local+1);
+        text_c(x+w/2,vc(&FONT_T,83-off,10),&FONT_T,t,highlight&&slice==local?C_WHITE:C_GRAY);
         if(c)cv_rect(x,32-off,1,45,C_LINE);
     }
-    cv_rect(9,54-off,222,1,C_LINE);
+    cv_rect(9,54-off,count<8?count*222/8:222,1,C_LINE);
     for(int x=0;x<222&&ui.outline_ok;x++){
         int local=page*8+x*8/222;
         int source_x=(page*8*232+x*8*232/222)/count;
         int h=local<count&&source_x<232?ui.outline[source_x]*21/255:0;
-        if(h)cv_rect(9+x,54-off-h,1,2*h+1,active&&bank==0&&slice==local?C_WHITE:col);
+        if(h)cv_rect(9+x,54-off-h,1,2*h+1,highlight&&slice==local?C_WHITE:col);
     }
     for(int b=0;b<2;b++){
-        const char *name=ns?names[(b?bp->slot_b:bp->slot_a)%ns]:"none";
+        const char *name=slots[b]>=0&&slots[b]<ns?names[slots[b]]:"NONE";
         break_layout_fit_name(t,sizeof t,b?"B ":"A ",name,106);
         text_c(b?177:63,vc(&FONT_T,99-off,11),&FONT_T,t,active&&bank==b?C_WHITE:C_HI);
         if(active&&bank==b)cv_rect(b?124:10,111-off,106,1,col);
     }
-    q=put_i(put_s(t,"A "),page*8+1);q=put_i(put_s(q,"-"),count<8?count:page*8+8);put_i(put_s(q," / "),count);
+    q=put_i(put_s(t,"A SLICES "),page*8+1);q=put_i(put_s(q,"-"),count<8?count:page*8+8);put_i(put_s(q,"/"),count);
     cv_text(10,vc(&FONT_T,114-off,10),&FONT_T,t,C_GRAY);
-    q=put_s(t,ui.brk_count_target?"EDIT B ":"EDIT A ");put_i(q,(int)brk_slice_count(bp,ui.brk_count_target));
+    q=put_s(t,ui.brk_count_target?"COUNT B ":"COUNT A ");put_i(q,(int)brk_slice_count(bp,ui.brk_count_target));
     text_r(230,vc(&FONT_T,114-off,10),&FONT_T,t,C_GRAY);
-    t[0]=0;
-    if(count!=(int)brk_slice_count(bp,0))put_s(t,"PENDING");
-    else if(active){q=put_s(t,audition?"LIVE A ":bank?"PLAY B ":"PLAY A ");put_i(q,slice+1);}
-    cv_text(10,vc(&FONT_T,126-off,10),&FONT_T,t,C_HI);
-    text_r(230,vc(&FONT_T,126-off,10),&FONT_T,"MORE",C_HI);
+    int status_y=vc(&FONT_T,126-off,10), waiting=pending[0]||pending[1];
+    if(waiting){
+        int target=pending[1]&&!pending[0];
+        int old=target?engine_brk_count(1):count;
+        int next=(int)brk_slice_count(bp,target);
+        q=put_s(t,pending[0]&&pending[1]?"A+B ":target?"B ":"A ");
+        if(old!=next&&!(pending[0]&&pending[1]))
+            put_i(put_s(put_i(q,old),">"),next);
+        else put_s(q,"PENDING");
+        cv_text(10,status_y,&FONT_T,t,C_HI);
+    }
+    if(active){
+        q=put_s(t,previous[bank]?(bank?"TAIL B ":"TAIL A "):audition?"LIVE A ":bank?"PLAY B ":"PLAY A ");
+        put_i(q,slice+1);
+        if(waiting)text_c(120,status_y,&FONT_T,t,C_HI);
+        else cv_text(10,status_y,&FONT_T,t,C_HI);
+    }
+    text_r(230,status_y,&FONT_T,UI_CAP_SEL " MORE",C_HI);
     /* Same physical panel crosses the strip boundary; no buffer repartition. */
     night_panel(3,146-off,234,64,0);
     /* Keep Q descenders above the main/knob strip boundary at y158. */
@@ -83,11 +100,12 @@ static void break_layout_footer(void)
     if(count<1)count=1;
     for(int i=0;i<16;i++){
         int x=sequence?64+i*10:9+i*14,on=(bp->steps>>i)&1u;char t[4];
-        /* SEQ's 10 px columns: number the beat starts (1 5 9 13), not 10-16 jammed together */
-        put_i(t,i+1);if(!sequence || !(i&3))text_c(x+5,vc(&FONT_T,(sequence?211:214)-KNOB_Y,9),&FONT_T,t,C_GRAY);
+        /* Use a short beat mark above SEQ's slice numerals, not two rows of digits. */
+        if(sequence){if(!(i&3))cv_rect(x+4,213-KNOB_Y,2,3,C_HI);}
+        else {put_i(t,i+1);text_c(x+5,vc(&FONT_T,214-KNOB_Y,9),&FONT_T,t,C_GRAY);}
         if(bp->slice[i])put_i(t,(bp->slice[i]-1)%count+1);else put_s(t,"-");
         text_c(x+5,vc(&FONT_T,(sequence?219:224)-KNOB_Y,9),&FONT_T,t,bp->slice[i]?(on?C_HI:C_DIM):C_DIM);
         if(!sequence)cv_rect(x,234-KNOB_Y,11,4,i==ph?C_WHITE:on?part_col():C_LINE);
-        if((locks>>i)&1u)cv_rect(x+4,238-KNOB_Y,3,2,C_AMB);
+        if((locks>>i)&1u)cv_rect(x+4,(sequence?217:236)-KNOB_Y,3,2,C_AMB);
     }
 }

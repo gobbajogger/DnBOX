@@ -3,15 +3,18 @@
 /* Physical panel: which matrix button / encoder carries which printed label (plat.h's
  * B_* / EN_*). HARDWARE CALIBRATION (hold OCT- and OCT+ while powering on) asks for each
  * label in turn; the table is kept in flash (OBJ_PANEL) and in .noinit. */
-static const char *const B_NAME[NB] = {"FX", "SEL", "ENV", "LFO", "EDIT", "GLO", "HOME", "SAVE",
-                                        "ARP", "SEQ", "PLAY", "REC", "OCT-", "OCT+"};
-static const char *const E_NAME[NE] = {"SELECT", "ALGORITHM", "PRESETS", "KNOB 1", "KNOB 2",
-                                        "KNOB 3", "KNOB 4"};
 #if BOARD_SMK37
+static const char *const B_NAME[NB] = {"FX", "SCALE", "CHORD", "NOTE REPEAT", "PARA", "GLOBE", "PATCH", "BT",
+                                      "ARP", "SEQ", "SEQ PLAY", "SEQ REC", "OCTAVE-", "OCTAVE+"};
+static const char *const E_NAME[NE] = {"K2", "K3", "K4", "K5", "K6", "K7", "K8"};
 #define PANEL_MAGIC 0x50584E53u          /* "SNXP" (SMK-37 Pro): an FM-1 table never loads here */
 #define PANEL_NBTN FM1_NBTN              /* matrix buttons (smk_input.h ids 0..17) */
 #define PANEL_NENC FM1_NENC              /* encoders K1..K8 (0..7) */
 #else
+static const char *const B_NAME[NB] = {"FX", "SEL", "ENV", "LFO", "EDIT", "GLO", "HOME", "SAVE",
+                                      "ARP", "SEQ", "PLAY", "REC", "OCT-", "OCT+"};
+static const char *const E_NAME[NE] = {"SELECT", "ALGORITHM", "PRESETS", "KNOB 1", "KNOB 2",
+                                      "KNOB 3", "KNOB 4"};
 #define PANEL_MAGIC 0x50414E35u          /* "PAN5": Felucca's layout, so its calibration stays valid */
 #define PANEL_NBTN 14u
 #define PANEL_NENC 7u
@@ -79,6 +82,12 @@ static void panel_init(void)
 }
 
 #define SETUP_IDLE_MS 30000u
+static void panel_setup_progress(unsigned step)
+{
+    char progress[] = {'0' + step / 10, '0' + step % 10, '/', '0' + (NB + NE) / 10, '0' + (NB + NE) % 10, 0};
+    draw_text_box(0, 143, 240, &FONT_S, progress, C_GRAY, 1);
+}
+
 static void panel_setup(void)
 {
     uint32_t i, used = 0, t0 = fm1_ms;
@@ -95,6 +104,7 @@ static void panel_setup(void)
         uint32_t p = 0, id;
         draw_text_box(0, 80, 240, &FONT_S, "PRESS", C_GRAY, 1);
         draw_text_box(0, 100, 240, &FONT_M, B_NAME[i], C_WHITE, 1);
+        panel_setup_progress(i + 1);
         t0 = fm1_ms;
         while (!(p & ~used)) {
             fm1_wdt_feed();
@@ -118,6 +128,7 @@ static void panel_setup(void)
         int32_t st = 0;
         draw_text_box(0, 80, 240, &FONT_S, "TURN RIGHT", C_GRAY, 1);
         draw_text_box(0, 100, 240, &FONT_M, E_NAME[i], C_WHITE, 1);
+        panel_setup_progress(NB + i + 1);
         for (e = 0; e < PANEL_NENC; e++)
             fm1_enc_take(e);
         t0 = fm1_ms;
@@ -138,10 +149,15 @@ static void panel_setup(void)
         fm1_enc_take(e);
     }
     panel.magic = PANEL_MAGIC;
-    plat_store_save(OBJ_PANEL, &panel, sizeof panel);
+    int saved = plat_store_save(OBJ_PANEL, &panel, sizeof panel) == 0;
     lcd_fill(0, 0, 240, 240, C_BLACK);
+    draw_text_box(0, 100, 240, &FONT_S, saved ? "CALIBRATION SAVED" : "COULD NOT SAVE", C_WHITE, 1);
+    fm1_delay_ms(700);
     return;
 timeout:
     panel = old;
     lcd_fill(0, 0, 240, 240, C_BLACK);
+    draw_text_box(0, 100, 240, &FONT_S, "CALIBRATION TIMED OUT", C_WHITE, 1);
+    draw_text_box(0, 126, 240, &FONT_S, "PREVIOUS MAP KEPT", C_GRAY, 1);
+    fm1_delay_ms(700);
 }

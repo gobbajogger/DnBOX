@@ -217,7 +217,7 @@ typedef struct {
     int8_t held_step;
     uint8_t held_step_part, held_step_pat; /* owner at key-down; a pattern can change before key-up */
     uint8_t step_edited;
-    uint8_t paste_src[NPARTS];        /* source slots chosen with a paste target; stable through confirmation */
+    uint8_t paste_src[NPARTS];        /* slot snapshot for the pending paste or all-parts clear */
     uint8_t step_preview, step_preview_note;              /* the held step is sounding (only while stopped) */
     uint8_t step_created;              /* the press turned the held step on (its release keeps it) */
     int8_t brk_held;                   /* BREAK: the white key (16th) held, -1 none */
@@ -259,7 +259,7 @@ typedef struct {
     uint32_t turn_t;                   /* the last encoder turn */
     uint8_t outline[232];              /* the break loop's outline */
     uint32_t outline_revision;
-    uint8_t outline_ok, outline_slot;
+    uint8_t outline_ok;
     uint8_t song_sel;                  /* the SONG screen's bar */
 } ui_t;
 /* UI state fits normal zeroed RAM; preserve the pool reserve for audio. */
@@ -831,9 +831,9 @@ static const x0x_param_t *pref_desc(pref_t r)
     case R_CKCH: return &CKCH_P;
     case R_CLKSRC: return &CLKSRC_P;
     case R_BTSTAT: return &BTSTAT_P;
-    case R_BTNAME: {                                   /* read only: the name it advertises */
+    case R_BTNAME: {                                   /* read only: connected peers */
         static const char *nm[1];
-        static const x0x_param_t d = {"NAME", 0, 0, nm};
+        static const x0x_param_t d = {"PEERS", 0, 0, nm};
         nm[0] = plat_ble_name()[0] ? plat_ble_name() : "-";
         return &d;
     }
@@ -1281,12 +1281,26 @@ static const char *pref_name(pref_t r)
     /* Presentation only: breaks.c keeps BB Gen's short ids (find_ref keys); the page spells them out. */
     if(((r.kind==R_ENG && r.a==T_BRK) || r.kind==R_BRKSET) && d) {
         static const char *const BRK_ID[]={"Cmplx","Rtg2x","Rtg3x","Rtg4x","Rtg8x","BChnc","A Len","B Len"};
-        static const char *const BRK_SHOW[]={"Complexity","Retrig 2x","Retrig 3x","Retrig 4x","Retrig 8x","B Chance","A Length","B Length"};
-        for(unsigned i=0;i<sizeof BRK_ID/sizeof *BRK_ID;i++)if(name_is(d,BRK_ID[i]))return BRK_SHOW[i];
+        static const char *const BRK_SHOW[]={"Complexity","Retrig 2x","Retrig 3x","Retrig 4x","Retrig 8x","Select B","A Length","B Length"};
+        for(unsigned i=0;i<sizeof BRK_ID/sizeof *BRK_ID;i++)if(name_is(d,BRK_ID[i])) {
+            int retrig_strip=i>=1&&i<=4&&ui.view==V_SEQ&&ui.overlay==O_NONE&&!ui.help&&!list_naming;
+            return BRK_SHOW[i]+(retrig_strip?7:0);
+        }
     }
     static const char *const SEQN[6] = {"LENGTH", "RATE", "LENGTH", "RATE", "DIRECTION", "TRANSPOSE"};
-    if (r.kind == R_ENG && r.a == T_303)
-        return ui_original_name((unsigned)engine_bass_sound_bank(&proj.sound,r.b),r.c);
+    if (r.kind == R_ENG && r.a == T_303) {
+        int bank = engine_bass_sound_bank(&proj.sound, r.b);
+        if (list_naming && bank == ORIGINAL_SOUND_MIAMI) {
+            switch (r.c) {
+            case 0: return "CARRIER WAVE";
+            case 1: return "CARRIER LEVEL";
+            case 5: return "XMOD LEVEL";
+            case 6: return "XMOD WAVE";
+            default: break;
+            }
+        }
+        return ui_original_name((unsigned)bank, r.c);
+    }
     if (r.kind >= R_DLEN && r.kind <= R_BTRANS)       /* SEQ: the part's own; a list elsewhere: whose */
         return ui.view == V_SEQ ? SEQN[r.kind - R_DLEN] : PATN[r.kind - R_DLEN][r.a & 1];
     if (r.kind == R_ENG && r.a == T_MIX && ui.view == V_MIX && r.c < MX_NPARAMS)
@@ -1316,8 +1330,6 @@ static const char *pref_name(pref_t r)
         default: break;
         }
     }
-    if (r.kind == R_BRKSET && r.c == BRK_BCHANCE)
-        return "B CHANCE";
     if (r.kind == R_ENG && (r.a == T_909 || r.a == T_808) && r.b < NDRUM && ui.view == V_MIX && ui.overlay == O_LIST) {
         static char t[24];                             /* MIX's list: whose track ("909 BD LEVEL") */
         put_s(put_s(put_s(put_s(t, r.a == T_909 ? "909 " : "808 "), dv_voice_name(r.a, r.b)), " "), d ? d->name : "");
@@ -1621,8 +1633,7 @@ X0X_COLD static void pref_value_of(pref_t r, int v, char *num, char *unit)
         if (r.a == T_MST) {                              /* the master formats itself: "-12dB" */
             char t[16], *q = t;
             if (r.c == MST_COMP1 && !v && engine_master_get(MST_RATIO)) {
-                put_s(num, "0");
-                put_s(unit, "%");
+                engine_master_format(MST_RATIO, num);
                 return;
             }
             engine_master_format(r.c, t);
@@ -2226,9 +2237,9 @@ static void describe_pages(pages_t *out, page_query_t *query, int view, int p, i
 #endif
     case V_SONG:
         do { static const pref_t refs[4] = {PR(R_SBAR, 0, 0, 0), PR(R_SPAT, PART_909, 0, 0), PR(R_SPAT, PART_808, 0, 0), PR(R_SPAT, PART_BRK, 0, 0)};
-            add_page_refs(emit, "BAR", refs, 0, 0); } while (0);
+            add_page_refs(emit, "EDIT BAR", refs, 0, 0); } while (0);
         do { static const pref_t refs[4] = {PR(R_SBAR, 0, 0, 0), PR(R_SPAT, PART_303B, 0, 0), PR(R_SPAT, PART_303A, 0, 0), PR(R_SREP, 0, 0, 0)};
-            add_page_refs(emit, "BAR", refs, 0, 0); } while (0);
+            add_page_refs(emit, "EDIT BAR", refs, 0, 0); } while (0);
         break;
     default: break;
     }
@@ -2507,6 +2518,9 @@ static void open_global(void)
 /* ================================================================ questions === */
 static void ask(int act, int arg, const char *q1, const char *q2)
 {
+    if (act == ACT_CLEAR_PAT)
+        for (int part = 0; part < NPARTS; ++part)
+            ui.paste_src[part] = seq.ppat[part];
     ui.ask_act = (uint8_t)act;
     ui.ask_overlay = ui.overlay;
     ui.ask_arg = (uint16_t)arg;
@@ -2639,7 +2653,9 @@ static int perf_save_busy(void);
 #define HELP_LINES 6
 /* Help-card titles use printed legends on SMK; FM-1 retains its panel names.
  * Host tests can select the SMK captions without enabling hardware dependencies. */
-#if X0X_SMK_CAPTIONS
+#if BOARD_SMK37 && !defined(X0X_HOST)
+static const char *btn_label(int i) { return B_NAME[i]; }
+#elif X0X_SMK_CAPTIONS
 static const char *const BTN_LABEL[NB] = {"FX", "SCALE", "CHORD", "NOTE REPEAT", "PARA", "GLOBE", "PATCH", "BT", "ARP", "SEQ", "SEQ PLAY", "SEQ REC", "OCTAVE-", "OCTAVE+"};
 static const char *btn_label(int i) { return BTN_LABEL[i]; }
 #elif defined(X0X_HOST)
@@ -2655,8 +2671,15 @@ static UI_DRAW int help_lines(int b, const char *l[HELP_LINES])
     int n = 0, gen = ui.view == V_GEN, kbd = is_303() && ui.rec;
 #define L(s) (l[n++] = (s))
     switch (b) {
-    case B_FX: L("REVERB / DELAY"); L("TAPE / KIT DRIVE"); L("TAP: NEXT PAGE"); break;
-    case B_SEL: L("TAP: LIST"); L("LIST: ACTIVATE"); L("CONFIRM: YES"); break;
+    case B_FX: L("REVERB / DELAY"); L("TAP: NEXT PAGE"); break;
+    case B_SEL:
+        L("TAP: LIST"); L("LIST: ACTIVATE"); L("CONFIRM: YES");
+        if (ui.view == V_SEQ
+#if X0X_ARP_HOOKS
+            && !arp_seq_page()
+#endif
+            ) L("SEQ + " UI_CAP_SEL ": STEP LANE");
+        break;
     case B_ENV:
         if (is_303()) { L("HOLD + KEY: ACCENT"); if (kbd) L("REC + " UI_CAP_OCT ": REST"); }
         else if (is_drum()) { L("HOLD + WHITE KEY: ACCENT"); L("HOLD + BLACK KEY: LOUD HIT"); }
@@ -2708,7 +2731,14 @@ static UI_DRAW int help_lines(int b, const char *l[HELP_LINES])
         L("TAP: NEXT PAGE");
         break;
     case B_SEQ:
+#if X0X_ARP_HOOKS
+        if (arp_seq_page()) {
+            L("PAD: ARP STEP ON / OFF"); L("HOLD PAD: ARP STEP EDIT"); L("TAP: NEXT PAGE");
+            break;
+        }
+#endif
         L("STEP LENGTH / RATE"); L("TAP: NEXT PAGE"); L("STEP + " UI_CAP_SELECT ": CHANCE");
+        L("SEQ + " UI_CAP_SEL ": STEP LANE"); L("SEQ + STEP + " UI_CAP_ALGO ": EDIT LANE");
         if (is_303()) L("STEP + " UI_CAP_ALGO ": VELOCITY");
         break;
     case B_PLAY: L("START / STOP"); L(UI_CAP_HOME " + " UI_CAP_PLAY ": REDO"); break;
@@ -2719,6 +2749,9 @@ static UI_DRAW int help_lines(int b, const char *l[HELP_LINES])
     case B_OCTDN:
     case B_OCTUP:
         if (gen) L(b == B_OCTUP ? "NEW 303 LINE" : "MUTATE LINE");
+#if X0X_ARP_HOOKS
+        else if (arp_seq_page()) { L("HOLD PAD: ARP STEP OCTAVE"); if (kbd_on()) L("KEYBOARD OCTAVE"); }
+#endif
         else if (kbd) { L("KEYBOARD OCTAVE"); L(UI_CAP_LFO "+" UI_CAP_OCT ": TIE"); L(UI_CAP_ENV "+" UI_CAP_OCT ": REST"); }
         else if (ui.view == V_HOME || ui.view == V_SONG) L(b == B_OCTUP ? "PATTERNS 17-32" : "PATTERNS 1-16");
         else {
@@ -3365,6 +3398,12 @@ static void set_view(int v);
 X0X_COLD static void run_action(int act, int arg)
 {
     char t[28];
+    if (act == ACT_CLEAR_PAT)
+        for (int part = 0; part < NPARTS; ++part)
+            if (seq.ppat[part] != ui.paste_src[part]) {
+                say("PATTERNS CHANGED: RETRY", 0);
+                return;
+            }
     if (act == ACT_CLEAR_PART || act == ACT_CLEAR_PAT || act == ACT_COPY) record_finish();
     switch (act) {
     case ACT_HOME_LIVE:
@@ -3374,8 +3413,7 @@ X0X_COLD static void run_action(int act, int arg)
     case ACT_SAVE: save_project(); break;
     case ACT_LOAD: (void)ui_project_load(); break;
     case ACT_CLEAR_PART: {
-        /* Low byte: part. High byte, when set: pattern index + 1. High byte 0
-         * keeps SAVE+REC on the part's current pattern. */
+        /* Low byte: part. High byte, when set: pattern index + 1. */
         int part = arg & 0xFF, spec = (arg >> 8) & 0xFF, pat;
         char msg[48];
         if ((unsigned)part >= NPARTS)
@@ -3397,8 +3435,9 @@ X0X_COLD static void run_action(int act, int arg)
     case ACT_CLEAR_PAT: {
         int i;
         for (i = 0; i < NPARTS; i++) {
-            clear_part(pat_of(i), i);
-            clear_lanes(seq.ppat[i], i);
+            int pat = ui.paste_src[i];
+            clear_part(&proj.pat[pat], i);
+            clear_lanes(pat, i);
         }
         mark_dirty();
         say("PATTERN CLEARED", 0);
@@ -3709,6 +3748,7 @@ static UI_DRAW uint32_t original_preview_values(pref_t r, int value, unsigned ki
     for (unsigned id = 0; id < original_sound_count(kind); id++) if (relevant & (1u<<id)) {
         pref_t ref = PR(R_ENG,T_303,r.b,id);
         int q = lock_step() >= 0 ? lock_of(ref,lock_step()) : motion_now(ref);
+        if (q < 0) q = engine_bass_mod_value(r.b, (int)id);
         if (q >= 0) { preview[id] = (uint8_t)q; mask |= 1u<<id; }
     }
     if ((relevant & (1u<<r.c)) && value != cell[r.c]) { preview[r.c]=(uint8_t)value; mask |= 1u<<r.c; }
@@ -3863,6 +3903,9 @@ static int held_any_step(void)
 {
     if (!steps_view() || ui.overlay != O_NONE)
         return -1;
+#if X0X_ARP_HOOKS
+    if (arp_seq_page()) return -1;   /* the ARP step editor owns these pads */
+#endif
     if (is_303())
         return ui.rec ? -1 : ui.held_step;
     return is_drum() ? held_drum_step() : held_break_step();
@@ -3923,7 +3966,9 @@ static uint32_t lock_marks(int t, int v, int base)
     int k, c;
     for (k = 0; k < NLANE; k++) {
         const lane_t *l = &proj.arr.lane[k];
-        if (!l->used || motion_parked_bass(l->t) || l->part != ui.part || l->pat != seq.ppat[ui.part] || (t >= 0 && l->t != t) ||
+        /* Chance, velocity, chord pitches, parked automation and note sound
+         * identities live in the same pool but do not lock a knob. */
+        if (!l->used || l->t >= NTARGETS || l->part != ui.part || l->pat != seq.ppat[ui.part] || (t >= 0 && l->t != t) ||
             (v >= 0 && l->v != v))
             continue;
         for (c = 0; c < 16; c++)
@@ -4495,6 +4540,7 @@ void ui_brk_page_keys(unsigned keys, int allowed)
  * part. Hold the source pad and press the target pad to copy that part.
  * Release GLOBE with no pad and it still opens settings. */
 static int glo_key = -1, glo_pat = -1, glo_copied;
+static uint8_t glo_part;
 static uint32_t glo_key_edges; /* keys that changed this scan; a source must already be held */
 static void globe_part_reset(void)
 {
@@ -4507,14 +4553,14 @@ static int globe_paste_part(int src, int dst)
 {
     int p;
     char q[28], warning[28];
-    if ((unsigned)src >= NPAT || (unsigned)dst >= NPAT || (unsigned)ui.part >= NPARTS || src == dst)
+    if ((unsigned)src >= NPAT || (unsigned)dst >= NPAT || glo_part >= NPARTS || src == dst)
         return 0;
     for (p = 0; p < NPARTS; p++)
         ui.paste_src[p] = (uint8_t)dst;          /* ACT_COPY skips a part already on dst */
-    ui.paste_src[ui.part] = (uint8_t)src;
-    if (part_used(&proj.pat[dst], ui.part)) {
+    ui.paste_src[glo_part] = (uint8_t)src;
+    if (part_used(&proj.pat[dst], glo_part)) {
         put_i(put_s(q, "PASTE OVER P"), dst + 1);
-        put_s(put_s(warning, part_name(ui.part)), " PART REPLACED");
+        put_s(put_s(warning, part_name(glo_part)), " PART REPLACED");
         ask(ACT_COPY, dst, q, warning);
     } else
         run_action(ACT_COPY, dst);
@@ -4620,12 +4666,13 @@ static UI_DRAW void key_event(int k, int down, int pad_only)
             if (!source_held || glo_key == k) {
                 glo_key = k;
                 glo_pat = wp;
+                glo_part = ui.part;
                 glo_copied = 0;
             } else if (globe_paste_part(glo_pat, wp))
                 glo_copied = 1;
         } else if (k == glo_key) {
             if (!glo_copied && glo_pat >= 0)
-                run_action(ACT_CLEAR_PART, ui.part | ((glo_pat + 1) << 8));
+                run_action(ACT_CLEAR_PART, glo_part | ((glo_pat + 1) << 8));
             globe_part_reset();
         }
         return;
@@ -4828,7 +4875,7 @@ static void list_enter(void)
     if (r.kind != R_ACT)
         return;
     if (r.a == ACT_CLEAR_PAT)
-        ask(ACT_CLEAR_PAT, 0, "CLEAR ALL ACTIVE PARTS", "NOTES + MOTION LOST");
+        ask(ACT_CLEAR_PAT, 0, "CLEAR ALL 5 PARTS", "CURRENT NOTES + MOTION");
     else if (r.a == ACT_RESET)
         ask(ACT_RESET, 0, "RESET PROJECT", "SAMPLES KEPT; EDITS LOST");
     else if (r.a == ACT_LOAD && ui.dirty)
@@ -4986,10 +5033,11 @@ X0X_COLD static void button_tap(int b)
         }
         if (ui.btn & (1u << B_SAVE)) {               /* SAVE + REC: clear this part (asks) */
             char t[24], target[12];
+            int part = ui.part, pat = seq.ppat[part] + 1;
             ui.btn_used |= 1u << B_SAVE;
-            put_s(put_s(t, "CLEAR "), part_name(ui.part));
-            put_i(put_s(target, "PATTERN "), seq.ppat[ui.part] + 1);
-            ask(ACT_CLEAR_PART, ui.part, t, target);
+            put_s(put_s(t, "CLEAR "), part_name(part));
+            put_i(put_s(target, "PATTERN "), pat);
+            ask(ACT_CLEAR_PART, part | (pat << 8), t, target);
             break;
         }
         record_finish();
@@ -5016,6 +5064,9 @@ X0X_COLD static void button_tap(int b)
          * Plain SCALE/SEL and SEQ retain their list/page roles; K2 is separate. */
         if (ui.view==V_SEQ && ui.overlay==O_NONE && !ui.help && (ui.btn & (1u<<B_SEQ)) &&
             plat_ms()-ui.down_t[B_SEQ]<HELP_HOLD) {
+#if X0X_ARP_HOOKS
+            if (arp_seq_page()) break;             /* this page has no pattern lane */
+#endif
             ui_step_lane=(uint8_t)((ui_step_lane+1)%UI_LANE_COUNT);
             ui.btn_used|=1u<<B_SEQ;
             break;
@@ -5119,10 +5170,14 @@ X0X_COLD static void button_tap(int b)
             }
             mark_dirty();
         } else if (kbd_on() && steps_view()) {        /* the keyboard's octave */
-            if (ui.view == V_SEQ && (ui.btn & (1u << B_LFO))) { /* SEQ LFO + OCT: a tie */
+            int write_step = ui.view == V_SEQ;
+#if X0X_ARP_HOOKS
+            write_step = write_step && !arp_seq_page();
+#endif
+            if (write_step && (ui.btn & (1u << B_LFO))) { /* SEQ LFO + OCT: a tie */
                 ui.btn_used |= 1u << B_LFO;
                 bass_write(bidx(), 0, G_TIE);
-            } else if (ui.view == V_SEQ && (ui.btn & (1u << B_ENV))) { /* SEQ ENV + OCT: a rest */
+            } else if (write_step && (ui.btn & (1u << B_ENV))) { /* SEQ ENV + OCT: a rest */
                 ui.btn_used |= 1u << B_ENV;
                 bass_write(bidx(), 0, G_REST);
             } else {
@@ -5133,6 +5188,9 @@ X0X_COLD static void button_tap(int b)
                 put_i(put_s(t, "OCTAVE "), ui.oct);
                 say(t, 0);
             }
+#if X0X_ARP_HOOKS
+        } else if (arp_seq_page()) {                  /* ARP has only one step window */
+#endif
         } else if (ui.view == V_HOME || ui.view == V_SONG) {   /* the pattern bank: 1-16, 17-32 */
             ui.pbank = (uint8_t)up;
             say(up ? "PATTERNS 17-32" : "PATTERNS 1-16", 0);
@@ -5665,6 +5723,12 @@ X0X_COLD static void input_body(void)
             if (i == B_REC || i == B_PLAY)             /* transport acts on the press: timing */
                 button_tap((int)i);
         } else if (!(ui.btn_used & m) && i != B_REC && i != B_PLAY) {
+#if BOARD_SMK37
+            extern uint8_t smk_clip_mode_on(void);
+            if (smk_clip_mode_on() && ui.overlay == O_NONE && !ui.help &&
+                (i == B_SEL || i == B_ENV || i == B_ARP || i == B_LFO))
+                continue;                           /* menu closed while the stage button was held */
+#endif
             button_tap((int)i);
         }
         if (revision != project_revision)
@@ -6191,13 +6255,6 @@ static int matrix_three_rows(void)
 static uint16_t dim(uint16_t c, int t) { return blend(C_BLACK, c, t); }
 
 static int32_t tw(const felucca_font_t *f, const char *s) { return text_w(f, s); }
-/* MIX strip names (38 px pitch): the full page name in the caption face.
- * FONT_T CHICAGO is 34 px, so neighbours keep >= 8 px; no short names. */
-static UI_DRAW void mix_strip_names(const char *nm[NPARTS])
-{
-    for (int pos = 0; pos < NPARTS; pos++) nm[pos] = part_display(part_at(pos));
-}
-
 /* gen_font measures these rows before encoding the bitmap, identically for
  * all codecs. Reading packed bytes as raw alpha would move the baseline. */
 static const capm_t *caps(const felucca_font_t *f)
@@ -6580,15 +6637,6 @@ static part_header_snapshot_t part_header_snapshot;
 
 static void dv_full_title(char *t, int part, int v);
 static void dv_header_battery(int x, int y);
-/* The pickup hint must not erase the previous header's chain/page context. */
-static void header_pickup_detail(char *text,int pending)
-{
-    text[0]=0;
-    if(pending)return;
-    if(seq.chain_a!=seq.chain_b && !seq.song_on)put_s(text,"CHN");
-    else if(steps_view() && steps_len()>16)
-        put_i(put_s(put_i(text,ui.spage*16+1),"-"),ui.spage*16+16);
-}
 static const char *header_save_label(int state)
 {
     return project_storage_unsupported()==2?"!":state==SAVE_QUEUED?queued_save_label():
@@ -6613,8 +6661,16 @@ static UI_DRAW void draw_header(void)
     extern uint8_t smk_clip_mode_on(void);
 #endif
     int clip_mode = 0;
+    int playing = seq.playing, recording = ui.rec, show_stop = 1;
 #if BOARD_SMK37
-    clip_mode = smk_clip_mode_on();
+    uint8_t clip_transport = 0;
+    clip_mode = smk_clip_mode_on() && ui.overlay == O_NONE && !ui.help;
+    if (clip_mode) {
+        clip_transport = smk_clip_transport_state();
+        playing = clip_transport & PLAT_CLIP_PLAY;
+        recording = clip_transport & PLAT_CLIP_REC;
+        show_stop = clip_transport & PLAT_CLIP_PLAY_KNOWN;
+    }
 #endif
     char b[24];
     int32_t x;
@@ -6727,29 +6783,22 @@ static UI_DRAW void draw_header(void)
         }
         int mix_kit=drum_mix_page();
         if(mix_kit>=0)name=pg.title[cur_page()];
-        if(clip_mode)name="LP";
-        if(pickup)name=ui.msg;
+        if(clip_mode)name="CLIP";
         sound_slab(0,0,240,HDR_H,0);
         /* R22 r20 header: engine + voice in the part colour, not a filled badge. */
-        cv_text_clip(4,free_mode&&!pickup&&!clip_mode?4:2,pickup?&FONT_S:free_mode&&!clip_mode?&FONT_T:&FONT_B,name,pickup?C_AMB:mix_kit>=0?DRUM_MIX_ACCENT:part_view()?part_col():SOUND_WHITE,4,125);
-        if((pickup || clip_mode) && ss!=SAVE_SAVED) {
-            const char *label=header_save_label(ss);
-            const felucca_font_t *font=pickup?&FONT_S:&FONT_B;
-            int left=4+tw(font,name)+6,width=tw(&FONT_XS,label)+10;
-            uint16_t ink=ss==SAVE_FAILED?RGB(255,70,70):C_AMB;
-            if(left+width<=130) {
-                box(left,3,width,13,ink);
-                text_c(left+width/2,vc(&FONT_XS,3,13),&FONT_XS,label,C_BLACK);
-            } else if(left+11<=130) {
-                box(left,3,11,13,ink);
-                text_c(left+5,vc(&FONT_XS,3,13),&FONT_XS,ss==SAVE_FAILED?"!":ss==SAVE_QUEUED?"Q":"*",C_BLACK);
-            }
-        }
+        const felucca_font_t *name_font = free_mode && !clip_mode ? &FONT_T : &FONT_B;
+        cv_text_clip(4, free_mode && !clip_mode ? 4 : 2, name_font, name,
+                     clip_mode ? SOUND_WHITE : mix_kit>=0?DRUM_MIX_ACCENT:part_view()?part_col():SOUND_WHITE,
+                     4, pickup ? 76 : 125);
+        if (pickup)
+            cv_text_clip(79,4,&FONT_T,ui.msg,C_AMB,79,128);
 
 #if BOARD_SMK37
         if(clip_mode) {
             extern uint8_t smk_ck_ext(void);
-            cv_text(132,4,&FONT_T,smk_ck_ext()?"EXT":"INT",smk_ck_ext()?C_AMB:SOUND_GRAY);
+            int ext = smk_ck_ext();
+            cv_text(132,4,&FONT_T,!(clip_transport & PLAT_CLIP_HOST) ? "WAIT" : ext ? "EXT" : "INT",
+                    ext ? C_AMB : SOUND_GRAY);
         } else
 #endif
         if(context && edit_step<0)
@@ -6759,18 +6808,14 @@ static UI_DRAW void draw_header(void)
             int header_part=part_view()?ui.part:PART_909;
             int cue=seq_cue_of(&seq,header_part);
             int pending=cue>=0 && cue!=seq.ppat[header_part] && !seq.song_on;
-            char *end=put_i(put_s(pattern,seq.song_on?"BAR ":"P"),   /* song bar, never "S1" (Synth One) */
+            char *end=put_i(put_s(pattern,seq.song_on?(ui.view==V_SONG && seq.playing?"PLAY ":"BAR "):"P"),
                 (seq.song_on?(seq.playing?seq.song_pos:ui.song_sel):seq.ppat[header_part])+1);
             if(pending)put_i(put_s(end,">"),cue+1);
             /* During held-step editing the actual target takes priority over
              * ordinary pattern context. Release restores the normal header;
              * engine identity, tempo, transport and battery remain visible. */
             if(edit_step>=0 && !pickup) put_i(put_s(pattern,"STEP "),edit_step+1);
-            int context_end=cv_text(132,4,&FONT_T,pattern,edit_step>=0?C_AMB:pending?C_AMB:C_WHITE);
-            if(pickup) {
-                char detail[12];header_pickup_detail(detail,pending);
-                cv_text(context_end+3,4,&FONT_T,detail,SOUND_GRAY);
-            }
+            cv_text_clip(132,4,&FONT_T,pattern,edit_step>=0?C_AMB:pending?C_AMB:C_WHITE,132,168);
         }
         {   /* tempo, same readout as the shared header */
             char b[8];
@@ -6781,16 +6826,15 @@ static UI_DRAW void draw_header(void)
             if (!seq.ext || fm_fabsf(avg - (float)shown) > 0.6f)
                 shown = (int)(avg + 0.5f);
             put_i(b, shown);
-            text_r(pickup?215:200, 3, &FONT_T, b, seq.ext ? C_AMB : C_HI);
+            text_r(200, 3, &FONT_T, b, seq.ext ? C_AMB : C_HI);
         }
-        if(clip_mode || pickup) {
-            uint8_t phase=seq.metro_view;
-            play_icon(pickup?177:168,4,!phase?C_DIM:phase<=4u?C_WHITE:C_HI);
-        } else if(seq.playing) play_icon(168,4,!seq.metro_view?C_DIM:seq.metro_view<=4u?C_WHITE:C_HI);
-        else cv_rect(170,7,5,5,SOUND_GRAY);
-        if(ui.rec) dot(pickup?190:206,9,3,RGB(255,50,50));
+        if (playing) play_icon(168,4,clip_mode || (seq.metro_view && seq.metro_view<=4u) ? C_WHITE : seq.metro_view ? C_HI : C_DIM);
+        else if (show_stop) cv_rect(170,7,5,5,SOUND_GRAY);
+        if(recording) dot(205,9,3,RGB(255,50,50));
         dv_header_battery(219, 5);
-        if(ss!=SAVE_SAVED) dot(pickup?237:211,3,1,ss==SAVE_FAILED?RGB(255,70,70):C_AMB);
+        if(ss!=SAVE_SAVED)
+            cv_text(211,4,&FONT_T,ss==SAVE_FAILED?"!":ss==SAVE_QUEUED?"Q":"*",
+                    ss==SAVE_FAILED?RGB(255,70,70):C_AMB);
         cv_commit_header();
         if (cacheable) { part_header_snapshot = snapshot; part_header_snapshot_valid = 1; }
         return;
@@ -6806,6 +6850,13 @@ static int step_of(int col) { return ui.spage * 16 + col; }
 static int seq_col_x(int c) { return SEQ_GRID_X + c * (SEQ_CELL_W + 1) + 3 * (c >> 2); }
 static UI_DRAW void dv_body_pictogram(int t,int v,int x,int y,float scale,float env,uint16_t col);
 
+static UI_DRAW void draw_step_range(int y, int first)
+{
+    char range[16];
+    put_i(put_s(put_i(put_s(range, "STEPS "), first + 1), "-"), first + 16);
+    text_r(235, vc(&FONT_T, y, 8), &FONT_T, range, SOUND_GRAY);
+}
+
 static UI_DRAW void draw_drum(int band)
 {
     int k = ui.part, v, c, len = cur_pat()->drum[k].len;
@@ -6813,8 +6864,11 @@ static UI_DRAW void draw_drum(int band)
     const dpart_t *d = &cur_pat()->drum[k];
     int ph = seq.playing ? eng_step[TRK_DRUM + k] : -1;
     uint16_t col = part_col(), on_dim = dim(col, 8);
-    uint32_t lmarks = lock_marks(engine, ui.sel[k], ui.spage * 16) |
-                      lock_marks(T_PROB, k << 4 | ui.sel[k], ui.spage * 16);
+    uint32_t lmarks = lock_marks(engine, ui.sel[k], step_of(0));
+    if (band && !readout_covers(130)) {
+        cv_text(4, vc(&FONT_T, 130, 8) - BAND_H, &FONT_T, dv_voice_name(engine, ui.sel[k]), col);
+        draw_step_range(130 - BAND_H, step_of(0));
+    }
     for (v = 0; v <= NDRUM; v++) {
         int y = v * DROW + 1 - band * BAND_H, sel = v < NDRUM && v == ui.sel[k];
         const uint32_t *bits = v < NDRUM ? d->hit[v] : d->accent;
@@ -6822,14 +6876,14 @@ static UI_DRAW void draw_drum(int band)
         if (y < -DROW || y >= BAND_H)
             continue;
         if (sel)
-            surface_panel(0,y-1,32,DROW,1,col,col,dim(col,5));
-        uint16_t ink = sel ? C_BLACK : v < NDRUM ? C_GRAY : C_WHITE;
+            cv_rect(1, y, 2, DROW - 2, col);
+        uint16_t ink = sel ? col : v < NDRUM ? C_GRAY : C_WHITE;
         if (v < NDRUM)
             dv_body_pictogram(engine,v,-18,y-12,.23f,0,ink);
         else
             ui_pictogram(11,y,UI_G_UP,1,ink);
         if (muted)
-            cv_rect(1, y + 3, 3, 1, ink);
+            cv_rect(5, y + 3, 3, 1, ink);
         for (c = 0; c < 16; c++) {
             int s = step_of(c), x = seq_col_x(c), hit = s < NSTEPS && sm_get(bits, s);
             if (s >= len) {
@@ -6843,11 +6897,14 @@ static UI_DRAW void draw_drum(int band)
                     cv_rect(x + 2, y + 4, SEQ_CELL_W - 4, 1, C_LINE);
                 continue;
             }
-            box(x, y, SEQ_CELL_W, DROW - 2, hit ? (muted ? C_DIM : sel ? col : on_dim) : (s == ph ? C_DIM : C_LINE));
+            if (hit)
+                box(x, y, SEQ_CELL_W, DROW - 2, muted ? C_DIM : sel ? col : on_dim);
+            else
+                cv_rect(x + SEQ_CELL_W / 2 - 1, y + 4, 3, 1, s == ph ? C_WHITE : C_LINE);
             if (hit && s == ph && engine_drum_fired(k, v, s, (uint32_t)(15000.0f / (seq.bpm >= 20.0f ? seq.bpm : 120.0f)) + 20u))
                 box(x + 2, y + 2, SEQ_CELL_W - 4, DROW - 6, C_WHITE); /* only on a real hit */
-            if (hit && sel && ((lmarks >> c) & 1u))      /* the step's own values (p-locks): a notch */
-                cv_rect(x + SEQ_CELL_W - 4, y + 1, 3, 3, C_BLACK);
+            if (sel && ((lmarks >> c) & 1u))            /* independent of the hit and live flash */
+                cv_rect(x + SEQ_CELL_W / 2 - 1, y + DROW - 2, 3, 2, C_AMB);
         }
     }
 }
@@ -6928,8 +6985,10 @@ static UI_DRAW void draw_piano_roll(int active, int lo, int hi, int o, const uin
                 rows ? 22 - 13 * black : 18 - 12 * black, h - gap, face);
         /* A dark edge gives every used pitch the same high-contrast tick. */
         if (used) cv_rect(25, y + 2 - o, 4, 1, ROLL_KEY_WHITE);
-        if (pitch_guides && (!rows || !pitch))
-            cv_rect(SEQ_GRID_X, y + 2 - o, 240 - SEQ_GRID_X - 2, 1, pitch ? C_LINE : C_DIM);
+        if (!pitch && pitch_guides)
+            cv_rect(SEQ_GRID_X, y + 2 - o, 240 - SEQ_GRID_X - 2, 1, C_DIM);
+        else if (!pitch && rows)
+            cv_rect(30, y + 1 - o, 3, 2, SOUND_GRAY);
         if (++pitch == 12) pitch = 0;
     }
 }
@@ -6953,7 +7012,7 @@ static UI_DRAW void draw_303(int band, int gen)
 {
     int b = bidx(), c, o = band * BAND_H;          /* o: drawn in the screen's rows, minus the band's */
     const bpart_t *bp = &cur_pat()->bass[b];
-    int held = ui.held_step, arp = 0;
+    int held = ui.held_step, arp = 0, arp_disabled = 0;
 #if X0X_ARP_HOOKS
     static bpart_t arp_bp;                         /* ARP SEQ: the same roll, drawn from the engine's arp steps */
     engine_arp_settings as;
@@ -6972,16 +7031,18 @@ static UI_DRAW void draw_303(int band, int gen)
         bp = &arp_bp;
         held = arp_held;
         arp = 1;
+        arp_disabled = !as.on;
     }
 #endif
     int len = bp->len < NSTEPS ? bp->len : NSTEPS;
+    int base = arp ? 0 : step_of(0);
     int ph = seq.playing ? eng_step[TRK_BASS0 + b] : -1, lo = 127, hi = 0;
 #if X0X_ARP_HOOKS
     if (arp)                                       /* only the step that really sounded (row 60 rule) */
         ph = as.on && engine_arp_view((unsigned)b, &arp_ph, &age) && age < 250u ? (int)arp_ph : -1;
 #endif
     uint16_t col = part_col();
-    uint16_t note_ink = dim(col, ui_theme_light ? 14 : 9);
+    uint16_t note_ink = dim(col, ui_theme_light ? (arp_disabled ? 12 : 14) : (arp_disabled ? 7 : 9));
     uint32_t lmarks = gen || arp ? 0 : lock_marks(-1, -1, ui.spage * 16);
     const uint8_t *chord[HELD_CHORD_NOTES - 1] = {0};
     uint8_t notes[HELD_CHORD_NOTES];
@@ -7028,18 +7089,20 @@ static UI_DRAW void draw_303(int band, int gen)
         hi += 2;
         if (hi - lo < 14) hi = lo + 14;
     }
-    draw_piano_roll(ph < len ? ph - step_of(0) : -1, lo, hi, o,
+    draw_piano_roll(ph < len ? ph - base : -1, lo, hi, o,
                     adaptive ? rows : 0, bp->transpose - 24);
     int half = thickness / 2;
     int tie_half = thickness >= 3;
     int dense = used > (ROLL_BOT - ROLL_TOP) / 2;
     for (c = 0; c < 16; c++) {
-        int s = step_of(c), x = seq_col_x(c);
+        int s = base + c, x = seq_col_x(c);
         if (s >= len) {
             cv_rect(x + SEQ_CELL_W / 2 - 1, ROLL_BOT + 4 - o, 3, 2, C_LINE);
             continue;
         }
         const bstep_t *st = &bp->step[s];
+        if ((lmarks >> c) & 1u)
+            cv_rect(x + SEQ_CELL_W / 2 - 1, ROLL_BOT + 4 - o, 3, 2, C_AMB);
         int start = note_start_of(bp, s);
         if (start >= 0) {
             uint16_t fc = s == held ? C_WHITE : (st->flags & BS_ACCENT) ? col : note_ink;
@@ -7058,12 +7121,6 @@ static UI_DRAW void draw_303(int band, int gen)
                     int inset = width > 2;
                     if (tie_half) cv_rect(x + inset, y + 1, width - 2 * inset, thickness - 2, col);
                     else if (inset) cv_rect(x + 1, y, 1, 1, col);
-                }
-                if ((lmarks >> c) & 1u) {               /* the step's own values (p-locks): a notch */
-                    if (thickness == 5)
-                        cv_rect(x + SEQ_CELL_W / 2 - 1, y - 3, 3, 2, C_WHITE);
-                    else
-                        cv_rect(x + width - 1, y, 1, thickness, ink == C_WHITE ? col : C_WHITE);
                 }
                 if (bstep_gate(st) == G_TIE) {
                     if (c > 0) {                         /* continued from previous visible step */
@@ -7105,7 +7162,7 @@ static UI_DRAW void draw_303(int band, int gen)
             int off = bp->step[held].note - UI_ARP_ROOT;
             q = put_s(q, "ARP STEP ");
             q = put_i(q, held + 1);
-            q = put_s(q, off < 0 ? "  -" : "  +");
+            q = put_s(q, off < 0 ? "  PITCH -" : "  PITCH +");
             q = put_i(q, off < 0 ? -off : off);
             put_s(q, "st");
         } else {
@@ -7116,10 +7173,15 @@ static UI_DRAW void draw_303(int band, int gen)
         cv_text(4, vc(&FONT_B, 122, 16) - o, &FONT_B, t, C_WHITE);
     } else
 #endif
-    if (ui.held_step >= 0 || ui.rec) {   /* the step held (or being written) */
-        int s = ui.held_step >= 0 ? ui.held_step : ui.wpos[b];
+    if (ui.held_step >= 0) {
+        /* The edit strip already names the step and shows note, gate, accent
+         * and slide; leave this line for the value outside those four knobs. */
+        put_i(put_s(t, "VELOCITY "), bstep_velocity(&bp->step[ui.held_step]));
+        cv_text(4, vc(&FONT_S, 122, 16) - o, &FONT_S, t, C_GRAY);
+    } else if (ui.rec) {
+        int s = ui.wpos[b];
         const bstep_t *st = &bp->step[s];
-        q = put_s(q, ui.held_step >= 0 ? "STEP " : "WRITE ");
+        q = put_s(q, "WRITE ");
         q = put_i(q, s + 1);
         q = put_s(q, "  ");
         q = put_note(q, held_note_of(bp, s) + bp->transpose - 24);
@@ -7136,9 +7198,21 @@ static UI_DRAW void draw_303(int band, int gen)
         q = put_s(q, ROOT_N[bp->gen.root % 12]);
         q = put_s(q, " ");
         put_s(q, TB3PO_SCALE_NAMES[bp->gen.scale % TB3PO_NSCALES]);
-        put_hex(put_s(t2, "SEED "), bp->gen.seed & 0xFFFFu, 4);
-        segs(4, vc(&FONT_S, 122, 16) - o, &FONT_S, C_GRAY, 10, t, t2,
-             gen && ui.gen_stale[b] ? "CHANGED" : 0, 0);
+        if (gen) {
+            put_hex(put_s(t2, "SEED "), bp->gen.seed & 0xFFFFu, 4);
+            segs(4, vc(&FONT_T, 122, 8) - o, &FONT_T, C_GRAY, 6, t, t2,
+                 ui.gen_stale[b] ? "CHANGED" : 0, 0);
+        } else {
+            cv_text(4, vc(&FONT_S, 122, 16) - o, &FONT_S, t, C_GRAY);
+        }
+    }
+    if (!readout_covers(130)) {
+        if (gen) {
+            draw_step_range(122 - o, base);
+            text_r(235, vc(&FONT_T, 130, 8) - o, &FONT_T, UI_CAP_OCT "+ NEW LINE / - MUTATE", C_WHITE);
+        } else {
+            draw_step_range(130 - o, base);
+        }
     }
 }
 
@@ -7450,10 +7524,25 @@ static void lane(int y, int p, uint32_t bits, int ph, int len, int base)
 
 /* R22 HOME: pattern numbers name columns, parts name rows. Assignment and
  * stored note/velocity content remain separate; drawing never edits a pattern. */
+static UI_DRAW void draw_home_status(int off, const char *view)
+{
+    char title[24];
+    int bank = ui.pbank * 16;
+    put_i(put_s(put_i(put_s(title, view), bank + 1), "-"), bank + 16);
+    cv_text(8,6-off,&FONT_T,title,SOUND_GRAY);
+    if (glo_pat >= 0 && !glo_copied) {
+        put_i(put_s(put_s(put_s(title,"ARM "),part_s(glo_part))," P"),glo_pat+1);
+        text_r(232,6-off,&FONT_T,title,C_WHITE);
+    } else {
+        int saved = save_state();
+        text_r(232,6-off,&FONT_T,saved==SAVE_SAVED?"SAVED":header_save_label(saved),SOUND_GRAY);
+    }
+}
+
 static UI_DRAW void draw_home_live(int band)
 {
     int off=band*BAND_H;
-    cv_text(8,3-off,&FONT_T,"LIVE STEPS",SOUND_GRAY);
+    draw_home_status(off,"LIVE STEPS / P");
     for(int pos=0;pos<NPARTS;pos++) {
         int p=part_at(pos),track=p<NKIT?TRK_DRUM+p:p==PART_BRK?TRK_BRK:TRK_BASS0+p-PART_303A;
         const pattern_t *pt=pat_of(p);
@@ -7466,10 +7555,14 @@ static UI_DRAW void draw_home_live(int band)
             if(sm_get(pt->drum[p].hit[v],base+c))bits|=1u<<c;
         if(p==PART_BRK)bits=pt->brk.steps;
         if(part_is_303(p))bits=bass_content_bits16(&pt->bass[p-PART_303A],base);
-        int y=18+pos*24-off,muted=part_muted(p);
+        int y=18+pos*24-off,muted=part_muted(p) || SEQ_PART_OFF(&seq,p);
         uint16_t col=muted?SOUND_DIM:PART_COL[p];
-        char range[20],*q=put_i(range,base+1);
-        q=put_i(put_s(q,"-"),base+16<len?base+16:len);put_i(put_s(q," / "),len);
+        int current = seq.ppat[p], cue = seq_cue_of(&seq,p);
+        char range[24],*q=put_i(put_s(range,"P"),current+1);
+        if (cue >= 0 && cue != current) q=put_i(put_s(q,">"),cue+1);
+        q=put_i(put_s(q," "),base+1);
+        q=put_i(put_s(q,"-"),base+16<len?base+16:len);
+        if (len > 16) put_i(put_s(q,"/"),len);
         char identity[24];
         const char *name=part_display(p);
         if(part_is_303(p)) {
@@ -7479,15 +7572,26 @@ static UI_DRAW void draw_home_live(int band)
                 bank==ORIGINAL_SOUND_CHICAGO?"CHICAGO":"CHOOSE ENGINE";
             put_s(put_s(identity,engine),voice?" B":" A");name=identity;
         }
+        if ((glo_pat >= 0 && !glo_copied ? glo_part : ui.part) == p)
+            cv_rect(4,y+2,2,7,C_WHITE);
         cv_text(8,y+1,&FONT_T,name,col);
         /* a pill's range line the readout box would cut through is not left half drawn */
         if(!readout_covers(y+11+off))
-            cv_text(8,y+11,&FONT_T,range,SOUND_GRAY);
+            cv_text_clip(8,y+11,&FONT_T,range,SOUND_GRAY,8,82);
         for(int c=0;c<16;c++) {
             int x=85+c*9,on=(bits>>c)&1u;
-            cv_rect(x,y+5,7,10,base+c<len?SOUND_EDGE:SOUND_SIDE);
-            if(base+c<len&&on)cv_rect(x+1,y+6,5,8,col);
-            if(ph==base+c)cv_rect(x,y+17,7,2,SOUND_WHITE);
+            if (base+c >= len) continue;
+            if(on)cv_rect(x+1,y+6,5,8,col);
+            else cv_rect(x+2,y+9,3,1,SOUND_EDGE);
+            if(ph==base+c) {
+                cv_rect(x,y+17,7,2,SOUND_WHITE);
+                if (p < NKIT && on && !muted)
+                    for (int v=0;v<NDRUM;v++)
+                        if (engine_drum_fired(p,v,ph,100)) {
+                            cv_rect(x+2,y+8,3,3,SOUND_WHITE);
+                            break;
+                        }
+            }
         }
     }
 }
@@ -7497,14 +7601,11 @@ static UI_DRAW void draw_home(int band)
 {
     if(ui.home_live){draw_home_live(band);return;}
     int off=band*BAND_H,c0=ui.pbank*16;
-    char title[24];
-    put_i(put_s(put_i(put_s(title,"PATTERNS "),c0+1),"-"),c0+16);
-    cv_text(8,6-off,&FONT_T,title,SOUND_GRAY);
-    const char *status=save_state()==SAVE_SAVED?"SAVED":header_save_label(save_state());
-    text_r(232,6-off,&FONT_T,status,SOUND_GRAY);
+    draw_home_status(off,"PATTERNS ");
     for(int c=0;c<16;c++) {
         char n[4];put_i(n,c0+c+1);
         text_c(HOME_X0+5+c*12,24-off,&FONT_T,n,SOUND_GRAY);
+        if (c && (c&3)==0) cv_rect(HOME_X0+c*12-2,24-off,1,7,C_LINE);
     }
     for(int pos=0;pos<NPARTS;pos++) {
         int p=part_at(pos),y=38+pos*18-off;
@@ -7512,18 +7613,23 @@ static UI_DRAW void draw_home(int band)
          * 35 px column; same-engine A/B and the longer synth names keep the stable short names */
         const char *name=part_display(p);
         if(tw(&FONT_T,name)>HOME_X0-11)name=part_s(p);
-        cv_text(9,y+1,&FONT_T,name,PART_COL[p]);
+        if ((glo_pat >= 0 && !glo_copied ? glo_part : ui.part) == p)
+            cv_rect(4,y+2,2,8,C_WHITE);
+        cv_text(9,y+1,&FONT_T,name,part_muted(p)?SOUND_GRAY:PART_COL[p]);
         for(int c=0;c<16;c++) {
             int pattern=c0+c,x=HOME_X0+c*12,current=seq.ppat[p]==pattern;
             int cue=seq_cue_of(&seq,p),queued=cue==pattern&&cue!=seq.ppat[p];
-            rbox(x,y,10,12,2,UI_N_SIDE);
-            if(current)rframe(x,y,10,12,2,PART_COL[p]);
-            if(queued&&(ui.frame&16u))rframe(x,y,10,12,2,C_WHITE);
             if(part_used(&proj.pat[pattern],p)) {
                 uint8_t strength[8];
+                rbox(x,y,10,12,2,UI_N_SIDE);
                 home_pattern_strength8(&proj.pat[pattern],proj.arr.lane,pattern,p,
                     proj.set.accent_q7,T_VEL,strength);
                 pat_glyph_row(x+1,y+4,strength,PART_COL[p],current);
+            } else if (!current && !queued) cv_rect(x+4,y+8,2,1,SOUND_EDGE);
+            if(current)rframe(x,y,10,12,2,PART_COL[p]);
+            if(queued) {
+                cv_rect(x+4,y+7,1,3,C_WHITE);
+                cv_rect(x+3,y+8,3,1,C_WHITE);
             }
             if(seq.chain_a!=seq.chain_b&&pattern>=(seq.chain_a<seq.chain_b?seq.chain_a:seq.chain_b)&&
                 pattern<=(seq.chain_a<seq.chain_b?seq.chain_b:seq.chain_a))cv_rect(x,y+14,10,1,C_AMB);
@@ -7568,8 +7674,8 @@ static UI_DRAW void draw_song(int band)
         cv_text(8, vc(&FONT_XS, y, 11), &FONT_XS, t, k == ui.song_sel ? C_WHITE : C_GRAY);
         if (seq.song_on && seq.playing && k == seq.song_pos)
             play_icon(26, y + 1, seq.song_rec ? RGB(255, 80, 70) : C_WHITE);
-        if (k == sg->len) {                            /* one past the end: where the song grows */
-            cv_text(50, vc(&FONT_XS, y, 11), &FONT_XS, k ? "END" : "EMPTY", k == ui.song_sel ? C_WHITE : C_DIM);
+        if (k == sg->len) {                            /* one past the end: ready to append */
+            cv_text(50, vc(&FONT_XS, y, 11), &FONT_XS, "NEW BAR", k == ui.song_sel ? C_WHITE : C_DIM);
             continue;
         }
         for (int pos = 0; pos < NPARTS; pos++) {
@@ -7577,7 +7683,8 @@ static UI_DRAW void draw_song(int band)
             int muted = sg->bar[k].mute >> p & 1u;
             t[0] = 'P';
             put_i(t + 1, sg->bar[k].pat[p] + 1);
-            text_c(song_x[pos], vc(&FONT_XS, y, 11), &FONT_XS, muted ? "-" : t, muted ? C_DIM : PART_COL[p]);
+            text_c(song_x[pos], vc(&FONT_XS, y, 11), &FONT_XS, t, muted ? C_GRAY : PART_COL[p]);
+            if (muted) cv_rect(song_x[pos] - 3, y + 10, 7, 1, C_GRAY);
         }
         if (SONG_REP(&sg->bar[k]) > 1) {               /* a bar played more than once: x2 .. x8 */
             t[0] = 'x';
@@ -7591,16 +7698,18 @@ static UI_DRAW void draw_song(int band)
 static UI_DRAW void night_send(int x,int y,int w,int value,uint16_t col)
 {
     int at=x+value*(w-3)/127;
-    cv_rect(x,y+2,w,3,UI_N_SIDE);
-    if(value)cv_rect(x,y+3,at-x+2,1,dim(col,8));
+    cv_rect(x,y+3,w,1,C_LINE);
+    if(value)cv_rect(x,y+3,at-x+2,1,dim(col,11));
     cv_rect(at,y,3,7,col);
 }
 
 static UI_DRAW void draw_fx(int band)
 {
     int off=band*BAND_H;
+    int delay = cur_page() == 1;
     char a[16],u[8],t[40],*q;
-    text_c(98,1-off,&FONT_T,"REVERB",C_GRAY);text_c(192,1-off,&FONT_T,"DELAY",C_GRAY);
+    text_c(98,1-off,&FONT_T,"REVERB",delay?C_GRAY:C_WHITE);
+    text_c(192,1-off,&FONT_T,"DELAY",delay?C_WHITE:C_GRAY);
     for(int pos=0;pos<NPARTS;pos++) {
         int p=part_at(pos),y=14+pos*15-off;
         const char *name=part_display(p);
@@ -7609,7 +7718,6 @@ static UI_DRAW void draw_fx(int band)
         night_send(60,y+3,76,proj.sound.v[T_MIX][p][1],PART_COL[p]);
         night_send(154,y+3,76,proj.sound.v[T_MIX][p][2],PART_COL[p]);
     }
-    int delay = cur_page() == 1;
     cv_rect(8,92-off,224,1,C_LINE);
     q=put_s(t,"DELAY ");
     if(!delay) {
@@ -7618,8 +7726,8 @@ static UI_DRAW void draw_fx(int band)
     }
     pref_value(PR(R_ENG,T_FX,0,FX_DL_TYPE),a,u);
     put_s(q,a);cv_text(9,96-off,&FONT_S,t,C_HI);
-    int x = delay ? 3 : 123;
-    cv_text(x+6,121-off,&FONT_T,delay ? "RV DECAY" : "FEEDBACK",C_GRAY);
+    int x = 123;
+    cv_text(x+6,121-off,&FONT_T,delay ? "REVERB DECAY" : "FEEDBACK",C_GRAY);
     pref_value(PR(R_ENG,T_FX,0,delay ? FX_RV_DECAY : FX_DL_FDBK),a,u);
     put_s(put_s(t,a),u);
     text_r(x+108,121-off,&FONT_T,t,C_WHITE);
@@ -7643,11 +7751,15 @@ static UI_DRAW void draw_drum_mix(int band, int k)
         uint16_t ink=sel?col:muted?C_DIM:C_GRAY;
         pref_t lv=find_ref(t,v,"Level"), pn=find_ref(t,v,"Pan");
         int level=pref_get(lv), pan=pref_get(pn), f=level*64/127;
-        if(sel)rbox(x-3,24-o,19,106,2,SOUND_EDGE);
+        if(sel)cv_rect(x-3,48-o,2,9,col);
         if (!band)
             dv_body_pictogram(t,v,x-26,16,.26f,0,ink);
         if(muted)cv_line(x,37-o,x+15,26-o,C_GRAY);
-        if(queued)text_r(x+17,96-o,&FONT_T,"0",DRUM_MIX_ACCENT);
+        if(queued) {
+            cv_rect(x+13,93-o,1,5,DRUM_MIX_ACCENT);
+            cv_rect(x+12,94-o,3,3,DRUM_MIX_ACCENT);
+            cv_rect(x+11,95-o,5,1,DRUM_MIX_ACCENT);
+        }
         cv_rect(x+7,43-o,1,64,C_LINE);
         {
             uint32_t age=0;
@@ -7656,7 +7768,7 @@ static UI_DRAW void draw_drum_mix(int band, int k)
             int hit=live&&!muted?(int)((float)f*env+.5f):0;
             if(hit)cv_rect(x+7,107-hit-o,1,hit,col);
         }
-        cv_rect(x+2,107-f-o,11,1,sel?C_WHITE:C_GRAY);
+        cv_rect(x+2,107-f-o,11,sel?2:1,sel?C_WHITE:C_GRAY);
         /* no per-strip number: the fader cap is the level, and the edited voice's value is
          * printed once in the panel below (11 identical readouts were uniformity filler) */
         cv_rect(x+1,122-o,13,1,C_LINE);
@@ -7686,6 +7798,7 @@ static UI_DRAW void draw_master_wave(int band)
     }
     int mid=MID-band*BAND_H;
     uint16_t ink=part_col();
+    if (!band) cv_text(8,1,&FONT_T,"OUTPUT MONO",C_GRAY);
     if (flat) {
         cv_rect(X0,mid,W,1,ink);
         return;
@@ -7704,6 +7817,16 @@ static UI_DRAW void draw_master_wave(int band)
         previous=y;
     }
 #endif
+}
+
+/* MIX strips keep their shared column pitch even with long engine names. */
+static UI_DRAW void mix_strip_names(const char *nm[NPARTS])
+{
+    for (int pos = 0; pos < NPARTS; pos++) {
+        int part = part_at(pos);
+        nm[pos] = part_display(part);
+        if (tw(&FONT_T, nm[pos]) > 35) nm[pos] = part_s(part);
+    }
 }
 
 static UI_DRAW void draw_mix(int band)
@@ -7733,15 +7856,17 @@ static UI_DRAW void draw_mix(int band)
         if ((uint16_t)pk > peak_hold)
             peak_hold = (uint16_t)pk;
         if (!hist_ms || (int32_t)(now - hist_ms) >= HIST_MS) {
-            hist[hw % (uint32_t)HIST_N] = (uint8_t)(peak_hold * 62 / 32768);
+            hist[hw % (uint32_t)HIST_N] = (uint8_t)(peak_hold * 52 / 32768);
             hw++;
             peak_hold = 0;
             hist_ms = now;                             /* one column per paint when overdue */
         }
+        cv_text(8,1,&FONT_T,"PART PEAK",C_GRAY);
         for (x = 0; x < HIST_N; x++) {
             int h = hist[x];
             cv_rect(4 + x * 2, 65 - h, 2, h + 1, part_col());
         }
+        cv_rect(4 + (hw % HIST_N) * 2,66,2,3,C_WHITE);
     }
     if (wave) draw_master_wave(band);
     if (band == 0 && !master && !wave) {               /* channel strips */
@@ -7979,9 +8104,11 @@ static UI_DRAW void draw_readout(void)
         __builtin_memcpy(&key, &r, sizeof key);
         key &= 0xff00ffffu;
         if (key == (R_ENG | (T_FX << 8) | (FX_DL_FDBK << 24)) ||
+            key == (R_ENG | (T_FX << 8) | (FX_DL_TONE << 24)) ||
+            key == (R_ENG | (T_FX << 8) | (FX_RV_TONE << 24)) ||
             key == (R_ENG | (T_MIX << 8) | (MX_LEVEL << 24))) return;
 #else
-        if (r.kind == R_ENG && ((r.a == T_FX && r.c == FX_DL_FDBK) ||
+        if (r.kind == R_ENG && ((r.a == T_FX && (r.c == FX_DL_FDBK || r.c == FX_DL_TONE || r.c == FX_RV_TONE)) ||
                                 (r.a == T_MIX && r.c == MX_LEVEL))) return;
 #endif
         nm = caps_of(pref_name(r));
@@ -8063,10 +8190,6 @@ static UI_DRAW void draw_readout(void)
 
 static const char *action_key_cue(void)
 {
-#if BOARD_SMK37
-    extern uint8_t smk_clip_mode_on(void);
-    if(smk_clip_mode_on())return ""; /* Physical SCALE is masked; SMC dispatch stays available. */
-#endif
     return "SCALE";
 }
 
@@ -8122,12 +8245,19 @@ static int peer_offset(const char *text,const plat_ble_peers_t *peers,int travel
 }
 
 /* Lists share the body with the lower controls, except for full PART editors. */
+static int list_body_top(int visible)
+{
+    /* Keep short control lists together and balance them in the body. GLOBAL
+     * keeps its settings and category rows anchored to the same origin. */
+    return ui.view != V_GLO && ui.list_n < visible ? (visible - ui.list_n) * 23 / 2 : 0;
+}
+
 static UI_DRAW void draw_list(int band)
 {
     int visible = visible_list_rows();
-    int pitch = ui.list_n && ui.list_n < visible ? visible * 23 / ui.list_n : 23;
+    int top = list_body_top(visible) - band * BAND_H;
     for (int i = 0; i < visible; i++) {
-        int y = i * pitch + (pitch - 23) / 2 - band * BAND_H;
+        int y = top + i * 23;
         if (y + 23 <= 0 || y >= BAND_H) continue;
         int row = ui.list_top + i, sel = row == ui.list_sel;
         pref_t r;
@@ -8144,9 +8274,13 @@ static UI_DRAW void draw_list(int band)
             continue;
         }
         d = pref_desc(r);
-        int has_bar = d && !d->names && d->max >= 24;
+        int bipolar = is_pan(r) || r.kind == R_LANEGAIN || r.kind == R_BTRANS;
+        int has_bar = d && !d->names && d->max >= 24 && r.kind != R_SPAT;
         int text_h = has_bar ? 18 : 21;
-        if (sel) cv_rect(4,y+5,2,13,SOUND_AMBER);
+        if (sel) {
+            if (pref_read_only(r)) cv_rect(4,y+10,2,3,C_GRAY);
+            else cv_rect(4,y+5,2,13,SOUND_AMBER);
+        }
         list_naming = 1;
         const char *row_name = caps_of(pref_name(r));
         int is_tune = has_bar && !memcmp(row_name, "TUNE", sizeof "TUNE");
@@ -8169,7 +8303,7 @@ static UI_DRAW void draw_list(int band)
         if(r.kind==R_BTNAME) {                       /* connected peers: one line, scrolls when long */
             plat_ble_peers_t peers;char shown[PEER_TEXT_CAP];const felucca_font_t *nf=sel?&FONT_B:&FONT_S;
             plat_ble_peers(&peers);peer_join(shown,&peers);
-            int left=8+tw(nf,"NAME")+8, width=226-left, travel=tw(nf,shown)-width;
+            int left=8+tw(nf,row_name)+8, width=226-left, travel=tw(nf,shown)-width;
             int offset=peer_offset(shown,&peers,travel,plat_ms());
             cv_text_clip(left-(travel<0?travel:offset),vc(nf,y+1,text_h),nf,shown,sel?C_WHITE:C_HI,left,226);continue;
         }
@@ -8224,7 +8358,13 @@ static UI_DRAW void draw_list(int band)
         } else if (has_bar) {
             int v = pref_get(r);
             rbox(108, y + 18, 70, 3, 1, C_LINE);
-            if (v)
+            if (bipolar) {
+                int center = 143, at = 108 + (v * 70 + d->max / 2) / d->max;
+                int left = at < center ? at : center;
+                int width = at < center ? center - at : at - center;
+                cv_rect(left, y + 18, width + 1, 3, sel ? part_col() : C_DIM);
+                cv_rect(center, y + 17, 1, 5, C_GRAY);
+            } else if (v)
                 rbox(108, y + 18, 3 + v * 67 / d->max, 3, 1, sel ? part_col() : C_DIM);
         }
     }
@@ -8293,8 +8433,8 @@ static UI_DRAW void draw_help(int band, const cv_modal_scene *s)
     int n = s->n, k;
     uint16_t c = s->part;
     if (band == 0) {
-        box(6, 4, 228, 24, c);
-        text_c(120, vc(&FONT_B, 4, 24), &FONT_B, s->text.help.title, s->bg);
+        cv_rect(8,9,2,14,c);
+        cv_text(15,vc(&FONT_B,4,24),&FONT_B,s->text.help.title,s->white);
     }
     for (k = 0; k < n; k++) {                            /* evenly spaced; a line across the bands in both */
         int32_t y = 34 + k * 18 - band * BAND_H;
@@ -8326,8 +8466,8 @@ static UI_DRAW void draw_help(int band)
     int n = help_lines(ui.help - 1, l), k;
     uint16_t c = part_col();
     if (band == 0) {
-        box(6, 4, 228, 24, c);
-        text_c(120, vc(&FONT_B, 4, 24), &FONT_B, btn_label(ui.help - 1), C_BLACK);
+        cv_rect(8,9,2,14,c);
+        cv_text(15,vc(&FONT_B,4,24),&FONT_B,btn_label(ui.help-1),C_WHITE);
     }
     for (k = 0; k < n; k++) {                            /* evenly spaced; a line across the bands in both */
         int32_t y = 34 + k * 18 - band * BAND_H;
@@ -8775,13 +8915,11 @@ static UI_DRAW int adsr_touch_active(void)
 
 static UI_DRAW void matrix_glyph(int x,int y,int glyph,uint16_t c,uint16_t bg)
 {
+    (void)bg;
     if (glyph==GL_POWER) {
         cv_line(x,y+2,x,y+8,c);cv_line(x,y+8,x+3,y+10,c);
         cv_line(x+3,y+10,x+7,y+10,c);cv_line(x+7,y+10,x+10,y+8,c);
         cv_line(x+10,y+8,x+10,y+2,c);cv_line(x+5,y,x+5,y+5,c);
-    } else if (glyph==GL_CLOCK) {
-        dot(x+5,y+5,5,c);dot(x+5,y+5,4,bg);
-        cv_line(x+5,y+2,x+5,y+5,c);cv_line(x+5,y+5,x+8,y+5,c);
     } else if (glyph==GL_PEDAL) {
         cv_line(x,y+10,x+10,y+10,c);cv_line(x+1,y+8,x+3,y+2,c);
         cv_line(x+3,y+2,x+9,y+2,c);cv_line(x+9,y+2,x+10,y+8,c);
@@ -8796,6 +8934,54 @@ static UI_DRAW void matrix_glyph(int x,int y,int glyph,uint16_t c,uint16_t bg)
         }
     }
 }
+
+static UI_DRAW void sound_arp_rate(pref_t r,int value,int x,int y,int width,uint16_t ink)
+{
+    unsigned period;
+#if X0X_ARP_HOOKS
+    if (r.kind == R_ARP) {
+        engine_arp_settings arp;
+        if (!engine_arp_settings_read(r.b, &arp)) return;
+        period = engine_arp_period_ticks(arp.speed, arp.s1_rate);
+    } else
+#endif
+    {
+        const ui_original_control_view *owner = original_text_view(r, value);
+        if (!owner || !owner->arp_ticks) return;
+        period = owner->arp_ticks;
+    }
+
+    /* One beat at a fixed width. Fast divisions can put several starts on
+     * one pixel; the numeric division remains exact. */
+    cv_rect(x,y+8,width,1,SOUND_LINE);
+    if (period * (unsigned)(width - 1) <= 192) cv_rect(x,y,width-1,9,ink);
+    else for (unsigned tick = 0; tick < 192; tick += period)
+        cv_rect(x+(int)(tick*(unsigned)(width-1)/192u),y,1,9,ink);
+}
+
+#if X0X_ARP_HOOKS
+static UI_DRAW int sound_arp_field(pref_t r,int val,int cx,int cy,uint16_t ink)
+{
+    if (r.kind != R_ARP) return 0;
+    if (r.a == ARP_F_SPEED) {
+        sound_arp_rate(r,val,cx-18,cy-4,36,ink);
+    } else if (r.a == ARP_F_LENGTH) {
+        for (int n = 0; n < 16; ++n) {
+            int column = n % 8;
+            cv_rect(cx-17+column*4+(column/4)*3,cy-4+(n/8)*5,3,3,n<=val?ink:SOUND_LINE);
+        }
+    } else if (r.a == ARP_F_GATE) {
+        int left=cx-18;
+        frame(left,cy-3,37,7,C_LINE);
+        cv_rect(left+1,cy-2,1+val*34/99,5,ink);
+    } else if (r.a == ARP_F_INTERVAL) {
+        int left=cx-14, delta=val*6/12;
+        cv_rect(left,cy,9,2,SOUND_LINE);
+        cv_rect(left+18,cy-delta,9,2,ink);
+    } else return 0;
+    return 1;
+}
+#endif
 
 #if X0X_BASS_PRESET_PREVIEW
 /* Bounded ROM names, never a preset number masquerading as its name. During a
@@ -8942,6 +9128,32 @@ static float s1_wave_shape(unsigned shape,float phase)
     if(shape==3)return 2.f*phase-1.f;
     return phase<(shape==1?.5f:.125f)?-1.f:1.f;
 }
+
+static UI_DRAW void s1_filter_preview(int cx, int y, const s1_patch_value *cut,
+                                      const s1_patch_value *res, unsigned type, uint16_t ink)
+{
+    if (type != 1) {
+        /* Resonance is a ladder input, not a Butterworth high-pass input. */
+        filter_glyph(cx, y, (int)type + 1, cut->position, type ? 0 : res->position, ink, 14);
+        return;
+    }
+
+    /* The compact voice sets Butterworth BP bandwidth as a fraction of its
+     * sample rate. Show that bandwidth around the applied centre frequency. */
+    float bandwidth = D9_SR * .0625f * (fm_exp2f(1.f - res->physical) - 1.f);
+    int span = 1 + (int)(36.f * bandwidth / (bandwidth + cut->physical));
+    int knee = cx - 12 + 24 * cut->position / S1_PATCH_STEPS;
+    int left = cx - 19, right = cx + 19;
+    int lo = knee - span / 2;
+    int hi = knee + (span + 1) / 2;
+    if (lo < left + 4) lo = left + 4;
+    if (hi > right - 4) hi = right - 4;
+    cv_rect(left, y + 14, 39, 1, SOUND_LINE);
+    cv_line(lo - 4, y + 14, lo, y + 8, ink);
+    cv_line(lo, y + 8, hi, y + 8, ink);
+    cv_line(hi, y + 8, hi + 4, y + 14, ink);
+}
+
 static UI_DRAW void draw_s1_control(pref_t r,int val,int x,int y,int width,int height,int active)
 {
     const x0x_param_t *d=pref_desc(r);
@@ -8968,8 +9180,8 @@ static UI_DRAW void draw_s1_control(pref_t r,int val,int x,int y,int width,int h
     } else if(r.kind==R_ARP && r.a==ARP_F_MODE) {
         if(val>=0 && val<=2)  /* SEQ has no arrow; do not draw BOTH, do not keep the rail */
             matrix_glyph(cx-5,gy+gh/2-5,val==0?GL_UP:val==1?GL_DOWN:GL_BOTH,ink,SOUND_BASE);
-    } else if(r.kind==R_ARP && r.a==ARP_F_SPEED) {
-        matrix_glyph(cx-5,gy+gh/2-5,GL_CLOCK,ink,SOUND_BASE);
+    } else if(sound_arp_field(r,val,cx,gy+gh/2,ink)) {
+        /* Shared with the four-knob ARP SEQ strip. */
 #endif
     } else if(format==S1_UI_ROUTE) {
         for(int n=0;n<4;n++) {
@@ -8983,7 +9195,7 @@ static UI_DRAW void draw_s1_control(pref_t r,int val,int x,int y,int width,int h
         float mix=q*3.f-a;
         for(int n=0;n<32;n++) {
             float t=(float)n/31.f, sample;
-            if(format==S1_UI_LFO) sample=val==0?fm_sinf(t*6.2831853f):val==1?(t<.5f?1.f:-1.f):val==2?2.f*t-1.f:1.f-2.f*t;
+            if(format==S1_UI_LFO) sample=val==0?fm_sinf(t*6.2831853f):val==1?(t>.5f?1.f:-1.f):val==2?2.f*t-1.f:1.f-2.f*t;
             else sample=s1_wave_shape(a,t)*(1.f-mix)+s1_wave_shape(a+1,t)*mix;
             points[2*n]=cx-16+n;points[2*n+1]=gy+gh*.5f-sample*(gh*.5f-1);
         }
@@ -8994,7 +9206,7 @@ static UI_DRAW void draw_s1_control(pref_t r,int val,int x,int y,int width,int h
         s1_patch_value cut,res,type;
         if(engine_s1_patch_read(r.b,16,&cut) && engine_s1_patch_read(r.b,17,&res) &&
            engine_s1_patch_read(r.b,115,&type))
-            filter_glyph(cx,gy-3,(int)type.position+1,cut.position,res.position,ink,14);
+            s1_filter_preview(cx,gy-3,&cut,&res,(unsigned)type.physical,ink);
     } else if(r.kind==R_ENG) {
         s1_rate_glyph(r,val,cx-18,gy,36,ink);
     } else {
@@ -9015,6 +9227,8 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
     int cx=x+width/2,val,shape=0,mix=0,lv,discrete=0,glyph=GL_NONE,unused=0,orig_glyph=0,arp_stairs=0;
     const felucca_font_t *font;
     uint16_t ink=night?(active?SOUND_INK:SOUND_WHITE):(active?C_BLACK:C_WHITE);
+    if (night && r.kind == R_BENGINE) ink = SOUND_WHITE;
+    if (night && r.kind == R_BSTATUS) ink = SOUND_GRAY;
     int value_y=height>49?35:26, bar_y=height-4;
     if(!d) return;
     int rate_row = width == 232 && r.kind == R_ENG && r.a == T_303 &&
@@ -9092,8 +9306,6 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
 #endif
             name = preset_shown(matrix_preset_name(r.b));
         draw_selector_name(name,cx,y,height,ink);
-        cv_rect(x+8,y+bar_y,width-17,1,night?(active?SOUND_SELECT_SIDE:SOUND_LINE):(active?dim(col,3):C_LINE));
-        if(val>0 && d->max) cv_rect(x+8,y+bar_y,1+(width-18)*(val>d->max?d->max:val)/d->max,1,ink);
         return;
     }
 #endif
@@ -9185,10 +9397,11 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
         font=tw(&FONT_B,value)<=limit?&FONT_B:&FONT_XS;
         if(tw(font,value)>limit) font=&FONT_T;
         int w=tw(font,value), left=cx-(w+(glyph?14:0))/2;
-        if(glyph) matrix_glyph(left,y+value_y+1,glyph,ink,night?SOUND_BASE:(active?col:C_BLACK));
+        if(glyph==GL_CLOCK) sound_arp_rate(r,val,left,y+value_y+2,11,ink);
+        else if(glyph) matrix_glyph(left,y+value_y+1,glyph,ink,night?SOUND_BASE:(active?col:C_BLACK));
         cv_text(left+(glyph?14:0),y+value_y,font,value,ink);
         }
-        if(!unused) {
+        if(!unused && r.kind != R_BENGINE && r.kind != R_BSTATUS) {
             cv_rect(x+8,y+bar_y,width-17,1,night?(active?SOUND_SELECT_SIDE:SOUND_LINE):(active?dim(col,3):C_LINE));
             if(val>0 && d->max) cv_rect(x+8,y+bar_y,1+(width-18)*(val>d->max?d->max:val)/d->max,1,ink);
         }
@@ -9238,7 +9451,7 @@ static unsigned adsr_stage_slots(int p,int slot[4])
 typedef struct {
     float attack,decay,sustain,release;
     float live_level;
-    unsigned live_stage,live_gate,live_active,present;
+    unsigned live_stage,live_active,present;
     int slot[4];
     int gate,enabled;
 } ui_adsr_t;
@@ -9254,7 +9467,7 @@ static UI_DRAW void adsr_values(ui_adsr_t *e,int p)
         juno6_envelope_snapshot v;
         if(!engine_juno_envelope_view(bidx(),&v)){e->enabled=0;return;}
         e->attack=v.adsr[0];e->decay=v.adsr[1];e->sustain=v.adsr[2];e->release=v.adsr[3];
-        e->live_level=v.level;e->live_stage=v.stage;e->live_gate=v.gate;e->live_active=v.active;
+        e->live_level=v.level;e->live_stage=v.stage;e->live_active=v.active;
         e->enabled=3; /* compact Juno linear A/D, geometric R */
         return;
     }
@@ -9291,7 +9504,7 @@ static UI_DRAW void adsr_values(ui_adsr_t *e,int p)
         e->live_active=engine_s1_envelope_view(bidx(),first==5,&lv,&st,&held)&&st;
         /* Juno stage codes: 1 A, 2 D, 3 S (held at sustain), 4 R. */
         e->live_stage=st==1?1:st==3?4:held&&lv-e->sustain<=.01f?3:2;
-        e->live_level=lv;e->live_gate=held;
+        e->live_level=lv;
         e->enabled=4; /* 4: Synth One exponential recurrences */
         return;
     }
@@ -9553,76 +9766,71 @@ static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
         physical_stage_label(label,e.slot[k],"ADSR"[k],matrix_value(pg.r[p][e.slot[k]]));
         text_c(31+e.slot[k]*59,y+11-off,&FONT_T,label,edited==k?hi:SOUND_GRAY);
     }
-    {   /* Native state1 contains both decay and sustain. Classify within 1% of S.
-         * Cursor level is always the live EG; the horizontal axis names stages. */
-        float level=0,mod=0; unsigned state=6,held=0;
-        int observed;
-        if(e.enabled>=3) {level=e.live_level;held=e.live_gate;state=!e.live_active?6:e.live_stage==1?0:e.live_stage==4?3:1;observed=1;}
-        else observed=engine_bass_voice_view(bidx(),&level,&mod,&state,&held);
-        if(observed && state!=6) {
-            if(level<0)level=0; if(level>1)level=1;
-            int stage=e.enabled>=3?(e.live_stage==1?0:e.live_stage==2?1:e.live_stage==3?2:3):
-                state==0?0:state==3?3:((e.gate && held) ||
-                (level-e.sustain<=.01f && e.sustain-level<=.01f))?2:1;
-            /* A stage/level gauge, separate from the preview's time curve:
-             * Gate mode or release during attack can differ from the schematic.
-             * Dotted vertical rail names the stage; the crossbar is actual level. */
-            int shown=!!(e.present&(1u<<stage));
-            /* An absent stage has no curve playhead. Its actual level remains
-             * visible on a separate left meter, never at a false endpoint. */
-            int x=shown?(xs[stage]+xs[stage+1])/2:9;
-            if(shown)for(int yy=top;yy<=y0;yy+=3) cv_rect(x,yy-off,1,1,SOUND_DIM);
-            else cv_rect(x,top-off,1,y0-top+1,SOUND_DIM);
-            int yy=y0-(int)(level*(y0-top)+.5f)-off;
-            cv_rect(x-2,yy,5,1,hi);
-            cv_rect(x,yy-1,1,3,hi);
-        }
+    /* Use one live level for the stage gauge and the reference curve marker.
+     * Chicago exposes both state and gate through the same voice snapshot. */
+    float lv=e.live_level;
+    unsigned st=6,held=0;
+    int live=e.live_active,stage=(int)e.live_stage-1,py=0;
+    if(e.enabled<3) {
+        float mod;
+        live=engine_bass_voice_view(bidx(),&lv,&mod,&st,&held) && st!=6;
+    }
+    if(live) {
+        lv=fm_maxf(0,fm_minf(1,lv));
+        py=y0-(int)(lv*(y0-top)+.5f)-off;
+        if(e.enabled<3)
+            stage=st==0?0:st==3?3:((e.gate && held) ||
+                (lv-e.sustain<=.01f && e.sustain-lv<=.01f))?2:1;
+        int shown=!!(e.present&(1u<<stage));
+        /* An absent stage keeps its actual level on the left meter. */
+        int x=shown?(xs[stage]+xs[stage+1])/2:9;
+        if(shown)for(int yy=top;yy<=y0;yy+=3) cv_rect(x,yy-off,1,1,SOUND_DIM);
+        else cv_rect(x,top-off,1,y0-top+1,SOUND_DIM);
+        cv_rect(x-2,py,5,1,hi);
+        cv_rect(x,py-1,1,3,hi);
     }
     if(edited>=0) { /* underline the highlighted segment */
         int xa=xs[edited],xb=xs[edited+1];
         if(xb<=xa) xb=xa+1;
         cv_rect(xa,y0+2-off,xb-xa+1,2,hi);
     }
-    {   /* playhead: where the live VCA EG is now, on this graph's own time axis */
-        float adsr[4],lv=0; int st=6,px=-1;
-        int observed;
-        if(e.enabled>=3){lv=e.live_level;st=!e.live_active?6:e.live_stage==1?0:e.live_stage==4?3:1;observed=1;}
-        else observed=engine_bass_env_view(bidx(),adsr,&lv,&st);
-        if(observed && st!=6) {
-            if(lv<0)lv=0; if(lv>1)lv=1;
-            if(e.enabled>=3) {
-                /* Position on the canonical curve at the actual sampled level,
-                 * not invented DSP elapsed time (release can begin before S). */
-                float u=0;int stage=st==0?0:st==3?3:e.live_stage==3?2:1;
-                if(stage==2)u=.5f;
+    if(live) { /* Map the same sampled level onto the reference curve. */
+        int px=-1;
+        if(e.enabled>=3) {
+            /* Release can start before sustain. Use the sampled level to
+             * locate its position on the reference curve. */
+            float u=0;
+            if(stage==2)u=.5f;
 #if X0X_SYNTHONE_PATCH
-                else if(e.enabled==4) { /* invert the drawn RC stage, 1% span */
-                    float x=stage==0?1.0f-lv:stage==1?(lv-e.sustain)/fm_maxf(1e-6f,1.0f-e.sustain):lv/fm_maxf(1e-6f,e.sustain);
-                    u=x>1e-6f?-fm_logf(x)/4.6051702f:1;
-                }
+            else if(e.enabled==4) { /* invert the drawn RC stage, 1% span */
+                float x=stage==0?1.0f-lv:stage==1?(lv-e.sustain)/fm_maxf(1e-6f,1.0f-e.sustain):lv/fm_maxf(1e-6f,e.sustain);
+                u=x>1e-6f?-fm_logf(x)/4.6051702f:1;
+            }
 #endif
-                else if(stage==0)u=lv;
-                else if(stage==1)u=(1.0f-lv)/fm_maxf(1e-6f,1.0f-e.sustain);
-                else if(e.sustain>.00001f && lv>.00001f)
-                    u=fm_logf(lv/e.sustain)/fm_logf(.00001f/e.sustain);
-                else u=1;
-                u=fm_maxf(0,fm_minf(1,u));px=(e.present&(1u<<stage))?xs[stage]+(int)((xs[stage+1]-xs[stage])*u+.5f):-1;
-            } else if(st==0) { float t=-e.attack*fm_logf(fm_maxf(1e-6f,(1.3f-lv)/1.3f));
-                px=xs[0]+(int)((xs[1]-xs[0])*fm_minf(1.0f,t/fm_maxf(dur[0],1e-6f))+.5f); }
-            else if(st==1) {
-                float u=lv-e.sustain,full=1.0f-e.sustain;
-                if(u>.01f*full && full>1e-6f) { float t=-e.decay*fm_logf(u/full);
-                    px=xs[1]+(int)((xs[2]-xs[1])*fm_minf(1.0f,t/fm_maxf(dur[1],1e-6f))+.5f); }
-                else px=(xs[2]+xs[3])/2;          /* holding at sustain: mid plateau */
-            } else if(st==3) {
-                float t=e.sustain>1e-6f&&lv>1e-6f?-e.release*fm_logf(lv/e.sustain):dur[2];
-                px=xs[3]+(int)((xs[4]-xs[3])*fm_minf(1.0f,fm_maxf(0.0f,t)/fm_maxf(dur[2],1e-6f))+.5f);
-            } else px=xs[4];
-            if(e.enabled<3){int stage=st==0?0:st==3?3:lv-e.sustain>.01f*(1-e.sustain)?1:2;
-                if(!(e.present&(1u<<stage)))px=-1;}
-            if(px>=0){int py=y0-(int)(lv*(y0-top)+.5f);
+            else if(stage==0)u=lv;
+            else if(stage==1)u=(1.0f-lv)/fm_maxf(1e-6f,1.0f-e.sustain);
+            else if(e.sustain>.00001f && lv>.00001f)
+                u=fm_logf(lv/e.sustain)/fm_logf(.00001f/e.sustain);
+            else u=1;
+            u=fm_maxf(0,fm_minf(1,u));px=(e.present&(1u<<stage))?xs[stage]+(int)((xs[stage+1]-xs[stage])*u+.5f):-1;
+        } else if(st==0) {
+            float t=-e.attack*fm_logf(fm_maxf(1e-6f,(1.3f-lv)/1.3f));
+            px=xs[0]+(int)((xs[1]-xs[0])*fm_minf(1.0f,t/fm_maxf(dur[0],1e-6f))+.5f);
+        } else if(st==1) {
+            float u=lv-e.sustain,full=1.0f-e.sustain;
+            if(u>.01f*full && full>1e-6f) {
+                float t=-e.decay*fm_logf(u/full);
+                px=xs[1]+(int)((xs[2]-xs[1])*fm_minf(1.0f,t/fm_maxf(dur[1],1e-6f))+.5f);
+            } else px=(xs[2]+xs[3])/2;          /* holding at sustain: mid plateau */
+        } else if(st==3) {
+            float t=e.sustain>1e-6f&&lv>1e-6f?-e.release*fm_logf(lv/e.sustain):dur[2];
+            px=xs[3]+(int)((xs[4]-xs[3])*fm_minf(1.0f,fm_maxf(0.0f,t)/fm_maxf(dur[2],1e-6f))+.5f);
+        } else px=xs[4];
+        if(e.enabled<3){int curve_stage=st==0?0:st==3?3:lv-e.sustain>.01f*(1-e.sustain)?1:2;
+            if(!(e.present&(1u<<curve_stage)))px=-1;}
+        if(px>=0){
             cv_rect(px,top-off,1,y0-top,SOUND_DIM);
-            ui_curve_cursor(px,py-off,hi);}
+            ui_curve_cursor(px,py,hi);
         }
     }
 }
@@ -9685,6 +9893,33 @@ static void tape_glyph_tick(void)
     tape_glyph_running = active;
 }
 static uint8_t tempo_glyph_view; /* latched once for signature + complete knob strip */
+static fx_plot_view_t fx_plot; /* applied FX settings, shared by this strip and its cache key */
+
+/* Stage magnitude against log frequency (30 Hz to 18 kHz), -54 dB to unity. */
+static UI_DRAW void fx_filter_glyph(int id, int cx, uint16_t ink)
+{
+    /* sin²(πf/Fs) at ten logarithmic frequencies from 30 Hz to 18 kHz. */
+    static const float bins[10]={
+        .00000456735f,.00001892471f,.00007841292f,.00032487693f,.001345668f,
+        .005567909f,.022936024f,.092752344f,.347035982f,.919044052f
+    };
+    int hp=id==FX_RV_HPF;
+    float pole=id==FX_RV_TONE?fx_plot.rv_damp:1.0f-fx_plot.dl_tc;
+    float a=1.0f-pole, n=1.0f+fx_plot.hp_a2;
+    /* The HP section is Butterworth (Q=0.7071). Its bilinear prewarp
+     * is tan²(πfc/Fs), recovered from the applied denominator. */
+    float gain=hp?(n+fx_plot.hp_a1)/(n-fx_plot.hp_a1):4.0f*pole/fm_maxf(1e-6f,a*a);
+    int previous = 47;
+    cv_rect(cx-18,47,37,1,C_LINE);
+    for (int i=0; i<10; ++i) {
+        float u=bins[i];
+        float r=hp?gain*(1.0f-u)/u:gain*u;
+        float drop=fm_log2f(1.0f+(hp?r*r:r))*(hp?1.0f:2.25f);
+        int y=29+(int)(fm_minf(18,drop)+0.5f), x=cx-18+4*i;
+        if (i) cv_line(x-4,previous,x,y,ink);
+        previous = y;
+    }
+}
 static UI_DRAW int perform_glyph(pref_t r,int val,int cx,uint16_t col)
 {
     if(r.kind==R_TEMPO) {
@@ -9702,10 +9937,17 @@ static UI_DRAW int perform_glyph(pref_t r,int val,int cx,uint16_t col)
     } else if(r.kind==R_ENG && r.a==T_MST && r.c==MST_DJF) {
         uint8_t mode,cut;int res;filter_display(&mode,&cut,&res);filter_glyph(cx,28,mode,cut,res,col,18);
     } else if(r.kind==R_ENG && r.a==T_MST && r.c==MST_PUMP) {
-        int depth=val*14/127;
-        cv_line(cx-18,31,cx-9,31,col);cv_line(cx-9,31,cx-6,31+depth,col);
-        cv_line(cx-6,31+depth,cx+15,31,col);cv_rect(cx+15,31,4,1,col);
-        cv_rect(cx-18,48,37,1,C_LINE);
+        /* Kick then gain reduction. Keep unity visible with no duck. */
+        int depth=val*15/127;
+        float release=10.0f*fm_exp2f(engine_master_get(MST_RELEASE)*(7.229f/127.0f));
+        cv_rect(cx-18,31,37,1,C_LINE);
+        cv_line(cx-18,31,cx-17,31+depth,col);
+        int previous=31+depth;
+        for(int x=1;x<=32;x+=4) {
+            int y=31+(int)(depth*fm_expf(-25.0f*(x+3)/release)+0.5f);
+            cv_line(cx-18+x,previous,cx-14+x,y,col);
+            previous=y;
+        }
     } else return 0;
     return 1;
 }
@@ -9713,41 +9955,40 @@ static UI_DRAW int perform_glyph(pref_t r,int val,int cx,uint16_t col)
 /* Shared parameter schematics from the owner-requested card vocabulary. These
  * show control values, never measured audio; labels/units below stay authoritative.
  * One dispatcher serves every ordinary knob strip. SOUND retains its matrix. */
-static UI_DRAW float comp_glyph_output(float over,float slope,int mix,float input)
+static UI_DRAW float comp_glyph_output(float over,float slope,int mix,float input,float makeup)
 {
  float gr=0;
- if(!mix || !slope) return input;
  if(over>=3)gr=slope*over;
  else if(over>-3)gr=slope*(over+3)*(over+3)/12.0f;
- if(mix==127 || !gr) return input-gr;
- /* Ratio and Blend shape, normalized before Makeup, not measured signal or PUMP. */
- return input+6.0205999f*fm_log2f(1.0f+(fm_db2lin(-gr)-1.0f)*mix/127.0f);
+ if(mix==127) return input+makeup-gr;
+ /* Static transfer, excluding the kick-triggered PUMP envelope. */
+ return input+6.0205999f*fm_log2f(1.0f+(fm_db2lin(makeup-gr)-1.0f)*mix/127.0f);
 }
 static UI_DRAW int semantic_amount_glyph(pref_t r,int val,int cx,uint16_t col)
 {
- const x0x_param_t *d=pref_desc(r);int q=d&&d->max?(val*127+d->max/2)/d->max:0,left=cx-18;
+ int left=cx-18;
  if(r.kind==R_ENG && r.a==T_MST && r.c==MST_COMP1) {
   int py=48, ratio=engine_master_get(MST_RATIO), mix=engine_master_get(MST_MIX);
+  if(!mix || (!ratio && !engine_master_get(MST_PUMP))){
+   filter_glyph(cx,28,0,0,0,col,18);
+   return 1;
+  }
   float t=-48.0f+48.0f*engine_master_get(MST_THRESH)/127.0f, slope=1.0f-1.0f/master_comp_ratios[(unsigned)ratio<10u?ratio:0];
-  /* COMP OFF (the same engine pot its readout uses): flat, exactly as FILTER OFF beside it. */
-  if(!engine_master_get(MST_COMP1)){cv_rect(cx-19,46,39,1,C_LINE);cv_rect(cx-19,38,39,1,C_DIM);return 1;}
+  float makeup=24.0f*engine_master_get(MST_MAKEUP)/127.0f;
   cv_line(left,48,cx+18,28,C_LINE);
-  for(int i=1;i<=36;i++) {
+  for(int i=0;i<=36;i+=3) {
    float input=-48.0f+48.0f*i/36.0f;
-   int y=48-(int)((comp_glyph_output(input-t,slope,mix,input)+48)*20/48+0.5f);
-   cv_line(left+i-1,py,left+i,y,col);py=y;
+   float level=comp_glyph_output(input-t,slope,mix,input,makeup);
+   int y=48-(int)(fm_maxf(0,fm_minf(48,level+48))*20/48+0.5f);
+   if(i)cv_line(left+i-3,py,left+i,y,col);
+   py=y;
   }
  } else if(r.kind==R_ENG && r.a==T_FX && r.c==FX_DL_FDBK) {
-  float amp=10,feedback=(pref_get(PR(R_ENG,T_FX,0,FX_DL_TYPE))?1.15f:0.85f)*q/127.0f;
+  float amp=10,feedback=fx_plot.dl_fdbk;
   for(int j=0;j<4;j++) {int h=(int)(amp+0.5f);if(h)cv_rect(left+3+j*10,47-h,2,h,col);amp*=feedback;}
   cv_rect(left,48,37,1,C_LINE);
  } else if(r.kind==R_SREP) {
   for(int j=0;j<8;j++)cv_rect(left+j*5,34,3,9,j<=val?col:C_LINE);
- } else if(r.kind==R_ENG && ((r.a==T_FX && (r.c==FX_RV_LEVEL || r.c==FX_DL_LEVEL)) || (r.a==T_MIX && (r.c==MX_REV || r.c==MX_DLY)) || name_is(d,"Rev") || name_is(d,"Dly"))) {
-  int delay=(r.a==T_FX && r.c==FX_DL_LEVEL)||(r.a==T_MIX && r.c==MX_DLY)||name_is(d,"Dly");
-  cv_rect(left,48,37,1,C_LINE);
-  if(delay)for(int j=0;j<4;j++){int h=((16-j*3)*q+126)/127;if(h)cv_rect(left+3+j*10,47-h,2,h,col);}
-  else for(int j=0;j<7;j++){int h=((2+j*2)*q+126)/127;if(h)cv_rect(left+j*6,38-h/2,2,h,col);}
  } else return 0;
  return 1;
 }
@@ -9755,17 +9996,19 @@ static UI_DRAW int semantic_amount_glyph(pref_t r,int val,int cx,uint16_t col)
 static UI_DRAW int glyph_identity_index(int count,int val){if(count<=0)return -1;if(count<=8)return val;return val*7/(count-1);}
 static UI_DRAW void glyph_identity(int count,int val,int l,uint16_t col){int n=count>8?8:count,selected=glyph_identity_index(count,val);for(int j=0;j<n;j++)rbox(l+(j%4)*10,30+j/4*10,7,7,1,j==selected?col:C_LINE);if(!count)cv_rect(l+12,38,13,1,C_LINE);}
 
-/* Qualitative parameter schematics: ordinal TIME spacing, not a measured beat/ms axis. */
-/* Fixed-phase sinusoid progressively flattened toward square as stored DRIVE rises.
- * Qualitative amount icon, not measured audio or selected distortion transfer. */
-static UI_DRAW void drive_amount_glyph(int val,int cx,uint16_t col){
- static const int16_t wave[37]={0,5690,11207,16383,21062,25101,28377,30791,32269,32767,32269,30791,28377,25101,21062,16384,11207,5690,0,-5690,-11207,-16384,-21062,-25101,-28377,-30791,-32269,-32767,-32269,-30791,-28377,-25101,-21062,-16383,-11207,-5690,0};
- int py=38,gain=18161/(143-val);
- for(int x=0;x<=36;x++){
-  int a=wave[x]*gain/127;if(a>32767)a=32767;if(a< -32767)a=-32767;
-  int h=((a<0?-a:a)*8+16383)/32767;int y=38+(a<0?h:-h);
-  if(x)cv_line(cx-19+x,py,cx-18+x,y,col);
-  py=y;
+/* Plot the shaper against unity over ±1 input. For Crush the same ramp
+ * advances at the audio sample cadence so the DSP's held levels are visible. */
+static UI_DRAW void drive_amount_glyph(int cx,uint16_t col){
+ if (!fx_plot.dist_mode) { text_c(cx,34,&FONT_T,"BYPASS",C_GRAY); return; }
+ int left=cx-18, step=fx_plot.shape.type==6?1:3, previous=38;
+ float input_step=fx_plot.drive/18.0f;
+ float state[2]={0,0};
+ cv_line(left,47,left+36,29,C_LINE);
+ for(int x=0;x<=36;x+=step){
+  float y=d9_shape(&fx_plot.shape,(x-18)*input_step,state)*0.7f;
+  int pixel=(int)(38.5f-9.0f*fm_minf(1.0f,fm_maxf(-1.0f,y)));
+  if(x)cv_line(left+x-step,previous,left+x,pixel,col);
+  previous=pixel;
  }
 }
 static UI_DRAW void loop_identity_glyph(int count,int val,int cx,uint16_t col){
@@ -9777,14 +10020,14 @@ static UI_DRAW void loop_identity_glyph(int count,int val,int cx,uint16_t col){
 }
 
 static UI_DRAW int all_glyph_semantics(pref_t r,int val,int cx,uint16_t col){
- const x0x_param_t*d=pref_desc(r);int q=d&&d->max?(val*127+d->max/2)/d->max:0,l=cx-18;
+ const x0x_param_t*d=pref_desc(r);int l=cx-18;
  if(r.kind==R_ENG&&r.a==T_FX&&r.c==FX_DL_TIME){
-  static const int gap[13]={2,3,4,4,5,5,6,6,7,8,8,9,10};int g=gap[val<13?val:0];
+  int g=fx_plot.delay_window_ms>0?(int)(36*fx_plot.delay_ms/fx_plot.delay_window_ms+0.5f):1;
+  if(g<1)g=1;
   cv_rect(l,48,37,1,C_LINE);cv_rect(l,29,2,18,col);
-  for(int x=l+g;x<=cx+18;x+=g)cv_rect(x,35,1,12,col);
-  cv_line(l,50,l+g,50,col);
+  for(int n=1;n<=3 && n*g<=36;n++)cv_rect(l+n*g,35,1,12,col);
  }else if(r.kind==R_ENG&&r.a==T_FX&&r.c==FX_RV_DECAY){
-  float a=18,fb=.2f+.73f*q/127;
+  float a=18,fb=fx_plot.rv_decay;
   cv_rect(l,48,37,1,C_LINE);
   for(int j=0;j<7;j++){int h=(int)(a+.5f);if(h)cv_rect(l+j*6,47-h,2,h,col);a*=fb;}
  }else if(r.kind==R_SPAT||r.kind==R_BRKSLOT||r.kind==R_SBAR){
@@ -9794,18 +10037,25 @@ static UI_DRAW int all_glyph_semantics(pref_t r,int val,int cx,uint16_t col){
   if(val<16){cv_line(l,43,l+8,43,col);cv_line(l+8,43,l+8,33,col);cv_line(l+8,33,l+18,33,col);cv_line(l+18,33,l+18,43,col);cv_line(l+18,43,l+28,43,col);cv_line(l+28,43,l+28,33,col);cv_line(l+28,33,l+36,33,col);}
   else{for(int s=-1;s<=1;s+=2){int x=cx+s*10;disc((float)x+0.5f,37.5f,7.0f,C_LINE);disc((float)x+0.5f,37.5f,5.0f,SOUND_FACE);cv_rect(x-1,36,3,3,col);static const int8_t dx[16]={0,2,3,4,4,4,3,2,0,-2,-3,-4,-4,-4,-3,-2};static const int8_t dy[16]={-4,-4,-3,-2,0,2,3,4,4,4,3,2,0,-2,-3,-4};cv_line(x,37,x+dx[tape_glyph_phase],37+dy[tape_glyph_phase],col);}cv_rect(l+2,48,33,1,C_LINE);int wear=(val-16)*32/111;cv_rect(l+2,47,1+wear,2,col);}
  }else if(r.kind==R_ENG&&r.a==T_FX&&r.c==FX_DRIVE){
-  drive_amount_glyph(val,cx,col);
+  drive_amount_glyph(cx,col);
  }else return 0;return 1;
 }
 
+static UI_DRAW int break_groove_pips(pref_t r,int value,int cx,uint16_t col);
 static UI_DRAW int control_glyph(pref_t r,int val,int cx,uint16_t col)
 {
     const x0x_param_t *d=pref_desc(r);
     int q=d && d->max?(val*127+d->max/2)/d->max:0, left=cx-18, right=cx+18;
     if(q<0)q=0;
     if(q>127)q=127;
+    if (r.kind==R_ENG && r.a==T_FX && ui.view==V_PART)
+        goto amount; /* Part-context controls use stored values, not the live bus response. */
+    if(break_groove_pips(r,val,cx,col))return 1;
     if(all_glyph_semantics(r,val,cx,col))return 1;
     if(semantic_amount_glyph(r,val,cx,col))return 1;
+#if X0X_ARP_HOOKS
+    if(sound_arp_field(r,val,cx,37,col))return 1;
+#endif
     if(is_pan(r) || r.kind==R_BTRANS ||
        (r.kind==R_ENG && ((r.a==T_BRK && r.c==1) ||
                           (r.a==T_MST && r.c==MST_DJF)))) {
@@ -9835,19 +10085,15 @@ static UI_DRAW int control_glyph(pref_t r,int val,int cx,uint16_t col)
             if(val!=0){cv_line(left+6,32,left,38,col);cv_line(left,38,left+6,44,col);}
         }
     } else if(r.kind==R_ENG && r.a==T_FX && (r.c==FX_RV_TONE || r.c==FX_DL_TONE || r.c==FX_RV_HPF)) {
-        int pivot=left+7+q*20/127;
-        cv_rect(left,47,37,1,C_LINE);cv_line(left,32,pivot,32,col);cv_line(pivot,32,right,46,col);
+        fx_filter_glyph(r.c,cx,col);
     } else if(d && d->names && d->max<12) {
         return 0; /* Named switches retain exact position pips. */
     } else {
         /* Neutral value scale for parameters without a dedicated schematic.
          * No faux rotary knob, invented response curve, or new control. */
-        for(int j=0;j<7;j++) {
-            int h=3+j*2;
-            cv_rect(left+j*6,47-h,3,h,q && j*127/6<=q?col:C_LINE);
-        }
-        int at=left+q*36/127;
-        cv_rect(left,49,37,1,C_LINE);cv_rect(at,48,1,3,col);
+amount:
+        cv_rect(left,38,37,1,C_LINE);
+        cv_rect(left+q*36/127,35,2,7,col);
     }
     return 1;
 }
@@ -9951,8 +10197,12 @@ static inline void og_wave(int gx,int gy,float (*f)(float,float),float q,uint16_
 { og_wave_width(gx,gy,OG_W,f,q,col); }
 static float og_sin(float t,float k){return fm_sinf(6.2831853f*t*k);}
 static float og_bite(float t,float q){float g=.3f+6.0f*q;return fm_tanhf(g*og_sin(t,1.5f))/fm_tanhf(g);}
-static float og_gnaw(float t,float q){float v=og_sin(t,1.5f)*(1.0f+3.0f*q);
-    while(v>1||v<-1) v=v>1?2-v:-2-v; return v;}             /* wavefolder */
+static UI_DRAW void og_amount(int gx,int gy,float q,uint16_t col)
+{
+    int y = gy + OG_H / 2, x = gx + 1 + (int)(q * (OG_W - 3) + .5f);
+    cv_rect(gx, y, OG_W, 1, C_LINE);
+    cv_rect(x - 1, y - 4, 3, 9, col);
+}
 /* The reference sine retains its amplitude between ticks of the applied rate. */
 static float og_rate_hold(float t,float ticks)
 { return og_sin((float)(int)(t*ticks)/ticks,1.5f); }
@@ -9962,9 +10212,6 @@ static UI_DRAW void s1_rate_glyph(pref_t r,int val,int x,int y,int width,uint16_
     if (engine_param_si(T_303,r.b,r.c,val,&hz) == X0X_U_HZ)
         og_wave_width(x,y,width,og_rate_hold,hz*.002f,ink); /* two milliseconds */
 }
-static float og_crush(float t,float q){int n=12-(int)(q*10+.5f);float v=og_sin((float)((int)(t*(26-q*20))) /(26-q*20),1.5f);
-    return (float)(int)(v*n+(v<0?-.5f:.5f))/(float)n;}       /* sample-rate + bit reduction */
-static float og_fm(float t,float q){return fm_sinf(6.2831853f*(1.5f*t)+q*1.6f*fm_sinf(6.2831853f*1.5f*t));}
 static UI_DRAW int og_states(pref_t r,int val,int *idx)
 {   /* number of distinct readouts and the index of val among them */
     char a[16],u[8],prev[16]="";int n=0;*idx=0;
@@ -10148,8 +10395,8 @@ static UI_DRAW void orig_strip_glyph(pref_t r,int val,int gx,int gy,uint16_t col
             ui_curve_cursor(dx,dy,C_WHITE);
         }
     } else if(chi && c==5) og_wave(gx,gy,og_bite,q,col);       /* BITE: soft clip */
-    else if(chi && c==6) og_wave(gx,gy,og_gnaw,q,col);         /* GNAW: fold */
-    else if(!chi && c==10) og_wave(gx,gy,og_crush,q,col);      /* CRUSH: bit/rate crush */
+    else if((chi && c==6) || (!chi && (c==8 || c==10)))
+        og_amount(gx,gy,q,col); /* GNAW, XMOD DEPTH and CRUSH have no single waveform. */
     else if(chi && c==11) {                      /* ENV/GATE toggle */
         int idx; og_states(r,val,&idx);
         cv_rect(gx,bot,OG_W,1,C_LINE);
@@ -10170,7 +10417,7 @@ static UI_DRAW void orig_strip_glyph(pref_t r,int val,int gx,int gy,uint16_t col
         float ang=(q*2-1)*1.05f; int px=gx+12,py=bot;
         cv_rect(px,top-2,1,2,C_LINE);cv_rect(gx+1,bot,OG_W-2,1,C_LINE);
         cv_line(px,py,px+(int)(fm_sinf(ang)*12),py-(int)(fm_cosf(ang)*14),col);
-    } else if(!chi && c==8) og_wave(gx,gy,og_fm,q,col);        /* XMOD DEPTH: FM wave */
+    }
 #if X0X_ORIGINAL_SYNTH
     else if(!chi && (c==12 || c==13)) {          /* one MG1 cycle; scroll speed is the selected clock */
         pref_t dep=PR(R_ENG,T_303,r.b,12);
@@ -10351,7 +10598,7 @@ static UI_DRAW void drum_strip_glyph(pref_t r,int val,int gx,int gy,uint16_t col
         dv_glyph(r,(float)val,(float)gx+1,(float)gy+1,23.f/32.f,16.f/18.f,col);
         return;
     }
-    int top=gy+1,bot=gy+OG_H,mid=gy+OG_H/2,right=gx+OG_W-1;
+    int bot=gy+OG_H,mid=gy+OG_H/2;
     /* after the voice ends, the idle glyph comes back over DG_BACK_MS (ink fades in,
      * the wave regrows) instead of snapping from the last live frame */
     float back=dg_live_back(r,live);
@@ -10432,6 +10679,14 @@ static UI_DRAW uint32_t knobs_sig(void)
         MIXIN(track|(queued<<1)|((unsigned)part_muted(mix_kit)<<2));
     }
     MIXIN(ui.view);
+    if (ui.view==V_FX || (ui.view==V_MIX && pgi>=MIX_FIRST_KIT_PAGE+NKIT)) {
+        const uint8_t *bytes=(const uint8_t *)&fx_plot;
+        for (unsigned offset=0; offset<sizeof fx_plot; offset+=sizeof(uint32_t)) {
+            uint32_t bits;
+            __builtin_memcpy(&bits,bytes+offset,sizeof bits);
+            MIXIN(bits);
+        }
+    }
 #if X0X_ARP_HOOKS
     if (is_303() && arp_engine(bidx())) {             /* the arp's values and the held arp step */
         engine_arp_settings as;
@@ -10444,6 +10699,7 @@ static UI_DRAW uint32_t knobs_sig(void)
         step_lane_snapshot(&lane,ui_step_lane);
         MIXIN(ui_step_lane);
         MIXIN(lane.notes);
+        MIXIN(lane.held_chance);
         for(int c=0;c<16;c++)MIXIN(lane.value[c]);
     }
     MIXIN(ui.part);
@@ -10487,13 +10743,15 @@ static UI_DRAW uint32_t knobs_sig(void)
         if(r.kind==R_TAPE && pref_get(r)>=16) MIXIN(tape_glyph_phase);
         if(r.kind==R_BRKSLOT) MIXIN(engine_brk_nslots());
         if(r.kind==R_SBAR) MIXIN(pref_desc(r)->max);
-        if(r.kind==R_ENG && r.a==T_FX && r.c==FX_DL_FDBK)
-            MIXIN(pref_get(PR(R_ENG,T_FX,0,FX_DL_TYPE)));
         if(r.kind==R_ENG && r.a==T_MST && r.c==MST_COMP1) {
             MIXIN(engine_master_get(MST_THRESH));
             MIXIN(engine_master_get(MST_RATIO));
             MIXIN(engine_master_get(MST_MIX));
+            MIXIN(engine_master_get(MST_MAKEUP));
+            MIXIN(engine_master_get(MST_PUMP));
         }
+        if(r.kind==R_ENG && r.a==T_MST && r.c==MST_PUMP)
+            MIXIN(engine_master_get(MST_RELEASE));
         if(r.kind==R_ENG && r.a==T_MST && r.c==MST_DJF) {
             MIXIN(engine_master_get(MST_MODE));
             MIXIN(engine_master_get(MST_CUTOFF));
@@ -10533,7 +10791,7 @@ static UI_DRAW void knob_tag(char *t)
         int voice=ui.sel[dm], muted=track_muted(dm,voice);
         uint32_t bit=1u<<(dm*NDRUM+voice);
         put_s(put_s(t,dv_voice_name(dm ? T_808 : T_909,voice)),
-              seq.vmute_q&bit?(muted?" / Q UNMUTE":" / Q MUTE"):
+              seq.vmute_q&bit?(muted?" / UNMUTE QUEUED":" / MUTE QUEUED"):
               (muted||part_muted(dm))?" / MUTE":" / ON");
     }
     else if (ui.view == V_MIX && cur_page() == 0)
@@ -10587,6 +10845,12 @@ static UI_DRAW void draw_knobs(void)
         blit_hash[2] = 0;
     }
 #endif
+    if (ui.overlay == O_ASK) {
+        cv_begin(240, KNOB_H, C_BLACK);
+        cv_commit_knobs(3);
+        last_sig = 0;
+        return;
+    }
     if (ui.view == V_PART && (is_drum() || is_303())) {
         /* Continuation of the same 4x4 matrix, not a duplicate knob row. */
         cv_begin(240, KNOB_H, C_BLACK);
@@ -10600,6 +10864,8 @@ static UI_DRAW void draw_knobs(void)
     }
     tape_glyph_tick();
     tempo_glyph_view = seq.metro_view;
+    if (ui.view==V_FX || (ui.view==V_MIX && pgi>=MIX_FIRST_KIT_PAGE+NKIT))
+        engine_fx_plot_view(&fx_plot);
     sig = knobs_sig();
     if (sig == last_sig && blit_hash[3])
         return;
@@ -10622,7 +10888,7 @@ static UI_DRAW void draw_knobs(void)
     } else surface_panel(3,0,234,68,0,SOUND_FACE,SOUND_EDGE,SOUND_SIDE);
     {   /* the rule; at its right end, where you are: the tag, then the page dots */
         char t[36];                    /* room for "303A P-LOCK STEP 16 · WBL1 (1/2)" */
-        int dots = mix_kit < 0 && pg.n > 1 && ui.view != V_GLO;
+        int dots = pg.n > 1 && ui.view != V_GLO;
         int32_t xd = 237 - (dots ? pg.n * 5 : 0), xt;
         knob_tag(t);
         /* The context caption is a label, not an unexplained horizontal rail. */
@@ -10630,7 +10896,7 @@ static UI_DRAW void draw_knobs(void)
         uint16_t ink = C_HI;
         if (mix_kit >= 0 && (seq.vmute_q & (1u << (mix_kit * NDRUM + ui.sel[mix_kit]))))
             ink = DRUM_MIX_ACCENT;
-        cv_text(xt, vc(&FONT_XS, 0, 11), &FONT_XS, t, ink);
+        cv_text_clip(xt, vc(&FONT_XS, 0, 11), &FONT_XS, t, ink, xt, xd-2);
         if (dots) {
             int k;
             for (k = 0; k < pg.n; k++)
@@ -10686,6 +10952,8 @@ static UI_DRAW void draw_knobs(void)
         uint16_t col=control_col;
         if (!d)
             continue;
+        if (mix_kit>=0 && i>=2 && !pref_get(pg.r[pgi][0]))
+            col=C_DIM; /* stored send, with no input from this voice */
         /* Selection is the label/value color; no independent tile or relief. */
         const char *label = caps_of(pref_name(r));
         const felucca_font_t *label_font = tw(&FONT_XS, label) > 54 ? &FONT_T : &FONT_XS;
@@ -10752,6 +11020,9 @@ static UI_DRAW void leds(void)
 {
     uint32_t b = 0, k = 0, d = 0, i;
     int blink = (ui.frame & 8u) != 0;
+#if X0X_ARP_HOOKS
+    int arp_steps = arp_seq_page();
+#endif
 #if BOARD_SMK37
     extern uint8_t smk_clip_mode_on(void);
     extern uint8_t smk_apc_transport_led_state(uint8_t note);
@@ -10785,7 +11056,11 @@ static UI_DRAW void leds(void)
         b |= 1u << B_GLO;
     if (ui.overlay != O_NONE)
         b |= 1u << B_SEL;
-    if (ui.view == V_HOME || ui.view == V_SONG ? ui.pbank : ui.spage)
+    if ((ui.view == V_HOME || ui.view == V_SONG ? ui.pbank : ui.spage)
+#if X0X_ARP_HOOKS
+        && !arp_steps
+#endif
+        )
         b |= 1u << B_OCTUP;
     if (save_state() == SAVE_QUEUED || (save_state() == SAVE_FAILED ? (ui.frame & 2u) : save_state() == SAVE_UNSAVED && blink))
         b |= 1u << B_SAVE;
@@ -10833,14 +11108,14 @@ static UI_DRAW void leds(void)
                     d |= 1u << BLACK_KEY[i];
             }
 #if X0X_ARP_HOOKS
-        } else if (is_303() && !kbd_on() && arp_seq_page()) {   /* ARP SEQ: steps on lit; the arp's real step inverted */
+        } else if (arp_steps && (X0X_SMK_CAPTIONS || !kbd_on())) {
+            /* SMK pads remain ARP steps even when the separate keybed plays. */
             engine_arp_settings as;
             engine_arp_steps ast;
             unsigned ph = 0;
             uint32_t age = 0;
-            int live = engine_arp_settings_read((unsigned)bidx(), &as) && as.on &&
-                       engine_arp_view((unsigned)bidx(), &ph, &age) && age < 250u;
-            if (engine_arp_steps_read((unsigned)bidx(), &ast))
+            if (engine_arp_settings_read((unsigned)bidx(), &as) && engine_arp_steps_read((unsigned)bidx(), &ast)) {
+                int live = as.on && engine_arp_view((unsigned)bidx(), &ph, &age) && age < 250u;
                 for (i = 0; i < 16; i++) {
                     int on = i < as.length && ((ast.on_mask >> i) & 1u);
                     if (live && ph == i)
@@ -10848,6 +11123,7 @@ static UI_DRAW void leds(void)
                     if (on)
                         k |= 1u << WHITE_KEY[i];
                 }
+            }
 #endif
         } else if (is_303() && !kbd_on()) {           /* notes bright, ties dim */
             const bpart_t *bp = &cur_pat()->bass[bidx()];

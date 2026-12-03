@@ -63,7 +63,7 @@ def instrument(root):
     p=root/'firmware/src/app/ui.c';s=p.read_text()
     a='        text_c(cx, vc(label_font, 13, 10), label_font, label, touched ? C_WHITE : C_GRAY);'
     s=once(s,a,'        if(getenv("DUPLABEL_MUTATE"))text_c(cx+30, vc(label_font, 13, 10), label_font, label, C_GRAY);\n        if(!getenv("PRESENCE_MUTATE_STRIP"))'+a.strip());p.write_text(s)
-    a='            text_r(pickup?215:200, 3, &FONT_T, b, seq.ext ? C_AMB : C_HI);'
+    a='            text_r(200, 3, &FONT_T, b, seq.ext ? C_AMB : C_HI);'
     s=once(s,a,'            if(!getenv("HEADER_MUTATE"))'+a.strip());p.write_text(s)
 
     # Full-row drum envelopes are audited as real curve pixels, never exempted

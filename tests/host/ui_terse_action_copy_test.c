@@ -103,7 +103,7 @@ static void clear_active_parts(void)
     ui.list_sel = 4;
     tap(B_SEL);
     select_action(ACT_CLEAR_PAT);
-    expect_modal("clear-pattern", ACT_CLEAR_PAT, 0, "CLEAR ALL ACTIVE PARTS", "NOTES + MOTION LOST");
+    expect_modal("clear-pattern", ACT_CLEAR_PAT, 0, "CLEAR ALL 5 PARTS", "CURRENT NOTES + MOTION");
     check_split_content(lane, 0);
 
     select_action(ACT_CLEAR_PAT);
@@ -120,10 +120,12 @@ int main(void)
     input();
     CHECK(ui.help == B_SEQ + 1);
     const char *lines[HELP_LINES];
-    int n = help_lines(B_SEQ, lines), i;
-    for (i = 0; i < n; i++)
-        if (!strncmp(lines[i], "SEQ + " UI_CAP_SEL ": ", sizeof("SEQ + " UI_CAP_SEL ": ") - 1)) break;
-    CHECK(i == n);
+    int n = help_lines(B_SEQ, lines), switch_lane = 0, edit_lane = 0;
+    for (int i = 0; i < n; i++) {
+        switch_lane |= !strcmp(lines[i], "SEQ + " UI_CAP_SEL ": STEP LANE");
+        edit_lane |= !strcmp(lines[i], "SEQ + STEP + " UI_CAP_ALGO ": EDIT LANE");
+    }
+    CHECK(switch_lane && edit_lane);
     ui_frame(); shot("seq-help");
     buttons(0);
     unsigned lane = ui_step_lane;
@@ -163,7 +165,7 @@ int main(void)
     buttons((1u << B_SAVE) | (1u << B_REC));
     buttons(1u << B_SAVE);
     buttons(0);
-    expect_modal("clear-part", ACT_CLEAR_PART, PART_909, "CLEAR 909", "PATTERN 1");
+    expect_modal("clear-part", ACT_CLEAR_PART, PART_909 | (1 << 8), "CLEAR 909", "PATTERN 1");
 
     setup(V_HOME, PART_909);
     for (unsigned p = 0; p < NPARTS; p++) seq.ppat[p] = 0;

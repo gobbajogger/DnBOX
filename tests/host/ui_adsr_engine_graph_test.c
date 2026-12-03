@@ -92,7 +92,9 @@ int main(void) {
     if(snap.stage==2 && snap.level>snap.adsr[2] && snap.level-snap.adsr[2]<.009f){found=1;break;}}
    CHECK(found);ui.touched=-1;(void)graph(p);
    ui_adsr_t e;int xs[5];float dur[3];adsr_values(&e,p);adsr_layout(&e,13,214,xs,dur);
-   int x=(xs[1]+xs[2])/2,y=68-(int)(snap.level*42+.5f);
+   /* The graph starts at y=4; its plot spans y=29 through the y=68 baseline. */
+   const int plot_top=29, baseline=68;
+   int x=(xs[1]+xs[2])/2,y=baseline-(int)(snap.level*(baseline-plot_top)+.5f);
    CHECK(cv_px[y*240+x-2]==swap16(SOUND_INK));
    pref_t full[4];memcpy(full,pg.r[p],sizeof full);for(int k=0;k<4;k++)if(k!=2)pg.r[p][k]=NONE;
    (void)graph(p);CHECK(cv_px[y*240+7]==swap16(SOUND_INK));
@@ -100,7 +102,8 @@ int main(void) {
    CHECK(fake_head==0); /* real DECAY omitted: separate level marker, no endpoint fiction */
    memcpy(pg.r[p],full,sizeof full);
    found=0;for(int i=0;i<500;i++){audio_ms(1);CHECK(engine_juno_envelope_view(0,&snap));if(snap.stage==3){found=1;break;}}
-   CHECK(found);(void)graph(p);x=(xs[2]+xs[3])/2;y=68-(int)(snap.level*42+.5f);
+   CHECK(found);(void)graph(p);x=(xs[2]+xs[3])/2;
+   y=baseline-(int)(snap.level*(baseline-plot_top)+.5f);
    CHECK(cv_px[y*240+x-2]==swap16(SOUND_INK));engine_bass_off(0);
   }
   ui.touched=0;ui.touch_until=now_ms+1000;draw_main();draw_knobs();

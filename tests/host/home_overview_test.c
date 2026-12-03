@@ -13,8 +13,9 @@ static unsigned row_mask(int pattern, int part, int row)
     int i, x = 46 + pattern * 12;
     unsigned mask = 0;
     int y = MAIN_Y + 42 + display_position[part] * 18 + row;
+    uint16_t empty = part_used(&proj.pat[pattern], part) ? UI_N_SIDE : C_BLACK;
     for (i = 0; i < 8; ++i)
-        if (fb[y * 240 + x + i] != swap16(UI_N_SIDE)) mask |= 1u << i;
+        if (fb[y * 240 + x + i] != swap16(empty)) mask |= 1u << i;
     return mask;
 }
 static void reset(void)
@@ -60,7 +61,8 @@ static void check(const char *name, int pattern, int part, unsigned expected_pb,
         int y = MAIN_Y + 42 + display_position[part] * 18;
         for (int row = 0; row < 3; ++row)
             for (int col = 0; col < 8; ++col) {
-                uint16_t want = expected_mask & (1u << col) ? ink : swap16(UI_N_SIDE);
+                uint16_t empty = part_used(&proj.pat[pattern], part) ? UI_N_SIDE : C_BLACK;
+                uint16_t want = expected_mask & (1u << col) ? ink : swap16(empty);
                 if (fb[(y + row) * 240 + x + col] != want) {
                     fprintf(stderr, "HOME glyph colour mismatch: %s part %d row %d col %d\n",
                             name, part, row, col);
@@ -84,10 +86,17 @@ static void check(const char *name, int pattern, int part, unsigned expected_pb,
         int active=seq.ppat[part]==pattern;
         int cue=seq_cue_of(&seq,part);
         int queued=cue==pattern&&cue!=seq.ppat[part]&&(ui.frame&16u);
-        if(fb[y*240+x]!=swap16(queued?C_WHITE:active?PART_COL[part]:UI_N_SIDE)) {
+        uint16_t idle = part_used(&proj.pat[pattern], part) ? UI_N_SIDE : C_BLACK;
+        if(fb[y*240+x]!=swap16(active?PART_COL[part]:idle) ||
+           (queued && fb[(y+8)*240+x-1]!=swap16(C_WHITE))) {
             fprintf(stderr,"assignment outline mismatch: %s part %d\n",name,part);++failures;
         }
     }
+}
+static void tap_pad(int position)
+{
+    key_event(WHITE_KEY[position], 1, 0);
+    key_event(WHITE_KEY[position], 0, 0);
 }
 static void put_bits(pattern_t *pt, int part, unsigned bits, int offset)
 {
@@ -122,7 +131,7 @@ static void content_matrix(void)
         if (p != PART_BRK) check("later-only-noncurrent", 4, p, 0, 0x04);
     }
     /* Exercise the production HOME white-key handler, not a separate selection implementation. */
-    key_event(WHITE_KEY[1], 1); key_event(WHITE_KEY[1], 0);
+    tap_pad(1);
     run_ms(20); /* the audio/main handoff applies a stopped-transport cue */
     for (p = 0; p < NPARTS; ++p) assert(seq.ppat[p] == 1);
     render("matrix-current-sparse");
@@ -130,17 +139,17 @@ static void content_matrix(void)
         check("sparse-current", 1, p, 0x8043, 0x89);
         check("empty-no-longer-current", 0, p, 0, 0);
     }
-    key_event(WHITE_KEY[4], 1); key_event(WHITE_KEY[4], 0);
+    tap_pad(4);
     run_ms(20);
     render("matrix-current-later-only");
     for (p = 0; p < NPARTS; ++p)
         check("later-only-current", 4, p, 0, p == PART_BRK ? 0 : 0x04);
-    key_event(WHITE_KEY[2], 1); key_event(WHITE_KEY[2], 0);
+    tap_pad(2);
     run_ms(20);
     render("matrix-current-dense");
     for (p = 0; p < NPARTS; ++p) check("dense-current", 2, p, 0xffff, 0xff);
     seq.playing = 1;
-    key_event(WHITE_KEY[1], 1); key_event(WHITE_KEY[1], 0);
+    tap_pad(1);
     assert(seq_cue_of(&seq, PART_909) == 1 && seq.ppat[PART_909] == 2);
     ui.frame = 16;
     render("matrix-cue-highlight");
@@ -171,13 +180,13 @@ static void tie_matrix(void)
         check("valid-note-and-hold-noncurrent", 3, PART_303A+b, 0x38, 6);
         check("valid-wrap-hold-noncurrent", 4, PART_303A+b, 3, 0x81);
     }
-    key_event(WHITE_KEY[1], 1); key_event(WHITE_KEY[1], 0);
+    tap_pad(1);
     run_ms(20);
     for (b = 0; b < NBASS; ++b) assert(seq.ppat[PART_303A+b] == 1);
     render("ties-current-all-tie");
     for (b = 0; b < NBASS; ++b) check("all-tie-silent-current", 1, PART_303A+b, 0, 0);
     for (int pat = 3; pat <= 4; ++pat) {
-        key_event(WHITE_KEY[pat], 1); key_event(WHITE_KEY[pat], 0); run_ms(20);
+        tap_pad(pat); run_ms(20);
         render(pat == 3 ? "ties-current-valid-hold" : "ties-current-wrap-hold");
         for (b = 0; b < NBASS; ++b)
             check(pat == 3 ? "valid-note-and-hold-current" : "valid-wrap-hold-current",
@@ -218,7 +227,7 @@ static void velocity_brightness(void)
     render("velocity-current-strong");
     check_velocity_glyph(0, 15);
     check_velocity_glyph(1, 2);
-    key_event(WHITE_KEY[1], 1); key_event(WHITE_KEY[1], 0); run_ms(20);
+    tap_pad(1); run_ms(20);
     assert(seq.ppat[PART_909] == 1);
     render("velocity-current-quiet");
     check_velocity_glyph(0, 8);
@@ -242,11 +251,34 @@ static void editor_reachable_ties(void)
     render("ties-current-editor-created");
     for (b = 0; b < NBASS; ++b) check("all-tie-editor-created-current", 0, PART_303A+b, 0, 0);
 }
+
+static void live_hit(void)
+{
+    reset();
+    ui.home_live = 1;
+    sm_set(proj.pat[0].drum[PART_909].hit[0], 4);
+    sm_set(proj.pat[0].drum[PART_909].hit[0], 8);
+    int lane = motion_alloc(proj.arr.lane, 0, PART_909, T_PROB, 0, 0);
+    assert(lane >= 0);
+    proj.arr.lane[lane].val[8] = 0;
+    seq_start(&seq);
+
+    for (int step=4; step<=8; step+=4) {
+        for (int ms=0; ms<6000 && eng_step[TRK_DRUM]!=step; ++ms) run_ms(1);
+        run_ms(20);
+        assert(seq.playing && eng_step[TRK_DRUM]==step);
+        render(step==4 ? "live-actual-hit" : "live-chance-skip");
+        int x=85+step*9, y=MAIN_Y+18;
+        assert(fb[(y+17)*240+x]==swap16(SOUND_WHITE)); /* same playback cursor */
+        assert(fb[(y+6)*240+x+1]==swap16(PART_COL[PART_909])); /* same programmed hit */
+        assert(fb[(y+8)*240+x+2]==swap16(step==4?SOUND_WHITE:PART_COL[PART_909]));
+    }
+}
 int main(int argc, char **argv)
 {
     assert(argc == 2); outdir = argv[1]; load_force = 0;
     setvbuf(stdout, 0, _IONBF, 0);
-    content_matrix(); tie_matrix(); editor_reachable_ties(); velocity_brightness();
+    content_matrix(); tie_matrix(); editor_reachable_ties(); velocity_brightness(); live_hit();
     printf("HOME CONTENT CONTRACT %s: failures=%d\n", failures ? "FAIL" : "PASS", failures);
     return failures ? 1 : 0;
 }

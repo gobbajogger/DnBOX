@@ -16,7 +16,7 @@ int main(void){
  peers(0,"","");peer_frame("00-none");char joined[PEER_TEXT_CAP];peer_join(joined,&fixture);CHECK(!strcmp(joined,"NONE"));
  peers(1,"SMC-Mixer","");peer_frame("01-one");peer_join(joined,&fixture);CHECK(!strcmp(joined,"SMC-Mixer"));
  peers(2,"SMC-Mixer","SMC-Mixer");peer_frame("02-duplicates");peer_join(joined,&fixture);CHECK(!strcmp(joined,"SMC-Mixer, SMC-Mixer"));
- peers(2,"SMC-Mixer Left","SMC-Mixer Right");peer_frame("03-start");uint32_t start=peer_scroll.start;peer_join(joined,&fixture);int travel=tw(&FONT_S,joined)-(226-(8+tw(&FONT_S,"NAME")+8));CHECK(travel>0);CHECK(peer_offset(joined,&fixture,travel,start)==0);CHECK(peer_offset(joined,&fixture,travel,start+699)==0);
+ peers(2,"SMC-Mixer Left","SMC-Mixer Right");peer_frame("03-start");uint32_t start=peer_scroll.start;peer_join(joined,&fixture);int travel=tw(&FONT_S,joined)-(226-(8+tw(&FONT_S,"PEERS")+8));CHECK(travel>0);CHECK(peer_offset(joined,&fixture,travel,start)==0);CHECK(peer_offset(joined,&fixture,travel,start+699)==0);
  now_ms=start+700+(uint32_t)travel*1000/48;peer_frame("04-middle");CHECK(peer_offset(joined,&fixture,travel,now_ms)>0);CHECK(peer_offset(joined,&fixture,travel,now_ms)<travel);
  now_ms=start+700+((uint32_t)travel*1000+23)/24;peer_frame("05-end");CHECK(peer_offset(joined,&fixture,travel,now_ms)==travel);
  /* NAME is selectable, only edits read-only. */

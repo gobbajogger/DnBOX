@@ -130,10 +130,23 @@ int main(void)
     int maximum,conditional;
     CHECK(step_lane_value(PART_909,0,5,UI_LANE_CHANCE,&maximum,&conditional)==PROB_COND);
     CHECK(conditional && maximum==100);
+    cur_pat()->drum[PART_909].len=8;
+    step_lane_snapshot_t shorter;
+    step_lane_snapshot(&shorter,UI_LANE_CHANCE);
+    CHECK(shorter.value[7]==100 && shorter.value[8]==-1);
     pat_of(PART_303A)->bass[0].step[32].note=71;
     pat_of(PART_303A)->bass[0].step[32].velocity=93;
     CHECK(value(PART_303A,0,32,UI_LANE_PITCH)==71);
     CHECK(value(PART_303A,0,32,UI_LANE_VELOCITY)==93);
+    bpart_t *bass=&pat_of(PART_303A)->bass[0];
+    bass->len=16;
+    bass->step[0].flags=G_NOTE;
+    bass->step[0].note=48;
+    bass->step[1].flags=G_TIE;
+    bass->step[1].note=71;
+    CHECK(value(PART_303A,0,1,UI_LANE_PITCH)==48);
+    bass->step[0].flags=G_REST;
+    CHECK(value(PART_303A,0,1,UI_LANE_PITCH)==-1);
     CHECK(value(PART_BRK,0,0,UI_LANE_VELOCITY)==127); /* original strike gain */
     CHECK(value(-1,0,0,UI_LANE_PAN)==-1);
     CHECK(value(PART_909,NDRUM,0,UI_LANE_PAN)==-1);

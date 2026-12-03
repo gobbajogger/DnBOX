@@ -167,9 +167,9 @@ static int ota_fread(uint32_t off, void *p, uint32_t n) { return st_read(off, p,
 static void ota_show(uint32_t step, int32_t code)
 {
 #if BOARD_SMK37   /* step 5 stays on screen while the loader writes the flash: say so */
-    static const char *const STEP[] = {"", "PACKAGE", "CHECK HEAD", "LOADER", "CONFIRM", "UPDATING..."};
+    static const char *const STEP[] = {"", "PACKAGE", "CHECK HEAD", "LOADER", "CONFIRM IN INSTALLER", "UPDATING..."};
 #else
-    static const char *const STEP[] = {"", "PACKAGE", "CHECK HEAD", "LOADER", "CONFIRM", "RESTART"};
+    static const char *const STEP[] = {"", "PACKAGE", "CHECK HEAD", "LOADER", "CONFIRM IN INSTALLER", "RESTART"};
 #endif
     lcd_fill(0, 0, 240, 240, C_BLACK);
     draw_text_box(0, 92, 240, &FONT_S, "UPDATE", C_WHITE, 1);
@@ -177,7 +177,10 @@ static void ota_show(uint32_t step, int32_t code)
         draw_text_box(0, 124, 240, &FONT_S, STEP[step < 6u ? step : 0], C_HI, 1);
         return;
     }
-    draw_text_box(0, 124, 240, &FONT_S, code == 1 ? "DRY RUN OK" : "FAILED", C_HI, 1);
+    const char *result = code == 1 ? "DRY RUN OK" : code == -13 ? "INSTALLER DID NOT CONFIRM" :
+        code == -5 || code == -7 ? "WRONG PACKAGE OR LOADER" :
+        code >= -12 && code <= -8 ? "CANNOT STAGE UPDATE" : "CHECK PACKAGE AND USB";
+    draw_text_box(0, 124, 240, &FONT_S, result, C_HI, 1);
     fm1_delay_ms(1500);
 }
 static void ota_commit(const uint8_t *parm)

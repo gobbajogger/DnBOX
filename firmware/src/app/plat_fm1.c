@@ -23,7 +23,10 @@ uint32_t plat_buttons(void)
     uint32_t raw = fm1_in.buttons, out = 0, i;
 #if BOARD_SMK37
     extern uint8_t smk_clip_mode_on(void);
+    extern uint8_t smk_ck_knobs_owned(void);
     uint8_t clip_mode = smk_clip_mode_on();
+    static uint32_t clip_held;
+    const uint32_t stage = 1u << B_SEL | 1u << B_ENV | 1u << B_ARP | 1u << B_LFO;
 #endif
     for (i = 0; i < NB; i++)
         if (raw & (1u << panel.btn[i])) {
@@ -31,12 +34,17 @@ uint32_t plat_buttons(void)
             /* APC navigation controls must not also trigger X0X page/octave actions. */
             if (clip_mode && panel.btn[i] <= FM1_BTN_OCT_UP)
                 continue;
-            /* Clip mode: SCALE, CHORD, ARP and NOTE REPEAT belong to the clip keys (main_fm1.c). */
-            if (clip_mode && (i == B_SEL || i == B_ENV || i == B_ARP || i == B_LFO))
-                continue;
 #endif
             out |= 1u << i;
         }
+#if BOARD_SMK37
+    /* A stage press already consumed by Clip Keys cannot become a menu
+     * press just because GLOBE opens a menu while it is still down. */
+    clip_held &= out;
+    if (clip_mode)
+        clip_held |= out & (smk_ck_knobs_owned() ? stage : (stage & ~(1u << B_SEL)));
+    out &= ~clip_held;
+#endif
     return out;
 }
 

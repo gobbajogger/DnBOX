@@ -391,6 +391,7 @@ static void smk_apc_burst_close(void)
 static uint64_t apc_ble_owned;
 static uint8_t apc_in_ble;
 static volatile uint8_t apc_link_host;    /* CLP-80: bit 0 USB, bit 1 Bluetooth: its host sent clip feedback */
+static volatile uint8_t apc_host_transport; /* PLAY and REC, without the optimistic LED toggle */
 static void apc_own(uint32_t bit)
 {
     apc_link_host |= (uint8_t)(1u << apc_in_ble);   /* CLP-80: this link has a Loopy host */
@@ -622,10 +623,19 @@ static uint8_t smk_apc_led_brightness(uint8_t channel, uint8_t queued)
 }
 void smk_apc_transport_led_set(uint8_t note, uint8_t velocity)
 {
-    if (note == SMK_APC40_PLAY_NOTE)
+    if (note == SMK_APC40_PLAY_NOTE) {
         apc_play_feedback = smk_apc40_transport_feedback_on(velocity);
-    else if (note == SMK_APC40_RECORD_NOTE)
+        apc_host_transport = (apc_host_transport & ~PLAT_CLIP_PLAY) |
+            (apc_play_feedback ? PLAT_CLIP_PLAY : 0) | PLAT_CLIP_PLAY_KNOWN;
+    } else if (note == SMK_APC40_RECORD_NOTE) {
         apc_record_feedback = smk_apc40_transport_feedback_on(velocity);
+        apc_host_transport = (apc_host_transport & ~PLAT_CLIP_REC) |
+            (apc_record_feedback ? PLAT_CLIP_REC : 0) | PLAT_CLIP_REC_KNOWN;
+    }
+}
+uint8_t smk_clip_transport_state(void)
+{
+    return apc_link_host ? apc_host_transport | PLAT_CLIP_HOST : 0;
 }
 uint8_t smk_apc_transport_led_state(uint8_t note)
 {
@@ -660,10 +670,14 @@ static uint8_t smk_apc_link_clear(uint8_t ble)
     uint64_t m = ble ? apc_ble_owned : ~apc_ble_owned;
     apc_link_host &= (uint8_t)~(1u << ble);       /* CLP-80: this link has no Loopy host now */
     smk_apc40_cells_clear_mask(apc_led_velocity, apc_led_channel, apc_cell_flags, apc_cell_tick, m);
-    if ((m >> APC_OWN_PLAY) & 1u)
+    if ((m >> APC_OWN_PLAY) & 1u) {
         apc_play_feedback = 0u;
-    if ((m >> (APC_OWN_PLAY + 1u)) & 1u)
+        apc_host_transport &= (uint8_t)~(PLAT_CLIP_PLAY | PLAT_CLIP_PLAY_KNOWN);
+    }
+    if ((m >> (APC_OWN_PLAY + 1u)) & 1u) {
         apc_record_feedback = 0u;
+        apc_host_transport &= (uint8_t)~(PLAT_CLIP_REC | PLAT_CLIP_REC_KNOWN);
+    }
     apc_burst_mask = 0u;
     apc_burst_count = 0u;
     for (i = 0; i < SMK_APC40_CLIP_COUNT; i++)
@@ -1862,18 +1876,26 @@ static const uint8_t CK_KNOB[3][4] = {{CK_E_ROOT, CK_E_SCALE, CK_E_SNAP, CK_NE},
 CK_FN static void ck_controls(void)
 {
     CK_BASE;
+    static uint8_t menu_held;
     static const uint8_t ROLE[4] = {B_SEL, B_ENV, B_ARP, B_LFO};   /* SCALE, CHORD, ARP, NOTE REPEAT */
     uint32_t raw = fm1_in.buttons, i, cur = 0, press, rel, f, own = smk_ck_knobs_owned(), v, nv;
     int32_t st;
     for (i = 0; i < 4u; i++)
         cur |= ((raw >> panel.btn[ROLE[i]]) & 1u) << i;
     cur |= (raw >> SMK_BTN_LEFT & 3u) << 5;                  /* < and > */
+    menu_held &= cur;
+    if (!own)
+        menu_held |= cur;
+    cur &= ~menu_held;                                      /* rearm a menu-owned key only on release */
+    if (!own) {
+        cp->btn_prev = 0;
+        ck_rpt_st = 0;
+        return;
+    }
     press = cur & ~(uint32_t)cp->btn_prev;
     rel = (uint32_t)cp->btn_prev & ~cur;
     if (press || rel) smc_ui_cancel();
     cp->btn_prev = (uint8_t)cur;
-    if (!own)
-        press &= ~0x60u;                                    /* a menu: < and > belong to smk_arrows */
     if (press & 8u)
         cp->fl &= (uint8_t)~CK_F_NRUSED;
     if ((press & 4u) && (cur & 8u)) {                       /* NOTE REPEAT + ARP: LATCH */
@@ -2020,6 +2042,9 @@ CK_FN static void ck_chord_text(const ck_chord_input_t *chord, char *text)
 
 static const uint8_t CK_WI[12] = {0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6};   /* the white key of each pitch class */
 #define CK_BLK(k) (0x54Au >> (k) % 12u & 1u)                             /* 1: a black key */
+/* Physical key shapes keep their dark/light order independently of text color. */
+#define CK_KEY_FILL(k) (ui_theme_light ? (CK_BLK(k) ? RGB(25,32,36) : RGB(130,138,144)) : \
+                        (CK_BLK(k) ? RGB(100,108,113) : RGB(210,218,222)))
 /* the left x of key k on a keyboard drawing with white keys ww wide from x0 */
 CK_FN static int32_t ck_key_x(uint32_t k, int32_t x0, int32_t ww)
 {
@@ -2153,7 +2178,8 @@ static void ck_draw_field(uint32_t pg, uint32_t n, uint32_t selected, uint32_t v
     int focused = field == selected;
     if (focused)
         cv_rect(x, y + 3, 2, h - 6, C_WHITE);
-    cv_text(x + 3, vc(&FONT_T, y, h), &FONT_T, ck_nm(CK_FLD_N, field), C_GRAY);
+    const char *label = field == CK_E_ON ? ck_nm(CK_MODE_N, pg) : ck_nm(CK_FLD_N, field);
+    cv_text(x + 5, vc(&FONT_T, y, h), &FONT_T, label, focused ? C_WHITE : C_GRAY);
     text_r(x + 109, vc(&FONT_XS, y, h), &FONT_XS, ck_val_txt(field, value, t), C_WHITE);
 }
 
@@ -2181,7 +2207,7 @@ static void ck_page_draw(const ck_page_scene *scene, unsigned band)
         uint16_t c = CK_MODE_C[pg];
         uint16_t col[CK_NKEY];
         for (uint32_t k = 0; k < CK_NKEY; ++k)
-            col[k] = CK_BIT(scene->keys, k) ? c : CK_BLK(k) ? RGB(25, 25, 25) : RGB(60, 60, 60);
+            col[k] = CK_BIT(scene->keys, k) ? (ui_theme_light ? blend(0,c,8) : c) : CK_KEY_FILL(k);
         ck_kbd(10, 76, 10, 46, CK_NKEY, col, scene->black);
     }
 #else
@@ -2194,7 +2220,7 @@ static void ck_page_draw(void)
     for (n = 0; n < count; n++)
         ck_draw_field(pg, n, (uint32_t)cp->pg >> 4, ck_get(CK_PAGE_FIELDS[pg][n]));
     for (k = 0; k < CK_NKEY; k++)
-        col[k] = CK_BIT(cp->keys, k) ? c : CK_BLK(k) ? RGB(25, 25, 25) : RGB(60, 60, 60);
+        col[k] = CK_BIT(cp->keys, k) ? (ui_theme_light ? blend(0,c,8) : c) : CK_KEY_FILL(k);
     ck_kbd(10, 76, 10, 46, CK_NKEY, col);
 #endif
 }
@@ -2387,21 +2413,21 @@ static void hexs(char *b, uint32_t v)
 
 static void fm1_fault(const fm1_crash_t *c)
 {
+    static const char labels[][7] = {"VECTOR", "PC", "EMU", "DBG", "RETS"};
+    uint32_t values[] = {c->vec, c->pc, c->emu, c->dbg, c->rets};
+    const uint16_t ink = C_WHITE;  /* draw_text_box uses the palette's canvas background */
     char b[12];
     uint32_t t0;
     fm1_audio_stop();
     lcd_fill(0, 0, 240, 240, RGB(160, 0, 0));
-    draw_text_box(0, 8, 240, &FONT_S, "DnBOX CRASH", C_WHITE, 1);
-    hexs(b, c->vec);
-    draw_text_box(10, 40, 220, &FONT_S, b, C_WHITE, 0);
-    hexs(b, c->pc);
-    draw_text_box(10, 60, 220, &FONT_S, b, C_WHITE, 0);
-    hexs(b, c->emu);
-    draw_text_box(10, 84, 220, &FONT_S, b, C_WHITE, 0);
-    hexs(b, c->dbg);
-    draw_text_box(10, 102, 220, &FONT_S, b, C_WHITE, 0);
-    hexs(b, c->rets);
-    draw_text_box(10, 120, 220, &FONT_S, b, C_WHITE, 0);
+    draw_text_box(0, 8, 240, &FONT_S, "DnBOX CRASH", ink, 1);
+    draw_text_box(0, 28, 240, &FONT_S, "RESTARTING", ink, 1);
+    for (unsigned row = 0; row < sizeof values / sizeof values[0]; ++row) {
+        unsigned y = 64 + 22 * row;
+        hexs(b, values[row]);
+        draw_text_box(10, y, 82, &FONT_S, labels[row], ink, 0);
+        draw_text_box(94, y, 136, &FONT_S, b, ink, 0);
+    }
     t0 = fm1_ticks();
     while ((uint32_t)(fm1_ticks() - t0) < 4000u * 1000u * FM1_TICKS_PER_US)
         ;
@@ -2448,12 +2474,12 @@ static void draw_safe_mode(void)
     draw_text_box(0, 18, 240, &FONT_B, "DnBOX SAFE MODE", C_HI, 1);
 #if X0X_FITTAB_RODATA
     if (safe_mode == SAFE_MISSING_FACTORY_DATA)
-        draw_text_box(0, 52, 240, &FONT_S, "FACTORY DATA: REINSTALL", C_WHITE, 1);
+        draw_text_box(0, 52, 240, &FONT_S, "FACTORY DATA MISSING", C_WHITE, 1);
     else
 #endif
-        draw_text_box(0, 52, 240, &FONT_S, "STARTUP CRASHES: 2", C_WHITE, 1);
+        draw_text_box(0, 52, 240, &FONT_S, bootguard.failed >= 3u ? "FAILED STARTS: 3" : "FAILED STARTS: 2", C_WHITE, 1);
     draw_text_box(0, 102, 240, &FONT_S, "AUDIO: OFF    USB: ON", C_WHITE, 1);
-    draw_text_box(0, 142, 240, &FONT_S, "WEB INSTALLER: REINSTALL", C_WHITE, 1);
+    draw_text_box(0, 142, 240, &FONT_S, flash_ok ? "WEB INSTALLER: REINSTALL" : "FLASH UNAVAILABLE", C_WHITE, 1);
     draw_text_box(0, 172, 240, &FONT_S, "PLAY: RETRY", C_HI, 1);
     if (fm1_crash.magic == FM1_CRASH_MAGIC) {
         b[0] = 'P';

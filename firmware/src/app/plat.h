@@ -76,6 +76,11 @@ uint8_t plat_key_velocity(int key);    /* last strike, 1..127; 100 without veloc
 int32_t plat_enc(int role);            /* detents since the last call, + = clockwise; EN_* */
 uint32_t plat_master(void);            /* MASTER pot, 0..4096 gain Q12 */
 int plat_battery(void);                /* 0..3 bars, 4 = powered by a USB host, -1 = not read yet */
+enum {
+    PLAT_CLIP_PLAY = 1u, PLAT_CLIP_REC = 2u, PLAT_CLIP_HOST = 4u,
+    PLAT_CLIP_PLAY_KNOWN = 8u, PLAT_CLIP_REC_KNOWN = 16u
+};
+uint8_t smk_clip_transport_state(void);
 void plat_leds(uint32_t buttons, uint32_t keys);   /* lit: bit B_*, bit key */
 void plat_glow(int on);                /* the unlit buttons glow dimly, readable in the dark (call before plat_leds) */
 void plat_keys_dim(uint32_t keys);     /* these keys light dim (a second level; call before plat_leds) */

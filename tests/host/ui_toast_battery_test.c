@@ -70,8 +70,41 @@ static void long_text_is_complete(void)
     text_c(107,9,&FONT_T,second,C_BLACK);
     for(int y=0;y<HDR_H;y++)for(int x=0;x<214;x++)CHECK(actual[y*214+x]==cv_px[y*240+x]);
 }
+static void check_power_identity(void)
+{
+    uint16_t icons[4][8][16];
+    static const int levels[] = {0, -1, 3, 4};
+    setup(V_HOME,PART_909);
+    for (unsigned i = 0; i < sizeof levels / sizeof levels[0]; ++i) {
+        host_battery_level = levels[i];
+        draw_header();
+        for (int y = 0; y < 8; ++y)
+            memcpy(icons[i][y], fb + (5 + y) * 240 + 219, sizeof icons[i][y]);
+    }
+    CHECK(memcmp(icons[0], icons[1], sizeof icons[0]));
+    CHECK(memcmp(icons[2], icons[3], sizeof icons[2]));
+}
+static void check_clip_transport_owner(void)
+{
+    setup(V_HOME,PART_909);
+    clip_grid_mode = 1;
+    seq.playing = ui.rec = 1;
+    host_clip_transport_state = PLAT_CLIP_HOST; /* A handshake alone doesn't assert stopped. */
+    draw_header();
+    CHECK(fb[7 * 240 + 170] != swap16(SOUND_GRAY));
+    host_clip_transport_state |= PLAT_CLIP_PLAY_KNOWN;
+    draw_header();
+    CHECK(fb[7 * 240 + 170] == swap16(SOUND_GRAY));
+    CHECK(fb[9 * 240 + 205] != swap16(RGB(255,50,50)));
+    host_clip_transport_state |= PLAT_CLIP_PLAY | PLAT_CLIP_REC | PLAT_CLIP_REC_KNOWN;
+    draw_header();
+    CHECK(fb[9 * 240 + 205] == swap16(RGB(255,50,50)));
+    host_clip_transport_state = 0;
+}
 int main(void)
 {
+    check_power_identity();
+    check_clip_transport_owner();
     setup(V_HOME,PART_909);say("SAVED",0);check_toast("toast-saved");
     setup(V_HOME,PART_909);sm_set(proj.pat[15].drum[PART_909].hit[0],0);
     sm_set(proj.pat[15].drum[PART_909].hit[0],8);

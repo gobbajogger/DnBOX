@@ -73,6 +73,74 @@ static void expect_msg(const char *s, const char *what)
         printf("     message: \"%s\"\n", ui.msg);
 }
 
+static void check_clear_targets(void)
+{
+    const int source = 12, target = 13;
+    home();
+    hit(source, PART_909, 4);
+    hit(source, PART_808, 7);
+    hit(target, PART_808, 9);
+
+    btn(B_GLO, 1);
+    pad(source, 1);
+    ui.part = PART_808;                   /* another control changes the selected part */
+    pad(source, 0);
+    btn(B_GLO, 0);
+    CHECK(!has(source, PART_909, 4) && has(source, PART_808, 7),
+          "clear uses the part armed at pad-down");
+
+    home();
+    hit(source, PART_909, 4);
+    btn(B_GLO, 1);
+    pad(source, 1);
+    ui.part = PART_808;
+    pad(target, 1);
+    if (ui.overlay == O_ASK) tap_btn(B_SEL);
+    pad(target, 0);
+    pad(source, 0);
+    btn(B_GLO, 0);
+    CHECK(has(target, PART_909, 4) && !has(target, PART_808, 7) && has(target, PART_808, 9),
+          "copy uses the source part armed at pad-down");
+
+    home();
+    seq.ppat[PART_909] = source;
+    undo_start();
+    btn(B_SAVE, 1);
+    tap_btn(B_REC);
+    btn(B_SAVE, 0);
+    CHECK(ui.overlay == O_ASK && !strcmp(ui.ask_q[1], "PATTERN 13"),
+          "SAVE+REC displays the original pattern");
+    seq.ppat[PART_909] = target;          /* chain advances with confirmation open */
+    tap_btn(B_SEL);
+    CHECK(!has(source, PART_909, 4) && has(target, PART_909, 4),
+          "SAVE+REC clears the displayed slot after a pattern change");
+    btn(B_HOME, 1);
+    tap_btn(B_REC);
+    btn(B_HOME, 0);
+    CHECK(has(source, PART_909, 4) && has(target, PART_909, 4),
+          "UNDO restores the originally displayed slot");
+
+    hit(source, PART_909, 4);
+    seq.ppat[PART_909] = source;
+    seq.ppat[PART_808] = target;
+    seq.part_off |= 1u << PART_808;
+    set_view(V_GLO);
+    open_global();
+    global_section(4);
+    ui.list_sel = (uint8_t)action_row(ACT_CLEAR_PAT);
+    list_enter();
+    seq.ppat[PART_909] = target;
+    tap_btn(B_SEL);
+    CHECK(has(source, PART_909, 4) && has(target, PART_909, 4) && has(target, PART_808, 9),
+          "all-parts confirmation rejects a changed target without clearing any slot");
+    CHECK(ui.overlay == O_LIST, "changed target returns to the action list for a new confirmation");
+    seq.ppat[PART_909] = source;
+    list_enter();
+    tap_btn(B_SEL);
+    CHECK(!has(source, PART_909, 4) && has(target, PART_909, 4) && !has(target, PART_808, 9),
+          "fresh confirmation clears exactly its five captured targets");
+}
+
 int main(void)
 {
     pattern_t keep4, keep10, keep11, keep17;
@@ -332,8 +400,8 @@ int main(void)
     ui.list_sel = (uint8_t)row;
     list_enter();
     CHECK(ui.overlay == O_ASK, "CLEAR PATTERN still asks");
-    CHECK(!strcmp(ui.ask_q[0], "CLEAR ALL ACTIVE PARTS") && !strcmp(ui.ask_q[1], "NOTES + MOTION LOST"),
-          "CLEAR PATTERN names all active parts and their notes and motion");
+    CHECK(!strcmp(ui.ask_q[0], "CLEAR ALL 5 PARTS") && !strcmp(ui.ask_q[1], "CURRENT NOTES + MOTION"),
+          "CLEAR PATTERN names all five parts and their current notes and motion");
     button_tap(B_SEL);
     CHECK(!has(9, PART_909, 1) && !has(9, PART_808, 2), "CLEAR PATTERN clears both drum parts");
     CHECK(!noted(9, 0, 0, 45) && !noted(9, 1, 0, 47), "CLEAR PATTERN clears both bass parts");
@@ -341,6 +409,7 @@ int main(void)
     CHECK(!memcmp(&proj.pat[10], &keep10, sizeof keep10), "CLEAR PATTERN leaves other patterns");
     expect_msg("PATTERN CLEARED", "CLEAR PATTERN keeps its toast");
     CHECK(help_fits(), "GLOBE help text fits the existing card");
+    check_clear_targets();
 
     printf("home_globe_part: %s\n", fails ? "FAIL" : "ok");
     return fails != 0;

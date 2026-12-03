@@ -1221,7 +1221,7 @@ static UI_DRAW void smc_ui_grid(smc_grid_scene *scene)
         view == V_MIX ? (smc_page_now() == 3 ? 7 : part_position(smc.mixsel)) : part_position(smc.locked ? smc.lock_part : smc.part);
     for (int n = 0; n < 8; n++) {
         pref_t f = smc_target(n), k = smc_knob_target(n);
-        char number[8];
+        char voice[24];
         const char *name;
         int x = n * 30, active = smc_ui.kind < 2 && n == smc_ui.strip;
         uint16_t fc = active && smc_ui.kind == 0 ? smc_ink(n, 0) : C_GRAY;
@@ -1234,22 +1234,25 @@ static UI_DRAW void smc_ui_grid(smc_grid_scene *scene)
         if (kit >= 0) {
             int track = smc_drum_track(kit, n);
             if (track < 0) name = "--";
-            else if (view == V_SEQ) name = engine_voice_name(kit ? T_808 : T_909, track);
-            else { put_i(number, track + 1); name = number; }
+            else {
+                smc_ui_text(voice, caps_of(engine_voice_name(kit ? T_808 : T_909, track)));
+                smc_fit_strip_text(voice);
+                name = voice;
+            }
         } else name = n < NPARTS ? part_s(part_at(n)) : MAIN_FX[n - NPARTS];
         int page_knobs = kit < 0 && view != V_HOME && !(view == V_MIX && smc_page_now() == 0);
         if (n == selected) smc_grid_rect(scene, x + 1, 0, 28, 13, UI_N_SELECT);
         smc_grid_text(scene, x + 15, 1, &FONT_T, name,
                n == selected ? SOUND_INK : page_knobs ? C_DIM : C_WHITE);
-        smc_grid_text(scene, x + 15, 14, &FONT_T, label, knob_ink);
         /* Same authoritative value/arc renderer as the keyboard knob strip. */
         if (k.kind != R_NONE) {
+            smc_grid_text(scene, x + 15, 14, &FONT_T, label, knob_ink);
             int bipolar = k.kind == R_BTRANS || is_pan(k) ||
                 (k.kind == R_ENG && k.a == T_MST && k.c == MST_DJF);
             if (bipolar) smc_grid_rect(scene, x + 14, 25, 2, 3, C_WHITE);
             smc_grid_arc(scene, x + 15, 36, 8, (float)smc_scaled(k) / 127.0f, C_LINE, kc, bipolar);
-        } else smc_grid_text(scene, x + 15, 30, &FONT_T, "--", C_DIM);
-        smc_grid_text(scene, x + 15, 46, &FONT_T, value, knob_ink);
+            smc_grid_text(scene, x + 15, 46, &FONT_T, value, knob_ink);
+        }
         smc_grid_rect(scene, x + 3, 64, 2, 51, f.kind == R_NONE ? C_LINE : C_DIM);
         if (f.kind != R_NONE) {
             int target = 111 - smc_scaled(f) * 45 / 127;
@@ -1506,11 +1509,16 @@ static void smc_ui_draw_peer(void)
         smc_context_t context = smc_context();
         char *end = put_s(tag, "");
         if (kit >= 0) {
+            int first = smc_drum_track(kit, 0);
             end = put_i(put_s(put_s(end, part_name(kit)), " B"),
                         (smc.locked ? smc.lock_bank / 8 : smc.sel[kit] / 8) + 1);
-            put_s(put_s(end, " "), drum_bank[smc.knob_bank % 3u]);
-        } else if (!smc.locked && smk_clip_mode_on()) {
-            put_s(end, "CLIP KEYS");   /* 42de2893: clip-mode tag on the SMC header */
+            end = put_s(put_s(end, " "), drum_bank[smc.knob_bank % 3u]);
+            if (smc.locked && (smc.sel[kit] < first || smc.sel[kit] >= first + 8))
+                put_s(end, " OTHER TRACK");
+        } else if (!smc.locked && smk_clip_mode_on() && ui.overlay == O_NONE && !ui.help) {
+            /* The eight strips still address the mixer; only the touched
+             * field readout below belongs to the Clip Keys stage. */
+            put_s(end, smc_ui.kind == 2 ? "MIX / CLIP FIELD" : "MIX");
         } else if (context.view == V_HOME || (context.view == V_MIX && smc_page_now() == 0)) {
             put_s(end, main_bank[smc.knob_bank % 4u]);
         } else {
@@ -1677,19 +1685,20 @@ void smc_ui_draw(void)
     uint8_t saved=smc_slot;
     smc_slot=smc_ui.peer<SMC_PEERS?smc_ui.peer:0;
     if (smc_peek->on) {
-        char label[24], value[32], unit[12], banner[96], *q;
+        char label[24], value[44] = "", unit[12], banner[64], *q;
         pref_t r = smc_ui.kind == 1 ? smc_knob_target(smc_ui.strip) :
                    smc_target(smc_ui.strip);
         draw_header();
         draw_main();
-        draw_knobs();
         smc_ui_label(r, label);
         q = put_i(put_s(banner, smc_ui.kind == 1 ? "SMC K" : "SMC F"),
                   smc_ui.strip + 1);
         q = put_s(put_s(q, " "), caps_of(label));
         if (r.kind != R_NONE) {
             pref_value_of(r, pref_get(r), value, unit);
-            q = put_s(put_s(put_s(q, " "), value), unit);   /* -3.8dB: value + unit */
+            char *end = value;
+            while (*end) ++end;
+            put_s(end, unit);
         }
         while (q > banner && tw(&FONT_XS, banner) > 208) *--q = 0;
         /* Second header line: the same pickup / ACTIVE status as the #737
@@ -1703,12 +1712,12 @@ void smc_ui_draw(void)
                          "PICKUP: UP" : "PICKUP: DOWN";
                 sc = C_HI;
             }
-            cv_begin(240, HDR_H, C_BLACK);
-            cv_rect(0, 0, 240, HDR_H, C_BLACK);
-            text_c(108, vc(&FONT_XS, 0, 10), &FONT_XS, banner, C_HI);
-            text_c(108, vc(&FONT_T, 10, 10), &FONT_T, status, sc);
-            dv_header_battery(219,5);
-            cv_commit(0, 0, 0);
+            cv_begin(240, KNOB_H, C_BLACK);
+            cv_rect(0, 0, 240, 1, C_LINE);
+            text_c(120, 8, &FONT_XS, banner, C_GRAY);
+            text_c(120, 24, &FONT_B, value, C_HI);
+            text_c(120, 52, &FONT_T, status, sc);
+            cv_commit_popup_knobs();
         }
     } else smc_ui_draw_peer();
     smc_slot=saved;

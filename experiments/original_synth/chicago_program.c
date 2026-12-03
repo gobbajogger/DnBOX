@@ -130,6 +130,12 @@ const char *original_chicago_program_name(unsigned factory){
  return original_chicago_factory_names+original_chicago_factory_name_offset[factory];
 #endif
 }
+unsigned original_chicago_program_arp_ticks(const original_chicago_program *p)
+{
+ float base, times;
+ if(!original_chicago_program_native(p,53,&base) || !original_chicago_program_native(p,54,&times))return 0;
+ return 8u * (unsigned)original_chicago_arp_base[quantize(base,10)] * (16u-quantize(times,16));
+}
 int original_chicago_program_routing(const original_chicago_program *p,original_chicago_routing *out){
  if(!p||!out)return 0;
  original_chicago_routing r;memset(&r,0,sizeof r);float x;

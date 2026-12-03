@@ -130,10 +130,41 @@ static void wheel_readback(const char *out)
     CHECK(motion_now(wobble)==22 && original_display_value(wobble)==22 && matrix_value(wobble)==22);
     seq_stop(&seq);audio();
 }
+static void coupled_wheel_preview(void)
+{
+    fixture(0, ORIGINAL_SOUND_CHICAGO);
+    const pref_t cutoff = PR(R_ENG, T_303, 0, ORIGINAL_CHICAGO_CUTOFF);
+    const pref_t peak = PR(R_ENG, T_303, 0, 3);
+    const uint32_t cutoff_bit = 1u << cutoff.c;
+    uint8_t preview[22] = {0};
+
+    pref_set(cutoff, 19);
+    audio();
+    CHECK(!(original_preview_values(peak, pref_get(peak), ORIGINAL_SOUND_CHICAGO,
+                                    UI_ORIGINAL_CHICAGO_WAVE_MASK, preview) & cutoff_bit));
+
+    /* A response drawn for PEAK still depends on the audible cutoff. */
+    engine_bass_mod(0, 102);
+    audio();
+    CHECK(pref_get(cutoff) == 102);
+    CHECK(original_preview_values(peak, pref_get(peak), ORIGINAL_SOUND_CHICAGO,
+                                   UI_ORIGINAL_CHICAGO_WAVE_MASK, preview) & cutoff_bit);
+    CHECK(preview[cutoff.c] == 102);
+    CHECK(proj.sound.v[T_303][0][cutoff.c] == 19);
+
+    int lane = motion_alloc(proj.arr.lane, seq.ppat[PART_303A], PART_303A, T_303, 0, cutoff.c);
+    CHECK(lane >= 0);
+    proj.arr.lane[lane].val[3] = 73;
+    ui.held_step = 3;
+    CHECK(original_preview_values(peak, pref_get(peak), ORIGINAL_SOUND_CHICAGO,
+                                   UI_ORIGINAL_CHICAGO_WAVE_MASK, preview) & cutoff_bit);
+    CHECK(preview[cutoff.c] == 73);
+    ui.held_step = -1;
+}
 int main(int argc,char **argv)
 {
     CHECK(argc==2);boot();load_force=0;run_ms(50);engine_guard_enable(0);
-    pad_maps(argv[1]);wheel_readback(argv[1]);
+    pad_maps(argv[1]);wheel_readback(argv[1]);coupled_wheel_preview();
     printf("PASS %u native performance-pad, DSP, wheel/MIDI, lock, LED and cache checks\n",checks);
     return 0;
 }
