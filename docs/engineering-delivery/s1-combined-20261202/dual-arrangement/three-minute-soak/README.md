@@ -1,7 +1,23 @@
 # Continuous 180-second Synth One stress pilot
 
-This checkpoint verifies the intake, anonymous DMA trace storage and
-the short replay. The 180-second result is pending. No firmware change.
+This checkpoint verifies the completed 180-second Pro replay. No firmware change.
+
+The full measured window missed 11,816 of 15,510 independently scored
+DMA refills (76.2%). Every 15-second window failed (71.1–80.9%). The
+whole capture, including startup, had 11,818 of 15,834 failed refills,
+a 12.817 ms peak versus the 10.809 ms gate, 5,948 firmware XRUNs and
+one guard activation. The emulator dispatched all 736 scripted MIDI
+messages; terminal firmware state proves the final bend and damper
+settings on both lanes, not every edit. NOR was unchanged, with zero
+erases/programs. See `performance/result.json` for counts and hashes.
+
+This is sustained overload, not just a single peak. The tape changes
+performance controls, not oscillator/filter/FX patch parameters.
+The failure timeline alone does not attribute cost to a specific edit
+or DSP stage. Compare identical long tapes between firmware revisions;
+match a separate symbol-profile replay to failing callbacks to attribute
+cost. Elite, hardware, direct parameter sweeps and the full preset
+matrix are not qualified by this capture.
 
 The storage-only A/A matches known Pro #867/#900 PCM, RAM, DMA and
 NOR digests plus the 12.367 ms peak, guard 1, 83 XRUN and 167/669

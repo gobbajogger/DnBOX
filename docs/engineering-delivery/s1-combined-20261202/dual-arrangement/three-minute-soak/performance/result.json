@@ -1,0 +1,99 @@
+{
+  "mode": "performance",
+  "shot_ms": 184500,
+  "active_ms": 180000,
+  "peak_us": 12817,
+  "xrun": 5948,
+  "guard": 1,
+  "pcm_sha": "642a0787b6476ec4234e573d9e653d1b69d23f71b6a5c0778038912358ca71fb",
+  "ram_sha": "db8208534e6a998eb46bb24338bd8b2d0fc3efb98905ec07474f8f14687e5378",
+  "dma_sha": "804bbc057da1784864c0354f8887340c01caa46df0b6fbd70482ba8affc6b45a",
+  "nor_sha": "d710e2ef2911b2fb2b91a64c5345c1660c953168c7f1bc3d7dea62a3595902a2",
+  "dma": {
+    "dma_refill_verified": false,
+    "dma_traced_halves": 15836,
+    "dma_scored_halves": 15834,
+    "dma_incomplete_refills": 11818,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 5871,
+    "dma_failed_edge_count": 11818,
+    "dma_first_failed_edge": 321
+  },
+  "phase_bins": [
+    {
+      "phase": 1,
+      "scored": 1292,
+      "bad": 1041,
+      "start_ms": 4500
+    },
+    {
+      "phase": 2,
+      "scored": 1293,
+      "bad": 1046,
+      "start_ms": 19500
+    },
+    {
+      "phase": 3,
+      "scored": 1292,
+      "bad": 946,
+      "start_ms": 34500
+    },
+    {
+      "phase": 4,
+      "scored": 1293,
+      "bad": 957,
+      "start_ms": 49500
+    },
+    {
+      "phase": 5,
+      "scored": 1292,
+      "bad": 919,
+      "start_ms": 64500
+    },
+    {
+      "phase": 6,
+      "scored": 1293,
+      "bad": 950,
+      "start_ms": 79500
+    },
+    {
+      "phase": 7,
+      "scored": 1292,
+      "bad": 1016,
+      "start_ms": 94500
+    },
+    {
+      "phase": 8,
+      "scored": 1293,
+      "bad": 1024,
+      "start_ms": 109500
+    },
+    {
+      "phase": 9,
+      "scored": 1292,
+      "bad": 1018,
+      "start_ms": 124500
+    },
+    {
+      "phase": 10,
+      "scored": 1293,
+      "bad": 975,
+      "start_ms": 139500
+    },
+    {
+      "phase": 11,
+      "scored": 1292,
+      "bad": 967,
+      "start_ms": 154500
+    },
+    {
+      "phase": 12,
+      "scored": 1293,
+      "bad": 957,
+      "start_ms": 169500
+    }
+  ],
+  "midi_events": 736,
+  "terminal_bend_damper": "337f4d00",
+  "conclusion": "terminal controls only; no exhaustive preset coverage"
+}
