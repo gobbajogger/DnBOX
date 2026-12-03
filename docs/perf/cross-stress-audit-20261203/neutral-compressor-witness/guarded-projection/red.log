@@ -1,0 +1,2 @@
+check: check.c:54: check: Assertion `!memcmp(base,cand,sizeof base)' failed.
+./run.sh: line 15:    21 Aborted                 "$tmp/check"
