@@ -57,6 +57,11 @@ For a short attribution probe on the baseline, run
 `python -B profile_refill.py "$STRESS_OUTPUT" 340`. It selects the bank
 lease ending at refill 340 (2048 of 4096 bytes ready) and records modeled
 instruction counts by side and symbol. The source probe must reproduce
-the captured DMA prefix byte-for-byte; if it does not, it is rejected.
+the captured DMA prefix byte-for-byte through two flips after the target,
+including the observed MIDI dispatches through the same endpoint. The
+short probe does not compare the shortened run's shutdown window or full
+PCM digest; the exact matched prefix includes both DMA bank fingerprints.
+The resolver maps the SRAM hot-code and delay overlays to their ELF
+load symbols. Any remaining unmapped instructions stay explicit.
 Instruction counts for that lease are not elapsed time and do not alone
 prove which callback missed or on which core the delay originated.

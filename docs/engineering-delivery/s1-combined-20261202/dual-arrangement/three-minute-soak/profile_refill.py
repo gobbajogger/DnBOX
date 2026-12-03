@@ -36,7 +36,7 @@ def main():
     require(args.edge in verified["active_failed_edges"] and 0<edge["covered_bytes"]<4096
             and prev["covered_bytes"]==4096,"Select a partial refill after a complete one")
     lo,hi=prev["observed_tick"],edge["observed_tick"]
-    shot=hi//2880000+2500
+    shot=hi//2880000+150
     require(shot<verified["window_ms"][1],"No room for a prefix profile at capture end")
     tape=(args.capture/"input.txt").read_text().strip()
     require(sha((tape+"\n").encode())==verified["tape_sha"],"Reference tape mismatch")
@@ -64,13 +64,26 @@ def main():
             for handle in (fd,pcm,ram): os.close(handle)
         require(b"flash: 0 erases / programs" in q.stdout and (d/"flash.bin").read_bytes()==flash,
                 "Profile modified virtual NOR")
+    # The runner can change slice size near the shorter run's stop point.
+    # Require the full prefix through two flips after the selected deadline,
+    # leaving a 100+ ms runway before the stop. Do not compare shutdown.
+    end_index=args.edge+4  # header + epoch + edges through edge+2
+    measured=test[:end_index]
     mismatch=next(((i,a.get("event"),a.get("seq"),
-                    [k for k in a if a[k]!=b.get(k)]) for i,(a,b) in enumerate(zip(test[:-1],original))
+                    [k for k in a if a[k]!=b.get(k)]) for i,(a,b) in enumerate(zip(measured,original))
                    if a!=b),None)
     require(test[-1]["event"]=="dma_end" and test[-1]["tick"]>=shot*2880000
-            and test[:-1]==original[:len(test)-1] and test[-2]["seq"]>args.edge,
+            and len(measured)==end_index and measured[-1].get("seq")==args.edge+2
+            and measured==original[:end_index],
             f"Profile changed replay prefix or lost deadline {args.edge}: mismatch={mismatch}, "
             f"last_edge={test[-2].get('seq')}, footer_tick={test[-1].get('tick')}, shot={shot}")
+    cutoff=measured[-1]["observed_tick"]//2880000
+    import re
+    def dispatch(console):
+        return [(int(t),m) for t,m in re.findall(r"^\[\s*(\d+) ms\] usb out: (.+)$",console,re.M)
+                if int(t)<=cutoff]
+    require(dispatch(q.stdout.decode())==dispatch((args.capture/"console.log").read_text()),
+            "Profile MIDI dispatch drifted before the verified deadline")
     stderr=q.stderr.decode("ascii").splitlines()
     require(stderr and stderr[0].startswith(f"dnbox-pc-count-window,{lo},{hi},"),"Unverified PC window")
     counts=[]
@@ -81,19 +94,38 @@ def main():
     require(len(counts)==int(stderr[0].split(",")[-1]) and
             len(counts)==len({(core,pc) for core,pc,_ in counts}),"Incomplete PC records")
     lines=subprocess.check_output([os.environ["DNBOX_NM"],"-nS",elf],text=True).splitlines()
-    regions=sorted((int(f[0],16),int(f[1],16),f[3]) for line in lines
-                   if len(f:=line.split())==4 and f[2] in ("t","T","w","W") and int(f[1],16)>0)
-    # The ELF's native symbols already use execution addresses for XIP and SRAM.
-    starts=[a for a,_,_ in regions]
-    totals={0:Counter(),1:Counter()}
-    for core,pc,n in counts:
+    symbols={f[-1]:int(f[0],16) for line in lines if len(f:=line.split()) in (3,4)}
+    regions={}
+    for line in lines:
+        f=line.split()
+        if len(f)!=4 or f[2] not in ("t","T","w","W"): continue
+        pc,size=int(f[0],16),int(f[1],16)
+        if size and 0x02000000<=pc<0x020fa500 and size>regions.get(pc,(0,None))[0]:
+            regions[pc]=(size,f[3])
+    starts=sorted(regions)
+    hot,limit,load,load_end,lease_end=(symbols[k] for k in (
+        "_s1_hot_start","_s1_hot_limit","_s1_hot_load","_s1_hot_load_end","_delay_lease_load_end"))
+    def resolve(pc):
+        if hot<=pc<limit: pc=pc-hot+load
+        elif limit<=pc<limit+lease_end-load_end: pc=pc-limit+load_end
+        if 0x02087000<=pc<0x02097000: return "<BLE controller>"
         i=bisect_right(starts,pc)-1
-        name=regions[i][2] if i>=0 and pc<regions[i][0]+regions[i][1] else "<unmapped>"
+        if i>=0:
+            addr=starts[i]
+            size,name=regions[addr]
+            if pc<addr+size: return name
+        return "<unmapped>"
+    totals={0:Counter(),1:Counter()}
+    unmapped={0:Counter(),1:Counter()}
+    for core,pc,n in counts:
+        name=resolve(pc)
         totals[core][name]+=n
+        if name=="<unmapped>": unmapped[core][f"0x{pc:08x}"]+=n
     print(json.dumps(dict(edge=args.edge,coverage=edge["covered_bytes"],nominal_deadline=edge["scheduled_tick"],
-                          observed_window=[lo,hi],verified_prefix_edges=test[-2]["seq"],
+                          observed_window=[lo,hi],verified_prefix_edges=measured[-1]["seq"],
                           core_instructions={c:sum(t.values()) for c,t in totals.items()},
                           top_symbols={c:t.most_common(16) for c,t in totals.items()},
+                          unmapped_pc_examples={c:t.most_common(4) for c,t in unmapped.items()},
                           scope="whole DMA bank lease; modeled PC counts, not DSP cycles or callback attribution"),
                      indent=2))
 
