@@ -1,8 +1,31 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #define SMC_UI_MAIN unused_smc_ui_main
 #include "smc_ui_test.c"
+static void test_pictogram_edges(void)
+{
+ setup(V_HOME, PART_909);
+ for (int scale=1; scale<=3; scale++) {
+  cv_begin(240,KNOB_H,C_BLACK);
+  ui_pictogram(8,4,UI_G_NEXT,scale,C_WHITE);
+  int blended=0;
+  for (int y=0; y<KNOB_H; y++) for (int x=0; x<240; x++) {
+   uint16_t pixel=cv_px[y*240+x];
+   if (x<8 || x>=8+9*scale || y<4 || y>=4+9*scale)
+    CHECK(pixel==swap16(C_BLACK));
+   else if (pixel!=swap16(C_BLACK) && pixel!=swap16(C_WHITE))
+    blended++;
+  }
+  CHECK(blended>0);
+  cv_begin(240,KNOB_H,C_BLACK);
+  ui_pictogram(8,4,UI_G_STOP,scale,C_WHITE);
+  for (int i=0; i<240*KNOB_H; i++)
+   CHECK(cv_px[i]==swap16(C_BLACK) || cv_px[i]==swap16(C_WHITE));
+ }
+}
+
 int main(void)
 {
+ test_pictogram_edges();
  const int views[]={V_HOME,V_SEQ,V_GEN,V_FX,V_MIX,V_SONG,V_GLO,V_PART};
  unsigned slots=0,pages=0;
  for(unsigned vi=0;vi<sizeof views/sizeof views[0];vi++)for(int part=0;part<NPARTS;part++) {

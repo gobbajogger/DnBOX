@@ -6469,9 +6469,25 @@ static UI_DRAW void ui_pictogram(int x,int y,int glyph,int scale,uint16_t ink)
     if (glyph==UI_G_COUNT) { panel_foot(x,y+8); return; }
     if ((unsigned)glyph>=UI_G_COUNT || scale<1 || scale>3) return;
     for (int row=0;row<9;row++) {
-        uint16_t bits=ui_pictogram_row((unsigned)glyph,(unsigned)row);
+        unsigned bits=ui_pictogram_row(glyph,row);
+        unsigned above=row ? ui_pictogram_row(glyph,row-1) : 0;
+        unsigned below=row<8 ? ui_pictogram_row(glyph,row+1) : 0;
         for (int col=0;col<9;) {
-            if (!(bits & (1u<<(8-col)))) { col++; continue; }
+            unsigned bit=1u<<(8-col);
+            if (!(bits & bit)) {
+                /* A diagonal step meets an empty cell at a corner. Shade that
+                 * corner only, preserving opaque runs and aligned straight edges. */
+                for (int corner=0;corner<4;corner++) {
+                    int right=corner&1, lower=corner>>1;
+                    if (!(bits & (right ? bit>>1 : bit<<1)) ||
+                        !((lower ? below : above) & bit)) continue;
+                    px_blend(x+col*scale+right*(scale-1),
+                             y+row*scale+lower*(scale-1),ink,4);
+                    if (scale==1) break;
+                }
+                col++;
+                continue;
+            }
             int start=col;
             do { col++; } while (col<9 && (bits & (1u<<(8-col))));
             cv_rect(x+start*scale,y+row*scale,(col-start)*scale,scale,ink);
