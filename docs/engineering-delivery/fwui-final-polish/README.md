@@ -1,6 +1,7 @@
 # Firmware UI polish evidence
 
-The [R22 design guide](../../design/UI-SOURCE-OF-TRUTH.md) and [defect test specification](../../design/UI-DEFECT-TESTS-SPEC.md) define the layout, control ownership, and visual checks. This lane uses the approved shared TUNE shape from [#1031](https://github.com/gobbajogger/DnBOX/pull/1031). The value, unit, and applicable hit cues still come from the control's bound instrument.
+The [R22 design guide](../../design/UI-SOURCE-OF-TRUTH.md) and [defect test specification](../../design/UI-DEFECT-TESTS-SPEC.md) define the layout, control ownership, and visual checks. TUNE uses the shared R22 glyph style. The displayed curve, value, unit, and hit cues follow the bound instrument. The falling contour belongs to the real 909 KICK pitch sweep.
+[Current firmware audit and verification](final-audit.md)
 
 ## MIX/WAVE follow-up
 
