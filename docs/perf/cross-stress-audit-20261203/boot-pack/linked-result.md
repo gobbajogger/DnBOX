@@ -41,3 +41,7 @@ Still required before any promotion: dense and broad unlike A/B on
 both boards, broader reset/bootloader/installer qualification,
 timing under authored ARP, and payload/input identity checks in the
 full production packaging path. No installer, Nightly or device change.
+
+## Dense Pro control
+
+Under the identical two-kit dense #656/#627 tape, boot packing changes 15.079 to 15.077 ms. PCM is byte-identical; all 352 failed edge IDs, 176 XRUNs and one guard are unchanged, relative cadence identical. Absolute DMA arm moves by 2,032,825 emulator eighth-ticks (~0.706 ms) due to boot; this is not an exact absolute-phase or full qualification proof. The staged virtual NOR was hashed before and after and was unchanged. Host storage prevented redundant final NOR output only; completed DMA/PCM/RAM verified separately. Not a speedup.
