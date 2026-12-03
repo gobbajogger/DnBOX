@@ -1,0 +1,212 @@
+{
+  "app_xip_free": {
+    "base": 84,
+    "candidate": 1044
+  },
+  "delay_backed": {
+    "base": 84816,
+    "candidate": 84856
+  },
+  "elf_sha256": {
+    "base": "a7af6352fb77f064e83edb283b4e2efb4df67c87b59a97f49e20f867f017a01a",
+    "candidate": "66ed4ea702912ee3a16dff32c12a97956d8b7949125ad32369870c96e943e339"
+  },
+  "permanent": {
+    "base": 51188,
+    "candidate": 51188
+  },
+  "pool_margin": {
+    "base": 688,
+    "candidate": 688
+  },
+  "replays": {
+    "p627-wet-chi": {
+      "active_load": {
+        "lanes": [
+          {
+            "arp_on": 0,
+            "delay_mix": 0.7549999952316284,
+            "delay_on": 1.0,
+            "kind": 2,
+            "pool_bytes": 2152,
+            "program": 627,
+            "room_mix": 0.7749999761581421,
+            "room_on": 1.0,
+            "roots": [
+              48,
+              52,
+              55,
+              59,
+              62,
+              65
+            ],
+            "status": 1
+          },
+          {
+            "kind": 0,
+            "status": 1
+          }
+        ],
+        "load_verified": true,
+        "loops": 5,
+        "peak_909_808_A_B_BREAK": [
+          28672,
+          24299,
+          8920,
+          7229,
+          28672
+        ],
+        "triggered_909_808": [
+          11,
+          11
+        ]
+      },
+      "base": {
+        "artifact_sha256": {
+          "dac.s16le": "f47e1f92587681cf00189281ee00da32dd3dda08143791ba89b3ad5eb1ee36a1",
+          "dma.jsonl": "0f630958ff4ffefdfe13255df997ff7a10f36c8c7e94bcf8bf6e49961f71bc7e",
+          "flash.bin": "383121b315633db377a229ee2b25d62cdb16d1a0c14998f80bf579a235956ca7",
+          "ram.bin": "5f7f344c02e3f6199740932d7e4d70e8e7a36c3249c1c6fb30a1a77cce838306",
+          "run.log": "7198ff8daa6276f6bd47d06b8a07519fcf31b6ad36eb148e78188ca989730a29"
+        },
+        "dma": {
+          "dma_failed_edge_count": 0,
+          "dma_first_failed_edge": null,
+          "dma_incomplete_refills": 0,
+          "dma_late_refills": 0,
+          "dma_modified_active_banks": 0,
+          "dma_refill_verified": true,
+          "dma_scored_halves": 671,
+          "dma_traced_halves": 673
+        },
+        "guard": 1,
+        "nor_no_writes": true,
+        "peak_us": 10829,
+        "xrun": 0
+      },
+      "candidate": {
+        "artifact_sha256": {
+          "dac.s16le": "f47e1f92587681cf00189281ee00da32dd3dda08143791ba89b3ad5eb1ee36a1",
+          "dma.jsonl": "3bd910940c4484eafb842d8ae8bdffa2e46635fae886b82851cc96cb7bfcec5b",
+          "flash.bin": "96f3e1bef97666ecc4a2c3f5aaaf1a93942e9b52b79c932b85845b38664c4a07",
+          "ram.bin": "a89aee969d3fd46b7047ab29992737681d1f26d4b8d85bac9e34287a51519b2a",
+          "run.log": "fcdf0308f0a8839e5363b6ae04d5fe7149f9ba8f58cb207f917a6c63e4b140e0"
+        },
+        "dma": {
+          "dma_failed_edge_count": 0,
+          "dma_first_failed_edge": null,
+          "dma_incomplete_refills": 0,
+          "dma_late_refills": 0,
+          "dma_modified_active_banks": 0,
+          "dma_refill_verified": true,
+          "dma_scored_halves": 671,
+          "dma_traced_halves": 673
+        },
+        "guard": 1,
+        "nor_no_writes": true,
+        "peak_us": 10835,
+        "xrun": 0
+      },
+      "clock_mhz": 360,
+      "dac_identical": true,
+      "duration_ms": 8500,
+      "peak_delta_us": 6,
+      "phase_ms": 0,
+      "project_sha256": "3c54038321b845ebb9150fa480ff7fe358c786283e659711ad14db543eb29501"
+    },
+    "p827-chi": {
+      "active_load": {
+        "lanes": [
+          {
+            "arp_on": 0,
+            "delay_mix": 0.05512190982699394,
+            "delay_on": 1.0,
+            "kind": 2,
+            "pool_bytes": 2152,
+            "program": 827,
+            "room_mix": 0.1311221420764923,
+            "room_on": 1.0,
+            "roots": [
+              48,
+              52,
+              55,
+              59,
+              62,
+              65
+            ],
+            "status": 1
+          },
+          {
+            "kind": 0,
+            "status": 1
+          }
+        ],
+        "load_verified": true,
+        "loops": 5,
+        "peak_909_808_A_B_BREAK": [
+          25088,
+          20377,
+          686,
+          7229,
+          28672
+        ],
+        "triggered_909_808": [
+          11,
+          11
+        ]
+      },
+      "base": {
+        "artifact_sha256": {
+          "dac.s16le": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+          "dma.jsonl": "645d8c8001392e18d5efbc563ccbd34d9d3fef372776aacdb2dc27131c149321",
+          "flash.bin": "dd5354fd67b2749fdf7ea338970a46789dc59989581f144f006345cab804908d",
+          "ram.bin": "b16a992ac5609377ab53fdd6344c19626111802bb778f0fa3b5e30a7edbc2879",
+          "run.log": "0215e3ba6811ff766e2da09fbc2d7b7b9f02c2ea2ff1ccf4f0e6de4486982ad2"
+        },
+        "dma": {
+          "dma_failed_edge_count": 0,
+          "dma_first_failed_edge": null,
+          "dma_incomplete_refills": 0,
+          "dma_late_refills": 0,
+          "dma_modified_active_banks": 0,
+          "dma_refill_verified": true,
+          "dma_scored_halves": 671,
+          "dma_traced_halves": 673
+        },
+        "guard": 0,
+        "nor_no_writes": true,
+        "peak_us": 10141,
+        "xrun": 0
+      },
+      "candidate": {
+        "artifact_sha256": {
+          "dac.s16le": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+          "dma.jsonl": "0d0494b167e97edf36cca7b4dbf09c51eddc5bbc9921408b1bf63f7d65e9c404",
+          "flash.bin": "80eca092dd4cee0acf86cd2905fa67894992ecdac66e27476bd79208d9c90c47",
+          "ram.bin": "646b41ccae28dd073c96a1419fb5e749fd1913a97cb9f7fad67040c78420ed42",
+          "run.log": "4f09e1e6d200ab7055025974e01b785fa1b0528bc07ef6108bf67bbebf0ecc3f"
+        },
+        "dma": {
+          "dma_failed_edge_count": 0,
+          "dma_first_failed_edge": null,
+          "dma_incomplete_refills": 0,
+          "dma_late_refills": 0,
+          "dma_modified_active_banks": 0,
+          "dma_refill_verified": true,
+          "dma_scored_halves": 671,
+          "dma_traced_halves": 673
+        },
+        "guard": 0,
+        "nor_no_writes": true,
+        "peak_us": 10150,
+        "xrun": 0
+      },
+      "clock_mhz": 360,
+      "dac_identical": true,
+      "duration_ms": 8500,
+      "peak_delta_us": 9,
+      "phase_ms": 0,
+      "project_sha256": "1aece3af931d9b33ba0d2f77d5ff86472c0b85fdab5229296cdd573dc9c9c638"
+    }
+  }
+}
