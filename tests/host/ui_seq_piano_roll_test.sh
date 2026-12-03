@@ -44,8 +44,8 @@ PY
     echo "mutant rejected: $name ($marker)"
 }
 mutant seq-backdrop SEQ_KEYBOARD_BLACK_KEY_MISSING \
-    '    draw_piano_roll(ph < len ? ph - step_of(0) : -1, lo, hi, o);' \
-    '    if (gen) draw_piano_roll(ph < len ? ph - step_of(0) : -1, lo, hi, o);'
+    '    draw_piano_roll(ph < len ? ph - step_of(0) : -1, lo, hi, o,' \
+    '    if (gen) draw_piano_roll(ph < len ? ph - step_of(0) : -1, lo, hi, o,'
 mutant root-only CHORD_PITCH_MISSING \
     '            int count = roll_notes(bp->step[start].note, start, chord, notes);' \
     '            int count = roll_notes(bp->step[start].note, start, chord, notes) ? 1 : 0;'
