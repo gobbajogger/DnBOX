@@ -1,0 +1,62 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -599,11 +599,41 @@
+ {
+     float o[2];
+ #if S1_GENERIC_MORPH_CACHE
++#if DNBOX_DIAG_S1_ELIDE_ZERO_BALANCE_OSC
++    /* Oscillator waveforms read only their own phase and immutable
++     * controls. Moving osc2 before osc1 changes no consumer: sub, FM,
++     * RNG and filter all run after this pair. Always advance both phases. */
++    o[1] = morph_decoded(&v->ph[1], v->osc_dt[1], s->prepared_voice.osc_kind[1],
++                         s->prepared_voice.osc_frac[1], bl, v->osc_step[1] S1_TAG_ARG(1)) * v->vamp * P(VOL2);
++    if (v->kbal == 1.0f) {
++        const uint32_t a2 = ((s1c_fb){.f = o[1]}).u & UINT32_C(0x7fffffff);
++        const uint32_t dt = ((s1c_fb){.f = v->osc_dt[0]}).u;
++        /* Normal finite audible term makes the sign of the neglected
++         * zero term immaterial. Reject malformed inputs to osc1, and
++         * denormal dt (FTZ could otherwise turn a BLEP divide into NaN). */
++        if (a2 - UINT32_C(0x00800000) < UINT32_C(0x7f000000) &&
++            dt <= UINT32_C(0x3f000000) &&
++            (dt == 0u || dt >= UINT32_C(0x00800000)) &&
++            (unsigned)s->prepared_voice.osc_kind[0] <= 7u &&
++            ((s1c_fb){.f = s->prepared_voice.osc_frac[0]}).u <= UINT32_C(0x3f800000) &&
++            ((s1c_fb){.f = v->vamp}).u <= UINT32_C(0x3f800000) &&
++            ((s1c_fb){.f = P(VOL1)}).u <= UINT32_C(0x3f800000)) {
++            v->ph[0] += v->osc_step[0];
++#if defined(X0X_HOST) && defined(TEST_ZERO_BALANCE_OSC)
++            ++s1c_zero_balance_hits;
++#endif
++            return fm_mac_add(0.0f, 1.0f, o[1]);
++        }
++    }
++    o[0] = morph_decoded(&v->ph[0], v->osc_dt[0], s->prepared_voice.osc_kind[0],
++                         s->prepared_voice.osc_frac[0], bl, v->osc_step[0] S1_TAG_ARG(1)) * v->vamp * P(VOL1);
++#else
+     const float vol[2] = {P(VOL1), P(VOL2)};
+ #pragma clang loop unroll(full)
+     for (int i = 0; i < 2; ++i)
+         o[i] = morph_decoded(&v->ph[i], v->osc_dt[i], s->prepared_voice.osc_kind[i],
+                              s->prepared_voice.osc_frac[i], bl, v->osc_step[i] S1_TAG_ARG(1)) * v->vamp * vol[i];
++#endif
+ #else
+     const float pos[2] = {pos1, pos2}, vol[2] = {vol1, vol2};
+ #pragma clang loop unroll(disable)
+@@ -1034,7 +1064,7 @@
+     e->prev = gate;
+     return e->y = (1.0f - e->a) * (gate * sustain) + e->a * e->y;
+ }
+-static __attribute__((noinline)) S1_GENERIC_CODE(voice_generic_env_slow)
++static __attribute__((noinline))
+ void voice_generic_env_slow(s1c *s, s1c_voice *v)
+ {
+     const int prepared = 0;
+@@ -1136,7 +1166,7 @@
+ #endif
+ #if DNBOX_DIAG_S1_GENERIC_ENV_COLD && S1_GENERIC_MORPH_CACHE
+     if (!prepared)
+-        voice_generic_env_slow(s, v);
++        FM1_XIP_ENTRY(voice_generic_env_slow)(s, v);
+     else
+ #endif
+     if (v->gate == 1.0f && v->ea.prev == 1.0f && v->ef.prev == 1.0f &&
