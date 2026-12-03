@@ -14,8 +14,10 @@ firmware XRUNs and zero missed DMA refills.
 Use `python -B run.py --plan` to print the window and full MIDI event tape
 without the emulator. `python -B test_one_minute.py` verifies the default
 duration, windows, event count, starting notes, preserved stress sequence
-and moved final checks. The first independent 60-second baseline replay
-is in progress. This is not a patch-parameter sweep.
+and moved final checks. The verified [one-minute baseline](performance-60/stress-report.json)
+missed 3,990/5,170 active audio refills, peaked at 12.817 ms, counted
+2,008 firmware XRUNs and activated the guard once. This is a valid failed
+run, not an invalid capture. [Testbench usage](TESTBENCH.md). This is not a patch-parameter sweep.
 
 ## Archived three-minute reference
 

@@ -48,7 +48,7 @@ h=lambda b:hashlib.sha256(b).hexdigest()
 assert h(elf.read_bytes())=='2c05d9eeee8788c4635182b7fa840e52ba7a93e3a801a3913d1482e68a524482'
 assert h(runner.read_bytes())=='4e7f62ad54bdcacf4dbdd4d8384de1c47350565043f39f64b0640bf59ac1277b'
 symbols={f[-1]:int(f[0],16) for l in subprocess.check_output([os.environ['DNBOX_NM'],'-nS',elf],text=True).splitlines() if len(f:=l.split())==4}
-d=w/mode
+d=Path(os.environ["STRESS_OUTPUT"]).resolve() if "STRESS_OUTPUT" in os.environ else w/mode
 d.mkdir()
 (d/'work').mkdir()
 flash=lzma.open(q/'flash.bin.xz').read()
