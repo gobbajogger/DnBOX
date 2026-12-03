@@ -19,7 +19,7 @@ All artifacts are private, not a release or Nightly package.
 | Software audio queue bytes | 0 | 0 |
 
 Permanent RAMHOT has only 4 B slack. Independent decoder validated 6990
-candidate transfers. Both 8 KiB DMA banks unchanged. Ring moves +8 B
+candidate transfers. Both 4 KiB DMA banks unchanged (8 KiB total). Ring moves +8 B
 within its valid range, with no shrinking. XDATA/FITTAB/FDATA all fit.
 Cold XIP addresses 0x02066f00 (osc pair), 0x02066fc0 (attack mode
 coefficient), 0x0206701a (unusual envelope state) are loaded as absolute

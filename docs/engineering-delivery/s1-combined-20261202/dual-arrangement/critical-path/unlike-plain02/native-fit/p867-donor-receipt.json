@@ -1,0 +1,83 @@
+{
+  "dac_halves": 671,
+  "dma": {
+    "dma_failed_edge_count": 308,
+    "dma_first_failed_edge": 320,
+    "dma_incomplete_refills": 308,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 154,
+    "dma_refill_verified": false,
+    "dma_scored_halves": 669,
+    "dma_traced_halves": 671
+  },
+  "dma_epoch_tick": 2050430981,
+  "elf_sha256": "66ed4ea702912ee3a16dff32c12a97956d8b7949125ad32369870c96e943e339",
+  "guard": 1,
+  "load": {
+    "lanes": [
+      {
+        "arp_on": 0,
+        "delay_mix": 0.39919427037239075,
+        "delay_on": 1.0,
+        "kind": 2,
+        "pool_bytes": 2152,
+        "program": 867,
+        "room_mix": 0.11997634172439575,
+        "room_on": 1.0,
+        "roots": [
+          48,
+          52,
+          55,
+          59,
+          62,
+          65
+        ],
+        "status": 1
+      },
+      {
+        "arp_on": 0,
+        "delay_mix": 0.05685346946120262,
+        "delay_on": 1.0,
+        "kind": 2,
+        "pool_bytes": 2152,
+        "program": 900,
+        "room_mix": 0.05554872378706932,
+        "room_on": 1.0,
+        "roots": [
+          48,
+          52,
+          55,
+          59,
+          62,
+          65
+        ],
+        "status": 1
+      }
+    ],
+    "load_verified": true,
+    "loops": 5,
+    "peak_909_808_A_B_BREAK": [
+      23842,
+      14189,
+      22060,
+      21090,
+      28672
+    ],
+    "triggered_909_808": [
+      11,
+      11
+    ]
+  },
+  "nor_no_writes": true,
+  "nor_unchanged": true,
+  "package_sha256": "914e4f7f712b4a647f456e16af5f4d3998337ce7f85d336adcc53bff537b78cb",
+  "peak_us": 12832,
+  "sha256": {
+    "dac.s16le": "1b1df2cc79715fef9b267a8912e36eeefb7ac3ae39745fb8049ea412e4a2117d",
+    "dma.jsonl": "ae7e65eeee74bc278910491d507fa928577bfccd1d9b425cbafaa94018f1c612",
+    "flash.bin": "948891061e6afe5bd28fdd25201009d57711677c09966cbc41f6b073334d9c40",
+    "ram.bin": "412b32d6e06cc4ce9f9fc618378eacfc81e1fdd0fc708949217e33862ca2edca",
+    "run.log": "e09c6da52b38a54b72182ee9663955f2435453bacdb80e369ba70b33bf15a25b"
+  },
+  "xrun": 154
+}
