@@ -12,12 +12,16 @@ static void shared_plane(void){
  if(ui.part==PART_BRK&&ui.view==V_SEQ&&cur_page()==0){
   char t[20];
   put_i(put_s(t,"A SLICES "),(int)brk_slice_count(&cur_pat()->brk,0));
-  cv_text(105,vc(&FONT_T,17,10),&FONT_T,t,C_GRAY);
+  text_c(90,vc(&FONT_T,24,10),&FONT_T,t,C_GRAY);
   put_i(put_s(t,"B SLICES "),(int)brk_slice_count(&cur_pat()->brk,1));
-  cv_text(105,vc(&FONT_T,31,10),&FONT_T,t,C_GRAY);
+  text_c(149,vc(&FONT_T,24,10),&FONT_T,t,C_GRAY);
  }
- for(int seam=1;seam<4;seam++)for(int y=24;y<=50;y++)
+ for(int seam=1;seam<4;seam++)for(int y=24;y<=50;y++){
+  if(fb[(KNOB_Y+y)*240+seam*60]!=cv_px[y*240+seam*60])
+   fprintf(stderr,"strip seam view=%d part=%d page=%d touch=%d x=%d y=%d actual=%04x expected=%04x\n",
+           ui.view,ui.part,page,ui.touched,seam*60,y,fb[(KNOB_Y+y)*240+seam*60],cv_px[y*240+seam*60]);
   CHECK(fb[(KNOB_Y+y)*240+seam*60]==cv_px[y*240+seam*60]);
+ }
  for(int k=0;k<4;k++)CHECK(pref_get(refs[k])==values[k]);
  memcpy(saved_strip,fb+KNOB_Y*240,sizeof saved_strip);
  draw_knobs();CHECK(!memcmp(saved_strip,fb+KNOB_Y*240,sizeof saved_strip));

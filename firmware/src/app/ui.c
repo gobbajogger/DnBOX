@@ -9376,7 +9376,7 @@ static UI_DRAW void draw_drum_amp_inline(int p,int active,int y,int h,int level_
     cv_poly_aa(amp_points,used,ink);
     if(level_time<0)return; /* inactive KIT summary shares the curve without axes or a meter */
     if(level_time) {
-        cv_text(142,y+3,&FONT_T,"LEVEL/TIME",SOUND_GRAY);
+        text_r(226,y+3,&FONT_T,"LEVEL/TIME",SOUND_GRAY);
         text_r(29,top-3,&FONT_T,"100%",SOUND_GRAY);
         text_r(29,y0-3,&FONT_T,"0%",SOUND_GRAY);
         cv_text(x0,y0+1,&FONT_T,"0 ms",SOUND_GRAY);
@@ -10563,7 +10563,7 @@ static UI_DRAW void draw_knobs(void)
      * Touch/lock/motion remain content states, never separate raised tiles. */
     int mix_kit=drum_mix_page();
     if(mix_kit>=0)rbox(3,11,234,71,UI_PANEL_RADIUS,SOUND_FACE);
-    else night_panel(3,0,234,68,0);
+    else surface_panel(3,0,234,68,0,SOUND_FACE,SOUND_EDGE,SOUND_SIDE);
     {   /* the rule; at its right end, where you are: the tag, then the page dots */
         char t[36];                    /* room for "303A P-LOCK STEP 16 · WBL1 (1/2)" */
         int dots = mix_kit < 0 && pg.n > 1 && ui.view != V_GLO;
