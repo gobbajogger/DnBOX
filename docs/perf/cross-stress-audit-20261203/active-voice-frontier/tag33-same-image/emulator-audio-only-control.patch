@@ -1,0 +1,41 @@
+--- a/crates/fm1-core/src/lib.rs
++++ b/crates/fm1-core/src/lib.rs
+@@ -1685,7 +1685,8 @@
+                 }
+             }
+             Fast::BrR { a, b, cond, target } => {
+-                if cond_true(cond, self.regs[(a & 15) as usize], self.regs[(b & 15) as usize]) {
++                let natural = cond_true(cond, self.regs[(a & 15) as usize], self.regs[(b & 15) as usize]);
++                if natural || dnbox_tag33_lab_fallback(next_pc, target) {
+                     return Some(target);
+                 }
+             }
+@@ -7052,6 +7053,28 @@
+     if taken { 42 } else { 8 }
+ }
+ 
++/// Host-only audio benchmark control. Harness validates exact ELF/package
++/// and the two real instruction words before opting in; no firmware writes.
++fn dnbox_tag33_lab_fallback(next_pc: u32, decoded_target: u32) -> bool {
++    let idx = match (next_pc, decoded_target) {
++        (0x020075ec, 0x0200766c) | (0x01c0f46c, 0x01c0f4ec) => 0,
++        (0x0200787e, 0x0200790e) | (0x01c0f6fe, 0x01c0f78e) => 1,
++        _ => return false,
++    };
++    use std::sync::{OnceLock, atomic::{AtomicU64, Ordering}};
++    static MODE: OnceLock<u8> = OnceLock::new();
++    static SEEN: [AtomicU64; 2] = [AtomicU64::new(0), AtomicU64::new(0)];
++    let mode = *MODE.get_or_init(|| match std::env::var("FM1_DNBOX_TAG33_LAB").as_deref() {
++        Ok("observe") => 1,
++        Ok("fallback") => 2,
++        _ => 0,
++    });
++    if mode == 0 {return false;}
++    let n = SEEN[idx].fetch_add(1, Ordering::Relaxed) + 1;
++    if n == 1 || n % 1024 == 0 {eprintln!("dnbox-tag33-lab,{mode},{idx},{n},{next_pc:08x},{decoded_target:08x}");}
++    mode == 2
++}
++
+ #[derive(Clone, Copy, Debug)]
+ enum Fast {
+     Mov { d: u8, s: u8 },
