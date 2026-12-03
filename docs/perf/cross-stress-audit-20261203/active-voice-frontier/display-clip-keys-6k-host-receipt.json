@@ -1,0 +1,21 @@
+{
+  "results": {
+    "warm": {
+      "rows_sha256": "4c5b4488632c70b7ed05dd1404e1b0c82f7d07461cd0961f1ce9db860d26fdb3",
+      "keys_rows": 102,
+      "width_rows": 30,
+      "exact_paired": true,
+      "checks": 12651
+    },
+    "force": {
+      "rows_sha256": "af0e122569a4d844963f09f9acd3c1ad6fcdea60f52074647171c6163b67642a",
+      "keys_rows": 102,
+      "width_rows": 30,
+      "exact_paired": true,
+      "checks": 28529
+    }
+  },
+  "max_clip_keys_command_bytes": 868,
+  "dma_scratch": 576,
+  "scope": "staged production painter, not physical key-up ownership or release"
+}
