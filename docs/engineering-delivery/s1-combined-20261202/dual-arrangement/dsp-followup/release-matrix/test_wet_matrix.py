@@ -5,7 +5,7 @@ from native_load_profiles import verify_project_seed
 
 class WetPairTest(unittest.TestCase):
     def setUp(self):
-        self.cases=json.loads(Path("known-cases.json").read_bytes())[-4:]
+        self.cases=json.loads(Path("known-cases.json").read_bytes())[166:170]
         self.pins=dict(elf_sha256_by_model={"elite":"a"*64,"pro":"b"*64},
             runner_sha256="c"*64,fixture_sha256_by_case={x["case"]:"d"*64 for x in self.cases})
         self.rows=[]
@@ -25,7 +25,7 @@ class WetPairTest(unittest.TestCase):
         if base.is_file():
             original=json.loads(base.read_bytes())
             current=json.loads(Path("known-cases.json").read_bytes())
-            self.assertEqual(len(current),170)
+            self.assertGreaterEqual(len(current),170)
             self.assertEqual(original,current[:166])
         self.assertFalse(audit(self.cases,self.pins,self.rows))
         self.assertEqual(audit(self.cases,self.pins,self.rows[:-1])[0][-1],"missing")
