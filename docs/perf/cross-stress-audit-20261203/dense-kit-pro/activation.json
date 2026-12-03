@@ -1,0 +1,221 @@
+{
+  "checked_native_snapshot_columns": 86,
+  "scope": "active states and cursor progression, not per-voice PCM; only loaded fixture BREAK",
+  "bursts": [
+    {
+      "requested_ms": 4720,
+      "snapshots": 38,
+      "max_observed_kit_state_at_same_break_window": {
+        "edge": 347,
+        "tick": 13660782601,
+        "stage": 4,
+        "active909": [
+          "bd",
+          "sd",
+          "lt",
+          "mt",
+          "ht",
+          "rs",
+          "cp",
+          "ch",
+          "oh",
+          "cr",
+          "rd"
+        ],
+        "active808": [
+          "bd",
+          "sd",
+          "lt",
+          "mt",
+          "ht",
+          "rs",
+          "cp",
+          "cb",
+          "cy",
+          "ch",
+          "oh"
+        ],
+        "armed_hit_marks909": [
+          4737,
+          4737,
+          4737,
+          4737,
+          4737,
+          4737,
+          4737,
+          4737,
+          4737,
+          4737,
+          4737
+        ],
+        "armed_hit_marks808": [
+          4737,
+          4737,
+          4737,
+          4737,
+          4737,
+          4737,
+          4737,
+          4737,
+          4737,
+          4737,
+          4737
+        ]
+      },
+      "same_dma_window_break_cursor_changes": [
+        {
+          "after_physical_edge": 347,
+          "voice": 0,
+          "snapshot": "0x1c61160",
+          "positions": [
+            18308,
+            18413
+          ]
+        },
+        {
+          "after_physical_edge": 348,
+          "voice": 0,
+          "snapshot": "0x1c61160",
+          "positions": [
+            18488,
+            18518
+          ]
+        },
+        {
+          "after_physical_edge": 349,
+          "voice": 0,
+          "snapshot": "0x1c61160",
+          "positions": [
+            18518,
+            18624
+          ]
+        },
+        {
+          "after_physical_edge": 350,
+          "voice": 0,
+          "snapshot": "0x1c61160",
+          "positions": [
+            18624,
+            18729
+          ]
+        }
+      ],
+      "distinct_hit_rows_updated_909": 11,
+      "distinct_hit_rows_updated_808": 11,
+      "break_windows_with_cursor_progress": 4
+    },
+    {
+      "requested_ms": 6600,
+      "snapshots": 37,
+      "max_observed_kit_state_at_same_break_window": {
+        "edge": 509,
+        "tick": 19075418633,
+        "stage": 4,
+        "active909": [
+          "bd",
+          "sd",
+          "lt",
+          "mt",
+          "ht",
+          "rs",
+          "cp",
+          "ch",
+          "oh",
+          "cr",
+          "rd"
+        ],
+        "active808": [
+          "bd",
+          "sd",
+          "lt",
+          "mt",
+          "ht",
+          "rs",
+          "cp",
+          "cb",
+          "cy",
+          "ch",
+          "oh"
+        ],
+        "armed_hit_marks909": [
+          6617,
+          6617,
+          6617,
+          6617,
+          6617,
+          6617,
+          6617,
+          6617,
+          6617,
+          6617,
+          6617
+        ],
+        "armed_hit_marks808": [
+          6617,
+          6617,
+          6617,
+          6617,
+          6617,
+          6617,
+          6617,
+          6617,
+          6617,
+          6617,
+          6617
+        ]
+      },
+      "same_dma_window_break_cursor_changes": [
+        {
+          "after_physical_edge": 508,
+          "voice": 0,
+          "snapshot": "0x1c61160",
+          "positions": [
+            448,
+            553
+          ]
+        },
+        {
+          "after_physical_edge": 509,
+          "voice": 0,
+          "snapshot": "0x1c61160",
+          "positions": [
+            553,
+            658
+          ]
+        },
+        {
+          "after_physical_edge": 510,
+          "voice": 0,
+          "snapshot": "0x1c61160",
+          "positions": [
+            726,
+            763
+          ]
+        },
+        {
+          "after_physical_edge": 511,
+          "voice": 0,
+          "snapshot": "0x1c61160",
+          "positions": [
+            763,
+            869
+          ]
+        },
+        {
+          "after_physical_edge": 512,
+          "voice": 0,
+          "snapshot": "0x1c61160",
+          "positions": [
+            869,
+            974
+          ]
+        }
+      ],
+      "distinct_hit_rows_updated_909": 11,
+      "distinct_hit_rows_updated_808": 11,
+      "break_windows_with_cursor_progress": 5
+    }
+  ],
+  "usb_source_log_retained": false,
+  "expected_overlay_input_messages": 60
+}
