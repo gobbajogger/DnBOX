@@ -1,0 +1,80 @@
+{
+  "candidate_frame_digests": {
+    "4096": {
+      "warm": "30d435c1a76d29693bc9d06c523a3f56ea436f9c8ccd13e82f4d9c2cfc7b9860",
+      "forced": "30d435c1a76d29693bc9d06c523a3f56ea436f9c8ccd13e82f4d9c2cfc7b9860"
+    },
+    "8192": {
+      "warm": "30d435c1a76d29693bc9d06c523a3f56ea436f9c8ccd13e82f4d9c2cfc7b9860",
+      "forced": "30d435c1a76d29693bc9d06c523a3f56ea436f9c8ccd13e82f4d9c2cfc7b9860"
+    }
+  },
+  "candidate_trace_digests": {
+    "warm": {
+      "4096": "c178d34e181732d751786c22631ecdb242bd1f3cf87d41ccb3fca79eef89b7da",
+      "8192": "c178d34e181732d751786c22631ecdb242bd1f3cf87d41ccb3fca79eef89b7da"
+    },
+    "forced": {
+      "4096": "73cc9e67d663bd1f03be95b3661ce2203ded8ac4ec2bf92cb7e02c604f4786da",
+      "8192": "73cc9e67d663bd1f03be95b3661ce2203ded8ac4ec2bf92cb7e02c604f4786da"
+    }
+  },
+  "raster_smc_checks": 45,
+  "nondeterministic_host_cpu_meter_pinned": 37,
+  "native_firmware_tested": false,
+  "worst_measured_candidate_joint_bytes": 3684,
+  "sample_grid_sizing": {
+    "old_bytes": 4790,
+    "main_band_ends": [
+      4790,
+      2100
+    ],
+    "histogram": {
+      "10": 12,
+      "3": 194,
+      "7": 1,
+      "0": 16
+    },
+    "box_shapes": [
+      [
+        [
+          11,
+          9,
+          3,
+          0
+        ],
+        192
+      ],
+      [
+        [
+          32,
+          11,
+          5,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          30,
+          9,
+          4,
+          0
+        ],
+        1
+      ]
+    ],
+    "exact_special_boxes": 192,
+    "compact_32bit_header_bytes": 3898,
+    "compact_box_bytes": 2362,
+    "full_tile_bytes": 576,
+    "red_generic_joint": 4474,
+    "projected_special_joint": 2938,
+    "red_generic_margin_at_4096": -378
+  },
+  "host_cv_store_bytes": {
+    "old": 11072,
+    "new": 6976
+  },
+  "unit_test": "PASS layout, near misses, negative OY, corrupt/overrun rejects, exact measured grid sizing"
+}
