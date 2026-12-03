@@ -1,0 +1,16 @@
+{
+  "window": [
+    38776637774,
+    38876907854,
+    22844
+  ],
+  "all_same_bins": true,
+  "different_counts": [
+    {
+      "core": "0",
+      "pc": "0203b0c4",
+      "plain": 347,
+      "base_op": 348
+    }
+  ]
+}
