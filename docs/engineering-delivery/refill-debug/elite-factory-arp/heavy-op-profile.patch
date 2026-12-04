@@ -1,0 +1,113 @@
+--- a/crates/fm1-core/src/lib.rs
++++ b/crates/fm1-core/src/lib.rs
+@@ -116,6 +116,7 @@
+     /// charges a miss (fm1_soc's `XipCache`)
+     #[inline(always)]
+     fn fetch_cost(&mut self, _pc: u32) {}
++    fn trace_heavy_op(&mut self, _pc:u32, _ticks:u32) {}
+     fn dnbox_909_test_mask(&mut self, _pc: u32, mask:u32) -> u32 { mask }
+     fn dnbox_909_hysteresis(&mut self, r0:u32, _r1:u32, _cur:u32, _best:u32) -> u32 { r0 }
+ }
+@@ -980,7 +981,9 @@
+                     n += 1;
+                     if COST {
+                         let at = next_pc - op.len as u32;
+-                        bus.add_ticks((op_cost8(&op.fast, op.len, pc != next_pc, pc < at) - 1) as u64);
++                        let ticks = op_cost8(&op.fast, op.len, pc != next_pc, pc < at);
++                        bus.trace_heavy_op(at,ticks);
++                        bus.add_ticks((ticks-1) as u64);
+                     }
+                 } else {
+                     sync!();
+@@ -1003,12 +1006,16 @@
+                                 let mid = at + hlen as u32;
+                                 if k >= 2 {
+                                     bus.fetch_cost(mid);
+-                                    op_cost8(&head, hlen, false, false) + op_cost8(&tail, op.len - hlen, pc != next_pc, pc < mid)
++                                    let a=op_cost8(&head, hlen, false, false);
++                                    let b=op_cost8(&tail, op.len - hlen, pc != next_pc, pc < mid);
++                                    bus.trace_heavy_op(at,a);
++                                    bus.trace_heavy_op(mid,b);
++                                    a+b
+                                 } else {
+-                                    op_cost8(&head, hlen, pc != mid, pc < at)
++                                    { let v=op_cost8(&head, hlen, pc != mid, pc < at); bus.trace_heavy_op(at,v); v }
+                                 }
+                             }
+-                            f => op_cost8(&f, op.len, pc != next_pc, pc < at),
++                            f => { let v=op_cost8(&f, op.len, pc != next_pc, pc < at); bus.trace_heavy_op(at,v); v },
+                         };
+                         bus.add_ticks(c.saturating_sub(k) as u64);
+                     }
+@@ -1517,6 +1524,7 @@
+             (None, Some((name, raw))) => named_cost8(name, raw, taken),
+             (None, None) => if taken { 42 } else { 8 },
+         };
++        bus.trace_heavy_op(pc,c);
+         bus.add_ticks(c.saturating_sub(1) as u64);
+         Ok(())
+     }
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -423,6 +423,11 @@
+ /// it runs.
+ pub const CONSOLE_MAX: usize = 1 << 20;
+ 
++thread_local! {
++    static DNBOX_HEAVY_OP: std::cell::RefCell<std::collections::BTreeMap<(u8,u32),(u64,u64)>> =
++        std::cell::RefCell::new(std::collections::BTreeMap::new());
++}
++
+ impl Soc {
+     // Passive mailbox timeline at the already-verified first missed refill.
+     // For core 1, "spent" is relative to its slice, not a global clock.
+@@ -474,6 +479,15 @@
+                     r(p+0xf14),r(p+0x9c0),r(p+0x9c4),r(p+0xb08),r(p+0xb0c))
+         };
+         let dbg = 0x01c7c0d8;
++        if value == 0 && r(dbg+4)==400 {
++            DNBOX_HEAVY_OP.with(|map| {
++                let map=map.borrow();
++                for (&(core,pc),&(count,ticks)) in map.iter() {
++                    eprintln!("dnbox-heavy-op,{core},{pc:08x},{count},{ticks}");
++                }
++            });
++        }
++
+         eprintln!("dnbox-callback,{mark},{},{},{},{},{},{},{},{half},{},{},{}",
+                   self.periph.cycles,r(dbg+4),r(0x01c3b868),r(dbg+32),r(dbg+20),
+                   r(0x01c3b870),byte(0x01c3b600),d.next_tick.unwrap(),
+@@ -1350,6 +1364,21 @@
+         self.read32_slow(addr)
+     }
+ 
++    fn trace_heavy_op(&mut self, pc:u32, ticks:u32) {
++        let t=self.periph.cycles;
++        if !(17_157_680_000..17_194_000_000).contains(&t) &&
++           !(17_525_360_000..17_562_400_000).contains(&t) {return;}
++        static ON:std::sync::OnceLock<bool>=std::sync::OnceLock::new();
++        if !*ON.get_or_init(|| std::env::var_os("FM1_DNBOX_HEAVY_OP").is_some()) ||
++           self.ram.read32(0x01c7c0dc-RAM_BASE)!=399 ||
++           self.ram.read32(0x01c7c0e8-RAM_BASE)!=1 {return;}
++        DNBOX_HEAVY_OP.with(|m| {
++            let mut m=m.borrow_mut();
++            let row=m.entry((self.core1_charging as u8,pc)).or_insert((0,0));
++            row.0+=1; row.1+=u64::from(ticks);
++        });
++    }
++
+     // r1 = 16 * best predicted ticks, r0 = 15 * current predicted ticks.
+     // If only 909 moves, make the exact compare implement 31/32 instead.
+     // The firmware still commits the new plan itself and masks it by activity.
+--- a/crates/fm1-soc/src/machine.rs
++++ b/crates/fm1-soc/src/machine.rs
+@@ -56,6 +56,9 @@
+ // still while core 1 runs), `irq_window` and `service` (they end the run; the SoC's `next_due` is
+ // cpu0's to zero) and `idle` (core 1's sleep, not cpu0's idle skip).
+ impl Bus for Core1Bus<'_> {
++    fn trace_heavy_op(&mut self, pc:u32,ticks:u32) {
++        fm1_core::Bus::trace_heavy_op(&mut *self.soc,pc,ticks);
++    }
+     fn read8(&mut self, a: u32) -> u8 {
+         self.soc.core1_read8(a)
+     }
