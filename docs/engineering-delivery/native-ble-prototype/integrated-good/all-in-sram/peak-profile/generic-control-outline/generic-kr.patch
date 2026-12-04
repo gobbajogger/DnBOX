@@ -1,0 +1,37 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -902,6 +902,20 @@
+ }
+ #endif
+ 
++#if DNBOX_DIAG_S1_GENERIC_OUTLINE_KR
++#if !(DNBOX_DIAG_S1_INLINE_DISPATCH && DNBOX_DIAG_S1_OUTLINE_KR && DNBOX_DIAG_STEADY_VOICE)
++#error "Generic KR outlining requires the existing prepared / generic split"
++#endif
++/* Keep control-tick work and live ranges off the common non-tick frame.
++ * This is the original generic computation, called after the envelope
++ * update and decrement with the original current LFO and control data. */
++static __attribute__((noinline))
++void voice_update_generic_controls(s1c *s, s1c_voice *v, int mono, int ft)
++{
++    voice_update_controls(s, v, 0, mono, ft);
++}
++#endif
++
+ #if DNBOX_DIAG_STEADY_VOICE
+ static inline __attribute__((always_inline)) float voice_run_kernel_mode(s1c *s, s1c_voice *v,
+                                                                         int prepared, int steady_edge)
+@@ -992,8 +1006,12 @@
+ #if DNBOX_DIAG_S1_OUTLINE_KR && DNBOX_DIAG_STEADY_VOICE
+         if (prepared) voice_update_prepared_controls(s, v);
+         else
++#if DNBOX_DIAG_S1_GENERIC_OUTLINE_KR
++            FM1_XIP_ENTRY(voice_update_generic_controls)(s, v, mono, ft);
++#else
++            voice_update_controls(s, v, 0, mono, ft);
+ #endif
+-#if DNBOX_DIAG_STEADY_VOICE
++#elif DNBOX_DIAG_STEADY_VOICE
+             voice_update_controls(s, v, prepared, mono, ft);
+ #else
+             voice_update_controls(s, v, 0, mono, ft);
