@@ -1,0 +1,10 @@
+JieLi Linux 20260730.1, AC79 SDK V1.2.14, Pro, pinned scratch only.
+Baseline ring [0x01c147b4,0x01c3b274) = 158400 B.
+Candidate ring [0x01c147d8,0x01c3b298) = 158400 B.
+Baseline permanent image [0x02000180,0x0200c934); candidate [0x02000180,0x0200c958), +36 B.
+Baseline shape_morph 0x02006b58 (inside permanent region), candidate 0x0206682c (outside all copied regions).
+Candidate 0x02006bde and 0x02006d76 each load absolute 0x0206682c, followed by register call.
+Baseline/placement-only/candidate app 550840 / 550856 / 551400 B.
+Baseline/placement-only/candidate app free 1832 / 1816 / 1272 B;
+same ordinary RAM allocation 99504 B, audio pool allocation 123984 B.
+No reserved region moved, cut or reused; no difference in enabled guard/witness thresholds.

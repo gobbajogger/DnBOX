@@ -1,0 +1,60 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -321,7 +321,11 @@
+     return y;
+ }
+ /* Both band-limited shapes of a morph in one call. */
++#if DNBOX_DIAG_S1_INTEDGE
++static X0X_COLD __attribute__((noinline)) float shape_morph(int k, float f, float t, float dt)
++#else
+ static S1_GENERIC_CODE(shape) float shape_morph(int k, float f, float t, float dt)
++#endif
+ {
+     if (k == 0 && !(f > 0.0f))
+         return t < 0.5f ? 4.0f * t - 1.0f : 3.0f - 4.0f * t;
+@@ -386,12 +390,43 @@
+     if (f > 0.0f) y += f * (z - y);
+     return y;
+ }
++#if DNBOX_DIAG_S1_INTEDGE
++#ifdef X0X_HOST
++unsigned s1c_intedge_ticks;
++#endif
++static inline __attribute__((always_inline)) int intedge_quiet(uint32_t phase, uint32_t step, int k, float f)
++{
++    /* step is ph_inc_bounded(dt) at every caller. At most 1024 phase
++     * units cover conversion, rounded shift, width and truncation errors.
++     * Leave unexpected/large phase steps and kind 0 to their prior path. */
++    if ((unsigned)(k - 1) >= 2u || step > (UINT32_C(1) << 28)) return 0;
++    const uint32_t radius = step + 1024u, width = radius * 2u;
++    if (phase + radius <= width) return 0;
++    if (k == 1 && phase + radius - UINT32_C(0x80000000) <= width) return 0;
++    if (k == 2 || f > 0.0f)
++        if (phase + radius - UINT32_C(0x20000000) <= width) return 0;
++    return 1;
++}
++#endif
+ static inline __attribute__((always_inline)) float morph_decoded(uint32_t *ph, float dt, int k, float f, int bl, uint32_t step)
+ {
+     float t = (float)*ph * (1.0f / Q32);
+     float y;
+-    if (bl)
+-        y = shape_morph(k, f, t, dt);
++    if (bl) {
++#if DNBOX_DIAG_S1_INTEDGE
++        if (intedge_quiet(*ph, step, k, f)) {
++#ifdef X0X_HOST
++            __atomic_add_fetch(&s1c_intedge_ticks, 1u, __ATOMIC_RELAXED);
++#endif
++            y = shape_morph_plain(k, f, t);
++        } else
++#endif
++#if DNBOX_DIAG_S1_INTEDGE
++            y = FM1_XIP_ENTRY(shape_morph)(k, f, t, dt);
++#else
++            y = shape_morph(k, f, t, dt);
++#endif
++    }
+     else
+         y = shape_morph_plain(k, f, t);
+     *ph += step;
