@@ -5,9 +5,9 @@ This is discovery, not a one-minute or hardware release pass. Corrected runner S
 | Board | Distinct presets | Both-order unlike pairs |
 |---|---:|---|
 | Pro | 13 of 906 | 17/346, 111/810, 317/649, 317/891, 330/722, 419/826, 715/859 |
-| Elite | 8 of 906 | 111/810, 317/891, 419/826, 715/859 |
+| Elite | 10 of 906 | 111/810, 317/891, 330/722, 419/826, 715/859 |
 
-The latest both-order stock #715/#859 replays match fixture, tape and musical frame 185344 across Pro and Elite. Both drums and BREAK were active. First peak/time and independent failures are measured separately; none of these runs passes.
+The both-order stock #715/#859 replays match fixture, tape and musical frame 185344 across Pro and Elite. Both drums and BREAK were active. Render peak and independent failures are measured separately; none of these runs passes.
 
 | Bass A/B | Pro peak / missed | Elite peak / missed |
 |---|---:|---:|
@@ -15,3 +15,10 @@ The latest both-order stock #715/#859 replays match fixture, tape and musical fr
 | #859/#715 | 13.201 ms / 259 | 13.196 ms / 261 |
 
 Elite raw-witness receipts: [#715/#859](proof-bank-rebuilt-elite-715-859.json), [#859/#715](proof-bank-rebuilt-elite-859-715.json). The [whole-bank replay plan](README.md) enumerates all catalog IDs, but a planned replay or a host render-parity check does not count as native timing coverage.
+
+
+## Elite #330/#722 coverage
+
+Both new Elite captures verified six effective voices per lane and real Delay/Room returns before guard at musical frame 185344, with both drums and BREAK active. Peaks were 13.415 ms (#330/#722) and 13.402 ms (#722/#330); both had 309 independently missed refills and 155 firmware late refills with guard active. [Forward receipt](proof-bank-rebuilt-elite-330-722.json) · [Reverse receipt](proof-bank-rebuilt-elite-722-330.json).
+
+The existing Pro rows cover the same preset placements, but their same-timestamp MIDI injection order is opposite to these Elite runs. Both independently count for discovery. The numbers are not a controlled cross-board comparison for this pair.
