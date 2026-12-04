@@ -92,3 +92,9 @@ These are planner inputs, not measured alternate-route results. They do not prov
 [Exact cost readback](bank-plan-readback-891-317.jsonl) · [Replay scorer](score-bank-plan-readback.py) · [Ordered cost model](bank_plan_readback.py).
 
 Elite also verified #111/#810 both Bass placements at the same actual load as Pro. First callbacks 12.909 and 12.070 ms; independent misses 269 and 103 of 669, guard later. [Elite forward](proof-bank-rebuilt-elite-111-810.json) · [Elite reverse](proof-bank-rebuilt-elite-810-111.json).
+
+### Which voice work makes #317 expensive
+
+A line-table rebuild preserved the exact 4,088-byte `voice_run_generic` machine body and its relocation range. The only four changed bytes of app text are outside the body, in `remote_dnr3_call`. Applying the linked line table to the original, same-image, matched opcode trace assigns **225.625 µs for #891 versus 677.261 µs for #317** to instructions attributed to the waveform/phase-edge section (s1c.c lines 389–448). The same voice-body trace has **214.505 µs more** for #317 on instructions without an attributable source line, and offsets from other paths; these categories are not an extra amount to add to the measured voice-body difference. They locate a high-value target, not a predicted performance saving.
+
+The next narrow candidate should preserve the existing phase and BLEP behavior while avoiding repeated generic edge dispatch for unchanged waveform settings. It needs a control on nonadmitting presets: the previous fusion gained time on one pair but added misses on another. [Source line receipt](bank-preset-lines-891-317.json) · [Exact-body mapper](score-bank-preset-lines.py).
