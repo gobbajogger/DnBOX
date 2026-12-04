@@ -5,7 +5,7 @@ This is discovery, not a one-minute or hardware release pass. Corrected runner S
 | Board | Distinct presets | Both-order unlike pairs |
 |---|---:|---|
 | Pro | 13 of 906 | 17/346, 111/810, 317/649, 317/891, 330/722, 419/826, 715/859 |
-| Elite | 10 of 906 | 111/810, 317/891, 330/722, 419/826, 715/859 |
+| Elite | 12 of 906 | 17/346, 111/810, 317/891, 330/722, 419/826, 715/859 |
 
 The both-order stock #715/#859 replays match fixture, tape and musical frame 185344 across Pro and Elite. Both drums and BREAK were active. Render peak and independent failures are measured separately; none of these runs passes.
 
@@ -22,3 +22,15 @@ Elite raw-witness receipts: [#715/#859](proof-bank-rebuilt-elite-715-859.json), 
 Both new Elite captures verified six effective voices per lane and real Delay/Room returns before guard at musical frame 185344, with both drums and BREAK active. Peaks were 13.415 ms (#330/#722) and 13.402 ms (#722/#330); both had 309 independently missed refills and 155 firmware late refills with guard active. [Forward receipt](proof-bank-rebuilt-elite-330-722.json) · [Reverse receipt](proof-bank-rebuilt-elite-722-330.json).
 
 The existing Pro rows cover the same preset placements, but their same-timestamp MIDI injection order is opposite to these Elite runs. Both independently count for discovery. The numbers are not a controlled cross-board comparison for this pair.
+
+
+## Matched Pro and Elite #17/#346
+
+Both boards used the same fixture hashes and timestamped input tape within each placement. Both show actual full wet at frame 185344 before guard. All still activated guard and missed refills.
+
+| Bass A/B | Pro peak / independent misses | Elite peak / independent misses |
+|---|---:|---:|
+| #17/#346 | 12.669 ms / 187 | 12.682 ms / 186 |
+| #346/#17 | 12.471 ms / 213 | 12.489 ms / 219 |
+
+Elite receipts: [forward](proof-bank-rebuilt-elite-17-346.json) · [reverse](proof-bank-rebuilt-elite-346-17.json).
