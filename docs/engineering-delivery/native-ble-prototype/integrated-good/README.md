@@ -1,5 +1,7 @@
 # Cumulative Pro source: LLVM, native Bluetooth and retained audio savings
 
+**Newest retained test profile:** [three more measured gains and the completed one-minute comparisons](recovered-restack/README.md). Use its flags and matched settings together. The original measurements below remain pinned.
+
 This is **one opt-in source integration**, built from the existing combined-good profile at `5a7e51f4e6ac4b167506d9c185f7b56c3d49912c`. It includes the exact oscillator shortcut, Room/Phaser dependency work reduction, and inline Room high-pass. The native backend replaces rather than coexists with the controller image. Both native Bluetooth and LLVM 23.1.6-2 are explicit diagnostics, not the supported default. There is also a separately selectable guarded Phaser variant now that it fits; its value on the merged build must be attributed by a paired test.
 
 ## One cumulative candidate and a fixed validation order

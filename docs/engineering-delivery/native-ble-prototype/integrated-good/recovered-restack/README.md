@@ -23,4 +23,18 @@ App hashes: control ELF `652a990a173578eb8111c85d736d24d561a742a911d109c398e85a0
 
 ## Playback gate
 
-The four matched strict 360 MHz radio-off replays run the same 256-event, 60-second-active tape for unlike presets #867/#900 in each order. Phase starts differ by 16,332 ticks (5.67 µs) between builds, so use the captured cutoffs and report timing and independent failed transfers, not a per-edge causal conclusion. No result or qualification is claimed in this checkpoint until all four have complete independent witnesses. The strict target remains 10.809 ms, zero failed DMA refills, XRUN and overload guard, exact sound preservation, and both board types and full agreed stress suite. No device writes, threshold changes or packages delivered here.
+The four matched strict 360 MHz radio-off replays completed on the same 256-event, 60-second-active tape in both lane orders. Tape SHA-256 `76ad23e7a61bf438c0e39b177d47b533e961270308f8a65023850b928bf1b2be`. Phase starts differ by 16,332 ticks (5.67 µs) between builds. Read matched input/loader/project hashes and full independent witnesses in [minute-a-b.json](minute-a-b.json).
+
+| Pro pair | Peak, control → stack | Active missed refills | Firmware XRUNs | Guard |
+| --- | ---: | ---: | ---: | ---: |
+| #867/#900 | 13.862 → **13.588 ms** | 5,170 → **5,158** / 5,170 | 2,589 → 2,584 | 1 → 1 |
+| #900/#867 | 13.719 → **13.422 ms** | 5,170 → 5,170 / 5,170 | 2,589 → 2,589 | 1 → 1 |
+
+The reverse complete PCM matches byte for byte; the forward impaired captures do not. Separate #900+Chicago control: 11.403 → 11.232 ms with 0/687 scored missed refills, zero XRUNs, one guard each, and byte-identical complete PCM. All virtual NOR images unchanged. Source is carried forward under opt-in flags; build directly with these flags and settings. The historical patch remains a receipt, not something to apply again to the integrated source.
+
+This is still red: 2.613–2.779 ms above 10.809 ms and active misses remain. Active-radio timing, Elite, all-knob dynamism (rather than this tape's held/retrigger notes, pitch, mod and damper), and other heavy cases are open. No device writes, threshold changes or packages delivered here.
+
+## Permanent hot code: next verified step
+
+The new [blank reservation](sram/dry-blank-layout.patch) dry-linked the current stack, including the actual 1,280-byte reservation, with 1,468 B free under the unchanged app limit and all normal build checks.
+The SRAM code candidate spans `0x01C09400..0x01C12718` (37,656 B); the full 158,400-byte Delay ring ends at `0x01C391D8`. Radio/mix allocations stayed unchanged and outside executable memory. [The independent planner](sram/reserve-permanent.py) certifies 89 branch fixup records (1,084 bytes including header), 28 veneers (112 bytes), and zero direct edges to the reclaimed lease. There are 30 absolute sites requiring use classification; **do not boot the blank link**. The host patcher validates the whole table before writing and passes 13 no-partial-write negative cases. Next final link/use audit, safe startup publication and strict emulator boot; then test timing without enabling the Delay lease.

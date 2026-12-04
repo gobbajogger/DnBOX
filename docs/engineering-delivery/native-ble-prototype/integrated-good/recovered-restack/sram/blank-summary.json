@@ -1,0 +1,11 @@
+{
+  "entries": 89,
+  "unique_veneers": 28,
+  "reserve_bytes": 1280,
+  "table_bytes": 1084,
+  "table_remaining": 68,
+  "veneer_remaining": 16,
+  "references": 30,
+  "boot_authorized": false,
+  "elf": "b98ef11daec09c8b3c2ac67ecd758414d8b1eb97b7ca20cb3aa38bf59761de56"
+}

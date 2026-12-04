@@ -461,12 +461,28 @@ static S1_GENERIC_CODE(morph) float morph_step(uint32_t *ph, float dt, float pos
 /* Both generic oscillators in one call: the same per-oscillator expressions,
  * mixed exactly as the voice kernel mixes them. */
 #if S1_GENERIC_MORPH_CACHE
+#if DNBOX_DIAG_S1_INLINE_OSC_PAIR && DNBOX_DIAG_S1_INLINE_DISPATCH
+static inline __attribute__((always_inline)) float osc_pair(const s1c *s, s1c_voice *v, int bl)
+#else
 static S1_GENERIC_CODE(osc_pair) float osc_pair(const s1c *s, s1c_voice *v, int bl)
+#endif
 #else
 static S1_GENERIC_CODE(osc_pair) float osc_pair(s1c_voice *v, float pos1, float pos2,
                                                  float vol1, float vol2, int bl)
 #endif
 {
+#if DNBOX_DIAG_S1_OSC_PAIR_SCALAR && S1_GENERIC_MORPH_CACHE
+    /* Preserve each oscillator's phase update and two multiplies before
+     * the ordered balance MAC. Avoid taking both outputs through an array. */
+    const float vol0 = P(VOL1), vol1 = P(VOL2);
+    const float o0 = morph_decoded(&v->ph[0], v->osc_dt[0],
+        s->prepared_voice.osc_kind[0], s->prepared_voice.osc_frac[0],
+        bl, v->osc_step[0]) * v->vamp * vol0;
+    const float o1 = morph_decoded(&v->ph[1], v->osc_dt[1],
+        s->prepared_voice.osc_kind[1], s->prepared_voice.osc_frac[1],
+        bl, v->osc_step[1]) * v->vamp * vol1;
+    return fm_mac_add((1.0f - v->kbal) * o0, v->kbal, o1);
+#else
     float o[2];
 #if S1_GENERIC_MORPH_CACHE
     const float vol[2] = {P(VOL1), P(VOL2)};
@@ -481,6 +497,7 @@ static S1_GENERIC_CODE(osc_pair) float osc_pair(s1c_voice *v, float pos1, float 
         o[i] = morph_body(&v->ph[i], v->osc_dt[i], pos[i], bl, v->osc_step[i]) * v->vamp * vol[i];
 #endif
     return fm_mac_add((1.0f - v->kbal) * o[0], v->kbal, o[1]);
+#endif
 }
 static float morph(uint32_t *ph, float hz, float pos, int bl, float sr)
 {
