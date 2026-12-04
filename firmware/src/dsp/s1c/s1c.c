@@ -724,6 +724,27 @@ static inline __attribute__((always_inline)) float prepared_ladder_fold(float h[
 #define S1C_EDGE_FENCE(y) ((void)0)
 #endif
 
+#if DNBOX_DIAG_S1_BP_POSITIVE_COS && defined(S1C_FASTMATH)
+static inline __attribute__((always_inline)) float bp_positive_cos(float angle)
+{
+    /* Positive normals in [1/128, 3] satisfy
+     * floor(0.5 + angle/(2*pi)) == +0, under the separate binary32
+     * operations used by both fm_mac_add definitions. The three
+     * positive-constant subtracts consequently leave angle unchanged.
+     * Preserve the original half-pi shift, pi check and polynomial. */
+    const uint32_t bits = ((s1c_fb){.f = angle}).u;
+    if (bits - UINT32_C(0x3c000000) <= UINT32_C(0x04400000)) {
+        float r = angle + 0.5f * FM_PI;
+        if (r >= FM_PI) r -= FM_TWO_PI;
+        return fm_sin_pi(r);
+    }
+    return fm_cosf(angle);
+}
+#define S1_BP_COS bp_positive_cos
+#else
+#define S1_BP_COS cosf
+#endif
+
 #if DNBOX_DIAG_S1_BP_COS_CACHE && defined(X0X_HOST)
 static unsigned bp_hits, bp_misses;
 #endif
@@ -849,7 +870,7 @@ static inline __attribute__((always_inline)) void voice_update_controls(s1c *s, 
                 ++bp_hits;
 #endif
             } else {
-                d = 2.0f * cosf(angle);
+                d = 2.0f * S1_BP_COS(angle);
                 s->bp_last_d = d;
                 s->bp_last_angle = angle;
 #if defined(X0X_HOST)
@@ -858,7 +879,7 @@ static inline __attribute__((always_inline)) void voice_update_controls(s1c *s, 
             }
         } else
 #endif
-        d = 2.0f * cosf(angle);
+        d = 2.0f * S1_BP_COS(angle);
         float a1 = 1.0f / (1.0f + cc);
         v->ka1 = a1; v->ka4 = -cc * d * a1; v->ka5 = (cc - 1.0f) * a1;
     } else {
