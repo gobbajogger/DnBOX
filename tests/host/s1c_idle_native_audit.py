@@ -6,7 +6,8 @@ Usage: python3 tests/host/s1c_idle_native_audit.py x0x.elf \
 
 The two copied islands share a relocation delta. Relative calls/gotos from
 either island must stay in their combined load range. The history helper may
-remain in XIP only when both idle callers use its original absolute address.
+remain in XIP only when eligibility checks and conditional normalization use
+its original absolute address. Silent advancement must not call it again.
 This checks every decoded direct transfer in these three functions, not the
 entire firmware call graph. Other register calls are reported for review; their
 runtime relocation values are outside this static audit's scope.
@@ -23,6 +24,7 @@ import sys
 
 
 ROOTS = ("silent_eligible", "silent_advance", "silent_history")
+HISTORY_CALLS = {"silent_eligible": 2, "silent_advance": 0}
 OP = re.compile(r"^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)+)\s*(.*)$")
 DIRECT = re.compile(r"\b(call|goto)\s+(-?\d+)\b")
 INDIRECT = re.compile(r"\b(call|goto)\s+(r\d+)\b")
@@ -142,8 +144,10 @@ def audit(elf, toolchain):
                 raise ValueError(f"unrecognized control transfer at {pc:#x}: {instruction}")
         if cursor != begin + size:
             raise ValueError(f"incomplete function decoding: {name}")
-        if name != "silent_history" and helper_calls != 1:
-            report["errors"].append(f"{name}: expected one verified call to silent_history, found {helper_calls}")
+        if name in HISTORY_CALLS and helper_calls != HISTORY_CALLS[name]:
+            report["errors"].append(
+                f"{name}: expected {HISTORY_CALLS[name]} verified calls to silent_history, found {helper_calls}"
+            )
         report["functions"][name] = {"address": hex(begin), "size": size,
                                       "instructions": len(rows), "direct_transfers": direct_count}
     report["result"] = "FAIL" if report["errors"] else "PASS"
