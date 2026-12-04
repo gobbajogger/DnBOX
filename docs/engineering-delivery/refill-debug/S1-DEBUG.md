@@ -43,3 +43,34 @@ For forward, these two measured scopes leave **1.175 ms** within the separately 
 ## Direct Phaser path confirmed: forward Pro
 
 Replacing the parameter-wrapper scope with the [direct leaf map](s1-debug-fixed.map) reproduced all six strict baseline artifacts. The [receipt](s1-e218-fixed-debug-receipt.json) for the same e218 subspan assigns **1.869 ms generic voice (256 calls), 0.548 ms fixed Phaser (256 calls), and 0.673 ms Room tail (32 calls)**, with no overlap. That leaves **0.626 ms** of the separately verified S1 B job still to split. The paired Phaser and Room function scopes recorded **zero modeled XIP stall ticks** in this arm; these measured times are not savings available from simply relocating their code. This is a target debug result, not an optimization claim. Continue the same disjoint accounting on the reverse order or use exclusive native op attribution to separate main oscillator, FM, filter, and control inside the generic function before changing implementation.
+
+
+## Instruction-level split inside the generic voice scope
+
+On the original Pro V3 #867/#900 e218 final subspan, the same ELF and fixtures reproduced **all six strict artifacts** with the instruction observer on and off, matching the previous witnessed replay too. Both runs stayed at peak **13.287 ms**, **350 independently failed refills**, **175 firmware XRUNs** and guard **1**. That is observer parity, not a fix. The 256 paired core-1 voice entries and returns consumed **1.869090 ms**. The passive observer recorded 5,343,648 modeled base instruction ticks and 45,600 separate XIP ticks; summed base ticks exceeded measured post-XIP scope service by 6,270 ticks (**2.177 µs, 0.12%**), retained explicitly as a signed accounting residual. The receipt rejects a discrepancy above 0.2%.
+
+| Inside generic voice, forward | Modeled base instruction cost |
+| --- | ---: |
+| Main oscillator pair, including its confirmed shape helper | 656.167 µs |
+| FM | 227.733 µs |
+| Per-sample filter, coefficient setup and attributable helpers | 178.311 µs |
+| Voice control | 158.400 µs |
+| Envelopes | 139.200 µs |
+| Noise | 102.933 µs |
+| Shared LFO helpers | 79.067 µs |
+| Sub oscillator | 78.544 µs |
+| Amplitude scaling | 22.400 µs |
+| Other shared trig/exp helpers | 13.700 µs |
+| Unassigned inline instructions | 198.978 µs |
+
+The main oscillator pair is the largest assigned work **within this one voice scope**, not an estimate of what can be saved. Room and Phaser are separately measured parent-job siblings, not part of the table. Timing pressure remains larger than any one of these categories. Profile #900/#867 and compare a real change against matched note admissions before promoting it. No firmware changes were made.
+
+### Reproduce the scoped instruction receipt
+
+1. Follow [REPLAY-RECOVERY.md](REPLAY-RECOVERY.md) for the public strict runner, then layer [passive-current.patch](passive-current.patch), [passive-span.patch](passive-span.patch), [passive-job-arg.patch](passive-job-arg.patch) and [passive-op-scope.patch](passive-op-scope.patch). Use strict costed mode, no JIT or TPROF; the replay used the forward V3 selector 24 and released this emulator observer as binary SHA-256 `0613259ac3a747ad94432ffdc4bdc8cb6194d8a149a4cc792561bbe456807b92`. Run without a timing map first, then with `DNBOX_TIMING_MAP` set to [op-forward.map](op-forward.map). `opcost` requires exactly one core-1 scope and one time window. It logs cost only while that function's matching return/SP frame is open, including its descendants, then emits one summary. Five receipt unit tests and ten independent DMA emulator unit tests passed.
+2. Run the receipt scorer using the two run directories and the original ELF:
+   `python3 op_scope_receipt.py BASE OBS ELF 29725393583 29740186269 02006d3a 256`.
+3. For source line attribution, use the same firmware flags with only `-gline-tables-only` appended to the `s1c` unit in the diagnostic settings, profile `lane-op-source-map`. The debug ELF is never replayed. The final code sizes and VMAs matched and only four `.text` bytes in unrelated DNR3 code differed. `classify_op_scope.py` checks every observed PC's instruction bytes (up to six bytes) against the actual replay ELF before consulting debug lines, and refuses a mismatch. It combines conservative reviewed disassembly ranges with verified inline stacks. Untyped instructions remain unassigned. Run:
+   `python3 classify_op_scope.py forward-op-receipt.json op-scope-map.json ORIGINAL_ELF_DIR DEBUG_ELF_DIR`.
+
+[Forward receipt](forward-op-receipt.json) · [Forward classifications](forward-op-classification.json)
