@@ -2693,6 +2693,9 @@ static uint8_t eng_brk_mark;                           /* brk_midi_count before 
  * metals' voices on core 0 in parallel, mid lanes and metal mix after the body
  * is visible. No added audio latency; the sums are the same bits. */
 static uint8_t eng_808_split;
+#if DNBOX_DIAG_808_PEER_PREFIX && DNBOX_DIAG_PRENOTE_TOMS
+static uint32_t eng_808_peer_ticks;
+#endif
 static volatile uint8_t eng_808_body;                  /* 1: BD+SD is in left808/right808 */
 #if DNBOX_DIAG_BUSY_808_TOMS
 #if !DNBOX_DIAG_PRENOTE_TOMS || !X0X_S1C || !X0X_ARP_ENGINE
@@ -2799,10 +2802,13 @@ static void d808_body_run(void)
     uint32_t offset = (arg >> 20) & 0xFFu;
     uint32_t lanes = D8_LANES_BODY;
 #if DNBOX_DIAG_PRENOTE_TOMS
-    if (eng_808_split == 2u)
+    if (eng_808_split >= 2u)
         lanes = eng_808_reverse_prefix;
 #endif
     float *left808 = t0 + offset, *right808 = tr + offset;
+#if DNBOX_DIAG_808_PEER_PREFIX && DNBOX_DIAG_PRENOTE_TOMS
+    const uint32_t peer_start = eng_808_split == 3u ? plat_ticks24() : 0u;
+#endif
 #ifdef ENG_808_PREFIX_PLAN
     uint32_t tk = plat_ticks24();
 #endif
@@ -2819,6 +2825,10 @@ static void d808_body_run(void)
         eng_808_pre_cost = c > e ? c : e - ((e - c) >> 4);
     }
 #endif
+ #if DNBOX_DIAG_808_PEER_PREFIX && DNBOX_DIAG_PRENOTE_TOMS
+    if (eng_808_split == 3u)
+        eng_808_peer_ticks = plat_ticks24() - peer_start;
+ #endif
     eng_sync();
     eng_808_body = 1;
     eng_sync();
@@ -3205,11 +3215,20 @@ FM1_DELAY_CODE(run_job) static int run_job(int j, int core)
         eng_stage = 1;
     } else if (j == JB_808) {
         PROF_T(p8);
-        d808_was_active = (uint8_t)(eng_808_split == 2u || drum808_active(&d808));
+        d808_was_active = (uint8_t)(eng_808_split >= 2u || drum808_active(&d808));
         if (d808_was_active) {                            /* silent, it does nothing (and is not mixed) */
-            if (eng_808_split == 2u) {
+            if (eng_808_split >= 2u) {
                 /* Core 0 owns the body while core 1 renders the 909. Do not
                  * touch any 808 state until core 0 has published the prefix. */
+#if DNBOX_DIAG_808_PEER_PREFIX && DNBOX_DIAG_PRENOTE_TOMS
+                if (eng_808_split == 3u) {
+                    const uint32_t t_body = plat_ticks24();
+                    if (body_wait(core)) return 0;
+                    wt = plat_ticks24() - t_body;
+                    /* Keep the planner trained on the same unsplit 808 cost. */
+                    tk -= eng_808_peer_ticks;
+                } else
+#endif
                 if (body_wait(core))
                     return 0;
 #if DNBOX_DIAG_PRENOTE_TOMS
@@ -3247,7 +3266,7 @@ FM1_DELAY_CODE(run_job) static int run_job(int j, int core)
         w0 = plat_ticks24();
         if (stage_wait(1, core))
             return 0;
-        wt = plat_ticks24() - w0;
+        wt += plat_ticks24() - w0;
         mix_808(left808, right808, n, solo_parts);
         if (!core)
             PROF_ADD(PR_808, p8);
@@ -3517,6 +3536,35 @@ static uint32_t c1_allowed(void)
 #endif
     return m;
 }
+#if defined(DNBOX_DIAG_S1_ROUTE_SELECTOR) && DNBOX_DIAG_S1_ROUTE_SELECTOR && ENG_SECOND_SYNTH_PEER
+/* Test image only; emulator changes the byte after normal boot. */
+static volatile uint8_t eng_diag_s1_route;
+#endif
+#if DNBOX_DIAG_808_PEER_PREFIX && DNBOX_DIAG_PRENOTE_TOMS && !defined(X0X_HOST)
+/* The 909 must be on the worker for its useful work to overlap the prefix.
+ * Which of the two Synth One lanes is on that worker is immaterial. */
+static inline int authored_808_prefix_admitted(uint32_t m, uint32_t n,
+                                               int low_tom, int mid_tom,
+                                               int dual_s1, unsigned selector)
+{
+    const uint32_t kits = (1u << JB_909) | (1u << JB_808);
+    const int both_kits_one_bass = m == (kits | (1u << JB_A)) ||
+                                   m == (kits | (1u << JB_B));
+    const int prefix_enabled = selector == 0u || selector == 13u || selector == 14u;
+    return both_kits_one_bass && prefix_enabled && n == 256u &&
+           low_tom && mid_tom && dual_s1;
+}
+#if defined(DNBOX_DIAG_S1_ROUTE_SELECTOR) && DNBOX_DIAG_S1_ROUTE_SELECTOR && ENG_SECOND_SYNTH_PEER
+/* 9/10: A/B with both kits, prefix off. 13/14: same routes, prefix on. */
+static inline uint32_t authored_808_selector_mask(unsigned selector)
+{
+    const uint32_t kits = (1u << JB_909) | (1u << JB_808);
+    if (selector == 9u || selector == 13u) return kits | (1u << JB_A);
+    if (selector == 10u || selector == 14u) return kits | (1u << JB_B);
+    return 0u;
+}
+#endif
+#endif
 /* before a stretch of n frames: the split to use (sticky; idle jobs stay on core 0) */
 static uint32_t plan_pick(uint32_t n)
 {
@@ -3537,6 +3585,22 @@ static uint32_t plan_pick(uint32_t n)
          * jobs' bits so a job that starts later lands on the same core. */
         const uint32_t synths = second_synth_peer() & ok;
         if (synths) {
+#if defined(DNBOX_DIAG_S1_ROUTE_SELECTOR) && DNBOX_DIAG_S1_ROUTE_SELECTOR
+            const uint32_t selector = eng_diag_s1_route;
+#if DNBOX_DIAG_808_PEER_PREFIX && DNBOX_DIAG_PRENOTE_TOMS && !defined(X0X_HOST)
+            const uint32_t authored_mask = authored_808_selector_mask(selector);
+            if (authored_mask &&
+                synths == ((1u << JB_A) | (1u << JB_B)) &&
+                original_bass[0].kind == ORIGINAL_SOUND_SYNTHONE &&
+                original_bass[1].kind == ORIGINAL_SOUND_SYNTHONE)
+                return authored_mask & act & ok;
+#endif
+            if (selector - 1u < 2u &&
+                synths == (1u << JB_A | 1u << JB_B) &&
+                original_bass[0].kind == ORIGINAL_SOUND_SYNTHONE &&
+                original_bass[1].kind == ORIGINAL_SOUND_SYNTHONE)
+                return (1u << JB_808 | 1u << (JB_A + selector - 1u)) & act & ok;
+#endif
             uint32_t s, w, k, cur = eng_plan;
             for (j = 0; j < JB_N; j++)
                 c[j] = (act >> j & 1u) ? eng_job_cost[j] * nn / 256u : 0u;
@@ -3665,6 +3729,21 @@ FM1_DELAY_CODE(render_sub_jobs) static void render_sub_jobs(float *out_l, float 
         eng_808_reverse_prefix = D8_LANES_BODY | (((1u << DNBOX_DIAG_BUSY_808_TOMS) - 1u) << 2);
 #endif
 #endif
+#if DNBOX_DIAG_808_PEER_PREFIX && DNBOX_DIAG_PRENOTE_TOMS && !defined(X0X_HOST)
+    /* Diagnostic only. Natural mode does not select another worker plan;
+     * this path never triggers mode 2's early Bass B, Chicago or BREAK. */
+    unsigned authored_selector = 0u;
+#if defined(DNBOX_DIAG_S1_ROUTE_SELECTOR) && DNBOX_DIAG_S1_ROUTE_SELECTOR && ENG_SECOND_SYNTH_PEER
+    authored_selector = eng_diag_s1_route;
+#endif
+    if (authored_808_prefix_admitted(m, n, d808.tom[0].active, d808.tom[1].active,
+                                    original_bass[0].kind == ORIGINAL_SOUND_SYNTHONE &&
+                                    original_bass[1].kind == ORIGINAL_SOUND_SYNTHONE,
+                                    authored_selector)) {
+        eng_808_reverse_prefix = D8_LANES_BODY | (1u << 2);
+        eng_808_split = 3u;
+    }
+#endif
     eng_808_body = (uint8_t)!eng_808_split;
 #if ENG_PEER_CHICAGO
     /* early_chicago_path excludes pending effects and active transitions.
@@ -3721,6 +3800,10 @@ FM1_DELAY_CODE(render_sub_jobs) static void render_sub_jobs(float *out_l, float 
         eng_peer_chicago = 0;
 #endif
     }
+#if DNBOX_DIAG_808_PEER_PREFIX && DNBOX_DIAG_PRENOTE_TOMS
+    if (eng_808_split == 3u)
+        d808_body_run();
+#endif
     if (eng_808_split == 2u) {
 #if DNBOX_DIAG_PRENOTE_TOMS
         if (eng_808_reverse_prefix != D8_LANES_BODY)
