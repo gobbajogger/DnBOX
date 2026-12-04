@@ -1,0 +1,66 @@
+{
+  "control-867-900": {
+    "callback_starts": 172,
+    "mask_writes": {
+      "10": 444
+    },
+    "selected_plan_reads": {
+      "10": 444
+    },
+    "receipt": {
+      "dma.jsonl": "e2e5467eab047e178caa982eeb02354d230e065d992293cb2d7578898d90a504",
+      "pcm.raw": "311dca4969ff973d21fabcb59a4faad86a7f9fc4d8dd6b92e681f32c2146bdd8",
+      "ram": "b1bd1808c5cc44e23464d877cf29887c877bb0ad02c79826fdbd848b442397a8",
+      "flash.bin": "263a39ed5da38c4a4b97211694068e80e03cadfdb77e171718c5174e5495669e",
+      "run.fwsc": "f3e598a2b5c139f29e05cf5c86291ef08d3c1a146e80e015a926a1100830ddfd"
+    }
+  },
+  "candidate-867-900": {
+    "callback_starts": 171,
+    "mask_writes": {
+      "10": 441
+    },
+    "selected_plan_reads": {
+      "10": 441
+    },
+    "receipt": {
+      "dma.jsonl": "d2d933bc4830a88b54567dbb929bcc2575191d4a3c5663a698a9ee2df8bfec93",
+      "pcm.raw": "637f7b201745a419490957bcdd47f7a98902ec2ad0e69e0e831d0bd94239203b",
+      "ram": "90ef011dc708925b9a13639192627d67e4071579b70a8deb234022de8f02f6e6",
+      "flash.bin": "6e0f5a2cbd19e5296b9a676e443f4975a1d00509ced9da1d5a4ae4df58217d8f",
+      "run.fwsc": "fffa9e74ffd8b4959ab1187b26678db0c66089d9e17cfbef7c3bd2a2088c7aab"
+    }
+  },
+  "control-900-867": {
+    "callback_starts": 175,
+    "mask_writes": {
+      "10": 451
+    },
+    "selected_plan_reads": {
+      "10": 451
+    },
+    "receipt": {
+      "dma.jsonl": "a2161bdc5044f1dea4e4b927deb0e7bea1a83c5ef51f3746f999d9148e31dede",
+      "pcm.raw": "65a4b039625b8d0917989e4fde68b0b374f934ce2128336d194ecb8fbbf4fd85",
+      "ram": "ed3b83a2ab667e9d3180a324167f384c7e5d9377ce25ba31da9967aea3676572",
+      "flash.bin": "1b460fa62303366e2d82d00645856d6988fafe2cdc19be5fdf34babc1fda436f",
+      "run.fwsc": "f3e598a2b5c139f29e05cf5c86291ef08d3c1a146e80e015a926a1100830ddfd"
+    }
+  },
+  "candidate-900-867": {
+    "callback_starts": 174,
+    "mask_writes": {
+      "10": 449
+    },
+    "selected_plan_reads": {
+      "10": 449
+    },
+    "receipt": {
+      "dma.jsonl": "23c5984e11a36506ed57d62ed06fff5bd9868ceddcd419bce8c0e467e37d789b",
+      "pcm.raw": "d8bb1e191934ca80e0630bb7eaae97e6bfa9617d00eb96f98b3a17a405f9b8ad",
+      "ram": "7e47be4e1b31a1227ba27f0a93d54de3af917645537e69d32d8440a2173bf6bb",
+      "flash.bin": "c6ef56260763bc035dd4b0c09e876e2c1cfd985d0d22e1e80c770e1e75a7d6ea",
+      "run.fwsc": "fffa9e74ffd8b4959ab1187b26678db0c66089d9e17cfbef7c3bd2a2088c7aab"
+    }
+  }
+}
