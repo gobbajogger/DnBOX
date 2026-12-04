@@ -1,0 +1,17 @@
+# Wet Pro S1: prepared admission and exact held attack
+Source control: `313404e9a8bc0fc3f62d8a0bd7da49c1cf2807d2`. Both Pro orders replay the same external note/transport tape for 6.5 s, with #867 and #900 holding six sounding voices per lane, active Delay and Room, and the existing shared percussion arrangement. Only local emulator inputs were staged. No device writes, flash programs or erases. This is not the 906-preset timed sweep or a release result.
+
+The prepared observer preserved all six reference artifacts in both orders. Across the shared musical frame 204800, both presets use band-pass rather than the prepared low-pass route, and have other incompatible modulation. Broad admission to the prepared path would be incorrect. #867 is in the attack phase at that frame; all six voices can use the existing generic folded-envelope recurrence without crossing the transition during its 256-sample span. #900 already uses decay folding. See the prepared receipt SHA-256 `c901c598706d92baca8a3d340ed3f8409ad357a6b1d5d23c79b32caa5c102528`.
+
+The cold control moves existing decay eligibility into a helper but doesn't extend it. The attack candidate extends only that helper for held six-voice band-pass spans; it does not change the per-sample recurrence. Both Pro firmware builds linked; the candidate has 1,528 B app flash headroom. The 906 factory plus 13 directed host PCM/state cases match the cold control exactly, with 492 directed attack admissions and no sparse admission.
+
+| Bass A/B | Variant | Missed DMA halves / 496 | Firmware late | Peak | Same frame 204800 |
+|---|---|---:|---:|---:|---:|
+| #867 / #900 | stock | 146 | 73 | 12.655 ms | 12.461 ms |
+| #867 / #900 | cold control | 153 | 77 | 12.695 ms | 12.510 ms |
+| #867 / #900 | cold + held attack | 152 | 77 | 12.690 ms | 12.542 ms |
+| #900 / #867 | stock | 161 | 81 | 12.788 ms | 12.788 ms |
+| #900 / #867 | cold control | 161 | 81 | 12.802 ms | 12.802 ms |
+| #900 / #867 | cold + held attack | 127 | 64 | 12.710 ms | 12.370 ms |
+
+Guard active in all arms. S1 boundary state matches between arms at the sampled frame, modulo the proven recurrence-admission tag; all six #867 voices admit in both attack-enabled orders. DMA output streams are not identical in these impaired runs. The gain in reverse is real for this fixture, and front-order regressions vs stock begin with the cold control. This warrants separating the scheduling/placement interaction, not enabling the current patch or assuming attack folding only applies in one placement. The receipt lists exact missed halves; use musical callback IDs (not physical halves alone) for causal comparison. No release thresholds were relaxed.
