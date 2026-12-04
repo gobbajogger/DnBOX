@@ -1,0 +1,52 @@
+{
+  "867-900": {
+    "spans": 421,
+    "elapsed_intervals": {
+      "0->1": {
+        "A_median_us": 1074.8,
+        "B_median_us": 1075.83,
+        "B_minus_A_median_us": 0.0,
+        "B_minus_A_range_us": [
+          -9.34,
+          11.97
+        ]
+      },
+      "1->2": {
+        "A_median_us": 273.9,
+        "B_median_us": 268.92,
+        "B_minus_A_median_us": -1.43,
+        "B_minus_A_range_us": [
+          -131.89,
+          104.0
+        ]
+      },
+      "2->3": {
+        "A_median_us": 3844.16,
+        "B_median_us": 3577.63,
+        "B_minus_A_median_us": -31.7,
+        "B_minus_A_range_us": [
+          -436.33,
+          129.26
+        ]
+      },
+      "3->4": {
+        "A_median_us": 19.01,
+        "B_median_us": 86.95,
+        "B_minus_A_median_us": 53.19,
+        "B_minus_A_range_us": [
+          -157.07,
+          512.19
+        ]
+      },
+      "0->4": {
+        "A_median_us": 5283.34,
+        "B_median_us": 5296.33,
+        "B_minus_A_median_us": 16.75,
+        "B_minus_A_range_us": [
+          -101.73,
+          232.9
+        ]
+      }
+    }
+  }
+}
