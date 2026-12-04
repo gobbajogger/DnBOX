@@ -1,0 +1,73 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -1595,6 +1595,19 @@
+             /* Count consecutive source frames through the carry frame.
+              * Its output still uses the current phase, and only the next
+              * frame needs the extra nibble. */
++#if DNBOX_DIAG_BREAK_IMA_TABLE
++            /* Both carry-predecessor and ordinary predictor reads are
++             * consecutive. Keep a packed byte until its odd nibble is used. */
++            unsigned packed = (dk & 1u) ? adpcm[dk >> 1] : 0u;
++#define D9_RUN_DECODE(result, sample) do { \
++                unsigned code; \
++                if ((sample) & 1u) code = packed >> 4; \
++                else { packed = adpcm[(sample) >> 1]; code = packed & 15u; } \
++                (result) = ima_precomputed_decode_code(code, &pred, &idx); \
++            } while (0)
++#else
++#define D9_RUN_DECODE(result, sample) ((result) = d9_ima_decode(adpcm, (sample), &pred, &idx))
++#endif
+             unsigned ahead = dk - pos;
+             volatile d9_env_t *const env = &s->out;
+             int i = 0;
+@@ -1605,12 +1618,13 @@
+                 const uint32_t carry = before_wrap < remaining;
+                 const uint32_t count = carry ? before_wrap + 1u : remaining;
+                 if (!ahead)
+-                    h1 = d9_ima_decode(adpcm, pos, &pred, &idx);
++                    D9_RUN_DECODE(h1, pos);
+                 uint32_t next = pos + 1u;
+                 const int until = i + (int)count;
+                 while (i < until) {
+                     h0 = h1;
+-                    h1 = d9_ima_decode(adpcm, next++, &pred, &idx);
++                    D9_RUN_DECODE(h1, next);
++                    ++next;
+                     const float a = (float)h0 * (1.0f / 32768.0f);
+                     const float b = (float)h1 * (1.0f / 32768.0f);
+                     const float fr = (float)frac * (1.0f / 4294967296.0f);
+@@ -1627,6 +1641,7 @@
+                 ahead = 1u - carry;
+             }
+             dk = pos + ahead;
++#undef D9_RUN_DECODE
+ #else
+         /* At a one-sample integer rate the fractional carry is the only way
+          * to advance by two. With enough source frames, the next predictor
+--- a/firmware/src/dsp/ima_precomputed.h
++++ b/firmware/src/dsp/ima_precomputed.h
+@@ -9,11 +9,8 @@
+ extern uint8_t d9_ima_index[89][8];
+ void d9_init_ima_transitions(void);
+ 
+-static inline __attribute__((always_inline)) int32_t ima_precomputed_decode(const uint8_t *data, uint32_t i,
+-                                              int32_t *pred, int32_t *index)
++static inline __attribute__((always_inline)) int32_t ima_precomputed_decode_code(unsigned code, int32_t *pred, int32_t *index)
+ {
+-    const uint32_t byte = data[i >> 1];
+-    const unsigned code = (i & 1u) ? (byte >> 4) : (byte & 15u);
+     const unsigned magnitude = code & 7u;
+     const int32_t delta = d9_ima_delta[*index][magnitude];
+     const int32_t next = d9_ima_index[*index][magnitude];
+@@ -21,3 +18,11 @@
+     *index = next;
+     return *pred;
+ }
++
++static inline __attribute__((always_inline)) int32_t ima_precomputed_decode(const uint8_t *data, uint32_t i,
++                                              int32_t *pred, int32_t *index)
++{
++    const uint32_t byte = data[i >> 1];
++    const unsigned code = (i & 1u) ? (byte >> 4) : (byte & 15u);
++    return ima_precomputed_decode_code(code, pred, index);
++}
