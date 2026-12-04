@@ -1,0 +1,261 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1025,6 +1025,16 @@
+ #endif
+     S1C_STEADY_FENCE(y);
+     S1C_EDGE_FENCE(y);
++#if DNBOX_DIAG_S1_SQUARE_SUB_SIGN && S1_GENERIC_MORPH_CACHE && DNBOX_DIAG_PREPARED_LEAVES
++    if (mode & 4u) {
++        const uint32_t phase = v->ph[2];
++        v->ph[2] += v->sub_step;
++        /* The shared sine's signed zero crossings are exact. Even with
++         * separate binary32 rounding the final positive fraction is >0. */
++        y += phase - 1u < UINT32_C(0x7fffffff) ? P(SUBV) : -P(SUBV);
++    } else
++#endif
++    {
+     float sub = VOICE_SINE(v->ph[2]);
+     v->ph[2] += v->sub_step;
+ #if DNBOX_DIAG_STEADY_VOICE
+@@ -1039,9 +1049,11 @@
+     y += !prepared && P(SUBSQ) != 0.0f ?
+ #endif
+  (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
++    }
+     if (prepared || P(FMV) != 0.0f) {
+ #else
+     y += P(SUBSQ) != 0.0f ? (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
++    }
+     if (P(FMV) != 0.0f) {
+ #endif
+         S1C_STEADY_FENCE(y);
+@@ -2746,6 +2758,20 @@
+ {
+     /* Upper bound on the increase even if the two-rounding MAC always rounds up.
+      * Threshold-near spans use the edge renderer at each original sample. */
++#if DNBOX_DIAG_S1_ATTACK_LOCAL_BOUND
++    const float a=env->a, y=env->y;
++    if (env->mode == E_ATK && a>=0.5f && a<=1.0f &&
++        y>=0.5f && y<=0.9899f && frames<=256u) {
++        /* For a fixed target of 1, T(y)=round(round(a*y)+(1-a)) is
++         * monotone. If the first step moves down it cannot reverse.
++         * Otherwise all later increments are at most (1-a)*(1-y)
++         * plus two binary32 roundings. Both complements are exact
++         * in this range. Reserve 2^-22 per step and keep the existing
++         * 0.9899 cutoff to cover rounding of this upper bound itself. */
++        const float step=(1.0f-a)*(1.0f-y)+0x1p-22f;
++        return y+step*(float)frames<=0.9899f;
++    }
++#endif
+     return env->mode == E_DEC ||
+            (env->mode == E_ATK && env->a >= 0.0f && env->a <= 1.0f &&
+             env->y + (1.0f - env->a + 0x1p-23f) * (float)frames <= 0.9899f);
+--- a/firmware/hal/fm_mac.h
++++ b/firmware/hal/fm_mac.h
+@@ -6,7 +6,22 @@
+ 
+ #ifdef __PI32V2__
+ extern uintptr_t s1_hot_delta;
++#if DNBOX_DIAG_PERMANENT_COPY
++#if !DNBOX_DIAG_NATIVE_BLE || !DNBOX_DIAG_NATIVE_BLE_VIRTUAL
++#error "permanent SRAM candidate is emulator-only"
++#endif
++#if DNBOX_DIAG_DOMAIN_DISCOVERY
++#define DNBOX_PERM_MARKER __attribute__((weak))
++#else
++#define DNBOX_PERM_MARKER
++#endif
++#define FM1_RENDER_ENTRY(fn) ({ \
++    extern const unsigned char _dnbox_perm_##fn[] DNBOX_PERM_MARKER; \
++    (__typeof__(&(fn)))((uintptr_t)(fn) + (uintptr_t)_dnbox_perm_##fn * s1_hot_delta); \
++})
++#else
+ #define FM1_RENDER_ENTRY(fn) ((__typeof__(&(fn)))((uintptr_t)(fn) + s1_hot_delta))
++#endif
+ /* Permanent render code uses the checked-controller relocation even after
+  * the global delay has reclaimed its temporary code lease. Zero delta keeps
+  * the original XIP entry when the controller boundary cannot be verified. */
+--- a/firmware/hal/fm1_guard.h
++++ b/firmware/hal/fm1_guard.h
+@@ -53,6 +53,23 @@
+ /* a Bluetooth controller image (src/ble.c): the PC limits reach over its flash block and its RAM
+  * too (0 = no controller). Set before fm1_guard_enable(FM1_GUARD_PC). */
+ static uint32_t fm1_guard_xip_hi, fm1_guard_ram_hi;
++#if DNBOX_DIAG_PERMANENT_COPY
++#include "dnbox_copyfix_permanent.h"
++extern const uint32_t _dnbox_diag_fixups_start[], _dnbox_diag_fixups_end[];
++static uint32_t dnbox_permanent_copy_ready;
++
++__attribute__((noinline, section(".text.dnbox_permanent_copy_init")))
++static void dnbox_permanent_copy_init(void)
++{
++    const uintptr_t start=(uintptr_t)_s1_hot_start, limit=(uintptr_t)_s1_hot_limit;
++    const uint32_t words=((uintptr_t)_dnbox_diag_fixups_end-(uintptr_t)_dnbox_diag_fixups_start)/4u;
++    if (limit > start && dnbox_fix_permanent_copy((volatile uint16_t *)start,limit-start,
++                                                _dnbox_diag_fixups_start,words)) {
++        __asm__ volatile("csync" ::: "memory");
++        dnbox_permanent_copy_ready=1;
++    }
++}
++#endif
+ 
+ static void fm1__dbg_unlock(void)
+ {
+@@ -95,6 +112,17 @@
+             uintptr_t delta = 0;
+             if (fm1_guard_ram_hi > re)
+                 re = fm1_guard_ram_hi;          /* a Bluetooth controller's RAM code follows */
++#if DNBOX_DIAG_PERMANENT_COPY
++            if (dnbox_permanent_copy_ready) {
++                re = (uint32_t)(uintptr_t)_s1_hot_limit;
++                FM1_WR_LIMIT_L(5) = (uint32_t)(uintptr_t)_s1_hot_start;
++                FM1_WR_LIMIT_H(5) = re - 1u;
++                FM1_C0_WR_LIMIT_EN |= 1u << 5;
++                FM1_C1_WR_LIMIT_EN |= 1u << 5;
++                FM1_PRP_WR_LIMIT_EN |= 1u << 5;
++                delta = (uintptr_t)_s1_hot_start - (uintptr_t)_s1_hot_load;
++            } else
++#endif
+             if (re == (uint32_t)(uintptr_t)_s1_hot_controller_end) {
+                 re = fm1_delay_code_delta ? (uint32_t)(uintptr_t)_delay_lease_exec_end
+                                           : (uint32_t)(uintptr_t)_s1_hot_limit;
+@@ -131,7 +159,7 @@
+  * The original ring is zeroed by fxbus_init before this temporary copy. */
+ static void fm1_delay_lease_start(void)
+ {
+-#if DNBOX_DIAG_DELAY_CODE_LEASE
++#if DNBOX_DIAG_DELAY_CODE_LEASE && !DNBOX_DIAG_PERMANENT_COPY
+     if (!s1_hot_delta || (uintptr_t)_delay_lease_load_end == (uintptr_t)_s1_hot_load_end)
+         return;
+     uint32_t *out = _s1_hot_limit;
+--- a/firmware/src/app/main_fm1.c
++++ b/firmware/src/app/main_fm1.c
+@@ -2832,6 +2832,9 @@
+         *d = *s;                                    /* the second core's loop (fm1_cpu1.h) */
+     for (s = _s1_hot_load, d = _s1_hot_start; s < _s1_hot_load_end; s++, d++)
+         *d = *s;
++#if DNBOX_DIAG_PERMANENT_COPY
++    dnbox_permanent_copy_init();
++#endif
+     fm1_mailbox_clear();
+     fm1_guard_enable(FM1_GUARD_STACK | FM1_GUARD_WRITE | FM1_GUARD_BUS | FM1_GUARD_PC);
+     safe_mode = (uint8_t)(p3 >> 8);
+--- a/tools/native_ble_layout.py
++++ b/tools/native_ble_layout.py
+@@ -41,4 +41,41 @@
+         if stock.count(before) != 1:
+             raise ValueError(f"Native Bluetooth linker anchor missing or ambiguous: {before!r}")
+         stock = stock.replace(before, after)
++    # Dry layout probe only. No PC guard, relocation or SRAM execution change.
++    probes = (
++        ('RAMTEXT (rwx): ORIGIN = 0x01C00000, LENGTH = 0x1800',
++         'RAMSINK (rw) : ORIGIN = 0x01C00000, LENGTH = 0x400\n'
++         '    RAMTEXT (rx) : ORIGIN = 0x01C08000, LENGTH = 0x1400'),
++        ('RAMHOT (rx)  : ORIGIN = 0x01C08000, LENGTH = 0xC800',
++         'RAMHOT (rx)  : ORIGIN = 0x01C09400, LENGTH = 0xB400'),
++        ('DLYREG (rw)  : ORIGIN = 0x01C08000, LENGTH = 0x332C0',
++         'DLYREG (rw)  : ORIGIN = 0x01C09400, LENGTH = 0x31EC0'),
++        ('_ram_sink_end = .; } > RAMTEXT','_ram_sink_end = .; } > RAMSINK'),
++        ('    ASSERT(_c1_end <= 0x01C01800, "RAM code reaches the Bluetooth controller RAM")',
++         '    ASSERT(_rt_start == ORIGIN(RAMTEXT) && _c1_end <= ORIGIN(RAMHOT), '
++         '"dry native prefix layout")'),
++        ('    ASSERT(_c1_end <= ORIGIN(NATIVERAM) && _native_audio_scratch_end <= ORIGIN(RAMHOT),',
++         '    ASSERT(_native_audio_scratch_end <= ORIGIN(RAMTEXT) && _c1_end <= ORIGIN(RAMHOT),'),
++    )
++    for before, after in probes:
++        if stock.count(before) != 1:
++            raise ValueError(f"Dry-link anchor missing or ambiguous: {before!r}")
++        stock = stock.replace(before, after)
++    section_anchor = "SECTIONS\n{"
++    if stock.count(section_anchor) != 1:
++        raise ValueError("ambiguous section anchor")
++    stock = stock.replace(section_anchor, "INCLUDE @DNBOX_LAB_ROOT@/all-sram-plan/markers.ld\n" + section_anchor)
++    anchor = "        _s1_hot_load = .;"
++    if stock.count(anchor) != 1:
++        raise ValueError("ambiguous low-XIP reservation anchor")
++    stock = stock.replace(anchor, """        _dnbox_diag_veneer_start = .;
++        INCLUDE @DNBOX_LAB_ROOT@/all-sram-plan/veneers.ld
++        . = _dnbox_diag_veneer_start + 0x80;
++        _dnbox_diag_veneer_end = .;
++        _dnbox_diag_fixups_start = .;
++        INCLUDE @DNBOX_LAB_ROOT@/all-sram-plan/fixups.ld
++        . = _dnbox_diag_fixups_start + 0x480;
++        _dnbox_diag_fixups_end = .;
++        . = ALIGN(64);
++        _s1_hot_load = .;""")
+     return stock
+--- a/tools/build.py
++++ b/tools/build.py
+@@ -1275,6 +1275,15 @@
+         print(f"FDATA: {fm1pkg_make.FDATA_SIZE} B region, no payload in this tree (no fdata.bin entry)")
+     if errors:
+         raise SystemExit("build: checks failed")
++    if "-DDNBOX_DIAG_PERMANENT_COPY=1" in CFLAGS:
++        stage = os.environ.get("DNBOX_PERM_STAGE")
++        if stage in {"discover", "blank"}:
++            print("Permanent SRAM probe: ELF only, not for boot")
++            return 0
++        if stage != "verified" or "-DDNBOX_DIAG_DOMAIN_DISCOVERY=1" in CFLAGS:
++            raise SystemExit("Permanent SRAM: refuse unverified package")
++        subprocess.run([sys.executable, "-B", "@DNBOX_LAB_ROOT@/all-sram-plan/verify-final.py",
++                        os.environ["DNBOX_PERM_BLANK"], str(OUT / "x0x.elf")], check=True)
+     split_path = os.environ.get("DNBOX_LOCAL_S1_906_PACK")
+     split = Path(split_path).read_bytes() if split_path else None
+     break_dir = os.environ.get("DNBOX_LOCAL_FIVE_BREAKS")
+--- /dev/null
++++ b/firmware/hal/dnbox_copyfix_permanent.h
+@@ -0,0 +1,54 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++#ifndef DNBOX_COPYFIX_H
++#define DNBOX_COPYFIX_H
++#include <stdint.h>
++#define DNBOX_COPYFIX_MAGIC UINT32_C(0x58494644)
++
++static uint32_t dnbox_fix_crc(const uint32_t *v, uint32_t n)
++{
++    uint32_t c=0xffffffffu;
++    for (uint32_t i=0;i<n;++i) {
++        if (i==3u) continue;
++        uint32_t w=v[i];
++        for (unsigned bit=0;bit<32;++bit) {
++            uint32_t l=(c^w)&1u;
++            c >>= 1;
++            if (l) c^=0xedb88320u;
++            w >>= 1;
++        }
++    }
++    return c^0xffffffffu;
++}
++
++/* Validate all records in this copy before writing any. The wrapper verifies
++ * destinations and instruction boundaries against the final linked ELF.
++ * Called before guard bounds/csync publication, never from render or IRQ. */
++static int dnbox_fix_permanent_copy(volatile uint16_t *ram, uint32_t end,
++                                     const uint32_t *table, uint32_t words)
++{
++    if (words < 4u || table[0] != DNBOX_COPYFIX_MAGIC || (end & 3u) ||
++        table[2] != 0u)
++        return 0;
++    uint32_t n=table[1], prior=0;
++    if (!n || n > (words - 4u)/3u || table[3] != dnbox_fix_crc(table,4u+3u*n))
++        return 0;
++    const uint32_t *start=table+4u;
++    for (uint32_t i=0; i<n; ++i) {
++        uint32_t off=start[3u*i], old=start[3u*i+1u], change=start[3u*i+2u];
++        uint32_t op=old & 0xffc0u;
++        if ((off & 1u) || off < prior || off > end || end - off < 4u ||
++            (op != 0xea80u && op != 0xeac0u) || (change & 0xffc0u) != op)
++            return 0;
++        if (ram[off/2u] != (old & 0xffffu) || ram[off/2u+1u] != (old >> 16))
++            return 0;
++        prior=off+4u;
++    }
++    for (uint32_t i=0; i<n; ++i) {
++        uint32_t half=start[3u*i]/2u, w=start[3u*i+2u];
++        ram[half]=(uint16_t)w;
++        ram[half+1u]=(uint16_t)(w >> 16);
++    }
++    return 1;
++}
++#endif
++
