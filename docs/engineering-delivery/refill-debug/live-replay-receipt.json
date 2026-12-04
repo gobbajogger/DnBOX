@@ -1,0 +1,164 @@
+{
+  "hz": {
+    "20-867-900": 2880000000,
+    "20-900-867": 2880000000,
+    "24-867-900": 2880000000,
+    "24-900-867": 2880000000
+  },
+  "pairs": {
+    "867-900": {
+      "new_physical_failure_ids": [],
+      "pcm_common_prefix_bytes": 952320,
+      "recovered_physical_failure_ids": [],
+      "same_arm": true,
+      "same_midi_outgoing": true,
+      "same_package": true
+    },
+    "900-867": {
+      "new_physical_failure_ids": [
+        442,
+        465
+      ],
+      "pcm_common_prefix_bytes": 907264,
+      "recovered_physical_failure_ids": [],
+      "same_arm": true,
+      "same_midi_outgoing": true,
+      "same_package": true
+    }
+  },
+  "runs": {
+    "20-867-900": {
+      "arm_tick": 22488576577,
+      "diag_break_overlap": 0,
+      "diag_failures": 0,
+      "dma_failed_edge_count": 350,
+      "dma_first_failed_edge": 116,
+      "dma_scored_halves": 462,
+      "e218": {
+        "covered_bytes": 2192,
+        "first_write_tick": 29724804737,
+        "last_write_tick": 29741445683,
+        "retired_active_write_at_e219": true,
+        "scheduled_tick": 29741445697,
+        "seq": 218
+      },
+      "guard": 1,
+      "package_sha256": "ecb4219e27f16a8bd2baf0cddf4cbde12de63d076e54bcc6420a488e154a4f0e",
+      "pcm_sha256": "48551abc347e1e9aa19df19da296c43beeb619677ee00231b000b22c44e7161e",
+      "peak_us": 13352,
+      "ram_sha256": "778813759fdd070394f2a6cd4cabde6fb3d5401548c955de598a5de602f23147",
+      "raw_dma_sha256": "d337fb2bda0919bffc452046781302ec1dc32e9fb48c72cc6a783d8b40416458",
+      "route_counts": {
+        "10": 422
+      },
+      "staged": {
+        "ctl": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+        "input": "e0117f411167e8a05a1d1af5587608ce722efadfa9602783e58f806863c62a8b",
+        "loader": "720852f674d93ad2c729a7996253b71932691d5b0611139af50c9d1fbdcdaaa4",
+        "project": "880582f08656213fd65cb9140b98e8cbc9f07b1dade947449d619e1dbb336e93"
+      },
+      "trace_sha256": "00a59ee40e68fe1e90375c4c272a6d558621b6b1f73554c71ed303cdb2f5e171",
+      "xruns": 175
+    },
+    "20-900-867": {
+      "arm_tick": 22488600577,
+      "diag_break_overlap": 0,
+      "diag_failures": 0,
+      "dma_failed_edge_count": 348,
+      "dma_first_failed_edge": 116,
+      "dma_scored_halves": 462,
+      "e218": {
+        "covered_bytes": 2048,
+        "first_write_tick": 29724867932,
+        "last_write_tick": 29724922121,
+        "retired_active_write_at_e219": true,
+        "scheduled_tick": 29741469697,
+        "seq": 218
+      },
+      "guard": 1,
+      "package_sha256": "ecb4219e27f16a8bd2baf0cddf4cbde12de63d076e54bcc6420a488e154a4f0e",
+      "pcm_sha256": "01d9514355ac189b740290191dd2c894ffc8cd0b00c0c5e494b547876467e27a",
+      "peak_us": 13503,
+      "ram_sha256": "9b8c9589b69662c699e9b967c4e4a28e1ed60d3eda1e12e11ffa226d3e5e65ce",
+      "raw_dma_sha256": "be9594740f3417bc367350f8221e9f61382733b78ab20e14565c80225be9899f",
+      "route_counts": {
+        "10": 424
+      },
+      "staged": {
+        "ctl": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+        "input": "90f63f952c02720a85e3c8ac8955e54c4312a19af0cbfaa3b8f75e3e909ef76a",
+        "loader": "720852f674d93ad2c729a7996253b71932691d5b0611139af50c9d1fbdcdaaa4",
+        "project": "30fe84a296a60abde2bee22c4ea946baeff9a1b15a039a025fa6400847ba0757"
+      },
+      "trace_sha256": "b181f4461e5b9026eb6b4cf9c93aae71f19f8f9c4e609d3026ed635b3e6f0df6",
+      "xruns": 174
+    },
+    "24-867-900": {
+      "arm_tick": 22488576577,
+      "diag_break_overlap": 183,
+      "diag_failures": 0,
+      "dma_failed_edge_count": 350,
+      "dma_first_failed_edge": 116,
+      "dma_scored_halves": 462,
+      "e218": {
+        "covered_bytes": 2048,
+        "first_write_tick": 29725104149,
+        "last_write_tick": 29725152664,
+        "retired_active_write_at_e219": true,
+        "scheduled_tick": 29741445697,
+        "seq": 218
+      },
+      "guard": 1,
+      "package_sha256": "ecb4219e27f16a8bd2baf0cddf4cbde12de63d076e54bcc6420a488e154a4f0e",
+      "pcm_sha256": "48551abc347e1e9aa19df19da296c43beeb619677ee00231b000b22c44e7161e",
+      "peak_us": 13287,
+      "ram_sha256": "99a30d88d840b01275e38795547829c49d28968eded0af3ec4203fcc2857033f",
+      "raw_dma_sha256": "921d00deb6f6bf08061e13981796aa3fd3a05ef552865b95437c14805a565bce",
+      "route_counts": {
+        "10": 422
+      },
+      "staged": {
+        "ctl": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+        "input": "e0117f411167e8a05a1d1af5587608ce722efadfa9602783e58f806863c62a8b",
+        "loader": "720852f674d93ad2c729a7996253b71932691d5b0611139af50c9d1fbdcdaaa4",
+        "project": "880582f08656213fd65cb9140b98e8cbc9f07b1dade947449d619e1dbb336e93"
+      },
+      "trace_sha256": "ae7030340833ec73d8f2d8053d932d6462d041d183aba4d2e0a9b7627ce8e148",
+      "xruns": 175
+    },
+    "24-900-867": {
+      "arm_tick": 22488600577,
+      "diag_break_overlap": 214,
+      "diag_failures": 0,
+      "dma_failed_edge_count": 350,
+      "dma_first_failed_edge": 116,
+      "dma_scored_halves": 462,
+      "e218": {
+        "covered_bytes": 2048,
+        "first_write_tick": 29725036298,
+        "last_write_tick": 29725084813,
+        "retired_active_write_at_e219": true,
+        "scheduled_tick": 29741469697,
+        "seq": 218
+      },
+      "guard": 1,
+      "package_sha256": "ecb4219e27f16a8bd2baf0cddf4cbde12de63d076e54bcc6420a488e154a4f0e",
+      "pcm_sha256": "949c8c075f4ddfcdc504f2fc7454cc9126fc9b7a8d46329e6e7af7ccf8f3b1a7",
+      "peak_us": 13344,
+      "ram_sha256": "c1435234571e78a5138717ab98771b06d8751c84a553480e7027b731e4063beb",
+      "raw_dma_sha256": "67ad421f3ac23d2778998f4c1eee9af95003a2eb46acdabc32ea006bc161ea84",
+      "route_counts": {
+        "10": 422
+      },
+      "staged": {
+        "ctl": "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+        "input": "90f63f952c02720a85e3c8ac8955e54c4312a19af0cbfaa3b8f75e3e909ef76a",
+        "loader": "720852f674d93ad2c729a7996253b71932691d5b0611139af50c9d1fbdcdaaa4",
+        "project": "30fe84a296a60abde2bee22c4ea946baeff9a1b15a039a025fa6400847ba0757"
+      },
+      "trace_sha256": "786b32e21ce8505657bf6b5aac85f905d1319f1f2eb45f094cde294655b001a4",
+      "xruns": 175
+    }
+  },
+  "scope": "New same-image Pro strict recovery; not the lost frozen ELF, not radio-active, no hardware."
+}
