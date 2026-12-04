@@ -17,3 +17,17 @@ The old ELF fingerprint, final NOR/PCM/DMA/RAM fingerprints and source-patch rec
 Both unlike #657/#900 arrangements also pass the live-SRAM admission in the repaired combined build. Forward is **14.079 ms**, 351 independent missed refills and 176 XRUNs; reversed is **14.069 ms**, 352 and 176. Both activate the load guard. They are not passes and are not the dual #827 reference.
 
 [Forward receipt](full-sram-v2-657-900.json) · [Reversed receipt](full-sram-v2-900-657.json)
+
+## Exact archived executable recovery and controlled quiet-path result
+
+The old Pro executable was reproduced byte-for-byte from the archived source and patch chain. On the current strict runner, using the archival project, controller, staged NOR and tape, the old run reproduced **12.887 ms**, **304/669 DMA failures**, **152 XRUNs**, guard **1**. Archived ELF, boot NOR, raw DMA, PCM and terminal RAM SHA-256 all matched. SRAM admission independently observed **2,845** entries at the old physical SRAM PC. The old result is therefore reproducible, not a timing-model guess. [Exact old replay](archived-packed-827-exact-image.json).
+
+| Same old tape and 8.5-second SRAM window | Peak | Failed DMA | XRUN | Guard |
+| --- | ---: | ---: | ---: | ---: |
+| Exact archived packed build | 12.887 ms | 304/669 | 152 | 1 |
+| Current repaired opt-in build | 14.720 ms | 352/669 | 176 | 1 |
+| Current + just the restored quiet-phase path | 13.048 ms | 315/669 | 158 | 1 |
+
+The [quiet-only patch](archived-k0-quiet.patch) uses the archived conservative phase guard. It leaves the current cold helper for noisy edges and leaves the generic tags unchanged. It does not restore the older packed dispatcher, one-edge correction, or `ROOM_DIRECT_STATE`. Under the archived tape, this isolated candidate wins **1.672 ms** and **37** failed physical refill IDs, adds no new IDs, and reaches within **0.161 ms** and **11 failed refills** of the old packed build. PCM matches the current control until after the first control failed refill (control first failed 320; first differing PCM half 322). Same fixture/tape and verified SRAM on all arms; still analyze shifted physical arm epochs independently of logical event state. The unchanged release gate fails; current qualification of the unlike and no-admission cases is pending. This patch is recorded as a candidate, not enabled in the shared profile yet.
+
+[Quiet candidate replay](full-sram-827-archived-quiet.json) · [Repaired current control](full-sram-827-archive-timing.json).
