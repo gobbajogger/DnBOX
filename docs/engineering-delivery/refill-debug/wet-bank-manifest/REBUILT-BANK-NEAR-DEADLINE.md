@@ -18,3 +18,11 @@ Moving the single warm note from 3900 to 3650 ms, and separately moving a second
 Further admission work should identify a preset-specific seed or note sequence that actually excites the effects while keeping pre-guard headroom, not just move the same note earlier again. The next unlike pair proceeds independently.
 
 The single-note trial stored 252 and 300 independently missed halves, and the two-note trial 251 and 300 (669 scored in each). Those figures are not used to compare fully wet performance. [Single-note receipts: #678/#190](proof-bank-earlier-warm-pro-678-190.json) and [reverse](proof-bank-earlier-warm-pro-190-678.json). [Two-note receipts: #678/#190](proof-bank-two-warm-pro-678-190.json) and [reverse](proof-bank-two-warm-pro-190-678.json).
+
+## Next pair, #891/#317
+
+Both directions achieved the same observed six-plus-six wet load at frame 185344, before guard. Forward peak **12.686 ms** and 244 missed halves; reverse peak **12.362 ms** and 96 missed halves, with 669 scored each. The initial flip 363 still had 2,048/4,096 bytes in both runs and guard applies later. That is four distinct presets admitted in both lane positions on Pro in this rebuilt stock bank series, not all 906 or qualification.
+
+[Forward score](proof-bank-rebuilt-pro-891-317.json) · [Reverse score](proof-bank-rebuilt-pro-317-891.json).
+
+Production host save/load readback kept the two excluded projects byte-for-byte exact. Their Delay Time is **0.667 seconds on #678** and **0.556 seconds on #190** in both placements, with mix 0.3275 and 0.5000, respectively. The longest warm-up tried still only gives 1.25 seconds before the dense chord, shorter than #678's second delay tap (about 1.333 seconds). That makes an immature tap plausible, but the next host render must measure real return onset: the first tap and excitation can matter, too. [Readback log](delay-time-receipt.txt).
