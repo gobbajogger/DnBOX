@@ -1,0 +1,92 @@
+[
+  {
+    "name": "xip-held-867-900",
+    "first_dma_tick": 1527336474,
+    "failed_ids_sha": "4ac16dc411b3b698181445e7fa7e883e427795e0c84608705a725df8b53563cf",
+    "recipe": [
+      "project 4987 880582f08656213fd65cb9140b98e8cbc9f07b1dade947449d619e1dbb336e93",
+      "seed 1048576 b0b08cb3ab64a042b9ecb611edd5bbcb0f80ee75c503e4e504e122024b7201af",
+      "loader 7863 c4a7d036a6d2173860afe65bff610b51bfd52c63d9ecdd8262b899b9423c8fad",
+      "3988cfe914d54f2ea86681b8a627d4ac6eb07b5fa4f00a68f39186cfff2eb8ef  $WORK/native-xip/build/native-xip/smk37/x0x.elf",
+      "ac1e77c4637cafe466f571b405469cb613fe719fa7b333c2d43f44618bd86d32  $WORK/native-xip/build/native-xip/x0x-smk37.fwsc",
+      "b8b193ed9380cbc072b9a1a0ac7e4946cf7699784305cfb3ed5e37c9e85f87a7  $WORK/fm1-emu-d4afcda318d3e66decfc51bf6e24b2272f6bc86b/target/release/fm1-live",
+      "b0b08cb3ab64a042b9ecb611edd5bbcb0f80ee75c503e4e504e122024b7201af  seed.bin"
+    ],
+    "ram_sha": "b650b11ba047fb4fc13f0e70a052c679ab6abcd6cb54b319eb544799bdc7396c",
+    "peak_us": 14800,
+    "xrun": 176,
+    "guard": 1,
+    "pcm_sha": "b718cc8de3bdde09f2a99980da63562edbca7a54e6d9f59fc1bdfc06e6fdac9d",
+    "dma_sha": "7357e86899fad159dd5ccc6bd1f156d5123b249b7d32b107fdb434f8e86c6d0c",
+    "independent": {
+      "dma_refill_verified": false,
+      "dma_traced_halves": 687,
+      "dma_scored_halves": 685,
+      "dma_incomplete_refills": 351,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 176,
+      "dma_failed_edge_count": 351,
+      "dma_first_failed_edge": 337
+    }
+  },
+  {
+    "name": "radio-scratch-held-867-900",
+    "first_dma_tick": 1527348237,
+    "failed_ids_sha": "4ac16dc411b3b698181445e7fa7e883e427795e0c84608705a725df8b53563cf",
+    "recipe": [
+      "project 4987 880582f08656213fd65cb9140b98e8cbc9f07b1dade947449d619e1dbb336e93",
+      "seed 1048576 c07daebd252f1c455bf98f15fa6f0e45bbabc295d55bb9377e1e1bf95f964031",
+      "loader 7863 c4a7d036a6d2173860afe65bff610b51bfd52c63d9ecdd8262b899b9423c8fad",
+      "8941dd245690774066c00700b82ada52b49cb0ace7bf4ef730dd850a5abb6b3d  $WORK/radio-scratch/build/radio-scratch/smk37/x0x.elf",
+      "921fd4458f83762530c0b1d8ce844d76cc7765dece76ab65fdac4676e32b951c  $WORK/radio-scratch/build/radio-scratch/x0x-smk37.fwsc",
+      "b8b193ed9380cbc072b9a1a0ac7e4946cf7699784305cfb3ed5e37c9e85f87a7  $WORK/fm1-emu-d4afcda318d3e66decfc51bf6e24b2272f6bc86b/target/release/fm1-live",
+      "c07daebd252f1c455bf98f15fa6f0e45bbabc295d55bb9377e1e1bf95f964031  seed.bin"
+    ],
+    "ram_sha": "92b16af135df65cebd00b877f4e88e7e1bad0f6d092dec2fda5720c21dc563a4",
+    "peak_us": 14839,
+    "xrun": 176,
+    "guard": 1,
+    "pcm_sha": "f3f8025da8b99cac86bca0eb16aed53c7d84a19b69fef99d440d20d957aaccfa",
+    "dma_sha": "802ad93ec0e83fecf9cfa11d7d4c53cb8a61b46010ae7a9efdd20f74d9e15572",
+    "independent": {
+      "dma_refill_verified": false,
+      "dma_traced_halves": 687,
+      "dma_scored_halves": 685,
+      "dma_incomplete_refills": 351,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 176,
+      "dma_failed_edge_count": 351,
+      "dma_first_failed_edge": 337
+    }
+  },
+  {
+    "name": "radio-buses-held-867-900",
+    "first_dma_tick": 1527286457,
+    "failed_ids_sha": "4ac16dc411b3b698181445e7fa7e883e427795e0c84608705a725df8b53563cf",
+    "recipe": [
+      "project 4987 880582f08656213fd65cb9140b98e8cbc9f07b1dade947449d619e1dbb336e93",
+      "seed 1048576 3bf68f56cf0e4bbd69e1b19b6327339beb649221b6e5fa42a869e4b0bc5eba3e",
+      "loader 7863 c4a7d036a6d2173860afe65bff610b51bfd52c63d9ecdd8262b899b9423c8fad",
+      "46449efc7f8a04960687b3d083ff3906261058e23cc920da4abe9090a9602c2f  $WORK/radio-buses/build/radio-buses/smk37/x0x.elf",
+      "d57ca57b1c9a5c35790411d1e57ec36372e492c339c9f6bf1077f305c87c5577  $WORK/radio-buses/build/radio-buses/x0x-smk37.fwsc",
+      "b8b193ed9380cbc072b9a1a0ac7e4946cf7699784305cfb3ed5e37c9e85f87a7  $WORK/fm1-emu-d4afcda318d3e66decfc51bf6e24b2272f6bc86b/target/release/fm1-live",
+      "3bf68f56cf0e4bbd69e1b19b6327339beb649221b6e5fa42a869e4b0bc5eba3e  seed.bin"
+    ],
+    "ram_sha": "dcce96eb33546e7e9f0b2121e35c321ec03435ab1b2fc8801462108136de6012",
+    "peak_us": 14810,
+    "xrun": 176,
+    "guard": 1,
+    "pcm_sha": "b718cc8de3bdde09f2a99980da63562edbca7a54e6d9f59fc1bdfc06e6fdac9d",
+    "dma_sha": "91947e7fa5797064c9a8749191d333bf976b35b5ce1478df31f50b73dabbe8bf",
+    "independent": {
+      "dma_refill_verified": false,
+      "dma_traced_halves": 687,
+      "dma_scored_halves": 685,
+      "dma_incomplete_refills": 351,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 176,
+      "dma_failed_edge_count": 351,
+      "dma_first_failed_edge": 337
+    }
+  }
+]

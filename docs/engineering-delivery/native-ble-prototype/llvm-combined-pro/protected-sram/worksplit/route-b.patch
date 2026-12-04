@@ -1,0 +1,14 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -3529,6 +3529,11 @@
+          * jobs' bits so a job that starts later lands on the same core. */
+         const uint32_t synths = second_synth_peer() & ok;
+         if (synths) {
++            const uint32_t fixed = (1u << JB_B) | (1u << JB_808);
++            if (synths & (1u << JB_B)) {
++                eng_plan = (uint8_t)fixed;
++                return fixed & act & ok;
++            }
+             uint32_t s, w, k, cur = eng_plan;
+             for (j = 0; j < JB_N; j++)
+                 c[j] = (act >> j & 1u) ? eng_job_cost[j] * nn / 256u : 0u;
