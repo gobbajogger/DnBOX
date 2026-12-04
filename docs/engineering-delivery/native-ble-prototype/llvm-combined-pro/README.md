@@ -43,7 +43,7 @@ two-peer behavior.
    `firmware/hal/{fm1_ble.h,fm1_ble_rf.h,fm1_rf_cal.h,fm1_vco_pick.h}`.
    Copy DnBOX `firmware/hal/{fm1_cc.h,fm1_time.h}` to the same work
    include directory. Obtain `chip/ble_rf_tables_v15.h` from
-   [Felucca BSP 1469240](https://github.com/joakimeriksson/felucca-bsp/tree/1469240242ff4bd7a5d8b0fe4ea910cb3c894daa),
+   [Felucca BSP 1469240](https://github.com/hugelton/felucca-bsp/tree/1469240242ff4bd7a5d8b0fe4ea910cb3c894daa),
    keep the Apache-2.0 notice, and name it `ble_rf_tables.h`. Only change the
    program declaration from `uint8_t ble_rf_prog` to
    `uint8_t BLE_RF_RES ble_rf_prog`. No RF table is redistributed here.
