@@ -27,3 +27,15 @@ The [three-arm passive comparison](passive-e218-comparison.json) passed all six 
 | #900/#867 pilot | 5.100 ms | 4.997 ms | 0.129 ms | 0.504 ms | +86 µs |
 
 The busy peer and late tail repeat in reverse. In forward, V3 does about **103 µs less** peer service during this span, but its span begins **104 µs later** and its final mix leaves **165 µs less** margin. Those are concurrent observations, not independent savings to add. It is possible to reduce work or peak yet delay the critical handoff. Neither Flash relocation by itself nor a lower aggregate peak explains away the measured misses. The next small causal test should label exact exclusive job/wait intervals in the final span and hold timing/inputs fixed, rather than extrapolate from generic-call counts.
+
+
+## Exact named call spans: forward #867/#900
+
+The [second passive port](passive-span.patch) layers over the first observer and closes selected call spans only when the actual return PC and original stack pointer match on the same core. It does not change emulated time or run-loop granularity. With [this map](span-recovered-e218.map), the two instrumented replays again reproduced all six strict artifacts byte-for-byte. All 256 observed generic voice entries in the final span paired exactly.
+
+| Arm | Inclusive core-1 generic-voice service | Other core-1 service not yet attributed | Named core-0 wait elapsed before flip |
+| --- | ---: | ---: | ---: |
+| Normal 20 | 1.870 ms | 3.189 ms | 1.749 + 0.082 µs |
+| Pilot 24 | 1.869 ms | 3.086 ms | 1.749 µs |
+
+[Call receipt and hashes](span-e218-forward-receipt.json). The measured direct wait function was not the several-millisecond cost. This doesn't rule out dependent work or waits in other routines. Generic voice service is nearly unchanged between these arms, and only accounts for about 1.87 ms of the nearly 5 ms peer service in this span. Attribute the other ~3.1 ms by instrumenting mutually exclusive 808 and Synth One job branches and their effect/output work before prioritizing an optimizer. In the absence of an additional timeline, do not claim that all remaining time was synth code, or infer that eliminating the named wait would repair scheduling.
