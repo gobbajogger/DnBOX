@@ -724,6 +724,9 @@ static inline __attribute__((always_inline)) float prepared_ladder_fold(float h[
 #define S1C_EDGE_FENCE(y) ((void)0)
 #endif
 
+#if DNBOX_DIAG_S1_BP_COS_CACHE && defined(X0X_HOST)
+static unsigned bp_hits, bp_misses;
+#endif
 static inline __attribute__((always_inline)) void voice_update_controls(s1c *s, s1c_voice *v,
                                                                         int prepared, int mono, int ft)
 {
@@ -834,7 +837,29 @@ static inline __attribute__((always_inline)) void voice_update_controls(s1c *s, 
         float bw = 0.0625f * s->sr * (exp2f(clampf(1.0f - resonance, 0.0f, 1.0f)) - 1.0f);
         float cc = 1.0f / tanf(3.14159265f * bw / s->sr);
 #endif
-        float d = 2.0f * cosf(TWO_PI * cut / s->sr), a1 = 1.0f / (1.0f + cc);
+        const float angle = TWO_PI * cut / s->sr;
+        float d;
+#if DNBOX_DIAG_S1_BP_COS_CACHE
+        /* Key the exact input. Positive finite angles only; the boot/reset
+         * zero cannot match and exceptional inputs never enter the cache. */
+        if (angle > 0.0f && angle < 3.2f) {
+            if (s->bp_last_angle == angle) {
+                d = s->bp_last_d;
+#if defined(X0X_HOST)
+                ++bp_hits;
+#endif
+            } else {
+                d = 2.0f * cosf(angle);
+                s->bp_last_d = d;
+                s->bp_last_angle = angle;
+#if defined(X0X_HOST)
+                ++bp_misses;
+#endif
+            }
+        } else
+#endif
+        d = 2.0f * cosf(angle);
+        float a1 = 1.0f / (1.0f + cc);
         v->ka1 = a1; v->ka4 = -cc * d * a1; v->ka5 = (cc - 1.0f) * a1;
     } else {
         float cc = tanf(3.14159265f * cut / s->sr), a1 = 1.0f / (1.0f + 1.41421356f * cc + cc * cc);
@@ -1041,6 +1066,16 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
 #endif
     S1C_STEADY_FENCE(y);
     S1C_EDGE_FENCE(y);
+#if DNBOX_DIAG_S1_SQUARE_SUB_SIGN && S1_GENERIC_MORPH_CACHE && DNBOX_DIAG_PREPARED_LEAVES
+    if (mode & 4u) {
+        const uint32_t phase = v->ph[2];
+        v->ph[2] += v->sub_step;
+        /* The shared sine's signed zero crossings are exact. Even with
+         * separate binary32 rounding the final positive fraction is >0. */
+        y += phase - 1u < UINT32_C(0x7fffffff) ? P(SUBV) : -P(SUBV);
+    } else
+#endif
+    {
     float sub = VOICE_SINE(v->ph[2]);
     v->ph[2] += v->sub_step;
 #if DNBOX_DIAG_STEADY_VOICE
@@ -1055,9 +1090,11 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
     y += !prepared && P(SUBSQ) != 0.0f ?
 #endif
  (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
+    }
     if (prepared || P(FMV) != 0.0f) {
 #else
     y += P(SUBSQ) != 0.0f ? (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
+    }
     if (P(FMV) != 0.0f) {
 #endif
         S1C_STEADY_FENCE(y);
@@ -2784,6 +2821,20 @@ static S1_SETUP_LOCAL_INLINE int prepared_attack_stable(const s1u_env *env, unsi
 {
     /* Upper bound on the increase even if the two-rounding MAC always rounds up.
      * Threshold-near spans use the edge renderer at each original sample. */
+#if DNBOX_DIAG_S1_ATTACK_LOCAL_BOUND
+    const float a=env->a, y=env->y;
+    if (env->mode == E_ATK && a>=0.5f && a<=1.0f &&
+        y>=0.5f && y<=0.9899f && frames<=256u) {
+        /* For a fixed target of 1, T(y)=round(round(a*y)+(1-a)) is
+         * monotone. If the first step moves down it cannot reverse.
+         * Otherwise all later increments are at most (1-a)*(1-y)
+         * plus two binary32 roundings. Both complements are exact
+         * in this range. Reserve 2^-22 per step and keep the existing
+         * 0.9899 cutoff to cover rounding of this upper bound itself. */
+        const float step=(1.0f-a)*(1.0f-y)+0x1p-22f;
+        return y+step*(float)frames<=0.9899f;
+    }
+#endif
     return env->mode == E_DEC ||
            (env->mode == E_ATK && env->a >= 0.0f && env->a <= 1.0f &&
             env->y + (1.0f - env->a + 0x1p-23f) * (float)frames <= 0.9899f);
@@ -2976,6 +3027,9 @@ static __attribute__((noinline,minsize)) unsigned wet_dependency_flags(const s1c
 typedef struct {
     s1c_cc cm, cr, cw;
     int wet_coeffs_fixed, room_twin;
+#if DNBOX_DIAG_S1_ROOM_MOD_TILES
+    const float *wet_values;
+#endif
 #if DNBOX_DIAG_S1_ROOM_COMMITTED
     int room_committed_only;
 #endif
@@ -2992,6 +3046,9 @@ float room_span_highpass(float *z, float x, float a1, float a4, float a5)
 }
 #endif
 
+#if DNBOX_DIAG_S1_ROOM_MOD_TILES && defined(X0X_HOST)
+static unsigned dnbox_room_mod_tiles, dnbox_room_mod_frames;
+#endif
 static __attribute__((noinline))
 void finish_room_span(s1c *s, s1_room_span *span, const float *inl, const float *inr,
                       float *outl, float *outr, unsigned first, unsigned count)
@@ -3002,10 +3059,16 @@ void finish_room_span(s1c *s, s1_room_span *span, const float *inl, const float 
 #define room_committed_only span->room_committed_only
     int room_twin = span->room_twin;
     const int wet_coeffs_fixed = span->wet_coeffs_fixed;
-    /* Multi-frame use is admitted only with fixed controls and LRVMIX=0.
-     * In the interleaved path this helper is called for exactly one frame. */
+    /* Fixed Room controls can use an ordered tile. A nonzero LRVMIX must
+     * use the wet gain taken by the producer at that exact sample. */
+#if DNBOX_DIAG_S1_ROOM_MOD_TILES
+    const float fixed_wet = span->wet_values ? 0.0f : P(RVMIX) * P(RVON) * lfo10(s, P(LRVMIX));
+    const float *const wet_values = span->wet_values ? span->wet_values : &fixed_wet;
+    const unsigned wet_mask = span->wet_values ? ~0u : 0u;
+#else
     const float room_wet = P(RVMIX) * P(RVON) * lfo10(s, P(LRVMIX));
     const float room_dry = 1.0f - room_wet;
+#endif
     const float vol = P(MVOL), main_gain = P(CMG), widen = P(WIDEN);
 #if !S1C_NO_RVCOMP
     const float room_in_gain = P(CRG), room_out_gain = P(CWG);
@@ -3123,6 +3186,10 @@ void finish_room_span(s1c *s, s1_room_span *span, const float *inl, const float 
 #else
         wl = comp(s->cmp[2][0], wl, &cw) * room_out_gain; wr = comp(s->cmp[2][1], wr, &cw) * room_out_gain;
 #endif
+#endif
+#if DNBOX_DIAG_S1_ROOM_MOD_TILES
+        const float room_wet = wet_values[j & wet_mask];
+        const float room_dry = 1.0f - room_wet;
 #endif
         L = fm_mac_add(room_dry * mL, room_wet, wl) * 2.0f * vol;
         R = fm_mac_add(room_dry * mR, room_wet, wr) * 2.0f * vol;
@@ -3318,10 +3385,18 @@ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, un
      * planes so the temporary writes cannot change the interleaved API result. */
     const uintptr_t lp = (uintptr_t)outl, rp = (uintptr_t)outr;
     const uintptr_t spacing = lp < rp ? rp - lp : lp - rp;
-    const int defer_room = n >= 16 && n <= 256 && spacing >= n * sizeof *outl &&
-                           room_coeffs_fixed && P(LRVMIX) == 0.0f;
+    const int room_tile_ok = n >= 16 && n <= 256 && spacing >= n * sizeof *outl &&
+                             room_coeffs_fixed;
+    const int defer_room = room_tile_ok && P(LRVMIX) == 0.0f;
+#if DNBOX_DIAG_S1_ROOM_MOD_TILES
+    float room_wet_tile[8];
+    const int mod_room = room_tile_ok && !defer_room;
+#endif
     s1_room_span span = {
         .cm = cm, .wet_coeffs_fixed = room_coeffs_fixed, .room_twin = room_twin,
+#if DNBOX_DIAG_S1_ROOM_MOD_TILES
+        .wet_values = mod_room ? room_wet_tile : 0,
+#endif
 #if !S1C_NO_RVCOMP
         .cr = cr, .cw = cw,
 #endif
@@ -3902,6 +3977,26 @@ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, un
         }
 #endif
 #if DNBOX_DIAG_S1_ROOM_SPAN
+#if DNBOX_DIAG_S1_ROOM_MOD_TILES
+        if (mod_room) {
+            /* The producer's LFO has already ticked. Capture the original
+             * rounded wet gain and consume it in the same frame order, never
+             * across a parameter, buffer or render-call boundary. */
+            outl[f] = mL;
+            outr[f] = mR;
+            room_wet_tile[f & 7u] = P(RVMIX) * P(RVON) * lfo10(s, P(LRVMIX));
+            if ((f & 7u) == 7u || f + 1u == n) {
+                unsigned first = f & ~7u, count = f - first + 1u;
+                finish_room_span(s, &span, outl + first, outr + first,
+                                 outl + first, outr + first, first, count);
+#if defined(X0X_HOST)
+                ++dnbox_room_mod_tiles;
+                dnbox_room_mod_frames += count;
+#endif
+            }
+            continue;
+        }
+#endif
         finish_room_span(s, &span, &mL, &mR, outl + f, outr + f, f, 1);
 #else
         /* reverb: high-pass, pre-gain, input compressor, network, wet compressor */

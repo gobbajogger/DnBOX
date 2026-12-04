@@ -173,6 +173,9 @@ typedef struct {
 #endif
     } prepared_voice;
 #endif
+#if DNBOX_DIAG_S1_BP_COS_CACHE
+    float bp_last_angle, bp_last_d;
+#endif
     /* fx */
     s1u_crush crush; s1u_phaser ph; float pan_ph;
     float dlp[2][5], hp_y[2][2], cmp[3][2][4];
