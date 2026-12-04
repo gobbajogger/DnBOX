@@ -1,5 +1,7 @@
 # Pro held lane-epoch result
 
+> **Fixture correction:** The first two comparisons omitted the baseline's Bluetooth-controller image in the candidate package. They are historical whole-fixture results, not comparable oscillator timings. The corrected packed comparison below still fails.
+
 The direct held test compares the wet parent against the size-neutral lane-epoch diagnostic from a2b9270. Both use the same one-minute #867 A / #900 B MIDI tape, six roots per lane, both drum kits and five BREAK loops. The strict replay and an independent score of the full DMA witness completed, with zero emulator NOR erases/programs. Neither firmware image is release-qualified.
 
 | | Wet parent | Lane epoch |
@@ -22,3 +24,11 @@ Pins:
 ## Packed prefix result
 
 The packed follow-up independently missed 345/345 in the unchanged first 4 s of the active tape; wet parent 162/345, first lane epoch 345/345. Its peak through 8.6 s guest time was 13.733 ms, already worse than the wet parent's entire-minute maximum of 12.346 ms, with 180 XRUNs and one guard event through the short capture. It boots on the same early branch as the first lane epoch (USB configured at 591 ms; DMA arm 454.481 ms). The short run was stopped at 8.6 s guest time to retire the final scheduled USB packet while retaining the same open active-window end, 8.5 s. Another full minute is not warranted for this build. Packed report 25b1c1f0a117ec9f40f41311b98e49c9d4d2c0d41f4b619e6b9ed66716f63730; DMA 4d355316a0b3965061d08fb2c5fabd58fde4fb8051fc666672c8ce85fd6c606f.
+
+## Controller-matched packed prefix
+
+The wet package embeds a 61,552-byte controller image (SHA-256 a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984). The previous trial packages had an empty controller block. Added the exact same controller image to the packed candidate; the candidate ELF is unchanged, and the loader, XDATA, DNR3, project and sample data remain pinned. Guest USB configuration returned from 591 ms to 847 ms (wet: 847 ms); PLAY returned from 3,569 to 3,560 ms (wet: 3,560 ms). DMA arm 712.669667 ms vs wet 712.659713 ms, 9.954 µs apart. This controls the proven boot difference, not every possible logical callback difference.
+
+Same 345 deadlines in the first 4 s of the active tape: **wet 162 misses, packed without the image 345, packed with the matching image 324**. Packed with matching image peaked at 12.939 ms by 8.6 s, already beyond the wet entire-minute maximum of 12.346 ms. 168 XRUNs and guard 1 through its short capture. Exact USB tape and independent DMA scoring verification completed. No full rerun, promote or release for this candidate.
+
+Matched package SHA-256 717a890dcbed75e78fc16075f64a7a6a6c70e64a5028b1e90a592ebea0709617; virtual NOR 54bf5d57325dc2f8a3e0a5fbc143eb59bddd824d63159dd704e5e4fe5765ce5d; result 177f31b323528c77c2440d4039f6c43e32fe50bf72429406301f63ae6a537a83; DMA 1176647a4a958028bedf938067c4ad94073f2094910affb3d84cc94db9669108.
