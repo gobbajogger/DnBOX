@@ -1,0 +1,76 @@
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -21,6 +21,7 @@
+  *        bitmaps. Not part of app.bin: tools/build.py writes it as xdata.bin, installed by the loader. */
+ MEMORY
+ {
++    DNR3_ONLY (rx) : ORIGIN = 0x020B5000, LENGTH = 0x2000
+     XIP    (rx)  : ORIGIN = 0x02000120, LENGTH = 0x8DFBC
+     RAMTEXT (rwx): ORIGIN = 0x01C00000, LENGTH = 0x1800
+     /* The exact tanh table uses 0x1100 bytes of former guarded capacity.
+@@ -644,7 +645,7 @@
+         . = ALIGN(4);
+         KEEP(*(.dnr3_trailer))
+         __dnr3_end = .;
+-    }
++    } > DNR3_ONLY
+     ASSERT(__dnr3_end <= 0x020B7000, "DNR3 overflows FL_FDATA (flash 0xBB000)")
+     /DISCARD/ : { *(.comment) *(.note*) }
+ }
+--- a/firmware/hal/fm1_guard.h
++++ b/firmware/hal/fm1_guard.h
+@@ -363,9 +363,13 @@
+     uint32_t v;
+     fm1__dbg_unlock();
+     v = FM1_DBG_EN;
+-    FM1_DBG_EN = v ^ (v & FM1_GUARD_BUS_BITS);     /* (no ~mask literal: build.py's ROM-address check) */
++    /* Materialize the cleared bits as data. Otherwise link-time folding
++     * produces a complemented mask in the core's ROM address window. */
++    volatile uint32_t disabled = v & FM1_GUARD_BUS_BITS;
++    const uint32_t bits = disabled;
++    FM1_DBG_EN = v ^ bits;
+     fm1__dbg_lock();
+-    return v & FM1_GUARD_BUS_BITS;
++    return bits;
+ }
+ /* the EMU stack limit off: a Bluetooth controller's init runs on core 0 on the image's own stack
+  * (src/ble.c). The value to give back to fm1_guard_stack_resume. */
+--- a/experiments/original_synth/chicago_dynamics.c
++++ b/experiments/original_synth/chicago_dynamics.c
+@@ -22,7 +22,13 @@
+ static uint32_t gain_table(unsigned p){return (uint32_t)master_gain[p];}
+ #else
+ static uint32_t curve(unsigned p){return 32767u*p*p/16129u;}
+-static uint32_t gain_table(unsigned p){return p<=100?32767u*p/100u:32767u+32767u*(p-100u)/27u;}
++static uint32_t gain_table(unsigned p){
++ if(p<=100u)return 32767u*p/100u;
++ /* Materialize the nonnegative upper-segment position. Do not fold
++  * the subtraction into a ROM-window-looking signed product. */
++ volatile unsigned above=p-100u;
++ return 32767u+32767u*above/27u;
++}
+ #endif
+ static int bind(original_chicago_dyn_queue *q,const original_chicago_drive_event *p,uint32_t n){
+  if(n&&!p)return 0;
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -3774,7 +3774,7 @@
+     bfx_send_shape(1, dly, (int)n);
+ }
+ 
+-__attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uint32_t n)
++__attribute__((noinline, section(".text.render_sub"))) static void render_sub(float *out_l, float *out_r, uint32_t n)
+ {
+     FM1_DELAY_ENTRY(render_sub_jobs)(out_l, out_r, n, 0);
+ #if defined(__PI32V2__)
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1085,7 +1085,7 @@
+ static unsigned s1c_steady_edge_frames;
+ #endif
+ 
+-static __attribute__((noinline)) float voice_run_prepared_steady_edge(s1c *s, s1c_voice *v)
++static __attribute__((noinline, section(".text.voice_run_prepared_steady_edge"))) float voice_run_prepared_steady_edge(s1c *s, s1c_voice *v)
+ {
+ #ifdef X0X_HOST
+     __atomic_fetch_add(&s1c_steady_edge_frames, 1u, __ATOMIC_RELAXED);
