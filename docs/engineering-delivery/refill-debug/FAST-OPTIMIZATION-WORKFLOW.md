@@ -34,6 +34,22 @@ A capacity check is not an allocation; rerun it between batches and do not start
 
 ## 3. Time real phases and require a short paired verdict
 
+For a new bounded diagnostic, use `replay_job.py` to verify the kit, reserve
+storage, run the timed plan, then verify the actual short DMA scope and live
+SRAM witness before closing the run. Use a reviewed, trusted local phase plan
+following `replay_walltime.py`'s format; omit `cwd`, use `runner` as the guest
+executable token, include the kit's exact `--mhz` and `--shot`, and end with a
+separate verification command. Stage regular input copies and the timing and
+symbol maps in the reserved raw directory during setup. The launcher cannot be
+used for a minute; failure leaves the evidence under a blocked closure.
+
+```bash
+python3 "$DBG/replay_job.py" --root "$REPLAY_ROOT" --run-id "$RUN_ID" \
+  --owner dot-root --kit-sha256 "$KIT_SHA256" --plan reviewed-short.json \
+  --output-bytes "$OUTPUT_BYTES" --reserve-bytes "$FLOOR_BYTES"
+```
+
+
 Use `replay_walltime.py run PLAN.json` to time explicitly named phases: build, boot/setup, guest playback, export, verification. Keep actual guest duration separate. If the launcher combines boot, playback and export, record the combined duration and leave the individual timings unknown. Keep the first nonzero exit or partial capture visible. No whole minute is required to establish baseline comparability.
 
 Stage the two short baseline/candidate contrasts and generate the native score, matching state/tape, audio, and callback witnesses documented by `fast_replay_verdict.py --help`. Set `effective_pins.kit_manifest_sha256` to the verified manifest digest. The wrapper checks the kit again, each matched case's projects/tapes/exact baseline, actual DMA shot duration and target edge, then asks the verifier to rescore the raw runs. Window changes or stale admission evidence are not valid comparisons. Do not promote a same-image route-only diagnostic result as a firmware fix; it tests causality, not the integrated baseline.
