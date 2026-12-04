@@ -1,8 +1,9 @@
 # Bluetooth MIDI on the SMK-37
 
 This folder builds the Bluetooth controller image (`ctl.img`) for X0X on the SMK-37.
-New qualified NIGHTLY packages must include the matching image; current legacy packages
-require it locally. Combined public distribution remains undecided. See [LICENSING.md](../LICENSING.md).
+Qualified bundled NIGHTLY packages include the matching image; unbundled packages require
+it locally. Component terms and publication approval apply to each package. See
+[LICENSING.md](../LICENSING.md) and [current firmware dependencies](../docs/FIRMWARE-DEPENDENCIES.md).
 
 ## How it fits together
 
@@ -33,7 +34,8 @@ A stop that does not finish within three seconds reports FAILED instead of reusi
 The controller must have been enabled at power-on; enabling it after an OFF boot still requires
 a restart.
 If the mixer is absent, central mode keeps scanning; it does not fall back to peripheral mode.
-The one-link controller cannot use both roles at once.
+The roles are mutually exclusive. The app has two SMC peer slots; using both requires
+a matching two-link-capable controller and qualification on the exact package.
 
 Before X0X turns the flash off (store writes, sample uploads, SPI reads), it parks core 1 in RAM
 with its interrupts off (`fm1_cpu1_park`). The image runs from the flash, so it must not run then.
@@ -45,7 +47,7 @@ Without an image, the app starts as before (BEHAVIOR.md BLE-02).
 | File | What |
 | --- | --- |
 | `build_ctl.sh` | The whole build on your computer: fetch, generate, compile and link (in Docker or natively on Linux x86-64), make and check `out/ctl.img`, copy it to `~/.config/x0x/ctl.img`. |
-| `fetch_sdk.sh` | Fetches the JieLi files from gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK at commit `d179b44` into `lib/` and checks each SHA-256. |
+| `fetch_sdk.sh` | Fetches the controller-specific files from JieLi AC79 SDK commit `d179b4484759423312073f5fbb232501aa491047` (V1.2.1) into `lib/` and checks each SHA-256. This is not the firmware packaging SDK pin (V1.2.14). |
 | `gen_rf_tables.py` | Makes `gen/rf_tables.c` from the fetched SDK sources. |
 | `build_in_container.sh` | The compile and link steps (`-Wall -Wextra -Werror` for the shim). |
 | `ctl.ld` | The image layout: header, code and constants at 0x02087000 (64 KiB at most), RAM code, data, heap and stacks at 0x01C01800 (26,368 B at most). |

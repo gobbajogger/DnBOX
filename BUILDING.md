@@ -28,7 +28,9 @@ The optional `X0X_SUPERJ6_FACTORY=1` enables the typed SuperJ6 renderer for the 
 - Docker Desktop. The JieLi toolchain is Linux x86-64 only. The build runs each tool in a
   `linux/amd64` `debian:bookworm-slim` container (Rosetta on Apple silicon). Keep the source
   tree in a folder that Docker can share, for example under `/Users`.
-- The JieLi Linux toolchain (clang 4.0.1 for pi32v2, from JieLi's package server):
+- The supported build baseline is JieLi Linux `20260730.1` (Clang 4.0.1 for PI32v2).
+  The bootstrap below downloads the current vendor bundle; verify its version against
+  [the firmware dependency status](docs/FIRMWARE-DEPENDENCIES.md) before building.
 
   ```
   tools/get_toolchain.sh            # installs to ~/.jieli/toolchain
@@ -38,8 +40,9 @@ The optional `X0X_SUPERJ6_FACTORY=1` enables the typed SuperJ6 renderer for the 
   (`cpu/wl82/tools/uboot.boot`, `cfg_tool.bin`, `cfg/eq_cfg_hw.bin`). They are not part of this tree.
 
   ```
-  git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
+  git clone --depth 1 --branch AC79NN_SDK_V1.2.14_2026-10-13 \
       https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK
+  git -C ~/fw-AC79_AIoT_SDK rev-parse HEAD  # expected: 5fa84a9b2f723a5e9337ad79dc2ad741fc98fe2d
   ```
 
 - Node.js (optional, for the web tests).
@@ -469,7 +472,8 @@ does not select that cache implicitly. Give the exact validated image with
 `tools/fm1_install.py --ctl FILE` when installing an unbundled current SMK-37 package.
 The installer refuses an empty controller block. The legacy web path has a file field for
 the matching image; a qualified bundled NIGHTLY package needs no separate selection.
-See ble/README.md for how the image and the app fit together.
+See [the Bluetooth build guide](ble/README.md) for the controller’s separate SDK pin and
+[the firmware dependency status](docs/FIRMWARE-DEPENDENCIES.md) for the stack candidate.
 
 ## Tests
 

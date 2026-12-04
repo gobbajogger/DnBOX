@@ -73,7 +73,7 @@ An earlier **0.0.26** candidate (`600b3b45`) was withdrawn from the [nightly ins
 
 Each part has its own step length (up to 64 steps) and rate, so parts can drift against each other. Pattern changes wait for the end of the bar, and patterns can be chained.
 
-On the SMK-37, clip mode can act as an Akai APC40 mkII for Loopy Pro (experimental, not hardware-verified). Bluetooth MIDI is available if you build a matching controller image on your own computer (it cannot be shipped with the public packages; experimental, not hardware-verified): see the manual's "Bluetooth MIDI" section and [ble/README.md](ble/README.md).
+On the SMK-37, clip mode can act as an Akai APC40 mkII for Loopy Pro (experimental, not hardware-verified). Bluetooth MIDI requires the exact controller matched to the firmware. A bundled package needs no separate file; an unbundled package needs its matching local `ctl.img`. See the [manual](docs/MANUAL.md#bluetooth-midi-smk-37) and [firmware dependency status](docs/FIRMWARE-DEPENDENCIES.md) for qualification and stack status.
 
 DnBOX comes from [Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita (Hügelton Instruments), then [X0X](https://github.com/charlesvestal/fm1-x0x) by [Charles Vestal](https://github.com/charlesvestal) (groovebox firmware for the M-VAVE FM-1), then the [X0X37 SMK-37 port](https://github.com/genkigenki/fm1-x0x) by [genkigenki](https://github.com/genkigenki). It keeps Felucca's foundations (the hardware layer, USB, the update loader, the web installer and the storage) and replaces the instrument on top.
 

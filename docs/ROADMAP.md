@@ -8,6 +8,8 @@ Generated status views from [CONSOLIDATED-STATE.md](../CONSOLIDATED-STATE.md):
 
 Run `python3 tools/generate_roadmap.py --integration-sha <verified-consolidated-sha>` after state changes. Use `--check` in qualification; missing local commit objects fail closed, never fetch.
 
+For the current compiler, SDK, and Bluetooth status, see [firmware dependencies](FIRMWARE-DEPENDENCIES.md).
+
 ## Preserved historical roadmap
 
 The entries below are retained history, not qualification of the current integration.

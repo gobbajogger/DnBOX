@@ -80,8 +80,9 @@ Each `.fwsc` package contains three files from the JieLi AC79 SDK:
 - `cfg/eq_cfg_hw.bin`
 
 The build reads these files from your AC79 SDK checkout. `tools/build.py` (`SDK_SHA256`)
-pins them to the SHA-256 values of `AC79NN_SDK_V1.2.1_2023-12-13`. This tree does not
-contain them.
+pins them to the SHA-256 values of `AC79NN_SDK_V1.2.14_2026-10-13`. This tree does not
+contain them. The separately built Bluetooth controller has its own SDK pin and
+component terms; see [the firmware dependency status](docs/FIRMWARE-DEPENDENCIES.md).
 
 These files are under the Apache License 2.0. They are separate programs. They are not
 part of X0X and X0X does not link to them. The package only puts them next to the X0X
@@ -94,9 +95,9 @@ applies to a `.fwsc` file, a release download and an installer ZIP. Also include
 ## The Bluetooth controller image (SMK-37)
 
 Qualified new NIGHTLY packages must include their exact matching Bluetooth controller.
-The existing published Elite/Pro packages have erased controller blocks and still require
-the exact local `ctl.img`; do not label those bytes bundled or remove their working local
-composition path. Source support for combined packages is not publication approval.
+Unbundled Elite/Pro packages with erased controller blocks still require the exact local
+`ctl.img`; do not label those bytes bundled or remove their working local composition
+path. Source support for combined packages is not publication approval.
 
 The controller links six SDK archives with the MPL-2.0 shim in `ble/ctl/`. The SDK fetch
 pin is `d179b4484759423312073f5fbb232501aa491047`; its exact 11,357-byte `LICENSE`
