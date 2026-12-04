@@ -5,6 +5,7 @@ from pathlib import Path
 from hashlib import sha256
 from bank_load import NOTES,first_full
 from bank_clock import DMA_PERIOD,expected_flips
+from bank_series import SERIES,RUNNERS,capture_key
 root=Path(__file__).resolve().parent
 docs=root/'draft/docs/engineering-delivery'
 sys.path[:0]=[str(docs/'native-ble-prototype/integrated-good'),
@@ -12,9 +13,12 @@ sys.path[:0]=[str(docs/'native-ble-prototype/integrated-good'),
 from dma_score import score_dma_trace
 from native_load_profiles import verify_project_seed
 
-def select_artifacts(p,q,model,arm):
+def select_artifacts(p,q,model,arm,series="legacy"):
+    if arm is not None and series!='legacy':
+        raise ValueError('the pinned comparison has its own evidence namespace')
+    ordinary=root/f'bank-{capture_key(series,model,p,q)}'
     if arm is None and model=='elite':
-        return (root/f'bank-{model}-{p}-{q}',root/'stock-elite/smk37-elite/x0x.elf',
+        return (ordinary,root/'stock-elite/smk37-elite/x0x.elf',
             'de79f6736422b6e25736062d9df0267f1ff33c8067684cb4e4bd1e7da8e42f57',
             '969777deee7961e5815d4d165ededd14d700f5cb55742eba8cdd4437e77a83af')
     if arm is not None and (model!='pro' or sorted((p,q))!=[303,649] or arm not in ('stock','candidate')):
@@ -25,12 +29,12 @@ def select_artifacts(p,q,model,arm):
         return (root/f'bank-peer-reference-{arm}-{p}-{q}',root/'candidate-pro/smk37/x0x.elf',
             '2beef86e83a069ee334869eee77bd817e915e6a6d3fb8ccaa13b383c9dfc88d8',
             '8aa84e321f1f05d5a802aea49257490c65a4c28641525e0288c65f229961ea8b')
-    return (root/(f'bank-peer-reference-stock-{p}-{q}' if arm else f'bank-pro-{p}-{q}'),
+    return ((root/f'bank-peer-reference-stock-{p}-{q}' if arm else ordinary),
         root/'stock-pro/smk37/x0x.elf','2f2783bfefcd60ca7f96fa760d2ca8bdd564785bfe04903f9e399c49b23ebe69',
         'f42f3fce6a5d631d5fa00cbff6d437c242f8f6a35fab132bb547882dc962eeb7')
 
-def measure(p,q,model="pro",arm=None):
-    d,elf,elf_digest,fw_digest=select_artifacts(p,q,model,arm)
+def measure(p,q,model="pro",arm=None,series="legacy"):
+    d,elf,elf_digest,fw_digest=select_artifacts(p,q,model,arm,series)
     fixture=root/f'fixture/STRESS_POLYWET-{p}-{q}.objects'
     stager=d/'stage.txt'
     stage=stager.read_text().split()
@@ -95,9 +99,11 @@ def measure(p,q,model="pro",arm=None):
         playback_peak_us=max(r[4] for r in e),firmware_late=struct.unpack('<13I',region('x0x_dbg',52))[5],
         guard_count=struct.unpack('<I',region('eng_guard_count',4))[0],dma={**dma},
         pcm_sha256=hash_file(d/'pcm.raw'), witness_sha256=hash_file(d/'dma.jsonl'))
-    if arm:
-        result.update(emulator='corrected strict peer reference',firmware_arm=arm,
-            elf_sha256=elf_digest,staged_fwsc_sha256=fw_digest)
+    if arm or series=='corrected':
+        runner_name,runner_digest=RUNNERS['corrected']
+        assert hash_file(root/'emu/target/release'/runner_name)==runner_digest
+        result.update(emulator='corrected strict peer reference',runner_sha256=runner_digest,
+            firmware_arm=arm or 'stock',elf_sha256=elf_digest,staged_fwsc_sha256=fw_digest)
     if full:
         s=start[full[2]]
         edge=[r for r in flips if r['scheduled_tick']==s[9]]; assert len(edge)==1 and edge[0]['active_half']==(s[8]^1)
@@ -113,5 +119,6 @@ if __name__=='__main__':
     parser.add_argument('q',type=int)
     parser.add_argument('--model',choices=('pro','elite'),default='pro')
     parser.add_argument('--peer-reference',choices=('stock','candidate'))
+    parser.add_argument('--series',choices=SERIES,default='legacy')
     args=parser.parse_args()
-    print(json.dumps(measure(args.p,args.q,args.model,args.peer_reference)))
+    print(json.dumps(measure(args.p,args.q,args.model,args.peer_reference,args.series)))

@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 d="$(cd "$(dirname "$0")" && pwd)"
-model="$1"; p="$2"; q="$3"; direction="$4"
+model="$1"; p="$2"; q="$3"; direction="$4"; series="${5:-legacy}"
 for n in "$p" "$q"; do
     [[ "$n" =~ ^[1-9][0-9]{0,2}$ && "$n" -le 906 ]] || exit 2
 done
@@ -16,10 +16,20 @@ elite)
 *) exit 2;;
 esac
 case "$direction" in forward) a=91; b=92;; reverse) a=92; b=91;; *) exit 2;; esac
-runner="$d/emu/target/release/fm1-live-bank"
+case "$series" in
+legacy)
+    runner="$d/emu/target/release/fm1-live-bank"
+    runner_sha=a19e3ebe167707cfee8f6073a181ff9813675efa530e8df21d1464043d3b0f55
+    prefix="";;
+corrected)
+    runner="$d/emu/target/release/fm1-live-strict-peer"
+    runner_sha=4e27cbd65e6b5643f7f25978fa6b8e263f7d037e72cca3465dd5e52205eeaa13
+    prefix=strict-peer-screen-;;
+*) exit 2;;
+esac
 project="$d/fixture/STRESS_POLYWET-$p-$q.objects"
-printf '%s  %s\n' "$expected" "$d/$pkg" a19e3ebe167707cfee8f6073a181ff9813675efa530e8df21d1464043d3b0f55 "$runner" | sha256sum -c
-out="$d/bank-$model-$p-$q"
+printf '%s  %s\n' "$expected" "$d/$pkg" "$runner_sha" "$runner" | sha256sum -c
+out="$d/bank-${prefix}$model-$p-$q"
 mkdir -m700 "$out"; mkdir -m700 "$out/work"; cd "$out"
 unset FM1_DNBOX_STAGE_WINDOW FM1_DNBOX_ARP_ONSET_STAGE FM1_DNBOX_909_POLICY FM1_DNBOX_909_INTERVENTION FM1_DNBOX_OP_WINDOW FM1_DNBOX_PEER_BUDGET FM1_DNBOX_XIP_WINDOW FM1_DNBOX_HEAVY_OP
 export LD_LIBRARY_PATH="$d/alsa/lib" PYTHONPATH="$d/src/tools"

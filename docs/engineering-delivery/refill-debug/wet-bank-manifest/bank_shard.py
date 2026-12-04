@@ -2,6 +2,7 @@
 import argparse,csv,fcntl,json,os,shutil,subprocess,sys
 from pathlib import Path
 from collections import Counter
+from bank_series import SERIES,capture_key
 root=Path(__file__).resolve().parent
 PACK='d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43'
 def select(doc,shard):
@@ -33,12 +34,12 @@ def ensure_space(free,remaining):
     # before any new capture if the underlying lab is close to full.
     if free < (256 + 8 * remaining) << 20:
         raise RuntimeError('not enough space for this shard; existing captures preserved')
-def execute(rows,wait=False):
+def execute(rows,wait=False,series='legacy'):
     with (root/'bank-shard.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|(0 if wait else fcntl.LOCK_NB))
         for i,r in enumerate(rows):
             model,a,b=r['model'],str(r['bass_a']),str(r['bass_b'])
-            stem=f'{model}-{a}-{b}'
+            stem=capture_key(series,model,a,b)
             scene=root/f'fixture/STRESS_POLYWET-{a}-{b}.objects'
             if not scene.exists():
                 env=dict(os.environ,DNBOX_FIXTURE_STRESS_POLYWET='1',DNBOX_FIXTURE_PRESET_B=b)
@@ -51,8 +52,8 @@ def execute(rows,wait=False):
             raw=root/f'bank-{stem}'
             if not raw.exists():
                 ensure_space(shutil.disk_usage(root).free,len(rows)-i)
-                subprocess.run(['bash',root/'launch-bank-row.sh',model,a,b,'reverse' if i%2 else 'forward'],check=True)
-            result=subprocess.check_output([sys.executable,'-B',root/'score-bank-pro.py',a,b,'--model',model])
+                subprocess.run(['bash',root/'launch-bank-row.sh',model,a,b,'reverse' if i%2 else 'forward',series],check=True)
+            result=subprocess.check_output([sys.executable,'-B',root/'score-bank-pro.py',a,b,'--model',model,'--series',series])
             proof=json.loads(result)
             if proof.get('model')!=model or proof.get('programs')!=[int(a),int(b)]:
                 raise RuntimeError(f'{stem}: wrong result')
@@ -61,13 +62,13 @@ def execute(rows,wait=False):
             pending.write_bytes(result)
             pending.replace(out)
             status='verified-load' if proof['verified_heavy'] else 'rejected-load'
-            print(json.dumps(dict(status=status,model=model,programs=[int(a),int(b)],path=out.name)),flush=True)
+            print(json.dumps(dict(status=status,series=series,model=model,programs=[int(a),int(b)],path=out.name)),flush=True)
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('shard',type=int);p.add_argument('--execute',action='store_true');p.add_argument('--wait',action='store_true')
+    p.add_argument('shard',type=int);p.add_argument('--execute',action='store_true');p.add_argument('--wait',action='store_true');p.add_argument('--series',choices=SERIES,default='legacy')
     a=p.parse_args()
     rows=select(json.loads((root/'fixture/stress.csv').read_text()),a.shard)
     canonical(rows,root/'draft/docs/engineering-delivery/refill-debug/wet-bank-manifest/pairs.csv')
-    if a.execute: execute(rows,a.wait)
+    if a.execute: execute(rows,a.wait,a.series)
     else: print(json.dumps(rows))
 if __name__=='__main__':main()
