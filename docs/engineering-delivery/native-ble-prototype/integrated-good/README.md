@@ -33,3 +33,5 @@ Compared controls in `run-heavy.sh` use the same archived pack, per-order projec
 - For live BLE, apply the pinned [functional model patches](../llvm-combined-pro/reconnect-and-strict-off.md) to w0ts e068add1 and use the exact Pro virtual fixture authorization only in that isolated emulator. For timing use d4afcda plus the independent witness, no radio authorization. Heavy qualification still needs the two paths joined without altering the DMA clock or allowing writes to executable regions.
 
 No packaged firmware, third-party radio blob, or default release settings in this checkpoint.
+
+Next: [permanent-only SRAM layout and verified relocation budget](permanent-sram/README.md). Dry proof only; current combined image still runs the copied audio path from flash.
