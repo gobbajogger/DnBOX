@@ -1,0 +1,24 @@
+measured-volumes accepted
+  __radio_end: 0x01c04d30
+  __exec_start: 0x01c08000
+  __boot_end: 0x01c09000
+  __hot_start: 0x01c09400
+  __exec_end: 0x01c12d60
+  __delay_start: 0x01c12d60
+  __delay_end: 0x01c39820
+  __queue_end: 0x01c39820
+  bytes before CRT status: 6816
+radio-full accepted
+  __radio_end: 0x01c07800
+  __exec_start: 0x01c08000
+  __boot_end: 0x01c09400
+  __hot_start: 0x01c09400
+  __exec_end: 0x01c12d60
+  __delay_start: 0x01c12d60
+  __delay_end: 0x01c39820
+  __queue_end: 0x01c39820
+  bytes before CRT status: 6816
+radio-overflow rejected
+prefix-overflow rejected
+delay-length rejected
+status-overlap rejected
