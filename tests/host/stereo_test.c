@@ -32,6 +32,45 @@ static master_t m1, m2;
 static fxbus_t f1, f2;
 static int16_t dl1[88200], dl2[88200];
 
+/* Keep the send effects quiet so grouping calls cannot change a tail's
+ * block-boundary decisions. Compare the production glue at the 24-frame
+ * pipeline boundary against one-sample processing (no silence shortcut). */
+static void glue_idle_equivalence(void)
+{
+    static const int spans[] = {1, 23, 24, 25, 31, 32, 63, 64, 127, 256};
+    float dry_l[N], dry_r[N], zero[N] = {0}, l[N], r[N], sl[N], sr[N];
+    int same = 1;
+    unsigned compared = 0;
+    for (int pot = 1; pot <= 127; pot += 21) {
+        fxbus_init(&f1, dl1, 88200);
+        fxbus_init(&f2, dl2, 88200);
+        fxbus_set(&f1, FX_COMP, pot);
+        fxbus_set(&f2, FX_COMP, pot);
+        for (int block = 0; block < 160; ++block) {
+            int n = spans[block % (sizeof spans / sizeof spans[0])];
+            memset(dry_l, 0, sizeof dry_l);
+            memset(dry_r, 0, sizeof dry_r);
+            if (block == 20 || block == 120) {
+                dry_l[n - 1] = 0.125f;
+                dry_r[n - 1] = -0.5f;
+            }
+            if (block == 10) dry_l[n - 1] = -0.0f;
+            fxbus_process_st(&f1, dry_l, dry_r, zero, zero, l, r, n);
+            for (int i = 0; i < n; ++i)
+                fxbus_process_st(&f2, dry_l + i, dry_r + i, zero + i, zero + i, sl + i, sr + i, 1);
+            int16_t *saved = f2.dbuf;
+            f2.dbuf = f1.dbuf;
+            same &= !memcmp(&f1, &f2, sizeof f1);
+            f2.dbuf = saved;
+            same &= !memcmp(l, sl, (size_t)n * sizeof *l) && !memcmp(r, sr, (size_t)n * sizeof *r);
+            ++compared;
+        }
+        same &= !memcmp(dl1, dl2, sizeof dl1);
+    }
+    printf("       %u exact glue idle/wake state and PCM comparisons\n", compared);
+    check(same, "glue: 24-frame idle shortcut preserves complete state and signed PCM");
+}
+
 int main(void)
 {
     static float x[N], a[N], l[N], r[N], dry[N], rev[N], dly[N];
@@ -147,6 +186,7 @@ int main(void)
         check(f1.bpm == 275.0f && fabsf(f1.dl_time_ms - 60000.0f / 275.0f) < 0.02f,
               "fx tempo: higher supported tempo still updates delay");
     }
+    glue_idle_equivalence();
     printf(fails ? "stereo: %d FAILED\n" : "stereo: ok\n", fails);
     return fails != 0;
 }

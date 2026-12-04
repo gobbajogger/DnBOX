@@ -166,6 +166,37 @@ int main(int argc, char **argv)
         sample(out, &p, 512);
         if (&dnbox_s1_silent_frames && dnbox_s1_silent_frames != hits) return 3;
     }
+#if S1C_SILENT_ADVANCE
+    /* Force the fixed-control branch with a live LFO route. Comparing the
+     * crusher's counters to the ordinary tick loop catches hoisting a
+     * modulated rate, even when both output buffers are silent. */
+    for (unsigned route = 0; route <= 3; ++route) {
+        if (!s1_part_program(&p.owner, S1_PART_INIT)) return 2;
+        float left[256], right[256];
+        s1_part_render(&p.owner, left, right, 256);
+        s1c *s = &p.owner.e;
+        s->t[LBC] = (float)route;
+        s->c[s1c_smap[L1A]] = 0.75f;
+        s->c[s1c_smap[L2A]] = 0.5f;
+        s->c[s1c_smap[BCSR]] = 4200.0f;
+        const float step1 = 0.015625f, step2 = 0.0078125f;
+        s1c ref = *s;
+        for (unsigned f = 0; f < 256; ++f) {
+            s1u_lfo_tick(&ref.lfo[0], step1, (int)P(L1I), P(L1A), s->lfo_c2);
+            s1u_lfo_tick(&ref.lfo[1], step2, (int)P(L2I), P(L2A), s->lfo_c2);
+            if ((f & 7) == 0) {
+                float bsr = log2f(P(BCSR)) + 4.0f * lfo01(&ref, P(LBC));
+                s1u_crush_clock(&ref.crush, clampf(exp2f(bsr), 2048.0f, 48000.0f), s->sr);
+            }
+            s1u_crush_run(&ref.crush, 0.0f);
+        }
+        silent_advance(s, left, right, 256, 1.0f, 0.0f, step1, step2, NULL, 0);
+        if (memcmp(&s->crush, &ref.crush, sizeof ref.crush)) {
+            fprintf(stderr, "quiet crusher counters diverged for LFO route %u\n", route);
+            return 10;
+        }
+    }
+#endif
     /* Reverb writes silence by marking an exponent, retaining old mantissas.
      * Those masked bytes cannot become sound and must not pin the full DSP on. */
     if (!s1_part_program(&p.owner, 517)) return 2;

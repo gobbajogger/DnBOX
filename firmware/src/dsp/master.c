@@ -354,28 +354,64 @@ void master_process(master_t *m, float *x, int n, float volume)
     m->gr_view = grmax > m->gr_view ? grmax : m->gr_view * 0.93f;   /* the meter: peak, falling */
 }
 
-/* Byte-zero guards preserve signed zeros and all limiter history. */
-static int master_zero_bytes(const void *p, unsigned n)
+/* Word-zero guards preserve signed zeros and all limiter history. memcpy
+ * is a bit cast, not a floating comparison (negative zero must not pass). */
+static int master_zero_words(const float *p, unsigned n)
 {
-    const unsigned char *b = p;
-    for (unsigned i = 0; i < n; ++i) if (b[i]) return 0;
+    for (unsigned i = 0; i < n; ++i) {
+        uint32_t bits;
+        __builtin_memcpy(&bits, p + i, sizeof bits);
+        if (bits) return 0;
+    }
     return 1;
 }
 static int master_settled_zero(master_t *m, const float *l, const float *r, int n, float volume)
 {
-    if (n < 32 || m->comp_on || m->pot[MST_MODE] ||
+    if (n < 24 || m->pot[MST_MODE] ||
         !(volume > 0.0f && volume <= 1.0f) || m->vol_cur != volume) return 0;
-    if (m->pot[MST_LIMIT] &&
-        (m->gain != 1.0f || !master_zero_bytes(&m->env, sizeof m->env) ||
-         !master_zero_bytes(&m->inv_env, sizeof m->inv_env) ||
-         !master_zero_bytes(m->la, sizeof m->la) ||
-         !master_zero_bytes(m->la_r, sizeof m->la_r))) return 0;
-    if (!master_zero_bytes(l, (unsigned)n * sizeof *l) ||
-        !master_zero_bytes(r, (unsigned)n * sizeof *r)) return 0;
+    /* A settled, silent compressor still clocks its control counter,
+     * but its six zero signal memories and makeup gain are fixed points. */
+    if (m->comp_on &&
+        (((fm_bits_t){.f = m->ms}.u | (fm_bits_t){.f = m->gr}.u |
+          (fm_bits_t){.f = m->want}.u | (fm_bits_t){.f = m->pump}.u |
+          (fm_bits_t){.f = m->pump_tgt}.u | (fm_bits_t){.f = m->g_step}.u) ||
+         !(m->g_lin > 0.0f && m->g_lin <= 16.0f && m->g_lin == m->makeup) ||
+         m->cr >= MST_CR)) return 0;
+    if (!master_zero_words(l, (unsigned)n) || !master_zero_words(r, (unsigned)n)) return 0;
     if (m->pot[MST_LIMIT]) {
+        if (!(m->gain > 0.0f && m->gain <= 1.0f) ||
+            !(m->env >= 0.0f && m->env <= 0.8f) ||
+            !master_zero_words(m->la, MST_LA) || !master_zero_words(m->la_r, MST_LA)) return 0;
+        /* Under the ceiling and with silent input, want stays exactly 1.
+         * Preserve every rounded detector update and the held peak. Only
+         * skip repeated gain steps after the zero-input state is stationary. */
+        float env = m->env, inv = m->inv_env, gain = m->gain;
+        int hold = m->hold;
+        for (int i = 0; i < n; ++i) {
+            float next = fm_mac_add(gain, 1.0f - gain, 0.002f);
+            if (env == 0.0f) {
+                env = inv = 0.0f;
+                hold = MST_LA;
+                if (next == gain) break;
+            } else if (hold) {
+                --hold;
+            } else {
+                const fm_bits_t before_env = {.f = env}, before_inv = {.f = inv};
+                env *= 0.99985f;
+                inv *= 1.0001500225f;
+                const fm_bits_t after_env = {.f = env}, after_inv = {.f = inv};
+                if (before_env.u == after_env.u && before_inv.u == after_inv.u && next == gain)
+                    break;
+            }
+            gain = next;
+        }
+        m->env = env;
+        m->inv_env = inv;
+        m->gain = gain;
+        m->hold = hold;
         m->la_pos = (m->la_pos + (n & (MST_LA - 1))) & (MST_LA - 1);
-        m->hold = MST_LA;
     }
+    if (m->comp_on) m->cr = (m->cr - (unsigned)n) & (MST_CR - 1u);
     m->gr_view = 0.0f > m->gr_view ? 0.0f : m->gr_view * 0.93f;
     return 1;
 }
