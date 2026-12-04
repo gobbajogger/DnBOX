@@ -1,0 +1,462 @@
+{
+  "cold-quiet": {
+    "827-827": {
+      "control": {
+        "admission": {
+          "execution": "sram",
+          "entry": "voice_run_generic",
+          "live_pc": "0x1c0ec00",
+          "hits": 1620,
+          "active_alias": "0xffc07e80",
+          "dma_epochs": [
+            "arm"
+          ],
+          "crash_count": 0
+        },
+        "peak_us": 14720,
+        "xruns": 176,
+        "load_guard": 1,
+        "dma": {
+          "dma_scored_halves": 669,
+          "dma_failed_edge_count": 352,
+          "dma_first_failed_edge": 320,
+          "dma_refill_verified": false
+        },
+        "release_gate": false,
+        "pcm_sha256": "d309f551652e5e18a5ef5214f52d2565155db46326bc7e1f9aa98dd742e0ceee",
+        "delay_lease_at_end": 0,
+        "inputs": [
+          "e2b0e87d57a5b222f0728cd96880a1584811e33f566e5e8a2012dd8c6852fa12  /tmp/dnbox-refill/sram-repair-source/build/lane-full-sram-repair-v2/smk37/x0x.elf",
+          "ca5941efcd3cf506203db56253b855265cf5d49206119543e8fb23e4c67b9f2d  /tmp/dnbox-refill/target/release/fm1-live",
+          "6fbec7d35e87fbb9fb285fb925d909def37da7ead0406faf0b1ace3271805357  run.fwsc",
+          "d0ebf824d9b44d869dd35f6adffe6f23bd34211834e9a55c5f0f3f1e1007ed0a  flash.bin",
+          "4e14a645e88846e9e08feff941807adc06409f0fe101d8d66128a6c3455c3e23  transport.tape",
+          "2b9a6e228372393849af46b7f8561ff3ab8dd77f7f5443fb36cc2621dd5650a3  midi.tape",
+          "08e8311f83f39f89916277ec1e4b9a76c57126ff03c4f60b3d010d00e3995c42  witness.window"
+        ]
+      },
+      "trial": {
+        "admission": {
+          "execution": "sram",
+          "entry": "voice_run_generic",
+          "live_pc": "0x1c0ec00",
+          "hits": 1377,
+          "active_alias": "0xffc07e80",
+          "dma_epochs": [
+            "arm"
+          ],
+          "crash_count": 0
+        },
+        "peak_us": 14594,
+        "xruns": 176,
+        "load_guard": 1,
+        "dma": {
+          "dma_scored_halves": 669,
+          "dma_failed_edge_count": 351,
+          "dma_first_failed_edge": 321,
+          "dma_refill_verified": false
+        },
+        "release_gate": false,
+        "pcm_sha256": "099cc72eb91a764f6247fc9cb1ec982e9bc24c7135fcd1bcf3762d468aad825e",
+        "delay_lease_at_end": 0,
+        "inputs": [
+          "7bb5c6dc0546144d75a3419e652d5149e56ecca54c7faa6c506813eb0c015e4a  /tmp/dnbox-refill/k0-cold-quiet-compare/build/lane-cold-k0-quiet/smk37/x0x.elf",
+          "ca5941efcd3cf506203db56253b855265cf5d49206119543e8fb23e4c67b9f2d  /tmp/dnbox-refill/target/release/fm1-live",
+          "91d31ad806abc39124c3a807c4aa432e4f997e9b00d4c0ac768950784394d880  run.fwsc",
+          "2ba70eec12f713c8afb814bfcc796719986a0c5d8a47a6ea732cf6d905ac4845  flash.bin",
+          "4e14a645e88846e9e08feff941807adc06409f0fe101d8d66128a6c3455c3e23  transport.tape",
+          "2b9a6e228372393849af46b7f8561ff3ab8dd77f7f5443fb36cc2621dd5650a3  midi.tape",
+          "08e8311f83f39f89916277ec1e4b9a76c57126ff03c4f60b3d010d00e3995c42  witness.window"
+        ]
+      },
+      "new_ids": [],
+      "recovered_ids": [
+        320
+      ],
+      "pcm_equal": false,
+      "first_pcm_difference": 322
+    },
+    "867-900": {
+      "control": {
+        "admission": {
+          "execution": "sram",
+          "entry": "voice_run_generic",
+          "live_pc": "0x1c0ec00",
+          "hits": 3085,
+          "active_alias": "0xffc07e80",
+          "dma_epochs": [
+            "arm"
+          ],
+          "crash_count": 0
+        },
+        "peak_us": 12713,
+        "xruns": 135,
+        "load_guard": 1,
+        "dma": {
+          "dma_scored_halves": 1074,
+          "dma_failed_edge_count": 269,
+          "dma_first_failed_edge": 725,
+          "dma_refill_verified": false
+        },
+        "release_gate": false,
+        "pcm_sha256": "8187537bb34c104da0f002cf3678fa13981e62aabebb3655b0b7e3c4ae0fd6ef",
+        "delay_lease_at_end": 0,
+        "inputs": [
+          "e2b0e87d57a5b222f0728cd96880a1584811e33f566e5e8a2012dd8c6852fa12  /tmp/dnbox-refill/sram-repair-source/build/lane-full-sram-repair-v2/smk37/x0x.elf",
+          "ca5941efcd3cf506203db56253b855265cf5d49206119543e8fb23e4c67b9f2d  /tmp/dnbox-refill/target/release/fm1-live",
+          "6fbec7d35e87fbb9fb285fb925d909def37da7ead0406faf0b1ace3271805357  run.fwsc",
+          "0685cfaace1501ad1aed6e4768984f738807bd3a2c83d9bfe916b4c30b199faa  flash.bin",
+          "9c3ca1eac08df067813320f6f955367573b501737e69e999288382a2917ca889  transport.tape",
+          "5fe2f93d36a9ae594f1411be94bc21796a6f1f22aa8c8e1de9b3cdc97ad566c9  midi.tape",
+          "c0b975d08d878510248fe17c3c2b5e23a6e6b658649b9d715ae5b279b992bff6  witness.window"
+        ]
+      },
+      "trial": {
+        "admission": {
+          "execution": "sram",
+          "entry": "voice_run_generic",
+          "live_pc": "0x1c0ec00",
+          "hits": 3085,
+          "active_alias": "0xffc07e80",
+          "dma_epochs": [
+            "arm"
+          ],
+          "crash_count": 0
+        },
+        "peak_us": 12737,
+        "xruns": 142,
+        "load_guard": 1,
+        "dma": {
+          "dma_scored_halves": 1074,
+          "dma_failed_edge_count": 281,
+          "dma_first_failed_edge": 725,
+          "dma_refill_verified": false
+        },
+        "release_gate": false,
+        "pcm_sha256": "6ae06516d7f476dbf35b68105200eb6cd78512dc85610eb760f057a419838c01",
+        "delay_lease_at_end": 0,
+        "inputs": [
+          "7bb5c6dc0546144d75a3419e652d5149e56ecca54c7faa6c506813eb0c015e4a  /tmp/dnbox-refill/k0-cold-quiet-compare/build/lane-cold-k0-quiet/smk37/x0x.elf",
+          "ca5941efcd3cf506203db56253b855265cf5d49206119543e8fb23e4c67b9f2d  /tmp/dnbox-refill/target/release/fm1-live",
+          "91d31ad806abc39124c3a807c4aa432e4f997e9b00d4c0ac768950784394d880  run.fwsc",
+          "05c6825c1d7768917581bd1be1c9e91a1d4b75388c297abbf82ec26042cf2feb  flash.bin",
+          "9c3ca1eac08df067813320f6f955367573b501737e69e999288382a2917ca889  transport.tape",
+          "5fe2f93d36a9ae594f1411be94bc21796a6f1f22aa8c8e1de9b3cdc97ad566c9  midi.tape",
+          "c0b975d08d878510248fe17c3c2b5e23a6e6b658649b9d715ae5b279b992bff6  witness.window"
+        ]
+      },
+      "new_ids": [
+        861,
+        862,
+        864,
+        903,
+        920,
+        942,
+        945,
+        951,
+        952,
+        953,
+        954,
+        955,
+        973,
+        974,
+        975,
+        980,
+        981,
+        982,
+        983,
+        985,
+        986,
+        987,
+        992,
+        993,
+        998,
+        999,
+        1020,
+        1057,
+        1058,
+        1059,
+        1064,
+        1065,
+        1066,
+        1070,
+        1071,
+        1072
+      ],
+      "recovered_ids": [
+        867,
+        882,
+        906,
+        947,
+        957,
+        958,
+        963,
+        989,
+        1010,
+        1011,
+        1022,
+        1023,
+        1024,
+        1025,
+        1026,
+        1027,
+        1028,
+        1029,
+        1030,
+        1067,
+        1068,
+        1074,
+        1075,
+        1076
+      ],
+      "pcm_equal": false,
+      "first_pcm_difference": 863
+    }
+  },
+  "fallback-quiet": {
+    "827-827": {
+      "control": {
+        "admission": {
+          "execution": "sram",
+          "entry": "voice_run_generic",
+          "live_pc": "0x1c0ec00",
+          "hits": 1620,
+          "active_alias": "0xffc07e80",
+          "dma_epochs": [
+            "arm"
+          ],
+          "crash_count": 0
+        },
+        "peak_us": 14720,
+        "xruns": 176,
+        "load_guard": 1,
+        "dma": {
+          "dma_scored_halves": 669,
+          "dma_failed_edge_count": 352,
+          "dma_first_failed_edge": 320,
+          "dma_refill_verified": false
+        },
+        "release_gate": false,
+        "pcm_sha256": "d309f551652e5e18a5ef5214f52d2565155db46326bc7e1f9aa98dd742e0ceee",
+        "delay_lease_at_end": 0,
+        "inputs": [
+          "e2b0e87d57a5b222f0728cd96880a1584811e33f566e5e8a2012dd8c6852fa12  /tmp/dnbox-refill/sram-repair-source/build/lane-full-sram-repair-v2/smk37/x0x.elf",
+          "ca5941efcd3cf506203db56253b855265cf5d49206119543e8fb23e4c67b9f2d  /tmp/dnbox-refill/target/release/fm1-live",
+          "6fbec7d35e87fbb9fb285fb925d909def37da7ead0406faf0b1ace3271805357  run.fwsc",
+          "d0ebf824d9b44d869dd35f6adffe6f23bd34211834e9a55c5f0f3f1e1007ed0a  flash.bin",
+          "4e14a645e88846e9e08feff941807adc06409f0fe101d8d66128a6c3455c3e23  transport.tape",
+          "2b9a6e228372393849af46b7f8561ff3ab8dd77f7f5443fb36cc2621dd5650a3  midi.tape",
+          "08e8311f83f39f89916277ec1e4b9a76c57126ff03c4f60b3d010d00e3995c42  witness.window"
+        ]
+      },
+      "trial": {
+        "admission": {
+          "execution": "sram",
+          "entry": "voice_run_generic",
+          "live_pc": "0x1c0ec00",
+          "hits": 1279,
+          "active_alias": "0xffc07e80",
+          "dma_epochs": [
+            "arm"
+          ],
+          "crash_count": 0
+        },
+        "peak_us": 13346,
+        "xruns": 172,
+        "load_guard": 1,
+        "dma": {
+          "dma_scored_halves": 669,
+          "dma_failed_edge_count": 344,
+          "dma_first_failed_edge": 321,
+          "dma_refill_verified": false
+        },
+        "release_gate": false,
+        "pcm_sha256": "f3d8df9f81a250d20af16816eb47a26b5afe7bde7544db6653bbb47db947eed3",
+        "delay_lease_at_end": 0,
+        "inputs": [
+          "473e5826baec87acc8260a827b31d17bce20ee876bd4adfd2ccd520674289163  /tmp/dnbox-refill/k0-fallback-quiet-compare/build/lane-fallback-k0-quiet/smk37/x0x.elf",
+          "ca5941efcd3cf506203db56253b855265cf5d49206119543e8fb23e4c67b9f2d  /tmp/dnbox-refill/target/release/fm1-live",
+          "55af70f3213454cb7ae64d2c2a76c115edb27c0727113e3791a983584b5bc7be  run.fwsc",
+          "719c0c2027ee011fa7d7f5266250d97153695b0af20e21b882bce7c8f0a49f60  flash.bin",
+          "4e14a645e88846e9e08feff941807adc06409f0fe101d8d66128a6c3455c3e23  transport.tape",
+          "2b9a6e228372393849af46b7f8561ff3ab8dd77f7f5443fb36cc2621dd5650a3  midi.tape",
+          "08e8311f83f39f89916277ec1e4b9a76c57126ff03c4f60b3d010d00e3995c42  witness.window"
+        ]
+      },
+      "new_ids": [],
+      "recovered_ids": [
+        320,
+        625,
+        638,
+        641,
+        642,
+        659,
+        660,
+        661
+      ],
+      "pcm_equal": false,
+      "first_pcm_difference": 322
+    },
+    "867-900": {
+      "control": {
+        "admission": {
+          "execution": "sram",
+          "entry": "voice_run_generic",
+          "live_pc": "0x1c0ec00",
+          "hits": 3085,
+          "active_alias": "0xffc07e80",
+          "dma_epochs": [
+            "arm"
+          ],
+          "crash_count": 0
+        },
+        "peak_us": 12713,
+        "xruns": 135,
+        "load_guard": 1,
+        "dma": {
+          "dma_scored_halves": 1074,
+          "dma_failed_edge_count": 269,
+          "dma_first_failed_edge": 725,
+          "dma_refill_verified": false
+        },
+        "release_gate": false,
+        "pcm_sha256": "8187537bb34c104da0f002cf3678fa13981e62aabebb3655b0b7e3c4ae0fd6ef",
+        "delay_lease_at_end": 0,
+        "inputs": [
+          "e2b0e87d57a5b222f0728cd96880a1584811e33f566e5e8a2012dd8c6852fa12  /tmp/dnbox-refill/sram-repair-source/build/lane-full-sram-repair-v2/smk37/x0x.elf",
+          "ca5941efcd3cf506203db56253b855265cf5d49206119543e8fb23e4c67b9f2d  /tmp/dnbox-refill/target/release/fm1-live",
+          "6fbec7d35e87fbb9fb285fb925d909def37da7ead0406faf0b1ace3271805357  run.fwsc",
+          "0685cfaace1501ad1aed6e4768984f738807bd3a2c83d9bfe916b4c30b199faa  flash.bin",
+          "9c3ca1eac08df067813320f6f955367573b501737e69e999288382a2917ca889  transport.tape",
+          "5fe2f93d36a9ae594f1411be94bc21796a6f1f22aa8c8e1de9b3cdc97ad566c9  midi.tape",
+          "c0b975d08d878510248fe17c3c2b5e23a6e6b658649b9d715ae5b279b992bff6  witness.window"
+        ]
+      },
+      "trial": {
+        "admission": {
+          "execution": "sram",
+          "entry": "voice_run_generic",
+          "live_pc": "0x1c0ec00",
+          "hits": 2262,
+          "active_alias": "0xffc07e80",
+          "dma_epochs": [
+            "arm"
+          ],
+          "crash_count": 0
+        },
+        "peak_us": 12802,
+        "xruns": 151,
+        "load_guard": 1,
+        "dma": {
+          "dma_scored_halves": 1074,
+          "dma_failed_edge_count": 302,
+          "dma_first_failed_edge": 725,
+          "dma_refill_verified": false
+        },
+        "release_gate": false,
+        "pcm_sha256": "8a085169430be865195f3cc5e60c08acc0ac66dd682981041e4fa7e3d24c5bce",
+        "delay_lease_at_end": 0,
+        "inputs": [
+          "473e5826baec87acc8260a827b31d17bce20ee876bd4adfd2ccd520674289163  /tmp/dnbox-refill/k0-fallback-quiet-compare/build/lane-fallback-k0-quiet/smk37/x0x.elf",
+          "ca5941efcd3cf506203db56253b855265cf5d49206119543e8fb23e4c67b9f2d  /tmp/dnbox-refill/target/release/fm1-live",
+          "55af70f3213454cb7ae64d2c2a76c115edb27c0727113e3791a983584b5bc7be  run.fwsc",
+          "68b8824472674305173900ebf1acdca34e95f8ba3ba9b5de90e94c2be3d6a623  flash.bin",
+          "9c3ca1eac08df067813320f6f955367573b501737e69e999288382a2917ca889  transport.tape",
+          "5fe2f93d36a9ae594f1411be94bc21796a6f1f22aa8c8e1de9b3cdc97ad566c9  midi.tape",
+          "c0b975d08d878510248fe17c3c2b5e23a6e6b658649b9d715ae5b279b992bff6  witness.window"
+        ]
+      },
+      "new_ids": [
+        739,
+        760,
+        815,
+        816,
+        827,
+        828,
+        849,
+        850,
+        857,
+        858,
+        859,
+        860,
+        861,
+        862,
+        863,
+        864,
+        903,
+        920,
+        923,
+        942,
+        945,
+        951,
+        952,
+        953,
+        954,
+        956,
+        974,
+        975,
+        980,
+        981,
+        982,
+        983,
+        984,
+        985,
+        986,
+        987,
+        990,
+        991,
+        992,
+        993,
+        994,
+        995,
+        996,
+        997,
+        998,
+        999,
+        1003,
+        1004,
+        1009,
+        1057,
+        1058,
+        1059,
+        1064,
+        1065,
+        1066,
+        1069,
+        1070,
+        1071,
+        1072
+      ],
+      "recovered_ids": [
+        819,
+        820,
+        833,
+        834,
+        853,
+        914,
+        964,
+        1011,
+        1021,
+        1022,
+        1023,
+        1024,
+        1025,
+        1026,
+        1027,
+        1028,
+        1029,
+        1030,
+        1035,
+        1036,
+        1037,
+        1038,
+        1039,
+        1040,
+        1041,
+        1042
+      ],
+      "pcm_equal": false,
+      "first_pcm_difference": 741
+    }
+  }
+}
