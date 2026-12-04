@@ -169,6 +169,138 @@
       "recipe": "60 seconds active full wet plus accepted editor changes, held-note transitions, and concurrent USB/MIDI/clock traffic; keep the existing controller and live wet tails. Prove the applied DSP targets and consumed service events, not only delivery logs.",
       "active_duration_ms": 60000,
       "min_dma_scored_halves": 5170
+    },
+    {
+      "id": "elite-held-657-867",
+      "model": "elite",
+      "programs": [
+        657,
+        867
+      ],
+      "recipe": "Mirror base held-867-657; mirror paired events as well as presets; preserve full held dense scene",
+      "guest_duration_ms": 8500,
+      "min_dma_scored_halves": 600
+    },
+    {
+      "id": "elite-performance60-867-827",
+      "model": "elite",
+      "programs": [
+        867,
+        827
+      ],
+      "recipe": "60 seconds active for prior heavy held oscillator/filter class. Six sounding voices per lane in dense plateaus, full factory wet tails and all arrangement layers. Mirror lane-associated input history, include sustained and live performance intervals.",
+      "active_duration_ms": 60000,
+      "min_dma_scored_halves": 5170
+    },
+    {
+      "id": "elite-performance60-827-867",
+      "model": "elite",
+      "programs": [
+        827,
+        867
+      ],
+      "recipe": "60 seconds active for prior heavy held oscillator/filter class. Six sounding voices per lane in dense plateaus, full factory wet tails and all arrangement layers. Mirror lane-associated input history, include sustained and live performance intervals.",
+      "active_duration_ms": 60000,
+      "min_dma_scored_halves": 5170
+    },
+    {
+      "id": "elite-performance60-867-657",
+      "model": "elite",
+      "programs": [
+        867,
+        657
+      ],
+      "recipe": "60 seconds active for prior heavy held oscillator/filter class. Six sounding voices per lane in dense plateaus, full factory wet tails and all arrangement layers. Mirror lane-associated input history, include sustained and live performance intervals.",
+      "active_duration_ms": 60000,
+      "min_dma_scored_halves": 5170
+    },
+    {
+      "id": "elite-performance60-657-867",
+      "model": "elite",
+      "programs": [
+        657,
+        867
+      ],
+      "recipe": "60 seconds active for prior heavy held oscillator/filter class. Six sounding voices per lane in dense plateaus, full factory wet tails and all arrangement layers. Mirror lane-associated input history, include sustained and live performance intervals.",
+      "active_duration_ms": 60000,
+      "min_dma_scored_halves": 5170
+    },
+    {
+      "id": "elite-authored-arp60-900-900",
+      "model": "elite",
+      "programs": [
+        900,
+        900
+      ],
+      "recipe": "60 seconds active authored sequencer/arpeggiator with full sound, kits, Chicago, BREAK and release tails. Verify authored step, gate, transport and retrigger events; record actual sounding voice count rather than assuming six input notes equals six voices.",
+      "active_duration_ms": 60000,
+      "min_dma_scored_halves": 5170
+    },
+    {
+      "id": "pro-held-657-867",
+      "model": "pro",
+      "programs": [
+        657,
+        867
+      ],
+      "recipe": "Mirror base held-867-657; mirror paired events as well as presets; preserve full held dense scene",
+      "guest_duration_ms": 8500,
+      "min_dma_scored_halves": 600
+    },
+    {
+      "id": "pro-performance60-867-827",
+      "model": "pro",
+      "programs": [
+        867,
+        827
+      ],
+      "recipe": "60 seconds active for prior heavy held oscillator/filter class. Six sounding voices per lane in dense plateaus, full factory wet tails and all arrangement layers. Mirror lane-associated input history, include sustained and live performance intervals.",
+      "active_duration_ms": 60000,
+      "min_dma_scored_halves": 5170
+    },
+    {
+      "id": "pro-performance60-827-867",
+      "model": "pro",
+      "programs": [
+        827,
+        867
+      ],
+      "recipe": "60 seconds active for prior heavy held oscillator/filter class. Six sounding voices per lane in dense plateaus, full factory wet tails and all arrangement layers. Mirror lane-associated input history, include sustained and live performance intervals.",
+      "active_duration_ms": 60000,
+      "min_dma_scored_halves": 5170
+    },
+    {
+      "id": "pro-performance60-867-657",
+      "model": "pro",
+      "programs": [
+        867,
+        657
+      ],
+      "recipe": "60 seconds active for prior heavy held oscillator/filter class. Six sounding voices per lane in dense plateaus, full factory wet tails and all arrangement layers. Mirror lane-associated input history, include sustained and live performance intervals.",
+      "active_duration_ms": 60000,
+      "min_dma_scored_halves": 5170
+    },
+    {
+      "id": "pro-performance60-657-867",
+      "model": "pro",
+      "programs": [
+        657,
+        867
+      ],
+      "recipe": "60 seconds active for prior heavy held oscillator/filter class. Six sounding voices per lane in dense plateaus, full factory wet tails and all arrangement layers. Mirror lane-associated input history, include sustained and live performance intervals.",
+      "active_duration_ms": 60000,
+      "min_dma_scored_halves": 5170
+    },
+    {
+      "id": "pro-authored-arp60-900-900",
+      "model": "pro",
+      "programs": [
+        900,
+        900
+      ],
+      "recipe": "60 seconds active authored sequencer/arpeggiator with full sound, kits, Chicago, BREAK and release tails. Verify authored step, gate, transport and retrigger events; record actual sounding voice count rather than assuming six input notes equals six voices.",
+      "active_duration_ms": 60000,
+      "min_dma_scored_halves": 5170
     }
   ]
 }
