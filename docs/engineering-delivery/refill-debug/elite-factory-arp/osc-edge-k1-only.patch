@@ -1,0 +1,19 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -437,6 +437,16 @@
+         if (p < UINT32_C(0x1ffffff0) || !(f > 0.0f)) return -1.0f;
+         return -1.0f + f * 2.0f;
+     }
++#if DNBOX_DIAG_S1_EDGE_ONCE
++    /* The K1 band-limited edge has already rejected the quiet path. Keep
++     * this early exit local so other waveforms retain their original path. */
++    if (k == 1) {
++        const float t = (float)p * (1.0f / Q32);
++        const float out = FM1_XIP_ENTRY(shape_morph)(1, f, t, dt);
++        *ph = p + step;
++        return out;
++    }
++#endif
+ #endif
+     float t = (float)*ph * (1.0f / Q32);
+     float y;
