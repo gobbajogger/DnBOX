@@ -18,3 +18,14 @@ The second pass used a passive observer. Checked all 19 selected guest sites aga
 - Guard still activates, both orders miss the 10.809 ms target, and audio parity after differently timed dropouts is not a valid sound-quality test. The change adds a branch to the nonzero gate path. Check representative kick/snare attacks and retriggers in native replay before a full minute or adoption; validate independently that these paths do not add new actual regressions.
 
 No timing, tail, buffer, scheduler, model or release settings were changed.
+
+## Explicit kick/snare retrigger screen
+
+Same short project and transport, with eight matched USB strikes on channel 11: normal and accented kick/snare pairs before the held chord and under heavy polyphony. Both images reached the actual kick and snare trigger entries in all four event windows; observed render-frame anchors were compared independently. Staged project, armed DMA cadence, capture length and live SRAM admission were checked; no flash or hardware write.
+
+| Order | Peak ms, control → candidate | Failed flips | XRUN | PCM |
+|---|---:|---:|---:|---|
+| Forward | 12.499 → 12.433 | Same 12 IDs | 6 → 6 | Byte-identical throughout |
+| Mirror | 12.124 → 11.969 | 8 → 8; e320/e323 recover, e324/e325 newly fail | 4 → 4 | Identical through half 321 |
+
+Forward's 10 actual trigger track/velocity/render-frame anchors match. Mirror's first two strike pairs match; the later two pairs land +512 rendered frames relative to control after the physical refill pattern diverges, despite identical sent USB events. This leaves their same-work comparison unqualified. The raw PCM difference first appears on half 322, after the physical refill streams first differ. Guard fires in all four captures. Retain the verified speed evidence without enabling the candidate or treating unchanged total failures as full parity.
