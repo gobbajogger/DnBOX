@@ -31,3 +31,18 @@ The old Pro executable was reproduced byte-for-byte from the archived source and
 The [quiet-only patch](archived-k0-quiet.patch) uses the archived conservative phase guard. It leaves the current cold helper for noisy edges and leaves the generic tags unchanged. It does not restore the older packed dispatcher, one-edge correction, or `ROOM_DIRECT_STATE`. Under the archived tape, this isolated candidate wins **1.672 ms** and **37** failed physical refill IDs, adds no new IDs, and reaches within **0.161 ms** and **11 failed refills** of the old packed build. PCM matches the current control until after the first control failed refill (control first failed 320; first differing PCM half 322). Same fixture/tape and verified SRAM on all arms; still analyze shifted physical arm epochs independently of logical event state. The unchanged release gate fails; current qualification of the unlike and no-admission cases is pending. This patch is recorded as a candidate, not enabled in the shared profile yet.
 
 [Quiet candidate replay](full-sram-827-archived-quiet.json) · [Repaired current control](full-sram-827-archive-timing.json).
+
+
+## Unlike / non-admitting qualification: not a universal gain
+
+All six arms passed the live SRAM gate, and each control/candidate pair received identical staged MIDI. The positive #657 route improves in either lane order. However, the generic-wide insertion is not safe to integrate as-is:
+
+| Current repaired Pro scene | Peak control → quiet-branch candidate | Independent misses | Control-first miss → first differing PCM half |
+| --- | ---: | ---: | ---: |
+| #657/#900 | 14.079 → 12.812 ms | 351 → 310 (41 recovered, no new physical IDs) | before half 820 |
+| #900/#657 | 14.069 → 13.136 ms | 352 → 338 (14 recovered, no new physical IDs) | 725 → 727 |
+| #867/#900 | 12.713 → 12.818 ms | **269 → 319** (73 new, 23 recovered physical IDs) | 725 → 741 |
+
+The latter is a repeatable issue to understand, not grounds to hide the positive results or to enable the variant globally. Pre-miss PCM has not shown a difference in these paired captures; bytes after independent DMA failure do not by themselves indicate a synthesis change. Observe actual waveform admission and productive core service on the late #867/#900 callback and isolate the check to the existing K0-only leaf to avoid adding work to every generic oscillator. That code path is separate from the accepted cold K0 helper. The flag remains off in the shared candidate.
+
+[Both unlike orders and fallback guard](archived-k0-quiet-cross-tests.json)
