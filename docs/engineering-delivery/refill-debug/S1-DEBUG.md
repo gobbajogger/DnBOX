@@ -63,14 +63,32 @@ On the original Pro V3 #867/#900 e218 final subspan, the same ELF and fixtures r
 | Other shared trig/exp helpers | 13.700 µs |
 | Unassigned inline instructions | 198.978 µs |
 
-The main oscillator pair is the largest assigned work **within this one voice scope**, not an estimate of what can be saved. Room and Phaser are separately measured parent-job siblings, not part of the table. Timing pressure remains larger than any one of these categories. Profile #900/#867 and compare a real change against matched note admissions before promoting it. No firmware changes were made.
+The main oscillator pair is the largest assigned work **within this one voice scope**, not an estimate of what can be saved. Room and Phaser are separately measured parent-job siblings, not part of the table. Timing pressure remains larger than any one of these categories. Compare a real change against matched note admissions in both preset orders before promoting it. No firmware changes were made.
 
 ### Reproduce the scoped instruction receipt
 
-1. Follow [REPLAY-RECOVERY.md](REPLAY-RECOVERY.md) for the public strict runner, then layer [passive-current.patch](passive-current.patch), [passive-span.patch](passive-span.patch), [passive-job-arg.patch](passive-job-arg.patch) and [passive-op-scope.patch](passive-op-scope.patch). Use strict costed mode, no JIT or TPROF; the replay used the forward V3 selector 24 and released this emulator observer as binary SHA-256 `0613259ac3a747ad94432ffdc4bdc8cb6194d8a149a4cc792561bbe456807b92`. Run without a timing map first, then with `DNBOX_TIMING_MAP` set to [op-forward.map](op-forward.map). `opcost` requires exactly one core-1 scope and one time window. It logs cost only while that function's matching return/SP frame is open, including its descendants, then emits one summary. Five receipt unit tests and ten independent DMA emulator unit tests passed.
+1. Follow [REPLAY-RECOVERY.md](REPLAY-RECOVERY.md) for the public strict runner, then layer [passive-current.patch](passive-current.patch), [passive-span.patch](passive-span.patch), [passive-job-arg.patch](passive-job-arg.patch) and [passive-op-scope.patch](passive-op-scope.patch). Use strict costed mode, no JIT or TPROF; the replay used the forward V3 selector 24 and released this emulator observer as binary SHA-256 `0613259ac3a747ad94432ffdc4bdc8cb6194d8a149a4cc792561bbe456807b92`. Run without a timing map first, then with `DNBOX_TIMING_MAP` set to [op-forward.map](op-forward.map). `opcost` requires exactly one core-1 scope and one time window. It logs cost only while that function's matching return/SP frame is open, including its descendants, then emits one summary. Six instruction-receipt unit tests, 28 offline bench tests in total, and ten independent DMA emulator unit tests passed.
 2. Run the receipt scorer using the two run directories and the original ELF:
    `python3 op_scope_receipt.py BASE OBS ELF 29725393583 29740186269 02006d3a 256`.
 3. For source line attribution, use the same firmware flags with only `-gline-tables-only` appended to the `s1c` unit in the diagnostic settings, profile `lane-op-source-map`. The debug ELF is never replayed. The final code sizes and VMAs matched and only four `.text` bytes in unrelated DNR3 code differed. `classify_op_scope.py` checks every observed PC's instruction bytes (up to six bytes) against the actual replay ELF before consulting debug lines, and refuses a mismatch. It combines conservative reviewed disassembly ranges with verified inline stacks. Untyped instructions remain unassigned. Run:
    `python3 classify_op_scope.py forward-op-receipt.json op-scope-map.json ORIGINAL_ELF_DIR DEBUG_ELF_DIR`.
 
 [Forward receipt](forward-op-receipt.json) · [Forward classifications](forward-op-classification.json)
+
+
+### Reversed presets: same target, different costs
+
+[Reverse receipt](reverse-op-receipt.json) · [Reverse classifications](reverse-op-classification.json) · [Reverse timing map](op-reverse.map)
+
+Replaying #900/#867 on the same Pro candidate reproduced all six strict artifacts against its own unobserved control, again matching the earlier strict baseline. The scoped core-1 job now renders a different preset. Both orders have 256 paired entries; two reverse calls begin and return at the same sampled global tick despite positive measured core-1 service, which is valid because global time is sampled at emulator slice boundaries. Elapsed global ticks are not a substitute for measured per-core service.
+
+| Generic voice in worker's final subspan | #867/#900 | #900/#867 |
+| --- | ---: | ---: |
+| Total modeled core-1 scope service | 1.869 ms | 1.902 ms |
+| Main oscillators | 0.656 ms | 0.450 ms |
+| FM | 0.228 ms | 0.228 ms |
+| Envelopes | 0.139 ms | 0.256 ms |
+| Sub oscillator | 0.079 ms | 0.131 ms |
+| Unassigned inline work | 0.199 ms | 0.275 ms |
+
+Oscillators are the largest assigned cost in both observed jobs, but the cheaper oscillator case still took longer overall. Its envelope and sub oscillator cost more, and it has additional unassigned inline work. This identifies load composition; it does not explain away the remaining lane/scheduling asymmetry, prove which optimization wins, or reduce the refill count. Reverse peak was 13.344 ms, with 350 failed refills, 175 XRUNs, and guard 1. Reverse instruction accounting differs from post-XIP scope service by -5,110 ticks (1.774 µs, 0.093%). Both order comparisons count actual charged instructions, not wall time at the developer's workstation.

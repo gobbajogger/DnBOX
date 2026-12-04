@@ -31,6 +31,10 @@ class BenchmarkReceiptTest(unittest.TestCase):
         self.assertEqual((1, 4040, 8, 4031, 1),
                          tuple(r[k] for k in ('calls','service_ticks','xip_ticks','base_op_ticks','boundary_residual_ticks')))
 
+    def test_accepts_same_global_slice_tick(self):
+        r = self.run_receipt(self.valid.replace("15 100 4040", "15 15 4040"))
+        self.assertEqual(r["service_ticks"],4040)
+
     def test_rejects_replay_difference(self):
         (self.observed/'pcm.raw').write_bytes(b'different')
         with self.assertRaisesRegex(ValueError, 'pcm.raw'):

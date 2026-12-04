@@ -1,0 +1,77 @@
+{
+  "replay_elf_sha256": "d3ff581d9b2c02169e7f4752910e6b7430e08d827d9b23c6504f652bd05e2f71",
+  "debug_elf_sha256": "6b8fbdb95e75a809a287de335a3f05658cbf7b554de832cf6bcf14988cd1ec9b",
+  "compared_pc_count": 612,
+  "bins": [
+    {
+      "name": "main_oscillator",
+      "ticks": 1296900,
+      "modeled_us": 450.312
+    },
+    {
+      "name": "unassigned_inline",
+      "ticks": 792704,
+      "modeled_us": 275.244
+    },
+    {
+      "name": "envelopes",
+      "ticks": 737280,
+      "modeled_us": 256.0
+    },
+    {
+      "name": "fm",
+      "ticks": 655872,
+      "modeled_us": 227.733
+    },
+    {
+      "name": "voice_control",
+      "ticks": 450048,
+      "modeled_us": 156.267
+    },
+    {
+      "name": "per_sample_filter",
+      "ticks": 391680,
+      "modeled_us": 136.0
+    },
+    {
+      "name": "sub_oscillator",
+      "ticks": 376320,
+      "modeled_us": 130.667
+    },
+    {
+      "name": "noise",
+      "ticks": 296448,
+      "modeled_us": 102.933
+    },
+    {
+      "name": "shared_lfo_helpers",
+      "ticks": 289536,
+      "modeled_us": 100.533
+    },
+    {
+      "name": "filter_coefficients",
+      "ticks": 105759,
+      "modeled_us": 36.722
+    },
+    {
+      "name": "amplitude_scaling",
+      "ticks": 64512,
+      "modeled_us": 22.4
+    },
+    {
+      "name": "shared_trig_helper",
+      "ticks": 17150,
+      "modeled_us": 5.955
+    },
+    {
+      "name": "shared_exp_helpers",
+      "ticks": 358,
+      "modeled_us": 0.124
+    },
+    {
+      "name": "filter_helpers",
+      "ticks": 256,
+      "modeled_us": 0.089
+    }
+  ]
+}

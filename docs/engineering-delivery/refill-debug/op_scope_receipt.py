@@ -51,7 +51,9 @@ def receipt(baseline, observed, elf, lo, hi, entry, expected_calls):
         raise ValueError("unclosed, empty or wrong number of scopes")
     if entries != [r[0] for r in spans]:
         raise ValueError("entry witness did not match returns")
-    if any(not (lo <= a < b <= hi and svc > xip >= 0) for a, b, svc, xip in spans):
+    # Core-1 guest wall ticks are slice-clock samples: positive service can
+    # legitimately start and finish at the same global tick.
+    if any(not (lo <= a <= b <= hi and svc > xip >= 0) for a, b, svc, xip in spans):
         raise ValueError("partial or invalid scope")
     if any(a[1] > b[0] for a, b in zip(spans, spans[1:])):
         raise ValueError("overlapping scopes")
