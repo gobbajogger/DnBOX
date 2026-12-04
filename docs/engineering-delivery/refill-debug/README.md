@@ -1,7 +1,8 @@
 # Refill diagnostic testbench: Stage 0 receipt comparator
 
 This is an offline diagnostic aid, not a raw trace collector or release gate. It
-takes two receipts from the independent DMA scorer and an aligned stage trace.
+compares two normalized receipts and converts the existing scored DMA / scheduler
+captures into that format.
 It never runs the firmware or device, and does not invent intervals when a
 marker is missing.
 
@@ -38,6 +39,29 @@ the refill miss.
   physical failures, but never marks a guarded sample or a single callback
   as a release pass.
 
+## Adapter for the existing scored captures
+
+After running the existing strict runner and its independent scorer, use:
+
+```sh
+python3 trace_receipt.py CONTROL_RUN_DIR CONTROL_SCORE.json CONTROL_MATCH.json > control.json
+python3 trace_receipt.py CANDIDATE_RUN_DIR CANDIDATE_SCORE.json CANDIDATE_MATCH.json > candidate.json
+python3 -c 'import json; print(json.dumps({k: json.load(open(k + ".json")) for k in ("control", "candidate")}))' > pair.json
+python3 refill_report.py pair.json
+```
+
+Each match file supplies `pair_key`, `logical_callback`, `event_anchor`,
+`guard_at_callback` (boolean), `physical_edge`, `job_start_tick`, and
+`job_arg` (the observed decimal value of the scheduler job word).
+The match is a separately established event/callback mapping, not inferred
+from ordinal equality. The adapter verifies hashes emitted by the existing
+scorer, the final post-boot epoch and cadence, the selected activation and its
+immediate retirement, and exactly one matching stage sequence. It attributes
+bank coverage at activation and any active write at that bank's retirement.
+It rejects inconclusive captures and does not reimplement the independent
+whole-run scorer. It reports a subspan start and final mix marker, not CPU
+utilization, inter-core waits, or IRQ attribution.
+
 ## Stage 1: one-command capture and causal comparison
 
 Use the existing strict paired Pro preset orders and independent DMA witness
@@ -58,5 +82,4 @@ for the missing half at callback 164 in the two natural preset orders, and
 does not misclassify the healthy comparison. Only propose a specific fix once
 a controlled replay distinguishes the time spent rendering from wait, IRQ,
 routing, packing or publication. Then repeat the same short screen to verify
-the effect before the full minute and unchanged release checks. Live probe
-integration and replay are not yet delivered by this script.
+the effect before the full minute and unchanged release checks. Full live per-core probe integration and a fresh replay on the pinned image have not yet been verified. The adapter tests use explicitly constructed trace rows in the legacy format, not a new emulator capture.
