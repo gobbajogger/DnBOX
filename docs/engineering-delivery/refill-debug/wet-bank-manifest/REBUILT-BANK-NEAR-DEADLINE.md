@@ -38,3 +38,13 @@ On the same stock rebuilt Pro series, both directions verified full wet before g
 An isolated host probe used the normal save/reload path and the same byte-identical projects, read the same stereo delay and room state that the native observer reads, and asserted the actual one or two held voices per lane before observing the return. The no-note control remained zero in both placements. In 256-sample blocks, #678 first showed right Delay at frame 29,440 (0.668 s) and left Delay at frame 58,880 (1.335 s), with either one or two seed notes (48 and 52, velocity 88). #190 returned earlier. At 1.25 s, #678 only showed right Delay in this isolated host case; the two-note case showed both Delay channels and one Room channel around 1.35 s. These findings justify one new strict capture with two notes at 3650 ms and the remaining four at 5150 ms, with no changes to the saved effect settings or admission gate. The host control is not native wet timing qualification.
 
 [Host onset log](wet-onset-host-verified.log) · [Host-only state probe](wet-onset-engine-host-only.patch.txt) · [Host fixture](wet-onset-host-fixture.c).
+
+## #111/#810 and the calibrated native retry
+
+The next distinct Pro pair reached actual six-plus-six wet load in both orders at frame 185344. The #111/#810 orientation's first full buffer and peak were 12.899 ms, with 266 independently missed halves of 669. Reversed, the first full buffer was 12.050 ms with 12.201 ms peak and 89 independently missed halves of 669. Guard applied later, so neither qualifies for release. The rebuilt Pro series now has eight distinct presets screened in both positions.
+
+[Forward score](proof-bank-rebuilt-pro-111-810.json) · [Reverse score](proof-bank-rebuilt-pro-810-111.json).
+
+The separate #678/#190 1.5-second warm-up still did not qualify. In the forward arm the native observer saw a small nonzero #678 Delay sample while only two voices were active, but the sampled Delay channels were both zero at the first six-plus-six callback (frame 196096). At the next fully wet callback the guard was already applied. Do not infer that the delay never ran or count this as full-load coverage. Both rejected arms retain the independent record, 231 and 278 failures of 669. A future investigation should measure within-callback wet energy and inspect note onset state before more timing-only warm-up changes.
+
+[Calibrated forward](proof-bank-calibrated-warm-pro-678-190.json) · [Calibrated reverse](proof-bank-calibrated-warm-pro-190-678.json).
