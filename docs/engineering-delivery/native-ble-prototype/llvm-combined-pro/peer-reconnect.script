@@ -1,0 +1,21 @@
+scan 2
+connect
+version
+features
+mtu 23
+discover
+subscribe
+midi 80 80 91 30 58
+wait 3
+terminate
+scan 3
+connect
+version
+features
+mtu 23
+discover
+subscribe
+midi 80 80 99 24 64
+wait 3
+midi 80 80 89 24 00
+terminate

@@ -1,0 +1,37 @@
+--- a/src/ble_central/mod.rs
++++ b/src/ble_central/mod.rs
+@@ -347,6 +347,11 @@
+ 
+     fn start_step(&mut self) -> Result<(), String> {
+         let step = self.script[self.step].clone();
++        // An explicit new attempt must await fresh air. Retain any failure
++        // it encounters after this step starts, not the previous link's.
++        if matches!(step, Step::Connect(_)) && self.link.is_none() {
++            self.closed = None;
++        }
+         let needs_link = !matches!(step, Step::Scan(_) | Step::Connect(_));
+         if step == Step::Vanish && self.connected() {
+             self.vanished_at_reports = self.adv_reports.len();
+@@ -470,3 +475,22 @@
+         }
+     }
+ }
++
++#[cfg(test)]
++mod reconnect_contract {
++    use super::*;
++
++    #[test]
++    fn explicit_new_connect_waits_for_an_advertisement_after_a_closed_link() {
++        let mut c=Central::new(CentralConfig::default(),vec![Step::Connect(LinkParams::default())]);
++        c.closed=Some("old link ended".into());
++        c.run_script();
++        assert_eq!(c.step,0);
++        assert!(c.closed.is_none());
++        assert!(c.results.is_empty());
++        c.closed=Some("new link failed".into());
++        c.run_script();
++        assert_eq!(c.step,1);
++        assert_eq!(c.results[0].outcome.as_deref(),Err(&"connection ended: new link failed".to_owned()));
++    }
++}
