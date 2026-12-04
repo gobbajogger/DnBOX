@@ -2922,6 +2922,17 @@ typedef struct {
 #endif
 } s1_room_span;
 
+#if DNBOX_DIAG_S1_ROOM_INLINE_HP
+static inline __attribute__((always_inline))
+float room_span_highpass(float *z, float x, float a1, float a4, float a5)
+{
+    const float t = fm_mac_sub(fm_mac_sub(x, a4, z[0]), a5, z[1]);
+    const float o = (fm_mac_sub(t, 2.0f, z[0]) + z[1]) * a1;
+    z[1] = z[0]; z[0] = t;
+    return o;
+}
+#endif
+
 static __attribute__((noinline))
 void finish_room_span(s1c *s, s1_room_span *span, const float *inl, const float *inr,
                       float *outl, float *outr, unsigned first, unsigned count)
@@ -2952,7 +2963,11 @@ void finish_room_span(s1c *s, s1_room_span *span, const float *inl, const float 
     float r0[2] = {s->r0[0],s->r0[1]}, r1[2] = {s->r1[0],s->r1[1]};
     int rk = s->rk;
 #endif
+#if DNBOX_DIAG_S1_ROOM_INLINE_HP
+#define highpass room_span_highpass
+#else
     __typeof__(&s1u_hp2) const highpass = S1_SETUP_ENTRY(s1u_hp2);
+#endif
 #if WAP_L0
     __typeof__(&s1u_widen_run) const widen_tick = S1_SETUP_ENTRY(s1u_widen_run);
 #endif
@@ -3084,6 +3099,9 @@ void finish_room_span(s1c *s, s1_room_span *span, const float *inl, const float 
 #undef cm
 #undef cr
 #undef cw
+#if DNBOX_DIAG_S1_ROOM_INLINE_HP
+#undef highpass
+#endif
 #undef room_committed_only
 }
 #endif
