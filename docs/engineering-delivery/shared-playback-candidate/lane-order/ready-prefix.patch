@@ -1,0 +1,101 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -2691,7 +2691,8 @@
+ /* Diagnostic: private renders first, then one owner commits the original mix order.
+  * Slot publications are disjoint; eng_stage remains committed mix only. */
+ static volatile uint8_t eng_diag_commit_phase, eng_diag_render_ready[3];
+-static uint8_t eng_diag_compare_fixed_pair;
++static uint8_t eng_diag_compare_fixed_pair, eng_diag_try_commit_c0;
++volatile uint32_t eng_diag_early_commits;
+ static int8_t eng_diag_render_status[2];
+ static uint32_t eng_diag_render_ticks[3];
+ volatile uint32_t eng_diag_commit_admits, eng_diag_commit_failures;
+@@ -3222,7 +3223,7 @@
+     } else if (j == JB_808) {
+         PROF_T(p8);
+ #if DNBOX_DIAG_LANE_ORDERED_COMMIT && !defined(X0X_HOST)
+-        if (eng_diag_commit_phase == 2u) {
++        if (eng_diag_commit_phase == 2u || (!core && eng_diag_try_commit_c0)) {
+             tk -= eng_diag_render_ticks[0];
+             active = d808_was_active;
+             goto diag_808_mix_only;
+@@ -3293,7 +3294,7 @@
+         bb[bv] = bl; bb[1 - bv] = br;                     /* bass B renders right-left, as always */
+         int status = 127;
+ #if DNBOX_DIAG_LANE_ORDERED_COMMIT && !defined(X0X_HOST)
+-        if (eng_diag_commit_phase == 1u) {
++        if (eng_diag_commit_phase == 1u && (core || !eng_diag_try_commit_c0)) {
+             status = bass_render_job(bv, core, (unsigned)n, bl, br);
+             eng_diag_render_status[bv] = (int8_t)status;
+             eng_diag_render_ticks[bv + 1] = plat_ticks24() - tk;
+@@ -3301,7 +3302,7 @@
+             eng_diag_render_ready[bv + 1] = 1u;
+             return 1;
+         }
+-        if (eng_diag_commit_phase == 2u) {
++        if (eng_diag_commit_phase == 2u || (!core && eng_diag_try_commit_c0)) {
+             status = eng_diag_render_status[bv];
+             tk -= eng_diag_render_ticks[bv + 1];
+         }
+@@ -3323,7 +3324,7 @@
+ #endif
+         if (status == 127
+ #if DNBOX_DIAG_LANE_ORDERED_COMMIT && !defined(X0X_HOST)
+-            && eng_diag_commit_phase != 2u
++            && eng_diag_commit_phase != 2u && (core || !eng_diag_try_commit_c0)
+ #endif
+         ) {
+             if (bv && !core && eng_early_b != 127) {
+@@ -3680,6 +3681,27 @@
+         tape_signal_seen = 1;
+     }
+ }
++#if DNBOX_DIAG_LANE_ORDERED_COMMIT && !defined(X0X_HOST)
++/* Do not trade a worker spin for a serialized final stage: commit only the
++ * ready prefix, still in order, while the other core finishes private work. */
++static __attribute__((noinline, minsize)) void diag_commit_ready_prefix(void)
++{
++    while (eng_stage >= 1u && eng_stage < 4u) {
++        const unsigned r = eng_stage - 1u;
++        if (!eng_diag_render_ready[r]) return;
++        eng_sync();
++        eng_diag_try_commit_c0 = 1u;
++        (void)FM1_DELAY_ENTRY(run_job)((int)(JB_808 + r), 0);
++        eng_diag_try_commit_c0 = 0u;
++        if (eng_stage != r + 2u) {
++            ++eng_diag_commit_failures;
++            return;
++        }
++        ++eng_diag_early_commits;
++    }
++}
++#endif
++
+ /* one stretch: the jobs split between the cores by plan_pick (see above), each mixed in the
+  * order one core always used (909, 808, bass A, bass B, break): the same sums either way */
+ FM1_DELAY_CODE(render_sub_jobs) static void render_sub_jobs(float *out_l, float *out_r, uint32_t n, uint32_t offset)
+@@ -3839,12 +3861,14 @@
+          * private bass. Do not retry RUNNING state on a failed handoff. */
+         ++eng_diag_commit_admits;
+         (void)FM1_DELAY_ENTRY(run_job)(JB_909, 0);
++        diag_commit_ready_prefix();
+         const int ours = (eng_c1_mask & (1u << JB_A)) ? JB_B : JB_A;
+         (void)FM1_DELAY_ENTRY(run_job)(ours, 0);
++        diag_commit_ready_prefix();
+         const int stopped = plat_cpu2_wait();
+         eng_c1_waited = stopped ? 2u : 1u;
+         eng_sync();
+-        if (stopped || eng_stage != 1u || eng_c1_next != JB_N ||
++        if (stopped || eng_stage < 1u || eng_stage > 4u || eng_c1_next != JB_N ||
+                        !eng_diag_render_ready[0] || !eng_diag_render_ready[1] ||
+                        !eng_diag_render_ready[2]) {
+             ++eng_diag_commit_failures;
+@@ -3852,7 +3876,7 @@
+             return;                      /* harness rejects this run; no source replay */
+         }
+         eng_diag_commit_phase = 2u;
+-        for (j = JB_808; j < JB_N; ++j)
++        for (j = JB_808 + (int)(eng_stage - 1u); j < JB_N; ++j)
+             (void)FM1_DELAY_ENTRY(run_job)(j, 0);
+         if (eng_stage != 4u) ++eng_diag_commit_failures;
+         eng_diag_commit_phase = 0u;

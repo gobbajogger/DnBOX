@@ -1,0 +1,190 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -2687,6 +2687,15 @@
+ static uint32_t eng_job_cost[JB_N];                    /* ticks per 256 frames when active */
+ static uint32_t eng_job_arg;                           /* this stretch's n, 808 mask and window offset */
+ static uint8_t eng_job_solo;
++#if DNBOX_DIAG_LANE_ORDERED_COMMIT && !defined(X0X_HOST)
++/* Diagnostic: private renders first, then one owner commits the original mix order.
++ * Slot publications are disjoint; eng_stage remains committed mix only. */
++static volatile uint8_t eng_diag_commit_phase, eng_diag_render_ready[3];
++static uint8_t eng_diag_compare_fixed_pair;
++static int8_t eng_diag_render_status[2];
++static uint32_t eng_diag_render_ticks[3];
++volatile uint32_t eng_diag_commit_admits, eng_diag_commit_failures;
++#endif
+ static uint8_t eng_c1_waited;                          /* core 0 has called plat_cpu2_wait this stretch */
+ static uint8_t eng_brk_mark;                           /* brk_midi_count before core 1 could add any */
+ /* same-block 808 split: BD+SD (a prefix of the mix, about 1.2 ms) on core 1,
+@@ -2956,7 +2965,11 @@
+ #if DNBOX_S1_WORK_SPLIT && X0X_S1C
+         extern void s1c_split_enable(void *, unsigned);
+         int can_split = !core && original_bass[bv].kind==ORIGINAL_SOUND_SYNTHONE &&
+-            plat_cpu2_busy()==0;
++            plat_cpu2_busy()==0
++#if DNBOX_DIAG_LANE_ORDERED_COMMIT && !defined(X0X_HOST)
++            && !eng_diag_compare_fixed_pair
++#endif
++            ;
+ #if ENG_PEER_CHICAGO
+         if (can_split && eng_peer_chicago == CHICAGO_A && eng_peer_chicago_phase != CHICAGO_PUBLISHED)
+             can_split = 0;
+@@ -2972,6 +2985,9 @@
+         /* With only the kits on the worker, both bass jobs run on core 0.
+          * Part B's workspace can host a voice job until this render returns. */
+         int lazy_split = !can_split && !core
++#if DNBOX_DIAG_LANE_ORDERED_COMMIT && !defined(X0X_HOST)
++            && !eng_diag_compare_fixed_pair
++#endif
+             && eng_c1_mask == ((1u << JB_909) | (1u << JB_808))
+             && (original_runtime_s1_early_ok(&original_bass[bv])
+ #if X0X_ARP_ENGINE && DNBOX_DIAG_ARP_LAZY_WORKER
+@@ -3205,6 +3221,13 @@
+         eng_stage = 1;
+     } else if (j == JB_808) {
+         PROF_T(p8);
++#if DNBOX_DIAG_LANE_ORDERED_COMMIT && !defined(X0X_HOST)
++        if (eng_diag_commit_phase == 2u) {
++            tk -= eng_diag_render_ticks[0];
++            active = d808_was_active;
++            goto diag_808_mix_only;
++        }
++#endif
+         d808_was_active = (uint8_t)(eng_808_split == 2u || drum808_active(&d808));
+         if (d808_was_active) {                            /* silent, it does nothing (and is not mixed) */
+             if (eng_808_split == 2u) {
+@@ -3244,6 +3267,15 @@
+             active = 0;
+             drum808_pan_settle(&d808);
+         }
++#if DNBOX_DIAG_LANE_ORDERED_COMMIT && !defined(X0X_HOST)
++        if (eng_diag_commit_phase == 1u) {
++            eng_diag_render_ticks[0] = plat_ticks24() - tk;
++            eng_sync();
++            eng_diag_render_ready[0] = 1u;
++            return 1;
++        }
++diag_808_mix_only:
++#endif
+         w0 = plat_ticks24();
+         if (stage_wait(1, core))
+             return 0;
+@@ -3260,6 +3292,20 @@
+         float *bb[NBASS];
+         bb[bv] = bl; bb[1 - bv] = br;                     /* bass B renders right-left, as always */
+         int status = 127;
++#if DNBOX_DIAG_LANE_ORDERED_COMMIT && !defined(X0X_HOST)
++        if (eng_diag_commit_phase == 1u) {
++            status = bass_render_job(bv, core, (unsigned)n, bl, br);
++            eng_diag_render_status[bv] = (int8_t)status;
++            eng_diag_render_ticks[bv + 1] = plat_ticks24() - tk;
++            eng_sync();
++            eng_diag_render_ready[bv + 1] = 1u;
++            return 1;
++        }
++        if (eng_diag_commit_phase == 2u) {
++            status = eng_diag_render_status[bv];
++            tk -= eng_diag_render_ticks[bv + 1];
++        }
++#endif
+ #if ENG_PEER_CHICAGO
+         if (!core && eng_peer_chicago == bv + 1) {
+ #if X0X_S1C && DNBOX_DIAG_IDLE_BREAK_EARLY && DNBOX_DIAG_BREAK_CHICAGO_OVERLAP
+@@ -3275,7 +3321,11 @@
+                 tk -= eng_peer_chicago_cost;
+         }
+ #endif
+-        if (status == 127) {
++        if (status == 127
++#if DNBOX_DIAG_LANE_ORDERED_COMMIT && !defined(X0X_HOST)
++            && eng_diag_commit_phase != 2u
++#endif
++        ) {
+             if (bv && !core && eng_early_b != 127) {
+                 status = eng_early_b;
+                 tk -= eng_early_b_cost;
+@@ -3542,7 +3592,7 @@
+         const uint32_t synths = second_synth_peer() & ok;
+         if (synths) {
+ #if defined(DNBOX_DIAG_S1_ROUTE_SELECTOR) && DNBOX_DIAG_S1_ROUTE_SELECTOR
+-            const uint32_t selector = eng_diag_s1_route;
++            const uint32_t selector = eng_diag_s1_route & 3u;
+             if (selector - 1u < 2u &&
+                 synths == (1u << JB_A | 1u << JB_B) &&
+                 original_bass[0].kind == ORIGINAL_SOUND_SYNTHONE &&
+@@ -3655,6 +3705,24 @@
+     original_rec_cancel_cut();                        /* both basses' recorder state: here, before the jobs */
+     m = plan_pick(n);
+     eng_c1_mask = (uint8_t)m;
++#if DNBOX_DIAG_LANE_ORDERED_COMMIT && !defined(X0X_HOST)
++    eng_diag_commit_phase = 0u;
++    eng_diag_compare_fixed_pair = (eng_diag_s1_route & 3u) != 0u;
++    if ((eng_diag_s1_route & 4u) &&
++        (m == ((1u << JB_808) | (1u << JB_A)) ||
++         m == ((1u << JB_808) | (1u << JB_B))) &&
++        original_runtime_s1_early_ok(&original_bass[0]) &&
++        original_runtime_s1_early_ok(&original_bass[1]) &&
++        !engine_bass_preset_pending(0) && !engine_bass_preset_pending(1)) {
++        unsigned quiet = 1u;
++        for (int p = 0; p < NPARTS; ++p)
++            if (bfx_hold[p] || busfx_settling(&bfx_st[p])) quiet = 0u;
++        if (quiet) {
++            for (int k = 0; k < 3; ++k) eng_diag_render_ready[k] = 0;
++            eng_diag_commit_phase = 1u;
++        }
++    }
++#endif
+     /* 808 stays on core 0 and core 1 has other work: move the BD+SD prefix */
+     eng_808_split = (uint8_t)(!(m & (1u << JB_808)) && m && drum808_active(&d808));
+ #ifndef X0X_HOST
+@@ -3727,6 +3795,9 @@
+     eng_sync();
+     if (m && !plat_cpu2_run(FM1_DELAY_ENTRY(core2_jobs), 0u)) {
+         eng_c1_mask = 0;                              /* one core: all of it here */
++#if DNBOX_DIAG_LANE_ORDERED_COMMIT && !defined(X0X_HOST)
++        eng_diag_commit_phase = 0u;
++#endif
+         eng_808_split = 0;
+         eng_808_body = 1;
+ #if ENG_PEER_CHICAGO
+@@ -3762,6 +3833,32 @@
+     eng_dbg_nsub++;
+     uint32_t w0 = plat_ticks24();
+ #endif
++#if DNBOX_DIAG_LANE_ORDERED_COMMIT && !defined(X0X_HOST)
++    if (eng_diag_commit_phase == 1u) {
++        /* 909 still mixes first; the peer never waits before starting its
++         * private bass. Do not retry RUNNING state on a failed handoff. */
++        ++eng_diag_commit_admits;
++        (void)FM1_DELAY_ENTRY(run_job)(JB_909, 0);
++        const int ours = (eng_c1_mask & (1u << JB_A)) ? JB_B : JB_A;
++        (void)FM1_DELAY_ENTRY(run_job)(ours, 0);
++        const int stopped = plat_cpu2_wait();
++        eng_c1_waited = stopped ? 2u : 1u;
++        eng_sync();
++        if (stopped || eng_stage != 1u || eng_c1_next != JB_N ||
++                       !eng_diag_render_ready[0] || !eng_diag_render_ready[1] ||
++                       !eng_diag_render_ready[2]) {
++            ++eng_diag_commit_failures;
++            eng_diag_commit_phase = 0u;
++            return;                      /* harness rejects this run; no source replay */
++        }
++        eng_diag_commit_phase = 2u;
++        for (j = JB_808; j < JB_N; ++j)
++            (void)FM1_DELAY_ENTRY(run_job)(j, 0);
++        if (eng_stage != 4u) ++eng_diag_commit_failures;
++        eng_diag_commit_phase = 0u;
++    } else
++#endif
++    {
+     for (j = 0; j < JB_N; j++)
+         if (!(eng_c1_mask & (1u << j)))
+             (void)FM1_DELAY_ENTRY(run_job)(j, 0);
+@@ -3775,6 +3872,7 @@
+         c1_take_over(JB_N + 1u);                      /* failed, or the host: the rest here */
+         PROF_ADD(PR_808, pt);                         /* core 0's wait for core 1 (as before) */
+     }
++    }
+ #if X0X_DEBUG
+     eng_dbg_wait += plat_ticks24() - w0;              /* now: core 0's whole job span */
+ #endif
