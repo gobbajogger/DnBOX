@@ -1,0 +1,40 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -863,6 +863,11 @@
+         if (s->prepared_voice.blend[0] != resonance) {
+             float bw = 0.0625f * s->sr * (exp2f(clampf(1.0f - resonance, 0.0f, 1.0f)) - 1.0f);
+             s->prepared_voice.blend[1] = 1.0f / tanf(3.14159265f * bw / s->sr);
++#if DNBOX_DIAG_S1_BP_GAIN_CACHE
++            /* Both coefficients only depend on the already-cached resonance. */
++            s->bp_cached_a1 = 1.0f / (1.0f + s->prepared_voice.blend[1]);
++            s->bp_cached_a5 = (s->prepared_voice.blend[1] - 1.0f) * s->bp_cached_a1;
++#endif
+             s->prepared_voice.blend[0] = resonance;
+         }
+         float cc = s->prepared_voice.blend[1];
+@@ -892,8 +897,13 @@
+         } else
+ #endif
+         d = 2.0f * S1_BP_COS(angle);
++#if DNBOX_DIAG_S1_BP_GAIN_CACHE && DNBOX_DIAG_STEADY_VOICE
++        const float a1 = s->bp_cached_a1;
++        v->ka1 = a1; v->ka4 = -cc * d * a1; v->ka5 = s->bp_cached_a5;
++#else
+         float a1 = 1.0f / (1.0f + cc);
+         v->ka1 = a1; v->ka4 = -cc * d * a1; v->ka5 = (cc - 1.0f) * a1;
++#endif
+     } else {
+         float cc = tanf(3.14159265f * cut / s->sr), a1 = 1.0f / (1.0f + 1.41421356f * cc + cc * cc);
+         v->ka1 = a1; v->ka4 = 2.0f * (cc * cc - 1.0f) * a1; v->ka5 = (1.0f - 1.41421356f * cc + cc * cc) * a1;
+--- a/firmware/src/dsp/s1c/s1c.h
++++ b/firmware/src/dsp/s1c/s1c.h
+@@ -176,6 +176,9 @@
+ #if DNBOX_DIAG_S1_BP_COS_CACHE
+     float bp_last_angle, bp_last_d;
+ #endif
++#if DNBOX_DIAG_S1_BP_GAIN_CACHE && DNBOX_DIAG_STEADY_VOICE
++    float bp_cached_a1, bp_cached_a5;
++#endif
+     /* fx */
+     s1u_crush crush; s1u_phaser ph; float pan_ph;
+     float dlp[2][5], hp_y[2][2], cmp[3][2][4];
