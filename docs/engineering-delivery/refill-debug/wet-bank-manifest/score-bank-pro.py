@@ -12,17 +12,30 @@ sys.path[:0]=[str(docs/'native-ble-prototype/integrated-good'),
 from dma_score import score_dma_trace
 from native_load_profiles import verify_project_seed
 
-def measure(p,q,model="pro"):
-    assert model in ("pro","elite")
-    d=root/f'bank-{model}-{p}-{q}'
+def select_artifacts(p,q,model,arm):
+    if arm is None and model=='elite':
+        return (root/f'bank-{model}-{p}-{q}',root/'stock-elite/smk37-elite/x0x.elf',
+            'de79f6736422b6e25736062d9df0267f1ff33c8067684cb4e4bd1e7da8e42f57',
+            '969777deee7961e5815d4d165ededd14d700f5cb55742eba8cdd4437e77a83af')
+    if arm is not None and (model!='pro' or sorted((p,q))!=[303,649] or arm not in ('stock','candidate')):
+        raise ValueError('corrected-reference images are pinned only for the Pro 303/649 comparison')
+    if model!='pro':
+        raise ValueError('unsupported board')
+    if arm=='candidate':
+        return (root/f'bank-peer-reference-{arm}-{p}-{q}',root/'candidate-pro/smk37/x0x.elf',
+            '2beef86e83a069ee334869eee77bd817e915e6a6d3fb8ccaa13b383c9dfc88d8',
+            '8aa84e321f1f05d5a802aea49257490c65a4c28641525e0288c65f229961ea8b')
+    return (root/(f'bank-peer-reference-stock-{p}-{q}' if arm else f'bank-pro-{p}-{q}'),
+        root/'stock-pro/smk37/x0x.elf','2f2783bfefcd60ca7f96fa760d2ca8bdd564785bfe04903f9e399c49b23ebe69',
+        'f42f3fce6a5d631d5fa00cbff6d437c242f8f6a35fab132bb547882dc962eeb7')
+
+def measure(p,q,model="pro",arm=None):
+    d,elf,elf_digest,fw_digest=select_artifacts(p,q,model,arm)
     fixture=root/f'fixture/STRESS_POLYWET-{p}-{q}.objects'
     stager=d/'stage.txt'
     stage=stager.read_text().split()
     hash_file=lambda f:sha256(f.read_bytes()).hexdigest()
-    assert hash_file(root/'stock-pro/smk37/x0x.elf')=='2f2783bfefcd60ca7f96fa760d2ca8bdd564785bfe04903f9e399c49b23ebe69'
-    expected_fw={'pro':'f42f3fce6a5d631d5fa00cbff6d437c242f8f6a35fab132bb547882dc962eeb7',
-                 'elite':'969777deee7961e5815d4d165ededd14d700f5cb55742eba8cdd4437e77a83af'}
-    assert hash_file(d/'run.fwsc')==expected_fw[model]
+    assert hash_file(elf)==elf_digest and hash_file(d/'run.fwsc')==fw_digest
     assert hash_file(root/'fixture/s1-906.pack')=='d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43'
     assert stage[2:]==['ctl','a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984',
                       'project',hash_file(fixture),'input',hash_file(d/'flash.bin')]
@@ -30,7 +43,7 @@ def measure(p,q,model="pro"):
     log=(d/'run.log').read_text();assert 'flash: 0 erases / programs' in log
     ram=(d/'ram').read_bytes()
     symbols={}
-    for raw in subprocess.check_output(['readelf','-sW',root/'stock-pro/smk37/x0x.elf'],text=True).splitlines():
+    for raw in subprocess.check_output(['readelf','-sW',elf],text=True).splitlines():
         row=raw.split()
         if len(row)==8 and row[0].endswith(':') and row[3]=='OBJECT':
             symbols[row[7]]=(int(row[1],16)-0x1c00000,int(row[2],0))
@@ -82,6 +95,9 @@ def measure(p,q,model="pro"):
         playback_peak_us=max(r[4] for r in e),firmware_late=struct.unpack('<13I',region('x0x_dbg',52))[5],
         guard_count=struct.unpack('<I',region('eng_guard_count',4))[0],dma={**dma},
         pcm_sha256=hash_file(d/'pcm.raw'), witness_sha256=hash_file(d/'dma.jsonl'))
+    if arm:
+        result.update(emulator='corrected strict peer reference',firmware_arm=arm,
+            elf_sha256=elf_digest,staged_fwsc_sha256=fw_digest)
     if full:
         s=start[full[2]]
         edge=[r for r in flips if r['scheduled_tick']==s[9]]; assert len(edge)==1 and edge[0]['active_half']==(s[8]^1)
@@ -96,5 +112,6 @@ if __name__=='__main__':
     parser.add_argument('p',type=int)
     parser.add_argument('q',type=int)
     parser.add_argument('--model',choices=('pro','elite'),default='pro')
+    parser.add_argument('--peer-reference',choices=('stock','candidate'))
     args=parser.parse_args()
-    print(json.dumps(measure(args.p,args.q,args.model)))
+    print(json.dumps(measure(args.p,args.q,args.model,args.peer_reference)))
