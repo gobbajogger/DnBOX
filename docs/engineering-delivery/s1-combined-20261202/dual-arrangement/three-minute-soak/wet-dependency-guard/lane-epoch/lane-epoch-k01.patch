@@ -1,0 +1,342 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1110,6 +1110,293 @@
+ #define S1_FRAME_NOISE_PASS(value)
+ #endif
+ 
++#if DNBOX_DIAG_STEADY_VOICE && DNBOX_DIAG_S1_INLINE_DISPATCH && DNBOX_DIAG_S1_SAMPLE_GROUP && defined(S1_GENERIC_MORPH_CACHE) && DNBOX_DIAG_S1_FRAME_NOISE_LFO
++static inline __attribute__((always_inline)) void voice_epoch_control(
++        s1c *s, s1c_voice *v, int prepared, int steady_edge)
++{
++#if DNBOX_DIAG_STEADY_VOICE
++    (void)steady_edge;
++#endif
++#if DNBOX_DIAG_STEADY_VOICE
++#if S1_GENERIC_MORPH_CACHE
++    const unsigned mode = prepared ? 0u : s->prepared_voice.mode_flags;
++    int mono = (int)(mode & 1u);
++    int ft = prepared ? 0 : s->prepared_voice.filter_type;
++#else
++    int mono = prepared ? 0 : P(MONO) > 0.0f;
++    int ft = prepared ? 0 : (int)P(FTYPE);
++#endif
++#else
++    int mono = P(MONO) > 0.0f, ft = (int)P(FTYPE);
++#endif
++    /* Held attack and decay use the same recurrence as the generic envelope.
++     * Keep threshold changes in sample order and take the generic edge path. */
++#if DNBOX_DIAG_S1_STEADY_EDGE
++    if (steady_edge) {
++        /* Span admission proved these drives cannot change before the next
++         * block. Preserve the different held and release recurrences. */
++        if (v->stage == 2) {
++            v->ea.prev = v->ef.prev = v->gate;
++            v->amp = v->ea.y = v->amp_drive + v->ea.a * v->ea.y;
++            v->fenv = v->ef.y = v->filter_drive + v->ef.a * v->ef.y;
++        } else {
++            v->amp = v->ea.y = fm_mac_add(v->amp_drive, v->ea.a, v->ea.y);
++            v->fenv = v->ef.y = fm_mac_add(v->filter_drive, v->ef.a, v->ef.y);
++        }
++    } else
++#endif
++#if S1_GENERIC_MORPH_CACHE
++    if (!prepared && (v->fold_stage & 0x7fu) == 3u) {
++        v->amp = v->ea.y = fm_mac_add(v->amp_drive, v->ea.a, v->ea.y);
++        v->fenv = v->ef.y = v->filter_drive + v->ef.a * v->ef.y;
++    } else
++#endif
++#if DNBOX_DIAG_S1_GENERIC_ENV_COLD && S1_GENERIC_MORPH_CACHE
++    if (!prepared)
++        voice_generic_env_slow(s, v);
++    else
++#endif
++    if (v->gate == 1.0f && v->ea.prev == 1.0f && v->ef.prev == 1.0f &&
++        (v->ea.mode == E_ATK || v->ea.mode == E_DEC) &&
++        (v->ef.mode == E_ATK || v->ef.mode == E_DEC)) {
++        int ea_atk = v->ea.mode == E_ATK, ef_atk = v->ef.mode == E_ATK;
++        v->amp = v->ea.y = fm_mac_add((1.0f - v->ea.a) * (ea_atk ? 1.0f : P(AS)), v->ea.a, v->ea.y);
++        if (ea_atk && v->ea.y > 0.99f) {
++            v->ea.mode = E_DEC;
++#if DNBOX_DIAG_STEADY_VOICE
++            v->ea.a = pole(clampf(P(AD) * (prepared ? 1.0f : VLFO10(LDEC)), 0.005f, 2.0f), s->sr);
++#else
++            v->ea.a = pole(clampf(P(AD) * VLFO10(LDEC), 0.005f, 2.0f), s->sr);
++#endif
++        }
++#if DNBOX_DIAG_PREPARED_MAC && DNBOX_DIAG_STEADY_VOICE
++        if (prepared)
++            v->fenv = v->ef.y = fm_mac_add((1.0f - v->ef.a) * (ef_atk ? 1.0f : P(FS)), v->ef.a, v->ef.y);
++        else
++#endif
++            v->fenv = v->ef.y = (1.0f - v->ef.a) * (ef_atk ? 1.0f : P(FS)) + v->ef.a * v->ef.y;
++        if (ef_atk && v->ef.y > 0.99f) {
++            v->ef.mode = E_DEC;
++            v->ef.a = pole(P(FD), s->sr);
++        }
++#if DNBOX_DIAG_PREPARED_LEAVES
++    } else if (v->gate == 0.0f && v->ea.prev == 0.0f && v->ef.prev == 0.0f &&
++               v->ea.mode == E_REL && v->ef.mode == E_REL) {
++        v->amp = release_env(&v->ea, v->gate, P(AS));
++        v->fenv = release_env(&v->ef, v->gate, P(FS));
++#endif
++    } else {
++#if DNBOX_DIAG_STEADY_VOICE
++        float decay = clampf(P(AD) * (prepared ? 1.0f : VLFO10(LDEC)), 0.005f, 2.0f);
++        v->amp = env_step(&v->ea, v->gate, P(AA), decay, P(AS), P(AR), s->sr);
++#else
++        v->amp = env_step(&v->ea, v->gate, P(AA), clampf(P(AD) * VLFO10(LDEC), 0.005f, 2.0f), P(AS), P(AR), s->sr);
++#endif
++        v->fenv = env_step(&v->ef, v->gate, P(FA), P(FD), P(FS), P(FR), s->sr);
++    }
++#if DNBOX_DIAG_S1_STEADY_EDGE
++    if (--v->kc <= 0 && !steady_edge) {
++#else
++    if (--v->kc <= 0) {
++#endif
++#if DNBOX_DIAG_S1_OUTLINE_KR && DNBOX_DIAG_STEADY_VOICE
++        if (prepared) voice_update_prepared_controls(s, v);
++        else
++#endif
++#if DNBOX_DIAG_STEADY_VOICE
++            voice_update_controls(s, v, prepared, mono, ft);
++#else
++            voice_update_controls(s, v, 0, mono, ft);
++#endif
++    }
++}
++static inline __attribute__((always_inline)) float voice_epoch_osc(
++        s1c *s, s1c_voice *v, int prepared)
++{
++    const unsigned mode=prepared ? 0u : s->prepared_voice.mode_flags;
++#if S1_GENERIC_MORPH_CACHE
++    int bl = prepared ? P(BLE) > 0.0f : (int)(mode & 2u);
++#else
++    int bl = P(BLE) > 0.0f;
++#endif
++    float y;
++#if DNBOX_DIAG_STEADY_VOICE
++    if (prepared) {
++        float osc1 = prepared_pulse_saw(&v->ph[0], v->osc_step[0], s->prepared_voice.blend[0]);
++        float osc2 = prepared_pulse_saw(&v->ph[1], v->osc_step[1], s->prepared_voice.blend[1]);
++        float o1 = osc1 * v->vamp * P(VOL1), o2 = osc2 * v->vamp * P(VOL2);
++        y = fm_mac_add((1.0f - v->kbal) * o1, v->kbal, o2);
++    } else
++#endif
++#if S1_GENERIC_MORPH_CACHE
++        y = osc_pair(s, v, bl);
++#else
++        y = osc_pair(v, P(I1), P(I2), P(VOL1), P(VOL2), bl);
++#endif
++    return y;
++}
++static inline __attribute__((always_inline)) float voice_epoch_finish(
++        s1c *s, s1c_voice *v, int prepared, int steady_edge, float frame_noise_lfo, float y)
++{
++    const unsigned mode=prepared ? 0u : s->prepared_voice.mode_flags;
++    const int ft=prepared ? 0 : s->prepared_voice.filter_type;
++#if DNBOX_DIAG_PREPARED_LEAVES
++#define VOICE_SINE(phase) s1u_sin_inline(phase)      /* s1u_sin is this same table read */
++#else
++#define VOICE_SINE(phase) sine_t(phase)
++#endif
++    S1C_STEADY_FENCE(y);
++    S1C_EDGE_FENCE(y);
++#if DNBOX_DIAG_S1_SQUARE_SUB_SIGN && S1_GENERIC_MORPH_CACHE && DNBOX_DIAG_PREPARED_LEAVES
++    if (mode & 4u) {
++        const uint32_t phase = v->ph[2];
++        v->ph[2] += v->sub_step;
++        /* The shared sine's signed zero crossings are exact. Even with
++         * separate binary32 rounding the final positive fraction is >0. */
++        y += phase - 1u < UINT32_C(0x7fffffff) ? P(SUBV) : -P(SUBV);
++    } else
++#endif
++    {
++    float sub = VOICE_SINE(v->ph[2]);
++    v->ph[2] += v->sub_step;
++#if DNBOX_DIAG_STEADY_VOICE
++#if DNBOX_DIAG_PREPARED_MAC
++    if (prepared)
++        y = fm_mac_add(y, sub * v->vamp * P(SUBV), 3.0f);
++    else
++#endif
++#if S1_GENERIC_MORPH_CACHE
++    y += (mode & 4u) ?
++#else
++    y += !prepared && P(SUBSQ) != 0.0f ?
++#endif
++ (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
++    }
++    if (prepared || P(FMV) != 0.0f) {
++#else
++    y += P(SUBSQ) != 0.0f ? (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
++    }
++    if (P(FMV) != 0.0f) {
++#endif
++        S1C_STEADY_FENCE(y);
++        S1C_EDGE_FENCE(y);
++        /* At zero modulation index the two oscillators advance by the same
++         * step. This includes FM patches that still mix the carrier. */
++        uint32_t carrier_step = v->fm_step;
++        if (!(v->kidx == 0.0f && v->kff > 0.0f && v->kff <= 0.5f * s->sr)) {
++            float mod = VOICE_SINE(v->mph) * v->kff;
++#if DNBOX_DIAG_PREPARED_MAC && DNBOX_DIAG_STEADY_VOICE
++            float dt = (prepared ? fm_mac_add(v->kff, mod, v->kidx) : v->kff + mod * v->kidx) / s->sr;
++#else
++            float dt = (v->kff + mod * v->kidx) / s->sr;
++#endif
++#if DNBOX_DIAG_PREPARED_LEAVES
++            carrier_step = prepared ? prepared_phase_inc(dt) : ph_inc(dt);
++#else
++            carrier_step = ph_inc(dt);
++#endif
++        }
++        v->mph += v->fm_step;
++        float carrier = VOICE_SINE(v->cph) * v->vamp;
++#if DNBOX_DIAG_PREPARED_MAC && DNBOX_DIAG_STEADY_VOICE
++        if (prepared) y = fm_mac_add(y, carrier, P(FMV));
++        else
++#endif
++            y += carrier * P(FMV);
++        v->cph += carrier_step;
++    }
++#undef VOICE_SINE
++    S1C_STEADY_FENCE(y);
++#if DNBOX_DIAG_STEADY_VOICE
++    if (prepared || P(NOISEV) != 0.0f) {
++        s->rnd = noise_next(s->rnd);
++#if DNBOX_DIAG_S1_FRAME_NOISE_LFO
++        float level = prepared ? 1.0f : frame_noise_lfo;
++#else
++        float level = prepared ? 1.0f : VLFO10(LNOISE);
++#endif
++        float noise = ((float)(int32_t)s->rnd * (1.0f / 2147483648.0f)) * v->vamp;
++#if DNBOX_DIAG_PREPARED_MAC
++        if (prepared) y = fm_mac_add(y, noise, P(NOISEV));
++        else
++#endif
++            y += noise * P(NOISEV) * level;
++    }
++#else
++    if (P(NOISEV) != 0.0f) {
++        s->rnd = noise_next(s->rnd);
++        y += ((float)(int32_t)s->rnd * (1.0f / 2147483648.0f)) * v->vamp * P(NOISEV) * VLFO10(LNOISE);
++    }
++#endif
++    y *= v->amp * v->kkey;
++    S1C_STEADY_FENCE(y);
++    float fo;
++#if DNBOX_DIAG_LOWCUT_KERNEL
++    if (!steady_edge && prepared && v->folded_pole > 0.0f && s->prepared_voice.active == 2)
++        fo = prepared_ladder_fold(v->lp, y, v->folded_pole, v->kfb);
++    else
++#endif
++#if DNBOX_DIAG_INLINE_PREPARED_LADDER && DNBOX_DIAG_STEADY_VOICE && !DNBOX_DIAG_LOWCUT_KERNEL
++    if (prepared) fo = s1u_ladder_inline(v->lp, y, v->kA, v->kfb);
++    else
++#endif
++#if DNBOX_DIAG_S1_STEADY_EDGE
++    if (steady_edge) fo = s1u_ladder_inline(v->lp, y, v->kA, v->kfb);
++    else
++#endif
++#if DNBOX_DIAG_STEADY_VOICE
++    if (ft == 0) fo = prepared ? ladder(v->lp, y, v->kA, v->kfb)
++                               : s1u_ladder_inline(v->lp, y, v->kA, v->kfb);   /* s1u_ladder's body */
++#else
++    if (ft == 0) fo = ladder(v->lp, y, v->kA, v->kfb);
++#endif
++    else if (ft == 2) fo = hp2(v->bq, y, v->ka1, v->ka4, v->ka5);
++    else {
++        float t = y - v->ka4 * v->bq[0] - v->ka5 * v->bq[1];
++        fo = t * v->ka1 - v->ka1 * v->bq[1];
++        v->bq[1] = v->bq[0]; v->bq[0] = t;
++    }
++    return fm_mac_add(y, P(FMIX), fo - y);
++}
++static inline __attribute__((always_inline)) float voice_run_kernel_mode(
++        s1c *s, s1c_voice *v, int prepared, int steady_edge, float frame_noise_lfo)
++{
++    voice_epoch_control(s,v,prepared,steady_edge);
++    float y=voice_epoch_osc(s,v,prepared);
++    return voice_epoch_finish(s,v,prepared,steady_edge,frame_noise_lfo,y);
++}
++static inline __attribute__((always_inline)) int s1c_osc_epoch_plain_kind(int tag)
++{
++    return (unsigned)tag <= 4u && !(tag & 1) ? (tag >> 1) : -1;
++}
++static __attribute__((noinline)) S1_GENERIC_CODE(s1c_osc_epoch_column) void s1c_osc_epoch_column(
++        const s1c *s, s1c_voice *voices, unsigned active, unsigned count, unsigned which, float *out)
++{
++    const int tag=s->prepared_voice.osc_kind[which];
++    const float f=s->prepared_voice.osc_frac[which], vol=which ? P(VOL2) : P(VOL1);
++    const int bl=(int)(s->prepared_voice.mode_flags & 2u);
++#define S1_EPOCH_PLAIN_CASE(k) \
++    for (unsigned j=0;j<count;++j) if (active & (1u<<j)) { \
++        s1c_voice *v=&voices[j]; \
++        const uint32_t p=v->ph[which]; \
++        const float q=shape_morph_plain(k,f,(float)p * (1.0f / Q32)); \
++        v->ph[which]+=v->osc_step[which]; \
++        out[j]=q * v->vamp * vol; \
++    }
++    switch(s1c_osc_epoch_plain_kind(tag)) {
++    case 0: S1_EPOCH_PLAIN_CASE(0); return;
++    case 1: S1_EPOCH_PLAIN_CASE(1); return;
++    default:
++        for (unsigned j=0;j<count;++j) if(active & (1u<<j)) {
++            s1c_voice *v=&voices[j];
++            out[j]=morph_decoded(&v->ph[which],v->osc_dt[which],tag,f,bl,
++                                 v->osc_step[which] S1_TAG_ARG(1)) * v->vamp * vol;
++        }
++        return;
++    }
++#undef S1_EPOCH_PLAIN_CASE
++}
++#else
+ #if DNBOX_DIAG_STEADY_VOICE
+ static inline __attribute__((always_inline)) float voice_run_kernel_mode(s1c *s, s1c_voice *v,
+                                                                         int prepared, int steady_edge S1_FRAME_NOISE_PARAM)
+@@ -1349,6 +1636,7 @@
+     }
+     return fm_mac_add(y, P(FMIX), fo - y);
+ }
++#endif
+ #if DNBOX_DIAG_STEADY_VOICE
+ #define voice_run_kernel(s, v, prepared) voice_run_kernel_mode(s, v, prepared, 0 \
+     S1_FRAME_NOISE_PASS((prepared) || P(NOISEV) == 0.0f ? 1.0f : VLFO10(LNOISE)))
+@@ -1461,6 +1749,29 @@
+      * The worker owns a separate copy. Reuse only the scalar lookup. */
+     const float noise_lfo = P(NOISEV) != 0.0f ? VLFO10(LNOISE) : 1.0f;
+ #endif
++#if DNBOX_DIAG_STEADY_VOICE && DNBOX_DIAG_S1_INLINE_DISPATCH && DNBOX_DIAG_S1_SAMPLE_GROUP && defined(S1_GENERIC_MORPH_CACHE) && DNBOX_DIAG_S1_FRAME_NOISE_LFO
++    {
++        const unsigned count=grouped ? S1C_VOICES : 1u;
++        unsigned active=0;
++        float columns[2][S1C_VOICES];
++        for (unsigned j=0;j<count;++j) if(!grouped || (v[j].root!=-1 && v[j].stage)) {
++            active |= 1u<<j;
++            voice_epoch_control(s,&v[j],0,0);
++        }
++        if (!active) return sum;
++#pragma clang loop unroll(disable)
++        for (unsigned osc=0;osc<2;++osc)
++            s1c_osc_epoch_column(s,v,active,count,osc,columns[osc]);
++        for (unsigned j=0;j<count;++j) if(active & (1u<<j)) {
++            const float k=v[j].kbal;
++            const float m=fm_mac_add((1.0f-k)*columns[0][j],k,columns[1][j]);
++            const float term=voice_epoch_finish(s,&v[j],0,0,noise_lfo,m);
++            if (!grouped) return term;
++            sum+=term;
++        }
++        return sum;
++    }
++#else
+     for (; v < end; ++v) {
+         if (grouped && (v->root == -1 || !v->stage)) continue;
+ #if DNBOX_DIAG_S1_FRAME_NOISE_LFO
+@@ -1472,6 +1783,7 @@
+         sum += term;
+     }
+     return sum;
++#endif
+ #else
+     return voice_run_kernel(s, v, 0);
+ #endif
