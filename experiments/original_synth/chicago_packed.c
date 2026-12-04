@@ -8,7 +8,18 @@ static uint16_t u16(const uint8_t *p){return (uint16_t)p[0]|(uint16_t)((uint16_t
 static uint32_t u32(const uint8_t *p){return (uint32_t)u16(p)|((uint32_t)u16(p+2)<<16);}
 static __attribute__((noinline)) uint32_t chicago_fast32_lookup(const unsigned char *t,unsigned idx){
     unsigned i=idx&127,ns=u16(t+2);
+#if DNBOX_DIAG_CHICAGO_TABLE_FIXED64
+    unsigned off=u16(t+4+(idx>>7)*2),poly_i=i;
+    const uint8_t *p=t+4+2*ns+(off&0x7fffu);
+    if (off&0x8000u) {
+        p+=1+(i>=64u ? *p : 0);
+        i&=63u;
+        poly_i=2u*i;
+    }
+#else
     const uint8_t *p=t+4+2*ns+u16(t+4+(idx>>7)*2);
+    const unsigned poly_i=i;
+#endif
 #if X0X_CHICAGO_FOLD_RESIDUAL_MIN
     /* Fold the lossless residual minimum into the unsigned base offline.
      * Base + lo was already reduced modulo 2^32 by the old decoder. */
@@ -28,7 +39,7 @@ static __attribute__((noinline)) uint32_t chicago_fast32_lookup(const unsigned c
         coefficients[j]=(int32_t)((z>>1)^(0u-(z&1u)));
     }
     int32_t v=coefficients[degree];
-    for(unsigned j=degree;j>0;j--)v=coefficients[j-1]+((v*(int32_t)i)>>7);
+    for(unsigned j=degree;j>0;j--)v=coefficients[j-1]+((v*(int32_t)poly_i)>>7);
     if(q)v=(v+(int32_t)(1u<<(q-1)))>>q;
     unsigned bit=i*width,shift=bit&7,rem=width;
     uint32_t z=0;

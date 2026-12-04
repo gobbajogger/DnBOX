@@ -312,12 +312,26 @@ def generate():
         fcntl.flock(_gen_lock.fileno(), fcntl.LOCK_UN)
         _gen_lock.close()
 
+def _chicago_fixed64():
+    return os.environ.get("DNBOX_DIAG_CHICAGO_TABLE_FIXED64") == "1"
+
+
 def _generate_locked():
     """Body of generate(), called with GEN/.generate.lock held."""
     if BOARD == "smk37" and MODEL in ("elite", "pro"):
-        import gen_chicago_fast32
-        gen_chicago_fast32.generate(SRC / "experiments/original_synth/chicago_packed_private.h",
-                                    GEN, fold_lo=True)
+        if _chicago_fixed64():
+            # A source overlay may share imported helpers with the base.
+            # Load the patched generator from this exact checkout.
+            from importlib.util import module_from_spec, spec_from_file_location
+            spec = spec_from_file_location("_chicago_fixed64_gen", SRC / "tools/gen_chicago_fast32.py")
+            generator = module_from_spec(spec)
+            spec.loader.exec_module(generator)
+            generator.generate(SRC / "experiments/original_synth/chicago_packed_private.h",
+                               GEN, fold_lo=True, fixed64=True)
+        else:
+            import gen_chicago_fast32
+            gen_chicago_fast32.generate(SRC / "experiments/original_synth/chicago_packed_private.h",
+                                        GEN, fold_lo=True)
     if gen_cache.restore(GEN):
         print("generate: cached font, drums, and break bank")
         write_fittab_id()
@@ -520,6 +534,8 @@ def app_compile_commands(flags, original_synth, wobble):
                 uf = [optimization if flag in ("-Os", "-Oz", "-O2") else flag for flag in uf]
             if BOARD == "smk37" and MODEL in ("elite", "pro") and Path(u).stem == "chicago_packed":
                 uf = [*uf, "-DX0X_CHICAGO_FAST32=1", "-DX0X_CHICAGO_FOLD_RESIDUAL_MIN=1"]
+                if _chicago_fixed64():
+                    uf = [*uf, "-DDNBOX_DIAG_CHICAGO_TABLE_FIXED64=1"]
             if SUPERJ6_FACTORY == "1" and synthone_patch == "1":
                 uf = ["-Oz" if flag == "-Os" else flag for flag in uf]
             if SUPERJ6_FACTORY == "1" and Path(u).stem in {"dnbx_core", "juno6"}:
