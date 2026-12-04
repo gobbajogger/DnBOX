@@ -1,0 +1,6 @@
+[package]
+name = "copied-branch-probe"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+fm1-core = { path = "../emu-src/crates/fm1-core" }
