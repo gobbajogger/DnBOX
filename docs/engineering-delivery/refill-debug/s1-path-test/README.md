@@ -24,3 +24,7 @@ Conditional coverage shows why a single stress preset is not enough. The first s
 | Native full arrangement | Run both lane orders on each board model with 12 sounding voices in the dense section, kits, Chicago, BREAK, full tails and normal route; exercise app-owned clock and authored ARP separately. Measure independent DMA and compare matching musical frames. |
 
 The current native one-minute bend/wheel/sustain/retrigger tape is a separate benchmark, not this all-controls stimulus. To port the stress stimulus, verify the typed editor/real UI ingress and accepted readback for each applied control. Do not fake editor acceptance with arbitrary RAM writes. Hold the most expensive *measured* compatible settings at stable plateaus and search nearby combinations. There is no global maximum proof from setting knobs to their upper bounds. Above all verify no audible playback gaps, and report deadline failures, guard action and peak headroom separately against the existing release gate.
+
+### Directed prepared admission and fall back
+
+`S1_DIRECTED_PREPARED=1 bash run-host.sh SOURCE PACK FLAGS FRESH_OUT` is a separate host unit scenario. It initializes the smoother at valid held targets, renders six active voices through the prepared low-cut path for 40 blocks, then turns bandlimiting on while they are held. The next block must reject that specialized renderer while retaining all six voices and finite output. This passed. Do not count it as natural activation by the 60-second stress preset or the bank, or as native worker coverage.

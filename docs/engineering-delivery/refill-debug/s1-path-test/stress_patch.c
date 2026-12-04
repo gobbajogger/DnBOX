@@ -85,6 +85,44 @@ static unsigned setup_dense(unsigned variant)
     assert(filter==variant%3u && ble==(variant&1u) && part.e.t[MONO]==0.0f);
     return filter*2u+ble;
 }
+/* Directed host unit scenario: initialize the smoother exactly at the
+ * accepted control targets to exercise the prepared admission boundary.
+ * This is separate from the continuous stress preset. */
+static void directed_prepared(void)
+{
+#if DNBOX_DIAG_STEADY_VOICE && DNBOX_DIAG_LOWCUT_KERNEL
+    assert(s1_part_program(&part,826));
+    part.e.port_c2=0.0f;
+    const struct { unsigned id; float value; } edits[]={
+        {MONO,0},{ARPON,0},{FTYPE,0},{BLE,0},{SUBSQ,0},{FMV,0.25f},{NOISEV,0.25f},
+        {LPITCH,1},{LFM,3},{LCUT,3},{LDET,0},{LMIX,0},{LRES,0},{LFENV,0},{LNOISE,0},
+        {LDEC,0},{KTRK,0},{I1,0.875f},{I2,0.875f},{FMIX,1},{CUT,1000},{RES,0.1f},
+        {L1I,1},{L2I,0},{L1A,0.2f},{L1R,1},{L2A,0.1f},{L2R,1},{FENV,0.1f}
+    };
+    for (unsigned i=0;i<sizeof edits/sizeof edits[0];++i)
+        set_checked(edits[i].id,edits[i].value);
+    for (unsigned j=0;j<sizeof s1c_smid/sizeof s1c_smid[0];++j)
+        part.e.c[j]=part.e.t[s1c_smid[j]];
+    float l[BLOCK],r[BLOCK];
+    six(1);
+    unsigned on=0;
+    for (unsigned i=0;i<40;++i) {
+        s1_part_render(&part,l,r,BLOCK);
+        on+=part.e.prepared_voice.active==2 && rendered_voices()==6u;
+        for (unsigned n=0;n<BLOCK;++n) assert(isfinite(l[n]) && isfinite(r[n]));
+    }
+    assert(on>0);
+    set_checked(BLE,1);
+    s1_part_render(&part,l,r,BLOCK);
+    assert(!part.e.prepared_voice.active && rendered_voices()==6u);
+    for (unsigned n=0;n<BLOCK;++n) assert(isfinite(l[n]) && isfinite(r[n]));
+    printf("directed_prepared_dense_blocks=%u directed_ble_fallback=1\n",on);
+#else
+    fputs("prepared lowcut path not built\n",stderr);
+    exit(2);
+#endif
+}
+
 int main(int argc,char **argv)
 {
     if (argc!=2) return 2;
@@ -95,6 +133,7 @@ int main(int argc,char **argv)
     s1_part_init(&part);
     s1_part_bind_delay_spare(&part,spare);
     s1_part_bind(&part,arena);
+    if (getenv("S1_DIRECTED_PREPARED")) { directed_prepared(); return 0; }
     assert(s1_part_program(&part,826));
     for (unsigned i=0;i<PARAMS;++i)
         varying[i]=i!=PITCH_SCALE && s1c_front_clamp(i,-FLT_MAX)<s1c_front_clamp(i,FLT_MAX);
