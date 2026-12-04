@@ -1,0 +1,17 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -411,7 +411,14 @@
+     /* step is ph_inc_bounded(dt) at every caller. At most 1024 phase
+      * units cover conversion, rounded shift, width and truncation errors.
+      * Leave unexpected/large phase steps and kind 0 to their prior path. */
++#if DNBOX_DIAG_S1_PURE_TRIANGLE_INLINE
++    /* Pure triangle has no BLEP, even for a large step. Reuse the
++     * existing quiet-shape path without adding a test to plain oscillators. */
++    if ((unsigned)(k - 1) >= 2u) return k == 0 && !(f > 0.0f);
++    if (step > (UINT32_C(1) << 28)) return 0;
++#else
+     if ((unsigned)(k - 1) >= 2u || step > (UINT32_C(1) << 28)) return 0;
++#endif
+     const uint32_t radius = step + 1024u, width = radius * 2u;
+ #if DNBOX_DIAG_S1_K2_ANALYTICAL_NEAREST
+     /* K2 always tests circular phases 0 and 1/8. Their equidistant
