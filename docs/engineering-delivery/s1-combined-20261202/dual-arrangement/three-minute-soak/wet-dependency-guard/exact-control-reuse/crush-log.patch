@@ -1,0 +1,68 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -602,6 +602,9 @@
+     return ph_inc(dt);
+ }
+ #endif
++#if DNBOX_DIAG_S1_EXACT_CRUSH_CLOCK && defined(X0X_HOST)
++uint64_t dnbox_crush_skips, dnbox_crush_unrelated_log_saves;
++#endif
+ #if DNBOX_DIAG_STEADY_VOICE
+ static inline float prepared_pulse_saw(uint32_t *phase, uint32_t step, float blend)
+ {
+@@ -3056,10 +3059,17 @@
+      * Preserve the original expression and the order for every moving slot. */
+     uint8_t moving[sizeof s1c_smid];
+     unsigned moving_n = 0;
++#if DNBOX_DIAG_S1_EXACT_CRUSH_CLOCK
++    unsigned crush_moves = 0;
++#endif
+     for (i = 0; i < sizeof s1c_smid; ++i) {
+         float next = fm_mac_add(c1 * s->t[s1c_smid[i]], c2, s->c[i]);
+-        if (memcmp(&next, &s->c[i], sizeof next) != 0)
++        if (memcmp(&next, &s->c[i], sizeof next) != 0) {
+             moving[moving_n++] = (uint8_t)i;
++#if DNBOX_DIAG_S1_EXACT_CRUSH_CLOCK
++            crush_moves |= (i == s1c_smap[BCSR]);
++#endif
++        }
+     }
+ #endif
+ #if S1C_SILENT_ADVANCE
+@@ -3125,7 +3135,14 @@
+ #error "Fixed wet coefficients require the compact fixed-point control scan"
+ #endif
+     const int wet_coeffs_fixed = moving_n == 0;
+-    const float crush_log = wet_coeffs_fixed && n ? log2f(P(BCSR)) : 0.0f;
++#if DNBOX_DIAG_S1_EXACT_CRUSH_CLOCK
++    /* The dry-control scan already checked the exact rate fixed point.
++     * Always retain the original LFO, exponentiation and setter. */
++    const int crush_rate_fixed = !crush_moves;
++#else
++    const int crush_rate_fixed = wet_coeffs_fixed;
++#endif
++    const float crush_log = crush_rate_fixed && n ? log2f(P(BCSR)) : 0.0f;
+     const float ph_step = wet_coeffs_fixed && P(PHMIX) != 0.0f ? 0.10472f * P(PHRATE) / s->sr : 0.0f;
+     const float ph_gain = wet_coeffs_fixed && P(PHMIX) != 0.0f ? expf(-3.14159f * P(PHW) / s->sr) : 0.0f;
+ #endif
+@@ -3468,12 +3485,19 @@
+ #endif
+ 
+         /* bitcrush (sample-and-hold), tremolo */
++#if DNBOX_DIAG_S1_EXACT_CRUSH_CLOCK && !DNBOX_DIAG_S1_FIXED_WET_COEFFS
++#error "Bitcrush clock reuse requires the exact compact control scan"
++#endif
+ #if S1C_FAST
+         if ((f & 7) == 0)
+ #endif
+         {
+ #if DNBOX_DIAG_S1_FIXED_WET_COEFFS
+-            float bsr = (wet_coeffs_fixed ? crush_log : log2f(P(BCSR))) + 4.0f * lfo01(s, P(LBC));
++#if DNBOX_DIAG_S1_EXACT_CRUSH_CLOCK && defined(X0X_HOST)
++            if (crush_rate_fixed && !wet_coeffs_fixed && f != 0)
++                ++dnbox_crush_unrelated_log_saves;
++#endif
++            float bsr = (crush_rate_fixed ? crush_log : log2f(P(BCSR))) + 4.0f * lfo01(s, P(LBC));
+ #else
+             float bsr = log2f(P(BCSR)) + 4.0f * lfo01(s, P(LBC));
+ #endif
