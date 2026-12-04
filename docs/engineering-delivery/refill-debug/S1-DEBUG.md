@@ -92,3 +92,22 @@ Replaying #900/#867 on the same Pro candidate reproduced all six strict artifact
 | Unassigned inline work | 0.199 ms | 0.275 ms |
 
 Oscillators are the largest assigned cost in both observed jobs, but the cheaper oscillator case still took longer overall. Its envelope and sub oscillator cost more, and it has additional unassigned inline work. This identifies load composition; it does not explain away the remaining lane/scheduling asymmetry, prove which optimization wins, or reduce the refill count. Reverse peak was 13.344 ms, with 350 failed refills, 175 XRUNs, and guard 1. Reverse instruction accounting differs from post-XIP scope service by -5,110 ticks (1.774 µs, 0.093%). Both order comparisons count actual charged instructions, not wall time at the developer's workstation.
+
+
+## What actually costs time inside Room and Phaser
+
+Matched forward Pro V3 #867/#900 at the same e218 window, using separate nonoverlapping leaf probes. Both reproduced the same six strict artifacts and previous witness; no firmware change. The original Room/Phaser function timings remain **0.673/0.548 ms**. Instruction costs below use the emulator's base timing model; they characterize existing work, not measured savings.
+
+| Scope | Largest assigned parts of its time |
+| --- | --- |
+| **Room tail** | Stereo compressor helper bodies **0.192 ms** (768 calls: 192 refresh, 576 advance); widening **0.100 ms** (256 calls); staged input clamp/write **0.054 ms**; input high-pass and compressor dispatch **0.053 ms**; fixed-tap read/decode **0.048 ms**. Log/exp belongs to shared helpers unless attributed by its caller. |
+| **Phaser** | Sine kernel **0.156 ms** (2,560 calls: 512 quadrature LFO + 2,048 guarded coefficient); all-pass recurrence, feedback and history **0.111 ms**; reduced coefficient setup excluding called sine **0.084 ms**; LFO-to-stage setup **0.034 ms**. |
+
+The Room network advances at half rate, with four integer taps and **linear output** interpolation. There is no cubic tap interpolation to remove on this path. The BFP block peak scan was only **4.2 µs** (32 visits); changing the storage format or mantissa path to remove that scan is not a high-value first step. Room shows compressor and widening as larger targets. The Phaser path already uses the guarded reduced branch; the left and right coefficient streams are different and the state is independent. A sine shortcut cannot remove the remaining recurrence.
+
+For the oscillators, the forward scope had **0.184 ms** of retired instructions whose verified debug inline stack included `intedge_quiet`; none had that inline tag on the reverse scope. That is a candidate for reducing existing work under forward conditions, not the cost of the whole pair or a broadly available saving. The observed two-order total main-pair cost (0.656/0.450 ms) stays first in the optimization queue.
+
+Room and Phaser use the same 256-frame logical window and the same base instruction hooks as the voice receipt. Each effect observer matched the six artifacts. Their instruction-vs-service residuals were −2,366 and −1,825 ticks (under 0.13%). The classifier validated all 780/224 observed PCs against the original runtime instruction bytes before use of line metadata. The comparison-only debug build used `-gline-tables-only` in `s1c` and `s1u`; it was not run.
+
+[Room map](op-room.map) · [Room group map](op-room-groups.json) · [Room receipt](room-op-receipt.json) · [Room cost bins](room-op-classification.json)  
+[Phaser map](op-phaser.map) · [Phaser group map](op-phaser-groups.json) · [Phaser receipt](phaser-op-receipt.json) · [Phaser cost bins](phaser-op-classification.json)
