@@ -19,7 +19,9 @@ def measure(p,q,model="pro"):
     stage=stager.read_text().split()
     hash_file=lambda f:sha256(f.read_bytes()).hexdigest()
     assert hash_file(root/'stock-pro/smk37/x0x.elf')=='2f2783bfefcd60ca7f96fa760d2ca8bdd564785bfe04903f9e399c49b23ebe69'
-    assert hash_file(d/'run.fwsc')=='f42f3fce6a5d631d5fa00cbff6d437c242f8f6a35fab132bb547882dc962eeb7'
+    expected_fw={'pro':'f42f3fce6a5d631d5fa00cbff6d437c242f8f6a35fab132bb547882dc962eeb7',
+                 'elite':'969777deee7961e5815d4d165ededd14d700f5cb55742eba8cdd4437e77a83af'}
+    assert hash_file(d/'run.fwsc')==expected_fw[model]
     assert hash_file(root/'fixture/s1-906.pack')=='d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43'
     assert stage[2:]==['ctl','a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984',
                       'project',hash_file(fixture),'input',hash_file(d/'flash.bin')]
