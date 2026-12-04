@@ -1,0 +1,46 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -434,6 +434,11 @@
+     W.get_or_init(|| std::env::var("FM1_DNBOX_STAGE_WINDOW").ok()
+          .and_then(|v| dnbox_scope_window::ScopeWindow::parse(&v)))
+ }
++fn dnbox_op_scope() -> &'static Option<dnbox_scope_window::ScopeWindow> {
++    static W: std::sync::OnceLock<Option<dnbox_scope_window::ScopeWindow>> = std::sync::OnceLock::new();
++    W.get_or_init(|| std::env::var("FM1_DNBOX_OP_WINDOW").ok()
++         .and_then(|v| dnbox_scope_window::ScopeWindow::parse(&v)))
++}
+ fn dnbox_xip_scope() -> &'static Option<dnbox_scope_window::ScopeWindow> {
+     static W: std::sync::OnceLock<Option<dnbox_scope_window::ScopeWindow>> = std::sync::OnceLock::new();
+     W.get_or_init(|| std::env::var("FM1_DNBOX_XIP_WINDOW").ok()
+@@ -495,7 +500,7 @@
+                     r(p+0xf14),r(p+0x9c0),r(p+0x9c4),r(p+0xb08),r(p+0xb0c))
+         };
+         let dbg = 0x01c7c0d8;
+-        if value == 0 && r(dbg+4)==400 {
++        if value == 0 && r(dbg+4)==dnbox_op_scope().as_ref().map_or(400,|w|w.end_callback) {
+             DNBOX_HEAVY_OP.with(|map| {
+                 let map=map.borrow();
+                 for (&(core,pc),&(count,ticks)) in map.iter() {
+@@ -1394,11 +1399,17 @@
+ 
+     fn trace_heavy_op(&mut self, pc:u32, ticks:u32) {
+         let t=self.periph.cycles;
+-        if !(17_157_680_000..17_194_000_000).contains(&t) &&
+-           !(17_525_360_000..17_562_400_000).contains(&t) {return;}
+-        static ON:std::sync::OnceLock<bool>=std::sync::OnceLock::new();
+-        if !*ON.get_or_init(|| std::env::var_os("FM1_DNBOX_HEAVY_OP").is_some()) ||
+-           self.ram.read32(0x01c7c0dc-RAM_BASE)!=399 ||
++        let callback_before=if let Some(w)=dnbox_op_scope().as_ref() {
++            if !(w.first_tick..w.last_tick).contains(&t) {return;}
++            w.end_callback-1
++        } else {
++            if !(17_157_680_000..17_194_000_000).contains(&t) &&
++               !(17_525_360_000..17_562_400_000).contains(&t) {return;}
++            static ON:std::sync::OnceLock<bool>=std::sync::OnceLock::new();
++            if !*ON.get_or_init(|| std::env::var_os("FM1_DNBOX_HEAVY_OP").is_some()) {return;}
++            399
++        };
++        if self.ram.read32(0x01c7c0dc-RAM_BASE)!=callback_before ||
+            self.ram.read32(0x01c7c0e8-RAM_BASE)!=1 {return;}
+         DNBOX_HEAVY_OP.with(|m| {
+             let mut m=m.borrow_mut();
