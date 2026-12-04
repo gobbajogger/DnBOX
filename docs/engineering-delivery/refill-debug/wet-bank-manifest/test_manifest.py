@@ -21,4 +21,4 @@ class Coverage(unittest.TestCase):
             self.assertCountEqual([r['bass_a'] for r in result if r['model']==model],[1,8,5,2])
             self.assertCountEqual([r['bass_b'] for r in result if r['model']==model],[1,8,5,2])
         self.assertTrue(all(r['status']=='not_run' for r in result))
-        self.assertEqual([r['shard'] for r in result],[1,1,1,1,1,1,1,2])
+        self.assertEqual([r['shard'] for r in result],[1,1,1,1,1,1,2,2])

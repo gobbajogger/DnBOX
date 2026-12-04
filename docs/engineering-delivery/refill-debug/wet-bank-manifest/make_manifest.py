@@ -35,7 +35,7 @@ def runs(schedule, profile='stress'):
             for i,(x,y) in enumerate(schedule,1)
             for model in ('pro','elite')
             for a,b in ((x,y),(y,x))]
-    for index,row in enumerate(out):row['shard']=1+index//7
+    for index,row in enumerate(out):row['shard']=1+index//6
     return out
 
 def inventory(data, library):
