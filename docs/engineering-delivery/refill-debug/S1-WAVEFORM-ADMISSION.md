@@ -1,3 +1,5 @@
+> **Execution mode correction:** all of the recent short A/B timing below and the forward minute are flash fallback, not a comparison to the old SRAM baseline. The [SRAM admission workflow](BASELINE-QUALIFICATION.md) explains the boot fault and rejects this mode for SRAM comparisons.
+
 # Which current waveform path could recover the packed-tag gain?
 
 [Prior A/B audit](S1-PRIOR-AB.md) identified a real, local dual-#827 effect and several losses from applying the entire packed dispatcher. The benchmark now records which generic oscillator inputs an **unchanged** firmware actually supplies, by physical lane and core. The potentially interesting historical tag 7 is the conjunction of generic path, BLE on, raw kind 0 (triangle→square) and positive morph fraction. A recorded input meeting that condition is **not** evidence that a packed-tag implementation ran, or that the old benefit came exclusively from the leaf.
