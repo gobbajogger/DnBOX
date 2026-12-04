@@ -1120,7 +1120,11 @@ static __attribute__((noinline, minsize)) float voice_run_prepared_edge(s1c *s, 
 static unsigned s1c_steady_edge_frames;
 #endif
 
+#if DNBOX_DIAG_NATIVE_BLE
+static __attribute__((noinline, section(".text.voice_run_prepared_steady_edge"))) float voice_run_prepared_steady_edge(s1c *s, s1c_voice *v)
+#else
 static __attribute__((noinline)) float voice_run_prepared_steady_edge(s1c *s, s1c_voice *v)
+#endif
 {
 #ifdef X0X_HOST
     __atomic_fetch_add(&s1c_steady_edge_frames, 1u, __ATOMIC_RELAXED);

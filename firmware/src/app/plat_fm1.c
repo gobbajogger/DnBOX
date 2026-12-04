@@ -306,7 +306,9 @@ int plat_midi_pulse(uint8_t channel, uint8_t note, uint8_t velocity)
         fm1_data_sync(); mo_w += 2u;
         sent |= 1;
     }
-#if X0X_BLE
+#if X0X_BLE && DNBOX_DIAG_NATIVE_BLE
+    if (ble_native_pulse_pair(on,off)) sent |= 2;
+#elif X0X_BLE
     if (!ble_central_role && !smc_ble_role_get() && ble_want && ble_host_on &&
         bleh_notifying(&ble_r.host.h) && ble_r.ow - ble_r.orr <= BLE_OQ - 2u) {
         ble_oq[ble_r.ow % BLE_OQ] = on;

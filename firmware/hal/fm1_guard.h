@@ -363,9 +363,19 @@ static uint32_t fm1_guard_bus_pause(void)
     uint32_t v;
     fm1__dbg_unlock();
     v = FM1_DBG_EN;
+#if DNBOX_DIAG_NATIVE_BLE
+    /* Materialize the cleared bits as data. Otherwise link-time folding
+     * produces a complemented mask in the core's ROM address window. */
+    volatile uint32_t disabled = v & FM1_GUARD_BUS_BITS;
+    const uint32_t bits = disabled;
+    FM1_DBG_EN = v ^ bits;
+    fm1__dbg_lock();
+    return bits;
+#else
     FM1_DBG_EN = v ^ (v & FM1_GUARD_BUS_BITS);     /* (no ~mask literal: build.py's ROM-address check) */
     fm1__dbg_lock();
     return v & FM1_GUARD_BUS_BITS;
+#endif
 }
 /* the EMU stack limit off: a Bluetooth controller's init runs on core 0 on the image's own stack
  * (src/ble.c). The value to give back to fm1_guard_stack_resume. */

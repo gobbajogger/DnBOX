@@ -25,6 +25,11 @@ settings = json.loads(args.settings.read_text())
 profile = args.profile or f"{settings['profile_prefix']}-{args.model}"
 build.OUT = build.OUT / profile
 build.CFLAGS.extend(shlex.split(args.flags.read_text()))
+native_diag = "-DDNBOX_DIAG_NATIVE_BLE=1" in build.CFLAGS
+if native_diag and (args.nightly_version is not None or
+                    "-DDNBOX_DIAG_NATIVE_BLE_VIRTUAL=1" not in build.CFLAGS):
+    raise SystemExit("Native Bluetooth profile is emulator-only; no Nightly or physical package")
+
 build.CFLAGS.extend([
     "-DX0X_CORE_PLAN=3", "-DDNBOX_S1_SKIP_FIXED=1", "-DDNBOX_S1_LAZY_PEER=1",
     "-DDNBOX_S1_WORK_SPLIT=1", "-DDNBOX_S1_SPLIT_START=2", "-DS1C_SPLIT_SPAN=256u",
@@ -49,6 +54,20 @@ def compile_units(flags, original_synth, wobble):
                    (item != "-flto" or "-fno-lto" not in extra)
                    and (item not in ("-Os", "-Oz", "-O2", "-O3") or not replaces_opt)]
         commands.append([*command, *extra])
+    if native_diag:
+        import hashlib
+        import os
+        import shutil
+        source = os.environ.get("DNBOX_NATIVE_RADIO_OBJECT")
+        if not source or not Path(source).is_file():
+            raise SystemExit("Set DNBOX_NATIVE_RADIO_OBJECT to the verified native radio object")
+        expected = os.environ.get("DNBOX_NATIVE_RADIO_SHA256")
+        if not expected or hashlib.sha256(Path(source).read_bytes()).hexdigest() != expected:
+            raise SystemExit("DNBOX_NATIVE_RADIO_SHA256 does not match the radio object")
+        radio = build.OUT / "native-radio.o"
+        radio.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, radio)
+        objects.append(radio)
     return commands, objects
 
 build.app_compile_commands = compile_units

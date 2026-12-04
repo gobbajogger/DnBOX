@@ -2636,6 +2636,9 @@ static void fm1_main(void)
     fm1_timer5_start(isr_timer5, 4);
     fm1_guard_lock_top();
     fm1_irq_enable_all();
+#if DNBOX_DIAG_NATIVE_BLE
+    ble_native_irqs_live();
+#endif
     fm1_delay_ms(30);
 #if BOARD_SMK37
     if ((fm1_in.buttons & FM1_OCT_BOTH) == FM1_OCT_BOTH)

@@ -616,7 +616,15 @@ def build_app():
     elf = OUT / "x0x.elf"
     # unreferenced functions (each in its own section: -ffunction-sections) are dropped: the DSP keeps
     # mono reference paths for the host tests that the firmware no longer calls
+    native_ble = "-DDNBOX_DIAG_NATIVE_BLE=1" in CFLAGS
+    if native_ble and (BOARD != "smk37" or MODEL != "pro"):
+        raise SystemExit("Native Bluetooth diagnostic is pinned to SMK-37 Pro")
     ld = FW / "app.ld"
+    if native_ble:
+        from native_ble_layout import native_ble_linker_layout
+        generated_ld = OUT / "app-native-ble.ld"
+        generated_ld.write_text(native_ble_linker_layout(ld.read_text()))
+        ld = generated_ld
     if APP_CODE_MAX != 0x8DFBC:      # another board's app code area (SMK-37 Pro): the same script, its XIP length
         txt = ld.read_text()
         if txt.count("LENGTH = 0x8DFBC") != 1:

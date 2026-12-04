@@ -103,7 +103,11 @@ RD_FD static void rd_ble_in(const uint8_t *p, uint32_t n, int end)
     if (rdb.st == 2u)
         return;                                           /* one still waiting: this one is not DNR3's */
     if (end > 0 && !rdb.st && ble_sx_n && rdb.n >= 4u && rdb.b[0] == 0x7Du && rdb.b[1] == 0x44u && rdb.b[2] == 0x4Eu) {
+#if DNBOX_DIAG_NATIVE_BLE
+        rdb.conn = nb_epoch;
+#else
         rdb.conn = ble_r.host.h.conn;
+#endif
         rdb.st = 2;
         ble_r.sysex_drops--;                              /* ble_sysex_in counts it next: DNR3 is not a drop */
         return;

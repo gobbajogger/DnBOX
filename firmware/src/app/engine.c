@@ -2483,7 +2483,15 @@ volatile uint32_t eng_dbg_wait, eng_dbg_nsub;  /* 24 MHz ticks waiting for core 
 
 /* the mix of one stretch between two events: dry left and right, the reverb and delay sends;
  * t0..tr the 808's scratch, kbuf the break's */
+#if DNBOX_DIAG_NATIVE_BLE && !defined(X0X_HOST)
+#define DNBOX_AUDIO_BUS __attribute__((section(".native_audio_scratch"), aligned(32)))
+static float dry_l[256] DNBOX_AUDIO_BUS, dry_r[256] DNBOX_AUDIO_BUS;
+static float rev[256] DNBOX_AUDIO_BUS, dly[256] DNBOX_AUDIO_BUS;
+#undef DNBOX_AUDIO_BUS
+static float t1[256], t2[256], kbuf[256];
+#else
 static float dry_l[256], dry_r[256], rev[256], dly[256], t1[256], t2[256], kbuf[256];
+#endif
 #if !DNBOX_D9_MIX_MONO_DIRECT
 static float mono[256];
 #endif
@@ -3774,7 +3782,11 @@ FM1_DELAY_CODE(render_sub_jobs) static void render_sub_jobs(float *out_l, float 
     bfx_send_shape(1, dly, (int)n);
 }
 
+#if DNBOX_DIAG_NATIVE_BLE
+__attribute__((noinline, section(".text.render_sub"))) static void render_sub(float *out_l, float *out_r, uint32_t n)
+#else
 __attribute__((noinline)) static void render_sub(float *out_l, float *out_r, uint32_t n)
+#endif
 {
     FM1_DELAY_ENTRY(render_sub_jobs)(out_l, out_r, n, 0);
 #if defined(__PI32V2__)

@@ -193,7 +193,11 @@ static void ota_commit(const uint8_t *parm)
 #define X0X_BLE BOARD_SMK37          /* Bluetooth MIDI through a separate controller image (src/ble.c) */
 #endif
 #if X0X_BLE
+#if DNBOX_DIAG_NATIVE_BLE
+#include "ble/dnbox_native_binding.c"
+#else
 #include "ble.c"
+#endif
 #endif
 
 #include "app/slots.c"

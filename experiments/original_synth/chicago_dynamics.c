@@ -22,7 +22,17 @@ static uint32_t curve(unsigned p){return (uint32_t)master_curve[p];}
 static uint32_t gain_table(unsigned p){return (uint32_t)master_gain[p];}
 #else
 static uint32_t curve(unsigned p){return 32767u*p*p/16129u;}
+#if DNBOX_DIAG_NATIVE_BLE
+static uint32_t gain_table(unsigned p){
+ if(p<=100u)return 32767u*p/100u;
+ /* Materialize the nonnegative upper-segment position. Do not fold
+  * the subtraction into a ROM-window-looking signed product. */
+ volatile unsigned above=p-100u;
+ return 32767u+32767u*above/27u;
+}
+#else
 static uint32_t gain_table(unsigned p){return p<=100?32767u*p/100u:32767u+32767u*(p-100u)/27u;}
+#endif
 #endif
 static int bind(original_chicago_dyn_queue *q,const original_chicago_drive_event *p,uint32_t n){
  if(n&&!p)return 0;
