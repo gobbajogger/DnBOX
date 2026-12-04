@@ -112,9 +112,9 @@ typedef struct {
 } fm1_c0_dead_t;
 static fm1_c0_dead_t fm1_c0_dead __attribute__((section(".ble_ram")));
 static const volatile uint32_t *volatile fm1_c1_c0_clock;
-/* RAM canary (test 26): the 8 KiB under core 0's stack guard (0x01C72000..0x01C74000, the pool's
- * spare: tools/build.py keeps >= 8 KiB of the pool free) is set to all ones before the controller
- * starts. Core 1 looks at 16 words per loop; a word that changed is recorded (the first 8: address,
+/* RAM canary (test 26): the optional linker-owned 8 KiB below the core 1 stacks
+ * (0x01C72000..0x01C74000) is set to all ones before the controller starts.
+ * Core 1 looks at 16 words per loop; a word that changed is recorded (the first 8: address,
  * value, TIMER4 ms) and set back. Shows whether RAM loses bits with nothing writing it. */
 #define FM1_CAN_LO 0x01C72000u
 #define FM1_CAN_HI 0x01C74000u

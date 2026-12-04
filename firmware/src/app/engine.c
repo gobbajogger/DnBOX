@@ -483,7 +483,7 @@ uint8_t engine_tape_active(void)
 void engine_fx_mute(uint8_t mask) { fx.muted = mask & 7u; }
 uint8_t engine_fx_muted(void) { return fx.muted; }
 static master_t mst POOL; /* was BSS; pool after Chicago-insert union frees headroom */
-/* Mix delay ring: 1.80 s @ 44.1 kHz (was 2.00 s / 88200). Recovers pool for product WBL1 + ≥8192 free. */
+/* Mix delay ring: 1.80 s @ 44.1 kHz (was 2.00 s / 88200). Recovers pool for product WBL1. */
 #define DLY_LEN 79200
 #if defined(__PI32V2__)
 static int16_t dly_buf[DLY_LEN] __attribute__((section(".delay_ring")));

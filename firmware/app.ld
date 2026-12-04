@@ -29,7 +29,7 @@ MEMORY
      * ordinary RAM bytes. Packed BREAK checkpoints and a six-row raster
      * return another 0x1AC0 pool bytes. Sharing the transient delay
      * migration bank returns 0x840 more, with 40 B left in the pool.
-     * Pool reserves and both stack boundaries stay fixed. */
+     * Both stack boundaries stay fixed. */
     RAMHOT (rx)  : ORIGIN = 0x01C08000, LENGTH = 0xC800
     DLYREG (rw)  : ORIGIN = 0x01C08000, LENGTH = 0x332C0
     STATUS (rw)  : ORIGIN = 0x01C3B2C0, LENGTH = 0x40
@@ -606,7 +606,14 @@ SECTIONS
     _data_load = LOADADDR(.data);
     .c1stack (NOLOAD) : { *(.bss.c1stack) } > C1STK
     .bss (NOLOAD) : { _bss_start = .; *(.bss*) *(.sbss*) *(COMMON) . = ALIGN(4); _bss_end = .; } > RAM
-    .pool (NOLOAD) : { _pool_start = .; *(.pool*) . = ALIGN(4); _pool_end = .; } > POOL
+    .pool (NOLOAD) : { _pool_start = .; *(.pool .pool.*) . = ALIGN(4); _pool_end = .; } > POOL
+    /* Only the legacy debug build owns this region. Normal builds may use the whole pool. */
+    .pool_canary 0x01C72000 (NOLOAD) : { KEEP(*(.pool_canary)) } > POOL
+    _pool_limit = SIZEOF(.pool_canary) == 0 ? ORIGIN(POOL) + LENGTH(POOL) : ADDR(.pool_canary);
+    ASSERT(ORIGIN(POOL) + LENGTH(POOL) == ORIGIN(C1STK), "pool boundary disagrees with core 1 stack")
+    ASSERT(_pool_end <= _pool_limit, "pool overlaps the RAM canary or core 1 stack")
+    ASSERT(SIZEOF(.pool_canary) == 0 ||
+           ADDR(.pool_canary) + SIZEOF(.pool_canary) == ORIGIN(C1STK), "RAM canary has the wrong span")
     .xpool (NOLOAD) : { _xpool_start = .; *(.xpool*) . = ALIGN(4); _xpool_end = .; } > XPOOL
     .noinit (NOLOAD) : { *(.noinit*) } > NOINIT
     .ble_ram (NOLOAD) : { . = ALIGN(64); *(.ble_ram*) } > BLERAM

@@ -1027,30 +1027,27 @@ def check(img, syms, dis, rt):
         mm = re.search(r"^([0-9a-f]+) .*\s" + name + r"$", syms, re.M)
         return int(mm.group(1), 16) if mm else 0
     bss = sym("_bss_end") - sym("_data_start")
-    # Pool margin means free bytes AFTER the existing 8 KiB safety reserve.
+    # The linker supplies the usable pool limit: only the optional debug canary takes space.
     # Missing/duplicate/reversed/out-of-region linker symbols cannot prove fit.
     pool_symbols = []
-    for name in ("_pool_start", "_pool_end"):
+    for name in ("_pool_start", "_pool_end", "_pool_limit"):
         matches = re.findall(r"^([0-9a-f]+) .*\s" + name + r"$", syms, re.M)
         if len(matches) != 1:
             errors.append(f"invalid pool symbol {name}: expected exactly one, got {len(matches)}")
             return errors, notes
         pool_symbols.append(int(matches[0], 16))
-    pool_start, pool_end = pool_symbols
-    if not 0x01C20000 <= pool_start <= pool_end <= 0x01C74000:
-        errors.append(f"invalid pool bounds: {pool_start:#x}..{pool_end:#x}")
+    pool_start, pool_end, pool_limit = pool_symbols
+    if pool_limit not in (0x01C72000, 0x01C74000) or not 0x01C20000 <= pool_start <= pool_end <= pool_limit:
+        errors.append(f"invalid pool bounds: {pool_start:#x}..{pool_end:#x}, limit {pool_limit:#x}")
         return errors, notes
-    pool = pool_end - 0x01C20000
     ram_capacity = pool_start - sym("_data_start")
-    notes.append(f"image {len(img)} B; RAM .data+.bss {bss} B of {ram_capacity}; pool {pool_end - pool_start} B of {0x01C74000 - pool_start}")
+    notes.append(f"image {len(img)} B; RAM .data+.bss {bss} B of {ram_capacity}; pool {pool_end - pool_start} B of {pool_limit - pool_start}")
     print(f"XIP free: {APP_CODE_MAX - len(img)} B")
-    print(f"pool raw free: {0x54000 - pool} B")
-    print("pool reserve: 8192 B")
-    print(f"pool margin: {0x54000 - pool - 8192} B")
+    print(f"pool raw free: {0x01C74000 - pool_end} B")
+    print(f"pool reserve: {0x01C74000 - pool_limit} B")
+    print(f"pool margin: {pool_limit - pool_end} B")
     if bss > ram_capacity:
         errors.append("RAM region overflow")
-    if 0x54000 - pool < 8192:                     # keep >= 8 KiB of the pool spare
-        errors.append(f"pool headroom {0x54000 - pool} B < 8192 B")
     return errors, notes
 
 

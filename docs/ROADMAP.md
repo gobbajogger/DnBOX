@@ -82,7 +82,7 @@ We make X0X firmware for the M-Vave SMK-37 (Pro and Elite). The firmware has the
   - clip-keys-a65 is at 5a89b76. Its changes are in integration (cherry-picked) and in the installed build 89f680e.
   - It has the KEYS panel and the SCALE, CHORD and ARP pages. Knobs 2-8 send CC 48-54. It has 24 scales, 30 chords, swing, Euclid rhythm, HUMAN and strum.
   - The host tests pass. The owner did not test it on the hardware.
-- Pool limit: build.sh and the gate require at least 8192 B of free pool (enforced 2026-10-16 21:53). USER_PREFERENCES.md keeps the older 4096 B owner entry.
+- Pool fit: normal builds can use the whole linked pool; no fixed 8 KiB reserve. Only the optional legacy Bluetooth RAM canary reserves its own 8 KiB. The full qualification gate still checks its separate usable-slack threshold.
 - Tools: tools/ble_autotest.py runs the Bluetooth test over USB with no user action. The attempt ledger is BLE_ATTEMPTS.md in the Bluetooth branch (one row for each attempt). The JieLi SDK Bluetooth design compared with our host, with the step plan for the iPhone link, is in ~/Documents/x0x37/ble_split/SDK_DESIGN_COMPARE.md (Mac).
 
 ## Left to do

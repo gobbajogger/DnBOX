@@ -109,10 +109,17 @@ def build_boards(source, dest, reference):
                 if reference is not None:
                     expected = reference["builds"][f"{model}-{enabled}"]
                     result["binary_match"] = result["binaries"] == expected["binaries"]
-                    result["limits_match"] = all(result[k] == expected[k]
-                                                 for k in ("xip_free", "pool_margin", "pool_reserve"))
+                    # Historical references reported margin after a fixed reserve;
+                    # compare physical slack, not the retired arithmetic policy.
+                    result["limits_match"] = (
+                        result["xip_free"] == expected["xip_free"]
+                        and result["pool_margin"] is not None
+                        and result["pool_reserve"] is not None
+                        and result["pool_margin"] + result["pool_reserve"]
+                        == expected["pool_margin"] + expected["pool_reserve"]
+                    )
             result["fit"] = (rc == 0 and result["xip_free"] is not None and result["xip_free"] >= 0
-                             and result["pool_reserve"] == 8192 and result["pool_margin"] is not None
+                             and result["pool_reserve"] == 0 and result["pool_margin"] is not None
                              and result["pool_margin"] >= 512)
             results.append(result)
             (dest / "native.json").write_text(json.dumps(results, indent=2) + "\n")

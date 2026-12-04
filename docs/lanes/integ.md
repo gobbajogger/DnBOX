@@ -3266,3 +3266,12 @@ Owner 2026-11-24: "Pad color calibration wtf? I never asked for that." CLP-79 (P
 ## 30 November 2026 — branch audit and installable TEST build
 
 Current task: review all original 79 firmware and 11 nightly-site branches, merge compatible ready work and publish an installable nightly TEST package. Firmware source `8c92eaa1` combines PRs #1020/#1021/#1022 and isolated SMC `a7efecf6`; [PR #1023](https://github.com/gobbajogger/DnBOX/pull/1023) carries the consolidation. [Evidence and all firmware dispositions](../engineering-delivery/nightly-20261130/README.md) record both native builds, 35 package checks, two loaded strict emulator runs, independent package/recovery review, combined-screen regression and retained baseline limitations. No firmware file deletion or main promotion. Site publication and live-byte verification are tracked in DnBOX-nightly; full old product checklists remain open.
+
+### Pool fit: remove the fixed 8 KiB reserve (2026-12-04)
+
+Owner requested removing the unconditional reserve. Normal links report actual pool
+slack and cannot cross Core 1's stack boundary. Only the opt-in legacy Bluetooth
+RAM canary consumes its fixed diagnostic region; the linker rejects an overlap.
+The separate 512 B full-qualification margin now applies to actual usable slack,
+not to bytes above a redundant 8 KiB floor. No pool allotments, stack bounds,
+Bluetooth/DMA ownership, audio latency, or refill gates change in this step.
