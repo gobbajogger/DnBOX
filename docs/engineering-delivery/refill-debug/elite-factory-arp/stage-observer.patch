@@ -1,0 +1,57 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -424,6 +424,20 @@
+ pub const CONSOLE_MAX: usize = 1 << 20;
+ 
+ impl Soc {
++    // Passive mailbox timeline at the already-verified first missed refill.
++    // For core 1, "spent" is relative to its slice, not a global clock.
++    pub(crate) fn dnbox_arp_onset_stage(&self, a:u32, value:u32, spent:u64) {
++        let tick = self.periph.cycles;
++        if !(13_340_000_000..13_420_000_000).contains(&tick) { return; }
++        static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++        if !*ON.get_or_init(|| std::env::var_os("FM1_DNBOX_ARP_ONSET_STAGE").is_some()) { return; }
++        let r = |x| self.ram.read32(x - RAM_BASE);
++        let b = |x| self.ram.read8(x - RAM_BASE);
++        eprintln!("dnbox-onset-stage,{tick},{},{spent},{a:08x},{value},{},{},{},{},{},{}",
++                  self.core1_charging as u8,r(0x01c7c0dc),r(0x01c3b868),r(0x01c3b8f0),
++                  r(0x01c3b8f4),b(0x01c3b5f4),b(0x01c3b5f1));
++    }
++
+     // Exact Elite de79f6736422b6e25736062d9df0267f1ff33c8067684cb4e4bd1e7da8e42f57
+     // markers are the in_audio set/clear in the inlined render_block, not DMA edges.
+     // Only reads RAM directly and the event scheduler's public DMA snapshot.
+@@ -1361,6 +1375,7 @@
+ 
+     #[inline(always)]
+     fn write8(&mut self, addr: u32, value: u8) {
++        if !self.core1_charging && matches!(addr, 0x01c3b5f1 | 0x01c3b5f4) { self.dnbox_arp_onset_stage(addr,value as u32,0); }
+         let o = addr.wrapping_sub(RAM_BASE);
+         if (o as usize) < self.ram.len() {
+             self.ram.write8(o, value);
+@@ -1387,6 +1402,7 @@
+ 
+     #[inline(always)]
+     fn write32(&mut self, addr: u32, value: u32) {
++        if !self.core1_charging && matches!(addr, 0x01c3b8f0 | 0x01c3b8f4) { self.dnbox_arp_onset_stage(addr,value as u32,0); }
+         if addr == 0x01c7c0e8 { self.dnbox_callback_marker(value); }
+         let o = addr.wrapping_sub(RAM_BASE) as usize;
+         if addr & 3 != 0 && self.strict_align && (o & !3) as u64 + 4 <= self.ram.len() as u64 {
+--- a/crates/fm1-soc/src/machine.rs
++++ b/crates/fm1-soc/src/machine.rs
+@@ -73,6 +73,7 @@
+         self.soc.fetch32(a)
+     }
+     fn write8(&mut self, a: u32, v: u8) {
++        if matches!(a, 0x01c3b5f1 | 0x01c3b5f4) { self.soc.dnbox_arp_onset_stage(a,v as u32,self.spent); }
+         self.soc.write8(a, v);
+         self.stop_at_reset();
+     }
+@@ -81,6 +82,7 @@
+         self.stop_at_reset();
+     }
+     fn write32(&mut self, a: u32, v: u32) {
++        if matches!(a, 0x01c3b8f0 | 0x01c3b8f4) { self.soc.dnbox_arp_onset_stage(a,v as u32,self.spent); }
+         self.soc.write32(a, v);
+         self.stop_at_reset();
+     }
