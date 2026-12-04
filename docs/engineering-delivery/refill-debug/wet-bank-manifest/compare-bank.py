@@ -31,5 +31,8 @@ def same(model,p,q):
     return dict(model=model,programs=[p,q],independent_misses=[j['dma']['dma_failed_edge_count'] for j in (left,right)],
        matched_full_frames=len(eligible),earliest_matched=eligible[0] if eligible else None)
 if __name__=='__main__':
-    for p,q in ((863,637),(270,627)):
-        print(json.dumps(same(sys.argv[1],p,q)))
+    model=sys.argv[1]
+    args=list(map(int,sys.argv[2:]))
+    if len(args)%2: raise SystemExit('preset pairs must be complete')
+    for p,q in (zip(args[::2],args[1::2]) if args else ((863,637),(270,627))):
+        print(json.dumps(same(model,p,q)))

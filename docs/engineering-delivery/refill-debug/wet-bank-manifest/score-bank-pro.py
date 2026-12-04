@@ -4,6 +4,7 @@ import json,os,struct,subprocess,sys
 from pathlib import Path
 from hashlib import sha256
 from bank_load import NOTES,first_full
+from bank_clock import DMA_PERIOD,expected_flips
 root=Path(__file__).resolve().parent
 docs=root/'draft/docs/engineering-delivery'
 sys.path[:0]=[str(docs/'native-ble-prototype/integrated-good'),
@@ -60,9 +61,10 @@ def measure(p,q,model="pro"):
     raw=list(map(json.loads,(d/'dma.jsonl').read_text().splitlines()))
     epoch=[r for r in raw if r['event']=='dma_epoch']; assert len(epoch)==1
     flips=[r for r in raw if r['event']=='dma_edge']
-    assert len(flips)==671 and dma['dma_scored_halves']==669
-    assert all(r['seq']==i and r['scheduled_tick']==epoch[0]['tick']+i*33423360 for i,r in enumerate(flips,1))
-    assert raw[-1]['next_scheduled_tick']==epoch[0]['tick']+672*33423360
+    due=expected_flips(epoch[0]['tick'],raw[-1]['tick'])
+    assert len(flips)==due and dma['dma_scored_halves']==due-2
+    assert all(r['seq']==i and r['scheduled_tick']==epoch[0]['tick']+i*DMA_PERIOD for i,r in enumerate(flips,1))
+    assert raw[-1]['next_scheduled_tick']==epoch[0]['tick']+(due+1)*DMA_PERIOD
     calls=[]
     for line in log.splitlines():
         if line.startswith('dnbox-callback,'):
