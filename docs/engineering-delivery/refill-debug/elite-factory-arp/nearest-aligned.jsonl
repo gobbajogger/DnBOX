@@ -1,0 +1,2 @@
+{"lane": 867, "matched": 104, "delta_us_min": -229, "delta_us_median": -17.0, "delta_us_max": 122, "completed_late_baseline": 71, "completed_late_candidate": 67, "recovered": [181248, 181760, 196608, 214016], "new": []}
+{"lane": 900, "matched": 95, "delta_us_min": -87, "delta_us_median": 83, "delta_us_max": 250, "completed_late_baseline": 77, "completed_late_candidate": 81, "recovered": [], "new": [190976, 191488, 192000, 198656]}
