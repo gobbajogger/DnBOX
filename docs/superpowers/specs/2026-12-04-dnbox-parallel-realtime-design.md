@@ -36,6 +36,12 @@ The first leaf is a proof of the span contract, not a cap on the rewrite. If exa
 
 If bandpass coverage is narrow, choose the next family from the worst unlike-preset/LP profiles, not from the two preset names alone. Quantify attainable reductions across voice output, wet effects and the final publish path from exclusive critical-path costs before the larger rewrite, with margin beyond the remaining gap. Give each stage a host equivalence check and a matched native checkpoint; if a particular design stalls, change its architecture instead of promoting a lower peak with extra misses. Do not wait for SRAM success to continue a viable renderer path.
 
+## Fast feedback, without weakening the release bar
+
+First capture three decisive refill windows in both preset orders: the worst eligible dry-render span, an almost-on-time control, and a matched scheduler miss. Reach those windows with the same musical state; a shortened guest run is allowed only if it reproduces the accepted events, guard state and branch/path evidence at the selected callbacks. Use those windows for iteration rather than running the full minute for each change. Start the renderer lane right away; timebox SRAM to one legal, short prequalification and stop if it cannot establish residency or the expected critical-path opportunity. Advance only the best qualifying candidate to the full-minute comparison.
+
+Save one compact reproducibility receipt after **each arm** scores, before waiting for its pair: pinned source/fixture/package, commands and flags, linked memory audit, selected logical callback IDs, timing and guard, exact independent DMA summary and hashes. Use durable project storage, not transient test scratch. Do not publish audio, firmware binaries, private fixture media or arbitrary dumps. A missing arm is missing evidence, not a reason to claim a result or repeat the full minute without a new experimental question.
+
 ## Common verification and integration
 
 1. Capture accepted musical frame and voice workload, actual route, both core intervals and waits, IRQs, final mix, FX, pack, and both 2,048 B store spans through the hardware flip. Account by wall-time critical path; do not sum concurrent core savings. Observer-on replays must reproduce PCM, RAM as applicable, DMA chronology and virtual flash against observer-off runs for the same arm.
