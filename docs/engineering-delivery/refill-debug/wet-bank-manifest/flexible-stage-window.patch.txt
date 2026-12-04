@@ -1,0 +1,32 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -428,15 +428,26 @@
+         std::cell::RefCell::new(std::collections::BTreeMap::new());
+ }
+ 
++mod dnbox_scope_window;
++fn dnbox_stage_scope() -> &'static Option<dnbox_scope_window::ScopeWindow> {
++    static W: std::sync::OnceLock<Option<dnbox_scope_window::ScopeWindow>> = std::sync::OnceLock::new();
++    W.get_or_init(|| std::env::var("FM1_DNBOX_STAGE_WINDOW").ok()
++         .and_then(|v| dnbox_scope_window::ScopeWindow::parse(&v)))
++}
+ impl Soc {
+     // Passive mailbox timeline at the already-verified first missed refill.
+     // For core 1, "spent" is relative to its slice, not a global clock.
+     pub(crate) fn dnbox_arp_onset_stage(&self, a:u32, value:u32, spent:u64) {
+         let tick = self.periph.cycles;
+-        if !(13_340_000_000..13_420_000_000).contains(&tick) { return; }
+-        static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+-        if !*ON.get_or_init(|| std::env::var_os("FM1_DNBOX_ARP_ONSET_STAGE").is_some()) { return; }
+         let r = |x| self.ram.read32(x - RAM_BASE);
++        if let Some(w) = dnbox_stage_scope().as_ref() {
++            if !(w.first_tick..w.last_tick).contains(&tick) ||
++               r(0x01c7c0dc) != w.end_callback - 1 || r(0x01c7c0e8) != 1 { return; }
++        } else {
++            if !(13_340_000_000..13_420_000_000).contains(&tick) { return; }
++            static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++            if !*ON.get_or_init(|| std::env::var_os("FM1_DNBOX_ARP_ONSET_STAGE").is_some()) { return; }
++        }
+         let b = |x| self.ram.read8(x - RAM_BASE);
+         eprintln!("dnbox-onset-stage,{tick},{},{spent},{a:08x},{value},{},{},{},{},{},{}",
+                   self.core1_charging as u8,r(0x01c7c0dc),r(0x01c3b868),r(0x01c3b8f0),
