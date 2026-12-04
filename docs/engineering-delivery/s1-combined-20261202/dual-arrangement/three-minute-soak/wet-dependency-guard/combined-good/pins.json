@@ -1,0 +1,49 @@
+{
+  "base": {
+    "x0x.elf": "6f9e9e93a9a5d957d7505c3d64d83b31dd0cd011fcef62c9c3a02954fac9fec1",
+    "x0x.bin": "4512c71dbe8fa3d86bf8ec8e1f4cadce6a4c838b10b14510f299c512bd27392f",
+    "loader/ota.bin": "7259cc872d2a1d33baa9e173cad155410dc53f81eaabb69117333663c183f2ec",
+    "app_bytes": 550840,
+    "host": {
+      "0": "a310794e290bd70265c33469d0986aaf49f4da1d3dbf0368df606f15bebfd553",
+      "1": "539439afeaa1a863744a3574d8d36a7c9b5aae6174ac0a0372c3f52587922b9c"
+    }
+  },
+  "osc": {
+    "x0x.elf": "89451213b4fd943d044c7f29fb8fcb526c0da75520797ba8a207977e1d50cdcd",
+    "x0x.bin": "284f2c8d6b256bfe584a644a034a82ec73ed058d7ba07437851b742e7e7630b7",
+    "loader/ota.bin": "7259cc872d2a1d33baa9e173cad155410dc53f81eaabb69117333663c183f2ec",
+    "app_bytes": 551400,
+    "host": {
+      "0": "a310794e290bd70265c33469d0986aaf49f4da1d3dbf0368df606f15bebfd553",
+      "1": "539439afeaa1a863744a3574d8d36a7c9b5aae6174ac0a0372c3f52587922b9c"
+    }
+  },
+  "wet": {
+    "x0x.elf": "28d0f4579ba081bdd072bac34a424f37eed426f03d33ea3652b3bc4c88b09486",
+    "x0x.bin": "b1e7fc392cee9504987452169d0147b32df41c9e5292f228922edbe6f0833ec7",
+    "loader/ota.bin": "7259cc872d2a1d33baa9e173cad155410dc53f81eaabb69117333663c183f2ec",
+    "app_bytes": 551112,
+    "host": {
+      "0": "a310794e290bd70265c33469d0986aaf49f4da1d3dbf0368df606f15bebfd553",
+      "1": "539439afeaa1a863744a3574d8d36a7c9b5aae6174ac0a0372c3f52587922b9c"
+    }
+  },
+  "both": {
+    "x0x.elf": "e2ec2a945fa052cac25b8699574dd97d80c3a990244d161889af33eaceed49fa",
+    "x0x.bin": "3e6f1f107ac936582da3372ba9f0963218d1b50ad970f4ff8186724a310ccc15",
+    "loader/ota.bin": "7259cc872d2a1d33baa9e173cad155410dc53f81eaabb69117333663c183f2ec",
+    "app_bytes": 551656,
+    "host": {
+      "0": "a310794e290bd70265c33469d0986aaf49f4da1d3dbf0368df606f15bebfd553",
+      "1": "539439afeaa1a863744a3574d8d36a7c9b5aae6174ac0a0372c3f52587922b9c"
+    }
+  },
+  "unset": {
+    "x0x.elf": "b10c001db7bdcf838b444009559678e75e0137e2edbe9649ee1697cd48bc9fc9",
+    "x0x.bin": "681f90b9f3aab600a5691185403696237b01a4b6de47658de941ce8457ff9a58",
+    "loader/ota.bin": "7259cc872d2a1d33baa9e173cad155410dc53f81eaabb69117333663c183f2ec",
+    "app_bytes": 550840,
+    "host": {}
+  }
+}

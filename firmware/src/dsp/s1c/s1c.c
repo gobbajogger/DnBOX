@@ -321,7 +321,11 @@ static inline __attribute__((always_inline)) float shape(int k, float t, float d
     return y;
 }
 /* Both band-limited shapes of a morph in one call. */
+#if DNBOX_DIAG_S1_INTEDGE
+static X0X_COLD __attribute__((noinline)) float shape_morph(int k, float f, float t, float dt)
+#else
 static S1_GENERIC_CODE(shape) float shape_morph(int k, float f, float t, float dt)
+#endif
 {
     if (k == 0 && !(f > 0.0f))
         return t < 0.5f ? 4.0f * t - 1.0f : 3.0f - 4.0f * t;
@@ -386,12 +390,43 @@ static inline __attribute__((always_inline)) float shape_morph_plain(int k, floa
     if (f > 0.0f) y += f * (z - y);
     return y;
 }
+#if DNBOX_DIAG_S1_INTEDGE
+#ifdef X0X_HOST
+unsigned s1c_intedge_ticks;
+#endif
+static inline __attribute__((always_inline)) int intedge_quiet(uint32_t phase, uint32_t step, int k, float f)
+{
+    /* step is ph_inc_bounded(dt) at every caller. At most 1024 phase
+     * units cover conversion, rounded shift, width and truncation errors.
+     * Leave unexpected/large phase steps and kind 0 to their prior path. */
+    if ((unsigned)(k - 1) >= 2u || step > (UINT32_C(1) << 28)) return 0;
+    const uint32_t radius = step + 1024u, width = radius * 2u;
+    if (phase + radius <= width) return 0;
+    if (k == 1 && phase + radius - UINT32_C(0x80000000) <= width) return 0;
+    if (k == 2 || f > 0.0f)
+        if (phase + radius - UINT32_C(0x20000000) <= width) return 0;
+    return 1;
+}
+#endif
 static inline __attribute__((always_inline)) float morph_decoded(uint32_t *ph, float dt, int k, float f, int bl, uint32_t step)
 {
     float t = (float)*ph * (1.0f / Q32);
     float y;
-    if (bl)
-        y = shape_morph(k, f, t, dt);
+    if (bl) {
+#if DNBOX_DIAG_S1_INTEDGE
+        if (intedge_quiet(*ph, step, k, f)) {
+#ifdef X0X_HOST
+            __atomic_add_fetch(&s1c_intedge_ticks, 1u, __ATOMIC_RELAXED);
+#endif
+            y = shape_morph_plain(k, f, t);
+        } else
+#endif
+#if DNBOX_DIAG_S1_INTEDGE
+            y = FM1_XIP_ENTRY(shape_morph)(k, f, t, dt);
+#else
+            y = shape_morph(k, f, t, dt);
+#endif
+    }
     else
         y = shape_morph_plain(k, f, t);
     *ph += step;
@@ -2842,6 +2877,38 @@ extern uint64_t s1u_comp_pair_advance(float[2][4], float, float, const s1u_cc *)
 #define S1C_COMP_ST(st,l,r,k) FM1_RENDER_ENTRY(s1u_comp_st)((st), (l), (r), (k), cu)
 #endif
 
+#if DNBOX_DIAG_S1_FIXED_WET_COEFFS && DNBOX_DIAG_S1_WET_DEPENDENCY_GATE
+static inline __attribute__((always_inline)) int wet_dep_fixed(const s1c *s, unsigned id,
+                                                              float c1, float c2)
+{
+    const int slot = s1c_smap[id];
+    if (slot < 0) return 1;
+    const float cur = s->c[slot], next = fm_mac_add(c1 * s->t[id], c2, cur);
+    return memcmp(&next, &cur, sizeof cur) == 0;
+}
+
+/* Delay and bitcrush retain their existing admission. Neither pitch nor
+ * oscillator/envelope movement alone invalidates these post-FX hoists. */
+static __attribute__((noinline,minsize)) unsigned wet_dependency_flags(const s1c *s,
+                                                                        float c1, float c2)
+{
+#define WET_FIXED(id) wet_dep_fixed(s, id, c1, c2)
+    const unsigned phaser = WET_FIXED(PHMIX) && WET_FIXED(PHRATE) && WET_FIXED(PHW);
+    const unsigned room = WET_FIXED(RVMIX) && WET_FIXED(RVON) && WET_FIXED(RVHP) &&
+                          WET_FIXED(LRVMIX) && WET_FIXED(MVOL) && WET_FIXED(CMG) &&
+                          WET_FIXED(WIDEN)
+#if !S1C_RVB
+                          && WET_FIXED(RVFB)
+#endif
+#if !S1C_NO_RVCOMP
+                          && WET_FIXED(CRG) && WET_FIXED(CWG)
+#endif
+                          ;
+#undef WET_FIXED
+    return phaser | (room << 1);
+}
+#endif
+
 #if DNBOX_DIAG_S1_ROOM_SPAN
 #if !(S1C_FAST && S1C_NO_SEQ && !S1C_BUSFX && S1C_CSM && !S1C_HFR && \
       DNBOX_S1_SKIP_FIXED && DNBOX_DIAG_S1_FIXED_WET_COEFFS && DNBOX_S1_ROOM_MONO_INPUT)
@@ -3125,9 +3192,17 @@ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, un
 #error "Fixed wet coefficients require the compact fixed-point control scan"
 #endif
     const int wet_coeffs_fixed = moving_n == 0;
+#if DNBOX_DIAG_S1_WET_DEPENDENCY_GATE
+    const unsigned wet_flags = wet_coeffs_fixed ? 3u : FM1_XIP_ENTRY(wet_dependency_flags)(s, c1, c2);
+    const int ph_coeffs_fixed = wet_flags & 1u;
+    const int room_coeffs_fixed = wet_flags & 2u;
+#else
+    const int ph_coeffs_fixed = wet_coeffs_fixed;
+    const int room_coeffs_fixed = wet_coeffs_fixed;
+#endif
     const float crush_log = wet_coeffs_fixed && n ? log2f(P(BCSR)) : 0.0f;
-    const float ph_step = wet_coeffs_fixed && P(PHMIX) != 0.0f ? 0.10472f * P(PHRATE) / s->sr : 0.0f;
-    const float ph_gain = wet_coeffs_fixed && P(PHMIX) != 0.0f ? expf(-3.14159f * P(PHW) / s->sr) : 0.0f;
+    const float ph_step = ph_coeffs_fixed && P(PHMIX) != 0.0f ? 0.10472f * P(PHRATE) / s->sr : 0.0f;
+    const float ph_gain = ph_coeffs_fixed && P(PHMIX) != 0.0f ? expf(-3.14159f * P(PHW) / s->sr) : 0.0f;
 #endif
     s1c_cc cm, cr, cw;   /* compressor parameters are not smoothed: coefficients once per block */
     comp_coef(&cm, P(CMR), P(CMT), P(CMA), P(CMREL), s->sr);
@@ -3167,9 +3242,9 @@ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, un
     const uintptr_t lp = (uintptr_t)outl, rp = (uintptr_t)outr;
     const uintptr_t spacing = lp < rp ? rp - lp : lp - rp;
     const int defer_room = n >= 16 && n <= 256 && spacing >= n * sizeof *outl &&
-                           wet_coeffs_fixed && P(LRVMIX) == 0.0f;
+                           room_coeffs_fixed && P(LRVMIX) == 0.0f;
     s1_room_span span = {
-        .cm = cm, .wet_coeffs_fixed = wet_coeffs_fixed, .room_twin = room_twin,
+        .cm = cm, .wet_coeffs_fixed = room_coeffs_fixed, .room_twin = room_twin,
 #if !S1C_NO_RVCOMP
         .cr = cr, .cw = cw,
 #endif
@@ -3494,7 +3569,7 @@ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, un
         {
             s1u_autopan(&s->pan_ph, y, P(PANF), P(PANA), s->sr, &L, &R);
 #if DNBOX_DIAG_S1_FIXED_WET_COEFFS
-            if (wet_coeffs_fixed)
+            if (ph_coeffs_fixed)
                 s1u_phaser_fixed(&s->ph, &L, &R, P(PHMIX), ph_step, ph_gain, P(PHFB), s->sr);
             else
 #endif

@@ -1,0 +1,92 @@
+{
+  "867-900": {
+    "stock": [
+      15025,
+      352,
+      176,
+      1
+    ],
+    "oscillator": [
+      13936,
+      352,
+      176,
+      1
+    ],
+    "effects": [
+      14990,
+      352,
+      176,
+      1
+    ],
+    "stacked": [
+      13919,
+      352,
+      176,
+      1
+    ],
+    "stacked_vs_osc_peak_us_saved": 17,
+    "stacked_vs_stock_peak_us_saved": 1106,
+    "peak_interaction_us": -18,
+    "pcm_exact_vs_stock": {
+      "osc": true,
+      "wet": true,
+      "both": true
+    },
+    "arm_shift_ticks_vs_stock": {
+      "osc": -31667,
+      "wet": -58211,
+      "both": 33700
+    },
+    "new_failures_vs_stock": {
+      "osc": [],
+      "wet": [],
+      "both": []
+    },
+    "candidate_verifies_deadline": false
+  },
+  "900-867": {
+    "stock": [
+      15045,
+      352,
+      176,
+      1
+    ],
+    "oscillator": [
+      13888,
+      352,
+      176,
+      1
+    ],
+    "effects": [
+      14999,
+      352,
+      176,
+      1
+    ],
+    "stacked": [
+      13907,
+      352,
+      176,
+      1
+    ],
+    "stacked_vs_osc_peak_us_saved": -19,
+    "stacked_vs_stock_peak_us_saved": 1138,
+    "peak_interaction_us": -65,
+    "pcm_exact_vs_stock": {
+      "osc": true,
+      "wet": true,
+      "both": true
+    },
+    "arm_shift_ticks_vs_stock": {
+      "osc": -31667,
+      "wet": -58211,
+      "both": 33700
+    },
+    "new_failures_vs_stock": {
+      "osc": [],
+      "wet": [],
+      "both": []
+    },
+    "candidate_verifies_deadline": false
+  }
+}
