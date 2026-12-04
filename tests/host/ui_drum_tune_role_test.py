@@ -18,9 +18,9 @@ def run(name,source=None):
 p=run('positive')
 if p.returncode or 'PASS BD Tune' not in p.stdout:raise SystemExit(p.stdout[-3000:])
 s=(root/'firmware/src/app/ui_drum_voice.inc').read_text()
-for name,a,b,marker in [('name-overrides-role','role == DG_NONE && d && name_is(d, "Tune")','d && name_is(d, "Tune")','BD_TUNE_RASTER_MISMATCH'),('missing-live-marker','ui_curve_cursor(left+x,y,C_WHITE);','(void)x;(void)y;','BD_TUNE_LIVE_MARKER_MISSING')]:
+for name,a,b,marker in [('name-overrides-role','role == DG_NONE && d && name_is(d, "Tune")','d && name_is(d, "Tune")','BD_TUNE_RASTER_MISMATCH'),('missing-live-marker','ui_curve_cursor((int)(ox + (1.f + 30.f * t) * sx + .5f),\n                                (int)(oy + (1.f + 11.f * (1.f - level)) * sy + .5f), C_WHITE);','(void)t;(void)level;','BD_TUNE_LIVE_MARKER_MISSING')]:
  if s.count(a)!=1:raise SystemExit('missing/duplicate anchor '+name)
  with tempfile.TemporaryDirectory(prefix='drum-role-negative-') as d:
   f=Path(d)/'ui.c';f.write_bytes((root/'firmware/src/app/ui.c').read_bytes());(Path(d)/'ui_drum_voice.inc').write_text(s.replace(a,b));p=run(name,f)
   if not p.returncode or marker not in p.stdout or 'FAIL ' not in p.stdout:raise SystemExit(name+' not rejected as intended '+p.stdout[-3000:])
-print('PASS native BD sweep semantics/live marker, retained pitch fork and two production negatives')
+print('PASS native BD Tune contour/live marker, shared TUNE contour and two production negatives')

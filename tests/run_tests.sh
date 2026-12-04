@@ -105,7 +105,7 @@ test_class() {
     case "$1" in
     lane-gain-audio) TEST_CLASS=G ;;
     ui-pattern-field-dispatch) TEST_CLASS=G ;;
-    drum909-tanh-pair|ui-clock-comp|ui-layer-restoration|smc-caption-geometry|ui-808-accent|ui-step-lane|ui-step-lane-edit|ui-step-lane-transaction|break-step-velocity-engine|ui-overlay-battery|ui-toast-battery|ui-shared-parameter-panel|ui-held-target-visibility|break-preview-integration|break-direct-selection|break-held-edit-journey|break-family-layout|break-context-label|break-outline-snapshot|ui-chance-framebuffer|ui-break-seq-phase|ui-break-seq-metadata) TEST_CLASS=G ;;
+    drum909-tanh-pair|ui-clock-comp|ui-layer-restoration|smc-caption-geometry|smc-strip-words|ui-808-accent|ui-step-lane|ui-step-lane-edit|ui-step-lane-transaction|break-step-velocity-engine|ui-overlay-battery|ui-toast-battery|ui-shared-parameter-panel|ui-held-target-visibility|break-preview-integration|break-direct-selection|break-held-edit-journey|break-family-layout|break-context-label|break-outline-snapshot|ui-chance-framebuffer|ui-break-seq-phase|ui-break-seq-metadata) TEST_CLASS=G ;;
     install-slots-web) TEST_CLASS=W ;;
     installer|installer-f02-bind|installer-f02-bind-web|installer-targets|installer-slots|slot-build-safe|installer-restore-status|slot-backup|slot-backup-durable|slot-archive-zone|slot-verify-order|slot-read-reply|slot-ack-integrity|slot-echo-7bit|ctl-publish-atomic|upload-tools|\
     breaks-page|projects-page|ble-acl-start-flags|ble-hci-completed|ble-acl-zero-credit|ble-zero-conn|ble-link-epoch-reset|smc-reconnect-epoch|smc-boot-saved-roles|smc-ble-payload|ble-central-first-notification|ble-dual-peer|ble-one-peer-command|ble-one-peer-contract|ble-command-credit|ble-controller-heap|ble-ctl-fail-return|ble-disconnect-status|ble-sysex-bounds|ble|ble-package|smk-package|smk-ota-entry*|smk-update-loader|smk-build-package*|\
@@ -882,6 +882,7 @@ run ui-freeplay-state python3 tests/host/ui_freeplay_state_test.py
 run ui-pattern-sound-identity sh tests/host/ui_pattern_sound_identity_test.sh
 run ui-clock-comp env SMC_UI_TEST_FILE=tests/host/ui_clock_comp_test.c sh tests/host/smc_ui_test.sh
 run smc-caption-geometry sh tests/host/smc_caption_geometry_test.sh
+run smc-strip-words env SMC_UI_TEST_FILE=tests/host/smc_strip_words_test.c SMC_UI_OUT="$OUT/smc-strip-words" sh tests/host/smc_ui_test.sh
 run ui-layer-restoration sh tests/host/ui_layer_restoration_test.sh
 run ui-808-accent env SMC_UI_TEST_FILE=tests/host/ui_808_accent_test.c sh tests/host/smc_ui_test.sh
 run ui-drum-tune-role python3 tests/host/ui_drum_tune_role_test.py

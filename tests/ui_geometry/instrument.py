@@ -60,8 +60,17 @@ def instrument(root):
     # from the glyph contract. Snapshot only the curve: baseline/text cannot
     # satisfy a missing-curve negative.
     p=root/'firmware/src/app/ui.c';s=p.read_text()
-    a='    for(int x=1;x<=span;x++) {' if '    for(int x=1;x<=span;x++) {' in s else '    for(int x=1;x<=214;x++) {'
-    s=once(s,a,'''    uint16_t curve_before[CV_MAX];pixel_snapshot(curve_before);
+    aa='    cv_poly_aa(amp_points,used,ink);'
+    if aa in s:
+        # The AMP curve is one antialiased stroke: snapshot it, shift its points
+        # for the misplacement negative and skip it for the missing-curve one.
+        s=once(s,aa,'''    uint16_t curve_before[CV_MAX];pixel_snapshot(curve_before);
+    if(getenv("PIXEL_MUTATE_SHIFT")){x0+=80;for(int i=0;i<used;i++)amp_points[2*i]+=80;}
+    if(!getenv("PRESENCE_MUTATE_GLYPH")&&!getenv("ENVELOPE_MUTATE_CURVE"))
+'''+aa)
+    else:
+        a='    for(int x=1;x<=span;x++) {' if '    for(int x=1;x<=span;x++) {' in s else '    for(int x=1;x<=214;x++) {'
+        s=once(s,a,'''    uint16_t curve_before[CV_MAX];pixel_snapshot(curve_before);
     if(getenv("PIXEL_MUTATE_SHIFT")){x0+=80;prevx+=80;}
     if(!getenv("PRESENCE_MUTATE_GLYPH")&&!getenv("ENVELOPE_MUTATE_CURVE"))
 '''+a)

@@ -28,18 +28,38 @@ static uint32_t screen_curve(int ep,int voice)
 static void physical_amp_caption(int ep)
 {
  static const int raw[3]={0,64,127};
- /* guidelines (calm pass): no K-number prefix; the stage letter names the ADSR slot */
- static const char *const expected[3]={"D 0%","D 50%","D 100%"};
- uint16_t saved[120*12];CHECK(UI_FIRST_KNOB==5);
+ /* 909 SD on screen (level_time==0): leftover "D nn%" is not drawn.
+  * DECAY and the committed time stay, as on the kick of the same AMP. */
+ uint16_t slot[120*12], decay[80*16];
  for(int theme=0;theme<2;theme++)for(int i=0;i<3;i++){
   proj.set.palette=theme?5:0;palette_set(proj.set.palette);CHECK(ui_theme_light==(unsigned)theme);ui.touched=-1;pref_set(pg.r[ep][0],raw[i]);
+  char label[32]; dv_readout(label,pg.r[ep][0],raw[i]);
+  int vx=232-tw(&FONT_T,label);
   cv_begin(240,82,C_BLACK);draw_adsr_inline(ep,1,4,69,0);
-  for(int y=0;y<12;y++)memcpy(saved+y*120,cv_px+(y+12)*240,120*sizeof(uint16_t));
-  cv_begin(240,82,C_BLACK);text_c(75,12,&FONT_T,expected[i],SOUND_GRAY);
-  for(int y=0;y<12;y++){
-   if(memcmp(saved+y*120,cv_px+(y+12)*240,120*sizeof(uint16_t)))fprintf(stderr,"AMP_PHYSICAL_SLOT_CAPTION_MISSING\n");
-   CHECK(!memcmp(saved+y*120,cv_px+(y+12)*240,120*sizeof(uint16_t)));
+  for(int y=0;y<12;y++)memcpy(slot+y*120,cv_px+(y+12)*240,120*sizeof(uint16_t));
+  for(int y=0;y<16;y++)memcpy(decay+y*80,cv_px+(y+4)*240+vx-40,80*sizeof(uint16_t));
+  char dlab[32];
+  physical_stage_label(dlab,0,'D',raw[i]);
+  cv_begin(240,82,C_BLACK);text_c(75,12,&FONT_T,dlab,SOUND_GRAY);
+  /* cv_px stores swap16(C_BLACK), which is not 0. Background is not the D letter. */
+  uint16_t bg=cv_px[0];
+  int d_present=0;
+  for(int y=0;y<12;y++)for(int x=0;x<120;x++){
+   uint16_t want=cv_px[(y+12)*240+x];
+   if(want!=bg && slot[y*120+x]==want) d_present=1;
   }
+  if(d_present) fprintf(stderr,"AMP_LEFTOVER_D_CAPTION_PRESENT\n");
+  CHECK(!d_present);
+  cv_begin(240,82,C_BLACK);
+  cv_text(vx,4,&FONT_T,label,SOUND_GRAY);
+  text_r(vx-5,4,&FONT_T,"DECAY",SOUND_GRAY);
+  int decay_ok=1;
+  for(int y=0;y<16;y++)for(int x=0;x<80;x++){
+   uint16_t want=cv_px[(y+4)*240+vx-40+x];
+   if(want!=bg && want!=decay[y*80+x]) decay_ok=0;
+  }
+  if(!decay_ok) fprintf(stderr,"AMP_DECAY_CAPTION_MISSING\n");
+  CHECK(decay_ok);
  }
  proj.set.palette=0;palette_set(0);
 }

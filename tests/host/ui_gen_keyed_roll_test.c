@@ -195,7 +195,7 @@ int main(void)
                 CHECK(fb[25 * 240 + seq_col_x(phase) - 1] == swap16((phase & 3) ? C_LINE : C_DIM));
             }
         }
-        const char *title = owner ? "CHICAGO TB-3PO" : "MIAMI";
+        const char *title = owner ? "CHICAGO TB-3PO" : "MIAMI TB-3PO";
         if (!baseline)
             check_title(title);
         button_tap(B_ARP);
