@@ -82,3 +82,13 @@ A bounded instruction observer reproduced all six artifacts and every callback r
 The 65,399 extra instructions and 403.652 µs of generic voice service **follow #317**, not Bass B. A separate 67.703 µs shape helper charge also follows #317. The higher-cost preset on the 808-sharing peer leaves core 0 waiting 1.482 ms rather than 0.832 ms. These are modeled per-core service charges, which overlap. The measured full callback differs by 0.324 ms, not by the sum of those figures. This supports targeting the common voice path or balancing the peer's work without changing the preset or weakening the deadline. It does not prove native-hardware behavior or explain every late buffer after guard.
 
 [Function-mapped opcode receipt](bank-order-op-891-317.jsonl) · [Scope scorer](score-bank-order-op.py) · [Scope launcher](launch-bank-order-op.sh).
+
+### Why the planner did not switch routes
+
+A read-only observer reported the five firmware job cost estimates and prior route immediately before each plan selection. Its six artifacts and callback/mailbox records matched both same-length baselines exactly. Replaying the firmware's ordered-mix cost calculation for the four eligible route masks yields **mask 10 as the lowest estimated cost in both spans and both orders**, whether BREAK is included or treated as idle. For example, in the forward first span the stored costs for Bass A/B are 57,483 / 54,967 ticks per 256 frames; the model ranks mask 10 at 101,009 versus mask 6 at 109,061 with BREAK included. Even after the forward presets' estimates reverse in the second span, mask 10 remains at 139,020 versus 144,383. The stickiness threshold does not explain this particular route choice: the current route wins the model before the threshold is applied.
+
+These are planner inputs, not measured alternate-route results. They do not prove another mapping would improve playback. The next optimization should measure the expensive generic voice work common to placements or test an alternate model under identical sound and history. Do not simply relax routing hysteresis or the playback gate.
+
+[Exact cost readback](bank-plan-readback-891-317.jsonl) · [Replay scorer](score-bank-plan-readback.py) · [Ordered cost model](bank_plan_readback.py).
+
+Elite also verified #111/#810 both Bass placements at the same actual load as Pro. First callbacks 12.909 and 12.070 ms; independent misses 269 and 103 of 669, guard later. [Elite forward](proof-bank-rebuilt-elite-111-810.json) · [Elite reverse](proof-bank-rebuilt-elite-810-111.json).
