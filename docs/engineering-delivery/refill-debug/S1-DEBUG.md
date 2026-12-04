@@ -26,3 +26,15 @@ python3 s1_scope_report.py PATH/TO/run.log PATH/TO/scope.json
 ## Fast optimization check
 
 Start with #867, #900 (different generic bandpass shapes) and #657 (low-pass contrast), concentrating on onset, held and release. The [existing production-engine host screen](../s1-combined-20261202/dual-arrangement/whole-bank-cost/README.md) can screen those three programs first with the pinned pack and the exact same control/candidate flags; desktop CPU time is not PI32 time. Keep a separate [PCM/state oracle](../s1-combined-20261202/dual-arrangement/sustained-and-bp-transition/host-run.sh) adapted to the current feature flags, held notes and live edits. For deep inlined scopes, use the [archived passive native op-cost trace design](../s1-combined-20261202/dual-arrangement/pair-657-900/cycle-attribution/README.md) with newly verified ELF/address maps rather than reusing stale PC ranges. Keep phase events admitted before claiming comparable work. “0 calls” means the path did not run, not that it was optimized. A real optimization needs less paired native service with equivalent output/state, and later the independent full-arrangement refill gate in both orders.
+
+
+## First native S1 scopes in both preset orders
+
+The [scored scope receipts](s1-e218-debug-receipt.json) use [this map](s1-debug-validated.map) bound to the same restored Pro ELF. Both observer runs matched each corresponding raw DMA, PCM, RAM, route, package and virtual NOR baseline byte-for-byte. All matched starts/returns meet disjoint-scope and service-budget checks.
+
+| V3 at e218 | Generic voice scope | Room tail scope | Phaser parameter wrapper |
+| --- | ---: | ---: | --- |
+| #867/#900 | 1.869 ms / 256 calls | 0.673 ms / 32 calls | 0 calls |
+| #900/#867 | 1.902 ms / 256 calls | 0.672 ms / 32 calls | 0 calls |
+
+For forward, these two measured scopes leave **1.175 ms** within the separately measured 3.717 ms Synth One B job still unassigned. The Phaser parameter wrapper being unused **does not rule out Phaser**: the firmware can call `s1u_phaser_fixed` directly. Measure the leaf in a separate disjoint-map replay rather than count both wrapper and leaf. No optimizations or paths are promoted based on these baseline timings.

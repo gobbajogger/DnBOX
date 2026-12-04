@@ -1,0 +1,68 @@
+{
+  "24-867-900": {
+    "inclusive_s1_B_service_ticks": 10705167,
+    "peer_service_ticks": 14271276,
+    "remaining_inside_s1_B_ticks": 3382922,
+    "scope_core": 1,
+    "scopes": {
+      "generic_voice": {
+        "calls": 256,
+        "service_ticks": 5382978,
+        "xip_ticks": 45600
+      },
+      "phaser_parameter_wrapper": {
+        "calls": 0,
+        "service_ticks": 0,
+        "xip_ticks": 0
+      },
+      "room_tail": {
+        "calls": 32,
+        "service_ticks": 1939267,
+        "xip_ticks": 0
+      }
+    },
+    "sha256_match": {
+      "dma.jsonl": "921d00deb6f6bf08061e13981796aa3fd3a05ef552865b95437c14805a565bce",
+      "flash.bin": "e0117f411167e8a05a1d1af5587608ce722efadfa9602783e58f806863c62a8b",
+      "pcm.raw": "48551abc347e1e9aa19df19da296c43beeb619677ee00231b000b22c44e7161e",
+      "ram": "99a30d88d840b01275e38795547829c49d28968eded0af3ec4203fcc2857033f",
+      "route.trace": "ae7030340833ec73d8f2d8053d932d6462d041d183aba4d2e0a9b7627ce8e148",
+      "run.fwsc": "ecb4219e27f16a8bd2baf0cddf4cbde12de63d076e54bcc6420a488e154a4f0e"
+    },
+    "unattributed_ticks": 6949031,
+    "window_end_tick": 29740186269,
+    "window_start_tick": 29725393583
+  },
+  "24-900-867": {
+    "peer_service_ticks": 14391634,
+    "scope_core": 1,
+    "scopes": {
+      "generic_voice": {
+        "calls": 256,
+        "service_ticks": 5476913,
+        "xip_ticks": 7200
+      },
+      "phaser_parameter_wrapper": {
+        "calls": 0,
+        "service_ticks": 0,
+        "xip_ticks": 0
+      },
+      "room_tail": {
+        "calls": 32,
+        "service_ticks": 1935788,
+        "xip_ticks": 0
+      }
+    },
+    "sha256_match": {
+      "dma.jsonl": "67ad421f3ac23d2778998f4c1eee9af95003a2eb46acdabc32ea006bc161ea84",
+      "flash.bin": "90f63f952c02720a85e3c8ac8955e54c4312a19af0cbfaa3b8f75e3e909ef76a",
+      "pcm.raw": "949c8c075f4ddfcdc504f2fc7454cc9126fc9b7a8d46329e6e7af7ccf8f3b1a7",
+      "ram": "c1435234571e78a5138717ab98771b06d8751c84a553480e7027b731e4063beb",
+      "route.trace": "786b32e21ce8505657bf6b5aac85f905d1319f1f2eb45f094cde294655b001a4",
+      "run.fwsc": "ecb4219e27f16a8bd2baf0cddf4cbde12de63d076e54bcc6420a488e154a4f0e"
+    },
+    "unattributed_ticks": 6978933,
+    "window_end_tick": 29740017181,
+    "window_start_tick": 29725330532
+  }
+}
