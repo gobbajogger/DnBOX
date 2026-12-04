@@ -48,3 +48,16 @@ The next distinct Pro pair reached actual six-plus-six wet load in both orders a
 The separate #678/#190 1.5-second warm-up still did not qualify. In the forward arm the native observer saw a small nonzero #678 Delay sample while only two voices were active, but the sampled Delay channels were both zero at the first six-plus-six callback (frame 196096). At the next fully wet callback the guard was already applied. Do not infer that the delay never ran or count this as full-load coverage. Both rejected arms retain the independent record, 231 and 278 failures of 669. A future investigation should measure within-callback wet energy and inspect note onset state before more timing-only warm-up changes.
 
 [Calibrated forward](proof-bank-calibrated-warm-pro-678-190.json) · [Calibrated reverse](proof-bank-calibrated-warm-pro-190-678.json).
+
+## Elite confirms the #891/#317 order effect
+
+Exact stock Elite images were rebuilt and verified independently against the pinned Elite package, ELF, donor controller and sample data. Both Elite orders used the same project/tape and same rebuilt emulator as the Pro results above. Both actually reached full wet before guard at frame 185344 (six voices per lane).
+
+| Elite order | First full refill and peak | Independent failed halves |
+| --- | ---: | ---: |
+| #891/#317 | 12.700 ms | 245 / 669 |
+| #317/#891 | 12.382 ms | 94 / 669 |
+
+In both orders the first full-load flip still had 2,048/4,096 bytes and guard applied later. The forward order has substantially more misses on both models (Pro 244 vs 96, Elite 245 vs 94). This confirms the order effect for this pair, not all presets and not a release pass.
+
+[Elite forward score](proof-bank-rebuilt-elite-891-317.json) · [Elite reverse score](proof-bank-rebuilt-elite-317-891.json).
