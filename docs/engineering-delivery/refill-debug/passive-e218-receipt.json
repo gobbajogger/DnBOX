@@ -1,0 +1,47 @@
+{
+  "c0_xip_ms": 0.344167,
+  "c1_service_ms": 4.955304,
+  "c1_xip_ms": 0.14,
+  "flip_tick": 29741445697,
+  "fx_entries_after_flip_ms": [
+    0.040084,
+    0.081757,
+    0.123681
+  ],
+  "generic_voice_entries_core1_stage0_to_4": 256,
+  "identical_to_unobserved_sha256": {
+    "dma.jsonl": "921d00deb6f6bf08061e13981796aa3fd3a05ef552865b95437c14805a565bce",
+    "flash.bin": "e0117f411167e8a05a1d1af5587608ce722efadfa9602783e58f806863c62a8b",
+    "pcm.raw": "48551abc347e1e9aa19df19da296c43beeb619677ee00231b000b22c44e7161e",
+    "ram": "99a30d88d840b01275e38795547829c49d28968eded0af3ec4203fcc2857033f",
+    "route.trace": "ae7030340833ec73d8f2d8053d932d6462d041d183aba4d2e0a9b7627ce8e148",
+    "run.fwsc": "ecb4219e27f16a8bd2baf0cddf4cbde12de63d076e54bcc6420a488e154a4f0e"
+  },
+  "last_master_entry_relative_ms": 0.15142,
+  "scope": "Passive forward Pro selector24, edge218. Accumulated C1 service includes known XIP costs and is not all Synth One; C0 wait cycles are not measured by this probe.",
+  "stage0_and_4": [
+    {
+      "address": "01c3b8fc",
+      "c0_xip_ticks": 1211776800,
+      "c1_service_ticks": 6376979994,
+      "c1_xip_ticks": 157953600,
+      "core": 0,
+      "kind": "store",
+      "tick": 29725393583,
+      "value": 0
+    },
+    {
+      "address": "01c3b8fc",
+      "c0_xip_ticks": 1212768000,
+      "c1_service_ticks": 6391251269,
+      "c1_xip_ticks": 158356800,
+      "core": 0,
+      "kind": "store",
+      "tick": 29740186269,
+      "value": 4
+    }
+  ],
+  "stage0_to_4_wall_ms": 5.136349,
+  "stage4_before_flip_ms": 0.437301,
+  "timer5_entries_stage0_to_4": 52
+}
