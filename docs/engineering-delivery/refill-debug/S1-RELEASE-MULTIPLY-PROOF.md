@@ -19,3 +19,14 @@ Both projects use the production serializer and exact installed factory settings
 | #38 / #35 | 11.748 → 11.510 ms | 2 → 0 | 1 → 0 | 1 → 1 |
 
 Both candidate arms recover e432 and e433, with no newly failing physical IDs. PCM is identical through half 433, then differs after the changed refill history. This does not prove native DSP state parity after the earlier stock underrun. Candidate arms start DMA 8.024 µs later than their controls. The result is a whole-run improvement, not an isolated same-tick measurement of the release branch. Neither arm meets 10.809 ms or the no-guard requirement. No device write or Nightly change.
+
+## Sustained six-voice Pro contrast
+
+The 4.580-second native tests hold six voices per lane. They use the same factory backing and match stock and candidate within each placement. The reverse is the historical independently serialized swap, not an exact cross-placement project/control mirror. All four executions used the rebuilt paired runner and active SRAM; every per-placement PCM byte and failed physical ID matched, with a candidate DMA phase shift of +11.357 µs. 331 scored flips each.
+
+| Sustained order | Peak stock → candidate | Missed refills | XRUN | Guard |
+|---|---:|---:|---:|---:|
+| #867 / #900 | 12.363 → 12.391 ms | 12 → 12 | 6 → 6 | 1 → 1 |
+| #900 / #867 | 11.996 → 12.070 ms | 8 → 8 | 4 → 4 | 1 → 1 |
+
+This is no refill or PCM regression in the observed held window, but the peak increases by 28 and 74 µs, so do not credit a universal speedup or default-enable the candidate. A short phase-matched check should separate any added hot branch or upfront span-admission work from layout and DMA timing. In particular, the test does not establish that the old and new branches consume identical runtime service in a no-release span.
