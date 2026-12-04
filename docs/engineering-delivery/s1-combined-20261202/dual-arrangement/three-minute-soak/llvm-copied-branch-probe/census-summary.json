@@ -1,0 +1,29 @@
+{
+  "counts": {
+    "absolute-copied-region": 41,
+    "absolute-low32": 535,
+    "lease->lease": 128,
+    "lease->outside": 220,
+    "lease->permanent": 4,
+    "outside-copy:direct-reachable": 28,
+    "outside-copy:far": 276,
+    "permanent->outside": 84,
+    "permanent->permanent": 89
+  },
+  "delta": -4161920,
+  "elf_sha256": "786c763c4e5eb9cb881a11fc780a71e8f011d6f419a4c87f6052a101b820fd3c",
+  "end": 33621464,
+  "estimates": {
+    "distinct_far_targets": 135,
+    "nominal_fixup_record_bytes": 2432,
+    "veneer_bytes": 540,
+    "veneer_common_max_pc": 33587276
+  },
+  "load": 33554816,
+  "ram": 29392896,
+  "relocation_types": {
+    "2": 525,
+    "5": 535
+  },
+  "split": 33592732
+}
