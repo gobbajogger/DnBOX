@@ -11,6 +11,17 @@ Full sealed build under the unchanged firmware checks: 551,968 app bytes, 704 sp
 | #867/#900 | 13.091 → 12.972 ms | 343 → 332 | 172 → 167 | 1 → 1 |
 | #900/#867 | 13.017 → 12.899 ms | 342 → 331 | 172 → 166 | 1 → 1 |
 
-Active ending bytes confirm the entire sealed SRAM copy in both. These are aggregate captured improvement and not short-capture PCM parity: both held tests are already impaired and arm/placement may shift. The separate one-minute A/B against the previously retained all-in image is in flight. No physical device writes and no calibrated radio-on or production qualification.
+Active ending bytes confirm the entire sealed SRAM copy in both. These are aggregate captured improvement and not short-capture PCM parity: both held tests are already impaired and arm/placement may shift. The separate one-minute A/B against the previously retained all-in image is below. No physical device writes and no calibrated radio-on or production qualification.
 
 Reproduction: apply [prescale.patch](prescale.patch) to the exact all-in source and use the exact matched compiler and [new flags](slope-flags.txt). Recompute the blank and populated link tables as in the [all-in procedure](../../README.md), keeping the previous strong marker file only if `domains.py --check` passes independently on the new blank. Do not copy relocation byte constants between images.
+
+## Full minute and clean control
+
+| Strict Pro, same full arrangement | Peak before → after | Failed edges / 5,170 before → after | XRUNs before → after | Guard |
+| --- | ---: | ---: | ---: | --- |
+| #867/#900 | 13.147 → 13.049 ms | 5,018 → 4,918 | 2,515 → 2,469 | 1 → 1 |
+| #900/#867 | 12.947 → 12.787 ms | 5,003 → 4,632 | 2,520 → 2,340 | 1 → 1 |
+
+Matched against [the sealed all-in baseline](../../minute-a-b.json): same 256 MIDI events, tape SHA and terminal performance controls. Every 15-second bin improved in both orders. End-of-run independent RAM receipts validate the exact protected copy and no Delay lease. These are aggregate results, not same-callback causality or heavy audio parity. Both remain above 10.809 ms and independently fail DMA and guard gates.
+
+[Clean #900 + Chicago control](clean.json) improved 10.301 → 10.228 ms with zero missed refills out of 687, XRUNs and guard in both builds. PCM was byte-identical to [the all-in clean control](../../clean.json). Retain as the current opt-in Pro emulator incumbent; no default/toolchain qualification or hardware writes. The [plain waveform lookup](../parametric-shapes/README.md) was not combined.

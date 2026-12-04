@@ -1,0 +1,40 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -363,8 +363,37 @@
+ /* Adjacent plain waveforms share threshold tests. Preserve the original
+  * interpolation even for fraction == 1, and return the primary shape
+  * directly at fraction <= 0 to retain the original arithmetic. */
++#if DNBOX_DIAG_S1_PLAIN_PARAMETRIC
++typedef struct { float base, slope; } s1_plain_line;
++typedef struct { s1_plain_line side[2]; float edge; } s1_plain_shape;
++/* The slopes are exact powers of two or +0. On positive 32-bit phase
++ * fractions the original scaling is exact, so fused MAC has the same
++ * rounding as the original multiply followed by addition/subtraction. */
++static const s1_plain_shape s1_plain_shapes[4] = {
++    {{{-1.0f,4.0f},{3.0f,-4.0f}},0.5f},
++    {{{-1.0f,0.0f},{1.0f, 0.0f}},0.5f},
++    {{{-1.0f,0.0f},{1.0f, 0.0f}},0.125f},
++    {{{-1.0f,2.0f},{-1.0f,2.0f}},0.5f},
++};
++static inline __attribute__((always_inline)) float s1_plain_from(const s1_plain_shape *shape, float t)
++{
++    const s1_plain_line *line=&shape->side[!(t < shape->edge)];
++    return fm_mac_add(line->base,t,line->slope);
++}
++#endif
+ static inline __attribute__((always_inline)) float shape_morph_plain(int k, float f, float t)
+ {
++#if DNBOX_DIAG_S1_PLAIN_PARAMETRIC
++    if ((unsigned)k <= 2u) {
++        const s1_plain_shape *a=&s1_plain_shapes[k];
++        float y=s1_plain_from(a,t);
++        if (f > 0.0f) {
++            float z=s1_plain_from(a+1,t);
++            y += f * (z-y);
++        }
++        return y;
++    }
++#endif
+     float y, z;
+     switch (k) {
+     case 0: {
