@@ -1,0 +1,68 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -29,6 +29,10 @@
+ pub mod dnbox_dma;
+ #[derive(Clone, Copy)]
+ struct OpenSpan { pc: u32, rets: u32, sp: u32, arg0: u32, wall: u64, service: u64, flash: u64 }
++// Exact immutable voice argument readback for an ELF-pinned diagnostic map.
++#[derive(Clone, Copy)]
++struct VoiceMeta { entry: u32, state: [u32; 2], frac: u32, kind: u32, mode: u32 }
++
+ struct TimingWatch {
+     spans: std::collections::BTreeSet<(usize, u32)>,
+     open: [Option<OpenSpan>; 2],
+@@ -39,13 +43,14 @@
+     xip_service: [u64; 2],
+     op_cost: Option<std::collections::BTreeMap<u32, (u64, u64)>>,
+     op_scope_count: usize,
++    voice_meta: Option<VoiceMeta>,
+ }
+ impl TimingWatch {
+     fn env() -> Option<Self> {
+         let path = std::env::var_os("DNBOX_TIMING_MAP")?;
+         let map = std::fs::read_to_string(path).unwrap();
+         let mut watch = Self { spans: Default::default(), open: [None; 2], pc: Vec::new(), stores: Vec::new(), windows: Vec::new(),
+-                               core1_service: 0, xip_service: [0; 2], op_cost: None, op_scope_count: 0 };
++                               core1_service: 0, xip_service: [0; 2], op_cost: None, op_scope_count: 0, voice_meta: None };
+         for line in map.lines().filter(|line| !line.is_empty() && !line.starts_with('#')) {
+             let fields: Vec<_> = line.split_whitespace().collect();
+             match fields[0] {
+@@ -56,6 +61,15 @@
+                     assert!(core < 2);
+                     watch.spans.insert((core, u32::from_str_radix(fields[2], 16).unwrap()));
+                 },
++                "voice_meta" => {
++                    assert_eq!(fields.len(), 7);
++                    let x = |i: usize| u32::from_str_radix(fields[i], 16).unwrap();
++                    let v = VoiceMeta { entry: x(1), state: [x(2),x(3)], frac: x(4), kind: x(5), mode: x(6) };
++                    assert!(v.state[0] != v.state[1]);
++                    assert!(v.state.iter().all(|&a| a % 4 == 0 && a >= RAM_BASE && a <= RAM_BASE + 0xfe000));
++                    assert!([v.frac,v.kind,v.mode].iter().all(|&a| a % 4 == 0 && a <= 0x1000));
++                    assert!(watch.voice_meta.replace(v).is_none());
++                },
+                 "opcost" => { assert!(watch.op_cost.replace(Default::default()).is_none()); },
+                 "ticks" => watch.windows.push((fields[1].parse::<u64>().unwrap(),
+                                                fields[2].parse::<u64>().unwrap())),
+@@ -1420,8 +1434,21 @@
+     #[inline(always)]
+     fn trace_span_boundary(&mut self, pc: u32, rets: u32, sp: u32, arg0: u32) {
+         if let Some(watch) = self.dnbox_timing_watch.as_mut() {
++            let now = self.periph.cycles;
++            let core = self.core1_charging as usize;
++            if let Some(v) = watch.voice_meta {
++                if pc == v.entry && watch.active(now) {
++                    if let Some(lane) = v.state.iter().position(|&a| a == arg0) {
++                        let word = |offset: u32| self.ram.read32(arg0 - RAM_BASE + offset);
++                        eprintln!("voice-meta {now} {core} {lane} {:08x} {:08x} {:08x} {:08x} {:08x}",
++                                  word(v.kind), word(v.kind+4), word(v.frac), word(v.frac+4), word(v.mode));
++                    } else {
++                        eprintln!("voice-meta-unknown-state {now} {core} {arg0:08x}");
++                    }
++                }
++            }
+             if !watch.spans.is_empty() {
+-                watch.span_boundary(self.periph.cycles, self.core1_charging as usize, pc, rets, sp, arg0);
++                watch.span_boundary(now, core, pc, rets, sp, arg0);
+             }
+         }
+     }

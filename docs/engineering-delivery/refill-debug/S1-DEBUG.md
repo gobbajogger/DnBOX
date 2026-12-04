@@ -112,4 +112,4 @@ Room and Phaser use the same 256-frame logical window and the same base instruct
 [Room map](op-room.map) · [Room group map](op-room-groups.json) · [Room receipt](room-op-receipt.json) · [Room cost bins](room-op-classification.json)  
 [Phaser map](op-phaser.map) · [Phaser group map](op-phaser-groups.json) · [Phaser receipt](phaser-op-receipt.json) · [Phaser cost bins](phaser-op-classification.json)
 
-[Read the prior A/B audit and new K1 fold screen](S1-PRIOR-AB.md) before repeating an optimization.
+[Read the prior A/B audit and new K1 fold screen](S1-PRIOR-AB.md) before repeating an optimization. [Waveform admission receipts](S1-WAVEFORM-ADMISSION.md) separate the historical packed-tag shape from the current heavy unlike case.
