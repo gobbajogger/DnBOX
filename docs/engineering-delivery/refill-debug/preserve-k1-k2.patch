@@ -1,0 +1,21 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -415,10 +415,15 @@
+     /* Consolidate K0 admission with the existing quiet branch, not a
+      * second fast-path dispatch. Modulo doubling aliases half turns:
+      * (phase<<1)+2*radius > 4*radius iff low31(phase+radius)>2*radius. */
+-    if ((unsigned)k >= 3u || step > (UINT32_C(1) << 28)) return 0;
++    /* Keep the existing K1/K2 admission path; inspect K0 only when
++     * that path rejects the kind. The K0 guard retains the same bounds. */
++    if ((unsigned)(k - 1) >= 2u) {
++        if (k != 0 || !(f > 0.0f) || step > (UINT32_C(1) << 28)) return 0;
++        const uint32_t radius = step + 1024u;
++        return ((phase + radius) & UINT32_C(0x7fffffff)) > radius * 2u;
++    }
++    if (step > (UINT32_C(1) << 28)) return 0;
+     const uint32_t radius = step + 1024u, width = radius * 2u;
+-    if (k == 0)
+-        return f > 0.0f && ((phase + radius) & UINT32_C(0x7fffffff)) > width;
+ #else
+     if ((unsigned)(k - 1) >= 2u || step > (UINT32_C(1) << 28)) return 0;
+     const uint32_t radius = step + 1024u, width = radius * 2u;
