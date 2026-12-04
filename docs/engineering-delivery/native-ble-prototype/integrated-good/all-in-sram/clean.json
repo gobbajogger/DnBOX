@@ -1,0 +1,32 @@
+{
+  "base": {
+    "peak_us": 11232,
+    "guard": 1,
+    "xruns": 0,
+    "pcm": "ffa9deb9a37f7c6759384575360fde73f286262d389a95efdac8491587d0ce8a",
+    "dma_refill_verified": true,
+    "dma_traced_halves": 689,
+    "dma_scored_halves": 687,
+    "dma_incomplete_refills": 0,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 0,
+    "dma_failed_edge_count": 0,
+    "dma_first_failed_edge": null
+  },
+  "stack": {
+    "peak_us": 10301,
+    "guard": 0,
+    "xruns": 0,
+    "pcm": "640f3924342ce6996f5bf35d5811cf7154ccf42b8f8d0a60580e250d359fdf9a",
+    "dma_refill_verified": true,
+    "dma_traced_halves": 689,
+    "dma_scored_halves": 687,
+    "dma_incomplete_refills": 0,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 0,
+    "dma_failed_edge_count": 0,
+    "dma_first_failed_edge": null
+  },
+  "pcm_exact": false,
+  "clean": false
+}

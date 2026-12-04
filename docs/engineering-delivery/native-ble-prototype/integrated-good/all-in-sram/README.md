@@ -10,7 +10,7 @@ The attack and square-sub variants rebuilt together in a matched layout, 550,172
 - App 552,100 B; 572 B free, ordinary SRAM 95,456 / 99,840 B and audio pool 123,728 / 132,864 B. Bluetooth data/buffers remain independently mapped and outside the executable range. Delay ring remains 158,400 bytes.
 - Permanent copy `0x01C09400..0x01C128E0`, 38,112 bytes, no lease. Final ELF validates all 89 branch replacements via 28 veneers; 35 strong dispatch-domain markers (26 SRAM, nine original XIP). All 32 absolute references into the flash source shadows resolve to exact reviewed whole-function entries. Broadening a writable range and unsafe blanket pointer rebasing are not used.
 - [Calibrated 5.5-second idle boot](idle.json) confirms USB, 0/427 missed scored refills, XRUN and overload guard zero, unchanged virtual NOR, nonzero published SRAM delta and byte-for-byte match of the entire patched copy, independent of the linker exit status.
-- Heavy replays are in flight. Idle is not a heavy-load pass. No device writes, active radio-on timing or defaults changed.
+- [Completed heavy A/B](results.md) confirms the all-in image improves both one-minute Pro orders and passes the #900 + Chicago timing control. The 12-voice release gate still fails. No device writes, active radio-on timing, or defaults changed.
 
 ## Reproduce
 
