@@ -1,6 +1,6 @@
 # Combined good-changes profile: exact oscillator + Room/Phaser work reductions
 
-**Latest accumulated profile:** [exact inline Room high-pass and good-flags.txt](room-highpass.md). See the [duplicate audit](inventory/README.md). The comparisons below remain pinned to the earlier two-change build.
+**Latest accumulated profile:** [exact inline Room high-pass and good-flags.txt](room-highpass.md). See the [duplicate audit](inventory/README.md) and [full minute results for the earlier two-change stack](one-minute.md). The short comparisons below remain pinned to the earlier two-change build.
 
 Both implementations are now in the same `firmware/src/dsp/s1c/s1c.c`, under independent opt-in diagnostic flags. No production setting changes. Use `band-flags.txt` as the **combined** profile. Keep the oscillator shortcut with the XIP fallback layout it needs; the placement change alone was slower. Keep this opt-in combined branch for incremental replay, not as a claimed release.
 
