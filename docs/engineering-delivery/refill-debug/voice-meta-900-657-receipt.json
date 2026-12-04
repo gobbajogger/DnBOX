@@ -1,0 +1,76 @@
+{
+  "artifact_parity": {
+    "dma.jsonl": "ecd4cf74a56c62cea9ec011ea315e16bb0d739d290d00a3228a2f26f87e89029",
+    "flash.bin": "3bbd26f6aa7f520a3b42f2fca9324df81272d1ff96046bda17844fd09bb80420",
+    "pcm.raw": "81974b083707a627d38dad2b3f6e52d1d37ec84286515e8a40987dee79b0b910",
+    "ram": "0140ed3b07f0f89b30cf3de0191ea9a5d21383cadd69b1fd9b967dea218c5e4f",
+    "route.trace": "1575724abe83d7b4888a1cb700b53a46321fc16dd97eaeee7d803da654176dca",
+    "run.fwsc": "ecb4219e27f16a8bd2baf0cddf4cbde12de63d076e54bcc6420a488e154a4f0e"
+  },
+  "common_fallback_leaf_entries_by_core": {
+    "0": 7124,
+    "1": 140
+  },
+  "oscillator_input_counts_by_lane_core": [
+    {
+      "core": 1,
+      "generic_entries": 619,
+      "lane": "A",
+      "observations": [
+        {
+          "bl": true,
+          "entries": 619,
+          "frac": "positive",
+          "kind": 1
+        }
+      ],
+      "oscillator": 1,
+      "tag7_shape_inputs": 0
+    },
+    {
+      "core": 1,
+      "generic_entries": 619,
+      "lane": "A",
+      "observations": [
+        {
+          "bl": true,
+          "entries": 619,
+          "frac": "positive",
+          "kind": 2
+        }
+      ],
+      "oscillator": 2,
+      "tag7_shape_inputs": 0
+    },
+    {
+      "core": 0,
+      "generic_entries": 594,
+      "lane": "B",
+      "observations": [
+        {
+          "bl": true,
+          "entries": 594,
+          "frac": "positive",
+          "kind": 0
+        }
+      ],
+      "oscillator": 1,
+      "tag7_shape_inputs": 594
+    },
+    {
+      "core": 0,
+      "generic_entries": 594,
+      "lane": "B",
+      "observations": [
+        {
+          "bl": true,
+          "entries": 594,
+          "frac": "positive",
+          "kind": 0
+        }
+      ],
+      "oscillator": 2,
+      "tag7_shape_inputs": 594
+    }
+  ]
+}

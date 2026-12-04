@@ -1,0 +1,42 @@
+{
+  "k0-arp-control": [
+    {
+      "program_index": 899,
+      "on": 1,
+      "mode": 3,
+      "held": 6,
+      "fired": 1,
+      "age": 5260,
+      "beat": 5419008
+    },
+    {
+      "program_index": 899,
+      "on": 1,
+      "mode": 3,
+      "held": 6,
+      "fired": 1,
+      "age": 5260,
+      "beat": 5419008
+    }
+  ],
+  "k0-arp-trial": [
+    {
+      "program_index": 899,
+      "on": 1,
+      "mode": 3,
+      "held": 6,
+      "fired": 1,
+      "age": 5260,
+      "beat": 5419008
+    },
+    {
+      "program_index": 899,
+      "on": 1,
+      "mode": 3,
+      "held": 6,
+      "fired": 1,
+      "age": 5260,
+      "beat": 5419008
+    }
+  ]
+}
