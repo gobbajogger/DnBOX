@@ -18,3 +18,7 @@ Pins:
 - Wet ELF d637d50f3ac8df02788968c06128be635dc475ec8da23e1fe67d9915c807d926; result ffeec411ffd73ac663854d1425b234a0ec99847f4d87cda8e23cf6771762290a.
 - Lane epoch ELF 6302a754bcb06570d0d3874eadbe59397df4a649cc04f9dd542fcfeefb11c0c7; result bbbfcf9d5a7bcb59c03ac1b32d0f6f7a8901f15c124ca67c48c58bd43a326830; DMA b8b998b5107024aa7fb9f4b3a489db36bdb159ed35f0a4647866937c11ba8d6f; RAM fd71a57080dedd387d429c7924dabc258e7a323153bea2f5064db7b010984072.
 - Packed follow-up ELF 83b8736169c7e4980a48d2944c59110899ef919b3f842ce03c548416d8f56f71; virtual NOR 741294b9027b555ba431bd173ed17931381a5aa3ffd4c4fd702bb5467414f9ae.
+
+## Packed prefix result
+
+The packed follow-up independently missed 345/345 in the unchanged first 4 s of the active tape; wet parent 162/345, first lane epoch 345/345. Its peak through 8.6 s guest time was 13.733 ms, already worse than the wet parent's entire-minute maximum of 12.346 ms, with 180 XRUNs and one guard event through the short capture. It boots on the same early branch as the first lane epoch (USB configured at 591 ms; DMA arm 454.481 ms). The short run was stopped at 8.6 s guest time to retire the final scheduled USB packet while retaining the same open active-window end, 8.5 s. Another full minute is not warranted for this build. Packed report 25b1c1f0a117ec9f40f41311b98e49c9d4d2c0d41f4b619e6b9ed66716f63730; DMA 4d355316a0b3965061d08fb2c5fabd58fde4fb8051fc666672c8ce85fd6c606f.
