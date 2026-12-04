@@ -1,0 +1,105 @@
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -22,6 +22,7 @@
+ MEMORY
+ {
+     DNR3_ONLY (rx) : ORIGIN = 0x020B5000, LENGTH = 0x2000
++    NATIVERAM (rw) : ORIGIN = 0x01C02800, LENGTH = 0x5000
+     XIP    (rx)  : ORIGIN = 0x02000120, LENGTH = 0x8DFBC
+     RAMTEXT (rwx): ORIGIN = 0x01C00000, LENGTH = 0x1800
+     /* The exact tanh table uses 0x1100 bytes of former guarded capacity.
+@@ -574,7 +575,7 @@
+         *(.text.valid_control .text.valid_control.*)
+         . = ALIGN(4);
+         _delay_lease_load_end = .;
+-        *(.text*) *(.rodata*) . = ALIGN(4); _etext = .;
++        *(.text*) *(.rodata*) *(.native_ble_rf) . = ALIGN(4); _etext = .;
+     } > XIP
+     _s1_hot_start = ORIGIN(RAMHOT);
+     _s1_hot_limit = _s1_hot_start + (_s1_hot_load_end - _s1_hot_load);
+@@ -606,6 +607,13 @@
+     .data : { . = ALIGN(4); _data_start = .; KEEP(*(.bss.fm1_c1_mb)) *(.data*) *(.sdata*) . = ALIGN(4); _data_end = .; } > RAM AT > XIP
+     _data_load = LOADADDR(.data);
+     .c1stack (NOLOAD) : { *(.bss.c1stack) } > C1STK
++    .native_ble_ram (NOLOAD) : {
++        _dnbox_native_ram_start = .;
++        *native-radio.o(.pool .bss* .sbss*)
++        *(.native_ble_app)
++        . = ALIGN(4);
++        _dnbox_native_ram_end = .;
++    } > NATIVERAM
+     .bss (NOLOAD) : { _bss_start = .; *(.bss*) *(.sbss*) *(COMMON) . = ALIGN(4); _bss_end = .; } > RAM
+     .pool (NOLOAD) : { _pool_start = .; *(.pool*) . = ALIGN(4); _pool_end = .; } > POOL
+     .xpool (NOLOAD) : { _xpool_start = .; *(.xpool*) . = ALIGN(4); _xpool_end = .; } > XPOOL
+--- a/firmware/src/x0x.c
++++ b/firmware/src/x0x.c
+@@ -193,7 +193,11 @@
+ #define X0X_BLE BOARD_SMK37          /* Bluetooth MIDI through a separate controller image (src/ble.c) */
+ #endif
+ #if X0X_BLE
++#if DNBOX_DIAG_NATIVE_BLE
++#include "ble/dnbox_native_binding.c"
++#else
+ #include "ble.c"
++#endif
+ #endif
+ 
+ #include "app/slots.c"
+--- a/firmware/src/app/remote_dnr3.c
++++ b/firmware/src/app/remote_dnr3.c
+@@ -103,7 +103,11 @@
+     if (rdb.st == 2u)
+         return;                                           /* one still waiting: this one is not DNR3's */
+     if (end > 0 && !rdb.st && ble_sx_n && rdb.n >= 4u && rdb.b[0] == 0x7Du && rdb.b[1] == 0x44u && rdb.b[2] == 0x4Eu) {
++#if DNBOX_DIAG_NATIVE_BLE
++        rdb.conn = nb_epoch;
++#else
+         rdb.conn = ble_r.host.h.conn;
++#endif
+         rdb.st = 2;
+         ble_r.sysex_drops--;                              /* ble_sysex_in counts it next: DNR3 is not a drop */
+         return;
+--- a/firmware/src/app/editor.c
++++ b/firmware/src/app/editor.c
+@@ -1099,7 +1099,7 @@
+         }
+         break;
+     }
+-#if X0X_BLE
++#if X0X_BLE && !DNBOX_DIAG_NATIVE_BLE
+     case ED_BT_TEST: {
+         uint32_t op = na > 0u ? a[0] : 0u;
+         if (op > 4u)
+--- a/firmware/src/app/plat_fm1.c
++++ b/firmware/src/app/plat_fm1.c
+@@ -306,7 +306,9 @@
+         fm1_data_sync(); mo_w += 2u;
+         sent |= 1;
+     }
+-#if X0X_BLE
++#if X0X_BLE && DNBOX_DIAG_NATIVE_BLE
++    if (ble_native_pulse_pair(on,off)) sent |= 2;
++#elif X0X_BLE
+     if (!ble_central_role && !smc_ble_role_get() && ble_want && ble_host_on &&
+         bleh_notifying(&ble_r.host.h) && ble_r.ow - ble_r.orr <= BLE_OQ - 2u) {
+         ble_oq[ble_r.ow % BLE_OQ] = on;
+--- a/docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/build-diagnostic.py
++++ b/docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/build-diagnostic.py
+@@ -49,6 +49,11 @@
+                    (item != "-flto" or "-fno-lto" not in extra)
+                    and (item not in ("-Os", "-Oz", "-O2", "-O3") or not replaces_opt)]
+         commands.append([*command, *extra])
++    import shutil
++    radio=build.OUT/"native-radio.o"
++    radio.parent.mkdir(parents=True,exist_ok=True)
++    shutil.copyfile("/tmp/dnbox-combined/native-radio.o",radio)
++    objects.append(radio)
+     return commands, objects
+ 
+ build.app_compile_commands = compile_units
+@@ -56,4 +61,5 @@
+                 args.nightly_version or "0.0.0"]
+ if args.nightly_version is None:
+     sys.argv[1:] += ["--git-sha", "e00f689dcab38f396dc23325e0f8eef515925489"]
++sys.argv[1:] += ["--git-sha", "e50ceae7a118fe44b743a7ff13dcf8cf2efed236"]
+ raise SystemExit(build.main())

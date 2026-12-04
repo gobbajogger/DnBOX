@@ -1,0 +1,41 @@
+--- a/firmware/src/ble/dnbox_native_binding.c
++++ b/firmware/src/ble/dnbox_native_binding.c
+@@ -5,6 +5,9 @@
+ #include "ble/native_ble_legacy_parser.inc"
+ #include "ble/dnbox_native_ble_app.h"
+ #include "ble/dnbox_native_ble_sysex_tx.h"
++#if DNBOX_DIAG_NATIVE_BLE_VIRTUAL
++#include "dnbox_native_emu_gate.h"
++#endif
+ static struct dnbox_native_ble_app native_app NB_RAM;
+ static struct dnbox_native_ble_sysex_tx native_sx NB_RAM;
+ static unsigned nb_which NB_RAM;
+@@ -82,7 +85,11 @@
+ {
+     /* No operation may set this in this ELF. A dedicated emulator backend
+      * and qualified trim/power policy are required before enabling radio. */
+-    if (nb_rf_authorized) {
++    int allowed=nb_rf_authorized;
++#if DNBOX_DIAG_NATIVE_BLE_VIRTUAL
++    allowed=dnbox_native_emu_gate();
++#endif
++    if (allowed) {
+         static const uint8_t emu_addr[6]={1,2,3,4,5,0xC0};
+         dnbox_native_radio_attach();
+         dnbox_native_radio_start(emu_addr,1);
+@@ -103,7 +110,14 @@
+     if (!nb_ready || smc_ble_role_get()) return PLAT_BLE_FAILED;
+     return nb_connected ? PLAT_BLE_CONNECTED : PLAT_BLE_READY;
+ }
+-void plat_ble_set(int on) { nb_want=!!on; }
++void plat_ble_set(int on)
++{
++#if DNBOX_DIAG_NATIVE_BLE_VIRTUAL
++    nb_want=(uint8_t)(nb_ready && dnbox_native_emu_gate() ? 1 : !!on);
++#else
++    nb_want=!!on;
++#endif
++}
+ const char *plat_ble_name(void) { return "DnBOX Native"; }
+ unsigned plat_ble_peer_names(char names[PLAT_BLE_PEER_CAP][PLAT_BLE_PEER_NAME_MAX+1u])
+ { (void)names; return 0; }
