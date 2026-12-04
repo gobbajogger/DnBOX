@@ -1,0 +1,35 @@
+--- a/crates/fm1-soc/src/machine.rs
++++ b/crates/fm1-soc/src/machine.rs
+@@ -771,6 +771,8 @@
+     let budget = cycles.min(1 << 20);
+     let mut left = budget;
+     let mut stopped = "spent";
++    let dsp_before = scope.then(|| (c1.rets,c1.flags,c1.rep_start,c1.rep_end,c1.rep_count,c1.pred_skips.len()));
++    static DSP_BYPASS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+     // first a block at a time, looking for the way back to where it started (a polling loop
+     // goes round in well under this); then, busy, in big stretches. With cpu0 spinning on what
+     // it holds, no probing and no stretch: a run that releases the hardware lock ends at the
+@@ -850,8 +852,21 @@
+             break; // polling TIMER4, which stands still while core 1 runs
+         }
+         if c1.pc == probe.0 && c1.sp == probe.2 && c1.regs == probe.1 {
+-            stopped = "same_pc_state";
+-            break; // polling with nothing to do
++            // Exact known Pro ELF shaper PCs, in the already-pinned callback window.
++            // This is an emulator falsifier only, never an alternate firmware timing gate.
++            let at_shaper = matches!(c1.pc, 0x02019f94 | 0x02019fa8);
++            let bypass = scope && at_shaper && *DSP_BYPASS.get_or_init(||
++                std::env::var_os("FM1_DNBOX_TEST_SHAPER_IDLE_SKIP").is_some());
++            if let Some((prev_rets,prev_flags,prev_start,prev_end,prev_count,prev_preds)) = dsp_before {
++                if at_shaper {
++                    eprintln!("dnbox-peer-dsp-recurrence,{},{:08x},{left},{prev_rets:08x},{:08x},{prev_flags},{},{prev_start:08x},{:08x},{prev_end:08x},{:08x},{prev_count},{},{prev_preds},{},{}",
++                        soc.periph.cycles,c1.pc,c1.rets,c1.flags,c1.rep_start,c1.rep_end,c1.rep_count,c1.pred_skips.len(),bypass as u8);
++                }
++            }
++            if !bypass {
++                stopped = "same_pc_state";
++                break; // polling with nothing to do
++            }
+         }
+         if until.is_some_and(|w| !soc.still_waits(0, w)) {
+             stopped = "release";
