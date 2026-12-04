@@ -33,3 +33,14 @@ Forward adds 105 and recovers 278 physical failures. Reverse adds 101 and recove
 ## The faster oscillator render is real, even where the peak barely moves
 
 Mapped instruction captures of callback 362 reproduce the per-build output and timing across the target window and well afterward. The originally measured #317 generic voice body goes from **907,454 to 867,684 executed instructions** and uses **264.210 µs less modeled CPU service**, identically on either core. #891's generic instruction count and service, the #317 BLEP helper, and the voice wrappers are unchanged in this matched callback. In #891/#317, the saving is on the peer doing Bass B and core 0 waits 254.965 µs less. In reverse, the saving is on core 0, which waits 264.456 µs longer for the peer; the wall peak is therefore essentially unchanged. This attributes the first full-load improvement without attributing every later missed or recovered physical edge. [Exact instruction scope](bank-k2-op.jsonl) · [Scope scorer](score-bank-k2-op.py).
+
+## Cross-check on Elite
+
+With exact Elite stock and candidate images and the same paired projects/tape, the two directions again match each other's before-guard callback state at frame 185344 within each same-order comparison.
+
+| Elite order | First full callback and peak | Missed physical halves | Firmware late |
+| --- | ---: | ---: | ---: |
+| #891/#317 | 12.700 → 12.432 ms | 245 → 160 | 123 → 81 |
+| #317/#891 | 12.382 → 12.415 ms | 94 → 93 | 48 → 49 |
+
+Forward recovers 123 and adds 38. Reverse recovers 35 and adds 34. First physical miss is e363 in every arm; captured PCM first differs at ordinal 369/431 after that miss. Guard remains active and the slower direction is still above target. This confirms the larger test gain across both models while the reverse remains essentially flat, not a release pass. [Elite paired receipt](bank-k2-elite-comparison.jsonl) · [Elite forward proof](proof-bank-k2-elite-891-317.json) · [Elite reverse proof](proof-bank-k2-elite-317-891.json).
