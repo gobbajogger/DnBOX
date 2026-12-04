@@ -29,3 +29,16 @@ Same short project and transport, with eight matched USB strikes on channel 11: 
 | Mirror | 12.124 → 11.969 | 8 → 8; e320/e323 recover, e324/e325 newly fail | 4 → 4 | Identical through half 321 |
 
 Forward's 10 actual trigger track/velocity/render-frame anchors match. Mirror's first two strike pairs match; the later two pairs land +512 rendered frames relative to control after the physical refill pattern diverges, despite identical sent USB events. This leaves their same-work comparison unqualified. The raw PCM difference first appears on half 322, after the physical refill streams first differ. Guard fires in all four captures. Retain the verified speed evidence without enabling the candidate or treating unchanged total failures as full parity.
+
+## Same-image 32-frame span experiment
+
+A separate diagnostic firmware selects the settled BD/SD body once per `voice_run` span, after checking closed gate and exact positive-zero history. Noneligible spans keep the original inner shaper path; no per-sample selector. Host control and candidate (both diagnostic selector settings) matched 5,041 state/audio records and the separate fallback-span test with UBSan. The diagnostic Pro image linked with 824 bytes XIP free and unchanged ordinary RAM/pool. 6,872 direct relative transfers audited with no copied-domain escapes. Exact test ELF `002e3a3c50a5ffd9ad5b9f804d27fa2d1e3545b1fb4dd566de6f107666cb55b3`.
+
+Both arms of each order used the same firmware image and staged NOR, same 20 USB sends and same single diagnostic-byte injection tick at 4,290 guest ms. Clock phase matched exactly, as did the DMA records and corresponding PCM for all 308 pre-selector edges. Native probes observed the selected BD/SD path only in the enabled arm, with 567 forward and 631 mirror dispatches. S1 SRAM admission was independently rechecked on all arms.
+
+| Order | Peak ms, disabled → enabled | Failed flips | XRUN | PCM |
+|---|---:|---:|---:|---|
+| Forward | 12.562 → 12.448 | 14 → 12, no new failed IDs | 7 → 6 | Byte-identical |
+| Mirror | 12.213 → 12.006 | 8 → 8, e320/e323 recover; e324/e325 become failed | 4 → 4 | Same through half 321 |
+
+Forward matched all 10 observed trigger anchors. Mirror repeated the two heavy kick/snare pairs at +512 rendered frames, even with exact DMA phase. This rules out the image-to-image arm shift as a necessary explanation. The production render setup drains pending MIDI at the render boundary, so changed callback timing can move the rendered-frame assignment of identical USB sends; proving exact enqueue/dequeue cause requires a separate witness. Guard remains active and both runs exceed 10.809 ms. Diagnostic variant remains off; not a firmware release or a recommendation to spend the additional 1,136 flash bytes.
