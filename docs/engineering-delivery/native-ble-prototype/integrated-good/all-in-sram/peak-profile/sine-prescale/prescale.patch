@@ -1,0 +1,78 @@
+--- a/firmware/src/dsp/s1c/s1u.h
++++ b/firmware/src/dsp/s1c/s1u.h
+@@ -33,17 +33,30 @@
+ #if DNBOX_DIAG_PREPARED_LEAVES
+ #if DNBOX_DIAG_S1_SINE_RAM
+ /* Filled once during cold Synth One initialization, before audio jobs run. */
++#if DNBOX_DIAG_S1_SINE_PRESCALE
++typedef struct { float base, slope; } s1u_sin_segment;
++extern s1u_sin_segment s1u_sin_segments[256];
++#else
+ extern float s1u_sin_table[257];
++#endif
+ void s1u_sin_init(void);
+ #else
+ extern const float s1u_sin_table[257];
+ #endif
+ static inline __attribute__((always_inline)) float s1u_sin_inline(uint32_t ph)
+ {
++#if DNBOX_DIAG_S1_SINE_PRESCALE
++#if !DNBOX_DIAG_S1_SINE_RAM
++#error "Prescaled sine segments require the shared RAM sine initialization"
++#endif
++    const s1u_sin_segment *s = &s1u_sin_segments[ph >> 24];
++    return fm_mac_add(s->base, (float)(ph & 0xFFFFFFu), s->slope);
++#else
+     uint32_t i = ph >> 24;
+     float f = (float)(ph & 0xFFFFFFu) * (1.0f / 16777216.0f);
+     float a = s1u_sin_table[i];
+     return fm_mac_add(a, f, s1u_sin_table[i + 1u] - a);
++#endif
+ }
+ #endif
+ 
+--- a/firmware/src/dsp/s1c/s1u.c
++++ b/firmware/src/dsp/s1c/s1u.c
+@@ -63,18 +63,36 @@
+     0.980785251f, 0.985277653f, 0.989176512f, 0.992479563f, 0.99518472f, 0.997290432f, 0.99879545f, 0.999698818f,
+     1.0f
+ };
++static inline float s1u_expanded_sin(unsigned i)
++{
++    unsigned j = i & 127u;
++    if (j > 64u) j = 128u - j;
++    union { float f; uint32_t u; } value = {.f = sin_quarter[j]};
++    value.u |= (i & 128u) << 24;
++    return value.f;
++}
++#if DNBOX_DIAG_S1_SINE_PRESCALE
++s1u_sin_segment s1u_sin_segments[256] __attribute__((aligned(8)));
++#else
+ float s1u_sin_table[257];
++#endif
+ static uint8_t sin_table_ready;
+ void s1u_sin_init(void)
+ {
+     if (sin_table_ready) return;
+-    for (unsigned i = 0; i <= 256; ++i) {
+-        unsigned j = i & 127u;
+-        if (j > 64u) j = 128u - j;
+-        union { float f; uint32_t u; } value = {.f = sin_quarter[j]};
+-        value.u |= (i & 128u) << 24;
+-        s1u_sin_table[i] = value.f;
++#if DNBOX_DIAG_S1_SINE_PRESCALE
++    float base = s1u_expanded_sin(0);
++    for (unsigned i = 0; i < 256; ++i) {
++        const float next = s1u_expanded_sin(i + 1u);
++        /* Round the difference before the exact power-of-two scaling. */
++        const volatile float diff = next - base;
++        s1u_sin_segments[i] = (s1u_sin_segment){base, diff * 0x1p-24f};
++        base = next;
+     }
++#else
++    for (unsigned i = 0; i <= 256; ++i)
++        s1u_sin_table[i] = s1u_expanded_sin(i);
++#endif
+     sin_table_ready = 1;
+ }
+ #else
