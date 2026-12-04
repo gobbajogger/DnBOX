@@ -1,0 +1,25 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -7,6 +7,7 @@
+ #define X0X_DRUM_TABLES_DEFINE              /* the shared lookup tables live here (x0x_drum_tables.h) */
+ #define X0X_IMA_TABLES_DEFINE               /* one IMA step/index table for breaks + 909 + engine */
+ #include "../../hal/fm_mac.h"
++#include "../../hal/fm1_opt.h"
+ #if DNBOX_DIAG_D9_FULL_MAC
+ #define D9_PRIVATE_MAC 1
+ #define D9_ACCUMULATE fm_mac_add
+@@ -1413,8 +1414,12 @@
+     }
+ #if DNBOX_DIAG_D9_TOM_TRIPLE
+     const int has_stick = t->noise_env.left != 0;
+-    if (has_stick)
+-        d9_tom_stick(t, nz, bus->y, m, stick_g);
++    if (has_stick) {
++        /* Use the same indirect, absolute call for both placement arms. */
++        __typeof__(&d9_tom_stick) stick = d9_tom_stick;
++        FM1_BASE(stick);
++        stick(t, nz, bus->y, m, stick_g);
++    }
+ #endif
+ #if DNBOX_DIAG_D9_STEADY_SYNTH
+     if (m > 0 && !t->pitch.left && t->env[0].left > m && !t->env[1].left &&
