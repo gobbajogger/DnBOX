@@ -39,13 +39,19 @@ storage, run the timed plan, then verify the actual short DMA scope and live
 SRAM witness before closing the run. Use a reviewed, trusted local phase plan
 following `replay_walltime.py`'s format; omit `cwd`, use `runner` as the guest
 executable token, include the kit's exact `--mhz` and `--shot`, and end with a
-separate verification command. Stage regular input copies and the timing and
-symbol maps in the reserved raw directory during setup. The launcher cannot be
+separate verification command. Select the placement explicitly. Setup stages
+regular `run.fwsc` and `flash.bin` files and any observer maps; the launcher
+checks the firmware and NOR against that placement immediately before starting
+the guest. It supplies the pinned MIDI and transport tapes directly; do not set
+`FM1_USB_SEND` or `FM1_BENCH_KEYS` in the plan. Use a separately pinned kit for a
+candidate image; do not substitute it into a control run. The input admission
+receipt records what was checked, not what the guest ultimately accepted.
+The launcher cannot be
 used for a minute; failure leaves the evidence under a blocked closure.
 
 ```bash
 python3 "$DBG/replay_job.py" --root "$REPLAY_ROOT" --run-id "$RUN_ID" \
-  --owner dot-root --kit-sha256 "$KIT_SHA256" --plan reviewed-short.json \
+  --owner dot-root --kit-sha256 "$KIT_SHA256" --placement forward --plan reviewed-short.json \
   --output-bytes "$OUTPUT_BYTES" --reserve-bytes "$FLOOR_BYTES"
 ```
 

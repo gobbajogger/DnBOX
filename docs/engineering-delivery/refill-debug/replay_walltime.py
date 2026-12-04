@@ -86,7 +86,7 @@ def _run_command(argv, *, cwd, env, timeout, check, stdout, stderr):
         return subprocess.CompletedProcess(argv, process.returncode)
 
 
-def run_phases(plan, *, run=_run_command, clock=time.monotonic):
+def run_phases(plan, *, run=_run_command, clock=time.monotonic, before_step=None):
     """Run an explicit sequential plan; fail fast and retain command outcomes."""
     if not isinstance(plan, list) or not plan:
         raise ValueError('plan must be a nonempty list')
@@ -114,6 +114,8 @@ def run_phases(plan, *, run=_run_command, clock=time.monotonic):
         record = {'argv': step['argv'], 'phases': step['phases'],
                   'status': 'skipped', 'wall_seconds': None, 'returncode': None}
         if report['ok']:
+            if before_step is not None:
+                before_step(step)
             start = clock()
             try:
                 result = run(step['argv'], cwd=step.get('cwd'),
