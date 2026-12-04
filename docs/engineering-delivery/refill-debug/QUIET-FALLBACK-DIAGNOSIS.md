@@ -20,3 +20,19 @@ The peer was ready **120.367 µs later** relative to its own flip, more than the
 All arms retained SRAM execution. Cold-only keeps the generic renderer and job native bytes and entry addresses identical, but changes the cold helper and downstream image layout. Unchanged hot caller bytes alone are not enough to certify an unchanged schedule. Both versions stay off. The exact cold *blend* improvement already in the shared profile is a different change and remains. [Matched measurements](quiet-path-narrowed-tests.json).
 
 To retain the large K0 gain without taxing unrelated presets, investigate selecting a separate specialized route once per eligible span, leaving ordinary execution intact. That needs a verified flash/SRAM budget and closure audit; no reserves or guards are waived.
+
+## Split the lost margin into late launch and extra render work
+
+These measurements re-analyze the saved exact observer pair; they are not a new replay on the stock memory split. All offsets are measured relative to each arm's own scheduled DMA flip, in microseconds.
+
+| Matching job number in the traced window | Start later | Extra elapsed work | Finish later |
+| --- | ---: | ---: | ---: |
+| 0, core 0 | 75.810 | −3.564 | 72.247 |
+| 1, core 1 | 77.748 | +1.970 | 79.718 |
+| 2, core 0 synth | 72.247 | +145.236 | 217.482 |
+| 3, core 1 synth (the last job needed at the join) | 84.166 | +36.201 | 120.367 |
+| 4, core 0 | 217.482 | −3.669 | 213.814 |
+
+The peer starts late before the synth work, and running the peer synth also takes longer. Measured flash stall increase in the peer synth is 1.667 µs; core 0 synth flash stall delta is zero. This does not isolate a scheduler defect or isolate where the initial 76–78 µs deficit enters. For the next probe, trace callback-ready → dispatch → peer-start → peer-ready → first/last buffer writes. Pair observations by musical frame and starting state, not just DMA sequence. Separate matching work from later misses after state or render order has already diverged.
+
+Score audible output continuity first, peak refill time second, and missed-refill count third as a diagnostic; report guard interventions and independently witnessed failures separately. A failed DMA deadline is evidence of missed work, not one counted audible dropout. Do not infer the sound from the count. The existing strict release gate is unchanged.
