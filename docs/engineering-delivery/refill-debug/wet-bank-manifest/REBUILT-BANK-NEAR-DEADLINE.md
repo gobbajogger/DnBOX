@@ -26,3 +26,15 @@ Both directions achieved the same observed six-plus-six wet load at frame 185344
 [Forward score](proof-bank-rebuilt-pro-891-317.json) · [Reverse score](proof-bank-rebuilt-pro-317-891.json).
 
 Production host save/load readback kept the two excluded projects byte-for-byte exact. Their Delay Time is **0.667 seconds on #678** and **0.556 seconds on #190** in both placements, with mix 0.3275 and 0.5000, respectively. The longest warm-up tried still only gives 1.25 seconds before the dense chord, shorter than #678's second delay tap (about 1.333 seconds). That makes an immature tap plausible, but the next host render must measure real return onset: the first tap and excitation can matter, too. [Readback log](delay-time-receipt.txt).
+
+## #722/#330: saturated in both positions
+
+On the same stock rebuilt Pro series, both directions verified full wet before guard at frame 185344. The matched first full callback took **12.961 ms** in both orientations; peaks were **13.401 and 13.410 ms**. Each failed the same 309 consecutive physical flips (363 through 671, of 669 scored), with 155 firmware late callbacks and guard active later. Equal miss counts here do not establish equal spare capacity or a playback pass.
+
+[Forward score](proof-bank-rebuilt-pro-722-330.json) · [Reverse score](proof-bank-rebuilt-pro-330-722.json).
+
+## Host Delay onset calibration for the excluded pair
+
+An isolated host probe used the normal save/reload path and the same byte-identical projects, read the same stereo delay and room state that the native observer reads, and asserted the actual one or two held voices per lane before observing the return. The no-note control remained zero in both placements. In 256-sample blocks, #678 first showed right Delay at frame 29,440 (0.668 s) and left Delay at frame 58,880 (1.335 s), with either one or two seed notes (48 and 52, velocity 88). #190 returned earlier. At 1.25 s, #678 only showed right Delay in this isolated host case; the two-note case showed both Delay channels and one Room channel around 1.35 s. These findings justify one new strict capture with two notes at 3650 ms and the remaining four at 5150 ms, with no changes to the saved effect settings or admission gate. The host control is not native wet timing qualification.
+
+[Host onset log](wet-onset-host-verified.log) · [Host-only state probe](wet-onset-engine-host-only.patch.txt) · [Host fixture](wet-onset-host-fixture.c).
