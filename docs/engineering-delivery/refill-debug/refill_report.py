@@ -30,6 +30,9 @@ def _validate(row):
         _integer(row.get("coverage_at_flip_bytes"), "coverage_at_flip_bytes", 0, BANK_BYTES)
         if type(row.get("active_bank_write")) is not bool:
             raise ValueError("invalid active_bank_write")
+        for key in ("late_refill", "active_bank_modified"):
+            if key in row and type(row[key]) is not bool:
+                raise ValueError(f"invalid {key}")
     stages = row.get("stages_ns_from_flip")
     if not isinstance(stages, dict):
         raise ValueError("missing stages_ns_from_flip object")
@@ -45,7 +48,13 @@ def _observation(row):
     missing = BANK_BYTES - row["coverage_at_flip_bytes"]
     if row["active_bank_write"]:
         return ("incomplete_then_active_write" if missing else "active_bank_write"), missing
-    return ("incomplete" if missing else "complete_no_active_write"), missing
+    if row.get("active_bank_modified"):
+        return ("incomplete_then_active_modification" if missing else "active_bank_modified"), missing
+    if missing:
+        return "incomplete", missing
+    if row.get("late_refill"):
+        return "late_refill", missing
+    return "complete_no_active_write", missing
 
 
 def compare(control, candidate):
@@ -69,6 +78,10 @@ def compare(control, candidate):
         "observation": observation,
         "candidate_missing_bytes": missing,
         "guard": {"control": control["guard"], "candidate": candidate["guard"]},
+        "late_refill": {key: row.get("late_refill") if row["capture_complete"] else None
+                        for key, row in (("control", control), ("candidate", candidate))},
+        "active_bank_modified": {key: row.get("active_bank_modified") if row["capture_complete"] else None
+                                 for key, row in (("control", control), ("candidate", candidate))},
         "stage_delta_ns": {key: right[key] - left[key] for key in sorted(left.keys() & right.keys())},
         "unpaired_stages": sorted(left.keys() ^ right.keys()),
         "cause": "not established",

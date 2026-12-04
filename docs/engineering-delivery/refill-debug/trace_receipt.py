@@ -98,14 +98,25 @@ def capture(directory, score_path, match):
     arg = _integer(match.get("job_arg"), "job argument", 0)
     markers = _stage_ticks(route, directory / "symbols", start, arg)
     flip = edge["scheduled_tick"]
+    coverage = _integer(edge.get("covered_bytes"), "DMA coverage", 0, 4096)
+    flag = retirement.get("retired_active_write")
+    if type(flag) is not bool or edge.get("active_fingerprint") is None or retirement.get("retired_fingerprint") is None:
+        raise ValueError("missing active-bank retirement evidence")
+    late = False
+    if coverage:
+        observed = _integer(edge.get("observed_tick"), "observed DMA tick", flip)
+        last = _integer(edge.get("last_write_tick"), "last refill write", arm, observed)
+        late = last >= flip
     receipt = {
         "pair_key": match.get("pair_key"),
         "event_anchor": match.get("event_anchor"),
         "logical_callback": match.get("logical_callback"),
         "physical_edge": seq,
         "capture_complete": True,
-        "coverage_at_flip_bytes": edge.get("covered_bytes"),
-        "active_bank_write": retirement.get("retired_active_write"),
+        "coverage_at_flip_bytes": coverage,
+        "active_bank_write": flag,
+        "active_bank_modified": flag or retirement["retired_fingerprint"] != edge["active_fingerprint"],
+        "late_refill": late,
         "guard": match.get("guard_at_callback"),
         "stages_ns_from_flip": {
             name: round((tick - flip) * 10**9 / hz)

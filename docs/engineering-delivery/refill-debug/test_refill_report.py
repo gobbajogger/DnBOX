@@ -67,6 +67,13 @@ class RefillReportTest(unittest.TestCase):
         result = compare(sample(), sample(active_write=True))
         self.assertEqual(result.get("observation"), "active_bank_write")
 
+    def test_full_coverage_does_not_erase_late_refill(self):
+        late = sample()
+        late["late_refill"] = True
+        r = compare(sample(), late)
+        self.assertEqual(r.get("observation"), "late_refill")
+        self.assertEqual(r.get("candidate_missing_bytes"), 0)
+
     def test_out_of_range_coverage_is_invalid(self):
         with self.assertRaisesRegex(ValueError, "coverage"):
             compare(sample(), sample(4097))

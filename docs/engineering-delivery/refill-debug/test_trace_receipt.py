@@ -47,6 +47,12 @@ class CaptureTest(unittest.TestCase):
         self.write()
 
     def write(self):
+        for row in self.rows:
+            if row.get("event") == "dma_edge":
+                row.setdefault("observed_tick", row["scheduled_tick"])
+                row.setdefault("last_write_tick", row["scheduled_tick"] - 100)
+                row.setdefault("active_fingerprint", "aaaa")
+                row.setdefault("retired_fingerprint", "aaaa")
         raw = "".join(json.dumps(row) + "\n" for row in self.rows).encode()
         route = self.stage.encode()
         (self.d / "dma.jsonl").write_bytes(raw)
@@ -84,6 +90,22 @@ class CaptureTest(unittest.TestCase):
         r = capture(self.d, self.d / "score.json", self.manifest)
         self.assertNotIn("cause", r)
         self.assertNotIn("cpu_busy", r)
+
+    def test_fingerprint_change_detects_unflagged_active_modification(self):
+        self.rows[-2]["retired_fingerprint"] = "bbbb"
+        self.rows[-2]["retired_active_write"] = False
+        self.write()
+        r = capture(self.d, self.d / "score.json", self.manifest)
+        self.assertIs(r["active_bank_write"], False)
+        self.assertIs(r["active_bank_modified"], True)
+
+    def test_full_coverage_after_scheduled_flip_is_late(self):
+        e = self.rows[-3]
+        e.update(covered_bytes=4096, last_write_tick=self.flip+5, observed_tick=self.flip+10)
+        self.rows[-2]["retired_active_write"] = False
+        self.write()
+        r = capture(self.d, self.d / "score.json", self.manifest)
+        self.assertIs(r.get("late_refill"), True)
 
     def test_gap_cannot_be_marked_complete(self):
         self.rows[-2]["trace_gap"] = True

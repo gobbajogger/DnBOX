@@ -83,3 +83,23 @@ does not misclassify the healthy comparison. Only propose a specific fix once
 a controlled replay distinguishes the time spent rendering from wait, IRQ,
 routing, packing or publication. Then repeat the same short screen to verify
 the effect before the full minute and unchanged release checks. Full live per-core probe integration and a fresh replay on the pinned image have not yet been verified. The adapter tests use explicitly constructed trace rows in the legacy format, not a new emulator capture.
+
+### Verified recovery references
+
+The handoff contains the [original independent scorer](../synth-one-realtime-handoff/fixture/dma_score.py)
+and the [passive service observer source](../synth-one-realtime-handoff/guarded-dsp/service-observer.patch).
+These are separate sources of DMA integrity and modeled elapsed/service timing.
+The base emulator commit is
+[`ba83317aa55cbcdb2830c5da97d5f64b763499e2`](https://github.com/gobbajogger/DnBOX/commit/ba83317aa55cbcdb2830c5da97d5f64b763499e2).
+The handoff documents applying its DMA witness patch before the service probe.
+The older handoff observer uses sixteenths of a cycle for its probe windows;
+use the actual witness clock and audit the patch before copying this timing
+into an eighth-cycle build. Neither its code nor a runnable base alone
+reconstitutes the exact seeded E218 package or fixture.
+
+The adapter keeps coverage, last-store lateness, observed active writes and
+active-bank fingerprint modification separate. In the independent scorer,
+a last store at or after the scheduled flip is late even with 4096 bytes
+covered by observation time. A fingerprint change at retirement is reported
+as modification even without a write flag. It is not labeled an observed
+write without that flag.
