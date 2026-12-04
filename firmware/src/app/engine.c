@@ -977,9 +977,9 @@ static void apply_param(int t, int v, int i, int val)    /* ISR */
         if (i == MX_LEVEL)
             mix_level[v] = mix_level_from_pot(val);     /* 100 = unity, square law */
         else if (i == MX_REV)
-            mix_rev[v] = mix_send_from_pot(val);
+            mix_rev[v] = FM1_XIP_ENTRY(mix_send_from_pot)(val);
         else if (i == MX_DLY)
-            mix_dly[v] = mix_send_from_pot(val);
+            mix_dly[v] = FM1_XIP_ENTRY(mix_send_from_pot)(val);
         else if (i == MX_PAN)
             x0x_pan_gains(val, &mix_pl[v], &mix_pr[v]);
         else if (i == MX_CUT)
@@ -1370,7 +1370,7 @@ static void bass_adapt_pre(int b, unsigned n)
         if (accent || bass_c13[b] != 0.0f) {
             const original_chicago_backend *k = &original_bass[b].dsp.chicago;
             float meg = accent && k->voice.active ? k->voice.vcf.level : 0.0f;
-            bass_c13[b] = bass_303_sweep_step(bass_c13[b], BASS_303_ACCENT_AMT * fm_clampf(meg, 0.0f, 1.0f), n);
+            bass_c13[b] = bass_303_sweep_step(bass_c13[b], BASS_303_ACCENT_AMT * bass_303_clampf(meg, 0.0f, 1.0f), n);
         }
         if (semis == 0.0f && !accent && !slide && bass_c13[b] == 0.0f) return;
         bass_adapt_saved[b].used = 1;
@@ -1385,7 +1385,7 @@ static void bass_adapt_pre(int b, unsigned n)
         bass_303_accent_controls(accent, &c->cutoff, &c->env_depth);
         bass_303_accent_decay(accent, &c->vcf[1]);
         if (bass_c13[b] != 0.0f)
-            c->cutoff = fm_clampf(c->cutoff + bass_303_sweep_cutoff(bass_c13[b], c->resonance), 0.0f, 1.0f);
+            c->cutoff = bass_303_clampf(c->cutoff + bass_303_sweep_cutoff(bass_c13[b], c->resonance), 0.0f, 1.0f);
         bass_accent_mk_to[b] = bass_303_accent_output(accent, &c->gain.output);
         bass_303_slide_porta(slide, &c->pitch.portamento);
     } else if (original_bass[b].kind == ORIGINAL_SOUND_MIAMI && semis != 0.0f) {
@@ -1442,7 +1442,7 @@ int seq_bass_chord_set(seq_t *s,int b,int pat,int step,const uint8_t *notes,int 
     if(!mot.lane)return 0;
     /* Audio owns both operations. A new sound lock can consume one lane
      * between admission and the chord write, so reserve it in the same check. */
-    int reserve=count<0 && engine_note_lock_capture_on() && bass_note_find(mot.lane,pat,b,step)<0;
+    int reserve=count<0 && FM1_XIP_ENTRY(engine_note_lock_capture_on)() && FM1_XIP_ENTRY(bass_note_find)(mot.lane,pat,b,step)<0;
     return held_chord_write(mot.lane,pat,b,step,notes,count,reserve);
 }
 void seq_bass_chord_on(seq_t *s,int b,int note,int velocity)
@@ -1456,7 +1456,7 @@ static int s_bon(void *x, int p, int note, int acc, int sl, int velocity)
 {
     if ((unsigned)p >= NBASS) return 0;
     (void)x;
-    bass_adapt_flags(p, acc, sl);
+    FM1_XIP_ENTRY(bass_adapt_flags)(p, acc, sl);
     if (prob_skip(PART_303A + p, 0)) {
         (void)original_runtime_release_source(&original_bass[p], ORIGINAL_INPUT_SEQUENCE);
         original_seq_note[p] = -1;
@@ -1857,7 +1857,7 @@ __attribute__((noinline)) static int brk_src_slice(int src, int slice)
     for (int j = 0; j < 16; j++) {
         unsigned d = brk_down[src][j];
         for (int n = j * 8; d; n++, d >>= 1)
-            if ((d & 1u) && brk_note_slice(n) == slice) return 1;
+            if ((d & 1u) && FM1_XIP_ENTRY(brk_note_slice)(n) == slice) return 1;
     }
     return 0;
 }
@@ -1871,7 +1871,7 @@ static uint32_t brk_held_slices(void)
             unsigned d = brk_down[src][j];
             for (int n = j * 8; d; n++, d >>= 1)
                 if (d & 1u) {
-                    unsigned sl = (unsigned)brk_note_slice(n);
+                    unsigned sl = (unsigned)FM1_XIP_ENTRY(brk_note_slice)(n);
                     if (sl < 32u) m |= 1u << sl;
                 }
         }
@@ -1888,13 +1888,13 @@ static void brk_midi_wrap(int src, int on, int note)
 {
     if ((unsigned)src >= MIDI_NSRC) return;
     if (on) brk_preview_interrupt();
-    int slice = brk_note_slice(note);
+    int slice = FM1_XIP_ENTRY(brk_note_slice)(note);
     if (!on) {
         if (!brk_note_down(src, note)) return;
-        brk_note_set(src, note, 0);
+        FM1_XIP_ENTRY(brk_note_set)(src, note, 0);
         if (!brk_any_slice(slice)) breaks_slice_hold(&brk, slice, 0);
     } else {
-        brk_note_set(src, note, 1);
+        FM1_XIP_ENTRY(brk_note_set)(src, note, 1);
         breaks_slice_on(&brk, slice);
         rec_ev_put(REC_EV(PART_BRK, slice, 127, seq_rec_step(&seq, TRK_BRK)));
     }
@@ -2311,7 +2311,7 @@ static void drain(void)
                 seq_rec_bass(&seq, (int)a, (int)b, (int)((v >> 2) & 127u), 1, 3,
                     ((v & 1u) ? BS_ACCENT : 0) | ((v & 512u) ? BS_SLIDE : 0) | (slide ? SEQ_REC_LEGATO : 0));
             v &= 511u; /* the outgoing manual-slide flag is recorder metadata only */
-            bass_adapt_flags((int)a, (int)(v & 1u), slide);
+            FM1_XIP_ENTRY(bass_adapt_flags)((int)a, (int)(v & 1u), slide);
             if(!poly)(void)original_runtime_key(&original_bass[a], ORIGINAL_INPUT_KEYS, b, v >> 2);
             bass_held[a] = (uint8_t)b;
             bass_held_count[a] = 1; bass_held_src[a] = 3;
@@ -2388,7 +2388,7 @@ static void live_key_drain(void)
         live_key_owner_t *o=&live_key_owner[v];
         if(o->blocked || c.generation!=o->generation)continue;
         if (velocity && SEQ_PART_OFF(&seq, TRK_BASS0 + v)) continue;
-        if (velocity) bass_adapt_flags((int)v, (int)accent, (int)slide);
+        if (velocity) FM1_XIP_ENTRY(bass_adapt_flags)((int)v, (int)accent, (int)slide);
         uint8_t previous = original_key_pitch[v][token];
         if (velocity) {
             if (previous && !slide) (void)original_runtime_key(&original_bass[v], ORIGINAL_INPUT_KEYS, previous - 1u, 0);
@@ -2470,8 +2470,8 @@ __attribute__((noinline)) static void mix_targets(int p, float g, uint8_t solo) 
     glide_set(&mix_glide[p][GL_L], g * mix_pl[p]);
     glide_set(&mix_glide[p][GL_R], g * mix_pr[p]);
     /* A throw opens the existing send. Release glides back; the fxbus tail stays. */
-    glide_set(&mix_glide[p][GL_REV], g * busfx_send(mix_rev[p], bfx_hold[p], bfx_eff[p], BFX_REV));
-    glide_set(&mix_glide[p][GL_DLY], g * busfx_send(mix_dly[p], bfx_hold[p], bfx_eff[p], BFX_DLY));
+    glide_set(&mix_glide[p][GL_REV], g * FM1_XIP_ENTRY(busfx_send)(mix_rev[p], bfx_hold[p], bfx_eff[p], BFX_REV));
+    glide_set(&mix_glide[p][GL_DLY], g * FM1_XIP_ENTRY(busfx_send)(mix_dly[p], bfx_hold[p], bfx_eff[p], BFX_DLY));
     glide_set(&mix_glide[p][GL_VREV], g);
     glide_set(&mix_glide[p][GL_VDLY], g);
 }
@@ -2557,7 +2557,7 @@ static void bfx_snapshot(void)
 
 __attribute__((noinline)) static void bfx_shape(int part, float *a, float *b, float *c, float *d, int nch, int n)
 {
-    if (!bfx_hold[part] && !busfx_settling(&bfx_st[part]))
+    if (!bfx_hold[part] && !FM1_XIP_ENTRY(busfx_settling)(&bfx_st[part]))
         return;
     busfx_apply(&bfx_st[part], &bfx_stut_hub, bfx_part_stut_base(part), a, b, c, d, nch, (int)n, mix_cut[part],
                 bfx_hold[part], bfx_eff[part], (int)n, (int)n, bfx_bpm_snap, bfx_phase_snap);
@@ -2570,9 +2570,9 @@ static void bfx_send_shape(int which, float *buf, int n)
     int throw_id = which ? BFX_DLY : BFX_REV;
     uint32_t i;
     float g;
-    if (!hold && !busfx_settling(st))
+    if (!hold && !FM1_XIP_ENTRY(busfx_settling)(st))
         return;
-    g = busfx_send(BFX_SEND_NOM, hold, eff, throw_id);
+    g = FM1_XIP_ENTRY(busfx_send)(BFX_SEND_NOM, hold, eff, throw_id);
     for (i = 0; i < (uint32_t)n; i++)
         buf[i] *= g;
     busfx_apply(st, &bfx_stut_hub, which ? BFX_STUT_SEND_DLY : BFX_STUT_SEND_RVB, buf, 0, 0, 0, 1, n, 127.0f,
@@ -2581,7 +2581,7 @@ static void bfx_send_shape(int which, float *buf, int n)
 
 static void bfx_flt_shape(float *l, float *r, int n)
 {
-    if (!bfx_flt_hold && !busfx_settling(&bfx_flt_st))
+    if (!bfx_flt_hold && !FM1_XIP_ENTRY(busfx_settling)(&bfx_flt_st))
         return;
     busfx_apply(&bfx_flt_st, &bfx_stut_hub, BFX_STUT_FLT, l, r, 0, 0, 2, n, 127.0f, bfx_flt_hold, bfx_flt_eff, n,
                 n, bfx_bpm_snap, bfx_phase_snap);
@@ -2648,10 +2648,10 @@ __attribute__((noinline)) static void mix_909_in_place(uint32_t n)
      * glide and meter stores as in the mono-scratch path. */
     scale_glide(dry_l, &mix_glide[PART_909][GL_L], n);
     scale_glide(dry_r, &mix_glide[PART_909][GL_R], n);
-    publish_909_glide(GL_VREV, voice_r.cur);
-    publish_909_glide(GL_VDLY, voice_d.cur);
-    publish_909_glide(GL_REV, kit_r.cur);
-    publish_909_glide(GL_DLY, kit_d.cur);
+    FM1_XIP_ENTRY(publish_909_glide)(GL_VREV, voice_r.cur);
+    FM1_XIP_ENTRY(publish_909_glide)(GL_VDLY, voice_d.cur);
+    FM1_XIP_ENTRY(publish_909_glide)(GL_REV, kit_r.cur);
+    FM1_XIP_ENTRY(publish_909_glide)(GL_DLY, kit_d.cur);
     *(volatile float *)&part_peak[PART_909] = peak;
 }
 #endif
@@ -3005,14 +3005,14 @@ static int bass_render_job(int bv, int core, unsigned n, float *bl, float *br)
 #if X0X_ARP_ENGINE && DNBOX_DIAG_ARP_LAZY_WORKER
                 /* original_runtime_render joins each private synth span
                  * before issuing another sample-timed arp event for A. */
-                || synthone_arp_part(&original_bass[bv])
+                || FM1_XIP_ENTRY(synthone_arp_part)(&original_bass[bv])
 #endif
                 );
         if (lazy_split) {
             extern void s1c_split_arm(void *, unsigned, int (*)(void));
             s1c_split_arm(&original_workspace_b.render.s1_worker, sizeof original_workspace_b.render.s1_worker, bass_claim_peer);
 #if X0X_ARP_ENGINE && DNBOX_DIAG_ARP_LAZY_WORKER
-            if (synthone_arp_part(&original_bass[bv]))
+            if (FM1_XIP_ENTRY(synthone_arp_part)(&original_bass[bv]))
                 eng_arp_lazy_armed_frames += n;
 #endif
         }
@@ -3056,7 +3056,7 @@ static __attribute__((noinline)) int early_chicago_path(unsigned n, unsigned syn
         return EARLY_CHICAGO_NONE;
 #endif
 #if X0X_ARP_ENGINE && DNBOX_S1_LAZY_PEER && DNBOX_DIAG_ARP_CHICAGO_FIRST
-    if (synthone_arp_part(a))
+    if (FM1_XIP_ENTRY(synthone_arp_part)(a))
         return EARLY_CHICAGO_ARP;
 #endif
     if (!original_runtime_s1_early_ok(a))
@@ -3584,7 +3584,7 @@ static uint32_t c1_allowed(void)
     if (original_bass[0].kind == ORIGINAL_SOUND_MIAMI) m |= 1u << JB_A;
     if (original_bass[1].kind == ORIGINAL_SOUND_MIAMI) m |= 1u << JB_B;
 #if ENG_SECOND_SYNTH_PEER
-    m |= second_synth_peer();
+    m |= FM1_XIP_ENTRY(second_synth_peer)();
 #endif
     return m;
 }
@@ -3668,7 +3668,7 @@ static uint32_t plan_pick(uint32_t n)
          * 909; keep the current choice unless another is 1/16 cheaper
          * (plan_cost of the measured per-job costs). eng_plan keeps the idle
          * jobs' bits so a job that starts later lands on the same core. */
-        const uint32_t synths = second_synth_peer() & ok;
+        const uint32_t synths = FM1_XIP_ENTRY(second_synth_peer)() & ok;
         if (synths) {
 #if defined(DNBOX_DIAG_S1_ROUTE_SELECTOR) && DNBOX_DIAG_S1_ROUTE_SELECTOR
             const uint32_t selector = eng_diag_s1_route;
@@ -3681,7 +3681,7 @@ static uint32_t plan_pick(uint32_t n)
                 return authored_mask & act & ok;
 #endif
 #if DNBOX_DIAG_LANE_ORDERED_COMMIT && !defined(X0X_HOST)
-            const unsigned lane_selector = lane_compare_route(selector);
+            const unsigned lane_selector = FM1_XIP_ENTRY(lane_compare_route)(selector);
 #else
             const unsigned lane_selector = selector;
 #endif
@@ -3821,18 +3821,18 @@ FM1_DELAY_CODE(render_sub_jobs) static void render_sub_jobs(float *out_l, float 
 #if DNBOX_DIAG_LANE_ORDERED_COMMIT && !defined(X0X_HOST)
     eng_diag_commit_phase = 0u;
     const unsigned lane_mode = eng_diag_s1_route;
-    const int lane_mask_ok = lane_ordered_mask(m);
+    const int lane_mask_ok = FM1_XIP_ENTRY(lane_ordered_mask)(m);
     /* Equalize nested voice split only on the two comparison masks, not on
      * unrelated natural routes or authored 808 work. The planner is untouched. */
-    eng_diag_compare_fixed_pair = lane_compare_route(lane_mode) != 0u ||
-                                  (lane_natural_compare(lane_mode) && lane_mask_ok);
-    if (lane_ordered_enabled(lane_mode) && lane_mask_ok &&
+    eng_diag_compare_fixed_pair = FM1_XIP_ENTRY(lane_compare_route)(lane_mode) != 0u ||
+                                  (FM1_XIP_ENTRY(lane_natural_compare)(lane_mode) && lane_mask_ok);
+    if (FM1_XIP_ENTRY(lane_ordered_enabled)(lane_mode) && lane_mask_ok &&
         original_runtime_s1_early_ok(&original_bass[0]) &&
         original_runtime_s1_early_ok(&original_bass[1]) &&
         !engine_bass_preset_pending(0) && !engine_bass_preset_pending(1)) {
         unsigned quiet = 1u;
         for (int p = 0; p < NPARTS; ++p)
-            if (bfx_hold[p] || busfx_settling(&bfx_st[p])) quiet = 0u;
+            if (bfx_hold[p] || FM1_XIP_ENTRY(busfx_settling)(&bfx_st[p])) quiet = 0u;
         if (quiet) {
             for (int k = 0; k < 3; ++k) eng_diag_render_ready[k] = 0;
             eng_diag_commit_phase = 1u;
@@ -3868,7 +3868,7 @@ FM1_DELAY_CODE(render_sub_jobs) static void render_sub_jobs(float *out_l, float 
 #if defined(DNBOX_DIAG_S1_ROUTE_SELECTOR) && DNBOX_DIAG_S1_ROUTE_SELECTOR && ENG_SECOND_SYNTH_PEER
     authored_selector = eng_diag_s1_route;
 #endif
-    if (authored_808_prefix_admitted(m, n, d808.tom[0].active, d808.tom[1].active,
+    if (FM1_XIP_ENTRY(authored_808_prefix_admitted)(m, n, d808.tom[0].active, d808.tom[1].active,
                                     original_bass[0].kind == ORIGINAL_SOUND_SYNTHONE &&
                                     original_bass[1].kind == ORIGINAL_SOUND_SYNTHONE,
                                     authored_selector)) {
@@ -3974,14 +3974,14 @@ FM1_DELAY_CODE(render_sub_jobs) static void render_sub_jobs(float *out_l, float 
          * private bass. Do not retry RUNNING state on a failed handoff. */
         ++eng_diag_commit_admits;
         (void)FM1_DELAY_ENTRY(run_job)(JB_909, 0);
-        diag_commit_ready_prefix();
+        FM1_XIP_ENTRY(diag_commit_ready_prefix)();
         const int ours = (eng_c1_mask & (1u << JB_A)) ? JB_B : JB_A;
         (void)FM1_DELAY_ENTRY(run_job)(ours, 0);
-        diag_commit_ready_prefix();
+        FM1_XIP_ENTRY(diag_commit_ready_prefix)();
 #if X0X_S1C && DNBOX_DIAG_IDLE_BREAK_EARLY
         /* BREAK's buffer is private; its accepted MIDI queue drains only after
          * ACK and ordered mix. It remains on core 0 and is decoded once. */
-        if (lane_break_overlap_enabled(eng_diag_s1_route) && !(eng_c1_mask & (1u << JB_BRK)) &&
+        if (FM1_XIP_ENTRY(lane_break_overlap_enabled)(eng_diag_s1_route) && !(eng_c1_mask & (1u << JB_BRK)) &&
             !eng_break_decoded && !breaks_silent(&brk) && plat_cpu2_busy() == 1) {
             (void)break_decode_now(n);
             ++eng_diag_break_overlap;
