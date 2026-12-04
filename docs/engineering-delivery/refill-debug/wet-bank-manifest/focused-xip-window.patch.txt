@@ -1,0 +1,55 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -434,6 +434,11 @@
+     W.get_or_init(|| std::env::var("FM1_DNBOX_STAGE_WINDOW").ok()
+          .and_then(|v| dnbox_scope_window::ScopeWindow::parse(&v)))
+ }
++fn dnbox_xip_scope() -> &'static Option<dnbox_scope_window::ScopeWindow> {
++    static W: std::sync::OnceLock<Option<dnbox_scope_window::ScopeWindow>> = std::sync::OnceLock::new();
++    W.get_or_init(|| std::env::var("FM1_DNBOX_XIP_WINDOW").ok()
++         .and_then(|v| dnbox_scope_window::ScopeWindow::parse(&v)))
++}
+ impl Soc {
+     // Passive mailbox timeline at the already-verified first missed refill.
+     // For core 1, "spent" is relative to its slice, not a global clock.
+@@ -1027,7 +1032,19 @@
+ 
+     /// FM1_TPROF: a flash cache miss counted by core and line
+     #[cold]
+-    fn miss_note(&mut self, addr: u32) {
++    fn miss_note(&mut self, addr: u32, instruction: bool) {
++        if let Some(w) = dnbox_xip_scope().as_ref() {
++            let tick=self.periph.cycles;
++            let r=|addr| self.ram.read32(addr-RAM_BASE);
++            if (w.first_tick..w.last_tick).contains(&tick) &&
++               r(0x01c7c0dc)==w.end_callback-1 && r(0x01c7c0e8)==1 {
++                let core=self.core1_charging as u8;
++                let frame=r(0x01c3b868);
++                let stage=r(0x01c3b8f4);
++                let job=self.ram.read8(0x01c3b5f1-RAM_BASE);
++                eprintln!("dnbox-xip-miss,{tick},{core},{frame},{stage},{job},{},{addr:08x}", instruction as u8);
++            }
++        }
+         let core = self.core1_charging as u64;
+         if let Some(h) = self.miss_hist.as_mut() {
+             *h.entry(core << 32 | (addr & !63) as u64).or_insert(0) += 1;
+@@ -1367,7 +1384,7 @@
+             if let Some(c) = self.xip_cache.as_mut() {
+                 if c.access(addr) {
+                     self.xip_charge(XipCache::MISS_TICKS);
+-                    self.miss_note(addr);
++                    self.miss_note(addr,false);
+                 }
+             }
+             return u32::from_le_bytes([self.xip[x], self.xip[x + 1], self.xip[x + 2], self.xip[x + 3]]);
+@@ -1453,8 +1470,8 @@
+                 let (m1, m2) = (c.access(pc), c.access(pc.wrapping_add(4)));   /* (a 6-byte one may cross a line) */
+                 let miss = m1 as u64 + m2 as u64;
+                 self.xip_charge(miss * XipCache::MISS_TICKS);
+-                if m1 { self.miss_note(pc); }
+-                if m2 { self.miss_note(pc.wrapping_add(4)); }
++                if m1 { self.miss_note(pc,true); }
++                if m2 { self.miss_note(pc.wrapping_add(4),true); }
+             }
+         }
+     }
