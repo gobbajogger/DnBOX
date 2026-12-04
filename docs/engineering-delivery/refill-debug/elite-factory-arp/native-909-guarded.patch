@@ -1,0 +1,39 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -3650,6 +3650,22 @@
+ }
+ #endif
+ #endif
++#if DNBOX_DIAG_909_ONLY_HYSTERESIS
++/* Begin host-verified 909 hysteresis helper. */
++static inline int plan_909_improvement(uint32_t best, uint32_t cur, uint32_t bc, uint32_t cc)
++{
++#if DNBOX_DIAG_909_ONLY_HYSTERESIS
++    /* Moving just one kit doesn't reshuffle the peer synth. Allow the cheaper
++     * route with 1/32 hysteresis; bc < cc - floor(cc/32) is exact and cannot overflow. */
++    if ((best ^ cur) == (1u << 0))
++        return bc < cc - (cc >> 5);
++#else
++    (void)best; (void)cur;
++#endif
++    return bc * 16u < cc * 15u;
++}
++/* End host-verified 909 hysteresis helper. */
++#endif
+ /* before a stretch of n frames: the split to use (sticky; idle jobs stay on core 0) */
+ static uint32_t plan_pick(uint32_t n)
+ {
+@@ -3703,8 +3719,13 @@
+                     k = plan_cost(m & act, c);
+                     if (k < bc) { bc = k; best = m; }
+                 }
++            #if DNBOX_DIAG_909_ONLY_HYSTERESIS
++            if (!(cur & synths) || (cur & synths) == synths || !(cur >> JB_808 & 1u) ||
++                (cur & ~(synths | 1u << JB_808 | 1u << JB_909)) || plan_909_improvement(best, cur, bc, plan_cost(cur & act, c)))
++#else
+             if (!(cur & synths) || (cur & synths) == synths || !(cur >> JB_808 & 1u) ||
+                 (cur & ~(synths | 1u << JB_808 | 1u << JB_909)) || bc * 16u < plan_cost(cur & act, c) * 15u)
++#endif
+                 eng_plan = (uint8_t)best;
+             return eng_plan & act & ok;
+         }
