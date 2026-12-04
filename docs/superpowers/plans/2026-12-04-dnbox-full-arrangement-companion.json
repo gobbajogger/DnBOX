@@ -10,8 +10,8 @@
     "sound": "Uninterrupted full-quality playback; full tails, zero added latency."
   },
   "receipts": [
-    "Same final linked ELF per board across baseline and companion acceptance set; include approved source commit, controller, emulator and tool identities.",
-    "Pinned project, MIDI or editor/service tape, clock, active interval, accepted effects and six actually sounding voices per lane in dense segments.",
+    "Same final linked ELF per board across baseline and companion acceptance set; include approved source commit, controller, emulator and tool identities. Pin effective compiler/linker arguments and ordered overrides, the linked ELF and package hashes, and the native path-admission witness; nominal flags alone are not reproducible.",
+    "Pinned project, MIDI or editor/service tape, clock, active interval, enabled and active effects, backend execution per slot, and six actually sounding S1 voices per S1 slot in dense segments. Verify actual Chicago audio/backend admission only in its mixed-engine family.",
     "Authoritative strict SRAM, zero resets or writes, independent all-bank DMA coverage, XRUN, guard, peak and audible continuity evidence.",
     "Mirrored recipes swap presets and their associated input history, not just labels. Separate boot lead-in from the active minute. Pin all verified fixture hashes before running."
   ],
@@ -25,7 +25,8 @@
       ],
       "recipe": "Mirror existing held-867-900 scene, including lane-relative events",
       "guest_duration_ms": 8500,
-      "min_dma_scored_halves": 600
+      "min_dma_scored_halves": 600,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "elite-performance60-867-900",
@@ -36,7 +37,8 @@
       ],
       "recipe": "60 seconds active performance: sustain, pitch bend, mod wheel and retrigger; mirror lane MIDI with preset order, preserve the full wet arrangement",
       "active_duration_ms": 60000,
-      "min_dma_scored_halves": 5170
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "elite-performance60-900-867",
@@ -47,7 +49,8 @@
       ],
       "recipe": "60 seconds active performance: sustain, pitch bend, mod wheel and retrigger; mirror lane MIDI with preset order, preserve the full wet arrangement",
       "active_duration_ms": 60000,
-      "min_dma_scored_halves": 5170
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "elite-performance60-657-900",
@@ -58,7 +61,8 @@
       ],
       "recipe": "60 seconds active performance: sustain, pitch bend, mod wheel and retrigger; mirror lane MIDI with preset order, preserve the full wet arrangement",
       "active_duration_ms": 60000,
-      "min_dma_scored_halves": 5170
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "elite-performance60-900-657",
@@ -69,7 +73,8 @@
       ],
       "recipe": "60 seconds active performance: sustain, pitch bend, mod wheel and retrigger; mirror lane MIDI with preset order, preserve the full wet arrangement",
       "active_duration_ms": 60000,
-      "min_dma_scored_halves": 5170
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "elite-edits-services60-867-900",
@@ -80,7 +85,8 @@
       ],
       "recipe": "60 seconds active full wet plus accepted editor changes, held-note transitions, and concurrent USB/MIDI/clock traffic; keep the existing controller and live wet tails. Prove the applied DSP targets and consumed service events, not only delivery logs.",
       "active_duration_ms": 60000,
-      "min_dma_scored_halves": 5170
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "elite-edits-services60-900-867",
@@ -91,7 +97,8 @@
       ],
       "recipe": "60 seconds active full wet plus accepted editor changes, held-note transitions, and concurrent USB/MIDI/clock traffic; keep the existing controller and live wet tails. Prove the applied DSP targets and consumed service events, not only delivery logs.",
       "active_duration_ms": 60000,
-      "min_dma_scored_halves": 5170
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "pro-held-900-867",
@@ -102,7 +109,8 @@
       ],
       "recipe": "Mirror existing held-867-900 scene, including lane-relative events",
       "guest_duration_ms": 8500,
-      "min_dma_scored_halves": 600
+      "min_dma_scored_halves": 600,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "pro-performance60-867-900",
@@ -113,7 +121,8 @@
       ],
       "recipe": "60 seconds active performance: sustain, pitch bend, mod wheel and retrigger; mirror lane MIDI with preset order, preserve the full wet arrangement",
       "active_duration_ms": 60000,
-      "min_dma_scored_halves": 5170
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "pro-performance60-900-867",
@@ -124,7 +133,8 @@
       ],
       "recipe": "60 seconds active performance: sustain, pitch bend, mod wheel and retrigger; mirror lane MIDI with preset order, preserve the full wet arrangement",
       "active_duration_ms": 60000,
-      "min_dma_scored_halves": 5170
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "pro-performance60-657-900",
@@ -135,7 +145,8 @@
       ],
       "recipe": "60 seconds active performance: sustain, pitch bend, mod wheel and retrigger; mirror lane MIDI with preset order, preserve the full wet arrangement",
       "active_duration_ms": 60000,
-      "min_dma_scored_halves": 5170
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "pro-performance60-900-657",
@@ -146,7 +157,8 @@
       ],
       "recipe": "60 seconds active performance: sustain, pitch bend, mod wheel and retrigger; mirror lane MIDI with preset order, preserve the full wet arrangement",
       "active_duration_ms": 60000,
-      "min_dma_scored_halves": 5170
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "pro-edits-services60-867-900",
@@ -157,7 +169,8 @@
       ],
       "recipe": "60 seconds active full wet plus accepted editor changes, held-note transitions, and concurrent USB/MIDI/clock traffic; keep the existing controller and live wet tails. Prove the applied DSP targets and consumed service events, not only delivery logs.",
       "active_duration_ms": 60000,
-      "min_dma_scored_halves": 5170
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "pro-edits-services60-900-867",
@@ -168,7 +181,8 @@
       ],
       "recipe": "60 seconds active full wet plus accepted editor changes, held-note transitions, and concurrent USB/MIDI/clock traffic; keep the existing controller and live wet tails. Prove the applied DSP targets and consumed service events, not only delivery logs.",
       "active_duration_ms": 60000,
-      "min_dma_scored_halves": 5170
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "elite-held-657-867",
@@ -179,7 +193,8 @@
       ],
       "recipe": "Mirror base held-867-657; mirror paired events as well as presets; preserve full held dense scene",
       "guest_duration_ms": 8500,
-      "min_dma_scored_halves": 600
+      "min_dma_scored_halves": 600,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "elite-performance60-867-827",
@@ -190,7 +205,8 @@
       ],
       "recipe": "60 seconds active for prior heavy held oscillator/filter class. Six sounding voices per lane in dense plateaus, full factory wet tails and all arrangement layers. Mirror lane-associated input history, include sustained and live performance intervals.",
       "active_duration_ms": 60000,
-      "min_dma_scored_halves": 5170
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "elite-performance60-827-867",
@@ -201,7 +217,8 @@
       ],
       "recipe": "60 seconds active for prior heavy held oscillator/filter class. Six sounding voices per lane in dense plateaus, full factory wet tails and all arrangement layers. Mirror lane-associated input history, include sustained and live performance intervals.",
       "active_duration_ms": 60000,
-      "min_dma_scored_halves": 5170
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "elite-performance60-867-657",
@@ -212,7 +229,8 @@
       ],
       "recipe": "60 seconds active for prior heavy held oscillator/filter class. Six sounding voices per lane in dense plateaus, full factory wet tails and all arrangement layers. Mirror lane-associated input history, include sustained and live performance intervals.",
       "active_duration_ms": 60000,
-      "min_dma_scored_halves": 5170
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "elite-performance60-657-867",
@@ -223,7 +241,8 @@
       ],
       "recipe": "60 seconds active for prior heavy held oscillator/filter class. Six sounding voices per lane in dense plateaus, full factory wet tails and all arrangement layers. Mirror lane-associated input history, include sustained and live performance intervals.",
       "active_duration_ms": 60000,
-      "min_dma_scored_halves": 5170
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "elite-authored-arp60-900-900",
@@ -232,9 +251,10 @@
         900,
         900
       ],
-      "recipe": "60 seconds active authored sequencer/arpeggiator with full sound, kits, Chicago, BREAK and release tails. Verify authored step, gate, transport and retrigger events; record actual sounding voice count rather than assuming six input notes equals six voices.",
+      "recipe": "60 seconds active authored sequencer/arpeggiator with full sound, Delay, Room, both kits, BREAK and release tails. Verify authored step, gate, transport and retrigger events; record actual sounding voice count rather than assuming six input notes equals six voices.",
       "active_duration_ms": 60000,
-      "min_dma_scored_halves": 5170
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "pro-held-657-867",
@@ -245,7 +265,8 @@
       ],
       "recipe": "Mirror base held-867-657; mirror paired events as well as presets; preserve full held dense scene",
       "guest_duration_ms": 8500,
-      "min_dma_scored_halves": 600
+      "min_dma_scored_halves": 600,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "pro-performance60-867-827",
@@ -256,7 +277,8 @@
       ],
       "recipe": "60 seconds active for prior heavy held oscillator/filter class. Six sounding voices per lane in dense plateaus, full factory wet tails and all arrangement layers. Mirror lane-associated input history, include sustained and live performance intervals.",
       "active_duration_ms": 60000,
-      "min_dma_scored_halves": 5170
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "pro-performance60-827-867",
@@ -267,7 +289,8 @@
       ],
       "recipe": "60 seconds active for prior heavy held oscillator/filter class. Six sounding voices per lane in dense plateaus, full factory wet tails and all arrangement layers. Mirror lane-associated input history, include sustained and live performance intervals.",
       "active_duration_ms": 60000,
-      "min_dma_scored_halves": 5170
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "pro-performance60-867-657",
@@ -278,7 +301,8 @@
       ],
       "recipe": "60 seconds active for prior heavy held oscillator/filter class. Six sounding voices per lane in dense plateaus, full factory wet tails and all arrangement layers. Mirror lane-associated input history, include sustained and live performance intervals.",
       "active_duration_ms": 60000,
-      "min_dma_scored_halves": 5170
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "pro-performance60-657-867",
@@ -289,7 +313,8 @@
       ],
       "recipe": "60 seconds active for prior heavy held oscillator/filter class. Six sounding voices per lane in dense plateaus, full factory wet tails and all arrangement layers. Mirror lane-associated input history, include sustained and live performance intervals.",
       "active_duration_ms": 60000,
-      "min_dma_scored_halves": 5170
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
     },
     {
       "id": "pro-authored-arp60-900-900",
@@ -298,9 +323,66 @@
         900,
         900
       ],
-      "recipe": "60 seconds active authored sequencer/arpeggiator with full sound, kits, Chicago, BREAK and release tails. Verify authored step, gate, transport and retrigger events; record actual sounding voice count rather than assuming six input notes equals six voices.",
+      "recipe": "60 seconds active authored sequencer/arpeggiator with full sound, Delay, Room, both kits, BREAK and release tails. Verify authored step, gate, transport and retrigger events; record actual sounding voice count rather than assuming six input notes equals six voices.",
+      "active_duration_ms": 60000,
+      "min_dma_scored_halves": 5170,
+      "scenario_family": "dual_s1"
+    },
+    {
+      "id": "elite-performance60-s1-627-chicago-s1-a",
+      "model": "elite",
+      "scenario_family": "s1_chicago",
+      "s1_lane": "A",
+      "s1_program": 627,
+      "recipe": "60 seconds active performance. Use the existing hard-wet #627/Chicago fixture as seed; pin a live Chicago patch and its note sequence, mirror both program assignments and their MIDI histories, and prove both backends render. Keep Delay, Room, both drum kits, BREAKs and full tails active.",
+      "active_duration_ms": 60000,
+      "min_dma_scored_halves": 5170
+    },
+    {
+      "id": "elite-performance60-s1-627-chicago-s1-b",
+      "model": "elite",
+      "scenario_family": "s1_chicago",
+      "s1_lane": "B",
+      "s1_program": 627,
+      "recipe": "60 seconds active performance. Use the existing hard-wet #627/Chicago fixture as seed; pin a live Chicago patch and its note sequence, mirror both program assignments and their MIDI histories, and prove both backends render. Keep Delay, Room, both drum kits, BREAKs and full tails active.",
+      "active_duration_ms": 60000,
+      "min_dma_scored_halves": 5170
+    },
+    {
+      "id": "pro-performance60-s1-627-chicago-s1-a",
+      "model": "pro",
+      "scenario_family": "s1_chicago",
+      "s1_lane": "A",
+      "s1_program": 627,
+      "recipe": "60 seconds active performance. Use the existing hard-wet #627/Chicago fixture as seed; pin a live Chicago patch and its note sequence, mirror both program assignments and their MIDI histories, and prove both backends render. Keep Delay, Room, both drum kits, BREAKs and full tails active.",
+      "active_duration_ms": 60000,
+      "min_dma_scored_halves": 5170
+    },
+    {
+      "id": "pro-performance60-s1-627-chicago-s1-b",
+      "model": "pro",
+      "scenario_family": "s1_chicago",
+      "s1_lane": "B",
+      "s1_program": 627,
+      "recipe": "60 seconds active performance. Use the existing hard-wet #627/Chicago fixture as seed; pin a live Chicago patch and its note sequence, mirror both program assignments and their MIDI histories, and prove both backends render. Keep Delay, Room, both drum kits, BREAKs and full tails active.",
       "active_duration_ms": 60000,
       "min_dma_scored_halves": 5170
     }
-  ]
+  ],
+  "scenario_families": {
+    "dual_s1": {
+      "bass_backends": [
+        "Synth One",
+        "Synth One"
+      ],
+      "required": "Six sounding S1 voices per lane where the score calls for dense held polyphony. Delay, Room, full 808 and 909, BREAKs and tails active. No separate Chicago voice."
+    },
+    "s1_chicago": {
+      "bass_backends": [
+        "Synth One",
+        "Chicago"
+      ],
+      "required": "Six sounding S1 voices and actual live Chicago rendering on the other slot; exercise both placements, with the same backing and FX."
+    }
+  }
 }
