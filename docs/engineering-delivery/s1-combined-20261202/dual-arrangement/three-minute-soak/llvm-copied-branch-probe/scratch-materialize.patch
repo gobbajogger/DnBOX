@@ -1,0 +1,159 @@
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -49,6 +49,15 @@
+ {
+     .text : {
+         KEEP(*(.text.crt0))
++        . = ALIGN(64);
++        _dnbox_diag_veneer_start = .;
++        INCLUDE /tmp/dnbox-census/veneers.ld
++        . = _dnbox_diag_veneer_start + 0x300;
++        _dnbox_diag_veneer_end = .;
++        _dnbox_diag_fixups_start = .;
++        INCLUDE /tmp/dnbox-census/fixups.ld
++        . = _dnbox_diag_fixups_start + 0x1000;
++        _dnbox_diag_fixups_end = .;
+         . = ALIGN(64);
+         _s1_hot_load = .;
+         *(.text.voice_run_prepared .text.s1u_env_step .text.s1u_ladder_a .text.fm_expf .text.fm_exp2_nf .text.fm_floorf
+--- a/firmware/hal/fm1_guard.h
++++ b/firmware/hal/fm1_guard.h
+@@ -127,6 +127,23 @@
+     irq_restore(irq);
+ }
+ 
++#if DNBOX_DIAG_COPY_FIXUPS
++#include "dnbox_copyfix.h"
++extern const uint32_t _dnbox_diag_fixups_start[], _dnbox_diag_fixups_end[];
++__attribute__((noinline, section(".text.dnbox_fix_apply")))
++static void dnbox_firmware_fix_copy(unsigned lease)
++{
++    const uint32_t split=(uintptr_t)_s1_hot_limit-(uintptr_t)_s1_hot_start;
++    const uint32_t end=(uintptr_t)_delay_lease_exec_end-(uintptr_t)_s1_hot_start;
++    const uint32_t words=((uintptr_t)_dnbox_diag_fixups_end-
++                          (uintptr_t)_dnbox_diag_fixups_start)/4u;
++    if (!dnbox_fix_copy((volatile uint16_t *)_s1_hot_start,lease ? split : 0u,
++                          lease ? end : split, _dnbox_diag_fixups_start, words, lease))
++        __builtin_trap();
++    __asm__ volatile("csync" ::: "memory");
++}
++#endif
++
+ /* Publish after the controller boundary is verified and before starting DAC.
+  * The original ring is zeroed by fxbus_init before this temporary copy. */
+ static void fm1_delay_lease_start(void)
+@@ -137,6 +154,9 @@
+     uint32_t *out = _s1_hot_limit;
+     for (const uint32_t *src = _s1_hot_load_end; src < _delay_lease_load_end; ++src)
+         *out++ = *src;
++#if DNBOX_DIAG_COPY_FIXUPS
++    dnbox_firmware_fix_copy(1);
++#endif
+     __asm__ volatile("csync" ::: "memory");
+     fm1_delay_limit((uint32_t)(uintptr_t)_delay_lease_exec_end);
+     fm1_delay_code_delta = s1_hot_delta;
+--- a/firmware/hal/fm_mac.h
++++ b/firmware/hal/fm_mac.h
+@@ -6,14 +6,30 @@
+ 
+ #ifdef __PI32V2__
+ extern uintptr_t s1_hot_delta;
++#if DNBOX_DIAG_COPY_FIXUPS
++extern uint32_t _s1_hot_load[], _s1_hot_load_end[], _delay_lease_load_end[];
++static inline uintptr_t fm1_copy_entry(uintptr_t addr, uintptr_t lower,
++                                       uintptr_t upper, uintptr_t delta)
++{
++    return addr >= lower && addr < upper ? addr + delta : addr;
++}
++#define FM1_RENDER_ENTRY(fn) ((__typeof__(&(fn)))fm1_copy_entry((uintptr_t)(fn), \
++    (uintptr_t)_s1_hot_load, (uintptr_t)_s1_hot_load_end, s1_hot_delta))
++#else
+ #define FM1_RENDER_ENTRY(fn) ((__typeof__(&(fn)))((uintptr_t)(fn) + s1_hot_delta))
++#endif
+ /* Permanent render code uses the checked-controller relocation even after
+  * the global delay has reclaimed its temporary code lease. Zero delta keeps
+  * the original XIP entry when the controller boundary cannot be verified. */
+ #define FM1_RENDER_CODE(fn) __attribute__((noinline, section(".text.render_permanent." #fn)))
+ extern volatile uintptr_t fm1_delay_code_delta;
+ void fm1_delay_lease_end(void);
++#if DNBOX_DIAG_COPY_FIXUPS
++#define FM1_DELAY_ENTRY(fn) ((__typeof__(&(fn)))fm1_copy_entry((uintptr_t)(fn), \
++    (uintptr_t)_s1_hot_load_end, (uintptr_t)_delay_lease_load_end, fm1_delay_code_delta))
++#else
+ #define FM1_DELAY_ENTRY(fn) ((__typeof__(&(fn)))((uintptr_t)(fn) + fm1_delay_code_delta))
++#endif
+ #define FM1_DELAY_CODE(fn) __attribute__((noinline, section(".text.delay_lease." #fn)))
+ /* Deliberately retain the final linked XIP address. A relative call emitted
+  * from copied code would move its out-of-island target as well. */
+--- a/firmware/src/app/main_fm1.c
++++ b/firmware/src/app/main_fm1.c
+@@ -2829,6 +2829,9 @@
+         *d = *s;                                    /* the second core's loop (fm1_cpu1.h) */
+     for (s = _s1_hot_load, d = _s1_hot_start; s < _s1_hot_load_end; s++, d++)
+         *d = *s;
++#if DNBOX_DIAG_COPY_FIXUPS
++    dnbox_firmware_fix_copy(0);
++#endif
+     fm1_mailbox_clear();
+     fm1_guard_enable(FM1_GUARD_STACK | FM1_GUARD_WRITE | FM1_GUARD_BUS | FM1_GUARD_PC);
+     safe_mode = (uint8_t)(p3 >> 8);
+--- /dev/null
++++ b/firmware/hal/dnbox_copyfix.h
+@@ -0,0 +1,57 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++#ifndef DNBOX_COPYFIX_H
++#define DNBOX_COPYFIX_H
++#include <stdint.h>
++#define DNBOX_COPYFIX_MAGIC UINT32_C(0x58494644)
++
++static uint32_t dnbox_fix_crc(const uint32_t *v, uint32_t n)
++{
++    uint32_t c=0xffffffffu;
++    for (uint32_t i=0;i<n;++i) {
++        if (i==3u) continue;
++        uint32_t w=v[i];
++        for (unsigned bit=0;bit<32;++bit) {
++            uint32_t l=(c^w)&1u;
++            c >>= 1;
++            if (l) c^=0xedb88320u;
++            w >>= 1;
++        }
++    }
++    return c^0xffffffffu;
++}
++
++/* Validate all records in this copy before writing any. The wrapper verifies
++ * destinations and instruction boundaries against the final linked ELF.
++ * Called before guard bounds/csync publication, never from render or IRQ. */
++static int dnbox_fix_copy(volatile uint16_t *ram, uint32_t begin, uint32_t end,
++                          const uint32_t *table, uint32_t words, unsigned lease)
++{
++    if (lease > 1u || words < 4u || table[0] != DNBOX_COPYFIX_MAGIC ||
++        ((begin | end) & 1u) || begin > end)
++        return 0;
++    uint32_t room = (words - 4u) / 3u, permanent=table[1], extra=table[2];
++    if (!permanent || !extra || permanent > room || extra > room - permanent)
++        return 0;
++    if (table[3] != dnbox_fix_crc(table,4u+3u*(permanent+extra)))
++        return 0;
++    const uint32_t *start = table + 4u + (lease ? 3u * permanent : 0u);
++    uint32_t n = lease ? extra : permanent, prior=begin;
++    for (uint32_t i=0; i<n; ++i) {
++        uint32_t off=start[3u*i], old=start[3u*i+1u], change=start[3u*i+2u];
++        uint32_t op=old & 0xffc0u;
++        if ((off & 1u) || off < prior || off > end || end - off < 4u ||
++            (op != 0xea80u && op != 0xeac0u) || (change & 0xffc0u) != op)
++            return 0;
++        if (ram[off/2u] != (old & 0xffffu) || ram[off/2u+1u] != (old >> 16))
++            return 0;
++        prior=off+4u;
++    }
++    for (uint32_t i=0; i<n; ++i) {
++        uint32_t half=start[3u*i]/2u, w=start[3u*i+2u];
++        ram[half]=(uint16_t)w;
++        ram[half+1u]=(uint16_t)(w >> 16);
++    }
++    return 1;
++}
++#endif
++
