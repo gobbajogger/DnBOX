@@ -69,3 +69,16 @@ Passive mailbox captures of the two Pro orders match **412 captured PCM halves e
 With #317 on Bass B (forward), the peer's Bass B publication is later than when #891 is on Bass B (reverse). Its parent slice anchor is 219.321 µs later in the first span and 321.914 µs later in the second, relative to callback start; roughly 219 µs of the second difference carries in from that span's later start. Core 0's Bass A publication moves **later** on the reverse first span by 234.713 µs, but still precedes the peer publication. The first peer 808 publication anchor differs by only about 9 µs. Peer slice anchors locate ordering, not exact execution timestamps. The exact first callback return is 1,081.488 µs late forward and 757.510 µs late reverse.
 
 This localizes this callback's order effect to the peer-side Bass render and the resulting handoff, rather than a route switch or a comparable delay in initial drum work. It does not prove the cause of all later misses. [Bounded stage receipt](bank-order-stage-891-317.jsonl) · [Stage scorer](score-bank-order-stage.py).
+
+### Instruction attribution: cost follows the preset
+
+A bounded instruction observer reproduced all six artifacts and every callback row of each same-duration mailbox capture. In the first fully wet Pro callback, the generic voice body has exactly the same instruction count and modeled charge for a given preset on either core:
+
+| Preset | Voice-body instructions in either position | Voice-body service |
+| --- | ---: | ---: |
+| #891 | 842,055 | 3.282198 ms |
+| #317 | 907,454 | 3.685849 ms |
+
+The 65,399 extra instructions and 403.652 µs of generic voice service **follow #317**, not Bass B. A separate 67.703 µs shape helper charge also follows #317. The higher-cost preset on the 808-sharing peer leaves core 0 waiting 1.482 ms rather than 0.832 ms. These are modeled per-core service charges, which overlap. The measured full callback differs by 0.324 ms, not by the sum of those figures. This supports targeting the common voice path or balancing the peer's work without changing the preset or weakening the deadline. It does not prove native-hardware behavior or explain every late buffer after guard.
+
+[Function-mapped opcode receipt](bank-order-op-891-317.jsonl) · [Scope scorer](score-bank-order-op.py) · [Scope launcher](launch-bank-order-op.sh).
