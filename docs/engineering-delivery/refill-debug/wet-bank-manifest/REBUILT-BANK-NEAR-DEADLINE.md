@@ -61,3 +61,11 @@ Exact stock Elite images were rebuilt and verified independently against the pin
 In both orders the first full-load flip still had 2,048/4,096 bytes and guard applied later. The forward order has substantially more misses on both models (Pro 244 vs 96, Elite 245 vs 94). This confirms the order effect for this pair, not all presets and not a release pass.
 
 [Elite forward score](proof-bank-rebuilt-elite-891-317.json) · [Elite reverse score](proof-bank-rebuilt-elite-317-891.json).
+
+## First-buffer timing on Pro: same route, different worker time
+
+Passive mailbox captures of the two Pro orders match **412 captured PCM halves each**, 409/410 exact raw DMA edges and 783/803 exact callback records against their own unclipped references. Both first fully wet callbacks (362, frame 185344) split the same two 256-frame spans and use route mask 10. Core 0 finishes Bass A and the peer finishes 808 and Bass B. No route switch explains the order differences in this callback.
+
+With #317 on Bass B (forward), the peer's Bass B publication is later than when #891 is on Bass B (reverse). Its parent slice anchor is 219.321 µs later in the first span and 321.914 µs later in the second, relative to callback start; roughly 219 µs of the second difference carries in from that span's later start. Core 0's Bass A publication moves **later** on the reverse first span by 234.713 µs, but still precedes the peer publication. The first peer 808 publication anchor differs by only about 9 µs. Peer slice anchors locate ordering, not exact execution timestamps. The exact first callback return is 1,081.488 µs late forward and 757.510 µs late reverse.
+
+This localizes this callback's order effect to the peer-side Bass render and the resulting handoff, rather than a route switch or a comparable delay in initial drum work. It does not prove the cause of all later misses. [Bounded stage receipt](bank-order-stage-891-317.jsonl) · [Stage scorer](score-bank-order-stage.py).
