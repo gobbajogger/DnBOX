@@ -1218,9 +1218,27 @@ static __attribute__((noinline)) float voice_run_prepared(s1c *s, s1c_voice *v)
 #endif
 
 #if DNBOX_DIAG_S1_INLINE_DISPATCH
-static __attribute__((noinline)) S1_GENERIC_CODE(voice_run_generic) float voice_run_generic(s1c *s, s1c_voice *v)
+static __attribute__((noinline)) S1_GENERIC_CODE(voice_run_generic) float voice_run_generic(s1c *s, s1c_voice *v
+#if DNBOX_DIAG_S1_SAMPLE_GROUP
+        , int grouped, float sum
+#endif
+)
 {
+#if DNBOX_DIAG_S1_SAMPLE_GROUP
+    /* The nongrouped path returns the original raw voice term. The
+     * grouped path traverses the existing serial slot order for one frame.
+     * Keep one native generic kernel, not a duplicated pair body. */
+    const s1c_voice *end = v + (grouped ? S1C_VOICES : 1u);
+    for (; v < end; ++v) {
+        if (grouped && (v->root == -1 || !v->stage)) continue;
+        const float term = voice_run_kernel(s, v, 0);
+        if (!grouped) return term;
+        sum += term;
+    }
+    return sum;
+#else
     return voice_run_kernel(s, v, 0);
+#endif
 }
 
 /* Keep the generic state machine's register frame off prepared calls. */
@@ -1251,7 +1269,11 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
 #endif
     }
 #if DNBOX_DIAG_S1_INLINE_DISPATCH
-    return S1_GENERIC_ENTRY(voice_run_generic)(s, v);
+    return S1_GENERIC_ENTRY(voice_run_generic)(s, v
+#if DNBOX_DIAG_S1_SAMPLE_GROUP
+        , 0, 0.0f
+#endif
+    );
 #else
     return voice_run_kernel(s, v, 0);
 #endif
@@ -3571,6 +3593,14 @@ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, un
         } else
 #endif
         if (P(MONO) > 0.0f) { if (s->v[0].root != -1 && s->v[0].stage) y = voice_run(s, &s->v[0]); }
+#if DNBOX_DIAG_S1_SAMPLE_GROUP
+        else if (!s->prepared_voice.active
+#if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
+                 && f >= lower_end
+#endif
+        )
+            y = S1_GENERIC_ENTRY(voice_run_generic)(s, s->v, 1, y);
+#endif
         else for (i =
 #if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
                   f<lower_end?DNBOX_S1_SPLIT_START:
