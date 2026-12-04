@@ -1,0 +1,1022 @@
+[
+  {
+    "patch": "docs/engineering-delivery/native-ble-prototype/llvm-combined-pro/defer-and-select-peripheral.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/native-ble-prototype/llvm-combined-pro/protected-sram/dry-link.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/native-ble-prototype/llvm-combined-pro/protected-sram/fixed-prefix.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/native-ble-prototype/llvm-combined-pro/protected-sram/leaf-call.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/native-ble-prototype/llvm-combined-pro/protected-sram/leaf-section.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/native-ble-prototype/llvm-combined-pro/protected-sram/worksplit/radio-buses.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/native-ble-prototype/llvm-combined-pro/protected-sram/worksplit/radio-scratch.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/native-ble-prototype/llvm-combined-pro/protected-sram/worksplit/route-a.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/native-ble-prototype/llvm-combined-pro/protected-sram/worksplit/route-b.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/native-ble-prototype/llvm-combined-pro/scratch-native-combined.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/broad-oscillator/blepzero/blep-kind0.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/broad-oscillator/edgefree/edgefree.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/broad-oscillator/plain02/plain02.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/combined-oscillator/blep-combined.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/combined-oscillator/sched-cap.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/coverage/sched-808-ready.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/critical-path/chicago-fixed64-fit/native-fixed64.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/critical-path/unlike-plain02/native-fit/env-split-only.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/critical-path/unlike-plain02/native-fit/plain02-env-xip.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/critical-path/unlike-plain02/plain02.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/critical-path/unlike-voice-envelope/env-only/env-split-only.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/delay-topology-xip-hot-mixer.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/delay-topology-xip.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/dsp-followup/kind0pair.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/exact-room-and-attack/local-attack-bound.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/exact-room-and-attack/room-lfo-tile.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/exact-room-and-attack/tom-inline.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/frame-control-probe/compact-frame-control.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/frame-control-probe/initial-frame-control.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/frame-control-probe/merged-frame-control.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/frame-control-probe/native-r3-disassembly.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/generic-control-outline/direct-kind0.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/generic-control-outline/generic-control-outline.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/generic-control-outline/generic-envelope-cold.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/generic-control-outline/kind0-fused-quiet.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/generic-control-outline/kind0-int-quiet.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/generic-control-outline/kind0-q32-range.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/generic-tile/compact-xip.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/generic-tile/size-control.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/generic-tile/size-pair.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/grouped-arp-followup/group-fields.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/grouped-arp-followup/group-noise.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/grouped-followup/bp-positive-cos.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/grouped-followup/group-cache.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/guard-trigger/quiet-square.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/inline-quiet-combined/inline-with-quiet-xip.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/inner-voice/bp-retain/bp-retain.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/noise-lfo-share/noise-inline.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/noise-lfo-share/noise-outlined.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/oscillator-call-path/inlinepair.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/oscillator-call-path/kr-quiet-pair.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/packed-909/packed.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/bl-k0-horizon.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/bl-k0-pair-frame.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/bl-k0-quiet-mask.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/current-work-floor/idle-scan16.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/d8-cym-hp1-stage.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/envelope-routing/envelope-alias.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/envelope-routing/envfixed.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/force-dual-plan-combined.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/generic-minsize.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/kind0-dispatch-tag/adjacent-after-kind-tag.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/kind0-dispatch-tag/authored-release-envelope/osc-weight-order.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/kind0-dispatch-tag/authored-release-envelope/release-first.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/kind0-dispatch-tag/authored-release-envelope/span-release-drive.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/kind0-dispatch-tag/charge-followup/delay/call-once/xl-call-once.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/kind0-dispatch-tag/charge-followup/delay/retime/retime.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/kind0-dispatch-tag/charge-followup/range/range-tag.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/kind0-dispatch-tag/cold-bias-after-kind-tag.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/kind0-dispatch-tag/endpoint-and-audio-epoch/endpoint/endpoint-loop.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/kind0-dispatch-tag/endpoint-and-audio-epoch/endpoint/unrolled-does-not-link.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/kind0-dispatch-tag/k0-kind-tag.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/kind0-dispatch-tag/modulated-room8/follow-up/one-frame-noise-lookup.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/kind0-dispatch-tag/modulated-room8/room8-and-delay-donor.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/kind0-dispatch-tag/packed/packed-after-kind-tag.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/kind0-dispatch-tag/poly-glide/chicago-window/window.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/kind0-dispatch-tag/poly-glide/poly-glide-fixed.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/kind0-dispatch-tag/xl-delay/xl-h16-inline.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/room-direct-state.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/phase-resident/native-integration/compact-arguments.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/phase-resident/native-integration/duplicate-fallback.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/phase-resident/native-integration/eight-fallback.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/phase-resident/native-integration/shared-fallback.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/phaser-rec-mac/rec.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/phaser-tom-followup/paired-phaser.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/phaser-tom-followup/preble-toms.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/quiet8/wide-bank-tile.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/refinement/808-meter/meter-fusion.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/refinement/808-meter/settled-mac.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/refinement/subpitch/subpitch.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/room-committed-closure.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/route-and-sustained/force-dual-plan.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/route-and-sustained/osc-fence.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/sample-group-probe/dynamic-count-rejected.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/sample-group-probe/sample-group.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/shared-blep-leaf/onsetleaf.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/shared-blep-leaf/onsetlean.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/shared-blep-leaf/onsetlikely.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/shared-blep-leaf/onsetloop.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/shared-blep-leaf/onsetorder.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/shared-blep-leaf/onsetsplit.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/shared-blep-leaf/onsetwrap.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/small-step-oscillator/blep-kind12-single-site.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/small-step-oscillator/blep-kind12.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/small-step-oscillator/integer-edge.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/small-step-oscillator/sub-quotient.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/solitude-attack/attack-drive.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/solitude-residual/busy-prefix.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/solitude-residual/held-tom.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/solitude-residual/probe-808.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/sustained-and-bp-transition/bp-same-tick.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/sustained-and-bp-transition/native-negative-sentinel.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/sustained-and-bp-transition/unsafe-positive.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/sustained-voice-cost/direct-k1.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/sustained-voice-cost/drop-fp-edge-check.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/sustained-voice-cost/phaser-guard-once.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/sustained-voice-cost/phaser-straight-line.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/sustained-voice-cost/room-inline-hp.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/three-minute-soak/llvm-copied-branch-probe/scratch-link-domains.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/three-minute-soak/llvm-copied-branch-probe/scratch-materialize.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/three-minute-soak/pro-compiler-compat-scratch.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/three-minute-soak/pro-held-808-tom-zero-shaper.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/three-minute-soak/tom-diode-coordinate.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/three-minute-soak/tom-stick-finish.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/three-minute-soak/tom-stick-xip-call.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/three-minute-soak/tom-upper-fusion.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/three-minute-soak/wet-dependency-guard/combined-good/stacked.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": true
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/three-minute-soak/wet-dependency-guard/exact-control-reuse/crush-full-clock.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/three-minute-soak/wet-dependency-guard/exact-control-reuse/crush-log.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/three-minute-soak/wet-dependency-guard/lane-epoch/lane-epoch-k01.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/three-minute-soak/wet-dependency-guard/native-bandlimiting-cost/intedge-base.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/three-minute-soak/wet-dependency-guard/native-bandlimiting-cost/intedge-cold.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": true
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/three-minute-soak/wet-dependency-guard/native-bandlimiting-cost/intedge-compact.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/three-minute-soak/wet-dependency-guard/native-bandlimiting-cost/intedge-place.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/three-minute-soak/wet-dependency-guard/wet-dependencies.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/voice-attack-bp-cache.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/voice-attack-fold.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/voice-bp-mac.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/voice-dense-attack-fused-count.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/voice-dense-attack.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/voice-square-sub.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/five-live-admission.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/d0-recovery/d9-spec.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": true
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/canvas/dma-sharing.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/canvas/stock-slices.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/reverb-only.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": true
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-fx-composed-elite.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/variants/stereo-comp-elite.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/engineering-delivery/synth-one-realtime-handoff/variants/table-comp-elite.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/handoff/workspace/recovered-df15c595.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/perf/cross-stress-audit-20261203/active-voice-frontier/dense-upstream-and-meter/compact-meter.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/perf/cross-stress-audit-20261203/active-voice-frontier/hp-abi3-default-off-probe.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/perf/cross-stress-audit-20261203/active-voice-frontier/osc-scalar-pro/scalar.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/perf/cross-stress-audit-20261203/active-voice-frontier/room-wet-undo-and-arc-fit/arc-only.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/perf/cross-stress-audit-20261203/active-voice-frontier/snapshot-cold-near-fit/snapshot-cost-borrow-a-cold.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/perf/cross-stress-audit-20261203/active-voice-frontier/snapshot-cost-fit/snapshot-cost.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/perf/cross-stress-audit-20261203/active-voice-frontier/snapshot-save-hard/full-cold-trim-hal.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/perf/cross-stress-audit-20261203/active-voice-frontier/tag33-logical-matches/wet-copy-fusion.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/perf/cross-stress-audit-20261203/active-voice-frontier/tag33-plain/tag33-plain.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/perf/cross-stress-audit-20261203/active-voice-frontier/wet-long-and-retrigger/note-held.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/perf/cross-stress-audit-20261203/active-voice-frontier/wet-tail-native-and-comparator/linear-setup-outline.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/perf/cross-stress-audit-20261203/boot-pack/boot-packed-diagnostic.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/perf/cross-stress-audit-20261203/dense-808-compact-meter/compact.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/perf/cross-stress-audit-20261203/neutral-compressor-witness/guarded-projection/guarded-native.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/perf/cross-stress-audit-20261203/neutral-compressor-witness/guarded-projection/neutral-comp.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/perf/cross-stress-audit-20261203/oscillator-cache-crosscheck/guarded-donor/donor.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/perf/cross-stress-audit-20261203/oscillator-cache-crosscheck/guarded-donor/donorosc.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/perf/cross-stress-audit-20261203/oscillator-cache-crosscheck/hp-inline.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/perf/cross-stress-audit-20261203/oscillator-cache-crosscheck/osc-outline.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/perf/cross-stress-audit-20261203/oscillator-cache-crosscheck/zero-balance-osc.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/perf/whole-path-decision-20261203/frame-activation.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "docs/sound/synthone-idle-20261130/Synth-One-idle-CPU-fix.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "experiments/sound-hardware-v1/sj6-factory/master/compact-master.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "experiments/sound-hardware-v1/sj6-factory/oscillator/factory-oscillator.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "experiments/sound-hardware-v1/stock-fit-20261121/compact-range-dictionary.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "experiments/sound-hardware-v1/strict-timing/clock-handoff/foreground.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "experiments/sound-hardware-v1/strict-timing/clock-handoff/poll-during-draw.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "experiments/sound-hardware-v1/strict-timing/clock-handoff/vector.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "experiments/sound-hardware-v1/strict-timing/edge-settle/firmware.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "experiments/sound-hardware-v1/strict-timing/phase-restored.patch",
+    "forward_context_matches": true,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "experiments/sound-hardware-v1/strict-timing/scan-time/detent-clock.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "experiments/sound-hardware-v1/strict-timing/scan-time/shared-table.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": true
+  },
+  {
+    "patch": "experiments/sound-hardware-v1/synthone-widen/fwui-reconstruction.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  },
+  {
+    "patch": "experiments/sound-hardware-v1/synthone-widen/selected-ownership/selected-widen.patch",
+    "forward_context_matches": false,
+    "reverse_context_matches": false
+  }
+]

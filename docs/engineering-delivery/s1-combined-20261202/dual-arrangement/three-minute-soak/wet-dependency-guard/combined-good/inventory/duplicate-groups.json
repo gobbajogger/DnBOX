@@ -1,0 +1,2079 @@
+{
+  "patches_seen": 274,
+  "unparsed": [],
+  "playback_patches": 204,
+  "exact_duplicate_groups": [
+    {
+      "hash": "00981d52fa19073e2eed84346aca6dcda49419610d540b71c17c5befb8179b15",
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/small-step-oscillator/integer-edge.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/three-minute-soak/wet-dependency-guard/native-bandlimiting-cost/intedge-base.patch"
+      ]
+    },
+    {
+      "hash": "4365812691f015ace71cf178a7d7c93cc2f8cee2b2b4400bf9e93f3df8c63280",
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/critical-path/unlike-plain02/native-fit/env-split-only.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/critical-path/unlike-voice-envelope/env-only/env-split-only.patch"
+      ]
+    },
+    {
+      "hash": "84f1908fd663ffb911dfb589c1499e0285e3ff799a595eaf00c3c505ae27b7f9",
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/solitude-attack/attack-drive.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/voice-attack-fold.patch"
+      ]
+    },
+    {
+      "hash": "ede727584ead7331651f33185a7f397b396553dda151d44bfa6a478c3e56a560",
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/force-dual-plan-combined.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/route-and-sustained/force-dual-plan.patch"
+      ]
+    },
+    {
+      "hash": "f0d671059efd02b788fea6c45737558b62fb078742f3aff811f0d2de482567f9",
+      "patches": [
+        "docs/perf/cross-stress-audit-20261203/active-voice-frontier/dense-upstream-and-meter/compact-meter.patch",
+        "docs/perf/cross-stress-audit-20261203/dense-808-compact-meter/compact.patch"
+      ]
+    }
+  ],
+  "shared_code_hunk_groups": [
+    {
+      "patches": [
+        "docs/engineering-delivery/native-ble-prototype/llvm-combined-pro/protected-sram/dry-link.patch",
+        "docs/engineering-delivery/native-ble-prototype/llvm-combined-pro/protected-sram/fixed-prefix.patch"
+      ],
+      "hunk_ids": [
+        "30b8882d6f3d133024fda09cec336426e43d488562f4c1cfd3b0b95e2755ae95"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/critical-path/unlike-plain02/native-fit/env-split-only.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/critical-path/unlike-plain02/native-fit/plain02-env-xip.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/critical-path/unlike-voice-envelope/env-only/env-split-only.patch"
+      ],
+      "hunk_ids": [
+        "7f5ba99c1a68d79406e40b30ffeba9e27167adbf513a1ae018a5066cdef294ff"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/critical-path/unlike-plain02/native-fit/plain02-env-xip.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/critical-path/unlike-plain02/plain02.patch"
+      ],
+      "hunk_ids": [
+        "29bff453e4e9adc785315ca8ffc7b29da2d2e34e5ecb7ee3a210c7af91624cfb"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/exact-room-and-attack/room-lfo-tile.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/kind0-dispatch-tag/modulated-room8/room8-and-delay-donor.patch"
+      ],
+      "hunk_ids": [
+        "d05edeb8b2f6dc4342e5e484179c1689011795806d2b1c46aa94133dce1ebe15"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/frame-control-probe/compact-frame-control.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/frame-control-probe/initial-frame-control.patch"
+      ],
+      "hunk_ids": [
+        "6fb3aba96b9fa629e58d48fc1024ed34f0473690e43934cb7d2ade0cebdde630",
+        "c05510165550a377e704e3cf097d970fdebab3f26ace1470dbd0617ce4531f09",
+        "d38c3264962ba6acc139eaa18d1fa20b444d03f512f85950c210366f8ea6b01a"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/frame-control-probe/compact-frame-control.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/frame-control-probe/merged-frame-control.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/grouped-followup/group-cache.patch"
+      ],
+      "hunk_ids": [
+        "1915afefaf931a2a0e738619e50b9edc3d789e9c97a2b74422c24aa3f2f169a9",
+        "92267dbd2f0a4f02fb3ef9c16cd3c475352f9f10dbac4faf9751b00755f935a8",
+        "d1728ec4b9bfa6db144582ec207c9eaa48a45de2fa40557981ef1bad85b1da0b"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/generic-control-outline/kind0-fused-quiet.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/shared-blep-leaf/onsetleaf.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/shared-blep-leaf/onsetlikely.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/shared-blep-leaf/onsetloop.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/shared-blep-leaf/onsetsplit.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/shared-blep-leaf/onsetwrap.patch"
+      ],
+      "hunk_ids": [
+        "afead74e1e0dc080d0369ba28b2cf775400ab84b54bf6684cdf1b25258060b3c"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/generic-tile/compact-xip.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/generic-tile/size-pair.patch"
+      ],
+      "hunk_ids": [
+        "09b8895d43fdbc30d13cb47c4d930cda3c7ff7db6a8719be24d0d950f1f75d4a",
+        "867f60417d036268e1ce7a9c900fceafc3526eae24798c64a708c22a98e1535e"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/inline-quiet-combined/inline-with-quiet-xip.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/oscillator-call-path/kr-quiet-pair.patch"
+      ],
+      "hunk_ids": [
+        "3c53f5f7ff0893c6b9083f0bbd4e55a4f8be42bbf9196a7b64ea9e712ccafa37",
+        "f7a6bfd6057e07bd3dd2615ae1658c7cd1cfc74b60c6a4bf2334741613a5810d"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/noise-lfo-share/noise-inline.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/noise-lfo-share/noise-outlined.patch"
+      ],
+      "hunk_ids": [
+        "dce0d0aaa3187c25915263e120636af35b62425dabf0ddaeba4f7a35bb67016a",
+        "fc310c89887541785c64cd135af1ff8e315e434ebb641d3a2f5a889605cb81ed"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/envelope-routing/envelope-alias.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/kind0-dispatch-tag/adjacent-after-kind-tag.patch"
+      ],
+      "hunk_ids": [
+        "5cc2d16a1deaecb3b511cee5de758d7d8bffca0aaa4613d5308a2e0f8c34c2b3"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/kind0-dispatch-tag/charge-followup/delay/call-once/xl-call-once.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/pair-657-900/kind0-dispatch-tag/modulated-room8/room8-and-delay-donor.patch"
+      ],
+      "hunk_ids": [
+        "1d310089f685e728075cbfcddd32b0fdb0d560c06d149eeb7eb10ce111998e86",
+        "93e9b39f8f00168b3ca84845fd8f2b0af9977d2565b5f38900de82aa6bddf5b1",
+        "e49bbf253cd9758d69c1c9ec8c0ff81c55f1fd0e02ffbb8a714d354401494b4c"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/phase-resident/native-integration/compact-arguments.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/phase-resident/native-integration/duplicate-fallback.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/phase-resident/native-integration/eight-fallback.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/phase-resident/native-integration/shared-fallback.patch"
+      ],
+      "hunk_ids": [
+        "7f8b446321b767dafdb84e51feede0adc55a25eb4b5a61853b720a287e2a53da",
+        "ed6a26988fecab412f2d3f9763e30b13afc6d3a2a1a0578d749e2c5968d0a606"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/phase-resident/native-integration/compact-arguments.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/phase-resident/native-integration/eight-fallback.patch"
+      ],
+      "hunk_ids": [
+        "3b3cf3501d2c32c1323780ed9839dfef8b6814075c919477d2567f820535f626"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/phase-resident/native-integration/compact-arguments.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/phase-resident/native-integration/eight-fallback.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/phase-resident/native-integration/shared-fallback.patch"
+      ],
+      "hunk_ids": [
+        "cdcb3e8309d18454011d90d23f9674c18791800dcfe04fb175d29cd45f92e55b"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/sample-group-probe/dynamic-count-rejected.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/sample-group-probe/sample-group.patch"
+      ],
+      "hunk_ids": [
+        "64098a1388c6289f1f753f5116d3005ab45cbda0069526342ef979ce978f6509"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/shared-blep-leaf/onsetorder.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/shared-blep-leaf/onsetsplit.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/shared-blep-leaf/onsetwrap.patch"
+      ],
+      "hunk_ids": [
+        "63f58206e848f0563840b3fa57c9ba5905d7d423ea2158882898bb511e2b8592"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/solitude-attack/attack-drive.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/voice-attack-bp-cache.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/voice-attack-fold.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/voice-dense-attack-fused-count.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/voice-dense-attack.patch"
+      ],
+      "hunk_ids": [
+        "0b5f9b67131ce0f4156548cbef94c98ef388f1ac211a64334302cb10b5dd3c2f",
+        "cc97ad8309948a144b8a8ad56118ed720a4e770a0f973ab89aa7c5a90c04acf0"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/sustained-and-bp-transition/bp-same-tick.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/sustained-and-bp-transition/native-negative-sentinel.patch"
+      ],
+      "hunk_ids": [
+        "7a450dd92f2d4c19aadbc7b8f0121ceca76af87e961c1c68739092956da60d00"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/three-minute-soak/wet-dependency-guard/combined-good/stacked.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/three-minute-soak/wet-dependency-guard/native-bandlimiting-cost/intedge-cold.patch"
+      ],
+      "hunk_ids": [
+        "717347be8bca31ce7cf27036693847edd6e3469cdbf205974c13da31c21f0f98"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch"
+      ],
+      "hunk_ids": [
+        "3b81aee3d4bbbb9cfe5aa0804bb53f162d9bf78c46bb97c58f8dfd6f198efa73",
+        "f3442e88d45dd9f255c371d017ae2c62911f3a69508309b0ad3cdc16975612b9"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/reverb-only.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch"
+      ],
+      "hunk_ids": [
+        "5f1e06c0d2cb6d3c2cfcad398584d44b9f340058325a0ac386310f1724a03525"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ],
+      "hunk_ids": [
+        "12182151d589ceaca96ee54d8be896c53b6d456bbb38abdd650867cc5966be77",
+        "2afb3a5964f3535ec046ccb2c8d81d5db83baaedbda03d9548f9035e214e0074",
+        "8fab6f6de4337f752102f4956bf5c680e29429d2cf4b48f451551d61ec988669",
+        "96d78eced9223e380e13bde2ffc6ad97aba01105a42014184f16d5d5457babe7",
+        "c5d63498c3a6f27e7f691495f44e25e743d0c9dcdcc6bf6d5e335f3f3643191d",
+        "cf31483f883b2e541f5c3d71a30448449a6b22edbf76f98f2661573dd28243fb",
+        "f06b6d89c54ef2aaaf43b3490befe1061ade7aa8d20cda5614839042984b9335"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ],
+      "hunk_ids": [
+        "c11054e2c7f48f622e7731d0062f7e5611bdd04aafd22a1199d9c6269d4392c4"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ],
+      "hunk_ids": [
+        "665f282c94eec68c28a3de6397a956493983154777f1513bcea05b7cf0ac74bd",
+        "bc5f6856e6a3a96aec7e89a5348c498ce9be59f8a67d6c4b27d23947554acdb4"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch"
+      ],
+      "hunk_ids": [
+        "17b95f609e388fa4ce0dbc797eb7f727668d4d844b4cc481aa70f1ae3447a8d8",
+        "59a2e6b6cdb4e24c7041c9c85be1bbb9c20c9d92504e89cb4c494c887c29b394"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch"
+      ],
+      "hunk_ids": [
+        "c0b2cb34acce043c6117a8b1bf9b4b1a3b7ee8bbb92e97d1b6b20ae2c91d6ab5"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch"
+      ],
+      "hunk_ids": [
+        "b9c2350249968802daa799c687a811849d9696062ed27bb2dcf61242c53115b0",
+        "dc12cb6e920dd85d04642cd6c550479030c62738ffa212b9ff480c5f057e8bb9"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch"
+      ],
+      "hunk_ids": [
+        "7a09f1a84e38057b62f92dc60d391a866daf7df753094fcd7eca9693e22f2220"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ],
+      "hunk_ids": [
+        "00aa0419e90b7f2f7525dc1e2184dd5bdcf9a95ac5b511378fb0dfb81e66f4a3",
+        "8de3bebff2374f3e1beb24c6b9e2953b75c6e46565fd2958c3dc49c9379f5c87",
+        "ae3ed0b960b4fe147f8217c94cfb864ca6665a357242ef4defa3c5fcab901164"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ],
+      "hunk_ids": [
+        "3242effa0217bc84550a2a0c2af6e97b651f86836754d2c62af52b67b0345586"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch"
+      ],
+      "hunk_ids": [
+        "3895c6264f4546b1634ed7f6fe86e56aae6a63b771b2ddd41e3446ae059fa493",
+        "7312c4ffa9f6354e2d9ac7f67547aed2ab712c53f58ec27f1dba26e53a7affef"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch"
+      ],
+      "hunk_ids": [
+        "5cdbe7ebb29a176a22a784c3aae502e2b3b93b607321fb03e5a90fb058b6bbef"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch"
+      ],
+      "hunk_ids": [
+        "5c110021c0128c9fa3b27f697935631f4ee67842a37ca0dad341b6cffb094943"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-fx-composed-elite.patch"
+      ],
+      "hunk_ids": [
+        "3c3cfbe26b9b1e0351230f7a9e2e932d0c30a80874f0e3d847c70b5104ef5c15",
+        "6898e038634e7abcaf9c4f43feee8d3b1ba63f23ce4944885b5fa8dada59f643",
+        "88485b1dc49409984d4c51fa96f59dae9e6fc450f1f020a66bfd93b5fc964ce7",
+        "e097b475fcd589f2ef59f82067f80d94c4bfd5f0a6b87cdda06b5111c7de9342",
+        "ec5ee21971968b03d076ededfc11756419b4eba4037892afd4d37a01280a6658"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-fx-composed-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch"
+      ],
+      "hunk_ids": [
+        "8153a9a863e7aaea9045e31422ba834fe6fd347fcd2963a80c9860333515af32",
+        "c1c4c7c7c06349d1bd32a2764c9e082666325845b72b2532776b42d47cfb7483"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-fx-composed-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/stereo-comp-elite.patch"
+      ],
+      "hunk_ids": [
+        "9d07a23967541445a366fefa20acde3aa31aebc3945b10035a3b5ed11d2bb7e1",
+        "c959b77a79008e4e4c4d2ad0c26eafab6290f26895b1f91514cab1214a699292",
+        "f9541b40fb94680208d109a9321b667d34b16ec951fafe5763e7c8cf9ea99190"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-fx-composed-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/stereo-comp-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/table-comp-elite.patch"
+      ],
+      "hunk_ids": [
+        "59478ded11e1b5bdb24f1d231e922d3612cd717e8867cb83189eccf092150b8e",
+        "fa2ad1bc3704b5f422c4234dd7c34bc1c990a122b7a9552dd2fc43f035e3ffa4"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-fx-composed-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/stereo-comp-elite.patch"
+      ],
+      "hunk_ids": [
+        "28bb6f3189b7a4da67b20b050aac0aae1679138b0b87002ab21cbaf061065c6e"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch"
+      ],
+      "hunk_ids": [
+        "03e3c58a83052f97728ef01ce5ed859f243b27dc294498bd654b621856b40a3e",
+        "303e1bf9bd2c1c160c4024bd10a62f903d21f9be686dc8c39792743f654fcbbb",
+        "9a6a8a42abe497f7d03ff334ff07e71ef13fd97118cc654215c3d57c606aefa8",
+        "ef1e72a6fd8fa68e9a53a6831b7c48cdb66dd43c6ed22b5dd8c36d04f64b8011",
+        "f7813b13029c61c901f674178ac950c73226a8412a405f585d909027e8ce50e7"
+      ]
+    },
+    {
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/stereo-comp-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/table-comp-elite.patch"
+      ],
+      "hunk_ids": [
+        "033a1410c05aa67b291f0ac7118c0e9c85888d9b6fc067ef30b8c930160ead6d"
+      ]
+    },
+    {
+      "patches": [
+        "docs/perf/cross-stress-audit-20261203/active-voice-frontier/room-wet-undo-and-arc-fit/arc-only.patch",
+        "docs/perf/cross-stress-audit-20261203/active-voice-frontier/snapshot-save-hard/full-cold-trim-hal.patch"
+      ],
+      "hunk_ids": [
+        "9a441dbddfd7357fa8fecdda145847e6b2306dd743e19b185c0144c44d31f3ed",
+        "da422f6d38fdf71c9ff199c4687483bd47e3cd516bd3f22ab6a4c06fde161c47"
+      ]
+    },
+    {
+      "patches": [
+        "docs/perf/cross-stress-audit-20261203/active-voice-frontier/snapshot-cold-near-fit/snapshot-cost-borrow-a-cold.patch",
+        "docs/perf/cross-stress-audit-20261203/active-voice-frontier/snapshot-cost-fit/snapshot-cost.patch",
+        "docs/perf/cross-stress-audit-20261203/active-voice-frontier/snapshot-save-hard/full-cold-trim-hal.patch"
+      ],
+      "hunk_ids": [
+        "40d17f2bb752d44ddaf68b96ea0fe70f52c4ba5fb4940187f0aa652cbe680bbb"
+      ]
+    },
+    {
+      "patches": [
+        "docs/perf/cross-stress-audit-20261203/active-voice-frontier/snapshot-cold-near-fit/snapshot-cost-borrow-a-cold.patch",
+        "docs/perf/cross-stress-audit-20261203/active-voice-frontier/snapshot-save-hard/full-cold-trim-hal.patch"
+      ],
+      "hunk_ids": [
+        "0676a9faa17e1cd2f3162ba299ddac4af554c25a533b5c88ef805c5de8878ea4",
+        "ba72bd5378b2700cc12e2dc4ec679fc7d17f1621676a161cdc096798ea13a7fd",
+        "e386a5eeb29155f75b145990ac252a2bd42f5fdbdfdfc12b641d0e686f3a65a6"
+      ]
+    },
+    {
+      "patches": [
+        "docs/perf/cross-stress-audit-20261203/neutral-compressor-witness/guarded-projection/guarded-native.patch",
+        "docs/perf/cross-stress-audit-20261203/neutral-compressor-witness/guarded-projection/neutral-comp.patch"
+      ],
+      "hunk_ids": [
+        "a71fdd430d5e17bc420b46344f915894586b03b6b2cecf96d3d73c0cfac67698"
+      ]
+    },
+    {
+      "patches": [
+        "docs/perf/cross-stress-audit-20261203/oscillator-cache-crosscheck/guarded-donor/donorosc.patch",
+        "docs/perf/cross-stress-audit-20261203/oscillator-cache-crosscheck/zero-balance-osc.patch"
+      ],
+      "hunk_ids": [
+        "d1b8d27e9da9e1197a97b7e2130fdf690331b7c2c21dcf77549bedcf5944563b"
+      ]
+    },
+    {
+      "patches": [
+        "experiments/sound-hardware-v1/strict-timing/clock-handoff/foreground.patch",
+        "experiments/sound-hardware-v1/strict-timing/clock-handoff/vector.patch"
+      ],
+      "hunk_ids": [
+        "410995ade41ece4dcc04d8bf99888ad451fc5050fe1e8c7671b41bdca178e345"
+      ]
+    }
+  ],
+  "possible_conflicts_by_function": [
+    {
+      "path": "experiments/original_synth/chicago_drive.c",
+      "function": "add",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch"
+      ]
+    },
+    {
+      "path": "experiments/original_synth/chicago_drive.c",
+      "function": "original_chicago_drive_init",
+      "patches": [
+        "experiments/sound-hardware-v1/strict-timing/clock-handoff/foreground.patch",
+        "experiments/sound-hardware-v1/strict-timing/clock-handoff/vector.patch"
+      ]
+    },
+    {
+      "path": "experiments/original_synth/chicago_fx2_compact.c",
+      "function": "original_chicago_fx2_compact_owner",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch"
+      ]
+    },
+    {
+      "path": "experiments/original_synth/chicago_mp4.c",
+      "function": "original_chicago_voice_span",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch"
+      ]
+    },
+    {
+      "path": "experiments/original_synth/chicago_mp4.c",
+      "function": "ramp_held",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch"
+      ]
+    },
+    {
+      "path": "experiments/original_synth/chicago_packed.c",
+      "function": "original_chicago_packed_lookup",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "experiments/original_synth/chicago_voice.c",
+      "function": "cv_bits",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "experiments/original_synth/chicago_voice.c",
+      "function": "cv_fma",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "experiments/original_synth/chicago_voice.c",
+      "function": "mg_advance",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "experiments/original_synth/chicago_voice.c",
+      "function": "original_chicago_voice_span",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch"
+      ]
+    },
+    {
+      "path": "experiments/original_synth/chicago_voice.c",
+      "function": "pitch_prepare",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "experiments/original_synth/chicago_voice.c",
+      "function": "vcf_tick",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "experiments/wobble/miami_decimator_adapter.c",
+      "function": "miami_decimator_adapter_init",
+      "patches": [
+        "experiments/sound-hardware-v1/strict-timing/clock-handoff/foreground.patch",
+        "experiments/sound-hardware-v1/strict-timing/clock-handoff/vector.patch"
+      ]
+    },
+    {
+      "path": "experiments/wobble/miami_decimator_adapter.c",
+      "function": "miami_decimator_adapter_set",
+      "patches": [
+        "experiments/sound-hardware-v1/strict-timing/clock-handoff/foreground.patch",
+        "experiments/sound-hardware-v1/strict-timing/clock-handoff/vector.patch"
+      ]
+    },
+    {
+      "path": "firmware/hal/fm1_guard.h",
+      "function": "fm1_guard_enable",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-fx-composed-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/stereo-comp-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/table-comp-elite.patch"
+      ]
+    },
+    {
+      "path": "firmware/hal/fm1_guard.h",
+      "function": "fm1_guard_lock_top",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-fx-composed-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/stereo-comp-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/table-comp-elite.patch"
+      ]
+    },
+    {
+      "path": "firmware/hal/fm1_guard.h",
+      "function": "fm1_t5w_begin",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/hal/smk_input.h",
+      "function": "fm1_input_init",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/hal/smk_input.h",
+      "function": "fm1_input_tick",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/hal/smk_input.h",
+      "function": "smk__adc_start",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/hal/smk_input.h",
+      "function": "smk__leds",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/app/engine.c",
+      "function": "FM1_DELAY_CODE",
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/coverage/sched-808-ready.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/solitude-residual/busy-prefix.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/solitude-residual/held-tom.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/solitude-residual/probe-808.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/app/engine.c",
+      "function": "bass_adapt_flags",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/app/engine.c",
+      "function": "bass_render_job",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/app/engine.c",
+      "function": "body_wait",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/app/engine.c",
+      "function": "c1_take_over",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/app/engine.c",
+      "function": "core2_jobs",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/app/engine.c",
+      "function": "engine_brk_bend",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/app/engine.c",
+      "function": "engine_fx_muted",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/app/engine.c",
+      "function": "engine_original_tail_state",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/app/engine.c",
+      "function": "engine_render",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/app/engine.c",
+      "function": "job_cost",
+      "patches": [
+        "experiments/sound-hardware-v1/strict-timing/clock-handoff/foreground.patch",
+        "experiments/sound-hardware-v1/strict-timing/clock-handoff/vector.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/app/engine.c",
+      "function": "mix_unity_bass",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/app/engine.c",
+      "function": "run_job",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/app/engine.c",
+      "function": "synthone_arp_part",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/app/engine.c",
+      "function": "tape_after_fx",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/app/main_fm1.c",
+      "function": "fm1_alnk0_irq",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "experiments/sound-hardware-v1/strict-timing/clock-handoff/vector.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/app/main_fm1.c",
+      "function": "fm1_cstart",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-fx-composed-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/stereo-comp-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/table-comp-elite.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/app/main_fm1.c",
+      "function": "render_block",
+      "patches": [
+        "experiments/sound-hardware-v1/strict-timing/clock-handoff/foreground.patch",
+        "experiments/sound-hardware-v1/strict-timing/clock-handoff/vector.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/app/original_runtime.c",
+      "function": "render_backend",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/app/s1c_part.c",
+      "function": "s1_part_render",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/breaks.c",
+      "function": "brk_barrier",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/drum808.c",
+      "function": "bd_tick",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/drum808.c",
+      "function": "cl_tick",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/drum808.c",
+      "function": "d8_render",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/drum808.c",
+      "function": "drum808_active",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch",
+        "docs/handoff/workspace/recovered-df15c595.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/drum808.c",
+      "function": "drum808_get",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-fx-composed-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/drum808.c",
+      "function": "drum808_metal_prepare",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/drum808.c",
+      "function": "drum808_render_st_lanes",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/drum808.c",
+      "function": "drum808_render_st_masked",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/drum808.c",
+      "function": "env_next",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/drum808.c",
+      "function": "ma_tick",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-fx-composed-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/drum808.c",
+      "function": "pot_value",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-fx-composed-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/drum808.c",
+      "function": "sd_tick",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/drum808.c",
+      "function": "tom_tick",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/drum909.c",
+      "function": "d9_bt_init",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/drum909.c",
+      "function": "d9_ima_decode",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/drum909.c",
+      "function": "d9_render",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/drum909.c",
+      "function": "d9_render_tom",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/drum909.c",
+      "function": "d9_tom_steady",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/drum909.c",
+      "function": "drum909_render_st_masked",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/fxbus.c",
+      "function": "fx_delay",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/fxbus.c",
+      "function": "fx_reverb",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/fxbus.c",
+      "function": "fxbus_init",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/fxbus.c",
+      "function": "fxbus_process",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/fxbus.c",
+      "function": "fxbus_process_st",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/original_chicago_backend.c",
+      "function": "original_chicago_backend_end",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/s1c/s1c.c",
+      "function": "FM1_RENDER_CODE",
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/broad-oscillator/plain02/plain02.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/delay-topology-xip-hot-mixer.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/delay-topology-xip.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/noise-lfo-share/noise-inline.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/noise-lfo-share/noise-outlined.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/voice-attack-bp-cache.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/voice-attack-fold.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/voice-dense-attack-fused-count.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/voice-dense-attack.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/s1c/s1c.c",
+      "function": "finish_room_span",
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/voice-dense-attack-fused-count.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/voice-dense-attack.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/s1c/s1c.c",
+      "function": "noise_skip",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/s1c/s1c.c",
+      "function": "pole",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-fx-composed-elite.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/s1c/s1c.c",
+      "function": "prepared_pulse_saw",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-fx-composed-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/s1c/s1c.c",
+      "function": "s1c_attach",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/s1c/s1c.c",
+      "function": "s1c_render",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-fx-composed-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/stereo-comp-elite.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/s1c/s1c.c",
+      "function": "split_lfo_tick",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/s1c/s1c.c",
+      "function": "split_upper",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/s1c/s1c.c",
+      "function": "voice_run_kr",
+      "patches": [
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/noise-lfo-share/noise-inline.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/noise-lfo-share/noise-outlined.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/voice-bp-mac.patch",
+        "docs/engineering-delivery/s1-combined-20261202/dual-arrangement/voice-square-sub.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/chicago-proof/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-audio/wide-five-reverb-complete.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/exact-pool/stock-delay-master.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/kit-balance/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/live-chicago/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/recent/firmware.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/upper-data/stock-delay-upper-data.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/tom-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/latest/wide-service-work/whole-worker-diagnostic.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay-909.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/stock-delay.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-five.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide-reverb.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/wide.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-fx-composed-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/s1c/s1c.c",
+      "function": "voice_start",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-fx-composed-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/s1c/s1u.c",
+      "function": "s1u_comp_coef",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-fx-composed-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/stereo-comp-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/table-comp-elite.patch"
+      ]
+    },
+    {
+      "path": "firmware/src/dsp/s1c/s1u.c",
+      "function": "s1u_env_step",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch"
+      ]
+    },
+    {
+      "path": "tools/build.py",
+      "function": "build_app",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-extended.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/guarded-dsp/continuation/playback/cache-data-wide.patch"
+      ]
+    },
+    {
+      "path": "tools/build.py",
+      "function": "check",
+      "patches": [
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-compact-lanes-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/lowcut-fx-composed-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/quarter-full-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/stereo-comp-elite.patch",
+        "docs/engineering-delivery/synth-one-realtime-handoff/variants/table-comp-elite.patch"
+      ]
+    }
+  ],
+  "referenced_flags": {
+    "DNBOX_S1_COMMIT_TILE": [
+      "firmware/src/dsp/s1c/s1c.c",
+      "firmware/src/dsp/s1c/s1c.h"
+    ],
+    "DNBOX_S1_PREFILL_LOWER": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "X0X_D9_IMA_PRECOMPUTE": [
+      "firmware/src/dsp/breaks.c",
+      "firmware/src/dsp/drum909.c"
+    ],
+    "DNBOX_DIAG_CHICAGO_EARLY_B": [
+      "firmware/src/app/engine.c"
+    ],
+    "DNBOX_DIAG_HELD_CHICAGO_FIRST": [
+      "firmware/src/app/engine.c"
+    ],
+    "DNBOX_DIAG_FMAC": [
+      "experiments/original_synth/fused_reference.h",
+      "firmware/hal/fm_mac.h"
+    ],
+    "DNBOX_S1_SILENT_ADVANCE": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "DNBOX_DIAG_PRENOTE_TOMS": [
+      "firmware/src/app/engine.c"
+    ],
+    "DNBOX_DIAG_STEADY_VOICE": [
+      "firmware/src/dsp/s1c/s1c.c",
+      "firmware/src/dsp/s1c/s1c.h"
+    ],
+    "DNBOX_DIAG_IDLE_BREAK_EARLY": [
+      "firmware/src/app/engine.c"
+    ],
+    "DNBOX_DIAG_PREPARED_LEAVES": [
+      "firmware/src/dsp/s1c/s1c.c",
+      "firmware/src/dsp/s1c/s1u.c",
+      "firmware/src/dsp/s1c/s1u.h"
+    ],
+    "DNBOX_DIAG_D9_STEADY_SYNTH": [
+      "firmware/src/dsp/drum909.c"
+    ],
+    "DNBOX_DIAG_CENTERED_FX": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "DNBOX_DIAG_CHICAGO_SPARSE": [
+      "experiments/original_synth/chicago_mp4.c"
+    ],
+    "DNBOX_DIAG_HELD_BREAK_EARLY": [
+      "firmware/src/app/engine.c"
+    ],
+    "DNBOX_DIAG_PREPARED_MAC": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "DNBOX_DIAG_INLINE_PREPARED_LADDER": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "DNBOX_DIAG_ARP_SKIP_QUIET": [
+      "firmware/src/app/original_runtime.c",
+      "firmware/src/dsp/synthone/sequencer/S1Sequencer.c"
+    ],
+    "DNBOX_DIAG_CHICAGO_SETTLED_OUTPUT": [
+      "experiments/original_synth/chicago_drive.c",
+      "experiments/original_synth/chicago_engine_output.c",
+      "experiments/original_synth/chicago_engine_output.h",
+      "experiments/original_synth/chicago_fx2_compact.c",
+      "experiments/original_synth/chicago_fx2_compact.h"
+    ],
+    "DNBOX_DIAG_D9_FULL_MAC": [
+      "firmware/src/dsp/drum909.c"
+    ],
+    "DNBOX_DIAG_PEER_CHICAGO": [
+      "experiments/original_synth/chicago_fx2_compact.c",
+      "experiments/original_synth/chicago_fx2_compact.h",
+      "firmware/src/app/engine.c"
+    ],
+    "DNBOX_DIAG_COMP_DB_BOUND": [
+      "firmware/src/dsp/s1c/s1u.c",
+      "firmware/src/dsp/s1c/s1u.h"
+    ],
+    "DNBOX_DIAG_ARP_LAZY_WORKER": [
+      "firmware/src/app/engine.c"
+    ],
+    "DNBOX_DIAG_ARP_CHICAGO_FIRST": [
+      "firmware/src/app/engine.c"
+    ],
+    "DNBOX_DIAG_LOWCUT_KERNEL": [
+      "firmware/src/dsp/s1c/s1c.c",
+      "firmware/src/dsp/s1c/s1c.h"
+    ],
+    "DNBOX_DIAG_D8_COMPACT_CONTROL": [
+      "firmware/src/dsp/drum808.c"
+    ],
+    "DNBOX_DIAG_COMP_STEREO": [
+      "firmware/src/dsp/s1c/s1c.c",
+      "firmware/src/dsp/s1c/s1u.c",
+      "firmware/src/dsp/s1c/s1u.h"
+    ],
+    "DNBOX_INPUT_STEADY_FRAME": [
+      "firmware/hal/smk_input.h"
+    ],
+    "DNBOX_INPUT_OUTLINE_WATCH": [
+      "firmware/hal/fm1_guard.h"
+    ],
+    "DNBOX_DIAG_D9_TOM_TRIPLE": [
+      "firmware/src/dsp/drum909.c"
+    ],
+    "DNBOX_DIAG_SPLIT_LOWER": [
+      "firmware/src/dsp/s1c/s1c.h"
+    ],
+    "X0X_CANVAS_TAPE": [
+      "firmware/src/app/smc_mixer.c",
+      "firmware/src/app/ui.c",
+      "firmware/src/app/ui_chance_probe.h",
+      "firmware/src/app/ui_drum_voice.inc",
+      "firmware/src/app/ui_glyph_renderer.h",
+      "firmware/src/gfx.c"
+    ],
+    "X0X_CANVAS_TAPE_FINAL": [
+      "firmware/src/app/ui.c",
+      "firmware/src/canvas_tape.h",
+      "firmware/src/gfx.c"
+    ],
+    "DNBOX_DIAG_CHICAGO_VOICE_SRAM": [
+      "experiments/original_synth/chicago_mp4.c",
+      "experiments/original_synth/chicago_voice.c"
+    ],
+    "DNBOX_DIAG_S1_INLINE_DISPATCH": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "DNBOX_DIAG_S1_STEADY_EDGE": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "DNBOX_DIAG_D8_TOM_BODY": [
+      "firmware/src/dsp/drum808.c"
+    ],
+    "DNBOX_DIAG_D8_TOM_BODY_SRAM": [
+      "firmware/src/dsp/drum808.c"
+    ],
+    "DNBOX_DIAG_BREAK_CHICAGO_OVERLAP": [
+      "firmware/src/app/engine.c"
+    ],
+    "DNBOX_DIAG_S1_SINE_RAM": [
+      "firmware/src/dsp/s1c/s1c.c",
+      "firmware/src/dsp/s1c/s1u.c",
+      "firmware/src/dsp/s1c/s1u.h"
+    ],
+    "DNBOX_DIAG_D8_RENDER_SRAM": [
+      "firmware/src/dsp/drum808.c",
+      "firmware/src/dsp/fastmath.h",
+      "firmware/src/dsp/x0x_param.c"
+    ],
+    "DNBOX_DIAG_S1_ROOM_STEREO": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "DNBOX_DIAG_MASTER_STEREO_DJF": [
+      "firmware/src/dsp/master.c"
+    ],
+    "DNBOX_DIAG_D9_IMA_SAT16": [
+      "firmware/src/dsp/drum909.c"
+    ],
+    "DNBOX_DIAG_D9_SAMPLE_SHAPE_SPLIT": [
+      "firmware/src/dsp/drum909.c"
+    ],
+    "DNBOX_DIAG_D9_TANH_TAIL16": [
+      "firmware/src/dsp/drum909.c",
+      "firmware/src/dsp/drum909_dsp.h"
+    ],
+    "DNBOX_DIAG_D9_TANH_RAM": [
+      "firmware/src/dsp/drum909.c",
+      "firmware/src/dsp/drum909_dsp.h"
+    ],
+    "DNBOX_DIAG_D9_TOM_TRIPLE_TILE": [
+      "firmware/src/dsp/drum909.c"
+    ],
+    "DNBOX_DIAG_D8_HAT_SPLIT": [
+      "firmware/src/dsp/drum808.c"
+    ],
+    "DNBOX_DIAG_D9_TOM_PARTIAL_TILE": [
+      "firmware/src/dsp/drum909.c"
+    ],
+    "DNBOX_DIAG_S1_STAGED_LIVENESS": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "DNBOX_DIAG_S1_SETUP_SRAM": [
+      "firmware/src/dsp/s1c/s1c.c",
+      "firmware/src/dsp/s1c/s1u.h"
+    ],
+    "DNBOX_DIAG_D8_CLAP_SPLIT": [
+      "firmware/src/dsp/drum808.c"
+    ],
+    "DNBOX_DIAG_D8_CYM_STAGE_ORDER": [
+      "firmware/src/dsp/drum808.c"
+    ],
+    "DNBOX_DIAG_S1_NATIVE_FLOOR": [
+      "firmware/hal/fm_mac.h",
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "DNBOX_DIAG_NATIVE_EXP_FLOOR": [
+      "firmware/hal/fm_mac.h",
+      "firmware/src/dsp/fastmath.h"
+    ],
+    "DNBOX_DIAG_S1_FIXED_WET_COEFFS": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "DNBOX_DIAG_S1_OUTLINE_KR": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "DNBOX_DIAG_S1_WIDEN_H16_INLINE": [
+      "firmware/src/dsp/s1c/s1u.c"
+    ],
+    "DNBOX_DIAG_CHICAGO_SPARSE_SECOND": [
+      "experiments/original_synth/chicago_mp4.c"
+    ],
+    "DNBOX_INPUT_FAST_ADC_SLOT": [
+      "firmware/hal/smk_input.h",
+      "firmware/src/app/main_fm1.c"
+    ],
+    "DNBOX_INPUT_UNROLL_WATCH": [
+      "firmware/hal/fm1_guard.h"
+    ],
+    "DNBOX_DIAG_COMP_STEREO_SPLIT": [
+      "firmware/src/dsp/s1c/s1c.c",
+      "firmware/src/dsp/s1c/s1u.c",
+      "firmware/src/dsp/s1c/s1u.h"
+    ],
+    "DNBOX_DIAG_D9_SD_OUTLINE": [
+      "firmware/src/dsp/drum909.c"
+    ],
+    "DNBOX_TIMER5_COLD_POLL": [
+      "firmware/src/app/main_fm1.c"
+    ],
+    "DNBOX_DIAG_BREAK_IMA_TABLE": [
+      "firmware/src/dsp/breaks.c",
+      "firmware/src/dsp/drum909.c"
+    ],
+    "DNBOX_DIAG_S1_LATE_FOLD": [
+      "firmware/src/dsp/s1c/s1c.c",
+      "firmware/src/dsp/s1c/s1c.h"
+    ],
+    "DNBOX_DIAG_D8_CYM_BODY_SPLIT": [
+      "firmware/src/dsp/drum808.c"
+    ],
+    "DNBOX_DIAG_D8_CLIP_FMAC": [
+      "firmware/src/dsp/drum808.c"
+    ],
+    "DNBOX_DIAG_CHICAGO_DRIVE_SHIFT": [
+      "experiments/original_synth/chicago_drive.c"
+    ],
+    "DNBOX_DIAG_CHICAGO_FMA_WORD_ROUND": [
+      "experiments/original_synth/fused_reference.c"
+    ],
+    "DNBOX_DIAG_CHICAGO_FMA_ALIGN": [
+      "experiments/original_synth/fused_reference.c"
+    ],
+    "DNBOX_DIAG_D8_EXPM1_FMAC": [
+      "firmware/src/dsp/drum808.c"
+    ],
+    "DNBOX_D9_MIX_MONO_DIRECT": [
+      "firmware/src/app/engine.c"
+    ],
+    "DNBOX_UI_TAPE_DMA_OVERLAY": [
+      "firmware/src/app/ui.c"
+    ],
+    "DNBOX_DIAG_CHICAGO_SCHED_SRAM": [
+      "experiments/original_synth/chicago_clock_span.h",
+      "experiments/original_synth/chicago_global_mg.c",
+      "experiments/original_synth/chicago_scheduler.c",
+      "firmware/src/dsp/original_chicago_backend.c"
+    ],
+    "DNBOX_DIAG_D9_SAMPLE_STEP1": [
+      "firmware/src/dsp/drum909.c"
+    ],
+    "DNBOX_DIAG_S1_DYNAMIC_SERIAL": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "DNBOX_DIAG_S1_DELAY_ON_TICK": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "DNBOX_DIAG_S1_DELAY_LADDER_SRAM": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "DNBOX_DIAG_S1_PACKED_COMP": [
+      "firmware/src/dsp/s1c/s1c.c",
+      "firmware/src/dsp/s1c/s1u.c"
+    ],
+    "DNBOX_DIAG_D9_SAMPLE_CARRY_RUNS": [
+      "firmware/src/dsp/drum909.c"
+    ],
+    "DNBOX_UI_TAPE_THIN_RASTER": [
+      "firmware/src/gfx.c"
+    ],
+    "DNBOX_DIAG_S1_NOKR_DRY_TILE": [
+      "firmware/hal/fm_mac.h",
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "DNBOX_DIAG_S1_SHARED_DELAY": [
+      "firmware/src/app/original_runtime.c",
+      "firmware/src/app/original_runtime.h",
+      "firmware/src/app/s1c_part.c",
+      "firmware/src/app/s1c_part.h",
+      "firmware/src/dsp/s1c/s1c.c",
+      "firmware/src/dsp/s1c/s1c.h"
+    ],
+    "DNBOX_DIAG_D9_ENGINE_CENTER": [
+      "firmware/src/app/engine.c",
+      "firmware/src/dsp/drum909.c",
+      "firmware/src/dsp/drum909.h"
+    ],
+    "DNBOX_DIAG_SEQ_CONTROL_SRAM": [
+      "firmware/hal/fm_mac.h",
+      "firmware/src/seq/sequencer.c"
+    ],
+    "DNBOX_DIAG_RUNTIME_CONTROL_SRAM": [
+      "firmware/hal/fm_mac.h",
+      "firmware/src/app/original_runtime.c"
+    ],
+    "DNBOX_DIAG_DRUM_CONTROL_SRAM": [
+      "firmware/hal/fm_mac.h",
+      "firmware/src/app/engine.c",
+      "firmware/src/dsp/drum808.c"
+    ],
+    "DNBOX_DIAG_CHICAGO_BACKEND_SRAM": [
+      "experiments/original_synth/chicago_voice.c",
+      "firmware/src/app/original_runtime.c",
+      "firmware/src/dsp/original_chicago_backend.c"
+    ],
+    "DNBOX_DIAG_SHARE_TAN_MATH": [
+      "firmware/src/dsp/fastmath.h"
+    ],
+    "DNBOX_DIAG_D8_TOM_SKIN_ZERO_SHAPER": [
+      "firmware/src/dsp/drum808.c"
+    ],
+    "DNBOX_DIAG_S1_ROOM_SPAN": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "DNBOX_DIAG_SEQ_FIRE_SRAM": [
+      "firmware/src/seq/sequencer.c"
+    ],
+    "DNBOX_DIAG_S1_KR16": [
+      "firmware/src/dsp/s1c/s1c.c",
+      "firmware/src/dsp/s1c/s1c.h"
+    ],
+    "DNBOX_DIAG_BREAK_FORWARD_SPAN": [
+      "firmware/src/app/engine.c",
+      "firmware/src/dsp/breaks.c",
+      "firmware/src/dsp/breaks.h"
+    ],
+    "DNBOX_DIAG_S1_KR16_SLOPE": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "DNBOX_DIAG_D9_TANH_SEED_PACK": [
+      "firmware/src/dsp/drum909.c"
+    ],
+    "DNBOX_DIAG_D9_COMPACT_SPEC": [
+      "firmware/src/dsp/drum909.c"
+    ],
+    "DNBOX_DIAG_BUSY_808_TOMS": [
+      "firmware/src/app/engine.c"
+    ],
+    "DNBOX_DIAG_DELAY_CODE_LEASE": [
+      "firmware/hal/fm1_guard.h"
+    ],
+    "DNBOX_DIAG_MASTER_EACH_SPAN": [
+      "firmware/src/app/engine.c"
+    ],
+    "DNBOX_DIAG_S1_906_SPLIT": [
+      "firmware/src/app/editor.c",
+      "firmware/src/app/main_fm1.c",
+      "firmware/src/app/original_sound.h",
+      "firmware/src/app/s1c_part.c",
+      "firmware/src/app/slots.c"
+    ],
+    "DNBOX_DIAG_S1_INTEDGE": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ],
+    "DNBOX_DIAG_S1_WET_DEPENDENCY_GATE": [
+      "firmware/src/dsp/s1c/s1c.c"
+    ]
+  },
+  "missing_flag_implementations": [
+    "DNBOX_DIAG_S1_EDGEFREE",
+    "DNBOX_DIAG_S1_BLEP_KIND0",
+    "DNBOX_DIAG_S1_DROP_FP_EDGEFREE",
+    "DNBOX_DIAG_S1_PHASER_UNROLL4",
+    "DNBOX_DIAG_S1_PHASER_GUARD_TILE",
+    "DNBOX_DIAG_S1_ROOM_INLINE_HP",
+    "DNBOX_DIAG_S1_GENERIC_OUTLINE"
+  ]
+}
