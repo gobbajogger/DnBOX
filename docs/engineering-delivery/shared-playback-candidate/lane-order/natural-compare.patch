@@ -1,0 +1,64 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -3597,7 +3597,8 @@
+ #error Ordered commit comparison requires the dual-S1 route selector
+ #endif
+ /* 1/2 = original commit, 5/6 = V2, 17/18 = V3 with private BREAK overlap.
+- * The authored both-kits selectors 9/10/13/14 are categorically separate. */
++ * The authored both-kits selectors 9/10/13/14 are categorically separate.
++ * 20/24 are natural planner comparisons with V3 off/on respectively. */
+ static inline unsigned lane_compare_route(unsigned selector)
+ {
+     switch (selector) {
+@@ -3606,13 +3607,22 @@
+     default: return 0u;
+     }
+ }
++static inline int lane_natural_compare(unsigned selector)
++{
++    return selector == 20u || selector == 24u;
++}
++static inline int lane_ordered_mask(uint32_t m)
++{
++    return m == ((1u << JB_808) | (1u << JB_A)) ||
++           m == ((1u << JB_808) | (1u << JB_B));
++}
+ static inline int lane_ordered_enabled(unsigned selector)
+ {
+-    return selector == 5u || selector == 6u || selector == 17u || selector == 18u;
++    return selector == 5u || selector == 6u || selector == 17u || selector == 18u || selector == 24u;
+ }
+ static inline int lane_break_overlap_enabled(unsigned selector)
+ {
+-    return selector == 17u || selector == 18u;
++    return selector == 17u || selector == 18u || selector == 24u;
+ }
+ #endif
+ #if DNBOX_DIAG_808_PEER_PREFIX && DNBOX_DIAG_PRENOTE_TOMS && !defined(X0X_HOST)
+@@ -3625,7 +3635,7 @@
+     const uint32_t kits = (1u << JB_909) | (1u << JB_808);
+     const int both_kits_one_bass = m == (kits | (1u << JB_A)) ||
+                                    m == (kits | (1u << JB_B));
+-    const int prefix_enabled = selector == 0u || selector == 13u || selector == 14u;
++    const int prefix_enabled = selector == 0u || selector == 13u || selector == 14u || selector == 20u || selector == 24u;
+     return both_kits_one_bass && prefix_enabled && n == 256u &&
+            low_tom && mid_tom && dual_s1;
+ }
+@@ -3810,10 +3820,13 @@
+     eng_c1_mask = (uint8_t)m;
+ #if DNBOX_DIAG_LANE_ORDERED_COMMIT && !defined(X0X_HOST)
+     eng_diag_commit_phase = 0u;
+-    eng_diag_compare_fixed_pair = lane_compare_route(eng_diag_s1_route) != 0u;
+-    if (lane_ordered_enabled(eng_diag_s1_route) &&
+-        (m == ((1u << JB_808) | (1u << JB_A)) ||
+-         m == ((1u << JB_808) | (1u << JB_B))) &&
++    const unsigned lane_mode = eng_diag_s1_route;
++    const int lane_mask_ok = lane_ordered_mask(m);
++    /* Equalize nested voice split only on the two comparison masks, not on
++     * unrelated natural routes or authored 808 work. The planner is untouched. */
++    eng_diag_compare_fixed_pair = lane_compare_route(lane_mode) != 0u ||
++                                  (lane_natural_compare(lane_mode) && lane_mask_ok);
++    if (lane_ordered_enabled(lane_mode) && lane_mask_ok &&
+         original_runtime_s1_early_ok(&original_bass[0]) &&
+         original_runtime_s1_early_ok(&original_bass[1]) &&
+         !engine_bass_preset_pending(0) && !engine_bass_preset_pending(1)) {
