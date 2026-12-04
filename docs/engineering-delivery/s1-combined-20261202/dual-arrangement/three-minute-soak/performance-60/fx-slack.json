@@ -1,0 +1,66 @@
+{
+  "scope": "Optimistic subtraction from the fixed recorded timeline only; includes overlapped work. Not DSP cycle attribution, a reordering bound, or a proposed shortcut.",
+  "rows": [
+    {
+      "edge": 339,
+      "callback": 336,
+      "dma_coverage": 4096,
+      "observed_render_us": 11161.075,
+      "starts": [
+        256,
+        256
+      ],
+      "mailbox_us": 995.581,
+      "final_us": 499.272,
+      "required_reduction_us": 352.075,
+      "remaining_if_final_interval_free_us": -147.197,
+      "remaining_if_every_mailbox_interval_free_us": -643.506
+    },
+    {
+      "edge": 340,
+      "callback": 337,
+      "dma_coverage": 2048,
+      "observed_render_us": 12143.851,
+      "starts": [
+        244,
+        256
+      ],
+      "mailbox_us": 972.665,
+      "final_us": 496.299,
+      "required_reduction_us": 1334.851,
+      "remaining_if_final_interval_free_us": 838.552,
+      "remaining_if_every_mailbox_interval_free_us": 362.186
+    },
+    {
+      "edge": 405,
+      "callback": 377,
+      "dma_coverage": 4096,
+      "observed_render_us": 11349.573,
+      "starts": [
+        256,
+        256
+      ],
+      "mailbox_us": 996.984,
+      "final_us": 500.162,
+      "required_reduction_us": 540.573,
+      "remaining_if_final_interval_free_us": 40.411,
+      "remaining_if_every_mailbox_interval_free_us": -456.411
+    },
+    {
+      "edge": 406,
+      "callback": 378,
+      "dma_coverage": 2048,
+      "observed_render_us": 12057.287,
+      "starts": [
+        188,
+        68,
+        256
+      ],
+      "mailbox_us": 1005.663,
+      "final_us": 494.709,
+      "required_reduction_us": 1248.287,
+      "remaining_if_final_interval_free_us": 753.578,
+      "remaining_if_every_mailbox_interval_free_us": 242.624
+    }
+  ]
+}
