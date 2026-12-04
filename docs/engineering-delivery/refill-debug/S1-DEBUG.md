@@ -38,3 +38,8 @@ The [scored scope receipts](s1-e218-debug-receipt.json) use [this map](s1-debug-
 | #900/#867 | 1.902 ms / 256 calls | 0.672 ms / 32 calls | 0 calls |
 
 For forward, these two measured scopes leave **1.175 ms** within the separately measured 3.717 ms Synth One B job still unassigned. The Phaser parameter wrapper being unused **does not rule out Phaser**: the firmware can call `s1u_phaser_fixed` directly. Measure the leaf in a separate disjoint-map replay rather than count both wrapper and leaf. No optimizations or paths are promoted based on these baseline timings.
+
+
+## Direct Phaser path confirmed: forward Pro
+
+Replacing the parameter-wrapper scope with the [direct leaf map](s1-debug-fixed.map) reproduced all six strict baseline artifacts. The [receipt](s1-e218-fixed-debug-receipt.json) for the same e218 subspan assigns **1.869 ms generic voice (256 calls), 0.548 ms fixed Phaser (256 calls), and 0.673 ms Room tail (32 calls)**, with no overlap. That leaves **0.626 ms** of the separately verified S1 B job still to split. The paired Phaser and Room function scopes recorded **zero modeled XIP stall ticks** in this arm; these measured times are not savings available from simply relocating their code. This is a target debug result, not an optimization claim. Continue the same disjoint accounting on the reverse order or use exclusive native op attribution to separate main oscillator, FM, filter, and control inside the generic function before changing implementation.
