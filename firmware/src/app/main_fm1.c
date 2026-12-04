@@ -2581,6 +2581,12 @@ static void fm1_main(void)
     fm1_input_init();
     fm1_adc_init();
 #if BOARD_SMK37
+#if DNBOX_DIAG_SMK_MASTER_SEED
+    /* The SMK's pot is already known here. Do not read the ADC shim: it
+     * consumes encoder detents. Seed both values before audio starts. */
+    knob = smk_master * 16;
+    master_q12 = (uint32_t)(smk_master * smk_master) >> 8;
+#endif
     if (flash_ok)                                   /* the factory key / pad velocity curves (USRTRIM, read only) */
         smk_trim_load(fm1_xip_ptr(SMK_TRIM_FLASH));
 #endif
