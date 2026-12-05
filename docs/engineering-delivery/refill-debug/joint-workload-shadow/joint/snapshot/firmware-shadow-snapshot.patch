@@ -1,0 +1,133 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -3653,7 +3653,14 @@
+ /* before a stretch of n frames: the split to use (sticky; idle jobs stay on core 0) */
+ static uint32_t plan_pick(uint32_t n)
+ {
++#if DNBOX_DIAG_PREDICTIVE_SNAPSHOT
++    /* The probe's second call lets LTO outline c1_allowed into XIP.
++     * Keep its absolute address when this planner executes in the Delay lease. */
++    uint32_t c[JB_N], act = 0, best = eng_plan, cost, bc, m, nn = n < 64u ? 64u : n;
++    uint32_t ok = FM1_XIP_ENTRY(c1_allowed)();
++#else
+     uint32_t c[JB_N], act = 0, best = eng_plan, cost, bc, m, nn = n < 64u ? 64u : n, ok = c1_allowed();
++#endif
+     int j;
+ #ifdef X0X_CORE_PLAN                                  /* development: one fixed split, for A/B trials */
+     (void)c; (void)best; (void)cost; (void)bc; (void)m; (void)nn; (void)j;
+@@ -3793,6 +3800,60 @@
+ }
+ #endif
+ 
++#if DNBOX_DIAG_PREDICTIVE_SNAPSHOT
++/* Diagnostic only: this publishes a read-only observation, never a route or DSP decision.
++ * The finalized stock route is sampled immediately before the existing mailbox publish. */
++struct engine_workload_probe {
++    uint32_t generation, half_start, elapsed;
++    uint16_t span_offset, span_frames;
++    uint8_t stock_route, allowed, active, guarded, worker_busy, split808;
++    uint8_t kind[2], held[2], damper[2], release[2], arp[2];
++};
++static volatile struct engine_workload_probe engine_workload_sample;
++static uint32_t engine_workload_t0, engine_workload_base, engine_workload_offset;
++void engine_workload_begin(uint32_t tick24) { engine_workload_t0 = tick24; }
++void engine_workload_chunk(uint32_t offset) { engine_workload_base = offset; }
++static __attribute__((noinline)) void engine_workload_capture(unsigned n, unsigned mask)
++{
++    volatile struct engine_workload_probe *s = &engine_workload_sample;
++    s->half_start = engine_workload_t0;
++    s->elapsed = plat_ticks24() - engine_workload_t0;
++    s->span_offset = (uint16_t)(engine_workload_base + engine_workload_offset);
++    s->span_frames = (uint16_t)n;
++    s->stock_route = (uint8_t)mask;
++    s->allowed = (uint8_t)c1_allowed();
++    s->active = ((unsigned)!!drum909_active(&d909) << JB_909) |
++        ((unsigned)!!drum808_active(&d808) << JB_808) |
++        (1u << JB_A) | (1u << JB_B) | ((unsigned)!breaks_silent(&brk) << JB_BRK);
++    s->guarded = guard_on || guard_applied;
++    s->worker_busy = plat_cpu2_busy() != 0;
++    s->split808 = eng_808_split;
++    for (unsigned lane = 0; lane < NBASS; ++lane) {
++        const original_runtime_part *p = &original_bass[lane];
++        unsigned h = 0, d = 0, r = 0;
++        s->kind[lane] = p->kind;
++#if X0X_S1C
++        if (p->kind == ORIGINAL_SOUND_SYNTHONE && p->status == ORIGINAL_RUNTIME_OK)
++            for (unsigned j = 0; j < S1C_VOICES; ++j) {
++                const s1c_voice *v = &p->dsp.synthone.e.v[j];
++                if (!v->stage || v->root < 0) continue;
++                if (v->sustained) ++d;
++                else if (v->gate > 0) ++h;
++                else ++r;
++            }
++#endif
++        s->held[lane] = (uint8_t)h; s->damper[lane] = (uint8_t)d; s->release[lane] = (uint8_t)r;
++#if X0X_ARP_ENGINE
++        s->arp[lane] = p->arp.cfg.on != 0;
++#else
++        s->arp[lane] = 0;
++#endif
++    }
++    uint32_t next = s->generation + 1u;
++    s->generation = next ? next : 1u;
++}
++#endif
++
+ /* one stretch: the jobs split between the cores by plan_pick (see above), each mixed in the
+  * order one core always used (909, 808, bass A, bass B, break): the same sums either way */
+ FM1_DELAY_CODE(render_sub_jobs) static void render_sub_jobs(float *out_l, float *out_r, uint32_t n, uint32_t offset)
+@@ -3923,6 +3984,9 @@
+         }
+     }
+ #endif
++#if DNBOX_DIAG_PREDICTIVE_SNAPSHOT
++    FM1_XIP_ENTRY(engine_workload_capture)(n, m);
++#endif
+     eng_sync();
+     if (m && !plat_cpu2_run(FM1_DELAY_ENTRY(core2_jobs), 0u)) {
+         eng_c1_mask = 0;                              /* one core: all of it here */
+@@ -4277,6 +4341,9 @@
+ #else
+         eng_do_master = k >= ENG_TAIL_CS && done == eng_mastered;
+ #endif
++#if DNBOX_DIAG_PREDICTIVE_SNAPSHOT
++        engine_workload_offset = done;
++#endif
+         render_sub(out_l + done, out_r + done, k);
+         d8_frame+=k;
+ #if DNBOX_DIAG_MASTER_EACH_SPAN
+--- a/firmware/src/app/engine.h
++++ b/firmware/src/app/engine.h
+@@ -17,6 +17,10 @@
+  */
+ #pragma once
+ #include <stdint.h>
++#if DNBOX_DIAG_PREDICTIVE_SNAPSHOT
++void engine_workload_begin(uint32_t tick24);
++void engine_workload_chunk(uint32_t offset);
++#endif
+ #include "../dsp/x0x_param.h"
+ #include "../dsp/envelope_snapshot.h"
+ #include "../seq/sequencer.h"
+--- a/firmware/src/app/main_fm1.c
++++ b/firmware/src/app/main_fm1.c
+@@ -57,6 +57,9 @@
+ {
+     uint32_t t0 = fm1_ticks(), us, budget = HALF_FRAMES * 1000000u / FS;
+     x0x_dbg.in_audio = 1;
++#if DNBOX_DIAG_PREDICTIVE_SNAPSHOT
++    engine_workload_begin(t0);
++#endif
+ #if FELUCCA_UAC
+     uac_render_start();
+ #endif
+@@ -66,6 +69,9 @@
+ #if X0X_DIAG_STATE_TRACE
+             engine_diag_render_offset = k;
+ #endif
++#if DNBOX_DIAG_PREDICTIVE_SNAPSHOT
++            engine_workload_chunk(k);
++#endif
+             engine_render(o + 2u * k, REND_FRAMES);
+ #if FELUCCA_UAC
+             uac_tap(o + 2u * k, REND_FRAMES);       /* the USB audio input: the same master output */
