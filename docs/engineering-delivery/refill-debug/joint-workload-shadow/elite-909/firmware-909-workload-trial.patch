@@ -1,0 +1,61 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -1,6 +1,9 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
+ /* X0X audio engine; see engine.h. */
+ #include "engine.h"
++#if DNBOX_DIAG_909_WORKLOAD_TRIAL && X0X_ARP_ENGINE && X0X_S1C
++#include "route_909_trial.h"
++#endif
+ #include "../../hal/fm_mac.h"
+ #include "ui_perf_profile.h"
+ #include <string.h>
+@@ -3703,9 +3706,26 @@
+                     k = plan_cost(m & act, c);
+                     if (k < bc) { bc = k; best = m; }
+                 }
++#if DNBOX_DIAG_909_WORKLOAD_TRIAL && X0X_ARP_ENGINE && X0X_S1C
++            const uint32_t current_cost = plan_cost(cur & act, c);
++            unsigned grace = 0;
++            if ((best ^ cur) == (1u << JB_909) && n == 256u && !guard_on && !guard_applied &&
++                original_bass[0].kind == ORIGINAL_SOUND_SYNTHONE &&
++                original_bass[1].kind == ORIGINAL_SOUND_SYNTHONE &&
++                original_bass[0].status == ORIGINAL_RUNTIME_OK &&
++                original_bass[1].status == ORIGINAL_RUNTIME_OK) {
++                unsigned arps = (original_bass[0].arp.cfg.on && original_bass[0].arp.nheld ? 1u : 0u)
++                              | (original_bass[1].arp.cfg.on && original_bass[1].arp.nheld ? 2u : 0u);
++                grace = dnbox_trial_909(cur, best, current_cost, bc, n, act, ok, 1u, arps, 0u);
++            }
++            if (!(cur & synths) || (cur & synths) == synths || !(cur >> JB_808 & 1u) ||
++                (cur & ~(synths | 1u << JB_808 | 1u << JB_909)) || bc * 16u < current_cost * 15u || grace)
++                eng_plan = (uint8_t)best;
++#else
+             if (!(cur & synths) || (cur & synths) == synths || !(cur >> JB_808 & 1u) ||
+                 (cur & ~(synths | 1u << JB_808 | 1u << JB_909)) || bc * 16u < plan_cost(cur & act, c) * 15u)
+                 eng_plan = (uint8_t)best;
++#endif
+             return eng_plan & act & ok;
+         }
+     }
+--- /dev/null
++++ b/firmware/src/app/route_909_trial.h
+@@ -0,0 +1,19 @@
++#ifndef DNBOX_ROUTE_909_TRIAL_H
++#define DNBOX_ROUTE_909_TRIAL_H
++#include <stdint.h>
++static inline int dnbox_trial_909(uint32_t cur, uint32_t best,
++    uint32_t current, uint32_t next, unsigned frames, unsigned active, unsigned allowed,
++    unsigned two_s1, unsigned arp_mask, unsigned guard)
++{
++    const unsigned pair = cur & ~1u;
++    /* Diagnostic release rules are outside this helper. The measured class
++     * admits a 909-only move under a live single-ARP workload, not all plans.
++     * With stock already selecting a route, don't count a second decision. */
++    if (!two_s1 || guard || (arp_mask!=1u && arp_mask!=2u) || frames!=256 ||
++        (pair!=6u && pair!=10u) || (cur ^ best)!=1u ||
++        (active & 15u)!=15u || ((cur | best) & ~allowed)!=0 ||
++        !current || current>259416u || !next || next>=current)
++        return 0;
++    return 32u*next < 31u*current && 16u*next >= 15u*current;
++}
++#endif
