@@ -1,0 +1,23 @@
+{
+  "source": "313404e9a8bc0fc3f62d8a0bd7da49c1cf2807d2",
+  "draft": "740a9818c16d77cbead64961d566f01b4e6f16a0",
+  "source_tracked": 312,
+  "draft_tracked": 344,
+  "unique_paths": 344,
+  "unique_path_versions": 344,
+  "playback_path_versions": 244,
+  "unparsed": [],
+  "exact_playback_duplicate_groups": 8,
+  "family_path_versions": {
+    "808": 31,
+    "909": 25,
+    "BREAK": 3,
+    "diagnostic_or_nonplayback": 100,
+    "master-and-global-fx": 17,
+    "native-layout-and-platform": 37,
+    "original-engine": 26,
+    "other-playback": 21,
+    "realtime-scheduling": 64,
+    "synth-voice-and-wet": 172
+  }
+}
