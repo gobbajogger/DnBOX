@@ -1,0 +1,290 @@
+diff --git a/firmware/app.ld b/firmware/app.ld
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -606,7 +606,7 @@
+     _data_load = LOADADDR(.data);
+     .c1stack (NOLOAD) : { *(.bss.c1stack) } > C1STK
+     .bss (NOLOAD) : { _bss_start = .; *(.bss*) *(.sbss*) *(COMMON) . = ALIGN(4); _bss_end = .; } > RAM
+-    .pool (NOLOAD) : { _pool_start = .; *(.pool .pool.*) . = ALIGN(4); _pool_end = .; } > POOL
++    .pool (NOLOAD) : { _pool_start = .; *(.pool .pool.*) . = ALIGN(8); KEEP(*(.unified_sin_table)) . = ALIGN(4); _pool_end = .; } > POOL
+     /* Only the legacy debug build owns this region. Normal builds may use the whole pool. */
+     .pool_canary 0x01C72000 (NOLOAD) : { KEEP(*(.pool_canary)) } > POOL
+     _pool_limit = SIZEOF(.pool_canary) == 0 ? ORIGIN(POOL) + LENGTH(POOL) : ADDR(.pool_canary);
+diff --git a/firmware/src/dsp/drum808.c b/firmware/src/dsp/drum808.c
+--- a/firmware/src/dsp/drum808.c
++++ b/firmware/src/dsp/drum808.c
+@@ -1414,10 +1414,24 @@
+                                              float *restrict floor, float *restrict top,
+                                              const float *restrict bus, int n)
+ {
++#if DNBOX_DIAG_D8_CYM_HP1_STAGE
++    const float hp_a = v->body_hpa.a;
++    float hp_y = v->body_hpa.y, hp_z = v->body_hpa.z;
++#endif
+     for (int i = 0; i < n; ++i) {
+         const float b2 = opamp_clip(bq3_run(&v->bp2, k_cy_bp2, bus[i]), 14.0f, 1.0f / 14.0f);
++#if DNBOX_DIAG_D8_CYM_HP1_STAGE
++        hp_y = hp_a * ((hp_y + b2) - hp_z);
++        hp_z = b2;
++        body[i] = bq_run(&v->body_sk, hp_y);
++#else
+         body[i] = bq_run(&v->body_sk, hp1_run(&v->body_hpa, b2));
+-    }
++#endif
++    }
++#if DNBOX_DIAG_D8_CYM_HP1_STAGE
++    v->body_hpa.y = hp_y;
++    v->body_hpa.z = hp_z;
++#endif
+ #if DNBOX_DIAG_D8_CYM_BODY_SPLIT
+     /* cy_run owns a private filter snapshot. Each branch reads the same
+      * pre-drive signal, so finish floor and top before overwriting it. */
+@@ -1457,6 +1471,10 @@
+ D8_RENDER_HOT(cy_combine) __attribute__((noinline)) static void cy_combine(d8_cy_t *restrict v, float *restrict sustain,
+                                                 const float strips[restrict 4][CHUNK], int n)
+ {
++#if DNBOX_DIAG_D8_CYM_HP1_STAGE
++    const float hp_a = v->dc.a;
++    float hp_y = v->dc.y, hp_z = v->dc.z;
++#endif
+     for (int i = 0; i < n; ++i) {
+         cy_envelopes(v);
+         const float g1 = knee_gate(v->e1);
+@@ -1471,13 +1489,24 @@
+         /* Keep the five-strip mix separate from output filter history. */
+         y = fm_stage_fence(y);
+ #endif
++#if DNBOX_DIAG_D8_CYM_HP1_STAGE
++        const float filtered = bq_run(&v->out_hp, y * 0.74f);
++        hp_y = hp_a * ((hp_y + filtered) - hp_z);
++        hp_z = filtered;
++        y = hp_y;
++#else
+         y = hp1_run(&v->dc, bq_run(&v->out_hp, y * 0.74f));
++#endif
+         sustain[i] = y;
+         if (y > 3.2e-5f || y < -3.2e-5f)
+             v->quiet = 0;
+         else if (++v->quiet > 400 && v->e1 < DIODE_VON * 0.5f && v->e2 < DIODE_VON && v->e3 < DIODE_VON)
+             v->active = 0;
+     }
++#if DNBOX_DIAG_D8_CYM_HP1_STAGE
++    v->dc.y = hp_y;
++    v->dc.z = hp_z;
++#endif
+ }
+ 
+ D8_RENDER_HOT(cy_run) __attribute__((noinline)) static int cy_run(d8_cy_t *restrict v, float *restrict buf, const float *restrict bus, int m)
+diff --git a/firmware/src/dsp/s1c/s1c.c b/firmware/src/dsp/s1c/s1c.c
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -331,6 +331,24 @@
+     if (k == 0) {
+         float y = shape(0, t, dt, 1, 0.0f);
+         if (f > 0.0f) {
++#if DNBOX_DIAG_S1_COLD_K0_BOTH_QUIET
++            const uint32_t phase_bits = ((s1c_fb){.f=t}).u;
++            const uint32_t step_bits = ((s1c_fb){.f=dt}).u;
++            if (phase_bits <= UINT32_C(0x3f800000) &&
++                step_bits <= UINT32_C(0x3e800000)) {
++                /* Fold wrap and half-turn into the same interval. t-.5
++                 * is exact on [.5,1]. The original rounded t+1-.5
++                 * and 1-dt comparisons can move a boundary by at
++                 * most a few binary32 ulps at 1. Reserve eight. */
++                const int lower = t < 0.5f;
++                const float folded = lower ? t : t - 0.5f;
++                const float margin = dt + 0x1p-20f;
++                if (folded >= margin && folded <= 0.5f - margin) {
++                    const float z = lower ? -1.0f : 1.0f;
++                    return y + f * (z - y);
++                }
++            }
++#endif
+             const float b = blep(t, dt);
+             const float z = shape(1, t, dt, 1, b);
+             y += f * (z - y);
+@@ -413,6 +431,15 @@
+      * Leave unexpected/large phase steps and kind 0 to their prior path. */
+     if ((unsigned)(k - 1) >= 2u || step > (UINT32_C(1) << 28)) return 0;
+     const uint32_t radius = step + 1024u, width = radius * 2u;
++#if DNBOX_DIAG_S1_K2_ANALYTICAL_NEAREST
++    /* K2 always tests circular phases 0 and 1/8. Their equidistant
++     * boundaries are 1/16 and 9/16; the unsigned sign bit after the
++     * subtraction selects the closer edge, including either safe tie. */
++    if (k == 2) {
++        const uint32_t nearest = ((UINT32_C(0x0fffffff) - phase) >> 31) << 29;
++        return phase + radius - nearest > width;
++    }
++#endif
+     if (phase + radius <= width) return 0;
+     if (k == 1 && phase + radius - UINT32_C(0x80000000) <= width) return 0;
+     if (k == 2 || f > 0.0f)
+@@ -976,6 +1003,64 @@
+ }
+ #endif
+ 
++#if DNBOX_DIAG_S1_GENERIC_ENV_COLD && S1_GENERIC_MORPH_CACHE
++/* The render owner has already admitted a stable held-envelope fast path.
++ * Move all attack/release handling out of the steady generic sample. */
++/* Keep this leaf within the copied code island. */
++static inline __attribute__((always_inline)) float voice_env_pole(float t, float sr)
++{
++    return t <= 0.0f ? 0.0f : expf(-1.0f / (t * sr));
++}
++static inline __attribute__((always_inline)) float voice_env_release(s1u_env *e, float gate, float sustain)
++{
++    e->prev = gate;
++    return e->y = (1.0f - e->a) * (gate * sustain) + e->a * e->y;
++}
++static __attribute__((noinline)) S1_GENERIC_CODE(voice_generic_env_slow)
++void voice_generic_env_slow(s1c *s, s1c_voice *v)
++{
++    const int prepared = 0;
++    if (v->gate == 1.0f && v->ea.prev == 1.0f && v->ef.prev == 1.0f &&
++        (v->ea.mode == E_ATK || v->ea.mode == E_DEC) &&
++        (v->ef.mode == E_ATK || v->ef.mode == E_DEC)) {
++        int ea_atk = v->ea.mode == E_ATK, ef_atk = v->ef.mode == E_ATK;
++        v->amp = v->ea.y = fm_mac_add((1.0f - v->ea.a) * (ea_atk ? 1.0f : P(AS)), v->ea.a, v->ea.y);
++        if (ea_atk && v->ea.y > 0.99f) {
++            v->ea.mode = E_DEC;
++#if DNBOX_DIAG_STEADY_VOICE
++            v->ea.a = voice_env_pole(clampf(P(AD) * (prepared ? 1.0f : VLFO10(LDEC)), 0.005f, 2.0f), s->sr);
++#else
++            v->ea.a = voice_env_pole(clampf(P(AD) * VLFO10(LDEC), 0.005f, 2.0f), s->sr);
++#endif
++        }
++#if DNBOX_DIAG_PREPARED_MAC && DNBOX_DIAG_STEADY_VOICE
++        if (prepared)
++            v->fenv = v->ef.y = fm_mac_add((1.0f - v->ef.a) * (ef_atk ? 1.0f : P(FS)), v->ef.a, v->ef.y);
++        else
++#endif
++            v->fenv = v->ef.y = (1.0f - v->ef.a) * (ef_atk ? 1.0f : P(FS)) + v->ef.a * v->ef.y;
++        if (ef_atk && v->ef.y > 0.99f) {
++            v->ef.mode = E_DEC;
++            v->ef.a = voice_env_pole(P(FD), s->sr);
++        }
++#if DNBOX_DIAG_PREPARED_LEAVES
++    } else if (v->gate == 0.0f && v->ea.prev == 0.0f && v->ef.prev == 0.0f &&
++               v->ea.mode == E_REL && v->ef.mode == E_REL) {
++        v->amp = voice_env_release(&v->ea, v->gate, P(AS));
++        v->fenv = voice_env_release(&v->ef, v->gate, P(FS));
++#endif
++    } else {
++#if DNBOX_DIAG_STEADY_VOICE
++        float decay = clampf(P(AD) * (prepared ? 1.0f : VLFO10(LDEC)), 0.005f, 2.0f);
++        v->amp = env_step(&v->ea, v->gate, P(AA), decay, P(AS), P(AR), s->sr);
++#else
++        v->amp = env_step(&v->ea, v->gate, P(AA), clampf(P(AD) * VLFO10(LDEC), 0.005f, 2.0f), P(AS), P(AR), s->sr);
++#endif
++        v->fenv = env_step(&v->ef, v->gate, P(FA), P(FD), P(FS), P(FR), s->sr);
++    }
++}
++#endif
++
+ #if DNBOX_DIAG_STEADY_VOICE
+ static inline __attribute__((always_inline)) float voice_run_kernel_mode(s1c *s, s1c_voice *v,
+                                                                         int prepared, int steady_edge)
+@@ -1019,6 +1104,11 @@
+         v->amp = v->ea.y = fm_mac_add(v->amp_drive, v->ea.a, v->ea.y);
+         v->fenv = v->ef.y = v->filter_drive + v->ef.a * v->ef.y;
+     } else
++#endif
++#if DNBOX_DIAG_S1_GENERIC_ENV_COLD && S1_GENERIC_MORPH_CACHE
++    if (!prepared)
++        voice_generic_env_slow(s, v);
++    else
+ #endif
+     if (v->gate == 1.0f && v->ea.prev == 1.0f && v->ef.prev == 1.0f &&
+         (v->ea.mode == E_ATK || v->ea.mode == E_DEC) &&
+diff --git a/firmware/src/dsp/s1c/s1u.c b/firmware/src/dsp/s1c/s1u.c
+--- a/firmware/src/dsp/s1c/s1u.c
++++ b/firmware/src/dsp/s1c/s1u.c
+@@ -63,18 +63,39 @@
+     0.980785251f, 0.985277653f, 0.989176512f, 0.992479563f, 0.99518472f, 0.997290432f, 0.99879545f, 0.999698818f,
+     1.0f
+ };
++static inline float s1u_expanded_sin(unsigned i)
++{
++    unsigned j = i & 127u;
++    if (j > 64u) j = 128u - j;
++    union { float f; uint32_t u; } value = {.f = sin_quarter[j]};
++    value.u |= (i & 128u) << 24;
++    return value.f;
++}
++#if DNBOX_DIAG_S1_SINE_PRESCALE
++#ifdef __PI32V2__
++__attribute__((section(".unified_sin_table")))
++#endif
++s1u_sin_segment s1u_sin_segments[256] __attribute__((aligned(8)));
++#else
+ float s1u_sin_table[257];
++#endif
+ static uint8_t sin_table_ready;
+ void s1u_sin_init(void)
+ {
+     if (sin_table_ready) return;
+-    for (unsigned i = 0; i <= 256; ++i) {
+-        unsigned j = i & 127u;
+-        if (j > 64u) j = 128u - j;
+-        union { float f; uint32_t u; } value = {.f = sin_quarter[j]};
+-        value.u |= (i & 128u) << 24;
+-        s1u_sin_table[i] = value.f;
+-    }
++#if DNBOX_DIAG_S1_SINE_PRESCALE
++    float base = s1u_expanded_sin(0);
++    for (unsigned i = 0; i < 256; ++i) {
++        const float next = s1u_expanded_sin(i + 1u);
++        /* Round the difference before the exact power-of-two scaling. */
++        const volatile float diff = next - base;
++        s1u_sin_segments[i] = (s1u_sin_segment){base, diff * 0x1p-24f};
++        base = next;
++    }
++#else
++    for (unsigned i = 0; i <= 256; ++i)
++        s1u_sin_table[i] = s1u_expanded_sin(i);
++#endif
+     sin_table_ready = 1;
+ }
+ #else
+diff --git a/firmware/src/dsp/s1c/s1u.h b/firmware/src/dsp/s1c/s1u.h
+--- a/firmware/src/dsp/s1c/s1u.h
++++ b/firmware/src/dsp/s1c/s1u.h
+@@ -33,17 +33,30 @@
+ #if DNBOX_DIAG_PREPARED_LEAVES
+ #if DNBOX_DIAG_S1_SINE_RAM
+ /* Filled once during cold Synth One initialization, before audio jobs run. */
++#if DNBOX_DIAG_S1_SINE_PRESCALE
++typedef struct { float base, slope; } s1u_sin_segment;
++extern s1u_sin_segment s1u_sin_segments[256];
++#else
+ extern float s1u_sin_table[257];
++#endif
+ void s1u_sin_init(void);
+ #else
+ extern const float s1u_sin_table[257];
+ #endif
+ static inline __attribute__((always_inline)) float s1u_sin_inline(uint32_t ph)
+ {
++#if DNBOX_DIAG_S1_SINE_PRESCALE
++#if !DNBOX_DIAG_S1_SINE_RAM
++#error "Prescaled sine segments require the shared RAM sine initialization"
++#endif
++    const s1u_sin_segment *s = &s1u_sin_segments[ph >> 24];
++    return fm_mac_add(s->base, (float)(ph & 0xFFFFFFu), s->slope);
++#else
+     uint32_t i = ph >> 24;
+     float f = (float)(ph & 0xFFFFFFu) * (1.0f / 16777216.0f);
+     float a = s1u_sin_table[i];
+     return fm_mac_add(a, f, s1u_sin_table[i + 1u] - a);
++#endif
+ }
+ #endif
+ 
+diff --git a/firmware/profiles/unified-v2-396.flags b/firmware/profiles/unified-v2-396.flags
+new file mode 100644
+--- /dev/null
++++ b/firmware/profiles/unified-v2-396.flags
+@@ -0,0 +1,3 @@
++-DDNBOX_S1_COMMIT_TILE=1 -DDNBOX_S1_PREFILL_LOWER=1 -DX0X_D9_IMA_PRECOMPUTE=1 -DDNBOX_DIAG_CHICAGO_EARLY_B=1 -DDNBOX_DIAG_HELD_CHICAGO_FIRST=1 -DDNBOX_DIAG_FMAC=1 -DDNBOX_S1_SILENT_ADVANCE=1 -DDNBOX_DIAG_PRENOTE_TOMS=1 -DDNBOX_DIAG_STEADY_VOICE=1 -DDNBOX_DIAG_IDLE_BREAK_EARLY=1 -DDNBOX_DIAG_PREPARED_LEAVES=1 -DDNBOX_DIAG_D9_STEADY_SYNTH=1 -DDNBOX_DIAG_CENTERED_FX=1 -DDNBOX_DIAG_CHICAGO_SPARSE=1 -DDNBOX_DIAG_HELD_BREAK_EARLY=1 -DDNBOX_DIAG_PREPARED_MAC=1 -DDNBOX_DIAG_INLINE_PREPARED_LADDER=1 -DDNBOX_DIAG_ARP_SKIP_QUIET=1 -DDNBOX_DIAG_CHICAGO_SETTLED_OUTPUT=1 -DDNBOX_DIAG_D9_FULL_MAC=1 -DDNBOX_DIAG_PEER_CHICAGO=1 -DDNBOX_DIAG_COMP_DB_BOUND=1 -DDNBOX_DIAG_ARP_LAZY_WORKER=1 -DDNBOX_DIAG_ARP_CHICAGO_FIRST=1 -DDNBOX_DIAG_LOWCUT_KERNEL=1 -DDNBOX_DIAG_D8_COMPACT_CONTROL=1 -DDNBOX_DIAG_COMP_STEREO=1 -DDNBOX_INPUT_STEADY_FRAME=1 -DDNBOX_INPUT_OUTLINE_WATCH=1 -DDNBOX_DIAG_D9_TOM_TRIPLE=1 -DDNBOX_DIAG_SPLIT_LOWER=1 -DX0X_CANVAS_TAPE=1 -DX0X_CANVAS_TAPE_FINAL=1 -DDNBOX_DIAG_CHICAGO_VOICE_SRAM=1 -DDNBOX_DIAG_S1_INLINE_DISPATCH=1 -DDNBOX_DIAG_S1_STEADY_EDGE=1 -DDNBOX_DIAG_D8_TOM_BODY=1 -DDNBOX_DIAG_D8_TOM_BODY_SRAM=1 -DDNBOX_DIAG_BREAK_CHICAGO_OVERLAP=1 -DDNBOX_DIAG_S1_SINE_RAM=1 -DDNBOX_DIAG_D8_RENDER_SRAM=1 -DDNBOX_DIAG_S1_ROOM_STEREO=1 -DDNBOX_DIAG_MASTER_STEREO_DJF=1 -DDNBOX_DIAG_D9_IMA_SAT16=1 -DDNBOX_DIAG_D9_SAMPLE_SHAPE_SPLIT=1 -DDNBOX_DIAG_D9_TANH_TAIL16=1 -DDNBOX_DIAG_D9_TANH_RAM=1 -DDNBOX_DIAG_D9_TOM_TRIPLE_TILE=1 -DDNBOX_DIAG_D8_HAT_SPLIT=1 -DDNBOX_DIAG_D9_TOM_PARTIAL_TILE=1 -DDNBOX_DIAG_S1_STAGED_LIVENESS=1 -DDNBOX_DIAG_S1_SETUP_SRAM=1 -DDNBOX_DIAG_D8_CLAP_SPLIT=1 -DDNBOX_DIAG_D8_CYM_STAGE_ORDER=1 -DDNBOX_DIAG_S1_NATIVE_FLOOR=1 -DDNBOX_DIAG_NATIVE_EXP_FLOOR=1 -DDNBOX_DIAG_S1_FIXED_WET_COEFFS=1 -DDNBOX_DIAG_S1_OUTLINE_KR=1 -DDNBOX_DIAG_S1_WIDEN_H16_INLINE=1 -DDNBOX_DIAG_CHICAGO_SPARSE_SECOND=1 -DDNBOX_INPUT_FAST_ADC_SLOT=1 -DDNBOX_INPUT_UNROLL_WATCH=1 -DDNBOX_DIAG_COMP_STEREO_SPLIT=1 -DDNBOX_DIAG_D9_SD_OUTLINE=1 -DDNBOX_TIMER5_COLD_POLL=1 -DDNBOX_DIAG_BREAK_IMA_TABLE=1 -DDNBOX_DIAG_S1_LATE_FOLD=1 -DDNBOX_DIAG_D8_CYM_BODY_SPLIT=1 -DDNBOX_DIAG_D8_CLIP_FMAC=1 -DDNBOX_DIAG_CHICAGO_DRIVE_SHIFT=1 -DDNBOX_DIAG_CHICAGO_FMA_WORD_ROUND=1 -DDNBOX_DIAG_CHICAGO_FMA_ALIGN=1 -DDNBOX_DIAG_D8_EXPM1_FMAC=1 -DDNBOX_D9_MIX_MONO_DIRECT=1 -DDNBOX_UI_TAPE_DMA_OVERLAY=1 -DDNBOX_DIAG_D9_SAMPLE_STEP1=1 -DDNBOX_DIAG_S1_DYNAMIC_SERIAL=1 -DDNBOX_DIAG_S1_DELAY_ON_TICK=1 -DDNBOX_DIAG_S1_DELAY_LADDER_SRAM=1 -DDNBOX_DIAG_S1_PACKED_COMP=1 -DDNBOX_DIAG_D9_SAMPLE_CARRY_RUNS=1 -DDNBOX_UI_TAPE_THIN_RASTER=1 -DDNBOX_DIAG_S1_NOKR_DRY_TILE=1 -DDNBOX_DIAG_S1_SHARED_DELAY=1 -DDNBOX_DIAG_D9_ENGINE_CENTER=1 -DDNBOX_DIAG_SEQ_CONTROL_SRAM=1 -DDNBOX_DIAG_RUNTIME_CONTROL_SRAM=1 -DDNBOX_DIAG_DRUM_CONTROL_SRAM=1 -DDNBOX_DIAG_SHARE_TAN_MATH=1 -DDNBOX_DIAG_D8_TOM_SKIN_ZERO_SHAPER=1 -DDNBOX_DIAG_S1_ROOM_SPAN=1 -DDNBOX_DIAG_SEQ_FIRE_SRAM=1 -DDNBOX_DIAG_S1_KR16=1 -DDNBOX_DIAG_BREAK_FORWARD_SPAN=1 -DDNBOX_DIAG_S1_KR16_SLOPE=1 -DDNBOX_DIAG_D9_TANH_SEED_PACK=1 -DDNBOX_DIAG_D9_COMPACT_SPEC=1 -DENG_TAIL_CS=24 -DDNBOX_DIAG_BUSY_808_TOMS=1 -DDNBOX_DIAG_DELAY_CODE_LEASE=1 -DDNBOX_DIAG_MASTER_EACH_SPAN=1 -DDNBOX_DIAG_S1_906_SPLIT=1 -DDNBOX_DIAG_S1_INTEDGE=1 -DDNBOX_DIAG_S1_ROOM_INLINE_HP=1 -DDNBOX_DIAG_S1_WET_DEPENDENCY_GATE=1 -DDNBOX_DIAG_S1_PHASER_UNROLL4=1 -DDNBOX_DIAG_S1_PHASER_GUARD_TILE=1 -DDNBOX_DIAG_LINEAR_VERB=1 -DDNBOX_DIAG_S1_OSC_PAIR_SCALAR=1 -DDNBOX_DIAG_S1_INLINE_OSC_PAIR=1 -DDNBOX_DIAG_S1_ATTACK_LOCAL_BOUND=1 -DDNBOX_DIAG_S1_SQUARE_SUB_SIGN=1 -DDNBOX_DIAG_S1_SINE_PRESCALE=1 -DDNBOX_DIAG_S1_ROOM_MOD_TILES=1 -DDNBOX_DIAG_DISPLAY_TAPE6K=1 -DDNBOX_DIAG_S1_SAMPLE_GROUP=1 -DDNBOX_DIAG_808_PEER_PREFIX=1 -DDNBOX_DIAG_S1_K1_INTEGER_PLAIN=1 -DDNBOX_DIAG_S1_COLD_K0_LEAF=1 -DDNBOX_DIAG_S1_BP_COS_CACHE=1 -DDNBOX_DIAG_S1_BP_POSITIVE_COS=1 -DDNBOX_DIAG_SMK_MASTER_SEED=1
++-DDNBOX_DIAG_S1_K2_ANALYTICAL_NEAREST=1
++-DDNBOX_DIAG_D8_CYM_HP1_STAGE=1 -DDNBOX_DIAG_S1_GENERIC_ENV_COLD=1 -DDNBOX_DIAG_S1_COLD_K0_BOTH_QUIET=1
