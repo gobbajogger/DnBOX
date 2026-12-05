@@ -1,0 +1,22 @@
+# Pro 396 MHz: isolate the Bass A/B timing difference
+
+**Status:** Strict emulator diagnostic, not native hardware qualification or a firmware policy change. The stock Pro image, factory pack, controller, audio cadence and audio deadline are unchanged. The emulated CPU rate is 396 MHz; the independent ALNK witness continues to require a 512-frame half every 11.605333 ms. The release target remains 10.809 ms with no guard, missed refill or dropout.
+
+## Same workload, two placements
+
+The accepted lane signatures match after swapping preset positions. At logical callback 369 (ends at frame 188928), both orders ran #859 on core 0 and #715 on core 1 in both 256-frame stretches. Both ran the first stretch with the 909 on core 0. For the second stretch (starts at frame 188672), the reverse order switched the 909 to core 1 and the forward order did not. The 808 stayed on core 1 and commit/mix order did not change. The #859 render itself was approximately 4.27 ms in both orders.
+
+| Bass A / Bass B | Stock route, second stretch | Stock time and DMA edge 375 | Reciprocal move, time and edge 375 |
+| --- | --- | --- | --- |
+| #715 / #859 | 6: 909 on core 0 | 11.663 ms; missed, 2,048 / 4,096 B | 6 → 7: 11.026 ms; made, 4,096 / 4,096 B |
+| #859 / #715 | 11: 909 on core 1 | 10.970 ms; made, 4,096 / 4,096 B | 11 → 10: 11.671 ms; missed, 2,048 / 4,096 B |
+
+The change is one 909 routing bit for one stretch in the emulator. Both trials had exact prior callback markers, prior DMA records, and 765,952 PCM bytes before the intervention; the target's observed lane signatures also matched at its start and end. The move changes when core 0 starts the heavier preset by 0.886 ms in opposite directions, not how long that preset takes to render. Guard was applied at this callback in all arms.
+
+In the forward run the move recovered physical flips 375–377, and introduced a failure at flip 379 in the common window. That later edge is not a new DSP workload: the same logical callback ending at frame 190464 remained slow (12.164 → 12.113 ms) and was now due two flips earlier. The complete buffer seen at stock flip 379 instead appeared at alternate flip 377 with the same fingerprint. Independent event and logical-frame checks are both necessary. In the reciprocal run removing the faster route added failures at 375–376.
+
+## Why the current chooser diverges
+
+For the second stretch the stock cost model estimated route 6 at 130,512 ticks and route 7 at 133,200 in the forward order, so it stayed on 6. In reverse it estimated route 10 at 133,038 ticks and route 11 at 124,132, crossing its 1/16 switch threshold. Replacing the order-dependent overlap estimate with calibrated stage timing is a candidate for testing, not permission to force both kits onto the same core everywhere.
+
+The earlier fully loaded callback is still late before guard in both orientations (11.974 and 11.978 ms). This experiment is neither a release pass nor a preset-pair coverage result for a new build.
