@@ -28,9 +28,10 @@ The optional `X0X_SUPERJ6_FACTORY=1` enables the typed SuperJ6 renderer for the 
 - Docker Desktop. The JieLi toolchain is Linux x86-64 only. The build runs each tool in a
   `linux/amd64` `debian:bookworm-slim` container (Rosetta on Apple silicon). Keep the source
   tree in a folder that Docker can share, for example under `/Users`.
-- The supported build baseline is JieLi Linux `20260730.1` (Clang 4.0.1 for PI32v2).
-  The bootstrap below downloads the current vendor bundle; verify its version against
-  [the firmware dependency status](docs/FIRMWARE-DEPENDENCIES.md) before building.
+- New firmware work requires both the pinned PI32v2 LLVM and native WL82 Bluetooth
+  stack in the same image. Use [the dependency policy and combined diagnostic recipe](docs/FIRMWARE-DEPENDENCIES.md).
+  The command below bootstraps the historical JieLi vendor bundle, **not** the required
+  modern profile; use it only to reproduce a vendor control, and verify its version.
 
   ```
   tools/get_toolchain.sh            # installs to ~/.jieli/toolchain
@@ -369,6 +370,11 @@ and readback, and device evidence still apply at their respective steps. A selec
 
 ## Build
 
+For the required combined profile, use the exact checked inputs and commands linked
+in [firmware dependencies](docs/FIRMWARE-DEPENDENCIES.md). The plain command below
+is not proof that both components were selected. If combined qualification is
+blocked, do not substitute a vendor or legacy-controller build.
+
 ```
 ./build.sh
 ```
@@ -451,9 +457,10 @@ X0X clears a store with the tag of another firmware, or with no tag (`FELUCCA_DA
 The tests (below) include the SMK flash map, the store, the package layout and the update path on
 SMK-layout packages. They check `build/x0x-smk37.fwsc` when it exists.
 
-## The Bluetooth controller image (SMK-37)
+## Legacy Bluetooth controller packaging (SMK-37)
 
-Qualified NIGHTLY packages include their matching Bluetooth controller. See
+Qualified existing legacy NIGHTLY packages include their matching Bluetooth controller.
+These instructions document that package line, not the native WL82 target for new work. See
 [bundled NIGHTLY packaging](docs/bundled-nightly-packages.md) for the checked composition
 command and catalog contract. Publication depends on the applicable source, component terms,
 QA and publication decisions; this source change does not authorize distribution.
@@ -473,7 +480,7 @@ does not select that cache implicitly. Give the exact validated image with
 The installer refuses an empty controller block. The legacy web path has a file field for
 the matching image; a qualified bundled NIGHTLY package needs no separate selection.
 See [the Bluetooth build guide](ble/README.md) for the controller’s separate SDK pin and
-[the firmware dependency status](docs/FIRMWARE-DEPENDENCIES.md) for the stack candidate.
+[the firmware dependency status](docs/FIRMWARE-DEPENDENCIES.md) for the required stack and qualification status.
 
 ## Tests
 

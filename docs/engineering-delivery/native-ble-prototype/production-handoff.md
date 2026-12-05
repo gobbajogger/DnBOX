@@ -21,6 +21,6 @@ already classified ordinary MIDI packet while waiting for `midi_in_put`.
 Retry downstream admission, not the packet parser. The existing priority rules
 can displace lower-priority traffic for note-offs or transport even when the
 queue is full; don't use queue occupancy as a substitute for admission. End
-the cached attempt if the generation changes. Keep legacy two-peer and
-Bluetooth-off playback on the same production controls until separate
-qualification. No live driver or default changed here.
+the cached attempt if the generation changes. Qualify native two-peer parity and Bluetooth-off playback using the same production
+controls on the required combined profile. Legacy two-peer is a historical control,
+not a substitute. No live driver or default changed in this handoff.

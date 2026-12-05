@@ -1,9 +1,10 @@
-# Working performance baseline: V3-P0
+# Historical performance control: vendor/legacy V3-P0
 
-This is the pinned **working comparison build**, not a firmware release
-or a change to supported defaults. Start new performance experiments here.
-Keep plain V3 as the historical control and reproduce any prior V3 result
-on its own exact image before comparing it to this one.
+V3-P0 is a **historical vendor/legacy control**, not the baseline for new
+performance experiments. Retain the exact old artifacts and plain V3 separately
+when reproducing archived results. For new work, establish a separate pinned baseline
+per board and workload with the [required LLVM + native WL82 pair](../../../FIRMWARE-DEPENDENCIES.md).
+Do not imply that changing the compiler and radio also preserves the old timing.
 
 ## Exact source and build
 
@@ -28,7 +29,7 @@ on its own exact image before comparing it to this one.
 | Raw Pro FWSC | `467247e0b90a0d8c27b3a0c7f6e665999a1f85843f5a18c3fd29611e9250e0ca` |
 | Staged Pro FWSC | `f01f5805dcd2829f12efd5372ff8cd9c3f5971138731063711e6b50151b85d75` |
 
-## Why pin it
+## Historical comparison
 
 Matched 8.5-second Pro replays, same fixture and tape within each row,
 671 independent refills per arm:
@@ -38,7 +39,7 @@ Matched 8.5-second Pro replays, same fixture and tape within each row,
 | #863/#637 | 2 → 0 | 11.694 → 11.408 ms | 1 → 0 |
 | #637/#863 | 1 → 0 | 11.607 → 11.426 ms | 1 → 0 |
 
-Guard activated in both orders. The result is a working-baseline win,
+Guard activated in both orders. The result is a historical matched-control win,
 not a pass against the 10.809 ms bar. Combined Elite, other heavy
 placements, and complete one-minute runs are open. Scheduling and the
 ordered final mix are unchanged. Chicago, Miami and 909 candidates in the

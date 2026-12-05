@@ -1,6 +1,6 @@
 # Native BLE migration checkpoint
 
-This is an unlinked host prototype, not an installable controller or firmware option.
+This documents the initial unlinked host prototype, not an installable controller. For the later linked diagnostic and policy, see the [combined Pro receipt](llvm-combined-pro/README.md) and [firmware dependencies](../../FIRMWARE-DEPENDENCIES.md).
 It adapts the MIDI stream and DNR3 SysEx framing between the Native BLE codec and
 DnBOX BLE-MIDI cable 1. It leaves the legacy Bluetooth controller and SDK pins unchanged.
 
@@ -25,8 +25,8 @@ Eleven upstream host fixtures passed, including a scripted RF replay covering
   bounded queue. Invalidate queued traffic on disconnect and verify held-note
   cleanup and real-time message priority under backpressure.
 - Keep USB/TRS, APC and DNR3 behavior; qualify peripheral MIDI, SMC central and
-  reconnect. The current upstream path has one link. Keep the opt-in legacy
-  two-peer mode on its existing controller unless and until there is parity.
+  reconnect. The pinned upstream peripheral prototype has one link; missing native two-peer
+  parity blocks qualification. Legacy two-peer is a historical control, not a substitute.
 - Do not copy upstream RF calibration or bond flash locations: some overlap
   DnBOX sample and preset storage. Verify the source and notices for all radio
   data, then prove a DnBOX-specific layout and unchanged packaging safety gates.

@@ -14,7 +14,7 @@ Rules for getting there:
 
 | # | End state on the consolidated tip (the check that proves it) | Owner |
 |---|---|---|
-| 1 | Elite + Pro build; host suite 0 FAIL / 0 not-run; flashmap pass; physically fits (XIP_MIN=0; build.py still fails a real overflow), pool margin >=512 B, no PSRAM | Perf |
+| 1 | Elite + Pro builds with the [required PI32v2 LLVM + native WL82 Bluetooth pair](docs/FIRMWARE-DEPENDENCIES.md) in each image; host suite 0 FAIL / 0 not-run; flashmap pass; physically fits (XIP_MIN=0; build.py still fails a real overflow), pool margin >=512 B, no PSRAM | Perf |
 | 2 | DROPPED 2026-11-23 23:36 (Dot bar: 10-minute heavy playback). audio-stress stays in the per-push gate | — |
 | 3 | The user's 5 BREAK samples are in the stock firmware with preview-before-choose; /private-audio/ URLs return 200 | Perf (fw) + Web Remote (URLs) |
 | 4 | Synth One: programs=694 nonfinite=0 xruns=0, every program selectable, FX on; old Drone projects load as Synth One Init | Synths |
@@ -68,4 +68,5 @@ Dot-only requirements still in this roadmap (left in place except the row-12 cut
 - 2026-11-24 00:02 user: rows 10 and 11 (Dot-only) dropped.
 
 - 2026-11-24 00:42 user: (1) Drop the XIP_MIN 1024 B floor; the build just has to physically fit (XIP_MIN=0; build.py's real overflow check still fails the build). Keep POOL_MIN as is. (2) The test build will be published, when Orchestrator says so, by committing both .fwsc files to DnBOX-nightly gh-pages under artifacts/nightly-dev/<sha256>/, like on 17 Nov, without publish_nightly.py's receipt check. Do not publish until told.
+- 2026-12-05 user: use PI32v2 LLVM and the newer native WL82 Bluetooth stack together for new firmware work and qualification. Vendor compiler and separate legacy Bluetooth-controller builds are historical controls, not fallbacks. Existing release packages keep their provenance; the new pair is not qualified merely by selecting it. All existing safety, playback and publication checks still apply.
 - 2026-11-24 10:08 user: every published test/nightly build (Elite + Pro) must also appear in the nightly installer page's build list (selectable, marked test, stable default unchanged), not only on a standalone test-builds/ page. Applies to 0.0.27 and the final build.

@@ -1,7 +1,9 @@
 # Bluetooth MIDI on the SMK-37
 
-This folder builds the Bluetooth controller image (`ctl.img`) for X0X on the SMK-37.
-Qualified bundled NIGHTLY packages include the matching image; unbundled packages require
+This folder builds the **legacy separate** Bluetooth controller (`ctl.img`) for
+historical reproduction and compatibility with already-published SMK-37 packages.
+It is not the native WL82 stack required for new builds.
+Qualified legacy bundled NIGHTLY packages include the matching image; unbundled packages require
 it locally. Component terms and publication approval apply to each package. See
 [LICENSING.md](../LICENSING.md) and [current firmware dependencies](../docs/FIRMWARE-DEPENDENCIES.md).
 
@@ -56,14 +58,13 @@ Without an image, the app starts as before (BEHAVIOR.md BLE-02).
 
 `lib/`, `gen/` and `out/` hold fetched and built files. Git ignores them. Never commit them.
 
-## Build and install
+## Reproduce the legacy controller (not an install authorization)
 
 ```
 ble/ctl/build_ctl.sh                                   # needs tools/get_toolchain.sh and Docker
-python3 tools/fm1_install.py build/x0x-smk37.fwsc --ctl ble/ctl/out/ctl.img
 ```
 
-The command above is the legacy unbundled-package path. The installer never selects
+The matching local image can be used to inspect or compose a legacy unbundled package. The installer never selects
 `~/.config/x0x/ctl.img` implicitly. `tools/add_ctl.py PACKAGE ctl.img -o NEW.fwsc` and the legacy
 web file field provide the same composition; a current package with an empty block is refused
 unless its matching controller is supplied.

@@ -1,6 +1,6 @@
 # Fast DnBOX optimization workflow
 
-Use one verified vendor/legacy baseline per board and workload. This is the screening workflow; it does not change the release requirements or enable diagnostic firmware. The root owns integration and emulator admission, works directly with scoped Dot agents, and does not start Work or Codex threads for this effort. Account for both retained outputs and concurrent probes before another run.
+Use one verified [PI32 LLVM + native WL82](../../FIRMWARE-DEPENDENCIES.md) baseline per board and workload for new experiments. Vendor/legacy kits below are historical controls; substitute a separately verified combined-profile kit for new work, never relabel the old kit. If that kit is missing, record native qualification as blocked. This is the screening workflow; it does not change the release requirements or enable diagnostic firmware. The root owns integration and emulator admission, works directly with scoped Dot agents, and does not start Work or Codex threads for this effort. Account for both retained outputs and concurrent probes before another run.
 
 ## 1. Reject repeats before building
 
@@ -18,7 +18,7 @@ Exit 0 is **ready for review**, not automatic build approval, proof of novelty, 
 
 ## 2. Stage one small reusable kit and account for space
 
-`replay-kit-pro-e324.json` pins the actual original and production-mirrored projects, their 12-event tapes, transport, exact vendor/legacy build/runner, effective arguments/flags, backing assets and the staged NOR/FWSC. Its guest shot is 4,580 ms, through first divergent buffer 324. Reuse the underlying artifact bytes under the listed filenames (verified links are OK); no new private copies are required. Nothing in the manifest uploads or reconstructs private binaries, samples, or audio. Use a distinct verified kit for a different image, board, clock, or fixture; don't change hashes to let a mismatched input pass.
+The historical `replay-kit-pro-e324.json` example pins the actual original and production-mirrored projects, their 12-event tapes, transport, exact vendor/legacy build/runner, effective arguments/flags, backing assets and the staged NOR/FWSC. Its guest shot is 4,580 ms, through first divergent buffer 324. Reuse the underlying artifact bytes under the listed filenames (verified links are OK); no new private copies are required. Nothing in the manifest uploads or reconstructs private binaries, samples, or audio. Use a distinct verified kit for a different image, board, clock, or fixture; don't change hashes to let a mismatched input pass.
 
 Use the [storage layout and retention policy](REPLAY-STORAGE.md) for new runs: reserve an owned output directory before launching, keep raw evidence separate from rebuildable cache, and write a closure receipt after all writers stop. The layout locks reservations so cooperating runs cannot promise the same free space twice. This does not permit deleting retained evidence.
 
