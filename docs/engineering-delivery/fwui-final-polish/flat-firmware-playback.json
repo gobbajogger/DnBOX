@@ -1,0 +1,134 @@
+{
+  "source": "a5af30960b2086d307837d35af52d3cbb2024faa",
+  "emulatorRevision": "d4afcda318d3e66decfc51bf6e24b2272f6bc86b",
+  "clockMHz": 360,
+  "durationMs": 12000,
+  "hardwareTested": false,
+  "checks": {
+    "loadedPlayback": {
+      "elite": {
+        "pass": true,
+        "timing_pass": true,
+        "load_verified": true,
+        "peak_callback_us": 9433,
+        "dma_scored_halves": 971,
+        "dma_late_refills": 0,
+        "dma_incomplete_refills": 0,
+        "dma_modified_active_banks": 0,
+        "raw_late": 0,
+        "audio_xruns": 0,
+        "guard_activations": 0,
+        "physical_events": 2,
+        "held_synthone_roots": [
+          48,
+          52,
+          55,
+          59,
+          62,
+          65
+        ],
+        "triggered_rows_909_808": [
+          11,
+          11
+        ],
+        "dma_trace_sha256": "f99c40b6850a68c4e0b1040a9aa4017da2c6c8d21d77169a47bd433227e3ca03",
+        "package_sha256": "d9b0058887791ca92e1ee60b9f3f6823c3523e004a87df45f098d1ea25801ef2",
+        "elf_sha256": "49c71033e04cb11706402e4df9707b3b77a56fdbeb0ee91529ab4ffc5bd9962f",
+        "keyTape": "3550:SEQ PLAY,3600:SEQ PLAY^"
+      },
+      "pro": {
+        "pass": true,
+        "timing_pass": true,
+        "load_verified": true,
+        "peak_callback_us": 9434,
+        "dma_scored_halves": 971,
+        "dma_late_refills": 0,
+        "dma_incomplete_refills": 0,
+        "dma_modified_active_banks": 0,
+        "raw_late": 0,
+        "audio_xruns": 0,
+        "guard_activations": 0,
+        "physical_events": 2,
+        "held_synthone_roots": [
+          48,
+          52,
+          55,
+          59,
+          62,
+          65
+        ],
+        "triggered_rows_909_808": [
+          11,
+          11
+        ],
+        "dma_trace_sha256": "a156212265f27a8bcaff3a9f522aac6003f3c6632580a2c5e409ab5ca1f5cf52",
+        "package_sha256": "9bb54a83930bd30b04ae14ea152a2ed95ec73e324886e093fb8cf57800bdf078",
+        "elf_sha256": "8976218873df020c06aa819d04fec59979d3f91cdab2044d27d14dd94b6412d9",
+        "keyTape": "3550:SEQ PLAY,3600:SEQ PLAY^"
+      }
+    },
+    "navigationDuringPlayback": {
+      "elite": {
+        "pass": true,
+        "timing_pass": true,
+        "load_verified": true,
+        "peak_callback_us": 9426,
+        "dma_scored_halves": 971,
+        "dma_late_refills": 0,
+        "dma_incomplete_refills": 0,
+        "dma_modified_active_banks": 0,
+        "raw_late": 0,
+        "audio_xruns": 0,
+        "guard_activations": 0,
+        "physical_events": 14,
+        "held_synthone_roots": [
+          48,
+          52,
+          55,
+          59,
+          62,
+          65
+        ],
+        "triggered_rows_909_808": [
+          11,
+          11
+        ],
+        "dma_trace_sha256": "bc7813dad034dcbc411138eee8cde6acc8d324dec38aa696d1a105a5a8c3dddf",
+        "package_sha256": "d9b0058887791ca92e1ee60b9f3f6823c3523e004a87df45f098d1ea25801ef2",
+        "elf_sha256": "49c71033e04cb11706402e4df9707b3b77a56fdbeb0ee91529ab4ffc5bd9962f",
+        "keyTape": "3550:SEQ PLAY,3600:SEQ PLAY^,6000:PARA,6070:PARA^,6300:e4:+1,6600:e4:-1,7100:FX,7170:FX^,7500:e1:+1,8200:SEQ,8270:SEQ^,9000:PARA,9070:PARA^,9400:e1:+1"
+      },
+      "pro": {
+        "pass": true,
+        "timing_pass": true,
+        "load_verified": true,
+        "peak_callback_us": 9442,
+        "dma_scored_halves": 971,
+        "dma_late_refills": 0,
+        "dma_incomplete_refills": 0,
+        "dma_modified_active_banks": 0,
+        "raw_late": 0,
+        "audio_xruns": 0,
+        "guard_activations": 0,
+        "physical_events": 14,
+        "held_synthone_roots": [
+          48,
+          52,
+          55,
+          59,
+          62,
+          65
+        ],
+        "triggered_rows_909_808": [
+          11,
+          11
+        ],
+        "dma_trace_sha256": "334ed33b395c656497e4e43fee90e3a999206404f89fe8a7d7e248b635921869",
+        "package_sha256": "9bb54a83930bd30b04ae14ea152a2ed95ec73e324886e093fb8cf57800bdf078",
+        "elf_sha256": "8976218873df020c06aa819d04fec59979d3f91cdab2044d27d14dd94b6412d9",
+        "keyTape": "3550:SEQ PLAY,3600:SEQ PLAY^,6000:PARA,6070:PARA^,6300:e4:+1,6600:e4:-1,7100:FX,7170:FX^,7500:e1:+1,8200:SEQ,8270:SEQ^,9000:PARA,9070:PARA^,9400:e1:+1"
+      }
+    }
+  },
+  "emulatorSha256": "b93e15fe104e549f877f3d5fa698f17846f33b6bfa86b190d031e989c5926732"
+}

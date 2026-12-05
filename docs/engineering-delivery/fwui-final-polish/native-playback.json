@@ -1,0 +1,76 @@
+{
+  "candidate_commit": "6859b9316439b3fe382d5912300eb5785cd28d30",
+  "candidate_tree": "4815ce3149e8654058641ef6158944d055d70dd8",
+  "baseline_commit": "b938cb6fb2b43c20cec40de0c0ed1eda912ff9fe",
+  "profile": "Nightly direct with pinned JieLi toolchain and AC79 SDK, no PSRAM",
+  "modeled_clock_mhz": 360,
+  "duration_ms": 12000,
+  "strict_runner_git_commit": "d4afcda318d3e66decfc51bf6e24b2272f6bc86b",
+  "strict_runner_sha256": "778e0f1d65f525fd66bbed2bc82536214664ca719db7f27b17a436d1e9949900",
+  "prior_archived_runner_sha256": "ed2f411031677c8b0b1d576b5ab23091e607e5b605edfb26fca3f73af612d0e9",
+  "strict_runner_build": "Archived direct-playback replay patch selection, Rust 1.95.0, --locked --release",
+  "models": {
+    "elite": {
+      "xip_free_bytes": 56,
+      "pool_margin_bytes": 688,
+      "pool_reserve_bytes": 8192,
+      "ordinary_ram_free_bytes": 320,
+      "peak_callback_us": 9460,
+      "peak_callback_baseline_us": 9458,
+      "dma_scored_halves": 971,
+      "dma_late_refills": 0,
+      "dma_incomplete_refills": 0,
+      "firmware_late_blocks": 0,
+      "audio_xruns": 0,
+      "load_guard_activations": 0,
+      "physical_device_tested": false,
+      "fonts_valid": true,
+      "kit_rows_triggered": [
+        11,
+        11
+      ],
+      "loaded_banks_nonzero": [
+        516,
+        516
+      ],
+      "elf_sha256": "2150b0bc49c81b64f3fa965d9c514af4701d2924e69c3c3095a96ef938beb9d6",
+      "bundled_package_sha256": "3f563da43bef507ff11cbbfbf83a7480f2484a9ba3191ccb6acb2071a5f960dd",
+      "link_map_sha256": "4e71375a46222db06ae8db575a5889afac23329ef460706a2930812c6e52f8e3",
+      "native_receipt_sha256": "7071eb69973de62eca413db8ef402aae8a6b7c15e1ca7476270f3d3a0c15980f",
+      "playback_receipt_sha256": "33bf872f07a70cef8c6b4eaee4aaa7ce32e136469d54cf5246dd781914f63590",
+      "dma_trace_sha256": "ec84a5297954bb0a4c9aa98da0dc2208d33387bc386cf768b0c1d8f144a7c1e0",
+      "lcd_png_sha256": "00c52758cb9559a45c6b6867f09cada5960f00ade2b2a04bbbf7eb3addc6e904"
+    },
+    "pro": {
+      "xip_free_bytes": 68,
+      "pool_margin_bytes": 688,
+      "pool_reserve_bytes": 8192,
+      "ordinary_ram_free_bytes": 320,
+      "peak_callback_us": 9450,
+      "peak_callback_baseline_us": 9436,
+      "dma_scored_halves": 971,
+      "dma_late_refills": 0,
+      "dma_incomplete_refills": 0,
+      "firmware_late_blocks": 0,
+      "audio_xruns": 0,
+      "load_guard_activations": 0,
+      "physical_device_tested": false,
+      "fonts_valid": true,
+      "kit_rows_triggered": [
+        11,
+        11
+      ],
+      "loaded_banks_nonzero": [
+        516,
+        516
+      ],
+      "elf_sha256": "e2891de90629ba9be3c4768bdbe81814ac0b89bcffeb264d492daff2883dbbc2",
+      "bundled_package_sha256": "82c31ced3896b46952793298fb0e2aea98d67a746226c19e805b0feb3e076548",
+      "link_map_sha256": "610216a64fd0ae7c1c8990d22663cfd9c2dcdd7ca15fa18ea95c366dc02208be",
+      "native_receipt_sha256": "0e96d89baaccb878be1261819d79f1d100f69d0bd53e1de3bc605411c4be1caa",
+      "playback_receipt_sha256": "21402ac0644be44d0c3ed0f04a09e8e2780259e2dad7810e94caa877e18c942b",
+      "dma_trace_sha256": "f81b436070ed2bb8acbf93f2abc049f5671a96baa679b16efeb6a90cf27f3636",
+      "lcd_png_sha256": "72f8ab86c801202fc4dbbf8cc6c73668217c315a8760a438a719cab3c3bb66aa"
+    }
+  }
+}

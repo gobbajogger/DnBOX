@@ -8,16 +8,21 @@ static void shared_plane(void){
  draw_header();draw_main();draw_knobs();
  /* Legitimate sparse-page read-only text may cross a former card seam.
   * Expected ink is explicit; a retained vertical divider must still fail. */
- cv_begin(240,KNOB_H,SOUND_FACE);
+ uint16_t strip_bg=ui.view==V_MIX && page>MIX_FIRST_KIT_PAGE+NKIT ? C_BLACK : SOUND_FACE;
+ cv_begin(240,KNOB_H,strip_bg);
  if(ui.part==PART_BRK&&ui.view==V_SEQ&&cur_page()==0){
   char t[20];
   put_i(put_s(t,"A SLICES "),(int)brk_slice_count(&cur_pat()->brk,0));
-  cv_text(105,vc(&FONT_T,17,10),&FONT_T,t,C_GRAY);
+  text_c(90,vc(&FONT_T,24,10),&FONT_T,t,C_GRAY);
   put_i(put_s(t,"B SLICES "),(int)brk_slice_count(&cur_pat()->brk,1));
-  cv_text(105,vc(&FONT_T,31,10),&FONT_T,t,C_GRAY);
+  text_c(149,vc(&FONT_T,24,10),&FONT_T,t,C_GRAY);
  }
- for(int seam=1;seam<4;seam++)for(int y=24;y<=50;y++)
+ for(int seam=1;seam<4;seam++)for(int y=24;y<=50;y++){
+  if(fb[(KNOB_Y+y)*240+seam*60]!=cv_px[y*240+seam*60])
+   fprintf(stderr,"strip seam view=%d part=%d page=%d touch=%d x=%d y=%d actual=%04x expected=%04x\n",
+           ui.view,ui.part,page,ui.touched,seam*60,y,fb[(KNOB_Y+y)*240+seam*60],cv_px[y*240+seam*60]);
   CHECK(fb[(KNOB_Y+y)*240+seam*60]==cv_px[y*240+seam*60]);
+ }
  for(int k=0;k<4;k++)CHECK(pref_get(refs[k])==values[k]);
  memcpy(saved_strip,fb+KNOB_Y*240,sizeof saved_strip);
  draw_knobs();CHECK(!memcmp(saved_strip,fb+KNOB_Y*240,sizeof saved_strip));
@@ -33,6 +38,13 @@ static void flat_surface_contract(void){
   rbox(3,2,234,68,8,SOUND_EDGE);rbox(4,3,232,66,7,SOUND_FACE);
   CHECK(!memcmp(actual,cv_px,sizeof actual));
  }
+}
+static void passive_surface_has_no_outline(void)
+{
+    cv_begin(240,80,C_BLACK);
+    night_panel(3,2,234,68,0);
+    CHECK(cv_px[2*240+120]==swap16(SOUND_FACE));
+    CHECK(cv_px[20*240+120]==swap16(SOUND_FACE));
 }
 static void bounded_selected_surfaces(void){
  const int sizes[][2]={{19,69},{17,12},{236,11},{229,21},{24,18},{1,1},{2,2}};
@@ -67,7 +79,7 @@ static void break_actual_bank_feedback(void){
   int y=111;
   for(int x=0;x<106;x++){
    CHECK(fb[y*240+(wanted?124:10)+x]==swap16(part_col()));
-   CHECK(fb[y*240+(wanted?10:124)+x]==swap16(SOUND_FACE));
+   CHECK(fb[y*240+(wanted?10:124)+x]==swap16(C_BLACK));
   }
   shot(wanted?"break-playing-B":"break-playing-A");seq.req_stop=1;audio_block();
  }
@@ -82,10 +94,10 @@ static void break_actual_bank_feedback(void){
  for(int x=10;x<116;x++)CHECK(fb[111*240+x]==swap16(part_col()));
  shot("break-stopped-audition-A");engine_brk_live(32,0);audio_block();CHECK(!engine_brk_held());
  draw_main();
- for(int x=10;x<116;x++)CHECK(fb[111*240+x]==swap16(SOUND_FACE));
+ for(int x=10;x<116;x++)CHECK(fb[111*240+x]==swap16(C_BLACK));
 }
 int main(void){
- flat_surface_contract();bounded_selected_surfaces();break_actual_bank_feedback();
+ passive_surface_has_no_outline();flat_surface_contract();bounded_selected_surfaces();break_actual_bank_feedback();
  const int views[]={V_HOME,V_PART,V_FX,V_MIX,V_GLO,V_SONG,V_PERF,V_SEQ};
  for(unsigned v=0;v<sizeof views/sizeof views[0];v++)for(int part=0;part<NPARTS;part++){
   if(views[v]==V_PART&&part!=PART_BRK)continue;
@@ -101,7 +113,7 @@ int main(void){
   pref_set(PR(R_BRKSLICE,0,0,0),mode);audio_block();CHECK(engine_brk_count(0)==(4<<mode));
   for(int page=0;page<(int)(engine_brk_count(0)+7)/8;page++){
    ui.brk_page=page;blit_hash[3]=0;shared_plane();
-   CHECK(fb[(MAIN_Y+BAND_H+30)*240+120]==swap16(SOUND_FACE));
+   CHECK(fb[(MAIN_Y+BAND_H+30)*240+120]==swap16(C_BLACK));
   }
  }
  pref_set(PR(R_BRKSLICE,0,0,0),1);ui.brk_page=0;audio_block();

@@ -5,6 +5,18 @@
 #define SMC_UI_MAIN retained_fixture_main
 #include "../host/smc_ui_test.c"
 
+static void setup_walk(int view, int part)
+{
+    setup(view, part);
+    const char *palette = getenv("FWUI_PALETTE");
+    if (palette || getenv("SMC_UI_LIGHT")) {
+        CHECK(!palette || (palette[0] >= '0' && palette[0] <= '5' && palette[1] == 0));
+        proj.set.palette = palette ? palette[0] - '0' : 5;
+        palette_set(proj.set.palette);
+        CHECK(!memcmp(pal, PALETTES[proj.set.palette].c, sizeof pal));
+    }
+}
+
 /* Same frozen identity contract as the presence-only walker. */
 static void walkshot(const char *name) {
  const char *family="ordinary";
@@ -43,26 +55,8 @@ static void required_drum_content(const char *screen) {
    }
    if(pg.group[page]==GR_KIT && r.kind==R_ENG && r.b==NDRUM)strcpy(caption,"VELOCITY DEPTH");
   }
-  if(ui.part==PART_808 && ui.sel[PART_808]==D8_CP){
-   if(page==0 && (k==1||k==3)){
-    /* one readout per stage (FINAL-REFERENCES): the physical 99% duration, lettered only in the
-     * shared MARACAS AD row; the knob % only where the owner has no curve */
-    int ma=matrix_value(PR(R_ENG,T_808,D8_CP,4))!=0;
-    const char *title=ma?"MARACAS AD":k==1?"MARACAS ATTACK":"CLAP DECAY";
-    drum_curve_t c;double ms=-1;
-    if(k==1){float m;engine_param_si(T_808,D8_CP,3,matrix_value(r),&m);ms=m;}
-    else if(ma){if(engine_drum808_param_curve_preview(D8_CP,2,1,matrix_value(r),&c)==D8S_MA+1)ms=c.fall*4.60517f;}
-    else ms=350.*pow(8.,matrix_value(r)/127.)*.0385*log(100.);
-    char physical[40],t[24];
-    if(ms<0)snprintf(t,sizeof t,"%d%%",(matrix_value(r)*100+63)/127);
-    else{char *q=t;q=put_d1(q,(float)ms,0);put_s(q,"ms");}
-    if(ma)snprintf(physical,sizeof physical,"%c %s",k==1?'A':'D',t);else snprintf(physical,sizeof physical,"%s",t);
-    const char *required[2]={title,physical};for(int n=0;n<2;n++){presence_checks++;if(!seen_text(required[n])){presence_missing++;printf("MISSING_CONTENT screen=%s kind=bound-stage expected=[%s]\n",screen,required[n]);}}
-    continue;
-   }
-   if(page==0)snprintf(caption,sizeof caption,"%s",k==0?"TUNE":"TYPE");
-   else strcpy(caption,"KIT ACCENT");
-  }
+  /* 808 HANDCLAP uses the standard SOUND/KIT/AMP drum page: the generic caption+glyph+value
+   * checks above/below apply to it like every other 808 voice (bespoke stage rows retired). */
   if(ui.part==PART_909 && ui.sel[PART_909]==DR_BD) {
    /* Approved 909 Kick layout (837530d9): the AMP bank is one physical-knob
     * caption with its value, and the kick KIT row names velocity depth. */
@@ -100,18 +94,17 @@ static void required_other_content(const char *screen) {
  if(ui.overlay==O_LIST) {
   int visible=ui.view==V_PART && (is_drum() || is_303()) ? 9 : 6;
   int pitch=ui.list_n && ui.list_n<visible ? visible*23/ui.list_n : 23;
-  int extra=visible==6?(pitch-23)/2:0;
   for(int row=ui.list_top;row<ui.list_n&&row<ui.list_top+visible;row++) {
-   pref_t r=list_rows[row];char label[64],num[64],unit[8];int y=HDR_H+(row-ui.list_top)*pitch+(pitch-23-extra)/2;
-   if(r.kind==R_HDR){hdr_name(r.a,label);expect_region(screen,"list-section",label,0,y,240,y+23+extra);list_presence_checks++;continue;}
-   list_naming=1;snprintf(label,sizeof label,"%s",caps_of(pref_name(r)));list_naming=0;expect_region(screen,"list-label",label,0,y,240,y+23+extra);list_presence_checks++;
+   pref_t r=list_rows[row];char label[64],num[64],unit[8];int y=HDR_H+(row-ui.list_top)*pitch+(pitch-23)/2;
+   if(r.kind==R_HDR){hdr_name(r.a,label);expect_region(screen,"list-section",label,0,y,240,y+23);list_presence_checks++;continue;}
+   list_naming=1;snprintf(label,sizeof label,"%s",caps_of(pref_name(r)));list_naming=0;expect_region(screen,"list-label",label,0,y,240,y+23);list_presence_checks++;
    if(r.kind==R_SECTION||r.kind==R_ACT||r.kind==R_BTNAME||r.kind==R_PARTON)continue;
    pref_value(r,num,unit);
    if(visible==9 && r.kind==R_ENG && pref_desc(r) && pref_desc(r)->names)
     for(char *c=num;*c;c++)if(*c>='a' && *c<='z')*c=(char)(*c-'a'+'A');
    if(r.kind==R_BPRESET){const char *name=original_sound_name((unsigned)engine_bass_requested_bank(r.b),(unsigned)engine_bass_requested_preset(r.b));snprintf(num,sizeof num,"%s",caps_of(name?name:"USER"));}
-   expect_region(screen,"list-value",num,0,y,240,y+23+extra);list_presence_checks++;
-   if(unit[0]){expect_region(screen,"list-unit",unit,0,y,240,y+23+extra);list_presence_checks++;}
+   expect_region(screen,"list-value",num,0,y,240,y+23);list_presence_checks++;
+   if(unit[0]){expect_region(screen,"list-unit",unit,0,y,240,y+23);list_presence_checks++;}
   }
  }
  if(ui.overlay==O_NONE&&ui.view==V_PART&&is_303()) {
@@ -215,15 +208,11 @@ static void required_drum_pixels(const char *screen) {
   unsigned pixels=0,missing=0,outside=0;int bx0=240,by0=240,bx1=-1,by1=-1;
   int x0=cells==1?6:6+228*k/cells,x1=cells==1?234:6+228*(k+1)/cells;
   if(ui.part!=PART_808&&ui.sel[ui.part]==DR_BD&&KICK_AMP(r)){x0=3;x1=237;height=240-y;} /* 837530d99 lower LEVEL/TIME panel */
-  if(ui.part==PART_808&&ui.sel[PART_808]==D8_CP){
-   if(page==1){x0=103;x1=140;y=177;height=20;}
-   else if(k==0||k==2){x0=k?128:60;x1=k?183:108;y=50;height=26;}
-   else {x0=11;x1=230;if(matrix_value(PR(R_ENG,T_808,D8_CP,4))){y=114;height=52;}else{y=k==1?98:142;height=24;}}
-  }
+  /* 808 HANDCLAP: standard bank cells like every other 808 voice (bespoke stage regions retired). */
   if(ui.part==PART_909&&ui.sel[PART_909]==DR_BD&&drum_amp_ref(r)&&pg.group[page]!=GR_KIT){
-   /* Approved 909 Kick AMP: a 32 px K5 DECAY summary bank; its LEVEL/TIME
+   /* The 909 Kick AMP uses a compact K5 DECAY summary bank; its LEVEL/TIME
     * curve fills the lower panel below that bank, inside the screen. */
-   x0=6;x1=234;y+=32;height=237-y;
+   x0=6;x1=234;y+=20;height=237-y;
   }
   for(int sy=0;sy<240;sy++)for(int sx=0;sx<240;sx++)if(pixel_frame_owner[sy*240+sx]==owner){
    pixels++;if(fb[sy*240+sx]!=pixel_frame_color[sy*240+sx])missing++;
@@ -292,7 +281,7 @@ static void required_header(const char *screen) {
  int name=0,ctx=0,bpm=0;
  for(unsigned k=0;k<geo_nframe;k++){const geo_label *e=&geo_frame[k];if(e->y>=HDR_H)continue;
   if(e->x<=8&&e->f==&FONT_B)name=1;
-  else if(e->x>=120&&e->x<180&&(e->text[0]=='P'||e->text[0]=='S'||!strncmp(e->text,"STEP",4)))ctx=1;
+  else if(e->x>=120&&e->x<180&&(e->text[0]=='P'||!strncmp(e->text,"BAR ",4)||!strncmp(e->text,"STEP",4)))ctx=1;
   else if(e->x>=150){const char *q=e->text;int d=*q!=0;for(;*q;q++)if(*q<'0'||*q>'9')d=0;if(d)bpm=1;}}
  header_checks++;
  if(!name||!ctx||!bpm){header_bad++;printf("HEADER_MISSING screen=%s name=%d context=%d bpm=%d\n",screen,name,ctx,bpm);}
@@ -353,22 +342,25 @@ static void required_calm_text(const char *screen) {
 /* Row 63 dead space: the largest rectangle of background (the frame's two most common colours)
  * inside the main area stays under 25% of the 240x240 screen. Data canvases that are empty only
  * because the walk has no data are exempt and listed: SONG rows (empty song), synth SEQ rolls (no
- * notes), the MASTER scope (silence); help sheets and partial edge redraws too. */
+ * notes), the MASTER scope (silence); help sheets and partial edge redraws too.
+ * Open lists deliberately leave a clear gutter between left labels and right values.
+ * Their dead-space check measures broad empty bands, not the inter-column gutter. */
 static unsigned dead_checks,dead_bad;
 static int u16cmp(const void *a,const void *b){return (int)*(const uint16_t*)a-(int)*(const uint16_t*)b;}
 static void required_dead_space(const char *screen) {
  static const char *const exempt[]={"help-","edge-","view-06-","list-view-06-","engine-seq-","view-08-part-02-","view-08-part-03-","home-"};
  for(unsigned i=0;i<sizeof exempt/sizeof*exempt;i++)if(!strncmp(screen,exempt[i],strlen(exempt[i])))return;
- if(ui.view==V_MIX&&cur_page()==3)return;                       /* MASTER scope */
+ if(ui.view==V_MIX&&cur_page()>=MIX_FIRST_KIT_PAGE+NKIT)return; /* Silent history/scope needs real plot space. */
  enum{Y0=HDR_H,H=240-HDR_H};static uint16_t px[240*H];memcpy(px,fb+Y0*240,sizeof px);
  qsort(px,240*H,2,u16cmp);uint16_t c1=0,c2=0;int n1=0,n2=0;
  for(int i=0;i<240*H;){int j=i;while(j<240*H&&px[j]==px[i])j++;int n=j-i;
   if(n>n1){c2=c1;n2=n1;c1=px[i];n1=n;}else if(n>n2){c2=px[i];n2=n;}i=j;}
+ int min_width=(ui.view==V_GLO || ui.overlay==O_LIST)?180:1;
  static int hist[240];memset(hist,0,sizeof hist);int best=0,bx=0,by=0,bw=0,bh=0;
  for(int y=0;y<H;y++){for(int x=0;x<240;x++){uint16_t c=fb[(Y0+y)*240+x];hist[x]=(c==c1||c==c2)?hist[x]+1:0;}
   int st[241],sh[241],top=0;
   for(int x=0;x<=240;x++){int cur=x<240?hist[x]:0,start=x;
-   while(top&&sh[top-1]>=cur){top--;int a=sh[top]*(x-st[top]);if(a>best){best=a;bx=st[top];bw=x-st[top];bh=sh[top];by=y-bh+1;}start=st[top];}
+   while(top&&sh[top-1]>=cur){top--;int w=x-st[top],a=sh[top]*w;if(w>=min_width&&a>best){best=a;bx=st[top];bw=w;bh=sh[top];by=y-bh+1;}start=st[top];}
    st[top]=start;sh[top]=cur;top++;}}
  dead_checks++;
  if(best*4>240*240){dead_bad++;printf("DEAD_SPACE screen=%s area=%.3f box=%d,%d %dx%d\n",screen,best/(240.*240.),bx,by+Y0,bw,bh);}
@@ -390,7 +382,7 @@ static void required_knob_groups(unsigned kind,int part) {
  for(unsigned id=0;id<want;id++){knob_group_checks++;
   if(!(seen>>id&1u)){knob_group_bad++;printf("KNOB_GROUPS kind=%u part=%d unreachable=%s\n",kind,part,ui_original_name(kind,id));}}
 }
-static unsigned audit_frames;
+static unsigned audit_frames, contrast_labels, contrast_candidates;
 static void geo_audit(const char *screen) {
  static unsigned calls;
  if(calls++==0 && getenv("AUDIT_MUTATE_SKIP"))return;
@@ -418,6 +410,13 @@ static void geo_audit(const char *screen) {
    if(sx<0||sx>=240||sy<0||sy>=240||fb[sy*240+sx]!=swap16(e.col))missing++;
   }
   if(expected)audited++;
+  if(expected && !missing && e.contrast>0) {
+   contrast_labels++;
+   if(e.contrast<4.5) {
+    contrast_candidates++;
+    printf("CONTRAST CANDIDATE screen=%s x=%d y=%d ratio=%.2f text=%s\n",screen,e.x,e.y,e.contrast,e.text);
+   }
+  }
   if(expected && !missing && getenv("FWUI_TEXT_TRACE"))
       printf("UI_TEXT\t%s\t%d\t%d\t%s\n", screen, e.x, e.y, e.text);
   if(missing){geo_findings++;printf("GEOMETRY screen=%s text=[%s] at=%d,%d missing=%u/%u\n",screen,e.text,e.x,e.y,missing,expected);}
@@ -436,7 +435,7 @@ int main(void)
         if(view==V_GEN && (part<PART_303A || part>PART_303B)) continue;
         int voices=(view==V_PART && part<NKIT)?NDRUM:1;
         for(int voice=0;voice<voices;voice++) {
-            setup(view,part);
+            setup_walk(view,part);
             if(part<NKIT) ui.sel[part]=(uint8_t)voice;
             build_pages(); int pages=pg.n;
             CHECK(pages>0 && pages<=32);
@@ -458,7 +457,7 @@ int main(void)
         }
     }
     /* A bare V_GLO is not a reachable screen: GLOBAL requires O_LIST and its real rows. */
-    setup(V_HOME,PART_303A);button_tap(B_GLO);
+    setup_walk(V_HOME,PART_303A);button_tap(B_GLO);
     CHECK(ui.view==V_GLO && ui.overlay==O_LIST);
     for(int section=-1;section<6;section++) {
         global_index();
@@ -479,7 +478,7 @@ int main(void)
   if(view==V_GEN && (part<PART_303A || part>PART_303B))continue;
   int voices=(view==V_PART && part<NKIT)?NDRUM:1;
   for(int voice=0;voice<voices;voice++) {
-   setup(view,part);if(part<NKIT)ui.sel[part]=(uint8_t)voice;
+   setup_walk(view,part);if(part<NKIT)ui.sel[part]=(uint8_t)voice;
    build_pages();button_tap(B_SEL);if(ui.overlay!=O_LIST)continue;
    CHECK(ui.list_n>0 && ui.list_n<=LIST_MAX);lists++;
    for(int back=0;back<LIST_MAX;back++){int before=ui.list_sel;list_move(-1);if(ui.list_sel==before)break;}
@@ -501,7 +500,7 @@ int main(void)
  }
 
     for(unsigned kind=0;kind<4;kind++)for(int part=PART_303A;part<=PART_303B;part++) {
-      setup(V_PART,part);
+      setup_walk(V_PART,part);
       CHECK(engine_bass_select_preset(part-PART_303A,kind,0,&proj.sound)==0);
       for(int block=0;block<12;block++){int32_t audio[512];engine_render(audio,256);}
       CHECK(!engine_bass_preset_pending(part-PART_303A));build_pages();int pages=pg.n;
@@ -515,7 +514,7 @@ int main(void)
 
     /* Owner-review routes omitted by the ordinary default-bank traversal. */
     for(unsigned kind=0;kind<4;kind++)for(int part=PART_303A;part<=PART_303B;part++) {
-      setup(V_SEQ,part);
+      setup_walk(V_SEQ,part);
       CHECK(engine_bass_select_preset(part-PART_303A,kind,0,&proj.sound)==0);
       for(int block=0;block<12;block++){int32_t audio[512];engine_render(audio,256);}
       CHECK(!engine_bass_preset_pending(part-PART_303A));build_pages();int pages=pg.n;
@@ -536,13 +535,13 @@ int main(void)
        char name[80];snprintf(name,sizeof name,"engine-seq-%u-part-%d-page-%d",kind,part,page);walkshot(name);geo_audit(name);total++;
       }
     }
-    setup(V_HOME,PART_909);button_tap(B_PLAY);{int32_t audio[512];engine_render(audio,256);}CHECK(seq.playing);
+    setup_walk(V_HOME,PART_909);button_tap(B_PLAY);{int32_t audio[512];engine_render(audio,256);}CHECK(seq.playing);
     {geo_nframe=0;memset(pixel_frame_owner,0,sizeof pixel_frame_owner);presence_nglyph=0;geo_enabled=1;
      memset(blit_hash,0,sizeof blit_hash);memset(cv_tile_valid,0,sizeof cv_tile_valid);ui_frame();
      const char *name="home-playing";walkshot(name);geo_audit(name);total++;
     }
     button_tap(B_PLAY);{int32_t audio[512];engine_render(audio,256);}CHECK(!seq.playing);
-    setup(V_HOME,PART_909);button_tap(B_GLO);CHECK(ui.overlay==O_LIST);
+    setup_walk(V_HOME,PART_909);button_tap(B_GLO);CHECK(ui.overlay==O_LIST);
     ui.list_sel=4;button_tap(B_SEL);CHECK(ui.glo_section==4);
     int clear_row=-1;
     for(int row=0;row<ui.list_n;row++)if(list_rows[row].kind==R_ACT && list_rows[row].a==ACT_CLEAR_PAT)clear_row=row;
@@ -554,12 +553,12 @@ int main(void)
 
     for(int view=0;view<NVIEWS;view++)for(int part=0;part<NPARTS;part++)for(int button=0;button<NB;button++) {
       if(view==V_GLO || (view==V_GEN && (part<PART_303A||part>PART_303B)))continue;
-      setup(view,part);held_btn=ui.btn=1u<<button;ui.help=button+1;
+      setup_walk(view,part);held_btn=ui.btn=1u<<button;ui.help=button+1;
       geo_nframe=0;memset(pixel_frame_owner,0,sizeof pixel_frame_owner);presence_nglyph=0;geo_enabled=1;memset(blit_hash,0,sizeof blit_hash);memset(cv_tile_valid,0,sizeof cv_tile_valid);ui_frame();
       CHECK(ui.help==button+1);char name[80];snprintf(name,sizeof name,"help-view-%d-part-%d-button-%d",view,part,button);walkshot(name);geo_audit(name);total++;
     }
     for(int modal=0;modal<4;modal++) {
-      setup(V_HOME,PART_909);
+      setup_walk(V_HOME,PART_909);
       if(modal==0)ask(ACT_RESET,0,"RESET PROJECT","SAMPLES KEPT; EDITS LOST");
       if(modal==1)say("SAVED",0);
       if(modal==2)say("NEXT: PAT 16",0);
@@ -572,6 +571,11 @@ int main(void)
 
     printf("WALK {\"kind\":\"complete\",\"screens\":%u}\n",total);
     printf("AUDIT {\"kind\":\"complete\",\"screens\":%u}\n",audit_frames);
+    printf("CONTRAST labels=%u below_4_5=%u\n",contrast_labels,contrast_candidates);
+    printf("PALETTE light=%u\n", (unsigned)ui_theme_light);
+    for (unsigned i=0;i<NPALETTES;++i)
+        if (!memcmp(pal, PALETTES[i].c, sizeof pal))
+            printf("PALETTE index=%u\n", i);
     printf("GEOMETRY findings=%u screens=%u\n",geo_findings,total);
     printf("STRIP_PRESENCE checks=%u\n",strip_presence_checks);printf("FAMILY_PRESENCE list=%u synth=%u\n",list_presence_checks,synth_presence_checks);printf("PRESENCE checks=%u missing=%u\n",presence_checks,presence_missing);printf("GLYPH_PIXELS checks=%u missing=%u damaged=%u\n",pixel_checks,pixel_missing,pixel_damaged);
     printf("BATTERY checks=%u missing=%u levels=%u,%u,%u,%u\n",battery_checks,battery_missing,battery_level_seen[0],battery_level_seen[1],battery_level_seen[2],battery_level_seen[3]);

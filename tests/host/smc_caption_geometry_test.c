@@ -43,10 +43,12 @@ int main(void)
     for(int n=0;n<8;n++)for(int row=0;row<4;row++) {
         const char *caption=smc_button_caption((int)note_row[row]+n);
         if(strcmp(caption,"STUT") && strcmp(caption,"SHUF"))continue;
-        const felucca_font_t *font=tw(&FONT_T,caption)<=20?&FONT_T:&FONT_XS;
+        /* The 22 px key spans x+8 through x+29, with text centered at x+19. */
+        const felucca_font_t *font=&FONT_T;
+        CHECK(tw(font,caption)<=22);
         const capm_t *cap=caps(font);
         int y=MAIN_Y+62+row*12+1+(9-(cap->bot-cap->top+1))/2-cap->top;
-        opaque_text(n*30+18-tw(font,caption)/2,y,font,caption,0);verified++;
+        opaque_text(n*30+19-tw(font,caption)/2,y,font,caption,0);verified++;
     }
     CHECK(verified>=9);shot("smc-caption-fx-grid");
     printf("PASS SMC final-frame caption geometry (%u FX labels, %u checks)\n",verified,checks);return 0;

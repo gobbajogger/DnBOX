@@ -2015,8 +2015,7 @@ CK_FN static void ck_chord_text(const ck_chord_input_t *chord, char *text)
                 q = put_s(q, " ");
             q = put_s(q, ck_chord_note_name(pc));
         }
-    if (!shown)
-        put_s(text, "-");
+    *q = 0;
 }
 
 static const uint8_t CK_WI[12] = {0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6};   /* the white key of each pitch class */
@@ -2092,13 +2091,13 @@ uint8_t smk_ck_panel(uint32_t *last, uint32_t force)
     cv_rect(0, 0, 240, 1, C_LINE);
     for (i = 0; i < 4u; i++) {                              /* SCALE CHORD ARP LATCH */
         uint32_t on = i < 3u ? cp->on >> i & 1u : cp->fl & CK_F_LATCH;
-        uint16_t c = i < 3u ? CK_MODE_C[i] : C_AMB;
+        uint16_t c = i < 3u ? CK_MODE_C[i] : RGB(239,196,90);
         int32_t x = 3 + (int32_t)i * 59;
         if (on)
             rbox(x, 4, 55, 13, 4, c);
         else
             rframe(x, 4, 55, 13, 4, dim(c, 7));
-        text_c(x + 27, vc(&FONT_T, 4, 13), &FONT_T, i < 3u ? ck_nm(CK_MODE_N, i) : "LATCH", on ? C_BLACK : dim(c, 11));
+        text_c(x + 27, vc(&FONT_T, 4, 13), &FONT_T, i < 3u ? ck_nm(CK_MODE_N, i) : "LATCH", on ? RGB(16,24,25) : C_WHITE);
         if ((cp->pg & 3u) == i + 1u)                        /* the page on the screen */
             cv_rect(x + 8, 18, 39, 2, C_WHITE);
     }
@@ -2114,7 +2113,7 @@ uint8_t smk_ck_panel(uint32_t *last, uint32_t force)
     q = put_s(put_s(put_s(t, ck_nm(CK_ROOT_N, sp->ck_root)), " "), ck_nm(CK_SCALE_N, sp->ck_scale));
     if (sp->ck_snap)
         put_s(q, " FILTER");
-    cv_text(114, vc(&FONT_XS, 22, 12), &FONT_XS, t, cp->on & CK_M_SCALE ? CK_MODE_C[0] : C_DIM);
+    cv_text(114, vc(&FONT_XS, 22, 12), &FONT_XS, t, cp->on & CK_M_SCALE ? C_WHITE : C_DIM);
     {
         const felucca_font_t *font = &FONT_B;
         ck_chord_text(&chord, t);
@@ -2122,7 +2121,7 @@ uint8_t smk_ck_panel(uint32_t *last, uint32_t force)
             font = &FONT_XS;
         if (tw(font, t) > 122)
             font = &FONT_T;
-        cv_text(114, vc(font, 35, 15), font, t, chord.pcs ? CK_MODE_C[1] : C_DIM);
+        cv_text(114, vc(font, 35, 15), font, t, chord.pcs ? C_WHITE : C_DIM);
     }
     q = put_s(t, latched ? "LATCH " : "");
     if ((cp->on & CK_M_CHORD) && (sp->ck_x2 >> 4))
@@ -2136,12 +2135,28 @@ uint8_t smk_ck_panel(uint32_t *last, uint32_t force)
         q = put_i(put_s(q, " HUM"), sp->ck_x1 >> 3 & 7u);
     if (rh)
         put_s(put_s(q, " "), ck_nm(CK_RHY_N, rh));
-    cv_text(4, vc(&FONT_XS, 61, 12), &FONT_XS, t, arp ? CK_MODE_C[2] : C_DIM);
+    cv_text(4, vc(&FONT_XS, 61, 12), &FONT_XS, t, arp ? C_WHITE : C_DIM);
     for (i = 0; i < len && arp; i++)                        /* the steps: hits, rests, the step now */
         cv_rect(4 + (int32_t)i * 8, 76, 5, 4, i + 1u == pos ? C_WHITE : ck_rhy_hit(rh, i) ? dim(CK_MODE_C[2], 9) : C_LINE);
     return 1u;
 }
 /* The stage settings and a plain keybed. The keybed plays MIDI; its colours do not encode field values. */
+static void ck_draw_field(uint32_t pg, uint32_t n, uint32_t selected, uint32_t value)
+{
+    char t[12];
+    uint32_t field = CK_PAGE_FIELDS[pg][n];
+    uint32_t rows = pg == 2u ? 5u : 2u;
+    int32_t x = n < rows ? 4 : 124;
+    int32_t row = (int32_t)(n < rows ? n : n - rows);
+    int32_t y = pg == 2u ? 2 + row * 12 : 8 + row * 30;
+    int32_t h = pg == 2u ? 12 : 20;
+    int focused = field == selected;
+    if (focused)
+        cv_rect(x, y + 3, 2, h - 6, C_WHITE);
+    cv_text(x + 3, vc(&FONT_T, y, h), &FONT_T, ck_nm(CK_FLD_N, field), C_GRAY);
+    text_r(x + 109, vc(&FONT_XS, y, h), &FONT_XS, ck_val_txt(field, value, t), C_WHITE);
+}
+
 #if X0X_UI_SMALL_CANVAS
 static void ck_page_snapshot(ck_page_scene *scene)
 {
@@ -2158,20 +2173,12 @@ static void ck_page_snapshot(ck_page_scene *scene)
 static void ck_page_draw(const ck_page_scene *scene, unsigned band)
 {
     uint32_t pg = (scene->pg & 3u) - 1u;
-    uint16_t c = CK_MODE_C[pg];
     if (band == 0u) {
-        char t[12];
         uint32_t count = pg == 2u ? 9u : 4u;
-        for (uint32_t n = 0; n < count; ++n) {
-            uint32_t f = CK_PAGE_FIELDS[pg][n];
-            int32_t fx = 4 + (int32_t)(n / 5u) * 120, fy = 2 + (int32_t)(n % 5u) * 12;
-            const char *nm = ck_nm(CK_FLD_N, f);
-            if (f == (uint32_t)scene->pg >> 4)
-                rbox(fx - 2, fy, 116, 12, 3, dim(c, 4));
-            cv_text(fx, vc(&FONT_T, fy, 12), &FONT_T, nm, C_GRAY);
-            cv_text(fx + 44, vc(&FONT_XS, fy, 12), &FONT_XS, ck_val_txt(f, scene->value[n], t), C_WHITE);
-        }
+        for (uint32_t n = 0; n < count; ++n)
+            ck_draw_field(pg, n, (uint32_t)scene->pg >> 4, scene->value[n]);
     } else {
+        uint16_t c = CK_MODE_C[pg];
         uint16_t col[CK_NKEY];
         for (uint32_t k = 0; k < CK_NKEY; ++k)
             col[k] = CK_BIT(scene->keys, k) ? c : CK_BLK(k) ? RGB(25, 25, 25) : RGB(60, 60, 60);
@@ -2181,19 +2188,11 @@ static void ck_page_draw(const ck_page_scene *scene, unsigned band)
 static void ck_page_draw(void)
 {
     CK_BASE;
-    char t[12];
     uint16_t col[CK_NKEY];
     uint32_t pg = (cp->pg & 3u) - 1u, k, n, count = pg == 2u ? 9u : 4u;
     uint16_t c = CK_MODE_C[pg];
-    for (n = 0; n < count; n++) {
-        uint32_t f = CK_PAGE_FIELDS[pg][n];
-        int32_t fx = 4 + (int32_t)(n / 5u) * 120, fy = 2 + (int32_t)(n % 5u) * 12;
-        const char *nm = ck_nm(CK_FLD_N, f);
-        if (f == (uint32_t)cp->pg >> 4)
-            rbox(fx - 2, fy, 116, 12, 3, dim(c, 4));
-        cv_text(fx, vc(&FONT_T, fy, 12), &FONT_T, nm, C_GRAY);
-        cv_text(fx + 44, vc(&FONT_XS, fy, 12), &FONT_XS, ck_val_txt(f, ck_get(f), t), C_WHITE);
-    }
+    for (n = 0; n < count; n++)
+        ck_draw_field(pg, n, (uint32_t)cp->pg >> 4, ck_get(CK_PAGE_FIELDS[pg][n]));
     for (k = 0; k < CK_NKEY; k++)
         col[k] = CK_BIT(cp->keys, k) ? c : CK_BLK(k) ? RGB(25, 25, 25) : RGB(60, 60, 60);
     ck_kbd(10, 76, 10, 46, CK_NKEY, col);

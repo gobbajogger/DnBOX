@@ -38,7 +38,6 @@ static void break_layout_main(int band)
         ui.outline_ok=(uint8_t)engine_brk_outline_snapshot(0,ui.outline,232,&ui.outline_revision);
         ui.outline_slot=bp->slot_a;
     }
-    night_panel(3,24-off,234,118,0);
     /* Eight real A-owned slices. Labels have a separate ink band below80. */
     for(int c=0;c<8;c++){
         int local=page*8+c,x=9+c*222/8,w=(c+1)*222/8-c*222/8;
@@ -84,7 +83,8 @@ static void break_layout_footer(void)
     if(count<1)count=1;
     for(int i=0;i<16;i++){
         int x=sequence?64+i*10:9+i*14,on=(bp->steps>>i)&1u;char t[4];
-        put_i(t,i+1);text_c(x+5,vc(&FONT_T,(sequence?211:214)-KNOB_Y,9),&FONT_T,t,C_GRAY);
+        /* SEQ's 10 px columns: number the beat starts (1 5 9 13), not 10-16 jammed together */
+        put_i(t,i+1);if(!sequence || !(i&3))text_c(x+5,vc(&FONT_T,(sequence?211:214)-KNOB_Y,9),&FONT_T,t,C_GRAY);
         if(bp->slice[i])put_i(t,(bp->slice[i]-1)%count+1);else put_s(t,"-");
         text_c(x+5,vc(&FONT_T,(sequence?219:224)-KNOB_Y,9),&FONT_T,t,bp->slice[i]?(on?C_HI:C_DIM):C_DIM);
         if(!sequence)cv_rect(x,234-KNOB_Y,11,4,i==ph?C_WHITE:on?part_col():C_LINE);

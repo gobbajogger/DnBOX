@@ -19,8 +19,13 @@ static int force_frames = 1, report_frames;
     fprintf(stderr, "FAIL %s line=%d owner=%d bank=%d theme=%d\n", tag, __LINE__, \
             bidx(), engine_bass_bank(bidx()), ui_theme_light); } } while (0)
 static uint16_t pixel(int x, int y) { return fb[y * 240 + x]; }
+static uint16_t ordinary_note(void)
+{
+    return swap16(dim(part_col(), ui_theme_light ? 14 : 9));
+}
+
 static const uint8_t chord_notes[] = {48, 52, 55, 60, 64, 72};
-static const int chord_y[] = {131, 115, 103, 83, 67, 35};
+static const int chord_y[] = {137, 118, 104, 81, 63, 26};
 static const int column_x[] = {36,48,60,72,87,99,111,123,138,150,162,174,189,201,213,225};
 
 static void render(const char *tag)
@@ -68,10 +73,16 @@ static void prime(int owner, int bank, int light)
 
 static void check_backdrop(void)
 {
-    /* Range 48..72: a C# row is split into the short black-key shape. */
-    EXPECT(pixel(6, 126) == swap16(C_LINE), "SEQ_KEYBOARD_BLACK_KEY_MISSING");
-    EXPECT(pixel(21, 126) == swap16(C_GRAY), "SEQ_KEYBOARD_KEY_MISSING");
-    EXPECT(pixel(6, 130) == swap16(C_GRAY), "SEQ_KEYBOARD_WHITE_KEY_MISSING");
+    /* Range 48..72: C# is a short black key, with white behind it. */
+    if (ui.view == V_SEQ && !arp_seq_page()) {
+        EXPECT(pixel(20, 132) == swap16(ROLL_KEY_BLACK), "SEQ_KEYBOARD_BLACK_KEY_MISSING");
+        EXPECT(pixel(7, 132) == swap16(ROLL_KEY_WHITE), "SEQ_KEYBOARD_KEY_MISSING");
+        EXPECT(pixel(20, 137) == swap16(ROLL_KEY_WHITE), "SEQ_KEYBOARD_WHITE_KEY_MISSING");
+    } else {
+        EXPECT(pixel(6, 126) == swap16(C_LINE), "SEQ_KEYBOARD_BLACK_KEY_MISSING");
+        EXPECT(pixel(21, 126) == swap16(C_GRAY), "SEQ_KEYBOARD_KEY_MISSING");
+        EXPECT(pixel(6, 130) == swap16(C_GRAY), "SEQ_KEYBOARD_WHITE_KEY_MISSING");
+    }
     EXPECT(pixel(86, 25) == swap16(C_DIM), "SEQ_BEAT_RAIL_MISSING");
     EXPECT(pixel(98, 25) == swap16(C_LINE), "SEQ_STEP_RAIL_MISSING");
 }
@@ -84,9 +95,9 @@ static void check_basic(int owner, int bank, int light)
     bp->step[4] = (bstep_t){60, G_NOTE | BS_ACCENT, 96};
     bp->step[8] = (bstep_t){72, G_NOTE, 96};
     render("seq"); check_backdrop();
-    EXPECT(pixel(40, 131) == swap16(dim(part_col(), 9)), "SEQ_LOW_NOTE_MISSING");
-    EXPECT(pixel(91, 83) == swap16(part_col()), "SEQ_ACCENT_MISSING");
-    EXPECT(pixel(142, 35) == swap16(dim(part_col(), 9)), "SEQ_HIGH_NOTE_MISSING");
+    EXPECT(pixel(40, 137) == ordinary_note(), "SEQ_LOW_NOTE_MISSING");
+    EXPECT(pixel(91, 81) == swap16(part_col()), "SEQ_ACCENT_MISSING");
+    EXPECT(pixel(142, 26) == ordinary_note(), "SEQ_HIGH_NOTE_MISSING");
     EXPECT(pixel(91, 25) != swap16(dim(part_col(), 2)), "STOPPED_PLAYHEAD");
     bpart_t saved = *bp;
     button_tap(B_ARP);
@@ -121,9 +132,9 @@ static void check_chord(int owner, int bank, int light)
     memcpy(saved_lanes, proj.arr.lane, sizeof saved_lanes);
     render("chord"); check_backdrop();
     for (unsigned n = 0; n < 6; ++n) {
-        EXPECT(pixel(40, chord_y[n]) == swap16(dim(part_col(), 9)), "CHORD_PITCH_MISSING");
-        EXPECT(pixel(52, chord_y[n]) == swap16(dim(part_col(), 9)), "CHORD_TIE_MISSING");
-        EXPECT(pixel(54, chord_y[n]) != swap16(dim(part_col(), 9)), "CHORD_RELEASE_OVERDRAW");
+        EXPECT(pixel(40, chord_y[n]) == ordinary_note(), "CHORD_PITCH_MISSING");
+        EXPECT(pixel(52, chord_y[n]) == ordinary_note(), "CHORD_TIE_MISSING");
+        EXPECT(pixel(54, chord_y[n]) != ordinary_note(), "CHORD_RELEASE_OVERDRAW");
     }
     EXPECT(!memcmp(cur_pat(), &saved_pattern, sizeof saved_pattern), "SEQ_DRAW_CHANGED_PATTERN");
     EXPECT(!memcmp(proj.arr.lane, saved_lanes, sizeof saved_lanes), "SEQ_DRAW_CHANGED_CHORDS");
@@ -166,13 +177,13 @@ static void check_chord_boundaries(int owner, int wrap)
     bp->step[wrap ? 0 : 16] = (bstep_t){127, G_TIE, 96};
     render(wrap ? "loop-out" : "page-out");
     for (unsigned n = 0; n < 6; ++n)
-        EXPECT(pixel(236, chord_y[n]) == swap16(dim(part_col(), 9)), "CHORD_RIGHT_CONTINUATION_MISSING");
+        EXPECT(pixel(236, chord_y[n]) == ordinary_note(), "CHORD_RIGHT_CONTINUATION_MISSING");
     if (!wrap) button_tap(B_OCTUP);
     CHECK(ui.spage == !wrap);
     render(wrap ? "loop-in" : "page-in");
     for (unsigned n = 0; n < 6; ++n) {
-        EXPECT(pixel(30, chord_y[n]) == swap16(dim(part_col(), 9)), "CHORD_LEFT_CONTINUATION_MISSING");
-        EXPECT(pixel(40, chord_y[n]) == swap16(dim(part_col(), 9)), "CHORD_ORIGIN_LOST");
+        EXPECT(pixel(30, chord_y[n]) == ordinary_note(), "CHORD_LEFT_CONTINUATION_MISSING");
+        EXPECT(pixel(40, chord_y[n]) == ordinary_note(), "CHORD_ORIGIN_LOST");
     }
 }
 
@@ -187,15 +198,15 @@ static void check_sparse_validation(void)
     for (unsigned n = 0; n < sizeof invalid; ++n) {
         proj.arr.lane[lane].val[0] = invalid[n];
         render("chord-valid-prefix");
-        /* Only C3/E3 remain. Their padded 14-semitone viewport ends at C4. */
-        EXPECT(pixel(40, 123) == swap16(dim(part_col(), 9)), "INVALID_CHORD_CHANGED_BOUNDS");
-        EXPECT(pixel(40, 91) == swap16(dim(part_col(), 9)), "VALID_CHORD_PREFIX_LOST");
+        /* Only C3/E3 remain. The octave centers on D3. */
+        EXPECT(pixel(40, 97) == ordinary_note(), "INVALID_CHORD_CHANGED_BOUNDS");
+        EXPECT(pixel(40, 61) == ordinary_note(), "VALID_CHORD_PREFIX_LOST");
     }
     for (int step = 0; step < 16; ++step) bp->step[step].flags = G_TIE;
     render("orphan-ties");
     unsigned notes = 0;
     for (int y = 20; y < 142; ++y) for (int x = 36; x < 240; ++x)
-        notes += pixel(x, y) == swap16(dim(part_col(), 9));
+        notes += pixel(x, y) == ordinary_note();
     EXPECT(notes == 0, "ORPHAN_CHORD_INVENTED_NOTE");
 }
 
@@ -208,9 +219,9 @@ static void reach_step(int owner, int target)
     CHECK(0 && "sequencer did not reach the requested step");
 }
 
-static void check_playback(int owner)
+static void check_playback(int owner, int bank, int light)
 {
-    prime(owner, ORIGINAL_SOUND_JUNO, 0);
+    prime(owner, bank, light);
     seq.ppat[ui.part] = 9;
     seq.ppat[PART_303A + (owner ^ 1)] = 11;
     bpart_t *bp = &cur_pat()->bass[owner];
@@ -223,19 +234,27 @@ static void check_playback(int owner)
     reach_step(owner, 4);
     CHECK(seq.ppat[ui.part] == 9 && eng_step[TRK_BASS0 + (owner ^ 1)] != 4);
     render("wide-playing-rest");
+    EXPECT(pixel(91, 20) == swap16(C_WHITE), "REST_PLAYHEAD_MARKER_MISSING");
     for (int y = 33; y < 57; ++y) {
         EXPECT(pixel(86, y) == swap16(C_DIM), "WIDE_BEAT_RAIL_LOST");
         EXPECT(pixel(98, y) == swap16(C_LINE), "WIDE_STEP_RAIL_LOST");
         EXPECT(pixel(91, y) == swap16(dim(part_col(), 2)), "REAL_REST_PLAYHEAD_MISSING");
     }
+    memcpy(before_fb, fb, sizeof fb);
     reach_step(owner, 5);
     render("wide-next-step");
+    for (int y = 24; y <= 139; ++y)
+        EXPECT(!memcmp(fb+240*y+3, before_fb+240*y+3, 26*sizeof *fb),
+               "PLAYHEAD_MOVED_KEYBOARD");
+    EXPECT(pixel(103, 20) == swap16(C_WHITE), "PLAYHEAD_MARKER_DID_NOT_ADVANCE");
+    EXPECT(pixel(91, 20) != swap16(C_WHITE), "OLD_PLAYHEAD_MARKER_RETAINED");
     EXPECT(pixel(103, 40) == swap16(dim(part_col(), 2)), "PLAYHEAD_DID_NOT_ADVANCE");
     EXPECT(pixel(91, 40) != swap16(dim(part_col(), 2)), "OLD_PLAYHEAD_RETAINED");
     button_tap(B_PLAY);
     { int32_t audio[512]; engine_render(audio, 256); }
     CHECK(!seq.playing);
     render("wide-stopped");
+    EXPECT(pixel(103, 20) != swap16(C_WHITE), "STOPPED_PLAYHEAD_MARKER_RETAINED");
     EXPECT(pixel(103, 40) != swap16(dim(part_col(), 2)), "STOPPED_PLAYHEAD_RETAINED");
 }
 
@@ -277,9 +296,9 @@ static void check_arp_isolation(int owner, int bank, int light)
     *page_of(V_SEQ) = 3; build_pages();
     CHECK(arp_seq_page());
     render("arp"); check_backdrop();
-    EXPECT(pixel(40, 83) == swap16(dim(part_col(), 9)), "ARP_ROOT_STEP_MISSING");
-    EXPECT(pixel(91, 35) == swap16(dim(part_col(), 9)), "ARP_HIGH_STEP_MISSING");
-    EXPECT(pixel(142, 131) == swap16(dim(part_col(), 9)), "ARP_LOW_STEP_MISSING");
+    EXPECT(pixel(40, 83) == ordinary_note(), "ARP_ROOT_STEP_MISSING");
+    EXPECT(pixel(91, 35) == ordinary_note(), "ARP_HIGH_STEP_MISSING");
+    EXPECT(pixel(142, 131) == ordinary_note(), "ARP_LOW_STEP_MISSING");
     memcpy(before_fb, fb, sizeof fb);
     seed_chord(0, 6);
     render("arp-pattern-chord-control");
@@ -295,6 +314,7 @@ static void check_arp_isolation(int owner, int bank, int light)
         if (!engine_arp_view(owner, &current, &age) || age >= 250 || current == first) continue;
         CHECK(current < 16);
         render(moves ? "arp-moving" : "arp-started");
+        EXPECT(pixel(column_x[current] + 4, 20) == swap16(C_WHITE), "ARP_PLAYHEAD_MARKER_MISSING");
         EXPECT(pixel(column_x[current] + 4, 25) == swap16(dim(part_col(), 2)), "ARP_REAL_PLAYHEAD_MISSING");
         if (moves) EXPECT(pixel(column_x[first] + 4, 25) != swap16(dim(part_col(), 2)), "ARP_OLD_PLAYHEAD_RETAINED");
         first = current; ++moves;
@@ -303,6 +323,7 @@ static void check_arp_isolation(int owner, int bank, int light)
     for (int n = 0; n < 60; ++n) { int32_t audio[512]; engine_render(audio, 256); }
     CHECK(engine_arp_view(owner, &current, &age) && current == first && age >= 250);
     render("arp-stale");
+    EXPECT(pixel(column_x[current] + 4, 20) != swap16(C_WHITE), "ARP_STALE_MARKER_RETAINED");
     EXPECT(pixel(column_x[current] + 4, 25) != swap16(dim(part_col(), 2)), "ARP_STALE_PLAYHEAD_RETAINED");
     arp_setting(owner, ARP_F_ON, 0); render("arp-off");
     for (int step = 0; step < 16; ++step)
@@ -325,6 +346,182 @@ static void check_dense_chords(void)
         EXPECT(pixel(column_x[step] + 4, chord_y[n]) == swap16(step & 1 ? dim(part_col(), 9) : part_col()), "DENSE_CHORD_PITCH_MISSING");
 }
 
+static void check_keyboard_window(void)
+{
+    prime(0, ORIGINAL_SOUND_SYNTHONE, 0);
+    bpart_t *bp = &cur_pat()->bass[0];
+    bp->step[0] = (bstep_t){48,G_NOTE,96};
+    render("single-note-octave");
+    EXPECT(pixel(40, 79) == ordinary_note(), "SINGLE_NOTE_OCTAVE_CENTER");
+
+    bp->step[8] = (bstep_t){60,G_NOTE,96};
+    render("one-octave");
+    EXPECT(pixel(40, 133) == ordinary_note(), "OCTAVE_BOTTOM_NOTE");
+    EXPECT(pixel(142, 26) == ordinary_note(), "OCTAVE_TOP_NOTE");
+    EXPECT(pixel(27, 133) == swap16(ROLL_KEY_WHITE), "OCTAVE_BOTTOM_TICK");
+    EXPECT(pixel(27, 26) == swap16(ROLL_KEY_WHITE), "OCTAVE_TOP_TICK");
+    EXPECT(pixel(7, 135) == swap16(ROLL_KEY_WHITE), "BOTTOM_KEY_TOO_SHORT");
+
+    bp->step[8].note = 84;
+    render("three-octaves");
+    EXPECT(pixel(40, 138) == ordinary_note(), "WIDE_RANGE_BOTTOM_NOTE");
+    EXPECT(pixel(142, 26) == ordinary_note(), "WIDE_RANGE_TOP_NOTE");
+
+    bp->step[8].note = 104;
+    render("last-uncompressed-keyboard");
+    EXPECT(pixel(40, 139) == ordinary_note(), "WIDE_BOTTOM_NOTE_OFF_KEYBOARD");
+    EXPECT(pixel(27, 139) == swap16(ROLL_KEY_WHITE), "WIDE_BOTTOM_TICK_OFF_KEYBOARD");
+    EXPECT(pixel(27, 140) != swap16(ROLL_KEY_WHITE), "WIDE_TICK_OVERDREW_KEYBOARD");
+
+    bp->step[0].note = 0;
+    bp->step[8].flags = G_REST;
+    render("lowest-midi-octave");
+    EXPECT(pixel(40, 133) == ordinary_note(), "LOWEST_MIDI_NOTE");
+    bp->step[0].note = 127;
+    render("highest-midi-octave");
+    EXPECT(pixel(40, 26) == ordinary_note(), "HIGHEST_MIDI_NOTE");
+}
+
+static void check_adaptive_chord(int owner, int light)
+{
+    prime(owner, ORIGINAL_SOUND_SYNTHONE, light);
+    bpart_t *bp = &cur_pat()->bass[owner];
+    const uint8_t adjacent[] = {48,49,50,51,52,53};
+    bp->len = 32;
+    bp->step[0] = (bstep_t){48,G_NOTE,96};
+    bp->step[8] = (bstep_t){96,G_NOTE,96};
+    CHECK(held_chord_set(proj.arr.lane, seq.ppat[ui.part], owner, 0, adjacent, 6));
+    render("wide-adjacent-chord");
+    int runs = 0, in_note = 0;
+    for (int y = 22; y < 140; ++y) {
+        int hit = pixel(40,y) == ordinary_note();
+        runs += hit && !in_note;
+        in_note = hit;
+    }
+    EXPECT(runs == 6, "ADJACENT_CHORD_TONES_MERGED");
+    for (int y = 24; y < 140; ++y) {
+        if (pixel(40,y) == ordinary_note() || pixel(142,y) == ordinary_note())
+            EXPECT(pixel(27,y) == swap16(ROLL_KEY_WHITE), "CHORD_KEY_MARK_MISSING");
+        else
+            EXPECT(pixel(27,y) == swap16(ROLL_KEY_BLACK), "UNUSED_KEY_MARK_PAINTED");
+    }
+    memcpy(before_fb, fb, sizeof fb);
+    bp->step[16] = (bstep_t){2,G_NOTE,96};
+    render("off-page-extreme");
+    EXPECT(!memcmp(before_fb+240*20,fb+240*20,240*116*sizeof *fb), "OFF_PAGE_PITCH_CHANGED_ROLL");
+
+    const uint8_t extremes[] = {0,1,2,3,4,5};
+    bp->step[0].note = 0;
+    bp->step[8].note = 127;
+    CHECK(held_chord_set(proj.arr.lane, seq.ppat[ui.part], owner, 0, extremes, 6));
+    render("full-range-chord");
+    runs = in_note = 0;
+    for (int y = 22; y < 140; ++y) {
+        int hit = pixel(40,y) == ordinary_note();
+        runs += hit && !in_note;
+        in_note = hit;
+    }
+    EXPECT(runs == 6, "FULL_RANGE_CHORD_TONES_MERGED");
+}
+
+static void check_keyboard_palettes(void)
+{
+    prime(0, ORIGINAL_SOUND_SYNTHONE, 0);
+    bpart_t *bp = &cur_pat()->bass[0];
+    const uint8_t tones[] = {48,49,50,51,52,53};
+    bp->step[0] = (bstep_t){48,G_NOTE,96};
+    CHECK(held_chord_set(proj.arr.lane, seq.ppat[ui.part], 0, 0, tones, 6));
+    for (unsigned i = 0; i < NPALETTES; ++i) {
+        palette_set(i);
+        bp->transpose = 24;
+        render(PALETTES[i].name);
+        /* The range is 45..57. C3's key is white at its note-bar center. */
+        int center = 106;
+        EXPECT(pixel(20, center) == swap16(ROLL_KEY_WHITE), "KEYBOARD_NATURAL_SHAPE");
+        EXPECT(pixel(40, center) == ordinary_note(), "KEYBOARD_NATURAL_NOTE");
+        bp->transpose = 25;
+        render("transposed-chord");
+        EXPECT(pixel(20, center) == swap16(ROLL_KEY_BLACK), "KEYBOARD_TRANSPOSED_SHARP_SHAPE");
+        EXPECT(pixel(40, center) == ordinary_note(), "KEYBOARD_TRANSPOSE_MOVED_BAR");
+    }
+}
+
+static void check_full_scale_dense(void)
+{
+    prime(1, ORIGINAL_SOUND_SYNTHONE, 1);
+    bpart_t *bp = &cur_pat()->bass[1];
+    for (int step = 0; step < 16; ++step) {
+        uint8_t tones[6];
+        for (int i = 0; i < 6; ++i)
+            tones[i] = step * 8 + i + 2;
+        bp->step[step] = (bstep_t){tones[0],G_NOTE,96};
+        CHECK(held_chord_set(proj.arr.lane, seq.ppat[ui.part], 1, step, tones, 6));
+    }
+    render("chromatic-density");
+    int root_y[16] = {0};
+    for (int step = 0; step < 16; ++step) {
+        int rows = 0;
+        for (int y = 22; y < 142; ++y) {
+            uint16_t c = pixel(column_x[step]+4, y);
+            if (c == ordinary_note() || c == swap16(C_WHITE)) {
+                root_y[step] = y;
+                ++rows;
+            }
+        }
+        EXPECT(rows == 6, "DENSE_KEY_ROWS_COLLIDED");
+    }
+    bp->step[0].flags |= BS_ACCENT;
+    held_keys = 1u << WHITE_KEY[0]; ++now_ms; input();
+    CHECK(ui.held_step == 0);
+    render("dense-held-accent");
+    unsigned focus = 0, secondary = 0, accents = 0;
+    for (int y = 22; y < 142; ++y) {
+        uint16_t c = pixel(40, y);
+        focus += c == swap16(C_WHITE);
+        secondary += c == ordinary_note();
+        accents += (c == swap16(C_WHITE) || c == ordinary_note()) &&
+                   pixel(37, y) == swap16(part_col());
+    }
+    EXPECT(focus == 3 && secondary == 3, "DENSE_HELD_CHORD_MERGED");
+    EXPECT(accents == 6, "DENSE_HELD_ACCENT_MISSING");
+
+    /* Maximize recorded bars, lock notches and slide connectors in one frame. */
+    int lock = motion_alloc(proj.arr.lane, seq.ppat[ui.part], ui.part, T_MIX, ui.part, MX_LEVEL);
+    CHECK(lock >= 0);
+    for (int step = 0; step < 16; ++step)
+        proj.arr.lane[lock].val[step] = (uint8_t)(64 + step);
+    CHECK(lock_of(PR(R_ENG, T_MIX, PART_303B, MX_LEVEL), 0) == 64);
+    CHECK(lock_marks(-1, -1, 0) == UINT16_MAX);
+    render("dense-held-lock");
+    memcpy(before_fb, fb, sizeof fb);
+    for (int step = 0; step < 16; ++step)
+        bp->step[step].flags |= BS_SLIDE;
+    render("dense-held-lock-slide");
+    for (int step = 0; step < 16; ++step) {
+        unsigned notes = 0;
+        for (int y = 22; y < 142; ++y) {
+            uint16_t ink = pixel(column_x[step] + 4, y);
+            if (ink != ordinary_note() && ink != swap16(C_WHITE)) continue;
+            ++notes;
+            int edge = column_x[step] + SEQ_CELL_W - 1;
+            uint16_t notch = ink == swap16(C_WHITE) ? swap16(part_col()) : swap16(C_WHITE);
+            EXPECT(before_fb[240 * y + edge] == notch, "DENSE_LOCK_NOTCH_MISSING");
+        }
+        EXPECT(notes == 6, "DENSE_LOCK_SLIDE_LOST_NEIGHBOR_BAR");
+        if (step < 15) {
+            unsigned connector = 0;
+            for (int y = root_y[step + 1] + 1; y < root_y[step]; ++y)
+                for (int x = column_x[step] + SEQ_CELL_W - 1; x <= column_x[step + 1]; ++x)
+                    connector += pixel(x,y) != before_fb[240 * y + x];
+            EXPECT(connector > 0, "DENSE_SLIDE_CONNECTOR_MISSING");
+        }
+    }
+    int slide_end = column_x[15] + SEQ_CELL_W + 2;
+    EXPECT(pixel(slide_end, root_y[15] + 2) == swap16(C_WHITE), "DENSE_RIGHT_EDGE_SLIDE_MISSING");
+    EXPECT(pixel(239, root_y[15] + 2) == before_fb[240 * (root_y[15] + 2) + 239],
+           "DENSE_RIGHT_EDGE_RAIL_OVERDRAWN");
+}
+
 int main(int argc, char **argv)
 {
     report_frames = argc > 1;
@@ -332,16 +529,18 @@ int main(int argc, char **argv)
     for (int owner = 0; owner < 2; ++owner) {
         for (int bank = 0; bank < 4; ++bank) for (int light = 0; light < 2; ++light) {
             check_basic(owner, bank, light);
+            check_playback(owner, bank, light);
             if (bank >= 2) check_chord(owner, bank, light);
         }
+        check_adaptive_chord(owner, 0); check_adaptive_chord(owner, 1);
         check_chord_boundaries(owner, 0); check_chord_boundaries(owner, 1);
-        check_playback(owner);
         for (int light = 0; light < 2; ++light) {
             check_arp_isolation(owner, ORIGINAL_SOUND_SYNTHONE, light);
             check_arp_isolation(owner, ORIGINAL_SOUND_JUNO, light);
         }
     }
     check_sparse_validation(); check_slide_without_destination(); check_dense_chords();
+    check_keyboard_window(); check_keyboard_palettes(); check_full_scale_dense();
     printf("%s ui-seq-piano-roll %u checks, %u failures\n", failures ? "FAIL" : "PASS", expectations, failures);
     return failures != 0;
 }

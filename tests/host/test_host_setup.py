@@ -106,6 +106,11 @@ pathlib.Path(sys.argv[sys.argv.index("-o") + 1]).write_text("simulator")
         self.assertTrue((self.root / "build/host/custom").is_file())
         self.assertIn("host: build/host/x0x_host", result.stdout)
 
+    def test_compact_synth_defines_the_selected_backend(self):
+        self.assertEqual(self.run_builder(X0X_S1C="1").returncode, 0)
+        argv = json.loads((self.root / "compile.json").read_text())["argv"]
+        self.assertIn("-DX0X_S1C=1", argv)
+
     def test_default_output(self):
         self.assertEqual(self.run_builder().returncode, 0)
         self.assertTrue((self.root / "build/host/x0x_host").is_file())

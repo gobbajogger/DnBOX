@@ -59,7 +59,7 @@ def inspect_screen(screen):
         if len(gs)>1: checks['2']['failures'].append({'reason':'duplicate-glyph-and-typed-ref','ref':ref,'glyphType':typ})
     # Semantic route observed inside actual renderer, not duplicate-ref fiction.
     for g in glyphs:
-        if g.get('name')=='Pitch' and g['glyphType']=='tuning-fork':
+        if g.get('name')=='Pitch' and g['glyphType'] in ('tuning-fork','tune-contour'):
             checks['2']['failures'].append({'reason':'pitch-ratio-misrepresented-as-tune-fork','ref':g['ref'],'bbox':g.get('bbox')})
     has_final=any(e['kind']=='finaltext' for e in events)
     texts = [e for e in events if e['kind']==('finaltext' if has_final else 'text') and e.get('pixels',0)>0 and (not has_final or e.get('finalFrameMatchRatio',0)>=.90)]

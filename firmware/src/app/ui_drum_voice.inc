@@ -14,125 +14,129 @@ static const char *dv_voice_name(int t, int v)
     if (t == T_808 && v >= 7) v=DV_808_TAIL[v-7];
     return DV_VOICE_NAMES[v];
 }
+
+/* The lower graph's identity ("KICK 808/1"); its small role icon hugs the text. */
+static UI_DRAW char *dv_identity(char *label,int t,int v)
+{
+    put_i(put_s(put_s(label,dv_voice_name(t,v)),t==T_808?" 808/":" 909/"),v+1);
+    return label;
+}
+#define DV_ROLE_ICON_X(w) ((w)-8)    /* icon centre (x+33) 14 px after text ending at 11+w */
 static void dv_full_title(char *t, int part, int v)
 {
     put_s(put_s(t, part == PART_808 ? "808 " : "909 "), dv_voice_name(part == PART_808 ? T_808 : T_909, v));
 }
 
-/* Lossless coordinate stream: exact multiples of 100 in 800..13500
- * use one byte; every other authored 15-bit coordinate uses two bytes.
- * This is an exact representation, not geometric quantisation. */
+/* Path coordinates are lossless. Bytes 0–127 encode multiples of 100 from
+ * 800 through 13500. Bytes 128–213 start literal 15-bit coordinates. Bytes
+ * 224–255 select repeated coordinates in the dictionary. */
+static const uint16_t DV_XY_DICT[32] = {
+    14500, 15500, 16000, 17500, 18000, 855, 1014, 1269, 1986, 2814, 3531, 3786, 3945, 18500, 9250, 16800,
+    2175, 6750, 8350, 13750, 15000, 16250, 17800, 5181, 6775, 8850, 14150, 14650, 19500, 1150, 1406, 1571,
+};
 static const uint8_t DV_XY_PACKED[] = {
     17, 48, 142, 141, 148, 194, 146, 242, 147, 142, 150, 243, 146, 69, 60, 144,
-    229, 157, 201, 143, 112, 160, 158, 141, 228, 163, 15, 140, 67, 87, 19, 92,
-    137, 90, 97, 136, 127, 102, 135, 252, 107, 12, 112, 135, 252, 117, 136, 127,
-    122, 137, 90, 127, 19, 182, 223, 140, 67, 185, 96, 141, 228, 188, 62, 143,
-    112, 191, 122, 144, 229, 195, 20, 146, 69, 199, 12, 147, 142, 203, 97, 148,
-    194, 208, 20, 48, 199, 74, 55, 190, 128, 60, 181, 182, 63, 107, 64, 164,
-    34, 63, 62, 60, 146, 142, 55, 17, 48, 17, 48, 188, 40, 46, 187, 146,
-    153, 139, 185, 219, 68, 183, 31, 161, 63, 124, 163, 251, 175, 107, 165, 178,
-    102, 90, 166, 133, 165, 178, 80, 163, 251, 158, 209, 161, 63, 156, 21, 68,
-    154, 94, 153, 139, 58, 46, 154, 94, 144, 165, 156, 21, 24, 158, 209, 136,
-    241, 80, 134, 53, 166, 133, 132, 126, 102, 2, 175, 107, 132, 126, 124, 134,
-    53, 183, 31, 136, 241, 185, 219, 24, 187, 146, 144, 165, 188, 40, 46, 190,
-    128, 16, 189, 231, 138, 254, 188, 37, 24, 185, 90, 141, 203, 181, 182, 142,
-    202, 177, 121, 143, 105, 107, 32, 168, 95, 143, 105, 164, 34, 142, 202, 160,
-    126, 141, 203, 157, 179, 24, 155, 241, 138, 254, 62, 16, 155, 241, 135, 194,
-    157, 179, 8, 160, 126, 132, 245, 164, 34, 131, 246, 168, 95, 131, 87, 107,
-    0, 177, 121, 131, 87, 181, 182, 131, 246, 185, 90, 132, 245, 188, 37, 8,
-    189, 231, 135, 194, 190, 128, 16, 193, 160, 16, 192, 235, 138, 254, 190, 218,
-    24, 187, 144, 141, 203, 183, 70, 142, 202, 178, 72, 143, 105, 107, 32, 167,
-    144, 143, 105, 162, 146, 142, 202, 158, 72, 141, 203, 154, 254, 24, 152, 237,
-    138, 254, 54, 16, 152, 237, 135, 194, 154, 254, 8, 158, 72, 132, 245, 162,
-    146, 131, 246, 167, 144, 131, 87, 107, 0, 178, 72, 131, 87, 183, 70, 131,
-    246, 187, 144, 132, 245, 190, 218, 8, 192, 235, 135, 194, 193, 160, 16, 197,
-    136, 16, 196, 177, 138, 254, 194, 60, 24, 190, 83, 141, 203, 185, 58, 142,
-    202, 179, 75, 143, 105, 107, 32, 166, 141, 143, 105, 160, 158, 142, 202, 155,
-    133, 141, 203, 151, 156, 24, 149, 39, 138, 254, 44, 16, 149, 39, 135, 194,
-    151, 156, 8, 155, 133, 132, 245, 160, 158, 131, 246, 166, 141, 131, 87, 107,
-    0, 179, 75, 131, 87, 185, 58, 131, 246, 190, 83, 132, 245, 194, 60, 8,
-    196, 177, 135, 194, 197, 136, 16, 198, 80, 62, 197, 97, 157, 120, 194, 166,
-    159, 114, 190, 78, 161, 37, 184, 164, 162, 115, 178, 12, 163, 68, 102, 83,
-    163, 228, 163, 68, 67, 162, 115, 151, 162, 161, 37, 147, 74, 159, 114, 144,
-    143, 157, 120, 32, 62, 144, 143, 153, 56, 147, 74, 151, 62, 151, 162, 149,
-    139, 67, 148, 61, 163, 228, 147, 108, 102, 41, 178, 12, 147, 108, 184, 164,
-    148, 61, 190, 78, 149, 139, 194, 166, 151, 62, 197, 97, 153, 56, 198, 80,
-    62, 200, 68, 22, 199, 85, 141, 99, 196, 154, 142, 241, 192, 66, 144, 71,
-    186, 152, 145, 77, 180, 0, 145, 242, 107, 146, 42, 165, 216, 145, 242, 72,
-    145, 77, 153, 150, 144, 71, 149, 62, 142, 241, 146, 131, 141, 99, 37, 22,
-    146, 131, 138, 13, 149, 62, 136, 127, 153, 150, 135, 41, 72, 134, 35, 165,
-    216, 133, 126, 107, 133, 70, 180, 0, 133, 126, 186, 152, 134, 35, 192, 66,
-    135, 41, 196, 154, 136, 127, 199, 85, 138, 13, 200, 68, 22, 12, 44, 82,
-    25, 87, 138, 229, 92, 137, 102, 97, 136, 104, 102, 135, 233, 107, 135, 235,
-    112, 136, 108, 117, 137, 110, 122, 20, 210, 8, 29, 202, 118, 145, 181, 194,
-    104, 148, 61, 185, 220, 150, 13, 117, 151, 37, 167, 78, 151, 132, 67, 151,
-    43, 146, 204, 150, 26, 12, 44, 12, 44, 27, 28, 47, 138, 165, 67, 13,
-    87, 134, 189, 107, 8, 127, 134, 189, 188, 140, 13, 196, 92, 138, 165, 204,
-    44, 28, 196, 92, 144, 95, 188, 140, 146, 4, 127, 147, 2, 107, 147, 86,
-    87, 147, 2, 67, 146, 4, 47, 144, 95, 27, 28, 27, 28, 27, 46, 47,
-    145, 151, 67, 143, 23, 87, 141, 150, 107, 141, 22, 127, 141, 150, 188, 140,
-    143, 23, 196, 92, 145, 151, 204, 44, 46, 196, 92, 151, 81, 188, 140, 152,
-    231, 127, 153, 219, 107, 59, 87, 153, 219, 67, 152, 231, 47, 151, 81, 27,
-    46, 27, 46, 27, 75, 47, 158, 29, 67, 156, 119, 87, 155, 122, 107, 155,
-    38, 127, 155, 122, 188, 140, 156, 119, 196, 92, 158, 29, 204, 44, 75, 196,
-    92, 162, 252, 188, 140, 164, 209, 127, 165, 234, 107, 90, 87, 165, 234, 67,
-    164, 209, 47, 162, 252, 27, 75, 27, 75, 76, 2, 184, 164, 2, 200, 68,
-    85, 193, 110, 166, 163, 186, 152, 168, 72, 179, 194, 169, 70, 107, 169, 154,
+    229, 157, 201, 143, 112, 242, 141, 228, 163, 15, 140, 67, 87, 19, 92, 137,
+    90, 97, 240, 102, 135, 252, 107, 12, 112, 135, 252, 117, 240, 122, 137, 90,
+    127, 19, 182, 223, 140, 67, 185, 96, 141, 228, 188, 62, 143, 112, 245, 144,
+    229, 195, 20, 146, 69, 199, 12, 147, 142, 203, 97, 148, 194, 208, 20, 48,
+    199, 74, 55, 226, 60, 243, 63, 107, 64, 238, 63, 62, 60, 146, 142, 55,
+    17, 48, 17, 48, 188, 40, 46, 187, 146, 153, 139, 185, 219, 68, 183, 31,
+    161, 63, 124, 163, 251, 175, 107, 165, 178, 102, 90, 166, 133, 165, 178, 80,
+    163, 251, 158, 209, 161, 63, 156, 21, 68, 241, 153, 139, 58, 46, 241, 144,
+    165, 156, 21, 24, 158, 209, 136, 241, 80, 134, 53, 166, 133, 253, 102, 2,
+    175, 107, 253, 124, 134, 53, 183, 31, 136, 241, 185, 219, 24, 187, 146, 144,
+    165, 188, 40, 46, 226, 16, 189, 231, 233, 188, 37, 24, 185, 90, 234, 243,
+    235, 177, 121, 236, 107, 32, 168, 95, 236, 238, 235, 160, 126, 234, 157, 179,
+    24, 155, 241, 233, 62, 16, 155, 241, 232, 157, 179, 8, 160, 126, 231, 238,
+    230, 168, 95, 229, 107, 0, 177, 121, 229, 243, 230, 185, 90, 231, 188, 37,
+    8, 189, 231, 232, 226, 16, 239, 16, 192, 235, 233, 190, 218, 24, 187, 144,
+    234, 250, 235, 178, 72, 236, 107, 32, 167, 144, 236, 249, 235, 158, 72, 234,
+    154, 254, 24, 152, 237, 233, 54, 16, 152, 237, 232, 154, 254, 8, 158, 72,
+    231, 249, 230, 167, 144, 229, 107, 0, 178, 72, 229, 250, 230, 187, 144, 231,
+    190, 218, 8, 192, 235, 232, 239, 16, 246, 16, 196, 177, 233, 194, 60, 24,
+    190, 83, 234, 251, 235, 179, 75, 236, 107, 32, 166, 141, 236, 242, 235, 155,
+    133, 234, 151, 156, 24, 149, 39, 233, 44, 16, 149, 39, 232, 151, 156, 8,
+    155, 133, 231, 242, 230, 166, 141, 229, 107, 0, 179, 75, 229, 251, 230, 190,
+    83, 231, 194, 60, 8, 196, 177, 232, 246, 16, 228, 62, 197, 97, 157, 120,
+    194, 166, 159, 114, 190, 78, 161, 37, 224, 162, 115, 178, 12, 163, 68, 102,
+    83, 163, 228, 163, 68, 67, 162, 115, 151, 162, 161, 37, 147, 74, 159, 114,
+    144, 143, 157, 120, 32, 62, 144, 143, 153, 56, 147, 74, 151, 62, 151, 162,
+    149, 139, 67, 247, 163, 228, 147, 108, 102, 41, 178, 12, 147, 108, 224, 247,
+    190, 78, 149, 139, 194, 166, 151, 62, 197, 97, 153, 56, 228, 62, 237, 22,
+    199, 85, 141, 99, 196, 154, 142, 241, 192, 66, 144, 71, 244, 145, 77, 180,
+    0, 145, 242, 107, 146, 42, 165, 216, 145, 242, 72, 145, 77, 153, 150, 144,
+    71, 149, 62, 142, 241, 146, 131, 141, 99, 37, 22, 146, 131, 138, 13, 149,
+    62, 240, 153, 150, 135, 41, 72, 255, 165, 216, 254, 107, 133, 70, 180, 0,
+    254, 244, 255, 192, 66, 135, 41, 196, 154, 240, 199, 85, 138, 13, 237, 22,
+    12, 44, 82, 25, 87, 138, 229, 92, 137, 102, 97, 136, 104, 102, 135, 233,
+    107, 135, 235, 112, 136, 108, 117, 137, 110, 122, 20, 210, 8, 29, 202, 118,
+    145, 181, 194, 104, 247, 185, 220, 150, 13, 117, 151, 37, 167, 78, 151, 132,
+    67, 151, 43, 146, 204, 150, 26, 12, 44, 12, 44, 27, 28, 47, 138, 165,
+    67, 13, 87, 134, 189, 107, 8, 127, 134, 189, 225, 13, 227, 138, 165, 252,
+    28, 227, 144, 95, 225, 146, 4, 127, 147, 2, 107, 147, 86, 87, 147, 2,
+    67, 146, 4, 47, 144, 95, 27, 28, 27, 28, 27, 46, 47, 145, 151, 67,
+    143, 23, 87, 141, 150, 107, 141, 22, 127, 141, 150, 225, 143, 23, 227, 145,
+    151, 252, 46, 227, 151, 81, 225, 152, 231, 127, 153, 219, 107, 59, 87, 153,
+    219, 67, 152, 231, 47, 151, 81, 27, 46, 27, 46, 27, 75, 47, 158, 29,
+    67, 156, 119, 87, 155, 122, 107, 155, 38, 127, 155, 122, 225, 156, 119, 227,
+    158, 29, 252, 75, 227, 162, 252, 225, 164, 209, 127, 165, 234, 107, 90, 87,
+    165, 234, 67, 164, 209, 47, 162, 252, 27, 75, 27, 75, 76, 2, 224, 2,
+    237, 85, 193, 110, 166, 163, 244, 168, 72, 179, 194, 169, 70, 107, 169, 154,
     166, 22, 169, 70, 72, 168, 72, 152, 106, 166, 163, 37, 85, 76, 2, 32,
-    62, 32, 82, 150, 118, 165, 75, 67, 166, 210, 164, 34, 167, 188, 102, 168,
-    10, 177, 206, 167, 188, 184, 164, 166, 210, 191, 122, 165, 75, 198, 80, 82,
-    198, 80, 62, 37, 22, 37, 69, 152, 106, 160, 230, 72, 162, 234, 166, 22,
-    164, 31, 107, 164, 134, 179, 194, 164, 31, 186, 152, 162, 234, 193, 110, 160,
-    230, 200, 68, 69, 200, 68, 22, 44, 16, 44, 69, 154, 119, 160, 77, 160,
-    158, 161, 227, 166, 197, 162, 215, 107, 82, 179, 19, 162, 215, 185, 58, 161,
-    227, 191, 97, 160, 77, 197, 136, 69, 197, 136, 16, 54, 16, 54, 56, 157,
-    101, 155, 57, 162, 146, 156, 207, 167, 191, 157, 195, 107, 69, 178, 25, 157,
-    195, 183, 70, 156, 207, 188, 115, 155, 57, 193, 160, 56, 193, 160, 16, 62,
-    16, 62, 50, 159, 189, 152, 225, 164, 34, 154, 119, 168, 135, 155, 107, 107,
-    63, 177, 81, 155, 107, 181, 182, 154, 119, 186, 27, 152, 225, 190, 128, 50,
-    190, 128, 16, 22, 82, 69, 36, 86, 54, 62, 79, 112, 74, 189, 184, 26,
-    198, 80, 44, 183, 120, 92, 84, 102, 22, 82, 30, 57, 150, 93, 155, 135,
-    157, 226, 157, 14, 165, 103, 157, 248, 107, 158, 70, 180, 113, 157, 248, 187,
-    246, 157, 14, 195, 123, 155, 135, 203, 0, 57, 42, 59, 153, 225, 156, 188,
-    160, 58, 158, 145, 166, 147, 159, 170, 107, 74, 179, 69, 159, 170, 185, 158,
-    158, 145, 191, 247, 156, 188, 198, 80, 59, 46, 85, 155, 13, 162, 93, 161,
-    2, 160, 246, 166, 247, 160, 30, 107, 159, 214, 178, 225, 160, 30, 184, 214,
-    160, 246, 190, 203, 162, 93, 196, 192, 85, 83, 30, 105, 4, 122, 20, 102,
-    47, 83, 30, 150, 218, 32, 150, 218, 55, 55, 72, 47, 100, 152, 206, 32,
-    152, 206, 42, 154, 94, 32, 154, 94, 36, 62, 39, 62, 67, 67, 79, 48,
-    97, 68, 17, 186, 252, 17, 76, 99, 184, 164, 99, 77, 85, 87, 71, 77,
-    99, 184, 164, 99, 92, 100, 112, 100, 95, 73, 119, 73, 95, 92, 119, 92,
-    97, 3, 117, 3, 97, 17, 117, 17, 102, 89, 112, 75, 102, 90, 102, 102,
-    107, 128, 100, 107, 1, 107, 128, 200, 107, 16, 107, 13, 107, 99, 107, 36,
-    107, 97, 107, 43, 107, 59, 107, 64, 107, 95, 107, 74, 107, 108, 107, 93,
-    107, 109, 127, 85, 184, 164, 71, 184, 164, 79, 192, 16, 97, 188, 140, 0,
-    95, 61, 190, 128, 39, 190, 128, 67, 191, 122, 32, 191, 122, 36, 193, 10,
-    32, 193, 10, 42, 193, 60, 72, 196, 92, 100, 193, 160, 6, 108, 67, 194,
-    254, 32, 194, 254, 55, 198, 80, 130, 88, 203, 0, 9, 200, 68, 5, 208,
-    20, 129, 44, 206, 32, 32, 213, 240, 36,
+    62, 32, 82, 150, 118, 165, 75, 67, 166, 210, 238, 167, 188, 102, 168, 10,
+    177, 206, 167, 188, 224, 166, 210, 245, 165, 75, 228, 82, 228, 62, 37, 22,
+    37, 69, 152, 106, 160, 230, 72, 162, 234, 166, 22, 164, 31, 107, 164, 134,
+    179, 194, 164, 31, 244, 162, 234, 193, 110, 160, 230, 237, 69, 237, 22, 44,
+    16, 44, 69, 248, 160, 77, 242, 161, 227, 166, 197, 162, 215, 107, 82, 179,
+    19, 162, 215, 251, 161, 227, 191, 97, 160, 77, 246, 69, 246, 16, 54, 16,
+    54, 56, 157, 101, 155, 57, 249, 156, 207, 167, 191, 157, 195, 107, 69, 178,
+    25, 157, 195, 250, 156, 207, 188, 115, 155, 57, 239, 56, 239, 16, 62, 16,
+    62, 50, 159, 189, 152, 225, 238, 248, 168, 135, 155, 107, 107, 63, 177, 81,
+    155, 107, 243, 248, 186, 27, 152, 225, 226, 50, 226, 16, 22, 82, 69, 36,
+    86, 54, 62, 79, 112, 74, 189, 184, 26, 228, 44, 183, 120, 92, 84, 102,
+    22, 82, 30, 57, 150, 93, 155, 135, 157, 226, 157, 14, 165, 103, 157, 248,
+    107, 158, 70, 180, 113, 157, 248, 187, 246, 157, 14, 195, 123, 155, 135, 203,
+    0, 57, 42, 59, 153, 225, 156, 188, 160, 58, 158, 145, 166, 147, 159, 170,
+    107, 74, 179, 69, 159, 170, 185, 158, 158, 145, 191, 247, 156, 188, 228, 59,
+    46, 85, 155, 13, 162, 93, 161, 2, 160, 246, 166, 247, 160, 30, 107, 159,
+    214, 178, 225, 160, 30, 184, 214, 160, 246, 190, 203, 162, 93, 196, 192, 85,
+    83, 30, 105, 4, 122, 20, 102, 47, 83, 30, 150, 218, 32, 150, 218, 55,
+    55, 72, 47, 100, 152, 206, 32, 152, 206, 42, 241, 32, 241, 36, 62, 39,
+    62, 67, 67, 79, 48, 97, 68, 17, 186, 252, 17, 76, 99, 224, 99, 77,
+    85, 87, 71, 77, 99, 224, 99, 92, 100, 112, 100, 95, 73, 119, 73, 95,
+    92, 119, 92, 97, 3, 117, 3, 97, 17, 117, 17, 102, 89, 112, 75, 102,
+    90, 102, 102, 107, 128, 100, 107, 1, 107, 128, 200, 107, 16, 107, 13, 107,
+    99, 107, 36, 107, 97, 107, 43, 107, 59, 107, 64, 107, 95, 107, 74, 107,
+    108, 107, 93, 107, 109, 127, 85, 224, 71, 224, 79, 192, 16, 97, 225, 0,
+    95, 61, 226, 39, 226, 67, 245, 32, 245, 36, 193, 10, 32, 193, 10, 42,
+    193, 60, 72, 227, 100, 239, 6, 108, 67, 194, 254, 32, 194, 254, 55, 228,
+    130, 88, 203, 0, 9, 237, 5, 208, 20, 129, 44, 206, 32, 32, 213, 240,
+    36,
 };
 static unsigned dv_coordinate_next(unsigned *offset)
 {
     unsigned a=DV_XY_PACKED[(*offset)++];
+    if (a >= 224) return DV_XY_DICT[a - 224];
     return a<128 ? (a+8)*100 : ((a&127)<<8)|DV_XY_PACKED[(*offset)++];
 }
 static const uint8_t DV_POLY_PACKED[] = {
-    107, 200, 154, 41, 156, 84, 224, 167, 64, 78, 33, 68, 217, 232, 22, 53,
-    38, 201, 20, 100, 42, 108, 83, 192, 167, 32, 82, 225, 45, 217, 241, 150,
-    89, 10, 79, 21, 114, 41, 16, 85, 184, 72, 182, 190, 165, 151, 130, 79,
-    5, 139, 10, 191, 200, 30, 184, 12, 83, 192, 169, 96, 81, 225, 56, 217,
-    223, 150, 150, 10, 74, 21, 102, 168, 164, 178, 224, 170, 48, 86, 161, 93,
-    146, 18, 147, 130, 10, 244, 20, 208, 41, 104, 84, 200, 149, 52, 50, 9,
-    160, 2, 60, 5, 137, 10, 236, 20, 60, 42, 244, 137, 114, 168, 96, 77,
-    161, 170, 2, 0, 68, 133, 10, 223, 20, 214, 144, 53, 83, 56, 169, 192,
-    79, 129, 156, 66, 136, 178, 209, 45, 106, 76, 146, 41, 200, 84, 216, 166,
-    128, 79, 65, 164, 194, 91, 178, 227, 45, 179, 20, 158, 42, 228, 82, 32,
-    170, 112, 145, 108, 125, 75, 47, 5, 159, 10, 22, 21, 126, 145, 61, 112,
-    25, 166, 128, 83, 193, 162, 194, 113, 178, 191, 45, 45, 21, 148, 42, 204,
-    80, 73, 101, 193, 85, 97, 172, 66, 214, 152, 104, 10, 137, 76, 250, 68,
-    57, 84, 176, 166, 80, 85, 33, 87, 210, 200, 36, 128, 10, 240, 20, 36,
-    42, 176, 83, 240, 168, 208, 46, 73, 137, 73, 65, 5, 122, 10, 232, 20,
-    52, 42, 0,
+    100, 200, 132, 40, 100, 82, 120, 163, 112, 69, 193, 57, 153, 203, 22, 241,
+    37, 62, 20, 68, 41, 60, 81, 88, 163, 80, 73, 1, 39, 217, 211, 22,
+    21, 10, 185, 20, 96, 40, 192, 82, 176, 71, 230, 182, 133, 134, 130, 42,
+    133, 68, 10, 180, 200, 28, 183, 232, 80, 48, 165, 144, 72, 65, 47, 217,
+    195, 22, 79, 10, 181, 20, 88, 167, 128, 176, 40, 166, 176, 76, 65, 81,
+    146, 240, 18, 60, 10, 103, 20, 182, 40, 52, 82, 216, 146, 180, 43, 105,
+    142, 194, 24, 133, 66, 10, 95, 20, 34, 41, 128, 136, 10, 164, 176, 68,
+    225, 151, 2, 0, 196, 62, 10, 83, 20, 200, 144, 9, 81, 200, 164, 240,
+    70, 225, 138, 130, 115, 50, 151, 45, 226, 75, 124, 40, 136, 82, 120, 162,
+    176, 70, 161, 146, 2, 78, 178, 167, 45, 42, 20, 114, 41, 192, 80, 128,
+    165, 96, 143, 204, 109, 11, 13, 5, 85, 10, 137, 20, 104, 145, 57, 110,
+    209, 161, 96, 74, 33, 145, 130, 94, 178, 135, 45, 158, 20, 106, 41, 176,
+    78, 1, 97, 81, 76, 97, 153, 2, 187, 24, 35, 10, 0, 76, 64, 68,
+    5, 82, 88, 162, 240, 75, 97, 75, 210, 174, 164, 57, 10, 99, 20, 10,
+    41, 124, 81, 136, 164, 160, 40, 73, 120, 9, 30, 133, 51, 10, 91, 20,
+    26, 41, 0,
 };
 static unsigned dv_path(unsigned i)
 {
@@ -225,31 +229,33 @@ static UI_DRAW void dv_body_pictogram(int t, int v, int x, int y, float scale, f
     }
 }
 
-/* TUNE fork (R22 path M9 0V6Q9 11 16 11Q23 11 23 6V0M16 11V17) that bends with tune. */
-static UI_DRAW void dv_tune_fork(float ox, float oy, float sx, float sy, float tune01, uint16_t col)
+/* 909 KICK TUNE is the time constant of the engine's hold-and-drop law.
+ * Draw it over a baseline with a tick at that time constant. */
+#define DV_TUNE_N 25
+static UI_DRAW void dv_tune_contour(float ox,float oy,float sx,float sy,const float *lv,float mark,uint16_t col)
 {
-    float mid = 16.0f, half = 7.0f * (0.62f + 0.76f * tune01); /* 14-wide at default ~0.27 */
-    float drop = 11.0f + 2.0f * (tune01 - 0.27f);
-    float tip = 17.0f + 1.5f * (tune01 - 0.27f);
-    float L = mid - half, R = mid + half;
-    float xy[40];
-    int n = 0;
-    #define P(X,Y) do { xy[2*n]=(ox)+(X)*sx; xy[2*n+1]=(oy)+(Y)*sy; n++; } while(0)
-    P(L,0);P(L,6);
-    for(int i=1;i<=8;i++) {
-        float t=(float)i/8.f,mt=1.f-t;
-        P(mt*mt*L+2*mt*t*L+t*t*mid,mt*mt*6+2*mt*t*drop+t*t*drop);
+    float xy[2*DV_TUNE_N];
+    int base=(int)(oy+13.f*sy+.5f),k=(int)(mark*(DV_TUNE_N-1)+.5f);
+    if(k<0)k=0;if(k>DV_TUNE_N-1)k=DV_TUNE_N-1;
+    cv_rect((int)(ox+sx+.5f),base,(int)(30.f*sx+.5f),1,C_LINE);
+    for(int i=0;i<DV_TUNE_N;i++) {
+        xy[2*i]=ox+(1.f+30.f*(float)i/(DV_TUNE_N-1))*sx;
+        xy[2*i+1]=oy+(1.f+11.f*(1.f-fm_clampf(lv[i],0.f,1.f)))*sy;
     }
-    for(int i=1;i<=8;i++) {
-        float t=(float)i/8.f,mt=1.f-t;
-        P(mt*mt*mid+2*mt*t*R+t*t*R,mt*mt*drop+2*mt*t*drop+t*t*6);
+    /* Sparse dim hatch under the contour (every other sample): TUNE reads as a
+     * shape over its baseline, never as DEPTH's bare sweep line. */
+    for(int i=0;i<DV_TUNE_N;i++){         /* the mark sample is the brighter tick */
+        int x=(int)(xy[2*i]+.5f),y=(int)(xy[2*i+1]+.5f)+1+(i!=k);
+        if(base>y && (i==k || !(i&1)))cv_rect(x,y,1,base-y,blend(C_LINE,col,i==k?10:4));
     }
-    P(R,0);
-    cv_poly_aa(xy, n, col);
-    n = 0;
-    P(mid, drop); P(mid, tip);
-    cv_poly_aa(xy, n, col);
-    #undef P
+    cv_poly_aa(xy,DV_TUNE_N,col);
+}
+/* A steady pitch is a horizontal level. Its height follows the tune knob. */
+static UI_DRAW void dv_tune_shape(float ox,float oy,float sx,float sy,float p,uint16_t col)
+{
+    float y=oy+(2.f+9.f*(1.f-p))*sy;
+    cv_line_aa(ox+sx,y,ox+31.f*sx,y,col);
+    cv_rect((int)(ox+sx+.5f),(int)(oy+13.f*sy+.5f),(int)(30.f*sx+.5f),1,C_LINE);
 }
 
 /* One projection for the small kick preview and its actual sounding marker.
@@ -305,24 +311,27 @@ static UI_DRAW void dv_glyph(pref_t r, float ev, float ox, float oy, float sx, f
         cv_poly_aa(xy,n,col);return;
     }
     if (role == DG_TUNE || (role == DG_NONE && d && name_is(d, "Tune"))) {
-        dv_tune_fork(ox, oy, sx, sy, q, col);
+        float p = q;                          /* the knob position, as the fork used */
+        dv_tune_shape(ox, oy, sx, sy, p, col);
         if (live) {
-            /* As the struck voice decays, move the hit marker independently of tuning. */
-            int x = (int)(ox + 24.f * sx * (1.f - e) + .5f);
-            int y = (int)(oy + 4.f * sy + .5f);
-            cv_rect(x, y, 1, 2, C_WHITE);
+            /* Hit progress moves horizontally at the unchanged pitch. */
+            float t = 1.f - e;
+            ui_curve_cursor((int)(ox + (1.f + 30.f * t) * sx + .5f),
+                            (int)(oy + (2.f + 9.f * (1.f - p)) * sy + .5f), C_WHITE);
         }
         return;
     }
     if (role == DG_ATTACK) {
-        if (r.a == T_909 && r.b == DR_BD && sx == 1.375f && sy == 1.5f) {
-            /* A fixed x-position beater impulse, with height driven by the
-             * linear DSP click gain. Its three-millisecond time is fixed. */
+        if (r.b == 0 && sx == 1.375f && sy == 1.5f) {
+            /* KICK in both kits: a fixed x-position beater impulse whose height
+             * is the ATTACK amount (909: linear click gain, fixed 3 ms). */
             int x = (int)ox, y = (int)oy + 19;
             int h = (int)(18.f*q+.5f);
             uint16_t ink = live && age < 30u ? C_WHITE : col;
-            cv_rect(x+7,y,35,1,col);
-            if (h) cv_rect(x+2,y-h+1,2,h,ink);
+            /* One connected 2 px stroke like TUNE/DEPTH/PITCH: click up from
+             * the baseline, never a detached speck. */
+            cv_line_aa(x+3,y,x+42,y,col);        /* baseline */
+            cv_line_aa(x+3,y-h,x+3,y,ink);       /* click, joined at x+3 */
             return;
         }
         /* Normalized rising-edge symbol: x encodes attack AMOUNT, not time.
@@ -398,52 +407,22 @@ static UI_DRAW void dv_glyph(pref_t r, float ev, float ox, float oy, float sx, f
         dv_kick_pitch_controls(controls,r.c,val);
         float tau=controls[0],m=controls[1],pm=controls[2];
         if (r.c == 0) {
-            /* Centre the 0.0.26 26x19 raster in the Tune slot. Compact
-             * summaries sample the same 100 ms window at their own width. */
-            int width = (int)(32.f * sx + .5f);
-            /* Only whole pixel rows fit above the next bank's panel. */
-            int height = (int)(18.f * sy);
-            int left = (int)ox, top = (int)oy;
-            if (width > OG_W) { left += (width - OG_W) / 2; width = OG_W; }
-            if (height > OG_H + 1) { top += (height - OG_H - 1) / 2; height = OG_H + 1; }
-            int bottom = top + height - 1;
-
-            /* The hit timestamp uses bit zero as its nonzero sentinel.
-             * On an even trigger tick its stored time is 1 ms in the future. */
-            if (live && age == UINT32_MAX) age = 0;
+            /* TUNE is the drop's time constant: draw the engine's own hold-then-drop
+             * law at full depth (DEPTH draws the applied amount), with the tick at
+             * the time constant. One antialiased contour at every slot size. */
+            float lv[DV_TUNE_N];
+            for (i = 0; i < DV_TUNE_N; i++)
+                lv[i] = dv_sweep_level(engine_bd909_hz(tau, 1.f, pm, (float)i * 100.f / (DV_TUNE_N - 1)));
+            if (live && age == UINT32_MAX) age = 0;  /* bit-zero sentinel on an even tick */
             float back = dg_live_back(r, live);
             if (!live && back < 1.f) col = blend(C_LINE, col, (int)(16.f * back));
-            cv_rect(left, bottom, width, 1, C_LINE);
-            int previous = bottom;
-            for (i = 0; i < width; i++) {
-                float t = i * 100.f / (width - 1);
-                float level = dv_sweep_level(engine_bd909_hz(tau, m, pm, t));
-                int y = bottom - 1 - (int)(level * (height - 3) + .5f);
-                if (i) cv_line(left + i - 1, previous, left + i, y,
-                               live && t < (float)age ? C_LINE : col);
-                previous = y;
-            }
-
-            if (sx == 1.375f && sy == 1.5f) {
-                /* First 8 ms are within the engine's constant-pitch hold.
-                 * This trace previews the requested onset, not played audio. */
-                float phase = 6.28318531f * .008f * engine_bd909_hz(tau,m,pm,0.f);
-                for (i = 0; i < width; i++) {
-                    xy[2*i] = left + i;
-                    xy[2*i+1] = bottom + 4.2f - 1.6f * fm_sinf(phase * i / (width-1));
-                }
-                cv_poly_aa(xy, width, col);
-            }
-
-            /* X follows hit age. Y follows the oscillator that is sounding,
-             * even when the player edits the next kick before it retriggers. */
-            float elapsed, hz;
-            if (live && age < 100u && engine_bd909_pitch_view(&elapsed, &hz)) {
-                int x = (int)(age * (width - 1) / 100.f + .5f);
-                if (x < 1) x = 1;
-                if (x > width - 2) x = width - 2;
-                int y = bottom - 1 - (int)(dv_sweep_level(hz) * (height - 3) + .5f);
-                ui_curve_cursor(left+x,y,C_WHITE);
+            dv_tune_contour(ox, oy, sx, sy, lv, tau / 100.f, col);
+            if (live && age < 100u) {
+                /* X follows the hit age along the same law. */
+                float t = (float)age / 100.f;
+                float level = dv_sweep_level(engine_bd909_hz(tau, 1.f, pm, (float)age));
+                ui_curve_cursor((int)(ox + (1.f + 30.f * t) * sx + .5f),
+                                (int)(oy + (1.f + 11.f * (1.f - level)) * sy + .5f), C_WHITE);
             }
             return;
         }
@@ -486,11 +465,11 @@ static UI_DRAW void dv_glyph(pref_t r, float ev, float ox, float oy, float sx, f
         return;
     }
     if (role == DG_ACCENT) {
-        /* The focused standard KIT slot uses the shared strike peaks. */
+        /* 909 KICK's focused KIT VELOCITY DEPTH keeps the shared strike peaks;
+         * every 808 KIT ACCENT uses the four growing bars (page-00, HANDCLAP). */
         if (sx == DV_ACTIVE_SINGLE_SCALE && sy == DV_ACTIVE_SINGLE_SCALE &&
             pg.n && pg.group[cur_page()] == GR_KIT &&
-            ((r.a == T_808 && ui.sel[PART_808] != D8_CP && name_is(d,"Accent")) ||
-             (r.a == T_909 && ui.sel[PART_909] == DR_BD && r.b == NDRUM && r.c == 1))) {
+            r.a == T_909 && ui.sel[PART_909] == DR_BD && r.b == NDRUM && r.c == 1) {
             dg_accent((int)ox+4,(int)oy,43,22,q,live,e,col);
             return;
         }
@@ -531,6 +510,16 @@ static UI_DRAW void dv_glyph(pref_t r, float ev, float ox, float oy, float sx, f
         }
         return;
     }
+    if (d && d->names && d->max < 4) {
+        /* A 2..4-way switch (TYPE TOM/CONGA, RIM/CLAVE, CLAP/MARACAS): one pip
+         * per position, the chosen one filled; a value arc cannot show a choice. */
+        int m = d->max + 1, w = (int)(30.f * sx) / m, y = (int)(oy + 4.f * sy), h = (int)(6.f * sy);
+        for (i = 0; i < m; i++) {
+            int x = (int)(ox + sx) + i * w;
+            if (i == val) cv_rect(x, y, w - 3, h, col); else rbox(x, y, w - 3, h, 1, C_DIM);
+        }
+        return;
+    }
     /* fallback: a value-scaled arc */
     n = 0;
     for (i = 0; i <= 12; i++) {
@@ -559,6 +548,8 @@ static UI_DRAW int dv_909_curve(int voice,drum_curve_t *curve)
     int pot=voice<=DR_HT?1:voice==DR_CH || voice==DR_OH?0:2;
     float horizon;
     if(!drum909_param_si(voice,pot,127,&horizon))return 0;
+    /* The committed DECAY/TAIL/TONE, not the engine's last-applied copy. */
+    drum909_param_si(voice,pot,matrix_value(PR(R_ENG,T_909,voice,pot)),&v.decay_ms);
     memset(curve,0,sizeof *curve);
     curve->peak=v.peak;
     curve->elapsed=v.elapsed_ms;
@@ -584,6 +575,18 @@ static UI_DRAW int dv_kick_pitch_y(float hz,int top,int bottom)
     return bottom-(int)((bottom-top)*octaves*.2f+.5f);
 }
 
+/* 100% / 50% / 0% level axes and the 50% guide; returns the plot bottom. */
+static UI_DRAW int dv_level_axes(int top,int bottom)
+{
+    bottom-=FONT_T.h+2;
+    int mid=(top+bottom)/2;
+    cv_line(33,mid,227,mid,SOUND_LINE);
+    text_r(29,top-2,&FONT_T,"100%",SOUND_GRAY);
+    text_r(29,mid-3,&FONT_T,"50%",SOUND_GRAY);
+    text_r(29,bottom-4,&FONT_T,"0%",SOUND_GRAY);
+    return bottom;
+}
+
 static UI_DRAW void dv_curve_row(drum_curve_t *v,int kick,int top,int bottom,uint16_t col)
 {
     if(bottom<cv_y0 || top>=cv_y1 || top>=bottom)return;
@@ -599,14 +602,10 @@ static UI_DRAW void dv_curve_row(drum_curve_t *v,int kick,int top,int bottom,uin
         /* A physical time/level scale explains natural empty plot regions.
          * The plotted window is not the selected decay control. Dense rows
          * keep their existing plot instead of squeezing in unreadable axes. */
-        int end=bottom,mid;
+        int end=bottom;
         char time[16];
-        left=33;width=194;bottom-=FONT_T.h+2;mid=(top+bottom)/2;
-        cv_line(left,mid,left+width,mid,SOUND_LINE);
+        left=33;width=194;bottom=dv_level_axes(top,bottom);
         cv_line(left+width/2,top,left+width/2,bottom,SOUND_LINE);
-        text_r(29,top-2,&FONT_T,"100%",SOUND_GRAY);
-        text_r(29,mid-3,&FONT_T,"50%",SOUND_GRAY);
-        text_r(29,bottom-4,&FONT_T,"0%",SOUND_GRAY);
         cv_text(left,end-FONT_T.h,&FONT_T,"0",SOUND_GRAY);
         put_i(time,(int)(v->window*.5f+.5f));
         text_c(left+width/2,end-FONT_T.h,&FONT_T,time,SOUND_GRAY);
@@ -634,36 +633,6 @@ static UI_DRAW void dv_curve_row(drum_curve_t *v,int kick,int top,int bottom,uin
     }
 }
 
-/* A bounded stage curve is a target-law preview. The separate right-hand
- * level tick is actual owner state, not reconstructed horizontal progress. */
-static UI_DRAW void dv_bound_stage(drum_curve_t *v,int stage,int top,int off,uint16_t col)
-{
-    if(!v || !(v->peak>=0 && v->peak<1.e30f) ||
-       !(v->rise_tau>0 && v->rise_tau<1.e30f) ||
-       !(v->rise_end>0 && v->rise_end<1.e30f) ||
-       !(v->fall>0 && v->fall<1.e30f) ||
-       !(v->window>0 && v->window<1.e30f))return;
-    float points[68],window=stage==1?90.f:stage==2?650.f:v->window;
-    float end=stage==1?fm_minf(window,v->rise_end):window;
-    int height=stage==0?48:20,bottom=top+height;
-    int used=0,knot=stage!=0;
-    for(int i=0;i<=32;) {
-        float ms=end*i/32.f;
-        if(!knot && v->rise_end<ms){ms=v->rise_end;knot=1;}else i++;
-        float level=stage==1?1.f-fm_expf(-ms/v->rise_tau):
-                    stage==2?dv_curve_level(v,v->delay+v->rise_end+v->hold+ms):dv_curve_level(v,ms);
-        points[2*used]=13.f+214.f*ms/window;
-        points[2*used+1]=bottom-off-height*fm_clampf(level,0,1);used++;
-    }
-    cv_poly_aa(points,used,col);
-    char label[16];put_s(put_i(label,(int)window),"ms");
-    cv_text(13,bottom-off,&FONT_T,"0",SOUND_GRAY);
-    text_r(227,bottom-off,&FONT_T,label,SOUND_GRAY);
-    if(v->elapsed>=0 && v->level>=0 && v->level<1.e30f) {
-        int y=bottom-off-(int)(height*fm_clampf(v->level,0,1)+.5f);
-        cv_rect(230,y,3,1,SOUND_INK);
-    }
-}
 /* Shared identity and white-key window. Preserve selected-owner bounds and
  * the legacy generic window fallback; neither changes sequencer state. */
 static UI_DRAW void dv_voice_steps(int t,int v,int identity_y,int step_y,int strict)
@@ -674,8 +643,7 @@ static UI_DRAW void dv_voice_steps(int t,int v,int identity_y,int step_y,int str
     unsigned first=(unsigned)ui.spage*16u;
     if(!strict){if(first>=NSTEPS)first=0;if(shown_len<1)shown_len=16;}
     char label[32];
-    put_i(put_s(put_s(label,dv_voice_name(t,v)),t==T_808?" 808/":" 909/"),v+1);
-    cv_text(11,identity_y,&FONT_T,label,col);
+    cv_text(11,identity_y,&FONT_T,dv_identity(label,t,v),col);
     /* no "P# / length" here: the header carries P#, the step ruler shows the window, and
      * LENGTH is its own control (FINAL-REFERENCES: "1-16 / 17" restates LENGTH) */
     (void)shown_len;
@@ -688,64 +656,6 @@ static UI_DRAW void dv_voice_steps(int t,int v,int identity_y,int step_y,int str
         cv_rect(sx,step_y,11,4,live?C_WHITE:hit?col:SOUND_LINE);
         put_i(label,absolute+1);text_c(sx+5,step_y+6,&FONT_T,label,SOUND_GRAY);
     }
-}
-
-/* Nominal target 99% stage duration, never an observed transition time. */
-/* One readout per stage: its physical 99% duration where the owner has a curve, else the knob
- * percentage. Never both (FINAL-REFERENCES 808-HANDCLAP: "% alongside ms"). */
-static UI_DRAW void dv_stage_value(char *out,char stage,int lettered,int have,float ms,int raw)
-{
-    char *q=out;if(lettered){*q++=stage;*q++=' ';}
-    if(have)put_s(put_d1(q,ms,0),"ms");else put_s(put_i(q,(raw*100+63)/127),"%");
-}
-
-static UI_DRAW void dv_cp_stage_page(int band)
-{
-    int off=HDR_H+band*BAND_H,page=cur_page();
-    uint16_t col=part_col(),ink=page==0?SOUND_INK:SOUND_GRAY;
-    drum_curve_t attack={.elapsed=-1},decay={.elapsed=-1};
-    int choice=matrix_value(pg.r[0][2]);
-    int attack_owner=engine_drum808_param_curve_preview(D8_CP,3,choice,matrix_value(pg.r[0][1]),&attack);
-    int decay_owner=engine_drum808_param_curve_preview(D8_CP,2,choice,matrix_value(pg.r[0][3]),&decay);
-    int selected=decay_owner==D8S_MA+1;
-    rbox(3,24-off,234,213,UI_PANEL_RADIUS,SOUND_FACE);
-    cv_text(11,28-off,&FONT_T,page==0?"SOUND":"KIT",ink);
-    if(!key_sounds())cv_text(91,28-off,&FONT_T,"KEY SOUND OFF",SOUND_GRAY);
-    char label[32];put_i(put_s(put_i(label,page+1),"/"),pg.n);
-    text_r(232,28-off,&FONT_T,label,SOUND_GRAY);
-    const int slots[2]={0,2};
-    for(int i=0;i<2;i++) {
-        pref_t r=pg.r[0][slots[i]];int center=i?155:83,value=matrix_value(r);
-        text_c(center,40-off,&FONT_T,i?"TYPE":"TUNE",SOUND_GRAY);   /* the bank title above is SOUND */
-        dv_glyph(r,ui_ease_float(r,value),center-22,53-off,1.375f,1.f,col);
-        dv_value_text(r,value,center,72-off,SOUND_WHITE,1);
-    }
-    cv_text(13,88-off,&FONT_T,selected?"MARACAS AD":"MARACAS ATTACK",SOUND_GRAY);
-    int have_a=attack_owner==D8S_MA+1;
-    dv_stage_value(label,'A',selected,have_a,attack.rise_end,matrix_value(pg.r[0][1]));
-    if(selected)cv_text(13,100-off,&FONT_T,label,ink);
-    else text_r(227,88-off,&FONT_T,label,ink);
-    if(selected) {
-        /* Both editable stages belong to MA: one AD graph, never two owners. */
-        dv_stage_value(label,'D',1,decay_owner==D8S_MA+1,decay.fall*4.60517f,matrix_value(pg.r[0][3]));
-        text_r(227,100-off,&FONT_T,label,ink);
-        if(have_a) {
-            decay.rise_tau=attack.rise_tau;decay.rise_end=attack.rise_end;
-            if(attack.elapsed>=0){decay.elapsed=attack.elapsed;decay.level=attack.level;}
-        }
-        dv_bound_stage(&decay,0,116,off,col);
-    } else {
-        if(have_a)dv_bound_stage(&attack,1,100,off,col);
-        text_c(120,132-off,&FONT_T,"CLAP DECAY",SOUND_GRAY);
-        dv_stage_value(label,'D',0,decay_owner==D8S_CP+1,decay.fall*4.60517f,matrix_value(pg.r[0][3]));
-        text_r(227,132-off,&FONT_T,label,ink);
-        if(decay_owner==D8S_CP+1)dv_bound_stage(&decay,2,144,off,col);
-    }
-    pref_t kit=pg.r[1][0];int kv=matrix_value(kit);
-    cv_text(11,180-off,&FONT_T,"KIT ACCENT",page==1?SOUND_INK:SOUND_GRAY);
-    dv_glyph(kit,ui_ease_float(kit,kv),105,179-off,.7f,.7f,col);
-    dv_value_text(kit,kv,214,180-off,SOUND_WHITE,0);
-    dv_voice_steps(T_808,D8_CP,200-off,212-off,1);
 }
 
 static UI_DRAW void dv_upper_caption(char *caption,const x0x_param_t *d,int max)
@@ -784,6 +694,21 @@ static const dv_bank_slot_t dv_bank_slots[2][2] = {
 };
 
 /* The AMP bank's slot zero is K5 on SMK (K1 on the generic host). */
+/* Level axes without a time scale. An 808 voice with a DECAY knob but no engine
+ * time law (KICK, toms) draws the knob-driven untimed fall (geometric per sample,
+ * steeper as DECAY drops), with no ms window; otherwise chrome only. */
+static UI_DRAW void dv_untimed_row(int t,int v,int top,int bottom,uint16_t col)
+{
+    if(bottom<cv_y0 || top>=cv_y1 || bottom-top<20)return;
+    bottom=dv_level_axes(top,bottom);
+    cv_line(33,bottom,227,bottom,SOUND_LINE);
+    pref_t r=find_ref(t,v,"Decay");          /* only 808 voices reach here */          /* 808 pots are 0..127 */
+    if(r.kind!=R_ENG)return;
+    float q=(float)matrix_value(r)/127.f,g=.1f+q*(.3f+.535f*q),lv=1.f,x=33.f,xy[130];
+    for(int i=0;i<130;i+=2,lv*=g,x+=3.03125f){xy[i]=x;xy[i+1]=bottom-(bottom-top)*lv;}
+    cv_poly_aa(xy,65,col);
+}
+
 static UI_DRAW __attribute__((noinline)) void dv_kick_decay_caption(int page,int x,int y,uint16_t col)
 {
     char caption[32];
@@ -795,8 +720,10 @@ static UI_DRAW __attribute__((noinline)) void dv_kick_decay_caption(int page,int
 
 static UI_DRAW void dv_bank_focus(int y,int height)
 {
-    rbox(6,y,228,height,UI_PANEL_RADIUS,ui_theme_light?SOUND_SELECT:RGB(36,48,54));
+    cv_rect(6,y+3,2,height<20?height/2:8,SOUND_AMBER);
 }
+
+enum { DV_KICK_AMP_FOCUS_H = 20 };
 
 static UI_DRAW void draw_drum_voice(int band)
 {
@@ -815,14 +742,12 @@ static UI_DRAW void draw_drum_voice(int band)
     int live;
     int body_y, yb;
     cv_rect(0, 0, 240, bh, SOUND_BASE);
-    if(t==T_808 && v==D8_CP){dv_cp_stage_page(band);return;}
 
     /* body surface + banks: R22 y=24 (screen) => main y=4, height grows with bank count. */
     yb = DV_MAIN(24);
     /* Keep the lower voice/step panel compact. Spare space belongs to the
      * active controls, not an empty box between the pictogram and steps. */
     {
-        int by = yb - off;
         int body_h;
         int used = 0;
         uint8_t bank_cells[MAXPAGES];
@@ -830,7 +755,7 @@ static UI_DRAW void draw_drum_voice(int band)
         for (p = 0; p < n; p++) {
             if(t==T_909 && v==DR_BD && drum_amp_ref(pg.r[p][0])) {
                 bd_amp=p;
-                if(p==page || kick_kit) used+=32; /* K5 focus summary, not a second graph */
+                used += p == page ? DV_KICK_AMP_FOCUS_H : kick_kit ? 32 : 0;
                 continue;
             }
             int cells = 0;
@@ -840,19 +765,17 @@ static UI_DRAW void draw_drum_voice(int band)
             used += ah;
         }
         body_h = used + 4;
-        if (by + body_h > 0 && by < bh)
-            rbox(3, by, 234, body_h, UI_PANEL_RADIUS, SOUND_FACE);
         /* banks */
         y = yb + 2;
         for (p = 0; p < n; p++) {
             if(p==bd_amp) {
                 if(p==page || kick_kit) {
                     if(p==page)
-                        dv_bank_focus(y-off,32);
+                        dv_bank_focus(y-off,DV_KICK_AMP_FOCUS_H);
                     cv_text(11,y+5-off,&FONT_T,"AMP",gray);
                     dv_kick_decay_caption(bd_amp,232,y+5-off,p==page?SOUND_INK:gray);
                     if(kick_kit)draw_drum_amp_inline(bd_amp,0,y-off,32,-1);
-                    y+=32;
+                    y += p == page ? DV_KICK_AMP_FOCUS_H : 32;
                 }
                 continue;
             }
@@ -903,8 +826,7 @@ static UI_DRAW void draw_drum_voice(int band)
                 float ev;
                 if (r.kind == R_NONE) continue;
                 ev_i = matrix_value(r);
-                ev = ui_ease_float(r,ev_i);
-                /* Only the pictogram eases; numeric state is committed now. */
+                ev = (float)ev_i;   /* the committed value: glyph and number move together */
                 int multi = cells > 1;
                 const dv_bank_slot_t *slot = &dv_bank_slots[active][multi];
                 int row_y = y - off;
@@ -937,7 +859,7 @@ static UI_DRAW void draw_drum_voice(int band)
         int ph = 237 - HDR_H - body_y; /* to screen y=237 */
         if (ph < 40) ph = 40;
         if (py + ph > 0 && py < bh) {
-            rbox(3, py, 234, ph, UI_PANEL_RADIUS, SOUND_FACE);
+            cv_rect(8,py,224,1,SOUND_LINE);
             /* Real voice identity and actual16 steps share the remaining
              * context surface. Rows reflow; no activity or data is invented. */
             /* One continuous16-step window, matching the white-key input.
@@ -950,26 +872,54 @@ static UI_DRAW void draw_drum_voice(int band)
                 curve.window=160;
                 graph=1;
             } else graph=t==T_808?engine_drum808_curve(v,&curve):dv_909_curve(v,&curve);
+            if(graph && t==T_808 && v==D8_CP) {
+                /* The committed TYPE/DECAY/ATTACK through the engine's own
+                 * preview (no new law): the same documented CP or MA curve. */
+                drum_curve_t pv,pa;
+                int sel=matrix_value(PR(R_ENG,T_808,D8_CP,4))?1:0;
+                int owner=engine_drum808_param_curve_preview(D8_CP,2,sel,matrix_value(PR(R_ENG,T_808,D8_CP,2)),&pv);
+                if(owner) {
+                    if(owner==D8S_MA+1 && engine_drum808_param_curve_preview(D8_CP,3,sel,matrix_value(PR(R_ENG,T_808,D8_CP,3)),&pa)) {
+                        pv.rise_tau=pa.rise_tau;pv.rise_end=pa.rise_end;
+                    }
+                    /* the live hit marker stays the latched owner's (CP has the delay) */
+                    int same=(owner==D8S_CP+1)==(curve.delay>0);
+                    pv.elapsed=same?curve.elapsed:-1.f;pv.level=curve.level;
+                    curve=pv;
+                }
+            }
+            char id[32];
+            int icon_x=DV_ROLE_ICON_X(tw(&FONT_T,dv_identity(id,t,v)));
+            /* The small role icon is the 909-style mark (808 bodies with legs read
+             * as a figure at this size); KICK..HANDCLAP share voice slots. */
+            int icon_t=t==T_808 && v<=D8_CP?T_909:t;
+            dv_body_pictogram(icon_t,v,icon_x,body_y-9-off,.32f,env,col);
             if(bd_amp>=0 && !kick_kit) {
-                dv_body_pictogram(t,v,31,body_y-9-off,.32f,env,col);
                 draw_drum_amp_inline(bd_amp,bd_amp==page,py,step_top-body_y,1);
                 if(bd_amp!=page)dv_kick_decay_caption(bd_amp,139,body_y+3-off,gray);
-            } else if(graph) {
-                /* Keep the existing physical knobs, voice and all 16 steps.
-                 * The editable envelope uses the full width between them. */
-                dv_body_pictogram(t,v,79,body_y-9-off,.32f,env,col);
-                const char *role=kick_kit?"PITCH ENV":"AMP ENV";
-                if((t==T_909 && v==DR_SD) || (t==T_808 && v==D8_SD))role="NOISE ENV";
-                else if((t==T_909 && v==DR_CP) || (t==T_808 && v==D8_CP && curve.delay>0))role="TAIL ENV";
-                else if(t==T_808 && v==D8_CB)role="BODY ENV";
-                else if(t==T_808 && v==D8_CY)role="SUSTAIN";
-                cv_text(133,body_y+3-off,&FONT_T,role,gray);
-                dv_curve_row(&curve,kick_kit,body_y+17-off,step_top-4-off,col);
-            } else if(ph>44) {
-                /* Reserve 28 px for the identity and step lane; keep the
-                 * larger icon and its live pulse in the remaining body. */
-                float scale=fm_minf(3.f,(float)(ph-28)/44.f);
-                dv_body_pictogram(t,v,89,py+(ph-11)/2-16,scale,env,col);
+            } else {
+                /* Keep the existing physical knobs, voice and all 16 steps; the
+                 * envelope uses the full width between them. Without an engine
+                 * time law (drum808_sound_curve has none for 808 KICK/toms; 909
+                 * RIMSHOT has no decay view) the same AMP ENV graph keeps its level
+                 * axes and no ms window; 808 KICK/toms draw their DECAY knob's
+                 * untimed fall. */
+                const char *role="AMP ENV";
+                if(graph) {
+                    if(kick_kit)role="PITCH ENV";
+                    else if(v==DR_SD)role="NOISE ENV"; /* shared 808/909 voice slot */
+                    else if(v==DR_CP && (t==T_909 || curve.delay>0))role="TAIL ENV";
+                    else if(t==T_808 && v==D8_CB)role="BODY ENV";
+                    else if(t==T_808 && v==D8_CY)role="SUSTAIN";
+                }
+                /* 909 RIMSHOT: no engine decay view, so no empty AMP ENV chart;
+                 * its own body glyph (hit-animated) holds the panel instead. */
+                if(!graph && t==T_909)dv_body_pictogram(t,v,87,body_y+12-off,1.f,env,col);
+                else {
+                    cv_text(133,body_y+3-off,&FONT_T,role,gray);
+                    if(graph)dv_curve_row(&curve,kick_kit,body_y+17-off,step_top-4-off,col);
+                    else dv_untimed_row(t,v,body_y+17-off,step_top-4-off,col);
+                }
             }
             dv_voice_steps(t,v,body_y+3-off,step_top-off,0);
         }

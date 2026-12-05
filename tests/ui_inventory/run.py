@@ -4,7 +4,7 @@
 import argparse,hashlib,importlib.util,json,os,shutil,subprocess,sys
 from pathlib import Path
 from PIL import Image
-from source_inventory import inventory
+from source_inventory import inventory, lexical_functions, project_canvas
 BRANCHES=('firmware/src/app/ui.c::draw_adsr_inline::active-playhead',
           'firmware/src/app/smc_mixer.c::smc_ui_draw_peer::pickup-direction',
           'firmware/src/app/smc_mixer.c::smc_ui_draw::peek-pickup',
@@ -33,6 +33,25 @@ def exact_function(text,signature):
     while depth:
         depth+=(clean[end]=='{')-(clean[end]=='}');end+=1
     return text[start:end]+'\n'
+
+def native_clip_keys_source(main):
+    start = main.index('typedef struct {', main.index('/* --------------------------------------------- clip mode keybed'))
+    end = main.index('static ck_t ck SMK_BIG;', start) + len('static ck_t ck SMK_BIG;')
+    tables = main.index('static const char CK_MODE_N[]', end)
+    octave = main.find('} ck_oct;', end, tables)
+    if octave >= 0:
+        end = octave + len('} ck_oct;')
+    constants = main.index('enum { CK_F_LATCH')
+    screens = main.index('/* ------- clip mode screen:')
+    displays = main[screens:main.index('/* every main loop pass', screens)]
+    return '\n'.join([
+        main[start:end].replace(' SMK_BIG', ''),
+        main[constants:main.index('/* HUMAN timing:', constants)],
+        exact_function(main, 'CK_FN static uint32_t ck_key_notes(uint32_t k, uint8_t *out)'),
+        main[tables:main.index('/* Set field f to v.', tables)],
+        exact_function(main, 'CK_FN static const char *ck_val_txt(uint32_t f, uint32_t v, char *buf)'),
+        displays.replace(exact_function(displays, 'uint8_t smk_ck_ext(void)'), ''),
+    ])
 
 def verify_tree(source):
     reference=source/'production-tree.json'
@@ -85,14 +104,15 @@ def prepare(work,manifest):
     s=s.replace('F1_CURRENT_LANE','ui_step_lane' if lane_available else '-1');p.write_text(s)
     p=work/'tests/ui_geometry/capture.c';s=p.read_text()
     native=[]
-    main=(work/'firmware/src/app/main_fm1.c').read_text()
-    for symbol,filename in [('smk_clip_lcd_draw','actual_clip_grid.inc'),('smk_padcal_draw','actual_padcal.inc')]:
-        from source_inventory import functions
-        row=next(r for r in functions('main_fm1.c',main) if r['symbol']==symbol)
-        anchor='uint8_t '+symbol+'(uint32_t w, uint32_t h)'
-        text=main[main.index(anchor):row['end']]+'\n'
+    main=project_canvas((work/'firmware/src/app/main_fm1.c').read_text(), False)
+    painters={row['symbol']:row for row in lexical_functions('main_fm1.c',main)}
+    native_fixtures=[('smk_clip_lcd_draw','actual_clip_grid.inc','ui_clip_grid_render_test')]
+    if 'smk_padcal_draw' in painters:
+        native_fixtures.append(('smk_padcal_draw','actual_padcal.inc','ui_padcal_render_test'))
+    for symbol,filename,stem in native_fixtures:
+        row=painters[symbol]
+        text=main[row['start']:row['end']]+'\n'
         (work/'tests/ui_geometry'/filename).write_text(text)
-    for stem in ('ui_clip_grid_render_test','ui_padcal_render_test'):
         text=(work/'tests/host'/(stem+'.c')).read_text()
         marker='#undef smk_clip_lcd_draw' if 'grid' in stem else '#undef smk_padcal_draw'
         text=text[text.index(marker)+len(marker):]
@@ -104,13 +124,6 @@ def prepare(work,manifest):
     # The CK hardware/MIDI fixture has a different state type. Extract only the
     # real pure state/formatting/keybed painters into a test namespace, retaining
     # the exact function bodies. Hardware registers and MIDI dispatch are absent.
-    ck_start=main.index('typedef struct {',main.index('/* --------------------------------------------- clip mode keybed'))
-    ck_end=main.index('static ck_t ck SMK_BIG;',ck_start)+len('static ck_t ck SMK_BIG;')
-    ck_types=main[ck_start:ck_end].replace(' SMK_BIG','')
-    ck_tables=main[main.index('static const char CK_MODE_N[]'):main.index('/* Set field f to v.')]
-    ck_screens=main[main.index('/* ------- clip mode screen:'):main.index('/* every main loop pass',main.index('/* ------- clip mode screen:'))]
-    ck_screens=ck_screens.replace(exact_function(ck_screens,'uint8_t smk_ck_ext(void)'),'')
-    ck_constants=main[main.index('enum { CK_F_LATCH'):main.index('/* HUMAN timing:',main.index('enum { CK_F_LATCH'))]
     native.append('''
 #define ck f1_native_ck
 #define ck_get f1_native_ck_get
@@ -120,7 +133,7 @@ def prepare(work,manifest):
 #define CK_FLD_N F1_NATIVE_CK_FLD_N
 #define CK_BASE ck_t *cp=&ck
 #define CK_SET settings_t *sp=&proj.set
-'''+ck_types+'\n'+ck_constants+'\n'+exact_function(main,'CK_FN static uint32_t ck_key_notes(uint32_t k, uint8_t *out)')+'\n'+ck_tables+'\n'+exact_function(main,'CK_FN static const char *ck_val_txt(uint32_t f, uint32_t v, char *buf)')+'\n'+ck_screens+'''
+'''+native_clip_keys_source(main)+'''
 static void f1_native_clip_keys(void) {
  setup(V_SEQ,PART_909);clip_grid_mode=1;memset(&ck,0,sizeof ck);
  for(unsigned page=1;page<=3;page++)for(unsigned field=0;field<(page==3?9u:4u);field++) {
@@ -238,7 +251,7 @@ static void f1_panel_displays(void) {
     # fixture shots have their original names and renderer identity receipts.
     s=hook_once(s,'    printf("INVENTORY %u ordinary/global/list/engine/help/modal states\\n",total);',
       '''    retained_fixture_main();
-    geo_enabled=0;f1_ui_clip_grid_render_test();f1_ui_padcal_render_test();f1_native_clip_keys();f1_boot_displays();f1_panel_displays();
+    geo_enabled=0;F1_NATIVE_PAINTERS f1_native_clip_keys();f1_boot_displays();f1_panel_displays();
     F1_LANE_CALL
     setup(V_HOME,PART_909);ui.touched=4;ui.touch_until=plat_ms()+1000;
     memset(blit_hash,0,sizeof blit_hash);memset(cv_tile_valid,0,sizeof cv_tile_valid);ui_frame();shot("readout-tempo");
@@ -273,6 +286,7 @@ static void f1_panel_displays(void) {
     setup(V_HOME,PART_909);ui.home_live=1;
     memset(blit_hash,0,sizeof blit_hash);memset(cv_tile_valid,0,sizeof cv_tile_valid);ui_frame();shot("home-live");
     printf("INVENTORY %u ordinary/global/list/engine/help/modal states\\n",total);''')
+    s=s.replace('F1_NATIVE_PAINTERS', ' '.join(f'f1_{stem}();' for _,_,stem in native_fixtures))
     s=s.replace('    F1_LANE_CALL','    f1_step_lane_main();' if lane.is_file() else '')
     p.write_text(s)
 
@@ -365,7 +379,7 @@ def run(source,out):
                 sourceCoverage={'status':'PARTIAL' if missing else 'COMPLETE','observedFunctions':len(observed),'inventoriedFunctions':len(manifest['renderers']),'unobservedFunctions':len(missing)},
                 branchCoverage='PARTIAL',selectedBranches={b:('OBSERVED' if b in observed_branches else 'NOT_RUN') for b in BRANCHES},pixelConformance='NOT_RUN',F1='UNREVIEWED',R22VisualReview='UNREVIEWED',laneAcceptance='EXTERNAL_NOT_EVALUATED',semanticSites=manifest['semanticSites'],
                 displaySlices=json.loads((out/'native-display-slices.json').read_text()),
-                scope='Source renderer function inventory and actual host invocation receipts; no exhaustive branch or R22 acceptance. Native clip grid, clip-key pages/panel and pad-calibration painters use exact source bodies with explicit test RAM state. Boot safe/crash/UBOOT and hardware-calibration display slices exclude hardware/control-flow tails and do not certify invocation of their complete wrappers. No hardware/device qualification.')
+                scope='Source renderer function inventory and actual host invocation receipts; no exhaustive branch or R22 acceptance. Native clip grid and clip-key page/panel painters use the full-canvas source bodies with explicit test RAM state. Pad calibration is replayed when its painter exists in the source. Boot safe/crash/UBOOT and hardware-calibration display slices exclude hardware/control-flow tails and do not certify invocation of their complete wrappers. No hardware/device qualification.')
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps({k:v for k,v in report.items() if k!='frames'}));return 1 if errors else 0
 

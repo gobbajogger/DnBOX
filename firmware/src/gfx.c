@@ -476,8 +476,25 @@ static int32_t cv_text_clip(int32_t x, int32_t y, const felucca_font_t *f, const
                     code_left+=8u;
                 }
                 uint32_t peek=(code_bits>>(code_left-7u))&127u;
-                uint32_t entry=FONT_ALPHA_PREFIX[above[gx]][peek>>3];
-                if (entry&128u) entry=FONT_ALPHA_SUB[entry&127u][peek&7u];
+                uint32_t prefix = peek >> 3;
+#ifdef FONT_ALPHA_PREFIX_COMPACT
+                prefix = prefix < 6u ? prefix >> 2 : prefix - 4u;
+#endif
+                uint32_t entry = FONT_ALPHA_PREFIX[above[gx]][prefix];
+#ifdef FONT_ALPHA_SUB5_COUNT
+                if (entry & 128u) {
+                    unsigned index = entry & 127u;
+                    if (index < FONT_ALPHA_SUB5_COUNT) {
+                        unsigned pair = FONT_ALPHA_SUB5[index][0];
+                        entry = (5u << 4) | ((pair >> ((peek & 4u) ^ 4u)) & 15u);
+                    } else if (index < FONT_ALPHA_SUB6_END)
+                        entry = FONT_ALPHA_SUB6[index - FONT_ALPHA_SUB5_COUNT][(peek >> 1) & 3u];
+                    else
+                        entry = FONT_ALPHA_SUB7[index - FONT_ALPHA_SUB6_END][peek & 7u];
+                }
+#else
+                if (entry & 128u) entry = FONT_ALPHA_SUB[entry & 127u][peek & 7u];
+#endif
                 code_left-=entry>>4;
                 a=entry&15u;
                 above[gx]=(uint8_t)a;

@@ -1,5 +1,29 @@
+#include <math.h>
+
+static double geo_linear(unsigned channel, unsigned limit)
+{
+    double v = channel / (double)limit;
+    return v <= .04045 ? v / 12.92 : pow((v + .055) / 1.055, 2.4);
+}
+
+static double geo_luminance(uint16_t ink)
+{
+    static double red_blue[32], green[64];
+    if (green[63] == 0) {
+        for (unsigned i = 0; i < 32; ++i) red_blue[i] = geo_linear(i, 31);
+        for (unsigned i = 0; i < 64; ++i) green[i] = geo_linear(i, 63);
+    }
+    return .2126 * red_blue[ink >> 11] +
+           .7152 * green[(ink >> 5) & 63u] + .0722 * red_blue[ink & 31u];
+}
+
+static double geo_contrast(double a, double b)
+{
+    return a > b ? (a + .05) / (b + .05) : (b + .05) / (a + .05);
+}
+
 static unsigned presence_nglyph,presence_glyph[256][4];
-typedef struct { const felucca_font_t *f; char text[128]; int x,y; unsigned col; int value; unsigned ref; } geo_label;
+typedef struct { const felucca_font_t *f; char text[128]; int x,y; unsigned col; int value; unsigned ref; double contrast; } geo_label;
 /* #62: text drawn inside a value formatter (1 cell_value, 2 strip_value, 3 strip_value_fit, 4 dv_value_text), minus its unit/caption */
 static int geo_value_fn;static const char *geo_skip_a,*geo_skip_b;
 /* the control a value formatter is drawing (1+kind/a/b/c), from the last pref_value_of */

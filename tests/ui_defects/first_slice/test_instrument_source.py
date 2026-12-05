@@ -18,15 +18,15 @@ class CurrentSourceHooks(unittest.TestCase):
             shutil.copyfile(ROOT / name, path)
         (root / 'tests/host').mkdir(parents=True)
 
-    def test_all_three_real_panel_hooks(self):
+    def test_open_bank_and_voice_paint_hooks(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             self.prepare(root)
             instrument(root)
             source = (root / FILES[2]).read_text()
-            for role in ('control-banks', 'active-bank', 'voice-body', 'owner-stage-banks'):
+            for role in ('bank-focus', 'voice-rule'):
                 self.assertEqual(source.count('first_panel("'+role+'"'), 1)
-            self.assertEqual(source.count('UI_PANEL_RADIUS'), 4)
+            self.assertNotIn('first_panel("control-banks"', source)
 
     def test_native_curve_writes_observed_once(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -76,7 +76,7 @@ class CurrentSourceHooks(unittest.TestCase):
                 with self.assertRaises(ValueError):instrument(root)
 
     def test_missing_or_duplicate_panel_rejected(self):
-        anchor = 'rbox(3, by, 234, body_h, UI_PANEL_RADIUS, SOUND_FACE);'
+        anchor = 'cv_rect(8,py,224,1,SOUND_LINE);'
         for replacement in ('', anchor + anchor):
             with self.subTest(replacement=replacement), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)

@@ -22,6 +22,46 @@ class SourceInventoryTests(unittest.TestCase):
             self.assertEqual(after['status'],'REVIEW_REQUIRED')
             self.assertFalse(after['visualApproval'])
 
+    def test_canvas_variants_can_share_a_function_tail(self):
+        text = ("#if X0X_UI_SMALL_CANVAS\n"
+                "static void draw(void) { cv_window(0);\n"
+                "#else\n"
+                "static void draw(void) { cv_begin(0);\n"
+                "#endif\n"
+                "cv_rect(0); }\n")
+        rows = {row['id']: row for row in functions('main_fm1.c', text)}
+        banded = rows['main_fm1.c::draw@banded']
+        full = rows['main_fm1.c::draw']
+        self.assertEqual(banded['calls'], ['cv_rect', 'cv_window'])
+        self.assertEqual(full['calls'], ['cv_begin', 'cv_rect'])
+        self.assertEqual(banded['opening'], text.index('{'))
+        self.assertEqual(full['opening'], text.rindex('{'))
+        self.assertEqual(banded['end'], full['end'])
+
+    def test_inventory_preserves_both_clip_canvas_painters(self):
+        root = Path(__file__).resolve().parents[2]
+        renderers = {row['id']: row for row in inventory(root)['renderers']}
+        prefix = 'firmware/src/app/main_fm1.c::'
+        for symbol, full_call, band_call in (
+            ('smk_clip_lcd_draw', 'cv_begin', 'cv_window'),
+            ('ck_page_draw', 'ck_draw_field', 'ck_draw_field'),
+        ):
+            self.assertIn(full_call, renderers[prefix + symbol]['calls'])
+            self.assertIn(band_call, renderers[prefix + symbol + '@banded']['calls'])
+
+    def test_tape_and_striped_renderer_identities(self):
+        root = Path(__file__).resolve().parents[2]
+        tape = 'firmware/src/app/canvas_tape_replay.h'
+        smc = 'firmware/src/app/smc_mixer.c'
+        rows = {row['id']: row for path in (tape, smc)
+                for row in functions(path, (root / path).read_text())}
+        self.assertIn('cv_tape_commands_hash', rows[tape + '::cv_tape_tiles']['calls'])
+        self.assertNotIn('cv_tape_commands_hash', rows[tape + '::cv_tape_tiles@nonfinal']['calls'])
+        self.assertIn('smc_grid_rect', rows[smc + '::smc_ui_grid@striped']['calls'])
+        self.assertNotIn('smc_grid_rect', rows[smc + '::smc_ui_grid']['calls'])
+        inventoried = {row['id'] for row in inventory(root)['renderers']}
+        self.assertIn(smc + '::smc_ui_strip_value@striped', inventoried)
+
     def test_empty_inventory_rejected(self):
         with tempfile.TemporaryDirectory() as td:
             with self.assertRaises(ValueError):inventory(Path(td))

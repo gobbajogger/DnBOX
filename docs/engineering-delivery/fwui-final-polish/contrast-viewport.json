@@ -1,0 +1,389 @@
+{
+  "source": "Published DnBOX-nightly emulator shell with captured native LCD pixels and audio script removed",
+  "browser": "Chromium via Playwright",
+  "shellSha256": {
+    "index.html": "f71232cecb99b66ef3ae8512f047e27bde4ff4a7a70c40c49614db0b7d6861df",
+    "style.css": "f9d8c09ebe689442f027b038482488a6e02db255db7553127b92b907b68cd5b8"
+  },
+  "checks": [
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "id": "seq-light",
+      "bounds": [
+        263,
+        142.796875,
+        240,
+        240,
+        1440,
+        900,
+        1440
+      ],
+      "cropOffset": [
+        0,
+        1
+      ],
+      "rgbSha256": "06331d85413fb18053a25e4736878c1b290b29bab3ce146b3c9d7eb4f2856bcd"
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "id": "seq-dark",
+      "bounds": [
+        263,
+        142.796875,
+        240,
+        240,
+        1440,
+        900,
+        1440
+      ],
+      "cropOffset": [
+        0,
+        1
+      ],
+      "rgbSha256": "53dc34502a9dbfdb7217ccd597f2a19a326c3daa70070e8e97e2a5f82bd247a7"
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "id": "held-fx",
+      "bounds": [
+        263,
+        142.796875,
+        240,
+        240,
+        1440,
+        900,
+        1440
+      ],
+      "cropOffset": [
+        0,
+        1
+      ],
+      "rgbSha256": "eb479c9933b4f3497b5fb885b8d46359c3cf8c81920056b430b55405ee9c697b"
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "id": "queued-fill",
+      "bounds": [
+        263,
+        142.796875,
+        240,
+        240,
+        1440,
+        900,
+        1440
+      ],
+      "cropOffset": [
+        0,
+        1
+      ],
+      "rgbSha256": "55bed9d8b151c832fce3c9c3e94d696c9f4faedaf29d9e40e0055909330bd729"
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "id": "settings",
+      "bounds": [
+        263,
+        142.796875,
+        240,
+        240,
+        1440,
+        900,
+        1440
+      ],
+      "cropOffset": [
+        0,
+        1
+      ],
+      "rgbSha256": "bc8b1519e9c92e132157947ef12c94ebbc5af8147d8bbef382d886edd603818b"
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "id": "mix",
+      "bounds": [
+        263,
+        142.796875,
+        240,
+        240,
+        1440,
+        900,
+        1440
+      ],
+      "cropOffset": [
+        0,
+        1
+      ],
+      "rgbSha256": "5c50767bd5f4d1f3f2106c7cdf1608b714972c59a428a629e71801aa25e6a3b9"
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "id": "seq-light",
+      "bounds": [
+        75,
+        226.1875,
+        240,
+        240,
+        390,
+        844,
+        390
+      ],
+      "cropOffset": [
+        0,
+        0
+      ],
+      "rgbSha256": "06331d85413fb18053a25e4736878c1b290b29bab3ce146b3c9d7eb4f2856bcd"
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "id": "seq-dark",
+      "bounds": [
+        75,
+        226.1875,
+        240,
+        240,
+        390,
+        844,
+        390
+      ],
+      "cropOffset": [
+        0,
+        0
+      ],
+      "rgbSha256": "53dc34502a9dbfdb7217ccd597f2a19a326c3daa70070e8e97e2a5f82bd247a7"
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "id": "held-fx",
+      "bounds": [
+        75,
+        226.1875,
+        240,
+        240,
+        390,
+        844,
+        390
+      ],
+      "cropOffset": [
+        0,
+        0
+      ],
+      "rgbSha256": "eb479c9933b4f3497b5fb885b8d46359c3cf8c81920056b430b55405ee9c697b"
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "id": "queued-fill",
+      "bounds": [
+        75,
+        226.1875,
+        240,
+        240,
+        390,
+        844,
+        390
+      ],
+      "cropOffset": [
+        0,
+        0
+      ],
+      "rgbSha256": "55bed9d8b151c832fce3c9c3e94d696c9f4faedaf29d9e40e0055909330bd729"
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "id": "settings",
+      "bounds": [
+        75,
+        226.1875,
+        240,
+        240,
+        390,
+        844,
+        390
+      ],
+      "cropOffset": [
+        0,
+        0
+      ],
+      "rgbSha256": "bc8b1519e9c92e132157947ef12c94ebbc5af8147d8bbef382d886edd603818b"
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "id": "mix",
+      "bounds": [
+        75,
+        226.1875,
+        240,
+        240,
+        390,
+        844,
+        390
+      ],
+      "cropOffset": [
+        0,
+        0
+      ],
+      "rgbSha256": "5c50767bd5f4d1f3f2106c7cdf1608b714972c59a428a629e71801aa25e6a3b9"
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "id": "seq-light",
+      "bounds": [
+        43,
+        142.796875,
+        240,
+        240,
+        844,
+        390,
+        844
+      ],
+      "cropOffset": [
+        0,
+        1
+      ],
+      "rgbSha256": "06331d85413fb18053a25e4736878c1b290b29bab3ce146b3c9d7eb4f2856bcd"
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "id": "seq-dark",
+      "bounds": [
+        43,
+        142.796875,
+        240,
+        240,
+        844,
+        390,
+        844
+      ],
+      "cropOffset": [
+        0,
+        1
+      ],
+      "rgbSha256": "53dc34502a9dbfdb7217ccd597f2a19a326c3daa70070e8e97e2a5f82bd247a7"
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "id": "held-fx",
+      "bounds": [
+        43,
+        142.796875,
+        240,
+        240,
+        844,
+        390,
+        844
+      ],
+      "cropOffset": [
+        0,
+        1
+      ],
+      "rgbSha256": "eb479c9933b4f3497b5fb885b8d46359c3cf8c81920056b430b55405ee9c697b"
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "id": "queued-fill",
+      "bounds": [
+        43,
+        142.796875,
+        240,
+        240,
+        844,
+        390,
+        844
+      ],
+      "cropOffset": [
+        0,
+        1
+      ],
+      "rgbSha256": "55bed9d8b151c832fce3c9c3e94d696c9f4faedaf29d9e40e0055909330bd729"
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "id": "settings",
+      "bounds": [
+        43,
+        142.796875,
+        240,
+        240,
+        844,
+        390,
+        844
+      ],
+      "cropOffset": [
+        0,
+        1
+      ],
+      "rgbSha256": "bc8b1519e9c92e132157947ef12c94ebbc5af8147d8bbef382d886edd603818b"
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "id": "mix",
+      "bounds": [
+        43,
+        142.796875,
+        240,
+        240,
+        844,
+        390,
+        844
+      ],
+      "cropOffset": [
+        0,
+        1
+      ],
+      "rgbSha256": "5c50767bd5f4d1f3f2106c7cdf1608b714972c59a428a629e71801aa25e6a3b9"
+    }
+  ],
+  "mismatches": 0
+}

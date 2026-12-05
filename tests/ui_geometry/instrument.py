@@ -15,12 +15,22 @@ def instrument(root):
     s=once(s,'{ lcd_blit(x, y, cv_w, cv_h, cv_px); }','{ geo_blit(x,y); lcd_blit(x, y, cv_w, cv_h, cv_px); }')
     s=once(s,'    if (r0 < cv_h)\n        lcd_blit','    geo_blit(x,y);\n    if (r0 < cv_h)\n        lcd_blit')
     a='    uint32_t r = c >> 11, g = (c >> 5) & 63u, b = c & 31u;'
-    s=once(s,a,'    const char *geo_text=s; int geo_x=x,geo_y=y+cv_oy; unsigned geo_visible=0;\n'+a)
-    s=once(s,'                if (a == 15u) {','                geo_visible++;\n                if (a == 15u) {')
+    s=once(s,a,'''    const char *geo_text=s;
+    int geo_x=x, geo_y=y+cv_oy;
+    double geo_ratio=0, geo_ink=geo_enabled?geo_luminance(c):0;
+'''+a)
+    a='                if (a == 15u) {'
+    s=once(s,a,a+'''
+                    if (geo_enabled) {
+                        uint16_t under=swap16(cv_px[((uint32_t)py-cv_row_base)*cv_w+(uint32_t)px]);
+                        double ratio=geo_contrast(geo_ink,geo_luminance(under));
+                        if (!geo_ratio || ratio<geo_ratio) geo_ratio=ratio;
+                    }''')
     a='    return x;\n}\n\nstatic int32_t cv_text('
     s=once(s,a,'''    if(geo_enabled) {
      if(geo_ntile>=256 || strlen(geo_text)>=128){fprintf(stderr,"geometry text overflow\\n");exit(1);}
      geo_label *e=&geo_tile[geo_ntile++];e->f=f;e->x=geo_x;e->y=geo_y;e->col=c;strcpy(e->text,geo_text);e->value=geo_value_fn&&!(geo_skip_a&&!strcmp(geo_text,geo_skip_a))&&!(geo_skip_b&&!strcmp(geo_text,geo_skip_b))?geo_value_fn:0;e->ref=e->value?geo_value_ref:0;
+     e->contrast=geo_ratio;
     }
 '''+a);p.write_text(s)
     p=root/'firmware/src/app/ui.c';s=p.read_text()
@@ -37,11 +47,11 @@ def instrument(root):
     s=once(s,a,a+'\n    if(getenv("PRESENCE_MUTATE_VALUE"))return;');p.write_text(s)
 
     p=root/'firmware/src/app/ui.c';s=p.read_text()
-    a='        cv_text(8, vc(sel ? &FONT_B : &FONT_S, y + 1 - inset, 18), sel ? &FONT_B : &FONT_S, row_name, sel ? C_WHITE : C_GRAY);'
+    a='        cv_text(8, vc(sel ? &FONT_B : &FONT_S, y + 1, text_h), sel ? &FONT_B : &FONT_S, row_name, sel ? C_WHITE : C_GRAY);'
     s=once(s,a,'        if(!getenv("PRESENCE_MUTATE_LIST"))'+a.strip())
     a='static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int active, uint16_t col, int height, int night)\n{'
     s=once(s,a,a+'\n    if(getenv("PRESENCE_MUTATE_SYNTH"))return;');p.write_text(s)
-    a='        text_c(31+e.slot[k]*59,y+8-off,&FONT_T,label,edited==k?hi:SOUND_GRAY);'
+    a='        text_c(31+e.slot[k]*59,y+11-off,&FONT_T,label,edited==k?hi:SOUND_GRAY);'
     # caption "A 27%" (stage letter, value; no knob number since FINAL-REFERENCES 23 Nov)
     s=once(s,a,'''        if(getenv("PRESENCE_MUTATE_ENV_KNOB"))label[1]='0';
         if(getenv("PRESENCE_MUTATE_ENV_STAGE"))label[0]='X';
@@ -51,8 +61,8 @@ def instrument(root):
 
 
     p=root/'firmware/src/app/ui.c';s=p.read_text()
-    a='        text_c(cx, vc(&FONT_XS, mix_kit >= 0 && i == 0 ? 66 : 13, 10), &FONT_XS, caps_of(pref_name(r)), touched ? C_WHITE : C_GRAY);'
-    s=once(s,a,'        if(getenv("DUPLABEL_MUTATE"))text_c(cx+30, vc(&FONT_XS, mix_kit >= 0 && i == 0 ? 66 : 13, 10), &FONT_XS, caps_of(pref_name(r)), C_GRAY);\n        if(!getenv("PRESENCE_MUTATE_STRIP"))'+a.strip());p.write_text(s)
+    a='        text_c(cx, vc(label_font, 13, 10), label_font, label, touched ? C_WHITE : C_GRAY);'
+    s=once(s,a,'        if(getenv("DUPLABEL_MUTATE"))text_c(cx+30, vc(label_font, 13, 10), label_font, label, C_GRAY);\n        if(!getenv("PRESENCE_MUTATE_STRIP"))'+a.strip());p.write_text(s)
     a='            text_r(pickup?215:200, 3, &FONT_T, b, seq.ext ? C_AMB : C_HI);'
     s=once(s,a,'            if(!getenv("HEADER_MUTATE"))'+a.strip());p.write_text(s)
 
@@ -60,8 +70,17 @@ def instrument(root):
     # from the glyph contract. Snapshot only the curve: baseline/text cannot
     # satisfy a missing-curve negative.
     p=root/'firmware/src/app/ui.c';s=p.read_text()
-    a='    for(int x=1;x<=span;x++) {' if '    for(int x=1;x<=span;x++) {' in s else '    for(int x=1;x<=214;x++) {'
-    s=once(s,a,'''    uint16_t curve_before[CV_MAX];pixel_snapshot(curve_before);
+    aa='    cv_poly_aa(amp_points,used,ink);'
+    if aa in s:
+        # The AMP curve is one antialiased stroke: snapshot it, shift its points
+        # for the misplacement negative and skip it for the missing-curve one.
+        s=once(s,aa,'''    uint16_t curve_before[CV_MAX];pixel_snapshot(curve_before);
+    if(getenv("PIXEL_MUTATE_SHIFT")){x0+=80;for(int i=0;i<used;i++)amp_points[2*i]+=80;}
+    if(!getenv("PRESENCE_MUTATE_GLYPH")&&!getenv("ENVELOPE_MUTATE_CURVE"))
+'''+aa)
+    else:
+        a='    for(int x=1;x<=span;x++) {' if '    for(int x=1;x<=span;x++) {' in s else '    for(int x=1;x<=214;x++) {'
+        s=once(s,a,'''    uint16_t curve_before[CV_MAX];pixel_snapshot(curve_before);
     if(getenv("PIXEL_MUTATE_SHIFT")){x0+=80;prevx+=80;}
     if(!getenv("PRESENCE_MUTATE_GLYPH")&&!getenv("ENVELOPE_MUTATE_CURVE"))
 '''+a)

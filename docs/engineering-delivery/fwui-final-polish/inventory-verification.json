@@ -1,0 +1,56 @@
+{
+  "status": "PASS",
+  "scope": "Saved-source/tree, complete legacy walk/audits, PNG/RGB/actual-state integrity and physical lane family coverage only; F1/R22 acceptance is external and extended final-text geometry requires separate producer.",
+  "reportSHA256": "39784b6f25a54d47172bb80a34dc4a4499dc66c349d6d3e74b3740af53040af9",
+  "verifierSHA256": "a105b09705017235ab4039b8be739bdf1cc485682c25c207b8c71c59f981dc1d",
+  "productionTree": {
+    "status": "NOT_SUPPLIED"
+  },
+  "legacyWalkerFrames": 1550,
+  "legacyGeometry": {
+    "screens": 1550,
+    "texts": 43322,
+    "findings": 0
+  },
+  "actualSnapshots": 1705,
+  "stableStateIDs": 1705,
+  "physicalLaneFamilies": {
+    "0": [
+      "VELOCITY",
+      "CHANCE",
+      "PITCH",
+      "PAN"
+    ],
+    "1": [
+      "VELOCITY",
+      "CHANCE",
+      "PITCH",
+      "PAN"
+    ],
+    "2": [
+      "VELOCITY",
+      "CHANCE",
+      "PITCH",
+      "PAN"
+    ],
+    "3": [
+      "VELOCITY",
+      "CHANCE",
+      "PITCH",
+      "PAN"
+    ],
+    "4": [
+      "VELOCITY",
+      "CHANCE",
+      "PITCH",
+      "PAN"
+    ]
+  },
+  "F1": "UNREVIEWED",
+  "visualApproval": false,
+  "firmwareCommit": "6859b9316439b3fe382d5912300eb5785cd28d30",
+  "firmwareSourceIdentity": "Complete firmware source map matched the authenticated production-route freeze.",
+  "inventoryObservedRendererIDs": 113,
+  "inventoryRendererIDs": 165,
+  "combinedObservedRendererIDs": 138
+}

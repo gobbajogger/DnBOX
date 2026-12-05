@@ -22,9 +22,9 @@ def page_difference(directory):
         with Image.open(directory / (name + ".png")) as image:
             return image.convert("RGB")
     diff = ImageChops.difference(load("chicago-wave-valid-lock"), load("chicago-wave-invalid-lock"))
-    # V_PART original-wave cell, and the first value in its FILTER 1 row.
-    # The oscillator and the deliberately changed sibling are the only owners.
-    boxes = {"oscillatorPlot": (38,47,69,70), "siblingCutoffValue": (51,94,82,122)}
+    # Original-wave plot and FILTER 1 cutoff value. The flat matrix's inset
+    # moves the cutoff readout left to preserve clearance at the next divider.
+    boxes = {"oscillatorPlot": (38,47,69,70), "siblingCutoffValue": (48,94,82,122)}
     diff_counts = {}
     for name, box in boxes.items():
         count = sum(n for n, color in diff.crop(box).getcolors(240*240) if color != (0,0,0))
@@ -37,14 +37,14 @@ def page_difference(directory):
     return diff_counts
 
 
-def main(output):
+def main(output, source=ROOT):
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as temporary:
         tmp = Path(temporary)
         # The retained host wrapper generates build files in its checkout.
         # Keep them private while another lane is building or testing.
         for name in ("firmware","host","tools","tests","assets","experiments"):
-            shutil.copytree(ROOT/name, tmp/name, symlinks=True)
+            shutil.copytree(source/name, tmp/name, symlinks=True)
         ui = tmp / "firmware/src/app/ui.c"
         anchor = "static UI_DRAW void draw_wave_glyph(int cx, int y, int shape, int mix, uint16_t col, uint16_t face)\n{"
         ui_source_sha = hashlib.sha256(ui.read_bytes()).hexdigest()
@@ -81,4 +81,6 @@ def main(output):
 if __name__ == "__main__":
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("output",type=Path)
-    main(ap.parse_args().output)
+    ap.add_argument("--source", type=Path, default=ROOT)
+    args = ap.parse_args()
+    main(args.output, args.source)

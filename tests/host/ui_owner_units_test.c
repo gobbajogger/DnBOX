@@ -48,5 +48,32 @@ int main(void) {
   CHECK(original_miami_voice_compile(&control,&program));
   CHECK(fabsf(strtof(n,0)-100.f*control.patch_slave)<=.051f);
  }
+ /* SEQ LENGTH overlay unit uses the same FONT_T rule as the cell and the list, so "steps" reads STEPS. */
+ setup(V_SEQ,PART_909);build_pages();
+ {int k=-1;for(int i=0;i<4;i++) if(pg.r[cur_page()][i].kind==R_DLEN) k=i; CHECK(k>=0);
+  pref_t r=pg.r[cur_page()][k]; char num[36],unit[8]; pref_value(r,num,unit); CHECK(!strcmp(unit,"steps"));
+  ui.touched=(int8_t)k; ui.touch_view=ui.view; ui.touch_part=ui.part; ui.touch_page=(uint8_t)cur_page();
+  ui.touch_until=plat_ms()+5000;
+  draw_header();draw_main();draw_knobs();
+  /* Overlay sits on band 1. cv_oy is BAND_H while it paints, so local y=by is
+   * canvas y=BAND_H+by and fb y=MAIN_Y+BAND_H+by. Both buffers are swap16. */
+  const int32_t bx=8,by=14,bw=224,bh=50;
+  const int y0=MAIN_Y+BAND_H;
+  uint16_t saved[240*50]; memcpy(saved,fb+(y0+by)*240,240*50*sizeof(uint16_t));
+  const felucca_font_t *vf=&FONT_M;
+  int32_t uw=tw(&FONT_T,unit)+3, w=tw(vf,num), x=bx+bw-12-uw-w;
+  int32_t ly=vc(vf,by,bh);
+  cv_begin(240,240,C_BLACK);
+  cv_text(x,ly,vf,num,C_WHITE);
+  cv_text(bx+bw-12-uw+3,base_y(vf,ly,&FONT_T),&FONT_T,unit,C_GRAY);
+  uint16_t bg=cv_px[0];
+  int ok=1; for(int y=by;y<by+bh;y++)for(int xx=x;xx<bx+bw-8;xx++){
+   uint16_t want=cv_px[y*240+xx];
+   if(want!=bg && saved[(y-by)*240+xx]!=want) ok=0;
+  }
+  if(!ok) fprintf(stderr,"SEQ_LENGTH_OVERLAY_UNIT_NOT_STEPS\n");
+  CHECK(ok);
+  ui.touched=-1;
+ }
  printf("OWNER UNITS PASS %u checks\n",checks);return 0;
 }

@@ -1,15 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Native build.py accepts the environment switch; host amalgamated callers
- * use X0X_HOST_DEFS=-DX0X_GFINAL_CHANCE_PROBE=0 for an explicit opt-out. */
+/* Compare the dormant exact-row probe with the live BREAK ramp in host tests. */
 #ifndef X0X_GFINAL_CHANCE_PROBE
 #define X0X_GFINAL_CHANCE_PROBE 1
 #endif
-#if X0X_GFINAL_CHANCE_PROBE
+#if X0X_GFINAL_CHANCE_PROBE && defined(X0X_HOST)
 #include "gfinal/ui_chance_exact.h"
-#ifdef X0X_HOST
-/* Host UI is an amalgamated TU; native retains the strict separate object. */
 #include "gfinal/ui_chance_exact.c"
-#endif
 enum { CHANCE_NOT_TARGET, CHANCE_DRAWN, CHANCE_LIGHT_PENDING,
        CHANCE_NATIVE_LAW_PENDING, CHANCE_RENDER_ERROR };
 static uint8_t chance_knob_status[4];

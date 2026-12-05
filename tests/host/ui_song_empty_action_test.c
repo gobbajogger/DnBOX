@@ -17,6 +17,7 @@ static void cue(void)
    }ink++;
   }
  CHECK(ink);
+ CHECK(actual[(HDR_H+15)*240+4]==swap16(UI_N_AMBER));
  /* Actual selected-row surface must contrast with its text in either theme,
   * not merely contain the expected dark-on-dark pixels. */
  unsigned bg=swap16(actual[(HDR_H+16)*240+225]),fg=C_WHITE;

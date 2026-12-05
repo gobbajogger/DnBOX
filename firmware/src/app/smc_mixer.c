@@ -962,7 +962,7 @@ static void smc_ui_label(pref_t r, char *text)
         name = r.c == MX_LEVEL ? "LEVEL" : r.c == MX_PAN ? "PAN" : r.c == MX_CUT ? "CUTOFF" : pref_name(r);
         *q++ = ' ';
     } else if (r.kind == R_ENG && (r.a == T_909 || r.a == T_808) && r.b < NDRUM) {
-        q = put_s(q, engine_voice_name(r.a, r.b));
+        q = put_s(q, dv_voice_name(r.a, r.b));   /* KICK, as on the pages */
         *q++ = ' ';
     }
     if (r.kind == R_ENG && r.a == T_FX && r.c == FX_RV_DECAY) name = "REVERB DECAY";
@@ -1075,6 +1075,80 @@ static int smc_button_symbol(int note, const char *s)
 /* The encoder and fader use the same bounded native value rendering. Keeping
  * one outline avoids duplicating formatting and width trimming in every grid. */
 
+/* Live ink as on the pages: the strip's part colour (909 orange, 808 red ...);
+ * page knobs (SOUND, SEQ, GEN, FX) take the page part's colour, as the pages do. */
+static UI_DRAW uint16_t smc_ink(int n, int knob)
+{
+    int kit = smc_drum_mix(), view = smc.locked ? smc.lock_view : smc.view;
+    int part = smc.locked ? smc.lock_part : smc.part;
+    if (kit >= 0) return PART_COL[kit];
+    if (knob && view != V_HOME && !(view == V_MIX && smc_page_now() == 0))
+        return part < NPARTS ? PART_COL[part] : C_AMB;   /* FX page paints in its part's colour too */
+    return n < NPARTS ? PART_COL[part_at(n)] : C_AMB;
+}
+
+
+/* Keep encoder text in its physical strip. The focused readout below the
+ * grid still shows the full control name and value with its unit. */
+static UI_DRAW void smc_fit_strip_text(char *text)
+{
+    enum { STRIP_TEXT_W = 28 };
+    if (tw(&FONT_T, text) <= STRIP_TEXT_W) return;
+    if ((text[0] >= '0' && text[0] <= '9') || text[0] == '-' || text[0] == '+') {
+        put_s(text, "...");
+        return;
+    }
+    static const char *const aliases[][2] = {
+        {"ATTACK", "ATK"}, {"SUSTAIN", "SUS"}, {"RELEASE", "REL"},
+        {"ACCENT", "ACC"}, {"CUTOFF", "CUT"}, {"B CHANCE", "B CH"},
+        {"ENV/GATE", "ENV"}, {"COMPLEXITY", "CPLX"}, {"ANCHOR", "ANCH"},
+        {"LOW CUT", "HPF"}, {"SAW/PUL", "S+P"},
+        {"COMPRESSOR", "COMP"}, {"DECIMATOR", "DECIM"}
+    };
+    for (unsigned i = 0; i < sizeof aliases / sizeof *aliases; i++) {
+        const char *word = text, *from = aliases[i][0];
+        while (*word && *word == *from) { word++; from++; }
+        if (*word == *from) {
+            put_s(text, aliases[i][1]);
+            break;
+        }
+    }
+    unsigned len = 0;
+    while (text[len]) len++;
+    while (len > 1 && tw(&FONT_T, text) > STRIP_TEXT_W) {
+        text[--len] = 0;
+        text[len - 1] = '.';
+    }
+}
+
+static void smc_strip_knob_name(pref_t k, char *name)
+{
+    if (k.kind == R_NONE) { put_s(name, "--"); return; }
+    const char *label = pref_name(k);
+    if (k.kind == R_ENG && k.a == T_MIX && k.c == MX_PAN) label = "PAN";
+    if (k.kind == R_ENG && k.a == T_MIX && k.c == MX_CUT) label = "CUT";
+    if (k.kind == R_ENG && k.a == T_FX && k.c == FX_RV_DECAY) label = "DECAY";
+    if (k.kind == R_ENG && k.a == T_FX && k.c == FX_DL_FDBK) label = "FDBK";
+    if (k.kind == R_ENG && k.a == T_FX && (k.c == FX_RV_HPF || k.c == FX_DL_HPF)) label = "LOW CUT";   /* the FX page word */
+    if (k.kind == R_ENG && k.a == T_MST && k.c == MST_RESO) label = "RESO";
+    if (k.kind == R_BLEN || k.kind == R_DLEN) label = "LEN";
+    if (k.kind == R_BDIR) label = "DIR";
+    if (k.kind == R_BTRANS) label = "TRNS";
+    if (k.kind == R_FREEPLAY) label = "FREE";
+    if (k.kind == R_BPATSND) label = "SOUND";
+    if (k.kind == R_BRKSET && k.c >= BRK_R2 && k.c <= BRK_R8) label += 7; /* RETRIG nX */
+    smc_ui_text(name, caps_of(label));
+    smc_fit_strip_text(name);
+}
+
+static void smc_grid_value(pref_t r, char *text)
+{
+    char unit[12];
+    if (r.kind == R_NONE) put_s(text, "--");
+    else pref_value_of(r, pref_get(r), text, unit);
+    smc_fit_strip_text(text);
+}
+
 #if X0X_UI_SMALL_CANVAS && !X0X_CANVAS_TAPE
 typedef struct {
     float v;
@@ -1125,11 +1199,8 @@ static void smc_grid_text(smc_grid_scene *s,int x,int y,const felucca_font_t *f,
 }
 static UI_DRAW void smc_ui_strip_value(smc_grid_scene *scene, pref_t r, int x, int y, uint16_t color)
 {
-    char value[32], unit[12];
-    if (r.kind == R_NONE) put_s(value, "--");
-    else pref_value_of(r, pref_get(r), value, unit);
-    char *end = value; while (*end) end++;
-    while (tw(&FONT_T, value) > 27 && end > value) *--end = 0;
+    char value[32];
+    smc_grid_value(r, value);
     smc_grid_text(scene, x, y, &FONT_T, value, color);
 }
 
@@ -1150,40 +1221,27 @@ static UI_DRAW void smc_ui_grid(smc_grid_scene *scene)
         view == V_MIX ? (smc_page_now() == 3 ? 7 : part_position(smc.mixsel)) : part_position(smc.locked ? smc.lock_part : smc.part);
     for (int n = 0; n < 8; n++) {
         pref_t f = smc_target(n), k = smc_knob_target(n);
-        char name[24];
+        char number[8];
+        const char *name;
         int x = n * 30, active = smc_ui.kind < 2 && n == smc_ui.strip;
-        uint16_t fc = active && smc_ui.kind == 0 ? C_HI : C_GRAY;
-        uint16_t kc = active && smc_ui.kind == 1 ? C_HI : C_GRAY;
+        uint16_t fc = active && smc_ui.kind == 0 ? smc_ink(n, 0) : C_GRAY;
+        uint16_t kc = active && smc_ui.kind == 1 ? smc_ink(n, 1) : C_GRAY;
+        char label[24], value[32];
+        smc_strip_knob_name(k, label);
+        smc_grid_value(k, value);
+        uint16_t knob_ink = k.kind == R_NONE ? C_DIM : kc;
         if (n) smc_grid_rect(scene, x, 0, 1, 138, C_LINE);
         if (kit >= 0) {
             int track = smc_drum_track(kit, n);
-            if (track < 0) put_s(name, "--");
-            else if ((smc.locked ? smc.lock_view : smc.view) == V_SEQ)
-                put_s(name, engine_voice_name(kit ? T_808 : T_909, track));
-            else put_i(name, track + 1);
-        } else put_s(name, n < NPARTS ? part_s(part_at(n)) : MAIN_FX[n - NPARTS]);
+            if (track < 0) name = "--";
+            else if (view == V_SEQ) name = engine_voice_name(kit ? T_808 : T_909, track);
+            else { put_i(number, track + 1); name = number; }
+        } else name = n < NPARTS ? part_s(part_at(n)) : MAIN_FX[n - NPARTS];
         int page_knobs = kit < 0 && view != V_HOME && !(view == V_MIX && smc_page_now() == 0);
         if (n == selected) smc_grid_rect(scene, x + 1, 0, 28, 13, UI_N_SELECT);
         smc_grid_text(scene, x + 15, 1, &FONT_T, name,
                n == selected ? SOUND_INK : page_knobs ? C_DIM : C_WHITE);
-        const felucca_font_t *label_font = &FONT_T;
-        if (k.kind == R_NONE) put_s(name, "--");
-        else {
-            const char *label = pref_name(k);
-            if (k.kind == R_ENG && k.a == T_MIX && k.c == MX_PAN) label = "PAN";
-            if (k.kind == R_ENG && k.a == T_MIX && k.c == MX_CUT) label = "CUT";
-            if (k.kind == R_ENG && k.a == T_FX && k.c == FX_RV_DECAY) label = "DECAY";
-            if (k.kind == R_ENG && k.a == T_FX && k.c == FX_DL_FDBK) label = "FDBK";
-            if (k.kind == R_ENG && k.a == T_MST && k.c == MST_RESO) label = "RESO";
-            if (k.kind == R_BLEN || k.kind == R_DLEN) label = "LEN";
-            if (k.kind == R_BDIR) label = "DIR";
-            if (k.kind == R_BTRANS) label = "TRNS";
-            if (k.kind == R_FREEPLAY) label = "FREE";
-            if (k.kind == R_BPATSND) label = "SOUND";
-            smc_ui_text(name, label);
-            if (tw(label_font, caps_of(name)) > 27) label_font = &FONT_XS;
-        }
-        smc_grid_text(scene, x + 15, 14, label_font, caps_of(name), k.kind == R_NONE ? C_DIM : kc);
+        smc_grid_text(scene, x + 15, 14, &FONT_T, label, knob_ink);
         /* Same authoritative value/arc renderer as the keyboard knob strip. */
         if (k.kind != R_NONE) {
             int bipolar = k.kind == R_BTRANS || is_pan(k) ||
@@ -1191,7 +1249,7 @@ static UI_DRAW void smc_ui_grid(smc_grid_scene *scene)
             if (bipolar) smc_grid_rect(scene, x + 14, 25, 2, 3, C_WHITE);
             smc_grid_arc(scene, x + 15, 36, 8, (float)smc_scaled(k) / 127.0f, C_LINE, kc, bipolar);
         } else smc_grid_text(scene, x + 15, 30, &FONT_T, "--", C_DIM);
-        smc_ui_strip_value(scene, k, x + 15, 46, k.kind == R_NONE ? C_DIM : kc);
+        smc_grid_text(scene, x + 15, 46, &FONT_T, value, knob_ink);
         smc_grid_rect(scene, x + 3, 64, 2, 51, f.kind == R_NONE ? C_LINE : C_DIM);
         if (f.kind != R_NONE) {
             int target = 111 - smc_scaled(f) * 45 / 127;
@@ -1223,10 +1281,10 @@ static UI_DRAW void smc_ui_grid(smc_grid_scene *scene)
                     if (!smc_led(note)) smc_grid_rect(scene, x+27,y+5,1,1,C_BLACK);
                 }
             } else {
-                const felucca_font_t *font = tw(&FONT_T, caption) <= 20 ? &FONT_T : &FONT_XS;
+                const felucca_font_t *font = &FONT_T;   /* every key caption is <= 22 px */
                 const capm_t *cap = caps(font);
                 int text_y = y + 1 + (9 - (cap->bot - cap->top + 1)) / 2 - cap->top;
-                smc_grid_text(scene, x + 18, text_y, font, caption, c);
+                smc_grid_text(scene, x + 19, text_y, font, caption, c);   /* centred in its 22 px key */
             }
         }
         smc_ui_strip_value(scene, f, x + 15, 122, fc);
@@ -1257,11 +1315,8 @@ static void smc_ui_grid_striped(void)
 #else
 static UI_DRAW void smc_ui_strip_value(pref_t r, int x, int y, uint16_t color)
 {
-    char value[32], unit[12];
-    if (r.kind == R_NONE) put_s(value, "--");
-    else pref_value_of(r, pref_get(r), value, unit);
-    char *end = value; while (*end) end++;
-    while (tw(&FONT_T, value) > 27 && end > value) *--end = 0;
+    char value[32];
+    smc_grid_value(r, value);
     text_c(x, y, &FONT_T, value, color);
 }
 
@@ -1282,40 +1337,27 @@ static UI_DRAW void smc_ui_grid(void)
         view == V_MIX ? (smc_page_now() == 3 ? 7 : part_position(smc.mixsel)) : part_position(smc.locked ? smc.lock_part : smc.part);
     for (int n = 0; n < 8; n++) {
         pref_t f = smc_target(n), k = smc_knob_target(n);
-        char name[24];
+        char number[8];
+        const char *name;
         int x = n * 30, active = smc_ui.kind < 2 && n == smc_ui.strip;
-        uint16_t fc = active && smc_ui.kind == 0 ? C_HI : C_GRAY;
-        uint16_t kc = active && smc_ui.kind == 1 ? C_HI : C_GRAY;
+        uint16_t fc = active && smc_ui.kind == 0 ? smc_ink(n, 0) : C_GRAY;
+        uint16_t kc = active && smc_ui.kind == 1 ? smc_ink(n, 1) : C_GRAY;
+        char label[24], value[32];
+        smc_strip_knob_name(k, label);
+        smc_grid_value(k, value);
+        uint16_t knob_ink = k.kind == R_NONE ? C_DIM : kc;
         if (n) cv_rect(x, 0, 1, 138, C_LINE);
         if (kit >= 0) {
             int track = smc_drum_track(kit, n);
-            if (track < 0) put_s(name, "--");
-            else if ((smc.locked ? smc.lock_view : smc.view) == V_SEQ)
-                put_s(name, engine_voice_name(kit ? T_808 : T_909, track));
-            else put_i(name, track + 1);
-        } else put_s(name, n < NPARTS ? part_s(part_at(n)) : MAIN_FX[n - NPARTS]);
+            if (track < 0) name = "--";
+            else if (view == V_SEQ) name = engine_voice_name(kit ? T_808 : T_909, track);
+            else { put_i(number, track + 1); name = number; }
+        } else name = n < NPARTS ? part_s(part_at(n)) : MAIN_FX[n - NPARTS];
         int page_knobs = kit < 0 && view != V_HOME && !(view == V_MIX && smc_page_now() == 0);
         if (n == selected) cv_rect(x + 1, 0, 28, 13, UI_N_SELECT);
         text_c(x + 15, 1, &FONT_T, name,
                n == selected ? SOUND_INK : page_knobs ? C_DIM : C_WHITE);
-        const felucca_font_t *label_font = &FONT_T;
-        if (k.kind == R_NONE) put_s(name, "--");
-        else {
-            const char *label = pref_name(k);
-            if (k.kind == R_ENG && k.a == T_MIX && k.c == MX_PAN) label = "PAN";
-            if (k.kind == R_ENG && k.a == T_MIX && k.c == MX_CUT) label = "CUT";
-            if (k.kind == R_ENG && k.a == T_FX && k.c == FX_RV_DECAY) label = "DECAY";
-            if (k.kind == R_ENG && k.a == T_FX && k.c == FX_DL_FDBK) label = "FDBK";
-            if (k.kind == R_ENG && k.a == T_MST && k.c == MST_RESO) label = "RESO";
-            if (k.kind == R_BLEN || k.kind == R_DLEN) label = "LEN";
-            if (k.kind == R_BDIR) label = "DIR";
-            if (k.kind == R_BTRANS) label = "TRNS";
-            if (k.kind == R_FREEPLAY) label = "FREE";
-            if (k.kind == R_BPATSND) label = "SOUND";
-            smc_ui_text(name, label);
-            if (tw(label_font, caps_of(name)) > 27) label_font = &FONT_XS;
-        }
-        text_c(x + 15, 14, label_font, caps_of(name), k.kind == R_NONE ? C_DIM : kc);
+        text_c(x + 15, 14, &FONT_T, label, knob_ink);
         /* Same authoritative value/arc renderer as the keyboard knob strip. */
         if (k.kind != R_NONE) {
             int bipolar = k.kind == R_BTRANS || is_pan(k) ||
@@ -1323,15 +1365,13 @@ static UI_DRAW void smc_ui_grid(void)
             if (bipolar) cv_rect(x + 14, 25, 2, 3, C_WHITE);
             arc(x + 15, 36, 8, (float)smc_scaled(k) / 127.0f, C_LINE, kc, bipolar);
         } else text_c(x + 15, 30, &FONT_T, "--", C_DIM);
-        smc_ui_strip_value(k, x + 15, 46, k.kind == R_NONE ? C_DIM : kc);
+        text_c(x + 15, 46, &FONT_T, value, knob_ink);
         cv_rect(x + 3, 64, 2, 51, f.kind == R_NONE ? C_LINE : C_DIM);
         if (f.kind != R_NONE) {
             int target = 111 - smc_scaled(f) * 45 / 127;
             /* Source #688: color the fader's destination travel, without
              * replacing its physical pickup marker or newer UI materials. */
-            uint16_t travel = kit >= 0 ? PART_COL[kit] :
-                n < NPARTS ? PART_COL[part_at(n)] : C_AMB;
-            cv_rect(x + 3, target, 2, 115 - target, travel);
+            cv_rect(x + 3, target, 2, 115 - target, smc_ink(n, 0));
             cv_rect(x + 1, target, 6, 4, fc);
             /* A fine white marker is physical position until pickup is acquired. */
             if (!(smc.picked & (1u << n)) && seq.metro_view <= 16u)
@@ -1355,10 +1395,10 @@ static UI_DRAW void smc_ui_grid(void)
                     if (!smc_led(note)) cv_rect(x+27,y+5,1,1,C_BLACK);
                 }
             } else {
-                const felucca_font_t *font = tw(&FONT_T, caption) <= 20 ? &FONT_T : &FONT_XS;
+                const felucca_font_t *font = &FONT_T;   /* every key caption is <= 22 px */
                 const capm_t *cap = caps(font);
                 int text_y = y + 1 + (9 - (cap->bot - cap->top + 1)) / 2 - cap->top;
-                text_c(x + 18, text_y, font, caption, c);
+                text_c(x + 19, text_y, font, caption, c);   /* centred in its 22 px key */
             }
         }
         smc_ui_strip_value(f, x + 15, 122, fc);
@@ -1389,33 +1429,60 @@ static int smc_fx_symbol(uint8_t fx)
     return fx < SMCFX_NFX ? symbols[fx] : UI_G_FX_EMPTY;
 }
 
+/* Select the footer's contrasting surfaces and inks with one lookup. The
+ * light row uses the R22 face, select, line, amber and accent materials. */
+typedef struct {
+    uint16_t face[3], bottom[3];
+    uint16_t held_badge, teal, amber, green;
+} smc_fx_paint_t;
+
+static const smc_fx_paint_t smc_fx_paint[] = {
+    {{RGB(13,31,36), RGB(14,27,32), RGB(15,32,37)},
+     {RGB(45,70,72), RGB(68,76,64), RGB(45,70,72)},
+     RGB(22,61,64), RGB(145,239,246), RGB(255,190,77), RGB(152,247,160)},
+    {{RGB(250,252,246), RGB(250,252,246), RGB(250,252,246)},
+     {RGB(180,193,180), RGB(180,193,180), RGB(180,193,180)},
+     RGB(205,223,196), RGB(22,88,94), RGB(130,84,14), RGB(36,91,43)},
+};
+
+enum { SMC_HELD_FX_BOX, SMC_FILL_BOX, SMC_REPLACED_FX_BOX };
+
+static __attribute__((noinline)) void smc_fx_box(unsigned box, const smc_fx_paint_t *paint,
+                                                uint16_t top)
+{
+    static const uint8_t bounds[][4] = {{5,5,230,72}, {5,7,108,67}, {125,7,110,67}};
+    const uint8_t *r = bounds[box];
+    int x = r[0], y = r[1], w = r[2], h = r[3];
+    cv_rect(x, y, w, h, paint->face[box]);
+    cv_rect(x, y, w, 1, top);
+    cv_rect(x, y + h - 1, w, 1, paint->bottom[box]);
+}
+
 /* #815 item6-after-fill: left, the fill (pattern, roll, play and eight step
  * bars that light as the bar passes; amber = waiting for the bar); right, the
  * effect this key no longer throws, greyed, between the arrows. */
 static void smc_fill_panel(int bus)
 {
-    const uint16_t amber=RGB(255,190,77), bright=RGB(145,239,246);
-    const uint16_t green=RGB(152,247,160), dim_ink=RGB(45,70,72);
-    int on = seq.fill_on && seq.fill_req, len = seq_part_len(&seq, TRK_DRUM);
-    int lit = on && len > 0 ? (seq.t[TRK_DRUM].pos * 8) / len : -1;
+    const smc_fx_paint_t *paint = &smc_fx_paint[ui_theme_light];
+    const uint16_t amber=paint->amber, bright=paint->teal, dim_ink=paint->bottom[SMC_HELD_FX_BOX], green=paint->green;
+    int requested = seq.fill_req, on = seq.fill_on && requested;
+    int len = seq_part_len(&seq, TRK_DRUM);
+    int lit = on ? (len > 0 ? (seq.t[TRK_DRUM].pos * 8) / len : -1) : requested ? 7 : -1;
+    uint16_t progress = on ? green : amber;
     uint8_t under = smcfx_strip_get(&smc.fx_strip, smc.fx_page, bus, smcfx_button(SMC_FILL_NOTE));
-    cv_rect(5,7,108,67,RGB(14,27,32));
-    cv_rect(5,7,108,1,seq.fill_req?C_WHITE:dim_ink);
-    cv_rect(5,73,108,1,RGB(68,76,64));
-    cv_rect(125,7,110,67,RGB(15,32,37));
-    cv_rect(125,7,110,1,bright);
-    cv_rect(125,73,110,1,dim_ink);
+    smc_fx_box(SMC_FILL_BOX, paint, requested ? C_WHITE : dim_ink);
+    smc_fx_box(SMC_REPLACED_FX_BOX, paint, bright);
     ui_pictogram(15,15,UI_G_PATTERN,2,amber);
-    ui_pictogram(49,14,UI_G_FX_STUTTER,2,seq.fill_req?C_WHITE:C_GRAY);
-    ui_pictogram(84,19,on?UI_G_PLAY:UI_G_HOLD,1,on?green:amber);
+    ui_pictogram(49,14,UI_G_FX_STUTTER,2,requested?C_WHITE:C_GRAY);
+    ui_pictogram(84,19,on?UI_G_PLAY:UI_G_HOLD,1,progress);
+    static const uint8_t heights[] = {12,7,16,12,7,16,12,7};
     for(int k=0;k<8;k++) {
-        int h=(k%3==0?12:k%3==1?7:16), x=12+k*12;
-        uint16_t c=on?(k<=lit?green:dim_ink):(seq.fill_req?amber:dim_ink);
-        cv_rect(x,64-h,7,h,c);
+        int h=heights[k], x=12+k*12;
+        cv_rect(x,64-h,7,h,k<=lit?progress:dim_ink);
         cv_rect(x,65,7,2,dim_ink);
     }
     ui_pictogram(137,25,UI_G_PREV,2,bright);
-    ui_pictogram(166,21,under==SMCFX_EMPTY?UI_G_FX_EMPTY:smc_fx_symbol(under),3,C_GRAY);
+    ui_pictogram(166,21,smc_fx_symbol(under),3,C_GRAY);
     ui_pictogram(207,25,UI_G_NEXT,2,bright);
     ui_pictogram(175,54,UI_G_HOLD,1,C_GRAY);
     cv_rect(157,65,55,2,dim_ink);
@@ -1428,6 +1495,7 @@ static void smc_ui_draw_peer(void)
     const char *status = 0;
     int status_symbol=UI_G_CHECK, value_symbol=UI_G_NONE, action_state=-1, target_number=0;
     int held_fx=-1;   /* M6: a held FX key's effect, drawn as the approved #815 item-6 footer */
+    uint16_t ink = C_HI;   /* live value: the strip's part colour as on the pages */
     pref_t r = smc_ui.kind == 1 ? smc_knob_target(smc_ui.strip) : smc_target(smc_ui.strip);
     int kit = smc_drum_mix();
     int fx_note = smc_fx_header_note();
@@ -1530,17 +1598,20 @@ static void smc_ui_draw_peer(void)
             if (note < 24) {
                 if (kit < 0 && smc_ui.strip == 7) r = PR(R_ENG, T_FX, 0, FX_VOLUME);
                 smc_ui_label(r, name);
-                if (note >= 16) {
-                    char *end = name;
-                    while (*end && *end != ' ') end++;
-                    *end=0; /* The picture carries MUTE; retain its destination name. */
-                }
+                char *end = name, *space = 0;
+                for (; *end; end++) if (*end == ' ') space = end;
+                if (space) *space = 0; /* destination only: 909, KICK, CLOSED HAT */
             } else name[0]=0;
             value_symbol=note>=0x5D?(note==0x5F?UI_G_RECORD:seq.playing?UI_G_PLAY:UI_G_STOP):
                 note<8?UI_G_RECORD:note<16?UI_G_SOLO:UI_G_MUTE;
             action_state=note>=0x5D?(note==0x5F?ui.rec:seq.playing):note<8?ui.rec:smc_led(note);
-            num[0]=0;
-            status_symbol=UI_G_NONE; /* Result is shown by the positional toggle. */
+            /* State in the toast's words beside the same picture. */
+            static const char *const STATE[4][2] = {
+                {"RECORD OFF", "RECORD ON"}, {"UNSOLO", "SOLO"}, {"UNMUTED", "MUTED"}, {"STOPPED", "PLAY"}};
+            put_s(num, STATE[note >= 0x5D ? (note == 0x5F ? 0 : 3) : note >> 3][action_state]);
+            status_symbol=UI_G_NONE;
+            if (!action_state) ink = C_GRAY;
+            else if (note < 24) ink = smc_ink(smc_ui.strip, 0);
         }
         unit[0] = 0;
     } else if (smc_ui.kind == 1 && r.kind == R_NONE) {
@@ -1552,17 +1623,18 @@ static void smc_ui_draw_peer(void)
     } else {
         smc_ui_label(r, name);
         pref_value_of(r, pref_get(r), num, unit);
+        ink = smc_ink(smc_ui.strip, smc_ui.kind);
         if (smc_ui.kind == 0 && !(smc.picked & (1u << smc_ui.strip)))
             status_symbol=smc.last[smc_ui.strip]<smc_scaled(r)?UI_G_UP:UI_G_DOWN;
     }
     if (held_fx >= 0) {
         /* #815 item 6 (approved): one panel; HOLD + effect glyph, FX + < >, the effect name large. */
-        const uint16_t bright=RGB(145,239,246), dim_ink=RGB(45,70,72), amber=RGB(255,190,77);
-        int symbol = held_fx == SMCFX_EMPTY ? UI_G_FX_EMPTY : smc_fx_symbol((uint8_t)held_fx);
-        cv_rect(5,5,230,72,RGB(13,31,36));
-        cv_rect(5,5,230,1,bright); cv_rect(5,76,230,1,dim_ink);
+        const smc_fx_paint_t *paint = &smc_fx_paint[ui_theme_light];
+        const uint16_t bright=paint->teal, dim_ink=paint->bottom[SMC_HELD_FX_BOX], amber=paint->amber;
+        int symbol = smc_fx_symbol((uint8_t)held_fx);
+        smc_fx_box(SMC_HELD_FX_BOX, paint, bright);
         cv_rect(5,5,1,72,dim_ink); cv_rect(234,5,1,72,dim_ink);
-        cv_rect(11,9,51,18,RGB(22,61,64));
+        cv_rect(11,9,51,18,paint->held_badge);
         ui_pictogram(15,10,UI_G_HOLD,1,amber);
         ui_pictogram(33,10,symbol,1,bright);
         text_c(146,10,&FONT_B,"FX + < >",C_WHITE);
@@ -1573,16 +1645,14 @@ static void smc_ui_draw_peer(void)
         goto commit;
     }
     text_c(120, 4, tw(&FONT_S, name) > 232 ? &FONT_XS : &FONT_S, caps_of(name), C_WHITE);
-    if (action_state>=0) {
-        ui_pictogram(96,23,value_symbol,2,C_HI);
-        ui_state_toggle(126,28,action_state,C_HI);
-    } else { const felucca_font_t *font = &FONT_M;
+    {
+      const felucca_font_t *font = &FONT_M;
       int uw = unit[0] ? tw(&FONT_XS, unit) + 2 : 0;
       if (tw(font, num) + uw > 228) font = &FONT_B;
       int gw=value_symbol?22:0;
       int x = 120 - (tw(font, num) + uw + gw) / 2;
-      if (value_symbol) {ui_pictogram(x,24,value_symbol,2,C_HI);x+=gw;}
-      x = cv_text(x, 22, font, num, C_HI);
+      if (value_symbol) {ui_pictogram(x,24,value_symbol,2,ink);x+=gw;}
+      x = cv_text(x, 22, font, num, ink);
       if (unit[0]) cv_text(x + 2, base_y(font, 22, &FONT_XS), &FONT_XS, unit, C_GRAY);
     }
     if (status) {
@@ -1616,10 +1686,10 @@ void smc_ui_draw(void)
         smc_ui_label(r, label);
         q = put_i(put_s(banner, smc_ui.kind == 1 ? "SMC K" : "SMC F"),
                   smc_ui.strip + 1);
-        q = put_s(put_s(q, " "), label);
+        q = put_s(put_s(q, " "), caps_of(label));
         if (r.kind != R_NONE) {
             pref_value_of(r, pref_get(r), value, unit);
-            q = put_s(put_s(q, " "), value);
+            q = put_s(put_s(put_s(q, " "), value), unit);   /* -3.8dB: value + unit */
         }
         while (q > banner && tw(&FONT_XS, banner) > 208) *--q = 0;
         /* Second header line: the same pickup / ACTIVE status as the #737
@@ -1635,7 +1705,7 @@ void smc_ui_draw(void)
             }
             cv_begin(240, HDR_H, C_BLACK);
             cv_rect(0, 0, 240, HDR_H, C_BLACK);
-            text_c(108, vc(&FONT_XS, 0, 10), &FONT_XS, caps_of(banner), C_HI);
+            text_c(108, vc(&FONT_XS, 0, 10), &FONT_XS, banner, C_HI);
             text_c(108, vc(&FONT_T, 10, 10), &FONT_T, status, sc);
             dv_header_battery(219,5);
             cv_commit(0, 0, 0);
@@ -2338,7 +2408,7 @@ static void smc_button_apply(uint8_t note, int mmc)
             case 1:
                 smc_solo_press(note & 7, NPARTS + 1 + kit * NDRUM + track, mmc);
                 say(smc.drum_solo[kit] & (1u << track) ? "SOLO" : "UNSOLO",
-                    engine_voice_name(kit ? T_808 : T_909, track));
+                    dv_voice_name(kit ? T_808 : T_909, track));
                 break;
             case 2:
                 mute_track(kit, track);

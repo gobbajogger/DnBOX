@@ -105,7 +105,7 @@ test_class() {
     case "$1" in
     lane-gain-audio) TEST_CLASS=G ;;
     ui-pattern-field-dispatch) TEST_CLASS=G ;;
-    drum909-tanh-pair|ui-clock-comp|ui-layer-restoration|smc-caption-geometry|ui-808-accent|ui-step-lane|ui-step-lane-edit|ui-step-lane-transaction|break-step-velocity-engine|ui-overlay-battery|ui-toast-battery|ui-shared-parameter-panel|ui-held-target-visibility|break-preview-integration|break-direct-selection|break-held-edit-journey|break-family-layout|break-context-label|break-outline-snapshot|ui-chance-framebuffer|ui-break-seq-phase|ui-break-seq-metadata) TEST_CLASS=G ;;
+    drum909-tanh-pair|ui-clock-comp|ui-layer-restoration|smc-caption-geometry|smc-strip-words|smc-panel-contrast|ui-808-accent|ui-step-lane|ui-step-lane-edit|ui-step-lane-transaction|break-step-velocity-engine|ui-overlay-battery|ui-toast-battery|ui-shared-parameter-panel|ui-held-target-visibility|break-preview-integration|break-direct-selection|break-held-edit-journey|break-family-layout|break-context-label|break-outline-snapshot|ui-chance-framebuffer|ui-break-seq-phase|ui-break-seq-metadata) TEST_CLASS=G ;;
     install-slots-web) TEST_CLASS=W ;;
     installer|installer-f02-bind|installer-f02-bind-web|installer-targets|installer-slots|slot-build-safe|installer-restore-status|slot-backup|slot-backup-durable|slot-archive-zone|slot-verify-order|slot-read-reply|slot-ack-integrity|slot-echo-7bit|ctl-publish-atomic|upload-tools|\
     breaks-page|projects-page|ble-acl-start-flags|ble-hci-completed|ble-acl-zero-credit|ble-zero-conn|ble-link-epoch-reset|smc-reconnect-epoch|smc-boot-saved-roles|smc-ble-payload|ble-central-first-notification|ble-dual-peer|ble-one-peer-command|ble-one-peer-contract|ble-command-credit|ble-controller-heap|ble-ctl-fail-return|ble-disconnect-status|ble-sysex-bounds|ble|ble-package|smk-package|smk-ota-entry*|smk-update-loader|smk-build-package*|\
@@ -122,7 +122,7 @@ test_class() {
     perf-wheel-noise|ext-midi-rec-smk) TEST_CLASS=G ;;   # generates and reads shared build/gen headers
     dsp-host-linkage|drum-pan|stereo|drum909-adpcm|drum909|copy-semantics|song-actions|home-globe-part|home-globe-part-matrix|seq-pad-led|seq-hit-light|roll-marks|seq-lane-label-tap|ui-feedback|home-overview|part-order|sound-matrix|sound-layout|chicago-presentation|chicago-readout|matrix-knob-caption|preset-navigation-noop|sound-input-hotfix|bass-automation-switch|ui-303-entry|host-build|gen-nonfont-tables|project-protocol|project-runtime|project-stage|project-save-preflight|smp-begin-cancel|smc-fx-caption|smc-fx-page-port|smc-fx-two-page-strip|smc-fx-echo-page|smc-fx-peer-view|smc-fx-preset-preserve|smc-reachability|smc-ui|drum-page-contract|smc-ui-popup|smc-remainder|smc-popup-engine|smc-audit-core|smc-audit-contract|ui-shared-glyph|ui-glyph-polish|ui-tape-reel|ui-perf-labels|ui-stock-no-perf|ui-chicago-env-motion|ui-drum-mix-material|smc-mixer-page|smc-ui-bounds|smc-ui-negative|smc-drum-mutes|smc-drum-rs|smc-performance-abort|smc-record-feedback|smc-lock|smc-lock-beat|smc-multi-peer|smc-multi-peer-negative|smc-select-mode|smc-pause-loss|smk-wheel-mode|perf-wheel-motion|miami-mw-wobble|smc-pickup-acceptance) TEST_CLASS=G ;;
     adaptive-break-controls|adaptive-break-storage) TEST_CLASS=G ;;
-    synth-param-jump|param-write-sources|ui-drum-glyph|ui-808-stage-rows|ui-drum-curve-axes|ui-midi-next-cancel|ui-selected-adsr-readout|ui-envelope-graph|ui-terse-action-copy|ui-terse-action-copy-sel|ui-fx-feedback-context|ui-no-loss-return|ui-song-empty-action|ui-key-sound-state|ui-drum-mix-selected|ui-synth-step-footer|ui-sound-footer-oracle|ui-release-footer-mutants|ui-pattern-sound-identity|ui-freeplay-state|ui-drum-tune-role|ui-snare-tone-law) TEST_CLASS=G ;;   # regenerates build/gen via smc_ui_test.sh
+    synth-param-jump|param-write-sources|ui-drum-glyph|ui-808-stage-rows|ui-drum-curve-axes|ui-midi-next-cancel|ui-header-context-toast|ui-readout-clear|ui-selected-adsr-readout|ui-envelope-graph|ui-terse-action-copy|ui-terse-action-copy-sel|ui-fx-feedback-context|ui-no-loss-return|ui-song-empty-action|ui-key-sound-state|ui-drum-mix-selected|ui-synth-step-footer|ui-sound-footer-oracle|ui-release-footer-mutants|ui-pattern-sound-identity|ui-freeplay-state|ui-drum-tune-role|ui-snare-tone-law) TEST_CLASS=G ;;   # regenerates build/gen via smc_ui_test.sh
     chicago-adsr-graph|ui-adsr-engine-graph|ui-drum-amp-graph|ui-drum-single-lane|ui-drum-kit-section|ui-list-feedback|ui-reverb-return|ui-settings-sections|ui-text-units|ui-arp-seq|ui-arp-engine|ui-arp-engine-compact) TEST_CLASS=G ;;
     bass-presets-map|bass-presets-export|bass-presets-live|bass-legacy-display|bass-tagged-storage|bass-303-adapt) TEST_CLASS=G ;;
     scenario-*|perf-scratch|render-timing) TEST_CLASS=C ;;   # perf-scratch compares with scenario perfsave: it runs after the scenarios
@@ -575,6 +575,8 @@ run smc-ui-popup sh tests/host/smc_ui_popup_test.sh
 run ui-overlay-battery sh tests/host/ui_overlay_battery_test.sh
 run ui-toast-battery sh tests/host/ui_toast_battery_test.sh
 run ui-midi-next-cancel env SMC_UI_TEST_FILE=tests/host/ui_midi_next_cancel_test.c SMC_UI_OUT=build/host/ui-midi-next-cancel sh tests/host/smc_ui_test.sh
+run ui-header-context-toast env SMC_UI_TEST_FILE=tests/host/ui_header_context_toast_test.c SMC_UI_OUT=build/host/ui-header-context-toast sh tests/host/smc_ui_test.sh
+run ui-readout-clear sh tests/host/ui_readout_clear_test.sh
 run ui-selected-adsr-readout env X0X_SYNTHONE_PATCH=1 X0X_HOST_DEFS="${X0X_HOST_DEFS:-} -DX0X_SYNTHONE_PATCH=1" SMC_UI_TEST_FILE=tests/host/ui_selected_adsr_readout_test.c SMC_UI_OUT=build/host/ui-selected-adsr-readout sh tests/host/smc_ui_test.sh
 run ui-terse-action-copy env SMC_UI_TEST_FILE=tests/host/ui_terse_action_copy_test.c SMC_UI_OUT=build/host/ui-terse-action-copy sh tests/host/smc_ui_test.sh
 run ui-terse-action-copy-sel env X0X_HOST_DEFS="${X0X_HOST_DEFS:-} -DX0X_SMK_CAPTIONS=0" SMC_UI_TEST_FILE=tests/host/ui_terse_action_copy_test.c SMC_UI_OUT=build/host/ui-terse-action-copy-sel sh tests/host/smc_ui_test.sh
@@ -732,6 +734,7 @@ run smk-clip-dark sh tests/smk_clip_dark_test.sh   # a76: real clip and pad LED 
 run smk-clip-usb-clear sh tests/host/smk_clip_usb_clear_test.sh   # CLP-18: a link end clears only the cells of that link (real usb.c)
 run smk-clip-isolation python3 tests/host/smk_clip_isolation_test.py
 run smk-clip-knob sh tests/host/smk_clip_knob_test.sh   # clip mode knobs 2-8 send CC 48-54 on USB and Bluetooth (real usb.c)
+run ui-clip-keys-render sh tests/host/ui_clip_keys_render_test.sh
 run smk-fader-pickup sh tests/host/smk_fader_pickup_test.sh   # fader pickup and input draining across project holds
 run smk-clip-wait sh tests/host/smk_clip_wait_test.sh   # CLP-80: the clip screen waits for Loopy Pro (no host: no grid)
 run smk-apc40-violet python3 tests/smk_apc40_violet_test.py   # a76: violet, purple and pink clips are not blue
@@ -882,6 +885,8 @@ run ui-freeplay-state python3 tests/host/ui_freeplay_state_test.py
 run ui-pattern-sound-identity sh tests/host/ui_pattern_sound_identity_test.sh
 run ui-clock-comp env SMC_UI_TEST_FILE=tests/host/ui_clock_comp_test.c sh tests/host/smc_ui_test.sh
 run smc-caption-geometry sh tests/host/smc_caption_geometry_test.sh
+run smc-panel-contrast env SMC_UI_TEST_FILE=tests/host/smc_panel_contrast_test.c SMC_UI_OUT="$OUT/smc-panel-contrast" sh tests/host/smc_ui_test.sh
+run smc-strip-words env SMC_UI_TEST_FILE=tests/host/smc_strip_words_test.c SMC_UI_OUT="$OUT/smc-strip-words" sh tests/host/smc_ui_test.sh
 run ui-layer-restoration sh tests/host/ui_layer_restoration_test.sh
 run ui-808-accent env SMC_UI_TEST_FILE=tests/host/ui_808_accent_test.c sh tests/host/smc_ui_test.sh
 run ui-drum-tune-role python3 tests/host/ui_drum_tune_role_test.py

@@ -49,25 +49,32 @@ static void step_lanes_align_with_grid(void)
             palette_set(light ? 5 : 0);
             ui.spage = 1;
             int notes_y;
-            uint16_t note_ink;
+            uint16_t empty[240];
             if (is_drum()) {
                 ui.sel[part] = 0;
                 dpart_t *drum = &cur_pat()->drum[part];
                 drum->len = 32;
+                notes_y = MAIN_Y + DROW + 5;
+                memset(drum->hit[1], 0, sizeof drum->hit[1]);
+                ui_frame();
+                memcpy(empty, &fb[notes_y * 240], sizeof empty);
                 for (int step = 16; step < 32; ++step) {
                     sm_set(drum->hit[0],step);
                     sm_set(drum->hit[1],step);
                 }
-                notes_y = MAIN_Y + DROW + 5;
-                note_ink = swap16(dim(part_col(),8));
             } else {
                 bpart_t *bass = &cur_pat()->bass[part - PART_303A];
                 memset(bass->step,0,sizeof bass->step);
                 bass->len = 32;
+                /* Anchor the empty roll at the same MIDI 48 as the visible notes. */
+                bass->gen.base_oct = 3;
+                bass->gen.root = 0;
+                /* In the centered octave, the note center is at row 59. */
+                notes_y = MAIN_Y + 58;
+                ui_frame();
+                memcpy(empty, &fb[notes_y * 240], sizeof empty);
                 for (int step = 16; step < 32; ++step)
                     bass->step[step] = (bstep_t){48,G_NOTE,96};
-                notes_y = MAIN_Y + note_y(48,46,60) + 2;
-                note_ink = swap16(dim(part_col(),9));
             }
             for (int kind = 0; kind < UI_LANE_COUNT; ++kind) {
                 ui_step_lane = (uint8_t)kind;
@@ -77,12 +84,14 @@ static void step_lanes_align_with_grid(void)
                 uint16_t bar_ink = swap16(part_col());
                 int cell = 0, bar = 0;
                 for (int step = 0; step < 16; ++step) {
-                    while (cell < 240 && cells[cell] != note_ink) ++cell;
+                    while (cell < 240 && cells[cell] == empty[cell]) ++cell;
                     int left = cell;
-                    while (cell < 240 && cells[cell] == note_ink) ++cell;
+                    while (cell < 240 && cells[cell] != empty[cell]) ++cell;
                     while (bar < 240 && bars[bar] != bar_ink) ++bar;
                     int start = bar;
                     while (bar < 240 && bars[bar] == bar_ink) ++bar;
+                    if (cell == left || bar == start)
+                        fprintf(stderr,"SEQ_LANE_SPAN_MISSING part=%d light=%d lane=%d step=%d\n",part,light,kind,step);
                     CHECK(cell > left && bar > start);
                     if (left + cell != start + bar)
                         fprintf(stderr,"SEQ_LANE_MISALIGNED part=%d light=%d lane=%d step=%d\n",part,light,kind,step);

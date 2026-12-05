@@ -84,7 +84,7 @@ int main(void){
   CHECK(running&&bank==wanted&&slice>=0);break_probe_frame();
   for(int x=0;x<106;x++){
    CHECK(fb[111*240+(wanted?124:10)+x]==swap16(part_col()));
-   CHECK(fb[111*240+(wanted?10:124)+x]==swap16(SOUND_FACE));
+   CHECK(fb[111*240+(wanted?10:124)+x]==swap16(C_BLACK));
   }
   shot(wanted?"break-family-playing-B":"break-family-playing-A");seq.req_stop=1;audio_block();
  }

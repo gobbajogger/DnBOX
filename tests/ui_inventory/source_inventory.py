@@ -14,7 +14,71 @@ def masked(text):
     pattern=r'/\*[\s\S]*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\''
     return re.sub(pattern,lambda m:''.join('\n' if c=='\n' else ' ' for c in m[0]),text)
 
+CANVAS_IF = re.compile(r'^\s*#\s*if\s+(!?)X0X_UI_SMALL_CANVAS\s*$')
+DIRECTIVE = re.compile(r'^\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b')
+RENDERER_VARIANTS = {
+    'firmware/src/app/canvas_tape_replay.h': {'cv_tape_tiles': ('', '@nonfinal')},
+    'firmware/src/app/smc_mixer.c': {
+        'smc_ui_grid': ('@striped', ''),
+        'smc_ui_strip_value': ('@striped', ''),
+    },
+}
+
+def project_canvas(text, banded):
+    """Mask only Clip Keys canvas alternatives, preserving source offsets."""
+    output = []
+    branches = []
+    active = True
+    for line, clean in zip(text.splitlines(keepends=True), masked(text).splitlines(keepends=True)):
+        directive = DIRECTIVE.match(clean)
+        keep = active
+        if directive:
+            op = directive[1]
+            if op in ('if', 'ifdef', 'ifndef'):
+                condition = CANVAS_IF.match(clean)
+                selected = None if condition is None else banded != bool(condition[1])
+                branches.append((active, selected))
+                if selected is not None:
+                    active = active and selected
+                    keep = False
+            elif op in ('elif', 'else'):
+                parent, selected = branches[-1]
+                if selected is not None:
+                    if op == 'elif':
+                        raise ValueError('unsupported Clip Keys canvas elif')
+                    active = parent and not selected
+                    keep = False
+            else:
+                parent, selected = branches.pop()
+                active = parent
+                if selected is not None:
+                    keep = False
+        output.append(line if keep else ''.join('\n' if c == '\n' else ' ' for c in line))
+    return ''.join(output)
+
 def functions(path, text):
+    if Path(path).name not in ('main_fm1.c', 'ui.c') or not any(CANVAS_IF.match(line) for line in masked(text).splitlines()):
+        rows = lexical_functions(path, text)
+        for symbol, suffixes in RENDERER_VARIANTS.get(path, {}).items():
+            variants = [row for row in rows if row['symbol'] == symbol]
+            if len(variants) != len(suffixes):
+                raise ValueError('changed renderer variants: ' + path + '::' + symbol)
+            for row, suffix in zip(variants, suffixes):
+                row['id'] += suffix
+        return rows
+    full = lexical_functions(path, project_canvas(text, False))
+    by_opening = {row['opening']: row for row in full}
+    for row in lexical_functions(path, project_canvas(text, True)):
+        shared = by_opening.get(row['opening'])
+        if shared is None:
+            row['id'] += '@banded'
+            full.append(row)
+        else:
+            shared['calls'] = sorted(set(shared['calls']) | set(row['calls']))
+            shared['end'] = max(shared['end'], row['end'])
+    return sorted(full, key=lambda row: row['opening'])
+
+def lexical_functions(path, text):
     clean=masked(text)
     # Function definitions only: declarations, control statements, macros and
     # initializer braces do not match the required return type at line start.
@@ -47,11 +111,17 @@ def inventory(root):
     selected={r['id'] for r in rows if any(primitive.match(c) for c in r['calls'])}
     while True:
         names={r['symbol'] for r in rows if r['id'] in selected}
+        owners={(r['path'], r['symbol']) for r in rows if r['id'] in selected}
         more={r['id'] for r in rows if names.intersection(r['calls'])}
+        # Alternate bodies may write commands instead of calling a raster
+        # primitive. Preserve those definitions as distinct inventoried IDs.
+        more.update(r['id'] for r in rows if (r['path'], r['symbol']) in owners)
         if more<=selected:break
         selected|=more
     result=[r for r in rows if r['id'] in selected]
     if not result:raise ValueError('empty renderer inventory')
+    if len({row['id'] for row in result}) != len(result):
+        raise ValueError('renderer ID collision: name each build variant explicitly')
     # Registration follows the actual production translation unit, independently
     # of which files the host walker happens to include. Preserve conditional
     # includes conservatively; inactive variants remain reviewable.

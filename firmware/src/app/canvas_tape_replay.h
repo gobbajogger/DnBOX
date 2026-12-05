@@ -59,7 +59,7 @@ static UI_DRAW void cv_tape_replay(const cv_tape_scene *scene, uint32_t y, uint3
             float f[2]; memcpy(f,data+10,sizeof f);
             dv_body_pictogram(a[0],a[1],a[2],a[3],f[0],f[1],(uint16_t)a[4]); break;
         }
-#if X0X_GFINAL_CHANCE_PROBE
+#if X0X_GFINAL_CHANCE_PROBE && defined(X0X_HOST)
         case CVT_CHANCE: (void)chance_draw_prepared(a[0],a[1]); break;
 #endif
         }

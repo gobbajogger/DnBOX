@@ -21,6 +21,12 @@ main=(src/'app/main_fm1.c').read_text()
 for anchor in ('/* ------- clip mode screen:','/* every main loop pass'):
  assert main.count(anchor)==1,('main anchor',anchor)
 a=main.index('/* ------- clip mode screen:');b=main.index('/* every main loop pass',a)
-(out/'actual-clip-key-renderers.inc').write_text(main[a:b]);(out/'actual-clip-key-host.inc').write_text(s+'\n'+helpers+'\n#include "actual-clip-key-renderers.inc"\n')
+(out/'actual-clip-key-renderers.inc').write_text(main[a:b])
+s=s.replace('static void ck_page_draw(void);','''#if !X0X_UI_SMALL_CANVAS
+static void ck_page_draw(void);
+#endif''')
+# ui.c's draw attribute and the two part names its helpers use are defined outside the extracted block.
+prelude='#ifndef UI_DRAW\n#define UI_DRAW\n#endif\nstatic int part_at(int position);\nstatic const char *part_display(int part);\n'
+(out/'actual-clip-key-host.inc').write_text(prelude+s+'\n'+helpers+'\n#include "actual-clip-key-renderers.inc"\n')
 files=[pathlib.Path('tools/gen_font.py'),pathlib.Path(__file__),pathlib.Path('tests/host/ui_clip_keys_render_test.c'),pathlib.Path('tests/host/ui_clip_keys_render_test.sh'),pathlib.Path('tests/host/smk_clip_knob_test.sh'),pathlib.Path('tests/host/smk_clip_knob_fake_usb.h'),fixture,src/'app/ui.c',src/'app/main_fm1.c',src/'gfx.c',src/'app/smk_clip_keys.h',src/'app/smk_clip_arp_share.c']
 (out/'provenance.json').write_text(json.dumps({'inputs':{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in files},'generated':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in list(out.glob('*.inc'))+[out/'felucca_font.h']},'scope':'Actual graphics + CK renderer with existing mocked hardware fixture, no device I/O; 240x138 main and240x82 strip, not full-screen qualification.'},indent=2)+'\n')

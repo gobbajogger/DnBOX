@@ -1,0 +1,103 @@
+{
+  "candidate_commit": "00c6c8e526a8b9ec3950cb974f98f1ba996b27a3",
+  "candidate_tree": "5570a2e1f36ed93590d70b24bbc44e7a3d3b0396",
+  "baseline_commit": "41ece03540f9ea1e5293f740e0232df83f284201",
+  "profile": "Nightly direct with pinned JieLi toolchain and AC79 SDK",
+  "modeled_clock_mhz": 360,
+  "duration_ms": 12000,
+  "strict_runner_sha256": "778e0f1d65f525fd66bbed2bc82536214664ca719db7f27b17a436d1e9949900",
+  "physical_device_tested": false,
+  "scene": "Six live Synth One notes with wet delay and Room, Chicago, both kits, BREAK, mixer delay, and programmed BASS SEQ pitches conditioned on pass 8:8",
+  "models": {
+    "elite": {
+      "xip_free_bytes": 56,
+      "pool_margin_bytes": 688,
+      "pool_reserve_bytes": 8192,
+      "ordinary_ram_free_bytes": 320,
+      "peak_callback_us": 9469,
+      "dma_scored_halves": 971,
+      "dma_late_refills": 0,
+      "dma_incomplete_refills": 0,
+      "firmware_late_blocks": 0,
+      "audio_xruns": 0,
+      "load_guard_activations": 0,
+      "fonts_valid": true,
+      "kit_rows_triggered": [
+        11,
+        11
+      ],
+      "loaded_banks_nonzero": [
+        516,
+        516
+      ],
+      "virtual_nor_intact": true,
+      "elf_sha256": "0a0065bbdc1649b20f22170afbd173b1b919b2bfc2c046de8cc3559ab4e6e902",
+      "bundled_package_sha256": "5a95a57803af9a8b585cbe5201cb7fb2128b92b7bcae58f9ac73fbc5aa092394",
+      "link_map_sha256": "6f55a93d167ae1607dff09620ad7d2ef0ded7b8104af4f4bdf77bebd1e2abeb1",
+      "native_receipt_sha256": "0dc1f79d1cbdbc8b6778a2a27ff96051d721856df325b34e88e768c9c9a97888",
+      "playback_receipt_sha256": "28d535238e456b8fe98c6955a6a8631d55d8982258adf909a1e1241632da4ace",
+      "dma_trace_sha256": "8db547347d22dac04ac976eda82c287a64c2cae77fa1e7411eb01e527934e050",
+      "lcd_png_sha256": "5d21773d8e018e7eb947cba132f1ca8da7fbc65c0ce7962f7744b0cf891e8505",
+      "runtime": {
+        "held_synth_one_roots": [
+          48,
+          52,
+          55,
+          59,
+          62,
+          65
+        ],
+        "synth_one_program": 518,
+        "bass_pattern_wraps": 4,
+        "conditioned_steps_next_pass": 8,
+        "room_mix": 0.5,
+        "delay_mix": 0.36250001192092896
+      }
+    },
+    "pro": {
+      "xip_free_bytes": 68,
+      "pool_margin_bytes": 688,
+      "pool_reserve_bytes": 8192,
+      "ordinary_ram_free_bytes": 320,
+      "peak_callback_us": 9426,
+      "dma_scored_halves": 971,
+      "dma_late_refills": 0,
+      "dma_incomplete_refills": 0,
+      "firmware_late_blocks": 0,
+      "audio_xruns": 0,
+      "load_guard_activations": 0,
+      "fonts_valid": true,
+      "kit_rows_triggered": [
+        11,
+        11
+      ],
+      "loaded_banks_nonzero": [
+        516,
+        516
+      ],
+      "virtual_nor_intact": true,
+      "elf_sha256": "99b5d527d7d84b339be77e7660333cf92274f7a861d91872d9b179fd24740ae5",
+      "bundled_package_sha256": "8bb9d20a00d1f463e4d2a76b45c7c6652cb4a926074c318efcc2d474c740a544",
+      "link_map_sha256": "b855fac8e69c8c25bb5fff63b3f0c2b6b18b58b899b8d99bd3c058745b279c82",
+      "native_receipt_sha256": "b17b5ec709276d9902ea52e468d644e497eacc8b0bd5a15bbd3b4b209e3b76a1",
+      "playback_receipt_sha256": "c5e16ec9d07f81ea5fb52442dba657cd87842be80082a88077970a4a3188ca48",
+      "dma_trace_sha256": "631e5284434eeeff9fc54cd189932c24a66521c5d1e75a6eb1aa3bb220e08c67",
+      "lcd_png_sha256": "5d21773d8e018e7eb947cba132f1ca8da7fbc65c0ce7962f7744b0cf891e8505",
+      "runtime": {
+        "held_synth_one_roots": [
+          48,
+          52,
+          55,
+          59,
+          62,
+          65
+        ],
+        "synth_one_program": 518,
+        "bass_pattern_wraps": 4,
+        "conditioned_steps_next_pass": 8,
+        "room_mix": 0.5,
+        "delay_mix": 0.36250001192092896
+      }
+    }
+  }
+}
