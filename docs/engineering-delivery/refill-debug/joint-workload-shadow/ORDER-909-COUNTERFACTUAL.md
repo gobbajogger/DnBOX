@@ -20,3 +20,14 @@ In the forward run the move recovered physical flips 375–377, and introduced a
 For the second stretch the stock cost model estimated route 6 at 130,512 ticks and route 7 at 133,200 in the forward order, so it stayed on 6. In reverse it estimated route 10 at 133,038 ticks and route 11 at 124,132, crossing its 1/16 switch threshold. Replacing the order-dependent overlap estimate with calibrated stage timing is a candidate for testing, not permission to force both kits onto the same core everywhere.
 
 The earlier fully loaded callback is still late before guard in both orientations (11.974 and 11.978 ms). This experiment is neither a release pass nor a preset-pair coverage result for a new build.
+
+## First fully loaded refill, before guard
+
+A separate same-start probe moves only the 909 in both 256-frame stretches of the first fully loaded callback (ends at frame 186368). Exact prior DMA records, callback markers and 745,472 PCM bytes match the control in each order. Guard is not yet applied in any of these four target callbacks. The observed end-of-refill lane signatures match their controls.
+
+| Bass A / Bass B | Stock callback | 909 on worker | Independent flip 365 |
+| --- | --- | --- | --- |
+| #715 / #859 | 11.974 ms | 11.050 ms | missed → made; 2,048 → 4,096 B |
+| #859 / #715 | 11.978 ms | 11.048 ms | missed → made; 2,048 → 4,096 B |
+
+The two routed timings differ by 2 µs and both still exceed the 10.809 ms target by about 0.24 ms. In the short common trace window, the forward diagnostic recovered physical flips 365, 376 and 377 and added failure 379. The reverse recovered 365 and 374 with no added failure. These are transient interventions and not full-playback qualification; no firmware default or device clock was changed.
