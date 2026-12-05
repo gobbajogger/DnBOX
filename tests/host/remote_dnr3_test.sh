@@ -22,8 +22,9 @@ bad = []
 if i < 0 or j < 0 or i > j: bad.append('editor.c: ed_service must offer a frame to remote_dnr3_frame before the FL check and consume it only on 0')
 if 'remote_dnr3_tick(plat_ms())' not in svc: bad.append('editor.c: ed_service must call remote_dnr3_tick')
 usb = open('firmware/src/usb.c').read()
-m = re.search(r'void remote_dnr3_out\(const uint8_t \*frame, uint32_t n\)\n\{(.*?)\n\}', usb, re.S)
-if not m or 'sx_busy' not in m.group(1): bad.append('usb.c: remote_dnr3_out must drop (not wait) when the SysEx ring is busy')
+m = re.search(r'int remote_dnr3_out\(const uint8_t \*frame, uint32_t n\)\n\{(.*?)\n\}', usb, re.S)
+if not m or 'remote_dnr3_usb_room(n) && ota_wire_send' not in m.group(1):
+    bad.append('usb.c: DNR3 must check room for a complete frame before using the SysEx send path')
 x = open('firmware/src/x0x.c').read()
 if '#define REMOTE_DNR3_OUTBUF ed_out' not in x: bad.append('x0x.c: the device builds DNR3 frames in ed_out')
 src = open('firmware/src/app/remote_dnr3.c').read()
