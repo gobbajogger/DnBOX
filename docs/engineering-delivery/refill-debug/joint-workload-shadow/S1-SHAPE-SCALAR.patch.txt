@@ -1,0 +1,26 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -373,6 +373,15 @@
+         }
+         return y;
+     }
++#if DNBOX_DIAG_S1_SHAPE_SCALAR
++    /* Keep the same ordered two-shape interpolation without an array or
++     * variable loop, which otherwise expands this common leaf's frame. */
++    float y = shape(k, t, dt, 1, b);
++    if (f > 0.0f) {
++        const float z = shape(k + 1, t, dt, 1, b);
++        y += f * (z - y);
++    }
++#else
+     /* One copy of the band-limited shape, evaluated for k and, when morphing, k + 1. */
+     float r[2];
+     const int n = f > 0.0f ? 2 : 1;
+@@ -381,6 +390,7 @@
+         r[i] = shape(k + i, t, dt, 1, b);
+     float y = r[0];
+     if (f > 0.0f) y += f * (r[1] - y);
++#endif
+     return y;
+ }
+ static inline __attribute__((always_inline)) void morph_decode(float pos, int *kind, float *fraction)
