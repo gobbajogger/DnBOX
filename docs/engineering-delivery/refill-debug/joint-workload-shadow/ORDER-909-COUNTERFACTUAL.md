@@ -31,3 +31,9 @@ A separate same-start probe moves only the 909 in both 256-frame stretches of th
 | #859 / #715 | 11.978 ms | 11.048 ms | missed → made; 2,048 → 4,096 B |
 
 The two routed timings differ by 2 µs and both still exceed the 10.809 ms target by about 0.24 ms. In the short common trace window, the forward diagnostic recovered physical flips 365, 376 and 377 and added failure 379. The reverse recovered 365 and 374 with no added failure. These are transient interventions and not full-playback qualification; no firmware default or device clock was changed.
+
+## K2 plus 909: first forward refill under 10.809 ms
+
+On Pro at 396 MHz, with #715 in Bass A and #859 in Bass B, the first fully loaded callback at logical frame 186368 measured 11.974 ms on stock, 11.050 ms with the 909 move alone, 11.729 ms with K2 alone, and **10.804 ms with K2 and the 909 move together**. The combined run is an actual separate replay, not an extrapolation. Versus the same K2 firmware without the intervention, prior callback markers, prior DMA records, 745,472 PCM bytes, the start and observed end-of-refill lane signatures matched. Guard was not applied; independent flip 365 gained all 4,096 bytes before the deadline instead of 2,048.
+
+This is a 5 µs margin on one callback in one order of a 5.2-second scoped emulator replay. Later misses remain: in the short common window, flips 365, 366, 377 and 387 recovered, while 373 and 385 failed newly as physical flips. The reverse-order comparison and a wider legal adaptive policy are not qualified. The physical clock and firmware defaults are unchanged.
