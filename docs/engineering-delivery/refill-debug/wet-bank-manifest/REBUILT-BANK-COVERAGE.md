@@ -4,8 +4,8 @@ This is discovery, not a one-minute or hardware release pass. Corrected runner S
 
 | Board | Distinct presets | Both-order unlike pairs |
 |---|---:|---|
-| Pro | 13 of 906 | 17/346, 111/810, 317/649, 317/891, 330/722, 419/826, 715/859 |
-| Elite | 12 of 906 | 17/346, 111/810, 317/891, 330/722, 419/826, 715/859 |
+| Pro | 15 of 906 | 17/346, 111/810, 317/649, 317/891, 330/722, 419/826, 637/863, 715/859 |
+| Elite | 14 of 906 | 17/346, 111/810, 317/891, 330/722, 419/826, 637/863, 715/859 |
 
 The both-order stock #715/#859 replays match fixture, tape and musical frame 185344 across Pro and Elite. Both drums and BREAK were active. Render peak and independent failures are measured separately; none of these runs passes.
 
@@ -34,3 +34,14 @@ Both boards used the same fixture hashes and timestamped input tape within each 
 | #346/#17 | 12.471 ms / 213 | 12.489 ms / 219 |
 
 Elite receipts: [forward](proof-bank-rebuilt-elite-17-346.json) · [reverse](proof-bank-rebuilt-elite-346-17.json).
+
+## Matched Pro and Elite #863/#637
+
+Both orderings reached actual wet six-voice-per-lane load at frame 184832 before guard. The standard drums and BREAK arrangement was active. Project and input tape hashes match within each placement across boards. All runs subsequently activated guard and missed refills.
+
+| Bass A/B | Pro peak / independent misses | Elite peak / independent misses |
+|---|---:|---:|
+| #863/#637 | 13.042 ms / 297 | 13.042 ms / 298 |
+| #637/#863 | 12.503 ms / 254 | 12.504 ms / 254 |
+
+[Pro forward](proof-bank-rebuilt-pro-863-637.json) · [Pro reverse](proof-bank-rebuilt-pro-637-863.json) · [Elite forward](proof-bank-rebuilt-elite-863-637.json) · [Elite reverse](proof-bank-rebuilt-elite-637-863.json).
