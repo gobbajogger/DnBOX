@@ -8,6 +8,8 @@ Start with these current project references. Historical evidence is not operatin
 ## The project
 DnBOX is firmware for the SMK-37 keyboard (Elite and Pro builds; this repo, `gobbajogger/DnBOX`) plus a website and browser Remote (`gobbajogger/DnBOX-nightly`). The User (gobbajogger) decides finished lanes, design and rule changes; Dot runs everything else.
 
+For playback and firmware regression work, use the [radio-on Pro and Elite working baseline](docs/engineering-delivery/refill-debug/joint-workload-shadow/PRO-ELITE-WORKING-BASELINE-RADIO-ON.md). Keep Bluetooth active in every new test; do not start a radio-off comparison. Run both models in parallel with separate fixtures and evidence. A board-specific or active-radio timing blocker is a blocked gate, not permission to replace it with a single-model or radio-off result.
+
 ## Lanes and agents (6 in parallel)
 | Agent | Owns | Branch prefix |
 |---|---|---|
