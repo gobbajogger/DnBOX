@@ -1,8 +1,8 @@
 # Consolidated source ledger
 
-## 2026-12-04 Remote direction and source checkpoint
+## 2026-12-04 Remote direction and 2026-12-05 source checkpoint
 
-Remote remains WORKING. [Current execution baseline](docs/design/REMOTE-DAW-EXECUTION-BASELINE.md). Already selected desktop A/touch B replaces the retired layout target; #215/#216 and paired firmware #1037/#1039 are open drafts, not qualified/merged work. Observed firmware integration f087d5edc1d17a691cd62f1ea93151be464f3011, website integration 10f0e835d15cb2c2142d816824e707012f83df52; verify heads again before action. Prior state block, dated receipts and merged items below retain historical evidence. No product completion or deployment is claimed.
+Remote remains WORKING. [Current execution baseline](docs/design/REMOTE-DAW-EXECUTION-BASELINE.md). The selected desktop A/touch B replaces the disowned historical layout target; TouchOSC remains deferred per [FINAL-GOAL.md](https://github.com/gobbajogger/DnBOX/blob/131d8d8ce66f68201360efe214df4abf940eedaa/FINAL-GOAL.md). #215/#216 and paired firmware #1037/#1039 remain open drafts, not qualified/merged work. December 4 observed firmware integration f087d5edc1d17a691cd62f1ea93151be464f3011; December 5 observed firmware integration 131d8d8ce66f68201360efe214df4abf940eedaa, seven commits later, and website integration 10f0e835d15cb2c2142d816824e707012f83df52, unchanged. Review [isolated contribution through cd362b01](https://github.com/gobbajogger/DnBOX-nightly/pull/216#issuecomment-7429152131) without treating it as the active #216 head. [Reported paired qualification](https://github.com/gobbajogger/DnBOX-nightly/pull/216#issuecomment-7411652378) requires retrieval of exact firmware source and remaining physical/independent checks. Firmware documentation PR #1040 still lacks current integration ancestry; no merge/rebase for this correction. Verify heads again before action. Prior state block, dated receipts and merged items below retain historical evidence. No product completion or deployment is claimed.
 
 Requested clean-start references (merged start files, not full-gate qualification):
 - **START-FW:** `gobbajogger/DnBOX@ea4d1d37edca8dd39469573107a49309d0ea68d7` (firmware PR #955).
@@ -66,7 +66,7 @@ On 21 November 2026, Integ merged [PR #975](https://github.com/gobbajogger/DnBOX
       "dependencies": [
         "M0"
       ],
-      "next_action": "Continue #215/#216 and paired #1037 under docs/design/REMOTE-DAW-EXECUTION-BASELINE.md: approved desktop A/touch B, all-page firmware parity, native Session/Arrangement/Motion, device and responsive verification; remain working."
+      "next_action": "Continue #215/#216 with paired #1037/#1039 under docs/design/REMOTE-DAW-EXECUTION-BASELINE.md; review isolated contributions through cd362b01; approved desktop A/touch B, source-backed parity, connected Session/Arrangement/Motion and device/responsive qualification. TouchOSC deferred; remain working and Draft."
     },
     {
       "id": "M4",

@@ -1,6 +1,6 @@
-> **Historical visual reference — superseded for Remote redesign on 2026-12-03.** Current design: [Remote DAW execution baseline](REMOTE-DAW-EXECUTION-BASELINE.md). Keep the original eight notes below as dated regression evidence for still-applicable functionality and semantics, not instructions to restore the previous layout, old glyphs or obsolete parameter names.
+> **Historical Remote draft — disowned as a target on 2026-11-23; superseded layout on 2026-12-03.** Current design: [Remote DAW execution baseline](REMOTE-DAW-EXECUTION-BASELINE.md). See the [dated owner decision](https://github.com/gobbajogger/DnBOX/blob/131d8d8ce66f68201360efe214df4abf940eedaa/FINAL-GOAL.md#L34-L36). Keep the original eight notes below as dated regression evidence for still-applicable functionality and semantics, not instructions to restore the previous layout, old glyphs or obsolete parameter names.
 
-> Design reference only. Rules: `RULES.md` (v2) at the repo root. Status: `docs/lanes/*.md`.
+> The wording below is archived as dated evidence; claims of owner baseline status and old RULES v2 citations are historical, not approval or current instructions. See the [active authority header](../../RULES.md).
 
 # Owner baseline 18:36: "first good starting point, ~50% of the way"
 The owner shared OWNER-BASELINE-1836.pdf (24 pages, Remote R19/R20 vector proposal). It is the new baseline for the Remote: keep its single panel system, big labelled glyphs (909 TUNE/ATTACK/DECAY/P.DPTH [label must become a readable word per UI-DEFECT-TESTS-SPEC check 4]/PITCH/ACCENT, Miami numbered sections), real Mix faders, clean Patterns/Song/Projects/Connect pages, and its density (no dead space).
