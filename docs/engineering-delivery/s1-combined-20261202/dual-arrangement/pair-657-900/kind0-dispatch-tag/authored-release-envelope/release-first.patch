@@ -1,0 +1,26 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1037,6 +1037,14 @@
+ static __attribute__((noinline)) S1_GENERIC_CODE(voice_generic_env_slow)
+ void voice_generic_env_slow(s1c *s, s1c_voice *v)
+ {
++#if DNBOX_DIAG_PREPARED_LEAVES && DNBOX_DIAG_S1_RELEASE_FIRST
++    if (v->gate == 0.0f && v->ea.prev == 0.0f && v->ef.prev == 0.0f &&
++               v->ea.mode == E_REL && v->ef.mode == E_REL) {
++        v->amp = voice_env_release(&v->ea, v->gate, P(AS));
++        v->fenv = voice_env_release(&v->ef, v->gate, P(FS));
++        return;
++    }
++#endif
+     const int prepared = 0;
+     if (v->gate == 1.0f && v->ea.prev == 1.0f && v->ef.prev == 1.0f &&
+         (v->ea.mode == E_ATK || v->ea.mode == E_DEC) &&
+@@ -1061,7 +1069,7 @@
+             v->ef.mode = E_DEC;
+             v->ef.a = voice_env_pole(P(FD), s->sr);
+         }
+-#if DNBOX_DIAG_PREPARED_LEAVES
++#if DNBOX_DIAG_PREPARED_LEAVES && !DNBOX_DIAG_S1_RELEASE_FIRST
+     } else if (v->gate == 0.0f && v->ea.prev == 0.0f && v->ef.prev == 0.0f &&
+                v->ea.mode == E_REL && v->ef.mode == E_REL) {
+         v->amp = voice_env_release(&v->ea, v->gate, P(AS));

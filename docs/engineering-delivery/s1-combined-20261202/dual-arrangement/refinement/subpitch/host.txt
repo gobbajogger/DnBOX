@@ -1,0 +1,32 @@
+In file included from /tmp/dnperf/subpitch-report/check.c:7:
+firmware/src/dsp/s1c/s1c.c:1279:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1279 | {
+      | ^
+generic poly blocks 18098; prepared poly blocks 0; silent frames 898752
+attack voice-span admissions 19975; completed attack edges 1186
+sparse attack admissions 0
+In file included from /tmp/dnperf/subpitch-report/check.c:7:
+firmware/src/dsp/s1c/s1c.c:1290:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1290 | {
+      | ^
+generic poly blocks 18098; prepared poly blocks 0; silent frames 898752
+attack voice-span admissions 19975; completed attack edges 1186
+sparse attack admissions 0
+#657 partial-pitch admitted spans: 36
+e81fb5e0f0d5f44c3d8ea6cccead5536d5779c75866d8e362af3a9cbfe69ed07  -
+In file included from /tmp/dnperf/subpitch-report/check.c:7:
+firmware/src/dsp/s1c/s1c.c:1279:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1279 | {
+      | ^
+generic poly blocks 869; prepared poly blocks 0; silent frames 11904
+attack voice-span admissions 2824; completed attack edges 19
+sparse attack admissions 0
+In file included from /tmp/dnperf/subpitch-report/check.c:7:
+firmware/src/dsp/s1c/s1c.c:1290:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1290 | {
+      | ^
+generic poly blocks 869; prepared poly blocks 0; silent frames 11904
+attack voice-span admissions 2824; completed attack edges 19
+sparse attack admissions 0
+#657 partial-pitch admitted spans: 54
+2b1b39480fceb0f27cd9d1b8a4a0553895e6a700bafdedd4c980accfae65dfb7  -

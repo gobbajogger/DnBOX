@@ -1,0 +1,27 @@
+--- a/tools/native_ble_layout.py
++++ b/tools/native_ble_layout.py
+@@ -41,4 +41,24 @@
+         if stock.count(before) != 1:
+             raise ValueError(f"Native Bluetooth linker anchor missing or ambiguous: {before!r}")
+         stock = stock.replace(before, after)
++    # Dry layout probe only. No PC guard, relocation or SRAM execution change.
++    probes = (
++        ('RAMTEXT (rwx): ORIGIN = 0x01C00000, LENGTH = 0x1800',
++         'RAMSINK (rw) : ORIGIN = 0x01C00000, LENGTH = 0x400\n'
++         '    RAMTEXT (rx) : ORIGIN = 0x01C08000, LENGTH = 0x1400'),
++        ('RAMHOT (rx)  : ORIGIN = 0x01C08000, LENGTH = 0xC800',
++         'RAMHOT (rx)  : ORIGIN = 0x01C09400, LENGTH = 0xB400'),
++        ('DLYREG (rw)  : ORIGIN = 0x01C08000, LENGTH = 0x332C0',
++         'DLYREG (rw)  : ORIGIN = 0x01C09400, LENGTH = 0x31EC0'),
++        ('_ram_sink_end = .; } > RAMTEXT','_ram_sink_end = .; } > RAMSINK'),
++        ('    ASSERT(_c1_end <= 0x01C01800, "RAM code reaches the Bluetooth controller RAM")',
++         '    ASSERT(_rt_start == ORIGIN(RAMTEXT) && _c1_end <= ORIGIN(RAMHOT), '
++         '"dry native prefix layout")'),
++        ('    ASSERT(_c1_end <= ORIGIN(NATIVERAM) && _native_audio_scratch_end <= ORIGIN(RAMHOT),',
++         '    ASSERT(_native_audio_scratch_end <= ORIGIN(RAMTEXT) && _c1_end <= ORIGIN(RAMHOT),'),
++    )
++    for before, after in probes:
++        if stock.count(before) != 1:
++            raise ValueError(f"Dry-link anchor missing or ambiguous: {before!r}")
++        stock = stock.replace(before, after)
+     return stock

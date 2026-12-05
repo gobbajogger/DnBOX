@@ -1,0 +1,48 @@
+{
+  "20-867-900": {
+    "C1_808_job_XIP_ms": 0.106667,
+    "C1_808_job_service_ms": 1.314472,
+    "C1_S1_B_generic_voice_service_ms": 1.869899,
+    "C1_S1_B_job_XIP_ms": 0.05,
+    "C1_S1_B_job_service_ms": 3.742027,
+    "C1_S1_B_outside_generic_ms": 1.872128,
+    "C1_service_outside_two_monitored_jobs_ms": 0.001926,
+    "C1_total_service_stage0_to_4_ms": 5.058425,
+    "identical_artifacts": {
+      "dma.jsonl": "d337fb2bda0919bffc452046781302ec1dc32e9fb48c72cc6a783d8b40416458",
+      "flash.bin": "e0117f411167e8a05a1d1af5587608ce722efadfa9602783e58f806863c62a8b",
+      "pcm.raw": "48551abc347e1e9aa19df19da296c43beeb619677ee00231b000b22c44e7161e",
+      "ram": "778813759fdd070394f2a6cd4cabde6fb3d5401548c955de598a5de602f23147",
+      "route.trace": "00a59ee40e68fe1e90375c4c272a6d558621b6b1f73554c71ed303cdb2f5e171",
+      "run.fwsc": "ecb4219e27f16a8bd2baf0cddf4cbde12de63d076e54bcc6420a488e154a4f0e"
+    },
+    "limitation": "Each job is inclusive. S1 B outside-generic is a remainder, not yet a split across other voices, control and wet work. Copies, IRQ and waits on another core are not allocated here.",
+    "run_job_arg0_order": [
+      1,
+      3
+    ]
+  },
+  "24-867-900": {
+    "C1_808_job_XIP_ms": 0.094167,
+    "C1_808_job_service_ms": 1.233624,
+    "C1_S1_B_generic_voice_service_ms": 1.86909,
+    "C1_S1_B_job_XIP_ms": 0.043333,
+    "C1_S1_B_job_service_ms": 3.717072,
+    "C1_S1_B_outside_generic_ms": 1.847982,
+    "C1_service_outside_two_monitored_jobs_ms": 0.004609,
+    "C1_total_service_stage0_to_4_ms": 4.955304,
+    "identical_artifacts": {
+      "dma.jsonl": "921d00deb6f6bf08061e13981796aa3fd3a05ef552865b95437c14805a565bce",
+      "flash.bin": "e0117f411167e8a05a1d1af5587608ce722efadfa9602783e58f806863c62a8b",
+      "pcm.raw": "48551abc347e1e9aa19df19da296c43beeb619677ee00231b000b22c44e7161e",
+      "ram": "99a30d88d840b01275e38795547829c49d28968eded0af3ec4203fcc2857033f",
+      "route.trace": "ae7030340833ec73d8f2d8053d932d6462d041d183aba4d2e0a9b7627ce8e148",
+      "run.fwsc": "ecb4219e27f16a8bd2baf0cddf4cbde12de63d076e54bcc6420a488e154a4f0e"
+    },
+    "limitation": "Each job is inclusive. S1 B outside-generic is a remainder, not yet a split across other voices, control and wet work. Copies, IRQ and waits on another core are not allocated here.",
+    "run_job_arg0_order": [
+      1,
+      3
+    ]
+  }
+}

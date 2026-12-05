@@ -1,0 +1,134 @@
+--- a/crates/fm1-core/src/lib.rs
++++ b/crates/fm1-core/src/lib.rs
+@@ -971,7 +971,7 @@
+                     // plain micro-op: cannot start or end a pair, block or loop
+                     if COST {
+                         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++                        if matches!(pc, 0x020070c6 | 0x01c0ef46 | 0x0200727a | 0x01c0f0fa | 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+                         if matches!(pc, 0x0206745c|0x0206759c|0x0206759e|0x02067472|0x020674de|0x0200b93c|0x01c137bc|0x01c00f42) {
+@@ -991,7 +991,7 @@
+                     sync!();
+                     if COST {
+                         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++                        if matches!(pc, 0x020070c6 | 0x01c0ef46 | 0x0200727a | 0x01c0f0fa | 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+                         if matches!(pc, 0x0206745c|0x0206759c|0x0206759e|0x02067472|0x020674de|0x0200b93c|0x01c137bc|0x01c00f42) {
+@@ -1518,7 +1518,7 @@
+         let (fast, len) = (self.icache[slot].fast, self.icache[slot].len);
+         let named = self.icache_x[slot].map(|x| (x.entry.name, x.win));
+         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++                        if matches!(pc, 0x020070c6 | 0x01c0ef46 | 0x0200727a | 0x01c0f0fa | 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+                         if matches!(pc, 0x0206745c|0x0206759c|0x0206759e|0x02067472|0x020674de|0x0200b93c|0x01c137bc|0x01c00f42) {
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -1525,6 +1525,102 @@
+ 
+     #[inline(always)]
+     fn observe_dnbox_entry(&mut self, pc:u32, regs:&[u32;16]) {
++        // Probe A7AF packed Pro v1, after the control tick and before osc0.
++        // Only passive raw RAM reads and host-side counters are performed.
++        if matches!(pc,0x020070c6|0x01c0ef46|0x0200727a|0x01c0f0fa) {
++            type Window = (u64,u64);
++            static WINDOW: std::sync::OnceLock<Option<Window>> = std::sync::OnceLock::new();
++            let Some((lo,hi)) = *WINDOW.get_or_init(|| {
++                let s = std::env::var("FM1_DNBOX_ENDPOINT_PRECERT_A7AF").ok()?;
++                let (a,b) = s.split_once(':')?;
++                let w = (a.parse().ok()?, b.parse().ok()?);
++                (w == (17406892595u64,17445936426u64)).then_some(w)
++            }) else {return;};
++            const OWNERS: [u32;2] = [0x01c61e88,0x01c63368];
++            const FIRST: u32 = 840;
++            const STRIDE: u32 = 184;
++            const DELTA: u32 = 0xffc07e80;
++            const DELTA_ADDR: u32 = 0x01c52794;
++            const ENTRY: u32 = 0x020070c6;
++            const SAMPLE: u32 = 0x0200727a;
++            // Per core: total, invalid, balance exact, phase, eligible,
++            // and disjoint first reject: balance, tags, phase, step, dt,
++            // fractions, primary VOL, audible gain (vamp/VOL2).
++            const COLS: usize = 13;
++            std::thread_local! {
++                static EP_ACTIVE: std::cell::Cell<[u32;2]> =
++                    std::cell::Cell::new([0;2]);
++                static EP_COUNTS: std::cell::RefCell<Option<[[u32;COLS];2]>> =
++                    std::cell::RefCell::new(Some([[0;COLS];2]));
++            }
++            let now = self.periph.cycles;
++            let core = usize::from(self.core1_charging);
++            if now >= hi {
++                EP_COUNTS.with(|slot| {
++                    if let Some(summary) = slot.borrow_mut().take() {
++                        eprintln!("dnbox-endpoint-precert-window,{lo},{hi},a7af-pro");
++                        for (i,a) in summary.iter().enumerate() {
++                            eprintln!(concat!("dnbox-endpoint-precert,{},{}",
++                                              ",{},{},{},{},{},{},{},{},{},{},{},{},{}"),
++                                i, i, a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7],a[8],a[9],
++                                a[10],a[11],a[12]);
++                        }
++                    }
++                });
++                return;
++            }
++            let raw = |a:u32| self.ram.read32(a - RAM_BASE);
++            if matches!(pc,0x020070c6|0x01c0ef46) {
++                let valid = pc == ENTRY.wrapping_add(DELTA) &&
++                    raw(DELTA_ADDR)==DELTA && regs[0]==OWNERS[core] &&
++                    regs[1]==OWNERS[core]+FIRST && regs[2]==1;
++                EP_ACTIVE.with(|slot| {
++                    let mut a=slot.get();
++                    a[core]=if valid {regs[0]} else {0};
++                    slot.set(a);
++                });
++                return;
++            }
++            if now < lo {return;}
++            EP_COUNTS.with(|slot| {
++                let mut state=slot.borrow_mut();
++                let Some(a)=state.as_mut().map(|summary| &mut summary[core]) else {return;};
++                a[0]+=1;
++                let owner=EP_ACTIVE.with(|slot| slot.get()[core]);
++                let voice=regs[13];
++                let off=voice.wrapping_sub(OWNERS[core]+FIRST);
++                if pc!=SAMPLE.wrapping_add(DELTA)||raw(DELTA_ADDR)!=DELTA||
++                    owner!=OWNERS[core]||off>=6*STRIDE||off%STRIDE!=0||
++                    raw(owner+784)!=44100.0f32.to_bits() {
++                    a[1]+=1;
++                    return;
++                }
++                let root_stage=raw(voice+100);
++                if (root_stage as u8)>127 || !(1..=2).contains(&((root_stage>>8)&0xff)) {
++                    a[1]+=1;
++                    return;
++                }
++                let bal=raw(voice+124)==0x3f800000;
++                let ph=raw(voice+20).wrapping_sub(0x90000000)<=0x50000000;
++                if bal {a[2]+=1;}
++                if ph {a[3]+=1;}
++                let dt=raw(voice+108);
++                let vamp=raw(voice+4);
++                let vol2=raw(owner+16);
++                let j=if !bal {5}
++                    else if raw(owner+2004)!=3 || raw(owner+2008)!=5 {6}
++                    else if !ph {7}
++                    else if raw(voice+156)>0x10000000 {8}
++                    else if !(0x00800000..=0x3f000000).contains(&dt) {9}
++                    else if raw(owner+1996)>0x3f800000 || raw(owner+2000)>0x3f800000 {10}
++                    else if raw(owner+12)>0x3f800000 {11}
++                    else if !(0x3b800000..=0x3f800000).contains(&vamp) ||
++                            !(0x3b800000..=0x3f800000).contains(&vol2) {12}
++                    else {4};
++                a[j]+=1;
++            });
++            return;
++        }
+         if matches!(pc,0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+             DNBOX_QUIET.with(|p| {
+                 let mut p=p.borrow_mut();

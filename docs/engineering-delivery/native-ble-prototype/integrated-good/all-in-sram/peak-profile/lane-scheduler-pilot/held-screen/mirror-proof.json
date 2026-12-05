@@ -1,0 +1,10 @@
+{
+  "events": 256,
+  "invariant_timestamp_and_midi_records": 12,
+  "original_tape": "76ad23e7a61bf438c0e39b177d47b533e961270308f8a65023850b928bf1b2be",
+  "mirrored_tape": "f09d3ffe6adb55b1d1bac2ba3f8d10ed7a54d26856cb1673182c2de3108baebb",
+  "window_ms": [
+    4500,
+    64500
+  ]
+}

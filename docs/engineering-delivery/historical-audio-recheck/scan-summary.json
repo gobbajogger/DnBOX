@@ -1,0 +1,11 @@
+{
+  "patches_seen": 289,
+  "playback_patches": 213,
+  "exact_duplicate_groups": 5,
+  "shared_code_hunk_groups": 50,
+  "possible_conflicts_by_function": 82,
+  "missing_flags": [],
+  "unparsed": 0,
+  "forward": 71,
+  "reverse": 13
+}

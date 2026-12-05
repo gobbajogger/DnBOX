@@ -1,0 +1,38 @@
+In file included from /workspace/scratch/3a7051e761a0/s1-frame-activation/check.c:11:
+firmware/src/dsp/s1c/s1c.c:1341:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1341 | {
+      | ^
+generic poly blocks 18786; prepared poly blocks 6; silent frames 43488
+attack voice-span admissions 47820; completed attack edges 1694
+sparse attack admissions 0
+957642 frames used the exact Room LFO tile
+009af8cc88f1b64d065b125a064b0526d3f1bc6aa78ce5e73c5b21a74bbeac6c  -
+In file included from /workspace/scratch/3a7051e761a0/s1-frame-activation/check.c:11:
+/workspace/scratch/3a7051e761a0/s1-frame-activation/overlay/dsp/s1c/s1c.c:1370:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1370 | {
+      | ^
+generic poly blocks 18786; prepared poly blocks 6; silent frames 43488
+attack voice-span admissions 47820; completed attack edges 1694
+sparse attack admissions 0
+957642 frames used the exact Room LFO tile
+frame admissions=2416004 generic samples=9360943 grouped savings=6944939
+009af8cc88f1b64d065b125a064b0526d3f1bc6aa78ce5e73c5b21a74bbeac6c  -
+In file included from /workspace/scratch/3a7051e761a0/s1-frame-activation/check.c:11:
+firmware/src/dsp/s1c/s1c.c:1341:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1341 | {
+      | ^
+generic poly blocks 1021; prepared poly blocks 6; silent frames 672
+attack voice-span admissions 5022; completed attack edges 18
+sparse attack admissions 0
+61908 frames used the exact Room LFO tile
+3fe48bf882a9c921e3bbdf8af9fd923ad1977f1e962eb35810b15a0b997b87f0  -
+In file included from /workspace/scratch/3a7051e761a0/s1-frame-activation/check.c:11:
+/workspace/scratch/3a7051e761a0/s1-frame-activation/overlay/dsp/s1c/s1c.c:1370:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1370 | {
+      | ^
+generic poly blocks 1021; prepared poly blocks 6; silent frames 672
+attack voice-span admissions 5022; completed attack edges 18
+sparse attack admissions 0
+61908 frames used the exact Room LFO tile
+frame admissions=102583 generic samples=573044 grouped savings=470461
+3fe48bf882a9c921e3bbdf8af9fd923ad1977f1e962eb35810b15a0b997b87f0  -

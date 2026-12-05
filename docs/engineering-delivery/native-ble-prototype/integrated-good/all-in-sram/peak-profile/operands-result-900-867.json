@@ -1,0 +1,27 @@
+{
+  "order": "900-867",
+  "peak": 417,
+  "lower_bound_exploration": {
+    "0": {
+      "samples": 3072,
+      "frame_cohorts": 512,
+      "folds:3": 3072,
+      "amplitude_follower": 2048,
+      "filter_follower": 2048,
+      "both_follower": 2048
+    },
+    "1": {
+      "samples": 3072,
+      "frame_cohorts": 512,
+      "folds:0": 3072
+    }
+  },
+  "comparison": {
+    "pcm.raw": "427ffc893fa9f4338ceb258f6cc242fabb93f99c7133a50a1bb4a10f9506ec30",
+    "ram": "fe57e9913243de6f35b4cc2b87560f9a18f1ff0a8c509f06c889fa6af921cc6e",
+    "run.fwsc": "fd6bd207f84d8bd6fdcbd06ba91b6491b546a4046eb35e4880799b4fb514adfb",
+    "dma.jsonl": "1876ec1ffd7a188c11b0914554791e6f67db1f14d99eef01a9bf745ef02f6252",
+    "flash.bin": "11f54826193f115bc5676a3881c6d8412d79ca26f38d580ba8be6eca6d05d27b"
+  },
+  "scope": "matched full serial cohorts; exact generic held-fold input equality, before per-voice stores and dispatch overhead"
+}

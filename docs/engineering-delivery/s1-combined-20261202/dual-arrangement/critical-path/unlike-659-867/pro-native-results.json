@@ -1,0 +1,162 @@
+{
+  "659-867": {
+    "load": {
+      "lanes": [
+        {
+          "active_voices": 6,
+          "arp_on": 0,
+          "delay_mix": 0.44999998807907104,
+          "delay_on": 1.0,
+          "kind": 2,
+          "pool_bytes": 2152,
+          "program": 659,
+          "room_mix": 1.0,
+          "room_on": 1.0,
+          "roots": [
+            48,
+            52,
+            55,
+            59,
+            62,
+            65
+          ],
+          "status": 1
+        },
+        {
+          "active_voices": 6,
+          "arp_on": 0,
+          "delay_mix": 0.39919427037239075,
+          "delay_on": 1.0,
+          "kind": 2,
+          "pool_bytes": 2152,
+          "program": 867,
+          "room_mix": 0.11997634172439575,
+          "room_on": 1.0,
+          "roots": [
+            48,
+            52,
+            55,
+            59,
+            62,
+            65
+          ],
+          "status": 1
+        }
+      ],
+      "load_verified": true,
+      "loops": 5,
+      "peak_909_808_A_B_BREAK": [
+        18220,
+        10864,
+        1365,
+        20868,
+        24921
+      ],
+      "project_object_sha256": "59678789f7ec46bbee5566b0fe4b18e89377369d19de4de34ae27fe90c8364e2",
+      "seed_nor_sha256": "0111826a4579cc587b43b3aaa06e219da7247385043ad7695f72e58c8a8c161a",
+      "triggered_909_808": [
+        11,
+        11
+      ]
+    },
+    "metrics": {
+      "peak_us": 12514,
+      "firmware_xruns": 152,
+      "guard_activations": 1
+    },
+    "witness": {
+      "dma_failed_edge_count": 301,
+      "dma_first_failed_edge": 321,
+      "dma_incomplete_refills": 301,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 150,
+      "dma_refill_verified": false,
+      "dma_scored_halves": 669,
+      "dma_traced_halves": 671,
+      "raw_dma_sha256": "920df5c32c98b48c9a7314ed20f06dac8df3469d0cf20c2e1eca59c2772776ea",
+      "raw_pcm_sha256": "572caa9c2b3a7424e0751265c851878a4263b78242642c2c30c367f11fe7cab6",
+      "witness_clock_hz": 2880000000,
+      "witness_end_tick": 24480000039
+    }
+  },
+  "867-659": {
+    "load": {
+      "lanes": [
+        {
+          "active_voices": 6,
+          "arp_on": 0,
+          "delay_mix": 0.39919427037239075,
+          "delay_on": 1.0,
+          "kind": 2,
+          "pool_bytes": 2152,
+          "program": 867,
+          "room_mix": 0.11997634172439575,
+          "room_on": 1.0,
+          "roots": [
+            48,
+            52,
+            55,
+            59,
+            62,
+            65
+          ],
+          "status": 1
+        },
+        {
+          "active_voices": 6,
+          "arp_on": 0,
+          "delay_mix": 0.44999998807907104,
+          "delay_on": 1.0,
+          "kind": 2,
+          "pool_bytes": 2152,
+          "program": 659,
+          "room_mix": 1.0,
+          "room_on": 1.0,
+          "roots": [
+            48,
+            52,
+            55,
+            59,
+            62,
+            65
+          ],
+          "status": 1
+        }
+      ],
+      "load_verified": true,
+      "loops": 5,
+      "peak_909_808_A_B_BREAK": [
+        10030,
+        6748,
+        28672,
+        1490,
+        6603
+      ],
+      "project_object_sha256": "4e9f872ee514ebf6b4fe8e8c3f44d30aeec66697aa5063ca09a8a4d635d1ac41",
+      "seed_nor_sha256": "c3ef3a03c7f3bbb0d2dce35906b64c7bba67ab8dfe13187f49c3559a1fcddf8d",
+      "triggered_909_808": [
+        11,
+        11
+      ]
+    },
+    "metrics": {
+      "peak_us": 12997,
+      "firmware_xruns": 169,
+      "guard_activations": 1
+    },
+    "witness": {
+      "dma_failed_edge_count": 337,
+      "dma_first_failed_edge": 322,
+      "dma_incomplete_refills": 337,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 169,
+      "dma_refill_verified": false,
+      "dma_scored_halves": 669,
+      "dma_traced_halves": 671,
+      "raw_dma_sha256": "46a801473b3521c773d2e23bf6e598a449bbf39a65c5ae03eada82ca23818517",
+      "raw_pcm_sha256": "4e809a35b03ba4e69990f6781afef898c75ea8f2baf279c925cc7d888f87662d",
+      "witness_clock_hz": 2880000000,
+      "witness_end_tick": 24480000038
+    }
+  }
+}

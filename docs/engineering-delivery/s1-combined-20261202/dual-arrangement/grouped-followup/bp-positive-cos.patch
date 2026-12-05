@@ -1,0 +1,41 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -889,7 +889,13 @@
+         float bw = 0.0625f * s->sr * (exp2f(clampf(1.0f - resonance, 0.0f, 1.0f)) - 1.0f);
+         float cc = 1.0f / tanf(3.14159265f * bw / s->sr);
+ #endif
++#if DNBOX_DIAG_S1_BP_POSITIVE_COS && defined(S1C_FASTMATH)
++        /* Same rounded angle and polynomial, with safe range reduction. */
++        extern float s1u_positive_cos(float angle);
++        float d = 2.0f * s1u_positive_cos(TWO_PI * cut / s->sr), a1 = 1.0f / (1.0f + cc);
++#else
+         float d = 2.0f * cosf(TWO_PI * cut / s->sr), a1 = 1.0f / (1.0f + cc);
++#endif
+         v->ka1 = a1; v->ka4 = -cc * d * a1; v->ka5 = (cc - 1.0f) * a1;
+     } else {
+         float cc = tanf(3.14159265f * cut / s->sr), a1 = 1.0f / (1.0f + 1.41421356f * cc + cc * cc);
+--- a/firmware/src/dsp/s1c/s1u.c
++++ b/firmware/src/dsp/s1c/s1u.c
+@@ -295,11 +295,22 @@
+  * subtractions preserve angle, and angle + pi/2 remains below pi.
+  * Keep every other bit pattern on the original path, including NaN/Inf. */
+ #ifdef S1C_FASTMATH
++#if DNBOX_DIAG_S1_BP_POSITIVE_COS
++/* Positive normal through 0x3fc90fda: both original range reductions
++ * are identity operations. 0x3fc90fdb rounds up to pi after the shift. */
++FM1_RENDER_CODE(phaser_stage_cos) float s1u_positive_cos(float angle)
++#define phaser_stage_cos s1u_positive_cos
++#else
+ FM1_RENDER_CODE(phaser_stage_cos) static float phaser_stage_cos(float angle)
++#endif
+ {
+     fm_bits_t bits;
+     bits.f = angle;
++#if DNBOX_DIAG_S1_BP_POSITIVE_COS
++    if (bits.u - 0x00800000u <= 0x3f490fdau)
++#else
+     if (bits.u - 0x3c800000u <= 0x03000000u)
++#endif
+         return fm_sin_pi(angle + 0.5f * FM_PI);
+     return cosf(angle);
+ }

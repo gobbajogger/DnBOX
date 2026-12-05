@@ -1,0 +1,58 @@
+--- a/crates/fm1-core/src/lib.rs
++++ b/crates/fm1-core/src/lib.rs
+@@ -116,6 +116,7 @@
+     /// charges a miss (fm1_soc's `XipCache`)
+     #[inline(always)]
+     fn fetch_cost(&mut self, _pc: u32) {}
++    fn dnbox_909_test_mask(&mut self, _pc: u32, mask:u32) -> u32 { mask }
+ }
+ 
+ /// The RAM from `pc` to its end, when the bus can show it (its JIT memory map), and pc is in it.
+@@ -962,6 +963,9 @@
+                     sync!();
+                     return Ok((n, true));
+                 }
++                if COST && matches!(pc, 0x0200d130 | 0x01c14fb0) {
++                    self.regs[0] = bus.dnbox_909_test_mask(pc,self.regs[0]);
++                }
+                 let next_pc = pc + op.len as u32;
+                 if !(careful || op.careful) {
+                     // plain micro-op: cannot start or end a pair, block or loop
+@@ -1495,6 +1499,9 @@
+         let slot = self.fetch(bus)?;
+         let (fast, len) = (self.icache[slot].fast, self.icache[slot].len);
+         let named = self.icache_x[slot].map(|x| (x.entry.name, x.win));
++        if matches!(pc, 0x0200d130 | 0x01c14fb0) {
++            self.regs[0] = bus.dnbox_909_test_mask(pc,self.regs[0]);
++        }
+         bus.fetch_cost(pc);
+         self.step_one(bus)?;
+         let taken = self.pc != pc + len as u32;
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -1350,6 +1350,25 @@
+         self.read32_slow(addr)
+     }
+ 
++    // Experimental intervention in the emulator only. The guest r0 mask is
++    // subsequently used for BOTH the local planner value and shared mask.
++    fn dnbox_909_test_mask(&mut self, pc:u32, mask:u32) -> u32 {
++        if self.core1_charging { return mask; }
++        static OLD: std::sync::OnceLock<Option<u32>> = std::sync::OnceLock::new();
++        let Some(expected) = *OLD.get_or_init(|| {
++            let m=std::env::var("FM1_DNBOX_909_ONSET_SWAP").ok()?.parse::<u32>().ok()?;
++            matches!(m,6|11).then_some(m)
++        }) else { return mask; };
++        let r = |x| self.ram.read32(x - RAM_BASE);
++        let frame=r(0x01c3b868);
++        let cb=r(0x01c7c0dc);
++        let arg=r(0x01c3b8f0);
++        if frame!=173312 || cb!=338 || (arg&255)!=0 || mask!=expected { return mask; }
++        let next=mask^1;
++        eprintln!("dnbox-909-intervention,{},{pc:08x},{frame},256,{mask},{next}",self.periph.cycles);
++        next
++    }
++
+     #[inline(always)]
+     fn fetch_cost(&mut self, pc: u32) {
+         if pc.wrapping_sub(XIP_BASE) < 0x0100_0000 {

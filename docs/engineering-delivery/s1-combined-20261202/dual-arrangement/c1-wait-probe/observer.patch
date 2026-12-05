@@ -1,0 +1,29 @@
+--- a/crates/fm1-soc/src/machine.rs
++++ b/crates/fm1-soc/src/machine.rs
+@@ -91,6 +91,26 @@
+         self.budget == 0
+     }
+     fn fetch_cost(&mut self, pc: u32) {
++        if matches!(pc, 0x0200d01a | 0x0200d01e | 0x0200cd42 | 0x0200cd46) {
++            static WINDOW: std::sync::OnceLock<Option<(u64, u64)>> = std::sync::OnceLock::new();
++            let window = WINDOW.get_or_init(|| {
++                let arg = std::env::var("FM1_DNBOX_C1_PC_WINDOW").ok()?;
++                let (a, b) = arg.split_once(':')?;
++                let a = a.parse::<u64>().ok()?;
++                let b = b.parse::<u64>().ok()?;
++                (a < b).then_some((a, b))
++            });
++            let now = self.soc.periph.cycles;
++            if let Some((lo, hi)) = window {
++                if *lo <= now && now < *hi {
++                    let u8at = |a| self.soc.ram.read8(a - RAM_BASE);
++                    let u32at = |a| self.soc.ram.read32(a - RAM_BASE);
++                    eprintln!("dnbox-c1-pc,{now},{},{pc:08x},{},{},{},{},{}",
++                        self.spent, u8at(0x01c3b5f4), u8at(0x01c3b5f5),
++                        u32at(0x01c3b8f0), u32at(0x01c3b8f4), u32at(0x01c5278c));
++                }
++            }
++        }
+         fm1_core::Bus::fetch_cost(&mut *self.soc, pc);
+     }
+     fn irq_pending(&self) -> bool {

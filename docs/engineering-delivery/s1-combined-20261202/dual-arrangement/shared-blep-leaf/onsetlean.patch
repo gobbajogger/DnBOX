@@ -1,0 +1,11 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -350,7 +350,7 @@
+     if (u >= 1.0f) u -= 1.0f;
+     return blep(u, dt);
+ }
+-static inline __attribute__((always_inline)) float shape_kind0(float f, float t, float dt)
++static __attribute__((noinline)) S1_GENERIC_CODE(shape_kind0) float shape_kind0(float f, float t, float dt)
+ {
+     const int low = t < 0.5f;
+     const float tri = low ? 4.0f * t - 1.0f : 3.0f - 4.0f * t;

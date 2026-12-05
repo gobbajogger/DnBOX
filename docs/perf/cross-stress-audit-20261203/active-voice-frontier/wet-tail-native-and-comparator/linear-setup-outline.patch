@@ -1,0 +1,68 @@
+--- a/firmware/src/dsp/fxbus.c
++++ b/firmware/src/dsp/fxbus.c
+@@ -251,6 +251,36 @@
+ /* ===================================================================== */
+ /* Reverb (er99_verb_tick), adds its return into out                      */
+ /* ===================================================================== */
++#if DNBOX_DIAG_LINEAR_VERB
++struct rv_tile_position {
++    int count;
++    int16_t *comb[4];
++    float *a0, *a1, *r0, *r1;
++};
++static __attribute__((noinline)) void rv_tile_position(fxbus_t *f, int count, int stereo,
++                                                       struct rv_tile_position *tile)
++{
++    int16_t *base = f->comb;
++    for (int c = 0; c < 4; ++c) {
++        int remaining = fx_cl[c] - f->cpos[c];
++        if (remaining < count) count = remaining;
++        tile->comb[c] = base + f->cpos[c];
++        base += fx_cl[c];
++    }
++    for (int c = 0; c < 2; ++c) {
++        int left = fx_al[c] - f->apos[c];
++        if (left < count) count = left;
++        int right = fx_alr[c] - f->aposr[c];
++        if (stereo && right < count) count = right;
++    }
++    tile->a0 = f->ap + f->apos[0];
++    tile->a1 = f->ap + fx_al[0] + f->apos[1];
++    tile->r0 = f->apr + f->aposr[0];
++    tile->r1 = f->apr + fx_alr[0] + f->aposr[1];
++    tile->count = count;
++}
++#endif
++
+ static void fx_reverb(fxbus_t *f, const float *in, float *out, float *out_r, int n)
+ {
+     if (f->rv_quiet >= FX_RV_QUIET) {
+@@ -266,23 +296,11 @@
+     int quiet = f->rv_quiet;
+     int offset = 0;
+     while (offset < n) {
+-        int count = n - offset;
+-        int16_t *comb[4];
+-        int16_t *base = f->comb;
+-        for (int c = 0; c < 4; ++c) {
+-            int remaining = fx_cl[c] - f->cpos[c];
+-            if (remaining < count) count = remaining;
+-            comb[c] = base + f->cpos[c];
+-            base += fx_cl[c];
+-        }
+-        for (int c = 0; c < 2; ++c) {
+-            int left = fx_al[c] - f->apos[c];
+-            if (left < count) count = left;
+-            int right = fx_alr[c] - f->aposr[c];
+-            if (out_r && right < count) count = right;
+-        }
+-        float *a0 = f->ap + f->apos[0], *a1 = f->ap + fx_al[0] + f->apos[1];
+-        float *r0 = f->apr + f->aposr[0], *r1 = f->apr + fx_alr[0] + f->aposr[1];
++        struct rv_tile_position tile;
++        FM1_XIP_ENTRY(rv_tile_position)(f, n - offset, out_r != 0, &tile);
++        const int count = tile.count;
++        int16_t **comb = tile.comb;
++        float *a0 = tile.a0, *a1 = tile.a1, *r0 = tile.r0, *r1 = tile.r1;
+         for (int k = 0; k < count; ++k) {
+             const int i = offset + k;
+             const float x = d9_biquad_tick(&f->rv_hp, in[i]);

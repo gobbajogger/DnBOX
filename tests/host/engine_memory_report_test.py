@@ -17,7 +17,7 @@ import engine_memory_report as emr  # noqa: E402
 
 
 def nm(lines, pool_used=335040):
-    base = ["01c20000 B _pool_start", f"{0x01c20000 + pool_used:08x} B _pool_end", "01c1fba4 B _bss_end"]
+    base = ["01c20000 B _pool_start", f"{0x01c20000 + pool_used:08x} B _pool_end", "01c1fba4 B _bss_end", "01c74000 A _pool_limit"]
     return "\n".join(base + lines) + "\n"
 
 
@@ -50,11 +50,11 @@ class Attribution(unittest.TestCase):
         self.assertEqual(table["fx"]["pool"], 0x1000)
         self.assertEqual(table["shared"]["other"], 0x100)
         self.assertEqual(totals["xip_free"], 2000)
-        self.assertEqual(totals["pool_margin"], 0x54000 - 335040 - 8192)
+        self.assertEqual(totals["pool_margin"], 0x54000 - 335040)
         self.assertEqual(totals["ram_used"], 0x1c1fba4 - 0x1c08000)
 
     def test_budget_boundaries(self):
-        syms, marks = emr.parse_nm(nm([], pool_used=0x54000 - 8192 - 512))
+        syms, marks = emr.parse_nm(nm([], pool_used=0x54000 - 512))
         for minimum in (0, 1024):
             for xip_free, ok in [(minimum, True), (minimum - 1, False)]:
                 with (self.subTest(xip_free=xip_free, xip_min=minimum),
@@ -64,7 +64,7 @@ class Attribution(unittest.TestCase):
                     self.assertEqual(verdict, ok)
                     self.assertIn(f"XIP free: {xip_free} B", text)
                     self.assertTrue(text.endswith(("PASS" if ok else "FAIL") + " elite"))
-        syms, marks = emr.parse_nm(nm([], pool_used=0x54000 - 8192 - 511))
+        syms, marks = emr.parse_nm(nm([], pool_used=0x54000 - 511))
         table, totals = emr.report(syms, marks, image_bytes=0)
         with patch.object(emr, "POOL_MIN", 512):
             self.assertFalse(emr.render("pro", table, totals)[1])

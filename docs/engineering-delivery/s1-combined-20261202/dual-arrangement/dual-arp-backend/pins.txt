@@ -1,0 +1,6 @@
+6f3bb9f87f80d9720fb817344fe57d3a99248eeb97ae75815cdfde40fa3f45c8  ../emu/target/release/fm1-live
+2e160ca51aa9d1ee5f006d539ee63f5d7ffe0ba1bc23aee16dcb95b1f7758a8b  ../samplegroup/build/nightly-direct-pro/smk37/x0x.elf
+29f7b62496eb7cc1d53d31c695e8c14114d887512abeab3f5b758509a763f1d3  ../samplegroup-pro-p867-900-directpair/run.fwsc
+7cd2b18478f8a7f6180de54252b7a55e9b479a241a58341912d9f1ee60f7e83e  ../samplegroup-pro-p867-900-directpair/flash.bin
+29f7b62496eb7cc1d53d31c695e8c14114d887512abeab3f5b758509a763f1d3  ../samplegroup-pro-p900-900-arptrial/run.fwsc
+e06698e3c13965a991bdd8aa8e68a51f0ae4138bbfbe589f434ef8e367949a7d  ../samplegroup-pro-p900-900-arptrial/flash.bin

@@ -1,0 +1,9 @@
+6bddb817615a62863fd6073354e10464f86de2cd52b1087cb518ab7b8161972f  phaserpair/build/nightly-direct-pro/smk37/x0x.elf
+3c51096d4eaf9bf1830cab76cf0dd250080eca27ca46472309da3c603e25dd06  tompreble/build/nightly-direct-pro/smk37/x0x.elf
+33515f1b156fab23a9456237e03f33d690bf49f1f09dedd448be086bfe93ac05  tompreble/build/nightly-direct-elite/smk37-elite/x0x.elf
+46dec868d976817c2dbd83a762e3e4c60b4fcfbafa4a4f72ee8c1e986ebd3853  phaserpair-pro-p867-900-directpair/run.fwsc
+c713cd46fd1627d29aa28cc426909944fd72a15df64df3571f099d82aeb17dba  phaserpair-pro-p867-900-directpair/flash.bin
+b1499f5036b6704ab7be3c8fa74995b8a03d6d08dc2d3e0ce53300d85d0976f3  tompreble-pro-p867-900-directpair/run.fwsc
+985197069180e386811e21e2f377bfe3f8af000e2fe157b649c9eee6ab4e8f7c  tompreble-pro-p867-900-directpair/flash.bin
+450fa2317306a364e84b37c11cc417c7598d908340b096ebbb38e37492831928  tompreble-elite-p867-900-directpair/run.fwsc
+536daa52394c65c7e03c777ed287145224b28241013fdebcde9ad945f596a95a  tompreble-elite-p867-900-directpair/flash.bin

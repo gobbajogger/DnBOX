@@ -1,0 +1,120 @@
+--- a/crates/fm1-core/src/lib.rs
++++ b/crates/fm1-core/src/lib.rs
+@@ -117,6 +117,7 @@
+     #[inline(always)]
+     fn fetch_cost(&mut self, _pc: u32) {}
+     fn observe_dnbox_entry(&mut self, _pc: u32, _regs: &[u32; 16]) {}
++    fn observe_dnbox_op_cost(&mut self, _pc: u32, _eighth_cycles: u32) {}
+ }
+ 
+ /// The RAM from `pc` to its end, when the bus can show it (its JIT memory map), and pc is in it.
+@@ -976,7 +977,9 @@
+                     n += 1;
+                     if COST {
+                         let at = next_pc - op.len as u32;
+-                        bus.add_ticks((op_cost8(&op.fast, op.len, pc != next_pc, pc < at) - 1) as u64);
++                        let cost = op_cost8(&op.fast, op.len, pc != next_pc, pc < at);
++                        bus.observe_dnbox_op_cost(at, cost);
++                        bus.add_ticks((cost - 1) as u64);
+                     }
+                 } else {
+                     sync!();
+@@ -1002,12 +1005,22 @@
+                                 let mid = at + hlen as u32;
+                                 if k >= 2 {
+                                     bus.fetch_cost(mid);
+-                                    op_cost8(&head, hlen, false, false) + op_cost8(&tail, op.len - hlen, pc != next_pc, pc < mid)
++                                    let first = op_cost8(&head, hlen, false, false);
++                                    let second = op_cost8(&tail, op.len - hlen, pc != next_pc, pc < mid);
++                                    bus.observe_dnbox_op_cost(at, first);
++                                    bus.observe_dnbox_op_cost(mid, second);
++                                    first + second
+                                 } else {
+-                                    op_cost8(&head, hlen, pc != mid, pc < at)
++                                    let first = op_cost8(&head, hlen, pc != mid, pc < at);
++                                    bus.observe_dnbox_op_cost(at, first);
++                                    first
+                                 }
+                             }
+-                            f => op_cost8(&f, op.len, pc != next_pc, pc < at),
++                            f => {
++                                let cost = op_cost8(&f, op.len, pc != next_pc, pc < at);
++                                bus.observe_dnbox_op_cost(at, cost);
++                                cost
++                            },
+                         };
+                         bus.add_ticks(c.saturating_sub(k) as u64);
+                     }
+@@ -1513,6 +1526,7 @@
+             (None, Some((name, raw))) => named_cost8(name, raw, taken),
+             (None, None) => if taken { 42 } else { 8 },
+         };
++        bus.observe_dnbox_op_cost(pc, c);
+         bus.add_ticks(c.saturating_sub(1) as u64);
+         Ok(())
+     }
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -66,6 +66,39 @@
+ }
+ 
+ 
++// Attribute the exact existing base instruction charges without adjusting
++// cost, interleaving or guest state. DMA/PCM parity is checked by the caller.
++// Counts exclude XIP stalls, actual idle and deferred ticks.
++fn dnbox_op_cost(now: u64, pc: u32, core: bool, cost: u32) {
++    static WINDOW: std::sync::OnceLock<Option<(u64,u64)>> = std::sync::OnceLock::new();
++    let r = WINDOW.get_or_init(|| {
++        let s = std::env::var("FM1_DNBOX_OP_COST").ok()?;
++        let (a,b) = s.split_once(':')?;
++        let (a,b) = (a.parse::<u64>().ok()?,b.parse::<u64>().ok()?);
++        (a<b).then_some((a,b))
++    });
++    let Some((lo,hi)) = r else {return;};
++    if now < *lo {return;}
++    type Costs = std::collections::BTreeMap<(bool,u32),(u64,u64)>;
++    thread_local! {
++        static COSTS: std::cell::RefCell<Option<Costs>> = std::cell::RefCell::new(Some(Costs::new()));
++    }
++    COSTS.with(|s| {
++        let mut slot=s.borrow_mut();
++        if now<*hi {
++            if let Some(m) = slot.as_mut() {
++                let e=m.entry((core,pc)).or_default();
++                e.0+=1; e.1+=u64::from(cost);
++            }
++        } else if let Some(m)=slot.take() {
++            eprintln!("dnbox-op-window,{lo},{hi},{}",m.len());
++            for ((core,pc),(n,t)) in m {
++                eprintln!("dnbox-op-cost,{},{pc:08x},{n},{t}",core as u8);
++            }
++        }
++    });
++}
++
+ // Optional native-PC observation on the ordinary costed replay path. These
+ // counters are outside guest memory and never drive emulator behavior.
+ fn dnbox_count_pc(now: u64, pc: u32, core: bool) {
+@@ -1501,6 +1534,10 @@
+         });
+     }
+ 
++    fn observe_dnbox_op_cost(&mut self, pc: u32, cost: u32) {
++        dnbox_op_cost(self.periph.cycles, pc, self.core1_charging, cost);
++    }
++
+     fn fetch_cost(&mut self, pc: u32) {
+         if !self.core1_charging { dnbox_cache_window(self.periph.cycles,None); }
+         if pc==0x0200d37c && !self.core1_charging { dnbox_pair_span_start(self.periph.cycles); }
+--- a/crates/fm1-soc/src/machine.rs
++++ b/crates/fm1-soc/src/machine.rs
+@@ -113,6 +113,9 @@
+         }
+         fm1_core::Bus::fetch_cost(&mut *self.soc, pc);
+     }
++    fn observe_dnbox_op_cost(&mut self, pc: u32, cost: u32) {
++        fm1_core::Bus::observe_dnbox_op_cost(&mut *self.soc, pc, cost);
++    }
+     fn observe_dnbox_entry(&mut self, pc: u32, regs: &[u32; 16]) {
+         fm1_core::Bus::observe_dnbox_entry(&mut *self.soc, pc, regs);
+     }

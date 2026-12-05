@@ -1,0 +1,114 @@
+--- a/firmware/src/app/editor.c
++++ b/firmware/src/app/editor.c
+@@ -85,6 +85,16 @@
+ }
+ #define ed_w21(v) ed_word((v), 3u)
+ 
++/* Region readback is one low/high 7-bit pair per octet, not ed_put7's
++ * bitmap framing. A missing FDATA region reports an erased header. */
++#if BOARD_SMK37
++static void ED_COLD ed_octets(const uint8_t *src, uint32_t n)
++{
++    for (uint32_t i = 0; i < n; ++i)
++        ed_word(src ? src[i] : 0xFFu, 2u);
++}
++#endif
++
+ static void ed_str(const char *s, uint32_t max)
+ {
+     uint32_t i;
+@@ -906,12 +916,8 @@
+                                                        * region's 16 B header as read now, each byte 2 x 7 bits, low
+                                                        * first: the installers compare it with the package (read back) */
+         const uint8_t *h = (const uint8_t *)FL_XIP(FL_XDATA_LO);
+-        uint32_t k;
+         ed_b(gfx_xdata_ok);
+-        for (k = 0; k < XDATA_HDR; k++) {
+-            ed_b(h[k]);
+-            ed_b(h[k] >> 7);
+-        }
++        ed_octets(h, XDATA_HDR);
+         break;
+     }
+ #endif
+@@ -926,10 +932,7 @@
+ #else
+         ed_b(fittab_blob(h, FITTAB_READ_SIZE, FITTAB_LEN, FITTAB_CRC32) != 0);
+ #endif
+-        for (uint32_t k = 0; k < FITTAB_HDR; k++) {
+-            ed_b(h[k]);
+-            ed_b(h[k] >> 7);
+-        }
++        ed_octets(h, FITTAB_HDR);
+         break;
+     }
+ #endif
+@@ -937,7 +940,6 @@
+     case ED_FDATA: {                                  /* read only: FDATA valid and bound (1) or absent (0), then its first
+                                                        * 32 B as read now, each byte 2 x 7 bits, low first: the
+                                                        * installers compare them with the package (read back) */
+-        uint32_t k;
+ #if DNBOX_DIAG_S1_906_SPLIT
+         const uint8_t *h = (const uint8_t *)FL_XIP(DNBOX_S1_906_BANK_HEAD_OFF);
+ #else
+@@ -948,15 +950,11 @@
+ #else
+         ed_b(0);
+ #endif
+-        for (k = 0; k < FL_FDATA_HDR; k++) {
+-            uint32_t v = (FL_FDATA_SIZE
++        ed_octets((FL_FDATA_SIZE
+ #if DNBOX_DIAG_S1_906_SPLIT
+-                || 1
++                   || 1
+ #endif
+-                ) ? h[k] : 0xFFu;
+-            ed_b(v);
+-            ed_b(v >> 7);
+-        }
++                  ) ? h : 0, FL_FDATA_HDR);
+         break;
+     }
+ #endif
+@@ -971,13 +969,8 @@
+         nw += ble_diag(w + nw, (uint32_t)(sizeof w / 4u) - nw);
+ #endif
+         ed_b(nw);
+-        for (k = 0; k < nw; k++) {
+-            ed_b(w[k]);
+-            ed_b(w[k] >> 7);
+-            ed_b(w[k] >> 14);
+-            ed_b(w[k] >> 21);
+-            ed_b(w[k] >> 28);
+-        }
++        for (k = 0; k < nw; k++)
++            ed_word(w[k], 5u);
+         break;
+     }
+ #if X0X_SMK_INLOG
+@@ -1092,10 +1085,8 @@
+             v[0] = SMP_USER_OFF(i) / 0x1000u;
+             v[1] = SMP_USER_SIZE(i) / 0x1000u;
+             v[2] = usr_nz[i] ? (h->data_len + 1023u) / 1024u : 0u;
+-            for (j = 0; j < 3u; j++) {
+-                ed_b(v[j]);
+-                ed_b(v[j] >> 7);
+-            }
++            for (j = 0; j < 3u; j++)
++                ed_word(v[j], 2u);
+         }
+         break;
+     }
+@@ -1119,11 +1110,7 @@
+             ed_b(words);
+             for (k = 0; k < words; k++) {
+                 uint32_t v = k < nt ? t[k] : op == 3u ? fm1_t5w.hits : g[k - nt];
+-                ed_b(v);
+-                ed_b(v >> 7);
+-                ed_b(v >> 14);
+-                ed_b(v >> 21);
+-                ed_b(v >> 28);
++                ed_word(v, 5u);
+             }
+             break;
+         }

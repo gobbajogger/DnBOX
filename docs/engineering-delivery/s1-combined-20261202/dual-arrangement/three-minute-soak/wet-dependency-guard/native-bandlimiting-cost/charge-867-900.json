@@ -1,0 +1,224 @@
+{
+  "order": "867-900",
+  "peak": {
+    "lo": 13247263903,
+    "hi": 13290538534,
+    "callback": 326,
+    "hot": 4290805376,
+    "end_hot": 4290805376,
+    "duration_us": 15025.913541666667,
+    "fw_us": 15025,
+    "stable_hot": true,
+    "dma_edges": [
+      336
+    ],
+    "failed_edges": [
+      336
+    ],
+    "guard0": 1,
+    "guard1": 1,
+    "xrun0": 8,
+    "xrun1": 8
+  },
+  "verified_stage_callbacks": 254,
+  "aligned_edges": 431,
+  "ticks_per_us": 2880.0,
+  "dma_score": {
+    "dma_refill_verified": false,
+    "dma_traced_halves": 671,
+    "dma_scored_halves": 669,
+    "dma_incomplete_refills": 352,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 176,
+    "dma_failed_edge_count": 352,
+    "dma_first_failed_edge": 320,
+    "peak_fw_us": 15025,
+    "guard": 1,
+    "xruns": 176
+  },
+  "artifacts": {
+    "dma.jsonl": "8f7bf39a1c44ee3e2f7e20c4d863c7a6997673b03eb20915fb99182d9d0b0072",
+    "pcm.raw": "e93ec2751f96536e9f6d5c8c491c7802731504529826ae1ecdb804b7ef315166",
+    "ram": "4ad81b09861bcbebeedc3721b37b7be3204042f66ea5d0d5875123cee5126d2c",
+    "flash.bin": "5c2a236c3185f96aa443142f7022b88ab2d48988b67d2c5eb76fde59d6c00b9d",
+    "run.fwsc": "38e033f1e32484000341877f7f1293498db2e822bbe49ae1e136c74d871df01e"
+  },
+  "elf_sha256": "6f9e9e93a9a5d957d7505c3d64d83b31dd0cd011fcef62c9c3a02954fac9fec1",
+  "cost_rows": 16953,
+  "modeled_core_base_us": [
+    14552.58,
+    14148.945
+  ],
+  "modeled_tracked_us": [
+    {
+      "d9_render": 954.547,
+      "d9_render.direct_stack": 129.945,
+      "d9_render.explicit_transfer": 121.095,
+      "d9_render.push_pop": 0.119,
+      "d9_render.unclassified": 316.075,
+      "finish_room_span": 869.312,
+      "finish_room_span.direct_stack": 229.911,
+      "finish_room_span.explicit_transfer": 168.468,
+      "finish_room_span.push_pop": 20.267,
+      "finish_room_span.unclassified": 112.348,
+      "osc_pair": 898.133,
+      "osc_pair.direct_stack": 228.267,
+      "osc_pair.explicit_transfer": 189.867,
+      "osc_pair.push_pop": 104.533,
+      "osc_pair.unclassified": 122.667,
+      "phaser_ch": 505.956,
+      "phaser_ch.direct_stack": 110.933,
+      "phaser_ch.explicit_transfer": 56.889,
+      "phaser_ch.push_pop": 40.533,
+      "phaser_ch.unclassified": 182.4,
+      "plat_cpu2_wait": 0.492,
+      "plat_cpu2_wait.direct_stack": 0.138,
+      "plat_cpu2_wait.explicit_transfer": 0.123,
+      "plat_cpu2_wait.push_pop": 0.071,
+      "s1c_render": 896.782,
+      "s1c_render.direct_stack": 163.133,
+      "s1c_render.explicit_transfer": 411.262,
+      "s1c_render.push_pop": 0.119,
+      "s1c_render.unclassified": 95.806,
+      "s1u_sin": 119.111,
+      "s1u_sin.unclassified": 35.556,
+      "shape_morph": 2415.205,
+      "shape_morph.direct_stack": 388.215,
+      "shape_morph.explicit_transfer": 360.852,
+      "shape_morph.push_pop": 243.2,
+      "shape_morph.unclassified": 1125.739,
+      "voice_run_generic": 2805.82,
+      "voice_run_generic.direct_stack": 281.246,
+      "voice_run_generic.explicit_transfer": 447.264,
+      "voice_run_generic.push_pop": 121.6,
+      "voice_run_generic.unclassified": 848.66
+    },
+    {
+      "d8_render": 25.28,
+      "d8_render.direct_stack": 3.298,
+      "d8_render.explicit_transfer": 12.501,
+      "d8_render.push_pop": 0.119,
+      "d8_render.unclassified": 2.04,
+      "finish_room_span": 869.493,
+      "finish_room_span.direct_stack": 229.911,
+      "finish_room_span.explicit_transfer": 168.484,
+      "finish_room_span.push_pop": 20.267,
+      "finish_room_span.unclassified": 112.348,
+      "osc_pair": 1178.631,
+      "osc_pair.direct_stack": 228.267,
+      "osc_pair.explicit_transfer": 193.898,
+      "osc_pair.push_pop": 104.533,
+      "osc_pair.unclassified": 291.651,
+      "phaser_ch": 505.956,
+      "phaser_ch.direct_stack": 110.933,
+      "phaser_ch.explicit_transfer": 56.889,
+      "phaser_ch.push_pop": 40.533,
+      "phaser_ch.unclassified": 182.4,
+      "s1c_render": 896.694,
+      "s1c_render.direct_stack": 163.217,
+      "s1c_render.explicit_transfer": 411.393,
+      "s1c_render.push_pop": 0.119,
+      "s1c_render.unclassified": 95.054,
+      "s1u_sin": 119.111,
+      "s1u_sin.unclassified": 35.556,
+      "voice_run_generic": 2844.266,
+      "voice_run_generic.direct_stack": 272.267,
+      "voice_run_generic.explicit_transfer": 401.06,
+      "voice_run_generic.push_pop": 121.6,
+      "voice_run_generic.unclassified": 903.398
+    }
+  ],
+  "debug_line_mapping": "available",
+  "voice_source_class_us": [
+    {
+      "control_check": 77.2,
+      "control_inline": 223.622,
+      "envelope": 488.429,
+      "filter_mix": 233.6,
+      "fm": 197.333,
+      "noise": 170.667,
+      "osc_dispatch": 58.667,
+      "other_source": 303.095,
+      "phase_step_inline": 54.4,
+      "sub": 96.656,
+      "unattributed": 902.152
+    },
+    {
+      "control_check": 77.2,
+      "control_inline": 218.645,
+      "envelope": 448.0,
+      "filter_mix": 233.6,
+      "fm": 197.333,
+      "noise": 170.667,
+      "osc_dispatch": 58.667,
+      "other_source": 302.431,
+      "phase_step_inline": 54.4,
+      "sub": 180.267,
+      "unattributed": 903.056
+    }
+  ],
+  "tracked_entries": [
+    {
+      "d9_render": 3,
+      "s1u_sin": 2560,
+      "shape_morph": 6144,
+      "osc_pair": 3072,
+      "voice_run_generic": 3072,
+      "plat_cpu2_wait": 6,
+      "s1c_render": 3,
+      "finish_room_span": 512,
+      "phaser_ch": 1024
+    },
+    {
+      "s1u_sin": 2560,
+      "osc_pair": 3072,
+      "voice_run_generic": 3072,
+      "s1c_render": 3,
+      "finish_room_span": 512,
+      "phaser_ch": 1024,
+      "d8_render": 3
+    }
+  ],
+  "symbol_bounds": {
+    "voice_run_generic": [
+      33583018,
+      33585400
+    ],
+    "osc_pair": [
+      33582432,
+      33583018
+    ],
+    "shape_morph": [
+      33581912,
+      33582432
+    ],
+    "s1u_sin": [
+      33581868,
+      33581912
+    ],
+    "s1c_render": [
+      33594832,
+      33600486
+    ],
+    "d9_render": [
+      33567976,
+      33572932
+    ],
+    "d8_render": [
+      33670014,
+      33670424
+    ],
+    "finish_room_span": [
+      33601000,
+      33602840
+    ],
+    "phaser_ch": [
+      33603812,
+      33604144
+    ],
+    "plat_cpu2_wait": [
+      33594380,
+      33594458
+    ]
+  }
+}

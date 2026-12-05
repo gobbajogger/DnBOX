@@ -1,0 +1,40 @@
+diff --git a/experiments/original_synth/miami_ms20.c b/experiments/original_synth/miami_ms20.c
+index 4228bb6e93aff1110583a7b0d1db98f8088df7ef..8ec6ec2c0b0d726a429d70f7f4b7c4cd3cf409fa 100644
+--- a/experiments/original_synth/miami_ms20.c
++++ b/experiments/original_synth/miami_ms20.c
+@@ -150,6 +150,18 @@
+  }
+  *phase_p=phase;*og_p=og;
+ }
++#if defined(DNBOX_DIAG_MIAMI_ZERO_ODD) && DNBOX_DIAG_MIAMI_ZERO_ODD
++static inline int k_odd_exact_zero(const original_ramp *g){
++ return (original_math_bits(g->current)|original_math_bits(g->delta)|original_math_bits(g->target))==0;
++}
++/* The stock odd-oscillator loop already leaves mix untouched for a +0
++ * gain. Only the exact +0 fixed point is admitted; retained phase is the
++ * same sum modulo 2^32, even with live cross-modulation or phase wrap. */
++static __attribute__((noinline)) uint32_t k_odd_phase_only(uint32_t phase,const int32_t *step,uint32_t n){
++ for(uint32_t j=0;j<n;j++)phase-=(uint32_t)step[j];
++ return phase;
++}
++#endif
+ #define K_SHAPES(sh,CALL) do{ if((sh)==0){enum{K_S=0};CALL;} else if((sh)==1){enum{K_S=1};CALL;} else {enum{K_S=2};CALL;} }while(0)
+ int original_miami_voice_render_add(original_miami_ms20 *f,original_voice_gain *vg,original_oscillators *ph,
+  const original_prepared_oscillators *p,float vco_gain,float *L,float *R,uint32_t n){
+@@ -171,8 +183,16 @@
+  while(n){   /* callers pass control spans of <= 64 frames (render_span): one pass */
+  const uint32_t m=n<K_SPAN?n:K_SPAN;
+  K_SHAPES(c->shape[0],k_osc_even(K_S,1,&phase[0],&og[0],c->increment[0],c->width[0],p->correction[0],p->triangle[0],zero_triangle[0],xmod,b1,pstep1,mix,step,m));
++#if defined(DNBOX_DIAG_MIAMI_ZERO_ODD) && DNBOX_DIAG_MIAMI_ZERO_ODD
++ if(k_odd_exact_zero(&og[1]))phase[1]=k_odd_phase_only(phase[1],step,m);
++ else
++#endif
+  K_SHAPES(c->shape[1],k_osc_odd(K_S,&phase[1],&og[1],c->width[1],p->correction[1],p->triangle[1],zero_triangle[1],mix,step,m));
+  K_SHAPES(c->shape[2],k_osc_even(K_S,0,&phase[2],&og[2],c->increment[2],c->width[2],p->correction[2],p->triangle[2],zero_triangle[2],xmod,b3,pstep3,mix,step,m));
++#if defined(DNBOX_DIAG_MIAMI_ZERO_ODD) && DNBOX_DIAG_MIAMI_ZERO_ODD
++ if(k_odd_exact_zero(&og[3]))phase[3]=k_odd_phase_only(phase[3],step,m);
++ else
++#endif
+  K_SHAPES(c->shape[3],k_osc_odd(K_S,&phase[3],&og[3],c->width[3],p->correction[3],p->triangle[3],zero_triangle[3],mix,step,m));
+  /* MS-20: mix[] -> the nonlinear output, in place */
+  for(uint32_t j=0;j<m;j++){

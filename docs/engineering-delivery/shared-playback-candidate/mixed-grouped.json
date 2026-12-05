@@ -1,0 +1,107 @@
+{
+  "dma_refill_verified": false,
+  "dma_traced_halves": 468,
+  "dma_scored_halves": 466,
+  "dma_incomplete_refills": 6,
+  "dma_late_refills": 0,
+  "dma_modified_active_banks": 3,
+  "dma_failed_edge_count": 6,
+  "dma_first_failed_edge": 169,
+  "failed_edges": [
+    169,
+    170,
+    387,
+    388,
+    419,
+    420
+  ],
+  "peak_us": 11709,
+  "guard": 1,
+  "xruns": 3,
+  "arm_tick": 22356974360,
+  "boot_epochs": [
+    {
+      "event": "dma_epoch",
+      "epoch": 1,
+      "reason": "arm",
+      "tick": 1984507933,
+      "enabled": true,
+      "address": 29658300,
+      "words": 1024,
+      "geometry_ok": true,
+      "prior_active_write": false,
+      "trace_gap": false
+    },
+    {
+      "event": "dma_epoch",
+      "epoch": 2,
+      "reason": "disarm",
+      "tick": 2017960988,
+      "enabled": false,
+      "address": 29658300,
+      "words": 1024,
+      "geometry_ok": false,
+      "prior_active_write": false,
+      "trace_gap": false
+    },
+    {
+      "event": "dma_epoch",
+      "epoch": 3,
+      "reason": "reset",
+      "tick": 13848368609,
+      "enabled": false,
+      "address": 0,
+      "words": 0,
+      "geometry_ok": false,
+      "prior_active_write": false,
+      "trace_gap": false
+    }
+  ],
+  "boot_edges": [
+    {
+      "event": "dma_edge",
+      "seq": 1,
+      "epoch": 1,
+      "scheduled_tick": 2017931293,
+      "observed_tick": 2017931334,
+      "retired_half": 0,
+      "active_half": 1,
+      "active_address": 29662396,
+      "bank_bytes": 4096,
+      "priming": true,
+      "geometry_ok": true,
+      "trace_gap": false,
+      "covered_bytes": 0,
+      "first_write_tick": null,
+      "last_write_tick": null,
+      "retired_active_write": false,
+      "active_fingerprint": "b93a0c83ce3b6325",
+      "retired_fingerprint": "b93a0c83ce3b6325",
+      "active_nonzero_words": 0,
+      "retired_nonzero_words": 0
+    }
+  ],
+  "raw_dma_sha256": "f0d2fb5c85064c3052668e1673505dcf1a2c5e38da8cbd2ac5fc9957c56d37b5",
+  "selector_tick": 23472660667,
+  "route_counts": {
+    "3": 837
+  },
+  "trace_sha256": "6cbe27d5acec92d4164bf06d900506edcfc6da89acace10720f0d7268b977672",
+  "pcm_sha256": "5f22079fba8369e458573a7c292d19482f850013d580b28a244bd77116ca77db",
+  "ram_sha256": "5da41eec85a760495c1c5356d05c0c9aa95eb3367e2ee5194134a0a2b69e12c2",
+  "package_sha256": "b6c4fae60a55a5e888a734a26ec156113e9bf1c6a4603bcd38ab88c748d6e9ca",
+  "midi": [
+    "913058",
+    "923058",
+    "913458",
+    "923458",
+    "913758",
+    "923758",
+    "913b58",
+    "923b58",
+    "913e58",
+    "923e58",
+    "914158",
+    "924158"
+  ]
+}

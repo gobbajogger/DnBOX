@@ -1,0 +1,202 @@
+--- a/firmware/src/dsp/original_chicago_backend.c
++++ b/firmware/src/dsp/original_chicago_backend.c
+@@ -381,7 +381,7 @@
+     return ORIGINAL_CHICAGO_BACKEND_OK;
+ }
+ 
+-CHICAGO_HOT(chicago_begin_admitted) static int chicago_begin_admitted(original_chicago_backend *s,
++__attribute__((noinline)) static int chicago_begin_admitted(original_chicago_backend *s,
+     original_chicago_backend_workspace *w, const original_engine_event *events,
+     uint32_t count, uint32_t frames)
+ {
+@@ -417,7 +417,7 @@
+ {
+     if (!running(s)) return unavailable(s);
+     if (s->block_open || !workspace_valid(w, frames)) return ORIGINAL_CHICAGO_BACKEND_INVALID;
+-    return chicago_begin_admitted(s, w, events, count, frames);
++    return CHICAGO_OUT(chicago_begin_admitted)(s, w, events, count, frames);
+ }
+ 
+ int original_chicago_backend_frame(original_chicago_backend *s)
+@@ -437,7 +437,7 @@
+     return ORIGINAL_CHICAGO_BACKEND_OK;
+ }
+ 
+-CHICAGO_HOT(chicago_end_admitted) static int chicago_end_admitted(original_chicago_backend *s, float *left, float *right, unsigned known_zero)
++__attribute__((noinline)) static int chicago_end_admitted(original_chicago_backend *s, float *left, float *right, unsigned known_zero)
+ {
+     original_chicago_backend_workspace *w = s->workspace;
+     original_chicago_output_workspace ow = {w->converted_left,w->converted_right,
+@@ -475,7 +475,7 @@
+     if (!running(s)) return unavailable(s);
+     if (!s->block_open || s->events.next_frame != s->block_frames ||
+         !outputs_valid(s->workspace, left, right, s->block_frames)) return ORIGINAL_CHICAGO_BACKEND_INVALID;
+-    return chicago_end_admitted(s, left, right, 0);
++    return CHICAGO_OUT(chicago_end_admitted)(s, left, right, 0);
+ }
+ 
+ #if DNBOX_DIAG_CHICAGO_SCHED_SRAM
+@@ -519,7 +519,7 @@
+         return ORIGINAL_CHICAGO_BACKEND_INVALID;
+     /* The serial whole-block entry has already admitted workspace/output
+      * geometry. Public begin/end remain checked for split-frame callers. */
+-    int result = chicago_begin_admitted(s, w, events, count, frames);
++    int result = CHICAGO_OUT(chicago_begin_admitted)(s, w, events, count, frames);
+     if (result != ORIGINAL_CHICAGO_BACKEND_OK) return result;
+     if (!count && !CHICAGO_OUT(original_chicago_backend_active)(s) &&
+         s->allocator.voice_active.head < 0 && s->allocator.capacity == 1 &&
+@@ -554,7 +554,7 @@
+         CHICAGO_OUT(memset)(w->core_left, 0, sizeof *w->core_left * frames);
+         CHICAGO_OUT(memset)(w->core_right, 0, sizeof *w->core_right * frames);
+         s->events.next_frame = frames;
+-        return chicago_end_admitted(s, left, right, 1);
++        return CHICAGO_OUT(chicago_end_admitted)(s, left, right, 1);
+     }
+     if (!count && s->allocator.capacity == 1) {
+         /* No event can edit controls or borrowed resources inside this call.
+@@ -611,13 +611,13 @@
+         }
+         if (healthy(s) != ORIGINAL_CHICAGO_BACKEND_OK) return chicago_fault(s);
+         s->events.next_frame = frames;
+-        return chicago_end_admitted(s, left, right, 0);
++        return CHICAGO_OUT(chicago_end_admitted)(s, left, right, 0);
+     }
+     for (uint32_t i = 0; i < frames; ++i) {
+         result = CHICAGO_OUT(original_chicago_backend_frame)(s);
+         if (result != ORIGINAL_CHICAGO_BACKEND_OK) return result;
+     }
+-    return chicago_end_admitted(s, left, right, 0);
++    return CHICAGO_OUT(chicago_end_admitted)(s, left, right, 0);
+ }
+ 
+ /* Display only (main loop): base cutoff of public macro 2 in Hz from the real
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -3196,6 +3196,12 @@
+                (DNBOX_ROOM_LFO_TILE & (DNBOX_ROOM_LFO_TILE - 1u)) == 0,
+                "Room LFO tiles must be a power of two");
+ #endif
++#if DNBOX_DIAG_S1_NEUTRAL_COMP_PROJECTION
++#if !(DNBOX_DIAG_S1_PACKED_COMP && DNBOX_DIAG_COMP_STEREO_SPLIT && DNBOX_DIAG_COMP_DB_BOUND && S1C_FAST)
++#error "Neutral compressor projection requires the packed stereo helpers and exact detector threshold"
++#endif
++#include "s1c_neutral_comp.inc"
++#endif
+ static __attribute__((noinline))
+ void finish_room_span(s1c *s, s1_room_span *span, const float *inl, const float *inr,
+                       float *outl, float *outr, unsigned first, unsigned count)
+@@ -3255,6 +3261,11 @@
+     const s1_comp_pair_fn refresh = FM1_RENDER_ENTRY(s1u_comp_pair_refresh);
+     const s1_comp_pair_fn advance = FM1_RENDER_ENTRY(s1u_comp_pair_advance);
+ #endif
++#if DNBOX_DIAG_S1_NEUTRAL_COMP_PROJECTION
++    s1_neutral_comp project_main, project_room_out;
++    project_main.tag = FM1_XIP_ENTRY(nc_begin)(s->cmp[0], &cm, count);
++    project_room_out.tag = FM1_XIP_ENTRY(nc_begin)(s->cmp[2], &cw, count);
++#endif
+     for (unsigned j = 0; j < count; ++j) {
+         const unsigned f = first + j;
+         float mL = inl[j], mR = inr[j], L, R;
+@@ -3339,7 +3350,10 @@
+ #endif
+ #if !S1C_NO_RVCOMP
+ #if DNBOX_DIAG_COMP_STEREO && S1C_FAST
+-        S1C_COMP_ST(s->cmp[2], &wl, &wr, &cw);
++#if DNBOX_DIAG_S1_NEUTRAL_COMP_PROJECTION
++        if (!FM1_XIP_ENTRY(nc_step)(&project_room_out, s->cmp[2], &cw, &wl, &wr, cu, refresh, advance))
++#endif
++            S1C_COMP_ST(s->cmp[2], &wl, &wr, &cw);
+         wl *= room_out_gain; wr *= room_out_gain;
+ #else
+         wl = comp(s->cmp[2][0], wl, &cw) * room_out_gain; wr = comp(s->cmp[2][1], wr, &cw) * room_out_gain;
+@@ -3354,7 +3368,10 @@
+         L = fm_mac_add(room_dry * mL, room_wet, wl) * 2.0f * vol;
+         R = fm_mac_add(room_dry * mR, room_wet, wr) * 2.0f * vol;
+ #if DNBOX_DIAG_COMP_STEREO && S1C_FAST
+-        S1C_COMP_ST(s->cmp[0], &L, &R, &cm);
++#if DNBOX_DIAG_S1_NEUTRAL_COMP_PROJECTION
++        if (!FM1_XIP_ENTRY(nc_step)(&project_main, s->cmp[0], &cm, &L, &R, cu, refresh, advance))
++#endif
++            S1C_COMP_ST(s->cmp[0], &L, &R, &cm);
+         L *= main_gain; R *= main_gain;
+ #else
+         L = comp(s->cmp[0][0], L, &cm) * main_gain; R = comp(s->cmp[0][1], R, &cm) * main_gain;
+@@ -3382,6 +3399,10 @@
+     s->r0[0] = r0[0];s->r0[1] = r0[1];
+     s->r1[0] = r1[0];s->r1[1] = r1[1];
+ #endif
++#endif
++#if DNBOX_DIAG_S1_NEUTRAL_COMP_PROJECTION
++    FM1_XIP_ENTRY(nc_commit)(&project_main, s->cmp[0], &cm, refresh, advance);
++    FM1_XIP_ENTRY(nc_commit)(&project_room_out, s->cmp[2], &cw, refresh, advance);
+ #endif
+     span->room_twin = room_twin;
+ #undef cm
+--- /dev/null
++++ b/firmware/src/dsp/s1c/s1c_neutral_comp.inc
+@@ -0,0 +1,65 @@
++/* Private to a finish_room_span owner; no Room-in/twin projections. */
++typedef struct {
++    float last[2], last_refresh[2];
++    unsigned tag;
++} s1_neutral_comp;
++enum { NC_ON=1u, NC_PENDING=2u, NC_REFRESH=4u, NC_SAME=8u };
++
++static inline __attribute__((always_inline)) uint32_t nc_word(float f)
++{
++    return ((s1c_fb){.f = f}).u;
++}
++static inline __attribute__((always_inline)) int nc_state_ok(const float v[4])
++{
++    return nc_word(v[0]) < UINT32_C(0x7f800000) && nc_word(v[1]) == 0u &&
++           nc_word(v[2]) < UINT32_C(0x7f800000) && nc_word(v[3]) == UINT32_C(0x3f800000);
++}
++static __attribute__((noinline, section(".c1_text.nc_begin"))) unsigned nc_begin(const float st[2][4], const s1u_cc *k, unsigned count)
++{
++    /* The observed six neutral packets have zero threshold and below=1;
++     * keep other coefficient bit patterns on the literal stock path. */
++    return count >= 8u &&
++           (nc_word(k->s1) | nc_word(k->s2) | nc_word(k->s3) |
++            nc_word(k->s4) | nc_word(k->thr)) == 0u &&
++           nc_word(k->below) == UINT32_C(0x3f800000) &&
++           nc_state_ok(st[0]) && nc_state_ok(st[1]) ? NC_ON : 0u;
++}
++static inline __attribute__((always_inline)) int nc_can_defer(float x)
++{
++    uint32_t a = nc_word(x) & UINT32_C(0x7fffffff);
++    return a == 0u || a - UINT32_C(0x00800000) < UINT32_C(0x7f000000);
++}
++static __attribute__((noinline, section(".c1_text.nc_commit"))) void nc_commit(s1_neutral_comp *p, float st[2][4], const s1u_cc *k,
++                             s1_comp_pair_fn refresh, s1_comp_pair_fn advance)
++{
++    const unsigned t = p->tag;
++    if (!(t & NC_PENDING)) return;
++    if (t & NC_REFRESH)
++        (void)refresh(st, p->last_refresh[0], p->last_refresh[1], k);
++    if (!(t & NC_SAME))
++        (void)advance(st, p->last[0], p->last[1], k);
++    p->tag = NC_ON;
++}
++static __attribute__((noinline, section(".c1_text.nc_step"))) int nc_step(s1_neutral_comp *p, float st[2][4], const s1u_cc *k, float *l, float *r,
++            unsigned cu, s1_comp_pair_fn refresh, s1_comp_pair_fn advance)
++{
++    if (!(p->tag & NC_ON)) return 0;
++    const float a = *l, b = *r;
++    if (!nc_can_defer(a) || !nc_can_defer(b)) {
++        /* Materialize exactly the prior prefix before the first exceptional
++         * input. Thereafter let the original recurrence own the whole suffix. */
++        nc_commit(p, st, k, refresh, advance);
++        p->tag = 0;
++        return 0;
++    }
++    p->last[0] = a; p->last[1] = b;
++    unsigned tag = (p->tag & ~NC_SAME) | NC_PENDING;
++    if (cu) {
++        p->last_refresh[0] = a; p->last_refresh[1] = b;
++        tag |= NC_REFRESH | NC_SAME;
++    }
++    p->tag = tag;
++    /* Exact identity only on the proven normal/zero domain. In particular
++     * -0 * +1 is -0. Subnormal/nonfinite samples take stock x*gain above. */
++    return 1;
++}

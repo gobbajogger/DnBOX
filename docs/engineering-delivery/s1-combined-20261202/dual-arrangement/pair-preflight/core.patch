@@ -1,0 +1,29 @@
+--- a/crates/fm1-core/src/lib.rs
++++ b/crates/fm1-core/src/lib.rs
+@@ -968,7 +968,7 @@
+                     // plain micro-op: cannot start or end a pair, block or loop
+                     if COST {
+                         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a2c8 | 0x01c12148) {
++                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+                     }
+@@ -982,7 +982,7 @@
+                     sync!();
+                     if COST {
+                         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a2c8 | 0x01c12148) {
++                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+                     }
+@@ -1503,7 +1503,7 @@
+         let (fast, len) = (self.icache[slot].fast, self.icache[slot].len);
+         let named = self.icache_x[slot].map(|x| (x.entry.name, x.win));
+         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a2c8 | 0x01c12148) {
++                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+         self.step_one(bus)?;

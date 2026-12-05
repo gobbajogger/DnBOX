@@ -1,0 +1,813 @@
+{
+  "stage": {
+    "base": {
+      "producer_half": 320,
+      "duration_us": 11513.087152777778,
+      "start_us_after_observed_flip": 0.1607638888888889,
+      "last_write_margin_us": 98.24409722222222,
+      "valid_bytes": 4096,
+      "first_write_tick": 12862912575,
+      "fmt": {
+        "begin": {
+          "half": 320,
+          "in_audio": 1,
+          "late": 2,
+          "last_us": 12266,
+          "xrun": 2,
+          "guard": 1,
+          "mask": 10,
+          "body808": 1,
+          "fx_n": 104,
+          "fx_done": 104,
+          "job_arg": 1048168,
+          "stage": 4,
+          "break_decoded": 0,
+          "tick": 12846193282,
+          "addr": 29868264,
+          "edge": 0
+        },
+        "end": {
+          "half": 321,
+          "in_audio": 0,
+          "late": 2,
+          "last_us": 11512,
+          "xrun": 2,
+          "guard": 1,
+          "mask": 10,
+          "body808": 1,
+          "fx_n": 256,
+          "fx_done": 256,
+          "job_arg": 1048064,
+          "stage": 4,
+          "break_decoded": 0,
+          "tick": 12879350973,
+          "addr": 29868264,
+          "edge": 0
+        },
+        "stage_events": [
+          {
+            "tick": 12846412043,
+            "break_decoded": 0,
+            "job_arg": 1048064,
+            "stage": 0,
+            "mask": 10,
+            "body808": 1
+          },
+          {
+            "tick": 12849426199,
+            "break_decoded": 0,
+            "job_arg": 1048064,
+            "stage": 1,
+            "mask": 10,
+            "body808": 1
+          },
+          {
+            "tick": 12850187567,
+            "break_decoded": 0,
+            "job_arg": 1048064,
+            "stage": 2,
+            "mask": 10,
+            "body808": 1
+          },
+          {
+            "tick": 12860088202,
+            "break_decoded": 0,
+            "job_arg": 1048064,
+            "stage": 3,
+            "mask": 10,
+            "body808": 1
+          },
+          {
+            "tick": 12861224755,
+            "break_decoded": 0,
+            "job_arg": 1048064,
+            "stage": 4,
+            "mask": 10,
+            "body808": 1
+          },
+          {
+            "tick": 12863096779,
+            "break_decoded": 0,
+            "job_arg": 1048064,
+            "stage": 0,
+            "mask": 10,
+            "body808": 1
+          },
+          {
+            "tick": 12865995389,
+            "break_decoded": 0,
+            "job_arg": 1048064,
+            "stage": 1,
+            "mask": 10,
+            "body808": 1
+          },
+          {
+            "tick": 12866645053,
+            "break_decoded": 0,
+            "job_arg": 1048064,
+            "stage": 2,
+            "mask": 10,
+            "body808": 1
+          },
+          {
+            "tick": 12876629146,
+            "break_decoded": 0,
+            "job_arg": 1048064,
+            "stage": 3,
+            "mask": 10,
+            "body808": 1
+          },
+          {
+            "tick": 12877682686,
+            "break_decoded": 0,
+            "job_arg": 1048064,
+            "stage": 4,
+            "mask": 10,
+            "body808": 1
+          }
+        ]
+      },
+      "edges": {
+        "322": {
+          "half": 319,
+          "in_audio": 1,
+          "late": 1,
+          "last_us": 11791,
+          "xrun": 1,
+          "guard": 1,
+          "mask": 10,
+          "body808": 1,
+          "fx_n": 152,
+          "fx_done": 152,
+          "job_arg": 1048168,
+          "stage": 2,
+          "break_decoded": 0,
+          "tick": 12812769462,
+          "addr": 0,
+          "edge": 322
+        },
+        "323": {
+          "half": 320,
+          "in_audio": 0,
+          "late": 2,
+          "last_us": 12266,
+          "xrun": 2,
+          "guard": 1,
+          "mask": 10,
+          "body808": 1,
+          "fx_n": 104,
+          "fx_done": 104,
+          "job_arg": 1048168,
+          "stage": 4,
+          "break_decoded": 0,
+          "tick": 12846192819,
+          "addr": 0,
+          "edge": 323
+        },
+        "324": {
+          "half": 321,
+          "in_audio": 0,
+          "late": 2,
+          "last_us": 11512,
+          "xrun": 2,
+          "guard": 1,
+          "mask": 10,
+          "body808": 1,
+          "fx_n": 256,
+          "fx_done": 256,
+          "job_arg": 1048064,
+          "stage": 4,
+          "break_decoded": 0,
+          "tick": 12879617947,
+          "addr": 0,
+          "edge": 324
+        },
+        "325": {
+          "half": 322,
+          "in_audio": 0,
+          "late": 2,
+          "last_us": 11542,
+          "xrun": 2,
+          "guard": 1,
+          "mask": 10,
+          "body808": 1,
+          "fx_n": 246,
+          "fx_done": 246,
+          "job_arg": 1048310,
+          "stage": 4,
+          "break_decoded": 0,
+          "tick": 12913039742,
+          "addr": 0,
+          "edge": 325
+        }
+      }
+    },
+    "endpoint": {
+      "producer_half": 320,
+      "duration_us": 11824.322916666666,
+      "start_us_after_observed_flip": 0.1607638888888889,
+      "last_write_margin_us": 5644.264930555555,
+      "valid_bytes": 2048,
+      "first_write_tick": 12863315022,
+      "fmt": {
+        "begin": {
+          "half": 320,
+          "in_audio": 1,
+          "late": 2,
+          "last_us": 12374,
+          "xrun": 2,
+          "guard": 1,
+          "mask": 10,
+          "body808": 1,
+          "fx_n": 104,
+          "fx_done": 104,
+          "job_arg": 1048168,
+          "stage": 4,
+          "break_decoded": 0,
+          "tick": 12846194848,
+          "addr": 29868264,
+          "edge": 0
+        },
+        "end": {
+          "half": 321,
+          "in_audio": 0,
+          "late": 2,
+          "last_us": 11824,
+          "xrun": 2,
+          "guard": 1,
+          "mask": 10,
+          "body808": 1,
+          "fx_n": 256,
+          "fx_done": 256,
+          "job_arg": 1048064,
+          "stage": 4,
+          "break_decoded": 0,
+          "tick": 12880248898,
+          "addr": 29868264,
+          "edge": 0
+        },
+        "stage_events": [
+          {
+            "tick": 12846408809,
+            "break_decoded": 0,
+            "job_arg": 1048064,
+            "stage": 0,
+            "mask": 10,
+            "body808": 1
+          },
+          {
+            "tick": 12849422965,
+            "break_decoded": 0,
+            "job_arg": 1048064,
+            "stage": 1,
+            "mask": 10,
+            "body808": 1
+          },
+          {
+            "tick": 12850180922,
+            "break_decoded": 0,
+            "job_arg": 1048064,
+            "stage": 2,
+            "mask": 10,
+            "body808": 1
+          },
+          {
+            "tick": 12861462044,
+            "break_decoded": 0,
+            "job_arg": 1048064,
+            "stage": 3,
+            "mask": 10,
+            "body808": 1
+          },
+          {
+            "tick": 12861507741,
+            "break_decoded": 0,
+            "job_arg": 1048064,
+            "stage": 4,
+            "mask": 10,
+            "body808": 1
+          },
+          {
+            "tick": 12863500192,
+            "break_decoded": 0,
+            "job_arg": 1048064,
+            "stage": 0,
+            "mask": 10,
+            "body808": 1
+          },
+          {
+            "tick": 12866412847,
+            "break_decoded": 0,
+            "job_arg": 1048064,
+            "stage": 1,
+            "mask": 10,
+            "body808": 1
+          },
+          {
+            "tick": 12867017313,
+            "break_decoded": 0,
+            "job_arg": 1048064,
+            "stage": 2,
+            "mask": 10,
+            "body808": 1
+          },
+          {
+            "tick": 12878404524,
+            "break_decoded": 0,
+            "job_arg": 1048064,
+            "stage": 3,
+            "mask": 10,
+            "body808": 1
+          },
+          {
+            "tick": 12878445191,
+            "break_decoded": 0,
+            "job_arg": 1048064,
+            "stage": 4,
+            "mask": 10,
+            "body808": 1
+          }
+        ]
+      },
+      "edges": {
+        "322": {
+          "half": 319,
+          "in_audio": 1,
+          "late": 1,
+          "last_us": 11857,
+          "xrun": 1,
+          "guard": 1,
+          "mask": 10,
+          "body808": 1,
+          "fx_n": 152,
+          "fx_done": 152,
+          "job_arg": 1048168,
+          "stage": 2,
+          "break_decoded": 0,
+          "tick": 12812771030,
+          "addr": 0,
+          "edge": 322
+        },
+        "323": {
+          "half": 320,
+          "in_audio": 0,
+          "late": 2,
+          "last_us": 12374,
+          "xrun": 2,
+          "guard": 1,
+          "mask": 10,
+          "body808": 1,
+          "fx_n": 104,
+          "fx_done": 104,
+          "job_arg": 1048168,
+          "stage": 4,
+          "break_decoded": 0,
+          "tick": 12846194385,
+          "addr": 0,
+          "edge": 323
+        },
+        "324": {
+          "half": 320,
+          "in_audio": 1,
+          "late": 2,
+          "last_us": 12374,
+          "xrun": 2,
+          "guard": 1,
+          "mask": 10,
+          "body808": 1,
+          "fx_n": 256,
+          "fx_done": 144,
+          "job_arg": 1048064,
+          "stage": 4,
+          "break_decoded": 0,
+          "tick": 12879617754,
+          "addr": 0,
+          "edge": 324
+        },
+        "325": {
+          "half": 321,
+          "in_audio": 0,
+          "late": 3,
+          "last_us": 11824,
+          "xrun": 3,
+          "guard": 1,
+          "mask": 10,
+          "body808": 1,
+          "fx_n": 256,
+          "fx_done": 256,
+          "job_arg": 1048064,
+          "stage": 4,
+          "break_decoded": 0,
+          "tick": 12913041101,
+          "addr": 0,
+          "edge": 325
+        }
+      }
+    }
+  },
+  "selected_charges": {
+    "windows": {
+      "base": {
+        "cache_lines": [
+          {
+            "0200ce80": 1,
+            "0200cec0": 1,
+            "0200cf00": 1,
+            "0200cf40": 1,
+            "0200cf80": 1,
+            "0200cfc0": 1,
+            "0200d200": 1,
+            "0200d240": 1,
+            "0200d280": 1,
+            "0201e380": 1,
+            "0201e400": 1,
+            "02020140": 1,
+            "02020400": 1,
+            "02020440": 1,
+            "02020480": 1,
+            "020205c0": 1,
+            "02020ac0": 1,
+            "0206a540": 1,
+            "0206a580": 1,
+            "02070f80": 1,
+            "02072dc0": 1
+          },
+          {
+            "0200a200": 1,
+            "0200d080": 1,
+            "0201e200": 1
+          }
+        ],
+        "observed_xip_misses": [
+          21,
+          3
+        ],
+        "modeled_wall_ticks": 9900635
+      },
+      "endpoint": {
+        "cache_lines": [
+          {
+            "0200cec0": 1,
+            "0200d000": 1,
+            "0200d040": 1,
+            "0200d080": 1,
+            "0200d100": 1,
+            "0201ff40": 1,
+            "02020380": 1,
+            "020203c0": 1
+          },
+          {
+            "0200cbc0": 1,
+            "0200cc40": 1,
+            "0200cc80": 1,
+            "0200cd00": 1,
+            "0200cd40": 1,
+            "0200cf40": 1,
+            "02010bc0": 1,
+            "02018bc0": 1,
+            "0201e1c0": 1,
+            "02020240": 1,
+            "02020880": 1,
+            "020208c0": 1,
+            "02020bc0": 1,
+            "0206a340": 1,
+            "0206a380": 1
+          }
+        ],
+        "observed_xip_misses": [
+          8,
+          15
+        ],
+        "modeled_wall_ticks": 11281122
+      }
+    },
+    "mappings": [
+      {
+        "core": 0,
+        "base": 9850234,
+        "stock": 11261921,
+        "base_charge_changes_ticks": [
+          [
+            "voice_run_generic",
+            4624432,
+            5629013,
+            1004581
+          ],
+          [
+            "finish_room_span",
+            912651,
+            1141493,
+            228842
+          ],
+          [
+            "lfo10_code",
+            145920,
+            284880,
+            138960
+          ],
+          [
+            "lfo10",
+            22560,
+            11421,
+            -11139
+          ],
+          [
+            "phaser_ch",
+            764160,
+            773712,
+            9552
+          ],
+          [
+            "fm1_input_tick",
+            54567,
+            63781,
+            9214
+          ],
+          [
+            "fm1_t5w_check",
+            52768,
+            60528,
+            7760
+          ],
+          [
+            "s1c_render",
+            843259,
+            835909,
+            -7350
+          ],
+          [
+            "fm_sin_pi",
+            451500,
+            456750,
+            5250
+          ],
+          [
+            "fm1_timer5_body",
+            24411,
+            27962,
+            3551
+          ],
+          [
+            "s1u_phaser_fixed",
+            228960,
+            231822,
+            2862
+          ],
+          [
+            "fm1_t5w_begin",
+            18360,
+            21060,
+            2700
+          ],
+          [
+            "s1u_lfo_tick",
+            257280,
+            259424,
+            2144
+          ],
+          [
+            "smk__pad",
+            9584,
+            11372,
+            1788
+          ],
+          [
+            "s1u_autopan",
+            140640,
+            142398,
+            1758
+          ],
+          [
+            "s1u_sin",
+            160800,
+            162542,
+            1742
+          ],
+          [
+            "fm1_t5w_end",
+            11288,
+            12948,
+            1660
+          ],
+          [
+            "s1u_comp_pair_advance",
+            322684,
+            324229,
+            1545
+          ]
+        ]
+      },
+      {
+        "core": 1,
+        "base": 9914366,
+        "stock": 11148938,
+        "base_charge_changes_ticks": [
+          [
+            "voice_run_generic",
+            4931132,
+            5308260,
+            377128
+          ],
+          [
+            "finish_room_span",
+            841421,
+            1197896,
+            356475
+          ],
+          [
+            "lfo10_code",
+            129498,
+            237696,
+            108198
+          ],
+          [
+            "phaser_ch",
+            737611,
+            815104,
+            77493
+          ],
+          [
+            "s1c_render",
+            834999,
+            904317,
+            69318
+          ],
+          [
+            "fm_sin_pi",
+            446600,
+            493150,
+            46550
+          ],
+          [
+            "s1u_comp_pair_advance",
+            301368,
+            344704,
+            43336
+          ],
+          [
+            "s1u_widen_run",
+            251936,
+            287904,
+            35968
+          ],
+          [
+            "shape_morph",
+            60828,
+            28143,
+            -32685
+          ],
+          [
+            "s1u_lfo_tick",
+            248704,
+            274432,
+            25728
+          ],
+          [
+            "s1u_comp_pair_refresh",
+            169340,
+            193836,
+            24496
+          ],
+          [
+            "s1u_phaser_fixed",
+            228496,
+            252416,
+            23920
+          ],
+          [
+            "s1u_sin",
+            155440,
+            171520,
+            16080
+          ],
+          [
+            "s1u_autopan",
+            135952,
+            150016,
+            14064
+          ],
+          [
+            "lfo10",
+            21761,
+            12032,
+            -9729
+          ],
+          [
+            "fm_log2f",
+            43704,
+            52072,
+            8368
+          ],
+          [
+            "fm_wrap_pi",
+            79170,
+            87360,
+            8190
+          ],
+          [
+            "stage_wait",
+            0,
+            6346,
+            6346
+          ]
+        ]
+      }
+    ]
+  },
+  "voice_classes_us": {
+    "base": {
+      "0": {
+        "total": 1605.7055555555555,
+        "by_class": {
+          "control": 381.0961805555556,
+          "fp": 368.375,
+          "other": 275.796875,
+          "other memory": 427.2916666666667,
+          "stack": 153.14583333333334
+        }
+      },
+      "1": {
+        "total": 1712.1986111111112,
+        "by_class": {
+          "control": 531.9774305555555,
+          "fp": 314.6197916666667,
+          "other": 308.4784722222222,
+          "other memory": 394.1875,
+          "stack": 162.93541666666667
+        }
+      }
+    },
+    "endpoint": {
+      "0": {
+        "total": 1954.5184027777777,
+        "by_class": {
+          "control": 508.2104166666667,
+          "fp": 371.5857638888889,
+          "other": 334.5024305555556,
+          "other memory": 465.7388888888889,
+          "stack": 274.48090277777777
+        }
+      },
+      "1": {
+        "total": 1843.1458333333333,
+        "by_class": {
+          "control": 513.2479166666667,
+          "fp": 295.7236111111111,
+          "other": 303.54375,
+          "other memory": 419.1638888888889,
+          "stack": 311.46666666666664
+        }
+      }
+    }
+  },
+  "witnesses": {
+    "endpoint324-base": {
+      "payloads": [
+        "bc13943e94145870ddd65bcbee9bde432dd5d14ebed3ad3e85dfb7418d96ac9f",
+        "74137b4442e0cf41c694ae17a1dff8adeaf0e334af7c535e009431f150b47b3d",
+        "6cc477780cc00366a28d24ba0d34b9623bcefe408b2799cd51975720b253ef73",
+        "74137b4442e0cf41c694ae17a1dff8adeaf0e334af7c535e009431f150b47b3d",
+        "b80db153de20d19a2161f014f30bca4c070c436158ef1d44c206cf7a620a3809"
+      ],
+      "pcm_sha256": "05315b5fff5d69fab514671c89401b1861d67293c6953a30cf50e825e02b441c",
+      "ram_sha256": "3c0d0703684febeb8e24894d9eb1b026e6f51b121a4466510b9dbb176e1d456a"
+    },
+    "endpoint324-charge-base": {
+      "payloads": [
+        "bc13943e94145870ddd65bcbee9bde432dd5d14ebed3ad3e85dfb7418d96ac9f",
+        "74137b4442e0cf41c694ae17a1dff8adeaf0e334af7c535e009431f150b47b3d",
+        "6cc477780cc00366a28d24ba0d34b9623bcefe408b2799cd51975720b253ef73",
+        "74137b4442e0cf41c694ae17a1dff8adeaf0e334af7c535e009431f150b47b3d",
+        "bbc17cf0bb0e2d315f0179e84c2766bc2bd6b09c4322f22f0a09fb0cce570922"
+      ],
+      "pcm_sha256": "05315b5fff5d69fab514671c89401b1861d67293c6953a30cf50e825e02b441c",
+      "ram_sha256": "3c0d0703684febeb8e24894d9eb1b026e6f51b121a4466510b9dbb176e1d456a"
+    },
+    "endpoint324-charge-endpoint": {
+      "payloads": [
+        "d209d35007286b2408fa7e9e94a5c21de85b7a0a12811dd87d6e5158b8360691",
+        "b29f501c65132a8d1376f03f0756de3ac64a9d795452e2a40513dc8171d374c4",
+        "4febd6dd0edcdf62d8f4ecbf88351b7f50838aa5f931d9b1412abc0ecacb06a6",
+        "b29f501c65132a8d1376f03f0756de3ac64a9d795452e2a40513dc8171d374c4",
+        "52fa86d9c1a9e7ac3e39c2236d43fc50b2af5dc2dcec78ac146c51a66ea82a3d"
+      ],
+      "pcm_sha256": "fce4be56f39bff6c8da2588b02f7731473bba9be0330d53afffabd86f1865095",
+      "ram_sha256": "cb81f1d7e1833fe2e9728921758e1d6e6bc107502a45470ff757baa1016df28f"
+    },
+    "endpoint324-endpoint": {
+      "payloads": [
+        "d209d35007286b2408fa7e9e94a5c21de85b7a0a12811dd87d6e5158b8360691",
+        "b29f501c65132a8d1376f03f0756de3ac64a9d795452e2a40513dc8171d374c4",
+        "4febd6dd0edcdf62d8f4ecbf88351b7f50838aa5f931d9b1412abc0ecacb06a6",
+        "b29f501c65132a8d1376f03f0756de3ac64a9d795452e2a40513dc8171d374c4",
+        "db7b3d4aaee7f8aa95bf50dafcd3a1d16a40f44b1748da1ec617d94e71c83a9e"
+      ],
+      "pcm_sha256": "fce4be56f39bff6c8da2588b02f7731473bba9be0330d53afffabd86f1865095",
+      "ram_sha256": "cb81f1d7e1833fe2e9728921758e1d6e6bc107502a45470ff757baa1016df28f"
+    }
+  },
+  "endpoint_success_count": {
+    "C0": 0,
+    "C1": 1536
+  }
+}

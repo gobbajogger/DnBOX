@@ -1,0 +1,176 @@
+--- a/src/package.rs
++++ b/src/package.rs
+@@ -9,7 +9,8 @@
+     /// End of the boot area and the application area (header, keys, code):
+     /// the flash the package owns. A USR resource and data live above it.
+     pub code_end: usize,
+-    pub smk37_pro: bool,
++    pub smk37_model: Option<&'static str>,
++    pub smk37_extended: bool,
+ }
+ 
+ fn slice(data: &[u8], offset: usize, size: usize) -> Result<&[u8], String> {
+@@ -277,21 +278,24 @@
+                 (marker != 0x7d).then(|| marker.wrapping_sub(i as u8 + 1))
+             })
+             .collect();
+-        // Keep the existing FM-1 admission, and allow only the exact DnBOX
+-        // SMK-37 Pro identity with the proven 20-marker, 0x9d000 layout.
+-        // This does not admit stock extended-marker packages or Elite/MKE.
+-        let smk37_pro = product == b"SMK-37 Pro_900";
++        // Match only the two exact DnBOX model identities and their canonical markers.
++        let smk37_model = match product.as_slice() {
++            b"SMK-37 Pro_900" => Some("pro"),
++            b"SMK-37 Elite_900" => Some("elite"),
++            _ => None,
++        };
++        let smk37 = smk37_model.is_some();
+         let fm1 = product.starts_with(b"FM-1_")
+             && product.len() > 5 && product[5..].iter().all(u8::is_ascii_digit);
+-        if !fm1 && !smk37_pro {
++        if !fm1 && !smk37 {
+             return Err("unsupported FWSC package identity".into());
+         }
+-        if smk37_pro && (0..20).any(|i| {
+-            let expected = b"SMK-37 Pro_900".get(i)
++        if smk37 && (0..20).any(|i| {
++            let expected = product.get(i)
+                 .map_or(0x7d, |c| c.wrapping_add(i as u8 + 1));
+             raw[i * 48 + 47] != expected
+         }) {
+-            return Err("noncanonical SMK-37 Pro package markers".into());
++            return Err("noncanonical SMK-37 package identity markers".into());
+         }
+         let mut logical = Vec::with_capacity(raw.len() - 20);
+         for block in raw[..960].chunks_exact(48) {
+@@ -307,18 +311,20 @@
+         let count = u16_at(&head, 8)? as usize;
+         let table = slice(&logical, 64, count * 80)?;
+         check(table, u16_at(&head, 2)?, "package file table")?;
+-        if smk37_pro && (u32_at(&head, 4)? as usize != logical.len() || count != 4) {
+-            return Err("unsupported SMK-37 Pro experimental package geometry".into());
++        let smk37_extended = smk37 && count == 8;
++        if smk37 && (u32_at(&head, 4)? as usize != logical.len()
++            || !(smk37_extended || (smk37_model == Some("pro") && count == 4))) {
++            return Err("unsupported SMK-37 experimental package geometry".into());
+         }
+         let mut smk_regions = Vec::new();
+         let mut smk_seen = 0u8;
+         let mut smk_previous_end = 0x400;
+         let mut flash = None;
+         let mut usr = None;
+-        for stored in table.chunks_exact(80) {
++        for (i, stored) in table.chunks_exact(80).enumerate() {
+             let mut e = stored.to_vec();
+             enc(&mut e, 0xffff);
+-            if smk37_pro {
++            if smk37 {
+                 let ty = u16_at(&e, 0)?;
+                 let off = u32_at(&e, 8)? as usize;
+                 let size = u32_at(&e, 12)? as usize;
+@@ -327,13 +333,18 @@
+                     (100, b"ota.bin", 1..=0x8000) => (2, None),
+                     (101, b"xdata.bin", 0x2000) => (4, Some(0xad000)),
+                     (103, b"fdata.bin", 0x2000) => (8, Some(0xb9000)),
+-                    _ => return Err("unsupported SMK-37 Pro package entry".into()),
++                    (104, b"s1-head.bin", 0x11000) if smk37_extended => (16, Some(0xe3000)),
++                    (105, b"s1-tail.bin", 0x4000) if smk37_extended => (32, Some(0xd2000)),
++                    (106, b"break1.bin", 1..=0x10000) if smk37_extended => (64, Some(0xc2000)),
++                    (107, b"break2.bin", 1..=0xd000) if smk37_extended => (128, Some(0xd6000)),
++                    _ => return Err("unsupported SMK-37 package entry".into()),
+                 };
+-                if smk_seen & bit != 0 || off < smk_previous_end || off % 256 != 0 {
+-                    return Err("overlapping, duplicate or misaligned SMK-37 Pro entry".into());
++                if smk_seen & bit != 0 || off < smk_previous_end || off % 256 != 0
++                    || u16_at(&e, 2)? as usize != i {
++                    return Err("overlapping, duplicate or misaligned SMK-37 entry".into());
+                 }
+                 let payload = slice(&logical, off, size)?;
+-                check(payload, u16_at(&e, 4)?, "SMK-37 Pro entry")?;
++                check(payload, u16_at(&e, 4)?, "SMK-37 entry")?;
+                 smk_seen |= bit;
+                 smk_previous_end = off + size;
+                 if let Some(target) = target { smk_regions.push((target, payload)); }
+@@ -361,8 +372,8 @@
+             }
+         }
+         let mut flash = flash.ok_or("package has no flash.bin")?;
+-        if smk37_pro {
+-            if smk_seen != 15 || smk_previous_end != logical.len() {
++        if smk37 {
++            if smk_seen != (if smk37_extended {255} else {15}) || smk_previous_end != logical.len() {
+                 return Err("incomplete SMK-37 Pro package layout".into());
+             }
+             flash.resize(1024 * 1024, 0xff);
+@@ -491,7 +502,8 @@
+                 key,
+                 header,
+                 code_end,
+-                smk37_pro,
++                smk37_model,
++                smk37_extended,
+             },
+             image,
+         ))
+@@ -499,13 +511,13 @@
+ 
+     pub fn initialize(&self, bus: &mut Bus) -> Result<(), String> {
+         bus.load_flash(&self.flash, self.key);
+-        bus.lcd.smk37_pro = self.smk37_pro;
++        bus.lcd.smk37_pro = self.smk37_model.is_some();
+         // SPL BOOT_DEVICE_INFO (SDK include_lib/system/boot.h). Its fs_info
+         // points to a decoded flash_head; the guest copies it into boot_info.
+         const PARAM: u32 = 0x01c7fe08;
+         // For SMK, reproduce the strict emulator's consecutive SPL record
+         // (six words + decoded flash header), without changing FM-1 boot.
+-        let head = if self.smk37_pro { PARAM + 24 } else { 0x01c7fe40 };
++        let head = if self.smk37_model.is_some() { PARAM + 24 } else { 0x01c7fe40 };
+         for (i, &byte) in self.header.iter().enumerate() {
+             bus.write(head + i as u32, byte as u32, 1)
+                 .map_err(|e| e.to_string())?;
+@@ -514,12 +526,12 @@
+             (0, head),
+             (4, 0x4000),
+             (8, 0x02000000),
+-            (12, self.key as u32 | if self.smk37_pro { 0xf80a0000 } else { 0 }),
++            (12, self.key as u32 | if self.smk37_model.is_some() { 0xf80a0000 } else { 0 }),
+         ] {
+             bus.write(PARAM + offset, value, 4)
+                 .map_err(|e| e.to_string())?;
+         }
+-        if self.smk37_pro {
++        if self.smk37_model.is_some() {
+             for offset in [16, 20] {
+                 bus.write(PARAM + offset, u32::MAX, 4).map_err(|e| e.to_string())?;
+             }
+--- a/src/firmware.rs
++++ b/src/firmware.rs
+@@ -102,8 +102,8 @@
+ }
+ 
+ impl Firmware {
+-    pub fn is_dnbox_smk37_pro_fixture(&self) -> bool {
+-        self.package.as_ref().is_some_and(|p| p.smk37_pro)
++    pub fn dnbox_native_fixture_model(&self) -> Option<&'static str> {
++        self.package.as_ref().filter(|p| p.smk37_extended).and_then(|p| p.smk37_model)
+     }
+ 
+     pub fn load(path: &Path) -> Result<Self, String> {
+--- a/examples/diagnose.rs
++++ b/examples/diagnose.rs
+@@ -34,11 +34,11 @@
+     let firmware = Firmware::load(Path::new(&args[0]))?;
+     let mut cpu = Cpu::new(firmware.bus()?, firmware.entry);
+     cpu.r[0] = 0x01c7_fe08;
+-    // Explicit diagnostic gate for the exact DnBOX SMK-37 Pro package.
+-    // These are virtual SRAM writes only, at the old BLERAM fixture address.
++    // Explicit emulator SRAM setup only for matching modern SMK fixtures.
+     if env::var("DNBOX_NATIVE_BLE_FIXTURE").as_deref() == Ok("1") {
+-        if !firmware.is_dnbox_smk37_pro_fixture() {
+-            return Err("the DnBOX native BLE fixture requires SMK-37 Pro_900".into());
++        let expected = env::var("DNBOX_EXPECT_MODEL").unwrap_or_default();
++        if firmware.dnbox_native_fixture_model() != Some(expected.as_str()) {
++            return Err("the DnBOX native BLE fixture requires matching SMK-37 firmware".into());
+         }
+         for (i, value) in [0x4542424e, 0x39565145, 0x31b8ea72, 0xa6cb190d].into_iter().enumerate() {
+             cpu.bus.write(0x01c7d300 + (4 * i) as u32, value, 4)

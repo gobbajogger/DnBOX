@@ -1,0 +1,458 @@
+--- a/firmware/src/app/ui_arc8_geometry.h
++++ b/firmware/src/app/ui_arc8_geometry.h
+@@ -1,4 +1,25 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
++#if DNBOX_DIAG_COLD_UI_FIT
++static const uint8_t half_arc_rows[14] = {2,4,5,6,39,55,72,88,88,88,72,55,71,86};
++static const uint8_t half_arc_alpha[8] = {2,4,6,7,8,11,14,16};
++static const uint8_t arc24_rhs[195] = {0,0,0,144,193,6,185,79,13,0,0,0,149,181,7,83,31,15,224,255,21,236,50,28,0,0,0,12,249,8,203,123,17,60,48,25,89,239,31,128,190,37,0,0,0,176,185,10,229,172,20,83,90,29,79,167,36,127,173,42,215,150,47,60,48,25,165,243,34,127,173,42,5,174,48,251,101,53,105,34,57,127,173,42,176,97,50,3,251,55,25,37,60,117,85,63,25,37,60,113,168,64,137,217,67,1,54,70,155,5,72,167,155,74,72,92,76,191,159,77,197,147,78,85,85,85,85,85,85,85,85,85,85,85,85,5,15,96,99,78,94,235,10,93,229,22,92,145,133,110,59,2,106,32,209,102,168,116,100,15,165,98,45,253,127,251,72,120,168,175,114,145,133,110,53,85,107,45,253,127,165,252,121,176,68,117,67,136,113,45,253,127,213,19,123};
++static const uint8_t arc24_meta[65] = {144,109,47,240,237,238,211,109,240,237,238,243,237,176,208,243,242,241,238,243,179,83,207,243,239,238,114,19,208,241,237,207,77,239,239,233,44,241,240,241,111,207,239,239,143,243,244,236,111,83,248,235,235,45,0,197,229,243,205,224,229,251,117,224,165};
++/* Return the original 32-bit threshold, not a numerical approximation.
++ * On the right, all source words begin with 0x3f. A negative x uses the
++ * positive right mantissa to normalize the exact dyadic complement and
++ * adds a signed correction in original IEEE bit space. Generation proves
++ * q>0 for every mirrored sample: __builtin_clz never receives zero. */
++static inline uint32_t arc8_exact_bits(const uint8_t *p,unsigned meta,int mirrored)
++{
++    uint32_t n=(uint32_t)p[0]|((uint32_t)p[1]<<8)|((uint32_t)p[2]<<16);
++    if (!mirrored) return 0x3f000000u|n;
++    uint32_t q=0x800000u-n;
++    unsigned sh=(unsigned)__builtin_clz(q)-8u;
++    int delta=(int)(meta&31u)-16;
++    if (delta==-16) delta=-5461;
++    return (((126u-sh)<<23)|((q<<sh)&0x7fffffu))+(uint32_t)delta;
++}
++#else
+ /* The tuples come from tests/host/gen_arc8_table.c. Drop entries with zero
+  * rounded coverage because px_blend does no drawing for them. */
+ #define ARC8_PIXELS \
+@@ -138,3 +159,4 @@
+ static const uint32_t arc8_turns[] = { ARC8_PIXELS };
+ #undef PIXEL
+ #undef ARC8_PIXELS
++#endif
+--- a/firmware/src/app/ui.c
++++ b/firmware/src/app/ui.c
+@@ -6371,6 +6371,24 @@
+     int32_t x, y;
+     v = fm_clampf(v, 0.0f, 1.0f);
+     if (r == 8) {
++#if DNBOX_DIAG_COLD_UI_FIT
++        const uint8_t *row=arc24_meta, *rhs=arc24_rhs;
++        for (unsigned j=0; j<sizeof half_arc_rows; ++j) {
++            unsigned ext=half_arc_rows[j];
++            int near=ext>>4, far=ext&15, y=(int)j-8;
++            for (int x=-far; x<=far; ++x) {
++                int ax=x<0 ? -x : x;
++                if (ax<near) continue;
++                unsigned ix=(unsigned)(ax-near), meta=row[ix];
++                uint32_t bits=arc8_exact_bits(rhs+3u*ix,meta,x<0);
++                float t;
++                memcpy(&t,&bits,sizeof t);
++                px_blend(cx+x,cy+y,(t>=lo && t<=hi) ? fill : track,half_arc_alpha[meta>>5]);
++            }
++            row+=far-near+1;
++            rhs+=3*(far-near+1);
++        }
++#else
+         /* Keep original y/x order, exact float t bits and rounded coverage.
+          * Caps/handle below and every other radius retain the original path. */
+         for (unsigned i = 0; i < sizeof arc8_pixels / sizeof *arc8_pixels; ++i) {
+@@ -6380,6 +6398,7 @@
+             px_blend(cx + (int)(pixel & 31u) - 8, cy + (int)((pixel >> 5) & 31u) - 8,
+                      (t >= lo && t <= hi) ? fill : track, pixel >> 10);
+         }
++#endif
+     } else for (y = -r - 1; y <= r + 1; y++)
+         for (x = -r - 1; x <= r + 1; x++) {
+             float dx = (float)x + 0.5f - 0.5f, dy = (float)y + 0.5f - 0.5f, d = fm_sqrtf(dx * dx + dy * dy), t, a;
+--- a/firmware/src/gfx.c
++++ b/firmware/src/gfx.c
+@@ -88,6 +88,12 @@
+ #define X0X_UI_SMALL_CANVAS 0
+ #endif
+ #define CV_TAPE_THIN (X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL && DNBOX_UI_TAPE_THIN_RASTER)
++#ifndef DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK
++#define DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK 0
++#endif
++#if DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK && !CV_TAPE_THIN
++#error "short stock display tape requires final thin raster"
++#endif
+ #if CV_TAPE_THIN
+ #define CV_ROWS 6u
+ #elif X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL
+@@ -104,7 +110,17 @@
+ #if X0X_CANVAS_TAPE
+ #if CV_TAPE_THIN
+ #define CV_TAPE_ROWS CV_ROWS
++#if DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK
++#ifndef DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK_CAP
++#define DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK_CAP 8192u
++#endif
++#if DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK_CAP != 8192u && DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK_CAP != 6144u
++#error "unsupported short stock display tape capacity"
++#endif
++#define CV_TAPE_EXTRA_BYTES DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK_CAP
++#else
+ #define CV_TAPE_EXTRA_BYTES 8192u
++#endif
+ #else
+ #define CV_TAPE_ROWS 16u
+ #define CV_TAPE_EXTRA_BYTES 6272u
+--- a/firmware/src/canvas_tape.h
++++ b/firmware/src/canvas_tape.h
+@@ -29,6 +29,38 @@
+     cv_tape_capturing=1;
+     cv_tape_error=0;
+ }
++#if DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK
++enum { CVT_RECT_SHORT_BYTES=10, CVT_BOX_SHORT_BYTES=14 };
++_Static_assert(sizeof(cv_tape_record)==8, "stock tape header");
++/* Only the capture writer creates these sizes. All other records remain
++ * stock, including RECT with a wider signed Y offset. */
++static unsigned cv_tape_short_u16(const void *p)
++{
++    uint16_t value;
++    memcpy(&value,p,sizeof value);
++    return value;
++}
++static void cv_tape_short_pack(cv_tape_record *r,const void **args,
++                               unsigned *n,unsigned extra,uint16_t box[3])
++{
++    if (extra) return;
++    const uint8_t *p=*args;
++    if (r->kind==CVT_RECT && *n==4 && cv_oy>=-128 && cv_oy<=127) {
++        r->reserved=(uint8_t)cv_oy;
++        memcpy(&r->oy,p,sizeof r->oy); /* immutable packed x bounds */
++        *args=p+2;
++        *n=2;
++    } else if (r->kind==CVT_BOX && *n==14 &&
++               cv_tape_short_u16(p+4)==11 && cv_tape_short_u16(p+6)==5 &&
++               cv_tape_short_u16(p+8)==2 && cv_tape_short_u16(p+12)==0) {
++        box[0]=cv_tape_short_u16(p);
++        box[1]=cv_tape_short_u16(p+2);
++        box[2]=cv_tape_short_u16(p+10);
++        *args=box;
++        *n=6;
++    }
++}
++#endif
+ static void cv_tape_write(unsigned kind,int top,int bottom,const void *args,unsigned n,
+                           const void *more,unsigned extra)
+ {
+@@ -37,6 +69,11 @@
+     if(top<cv_y0)top=cv_y0;
+     if(bottom>cv_y1)bottom=cv_y1;
+     if(top>=bottom || cv_tape_error)return;
++#if DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK
++    cv_tape_record r={0,cv_oy,kind,top,bottom,0};
++    uint16_t box[3];
++    cv_tape_short_pack(&r,&args,&n,extra,box);
++#endif
+     unsigned size=(sizeof(cv_tape_record)+n+extra+1u)&~1u;
+     if(size>sizeof cv_tape_words-cv_tape_used){
+         cv_tape_error=1;
+@@ -45,7 +82,11 @@
+ #endif
+         return;
+     }
++#if DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK
++    r.size=size;
++#else
+     cv_tape_record r={size,cv_oy,kind,top,bottom,0};
++#endif
+     uint8_t *dst=(uint8_t *)cv_tape_words+cv_tape_used;
+     dst[size-1u]=0; /* Deterministic alignment byte, including after DMA scratch. */
+     memcpy(dst,&r,sizeof r);
+--- a/firmware/src/app/canvas_tape_replay.h
++++ b/firmware/src/app/canvas_tape_replay.h
+@@ -26,6 +26,15 @@
+         const int16_t *a=(const int16_t *)data;
+         switch(record.kind) {
+         case CVT_RECT: {
++#if DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK
++            if (record.size==CVT_RECT_SHORT_BYTES) {
++                const unsigned bounds=(uint16_t)record.oy;
++                cv_oy=(int8_t)record.reserved;
++                cv_rect(bounds&255u,record.top-cv_oy,(bounds>>8)-(bounds&255u),
++                        record.bottom-record.top,(uint16_t)a[0]);
++                break;
++            }
++#endif
+             unsigned left=(uint16_t)a[0]&255u, right=(uint16_t)a[0]>>8;
+             cv_rect(left,record.top-cv_oy,right-left,record.bottom-record.top,(uint16_t)a[1]);
+             break;
+@@ -35,7 +44,14 @@
+         case CVT_TEXT:
+             cv_text_clip(a[0],a[1],cv_tape_fonts[a[5]],(const char *)(data+12),(uint16_t)a[2],a[3],a[4]);
+             break;
+-        case CVT_BOX: rounded_box(a[0],a[1],a[2],a[3],a[4],(uint16_t)a[5],a[6]); break;
++        case CVT_BOX:
++#if DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK
++            if (record.size==CVT_BOX_SHORT_BYTES) {
++                rounded_box(a[0],a[1],11,5,2,(uint16_t)a[2],0);
++                break;
++            }
++#endif
++            rounded_box(a[0],a[1],a[2],a[3],a[4],(uint16_t)a[5],a[6]); break;
+         case CVT_DISC: {
+             float f[3]; memcpy(f,data+2,sizeof f);
+             disc(f[0],f[1],f[2],(uint16_t)a[0]); break;
+@@ -70,6 +86,37 @@
+ _Static_assert(CV_TAPE_ROWS <= X0X_LCD_TILE_H, "raster slice exceeds a hash tile");
+ /* Pixels are a pure replay of these records and this rendering context.
+  * Reject unchanged bands before decoding their fonts and drawing them again. */
++#if DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK
++/* Native old little-endian words. Expand only two writer-owned short
++ * records, and feed the same original hash loop. No palette assumptions. */
++static unsigned cv_tape_short_words(const cv_tape_record *r,const uint16_t *wire,uint16_t out[11])
++{
++    if (r->size==CVT_RECT_SHORT_BYTES && r->kind==CVT_RECT) {
++        out[0]=12;
++        out[1]=(int8_t)r->reserved;
++        out[2]=(uint16_t)r->top<<8;
++        out[3]=r->bottom;
++        out[4]=(uint16_t)r->oy;
++        out[5]=wire[4];
++        return 6;
++    }
++    if (r->size==CVT_BOX_SHORT_BYTES && r->kind==CVT_BOX) {
++        out[0]=22;
++        out[1]=(uint16_t)r->oy;
++        out[2]=CVT_BOX|((uint16_t)r->top<<8);
++        out[3]=r->bottom;
++        out[4]=wire[4];
++        out[5]=wire[5];
++        out[6]=11;
++        out[7]=5;
++        out[8]=2;
++        out[9]=wire[6];
++        out[10]=0;
++        return 11;
++    }
++    return 0;
++}
++#endif
+ static uint32_t cv_tape_commands_hash(const cv_tape_scene *scene, unsigned y, unsigned rows)
+ {
+     uint32_t hash = 2166136261u ^ scene->bg ^ ((uint32_t)scene->light << 16) ^
+@@ -81,8 +128,16 @@
+         memcpy(&record, words, sizeof record);
+         i += record.size;
+         if (record.top >= y + rows || record.bottom <= y) continue;
+-        for (unsigned n = 0; n < record.size / sizeof *words; ++n)
+-            hash = (hash ^ words[n]) * 16777619u;
++#if DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK
++        uint16_t canonical[11];
++        unsigned nwords=cv_tape_short_words(&record,words,canonical);
++        if (nwords) words=canonical;
++        else nwords=record.size/sizeof *words;
++#else
++        const unsigned nwords=record.size/sizeof *words;
++#endif
++        for (unsigned n=0;n<nwords;++n)
++            hash=(hash^words[n])*16777619u;
+     }
+     return hash;
+ }
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -3414,6 +3414,104 @@
+ }
+ #endif
+ 
++/* Host proof payload only, temporary native diagnostic. No playback recovery. */
++#if DNBOX_DIAG_S1_WET_SAVE_COST
++#include "../../../hal/fm_diag_wet_marker.h"
++#if !defined(__PI32V2__) || defined(X0X_HOST) || !S1C_RVB || S1C_RVB_DEC != 2 || !S1C_RVB_NOMOD || !S1C_EXT || !S1C_FAST || !S1C_NO_SEQ || S1C_HFR || S1C_BUSFX || !DNBOX_DIAG_S1_ROOM_SPAN || !DNBOX_S1_SKIP_FIXED || !DNBOX_DIAG_S1_FIXED_WET_COEFFS || !DNBOX_S1_ROOM_MONO_INPUT || WAP_L0 != 31 || WAP_L1 != 73 || WAP_L2 != 131
++#error "wet save diagnostic requires pinned Pi32 private fixed Room"
++#endif
++/* Defined in engine.c; the sole writer is the lane B job entry/exit. */
++extern const s1c *volatile s1_wet_save_owner;
++extern volatile uint32_t eng_stage;
++extern float eng_bass_buf[4][256];
++extern void plat_cpu2_sync(void);
++#define WET_FIELDS(X) X(hp_y) X(hpk) X(cmp) X(ra) X(r0) X(r1) X(rk) X(wid.w) X(rv.w) X(rv.bn) X(rv.lp) X(rv.fb) X(rv.g) X(rv.d)
++#define WET_BYTES(f) +sizeof (((s1c*)0)->f)
++enum { WET_LIVE=0 WET_FIELDS(WET_BYTES), WET_STAGE=128, WET_WIDEN=470 };
++#undef WET_BYTES
++_Static_assert(WET_LIVE==236 && sizeof(void*)==4, "pinned typed write set / target ABI");
++typedef struct {
++    unsigned char live[WET_LIVE], st[WET_STAGE], widen[WET_WIDEN], blocks[4][8][17];
++} s1_wet_undo_cost_payload;
++_Static_assert(sizeof(s1_wet_undo_cost_payload)==1378, "raw wet snapshot bytes");
++_Static_assert(2*256*sizeof(float)>=1378, "bounded A planar donor");
++
++/* Separate cold XIP; invoked by absolute entry. Entry/return and stamp
++ * nop are observer boundaries; no guest timer or full-journal checksum. */
++static __attribute__((noinline,cold,minsize)) void
++s1_wet_snapshot_save(const s1c *s, unsigned n)
++{
++    const s1u_rvb *r=&s->rv;
++    _Static_assert(S1C_RVA_WORDS==1856 && S1C_RVA(RVB_L0)==368 &&
++                   S1C_RVA(RVB_L1)==432 && S1C_RVA(RVB_L2)==496 &&
++                   S1C_RVA(RVB_L3)==560, "immutable Room offsets");
++    if (r->off!=rva_off || !r->m || !s->wid.buf || !s->wid.len ||
++        r->e!=r->m+1856 ||
++        (const void *)r->st!=(const void *)(r->e+116) ||
++        s->wid.len[0]!=31 || s->wid.len[1]!=73 || s->wid.len[2]!=131 ||
++        (unsigned)s->rk>=2u)
++        return;
++    for (unsigned i=0;i<4u;i++) {
++        const int len=r->off[i+1]-r->off[i];
++        if ((unsigned)r->w[i]>=(unsigned)len ||
++            r->bn[i]!=(r->w[i]&15)) return;
++    }
++
++    /* Access the original float-array object representation via char.
++     * All byte offsets bounded to the first two (A) planes. No struct
++     * lvalue aliases the array and no C0-written region is borrowed live. */
++    unsigned char *const dst=(unsigned char *)&eng_bass_buf;
++    unsigned char *p=dst;
++#define WO(f) __builtin_offsetof(s1c,f)
++#define WN(f) sizeof s->f
++#define ADJ(a,b) _Static_assert(WO(a)+WN(a)==WO(b),"wet journal layout")
++    ADJ(hp_y,cmp); ADJ(ra,r0); ADJ(r0,r1); ADJ(r1,rk);
++    ADJ(rv.g,rv.d); ADJ(rv.d,rv.lp);
++#undef ADJ
++    _Static_assert(sizeof(s1c)<=UINT16_MAX, "compact journal offsets");
++    static const uint16_t offsets[] = {
++        WO(hp_y), WO(hpk), WO(ra), WO(wid.w), WO(rv.w), WO(rv.bn), WO(rv.g), WO(rv.fb)
++    };
++    static const uint8_t lengths[] = {
++        WN(hp_y)+WN(cmp), WN(hpk), WN(ra)+WN(r0)+WN(r1)+WN(rk), WN(wid.w),
++        WN(rv.w), WN(rv.bn), WN(rv.g)+WN(rv.d)+WN(rv.lp), WN(rv.fb)
++    };
++    _Static_assert(sizeof lengths==8 && sizeof offsets==16, "bounded descriptors");
++    const unsigned char *src=(const unsigned char *)s;
++#ifdef __clang__
++#pragma clang loop unroll(disable)
++#endif
++    for (unsigned i=0;i<sizeof lengths;i++) {
++        unsigned bytes=lengths[i];
++        memcpy(p,src+offsets[i],bytes);
++        p+=bytes;
++    }
++#undef WN
++#undef WO
++    memcpy(dst+WET_LIVE,r->st,WET_STAGE);
++    memcpy(dst+WET_LIVE+WET_STAGE,s->wid.buf,WET_WIDEN);
++    const unsigned steps=(n+(unsigned)s->rk)>>1;
++    for (unsigned i=0;i<4u;i++) {
++        const unsigned len=r->off[i+1]-r->off[i], off=r->off[i];
++        unsigned k=(unsigned)r->w[i]&~15u;
++        const unsigned count=(((unsigned)r->w[i]&15u)+steps)>>4;
++        for (unsigned b=0;b<count;b++) {
++            unsigned char *rec=dst+WET_LIVE+WET_STAGE+WET_WIDEN+(8u*i+b)*17u;
++            memcpy(rec,r->m+off+k,16);
++            rec[16]=(unsigned char)r->e[(off+k)>>4];
++            k+=16;
++            if(k==len)k=0;
++        }
++    }
++    /* Only publication to the passive verifier: the opaque memory
++     * barrier makes the complete buffer escape without a runtime scan. */
++    /* One completion marker, never scan the journal. Confirm actual
++     * unique instruction PC in the linked observer manifest. */
++    fm_diag_wet_marker(dst);
++}
++#undef WET_FIELDS
++#endif
++
+ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+ {
+     unsigned f, i;
+@@ -4317,8 +4410,19 @@
+ #endif
+     }
+ #if DNBOX_DIAG_S1_ROOM_SPAN
+-    if (defer_room)
++    if (defer_room) {
++#if DNBOX_DIAG_S1_WET_SAVE_COST
++        if (s1_wet_save_owner==s && eng_stage==3u) {
++            /* Current span: C0 stage==3 was exported after its A mix
++             * barrier; C1 B return/ACK precedes the next span reset.
++             * Never spin for a donor or reuse a plane otherwise. */
++            FM1_XIP_ENTRY(plat_cpu2_sync)();
++            if (eng_stage==3u && s1_wet_save_owner==s)
++                FM1_XIP_ENTRY(s1_wet_snapshot_save)(s,n);
++        }
++#endif
+         finish_room_span(s, &span, outl, outr, outl, outr, 0, n);
++    }
+     room_twin = span.room_twin;
+ #endif
+ #if DNBOX_DIAG_CENTERED_FX && S1C_FAST && S1C_NO_SEQ && !S1C_BUSFX
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -2668,11 +2668,19 @@
+ static uint8_t d808_was_active;
+ /* each bass's L/R, and bass B's own workspace (A keeps original_workspace): XPOOL, which
+  * either core may write (core 0's stacks are closed to core 1's writes, fm1_guard.h) */
+-static float eng_bass_buf[2 * NBASS][256] X0X_XPOOL;
++#if DNBOX_DIAG_S1_WET_SAVE_COST
++_Static_assert(NBASS==2, "A planes occupy exactly the first half of the donor");
++#else
++static
++#endif
++float eng_bass_buf[2 * NBASS][256] X0X_XPOOL;
+ static engine_render_workspace original_workspace_b X0X_XPOOL;
+ static uint32_t bass_quiet_next[NBASS];               /* the quiet count after this stretch's render */
+ static uint8_t bass_render_ok[NBASS];
+-static volatile uint32_t eng_stage;                    /* mixes done this stretch: 1 909, 2 808, 3 basses */
++#if !DNBOX_DIAG_S1_WET_SAVE_COST
++static
++#endif
++volatile uint32_t eng_stage;                    /* mixes done this stretch: 1 909, 2 808, 3 basses */
+ static volatile uint8_t eng_c1_next;                   /* core 1: the next of its jobs to start */
+ static uint8_t eng_c1_mask;                            /* jobs on core 1 this stretch (bit per JB_*) */
+ static uint8_t eng_plan;                               /* the plan in force (the same bits) */
+@@ -2940,6 +2948,12 @@
+     return 1;
+ }
+ #endif
++#if DNBOX_DIAG_S1_WET_SAVE_COST
++#if !defined(__PI32V2__) || !X0X_S1C || !DNBOX_S1_WORK_SPLIT
++#error "wet save diagnostic requires the native split owner"
++#endif
++const s1c *volatile s1_wet_save_owner X0X_POOL;
++#endif
+ static int bass_render_job(int bv, int core, unsigned n, float *bl, float *br)
+ {
+         PROF_T(pb);
+@@ -2982,8 +2996,25 @@
+         }
+ #endif
+ #endif
++#if DNBOX_DIAG_S1_WET_SAVE_COST
++        /* Only the natural core1 808+B dispatch, its exact part and planes.
++         * Revoke on C0 fallback B entry even if failed C1 never returned. */
++        if (bv==1) s1_wet_save_owner = core==1 &&
++            eng_c1_mask==((1u<<JB_808)|(1u<<JB_B)) && eng_c1_next==JB_B &&
++            bl==eng_bass_buf[2] && br==eng_bass_buf[3] &&
++            original_bass[1].kind==ORIGINAL_SOUND_SYNTHONE &&
++            original_bass[1].dsp.synthone.program==626 &&
++            original_bass[1].dsp.synthone.arena &&
++            (const void *)original_bass[1].dsp.synthone.e.rv.m==
++                (const void *)original_bass[1].dsp.synthone.arena &&
++            original_bass[1].dsp.synthone.e.wid.buf==original_bass[1].dsp.synthone.wbuf
++            ? &original_bass[1].dsp.synthone.e : 0;
++#endif
+         int status = FM1_RUNTIME_CONTROL_ENTRY(original_runtime_render)(&original_bass[bv], bv ? &original_workspace_b.render : &original_workspace.render,
+                                              bl, br, n);
++#if DNBOX_DIAG_S1_WET_SAVE_COST
++        if (bv==1) s1_wet_save_owner=0;
++#endif
+ #if DNBOX_S1_WORK_SPLIT && X0X_S1C
+ #if DNBOX_S1_LAZY_PEER
+         if (lazy_split) s1c_split_enable(0,0);
+--- /dev/null
++++ b/firmware/hal/fm_diag_wet_marker.h
+@@ -0,0 +1,7 @@
++#pragma once
++/* Opt-in cycle-observer marker. Escapes the completed snapshot for the
++ * compiler and retires one nop, without accessing any hardware register. */
++static inline __attribute__((always_inline)) void fm_diag_wet_marker(const void *p)
++{
++    __asm__ volatile ("nop" : : "r"(p) : "memory");
++}

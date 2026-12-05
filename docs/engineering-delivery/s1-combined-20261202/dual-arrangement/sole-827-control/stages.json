@@ -1,0 +1,326 @@
+{
+  "elite": {
+    "max_single": {
+      "seq": 600,
+      "deadline_ms": 7646.6634149305555,
+      "covered_bytes": 4096,
+      "retired_active_write": false,
+      "last_us": 10660,
+      "reported_at_us": 10661.182,
+      "spans": [
+        {
+          "frames": 216,
+          "begin": 82.804,
+          "offset": 0,
+          "mix_0": 83.688,
+          "mask": 3,
+          "mix_1": 878.647,
+          "mix_2": 2388.402,
+          "bass_A": 3333.634,
+          "mix_3": 3367.392,
+          "bass_B": 3370.568,
+          "mix_4": 3392.511,
+          "tail_done": 3916.67
+        },
+        {
+          "frames": 40,
+          "begin": 4252.407,
+          "offset": 0,
+          "mix_0": 4253.292,
+          "mask": 3,
+          "mix_1": 4491.575,
+          "mix_2": 4882.646,
+          "bass_A": 4978.222,
+          "mix_3": 4994.972,
+          "bass_B": 5357.971,
+          "mix_4": 5377.531,
+          "tail_done": 5563.054
+        },
+        {
+          "frames": 256,
+          "begin": 5697.741,
+          "offset": 0,
+          "mix_0": 5697.792,
+          "mask": 3,
+          "mix_1": 6890.612,
+          "mix_2": 8759.623,
+          "bass_A": 9804.374,
+          "mix_3": 9850.218,
+          "bass_B": 9853.391,
+          "mix_4": 9871.757,
+          "tail_done": 10588.505
+        }
+      ]
+    },
+    "same_geometry_single": {
+      "seq": 352,
+      "deadline_ms": 4768.540748263889,
+      "covered_bytes": 4096,
+      "retired_active_write": false,
+      "last_us": 10542,
+      "reported_at_us": 10543.467,
+      "spans": [
+        {
+          "frames": 184,
+          "begin": 85.942,
+          "offset": 0,
+          "mix_0": 86.827,
+          "mask": 3,
+          "mix_1": 796.853,
+          "mix_2": 2064.024,
+          "bass_A": 2950.532,
+          "mix_3": 2976.417,
+          "bass_B": 2979.593,
+          "mix_4": 2998.58,
+          "tail_done": 3456.244
+        },
+        {
+          "frames": 72,
+          "begin": 3781.962,
+          "offset": 0,
+          "mix_0": 3782.846,
+          "mask": 3,
+          "mix_1": 4137.385,
+          "mix_2": 4793.001,
+          "bass_A": 5074.758,
+          "mix_3": 5103.026,
+          "bass_B": 5239.598,
+          "mix_4": 5249.703,
+          "tail_done": 5428.651
+        },
+        {
+          "frames": 256,
+          "begin": 5571.459,
+          "offset": 0,
+          "mix_0": 5571.51,
+          "mask": 3,
+          "mix_1": 6616.936,
+          "mix_2": 8495.674,
+          "bass_A": 9700.925,
+          "mix_3": 9739.293,
+          "bass_B": 9742.458,
+          "mix_4": 9760.39,
+          "tail_done": 10470.879
+        }
+      ]
+    },
+    "worst_twin": {
+      "seq": 378,
+      "deadline_ms": 5092.712630902778,
+      "covered_bytes": 2048,
+      "retired_active_write": false,
+      "last_us": 13487,
+      "reported_at_us": 13488.989,
+      "spans": [
+        {
+          "frames": 184,
+          "begin": 77.827,
+          "offset": 0,
+          "mix_0": 78.712,
+          "mask": 10,
+          "mix_1": 815.002,
+          "mix_2": 1281.488,
+          "bass_A": 3908.268,
+          "mix_3": 3934.897,
+          "bass_B": 4279.047,
+          "mix_4": 4291.663,
+          "tail_done": 4700.292
+        },
+        {
+          "frames": 72,
+          "begin": 4967.737,
+          "offset": 0,
+          "mix_0": 4968.622,
+          "mask": 10,
+          "mix_1": 5327.343,
+          "mix_2": 5563.331,
+          "bass_A": 6570.604,
+          "mix_3": 6588.033,
+          "bass_B": 6753.665,
+          "mix_4": 6761.728,
+          "tail_done": 6936.073
+        },
+        {
+          "frames": 256,
+          "begin": 7038.32,
+          "offset": 0,
+          "mix_0": 7038.372,
+          "mask": 10,
+          "mix_1": 8113.292,
+          "mix_2": 8727.934,
+          "bass_A": 12377.441,
+          "mix_3": 12406.758,
+          "bass_B": 12885.561,
+          "mix_4": 12906.299,
+          "tail_done": 13447.731
+        }
+      ]
+    },
+    "single_A_work_us": 8286.852,
+    "twin_A_work_us": 10772.429,
+    "single_kits_publish_us": 5913.336,
+    "twin_kits_publish_us": 3488.869
+  },
+  "pro": {
+    "max_single": {
+      "seq": 476,
+      "deadline_ms": 6207.600118055556,
+      "covered_bytes": 4096,
+      "retired_active_write": false,
+      "last_us": 10650,
+      "reported_at_us": 10650.782,
+      "spans": [
+        {
+          "frames": 200,
+          "begin": 76.162,
+          "offset": 0,
+          "mix_0": 77.046,
+          "mask": 3,
+          "mix_1": 877.617,
+          "mix_2": 2302.683,
+          "bass_A": 3116.347,
+          "mix_3": 3142.476,
+          "bass_B": 3144.819,
+          "mix_4": 3165.284,
+          "tail_done": 3655.516
+        },
+        {
+          "frames": 56,
+          "begin": 3994.002,
+          "offset": 0,
+          "mix_0": 3994.886,
+          "mask": 3,
+          "mix_1": 4274.233,
+          "mix_2": 4738.477,
+          "bass_A": 4975.603,
+          "mix_3": 4992.413,
+          "bass_B": 5369.635,
+          "mix_4": 5390.35,
+          "tail_done": 5619.926
+        },
+        {
+          "frames": 256,
+          "begin": 5750.653,
+          "offset": 0,
+          "mix_0": 5750.704,
+          "mask": 3,
+          "mix_1": 6833.228,
+          "mix_2": 8635.119,
+          "bass_A": 9804.313,
+          "mix_3": 9839.403,
+          "bass_B": 9841.735,
+          "mix_4": 9859.823,
+          "tail_done": 10580.02
+        }
+      ]
+    },
+    "same_geometry_single": {
+      "seq": 352,
+      "deadline_ms": 4768.538784722222,
+      "covered_bytes": 4096,
+      "retired_active_write": false,
+      "last_us": 10525,
+      "reported_at_us": 10526.92,
+      "spans": [
+        {
+          "frames": 184,
+          "begin": 85.942,
+          "offset": 0,
+          "mix_0": 86.826,
+          "mask": 3,
+          "mix_1": 788.827,
+          "mix_2": 2061.365,
+          "bass_A": 2950.07,
+          "mix_3": 2975.955,
+          "bass_B": 2979.131,
+          "mix_4": 2998.118,
+          "tail_done": 3449.222
+        },
+        {
+          "frames": 72,
+          "begin": 3778.245,
+          "offset": 0,
+          "mix_0": 3779.129,
+          "mask": 3,
+          "mix_1": 4123.119,
+          "mix_2": 4773.901,
+          "bass_A": 5070.207,
+          "mix_3": 5098.475,
+          "bass_B": 5215.196,
+          "mix_4": 5224.467,
+          "tail_done": 5415.329
+        },
+        {
+          "frames": 256,
+          "begin": 5557.61,
+          "offset": 0,
+          "mix_0": 5557.661,
+          "mask": 3,
+          "mix_1": 6623.506,
+          "mix_2": 8502.165,
+          "bass_A": 9678.197,
+          "mix_3": 9714.565,
+          "bass_B": 9717.73,
+          "mix_4": 9737.662,
+          "tail_done": 10456.361
+        }
+      ]
+    },
+    "worst_twin": {
+      "seq": 378,
+      "deadline_ms": 5092.710670833333,
+      "covered_bytes": 2048,
+      "retired_active_write": false,
+      "last_us": 13510,
+      "reported_at_us": 13512.165,
+      "spans": [
+        {
+          "frames": 184,
+          "begin": 77.831,
+          "offset": 0,
+          "mix_0": 78.716,
+          "mask": 10,
+          "mix_1": 814.173,
+          "mix_2": 1279.173,
+          "bass_A": 3907.439,
+          "mix_3": 3934.067,
+          "bass_B": 4273.587,
+          "mix_4": 4289.739,
+          "tail_done": 4705.092
+        },
+        {
+          "frames": 72,
+          "begin": 4975.04,
+          "offset": 0,
+          "mix_0": 4975.924,
+          "mask": 10,
+          "mix_1": 5334.645,
+          "mix_2": 5594.169,
+          "bass_A": 6577.907,
+          "mix_3": 6597.239,
+          "bass_B": 6785.146,
+          "mix_4": 6789.177,
+          "tail_done": 6958.678
+        },
+        {
+          "frames": 256,
+          "begin": 7061.0,
+          "offset": 0,
+          "mix_0": 7061.051,
+          "mask": 10,
+          "mix_1": 8134.305,
+          "mix_2": 8748.296,
+          "bass_A": 12401.458,
+          "mix_3": 12429.437,
+          "bass_B": 12907.381,
+          "mix_4": 12923.498,
+          "tail_done": 13468.913
+        }
+      ]
+    },
+    "single_A_work_us": 8276.677,
+    "twin_A_work_us": 10772.933,
+    "single_kits_publish_us": 5915.634,
+    "twin_kits_publish_us": 3507.767
+  }
+}

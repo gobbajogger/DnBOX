@@ -1,0 +1,80 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -488,6 +488,31 @@
+     return 1;
+ }
+ #endif
++#if DNBOX_DIAG_S1_KR_QUIET_PAIR
++#if !(DNBOX_DIAG_S1_INTEDGE && DNBOX_DIAG_S1_DIRECT_KIND0 && DNBOX_DIAG_S1_BLEP_KIND0)
++#error "KR quiet proof depends on the exact existing integer edge gates"
++#endif
++_Static_assert(S1C_KR>=1 && S1C_KR<=8, "quiet proof uses a bounded modular distance");
++static inline __attribute__((always_inline)) int kr_quiet_arc(uint32_t phase,
++    uint32_t radius, uint32_t center, uint32_t distance)
++{
++    const uint32_t u=phase+radius-center;
++    return u>2u*radius && distance<=UINT32_MAX-u;
++}
++static __attribute__((noinline, minsize)) S1_GENERIC_CODE(kr_quiet_osc)
++int kr_quiet_osc(uint32_t phase,uint32_t step,int k,float f)
++{
++    if ((unsigned)k>2u || step>(1u<<28)) return 0;
++    const uint32_t radius=step+1024u, distance=(S1C_KR-1u)*step;
++    if (k==0) return kr_quiet_arc(phase<<1,radius<<1,0,distance<<1);
++    if (!kr_quiet_arc(phase,radius,0,distance)) return 0;
++    if (k==1 && !kr_quiet_arc(phase,radius,0x80000000u,distance)) return 0;
++    return (k==1 && !(f>0.0f)) || kr_quiet_arc(phase,radius,0x20000000u,distance);
++}
++#ifdef X0X_HOST
++unsigned s1c_host_quiet_pair;
++#endif
++#endif
+ static inline __attribute__((always_inline)) float morph_decoded(uint32_t *ph, float dt, int k, float f, int bl, uint32_t step)
+ {
+     float t = (float)*ph * (1.0f / Q32);
+@@ -554,6 +579,14 @@
+     float o[2];
+ #if S1_GENERIC_MORPH_CACHE
+     const float vol[2] = {P(VOL1), P(VOL2)};
++#if DNBOX_DIAG_S1_KR_QUIET_PAIR
++    if (v->fold_stage & 0x100u) {
++        bl = 0;
++#ifdef X0X_HOST
++        __atomic_add_fetch(&s1c_host_quiet_pair,1u,__ATOMIC_RELAXED);
++#endif
++    }
++#endif
+ #pragma clang loop unroll(full)
+     for (int i = 0; i < 2; ++i)
+         o[i] = morph_decoded(&v->ph[i], v->osc_dt[i], s->prepared_voice.osc_kind[i],
+@@ -825,6 +858,17 @@
+ #if S1_GENERIC_MORPH_CACHE
+         if (!prepared) v->fold_stage |= 0x80u;
+     }
++#if DNBOX_DIAG_S1_KR_QUIET_PAIR
++    if (!prepared) {
++        v->fold_stage &= ~0x100u;
++        if ((s->prepared_voice.mode_flags & 0x40000000u) &&
++            S1_GENERIC_ENTRY(kr_quiet_osc)(v->ph[0],v->osc_step[0],
++                s->prepared_voice.osc_kind[0],s->prepared_voice.osc_frac[0]) &&
++            S1_GENERIC_ENTRY(kr_quiet_osc)(v->ph[1],v->osc_step[1],
++                s->prepared_voice.osc_kind[1],s->prepared_voice.osc_frac[1]))
++            v->fold_stage |= 0x100u;
++    }
++#endif
+ #endif
+ #if DNBOX_DIAG_STEADY_VOICE
+     float group = 0.5f * (s->lfo[0].o10 + s->lfo[1].o10);
+@@ -3331,6 +3375,12 @@
+             stable_float_equal(sc, fm_mac_add(c1 * s->t[PITCH_SCALE], c2, sc)) &&
+             stable_float_equal(de, fm_mac_add(c1 * s->t[DET2], c2, de)))
+             s->prepared_voice.mode_flags |= 0x80000000u;
++#if DNBOX_DIAG_S1_KR_QUIET_PAIR
++        /* Increasing compact indices: no motion in oscillator morphs if
++         * the first moving smoother, if any, is after I1 and I2. */
++        if (P(BLE)>0.0f && (!moving_n || moving[0]>=2u))
++            s->prepared_voice.mode_flags |= 0x40000000u;
++#endif
+         const float as = P(AS), fs = P(FS);
+         const int fixed_a = stable_float_equal(as, fm_mac_add(c1 * s->t[AS], c2, as));
+         const int fixed_f = stable_float_equal(fs, fm_mac_add(c1 * s->t[FS], c2, fs));

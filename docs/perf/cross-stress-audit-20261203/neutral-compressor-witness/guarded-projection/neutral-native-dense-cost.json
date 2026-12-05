@@ -1,0 +1,75 @@
+{
+  "raw_parity": true,
+  "window": "19054833620:19098263736",
+  "columns": [
+    "instructions",
+    "eighth_cycles",
+    "entry_pc_execs"
+  ],
+  "per_core": [
+    {
+      "nc_begin": [
+        216,
+        2682,
+        6
+      ],
+      "nc_commit": [
+        126,
+        2268,
+        6
+      ],
+      "nc_step": [
+        29952,
+        420096,
+        1024
+      ],
+      "s1u_comp_pair_refresh": [
+        8315,
+        124922,
+        134
+      ],
+      "s1u_comp_pair_advance": [
+        16742,
+        225926,
+        390
+      ],
+      "finish_room_span": [
+        198694,
+        2085174,
+        3
+      ]
+    },
+    {
+      "nc_begin": [
+        144,
+        1788,
+        4
+      ],
+      "nc_commit": [
+        84,
+        1512,
+        4
+      ],
+      "nc_step": [
+        24570,
+        344610,
+        840
+      ],
+      "s1u_comp_pair_refresh": [
+        6757,
+        101511,
+        109
+      ],
+      "s1u_comp_pair_advance": [
+        13713,
+        184191,
+        319
+      ],
+      "finish_room_span": [
+        162875,
+        1707319,
+        2
+      ]
+    }
+  ]
+}

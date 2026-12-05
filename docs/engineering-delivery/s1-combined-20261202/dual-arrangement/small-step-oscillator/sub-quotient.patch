@@ -1,0 +1,50 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -75,6 +75,13 @@
+  * carrier uses the unrestricted function because modulation can cross 0. */
+ static S1_NOKR_LOCAL_INLINE uint32_t ph_inc_bounded(float dt) { return (uint32_t)(int32_t)(dt * 2147483520.0f) << 1; }
+ 
++#if DNBOX_DIAG_S1_SUB_SHARED_QUOT
++static inline uint32_t reuse_sub_step(uint32_t fm_step) { return (fm_step >> 1) & ~UINT32_C(1); }
++#ifdef X0X_HOST
++unsigned s1c_sub_shared_quot;
++#endif
++#endif
++
+ enum { I1, I2, BAL, SEMI1, SEMI2, VOL1, VOL2, SUBV, SUBOCT, SUBSQ, FMV, FMA, NOISEV, L1I, L1A, L1R,
+        CUT, RES, FMIX, FENV, MONO, GLIDE, FA, FD, FS, FR, AA, AD, AS, AR, DET2, DETM, MVOL, BCD, BCSR,
+        PANA, PANF, RVON, RVFB, RVHP, RVMIX, DLON, DLFB, DLT, DLMIX, L2I, L2A, L2R, LCUT, LRES, LMIX,
+@@ -757,15 +764,33 @@
+     if (VROUTE(LDET)) det *= VLFO01(LDET);
+     float osc2_hz = clampf(base * (sem2?exp2f(sem2 / 12.0f):1.0f) * k + det, 0.0f, half);
+ #endif
++#if DNBOX_DIAG_S1_SUB_SHARED_QUOT
++    const float raw_fm = base * k;
++    v->kff = clampf(raw_fm, 0.0f, half);
++#else
+     float sub_hz = clampf(base * k / (2.0f * (1.0f + P(SUBOCT))), 0.0f, half);
+     v->kff = clampf(base * k, 0.0f, half);
++#endif
+     /* These frequencies only move on this voice's control tick. */
+     v->osc_dt[0] = osc1_hz / s->sr;
+     v->osc_dt[1] = osc2_hz / s->sr;
+     v->osc_step[0] = ph_inc_bounded(v->osc_dt[0]);
+     v->osc_step[1] = ph_inc_bounded(v->osc_dt[1]);
++#if DNBOX_DIAG_S1_SUB_SHARED_QUOT
++    v->fm_step = ph_inc_bounded(v->kff / s->sr);
++    if (P(SUBOCT) == 0.0f && s->sr == 44100.0f && raw_fm >= 1.0f && raw_fm <= half) {
++        v->sub_step = reuse_sub_step(v->fm_step);
++#ifdef X0X_HOST
++        __atomic_add_fetch(&s1c_sub_shared_quot, 1u, __ATOMIC_RELAXED);
++#endif
++    } else {
++        const float sub_hz = clampf(raw_fm / (2.0f * (1.0f + P(SUBOCT))), 0.0f, half);
++        v->sub_step = ph_inc_bounded(sub_hz / s->sr);
++    }
++#else
+     v->sub_step = ph_inc_bounded(sub_hz / s->sr);
+     v->fm_step = ph_inc_bounded(v->kff / s->sr);
++#endif
+ #if S1_GENERIC_MORPH_CACHE
+         if (!prepared) v->fold_stage |= 0x80u;
+     }

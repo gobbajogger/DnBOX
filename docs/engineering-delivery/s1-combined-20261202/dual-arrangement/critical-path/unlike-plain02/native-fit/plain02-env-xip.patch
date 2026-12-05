@@ -1,0 +1,168 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -612,6 +612,40 @@
+ #endif
+     return fm_mac_add((1.0f - v->kbal) * o[0], v->kbal, o[1]);
+ }
++/* Opt-in unlike-pair diagnostic: one extra oscillator leaf only. */
++#if DNBOX_DIAG_S1_PLAIN02
++#if !S1_GENERIC_MORPH_CACHE || !DNBOX_DIAG_S1_SAMPLE_GROUP || !DNBOX_DIAG_S1_FRAME_NOISE_LFO || !DNBOX_DIAG_S1_KIND0_TAG
++#error "Plain 0+2 requires packed grouped frame-noise profile"
++#endif
++#ifdef X0X_HOST
++unsigned s1c_plain02_frames, s1c_plain02_terms;
++#endif
++static __attribute__((noinline)) __attribute__((section(".text.s1_plain02_xip")))
++float osc_pair_plain02(const s1c *s, s1c_voice *v)
++{
++    uint32_t p0 = v->ph[0], p1 = v->ph[1];
++    float t0 = (float)p0 * (1.0f / Q32), t1 = (float)p1 * (1.0f / Q32);
++    /* Original unsigned-to-float conversion rounds before the predicate.
++     * Round-to-nearest-even starts matching .5 and .125 at these midpoints. */
++    const int low0 = p0 < UINT32_C(0x7fffffc0), low1 = p1 < UINT32_C(0x1ffffff0);
++    const float q0 = 4.0f * t0;
++    float y0 = low0 ? q0 - 1.0f : 3.0f - q0;
++    float y1 = low1 ? -1.0f : 1.0f;
++    const float z0 = low0 ? -1.0f : 1.0f, z1 = 2.0f * t1 - 1.0f;
++    y0 += s->prepared_voice.osc_frac[0] * (z0 - y0);
++    y1 += s->prepared_voice.osc_frac[1] * (z1 - y1);
++    const float o0 = y0 * v->vamp * P(VOL1), o1 = y1 * v->vamp * P(VOL2);
++    v->ph[0] = p0 + v->osc_step[0];
++    v->ph[1] = p1 + v->osc_step[1];
++    return fm_mac_add((1.0f - v->kbal) * o0, v->kbal, o1);
++}
++#define S1_PLAIN02_PARAM , int plain02
++#define S1_PLAIN02_PASS(v) , (v)
++#else
++#define S1_PLAIN02_PARAM
++#define S1_PLAIN02_PASS(v)
++#endif
++
+ static float morph(uint32_t *ph, float hz, float pos, int bl, float sr)
+ {
+     float dt = hz / sr;
+@@ -1034,6 +1068,49 @@
+     e->prev = gate;
+     return e->y = (1.0f - e->a) * (gate * sustain) + e->a * e->y;
+ }
++#if DNBOX_DIAG_S1_PLAIN02_ENV_XIP
++/* Only coefficient mode transitions and atypical gate/envelope state.
++ * Held and steady release recurrences remain in permanent SRAM. */
++static __attribute__((noinline, section(".text.s1_plain02_env_decay_xip")))
++float voice_generic_env_decay_xip(s1c *s, int amp)
++{
++    const float t = amp ? clampf(P(AD) * VLFO10(LDEC), 0.005f, 2.0f) : P(FD);
++    return voice_env_pole(t, s->sr);
++}
++static __attribute__((noinline, section(".text.s1_plain02_env_fallback_xip")))
++void voice_generic_env_fallback_xip(s1c *s, s1c_voice *v)
++{
++    v->amp = env_step(&v->ea, v->gate, P(AA), clampf(P(AD) * VLFO10(LDEC), 0.005f, 2.0f), P(AS), P(AR), s->sr);
++    v->fenv = env_step(&v->ef, v->gate, P(FA), P(FD), P(FS), P(FR), s->sr);
++}
++static __attribute__((noinline)) S1_GENERIC_CODE(voice_generic_env_slow)
++void voice_generic_env_slow(s1c *s, s1c_voice *v)
++{
++    if (v->gate == 1.0f && v->ea.prev == 1.0f && v->ef.prev == 1.0f &&
++        (v->ea.mode == E_ATK || v->ea.mode == E_DEC) &&
++        (v->ef.mode == E_ATK || v->ef.mode == E_DEC)) {
++        int ea_atk = v->ea.mode == E_ATK, ef_atk = v->ef.mode == E_ATK;
++        v->amp = v->ea.y = fm_mac_add((1.0f - v->ea.a) * (ea_atk ? 1.0f : P(AS)), v->ea.a, v->ea.y);
++        if (ea_atk && v->ea.y > 0.99f) {
++            v->ea.mode = E_DEC;
++            v->ea.a = FM1_XIP_ENTRY(voice_generic_env_decay_xip)(s, 1);
++        }
++        v->fenv = v->ef.y = (1.0f - v->ef.a) * (ef_atk ? 1.0f : P(FS)) + v->ef.a * v->ef.y;
++        if (ef_atk && v->ef.y > 0.99f) {
++            v->ef.mode = E_DEC;
++            v->ef.a = FM1_XIP_ENTRY(voice_generic_env_decay_xip)(s, 0);
++        }
++#if DNBOX_DIAG_PREPARED_LEAVES
++    } else if (v->gate == 0.0f && v->ea.prev == 0.0f && v->ef.prev == 0.0f &&
++               v->ea.mode == E_REL && v->ef.mode == E_REL) {
++        v->amp = voice_env_release(&v->ea, v->gate, P(AS));
++        v->fenv = voice_env_release(&v->ef, v->gate, P(FS));
++#endif
++    } else {
++        FM1_XIP_ENTRY(voice_generic_env_fallback_xip)(s, v);
++    }
++}
++#else
+ static __attribute__((noinline)) S1_GENERIC_CODE(voice_generic_env_slow)
+ void voice_generic_env_slow(s1c *s, s1c_voice *v)
+ {
+@@ -1078,6 +1155,7 @@
+     }
+ }
+ #endif
++#endif
+ 
+ #if DNBOX_DIAG_S1_FRAME_NOISE_LFO
+ #if !S1_GENERIC_MORPH_CACHE || !DNBOX_DIAG_S1_SAMPLE_GROUP || !DNBOX_DIAG_S1_INLINE_DISPATCH
+@@ -1092,7 +1170,7 @@
+ 
+ #if DNBOX_DIAG_STEADY_VOICE
+ static inline __attribute__((always_inline)) float voice_run_kernel_mode(s1c *s, s1c_voice *v,
+-                                                                        int prepared, int steady_edge S1_FRAME_NOISE_PARAM)
++                                                                        int prepared, int steady_edge S1_FRAME_NOISE_PARAM S1_PLAIN02_PARAM)
+ #else
+ static float voice_run_kr(s1c *s, s1c_voice *v)
+ #endif
+@@ -1207,6 +1285,15 @@
+     } else
+ #endif
+ #if S1_GENERIC_MORPH_CACHE
++#if DNBOX_DIAG_S1_PLAIN02
++    if (plain02) {
++#ifdef X0X_HOST
++        ++s1c_plain02_terms;
++#endif
++        /* Caller is copied; target remains at its absolute XIP address. */
++        y = FM1_XIP_ENTRY(osc_pair_plain02)(s, v);
++    } else
++#endif
+         y = osc_pair(s, v, bl);
+ #else
+         y = osc_pair(v, P(I1), P(I2), P(VOL1), P(VOL2), bl);
+@@ -1331,7 +1418,7 @@
+ }
+ #if DNBOX_DIAG_STEADY_VOICE
+ #define voice_run_kernel(s, v, prepared) voice_run_kernel_mode(s, v, prepared, 0 \
+-    S1_FRAME_NOISE_PASS((prepared) || P(NOISEV) == 0.0f ? 1.0f : VLFO10(LNOISE)))
++    S1_FRAME_NOISE_PASS((prepared) || P(NOISEV) == 0.0f ? 1.0f : VLFO10(LNOISE)) S1_PLAIN02_PASS(0))
+ #if DNBOX_DIAG_LOWCUT_KERNEL
+ #ifdef X0X_HOST
+ volatile uint32_t s1c_half_frames;
+@@ -1352,7 +1439,7 @@
+ #ifdef X0X_HOST
+     __atomic_fetch_add(&s1c_steady_edge_frames, 1u, __ATOMIC_RELAXED);
+ #endif
+-    return voice_run_kernel_mode(s, v, 1, 1 S1_FRAME_NOISE_PASS(1.0f));
++    return voice_run_kernel_mode(s, v, 1, 1 S1_FRAME_NOISE_PASS(1.0f) S1_PLAIN02_PASS(0));
+ }
+ #endif
+ 
+@@ -1441,10 +1528,22 @@
+      * The worker owns a separate copy. Reuse only the scalar lookup. */
+     const float noise_lfo = P(NOISEV) != 0.0f ? VLFO10(LNOISE) : 1.0f;
+ #endif
++#if DNBOX_DIAG_S1_PLAIN02
++    /* The frame owner has already applied moving smoothers. Cache tags:
++     * raw kind 0 stays 0 when BLE is off; plain kind 2 is (2 << 1).
++     * Ordered comparisons reject NaNs, infinities and both signs of zero. */
++    const float f0 = s->prepared_voice.osc_frac[0], f1 = s->prepared_voice.osc_frac[1];
++    const int plain02 = grouped && !(s->prepared_voice.mode_flags & 2u) &&
++        s->prepared_voice.osc_kind[0] == 0 && s->prepared_voice.osc_kind[1] == 4 &&
++        f0 > 0.0f && f0 <= 1.0f && f1 > 0.0f && f1 <= 1.0f;
++#ifdef X0X_HOST
++    s1c_plain02_frames += (unsigned)plain02;
++#endif
++#endif
+     for (; v < end; ++v) {
+         if (grouped && (v->root == -1 || !v->stage)) continue;
+ #if DNBOX_DIAG_S1_FRAME_NOISE_LFO
+-        const float term = voice_run_kernel_mode(s, v, 0, 0, noise_lfo);
++        const float term = voice_run_kernel_mode(s, v, 0, 0, noise_lfo S1_PLAIN02_PASS(plain02));
+ #else
+         const float term = voice_run_kernel(s, v, 0);
+ #endif

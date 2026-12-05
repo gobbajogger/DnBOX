@@ -1,0 +1,16 @@
+Runtime-verified rows: 91/91; presets with both boards: 37/37.
+Worst currently verified:
+627 pro 🕷- Solitude 11742 us; guard 1 XRUN 6 failed DMA 11
+627 elite 🕷- Solitude 11739 us; guard 1 XRUN 6 failed DMA 12
+657 elite 🕷- Lost in Space 11429 us; guard 1 XRUN 0 failed DMA 0
+657 pro 🕷- Lost in Space 11425 us; guard 1 XRUN 0 failed DMA 0
+893 pro WSW - Sequence - Swarv 11396 us; guard 1 XRUN 0 failed DMA 0
+893 elite WSW - Sequence - Swarv 11393 us; guard 1 XRUN 0 failed DMA 0
+368 pro AM Pad 11389 us; guard 1 XRUN 0 failed DMA 0
+368 elite AM Pad 11382 us; guard 1 XRUN 0 failed DMA 0
+349 pro JEC Solina Strings Bright 11290 us; guard 1 XRUN 0 failed DMA 0
+349 elite JEC Solina Strings Bright 11275 us; guard 1 XRUN 0 failed DMA 0
+863 pro WSW - Pad - Sunday Strings 11235 us; guard 1 XRUN 0 failed DMA 0
+863 elite WSW - Pad - Sunday Strings 11221 us; guard 1 XRUN 0 failed DMA 0
+elite 37 valid rows; 20 pass;  17 used guard;  1 missed independent DMA.
+pro 54 valid rows; 27 pass;  27 used guard;  1 missed independent DMA.

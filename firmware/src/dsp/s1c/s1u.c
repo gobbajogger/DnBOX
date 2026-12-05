@@ -311,31 +311,76 @@ FM1_RENDER_CODE(phaser_stage_cos) static float phaser_stage_cos(float angle)
 static float phaser_ch(float r[4][3], float *fb, float in, float lfo, float f4, float f5, float fbk, float sr)
 {
     float w = 0.5f * (S1U_TWO_PI * 800.0f - S1U_TWO_PI * 100.0f) * (1.0f - lfo) + S1U_TWO_PI * 100.0f;
+#if DNBOX_DIAG_S1_PHASER_UNROLL4
+    /* Every power of 1.5 in the existing loop is exactly represented.
+     * Keep each multiply, divide, cosine and feedback operation ordered. */
+    float t[4];
+#if DNBOX_DIAG_S1_PHASER_GUARD_TILE && defined(S1C_FASTMATH)
+    /* Bound the four positive-normal angles using the already rounded w.
+     * With native sr and 600 <= w <= 5200, all four are in [1/64,1].
+     * So use the already-existing reduced-angle branch without retesting
+     * it four times. Out-of-range and nonfinite inputs use the old path. */
+    if (sr == 44100.0f && w >= 600.0f && w <= 5200.0f) {
+        t[0] = r[0][1] * fm_sin_pi(1.5f * w / sr + 0.5f * FM_PI);
+        t[1] = r[1][1] * fm_sin_pi(2.25f * w / sr + 0.5f * FM_PI);
+        t[2] = r[2][1] * fm_sin_pi(3.375f * w / sr + 0.5f * FM_PI);
+        t[3] = r[3][1] * fm_sin_pi(5.0625f * w / sr + 0.5f * FM_PI);
+    } else
+#endif
+    {
+        t[0] = r[0][1] * phaser_stage_cos(1.5f * w / sr);
+        t[1] = r[1][1] * phaser_stage_cos(2.25f * w / sr);
+        t[2] = r[2][1] * phaser_stage_cos(3.375f * w / sr);
+        t[3] = r[3][1] * phaser_stage_cos(5.0625f * w / sr);
+    }
+#else
     float m = 1.5f, t[4];
     int k;
     for (k = 0; k < 4; k++) { t[k] = r[k][1] * phaser_stage_cos(m * w / sr); m *= 1.5f; }
+#endif
     float r40 = -((f5 * t[0] + f4 * r[0][2]) - (in + fbk * *fb));
     float r30 = f5 * (t[0] - t[1]) + r[0][2] + f4 * (r40 - r[1][2]);
     float r20 = f5 * (t[1] - t[2]) + r[1][2] + f4 * (r30 - r[2][2]);
     float r10 = f5 * (t[2] - t[3]) + r[2][2] + f4 * (r20 - r[3][2]);
     float out = f4 * r10 + f5 * t[3] + r[3][2];
+#if DNBOX_DIAG_S1_PHASER_UNROLL4
+    r[0][2] = r[0][1]; r[0][1] = r40;
+    r[1][2] = r[1][1]; r[1][1] = r30;
+    r[2][2] = r[2][1]; r[2][1] = r20;
+    r[3][2] = r[3][1]; r[3][1] = r10;
+#else
     float nw[4] = {r40, r30, r20, r10};
     for (k = 0; k < 4; k++) { r[k][2] = r[k][1]; r[k][1] = nw[k]; }
+#endif
     *fb = out;
     return out;
 }
-void s1u_phaser_run(s1u_phaser *p, float *l, float *r, float pm, float rate, float width, float fbk, float sr)
+void s1u_phaser_fixed(s1u_phaser *p, float *l, float *r, float pm, float step, float g, float fbk, float sr)
 {
     if (pm == 0.0f) return;
+#ifdef S1C_FASTMATH
+    /* Both exact scalar routes reduce the same unshifted phase. */
+    const float w = fm_wrap_pi(p->ph);
+    float sl = fm_sin_pi(w), c = w + 0.5f * FM_PI;
+    if (c >= FM_PI) c -= FM_TWO_PI;
+    float cl = fm_sin_pi(c);
+#else
     float sl = sinf(p->ph), cl = cosf(p->ph);
-    p->ph += 0.10472f * rate / sr;
+#endif
+    p->ph += step;
     if (p->ph > S1U_TWO_PI) p->ph -= S1U_TWO_PI;
     /* Both channels use the same width and sample rate. Keep each
      * coefficient expression and the two channel updates unchanged. */
-    float g = expf(-3.14159f * width / sr), f4 = g * g, f5 = -2.0f * g;
+    float f4 = g * g, f5 = -2.0f * g;
     float pl = phaser_ch(p->rec[0], &p->out[0], *l, sl, f4, f5, fbk, sr);
     float pr = phaser_ch(p->rec[1], &p->out[1], *r, cl, f4, f5, fbk, sr);
     *l = (1.0f - pm) * *l + pm * pl; *r = (1.0f - pm) * *r + pm * pr;
+}
+
+void s1u_phaser_run(s1u_phaser *p, float *l, float *r, float pm, float rate, float width, float fbk, float sr)
+{
+    if (pm == 0.0f) return;
+    s1u_phaser_fixed(p, l, r, pm, 0.10472f * rate / sr, expf(-3.14159f * width / sr), fbk, sr);
 }
 
 /* ---- bit-crush ---- */

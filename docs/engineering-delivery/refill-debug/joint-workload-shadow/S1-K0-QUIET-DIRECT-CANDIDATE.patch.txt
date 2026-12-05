@@ -1,0 +1,63 @@
+Subject: DnBOX S1 quiet K0 oscillator shaping candidate
+
+Status: opt-in diagnostic candidate. V3-P0 remains the working baseline.
+Start from WORKING-PERFORMANCE-BASELINE.md, apply this patch, and append
+-DDNBOX_DIAG_S1_K0_QUIET_DIRECT=1 to the exact baseline flags. No release
+defaults, audio buffers, guard thresholds, or supported clocks are changed.
+
+The band-limited triangle-to-square oscillator takes a direct path when
+a conservative integer phase test excludes both BLEP correction edges.
+Other samples retain the previous shaping and phase advance.
+
+Matched strict Pro emulator, 396 MHz, 8.5 seconds, one six-voice S1 #827
+with Miami, 808, 909, BREAK, and full wet effects. Same fixture and tape
+within each lane comparison, 673 independently scored DMA refills.
+
+S1 lane | peak (V3-P0 -> candidate) | first full refill | guard | missed DMA
+A | 11.101 -> 10.551 ms | 11.101 -> 10.317 ms | 1 -> 0 | 0 -> 0
+B | 11.093 -> 11.199 ms | 11.093 -> 11.086 ms | 1 -> 1 | 0 -> 0
+
+No firmware late counts in either arm. A clears the 10.809 ms target
+in this screen; B does not. Do not promote this candidate as-is: B has
+a later peak 0.106 ms worse, despite its first full buffer being flat.
+B PCM is byte-identical. A PCM first differs at byte 755524 after a
+different guard outcome; no claim of whole native PCM equivalence.
+
+Host verification: 6,000,007 waveform/phase cases, and exact PCM/state
+for 906 presets plus 14 directed live-edit programs (11 edits each).
+These results are not one-minute, Elite, all-preset native timing, or
+hardware qualification. Chicago and non-admitting controls remain open.
+
+Exact candidate Pro ELF SHA-256:
+6d1bb91a7e2b566ff12e892dcad93f0a6d3fd5390a80b19316b6f0456bef34cc
+Exact candidate staged FWSC SHA-256:
+49005d08bf1c03d56a8706fbaa2584abd3bf846406244ee228191242854d0233
+Plain unified delta SHA-256 (from the first "--- a/" below):
+f656958e237cab6ead31573731a625fc84788cacad253b4a4ca41cdb010439f7
+
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -468,6 +468,23 @@
+     float t = (float)*ph * (1.0f / Q32);
+     float y;
+     if (bl) {
++#if DNBOX_DIAG_S1_K0_QUIET_DIRECT && DNBOX_DIAG_S1_INTEDGE
++        if (k == 0) {
++            /* Kind 0 has only two possible corrections, at 0 and 1/2.
++             * Doubling the phase folds both into one circular interval.
++             * As for intedge_quiet, step is ph_inc_bounded(dt); 1024
++             * Q32 units cover the phase conversion and original rounded
++             * phase-shift/width operations. Limit the radius so both
++             * edges stay disjoint, and retain the original value at
++             * every edge, including the conservative boundary. */
++            const uint32_t radius = (step + 1024u) << 1;
++            if ((step <= (UINT32_C(1) << 28) &&
++                 (*ph << 1) + radius > (radius << 1)) || !(f > 0.0f)) {
++                *ph += step;
++                return shape_morph_plain(0, f, t);
++            }
++        }
++#endif
+ #if DNBOX_DIAG_S1_INTEDGE
+         if (intedge_quiet(*ph, step, k, f)) {
+ #ifdef X0X_HOST

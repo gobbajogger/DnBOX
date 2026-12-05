@@ -1,0 +1,36 @@
+--- a/tools/build.py
++++ b/tools/build.py
+@@ -554,6 +554,15 @@
+ 
+ 
+ def build_app():
++    native_ble = "-DDNBOX_DIAG_NATIVE_BLE=1" in CFLAGS
++    elite_virtual = os.environ.get("DNBOX_NATIVE_BLE_ELITE_VIRTUAL", "0")
++    if elite_virtual not in ("0", "1"):
++        raise SystemExit("DNBOX_NATIVE_BLE_ELITE_VIRTUAL: 0 or 1")
++    if elite_virtual == "1" and (BOARD != "smk37" or MODEL != "elite" or
++                                  not native_ble or "-DDNBOX_DIAG_NATIVE_BLE_VIRTUAL=1" not in CFLAGS):
++        raise SystemExit("Elite native Bluetooth requires SMK-37 Elite and both native and virtual diagnostics")
++    if native_ble and (BOARD != "smk37" or (MODEL != "pro" and elite_virtual != "1")):
++        raise SystemExit("Native Bluetooth diagnostic requires SMK-37 Pro or explicit virtual SMK-37 Elite")
+     original_synth, wobble = synth_build_config()
+     if original_synth:
+         require_original_synth_sources()
+@@ -632,9 +641,6 @@
+     elf = OUT / "x0x.elf"
+     # unreferenced functions (each in its own section: -ffunction-sections) are dropped: the DSP keeps
+     # mono reference paths for the host tests that the firmware no longer calls
+-    native_ble = "-DDNBOX_DIAG_NATIVE_BLE=1" in CFLAGS
+-    if native_ble and (BOARD != "smk37" or MODEL != "pro"):
+-        raise SystemExit("Native Bluetooth diagnostic is pinned to SMK-37 Pro")
+     ld = FW / "app.ld"
+     if native_ble:
+         from native_ble_layout import native_ble_linker_layout
+--- a/tools/native_ble_layout.py
++++ b/tools/native_ble_layout.py
+@@ -1,4 +1,4 @@
+-"""Generate the opt-in Pro Bluetooth linker view from the shared map."""
++"""Generate the opt-in SMK-37 Bluetooth linker view from the shared map."""
+ 
+ def native_ble_linker_layout(stock):
+     edits = (

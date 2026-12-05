@@ -1,0 +1,95 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -544,8 +544,52 @@
+ }
+ /* Both generic oscillators in one call: the same per-oscillator expressions,
+  * mixed exactly as the voice kernel mixes them. */
++#if DNBOX_DIAG_S1_BL_K0_PAIR
++#if !(S1_GENERIC_MORPH_CACHE && DNBOX_DIAG_S1_DIRECT_KIND0 && DNBOX_DIAG_S1_BLEP_KIND0 && DNBOX_DIAG_S1_INLINE_OSC_PAIR && DNBOX_DIAG_S1_INLINE_DISPATCH)
++#error "BL kind-0 pair requires the cached direct kind-0 oscillator route"
++#endif
++/* mode_flags bits 0..29 are selector/routes; 31 admits cached pitch. */
++#define S1_BL_K0_PAIR (UINT32_C(1) << 30)
++static inline __attribute__((always_inline)) void s1_bl_k0_pair_refresh(s1c *s)
++{
++    unsigned *const mode = &s->prepared_voice.mode_flags;
++    *mode = (*mode & ~S1_BL_K0_PAIR) |
++        (((*mode & 2u) && !(s->prepared_voice.osc_kind[0] | s->prepared_voice.osc_kind[1]))
++            ? S1_BL_K0_PAIR : 0u);
++}
++
++static inline __attribute__((always_inline)) float osc_bl_k0(float dt, uint32_t phase,
++                                                              uint32_t step, float frac)
++{
++    const float t = (float)phase * (1.0f / Q32);
++    /* Multiplying unsigned phase and the radius by two before the compare
++     * discards their upper bit. Divide both even comparison operands by
++     * two; the small-step guard proves the right-hand side never wraps. */
++    const uint32_t rad = step + 1024u;
++    const int quiet = step <= (UINT32_C(1) << 28) &&
++                      ((phase + rad) & UINT32_C(0x7fffffff)) > (rad << 1);
++    return shape_kind0(frac, t, dt, quiet);
++}
++
++/* Share one narrow register frame; no whole-voice duplication, no cached
++ * sample state, no changes to the stock branch for other waveforms. Relative
++ * calls to kind0_correction stay within the same generic SRAM closure. */
++static __attribute__((noinline, minsize)) S1_GENERIC_CODE(osc_bl_k0_pair)
++float osc_bl_k0_pair(const s1c *s, s1c_voice *v)
++{
++    const uint32_t p0 = v->ph[0], p1 = v->ph[1];
++    const uint32_t d0 = v->osc_step[0], d1 = v->osc_step[1];
++    const float o0 = osc_bl_k0(v->osc_dt[0], p0, d0, s->prepared_voice.osc_frac[0]) * v->vamp * P(VOL1);
++    v->ph[0] = p0 + d0;
++    const float o1 = osc_bl_k0(v->osc_dt[1], p1, d1, s->prepared_voice.osc_frac[1]) * v->vamp * P(VOL2);
++    v->ph[1] = p1 + d1;
++    return fm_mac_add((1.0f - v->kbal) * o0, v->kbal, o1);
++}
++#endif
+ #if S1_GENERIC_MORPH_CACHE
+-#if DNBOX_DIAG_S1_INLINE_OSC_PAIR && DNBOX_DIAG_S1_INLINE_DISPATCH
++#if DNBOX_DIAG_S1_BL_K0_PAIR
++static __attribute__((noinline, minsize)) S1_GENERIC_CODE(osc_pair_general) float osc_pair_general(const s1c *s, s1c_voice *v, int bl)
++#elif DNBOX_DIAG_S1_INLINE_OSC_PAIR && DNBOX_DIAG_S1_INLINE_DISPATCH
+ static inline __attribute__((always_inline)) float osc_pair(const s1c *s, s1c_voice *v, int bl)
+ #else
+ static S1_GENERIC_CODE(osc_pair) float osc_pair(const s1c *s, s1c_voice *v, int bl)
+@@ -570,6 +614,14 @@
+ #endif
+     return fm_mac_add((1.0f - v->kbal) * o[0], v->kbal, o[1]);
+ }
++#if DNBOX_DIAG_S1_BL_K0_PAIR
++static inline __attribute__((always_inline)) float osc_pair(const s1c *s, s1c_voice *v, int bl)
++{
++    if (s->prepared_voice.mode_flags & S1_BL_K0_PAIR)
++        return osc_bl_k0_pair(s, v);
++    return osc_pair_general(s, v, bl);
++}
++#endif
+ static float morph(uint32_t *ph, float hz, float pos, int bl, float sr)
+ {
+     float dt = hz / sr;
+@@ -3384,6 +3436,9 @@
+         }
+         morph_decode(P(I1), &s->prepared_voice.osc_kind[0], &s->prepared_voice.osc_frac[0]);
+         morph_decode(P(I2), &s->prepared_voice.osc_kind[1], &s->prepared_voice.osc_frac[1]);
++#if DNBOX_DIAG_S1_BL_K0_PAIR
++        s1_bl_k0_pair_refresh(s);
++#endif
+     }
+ #endif
+     if ((int)P(FTYPE) == 1) s->prepared_voice.blend[0] = -1.0f;
+@@ -3533,8 +3588,12 @@
+             s->c[i] = fm_mac_add(c1 * s->t[s1c_smid[i]], c2, s->c[i]);
+ #if S1_GENERIC_MORPH_CACHE
+             /* Compact smoother slots 0 and 1 map to I1 and I2. */
+-            if (i <= 1u && !s->prepared_voice.active)
++            if (i <= 1u && !s->prepared_voice.active) {
+                 morph_decode(s->c[i], &s->prepared_voice.osc_kind[i], &s->prepared_voice.osc_frac[i]);
++#if DNBOX_DIAG_S1_BL_K0_PAIR
++                s1_bl_k0_pair_refresh(s);
++#endif
++            }
+ #endif
+         }
+ #elif S1C_CSM

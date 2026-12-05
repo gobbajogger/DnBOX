@@ -1,0 +1,11 @@
+{
+  "execution": "sram",
+  "entry": "voice_run_generic",
+  "live_pc": "0x1c0ec00",
+  "hits": 1612,
+  "active_alias": "0xffc07e80",
+  "dma_epochs": [
+    "arm"
+  ],
+  "crash_count": 0
+}

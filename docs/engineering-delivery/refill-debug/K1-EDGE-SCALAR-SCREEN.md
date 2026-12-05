@@ -1,0 +1,7 @@
+# Isolated K1 edge scalar screen: no native win
+
+Not enabled. The patch uses explicit square→pulse evaluation in the existing band-limited shape helper, preserving operation order, rounding at blend fraction one, and the existing K1 quiet integer leaf. Host proof: 5,001,729 exact scalar outputs and identical 85,707,888-byte PCM and state traces across 1,112,587 frames and 6,300 checkpoints per arm. Independent review exercised a fraction-one rounding counterexample and checked copied-code closure. The root repeated scalar parity, compared the trace bytes and read back the strict capture scores.
+
+The diagnostic Pro candidate adds 256 B, leaving 1,704 B app flash and 8,880 B usable audio-pool margin; both images audit 6,833 relative transfers with no escapes. There is no fit issue under the current gate. Same fixture and exact input tape for the Pro #867/#900 13.2 s short screen. Actual SRAM witnessed, no restart, no virtual NOR changes. Peak 12.650 → 12.674 ms; 260/1,074 failures both, 17 different in each direction, 131 XRUN and 1 guard each. First differing PCM half 847 is after the first missed refill 725. This does not show a new audio defect or prove exact work by comparing physical IDs alone. It demonstrates **no native speed benefit**, despite host arithmetic parity. Do not rerun unchanged or promote. No Elite, full suite, device, or listening qualification in this experiment.
+
+[Isolated patch](k1-edge.patch) · [Strict screen comparison](k1-edge-screen-comparison.json)

@@ -1,0 +1,25 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -410,6 +410,22 @@
+ #endif
+ static inline __attribute__((always_inline)) float morph_decoded(uint32_t *ph, float dt, int k, float f, int bl, uint32_t step)
+ {
++#if DNBOX_DIAG_S1_K1_INTEGER_PLAIN && DNBOX_DIAG_S1_INTEDGE
++    /* Kind 1 morphs square to 1/8 duty pulse. At a quiet point the
++     * only intermediate region has exact endpoint levels -1 and +1.
++     * Thresholds are the inclusive RN-even preimages of 1/8 and 1/2
++     * under uint32 -> binary32 -> exact power-of-two scaling. */
++    const uint32_t p = *ph;
++    if (k == 1 && (!bl || intedge_quiet(p, step, 1, f))) {
++        *ph = p + step;
++#ifdef X0X_HOST
++        if (bl) __atomic_add_fetch(&s1c_intedge_ticks, 1u, __ATOMIC_RELAXED);
++#endif
++        if (p >= UINT32_C(0x7fffffc0)) return 1.0f;
++        if (p < UINT32_C(0x1ffffff0) || !(f > 0.0f)) return -1.0f;
++        return -1.0f + f * 2.0f;
++    }
++#endif
+     float t = (float)*ph * (1.0f / Q32);
+     float y;
+     if (bl) {

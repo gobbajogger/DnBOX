@@ -1,0 +1,11 @@
+01c147fc B _delay_ring_start
+01c3b2bc b _delay_ring_end
+01c71d50 B _pool_end
+02006b54 00000138 t voice_generic_env_slow
+02006fe2 00000d8c t voice_run_generic
+0200c97c T _s1_hot_load_end
+020214f4 T _delay_lease_load_end
+02066f00 000000c0 t osc_pair_plain02
+02066fc0 0000005a t voice_generic_env_decay_xip
+0206701a 00000080 t voice_generic_env_fallback_xip
+02085df4 T _etext

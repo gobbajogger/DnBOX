@@ -1,0 +1,14 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -3672,7 +3672,10 @@
+         original_chicago_fx2_compact_active_bypass(&original_bass[chicago_part].dsp.chicago.output.fx2)
+         ? (uint8_t)(chicago_part + 1u) : CHICAGO_NONE;
+ #if DNBOX_DIAG_PEER_CHICAGO_TEST
+-    if (eng_peer_chicago_test == 2u)
++    /* Diagnostic only: bypass the Chicago-B loan exactly in the two long
++     * fragments of the established first-guard callback, not the kit route. */
++    if (eng_peer_chicago_test == 2u && eng_peer_chicago == CHICAGO_B &&
++        ((d8_frame == 174092u && n == 244u) || (d8_frame == 174336u && n == 256u)))
+         eng_peer_chicago = 0;
+ #endif
+     eng_peer_chicago_phase = CHICAGO_UNSTARTED;

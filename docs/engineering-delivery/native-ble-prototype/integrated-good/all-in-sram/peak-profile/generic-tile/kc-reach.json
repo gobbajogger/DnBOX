@@ -1,0 +1,398 @@
+{
+  "867-900": {
+    "0": {
+      "entry_kc_one": 384,
+      "unique_kc_vectors": 8,
+      "whole": {
+        "4": {
+          "groups": 64,
+          "covered_frames": 256
+        },
+        "7": {
+          "groups": 63,
+          "covered_frames": 441
+        },
+        "8": {
+          "groups": 0,
+          "covered_frames": 0
+        }
+      },
+      "per_voice": {
+        "4": [
+          {
+            "groups": 64,
+            "covered_frames": 256
+          },
+          {
+            "groups": 64,
+            "covered_frames": 256
+          },
+          {
+            "groups": 64,
+            "covered_frames": 256
+          },
+          {
+            "groups": 64,
+            "covered_frames": 256
+          },
+          {
+            "groups": 64,
+            "covered_frames": 256
+          },
+          {
+            "groups": 64,
+            "covered_frames": 256
+          }
+        ],
+        "7": [
+          {
+            "groups": 63,
+            "covered_frames": 441
+          },
+          {
+            "groups": 63,
+            "covered_frames": 441
+          },
+          {
+            "groups": 63,
+            "covered_frames": 441
+          },
+          {
+            "groups": 63,
+            "covered_frames": 441
+          },
+          {
+            "groups": 63,
+            "covered_frames": 441
+          },
+          {
+            "groups": 63,
+            "covered_frames": 441
+          }
+        ],
+        "8": [
+          {
+            "groups": 0,
+            "covered_frames": 0
+          },
+          {
+            "groups": 0,
+            "covered_frames": 0
+          },
+          {
+            "groups": 0,
+            "covered_frames": 0
+          },
+          {
+            "groups": 0,
+            "covered_frames": 0
+          },
+          {
+            "groups": 0,
+            "covered_frames": 0
+          },
+          {
+            "groups": 0,
+            "covered_frames": 0
+          }
+        ]
+      }
+    },
+    "1": {
+      "entry_kc_one": 384,
+      "unique_kc_vectors": 8,
+      "whole": {
+        "4": {
+          "groups": 64,
+          "covered_frames": 256
+        },
+        "7": {
+          "groups": 63,
+          "covered_frames": 441
+        },
+        "8": {
+          "groups": 0,
+          "covered_frames": 0
+        }
+      },
+      "per_voice": {
+        "4": [
+          {
+            "groups": 64,
+            "covered_frames": 256
+          },
+          {
+            "groups": 64,
+            "covered_frames": 256
+          },
+          {
+            "groups": 64,
+            "covered_frames": 256
+          },
+          {
+            "groups": 64,
+            "covered_frames": 256
+          },
+          {
+            "groups": 64,
+            "covered_frames": 256
+          },
+          {
+            "groups": 64,
+            "covered_frames": 256
+          }
+        ],
+        "7": [
+          {
+            "groups": 63,
+            "covered_frames": 441
+          },
+          {
+            "groups": 63,
+            "covered_frames": 441
+          },
+          {
+            "groups": 63,
+            "covered_frames": 441
+          },
+          {
+            "groups": 63,
+            "covered_frames": 441
+          },
+          {
+            "groups": 63,
+            "covered_frames": 441
+          },
+          {
+            "groups": 63,
+            "covered_frames": 441
+          }
+        ],
+        "8": [
+          {
+            "groups": 0,
+            "covered_frames": 0
+          },
+          {
+            "groups": 0,
+            "covered_frames": 0
+          },
+          {
+            "groups": 0,
+            "covered_frames": 0
+          },
+          {
+            "groups": 0,
+            "covered_frames": 0
+          },
+          {
+            "groups": 0,
+            "covered_frames": 0
+          },
+          {
+            "groups": 0,
+            "covered_frames": 0
+          }
+        ]
+      }
+    }
+  },
+  "900-867": {
+    "0": {
+      "entry_kc_one": 384,
+      "unique_kc_vectors": 8,
+      "whole": {
+        "4": {
+          "groups": 64,
+          "covered_frames": 256
+        },
+        "7": {
+          "groups": 63,
+          "covered_frames": 441
+        },
+        "8": {
+          "groups": 0,
+          "covered_frames": 0
+        }
+      },
+      "per_voice": {
+        "4": [
+          {
+            "groups": 64,
+            "covered_frames": 256
+          },
+          {
+            "groups": 64,
+            "covered_frames": 256
+          },
+          {
+            "groups": 64,
+            "covered_frames": 256
+          },
+          {
+            "groups": 64,
+            "covered_frames": 256
+          },
+          {
+            "groups": 64,
+            "covered_frames": 256
+          },
+          {
+            "groups": 64,
+            "covered_frames": 256
+          }
+        ],
+        "7": [
+          {
+            "groups": 63,
+            "covered_frames": 441
+          },
+          {
+            "groups": 63,
+            "covered_frames": 441
+          },
+          {
+            "groups": 63,
+            "covered_frames": 441
+          },
+          {
+            "groups": 63,
+            "covered_frames": 441
+          },
+          {
+            "groups": 63,
+            "covered_frames": 441
+          },
+          {
+            "groups": 63,
+            "covered_frames": 441
+          }
+        ],
+        "8": [
+          {
+            "groups": 0,
+            "covered_frames": 0
+          },
+          {
+            "groups": 0,
+            "covered_frames": 0
+          },
+          {
+            "groups": 0,
+            "covered_frames": 0
+          },
+          {
+            "groups": 0,
+            "covered_frames": 0
+          },
+          {
+            "groups": 0,
+            "covered_frames": 0
+          },
+          {
+            "groups": 0,
+            "covered_frames": 0
+          }
+        ]
+      }
+    },
+    "1": {
+      "entry_kc_one": 384,
+      "unique_kc_vectors": 8,
+      "whole": {
+        "4": {
+          "groups": 64,
+          "covered_frames": 256
+        },
+        "7": {
+          "groups": 63,
+          "covered_frames": 441
+        },
+        "8": {
+          "groups": 0,
+          "covered_frames": 0
+        }
+      },
+      "per_voice": {
+        "4": [
+          {
+            "groups": 64,
+            "covered_frames": 256
+          },
+          {
+            "groups": 64,
+            "covered_frames": 256
+          },
+          {
+            "groups": 64,
+            "covered_frames": 256
+          },
+          {
+            "groups": 64,
+            "covered_frames": 256
+          },
+          {
+            "groups": 64,
+            "covered_frames": 256
+          },
+          {
+            "groups": 64,
+            "covered_frames": 256
+          }
+        ],
+        "7": [
+          {
+            "groups": 63,
+            "covered_frames": 441
+          },
+          {
+            "groups": 63,
+            "covered_frames": 441
+          },
+          {
+            "groups": 63,
+            "covered_frames": 441
+          },
+          {
+            "groups": 63,
+            "covered_frames": 441
+          },
+          {
+            "groups": 63,
+            "covered_frames": 441
+          },
+          {
+            "groups": 63,
+            "covered_frames": 441
+          }
+        ],
+        "8": [
+          {
+            "groups": 0,
+            "covered_frames": 0
+          },
+          {
+            "groups": 0,
+            "covered_frames": 0
+          },
+          {
+            "groups": 0,
+            "covered_frames": 0
+          },
+          {
+            "groups": 0,
+            "covered_frames": 0
+          },
+          {
+            "groups": 0,
+            "covered_frames": 0
+          },
+          {
+            "groups": 0,
+            "covered_frames": 0
+          }
+        ]
+      }
+    }
+  }
+}

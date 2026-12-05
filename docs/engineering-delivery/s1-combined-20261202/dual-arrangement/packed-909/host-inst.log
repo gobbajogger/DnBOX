@@ -1,0 +1,4 @@
+PASS: 23280 blocks; full state (7648 bytes) and four PCM buses identical
+loads=415123 requests=825581 wraps=89162 odd_starts=2157 onsets_and_retriggers=821
+PASS: 23280 blocks; full state (7648 bytes) and four PCM buses identical
+loads=415123 requests=825581 wraps=89162 odd_starts=2157 onsets_and_retriggers=821

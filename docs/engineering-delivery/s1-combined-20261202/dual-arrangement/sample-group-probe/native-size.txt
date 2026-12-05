@@ -1,0 +1,6 @@
+XIP free: 148 B
+pool margin: 688 B
+  ok    app code area 552672 B, 148 B free (Bluetooth block at app.bin 0x86ee0)
+XIP free: 140 B
+pool margin: 688 B
+  ok    app code area 552672 B, 140 B free (Bluetooth block at app.bin 0x86ee0)

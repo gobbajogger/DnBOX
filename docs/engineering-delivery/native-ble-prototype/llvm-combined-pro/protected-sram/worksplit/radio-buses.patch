@@ -1,0 +1,49 @@
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -22,7 +22,8 @@
+ MEMORY
+ {
+     DNR3_ONLY (rx) : ORIGIN = 0x020B5000, LENGTH = 0x2000
+-    NATIVERAM (rw) : ORIGIN = 0x01C02800, LENGTH = 0x5000
++    NATIVERAM (rw) : ORIGIN = 0x01C02800, LENGTH = 0x3000
++    AUDIOPRIV (rw) : ORIGIN = 0x01C05800, LENGTH = 0x1000
+     XIP    (rx)  : ORIGIN = 0x02000120, LENGTH = 0x8DFBC
+     RAMTEXT (rwx): ORIGIN = 0x01C00000, LENGTH = 0x1800
+     /* The exact tanh table uses 0x1100 bytes of former guarded capacity.
+@@ -614,6 +615,18 @@
+         . = ALIGN(4);
+         _dnbox_native_ram_end = .;
+     } > NATIVERAM
++    .native_audio_scratch (NOLOAD) : {
++        _native_audio_scratch_start = .;
++        KEEP(*(.native_audio_scratch))
++        _native_audio_scratch_end = .;
++    } > AUDIOPRIV
++    ASSERT(_dnbox_native_ram_end <= ORIGIN(AUDIOPRIV),
++           "native Bluetooth data overlaps private audio scratch")
++    ASSERT(_native_audio_scratch_end <= 0x01C06800 &&
++           SIZEOF(.native_audio_scratch) == 4096,
++           "private 909 scratch must fill its independent 4 KiB bank")
++    ASSERT(_c1_end <= ORIGIN(NATIVERAM) && _native_audio_scratch_end <= ORIGIN(RAMHOT),
++           "private scratch must not overlap executable ranges")
+     .bss (NOLOAD) : { _bss_start = .; *(.bss*) *(.sbss*) *(COMMON) . = ALIGN(4); _bss_end = .; } > RAM
+     .pool (NOLOAD) : { _pool_start = .; *(.pool*) . = ALIGN(4); _pool_end = .; } > POOL
+     .xpool (NOLOAD) : { _xpool_start = .; *(.xpool*) . = ALIGN(4); _xpool_end = .; } > XPOOL
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -2483,7 +2483,14 @@
+ 
+ /* the mix of one stretch between two events: dry left and right, the reverb and delay sends;
+  * t0..tr the 808's scratch, kbuf the break's */
+-static float dry_l[256], dry_r[256], rev[256], dly[256], t1[256], t2[256], kbuf[256];
++#if !DNBOX_DIAG_NATIVE_BLE || defined(X0X_HOST)
++#error "This isolated memory-layout trial requires the native Bluetooth backend"
++#endif
++#define D9_MOVED_BUS __attribute__((section(".native_audio_scratch"), aligned(32)))
++static float dry_l[256] D9_MOVED_BUS, dry_r[256] D9_MOVED_BUS;
++static float rev[256] D9_MOVED_BUS, dly[256] D9_MOVED_BUS;
++#undef D9_MOVED_BUS
++static float t1[256], t2[256], kbuf[256];
+ #if !DNBOX_D9_MIX_MONO_DIRECT
+ static float mono[256];
+ #endif

@@ -1,0 +1,2 @@
+held BP->prepared LP no-KR transition exact
+candidate-0: /tmp/dnperf/bpshare-proof/check.c:203: held_bp_to_prepared_lp: Assertion `!memcmp(&a,&b,sizeof a)' failed.

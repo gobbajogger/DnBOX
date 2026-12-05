@@ -1,0 +1,57 @@
+{
+  "replay_elf_sha256": "d3ff581d9b2c02169e7f4752910e6b7430e08d827d9b23c6504f652bd05e2f71",
+  "debug_elf_sha256": "949ccd41112c02b33d7441c2ca19fb23bfc895dacbebc83cfa8528d8871e2c51",
+  "compared_pc_count": 224,
+  "bins": [
+    {
+      "name": "sine_kernel",
+      "ticks": 448000,
+      "modeled_us": 155.556
+    },
+    {
+      "name": "allpass_feedback_history",
+      "ticks": 320000,
+      "modeled_us": 111.111
+    },
+    {
+      "name": "reduced_coefficient_setup",
+      "ticks": 242688,
+      "modeled_us": 84.267
+    },
+    {
+      "name": "overhead",
+      "ticks": 190720,
+      "modeled_us": 66.222
+    },
+    {
+      "name": "LFO_to_stage_inputs",
+      "ticks": 98304,
+      "modeled_us": 34.133
+    },
+    {
+      "name": "phase_gain_channel_admission",
+      "ticks": 82944,
+      "modeled_us": 28.8
+    },
+    {
+      "name": "dry_wet_blend",
+      "ticks": 65536,
+      "modeled_us": 22.756
+    },
+    {
+      "name": "LFO_setup",
+      "ticks": 59136,
+      "modeled_us": 20.533
+    },
+    {
+      "name": "phase_wrap",
+      "ticks": 49920,
+      "modeled_us": 17.333
+    },
+    {
+      "name": "unassigned_leaf",
+      "ticks": 23808,
+      "modeled_us": 8.267
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "case": "boot-packed dense Pro #656/#627",
+  "base": {
+    "peak_us": 15079,
+    "xruns": 176,
+    "guard": 1,
+    "pcm_sha256": "fa0bb8b97e5e6cb0806de02ac72f879178dff8d001df99045d56e8b9e218e1ed",
+    "dma_refill_verified": false,
+    "dma_traced_halves": 671,
+    "dma_scored_halves": 669,
+    "dma_incomplete_refills": 352,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 176,
+    "dma_failed_edge_count": 352,
+    "dma_first_failed_edge": 320
+  },
+  "candidate": {
+    "peak_us": 15077,
+    "xruns": 176,
+    "guard": 1,
+    "pcm_sha256": "fa0bb8b97e5e6cb0806de02ac72f879178dff8d001df99045d56e8b9e218e1ed",
+    "dma_refill_verified": false,
+    "dma_traced_halves": 671,
+    "dma_scored_halves": 669,
+    "dma_incomplete_refills": 352,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 176,
+    "dma_failed_edge_count": 352,
+    "dma_first_failed_edge": 320
+  },
+  "new_failed_edges": [],
+  "recovered": [],
+  "relative_dma_cadence_same": true,
+  "absolute_dma_shift_ticks": 2032825,
+  "pcm_byte_identical": true,
+  "virtual_nor_unchanged": true
+}

@@ -1,0 +1,49 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -350,7 +350,7 @@
+     if (u >= 1.0f) u -= 1.0f;
+     return blep(u, dt);
+ }
+-static inline __attribute__((always_inline)) float shape_kind0(float f, float t, float dt)
++static inline __attribute__((always_inline)) float shape_kind0(float f, float t, float dt, int quiet)
+ {
+     const int low = t < 0.5f;
+     const float tri = low ? 4.0f * t - 1.0f : 3.0f - 4.0f * t;
+@@ -363,6 +363,7 @@
+      * that half, the original rounded shifted phase is in [1/4,3/4],
+      * so its edge has no correction. Both inclusions hold at dt=1/4.
+      * Keep the exact original ordering when edges can overlap. */
++    if (!quiet) {
+ #if DNBOX_DIAG_S1_KIND0_Q32_RANGE && DNBOX_DIAG_S1_DIRECT_KIND0
+     /* The only caller forms t from uint32_t phase times 2^-32. Its
+      * binary32 range is [0,1], including rounding up at the wrap.
+@@ -379,6 +380,7 @@
+         const float b = blep(t, dt);
+         sq += square_shift_blep(t, dt) - b;
+     }
++    }
+     return tri + f * (sq - tri);
+ }
+ #endif
+@@ -387,7 +389,7 @@
+ {
+ #if DNBOX_DIAG_S1_BLEP_KIND0
+ #if !DNBOX_DIAG_S1_DIRECT_KIND0
+-    if (k == 0) return shape_kind0(f, t, dt);
++    if (k == 0) return shape_kind0(f, t, dt, 0);
+ #endif
+ #else
+     if (k == 0 && !(f > 0.0f))
+@@ -489,7 +491,11 @@
+     float y;
+     if (bl) {
+ #if DNBOX_DIAG_S1_DIRECT_KIND0 && DNBOX_DIAG_S1_BLEP_KIND0
+-        if (k == 0) y = shape_kind0(f, t, dt);
++        if (k == 0) {
++            const uint32_t rad = (step + 1024u) << 1;
++            const int quiet = step <= (1u << 28) && ((*ph << 1) + rad) > (rad << 1);
++            y = shape_kind0(f, t, dt, quiet);
++        }
+         else
+ #endif
+ #if DNBOX_DIAG_S1_INTEDGE

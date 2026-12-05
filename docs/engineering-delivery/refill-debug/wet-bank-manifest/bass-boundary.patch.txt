@@ -1,0 +1,65 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -429,6 +429,7 @@
+ }
+ 
+ mod dnbox_scope_window;
++mod dnbox_bass_boundary;
+ mod dnbox_pair4_route;
+ fn dnbox_stage_scope() -> &'static Option<dnbox_scope_window::ScopeWindow> {
+     static W: std::sync::OnceLock<Option<dnbox_scope_window::ScopeWindow>> = std::sync::OnceLock::new();
+@@ -446,6 +447,21 @@
+          .and_then(|v| dnbox_scope_window::ScopeWindow::parse(&v)))
+ }
+ impl Soc {
++    pub(crate) fn dnbox_bass_boundary(&self, pc:u32, spent:u64) {
++        let Some(tag) = dnbox_bass_boundary::name(pc) else { return; };
++        static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++        if !*ON.get_or_init(|| std::env::var("FM1_DNBOX_BASS_BOUNDARY").as_deref()==Ok("1")) { return; }
++        let Some(w) = dnbox_stage_scope().as_ref() else { return; };
++        let t=self.periph.cycles;
++        if !(w.first_tick..w.last_tick).contains(&t) { return; }
++        let r=|a|self.ram.read32(a-RAM_BASE);
++        let cb=r(0x01c7c0dc);
++        if cb!=w.end_callback-1 || r(0x01c7c0e8)!=1 { return; }
++        let b=|a|self.ram.read8(a-RAM_BASE);
++        eprintln!("dnbox-bass-boundary,{t},{spent},{},{tag},{pc:08x},{cb},{},{},{},{},{}",
++            self.core1_charging as u8,r(0x01c3b868),r(0x01c3b8f0),r(0x01c3b8f4),b(0x01c3b5f4),b(0x01c3b5f1));
++    }
++
+     // Passive mailbox timeline at the already-verified first missed refill.
+     // For core 1, "spent" is relative to its slice, not a global clock.
+     pub(crate) fn dnbox_arp_onset_stage(&self, a:u32, value:u32, spent:u64) {
+@@ -1404,6 +1420,7 @@
+     }
+ 
+     fn trace_heavy_op(&mut self, pc:u32, ticks:u32) {
++        if !self.core1_charging { self.dnbox_bass_boundary(pc,0); }
+         let t=self.periph.cycles;
+         let callback_before=if let Some(w)=dnbox_op_scope().as_ref() {
+             if !(w.first_tick..w.last_tick).contains(&t) {return;}
+--- a/crates/fm1-soc/src/machine.rs
++++ b/crates/fm1-soc/src/machine.rs
+@@ -57,6 +57,7 @@
+ // cpu0's to zero) and `idle` (core 1's sleep, not cpu0's idle skip).
+ impl Bus for Core1Bus<'_> {
+     fn trace_heavy_op(&mut self, pc:u32,ticks:u32) {
++        self.soc.dnbox_bass_boundary(pc,self.spent);
+         fm1_core::Bus::trace_heavy_op(&mut *self.soc,pc,ticks);
+     }
+     fn read8(&mut self, a: u32) -> u8 {
+--- /dev/null
++++ b/crates/fm1-soc/src/dnbox_bass_boundary.rs
+@@ -0,0 +1,12 @@
++// Retired instruction PCs read from the pinned Pro stock render_sub_jobs lease.
++pub(crate) fn name(pc:u32) -> Option<&'static str> {
++    Some(match pc {
++        0x0200cb2a | 0x01c149aa => "render_start",
++        0x0200cb2e | 0x01c149ae => "render_done",
++        0x0200ce26 | 0x01c14ca6 => "bass_wait_enter",
++        0x0200ce30 | 0x01c14cb0 => "bass_mix_enter",
++        0x0200ceb0 | 0x01c14d30 => "kit808_wait_enter",
++        0x0200ceba | 0x01c14d3a => "kit808_mix_enter",
++        _ => return None,
++    })
++}

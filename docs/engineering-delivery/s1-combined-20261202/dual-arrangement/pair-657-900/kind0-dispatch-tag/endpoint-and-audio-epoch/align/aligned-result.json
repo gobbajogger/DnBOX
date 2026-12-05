@@ -1,0 +1,72 @@
+{
+  "k0-packed-tag": {
+    "completed_callback": 672,
+    "emulator_dac_halves": 672,
+    "tick": 24455822287,
+    "bracketing_dma_sequence": [
+      672,
+      673
+    ],
+    "preceding_active_fingerprint": "ce8c467a56813ad8",
+    "next_active_fingerprint": "b496ca54219d8a37",
+    "verified_next_bank_last_write_tick": 24455797278,
+    "partial_state_sha256": "63b54cc79fa5dd292354166146f302ecfda3a1e8c5aca226d596d2abbd355d76",
+    "match_same_image_raw_artifact_hashes": {
+      "dac.s16le": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+      "dma.jsonl": "317e51edcad36f5ee8fa7c2459e14a1aa9e51d55925a337e64be8e4d84d45d92",
+      "ram.bin": "00a4428c30731d92c905ec6dc19b44be1c3202361e5008ccae62f8ed9a8fb918",
+      "flash.bin": "b43d604a0d9517d1dfe2a92b4f8791864216e1ae86c5ff219f23b1dd6bda184e"
+    },
+    "roots": [
+      48,
+      52,
+      55,
+      59,
+      62,
+      65
+    ],
+    "wet": [
+      1.0,
+      0.1311221420764923,
+      1.0,
+      0.05512190982699394
+    ],
+    "elf_sha256": "1adb2958555d3bb0051d951a8a7831c4683bc369f01a397c5360a008cf3d4712"
+  },
+  "poly-glide-fixed": {
+    "completed_callback": 672,
+    "emulator_dac_halves": 672,
+    "tick": 24455897173,
+    "bracketing_dma_sequence": [
+      672,
+      673
+    ],
+    "preceding_active_fingerprint": "ce8c467a56813ad8",
+    "next_active_fingerprint": "b496ca54219d8a37",
+    "verified_next_bank_last_write_tick": 24455872164,
+    "partial_state_sha256": "63b54cc79fa5dd292354166146f302ecfda3a1e8c5aca226d596d2abbd355d76",
+    "match_same_image_raw_artifact_hashes": {
+      "dac.s16le": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+      "dma.jsonl": "b1bac96710372400348e94a1c83c99ac6a783c95bce722ade0f69bb3a7a1c159",
+      "ram.bin": "bc0d7a7f7a2688692d2d883dba29fcb2fc8e0644f79df83ff413c6bfe69040ff",
+      "flash.bin": "06b312c22a8a8c5e17d0b89964249669a16ce6fb6ebaee4849e9476e0eb39e38"
+    },
+    "roots": [
+      48,
+      52,
+      55,
+      59,
+      62,
+      65
+    ],
+    "wet": [
+      1.0,
+      0.1311221420764923,
+      1.0,
+      0.05512190982699394
+    ],
+    "elf_sha256": "61921be2c821fb728ebcd64c104c507cce47a080ef9bb3066a311c74e2c651d5"
+  },
+  "scope": "same callback and audio epoch, partial Synth One A semantic state only",
+  "verified_partial_state_match": true
+}

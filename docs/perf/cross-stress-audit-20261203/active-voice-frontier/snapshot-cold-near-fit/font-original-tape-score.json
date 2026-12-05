@@ -1,0 +1,28 @@
+{
+  "peak_us": 10638,
+  "xrun": 0,
+  "guard": 0,
+  "dma": {
+    "dma_refill_verified": true,
+    "dma_traced_halves": 673,
+    "dma_scored_halves": 671,
+    "dma_incomplete_refills": 0,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 0,
+    "dma_failed_edge_count": 0,
+    "dma_first_failed_edge": null,
+    "failed_edges": []
+  },
+  "pcm": "8783297739ce7a3c37ab833c4d0859ebad7e2f6028eb67ef592b0b33fcbd628e",
+  "elf": "cfcb276db14fc55aaba7e24f2dba48ab0c91968d0eff31176ad5444623558eaa",
+  "dma_sha": "bd543e5704cb144d859a32f26250bc62251696c075fdc8ed1fdfb417e61cd29e",
+  "ram_sha": "2dc94a734325e99515adcf4e2173cf9ebe51855f1dc93284c138b548098321f1",
+  "package": "318b03e59cb4f77bcbc240c9ff3445eb393507269efaef85dfe811ee8b710993",
+  "nor_sha": "fdec9d562b30317a8e66ab2ffd13a92e60157e6141cfe8e09116c7a645108553",
+  "nor_unchanged": true,
+  "project_regions": "ab32ae4117050153d8c91b716818652b800dad5e043aae3ae04248d10d0b2649",
+  "arm": 2014349304,
+  "cadence": "392c30e4174f572ba60ac0019c1824f2cdc8147134f356a930f0e9398bf3b0a4",
+  "input": "90263deb0ff1f783cfaa3eb2a94532d1f0f5b0bee22cb82c5aff65826a83c53b",
+  "sent_rows": 0
+}

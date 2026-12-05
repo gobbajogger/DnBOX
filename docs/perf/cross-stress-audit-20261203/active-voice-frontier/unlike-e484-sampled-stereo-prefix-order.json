@@ -1,0 +1,326 @@
+{
+  "pinned": {
+    "verified": {
+      "digests": {
+        "pcm": "379f955480ff5b6776ecc9a7d4ad1667f69798f58ef48a8f84b6802ba0ab3ca6",
+        "ram": "df537a5aca6afde3fd191d53397a528e8eb3bbe7323e5c7215a527fdbba361cc",
+        "flash": "4a4861ea4705140844b4fc4fc5d09a78a92e079fb9e3960a3c9e236b60e97537",
+        "dma": "0ac291221e9b1b9f5f37730cd2c2eef99427eacb30824fdd72076c0c90f5d880"
+      },
+      "scores": {
+        "dma_refill_verified": false,
+        "dma_traced_halves": 671,
+        "dma_scored_halves": 669,
+        "dma_incomplete_refills": 352,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 176,
+        "dma_failed_edge_count": 352,
+        "dma_first_failed_edge": 320
+      },
+      "elf": "a7af6352fb77f064e83edb283b4e2efb4df67c87b59a97f49e20f867f017a01a",
+      "observer": "5ed40ed3272cc270a94c05aaae6ce5c2fbbeb07a6bc73d36ed03995e45c8e47e"
+    },
+    "bound": {
+      "half": 400,
+      "edge": 484,
+      "spans": [
+        {
+          "job": 1763,
+          "frames": 20,
+          "dry_source_frames_certainly_ready_before_wait": 0,
+          "wait_ceiling_us": 60.036458333333336,
+          "room_certainly_inside_us": 41.17986111111111,
+          "non_room_ceiling_us": 18.856597222222224
+        },
+        {
+          "job": 1764,
+          "frames": 236,
+          "dry_source_frames_certainly_ready_before_wait": 0,
+          "wait_ceiling_us": 928.5392361111111,
+          "room_certainly_inside_us": 549.7510416666667,
+          "non_room_ceiling_us": 378.78819444444446
+        },
+        {
+          "job": 1766,
+          "frames": 256,
+          "dry_source_frames_certainly_ready_before_wait": 0,
+          "wait_ceiling_us": 996.7263888888889,
+          "room_certainly_inside_us": 594.2961805555556,
+          "non_room_ceiling_us": 402.4302083333333
+        }
+      ],
+      "non_room_total_ceiling_us": 800.075,
+      "hypothesis": "unresolved",
+      "caveat": "Non-Room time includes ordinary ordered mix, housekeeping and DSP. It is not available dry work."
+    }
+  },
+  "store_order": {
+    "report": {
+      "1763": {
+        "span_frames": 20,
+        "room_enter_log_row": 23,
+        "wait_enter_log_row": 20,
+        "exact_left_right_single_store_inventory": true,
+        "monotonic_stereo_pairs": true,
+        "order_only_sampled_indices_before_C0_wait": 2,
+        "checks": [
+          [
+            7,
+            [
+              10
+            ],
+            [
+              11
+            ]
+          ],
+          [
+            15,
+            [
+              13
+            ],
+            [
+              14
+            ]
+          ],
+          [
+            19,
+            [
+              21
+            ],
+            [
+              22
+            ]
+          ]
+        ]
+      },
+      "1764": {
+        "span_frames": 236,
+        "room_enter_log_row": 74,
+        "wait_enter_log_row": 69,
+        "exact_left_right_single_store_inventory": true,
+        "monotonic_stereo_pairs": true,
+        "order_only_sampled_indices_before_C0_wait": 9,
+        "checks": [
+          [
+            7,
+            [
+              45
+            ],
+            [
+              46
+            ]
+          ],
+          [
+            15,
+            [
+              47
+            ],
+            [
+              48
+            ]
+          ],
+          [
+            19,
+            [
+              49
+            ],
+            [
+              50
+            ]
+          ],
+          [
+            31,
+            [
+              51
+            ],
+            [
+              52
+            ]
+          ],
+          [
+            63,
+            [
+              53
+            ],
+            [
+              54
+            ]
+          ],
+          [
+            95,
+            [
+              55
+            ],
+            [
+              56
+            ]
+          ],
+          [
+            127,
+            [
+              57
+            ],
+            [
+              58
+            ]
+          ],
+          [
+            159,
+            [
+              59
+            ],
+            [
+              60
+            ]
+          ],
+          [
+            191,
+            [
+              62
+            ],
+            [
+              63
+            ]
+          ],
+          [
+            223,
+            [
+              70
+            ],
+            [
+              71
+            ]
+          ],
+          [
+            235,
+            [
+              72
+            ],
+            [
+              73
+            ]
+          ]
+        ]
+      },
+      "1766": {
+        "span_frames": 256,
+        "room_enter_log_row": 145,
+        "wait_enter_log_row": 140,
+        "exact_left_right_single_store_inventory": true,
+        "monotonic_stereo_pairs": true,
+        "order_only_sampled_indices_before_C0_wait": 10,
+        "checks": [
+          [
+            7,
+            [
+              113
+            ],
+            [
+              114
+            ]
+          ],
+          [
+            15,
+            [
+              115
+            ],
+            [
+              116
+            ]
+          ],
+          [
+            19,
+            [
+              117
+            ],
+            [
+              118
+            ]
+          ],
+          [
+            31,
+            [
+              119
+            ],
+            [
+              120
+            ]
+          ],
+          [
+            63,
+            [
+              121
+            ],
+            [
+              122
+            ]
+          ],
+          [
+            95,
+            [
+              123
+            ],
+            [
+              124
+            ]
+          ],
+          [
+            127,
+            [
+              125
+            ],
+            [
+              126
+            ]
+          ],
+          [
+            159,
+            [
+              127
+            ],
+            [
+              128
+            ]
+          ],
+          [
+            191,
+            [
+              131
+            ],
+            [
+              132
+            ]
+          ],
+          [
+            223,
+            [
+              135
+            ],
+            [
+              136
+            ]
+          ],
+          [
+            235,
+            [
+              141
+            ],
+            [
+              142
+            ]
+          ],
+          [
+            255,
+            [
+              143
+            ],
+            [
+              144
+            ]
+          ]
+        ]
+      }
+    },
+    "scope": "observer line order only; sampled words lack source core timestamp and cannot prove available CPU overlap or transferable bytes"
+  }
+}

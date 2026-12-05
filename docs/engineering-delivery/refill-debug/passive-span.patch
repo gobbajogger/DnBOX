@@ -1,0 +1,124 @@
+--- a/crates/fm1-core/src/lib.rs
++++ b/crates/fm1-core/src/lib.rs
+@@ -116,6 +116,8 @@
+     /// charges a miss (fm1_soc's `XipCache`)
+     #[inline(always)]
+     fn fetch_cost(&mut self, _pc: u32) {}
++    /// Passive observer at the instruction boundary; no effect on emulated state or time.
++    fn trace_span_boundary(&mut self, _pc: u32, _rets: u32, _sp: u32) {}
+ }
+ 
+ /// The RAM from `pc` to its end, when the bus can show it (its JIT memory map), and pc is in it.
+@@ -966,6 +968,7 @@
+                 if !(careful || op.careful) {
+                     // plain micro-op: cannot start or end a pair, block or loop
+                     if COST {
++                        bus.trace_span_boundary(pc, self.rets, self.sp);
+                         bus.fetch_cost(pc);
+                     }
+                     pc = self.exec_fast(bus, op.fast, next_pc).unwrap_or(next_pc);
+@@ -977,6 +980,7 @@
+                 } else {
+                     sync!();
+                     if COST {
++                        bus.trace_span_boundary(pc, self.rets, self.sp);
+                         bus.fetch_cost(pc);
+                     }
+                     // (it counts what it runs in insn_count itself; a swapped pair is two)
+@@ -1495,6 +1499,7 @@
+         let slot = self.fetch(bus)?;
+         let (fast, len) = (self.icache[slot].fast, self.icache[slot].len);
+         let named = self.icache_x[slot].map(|x| (x.entry.name, x.win));
++        bus.trace_span_boundary(pc, self.rets, self.sp);
+         bus.fetch_cost(pc);
+         self.step_one(bus)?;
+         let taken = self.pc != pc + len as u32;
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -27,7 +27,11 @@
+ 
+ pub mod script;
+ pub mod dnbox_dma;
++#[derive(Clone, Copy)]
++struct OpenSpan { pc: u32, rets: u32, sp: u32, wall: u64, service: u64, flash: u64 }
+ struct TimingWatch {
++    spans: std::collections::BTreeSet<(usize, u32)>,
++    open: [Option<OpenSpan>; 2],
+     pc: Vec<u32>,
+     stores: Vec<u32>,
+     windows: Vec<(u64, u64)>,
+@@ -38,13 +42,18 @@
+     fn env() -> Option<Self> {
+         let path = std::env::var_os("DNBOX_TIMING_MAP")?;
+         let map = std::fs::read_to_string(path).unwrap();
+-        let mut watch = Self { pc: Vec::new(), stores: Vec::new(), windows: Vec::new(),
++        let mut watch = Self { spans: Default::default(), open: [None; 2], pc: Vec::new(), stores: Vec::new(), windows: Vec::new(),
+                                core1_service: 0, xip_service: [0; 2] };
+         for line in map.lines().filter(|line| !line.is_empty() && !line.starts_with('#')) {
+             let fields: Vec<_> = line.split_whitespace().collect();
+             match fields[0] {
+                 "pc" => watch.pc.push(u32::from_str_radix(fields[1], 16).unwrap()),
+                 "store" => watch.stores.push(u32::from_str_radix(fields[1], 16).unwrap()),
++                "span" => {
++                    let core: usize = fields[1].parse().unwrap();
++                    assert!(core < 2);
++                    watch.spans.insert((core, u32::from_str_radix(fields[2], 16).unwrap()));
++                },
+                 "ticks" => watch.windows.push((fields[1].parse::<u64>().unwrap(),
+                                                fields[2].parse::<u64>().unwrap())),
+                 _ => panic!("invalid timing watch line"),
+@@ -59,6 +68,26 @@
+         self.windows.iter().any(|&(begin,end)| begin <= now && now < end)
+     }
+ 
++    fn span_boundary(&mut self, now: u64, core: usize, pc: u32, rets: u32, sp: u32) {
++        let service = self.core1_service + self.xip_service[1];
++        if let Some(frame) = self.open[core] {
++            if frame.rets == pc && frame.sp == sp {
++                self.open[core] = None;
++                eprintln!("span {} {:08x} {} {} {} {} {}",
++                          core, frame.pc, frame.wall, now, service - frame.service,
++                          self.xip_service[core] - frame.flash, u8::from(self.active(now)));
++            }
++        }
++        if self.active(now) && self.spans.contains(&(core, pc)) {
++            if self.open[core].is_some() {
++                eprintln!("span-overlap {} {:08x} {}", core, pc, now);
++            } else {
++                self.open[core] = Some(OpenSpan {pc, rets, sp, wall: now, service,
++                                                flash: self.xip_service[core]});
++            }
++        }
++    }
++
+     fn log(&self, kind: &str, now: u64, core: bool, addr: u32, value: u32) {
+         let c1 = self.core1_service + self.xip_service[1];
+         eprintln!("{kind} {now} {} {addr:08x} {value} {c1} {} {}",
+@@ -1361,6 +1390,15 @@
+     }
+ 
+     #[inline(always)]
++    fn trace_span_boundary(&mut self, pc: u32, rets: u32, sp: u32) {
++        if let Some(watch) = self.dnbox_timing_watch.as_mut() {
++            if !watch.spans.is_empty() {
++                watch.span_boundary(self.periph.cycles, self.core1_charging as usize, pc, rets, sp);
++            }
++        }
++    }
++
++    #[inline(always)]
+     fn fetch_cost(&mut self, pc: u32) {
+         if let Some(watch) = &self.dnbox_timing_watch {
+             let now = self.periph.cycles;
+--- a/crates/fm1-soc/src/machine.rs
++++ b/crates/fm1-soc/src/machine.rs
+@@ -91,6 +91,9 @@
+         self.budget = self.budget.saturating_sub(1 + stall);
+         self.budget == 0
+     }
++    fn trace_span_boundary(&mut self, pc: u32, rets: u32, sp: u32) {
++        fm1_core::Bus::trace_span_boundary(&mut *self.soc, pc, rets, sp);
++    }
+     fn fetch_cost(&mut self, pc: u32) {
+         fm1_core::Bus::fetch_cost(&mut *self.soc, pc);
+     }

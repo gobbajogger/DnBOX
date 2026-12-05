@@ -1,0 +1,42 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -1202,6 +1202,29 @@
+     }
+     *state = (d9_tom_partial_state_t){amp, cur, phase};
+ }
++
++D9_NOINLINE void d9_tom_add_upper_pair(float *restrict mixes, int n, float f,
++                                      float fr, float r1, float r2,
++                                      d9_tom_partial_state_t *restrict states)
++{
++    float a1 = states[0].amp, c1 = states[0].cur;
++    float a2 = states[1].amp, c2 = states[1].cur;
++    uint32_t p1 = states[0].phase, p2 = states[1].phase;
++    for (int i = 0; i < n; ++i) {
++        const float fc = f;
++        f *= fr;
++        c1 = a1;
++        a1 *= r1;
++        p1 += d9_inc(fc * 1.50f);
++        const float mix = D9_ACCUMULATE(mixes[i], d9_diode20_phase(p1), c1);
++        c2 = a2;
++        a2 *= r2;
++        p2 += d9_inc(fc * 2.75f);
++        mixes[i] = D9_ACCUMULATE(mix, d9_diode20_phase(p2), c2);
++    }
++    states[0] = (d9_tom_partial_state_t){a1, c1, p1};
++    states[1] = (d9_tom_partial_state_t){a2, c2, p2};
++}
+ #endif
+ 
+ /* The oscillator and filter recurrences are independent until the mix
+@@ -1254,8 +1277,7 @@
+          * Each private sample keeps the original sequence of three sums. */
+         const float start = pitch[0];
+         d9_tom_seed_partial(mixes, count, fr, r0, &partials[0], pitch);
+-        d9_tom_add_partial(mixes, count, start, fr, r1, 1.50f, &partials[1]);
+-        d9_tom_add_partial(mixes, count, start, fr, r2, 2.75f, &partials[2]);
++        d9_tom_add_upper_pair(mixes, count, start, fr, r1, r2, &partials[1]);
+ #else
+         for (int i = 0; i < count; ++i) {
+             fc = f;

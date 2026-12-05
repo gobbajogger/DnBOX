@@ -1,0 +1,43 @@
+#!/bin/bash
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+source /tmp/dnperf/env
+cfg="${1:?profile}"; runner="$(realpath -e "${2:?strict runner}")"; out="$(realpath -m "${3:?fresh output directory}")"
+for required in DN_TAIL_TAPE DN_TAIL_PROJECT DN_TAIL_EXPECTATIONS DN_TAIL_OBSERVER; do
+    [[ -n "${!required:-}" && -s "${!required:-}" ]] || { printf 'Missing %s\n' "$required" >&2; exit 2; }
+done
+[[ -x "$DN_TAIL_OBSERVER" ]] || { echo 'Native per-window observer is not executable' >&2; exit 2; }
+read -r model ms phase case < <(python3 -B - "$DN_TAIL_TAPE" <<'PY'
+import json,sys
+o=json.load(open(sys.argv[1]))
+print(o["model"],o["duration_ms"],o["phase_ms"],f'{o["mode"]}-{o["programs"][0]}-{o["programs"][1]}')
+PY
+)
+case "$model" in pro) tag=smk37;; elite) tag=smk37-elite;; *) exit 2;; esac
+elf="$R/$cfg/build/nightly-direct-$model/$tag/x0x.elf"
+abuf=$("$DNBOX_NM" -S "$elf" | awk '$NF=="abuf"{print $1}')
+[[ -n "$abuf" ]]
+mkdir "$out"
+screen="$here/../dnbox-bank-screen-worker"
+export DN_TAIL_STAGE="$out/stage-single-case.py"
+patch --silent --output="$DN_TAIL_STAGE" "$R/stage-mixed.py" "$screen/stage-single-case.patch"
+python3 -B "$here/adapter.py" pin "$case" "$cfg" > "$out/fixture.json"
+python3 -B - "$out/fixture.json" "$elf" "$runner" "$model" "$ms" "$phase" > "$out/case.json" <<'PY'
+import hashlib,json,sys
+from pathlib import Path
+fixture,elf,runner=map(Path,sys.argv[1:4])
+model,ms,phase=sys.argv[4:]; ms=int(ms)
+case=dict(case=json.loads(fixture.read_text())["case"],model=model,duration_ms=ms,
+          phase_ms=int(phase),min_halves=671 if ms==8500 else 1950+(ms-24000)//12)
+for name,path in (("fixture",fixture),("elf",elf),("runner",runner)):
+    with path.open("rb") as f:
+        case[name+"_sha256"]=hashlib.file_digest(f,"sha256").hexdigest()
+print(json.dumps(case,sort_keys=True))
+PY
+export PYTHONDONTWRITEBYTECODE=1
+exec python3 -B "$screen/screen.py" --case "$out/case.json" \
+    --stage "$here/native-stage" --replay "$here/native-replay" \
+    --strict "$R/matrix-next-156/strict_witness.py" \
+    --scorer "$R/src/docs/engineering-delivery/synth-one-realtime-handoff/fixture/dma_score.py" \
+    --scratch "$out" --output "$out/receipt.json" --elf "$elf" \
+    --runner "$runner" --fixture "$out/fixture.json" --abuf "0x$abuf"

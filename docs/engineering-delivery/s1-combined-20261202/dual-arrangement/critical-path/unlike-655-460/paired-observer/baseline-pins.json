@@ -1,0 +1,26 @@
+{
+  "pro/forward": {
+    "dac.s16le": "a2c770c641e58b967930f921174fd463af9ab3e908683d44bcdf5b3d7e77828d",
+    "dma.jsonl": "6bf06aee01b85a0e754b83d8ab7ea15efa6cebf6826a5fd6d96acb726f80c9aa",
+    "flash.bin": "dfa9301eb11cfa9e8d6d36d298f2f576bc19fb8f9994ede04add531046ad2a16",
+    "ram.bin": "76cae682b08cc1abbcc7a864c4fc2797add548d34474763223042164961d052b"
+  },
+  "pro/reverse": {
+    "dac.s16le": "3e28af13268923ae2f52209ca96688b9af50b4f7e37cba3bbd5f694c599ec27b",
+    "dma.jsonl": "3995cded302f33e69943683220edf7ae952a6f192d4bab14d599e1ec8b7143f0",
+    "flash.bin": "631e70b6b0f0bc07f8dc2bfe8b2cbc39e8403d78d8d1c08550211702260d8964",
+    "ram.bin": "492952ae3624c4fa5217f3feddc8208359c8a25ecac48ab59aaa510901c246fb"
+  },
+  "elite/forward": {
+    "dac.s16le": "07657bcc746b6fc4778abd445795d29837c4810aee67be7a275647c7193d95ad",
+    "dma.jsonl": "26e833d1b9738c5538c52c45e4432943eea595fa0215c1b8831c56611a170014",
+    "flash.bin": "e8b6f9b3718eff8389b9b6187450f97df0a8969c0fb1b7e7863a3ac9233ae8b1",
+    "ram.bin": "1df237ee84061b272b70bed81454b86a48b99f1f9b6b0ad5dbd3fb3237359e46"
+  },
+  "elite/reverse": {
+    "dac.s16le": "1d90e2a9fdaba505b6636a0394a86276f8696e8588dca1f014396686c46c9bba",
+    "dma.jsonl": "429d8ccf6efd40d5b16ac9a99433d357b7f462d52c203cb99dc18e03463fac3a",
+    "flash.bin": "a2f7fb40b12c43d32716849bd1bf47b3b364e120d4e338f1108e7c2c4d03692e",
+    "ram.bin": "169b3fafc80a13f371ff02ddacb7f25d857d83b038e8a2351292fd1045204ade"
+  }
+}

@@ -1,0 +1,70 @@
+--- a/firmware/src/dsp/drum808.c
++++ b/firmware/src/dsp/drum808.c
+@@ -2875,6 +2875,9 @@
+ D8_RENDER_HOT(lane_mix) __attribute__((noinline)) static void lane_mix(drum808_t *d, d8_lane_t *l, const float *buf, int m, float *dry, float *rev, float *dly,
+                      uint16_t audible_tracks)
+ {
++#if DNBOX_DIAG_D8_METER_FUSION
++    unsigned measure = audible_tracks & 0x8000u;
++#endif
+     const int tr = k_lane_track[l - d->lane];
+     float *dry_r = d8_dry_r;
+     const float pl = d->pan_lc[tr], pr = d->pan_rc[tr], dpl = d->pan_dl[tr], dpr = d->pan_dr[tr];
+@@ -2891,6 +2894,20 @@
+                 /* settled pan: dpl * (float)i is a zero of dpl's sign for every i (dpl * 0.0f), so
+                  * one gain per side gives the same bits as the glide expression below */
+                 const float kl = k * (pl + dpl * 0.0f), kr = k * (pr + dpr * 0.0f);
++#if DNBOX_DIAG_D8_METER_FUSION
++                if (measure) {
++                    float peak = 0.0f;
++                    for (i = 0; i < m; i++) {
++                        const float b = buf[i], level = fm_fabsf(b);
++                        dry[i] += b * kl;
++                        dry_r[i] += b * kr;
++                        if (level > peak) peak = level;
++                    }
++                    l->now = peak;
++                    if (peak > l->pk) l->pk = peak;
++                    measure = 0;
++                } else
++#endif
+                 for (i = 0; i < m; i++) {
+                     const float b = buf[i];
+                     dry[i] += b * kl;
+@@ -2908,6 +2925,9 @@
+             for (i = 0; i < m; i++) rev[i] += buf[i] * k * ra;
+         if (da > 0.0f)
+             for (i = 0; i < m; i++) dly[i] += buf[i] * k * da;
++#if DNBOX_DIAG_D8_METER_FUSION
++        if (measure) lane_meter(l, buf, m);
++#endif
+         return;
+     }
+     for (i = 0; i < m; i++) {
+@@ -2933,6 +2953,9 @@
+         rev[i] += sv * ra;
+         dly[i] += sv * da;
+     }
++#if DNBOX_DIAG_D8_METER_FUSION
++    if (measure) lane_meter(l, buf, m);
++#endif
+ }
+ 
+ D8_RENDER_HOT(d8_pan_lanes) static void d8_pan_lanes(drum808_t *d, uint32_t lanes, int m)
+@@ -2988,10 +3011,16 @@
+             {
+                 float *dr = d8_dry_r;                     /* the chunk's slice of the right side */
+                 d8_dry_r = dr ? dr + off : 0;
++#if DNBOX_DIAG_D8_METER_FUSION
++                lane_mix(d, ln, buf, got, dry + off, rev + off, dly + off, audible_tracks | 0x8000u);
++#else
+                 lane_mix(d, ln, buf, got, dry + off, rev + off, dly + off, audible_tracks);
++#endif
+                 d8_dry_r = dr;
+             }
++#if !DNBOX_DIAG_D8_METER_FUSION
+             lane_meter(ln, buf, got);
++#endif
+         }
+     }
+ }

@@ -1,0 +1,12 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1366,6 +1366,9 @@
+ #endif
+ 
+ #if DNBOX_DIAG_S1_INLINE_DISPATCH
++#if defined(__PI32V2__) && DNBOX_DIAG_S1_GENERIC_MINSIZE
++__attribute__((minsize))
++#endif
+ static __attribute__((noinline)) S1_GENERIC_CODE(voice_run_generic) float voice_run_generic(s1c *s, s1c_voice *v
+ #if DNBOX_DIAG_S1_SAMPLE_GROUP
+         , int grouped, float sum

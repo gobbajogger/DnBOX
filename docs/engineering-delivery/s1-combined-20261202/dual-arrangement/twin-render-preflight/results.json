@@ -1,0 +1,187 @@
+{
+  "image_elf_sha256": "a7af6352fb77f064e83edb283b4e2efb4df67c87b59a97f49e20f867f017a01a",
+  "compared_ranges_eighth_cycles": [
+    12672000000,
+    17856000000
+  ],
+  "virtual_address_pairs": {
+    "s1c_render": [
+      "0x0200a240",
+      "0x01c120c0"
+    ],
+    "render_sub_jobs": [
+      "0x0200d370",
+      "0x01c151f0"
+    ]
+  },
+  "scope": "bridge admission and PCM/DMA/RAM/NOR comparison only; not implemented, no deadline benefit measured",
+  "cases": {
+    "p657-900-directpair": {
+      "span_counts": {
+        "preflight_equal": 0,
+        "preflight_typed": 222,
+        "core_equal": 0,
+        "room_equal": 4,
+        "delay_equal": 4,
+        "inner_typed": 222,
+        "inner_equal": 0,
+        "equal_at_both": 0,
+        "preflight_equal_inner_differs": 0,
+        "preflight_equal_inner_missing_or_invalid": 0,
+        "preflight_differs_inner_equal": 0,
+        "preflights": 222,
+        "inner_observations": 222,
+        "unpaired_preflight": 0,
+        "unpaired_inner": 0
+      },
+      "same_image_no_observer_sha256": {
+        "dac.s16le": "9f5c1b32a31bf5b1d9f73a5c4722682c3bcd8da6f893a1e44d8873fdb5861d5a",
+        "dma.jsonl": "dac39d4ba104782441eb41da36b5a46da3dbca7f415b52668c05d0af4da29261",
+        "ram.bin": "51945364f70d5b4ec9c0a730a97b3ef93f8bf6533c06d958d83a6ba8799d6e99",
+        "flash.bin": "4d55620c539206a78063d27dcae9d13267b0958c33b107a6fa8c57082b2e4570"
+      },
+      "arp_admission_excluded": false
+    },
+    "p827-827-directpair": {
+      "span_counts": {
+        "preflight_equal": 257,
+        "preflight_typed": 257,
+        "core_equal": 257,
+        "room_equal": 257,
+        "delay_equal": 257,
+        "inner_typed": 257,
+        "inner_equal": 257,
+        "equal_at_both": 257,
+        "preflight_equal_inner_differs": 0,
+        "preflight_equal_inner_missing_or_invalid": 0,
+        "preflight_differs_inner_equal": 0,
+        "preflights": 257,
+        "inner_observations": 257,
+        "unpaired_preflight": 0,
+        "unpaired_inner": 0
+      },
+      "same_image_no_observer_sha256": {
+        "dac.s16le": "b0399f9d5c1f8a9e3a28164143c2a6be2d1c8b6117889083ea7bc11324b4179e",
+        "dma.jsonl": "b3b4895d53208742eb0a5c9a2f62d8ed8ab49c2918a9304dd7403b631b6800d1",
+        "ram.bin": "04511bc9782dd771659b09265a1b43752857738dd0aac29e49f048622d509ccc",
+        "flash.bin": "f575ee6d31f69aa0a22f588257274da99977b4c689d2cd533f9af56208ff0468"
+      },
+      "arp_admission_excluded": false
+    },
+    "p900-900-arptrial": {
+      "span_counts": {
+        "preflight_equal": 230,
+        "preflight_typed": 230,
+        "core_equal": 230,
+        "room_equal": 230,
+        "delay_equal": 230,
+        "inner_typed": 230,
+        "inner_equal": 230,
+        "equal_at_both": 230,
+        "preflight_equal_inner_differs": 0,
+        "preflight_equal_inner_missing_or_invalid": 0,
+        "preflight_differs_inner_equal": 0,
+        "preflights": 230,
+        "inner_observations": 230,
+        "unpaired_preflight": 0,
+        "unpaired_inner": 0
+      },
+      "same_image_no_observer_sha256": {
+        "dac.s16le": "a64d4b6b7636cede274a2dc9a6850ae8529e08068f8d480f188b438dfac58dee",
+        "dma.jsonl": "cb1a7669bd3454969682137f4221168cfb37cc07d7da70ce98876e0c35b5961e",
+        "ram.bin": "dd971e0068ba1ca0bd84f2c11bb45fde664aa0626ebf44d96fdae5ce9e456bf2",
+        "flash.bin": "b4ea721e1527f9a7b64c5735926db836afded63da725976c5f23e3f2add068b4"
+      },
+      "arp_admission_excluded": true
+    }
+  },
+  "same_route_wait_elimination_model": {
+    "scope": "Pro dual #827, observed rows only; not an executed routing change",
+    "deadline_selection_ms": [
+      4400,
+      6200
+    ],
+    "route_mask": 10,
+    "passing_threshold_us": 10809,
+    "eligible_rows": 100,
+    "over_gate_even_at_zero_b_wait": 96,
+    "highest_measured_rows": [
+      {
+        "seq": 366,
+        "measured_us": 12656,
+        "span_frames": [
+          184,
+          72,
+          256
+        ],
+        "span_b_wait_us": [
+          311.642,
+          171.992,
+          467.417
+        ],
+        "optimistic_same_route_us": 11704.949
+      },
+      {
+        "seq": 443,
+        "measured_us": 12422,
+        "span_frames": [
+          20,
+          236,
+          256
+        ],
+        "span_b_wait_us": [
+          6.827,
+          366.346,
+          369.549
+        ],
+        "optimistic_same_route_us": 11679.278
+      },
+      {
+        "seq": 346,
+        "measured_us": 12415,
+        "span_frames": [
+          12,
+          244,
+          256
+        ],
+        "span_b_wait_us": [
+          2.319,
+          262.556,
+          235.596
+        ],
+        "optimistic_same_route_us": 11914.529
+      },
+      {
+        "seq": 372,
+        "measured_us": 12260,
+        "span_frames": [
+          256,
+          156,
+          100
+        ],
+        "span_b_wait_us": [
+          456.071,
+          248.794,
+          147.403
+        ],
+        "optimistic_same_route_us": 11407.732
+      },
+      {
+        "seq": 370,
+        "measured_us": 12243,
+        "span_frames": [
+          42,
+          214,
+          256
+        ],
+        "span_b_wait_us": [
+          94.732,
+          341.553,
+          395.412
+        ],
+        "optimistic_same_route_us": 11411.303
+      }
+    ],
+    "same_image_comparison": "marker capture and reference had identical raw DAC, DMA trace, RAM and NOR"
+  }
+}

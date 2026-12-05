@@ -1,0 +1,26 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1321,7 +1321,22 @@
+ #else
+     if (ft == 0) fo = ladder(v->lp, y, v->kA, v->kfb);
+ #endif
+-    else if (ft == 2) fo = hp2(v->bq, y, v->ka1, v->ka4, v->ka5);
++    else if (ft == 2) {
++#if DNBOX_DIAG_S1_VOICE_INLINE_HP
++        /* Match s1u_hp2's exact arithmetic and two state commits. Do not
++         * reassociate, fuse differently or share state between voices. */
++        const float z0 = v->bq[0], z1 = v->bq[1];
++        const float t = fm_mac_sub(fm_mac_sub(y, v->ka4, z0), v->ka5, z1);
++        fo = (fm_mac_sub(t, 2.0f, z0) + z1) * v->ka1;
++        v->bq[1] = z0;
++        v->bq[0] = t;
++#if defined(X0X_HOST) && defined(TEST_INLINE_HP)
++        ++s1c_voice_inline_hp_hits;
++#endif
++#else
++        fo = hp2(v->bq, y, v->ka1, v->ka4, v->ka5);
++#endif
++    }
+     else {
+         float t = y - v->ka4 * v->bq[0] - v->ka5 * v->bq[1];
+         fo = t * v->ka1 - v->ka1 * v->bq[1];

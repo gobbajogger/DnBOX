@@ -1,0 +1,125 @@
+{
+  "trial": "DNBOX_DIAG_S1_FOLD_INTEDGE_K1=1 isolated; no duplicate predicate removal",
+  "firmware_parent": "8c8852e6d66c4d46df06b4d464822ff6a08ef076",
+  "control_elf": "d3ff581d9b2c02169e7f4752910e6b7430e08d827d9b23c6504f652bd05e2f71",
+  "candidate_elf": "f1e783f8724c78a254a14c71768a92f42f29965e64e0c41f6da2ccb985e1204d",
+  "bytes_flash": {
+    "control_free": 1528,
+    "candidate_free": 1416
+  },
+  "no_ram_change": true,
+  "preset_replays": {
+    "867-900": {
+      "arms": [
+        {
+          "arm_tick": 22488576577,
+          "selector_tick": 23473417935,
+          "diag_admissions": 637,
+          "diag_early_commits": 1669,
+          "route_counts": {
+            "10": 422
+          },
+          "peak_us": 13287,
+          "dma_scored_halves": 462,
+          "dma_failed_edge_count": 350,
+          "xruns": 175,
+          "guard": 1,
+          "pcm_sha256": "48551abc347e1e9aa19df19da296c43beeb619677ee00231b000b22c44e7161e",
+          "raw_dma_sha256": "921d00deb6f6bf08061e13981796aa3fd3a05ef552865b95437c14805a565bce"
+        },
+        {
+          "arm_tick": 22488482006,
+          "selector_tick": 23472438013,
+          "diag_admissions": 637,
+          "diag_early_commits": 1717,
+          "route_counts": {
+            "10": 422
+          },
+          "peak_us": 13370,
+          "dma_scored_halves": 462,
+          "dma_failed_edge_count": 350,
+          "xruns": 175,
+          "guard": 1,
+          "pcm_sha256": "48551abc347e1e9aa19df19da296c43beeb619677ee00231b000b22c44e7161e",
+          "raw_dma_sha256": "dd5c245b49c224c14414d070bece3217f2810c8a9136cc0084506402eaa83d9a"
+        }
+      ],
+      "full_pcm_exact": true,
+      "new_physical_ids": [],
+      "recovered_physical_ids": [],
+      "e218": [
+        {
+          "seq": 218,
+          "scheduled_tick": 29741445697,
+          "observed_tick": 29741445700,
+          "covered_bytes": 2048
+        },
+        {
+          "seq": 218,
+          "scheduled_tick": 29741351126,
+          "observed_tick": 29741351164,
+          "covered_bytes": 2048
+        }
+      ],
+      "control_candidate_event_apply_equivalence_proven": false,
+      "host_midi_sent_bytes_equal": true
+    },
+    "900-867": {
+      "arms": [
+        {
+          "arm_tick": 22488600577,
+          "selector_tick": 23473382061,
+          "diag_admissions": 637,
+          "diag_early_commits": 1652,
+          "route_counts": {
+            "10": 422
+          },
+          "peak_us": 13344,
+          "dma_scored_halves": 462,
+          "dma_failed_edge_count": 350,
+          "xruns": 175,
+          "guard": 1,
+          "pcm_sha256": "949c8c075f4ddfcdc504f2fc7454cc9126fc9b7a8d46329e6e7af7ccf8f3b1a7",
+          "raw_dma_sha256": "67ad421f3ac23d2778998f4c1eee9af95003a2eb46acdabc32ea006bc161ea84"
+        },
+        {
+          "arm_tick": 22488477206,
+          "selector_tick": 23472597078,
+          "diag_admissions": 637,
+          "diag_early_commits": 1592,
+          "route_counts": {
+            "10": 422
+          },
+          "peak_us": 13446,
+          "dma_scored_halves": 462,
+          "dma_failed_edge_count": 349,
+          "xruns": 175,
+          "guard": 1,
+          "pcm_sha256": "949c8c075f4ddfcdc504f2fc7454cc9126fc9b7a8d46329e6e7af7ccf8f3b1a7",
+          "raw_dma_sha256": "e6f5b9fc262304f36082792d64207393a49f6f8646dc1b57db51b6a9cf886749"
+        }
+      ],
+      "full_pcm_exact": true,
+      "new_physical_ids": [],
+      "recovered_physical_ids": [
+        438
+      ],
+      "e218": [
+        {
+          "seq": 218,
+          "scheduled_tick": 29741469697,
+          "observed_tick": 29741469701,
+          "covered_bytes": 2048
+        },
+        {
+          "seq": 218,
+          "scheduled_tick": 29741346326,
+          "observed_tick": 29741346354,
+          "covered_bytes": 2048
+        }
+      ],
+      "control_candidate_event_apply_equivalence_proven": false,
+      "host_midi_sent_bytes_equal": true
+    }
+  }
+}

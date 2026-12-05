@@ -1,0 +1,7 @@
+# Dense Bass piano roll disproves the 6 KiB tape cap
+
+The wider host check drives the real small-canvas Bass SEQ piano roll via production painters. Legal 16-step, six-note shapes include a long pitch span, a pre-viewport six-note anchor with visible ties, and active lock markers. Both Synth One owners, two palettes and warm/forced cases are exercised. These are focused staged legal UI cases, not a physical input latency test.
+
+**Stock 8 KiB passes** all 24 rows in each mode with 3,842 warm and 5,866 forced assertions, zero tape capture rejects. The maximum exercised scene uses **7,020 command bytes plus 576 bytes for unchanged DMA batching = 7,596 bytes**. The old 6 KiB tests sampled less demanding screens.
+
+**Stock 6 KiB fails** at the first maximum-density dark owner-A case, viewport 16, in warm and forced results. The preceding ordinary rows match. The original path transfers 230 pieces and its full framebuffer hash is e43cf554f5aafe7d. The 6 KiB tape rejects the capture; only 100 transfer receipts and a different framebuffer hash f4480089bf652ee7 remain. This is actual missing display output, not a projected memory argument or a cache-only difference. A 7.5 KiB cap would leave only 84 bytes of observed slack and is not proved safe. Keep 8 KiB as production behavior until dense cases fit without loss and integrated native display/audio timing are verified. Do not promote the 6 KiB candidate based on previously passing Clip or playback controls.

@@ -1,0 +1,55 @@
+--- a/firmware/src/dsp/s1c/s1u.c
++++ b/firmware/src/dsp/s1c/s1u.c
+@@ -307,6 +307,34 @@
+ #define phaser_stage_cos cosf
+ #endif
+ 
++#if DNBOX_DIAG_S1_PHASER_PAIR && DNBOX_DIAG_S1_PHASER_GUARD_TILE && defined(S1C_FASTMATH)
++/* The two independent Horner chains preserve the original rounding
++ * and share the same coefficient loads. Return in the two result words. */
++typedef union { uint64_t word; float ch[2]; } s1_phase_pair;
++#ifdef X0X_HOST
++unsigned dnbox_phaser_pair_calls;
++#endif
++static __attribute__((noinline, minsize))
++FM1_RENDER_CODE(phase_sin2) uint64_t phase_sin2(float x, float y)
++{
++#ifdef X0X_HOST
++    __atomic_fetch_add(&dnbox_phaser_pair_calls, 1u, __ATOMIC_RELAXED);
++#endif
++    const float x2=x*x, y2=y*y;
++    float px=1.345176048e-10f, py=1.345176048e-10f;
++#define S1_PHASE_POLY(k) do { px=fm_mac_add((k),px,x2); py=fm_mac_add((k),py,y2); } while (0)
++    S1_PHASE_POLY(-2.467706523e-08f);
++    S1_PHASE_POLY(2.752946668e-06f);
++    S1_PHASE_POLY(-1.984015614e-04f);
++    S1_PHASE_POLY(8.333310417e-03f);
++    S1_PHASE_POLY(-1.666666459e-01f);
++    S1_PHASE_POLY(9.999999946e-01f);
++#undef S1_PHASE_POLY
++    s1_phase_pair p={.ch={px*x,py*y}};
++    return p.word;
++}
++#endif
++
+ /* ---- phaser ---- */
+ static float phaser_ch(float r[4][3], float *fb, float in, float lfo, float f4, float f5, float fbk, float sr)
+ {
+@@ -321,10 +349,17 @@
+      * So use the already-existing reduced-angle branch without retesting
+      * it four times. Out-of-range and nonfinite inputs use the old path. */
+     if (sr == 44100.0f && w >= 600.0f && w <= 5200.0f) {
++#if DNBOX_DIAG_S1_PHASER_PAIR
++        const s1_phase_pair a={.word=phase_sin2(1.5f*w/sr+0.5f*FM_PI,2.25f*w/sr+0.5f*FM_PI)};
++        const s1_phase_pair b={.word=phase_sin2(3.375f*w/sr+0.5f*FM_PI,5.0625f*w/sr+0.5f*FM_PI)};
++        t[0] = r[0][1] * a.ch[0]; t[1] = r[1][1] * a.ch[1];
++        t[2] = r[2][1] * b.ch[0]; t[3] = r[3][1] * b.ch[1];
++#else
+         t[0] = r[0][1] * fm_sin_pi(1.5f * w / sr + 0.5f * FM_PI);
+         t[1] = r[1][1] * fm_sin_pi(2.25f * w / sr + 0.5f * FM_PI);
+         t[2] = r[2][1] * fm_sin_pi(3.375f * w / sr + 0.5f * FM_PI);
+         t[3] = r[3][1] * fm_sin_pi(5.0625f * w / sr + 0.5f * FM_PI);
++#endif
+     } else
+ #endif
+     {

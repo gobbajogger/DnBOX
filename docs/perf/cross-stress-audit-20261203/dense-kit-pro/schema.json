@@ -1,0 +1,432 @@
+[
+  {
+    "name": "stage",
+    "addr": 29604084,
+    "width": 4
+  },
+  {
+    "name": "stage_arg",
+    "addr": 29604080,
+    "width": 4
+  },
+  {
+    "name": "job_mask",
+    "addr": 29603316,
+    "width": 1
+  },
+  {
+    "name": "run_job_delta",
+    "addr": 29697932,
+    "width": 4
+  },
+  {
+    "name": "s1_hot_delta",
+    "addr": 29697940,
+    "width": 4
+  },
+  {
+    "name": "909_bd",
+    "addr": 29772248,
+    "width": 4
+  },
+  {
+    "name": "909_sd",
+    "addr": 29772684,
+    "width": 4
+  },
+  {
+    "name": "909_lt",
+    "addr": 29774308,
+    "width": 4
+  },
+  {
+    "name": "909_mt",
+    "addr": 29774600,
+    "width": 4
+  },
+  {
+    "name": "909_ht",
+    "addr": 29774892,
+    "width": 4
+  },
+  {
+    "name": "909_rs",
+    "addr": 29775116,
+    "width": 4
+  },
+  {
+    "name": "909_cp",
+    "addr": 29775340,
+    "width": 4
+  },
+  {
+    "name": "909_ch",
+    "addr": 29775428,
+    "width": 4
+  },
+  {
+    "name": "909_oh",
+    "addr": 29775564,
+    "width": 4
+  },
+  {
+    "name": "909_cr",
+    "addr": 29775700,
+    "width": 4
+  },
+  {
+    "name": "909_rd",
+    "addr": 29775836,
+    "width": 4
+  },
+  {
+    "name": "808_bd",
+    "addr": 29781016,
+    "width": 1
+  },
+  {
+    "name": "808_sd",
+    "addr": 29781160,
+    "width": 1
+  },
+  {
+    "name": "808_lt",
+    "addr": 29781260,
+    "width": 1
+  },
+  {
+    "name": "808_mt",
+    "addr": 29781360,
+    "width": 1
+  },
+  {
+    "name": "808_ht",
+    "addr": 29781460,
+    "width": 1
+  },
+  {
+    "name": "808_rs",
+    "addr": 29781653,
+    "width": 1
+  },
+  {
+    "name": "808_cl",
+    "addr": 29781700,
+    "width": 1
+  },
+  {
+    "name": "808_cp",
+    "addr": 29781816,
+    "width": 1
+  },
+  {
+    "name": "808_ma",
+    "addr": 29781877,
+    "width": 1
+  },
+  {
+    "name": "808_cb",
+    "addr": 29782100,
+    "width": 1
+  },
+  {
+    "name": "808_cy",
+    "addr": 29782693,
+    "width": 1
+  },
+  {
+    "name": "808_ch",
+    "addr": 29782259,
+    "width": 1
+  },
+  {
+    "name": "808_oh",
+    "addr": 29782415,
+    "width": 1
+  },
+  {
+    "name": "brk_running",
+    "addr": 29807344,
+    "width": 1
+  },
+  {
+    "name": "brk_cur",
+    "addr": 29807320,
+    "width": 1
+  },
+  {
+    "name": "brk_st_slice",
+    "addr": 29807460,
+    "width": 1
+  },
+  {
+    "name": "brk_v0_on",
+    "addr": 29805144,
+    "width": 1
+  },
+  {
+    "name": "brk_v0_snap",
+    "addr": 29805148,
+    "width": 4
+  },
+  {
+    "name": "brk_v0_pos",
+    "addr": 29805152,
+    "width": 4
+  },
+  {
+    "name": "brk_v0_g",
+    "addr": 29805176,
+    "width": 4
+  },
+  {
+    "name": "brk_v1_on",
+    "addr": 29806232,
+    "width": 1
+  },
+  {
+    "name": "brk_v1_snap",
+    "addr": 29806236,
+    "width": 4
+  },
+  {
+    "name": "brk_v1_pos",
+    "addr": 29806240,
+    "width": 4
+  },
+  {
+    "name": "brk_v1_g",
+    "addr": 29806264,
+    "width": 4
+  },
+  {
+    "name": "v0_0_root",
+    "addr": 29762100,
+    "width": 1
+  },
+  {
+    "name": "v0_0_stage",
+    "addr": 29762101,
+    "width": 1
+  },
+  {
+    "name": "v0_1_root",
+    "addr": 29762284,
+    "width": 1
+  },
+  {
+    "name": "v0_1_stage",
+    "addr": 29762285,
+    "width": 1
+  },
+  {
+    "name": "v0_2_root",
+    "addr": 29762468,
+    "width": 1
+  },
+  {
+    "name": "v0_2_stage",
+    "addr": 29762469,
+    "width": 1
+  },
+  {
+    "name": "v0_3_root",
+    "addr": 29762652,
+    "width": 1
+  },
+  {
+    "name": "v0_3_stage",
+    "addr": 29762653,
+    "width": 1
+  },
+  {
+    "name": "v0_4_root",
+    "addr": 29762836,
+    "width": 1
+  },
+  {
+    "name": "v0_4_stage",
+    "addr": 29762837,
+    "width": 1
+  },
+  {
+    "name": "v0_5_root",
+    "addr": 29763020,
+    "width": 1
+  },
+  {
+    "name": "v0_5_stage",
+    "addr": 29763021,
+    "width": 1
+  },
+  {
+    "name": "v1_0_root",
+    "addr": 29767444,
+    "width": 1
+  },
+  {
+    "name": "v1_0_stage",
+    "addr": 29767445,
+    "width": 1
+  },
+  {
+    "name": "v1_1_root",
+    "addr": 29767628,
+    "width": 1
+  },
+  {
+    "name": "v1_1_stage",
+    "addr": 29767629,
+    "width": 1
+  },
+  {
+    "name": "v1_2_root",
+    "addr": 29767812,
+    "width": 1
+  },
+  {
+    "name": "v1_2_stage",
+    "addr": 29767813,
+    "width": 1
+  },
+  {
+    "name": "v1_3_root",
+    "addr": 29767996,
+    "width": 1
+  },
+  {
+    "name": "v1_3_stage",
+    "addr": 29767997,
+    "width": 1
+  },
+  {
+    "name": "v1_4_root",
+    "addr": 29768180,
+    "width": 1
+  },
+  {
+    "name": "v1_4_stage",
+    "addr": 29768181,
+    "width": 1
+  },
+  {
+    "name": "v1_5_root",
+    "addr": 29768364,
+    "width": 1
+  },
+  {
+    "name": "v1_5_stage",
+    "addr": 29768365,
+    "width": 1
+  },
+  {
+    "name": "hit0_0",
+    "addr": 29606828,
+    "width": 4
+  },
+  {
+    "name": "hit0_1",
+    "addr": 29606832,
+    "width": 4
+  },
+  {
+    "name": "hit0_2",
+    "addr": 29606836,
+    "width": 4
+  },
+  {
+    "name": "hit0_3",
+    "addr": 29606840,
+    "width": 4
+  },
+  {
+    "name": "hit0_4",
+    "addr": 29606844,
+    "width": 4
+  },
+  {
+    "name": "hit0_5",
+    "addr": 29606848,
+    "width": 4
+  },
+  {
+    "name": "hit0_6",
+    "addr": 29606852,
+    "width": 4
+  },
+  {
+    "name": "hit0_7",
+    "addr": 29606856,
+    "width": 4
+  },
+  {
+    "name": "hit0_8",
+    "addr": 29606860,
+    "width": 4
+  },
+  {
+    "name": "hit0_9",
+    "addr": 29606864,
+    "width": 4
+  },
+  {
+    "name": "hit0_10",
+    "addr": 29606868,
+    "width": 4
+  },
+  {
+    "name": "hit1_0",
+    "addr": 29606872,
+    "width": 4
+  },
+  {
+    "name": "hit1_1",
+    "addr": 29606876,
+    "width": 4
+  },
+  {
+    "name": "hit1_2",
+    "addr": 29606880,
+    "width": 4
+  },
+  {
+    "name": "hit1_3",
+    "addr": 29606884,
+    "width": 4
+  },
+  {
+    "name": "hit1_4",
+    "addr": 29606888,
+    "width": 4
+  },
+  {
+    "name": "hit1_5",
+    "addr": 29606892,
+    "width": 4
+  },
+  {
+    "name": "hit1_6",
+    "addr": 29606896,
+    "width": 4
+  },
+  {
+    "name": "hit1_7",
+    "addr": 29606900,
+    "width": 4
+  },
+  {
+    "name": "hit1_8",
+    "addr": 29606904,
+    "width": 4
+  },
+  {
+    "name": "hit1_9",
+    "addr": 29606908,
+    "width": 4
+  },
+  {
+    "name": "hit1_10",
+    "addr": 29606912,
+    "width": 4
+  }
+]

@@ -1,0 +1,1391 @@
+{
+  "canonical": {
+    "note52_decisions": [
+      {
+        "half": 320,
+        "in_audio": 0,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606044,
+        "tick": 12698129071,
+        "usb_due": 0
+      },
+      {
+        "half": 320,
+        "in_audio": 0,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606044,
+        "tick": 12698422547,
+        "usb_due": 0
+      },
+      {
+        "half": 320,
+        "in_audio": 0,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606044,
+        "tick": 12698706891,
+        "usb_due": 1
+      },
+      {
+        "half": 320,
+        "in_audio": 0,
+        "irq": 1,
+        "kind": "poll",
+        "pc": 33706542,
+        "tick": 12698709379,
+        "usb_due": 1
+      },
+      {
+        "half": 320,
+        "in_audio": 0,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606044,
+        "tick": 12698996260,
+        "usb_due": 0
+      },
+      {
+        "half": 320,
+        "in_audio": 0,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606044,
+        "tick": 12699283256,
+        "usb_due": 0
+      },
+      {
+        "half": 320,
+        "in_audio": 1,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606044,
+        "tick": 12699557014,
+        "usb_due": 0
+      },
+      {
+        "half": 320,
+        "in_audio": 1,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606044,
+        "tick": 12699842970,
+        "usb_due": 0
+      },
+      {
+        "half": 320,
+        "in_audio": 1,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606044,
+        "tick": 12700133489,
+        "usb_due": 1
+      },
+      {
+        "half": 320,
+        "in_audio": 1,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606044,
+        "tick": 12700416200,
+        "usb_due": 1
+      },
+      {
+        "half": 320,
+        "in_audio": 1,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606044,
+        "tick": 12700704175,
+        "usb_due": 1
+      },
+      {
+        "half": 320,
+        "in_audio": 1,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606044,
+        "tick": 12700992175,
+        "usb_due": 1
+      },
+      {
+        "half": 320,
+        "in_audio": 1,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606044,
+        "tick": 12722311585,
+        "usb_due": 1
+      }
+    ],
+    "notice": {
+      "48": {
+        "ack": {
+          "endpoint": 1,
+          "hex": "09913058",
+          "kind": "out",
+          "reply": "ack",
+          "sie_frame": 4406,
+          "tick": 12689281020,
+          "word": "09913058"
+        },
+        "dequeue": {
+          "addr": 29603552,
+          "cursor": 163840,
+          "half": 320,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 48,
+          "span": 1048064,
+          "tick": 12699375038,
+          "values": [
+            1479577865,
+            0,
+            2,
+            1
+          ]
+        },
+        "enqueue": {
+          "addr": 29603548,
+          "cursor": 163840,
+          "half": 320,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 48,
+          "span": 1048064,
+          "tick": 12690130318,
+          "values": [
+            1479577865,
+            0,
+            0,
+            1
+          ]
+        },
+        "host": {
+          "hex": "913058",
+          "kind": "host",
+          "requested_ms": 4405,
+          "requested_tick": 12686400000,
+          "tick": 12688430326
+        },
+        "out": [
+          {
+            "endpoint": 1,
+            "hex": "09913058",
+            "kind": "out",
+            "reply": "ack",
+            "sie_frame": 4406,
+            "tick": 12689281020,
+            "word": "09913058"
+          }
+        ],
+        "s1-key": {
+          "addr": 33624860,
+          "cursor": 163840,
+          "half": 320,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 48,
+          "span": 1048064,
+          "tick": 12699474683,
+          "values": [
+            29761160,
+            48,
+            88,
+            88
+          ]
+        }
+      },
+      "52": {
+        "ack": {
+          "endpoint": 1,
+          "hex": "09913458",
+          "kind": "out",
+          "reply": "ack",
+          "sie_frame": 4409,
+          "tick": 12697920003,
+          "word": "09913458"
+        },
+        "dequeue": {
+          "addr": 29603552,
+          "cursor": 163840,
+          "half": 320,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 52,
+          "span": 1048064,
+          "tick": 12699587549,
+          "values": [
+            1479840009,
+            1,
+            2,
+            2
+          ]
+        },
+        "enqueue": {
+          "addr": 29603548,
+          "cursor": 163840,
+          "half": 320,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 52,
+          "span": 1048064,
+          "tick": 12698753737,
+          "values": [
+            1479840009,
+            0,
+            1,
+            2
+          ]
+        },
+        "host": {
+          "hex": "913458",
+          "kind": "host",
+          "requested_ms": 4408,
+          "requested_tick": 12695040000,
+          "tick": 12696423992
+        },
+        "out": [
+          {
+            "endpoint": 1,
+            "hex": "09913458",
+            "kind": "out",
+            "reply": "ack",
+            "sie_frame": 4409,
+            "tick": 12697920003,
+            "word": "09913458"
+          }
+        ],
+        "s1-key": {
+          "addr": 33624860,
+          "cursor": 163840,
+          "half": 320,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 52,
+          "span": 1048064,
+          "tick": 12699591397,
+          "values": [
+            29761160,
+            52,
+            88,
+            88
+          ]
+        }
+      },
+      "55": {
+        "ack": {
+          "endpoint": 1,
+          "hex": "09913758",
+          "kind": "out",
+          "reply": "ack",
+          "sie_frame": 4412,
+          "tick": 12706560005,
+          "word": "09913758"
+        },
+        "dequeue": {
+          "addr": 29603552,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 55,
+          "span": 1048064,
+          "tick": 12732803197,
+          "values": [
+            1480036617,
+            2,
+            5,
+            3
+          ]
+        },
+        "enqueue": {
+          "addr": 29603548,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 55,
+          "span": 1048064,
+          "tick": 12724689635,
+          "values": [
+            1480036617,
+            2,
+            2,
+            3
+          ]
+        },
+        "host": {
+          "hex": "913758",
+          "kind": "host",
+          "requested_ms": 4411,
+          "requested_tick": 12703680000,
+          "tick": 12704053493
+        },
+        "out": [
+          {
+            "endpoint": 1,
+            "hex": "09913758",
+            "kind": "out",
+            "reply": "ack",
+            "sie_frame": 4412,
+            "tick": 12706560005,
+            "word": "09913758"
+          }
+        ],
+        "s1-key": {
+          "addr": 33624860,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 55,
+          "span": 1048064,
+          "tick": 12732891045,
+          "values": [
+            29761160,
+            55,
+            88,
+            88
+          ]
+        }
+      },
+      "59": {
+        "ack": {
+          "endpoint": 1,
+          "hex": "09913b5809913e58",
+          "kind": "out",
+          "reply": "ack",
+          "sie_frame": 4419,
+          "tick": 12726720001,
+          "word": "09913b58"
+        },
+        "dequeue": {
+          "addr": 29603552,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 59,
+          "span": 1048064,
+          "tick": 12732994775,
+          "values": [
+            1480298761,
+            3,
+            5,
+            4
+          ]
+        },
+        "enqueue": {
+          "addr": 29603548,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 59,
+          "span": 1048064,
+          "tick": 12727535117,
+          "values": [
+            1480298761,
+            2,
+            3,
+            4
+          ]
+        },
+        "host": {
+          "hex": "913b58",
+          "kind": "host",
+          "requested_ms": 4414,
+          "requested_tick": 12712320000,
+          "tick": 12712394420
+        },
+        "out": [
+          {
+            "endpoint": 1,
+            "hex": "09913b58",
+            "kind": "out",
+            "reply": "nak",
+            "sie_frame": 4415,
+            "tick": 12715200016,
+            "word": "09913b58"
+          },
+          {
+            "endpoint": 1,
+            "hex": "09913b58",
+            "kind": "out",
+            "reply": "nak",
+            "sie_frame": 4416,
+            "tick": 12718080008,
+            "word": "09913b58"
+          },
+          {
+            "endpoint": 1,
+            "hex": "09913b58",
+            "kind": "out",
+            "reply": "nak",
+            "sie_frame": 4417,
+            "tick": 12720960616,
+            "word": "09913b58"
+          },
+          {
+            "endpoint": 1,
+            "hex": "09913b5809913e58",
+            "kind": "out",
+            "reply": "nak",
+            "sie_frame": 4418,
+            "tick": 12723840047,
+            "word": "09913b58"
+          },
+          {
+            "endpoint": 1,
+            "hex": "09913b5809913e58",
+            "kind": "out",
+            "reply": "ack",
+            "sie_frame": 4419,
+            "tick": 12726720001,
+            "word": "09913b58"
+          }
+        ],
+        "s1-key": {
+          "addr": 33624860,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 59,
+          "span": 1048064,
+          "tick": 12732998623,
+          "values": [
+            29761160,
+            59,
+            88,
+            88
+          ]
+        }
+      },
+      "62": {
+        "ack": {
+          "endpoint": 1,
+          "hex": "09913b5809913e58",
+          "kind": "out",
+          "reply": "ack",
+          "sie_frame": 4419,
+          "tick": 12726720001,
+          "word": "09913e58"
+        },
+        "dequeue": {
+          "addr": 29603552,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 62,
+          "span": 1048064,
+          "tick": 12733051088,
+          "values": [
+            1480495369,
+            4,
+            5,
+            5
+          ]
+        },
+        "enqueue": {
+          "addr": 29603548,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 62,
+          "span": 1048064,
+          "tick": 12727539189,
+          "values": [
+            1480495369,
+            2,
+            4,
+            5
+          ]
+        },
+        "host": {
+          "hex": "913e58",
+          "kind": "host",
+          "requested_ms": 4417,
+          "requested_tick": 12720960000,
+          "tick": 12721883420
+        },
+        "out": [
+          {
+            "endpoint": 1,
+            "hex": "09913b5809913e58",
+            "kind": "out",
+            "reply": "nak",
+            "sie_frame": 4418,
+            "tick": 12723840047,
+            "word": "09913e58"
+          },
+          {
+            "endpoint": 1,
+            "hex": "09913b5809913e58",
+            "kind": "out",
+            "reply": "ack",
+            "sie_frame": 4419,
+            "tick": 12726720001,
+            "word": "09913e58"
+          }
+        ],
+        "s1-key": {
+          "addr": 33624860,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 62,
+          "span": 1048064,
+          "tick": 12733054936,
+          "values": [
+            29761160,
+            62,
+            88,
+            88
+          ]
+        }
+      },
+      "65": {
+        "ack": {
+          "endpoint": 1,
+          "hex": "09914158",
+          "kind": "out",
+          "reply": "ack",
+          "sie_frame": 4421,
+          "tick": 12732480005,
+          "word": "09914158"
+        },
+        "dequeue": {
+          "addr": 29603552,
+          "cursor": 164864,
+          "half": 322,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 65,
+          "span": 1048064,
+          "tick": 12766209757,
+          "values": [
+            1480691977,
+            5,
+            6,
+            6
+          ]
+        },
+        "enqueue": {
+          "addr": 29603548,
+          "cursor": 164864,
+          "half": 322,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 65,
+          "span": 1048064,
+          "tick": 12761267821,
+          "values": [
+            1480691977,
+            5,
+            5,
+            6
+          ]
+        },
+        "host": {
+          "hex": "914158",
+          "kind": "host",
+          "requested_ms": 4420,
+          "requested_tick": 12729600000,
+          "tick": 12730795240
+        },
+        "out": [
+          {
+            "endpoint": 1,
+            "hex": "09914158",
+            "kind": "out",
+            "reply": "ack",
+            "sie_frame": 4421,
+            "tick": 12732480005,
+            "word": "09914158"
+          }
+        ],
+        "s1-key": {
+          "addr": 33624860,
+          "cursor": 164864,
+          "half": 322,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 65,
+          "span": 1048064,
+          "tick": 12766292805,
+          "values": [
+            29761160,
+            65,
+            88,
+            88
+          ]
+        }
+      }
+    },
+    "provenance": {
+      "flash.bin": "caa42819081f95f3b1c599acf9fffe5ab43882466cf3c4363a5716f5b52d1d38",
+      "pcm-comparison.json": "367a56d9077af6f3187fc56b3f5ee72604646c72afa83d7a0b3ae018cd01cf27",
+      "run.log": "bfcdc9703a7f5f3814ab761b4816c86749589748e7cefda4104434978c6f8676"
+    },
+    "same_image_score": {
+      "arm": 2003816655,
+      "cadence": "392c30e4174f572ba60ac0019c1824f2cdc8147134f356a930f0e9398bf3b0a4",
+      "dma": {
+        "dma_failed_edge_count": 0,
+        "dma_first_failed_edge": null,
+        "dma_incomplete_refills": 0,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 0,
+        "dma_refill_verified": true,
+        "dma_scored_halves": 671,
+        "dma_traced_halves": 673,
+        "failed_edges": []
+      },
+      "dma_sha": "d5bf37efd6850c16112a17686f7b8ff19f49c84aae693ce4a812d00a48e1c1d7",
+      "elf": "41f29824c6a676bfd965fdd4ffc96741bfc2f43a39001e10483aeff5c04d7f80",
+      "guard": 0,
+      "input": "c5cad12c530234d026b74142b873b97c9893ba0a2cc97d5e3388e8a73f952212",
+      "nor_sha": "caa42819081f95f3b1c599acf9fffe5ab43882466cf3c4363a5716f5b52d1d38",
+      "nor_unchanged": true,
+      "package": "5761979947f7397d8fa5d58521ead1b52b93df986f9fce72f6a60f7c7fe229a3",
+      "pcm": "5d3dd0824b55dd783f1a2ad39a3f95098c240e8a3b525e8cec4cfed83e860e4a",
+      "peak_us": 10095,
+      "project_regions": "1a38bfb10c592528a4c7807722a78e2d96227a867c52abbb784d430be2627f1e",
+      "ram_sha": "977b62309264ff1b15facf8311394fb8550e0a4be30e6a0945aad7cd2dc1ceb0",
+      "sent_rows": 6,
+      "xrun": 0
+    },
+    "traced_input": "c5cad12c530234d026b74142b873b97c9893ba0a2cc97d5e3388e8a73f952212",
+    "usb_observer": {
+      "dropped": 0,
+      "events": 337,
+      "window_ticks": [
+        12683520000,
+        12769920000
+      ]
+    }
+  },
+  "scalar": {
+    "note52_decisions": [
+      {
+        "half": 320,
+        "in_audio": 0,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606004,
+        "tick": 12698161253,
+        "usb_due": 0
+      },
+      {
+        "half": 320,
+        "in_audio": 0,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606004,
+        "tick": 12698453724,
+        "usb_due": 0
+      },
+      {
+        "half": 320,
+        "in_audio": 0,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606004,
+        "tick": 12698744585,
+        "usb_due": 1
+      },
+      {
+        "half": 320,
+        "in_audio": 0,
+        "irq": 1,
+        "kind": "poll",
+        "pc": 33706502,
+        "tick": 12698747073,
+        "usb_due": 1
+      },
+      {
+        "half": 320,
+        "in_audio": 0,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606004,
+        "tick": 12699023885,
+        "usb_due": 0
+      },
+      {
+        "half": 320,
+        "in_audio": 0,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606004,
+        "tick": 12699316747,
+        "usb_due": 0
+      },
+      {
+        "half": 320,
+        "in_audio": 1,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606004,
+        "tick": 12699587859,
+        "usb_due": 0
+      },
+      {
+        "half": 320,
+        "in_audio": 1,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606004,
+        "tick": 12699877006,
+        "usb_due": 0
+      },
+      {
+        "half": 320,
+        "in_audio": 1,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606004,
+        "tick": 12700169151,
+        "usb_due": 1
+      },
+      {
+        "half": 320,
+        "in_audio": 1,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606004,
+        "tick": 12700449445,
+        "usb_due": 1
+      },
+      {
+        "half": 320,
+        "in_audio": 1,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606004,
+        "tick": 12700737415,
+        "usb_due": 1
+      },
+      {
+        "half": 320,
+        "in_audio": 1,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606004,
+        "tick": 12701025416,
+        "usb_due": 1
+      },
+      {
+        "half": 321,
+        "in_audio": 0,
+        "irq": 1,
+        "kind": "gate",
+        "pc": 33606004,
+        "tick": 12722337485,
+        "usb_due": 1
+      },
+      {
+        "half": 321,
+        "in_audio": 0,
+        "irq": 1,
+        "kind": "poll",
+        "pc": 33706502,
+        "tick": 12722339973,
+        "usb_due": 1
+      }
+    ],
+    "notice": {
+      "48": {
+        "ack": {
+          "endpoint": 1,
+          "hex": "09913058",
+          "kind": "out",
+          "reply": "ack",
+          "sie_frame": 4406,
+          "tick": 12689280018,
+          "word": "09913058"
+        },
+        "dequeue": {
+          "addr": 29603552,
+          "cursor": 163840,
+          "half": 320,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 48,
+          "span": 1048064,
+          "tick": 12699415657,
+          "values": [
+            1479577865,
+            0,
+            1,
+            1
+          ]
+        },
+        "enqueue": {
+          "addr": 29603548,
+          "cursor": 163840,
+          "half": 320,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 48,
+          "span": 1048064,
+          "tick": 12690147834,
+          "values": [
+            1479577865,
+            0,
+            0,
+            1
+          ]
+        },
+        "host": {
+          "hex": "913058",
+          "kind": "host",
+          "requested_ms": 4405,
+          "requested_tick": 12686400000,
+          "tick": 12687076308
+        },
+        "out": [
+          {
+            "endpoint": 1,
+            "hex": "09913058",
+            "kind": "out",
+            "reply": "ack",
+            "sie_frame": 4406,
+            "tick": 12689280018,
+            "word": "09913058"
+          }
+        ],
+        "s1-key": {
+          "addr": 33624820,
+          "cursor": 163840,
+          "half": 320,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 48,
+          "span": 1048064,
+          "tick": 12699510502,
+          "values": [
+            29761160,
+            48,
+            88,
+            88
+          ]
+        }
+      },
+      "52": {
+        "ack": {
+          "endpoint": 1,
+          "hex": "09913458",
+          "kind": "out",
+          "reply": "ack",
+          "sie_frame": 4410,
+          "tick": 12700800022,
+          "word": "09913458"
+        },
+        "dequeue": {
+          "addr": 29603552,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 52,
+          "span": 1048064,
+          "tick": 12732848440,
+          "values": [
+            1479840009,
+            1,
+            5,
+            2
+          ]
+        },
+        "enqueue": {
+          "addr": 29603548,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 52,
+          "span": 1048064,
+          "tick": 12722405931,
+          "values": [
+            1479840009,
+            1,
+            1,
+            2
+          ]
+        },
+        "host": {
+          "hex": "913458",
+          "kind": "host",
+          "requested_ms": 4408,
+          "requested_tick": 12695040000,
+          "tick": 12698543504
+        },
+        "out": [
+          {
+            "endpoint": 1,
+            "hex": "09913458",
+            "kind": "out",
+            "reply": "ack",
+            "sie_frame": 4410,
+            "tick": 12700800022,
+            "word": "09913458"
+          }
+        ],
+        "s1-key": {
+          "addr": 33624820,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 52,
+          "span": 1048064,
+          "tick": 12732921888,
+          "values": [
+            29761160,
+            52,
+            88,
+            88
+          ]
+        }
+      },
+      "55": {
+        "ack": {
+          "endpoint": 1,
+          "hex": "0991375809913b5809913e58",
+          "kind": "out",
+          "reply": "ack",
+          "sie_frame": 4418,
+          "tick": 12723840001,
+          "word": "09913758"
+        },
+        "dequeue": {
+          "addr": 29603552,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 55,
+          "span": 1048064,
+          "tick": 12733030285,
+          "values": [
+            1480036617,
+            2,
+            5,
+            3
+          ]
+        },
+        "enqueue": {
+          "addr": 29603548,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 55,
+          "span": 1048064,
+          "tick": 12724672037,
+          "values": [
+            1480036617,
+            1,
+            2,
+            3
+          ]
+        },
+        "host": {
+          "hex": "913758",
+          "kind": "host",
+          "requested_ms": 4411,
+          "requested_tick": 12703680000,
+          "tick": 12704721035
+        },
+        "out": [
+          {
+            "endpoint": 1,
+            "hex": "09913758",
+            "kind": "out",
+            "reply": "nak",
+            "sie_frame": 4412,
+            "tick": 12706560000,
+            "word": "09913758"
+          },
+          {
+            "endpoint": 1,
+            "hex": "09913758",
+            "kind": "out",
+            "reply": "nak",
+            "sie_frame": 4413,
+            "tick": 12709440030,
+            "word": "09913758"
+          },
+          {
+            "endpoint": 1,
+            "hex": "09913758",
+            "kind": "out",
+            "reply": "nak",
+            "sie_frame": 4414,
+            "tick": 12712320044,
+            "word": "09913758"
+          },
+          {
+            "endpoint": 1,
+            "hex": "0991375809913b58",
+            "kind": "out",
+            "reply": "nak",
+            "sie_frame": 4415,
+            "tick": 12715200005,
+            "word": "09913758"
+          },
+          {
+            "endpoint": 1,
+            "hex": "0991375809913b58",
+            "kind": "out",
+            "reply": "nak",
+            "sie_frame": 4416,
+            "tick": 12718080004,
+            "word": "09913758"
+          },
+          {
+            "endpoint": 1,
+            "hex": "0991375809913b58",
+            "kind": "out",
+            "reply": "nak",
+            "sie_frame": 4417,
+            "tick": 12720960050,
+            "word": "09913758"
+          },
+          {
+            "endpoint": 1,
+            "hex": "0991375809913b5809913e58",
+            "kind": "out",
+            "reply": "ack",
+            "sie_frame": 4418,
+            "tick": 12723840001,
+            "word": "09913758"
+          }
+        ],
+        "s1-key": {
+          "addr": 33624820,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 55,
+          "span": 1048064,
+          "tick": 12733034133,
+          "values": [
+            29761160,
+            55,
+            88,
+            88
+          ]
+        }
+      },
+      "59": {
+        "ack": {
+          "endpoint": 1,
+          "hex": "0991375809913b5809913e58",
+          "kind": "out",
+          "reply": "ack",
+          "sie_frame": 4418,
+          "tick": 12723840001,
+          "word": "09913b58"
+        },
+        "dequeue": {
+          "addr": 29603552,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 59,
+          "span": 1048064,
+          "tick": 12733086465,
+          "values": [
+            1480298761,
+            3,
+            5,
+            4
+          ]
+        },
+        "enqueue": {
+          "addr": 29603548,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 59,
+          "span": 1048064,
+          "tick": 12724673709,
+          "values": [
+            1480298761,
+            1,
+            3,
+            4
+          ]
+        },
+        "host": {
+          "hex": "913b58",
+          "kind": "host",
+          "requested_ms": 4414,
+          "requested_tick": 12712320000,
+          "tick": 12712356823
+        },
+        "out": [
+          {
+            "endpoint": 1,
+            "hex": "0991375809913b58",
+            "kind": "out",
+            "reply": "nak",
+            "sie_frame": 4415,
+            "tick": 12715200005,
+            "word": "09913b58"
+          },
+          {
+            "endpoint": 1,
+            "hex": "0991375809913b58",
+            "kind": "out",
+            "reply": "nak",
+            "sie_frame": 4416,
+            "tick": 12718080004,
+            "word": "09913b58"
+          },
+          {
+            "endpoint": 1,
+            "hex": "0991375809913b58",
+            "kind": "out",
+            "reply": "nak",
+            "sie_frame": 4417,
+            "tick": 12720960050,
+            "word": "09913b58"
+          },
+          {
+            "endpoint": 1,
+            "hex": "0991375809913b5809913e58",
+            "kind": "out",
+            "reply": "ack",
+            "sie_frame": 4418,
+            "tick": 12723840001,
+            "word": "09913b58"
+          }
+        ],
+        "s1-key": {
+          "addr": 33624820,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 59,
+          "span": 1048064,
+          "tick": 12733090313,
+          "values": [
+            29761160,
+            59,
+            88,
+            88
+          ]
+        }
+      },
+      "62": {
+        "ack": {
+          "endpoint": 1,
+          "hex": "0991375809913b5809913e58",
+          "kind": "out",
+          "reply": "ack",
+          "sie_frame": 4418,
+          "tick": 12723840001,
+          "word": "09913e58"
+        },
+        "dequeue": {
+          "addr": 29603552,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 62,
+          "span": 1048064,
+          "tick": 12733142778,
+          "values": [
+            1480495369,
+            4,
+            5,
+            5
+          ]
+        },
+        "enqueue": {
+          "addr": 29603548,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 62,
+          "span": 1048064,
+          "tick": 12724675381,
+          "values": [
+            1480495369,
+            1,
+            4,
+            5
+          ]
+        },
+        "host": {
+          "hex": "913e58",
+          "kind": "host",
+          "requested_ms": 4417,
+          "requested_tick": 12720960000,
+          "tick": 12722354541
+        },
+        "out": [
+          {
+            "endpoint": 1,
+            "hex": "0991375809913b5809913e58",
+            "kind": "out",
+            "reply": "ack",
+            "sie_frame": 4418,
+            "tick": 12723840001,
+            "word": "09913e58"
+          }
+        ],
+        "s1-key": {
+          "addr": 33624820,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 62,
+          "span": 1048064,
+          "tick": 12733146626,
+          "values": [
+            29761160,
+            62,
+            88,
+            88
+          ]
+        }
+      },
+      "65": {
+        "ack": {
+          "endpoint": 1,
+          "hex": "09914158",
+          "kind": "out",
+          "reply": "ack",
+          "sie_frame": 4421,
+          "tick": 12732480005,
+          "word": "09914158"
+        },
+        "dequeue": {
+          "addr": 29603552,
+          "cursor": 164864,
+          "half": 322,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 65,
+          "span": 1048064,
+          "tick": 12766245417,
+          "values": [
+            1480691977,
+            5,
+            6,
+            6
+          ]
+        },
+        "enqueue": {
+          "addr": 29603548,
+          "cursor": 164864,
+          "half": 322,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 65,
+          "span": 1048064,
+          "tick": 12761288295,
+          "values": [
+            1480691977,
+            5,
+            5,
+            6
+          ]
+        },
+        "host": {
+          "hex": "914158",
+          "kind": "host",
+          "requested_ms": 4420,
+          "requested_tick": 12729600000,
+          "tick": 12731128610
+        },
+        "out": [
+          {
+            "endpoint": 1,
+            "hex": "09914158",
+            "kind": "out",
+            "reply": "ack",
+            "sie_frame": 4421,
+            "tick": 12732480005,
+            "word": "09914158"
+          }
+        ],
+        "s1-key": {
+          "addr": 33624820,
+          "cursor": 164864,
+          "half": 322,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 65,
+          "span": 1048064,
+          "tick": 12766314065,
+          "values": [
+            29761160,
+            65,
+            88,
+            88
+          ]
+        }
+      }
+    },
+    "provenance": {
+      "flash.bin": "701af93025f314daa75aa98976b4fb08a7543f7a578a5d651abdf0d6579f5128",
+      "pcm-comparison.json": "b7b0944e6393a627ece6f87fbacb4d999933588b3541d96de33a45c093c873b4",
+      "run.log": "03e2ecb53e12328c06fc4479191106ceeebf346f24632b6ba08343cbdbf11e44"
+    },
+    "same_image_score": {
+      "arm": 2003849894,
+      "cadence": "392c30e4174f572ba60ac0019c1824f2cdc8147134f356a930f0e9398bf3b0a4",
+      "dma": {
+        "dma_failed_edge_count": 0,
+        "dma_first_failed_edge": null,
+        "dma_incomplete_refills": 0,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 0,
+        "dma_refill_verified": true,
+        "dma_scored_halves": 671,
+        "dma_traced_halves": 673,
+        "failed_edges": []
+      },
+      "dma_sha": "0cacc8f8faabe57d8cfae8c90aa384a2143665e1ad673325693bb9e186454204",
+      "elf": "fcba9eceee1c1f2afd76c00c4dcc6d2071058ecd4598593b18f74a767d9202b2",
+      "guard": 0,
+      "input": "c5cad12c530234d026b74142b873b97c9893ba0a2cc97d5e3388e8a73f952212",
+      "nor_sha": "701af93025f314daa75aa98976b4fb08a7543f7a578a5d651abdf0d6579f5128",
+      "nor_unchanged": true,
+      "package": "960ee990253790284b57e17d562578a64eaea47c58364e3a835ccd33c66e3519",
+      "pcm": "cc5da39e7b8c38bc44ef19ed24aa94bb0e6fe3b40bc3d0955638a3c26f3831fe",
+      "peak_us": 10035,
+      "project_regions": "1a38bfb10c592528a4c7807722a78e2d96227a867c52abbb784d430be2627f1e",
+      "ram_sha": "cc76c34d321e6504c286f42457c83cfd9534df38a9147f4dabe23513029b6ccc",
+      "sent_rows": 6,
+      "xrun": 0
+    },
+    "traced_input": "c5cad12c530234d026b74142b873b97c9893ba0a2cc97d5e3388e8a73f952212",
+    "usb_observer": {
+      "dropped": 0,
+      "events": 339,
+      "window_ticks": [
+        12683520000,
+        12769920000
+      ]
+    }
+  }
+}

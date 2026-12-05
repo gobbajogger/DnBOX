@@ -1,0 +1,60 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -350,15 +350,8 @@
+     if (u >= 1.0f) u -= 1.0f;
+     return blep(u, dt);
+ }
+-static inline __attribute__((always_inline)) float shape_kind0(float f, float t, float dt)
++static __attribute__((noinline)) S1_GENERIC_CODE(shape_kind0_correction) float shape_kind0_correction(float t, float dt, float sq)
+ {
+-    const int low = t < 0.5f;
+-    const float tri = low ? 4.0f * t - 1.0f : 3.0f - 4.0f * t;
+-    if (!(f > 0.0f)) return tri;
+-#ifdef X0X_HOST
+-    __atomic_add_fetch(&s1c_blep_kind0_ticks, 1u, __ATOMIC_RELAXED);
+-#endif
+-    float sq = low ? -1.0f : 1.0f;
+     /* In the middle half, the phase edge has no correction. Outside
+      * that half, the original rounded shifted phase is in [1/4,3/4],
+      * so its edge has no correction. Both inclusions hold at dt=1/4.
+@@ -379,6 +372,18 @@
+         const float b = blep(t, dt);
+         sq += square_shift_blep(t, dt) - b;
+     }
++    return sq;
++}
++static inline __attribute__((always_inline)) float shape_kind0(float f, float t, float dt, int quiet)
++{
++    const int low = t < 0.5f;
++    const float tri = low ? 4.0f * t - 1.0f : 3.0f - 4.0f * t;
++    if (!(f > 0.0f)) return tri;
++#ifdef X0X_HOST
++    __atomic_add_fetch(&s1c_blep_kind0_ticks, 1u, __ATOMIC_RELAXED);
++#endif
++    float sq = low ? -1.0f : 1.0f;
++    if (!quiet) sq = shape_kind0_correction(t, dt, sq);
+     return tri + f * (sq - tri);
+ }
+ #endif
+@@ -387,7 +392,7 @@
+ {
+ #if DNBOX_DIAG_S1_BLEP_KIND0
+ #if !DNBOX_DIAG_S1_DIRECT_KIND0
+-    if (k == 0) return shape_kind0(f, t, dt);
++    if (k == 0) return shape_kind0(f, t, dt, 0);
+ #endif
+ #else
+     if (k == 0 && !(f > 0.0f))
+@@ -489,7 +494,11 @@
+     float y;
+     if (bl) {
+ #if DNBOX_DIAG_S1_DIRECT_KIND0 && DNBOX_DIAG_S1_BLEP_KIND0
+-        if (k == 0) y = shape_kind0(f, t, dt);
++        if (__builtin_expect(k == 0, 1)) {
++            const uint32_t rad = (step + 1024u) << 1;
++            const int quiet = step <= (1u << 28) && ((*ph << 1) + rad) > (rad << 1);
++            y = shape_kind0(f, t, dt, quiet);
++        }
+         else
+ #endif
+ #if DNBOX_DIAG_S1_INTEDGE

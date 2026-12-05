@@ -1,0 +1,22 @@
+[
+  {
+    "decimated_updates": 256,
+    "taps": 1024,
+    "uncommitted_reads": 0,
+    "exp_sentinel_tests": 1024,
+    "executed_committed_mantissa_reads": 1024,
+    "stage_writes": 1024,
+    "reads_lowpass_us": 140.375,
+    "commit_us": 236.867
+  },
+  {
+    "decimated_updates": 256,
+    "taps": 1024,
+    "uncommitted_reads": 0,
+    "exp_sentinel_tests": 1024,
+    "executed_committed_mantissa_reads": 1024,
+    "stage_writes": 1024,
+    "reads_lowpass_us": 140.375,
+    "commit_us": 236.867
+  }
+]

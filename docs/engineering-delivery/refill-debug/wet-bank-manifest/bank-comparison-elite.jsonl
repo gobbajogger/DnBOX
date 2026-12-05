@@ -1,0 +1,2 @@
+{"model": "elite", "programs": [863, 637], "independent_misses": [299, 256], "matched_full_frames": 1, "earliest_matched": {"frame": 184832, "forward_us": 13040, "mirror_us": 12492, "difference_us": 548}}
+{"model": "elite", "programs": [270, 627], "independent_misses": [296, 241], "matched_full_frames": 1, "earliest_matched": {"frame": 185344, "forward_us": 12914, "mirror_us": 12595, "difference_us": 319}}

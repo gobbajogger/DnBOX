@@ -1,0 +1,3 @@
+01c146d4 A _s1_hot_limit
+01c3b194 b _delay_ring_end
+02066f06 0000021c t voice_generic_env_slow

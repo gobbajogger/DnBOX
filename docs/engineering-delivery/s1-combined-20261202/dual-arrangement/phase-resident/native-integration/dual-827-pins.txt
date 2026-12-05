@@ -1,0 +1,8 @@
+2e160ca51aa9d1ee5f006d539ee63f5d7ffe0ba1bc23aee16dcb95b1f7758a8b  samplegroup/build/nightly-direct-pro/smk37/x0x.elf
+29f7b62496eb7cc1d53d31c695e8c14114d887512abeab3f5b758509a763f1d3  samplegroup-pro-p827-827-directpair/run.fwsc
+db7a31f4e2430669ed3260adf38d69141119c6cd5c638d5c5a0762612ad62f9c  samplegroup-pro-p827-827-directpair/flash.bin
+faed2ae3c4c8fc785d8cb42571f27f50cce863a93a88d2b998d8f6549661157d  samplegroup-pro-p827-827-directpair/witness-0-8500/dma.jsonl
+421f8673d2b94a31049332f8266f350a3856321775b24a0a9d195f112ed11eb5  samplegroup/build/nightly-direct-elite/smk37-elite/x0x.elf
+a26a4fcc36d06a16fb4c74442943d4f79e662884c7392ede2d4fc191ecbef412  samplegroup-elite-p827-827-directpair/run.fwsc
+ef914f0dba748a1ac2d3cb43fb7869ed1aeb627976d088d1b7915581fdf397a3  samplegroup-elite-p827-827-directpair/flash.bin
+5d32ab18f4770d78897c74e0bf2cd9002bccdbb345703bb5d55449ae2d6c49b9  samplegroup-elite-p827-827-directpair/witness-0-8500/dma.jsonl

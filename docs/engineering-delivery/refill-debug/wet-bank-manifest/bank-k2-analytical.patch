@@ -1,0 +1,20 @@
+diff --git a/firmware/src/dsp/s1c/s1c.c b/firmware/src/dsp/s1c/s1c.c
+index dc92b56..b8eb993 100644
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -413,6 +413,15 @@ static inline __attribute__((always_inline)) int intedge_quiet(uint32_t phase, u
+      * Leave unexpected/large phase steps and kind 0 to their prior path. */
+     if ((unsigned)(k - 1) >= 2u || step > (UINT32_C(1) << 28)) return 0;
+     const uint32_t radius = step + 1024u, width = radius * 2u;
++#if DNBOX_DIAG_S1_K2_ANALYTICAL_NEAREST
++    /* K2 always tests circular phases 0 and 1/8. Their equidistant
++     * boundaries are 1/16 and 9/16; the unsigned sign bit after the
++     * subtraction selects the closer edge, including either safe tie. */
++    if (k == 2) {
++        const uint32_t nearest = ((UINT32_C(0x0fffffff) - phase) >> 31) << 29;
++        return phase + radius - nearest > width;
++    }
++#endif
+     if (phase + radius <= width) return 0;
+     if (k == 1 && phase + radius - UINT32_C(0x80000000) <= width) return 0;
+     if (k == 2 || f > 0.0f)

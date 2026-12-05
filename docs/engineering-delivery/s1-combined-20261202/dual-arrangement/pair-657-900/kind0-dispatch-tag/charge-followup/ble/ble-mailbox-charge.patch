@@ -1,0 +1,139 @@
+--- a/crates/fm1-core/src/lib.rs
++++ b/crates/fm1-core/src/lib.rs
+@@ -117,7 +117,7 @@
+     #[inline(always)]
+     fn fetch_cost(&mut self, _pc: u32) {}
+     fn observe_dnbox_entry(&mut self, _pc: u32, _regs: &[u32; 16]) {}
+-    fn observe_dnbox_op_cost(&mut self, _pc: u32, _eighth_cycles: u32) {}
++    fn observe_dnbox_op_cost(&mut self, _pc: u32, _eighth_cycles: u32, _in_irq: bool) {}
+ }
+ 
+ /// The RAM from `pc` to its end, when the bus can show it (its JIT memory map), and pc is in it.
+@@ -978,7 +978,7 @@
+                     if COST {
+                         let at = next_pc - op.len as u32;
+                         let cost = op_cost8(&op.fast, op.len, pc != next_pc, pc < at);
+-                        bus.observe_dnbox_op_cost(at, cost);
++                        bus.observe_dnbox_op_cost(at, cost, !self.irq_levels.is_empty());
+                         bus.add_ticks((cost - 1) as u64);
+                     }
+                 } else {
+@@ -1007,18 +1007,18 @@
+                                     bus.fetch_cost(mid);
+                                     let first = op_cost8(&head, hlen, false, false);
+                                     let second = op_cost8(&tail, op.len - hlen, pc != next_pc, pc < mid);
+-                                    bus.observe_dnbox_op_cost(at, first);
+-                                    bus.observe_dnbox_op_cost(mid, second);
++                                    bus.observe_dnbox_op_cost(at, first, !self.irq_levels.is_empty());
++                                    bus.observe_dnbox_op_cost(mid, second, !self.irq_levels.is_empty());
+                                     first + second
+                                 } else {
+                                     let first = op_cost8(&head, hlen, pc != mid, pc < at);
+-                                    bus.observe_dnbox_op_cost(at, first);
++                                    bus.observe_dnbox_op_cost(at, first, !self.irq_levels.is_empty());
+                                     first
+                                 }
+                             }
+                             f => {
+                                 let cost = op_cost8(&f, op.len, pc != next_pc, pc < at);
+-                                bus.observe_dnbox_op_cost(at, cost);
++                                bus.observe_dnbox_op_cost(at, cost, !self.irq_levels.is_empty());
+                                 cost
+                             },
+                         };
+@@ -1519,6 +1519,7 @@
+                         if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
++        let in_irq = !self.irq_levels.is_empty();
+         self.step_one(bus)?;
+         let taken = self.pc != pc + len as u32;
+         let c = match (fast, named) {
+@@ -1526,7 +1527,7 @@
+             (None, Some((name, raw))) => named_cost8(name, raw, taken),
+             (None, None) => if taken { 42 } else { 8 },
+         };
+-        bus.observe_dnbox_op_cost(pc, c);
++        bus.observe_dnbox_op_cost(pc, c, in_irq);
+         bus.add_ticks(c.saturating_sub(1) as u64);
+         Ok(())
+     }
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -99,6 +99,51 @@
+     });
+ }
+ 
++// Separate image; only instruction charges in this address range count.
++fn dnbox_ble_charge(soc: &Soc, pc: u32, cost: u32, in_irq: bool) {
++    static WINDOW: std::sync::OnceLock<Option<(u64,u64)>> = std::sync::OnceLock::new();
++    let r = WINDOW.get_or_init(|| {
++        let s = std::env::var("FM1_DNBOX_BLE_CHARGE").ok()?;
++        let (a,b) = s.split_once(':')?;
++        let (a,b) = (a.parse::<u64>().ok()?,b.parse::<u64>().ok()?);
++        (a<b).then_some((a,b))
++    });
++    let Some(&(lo,hi)) = r.as_ref() else {return;};
++    let now=soc.periph.cycles;
++    if now<lo {return;}
++    let in_ble = (0x02087000..0x02097000).contains(&pc);
++    let job_entry = pc==0x0200d718 && !in_irq; // packed Pro core2_jobs (XIP)
++    if now<hi && !in_ble && !job_entry {return;}
++    type Charges = std::collections::BTreeMap<(u32,u32,bool,bool),(u64,u64,u64,u64)>;
++    thread_local! {
++        static CHARGES: std::cell::RefCell<Option<Charges>> = std::cell::RefCell::new(Some(Charges::new()));
++        static ENTERED: std::cell::Cell<Option<u32>> = const { std::cell::Cell::new(None) };
++    }
++    CHARGES.with(|entry| {
++        let mut slot=entry.borrow_mut();
++        if now<hi {
++            if let Some(map)=slot.as_mut() {
++                let job=soc.ram.read32(0x01c3b300-RAM_BASE);
++                let done=soc.ram.read32(0x01c3b344-RAM_BASE);
++                if job_entry {
++                    ENTERED.with(|e| e.set(Some(job)));
++                    return;
++                }
++                let entered=job!=done && ENTERED.with(|e| e.get()==Some(job));
++                let row=map.entry((job,done,entered,in_irq)).or_insert((0,0,now,now));
++                row.0+=1;
++                row.1+=u64::from(cost);
++                row.3=now;
++            }
++        } else if let Some(map)=slot.take() {
++            eprintln!("dnbox-ble-window,{lo},{hi},{}",map.len());
++            for ((job,done,entered,irq),(n,t,first,last)) in map {
++                eprintln!("dnbox-ble-charge,{job},{done},{},{},{n},{t},{first},{last}",entered as u8,irq as u8);
++            }
++        }
++    });
++}
++
+ // Optional native-PC observation on the ordinary costed replay path. These
+ // counters are outside guest memory and never drive emulator behavior.
+ fn dnbox_count_pc(now: u64, pc: u32, core: bool) {
+@@ -1534,7 +1579,10 @@
+         });
+     }
+ 
+-    fn observe_dnbox_op_cost(&mut self, pc: u32, cost: u32) {
++    fn observe_dnbox_op_cost(&mut self, pc: u32, cost: u32, in_irq: bool) {
++        if self.core1_charging {
++            dnbox_ble_charge(self, pc, cost, in_irq);
++        }
+         dnbox_op_cost(self.periph.cycles, pc, self.core1_charging, cost);
+     }
+ 
+--- a/crates/fm1-soc/src/machine.rs
++++ b/crates/fm1-soc/src/machine.rs
+@@ -113,8 +113,8 @@
+         }
+         fm1_core::Bus::fetch_cost(&mut *self.soc, pc);
+     }
+-    fn observe_dnbox_op_cost(&mut self, pc: u32, cost: u32) {
+-        fm1_core::Bus::observe_dnbox_op_cost(&mut *self.soc, pc, cost);
++    fn observe_dnbox_op_cost(&mut self, pc: u32, cost: u32, in_irq: bool) {
++        fm1_core::Bus::observe_dnbox_op_cost(&mut *self.soc, pc, cost, in_irq);
+     }
+     fn observe_dnbox_entry(&mut self, pc: u32, regs: &[u32; 16]) {
+         fm1_core::Bus::observe_dnbox_entry(&mut *self.soc, pc, regs);

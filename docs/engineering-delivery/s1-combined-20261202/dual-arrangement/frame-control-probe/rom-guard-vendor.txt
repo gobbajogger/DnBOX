@@ -1,0 +1,7 @@
+ 200b600:    13 a0             	r3 = r1 << 32
+ 200b602:    00 34             	r0 = [sp+80]
+ 200b604:    3f e5              <unknown instruction>
+ 200b606:    a0 ea f1 16       	call -4182558 <_s1_hot_start+0x63EC : 1c0e3ec >
+ 200b60a:    8f 16             	r15 = r8
+ 200b60c:    e2 16             	r2 = r14
+ 200b60e:    d3 16             	r3 = r13

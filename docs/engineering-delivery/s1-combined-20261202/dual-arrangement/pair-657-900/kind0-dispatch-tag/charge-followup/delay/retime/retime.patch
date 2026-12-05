@@ -1,0 +1,16 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -2148,8 +2148,13 @@
+     const int mono = s->t[PANA] == 0.0f && s->t[PHMIX] == 0.0f;
+     const int grow = !dly_fits(s, span) || (s->dmono && !mono);
+     /* When reverting to centered pan during growth, preserve both histories. */
++#if DNBOX_DIAG_S1_RETIME_ONE_CALL
++    const s1c_delay_layout layout =
++        dly_layout(s, grow ? span : target, mono && (!grow || s->dmono), grow ? s->ddec : 1);
++#else
+     const s1c_delay_layout layout = grow ? dly_layout(s, span, mono && s->dmono, s->ddec)
+                                          : dly_layout(s, target, mono, 1);
++#endif
+     if (!layout.stride) {
+         if (grow) s->ddec = -1;
+         return;

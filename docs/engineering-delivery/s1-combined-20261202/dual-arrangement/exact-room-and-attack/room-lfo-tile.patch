@@ -1,0 +1,108 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -3059,9 +3059,28 @@
+ }
+ #endif
+ 
++#if DNBOX_DIAG_S1_ROOM_LFO_TILE
++#if !S1C_RVB || S1C_HFR || !S1C_NO_SEQ || S1C_BUSFX
++#error "Room-LFO tiles require private Room state and no shared HFR RNG"
++#endif
++#if defined(X0X_HOST) && DNBOX_TEST_S1_ROOM_TILE_LOAD
++static unsigned room_tile_test_samples;
++#endif
++#define ROOM_WET_PARAMETER , const float *wet_values
++#define ROOM_WET_ARGUMENT(x) , (x)
++#ifndef DNBOX_ROOM_LFO_TILE
++#define DNBOX_ROOM_LFO_TILE 16u
++#endif
++_Static_assert(DNBOX_ROOM_LFO_TILE > 1u &&
++               (DNBOX_ROOM_LFO_TILE & (DNBOX_ROOM_LFO_TILE - 1u)) == 0,
++               "Room LFO tiles must be a power of two");
++#else
++#define ROOM_WET_PARAMETER
++#define ROOM_WET_ARGUMENT(x)
++#endif
+ static __attribute__((noinline))
+ void finish_room_span(s1c *s, s1_room_span *span, const float *inl, const float *inr,
+-                      float *outl, float *outr, unsigned first, unsigned count)
++                      float *outl, float *outr, unsigned first, unsigned count ROOM_WET_PARAMETER)
+ {
+ #define cm span->cm
+ #define cr span->cr
+@@ -3071,8 +3090,12 @@
+     const int wet_coeffs_fixed = span->wet_coeffs_fixed;
+     /* Multi-frame use is admitted only with fixed controls and LRVMIX=0.
+      * In the interleaved path this helper is called for exactly one frame. */
+-    const float room_wet = P(RVMIX) * P(RVON) * lfo10(s, P(LRVMIX));
+-    const float room_dry = 1.0f - room_wet;
++    const float fixed_room_wet =
++#if DNBOX_DIAG_S1_ROOM_LFO_TILE
++        wet_values ? 0.0f :
++#endif
++        P(RVMIX) * P(RVON) * lfo10(s, P(LRVMIX));
++    const float fixed_room_dry = 1.0f - fixed_room_wet;
+     const float vol = P(MVOL), main_gain = P(CMG), widen = P(WIDEN);
+ #if !S1C_NO_RVCOMP
+     const float room_in_gain = P(CRG), room_out_gain = P(CWG);
+@@ -3191,6 +3214,12 @@
+         wl = comp(s->cmp[2][0], wl, &cw) * room_out_gain; wr = comp(s->cmp[2][1], wr, &cw) * room_out_gain;
+ #endif
+ #endif
++#if DNBOX_DIAG_S1_ROOM_LFO_TILE
++        const float room_wet = wet_values ? wet_values[j] : fixed_room_wet;
++        const float room_dry = wet_values ? 1.0f - room_wet : fixed_room_dry;
++#else
++        const float room_wet = fixed_room_wet, room_dry = fixed_room_dry;
++#endif
+         L = fm_mac_add(room_dry * mL, room_wet, wl) * 2.0f * vol;
+         R = fm_mac_add(room_dry * mR, room_wet, wr) * 2.0f * vol;
+ #if DNBOX_DIAG_COMP_STEREO && S1C_FAST
+@@ -3388,6 +3417,11 @@
+     const uintptr_t spacing = lp < rp ? rp - lp : lp - rp;
+     const int defer_room = n >= 16 && n <= 256 && spacing >= n * sizeof *outl &&
+                            wet_coeffs_fixed && P(LRVMIX) == 0.0f;
++#if DNBOX_DIAG_S1_ROOM_LFO_TILE
++    const int tile_room = n >= 16 && n <= 256 && spacing >= n * sizeof *outl &&
++                          wet_coeffs_fixed && P(LRVMIX) != 0.0f;
++    float room_wet_tile[DNBOX_ROOM_LFO_TILE];
++#endif
+     s1_room_span span = {
+         .cm = cm, .wet_coeffs_fixed = wet_coeffs_fixed, .room_twin = room_twin,
+ #if !S1C_NO_RVCOMP
+@@ -3962,7 +3996,25 @@
+         }
+ #endif
+ #if DNBOX_DIAG_S1_ROOM_SPAN
+-        finish_room_span(s, &span, &mL, &mR, outl + f, outr + f, f, 1);
++#if DNBOX_DIAG_S1_ROOM_LFO_TILE
++        if (tile_room) {
++            /* Capture the exact LFO value at the old Room call site. No
++             * caller-visible output or next event runs before tile flush. */
++            const unsigned j = f & (DNBOX_ROOM_LFO_TILE - 1u), first = f - j;
++#if defined(X0X_HOST) && DNBOX_TEST_S1_ROOM_TILE_LOAD
++            ++room_tile_test_samples;
++#endif
++            room_wet_tile[j] = P(RVMIX) * P(RVON) * lfo10(s, P(LRVMIX));
++            outl[f] = mL;
++            outr[f] = mR;
++            if (j == DNBOX_ROOM_LFO_TILE - 1u || f + 1u == n)
++                finish_room_span(s, &span, outl + first, outr + first,
++                                 outl + first, outr + first, first, j + 1u
++                                 ROOM_WET_ARGUMENT(room_wet_tile));
++            continue;
++        }
++#endif
++        finish_room_span(s, &span, &mL, &mR, outl + f, outr + f, f, 1 ROOM_WET_ARGUMENT(NULL));
+ #else
+         /* reverb: high-pass, pre-gain, input compressor, network, wet compressor */
+ #if S1C_FAST
+@@ -4090,7 +4142,7 @@
+     }
+ #if DNBOX_DIAG_S1_ROOM_SPAN
+     if (defer_room)
+-        finish_room_span(s, &span, outl, outr, outl, outr, 0, n);
++        finish_room_span(s, &span, outl, outr, outl, outr, 0, n ROOM_WET_ARGUMENT(NULL));
+     room_twin = span.room_twin;
+ #endif
+ #if DNBOX_DIAG_CENTERED_FX && S1C_FAST && S1C_NO_SEQ && !S1C_BUSFX

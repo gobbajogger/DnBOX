@@ -1,0 +1,4 @@
+0 checks 14 ticks (4383, 848, 4163, 684, 4163, 789) total us 626.25 two-check us 452.7916666666667
+1 checks 14 ticks (1087, 848, 847, 684, 847, 789) total us 212.58333333333334 two-check us 177.29166666666666
+floor checks 14 ticks (1107, 501, 847, 377, 847, 482) total us 173.375 two-check us 138.08333333333334
+partial checks 17 ticks (1127, 756, 848, 491, 847, 643) total us 196.33333333333334 two-check us 161.0

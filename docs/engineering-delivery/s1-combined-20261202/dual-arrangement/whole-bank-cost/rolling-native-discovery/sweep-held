@@ -1,0 +1,46 @@
+#!/bin/bash
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+cfg="${1:?profile}"; ledger="$(realpath -m "${2:?output .jsonl.gz}")"
+runner="${3:-/tmp/dnperf/emu/target/release/fm1-live}"
+first="${4:-1}"; last="${5:-906}"
+[[ "$first" =~ ^[1-9][0-9]{0,2}$ && "$last" =~ ^[1-9][0-9]{0,2}$ ]] || exit 2
+((first <= last && last <= 906)) || exit 2
+scratch="${DNPERF_SCREEN_SCRATCH:-/tmp}"
+[[ "$ledger" = *.jsonl.gz && -d "$(dirname "$ledger")" && -d "$scratch" ]] || exit 2
+# Atomic no-clobber creation; only this serial writer may append.
+(set -o noclobber; : > "$ledger")
+work="$(mktemp -d "$scratch/s1-held-sweep.XXXXXXXX")"
+trap 'rm -rf -- "$work"' EXIT
+
+failed=0
+for ((preset=first; preset<=last; preset++)); do
+    for model in pro elite; do
+        for lane in a b; do
+            case_dir="$work/case"
+            if ! "$here/run-held-pilot" "$model" "$cfg" "$case_dir" "$runner" "$preset" "$lane"; then
+                printf 'No verified screen receipt: %s %s #%s\n' "$model" "$lane" "$preset" >&2
+                failed=1
+            fi
+            python3 -B - "$ledger" "$case_dir" "$model" "$lane" "$preset" <<'PYLEDGER'
+import gzip, json, os, sys
+from pathlib import Path
+ledger, d, board, lane, preset = sys.argv[1:]
+d = Path(d)
+row = dict(model=board, lane=lane, preset=int(preset))
+for kind in ("fixture", "case", "receipt"):
+    p = d / (kind + ".json")
+    if p.is_file() and p.stat().st_size:
+        row[kind] = json.loads(p.read_text())
+row["discovery_complete"] = "receipt" in row
+with open(ledger, "ab") as f:
+    with gzip.GzipFile(fileobj=f, mode="wb", mtime=0) as z:
+        z.write((json.dumps(row, separators=(",", ":"), sort_keys=True) + "\n").encode())
+    f.flush()
+    os.fsync(f.fileno())
+PYLEDGER
+            rm -rf -- "$case_dir"
+        done
+    done
+done
+exit "$failed"

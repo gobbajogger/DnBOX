@@ -1,0 +1,7 @@
+# Hard Pro #656+#627: bounded C0 wait anatomy
+
+The same-image passive observer reproduced pinned full PCM, native RAM, virtual NOR, and independent DMA trace hashes. The hard run itself remains red: 352 failed DMA edges out of 669 scored; the observer did not change the reference run. This narrow trace is guest callback 400 overlapping physical e484.
+
+For the three B-owner spans (20, 236, 256 frames), C0 wait ceilings were 60.04, 928.54, and 996.73 µs. Within those intervals 41.18, 549.75, and 594.30 µs of C1's ordered post-delay Room/output processing are conservatively enclosed. The remaining total upper bound of **800.075 µs** includes housekeeping, ordered mix, and other DSP, not just dry synthesis. Zero post-delay source frames could be proved ready before the corresponding waits. This does not prove 0.5 ms of spare transferable dry work, nor conclusively rule it out for all changes. It does establish why crediting the whole 1.985 ms of wait to oscillator/scheduler work would be wrong.
+
+The earlier hard #657+#900 callback observed per-span non-Room ceilings of 399.38 / 161.62 / 491.80 µs after conservatively excluding Room, also not available scheduler time. Do not force a route. If investigating a Room handoff, first prove legal state ownership and actual source tile-ready to consumer intervals. No change enabled; release bar remains 10.809 ms and zero independent failures, XRUNs and guard across heavy cases.

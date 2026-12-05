@@ -1,0 +1,400 @@
+{
+  "placements": {
+    "867-900": {
+      "control": {
+        "diag_admissions": 0,
+        "diag_failures": 0,
+        "diag_early_commits": 0,
+        "diag_break_overlap": 0,
+        "dma_refill_verified": true,
+        "dma_traced_halves": 464,
+        "dma_scored_halves": 462,
+        "dma_incomplete_refills": 0,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 0,
+        "dma_failed_edge_count": 0,
+        "dma_first_failed_edge": null,
+        "failed_edges": [],
+        "peak_us": 11162,
+        "guard": 1,
+        "xruns": 0,
+        "arm_tick": 22488458366,
+        "boot_epochs": [
+          {
+            "event": "dma_epoch",
+            "epoch": 1,
+            "reason": "arm",
+            "tick": 2050287235,
+            "enabled": true,
+            "address": 29658348,
+            "words": 1024,
+            "geometry_ok": true,
+            "prior_active_write": false,
+            "trace_gap": false
+          },
+          {
+            "event": "dma_epoch",
+            "epoch": 2,
+            "reason": "disarm",
+            "tick": 2083742695,
+            "enabled": false,
+            "address": 29658348,
+            "words": 1024,
+            "geometry_ok": false,
+            "prior_active_write": false,
+            "trace_gap": false
+          },
+          {
+            "event": "dma_epoch",
+            "epoch": 3,
+            "reason": "reset",
+            "tick": 13914130898,
+            "enabled": false,
+            "address": 0,
+            "words": 0,
+            "geometry_ok": false,
+            "prior_active_write": false,
+            "trace_gap": false
+          }
+        ],
+        "boot_edges": [
+          {
+            "event": "dma_edge",
+            "seq": 1,
+            "epoch": 1,
+            "scheduled_tick": 2083710595,
+            "observed_tick": 2083710599,
+            "retired_half": 0,
+            "active_half": 1,
+            "active_address": 29662444,
+            "bank_bytes": 4096,
+            "priming": true,
+            "geometry_ok": true,
+            "trace_gap": false,
+            "covered_bytes": 0,
+            "first_write_tick": null,
+            "last_write_tick": null,
+            "retired_active_write": false,
+            "active_fingerprint": "b93a0c83ce3b6325",
+            "retired_fingerprint": "b93a0c83ce3b6325",
+            "active_nonzero_words": 0,
+            "retired_nonzero_words": 0
+          }
+        ],
+        "raw_dma_sha256": "a0f349bcab5bb87ae8cc15d69ee41a12d7ee0dd2d458319f9d64e226f5e91654",
+        "selector_tick": 23472529314,
+        "route_counts": {
+          "10": 844
+        },
+        "trace_sha256": "2f73e6d3f10e31cc3dc2e487796413a3c44121de9052cc30f97fbfd4b66e25b6",
+        "pcm_sha256": "d996193012c1b61b0752489be49245c270253728f430e1ba71ff82e9a50ed9e8",
+        "ram_sha256": "3f11aea9f803d9e9918f26e2f6c6510b1d0473fd129eea87e64302620eab0c87",
+        "package_sha256": "d6389ea6d270bf43538a7bba5f0d3efd086149434748e66ff4a1a73768f2df61",
+        "midi": [
+          "913058",
+          "923058",
+          "913458",
+          "923458"
+        ]
+      },
+      "candidate": {
+        "diag_admissions": 1090,
+        "diag_failures": 0,
+        "diag_early_commits": 2779,
+        "diag_break_overlap": 433,
+        "dma_refill_verified": true,
+        "dma_traced_halves": 464,
+        "dma_scored_halves": 462,
+        "dma_incomplete_refills": 0,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 0,
+        "dma_failed_edge_count": 0,
+        "dma_first_failed_edge": null,
+        "failed_edges": [],
+        "peak_us": 11035,
+        "guard": 1,
+        "xruns": 0,
+        "arm_tick": 22488458366,
+        "boot_epochs": [
+          {
+            "event": "dma_epoch",
+            "epoch": 1,
+            "reason": "arm",
+            "tick": 2050287235,
+            "enabled": true,
+            "address": 29658348,
+            "words": 1024,
+            "geometry_ok": true,
+            "prior_active_write": false,
+            "trace_gap": false
+          },
+          {
+            "event": "dma_epoch",
+            "epoch": 2,
+            "reason": "disarm",
+            "tick": 2083742695,
+            "enabled": false,
+            "address": 29658348,
+            "words": 1024,
+            "geometry_ok": false,
+            "prior_active_write": false,
+            "trace_gap": false
+          },
+          {
+            "event": "dma_epoch",
+            "epoch": 3,
+            "reason": "reset",
+            "tick": 13914130898,
+            "enabled": false,
+            "address": 0,
+            "words": 0,
+            "geometry_ok": false,
+            "prior_active_write": false,
+            "trace_gap": false
+          }
+        ],
+        "boot_edges": [
+          {
+            "event": "dma_edge",
+            "seq": 1,
+            "epoch": 1,
+            "scheduled_tick": 2083710595,
+            "observed_tick": 2083710599,
+            "retired_half": 0,
+            "active_half": 1,
+            "active_address": 29662444,
+            "bank_bytes": 4096,
+            "priming": true,
+            "geometry_ok": true,
+            "trace_gap": false,
+            "covered_bytes": 0,
+            "first_write_tick": null,
+            "last_write_tick": null,
+            "retired_active_write": false,
+            "active_fingerprint": "b93a0c83ce3b6325",
+            "retired_fingerprint": "b93a0c83ce3b6325",
+            "active_nonzero_words": 0,
+            "retired_nonzero_words": 0
+          }
+        ],
+        "raw_dma_sha256": "51c81338fc90b124a255ae41aeab39cd6cef9b65d4f10988353ec2396e99a73b",
+        "selector_tick": 23472529314,
+        "route_counts": {
+          "10": 844
+        },
+        "trace_sha256": "43b1530d62bfc8481011c68f0fb37239ff8bd9dfc8fa11895b5f7e6768c51f2d",
+        "pcm_sha256": "2c3fd592646868a6ca870c8138f9f1c520524487bc4d6faca67b040930b7c07e",
+        "ram_sha256": "ded9e20725802caa2200052950e311fd8a543857b28d3faa7880e64c2577b21b",
+        "package_sha256": "d6389ea6d270bf43538a7bba5f0d3efd086149434748e66ff4a1a73768f2df61",
+        "midi": [
+          "913058",
+          "923058",
+          "913458",
+          "923458"
+        ]
+      },
+      "first_pcm_difference": 62,
+      "physical_miss_new": [],
+      "physical_miss_recovered": []
+    },
+    "900-867": {
+      "control": {
+        "diag_admissions": 0,
+        "diag_failures": 0,
+        "diag_early_commits": 0,
+        "diag_break_overlap": 0,
+        "dma_refill_verified": true,
+        "dma_traced_halves": 464,
+        "dma_scored_halves": 462,
+        "dma_incomplete_refills": 0,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 0,
+        "dma_failed_edge_count": 0,
+        "dma_first_failed_edge": null,
+        "failed_edges": [],
+        "peak_us": 11231,
+        "guard": 1,
+        "xruns": 0,
+        "arm_tick": 22488472766,
+        "boot_epochs": [
+          {
+            "event": "dma_epoch",
+            "epoch": 1,
+            "reason": "arm",
+            "tick": 2050294435,
+            "enabled": true,
+            "address": 29658348,
+            "words": 1024,
+            "geometry_ok": true,
+            "prior_active_write": false,
+            "trace_gap": false
+          },
+          {
+            "event": "dma_epoch",
+            "epoch": 2,
+            "reason": "disarm",
+            "tick": 2083749895,
+            "enabled": false,
+            "address": 29658348,
+            "words": 1024,
+            "geometry_ok": false,
+            "prior_active_write": false,
+            "trace_gap": false
+          },
+          {
+            "event": "dma_epoch",
+            "epoch": 3,
+            "reason": "reset",
+            "tick": 13914138098,
+            "enabled": false,
+            "address": 0,
+            "words": 0,
+            "geometry_ok": false,
+            "prior_active_write": false,
+            "trace_gap": false
+          }
+        ],
+        "boot_edges": [
+          {
+            "event": "dma_edge",
+            "seq": 1,
+            "epoch": 1,
+            "scheduled_tick": 2083717795,
+            "observed_tick": 2083717799,
+            "retired_half": 0,
+            "active_half": 1,
+            "active_address": 29662444,
+            "bank_bytes": 4096,
+            "priming": true,
+            "geometry_ok": true,
+            "trace_gap": false,
+            "covered_bytes": 0,
+            "first_write_tick": null,
+            "last_write_tick": null,
+            "retired_active_write": false,
+            "active_fingerprint": "b93a0c83ce3b6325",
+            "retired_fingerprint": "b93a0c83ce3b6325",
+            "active_nonzero_words": 0,
+            "retired_nonzero_words": 0
+          }
+        ],
+        "raw_dma_sha256": "31b72cd5be50c924ae9f346805be57c1bfacb345bd8be4726bcff023c62575d2",
+        "selector_tick": 23472000894,
+        "route_counts": {
+          "6": 844
+        },
+        "trace_sha256": "4c5ab7ab59eb3b5a5b230ed51e0086a47211dcb1b7783f17860eb64472ba98d5",
+        "pcm_sha256": "faaa4fc71762436d36cfff7ab73a6f92115d14ef2b27a1f72a455dadc60196c0",
+        "ram_sha256": "102ed37bf954c4d1fdf1007f9d1b5899e3783ad81c6bd2b21fa71c08f2498645",
+        "package_sha256": "d6389ea6d270bf43538a7bba5f0d3efd086149434748e66ff4a1a73768f2df61",
+        "midi": [
+          "913058",
+          "923058",
+          "913458",
+          "923458"
+        ]
+      },
+      "candidate": {
+        "diag_admissions": 1090,
+        "diag_failures": 0,
+        "diag_early_commits": 2189,
+        "diag_break_overlap": 521,
+        "dma_refill_verified": true,
+        "dma_traced_halves": 464,
+        "dma_scored_halves": 462,
+        "dma_incomplete_refills": 0,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 0,
+        "dma_failed_edge_count": 0,
+        "dma_first_failed_edge": null,
+        "failed_edges": [],
+        "peak_us": 11083,
+        "guard": 1,
+        "xruns": 0,
+        "arm_tick": 22488472766,
+        "boot_epochs": [
+          {
+            "event": "dma_epoch",
+            "epoch": 1,
+            "reason": "arm",
+            "tick": 2050294435,
+            "enabled": true,
+            "address": 29658348,
+            "words": 1024,
+            "geometry_ok": true,
+            "prior_active_write": false,
+            "trace_gap": false
+          },
+          {
+            "event": "dma_epoch",
+            "epoch": 2,
+            "reason": "disarm",
+            "tick": 2083749895,
+            "enabled": false,
+            "address": 29658348,
+            "words": 1024,
+            "geometry_ok": false,
+            "prior_active_write": false,
+            "trace_gap": false
+          },
+          {
+            "event": "dma_epoch",
+            "epoch": 3,
+            "reason": "reset",
+            "tick": 13914138098,
+            "enabled": false,
+            "address": 0,
+            "words": 0,
+            "geometry_ok": false,
+            "prior_active_write": false,
+            "trace_gap": false
+          }
+        ],
+        "boot_edges": [
+          {
+            "event": "dma_edge",
+            "seq": 1,
+            "epoch": 1,
+            "scheduled_tick": 2083717795,
+            "observed_tick": 2083717799,
+            "retired_half": 0,
+            "active_half": 1,
+            "active_address": 29662444,
+            "bank_bytes": 4096,
+            "priming": true,
+            "geometry_ok": true,
+            "trace_gap": false,
+            "covered_bytes": 0,
+            "first_write_tick": null,
+            "last_write_tick": null,
+            "retired_active_write": false,
+            "active_fingerprint": "b93a0c83ce3b6325",
+            "retired_fingerprint": "b93a0c83ce3b6325",
+            "active_nonzero_words": 0,
+            "retired_nonzero_words": 0
+          }
+        ],
+        "raw_dma_sha256": "ca005c31bb3f18632f26af488f88b78c4c144af568cf3a78bccc1d92dca12e9b",
+        "selector_tick": 23472000894,
+        "route_counts": {
+          "6": 844
+        },
+        "trace_sha256": "6d01949a06c0782ca233723a71ed6b522d7982ed512208c394d8cd400b738736",
+        "pcm_sha256": "6ac2856e394331b50c213d662d9002ab37e5f3bf722ed40a7df38c3e27ef7456",
+        "ram_sha256": "dba2409df30ea4ded0ce8164b54c8288ac60910f90bef09f327c682387eb22e1",
+        "package_sha256": "d6389ea6d270bf43538a7bba5f0d3efd086149434748e66ff4a1a73768f2df61",
+        "midi": [
+          "913058",
+          "923058",
+          "913458",
+          "923458"
+        ]
+      },
+      "first_pcm_difference": 58,
+      "physical_miss_new": [],
+      "physical_miss_recovered": []
+    }
+  },
+  "peak_gap_us_control": 69,
+  "peak_gap_us_candidate": 48
+}

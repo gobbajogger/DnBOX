@@ -1,0 +1,4 @@
+bandpass stable-resonance spans: #867=34, modulated #900 before edit=0
+3e549e1f05046f126f92649ee0ddc2781aea41a188cdd7ff3060e62f5642b538  -
+bandpass stable-resonance spans: #867=36, modulated #900 before edit=0
+647fd19c7d1cb4e8eaef267aaf3befdc21ee5099629687e449c1f8dd28e7ff83  -

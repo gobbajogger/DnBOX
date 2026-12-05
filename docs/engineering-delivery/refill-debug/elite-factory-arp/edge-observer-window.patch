@@ -1,0 +1,22 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -433,7 +433,7 @@
+     // For core 1, "spent" is relative to its slice, not a global clock.
+     pub(crate) fn dnbox_arp_onset_stage(&self, a:u32, value:u32, spent:u64) {
+         let tick = self.periph.cycles;
+-        if !(13_340_000_000..13_420_000_000).contains(&tick) { return; }
++        if !(17_859_630_000..17_896_100_000).contains(&tick) && !(18_093_610_000..18_131_800_000).contains(&tick) { return; }
+         static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+         if !*ON.get_or_init(|| std::env::var_os("FM1_DNBOX_ARP_ONSET_STAGE").is_some()) { return; }
+         let r = |x| self.ram.read32(x - RAM_BASE);
+@@ -1366,8 +1366,8 @@
+ 
+     fn trace_heavy_op(&mut self, pc:u32, ticks:u32) {
+         let t=self.periph.cycles;
+-        if !(17_157_680_000..17_194_000_000).contains(&t) &&
+-           !(17_525_360_000..17_562_400_000).contains(&t) {return;}
++        if !(17_859_630_000..17_896_100_000).contains(&t) &&
++           !(18_093_610_000..18_131_800_000).contains(&t) {return;}
+         static ON:std::sync::OnceLock<bool>=std::sync::OnceLock::new();
+         if !*ON.get_or_init(|| std::env::var_os("FM1_DNBOX_HEAVY_OP").is_some()) ||
+            self.ram.read32(0x01c7c0dc-RAM_BASE)!=399 ||

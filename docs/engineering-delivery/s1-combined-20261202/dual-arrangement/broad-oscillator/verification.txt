@@ -1,0 +1,43 @@
+morph-check/host-native.log
+200,000 paired phase/morph probes; 18516 specialized voice ticks
+b728a6cbae9e51c25e655aa8ee71dc763bdc63e3edb3817c40f21ace09237336  -
+200,000 paired phase/morph probes; 18516 specialized voice ticks
+fee96a7fda047539f2c6c87360484e1bbb30d1f2066d1aec2b4c168d02d0dd7e  -
+blep-check/host.log
+500,000 edge probes; 120968 bypass, 379032 full polyBLEP
+full render: 22395150 edge-free morphs
+b728a6cbae9e51c25e655aa8ee71dc763bdc63e3edb3817c40f21ace09237336  -
+500,000 edge probes; 120968 bypass, 379032 full polyBLEP
+full render: 1176716 edge-free morphs
+fee96a7fda047539f2c6c87360484e1bbb30d1f2066d1aec2b4c168d02d0dd7e  -
+blepzero-check/host.log
+500,000 edge probes; 78349 bypass, 421651 full polyBLEP
+full render: 15874980 direct triangle-square morphs
+b728a6cbae9e51c25e655aa8ee71dc763bdc63e3edb3817c40f21ace09237336  -
+500,000 edge probes; 78349 bypass, 421651 full polyBLEP
+full render: 790583 direct triangle-square morphs
+fee96a7fda047539f2c6c87360484e1bbb30d1f2066d1aec2b4c168d02d0dd7e  -
+coverage/audit-blepzero-elite.log
+Permanent code 49944 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6902 independently decoded relative transfers
+coverage/audit-blepzero-pro.log
+Permanent code 49944 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6902 independently decoded relative transfers
+coverage/audit-coldcontrol-elite.log
+Permanent code 49540 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6880 independently decoded relative transfers
+coverage/audit-coldcontrol-pro.log
+Permanent code 49540 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6880 independently decoded relative transfers
+coverage/audit-edgefree-elite.log
+Permanent code 49856 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6902 independently decoded relative transfers
+coverage/audit-edgefree-pro.log
+Permanent code 49856 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6902 independently decoded relative transfers
+coverage/audit-morph02-elite.log
+Permanent code 49856 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6890 independently decoded relative transfers
+coverage/audit-morph02-pro.log
+Permanent code 49856 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6890 independently decoded relative transfers

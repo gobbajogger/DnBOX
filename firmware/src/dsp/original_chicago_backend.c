@@ -7,9 +7,7 @@
 #include "fastmath.h"
 #include <string.h>
 #include "x0x_cold.h"
-#if DNBOX_DIAG_CHICAGO_SCHED_SRAM || DNBOX_DIAG_CHICAGO_BACKEND_SRAM
 #include "../../hal/fm_mac.h"
-#endif
 
 #if DNBOX_DIAG_CHICAGO_BACKEND_SRAM
 #define CHICAGO_OUT(fn) FM1_XIP_ENTRY(fn)
@@ -23,6 +21,15 @@
 #define CHICAGO_SCHEDULE_CALL(fn) (fn)
 #else
 #define CHICAGO_SCHEDULE_CALL(fn) CHICAGO_OUT(fn)
+#endif
+
+/* The master linker profile can copy the note/control entry points even
+ * when the complete backend diagnostic is off. In that case the four
+ * lifecycle leaves below are not copied with those entry points. */
+#if DNBOX_DIAG_CHICAGO_BACKEND_SRAM
+#define CHICAGO_EVENT_LEAF(fn) (fn)
+#else
+#define CHICAGO_EVENT_LEAF(fn) FM1_XIP_ENTRY(fn)
 #endif
 
 #define BACKEND_READY UINT32_C(0x43484231)
@@ -247,11 +254,11 @@ int original_chicago_backend_retire(original_chicago_backend *s)
 
 int original_chicago_backend_set(original_chicago_backend *s, unsigned macro, float normalized)
 {
-    if (!running(s)) return unavailable(s);
+    if (!CHICAGO_EVENT_LEAF(running)(s)) return CHICAGO_EVENT_LEAF(unavailable)(s);
     if (s->block_open && s->events.next_frame >= s->block_frames) return ORIGINAL_CHICAGO_BACKEND_INVALID;
     if (!original_chicago_control_owner_edit(&s->control_owner, macro, normalized))
-        return s->control_owner.status ? ORIGINAL_CHICAGO_BACKEND_INVALID : chicago_fault(s);
-    return healthy(s);
+        return s->control_owner.status ? ORIGINAL_CHICAGO_BACKEND_INVALID : CHICAGO_EVENT_LEAF(chicago_fault)(s);
+    return CHICAGO_EVENT_LEAF(healthy)(s);
 }
 
 int original_chicago_backend_tempo(original_chicago_backend *s, float bpm)
@@ -265,12 +272,12 @@ int original_chicago_backend_tempo(original_chicago_backend *s, float bpm)
 
 int original_chicago_backend_note(original_chicago_backend *s, unsigned key, unsigned velocity)
 {
-    if (!running(s)) return unavailable(s);
+    if (!CHICAGO_EVENT_LEAF(running)(s)) return CHICAGO_EVENT_LEAF(unavailable)(s);
     if ((!s->block_open && !s->block_prepared) ||
         (s->block_open && s->events.next_frame >= s->block_frames) ||
         key >= 128 || velocity >= 128) return ORIGINAL_CHICAGO_BACKEND_INVALID;
-    if (!original_chicago_scheduler_note(&s->scheduler, (int32_t)key, (int32_t)velocity)) return chicago_fault(s);
-    return healthy(s);
+    if (!original_chicago_scheduler_note(&s->scheduler, (int32_t)key, (int32_t)velocity)) return CHICAGO_EVENT_LEAF(chicago_fault)(s);
+    return CHICAGO_EVENT_LEAF(healthy)(s);
 }
 
 int original_chicago_backend_release(original_chicago_backend *s, unsigned key)
@@ -288,10 +295,10 @@ int original_chicago_backend_damper(original_chicago_backend *s, unsigned value)
 
 int original_chicago_backend_all_off(original_chicago_backend *s)
 {
-    if (!running(s)) return unavailable(s);
+    if (!CHICAGO_EVENT_LEAF(running)(s)) return CHICAGO_EVENT_LEAF(unavailable)(s);
     original_chicago_allocator_all_notes_off(&s->allocator,
         s->scheduler_callbacks.voice, &s->voice_owner);
-    return healthy(s);
+    return CHICAGO_EVENT_LEAF(healthy)(s);
 }
 
 X0X_COLD int original_chicago_backend_filter_view(const original_chicago_backend *s, float *eg, float *depth)

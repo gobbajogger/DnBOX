@@ -1,0 +1,41 @@
+{
+  "link": [
+    "--defsym=__dnr3_link_id=0xcfb110d8"
+  ],
+  "object": "a6a1d4cf6be65559ea395206bf78a28e1241cf401b9e2fc020ea755474038437",
+  "mode": "candidate",
+  "model": "elite",
+  "files": {
+    "x0x.elf": {
+      "sha": "2c1c4a4fc0c107a9f6190eb98798d16c3bb7c75307bd6c0b79dc2ff05e8fee13",
+      "baseline": "72349e676c689080c98a6c1a02066fd4e8ca56a184177408881faac4b3e46a23",
+      "equal": false
+    },
+    "x0x.bin": {
+      "sha": "7caaaa96c3209bf34235ebc099dc4c9e054293020c6cc0c8d16e27c7e573902e",
+      "baseline": "7b729516a86d9fc05e0c1558f15614c3e8767e8c49bbff6dc75191b32cbd0434",
+      "equal": false
+    },
+    "fdata.img": {
+      "sha": "4f8547242d2c4ceeaa2efe1dd32892c86b2755d27c8086845b357b2e7fabcc0b",
+      "baseline": "2e311fe572a5a04b05563e2154d74fc14d0f80fc344f970ccb013d5a4d8b2ae0",
+      "equal": false
+    },
+    "xdata.img": {
+      "sha": "287ad97fbe933727b44cfd6865912b14c8a5854b450ca342441d0f16497153b1",
+      "baseline": "287ad97fbe933727b44cfd6865912b14c8a5854b450ca342441d0f16497153b1",
+      "equal": true
+    },
+    "fittab.img": {
+      "sha": "ec0b197148b9366475bc4ba80647112b937422197ee6bcc11e4b74bc862c77e6",
+      "baseline": "ec0b197148b9366475bc4ba80647112b937422197ee6bcc11e4b74bc862c77e6",
+      "equal": true
+    },
+    "*.fwsc": {
+      "sha": "3e54457dd36e26e6e8290bc2444ee18a75a41b04c8087eb41e66b55694cc4bfe",
+      "baseline": "0e303938acebde9d2baf21424bfc23b961c671940a9caec89dd9dfaa78e94a03",
+      "equal": false
+    }
+  },
+  "exact_archived_artifacts": false
+}

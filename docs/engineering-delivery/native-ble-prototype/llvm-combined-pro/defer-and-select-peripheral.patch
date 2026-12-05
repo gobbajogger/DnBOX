@@ -1,0 +1,107 @@
+--- a/firmware/src/ble/dnbox_native_binding.c
++++ b/firmware/src/ble/dnbox_native_binding.c
+@@ -63,7 +63,7 @@
+ static void ble_out(uint32_t packet)
+ {
+     uint32_t w=nb_w;
+-    if (!nb_notifying || smc_ble_role_get() || w-nb_r>=NB_TX)
++    if (!nb_notifying || nb_central_role() || w-nb_r>=NB_TX)
+         return;
+     nb_queue[w%NB_TX].packet=packet;
+     nb_queue[w%NB_TX].at=fm1_ms;
+@@ -72,7 +72,7 @@
+ }
+ static int ble_native_pulse_pair(uint32_t a,uint32_t b)
+ {
+-    if (!nb_notifying || smc_ble_role_get() || nb_w-nb_r>NB_TX-2u)
++    if (!nb_notifying || nb_central_role() || nb_w-nb_r>NB_TX-2u)
+         return 0;
+     ble_out(a); ble_out(b);
+     return 1;
+@@ -93,6 +93,7 @@
+     int allowed=nb_rf_authorized;
+ #if DNBOX_DIAG_NATIVE_BLE_VIRTUAL
+     allowed=dnbox_native_emu_gate();
++    nb_emulator_peripheral=(uint8_t)allowed;
+ #endif
+     if (allowed) {
+         static const uint8_t emu_addr[6]={1,2,3,4,5,0xC0};
+@@ -101,10 +102,18 @@
+         nb_ready=1;
+     }
+ }
++extern void dnbox_native_radio_enable(int on);
++static void ble_native_irqs_live(void)
++{
++    /* The USB start wait masks interrupts. Never advertise until the
++     * peripheral can field a CONNECT_IND before its first window. */
++    if (nb_ready && nb_want && !nb_central_role())
++        dnbox_native_radio_enable(1);
++}
+ static void ble_attach(void) {}
+ static void ble_service(void)
+ {
+-    if (nb_ready && nb_want && !smc_ble_role_get()) {
++    if (nb_ready && nb_want && !nb_central_role()) {
+         (void)dnbox_native_ble_app_tick(&native_app,&native_stage,8u,nb_notifying);
+         ble_sx_answer();
+     }
+@@ -112,13 +121,13 @@
+ int plat_ble_state(void)
+ {
+     if (!nb_want) return PLAT_BLE_OFF;
+-    if (!nb_ready || smc_ble_role_get()) return PLAT_BLE_FAILED;
++    if (!nb_ready || nb_central_role()) return PLAT_BLE_FAILED;
+     return nb_connected ? PLAT_BLE_CONNECTED : PLAT_BLE_READY;
+ }
+ void plat_ble_set(int on)
+ {
+ #if DNBOX_DIAG_NATIVE_BLE_VIRTUAL
+-    nb_want=(uint8_t)(nb_ready && dnbox_native_emu_gate() ? 1 : !!on);
++    nb_want=(uint8_t)(nb_ready && nb_emulator_peripheral ? 1 : !!on);
+ #else
+     nb_want=!!on;
+ #endif
+--- a/firmware/src/ble/native_ble_link.h
++++ b/firmware/src/ble/native_ble_link.h
+@@ -18,6 +18,17 @@
+ static uint16_t nb_epoch NB_RAM;
+ static volatile uint32_t nb_w NB_RAM, nb_r NB_RAM;
+ static struct { uint32_t packet, at; } nb_queue[NB_TX] NB_RAM;
++#if DNBOX_DIAG_NATIVE_BLE_VIRTUAL
++static volatile uint8_t nb_emulator_peripheral NB_RAM;
++#endif
++static __attribute__((noinline)) int nb_central_role(void)
++{
++#if DNBOX_DIAG_NATIVE_BLE_VIRTUAL
++    if (nb_emulator_peripheral)
++        return 0;
++#endif
++    return smc_ble_role_get();
++}
+ static volatile uint8_t nb_rf_authorized; /* no writer in this ELF; RF start is locked out */
+ void dnbox_native_radio_irq_attach(uint32_t n,void (*h)(void),uint32_t prio)
+ {
+--- a/firmware/src/ble/native_ble_legacy_parser.inc
++++ b/firmware/src/ble/native_ble_legacy_parser.inc
+@@ -8,7 +8,7 @@
+ static void ble_sysex_in(const uint8_t *p, uint32_t n, int end, void *ctx)
+ {
+     (void)ctx;
+-    if (smc_ble_role_get()) {
++    if (nb_central_role()) {
+         ble_sx_n = ble_sx_over = ble_sx_reply = 0;
+         return;                                 /* discard the old device link during a role change */
+     }
+--- a/firmware/src/app/main_fm1.c
++++ b/firmware/src/app/main_fm1.c
+@@ -2636,6 +2636,9 @@
+     fm1_timer5_start(isr_timer5, 4);
+     fm1_guard_lock_top();
+     fm1_irq_enable_all();
++#if DNBOX_DIAG_NATIVE_BLE
++    ble_native_irqs_live();
++#endif
+     fm1_delay_ms(30);
+ #if BOARD_SMK37
+     if ((fm1_in.buttons & FM1_OCT_BOTH) == FM1_OCT_BOTH)

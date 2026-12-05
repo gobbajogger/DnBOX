@@ -1,0 +1,123 @@
+{
+  "admitted": 93,
+  "rejected": 0,
+  "B_proven_before": 91,
+  "converter_starts_after_deadline": 80,
+  "medians": {
+    "B_to_convert_entry": {
+      "n": 91,
+      "median_us": [
+        553.892,
+        574.377
+      ]
+    },
+    "FX_C0_by_cpu": {
+      "n": 2,
+      "median_us": [
+        36.322,
+        36.322
+      ]
+    },
+    "FX_C1_by_cpu": {
+      "n": 89,
+      "median_us": [
+        413.297,
+        574.736
+      ]
+    },
+    "convert_residency": {
+      "n": 91,
+      "median_us": [
+        22.025,
+        22.025
+      ]
+    },
+    "converter_entry_vs_deadline": {
+      "n": 91,
+      "median_us": 188.121
+    },
+    "last_active_vs_deadline": {
+      "n": 91,
+      "median_us": 204.602
+    },
+    "last_active_vs_final_convert_return": {
+      "n": 91,
+      "median_us": -5.544
+    },
+    "master_C0_by_cpu": {
+      "n": 91,
+      "median_us": [
+        173.338,
+        173.338
+      ]
+    }
+  },
+  "sample": [
+    {
+      "deadline_edge": 321,
+      "converter_entry_vs_deadline": 352.1979166666667,
+      "B_to_convert_entry": [
+        553.1447916666667,
+        574.0510416666667
+      ],
+      "convert_residency": [
+        22.024652777777778,
+        22.024652777777778
+      ],
+      "last_active_vs_deadline": 368.67847222222224,
+      "last_active_vs_final_convert_return": -5.544097222222222,
+      "FX_C1_by_cpu": [
+        415.2034722222222,
+        579.0319444444444
+      ],
+      "master_C0_by_cpu": [
+        177.83506944444446,
+        177.83506944444446
+      ]
+    },
+    {
+      "deadline_edge": 345,
+      "converter_entry_vs_deadline": 158.0065972222222,
+      "B_to_convert_entry": [
+        547.7305555555556,
+        567.8736111111111
+      ],
+      "convert_residency": [
+        24.04652777777778,
+        24.04652777777778
+      ],
+      "last_active_vs_deadline": 176.5090277777778,
+      "last_active_vs_final_convert_return": -5.544097222222222,
+      "FX_C1_by_cpu": [
+        412.1517361111111,
+        574.1934027777778
+      ],
+      "master_C0_by_cpu": [
+        172.55659722222222,
+        172.55659722222222
+      ]
+    },
+    {
+      "deadline_edge": 347,
+      "converter_entry_vs_deadline": 308.8861111111111,
+      "B_to_convert_entry": [
+        553.3881944444445,
+        574.6690972222223
+      ],
+      "convert_residency": [
+        22.015625,
+        22.015625
+      ],
+      "last_active_vs_deadline": 325.3666666666667,
+      "last_active_vs_final_convert_return": -5.535069444444445,
+      "FX_C1_by_cpu": [
+        412.3340277777778,
+        575.3708333333333
+      ],
+      "master_C0_by_cpu": [
+        176.203125,
+        176.203125
+      ]
+    }
+  ]
+}

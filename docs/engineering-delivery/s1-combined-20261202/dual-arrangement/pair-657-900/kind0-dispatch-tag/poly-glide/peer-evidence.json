@@ -1,0 +1,64 @@
+{
+  "339": [
+    {
+      "frames": 256,
+      "jobs": [
+        {
+          "frames": 72,
+          "first_job_tick": 13339382791,
+          "job_id": 1002,
+          "all_ready": 13341305862,
+          "ack": 13341305862
+        }
+      ],
+      "stage2": 13338722862,
+      "published": 13339078914,
+      "kit_retire": 13339078914
+    },
+    {
+      "frames": 256,
+      "jobs": [
+        {
+          "frames": 80,
+          "first_job_tick": 13353067598,
+          "job_id": 1005,
+          "all_ready": 13355192645,
+          "ack": 13355192645
+        }
+      ],
+      "stage2": 13352571499,
+      "published": 13352886302,
+      "kit_retire": 13352886302
+    }
+  ],
+  "340": [
+    {
+      "frames": 12,
+      "jobs": [],
+      "stage2": 13365581647,
+      "kit_retire": 13365581647
+    },
+    {
+      "frames": 244,
+      "jobs": [],
+      "stage2": 13375219357,
+      "published": 13377234074,
+      "kit_retire": 13377234074
+    },
+    {
+      "frames": 256,
+      "jobs": [
+        {
+          "frames": 24,
+          "first_job_tick": 13391641775,
+          "job_id": 1011,
+          "all_ready": 13392297431,
+          "ack": 13392297431
+        }
+      ],
+      "stage2": 13389843835,
+      "published": 13391531414,
+      "kit_retire": 13391531414
+    }
+  ]
+}

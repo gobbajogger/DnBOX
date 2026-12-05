@@ -1,0 +1,11 @@
+--- a/tools/dropin/jlwrap.py
++++ b/tools/dropin/jlwrap.py
+@@ -146,6 +146,8 @@
+ 
+ 
+ def ld_args(argv, defer=True):
++    argv = ["-" + a if a == "-plugin" or a.startswith("-plugin-opt=") else a for a in argv]
++    if any(a.endswith("/x0x.elf") for a in argv): argv = ["--emit-relocs", *argv]
+     out = []
+     movable_maps = []
+     i = 0

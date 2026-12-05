@@ -1,0 +1,51 @@
+{
+  "mode": "performance-60",
+  "shot_ms": 64500,
+  "active_ms": 60000,
+  "peak_us": 12817,
+  "xrun": 2008,
+  "guard": 1,
+  "pcm_sha": "4bcf5519e5abd8b6cc038323176f14d71323ba1148f0f4c3f23546474f08b6ab",
+  "ram_sha": "5dfcee3ab93a4bc692b969f542560ae2f61f9073e4fead79789033e02f858fc1",
+  "dma_sha": "45bea234decb1b8d71b7ca1c33f84f1ac99b9af267aca9fbba7c8ae9dca07b14",
+  "nor_sha": "d710e2ef2911b2fb2b91a64c5345c1660c953168c7f1bc3d7dea62a3595902a2",
+  "dma": {
+    "dma_refill_verified": false,
+    "dma_traced_halves": 5496,
+    "dma_scored_halves": 5494,
+    "dma_incomplete_refills": 3992,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 1985,
+    "dma_failed_edge_count": 3992,
+    "dma_first_failed_edge": 321
+  },
+  "phase_bins": [
+    {
+      "phase": 1,
+      "scored": 1292,
+      "bad": 1041,
+      "start_ms": 4500
+    },
+    {
+      "phase": 2,
+      "scored": 1293,
+      "bad": 1046,
+      "start_ms": 19500
+    },
+    {
+      "phase": 3,
+      "scored": 1292,
+      "bad": 946,
+      "start_ms": 34500
+    },
+    {
+      "phase": 4,
+      "scored": 1293,
+      "bad": 957,
+      "start_ms": 49500
+    }
+  ],
+  "midi_events": 256,
+  "terminal_bend_damper": "337f4d00",
+  "conclusion": "terminal controls only; no exhaustive preset coverage"
+}

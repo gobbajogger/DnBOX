@@ -1,0 +1,78 @@
+{
+  "order": "867-900",
+  "candidate": "place",
+  "base": {
+    "dma_refill_verified": false,
+    "dma_traced_halves": 671,
+    "dma_scored_halves": 669,
+    "dma_incomplete_refills": 352,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 176,
+    "dma_failed_edge_count": 352,
+    "dma_first_failed_edge": 320,
+    "peak_us": 15025,
+    "guard": 1,
+    "xruns": 176,
+    "pcm_sha": "e93ec2751f96536e9f6d5c8c491c7802731504529826ae1ecdb804b7ef315166",
+    "epoch": {
+      "event": "dma_epoch",
+      "epoch": 1,
+      "reason": "arm",
+      "tick": 2050433534,
+      "enabled": true,
+      "address": 29656252,
+      "words": 1024,
+      "geometry_ok": true,
+      "prior_active_write": false,
+      "trace_gap": false
+    },
+    "artifacts": {
+      "dma.jsonl": "8f7bf39a1c44ee3e2f7e20c4d863c7a6997673b03eb20915fb99182d9d0b0072",
+      "pcm.raw": "e93ec2751f96536e9f6d5c8c491c7802731504529826ae1ecdb804b7ef315166",
+      "ram": "4ad81b09861bcbebeedc3721b37b7be3204042f66ea5d0d5875123cee5126d2c",
+      "flash.bin": "5c2a236c3185f96aa443142f7022b88ab2d48988b67d2c5eb76fde59d6c00b9d",
+      "run.fwsc": "38e033f1e32484000341877f7f1293498db2e822bbe49ae1e136c74d871df01e"
+    },
+    "usb_ms": "846"
+  },
+  "opt": {
+    "dma_refill_verified": false,
+    "dma_traced_halves": 671,
+    "dma_scored_halves": 669,
+    "dma_incomplete_refills": 352,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 176,
+    "dma_failed_edge_count": 352,
+    "dma_first_failed_edge": 320,
+    "peak_us": 15056,
+    "guard": 1,
+    "xruns": 176,
+    "pcm_sha": "e93ec2751f96536e9f6d5c8c491c7802731504529826ae1ecdb804b7ef315166",
+    "epoch": {
+      "event": "dma_epoch",
+      "epoch": 1,
+      "reason": "arm",
+      "tick": 2050413845,
+      "enabled": true,
+      "address": 29656252,
+      "words": 1024,
+      "geometry_ok": true,
+      "prior_active_write": false,
+      "trace_gap": false
+    },
+    "artifacts": {
+      "dma.jsonl": "0a0c13a3805747aae1fef423eec0a60f54163ee3c3916379435ebf8a5c506d45",
+      "pcm.raw": "e93ec2751f96536e9f6d5c8c491c7802731504529826ae1ecdb804b7ef315166",
+      "ram": "71b181b5a2fb503606f3c1542feffd8fb0b04e071f7960909e622314a49598f1",
+      "flash.bin": "4ce4c9595e9d4aaf27edc39a7e4e86030899af424b61929c714c2c42e57ebd94",
+      "run.fwsc": "292015d67fbcd788569d8f80490005e4b17ee3e64a45b8b48b8d0e35e1fe3130"
+    },
+    "usb_ms": "846"
+  },
+  "peak_delta_us": 31,
+  "dma_arm_delta_ticks": -19689,
+  "pcm_equal": true,
+  "first_diff_pcm_half": null,
+  "new_failed_edges": [],
+  "recovered_edges": []
+}

@@ -1,0 +1,44 @@
+{
+  "estimates": {
+    "distinct_far_targets": 138,
+    "veneer_common_max_pc": 33592396,
+    "veneer_bytes": 552,
+    "nominal_fixup_record_bytes": 2520
+  },
+  "elf_sha256": "ed3b05cce5430d4b2fcced90d18326276e6023d1afbdd00ee53ef9391f21bdf4",
+  "load": 33554816,
+  "split": 33591304,
+  "end": 33619528,
+  "ram": 29398016,
+  "delta": -4156800,
+  "relocation_types": {
+    "2": 538,
+    "5": 534
+  },
+  "counts": {
+    "permanent->permanent": 87,
+    "permanent->outside": 92,
+    "outside-copy:far": 271,
+    "absolute-low32": 534,
+    "absolute-copied-region": 43,
+    "outside-copy:direct-reachable": 44,
+    "lease->outside": 223,
+    "lease->lease": 128,
+    "lease->permanent": 8
+  },
+  "permanent": {
+    "size": 36488,
+    "relocations": 457,
+    "relative_internal": 87,
+    "relative_to_lease": 0,
+    "relative_outside": 92,
+    "far": 85,
+    "direct_reachable": 7,
+    "far_targets": 30,
+    "absolute_total": 278,
+    "absolute_into_copies": 32,
+    "raw_record_bytes": 736,
+    "raw_veneer_bytes": 120,
+    "nominal_table_veneer_total": 856
+  }
+}

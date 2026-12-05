@@ -1,0 +1,145 @@
+{
+  "candidate": {
+    "arm": 2085938787,
+    "cadence": "5b9ca83a7e61c2c0c8dbe512eaf7cdc95302659423b6e7433f7ba6f62e21a157",
+    "dma": {
+      "dma_failed_edge_count": 0,
+      "dma_first_failed_edge": null,
+      "dma_incomplete_refills": 0,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 0,
+      "dma_refill_verified": true,
+      "dma_scored_halves": 669,
+      "dma_traced_halves": 671,
+      "failed_edges": []
+    },
+    "dma_sha": "b1a99b139ad7c9a38f5f1f3e5d57fa8e123ba03646d5f4c16211a70f1b98a7e2",
+    "elf": "fee4cef85f7fe97fd405a8dd959dcae4cf490b064832778f7133b205ebcd7772",
+    "guard": 0,
+    "input": "6ff1880e89588ac6d30b05df894628a062a5e1a8b72aaf13775c843367c9f924",
+    "nor_sha": "f9cf2595e08026c64cdecc88ad97b9ac651acb45569b52dc13fc1395aa240516",
+    "nor_unchanged": true,
+    "package": "e1b5d8fd5cceb4db39e1d80729555668b75bee5f3104a61c0f3d780473fc143e",
+    "pcm": "953a7355c99f2ff5a977da0d82d16312d6b8ae73d3e9c82254895e9944bdc813",
+    "peak_us": 9803,
+    "project_regions": "94b27ff3954b60e1276465a6183ae4564d8f8dfe1daaea10f9efb44d71fbe022",
+    "ram_sha": "8518e1c5cb0b6f593b025e0974e445e2e2bd8bbc455fea63554a340eb9d28e5e",
+    "sent_rows": 8,
+    "xrun": 0
+  },
+  "case": "light",
+  "decoded_load": [
+    {
+      "lanes": [
+        {
+          "arp_on": 0,
+          "delay_mix": 0.39919427037239075,
+          "delay_on": 1.0,
+          "kind": 2,
+          "pool_bytes": 2152,
+          "program": 867,
+          "room_mix": 0.11997634172439575,
+          "room_on": 1.0,
+          "roots": [],
+          "status": 1
+        },
+        {
+          "arp_on": 0,
+          "delay_mix": 0.05685346946120262,
+          "delay_on": 1.0,
+          "kind": 2,
+          "pool_bytes": 2152,
+          "program": 900,
+          "room_mix": 0.05554872378706932,
+          "room_on": 1.0,
+          "roots": [],
+          "status": 1
+        }
+      ],
+      "load_verified": false,
+      "loops": 5,
+      "peak_909_808_A_B_BREAK": [
+        24592,
+        15026,
+        4151,
+        2683,
+        19399
+      ],
+      "triggered_909_808": [
+        11,
+        11
+      ]
+    },
+    {
+      "lanes": [
+        {
+          "arp_on": 0,
+          "delay_mix": 0.39919427037239075,
+          "delay_on": 1.0,
+          "kind": 2,
+          "pool_bytes": 2152,
+          "program": 867,
+          "room_mix": 0.11997634172439575,
+          "room_on": 1.0,
+          "roots": [],
+          "status": 1
+        },
+        {
+          "arp_on": 0,
+          "delay_mix": 0.05685346946120262,
+          "delay_on": 1.0,
+          "kind": 2,
+          "pool_bytes": 2152,
+          "program": 900,
+          "room_mix": 0.05554872378706932,
+          "room_on": 1.0,
+          "roots": [],
+          "status": 1
+        }
+      ],
+      "load_verified": false,
+      "loops": 5,
+      "peak_909_808_A_B_BREAK": [
+        24592,
+        15026,
+        4151,
+        2683,
+        19399
+      ],
+      "triggered_909_808": [
+        11,
+        11
+      ]
+    }
+  ],
+  "natural_missing_added": 0,
+  "natural_missing_recovered": 0,
+  "reference": {
+    "arm": 2085903475,
+    "cadence": "5b9ca83a7e61c2c0c8dbe512eaf7cdc95302659423b6e7433f7ba6f62e21a157",
+    "dma": {
+      "dma_failed_edge_count": 0,
+      "dma_first_failed_edge": null,
+      "dma_incomplete_refills": 0,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 0,
+      "dma_refill_verified": true,
+      "dma_scored_halves": 669,
+      "dma_traced_halves": 671,
+      "failed_edges": []
+    },
+    "dma_sha": "b2ee8cb7f3210e9a853550fd46d7cc3f5acc10f57e8fcc49d30df46fc7f796e5",
+    "elf": "adc326983bf3c19ff9c67fe61bbdbcd45e25128bd67db35ab18c7b1ff348101e",
+    "guard": 0,
+    "input": "6ff1880e89588ac6d30b05df894628a062a5e1a8b72aaf13775c843367c9f924",
+    "nor_sha": "ee282be558771b33c2094f02d6e8370bc764e0a004293a83f6e6ffb9fa0ee35a",
+    "nor_unchanged": true,
+    "package": "afe7749ee842e0c534b55bbd1758654122c4e76b68c1b59fa94b9c568518f3eb",
+    "pcm": "953a7355c99f2ff5a977da0d82d16312d6b8ae73d3e9c82254895e9944bdc813",
+    "peak_us": 9786,
+    "project_regions": "94b27ff3954b60e1276465a6183ae4564d8f8dfe1daaea10f9efb44d71fbe022",
+    "ram_sha": "c8c38a8836067b1072bc9ddb6cc54ee46a443ad63417f80acdd1de809f9c3542",
+    "sent_rows": 8,
+    "xrun": 0
+  }
+}

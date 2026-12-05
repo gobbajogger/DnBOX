@@ -1,0 +1,246 @@
+{
+  "current": {
+    "admission": {
+      "execution": "sram",
+      "entry": "voice_run_generic",
+      "live_pc": "0x1c0ec00",
+      "hits": 1415,
+      "active_alias": "0xffc07e80",
+      "dma_epochs": [
+        "arm"
+      ],
+      "crash_count": 0
+    },
+    "matching_artifacts": {
+      "dma.jsonl": "e5cbb8f6ecf6b36a4a857031c411f1635f157373f8d97f966be1999f619aa7f6",
+      "pcm.raw": "8187537bb34c104da0f002cf3678fa13981e62aabebb3655b0b7e3c4ae0fd6ef",
+      "ram": "377a98834011550c9b46a78fc293d53c15220ed8e5633ddfccf3174311c42b96",
+      "run.fwsc": "6fbec7d35e87fbb9fb285fb925d909def37da7ead0406faf0b1ace3271805357",
+      "flash.bin": "0685cfaace1501ad1aed6e4768984f738807bd3a2c83d9bfe916b4c30b199faa"
+    },
+    "geom_raw": 1048064,
+    "dma_edge": {
+      "event": "dma_edge",
+      "seq": 739,
+      "epoch": 1,
+      "scheduled_tick": 26750281932,
+      "observed_tick": 26750283998,
+      "retired_half": 0,
+      "active_half": 1,
+      "active_address": 29660412,
+      "bank_bytes": 4096,
+      "priming": false,
+      "geometry_ok": true,
+      "trace_gap": false,
+      "covered_bytes": 4096,
+      "first_write_tick": 26733632926,
+      "last_write_tick": 26750088004,
+      "retired_active_write": false,
+      "active_fingerprint": "1cd41e178c6ce72d",
+      "retired_fingerprint": "d3347b86ba31785e",
+      "active_nonzero_words": 1024,
+      "retired_nonzero_words": 1024
+    },
+    "jobs": [
+      {
+        "core": 0,
+        "pc": "0200c998",
+        "start_tick": 26733853247,
+        "end_tick": 26736663167,
+        "c1_service_ticks": 2835365,
+        "flash_ticks": 55200,
+        "job": 0,
+        "ready_before_flip_us": 4728.738,
+        "wall_duration_us": 975.667
+      },
+      {
+        "core": 1,
+        "pc": "0200c998",
+        "start_tick": 26733854777,
+        "end_tick": 26737200654,
+        "c1_service_ticks": 3371143,
+        "flash_ticks": 57600,
+        "job": 1,
+        "ready_before_flip_us": 4542.11,
+        "wall_duration_us": 1161.763
+      },
+      {
+        "core": 0,
+        "pc": "0200c998",
+        "start_tick": 26736663407,
+        "end_tick": 26747548243,
+        "c1_service_ticks": 10891240,
+        "flash_ticks": 33600,
+        "job": 2,
+        "ready_before_flip_us": 949.198,
+        "wall_duration_us": 3779.457
+      },
+      {
+        "core": 0,
+        "pc": "0200c998",
+        "start_tick": 26747548483,
+        "end_tick": 26747691136,
+        "c1_service_ticks": 139342,
+        "flash_ticks": 24000,
+        "job": 4,
+        "ready_before_flip_us": 899.582,
+        "wall_duration_us": 49.532
+      },
+      {
+        "core": 1,
+        "pc": "0200c998",
+        "start_tick": 26737200654,
+        "end_tick": 26748554637,
+        "c1_service_ticks": 11354229,
+        "flash_ticks": 9600,
+        "job": 3,
+        "ready_before_flip_us": 599.755,
+        "wall_duration_us": 3942.355
+      }
+    ],
+    "observed_voice_meta": [
+      [
+        "0",
+        "0",
+        "00000000",
+        "00000002",
+        "3eeb8a58",
+        "3c7ba200",
+        "11442408",
+        719
+      ],
+      [
+        "1",
+        "1",
+        "00000001",
+        "00000002",
+        "3e84a8f0",
+        "3f6225dc",
+        "0a651216",
+        696
+      ]
+    ]
+  },
+  "quiet": {
+    "admission": {
+      "execution": "sram",
+      "entry": "voice_run_generic",
+      "live_pc": "0x1c0ec00",
+      "hits": 1024,
+      "active_alias": "0xffc07e80",
+      "dma_epochs": [
+        "arm"
+      ],
+      "crash_count": 0
+    },
+    "matching_artifacts": {
+      "dma.jsonl": "9e0a86f7b6c0b086f66a966a018cce089f8342fa2c9a72a69c50af1eda4acd50",
+      "pcm.raw": "ac029925c9ac8fa4dca17fbae79a5805061a6de4aad0840ca353c753164f480a",
+      "ram": "0572ee8f8db7924bdb627db1f2c0f272ab00d01e3d6796a95cdce93a16aa643a",
+      "run.fwsc": "2ef16a4975290f8a1ee4ede48882742a7454fdc985305680dd4098f6875fe01c",
+      "flash.bin": "0d64ba7062b97d5923a71b842d44739385687f060d640015a3234d742894b481"
+    },
+    "geom_raw": 1048064,
+    "dma_edge": {
+      "event": "dma_edge",
+      "seq": 739,
+      "epoch": 1,
+      "scheduled_tick": 26750278921,
+      "observed_tick": 26750278935,
+      "retired_half": 0,
+      "active_half": 1,
+      "active_address": 29660412,
+      "bank_bytes": 4096,
+      "priming": false,
+      "geometry_ok": true,
+      "trace_gap": false,
+      "covered_bytes": 2048,
+      "first_write_tick": 26733858664,
+      "last_write_tick": 26733907179,
+      "retired_active_write": false,
+      "active_fingerprint": "3cf498653ee315f2",
+      "retired_fingerprint": "d3347b86ba31785e",
+      "active_nonzero_words": 1024,
+      "retired_nonzero_words": 1024
+    },
+    "jobs": [
+      {
+        "core": 0,
+        "pc": "0200ca98",
+        "start_tick": 26734068570,
+        "end_tick": 26736868226,
+        "c1_service_ticks": 2803035,
+        "flash_ticks": 50400,
+        "job": 0,
+        "ready_before_flip_us": 4656.491,
+        "wall_duration_us": 972.103
+      },
+      {
+        "core": 1,
+        "pc": "0200ca98",
+        "start_tick": 26734075679,
+        "end_tick": 26737427231,
+        "c1_service_ticks": 3373587,
+        "flash_ticks": 60000,
+        "job": 1,
+        "ready_before_flip_us": 4462.392,
+        "wall_duration_us": 1163.733
+      },
+      {
+        "core": 0,
+        "pc": "0200ca98",
+        "start_tick": 26736868466,
+        "end_tick": 26748171581,
+        "c1_service_ticks": 11320054,
+        "flash_ticks": 33600,
+        "job": 2,
+        "ready_before_flip_us": 731.715,
+        "wall_duration_us": 3924.693
+      },
+      {
+        "core": 0,
+        "pc": "0200ca98",
+        "start_tick": 26748171821,
+        "end_tick": 26748303908,
+        "c1_service_ticks": 119932,
+        "flash_ticks": 19200,
+        "job": 4,
+        "ready_before_flip_us": 685.768,
+        "wall_duration_us": 45.864
+      },
+      {
+        "core": 1,
+        "pc": "0200ca98",
+        "start_tick": 26737440042,
+        "end_tick": 26748898283,
+        "c1_service_ticks": 11466536,
+        "flash_ticks": 14400,
+        "job": 3,
+        "ready_before_flip_us": 479.388,
+        "wall_duration_us": 3978.556
+      }
+    ],
+    "observed_voice_meta": [
+      [
+        "0",
+        "0",
+        "00000000",
+        "00000002",
+        "3eeb8a58",
+        "3c7ba200",
+        "11442408",
+        512
+      ],
+      [
+        "1",
+        "1",
+        "00000001",
+        "00000002",
+        "3e84a8f0",
+        "3f6225dc",
+        "0a651216",
+        512
+      ]
+    ]
+  }
+}

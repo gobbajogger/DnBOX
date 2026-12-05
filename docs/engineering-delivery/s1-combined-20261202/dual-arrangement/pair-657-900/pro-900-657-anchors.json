@@ -1,0 +1,92 @@
+[
+  {
+    "seq": 320,
+    "deadline_ms": 4423.467039930556,
+    "covered_bytes": 2048,
+    "retired_active_write": false,
+    "last_us": 11759,
+    "reported_at_us": 11767.333,
+    "spans": [
+      {
+        "frames": 256,
+        "begin": 290.018,
+        "offset": 0,
+        "mix_0": 290.903,
+        "mask": 10,
+        "mix_1": 1350.175,
+        "mix_2": 1938.099,
+        "bass_A": 5057.008,
+        "mix_3": 5088.42,
+        "bass_B": 5551.938,
+        "mix_4": 5582.787,
+        "tail_done": 6145.599
+      },
+      {
+        "frames": 256,
+        "begin": 6231.964,
+        "offset": 0,
+        "mix_0": 6232.015,
+        "mask": 10,
+        "mix_1": 7238.746,
+        "mix_2": 7790.069,
+        "bass_A": 10664.374,
+        "mix_3": 10688.875,
+        "bass_B": 11156.866,
+        "mix_4": 11183.684,
+        "tail_done": 11725.888
+      }
+    ]
+  },
+  {
+    "seq": 546,
+    "deadline_ms": 7046.272373263889,
+    "covered_bytes": 2048,
+    "retired_active_write": false,
+    "last_us": 14013,
+    "reported_at_us": 14013.665,
+    "spans": [
+      {
+        "frames": 24,
+        "begin": 76.912,
+        "offset": 0,
+        "mix_0": 77.797,
+        "mask": 10,
+        "mix_1": 242.094,
+        "mix_2": 358.305,
+        "bass_A": 674.345,
+        "mix_3": 688.92,
+        "bass_B": 761.949,
+        "mix_4": 765.98,
+        "tail_done": 854.806
+      },
+      {
+        "frames": 232,
+        "begin": 1133.962,
+        "offset": 0,
+        "mix_0": 1134.846,
+        "mask": 10,
+        "mix_1": 2249.409,
+        "mix_2": 2660.312,
+        "bass_A": 6075.904,
+        "mix_3": 6100.232,
+        "bass_B": 6736.045,
+        "mix_4": 6752.173,
+        "tail_done": 7246.531
+      },
+      {
+        "frames": 256,
+        "begin": 7346.002,
+        "offset": 0,
+        "mix_0": 7346.886,
+        "mask": 10,
+        "mix_1": 8477.275,
+        "mix_2": 8919.06,
+        "bass_A": 12672.522,
+        "mix_3": 12697.936,
+        "bass_B": 13412.349,
+        "mix_4": 13432.498,
+        "tail_done": 13968.623
+      }
+    ]
+  }
+]

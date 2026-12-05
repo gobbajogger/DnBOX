@@ -1,0 +1,1 @@
+24 of 24 held discovery replays for presets 867–872 pass the screen on both models and lane positions with Chicago opposite. This does not supersede mixed dual-S1 failures involving #867. Exact gzip SHA256 be2f73b5be68017da2bd71bc1e444efb7bb6231ecaf6b372e31ffdf865b7059f; 9,058 bytes. Recovered only missing rows; unique full cohort.

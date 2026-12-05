@@ -1,0 +1,27 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -3510,6 +3510,11 @@
+     return m;
+ }
+ /* before a stretch of n frames: the split to use (sticky; idle jobs stay on core 0) */
++#if DNBOX_DIAG_FORCE_DUAL_PLAN
++/* Same estimator and feedback writes; only the diagnostic routing result
++ * differs. Both tested constants are allowed two-synth configurations. */
++static const volatile uint8_t eng_diag_dual_plan = DNBOX_DIAG_FORCE_DUAL_PLAN;
++#endif
+ static uint32_t plan_pick(uint32_t n)
+ {
+     uint32_t c[JB_N], act = 0, best = eng_plan, cost, bc, m, nn = n < 64u ? 64u : n, ok = c1_allowed();
+@@ -3544,7 +3549,12 @@
+             if (!(cur & synths) || (cur & synths) == synths || !(cur >> JB_808 & 1u) ||
+                 (cur & ~(synths | 1u << JB_808 | 1u << JB_909)) || bc * 16u < plan_cost(cur & act, c) * 15u)
+                 eng_plan = (uint8_t)best;
++#if DNBOX_DIAG_FORCE_DUAL_PLAN
++            const uint32_t forced = eng_diag_dual_plan;
++            return (forced ? forced : eng_plan) & act & ok;
++#else
+             return eng_plan & act & ok;
++#endif
+         }
+     }
+ #endif

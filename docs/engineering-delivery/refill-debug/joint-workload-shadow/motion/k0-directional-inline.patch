@@ -1,0 +1,43 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -331,6 +331,40 @@
+     if (k == 0) {
+         float y = shape(0, t, dt, 1, 0.0f);
+         if (f > 0.0f) {
++#if DNBOX_DIAG_S1_COLD_K0_DIRECTIONAL
++            const uint32_t phase_bits = ((s1c_fb){.f=t}).u;
++            const uint32_t step_bits = ((s1c_fb){.f=dt}).u;
++            if (phase_bits <= UINT32_C(0x3f800000) &&
++                step_bits <= UINT32_C(0x3e800000)) {
++                /* In the middle half, t has no BLEP, and the original
++                 * rounded shift is either [.75,1) or [0,.25] after
++                 * wrapping. Outside the middle half, the shift has no
++                 * BLEP. Select only the direction that can contribute.
++                 * Equality at a quarter-turn is quiet (strict bounds). */
++                float left = 0.0f, right = 0.0f;
++                if (phase_bits - UINT32_C(0x3e800000) <= UINT32_C(0x00c00000)) {
++                    float u = t + 1.0f - 0.5f;
++                    if (u >= 1.0f) {
++                        u -= 1.0f;
++                        if (u < dt) { u /= dt; left = u + u - u * u - 1.0f; }
++                    } else if (u > 1.0f - dt) {
++                        u = (u - 1.0f) / dt;
++                        left = u * u + u + u + 1.0f;
++                    }
++                } else if (t < 0.5f) {
++                    if (t < dt) {
++                        const float q = t / dt;
++                        right = q + q - q * q - 1.0f;
++                    }
++                } else if (t > 1.0f - dt) {
++                    const float q = (t - 1.0f) / dt;
++                    right = q * q + q + q + 1.0f;
++                }
++                float z = t < 0.5f ? -1.0f : 1.0f;
++                z += left - right;
++                return y + f * (z - y);
++            }
++#endif
+             const float b = blep(t, dt);
+             const float z = shape(1, t, dt, 1, b);
+             y += f * (z - y);

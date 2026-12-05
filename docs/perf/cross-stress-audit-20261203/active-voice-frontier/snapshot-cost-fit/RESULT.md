@@ -1,0 +1,7 @@
+# Snapshot-cost native fit red under unchanged lock map
+
+Host 1,378 B wet undo proof remains scoped. This native diagnostic attempts save-only, no ownership or audio behavior changes, but did not produce a usable firmware image. Rebuilt engine and s1c with verified per-unit flags (engine -Os, s1c -O2, both -fno-unroll-loops and present field/profile defines); applied short tape and cold arc. Recompiled flag-off against the already-certified combined native image: every allocated section identical in geometry, content identical except the 12 bytes at 0x0202c268, 0x020b5004 and 0x020b6564, all equal to each build's own DNR3 link-ID word. XIP392 and general guarded pool margin2736 each. Do not misattribute the earlier wrong-compiler-flags link result.
+
+Diagnostic ON with the same flags and ordered other inputs: **XIP exceeds limit by 468 B, fixed XPOOL by 1,388 B**, and the prepared-voice RAMHOT/delay/CRT bounds also trip. The fixed cross-core `.xpool` is full on this profile (9,216 B at 0x01c75200); the 2,736 B guarded general pool margin is not the same memory region. No limiter, pool, stack, delay ring, constraints, hardware or defaults changed. No native timing result.
+
+A smaller warm-state probe may use proven dead A output planes under an exact same-generation stage and owner check, and cold XIP or smaller explicit code, if the pinned ELF and equivalent audio check permit. This would still be a measurement only. Keep stock default and severe release gate unchanged.

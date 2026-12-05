@@ -1,0 +1,94 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -488,7 +488,27 @@
+     return 1;
+ }
+ #endif
+-static inline __attribute__((always_inline)) float morph_decoded(uint32_t *ph, float dt, int k, float f, int bl, uint32_t step)
++#if DNBOX_DIAG_S1_K0_HORIZON
++#if !DNBOX_DIAG_S1_DIRECT_KIND0 || !DNBOX_DIAG_S1_BLEP_KIND0
++#error "Quiet horizon needs the original bounded kind-0 correction"
++#endif
++_Static_assert(S1C_KR == 8 && S1C_NO_SEQ, "Hold the exact step for this 8-frame span");
++#define K0_HINT_DECL , unsigned quiet_hint
++#define K0_HINT_ARG(hint) , (hint)
++static inline __attribute__((always_inline)) unsigned kind0_quiet_horizon(uint32_t phase, uint32_t step)
++{
++    if (step >= (UINT32_C(1) << 26)) return 0;
++    const uint32_t r=step+1024u;
++    const uint32_t x=(phase+r)&UINT32_C(0x7fffffff);
++    /* Over this control interval, (x+j*step) remains inside the
++     * half-period and strictly beyond the original 2*r boundary. */
++    return x > (r << 1) && x <= UINT32_C(0x7fffffff)-7u*step;
++}
++#else
++#define K0_HINT_DECL
++#define K0_HINT_ARG(hint)
++#endif
++static inline __attribute__((always_inline)) float morph_decoded(uint32_t *ph, float dt, int k, float f, int bl, uint32_t step K0_HINT_DECL)
+ {
+     float t = (float)*ph * (1.0f / Q32);
+     float y;
+@@ -496,7 +516,17 @@
+ #if DNBOX_DIAG_S1_DIRECT_KIND0 && DNBOX_DIAG_S1_BLEP_KIND0
+         if (k == 0) {
+             const uint32_t rad = (step + 1024u) << 1;
++#if DNBOX_DIAG_S1_K0_HORIZON
++#if defined(X0X_HOST) && defined(DNBOX_TEST_K0_HORIZON)
++            if (quiet_hint) {
++                assert(step <= (1u << 28) && ((*ph << 1) + rad) > (rad << 1));
++                ++horizon_validated_samples;
++            }
++#endif
++            const int quiet = quiet_hint || (step <= (1u << 28) && ((*ph << 1) + rad) > (rad << 1));
++#else
+             const int quiet = step <= (1u << 28) && ((*ph << 1) + rad) > (rad << 1);
++#endif
+             y = shape_kind0(f, t, dt, quiet);
+         }
+         else
+@@ -520,7 +550,7 @@
+ {
+     int k; float f;
+     morph_decode(pos, &k, &f);
+-    return morph_decoded(ph, dt, k, f, bl, step);
++    return morph_decoded(ph, dt, k, f, bl, step K0_HINT_ARG(0u));
+ }
+ #if DNBOX_DIAG_STEADY_VOICE && DNBOX_DIAG_LOWCUT_KERNEL && DNBOX_S1_SKIP_FIXED && S1C_FAST && S1C_CSM && S1C_NO_SEQ
+ #define S1_GENERIC_MORPH_CACHE 1
+@@ -561,7 +591,7 @@
+ #pragma clang loop unroll(full)
+     for (int i = 0; i < 2; ++i)
+         o[i] = morph_decoded(&v->ph[i], v->osc_dt[i], s->prepared_voice.osc_kind[i],
+-                             s->prepared_voice.osc_frac[i], bl, v->osc_step[i]) * v->vamp * vol[i];
++                             s->prepared_voice.osc_frac[i], bl, v->osc_step[i] K0_HINT_ARG(v->pad & (1u << i))) * v->vamp * vol[i];
+ #else
+     const float pos[2] = {pos1, pos2}, vol[2] = {vol1, vol2};
+ #pragma clang loop unroll(disable)
+@@ -830,6 +860,14 @@
+         if (!prepared) v->fold_stage |= 0x80u;
+     }
+ #endif
++#if DNBOX_DIAG_S1_K0_HORIZON
++    /* This point follows either the exact pitch reuse or fresh steps.
++     * The current sample still uses the unadvanced phase. */
++    v->pad = !prepared && (s->prepared_voice.mode_flags & 2u)
++        ? kind0_quiet_horizon(v->ph[0], v->osc_step[0]) |
++          (kind0_quiet_horizon(v->ph[1], v->osc_step[1]) << 1)
++        : 0u;
++#endif
+ #if DNBOX_DIAG_STEADY_VOICE
+     float group = 0.5f * (s->lfo[0].o10 + s->lfo[1].o10);
+     v->kidx = clampf(P(FMA) * (prepared ? group : VLFO10(LFM)), 0.0f, 15.0f);
+@@ -3287,6 +3325,11 @@
+ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+ {
+     unsigned f, i;
++#if DNBOX_DIAG_S1_K0_HORIZON
++    /* Voice topology or owner routing can change between spans. Only a
++     * control refresh inside the new span may certify a new window. */
++    for (i = 0; i < S1C_VOICES; ++i) s->v[i].pad = 0;
++#endif
+ #if DNBOX_DIAG_S1_KR16
+     /* A live edit or next-block change sees the original eight-frame grid. */
+     for (i = 0; i < S1C_VOICES; ++i)

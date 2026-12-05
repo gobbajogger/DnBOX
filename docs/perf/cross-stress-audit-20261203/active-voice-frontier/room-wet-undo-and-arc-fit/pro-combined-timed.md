@@ -1,0 +1,3 @@
+# Timed Pro combined cold arc + short tape control
+
+Same exact Pro fixed-frame six-voice #656 wet arrangement with Chicago, both kits, BREAK and LCD/UI key changes. Comparing short tape alone against short tape + cold arc donor. Same observed Play 3559 ms and 6/6 notes accepted, pinned project region and cadence, NOR unchanged. Full PCM bit-identical, **0 / 671 independently checked refill failures** each, no XRUN or guard. Peak 10.248→10.247 ms, not an audio speedup. Active LCD charged 917→918 ms total and terminal UI frame counter 193→191; no native per-frame pixels/shapes or cadence equality claim. Combined native 392 B XIP and 2,736 B guarded RAM margin preserved. Does not qualify the full heavy matrix, installable build, hardware or new defaults.

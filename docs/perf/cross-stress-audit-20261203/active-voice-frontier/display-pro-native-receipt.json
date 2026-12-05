@@ -1,0 +1,52 @@
+{
+  "archive_control": {
+    "link": [
+      "--defsym=__dnr3_link_id=0x66aee1bb"
+    ],
+    "object": "e0d1545179d7e7f3c04fdc6a21f64b2c27f38c9ae783b005c5f995c06405e6cd",
+    "mode": "baseline",
+    "model": "pro",
+    "files": {
+      "x0x.elf": {
+        "sha": "e563546e40c3d730f408ce97932a923e257e19329e6af0430f8f11cbd87f8198",
+        "baseline": "a330f654fd74582543225fec28f56452e09c29bc05183ee51850bf26c718c400",
+        "equal": false
+      },
+      "x0x.bin": {
+        "sha": "fe54ea588a94208d6cc82cde882a53d580ce37afad81f4660422f7d380877594",
+        "baseline": "fe54ea588a94208d6cc82cde882a53d580ce37afad81f4660422f7d380877594",
+        "equal": true
+      },
+      "fdata.img": {
+        "sha": "2d3b8a13f01d5c677e55fe7602aa1b7db5f30cd4f68b29c9574b1abf3e01a56e",
+        "baseline": "2d3b8a13f01d5c677e55fe7602aa1b7db5f30cd4f68b29c9574b1abf3e01a56e",
+        "equal": true
+      },
+      "xdata.img": {
+        "sha": "287ad97fbe933727b44cfd6865912b14c8a5854b450ca342441d0f16497153b1",
+        "baseline": "287ad97fbe933727b44cfd6865912b14c8a5854b450ca342441d0f16497153b1",
+        "equal": true
+      },
+      "fittab.img": {
+        "sha": "ec0b197148b9366475bc4ba80647112b937422197ee6bcc11e4b74bc862c77e6",
+        "baseline": "ec0b197148b9366475bc4ba80647112b937422197ee6bcc11e4b74bc862c77e6",
+        "equal": true
+      },
+      "*.fwsc": {
+        "sha": "ac81ed659f5c02bcbaefe5e83830039e7d2a474efa2794ff9dde332abbdc8fed",
+        "baseline": "ac81ed659f5c02bcbaefe5e83830039e7d2a474efa2794ff9dde332abbdc8fed",
+        "equal": true
+      }
+    },
+    "exact_archived_artifacts": true,
+    "same_alloc_and_nonfile_symbols": true
+  },
+  "candidate_obj_sha256": "d2f8e222a776f01938effe83d3746ca99240618aaf025186a3b2218d27ab9246",
+  "overlay_sha256": "837c98349c909537b17a09a95dd855a73ab850c8f11c25771f0511406da6c787",
+  "baseline_xip_free_bytes": 424,
+  "modified_translation_units": [
+    "x0x.o"
+  ],
+  "native_result": "link rejected: XIP overflow 672 bytes",
+  "native_elf_available": false
+}

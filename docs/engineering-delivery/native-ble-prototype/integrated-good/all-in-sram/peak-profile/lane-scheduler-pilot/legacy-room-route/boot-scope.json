@@ -1,0 +1,46 @@
+{
+  "1-867-900": {
+    "legacy_image_validation": 0,
+    "legacy_init_on_this_boot": 0,
+    "legacy_controller_retry_fails": 1,
+    "legacy_controller_guard_reason": 4,
+    "recorded_crashes": 1,
+    "application_boots": 2,
+    "allowed_legacy_ram_high": "0x0",
+    "permanent_sram_offset": "0x0",
+    "delay_lease_sram_offset": "0x0"
+  },
+  "1-900-867": {
+    "legacy_image_validation": 0,
+    "legacy_init_on_this_boot": 0,
+    "legacy_controller_retry_fails": 1,
+    "legacy_controller_guard_reason": 4,
+    "recorded_crashes": 1,
+    "application_boots": 2,
+    "allowed_legacy_ram_high": "0x0",
+    "permanent_sram_offset": "0x0",
+    "delay_lease_sram_offset": "0x0"
+  },
+  "2-867-900": {
+    "legacy_image_validation": 0,
+    "legacy_init_on_this_boot": 0,
+    "legacy_controller_retry_fails": 1,
+    "legacy_controller_guard_reason": 4,
+    "recorded_crashes": 1,
+    "application_boots": 2,
+    "allowed_legacy_ram_high": "0x0",
+    "permanent_sram_offset": "0x0",
+    "delay_lease_sram_offset": "0x0"
+  },
+  "2-900-867": {
+    "legacy_image_validation": 0,
+    "legacy_init_on_this_boot": 0,
+    "legacy_controller_retry_fails": 1,
+    "legacy_controller_guard_reason": 4,
+    "recorded_crashes": 1,
+    "application_boots": 2,
+    "allowed_legacy_ram_high": "0x0",
+    "permanent_sram_offset": "0x0",
+    "delay_lease_sram_offset": "0x0"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "window": [
+    14566983484,
+    14603879633,
+    17549
+  ],
+  "parity": {
+    "dac.s16le": "323c2ab5bd8d047d4e6b5bc51e0e74a466c98f60a28baff76e7d34c5a4a8212e",
+    "dma.jsonl": "c3157bf86ef6d179adb876da34d853e37696640ff75e42a625268c7dee987882",
+    "ram.bin": "24ce8e141d952dea3c92d127a369148eefa2de1ffabca3c0bf40530800c9a9d1",
+    "flash.bin": "36d8816dcfe4b84883ce0edadf1e5be491089521da3af6b0b77d234e62ee11b1"
+  },
+  "selected_dsp_us": [
+    10284.8,
+    11123.6
+  ],
+  "selected_dsp_ideal_split_us": 10704.2,
+  "scope": "360 MHz interpreter model, own instruction costs; omits other charged service, memory stalls and dependencies; not physical proof"
+}

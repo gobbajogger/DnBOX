@@ -1,0 +1,21 @@
+{
+  "failed": {
+    "start_tick": 14078531857,
+    "close_tick": 14114659165,
+    "deadline_tick": 14111954739,
+    "observed_deadline_tick": 14111954740,
+    "deadline_edge": 361,
+    "frames": 512,
+    "stretch_frames": [
+      184,
+      72,
+      256
+    ],
+    "guard_delta": 0,
+    "post_close_xrun": true,
+    "xrun_counter": 11
+  },
+  "healthy": null,
+  "healthy_missing": true,
+  "meaning": "Same pinned image and unchanged voices for all 512 frames, exact scheduled and observed physical edge. Matching stretch geometry is a comparison control, not proof of identical DSP operands."
+}

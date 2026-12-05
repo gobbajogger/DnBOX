@@ -1,0 +1,71 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -3265,6 +3265,50 @@
+ }
+ #endif
+ 
++#if DNBOX_DIAG_S1_COLD_HELD_ENV && S1_GENERIC_MORPH_CACHE
++/* Span entry only; never add instructions to the sample-rate voice loop. */
++static X0X_COLD __attribute__((noinline, minsize)) void generic_held_env_span(
++    s1c *s, float c1, float c2, unsigned n)
++{
++    const float as = P(AS), fs = P(FS);
++    const int fixed_env = stable_float_equal(as, fm_mac_add(c1 * s->t[AS], c2, as)) &&
++                          stable_float_equal(fs, fm_mac_add(c1 * s->t[FS], c2, fs));
++#if DNBOX_DIAG_S1_COLD_HELD_ENV == 2
++    unsigned dense_held = 0;
++    if (n >= 128u && n <= 256u && (int)P(FTYPE) == 1) {
++        for (unsigned j = 0; j < S1C_VOICES; ++j)
++            dense_held += s->v[j].stage == 1 && s->v[j].gate == 1.0f;
++    }
++#else
++    (void)n;
++#endif
++    for (unsigned j = 0; j < S1C_VOICES; ++j) {
++        s1c_voice *v = &s->v[j];
++        v->fold_stage = 0;
++        if (v->stage != 1 || v->gate != 1.0f ||
++            v->ea.prev != 1.0f || v->ef.prev != 1.0f)
++            continue;
++        if (fixed_env && v->ea.mode == E_DEC && v->ef.mode == E_DEC) {
++            v->amp_drive = (1.0f - v->ea.a) * as;
++            v->filter_drive = (1.0f - v->ef.a) * fs;
++            v->fold_stage = 3;
++        }
++#if DNBOX_DIAG_S1_COLD_HELD_ENV == 2
++        /* Only two slow attacks. Other modes, sparse notes and the whole
++         * threshold neighborhood retain the stock path, sample by sample. */
++        else if (dense_held == S1C_VOICES && v->ea.mode == E_ATK && v->ef.mode == E_ATK &&
++                 v->ea.a >= 0.5f && v->ea.a <= 1.0f && v->ef.a >= 0.5f && v->ef.a <= 1.0f &&
++                 v->ea.y >= 0.5f && v->ea.y <= 0.9899f && v->ef.y >= 0.5f && v->ef.y <= 0.9899f &&
++                 prepared_attack_stable(&v->ea, n) && prepared_attack_stable(&v->ef, n)) {
++            v->amp_drive = 1.0f - v->ea.a;
++            v->filter_drive = 1.0f - v->ef.a;
++            v->fold_stage = 3;
++        }
++#endif
++    }
++}
++#endif
++
+ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+ {
+     unsigned f, i;
+@@ -3338,6 +3382,9 @@
+             stable_float_equal(sc, fm_mac_add(c1 * s->t[PITCH_SCALE], c2, sc)) &&
+             stable_float_equal(de, fm_mac_add(c1 * s->t[DET2], c2, de)))
+             s->prepared_voice.mode_flags |= 0x80000000u;
++#if DNBOX_DIAG_S1_COLD_HELD_ENV
++        FM1_XIP_ENTRY(generic_held_env_span)(s, c1, c2, n);
++#else
+         const float as = P(AS), fs = P(FS);
+         const int fixed_env = stable_float_equal(as, fm_mac_add(c1 * s->t[AS], c2, as)) &&
+                               stable_float_equal(fs, fm_mac_add(c1 * s->t[FS], c2, fs));
+@@ -3354,6 +3401,7 @@
+                 v->fold_stage = 3;
+             }
+         }
++#endif
+         morph_decode(P(I1), &s->prepared_voice.osc_kind[0], &s->prepared_voice.osc_frac[0]);
+         morph_decode(P(I2), &s->prepared_voice.osc_kind[1], &s->prepared_voice.osc_frac[1]);
+     }

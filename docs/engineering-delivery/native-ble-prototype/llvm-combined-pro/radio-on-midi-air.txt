@@ -1,0 +1,84 @@
+    0.445033 P->C ch37 ev  -   ADV_IND                      40 1b 01 02 03 04 05 c0 02 01 06 11 07 00 c7 c4 4e e3 6c 51 a7 33 4b e8 ed 5a 0e b8 03
+    0.445479 C->P ch37 ev  -   SCAN_REQ                     c3 0c 11 22 33 44 55 c6 01 02 03 04 05 c0  [answered by the engine]
+    0.445805 P->C ch37 ev  -   SCAN_RSP                     44 12 01 02 03 04 05 c0 0b 09 44 6e 42 4f 58 20 30 32 30 31
+    0.446283 P->C ch38 ev  -   ADV_IND                      40 1b 01 02 03 04 05 c0 02 01 06 11 07 00 c7 c4 4e e3 6c 51 a7 33 4b e8 ed 5a 0e b8 03
+    0.446729 C->P ch38 ev  -   CONNECT_IND                  c5 22 11 22 33 44 55 c6 01 02 03 04 05 c0 c3 a1 65 50 21 5f a3 02 00 00 18 00 00 00 48 00 ff ff ff ff 1f 07  [CONNECT_IND stored, RX IRQ]
+    0.448331 C->P ch07 ev    0 empty sn                     01 00  [stored, RX IRQ]
+    0.448561 P->C ch07 ev    0 empty sN                     05 00
+    0.478331 C->P ch14 ev    1 LL_VERSION_IND SN            0f 06 0c 09 ff ff 01 00  [stored, RX IRQ]
+    0.478609 P->C ch14 ev    1 LL_VERSION_IND Sn            0b 06 0c 09 ff ff 01 00
+    0.508331 C->P ch21 ev    2 LL_FEATURE_REQ sn            03 09 08 3e 00 00 00 00 00 00 00  [stored, RX IRQ]
+    0.508633 P->C ch21 ev    2 LL_FEATURE_RSP sN            07 09 09 0e 00 00 00 00 00 00 00
+    0.538331 C->P ch28 ev    3 ATT MTU_REQ SN               0e 07 03 00 04 00 02 17 00  [stored, RX IRQ]
+    0.538617 P->C ch28 ev    3 ATT MTU_RSP Sn               0a 07 03 00 04 00 03 f7 00
+    0.568331 C->P ch35 ev    4 ATT READ_BY_GROUP_REQ sn     02 0b 07 00 04 00 10 01 00 ff ff 00 28  [stored, RX IRQ]
+    0.568649 P->C ch35 ev    4 ATT READ_BY_GROUP_RSP sN     06 12 0e 00 04 00 11 06 01 00 07 00 00 18 08 00 0b 00 01 18
+    0.598331 C->P ch05 ev    5 ATT READ_BY_GROUP_REQ SN     0e 0b 07 00 04 00 10 0c 00 ff ff 00 28  [stored, RX IRQ]
+    0.598649 P->C ch05 ev    5 ATT READ_BY_GROUP_RSP Sn     0a 1a 16 00 04 00 11 14 0c 00 0f 00 00 c7 c4 4e e3 6c 51 a7 33 4b e8 ed 5a 0e b8 03
+    0.628331 C->P ch12 ev    6 ATT READ_BY_GROUP_REQ sn     02 0b 07 00 04 00 10 10 00 ff ff 00 28  [stored, RX IRQ]
+    0.628649 P->C ch12 ev    6 ATT ERROR_RSP sN             06 09 05 00 04 00 01 10 10 00 0a
+    0.658331 C->P ch19 ev    7 ATT READ_BY_TYPE_REQ SN      0e 0b 07 00 04 00 08 01 00 07 00 03 28  [stored, RX IRQ]
+    0.658649 P->C ch19 ev    7 ATT READ_BY_TYPE_RSP Sn      0a 1b 17 00 04 00 09 07 02 00 02 03 00 00 2a 04 00 02 05 00 01 2a 06 00 02 07 00 04 2a
+    0.688331 C->P ch26 ev    8 ATT READ_BY_TYPE_REQ sn      02 0b 07 00 04 00 08 07 00 07 00 03 28  [stored, RX IRQ]
+    0.688649 P->C ch26 ev    8 ATT ERROR_RSP sN             06 09 05 00 04 00 01 08 07 00 0a
+    0.718331 C->P ch33 ev    9 ATT READ_BY_TYPE_REQ SN      0e 0b 07 00 04 00 08 08 00 0b 00 03 28  [stored, RX IRQ]
+    0.718649 P->C ch33 ev    9 ATT READ_BY_TYPE_RSP Sn      0a 0d 09 00 04 00 09 07 09 00 20 0a 00 05 2a
+    0.748331 C->P ch03 ev   10 ATT READ_BY_TYPE_REQ sn      02 0b 07 00 04 00 08 0a 00 0b 00 03 28  [stored, RX IRQ]
+    0.748649 P->C ch03 ev   10 ATT ERROR_RSP sN             06 09 05 00 04 00 01 08 0a 00 0a
+    0.778331 C->P ch10 ev   11 ATT READ_BY_TYPE_REQ SN      0e 0b 07 00 04 00 08 0c 00 0f 00 03 28  [stored, RX IRQ]
+    0.778649 P->C ch10 ev   11 empty Sn                     09 00
+    0.808331 C->P ch17 ev   12 empty sn                     01 00  [stored, RX IRQ]
+    0.808561 P->C ch17 ev   12 empty sN                     05 00
+    0.838331 C->P ch24 ev   13 empty SN                     0d 00  [stored, RX IRQ]
+    0.838561 P->C ch24 ev   13 ATT READ_BY_TYPE_RSP Sn      0a 1b 17 00 04 00 09 15 0d 00 16 0e 00 f3 6b 10 9d 66 f2 a9 a1 12 41 68 38 db e5 72 77
+    0.868331 C->P ch31 ev   14 ATT READ_BY_TYPE_REQ sn      02 0b 07 00 04 00 08 0e 00 0f 00 03 28  [stored, RX IRQ]
+    0.868649 P->C ch31 ev   14 ATT ERROR_RSP sN             06 09 05 00 04 00 01 08 0e 00 0a
+    0.898331 C->P ch01 ev   15 ATT FIND_INFO_REQ SN         0e 09 05 00 04 00 04 0b 00 0b 00  [stored, RX IRQ]
+    0.898633 P->C ch01 ev   15 ATT FIND_INFO_RSP Sn         0a 0a 06 00 04 00 05 01 0b 00 02 29
+    0.928331 C->P ch08 ev   16 ATT FIND_INFO_REQ sn         02 09 05 00 04 00 04 0f 00 0f 00  [stored, RX IRQ]
+    0.928633 P->C ch08 ev   16 ATT FIND_INFO_RSP sN         06 0a 06 00 04 00 05 01 0f 00 02 29
+    0.958331 C->P ch15 ev   17 ATT WRITE_REQ SN             0e 09 05 00 04 00 12 0f 00 01 00  [stored, RX IRQ]
+    0.958633 P->C ch15 ev   17 SIG 0x12 SnM                 1a 10 0c 00 05 00 12 01 08 00 06 00 09 00 00 00 64 00
+    0.988331 C->P ch22 ev   18 SIG 0x13 sn                  02 0a 06 00 05 00 13 01 02 00 00 00  [stored, RX IRQ]
+    0.988641 P->C ch22 ev   18 ATT WRITE_RSP sN             06 05 01 00 04 00 13
+    1.018331 C->P ch29 ev   19 LL_CONNECTION_UPDATE_IND SN  0f 0c 00 01 00 00 06 00 00 00 64 00 1a 00  [stored, RX IRQ]
+    1.018657 P->C ch29 ev   19 empty Sn                     09 00
+    1.048331 C->P ch36 ev   20 ATT WRITE_CMD sn             02 0c 08 00 04 00 52 0e 00 80 80 99 24 64  [stored, RX IRQ]
+    1.048657 P->C ch36 ev   20 empty sN                     05 00
+    1.078331 C->P ch06 ev   21 empty SN                     0d 00  [stored, RX IRQ]
+    1.078561 P->C ch06 ev   21 empty Sn                     09 00
+    1.108331 C->P ch13 ev   22 empty sn                     01 00  [stored, RX IRQ]
+    1.108561 P->C ch13 ev   22 empty sN                     05 00
+    1.138331 C->P ch20 ev   23 empty SN                     0d 00  [stored, RX IRQ]
+    1.138561 P->C ch20 ev   23 empty Sn                     09 00
+    1.168331 C->P ch27 ev   24 ATT WRITE_CMD sn             02 0c 08 00 04 00 52 0e 00 80 80 89 24 00  [stored, RX IRQ]
+    1.168657 P->C ch27 ev   24 empty sN                     05 00
+    1.198331 C->P ch34 ev   25 empty SN                     0d 00  [stored, RX IRQ]
+    1.198561 P->C ch34 ev   25 empty Sn                     09 00
+    1.228331 C->P ch04 ev   26 empty sn                     01 00  [stored, RX IRQ]
+    1.228561 P->C ch04 ev   26 empty sN                     05 00
+    1.235831 C->P ch11 ev   27 empty SN                     0d 00  [stored, RX IRQ]
+    1.236061 P->C ch11 ev   27 empty Sn                     09 00
+    1.243331 C->P ch18 ev   28 empty sn                     01 00  [stored, RX IRQ]
+    1.243561 P->C ch18 ev   28 empty sN                     05 00
+    1.250831 C->P ch25 ev   29 empty SN                     0d 00  [stored, RX IRQ]
+    1.251061 P->C ch25 ev   29 empty Sn                     09 00
+    1.258331 C->P ch32 ev   30 empty sn                     01 00  [stored, RX IRQ]
+    1.258561 P->C ch32 ev   30 empty sN                     05 00
+    1.265831 C->P ch02 ev   31 LL_TERMINATE_IND SN          0f 02 02 13  [stored, RX IRQ]
+    1.266077 P->C ch02 ev   31 empty Sn                     09 00
+    1.266791 P->C ch37 ev  -   ADV_IND                      40 1b 01 02 03 04 05 c0 02 01 06 11 07 00 c7 c4 4e e3 6c 51 a7 33 4b e8 ed 5a 0e b8 03
+    1.268041 P->C ch38 ev  -   ADV_IND                      40 1b 01 02 03 04 05 c0 02 01 06 11 07 00 c7 c4 4e e3 6c 51 a7 33 4b e8 ed 5a 0e b8 03
+    1.269291 P->C ch39 ev  -   ADV_IND                      40 1b 01 02 03 04 05 c0 02 01 06 11 07 00 c7 c4 4e e3 6c 51 a7 33 4b e8 ed 5a 0e b8 03
+    1.374349 P->C ch37 ev  -   ADV_IND                      40 1b 01 02 03 04 05 c0 02 01 06 11 07 00 c7 c4 4e e3 6c 51 a7 33 4b e8 ed 5a 0e b8 03
+    1.375599 P->C ch38 ev  -   ADV_IND                      40 1b 01 02 03 04 05 c0 02 01 06 11 07 00 c7 c4 4e e3 6c 51 a7 33 4b e8 ed 5a 0e b8 03
+    1.376849 P->C ch39 ev  -   ADV_IND                      40 1b 01 02 03 04 05 c0 02 01 06 11 07 00 c7 c4 4e e3 6c 51 a7 33 4b e8 ed 5a 0e b8 03
+    1.481972 P->C ch37 ev  -   ADV_IND                      40 1b 01 02 03 04 05 c0 02 01 06 11 07 00 c7 c4 4e e3 6c 51 a7 33 4b e8 ed 5a 0e b8 03
+    1.483222 P->C ch38 ev  -   ADV_IND                      40 1b 01 02 03 04 05 c0 02 01 06 11 07 00 c7 c4 4e e3 6c 51 a7 33 4b e8 ed 5a 0e b8 03
+    1.484472 P->C ch39 ev  -   ADV_IND                      40 1b 01 02 03 04 05 c0 02 01 06 11 07 00 c7 c4 4e e3 6c 51 a7 33 4b e8 ed 5a 0e b8 03
+    1.590488 P->C ch37 ev  -   ADV_IND                      40 1b 01 02 03 04 05 c0 02 01 06 11 07 00 c7 c4 4e e3 6c 51 a7 33 4b e8 ed 5a 0e b8 03
+    1.591738 P->C ch38 ev  -   ADV_IND                      40 1b 01 02 03 04 05 c0 02 01 06 11 07 00 c7 c4 4e e3 6c 51 a7 33 4b e8 ed 5a 0e b8 03
+    1.592988 P->C ch39 ev  -   ADV_IND                      40 1b 01 02 03 04 05 c0 02 01 06 11 07 00 c7 c4 4e e3 6c 51 a7 33 4b e8 ed 5a 0e b8 03
+    1.697733 P->C ch37 ev  -   ADV_IND                      40 1b 01 02 03 04 05 c0 02 01 06 11 07 00 c7 c4 4e e3 6c 51 a7 33 4b e8 ed 5a 0e b8 03
+    1.698983 P->C ch38 ev  -   ADV_IND                      40 1b 01 02 03 04 05 c0 02 01 06 11 07 00 c7 c4 4e e3 6c 51 a7 33 4b e8 ed 5a 0e b8 03
+    1.700233 P->C ch39 ev  -   ADV_IND                      40 1b 01 02 03 04 05 c0 02 01 06 11 07 00 c7 c4 4e e3 6c 51 a7 33 4b e8 ed 5a 0e b8 03

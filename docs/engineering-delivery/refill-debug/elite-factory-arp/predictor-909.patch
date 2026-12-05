@@ -1,0 +1,41 @@
+--- a/crates/fm1-core/src/lib.rs
++++ b/crates/fm1-core/src/lib.rs
+@@ -963,7 +963,7 @@
+                     sync!();
+                     return Ok((n, true));
+                 }
+-                if COST && matches!(pc, 0x0200d130 | 0x01c14fb0) {
++                if COST && matches!(pc, 0x0200d12c | 0x0200d130 | 0x01c14fb0) {
+                     self.regs[0] = bus.dnbox_909_test_mask(pc,self.regs[0]);
+                 }
+                 let next_pc = pc + op.len as u32;
+@@ -1499,7 +1499,7 @@
+         let slot = self.fetch(bus)?;
+         let (fast, len) = (self.icache[slot].fast, self.icache[slot].len);
+         let named = self.icache_x[slot].map(|x| (x.entry.name, x.win));
+-        if matches!(pc, 0x0200d130 | 0x01c14fb0) {
++        if matches!(pc, 0x0200d12c | 0x0200d130 | 0x01c14fb0) {
+             self.regs[0] = bus.dnbox_909_test_mask(pc,self.regs[0]);
+         }
+         bus.fetch_cost(pc);
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -1354,6 +1354,18 @@
+     // subsequently used for BOTH the local planner value and shared mask.
+     fn dnbox_909_test_mask(&mut self, pc:u32, mask:u32) -> u32 {
+         if self.core1_charging { return mask; }
++        static TRACE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++        if *TRACE.get_or_init(|| std::env::var_os("FM1_DNBOX_909_TRACE_COST").is_some()) {
++            let r = |a| self.ram.read32(a - RAM_BASE);
++            let frame = r(0x01c3b868);
++            if (173056..=178944).contains(&frame) {
++                let plan = self.ram.read8(0x01c3b5fc-RAM_BASE);
++                eprintln!("dnbox-predictor,{},{pc:08x},{frame},{},{mask},{plan},{},{},{},{},{}",
++                    self.periph.cycles,r(0x01c7c0dc),r(0x01c3bb80),r(0x01c3bb84),
++                    r(0x01c3bb88),r(0x01c3bb8c),r(0x01c3bb90));
++            }
++        }
++        if pc == 0x0200d12c { return mask; }
+         static OLD: std::sync::OnceLock<Option<u32>> = std::sync::OnceLock::new();
+         let Some(expected) = *OLD.get_or_init(|| {
+             let m=std::env::var("FM1_DNBOX_909_ONSET_SWAP").ok()?.parse::<u32>().ok()?;

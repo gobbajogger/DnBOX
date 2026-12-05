@@ -1,0 +1,53 @@
+{
+  "raw_output_sha": {
+    "ram.bin": "9fc6a5e561959e8c1ace2237e21045e03e5730905dd912f44a09f171c55b7c4d",
+    "flash.bin": "e06698e3c13965a991bdd8aa8e68a51f0ae4138bbfbe589f434ef8e367949a7d",
+    "dac.s16le": "360be1c17b8a7333963a87ec5280e9ce34cbd2d7cc4d57521fb8ca4d2b0e57d2",
+    "dma.jsonl": "dfcbbcadd4cb614730cfa3c29eedf512458e50115f489671474430876b46f4c2"
+  },
+  "observed": 226,
+  "valid_count": 226,
+  "exact_count": 226,
+  "worst_edge": 463,
+  "worst_spans": [
+    {
+      "tick": 17507090919,
+      "calls": [
+        1,
+        1
+      ],
+      "frames": [
+        20,
+        20
+      ],
+      "valid": true,
+      "exact": true
+    },
+    {
+      "tick": 17509675130,
+      "calls": [
+        1,
+        1
+      ],
+      "frames": [
+        236,
+        236
+      ],
+      "valid": true,
+      "exact": true
+    },
+    {
+      "tick": 17527547291,
+      "calls": [
+        1,
+        1
+      ],
+      "frames": [
+        256,
+        256
+      ],
+      "valid": true,
+      "exact": true
+    }
+  ]
+}

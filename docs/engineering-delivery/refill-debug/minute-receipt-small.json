@@ -1,0 +1,106 @@
+[
+  {
+    "order": "657-900",
+    "peak_us": 14113,
+    "xruns": 2588,
+    "load_guard": 1,
+    "confirmed_midi_events": 256,
+    "max_delivery_lag_ms": 0,
+    "active": [
+      {
+        "from_ms": 9200,
+        "refills": 1293,
+        "failed": 1293
+      },
+      {
+        "from_ms": 24200,
+        "refills": 1292,
+        "failed": 1292
+      },
+      {
+        "from_ms": 39200,
+        "refills": 1293,
+        "failed": 1293
+      },
+      {
+        "from_ms": 54200,
+        "refills": 1292,
+        "failed": 1292
+      }
+    ],
+    "admission": {
+      "execution": "sram",
+      "entry": "voice_run_generic",
+      "live_pc": "0x1c0ec00",
+      "hits": 1579,
+      "active_alias": "0xffc07e80",
+      "dma_epochs": [
+        "arm"
+      ],
+      "crash_count": 0
+    },
+    "release_gate": false,
+    "pcm_sha256": "e75fe452304da21437fcfdf097911ef9a789407ea9a0811609686684e1e2d325",
+    "inputs": [
+      "78d78c273765823e4708ab6aa0a609685f69da1f091dc0ecd9fb146296e5dbf8",
+      "14427e2f11259b670a4807efa94317395871f14e11eeeefe3e763cafe2e5ed10",
+      "f42f3fce6a5d631d5fa00cbff6d437c242f8f6a35fab132bb547882dc962eeb7",
+      "67389391edc0e8e786a1a93be94f6177cce2d2fe1e6e658ca904cc53aaa8ece0",
+      "9c3ca1eac08df067813320f6f955367573b501737e69e999288382a2917ca889",
+      "44c59d7ad5deeb633a3c9cb28eceef09056353bfe1a78a509759c2e950d1621b",
+      "ec24f03c0b5764b3236a6e7570e752ed90d7b2acc6aea0a153bbfeb65134dbb5"
+    ]
+  },
+  {
+    "order": "900-657",
+    "peak_us": 14107,
+    "xruns": 2589,
+    "load_guard": 1,
+    "confirmed_midi_events": 256,
+    "max_delivery_lag_ms": 0,
+    "active": [
+      {
+        "from_ms": 9200,
+        "refills": 1293,
+        "failed": 1293
+      },
+      {
+        "from_ms": 24200,
+        "refills": 1292,
+        "failed": 1292
+      },
+      {
+        "from_ms": 39200,
+        "refills": 1293,
+        "failed": 1293
+      },
+      {
+        "from_ms": 54200,
+        "refills": 1292,
+        "failed": 1292
+      }
+    ],
+    "admission": {
+      "execution": "sram",
+      "entry": "voice_run_generic",
+      "live_pc": "0x1c0ec00",
+      "hits": 1486,
+      "active_alias": "0xffc07e80",
+      "dma_epochs": [
+        "arm"
+      ],
+      "crash_count": 0
+    },
+    "release_gate": false,
+    "pcm_sha256": "d20cf31595254dbf5470312f2c696b62b52d297d809b6e74821b79f276c1f08a",
+    "inputs": [
+      "78d78c273765823e4708ab6aa0a609685f69da1f091dc0ecd9fb146296e5dbf8",
+      "14427e2f11259b670a4807efa94317395871f14e11eeeefe3e763cafe2e5ed10",
+      "f42f3fce6a5d631d5fa00cbff6d437c242f8f6a35fab132bb547882dc962eeb7",
+      "def8447769fe0b06079fe6b256bc60ff642801b8271b0b753adcb4224ee59876",
+      "9c3ca1eac08df067813320f6f955367573b501737e69e999288382a2917ca889",
+      "3a51662d9f1e3ffd1caa1857c3e62114b90136736030ef26d26148a48bb64ae7",
+      "ec24f03c0b5764b3236a6e7570e752ed90d7b2acc6aea0a153bbfeb65134dbb5"
+    ]
+  }
+]

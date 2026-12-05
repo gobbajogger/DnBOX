@@ -1,0 +1,40 @@
+{
+  "sustained_12_voice_stage_snapshots": [
+    106,
+    87
+  ],
+  "voice_stage_transitions": [
+    {
+      "lane": 0,
+      "root": 48,
+      "off_requested_ms": 5650,
+      "on_requested_ms": 5746,
+      "release_first_witness_tick": 16314552744,
+      "retrigger_first_witness_tick": 16581909444
+    },
+    {
+      "lane": 1,
+      "root": 52,
+      "off_requested_ms": 6250,
+      "on_requested_ms": 6346,
+      "release_first_witness_tick": 18052585602,
+      "retrigger_first_witness_tick": 18319899047
+    },
+    {
+      "lane": 0,
+      "root": 65,
+      "off_requested_ms": 6900,
+      "on_requested_ms": 6996,
+      "release_first_witness_tick": 19924273576,
+      "retrigger_first_witness_tick": 20191645512
+    },
+    {
+      "lane": 1,
+      "root": 59,
+      "off_requested_ms": 7350,
+      "on_requested_ms": 7446,
+      "release_first_witness_tick": 21194379124,
+      "retrigger_first_witness_tick": 21461737519
+    }
+  ]
+}

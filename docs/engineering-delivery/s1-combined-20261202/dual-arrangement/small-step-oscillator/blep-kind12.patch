@@ -1,0 +1,55 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -351,6 +351,17 @@
+     return blep(u, dt);
+ }
+ #endif
++#if DNBOX_DIAG_S1_BLEP_KIND12
++#ifdef X0X_HOST
++unsigned s1c_blep_kind12_ticks;
++#endif
++static inline __attribute__((always_inline)) float shift12_blep(float t, float w, float dt)
++{
++    float u = t + 1.0f - w;
++    if (u >= 1.0f) u -= 1.0f;
++    return blep(u, dt);
++}
++#endif
+ /* Both band-limited shapes of a morph in one call. */
+ static S1_GENERIC_CODE(shape) float shape_morph(int k, float f, float t, float dt)
+ {
+@@ -380,6 +391,34 @@
+     if (k == 0 && !(f > 0.0f))
+         return t < 0.5f ? 4.0f * t - 1.0f : 3.0f - 4.0f * t;
+ #endif
++#if DNBOX_DIAG_S1_BLEP_KIND12
++    if ((k == 1 || k == 2) && dt >= 0.0f && dt <= 0.0625f &&
++            t >= 0.0f && t <= 1.0f) {
++#ifdef X0X_HOST
++        __atomic_add_fetch(&s1c_blep_kind12_ticks, 1u, __ATOMIC_RELAXED);
++#endif
++        /* At most one edge can contribute in each interval. Tests keep
++         * the original rounded shifts and the original morph grouping. */
++        const int base = t <= 0.0625f || t >= 0.75f;
++        const int pulse = !base && t < 0.3125f;
++        const float b = base ? blep(t, dt) : 0.0f;
++        const int blending = f > 0.0f;
++        float y, z;
++        if (k == 1) {
++            y = t < 0.5f ? -1.0f : 1.0f;
++            y += (!base && !pulse ? shift12_blep(t, 0.5f, dt) : 0.0f) - b;
++            if (!blending) return y;
++            z = t < 0.125f ? -1.0f : 1.0f;
++            z += (pulse ? shift12_blep(t, 0.125f, dt) : 0.0f) - b;
++        } else {
++            y = t < 0.125f ? -1.0f : 1.0f;
++            y += (pulse ? shift12_blep(t, 0.125f, dt) : 0.0f) - b;
++            if (!blending) return y;
++            z = 2.0f * t - 1.0f - b;
++        }
++        return y + f * (z - y);
++    }
++#endif
+ #if DNBOX_DIAG_S1_EDGEFREE
+     if (morph_edge_free(k, f, t, dt)) {
+ #ifdef X0X_HOST

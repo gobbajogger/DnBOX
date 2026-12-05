@@ -1,0 +1,67 @@
+{
+  "scope": "held-native-diagnostic",
+  "rows": [
+    {
+      "model": "pro",
+      "programs": [
+        656,
+        627
+      ],
+      "peak_us": 13820,
+      "firmware_xruns": 843,
+      "guard_activations": 1,
+      "failed_dma": 1686,
+      "scored_dma": 2004,
+      "pcm_sha256": "e7cb2c463fd2a30c224aa560a6386c7f229f5873031ba40b4d99f2d4fe849ece",
+      "held_timing_pass": false
+    },
+    {
+      "model": "pro",
+      "programs": [
+        627,
+        656
+      ],
+      "peak_us": 13314,
+      "firmware_xruns": 843,
+      "guard_activations": 1,
+      "failed_dma": 1686,
+      "scored_dma": 2004,
+      "pcm_sha256": "38240ab80be731fad6e5564f90f2aaac6ef43831af7369bb46387317a7e45aa2",
+      "held_timing_pass": false
+    },
+    {
+      "model": "elite",
+      "programs": [
+        656,
+        627
+      ],
+      "peak_us": 13789,
+      "firmware_xruns": 843,
+      "guard_activations": 1,
+      "failed_dma": 1686,
+      "scored_dma": 2004,
+      "pcm_sha256": "e7cb2c463fd2a30c224aa560a6386c7f229f5873031ba40b4d99f2d4fe849ece",
+      "held_timing_pass": false
+    },
+    {
+      "model": "elite",
+      "programs": [
+        627,
+        656
+      ],
+      "peak_us": 13314,
+      "firmware_xruns": 843,
+      "guard_activations": 1,
+      "failed_dma": 1686,
+      "scored_dma": 2004,
+      "pcm_sha256": "38240ab80be731fad6e5564f90f2aaac6ef43831af7369bb46387317a7e45aa2",
+      "held_timing_pass": false
+    }
+  ],
+  "all_held_timing_pass": false,
+  "release_certified": false,
+  "pcm_identical_between_models_by_order": [
+    true,
+    true
+  ]
+}

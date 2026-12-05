@@ -1,0 +1,11 @@
+test_duplicate_extra_initial_midi_rejected (test_fixture.Fixture.test_duplicate_extra_initial_midi_rejected) ... ok
+test_duplicate_play_rejected (test_fixture.Fixture.test_duplicate_play_rejected) ... ok
+test_exact_once (test_fixture.Fixture.test_exact_once) ... ok
+test_four_real_stage_edges_same_slot (test_fixture.Fixture.test_four_real_stage_edges_same_slot) ... ok
+test_stage2_on_wrong_lane_does_not_substitute (test_fixture.Fixture.test_stage2_on_wrong_lane_does_not_substitute) ... ok
+test_wrong_slot_or_wrong_lane_not_accepted (test_fixture.Fixture.test_wrong_slot_or_wrong_lane_not_accepted) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK

@@ -1,0 +1,81 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -8,6 +8,9 @@
+ #include "s1u.h"
+ #include "../../x0x_cold.h"
+ #include <string.h>
++#if DNBOX_DIAG_S1_GENERIC_HP_ABI3
++#include <stddef.h>
++#endif
+ #ifndef S1C_NO_SEQ
+ #define S1C_NO_SEQ 0
+ #endif
+@@ -671,6 +674,12 @@
+ #define ladder s1u_ladder
+ #define ladder_a s1u_ladder_a
+ #define hp2 S1_SETUP_ENTRY(s1u_hp2)
++#if DNBOX_DIAG_S1_GENERIC_HP_ABI3 && S1C_KR > 1 && DNBOX_DIAG_STEADY_VOICE && DNBOX_DIAG_S1_INLINE_DISPATCH
++_Static_assert(offsetof(s1c_voice, ka4) == offsetof(s1c_voice, ka1) + sizeof(float) &&
++               offsetof(s1c_voice, ka5) == offsetof(s1c_voice, ka1) + 2 * sizeof(float),
++               "generic HP ABI requires adjacent coefficient words");
++#define S1_GENERIC_HP_ABI3 1
++#endif
+ static float moog(float *h, float in, float cut, float res, float sr)
+ {
+     /* four one-pole stages with resonance feedback, run twice per sample (2x oversampled) */
+@@ -1341,7 +1350,15 @@
+ #else
+     if (ft == 0) fo = ladder(v->lp, y, v->kA, v->kfb);
+ #endif
+-    else if (ft == 2) fo = hp2(v->bq, y, v->ka1, v->ka4, v->ka5);
++    else if (ft == 2) {
++#if S1_GENERIC_HP_ABI3
++        if (!prepared) {
++            const unsigned char *coeff = (const unsigned char *)v + offsetof(s1c_voice, ka1);
++            fo = S1_SETUP_ENTRY(s1u_hp2_generic_abi3)(v->bq, y, coeff);
++        } else
++#endif
++            fo = hp2(v->bq, y, v->ka1, v->ka4, v->ka5);
++    }
+     else {
+         float t = y - v->ka4 * v->bq[0] - v->ka5 * v->bq[1];
+         fo = t * v->ka1 - v->ka1 * v->bq[1];
+--- a/firmware/src/dsp/s1c/s1u.h
++++ b/firmware/src/dsp/s1c/s1u.h
+@@ -77,6 +77,9 @@
+     return 0.5f * ((0.0f + d) + d2);
+ }
+ float s1u_hp2(float *z /* [2] */, float x, float a1, float a4, float a5);  /* biquad high-pass core */
++#if DNBOX_DIAG_S1_GENERIC_HP_ABI3
++float s1u_hp2_generic_abi3(float *z, float x, const unsigned char *coeff_words);
++#endif
+ 
+ /* ---- compressor: per-block coefficients, per-sample run; upd: refresh the gain law (every 4th sample) ---- */
+ typedef struct {
+--- a/firmware/src/dsp/s1c/s1u.c
++++ b/firmware/src/dsp/s1c/s1u.c
+@@ -162,6 +162,24 @@
+     return o;
+ }
+ 
++#if DNBOX_DIAG_S1_GENERIC_HP_ABI3
++float S1_SETUP_CODE(s1u_hp2_generic_abi3)
++s1u_hp2_generic_abi3(float *z, float x, const unsigned char *coeff_words)
++{
++    /* Traverse bytes of the original voice representation, not an array
++     * of floats spanning unrelated structure members. */
++    const unsigned char *const p = __builtin_assume_aligned(coeff_words, _Alignof(float));
++    float a1, a4, a5;
++    __builtin_memcpy(&a1, p, sizeof a1);
++    __builtin_memcpy(&a4, p + sizeof a1, sizeof a4);
++    __builtin_memcpy(&a5, p + sizeof a1 + sizeof a4, sizeof a5);
++    float t = fm_mac_sub(fm_mac_sub(x, a4, z[0]), a5, z[1]);
++    float o = (fm_mac_sub(t, 2.0f, z[0]) + z[1]) * a1;
++    z[1] = z[0]; z[0] = t;
++    return o;
++}
++#endif
++
+ /* ---- compressor ---- */
+ #if DNBOX_DIAG_COMP_DB_BOUND && defined(X0X_HOST)
+ unsigned s1u_comp_bound_count;

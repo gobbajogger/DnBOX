@@ -1,0 +1,20 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -2692,6 +2692,17 @@
+         if (*p++) return 0;
+         --len;
+     }
++#if DNBOX_DIAG_IDLE_SCAN16
++    while (len >= 16u) {
++        uint32_t a, b, c, d;
++        const uint8_t *q = __builtin_assume_aligned(p, 4);
++        __builtin_memcpy(&a, q, 4); __builtin_memcpy(&b, q + 4, 4);
++        __builtin_memcpy(&c, q + 8, 4); __builtin_memcpy(&d, q + 12, 4);
++        if (a | b | c | d) return 0;
++        p += 16u;
++        len -= 16u;
++    }
++#endif
+     while (len >= sizeof(uint32_t)) {
+         uint32_t value;
+         __builtin_memcpy(&value, __builtin_assume_aligned(p, 4), sizeof value);

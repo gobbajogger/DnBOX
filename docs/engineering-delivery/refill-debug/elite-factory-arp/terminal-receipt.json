@@ -1,0 +1,96 @@
+[
+  {
+    "order": "red-2",
+    "phase": 32440320,
+    "age": 5260,
+    "generated": 6,
+    "held": [
+      [
+        65,
+        88
+      ],
+      [
+        62,
+        88
+      ],
+      [
+        59,
+        88
+      ],
+      [
+        55,
+        88
+      ],
+      [
+        52,
+        88
+      ],
+      [
+        48,
+        88
+      ]
+    ],
+    "peak_us": 12112,
+    "dma_refill_verified": false,
+    "dma_traced_halves": 498,
+    "dma_scored_halves": 496,
+    "dma_incomplete_refills": 9,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 4,
+    "dma_failed_edge_count": 9,
+    "dma_first_failed_edge": 340,
+    "failed_edges": [
+      340,
+      341,
+      342,
+      343,
+      344,
+      345,
+      346,
+      347,
+      350
+    ]
+  },
+  {
+    "order": "unobserved-900",
+    "phase": 33095680,
+    "age": 7820,
+    "generated": 0,
+    "held": [
+      [
+        65,
+        88
+      ],
+      [
+        62,
+        88
+      ],
+      [
+        59,
+        88
+      ],
+      [
+        55,
+        88
+      ],
+      [
+        52,
+        88
+      ],
+      [
+        48,
+        88
+      ]
+    ],
+    "peak_us": 11444,
+    "dma_refill_verified": true,
+    "dma_traced_halves": 498,
+    "dma_scored_halves": 496,
+    "dma_incomplete_refills": 0,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 0,
+    "dma_failed_edge_count": 0,
+    "dma_first_failed_edge": null,
+    "failed_edges": []
+  }
+]

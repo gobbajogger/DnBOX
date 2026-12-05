@@ -1,12 +1,14 @@
 # DnBOX — start here (every agent, every run)
-This file replaces every earlier AGENTS.md, skill, brief and handoff. Read these four files, in this order, and nothing older:
-1. `RULES.md` — the only rules (identical copy of the nightly repo RULES.md; `integ` keeps them identical) (v2, rules 0–25). If any other text in this repo disagrees, RULES.md wins.
+Start with these current project references. Historical evidence is not operating policy.
+1. [FINAL-GOAL.md](FINAL-GOAL.md) and [firmware dependencies](docs/FIRMWARE-DEPENDENCIES.md) — current end state, required compiler/Bluetooth pair and qualification limits. [RULES.md](RULES.md) indexes the live hard limits; its archived v2 body is not current authority.
 2. `CHECKLISTS.md` — the pass/fail finish line for each lane. Work until your lane's lines are all PASS.
 3. `docs/lanes/<your-lane>.md` — your lane's current state, blockers, next item. Keep it current.
 4. `CONSOLIDATED-STATE.md` — what is merged into `integration/dnbox-consolidated`, with SHAs.
 
 ## The project
 DnBOX is firmware for the SMK-37 keyboard (Elite and Pro builds; this repo, `gobbajogger/DnBOX`) plus a website and browser Remote (`gobbajogger/DnBOX-nightly`). The User (gobbajogger) decides finished lanes, design and rule changes; Dot runs everything else.
+
+For playback and firmware regression work, use the [radio-on Pro and Elite working baseline](docs/engineering-delivery/refill-debug/joint-workload-shadow/PRO-ELITE-WORKING-BASELINE-RADIO-ON.md). Keep Bluetooth active in every new test; do not start a radio-off comparison. Run both models in parallel with separate fixtures and evidence. A board-specific or active-radio timing blocker is a blocked gate, not permission to replace it with a single-model or radio-off result.
 
 ## Lanes and agents (6 in parallel)
 | Agent | Owns | Branch prefix |
@@ -28,13 +30,13 @@ DnBOX is firmware for the SMK-37 keyboard (Elite and Pro builds; this repo, `gob
 ```
 tools/dnbox-gate.sh <lane>          # firmware repo, at the commit you want to gate
 ```
-Needs: JieLi toolchain (`~/.jieli/toolchain`) and AC79 SDK (`~/fw-AC79_AIoT_SDK`) and the original synth inputs (`python3 tools/check_original_inputs.py`); if missing, get them from Git or the Library using `docs/LIBRARY-INDEX.md`. Steps: clean-tree, setup, no-loss, limits, host-tests (`host/build_host.sh` + `tests/run_tests.sh`), build-elite-pro (`MODEL=elite|pro ./build.sh`), flashmap, budget (XIP free ≥ 0 B, pool margin ≥ 512 B), ui-defects, retired-engine. Last line: `DNBOX-GATE RESULT PASS|FAIL|VOID sha=<sha>`; log in `build/dnbox-gate/`. Post the log as a PR comment naming the SHA. NOT_RUN = FAIL for the full gate before a `gh-pages` fast-forward or `main`.
-When the full gate is required (RULES 9): once on the combined branch after the final lane merge, before any `gh-pages` fast-forward that is not site-only, and before firmware or code goes to `main`. A site-only `gh-pages` change (site, installer, catalog or test files only) uses the RULES 16 gate instead: the site's own tests, a byte-for-byte match of every listed firmware package with its GitHub release asset, and an independent review. A lane PR into `integration/dnbox-consolidated` needs only its focused tests (plus Elite/Pro builds for firmware), no-loss and, when it changes screens, the independent Review; a missing `dnbox-gate` status flag does not block it.
+For new firmware work, pin PI32v2 LLVM 23.1.6-2 **and** the native WL82 Bluetooth stack together, AC79 packaging SDK V1.2.14, and the original synth inputs (`python3 tools/check_original_inputs.py`); if missing, get them from Git or the Library using `docs/LIBRARY-INDEX.md`. Steps: clean-tree, setup, no-loss, limits, host-tests (`host/build_host.sh` + `tests/run_tests.sh`), build-elite-pro (`MODEL=elite|pro ./build.sh` with the checked combined profile), flashmap, budget (XIP free ≥ 0 B, pool margin ≥ 512 B), ui-defects, retired-engine. Last line: `DNBOX-GATE RESULT PASS|FAIL|VOID sha=<sha>`; log in `build/dnbox-gate/`. Post the log as a PR comment naming the SHA. NOT_RUN = FAIL for the full gate before a `gh-pages` fast-forward or `main`. Do not count a stock vendor/legacy invocation of this script as a pass for the combined profile; if the runner cannot verify that profile, record the combined gate as blocked.
+Keep the existing gate scopes: once on the combined branch after the final lane merge, before any `gh-pages` fast-forward that is not site-only, and before firmware or code goes to `main`. A site-only `gh-pages` change (site, installer, catalog or test files only) uses the site-only gate instead: the site's own tests, a byte-for-byte match of every listed firmware package with its GitHub release asset, and an independent review. A lane PR into `integration/dnbox-consolidated` needs only its focused tests (plus Elite/Pro builds for firmware), no-loss and, when it changes screens, the independent Review; a missing `dnbox-gate` status flag does not block it.
 
 ## Where everything lives
 | What | Where |
 |---|---|
-| Rules, checklists, lane state | `RULES.md`, `CHECKLISTS.md`, `docs/lanes/*.md` |
+| Goal, dependency policy, checklists, lane state | `FINAL-GOAL.md`, `docs/FIRMWARE-DEPENDENCIES.md`, `CHECKLISTS.md`, `docs/lanes/*.md` |
 | Design references | `docs/design/UI-SOURCE-OF-TRUTH.md`, `docs/design/OWNER-BASELINE-1836.pdf` + `-NOTES.md`, `docs/design/UI-DEFECT-TESTS-SPEC.md` |
 | Firmware source / host simulator / tests | `firmware/`, `host/`, `tests/` (`tests/ui_defects/` for UI geometry) |
 | Build | `build.sh` → `tools/build.py` |

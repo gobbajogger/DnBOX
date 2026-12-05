@@ -1,0 +1,30 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -1502,6 +1502,27 @@
+     }
+ 
+     fn fetch_cost(&mut self, pc: u32) {
++        // Passive, exact allowlist in the ordinary costed dispatch path.
++        // Format: absolute_cycle_begin:absolute_cycle_end:hex_pc,hex_pc,...
++        static PC_MARKERS: std::sync::OnceLock<Option<(u64, u64, Vec<u32>)>> =
++            std::sync::OnceLock::new();
++        if let Some((lo, hi, pcs)) = PC_MARKERS.get_or_init(|| {
++            let value = std::env::var("FM1_DNBOX_PC_MARKERS").ok()?;
++            let mut fields = value.splitn(3, ':');
++            let lo = fields.next()?.parse::<u64>().ok()?;
++            let hi = fields.next()?.parse::<u64>().ok()?;
++            let mut pcs = fields.next()?.split(',')
++                .map(|s| u32::from_str_radix(s, 16).ok())
++                .collect::<Option<Vec<_>>>()?;
++            pcs.sort_unstable();
++            pcs.dedup();
++            (lo < hi && !pcs.is_empty()).then_some((lo, hi, pcs))
++        }) {
++            let now = self.periph.cycles;
++            if *lo <= now && now < *hi && pcs.binary_search(&pc).is_ok() {
++                eprintln!("dnbox-pc-mark {now} {} {pc:08x}", self.core1_charging as u8);
++            }
++        }
+         if !self.core1_charging { dnbox_cache_window(self.periph.cycles,None); }
+         if pc==0x0200d37c && !self.core1_charging { dnbox_pair_span_start(self.periph.cycles); }
+         dnbox_count_pc(self.periph.cycles, pc, self.core1_charging);

@@ -1,0 +1,196 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -542,11 +542,25 @@
+ {
+     return morph_body(ph, dt, pos, bl, step);
+ }
++#if DNBOX_DIAG_S1_GROUP_FIELDS
++#if !DNBOX_DIAG_S1_GROUP_NOISE || !DNBOX_DIAG_S1_SAMPLE_GROUP || !S1_GENERIC_MORPH_CACHE || !DNBOX_DIAG_S1_INLINE_OSC_PAIR || !DNBOX_DIAG_S1_INLINE_DISPATCH
++#error "Share frame fields only in the single generic render group"
++#endif
++typedef struct {
++    float osc_volume[2], frac[2], sub, fm, filter_mix;
++    int kind[2], filter_type;
++    unsigned mode;
++} s1_group_fields;
++#endif
+ /* Both generic oscillators in one call: the same per-oscillator expressions,
+  * mixed exactly as the voice kernel mixes them. */
+ #if S1_GENERIC_MORPH_CACHE
+ #if DNBOX_DIAG_S1_INLINE_OSC_PAIR && DNBOX_DIAG_S1_INLINE_DISPATCH
+-static inline __attribute__((always_inline)) float osc_pair(const s1c *s, s1c_voice *v, int bl)
++static inline __attribute__((always_inline)) float osc_pair(const s1c *s, s1c_voice *v, int bl
++#if DNBOX_DIAG_S1_GROUP_FIELDS
++                                                           , const s1_group_fields *frame
++#endif
++)
+ #else
+ static S1_GENERIC_CODE(osc_pair) float osc_pair(const s1c *s, s1c_voice *v, int bl)
+ #endif
+@@ -557,11 +571,18 @@
+ {
+     float o[2];
+ #if S1_GENERIC_MORPH_CACHE
++#if DNBOX_DIAG_S1_GROUP_FIELDS
++#pragma clang loop unroll(full)
++    for (int i = 0; i < 2; ++i)
++        o[i] = morph_decoded(&v->ph[i], v->osc_dt[i], frame->kind[i],
++                             frame->frac[i], bl, v->osc_step[i]) * v->vamp * frame->osc_volume[i];
++#else
+     const float vol[2] = {P(VOL1), P(VOL2)};
+ #pragma clang loop unroll(full)
+     for (int i = 0; i < 2; ++i)
+         o[i] = morph_decoded(&v->ph[i], v->osc_dt[i], s->prepared_voice.osc_kind[i],
+                              s->prepared_voice.osc_frac[i], bl, v->osc_step[i]) * v->vamp * vol[i];
++#endif
+ #else
+     const float pos[2] = {pos1, pos2}, vol[2] = {vol1, vol2};
+ #pragma clang loop unroll(disable)
+@@ -1046,6 +1067,9 @@
+ #if DNBOX_DIAG_S1_GROUP_NOISE
+                                                                         , float noise_vol, float noise_level
+ #endif
++#if DNBOX_DIAG_S1_GROUP_FIELDS
++                                                                        , const s1_group_fields *frame
++#endif
+ )
+ #else
+ static float voice_run_kr(s1c *s, s1c_voice *v)
+@@ -1056,9 +1080,19 @@
+ #endif
+ #if DNBOX_DIAG_STEADY_VOICE
+ #if S1_GENERIC_MORPH_CACHE
++#if DNBOX_DIAG_S1_GROUP_FIELDS
++    const unsigned mode = prepared ? 0u : frame->mode;
++    int mono = (int)(mode & 1u);
++    int ft = prepared ? 0 : frame->filter_type;
++    const float sub_v = prepared ? P(SUBV) : frame->sub;
++    const float fm_v = prepared ? P(FMV) : frame->fm;
++    const float filter_mix = prepared ? P(FMIX) : frame->filter_mix;
++#else
+     const unsigned mode = prepared ? 0u : s->prepared_voice.mode_flags;
+     int mono = (int)(mode & 1u);
+     int ft = prepared ? 0 : s->prepared_voice.filter_type;
++    const float sub_v = P(SUBV), fm_v = P(FMV), filter_mix = P(FMIX);
++#endif
+ #else
+     int mono = prepared ? 0 : P(MONO) > 0.0f;
+     int ft = prepared ? 0 : (int)P(FTYPE);
+@@ -1066,6 +1100,9 @@
+ #else
+     int mono = P(MONO) > 0.0f, ft = (int)P(FTYPE);
+ #endif
++#if !DNBOX_DIAG_STEADY_VOICE || !S1_GENERIC_MORPH_CACHE
++    const float sub_v = P(SUBV), fm_v = P(FMV), filter_mix = P(FMIX);
++#endif
+     /* Held attack and decay use the same recurrence as the generic envelope.
+      * Keep threshold changes in sample order and take the generic edge path. */
+ #if DNBOX_DIAG_S1_STEADY_EDGE
+@@ -1161,7 +1198,11 @@
+     } else
+ #endif
+ #if S1_GENERIC_MORPH_CACHE
+-        y = osc_pair(s, v, bl);
++        y = osc_pair(s, v, bl
++#if DNBOX_DIAG_S1_GROUP_FIELDS
++                     , frame
++#endif
++        );
+ #else
+         y = osc_pair(v, P(I1), P(I2), P(VOL1), P(VOL2), bl);
+ #endif
+@@ -1178,7 +1219,7 @@
+         v->ph[2] += v->sub_step;
+         /* The shared sine's signed zero crossings are exact. Even with
+          * separate binary32 rounding the final positive fraction is >0. */
+-        y += phase - 1u < UINT32_C(0x7fffffff) ? P(SUBV) : -P(SUBV);
++        y += phase - 1u < UINT32_C(0x7fffffff) ? sub_v : -sub_v;
+     } else
+ #endif
+     {
+@@ -1187,7 +1228,7 @@
+ #if DNBOX_DIAG_STEADY_VOICE
+ #if DNBOX_DIAG_PREPARED_MAC
+     if (prepared)
+-        y = fm_mac_add(y, sub * v->vamp * P(SUBV), 3.0f);
++        y = fm_mac_add(y, sub * v->vamp * sub_v, 3.0f);
+     else
+ #endif
+ #if S1_GENERIC_MORPH_CACHE
+@@ -1195,13 +1236,13 @@
+ #else
+     y += !prepared && P(SUBSQ) != 0.0f ?
+ #endif
+- (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
++ (sub > 0.0f ? sub_v : -sub_v) : sub * v->vamp * sub_v * 3.0f;
+     }
+-    if (prepared || P(FMV) != 0.0f) {
++    if (prepared || fm_v != 0.0f) {
+ #else
+-    y += P(SUBSQ) != 0.0f ? (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
++    y += P(SUBSQ) != 0.0f ? (sub > 0.0f ? sub_v : -sub_v) : sub * v->vamp * sub_v * 3.0f;
+     }
+-    if (P(FMV) != 0.0f) {
++    if (fm_v != 0.0f) {
+ #endif
+         S1C_STEADY_FENCE(y);
+         S1C_EDGE_FENCE(y);
+@@ -1224,10 +1265,10 @@
+         v->mph += v->fm_step;
+         float carrier = VOICE_SINE(v->cph) * v->vamp;
+ #if DNBOX_DIAG_PREPARED_MAC && DNBOX_DIAG_STEADY_VOICE
+-        if (prepared) y = fm_mac_add(y, carrier, P(FMV));
++        if (prepared) y = fm_mac_add(y, carrier, fm_v);
+         else
+ #endif
+-            y += carrier * P(FMV);
++            y += carrier * fm_v;
+         v->cph += carrier_step;
+     }
+ #undef VOICE_SINE
+@@ -1286,10 +1327,12 @@
+         fo = t * v->ka1 - v->ka1 * v->bq[1];
+         v->bq[1] = v->bq[0]; v->bq[0] = t;
+     }
+-    return fm_mac_add(y, P(FMIX), fo - y);
++    return fm_mac_add(y, filter_mix, fo - y);
+ }
+ #if DNBOX_DIAG_STEADY_VOICE
+-#if DNBOX_DIAG_S1_GROUP_NOISE
++#if DNBOX_DIAG_S1_GROUP_FIELDS
++#define voice_run_kernel(s, v, prepared) voice_run_kernel_mode(s, v, prepared, 0, P(NOISEV), (prepared) ? 1.0f : VLFO10(LNOISE), NULL)
++#elif DNBOX_DIAG_S1_GROUP_NOISE
+ #define voice_run_kernel(s, v, prepared) voice_run_kernel_mode(s, v, prepared, 0, P(NOISEV), (prepared) ? 1.0f : VLFO10(LNOISE))
+ #else
+ #define voice_run_kernel(s, v, prepared) voice_run_kernel_mode(s, v, prepared, 0)
+@@ -1314,7 +1357,9 @@
+ #ifdef X0X_HOST
+     __atomic_fetch_add(&s1c_steady_edge_frames, 1u, __ATOMIC_RELAXED);
+ #endif
+-#if DNBOX_DIAG_S1_GROUP_NOISE
++#if DNBOX_DIAG_S1_GROUP_FIELDS
++    return voice_run_kernel_mode(s, v, 1, 1, 0.0f, 1.0f, NULL);
++#elif DNBOX_DIAG_S1_GROUP_NOISE
+     return voice_run_kernel_mode(s, v, 1, 1, 0.0f, 1.0f);
+ #else
+     return voice_run_kernel_mode(s, v, 1, 1);
+@@ -1405,9 +1450,18 @@
+     const float volume = P(NOISEV);
+     const float level = volume != 0.0f ? VLFO10(LNOISE) : 1.0f;
+ #endif
++#if DNBOX_DIAG_S1_GROUP_FIELDS
++    const s1_group_fields frame = {
++        {P(VOL1), P(VOL2)}, {s->prepared_voice.osc_frac[0],s->prepared_voice.osc_frac[1]},
++        P(SUBV), P(FMV), P(FMIX), {s->prepared_voice.osc_kind[0],s->prepared_voice.osc_kind[1]},
++        s->prepared_voice.filter_type,s->prepared_voice.mode_flags,
++    };
++#endif
+     for (; v < end; ++v) {
+         if (grouped && (v->root == -1 || !v->stage)) continue;
+-#if DNBOX_DIAG_S1_GROUP_NOISE
++#if DNBOX_DIAG_S1_GROUP_FIELDS
++        const float term = voice_run_kernel_mode(s, v, 0, 0, volume, level, &frame);
++#elif DNBOX_DIAG_S1_GROUP_NOISE
+         const float term = voice_run_kernel_mode(s, v, 0, 0, volume, level);
+ #else
+         const float term = voice_run_kernel(s, v, 0);

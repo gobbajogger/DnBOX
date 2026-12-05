@@ -28,7 +28,10 @@ The optional `X0X_SUPERJ6_FACTORY=1` enables the typed SuperJ6 renderer for the 
 - Docker Desktop. The JieLi toolchain is Linux x86-64 only. The build runs each tool in a
   `linux/amd64` `debian:bookworm-slim` container (Rosetta on Apple silicon). Keep the source
   tree in a folder that Docker can share, for example under `/Users`.
-- The JieLi Linux toolchain (clang 4.0.1 for pi32v2, from JieLi's package server):
+- New firmware work requires both the pinned PI32v2 LLVM and native WL82 Bluetooth
+  stack in the same image. Use [the dependency policy and combined diagnostic recipe](docs/FIRMWARE-DEPENDENCIES.md).
+  The command below bootstraps the historical JieLi vendor bundle, **not** the required
+  modern profile; use it only to reproduce a vendor control, and verify its version.
 
   ```
   tools/get_toolchain.sh            # installs to ~/.jieli/toolchain
@@ -38,8 +41,9 @@ The optional `X0X_SUPERJ6_FACTORY=1` enables the typed SuperJ6 renderer for the 
   (`cpu/wl82/tools/uboot.boot`, `cfg_tool.bin`, `cfg/eq_cfg_hw.bin`). They are not part of this tree.
 
   ```
-  git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
+  git clone --depth 1 --branch AC79NN_SDK_V1.2.14_2026-10-13 \
       https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK
+  git -C ~/fw-AC79_AIoT_SDK rev-parse HEAD  # expected: 5fa84a9b2f723a5e9337ad79dc2ad741fc98fe2d
   ```
 
 - Node.js (optional, for the web tests).
@@ -366,6 +370,11 @@ and readback, and device evidence still apply at their respective steps. A selec
 
 ## Build
 
+For the required combined profile, use the exact checked inputs and commands linked
+in [firmware dependencies](docs/FIRMWARE-DEPENDENCIES.md). The plain command below
+is not proof that both components were selected. If combined qualification is
+blocked, do not substitute a vendor or legacy-controller build.
+
 ```
 ./build.sh
 ```
@@ -448,9 +457,10 @@ X0X clears a store with the tag of another firmware, or with no tag (`FELUCCA_DA
 The tests (below) include the SMK flash map, the store, the package layout and the update path on
 SMK-layout packages. They check `build/x0x-smk37.fwsc` when it exists.
 
-## The Bluetooth controller image (SMK-37)
+## Legacy Bluetooth controller packaging (SMK-37)
 
-Qualified NIGHTLY packages include their matching Bluetooth controller. See
+Qualified existing legacy NIGHTLY packages include their matching Bluetooth controller.
+These instructions document that package line, not the native WL82 target for new work. See
 [bundled NIGHTLY packaging](docs/bundled-nightly-packages.md) for the checked composition
 command and catalog contract. Publication depends on the applicable source, component terms,
 QA and publication decisions; this source change does not authorize distribution.
@@ -469,7 +479,8 @@ does not select that cache implicitly. Give the exact validated image with
 `tools/fm1_install.py --ctl FILE` when installing an unbundled current SMK-37 package.
 The installer refuses an empty controller block. The legacy web path has a file field for
 the matching image; a qualified bundled NIGHTLY package needs no separate selection.
-See ble/README.md for how the image and the app fit together.
+See [the Bluetooth build guide](ble/README.md) for the controller’s separate SDK pin and
+[the firmware dependency status](docs/FIRMWARE-DEPENDENCIES.md) for the required stack and qualification status.
 
 ## Tests
 

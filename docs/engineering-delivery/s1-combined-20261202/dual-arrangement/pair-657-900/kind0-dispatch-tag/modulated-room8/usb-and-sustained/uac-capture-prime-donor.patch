@@ -1,0 +1,59 @@
+--- a/firmware/src/usb.c
++++ b/firmware/src/usb.c
+@@ -1240,6 +1240,38 @@
+ #if FELUCCA_UAC
+ /* ---- the audio input: audio.c produces (render start, then each block), TIMER5 consumes ---- */
+ static void uac_out_half(void);
++#if DNBOX_DIAG_UAC_CAPTURE_PRIME_COLD
++#include "fm_mac.h"
++static inline uint32_t uac_prime_clear(uint32_t *ring, uint32_t read)
++{
++    if (read >= UA_N) {
++        for (uint32_t i = 0; i < UA_PRIME; ++i)
++            ring[(read + i) % UA_N] = 0;
++        return (read + UA_PRIME) % UA_N;
++    }
++    for (uint32_t i = 0; i < UA_PRIME; ++i) {
++        ring[read++] = 0;
++        if (read == UA_N) read = 0;
++    }
++    return read;
++}
++
++static __attribute__((noinline, section(".text.uac_capture_prime_xip")))
++void uac_capture_prime_xip(void)
++{
++    const uint32_t read = ua_r;
++    const uint32_t write = uac_prime_clear(ua_ring, read);
++    RING_PUBLISH();
++    ua_w = write;
++    uac.win_min = 0xFFFFFFFFu;
++    uac.win_n = 0;
++    uac.rs_trim = 1.0e-3f;
++    uac.rs_step = 1.0f + uac.rs_trim;
++    uac.rs_pos = 0.0f;
++    RING_PUBLISH();
++    uac.go = 1;
++}
++#endif
+ static __attribute__((noinline)) void uac_render_start(void)   /* audio ISR, before a half buffer renders */
+ {
+     uac_out_half();
+@@ -1249,6 +1281,9 @@
+         return;
+     }
+     if (!uac.go) {                                      /* (re)start: silence ahead, then this render */
++#if DNBOX_DIAG_UAC_CAPTURE_PRIME_COLD
++        FM1_XIP_ENTRY(uac_capture_prime_xip)();
++#else
+         uint32_t r = ua_r, i;
+         for (i = 0; i < UA_PRIME; i++)
+             ua_ring[(r + i) % UA_N] = 0;
+@@ -1261,6 +1296,7 @@
+         uac.rs_pos = 0.0f;
+         RING_PUBLISH();
+         uac.go = 1;
++#endif
+     }
+ }
+ 

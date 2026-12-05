@@ -219,7 +219,7 @@ static void s1_patch_store_extra(s1_dry_part *part, sound_t *sound, unsigned voi
 #if X0X_SYNTHONE_PATCH
 static void s1_patch_boundary(void)
 {
-    if (bass_edit_depth || !engine_s1_patch_pending()) return;
+    if (bass_edit_depth || !FM1_XIP_ENTRY(engine_s1_patch_pending)()) return;
     for (unsigned v = 0; v < NBASS; ++v) {
         if (!s1_edit[v].pending || note_lock_applied[v]) continue;
         s1_edit[v].pending = 0;
@@ -340,7 +340,7 @@ static int bass_note_capture(lane_t *lanes,int pat,int voice,int step,const soun
 {
     if(!lanes || sound!=mot_base_snd || (unsigned)pat>=NPAT ||
        (unsigned)voice>=NBASS || (unsigned)step>=NSTEPS || engine_bass_sound_bank(sound,voice)<0)return -1;
-    int k=bass_note_find(lanes,pat,voice,step);
+    int k=FM1_XIP_ENTRY(bass_note_find)(lanes,pat,voice,step);
     if(k<0)for(int j=0;j<NLANE;j++)if(!lanes[j].used){k=j;break;}
     if(k<0)return -7;
     lane_t next={0};
@@ -419,7 +419,7 @@ static void note_lock_onset(int v)
 {
     const lane_t *l=0;
     if(note_lock_any && mot.lane) {
-        int k=bass_note_find(mot.lane,seq.ppat[TRK_BASS0+v],v,eng_step[TRK_BASS0+v]);
+        int k=FM1_XIP_ENTRY(bass_note_find)(mot.lane,seq.ppat[TRK_BASS0+v],v,eng_step[TRK_BASS0+v]);
         if(k>=0 && mot.lane[k].val[29]==(uint8_t)original_bass[v].kind)l=&mot.lane[k];
     }
     if(!l) { if(note_lock_applied[v])note_lock_restore(v); return; }
@@ -544,7 +544,7 @@ X0X_COLD int engine_bass_base_ready(unsigned mask, const bass_base_state_t *targ
         bass_sound_tag_t tag = target->tag[v];
         memcpy(cell, target->cell[v], sizeof cell);
         if (bass_tagged_cell_validate(cell, &tag, &bank)) return -5;
-        if (!engine_bass_bank_available(v, bank)) return -2;
+        if (!FM1_XIP_ENTRY(engine_bass_bank_available)(v, bank)) return -2;
         /* Typed history restore retains its existing admission contract. Only
          * factory requests own the measured fade/quiescence transition. */
         if ((bass_wheel_mask & ((1u | (1u << NBASS)) << v)) || live_key_owner[v].gate ||
@@ -570,7 +570,7 @@ X0X_COLD int engine_bass_select_preset_at(int v, int bank, int preset, sound_t *
 #if X0X_S1C
     if (bank == ORIGINAL_SOUND_SYNTHONE && (unsigned)preset > s1_part_programs()) return -1;
 #endif
-    if (!engine_bass_bank_available(v, bank)) return -2;
+    if (!FM1_XIP_ENTRY(engine_bass_bank_available)(v, bank)) return -2;
     bass_gate_pat[v] = (uint8_t)((unsigned)pat < NPAT ? pat : 0xFF);
     __asm__ volatile("" ::: "memory");
     uint32_t token = 0x80000000u | ((++bass_request_serial & BASS_REQ_SERIAL_MASK) << BASS_REQ_SERIAL_SHIFT) |
@@ -597,7 +597,7 @@ static void bass_preset_boundary_voice(int v)
         if (bass_gate_pat[v] < NPAT && seq.ppat[TRK_BASS0 + v] != bass_gate_pat[v]) return;
         int bank = (int)((token >> BASS_REQ_PRESET_BITS) & 3u), preset = (int)(token & BASS_REQ_PRESET_MASK);
         uint8_t next[32];
-        if (!engine_bass_bank_available(v, bank) || !original_sound_init(next, bank, preset)) return;
+        if (!FM1_XIP_ENTRY(engine_bass_bank_available)(v, bank) || !original_sound_init(next, bank, preset)) return;
         unsigned old_bank=original_bass[v].kind;
         live_key_context_retire(v, 1);
         if (original_runtime_retire(&original_bass[v]) != ORIGINAL_RUNTIME_OK) {

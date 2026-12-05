@@ -31,7 +31,6 @@ APP_XIP = 0x02000120
 APP_CODE_MAX = 0x86EE0           # tools/fm1pkg_make.py APP_CODE_MAX (FL_BLE_LO - 0x4120)
 RAM_LO = 0x01C08000
 POOL_HI = 0x01C74000             # app.ld: the pool ends at Core 1's stacks
-POOL_RESERVE = 8192
 XDATA_XIP, XDATA_SIZE = 0x020A9000, 0x2000   # fm1_flash_map.h FL_XDATA_LO 0xAD000 via FM1_XIP; app.ld XDATA
 XIP_MIN = int(os.environ.get("XIP_MIN", "0"))
 POOL_MIN = int(os.environ.get("POOL_MIN", "512"))
@@ -99,7 +98,10 @@ def report(syms, marks, image_bytes=None):
         covered = hi
         row = table.setdefault(engine_of(name), {"flash": 0, "ram": 0, "pool": 0, "other": 0, "xdata": 0})
         row[area_of(addr, ram_lo, pool_lo, pool_hi)] += hi - lo
-    pool_used, pool_capacity = pool_hi - pool_lo, POOL_HI - pool_lo
+    pool_limit = marks.get("_pool_limit")
+    if pool_limit not in (POOL_HI - 8192, POOL_HI) or not 0x01C20000 <= pool_lo <= pool_hi <= pool_limit:
+        raise ValueError("invalid or missing linked pool bounds")
+    pool_used, pool_capacity = pool_hi - pool_lo, pool_limit - pool_lo
     bss_end = marks.get("_bss_end")
     ram_used = (bss_end - ram_lo) if bss_end is not None else None
     if image_bytes is None:
@@ -112,7 +114,8 @@ def report(syms, marks, image_bytes=None):
         "xip_free": APP_CODE_MAX - image_bytes,
         "pool_used": pool_used,
         "pool_capacity": pool_capacity,
-        "pool_margin": pool_capacity - pool_used - POOL_RESERVE,
+        "pool_margin": pool_capacity - pool_used,
+        "pool_reserve": POOL_HI - pool_limit,
         "ram_used": ram_used,
         "ram_capacity": pool_lo - ram_lo,
         "ram_free": (pool_lo - bss_end) if bss_end is not None else None,
@@ -128,7 +131,7 @@ def render(model, table, totals):
         if r:
             out.append(f"  {n:<18}{r['flash']:>9}{r['ram']:>9}{r['pool']:>9}{r['other']:>9}")
     out.append(f"XIP free: {totals['xip_free']} B (min {XIP_MIN})")
-    out.append(f"pool margin: {totals['pool_margin']} B (min {POOL_MIN}; pool {totals['pool_used']} of {totals['pool_capacity']}, reserve {POOL_RESERVE})")
+    out.append(f"pool margin: {totals['pool_margin']} B (min {POOL_MIN}; pool {totals['pool_used']} of {totals['pool_capacity']}, reserve {totals['pool_reserve']})")
     if totals["ram_used"] is not None:
         out.append(f"ordinary RAM: {totals['ram_used']} of {totals['ram_capacity']} B, {totals['ram_free']} B free")
     if totals.get("xdata_used"):

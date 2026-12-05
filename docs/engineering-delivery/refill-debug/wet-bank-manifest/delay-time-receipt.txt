@@ -1,0 +1,10 @@
+stored preset 678, factory pack index 677, name 🕷- Puff Chuff, ARP on=0, delay=1 mix=0.3275, Room=1 mix=0.2175
+delay-readback lane=0 program=678 seconds=0.666666687 mix=0.327499986
+lane 0 preset 678 reloaded with polyphony and wet Delay/Room
+delay-readback lane=1 program=190 seconds=0.555555522 mix=0.500000000
+lane 1 preset 190 reloaded with polyphony and wet Delay/Room
+stored preset 190, factory pack index 189, name Pi Eno, ARP on=0, delay=0 mix=0.5, Room=1 mix=0.3525
+delay-readback lane=0 program=190 seconds=0.555555522 mix=0.500000000
+lane 0 preset 190 reloaded with polyphony and wet Delay/Room
+delay-readback lane=1 program=678 seconds=0.666666687 mix=0.327499986
+lane 1 preset 678 reloaded with polyphony and wet Delay/Room

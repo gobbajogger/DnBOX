@@ -12,7 +12,7 @@ static inline int held_chord_lane_valid(const lane_t *l)
     for(int s=0;s<NSTEPS;s++) if(l->val[s]!=MOT_NONE && l->val[s]>127)return 0;
     return 1;
 }
-static inline int held_chord_find(const lane_t *L,int pat,int b,int i)
+static inline __attribute__((always_inline)) int held_chord_find(const lane_t *L,int pat,int b,int i)
 {
     for(int k=0;k<NLANE;k++)if(L[k].used && L[k].t==HELD_CHORD_TARGET &&
         L[k].pat==pat && L[k].part==NKIT+b && L[k].v==b && L[k].i==i)return k;

@@ -209,7 +209,7 @@ static inline void brk_barrier(void) { fm1_data_sync(); }
 #endif
 
 #if !defined(X0X_HOST)
-/* Immutable spare snapshots use pool; native qualification must retain the 8 KiB floor. */
+/* Immutable spare snapshots use the linked pool. */
 static brk_bank_t brk_side[2] X0X_POOL;
 #endif
 

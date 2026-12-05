@@ -1,0 +1,79 @@
+--- a/crates/fm1-core/src/lib.rs
++++ b/crates/fm1-core/src/lib.rs
+@@ -968,7 +968,7 @@
+                     // plain micro-op: cannot start or end a pair, block or loop
+                     if COST {
+                         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c | 0x020070c6 | 0x01c0ef46) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+                     }
+@@ -982,7 +982,7 @@
+                     sync!();
+                     if COST {
+                         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c | 0x020070c6 | 0x01c0ef46) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+                     }
+@@ -1503,7 +1503,7 @@
+         let (fast, len) = (self.icache[slot].fast, self.icache[slot].len);
+         let named = self.icache_x[slot].map(|x| (x.entry.name, x.win));
+         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c | 0x020070c6 | 0x01c0ef46) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+         self.step_one(bus)?;
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -1463,6 +1463,47 @@
+ 
+     #[inline(always)]
+     fn observe_dnbox_entry(&mut self, pc:u32, regs:&[u32;16]) {
++        if matches!(pc,0x020070c6|0x01c0ef46) {
++            static RANGE:std::sync::OnceLock<Option<(u64,u64)>>=std::sync::OnceLock::new();
++            let Some(&(lo,hi))=RANGE.get_or_init(||{
++                let raw=std::env::var("FM1_DNBOX_BAL_WINDOW").ok()?;
++                let (a,b)=raw.split_once(':')?;
++                let (a,b)=(a.parse().ok()?,b.parse().ok()?);
++                (a<b).then_some((a,b))
++            }).as_ref() else {return;};
++            let t=self.periph.cycles;
++            if t<lo {return;}
++            let rw=|p| self.ram.read32(p-RAM_BASE);
++            if !(matches!(regs[0],0x01c61e88|0x01c63368) && regs[1]==regs[0]+840 && regs[2]==1
++                 && 0x020070c6u32.wrapping_add(rw(0x01c52794))==pc) {return;}
++            use std::cell::RefCell;
++            thread_local!{static BAL:RefCell<Option<std::collections::BTreeMap<(u64,usize),[u64;7]>>>=RefCell::new(Some(std::collections::BTreeMap::new()));}
++            BAL.with(|m|{
++                let mut data=m.borrow_mut();
++                if t>=hi {
++                    if let Some(old)=data.take(){
++                        for ((bin,lane),a) in old {eprintln!("dnbox-balance,{bin},{lane},{},{},{},{},{},{},{}",a[0],a[1],a[2],a[3],a[4],a[5],a[6]);}
++                    }
++                    return;
++                }
++                let Some(map)=data.as_mut() else{return;};
++                let a=map.entry(((t-lo)/57_600_000,(regs[0]==0x01c63368)as usize)).or_insert([0;7]);
++                a[0]+=1;
++                for j in 0..6 {
++                    let v=regs[1]+j*184;
++                    let rs=rw(v+100);
++                    if rs as u8==255 || ((rs>>8)as u8)==0 {continue;}
++                    a[1]+=1;
++                    let stable=(rw(v+104)as i32)>1;
++                    if stable {a[2]+=1;}
++                    let k=rw(v+124);
++                    if k==0x3f800000 {a[3]+=1;if stable {a[4]+=1;}}
++                    if k==0 {a[5]+=1;if stable {a[6]+=1;}}
++                }
++            });
++            return;
++        }
++
+         if matches!(pc,0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+             DNBOX_QUIET.with(|p| {
+                 let mut p=p.borrow_mut();

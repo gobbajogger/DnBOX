@@ -1,0 +1,51 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -30,12 +30,26 @@
+ const PAIR_ARM_PTRS:[u32;9] = [2340,2344,2348,2508,2528,2596,2732,2836,3332];
+ struct DnboxAudioEntry { frames:u32, valid:bool, bytes:Vec<u8> }
+ type DnboxPairSpan = (u64, [Vec<DnboxAudioEntry>;2]);
++#[derive(Default)]
++struct DnboxQuietScope { span:u64, whole:[u32;2], callbacks:[u32;2] }
++thread_local! {
++    static DNBOX_QUIET: std::cell::RefCell<DnboxQuietScope> =
++        std::cell::RefCell::new(DnboxQuietScope::default());
++}
+ thread_local! {
+     static DNBOX_PAIR_SPAN: std::cell::RefCell<Option<DnboxPairSpan>> = const { std::cell::RefCell::new(None) };
+ }
+ fn dnbox_pair_span_start(now:u64) {
+     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+     if !*ON.get_or_init(|| std::env::var_os("FM1_DNBOX_PAIR_ENTRY").is_some()) { return; }
++    DNBOX_QUIET.with(|p| {
++        let mut p=p.borrow_mut();
++        if p.span!=0 {
++            eprintln!("dnbox-quiet,{},{},{},{},{}",p.span,p.whole[0],p.whole[1],p.callbacks[0],p.callbacks[1]);
++        }
++        *p=DnboxQuietScope::default();
++        if (12_672_000_000..17_856_000_000).contains(&now) {p.span=now;}
++    });
+     DNBOX_PAIR_SPAN.with(|p| {
+         let mut p=p.borrow_mut();
+         if let Some((t,[a,b]))=p.take() {
+@@ -1376,7 +1390,20 @@
+     }
+ 
+     #[inline(always)]
+-    fn observe_dnbox_entry(&mut self, _pc:u32, regs:&[u32;16]) {
++    fn observe_dnbox_entry(&mut self, pc:u32, regs:&[u32;16]) {
++        if matches!(pc,0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++            DNBOX_QUIET.with(|p| {
++                let mut p=p.borrow_mut();
++                if p.span==0 {return;}
++                let returning=matches!(pc,0x0200951a|0x01c1139a);
++                let a=if returning {regs[7]} else {regs[0]};
++                let lane=if a==PAIR_ARM_A {0} else if a==PAIR_ARM_A+PAIR_ARM_N {1} else {return;};
++                if returning {
++                    if regs[14]==0 && regs[4]>0 && regs[0]==regs[4] {p.whole[lane]+=1;}
++                } else {p.callbacks[lane]+=1;}
++            });
++            return;
++        }
+         DNBOX_PAIR_SPAN.with(|p| {
+             let mut p=p.borrow_mut();
+             let Some((_t, slots))=p.as_mut() else {return;};

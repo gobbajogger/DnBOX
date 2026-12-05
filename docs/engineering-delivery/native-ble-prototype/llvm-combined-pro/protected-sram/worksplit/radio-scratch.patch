@@ -1,0 +1,88 @@
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -22,7 +22,8 @@
+ MEMORY
+ {
+     DNR3_ONLY (rx) : ORIGIN = 0x020B5000, LENGTH = 0x2000
+-    NATIVERAM (rw) : ORIGIN = 0x01C02800, LENGTH = 0x5000
++    NATIVERAM (rw) : ORIGIN = 0x01C02800, LENGTH = 0x3000
++    AUDIOPRIV (rw) : ORIGIN = 0x01C05800, LENGTH = 0x1000
+     XIP    (rx)  : ORIGIN = 0x02000120, LENGTH = 0x8DFBC
+     RAMTEXT (rwx): ORIGIN = 0x01C00000, LENGTH = 0x1800
+     /* The exact tanh table uses 0x1100 bytes of former guarded capacity.
+@@ -614,6 +615,18 @@
+         . = ALIGN(4);
+         _dnbox_native_ram_end = .;
+     } > NATIVERAM
++    .native_audio_scratch (NOLOAD) : {
++        _native_audio_scratch_start = .;
++        KEEP(*(.native_audio_scratch))
++        _native_audio_scratch_end = .;
++    } > AUDIOPRIV
++    ASSERT(_dnbox_native_ram_end <= ORIGIN(AUDIOPRIV),
++           "native Bluetooth data overlaps private audio scratch")
++    ASSERT(_native_audio_scratch_end <= 0x01C06800 &&
++           SIZEOF(.native_audio_scratch) == 4096,
++           "private 909 scratch must fill its independent 4 KiB bank")
++    ASSERT(_c1_end <= ORIGIN(NATIVERAM) && _native_audio_scratch_end <= ORIGIN(RAMHOT),
++           "private scratch must not overlap executable ranges")
+     .bss (NOLOAD) : { _bss_start = .; *(.bss*) *(.sbss*) *(COMMON) . = ALIGN(4); _bss_end = .; } > RAM
+     .pool (NOLOAD) : { _pool_start = .; *(.pool*) . = ALIGN(4); _pool_end = .; } > POOL
+     .xpool (NOLOAD) : { _xpool_start = .; *(.xpool*) . = ALIGN(4); _xpool_end = .; } > XPOOL
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -2484,6 +2484,13 @@
+ /* the mix of one stretch between two events: dry left and right, the reverb and delay sends;
+  * t0..tr the 808's scratch, kbuf the break's */
+ static float dry_l[256], dry_r[256], rev[256], dly[256], t1[256], t2[256], kbuf[256];
++#if DNBOX_DIAG_909_RADIO_SCRATCH
++#if !DNBOX_DIAG_NATIVE_BLE || defined(X0X_HOST) || !DNBOX_D9_MIX_MONO_DIRECT
++#error "Only the native Bluetooth diagnostic with direct 909 mixing owns this SRAM"
++#endif
++static float d9_private[4][256]
++    __attribute__((section(".native_audio_scratch"), aligned(32)));
++#endif
+ #if !DNBOX_D9_MIX_MONO_DIRECT
+ static float mono[256];
+ #endif
+@@ -3164,22 +3171,36 @@
+     float *left808 = t0 + offset, *right808 = tr + offset;
+     if (j == JB_909) {
+         PROF_T(p9);
++#if DNBOX_DIAG_909_RADIO_SCRATCH
++        float *pl=d9_private[0], *pr=d9_private[1], *pv=d9_private[2], *pd=d9_private[3];
++#else
++        float *pl=dry_l, *pr=dry_r, *pv=rev, *pd=dly;
++#endif
+         for (i = 0; i < n; i++)
+-            dry_l[i] = dry_r[i] = rev[i] = dly[i] = 0.0f;
++            pl[i] = pr[i] = pv[i] = pd[i] = 0.0f;
+         if (!drum909_active(&d909)) {
+             active = 0;
+             drum909_advance_noise(&d909, (int)n);       /* retain the exact restart noise/history */
+             drum909_pan_settle(&d909);                    /* silent: pans move at once, no glide */
++#if DNBOX_DIAG_909_RADIO_SCRATCH
++            for (i = 0; i < n; ++i) dry_l[i]=dry_r[i]=rev[i]=dly[i]=0.0f;
++#endif
+         } else {
+ #if DNBOX_DIAG_D9_ENGINE_CENTER
+-            drum909_render_engine_st_zeroed(&d909, dry_l, dry_r, rev, dly, (int)n,
++            drum909_render_engine_st_zeroed(&d909, pl, pr, pv, pd, (int)n,
+                                              smc_audible_drums(solo, PART_909));
+ #else
+-            drum909_render_st_masked(&d909, dry_l, dry_r, rev, dly, (int)n, smc_audible_drums(solo, PART_909));
++            drum909_render_st_masked(&d909, pl, pr, pv, pd, (int)n, smc_audible_drums(solo, PART_909));
+ #endif
+             mix_targets(PART_909, mix_level[PART_909], solo_parts);
+-            bfx_shape(PART_909, dry_l, dry_r, rev, dly, 4, (int)n);
++            bfx_shape(PART_909, pl, pr, pv, pd, 4, (int)n);
+ #if DNBOX_D9_MIX_MONO_DIRECT
++#if DNBOX_DIAG_909_RADIO_SCRATCH
++            /* Until stage 1 is published, only this job owns these buses. */
++            for (i = 0; i < n; ++i) {
++                dry_l[i]=pl[i]; dry_r[i]=pr[i]; rev[i]=pv[i]; dly[i]=pd[i];
++            }
++#endif
+             mix_909_in_place(n);
+ #else
+             for (i = 0; i < n; i++)                       /* kit send: filtered sides, still centred */

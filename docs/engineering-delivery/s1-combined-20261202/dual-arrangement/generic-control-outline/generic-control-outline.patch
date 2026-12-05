@@ -1,0 +1,31 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -918,6 +918,16 @@
+ #define S1_MAX_KR S1C_KR
+ #endif
+ 
++#if DNBOX_DIAG_S1_GENERIC_OUTLINE && DNBOX_DIAG_STEADY_VOICE
++/* Isolate the control tick so its long-lived operands cannot pin
++ * registers in the ordinary per-sample voice loop. */
++static __attribute__((noinline)) S1_GENERIC_CODE(voice_update_generic_controls)
++void voice_update_generic_controls(s1c *s, s1c_voice *v, int mono, int ft)
++{
++    voice_update_controls(s, v, 0, mono, ft);
++}
++#endif
++
+ #if DNBOX_DIAG_S1_OUTLINE_KR && DNBOX_DIAG_STEADY_VOICE
+ /* Keep control-rate register pressure out of prepared non-tick samples. */
+ static __attribute__((noinline, minsize)) void voice_update_prepared_controls(s1c *s, s1c_voice *v)
+@@ -1035,6 +1045,11 @@
+         else
+ #endif
+ #if DNBOX_DIAG_STEADY_VOICE
++#if DNBOX_DIAG_S1_GENERIC_OUTLINE
++        if (!prepared)
++            voice_update_generic_controls(s, v, mono, ft);
++        else
++#endif
+             voice_update_controls(s, v, prepared, mono, ft);
+ #else
+             voice_update_controls(s, v, 0, mono, ft);

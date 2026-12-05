@@ -12,7 +12,7 @@
 #define BASS_NOTE_MIX 44u
 #define BASS_NOTE_USED 49u
 
-static inline int bass_note_find(const lane_t *lanes,int pat,int voice,int step)
+static inline __attribute__((always_inline)) int bass_note_find(const lane_t *lanes,int pat,int voice,int step)
 {
     for(int k=0;k<NLANE;k++)
         if(lanes[k].used && lanes[k].t==BASS_NOTE_TARGET && lanes[k].pat==pat &&

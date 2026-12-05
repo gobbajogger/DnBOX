@@ -1,0 +1,5 @@
+<toolchain>/pi32v2/bin/ld: prepared voice code exceeds RAMHOT
+<toolchain>/pi32v2/bin/ld: global delay ring reaches CRT status
+<toolchain>/pi32v2/bin/ld: audio render buffer reaches CRT status
+<toolchain>/pi32v2/bin/ld: region `XIP' overflowed by 72 bytes
+build: pi32v2/bin/ld failed

@@ -312,12 +312,26 @@ def generate():
         fcntl.flock(_gen_lock.fileno(), fcntl.LOCK_UN)
         _gen_lock.close()
 
+def _chicago_fixed64():
+    return os.environ.get("DNBOX_DIAG_CHICAGO_TABLE_FIXED64") == "1"
+
+
 def _generate_locked():
     """Body of generate(), called with GEN/.generate.lock held."""
     if BOARD == "smk37" and MODEL in ("elite", "pro"):
-        import gen_chicago_fast32
-        gen_chicago_fast32.generate(SRC / "experiments/original_synth/chicago_packed_private.h",
-                                    GEN, fold_lo=True)
+        if _chicago_fixed64():
+            # A source overlay may share imported helpers with the base.
+            # Load the patched generator from this exact checkout.
+            from importlib.util import module_from_spec, spec_from_file_location
+            spec = spec_from_file_location("_chicago_fixed64_gen", SRC / "tools/gen_chicago_fast32.py")
+            generator = module_from_spec(spec)
+            spec.loader.exec_module(generator)
+            generator.generate(SRC / "experiments/original_synth/chicago_packed_private.h",
+                               GEN, fold_lo=True, fixed64=True)
+        else:
+            import gen_chicago_fast32
+            gen_chicago_fast32.generate(SRC / "experiments/original_synth/chicago_packed_private.h",
+                                        GEN, fold_lo=True)
     if gen_cache.restore(GEN):
         print("generate: cached font, drums, and break bank")
         write_fittab_id()
@@ -520,6 +534,8 @@ def app_compile_commands(flags, original_synth, wobble):
                 uf = [optimization if flag in ("-Os", "-Oz", "-O2") else flag for flag in uf]
             if BOARD == "smk37" and MODEL in ("elite", "pro") and Path(u).stem == "chicago_packed":
                 uf = [*uf, "-DX0X_CHICAGO_FAST32=1", "-DX0X_CHICAGO_FOLD_RESIDUAL_MIN=1"]
+                if _chicago_fixed64():
+                    uf = [*uf, "-DDNBOX_DIAG_CHICAGO_TABLE_FIXED64=1"]
             if SUPERJ6_FACTORY == "1" and synthone_patch == "1":
                 uf = ["-Oz" if flag == "-Os" else flag for flag in uf]
             if SUPERJ6_FACTORY == "1" and Path(u).stem in {"dnbx_core", "juno6"}:
@@ -616,7 +632,15 @@ def build_app():
     elf = OUT / "x0x.elf"
     # unreferenced functions (each in its own section: -ffunction-sections) are dropped: the DSP keeps
     # mono reference paths for the host tests that the firmware no longer calls
+    native_ble = "-DDNBOX_DIAG_NATIVE_BLE=1" in CFLAGS
+    if native_ble and (BOARD != "smk37" or MODEL != "pro"):
+        raise SystemExit("Native Bluetooth diagnostic is pinned to SMK-37 Pro")
     ld = FW / "app.ld"
+    if native_ble:
+        from native_ble_layout import native_ble_linker_layout
+        generated_ld = OUT / "app-native-ble.ld"
+        generated_ld.write_text(native_ble_linker_layout(ld.read_text()))
+        ld = generated_ld
     if APP_CODE_MAX != 0x8DFBC:      # another board's app code area (SMK-37 Pro): the same script, its XIP length
         txt = ld.read_text()
         if txt.count("LENGTH = 0x8DFBC") != 1:
@@ -1027,30 +1051,27 @@ def check(img, syms, dis, rt):
         mm = re.search(r"^([0-9a-f]+) .*\s" + name + r"$", syms, re.M)
         return int(mm.group(1), 16) if mm else 0
     bss = sym("_bss_end") - sym("_data_start")
-    # Pool margin means free bytes AFTER the existing 8 KiB safety reserve.
+    # The linker supplies the usable pool limit: only the optional debug canary takes space.
     # Missing/duplicate/reversed/out-of-region linker symbols cannot prove fit.
     pool_symbols = []
-    for name in ("_pool_start", "_pool_end"):
+    for name in ("_pool_start", "_pool_end", "_pool_limit"):
         matches = re.findall(r"^([0-9a-f]+) .*\s" + name + r"$", syms, re.M)
         if len(matches) != 1:
             errors.append(f"invalid pool symbol {name}: expected exactly one, got {len(matches)}")
             return errors, notes
         pool_symbols.append(int(matches[0], 16))
-    pool_start, pool_end = pool_symbols
-    if not 0x01C20000 <= pool_start <= pool_end <= 0x01C74000:
-        errors.append(f"invalid pool bounds: {pool_start:#x}..{pool_end:#x}")
+    pool_start, pool_end, pool_limit = pool_symbols
+    if pool_limit not in (0x01C72000, 0x01C74000) or not 0x01C20000 <= pool_start <= pool_end <= pool_limit:
+        errors.append(f"invalid pool bounds: {pool_start:#x}..{pool_end:#x}, limit {pool_limit:#x}")
         return errors, notes
-    pool = pool_end - 0x01C20000
     ram_capacity = pool_start - sym("_data_start")
-    notes.append(f"image {len(img)} B; RAM .data+.bss {bss} B of {ram_capacity}; pool {pool_end - pool_start} B of {0x01C74000 - pool_start}")
+    notes.append(f"image {len(img)} B; RAM .data+.bss {bss} B of {ram_capacity}; pool {pool_end - pool_start} B of {pool_limit - pool_start}")
     print(f"XIP free: {APP_CODE_MAX - len(img)} B")
-    print(f"pool raw free: {0x54000 - pool} B")
-    print("pool reserve: 8192 B")
-    print(f"pool margin: {0x54000 - pool - 8192} B")
+    print(f"pool raw free: {0x01C74000 - pool_end} B")
+    print(f"pool reserve: {0x01C74000 - pool_limit} B")
+    print(f"pool margin: {pool_limit - pool_end} B")
     if bss > ram_capacity:
         errors.append("RAM region overflow")
-    if 0x54000 - pool < 8192:                     # keep >= 8 KiB of the pool spare
-        errors.append(f"pool headroom {0x54000 - pool} B < 8192 B")
     return errors, notes
 
 

@@ -1,0 +1,8 @@
+0200c2fc 000001ea t phaser_ch
+020070c6 00000d2a t voice_run_generic
+Permanent code 51200 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6977 independently decoded relative transfers
+0200c2fc 000001c4 t phaser_ch
+020070c6 00000d2a t voice_run_generic
+Permanent code 51160 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6977 independently decoded relative transfers

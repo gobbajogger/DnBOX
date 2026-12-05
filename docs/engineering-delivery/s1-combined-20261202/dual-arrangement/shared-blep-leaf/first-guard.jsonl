@@ -1,0 +1,4 @@
+{"case":"onsetsplit-pro-p827-chi phase 0","no_guard_transition":null,"halves_before":331,"emulated_ms":4547.238167013889,"last_us":10806,"instant_pct":93,"avg_pct":71.08984375,"rolling":false,"instantaneous":true}
+{"case":"onsetsplit-elite-p827-chi phase 0","no_guard_transition":null,"halves_before":331,"emulated_ms":4547.250340972222,"last_us":10817,"instant_pct":93,"avg_pct":70.96484375,"rolling":false,"instantaneous":true}
+{"case":"onsetsplit-pro-p827-chi phase 5","no_guard_transition":null,"halves_before":331,"emulated_ms":4547.242099652778,"last_us":10810,"instant_pct":93,"avg_pct":70.7734375,"rolling":false,"instantaneous":true}
+{"case":"onsetsplit-pro-p900-chi phase 0","no_guard_transition":true,"halves_before":null,"emulated_ms":null,"last_us":null,"instant_pct":null,"avg_pct":null,"rolling":null,"instantaneous":null}

@@ -1,0 +1,42 @@
+{
+  "base": {
+    "lto_bitcode_bytes": 78696,
+    "lto_sha256": "88e38ef876c07d9efc005fb4ebc3345db2926113cd54866f1f6e1c9b4baa6f03",
+    "archived_base_bitcode_sha256": "88e38ef876c07d9efc005fb4ebc3345db2926113cd54866f1f6e1c9b4baa6f03",
+    "nonlto_elf_bytes": 38052,
+    "nonlto_symbols": {
+      "s1c_render": 5318,
+      "voice_generic_env_slow": 542,
+      "voice_run_generic": 2664
+    },
+    "nonlto_text_bytes": 24206,
+    "nonlto_generic_sram_bytes": 4080
+  },
+  "candidate": {
+    "lto_bitcode_bytes": 78688,
+    "lto_sha256": "26ff540ce53d86d0c423861bb53ab7e1e3a5285070d3fee9aad2098de8404672",
+    "archived_base_bitcode_sha256": "88e38ef876c07d9efc005fb4ebc3345db2926113cd54866f1f6e1c9b4baa6f03",
+    "nonlto_elf_bytes": 38212,
+    "nonlto_symbols": {
+      "s1c_render": 5318,
+      "voice_generic_env_slow": 542,
+      "voice_run_generic": 2758
+    },
+    "nonlto_text_bytes": 24318,
+    "nonlto_generic_sram_bytes": 4174
+  },
+  "plain02_hardened_preview": {
+    "lto_bitcode_bytes": 79936,
+    "lto_sha256": "0d88ae908453b36ecfe108b59955a81f0ff73f38b8bda5f47004dddb2cddb4dd",
+    "archived_base_bitcode_sha256": "88e38ef876c07d9efc005fb4ebc3345db2926113cd54866f1f6e1c9b4baa6f03",
+    "nonlto_elf_bytes": 38784,
+    "nonlto_symbols": {
+      "osc_pair_plain02": 192,
+      "s1c_render": 5318,
+      "voice_generic_env_slow": 312,
+      "voice_run_generic": 2710
+    },
+    "nonlto_text_bytes": 24432,
+    "nonlto_generic_sram_bytes": 4088
+  }
+}

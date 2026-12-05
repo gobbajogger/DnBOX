@@ -1,0 +1,2 @@
+exact state checks, geometry/alias negatives and independent publication PASS
+exact state checks, geometry/alias negatives and independent publication PASS

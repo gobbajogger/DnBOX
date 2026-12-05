@@ -1,0 +1,169 @@
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -591,12 +591,21 @@
+     /* 1 KiB at the start of RAM that nothing uses: the Bluetooth start checks whether the radio writes
+      * there (src/ble.c ble_sink_*). The RAM code starts after it. */
+     .ram_sink (NOLOAD) : { _ram_sink = .; . += 0x400; _ram_sink_end = .; } > RAMTEXT
+-    .ram_text : { _rt_start = .; KEEP(*(.ram_text*)) . = ALIGN(4); } > RAMTEXT AT > XIP
++    .boot_payload : {
++        . = ALIGN(4);
++        _boot_rt_pack = .;
++        . += 1920;
++        _boot_data_pack = .;
++        . += 191;
++        BYTE(0xff)
++        _boot_pack_end = .;
++    } > XIP
++    .ram_text : { _rt_start = .; KEEP(*(.ram_text*)) . = ALIGN(4); _rt_only_end = .; } > RAMTEXT
+     _rt_load = LOADADDR(.ram_text);
+     .c1_text : { _c1_start = .; KEEP(*(.c1_text*)) . = ALIGN(4); _c1_end = .; } > RAMTEXT AT > XIP
+     _c1_load = LOADADDR(.c1_text);
+     _rt_end = _c1_end;                  /* the guard's RAM code window covers both */
+-    .data : { . = ALIGN(4); _data_start = .; KEEP(*(.bss.fm1_c1_mb)) *(.data*) *(.sdata*) . = ALIGN(4); _data_end = .; } > RAM AT > XIP
++    .data : { . = ALIGN(4); _data_start = .; KEEP(*(.bss.fm1_c1_mb)) *(.data*) *(.sdata*) . = ALIGN(4); _data_end = .; } > RAM
+     _data_load = LOADADDR(.data);
+     .c1stack (NOLOAD) : { *(.bss.c1stack) } > C1STK
+     .bss (NOLOAD) : { _bss_start = .; *(.bss*) *(.sbss*) *(COMMON) . = ALIGN(4); _bss_end = .; } > RAM
+--- a/firmware/src/app/main_fm1.c
++++ b/firmware/src/app/main_fm1.c
+@@ -2788,6 +2788,50 @@
+     }
+ }
+ 
++#include <stddef.h>
++#include <stdint.h>
++/* Boot codec proof only. The caller must provide nonoverlapping source and
++ * output regions within the existing linker-owned mandatory copy ranges. */
++__attribute__((noinline)) static int boot_unpack(const uint8_t *src, size_t n, uint8_t *dst, size_t bytes)
++{
++    size_t p=0, q=0;
++    while(p<n){
++        unsigned t=src[p++];
++        size_t count=(t&127u)+1u;
++        if(t&128u){
++            count+=2u;
++            if(n-p<2 || bytes-q<count)return 0;
++            size_t back=(size_t)src[p]|((size_t)src[p+1]<<8);
++            p+=2;
++            if(!back || back>q)return 0;
++            for(size_t i=0;i<count;++i){dst[q]=dst[q-back];++q;}
++        }else{
++            if(n-p<count || bytes-q<count)return 0;
++            for(size_t i=0;i<count;++i)dst[q++]=src[p++];
++        }
++    }
++    return q==bytes;
++}
++
++extern uint8_t _boot_rt_pack[], _boot_data_pack[], _boot_pack_end[];
++extern uint32_t _rt_only_end[];
++static int boot_unpack_region(const uint8_t *p, size_t cap, uint32_t *a, uint32_t *b)
++{
++    if (cap < 6) return 0;
++    size_t n = (size_t)p[0] | ((size_t)p[1] << 8);
++    size_t bytes = (uintptr_t)b - (uintptr_t)a;
++    if (n > cap - 6 || !boot_unpack(p+6,n,(uint8_t *)a,bytes)) return 0;
++    uint32_t want=(uint32_t)p[2] | ((uint32_t)p[3]<<8) | ((uint32_t)p[4]<<16) | ((uint32_t)p[5]<<24);
++    const uint8_t *d=(const uint8_t *)a;
++    uint32_t x=0xffffffffu;
++    while(bytes--){
++        x^=*d++;
++        for(unsigned k=0;k<8;k++)
++            x=(x>>1)^((0u-(x&1u))&0xedb88320u);
++    }
++    return (x^0xffffffffu)==want;
++}
++
+ void fm1_cstart(void)
+ {
+     uint32_t *s, *d, p3, src, wdt;
+@@ -2821,10 +2865,12 @@
+         *d = 0;
+     for (d = _xpool_start; d < _xpool_end; d++)
+         *d = 0;
+-    for (s = _data_load, d = _data_start; d < _data_end; s++, d++)
+-        *d = *s;
+-    for (s = _rt_load, d = _rt_start; d < _rt_end; s++, d++)
+-        *d = *s;
++    if (!boot_unpack_region(_boot_data_pack,(uintptr_t)_boot_pack_end-(uintptr_t)_boot_data_pack,_data_start,_data_end) ||
++        !boot_unpack_region(_boot_rt_pack,(uintptr_t)_boot_data_pack-(uintptr_t)_boot_rt_pack,_rt_start,_rt_only_end)) {
++        /* Do not execute any potentially partial initialized RAM bytes. */
++        fm1_enter_uboot();
++        for (;;) ;
++    }
+     for (s = _c1_load, d = _c1_start; d < _c1_end; s++, d++)
+         *d = *s;                                    /* the second core's loop (fm1_cpu1.h) */
+     for (s = _s1_hot_load, d = _s1_hot_start; s < _s1_hot_load_end; s++, d++)
+--- a/tools/build.py
++++ b/tools/build.py
+@@ -688,7 +688,7 @@
+         tc("common/bin/objcopy", "-O", "binary", "-j", ".app_tail", elf, tail)
+         if not tail.is_file():
+             raise SystemExit("app tail: no extracted image")
+-    (OUT / "x0x.dis").write_text(dis)
++    # Isolated storage-bound boot experiment: disassembly used in checks, not duplicated on disk
+     global DNR3_SYMS
+     DNR3_SYMS = {n: int(m.group(1), 16) for n in ("__dnr3_start", "__dnr3_end", "__dnr3_link_id")
+                  for m in [re.search(r"^([0-9a-f]+) .*\s" + n + r"$", syms, re.M)] if m}
+@@ -696,9 +696,21 @@
+     def symv(name):
+         return int(re.search(r"^([0-9a-f]+) .*\s" + name + r"$", syms, re.M).group(1), 16)
+     img = bytearray((OUT / "text.bin").read_bytes())
+-    # .ram_text, .c1_text (the second core's loop) and .data follow .text at their load addresses, in
++    # Packed data/RT and raw .c1_text follow .text, in
+     # that order; the start-up copies them by words
+-    for sect, lname in (("ramtext.bin", "_rt_load"), ("c1text.bin", "_c1_load"), ("data.bin", "_data_load")):
++    from tools.boot_pack import pack
++    import zlib
++    rt_base, dat_base, end_pack = (symv(x) for x in ("_boot_rt_pack","_boot_data_pack","_boot_pack_end"))
++    for sec,begin,end in (("ramtext.bin",rt_base,dat_base),("data.bin",dat_base,end_pack)):
++        raw=(OUT/sec).read_bytes()
++        packed=pack(raw)
++        if len(packed)+6 > end-begin or begin-APP_XIP < len(img):
++            raise SystemExit(f"boot stream does not fit or overlap: {sec} {len(packed)} in {end-begin}")
++        img += b"\xff" * (begin-APP_XIP-len(img))
++        img += len(packed).to_bytes(2,"little") + zlib.crc32(raw).to_bytes(4,"little") + packed
++        img += b"\xff" * (end-APP_XIP-len(img))
++        print(f"boot stream {sec}: {len(raw)}→{len(packed)}, reserve {end-begin}")
++    for sect, lname in (("c1text.bin", "_c1_load"),):
+         load = symv(lname)
+         if load % 4:
+             raise SystemExit(f"{lname} {load:#x} is not word aligned")
+--- /dev/null
++++ b/tools/boot_pack.py
+@@ -0,0 +1,35 @@
++#!/usr/bin/env python3
++from collections import defaultdict
++from pathlib import Path
++import sys
++def pack(data):
++    out=bytearray(); literal=bytearray(); seen=defaultdict(list)
++    def flush():
++        while literal:
++            n=min(128,len(literal))
++            out.append(n-1);out.extend(literal[:n]); del literal[:n]
++    i=0
++    while i<len(data):
++        matches=seen[data[i:i+3]] if i+3<=len(data) else ()
++        max_n,j=0,0
++        for y in reversed(matches):
++            if i-y>65535:break
++            m=0
++            while m<130 and i+m<len(data) and data[y+m]==data[i+m]:m+=1
++            if m>max_n and m>=4:
++                max_n,j=m,y
++                if m==130:break
++        if max_n>=4:
++            flush()
++            out.extend((0x80|(max_n-3), (i-j)&255, (i-j)>>8))
++        else:
++            literal.append(data[i]);max_n=1
++            if len(literal)>=128:flush()
++        for k in range(i,min(i+max_n,len(data)-2)):
++            seen[data[k:k+3]].append(k)
++        i+=max_n
++    flush()
++    return bytes(out)
++if __name__=='__main__':
++    inp=Path(sys.argv[1]).read_bytes()
++    Path(sys.argv[2]).write_bytes(pack(inp))

@@ -1,0 +1,75 @@
+"""Attribution in the corrected strict emulator; never sum peer charges as wall time."""
+from bisect import bisect_right
+from collections import defaultdict
+from pathlib import Path
+from struct import unpack_from
+import hashlib,json,subprocess,sys
+root=Path(__file__).resolve().parent
+sys.path.insert(0,str(root/'src/tools'))
+import add_ctl
+def controller_range(staged_fwsc):
+    blob=add_ctl.controller_of(add_ctl.logical_of(staged_fwsc.read_bytes())[1])
+    assert hashlib.sha256(blob).hexdigest()=='a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984'
+    assert add_ctl.ctl_problem(blob) is None
+    declared,=unpack_from('<I',blob,12)
+    return add_ctl.XIP+add_ctl.HDR_SIZE,add_ctl.XIP+declared
+def score(arm,p,q):
+    if arm=='stock':
+        plain=root/f'bank-strict-peer-rebuilt-bank-pro-{p}-{q}'
+        probe=root/f'bank-strict-peer-rebuilt-pair2-op-pro-{p}-{q}'
+    else:
+        plain=root/f'bank-strict-peer-rebuilt-k2-pro-{p}-{q}'
+        probe=root/f'bank-strict-peer-rebuilt-e374-k2-pro-{p}-{q}'
+    for file in ('run.fwsc','flash.bin','tape.txt'):
+        assert (plain/file).read_bytes()==(probe/file).read_bytes(),(arm,file)
+    ctl_lo,ctl_hi=controller_range(probe/'run.fwsc')
+    ptext=(plain/'run.log').read_text().splitlines()
+    text=(probe/'run.log').read_text().splitlines()
+    def callbacks(rows): return [r for r in rows if r.startswith('dnbox-callback,')]
+    short,full=callbacks(text),callbacks(ptext)
+    exact_rows=next((i for i,(a,b) in enumerate(zip(short,full)) if a!=b),len(short))
+    assert exact_rows>=750,(arm,exact_rows)
+    more=(probe/'pcm.raw').read_bytes()
+    assert len(more)%2048==0 and more==(plain/'pcm.raw').read_bytes()[:len(more)]
+    dms=[[json.loads(x) for x in (d/'dma.jsonl').read_text().splitlines()] for d in (probe,plain)]
+    assert 15840000000<=dms[0][-1]['tick']<15842880000 and len(dms[0])-3==len(more)//2048
+    exact_edges=next((i for i,(a,b) in enumerate(zip(dms[0][:-1],dms[1])) if a!=b),len(dms[0])-1)-2
+    assert exact_edges>=380,(arm,exact_edges)
+    e=root/('stock-pro/smk37/x0x.elf' if arm=='stock' else 'bank-k2-pro/smk37/x0x.elf')
+    table=[]
+    symbols={}
+    for line in subprocess.check_output(['readelf','-Ws',e],text=True).splitlines():
+        p=line.split()
+        if len(p)!=8 or not p[0].endswith(':') or not p[0][:-1].isdigit():continue
+        loc,n=int(p[1],16),int(p[2],0)
+        symbols[p[7]]=loc
+        if p[3]=='FUNC' and n:table.append((loc,loc+n,p[7]))
+    table.sort();starts=[a for a,_,_ in table]
+    rlo,lla,rhi=(symbols[k] for k in ('_s1_hot_start','_s1_hot_load','_s1_hot_limit'))
+    delta,=unpack_from('<I',(probe/'ram').read_bytes(),symbols['s1_hot_delta']-0x01c00000)
+    assert delta==(rlo-lla)&0xffffffff
+    kernel=[defaultdict(lambda:[0,0]) for _ in range(2)]
+    seen=set()
+    for row in text:
+        if not row.startswith('dnbox-heavy-op,'):continue
+        _,c,addr,n,t=row.split(',')
+        c,addr,n,t=int(c),int(addr,16),int(n),int(t)
+        assert (c,addr) not in seen and n>0 and t>0
+        seen.add((c,addr))
+        pc=addr-rlo+lla if rlo<=addr<rhi else addr
+        i=bisect_right(starts,pc)-1
+        name=table[i][2] if i>=0 and pc<table[i][1] else 'unresolved'
+        if name=='unresolved' and ctl_lo<=addr<ctl_hi:
+            name='pinned_controller_xip'
+        rec=kernel[c][name];rec[0]+=n;rec[1]+=t
+    assert len(seen)>7500 and all('voice_run_generic' in c for c in kernel)
+    return kernel,(len(more)//2048,exact_rows,exact_edges)
+
+
+for p,q in [(863,637),(637,863)]:
+    totals,matched=score('stock',p,q)
+    focus=['shape_morph','voice_run_generic','plat_cpu2_wait','s1c_render','run_job','d8_render','drum808_render','drum909_render','brk_tick','pinned_controller_xip']
+    for core,kernel in enumerate(totals):
+        largest=sorted(kernel,key=lambda k:(-kernel[k][1],k))
+        keys=list(dict.fromkeys(focus+largest[:14]))
+        print(json.dumps(dict(order=[p,q],frame=184832,core=core,matched=matched,costs={k:kernel[k] for k in keys})))

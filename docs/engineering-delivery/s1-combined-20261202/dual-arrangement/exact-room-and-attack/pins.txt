@@ -1,0 +1,10 @@
+75c5b2c4f69fd0017850723ae7cd2d80ee206309480712a4de068a0a1ad06b36  emu/target/release/fm1-live
+d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43  s1-906.pack
+653f425c1394869dbebc36f3b6dff43b74c5081b5b2a404546cf112c55108cd3  solitudeattack/build/nightly-direct-elite/smk37-elite/x0x.elf
+f0250d051e1067cb13eb1cb321f9098d6c54fedda257c88f14d46172a816c02b  solitudeattack/build/nightly-direct-pro/smk37/x0x.elf
+337903cfad2e7127fd58bf73175bad73be0716a483391019fb33c8b1b6c62a2c  roomtile/build/nightly-direct-elite/smk37-elite/x0x.elf
+7cadd2f83657da61b849b4778fd586f63853599eb63c5c671b118df57aaff8d2  roomtile/build/nightly-direct-pro/smk37/x0x.elf
+26a8ad77d15a34c994aacc5fd4fc72f520aa70765f2b1810dd8eb59a98c04a62  tominline/build/nightly-direct-elite/smk37-elite/x0x.elf
+cb3ff054338ffedb994f767f8f2232ff854ad7813e3eda614d03b173bbbe92f9  tominline/build/nightly-direct-pro/smk37/x0x.elf
+392ca53ba6abcb1cd6b18093f64a0e1ec167c12b86b75e043a6133c28acedf22  localattack/build/nightly-direct-elite/smk37-elite/x0x.elf
+f5805b0f9bbd3aa33be9af2c40aaf0d848b4730752d28a89906815e6547b5976  localattack/build/nightly-direct-pro/smk37/x0x.elf

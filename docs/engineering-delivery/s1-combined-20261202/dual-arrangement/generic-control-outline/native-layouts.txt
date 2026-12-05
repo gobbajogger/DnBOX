@@ -1,0 +1,22 @@
+c89c3467ceb9e0d11d628688adbad0f97cb96fe82f8390e56b009ef1f15a402f  wet/build/nightly-direct-pro/smk37/x0x.elf
+ad6a6202950014beac7c763ee70d86d41a4ce371e219e345097efe9ea80660d3  wet/build/nightly-direct-pro/smk37/x0x.bin
+Permanent code 50676 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6945 independently decoded relative transfers
+02007356 0000094e t voice_run_generic
+e03e1e12786e6e6975e9fa643e169304947968713375da77b349d2eef6f3539f  wet/build/nightly-direct-elite/smk37-elite/x0x.elf
+00d308f63da1faf68ef8c07f10a9a9b8fe0221a3b6cc50c15498a5231f85b61b  wet/build/nightly-direct-elite/smk37-elite/x0x.bin
+Permanent code 50676 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6945 independently decoded relative transfers
+02007356 0000094e t voice_run_generic
+610aad7c7560e6e9b6cb46b2470a0c9b42c9d74fc7e29313ab229d1703e9f72b  outlined/build/nightly-direct-pro/smk37/x0x.elf
+01dc8c78ab7893941492c7e1756697e8b4d2cb25c9b301ae1a1572dde4dfc880  outlined/build/nightly-direct-pro/smk37/x0x.bin
+Permanent code 50708 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6947 independently decoded relative transfers
+02006b58 00000404 t voice_update_generic_controls
+0200775a 00000568 t voice_run_generic
+7f7e630524bac9fe2f8ac99e45c63381997ccfeb99260f851c1e665e00173bac  outlined/build/nightly-direct-elite/smk37-elite/x0x.elf
+9287e82f01929a17093d069bfef90c283e32b06ab0241cf1e5896dc9646655dd  outlined/build/nightly-direct-elite/smk37-elite/x0x.bin
+Permanent code 50708 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6947 independently decoded relative transfers
+02006b58 00000404 t voice_update_generic_controls
+0200775a 00000568 t voice_run_generic

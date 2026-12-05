@@ -1,0 +1,368 @@
+{
+  "counts": {
+    "outer_spans_with_renderer": 16,
+    "qualified_pairs": 16,
+    "compared_frames": 3072,
+    "equal_frames": 3072,
+    "equal_full_inner_sequences": 16
+  },
+  "lane_model": {
+    "0": {
+      "frames": 3072,
+      "coefficient_body_ticks": 6703798,
+      "max_measured_frame_tap_ticks": 12617,
+      "proven_earlier_producer_frames": 0,
+      "gross_credit_upper_ticks": 0,
+      "gross_credit_upper_us": 0.0
+    },
+    "1": {
+      "frames": 3072,
+      "coefficient_body_ticks": 6601869,
+      "max_measured_frame_tap_ticks": 2150,
+      "proven_earlier_producer_frames": 0,
+      "gross_credit_upper_ticks": 0,
+      "gross_credit_upper_us": 0.0
+    }
+  },
+  "outer_detail": [
+    {
+      "outer_serial": 1,
+      "lane_wall_extent": {
+        "0": [
+          [
+            14451812608,
+            14461523997
+          ]
+        ],
+        "1": [
+          [
+            14459247033,
+            14463905680
+          ]
+        ]
+      },
+      "lane_gross_credit_upper_ticks": [
+        0,
+        0
+      ]
+    },
+    {
+      "outer_serial": 2,
+      "lane_wall_extent": {
+        "0": [
+          [
+            14467592262,
+            14472557731
+          ]
+        ],
+        "1": [
+          [
+            14471447431,
+            14473840282
+          ]
+        ]
+      },
+      "lane_gross_credit_upper_ticks": [
+        0,
+        0
+      ]
+    },
+    {
+      "outer_serial": 3,
+      "lane_wall_extent": {
+        "0": [
+          [
+            14475731526,
+            14480532980
+          ]
+        ],
+        "1": [
+          [
+            14479345215,
+            14481661441
+          ]
+        ]
+      },
+      "lane_gross_credit_upper_ticks": [
+        0,
+        0
+      ]
+    },
+    {
+      "outer_serial": 4,
+      "lane_wall_extent": {
+        "0": [
+          [
+            14485202200,
+            14494927202
+          ]
+        ],
+        "1": [
+          [
+            14492739600,
+            14497409459
+          ]
+        ]
+      },
+      "lane_gross_credit_upper_ticks": [
+        0,
+        0
+      ]
+    },
+    {
+      "outer_serial": 5,
+      "lane_wall_extent": {
+        "0": [
+          [
+            14501071445,
+            14510779087
+          ]
+        ],
+        "1": [
+          [
+            14507958162,
+            14512626817
+          ]
+        ]
+      },
+      "lane_gross_credit_upper_ticks": [
+        0,
+        0
+      ]
+    },
+    {
+      "outer_serial": 6,
+      "lane_wall_extent": {
+        "0": [
+          [
+            14518652010,
+            14527919223
+          ]
+        ],
+        "1": [
+          [
+            14525310396,
+            14529764373
+          ]
+        ]
+      },
+      "lane_gross_credit_upper_ticks": [
+        0,
+        0
+      ]
+    },
+    {
+      "outer_serial": 7,
+      "lane_wall_extent": {
+        "0": [
+          [
+            14533143498,
+            14533737795
+          ]
+        ],
+        "1": [
+          [
+            14533663460,
+            14533998436
+          ]
+        ]
+      },
+      "lane_gross_credit_upper_ticks": [
+        0,
+        0
+      ]
+    },
+    {
+      "outer_serial": 8,
+      "lane_wall_extent": {
+        "0": [
+          [
+            14534398997,
+            14544103183
+          ]
+        ],
+        "1": [
+          [
+            14541119441,
+            14545795135
+          ]
+        ]
+      },
+      "lane_gross_credit_upper_ticks": [
+        0,
+        0
+      ]
+    },
+    {
+      "outer_serial": 9,
+      "lane_wall_extent": {
+        "0": [
+          [
+            14552068088,
+            14561796472
+          ]
+        ],
+        "1": [
+          [
+            14558993394,
+            14563664134
+          ]
+        ]
+      },
+      "lane_gross_credit_upper_ticks": [
+        0,
+        0
+      ]
+    },
+    {
+      "outer_serial": 10,
+      "lane_wall_extent": {
+        "0": [
+          [
+            14567335768,
+            14577042421
+          ]
+        ],
+        "1": [
+          [
+            14573781605,
+            14578443565
+          ]
+        ]
+      },
+      "lane_gross_credit_upper_ticks": [
+        0,
+        0
+      ]
+    },
+    {
+      "outer_serial": 11,
+      "lane_wall_extent": {
+        "0": [
+          [
+            14585424347,
+            14589328066
+          ]
+        ],
+        "1": [
+          [
+            14588197484,
+            14590079982
+          ]
+        ]
+      },
+      "lane_gross_credit_upper_ticks": [
+        0,
+        0
+      ]
+    },
+    {
+      "outer_serial": 12,
+      "lane_wall_extent": {
+        "0": [
+          [
+            14591600239,
+            14597443982
+          ]
+        ],
+        "1": [
+          [
+            14595541585,
+            14598361811
+          ]
+        ]
+      },
+      "lane_gross_credit_upper_ticks": [
+        0,
+        0
+      ]
+    },
+    {
+      "outer_serial": 13,
+      "lane_wall_extent": {
+        "0": [
+          [
+            14600658862,
+            14610362699
+          ]
+        ],
+        "1": [
+          [
+            14607032117,
+            14611706397
+          ]
+        ]
+      },
+      "lane_gross_credit_upper_ticks": [
+        0,
+        0
+      ]
+    },
+    {
+      "outer_serial": 14,
+      "lane_wall_extent": {
+        "0": [
+          [
+            14618932609,
+            14628659314
+          ]
+        ],
+        "1": [
+          [
+            14625481006,
+            14630145432
+          ]
+        ]
+      },
+      "lane_gross_credit_upper_ticks": [
+        0,
+        0
+      ]
+    },
+    {
+      "outer_serial": 15,
+      "lane_wall_extent": {
+        "0": [
+          [
+            14633808816,
+            14642010924
+          ]
+        ],
+        "1": [
+          [
+            14639245548,
+            14643325714
+          ]
+        ]
+      },
+      "lane_gross_credit_upper_ticks": [
+        0,
+        0
+      ]
+    },
+    {
+      "outer_serial": 16,
+      "lane_wall_extent": {
+        "0": [
+          [
+            14646301854,
+            14647863060
+          ]
+        ],
+        "1": [
+          [
+            14647420758,
+            14648186070
+          ]
+        ]
+      },
+      "lane_gross_credit_upper_ticks": [
+        0,
+        0
+      ]
+    }
+  ],
+  "coverage_complete": true,
+  "quality": "qualified",
+  "limits": "Credit is only the upper bound on removed calls on the consumer lane, not deadline savings; no credit for C0\u2192C1 ordering or cross-core equal global tick."
+}

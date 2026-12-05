@@ -1,0 +1,21 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -355,6 +355,18 @@
+         }
+         return y;
+     }
++#if DNBOX_DIAG_S1_K1_EDGE_SCALAR
++    if (k == 1) {
++        /* Keep the square and pulse corrections and interpolation in their
++         * original order, including interpolation at fraction one. */
++        float y = shape(1, t, dt, 1, b);
++        if (f > 0.0f) {
++            const float z = shape(2, t, dt, 1, b);
++            y += f * (z - y);
++        }
++        return y;
++    }
++#endif
+     /* One copy of the band-limited shape, evaluated for k and, when morphing, k + 1. */
+     float r[2];
+     const int n = f > 0.0f ? 2 : 1;

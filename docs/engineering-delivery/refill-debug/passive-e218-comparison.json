@@ -1,0 +1,72 @@
+{
+  "20-867-900": {
+    "c0_xip_ms": 0.350833,
+    "c1_service_ms": 5.058425,
+    "c1_xip_ms": 0.158333,
+    "flip_tick": 29741445697,
+    "fx_pc_after_flip_ms": [],
+    "generic_voice_entries_c1": 256,
+    "identical_artifacts": {
+      "dma.jsonl": "d337fb2bda0919bffc452046781302ec1dc32e9fb48c72cc6a783d8b40416458",
+      "flash.bin": "e0117f411167e8a05a1d1af5587608ce722efadfa9602783e58f806863c62a8b",
+      "pcm.raw": "48551abc347e1e9aa19df19da296c43beeb619677ee00231b000b22c44e7161e",
+      "ram": "778813759fdd070394f2a6cd4cabde6fb3d5401548c955de598a5de602f23147",
+      "route.trace": "00a59ee40e68fe1e90375c4c272a6d558621b6b1f73554c71ed303cdb2f5e171",
+      "run.fwsc": "ecb4219e27f16a8bd2baf0cddf4cbde12de63d076e54bcc6420a488e154a4f0e"
+    },
+    "master_last_entry_relative_ms": -0.049188,
+    "mix_end_tick": 29739712452,
+    "stage0_to_4_wall_ms": 5.075623,
+    "stage4_headroom_ms": 0.601821,
+    "start_tick": 29725094658
+  },
+  "24-867-900": {
+    "c0_xip_ms": 0.344167,
+    "c1_service_ms": 4.955304,
+    "c1_xip_ms": 0.14,
+    "flip_tick": 29741445697,
+    "fx_pc_after_flip_ms": [
+      0.040084,
+      0.081757,
+      0.123681
+    ],
+    "generic_voice_entries_c1": 256,
+    "identical_artifacts": {
+      "dma.jsonl": "921d00deb6f6bf08061e13981796aa3fd3a05ef552865b95437c14805a565bce",
+      "flash.bin": "e0117f411167e8a05a1d1af5587608ce722efadfa9602783e58f806863c62a8b",
+      "pcm.raw": "48551abc347e1e9aa19df19da296c43beeb619677ee00231b000b22c44e7161e",
+      "ram": "99a30d88d840b01275e38795547829c49d28968eded0af3ec4203fcc2857033f",
+      "route.trace": "ae7030340833ec73d8f2d8053d932d6462d041d183aba4d2e0a9b7627ce8e148",
+      "run.fwsc": "ecb4219e27f16a8bd2baf0cddf4cbde12de63d076e54bcc6420a488e154a4f0e"
+    },
+    "master_last_entry_relative_ms": 0.15142,
+    "mix_end_tick": 29740186269,
+    "stage0_to_4_wall_ms": 5.136349,
+    "stage4_headroom_ms": 0.437301,
+    "start_tick": 29725393583
+  },
+  "24-900-867": {
+    "c0_xip_ms": 0.358333,
+    "c1_service_ms": 4.997095,
+    "c1_xip_ms": 0.129167,
+    "flip_tick": 29741469697,
+    "fx_pc_after_flip_ms": [
+      0.011759,
+      0.05315
+    ],
+    "generic_voice_entries_c1": 256,
+    "identical_artifacts": {
+      "dma.jsonl": "67ad421f3ac23d2778998f4c1eee9af95003a2eb46acdabc32ea006bc161ea84",
+      "flash.bin": "90f63f952c02720a85e3c8ac8955e54c4312a19af0cbfaa3b8f75e3e909ef76a",
+      "pcm.raw": "949c8c075f4ddfcdc504f2fc7454cc9126fc9b7a8d46329e6e7af7ccf8f3b1a7",
+      "ram": "c1435234571e78a5138717ab98771b06d8751c84a553480e7027b731e4063beb",
+      "route.trace": "786b32e21ce8505657bf6b5aac85f905d1319f1f2eb45f094cde294655b001a4",
+      "run.fwsc": "ecb4219e27f16a8bd2baf0cddf4cbde12de63d076e54bcc6420a488e154a4f0e"
+    },
+    "master_last_entry_relative_ms": 0.086417,
+    "mix_end_tick": 29740017181,
+    "stage0_to_4_wall_ms": 5.099531,
+    "stage4_headroom_ms": 0.504346,
+    "start_tick": 29725330532
+  }
+}

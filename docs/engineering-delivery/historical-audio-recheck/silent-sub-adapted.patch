@@ -1,0 +1,16 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1025,6 +1025,13 @@
+ #endif
+     S1C_STEADY_FENCE(y);
+     S1C_EDGE_FENCE(y);
++#if DNBOX_DIAG_S1_SILENT_SINE_SUB && DNBOX_DIAG_STEADY_VOICE && S1_GENERIC_MORPH_CACHE
++    /* The otherwise silent generic sine still owns its phase. Keep the
++     * reference path for signed zero output, odd controls, and prepared voices. */
++    if (!prepared && !(mode & 4u) && P(SUBV) == 0.0f && y != 0.0f)
++        v->ph[2] += v->sub_step;
++    else
++#endif
+ #if DNBOX_DIAG_S1_SQUARE_SUB_SIGN && S1_GENERIC_MORPH_CACHE && DNBOX_DIAG_PREPARED_LEAVES
+     if (mode & 4u) {
+         const uint32_t phase = v->ph[2];

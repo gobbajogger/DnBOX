@@ -1,0 +1,7 @@
+# Range-tag oscillator comparator and sustained unlike replay (diagnostic)
+
+The optional range cache experiment keeps the exact same positive kind-0 tag, uses ordinary shape IDs 0–2 and BLE fallbacks 4–5, and always preserves negative raw status and original BLE switch. Host parity across the exact 906 inputs, 13 directed cases and 8,192 sign/edge/fallback cases. Pro fit: 228 B XIP free, 51,048 B permanent, 84,816 B delay-backed, +688 B pool, no queue, 6,979 relocation checks. This is an alternative to, not a change in, the earlier packed default. No external source data added.
+
+Strict Pro matched short cases relative to packed: dual #827 12.887→12.917 ms with 152→154 XRUNs; #657+#900 12.984→13.186 ms and 163→171; authored dual #900 13.749→13.991 ms and 164→166. The #827+Chicago single control remains exact PCM, zero guard or errors (10.281 ms). The alternate encoding regresses multiple important cases; keep it off. Dropped output is not a waveform parity reference.
+
+Separately, on the earlier fixed-poly-glide exact ELFs, 24 s +5 ms unlike #657+#900 is still 12.943 ms Pro (763 XRUN/1,520 missed of 2,004) and 12.950 ms Elite (765/1,522 of 2,004). Both guard. Native load checks verify both Synth One parts, actual roots and both wet effects with real arrangement on both boards. Earlier 808+Room baseline was 12.874/12.867 ms and 783/784 XRUN: fewer failures with the glide composite, but worse peaks and still far above release. Do not call it a universal speedup or use short receipts in place of long ones.

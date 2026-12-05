@@ -1,0 +1,108 @@
+--- a/crates/fm1-core/src/lib.rs
++++ b/crates/fm1-core/src/lib.rs
+@@ -968,7 +968,7 @@
+                     // plain micro-op: cannot start or end a pair, block or loop
+                     if COST {
+                         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c | 0x020070c6 | 0x01c0ef46) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+                     }
+@@ -982,7 +982,7 @@
+                     sync!();
+                     if COST {
+                         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c | 0x020070c6 | 0x01c0ef46) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+                     }
+@@ -1503,7 +1503,7 @@
+         let (fast, len) = (self.icache[slot].fast, self.icache[slot].len);
+         let named = self.icache_x[slot].map(|x| (x.entry.name, x.win));
+         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c | 0x020070c6 | 0x01c0ef46) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+         self.step_one(bus)?;
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -1463,6 +1463,76 @@
+ 
+     #[inline(always)]
+     fn observe_dnbox_entry(&mut self, pc:u32, regs:&[u32;16]) {
++        if matches!(pc, 0x020070c6 | 0x01c0ef46) {
++            // Same symbols in d8room Elite and Pro. Direct RAM reads do not
++            // touch guest bus, XIP, cycle accounting, guard, or scheduler.
++            static RANGE: std::sync::OnceLock<Option<(u64,u64)>>=std::sync::OnceLock::new();
++            let Some(&(lo,hi))=RANGE.get_or_init(|| {
++                let s=std::env::var("FM1_DNBOX_ENV_WINDOW").ok()?;
++                let (a,b)=s.split_once(':')?;
++                let (lo,hi)=(a.parse().ok()?,b.parse().ok()?);
++                (lo<hi).then_some((lo,hi))
++            }).as_ref() else {return;};
++            let now=self.periph.cycles;
++            if !(lo..hi).contains(&now) {return;}
++            let a=regs[0];
++            let read=|p:u32|self.ram.read32(p-RAM_BASE);
++            if pc!=0x020070c6u32.wrapping_add(read(0x01c52794)) {return;}
++            let lane=match a {0x01c61e88=>0,0x01c63368=>1,_=>2};
++            // ABI entry: s=r0, v=r1, grouped=r2; nongrouped calls cannot share.
++            if regs[2]!=1 || lane>1 || regs[1]!=a+840 {
++                eprintln!("dnbox-env-other,{now},{},{lane},{:08x},{:08x},{}",self.core1_charging as u8,a,regs[1],regs[2]);
++                return;
++            }
++            let mut active=0u8; let mut fast=0u8; let mut update=0u8;
++            let mut ads=0u8; let mut fds=0u8;
++            let mut am=[0u8;6]; let mut fi=[0u8;6];
++            let mut ak=[[0u32;5];6]; let mut fk=[[0u32;5];6];
++            let mut ast=0u8;let mut fst=0u8;
++            let stable=|k:[u32;5],mirror:u32| {
++                if k[0]!=mirror || !matches!(k[3],1|2) {return false;}
++                let [y,pole,_,_,drive]=k.map(f32::from_bits);
++                if !y.is_finite()||!pole.is_finite()||!drive.is_finite() {return false;}
++                let prod=std::hint::black_box(pole*y);
++                (drive+prod).to_bits()==k[0]
++            };
++            for j in 0..6 {
++                let v=a+840+j as u32*184;
++                let voice=read(v+100);
++                let bit=1u8<<j;
++                if voice as u8==255 || (voice>>8) as u8==0 {continue;}
++                active|=bit;
++                if read(v+104) as i32<=1 {update|=bit;}
++                if read(v+180)&0x7f!=3 {continue;}
++                fast|=bit;
++                am[j]=read(v+76) as u8; fi[j]=read(v+92) as u8;
++                if am[j]==2 {ads|=bit;} if fi[j]==2 {fds|=bit;}
++                ak[j]=[read(v+64),read(v+68),read(v+72),am[j] as u32,read(v+172)];
++                fk[j]=[read(v+80),read(v+84),read(v+88),fi[j] as u32,read(v+176)];
++                if stable(ak[j],read(v+8)) {ast|=bit;}
++                if stable(fk[j],read(v+12)) {fst|=bit;}
++            }
++            let mut af=0u8;let mut ff=0u8;let mut ad=0u8;let mut fd=0u8;
++            let mut both=0u8; let mut both_d=0u8;let mut ctrl=0u8;
++            for j in 0..6 {
++                let bit=1u8<<j;
++                if fast&bit==0 {continue;}
++                for k in 0..j {
++                    let kbit=1u8<<k;
++                    if fast&kbit==0 {continue;}
++                    let ae=ak[j]==ak[k];let fe=fk[j]==fk[k];
++                    if ae {af|=bit;if am[j]==2 {ad|=bit;}}
++                    if fe {
++                        ff|=bit;if fi[j]==2 {fd|=bit;}
++                        if update&bit!=0 && update&kbit!=0 {ctrl|=bit;}
++                    }
++                    if ae&&fe {both|=bit;if am[j]==2&&fi[j]==2 {both_d|=bit;}}
++                }
++            }
++            let bst=ast&fst;
++            eprintln!("dnbox-env,{now},{},{lane},{active:02x},{fast:02x},{update:02x},{ads:02x},{fds:02x},{af:02x},{ff:02x},{both:02x},{ad:02x},{fd:02x},{both_d:02x},{ctrl:02x},{ast:02x},{fst:02x},{bst:02x}",self.core1_charging as u8);
++            return;
++        }
+         if matches!(pc,0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+             DNBOX_QUIET.with(|p| {
+                 let mut p=p.borrow_mut();

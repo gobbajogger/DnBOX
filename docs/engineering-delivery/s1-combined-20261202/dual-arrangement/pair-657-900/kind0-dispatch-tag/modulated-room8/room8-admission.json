@@ -1,0 +1,39 @@
+{
+  "model": "SMK-37 Pro",
+  "fixture": "p827-827-directpair",
+  "image_elf_sha256": "3f3e73943f62a3e5e6ac3e56f3ab1103b396cbce02f057ea82466183ff1bc44c",
+  "op_window_eighth_cycles": [
+    14400000000,
+    14700000000
+  ],
+  "resident_pc": {
+    "wet_factor_store": "0x1c136fe",
+    "tile_flush_call": "0x1c13740",
+    "single_frame_call": "0x1c1376c",
+    "fixed_span_call": "0x1c137aa"
+  },
+  "core_execution_counts": {
+    "wet_factor_store": [
+      2527,
+      2515
+    ],
+    "tile_flush_call": [
+      317,
+      315
+    ],
+    "single_frame_call": [
+      0,
+      0
+    ],
+    "fixed_span_call": [
+      0,
+      0
+    ]
+  },
+  "same_image_no_observer_sha256": {
+    "dac.s16le": "b67ce5350744099bd70ec096cd74688efdfb9e863707f1611783638295e99d31",
+    "dma.jsonl": "95c12d8d1e905b328cd35454b34fb2a96458463b714afbb2b13636c6950f2764",
+    "ram.bin": "432bdf9b81a845e0372b4a87e702d336889e43f2eda27223e104633994d37149",
+    "flash.bin": "7c5388cbe9ac92615843d6b390efa3e966a2e8e54523240877346c263a06bbc5"
+  }
+}

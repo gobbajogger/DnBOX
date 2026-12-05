@@ -1,0 +1,189 @@
+--- a/firmware/src/gfx.c
++++ b/firmware/src/gfx.c
+@@ -88,6 +88,12 @@
+ #define X0X_UI_SMALL_CANVAS 0
+ #endif
+ #define CV_TAPE_THIN (X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL && DNBOX_UI_TAPE_THIN_RASTER)
++#ifndef DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK
++#define DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK 0
++#endif
++#if DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK && !CV_TAPE_THIN
++#error "short stock display tape requires final thin raster"
++#endif
+ #if CV_TAPE_THIN
+ #define CV_ROWS 6u
+ #elif X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL
+@@ -104,7 +110,17 @@
+ #if X0X_CANVAS_TAPE
+ #if CV_TAPE_THIN
+ #define CV_TAPE_ROWS CV_ROWS
++#if DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK
++#ifndef DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK_CAP
++#define DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK_CAP 8192u
++#endif
++#if DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK_CAP != 8192u && DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK_CAP != 6144u
++#error "unsupported short stock display tape capacity"
++#endif
++#define CV_TAPE_EXTRA_BYTES DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK_CAP
++#else
+ #define CV_TAPE_EXTRA_BYTES 8192u
++#endif
+ #else
+ #define CV_TAPE_ROWS 16u
+ #define CV_TAPE_EXTRA_BYTES 6272u
+--- a/firmware/src/canvas_tape.h
++++ b/firmware/src/canvas_tape.h
+@@ -29,6 +29,38 @@
+     cv_tape_capturing=1;
+     cv_tape_error=0;
+ }
++#if DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK
++enum { CVT_RECT_SHORT_BYTES=10, CVT_BOX_SHORT_BYTES=14 };
++_Static_assert(sizeof(cv_tape_record)==8, "stock tape header");
++/* Only the capture writer creates these sizes. All other records remain
++ * stock, including RECT with a wider signed Y offset. */
++static unsigned cv_tape_short_u16(const void *p)
++{
++    uint16_t value;
++    memcpy(&value,p,sizeof value);
++    return value;
++}
++static void cv_tape_short_pack(cv_tape_record *r,const void **args,
++                               unsigned *n,unsigned extra,uint16_t box[3])
++{
++    if (extra) return;
++    const uint8_t *p=*args;
++    if (r->kind==CVT_RECT && *n==4 && cv_oy>=-128 && cv_oy<=127) {
++        r->reserved=(uint8_t)cv_oy;
++        memcpy(&r->oy,p,sizeof r->oy); /* immutable packed x bounds */
++        *args=p+2;
++        *n=2;
++    } else if (r->kind==CVT_BOX && *n==14 &&
++               cv_tape_short_u16(p+4)==11 && cv_tape_short_u16(p+6)==5 &&
++               cv_tape_short_u16(p+8)==2 && cv_tape_short_u16(p+12)==0) {
++        box[0]=cv_tape_short_u16(p);
++        box[1]=cv_tape_short_u16(p+2);
++        box[2]=cv_tape_short_u16(p+10);
++        *args=box;
++        *n=6;
++    }
++}
++#endif
+ static void cv_tape_write(unsigned kind,int top,int bottom,const void *args,unsigned n,
+                           const void *more,unsigned extra)
+ {
+@@ -37,6 +69,11 @@
+     if(top<cv_y0)top=cv_y0;
+     if(bottom>cv_y1)bottom=cv_y1;
+     if(top>=bottom || cv_tape_error)return;
++#if DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK
++    cv_tape_record r={0,cv_oy,kind,top,bottom,0};
++    uint16_t box[3];
++    cv_tape_short_pack(&r,&args,&n,extra,box);
++#endif
+     unsigned size=(sizeof(cv_tape_record)+n+extra+1u)&~1u;
+     if(size>sizeof cv_tape_words-cv_tape_used){
+         cv_tape_error=1;
+@@ -45,7 +82,11 @@
+ #endif
+         return;
+     }
++#if DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK
++    r.size=size;
++#else
+     cv_tape_record r={size,cv_oy,kind,top,bottom,0};
++#endif
+     uint8_t *dst=(uint8_t *)cv_tape_words+cv_tape_used;
+     dst[size-1u]=0; /* Deterministic alignment byte, including after DMA scratch. */
+     memcpy(dst,&r,sizeof r);
+--- a/firmware/src/app/canvas_tape_replay.h
++++ b/firmware/src/app/canvas_tape_replay.h
+@@ -26,6 +26,15 @@
+         const int16_t *a=(const int16_t *)data;
+         switch(record.kind) {
+         case CVT_RECT: {
++#if DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK
++            if (record.size==CVT_RECT_SHORT_BYTES) {
++                const unsigned bounds=(uint16_t)record.oy;
++                cv_oy=(int8_t)record.reserved;
++                cv_rect(bounds&255u,record.top-cv_oy,(bounds>>8)-(bounds&255u),
++                        record.bottom-record.top,(uint16_t)a[0]);
++                break;
++            }
++#endif
+             unsigned left=(uint16_t)a[0]&255u, right=(uint16_t)a[0]>>8;
+             cv_rect(left,record.top-cv_oy,right-left,record.bottom-record.top,(uint16_t)a[1]);
+             break;
+@@ -35,7 +44,14 @@
+         case CVT_TEXT:
+             cv_text_clip(a[0],a[1],cv_tape_fonts[a[5]],(const char *)(data+12),(uint16_t)a[2],a[3],a[4]);
+             break;
+-        case CVT_BOX: rounded_box(a[0],a[1],a[2],a[3],a[4],(uint16_t)a[5],a[6]); break;
++        case CVT_BOX:
++#if DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK
++            if (record.size==CVT_BOX_SHORT_BYTES) {
++                rounded_box(a[0],a[1],11,5,2,(uint16_t)a[2],0);
++                break;
++            }
++#endif
++            rounded_box(a[0],a[1],a[2],a[3],a[4],(uint16_t)a[5],a[6]); break;
+         case CVT_DISC: {
+             float f[3]; memcpy(f,data+2,sizeof f);
+             disc(f[0],f[1],f[2],(uint16_t)a[0]); break;
+@@ -70,6 +86,37 @@
+ _Static_assert(CV_TAPE_ROWS <= X0X_LCD_TILE_H, "raster slice exceeds a hash tile");
+ /* Pixels are a pure replay of these records and this rendering context.
+  * Reject unchanged bands before decoding their fonts and drawing them again. */
++#if DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK
++/* Native old little-endian words. Expand only two writer-owned short
++ * records, and feed the same original hash loop. No palette assumptions. */
++static unsigned cv_tape_short_words(const cv_tape_record *r,const uint16_t *wire,uint16_t out[11])
++{
++    if (r->size==CVT_RECT_SHORT_BYTES && r->kind==CVT_RECT) {
++        out[0]=12;
++        out[1]=(int8_t)r->reserved;
++        out[2]=(uint16_t)r->top<<8;
++        out[3]=r->bottom;
++        out[4]=(uint16_t)r->oy;
++        out[5]=wire[4];
++        return 6;
++    }
++    if (r->size==CVT_BOX_SHORT_BYTES && r->kind==CVT_BOX) {
++        out[0]=22;
++        out[1]=(uint16_t)r->oy;
++        out[2]=CVT_BOX|((uint16_t)r->top<<8);
++        out[3]=r->bottom;
++        out[4]=wire[4];
++        out[5]=wire[5];
++        out[6]=11;
++        out[7]=5;
++        out[8]=2;
++        out[9]=wire[6];
++        out[10]=0;
++        return 11;
++    }
++    return 0;
++}
++#endif
+ static uint32_t cv_tape_commands_hash(const cv_tape_scene *scene, unsigned y, unsigned rows)
+ {
+     uint32_t hash = 2166136261u ^ scene->bg ^ ((uint32_t)scene->light << 16) ^
+@@ -81,8 +128,16 @@
+         memcpy(&record, words, sizeof record);
+         i += record.size;
+         if (record.top >= y + rows || record.bottom <= y) continue;
+-        for (unsigned n = 0; n < record.size / sizeof *words; ++n)
+-            hash = (hash ^ words[n]) * 16777619u;
++#if DNBOX_DIAG_DISPLAY_TAPE_SHORT_STOCK
++        uint16_t canonical[11];
++        unsigned nwords=cv_tape_short_words(&record,words,canonical);
++        if (nwords) words=canonical;
++        else nwords=record.size/sizeof *words;
++#else
++        const unsigned nwords=record.size/sizeof *words;
++#endif
++        for (unsigned n=0;n<nwords;++n)
++            hash=(hash^words[n])*16777619u;
+     }
+     return hash;
+ }

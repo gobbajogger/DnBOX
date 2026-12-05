@@ -1,0 +1,44 @@
+{
+  "window": "dnbox-endpoint-precert-window,17406892595,17445936426,a7af-pro",
+  "artifact_hashes": {
+    "pcm_sha256": "a64d4b6b7636cede274a2dc9a6850ae8529e08068f8d480f188b438dfac58dee",
+    "ram_sha256": "dd971e0068ba1ca0bd84f2c11bb45fde664aa0626ebf44d96fdae5ce9e456bf2",
+    "dma_sha256": "cb1a7669bd3454969682137f4221168cfb37cc07d7da70ce98876e0c35b5961e"
+  },
+  "counts": [
+    {
+      "core": 0,
+      "lane": 0,
+      "total": 3072,
+      "invalid": 0,
+      "kbal_exact": 3072,
+      "phase_inside": 958,
+      "admit": 958,
+      "reject_kbal": 0,
+      "reject_tags": 0,
+      "reject_phase": 2114,
+      "reject_step": 0,
+      "reject_dt": 0,
+      "reject_fractions": 0,
+      "reject_vol1": 0,
+      "reject_gain": 0
+    },
+    {
+      "core": 1,
+      "lane": 1,
+      "total": 3072,
+      "invalid": 0,
+      "kbal_exact": 3072,
+      "phase_inside": 958,
+      "admit": 958,
+      "reject_kbal": 0,
+      "reject_tags": 0,
+      "reject_phase": 2114,
+      "reject_step": 0,
+      "reject_dt": 0,
+      "reject_fractions": 0,
+      "reject_vol1": 0,
+      "reject_gain": 0
+    }
+  ]
+}

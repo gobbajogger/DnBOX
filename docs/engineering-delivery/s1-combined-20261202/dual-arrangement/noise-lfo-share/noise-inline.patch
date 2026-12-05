@@ -1,0 +1,79 @@
+diff --git a/firmware/src/dsp/s1c/s1c.c b/firmware/src/dsp/s1c/s1c.c
+index 1ae3c6be9d..e3b4fbf1ff 100644
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -413,6 +413,27 @@ enum { R_LPITCH=3, R_LDET=6, R_LFM=9, R_LMIX=12, R_LRES=15, R_LCUT=18,
+ #define VROUTE(id) ((s->prepared_voice.mode_flags >> R_##id) & 7u)
+ #define VLFO01(id) lfo01_code(s, VROUTE(id))
+ #define VLFO10(id) lfo10_code(s, VROUTE(id))
++#if DNBOX_DIAG_S1_NOISE_LFO_SHARE
++/* hg is dormant when HFR is off. Cache only the lane's pure LFO lookup;
++ * the RNG draw, velocity, noise gain and all multiply order are unchanged.
++ * The committed worker owns its copy of hg, never the main engine's hg. */
++#if S1C_HFR || !DNBOX_S1_WORK_SPLIT || !DNBOX_S1_COMMIT_TILE || !DNBOX_S1_PREFILL_LOWER || DNBOX_DIAG_S1_PREPARED_BLOCK
++#error "Noise LFO sharing requires the supported committed split paths and no HFR"
++#endif
++#ifdef X0X_HOST
++unsigned s1_noise_lfo_refreshes[3], s1_noise_lfo_uses;
++#endif
++static inline __attribute__((always_inline)) void refresh_noise_lfo(s1c *s, unsigned site)
++{
++    (void)site;
++    if (!s->prepared_voice.active && P(NOISEV) != 0.0f) {
++        s->hg[0] = VLFO10(LNOISE);
++#ifdef X0X_HOST
++        __atomic_add_fetch(&s1_noise_lfo_refreshes[site], 1u, __ATOMIC_RELAXED);
++#endif
++    }
++}
++#endif
+ #else
+ #define VROUTE(id) ((int)P(id))
+ #define VLFO01(id) lfo01(s, P(id))
+@@ -1024,7 +1045,14 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
+ #if DNBOX_DIAG_STEADY_VOICE
+     if (prepared || P(NOISEV) != 0.0f) {
+         s->rnd = noise_next(s->rnd);
++#if DNBOX_DIAG_S1_NOISE_LFO_SHARE
++        float level = prepared ? 1.0f : s->hg[0];
++#ifdef X0X_HOST
++        if (!prepared) __atomic_add_fetch(&s1_noise_lfo_uses, 1u, __ATOMIC_RELAXED);
++#endif
++#else
+         float level = prepared ? 1.0f : VLFO10(LNOISE);
++#endif
+         float noise = ((float)(int32_t)s->rnd * (1.0f / 2147483648.0f)) * v->vamp;
+ #if DNBOX_DIAG_PREPARED_MAC
+         if (prepared) y = fm_mac_add(y, noise, P(NOISEV));
+@@ -2401,6 +2429,9 @@ FM1_RENDER_CODE(split_upper) static void split_upper(uint32_t unused)
+         if(m>S1C_COMMIT_N)m=S1C_COMMIT_N;
+         for(unsigned k=0;k<m;++k) {
+             if(lfo_active) split_lfo_tick(s,s->lfo,l1_step,l2_step);
++#if DNBOX_DIAG_S1_NOISE_LFO_SHARE
++            refresh_noise_lfo(s, 2);
++#endif
+ #if S1C_SPLIT_NOISE
+             if (noise) s->rnd = noise_skip(s->rnd, lower_jump);
+ #endif
+@@ -3358,6 +3389,9 @@ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, un
+                     split_lfo_tick(s,s->lfo,l1_step,l2_step);
+                     copy_lfo_pair(lower_lfo[k], s->lfo);
+                 }
++#if DNBOX_DIAG_S1_NOISE_LFO_SHARE
++                refresh_noise_lfo(s, 1);
++#endif
+                 float term=0.0f;
+                 for(unsigned j=0;j<DNBOX_S1_SPLIT_START;++j)
+                     if(s->v[j].stage) term+=voice_run(s,&s->v[j]);
+@@ -3450,6 +3484,11 @@ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, un
+         }
+         if(!consumed) {
+ #endif
++#if DNBOX_DIAG_S1_NOISE_LFO_SHARE
++        /* Any lower-prefill lookahead has restored the present LFOs here,
++         * including when the peer failed and the upper notes are replayed. */
++        refresh_noise_lfo(s, 0);
++#endif
+ #if DNBOX_DIAG_S1_PLANNED_SERIAL || DNBOX_DIAG_S1_DYNAMIC_SERIAL
+         if (serial_plan) {
+             unsigned first = f < lower_end ? DNBOX_S1_SPLIT_START : 0;

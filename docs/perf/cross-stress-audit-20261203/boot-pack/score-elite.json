@@ -1,0 +1,20 @@
+{
+  "model": "elite",
+  "booted_strict": true,
+  "peak_us": 10099,
+  "guard": 0,
+  "xruns": 0,
+  "dma": {
+    "dma_refill_verified": true,
+    "dma_traced_halves": 673,
+    "dma_scored_halves": 671,
+    "dma_incomplete_refills": 0,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 0,
+    "dma_failed_edge_count": 0,
+    "dma_first_failed_edge": null
+  },
+  "pcm_equal_to_baseline": true,
+  "pcm_sha256": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+  "flash_unchanged": true
+}

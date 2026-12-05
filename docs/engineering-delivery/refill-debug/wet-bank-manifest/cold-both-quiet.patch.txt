@@ -1,0 +1,27 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -331,6 +331,24 @@
+     if (k == 0) {
+         float y = shape(0, t, dt, 1, 0.0f);
+         if (f > 0.0f) {
++#if DNBOX_DIAG_S1_COLD_K0_BOTH_QUIET
++            const uint32_t phase_bits = ((s1c_fb){.f=t}).u;
++            const uint32_t step_bits = ((s1c_fb){.f=dt}).u;
++            if (phase_bits <= UINT32_C(0x3f800000) &&
++                step_bits <= UINT32_C(0x3e800000)) {
++                /* Fold wrap and half-turn into the same interval. t-.5
++                 * is exact on [.5,1]. The original rounded t+1-.5
++                 * and 1-dt comparisons can move a boundary by at
++                 * most a few binary32 ulps at 1. Reserve eight. */
++                const int lower = t < 0.5f;
++                const float folded = lower ? t : t - 0.5f;
++                const float margin = dt + 0x1p-20f;
++                if (folded >= margin && folded <= 0.5f - margin) {
++                    const float z = lower ? -1.0f : 1.0f;
++                    return y + f * (z - y);
++                }
++            }
++#endif
+             const float b = blep(t, dt);
+             const float z = shape(1, t, dt, 1, b);
+             y += f * (z - y);

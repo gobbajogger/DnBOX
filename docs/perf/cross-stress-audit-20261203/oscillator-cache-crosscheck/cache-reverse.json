@@ -1,0 +1,147 @@
+{
+  "raw_parity": true,
+  "range": "14078531857:14114659165",
+  "lines": 483,
+  "per_core": {
+    "0": {
+      "total": 454,
+      "max_cost_us": 378.33333333333337,
+      "top": [
+        [
+          "input",
+          29
+        ],
+        [
+          "fm1_timer5_poll",
+          24
+        ],
+        [
+          "run_job",
+          18
+        ],
+        [
+          "smc_poll",
+          18
+        ],
+        [
+          "breaks_render_main",
+          15
+        ],
+        [
+          "DV_XY_PACKED",
+          11
+        ],
+        [
+          "render_sub_jobs",
+          10
+        ],
+        [
+          "drain",
+          10
+        ],
+        [
+          "live_boundary",
+          9
+        ],
+        [
+          "unmapped",
+          8
+        ],
+        [
+          "fm1_input_tick",
+          8
+        ],
+        [
+          "cv_tape_replay",
+          7
+        ],
+        [
+          "dv_body_pictogram",
+          6
+        ],
+        [
+          "smk_ck_poll",
+          6
+        ],
+        [
+          "bfx_send_shape",
+          5
+        ],
+        [
+          "mix_settled_bass",
+          5
+        ]
+      ]
+    },
+    "1": {
+      "total": 199,
+      "max_cost_us": 165.83333333333334,
+      "top": [
+        [
+          "unmapped",
+          17
+        ],
+        [
+          "fx_delay",
+          17
+        ],
+        [
+          "tom_body_run",
+          13
+        ],
+        [
+          "hat_run",
+          12
+        ],
+        [
+          "run_job",
+          11
+        ],
+        [
+          "bank_block",
+          10
+        ],
+        [
+          "fxbus_process_st",
+          9
+        ],
+        [
+          "bass_render_job",
+          6
+        ],
+        [
+          "voice_run",
+          5
+        ],
+        [
+          "sd_tick",
+          4
+        ],
+        [
+          "lane_mix",
+          4
+        ],
+        [
+          "d8_render",
+          4
+        ],
+        [
+          "irq_restore/phaser_stage_cos/plat_cpu2_sync/plat_master/plat_ms/ua_fill",
+          3
+        ],
+        [
+          "cy_sustain",
+          3
+        ],
+        [
+          "tom_tick_mode",
+          3
+        ],
+        [
+          "hat_run_split",
+          3
+        ]
+      ]
+    }
+  }
+}

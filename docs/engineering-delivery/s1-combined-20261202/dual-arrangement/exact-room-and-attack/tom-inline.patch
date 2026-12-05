@@ -1,0 +1,20 @@
+--- a/firmware/src/dsp/drum808.c
++++ b/firmware/src/dsp/drum808.c
+@@ -699,7 +699,7 @@
+     return out;
+ }
+ 
+-D8_RENDER_HOT(tom_tick_mode) D8_TICK float tom_tick_mode(d8_tom_t *v, int zero_shaper)
++D8_RENDER_HOT(tom_tick_mode) D8_TICK __attribute__((always_inline)) float tom_tick_mode(d8_tom_t *v, int zero_shaper)
+ {
+     float strike = 0.0f, skin = 0.0f;
+     if (D8_UNLIKELY(!zero_shaper)) {
+@@ -739,7 +739,7 @@
+  * exactly +0, even while the skin oscillator still runs. All state
+  * affected by the skin, sweep and feedback is published per sample. */
+ D8_RENDER_HOT(tom_run_generic) __attribute__((noinline)) static int
+-tom_run_generic(d8_tom_t *v, float *out, int n, int zero_shaper)
++tom_run_generic(d8_tom_t *restrict v, float *restrict out, int n, int zero_shaper)
+ {
+     int i;
+     for (i = 0; i < n && v->active; ++i)

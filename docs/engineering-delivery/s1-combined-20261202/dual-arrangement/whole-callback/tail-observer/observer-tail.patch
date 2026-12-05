@@ -1,0 +1,289 @@
+--- a/crates/fm1-core/src/lib.rs
++++ b/crates/fm1-core/src/lib.rs
+@@ -117,6 +117,7 @@
+     #[inline(always)]
+     fn fetch_cost(&mut self, _pc: u32) {}
+     fn observe_dnbox_entry(&mut self, _pc: u32, _regs: &[u32; 16]) {}
++    fn observe_room_credit(&mut self, _pc:u32, _regs:&[u32;16], _rets:u32, _sp:u32) {}
+ }
+ 
+ /// The RAM from `pc` to its end, when the bus can show it (its JIT memory map), and pc is in it.
+@@ -971,6 +972,9 @@
+                         if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
++                        if matches!(pc, 0x02004b8c | 0x0200506c | 0x0200d846 | 0x0200da54 | 0x0200cb68 | 0x0200cc48 | 0x01c0ca0c | 0x01c0ceec | 0x0200a240 | 0x0200bbea | 0x0200c2ee | 0x0200b98c | 0x02020162 | 0x0202016c | 0x0200d2b6 | 0x0200d2c8 | 0x01c00f9e | 0x01c00f52 | 0x0200a0fa | 0x0200a07c | 0x0200a0c6 | 0x01c120c0 | 0x01c13a6a | 0x01c1416e | 0x01c1380c) {
++                            bus.observe_room_credit(pc, &self.regs, self.rets, self.sp);
++                        }
+                     }
+                     pc = self.exec_fast(bus, op.fast, next_pc).unwrap_or(next_pc);
+                     n += 1;
+@@ -984,6 +988,9 @@
+                         bus.fetch_cost(pc);
+                         if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
++                        }
++                        if matches!(pc, 0x02004b8c | 0x0200506c | 0x0200d846 | 0x0200da54 | 0x0200cb68 | 0x0200cc48 | 0x01c0ca0c | 0x01c0ceec | 0x0200a240 | 0x0200bbea | 0x0200c2ee | 0x0200b98c | 0x02020162 | 0x0202016c | 0x0200d2b6 | 0x0200d2c8 | 0x01c00f9e | 0x01c00f52 | 0x0200a0fa | 0x0200a07c | 0x0200a0c6 | 0x01c120c0 | 0x01c13a6a | 0x01c1416e | 0x01c1380c) {
++                            bus.observe_room_credit(pc, &self.regs, self.rets, self.sp);
+                         }
+                     }
+                     // (it counts what it runs in insn_count itself; a swapped pair is two)
+@@ -1505,6 +1512,9 @@
+         bus.fetch_cost(pc);
+                         if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
++                        }
++                        if matches!(pc, 0x02004b8c | 0x0200506c | 0x0200d846 | 0x0200da54 | 0x0200cb68 | 0x0200cc48 | 0x01c0ca0c | 0x01c0ceec | 0x0200a240 | 0x0200bbea | 0x0200c2ee | 0x0200b98c | 0x02020162 | 0x0202016c | 0x0200d2b6 | 0x0200d2c8 | 0x01c00f9e | 0x01c00f52 | 0x0200a0fa | 0x0200a07c | 0x0200a0c6 | 0x01c120c0 | 0x01c13a6a | 0x01c1416e | 0x01c1380c) {
++                            bus.observe_room_credit(pc, &self.regs, self.rets, self.sp);
+                         }
+         self.step_one(bus)?;
+         let taken = self.pc != pc + len as u32;
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -24,6 +24,33 @@
+ //! roadmap.
+ 
+ use fm1_core::Bus;
++
++#[derive(Clone, Copy, Default)]
++struct TailRange { first:u64, last:u64, edge:u64, count:u32 }
++impl TailRange {
++    fn record(&mut self, tick:u64, edge:u64) {
++        if self.count==0 { self.first=tick; self.edge=edge; }
++        if self.edge!=edge { self.edge=u64::MAX; }
++        self.last=tick;
++        self.count+=1;
++    }
++}
++#[derive(Default)]
++struct TailStores {
++    half:Option<u32>,
++    invalid:bool,
++    // [bank*2 + chunk][free or active].
++    groups:[[TailRange;2];4],
++}
++thread_local! {
++    static DNBOX_TAIL:std::cell::RefCell<TailStores> = std::cell::RefCell::new(TailStores::default());
++}
++fn dnbox_tail_on() -> bool {
++    static ON:std::sync::OnceLock<bool>=std::sync::OnceLock::new();
++    *ON.get_or_init(||std::env::var_os("FM1_DNBOX_TAIL_STORES").is_some())
++}
++
++
+ 
+ const PAIR_ARM_A:u32 = 0x01c61e88;
+ const PAIR_ARM_N:u32 = 5344;
+@@ -938,6 +965,119 @@
+         }
+     }
+ 
++
++    pub(crate) fn room_credit(&self, pc: u32, regs: &[u32;16], rets:u32, sp:u32, peer: Option<(u64,u64,u64)>) {
++        static RANGE: std::sync::OnceLock<Option<(u64,u64)>> = std::sync::OnceLock::new();
++        let Some((lo,hi)) = *RANGE.get_or_init(|| {
++            let s = std::env::var("FM1_DNBOX_ROOM_CREDIT").ok()?;
++            let (lo,hi)=s.split_once(':')?;
++            Some((lo.parse().ok()?,hi.parse().ok()?))
++        }) else {return;};
++        let now=self.periph.cycles;
++        if !(lo..hi).contains(&now) {return;}
++        let word=|a:u32| -> u32 {
++            if (RAM_BASE..RAM_BASE+0x7fffc).contains(&a) {self.ram.read32(a-RAM_BASE)} else {0}
++        };
++        let pc=if matches!(pc,0x01c120c0 | 0x01c13a6a | 0x01c1416e | 0x01c1380c) {
++            // Record both raw and linked forms only for the version-pinned
++            // SRAM copy. Do not mistake a nearby render-island routine for it.
++            if word(0x01c52794)!=0xffc07e80 {return;}
++            pc.wrapping_sub(0xffc07e80)
++        } else {pc};
++        let mb=0x01c3b300;
++        let (job,done,bad,poll,park)=(word(mb),word(mb+68),word(mb+72),word(mb+16),word(mb+20));
++        if pc==0x01c00f52 {
++            if peer.is_none() || regs[3]!=0 || job!=done || bad!=0 || poll!=0 || park!=0 {return;}
++            static IDLE: std::sync::atomic::AtomicU32=std::sync::atomic::AtomicU32::new(u32::MAX);
++            if IDLE.swap(job,std::sync::atomic::Ordering::Relaxed)==job {return;}
++        }
++        let (core,ol,oh)=match peer {
++            None => (0,0,0),
++            // Normal unblocked slices can follow C0 advancement, whereas
++            // explicit C0 spin service advances after C1. Keep both origins
++            // feasible. Request caps, debt and instruction overhang are
++            // intentionally not converted to unjustified point timestamps.
++            Some((requested,executed,budget)) => {
++                let uncertainty=requested.max(budget);
++                (1,executed as i64-uncertainty as i64,executed as i64+budget as i64)
++            }
++        };
++
++        if matches!(pc,0x02004b8c | 0x0200506c | 0x0200d846 | 0x0200da54 | 0x0200cb68 | 0x0200cc48 | 0x01c0ca0c | 0x01c0ceec) {
++            if !dnbox_tail_on() {return;}
++            let half=word(0x01c7c0dc);
++            let canonical=if matches!(pc,0x01c0ca0c | 0x01c0ceec) {
++                if word(0x01c52794)!=0xffc07e80 {return;}
++                pc.wrapping_sub(0xffc07e80)
++            } else {pc};
++            let (pointer,n)=match canonical {
++                0x0200d846=>(word(sp+4),word(sp+12)),
++                0x02004b8c=>(regs[1],regs[3]),
++                0x0200cb68=>(regs[0],regs[1]),
++                _=>(0,0),
++            };
++            eprintln!("dnbox-tail-fn,{now},{half},{core},{ol},{oh},{canonical:08x},{pointer:08x},{n},{:08x}",rets);
++            return;
++        }
++        let (owner,out_l,out_r,first,count)=if pc==0x0200bbea {
++            let sp=regs[1].wrapping_sub(636);
++            (regs[0],word(sp),word(sp+4),word(sp+8),word(sp+12))
++        } else if pc==0x0200a240 {(regs[0],regs[1],regs[2],0,regs[3])} else {(0,0,0,0,0)};
++        // At call-site fallback, r1 is already the add_glide input. At
++        // direct reads the post-increment has not executed.
++        let addr=match pc {0x02020162|0x0200d2b6|0x0200d2c8=>regs[1],0x0202016c=>regs[2],_=>0};
++        // Report the caller authentically, including its SRAM alias.
++        let raw_return=rets & !1;
++        let caller=match raw_return {
++            0x0200b8cc|0x0200b8f8|0x0200b936=>raw_return,
++            0x01c1374c|0x01c13778|0x01c137b6 if word(0x01c52794)==0xffc07e80
++                =>raw_return.wrapping_sub(0xffc07e80),
++            _=>0,
++        };
++        if matches!(pc,0x02020162|0x0202016c|0x0200d2b6|0x0200d2c8)
++              && !matches!(addr,0x01c75200|0x01c75600|0x01c75a00|0x01c75e00) {return;}
++        let submit=if pc==0x0200a0fa {regs[2]} else {job};
++        eprintln!("dnbox-room2,{now},{core},{ol},{oh},{pc:08x},{},{submit},{done},{bad},{poll},{park},{owner:08x},{out_l:08x},{out_r:08x},{first},{count},{addr:08x},{caller:08x}",word(0x01c7c0dc));
++    }
++
++
++    fn tail_store_watch(&self, addr:u32, width:u32) {
++        let now=self.periph.cycles;
++        if !(12_672_000_000..24_480_000_000).contains(&now) {return;}
++        let half=self.ram.read32(0x01c7c0dc-RAM_BASE);
++        DNBOX_TAIL.with(|cell| {
++            let mut t=cell.borrow_mut();
++            if addr==0x01c7c0e8 {
++                if self.ram.read32(addr-RAM_BASE)==1 {
++                    *t=TailStores{half:Some(half),..TailStores::default()};
++                    eprintln!("dnbox-tail-open,{now},{half}");
++                } else if let Some(old)=t.half.take() {
++                    let valid=u8::from(!t.invalid && half==old+1);
++                    eprintln!("dnbox-tail-close,{now},{old},{valid}");
++                    for (k,g) in t.groups.iter().enumerate() {
++                        if g[0].count==0 && g[1].count==0 {continue;}
++                        eprintln!("dnbox-tail-stores,{old},{},{},{},{},{},{},{},{},{},{}",
++                            k/2,k%2,g[0].edge,g[0].count,g[0].first,g[0].last,
++                            g[1].edge,g[1].count,g[1].first,g[1].last);
++                    }
++                }
++                return;
++            }
++            if t.half!=Some(half) {return;}
++            if self.core1_charging {t.invalid=true; return;}
++            let Some((active,edge))=self.dnbox_dma_witness.as_ref().and_then(|w|w.tail_owner()) else {
++                t.invalid=true; return;
++            };
++            let off=addr-0x01c484bc;
++            if width==0 || off+width>8192 || off/2048 != (off+width-1)/2048 {
++                t.invalid=true; return;
++            }
++            let partition=(off/2048) as usize;
++            let phase=usize::from(partition/2==active as usize);
++            t.groups[partition][phase].record(now,edge);
++        });
++    }
++
+     pub fn finish_dnbox_dma_witness(&mut self) -> std::io::Result<()> {
+         if let Some(witness) = self.dnbox_dma_witness.take() {
+             witness.finish(&self.ram, self.periph.cycles, self.periph.audio_halves)?;
+@@ -949,6 +1089,9 @@
+     fn observe_dma_store(&mut self, addr: u32, width: u32) {
+         if let Some(witness) = &mut self.dnbox_dma_witness {
+             witness.store(self.periph.cycles, addr, width);
++        }
++        if (addr==0x01c7c0e8 || (0x01c484bc..0x01c4a4bc).contains(&addr)) && dnbox_tail_on() {
++            self.tail_store_watch(addr,width);
+         }
+         if self.dnbox_stage_words.iter().any(|&(a, sz)| addr < a + sz as u32 && addr + width > a) {
+             self.dnbox_stage_line(self.periph.cycles, addr, 0);
+@@ -1459,6 +1602,10 @@
+             return u32::from_le_bytes([self.xip[x], self.xip[x + 1], self.xip[x + 2], self.xip[x + 3]]);
+         }
+         self.read32_slow(addr)
++    }
++
++    fn observe_room_credit(&mut self, pc:u32, regs:&[u32;16], rets:u32, sp:u32) {
++        self.room_credit(pc, regs, rets, sp, None);
+     }
+ 
+     #[inline(always)]
+--- a/crates/fm1-soc/src/machine.rs
++++ b/crates/fm1-soc/src/machine.rs
+@@ -38,6 +38,7 @@
+     /// at its call's end, `SPIN_CALL` instructions at most past the store, compiled or not.)
+     pub until: Option<Wait>,
+     pub spent: u64,
++    pub room_slice: Option<(u64,u64,u64)>,
+ }
+ 
+ impl Core1Bus<'_> {
+@@ -113,6 +114,12 @@
+         }
+         fm1_core::Bus::fetch_cost(&mut *self.soc, pc);
+     }
++    fn observe_room_credit(&mut self, pc:u32, regs:&[u32;16], rets:u32, sp:u32) {
++        if let Some((request, before, budget))=self.room_slice {
++            self.soc.room_credit(pc, regs, rets, sp, Some((request, before+self.spent, budget)));
++        }
++    }
++
+     fn observe_dnbox_entry(&mut self, pc: u32, regs: &[u32; 16]) {
+         fm1_core::Bus::observe_dnbox_entry(&mut *self.soc, pc, regs);
+     }
+@@ -789,7 +796,7 @@
+         // never run out)
+         let span = if stretch { probing.min(left) + fm1_core::STRETCH_ROOM as u64 } else { busy };
+         let budget0 = span.max(64) + 1;
+-        let mut bus = Core1Bus { soc: &mut *soc, budget: budget0, until, spent: 0 };
++        let mut bus = Core1Bus { soc: &mut *soc, budget: budget0, until, spent: 0, room_slice: Some((cycles, budget-left, budget0)) };
+         // (probing: the block at pc, to its last instruction or to where the probe began if that
+         // lies inside it, whether it runs compiled or not)
+         let chunk = if stretch || probing == 0 { span } else { c1.block_len_to(&mut bus, probe.0).max(1) as u64 };
+@@ -2135,7 +2142,7 @@
+         // core 1 in blocks (fm1-live, the browser), the JIT asked for: the same
+         let mut c1 = core_at_ram(1);
+         c1.jit_on = true;
+-        let mut bus = Core1Bus { soc: &mut soc, budget: 1 << 20, until: None, spent: 0 };
++        let mut bus = Core1Bus { soc: &mut soc, budget: 1 << 20, until: None, spent: 0, room_slice: None };
+         assert!(bus.jit_mem().is_none(), "a flaky core 1 runs interpreted");
+         let mut n = 0;
+         while c1.pc != RAM_BASE + 16 && n < 100 {
+@@ -2178,7 +2185,7 @@
+         soc.periph.skip_idle = true;
+         soc.write32(0x10800, 1);
+         let c = soc.periph.cycles;
+-        let mut bus = Core1Bus { soc: &mut soc, budget: 1 << 20, until: None, spent: 0 };
++        let mut bus = Core1Bus { soc: &mut soc, budget: 1 << 20, until: None, spent: 0, room_slice: None };
+         bus.read32(0x10804);
+         bus.read32(0x10804);
+         assert!(bus.budget > 1, "two reads are not a poll");
+@@ -2200,7 +2207,7 @@
+         soc.write32(RAM_BASE + 0x100, 0xdead_beef);
+         c1.step(&mut Core1Loads(&mut soc)).unwrap();
+         assert_eq!(c1.regs[3], 0xdead_beef);
+-        assert!(Core1Bus { soc: &mut soc, budget: 1, until: None, spent: 0 }.jit_mem().is_some());
++        assert!(Core1Bus { soc: &mut soc, budget: 1, until: None, spent: 0, room_slice: None }.jit_mem().is_some());
+     }
+ 
+     /// `run_both` with the JIT on or off and a setup for both, in uneven chunks; after every chunk
+--- a/crates/fm1-soc/src/dnbox_dma.rs
++++ b/crates/fm1-soc/src/dnbox_dma.rs
+@@ -176,6 +176,10 @@
+     }
+ 
+     /// Stores reach this hook after RAM is updated, even when the old bytes match.
++    pub(crate) fn tail_owner(&self) -> Option<(u32,u64)> {
++        if self.trace_gap || !self.geometry_ok() {return None;}
++        self.active_half.map(|a|(a,self.last_seq))
++    }
+     pub(crate) fn store(&mut self, tick: u64, address: u32, width: u32) {
+         let Some(active_half) = self.active_half else {
+             return;

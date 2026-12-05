@@ -1,0 +1,12 @@
+d8room p827-827-directpair
+0 {'stack': 384.903, 'other': 611.968, 'control': 1142.875, 'other memory': 840.933, 'fp': 916.4} total 3897.079
+1 {'stack': 384.903, 'other': 611.968, 'control': 1142.875, 'other memory': 840.933, 'fp': 916.4} total 3897.079
+d8room p657-900-directpair
+0 {'stack': 385.562, 'other': 613.256, 'control': 1138.017, 'other memory': 840.933, 'fp': 916.4} total 3894.169
+1 {'stack': 351.867, 'other': 590.528, 'control': 1157.29, 'fp': 694.532, 'other memory': 789.244} total 3583.462
+k0-kind-tag p827-827-directpair
+0 {'stack': 331.2, 'other': 612.85, 'control': 933.767, 'other memory': 840.933, 'fp': 916.4} total 3635.15
+1 {'stack': 331.2, 'other': 612.85, 'control': 933.767, 'other memory': 840.933, 'fp': 916.4} total 3635.15
+k0-kind-tag p657-900-directpair
+0 {'stack': 331.2, 'other': 613.834, 'control': 931.083, 'other memory': 840.933, 'fp': 916.4} total 3633.451
+1 {'stack': 409.274, 'other': 579.044, 'control': 1305.931, 'fp': 694.532, 'other memory': 789.244} total 3778.025

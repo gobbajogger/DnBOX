@@ -1,0 +1,29 @@
+patching file firmware/src/app/ui_arc8_geometry.h
+patching file firmware/src/app/ui.c
+patching file firmware/src/gfx.c
+patching file firmware/src/canvas_tape.h
+patching file firmware/src/app/canvas_tape_replay.h
+patching file firmware/src/dsp/s1c/s1c.c
+patching file firmware/src/app/engine.c
+check_locked_settings: 20 settings ok
+In file included from firmware/src/x0x.c:213:
+firmware/src/app/ui.c:7548:15: warning: unused variable 'y0' [-Wunused-variable]
+    int i, x, y0, y1;
+              ^
+1 warning generated.
+/tmp/dnbox-tape-native-verify/synth-room-wet-undo-native/pro/candidate-on-exact/firmware/src/dsp/s1c/s1c.c:3731:31: warning: unused variable 'comp_stereo' [-Wunused-variable]
+        const s1_comp_pair_fn comp_stereo =
+                              ^
+1 warning generated.
+/workspace/scratch/3a7051e761a0/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: address 0x1c3b578 of build/nightly-direct-pro/smk37/x0x.elf section `.delay_ring' is not within region `DLYREG'
+/workspace/scratch/3a7051e761a0/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: build/nightly-direct-pro/smk37/x0x.elf section `.c1_text' will not fit in region `XIP'
+/workspace/scratch/3a7051e761a0/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: build/nightly-direct-pro/smk37/x0x.elf section `.xpool' will not fit in region `XPOOL'
+/workspace/scratch/3a7051e761a0/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: address 0x1c3b578 of build/nightly-direct-pro/smk37/x0x.elf section `.delay_ring' is not within region `DLYREG'
+/workspace/scratch/3a7051e761a0/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: prepared voice code exceeds RAMHOT
+/workspace/scratch/3a7051e761a0/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: global delay ring reaches CRT status
+/workspace/scratch/3a7051e761a0/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: audio render buffer reaches CRT status
+/workspace/scratch/3a7051e761a0/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: XPOOL reaches core 0's stack guard
+/workspace/scratch/3a7051e761a0/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: section .data VMA [0000000001c3b300,0000000001c3b577] overlaps section .delay_ring VMA [0000000001c14ab8,0000000001c3b577]
+/workspace/scratch/3a7051e761a0/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: region `XIP' overflowed by 468 bytes
+/workspace/scratch/3a7051e761a0/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: region `XPOOL' overflowed by 1388 bytes
+build: pi32v2/bin/ld failed

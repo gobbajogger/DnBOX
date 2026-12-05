@@ -1,0 +1,20 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1034,7 +1034,7 @@
+     e->prev = gate;
+     return e->y = (1.0f - e->a) * (gate * sustain) + e->a * e->y;
+ }
+-static __attribute__((noinline)) S1_GENERIC_CODE(voice_generic_env_slow)
++static __attribute__((noinline))
+ void voice_generic_env_slow(s1c *s, s1c_voice *v)
+ {
+     const int prepared = 0;
+@@ -1136,7 +1136,7 @@
+ #endif
+ #if DNBOX_DIAG_S1_GENERIC_ENV_COLD && S1_GENERIC_MORPH_CACHE
+     if (!prepared)
+-        voice_generic_env_slow(s, v);
++        FM1_XIP_ENTRY(voice_generic_env_slow)(s, v);
+     else
+ #endif
+     if (v->gate == 1.0f && v->ea.prev == 1.0f && v->ef.prev == 1.0f &&

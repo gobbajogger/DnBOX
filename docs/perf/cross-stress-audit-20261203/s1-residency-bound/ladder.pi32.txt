@@ -1,0 +1,106 @@
+00000000 000000ae T resident
+00000000 0000008a T scalar
+
+/workspace/scratch/3a7051e761a0/s1-major-kernel/.obj.Ed8sGI/ladder.o:	file format ELF32-pi32v2
+
+Disassembly of section .text.scalar:
+scalar:
+       0:    7a 04             	[--sp] = {rets, r10-r4}
+       2:    60 f0 7c 85       	r8 = 0x3F000000  #
+       6:    05 64             		 r5 = [r0+16] 
+       8:    d0 ec 0c a0       	r10 = [r0+12]
+       c:    3f f5 32 98       	r9 = r3 * r8 (f)  #
+      10:    03 62             		 r3 = [r0+8] 
+      12:    3f e5 a0 55       	r5 = r10 + r5 (f)
+      16:    17 16             	r7 = r1
+      18:    3f e5 98 75       	r7 -= r9 * r5 (f)
+      1c:    50 ec 00 40       	r5_r4 = d[r0+0]
+      20:    3f e5 41 47       	r4 = r4 - r7 (f)
+      24:    3f e5 27 74       	r7 += r2 * r4 (f)
+      28:    3f e5 51 47       	r4 = r5 - r7 (f)
+      2c:    76 16             	r6 = r7
+      2e:    3f e5 27 64       	r6 += r2 * r4 (f)
+      32:    3f e5 31 36       	r3 = r3 - r6 (f)
+      36:    64 16             	r4 = r6
+      38:    3f e5 27 43       	r4 += r2 * r3 (f)
+      3c:    3f e5 a1 34       	r3 = r10 - r4 (f)
+      40:    45 16             	r5 = r4
+      42:    3f e5 27 53       	r5 += r2 * r3 (f)
+      46:    3f e5 a0 35       	r3 = r10 + r5 (f)
+      4a:    3f e5 98 13       	r1 -= r9 * r3 (f)
+      4e:    3f e5 71 31       	r3 = r7 - r1 (f)
+      52:    3f e5 27 13       	r1 += r2 * r3 (f)
+      56:    3f f5 61 31       	r3 = r6 - r1 (f)  #
+      5a:    81 60             		 [r0+0] = r1
+      5c:    3f e5 27 13       	r1 += r2 * r3 (f)
+      60:    3f f5 41 31       	r3 = r4 - r1 (f)  #
+      64:    81 61             		 [r0+4] = r1
+      66:    3f e5 27 13       	r1 += r2 * r3 (f)
+      6a:    3f f5 51 31       	r3 = r5 - r1 (f)  #
+      6e:    81 62             		 [r0+8] = r1
+      70:    3f e5 27 13       	r1 += r2 * r3 (f)
+      74:    42 20             	r2 = 0
+      76:    3f f5 50 22       	r2 = r5 + r2 (f)  #
+      7a:    81 63             		 [r0+12] = r1
+      7c:    3f f5 20 11       	r1 = r2 + r1 (f)  #
+      80:    85 64             		 [r0+16] = r5
+      82:    3f e5 12 18       	r1 = r1 * r8 (f)
+      86:    10 16             	r0 = r1
+      88:    5a 04             	{pc, r10-r4} = [sp++]
+
+Disassembly of section .text.resident:
+resident:
+       0:    7f 04             	[--sp] = {rets, r15-r4}
+       2:    e2 9f             	sp += -4
+       4:    23 52             	if (r3 == 0) goto 164 <resident+0xAA : aa >
+       6:    60 f0 7c 95       	r9 = 0x3F000000  #
+       a:    07 2f             		 r7 = [sp+60]
+       c:    d4 e9 38 b0       	r11 = [sp+56]
+      10:    d0 ec 00 c1       	r12 = [r0+16]
+      14:    50 ec 08 e0       	r15_r14 = d[r0+8]
+      18:    d0 ec 04 80       	r8 = [r0+4]
+      1c:    3f f5 72 a9       	r10 = r7 * r9 (f)  #
+      20:    80 20             		 [sp] = r0
+      22:    d0 ec 00 d0       	r13 = [r0+0]
+      26:    3f f5 c0 cf       	r12 = r12 + r15 (f)  #
+      2a:    16 05             		 r6 = [r1++=4] 
+      2c:    67 16             	r7 = r6
+      2e:    3f e5 a8 7c       	r7 -= r10 * r12 (f)
+      32:    3f e5 d1 57       	r5 = r13 - r7 (f)
+      36:    3f e5 b7 75       	r7 += r11 * r5 (f)
+      3a:    3f e5 81 47       	r4 = r8 - r7 (f)
+      3e:    75 16             	r5 = r7
+      40:    3f e5 b7 54       	r5 += r11 * r4 (f)
+      44:    3f e5 e1 85       	r8 = r14 - r5 (f)
+      48:    54 16             	r4 = r5
+      4a:    3f e5 b7 48       	r4 += r11 * r8 (f)
+      4e:    3f e5 f1 04       	r0 = r15 - r4 (f)
+      52:    4c 16             	r12 = r4
+      54:    3f e5 b7 c0       	r12 += r11 * r0 (f)
+      58:    3f e5 f0 0c       	r0 = r15 + r12 (f)
+      5c:    3f e5 a8 60       	r6 -= r10 * r0 (f)
+      60:    3f e5 71 06       	r0 = r7 - r6 (f)
+      64:    3f e5 b7 60       	r6 += r11 * r0 (f)
+      68:    3f e5 51 06       	r0 = r5 - r6 (f)
+      6c:    68 16             	r8 = r6
+      6e:    3f e5 b7 80       	r8 += r11 * r0 (f)
+      72:    3f e5 41 08       	r0 = r4 - r8 (f)
+      76:    8e 16             	r14 = r8
+      78:    3f e5 b7 e0       	r14 += r11 * r0 (f)
+      7c:    3f e5 c1 0e       	r0 = r12 - r14 (f)
+      80:    ef 16             	r15 = r14
+      82:    3f e5 b7 f0       	r15 += r11 * r0 (f)
+      86:    40 20             	r0 = 0
+      88:    3f e5 c0 00       	r0 = r12 + r0 (f)
+      8c:    3f e5 00 0f       	r0 = r0 + r15 (f)
+      90:    3f e5 02 09       	r0 = r0 * r9 (f)
+      94:    6d d6             	r13 = r6  #
+      96:    a0 05             		 [r2++=4] = r0
+      98:    03 ea c5 ff       	if (--r3 != 0) goto -118 <resident+0x26 : 26 >
+      9c:    00 20             	r0 = [sp]
+      9e:    20 eb 40 01       	[r0+] = {r8, r6}
+      a2:    50 ec 09 e0       	d[r0+8] = r15_r14
+      a6:    d0 ec 01 c1       	[r0+16] = r12
+      aa:    02 81             	sp += 4
+      ac:    5f 04             	{pc, r15-r4} = [sp++]
+

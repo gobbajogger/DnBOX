@@ -1,0 +1,45 @@
+costscan/wet-ftz.csv
+onset_p90_ns
+(649, 1754046, '🕷 - Boingo')
+(891, 1019867, 'WSW - Sequence - Dizzying')
+(10, 896143, 'JEC Digiharp')
+(330, 861867, 'JEC Atmosresofone 2')
+(331, 852365, 'JEC French Accordion')
+(458, 828842, 'FM Drone Zone')
+steady_p95_ns
+(863, 1715162, 'WSW - Pad - Sunday Strings')
+(637, 1673719, '🕷- ArpMind')
+(627, 1457362, '🕷- Solitude')
+(419, 1232616, 'Slow Train Arp')
+(17, 1177826, 'BB Crush On The Choir')
+(678, 1027668, '🕷- Puff Chuff')
+release_p90_ns
+(303, 2256736, 'JEC PolyVince 2')
+(270, 1604857, 'Stringmachine')
+(826, 1408576, 'WSW - Keys - SineSq Stew')
+(346, 1142691, 'JEC Warm Steel Pans')
+(190, 1026931, 'Pi Eno')
+(627, 1026274, '🕷- Solitude')
+costscan/onsetsplit-ftz.csv
+onset_p90_ns
+(798, 991032, 'WSW - Keys - Accor')
+(518, 876912, 'Done that')
+(161, 875252, 'BB Sidechained Verb Pad')
+(337, 873739, 'JEC Echo Pips')
+(737, 817961, 'WSW - Arp - Evo X 4')
+(657, 816163, '🕷- Lost in Space')
+steady_p95_ns
+(650, 1748166, '🕷- Farewell')
+(811, 1504506, 'WSW - Keys - Sined and Chopped')
+(368, 1380458, 'AM Pad')
+(353, 1283136, 'JEC Voxy Bass')
+(663, 1120056, '🕷- Microdots')
+(893, 1119077, 'WSW - Sequence - Swarv')
+release_p90_ns
+(829, 841389, 'WSW - Keys - Wii Clavi')
+(801, 827209, 'WSW - Keys - Trihex')
+(638, 785989, '🕷- Eat Static')
+(95, 778170, 'FM Drone Zone')
+(417, 765175, 'Upside Arp')
+(153, 760128, 'BB Planet Manager Drone')
+shortlist 31 [10, 161, 270, 291, 303, 349, 352, 368, 419, 444, 460, 518, 546, 607, 627, 637, 638, 649, 650, 657, 663, 798, 801, 811, 826, 827, 829, 863, 867, 891, 900]

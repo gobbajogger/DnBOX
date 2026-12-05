@@ -1,0 +1,20 @@
+diff --git a/firmware/src/app/engine.c b/firmware/src/app/engine.c
+index 8de1b95394..c18293936b 100644
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -3544,6 +3544,15 @@ static uint32_t plan_pick(uint32_t n)
+             if (!(cur & synths) || (cur & synths) == synths || !(cur >> JB_808 & 1u) ||
+                 (cur & ~(synths | 1u << JB_808 | 1u << JB_909)) || bc * 16u < plan_cost(cur & act, c) * 15u)
+                 eng_plan = (uint8_t)best;
++#if DNBOX_DIAG_827_PLAN_11_TO_10
++            /* Probe specifically the both-kits-plus-B peer chain found on
++             * the 827+867 event-sliced peak. Leave B on the selected core.
++             * No change to synth parameters, ownership or sum order. */
++            if ((eng_plan & act & ok) == 11u &&
++                original_bass[0].kind == ORIGINAL_SOUND_SYNTHONE &&
++                original_bass[1].kind == ORIGINAL_SOUND_SYNTHONE)
++                return 10u;
++#endif
+             return eng_plan & act & ok;
+         }
+     }

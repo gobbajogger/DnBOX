@@ -1,0 +1,34 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -2693,6 +2693,7 @@
+ static volatile uint8_t eng_diag_commit_phase, eng_diag_render_ready[3];
+ static uint8_t eng_diag_compare_fixed_pair, eng_diag_try_commit_c0;
+ volatile uint32_t eng_diag_early_commits;
++volatile uint32_t eng_diag_break_overlap;
+ static int8_t eng_diag_render_status[2];
+ static uint32_t eng_diag_render_ticks[3];
+ volatile uint32_t eng_diag_commit_admits, eng_diag_commit_failures;
+@@ -3865,6 +3866,15 @@
+         const int ours = (eng_c1_mask & (1u << JB_A)) ? JB_B : JB_A;
+         (void)FM1_DELAY_ENTRY(run_job)(ours, 0);
+         diag_commit_ready_prefix();
++#if X0X_S1C && DNBOX_DIAG_IDLE_BREAK_EARLY
++        /* BREAK's buffer is private; its accepted MIDI queue drains only after
++         * ACK and ordered mix. It remains on core 0 and is decoded once. */
++        if ((eng_diag_s1_route & 8u) && !(eng_c1_mask & (1u << JB_BRK)) &&
++            !eng_break_decoded && !breaks_silent(&brk) && plat_cpu2_busy() == 1) {
++            (void)break_decode_now(n);
++            ++eng_diag_break_overlap;
++        }
++#endif
+         const int stopped = plat_cpu2_wait();
+         eng_c1_waited = stopped ? 2u : 1u;
+         eng_sync();
+@@ -3872,6 +3882,7 @@
+                        !eng_diag_render_ready[0] || !eng_diag_render_ready[1] ||
+                        !eng_diag_render_ready[2]) {
+             ++eng_diag_commit_failures;
++            brk_midi_count = eng_brk_mark;
+             eng_diag_commit_phase = 0u;
+             return;                      /* harness rejects this run; no source replay */
+         }

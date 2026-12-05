@@ -1,5 +1,9 @@
 # Operating guide for the new orchestrator
 
+**Historical handoff.** This guide records the earlier orchestration and SDK V1.2.1
+setup; it is not current operating authority. See [the current repository rules](../../AGENTS.md)
+and [firmware dependencies](../FIRMWARE-DEPENDENCIES.md).
+
 This guide tells you how to act for the owner. You act fully on the owner's behalf. You do not ask the owner first.
 
 ## 1. Authority

@@ -161,7 +161,7 @@ typedef struct {
 #if DNBOX_DIAG_LOWCUT_KERNEL
         union {
             struct { float osc_gain[2], osc_offset, pulse_gain[2], sub_gain; };
-            struct { float osc_frac[2]; int osc_kind[2]; };
+            struct { float osc_frac[2]; int osc_kind[2], filter_type; unsigned mode_flags; };
         };
 #endif
         uint8_t active;
@@ -172,6 +172,9 @@ typedef struct {
         uint16_t late_fold_frames;
 #endif
     } prepared_voice;
+#endif
+#if DNBOX_DIAG_S1_BP_COS_CACHE
+    float bp_last_angle, bp_last_d;
 #endif
     /* fx */
     s1u_crush crush; s1u_phaser ph; float pan_ph;

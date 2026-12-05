@@ -1,0 +1,32 @@
+{
+  "cold-0": {
+    "digest": "a310794e290bd70265c33469d0986aaf49f4da1d3dbf0368df606f15bebfd553",
+    "integer_edge_admissions": 5863635
+  },
+  "cold-1": {
+    "digest": "539439afeaa1a863744a3574d8d36a7c9b5aae6174ac0a0372c3f52587922b9c",
+    "integer_edge_admissions": 406498
+  },
+  "compact-0": {
+    "digest": "a310794e290bd70265c33469d0986aaf49f4da1d3dbf0368df606f15bebfd553",
+    "integer_edge_admissions": 5863635
+  },
+  "compact-1": {
+    "digest": "539439afeaa1a863744a3574d8d36a7c9b5aae6174ac0a0372c3f52587922b9c",
+    "integer_edge_admissions": 406498
+  },
+  "old-0": {
+    "digest": "a310794e290bd70265c33469d0986aaf49f4da1d3dbf0368df606f15bebfd553"
+  },
+  "old-1": {
+    "digest": "539439afeaa1a863744a3574d8d36a7c9b5aae6174ac0a0372c3f52587922b9c"
+  },
+  "restored-0": {
+    "digest": "a310794e290bd70265c33469d0986aaf49f4da1d3dbf0368df606f15bebfd553",
+    "integer_edge_admissions": 5863635
+  },
+  "restored-1": {
+    "digest": "539439afeaa1a863744a3574d8d36a7c9b5aae6174ac0a0372c3f52587922b9c",
+    "integer_edge_admissions": 406498
+  }
+}

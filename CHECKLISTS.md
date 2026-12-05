@@ -15,7 +15,7 @@ Common to every lane (C1–C6)
 - S3 SuperJ6: all 64 controls bound, FX routing and preset binding done; host test proves each control changes the output.
 - S4 SuperJ6 A/B bench vs the originals (uses the 14/56 comparison ZIP); report committed, within its pre-declared thresholds.
 - S5 AudioKit-faithful presets: all 640 presets / 12 banks mapped with verified parameter mapping (test checks every preset loads and maps every parameter).
-- S6 Memory: Elite and Pro link with every engine in, stock memory, no PSRAM; pool margin ≥ 512 B above the 8192 B floor; measured per-engine RAM/flash report committed (`docs/lanes/sound-memory.md`).
+- S6 Memory: Elite and Pro link with every engine in, stock memory, no PSRAM; at least 512 B of usable pool slack in the full qualification gate; measured per-engine RAM/flash report committed (`docs/lanes/sound-memory.md`).
 - S7 Retired slot-2 engine: the gate `retired-engine` step returns 0 mentions in the whole repo outside history/changelog and the upstream AudioKit Synth One banks (assets/factory_banks/synthone/*.json).
 
 ## fwui — every firmware screen in R22

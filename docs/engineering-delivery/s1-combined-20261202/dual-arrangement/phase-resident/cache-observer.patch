@@ -1,0 +1,57 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -94,6 +94,38 @@
+ }
+ 
+ 
++// Add observer-only cache miss counts to the ordinary strict path, avoiding
++// the alternate single-step schedule used by FM1_TPROF.
++fn dnbox_cache_window(now: u64, miss: Option<(bool, u32)>) {
++    static RANGE: std::sync::OnceLock<Option<(u64,u64)>> = std::sync::OnceLock::new();
++    let r = RANGE.get_or_init(|| {
++        let s = std::env::var("FM1_DNBOX_CACHE_WINDOW").ok()?;
++        let (a,b) = s.split_once(':')?;
++        let (a,b) = (a.parse::<u64>().ok()?,b.parse::<u64>().ok()?);
++        (a<b).then_some((a,b))
++    });
++    let Some((lo,hi))=r else {return;};
++    if now < *lo || (now < *hi && miss.is_none()) {return;}
++    type Lines = std::collections::BTreeMap<(bool,u32),u64>;
++    thread_local! {
++        static LINES: std::cell::RefCell<Option<Lines>> =
++            std::cell::RefCell::new(Some(Lines::new()));
++    }
++    LINES.with(|slot| {
++        let mut slot=slot.borrow_mut();
++        if now < *hi {
++            if let (Some(lines),Some((core,addr)))=(slot.as_mut(),miss) {
++                *lines.entry((core,addr & !63)).or_default()+=1;
++            }
++        } else if let Some(lines)=slot.take() {
++            eprintln!("dnbox-cache-window,{lo},{hi},{}",lines.len());
++            for ((core,line),count) in lines {
++                eprintln!("dnbox-cache-miss,{},{line:08x},{count}",core as u8);
++            }
++        }
++    });
++}
++
+ pub mod script;
+ pub mod dnbox_dma;
+ pub mod flaky;
+@@ -1042,6 +1074,7 @@
+     /// FM1_TPROF: a flash cache miss counted by core and line
+     #[cold]
+     fn miss_note(&mut self, addr: u32) {
++        dnbox_cache_window(self.periph.cycles, Some((self.core1_charging,addr)));
+         let core = self.core1_charging as u64;
+         if let Some(h) = self.miss_hist.as_mut() {
+             *h.entry(core << 32 | (addr & !63) as u64).or_insert(0) += 1;
+@@ -1430,6 +1463,7 @@
+     }
+ 
+     fn fetch_cost(&mut self, pc: u32) {
++        if !self.core1_charging { dnbox_cache_window(self.periph.cycles,None); }
+         if pc==0x0200d37c && !self.core1_charging { dnbox_pair_span_start(self.periph.cycles); }
+         dnbox_count_pc(self.periph.cycles, pc, self.core1_charging);
+         // Probe the exact grouped Pro render span entry before either owner runs.

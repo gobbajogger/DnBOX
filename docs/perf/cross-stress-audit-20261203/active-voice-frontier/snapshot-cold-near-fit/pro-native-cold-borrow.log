@@ -1,0 +1,22 @@
+patching file firmware/src/app/ui_arc8_geometry.h
+patching file firmware/src/app/ui.c
+patching file firmware/src/gfx.c
+patching file firmware/src/canvas_tape.h
+patching file firmware/src/app/canvas_tape_replay.h
+patching file firmware/src/dsp/s1c/s1c.c
+patching file firmware/src/app/engine.c
+patching file firmware/src/gfx.c
+Hunk #1 succeeded at 493 (offset 16 lines).
+check_locked_settings: 20 settings ok
+In file included from firmware/src/x0x.c:213:
+firmware/src/app/ui.c:7548:15: warning: unused variable 'y0' [-Wunused-variable]
+    int i, x, y0, y1;
+              ^
+1 warning generated.
+/tmp/dnbox-tape-native-verify/synth-room-wet-undo-native/pro/candidate-cold-borrow/firmware/src/dsp/s1c/s1c.c:3743:31: warning: unused variable 'comp_stereo' [-Wunused-variable]
+        const s1_comp_pair_fn comp_stereo =
+                              ^
+1 warning generated.
+/workspace/scratch/3a7051e761a0/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: build/nightly-direct-pro/smk37/x0x.elf section `.c1_text' will not fit in region `XIP'
+/workspace/scratch/3a7051e761a0/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: region `XIP' overflowed by 68 bytes
+build: pi32v2/bin/ld failed

@@ -1,0 +1,9 @@
+# Same-image Pro mailbox and Bluetooth workload audit
+
+Host-only passive observer, opt-in, strict emulator at 360 MHz; unchanged compact meter firmware on the late dense #656/#627 24-second Pro fixture. Full PCM, independent DMA trace, terminal RAM, virtual NOR and score match the canonical unobserved replay byte-for-byte. Native ELF SHA adc326983bf3c19ff9c67fe61bbdbcd45e25128bd67db35ab18c7b1ff348101e. The regression test rejects malformed acknowledgments, overflow and clipped lifecycles.
+
+The expanded post-burst observation held 43 sparse events and 20 controller buckets, with no overflow. Ten complete publish/worker-entry/ACK sequences were observed, including five ordinary jobs and five FX jobs. The five complete core 0 waits in the actual audio IRQ were 410.625, 381.736, 411.391, 44.585 and 618.984 µs (same-core elapsed emulator time). One additional pair was in a lifecycle clipped by the window and is excluded. No wait fault was observed.
+
+Bluetooth controller modeled base work with no audio job pending was 14,111.014 µs; with a job published but not yet entered, 6.632 µs total; no Bluetooth instruction in an entered worker or controller IRQ was observed in this window. C0 wait markers are in the audio IRQ, so the observer's non-IRQ-only wait serial stayed zero. The independent parser matches enter/return in observation order by same C0 IRQ and exact job generation, not by that serial. Controller timestamps are C1 slice anchors, not a calibrated cross-core overlap witness. These data do **not** support Bluetooth as the main sustained stall in this fixture, and do not establish behavior with an active radio workload. Do not cut or retime Bluetooth based on these results.
+
+No guest code or feature changes. This is diagnosis, not qualification; the heavy run still fails both DMA and guard gates.

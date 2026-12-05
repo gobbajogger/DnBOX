@@ -1,0 +1,198 @@
+{
+  "1": {
+    "elf_sha256": "cbcadb5b8aebec3f8bd08d833847e6bfdbe0a4b0749adc01f1fffda2d382ce3e",
+    "score": {
+      "case": "p627-chicago-window-1-pro-p627-chi",
+      "peak_us": 11149,
+      "guard": 1,
+      "xruns": 0,
+      "pcm_sha": "e1a85acc0c67c1791e9b8f8d3456de8e7b8edf3b43060ca5e1c4c207a478397b",
+      "dma_refill_verified": true,
+      "dma_traced_halves": 673,
+      "dma_scored_halves": 671,
+      "dma_incomplete_refills": 0,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 0,
+      "dma_failed_edge_count": 0,
+      "dma_first_failed_edge": null
+    },
+    "first_guard": {
+      "halves_before": 340,
+      "ticks": 13396290120,
+      "emulated_ms": 4651.489625,
+      "last_us": 11016,
+      "instant_pct": 94,
+      "avg_q8": 20023,
+      "avg_pct": 78.21484375,
+      "instantaneous": true,
+      "rolling": false,
+      "prev_instant_us": 9711,
+      "prev_avg_pct": 77.1640625,
+      "fired_after_us": 0.018055555555555554,
+      "source_writes": 99
+    },
+    "trace": [
+      {
+        "field": "last_us",
+        "half": 340,
+        "starting_frame": 174080,
+        "value": 9711,
+        "mask": 3
+      },
+      {
+        "field": "eng_peer_chicago",
+        "half": 340,
+        "starting_frame": 174080,
+        "value": 0,
+        "mask": 3
+      },
+      {
+        "field": "eng_peer_chicago",
+        "half": 340,
+        "starting_frame": 174092,
+        "value": 2,
+        "mask": 3
+      },
+      {
+        "field": "eng_peer_chicago",
+        "half": 340,
+        "starting_frame": 174336,
+        "value": 2,
+        "mask": 3
+      },
+      {
+        "field": "eng_guard_count",
+        "half": 340,
+        "starting_frame": 174592,
+        "value": 1,
+        "mask": 3
+      },
+      {
+        "field": "last_us",
+        "half": 341,
+        "starting_frame": 174592,
+        "value": 11016,
+        "mask": 3
+      },
+      {
+        "field": "eng_peer_chicago",
+        "half": 341,
+        "starting_frame": 174592,
+        "value": 2,
+        "mask": 3
+      }
+    ]
+  },
+  "oneswitch": {
+    "elf_sha256": "d805604b1dcc569e894d69bd6a432df3af4717c70bc988ca052d30b0c4aed705",
+    "score": {
+      "case": "p627-chicago-window-oneswitch-pro-p627-chi",
+      "peak_us": 11378,
+      "guard": 1,
+      "xruns": 0,
+      "pcm_sha": "e1a85acc0c67c1791e9b8f8d3456de8e7b8edf3b43060ca5e1c4c207a478397b",
+      "dma_refill_verified": true,
+      "dma_traced_halves": 673,
+      "dma_scored_halves": 671,
+      "dma_incomplete_refills": 0,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 0,
+      "dma_failed_edge_count": 0,
+      "dma_first_failed_edge": null
+    },
+    "first_guard": {
+      "halves_before": 340,
+      "ticks": 13397331828,
+      "emulated_ms": 4651.851329166667,
+      "last_us": 11378,
+      "instant_pct": 98,
+      "avg_q8": 20093,
+      "avg_pct": 78.48828125,
+      "instantaneous": true,
+      "rolling": false,
+      "prev_instant_us": 9690,
+      "prev_avg_pct": 77.1875,
+      "fired_after_us": 0.018055555555555554,
+      "source_writes": 99
+    },
+    "trace": [
+      {
+        "field": "last_us",
+        "half": 340,
+        "starting_frame": 174080,
+        "value": 9690,
+        "mask": 3
+      },
+      {
+        "field": "eng_peer_chicago",
+        "half": 340,
+        "starting_frame": 174080,
+        "value": 0,
+        "mask": 3
+      },
+      {
+        "field": "eng_peer_chicago",
+        "half": 340,
+        "starting_frame": 174092,
+        "value": 2,
+        "mask": 3
+      },
+      {
+        "field": "eng_peer_chicago",
+        "half": 340,
+        "starting_frame": 174092,
+        "value": 0,
+        "mask": 3
+      },
+      {
+        "field": "eng_held_chicago_first_frames",
+        "half": 340,
+        "starting_frame": 174092,
+        "value": 244,
+        "mask": 3
+      },
+      {
+        "field": "eng_peer_chicago",
+        "half": 340,
+        "starting_frame": 174336,
+        "value": 2,
+        "mask": 3
+      },
+      {
+        "field": "eng_peer_chicago",
+        "half": 340,
+        "starting_frame": 174336,
+        "value": 0,
+        "mask": 3
+      },
+      {
+        "field": "eng_held_chicago_first_frames",
+        "half": 340,
+        "starting_frame": 174336,
+        "value": 500,
+        "mask": 3
+      },
+      {
+        "field": "eng_guard_count",
+        "half": 340,
+        "starting_frame": 174592,
+        "value": 1,
+        "mask": 3
+      },
+      {
+        "field": "last_us",
+        "half": 341,
+        "starting_frame": 174592,
+        "value": 11378,
+        "mask": 3
+      },
+      {
+        "field": "eng_peer_chicago",
+        "half": 341,
+        "starting_frame": 174592,
+        "value": 2,
+        "mask": 3
+      }
+    ]
+  }
+}

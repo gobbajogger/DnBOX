@@ -1,0 +1,6 @@
+dnbox-preflight,1,1,1,1,1,1
+dnbox-pair-entry,1,1,1,512,512,1,1
+dnbox-preflight,2,1,1,1,1,1
+dnbox-pair-entry,2,1,1,128,128,1,0
+dnbox-preflight,3,1,1,0,1,1
+dnbox-pair-entry,3,1,1,16,16,1,1

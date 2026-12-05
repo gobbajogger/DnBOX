@@ -1,0 +1,50 @@
+{
+  "pinned_pro": true,
+  "exact_dma_prefix_edge": 342,
+  "cases": [
+    {
+      "edge": 339,
+      "bytes_ready": 4096,
+      "guest_callback": 336,
+      "spans_frames": [
+        256,
+        256
+      ],
+      "firmware_render_us": 11160,
+      "observed_render_us": 11161.075,
+      "finish_minus_deadline_us": -436.141,
+      "last_fx_publish_minus_deadline_us": -978.182,
+      "last_fx_done_minus_deadline_us": -478.91,
+      "stage_us": {
+        "0->1": 2157.325,
+        "1->2": 377.837,
+        "2->3": 7184.596,
+        "3->4": 186.217
+      },
+      "worker_mask": 10
+    },
+    {
+      "edge": 340,
+      "bytes_ready": 2048,
+      "guest_callback": 337,
+      "spans_frames": [
+        12,
+        244,
+        256
+      ],
+      "firmware_render_us": 12143,
+      "observed_render_us": 12143.851,
+      "finish_minus_deadline_us": 539.987,
+      "last_fx_publish_minus_deadline_us": -0.715,
+      "last_fx_done_minus_deadline_us": 495.584,
+      "stage_us": {
+        "0->1": 2449.102,
+        "1->2": 773.043,
+        "2->3": 6872.65,
+        "3->4": 494.709
+      },
+      "worker_mask": 10
+    }
+  ],
+  "scope": "native emulator callback boundaries; mailbox done is not charged CPU or writer provenance"
+}

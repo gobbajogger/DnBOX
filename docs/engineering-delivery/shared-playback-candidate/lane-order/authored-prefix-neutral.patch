@@ -1,0 +1,70 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -3540,6 +3540,31 @@
+ /* Test image only; emulator changes the byte after normal boot. */
+ static volatile uint8_t eng_diag_s1_route;
+ #endif
++#if DNBOX_DIAG_808_PEER_PREFIX && DNBOX_DIAG_PRENOTE_TOMS && !defined(X0X_HOST)
++/* The 909 must be on the worker for its useful work to overlap the prefix.
++ * Which of the two Synth One lanes is on that worker is immaterial. */
++static inline int authored_808_prefix_admitted(uint32_t m, uint32_t n,
++                                               int low_tom, int mid_tom,
++                                               int dual_s1, unsigned selector)
++{
++    const uint32_t kits = (1u << JB_909) | (1u << JB_808);
++    const int both_kits_one_bass = m == (kits | (1u << JB_A)) ||
++                                   m == (kits | (1u << JB_B));
++    const int prefix_enabled = selector == 0u || selector == 13u || selector == 14u;
++    return both_kits_one_bass && prefix_enabled && n == 256u &&
++           low_tom && mid_tom && dual_s1;
++}
++#if defined(DNBOX_DIAG_S1_ROUTE_SELECTOR) && DNBOX_DIAG_S1_ROUTE_SELECTOR && ENG_SECOND_SYNTH_PEER
++/* 9/10: A/B with both kits, prefix off. 13/14: same routes, prefix on. */
++static inline uint32_t authored_808_selector_mask(unsigned selector)
++{
++    const uint32_t kits = (1u << JB_909) | (1u << JB_808);
++    if (selector == 9u || selector == 13u) return kits | (1u << JB_A);
++    if (selector == 10u || selector == 14u) return kits | (1u << JB_B);
++    return 0u;
++}
++#endif
++#endif
+ /* before a stretch of n frames: the split to use (sticky; idle jobs stay on core 0) */
+ static uint32_t plan_pick(uint32_t n)
+ {
+@@ -3562,6 +3587,14 @@
+         if (synths) {
+ #if defined(DNBOX_DIAG_S1_ROUTE_SELECTOR) && DNBOX_DIAG_S1_ROUTE_SELECTOR
+             const uint32_t selector = eng_diag_s1_route;
++#if DNBOX_DIAG_808_PEER_PREFIX && DNBOX_DIAG_PRENOTE_TOMS && !defined(X0X_HOST)
++            const uint32_t authored_mask = authored_808_selector_mask(selector);
++            if (authored_mask &&
++                synths == ((1u << JB_A) | (1u << JB_B)) &&
++                original_bass[0].kind == ORIGINAL_SOUND_SYNTHONE &&
++                original_bass[1].kind == ORIGINAL_SOUND_SYNTHONE)
++                return authored_mask & act & ok;
++#endif
+             if (selector - 1u < 2u &&
+                 synths == (1u << JB_A | 1u << JB_B) &&
+                 original_bass[0].kind == ORIGINAL_SOUND_SYNTHONE &&
+@@ -3697,10 +3730,16 @@
+ #endif
+ #endif
+ #if DNBOX_DIAG_808_PEER_PREFIX && DNBOX_DIAG_PRENOTE_TOMS && !defined(X0X_HOST)
+-    /* Diagnostic only. Do not select or force another worker plan; do not
+-     * trigger mode 2's early Bass B, Chicago, or BREAK behavior. */
+-    if (m == ((1u << JB_909) | (1u << JB_808) | (1u << JB_B)) &&
+-        n == 256u && d808.tom[0].active && d808.tom[1].active) {
++    /* Diagnostic only. Natural mode does not select another worker plan;
++     * this path never triggers mode 2's early Bass B, Chicago or BREAK. */
++    unsigned authored_selector = 0u;
++#if defined(DNBOX_DIAG_S1_ROUTE_SELECTOR) && DNBOX_DIAG_S1_ROUTE_SELECTOR && ENG_SECOND_SYNTH_PEER
++    authored_selector = eng_diag_s1_route;
++#endif
++    if (authored_808_prefix_admitted(m, n, d808.tom[0].active, d808.tom[1].active,
++                                    original_bass[0].kind == ORIGINAL_SOUND_SYNTHONE &&
++                                    original_bass[1].kind == ORIGINAL_SOUND_SYNTHONE,
++                                    authored_selector)) {
+         eng_808_reverse_prefix = D8_LANES_BODY | (1u << 2);
+         eng_808_split = 3u;
+     }

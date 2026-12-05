@@ -1,0 +1,143 @@
+--- a/crates/fm1-core/src/lib.rs
++++ b/crates/fm1-core/src/lib.rs
+@@ -117,6 +117,7 @@
+     #[inline(always)]
+     fn fetch_cost(&mut self, _pc: u32) {}
+     /// Passive observer at the instruction boundary; no effect on emulated state or time.
++    fn trace_op_charge(&mut self, _pc: u32, _ticks: u32) {}
+     fn trace_span_boundary(&mut self, _pc: u32, _rets: u32, _sp: u32, _arg0: u32) {}
+ }
+ 
+@@ -975,7 +976,9 @@
+                     n += 1;
+                     if COST {
+                         let at = next_pc - op.len as u32;
+-                        bus.add_ticks((op_cost8(&op.fast, op.len, pc != next_pc, pc < at) - 1) as u64);
++                        let cost = op_cost8(&op.fast, op.len, pc != next_pc, pc < at);
++                        bus.trace_op_charge(at, cost);
++                        bus.add_ticks((cost - 1) as u64);
+                     }
+                 } else {
+                     sync!();
+@@ -999,12 +1002,22 @@
+                                 let mid = at + hlen as u32;
+                                 if k >= 2 {
+                                     bus.fetch_cost(mid);
+-                                    op_cost8(&head, hlen, false, false) + op_cost8(&tail, op.len - hlen, pc != next_pc, pc < mid)
++                                    let head_cost = op_cost8(&head, hlen, false, false);
++                                    let tail_cost = op_cost8(&tail, op.len - hlen, pc != next_pc, pc < mid);
++                                    bus.trace_op_charge(at, head_cost);
++                                    bus.trace_op_charge(mid, tail_cost);
++                                    head_cost + tail_cost
+                                 } else {
+-                                    op_cost8(&head, hlen, pc != mid, pc < at)
++                                    let cost = op_cost8(&head, hlen, pc != mid, pc < at);
++                                    bus.trace_op_charge(at, cost);
++                                    cost
+                                 }
+                             }
+-                            f => op_cost8(&f, op.len, pc != next_pc, pc < at),
++                            f => {
++                                let cost = op_cost8(&f, op.len, pc != next_pc, pc < at);
++                                bus.trace_op_charge(at, cost);
++                                cost
++                            },
+                         };
+                         bus.add_ticks(c.saturating_sub(k) as u64);
+                     }
+@@ -1508,6 +1521,7 @@
+             (None, Some((name, raw))) => named_cost8(name, raw, taken),
+             (None, None) => if taken { 42 } else { 8 },
+         };
++        bus.trace_op_charge(pc, c);
+         bus.add_ticks(c.saturating_sub(1) as u64);
+         Ok(())
+     }
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -37,13 +37,15 @@
+     windows: Vec<(u64, u64)>,
+     core1_service: u64,
+     xip_service: [u64; 2],
++    op_cost: Option<std::collections::BTreeMap<u32, (u64, u64)>>,
++    op_scope_count: usize,
+ }
+ impl TimingWatch {
+     fn env() -> Option<Self> {
+         let path = std::env::var_os("DNBOX_TIMING_MAP")?;
+         let map = std::fs::read_to_string(path).unwrap();
+         let mut watch = Self { spans: Default::default(), open: [None; 2], pc: Vec::new(), stores: Vec::new(), windows: Vec::new(),
+-                               core1_service: 0, xip_service: [0; 2] };
++                               core1_service: 0, xip_service: [0; 2], op_cost: None, op_scope_count: 0 };
+         for line in map.lines().filter(|line| !line.is_empty() && !line.starts_with('#')) {
+             let fields: Vec<_> = line.split_whitespace().collect();
+             match fields[0] {
+@@ -54,11 +56,16 @@
+                     assert!(core < 2);
+                     watch.spans.insert((core, u32::from_str_radix(fields[2], 16).unwrap()));
+                 },
++                "opcost" => { assert!(watch.op_cost.replace(Default::default()).is_none()); },
+                 "ticks" => watch.windows.push((fields[1].parse::<u64>().unwrap(),
+                                                fields[2].parse::<u64>().unwrap())),
+                 _ => panic!("invalid timing watch line"),
+             }
+         }
++        if watch.op_cost.is_some() {
++            assert!(watch.spans.len() == 1 && watch.spans.iter().all(|&(core,_)| core == 1));
++            assert!(watch.windows.len() == 1 && watch.windows[0].0 < watch.windows[0].1);
++        }
+         watch.pc.sort_unstable();
+         watch.stores.sort_unstable();
+         Some(watch)
+@@ -73,11 +80,18 @@
+         if let Some(frame) = self.open[core] {
+             if frame.rets == pc && frame.sp == sp {
+                 self.open[core] = None;
++                if core == 1 && self.op_cost.is_some() { self.op_scope_count += 1; }
+                 eprintln!("span {} {:08x} {} {} {} {} {} {}",
+                           core, frame.pc, frame.wall, now, service - frame.service,
+                           self.xip_service[core] - frame.flash, u8::from(self.active(now)), frame.arg0);
+             }
+         }
++        if core == 1 && self.open[1].is_none() && self.windows.len() == 1 && now >= self.windows[0].1 {
++            if let Some(costs) = self.op_cost.take() {
++                eprintln!("op-scope {} {}", self.op_scope_count, costs.len());
++                for (at, (count, ticks)) in costs { eprintln!("op-charge {at:08x} {count} {ticks}"); }
++            }
++        }
+         if self.active(now) && self.spans.contains(&(core, pc)) {
+             if self.open[core].is_some() {
+                 eprintln!("span-overlap {} {:08x} {}", core, pc, now);
+@@ -1390,6 +1404,20 @@
+     }
+ 
+     #[inline(always)]
++    fn trace_op_charge(&mut self, pc: u32, ticks: u32) {
++        if !self.core1_charging { return; }
++        if let Some(watch) = self.dnbox_timing_watch.as_mut() {
++            if watch.open[1].is_some() {
++                if let Some(costs) = watch.op_cost.as_mut() {
++                    let e = costs.entry(pc).or_default();
++                    e.0 += 1;
++                    e.1 += u64::from(ticks);
++                }
++            }
++        }
++    }
++
++    #[inline(always)]
+     fn trace_span_boundary(&mut self, pc: u32, rets: u32, sp: u32, arg0: u32) {
+         if let Some(watch) = self.dnbox_timing_watch.as_mut() {
+             if !watch.spans.is_empty() {
+--- a/crates/fm1-soc/src/machine.rs
++++ b/crates/fm1-soc/src/machine.rs
+@@ -91,6 +91,9 @@
+         self.budget = self.budget.saturating_sub(1 + stall);
+         self.budget == 0
+     }
++    fn trace_op_charge(&mut self, pc: u32, ticks: u32) {
++        fm1_core::Bus::trace_op_charge(&mut *self.soc, pc, ticks);
++    }
+     fn trace_span_boundary(&mut self, pc: u32, rets: u32, sp: u32, arg0: u32) {
+         fm1_core::Bus::trace_span_boundary(&mut *self.soc, pc, rets, sp, arg0);
+     }

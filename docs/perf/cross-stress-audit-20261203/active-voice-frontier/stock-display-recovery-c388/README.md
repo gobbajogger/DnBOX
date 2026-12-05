@@ -1,0 +1,15 @@
+# Pro #867+#900: why recovery did not imply less drum work
+
+This compares the stock 8 KiB and older stock-format 6 KiB display-layout images. The latter is a diagnostic, not the approved display candidate or a selectable production default. Both runs use the same input/project and cadence. With 12 held voices, 8.5 seconds, both kits and BREAK, the comparison remains red: peak 12.140 ms both, XRUN 44→42, 87→84 of 669 failed independent refills, guard 1 both.
+
+PCM-derived bank fingerprint, covered bytes and retired active writes agree through edge 399, including shared earlier failures. That is not proof of identical internal state. The first divergence is a real recovery: callback 388 at edge 400 completes 11,622.867→11,603.700 µs, coverage 2,656→4,096 bytes. First candidate-only failed edge 411 is callback 399 moving a slot earlier; baseline misses edge 412 on the same callback. Candidate callback 399 is 8.467 µs faster, not a new refractory workload. Callback 400 is genuinely slower, after the streams already diverged.
+
+For c388 we reran three passive captures **per image** (mailbox, first-span prefix through 909 completion, and 909 completion through 808 completion). All six reproduced their respective exact full score, PCM/DMA/RAM/NOR, with no emulator flash erases/programs. No device was accessed.
+
+* The 909→808 marker interval is 263.761→242.577 µs, initially suggesting less cymbal/cowbell work. Both images incurred the same interval XIP miss counts, 17/4 (C0/C1), so an XIP difference in that interval does not explain it.
+* Join the disjoint charged prefix and interval windows. The peer's cymbal sustain, cowbell, oscillator bank, high-pass, lane mixing and gain glide charges are now identical. Those charges moved across the marker rather than being removed. Total peer charge still decreases 14.532 µs across the measured union; 10.464 µs of that is mapped controller traffic and 2.632 µs kit-level mix. Prefix XIP counts actually increase 47→48 on the peer. A different amount of controller activity can follow different timing; it is not proof that Bluetooth caused the recovery, and it is not grounds to cut a feature.
+* Mailbox job 1703 begins 6,729→603 ticks after publication, around 2.13 µs earlier. This probe does not include its ACK and cannot isolate publication as cause of the recovery.
+
+The evidence rejects banking this favorable edge as removed DSP cost or interpreting the first shifted fail as a newly slower callback. Retain the recovered edge and subsequent phase change as separate observations; leave settings/defaults unchanged. Follow-up should compare similarly matched pre-divergence event frames before crediting a timing change. No release improvement or hardware result claimed.
+
+`kit388-combined.json` contains charged base instructions by core and function (do not sum cores as wall time). `kit388-witness.json` pins all six archived observer artifacts and strict baseline receipts. The standalone combiner consumes same-image source totals from the two disjoint trace windows.

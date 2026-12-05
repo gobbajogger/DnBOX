@@ -20,6 +20,13 @@ int main(int argc, char **argv)
     const int six_held = atoi(argv[6]);
     const int preset = atoi(argv[7]);
     assert(preset > 0 && preset <= 906);
+    const char *preset_b_input = getenv("DNBOX_FIXTURE_PRESET_B");
+    const int preset_b = preset_b_input ? atoi(preset_b_input) : preset;
+    assert(preset_b > 0 && preset_b <= 906);
+    const char *arp_input = getenv("DNBOX_FIXTURE_AUTHORED_ARP");
+    const int own_arp = arp_input && !strcmp(arp_input, "1");
+    assert(!own_arp || six_held); /* Leave sequencer roots empty; feed both lanes by MIDI. */
+
     FILE *pack_file = fopen(argv[5], "rb");
     assert(pack_file);
     static uint8_t pack[85380];
@@ -41,7 +48,7 @@ int main(int argc, char **argv)
     for (unsigned parameter = 60; parameter <= 114; ++parameter)
         (void)engine_arp_from_s1(&authored_arp, parameter, parameters[parameter]);
     authored_arp.on = !six_held; /* The six-voice scene holds direct MIDI keys. */
-    printf("stored preset %d, factory pack index %u, name %s, ARP on=%u, delay=%g mix=%g, Room=%g mix=%g\n",
+    if (!own_arp) printf("stored preset %d, factory pack index %u, name %s, ARP on=%u, delay=%g mix=%g, Room=%g mix=%g\n",
         preset, program, s1_part_program_name(program), authored_arp.on,
         parameters[S1C_P_DLON], parameters[S1C_P_DLMIX], parameters[S1C_P_RVON], parameters[S1C_P_RVMIX]);
     assert(authored_arp.on == !six_held);
@@ -52,17 +59,32 @@ int main(int argc, char **argv)
         int32_t buffer[512];
         const int synthone = kind[voice] == ORIGINAL_SOUND_SYNTHONE;
         const unsigned first_note = synthone ? 48u : 60u;
-        assert(engine_bass_select_preset(voice, kind[voice], synthone ? preset : 0, &proj.sound) == 0);
+        const int selected = voice ? preset_b : preset;
+        assert(engine_bass_select_preset(voice, kind[voice], synthone ? selected : 0, &proj.sound) == 0);
         for (int i = 0; i < 1000 && engine_bass_preset_pending(voice); ++i)
             engine_render(buffer, 256);
         assert(!engine_bass_preset_pending(voice));
         assert(engine_bass_bank(voice) == (int)kind[voice]);
         if (synthone) {
-            assert(engine_bass_preset_index(voice) == preset);
-            assert(engine_arp_preset(voice, &authored_arp) == S1_EDIT_QUEUED);
+            assert(engine_bass_preset_index(voice) == selected);
+            engine_arp_cfg settings = authored_arp;
+            if (own_arp) {
+                /* Read each live-ARP patch's own stored route and settings. */
+                assert(original_sound_init(wet_cell, ORIGINAL_SOUND_SYNTHONE, selected));
+                assert(original_runtime_init(&wet_reference, wet_cell, 120, NULL, &arena_owner) == ORIGINAL_RUNTIME_OK);
+                const float *stored = wet_reference.dsp.synthone.e.t;
+                engine_arp_cfg_default(&settings);
+                for (unsigned parameter = 60; parameter <= 114; ++parameter)
+                    (void)engine_arp_from_s1(&settings, parameter, stored[parameter]);
+                assert(settings.on && stored[S1C_P_DLON] > 0 && stored[S1C_P_DLMIX] > 0);
+                assert(stored[S1C_P_RVON] > 0 && stored[S1C_P_RVMIX] > 0);
+                printf("lane %d preset %d, authored ARP/SEQ, name %s\n",
+                       voice, selected, s1_part_program_name(wet_reference.dsp.synthone.program));
+            }
+            assert(engine_arp_preset(voice, &settings) == S1_EDIT_QUEUED);
             engine_render(buffer, 256);
             engine_arp_settings arp;
-            assert(engine_arp_settings_read(voice, &arp) && arp.on == !six_held);
+            assert(engine_arp_settings_read(voice, &arp) && arp.on == settings.on);
         }
 
         bpart_t *part = &pat->bass[voice];
@@ -89,7 +111,7 @@ int main(int argc, char **argv)
     pat->brk.set[BRK_COMPLEX] = 0;
     if (argc == 9) {
         const int delay_send = atoi(argv[8]);
-        assert(delay_send > 0 && delay_send <= 127);
+        assert(delay_send >= 0 && delay_send <= 127);
         proj.sound.v[T_MIX][PART_909][MX_DLY] = (uint8_t)delay_send;
     }
     assert(project_save() == 0);

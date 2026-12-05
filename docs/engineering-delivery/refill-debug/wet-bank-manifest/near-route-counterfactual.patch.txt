@@ -1,0 +1,33 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -1468,6 +1468,16 @@
+                 return new;
+             }
+         }
++        static NEAR: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
++        let near = NEAR.get_or_init(|| std::env::var("FM1_DNBOX_NEAR_ROUTE").ok());
++        if let Some(order) = near.as_deref() {
++            let r = |x| self.ram.read32(x - RAM_BASE);
++            let (cb, busy, frame, job) = (r(0x01c7c0dc), r(0x01c7c0e8), r(0x01c3b868), r(0x01c3b8f0));
++            if let Some(new) = dnbox_pair4_route::choose_near(order, self.core1_charging, pc, cb, busy, frame, job, mask) {
++                eprintln!("dnbox-near-intervention,{},{pc:08x},{cb},{frame},{job},{mask},{new}", self.periph.cycles);
++                return new;
++            }
++        }
+         static OLD: std::sync::OnceLock<Option<u32>> = std::sync::OnceLock::new();
+         let Some(expected) = *OLD.get_or_init(|| {
+             let m=std::env::var("FM1_DNBOX_909_ONSET_SWAP").ok()?.parse::<u32>().ok()?;
+--- a/crates/fm1-soc/src/dnbox_pair4_route.rs
++++ b/crates/fm1-soc/src/dnbox_pair4_route.rs
+@@ -6,3 +6,11 @@
+         && in_audio == 1 && frame == 185088 && job == 1048064 && mask == 10)
+         .then_some(6)
+ }
++
++// Companion counterfactuals with their own measured callback and pinned fixture.
++pub(crate) fn choose_near(order: &str, peer: bool, pc: u32, callback: u32,
++                         in_audio: u32, frame: u32, job: u32, mask: u32) -> Option<u32> {
++    (!peer && matches!(pc, 0x0200d130 | 0x01c14fb0) && in_audio == 1 && job == 1048064
++        && mask == 10 && matches!((order, callback, frame),
++           ("17-346", 364, 186368) | ("346-17", 363, 185856))).then_some(6)
++}
