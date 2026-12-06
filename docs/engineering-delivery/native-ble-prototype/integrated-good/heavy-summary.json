@@ -1,0 +1,582 @@
+{
+  "867-900": {
+    "legacy": {
+      "id": "legacy-867-900",
+      "peak_us": 13832,
+      "xruns": 176,
+      "guard": 1,
+      "hot_delta": 4290805376,
+      "active_score": 345,
+      "active_failed": 345,
+      "dma_refill_verified": false,
+      "dma_traced_halves": 671,
+      "dma_scored_halves": 669,
+      "dma_incomplete_refills": 352,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 176,
+      "dma_failed_edge_count": 352,
+      "dma_first_failed_edge": 320,
+      "epoch": {
+        "event": "dma_epoch",
+        "epoch": 1,
+        "reason": "arm",
+        "tick": 2050435080,
+        "enabled": true,
+        "address": 29656252,
+        "words": 1024,
+        "geometry_ok": true,
+        "prior_active_write": false,
+        "trace_gap": false
+      },
+      "midi": [
+        [
+          "4400",
+          "91 30 58"
+        ],
+        [
+          "4400",
+          "92 30 58"
+        ],
+        [
+          "4403",
+          "91 34 58"
+        ],
+        [
+          "4403",
+          "92 34 58"
+        ],
+        [
+          "4406",
+          "91 37 58"
+        ],
+        [
+          "4406",
+          "92 37 58"
+        ],
+        [
+          "4409",
+          "91 3b 58"
+        ],
+        [
+          "4409",
+          "92 3b 58"
+        ],
+        [
+          "4412",
+          "91 3e 58"
+        ],
+        [
+          "4412",
+          "92 3e 58"
+        ],
+        [
+          "4415",
+          "91 41 58"
+        ],
+        [
+          "4415",
+          "92 41 58"
+        ]
+      ],
+      "seeds": [
+        "loader",
+        "7259cc872d2a1d33baa9e173cad155410dc53f81eaabb69117333663c183f2ec",
+        "ctl",
+        "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+        "project",
+        "880582f08656213fd65cb9140b98e8cbc9f07b1dade947449d619e1dbb336e93",
+        "input",
+        "2c3630424a44e867fe46002a827b3919438d88347152da2cc2b0a5ea1e3f9fa1"
+      ],
+      "sha256": {
+        "pcm.raw": "e93ec2751f96536e9f6d5c8c491c7802731504529826ae1ecdb804b7ef315166",
+        "dma.jsonl": "c555e460f8f02017312a1c9c99c546c7cca84321615e1ef0202f59d917b6e0de",
+        "ram": "ecaf96f43f6acac8814cf04b1759f6fbf3d190ebba5e6d2ad31a3fde8320bed6",
+        "flash.bin": "2c3630424a44e867fe46002a827b3919438d88347152da2cc2b0a5ea1e3f9fa1",
+        "run.fwsc": "4b1720f65b21e0b9eaf67a0e4c20da1f2f6fc4afd63da9f79f6e9440f2e3d5b6"
+      }
+    },
+    "native": {
+      "id": "native-867-900",
+      "peak_us": 13749,
+      "xruns": 176,
+      "guard": 1,
+      "hot_delta": 0,
+      "active_score": 344,
+      "active_failed": 344,
+      "dma_refill_verified": false,
+      "dma_traced_halves": 687,
+      "dma_scored_halves": 685,
+      "dma_incomplete_refills": 351,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 176,
+      "dma_failed_edge_count": 351,
+      "dma_first_failed_edge": 337,
+      "epoch": {
+        "event": "dma_epoch",
+        "epoch": 1,
+        "reason": "arm",
+        "tick": 1493796132,
+        "enabled": true,
+        "address": 29647568,
+        "words": 1024,
+        "geometry_ok": true,
+        "prior_active_write": false,
+        "trace_gap": false
+      },
+      "midi": [
+        [
+          "4400",
+          "91 30 58"
+        ],
+        [
+          "4400",
+          "92 30 58"
+        ],
+        [
+          "4403",
+          "91 34 58"
+        ],
+        [
+          "4403",
+          "92 34 58"
+        ],
+        [
+          "4406",
+          "91 37 58"
+        ],
+        [
+          "4406",
+          "92 37 58"
+        ],
+        [
+          "4409",
+          "91 3b 58"
+        ],
+        [
+          "4409",
+          "92 3b 58"
+        ],
+        [
+          "4412",
+          "91 3e 58"
+        ],
+        [
+          "4412",
+          "92 3e 58"
+        ],
+        [
+          "4415",
+          "91 41 58"
+        ],
+        [
+          "4415",
+          "92 41 58"
+        ]
+      ],
+      "seeds": [
+        "loader",
+        "c4a7d036a6d2173860afe65bff610b51bfd52c63d9ecdd8262b899b9423c8fad",
+        "ctl",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "project",
+        "880582f08656213fd65cb9140b98e8cbc9f07b1dade947449d619e1dbb336e93",
+        "input",
+        "d013e41ba5f77fa3bafb2814f5e77bd0338ae0e7721c6d5f3121ac9e89b68ef6"
+      ],
+      "sha256": {
+        "pcm.raw": "b718cc8de3bdde09f2a99980da63562edbca7a54e6d9f59fc1bdfc06e6fdac9d",
+        "dma.jsonl": "93a1f4539ecda9f2c05b66b14caf23362dff3deee6c48083963503ee8209c90a",
+        "ram": "3e22b4d40eda5d20915992ec9670081750e46bd1135eeb5a0d5e7ce34d6647ae",
+        "flash.bin": "d013e41ba5f77fa3bafb2814f5e77bd0338ae0e7721c6d5f3121ac9e89b68ef6",
+        "run.fwsc": "e45e619174e6909a0f872a8b1eafd376d876b0243c13685bcc68fe99dfb7e95f"
+      }
+    },
+    "phaser": {
+      "id": "phaser-867-900",
+      "peak_us": 13549,
+      "xruns": 176,
+      "guard": 1,
+      "hot_delta": 0,
+      "active_score": 344,
+      "active_failed": 344,
+      "dma_refill_verified": false,
+      "dma_traced_halves": 687,
+      "dma_scored_halves": 685,
+      "dma_incomplete_refills": 351,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 176,
+      "dma_failed_edge_count": 351,
+      "dma_first_failed_edge": 337,
+      "epoch": {
+        "event": "dma_epoch",
+        "epoch": 1,
+        "reason": "arm",
+        "tick": 1493813196,
+        "enabled": true,
+        "address": 29647568,
+        "words": 1024,
+        "geometry_ok": true,
+        "prior_active_write": false,
+        "trace_gap": false
+      },
+      "midi": [
+        [
+          "4400",
+          "91 30 58"
+        ],
+        [
+          "4400",
+          "92 30 58"
+        ],
+        [
+          "4403",
+          "91 34 58"
+        ],
+        [
+          "4403",
+          "92 34 58"
+        ],
+        [
+          "4406",
+          "91 37 58"
+        ],
+        [
+          "4406",
+          "92 37 58"
+        ],
+        [
+          "4409",
+          "91 3b 58"
+        ],
+        [
+          "4409",
+          "92 3b 58"
+        ],
+        [
+          "4412",
+          "91 3e 58"
+        ],
+        [
+          "4412",
+          "92 3e 58"
+        ],
+        [
+          "4415",
+          "91 41 58"
+        ],
+        [
+          "4415",
+          "92 41 58"
+        ]
+      ],
+      "seeds": [
+        "loader",
+        "c4a7d036a6d2173860afe65bff610b51bfd52c63d9ecdd8262b899b9423c8fad",
+        "ctl",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "project",
+        "880582f08656213fd65cb9140b98e8cbc9f07b1dade947449d619e1dbb336e93",
+        "input",
+        "ffd06914df27d26ff7230b7cf046dc6f8e87a1f20ce7e380b36db8ab768ce82e"
+      ],
+      "sha256": {
+        "pcm.raw": "b718cc8de3bdde09f2a99980da63562edbca7a54e6d9f59fc1bdfc06e6fdac9d",
+        "dma.jsonl": "b633c2d163bf9b75102abdc7150850f1f2b438cbd1736793bafe992178e385a8",
+        "ram": "ba52d31191a682e06e238b6cc576e30fea4a7bc77b4af7b034b8494289c7cea0",
+        "flash.bin": "ffd06914df27d26ff7230b7cf046dc6f8e87a1f20ce7e380b36db8ab768ce82e",
+        "run.fwsc": "cab8a81535c72b1465ca484f92eb4eea004bcef2c9e88415443415642d2f80db"
+      }
+    }
+  },
+  "900-867": {
+    "legacy": {
+      "id": "legacy-900-867",
+      "peak_us": 13824,
+      "xruns": 176,
+      "guard": 1,
+      "hot_delta": 4290805376,
+      "active_score": 345,
+      "active_failed": 345,
+      "dma_refill_verified": false,
+      "dma_traced_halves": 671,
+      "dma_scored_halves": 669,
+      "dma_incomplete_refills": 352,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 176,
+      "dma_failed_edge_count": 352,
+      "dma_first_failed_edge": 320,
+      "epoch": {
+        "event": "dma_epoch",
+        "epoch": 1,
+        "reason": "arm",
+        "tick": 2050435080,
+        "enabled": true,
+        "address": 29656252,
+        "words": 1024,
+        "geometry_ok": true,
+        "prior_active_write": false,
+        "trace_gap": false
+      },
+      "midi": [
+        [
+          "4400",
+          "91 30 58"
+        ],
+        [
+          "4400",
+          "92 30 58"
+        ],
+        [
+          "4403",
+          "91 34 58"
+        ],
+        [
+          "4403",
+          "92 34 58"
+        ],
+        [
+          "4406",
+          "91 37 58"
+        ],
+        [
+          "4406",
+          "92 37 58"
+        ],
+        [
+          "4409",
+          "91 3b 58"
+        ],
+        [
+          "4409",
+          "92 3b 58"
+        ],
+        [
+          "4412",
+          "91 3e 58"
+        ],
+        [
+          "4412",
+          "92 3e 58"
+        ],
+        [
+          "4415",
+          "91 41 58"
+        ],
+        [
+          "4415",
+          "92 41 58"
+        ]
+      ],
+      "seeds": [
+        "loader",
+        "7259cc872d2a1d33baa9e173cad155410dc53f81eaabb69117333663c183f2ec",
+        "ctl",
+        "a334208b51f62bc7231ebb76a6de0dfa260033d7f7316e5b92053c540bc1d984",
+        "project",
+        "30fe84a296a60abde2bee22c4ea946baeff9a1b15a039a025fa6400847ba0757",
+        "input",
+        "240b4c530f91248907b568749808cc44c72805c91d819488d57e8dd6f8f0dcc2"
+      ],
+      "sha256": {
+        "pcm.raw": "ead764a565e4718295593bc0e74f7fe459feeabe5352d429539a372fa2945770",
+        "dma.jsonl": "31852c0688a6a1743e67a50da3cc82b83d387713901ac818f36dcc8cfa06a7f2",
+        "ram": "2b463e8e8e57d7df72f881a0a8d4cd294c6a3a05dd2d1da8c8ea40473f582296",
+        "flash.bin": "240b4c530f91248907b568749808cc44c72805c91d819488d57e8dd6f8f0dcc2",
+        "run.fwsc": "4b1720f65b21e0b9eaf67a0e4c20da1f2f6fc4afd63da9f79f6e9440f2e3d5b6"
+      }
+    },
+    "native": {
+      "id": "native-900-867",
+      "peak_us": 13782,
+      "xruns": 176,
+      "guard": 1,
+      "hot_delta": 0,
+      "active_score": 344,
+      "active_failed": 344,
+      "dma_refill_verified": false,
+      "dma_traced_halves": 687,
+      "dma_scored_halves": 685,
+      "dma_incomplete_refills": 351,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 176,
+      "dma_failed_edge_count": 351,
+      "dma_first_failed_edge": 337,
+      "epoch": {
+        "event": "dma_epoch",
+        "epoch": 1,
+        "reason": "arm",
+        "tick": 1493796132,
+        "enabled": true,
+        "address": 29647568,
+        "words": 1024,
+        "geometry_ok": true,
+        "prior_active_write": false,
+        "trace_gap": false
+      },
+      "midi": [
+        [
+          "4400",
+          "91 30 58"
+        ],
+        [
+          "4400",
+          "92 30 58"
+        ],
+        [
+          "4403",
+          "91 34 58"
+        ],
+        [
+          "4403",
+          "92 34 58"
+        ],
+        [
+          "4406",
+          "91 37 58"
+        ],
+        [
+          "4406",
+          "92 37 58"
+        ],
+        [
+          "4409",
+          "91 3b 58"
+        ],
+        [
+          "4409",
+          "92 3b 58"
+        ],
+        [
+          "4412",
+          "91 3e 58"
+        ],
+        [
+          "4412",
+          "92 3e 58"
+        ],
+        [
+          "4415",
+          "91 41 58"
+        ],
+        [
+          "4415",
+          "92 41 58"
+        ]
+      ],
+      "seeds": [
+        "loader",
+        "c4a7d036a6d2173860afe65bff610b51bfd52c63d9ecdd8262b899b9423c8fad",
+        "ctl",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "project",
+        "30fe84a296a60abde2bee22c4ea946baeff9a1b15a039a025fa6400847ba0757",
+        "input",
+        "f24874ad4d3ad63405069f6796a7208fec34819b6b24e3339497786c5b4a3144"
+      ],
+      "sha256": {
+        "pcm.raw": "b398371a5b0878bc3bf52b0f171b824a7b0e37865ae49054f4d89ae3982f2114",
+        "dma.jsonl": "00ec844069099d256504e5966f4333e3c5f69bdeff77969689b81ce4da7ba7e1",
+        "ram": "ecd768328d5d8c8bfa2187bc67d550d928a3a3c008e622d99fc893e57c146375",
+        "flash.bin": "f24874ad4d3ad63405069f6796a7208fec34819b6b24e3339497786c5b4a3144",
+        "run.fwsc": "e45e619174e6909a0f872a8b1eafd376d876b0243c13685bcc68fe99dfb7e95f"
+      }
+    },
+    "phaser": {
+      "id": "phaser-900-867",
+      "peak_us": 13578,
+      "xruns": 176,
+      "guard": 1,
+      "hot_delta": 0,
+      "active_score": 344,
+      "active_failed": 344,
+      "dma_refill_verified": false,
+      "dma_traced_halves": 687,
+      "dma_scored_halves": 685,
+      "dma_incomplete_refills": 351,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 176,
+      "dma_failed_edge_count": 351,
+      "dma_first_failed_edge": 337,
+      "epoch": {
+        "event": "dma_epoch",
+        "epoch": 1,
+        "reason": "arm",
+        "tick": 1493813196,
+        "enabled": true,
+        "address": 29647568,
+        "words": 1024,
+        "geometry_ok": true,
+        "prior_active_write": false,
+        "trace_gap": false
+      },
+      "midi": [
+        [
+          "4400",
+          "91 30 58"
+        ],
+        [
+          "4400",
+          "92 30 58"
+        ],
+        [
+          "4403",
+          "91 34 58"
+        ],
+        [
+          "4403",
+          "92 34 58"
+        ],
+        [
+          "4406",
+          "91 37 58"
+        ],
+        [
+          "4406",
+          "92 37 58"
+        ],
+        [
+          "4409",
+          "91 3b 58"
+        ],
+        [
+          "4409",
+          "92 3b 58"
+        ],
+        [
+          "4412",
+          "91 3e 58"
+        ],
+        [
+          "4412",
+          "92 3e 58"
+        ],
+        [
+          "4415",
+          "91 41 58"
+        ],
+        [
+          "4415",
+          "92 41 58"
+        ]
+      ],
+      "seeds": [
+        "loader",
+        "c4a7d036a6d2173860afe65bff610b51bfd52c63d9ecdd8262b899b9423c8fad",
+        "ctl",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "project",
+        "30fe84a296a60abde2bee22c4ea946baeff9a1b15a039a025fa6400847ba0757",
+        "input",
+        "ff6a53b090a0c0fc06a2558e32db7a936c53e1e290b60be2e2aa38d07756125c"
+      ],
+      "sha256": {
+        "pcm.raw": "b398371a5b0878bc3bf52b0f171b824a7b0e37865ae49054f4d89ae3982f2114",
+        "dma.jsonl": "ec51a220a38bdd8154d7ba17c3fd107713678734844ca15a32e9f3ecf80e8dec",
+        "ram": "41f0f6fabf47affa9e074066259dcde773778b4ed2b717f8ea13eac527b8f409",
+        "flash.bin": "ff6a53b090a0c0fc06a2558e32db7a936c53e1e290b60be2e2aa38d07756125c",
+        "run.fwsc": "cab8a81535c72b1465ca484f92eb4eea004bcef2c9e88415443415642d2f80db"
+      }
+    }
+  }
+}

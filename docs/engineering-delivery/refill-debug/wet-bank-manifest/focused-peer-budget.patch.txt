@@ -1,0 +1,92 @@
+--- a/crates/fm1-soc/src/machine.rs
++++ b/crates/fm1-soc/src/machine.rs
+@@ -710,7 +710,34 @@
+ /// cpu0 would get it. Returns the instructions run, `cycles` at most (a stretch may run on a
+ /// little past them) and 2^20 at most: what a run that used all of those was due beyond them is
+ /// counted in `Soc::core1_dropped` and not run.
++fn dnbox_peer_budget_window(soc: &Soc) -> bool {
++    static W: std::sync::OnceLock<Option<crate::dnbox_scope_window::ScopeWindow>> = std::sync::OnceLock::new();
++    let w=W.get_or_init(|| std::env::var("FM1_DNBOX_PEER_BUDGET").ok()
++        .and_then(|v| crate::dnbox_scope_window::ScopeWindow::parse(&v)));
++    let Some(w)=w.as_ref() else { return false; };
++    let r=|a|soc.ram.read32(a-RAM_BASE);
++    (w.first_tick..w.last_tick).contains(&soc.periph.cycles) &&
++        r(0x01c7c0dc)==w.end_callback-1 && r(0x01c7c0e8)==1 &&
++        r(0x01c3b868)==194816 && r(0x01c3b8f4)<2
++}
+ pub fn run_cpu1(c1: &mut Cpu, soc: &mut Soc, cycles: u64, until: Option<Wait>) -> Result<u64, String> {
++    let scope=dnbox_peer_budget_window(soc);
++    if scope {
++        eprintln!("dnbox-peer-budget,enter,{},{cycles},{},{:08x},{},{},{}",
++            soc.periph.cycles,soc.core1_debt,c1.pc,soc.ram.read32(0x01c3b8f4-RAM_BASE),
++            soc.ram.read8(0x01c3b5f1-RAM_BASE),until.is_some() as u8);
++    }
++    let result=run_cpu1_body(c1,soc,cycles,until,scope);
++    if scope {
++        if let Ok(used)=result.as_ref() {
++            eprintln!("dnbox-peer-budget,leave,{},{used},{},{:08x},{},{}",
++                soc.periph.cycles,soc.core1_debt,c1.pc,soc.ram.read32(0x01c3b8f4-RAM_BASE),
++                soc.ram.read8(0x01c3b5f1-RAM_BASE));
++        }
++    }
++    result
++}
++fn run_cpu1_body(c1: &mut Cpu, soc: &mut Soc, cycles: u64, until: Option<Wait>, scope: bool) -> Result<u64, String> {
+     if soc.core_paused(1) || soc.reset_due() || soc.cpu1_fault.is_some() {
+         return Ok(0);
+     }
+@@ -735,14 +762,15 @@
+         }
+     }
+     soc.core1_charging = true;
+-    let r = run_cpu1_in(c1, soc, cycles, probe, until);
++    let r = run_cpu1_in(c1, soc, cycles, probe, until, scope);
+     soc.core1_charging = false;
+     r
+ }
+ 
+-fn run_cpu1_in(c1: &mut Cpu, soc: &mut Soc, cycles: u64, probe: (u32, [u32; 16], u32), until: Option<Wait>) -> Result<u64, String> {
++fn run_cpu1_in(c1: &mut Cpu, soc: &mut Soc, cycles: u64, probe: (u32, [u32; 16], u32), until: Option<Wait>, scope: bool) -> Result<u64, String> {
+     let budget = cycles.min(1 << 20);
+     let mut left = budget;
++    let mut stopped = "spent";
+     // first a block at a time, looking for the way back to where it started (a polling loop
+     // goes round in well under this); then, busy, in big stretches. With cpu0 spinning on what
+     // it holds, no probing and no stretch: a run that releases the hardware lock ends at the
+@@ -806,27 +834,36 @@
+         probing = probing.saturating_sub(k);
+         // (first: a wait set by the step just made is for this run to take, whatever else ends it)
+         if soc.waits[1].take().is_some() {
++            stopped = "lock";
+             break; // spinning on a lock cpu0 holds: cpu0's slice is next
+         }
+         if soc.reset_due() {
++            stopped = "reset";
+             break; // (cpu1 wrote PR_PWR: `Core1Bus::stop_at_reset`)
+         }
+         if soc.cpu1_idle {
++            stopped = "idle";
+             break; // asleep (`Core1Bus::idle`)
+         }
+         if std::mem::take(&mut soc.periph.core1_polls) {
++            stopped = "timer4";
+             break; // polling TIMER4, which stands still while core 1 runs
+         }
+         if c1.pc == probe.0 && c1.sp == probe.2 && c1.regs == probe.1 {
++            stopped = "same_pc_state";
+             break; // polling with nothing to do
+         }
+         if until.is_some_and(|w| !soc.still_waits(0, w)) {
++            stopped = "release";
+             break; // cpu0 would get what it spins on now: back to it
+         }
+     }
+     // (a run that used its whole budget, cut by the cap: the rest of what it was due is not run)
+     if left == 0 {
+         soc.core1_dropped += cycles - budget;
++    }
++    if scope {
++        eprintln!("dnbox-peer-budget,body,{},{budget},{left},{stopped}", soc.periph.cycles);
+     }
+     Ok(budget - left)
+ }

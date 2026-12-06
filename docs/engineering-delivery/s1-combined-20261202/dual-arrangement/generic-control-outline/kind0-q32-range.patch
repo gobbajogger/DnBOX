@@ -1,0 +1,19 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -363,7 +363,16 @@
+      * that half, the original rounded shifted phase is in [1/4,3/4],
+      * so its edge has no correction. Both inclusions hold at dt=1/4.
+      * Keep the exact original ordering when edges can overlap. */
++#if DNBOX_DIAG_S1_KIND0_Q32_RANGE && DNBOX_DIAG_S1_DIRECT_KIND0
++    /* The only caller forms t from uint32_t phase times 2^-32. Its
++     * binary32 range is [0,1], including rounding up at the wrap.
++     * Positive dt inherits monotonic bit order; negative zero takes
++     * the unchanged two-edge fallback, also yielding signed-zero-free
++     * correction for this phase range. */
++    if (((s1c_fb){.f = dt}).u <= UINT32_C(0x3e800000)) {
++#else
+     if (dt >= 0.0f && dt <= 0.25f && t >= 0.0f && t <= 1.0f) {
++#endif
+         if (t >= 0.25f && t <= 0.75f) sq += square_shift_blep(t, dt);
+         else sq -= blep(t, dt);
+     } else {

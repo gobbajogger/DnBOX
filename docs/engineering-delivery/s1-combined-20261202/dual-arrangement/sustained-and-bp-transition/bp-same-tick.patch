@@ -1,0 +1,77 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -526,6 +526,9 @@
+ #define S1_GENERIC_MORPH_CACHE 1
+ #endif
+ 
++#if DNBOX_DIAG_S1_BP_SAME_TICK && !(S1_GENERIC_MORPH_CACHE && DNBOX_S1_WORK_SPLIT)
++#error "BP same-tick reuse requires the generic owner and worker admission guard"
++#endif
+ #if S1_GENERIC_MORPH_CACHE
+ enum { R_LPITCH=3, R_LDET=6, R_LFM=9, R_LMIX=12, R_LRES=15, R_LCUT=18,
+        R_LFENV=21, R_LDEC=24, R_LNOISE=27 };
+@@ -779,6 +782,9 @@
+ #define S1C_EDGE_FENCE(y) ((void)0)
+ #endif
+ 
++#if DNBOX_DIAG_S1_BP_SAME_TICK && defined(X0X_HOST)
++unsigned s1c_test_bp_same_tick_hits;
++#endif
+ static inline __attribute__((always_inline)) void voice_update_controls(s1c *s, s1c_voice *v,
+                                                                         int prepared, int mono, int ft)
+ {
+@@ -876,6 +882,29 @@
+             v->folded_pole = v->kA * v->kA;
+ #endif
+     } else if (ft == 1) {
++#if DNBOX_DIAG_S1_BP_SAME_TICK
++#if DNBOX_DIAG_S1_BP_STABLE_COEFF || DNBOX_DIAG_S1_SUBPITCH_CACHE || DNBOX_DIAG_S1_KR_QUIET_PAIR || DNBOX_DIAG_S1_GENERIC_NOKR_TILE
++#error "not compatible with the separate mode-bit or reordered generic experiments"
++#endif
++        /* The serial engine visits lower slots first on this sample.
++         * An active previous voice at the freshly reset control count
++         * has already computed the same shared resonance and sample
++         * rate. In generic BP only, folded_pole is unused by audio;
++         * a negative cutoff cannot masquerade as a prepared LP pole. */
++        if (!prepared && cut >= 64.0f && (s->prepared_voice.mode_flags & 0x40000000u)) {
++            v->folded_pole = -cut;
++            const s1c_voice *prev = v == s->v ? v : v - 1;
++            if (prev != v && v->stage == 1 && prev->stage == 1 &&
++                prev->root >= 0 && prev->kc == S1C_KR &&
++                prev->folded_pole == -cut) {
++                v->ka1 = prev->ka1; v->ka4 = prev->ka4; v->ka5 = prev->ka5;
++#ifdef X0X_HOST
++                __atomic_add_fetch(&s1c_test_bp_same_tick_hits, 1u, __ATOMIC_RELAXED);
++#endif
++                return;
++            }
++        }
++#endif
+ #if DNBOX_DIAG_STEADY_VOICE
+         /* Bandpass never admits the prepared lowpass path. Reuse its
+          * scratch fields for the last exact bandwidth input and result. */
+@@ -3452,6 +3481,10 @@
+     s1u_lfo lower_lfo[S1C_COMMIT_N][2];
+ #endif
+     if (work && (n < 16 || !S1_SETUP_ENTRY(voice_controls_stable)(s, c1, c2, 3u))) work = 0;
++#if DNBOX_DIAG_S1_BP_SAME_TICK
++    if (!work && !s->prepared_voice.active && P(MONO)==0.0f && s->prepared_voice.filter_type==1)
++        s->prepared_voice.mode_flags |= 0x40000000u;
++#endif
+ #if S1C_SPLIT_NOISE
+     const int split_noise = work && P(NOISEV) != 0.0f;
+     s1c_noise_jump upper_jump;
+@@ -4138,6 +4171,13 @@
+ #endif
+     }
+ #endif
++#if DNBOX_DIAG_S1_BP_SAME_TICK
++    if (!s->prepared_voice.active && (s->prepared_voice.mode_flags & 0x40000000u)) {
++        for (unsigned i=0;i<S1C_VOICES;i++)
++            if (s->v[i].folded_pole <= -64.0f) s->v[i].folded_pole = 0.0f;
++        s->prepared_voice.mode_flags &= ~0x40000000u;
++    }
++#endif
+ #if DNBOX_DIAG_S1_LATE_FOLD
+     s->prepared_voice.late_fold_frames = 0;
+ #endif

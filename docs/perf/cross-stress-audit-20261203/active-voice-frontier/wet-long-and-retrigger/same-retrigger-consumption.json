@@ -1,0 +1,448 @@
+{
+  "tag33": {
+    "events": [
+      {
+        "tick": 19056998963,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f249909",
+        "mi_read": 36,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057172669,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f269909",
+        "mi_read": 37,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057188513,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f299909",
+        "mi_read": 38,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057216678,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f249a09",
+        "mi_read": 39,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057294810,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f269a09",
+        "mi_read": 40,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057342027,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f299a09",
+        "mi_read": 41,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057379086,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f2e9909",
+        "mi_read": 42,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057399550,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f2e9a09",
+        "mi_read": 43,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057442201,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f2d9909",
+        "mi_read": 44,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057458398,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f329909",
+        "mi_read": 45,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057474595,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f259909",
+        "mi_read": 46,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057483905,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f2d9a09",
+        "mi_read": 47,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057511380,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f329a09",
+        "mi_read": 48,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057538839,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f259a09",
+        "mi_read": 49,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057600625,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f279909",
+        "mi_read": 50,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057608423,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f319909",
+        "mi_read": 51,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057617831,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f339909",
+        "mi_read": 52,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057627255,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f279a09",
+        "mi_read": 53,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057656412,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f389a09",
+        "mi_read": 54,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057679367,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f319a09",
+        "mi_read": 55,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057723979,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f2a9909",
+        "mi_read": 56,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057737275,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f2a9a09",
+        "mi_read": 57,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057760368,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f2e9909",
+        "mi_read": 58,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057771232,
+        "half": 414,
+        "seq": 211968,
+        "render_cursor": 211968,
+        "packet": "7f2e9a09",
+        "mi_read": 59,
+        "mi_write": 60
+      }
+    ],
+    "observed_dma_sha": "8e47200cc94bffd7247f405d8f1d9e2e73b3780d07db9475202524e78b7c990e",
+    "observed_pcm_sha": "f669b8770168d6f1a87f88723d467b81eb6ea3c0a8c29ca5a96654a3b84e5aa5",
+    "observed_ram_sha": "41056fd7eaa7287f15f7dd72c2a8a0bfe3324912db8a431aef126635ac24abc9"
+  },
+  "linear": {
+    "events": [
+      {
+        "tick": 19056969724,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f249909",
+        "mi_read": 36,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057153737,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f269909",
+        "mi_read": 37,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057172688,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f299909",
+        "mi_read": 38,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057196760,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f249a09",
+        "mi_read": 39,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057275599,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f269a09",
+        "mi_read": 40,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057325923,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f299a09",
+        "mi_read": 41,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057361289,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f2e9909",
+        "mi_read": 42,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057392994,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f2e9a09",
+        "mi_read": 43,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057433018,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f2d9909",
+        "mi_read": 44,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057449922,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f329909",
+        "mi_read": 45,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057466826,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f259909",
+        "mi_read": 46,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057479243,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f2d9a09",
+        "mi_read": 47,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057507425,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f329a09",
+        "mi_read": 48,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057535591,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f259a09",
+        "mi_read": 49,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057602884,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f279909",
+        "mi_read": 50,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057611389,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f319909",
+        "mi_read": 51,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057621504,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f339909",
+        "mi_read": 52,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057631635,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f279a09",
+        "mi_read": 53,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057659099,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f389a09",
+        "mi_read": 54,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057693191,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f319a09",
+        "mi_read": 55,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057718480,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f2a9909",
+        "mi_read": 56,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057730083,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f2a9a09",
+        "mi_read": 57,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057751483,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f2e9909",
+        "mi_read": 58,
+        "mi_write": 60
+      },
+      {
+        "tick": 19057763054,
+        "half": 418,
+        "seq": 214016,
+        "render_cursor": 214016,
+        "packet": "7f2e9a09",
+        "mi_read": 59,
+        "mi_write": 60
+      }
+    ],
+    "observed_dma_sha": "13ac507f4bc835b117bd833b91534722157b85fdf722179515f4a2b20cc7f89f",
+    "observed_pcm_sha": "93ccfd5bc2266dd3e9c000a37da2550c026675fae9935d0f0c4b8ef78ae86ef4",
+    "observed_ram_sha": "7b514a1322dcccb40c04160fc82b2c413f07bd569c665677ea32479cf8069ffa"
+  }
+}

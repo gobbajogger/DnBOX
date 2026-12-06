@@ -1,0 +1,20 @@
+raw reconnect log sha256 2db7926e90402c975323bbc49620f55883ac17760faf787814a5d4404388bbff
+DnBOX native BLE emulator SRAM fixture applied
+watch 377640241: 0x0203a7ea sp=1c7bf54 rets=203f6e2 [58309119 58309119 203f6da 8000 58309119 1c04cec 1c03ac8 1c51ae0 0 3 1 583091 8 9 1 0]
+watch 616284336: 0x0203a7ea sp=1c7bf54 rets=203f6e2 [64249919 64249919 203f6da 0 64249919 1c04cec 1c03ac8 1c51ae0 1 7 2 642499 8 9 1 0]
+watch 659520316: 0x0203a7ea sp=1c7bf54 rets=203f6e2 [248918 248918 203f6da 1 248918 1c04cec 1c03ac8 1c51ae0 2 7 3 2489 8 8 1 0]
+BLE engine: EngineStats { adv_events: 16, adv_pdus: 45, scan_responses: 1, connect_inds: 2, conn_events: 49, conn_events_received: 49, rx_stored: 49, rx_not_acknowledged: 0, tx_data: 32, tx_empty: 17, tx_retransmit: 0, event_irqs: 65, rx_irqs: 51, scan_windows: 0, scan_reports: 0, scan_reqs: 0, scan_responses_heard: 0, init_windows: 0, connect_inds_sent: 0, master_events: 0, master_tx_data: 0, master_tx_empty: 0, master_tx_retransmit: 0, master_rx: 0, cind_lost: 0, busy_stops: 0 }
+BLE air log: 147 packets saved to reconnect-fresh.air
+BLE run: 19248 of 44100 recorded audio frames are not silent
+  central: 0.928633 step Discover: ok 3 services, 5 characteristics, 2 descriptors
+  central: 0.988641 step Subscribe: ok write response
+  central: 1.168577 step Terminate: ok LL_TERMINATE_IND sent and acknowledged
+  central: 1.591641 step Discover: ok 3 services, 5 characteristics, 2 descriptors
+  central: 1.651649 step Subscribe: ok write response
+  central: 1.861585 step Terminate: ok LL_TERMINATE_IND sent and acknowledged
+  01c3c8c4: 19 91 30 58 10 00 00 00 19 99 24 64 18 89 24 00
+  01c3c8d4: 10 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  01c3c8e4: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  01c3c87c: 05 00 00 00 05 00 00 00
+  01c3c880: 05 00 00 00
+diagnose: instruction limit 1200000000 reached

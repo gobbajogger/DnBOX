@@ -1,0 +1,116 @@
+{
+  "clock_ticks_per_us": 2880,
+  "threshold_us": 760,
+  "e484_p656_627": {
+    "half": 400,
+    "raw_log_sha256": "8051e4ddcddda12587c8d13d315510e9fde060184245b178408763a9c53a5cf5",
+    "spans": [
+      {
+        "job": 1763,
+        "frames": 20,
+        "strict_certified_extra_capacity_ticks": 0,
+        "ready_before_wait_lower": 18,
+        "ready_before_wait_upper": 19,
+        "after_wait_join_wall_upper": 172905,
+        "after_wait_non_room_dry_elapsed_upper": 35884,
+        "room_certainly_subtracted_from_dry_domain": 0,
+        "stage3_to_wait_baseline_busy_unknown": 59312,
+        "speculative_cap_if_stage3_to_wait_were_free": 95196,
+        "a_backend_return_to_wait_busy_unknown": null,
+        "speculative_cap_if_a_return_to_wait_were_free": null,
+        "gross_entire_non_room_dry_elapsed_cap": 902303
+      },
+      {
+        "job": 1764,
+        "frames": 236,
+        "strict_certified_extra_capacity_ticks": 0,
+        "ready_before_wait_lower": 210,
+        "ready_before_wait_upper": 210,
+        "after_wait_join_wall_upper": 2674193,
+        "after_wait_non_room_dry_elapsed_upper": 1036861,
+        "room_certainly_subtracted_from_dry_domain": 0,
+        "stage3_to_wait_baseline_busy_unknown": 131291,
+        "speculative_cap_if_stage3_to_wait_were_free": 1168152,
+        "a_backend_return_to_wait_busy_unknown": null,
+        "speculative_cap_if_a_return_to_wait_were_free": null,
+        "gross_entire_non_room_dry_elapsed_cap": 9812105
+      },
+      {
+        "job": 1766,
+        "frames": 256,
+        "strict_certified_extra_capacity_ticks": 0,
+        "ready_before_wait_lower": 229,
+        "ready_before_wait_upper": 229,
+        "after_wait_join_wall_upper": 2870572,
+        "after_wait_non_room_dry_elapsed_upper": 1104668,
+        "room_certainly_subtracted_from_dry_domain": 0,
+        "stage3_to_wait_baseline_busy_unknown": 137969,
+        "speculative_cap_if_stage3_to_wait_were_free": 1242637,
+        "a_backend_return_to_wait_busy_unknown": null,
+        "speculative_cap_if_a_return_to_wait_were_free": null,
+        "gross_entire_non_room_dry_elapsed_cap": 10658171
+      }
+    ],
+    "proven_gain_lower_us": 0,
+    "late_only_optimistic_upper_us": 756.0461805555556,
+    "late_only_threshold_760": "excluded",
+    "early_redistribution": "unresolved: no exclusive per-voice durations, exact control operands or measured earlier idle and destination charge",
+    "earlier_capacity_disclaimer": "stage3\u2192wait is not proven free; non-Room includes Delay and state work; do not sum parallel lanes"
+  },
+  "half348_p657_900": {
+    "half": 348,
+    "raw_log_sha256": "8ffc1f4b935730608fc55ca1418fdadc49163a6d697315df7fe34e0e1ba2f432",
+    "spans": [
+      {
+        "job": 1501,
+        "frames": 184,
+        "strict_certified_extra_capacity_ticks": 0,
+        "ready_before_wait_lower": null,
+        "ready_before_wait_upper": null,
+        "after_wait_join_wall_upper": 1353612,
+        "after_wait_non_room_dry_elapsed_upper": 1096225,
+        "room_certainly_subtracted_from_dry_domain": 155318,
+        "stage3_to_wait_baseline_busy_unknown": null,
+        "speculative_cap_if_stage3_to_wait_were_free": null,
+        "a_backend_return_to_wait_busy_unknown": 233211,
+        "speculative_cap_if_a_return_to_wait_were_free": 1320452,
+        "gross_entire_non_room_dry_elapsed_cap": 6859903
+      },
+      {
+        "job": 1503,
+        "frames": 72,
+        "strict_certified_extra_capacity_ticks": 0,
+        "ready_before_wait_lower": null,
+        "ready_before_wait_upper": null,
+        "after_wait_join_wall_upper": 561192,
+        "after_wait_non_room_dry_elapsed_upper": 431814,
+        "room_certainly_subtracted_from_dry_domain": 48258,
+        "stage3_to_wait_baseline_busy_unknown": null,
+        "speculative_cap_if_stage3_to_wait_were_free": null,
+        "a_backend_return_to_wait_busy_unknown": 273169,
+        "speculative_cap_if_a_return_to_wait_were_free": 666972,
+        "gross_entire_non_room_dry_elapsed_cap": 2716031
+      },
+      {
+        "job": 1505,
+        "frames": 256,
+        "strict_certified_extra_capacity_ticks": 0,
+        "ready_before_wait_lower": null,
+        "ready_before_wait_upper": null,
+        "after_wait_join_wall_upper": 1674267,
+        "after_wait_non_room_dry_elapsed_upper": 1351166,
+        "room_certainly_subtracted_from_dry_domain": 203554,
+        "stage3_to_wait_baseline_busy_unknown": null,
+        "speculative_cap_if_stage3_to_wait_were_free": null,
+        "a_backend_return_to_wait_busy_unknown": 495231,
+        "speculative_cap_if_a_return_to_wait_were_free": 1760806,
+        "gross_entire_non_room_dry_elapsed_cap": 9475492
+      }
+    ],
+    "proven_gain_lower_us": 0,
+    "late_only_optimistic_upper_us": 999.7239583333334,
+    "late_only_threshold_760": "unresolved",
+    "early_redistribution": "unresolved: no exclusive per-voice durations, exact control operands or measured earlier idle and destination charge",
+    "earlier_capacity_disclaimer": "stage3\u2192wait is not proven free; non-Room includes Delay and state work; do not sum parallel lanes"
+  }
+}

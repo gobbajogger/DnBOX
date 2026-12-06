@@ -1,0 +1,53 @@
+envcold pro
+114bb696a9795efa623c4dff1749c1efb7da0796afb101f45cb5cdeb651509da  envcold/build/nightly-direct-pro/smk37/x0x.elf
+598106264fef3c15fafeb944a4a2ac472587b63d310781bd2296a9d4d02d69da  envcold/build/nightly-direct-pro/smk37/x0x.bin
+Permanent code 50716 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6949 independently decoded relative transfers
+02006b68 0000021c t voice_generic_env_slow
+02006d84 0000039a t shape_morph
+0200711e 00000464 t osc_pair
+02007582 00000748 t voice_run_generic
+directkind0 pro
+d4a91f0ff6536003938c8bb00242bbecc6b1af1e33cbc47d40c503ec1a223ae2  directkind0/build/nightly-direct-pro/smk37/x0x.elf
+9cd5a5629e6d1085cdd3ead8b0b0c81313479f93d31c12e779808a63333e2773  directkind0/build/nightly-direct-pro/smk37/x0x.bin
+Permanent code 51116 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6973 independently decoded relative transfers
+02006b58 000001dc t shape_morph
+02006d34 000007da t osc_pair
+0200750e 0000094e t voice_run_generic
+envcold elite
+9c821c41f5747c4d75a99f596b90c4c745c155b4332ac36830c89accc41b4f76  envcold/build/nightly-direct-elite/smk37-elite/x0x.elf
+18e0cd6f136051bbc0f92a0f5a820c6672433ccda4565cc805dea7b1c9c98b44  envcold/build/nightly-direct-elite/smk37-elite/x0x.bin
+Permanent code 50716 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6949 independently decoded relative transfers
+02006b68 0000021c t voice_generic_env_slow
+02006d84 0000039a t shape_morph
+0200711e 00000464 t osc_pair
+02007582 00000748 t voice_run_generic
+onsetmix elite
+e636dd303992a9f1f2dee9161628d4c991c73cd63ddedd927373065f97011d2f  onsetmix/build/nightly-direct-elite/smk37-elite/x0x.elf
+445705a5024d34f3fb0b580c20e4132a8f0e6276ac6592dba83d778a659a8fa9  onsetmix/build/nightly-direct-elite/smk37-elite/x0x.bin
+Permanent code 51156 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6977 independently decoded relative transfers
+02006b68 0000021c t voice_generic_env_slow
+02006d84 000001dc t shape_morph
+02006f60 000007da t osc_pair
+0200773a 00000748 t voice_run_generic
+onsetmix pro
+b39c2e0d1894dc065c798185d9e2771c2511942b594bf683835c8e9d91f90ac6  onsetmix/build/nightly-direct-pro/smk37/x0x.elf
+ee14c4c2b24e4f7909b4bdc4aac77bb9b21110ef9f531a7c4673cd2f6a879499  onsetmix/build/nightly-direct-pro/smk37/x0x.bin
+Permanent code 51156 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6977 independently decoded relative transfers
+02006b68 0000021c t voice_generic_env_slow
+02006d84 000001dc t shape_morph
+02006f60 000007da t osc_pair
+0200773a 00000748 t voice_run_generic
+onsetfewer pro
+251ae35f5838cba547a6aa79fa70cf58979346171aef3fb4f344606c99be5ca4  onsetfewer/build/nightly-direct-pro/smk37/x0x.elf
+ebb7fa3620b149865dbdb54bc467ca9ffc4be0fc093e624b6aa30f80332c27af  onsetfewer/build/nightly-direct-pro/smk37/x0x.bin
+Permanent code 50952 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6967 independently decoded relative transfers
+02006b68 0000021c t voice_generic_env_slow
+02006d84 000001dc t shape_morph
+02006f60 0000070e t osc_pair
+0200766e 00000748 t voice_run_generic

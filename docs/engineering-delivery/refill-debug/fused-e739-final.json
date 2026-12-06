@@ -1,0 +1,135 @@
+{
+  "scope": "existing passive paired captures at edge739",
+  "candidate_minus_control_us": {
+    "core0_job0": [
+      {
+        "start_after_previous_us": -1.2208333333333314,
+        "finish_after_previous_us": -1.220833333333303,
+        "wall_us": 0,
+        "flash_us": 0
+      },
+      {
+        "start_after_previous_us": 40.87118055555493,
+        "finish_after_previous_us": 40.0378472222219,
+        "wall_us": -0.8333333333333712,
+        "flash_us": -0.8333333333333321
+      }
+    ],
+    "core1_job1": [
+      {
+        "start_after_previous_us": 0.9465277777777885,
+        "finish_after_previous_us": 7.295138888888914,
+        "wall_us": 6.34861111111104,
+        "core1_service_us": 0.007986111110994898,
+        "flash_us": 0
+      },
+      {
+        "start_after_previous_us": 41.67256944444489,
+        "finish_after_previous_us": 35.395486111110586,
+        "wall_us": -6.277083333333167,
+        "core1_service_us": -5.86180555555552,
+        "flash_us": -5.833333333333332
+      }
+    ],
+    "core0_job2": [
+      {
+        "start_after_previous_us": -1.220833333333303,
+        "finish_after_previous_us": 17.993750000000546,
+        "wall_us": 19.214583333333394,
+        "flash_us": 1.6666666666666714
+      },
+      {
+        "start_after_previous_us": 40.03784722222281,
+        "finish_after_previous_us": 59.92986111111168,
+        "wall_us": 19.89201388888887,
+        "flash_us": -2.5
+      }
+    ],
+    "core1_job3": [
+      {
+        "start_after_previous_us": 7.295138888888914,
+        "finish_after_previous_us": 39.31111111111113,
+        "wall_us": 32.01597222222199,
+        "core1_service_us": 35.77638888888896,
+        "flash_us": 0.8333333333333321
+      },
+      {
+        "start_after_previous_us": 35.395486111110586,
+        "finish_after_previous_us": 70.64999999999964,
+        "wall_us": 35.25451388888905,
+        "core1_service_us": 35.406944444444434,
+        "flash_us": 0.8333333333333334
+      }
+    ],
+    "core0_job4": [
+      {
+        "start_after_previous_us": 17.993749999999636,
+        "finish_after_previous_us": 15.99409722222299,
+        "wall_us": -1.9996527777777757,
+        "flash_us": 0
+      },
+      {
+        "start_after_previous_us": 59.92986111111168,
+        "finish_after_previous_us": 57.92777777777701,
+        "wall_us": -2.0020833333333314,
+        "flash_us": 0
+      }
+    ]
+  },
+  "service_column_limit": "core0 span service is core1 service, not core0 own execution",
+  "metrics": [
+    {
+      "arm": "stock",
+      "peak_us": 12650,
+      "xruns": 131,
+      "load_guard": 1,
+      "failed_refills": 260,
+      "scored": 1074,
+      "execution": "sram",
+      "crashes": 0
+    },
+    {
+      "arm": "fused",
+      "peak_us": 12662,
+      "xruns": 136,
+      "load_guard": 1,
+      "failed_refills": 270,
+      "scored": 1074,
+      "execution": "sram",
+      "crashes": 0
+    },
+    {
+      "arm": "rejected-preserve-k1-k2",
+      "peak_us": 12693,
+      "xruns": 141,
+      "load_guard": 1,
+      "failed_refills": 281,
+      "scored": 1074,
+      "execution": "sram",
+      "crashes": 0
+    }
+  ],
+  "edge739_rearrangement": {
+    "event": "dma_edge",
+    "seq": 739,
+    "epoch": 1,
+    "scheduled_tick": 26750231789,
+    "observed_tick": 26750231802,
+    "retired_half": 0,
+    "active_half": 1,
+    "active_address": 29660364,
+    "bank_bytes": 4096,
+    "priming": false,
+    "geometry_ok": true,
+    "trace_gap": false,
+    "covered_bytes": 3960,
+    "first_write_tick": 26733708554,
+    "last_write_tick": 26750231748,
+    "retired_active_write": false,
+    "active_fingerprint": "da91fbcae222b061",
+    "retired_fingerprint": "d3347b86ba31785e",
+    "active_nonzero_words": 1024,
+    "retired_nonzero_words": 1024
+  },
+  "patch_sha256": "ccaa04eb4e397cda2b980f08adb03717f5569b62320e3e9862c306f887b6e918"
+}

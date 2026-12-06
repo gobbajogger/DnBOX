@@ -1,0 +1,98 @@
+{
+  ".": {
+    "columns": [
+      "Horner steps",
+      "coefficient bytes",
+      "rounding",
+      "residual bytes"
+    ],
+    "worst_each": [
+      [
+        13504,
+        [
+          2,
+          6,
+          1,
+          -1
+        ]
+      ],
+      [
+        13504,
+        [
+          2,
+          6,
+          1,
+          -1
+        ]
+      ],
+      [
+        15616,
+        [
+          0,
+          0,
+          2,
+          -1
+        ]
+      ],
+      [
+        3,
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    ],
+    "indices_with_extra_work": 2272,
+    "indices_with_less_on_all_nonzero_dimensions": 1392
+  },
+  "fixed": {
+    "columns": [
+      "Horner steps",
+      "coefficient bytes",
+      "rounding",
+      "residual bytes"
+    ],
+    "worst_each": [
+      [
+        3136,
+        [
+          1,
+          3,
+          1,
+          0
+        ]
+      ],
+      [
+        6784,
+        [
+          1,
+          4,
+          0,
+          -1
+        ]
+      ],
+      [
+        15744,
+        [
+          0,
+          0,
+          2,
+          0
+        ]
+      ],
+      [
+        3,
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    ],
+    "indices_with_extra_work": 1696,
+    "indices_with_less_on_all_nonzero_dimensions": 1360
+  }
+}

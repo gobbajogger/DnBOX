@@ -1,0 +1,28 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -3517,6 +3517,10 @@
+ #endif
+     return m;
+ }
++#if defined(DNBOX_DIAG_S1_ROUTE_SELECTOR) && DNBOX_DIAG_S1_ROUTE_SELECTOR && ENG_SECOND_SYNTH_PEER
++/* Test image only; emulator changes the byte after normal boot. */
++static volatile uint8_t eng_diag_s1_route;
++#endif
+ /* before a stretch of n frames: the split to use (sticky; idle jobs stay on core 0) */
+ static uint32_t plan_pick(uint32_t n)
+ {
+@@ -3537,6 +3541,14 @@
+          * jobs' bits so a job that starts later lands on the same core. */
+         const uint32_t synths = second_synth_peer() & ok;
+         if (synths) {
++#if defined(DNBOX_DIAG_S1_ROUTE_SELECTOR) && DNBOX_DIAG_S1_ROUTE_SELECTOR
++            const uint32_t selector = eng_diag_s1_route;
++            if (selector - 1u < 2u &&
++                synths == (1u << JB_A | 1u << JB_B) &&
++                original_bass[0].kind == ORIGINAL_SOUND_SYNTHONE &&
++                original_bass[1].kind == ORIGINAL_SOUND_SYNTHONE)
++                return (1u << JB_808 | 1u << (JB_A + selector - 1u)) & act & ok;
++#endif
+             uint32_t s, w, k, cur = eng_plan;
+             for (j = 0; j < JB_N; j++)
+                 c[j] = (act >> j & 1u) ? eng_job_cost[j] * nn / 256u : 0u;

@@ -1,0 +1,48 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -964,6 +964,45 @@
+             if n == 4 { self.ram.read32(a - RAM_BASE) } else { self.ram.read8(a - RAM_BASE) as u32 }
+         }).collect();
+         eprintln!("dnbox-stage {tick} {address:x} {edge} {:?}", vals);
++        if address==0x01c3b64c && self.ram.read8(address-RAM_BASE)!=0 {
++            self.dnbox_pair_a_delta();
++        }
++    }
++
++    #[cold]
++    fn dnbox_pair_a_delta(&self) {
++        static ON:std::sync::OnceLock<bool>=std::sync::OnceLock::new();
++        if !*ON.get_or_init(|| std::env::var_os("FM1_DNBOX_PAIR_DIRTY").is_some()) {return;}
++        DNBOX_PAIR_SPAN.with(|p| {
++            let p=p.borrow();
++            let Some((t,lanes))=p.as_ref() else {return;};
++            let [before]=lanes[0].as_slice() else {return;};
++            if !before.valid {return;}
++            let rd=|a|self.ram.read8(a-RAM_BASE);
++            let mut next:Vec<u8>=Vec::new();
++            for i in 0..PAIR_ARM_N {
++                if !PAIR_ARM_PTRS.iter().any(|k|*k<=i && i<*k+4) {next.push(rd(PAIR_ARM_A+i));}
++            }
++            next.extend((0..2100).map(|i|rd(0x01c6d750+i)));
++            next.extend((0..2152).map(|i|rd(0x01c6df84+i)));
++            if next.len()!=before.bytes.len() {return;}
++            // Each skipped native pointer is an aligned word. The audio
++            // object and both storage extents retain this same word grid.
++            let regions = [0..(3364-36), (5344-36)..(5344-36+2100), (5344-36+2100)..next.len()];
++            let mut dirty=[0;3];
++            let mut runs=[0;3];
++            for (j,r) in regions.into_iter().enumerate() {
++                let mut prev=false;
++                for (old,new) in before.bytes[r.clone()].chunks_exact(4).zip(next[r].chunks_exact(4)) {
++                    let changed=old!=new;
++                    dirty[j]+=changed as u32;
++                    runs[j]+=(changed&&!prev) as u32;
++                    prev=changed;
++                }
++            }
++            eprintln!("dnbox-pair-dirty,{},{},{},{},{},{},{},{}",t,before.frames,
++                dirty[0],dirty[1],dirty[2],runs[0],runs[1],runs[2]);
++        });
+     }
+ 
+     /// A USB cable to a host (usb.rs): the SIE answers, and a frame every millisecond.

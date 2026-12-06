@@ -1,0 +1,25 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -450,7 +450,22 @@
+         } else
+ #endif
+ #if DNBOX_DIAG_S1_INTEDGE
++        {
++#if DNBOX_DIAG_S1_K0_QUIET_FALLBACK
++            /* Only inspect the K0 candidate in the already-taken slow
++             * band-limited branch. Plain waves and admitted K1/K2 stay on
++             * the preceding fast paths. Retain the archived rounded-edge guard. */
++            if (k == 0 && f > 0.0f && step <= (UINT32_C(1) << 28)) {
++                const uint32_t rad = (step + 1024u) << 1;
++                if (((*ph << 1) + rad) > (rad << 1)) {
++                    y = shape_morph_plain(0, f, t);
++                    *ph += step;
++                    return y;
++                }
++            }
++#endif
+             y = FM1_XIP_ENTRY(shape_morph)(k, f, t, dt);
++        }
+ #else
+             y = shape_morph(k, f, t, dt);
+ #endif

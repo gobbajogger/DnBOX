@@ -1,0 +1,135 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1037,9 +1037,56 @@
+ }
+ #endif
+ 
++#if DNBOX_DIAG_S1_ENV_ALIAS
++#if !(S1_GENERIC_MORPH_CACHE && DNBOX_DIAG_S1_SAMPLE_GROUP && S1C_NO_SEQ)
++#error "Envelope aliases require a generic grouped renderer with no in-span note events"
++#endif
++#define S1_ALIAS_SHIFT 8
++#define S1_ALIAS_MASK (7u << S1_ALIAS_SHIFT)
++_Static_assert(S1C_VOICES <= 8, "three alias-distance bits");
++#ifdef X0X_HOST
++static unsigned s1c_env_alias_hits;
++#endif
++static inline int alias_fast(const s1c_voice *v)
++{
++    return v->root >= 0 && v->stage == 1 && (v->fold_stage & 0x7fu) == 3u;
++}
++/* Compare logical state, not struct padding or unrelated oscillator state. */
++static inline int alias_raw_equal(float a,float b)
++{ return ((s1c_fb){.f=a}).u == ((s1c_fb){.f=b}).u; }
++static inline int alias_env_equal(const s1c_env *a, const s1c_env *b)
++{
++    return a->mode == b->mode && alias_raw_equal(a->y, b->y) &&
++        alias_raw_equal(a->a, b->a) && alias_raw_equal(a->prev, b->prev);
++}
++static __attribute__((noinline)) S1_SETUP_CODE(voice_env_alias_admit)
++void voice_env_alias_admit(s1c *s)
++{
++    for (unsigned j = 1; j < S1C_VOICES; ++j) {
++        s1c_voice *const v = &s->v[j];
++        if (!alias_fast(v)) continue;
++        for (unsigned i = 0; i < j; ++i) {
++            const s1c_voice *const a = &s->v[i];
++            if (alias_fast(a) && alias_env_equal(&a->ea, &v->ea) &&
++                alias_env_equal(&a->ef, &v->ef) &&
++                alias_raw_equal(a->amp_drive, v->amp_drive) &&
++                alias_raw_equal(a->filter_drive, v->filter_drive)) {
++                v->fold_stage |= (j - i) << S1_ALIAS_SHIFT;
++                break;
++            }
++        }
++    }
++}
++#define S1_ALIAS_PARAM , const s1c_voice *env_leader
++#define S1_ALIAS_NONE , (const s1c_voice *)0
++#else
++#define S1_ALIAS_PARAM
++#define S1_ALIAS_NONE
++#endif
++
+ #if DNBOX_DIAG_STEADY_VOICE
+ static inline __attribute__((always_inline)) float voice_run_kernel_mode(s1c *s, s1c_voice *v,
+-                                                                        int prepared, int steady_edge)
++                                                                        int prepared, int steady_edge S1_ALIAS_PARAM)
+ #else
+ static float voice_run_kr(s1c *s, s1c_voice *v)
+ #endif
+@@ -1076,6 +1123,15 @@
+     } else
+ #endif
+ #if S1_GENERIC_MORPH_CACHE
++#if DNBOX_DIAG_S1_ENV_ALIAS
++    if (!prepared && env_leader) {
++#ifdef X0X_HOST
++        ++s1c_env_alias_hits;
++#endif
++        v->amp = v->ea.y = env_leader->amp;
++        v->fenv = v->ef.y = env_leader->fenv;
++    } else
++#endif
+     if (!prepared && (v->fold_stage & 0x7fu) == 3u) {
+         v->amp = v->ea.y = fm_mac_add(v->amp_drive, v->ea.a, v->ea.y);
+         v->fenv = v->ef.y = v->filter_drive + v->ef.a * v->ef.y;
+@@ -1273,7 +1329,7 @@
+     return fm_mac_add(y, P(FMIX), fo - y);
+ }
+ #if DNBOX_DIAG_STEADY_VOICE
+-#define voice_run_kernel(s, v, prepared) voice_run_kernel_mode(s, v, prepared, 0)
++#define voice_run_kernel(s, v, prepared) voice_run_kernel_mode(s, v, prepared, 0 S1_ALIAS_NONE)
+ #if DNBOX_DIAG_LOWCUT_KERNEL
+ #ifdef X0X_HOST
+ volatile uint32_t s1c_half_frames;
+@@ -1294,7 +1350,7 @@
+ #ifdef X0X_HOST
+     __atomic_fetch_add(&s1c_steady_edge_frames, 1u, __ATOMIC_RELAXED);
+ #endif
+-    return voice_run_kernel_mode(s, v, 1, 1);
++    return voice_run_kernel_mode(s, v, 1, 1 S1_ALIAS_NONE);
+ }
+ #endif
+ 
+@@ -1379,7 +1435,12 @@
+     const s1c_voice *end = v + (grouped ? S1C_VOICES : 1u);
+     for (; v < end; ++v) {
+         if (grouped && (v->root == -1 || !v->stage)) continue;
++#if DNBOX_DIAG_S1_ENV_ALIAS
++        const unsigned back = grouped ? ((unsigned)v->fold_stage >> S1_ALIAS_SHIFT) & 7u : 0u;
++        const float term = voice_run_kernel_mode(s, v, 0, 0, back ? v - back : 0);
++#else
+         const float term = voice_run_kernel(s, v, 0);
++#endif
+         if (!grouped) return term;
+         sum += term;
+     }
+@@ -3497,6 +3558,16 @@
+     s1u_lfo split_seed[2];
+ #endif
+ #endif
++#if DNBOX_DIAG_S1_ENV_ALIAS
++    /* Only single-owner spans. Do not use this cache after lazy/peer/prefill work,
++     * even if the current sample would now run through the grouped fallback. */
++    const int alias_span = !s->prepared_voice.active && !mono && n
++#if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
++        && !work
++#endif
++        ;
++    if (alias_span) S1_SETUP_ENTRY(voice_env_alias_admit)(s);
++#endif
+     for (f = 0; f < n; f++) {
+ #if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
+ #if DNBOX_S1_LAZY_PEER
+@@ -4160,6 +4231,10 @@
+         outl[f] = L; outr[f] = R;
+ #endif
+     }
++#if DNBOX_DIAG_S1_ENV_ALIAS
++    if (alias_span)
++        for (unsigned j = 1; j < S1C_VOICES; ++j) s->v[j].fold_stage &= ~S1_ALIAS_MASK;
++#endif
+ #if DNBOX_DIAG_S1_ROOM_SPAN
+     if (defer_room)
+         finish_room_span(s, &span, outl, outr, outl, outr, 0, n);

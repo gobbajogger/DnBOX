@@ -1,0 +1,44 @@
+{
+  "model": "pro",
+  "seq": 378,
+  "scoped_valid": 202,
+  "scoped_equal": 202,
+  "peak_native_entries": [
+    {
+      "input": [
+        14633785532,
+        1,
+        1,
+        184,
+        184,
+        1,
+        1
+      ],
+      "before_publication_ticks": 21993
+    },
+    {
+      "input": [
+        14647899093,
+        1,
+        1,
+        72,
+        72,
+        1,
+        1
+      ],
+      "before_publication_ticks": 12394
+    },
+    {
+      "input": [
+        14653904258,
+        1,
+        1,
+        256,
+        256,
+        1,
+        1
+      ],
+      "before_publication_ticks": 14794
+    }
+  ]
+}

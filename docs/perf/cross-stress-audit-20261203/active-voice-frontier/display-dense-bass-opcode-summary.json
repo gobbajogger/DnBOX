@@ -1,0 +1,155 @@
+{
+  "scope": "Exact stock worst dense display capture; per-band tape, not hardware timing",
+  "full_observer_receipt_sha256": "83eb27e4c448fdbf7ef58919292b24251b0951db33dfe6db8ed26936180739d7",
+  "captures": [
+    {
+      "owner": 0,
+      "light": 0,
+      "capture_sha256": "f1b0897a7f3e7d5339357e076a343a8908d65bd04df5f9209d418b36eb47786c",
+      "bands": [
+        {
+          "band": 1,
+          "raw_bytes": 2960,
+          "count": 204,
+          "bytes_by_opcode": {
+            "0": 1848,
+            "3": 1056,
+            "2": 56
+          },
+          "commands_by_opcode": {
+            "0": 154,
+            "3": 48,
+            "2": 2
+          }
+        },
+        {
+          "band": 0,
+          "raw_bytes": 4060,
+          "count": 285,
+          "bytes_by_opcode": {
+            "0": 2652,
+            "3": 1408
+          },
+          "commands_by_opcode": {
+            "0": 221,
+            "3": 64
+          }
+        }
+      ]
+    },
+    {
+      "owner": 0,
+      "light": 1,
+      "capture_sha256": "fa0978aa9c2d6c6f6938fbf3d050e81ae2dcb02621abd904eff421a397c84e8d",
+      "bands": [
+        {
+          "band": 1,
+          "raw_bytes": 2960,
+          "count": 204,
+          "bytes_by_opcode": {
+            "0": 1848,
+            "3": 1056,
+            "2": 56
+          },
+          "commands_by_opcode": {
+            "0": 154,
+            "3": 48,
+            "2": 2
+          }
+        },
+        {
+          "band": 0,
+          "raw_bytes": 4060,
+          "count": 285,
+          "bytes_by_opcode": {
+            "0": 2652,
+            "3": 1408
+          },
+          "commands_by_opcode": {
+            "0": 221,
+            "3": 64
+          }
+        }
+      ]
+    },
+    {
+      "owner": 1,
+      "light": 0,
+      "capture_sha256": "c354e6c17650625ddd4bf476b556b6d2bcb323d4bd5571f4b3f5436be148b386",
+      "bands": [
+        {
+          "band": 1,
+          "raw_bytes": 2960,
+          "count": 204,
+          "bytes_by_opcode": {
+            "0": 1848,
+            "3": 1056,
+            "2": 56
+          },
+          "commands_by_opcode": {
+            "0": 154,
+            "3": 48,
+            "2": 2
+          }
+        },
+        {
+          "band": 0,
+          "raw_bytes": 4060,
+          "count": 285,
+          "bytes_by_opcode": {
+            "0": 2652,
+            "3": 1408
+          },
+          "commands_by_opcode": {
+            "0": 221,
+            "3": 64
+          }
+        }
+      ]
+    },
+    {
+      "owner": 1,
+      "light": 1,
+      "capture_sha256": "91e42d2bd987d122076795e716bcdd7ecc06af3d07e0ee25cb635d12aa540fa8",
+      "bands": [
+        {
+          "band": 1,
+          "raw_bytes": 2960,
+          "count": 204,
+          "bytes_by_opcode": {
+            "0": 1848,
+            "3": 1056,
+            "2": 56
+          },
+          "commands_by_opcode": {
+            "0": 154,
+            "3": 48,
+            "2": 2
+          }
+        },
+        {
+          "band": 0,
+          "raw_bytes": 4060,
+          "count": 285,
+          "bytes_by_opcode": {
+            "0": 2652,
+            "3": 1408
+          },
+          "commands_by_opcode": {
+            "0": 221,
+            "3": 64
+          }
+        }
+      ]
+    }
+  ],
+  "projected_not_tested": {
+    "old_peak_commands": 7020,
+    "dma_scratch": 576,
+    "commands": 489,
+    "special_exact_boxes": 112,
+    "box_only_joint_bytes": 6700,
+    "fixed_header_and_box_joint_bytes": 5722,
+    "predicted_slack_at_6144": 422
+  }
+}

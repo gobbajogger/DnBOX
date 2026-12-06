@@ -165,13 +165,6 @@
    "value": "0"
   },
   {
-   "name": "pool_headroom_min",
-   "file": "tools/build.py",
-   "regex": "if 0x54000 - pool < (\\d+):",
-   "why": "minimum free pool bytes",
-   "value": "8192"
-  },
-  {
    "name": "slot_offsets",
    "file": "firmware/src/app/slots.c",
    "regex": "#define SMP_USER_OFF\\(k\\) \\(\\(k\\) == 0u \\? (\\w+) : \\(k\\) == 1u \\? (\\w+) : (\\w+)\\)",

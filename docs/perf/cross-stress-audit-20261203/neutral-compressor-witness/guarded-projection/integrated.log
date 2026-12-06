@@ -1,0 +1,38 @@
+In file included from <experiment>/integrated.c:10:
+firmware/src/dsp/s1c/s1c.c:1341:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1341 | {
+      | ^
+generic poly blocks 18786; prepared poly blocks 6; silent frames 43488
+attack voice-span admissions 47820; completed attack edges 1694
+sparse attack admissions 0
+957642 frames used the exact Room LFO tile
+009af8cc88f1b64d065b125a064b0526d3f1bc6aa78ce5e73c5b21a74bbeac6c  -
+In file included from <experiment>/integrated.c:10:
+<experiment>/.proof.28m3Ei/overlay/dsp/s1c/s1c.c:1341:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1341 | {
+      | ^
+generic poly blocks 18786; prepared poly blocks 6; silent frames 43488
+attack voice-span admissions 47820; completed attack edges 1694
+sparse attack admissions 0
+957642 frames used the exact Room LFO tile
+main projected 568016, Room-out projected 580479
+009af8cc88f1b64d065b125a064b0526d3f1bc6aa78ce5e73c5b21a74bbeac6c  -
+In file included from <experiment>/integrated.c:10:
+firmware/src/dsp/s1c/s1c.c:1341:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1341 | {
+      | ^
+generic poly blocks 1021; prepared poly blocks 6; silent frames 672
+attack voice-span admissions 5022; completed attack edges 18
+sparse attack admissions 0
+61908 frames used the exact Room LFO tile
+5766a1bf2b5ff9e6d21eadaf31ef40788ee986c779b2a548ba6698c248fe70e7  -
+In file included from <experiment>/integrated.c:10:
+<experiment>/.proof.28m3Ei/overlay/dsp/s1c/s1c.c:1341:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1341 | {
+      | ^
+generic poly blocks 1021; prepared poly blocks 6; silent frames 672
+attack voice-span admissions 5022; completed attack edges 18
+sparse attack admissions 0
+61908 frames used the exact Room LFO tile
+main projected 26256, Room-out projected 26256
+5766a1bf2b5ff9e6d21eadaf31ef40788ee986c779b2a548ba6698c248fe70e7  -

@@ -1,0 +1,2 @@
+held BP->prepared LP no-KR transition exact
+candidate-0: /tmp/dnperf/bpshare-proof/check.c:212: held_bp_to_prepared_lp: Assertion `x.v[0].folded_pole==0.0f' failed.

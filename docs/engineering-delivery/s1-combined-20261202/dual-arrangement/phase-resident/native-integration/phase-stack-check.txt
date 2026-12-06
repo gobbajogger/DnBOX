@@ -1,0 +1,12 @@
+samplegroup-pro-p867-900-directpair
+C1 marked low bytes 2720 used upper bytes 1632
+C0 IRQ marked low bytes 5796 used upper bytes 2140
+phasetile-pro-p867-900-directpair
+C1 marked low bytes 2496 used upper bytes 1856
+C0 IRQ marked low bytes 5792 used upper bytes 2144
+phaseeight-pro-p867-900-directpair
+C1 marked low bytes 2468 used upper bytes 1884
+C0 IRQ marked low bytes 5768 used upper bytes 2168
+phasecompact-pro-p867-900-directpair
+C1 marked low bytes 2520 used upper bytes 1832
+C0 IRQ marked low bytes 5768 used upper bytes 2168

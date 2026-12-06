@@ -1,0 +1,75 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -513,6 +513,43 @@
+ {
+     return morph_body(ph, dt, pos, bl, step);
+ }
++#if DNBOX_DIAG_S1_OSC2_SPAN
++#if !(S1_GENERIC_MORPH_CACHE && DNBOX_DIAG_S1_OSC_PAIR_SCALAR && S1C_NO_SEQ && DNBOX_DIAG_STEADY_VOICE)
++#error "OSC2 span selection needs compact sequencer-free scalar rendering"
++#endif
++/* Compact mode bits 0..29 encode selectors; bit 31 denotes fixed pitch controls. */
++#define S1C_OSC2_ZERO_SPAN UINT32_C(0x40000000)
++static __attribute__((noinline, section(".text.osc_pair_zero_checked")))
++float osc_pair_zero_checked(const s1c *s, s1c_voice *v, int bl)
++{
++    const float vol0 = P(VOL1), vol1 = P(VOL2);
++    const float o0 = morph_decoded(&v->ph[0], v->osc_dt[0],
++        s->prepared_voice.osc_kind[0], s->prepared_voice.osc_frac[0],
++        bl, v->osc_step[0]) * v->vamp * vol0;
++    const float acc = (1.0f - v->kbal) * o0;
++    const uint32_t mag = ((s1c_fb){.f=acc}).u & UINT32_C(0x7fffffff);
++    /* Only a normal finite accumulator absorbs either sign of zero
++     * unchanged. Keep the original waveform and ordered MAC on the
++     * zero/subnormal/nonfinite boundary or any noncanonical state. */
++    if (mag - UINT32_C(0x00800000) < UINT32_C(0x7f000000) &&
++        ((s1c_fb){.f=v->kbal}).u <= UINT32_C(0x3f800000) &&
++        ((s1c_fb){.f=v->vamp}).u <= UINT32_C(0x3f800000) &&
++        ((s1c_fb){.f=v->osc_dt[1]}).u <= UINT32_C(0x3f000000) &&
++        (unsigned)s->prepared_voice.osc_kind[1] < 3u &&
++        ((s1c_fb){.f=s->prepared_voice.osc_frac[1]}).u <= UINT32_C(0x3f800000)) {
++        v->ph[1] += v->osc_step[1];
++#ifdef DNBOX_S1_OSC2_ZERO_WITNESS
++        DNBOX_S1_OSC2_ZERO_WITNESS();
++#endif
++        return fm_mac_add(acc, v->kbal, 0.0f);
++    }
++    const float o1 = morph_decoded(&v->ph[1], v->osc_dt[1],
++        s->prepared_voice.osc_kind[1], s->prepared_voice.osc_frac[1],
++        bl, v->osc_step[1]) * v->vamp * vol1;
++    return fm_mac_add((1.0f - v->kbal) * o0, v->kbal, o1);
++}
++#endif
++
+ /* Both generic oscillators in one call: the same per-oscillator expressions,
+  * mixed exactly as the voice kernel mixes them. */
+ #if S1_GENERIC_MORPH_CACHE
+@@ -1186,7 +1223,12 @@
+     } else
+ #endif
+ #if S1_GENERIC_MORPH_CACHE
++#if DNBOX_DIAG_S1_OSC2_SPAN
++        y = (mode & S1C_OSC2_ZERO_SPAN) ?
++            FM1_XIP_ENTRY(osc_pair_zero_checked)(s, v, bl) : osc_pair(s, v, bl);
++#else
+         y = osc_pair(s, v, bl);
++#endif
+ #else
+         y = osc_pair(v, P(I1), P(I2), P(VOL1), P(VOL2), bl);
+ #endif
+@@ -3465,6 +3507,15 @@
+             const unsigned v = (unsigned)k <= 3 ? (unsigned)k : 4;
+             s->prepared_voice.mode_flags |= v << (3 + 3*j);
+         }
++#if DNBOX_DIAG_S1_OSC2_SPAN
++        /* Preserve exact +0, including the result of the original smoother.
++         * No in-render sequencer can change the target before the next span. */
++        const float osc2_volume = P(VOL2);
++        const float osc2_next = fm_mac_add(c1 * s->t[VOL2], c2, osc2_volume);
++        if ((((s1c_fb){.f=osc2_volume}).u | ((s1c_fb){.f=s->t[VOL2]}).u |
++             ((s1c_fb){.f=osc2_next}).u) == 0u)
++            s->prepared_voice.mode_flags |= S1C_OSC2_ZERO_SPAN;
++#endif
+         const float sc = P(PITCH_SCALE), de = P(DET2), tr = P(KTRK);
+         if (P(MONO) == 0.0f && P(LPITCH) == 0.0f && P(LDET) == 0.0f && tr == 0.0f &&
+             stable_float_equal(tr, fm_mac_add(c1 * s->t[KTRK], c2, tr)) &&

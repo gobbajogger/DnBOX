@@ -72,6 +72,9 @@ uint64_t plat_physical_keys(void);
 int plat_outer_keys(plat_outer_event_t *events,uint64_t *keys,uint64_t *released,int *overflow,
                     uint32_t epoch,int enabled,int octave,int publish);
 #endif
+#if DNBOX_DIAG_S1_IDLE_MIAMI_PEER && !defined(X0X_HOST)
+int plat_key_strike_pending(void);
+#endif
 uint8_t plat_key_velocity(int key);    /* last strike, 1..127; 100 without velocity sensing */
 int32_t plat_enc(int role);            /* detents since the last call, + = clockwise; EN_* */
 uint32_t plat_master(void);            /* MASTER pot, 0..4096 gain Q12 */

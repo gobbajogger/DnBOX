@@ -1,0 +1,187 @@
+{
+  "edge": 339,
+  "coverage": 4096,
+  "nominal_deadline": 13383009147,
+  "observed_window": [
+    13349585813,
+    13383010516
+  ],
+  "verified_prefix_edges": 341,
+  "core_instructions": {
+    "0": 2627533,
+    "1": 2705652
+  },
+  "top_symbols": {
+    "0": [
+      [
+        "voice_run_generic",
+        876563
+      ],
+      [
+        "d9_render",
+        330275
+      ],
+      [
+        "finish_room_span",
+        185200
+      ],
+      [
+        "s1c_render",
+        128802
+      ],
+      [
+        "phaser_ch",
+        119808
+      ],
+      [
+        "d9_render_sd",
+        92561
+      ],
+      [
+        "fm_sin_pi",
+        88192
+      ],
+      [
+        "master_process_st",
+        72637
+      ],
+      [
+        "s1u_widen_run",
+        63461
+      ],
+      [
+        "plat_cpu2_busy",
+        49981
+      ],
+      [
+        "d9_render_clap",
+        49508
+      ],
+      [
+        "s1u_comp_pair_advance",
+        48544
+      ],
+      [
+        "s1u_phaser_fixed",
+        35328
+      ],
+      [
+        "s1u_lfo_tick",
+        33792
+      ],
+      [
+        "s1u_sin",
+        33280
+      ],
+      [
+        "d9_emit_block",
+        31090
+      ]
+    ],
+    "1": [
+      [
+        "voice_run_generic",
+        862325
+      ],
+      [
+        "finish_room_span",
+        185197
+      ],
+      [
+        "fx_reverb",
+        140335
+      ],
+      [
+        "s1c_render",
+        128585
+      ],
+      [
+        "phaser_ch",
+        119808
+      ],
+      [
+        "fm_sin_pi",
+        92224
+      ],
+      [
+        "sd_tick",
+        75520
+      ],
+      [
+        "bank_block",
+        69145
+      ],
+      [
+        "fx_delay",
+        67657
+      ],
+      [
+        "s1u_widen_run",
+        63461
+      ],
+      [
+        "tom_tick_mode",
+        62128
+      ],
+      [
+        "cy_body",
+        54800
+      ],
+      [
+        "<BLE controller>",
+        52632
+      ],
+      [
+        "cy_combine",
+        50952
+      ],
+      [
+        "s1u_comp_pair_advance",
+        48499
+      ],
+      [
+        "bd_tick",
+        48388
+      ]
+    ]
+  },
+  "unmapped_pc_examples": {
+    "0": [
+      [
+        "0x0206a938",
+        117
+      ],
+      [
+        "0x0206a93a",
+        117
+      ],
+      [
+        "0x0206a93c",
+        117
+      ],
+      [
+        "0x0206a93e",
+        117
+      ]
+    ],
+    "1": [
+      [
+        "0x01c00f42",
+        241
+      ],
+      [
+        "0x01c00f46",
+        241
+      ],
+      [
+        "0x01c00f48",
+        241
+      ],
+      [
+        "0x01c00f4a",
+        241
+      ]
+    ]
+  },
+  "scope": "whole DMA bank lease; modeled PC counts, not DSP cycles or callback attribution"
+}

@@ -1,0 +1,4 @@
+309f5b886b828d33f314269a0114b80c650f54964ea26270cdb2d87709c178f8  ../emu/target/release/fm1-live
+75c5b2c4f69fd0017850723ae7cd2d80ee206309480712a4de068a0a1ad06b36  ../c1-wait-probe/original
+2e160ca51aa9d1ee5f006d539ee63f5d7ffe0ba1bc23aee16dcb95b1f7758a8b  ../samplegroup/build/nightly-direct-pro/smk37/x0x.elf
+421f8673d2b94a31049332f8266f350a3856321775b24a0a9d195f112ed11eb5  ../samplegroup/build/nightly-direct-elite/smk37-elite/x0x.elf

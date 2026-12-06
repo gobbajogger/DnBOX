@@ -1,0 +1,3 @@
+0|4|fpu_add|ok
+1|2|r_mov_r|ok
+2|4|call_i_l4|ok

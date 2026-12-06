@@ -1,0 +1,33 @@
+diff --git a/firmware/src/dsp/s1c/s1c.c b/firmware/src/dsp/s1c/s1c.c
+index 1ae3c6be9..64d18fb4a 100644
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -973,6 +973,16 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
+ #endif
+     S1C_STEADY_FENCE(y);
+     S1C_EDGE_FENCE(y);
++#if DNBOX_DIAG_S1_SQUARE_SUB_SIGN && S1_GENERIC_MORPH_CACHE && DNBOX_DIAG_PREPARED_LEAVES
++    if (mode & 4u) {
++        const uint32_t phase = v->ph[2];
++        v->ph[2] += v->sub_step;
++        /* The shared sine's signed zero crossings are exact. Even with
++         * separate binary32 rounding the final positive fraction is >0. */
++        y += phase - 1u < UINT32_C(0x7fffffff) ? P(SUBV) : -P(SUBV);
++    } else
++#endif
++    {
+     float sub = VOICE_SINE(v->ph[2]);
+     v->ph[2] += v->sub_step;
+ #if DNBOX_DIAG_STEADY_VOICE
+@@ -987,9 +997,11 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
+     y += !prepared && P(SUBSQ) != 0.0f ?
+ #endif
+  (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
++    }
+     if (prepared || P(FMV) != 0.0f) {
+ #else
+     y += P(SUBSQ) != 0.0f ? (sub > 0.0f ? P(SUBV) : -P(SUBV)) : sub * v->vamp * P(SUBV) * 3.0f;
++    }
+     if (P(FMV) != 0.0f) {
+ #endif
+         S1C_STEADY_FENCE(y);

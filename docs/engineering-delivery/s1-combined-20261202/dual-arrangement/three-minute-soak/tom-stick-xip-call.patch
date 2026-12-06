@@ -1,0 +1,11 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -1309,7 +1309,7 @@
+ #endif
+ #if DNBOX_DIAG_D9_TOM_TRIPLE_TILE
+         if (nz && t->noise_env.left)
+-            d9_tom_finish_stick_tile(output + offset, mixes, count, &filter, t, nz + offset, stick_gain);
++            FM1_XIP_ENTRY(d9_tom_finish_stick_tile)(output + offset, mixes, count, &filter, t, nz + offset, stick_gain);
+         else {
+             if (nz) filter.has_stick = 0;
+             d9_tom_finish_tile(output + offset, mixes, count, &filter);

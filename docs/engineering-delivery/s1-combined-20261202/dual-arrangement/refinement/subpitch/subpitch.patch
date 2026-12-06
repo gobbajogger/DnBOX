@@ -1,0 +1,46 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -825,6 +825,17 @@
+ #if S1_GENERIC_MORPH_CACHE
+         if (!prepared) v->fold_stage |= 0x80u;
+     }
++#if DNBOX_DIAG_S1_SUBPITCH_CACHE
++    else if (s->prepared_voice.mode_flags & 0x40000000u) {
++        const float k = P(PITCH_SCALE);
++        float det = P(DET2) * (v->freq / 261.6255653f);
++        if (VROUTE(LDET)) det *= VLFO01(LDET);
++        const float osc2_hz = clampf(v->freq * s->prepared_voice.semitone[1] * k + det,
++                                     0.0f, 0.5f * s->sr);
++        v->osc_dt[1] = osc2_hz / s->sr;
++        v->osc_step[1] = ph_inc_bounded(v->osc_dt[1]);
++    }
++#endif
+ #endif
+ #if DNBOX_DIAG_STEADY_VOICE
+     float group = 0.5f * (s->lfo[0].o10 + s->lfo[1].o10);
+@@ -3326,11 +3337,25 @@
+             s->prepared_voice.mode_flags |= v << (3 + 3*j);
+         }
+         const float sc = P(PITCH_SCALE), de = P(DET2), tr = P(KTRK);
++#if DNBOX_DIAG_S1_SUBPITCH_CACHE
++        /* Live detune is an oscillator-2-only route. With a fixed neutral
++         * key-track and fixed base pitch, refresh it without the other
++         * oscillator, sub oscillator, and FM pitch math on repeat ticks. */
++        if (P(MONO) == 0.0f && P(LPITCH) == 0.0f && tr == 0.0f &&
++            stable_float_equal(tr, fm_mac_add(c1 * s->t[KTRK], c2, tr)) &&
++            stable_float_equal(sc, fm_mac_add(c1 * s->t[PITCH_SCALE], c2, sc))) {
++            if (P(LDET) == 0.0f && stable_float_equal(de, fm_mac_add(c1 * s->t[DET2], c2, de)))
++                s->prepared_voice.mode_flags |= 0x80000000u;
++            else if (sc > 0.0f && sc <= 16.0f)
++                s->prepared_voice.mode_flags |= 0xc0000000u;
++        }
++#else
+         if (P(MONO) == 0.0f && P(LPITCH) == 0.0f && P(LDET) == 0.0f && tr == 0.0f &&
+             stable_float_equal(tr, fm_mac_add(c1 * s->t[KTRK], c2, tr)) &&
+             stable_float_equal(sc, fm_mac_add(c1 * s->t[PITCH_SCALE], c2, sc)) &&
+             stable_float_equal(de, fm_mac_add(c1 * s->t[DET2], c2, de)))
+             s->prepared_voice.mode_flags |= 0x80000000u;
++#endif
+         const float as = P(AS), fs = P(FS);
+         const int fixed_a = stable_float_equal(as, fm_mac_add(c1 * s->t[AS], c2, as));
+         const int fixed_f = stable_float_equal(fs, fm_mac_add(c1 * s->t[FS], c2, fs));

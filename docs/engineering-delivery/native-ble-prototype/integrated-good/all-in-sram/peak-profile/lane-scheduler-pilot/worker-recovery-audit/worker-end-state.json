@@ -1,0 +1,44 @@
+{
+  "candidate-867-900": {
+    "worker_on_address": "0x1c519f4",
+    "worker_on": 1,
+    "ram_sha256": "1180be710a7866ab42f74de9775fd1cf4ecb2503b671c9e4dfbf0c1a7ec69719",
+    "retired_refill_edges": 687,
+    "single_continuous_dma_epoch": true
+  },
+  "candidate-900-867": {
+    "worker_on_address": "0x1c519f4",
+    "worker_on": 1,
+    "ram_sha256": "ec61b2dc5454d7507f08725c527651798d0355cf066dd58e67ca547351b27ff8",
+    "retired_refill_edges": 687,
+    "single_continuous_dma_epoch": true
+  },
+  "control-867-900": {
+    "worker_on_address": "0x1c519f4",
+    "worker_on": 1,
+    "ram_sha256": "b1bd1808c5cc44e23464d877cf29887c877bb0ad02c79826fdbd848b442397a8",
+    "retired_refill_edges": 687,
+    "single_continuous_dma_epoch": true
+  },
+  "control-900-867": {
+    "worker_on_address": "0x1c519f4",
+    "worker_on": 1,
+    "ram_sha256": "ed3b83a2ab667e9d3180a324167f384c7e5d9377ce25ba31da9967aea3676572",
+    "retired_refill_edges": 687,
+    "single_continuous_dma_epoch": true
+  },
+  "all-sram-900-chi": {
+    "worker_on_address": "0x1c519f4",
+    "worker_on": 1,
+    "ram_sha256": "cd0d10e00ec185b67a22b67b527ee8d42079cafb06059e81baac3325a85458a7",
+    "retired_refill_edges": 689,
+    "single_continuous_dma_epoch": true
+  },
+  "stack-900-chi": {
+    "worker_on_address": "0x1c519f4",
+    "worker_on": 1,
+    "ram_sha256": "dcfa4c64dc367c073a0de0b26c0b951e2e5e9dbe4b537d5ccb8c6851fd391ff7",
+    "retired_refill_edges": 689,
+    "single_continuous_dma_epoch": true
+  }
+}

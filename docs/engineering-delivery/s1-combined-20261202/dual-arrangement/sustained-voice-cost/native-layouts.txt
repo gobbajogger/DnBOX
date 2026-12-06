@@ -1,0 +1,42 @@
+intedge elite
+Permanent code 50776 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6957 independently decoded relative transfers
+intedge pro
+Permanent code 50776 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6957 independently decoded relative transfers
+dropfp elite
+Permanent code 50480 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6936 independently decoded relative transfers
+dropfp pro
+Permanent code 50480 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6936 independently decoded relative transfers
+staticshape elite
+Permanent code 50732 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6946 independently decoded relative transfers
+staticshape pro
+Permanent code 50732 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6946 independently decoded relative transfers
+phaseunroll elite
+Permanent code 50480 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6936 independently decoded relative transfers
+phaseunroll pro
+Permanent code 50480 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6936 independently decoded relative transfers
+phaseguard elite
+Permanent code 50640 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6944 independently decoded relative transfers
+phaseguard pro
+Permanent code 50640 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6944 independently decoded relative transfers
+roominline elite
+Permanent code 50520 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6937 independently decoded relative transfers
+roominline pro
+Permanent code 50520 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6937 independently decoded relative transfers
+wetjoined elite
+Permanent code 50676 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6945 independently decoded relative transfers
+wetjoined pro
+Permanent code 50676 B, delay-backed code 84736 B, audio queue 0 B
+Pool margin 688 B, 6945 independently decoded relative transfers

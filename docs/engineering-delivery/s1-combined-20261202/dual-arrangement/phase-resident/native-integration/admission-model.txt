@@ -1,0 +1,2 @@
+5409911 exact ordered terms, 2746883 prefetched terms in 418212 tiles; modelled KR, controls, lease and ARP fallback
+5409911 exact ordered terms, 2746883 prefetched terms in 418212 tiles; modelled KR, controls, lease and ARP fallback

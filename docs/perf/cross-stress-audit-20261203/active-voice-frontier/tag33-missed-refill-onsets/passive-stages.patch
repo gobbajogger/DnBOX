@@ -1,0 +1,86 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -1502,6 +1502,7 @@
+     }
+ 
+     fn fetch_cost(&mut self, pc: u32) {
++        if !self.core1_charging { self.dnbox_e410_pc(pc, 0); }
+         if !self.core1_charging { dnbox_cache_window(self.periph.cycles,None); }
+         if pc==0x0200d37c && !self.core1_charging { dnbox_pair_span_start(self.periph.cycles); }
+         dnbox_count_pc(self.periph.cycles, pc, self.core1_charging);
+@@ -1594,6 +1595,7 @@
+ 
+     #[inline(always)]
+     fn write8(&mut self, addr: u32, value: u8) {
++        if !self.core1_charging && matches!(addr, 0x01c3b5f1 | 0x01c3b5f4 | 0x01c3b5f6) { self.dnbox_e410('w', addr, value as u32, 0); }
+         let o = addr.wrapping_sub(RAM_BASE);
+         if (o as usize) < self.ram.len() {
+             self.ram.write8(o, value);
+@@ -1620,6 +1622,7 @@
+ 
+     #[inline(always)]
+     fn write32(&mut self, addr: u32, value: u32) {
++        if !self.core1_charging && matches!(addr, 0x01c3b8f0 | 0x01c3b8f4 | 0x01c7c0dc | 0x01c7c0e8 | 0x01c3b87c | 0x01c3b6f8) { self.dnbox_e410('w', addr, value as u32, 0); }
+         let o = addr.wrapping_sub(RAM_BASE) as usize;
+         if addr & 3 != 0 && self.strict_align && (o & !3) as u64 + 4 <= self.ram.len() as u64 {
+             // the whole word at the aligned-down address, as an FM-1 stores it (pi32v2-isa hw/fm1-2026-11-15-excprobe, group 1;
+@@ -1639,6 +1642,33 @@
+ }
+ 
+ impl Soc {
++    #[inline]
++    fn dnbox_e410(&self, k: char, a: u32, v: u32, spent: u64) {
++        let now = self.periph.cycles;
++        if now < 2052490107 || !matches!((now - 2052490107) / 33_423_360, 407..=411 | 422..=428 | 443..=447 | 612..=620 | 622..=629 | 634..=645) { return; }
++        static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++        if !*ON.get_or_init(|| std::env::var_os("FM1_DNBOX_EDGE410_OBSERVE").is_some()) { return; }
++        let rd = |p| self.ram.read32(p - RAM_BASE);
++        let rb = |p| self.ram.read8(p - RAM_BASE);
++        eprintln!("dnbox-e410,{now},{},{spent},{k},{a:08x},{v},h={},s={},j={},n={},m={},b={},g={},x={}",
++             self.core1_charging as u8, rd(0x01c7c0dc), rd(0x01c3b8f4), rd(0x01c3b8f0),
++             rb(0x01c3b5f1), rb(0x01c3b5f4), rb(0x01c3b5f6), rd(0x01c3b87c), rd(0x01c3b6f8));
++    }
++    #[inline]
++    fn dnbox_e410_pc(&self, pc: u32, spent: u64) {
++        let now = self.periph.cycles;
++        if now < 2052490107 || !matches!((now - 2052490107) / 33_423_360, 407..=411 | 422..=428 | 443..=447 | 612..=620 | 622..=629 | 634..=645) { return; }
++        let linked = if (0x01c00000..0x01c16000).contains(&pc) {
++            pc.wrapping_sub(self.ram.read32(0x01c52794 - RAM_BASE))
++        } else { pc };
++        if matches!(linked,
++            0x020054e8 | 0x020067d2 | 0x02009fec | 0x0200a03a |
++            0x0200a1b0 | 0x0200c99e | 0x0200ca6e | 0x0200ca82 |
++            0x0200cab0 | 0x0200cad8 | 0x0200cc2a | 0x0200d2e0 |
++            0x0200d73c | 0x0201fcf4 | 0x020202bc | 0x02064588 |
++            0x0206a6f6 | 0x0206a940
++        ) { self.dnbox_e410('p', linked, pc, spent); }
++    }
+     #[inline(never)]
+     fn read32_slow(&mut self, addr: u32) -> u32 {
+         match self.region(addr) {
+--- a/crates/fm1-soc/src/machine.rs
++++ b/crates/fm1-soc/src/machine.rs
+@@ -73,6 +73,7 @@
+         self.soc.fetch32(a)
+     }
+     fn write8(&mut self, a: u32, v: u8) {
++        if matches!(a, 0x01c3b5f1 | 0x01c3b5f4 | 0x01c3b5f6) { self.soc.dnbox_e410('w', a, v as u32, self.spent); }
+         self.soc.write8(a, v);
+         self.stop_at_reset();
+     }
+@@ -81,6 +82,7 @@
+         self.stop_at_reset();
+     }
+     fn write32(&mut self, a: u32, v: u32) {
++        if matches!(a, 0x01c3b8f0 | 0x01c3b8f4 | 0x01c7c0dc | 0x01c7c0e8 | 0x01c3b87c | 0x01c3b6f8) { self.soc.dnbox_e410('w', a, v as u32, self.spent); }
+         self.soc.write32(a, v);
+         self.stop_at_reset();
+     }
+@@ -91,6 +93,7 @@
+         self.budget == 0
+     }
+     fn fetch_cost(&mut self, pc: u32) {
++        self.soc.dnbox_e410_pc(pc, self.spent);
+         if matches!(pc, 0x0200d01a | 0x0200d01e | 0x0200cd42 | 0x0200cd46) {
+             static WINDOW: std::sync::OnceLock<Option<(u64, u64)>> = std::sync::OnceLock::new();
+             let window = WINDOW.get_or_init(|| {

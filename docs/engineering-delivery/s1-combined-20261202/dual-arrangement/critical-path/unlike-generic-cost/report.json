@@ -1,0 +1,468 @@
+{
+  "case": "Pro unlike #657+#900 e373; older d8room image",
+  "elf_sha": "487fb39392aa2c7286f4d153ab3eac79c49dfdd5197fef578f5063ba7f570d8e",
+  "listing_sha": "c2499774f3df7bb902eae315c2fa0a0fd2bfacb20c0b4fa35b12cd8b984ffc41",
+  "oplog_sha": "0523b843ea1d57edb29b9b98aedaf7982e0741d13109e4462222a226b422d78c",
+  "parity_to_ordinary_bad_capture": {
+    "dac.s16le": "f1cafbda2e1aa5a7d90b8135ce42fdca9c0e0fa5e3675afd8151b0f018c0db3d",
+    "dma.jsonl": "63777f590650febb006aa98de626742afc4bdaff99213682623b06587419d672",
+    "ram.bin": "0f2fdc792edccff09ba2896df7b09bdf30eb4a2c769d668fa58458aea4fdcd27",
+    "flash.bin": "42955cb9021cb8ed3eba2cafce75f5877b090bf1d4d945d10e52fa788e972c34"
+  },
+  "exclusive_generic": [
+    {
+      "control_tick/all": {
+        "instructions": 94848,
+        "eighth_cycles": 966144,
+        "model_us": 335.4667
+      },
+      "control_tick/direct_voice": {
+        "instructions": 768,
+        "eighth_cycles": 7680,
+        "model_us": 2.6667
+      },
+      "control_tick/indirect_or_nonmem": {
+        "instructions": 84096,
+        "eighth_cycles": 852096,
+        "model_us": 295.8667
+      },
+      "control_tick/stack_load": {
+        "instructions": 3456,
+        "eighth_cycles": 34560,
+        "model_us": 12.0
+      },
+      "control_tick/stack_store": {
+        "instructions": 6528,
+        "eighth_cycles": 71808,
+        "model_us": 24.9333
+      },
+      "dispatch_frame/abi_frame": {
+        "instructions": 1024,
+        "eighth_cycles": 133120,
+        "model_us": 46.2222
+      },
+      "dispatch_frame/all": {
+        "instructions": 60928,
+        "eighth_cycles": 724480,
+        "model_us": 251.5556
+      },
+      "dispatch_frame/indirect_or_nonmem": {
+        "instructions": 46592,
+        "eighth_cycles": 454144,
+        "model_us": 157.6889
+      },
+      "dispatch_frame/stack_load": {
+        "instructions": 9216,
+        "eighth_cycles": 92160,
+        "model_us": 32.0
+      },
+      "dispatch_frame/stack_store": {
+        "instructions": 4096,
+        "eighth_cycles": 45056,
+        "model_us": 15.6444
+      },
+      "envelope/all": {
+        "instructions": 67584,
+        "eighth_cycles": 771072,
+        "model_us": 267.7333
+      },
+      "envelope/direct_voice": {
+        "instructions": 6144,
+        "eighth_cycles": 67584,
+        "model_us": 23.4667
+      },
+      "envelope/indirect_or_nonmem": {
+        "instructions": 55296,
+        "eighth_cycles": 635904,
+        "model_us": 220.8
+      },
+      "envelope/stack_store": {
+        "instructions": 6144,
+        "eighth_cycles": 67584,
+        "model_us": 23.4667
+      },
+      "filter_mix/all": {
+        "instructions": 168960,
+        "eighth_cycles": 1711104,
+        "model_us": 594.1333
+      },
+      "filter_mix/direct_voice": {
+        "instructions": 30720,
+        "eighth_cycles": 353280,
+        "model_us": 122.6667
+      },
+      "filter_mix/indirect_or_nonmem": {
+        "instructions": 132096,
+        "eighth_cycles": 1296384,
+        "model_us": 450.1333
+      },
+      "filter_mix/stack_load": {
+        "instructions": 6144,
+        "eighth_cycles": 61440,
+        "model_us": 21.3333
+      },
+      "fm_phase/all": {
+        "instructions": 168960,
+        "eighth_cycles": 1640448,
+        "model_us": 569.6
+      },
+      "fm_phase/direct_voice": {
+        "instructions": 15360,
+        "eighth_cycles": 141312,
+        "model_us": 49.0667
+      },
+      "fm_phase/indirect_or_nonmem": {
+        "instructions": 150528,
+        "eighth_cycles": 1468416,
+        "model_us": 509.8667
+      },
+      "fm_phase/stack_load": {
+        "instructions": 3072,
+        "eighth_cycles": 30720,
+        "model_us": 10.6667
+      },
+      "generic_total/abi_frame": {
+        "instructions": 1024,
+        "eighth_cycles": 133120,
+        "model_us": 46.2222
+      },
+      "generic_total/all": {
+        "instructions": 1000833,
+        "eighth_cycles": 11215206,
+        "model_us": 3894.1687
+      },
+      "generic_total/direct_voice": {
+        "instructions": 80640,
+        "eighth_cycles": 855552,
+        "model_us": 297.0667
+      },
+      "generic_total/indirect_or_nonmem": {
+        "instructions": 821887,
+        "eighth_cycles": 9215442,
+        "model_us": 3199.8063
+      },
+      "generic_total/stack_load": {
+        "instructions": 59010,
+        "eighth_cycles": 590100,
+        "model_us": 204.8958
+      },
+      "generic_total/stack_store": {
+        "instructions": 38272,
+        "eighth_cycles": 420992,
+        "model_us": 146.1778
+      },
+      "noise/all": {
+        "instructions": 64512,
+        "eighth_cycles": 691200,
+        "model_us": 240.0
+      },
+      "noise/direct_voice": {
+        "instructions": 3072,
+        "eighth_cycles": 30720,
+        "model_us": 10.6667
+      },
+      "noise/indirect_or_nonmem": {
+        "instructions": 58368,
+        "eighth_cycles": 629760,
+        "model_us": 218.6667
+      },
+      "noise/stack_load": {
+        "instructions": 3072,
+        "eighth_cycles": 30720,
+        "model_us": 10.6667
+      },
+      "osc_morph/all": {
+        "instructions": 342935,
+        "eighth_cycles": 4251302,
+        "model_us": 1476.1465
+      },
+      "osc_morph/direct_voice": {
+        "instructions": 18432,
+        "eighth_cycles": 190464,
+        "model_us": 66.1333
+      },
+      "osc_morph/indirect_or_nonmem": {
+        "instructions": 268949,
+        "eighth_cycles": 3483794,
+        "model_us": 1209.6507
+      },
+      "osc_morph/stack_load": {
+        "instructions": 34050,
+        "eighth_cycles": 340500,
+        "model_us": 118.2292
+      },
+      "osc_morph/stack_store": {
+        "instructions": 21504,
+        "eighth_cycles": 236544,
+        "model_us": 82.1333
+      },
+      "sub/all": {
+        "instructions": 32106,
+        "eighth_cycles": 459456,
+        "model_us": 159.5333
+      },
+      "sub/direct_voice": {
+        "instructions": 6144,
+        "eighth_cycles": 64512,
+        "model_us": 22.4
+      },
+      "sub/indirect_or_nonmem": {
+        "instructions": 25962,
+        "eighth_cycles": 394944,
+        "model_us": 137.1333
+      }
+    },
+    {
+      "control_tick/all": {
+        "instructions": 95040,
+        "eighth_cycles": 1040128,
+        "model_us": 361.1556
+      },
+      "control_tick/direct_voice": {
+        "instructions": 768,
+        "eighth_cycles": 7680,
+        "model_us": 2.6667
+      },
+      "control_tick/indirect_or_nonmem": {
+        "instructions": 83904,
+        "eighth_cycles": 922240,
+        "model_us": 320.2222
+      },
+      "control_tick/stack_load": {
+        "instructions": 3840,
+        "eighth_cycles": 38400,
+        "model_us": 13.3333
+      },
+      "control_tick/stack_store": {
+        "instructions": 6528,
+        "eighth_cycles": 71808,
+        "model_us": 24.9333
+      },
+      "dispatch_frame/abi_frame": {
+        "instructions": 1024,
+        "eighth_cycles": 133120,
+        "model_us": 46.2222
+      },
+      "dispatch_frame/all": {
+        "instructions": 60928,
+        "eighth_cycles": 724480,
+        "model_us": 251.5556
+      },
+      "dispatch_frame/indirect_or_nonmem": {
+        "instructions": 46592,
+        "eighth_cycles": 454144,
+        "model_us": 157.6889
+      },
+      "dispatch_frame/stack_load": {
+        "instructions": 9216,
+        "eighth_cycles": 92160,
+        "model_us": 32.0
+      },
+      "dispatch_frame/stack_store": {
+        "instructions": 4096,
+        "eighth_cycles": 45056,
+        "model_us": 15.6444
+      },
+      "envelope/all": {
+        "instructions": 67584,
+        "eighth_cycles": 771072,
+        "model_us": 267.7333
+      },
+      "envelope/direct_voice": {
+        "instructions": 6144,
+        "eighth_cycles": 67584,
+        "model_us": 23.4667
+      },
+      "envelope/indirect_or_nonmem": {
+        "instructions": 55296,
+        "eighth_cycles": 635904,
+        "model_us": 220.8
+      },
+      "envelope/stack_store": {
+        "instructions": 6144,
+        "eighth_cycles": 67584,
+        "model_us": 23.4667
+      },
+      "filter_mix/all": {
+        "instructions": 76800,
+        "eighth_cycles": 921600,
+        "model_us": 320.0
+      },
+      "filter_mix/direct_voice": {
+        "instructions": 15360,
+        "eighth_cycles": 159744,
+        "model_us": 55.4667
+      },
+      "filter_mix/indirect_or_nonmem": {
+        "instructions": 55296,
+        "eighth_cycles": 700416,
+        "model_us": 243.2
+      },
+      "filter_mix/stack_load": {
+        "instructions": 6144,
+        "eighth_cycles": 61440,
+        "model_us": 21.3333
+      },
+      "fm_phase/all": {
+        "instructions": 168960,
+        "eighth_cycles": 1640448,
+        "model_us": 569.6
+      },
+      "fm_phase/direct_voice": {
+        "instructions": 15360,
+        "eighth_cycles": 141312,
+        "model_us": 49.0667
+      },
+      "fm_phase/indirect_or_nonmem": {
+        "instructions": 150528,
+        "eighth_cycles": 1468416,
+        "model_us": 509.8667
+      },
+      "fm_phase/stack_load": {
+        "instructions": 3072,
+        "eighth_cycles": 30720,
+        "model_us": 10.6667
+      },
+      "generic_total/abi_frame": {
+        "instructions": 1024,
+        "eighth_cycles": 133120,
+        "model_us": 46.2222
+      },
+      "generic_total/all": {
+        "instructions": 951618,
+        "eighth_cycles": 10320370,
+        "model_us": 3583.4618
+      },
+      "generic_total/direct_voice": {
+        "instructions": 65280,
+        "eighth_cycles": 662016,
+        "model_us": 229.8667
+      },
+      "generic_total/indirect_or_nonmem": {
+        "instructions": 797122,
+        "eighth_cycles": 8611186,
+        "model_us": 2989.9951
+      },
+      "generic_total/stack_load": {
+        "instructions": 56064,
+        "eighth_cycles": 560640,
+        "model_us": 194.6667
+      },
+      "generic_total/stack_store": {
+        "instructions": 32128,
+        "eighth_cycles": 353408,
+        "model_us": 122.7111
+      },
+      "noise/all": {
+        "instructions": 64512,
+        "eighth_cycles": 691200,
+        "model_us": 240.0
+      },
+      "noise/direct_voice": {
+        "instructions": 3072,
+        "eighth_cycles": 30720,
+        "model_us": 10.6667
+      },
+      "noise/indirect_or_nonmem": {
+        "instructions": 58368,
+        "eighth_cycles": 629760,
+        "model_us": 218.6667
+      },
+      "noise/stack_load": {
+        "instructions": 3072,
+        "eighth_cycles": 30720,
+        "model_us": 10.6667
+      },
+      "osc_morph/all": {
+        "instructions": 385692,
+        "eighth_cycles": 4071858,
+        "model_us": 1413.8396
+      },
+      "osc_morph/direct_voice": {
+        "instructions": 18432,
+        "eighth_cycles": 190464,
+        "model_us": 66.1333
+      },
+      "osc_morph/indirect_or_nonmem": {
+        "instructions": 321180,
+        "eighth_cycles": 3405234,
+        "model_us": 1182.3729
+      },
+      "osc_morph/stack_load": {
+        "instructions": 30720,
+        "eighth_cycles": 307200,
+        "model_us": 106.6667
+      },
+      "osc_morph/stack_store": {
+        "instructions": 15360,
+        "eighth_cycles": 168960,
+        "model_us": 58.6667
+      },
+      "sub/all": {
+        "instructions": 32102,
+        "eighth_cycles": 459584,
+        "model_us": 159.5778
+      },
+      "sub/direct_voice": {
+        "instructions": 6144,
+        "eighth_cycles": 64512,
+        "model_us": 22.4
+      },
+      "sub/indirect_or_nonmem": {
+        "instructions": 25958,
+        "eighth_cycles": 395072,
+        "model_us": 137.1778
+      }
+    }
+  ],
+  "direct_helper_body_ceiling_model_us": [
+    {
+      "fm_exp2f": 12.5906,
+      "fm_floorf": 17.0188,
+      "fm_log2f": 17.016,
+      "fm_tanf": 0.2667,
+      "lfo01_code": 50.1778,
+      "lfo10_code": 147.3104,
+      "s1u_ladder_a": 26.875,
+      "shape_kind0_correction": 41.5924
+    },
+    {
+      "fm_cosf": 25.0667,
+      "fm_exp2f": 34.1594,
+      "fm_floorf": 28.9333,
+      "fm_log2f": 78.0646,
+      "fm_tanf": 5.9556,
+      "lfo01_code": 28.2667,
+      "lfo10_code": 165.0667,
+      "shape_morph": 42.8156
+    }
+  ],
+  "helper_by_stage_nonadditive": {
+    "envelope": [
+      "voice_generic_env_slow"
+    ],
+    "osc_morph": [
+      "shape_morph",
+      "shape_kind0_correction"
+    ],
+    "control_tick": [
+      "lfo01_code",
+      "lfo10_code",
+      "s1u_ladder_a",
+      "fm_log2f",
+      "fm_exp2f",
+      "fm_tanf",
+      "fm_cosf"
+    ],
+    "fm_phase": [
+      "fm_floorf"
+    ],
+    "noise": [
+      "lfo10_code"
+    ],
+    "filter_mix": [
+      "s1u_hp2"
+    ]
+  },
+  "nonexclusive_note": "No caller-tagged data. Helper bounds are whole-window direct-body only; exact stage inclusives unavailable."
+}

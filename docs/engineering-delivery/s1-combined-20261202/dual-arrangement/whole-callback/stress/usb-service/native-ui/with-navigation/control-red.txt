@@ -1,0 +1,20 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: replied 102
+
+0 !== 1
+
+    at file:///workspace/scratch/3a7051e761a0/dnbox-whole-path-owner/service/probe.mjs:38:10
+    at Array.map (<anonymous>)
+    at file:///workspace/scratch/3a7051e761a0/dnbox-whole-path-owner/service/probe.mjs:32:22 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

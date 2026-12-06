@@ -1,0 +1,27 @@
+--- a/firmware/src/gfx.c
++++ b/firmware/src/gfx.c
+@@ -88,6 +88,12 @@
+ #define X0X_UI_SMALL_CANVAS 0
+ #endif
+ #define CV_TAPE_THIN (X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL && DNBOX_UI_TAPE_THIN_RASTER)
++#ifndef DNBOX_DIAG_DISPLAY_TAPE6K
++#define DNBOX_DIAG_DISPLAY_TAPE6K 0
++#endif
++#if DNBOX_DIAG_DISPLAY_TAPE6K && !CV_TAPE_THIN
++#error "6 KiB display tape requires final thin raster"
++#endif
+ #if CV_TAPE_THIN
+ #define CV_ROWS 6u
+ #elif X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL
+@@ -104,7 +110,11 @@
+ #if X0X_CANVAS_TAPE
+ #if CV_TAPE_THIN
+ #define CV_TAPE_ROWS CV_ROWS
++#if DNBOX_DIAG_DISPLAY_TAPE6K
++#define CV_TAPE_EXTRA_BYTES 6144u
++#else
+ #define CV_TAPE_EXTRA_BYTES 8192u
++#endif
+ #else
+ #define CV_TAPE_ROWS 16u
+ #define CV_TAPE_EXTRA_BYTES 6272u

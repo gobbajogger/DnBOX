@@ -1,0 +1,45 @@
+costscan/wet.csv
+onset_p90_ns
+(105, 1382055, 'Space Organ')
+(621, 1260189, '🕷- Plucked out of thin Air')
+(901, 1113646, 'WSW - Sequence - Ellipsis')
+(303, 1025955, 'JEC PolyVince 2')
+(820, 984096, 'WSW - Keys - 7 A M')
+(547, 902012, 'Flue T')
+steady_p95_ns
+(203, 4924836, 'Odd Perc')
+(78, 4713705, 'Odd Perc')
+(53, 4599806, 'Super PopCorn')
+(434, 4522293, 'Trancematica')
+(491, 3906085, 'Soi ARP 25')
+(472, 3706871, 'Soi ARP 6 Tcym')
+release_p90_ns
+(275, 2947239, 'Crushbell')
+(890, 2707490, 'WSW - Sequence - Skengbeng')
+(807, 2603346, 'WSW - Keys - Plonkkk')
+(464, 2242846, 'Kicks Hearts Subs')
+(827, 2227330, 'WSW - Keys - Mellostar')
+(816, 2218025, 'WSW - Keys - Twinge')
+costscan/onsetsplit.csv
+onset_p90_ns
+(649, 1152211, '🕷 - Boingo')
+(731, 1065136, 'Sequencer - Octave Pattern')
+(370, 863171, 'Irresistible Forces Pad')
+(398, 850098, 'Electric Haze Bass')
+(647, 841057, '🕷- Shifting Realms')
+(301, 825420, 'JEC Melancholy Wow 2')
+steady_p95_ns
+(789, 5856592, 'WSW - Drums - Metal Pipes (Arp)')
+(78, 5083168, 'Odd Perc')
+(203, 4709154, 'Odd Perc')
+(53, 4482138, 'Super PopCorn')
+(434, 4438745, 'Trancematica')
+(85, 4166511, 'Journey Thru Life')
+release_p90_ns
+(783, 2332233, 'WSW - Bass - Trap Queen')
+(813, 2225052, 'WSW - Keys - Axiom 17')
+(42, 2179532, 'BB GoodLordItSoundsGOOD')
+(823, 2150509, 'WSW - Keys - Soft White')
+(173, 2144598, 'BB Monoblock Bass')
+(464, 2114687, 'Kicks Hearts Subs')
+shortlist 30 [42, 53, 78, 105, 203, 204, 275, 291, 370, 460, 472, 491, 518, 607, 621, 649, 657, 731, 743, 783, 789, 807, 813, 827, 838, 867, 890, 893, 900, 901]

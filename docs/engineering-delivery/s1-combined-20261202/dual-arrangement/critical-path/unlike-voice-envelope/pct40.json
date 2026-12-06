@@ -1,0 +1,78 @@
+{
+  "peak_us": 11283,
+  "xruns": 0,
+  "guard": 1,
+  "guard_applied": 1,
+  "dma": {
+    "dma_refill_verified": true,
+    "dma_traced_halves": 671,
+    "dma_scored_halves": 669,
+    "dma_incomplete_refills": 0,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 0,
+    "dma_failed_edge_count": 0,
+    "dma_first_failed_edge": null
+  },
+  "load": {
+    "lanes": [
+      {
+        "kind": 2,
+        "status": 1,
+        "arp_on": 0,
+        "program": 657,
+        "roots": [
+          48,
+          52,
+          55,
+          59,
+          62,
+          65
+        ],
+        "active_voices": 6,
+        "pool_bytes": 2152,
+        "room_on": 1.0,
+        "room_mix": 1.0,
+        "delay_on": 1.0,
+        "delay_mix": 0.20000000298023224
+      },
+      {
+        "kind": 2,
+        "status": 1,
+        "arp_on": 0,
+        "program": 900,
+        "roots": [
+          48,
+          52,
+          55,
+          59,
+          62,
+          65
+        ],
+        "active_voices": 6,
+        "pool_bytes": 2152,
+        "room_on": 1.0,
+        "room_mix": 0.05554872378706932,
+        "delay_on": 1.0,
+        "delay_mix": 0.05685346946120262
+      }
+    ],
+    "peak_909_808_A_B_BREAK": [
+      28330,
+      20704,
+      4655,
+      32327,
+      28672
+    ],
+    "triggered_909_808": [
+      11,
+      11
+    ],
+    "loops": 5
+  },
+  "hashes": {
+    "flash.bin": "4d55620c539206a78063d27dcae9d13267b0958c33b107a6fa8c57082b2e4570",
+    "ram.bin": "0fe91cae7dde563a10c7d2808e22334d2a51f51f8725653174d9f2a1be767823",
+    "dac.s16le": "8876244e0fe638c856acde042c0d179760e9651dfe878bd5b02937fd40b5f0b5",
+    "dma.jsonl": "781b87226a398569171ddb336180bcaf753acafc617616551c0c9f2ccb44a72b"
+  }
+}

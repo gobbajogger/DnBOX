@@ -1,0 +1,8 @@
+ab37461a827323f43d3d7bc91d9278e53cd6cfe70e2626f1d8eb5b5255d18ebf  groupcache/build/nightly-direct-pro/smk37/x0x.elf
+b3db96c66eeed3f09359e3668438d661b0f2d2ac43ddcf079eaee045a0f8b1df  bpcos/build/nightly-direct-pro/smk37/x0x.elf
+e17304e510da35624b3b20559e6dad326beb2cdb59bfecd189fee1870fbc8a56  groupcache-pro-p867-900-directpair/run.fwsc
+164c31d8fdf5e5016b2ddbe1f0c3e131c116649e8210c31bfd3e537f15dec975  groupcache-pro-p867-900-directpair/flash.bin
+8126febcedabb899258926a7989ab57fd526377eee9016639d632ef2b64abb8d  bpcos-pro-p867-900-directpair/run.fwsc
+d5dcac0e331854b23e20185f928bdc76415b8a864c01e5280570dea4662fc602  bpcos-pro-p867-900-directpair/flash.bin
+a26a4fcc36d06a16fb4c74442943d4f79e662884c7392ede2d4fc191ecbef412  samplegroup-elite-p900-chi/run.fwsc
+326fbb07ccd662909476622bfad64c96f97b170c5d86cc6922ca6a3525cab985  samplegroup-elite-p900-chi/flash.bin

@@ -1,0 +1,44 @@
+{
+  "pro": {
+    "ramtext.bin": {
+      "raw_bytes": 2748,
+      "packed_bytes": 1899,
+      "saved_gross": 849,
+      "raw_sha256": "80cfa9205a23ccccb85fd1da6944ae49e305285273dafc5d1cfe29c758ec1557"
+    },
+    "c1text.bin": {
+      "raw_bytes": 608,
+      "packed_bytes": 598,
+      "saved_gross": 10,
+      "raw_sha256": "96ed5e82c5070600a841bf9528fc790daa3e282687ff9362ffc6bb65239003d5"
+    },
+    "data.bin": {
+      "raw_bytes": 632,
+      "packed_bytes": 178,
+      "saved_gross": 454,
+      "raw_sha256": "ae224ba357c2a6dd1fcf04769d285cac153a9a443353df1c8890f7cd828bb81e"
+    },
+    "gross_sum": 1313
+  },
+  "elite": {
+    "ramtext.bin": {
+      "raw_bytes": 2748,
+      "packed_bytes": 1899,
+      "saved_gross": 849,
+      "raw_sha256": "80cfa9205a23ccccb85fd1da6944ae49e305285273dafc5d1cfe29c758ec1557"
+    },
+    "c1text.bin": {
+      "raw_bytes": 608,
+      "packed_bytes": 598,
+      "saved_gross": 10,
+      "raw_sha256": "96ed5e82c5070600a841bf9528fc790daa3e282687ff9362ffc6bb65239003d5"
+    },
+    "data.bin": {
+      "raw_bytes": 632,
+      "packed_bytes": 178,
+      "saved_gross": 454,
+      "raw_sha256": "71d8afa0b1a205c691b9227351a07d6ffe3b9cad1b394d24e34eee7325732aaf"
+    },
+    "gross_sum": 1313
+  }
+}

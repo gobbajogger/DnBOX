@@ -1,0 +1,5 @@
+# Timed native Pro UI navigation while six wet Synth One voices play
+
+One strict emulator A/B between stock wide and 6 KiB display tapes. Both load current factory #656 with six held MIDI roots, original wet Delay/Room, Chicago B, both drum kits (11/11 active rows each) and five BREAKs. Play starts at the same observed console time; the same scripted PARA, FX, SEQ and PATCH key actions run while notes are held. Six fixed-frame host Note Ons were used to reduce unrelated delivery drift. Hardware and the full heavy suite were not tested.
+
+The full PCM digests match (1,378,304 bytes) across the 8.5-second run. Peak callback **10.244→10.240 ms**, **0/671** independent failed DMA refills on each, zero XRUN and guard, no NOR changes. The emulator's timed LCD spent **927→922 ms** on the wire across the whole run; both reached the same terminal UI frame counter **192**. Those are aggregate timed model observations, not p95 foreground measurements, per-page renderer proof, or a hardware LCD guarantee. This is a useful UI-active control for the display RAM saving; the separate 12-voice unlike load still fails the release gate. No default or release change.

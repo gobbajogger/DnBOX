@@ -1,0 +1,61 @@
+bc9cfa64671a543b8e415478762e175d4847b94f	Integrate exact oscillator and wet dependency savings in one opt-in profile
+4978d612db6a5770b90e1efab991edfcb36ab5f4	Remove the unconditional 8 KiB pool_headroom_min
+64626ac690047a28ac4c195c7323eea7194286b8	Specialize exact Synth One plain oscillator pairs
+fb8409705fe747480568abe6d624ae4dafe3b939	Reuse exact Synth One control and phaser calculations; test the hard twelve-voice case
+5a4605a006c9d71381634fe6740cebca180096e1	Unroll the exact Synth One oscillator pair and record guard attribution
+52f9d1eed7dc7c9bd0961e52e8ba8d93596aed06	Combine copied-code closure and exact envelope savings
+a93f62c58b71a9e02f04b48581ad7d557163c7d5	Share exact Synth One waveform decoding across active voices
+7930c32c59f0757ed282ed235ea4e433075fccd9	Fit the Synth One idle and heavy-preset optimizations together
+4906844a9680919af4de234dc3bb02ab4e7709c7	Reuse exact oscillator and band-pass calculations for heavy Synth One presets
+b3251242d354b08c81659ea9bedbbb4c3fbc6b73	Reduce stopped Synth One and shared DSP render work
+360887d6ed20e288d152401b8ce2e122a53302ec	Combine Synth One realtime, the hot-island link and DNR3 in slot 3 as one tested image
+bd3bbdac2ccf60f1c9236a0419ff03baf2b83dc8	Reduce Synth One CPU use while selected and idle
+e4c09cd3db65a8298208ebba4251173da9125cbd	Keep Synth One damper releases tied to each note
+0e03766ea72b556516460d81a72175f0363a9540	Fit the preset dictionary inside the checked app tables
+a45fd8e79a0fe3406133851167ce74e18afe4ec2	Preserve Synth One sync rates and commit arp edits safely
+d7ed7d6cf4ac9afc4c0c79af7e4f10ab40b3bb1e	Honor Synth One tuning and pitch bend controls
+0cabcdc2f1d6ebb757fa2d813007a61f11eada24	Recall Synth One banks and authored preset behavior
+d42b93372037b3e7735ce94f38ac7d5494b563ac	Stage the 906-preset Synth One split-bank build
+b9e267227f5ddc854e1ab36ce9864391a48c0736	Set FL_FDATA_SIZE to zero for the unshipped Synth One bank
+22664ef8d39c2416810f78cb645dc32bb3f56f9e	Checkpoint tested full-arrangement playback
+d0e2d3bca54c8302777eeeaf17a6d7ac9f369607	Checkpoint full-arrangement playback diagnostics
+12ae36e82052bff58953cec831596e1785a6cb16	Reduce exact drum, mixer, and Synth One callback work
+69a84bb159fd60dc2b8b0b26d3728fcabb03b76f	Restore five-peer firmware source from the selected playback checkpoint
+1c6f0ed943c96d90e46c70914e526866300aab67	Checkpoint fastest held Synth One diagnostic source
+7892b3aa083a49011c0b69c97e1029f4338addc1	Measure peer voice work on synchronous Synth One arp spans
+239358553ecd6e2775743153899ccd43a8fe7f82	Bound exact quiet Synth One compressor calculations
+d8b789fc5695de0d54a4980007ca3d2a2a95bb87	Measure checkpointed Chicago render on the peer core
+c20b9f61b23c01d6668b79e4068d4d8c6db7e072	Compose the measured native 909 kernel with the heavy mix
+5126b10e74678b4548884b94de4fd3b59e945d19	Measure a fused settled Chicago output path with exact scratch and state
+ec0c74f278059672c7db33743d1a16ef67531ae6	Use the shared Chicago filter in the whole-arrangement diagnostic
+8e82e71ec0fa66a22d2677accc8b9cacf8eff9f3	Batch quiet Q8 Synth One arp clock frames
+b1a56724476fb0776db0655539e75aae45267bfc	Admit exact prepared Synth One voices below the worker threshold
+f9cdfcc3518c9a138f900d05e055bc9a476d3e63	Measure full-rate inlining of the prepared voice ladder
+2649cf2b6e4f52456eaf3778b788c204ef3e7542	Measure exact native arithmetic in the prepared voice
+6e0c726390b259ec74eee03344a94bd6a262ae57	Compose measured sparse Chicago voice rendering with Synth One
+1ea3a0674f0832306516c924f7770cb58116be80	Measure early BREAK decode during held Synth One spans
+2e309da664c9ba5f2d668a939d9197a9a8710146	Measure exact centered Synth One insert input
+3aeb093b4a864351ea82c1019a48136b6b42f641	Preserve stock snare arithmetic order when diagnostics are disabled
+81172586f5ce89ba7875565d774344a42f90b4d1	Reuse migrated mono Delay history on live stereo expansion
+7c7bf36fe615feee0bea5bfe04b01c4bbcb6892b	Measure exact 909 steady tom and snare kernels
+7637ab027241759aae6ce3b3949bde8b5f234eb1	Measure exact DSP leaves for prepared and releasing synth voices
+68f5756a079e00f4c66c4a94dc1dfc1ac422c880	Measure BREAK decode during the pre-note kit wait
+85ec330263875fc28ff2ce52f3458deba1beceec	Retain worker admission for stable release voices
+b26de376b8c05a26b13f4f15c89cc890cec4336d	Measure a prepared full-rate Synth One voice kernel
+fca2d92f3131e89de7cac08b92f505342080cfc9	Measure bounded reverse 808 tom handoff before Synth One is active
+ce2166f829aaaa971c2b1efa8cb07c26593f292c	Measure word-scan silent advancement with two-rounding MAC
+22b8c96579b162ed1bc6dcce63d3b8b48842fcdf	Measure PI32 MAC across full-rate filter and math kernels
+c378dcbec87da652fac8cc94c97dfb1377bb18b4	Measure two-rounding PI32 MAC in Synth One and Chicago
+e87f07d3ebe4c838bd63f85d9861a3ed24ba637d	Commit staged 808 cymbal history only after a complete chunk
+6e7a921ae163466ba9e819c3277c9f5af8cdb6b9	Keep early Chicago within one private render per stretch
+b9e5fe3a256fed1d67436eeb6be2e76f1e13c47f	Measure earlier held Synth One work after private Chicago render
+ac29cf9a894870daf856ce9c459fd571d163114c	Overlap private Chicago rendering with kit completion in diagnostic
+7818481a1ca28e0af5b0793cebd39d5ffbc2df11	Render independent 808 cymbal filter chains in strips
+f1225248bf796a6623ef68aa65ef909fa21e51f1	Recover multiple invalid Synth One delay targets
+11814c1a1febae71b9aa403fcb37cc8048e15547	Guard Synth One delay geometry and bank ownership
+725fe9017cd516790c4386a9312ffe9217d07bf5	Preserve Synth One delay history during live edits
+eeb8c38c28d831494b326938432b1d8bf653a3d7	Bound Synth One delay ring wrapping during control changes
+f18cbee8c8446b7542eff2d69e3cad6b2fb4919b	Skip exactly silent Synth One delay input filters
+cddc8c6e8a6f86329724897c08a6e427c4b82146	Allow Synth One on either part to claim the retired drum worker
+5f6dc4efa6da6ea7a416323db469a6d56410cffd	Preserve Synth One noise order in committed voice tiles
+a70b67ba57892d066a5650e2317329dc9ecd9107	Checkpoint reproduced heavy-load firmware baseline

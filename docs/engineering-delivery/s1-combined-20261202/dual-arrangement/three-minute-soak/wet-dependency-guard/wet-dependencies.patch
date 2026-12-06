@@ -1,0 +1,83 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -3175,6 +3175,38 @@
+ #define S1C_COMP_ST(st,l,r,k) FM1_RENDER_ENTRY(s1u_comp_st)((st), (l), (r), (k), cu)
+ #endif
+ 
++#if DNBOX_DIAG_S1_FIXED_WET_COEFFS
++static inline __attribute__((always_inline)) int wet_dep_fixed(const s1c *s, unsigned id,
++                                                              float c1, float c2)
++{
++    const int slot = s1c_smap[id];
++    if (slot < 0) return 1;
++    const float cur = s->c[slot], next = fm_mac_add(c1 * s->t[id], c2, cur);
++    return memcmp(&next, &cur, sizeof cur) == 0;
++}
++
++/* Delay and bitcrush retain their existing admission. Neither pitch nor
++ * oscillator/envelope movement alone invalidates these post-FX hoists. */
++static __attribute__((noinline,minsize)) unsigned wet_dependency_flags(const s1c *s,
++                                                                        float c1, float c2)
++{
++#define WET_FIXED(id) wet_dep_fixed(s, id, c1, c2)
++    const unsigned phaser = WET_FIXED(PHMIX) && WET_FIXED(PHRATE) && WET_FIXED(PHW);
++    const unsigned room = WET_FIXED(RVMIX) && WET_FIXED(RVON) && WET_FIXED(RVHP) &&
++                          WET_FIXED(LRVMIX) && WET_FIXED(MVOL) && WET_FIXED(CMG) &&
++                          WET_FIXED(WIDEN)
++#if !S1C_RVB
++                          && WET_FIXED(RVFB)
++#endif
++#if !S1C_NO_RVCOMP
++                          && WET_FIXED(CRG) && WET_FIXED(CWG)
++#endif
++                          ;
++#undef WET_FIXED
++    return phaser | (room << 1);
++}
++#endif
++
+ #if DNBOX_DIAG_S1_ROOM_SPAN
+ #if !(S1C_FAST && S1C_NO_SEQ && !S1C_BUSFX && S1C_CSM && !S1C_HFR && \
+       DNBOX_S1_SKIP_FIXED && DNBOX_DIAG_S1_FIXED_WET_COEFFS && DNBOX_S1_ROOM_MONO_INPUT)
+@@ -3527,9 +3559,12 @@
+ #error "Fixed wet coefficients require the compact fixed-point control scan"
+ #endif
+     const int wet_coeffs_fixed = moving_n == 0;
++    const unsigned wet_flags = wet_coeffs_fixed ? 3u : FM1_XIP_ENTRY(wet_dependency_flags)(s, c1, c2);
++    const int ph_coeffs_fixed = wet_flags & 1u;
++    const int room_coeffs_fixed = wet_flags & 2u;
+     const float crush_log = wet_coeffs_fixed && n ? log2f(P(BCSR)) : 0.0f;
+-    const float ph_step = wet_coeffs_fixed && P(PHMIX) != 0.0f ? 0.10472f * P(PHRATE) / s->sr : 0.0f;
+-    const float ph_gain = wet_coeffs_fixed && P(PHMIX) != 0.0f ? expf(-3.14159f * P(PHW) / s->sr) : 0.0f;
++    const float ph_step = ph_coeffs_fixed && P(PHMIX) != 0.0f ? 0.10472f * P(PHRATE) / s->sr : 0.0f;
++    const float ph_gain = ph_coeffs_fixed && P(PHMIX) != 0.0f ? expf(-3.14159f * P(PHW) / s->sr) : 0.0f;
+ #endif
+     s1c_cc cm, cr, cw;   /* compressor parameters are not smoothed: coefficients once per block */
+     comp_coef(&cm, P(CMR), P(CMT), P(CMA), P(CMREL), s->sr);
+@@ -3569,14 +3604,14 @@
+     const uintptr_t lp = (uintptr_t)outl, rp = (uintptr_t)outr;
+     const uintptr_t spacing = lp < rp ? rp - lp : lp - rp;
+     const int defer_room = n >= 16 && n <= 256 && spacing >= n * sizeof *outl &&
+-                           wet_coeffs_fixed && P(LRVMIX) == 0.0f;
++                           room_coeffs_fixed && P(LRVMIX) == 0.0f;
+ #if DNBOX_DIAG_S1_ROOM_LFO_TILE
+     const int tile_room = n >= 16 && n <= 256 && spacing >= n * sizeof *outl &&
+-                          wet_coeffs_fixed && P(LRVMIX) != 0.0f;
++                          room_coeffs_fixed && P(LRVMIX) != 0.0f;
+     float room_wet_tile[DNBOX_ROOM_LFO_TILE];
+ #endif
+     s1_room_span span = {
+-        .cm = cm, .wet_coeffs_fixed = wet_coeffs_fixed, .room_twin = room_twin,
++        .cm = cm, .wet_coeffs_fixed = room_coeffs_fixed, .room_twin = room_twin,
+ #if DNBOX_DIAG_S1_ROOM_LFO_TILE
+         .wet_values = tile_room ? room_wet_tile : NULL,
+ #endif
+@@ -3912,7 +3947,7 @@
+         {
+             s1u_autopan(&s->pan_ph, y, P(PANF), P(PANA), s->sr, &L, &R);
+ #if DNBOX_DIAG_S1_FIXED_WET_COEFFS
+-            if (wet_coeffs_fixed)
++            if (ph_coeffs_fixed)
+                 s1u_phaser_fixed(&s->ph, &L, &R, P(PHMIX), ph_step, ph_gain, P(PHFB), s->sr);
+             else
+ #endif

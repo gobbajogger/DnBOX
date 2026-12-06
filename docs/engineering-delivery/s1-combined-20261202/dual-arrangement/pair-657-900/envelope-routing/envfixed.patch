@@ -1,0 +1,38 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1077,8 +1077,13 @@
+ #endif
+ #if S1_GENERIC_MORPH_CACHE
+     if (!prepared && (v->fold_stage & 0x7fu) == 3u) {
+-        v->amp = v->ea.y = fm_mac_add(v->amp_drive, v->ea.a, v->ea.y);
+-        v->fenv = v->ef.y = v->filter_drive + v->ef.a * v->ef.y;
++#if DNBOX_DIAG_S1_ENV_FIXED
++        if (!(v->fold_stage & 0x100u))
++#endif
++        {
++            v->amp = v->ea.y = fm_mac_add(v->amp_drive, v->ea.a, v->ea.y);
++            v->fenv = v->ef.y = v->filter_drive + v->ef.a * v->ef.y;
++        }
+     } else
+ #endif
+ #if DNBOX_DIAG_S1_GENERIC_ENV_COLD && S1_GENERIC_MORPH_CACHE
+@@ -3392,6 +3397,19 @@
+                 v->filter_drive = (1.0f - v->ef.a) * fs;
+ #endif
+                 v->fold_stage = 3;
++#if DNBOX_DIAG_S1_ENV_FIXED
++                /* Both are already admitted to the stock edge-free recurrence.
++                 * A binary32 fixed point cannot evolve during this span.
++                 * Require the observable mirrors as well, including signed zero. */
++                if (v->ea.mode == E_DEC && v->ef.mode == E_DEC &&
++                    (s1c_fb){.f = v->ea.y}.u < 0x7f800000u &&
++                    (s1c_fb){.f = v->ef.y}.u < 0x7f800000u &&
++                    stable_float_equal(v->amp, v->ea.y) &&
++                    stable_float_equal(v->fenv, v->ef.y) &&
++                    stable_float_equal(v->ea.y, fm_mac_add(v->amp_drive, v->ea.a, v->ea.y)) &&
++                    stable_float_equal(v->ef.y, v->filter_drive + v->ef.a * v->ef.y))
++                    v->fold_stage |= 0x100u;
++#endif
+             }
+         }
+         morph_decode(P(I1), &s->prepared_voice.osc_kind[0], &s->prepared_voice.osc_frac[0]);

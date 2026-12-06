@@ -1,0 +1,82 @@
+{
+  "order": "867-900",
+  "core": {
+    "0": {
+      "sampled_wall_ms": 34.9941,
+      "named_wait_sync_ms": 1.3359,
+      "unmapped_ms": 1.1122,
+      "top_ms": {
+        "voice_run_generic": 6.5404,
+        "fm1_lcd_wait": 2.5436,
+        "d9_render": 2.2926,
+        "s1c_render": 1.9811,
+        "px_blend": 1.7784,
+        "finish_room_span": 1.4224,
+        "phaser_ch": 1.115,
+        "unmapped": 1.1122,
+        "cv_stroke_aa": 1.0502,
+        "memcpy": 0.8352,
+        "plat_cpu2_wait": 0.783,
+        "d9_render_sd": 0.7346,
+        "master_process_st": 0.7116,
+        "rounded_box": 0.6381,
+        "render_sub": 0.572,
+        "s1u_comp_pair_advance": 0.4601,
+        "cv_rect": 0.4569,
+        "d9_render_clap": 0.4412,
+        "plat_cpu2_busy": 0.4195,
+        "s1u_widen_run": 0.3933,
+        "lfo10_code": 0.3893,
+        "cv_tape_tiles": 0.3838,
+        "fm_sqrtf": 0.3817,
+        "s1u_lfo_tick": 0.3621
+      },
+      "named_wait_sync_functions_ms": {
+        "plat_cpu2_busy": 0.4195,
+        "plat_cpu2_wait": 0.783,
+        "stage_wait": 0.0045,
+        "plat_cpu2_sync": 0.1289
+      }
+    },
+    "1": {
+      "sampled_wall_ms": 34.9941,
+      "named_wait_sync_ms": 0.0117,
+      "unmapped_ms": 1.1313,
+      "top_ms": {
+        "fm1_c1_main": 12.0241,
+        "voice_run_generic": 7.0601,
+        "s1c_render": 2.0713,
+        "finish_room_span": 1.4315,
+        "unmapped": 1.1313,
+        "phaser_ch": 0.9785,
+        "fx_reverb": 0.7662,
+        "fx_delay": 0.6076,
+        "cy_body": 0.5531,
+        "bank_block": 0.5294,
+        "sd_tick": 0.4834,
+        "cy_combine": 0.4531,
+        "s1u_comp_pair_advance": 0.4157,
+        "bd_tick": 0.4137,
+        "s1u_phaser_fixed": 0.4019,
+        "cy_sustain": 0.367,
+        "s1u_widen_run": 0.365,
+        "lfo10_code": 0.3542,
+        "lane_mix": 0.3325,
+        "s1u_lfo_tick": 0.3319,
+        "cp_split_source": 0.2702,
+        "cb_run": 0.2618,
+        "s1u_comp_pair_refresh": 0.2416,
+        "s1u_sin": 0.2113
+      },
+      "named_wait_sync_functions_ms": {
+        "stage_wait": 0.0099,
+        "plat_cpu2_sync": 0.0018
+      }
+    }
+  },
+  "natural_route": {
+    "10": 5
+  },
+  "permanent_offset": "0x0",
+  "lease_offset": "0x0"
+}

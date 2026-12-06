@@ -1,0 +1,2 @@
+7200000 exact comparisons; 1783320 integer-edge admissions
+7200000 exact comparisons; 1783320 integer-edge admissions

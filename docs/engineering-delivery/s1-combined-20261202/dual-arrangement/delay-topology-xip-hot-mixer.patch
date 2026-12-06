@@ -1,0 +1,92 @@
+diff --git a/firmware/app.ld b/firmware/app.ld
+index 6882c899c..cb35fcbd4 100644
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -104,14 +104,9 @@ SECTIONS
+         *(.text.render_permanent.*)
+         *(.text.split_lfo_active)
+         *(.text.finish_room_span)
+-        *(.text.dly_retime)
+-        *(.text.dly_move)
+         *(.text.phaser_ch)
+-        *(.text.dly_resample)
+         *(.text.s1u_autopan)
+         *(.text.s1u_phaser_run .text.s1u_phaser_fixed)
+-        *(.text.dly_partition)
+-        *(.text.dly_layout)
+         *(.text.memset)
+         *(.text.split_lfo_tick)
+         *(.text.bass_claim_peer)
+@@ -122,12 +117,15 @@ SECTIONS
+         *(.text.fm_powf)
+         *(.text.voice_clear)
+         *(.text.fm_sinf)
+-        *(.text.dly_length)
+         *(.text.plat_ticks24)
+         /* Shared relative-call closure for the named render profile. */
+         *(.text.bfx_flt_shape .text.bfx_flt_shape.*)
+         *(.text.tape_after_fx .text.tape_after_fx.*)
+         . = ALIGN(4);
++        *(.text.fx_delay)
++        *(.text.dl_tap)
++        *(.text.fx_psin)
++        *(.text.sat12_store)
+         _s1_hot_load_end = .;
+         *(.text.delay_lease.*)
+         /* Delay-backed placement */
+@@ -453,7 +451,6 @@ SECTIONS
+         *(.text.d8_tom_body_guarded)
+         *(.text.d8_render_guarded.*)
+         *(.text.fm1_input_tick)
+-        *(.text.fx_delay)
+         *(.text.uac_service)
+         *(.text.smk__key_event)
+         *(.text.smk__pad)
+@@ -461,7 +458,6 @@ SECTIONS
+         *(.text.smk__padq)
+         *(.text.fm1_t5w_begin)
+         *(.text.fm1_t5w_repair)
+-        *(.text.dl_tap)
+         *(.text.fx_comp_settled_zero)
+         *(.text.sie_rd)
+         *(.text.sie_wr)
+@@ -469,8 +465,6 @@ SECTIONS
+         *(.text.smk_curve)
+         *(.text.fx_comp_gr)
+         *(.text.fm1_t5w_close)
+-        *(.text.fx_psin)
+-        *(.text.sat12_store)
+         *(.text.fm1_ticks)
+         *(.text.voice_run_generic)
+         *(.text.breaks_render)
+diff --git a/firmware/src/dsp/s1c/s1c.c b/firmware/src/dsp/s1c/s1c.c
+index 1ae3c6be9..698ffd7c7 100644
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -3047,7 +3047,7 @@ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, un
+ #endif
+     param_dirty(s);
+ #if S1C_LIVE_DELAY
+-    if (s->dly_dirty && n) dly_retime(s, n);
++    if (s->dly_dirty && n) FM1_XIP_ENTRY(dly_retime)(s, n);
+ #endif
+     const float l1_step = P(L1R) / s->sr, l2_step = P(L2R) / s->sr;
+ #if DNBOX_S1_SKIP_FIXED && S1C_FAST && S1C_CSM && S1C_NO_SEQ
+@@ -3503,7 +3503,7 @@ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, un
+ #if !S1C_BUSFX
+ #if S1C_LIVE_DELAY
+         float mL = L, mR = R;
+-        if (s->ddec == 0) dly_partition(s);
++        if (s->ddec == 0) FM1_XIP_ENTRY(dly_partition)(s);
+         if (s->ddec > 0) {
+ #endif
+ #if DNBOX_DIAG_S1_DELAY_LADDER_SRAM
+@@ -3555,7 +3555,7 @@ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, un
+ #ifdef S1C_OPT_A
+ #if S1C_EXT
+ #if !S1C_LIVE_DELAY
+-        if (s->ddec == 0) dly_partition(s);
++        if (s->ddec == 0) FM1_XIP_ENTRY(dly_partition)(s);
+ #endif
+         if (0) {
+ #else

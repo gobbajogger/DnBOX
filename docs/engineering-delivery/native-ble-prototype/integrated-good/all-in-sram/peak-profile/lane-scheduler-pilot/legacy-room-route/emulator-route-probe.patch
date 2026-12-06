@@ -1,0 +1,90 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -263,6 +263,7 @@
+     pub xip: Vec<u8>,
+     pub ram: Ram,
+     pub dnbox_dma_witness: Option<dnbox_dma::Witness>,
++    pub dnbox_route_probe: Option<(std::collections::BTreeSet<u32>, std::io::BufWriter<std::fs::File>)>,
+     pub lcd: Lcd,
+     /// SPI0 + the external NOR flash (1 MiB; `--flash` image loaded at 0).
+     pub flash: SpiFlash,
+@@ -532,6 +533,7 @@
+             xip,
+             ram: Ram::new(ram_size),
+             dnbox_dma_witness: None,
++            dnbox_route_probe: None,
+             ovl: Ram::new(512 * 1024),
+             sram2: Ram::new(256 * 1024),
+             lcd: Lcd::new(),
+@@ -837,6 +839,20 @@
+         if let Some(witness) = &mut self.dnbox_dma_witness {
+             witness.store(self.periph.cycles, addr, width);
+         }
++        if let Some((watches, out)) = &mut self.dnbox_route_probe {
++            if watches.contains(&addr) {
++                use std::io::Write;
++                let off = addr - RAM_BASE;
++                let v = match width {
++                    1 => self.ram.read8(off) as u32,
++                    2 => self.ram.read16(off) as u32,
++                    4 => self.ram.read32(off),
++                    _ => unreachable!(),
++                };
++                writeln!(out, "{} {:08x} {} {:08x}", self.periph.cycles, addr, width, v)
++                    .expect("write route probe");
++            }
++        }
+     }
+ 
+     /// A USB cable to a host (usb.rs): the SIE answers, and a frame every millisecond.
+--- a/crates/fm1-live/src/main.rs
++++ b/crates/fm1-live/src/main.rs
+@@ -321,6 +321,7 @@
+     /// FM1_WATCH_LEDPUT=after_ms: report led_put(…, 25, on) calls (debug)
+     watch_call: Option<(u32, u64)>,
+     watch_hits: u32,
++    route_selector: Option<(u32, u8, u64)>,
+ }
+ 
+ impl Machine {
+@@ -424,12 +425,39 @@
+                 Box::new(std::io::BufWriter::new(file)),
+             )?);
+         }
+-        Ok(Self { cpu, cpu1: None, soc, skip_log, blocks, pending_tick: false, watch_call, watch_hits: 0 })
++        let route_selector = std::env::var("FM1_DNBOX_ROUTE_SELECTOR").ok().map(|cfg| {
++            let fields: Vec<_> = cfg.split(':').collect();
++            assert_eq!(fields.len(), 3);
++            let addr = u32::from_str_radix(fields[0], 16).expect("route selector address");
++            let value: u8 = fields[1].parse().expect("route selector value");
++            let ms: u64 = fields[2].parse().expect("route selector guest ms");
++            assert!(blocks && addr >= RAM_BASE && addr < RAM_BASE + RAM_SIZE as u32);
++            assert!(value <= 2 && ms > 0);
++            (addr - RAM_BASE, value, ms)
++        });
++        if let Ok(cfg) = std::env::var("FM1_DNBOX_ROUTE_TRACE") {
++            let (path, addrs) = cfg.split_once(':').expect("route trace path and addresses");
++            let watches = addrs.split(',').map(|s| {
++                let addr = u32::from_str_radix(s, 16).expect("route trace address");
++                assert!(addr >= RAM_BASE && addr <= RAM_BASE + RAM_SIZE as u32 - 4);
++                addr
++            }).collect();
++            soc.dnbox_route_probe = Some((watches, std::io::BufWriter::new(std::fs::File::create(path)?)));
++        }
++        Ok(Self { cpu, cpu1: None, soc, skip_log, blocks, pending_tick: false, watch_call, watch_hits: 0, route_selector })
+     }
+ 
+     /// Run n instructions of cpu0, and of cpu1 alongside once it is running
+     /// (fm1_soc::machine). FM1_NO_BLOCKS: the per-step reference loop, cpu0 only.
+     fn run(&mut self, n: u32) -> Result<(), String> {
++        if let Some((addr, value, ms)) = self.route_selector {
++            if self.soc.periph.ms() >= ms {
++                assert_eq!(self.soc.ram.read8(addr), 0);
++                self.soc.ram.write8(addr, value);
++                self.route_selector = None;
++                eprintln!("route selector {} at tick {}", value, self.soc.periph.cycles);
++            }
++        }
+         if !self.blocks {
+             return self.run_steps(n);
+         }

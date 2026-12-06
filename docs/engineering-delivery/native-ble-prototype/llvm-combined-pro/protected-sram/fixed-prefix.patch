@@ -1,0 +1,80 @@
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -24,7 +24,8 @@
+     DNR3_ONLY (rx) : ORIGIN = 0x020B5000, LENGTH = 0x2000
+     NATIVERAM (rw) : ORIGIN = 0x01C02800, LENGTH = 0x5000
+     XIP    (rx)  : ORIGIN = 0x02000120, LENGTH = 0x8DFBC
+-    RAMTEXT (rwx): ORIGIN = 0x01C00000, LENGTH = 0x1800
++    RAMSINK (rw) : ORIGIN = 0x01C00000, LENGTH = 0x400
++    RAMTEXT (rx) : ORIGIN = 0x01C08000, LENGTH = 0x1400
+     /* The exact tanh table uses 0x1100 bytes of former guarded capacity.
+      * The bounded 8192-byte canvas tape returns 0x780 pool bytes to code.
+      * In-place 909 sends and the tape's unused DMA suffix return 0xA00
+@@ -32,8 +33,8 @@
+      * return another 0x1AC0 pool bytes. Sharing the transient delay
+      * migration bank returns 0x840 more, with 40 B left in the pool.
+      * Pool reserves and both stack boundaries stay fixed. */
+-    RAMHOT (rx)  : ORIGIN = 0x01C08000, LENGTH = 0xC800
+-    DLYREG (rw)  : ORIGIN = 0x01C08000, LENGTH = 0x332C0
++    RAMHOT (rx)  : ORIGIN = 0x01C09400, LENGTH = 0xB400
++    DLYREG (rw)  : ORIGIN = 0x01C09400, LENGTH = 0x31EC0
+     STATUS (rw)  : ORIGIN = 0x01C3B2C0, LENGTH = 0x40
+     RAM    (rw)  : ORIGIN = 0x01C3B300, LENGTH = 0x18600
+     POOL   (rw)  : ORIGIN = 0x01C53900, LENGTH = 0x20700
+@@ -598,7 +599,7 @@
+            "audio render buffer reaches CRT status")
+     /* 1 KiB at the start of RAM that nothing uses: the Bluetooth start checks whether the radio writes
+      * there (src/ble.c ble_sink_*). The RAM code starts after it. */
+-    .ram_sink (NOLOAD) : { _ram_sink = .; . += 0x400; _ram_sink_end = .; } > RAMTEXT
++    .ram_sink (NOLOAD) : { _ram_sink = .; . += 0x400; _ram_sink_end = .; } > RAMSINK
+     .ram_text : { _rt_start = .; KEEP(*(.ram_text*)) . = ALIGN(4); } > RAMTEXT AT > XIP
+     _rt_load = LOADADDR(.ram_text);
+     .c1_text : { _c1_start = .; KEEP(*(.c1_text*)) . = ALIGN(4); _c1_end = .; } > RAMTEXT AT > XIP
+@@ -625,7 +626,14 @@
+     } > BLERAM
+     ASSERT(ADDR(.ble_ram) + SIZEOF(.ble_ram) <= _dnbox_native_emu_gate, "fixture gate overlaps legacy diagnostics")
+ 
+-    ASSERT(_c1_end <= 0x01C01800, "RAM code reaches the Bluetooth controller RAM")
++    ASSERT(_dnbox_native_ram_end <= ORIGIN(NATIVERAM) + LENGTH(NATIVERAM),
++           "native Bluetooth exceeds its non-executable RAM")
++    ASSERT(ORIGIN(NATIVERAM) + LENGTH(NATIVERAM) <= ORIGIN(RAMTEXT),
++           "native Bluetooth RAM crosses executable SRAM")
++    ASSERT(_rt_start == ORIGIN(RAMTEXT) && _c1_end <= ORIGIN(RAMHOT) &&
++           ORIGIN(RAMTEXT) + LENGTH(RAMTEXT) == ORIGIN(RAMHOT),
++           "native startup and hot code must share one protected envelope")
++    ASSERT(_s1_hot_limit == _delay_ring_start, "Delay overlaps native executable SRAM")
+     /* main user stack 10,496 B (was 24,320; 4,608 B went to C1STK and 9,216 B to XPOOL;
+      * fm1-emu PERF TEST peak 4,520 B) */
+     _guard0 = 0x01C77600; _ustack_lo = 0x01C77700; _ustack_top = 0x01C7A000;
+--- a/firmware/hal/fm1_guard.h
++++ b/firmware/hal/fm1_guard.h
+@@ -93,6 +93,21 @@
+         {   /* RAM code (.ram_text); with none, repeat the XIP window */
+             volatile uint32_t rs = (uint32_t)(uintptr_t)_rt_start, re = (uint32_t)(uintptr_t)_rt_end;
+             uintptr_t delta = 0;
++#if DNBOX_DIAG_NATIVE_BLE && DNBOX_DIAG_SRAM_EXEC
++            /* Opt-in dry-link arm. Do not boot until copied-code closure is
++             * independently verified, and never admit a legacy controller. */
++            if (fm1_guard_ram_hi == 0 &&
++                rs == 0x01C08000u && re <= (uint32_t)(uintptr_t)_s1_hot_start) {
++                re = fm1_delay_code_delta ? (uint32_t)(uintptr_t)_delay_lease_exec_end
++                                          : (uint32_t)(uintptr_t)_s1_hot_limit;
++                FM1_WR_LIMIT_L(5) = rs;
++                FM1_WR_LIMIT_H(5) = re - 1u;
++                FM1_C0_WR_LIMIT_EN |= 1u << 5;
++                FM1_C1_WR_LIMIT_EN |= 1u << 5;
++                FM1_PRP_WR_LIMIT_EN |= 1u << 5;
++                delta = (uintptr_t)_s1_hot_start - (uintptr_t)_s1_hot_load;
++            }
++#else
+             if (fm1_guard_ram_hi > re)
+                 re = fm1_guard_ram_hi;          /* a Bluetooth controller's RAM code follows */
+             if (re == (uint32_t)(uintptr_t)_s1_hot_controller_end) {
+@@ -105,6 +120,7 @@
+                 FM1_PRP_WR_LIMIT_EN |= 1u << 5;
+                 delta = (uintptr_t)_s1_hot_start - (uintptr_t)_s1_hot_load;
+             }
++#endif
+             FM1_PC_LIMIT1_L = re > rs ? rs : 0x02000120u;
+             FM1_PC_LIMIT1_H = re > rs ? re - 1u : (uint32_t)(uintptr_t)_etext;
+             s1_hot_delta = delta;

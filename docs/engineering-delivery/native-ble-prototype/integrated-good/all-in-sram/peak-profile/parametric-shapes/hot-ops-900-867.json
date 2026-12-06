@@ -1,0 +1,412 @@
+{
+  "order": "900-867",
+  "modeled_charge_us": [
+    {
+      "finish_room_span.control-transfer": 203.017,
+      "finish_room_span.integer-and-other": 150.801,
+      "finish_room_span.memory": 174.441,
+      "finish_room_span.opaque": 157.148,
+      "finish_room_span.stack": 245.397,
+      "phaser_ch.control-transfer": 71.822,
+      "phaser_ch.integer-and-other": 58.667,
+      "phaser_ch.memory": 81.422,
+      "phaser_ch.opaque": 207.289,
+      "phaser_ch.stack": 114.133,
+      "s1c_render.control-transfer": 402.834,
+      "s1c_render.integer-and-other": 142.253,
+      "s1c_render.memory": 121.697,
+      "s1c_render.opaque": 123.39,
+      "s1c_render.stack": 140.457,
+      "shape_morph.control-transfer": 8.056,
+      "shape_morph.integer-and-other": 4.808,
+      "shape_morph.memory": 0.351,
+      "shape_morph.opaque": 20.555,
+      "shape_morph.stack": 1.051,
+      "voice_run_generic.control-transfer": 952.782,
+      "voice_run_generic.integer-and-other": 498.331,
+      "voice_run_generic.memory": 750.143,
+      "voice_run_generic.opaque": 1111.99,
+      "voice_run_generic.stack": 347.2
+    },
+    {
+      "finish_room_span.control-transfer": 203.261,
+      "finish_room_span.integer-and-other": 150.768,
+      "finish_room_span.memory": 174.441,
+      "finish_room_span.opaque": 157.148,
+      "finish_room_span.stack": 245.397,
+      "phaser_ch.control-transfer": 71.822,
+      "phaser_ch.integer-and-other": 58.667,
+      "phaser_ch.memory": 81.422,
+      "phaser_ch.opaque": 207.289,
+      "phaser_ch.stack": 114.133,
+      "s1c_render.control-transfer": 402.826,
+      "s1c_render.integer-and-other": 142.367,
+      "s1c_render.memory": 121.364,
+      "s1c_render.opaque": 123.319,
+      "s1c_render.stack": 140.52,
+      "voice_run_generic.control-transfer": 643.06,
+      "voice_run_generic.integer-and-other": 435.798,
+      "voice_run_generic.memory": 780.833,
+      "voice_run_generic.opaque": 1344.65,
+      "voice_run_generic.stack": 347.2
+    }
+  ],
+  "oscillator_charge_us": [
+    {
+      "control-transfer": 588.346,
+      "opaque": 409.523,
+      "memory": 173.432,
+      "integer-and-other": 136.441,
+      "stack": 33.067
+    },
+    {
+      "opaque": 398.517,
+      "control-transfer": 278.4,
+      "memory": 151.467,
+      "integer-and-other": 70.283,
+      "stack": 22.4
+    }
+  ],
+  "hottest_oscillator": [
+    [
+      [
+        "0x2005d46",
+        415,
+        "control-transfer",
+        "if ((r9 & 2) != 0) goto 44 <voice_run_generic+0x7FA : 2005d76 >",
+        55.467
+      ],
+      [
+        "0x2005ed2",
+        415,
+        "control-transfer",
+        "if (r11 != 0) goto 38 <voice_run_generic+0x980 : 2005efc >",
+        55.467
+      ],
+      [
+        "0x2005f1c",
+        405,
+        "control-transfer",
+        "if (r0 != 1) goto 8 <voice_run_generic+0x9AC : 2005f28 >",
+        54.853
+      ],
+      [
+        "0x2005dc6",
+        406,
+        "control-transfer",
+        "if (r7 > r6) goto 1332 <voice_run_generic+0xD84 : 2006300 >",
+        54.675
+      ],
+      [
+        "0x2006304",
+        369,
+        "control-transfer",
+        "if (r0 != 2) goto 60 <voice_run_generic+0xDC8 : 2006344 >",
+        54.636
+      ],
+      [
+        "0x2005f4c",
+        406,
+        "control-transfer",
+        "if (r7 > r6) goto 976 <voice_run_generic+0xDA6 : 2006322 >",
+        54.322
+      ],
+      [
+        "0x2005dae",
+        406,
+        "opaque",
+        "<unknown instruction>",
+        44.362
+      ],
+      [
+        "0x2005f2c",
+        406,
+        "control-transfer",
+        "if (r0 != 2) {",
+        44.304
+      ],
+      [
+        "0x2005f34",
+        406,
+        "opaque",
+        "<unknown instruction>",
+        44.304
+      ],
+      [
+        "0x2006342",
+        383,
+        "control-transfer",
+        "goto 86 <voice_run_generic+0xE1E : 200639a >",
+        43.808
+      ],
+      [
+        "0x2006378",
+        422,
+        "control-transfer",
+        "goto -1234 <voice_run_generic+0x92C : 2005ea8 >",
+        39.926
+      ],
+      [
+        "0x20063b4",
+        422,
+        "control-transfer",
+        "goto -896 <voice_run_generic+0xABA : 2006036 >",
+        39.636
+      ],
+      [
+        "0x2006334",
+        382,
+        "opaque",
+        "<unknown instruction>",
+        39.273
+      ],
+      [
+        "0x2006354",
+        379,
+        "opaque",
+        "<unknown instruction>",
+        39.222
+      ],
+      [
+        "0x200635a",
+        378,
+        "opaque",
+        "<unknown instruction>",
+        26.785
+      ],
+      [
+        "0x2005d2c",
+        479,
+        "stack",
+        "[sp+4] = r0",
+        11.733
+      ],
+      [
+        "0x2005d42",
+        413,
+        "opaque",
+        "<unknown instruction>",
+        11.733
+      ],
+      [
+        "0x2005eac",
+        432,
+        "memory",
+        "[r5+16] = r0",
+        11.733
+      ],
+      [
+        "0x2005ebe",
+        480,
+        "opaque",
+        "<unknown instruction>",
+        11.733
+      ],
+      [
+        "0x2005ec2",
+        480,
+        "opaque",
+        "<unknown instruction>",
+        11.733
+      ],
+      [
+        "0x2005ece",
+        413,
+        "opaque",
+        "<unknown instruction>",
+        11.733
+      ],
+      [
+        "0x200603a",
+        483,
+        "opaque",
+        "<unknown instruction>",
+        11.733
+      ],
+      [
+        "0x200603e",
+        432,
+        "memory",
+        "[r5+20] = r1",
+        11.733
+      ],
+      [
+        "0x2006046",
+        483,
+        "opaque",
+        "<unknown instruction>",
+        11.733
+      ]
+    ],
+    [
+      [
+        "0x2005d4e",
+        369,
+        "control-transfer",
+        "if (r0 == 0) goto 212 <voice_run_generic+0x8A8 : 2005e24 >",
+        55.467
+      ],
+      [
+        "0x2005ed6",
+        369,
+        "control-transfer",
+        "ifs (r0 > 1) goto 140 <voice_run_generic+0x9EA : 2005f66 >",
+        55.467
+      ],
+      [
+        "0x2005f66",
+        369,
+        "control-transfer",
+        "if (r0 == 2) goto 120 <voice_run_generic+0xA66 : 2005fe2 >",
+        55.467
+      ],
+      [
+        "0x2005e54",
+        380,
+        "control-transfer",
+        "goto 62 <voice_run_generic+0x918 : 2005e94 >",
+        44.8
+      ],
+      [
+        "0x2005ea2",
+        390,
+        "opaque",
+        "<unknown instruction>",
+        44.8
+      ],
+      [
+        "0x2005ffe",
+        383,
+        "control-transfer",
+        "goto 32 <voice_run_generic+0xAA4 : 2006020 >",
+        44.8
+      ],
+      [
+        "0x2006030",
+        390,
+        "opaque",
+        "<unknown instruction>",
+        44.8
+      ],
+      [
+        "0x2005ff0",
+        382,
+        "opaque",
+        "<unknown instruction>",
+        40.753
+      ],
+      [
+        "0x2005e44",
+        373,
+        "opaque",
+        "<unknown instruction>",
+        26.03
+      ],
+      [
+        "0x2005d2c",
+        479,
+        "stack",
+        "[sp+4] = r0",
+        11.733
+      ],
+      [
+        "0x2005d42",
+        413,
+        "opaque",
+        "<unknown instruction>",
+        11.733
+      ],
+      [
+        "0x2005e28",
+        372,
+        "opaque",
+        "<unknown instruction>",
+        11.733
+      ],
+      [
+        "0x2005e32",
+        373,
+        "opaque",
+        "<unknown instruction>",
+        11.733
+      ],
+      [
+        "0x2005e3c",
+        373,
+        "opaque",
+        "<unknown instruction>",
+        11.733
+      ],
+      [
+        "0x2005e94",
+        390,
+        "opaque",
+        "<unknown instruction>",
+        11.733
+      ],
+      [
+        "0x2005e98",
+        390,
+        "opaque",
+        "<unknown instruction>",
+        11.733
+      ],
+      [
+        "0x2005e9c",
+        390,
+        "opaque",
+        "<unknown instruction>",
+        11.733
+      ],
+      [
+        "0x2005eac",
+        432,
+        "memory",
+        "[r5+16] = r0",
+        11.733
+      ],
+      [
+        "0x2005ebe",
+        480,
+        "opaque",
+        "<unknown instruction>",
+        11.733
+      ],
+      [
+        "0x2005ec2",
+        480,
+        "opaque",
+        "<unknown instruction>",
+        11.733
+      ],
+      [
+        "0x2005ece",
+        413,
+        "opaque",
+        "<unknown instruction>",
+        11.733
+      ],
+      [
+        "0x2005ff6",
+        383,
+        "opaque",
+        "<unknown instruction>",
+        11.733
+      ],
+      [
+        "0x2005ffa",
+        383,
+        "opaque",
+        "<unknown instruction>",
+        11.733
+      ],
+      [
+        "0x2006022",
+        390,
+        "opaque",
+        "<unknown instruction>",
+        11.733
+      ]
+    ]
+  ]
+}

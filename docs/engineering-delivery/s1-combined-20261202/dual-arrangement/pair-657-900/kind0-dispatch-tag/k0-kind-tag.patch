@@ -1,0 +1,89 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -488,12 +488,30 @@
+     return 1;
+ }
+ #endif
+-static inline __attribute__((always_inline)) float morph_decoded(uint32_t *ph, float dt, int k, float f, int bl, uint32_t step)
++#if DNBOX_DIAG_S1_KIND0_TAG
++#if !(DNBOX_DIAG_S1_DIRECT_KIND0 && DNBOX_DIAG_S1_BLEP_KIND0)
++#error "Kind tag requires the exact direct band-limited kernel"
++#endif
++#define S1_KIND0_TAG 3
++#define S1_TAG_PARAM , int tagged
++#define S1_TAG_ARG(v) , v
++#else
++#define S1_TAG_PARAM
++#define S1_TAG_ARG(v)
++#endif
++static inline __attribute__((always_inline)) float morph_decoded(uint32_t *ph, float dt, int k, float f, int bl, uint32_t step S1_TAG_PARAM)
+ {
+     float t = (float)*ph * (1.0f / Q32);
+     float y;
++#if DNBOX_DIAG_S1_KIND0_TAG
++    if (tagged ? k == S1_KIND0_TAG : (bl && k == 0)) {
++        const uint32_t rad = (step + 1024u) << 1;
++        const int quiet = step <= (1u << 28) && ((*ph << 1) + rad) > (rad << 1);
++        y = shape_kind0(f, t, dt, quiet);
++    } else
++#endif
+     if (bl) {
+-#if DNBOX_DIAG_S1_DIRECT_KIND0 && DNBOX_DIAG_S1_BLEP_KIND0
++#if DNBOX_DIAG_S1_DIRECT_KIND0 && DNBOX_DIAG_S1_BLEP_KIND0 && !DNBOX_DIAG_S1_KIND0_TAG
+         if (k == 0) {
+             const uint32_t rad = (step + 1024u) << 1;
+             const int quiet = step <= (1u << 28) && ((*ph << 1) + rad) > (rad << 1);
+@@ -520,13 +538,23 @@
+ {
+     int k; float f;
+     morph_decode(pos, &k, &f);
+-    return morph_decoded(ph, dt, k, f, bl, step);
++    return morph_decoded(ph, dt, k, f, bl, step S1_TAG_ARG(0));
+ }
+ #if DNBOX_DIAG_STEADY_VOICE && DNBOX_DIAG_LOWCUT_KERNEL && DNBOX_S1_SKIP_FIXED && S1C_FAST && S1C_CSM && S1C_NO_SEQ
+ #define S1_GENERIC_MORPH_CACHE 1
+ #endif
+ 
+ #if S1_GENERIC_MORPH_CACHE
++static inline __attribute__((always_inline)) void morph_cache_update(s1c *s, unsigned i, float pos)
++{
++    morph_decode(pos, &s->prepared_voice.osc_kind[i], &s->prepared_voice.osc_frac[i]);
++#if DNBOX_DIAG_S1_KIND0_TAG
++    /* 3 cannot be returned by the stock decoder; refresh whenever the
++     * smoothed morph position crosses a bin. BLE is not smoothed. */
++    if (!s->prepared_voice.osc_kind[i] && (s->prepared_voice.mode_flags & 2u))
++        s->prepared_voice.osc_kind[i] = S1_KIND0_TAG;
++#endif
++}
+ enum { R_LPITCH=3, R_LDET=6, R_LFM=9, R_LMIX=12, R_LRES=15, R_LCUT=18,
+        R_LFENV=21, R_LDEC=24, R_LNOISE=27 };
+ #define VROUTE(id) ((s->prepared_voice.mode_flags >> R_##id) & 7u)
+@@ -561,7 +589,7 @@
+ #pragma clang loop unroll(full)
+     for (int i = 0; i < 2; ++i)
+         o[i] = morph_decoded(&v->ph[i], v->osc_dt[i], s->prepared_voice.osc_kind[i],
+-                             s->prepared_voice.osc_frac[i], bl, v->osc_step[i]) * v->vamp * vol[i];
++                             s->prepared_voice.osc_frac[i], bl, v->osc_step[i] S1_TAG_ARG(1)) * v->vamp * vol[i];
+ #else
+     const float pos[2] = {pos1, pos2}, vol[2] = {vol1, vol2};
+ #pragma clang loop unroll(disable)
+@@ -3394,8 +3422,8 @@
+                 v->fold_stage = 3;
+             }
+         }
+-        morph_decode(P(I1), &s->prepared_voice.osc_kind[0], &s->prepared_voice.osc_frac[0]);
+-        morph_decode(P(I2), &s->prepared_voice.osc_kind[1], &s->prepared_voice.osc_frac[1]);
++        morph_cache_update(s, 0, P(I1));
++        morph_cache_update(s, 1, P(I2));
+     }
+ #endif
+     if ((int)P(FTYPE) == 1) s->prepared_voice.blend[0] = -1.0f;
+@@ -3546,7 +3574,7 @@
+ #if S1_GENERIC_MORPH_CACHE
+             /* Compact smoother slots 0 and 1 map to I1 and I2. */
+             if (i <= 1u && !s->prepared_voice.active)
+-                morph_decode(s->c[i], &s->prepared_voice.osc_kind[i], &s->prepared_voice.osc_frac[i]);
++                morph_cache_update(s, i, s->c[i]);
+ #endif
+         }
+ #elif S1C_CSM

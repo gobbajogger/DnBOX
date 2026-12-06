@@ -1,0 +1,7 @@
+# Deferred Room ownership model, not a firmware patch
+
+Six host tests pass. A source can publish only immutable contiguous data and control words, with one span token and bounded pending depth. First publication makes Room destination-owned for the whole span. Dry-source closure and final Room-effect acknowledgement are separate; neither alone authorizes ordered mixing or reuse. A source fallback must happen before the first publication. Diagnostics reject a late failure rather than rerendering partially modified Room. Diagnostic rejection is not a proposed release behavior.
+
+The test feeds actual native e484 conservative source-ready bounds into a scheduler with arbitrary synthetic service costs; it proves control/ownership structure only. It does not establish hardware memory ordering, Room service cost, timing or output under worker failure. Stock firmware can retry a failed remote job at whole-job granularity, which is not compatible with a partially committed Room restart unless a new exact recovery contract is proven. Do not enable.
+
+Measured topology coverage: hard #656+#627 e484 uses the fixed private Room path for B; hard #657+#900 guest348 B uses 64 modulated eight-sample tiles (512 frames), not the fixed route. Across that bounded capture B's 101,784 multi-frame samples are tiled, plus 104 scalar frames. Authored dual #900 has no direct archived ROOM2 caller witness. Different paths need distinct proofs; the fixed model does not cover them.

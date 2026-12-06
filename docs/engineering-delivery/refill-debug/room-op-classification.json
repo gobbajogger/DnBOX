@@ -1,0 +1,132 @@
+{
+  "replay_elf_sha256": "d3ff581d9b2c02169e7f4752910e6b7430e08d827d9b23c6504f652bd05e2f71",
+  "debug_elf_sha256": "949ccd41112c02b33d7441c2ca19fb23bfc895dacbebc83cfa8528d8871e2c51",
+  "compared_pc_count": 780,
+  "bins": [
+    {
+      "name": "compressor_advance",
+      "ticks": 349920,
+      "modeled_us": 121.5
+    },
+    {
+      "name": "widen_kernel",
+      "ticks": 287998,
+      "modeled_us": 99.999
+    },
+    {
+      "name": "compressor_refresh",
+      "ticks": 202688,
+      "modeled_us": 70.378
+    },
+    {
+      "name": "stage_clamp_and_store",
+      "ticks": 155360,
+      "modeled_us": 53.944
+    },
+    {
+      "name": "input_highpass_and_comp_dispatch",
+      "ticks": 153344,
+      "modeled_us": 53.244
+    },
+    {
+      "name": "four_tap_read_decode",
+      "ticks": 137024,
+      "modeled_us": 47.578
+    },
+    {
+      "name": "shared_log_helper",
+      "ticks": 87552,
+      "modeled_us": 30.4
+    },
+    {
+      "name": "wet_blend_and_main_comp_dispatch",
+      "ticks": 73984,
+      "modeled_us": 25.689
+    },
+    {
+      "name": "damping_and_feedback",
+      "ticks": 70784,
+      "modeled_us": 24.578
+    },
+    {
+      "name": "block_quantize_mantissas",
+      "ticks": 69184,
+      "modeled_us": 24.022
+    },
+    {
+      "name": "interpolation_and_wet_comp_dispatch",
+      "ticks": 44288,
+      "modeled_us": 15.378
+    },
+    {
+      "name": "feedback_matrix",
+      "ticks": 44032,
+      "modeled_us": 15.289
+    },
+    {
+      "name": "network_output_and_rejoin",
+      "ticks": 39680,
+      "modeled_us": 13.778
+    },
+    {
+      "name": "half_rate_input_accumulate",
+      "ticks": 35712,
+      "modeled_us": 12.4
+    },
+    {
+      "name": "span_setup_and_wet_coefficients",
+      "ticks": 35525,
+      "modeled_us": 12.335
+    },
+    {
+      "name": "ring_cursor_advance",
+      "ticks": 33952,
+      "modeled_us": 11.789
+    },
+    {
+      "name": "output_write_and_loop",
+      "ticks": 31072,
+      "modeled_us": 10.789
+    },
+    {
+      "name": "gain_and_widen_dispatch",
+      "ticks": 28672,
+      "modeled_us": 9.956
+    },
+    {
+      "name": "shared_exp_helpers",
+      "ticks": 22912,
+      "modeled_us": 7.956
+    },
+    {
+      "name": "slow_feedback_coefficients",
+      "ticks": 14464,
+      "modeled_us": 5.022
+    },
+    {
+      "name": "block_peak_scan",
+      "ticks": 12160,
+      "modeled_us": 4.222
+    },
+    {
+      "name": "span_state_retirement",
+      "ticks": 9888,
+      "modeled_us": 3.433
+    },
+    {
+      "name": "block_tag_and_exponent",
+      "ticks": 832,
+      "modeled_us": 0.289
+    },
+    {
+      "name": "unassigned_leaf",
+      "ticks": 350,
+      "modeled_us": 0.122
+    },
+    {
+      "name": "tangent_helper",
+      "ticks": 256,
+      "modeled_us": 0.089
+    }
+  ]
+}

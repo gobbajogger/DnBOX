@@ -1,0 +1,230 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -133,7 +133,12 @@
+ #define S1C_NOISE_MUL 1664525u
+ static inline S1_NOKR_LOCAL_INLINE uint32_t noise_next(uint32_t seed) { return seed * S1C_NOISE_MUL + 1013904223u; }
+ static S1_SETUP_LOCAL_INLINE float clampf(float x, float a, float b) { return x < a ? a : x > b ? b : x; }
+-static float note_hz(const s1c *s, int n) { n = n < 0 ? 0 : n > 127 ? 127 : n; return s->t[A4] * exp2f((n - 69) / 12.0f); }
++#if DNBOX_DIAG_S1_GENERIC_NOKR_TILE
++static inline __attribute__((always_inline)) float note_hz(const s1c *s, int n)
++#else
++static float note_hz(const s1c *s, int n)
++#endif
++ { n = n < 0 ? 0 : n > 127 ? 127 : n; return s->t[A4] * exp2f((n - 69) / 12.0f); }
+ static __attribute__((noinline)) float lfo01_code(const s1c *s, int k)
+ {
+     return k == 1 ? s->lfo[0].o01 : k == 2 ? s->lfo[1].o01 : k == 3 ? 0.5f * (s->lfo[0].o01 + s->lfo[1].o01) : 0.0f;
+@@ -1035,7 +1040,11 @@
+ 
+ #if DNBOX_DIAG_STEADY_VOICE
+ static inline __attribute__((always_inline)) float voice_run_kernel_mode(s1c *s, s1c_voice *v,
+-                                                                        int prepared, int steady_edge)
++                                                                        int prepared, int steady_edge
++#if DNBOX_DIAG_S1_GENERIC_NOKR_TILE
++                                                                        , float generic_noise_level
++#endif
++                                                                        )
+ #else
+ static float voice_run_kr(s1c *s, s1c_voice *v)
+ #endif
+@@ -1224,7 +1233,11 @@
+ #if DNBOX_DIAG_STEADY_VOICE
+     if (prepared || P(NOISEV) != 0.0f) {
+         s->rnd = noise_next(s->rnd);
++#if DNBOX_DIAG_S1_GENERIC_NOKR_TILE
++        float level = prepared ? 1.0f : generic_noise_level;
++#else
+         float level = prepared ? 1.0f : VLFO10(LNOISE);
++#endif
+         float noise = ((float)(int32_t)s->rnd * (1.0f / 2147483648.0f)) * v->vamp;
+ #if DNBOX_DIAG_PREPARED_MAC
+         if (prepared) y = fm_mac_add(y, noise, P(NOISEV));
+@@ -1269,7 +1282,11 @@
+     return fm_mac_add(y, P(FMIX), fo - y);
+ }
+ #if DNBOX_DIAG_STEADY_VOICE
++#if DNBOX_DIAG_S1_GENERIC_NOKR_TILE
++#define voice_run_kernel(s, v, prepared) voice_run_kernel_mode(s, v, prepared, 0, 1.0f)
++#else
+ #define voice_run_kernel(s, v, prepared) voice_run_kernel_mode(s, v, prepared, 0)
++#endif
+ #if DNBOX_DIAG_LOWCUT_KERNEL
+ #ifdef X0X_HOST
+ volatile uint32_t s1c_half_frames;
+@@ -1290,7 +1307,11 @@
+ #ifdef X0X_HOST
+     __atomic_fetch_add(&s1c_steady_edge_frames, 1u, __ATOMIC_RELAXED);
+ #endif
++#if DNBOX_DIAG_S1_GENERIC_NOKR_TILE
++    return voice_run_kernel_mode(s, v, 1, 1, 1.0f);
++#else
+     return voice_run_kernel_mode(s, v, 1, 1);
++#endif
+ }
+ #endif
+ 
+@@ -1362,10 +1383,38 @@
+ #endif
+ 
+ #if DNBOX_DIAG_S1_INLINE_DISPATCH
++#if DNBOX_DIAG_S1_GENERIC_NOKR_TILE
++#if !(DNBOX_DIAG_S1_NOKR_DRY_TILE && S1_GENERIC_MORPH_CACHE)
++#error "Generic tiles require exact dry checkpoints and a cached generic voice"
++#endif
++typedef struct {
++    float *sum;
++    const float *noise;
++    uint32_t mul, add;
++    unsigned count;
++} generic_tile_args;
++static __attribute__((noinline)) S1_GENERIC_CODE(voice_run_generic)
++float voice_run_generic(s1c *s, s1c_voice *v, const generic_tile_args *tile)
++{
++    unsigned f = 0;
++    uint32_t seed = s->rnd;
++    for (;;) {
++        const float level = tile ? tile->noise[f] :
++                            P(NOISEV) != 0.0f ? VLFO10(LNOISE) : 1.0f;
++        if (tile) s->rnd = seed;
++        const float term = voice_run_kernel_mode(s, v, 0, 0, level);
++        if (!tile) return term;
++        tile->sum[f] += term;
++        if (++f == tile->count) return 0.0f;
++        seed = seed * tile->mul + tile->add;
++    }
++}
++#else
+ static __attribute__((noinline)) S1_GENERIC_CODE(voice_run_generic) float voice_run_generic(s1c *s, s1c_voice *v)
+ {
+     return voice_run_kernel(s, v, 0);
+ }
++#endif
+ 
+ /* Keep the generic state machine's register frame off prepared calls. */
+ static inline __attribute__((always_inline)) float voice_run_kr(s1c *s, s1c_voice *v)
+@@ -1395,7 +1444,11 @@
+ #endif
+     }
+ #if DNBOX_DIAG_S1_INLINE_DISPATCH
++#if DNBOX_DIAG_S1_GENERIC_NOKR_TILE
++    return S1_GENERIC_ENTRY(voice_run_generic)(s, v, 0);
++#else
+     return S1_GENERIC_ENTRY(voice_run_generic)(s, v);
++#endif
+ #else
+     return voice_run_kernel(s, v, 0);
+ #endif
+@@ -2452,6 +2505,60 @@
+         dst[i].o10 = src[i].o10;
+     }
+ }
++#if DNBOX_DIAG_S1_GENERIC_NOKR_TILE
++#ifdef X0X_HOST
++unsigned s1c_generic_tiles, s1c_generic_tile_frames;
++#endif
++static __attribute__((noinline, minsize)) S1_SETUP_CODE(generic_nokr_span)
++int generic_nokr_span(const s1c *s, unsigned limit)
++{
++    unsigned min = 8, active = 0;
++    for (unsigned j=0; j<S1C_VOICES; j++) {
++        const s1c_voice *v=&s->v[j];
++        if (!v->stage) continue;
++        const unsigned k = (unsigned)v->kc;
++        if (v->root < 0 || (v->fold_stage & 0x7fu)!=3u ||
++            v->stage!=1 || v->gate!=1.0f || !k || k>8)
++            return -8;
++        if (k < min) min=k;
++        active++;
++    }
++    if (limit >= min) limit=min-1;
++    return (active>=3 && limit>=4) ? (int)limit : -(int)min;
++}
++
++static __attribute__((noinline, minsize)) S1_SETUP_CODE(generic_nokr_tile)
++void generic_nokr_tile(s1c *s, float *sum, s1u_lfo lfo[][2], unsigned n,
++                       float l1_step, float l2_step)
++{
++    const int noisy=P(NOISEV)!=0.0f;
++    float weight[S1C_KR];
++    for (unsigned f=0; f<n; f++) {
++        if (f) split_lfo_tick(s,s->lfo,l1_step,l2_step);
++        copy_lfo_pair(lfo[f],s->lfo);
++        weight[f]=noisy ? VLFO10(LNOISE) : 1.0f;
++        sum[f]=0.0f;
++    }
++    copy_lfo_pair(s->lfo,lfo[0]);
++    const s1c_noise_jump stride = noisy ? split_noise_jump(s,0,S1C_VOICES) : (s1c_noise_jump){1u,0u};
++    const generic_tile_args args = {sum,weight,stride.mul,stride.add,n};
++    uint32_t prior=s->rnd, last=prior;
++    for (unsigned j=0; j<S1C_VOICES; j++) {
++        s1c_voice *v=&s->v[j];
++        if (!v->stage) continue;
++        s->rnd=prior;
++        (void)S1_GENERIC_ENTRY(voice_run_generic)(s,v,&args);
++        last=s->rnd;
++        if (noisy) prior=noise_next(prior);
++    }
++    s->rnd=last;
++#ifdef X0X_HOST
++    s1c_generic_tiles++;
++    s1c_generic_tile_frames += n;
++#endif
++}
++#endif
++
+ #endif
+ #if DNBOX_DIAG_S1_PREPARED_BLOCK
+ static void serial_prepared_tile(s1c *s, unsigned count, float l1_step, float l2_step,
+@@ -3438,6 +3545,9 @@
+ #endif
+ #if DNBOX_DIAG_S1_NOKR_DRY_TILE
+     unsigned dry_end = 0, dry_retry = 0;
++#if DNBOX_DIAG_S1_GENERIC_NOKR_TILE
++    const int generic_tile_enabled = !moving_n && !s->prepared_voice.active && P(MONO)==0.0f;
++#endif
+     const int dry_tile_enabled = s->prepared_voice.active == 2
+ #ifdef X0X_HOST
+                                  && !s1c_disable_nokr_dry_tile
+@@ -3538,6 +3648,9 @@
+         float lc2 = s->lfo_c2;
+ #if DNBOX_S1_PREFILL_LOWER && DNBOX_S1_COMMIT_TILE
+         if (f<lower_end) copy_lfo_pair(s->lfo, lower_lfo[f-lower_at]);
++#if DNBOX_DIAG_S1_GENERIC_NOKR_TILE
++        else if (generic_tile_enabled && f<dry_end) copy_lfo_pair(s->lfo, lower_lfo[f-lower_at]);
++#endif
+         else
+ #endif
+         {
+@@ -3551,6 +3664,22 @@
+ #if DNBOX_S1_WORK_SPLIT && S1C_FAST && S1C_KR > 1 && S1C_CSM && S1C_NO_SEQ
+         int consumed=0;
+ #if DNBOX_DIAG_S1_NOKR_DRY_TILE
++#if DNBOX_DIAG_S1_GENERIC_NOKR_TILE
++        if (generic_tile_enabled && !split_live && f>=lower_end && f>=dry_end && f>=dry_retry) {
++            const unsigned end = work && split_next < n ? split_next : n;
++            const unsigned room = end-f;
++            if (room>=4) {
++                const int span = S1_SETUP_ENTRY(generic_nokr_span)(s,room);
++                if (span>=4) {
++                    lower_at=f;
++                    dry_end=f+(unsigned)span;
++                    S1_SETUP_ENTRY(generic_nokr_tile)(s,lower_term,lower_lfo,(unsigned)span,l1_step,l2_step);
++                } else
++                    dry_retry=f+(unsigned)(-span);
++            } else
++                dry_retry=end;
++        }
++#endif
+         if (dry_tile_enabled && !split_live && f >= lower_end && f >= dry_end && f >= dry_retry) {
+             /* The ordinary lazy lease is checked before each sample. A dry
+              * tile must retire before that original attempt can start. */
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -144,6 +144,7 @@
+         *(.text.original_miami_voice_compile)
+         *(.text.bass_preset_boundary_voice)
+         *(.text.s1_part_note)
++        *(.text.pitch_scale .text.s1c_attach_delay_spare)
+         *(.text.apply_param)
+         *(.text.original_chicago_control_owner_edit)
+         *(.text.drum909_set)

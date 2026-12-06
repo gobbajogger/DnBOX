@@ -1,0 +1,296 @@
+{
+  "base_op_ticks": 5072186,
+  "boundary_residual_ticks": -2720,
+  "calls": 6144,
+  "elf_sha256": "3fae3f715aa901f9d9522c7077ea6eebc795716c656846eee84ee8c394e88f64",
+  "matching_artifacts": {
+    "dma.jsonl": "b838ebf958f5d57a11b03859cbd7e7e03e90ba4e9e571b0c76e7ec48dbf49702",
+    "flash.bin": "5faf0de0227cecd63c7410dcc51f4e018a60d3c75070b73ffe78add8d4fb5f80",
+    "pcm.raw": "cfff6376e5aeda9c6b5008b77bda4f95fdd30e9345242be7100e951671c7ea04",
+    "ram": "bff47d410c87b055b7452a4c3f3201a303df5731de97bfe995e414cda52d86b4",
+    "route.trace": "d4a34428ac8baa8660252adeb998665cbe38a5d8fe44c84969c02ef1c0345f82",
+    "run.fwsc": "d234c16f5dc51815d6bcd0f3d993abff58bcce0e6e00818ea94f0096f641e2f6"
+  },
+  "op_charge_by_pc": {
+    "02066a12": {
+      "count": 6144,
+      "ticks": 700416
+    },
+    "02066a14": {
+      "count": 6144,
+      "ticks": 30720
+    },
+    "02066a16": {
+      "count": 6144,
+      "ticks": 30720
+    },
+    "02066a18": {
+      "count": 6144,
+      "ticks": 319488
+    },
+    "02066a3a": {
+      "count": 6144,
+      "ticks": 30720
+    },
+    "02066a3e": {
+      "count": 6144,
+      "ticks": 67584
+    },
+    "02066a42": {
+      "count": 6144,
+      "ticks": 55296
+    },
+    "02066a48": {
+      "count": 6144,
+      "ticks": 67584
+    },
+    "02066a4c": {
+      "count": 6144,
+      "ticks": 55296
+    },
+    "02066a52": {
+      "count": 6144,
+      "ticks": 67584
+    },
+    "02066a56": {
+      "count": 6144,
+      "ticks": 30720
+    },
+    "02066a5a": {
+      "count": 6144,
+      "ticks": 141498
+    },
+    "02066a5e": {
+      "count": 3150,
+      "ticks": 15750
+    },
+    "02066a60": {
+      "count": 6144,
+      "ticks": 30720
+    },
+    "02066a62": {
+      "count": 6144,
+      "ticks": 43008
+    },
+    "02066a68": {
+      "count": 6144,
+      "ticks": 317418
+    },
+    "02066a6c": {
+      "count": 46,
+      "ticks": 966
+    },
+    "02066a70": {
+      "count": 46,
+      "ticks": 506
+    },
+    "02066a74": {
+      "count": 46,
+      "ticks": 506
+    },
+    "02066a78": {
+      "count": 46,
+      "ticks": 506
+    },
+    "02066a7c": {
+      "count": 46,
+      "ticks": 230
+    },
+    "02066a7e": {
+      "count": 46,
+      "ticks": 1932
+    },
+    "02066c08": {
+      "count": 6098,
+      "ticks": 30490
+    },
+    "02066c0c": {
+      "count": 6098,
+      "ticks": 67078
+    },
+    "02066c10": {
+      "count": 6098,
+      "ticks": 315026
+    },
+    "02066c14": {
+      "count": 46,
+      "ticks": 506
+    },
+    "02066c18": {
+      "count": 46,
+      "ticks": 966
+    },
+    "02066c1c": {
+      "count": 46,
+      "ticks": 506
+    },
+    "02066c20": {
+      "count": 46,
+      "ticks": 506
+    },
+    "02066c24": {
+      "count": 46,
+      "ticks": 506
+    },
+    "02066c28": {
+      "count": 92,
+      "ticks": 1012
+    },
+    "02066c2c": {
+      "count": 6144,
+      "ticks": 30720
+    },
+    "02066c30": {
+      "count": 6144,
+      "ticks": 30720
+    },
+    "02066c32": {
+      "count": 6144,
+      "ticks": 141498
+    },
+    "02066c36": {
+      "count": 3150,
+      "ticks": 15750
+    },
+    "02066c38": {
+      "count": 6144,
+      "ticks": 67584
+    },
+    "02066c3c": {
+      "count": 6144,
+      "ticks": 30720
+    },
+    "02066c40": {
+      "count": 6144,
+      "ticks": 67584
+    },
+    "02066c44": {
+      "count": 6144,
+      "ticks": 67584
+    },
+    "02066c48": {
+      "count": 6144,
+      "ticks": 141498
+    },
+    "02066c4c": {
+      "count": 3150,
+      "ticks": 15750
+    },
+    "02066c4e": {
+      "count": 6144,
+      "ticks": 317238
+    },
+    "02066c52": {
+      "count": 50,
+      "ticks": 1050
+    },
+    "02066c56": {
+      "count": 50,
+      "ticks": 550
+    },
+    "02066c5a": {
+      "count": 50,
+      "ticks": 550
+    },
+    "02066c5e": {
+      "count": 50,
+      "ticks": 550
+    },
+    "02066c62": {
+      "count": 50,
+      "ticks": 250
+    },
+    "02066c66": {
+      "count": 50,
+      "ticks": 550
+    },
+    "02066c6a": {
+      "count": 50,
+      "ticks": 2100
+    },
+    "02066c6c": {
+      "count": 6094,
+      "ticks": 30470
+    },
+    "02066c6e": {
+      "count": 6094,
+      "ticks": 67034
+    },
+    "02066c72": {
+      "count": 6094,
+      "ticks": 314638
+    },
+    "02066c76": {
+      "count": 50,
+      "ticks": 250
+    },
+    "02066c7a": {
+      "count": 50,
+      "ticks": 550
+    },
+    "02066c7e": {
+      "count": 50,
+      "ticks": 1050
+    },
+    "02066c82": {
+      "count": 50,
+      "ticks": 550
+    },
+    "02066c86": {
+      "count": 50,
+      "ticks": 550
+    },
+    "02066c8a": {
+      "count": 50,
+      "ticks": 550
+    },
+    "02066c8e": {
+      "count": 50,
+      "ticks": 550
+    },
+    "02066c92": {
+      "count": 50,
+      "ticks": 2100
+    },
+    "02066cb6": {
+      "count": 6044,
+      "ticks": 30220
+    },
+    "02066cb8": {
+      "count": 6144,
+      "ticks": 67584
+    },
+    "02066cbc": {
+      "count": 6144,
+      "ticks": 67584
+    },
+    "02066cc0": {
+      "count": 6144,
+      "ticks": 67584
+    },
+    "02066cc4": {
+      "count": 6144,
+      "ticks": 67584
+    },
+    "02066cc8": {
+      "count": 6144,
+      "ticks": 67584
+    },
+    "02066ccc": {
+      "count": 6144,
+      "ticks": 30720
+    },
+    "02066cce": {
+      "count": 6144,
+      "ticks": 897024
+    }
+  },
+  "scope_entry": "02066a12",
+  "service_ms": 1.760231,
+  "service_ticks": 5069466,
+  "tick_window": [
+    29695033554,
+    29764833554
+  ],
+  "xip_ticks": 0
+}

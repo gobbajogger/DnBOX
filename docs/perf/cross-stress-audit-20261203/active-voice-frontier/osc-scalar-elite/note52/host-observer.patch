@@ -1,0 +1,127 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -96,6 +96,69 @@
+                 eprintln!("dnbox-op-cost,{},{pc:08x},{n},{t}",core as u8);
+             }
+         }
++    });
++}
++
++// Exact Elite canonical/scalar MIDI timing; no writes or charges.
++fn dnbox_elite_midi(soc:&Soc, addr:u32, value:u32, note:Option<&[u32;16]>) {
++    static WINDOW: std::sync::OnceLock<Option<(bool,u64,u64)>>=std::sync::OnceLock::new();
++    let w=WINDOW.get_or_init(|| {
++        let s=std::env::var("FM1_DNBOX_ELITE_MIDI").ok()?;
++        let mut f=s.split(':');
++        let scalar=match f.next()? {"canonical"=>false,"scalar"=>true,_=>return None};
++        let lo=f.next()?.parse::<u64>().ok()?;
++        let hi=f.next()?.parse::<u64>().ok()?;
++        (lo<hi && f.next().is_none()).then_some((scalar,lo,hi))
++    });
++    let Some(&(scalar,lo,hi))=w.as_ref() else {return;};
++    let now=soc.periph.cycles;
++    if now<lo || soc.core1_charging {return;}
++    thread_local! {
++        static LINES: std::cell::Cell<Option<(u32,u32)>> =
++            const { std::cell::Cell::new(Some((0,0))) };
++    }
++    LINES.with(|track| {
++        let Some((count,drop))=track.get() else {return;};
++        if now>=hi {
++            eprintln!("dnbox-elite-midi-window,{},{lo},{hi},{count},{drop}",scalar as u8);
++            track.set(None);
++            return;
++        }
++        if addr==0 && note.is_none() {return;}
++        let r=|a|soc.ram.read32(a-RAM_BASE);
++        let (mr,mw)=(r(0x01c3b6e0),r(0x01c3b6dc));
++        let kind;
++        let fields;
++        if let Some(regs)=note {
++            kind=match (scalar,addr) {
++                (false,0x02013f2e)|(true,0x02013f06)=>"map",
++                (false,0x0201131c)|(true,0x020112f4)=>"s1-key",
++                _=>return,
++            };
++            fields=[regs[0],regs[1],regs[2],regs[3]];
++        } else {
++            match addr {
++                0x01c3b6e0 if value==mr.wrapping_add(1) && mr!=mw => {
++                    kind="dequeue";
++                    fields=[r(0x01c3d1f0+4*(mr&63)),mr,mw,value];
++                }
++                0x01c3b6dc if value==mw.wrapping_add(1) => {
++                    kind="enqueue";
++                    fields=[r(0x01c3d1f0+4*(mw&63)),mr,mw,value];
++                }
++                0x01c3b8f0 => {kind="span";fields=[value,0,0,0];}
++                0x01c7c0e8 if value<=1 => {kind="audio";fields=[value,0,0,0];}
++                _=>return,
++            }
++        }
++        if count>=512 {
++            track.set(Some((count,drop+1)));
++            return;
++        }
++        track.set(Some((count+1,drop)));
++        eprintln!("dnbox-elite-midi,{now},{kind},{addr:08x},{},{},{},{:08x},{:08x},{:08x},{:08x},{:08x}",
++                  r(0x01c7c0dc),r(0x01c3b868),r(0x01c7c0e8),r(0x01c3b8f0),
++                  fields[0],fields[1],fields[2],fields[3]);
+     });
+ }
+ 
+@@ -1541,6 +1604,7 @@
+ 
+     #[inline(always)]
+     fn observe_dnbox_entry(&mut self, pc:u32, regs:&[u32;16]) {
++        if matches!(pc, 0x02013f2e | 0x02013f06 | 0x0201131c | 0x020112f4) { dnbox_elite_midi(self,pc,0,Some(regs)); }
+         if matches!(pc,0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+             DNBOX_QUIET.with(|p| {
+                 let mut p=p.borrow_mut();
+@@ -1588,6 +1652,7 @@
+ 
+     fn fetch_cost(&mut self, pc: u32) {
+         if !self.core1_charging { dnbox_cache_window(self.periph.cycles,None); }
++        if !self.core1_charging && pc==0x02005354 { dnbox_elite_midi(self,0,0,None); }
+         if pc==0x0200d37c && !self.core1_charging { dnbox_pair_span_start(self.periph.cycles); }
+         dnbox_count_pc(self.periph.cycles, pc, self.core1_charging);
+         // Probe the exact grouped Pro render span entry before either owner runs.
+@@ -1705,6 +1770,9 @@
+ 
+     #[inline(always)]
+     fn write32(&mut self, addr: u32, value: u32) {
++        if matches!(addr,0x01c3b6dc|0x01c3b6e0|0x01c3b8f0|0x01c7c0e8) {
++            dnbox_elite_midi(self,addr,value,None);
++        }
+         let o = addr.wrapping_sub(RAM_BASE) as usize;
+         if addr & 3 != 0 && self.strict_align && (o & !3) as u64 + 4 <= self.ram.len() as u64 {
+             // the whole word at the aligned-down address, as an FM-1 stores it (pi32v2-isa hw/fm1-2026-11-15-excprobe, group 1;
+--- a/crates/fm1-core/src/lib.rs
++++ b/crates/fm1-core/src/lib.rs
+@@ -969,7 +969,7 @@
+                     // plain micro-op: cannot start or end a pair, block or loop
+                     if COST {
+                         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c | 0x02013f2e | 0x02013f06 | 0x0201131c | 0x020112f4) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+                     }
+@@ -985,7 +985,7 @@
+                     sync!();
+                     if COST {
+                         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c | 0x02013f2e | 0x02013f06 | 0x0201131c | 0x020112f4) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+                     }
+@@ -1516,7 +1516,7 @@
+         let (fast, len) = (self.icache[slot].fast, self.icache[slot].len);
+         let named = self.icache_x[slot].map(|x| (x.entry.name, x.win));
+         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c | 0x02013f2e | 0x02013f06 | 0x0201131c | 0x020112f4) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+         let in_irq = !self.irq_levels.is_empty();

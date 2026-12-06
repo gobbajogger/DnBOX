@@ -377,11 +377,11 @@ static int master_settled_zero(master_t *m, const float *l, const float *r, int 
           (fm_bits_t){.f = m->pump_tgt}.u | (fm_bits_t){.f = m->g_step}.u) ||
          !(m->g_lin > 0.0f && m->g_lin <= 16.0f && m->g_lin == m->makeup) ||
          m->cr >= MST_CR)) return 0;
-    if (!master_zero_words(l, (unsigned)n) || !master_zero_words(r, (unsigned)n)) return 0;
+    if (!FM1_XIP_ENTRY(master_zero_words)(l, (unsigned)n) || !FM1_XIP_ENTRY(master_zero_words)(r, (unsigned)n)) return 0;
     if (m->pot[MST_LIMIT]) {
         if (!(m->gain > 0.0f && m->gain <= 1.0f) ||
             !(m->env >= 0.0f && m->env <= 0.8f) ||
-            !master_zero_words(m->la, MST_LA) || !master_zero_words(m->la_r, MST_LA)) return 0;
+            !FM1_XIP_ENTRY(master_zero_words)(m->la, MST_LA) || !FM1_XIP_ENTRY(master_zero_words)(m->la_r, MST_LA)) return 0;
         /* Under the ceiling and with silent input, want stays exactly 1.
          * Preserve every rounded detector update and the held peak. Only
          * skip repeated gain steps after the zero-input state is stationary. */

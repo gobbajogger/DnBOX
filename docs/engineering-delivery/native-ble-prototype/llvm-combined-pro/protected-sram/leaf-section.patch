@@ -1,0 +1,11 @@
+--- a/firmware/src/dsp/drum909.c
++++ b/firmware/src/dsp/drum909.c
+@@ -1144,7 +1144,7 @@
+ #if DNBOX_DIAG_D9_TOM_TRIPLE
+ /* The stick and shell only meet at their sample-wise sum. Preserve its
+  * filtered prefix so both shell paths can use the same stick render. */
+-D9_NOINLINE void d9_tom_stick(d9_tom_t *restrict t, const float *restrict nz,
++__attribute__((section(".ram_text.d9_tom_stick"))) D9_NOINLINE void d9_tom_stick(d9_tom_t *restrict t, const float *restrict nz,
+                              float *restrict output, int m, float gain)
+ {
+     const int left = t->noise_env.left;

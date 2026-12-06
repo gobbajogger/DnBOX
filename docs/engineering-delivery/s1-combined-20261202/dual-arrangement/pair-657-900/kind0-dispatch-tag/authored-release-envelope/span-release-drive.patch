@@ -1,0 +1,40 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1132,6 +1132,14 @@
+     if (!prepared && (v->fold_stage & 0x7fu) == 3u) {
+         v->amp = v->ea.y = fm_mac_add(v->amp_drive, v->ea.a, v->ea.y);
+         v->fenv = v->ef.y = v->filter_drive + v->ef.a * v->ef.y;
++#if DNBOX_DIAG_S1_RELEASE_DRIVE
++    } else if (!prepared && (v->fold_stage & 0x7fu) == 4u) {
++        /* Same two separately rounded recurrences as voice_env_release.
++         * The setter and ARP split before each render; the prior gates
++         * already have precisely the current gate's bit pattern. */
++        v->amp = v->ea.y = v->amp_drive + v->ea.a * v->ea.y;
++        v->fenv = v->ef.y = v->filter_drive + v->ef.a * v->ef.y;
++#endif
+     } else
+ #endif
+ #if DNBOX_DIAG_S1_GENERIC_ENV_COLD && S1_GENERIC_MORPH_CACHE
+@@ -3491,6 +3499,22 @@
+ #endif
+                 v->fold_stage = 3;
+             }
++#if DNBOX_DIAG_S1_RELEASE_DRIVE && DNBOX_DIAG_PREPARED_LEAVES && DNBOX_DIAG_S1_GENERIC_ENV_COLD
++            else if (v->stage == 2 && v->gate == 0.0f &&
++                stable_float_equal(v->gate, v->ea.prev) && stable_float_equal(v->gate, v->ef.prev) &&
++                v->ea.mode == E_REL && v->ef.mode == E_REL && fixed_a && fixed_f) {
++                /* Cache the original drive, not a substituted algebraic
++                 * zero, so signs, nonfinite and subnormal arithmetic follow
++                 * the exact same operation order as the ordinary kernel. */
++                v->amp_drive = (1.0f - v->ea.a) * (v->gate * as);
++                v->filter_drive = (1.0f - v->ef.a) * (v->gate * fs);
++                v->fold_stage = 4;
++#if defined(X0X_HOST) && DNBOX_TEST_RELEASE_DRIVE
++                extern unsigned s1c_release_drive_admissions;
++                ++s1c_release_drive_admissions;
++#endif
++            }
++#endif
+         }
+         morph_cache_update(s, 0, P(I1));
+         morph_cache_update(s, 1, P(I2));

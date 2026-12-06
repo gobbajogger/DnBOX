@@ -1,0 +1,13 @@
+diff --git a/firmware/src/dsp/s1c/s1u.c b/firmware/src/dsp/s1c/s1u.c
+index 65036eb51..6fcb6e0a0 100644
+--- a/firmware/src/dsp/s1c/s1u.c
++++ b/firmware/src/dsp/s1c/s1u.c
+@@ -441,7 +441,7 @@ void s1u_rvb_attach(s1u_rvb *r, void *mem)
+     for (int n = 0; n < 4; n++) { r->bn[n] = 0; r->w[n] = 0; r->lp[n] = 0.0f; }
+ }
+ #if DNBOX_DIAG_S1_ROOM_COMMITTED
+-int s1u_rvb_committed_only(const s1u_rvb *r)
++FM1_RENDER_CODE(s1u_rvb_committed_only) int s1u_rvb_committed_only(const s1u_rvb *r)
+ {
+ #if S1C_RVB_NOMOD
+     for (int n = 0; n < 4; ++n) {

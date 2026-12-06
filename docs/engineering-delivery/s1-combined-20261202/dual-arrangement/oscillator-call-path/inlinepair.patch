@@ -1,0 +1,14 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -545,7 +545,11 @@
+ /* Both generic oscillators in one call: the same per-oscillator expressions,
+  * mixed exactly as the voice kernel mixes them. */
+ #if S1_GENERIC_MORPH_CACHE
++#if DNBOX_DIAG_S1_INLINE_OSC_PAIR && DNBOX_DIAG_S1_INLINE_DISPATCH
++static inline __attribute__((always_inline)) float osc_pair(const s1c *s, s1c_voice *v, int bl)
++#else
+ static S1_GENERIC_CODE(osc_pair) float osc_pair(const s1c *s, s1c_voice *v, int bl)
++#endif
+ #else
+ static S1_GENERIC_CODE(osc_pair) float osc_pair(s1c_voice *v, float pos1, float pos2,
+                                                  float vol1, float vol2, int bl)

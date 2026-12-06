@@ -1,0 +1,482 @@
+{
+  "867-900": {
+    "stack": {
+      "id": "stack-867-900",
+      "bins": [
+        {
+          "from_ms": 4500,
+          "scored": 1292,
+          "failed": 1289
+        },
+        {
+          "from_ms": 19500,
+          "scored": 1293,
+          "failed": 1290
+        },
+        {
+          "from_ms": 34500,
+          "scored": 1292,
+          "failed": 1288
+        },
+        {
+          "from_ms": 49500,
+          "scored": 1293,
+          "failed": 1291
+        }
+      ],
+      "active_scored": 5170,
+      "active_failed": 5158,
+      "peak_us": 13588,
+      "guard": 1,
+      "xruns": 2584,
+      "dma": {
+        "dma_refill_verified": false,
+        "dma_traced_halves": 5513,
+        "dma_scored_halves": 5511,
+        "dma_incomplete_refills": 5165,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 2582,
+        "dma_failed_edge_count": 5165,
+        "dma_first_failed_edge": 337
+      },
+      "epoch": {
+        "event": "dma_epoch",
+        "epoch": 1,
+        "reason": "arm",
+        "tick": 1493903048,
+        "enabled": true,
+        "address": 29647576,
+        "words": 1024,
+        "geometry_ok": true,
+        "prior_active_write": false,
+        "trace_gap": false
+      },
+      "perf_ctl": "337f4d00",
+      "artifacts": {
+        "dma.jsonl": "c6b074473b0d6c7371cb00c311150deb7cd8c8d558dfd6bd8be376d993e88f17",
+        "pcm.raw": "efdac2f5f90edd32d527e869be1ee8db5ebd4c0a223a77097373dc268bf142c0",
+        "ram": "0e48fa732ad0c4e54a3c54b98112d1128797687e6339fda6035dd4debd8cd1c2",
+        "flash.bin": "df9b65019dddd1f96f3eba1e76a67bfcea3d54d3edbe5312a8be3b1f4a30f2ca",
+        "run.fwsc": "3be02b4db7f84126d5a99eda0ebdfc93ceb315cc35f66297617813bc80777b07",
+        "tape.txt": "76ad23e7a61bf438c0e39b177d47b533e961270308f8a65023850b928bf1b2be"
+      },
+      "stage": [
+        "loader",
+        "c4a7d036a6d2173860afe65bff610b51bfd52c63d9ecdd8262b899b9423c8fad",
+        "ctl",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "project",
+        "880582f08656213fd65cb9140b98e8cbc9f07b1dade947449d619e1dbb336e93",
+        "input",
+        "df9b65019dddd1f96f3eba1e76a67bfcea3d54d3edbe5312a8be3b1f4a30f2ca"
+      ],
+      "wall_clock": "9m26.817s"
+    },
+    "alltogether": {
+      "id": "alltogether-867-900",
+      "bins": [
+        {
+          "from_ms": 4500,
+          "scored": 1292,
+          "failed": 1285
+        },
+        {
+          "from_ms": 19500,
+          "scored": 1293,
+          "failed": 1288
+        },
+        {
+          "from_ms": 34500,
+          "scored": 1292,
+          "failed": 1279
+        },
+        {
+          "from_ms": 49500,
+          "scored": 1293,
+          "failed": 1283
+        }
+      ],
+      "active_scored": 5170,
+      "active_failed": 5135,
+      "peak_us": 13507,
+      "guard": 1,
+      "xruns": 2576,
+      "dma": {
+        "dma_refill_verified": false,
+        "dma_traced_halves": 5513,
+        "dma_scored_halves": 5511,
+        "dma_incomplete_refills": 5142,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 2567,
+        "dma_failed_edge_count": 5142,
+        "dma_first_failed_edge": 337
+      },
+      "epoch": {
+        "event": "dma_epoch",
+        "epoch": 1,
+        "reason": "arm",
+        "tick": 1493878922,
+        "enabled": true,
+        "address": 29647576,
+        "words": 1024,
+        "geometry_ok": true,
+        "prior_active_write": false,
+        "trace_gap": false
+      },
+      "perf_ctl": "337f4d00",
+      "artifacts": {
+        "dma.jsonl": "4e0064be9a70b66d07cb860ea50eb9ec5a6f36419f71c1cb26c66a921d68c35b",
+        "pcm.raw": "43bf85fde5a1f3162f84286ad2802b91f2d66f8a62b37a9a340a5a2a04272125",
+        "ram": "37b719e500036cfb656799b1fe586f6766f17d0338d3d69128dc3a4cad2b3e87",
+        "flash.bin": "783bfa630c5270e400b72c56f0dab2197faa8e2b564c8fc895fba41ff957fec4",
+        "run.fwsc": "f3488efd580c53dd26ce8d5f16e25e81f39b9107bd0e51f2fc86ee3c8c3432e6",
+        "tape.txt": "76ad23e7a61bf438c0e39b177d47b533e961270308f8a65023850b928bf1b2be"
+      },
+      "stage": [
+        "loader",
+        "c4a7d036a6d2173860afe65bff610b51bfd52c63d9ecdd8262b899b9423c8fad",
+        "ctl",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "project",
+        "880582f08656213fd65cb9140b98e8cbc9f07b1dade947449d619e1dbb336e93",
+        "input",
+        "783bfa630c5270e400b72c56f0dab2197faa8e2b564c8fc895fba41ff957fec4"
+      ],
+      "wall_clock": "11m5.319s"
+    },
+    "all-sram": {
+      "id": "all-sram-867-900",
+      "bins": [
+        {
+          "from_ms": 4500,
+          "scored": 1292,
+          "failed": 1250
+        },
+        {
+          "from_ms": 19500,
+          "scored": 1293,
+          "failed": 1262
+        },
+        {
+          "from_ms": 34500,
+          "scored": 1292,
+          "failed": 1251
+        },
+        {
+          "from_ms": 49500,
+          "scored": 1293,
+          "failed": 1255
+        }
+      ],
+      "active_scored": 5170,
+      "active_failed": 5018,
+      "peak_us": 13147,
+      "guard": 1,
+      "xruns": 2515,
+      "dma": {
+        "dma_refill_verified": false,
+        "dma_traced_halves": 5513,
+        "dma_scored_halves": 5511,
+        "dma_incomplete_refills": 5025,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 2511,
+        "dma_failed_edge_count": 5025,
+        "dma_first_failed_edge": 337
+      },
+      "epoch": {
+        "event": "dma_epoch",
+        "epoch": 1,
+        "reason": "arm",
+        "tick": 1494745065,
+        "enabled": true,
+        "address": 29647576,
+        "words": 1024,
+        "geometry_ok": true,
+        "prior_active_write": false,
+        "trace_gap": false
+      },
+      "perf_ctl": "337f4d00",
+      "artifacts": {
+        "dma.jsonl": "a1a5957737375c52d0b8f9475de17d2dcd22a0bf9e6b287b81cd9135774cbc39",
+        "pcm.raw": "cf098d04dd7ed699cc38be3aa6e4d3ba7ab18f350a2ea1a553483be30721166f",
+        "ram": "58a0f6fb84674a1ef6fc99fa47280bd6a4bb40528666666fc5a5cc95a9b2d379",
+        "flash.bin": "71225e6ce699ea3e82efff59061d3f86284170bc7caef858cbcf7d6ce327be92",
+        "run.fwsc": "fd6bd207f84d8bd6fdcbd06ba91b6491b546a4046eb35e4880799b4fb514adfb",
+        "tape.txt": "76ad23e7a61bf438c0e39b177d47b533e961270308f8a65023850b928bf1b2be"
+      },
+      "stage": [
+        "loader",
+        "c4a7d036a6d2173860afe65bff610b51bfd52c63d9ecdd8262b899b9423c8fad",
+        "ctl",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "project",
+        "880582f08656213fd65cb9140b98e8cbc9f07b1dade947449d619e1dbb336e93",
+        "input",
+        "71225e6ce699ea3e82efff59061d3f86284170bc7caef858cbcf7d6ce327be92"
+      ],
+      "wall_clock": "8m53.230s"
+    },
+    "sram_active_ram": {
+      "dma_refill_verified": false,
+      "dma_traced_halves": 5513,
+      "dma_scored_halves": 5511,
+      "dma_incomplete_refills": 5025,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 2511,
+      "dma_failed_edge_count": 5025,
+      "dma_first_failed_edge": 337,
+      "peak_us": 13147,
+      "guard": 1,
+      "xruns": 2515,
+      "s1_hot_delta": "0xffc08d80",
+      "permanent_copy_bytes": 38112,
+      "pcm_sha256": "cf098d04dd7ed699cc38be3aa6e4d3ba7ab18f350a2ea1a553483be30721166f",
+      "ram_sha256": "58a0f6fb84674a1ef6fc99fa47280bd6a4bb40528666666fc5a5cc95a9b2d379",
+      "package_sha256": "fd6bd207f84d8bd6fdcbd06ba91b6491b546a4046eb35e4880799b4fb514adfb"
+    },
+    "pairwise_pcm_exact": [
+      false,
+      false
+    ]
+  },
+  "900-867": {
+    "stack": {
+      "id": "stack-900-867",
+      "bins": [
+        {
+          "from_ms": 4500,
+          "scored": 1292,
+          "failed": 1292
+        },
+        {
+          "from_ms": 19500,
+          "scored": 1293,
+          "failed": 1293
+        },
+        {
+          "from_ms": 34500,
+          "scored": 1292,
+          "failed": 1292
+        },
+        {
+          "from_ms": 49500,
+          "scored": 1293,
+          "failed": 1293
+        }
+      ],
+      "active_scored": 5170,
+      "active_failed": 5170,
+      "peak_us": 13422,
+      "guard": 1,
+      "xruns": 2589,
+      "dma": {
+        "dma_refill_verified": false,
+        "dma_traced_halves": 5513,
+        "dma_scored_halves": 5511,
+        "dma_incomplete_refills": 5177,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 2589,
+        "dma_failed_edge_count": 5177,
+        "dma_first_failed_edge": 337
+      },
+      "epoch": {
+        "event": "dma_epoch",
+        "epoch": 1,
+        "reason": "arm",
+        "tick": 1493903048,
+        "enabled": true,
+        "address": 29647576,
+        "words": 1024,
+        "geometry_ok": true,
+        "prior_active_write": false,
+        "trace_gap": false
+      },
+      "perf_ctl": "337f4d00",
+      "artifacts": {
+        "dma.jsonl": "6a0a59431d1f85738f42ee6ac5fe6e7eded28e04ab3ba1172326d0cc34dc1956",
+        "pcm.raw": "40f924f9ea3925cd01f981049d7ef914ad3cb137b92d155ab23568c7cb45c89e",
+        "ram": "ddedcbac2b254485d955f23b44d42047b2c949fa782eec7214287c9089171204",
+        "flash.bin": "1e26997654bbe87099746df3a59fd166fb7d27f825e027d137824341676706c4",
+        "run.fwsc": "3be02b4db7f84126d5a99eda0ebdfc93ceb315cc35f66297617813bc80777b07",
+        "tape.txt": "76ad23e7a61bf438c0e39b177d47b533e961270308f8a65023850b928bf1b2be"
+      },
+      "stage": [
+        "loader",
+        "c4a7d036a6d2173860afe65bff610b51bfd52c63d9ecdd8262b899b9423c8fad",
+        "ctl",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "project",
+        "30fe84a296a60abde2bee22c4ea946baeff9a1b15a039a025fa6400847ba0757",
+        "input",
+        "1e26997654bbe87099746df3a59fd166fb7d27f825e027d137824341676706c4"
+      ],
+      "wall_clock": "10m52.417s"
+    },
+    "alltogether": {
+      "id": "alltogether-900-867",
+      "bins": [
+        {
+          "from_ms": 4500,
+          "scored": 1292,
+          "failed": 1292
+        },
+        {
+          "from_ms": 19500,
+          "scored": 1293,
+          "failed": 1293
+        },
+        {
+          "from_ms": 34500,
+          "scored": 1292,
+          "failed": 1291
+        },
+        {
+          "from_ms": 49500,
+          "scored": 1293,
+          "failed": 1293
+        }
+      ],
+      "active_scored": 5170,
+      "active_failed": 5169,
+      "peak_us": 13288,
+      "guard": 1,
+      "xruns": 2588,
+      "dma": {
+        "dma_refill_verified": false,
+        "dma_traced_halves": 5513,
+        "dma_scored_halves": 5511,
+        "dma_incomplete_refills": 5176,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 2588,
+        "dma_failed_edge_count": 5176,
+        "dma_first_failed_edge": 337
+      },
+      "epoch": {
+        "event": "dma_epoch",
+        "epoch": 1,
+        "reason": "arm",
+        "tick": 1493878922,
+        "enabled": true,
+        "address": 29647576,
+        "words": 1024,
+        "geometry_ok": true,
+        "prior_active_write": false,
+        "trace_gap": false
+      },
+      "perf_ctl": "337f4d00",
+      "artifacts": {
+        "dma.jsonl": "da1cda5c821f21ebc15fb064893a070b8ee5e310587c3677c4e4c4d6686ec1ba",
+        "pcm.raw": "94ed65eec24e4819f4aaa55c5e43e7c3381664c941cfa84ae4077cc0c6c21673",
+        "ram": "2f52024eb88c75f4d3578d560b38cf47b42ecf9d9921fb2d62dc1d6d68dd6129",
+        "flash.bin": "c1e9998bfe56db39d3d78d93616f6a0d4829ef181f982b0f5ff54bab7828d511",
+        "run.fwsc": "f3488efd580c53dd26ce8d5f16e25e81f39b9107bd0e51f2fc86ee3c8c3432e6",
+        "tape.txt": "76ad23e7a61bf438c0e39b177d47b533e961270308f8a65023850b928bf1b2be"
+      },
+      "stage": [
+        "loader",
+        "c4a7d036a6d2173860afe65bff610b51bfd52c63d9ecdd8262b899b9423c8fad",
+        "ctl",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "project",
+        "30fe84a296a60abde2bee22c4ea946baeff9a1b15a039a025fa6400847ba0757",
+        "input",
+        "c1e9998bfe56db39d3d78d93616f6a0d4829ef181f982b0f5ff54bab7828d511"
+      ],
+      "wall_clock": "9m22.711s"
+    },
+    "all-sram": {
+      "id": "all-sram-900-867",
+      "bins": [
+        {
+          "from_ms": 4500,
+          "scored": 1292,
+          "failed": 1255
+        },
+        {
+          "from_ms": 19500,
+          "scored": 1293,
+          "failed": 1257
+        },
+        {
+          "from_ms": 34500,
+          "scored": 1292,
+          "failed": 1235
+        },
+        {
+          "from_ms": 49500,
+          "scored": 1293,
+          "failed": 1256
+        }
+      ],
+      "active_scored": 5170,
+      "active_failed": 5003,
+      "peak_us": 12947,
+      "guard": 1,
+      "xruns": 2520,
+      "dma": {
+        "dma_refill_verified": false,
+        "dma_traced_halves": 5513,
+        "dma_scored_halves": 5511,
+        "dma_incomplete_refills": 5010,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 2490,
+        "dma_failed_edge_count": 5010,
+        "dma_first_failed_edge": 337
+      },
+      "epoch": {
+        "event": "dma_epoch",
+        "epoch": 1,
+        "reason": "arm",
+        "tick": 1494745065,
+        "enabled": true,
+        "address": 29647576,
+        "words": 1024,
+        "geometry_ok": true,
+        "prior_active_write": false,
+        "trace_gap": false
+      },
+      "perf_ctl": "337f4d00",
+      "artifacts": {
+        "dma.jsonl": "d905ca888b8d17a6b87fac0d7521640c4dbe92b2929fcc0405613129123b62a0",
+        "pcm.raw": "666c2983cd28d2cb6708cbe8c133d15cb74d5faffe1c3d69588462f2e54697ce",
+        "ram": "39467cf6f9cb79b4502064e9bfaa0ceb813f3723f9756a1b66374eac64abc917",
+        "flash.bin": "11f54826193f115bc5676a3881c6d8412d79ca26f38d580ba8be6eca6d05d27b",
+        "run.fwsc": "fd6bd207f84d8bd6fdcbd06ba91b6491b546a4046eb35e4880799b4fb514adfb",
+        "tape.txt": "76ad23e7a61bf438c0e39b177d47b533e961270308f8a65023850b928bf1b2be"
+      },
+      "stage": [
+        "loader",
+        "c4a7d036a6d2173860afe65bff610b51bfd52c63d9ecdd8262b899b9423c8fad",
+        "ctl",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "project",
+        "30fe84a296a60abde2bee22c4ea946baeff9a1b15a039a025fa6400847ba0757",
+        "input",
+        "11f54826193f115bc5676a3881c6d8412d79ca26f38d580ba8be6eca6d05d27b"
+      ],
+      "wall_clock": "9m51.559s"
+    },
+    "sram_active_ram": {
+      "dma_refill_verified": false,
+      "dma_traced_halves": 5513,
+      "dma_scored_halves": 5511,
+      "dma_incomplete_refills": 5010,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 2490,
+      "dma_failed_edge_count": 5010,
+      "dma_first_failed_edge": 337,
+      "peak_us": 12947,
+      "guard": 1,
+      "xruns": 2520,
+      "s1_hot_delta": "0xffc08d80",
+      "permanent_copy_bytes": 38112,
+      "pcm_sha256": "666c2983cd28d2cb6708cbe8c133d15cb74d5faffe1c3d69588462f2e54697ce",
+      "ram_sha256": "39467cf6f9cb79b4502064e9bfaa0ceb813f3723f9756a1b66374eac64abc917",
+      "package_sha256": "fd6bd207f84d8bd6fdcbd06ba91b6491b546a4046eb35e4880799b4fb514adfb"
+    },
+    "pairwise_pcm_exact": [
+      false,
+      false
+    ]
+  }
+}

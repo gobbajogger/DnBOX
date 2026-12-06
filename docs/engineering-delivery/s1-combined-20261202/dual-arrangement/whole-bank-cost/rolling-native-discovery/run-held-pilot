@@ -1,0 +1,32 @@
+#!/bin/bash
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+source /tmp/dnperf/env
+model="${1:-pro}"; cfg="${2:-packed-room-frame-noise}"; out="$(realpath -m "$3")"
+runner="$(realpath "${4:-$R/emu/target/release/fm1-live}")"
+test ! -e "$out"; mkdir "$out"
+case "$model" in pro) tag=smk37;; elite) tag=smk37-elite;; *) exit 2;; esac
+elf="$R/$cfg/build/nightly-direct-$model/$tag/x0x.elf"
+export DNPERF_SINGLE_STAGER="$out/stage-single-case.py"
+patch --silent --output="$DNPERF_SINGLE_STAGER" "$R/stage-mixed.py" "$here/stage-single-case.patch"
+python3 -B "$here/pilot.py" pin "$model" "$cfg" "$DNPERF_SINGLE_STAGER" --program "${5:-827}" --lane "${6:-a}" > "$out/fixture.json"
+python3 -B - "$out/fixture.json" "$elf" "$runner" > "$out/case.json" <<'PY'
+import hashlib,json,sys
+from pathlib import Path
+fixture,elf,runner=map(Path,sys.argv[1:])
+features=json.loads(fixture.read_text())
+case={name:features[name] for name in ("case","model","duration_ms","phase_ms","min_halves")}
+for name,path in (("fixture",fixture),("elf",elf),("runner",runner)):
+    with path.open("rb") as f:
+        case[name+"_sha256"]=hashlib.file_digest(f,"sha256").hexdigest()
+print(json.dumps(case,sort_keys=True))
+PY
+abuf=$("$DNBOX_NM" -S "$elf" | awk '$NF=="abuf"{print $1}')
+test -n "$abuf"
+export PYTHONDONTWRITEBYTECODE=1
+exec python3 -B "$here/screen.py" --case "$out/case.json" \
+    --stage "$here/pilot-stage" --replay "$here/pilot-replay" \
+    --strict "$R/matrix-next-156/strict_witness.py" \
+    --scorer "$R/src/docs/engineering-delivery/synth-one-realtime-handoff/fixture/dma_score.py" \
+    --scratch "$out" --output "$out/receipt.json" --elf "$elf" \
+    --runner "$runner" --fixture "$out/fixture.json" --abuf "0x$abuf"

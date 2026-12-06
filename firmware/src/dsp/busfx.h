@@ -73,12 +73,14 @@ static inline int busfx_is_rhythm(int effect)
            effect == BFX_SHUF;
 }
 
-static inline int busfx_settling(const busfx_t *s)
+/* Tiny domain-local leaves: busfx_apply and the engine callers can execute
+ * from copied code.  Do not outline these into the flash-only section. */
+static inline __attribute__((always_inline)) int busfx_settling(const busfx_t *s)
 {
     return s->gate < 0.9995f || s->hp_mix > 0.002f || s->lp_mix > 0.002f || s->a < 0.9995f;
 }
 
-static inline float busfx_bpm_clamp(float bpm)
+static inline __attribute__((always_inline)) float busfx_bpm_clamp(float bpm)
 {
     if (bpm < 20.0f)
         bpm = 20.0f;
@@ -159,7 +161,7 @@ static inline float busfx_ring_read(const busfx_stut_t *st, int ch, uint8_t back
     return (float)st->ring[ch][(unsigned)idx] * (1.0f / BFX_STUT_SCALE);
 }
 
-static inline float busfx_send(float saved, int held, int effect, int which)
+static inline __attribute__((always_inline)) float busfx_send(float saved, int held, int effect, int which)
 {
     if (held && effect == which)
         return 1.0f;

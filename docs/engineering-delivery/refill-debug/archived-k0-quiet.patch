@@ -1,0 +1,22 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -440,6 +440,19 @@
+ #endif
+     float t = (float)*ph * (1.0f / Q32);
+     float y;
++#if DNBOX_DIAG_S1_ARCHIVED_K0_QUIET && DNBOX_DIAG_S1_INTEDGE
++    /* Reuse the archived conservative wrap/half-turn guard. Doubling a
++     * modulo-Q32 phase folds the two edges onto zero. The guard deliberately
++     * leaves their rounded binary32 neighborhoods to the existing BLEP leaf. */
++    if (k == 0 && bl && f > 0.0f && step <= (UINT32_C(1) << 28)) {
++        const uint32_t rad = (step + 1024u) << 1;
++        if (((*ph << 1) + rad) > (rad << 1)) {
++            y = shape_morph_plain(0, f, t);
++            *ph += step;
++            return y;
++        }
++    }
++#endif
+     if (bl) {
+ #if DNBOX_DIAG_S1_INTEDGE
+         if (intedge_quiet(*ph, step, k, f)) {

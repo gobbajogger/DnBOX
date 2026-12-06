@@ -1,0 +1,49 @@
+{
+  "callbacks": 162,
+  "long_spans": 325,
+  "stats_min_median_max": {
+    "R8_after_909_us": [
+      -38.97,
+      265.32,
+      596.44
+    ],
+    "wait_us": [
+      0.0,
+      0.0,
+      62.58
+    ],
+    "mix_us": [
+      34.11,
+      69.98,
+      76.46
+    ]
+  },
+  "worst": [
+    13881,
+    [
+      {
+        "frames": 20,
+        "R8_after_909_us": 54.26,
+        "wait_us": 4.65,
+        "mix_us": 9.64,
+        "B_return_after_A_mix_us": 48.17
+      },
+      {
+        "frames": 236,
+        "R8_after_909_us": 456.72,
+        "wait_us": 0.0,
+        "mix_us": 66.83,
+        "B_return_after_A_mix_us": 725.59
+      },
+      {
+        "frames": 256,
+        "R8_after_909_us": 456.18,
+        "wait_us": 0.0,
+        "mix_us": 71.22,
+        "B_return_after_A_mix_us": 758.45
+      }
+    ]
+  ],
+  "optimistic_peak_removal_from_releasing_B_at_R8_us": 185.52,
+  "worst_remaining_us_if_all_wait_and_mix_intervals_were_free": 13728.66
+}

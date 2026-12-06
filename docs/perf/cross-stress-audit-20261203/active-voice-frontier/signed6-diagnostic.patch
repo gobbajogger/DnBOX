@@ -1,0 +1,270 @@
+--- a/firmware/src/gfx.c
++++ b/firmware/src/gfx.c
+@@ -88,6 +88,12 @@
+ #define X0X_UI_SMALL_CANVAS 0
+ #endif
+ #define CV_TAPE_THIN (X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL && DNBOX_UI_TAPE_THIN_RASTER)
++#ifndef DNBOX_DIAG_DISPLAY_TAPE_SIGNED6
++#define DNBOX_DIAG_DISPLAY_TAPE_SIGNED6 0
++#endif
++#if DNBOX_DIAG_DISPLAY_TAPE_SIGNED6 && !CV_TAPE_THIN
++#error "signed-offset display tape requires final thin raster"
++#endif
+ #if CV_TAPE_THIN
+ #define CV_ROWS 6u
+ #elif X0X_CANVAS_TAPE && X0X_CANVAS_TAPE_FINAL
+@@ -104,7 +110,17 @@
+ #if X0X_CANVAS_TAPE
+ #if CV_TAPE_THIN
+ #define CV_TAPE_ROWS CV_ROWS
++#if DNBOX_DIAG_DISPLAY_TAPE_SIGNED6
++#ifndef DNBOX_DIAG_DISPLAY_TAPE_SIGNED6_CAP
++#define DNBOX_DIAG_DISPLAY_TAPE_SIGNED6_CAP 8192u
++#endif
++#if DNBOX_DIAG_DISPLAY_TAPE_SIGNED6_CAP != 8192u && DNBOX_DIAG_DISPLAY_TAPE_SIGNED6_CAP != 6144u
++#error "unsupported signed-offset tape capacity"
++#endif
++#define CV_TAPE_EXTRA_BYTES DNBOX_DIAG_DISPLAY_TAPE_SIGNED6_CAP
++#else
+ #define CV_TAPE_EXTRA_BYTES 8192u
++#endif
+ #else
+ #define CV_TAPE_ROWS 16u
+ #define CV_TAPE_EXTRA_BYTES 6272u
+--- a/firmware/src/canvas_tape.h
++++ b/firmware/src/canvas_tape.h
+@@ -29,6 +29,78 @@
+     cv_tape_capturing=1;
+     cv_tape_error=0;
+ }
++#if DNBOX_DIAG_DISPLAY_TAPE_SIGNED6
++enum { CVT_BOX11_5 = CVT_TRACE + 1 };
++_Static_assert(CVT_BOX11_5==14 && sizeof(cv_tape_record)==8, "compact tape layout");
++static const uint8_t cv_tape_fixed4[] = {
++    [CVT_RECT]=4, [CVT_LINE]=10, [CVT_BOX]=14, [CVT_DISC]=14,
++    [CVT_ARC]=14, [CVT_PLAY]=6, [CVT_ICON]=10, [CVT_WAVE]=12,
++    [CVT_DRUM]=18, [CVT_CHANCE]=4, [CVT_PAT_GLYPH]=16, [CVT_BOX11_5]=6
++};
++static unsigned cv_tape_u16(const void *p)
++{
++    uint16_t word;
++    memcpy(&word,p,sizeof word);
++    return word;
++}
++static __attribute__((noinline)) int cv_tape_read4(cv_tape_record *r,const uint8_t *p,unsigned left)
++{
++    if (left<6) return 0;
++    const unsigned size=cv_tape_u16(p);
++    const unsigned kind=p[2], top=p[3], bottom=p[4];
++    if (kind>CVT_BOX11_5 || top>=bottom || bottom>240 ||
++        size<10u || (size&1u) || size>left)
++        return 0;
++    int8_t oy;
++    memcpy(&oy,p+5,sizeof oy);
++    *r=(cv_tape_record){size,oy,kind,top,bottom,0};
++    return 1;
++}
++static __attribute__((noinline)) int cv_tape_write4(unsigned kind,int top,int bottom,const void *args,unsigned n,
++                          const void *more,unsigned extra)
++{
++    if (kind>=CVT_BOX11_5 || top<0 || bottom>240 || cv_oy< -128 || cv_oy>127 ||
++        !args || (extra && !more) || n>CV_TAPE_EXTRA_BYTES || extra>CV_TAPE_EXTRA_BYTES)
++        return 0;
++    if (cv_tape_fixed4[kind]) {
++        if (n+extra!=cv_tape_fixed4[kind]) return 0;
++    } else if (kind==CVT_TEXT) {
++        if (n!=12 || !extra || ((const uint8_t *)more)[extra-1u]) return 0;
++    } else if (n!=(kind==CVT_POLY ? 4u : 6u) || (extra&1u)) {
++        /* Exact count checks are centralized in seal; reject odd data
++         * here so the alignment byte cannot masquerade as a data byte. */
++        return 0;
++    }
++    uint16_t box[3];
++    if (kind==CVT_BOX && n==14 && !extra) {
++        const uint8_t *p=args;
++        if (cv_tape_u16(p+4)==11 && cv_tape_u16(p+6)==5 &&
++            cv_tape_u16(p+8)==2 && cv_tape_u16(p+12)==0) {
++            box[0]=cv_tape_u16(p);
++            box[1]=cv_tape_u16(p+2);
++            box[2]=cv_tape_u16(p+10);
++            kind=CVT_BOX11_5;
++            args=box;
++            n=sizeof box;
++        }
++    }
++    const unsigned size=(6u+n+extra+1u)&~1u;
++    if (size>CV_TAPE_EXTRA_BYTES-cv_tape_used) return 0;
++    uint8_t *dst=(uint8_t *)cv_tape_words+cv_tape_used;
++    const uint16_t aligned_size=size;
++    const int8_t offset=cv_oy;
++    memcpy(dst,&aligned_size,sizeof aligned_size);
++    dst[2]=kind;
++    dst[3]=top;
++    dst[4]=bottom;
++    memcpy(dst+5,&offset,sizeof offset);
++    dst[size-1u]=0;
++    memcpy(dst+6,args,n);
++    if (extra) memcpy(dst+6+n,more,extra);
++    cv_tape_used+=size;
++    return 1;
++}
++#endif
+ static void cv_tape_write(unsigned kind,int top,int bottom,const void *args,unsigned n,
+                           const void *more,unsigned extra)
+ {
+@@ -37,6 +109,10 @@
+     if(top<cv_y0)top=cv_y0;
+     if(bottom>cv_y1)bottom=cv_y1;
+     if(top>=bottom || cv_tape_error)return;
++#if DNBOX_DIAG_DISPLAY_TAPE_SIGNED6
++    if (cv_tape_write4(kind,top,bottom,args,n,more,extra)) return;
++    cv_tape_error=1;
++#else
+     unsigned size=(sizeof(cv_tape_record)+n+extra+1u)&~1u;
+     if(size>sizeof cv_tape_words-cv_tape_used){
+         cv_tape_error=1;
+@@ -55,6 +131,7 @@
+ #ifdef X0X_HOST
+     if(cv_tape_used>cv_tape_highwater)cv_tape_highwater=cv_tape_used;
+ #endif
++#endif
+ }
+ #define CV_RECORD(op,top,bottom,...) do { \
+     const int16_t args[]={__VA_ARGS__}; \
+--- a/firmware/src/app/canvas_tape_replay.h
++++ b/firmware/src/app/canvas_tape_replay.h
+@@ -7,6 +7,42 @@
+ {
+     scene->end=cv_tape_used;
+ }
++#if DNBOX_DIAG_DISPLAY_TAPE_SIGNED6
++/* Validate the whole scene before publishing any hashes/pixels. Iterators
++ * then need only the bounded header/length decoder, not a string scan. */
++static __attribute__((noinline)) int cv_tape_seal4(const cv_tape_scene *scene)
++{
++    if (cv_tape_error || scene->begin>scene->end || scene->end>cv_tape_used ||
++        ((scene->begin | scene->end)&1u))
++        goto reject;
++    for (unsigned i=scene->begin;i<scene->end;) {
++        cv_tape_record r;
++        const uint8_t *p=(const uint8_t *)cv_tape_words+i;
++        if (!cv_tape_read4(&r,p,scene->end-i)) goto reject;
++        const uint8_t *data=p+6;
++        const unsigned bytes=r.size-6u;
++        if (r.kind==CVT_TEXT) {
++            if (bytes<14u) goto reject;
++            unsigned end=12;
++            while (end<bytes && data[end]) ++end;
++            if (end>=bytes || end<bytes-2u || data[bytes-1u]!=0 ||
++                cv_tape_u16(data+10)>=sizeof cv_tape_fonts/sizeof *cv_tape_fonts)
++                goto reject;
++        } else if (r.kind==CVT_POLY) {
++            if (bytes<20u || bytes!=4u+8u*cv_tape_u16(data)) goto reject;
++        } else if (r.kind==CVT_TRACE) {
++            if (bytes<8u || bytes!=6u+2u*cv_tape_u16(data+2)) goto reject;
++        } else if (bytes!=cv_tape_fixed4[r.kind]) {
++            goto reject;
++        }
++        i+=r.size;
++    }
++    return 1;
++reject:
++    cv_tape_error=1;
++    return 0;
++}
++#endif
+ static UI_DRAW void cv_tape_replay(const cv_tape_scene *scene, uint32_t y, uint32_t rows)
+ {
+     cv_begin(240,rows,scene->bg);
+@@ -18,8 +54,16 @@
+     for(unsigned i=scene->begin;i<scene->end;){
+         cv_tape_record record;
+         const uint8_t *p=(const uint8_t *)cv_tape_words+i;
++#if DNBOX_DIAG_DISPLAY_TAPE_SIGNED6
++        if (!cv_tape_read4(&record,p,scene->end-i)) {
++            cv_tape_error=1;
++            break;
++        }
++        const uint8_t *data=p+6;
++#else
+         memcpy(&record,p,sizeof record);
+         const uint8_t *data=p+sizeof record;
++#endif
+         i+=record.size;
+         if(record.top>=y+rows || record.bottom<=y)continue;
+         cv_oy=record.oy;
+@@ -35,6 +79,9 @@
+         case CVT_TEXT:
+             cv_text_clip(a[0],a[1],cv_tape_fonts[a[5]],(const char *)(data+12),(uint16_t)a[2],a[3],a[4]);
+             break;
++#if DNBOX_DIAG_DISPLAY_TAPE_SIGNED6
++        case CVT_BOX11_5: rounded_box(a[0],a[1],11,5,2,(uint16_t)a[2],0); break;
++#endif
+         case CVT_BOX: rounded_box(a[0],a[1],a[2],a[3],a[4],(uint16_t)a[5],a[6]); break;
+         case CVT_DISC: {
+             float f[3]; memcpy(f,data+2,sizeof f);
+@@ -78,11 +125,42 @@
+     for (unsigned i = scene->begin; i < scene->end;) {
+         const uint16_t *words = cv_tape_words + i / sizeof *words;
+         cv_tape_record record;
++#if DNBOX_DIAG_DISPLAY_TAPE_SIGNED6
++        if (!cv_tape_read4(&record,(const uint8_t *)words,scene->end-i)) {
++            cv_tape_error=1;
++            return 0;
++        }
++#else
+         memcpy(&record, words, sizeof record);
++#endif
+         i += record.size;
+         if (record.top >= y + rows || record.bottom <= y) continue;
++#if DNBOX_DIAG_DISPLAY_TAPE_SIGNED6
++        /* Canonical old logical words on JieLi's little-endian tape. */
++        const unsigned box=record.kind==CVT_BOX11_5;
++        const unsigned head=6u;
++        const unsigned old_kind=box?CVT_BOX:record.kind;
++        hash=(hash^(record.size+8u-head+8u*box))*16777619u;
++        hash=(hash^(uint16_t)record.oy)*16777619u;
++        hash=(hash^(old_kind|((unsigned)record.top<<8)))*16777619u;
++        hash=(hash^record.bottom)*16777619u;
++        const uint16_t *data=words+head/sizeof *words;
++        if (box) {
++            hash=(hash^data[0])*16777619u;
++            hash=(hash^data[1])*16777619u;
++            hash=(hash^11u)*16777619u;
++            hash=(hash^5u)*16777619u;
++            hash=(hash^2u)*16777619u;
++            hash=(hash^data[2])*16777619u;
++            hash*=16777619u;
++        } else {
++            for (unsigned n=0;n<(record.size-head)/sizeof *words;n++)
++                hash=(hash^data[n])*16777619u;
++        }
++#else
+         for (unsigned n = 0; n < record.size / sizeof *words; ++n)
+             hash = (hash ^ words[n]) * 16777619u;
++#endif
+     }
+     return hash;
+ }
+@@ -192,7 +270,11 @@
+     cv_tape_capturing=0;
+     cv_tape_scene_begin(scene);
+     scene->begin=0;
++#if DNBOX_DIAG_DISPLAY_TAPE_SIGNED6
++    return cv_tape_seal4(scene);
++#else
+     return !cv_tape_error;
++#endif
+ }
+ #if CV_TAPE_THIN
+ static void cv_tape_commit_header(void)
+@@ -207,6 +289,9 @@
+ #endif
+ static void cv_tape_commit_main(const cv_tape_scene tape[2])
+ {
++#if DNBOX_DIAG_DISPLAY_TAPE_SIGNED6
++    if (!cv_tape_seal4(&tape[0]) || !cv_tape_seal4(&tape[1])) return;
++#endif
+     for(unsigned band=0;band<2;band++)cv_tape_main_band(&tape[band],band);
+ }
+ static void cv_tape_commit_main_band(unsigned band)

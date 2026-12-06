@@ -1,0 +1,56 @@
+--- a/crates/fm1-soc/src/machine.rs
++++ b/crates/fm1-soc/src/machine.rs
+@@ -817,8 +817,12 @@
+         if std::mem::take(&mut soc.periph.core1_polls) {
+             break; // polling TIMER4, which stands still while core 1 runs
+         }
+-        if c1.pc == probe.0 && c1.sp == probe.2 && c1.regs == probe.1 {
+-            break; // polling with nothing to do
++        // A strict probe can return to its entry PC/GPRs/SP while the loop
++        // still updates memory, repeat state, or another architectural register.
++        // Defer to actual idle/timer/lock signals instead of forfeiting the rest
++        // of this strict slice. Keep the fast-mode polling heuristic separate.
++        if !c1.cost_model && c1.pc == probe.0 && c1.sp == probe.2 && c1.regs == probe.1 {
++            break; // best-effort fast-mode polling
+         }
+         if until.is_some_and(|w| !soc.still_waits(0, w)) {
+             break; // cpu0 would get what it spins on now: back to it
+@@ -2459,6 +2463,38 @@
+     }
+ 
+     #[test]
++    fn core_1_repeated_gprs_do_not_idle_a_ram_updating_loop() {
++        // r5 = [r7]; r5++; [r7]=r5; r5=0; goto r6.
++        // At every back-edge the PC, GPRs and SP return to their entry values.
++        // The RAM counter is the observable progress and cannot be elided.
++        let code = [&0x6075u16.to_le_bytes()[..], &add1(5), &st(7, 5),
++            &imm32(5, 0), &goto_r(6)].concat();
++        let (_,mut soc)=machine(&code,&[],false);
++        soc.write32(RAM_BASE+0x1000,0);
++        let mut c1=Cpu::new(XIP_BASE);
++        c1.core_id=1;
++        c1.jit_on=false;
++        c1.cost_model=true;
++        c1.regs[6]=XIP_BASE;
++        c1.regs[7]=RAM_BASE+0x1000;
++        let used=run_cpu1(&mut c1,&mut soc,4096,None).unwrap();
++        let count=soc.read32(RAM_BASE+0x1000);
++        assert!(count>1,"RAM-updating loop stopped after {count} iteration(s), used {used} ticks");
++    }
++
++    #[test]
++    fn nonstrict_unchanged_register_poll_keeps_the_fast_exit() {
++        let (_,mut soc)=machine(&goto_r(6),&[],false);
++        let mut c1=Cpu::new(XIP_BASE);
++        c1.core_id=1;
++        c1.jit_on=false;
++        c1.cost_model=false;
++        c1.regs[6]=XIP_BASE;
++        let used=run_cpu1(&mut c1,&mut soc,4096,None).unwrap();
++        assert!(used>0 && used<32,"unchanged poll did not stop early: {used}");
++    }
++
++    #[test]
+     fn core_1s_time_past_a_runs_cap_is_counted() {
+         // core 1 busy (`r5 += 1; goto r6` back to it: never where it started): a run it is due more
+         // than 2^20 instructions of runs 2^20, and the rest is counted as dropped

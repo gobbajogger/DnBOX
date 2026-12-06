@@ -1,0 +1,63 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -3974,6 +3974,15 @@
+         if (fbk > S1C_DL_FBMAX) fbk = S1C_DL_FBMAX;
+ #define S1_DELAY_TICK_PARAMS() ((void)0)
+ #endif
++#if DNBOX_DIAG_S1_XL_CALL_ONCE && S1C_EXT && S1C_DL_H16
++/* Resolve the permanent relocated entry once for each three-line tick.
++ * The hot island cannot be remapped partway through this audio callback. */
++#define S1_DELAY_GROUP_RESOLVE() __typeof__(&xl_tick) const tick = S1_SETUP_ENTRY(xl_tick)
++#define S1_DELAY_GROUP_TICK(d, in, del, fb) tick(d, in, del, fb)
++#else
++#define S1_DELAY_GROUP_RESOLVE() ((void)0)
++#define S1_DELAY_GROUP_TICK(d, in, del, fb) DL_TICK(d, in, del, fb)
++#endif
+         if (dd > 1) {
+         /* lines run at sr / S1C_DLY_DEC: box-filtered input, linearly interpolated output */
+ #if S1C_DLAA
+@@ -4009,14 +4018,15 @@
+             float r = dl_tick_c(&s->dl[1], iR, 2.0f * T, fbk, 0.0f), f2 = dl_tick_c(&s->dl[2], iR, T, fbk, lc);
+             s->d1[1] = dl_tick_c(&s->dl[3], r, T, fbk, lc) + f2;
+ #else
+-            s->d1[0] = DL_TICK(&s->dl[0], iL, 2.0f * T, fbk);
++            S1_DELAY_GROUP_RESOLVE();
++            s->d1[0] = S1_DELAY_GROUP_TICK(&s->dl[0], iL, 2.0f * T, fbk);
+ #if S1C_DLN == 5      /* C_T(R) + C_T(C_2T(R)) == C_T(R + C_2T(R)): one T line instead of two */
+ #if S1C_DLMONO
+-            float r = s->dmono ? s->d1[0] : DL_TICK(&s->dl[1], iR, 2.0f * T, fbk);
++            float r = s->dmono ? s->d1[0] : S1_DELAY_GROUP_TICK(&s->dl[1], iR, 2.0f * T, fbk);
+ #else
+             float r = dl_tick(&s->dl[1], iR, 2.0f * T, fbk);
+ #endif
+-            s->d1[1] = DL_TICK(&s->dl[3], iR + r, T, fbk);
++            s->d1[1] = S1_DELAY_GROUP_TICK(&s->dl[3], iR + r, T, fbk);
+ #else
+             float r = dl_tick(&s->dl[1], iR, 2.0f * T, fbk), f2 = dl_tick(&s->dl[2], iR, T, fbk);
+             s->d1[1] = dl_tick(&s->dl[3], r, T, fbk) + f2;
+@@ -4092,19 +4102,22 @@
+ #else
+         S1_DELAY_TICK_PARAMS();
+ #endif
+-        oL = DL_TICK(&s->dl[0], dL, 2.0f * T, fbk);
++        S1_DELAY_GROUP_RESOLVE();
++        oL = S1_DELAY_GROUP_TICK(&s->dl[0], dL, 2.0f * T, fbk);
+         #if S1C_DLMONO
+-        float oR = s->dmono ? oL : DL_TICK(&s->dl[1], dR, 2.0f * T, fbk);
++        float oR = s->dmono ? oL : S1_DELAY_GROUP_TICK(&s->dl[1], dR, 2.0f * T, fbk);
+ #else
+         float oR = dl_tick(&s->dl[1], dR, 2.0f * T, fbk);
+ #endif
+ #if S1C_DLN == 5
+-        oRR = DL_TICK(&s->dl[3], dR + oR, T, fbk);
++        oRR = S1_DELAY_GROUP_TICK(&s->dl[3], dR + oR, T, fbk);
+ #else
+         float oF = dl_tick(&s->dl[2], dR, T, fbk);
+         oRR = dl_tick(&s->dl[3], oR, T, fbk) + oF;
+ #endif
+         }
++#undef S1_DELAY_GROUP_RESOLVE
++#undef S1_DELAY_GROUP_TICK
+ #undef S1_DELAY_TICK_PARAMS
+         float dm = P(DLMIX) * P(DLON);
+         if (dd > 1) { oL *= S1C_DL_WET; oRR *= S1C_DL_WET; }

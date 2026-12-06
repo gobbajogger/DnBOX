@@ -1099,7 +1099,7 @@ static void ED_COLD ed_handle(const uint8_t *f, uint32_t n)
         }
         break;
     }
-#if X0X_BLE
+#if X0X_BLE && !DNBOX_DIAG_NATIVE_BLE
     case ED_BT_TEST: {
         uint32_t op = na > 0u ? a[0] : 0u;
         if (op > 4u)

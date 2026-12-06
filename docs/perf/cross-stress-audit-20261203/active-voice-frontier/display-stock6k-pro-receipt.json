@@ -1,0 +1,88 @@
+{
+  "reference": {
+    "arm": 2085903475,
+    "cadence": "5b9ca83a7e61c2c0c8dbe512eaf7cdc95302659423b6e7433f7ba6f62e21a157",
+    "dma": {
+      "dma_failed_edge_count": 0,
+      "dma_first_failed_edge": null,
+      "dma_incomplete_refills": 0,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 0,
+      "dma_refill_verified": true,
+      "dma_scored_halves": 669,
+      "dma_traced_halves": 671,
+      "failed_edges": []
+    },
+    "dma_sha": "b2ee8cb7f3210e9a853550fd46d7cc3f5acc10f57e8fcc49d30df46fc7f796e5",
+    "elf": "adc326983bf3c19ff9c67fe61bbdbcd45e25128bd67db35ab18c7b1ff348101e",
+    "guard": 0,
+    "input": "6ff1880e89588ac6d30b05df894628a062a5e1a8b72aaf13775c843367c9f924",
+    "nor_sha": "ee282be558771b33c2094f02d6e8370bc764e0a004293a83f6e6ffb9fa0ee35a",
+    "nor_unchanged": true,
+    "package": "afe7749ee842e0c534b55bbd1758654122c4e76b68c1b59fa94b9c568518f3eb",
+    "pcm": "953a7355c99f2ff5a977da0d82d16312d6b8ae73d3e9c82254895e9944bdc813",
+    "peak_us": 9786,
+    "project_regions": "94b27ff3954b60e1276465a6183ae4564d8f8dfe1daaea10f9efb44d71fbe022",
+    "ram_sha": "c8c38a8836067b1072bc9ddb6cc54ee46a443ad63417f80acdd1de809f9c3542",
+    "sent_rows": 8,
+    "xrun": 0
+  },
+  "candidate": {
+    "peak_us": 9796,
+    "xrun": 0,
+    "guard": 0,
+    "dma": {
+      "dma_refill_verified": true,
+      "dma_traced_halves": 671,
+      "dma_scored_halves": 669,
+      "dma_incomplete_refills": 0,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 0,
+      "dma_failed_edge_count": 0,
+      "dma_first_failed_edge": null,
+      "failed_edges": []
+    },
+    "pcm": "953a7355c99f2ff5a977da0d82d16312d6b8ae73d3e9c82254895e9944bdc813",
+    "elf": "a0366ed6e9c2b9518e19248c2710f79ce4f9443c341ba4911c1c3eee098bf327",
+    "dma_sha": "2ec09a83975cb81ba941184c673f026e16dedc898baf9d4cfb86a65dabbfd327",
+    "ram_sha": "b260094a573d9bfebcf5912f7ca70bc9bf87ee77a6bd3962c9fed6267ac4e908",
+    "package": "e0b16a18089ca58f6b89df0dbd6490a7eefceee31290dc735a55d0b81a289907",
+    "nor_sha": "e1248523936876c600b272e4aab8a135a84489f1e37a9222147d0e962e56e298",
+    "nor_unchanged": true,
+    "project_regions": "94b27ff3954b60e1276465a6183ae4564d8f8dfe1daaea10f9efb44d71fbe022",
+    "arm": 2085880910,
+    "cadence": "5b9ca83a7e61c2c0c8dbe512eaf7cdc95302659423b6e7433f7ba6f62e21a157",
+    "input": "6ff1880e89588ac6d30b05df894628a062a5e1a8b72aaf13775c843367c9f924",
+    "sent_rows": 8
+  },
+  "stream": {
+    "equal": true,
+    "pcm_bytes": 1374208,
+    "reference_bytes": 1374208,
+    "pcm_sha256": "953a7355c99f2ff5a977da0d82d16312d6b8ae73d3e9c82254895e9944bdc813",
+    "reference_pcm_sha256": "953a7355c99f2ff5a977da0d82d16312d6b8ae73d3e9c82254895e9944bdc813",
+    "first_difference_byte": null,
+    "differing_prefix_bytes": 0,
+    "bounded_window": [
+      640000,
+      690000
+    ]
+  },
+  "XIP_free_bytes": [
+    424,
+    428
+  ],
+  "pool_margin_bytes": [
+    688,
+    2736
+  ],
+  "cv_store_bytes": [
+    11072,
+    9024
+  ],
+  "failed_compact_link_overage_bytes": [
+    672,
+    656,
+    624
+  ]
+}

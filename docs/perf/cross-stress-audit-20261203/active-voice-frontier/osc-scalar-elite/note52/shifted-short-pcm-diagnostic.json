@@ -1,0 +1,1 @@
+{"equal": true, "pcm_bytes": 1378304, "reference_bytes": 1378304, "pcm_sha256": "5d3dd0824b55dd783f1a2ad39a3f95098c240e8a3b525e8cec4cfed83e860e4a", "reference_pcm_sha256": "5d3dd0824b55dd783f1a2ad39a3f95098c240e8a3b525e8cec4cfed83e860e4a", "first_difference_byte": null, "differing_prefix_bytes": 0, "bounded_window": [640000, 690000]}

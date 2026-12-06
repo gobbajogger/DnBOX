@@ -1,0 +1,10 @@
+{"case":"envcold-elite-p900-chi","no_guard_transition":true,"halves_before":null,"emulated_ms":null,"last_us":null,"instant_pct":null,"avg_pct":null,"rolling":null,"instantaneous":null}
+{"case":"envcold-pro-p900-chi","no_guard_transition":true,"halves_before":null,"emulated_ms":null,"last_us":null,"instant_pct":null,"avg_pct":null,"rolling":null,"instantaneous":null}
+{"case":"envcold-pro-p827-chi","no_guard_transition":null,"halves_before":321,"emulated_ms":4431.768827777778,"last_us":11388,"instant_pct":98,"avg_pct":56.5859375,"rolling":false,"instantaneous":true}
+{"case":"directkind0-pro-p900-chi","no_guard_transition":null,"halves_before":425,"emulated_ms":5643.173219791666,"last_us":10186,"instant_pct":87,"avg_pct":85.05859375,"rolling":true,"instantaneous":false}
+{"case":"directkind0-pro-p827-chi","no_guard_transition":null,"halves_before":331,"emulated_ms":4547.313088888889,"last_us":10870,"instant_pct":93,"avg_pct":71.28515625,"rolling":false,"instantaneous":true}
+{"case":"onsetmix-elite-p900-chi","no_guard_transition":true,"halves_before":null,"emulated_ms":null,"last_us":null,"instant_pct":null,"avg_pct":null,"rolling":null,"instantaneous":null}
+{"case":"onsetmix-pro-p900-chi","no_guard_transition":true,"halves_before":null,"emulated_ms":null,"last_us":null,"instant_pct":null,"avg_pct":null,"rolling":null,"instantaneous":null}
+{"case":"onsetmix-elite-p827-chi","no_guard_transition":null,"halves_before":331,"emulated_ms":4547.361251388889,"last_us":10945,"instant_pct":94,"avg_pct":71.75,"rolling":false,"instantaneous":true}
+{"case":"onsetmix-pro-p827-chi","no_guard_transition":null,"halves_before":331,"emulated_ms":4547.3612041666665,"last_us":10944,"instant_pct":94,"avg_pct":71.82421875,"rolling":false,"instantaneous":true}
+{"case":"onsetfewer-pro-p827-chi","no_guard_transition":null,"halves_before":331,"emulated_ms":4547.353751388889,"last_us":10920,"instant_pct":94,"avg_pct":71.53125,"rolling":false,"instantaneous":true}

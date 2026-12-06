@@ -1,0 +1,50 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -48,6 +48,14 @@
+ pub use ram::Ram;
+ pub use spiflash::{FlashPart, SpiFlash, FLASH_SIZE};
+ 
++mod dnbox_scope_window;
++
++fn explicit_dnbox_scope() -> &'static Option<dnbox_scope_window::ScopeWindow> {
++    static WINDOW: std::sync::OnceLock<Option<dnbox_scope_window::ScopeWindow>> = std::sync::OnceLock::new();
++    WINDOW.get_or_init(|| std::env::var("FM1_DNBOX_OP_WINDOW").ok()
++        .and_then(|v| dnbox_scope_window::ScopeWindow::parse(&v)))
++}
++
+ pub const XIP_BASE: u32 = 0x0200_0000;
+ pub const RAM_BASE: u32 = 0x01c0_0000;
+ pub const OVL_BASE: u32 = 0x0400_0000;
+@@ -495,7 +503,7 @@
+                     self.ram.read16(p+0xd10-RAM_BASE)+1,byte(p+2020));
+             }
+         }
+-        if value == 0 && r(dbg+4)==400 {
++        if value == 0 && r(dbg+4)==explicit_dnbox_scope().as_ref().map_or(400, |w| w.end_callback) {
+             DNBOX_HEAVY_OP.with(|map| {
+                 let map=map.borrow();
+                 for (&(core,pc),&(count,ticks)) in map.iter() {
+@@ -1382,11 +1390,18 @@
+ 
+     fn trace_heavy_op(&mut self, pc:u32, ticks:u32) {
+         let t=self.periph.cycles;
+-        if !(17_057_406_926..17_093_421_142).contains(&t) &&
+-           !(17_659_034_607..17_696_031_779).contains(&t) {return;}
+-        static ON:std::sync::OnceLock<bool>=std::sync::OnceLock::new();
+-        if !*ON.get_or_init(|| std::env::var_os("FM1_DNBOX_HEAVY_OP").is_some()) ||
+-           self.ram.read32(0x01c7c0dc-RAM_BASE)!=399 ||
++        let callback_before = if let Some(w)=explicit_dnbox_scope().as_ref() {
++            if !(w.first_tick..w.last_tick).contains(&t) { return; }
++            w.end_callback-1
++        } else {
++            // Keep the previous diagnostic receipt reproducible.
++            if !(17_057_406_926..17_093_421_142).contains(&t) &&
++               !(17_659_034_607..17_696_031_779).contains(&t) {return;}
++            static ON:std::sync::OnceLock<bool>=std::sync::OnceLock::new();
++            if !*ON.get_or_init(|| std::env::var_os("FM1_DNBOX_HEAVY_OP").is_some()) {return;}
++            399
++        };
++        if self.ram.read32(0x01c7c0dc-RAM_BASE)!=callback_before ||
+            self.ram.read32(0x01c7c0e8-RAM_BASE)!=1 {return;}
+         DNBOX_HEAVY_OP.with(|m| {
+             let mut m=m.borrow_mut();

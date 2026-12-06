@@ -1,0 +1,70 @@
+--- a/firmware/hal/fm_mac.h
++++ b/firmware/hal/fm_mac.h
+@@ -13,8 +13,23 @@
+ {
+     return addr >= lower && addr < upper ? addr + delta : addr;
+ }
++#if DNBOX_DIAG_LINK_DOMAINS
++/* Discover with weak placeholders in the ELF-only profile; final
++ * builds use strong markers and prepack verification of the exact ELF. */
++#if DNBOX_DIAG_DOMAIN_DISCOVERY
++#define DNBOX_MARKER_ATTR __attribute__((weak))
++#else
++#define DNBOX_MARKER_ATTR
++#endif
++#define DNBOX_COPY_DOMAIN(fn, dom, delta) ({ \
++    extern const unsigned char _dnbox_##dom##_##fn[] DNBOX_MARKER_ATTR; \
++    (__typeof__(&(fn)))((uintptr_t)(fn) + (uintptr_t)_dnbox_##dom##_##fn * (delta)); \
++})
++#define FM1_RENDER_ENTRY(fn) DNBOX_COPY_DOMAIN(fn, perm, s1_hot_delta)
++#else
+ #define FM1_RENDER_ENTRY(fn) ((__typeof__(&(fn)))fm1_copy_entry((uintptr_t)(fn), \
+     (uintptr_t)_s1_hot_load, (uintptr_t)_s1_hot_load_end, s1_hot_delta))
++#endif
+ #else
+ #define FM1_RENDER_ENTRY(fn) ((__typeof__(&(fn)))((uintptr_t)(fn) + s1_hot_delta))
+ #endif
+@@ -25,8 +40,12 @@
+ extern volatile uintptr_t fm1_delay_code_delta;
+ void fm1_delay_lease_end(void);
+ #if DNBOX_DIAG_COPY_FIXUPS
++#if DNBOX_DIAG_LINK_DOMAINS
++#define FM1_DELAY_ENTRY(fn) DNBOX_COPY_DOMAIN(fn, lease, fm1_delay_code_delta)
++#else
+ #define FM1_DELAY_ENTRY(fn) ((__typeof__(&(fn)))fm1_copy_entry((uintptr_t)(fn), \
+     (uintptr_t)_s1_hot_load_end, (uintptr_t)_delay_lease_load_end, fm1_delay_code_delta))
++#endif
+ #else
+ #define FM1_DELAY_ENTRY(fn) ((__typeof__(&(fn)))((uintptr_t)(fn) + fm1_delay_code_delta))
+ #endif
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -45,6 +45,7 @@
+     FTNAMES (r)  : ORIGIN = 0x02097C20, LENGTH = 0x570
+     APP_TAIL (r) : ORIGIN = 0x02097000, LENGTH = 0x520
+ }
++INCLUDE /tmp/dnbox-census/copy-domains.ld
+ SECTIONS
+ {
+     .text : {
+--- a/tools/build.py
++++ b/tools/build.py
+@@ -1270,6 +1270,18 @@
+         print(f"FDATA: {fm1pkg_make.FDATA_SIZE} B region, no payload in this tree (no fdata.bin entry)")
+     if errors:
+         raise SystemExit("build: checks failed")
++    if "-DDNBOX_DIAG_LINK_DOMAINS=1" in CFLAGS:
++        stage = os.environ.get("DNBOX_COPY_DOMAIN_STAGE")
++        if stage in {"discover", "blank"}:
++            print("copied-domain diagnostic: ELF only; no package")
++            return 0
++        if stage != "verified" or "-DDNBOX_DIAG_DOMAIN_DISCOVERY=1" in CFLAGS:
++            raise SystemExit("copied-domain diagnostic: refuse unverified package")
++        work = Path("/tmp/dnbox-census")
++        blank_elf = Path(os.environ["DNBOX_COPY_DOMAIN_BLANK_ELF"]).resolve()
++        for args in (("domains.py", OUT / "x0x.elf", "--check", "--against", blank_elf),
++                     ("verify_material.py", blank_elf, OUT / "x0x.elf")):
++            subprocess.run([sys.executable, *(str(a) for a in args)], check=True, cwd=work)
+     split_path = os.environ.get("DNBOX_LOCAL_S1_906_PACK")
+     split = Path(split_path).read_bytes() if split_path else None
+     break_dir = os.environ.get("DNBOX_LOCAL_FIVE_BREAKS")

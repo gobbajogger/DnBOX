@@ -1,0 +1,79 @@
+{
+  "peak_us": [
+    12650,
+    12674
+  ],
+  "xruns": [
+    131,
+    131
+  ],
+  "guard": [
+    1,
+    1
+  ],
+  "failed": [
+    260,
+    260
+  ],
+  "scored": [
+    1074,
+    1074
+  ],
+  "added": [
+    849,
+    861,
+    864,
+    881,
+    900,
+    919,
+    947,
+    948,
+    950,
+    952,
+    971,
+    983,
+    1005,
+    1016,
+    1055,
+    1067,
+    1074
+  ],
+  "recovered": [
+    846,
+    855,
+    863,
+    878,
+    897,
+    911,
+    912,
+    935,
+    944,
+    945,
+    946,
+    968,
+    975,
+    985,
+    1007,
+    1052,
+    1059
+  ],
+  "pcm_bytes": [
+    2203648,
+    2203648
+  ],
+  "first_different_pcm_byte": 1732608,
+  "first_different_pcm_half": 847,
+  "first_failed_edge": 725,
+  "admission": {
+    "execution": "sram",
+    "entry": "voice_run_generic",
+    "live_pc": "0x1c0ec00",
+    "hits": 3091,
+    "active_alias": "0xffc07e80",
+    "dma_epochs": [
+      "arm"
+    ],
+    "crash_count": 0
+  },
+  "release_gate": false
+}

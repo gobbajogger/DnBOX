@@ -1,0 +1,35 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -475,12 +475,32 @@
+     /* Preserve each oscillator's phase update and two multiplies before
+      * the ordered balance MAC. Avoid taking both outputs through an array. */
+     const float vol0 = P(VOL1), vol1 = P(VOL2);
++#if DNBOX_DIAG_S1_BAL_ENDPOINT_FIT
++    const float o1 = morph_decoded(&v->ph[1], v->osc_dt[1],
++        s->prepared_voice.osc_kind[1], s->prepared_voice.osc_frac[1],
++        bl, v->osc_step[1]) * v->vamp * vol1;
++    const uint32_t aud=((s1c_fb){.f=o1}).u & 0x7fffffffu;
++    if (((s1c_fb){.f=v->kbal}).u == 0x3f800000u &&
++        aud - 0x00800000u < 0x7f000000u) {
++        const unsigned k=(unsigned)s->prepared_voice.osc_kind[0];
++        const uint32_t dt=((s1c_fb){.f=v->osc_dt[0]}).u;
++        /* Only the archived certificate's plain untagged kinds 0 and 2. */
++        if ((k==0 || k==2) && dt - 0x00800000u <= 0x3e000000u &&
++            ((s1c_fb){.f=s->prepared_voice.osc_frac[0]}).u <= 0x3f800000u &&
++            ((s1c_fb){.f=v->vamp}).u <= 0x3f800000u && ((s1c_fb){.f=vol0}).u <= 0x3f800000u) {
++            v->ph[0] += v->osc_step[0];
++            return o1;
++        }
++    }
++#endif
+     const float o0 = morph_decoded(&v->ph[0], v->osc_dt[0],
+         s->prepared_voice.osc_kind[0], s->prepared_voice.osc_frac[0],
+         bl, v->osc_step[0]) * v->vamp * vol0;
++#if !DNBOX_DIAG_S1_BAL_ENDPOINT_FIT
+     const float o1 = morph_decoded(&v->ph[1], v->osc_dt[1],
+         s->prepared_voice.osc_kind[1], s->prepared_voice.osc_frac[1],
+         bl, v->osc_step[1]) * v->vamp * vol1;
++#endif
+     return fm_mac_add((1.0f - v->kbal) * o0, v->kbal, o1);
+ #else
+     float o[2];

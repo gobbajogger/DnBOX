@@ -258,4 +258,9 @@ static inline float fm_rsqrtf(float x)
 }
 
 /* denormal / tiny-value flush for filter states */
-static inline float fm_flush(float x) { return fm_fabsf(x) < 1e-20f ? 0.0f : x; }
+/* This leaf is used by copied DSP (including the master loop).  Avoid a
+ * compiler-outlined PC-relative call from the copied execution domain. */
+static inline __attribute__((always_inline)) float fm_flush(float x)
+{
+    return fm_fabsf(x) < 1e-20f ? 0.0f : x;
+}

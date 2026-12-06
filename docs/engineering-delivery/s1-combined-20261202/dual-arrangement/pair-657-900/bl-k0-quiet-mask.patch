@@ -1,0 +1,31 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -377,7 +377,13 @@
+ static inline __attribute__((always_inline)) float shape_kind0(float f, float t, float dt, int quiet)
+ {
+     const int low = t < 0.5f;
++#if DNBOX_DIAG_S1_K0_REFLECT_EXACT
++    /* t is Q32 phase converted to [0,1]. On the upper half 1-t is
++     * exact by Sterbenz; multiplication by four is exact in range. */
++    const float tri = 4.0f * (low ? t : 1.0f - t) - 1.0f;
++#else
+     const float tri = low ? 4.0f * t - 1.0f : 3.0f - 4.0f * t;
++#endif
+     if (!(f > 0.0f)) return tri;
+ #ifdef X0X_HOST
+     __atomic_add_fetch(&s1c_blep_kind0_ticks, 1u, __ATOMIC_RELAXED);
+@@ -495,8 +501,14 @@
+     if (bl) {
+ #if DNBOX_DIAG_S1_DIRECT_KIND0 && DNBOX_DIAG_S1_BLEP_KIND0
+         if (k == 0) {
++#if DNBOX_DIAG_S1_K0_QUIET_EXACT
++            const uint32_t rad = step + 1024u;
++            const int quiet = step <= (1u << 28) &&
++                              ((*ph + rad) & UINT32_C(0x7fffffff)) > (rad << 1);
++#else
+             const uint32_t rad = (step + 1024u) << 1;
+             const int quiet = step <= (1u << 28) && ((*ph << 1) + rad) > (rad << 1);
++#endif
+             y = shape_kind0(f, t, dt, quiet);
+         }
+         else

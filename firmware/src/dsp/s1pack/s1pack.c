@@ -15,19 +15,36 @@ static uint32_t s1p_le(const uint8_t *p, unsigned n)
 static uint32_t s1p_get(s1p_bits *b, unsigned n)
 {
     uint32_t v = 0;
-    while (n--) {
+    while (n) {
         uint32_t byte = b->at >> 3;
+        unsigned room = 8u - (b->at & 7u);
+        unsigned take = n < room ? n : room;
         const s1p_stream *s = b->stream;
         uint8_t raw = byte < s->split ? s->p[byte] : s->tail[byte - s->split];
-        v = v << 1 | (uint32_t)(raw >> (7u - (b->at & 7u)) & 1u);
-        b->at++;
+        v = (v << take) | ((raw >> (room - take)) & ((1u << take) - 1u));
+        b->at += take;
+        n -= take;
     }
     return v;
 }
 static uint32_t s1p_eg(s1p_bits *b, unsigned k)
 {
     unsigned z = 0;
-    while (!s1p_get(b, 1)) if (++z > 31u) return 0;
+    for (;;) {
+        const s1p_stream *s = b->stream;
+        uint32_t byte = b->at >> 3;
+        unsigned used = b->at & 7u;
+        uint32_t raw = byte < s->split ? s->p[byte] : s->tail[byte - s->split];
+        uint32_t unary = (raw << used) & 255u;
+        unsigned zeros = unary ? (unsigned)__builtin_clz(unary) - 24u : 8u - used;
+        if (z + zeros >= 32u) {
+            b->at += 32u - z;
+            return 0;
+        }
+        z += zeros;
+        b->at += zeros;
+        if (unary) { ++b->at; break; }
+    }
     z += k;
     return ((z < 32u ? 1u << z : 0u) | s1p_get(b, z)) - (1u << k);
 }

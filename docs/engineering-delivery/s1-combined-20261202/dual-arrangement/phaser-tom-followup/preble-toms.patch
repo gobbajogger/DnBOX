@@ -1,0 +1,130 @@
+--- a/firmware/src/dsp/drum808.c
++++ b/firmware/src/dsp/drum808.c
+@@ -45,6 +45,19 @@
+ #define D8_RENDER_INNER(fn) FM1_RENDER_ENTRY(fn)
+ #endif
+ 
++#if DNBOX_DIAG_D8_PREBLE_TOM && defined(__PI32V2__)
++#if !DNBOX_DIAG_D8_RENDER_SRAM || !DNBOX_DIAG_D8_TOM_SKIN_ZERO_SHAPER
++#error "The native pre-BLE tom diagnostic requires the guarded span layout"
++#endif
++#define D8_TOM_CODE(fn) __attribute__((noinline, section(".c1_text.hot808." #fn)))
++#define D8_TOM_ENTRY(fn) FM1_XIP_ENTRY(fn) /* use the linked VMA, not a short cross-range branch */
++#define D8_TOM_PREBLE 1
++#else
++#define D8_TOM_CODE(fn) D8_RENDER_HOT(fn)
++#define D8_TOM_ENTRY(fn) (fn)
++#define D8_TOM_PREBLE 0
++#endif
++
+ /* per-sample voice code; tools/target_obj_check.sh ... -DD8_TICK='static __attribute__((noinline))'
+  * keeps each one a function of its own, so its instruction count can be read */
+ /* a branch that is rarely taken (a voice's first 44 samples, a fault, every 16th sample):
+@@ -271,7 +284,7 @@
+     return v;
+ }
+ 
+-static inline __attribute__((always_inline)) float opamp_clip(float v, float rail, float irail)
++static inline __attribute__((always_inline)) float opamp_clip_mode(float v, float rail, float irail, int from_preble)
+ {
+     const float x = v * irail, a = fm_fabsf(x);
+     if (a < 0.0004f) return rail * x;
+@@ -291,7 +304,12 @@
+                         z * (0.133333333f + z * -0.0539682540f))));
+ #endif
+     }
+-    return rail * fm_tanhf(x);
++    return rail * (from_preble ? D8_RENDER_ENTRY(fm_tanhf)(x) : fm_tanhf(x));
++}
++
++static inline __attribute__((always_inline)) float opamp_clip(float v, float rail, float irail)
++{
++    return opamp_clip_mode(v, rail, irail, 0);
+ }
+ 
+ #if defined(DNBOX_DIAG_D8_SMALL_BP) && DNBOX_DIAG_D8_SMALL_BP
+@@ -683,23 +701,24 @@
+     v->quiet = 0;
+ }
+ 
+-static inline __attribute__((always_inline)) float tom_finish(d8_tom_t *v, float strike, float skin)
++static inline __attribute__((always_inline)) float tom_finish(d8_tom_t *v, float strike, float skin, int from_preble)
+ {
+-    float x = fm_mac_add(strike + skin, v->loop_g, opamp_clip(v->fb, 12.0f, 1.0f / 12.0f));
++    float x = fm_mac_add(strike + skin, v->loop_g, opamp_clip_mode(v->fb, 12.0f, 1.0f / 12.0f, from_preble));
+     float y = bp_run(&v->bt, x);
+     v->fb = y;
+     float out = y * v->fwd;
+     v->dc_z = fm_mac_add(v->dc_z, out - v->dc_z, 0.0009f);
+     out -= v->dc_z;
+     if (D8_UNLIKELY(d8_bad_output(out))) {
+-        tom_reset(v);
++        if (from_preble) D8_RENDER_ENTRY(tom_reset)(v);
++        else tom_reset(v);
+         return 0.0f;
+     }
+     QUIET(v, out, 400);
+     return out;
+ }
+ 
+-D8_RENDER_HOT(tom_tick_mode) D8_TICK float tom_tick_mode(d8_tom_t *v, int zero_shaper)
++D8_TOM_CODE(tom_tick_mode) D8_TICK float tom_tick_mode(d8_tom_t *v, int zero_shaper)
+ {
+     float strike = 0.0f, skin = 0.0f;
+     if (D8_UNLIKELY(!zero_shaper)) {
+@@ -708,7 +727,7 @@
+             gate = v->accent_v;
+             v->gate--;
+         }
+-        strike = shaper(&v->shp, gate) * 4.0f * (v->mode == 0 ? 1.0f : 0.80f);
++        strike = (D8_TOM_PREBLE ? D8_RENDER_ENTRY(shaper)(&v->shp, gate) : shaper(&v->shp, gate)) * 4.0f * (v->mode == 0 ? 1.0f : 0.80f);
+     }
+     v->strike_lp_z = fm_mac_add(v->strike_lp_z, strike - v->strike_lp_z, v->strike_lp_c);
+     strike = v->strike_lp_z;
+@@ -723,22 +742,24 @@
+         v->pitch_env = 0.0f;
+     if (D8_UNLIKELY(--v->coef_age <= 0)) {
+         v->coef_age = 16;
+-        bp_set(&v->bt, v->f0 * (1.0f + (v->mode == 0 ? 0.085f : 0.03f) * v->pitch_env), TOM_Q);
++        const float hz = v->f0 * (1.0f + (v->mode == 0 ? 0.085f : 0.03f) * v->pitch_env);
++        if (D8_TOM_PREBLE) D8_RENDER_ENTRY(bp_set)(&v->bt, hz, TOM_Q);
++        else bp_set(&v->bt, hz, TOM_Q);
+     }
+-    return tom_finish(v, strike, skin);
++    return tom_finish(v, strike, skin, D8_TOM_PREBLE);
+ }
+ 
+ 
+ D8_RENDER_HOT(tom_tick) D8_TICK float tom_tick(d8_tom_t *v)
+ {
+-    return tom_tick_mode(v, 0);
++    return D8_TOM_ENTRY(tom_tick_mode)(v, 0);
+ }
+ 
+ #if DNBOX_DIAG_D8_TOM_SKIN_ZERO_SHAPER
+ /* A closed gate and the bit pattern +0 leave the pulse shaper at
+  * exactly +0, even while the skin oscillator still runs. All state
+  * affected by the skin, sweep and feedback is published per sample. */
+-D8_RENDER_HOT(tom_run_generic) __attribute__((noinline)) static int
++D8_TOM_CODE(tom_run_generic) __attribute__((noinline)) static int
+ tom_run_generic(d8_tom_t *v, float *out, int n, int zero_shaper)
+ {
+     int i;
+@@ -777,7 +798,7 @@
+                 ++d8_tom_tail_test_cached;
+ #endif
+         }
+-        out[i] = tom_finish(v, v->strike_lp_z, 0.0f);
++        out[i] = tom_finish(v, v->strike_lp_z, 0.0f, 0);
+     }
+ #if DNBOX_D8_TEST_TOM_TAIL
+     d8_tom_tail_test_frames += (unsigned)i;
+@@ -2848,7 +2869,7 @@
+ #endif
+ #if DNBOX_DIAG_D8_TOM_SKIN_ZERO_SHAPER
+         const fm_bits_t pulse = {.f = t->shp};
+-        i = tom_run_generic(t, buf, m, t->gate <= 0 && pulse.u == 0u);
++        i = D8_TOM_ENTRY(tom_run_generic)(t, buf, m, t->gate <= 0 && pulse.u == 0u);
+ #else
+         for (i = 0; i < m && t->active; i++) buf[i] = tom_tick(t);
+ #endif

@@ -1,0 +1,19 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -401,8 +401,16 @@
+      * Leave unexpected/large phase steps and kind 0 to their prior path. */
+     if ((unsigned)(k - 1) >= 2u || step > (UINT32_C(1) << 28)) return 0;
+     const uint32_t radius = step + 1024u, width = radius * 2u;
++#if DNBOX_DIAG_S1_FOLD_INTEDGE_K1
++    /* Width is < half a turn for every admitted step. Clearing bit 31
++     * folds the two inclusive wrap and half-turn windows together. */
++    const uint32_t shifted = phase + radius;
++    const uint32_t folded = k == 1 ? shifted & UINT32_C(0x7fffffff) : shifted;
++    if (folded <= width) return 0;
++#else
+     if (phase + radius <= width) return 0;
+     if (k == 1 && phase + radius - UINT32_C(0x80000000) <= width) return 0;
++#endif
+     if (k == 2 || f > 0.0f)
+         if (phase + radius - UINT32_C(0x20000000) <= width) return 0;
+     return 1;

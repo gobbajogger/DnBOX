@@ -1,0 +1,7 @@
+boot stream ramtext.bin: 2748→1899, reserve 1920
+boot stream data.bin: 632→178, reserve 192
+XIP free: 1016 B
+pool raw free: 8880 B
+pool reserve: 8192 B
+pool margin: 688 B
+  ok    image 551656 B; RAM .data+.bss 99504 B of 99840; pool 123984 B of 132864

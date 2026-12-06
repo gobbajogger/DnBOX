@@ -1,0 +1,163 @@
+--- a/tools/build.py
++++ b/tools/build.py
+@@ -312,12 +312,26 @@
+         fcntl.flock(_gen_lock.fileno(), fcntl.LOCK_UN)
+         _gen_lock.close()
+ 
++def _chicago_fixed64():
++    return os.environ.get("DNBOX_DIAG_CHICAGO_TABLE_FIXED64") == "1"
++
++
+ def _generate_locked():
+     """Body of generate(), called with GEN/.generate.lock held."""
+     if BOARD == "smk37" and MODEL in ("elite", "pro"):
+-        import gen_chicago_fast32
+-        gen_chicago_fast32.generate(SRC / "experiments/original_synth/chicago_packed_private.h",
+-                                    GEN, fold_lo=True)
++        if _chicago_fixed64():
++            # A source overlay may share imported helpers with the base.
++            # Load the patched generator from this exact checkout.
++            from importlib.util import module_from_spec, spec_from_file_location
++            spec = spec_from_file_location("_chicago_fixed64_gen", SRC / "tools/gen_chicago_fast32.py")
++            generator = module_from_spec(spec)
++            spec.loader.exec_module(generator)
++            generator.generate(SRC / "experiments/original_synth/chicago_packed_private.h",
++                               GEN, fold_lo=True, fixed64=True)
++        else:
++            import gen_chicago_fast32
++            gen_chicago_fast32.generate(SRC / "experiments/original_synth/chicago_packed_private.h",
++                                        GEN, fold_lo=True)
+     if gen_cache.restore(GEN):
+         print("generate: cached font, drums, and break bank")
+         write_fittab_id()
+@@ -520,6 +534,8 @@
+                 uf = [optimization if flag in ("-Os", "-Oz", "-O2") else flag for flag in uf]
+             if BOARD == "smk37" and MODEL in ("elite", "pro") and Path(u).stem == "chicago_packed":
+                 uf = [*uf, "-DX0X_CHICAGO_FAST32=1", "-DX0X_CHICAGO_FOLD_RESIDUAL_MIN=1"]
++                if _chicago_fixed64():
++                    uf = [*uf, "-DDNBOX_DIAG_CHICAGO_TABLE_FIXED64=1"]
+             if SUPERJ6_FACTORY == "1" and synthone_patch == "1":
+                 uf = ["-Oz" if flag == "-Os" else flag for flag in uf]
+             if SUPERJ6_FACTORY == "1" and Path(u).stem in {"dnbx_core", "juno6"}:
+--- a/tools/gen_chicago_fast32.py
++++ b/tools/gen_chicago_fast32.py
+@@ -119,7 +119,7 @@
+             best=hint
+     return best
+ 
+-def one(data,start,i,seg,fold_lo=False):
++def one(data,start,i,seg,fold_lo=False,fixed64=False):
+     if fold_lo:
+         h,base=struct.unpack_from('<BI',data,start);lo=0
+     else:
+@@ -137,9 +137,17 @@
+             z|=(b&127)<<k;k+=7
+             if b<128:break
+         poly.append((z>>1)^-(z&1))
+-    shift=seg.bit_length()-1
++    shift=7 if fixed64 else seg.bit_length()-1
+     v=poly[-1]
+-    for a in reversed(poly[:-1]):v=a+((v*i)>>shift)
++    for a in reversed(poly[:-1]):
++        mul=v*(i*2 if fixed64 else i)
++        if fixed64 and not -(1<<31)<=mul<(1<<31):
++            raise OverflowError("64-word FAST32 product does not fit immediate shift")
++        v=a+(mul>>shift)
++        if fixed64 and not -(1<<31)<=v<(1<<31):
++            raise OverflowError("64-word FAST32 addition overflow")
++    if fixed64 and q and not -(1<<31)<=v+(1<<(q-1))<(1<<31):
++        raise OverflowError("64-word FAST32 rounding overflow")
+     bit=i*w
+     if w:
+         off=p+bit//8
+@@ -180,7 +188,50 @@
+         assert one(table,start,i%bs,bs,fold_lo)==word,(step,i)
+     return table,max(map(len,payload)),max(b[0]>>5 for b in payload)
+ 
+-def generate(source, dest, fold_lo=False):
++def fold_fixed64(data, words):
++    """Split only if exact, safely decodable, and a one-byte local index fits."""
++    step,blocks=struct.unpack_from('<HH',data)
++    assert FAST and step==128 and blocks==129 and len(words)==16385
++    base=4+blocks*2
++    old=struct.unpack_from(f'<{blocks}H',data,4)+(len(data)-base,)
++    offsets=[]
++    payload=bytearray()
++    for k in range(blocks):
++        record=data[base+old[k]:base+old[k+1]]
++        tag=0
++        if k+1<blocks:
++            l=k*128
++            sub=[encoded_segment(words[l+i:l+i+64],64,True) for i in (0,64)]
++            if len(sub[0])<=255 and 1+len(sub[0])+len(sub[1])<len(record):
++                try:
++                    for part,n in zip(sub,(l,l+64)):
++                        for i in range(64):
++                            if one(part,0,i,64,True,True)!=words[n+i]:
++                                raise OverflowError("64-word FAST32 exactness mismatch")
++                except OverflowError:
++                    pass
++                else:
++                    record=bytes((len(sub[0]),))+sub[0]+sub[1]
++                    tag=0x8000
++        assert len(payload)<0x8000
++        offsets.append(len(payload)|tag)
++        payload.extend(record)
++    packed=data[:4]+struct.pack(f'<{blocks}H',*offsets)+payload
++    for i,word in enumerate(words):
++        offset=offsets[i>>7]
++        start=base+(offset&0x7fff)
++        ii=i&127
++        if offset&0x8000:
++            value=one(packed,start+1+(packed[start] if ii>=64 else 0),ii&63,64,True,True)
++        else:
++            value=one(packed,start,ii,128,True)
++        assert value==word,(i,value,word)
++    return packed
++
++
++def generate(source, dest, fold_lo=False, fixed64=False):
++    if fixed64 and not (FAST and fold_lo):
++        raise ValueError("fixed64 needs folded FAST32")
+     text=Path(source).read_text()
+     out=Path(dest)
+     out.mkdir(parents=True,exist_ok=True)
+@@ -191,6 +242,8 @@
+     for name in ('a','e'):
+         _,_,words=input_words(text,name)
+         data,_,_=trial(words,128,fold_lo,hints.get(name))
++        if fixed64:
++            data=fold_fixed64(data,words)
+         (out/f'p_{name}.h').write_text('static const unsigned char p_'+name+'[]={\n'+
+             ''.join(','.join(str(x) for x in data[i:i+32])+',\n' for i in range(0,len(data),32))+'};\n')
+         print(f'Chicago FAST32 {name}: {len(words)} bit-exact coefficients in {len(data)} B')
+--- a/experiments/original_synth/chicago_packed.c
++++ b/experiments/original_synth/chicago_packed.c
+@@ -8,7 +8,18 @@
+ static uint32_t u32(const uint8_t *p){return (uint32_t)u16(p)|((uint32_t)u16(p+2)<<16);}
+ static __attribute__((noinline)) uint32_t chicago_fast32_lookup(const unsigned char *t,unsigned idx){
+     unsigned i=idx&127,ns=u16(t+2);
++#if DNBOX_DIAG_CHICAGO_TABLE_FIXED64
++    unsigned off=u16(t+4+(idx>>7)*2),poly_i=i;
++    const uint8_t *p=t+4+2*ns+(off&0x7fffu);
++    if (off&0x8000u) {
++        p+=1+(i>=64u ? *p : 0);
++        i&=63u;
++        poly_i=2u*i;
++    }
++#else
+     const uint8_t *p=t+4+2*ns+u16(t+4+(idx>>7)*2);
++    const unsigned poly_i=i;
++#endif
+ #if X0X_CHICAGO_FOLD_RESIDUAL_MIN
+     /* Fold the lossless residual minimum into the unsigned base offline.
+      * Base + lo was already reduced modulo 2^32 by the old decoder. */
+@@ -28,7 +39,7 @@
+         coefficients[j]=(int32_t)((z>>1)^(0u-(z&1u)));
+     }
+     int32_t v=coefficients[degree];
+-    for(unsigned j=degree;j>0;j--)v=coefficients[j-1]+((v*(int32_t)i)>>7);
++    for(unsigned j=degree;j>0;j--)v=coefficients[j-1]+((v*(int32_t)poly_i)>>7);
+     if(q)v=(v+(int32_t)(1u<<(q-1)))>>q;
+     unsigned bit=i*width,shift=bit&7,rem=width;
+     uint32_t z=0;

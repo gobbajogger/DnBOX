@@ -6,6 +6,13 @@
 #include <stdint.h>
 #include "../dsp/fastmath.h"
 
+/* Match fm_clampf exactly, including unordered operands. Keep this small
+ * leaf in the copied render caller rather than allowing a relative XIP call. */
+static inline __attribute__((always_inline)) float bass_303_clampf(float x, float lo, float hi)
+{
+    return x < lo ? lo : x > hi ? hi : x;
+}
+
 enum { BASS_303_ACCENT_POT = 64 };
 #define BASS_303_ACCENT_AMT ((float)BASS_303_ACCENT_POT * (1.0f / 127.0f))
 /* Chicago portamento that slews about 60 ms (stock bass303 Slide 21) in a
@@ -80,8 +87,8 @@ static inline void bass_303_accent_controls(int accent, float *cutoff, float *en
 {
     if (!accent || !cutoff || !env_depth)
         return;
-    *env_depth = fm_clampf(*env_depth + BASS_303_ACCENT_AMT * 0.5f, -1.0f, 1.0f);
-    *cutoff = fm_clampf(*cutoff + BASS_303_ACCENT_AMT * 0.08f, 0.0f, 1.0f);
+    *env_depth = bass_303_clampf(*env_depth + BASS_303_ACCENT_AMT * 0.5f, -1.0f, 1.0f);
+    *cutoff = bass_303_clampf(*cutoff + BASS_303_ACCENT_AMT * 0.08f, 0.0f, 1.0f);
 }
 
 /* Accent decay. TB-303: the main (filter) envelope decays in 200 ms..2 s by the
@@ -117,7 +124,7 @@ static inline void bass_303_accent_decay(int accent, float *decay)
 #define BASS_303_SWEEP_FLOOR 1e-4f
 /* exp(-x) for 0 <= x <= 0.125 (a sub-block of <= 256 samples is <= 5.8 ms,
  * at least 8x shorter than both time constants): cubic Taylor, error < 1e-5. */
-static inline float bass_303_sweep_exp(float x)
+static inline __attribute__((always_inline)) float bass_303_sweep_exp(float x)
 {
     return 1.0f - x * (1.0f - x * (0.5f - x * (1.0f / 6.0f)));
 }
@@ -135,7 +142,7 @@ static inline float bass_303_sweep_step(float c13, float drive, unsigned n)
  * more of the swept charge at high resonance (0.3 + 0.7 * resonance). */
 static inline float bass_303_sweep_cutoff(float c13, float resonance)
 {
-    return BASS_303_SWEEP_SPAN * (0.3f + 0.7f * fm_clampf(resonance, 0.0f, 1.0f)) * c13;
+    return BASS_303_SWEEP_SPAN * (0.3f + 0.7f * bass_303_clampf(resonance, 0.0f, 1.0f)) * c13;
 }
 
 static inline float bass_303_tune_semitones(int8_t steps)

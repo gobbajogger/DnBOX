@@ -1,0 +1,19 @@
+{
+  "case": "reverse",
+  "fields": [
+    "tag0",
+    "tag1",
+    "BLE bit",
+    "balance=1",
+    "level1 nonzero",
+    "level2 nonzero"
+  ],
+  "counts": {
+    "0:1c61e88": {
+      "(2, 4, 0, True, True, True)": 3072
+    },
+    "1:1c63368": {
+      "(7, 5, 2, False, True, True)": 3072
+    }
+  }
+}

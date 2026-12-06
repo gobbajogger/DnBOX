@@ -1,0 +1,23 @@
+{
+  "case": "Pro #827 and Chicago, 6.5 s, phase 0, USB recording",
+  "reference_elf_sha256": "a7af6352fb77f064e83edb283b4e2efb4df67c87b59a97f49e20f867f017a01a",
+  "candidate_elf_sha256": "7f78175361dbe9b6a75e1b0cf9a5df70678ebdaad8619429c683efa511ab6fe2",
+  "capture_rate": 44100,
+  "packet_count_each": 5637,
+  "empty_each": 0,
+  "usb_underrun_each": 0,
+  "first_different_frame_zero_based": 121061,
+  "different_frames": 127307,
+  "captured_frame_count_each": 248591,
+  "reference_prime_pc": "0x01c11e8e",
+  "candidate_prime_pc": "0x02023098",
+  "reference_prime_eighth_cycles": 2402908288,
+  "candidate_prime_eighth_cycles": 2402957638,
+  "reference_app_free": 84,
+  "candidate_app_free": 20,
+  "reference_permanent": 51188,
+  "candidate_permanent": 51104,
+  "ref_usb_capture_sha256": "1224090e935a4a8eb4b465f29ddf5ba361376f5461db69352dced1ceb44d267b",
+  "cold_usb_capture_sha256": "9446b78d2d4ca556235f82e277b47c0b9f9115184f912194b8cfaa0a9f58c27f",
+  "reference_same_image_repeat_usb_sha256": "1224090e935a4a8eb4b465f29ddf5ba361376f5461db69352dced1ceb44d267b"
+}

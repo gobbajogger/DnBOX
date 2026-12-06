@@ -1,0 +1,71 @@
+{
+  "scope": "native-applied-ui-navigation-with-frame-crops",
+  "changes": [
+    {
+      "key": "PARA",
+      "input_ms": 5030,
+      "view": 1,
+      "applied_view_tick": 14681095491,
+      "i": 329,
+      "tape_index": 0,
+      "window_nominal_ms": 5264,
+      "crop_sha256": "d33e05aaa69d94fb5c257e71f4d661962a2b00f536e147f619996003660ff3f0",
+      "pixel_colors": 77
+    },
+    {
+      "key": "FX",
+      "input_ms": 5500,
+      "view": 3,
+      "applied_view_tick": 16036566061,
+      "i": 358,
+      "tape_index": 1,
+      "window_nominal_ms": 5728,
+      "crop_sha256": "53dd306d98e0abd088bb99f458ad3d1955913b88b64639d19a5b6b07cb071a67",
+      "pixel_colors": 72
+    },
+    {
+      "key": "SEQ",
+      "input_ms": 5970,
+      "view": 8,
+      "applied_view_tick": 17420309487,
+      "i": 388,
+      "tape_index": 2,
+      "window_nominal_ms": 6208,
+      "crop_sha256": "4ad04bb5bc1f3e352b9376bda74ab980ca48a1b36ed34dcf552ddbd3891083da",
+      "pixel_colors": 113
+    },
+    {
+      "key": "PARA",
+      "input_ms": 6440,
+      "view": 1,
+      "applied_view_tick": 18760850388,
+      "i": 417,
+      "tape_index": 3,
+      "window_nominal_ms": 6672,
+      "crop_sha256": "d33e05aaa69d94fb5c257e71f4d661962a2b00f536e147f619996003660ff3f0",
+      "pixel_colors": 77
+    },
+    {
+      "key": "FX",
+      "input_ms": 6910,
+      "view": 3,
+      "applied_view_tick": 20095504917,
+      "i": 446,
+      "tape_index": 4,
+      "window_nominal_ms": 7136,
+      "crop_sha256": "6601448cc077a6b0a7263e678067009ba46ed9bcfa14609bfe30fc9ae46f0a53",
+      "pixel_colors": 71
+    },
+    {
+      "key": "SEQ",
+      "input_ms": 7380,
+      "view": 8,
+      "applied_view_tick": 21448627735,
+      "i": 476,
+      "tape_index": 5,
+      "window_nominal_ms": 7616,
+      "crop_sha256": "ca77f55051a8b31f0dd9379138e28f8a5fd03f00e159169ee0b392d287c6b3ab",
+      "pixel_colors": 113
+    }
+  ]
+}

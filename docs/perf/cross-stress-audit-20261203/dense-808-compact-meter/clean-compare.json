@@ -1,0 +1,70 @@
+{
+  "elite": {
+    "baseline": {
+      "peak_us": 10152,
+      "xruns": 0,
+      "guard": 0,
+      "dac_pcm_sha256": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+      "dma_refill_verified": true,
+      "dma_traced_halves": 673,
+      "dma_scored_halves": 671,
+      "dma_incomplete_refills": 0,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 0,
+      "dma_failed_edge_count": 0,
+      "dma_first_failed_edge": null,
+      "failed_edges": []
+    },
+    "candidate": {
+      "peak_us": 10080,
+      "xruns": 0,
+      "guard": 0,
+      "dac_pcm_sha256": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+      "dma_refill_verified": true,
+      "dma_traced_halves": 673,
+      "dma_scored_halves": 671,
+      "dma_incomplete_refills": 0,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 0,
+      "dma_failed_edge_count": 0,
+      "dma_first_failed_edge": null,
+      "failed_edges": []
+    },
+    "candidate_pass_this_control": true,
+    "nor_unchanged": true
+  },
+  "pro": {
+    "baseline": {
+      "peak_us": 10141,
+      "xruns": 0,
+      "guard": 0,
+      "dac_pcm_sha256": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+      "dma_refill_verified": true,
+      "dma_traced_halves": 673,
+      "dma_scored_halves": 671,
+      "dma_incomplete_refills": 0,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 0,
+      "dma_failed_edge_count": 0,
+      "dma_first_failed_edge": null,
+      "failed_edges": []
+    },
+    "candidate": {
+      "peak_us": 10085,
+      "xruns": 0,
+      "guard": 0,
+      "dac_pcm_sha256": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+      "dma_refill_verified": true,
+      "dma_traced_halves": 673,
+      "dma_scored_halves": 671,
+      "dma_incomplete_refills": 0,
+      "dma_late_refills": 0,
+      "dma_modified_active_banks": 0,
+      "dma_failed_edge_count": 0,
+      "dma_first_failed_edge": null,
+      "failed_edges": []
+    },
+    "candidate_pass_this_control": true,
+    "nor_unchanged": true
+  }
+}

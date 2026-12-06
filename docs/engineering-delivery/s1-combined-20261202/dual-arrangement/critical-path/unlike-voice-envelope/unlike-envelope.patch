@@ -1,0 +1,194 @@
+--- a/crates/fm1-core/src/lib.rs
++++ b/crates/fm1-core/src/lib.rs
+@@ -83,6 +83,9 @@
+     }
+     /// Let ticks pass that `tick_room` allowed.
+     fn add_ticks(&mut self, _n: u64) {}
++    fn native_insn_cost(&mut self, _at:u32, _tail:Option<u32>, total:u64, paid:u64) {
++        self.add_ticks(total.saturating_sub(paid));
++    }
+     /// The cores' shared hardware lock: `lockset` (`set`) takes it for `core` or reports
+     /// that the other core holds it (the instruction then retries); `lockclr` releases.
+     /// A single-core bus always grants it.
+@@ -976,7 +979,7 @@
+                     n += 1;
+                     if COST {
+                         let at = next_pc - op.len as u32;
+-                        bus.add_ticks((op_cost8(&op.fast, op.len, pc != next_pc, pc < at) - 1) as u64);
++                        bus.native_insn_cost(at,None,op_cost8(&op.fast, op.len, pc != next_pc, pc < at) as u64,1);
+                     }
+                 } else {
+                     sync!();
+@@ -996,12 +999,14 @@
+                         // as `step` charges them; each has had its one tick)
+                         let at = next_pc - op.len as u32;
+                         let k = (r & 3).max(1);
++                        let mut tail_pc=None;
+                         let c = match op.fast {
+                             Fast::Swap { idx } => {
+                                 let (head, tail, hlen) = self.swaps[idx as usize];
+                                 let mid = at + hlen as u32;
+                                 if k >= 2 {
+                                     bus.fetch_cost(mid);
++                                    tail_pc=Some(mid);
+                                     op_cost8(&head, hlen, false, false) + op_cost8(&tail, op.len - hlen, pc != next_pc, pc < mid)
+                                 } else {
+                                     op_cost8(&head, hlen, pc != mid, pc < at)
+@@ -1009,7 +1014,7 @@
+                             }
+                             f => op_cost8(&f, op.len, pc != next_pc, pc < at),
+                         };
+-                        bus.add_ticks(c.saturating_sub(k) as u64);
++                        bus.native_insn_cost(at,tail_pc,c as u64,k as u64);
+                     }
+                     careful = r & 4 != 0;
+                     if r & 8 != 0 {
+@@ -1513,7 +1518,7 @@
+             (None, Some((name, raw))) => named_cost8(name, raw, taken),
+             (None, None) => if taken { 42 } else { 8 },
+         };
+-        bus.add_ticks(c.saturating_sub(1) as u64);
++        bus.native_insn_cost(pc,None,c as u64,1);
+         Ok(())
+     }
+ 
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -24,6 +24,8 @@
+ //! roadmap.
+ 
+ use fm1_core::Bus;
++mod unlike_cost;
++use unlike_cost::{unlike_extra, unlike_report};
+ 
+ const PAIR_ARM_A:u32 = 0x01c61e88;
+ const PAIR_ARM_N:u32 = 5344;
+@@ -963,6 +965,7 @@
+     }
+ 
+     pub fn finish_dnbox_dma_witness(&mut self) -> std::io::Result<()> {
++        unlike_report();
+         if let Some(witness) = self.dnbox_dma_witness.take() {
+             witness.finish(&self.ram, self.periph.cycles, self.periph.audio_halves)?;
+         }
+@@ -1429,6 +1432,9 @@
+     fn add_ticks(&mut self, n: u64) {
+         self.periph.cycles += n;
+     }
++    fn native_insn_cost(&mut self, at:u32, tail:Option<u32>, total:u64, paid:u64) {
++        let debit=unlike_extra(self,at,tail,total,paid,0); self.add_ticks(debit)
++    }
+     #[inline]
+     fn next_tick_due(&self) -> bool {
+         self.periph.next_tick_due()
+--- a/crates/fm1-soc/src/machine.rs
++++ b/crates/fm1-soc/src/machine.rs
+@@ -135,6 +135,9 @@
+     fn tick_room(&self) -> u64 {
+         self.budget.saturating_sub(1)
+     }
++    fn native_insn_cost(&mut self, at:u32, tail:Option<u32>, total:u64, paid:u64) {
++        let debit=crate::unlike_extra(self.soc,at,tail,total,paid,1); self.add_ticks(debit)
++    }
+     fn add_ticks(&mut self, n: u64) {
+         let stall = std::mem::take(&mut self.soc.core1_ticks);
+         self.spent += n + stall;
+--- /dev/null
++++ b/crates/fm1-soc/src/unlike_cost.rs
+@@ -0,0 +1,96 @@
++#[derive(Default,Debug)]
++pub struct Credit { pub nominal:u64, pub removed:u64, pub calls:u64, remainder:u64 }
++pub fn range(pc:u32, delta:u32)->Option<usize> {
++    const R:[(u32,u32);3]=[(0x02006d70,0x02006eea),(0x02006eea,0x020070c6),(0x020070c6,0x02007d68)];
++    for (i,(lo,hi)) in R.into_iter().enumerate() {
++        if (lo..hi).contains(&pc) { return Some(i); }
++        if delta==0xffc07e80 && (lo.wrapping_add(delta)..hi.wrapping_add(delta)).contains(&pc) {
++            return Some(i);
++        }
++    }
++    None
++}
++impl Credit {
++ pub fn extra(&mut self,total:u64,paid:u64,pct:u64)->u64 {
++    assert!(total>=paid && pct<=40);
++    let scaled=total*pct+self.remainder;
++    self.remainder=scaled%100;
++    let extra=total-paid;
++    let save=(scaled/100).min(extra);
++    self.calls+=1;
++    self.nominal+=total;
++    self.removed+=save;
++    extra-save
++ }
++}
++#[cfg(test)]
++mod tests {
++ use super::*;
++ #[test] fn fractional_credit_preserves_base(){
++  for pct in [0,20,30,40] {
++   let mut c=Credit::default();
++   let baseline: u64=(1..=1000).map(|i|match i%3{0=>7,1=>8,_=>42}).sum();
++   let mut discounted=0;
++   for i in 1..=1000 {
++    let total=match i%3{0=>7,1=>8,_=>42};
++    let extra=c.extra(total,1,pct);
++    assert!(extra<total);
++    discounted+=extra+1;
++   }
++   assert_eq!(baseline-discounted,baseline*pct/100);
++  }
++ }
++ #[test] fn insufficient_extra_never_credit_paid_tick() {
++  let mut c=Credit::default();
++  assert_eq!(c.extra(1,1,40),0);
++  assert_eq!(c.extra(2,2,40),0);
++  assert_eq!(c.removed,0);
++  assert_eq!(c.extra(10,2,40),4); // clips stay local; not repay unremovable ticks later
++ }
++ #[test] fn exact_ranges_and_aliases(){
++  assert_eq!(range(0x02006d70,0),Some(0));
++  assert_eq!(range(0x02006eea,0),Some(1));
++  assert_eq!(range(0x020070c6,0),Some(2));
++  assert_eq!(range(0x02007d67,0),Some(2));
++  assert_eq!(range(0x02007d68,0),None);
++  assert_eq!(range(0x020070c6u32.wrapping_add(0xffc07e80),0),None);
++  assert_eq!(range(0x020070c6u32.wrapping_add(0xffc07e80),0xffc07e80),Some(2));
++  assert_eq!(range(0x02006b28,0xffc07e80),None); // shared trigonometry never discounted
++ }
++}
++
++fn configured()->Option<u64> {
++    static PCT:std::sync::OnceLock<Option<u64>>=std::sync::OnceLock::new();
++    *PCT.get_or_init(||std::env::var("FM1_DNBOX_UNLIKE_ENVELOPE").ok().map(|v|{
++        let p=v.parse::<u64>().expect("numeric unlike envelope");
++        assert!(matches!(p,0|20|30|40));
++        assert_eq!(std::env::var("FM1_STRICT").as_deref(),Ok("1"));
++        assert_eq!(std::env::var("FM1_NO_SKIP").as_deref(),Ok("1"));
++        p
++    }))
++}
++thread_local! {
++    static BY_CORE_RANGE:std::cell::RefCell<[[Credit;3];2]>=Default::default();
++}
++pub(super) fn unlike_extra(s:&super::Soc,at:u32,tail:Option<u32>,total:u64,paid:u64,core:usize)->u64 {
++    let original=total.saturating_sub(paid);
++    let Some(pct)=configured() else { return original; };
++    let now=s.periph.cycles;
++    if !(12_528_000_000..24_768_000_000).contains(&now) {return original;}
++    let delta=s.ram.read32(0x01c52794-super::RAM_BASE);
++    let Some(i)=range(at,delta) else {return original;};
++    if tail.is_some_and(|t|range(t,delta)!=Some(i)) {return original;}
++    assert_eq!(s.core1_charging as usize,core);
++    BY_CORE_RANGE.with(|v|v.borrow_mut()[core][i].extra(total.max(paid),paid,pct))
++}
++pub(super) fn unlike_report() {
++    if let Some(pct)=configured() {
++        BY_CORE_RANGE.with(|v| {
++            for (core,lanes) in v.borrow().iter().enumerate() {
++                for (i,r) in lanes.iter().enumerate() {
++                    eprintln!("unlike-debit,{pct},{core},{i},{},{},{}",r.calls,r.nominal,r.removed);
++                }
++            }
++        });
++    }
++}

@@ -1,0 +1,75 @@
+--- a/firmware/src/dsp/drum808.c
++++ b/firmware/src/dsp/drum808.c
+@@ -2885,7 +2885,10 @@
+                                             D8_CB, D8_CH, D8_OH, D8_CY};
+ static float *d8_dry_r;         /* the render in progress: its right side (0: mono) */
+ 
+-D8_RENDER_HOT(lane_mix) __attribute__((noinline)) static void lane_mix(drum808_t *d, d8_lane_t *l, const float *buf, int m, float *dry, float *rev, float *dly,
++#ifndef D8_MIX_PEAK_OBSERVE
++#define D8_MIX_PEAK_OBSERVE() ((void)0)
++#endif
++D8_RENDER_HOT(lane_mix) __attribute__((noinline)) static float lane_mix(drum808_t *d, d8_lane_t *l, const float *buf, int m, float *dry, float *rev, float *dly,
+                      uint16_t audible_tracks)
+ {
+     const int tr = k_lane_track[l - d->lane];
+@@ -2899,16 +2902,21 @@
+     if (!(audible_tracks & (1u << tr))) g = 0.0f; /* retain envelope, choke and crush state while inaudible */
+     if (l->cstep == 0.0f && bypass) {             /* the common case */
+         float k = trim * g * l->cg;
++        float raw_peak = -1.0f;
+         if (dry_r) {
+             if (D8_LIKELY(dpl == 0.0f && dpr == 0.0f)) {
+                 /* settled pan: dpl * (float)i is a zero of dpl's sign for every i (dpl * 0.0f), so
+                  * one gain per side gives the same bits as the glide expression below */
+                 const float kl = k * (pl + dpl * 0.0f), kr = k * (pr + dpr * 0.0f);
++                raw_peak = 0.0f;
+                 for (i = 0; i < m; i++) {
+-                    const float b = buf[i];
++                    const float b = buf[i], level = fm_fabsf(b);
+                     dry[i] += b * kl;
+                     dry_r[i] += b * kr;
++                    if (level > raw_peak)
++                        raw_peak = level;
+                 }
++                D8_MIX_PEAK_OBSERVE();
+             } else
+                 for (i = 0; i < m; i++) {
+                     dry[i] += buf[i] * (k * (pl + dpl * (float)i));
+@@ -2921,7 +2929,7 @@
+             for (i = 0; i < m; i++) rev[i] += buf[i] * k * ra;
+         if (da > 0.0f)
+             for (i = 0; i < m; i++) dly[i] += buf[i] * k * da;
+-        return;
++        return raw_peak;
+     }
+     for (i = 0; i < m; i++) {
+         float x, sv;
+@@ -2946,6 +2954,7 @@
+         rev[i] += sv * ra;
+         dly[i] += sv * da;
+     }
++    return -1.0f;
+ }
+ 
+ D8_RENDER_HOT(d8_pan_lanes) static void d8_pan_lanes(drum808_t *d, uint32_t lanes, int m)
+@@ -3000,11 +3009,18 @@
+             got = voice_run(d, l, buf, mm, bus, pair);
+             {
+                 float *dr = d8_dry_r;                     /* the chunk's slice of the right side */
++                float raw_peak;
+                 d8_dry_r = dr ? dr + off : 0;
+-                lane_mix(d, ln, buf, got, dry + off, rev + off, dly + off, audible_tracks);
++                raw_peak = lane_mix(d, ln, buf, got, dry + off, rev + off, dly + off, audible_tracks);
+                 d8_dry_r = dr;
++                if (raw_peak < 0.0f)
++                    lane_meter(ln, buf, got);
++                else {
++                    ln->now = raw_peak;
++                    if (raw_peak > ln->pk)
++                        ln->pk = raw_peak;
++                }
+             }
+-            lane_meter(ln, buf, got);
+         }
+     }
+ }

@@ -1,0 +1,14 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -459,6 +459,11 @@
+             if !*ON.get_or_init(|| std::env::var_os("FM1_DNBOX_ARP_ONSET_STAGE").is_some()) { return; }
+         }
+         let b = |x| self.ram.read8(x - RAM_BASE);
++        if a == 0x01c3b8f0 && !self.core1_charging {
++            eprintln!("dnbox-plan-cost,{tick},{},{},{value},{},{},{},{},{},{}",
++                      r(0x01c7c0dc),r(0x01c3b868),b(0x01c3b5fc),r(0x01c3bb80),
++                      r(0x01c3bb84),r(0x01c3bb88),r(0x01c3bb8c),r(0x01c3bb90));
++        }
+         eprintln!("dnbox-onset-stage,{tick},{},{spent},{a:08x},{value},{},{},{},{},{},{}",
+                   self.core1_charging as u8,r(0x01c7c0dc),r(0x01c3b868),r(0x01c3b8f0),
+                   r(0x01c3b8f4),b(0x01c3b5f4),b(0x01c3b5f1));

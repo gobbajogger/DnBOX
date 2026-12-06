@@ -1,0 +1,150 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -2685,6 +2685,11 @@
+ static uint8_t eng_c1_mask;                            /* jobs on core 1 this stretch (bit per JB_*) */
+ static uint8_t eng_plan;                               /* the plan in force (the same bits) */
+ static uint32_t eng_job_cost[JB_N];                    /* ticks per 256 frames when active */
++#if DNBOX_DIAG_MEASURED_JOB_MIX
++/* One writer per job. Zero means no measured cost; actual ticks are encoded +1.
++ * Avoid a shared validity bitmask: the worker and caller may publish distinct jobs concurrently. */
++static uint32_t eng_job_mix_cost[JB_N];
++#endif
+ static uint32_t eng_job_arg;                           /* this stretch's n, 808 mask and window offset */
+ static uint8_t eng_job_solo;
+ static uint8_t eng_c1_waited;                          /* core 0 has called plat_cpu2_wait this stretch */
+@@ -2732,13 +2737,23 @@
+ __attribute__((weak)) void plat_cpu2_sync(void) {}
+ #define eng_sync() plat_cpu2_sync()
+ 
+-static void job_cost(int j, uint32_t ticks, uint32_t n)
++static void job_cost(int j, uint32_t ticks, uint32_t n, uint32_t mix_ticks)
+ {
+     uint32_t c, e = eng_job_cost[j];
+     if (n < 64u)
+         return;                                         /* a short stretch is mostly set-up */
+     c = ticks * 256u / n;
+     eng_job_cost[j] = c > e ? c : e - ((e - c) >> 4);   /* rise at once, fall over ~16 stretches */
++#if DNBOX_DIAG_MEASURED_JOB_MIX
++    if (j >= JB_808 && j <= JB_B) {
++        if (mix_ticks > ticks) mix_ticks = ticks;
++        c = mix_ticks * 256u / n + 1u;
++        e = eng_job_mix_cost[j];
++        eng_job_mix_cost[j] = c > e ? c : e - ((e - c) >> 4);
++    }
++#else
++    (void)mix_ticks;
++#endif
+ }
+ 
+ static void mix_808(float *left808, float *right808, uint32_t n, uint8_t solo_parts)
+@@ -3166,6 +3181,9 @@
+ {
+     uint32_t arg = eng_job_arg, n = arg & 0xFFu ? arg & 0xFFu : 256u, i;
+     uint32_t offset = (arg >> 20) & 0xFFu, tk = plat_ticks24(), wt = 0, w0;
++#if DNBOX_DIAG_MEASURED_JOB_MIX
++    uint32_t mix_begin = 0;
++#endif
+     uint8_t solo_parts = eng_job_solo;
+     uint32_t solo = smc_solo_state;
+     int active = 1;
+@@ -3248,6 +3266,9 @@
+         if (stage_wait(1, core))
+             return 0;
+         wt = plat_ticks24() - w0;
++#if DNBOX_DIAG_MEASURED_JOB_MIX
++        mix_begin = w0 + wt;
++#endif
+         mix_808(left808, right808, n, solo_parts);
+         if (!core)
+             PROF_ADD(PR_808, p8);
+@@ -3339,6 +3360,9 @@
+         if (stage_wait((uint32_t)(2 + bv), core))         /* A mixes after the 808, B after A */
+             return 0;
+         wt = plat_ticks24() - w0;
++#if DNBOX_DIAG_MEASURED_JOB_MIX
++        mix_begin = w0 + wt;
++#endif
+         if (status == ORIGINAL_RUNTIME_OK) {
+             /* A part that was silent when Solo excluded it must not leak a new
+              * note through the 10 ms mix glide-out: start its glides at zero.
+@@ -3392,8 +3416,14 @@
+         if (!core)
+             PROF_ADD(PR_BRK, pk);
+     }
+-    if (active)
+-        job_cost(j, plat_ticks24() - tk - wt, n);
++    if (active) {
++        uint32_t end = plat_ticks24();
++#if DNBOX_DIAG_MEASURED_JOB_MIX
++        job_cost(j, end - tk - wt, n, end - mix_begin);
++#else
++        job_cost(j, end - tk - wt, n, 0);
++#endif
++    }
+     return 1;
+ }
+ 
+@@ -3455,22 +3485,30 @@
+ 
+ #define ENG_C1_LAT (24u * 10u)                         /* ticks: a hand-over and its wait, about */
+ /* the stretch's cost (ticks) of a split m (bit j: job j on core 1), in the stage order.
+- * A job renders as soon as its core is free; only its mix (about 1/16 of it) waits for the
+- * part before it (run_job: render, stage_wait, mix). Counting the whole job as waiting made
++ * A job renders as soon as its core is free; only its mix waits for the previous part.
++ * The diagnostic uses measured active mix time excluding stage_wait; cold estimates
++ * retain the old 1/16 prior (run_job: render, stage_wait, mix). Counting the whole job as waiting made
+  * every split with the 303s apart cost the same as one core, so 909-only won the tie. */
+ #ifdef __clang__
+ #define ENG_PLAN_MINSIZE __attribute__((minsize))   /* clang (the firmware toolchain): small code */
+ #else
+ #define ENG_PLAN_MINSIZE                            /* gcc host tests: gcc has no minsize */
+ #endif
+-FM1_DELAY_CODE(plan_cost) static ENG_PLAN_MINSIZE uint32_t plan_cost(uint32_t m, const uint32_t *c)
++FM1_DELAY_CODE(plan_cost) static ENG_PLAN_MINSIZE uint32_t plan_cost(uint32_t m, const uint32_t *c, uint32_t nn)
+ {
+     uint32_t t[2] = {0u, m ? ENG_C1_LAT : 0u}, s, x;
+     int k, j;
++    (void)nn;
+     k = (int)(m & 1u); t[k] += c[JB_909]; s = t[k];
+     for (j = JB_808; j <= JB_B; j++) {
+         k = (int)(m >> j & 1u);
+         x = c[j] >> 4;
++#if DNBOX_DIAG_MEASURED_JOB_MIX
++        if (eng_job_mix_cost[j]) {
++            x = (eng_job_mix_cost[j] - 1u) * nn / 256u;
++            if (x > c[j]) x = c[j];                    /* independent peak estimates can cross */
++        }
++#endif
+         t[k] += c[j] - x;                               /* render */
+         if (t[k] < s) t[k] = s;                         /* the part before it mixed */
+         t[k] += x; s = t[k];                            /* its mix */
+@@ -3546,11 +3584,11 @@
+                     if (!(synths >> s & 1u))
+                         continue;
+                     m = 1u << s | 1u << JB_808 | w << JB_909;
+-                    k = plan_cost(m & act, c);
++                    k = plan_cost(m & act, c, nn);
+                     if (k < bc) { bc = k; best = m; }
+                 }
+             if (!(cur & synths) || (cur & synths) == synths || !(cur >> JB_808 & 1u) ||
+-                (cur & ~(synths | 1u << JB_808 | 1u << JB_909)) || bc * 16u < plan_cost(cur & act, c) * 15u)
++                (cur & ~(synths | 1u << JB_808 | 1u << JB_909)) || bc * 16u < plan_cost(cur & act, c, nn) * 15u)
+                 eng_plan = (uint8_t)best;
+             return eng_plan & act & ok;
+         }
+@@ -3565,13 +3603,13 @@
+     for (j = 0; j < JB_N; j++)                         /* a short stretch still pays a call's set-up */
+         c[j] = (act >> j & 1u) ? eng_job_cost[j] * nn / 256u : 0u;
+     best &= act & ok;
+-    bc = plan_cost(best, c);
++    bc = plan_cost(best, c, nn);
+     cost = bc;
+     for (m = 0; m < (1u << JB_N); m++) {
+         uint32_t k;
+         if (m & ~(act & ok))
+             continue;
+-        k = plan_cost(m, c);
++        k = plan_cost(m, c, nn);
+         if (k < bc) { bc = k; best = m; }
+     }
+ 

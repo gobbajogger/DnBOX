@@ -1,0 +1,1435 @@
+{
+  "410": {
+    "shortcut": {
+      "h": 388,
+      "starting_edge": 409,
+      "phase_us": 0.013,
+      "misses_physical": [
+        410
+      ],
+      "logical": [
+        198656,
+        198912,
+        199016
+      ],
+      "n": [
+        256,
+        104,
+        152
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        47.359,
+        5558.51,
+        8076.421
+      ],
+      "stage4": [
+        4910.033,
+        7577.97,
+        11228.166
+      ],
+      "emit": [
+        5498.982,
+        11670.493
+      ],
+      "close": [
+        11693.118
+      ],
+      "hashes": [
+        [
+          "3727af0208476a2b",
+          "c4588214fb866990",
+          "64562340dede1354",
+          "48eab27c7de9960a",
+          "5d52d0849ef41f22",
+          "2b71cfbf1a23d9cc",
+          "9c4f0c519526449f"
+        ],
+        [
+          "06a6db1dc0ff232b",
+          "0c799f11322768a1",
+          "64a6341b8b29b54c",
+          "99e9f7b19f7992de",
+          "844a68fbd2b6cad2",
+          "61580f8d57ee1a38",
+          "f9befa3604a81230"
+        ],
+        [
+          "8c60a1b9b17dd950",
+          "fa5ca76b1ee4d70a",
+          "a633dc49e9632b96",
+          "ed79f28f03f596ee",
+          "6be4381d40c90caf",
+          "802674f832473338",
+          "fad76e40b9ee1a02"
+        ]
+      ],
+      "active_reverb": 0,
+      "reverb_entries": 23
+    },
+    "fallback": {
+      "h": 388,
+      "starting_edge": 409,
+      "phase_us": 0.008,
+      "misses_physical": [
+        410
+      ],
+      "logical": [
+        198656,
+        198912,
+        199016
+      ],
+      "n": [
+        256,
+        104,
+        152
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        48.192,
+        5569.265,
+        8105.205
+      ],
+      "stage4": [
+        4922.962,
+        7590.402,
+        11270.279
+      ],
+      "emit": [
+        5507.237,
+        11709.953
+      ],
+      "close": [
+        11734.569
+      ],
+      "hashes": [
+        [
+          "3727af0208476a2b",
+          "9904186b34fa9790",
+          "4dee43f0026c7754",
+          "48eab27c7de9960a",
+          "78471d7243888b0a",
+          "290e17bf181c20f8",
+          "9c4f0c519526449f"
+        ],
+        [
+          "06a6db1dc0ff232b",
+          "027574e77bac66a1",
+          "94a0ca2188e6744c",
+          "99e9f7b19f7992de",
+          "e8b530027761868a",
+          "6208c78d58843e8c",
+          "f9befa3604a81230"
+        ],
+        [
+          "8c60a1b9b17dd950",
+          "4b0ad8434236138a",
+          "e9c412cc8cdcac96",
+          "ed79f28f03f596ee",
+          "bf50b9f976820f57",
+          "80d72cf832dd578c",
+          "fad76e40b9ee1a02"
+        ]
+      ],
+      "active_reverb": 23,
+      "reverb_entries": 23
+    },
+    "logical_state_equal": [
+      false,
+      false,
+      false
+    ],
+    "delta_final_tail_us": 2.65,
+    "delta_final_B_us": -42.11,
+    "delta_second_emit_us": -39.46
+  },
+  "426": {
+    "shortcut": {
+      "h": 401,
+      "starting_edge": 425,
+      "phase_us": 0.011,
+      "misses_physical": [
+        426
+      ],
+      "logical": [
+        205312,
+        205568
+      ],
+      "n": [
+        256,
+        256
+      ],
+      "mask": [
+        10,
+        10
+      ],
+      "stage0": [
+        79.683,
+        6064.926
+      ],
+      "stage4": [
+        5424.35,
+        11223.523
+      ],
+      "emit": [
+        6001.376,
+        11774.411
+      ],
+      "close": [
+        11797.027
+      ],
+      "hashes": [
+        [
+          "c1a55cad860fe69d",
+          "248697f8df5755b7",
+          "ad9cb46d7e0dfb7a",
+          "c8764c9b83b6e479",
+          "69f12248e3773364",
+          "6a0250abf838f592",
+          "a4e8c5aa6b70730e"
+        ],
+        [
+          "121b2ac0415fdf9d",
+          "0e4d77820b3fddde",
+          "43ac8318c5d32f5a",
+          "88702d6bb3f7dcbb",
+          "dc2fa3368f1000aa",
+          "90824e450f083051",
+          "2f440ade766119bb"
+        ]
+      ],
+      "active_reverb": 0,
+      "reverb_entries": 22
+    },
+    "fallback": {
+      "h": 401,
+      "starting_edge": 425,
+      "phase_us": 0.002,
+      "misses_physical": [
+        426
+      ],
+      "logical": [
+        205312,
+        205568
+      ],
+      "n": [
+        256,
+        256
+      ],
+      "mask": [
+        10,
+        10
+      ],
+      "stage0": [
+        83.017,
+        6011.644
+      ],
+      "stage4": [
+        5363.754,
+        11173.305
+      ],
+      "emit": [
+        5946.763,
+        11723.134
+      ],
+      "close": [
+        11747.659
+      ],
+      "hashes": [
+        [
+          "c1a55cad860fe69d",
+          "d0ec2c11249e1437",
+          "fc8bb68fba2512fa",
+          "c8764c9b83b6e479",
+          "fef01f6c07b3b05c",
+          "6b1fc8abf92b7f06",
+          "d9a602d8574ec1ce"
+        ],
+        [
+          "121b2ac0415fdf9d",
+          "f82ba504a25b395e",
+          "1d3b85de146e17da",
+          "88702d6bb3f7dcbb",
+          "e6baef10d5215882",
+          "8e39c6450d1790c5",
+          "d2b56be16bff6a7f"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "logical_state_equal": [
+      false,
+      false
+    ],
+    "delta_final_tail_us": 1.06,
+    "delta_final_B_us": 50.22,
+    "delta_second_emit_us": 51.28
+  },
+  "446": {
+    "shortcut": {
+      "h": 413,
+      "starting_edge": 444,
+      "phase_us": 0.396,
+      "misses_physical": [
+        445
+      ],
+      "logical": [
+        211456,
+        211712
+      ],
+      "n": [
+        256,
+        256
+      ],
+      "mask": [
+        10,
+        10
+      ],
+      "stage0": [
+        80.528,
+        5924.02
+      ],
+      "stage4": [
+        5290.34,
+        11028.658
+      ],
+      "emit": [
+        5862.472,
+        11583.205
+      ],
+      "close": [
+        11606.663
+      ],
+      "hashes": [
+        [
+          "b035d7bf3a2bbbc1",
+          "c75bde033d005fe8",
+          "c946b732ce7c100e",
+          "55f0d41f6de53acd",
+          "3aedfe00cedf723d",
+          "9f2f05a53133017e",
+          "bca048b67b5d40ed"
+        ],
+        [
+          "bec1f9afd37079c1",
+          "6fc43a9d15f17152",
+          "d5384500970ea771",
+          "a2402d03df8acb22",
+          "f7f96f75014621e7",
+          "88cffe8f94289ee3",
+          "af873f3011df1651"
+        ]
+      ],
+      "active_reverb": 0,
+      "reverb_entries": 22
+    },
+    "fallback": {
+      "h": 413,
+      "starting_edge": 445,
+      "phase_us": 0.756,
+      "misses_physical": [
+        446
+      ],
+      "logical": [
+        211456,
+        211712
+      ],
+      "n": [
+        256,
+        256
+      ],
+      "mask": [
+        10,
+        10
+      ],
+      "stage0": [
+        87.31,
+        5969.518
+      ],
+      "stage4": [
+        5318.004,
+        11077.137
+      ],
+      "emit": [
+        5905.126,
+        11639.937
+      ],
+      "close": [
+        11663.395
+      ],
+      "hashes": [
+        [
+          "b035d7bf3a2bbbc1",
+          "948cdc21f17199e8",
+          "fd13903f331d668e",
+          "55f0d41f6de53acd",
+          "e53d540a75a18885",
+          "a0314da5320e71aa",
+          "bca048b67b5d40ed"
+        ],
+        [
+          "bec1f9afd37079c1",
+          "9450de303b17c6d2",
+          "56be7f7fee577771",
+          "a2402d03df8acb22",
+          "96d0d1becea89adf",
+          "8ba0768f968cbcd7",
+          "af873f3011df1651"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "logical_state_equal": [
+      false,
+      false
+    ],
+    "delta_final_tail_us": -8.25,
+    "delta_final_B_us": -48.48,
+    "delta_second_emit_us": -56.73
+  },
+  "618": {
+    "shortcut": {
+      "h": 548,
+      "starting_edge": 620,
+      "phase_us": 0.03,
+      "misses_physical": [
+        621
+      ],
+      "logical": [
+        280576,
+        280832,
+        281042
+      ],
+      "n": [
+        256,
+        210,
+        46
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        76.119,
+        5882.551,
+        10576.227
+      ],
+      "stage4": [
+        5117.887,
+        9988.728,
+        11530.333
+      ],
+      "emit": [
+        5818.512,
+        11716.167
+      ],
+      "close": [
+        11738.783
+      ],
+      "hashes": [
+        [
+          "b69c1efbb01fc8d4",
+          "3462c5d9fe823bda",
+          "1b51961ade798130",
+          "339dd0f8f8dfc8ef",
+          "46559738dd74aaad",
+          "980ef184864735fd",
+          "4f1d6c8d8001b4bc"
+        ],
+        [
+          "e71d4e5dfbd461d4",
+          "bfcb37548d20b222",
+          "cab67b011b1db4b5",
+          "2b419c43c35089b5",
+          "c61a90358e64930a",
+          "554ad7b8f9e4294a",
+          "77731ba60af4fb1c"
+        ],
+        [
+          "505af3ec09ccffb6",
+          "6cffb48605f7957f",
+          "541520f2de39501f",
+          "ef8130afc0dd5711",
+          "638e5c945ab32b66",
+          "8c231dd4684bc111",
+          "f22091a99d347b10"
+        ]
+      ],
+      "active_reverb": 0,
+      "reverb_entries": 22
+    },
+    "fallback": {
+      "h": 548,
+      "starting_edge": 617,
+      "phase_us": 0.381,
+      "misses_physical": [
+        618
+      ],
+      "logical": [
+        280576,
+        280832,
+        281042
+      ],
+      "n": [
+        256,
+        210,
+        46
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        44.788,
+        5768.098,
+        10466.452
+      ],
+      "stage4": [
+        5028.855,
+        9876.608,
+        11437.431
+      ],
+      "emit": [
+        5702.883,
+        11603.831
+      ],
+      "close": [
+        11629.439
+      ],
+      "hashes": [
+        [
+          "b69c1efbb01fc8d4",
+          "b0832390e8f297da",
+          "405b0626529b54b0",
+          "339dd0f8f8dfc8ef",
+          "67ec838c478cc495",
+          "96f179848554ac89",
+          "4f1d6c8d8001b4bc"
+        ],
+        [
+          "e71d4e5dfbd461d4",
+          "5ec0c85573839122",
+          "f692909fcc46f8b5",
+          "2b419c43c35089b5",
+          "08d2e0062601ece2",
+          "57ae8fb8fbebe21e",
+          "77731ba60af4fb1c"
+        ],
+        [
+          "505af3ec09ccffb6",
+          "2602c6656c7fd77f",
+          "7a1a28b12d706c9f",
+          "ef8130afc0dd5711",
+          "3bd7e20b73b3762e",
+          "8b8d95d467ccb605",
+          "f22091a99d347b10"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "logical_state_equal": [
+      false,
+      false,
+      false
+    ],
+    "delta_final_tail_us": 19.43,
+    "delta_final_B_us": 92.9,
+    "delta_second_emit_us": 112.34
+  },
+  "625": {
+    "shortcut": {
+      "h": 554,
+      "starting_edge": 627,
+      "phase_us": 0.001,
+      "misses_physical": [
+        628
+      ],
+      "logical": [
+        283648,
+        283688,
+        283904
+      ],
+      "n": [
+        40,
+        216,
+        256
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        44.453,
+        1267.861,
+        6353.607
+      ],
+      "stage4": [
+        893.24,
+        5674.065,
+        11419.33
+      ],
+      "emit": [
+        6288.753,
+        12001.685
+      ],
+      "close": [
+        12024.301
+      ],
+      "hashes": [
+        [
+          "0e5d7be5d8df4ad4",
+          "22eb88dc0b2de3e2",
+          "d4a92c5b193cc2ff",
+          "f6a7ba300161c591",
+          "5fc0c3fc29f4785f",
+          "18ca1be3b7f5c7e2",
+          "b099914f11e62f11"
+        ],
+        [
+          "0ee7e8925ec1ca0f",
+          "5449a9bdc4f10e8b",
+          "5aa53efb31211106",
+          "115c57284da57bb9",
+          "4d5fd79c53ae18e4",
+          "5ba49553569a97de",
+          "8d7a31e229909b51"
+        ],
+        [
+          "340006ea39586437",
+          "28f082544844864f",
+          "272dfa41d18ba823",
+          "e8559c1a67f2c4e4",
+          "4194e0b6af12c9fc",
+          "d69f23bcc8e15b91",
+          "8680c788f37968a1"
+        ]
+      ],
+      "active_reverb": 0,
+      "reverb_entries": 22
+    },
+    "fallback": {
+      "h": 554,
+      "starting_edge": 624,
+      "phase_us": 0.005,
+      "misses_physical": [
+        625
+      ],
+      "logical": [
+        283648,
+        283688,
+        283904
+      ],
+      "n": [
+        40,
+        216,
+        256
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        51.953,
+        1301.585,
+        6408.586
+      ],
+      "stage4": [
+        909.867,
+        5720.377,
+        11475.709
+      ],
+      "emit": [
+        6338.242,
+        12063.205
+      ],
+      "close": [
+        12087.82
+      ],
+      "hashes": [
+        [
+          "0e5d7be5d8df4ad4",
+          "be829b27b746cae2",
+          "c0b617b50bbfaeff",
+          "f6a7ba300161c591",
+          "199519f7a61e6da7",
+          "1b2dd3e3b9fd80b6",
+          "b099914f11e62f11"
+        ],
+        [
+          "0ee7e8925ec1ca0f",
+          "b9290c933e4f4d8b",
+          "1ef5603651c47406",
+          "115c57284da57bb9",
+          "5e784a2efde5326c",
+          "5af3dd535604738a",
+          "8d7a31e229909b51"
+        ],
+        [
+          "340006ea39586437",
+          "0d91ef32d978d3cf",
+          "7dbeb79828f196a3",
+          "e8559c1a67f2c4e4",
+          "9c207ddcc3fdf504",
+          "d96f9bbccb457985",
+          "8680c788f37968a1"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "logical_state_equal": [
+      false,
+      false,
+      false
+    ],
+    "delta_final_tail_us": -5.14,
+    "delta_final_B_us": -56.38,
+    "delta_second_emit_us": -61.52
+  },
+  "627": {
+    "shortcut": {
+      "h": 555,
+      "starting_edge": 629,
+      "phase_us": 0.0,
+      "misses_physical": [
+        630
+      ],
+      "logical": [
+        284160,
+        284416,
+        284570
+      ],
+      "n": [
+        256,
+        154,
+        102
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        82.288,
+        5850.249,
+        9291.898
+      ],
+      "stage4": [
+        5171.885,
+        8905.778,
+        11342.979
+      ],
+      "emit": [
+        5789.985,
+        11593.901
+      ],
+      "close": [
+        11616.526
+      ],
+      "hashes": [
+        [
+          "ab3e241c48539d37",
+          "f1fd03bc5af91de2",
+          "20c1fa146bd98a5d",
+          "1096089206521663",
+          "3b95bb503d934c42",
+          "c46136e73ca35fb1",
+          "49b4236a76a923fe"
+        ],
+        [
+          "80dc9df1f0205b37",
+          "e29ac9a1f0aadfe4",
+          "65033fc715633d46",
+          "be358b15c7d438f6",
+          "6d79622c3d1a88b8",
+          "43125484804aff77",
+          "e228035789bfe5de"
+        ],
+        [
+          "77a828afdc36d2cd",
+          "38a0f7ad5364f99d",
+          "e2db7b3f23468504",
+          "085de7ca01849c68",
+          "228370988051bb11",
+          "913c879276332b12",
+          "2b96cc3bdf118531"
+        ]
+      ],
+      "active_reverb": 0,
+      "reverb_entries": 23
+    },
+    "fallback": {
+      "h": 555,
+      "starting_edge": 626,
+      "phase_us": 0.0,
+      "misses_physical": [
+        627
+      ],
+      "logical": [
+        284160,
+        284416,
+        284570
+      ],
+      "n": [
+        256,
+        154,
+        102
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        82.299,
+        5875.362,
+        9323.711
+      ],
+      "stage4": [
+        5190.581,
+        8935.018,
+        11380.335
+      ],
+      "emit": [
+        5810.997,
+        11631.56
+      ],
+      "close": [
+        11654.185
+      ],
+      "hashes": [
+        [
+          "ab3e241c48539d37",
+          "da63c570619e4b62",
+          "f2be89d55bff1ddd",
+          "1096089206521663",
+          "4e688fbf91010f0a",
+          "c57eaee73d95e925",
+          "49b4236a76a923fe"
+        ],
+        [
+          "80dc9df1f0205b37",
+          "5035bf110f3c13e4",
+          "ae847520d5fb50c6",
+          "be358b15c7d438f6",
+          "8181dbc035a35fe0",
+          "41f4dc847f587603",
+          "e228035789bfe5de"
+        ],
+        [
+          "77a828afdc36d2cd",
+          "6064f689430bc91d",
+          "003f8fd46571a004",
+          "085de7ca01849c68",
+          "15197cab0b494299",
+          "8ef3ff9274428b86",
+          "2b96cc3bdf118531"
+        ]
+      ],
+      "active_reverb": 23,
+      "reverb_entries": 23
+    },
+    "logical_state_equal": [
+      false,
+      false,
+      false
+    ],
+    "delta_final_tail_us": -0.3,
+    "delta_final_B_us": -37.36,
+    "delta_second_emit_us": -37.66
+  },
+  "637": {
+    "shortcut": {
+      "h": 564,
+      "starting_edge": 639,
+      "phase_us": 0.009,
+      "misses_physical": [
+        640
+      ],
+      "logical": [
+        288768,
+        288980,
+        289024
+      ],
+      "n": [
+        212,
+        44,
+        256
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        45.286,
+        4869.669,
+        6080.158
+      ],
+      "stage4": [
+        4168.173,
+        5870.474,
+        11347.048
+      ],
+      "emit": [
+        6015.276,
+        11902.781
+      ],
+      "close": [
+        11925.397
+      ],
+      "hashes": [
+        [
+          "8548ca2305c34e37",
+          "85ffba3f2ec61ee8",
+          "3c2df0c987c47673",
+          "a401c43402853b29",
+          "ff8e40be92cc7cb8",
+          "d63f95ca96837c08",
+          "76f4231181ab533d"
+        ],
+        [
+          "0a7f4ecd80f27122",
+          "bfec33c0147f0910",
+          "9c9a11cc0fbdeb7f",
+          "ef20300d40e66f50",
+          "4381780cde4de006",
+          "c2d573a3df9a3f8a",
+          "ef49e03e37313cc8"
+        ],
+        [
+          "910e7c74ba303836",
+          "ad436b27d6e724d3",
+          "c8494e884d3196dc",
+          "90c33dc5817ce103",
+          "b2b987657dde8b6e",
+          "9d9010d3cea2d4b1",
+          "f80748d2eae54551"
+        ]
+      ],
+      "active_reverb": 0,
+      "reverb_entries": 22
+    },
+    "fallback": {
+      "h": 564,
+      "starting_edge": 636,
+      "phase_us": 0.103,
+      "misses_physical": [
+        637
+      ],
+      "logical": [
+        288768,
+        288980,
+        289024
+      ],
+      "n": [
+        212,
+        44,
+        256
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        55.596,
+        4915.244,
+        6138.163
+      ],
+      "stage4": [
+        4193.555,
+        5939.716,
+        11399.359
+      ],
+      "emit": [
+        6071.134,
+        11959.073
+      ],
+      "close": [
+        11981.689
+      ],
+      "hashes": [
+        [
+          "8548ca2305c34e37",
+          "68dbc212f6884568",
+          "bf13cfd39df0b3f3",
+          "a401c43402853b29",
+          "9372ae4e5f946ef0",
+          "d3f70dca9492dc7c",
+          "76f4231181ab533d"
+        ],
+        [
+          "0a7f4ecd80f27122",
+          "fe95382f6c6f2810",
+          "607f672ea533a77f",
+          "ef20300d40e66f50",
+          "f78087f0316fa31e",
+          "c3862ba3e03063de",
+          "ef49e03e37313cc8"
+        ],
+        [
+          "910e7c74ba303836",
+          "cb31179889abf0d3",
+          "ccf2039d521c38dc",
+          "90c33dc5817ce103",
+          "061f2ae092e7bf66",
+          "9ead88d3cf955e25",
+          "f80748d2eae54551"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "logical_state_equal": [
+      false,
+      false,
+      false
+    ],
+    "delta_final_tail_us": -3.98,
+    "delta_final_B_us": -52.31,
+    "delta_second_emit_us": -56.29
+  },
+  "639": {
+    "shortcut": {
+      "h": 565,
+      "starting_edge": 641,
+      "phase_us": 0.008,
+      "misses_physical": [
+        642
+      ],
+      "logical": [
+        289280,
+        289536
+      ],
+      "n": [
+        256,
+        256
+      ],
+      "mask": [
+        10,
+        10
+      ],
+      "stage0": [
+        77.786,
+        6032.343
+      ],
+      "stage4": [
+        5395.114,
+        11248.996
+      ],
+      "emit": [
+        5968.833,
+        11806.552
+      ],
+      "close": [
+        11830.01
+      ],
+      "hashes": [
+        [
+          "9d77694fd7a45136",
+          "3f3937fb06ce8fb0",
+          "9268e6e9057808a5",
+          "9410f19df6abb6ab",
+          "452e95e27244ad33",
+          "669e05f6c0510052",
+          "67306a92032ce2e8"
+        ],
+        [
+          "b9f914e3eff23636",
+          "078ca942a0c6eef5",
+          "b39c1423b36c497b",
+          "ff7bdd75176027de",
+          "638fbad01b6ba97b",
+          "203725e4bfc247df",
+          "81cb58e5a0da5b46"
+        ]
+      ],
+      "active_reverb": 0,
+      "reverb_entries": 22
+    },
+    "fallback": {
+      "h": 565,
+      "starting_edge": 638,
+      "phase_us": 0.464,
+      "misses_physical": [
+        639
+      ],
+      "logical": [
+        289280,
+        289536
+      ],
+      "n": [
+        256,
+        256
+      ],
+      "mask": [
+        10,
+        10
+      ],
+      "stage0": [
+        80.286,
+        6053.803
+      ],
+      "stage4": [
+        5406.976,
+        11274.332
+      ],
+      "emit": [
+        5989.429,
+        11828.639
+      ],
+      "close": [
+        11852.097
+      ],
+      "hashes": [
+        [
+          "9d77694fd7a45136",
+          "f1d05475bfe23b30",
+          "6eeaeff25822ab25",
+          "9410f19df6abb6ab",
+          "3fc1cca36566ca4b",
+          "696e7df6c2b51e46",
+          "67306a92032ce2e8"
+        ],
+        [
+          "b9f914e3eff23636",
+          "2144bef198fa4d75",
+          "7d36ad5aa5d2c97b",
+          "ff7bdd75176027de",
+          "6efbc9064935f203",
+          "1dd36de4bdba8f0b",
+          "81cb58e5a0da5b46"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "logical_state_equal": [
+      false,
+      false
+    ],
+    "delta_final_tail_us": 3.25,
+    "delta_final_B_us": -25.34,
+    "delta_second_emit_us": -22.09
+  },
+  "641": {
+    "shortcut": {
+      "h": 566,
+      "starting_edge": 643,
+      "phase_us": 0.009,
+      "misses_physical": [
+        644
+      ],
+      "logical": [
+        289792,
+        289862,
+        290048
+      ],
+      "n": [
+        70,
+        186,
+        256
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        61.953,
+        1838.741,
+        6084.524
+      ],
+      "stage4": [
+        1618.413,
+        5611.883,
+        11266.073
+      ],
+      "emit": [
+        6020.976,
+        11815.428
+      ],
+      "close": [
+        11838.044
+      ],
+      "hashes": [
+        [
+          "16ef14edd4ec2c36",
+          "cdd358565cc52e7e",
+          "1759bcb39f9448e5",
+          "5a2612c8cf76d2a5",
+          "f16b7d9d528e60e3",
+          "ef29e17dbb5a7603",
+          "72d04ad868cf9602"
+        ],
+        [
+          "7717802178541ce0",
+          "92ab0191b3540e6c",
+          "fc1a22b14892ab19",
+          "b770b81978e955d8",
+          "8b5eca3014e0c27f",
+          "e25727efb09f0051",
+          "42e215baf80bf209"
+        ],
+        [
+          "b12532b12b6da936",
+          "03bad3fa9553bab6",
+          "3e8368af3fc307bf",
+          "d47e87ae02ee5425",
+          "11f89fae30f87ee0",
+          "efee329eb38ca8c2",
+          "1ea4c4f88f4b8023"
+        ]
+      ],
+      "active_reverb": 0,
+      "reverb_entries": 22
+    },
+    "fallback": {
+      "h": 566,
+      "starting_edge": 640,
+      "phase_us": 0.0,
+      "misses_physical": [
+        641
+      ],
+      "logical": [
+        289792,
+        289862,
+        290048
+      ],
+      "n": [
+        70,
+        186,
+        256
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        62.786,
+        1842.094,
+        6096.678
+      ],
+      "stage4": [
+        1620.294,
+        5621.618,
+        11281.324
+      ],
+      "emit": [
+        6028.973,
+        11837.047
+      ],
+      "close": [
+        11859.663
+      ],
+      "hashes": [
+        [
+          "16ef14edd4ec2c36",
+          "e6941592130628fe",
+          "ef4962c77d451d65",
+          "5a2612c8cf76d2a5",
+          "b4209cb73e42f79b",
+          "f047597dbc4cff77",
+          "72d04ad868cf9602"
+        ],
+        [
+          "7717802178541ce0",
+          "a07406293154aaec",
+          "799b23a4c56b2c19",
+          "b770b81978e955d8",
+          "e37b76544c98e3f7",
+          "e00e9fefaeae60c5",
+          "42e215baf80bf209"
+        ],
+        [
+          "b12532b12b6da936",
+          "df302bd50d39bd36",
+          "2de72e20b623233f",
+          "d47e87ae02ee5425",
+          "eb7f651bf5d65fa8",
+          "ed38ea9eb13fa416",
+          "1ea4c4f88f4b8023"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "logical_state_equal": [
+      false,
+      false,
+      false
+    ],
+    "delta_final_tail_us": -6.37,
+    "delta_final_B_us": -15.25,
+    "delta_second_emit_us": -21.62
+  },
+  "643": {
+    "shortcut": {
+      "h": 567,
+      "starting_edge": 645,
+      "phase_us": 0.346,
+      "misses_physical": [
+        646
+      ],
+      "logical": [
+        290304,
+        290560,
+        290744
+      ],
+      "n": [
+        256,
+        184,
+        72
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        81.455,
+        5992.725,
+        10147.903
+      ],
+      "stage4": [
+        5356.217,
+        9726.684,
+        11657.994
+      ],
+      "emit": [
+        5930.863,
+        11844.173
+      ],
+      "close": [
+        11868.72
+      ],
+      "hashes": [
+        [
+          "65a88f2a98b77d36",
+          "af7070dcf205170a",
+          "b704fb425ab388f1",
+          "7c7e1a1a49babd80",
+          "79658bb618fab17f",
+          "54c3142b7b0a208e",
+          "e684fc0aa724e54a"
+        ],
+        [
+          "a9c80dc421fc3236",
+          "e6f61d80d02847d9",
+          "65219ad9b65e4cff",
+          "6ac5ec9b6f7b0c52",
+          "90150c317fb278b2",
+          "57b2606bd9e2482e",
+          "417e71ee467524a6"
+        ],
+        [
+          "e6839c240a90a96e",
+          "37ac35b5dc5d9013",
+          "1baf03673afdba1e",
+          "e969beb8ced9cb00",
+          "0539327e99b56ef3",
+          "48413cc1f4f3782d",
+          "f5eafe58e1b52602"
+        ]
+      ],
+      "active_reverb": 0,
+      "reverb_entries": 22
+    },
+    "fallback": {
+      "h": 567,
+      "starting_edge": 642,
+      "phase_us": 1.308,
+      "misses_physical": [
+        643
+      ],
+      "logical": [
+        290304,
+        290560,
+        290744
+      ],
+      "n": [
+        256,
+        184,
+        72
+      ],
+      "mask": [
+        10,
+        10,
+        10
+      ],
+      "stage0": [
+        83.944,
+        6002.149,
+        10172.389
+      ],
+      "stage4": [
+        5356.372,
+        9744.894,
+        11683.208
+      ],
+      "emit": [
+        5936.762,
+        11866.7
+      ],
+      "close": [
+        11892.14
+      ],
+      "hashes": [
+        [
+          "65a88f2a98b77d36",
+          "5a19a5c596f74a8a",
+          "4d22072e9cf9a3f1",
+          "7c7e1a1a49babd80",
+          "0e7e170632d41527",
+          "51f29c2b78a6029a",
+          "e684fc0aa724e54a"
+        ],
+        [
+          "a9c80dc421fc3236",
+          "058e1cb5dd206bd9",
+          "11cbc4602b5544ff",
+          "6ac5ec9b6f7b0c52",
+          "259b93d9ce5db4aa",
+          "5847e86bda61533a",
+          "417e71ee467524a6"
+        ],
+        [
+          "e6839c240a90a96e",
+          "51f2995818ae6013",
+          "7a048dc18eff551e",
+          "e969beb8ced9cb00",
+          "4980fadb504040eb",
+          "494384c1f5cee859",
+          "f5eafe58e1b52602"
+        ]
+      ],
+      "active_reverb": 22,
+      "reverb_entries": 22
+    },
+    "logical_state_equal": [
+      false,
+      false,
+      false
+    ],
+    "delta_final_tail_us": 2.69,
+    "delta_final_B_us": -25.21,
+    "delta_second_emit_us": -22.53
+  }
+}

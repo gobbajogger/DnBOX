@@ -1,0 +1,14 @@
+diff --git a/firmware/src/app/engine.c b/firmware/src/app/engine.c
+index 8de1b953..2d64c67a 100644
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -3652,7 +3652,8 @@ FM1_DELAY_CODE(render_sub_jobs) static void render_sub_jobs(float *out_l, float
+     else if (eng_808_split == 2u && n >= 128u &&
+         original_bass[0].kind == ORIGINAL_SOUND_SYNTHONE &&
+         original_bass[0].status == ORIGINAL_RUNTIME_OK &&
+-        original_bass[0].arp.cfg.on && original_bass[0].arp.nheld &&
++        ((original_bass[0].arp.cfg.on && original_bass[0].arp.nheld) ||
++         original_runtime_s1_early_ok(&original_bass[0])) &&
+         original_runtime_owned(&original_bass[0]) && !engine_bass_preset_pending(0))
+         eng_808_reverse_prefix = D8_LANES_BODY | (((1u << DNBOX_DIAG_BUSY_808_TOMS) - 1u) << 2);
+ #endif

@@ -1,0 +1,28 @@
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -4765,3 +4765,25 @@
+ { if(note>=0)s_bon(0,voice,note,0,0,100);else s_boff(0,voice); }
+ #endif
+ 
++
++#if defined(X0X_HOST) && X0X_S1C
++void engine_dnbox_host_wet_probe(unsigned lane, float out[4])
++{
++    if (lane >= NBASS) return;
++    const s1c *e=&original_bass[lane].dsp.synthone.e;
++    out[0]=e->d1[0]; out[1]=e->d1[1];
++    out[2]=e->r1[0]; out[3]=e->r1[1];
++}
++#endif
++
++#if defined(X0X_HOST) && X0X_S1C
++unsigned engine_dnbox_host_active_probe(unsigned lane)
++{
++    if (lane >= NBASS) return 0;
++    const s1c *e=&original_bass[lane].dsp.synthone.e;
++    unsigned held=0;
++    for (unsigned i=0;i<S1C_VOICES;++i)
++        held += e->v[i].stage!=0 && e->v[i].gate>0.0f;
++    return held;
++}
++#endif

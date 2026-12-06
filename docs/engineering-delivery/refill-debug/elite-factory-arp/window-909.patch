@@ -1,0 +1,17 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -1363,7 +1363,13 @@
+         let frame=r(0x01c3b868);
+         let cb=r(0x01c7c0dc);
+         let arg=r(0x01c3b8f0);
+-        if frame!=173312 || cb!=338 || (arg&255)!=0 || mask!=expected { return mask; }
++        static WINDOW: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++        let extend = expected == 6 && *WINDOW.get_or_init(|| {
++            std::env::var("FM1_DNBOX_909_ONSET_WINDOW").as_deref() == Ok("1")
++        });
++        let eligible = if extend { (173312..=178944).contains(&frame) }
++                       else { frame == 173312 && cb == 338 };
++        if !eligible || (arg&255)!=0 || mask!=expected { return mask; }
+         let next=mask^1;
+         eprintln!("dnbox-909-intervention,{},{pc:08x},{frame},256,{mask},{next}",self.periph.cycles);
+         next

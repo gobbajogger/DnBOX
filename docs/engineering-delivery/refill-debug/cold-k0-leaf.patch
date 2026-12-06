@@ -1,0 +1,23 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -327,8 +327,20 @@
+ static S1_GENERIC_CODE(shape) float shape_morph(int k, float f, float t, float dt)
+ #endif
+ {
++#if DNBOX_DIAG_S1_COLD_K0_LEAF
++    if (k == 0) {
++        float y = shape(0, t, dt, 1, 0.0f);
++        if (f > 0.0f) {
++            const float b = blep(t, dt);
++            const float z = shape(1, t, dt, 1, b);
++            y += f * (z - y);
++        }
++        return y;
++    }
++#else
+     if (k == 0 && !(f > 0.0f))
+         return t < 0.5f ? 4.0f * t - 1.0f : 3.0f - 4.0f * t;
++#endif
+     float b = blep(t, dt);
+     if (k == 2) {
+         /* Pulse and saw use the same phase-edge correction. Keep the morph

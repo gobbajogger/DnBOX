@@ -1,0 +1,206 @@
+{
+  "_dnbox_lease_core2_fx": {
+    "in_copy": 1,
+    "target": 33604438
+  },
+  "_dnbox_lease_core2_jobs": {
+    "in_copy": 1,
+    "target": 33604660
+  },
+  "_dnbox_lease_d8_render": {
+    "in_copy": 1,
+    "target": 33615854
+  },
+  "_dnbox_lease_engine_render_advance": {
+    "in_copy": 1,
+    "target": 33602384
+  },
+  "_dnbox_lease_engine_render_finish": {
+    "in_copy": 1,
+    "target": 33602438
+  },
+  "_dnbox_lease_engine_render_next": {
+    "in_copy": 1,
+    "target": 33602072
+  },
+  "_dnbox_lease_engine_render_output": {
+    "in_copy": 1,
+    "target": 33602500
+  },
+  "_dnbox_lease_engine_render_setup": {
+    "in_copy": 1,
+    "target": 33598864
+  },
+  "_dnbox_lease_fm1_timer5_body": {
+    "in_copy": 1,
+    "target": 33598506
+  },
+  "_dnbox_lease_fxbus_process_st": {
+    "in_copy": 1,
+    "target": 33597988
+  },
+  "_dnbox_lease_lane_mix": {
+    "in_copy": 1,
+    "target": 33619888
+  },
+  "_dnbox_lease_render_sub_jobs": {
+    "in_copy": 1,
+    "target": 33602728
+  },
+  "_dnbox_lease_run_job": {
+    "in_copy": 1,
+    "target": 33604766
+  },
+  "_dnbox_lease_silent_advance": {
+    "in_copy": 0,
+    "target": 33959746
+  },
+  "_dnbox_lease_silent_eligible": {
+    "in_copy": 0,
+    "target": 33959166
+  },
+  "_dnbox_lease_voice_run": {
+    "in_copy": 1,
+    "target": 33616764
+  },
+  "_dnbox_perm_bank_block": {
+    "in_copy": 0,
+    "target": 33843430
+  },
+  "_dnbox_perm_d9_render": {
+    "in_copy": 1,
+    "target": 33559904
+  },
+  "_dnbox_perm_fm1_audio_irq_body": {
+    "in_copy": 0,
+    "target": 33796078
+  },
+  "_dnbox_perm_fx_reverb": {
+    "in_copy": 1,
+    "target": 33567610
+  },
+  "_dnbox_perm_master_process_st": {
+    "in_copy": 1,
+    "target": 33568360
+  },
+  "_dnbox_perm_nokr_dry_span": {
+    "in_copy": 1,
+    "target": 33577520
+  },
+  "_dnbox_perm_nokr_dry_tile": {
+    "in_copy": 1,
+    "target": 33577648
+  },
+  "_dnbox_perm_original_chicago_backend_render": {
+    "in_copy": 1,
+    "target": 33588546
+  },
+  "_dnbox_perm_original_chicago_voice_span": {
+    "in_copy": 1,
+    "target": 33570020
+  },
+  "_dnbox_perm_original_runtime_prepare": {
+    "in_copy": 1,
+    "target": 33584498
+  },
+  "_dnbox_perm_original_runtime_render": {
+    "in_copy": 1,
+    "target": 33584638
+  },
+  "_dnbox_perm_prepare_voice": {
+    "in_copy": 1,
+    "target": 33575888
+  },
+  "_dnbox_perm_render_serial_plan": {
+    "in_copy": 1,
+    "target": 33577970
+  },
+  "_dnbox_perm_s1c_render": {
+    "in_copy": 1,
+    "target": 33589828
+  },
+  "_dnbox_perm_s1u_comp": {
+    "in_copy": 0,
+    "target": 33969176
+  },
+  "_dnbox_perm_s1u_comp_coef": {
+    "in_copy": 1,
+    "target": 33579244
+  },
+  "_dnbox_perm_s1u_comp_pair_advance": {
+    "in_copy": 0,
+    "target": 33969576
+  },
+  "_dnbox_perm_s1u_comp_pair_refresh": {
+    "in_copy": 0,
+    "target": 33969316
+  },
+  "_dnbox_perm_s1u_crush_clock": {
+    "in_copy": 1,
+    "target": 33579404
+  },
+  "_dnbox_perm_s1u_crush_run": {
+    "in_copy": 1,
+    "target": 33579422
+  },
+  "_dnbox_perm_s1u_h16_get": {
+    "in_copy": 1,
+    "target": 33579524
+  },
+  "_dnbox_perm_s1u_h16_put": {
+    "in_copy": 1,
+    "target": 33579472
+  },
+  "_dnbox_perm_s1u_hp2": {
+    "in_copy": 1,
+    "target": 33579200
+  },
+  "_dnbox_perm_s1u_ladder": {
+    "in_copy": 0,
+    "target": 33969034
+  },
+  "_dnbox_perm_s1u_ladder_a": {
+    "in_copy": 0,
+    "target": 33968958
+  },
+  "_dnbox_perm_s1u_lfo_tick": {
+    "in_copy": 0,
+    "target": 33968810
+  },
+  "_dnbox_perm_s1u_widen_run": {
+    "in_copy": 1,
+    "target": 33579556
+  },
+  "_dnbox_perm_s_drum": {
+    "in_copy": 1,
+    "target": 33588090
+  },
+  "_dnbox_perm_seq_advance": {
+    "in_copy": 1,
+    "target": 33586060
+  },
+  "_dnbox_perm_split_upper": {
+    "in_copy": 1,
+    "target": 33597192
+  },
+  "_dnbox_perm_voice_controls_stable": {
+    "in_copy": 1,
+    "target": 33577236
+  },
+  "_dnbox_perm_voice_run_generic": {
+    "in_copy": 1,
+    "target": 33579732
+  },
+  "_dnbox_perm_voice_run_prepared_edge": {
+    "in_copy": 0,
+    "target": 33960894
+  },
+  "_dnbox_perm_voice_run_prepared_steady_edge": {
+    "in_copy": 1,
+    "target": 33574202
+  },
+  "_dnbox_perm_xl_tick": {
+    "in_copy": 1,
+    "target": 33578068
+  }
+}

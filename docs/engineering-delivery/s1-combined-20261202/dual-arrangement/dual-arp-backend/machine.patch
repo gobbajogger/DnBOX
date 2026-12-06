@@ -1,0 +1,12 @@
+--- a/crates/fm1-soc/src/machine.rs
++++ b/crates/fm1-soc/src/machine.rs
+@@ -113,6 +113,9 @@
+         }
+         fm1_core::Bus::fetch_cost(&mut *self.soc, pc);
+     }
++    fn observe_dnbox_entry(&mut self, pc: u32, regs: &[u32; 16]) {
++        fm1_core::Bus::observe_dnbox_entry(&mut *self.soc, pc, regs);
++    }
+     fn irq_pending(&self) -> bool {
+         self.soc.periph.any_pending()
+     }

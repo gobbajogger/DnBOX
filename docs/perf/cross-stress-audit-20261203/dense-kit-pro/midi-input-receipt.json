@@ -1,0 +1,6 @@
+{
+  "scope": "USB host sends. Native hits and actual render-state evidence separate.",
+  "expected": 60,
+  "verified": 60,
+  "max_guest_send_delay_ms": 0
+}

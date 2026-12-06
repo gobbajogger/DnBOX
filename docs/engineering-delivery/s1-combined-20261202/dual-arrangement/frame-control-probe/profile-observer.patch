@@ -1,0 +1,38 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -1322,6 +1322,35 @@
+ 
+     #[inline(always)]
+     fn fetch_cost(&mut self, pc: u32) {
++        // The exact pinned ELF publishes its SRAM hot-island relocation here.
++        let linked_pc = if (0x01c0ef46..0x01c0fb8c).contains(&pc) {
++            pc.wrapping_sub(self.ram.read32(0x01c52794 - RAM_BASE))
++        } else {
++            pc
++        };
++        if matches!(linked_pc,
++            0x020070c6 | 0x02007122 | 0x02007178 | 0x020071de | 0x020072ba |
++            0x020072e6 | 0x02007310 | 0x02007346 | 0x02007394 | 0x020073a6 |
++            0x02007452 | 0x0200747c | 0x020074a0 | 0x02007502 |
++            0x020075e6 | 0x020077b0 | 0x02007644 | 0x0200780e |
++            0x02007a58 | 0x02007b50 | 0x0201dd66 | 0x0200cd42 | 0x0200cd46
++        ) {
++            static WINDOW: std::sync::OnceLock<Option<(u64, u64)>> = std::sync::OnceLock::new();
++            let window = WINDOW.get_or_init(|| {
++                let arg = std::env::var("FM1_DNBOX_FRAME_CONTROL_WINDOW").ok()?;
++                let (a, b) = arg.split_once(':')?;
++                let a = a.parse::<u64>().ok()?;
++                let b = b.parse::<u64>().ok()?;
++                (a < b).then_some((a, b))
++            });
++            let now = self.periph.cycles;
++            if let Some((lo, hi)) = window {
++                if *lo <= now && now < *hi {
++                    eprintln!("dnbox-frame-cost,{now},{},{linked_pc:08x},{pc:08x},{}", self.core1_charging as u8,
++                        self.ram.read32(0x01c5278c - RAM_BASE));
++                }
++            }
++        }
+         if pc.wrapping_sub(XIP_BASE) < 0x0100_0000 {
+             if let Some(c) = self.xip_cache.as_mut() {
+                 let (m1, m2) = (c.access(pc), c.access(pc.wrapping_add(4)));   /* (a 6-byte one may cross a line) */

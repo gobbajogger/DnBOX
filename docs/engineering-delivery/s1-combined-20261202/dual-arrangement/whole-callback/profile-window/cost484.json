@@ -1,0 +1,1696 @@
+{
+  "case": "packed-room-frame-noise-pro-p656-627-directpair",
+  "window": [
+    18185819704,
+    18225531296,
+    17681
+  ],
+  "parity": {
+    "dac.s16le": "379f955480ff5b6776ecc9a7d4ad1667f69798f58ef48a8f84b6802ba0ab3ca6",
+    "dma.jsonl": "0ac291221e9b1b9f5f37730cd2c2eef99427eacb30824fdd72076c0c90f5d880",
+    "ram.bin": "df537a5aca6afde3fd191d53397a528e8eb3bbe7323e5c7215a527fdbba361cc",
+    "flash.bin": "4a4861ea4705140844b4fc4fc5d09a78a92e079fb9e3960a3c9e236b60e97537"
+  },
+  "functions": [
+    {
+      "voice_run_generic": {
+        "instructions": 870289,
+        "eighth_cycles": 9860450,
+        "model_us": 3423.7674
+      },
+      "plat_cpu2_wait": {
+        "instructions": 493859,
+        "eighth_cycles": 5597512,
+        "model_us": 1943.5806
+      },
+      "d9_render": {
+        "instructions": 292072,
+        "eighth_cycles": 2983048,
+        "model_us": 1035.7806
+      },
+      "finish_room_span": {
+        "instructions": 179907,
+        "eighth_cycles": 1854444,
+        "model_us": 643.9042
+      },
+      "s1c_render": {
+        "instructions": 121910,
+        "eighth_cycles": 1740609,
+        "model_us": 604.3781
+      },
+      "phaser_ch": {
+        "instructions": 119808,
+        "eighth_cycles": 1630208,
+        "model_us": 566.0444
+      },
+      "fm_sin_pi": {
+        "instructions": 94304,
+        "eighth_cycles": 1031450,
+        "model_us": 358.1424
+      },
+      "d9_render_sd": {
+        "instructions": 90073,
+        "eighth_cycles": 1026573,
+        "model_us": 356.449
+      },
+      "render_sub": {
+        "instructions": 29922,
+        "eighth_cycles": 922591,
+        "model_us": 320.3441
+      },
+      "master_process_st": {
+        "instructions": 71228,
+        "eighth_cycles": 896580,
+        "model_us": 311.3125
+      },
+      "s1u_hp2": {
+        "instructions": 33792,
+        "eighth_cycles": 700416,
+        "model_us": 243.2
+      },
+      "plat_cpu2_busy": {
+        "instructions": 48862,
+        "eighth_cycles": 698634,
+        "model_us": 242.5813
+      },
+      "s1u_comp_pair_advance": {
+        "instructions": 49499,
+        "eighth_cycles": 665888,
+        "model_us": 231.2111
+      },
+      "d9_render_clap": {
+        "instructions": 49556,
+        "eighth_cycles": 587851,
+        "model_us": 204.1149
+      },
+      "s1u_widen_run": {
+        "instructions": 63401,
+        "eighth_cycles": 575990,
+        "model_us": 199.9965
+      },
+      "s1u_lfo_tick": {
+        "instructions": 33792,
+        "eighth_cycles": 548864,
+        "model_us": 190.5778
+      },
+      "s1u_phaser_fixed": {
+        "instructions": 34816,
+        "eighth_cycles": 504832,
+        "model_us": 175.2889
+      },
+      "d9_emit_block": {
+        "instructions": 31275,
+        "eighth_cycles": 439855,
+        "model_us": 152.7274
+      },
+      "s1u_comp_pair_refresh": {
+        "instructions": 23775,
+        "eighth_cycles": 358952,
+        "model_us": 124.6361
+      },
+      "s1u_sin": {
+        "instructions": 33280,
+        "eighth_cycles": 343040,
+        "model_us": 119.1111
+      },
+      "d9_tom_add_partial": {
+        "instructions": 34572,
+        "eighth_cycles": 336132,
+        "model_us": 116.7125
+      },
+      "s1u_autopan": {
+        "instructions": 17408,
+        "eighth_cycles": 300032,
+        "model_us": 104.1778
+      },
+      "d9_tom_finish_tile": {
+        "instructions": 26307,
+        "eighth_cycles": 281071,
+        "model_us": 97.5941
+      },
+      "lfo10_code": {
+        "instructions": 14866,
+        "eighth_cycles": 251198,
+        "model_us": 87.2215
+      },
+      "breaks_render_main": {
+        "instructions": 19977,
+        "eighth_cycles": 221623,
+        "model_us": 76.9524
+      },
+      "plat_cpu2_sync": {
+        "instructions": 9832,
+        "eighth_cycles": 221220,
+        "model_us": 76.8125
+      },
+      "fm1_input_tick": {
+        "instructions": 17910,
+        "eighth_cycles": 220078,
+        "model_us": 76.416
+      },
+      "fm1_t5w_check": {
+        "instructions": 9660,
+        "eighth_cycles": 214176,
+        "model_us": 74.3667
+      },
+      "s_step": {
+        "instructions": 11490,
+        "eighth_cycles": 203745,
+        "model_us": 70.7448
+      },
+      "kit_mono_direct": {
+        "instructions": 12395,
+        "eighth_cycles": 183274,
+        "model_us": 63.6368
+      },
+      "scale_glide": {
+        "instructions": 10300,
+        "eighth_cycles": 156228,
+        "model_us": 54.2458
+      },
+      "d9_tom_seed_partial": {
+        "instructions": 16457,
+        "eighth_cycles": 156185,
+        "model_us": 54.2309
+      },
+      "add_glide": {
+        "instructions": 10833,
+        "eighth_cycles": 150456,
+        "model_us": 52.2417
+      },
+      "d9_tom_stick": {
+        "instructions": 13838,
+        "eighth_cycles": 149771,
+        "model_us": 52.0038
+      },
+      "lfo01_code": {
+        "instructions": 7302,
+        "eighth_cycles": 149738,
+        "model_us": 51.9924
+      },
+      "s1u_crush_run": {
+        "instructions": 7168,
+        "eighth_cycles": 129024,
+        "model_us": 44.8
+      },
+      "engine_render_output": {
+        "instructions": 13969,
+        "eighth_cycles": 126400,
+        "model_us": 43.8889
+      },
+      "fm_wrap_pi": {
+        "instructions": 7168,
+        "eighth_cycles": 99840,
+        "model_us": 34.6667
+      },
+      "fm_tanf": {
+        "instructions": 4644,
+        "eighth_cycles": 99072,
+        "model_us": 34.4
+      },
+      "fm1_timer5_body": {
+        "instructions": 6240,
+        "eighth_cycles": 98914,
+        "model_us": 34.3451
+      },
+      "mix_settled_bass": {
+        "instructions": 8781,
+        "eighth_cycles": 91526,
+        "model_us": 31.7799
+      },
+      "d9_noise_span": {
+        "instructions": 8762,
+        "eighth_cycles": 90825,
+        "model_us": 31.5365
+      },
+      "fm1_t5w_begin": {
+        "instructions": 5796,
+        "eighth_cycles": 74520,
+        "model_us": 25.875
+      },
+      "memcmp": {
+        "instructions": 4089,
+        "eighth_cycles": 67221,
+        "model_us": 23.3406
+      },
+      "run_job": {
+        "instructions": 3939,
+        "eighth_cycles": 58455,
+        "model_us": 20.2969
+      },
+      "fx_reverb": {
+        "instructions": 5488,
+        "eighth_cycles": 52016,
+        "model_us": 18.0611
+      },
+      "fm_exp2_nf": {
+        "instructions": 4080,
+        "eighth_cycles": 49200,
+        "model_us": 17.0833
+      },
+      "fm_floorf": {
+        "instructions": 4205,
+        "eighth_cycles": 49014,
+        "model_us": 17.0188
+      },
+      "fm_log2f": {
+        "instructions": 3908,
+        "eighth_cycles": 48344,
+        "model_us": 16.7861
+      },
+      "fm1_t5w_end": {
+        "instructions": 3588,
+        "eighth_cycles": 45816,
+        "model_us": 15.9083
+      },
+      "memcpy": {
+        "instructions": 3376,
+        "eighth_cycles": 45624,
+        "model_us": 15.8417
+      },
+      "d9_warm": {
+        "instructions": 4110,
+        "eighth_cycles": 42321,
+        "model_us": 14.6948
+      },
+      "meter": {
+        "instructions": 3586,
+        "eighth_cycles": 41623,
+        "model_us": 14.4524
+      },
+      "motion_tick": {
+        "instructions": 2310,
+        "eighth_cycles": 40872,
+        "model_us": 14.1917
+      },
+      "smk__pad": {
+        "instructions": 1996,
+        "eighth_cycles": 39624,
+        "model_us": 13.7583
+      },
+      "fm_exp2f": {
+        "instructions": 2607,
+        "eighth_cycles": 36261,
+        "model_us": 12.5906
+      },
+      "fx_delay": {
+        "instructions": 2665,
+        "eighth_cycles": 32787,
+        "model_us": 11.3844
+      },
+      "fm1_t5w_close": {
+        "instructions": 1794,
+        "eighth_cycles": 29532,
+        "model_us": 10.2542
+      },
+      "fm1__dbg_unlock": {
+        "instructions": 1104,
+        "eighth_cycles": 27876,
+        "model_us": 9.6792
+      },
+      "shape_morph": {
+        "instructions": 1352,
+        "eighth_cycles": 25016,
+        "model_us": 8.6861
+      },
+      "lfo10": {
+        "instructions": 1024,
+        "eighth_cycles": 24064,
+        "model_us": 8.3556
+      },
+      "shape_kind0_correction": {
+        "instructions": 1312,
+        "eighth_cycles": 23632,
+        "model_us": 8.2056
+      },
+      "fm1__dbg_lock": {
+        "instructions": 1380,
+        "eighth_cycles": 23460,
+        "model_us": 8.1458
+      },
+      "seq_advance": {
+        "instructions": 1255,
+        "eighth_cycles": 22581,
+        "model_us": 7.8406
+      },
+      "<unmapped>": {
+        "instructions": 1380,
+        "eighth_cycles": 17664,
+        "model_us": 6.1333
+      },
+      "d9_env_anchor": {
+        "instructions": 793,
+        "eighth_cycles": 16439,
+        "model_us": 5.708
+      },
+      "d9_bus": {
+        "instructions": 1215,
+        "eighth_cycles": 16269,
+        "model_us": 5.649
+      },
+      "d9_tom_sweep_three": {
+        "instructions": 1408,
+        "eighth_cycles": 15888,
+        "model_us": 5.5167
+      },
+      "d9_render_st_masked": {
+        "instructions": 1069,
+        "eighth_cycles": 12142,
+        "model_us": 4.216
+      },
+      "uac_service": {
+        "instructions": 420,
+        "eighth_cycles": 11956,
+        "model_us": 4.1514
+      },
+      "prepared_attack_stable": {
+        "instructions": 864,
+        "eighth_cycles": 11556,
+        "model_us": 4.0125
+      },
+      "x0x_glide_block": {
+        "instructions": 330,
+        "eighth_cycles": 11220,
+        "model_us": 3.8958
+      },
+      "arp_params": {
+        "instructions": 780,
+        "eighth_cycles": 10673,
+        "model_us": 3.7059
+      },
+      "ff_tprod": {
+        "instructions": 660,
+        "eighth_cycles": 10500,
+        "model_us": 3.6458
+      },
+      "plan_cost": {
+        "instructions": 936,
+        "eighth_cycles": 10248,
+        "model_us": 3.5583
+      },
+      "fire_step": {
+        "instructions": 632,
+        "eighth_cycles": 10174,
+        "model_us": 3.5326
+      },
+      "fm1_timer5_irq": {
+        "instructions": 690,
+        "eighth_cycles": 9798,
+        "model_us": 3.4021
+      },
+      "render_sub_jobs": {
+        "instructions": 671,
+        "eighth_cycles": 9731,
+        "model_us": 3.3788
+      },
+      "d8_exp2_cr": {
+        "instructions": 708,
+        "eighth_cycles": 8836,
+        "model_us": 3.0681
+      },
+      "dl_tap": {
+        "instructions": 540,
+        "eighth_cycles": 8200,
+        "model_us": 2.8472
+      },
+      "fm1_ticks": {
+        "instructions": 414,
+        "eighth_cycles": 8142,
+        "model_us": 2.8271
+      },
+      "plan_pick": {
+        "instructions": 604,
+        "eighth_cycles": 7759,
+        "model_us": 2.6941
+      },
+      "s1u_crush_clock": {
+        "instructions": 325,
+        "eighth_cycles": 7735,
+        "model_us": 2.6858
+      },
+      "fm_db2lin": {
+        "instructions": 384,
+        "eighth_cycles": 7424,
+        "model_us": 2.5778
+      },
+      "bfx_flt_shape": {
+        "instructions": 440,
+        "eighth_cycles": 7348,
+        "model_us": 2.5514
+      },
+      "mix_targets": {
+        "instructions": 552,
+        "eighth_cycles": 7239,
+        "model_us": 2.5135
+      },
+      "bfx_snapshot": {
+        "instructions": 411,
+        "eighth_cycles": 7008,
+        "model_us": 2.4333
+      },
+      "xl_tick": {
+        "instructions": 414,
+        "eighth_cycles": 6534,
+        "model_us": 2.2687
+      },
+      "d9_tanh": {
+        "instructions": 400,
+        "eighth_cycles": 5880,
+        "model_us": 2.0417
+      },
+      "glide_set": {
+        "instructions": 270,
+        "eighth_cycles": 5832,
+        "model_us": 2.025
+      },
+      "s1u_comp_coef": {
+        "instructions": 369,
+        "eighth_cycles": 5472,
+        "model_us": 1.9
+      },
+      "next_pos": {
+        "instructions": 228,
+        "eighth_cycles": 5361,
+        "model_us": 1.8615
+      },
+      "seq_part_len": {
+        "instructions": 248,
+        "eighth_cycles": 4900,
+        "model_us": 1.7014
+      },
+      "fire_drum": {
+        "instructions": 310,
+        "eighth_cycles": 4733,
+        "model_us": 1.6434
+      },
+      "fx_psin": {
+        "instructions": 400,
+        "eighth_cycles": 4520,
+        "model_us": 1.5694
+      },
+      "bass_render_job": {
+        "instructions": 273,
+        "eighth_cycles": 4275,
+        "model_us": 1.4844
+      },
+      "original_runtime_prepare": {
+        "instructions": 273,
+        "eighth_cycles": 4108,
+        "model_us": 1.4264
+      },
+      "engine_arp_step_frames": {
+        "instructions": 260,
+        "eighth_cycles": 3965,
+        "model_us": 1.3767
+      },
+      "bfx_shape": {
+        "instructions": 207,
+        "eighth_cycles": 3861,
+        "model_us": 1.3406
+      },
+      "fm1_audio_irq_body": {
+        "instructions": 283,
+        "eighth_cycles": 3837,
+        "model_us": 1.3323
+      },
+      "drain": {
+        "instructions": 210,
+        "eighth_cycles": 3678,
+        "model_us": 1.2771
+      },
+      "d9_env_exp": {
+        "instructions": 204,
+        "eighth_cycles": 3468,
+        "model_us": 1.2042
+      },
+      "original_rec_cancel_cut": {
+        "instructions": 175,
+        "eighth_cycles": 3250,
+        "model_us": 1.1285
+      },
+      "seq_until_event": {
+        "instructions": 210,
+        "eighth_cycles": 3177,
+        "model_us": 1.1031
+      },
+      "metro_advance": {
+        "instructions": 165,
+        "eighth_cycles": 3145,
+        "model_us": 1.092
+      },
+      "fxbus_process_st": {
+        "instructions": 213,
+        "eighth_cycles": 3094,
+        "model_us": 1.0743
+      },
+      "lfo01": {
+        "instructions": 130,
+        "eighth_cycles": 3055,
+        "model_us": 1.0608
+      },
+      "mix_909_in_place": {
+        "instructions": 168,
+        "eighth_cycles": 3009,
+        "model_us": 1.0448
+      },
+      "brk_midi_drain": {
+        "instructions": 56,
+        "eighth_cycles": 2776,
+        "model_us": 0.9639
+      },
+      "arp_clock": {
+        "instructions": 189,
+        "eighth_cycles": 2676,
+        "model_us": 0.9292
+      },
+      "bfx_send_shape": {
+        "instructions": 159,
+        "eighth_cycles": 2664,
+        "model_us": 0.925
+      },
+      "s_brk": {
+        "instructions": 145,
+        "eighth_cycles": 2516,
+        "model_us": 0.8736
+      },
+      "drum808_trigger": {
+        "instructions": 161,
+        "eighth_cycles": 2459,
+        "model_us": 0.8538
+      },
+      "original_prepare_all": {
+        "instructions": 135,
+        "eighth_cycles": 2450,
+        "model_us": 0.8507
+      },
+      "seq_tempo": {
+        "instructions": 203,
+        "eighth_cycles": 2378,
+        "model_us": 0.8257
+      },
+      "bpart": {
+        "instructions": 208,
+        "eighth_cycles": 2210,
+        "model_us": 0.7674
+      },
+      "seq_part_muted": {
+        "instructions": 143,
+        "eighth_cycles": 2197,
+        "model_us": 0.7628
+      },
+      "d9_exp_small": {
+        "instructions": 210,
+        "eighth_cycles": 2196,
+        "model_us": 0.7625
+      },
+      "original_runtime_render": {
+        "instructions": 141,
+        "eighth_cycles": 2193,
+        "model_us": 0.7615
+      },
+      "ff_mulf": {
+        "instructions": 120,
+        "eighth_cycles": 2178,
+        "model_us": 0.7562
+      },
+      "engine_render_setup": {
+        "instructions": 112,
+        "eighth_cycles": 2176,
+        "model_us": 0.7556
+      },
+      "s_drum": {
+        "instructions": 164,
+        "eighth_cycles": 2158,
+        "model_us": 0.7493
+      },
+      "original_rec_recover_off": {
+        "instructions": 126,
+        "eighth_cycles": 2124,
+        "model_us": 0.7375
+      },
+      "S1Sequencer_setStep": {
+        "instructions": 91,
+        "eighth_cycles": 2119,
+        "model_us": 0.7358
+      },
+      "mix_gain_factor": {
+        "instructions": 174,
+        "eighth_cycles": 2055,
+        "model_us": 0.7135
+      },
+      "sat12_store": {
+        "instructions": 200,
+        "eighth_cycles": 2020,
+        "model_us": 0.7014
+      },
+      "seq_step_q8": {
+        "instructions": 132,
+        "eighth_cycles": 1902,
+        "model_us": 0.6604
+      },
+      "bass_request_snapshot": {
+        "instructions": 133,
+        "eighth_cycles": 1785,
+        "model_us": 0.6198
+      },
+      "arp_tempo": {
+        "instructions": 143,
+        "eighth_cycles": 1755,
+        "model_us": 0.6094
+      },
+      "s1u_h16_get": {
+        "instructions": 102,
+        "eighth_cycles": 1716,
+        "model_us": 0.5958
+      },
+      "bank_ratio": {
+        "instructions": 94,
+        "eighth_cycles": 1671,
+        "model_us": 0.5802
+      },
+      "ff_to_u32": {
+        "instructions": 78,
+        "eighth_cycles": 1656,
+        "model_us": 0.575
+      },
+      "job_cost": {
+        "instructions": 78,
+        "eighth_cycles": 1630,
+        "model_us": 0.566
+      },
+      "bass_preset_boundary_voice": {
+        "instructions": 52,
+        "eighth_cycles": 1624,
+        "model_us": 0.5639
+      },
+      "fire_bass": {
+        "instructions": 90,
+        "eighth_cycles": 1586,
+        "model_us": 0.5507
+      },
+      "runtime_result": {
+        "instructions": 64,
+        "eighth_cycles": 1552,
+        "model_us": 0.5389
+      },
+      "plat_ticks24": {
+        "instructions": 72,
+        "eighth_cycles": 1416,
+        "model_us": 0.4917
+      },
+      "seq_bass_poly": {
+        "instructions": 110,
+        "eighth_cycles": 1380,
+        "model_us": 0.4792
+      },
+      "s_drum_seq": {
+        "instructions": 88,
+        "eighth_cycles": 1332,
+        "model_us": 0.4625
+      },
+      "original_runtime_arp_clock": {
+        "instructions": 60,
+        "eighth_cycles": 1302,
+        "model_us": 0.4521
+      },
+      "drum909_active": {
+        "instructions": 60,
+        "eighth_cycles": 1278,
+        "model_us": 0.4437
+      },
+      "live_key_drain": {
+        "instructions": 44,
+        "eighth_cycles": 1254,
+        "model_us": 0.4354
+      },
+      "drum909_trigger": {
+        "instructions": 86,
+        "eighth_cycles": 1251,
+        "model_us": 0.4344
+      },
+      "arp_boundary": {
+        "instructions": 66,
+        "eighth_cycles": 1214,
+        "model_us": 0.4215
+      },
+      "d9_tom_trigger": {
+        "instructions": 72,
+        "eighth_cycles": 1199,
+        "model_us": 0.4163
+      },
+      "part_rate": {
+        "instructions": 49,
+        "eighth_cycles": 1150,
+        "model_us": 0.3993
+      },
+      "prepare_voice": {
+        "instructions": 45,
+        "eighth_cycles": 1149,
+        "model_us": 0.399
+      },
+      "render_backend": {
+        "instructions": 57,
+        "eighth_cycles": 1149,
+        "model_us": 0.399
+      },
+      "breaks_silent": {
+        "instructions": 66,
+        "eighth_cycles": 1140,
+        "model_us": 0.3958
+      },
+      "seq_part_mask": {
+        "instructions": 130,
+        "eighth_cycles": 1105,
+        "model_us": 0.3837
+      },
+      "brk_inc": {
+        "instructions": 63,
+        "eighth_cycles": 1056,
+        "model_us": 0.3667
+      },
+      "plat_cpu2_run": {
+        "instructions": 100,
+        "eighth_cycles": 1015,
+        "model_us": 0.3524
+      },
+      "silent_eligible": {
+        "instructions": 30,
+        "eighth_cycles": 1014,
+        "model_us": 0.3521
+      },
+      "bass_303_accent_makeup": {
+        "instructions": 30,
+        "eighth_cycles": 999,
+        "model_us": 0.3469
+      },
+      "swing_q8": {
+        "instructions": 60,
+        "eighth_cycles": 990,
+        "model_us": 0.3438
+      },
+      "prob_skip": {
+        "instructions": 55,
+        "eighth_cycles": 965,
+        "model_us": 0.3351
+      },
+      "dpart": {
+        "instructions": 84,
+        "eighth_cycles": 960,
+        "model_us": 0.3333
+      },
+      "s1u_h16_put": {
+        "instructions": 117,
+        "eighth_cycles": 954,
+        "model_us": 0.3312
+      },
+      "c1_take_over": {
+        "instructions": 27,
+        "eighth_cycles": 930,
+        "model_us": 0.3229
+      },
+      "runtime_stale_tick": {
+        "instructions": 21,
+        "eighth_cycles": 915,
+        "model_us": 0.3177
+      },
+      "bass_midi_flush": {
+        "instructions": 48,
+        "eighth_cycles": 898,
+        "model_us": 0.3118
+      },
+      "d9_ceil": {
+        "instructions": 48,
+        "eighth_cycles": 880,
+        "model_us": 0.3056
+      },
+      "break_decode_early": {
+        "instructions": 36,
+        "eighth_cycles": 835,
+        "model_us": 0.2899
+      },
+      "seq_clock_waiting": {
+        "instructions": 42,
+        "eighth_cycles": 819,
+        "model_us": 0.2844
+      },
+      "trailing_quiet": {
+        "instructions": 45,
+        "eighth_cycles": 801,
+        "model_us": 0.2781
+      },
+      "drum_midi_hit": {
+        "instructions": 20,
+        "eighth_cycles": 796,
+        "model_us": 0.2764
+      },
+      "engine_bass_preset_pending": {
+        "instructions": 39,
+        "eighth_cycles": 786,
+        "model_us": 0.2729
+      },
+      "drum909_render_engine_st_zeroed": {
+        "instructions": 39,
+        "eighth_cycles": 783,
+        "model_us": 0.2719
+      },
+      "tape_after_fx": {
+        "instructions": 69,
+        "eighth_cycles": 780,
+        "model_us": 0.2708
+      },
+      "tom_trigger": {
+        "instructions": 56,
+        "eighth_cycles": 772,
+        "model_us": 0.2681
+      },
+      "fm1_irq_mask_restore": {
+        "instructions": 65,
+        "eighth_cycles": 770,
+        "model_us": 0.2674
+      },
+      "s1_patch_boundary": {
+        "instructions": 24,
+        "eighth_cycles": 768,
+        "model_us": 0.2667
+      },
+      "dispatch_seq_step": {
+        "instructions": 30,
+        "eighth_cycles": 745,
+        "model_us": 0.2587
+      },
+      "drum808_active": {
+        "instructions": 39,
+        "eighth_cycles": 744,
+        "model_us": 0.2583
+      },
+      "uac_tap": {
+        "instructions": 20,
+        "eighth_cycles": 742,
+        "model_us": 0.2576
+      },
+      "uac_out_mix": {
+        "instructions": 16,
+        "eighth_cycles": 692,
+        "model_us": 0.2403
+      },
+      "fm_expf": {
+        "instructions": 54,
+        "eighth_cycles": 681,
+        "model_us": 0.2365
+      },
+      "s1_part_render": {
+        "instructions": 45,
+        "eighth_cycles": 666,
+        "model_us": 0.2313
+      },
+      "stage_wait": {
+        "instructions": 24,
+        "eighth_cycles": 654,
+        "model_us": 0.2271
+      },
+      "engine_render_next": {
+        "instructions": 21,
+        "eighth_cycles": 642,
+        "model_us": 0.2229
+      },
+      "engine_render_advance": {
+        "instructions": 39,
+        "eighth_cycles": 642,
+        "model_us": 0.2229
+      },
+      "smc_audible_drums": {
+        "instructions": 24,
+        "eighth_cycles": 612,
+        "model_us": 0.2125
+      },
+      "bass_release": {
+        "instructions": 30,
+        "eighth_cycles": 592,
+        "model_us": 0.2056
+      },
+      "perf_sync": {
+        "instructions": 27,
+        "eighth_cycles": 579,
+        "model_us": 0.201
+      },
+      "d9_env_set": {
+        "instructions": 30,
+        "eighth_cycles": 564,
+        "model_us": 0.1958
+      },
+      "fm_minf": {
+        "instructions": 30,
+        "eighth_cycles": 540,
+        "model_us": 0.1875
+      },
+      "bass_preset_boundary": {
+        "instructions": 28,
+        "eighth_cycles": 520,
+        "model_us": 0.1806
+      },
+      "fm1_irq_mask_save": {
+        "instructions": 50,
+        "eighth_cycles": 470,
+        "model_us": 0.1632
+      },
+      "hat_trigger": {
+        "instructions": 35,
+        "eighth_cycles": 469,
+        "model_us": 0.1628
+      },
+      "prepared_serial_plan": {
+        "instructions": 18,
+        "eighth_cycles": 468,
+        "model_us": 0.1625
+      },
+      "bass_slide_midi_off": {
+        "instructions": 24,
+        "eighth_cycles": 460,
+        "model_us": 0.1597
+      },
+      "uac_render_start": {
+        "instructions": 20,
+        "eighth_cycles": 456,
+        "model_us": 0.1583
+      },
+      "voice_active": {
+        "instructions": 21,
+        "eighth_cycles": 453,
+        "model_us": 0.1573
+      },
+      "engine_render_finish": {
+        "instructions": 20,
+        "eighth_cycles": 436,
+        "model_us": 0.1514
+      },
+      "plat_ms": {
+        "instructions": 21,
+        "eighth_cycles": 413,
+        "model_us": 0.1434
+      },
+      "midi_ring_put_note_off": {
+        "instructions": 25,
+        "eighth_cycles": 384,
+        "model_us": 0.1333
+      },
+      "ble_out": {
+        "instructions": 10,
+        "eighth_cycles": 349,
+        "model_us": 0.1212
+      },
+      "arp_engaged": {
+        "instructions": 15,
+        "eighth_cycles": 336,
+        "model_us": 0.1167
+      },
+      "brk_mute_boundary": {
+        "instructions": 12,
+        "eighth_cycles": 333,
+        "model_us": 0.1156
+      },
+      "seq_next_step": {
+        "instructions": 25,
+        "eighth_cycles": 310,
+        "model_us": 0.1076
+      },
+      "fxbus_set_bpm": {
+        "instructions": 14,
+        "eighth_cycles": 282,
+        "model_us": 0.0979
+      },
+      "s_midi": {
+        "instructions": 15,
+        "eighth_cycles": 267,
+        "model_us": 0.0927
+      },
+      "guard_apply": {
+        "instructions": 12,
+        "eighth_cycles": 260,
+        "model_us": 0.0903
+      },
+      "gate_update": {
+        "instructions": 15,
+        "eighth_cycles": 254,
+        "model_us": 0.0882
+      },
+      "d8_expm1": {
+        "instructions": 24,
+        "eighth_cycles": 248,
+        "model_us": 0.0861
+      },
+      "plat_master": {
+        "instructions": 12,
+        "eighth_cycles": 236,
+        "model_us": 0.0819
+      },
+      "d9_biquad_reset": {
+        "instructions": 14,
+        "eighth_cycles": 198,
+        "model_us": 0.0688
+      },
+      "dispatch_seq_break": {
+        "instructions": 10,
+        "eighth_cycles": 196,
+        "model_us": 0.0681
+      },
+      "drum808_clock_slot": {
+        "instructions": 6,
+        "eighth_cycles": 194,
+        "model_us": 0.0674
+      },
+      "d8_midicps": {
+        "instructions": 9,
+        "eighth_cycles": 178,
+        "model_us": 0.0618
+      },
+      "bank_ticks": {
+        "instructions": 14,
+        "eighth_cycles": 174,
+        "model_us": 0.0604
+      },
+      "track_sound": {
+        "instructions": 14,
+        "eighth_cycles": 168,
+        "model_us": 0.0583
+      },
+      "midi_out_event": {
+        "instructions": 10,
+        "eighth_cycles": 162,
+        "model_us": 0.0563
+      },
+      "brk_step_on": {
+        "instructions": 13,
+        "eighth_cycles": 157,
+        "model_us": 0.0545
+      },
+      "midi": {
+        "instructions": 6,
+        "eighth_cycles": 151,
+        "model_us": 0.0524
+      },
+      "d8_pow": {
+        "instructions": 6,
+        "eighth_cycles": 125,
+        "model_us": 0.0434
+      },
+      "plat_cq_unlock": {
+        "instructions": 6,
+        "eighth_cycles": 96,
+        "model_us": 0.0333
+      },
+      "bstep_gate.151": {
+        "instructions": 4,
+        "eighth_cycles": 90,
+        "model_us": 0.0312
+      },
+      "plat_cq_lock": {
+        "instructions": 4,
+        "eighth_cycles": 86,
+        "model_us": 0.0299
+      },
+      "breaks_set_quiet": {
+        "instructions": 7,
+        "eighth_cycles": 82,
+        "model_us": 0.0285
+      },
+      "lane_hz": {
+        "instructions": 4,
+        "eighth_cycles": 68,
+        "model_us": 0.0236
+      },
+      "smc_ble_role_get": {
+        "instructions": 4,
+        "eighth_cycles": 64,
+        "model_us": 0.0222
+      }
+    },
+    {
+      "voice_run_generic": {
+        "instructions": 1032706,
+        "eighth_cycles": 11686804,
+        "model_us": 4057.9181
+      },
+      "s1c_render": {
+        "instructions": 143106,
+        "eighth_cycles": 2010871,
+        "model_us": 698.2191
+      },
+      "finish_room_span": {
+        "instructions": 179920,
+        "eighth_cycles": 1854036,
+        "model_us": 643.7625
+      },
+      "phaser_ch": {
+        "instructions": 119808,
+        "eighth_cycles": 1630208,
+        "model_us": 566.0444
+      },
+      "tom_tick_mode": {
+        "instructions": 124899,
+        "eighth_cycles": 1342299,
+        "model_us": 466.076
+      },
+      "fx_reverb": {
+        "instructions": 134849,
+        "eighth_cycles": 1276328,
+        "model_us": 443.1694
+      },
+      "xl_tick": {
+        "instructions": 82752,
+        "eighth_cycles": 1201152,
+        "model_us": 417.0667
+      },
+      "<unmapped>": {
+        "instructions": 52382,
+        "eighth_cycles": 1047710,
+        "model_us": 363.7882
+      },
+      "fm_sin_pi": {
+        "instructions": 86080,
+        "eighth_cycles": 941500,
+        "model_us": 326.9097
+      },
+      "sd_tick": {
+        "instructions": 73352,
+        "eighth_cycles": 823394,
+        "model_us": 285.9007
+      },
+      "fx_delay": {
+        "instructions": 64983,
+        "eighth_cycles": 800271,
+        "model_us": 277.8719
+      },
+      "bank_block": {
+        "instructions": 75849,
+        "eighth_cycles": 779079,
+        "model_us": 270.5135
+      },
+      "lane_mix": {
+        "instructions": 52218,
+        "eighth_cycles": 691976,
+        "model_us": 240.2694
+      },
+      "s1u_comp_pair_advance": {
+        "instructions": 49551,
+        "eighth_cycles": 664224,
+        "model_us": 230.6333
+      },
+      "cy_combine": {
+        "instructions": 50987,
+        "eighth_cycles": 628819,
+        "model_us": 218.3399
+      },
+      "cy_body": {
+        "instructions": 55124,
+        "eighth_cycles": 602981,
+        "model_us": 209.3684
+      },
+      "bd_tick": {
+        "instructions": 46630,
+        "eighth_cycles": 578556,
+        "model_us": 200.8875
+      },
+      "s1u_ladder": {
+        "instructions": 43008,
+        "eighth_cycles": 577536,
+        "model_us": 200.5333
+      },
+      "s1u_widen_run": {
+        "instructions": 63461,
+        "eighth_cycles": 575840,
+        "model_us": 199.9444
+      },
+      "s1u_lfo_tick": {
+        "instructions": 33792,
+        "eighth_cycles": 548864,
+        "model_us": 190.5778
+      },
+      "s1u_phaser_fixed": {
+        "instructions": 34816,
+        "eighth_cycles": 504832,
+        "model_us": 175.2889
+      },
+      "cy_sustain": {
+        "instructions": 43734,
+        "eighth_cycles": 496026,
+        "model_us": 172.2312
+      },
+      "shape_morph": {
+        "instructions": 27265,
+        "eighth_cycles": 427983,
+        "model_us": 148.6052
+      },
+      "tom_body_run": {
+        "instructions": 32897,
+        "eighth_cycles": 384702,
+        "model_us": 133.5771
+      },
+      "shaper": {
+        "instructions": 23304,
+        "eighth_cycles": 362448,
+        "model_us": 125.85
+      },
+      "s1u_comp_pair_refresh": {
+        "instructions": 23807,
+        "eighth_cycles": 357536,
+        "model_us": 124.1444
+      },
+      "s1u_sin": {
+        "instructions": 33280,
+        "eighth_cycles": 343040,
+        "model_us": 119.1111
+      },
+      "cb_run": {
+        "instructions": 30847,
+        "eighth_cycles": 336328,
+        "model_us": 116.7806
+      },
+      "lane_meter": {
+        "instructions": 24234,
+        "eighth_cycles": 336234,
+        "model_us": 116.7479
+      },
+      "s1u_autopan": {
+        "instructions": 17408,
+        "eighth_cycles": 300032,
+        "model_us": 104.1778
+      },
+      "s1u_h16_get": {
+        "instructions": 27648,
+        "eighth_cycles": 251904,
+        "model_us": 87.4667
+      },
+      "hat_split_gate": {
+        "instructions": 17438,
+        "eighth_cycles": 229610,
+        "model_us": 79.7257
+      },
+      "lfo10_code": {
+        "instructions": 11922,
+        "eighth_cycles": 208190,
+        "model_us": 72.2882
+      },
+      "dl_tap": {
+        "instructions": 13284,
+        "eighth_cycles": 201720,
+        "model_us": 70.0417
+      },
+      "add_glide": {
+        "instructions": 14420,
+        "eighth_cycles": 199764,
+        "model_us": 69.3625
+      },
+      "hat_run_split": {
+        "instructions": 16631,
+        "eighth_cycles": 194468,
+        "model_us": 67.5236
+      },
+      "kit_mono_direct": {
+        "instructions": 10351,
+        "eighth_cycles": 184170,
+        "model_us": 63.9479
+      },
+      "voice_run": {
+        "instructions": 10678,
+        "eighth_cycles": 178367,
+        "model_us": 61.933
+      },
+      "bank_quiet_four": {
+        "instructions": 14903,
+        "eighth_cycles": 171282,
+        "model_us": 59.4729
+      },
+      "s1u_h16_put": {
+        "instructions": 19968,
+        "eighth_cycles": 162816,
+        "model_us": 56.5333
+      },
+      "memcpy": {
+        "instructions": 13366,
+        "eighth_cycles": 161843,
+        "model_us": 56.1955
+      },
+      "hat_split_shell": {
+        "instructions": 14224,
+        "eighth_cycles": 151180,
+        "model_us": 52.4931
+      },
+      "fm1_c1_main": {
+        "instructions": 11420,
+        "eighth_cycles": 140697,
+        "model_us": 48.8531
+      },
+      "d9_tanh": {
+        "instructions": 10042,
+        "eighth_cycles": 138184,
+        "model_us": 47.9806
+      },
+      "s1u_crush_run": {
+        "instructions": 7168,
+        "eighth_cycles": 129024,
+        "model_us": 44.8
+      },
+      "tom_run_generic": {
+        "instructions": 8329,
+        "eighth_cycles": 126566,
+        "model_us": 43.9465
+      },
+      "lfo01_code": {
+        "instructions": 6918,
+        "eighth_cycles": 119786,
+        "model_us": 41.5924
+      },
+      "fx_psin": {
+        "instructions": 9840,
+        "eighth_cycles": 111192,
+        "model_us": 38.6083
+      },
+      "d8_render": {
+        "instructions": 8804,
+        "eighth_cycles": 101675,
+        "model_us": 35.3038
+      },
+      "fm_wrap_pi": {
+        "instructions": 7168,
+        "eighth_cycles": 99840,
+        "model_us": 34.6667
+      },
+      "mix_settled_bass": {
+        "instructions": 8725,
+        "eighth_cycles": 93324,
+        "model_us": 32.4042
+      },
+      "hp1_run": {
+        "instructions": 5632,
+        "eighth_cycles": 89088,
+        "model_us": 30.9333
+      },
+      "bp_set": {
+        "instructions": 4826,
+        "eighth_cycles": 80010,
+        "model_us": 27.7812
+      },
+      "s1u_ladder_a": {
+        "instructions": 6579,
+        "eighth_cycles": 77400,
+        "model_us": 26.875
+      },
+      "fxbus_process_st": {
+        "instructions": 5049,
+        "eighth_cycles": 72678,
+        "model_us": 25.2354
+      },
+      "x0x_glide_block": {
+        "instructions": 1870,
+        "eighth_cycles": 63580,
+        "model_us": 22.0764
+      },
+      "memcmp": {
+        "instructions": 3498,
+        "eighth_cycles": 59130,
+        "model_us": 20.5312
+      },
+      "run_job": {
+        "instructions": 3773,
+        "eighth_cycles": 55268,
+        "model_us": 19.1903
+      },
+      "d8_pan_lanes": {
+        "instructions": 4539,
+        "eighth_cycles": 53958,
+        "model_us": 18.7354
+      },
+      "sat12_store": {
+        "instructions": 4920,
+        "eighth_cycles": 49692,
+        "model_us": 17.2542
+      },
+      "fm_floorf": {
+        "instructions": 4096,
+        "eighth_cycles": 47616,
+        "model_us": 16.5333
+      },
+      "d8_expm1": {
+        "instructions": 3258,
+        "eighth_cycles": 34342,
+        "model_us": 11.9243
+      },
+      "voice_active": {
+        "instructions": 1578,
+        "eighth_cycles": 32636,
+        "model_us": 11.3319
+      },
+      "lfo10": {
+        "instructions": 1024,
+        "eighth_cycles": 24064,
+        "model_us": 8.3556
+      },
+      "fm_exp2_nf": {
+        "instructions": 1309,
+        "eighth_cycles": 15785,
+        "model_us": 5.4809
+      },
+      "cy_run": {
+        "instructions": 1020,
+        "eighth_cycles": 14722,
+        "model_us": 5.1118
+      },
+      "prepared_attack_stable": {
+        "instructions": 864,
+        "eighth_cycles": 11556,
+        "model_us": 4.0125
+      },
+      "fm_exp2f": {
+        "instructions": 748,
+        "eighth_cycles": 10404,
+        "model_us": 3.6125
+      },
+      "s1u_crush_clock": {
+        "instructions": 325,
+        "eighth_cycles": 7735,
+        "model_us": 2.6858
+      },
+      "core2_fx": {
+        "instructions": 471,
+        "eighth_cycles": 6477,
+        "model_us": 2.249
+      },
+      "s1u_comp_coef": {
+        "instructions": 369,
+        "eighth_cycles": 5472,
+        "model_us": 1.9
+      },
+      "mix_targets": {
+        "instructions": 372,
+        "eighth_cycles": 4887,
+        "model_us": 1.6969
+      },
+      "glide_set": {
+        "instructions": 180,
+        "eighth_cycles": 3888,
+        "model_us": 1.35
+      },
+      "bass_render_job": {
+        "instructions": 225,
+        "eighth_cycles": 3681,
+        "model_us": 1.2781
+      },
+      "core2_jobs": {
+        "instructions": 165,
+        "eighth_cycles": 3411,
+        "model_us": 1.1844
+      },
+      "lfo01": {
+        "instructions": 130,
+        "eighth_cycles": 3055,
+        "model_us": 1.0608
+      },
+      "plat_cpu2_sync": {
+        "instructions": 126,
+        "eighth_cycles": 2835,
+        "model_us": 0.9844
+      },
+      "bfx_shape": {
+        "instructions": 138,
+        "eighth_cycles": 2574,
+        "model_us": 0.8938
+      },
+      "arp_params": {
+        "instructions": 180,
+        "eighth_cycles": 2463,
+        "model_us": 0.8552
+      },
+      "original_runtime_render": {
+        "instructions": 141,
+        "eighth_cycles": 2193,
+        "model_us": 0.7615
+      },
+      "fm_log2f": {
+        "instructions": 168,
+        "eighth_cycles": 2076,
+        "model_us": 0.7208
+      },
+      "fm_expf": {
+        "instructions": 162,
+        "eighth_cycles": 2043,
+        "model_us": 0.7094
+      },
+      "mix_808": {
+        "instructions": 138,
+        "eighth_cycles": 2040,
+        "model_us": 0.7083
+      },
+      "mix_gain_factor": {
+        "instructions": 150,
+        "eighth_cycles": 1662,
+        "model_us": 0.5771
+      },
+      "plat_ticks24": {
+        "instructions": 72,
+        "eighth_cycles": 1416,
+        "model_us": 0.4917
+      },
+      "stage_wait": {
+        "instructions": 48,
+        "eighth_cycles": 1308,
+        "model_us": 0.4542
+      },
+      "prepare_voice": {
+        "instructions": 54,
+        "eighth_cycles": 1215,
+        "model_us": 0.4219
+      },
+      "render_backend": {
+        "instructions": 57,
+        "eighth_cycles": 1149,
+        "model_us": 0.399
+      },
+      "job_cost": {
+        "instructions": 51,
+        "eighth_cycles": 1094,
+        "model_us": 0.3799
+      },
+      "silent_eligible": {
+        "instructions": 30,
+        "eighth_cycles": 1014,
+        "model_us": 0.3521
+      },
+      "bass_303_accent_makeup": {
+        "instructions": 30,
+        "eighth_cycles": 999,
+        "model_us": 0.3469
+      },
+      "original_runtime_prepare": {
+        "instructions": 63,
+        "eighth_cycles": 948,
+        "model_us": 0.3292
+      },
+      "drum808_render_st_masked": {
+        "instructions": 63,
+        "eighth_cycles": 930,
+        "model_us": 0.3229
+      },
+      "engine_arp_step_frames": {
+        "instructions": 60,
+        "eighth_cycles": 915,
+        "model_us": 0.3177
+      },
+      "runtime_stale_tick": {
+        "instructions": 21,
+        "eighth_cycles": 915,
+        "model_us": 0.3177
+      },
+      "trailing_quiet": {
+        "instructions": 45,
+        "eighth_cycles": 801,
+        "model_us": 0.2781
+      },
+      "fm_tanhf": {
+        "instructions": 72,
+        "eighth_cycles": 786,
+        "model_us": 0.2729
+      },
+      "engine_bass_preset_pending": {
+        "instructions": 39,
+        "eighth_cycles": 786,
+        "model_us": 0.2729
+      },
+      "fm_tanf": {
+        "instructions": 36,
+        "eighth_cycles": 768,
+        "model_us": 0.2667
+      },
+      "bass_request_snapshot": {
+        "instructions": 57,
+        "eighth_cycles": 765,
+        "model_us": 0.2656
+      },
+      "drum808_active": {
+        "instructions": 39,
+        "eighth_cycles": 744,
+        "model_us": 0.2583
+      },
+      "s1_part_render": {
+        "instructions": 45,
+        "eighth_cycles": 666,
+        "model_us": 0.2313
+      },
+      "runtime_result": {
+        "instructions": 24,
+        "eighth_cycles": 582,
+        "model_us": 0.2021
+      },
+      "seq_part_muted": {
+        "instructions": 33,
+        "eighth_cycles": 507,
+        "model_us": 0.176
+      },
+      "S1Sequencer_setStep": {
+        "instructions": 21,
+        "eighth_cycles": 489,
+        "model_us": 0.1698
+      },
+      "prepared_serial_plan": {
+        "instructions": 18,
+        "eighth_cycles": 468,
+        "model_us": 0.1625
+      },
+      "arp_tempo": {
+        "instructions": 33,
+        "eighth_cycles": 405,
+        "model_us": 0.1406
+      },
+      "arp_engaged": {
+        "instructions": 15,
+        "eighth_cycles": 336,
+        "model_us": 0.1167
+      },
+      "seq_part_mask": {
+        "instructions": 30,
+        "eighth_cycles": 255,
+        "model_us": 0.0885
+      },
+      "seq_tempo": {
+        "instructions": 21,
+        "eighth_cycles": 246,
+        "model_us": 0.0854
+      }
+    }
+  ],
+  "generic": [
+    {
+      "rest_generic": {
+        "instructions": 870289,
+        "eighth_cycles": 9860450,
+        "model_us": 3423.7674
+      }
+    },
+    {
+      "rest_generic": {
+        "instructions": 1032706,
+        "eighth_cycles": 11686804,
+        "model_us": 4057.9181
+      }
+    }
+  ]
+}

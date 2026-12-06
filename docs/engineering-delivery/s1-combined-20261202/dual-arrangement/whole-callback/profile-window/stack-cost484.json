@@ -1,0 +1,53 @@
+{
+  "scope": "strict cost-model only; upper bound on explicit stack traffic, not proven removable",
+  "window": [
+    18185819704,
+    18225531296
+  ],
+  "each_core": [
+    {
+      "stack_frame_or_save_restore": {
+        "count": 2048,
+        "ticks": 138240,
+        "us": 48.0
+      },
+      "other": {
+        "count": 563363,
+        "ticks": 6355449,
+        "us": 2206.753
+      },
+      "explicit_stack_slots": {
+        "count": 84958,
+        "ticks": 879660,
+        "us": 305.438
+      },
+      "unknown": {
+        "count": 219920,
+        "ticks": 2487101,
+        "us": 863.577
+      }
+    },
+    {
+      "stack_frame_or_save_restore": {
+        "count": 2048,
+        "ticks": 138240,
+        "us": 48.0
+      },
+      "other": {
+        "count": 651600,
+        "ticks": 7311046,
+        "us": 2538.558
+      },
+      "explicit_stack_slots": {
+        "count": 85924,
+        "ticks": 888746,
+        "us": 308.592
+      },
+      "unknown": {
+        "count": 293134,
+        "ticks": 3348772,
+        "us": 1162.768
+      }
+    }
+  ]
+}

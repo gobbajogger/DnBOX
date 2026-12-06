@@ -1,0 +1,15 @@
+diff --git a/firmware/src/dsp/s1c/s1c.c b/firmware/src/dsp/s1c/s1c.c
+index 1ae3c6be9..859c1e3de 100644
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -1062,8 +1062,8 @@ static float voice_run_kr(s1c *s, s1c_voice *v)
+ #endif
+     else if (ft == 2) fo = hp2(v->bq, y, v->ka1, v->ka4, v->ka5);
+     else {
+-        float t = y - v->ka4 * v->bq[0] - v->ka5 * v->bq[1];
+-        fo = t * v->ka1 - v->ka1 * v->bq[1];
++        float t = fm_mac_sub(fm_mac_sub(y, v->ka4, v->bq[0]), v->ka5, v->bq[1]);
++        fo = fm_mac_sub(t * v->ka1, v->ka1, v->bq[1]);
+         v->bq[1] = v->bq[0]; v->bq[0] = t;
+     }
+     return fm_mac_add(y, P(FMIX), fo - y);

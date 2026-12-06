@@ -1,0 +1,188 @@
+{
+  "Pro": {
+    "elf_sha256": "a7af6352fb77f064e83edb283b4e2efb4df67c87b59a97f49e20f867f017a01a",
+    "app_flash_free_bytes": 84,
+    "permanent_code_bytes": 51188,
+    "delay_backed_code_bytes": 84816,
+    "pool_margin_bytes": 688,
+    "audio_queue_bytes": 0,
+    "relative_transfer_checks": 6992,
+    "duration_ms": 8500,
+    "phase_ms": 0,
+    "workloads": {
+      "p827-827-directpair": {
+        "room": {
+          "case": "packed-lfo-room8-pro-p827-827-directpair",
+          "peak_us": 12791,
+          "guard": 1,
+          "xruns": 139,
+          "pcm_sha": "b67ce5350744099bd70ec096cd74688efdfb9e863707f1611783638295e99d31",
+          "dma_refill_verified": false,
+          "dma_traced_halves": 671,
+          "dma_scored_halves": 669,
+          "dma_incomplete_refills": 277,
+          "dma_late_refills": 0,
+          "dma_modified_active_banks": 138,
+          "dma_failed_edge_count": 277,
+          "dma_first_failed_edge": 321
+        },
+        "room_and_grouped_noise": {
+          "case": "packed-room-frame-noise-pro-p827-827-directpair",
+          "peak_us": 12656,
+          "guard": 1,
+          "xruns": 107,
+          "pcm_sha": "b0399f9d5c1f8a9e3a28164143c2a6be2d1c8b6117889083ea7bc11324b4179e",
+          "dma_refill_verified": false,
+          "dma_traced_halves": 671,
+          "dma_scored_halves": 669,
+          "dma_incomplete_refills": 212,
+          "dma_late_refills": 0,
+          "dma_modified_active_banks": 105,
+          "dma_failed_edge_count": 212,
+          "dma_first_failed_edge": 321
+        }
+      },
+      "p657-900-directpair": {
+        "room": {
+          "case": "packed-lfo-room8-pro-p657-900-directpair",
+          "peak_us": 12895,
+          "guard": 1,
+          "xruns": 153,
+          "pcm_sha": "1ad3ca84003250859b105a2dbf4832fc37a4c908ea0d89720bcfdccb103e13d8",
+          "dma_refill_verified": false,
+          "dma_traced_halves": 671,
+          "dma_scored_halves": 669,
+          "dma_incomplete_refills": 306,
+          "dma_late_refills": 0,
+          "dma_modified_active_banks": 153,
+          "dma_failed_edge_count": 306,
+          "dma_first_failed_edge": 322
+        },
+        "room_and_grouped_noise": {
+          "case": "packed-room-frame-noise-pro-p657-900-directpair",
+          "peak_us": 12884,
+          "guard": 1,
+          "xruns": 154,
+          "pcm_sha": "9f5c1b32a31bf5b1d9f73a5c4722682c3bcd8da6f893a1e44d8873fdb5861d5a",
+          "dma_refill_verified": false,
+          "dma_traced_halves": 671,
+          "dma_scored_halves": 669,
+          "dma_incomplete_refills": 306,
+          "dma_late_refills": 0,
+          "dma_modified_active_banks": 153,
+          "dma_failed_edge_count": 306,
+          "dma_first_failed_edge": 322
+        }
+      },
+      "p827-chi": {
+        "room": {
+          "case": "packed-lfo-room8-pro-p827-chi",
+          "peak_us": 10164,
+          "guard": 0,
+          "xruns": 0,
+          "pcm_sha": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+          "dma_refill_verified": true,
+          "dma_traced_halves": 673,
+          "dma_scored_halves": 671,
+          "dma_incomplete_refills": 0,
+          "dma_late_refills": 0,
+          "dma_modified_active_banks": 0,
+          "dma_failed_edge_count": 0,
+          "dma_first_failed_edge": null
+        },
+        "room_and_grouped_noise": {
+          "case": "packed-room-frame-noise-pro-p827-chi",
+          "peak_us": 10141,
+          "guard": 0,
+          "xruns": 0,
+          "pcm_sha": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+          "dma_refill_verified": true,
+          "dma_traced_halves": 673,
+          "dma_scored_halves": 671,
+          "dma_incomplete_refills": 0,
+          "dma_late_refills": 0,
+          "dma_modified_active_banks": 0,
+          "dma_failed_edge_count": 0,
+          "dma_first_failed_edge": null
+        }
+      }
+    }
+  },
+  "Elite": {
+    "elf_sha256": "b425f96eaac59b45a0de213bc6500e930f888eb79b15ab60afc51d89bd172342",
+    "app_flash_free_bytes": 76,
+    "permanent_code_bytes": 51188,
+    "delay_backed_code_bytes": 84816,
+    "pool_margin_bytes": 688,
+    "audio_queue_bytes": 0,
+    "relative_transfer_checks": 6992,
+    "duration_ms": 8500,
+    "phase_ms": 0,
+    "workloads": {
+      "p827-827-directpair": {
+        "room": {
+          "case": "packed-lfo-room8-elite-p827-827-directpair",
+          "peak_us": 12765,
+          "guard": 1,
+          "xruns": 138,
+          "pcm_sha": "56df10df37f7482124fc8e1212d35727377c238852b10d4cdc94da843f105d16",
+          "dma_refill_verified": false,
+          "dma_traced_halves": 671,
+          "dma_scored_halves": 669,
+          "dma_incomplete_refills": 275,
+          "dma_late_refills": 0,
+          "dma_modified_active_banks": 137,
+          "dma_failed_edge_count": 275,
+          "dma_first_failed_edge": 321
+        },
+        "room_and_grouped_noise": {
+          "case": "packed-room-frame-noise-elite-p827-827-directpair",
+          "peak_us": 12679,
+          "guard": 1,
+          "xruns": 106,
+          "pcm_sha": "e325e044b3d3a3b54cb0e885541050deb5fe57d63b081a5eed290f8364389fe7",
+          "dma_refill_verified": false,
+          "dma_traced_halves": 671,
+          "dma_scored_halves": 669,
+          "dma_incomplete_refills": 212,
+          "dma_late_refills": 0,
+          "dma_modified_active_banks": 106,
+          "dma_failed_edge_count": 212,
+          "dma_first_failed_edge": 321
+        }
+      },
+      "p827-chi": {
+        "room": {
+          "case": "packed-lfo-room8-elite-p827-chi",
+          "peak_us": 10211,
+          "guard": 0,
+          "xruns": 0,
+          "pcm_sha": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+          "dma_refill_verified": true,
+          "dma_traced_halves": 673,
+          "dma_scored_halves": 671,
+          "dma_incomplete_refills": 0,
+          "dma_late_refills": 0,
+          "dma_modified_active_banks": 0,
+          "dma_failed_edge_count": 0,
+          "dma_first_failed_edge": null
+        },
+        "room_and_grouped_noise": {
+          "case": "packed-room-frame-noise-elite-p827-chi",
+          "peak_us": 10152,
+          "guard": 0,
+          "xruns": 0,
+          "pcm_sha": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+          "dma_refill_verified": true,
+          "dma_traced_halves": 673,
+          "dma_scored_halves": 671,
+          "dma_incomplete_refills": 0,
+          "dma_late_refills": 0,
+          "dma_modified_active_banks": 0,
+          "dma_failed_edge_count": 0,
+          "dma_first_failed_edge": null
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "control": {
+    "pair_key": "Pro:#867/#900:seeded-scheduler-20-v-24",
+    "logical_callback": 164,
+    "event_anchor": "held workload, aligned logical callback",
+    "physical_edge": 218,
+    "capture_complete": true,
+    "coverage_at_flip_bytes": 4096,
+    "active_bank_write": false,
+    "guard": true,
+    "stages_ns_from_flip": {"mix_complete": -689800}
+  },
+  "candidate": {
+    "pair_key": "Pro:#867/#900:seeded-scheduler-20-v-24",
+    "logical_callback": 164,
+    "event_anchor": "held workload, aligned logical callback",
+    "physical_edge": 218,
+    "capture_complete": true,
+    "coverage_at_flip_bytes": 2048,
+    "active_bank_write": true,
+    "guard": true,
+    "stages_ns_from_flip": {"mix_complete": -514400}
+  }
+}

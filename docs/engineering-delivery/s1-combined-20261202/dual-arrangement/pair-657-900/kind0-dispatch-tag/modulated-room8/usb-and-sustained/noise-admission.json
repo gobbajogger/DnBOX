@@ -1,0 +1,46 @@
+{
+  "window_eighth_cycles": [
+    14400000000,
+    14700000000
+  ],
+  "model": "Pro",
+  "workload": "dual #827",
+  "builds": {
+    "room_and_grouped_noise": {
+      "function_entry": "0x01c0ef46",
+      "lookup_call_site": "0x01c0ef76",
+      "frame_group_calls": [
+        2048,
+        2048
+      ],
+      "noise_lookup_calls": [
+        2048,
+        2048
+      ],
+      "same_image_unchanged": {
+        "dac.s16le": "b0399f9d5c1f8a9e3a28164143c2a6be2d1c8b6117889083ea7bc11324b4179e",
+        "dma.jsonl": "b3b4895d53208742eb0a5c9a2f62d8ed8ab49c2918a9304dd7403b631b6800d1",
+        "flash.bin": "f575ee6d31f69aa0a22f588257274da99977b4c689d2cd533f9af56208ff0468",
+        "ram.bin": "04511bc9782dd771659b09265a1b43752857738dd0aac29e49f048622d509ccc"
+      }
+    },
+    "room": {
+      "function_entry": "0x01c0ef46",
+      "lookup_call_site": "0x01c0fa78",
+      "frame_group_calls": [
+        2528,
+        2516
+      ],
+      "noise_lookup_calls": [
+        15168,
+        15096
+      ],
+      "same_image_unchanged": {
+        "dac.s16le": "b67ce5350744099bd70ec096cd74688efdfb9e863707f1611783638295e99d31",
+        "dma.jsonl": "95c12d8d1e905b328cd35454b34fb2a96458463b714afbb2b13636c6950f2764",
+        "flash.bin": "7c5388cbe9ac92615843d6b390efa3e966a2e8e54523240877346c263a06bbc5",
+        "ram.bin": "432bdf9b81a845e0372b4a87e702d336889e43f2eda27223e104633994d37149"
+      }
+    }
+  }
+}

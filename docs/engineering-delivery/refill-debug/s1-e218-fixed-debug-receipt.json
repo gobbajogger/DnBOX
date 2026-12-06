@@ -1,0 +1,34 @@
+{
+  "identical_artifacts": {
+    "dma.jsonl": "921d00deb6f6bf08061e13981796aa3fd3a05ef552865b95437c14805a565bce",
+    "flash.bin": "e0117f411167e8a05a1d1af5587608ce722efadfa9602783e58f806863c62a8b",
+    "pcm.raw": "48551abc347e1e9aa19df19da296c43beeb619677ee00231b000b22c44e7161e",
+    "ram": "99a30d88d840b01275e38795547829c49d28968eded0af3ec4203fcc2857033f",
+    "route.trace": "ae7030340833ec73d8f2d8053d932d6462d041d183aba4d2e0a9b7627ce8e148",
+    "run.fwsc": "ecb4219e27f16a8bd2baf0cddf4cbde12de63d076e54bcc6420a488e154a4f0e"
+  },
+  "inclusive_s1_B_service_ticks": 10705167,
+  "peer_service_ticks": 14271276,
+  "remaining_inside_s1_B_ticks": 1803691,
+  "scope_core": 1,
+  "scopes": {
+    "generic_voice": {
+      "calls": 256,
+      "service_ticks": 5382978,
+      "xip_ticks": 45600
+    },
+    "phaser_fixed": {
+      "calls": 256,
+      "service_ticks": 1579231,
+      "xip_ticks": 0
+    },
+    "room_tail": {
+      "calls": 32,
+      "service_ticks": 1939267,
+      "xip_ticks": 0
+    }
+  },
+  "unattributed_ticks": 5369800,
+  "window_end_tick": 29740186269,
+  "window_start_tick": 29725393583
+}

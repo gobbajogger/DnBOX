@@ -64,7 +64,7 @@ static inline int original_sound_is_performance(unsigned kind, unsigned paramete
  * This stores a patch, not arbitrary AU floats or live voice/history state.
  * Every cell argument points to 32 accessible bytes. Source/output may alias;
  * failed validation or preparation leaves the destination unchanged. */
-static inline unsigned original_sound_kind_from_id(uint32_t engine)
+static inline __attribute__((always_inline)) unsigned original_sound_kind_from_id(uint32_t engine)
 {
     if (engine == ORIGINAL_SOUND_MIAMI_ID) return ORIGINAL_SOUND_MIAMI;
     if (engine == ORIGINAL_SOUND_JUNO_ID) return ORIGINAL_SOUND_JUNO;

@@ -1,0 +1,10 @@
+2e160ca51aa9d1ee5f006d539ee63f5d7ffe0ba1bc23aee16dcb95b1f7758a8b  samplegroup/build/nightly-direct-pro/smk37/x0x.elf
+29f7b62496eb7cc1d53d31c695e8c14114d887512abeab3f5b758509a763f1d3  samplegroup-pro-p867-900-directpair/run.fwsc
+7cd2b18478f8a7f6180de54252b7a55e9b479a241a58341912d9f1ee60f7e83e  samplegroup-pro-p867-900-directpair/flash.bin
+d5e1480fab541de9fd3ab3f664828d6a8a1e38718942ca54d1aee9475c7ba721  samplegroup-pro-p867-900-directpair/witness-0-8500/dma.jsonl
+18d6bc986a9bfab364a1eb03ce38ea806bef738ff188198b265db6a09b0c03c9  phasermac/build/nightly-direct-pro/smk37/x0x.elf
+9dfa5b7e7d4b5825b50127052ae554ef20620bcf98a4680f5ea28e52195c8ca1  phasermac-pro-p867-900-directpair/run.fwsc
+f16d63be2efb400c741ec67b5a4e047fe5c0491de981c7a0dc4712052cd13e5c  phasermac-pro-p867-900-directpair/flash.bin
+41578d81ecff439503d9ca1c8517b6664c55b4cae315f9b222f42d77e13d0f75  phasermac-pro-p867-900-directpair/witness-0-8500/dma.jsonl
+75c5b2c4f69fd0017850723ae7cd2d80ee206309480712a4de068a0a1ad06b36  c1-wait-probe/original
+d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43  s1-906.pack

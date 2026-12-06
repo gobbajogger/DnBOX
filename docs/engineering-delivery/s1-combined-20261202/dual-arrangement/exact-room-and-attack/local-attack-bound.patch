@@ -1,0 +1,23 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -2883,6 +2883,20 @@
+ {
+     /* Upper bound on the increase even if the two-rounding MAC always rounds up.
+      * Threshold-near spans use the edge renderer at each original sample. */
++#if DNBOX_DIAG_S1_ATTACK_LOCAL_BOUND
++    const float a=env->a, y=env->y;
++    if (env->mode == E_ATK && a>=0.5f && a<=1.0f &&
++        y>=0.5f && y<=0.9899f && frames<=256u) {
++        /* For a fixed target of 1, T(y)=round(round(a*y)+(1-a)) is
++         * monotone. If the first step moves down it cannot reverse.
++         * Otherwise all later increments are at most (1-a)*(1-y)
++         * plus two binary32 roundings. Both complements are exact
++         * in this range. Reserve 2^-22 per step and keep the existing
++         * 0.9899 cutoff to cover rounding of this upper bound itself. */
++        const float step=(1.0f-a)*(1.0f-y)+0x1p-22f;
++        return y+step*(float)frames<=0.9899f;
++    }
++#endif
+     return env->mode == E_DEC ||
+            (env->mode == E_ATK && env->a >= 0.0f && env->a <= 1.0f &&
+             env->y + (1.0f - env->a + 0x1p-23f) * (float)frames <= 0.9899f);

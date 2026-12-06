@@ -1,0 +1,101 @@
+--- a/crates/fm1-core/src/lib.rs
++++ b/crates/fm1-core/src/lib.rs
+@@ -117,7 +117,7 @@
+     #[inline(always)]
+     fn fetch_cost(&mut self, _pc: u32) {}
+     /// Passive observer at the instruction boundary; no effect on emulated state or time.
+-    fn trace_span_boundary(&mut self, _pc: u32, _rets: u32, _sp: u32) {}
++    fn trace_span_boundary(&mut self, _pc: u32, _rets: u32, _sp: u32, _arg0: u32) {}
+ }
+ 
+ /// The RAM from `pc` to its end, when the bus can show it (its JIT memory map), and pc is in it.
+@@ -968,7 +968,7 @@
+                 if !(careful || op.careful) {
+                     // plain micro-op: cannot start or end a pair, block or loop
+                     if COST {
+-                        bus.trace_span_boundary(pc, self.rets, self.sp);
++                        bus.trace_span_boundary(pc, self.rets, self.sp, self.regs[0]);
+                         bus.fetch_cost(pc);
+                     }
+                     pc = self.exec_fast(bus, op.fast, next_pc).unwrap_or(next_pc);
+@@ -980,7 +980,7 @@
+                 } else {
+                     sync!();
+                     if COST {
+-                        bus.trace_span_boundary(pc, self.rets, self.sp);
++                        bus.trace_span_boundary(pc, self.rets, self.sp, self.regs[0]);
+                         bus.fetch_cost(pc);
+                     }
+                     // (it counts what it runs in insn_count itself; a swapped pair is two)
+@@ -1499,7 +1499,7 @@
+         let slot = self.fetch(bus)?;
+         let (fast, len) = (self.icache[slot].fast, self.icache[slot].len);
+         let named = self.icache_x[slot].map(|x| (x.entry.name, x.win));
+-        bus.trace_span_boundary(pc, self.rets, self.sp);
++        bus.trace_span_boundary(pc, self.rets, self.sp, self.regs[0]);
+         bus.fetch_cost(pc);
+         self.step_one(bus)?;
+         let taken = self.pc != pc + len as u32;
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -28,7 +28,7 @@
+ pub mod script;
+ pub mod dnbox_dma;
+ #[derive(Clone, Copy)]
+-struct OpenSpan { pc: u32, rets: u32, sp: u32, wall: u64, service: u64, flash: u64 }
++struct OpenSpan { pc: u32, rets: u32, sp: u32, arg0: u32, wall: u64, service: u64, flash: u64 }
+ struct TimingWatch {
+     spans: std::collections::BTreeSet<(usize, u32)>,
+     open: [Option<OpenSpan>; 2],
+@@ -68,21 +68,21 @@
+         self.windows.iter().any(|&(begin,end)| begin <= now && now < end)
+     }
+ 
+-    fn span_boundary(&mut self, now: u64, core: usize, pc: u32, rets: u32, sp: u32) {
++    fn span_boundary(&mut self, now: u64, core: usize, pc: u32, rets: u32, sp: u32, arg0: u32) {
+         let service = self.core1_service + self.xip_service[1];
+         if let Some(frame) = self.open[core] {
+             if frame.rets == pc && frame.sp == sp {
+                 self.open[core] = None;
+-                eprintln!("span {} {:08x} {} {} {} {} {}",
++                eprintln!("span {} {:08x} {} {} {} {} {} {}",
+                           core, frame.pc, frame.wall, now, service - frame.service,
+-                          self.xip_service[core] - frame.flash, u8::from(self.active(now)));
++                          self.xip_service[core] - frame.flash, u8::from(self.active(now)), frame.arg0);
+             }
+         }
+         if self.active(now) && self.spans.contains(&(core, pc)) {
+             if self.open[core].is_some() {
+                 eprintln!("span-overlap {} {:08x} {}", core, pc, now);
+             } else {
+-                self.open[core] = Some(OpenSpan {pc, rets, sp, wall: now, service,
++                self.open[core] = Some(OpenSpan {pc, rets, sp, arg0, wall: now, service,
+                                                 flash: self.xip_service[core]});
+             }
+         }
+@@ -1390,10 +1390,10 @@
+     }
+ 
+     #[inline(always)]
+-    fn trace_span_boundary(&mut self, pc: u32, rets: u32, sp: u32) {
++    fn trace_span_boundary(&mut self, pc: u32, rets: u32, sp: u32, arg0: u32) {
+         if let Some(watch) = self.dnbox_timing_watch.as_mut() {
+             if !watch.spans.is_empty() {
+-                watch.span_boundary(self.periph.cycles, self.core1_charging as usize, pc, rets, sp);
++                watch.span_boundary(self.periph.cycles, self.core1_charging as usize, pc, rets, sp, arg0);
+             }
+         }
+     }
+--- a/crates/fm1-soc/src/machine.rs
++++ b/crates/fm1-soc/src/machine.rs
+@@ -91,8 +91,8 @@
+         self.budget = self.budget.saturating_sub(1 + stall);
+         self.budget == 0
+     }
+-    fn trace_span_boundary(&mut self, pc: u32, rets: u32, sp: u32) {
+-        fm1_core::Bus::trace_span_boundary(&mut *self.soc, pc, rets, sp);
++    fn trace_span_boundary(&mut self, pc: u32, rets: u32, sp: u32, arg0: u32) {
++        fm1_core::Bus::trace_span_boundary(&mut *self.soc, pc, rets, sp, arg0);
+     }
+     fn fetch_cost(&mut self, pc: u32) {
+         fm1_core::Bus::fetch_cost(&mut *self.soc, pc);

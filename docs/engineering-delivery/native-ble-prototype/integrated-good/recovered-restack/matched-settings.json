@@ -1,0 +1,100 @@
+{
+  "profile_prefix": "realtime-direct",
+  "units": {
+    "chicago_drive": [
+      "-Oz"
+    ],
+    "drum808": [
+      "-fno-unroll-loops",
+      "-Oz"
+    ],
+    "drum909": [
+      "-Oz",
+      "-fno-jump-tables"
+    ],
+    "original_chicago_backend": [
+      "-Oz"
+    ],
+    "breaks": [
+      "-Oz"
+    ],
+    "master": [
+      "-fno-jump-tables",
+      "-Oz"
+    ],
+    "s1u": [
+      "-fno-jump-tables"
+    ],
+    "s1c": [
+      "-fno-unroll-loops"
+    ],
+    "engine": [
+      "-fno-unroll-loops",
+      "-Oz"
+    ],
+    "fxbus": [
+      "-Oz",
+      "-fno-jump-tables"
+    ],
+    "chicago_program": [
+      "-Oz",
+      "-fno-jump-tables"
+    ],
+    "chicago_tuning": [
+      "-Oz",
+      "-fno-jump-tables"
+    ],
+    "miami_program": [
+      "-Oz",
+      "-fno-jump-tables"
+    ],
+    "miami_startup": [
+      "-Oz",
+      "-fno-jump-tables"
+    ],
+    "state_codec": [
+      "-Oz",
+      "-fno-jump-tables"
+    ],
+    "s1pack": [
+      "-Oz",
+      "-fno-jump-tables"
+    ],
+    "original_sound": [
+      "-Oz",
+      "-fno-jump-tables"
+    ],
+    "x0x": [
+      "-fno-jump-tables"
+    ]
+  },
+  "additional_cold_units": [
+    "chicago_control_owner",
+    "chicago_key_admission",
+    "chicago_program_output",
+    "chicago_voice_snapshot",
+    "engine_events",
+    "chicago_scheduler",
+    "dnbx_s1_envelope",
+    "chicago_voice_owner",
+    "chicago_program",
+    "chicago_tuning",
+    "chicago_arp_control",
+    "chicago_allocator",
+    "chicago_selector",
+    "chicago_note_context",
+    "miami_geometry",
+    "miami_note_context",
+    "miami_pitch",
+    "miami_program",
+    "miami_startup",
+    "miami_voice_owner",
+    "miami_control_owner",
+    "miami_voice_snapshot",
+    "state_codec",
+    "s1pack",
+    "s1c_front",
+    "s1c_part",
+    "original_sound"
+  ]
+}

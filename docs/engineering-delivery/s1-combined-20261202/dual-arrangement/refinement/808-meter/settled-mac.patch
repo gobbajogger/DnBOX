@@ -1,0 +1,30 @@
+--- a/firmware/src/dsp/drum808.c
++++ b/firmware/src/dsp/drum808.c
+@@ -2899,8 +2899,13 @@
+                     float peak = 0.0f;
+                     for (i = 0; i < m; i++) {
+                         const float b = buf[i], level = fm_fabsf(b);
++#if DNBOX_DIAG_D8_SETTLED_MAC
++                        dry[i] = fm_mac_add(dry[i], b, kl);
++                        dry_r[i] = fm_mac_add(dry_r[i], b, kr);
++#else
+                         dry[i] += b * kl;
+                         dry_r[i] += b * kr;
++#endif
+                         if (level > peak) peak = level;
+                     }
+                     l->now = peak;
+@@ -2910,8 +2915,13 @@
+ #endif
+                 for (i = 0; i < m; i++) {
+                     const float b = buf[i];
++#if DNBOX_DIAG_D8_SETTLED_MAC
++                    dry[i] = fm_mac_add(dry[i], b, kl);
++                    dry_r[i] = fm_mac_add(dry_r[i], b, kr);
++#else
+                     dry[i] += b * kl;
+                     dry_r[i] += b * kr;
++#endif
+                 }
+             } else
+                 for (i = 0; i < m; i++) {

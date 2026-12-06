@@ -1,0 +1,11 @@
+45e6f7e6d44ca12686dd2898fc9a751b5761cf7e24717acbf623efa6e1c4a8d5  ../emu/target/release/fm1-live
+d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43  ../s1-906.pack
+93be791675847d2f6480aadc98db7fc0fd9a462fefb4acbea377088dfbd90873  ../forced6inline/build/nightly-direct-pro/smk37/x0x.elf
+b3e5349a336d2b56652e873d8e2a7f2667d6c14f4bcc9f6b8d808b28d1546ea1  ../forced6inline-pro-p867-900-directpair/run.fwsc
+ac5059fc45728a1a09844070b4937b56fbf9831c63e4197aee1b6e190c5ccc2c  ../forced6inline-pro-p867-900-directpair/flash.bin
+73337e97ecefdd376f8c5ca1783c99bc4e0915bc72dc24697570d0a558448f3c  ../framekr/build/nightly-direct-pro/smk37/x0x.elf
+bc31b85eed05790fad853021746833587d63cd94a974672c3bdcf037635c7f51  ../framekr6/build/nightly-direct-pro/smk37/x0x.elf
+ac98c55fdab1ce9ac5385dde0aac104a4488f8eca54dbef2cdd404afb0aee4c0  ../framekr-pro-p867-900-directpair/run.fwsc
+0b754d9e25f2b70b4453351501e785ce5a32c47287c3ee072f10db41c0ed59c7  ../framekr-pro-p867-900-directpair/flash.bin
+7a1239b5a56eca312121ace10d78280280fae9c3d80139ec813424884ce53dec  ../framekr6-pro-p867-900-directpair/run.fwsc
+daa9a83a06739d195bb21e737b6017131c261d76c898d4b695c3d74c177e9c5d  ../framekr6-pro-p867-900-directpair/flash.bin

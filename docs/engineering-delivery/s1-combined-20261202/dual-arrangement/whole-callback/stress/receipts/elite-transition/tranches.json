@@ -1,0 +1,72 @@
+[
+  {
+    "window": "sustained_hold",
+    "start_ms": 4550,
+    "end_ms": 5500,
+    "scored": 82,
+    "independently_failed": 82
+  },
+  {
+    "window": "sustained_restored",
+    "start_ms": 7600,
+    "end_ms": 8400,
+    "scored": 69,
+    "independently_failed": 69
+  },
+  {
+    "window": "release_1",
+    "start_ms": 5650,
+    "end_ms": 5746,
+    "scored": 9,
+    "independently_failed": 9
+  },
+  {
+    "window": "retrigger_1",
+    "start_ms": 5746,
+    "end_ms": 5831,
+    "scored": 7,
+    "independently_failed": 7
+  },
+  {
+    "window": "release_2",
+    "start_ms": 6250,
+    "end_ms": 6346,
+    "scored": 8,
+    "independently_failed": 8
+  },
+  {
+    "window": "retrigger_2",
+    "start_ms": 6346,
+    "end_ms": 6431,
+    "scored": 8,
+    "independently_failed": 8
+  },
+  {
+    "window": "release_3",
+    "start_ms": 6900,
+    "end_ms": 6996,
+    "scored": 8,
+    "independently_failed": 8
+  },
+  {
+    "window": "retrigger_3",
+    "start_ms": 6996,
+    "end_ms": 7081,
+    "scored": 8,
+    "independently_failed": 8
+  },
+  {
+    "window": "release_4",
+    "start_ms": 7350,
+    "end_ms": 7446,
+    "scored": 8,
+    "independently_failed": 8
+  },
+  {
+    "window": "retrigger_4",
+    "start_ms": 7446,
+    "end_ms": 7531,
+    "scored": 7,
+    "independently_failed": 7
+  }
+]

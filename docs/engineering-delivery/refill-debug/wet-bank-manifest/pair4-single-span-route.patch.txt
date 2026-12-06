@@ -1,0 +1,37 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -429,6 +429,7 @@
+ }
+ 
+ mod dnbox_scope_window;
++mod dnbox_pair4_route;
+ fn dnbox_stage_scope() -> &'static Option<dnbox_scope_window::ScopeWindow> {
+     static W: std::sync::OnceLock<Option<dnbox_scope_window::ScopeWindow>> = std::sync::OnceLock::new();
+     W.get_or_init(|| std::env::var("FM1_DNBOX_STAGE_WINDOW").ok()
+@@ -1458,6 +1459,15 @@
+             }
+         }
+         if pc == 0x0200d12c { return mask; }
++        static PAIR4: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++        if *PAIR4.get_or_init(|| std::env::var("FM1_DNBOX_PAIR4_SECOND_SPAN").as_deref() == Ok("1")) {
++            let r = |x| self.ram.read32(x - RAM_BASE);
++            let (cb, busy, frame, job) = (r(0x01c7c0dc), r(0x01c7c0e8), r(0x01c3b868), r(0x01c3b8f0));
++            if let Some(new) = dnbox_pair4_route::choose(self.core1_charging, pc, cb, busy, frame, job, mask) {
++                eprintln!("dnbox-pair4-intervention,{},{pc:08x},{cb},{frame},{job},{mask},{new}", self.periph.cycles);
++                return new;
++            }
++        }
+         static OLD: std::sync::OnceLock<Option<u32>> = std::sync::OnceLock::new();
+         let Some(expected) = *OLD.get_or_init(|| {
+             let m=std::env::var("FM1_DNBOX_909_ONSET_SWAP").ok()?.parse::<u32>().ok()?;
+--- /dev/null
++++ b/crates/fm1-soc/src/dnbox_pair4_route.rs
+@@ -0,0 +1,8 @@
++// A single emulator diagnostic for the separately pinned Pro #419/#826 fixture.
++// No change to guest firmware, flash or the firmware's saved scheduler policy.
++pub(crate) fn choose(peer: bool, pc: u32, callback: u32, in_audio: u32,
++                     frame: u32, job: u32, mask: u32) -> Option<u32> {
++    (!peer && matches!(pc, 0x0200d130 | 0x01c14fb0) && callback == 361
++        && in_audio == 1 && frame == 185088 && job == 1048064 && mask == 10)
++        .then_some(6)
++}

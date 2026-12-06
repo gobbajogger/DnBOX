@@ -1,0 +1,60 @@
+{
+  "callbacks": 493,
+  "first_bank_incomplete": 176,
+  "long_spans": 353,
+  "positive_readiness_diff": 342,
+  "median_us": 256.3899999999994,
+  "still_late_if_B_at_A_mix": 158,
+  "worst": {
+    "seq": 378,
+    "deadline_ms": 5098.7592059027775,
+    "covered_bytes": 2048,
+    "retired_active_write": false,
+    "last_us": 13376,
+    "reported_at_us": 13376.694,
+    "spans": [
+      {
+        "frames": 184,
+        "begin": 72.736,
+        "offset": 0,
+        "mix_0": 72.787,
+        "mask": 10,
+        "mix_1": 812.411,
+        "mix_2": 1275.957,
+        "bass_A": 3756.031,
+        "mix_3": 3781.082,
+        "bass_B": 4227.024,
+        "mix_4": 4243.141,
+        "tail_done": 4652.607
+      },
+      {
+        "frames": 72,
+        "begin": 4929.508,
+        "offset": 0,
+        "mix_0": 4929.559,
+        "mask": 10,
+        "mix_1": 5282.109,
+        "mix_2": 5540.511,
+        "bass_A": 6464.806,
+        "mix_3": 6477.615,
+        "bass_B": 6708.989,
+        "mix_4": 6717.051,
+        "tail_done": 6887.235
+      },
+      {
+        "frames": 256,
+        "begin": 6988.886,
+        "offset": 0,
+        "mix_0": 6988.938,
+        "mask": 10,
+        "mix_1": 8060.524,
+        "mix_2": 8681.75,
+        "bass_A": 12132.134,
+        "mix_3": 12156.424,
+        "bass_B": 12772.804,
+        "mix_4": 12788.922,
+        "tail_done": 13334.474
+      }
+    ]
+  }
+}

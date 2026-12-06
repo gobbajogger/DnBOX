@@ -1,0 +1,63 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -3406,6 +3406,42 @@
+ static unsigned s1c_glide_fixed_frames;
+ #endif
+ #endif
++#if DNBOX_DIAG_S1_GENERIC_ATTACK_FOLD && S1_GENERIC_MORPH_CACHE
++/* Render-entry only. Keep the span proof's local registers out of the
++ * long-lived render frame and leave the generic sample kernel untouched. */
++static X0X_COLD __attribute__((noinline)) void generic_prepare_envelopes(
++    s1c *s, float c1, float c2, unsigned n)
++{
++    const float as = P(AS), fs = P(FS);
++    const int fixed_env = stable_float_equal(as, fm_mac_add(c1 * s->t[AS], c2, as)) &&
++                          stable_float_equal(fs, fm_mac_add(c1 * s->t[FS], c2, fs));
++    for (unsigned j = 0; j < S1C_VOICES; ++j) {
++        s1c_voice *v = &s->v[j];
++        v->fold_stage = 0;
++        /* No in-render sequencer; a held voice in decay has no mode
++         * edge before the next span. Match its two original recurrences. */
++        if (fixed_env && v->stage == 1 && v->gate == 1.0f &&
++            v->ea.prev == 1.0f && v->ef.prev == 1.0f &&
++            v->ea.mode == E_DEC && v->ef.mode == E_DEC) {
++            v->amp_drive = (1.0f - v->ea.a) * as;
++            v->filter_drive = (1.0f - v->ef.a) * fs;
++            v->fold_stage = 3;
++        }
++        else if (n >= 128u && n <= 256u && v->stage == 1 && v->gate == 1.0f &&
++                 v->ea.prev == 1.0f && v->ef.prev == 1.0f &&
++                 v->ea.mode == E_ATK && v->ef.mode == E_ATK &&
++                 v->ea.y >= 0.0f && v->ef.y >= 0.0f &&
++                 prepared_attack_stable(&v->ea, n) && prepared_attack_stable(&v->ef, n)) {
++            /* Both attacks have a constant target of 1, independent of
++             * sustain smoothing. The span bound excludes either
++             * threshold edge; keep the two original recurrences. */
++            v->amp_drive = 1.0f - v->ea.a;
++            v->filter_drive = 1.0f - v->ef.a;
++            v->fold_stage = 3;
++        }
++    }
++}
++#endif
+ FM1_RENDER_CODE(s1c_render) void s1c_render(s1c *s, float *outl, float *outr, unsigned n)
+ {
+     unsigned f, i;
+@@ -3494,6 +3530,9 @@
+             stable_float_equal(sc, fm_mac_add(c1 * s->t[PITCH_SCALE], c2, sc)) &&
+             stable_float_equal(de, fm_mac_add(c1 * s->t[DET2], c2, de)))
+             s->prepared_voice.mode_flags |= 0x80000000u;
++#if DNBOX_DIAG_S1_GENERIC_ATTACK_FOLD
++        FM1_XIP_ENTRY(generic_prepare_envelopes)(s, c1, c2, n);
++#else
+         const float as = P(AS), fs = P(FS);
+         const int fixed_env = stable_float_equal(as, fm_mac_add(c1 * s->t[AS], c2, as)) &&
+                               stable_float_equal(fs, fm_mac_add(c1 * s->t[FS], c2, fs));
+@@ -3510,6 +3549,7 @@
+                 v->fold_stage = 3;
+             }
+         }
++#endif
+         morph_decode(P(I1), &s->prepared_voice.osc_kind[0], &s->prepared_voice.osc_frac[0]);
+         morph_decode(P(I2), &s->prepared_voice.osc_kind[1], &s->prepared_voice.osc_frac[1]);
+     }

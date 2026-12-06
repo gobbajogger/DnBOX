@@ -1,0 +1,22 @@
+In file included from /tmp/dnperf/edge-proof/check.c:7:
+firmware/src/dsp/s1c/s1c.c:1279:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1279 | {
+      | ^
+exact morph certificates: 582604 admitted tiles, 2598164 frames, 417396 fallbacks
+In file included from /tmp/dnperf/edge-proof/check.c:7:
+firmware/src/dsp/s1c/s1c.c:1279:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1279 | {
+      | ^
+exact morph certificates: 582604 admitted tiles, 2598164 frames, 417396 fallbacks
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -
+In file included from /tmp/dnperf/edge-proof/check.c:7:
+firmware/src/dsp/s1c/s1c.c:1279:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1279 | {
+      | ^
+exact morph certificates: 582604 admitted tiles, 2598164 frames, 417396 fallbacks
+In file included from /tmp/dnperf/edge-proof/check.c:7:
+firmware/src/dsp/s1c/s1c.c:1279:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1279 | {
+      | ^
+exact morph certificates: 582604 admitted tiles, 2598164 frames, 417396 fallbacks
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -

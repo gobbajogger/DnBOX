@@ -1,0 +1,100 @@
+--- a/firmware/src/dsp/drum808.c
++++ b/firmware/src/dsp/drum808.c
+@@ -2901,7 +2901,16 @@
+                                             D8_CB, D8_CH, D8_OH, D8_CY};
+ static float *d8_dry_r;         /* the render in progress: its right side (0: mono) */
+ 
+-D8_RENDER_HOT(lane_mix) __attribute__((noinline)) static void lane_mix(drum808_t *d, d8_lane_t *l, const float *buf, int m, float *dry, float *rev, float *dly,
++#if DNBOX_DIAG_D8_COMPACT_METER
++#ifndef D8_MIX_PEAK_OBSERVE
++#define D8_MIX_PEAK_OBSERVE(n) ((void)0)
++#endif
++/* -1 denotes a lane that still needs its separate raw-buffer meter pass. */
++D8_RENDER_HOT(lane_mix) __attribute__((noinline)) static float
++#else
++D8_RENDER_HOT(lane_mix) __attribute__((noinline)) static void
++#endif
++lane_mix(drum808_t *d, d8_lane_t *l, const float *buf, int m, float *dry, float *rev, float *dly,
+                      uint16_t audible_tracks)
+ {
+     const int tr = k_lane_track[l - d->lane];
+@@ -2915,16 +2924,32 @@
+     if (!(audible_tracks & (1u << tr))) g = 0.0f; /* retain envelope, choke and crush state while inaudible */
+     if (l->cstep == 0.0f && bypass) {             /* the common case */
+         float k = trim * g * l->cg;
++#if DNBOX_DIAG_D8_COMPACT_METER
++        float raw_peak = -1.0f;
++#endif
+         if (dry_r) {
+             if (D8_LIKELY(dpl == 0.0f && dpr == 0.0f)) {
+                 /* settled pan: dpl * (float)i is a zero of dpl's sign for every i (dpl * 0.0f), so
+                  * one gain per side gives the same bits as the glide expression below */
+                 const float kl = k * (pl + dpl * 0.0f), kr = k * (pr + dpr * 0.0f);
++#if DNBOX_DIAG_D8_COMPACT_METER
++                raw_peak = 0.0f;
++#endif
+                 for (i = 0; i < m; i++) {
+                     const float b = buf[i];
+                     dry[i] += b * kl;
+                     dry_r[i] += b * kr;
++#if DNBOX_DIAG_D8_COMPACT_METER
++                    /* Same fabs and ordered comparison as lane_meter; no
++                     * pan, level, mute or bus values participate. */
++                    const float level = fm_fabsf(b);
++                    if (level > raw_peak)
++                        raw_peak = level;
++#endif
+                 }
++#if DNBOX_DIAG_D8_COMPACT_METER
++                D8_MIX_PEAK_OBSERVE(m);
++#endif
+             } else
+                 for (i = 0; i < m; i++) {
+                     dry[i] += buf[i] * (k * (pl + dpl * (float)i));
+@@ -2937,7 +2962,11 @@
+             for (i = 0; i < m; i++) rev[i] += buf[i] * k * ra;
+         if (da > 0.0f)
+             for (i = 0; i < m; i++) dly[i] += buf[i] * k * da;
++#if DNBOX_DIAG_D8_COMPACT_METER
++        return raw_peak;
++#else
+         return;
++#endif
+     }
+     for (i = 0; i < m; i++) {
+         float x, sv;
+@@ -2962,6 +2991,9 @@
+         rev[i] += sv * ra;
+         dly[i] += sv * da;
+     }
++#if DNBOX_DIAG_D8_COMPACT_METER
++    return -1.0f;
++#endif
+ }
+ 
+ D8_RENDER_HOT(d8_pan_lanes) static void d8_pan_lanes(drum808_t *d, uint32_t lanes, int m)
+@@ -3017,10 +3049,24 @@
+             {
+                 float *dr = d8_dry_r;                     /* the chunk's slice of the right side */
+                 d8_dry_r = dr ? dr + off : 0;
++#if DNBOX_DIAG_D8_COMPACT_METER
++                const float raw_peak = lane_mix(d, ln, buf, got, dry + off, rev + off, dly + off, audible_tracks);
++#else
+                 lane_mix(d, ln, buf, got, dry + off, rev + off, dly + off, audible_tracks);
++#endif
+                 d8_dry_r = dr;
++#if DNBOX_DIAG_D8_COMPACT_METER
++                if (raw_peak >= 0.0f) {
++                    ln->now = raw_peak;
++                    if (raw_peak > ln->pk)
++                        ln->pk = raw_peak;
++                } else
++                    lane_meter(ln, buf, got);
++#endif
+             }
++#if !DNBOX_DIAG_D8_COMPACT_METER
+             lane_meter(ln, buf, got);
++#endif
+         }
+     }
+ }

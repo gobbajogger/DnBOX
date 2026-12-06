@@ -1,0 +1,59 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -424,6 +424,48 @@
+ pub const CONSOLE_MAX: usize = 1 << 20;
+ 
+ impl Soc {
++    // Exact Elite de79f6736422b6e25736062d9df0267f1ff33c8067684cb4e4bd1e7da8e42f57
++    // markers are the in_audio set/clear in the inlined render_block, not DMA edges.
++    // Only reads RAM directly and the event scheduler's public DMA snapshot.
++    #[cold]
++    fn dnbox_callback_marker(&self, value: u32) {
++        static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++        if self.core1_charging || !*ENABLED.get_or_init(|| {
++            std::env::var("FM1_DNBOX_CALLBACKS").as_deref() == Ok("1")
++        }) { return; }
++        if self.dnbox_dma_witness.is_none() || value > 1 { return; }
++        let mark = if value == 1 { "start" } else { "end" };
++        let d = self.periph.audio_dma_config();
++        let Some(half) = d.active_half else { return; };
++        let r = |a:u32| self.ram.read32(a - RAM_BASE);
++        let byte = |a:u32| self.ram.read8(a - RAM_BASE);
++        let part = |p:u32| -> String {
++            let program = self.ram.read16(p+0xd10-RAM_BASE);
++            let phase = u64::from(r(p+0xf18)) | (u64::from(r(p+0xf1c)) << 32);
++            let step = r(p+0xee8) as i32;
++            let held = byte(p+0xf24);
++            let keys = (0..128).filter(|k| byte(p+0xf28+k) != 0)
++                       .map(|k|format!("{k}:{}",byte(p+0xf28+k))).collect::<Vec<_>>().join(";");
++            let notes = (0..u32::from(byte(p+0xef5)).min(16))
++                        .map(|k|byte(p+0xef6+k).to_string()).collect::<Vec<_>>().join(";");
++            let mut voices = (0..6).filter_map(|k| {
++                let v = p+0x348+k*0xb8;
++                let root = byte(v+0x64) as i8;
++                (root>=0 && f32::from_bits(r(v+0x60))>0.0 &&
++                 (byte(v+0x65) as i8)>=0).then_some(root)
++            }).collect::<Vec<_>>();
++            voices.sort_unstable();
++            let roots = voices.iter().map(|n|n.to_string()).collect::<Vec<_>>().join(";");
++            format!("{program}/{phase}/{step}/{held}/{keys}/{notes}/{roots}/{}/{:08x}:{:08x}/{:08x}:{:08x}",
++                    r(p+0xf14),r(p+0x9c0),r(p+0x9c4),r(p+0xb08),r(p+0xb0c))
++        };
++        let dbg = 0x01c7c0d8;
++        eprintln!("dnbox-callback,{mark},{},{},{},{},{},{},{},{half},{},{},{}",
++                  self.periph.cycles,r(dbg+4),r(0x01c3b868),r(dbg+32),r(dbg+20),
++                  r(0x01c3b870),byte(0x01c3b600),d.next_tick.unwrap(),
++                  part(0x01c61e88),part(0x01c63368));
++    }
++
+     /// After an erase or page program: the XIP window shows the flash chip, also where the
+     /// window's contents come from the package (`xip`, the app area as installed). A booted
+     /// package's window reaches flash 0x93000, and April OS writes its samples from 0x74000
+@@ -1345,6 +1387,7 @@
+ 
+     #[inline(always)]
+     fn write32(&mut self, addr: u32, value: u32) {
++        if addr == 0x01c7c0e8 { self.dnbox_callback_marker(value); }
+         let o = addr.wrapping_sub(RAM_BASE) as usize;
+         if addr & 3 != 0 && self.strict_align && (o & !3) as u64 + 4 <= self.ram.len() as u64 {
+             // the whole word at the aligned-down address, as an FM-1 stores it (pi32v2-isa hw/fm1-2026-11-15-excprobe, group 1;

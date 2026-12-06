@@ -1,0 +1,71 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -25,6 +25,33 @@
+ 
+ use fm1_core::Bus;
+ 
++const PAIR_ARM_A:u32 = 0x01c61e88;
++const PAIR_ARM_N:u32 = 5344;
++const PAIR_ARM_PTRS:[u32;9] = [2340,2344,2348,2508,2528,2596,2732,2836,3332];
++struct DnboxAudioEntry { frames:u32, valid:bool, bytes:Vec<u8> }
++type DnboxPairSpan = (u64, [Vec<DnboxAudioEntry>;2]);
++thread_local! {
++    static DNBOX_PAIR_SPAN: std::cell::RefCell<Option<DnboxPairSpan>> = const { std::cell::RefCell::new(None) };
++}
++fn dnbox_pair_span_start(now:u64) {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    if !*ON.get_or_init(|| std::env::var_os("FM1_DNBOX_PAIR_ENTRY").is_some()) { return; }
++    DNBOX_PAIR_SPAN.with(|p| {
++        let mut p=p.borrow_mut();
++        if let Some((t,[a,b]))=p.take() {
++            let a_n=a.iter().map(|e| e.frames).sum::<u32>();
++            let b_n=b.iter().map(|e| e.frames).sum::<u32>();
++            let valid = a.len()==b.len() && a.iter().zip(&b).all(|(x,y)| x.valid && y.valid && x.frames==y.frames);
++            let eq = valid && a.iter().zip(&b).all(|(x,y)|x.bytes==y.bytes);
++            eprintln!("dnbox-pair-entry,{t},{},{},{a_n},{b_n},{},{}",a.len(),b.len(),valid as u8,eq as u8);
++        }
++        if (12_672_000_000..17_856_000_000).contains(&now) {
++            *p=Some((now,[Vec::new(),Vec::new()]));
++        }
++    });
++}
++
++
+ // Optional native-PC observation on the ordinary costed replay path. These
+ // counters are outside guest memory and never drive emulator behavior.
+ fn dnbox_count_pc(now: u64, pc: u32, core: bool) {
+@@ -1349,7 +1376,34 @@
+     }
+ 
+     #[inline(always)]
++    fn observe_dnbox_entry(&mut self, _pc:u32, regs:&[u32;16]) {
++        DNBOX_PAIR_SPAN.with(|p| {
++            let mut p=p.borrow_mut();
++            let Some((_t, slots))=p.as_mut() else {return;};
++            let a=regs[0];
++            let lane=if a==PAIR_ARM_A {0}
++                else if a==PAIR_ARM_A+PAIR_ARM_N {1}
++                else {eprintln!("dnbox-pair-entry-unexpected,{a:08x},{}",regs[3]);return;};
++            let (m,d)=if lane==0 {(0x01c6d750u32,0x01c6df84u32)} else {(0x01c6e7ecu32,0x01c6f020u32)};
++            let word=|x|self.ram.read32(x-RAM_BASE);
++            let valid=regs[3]>0 && regs[3]<=256 &&
++                PAIR_ARM_PTRS.map(|i|word(a+i))==[m,m+1856,m+1972,a+2856,d,d+832,d+1664,d,m]
++                 && word(a+2840)==2152 && word(a+2664)==0;
++            let mut bytes=Vec::new();
++            if valid {
++                let rd=|x|self.ram.read8(x-RAM_BASE);
++                for i in 0..PAIR_ARM_N {
++                    if !PAIR_ARM_PTRS.iter().any(|k|*k<=i && i<*k+4) { bytes.push(rd(a+i)); }
++                }
++                bytes.extend((0..2100).map(|i|rd(m+i)));
++                bytes.extend((0..2152).map(|i|rd(d+i)));
++            }
++            slots[lane].push(DnboxAudioEntry{frames:regs[3],valid,bytes});
++        });
++    }
++
+     fn fetch_cost(&mut self, pc: u32) {
++        if pc==0x0200d37c && !self.core1_charging { dnbox_pair_span_start(self.periph.cycles); }
+         dnbox_count_pc(self.periph.cycles, pc, self.core1_charging);
+         // Probe the exact grouped Pro render span entry before either owner runs.
+         if pc == 0x0200d37c && !self.core1_charging {

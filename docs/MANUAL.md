@@ -822,7 +822,9 @@ and what X0X sends over USB (clock and notes, as set in GLO) also goes over Blue
 from one place only (USB or Bluetooth), or the tempo doubles. SysEx is not sent or taken over
 Bluetooth.
 
-Bluetooth MIDI is new and not yet tested on the keyboard itself.
+Controller inclusion does not establish hardware qualification for a particular build.
+Check the package’s own test status, and see [the firmware dependency status](FIRMWARE-DEPENDENCIES.md)
+for the distinction between the existing controller and the Bluetooth stack candidate.
 
 ### USB audio
 

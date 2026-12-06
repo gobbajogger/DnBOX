@@ -89,7 +89,7 @@ static void arp_boundary(void)
          * held physical chord before its genuine release. */
         if(live_key_owner[v].gate || (bass_held_src[v]==3 && bass_held_count[v]))continue;
         arp_pending_flag[v] = 0;
-        if (!arp_kind_ok(v)) continue;
+        if (!FM1_XIP_ENTRY(arp_kind_ok)(v)) continue;
         engine_arp_cfg c = arp_pending[v];
         c.amp2_mask = original_bass[v].arp.cfg.amp2_mask;          /* AMP2 is not an arp edit */
         __builtin_memcpy(c.amp2, original_bass[v].arp.cfg.amp2, sizeof c.amp2);
@@ -103,7 +103,7 @@ static int arp_snapshot(unsigned v, engine_arp_cfg *c, uint32_t *rev)
 {
     if (v >= NBASS) return 0;
     uint32_t lock = plat_cq_lock();
-    int ok = arp_kind_ok(v);
+    int ok = FM1_XIP_ENTRY(arp_kind_ok)(v);
     if (ok) {
         *c = arp_pending_flag[v] ? arp_pending[v] : original_bass[v].arp.cfg;
         *rev = arp_revision[v];
@@ -140,7 +140,7 @@ static int arp_edit(unsigned v, uint32_t revision, unsigned step, unsigned field
     uint32_t lock = plat_cq_lock();
     int status = S1_EDIT_REJECTED;
     uint32_t request = bass_request[v];
-    if (arp_kind_ok(v) && revision == arp_revision[v] &&
+    if (FM1_XIP_ENTRY(arp_kind_ok)(v) && revision == arp_revision[v] &&
         (step != 0xFFu || field != ARP_F_S1_RATE || original_bass[v].kind == ORIGINAL_SOUND_SYNTHONE)) {
         if (project_hold || ((request & 0x80000000u) && request != bass_applied[v])) status = S1_EDIT_BUSY;
         else {
@@ -193,7 +193,7 @@ static int arp_queue(unsigned v, const engine_arp_cfg *c)
     if (v >= NBASS) return S1_EDIT_REJECTED;
     uint32_t lock = plat_cq_lock();
     int status = S1_EDIT_REJECTED;
-    if (arp_kind_ok(v)) {
+    if (FM1_XIP_ENTRY(arp_kind_ok)(v)) {
         if (project_hold) status = S1_EDIT_BUSY;
         else { arp_pending[v] = *c; arp_pending_flag[v] = 1; status = S1_EDIT_QUEUED; }
     }

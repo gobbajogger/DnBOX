@@ -1,0 +1,29 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -428,7 +428,14 @@
+      * Thresholds are the inclusive RN-even preimages of 1/8 and 1/2
+      * under uint32 -> binary32 -> exact power-of-two scaling. */
+     const uint32_t p = *ph;
++#if DNBOX_DIAG_S1_EDGE_ONCE
++    /* The same native phase and step apply to both consumers. Keep the
++     * original quiet predicate, including signed-zero and edge handling. */
++    const int quiet = bl && intedge_quiet(p, step, k, f);
++    if (k == 1 && (!bl || quiet)) {
++#else
+     if (k == 1 && (!bl || intedge_quiet(p, step, 1, f))) {
++#endif
+         *ph = p + step;
+ #ifdef X0X_HOST
+         if (bl) __atomic_add_fetch(&s1c_intedge_ticks, 1u, __ATOMIC_RELAXED);
+@@ -442,7 +449,11 @@
+     float y;
+     if (bl) {
+ #if DNBOX_DIAG_S1_INTEDGE
++#if DNBOX_DIAG_S1_EDGE_ONCE && DNBOX_DIAG_S1_K1_INTEGER_PLAIN
++        if (quiet) {
++#else
+         if (intedge_quiet(*ph, step, k, f)) {
++#endif
+ #ifdef X0X_HOST
+             __atomic_add_fetch(&s1c_intedge_ticks, 1u, __ATOMIC_RELAXED);
+ #endif

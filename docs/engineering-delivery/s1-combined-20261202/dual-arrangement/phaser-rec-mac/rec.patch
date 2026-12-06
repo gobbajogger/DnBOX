@@ -1,0 +1,28 @@
+--- a/firmware/src/dsp/s1c/s1u.c
++++ b/firmware/src/dsp/s1c/s1u.c
+@@ -338,11 +338,25 @@
+     int k;
+     for (k = 0; k < 4; k++) { t[k] = r[k][1] * phaser_stage_cos(m * w / sr); m *= 1.5f; }
+ #endif
++#if DNBOX_DIAG_S1_PHASER_REC_MAC
++    /* Preserve all binary32 rounding points and the existing dependence order.
++     * The opt-in target MAC is non-fused in the strict native interpreter. */
++    const float r40 = -(fm_mac_add(f5 * t[0], f4, r[0][2]) -
++                        fm_mac_add(in, fbk, *fb));
++    const float r30 = fm_mac_add(fm_mac_add(r[0][2], f5, t[0] - t[1]),
++                                 f4, r40 - r[1][2]);
++    const float r20 = fm_mac_add(fm_mac_add(r[1][2], f5, t[1] - t[2]),
++                                 f4, r30 - r[2][2]);
++    const float r10 = fm_mac_add(fm_mac_add(r[2][2], f5, t[2] - t[3]),
++                                 f4, r20 - r[3][2]);
++    const float out = fm_mac_add(f4 * r10, f5, t[3]) + r[3][2];
++#else
+     float r40 = -((f5 * t[0] + f4 * r[0][2]) - (in + fbk * *fb));
+     float r30 = f5 * (t[0] - t[1]) + r[0][2] + f4 * (r40 - r[1][2]);
+     float r20 = f5 * (t[1] - t[2]) + r[1][2] + f4 * (r30 - r[2][2]);
+     float r10 = f5 * (t[2] - t[3]) + r[2][2] + f4 * (r20 - r[3][2]);
+     float out = f4 * r10 + f5 * t[3] + r[3][2];
++#endif
+ #if DNBOX_DIAG_S1_PHASER_UNROLL4
+     r[0][2] = r[0][1]; r[0][1] = r40;
+     r[1][2] = r[1][1]; r[1][1] = r30;

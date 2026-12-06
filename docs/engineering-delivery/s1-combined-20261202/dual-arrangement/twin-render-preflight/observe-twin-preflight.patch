@@ -1,0 +1,74 @@
+--- a/crates/fm1-core/src/lib.rs
++++ b/crates/fm1-core/src/lib.rs
+@@ -968,7 +968,7 @@
+                     // plain micro-op: cannot start or end a pair, block or loop
+                     if COST {
+                         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++                        if matches!(pc, 0x0200a240 | 0x01c120c0 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+                     }
+@@ -982,7 +982,7 @@
+                     sync!();
+                     if COST {
+                         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++                        if matches!(pc, 0x0200a240 | 0x01c120c0 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+                     }
+@@ -1503,7 +1503,7 @@
+         let (fast, len) = (self.icache[slot].fast, self.icache[slot].len);
+         let named = self.icache_x[slot].map(|x| (x.entry.name, x.win));
+         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a2c8 | 0x01c12148 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++                        if matches!(pc, 0x0200a240 | 0x01c120c0 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+         self.step_one(bus)?;
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -526,6 +526,30 @@
+ pub const CONSOLE_MAX: usize = 1 << 20;
+ 
+ impl Soc {
++    #[cold]
++    fn dnbox_twin_preflight(&self) {
++        static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++        if !*ON.get_or_init(|| std::env::var_os("FM1_DNBOX_PAIR_ENTRY").is_some()) {return;}
++        let time=self.periph.cycles;
++        if !(12_672_000_000..17_856_000_000).contains(&time) {return;}
++        let rd=|a|self.ram.read8(a-RAM_BASE);
++        let word=|a|self.ram.read32(a-RAM_BASE);
++        let a=PAIR_ARM_A; let b=a+PAIR_ARM_N;
++        let room_a=0x01c6d750u32; let room_b=0x01c6e7ecu32;
++        let delay_a=0x01c6df84u32; let delay_b=0x01c6f020u32;
++        let owns=|p,m,d|
++            PAIR_ARM_PTRS.map(|i|word(p+i)) == [m,m+1856,m+1972,p+2856,d,d+832,d+1664,d,m]
++            && word(p+2840)==2152 && word(p+2664)==0;
++        let va=owns(a,room_a,delay_a); let vb=owns(b,room_b,delay_b);
++        let equal=|x,y,n| (0..n).all(|i|rd(x+i)==rd(y+i));
++        let eq_core=va&&vb&&(0..PAIR_ARM_N).all(|i|
++            PAIR_ARM_PTRS.iter().any(|k|*k<=i&&i<*k+4)||rd(a+i)==rd(b+i));
++        let eq_room=va&&vb&&equal(room_a,room_b,2100);
++        let eq_delay=va&&vb&&equal(delay_a,delay_b,2152);
++        eprintln!("dnbox-preflight,{time},{},{},{},{},{}",va as u8,vb as u8,eq_core as u8,eq_room as u8,eq_delay as u8);
++    }
++
++
+     /// After an erase or page program: the XIP window shows the flash chip, also where the
+     /// window's contents come from the package (`xip`, the app area as installed). A booted
+     /// package's window reaches flash 0x93000, and April OS writes its samples from 0x74000
+@@ -1503,7 +1527,10 @@
+ 
+     fn fetch_cost(&mut self, pc: u32) {
+         if !self.core1_charging { dnbox_cache_window(self.periph.cycles,None); }
+-        if pc==0x0200d37c && !self.core1_charging { dnbox_pair_span_start(self.periph.cycles); }
++        if matches!(pc, 0x0200d370 | 0x01c151f0) && !self.core1_charging {
++            dnbox_pair_span_start(self.periph.cycles);
++            self.dnbox_twin_preflight();
++        }
+         dnbox_count_pc(self.periph.cycles, pc, self.core1_charging);
+         // Probe the exact grouped Pro render span entry before either owner runs.
+         if pc == 0x0200d37c && !self.core1_charging {

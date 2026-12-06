@@ -1,0 +1,21 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -489,7 +489,17 @@
+     float y;
+     if (bl) {
+ #if DNBOX_DIAG_S1_DIRECT_KIND0 && DNBOX_DIAG_S1_BLEP_KIND0
+-        if (k == 0) y = shape_kind0(f, t, dt);
++        if (k == 0) {
++#if DNBOX_DIAG_S1_KIND0_INT_QUIET
++            /* Doubling a raw phase folds the half-cycle endpoints.
++             * Use the proven 1024-unit edge allowance on each half. */
++            const uint32_t rad = (step + 1024u) << 1;
++            if (step <= (1u << 28) && ((*ph << 1) + rad) > (rad << 1))
++                y = shape_morph_plain(0, f, t);
++            else
++#endif
++                y = shape_kind0(f, t, dt);
++        }
+         else
+ #endif
+ #if DNBOX_DIAG_S1_INTEDGE

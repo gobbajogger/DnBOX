@@ -1,0 +1,7 @@
+eca48b75ba492805d9756f198e42809d2ffc9fa54ed2a1ccd58d541e15098a60  natural-compare.patch
+ca5798c439e461ab02f069419d695ea1dbe8d813b51440e7cab99c2d330def46  k1-integer.patch
+b909e5ec8eb7026f9760d9320f19007eec090bdacce0aac4e828ca0506d42791  legacy-fit-flags.txt
+3ccf4c445f1d5ffdac48d4944ea8ed501cd75e6ed441fbc08dd16109512d8e2c  source/build/lane-legacy-room/x0x-smk37.fwsc
+f5519653f9188bb0744f6a82424b408e39e7590cec5775e7062c99255492af54  source/build/lane-legacy-room/smk37/x0x.elf
+f6a32bc605749cc0d6b34340c1233fad20b76cf653a89931e9e26c70e5863d7b  source/build/lane-legacy-room/smk37/x0x.bin
+720852f674d93ad2c729a7996253b71932691d5b0611139af50c9d1fbdcdaaa4  source/build/lane-legacy-room/smk37/loader/ota.bin

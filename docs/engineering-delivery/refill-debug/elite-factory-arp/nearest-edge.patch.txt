@@ -1,0 +1,27 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -413,11 +413,24 @@
+      * Leave unexpected/large phase steps and kind 0 to their prior path. */
+     if ((unsigned)(k - 1) >= 2u || step > (UINT32_C(1) << 28)) return 0;
+     const uint32_t radius = step + 1024u, width = radius * 2u;
++#if DNBOX_DIAG_S1_NEAREST_EDGE
++    /* The nearest circular edge constant over each 1/16-turn bin:
++     * K1-morph boundaries at bins 1, 5 and 12; K2 at bins 1 and 9.
++     * Selecting an equally near edge on a midpoint preserves <= radius.
++     * K1 without morph is the half-period lattice (no eighth-turn edge). */
++    if (k == 1 && !(f > 0.0f))
++        return ((phase + radius) & UINT32_C(0x7fffffff)) > width;
++    const uint32_t map = k == 1 ? UINT32_C(0x00aaa954) : UINT32_C(0x00015554);
++    const uint32_t code = map >> ((phase >> 27) & 30u);
++    const uint32_t center = ((code & 1u) << 29) | ((code & 2u) << 30);
++    return phase + radius - center > width;
++#else
+     if (phase + radius <= width) return 0;
+     if (k == 1 && phase + radius - UINT32_C(0x80000000) <= width) return 0;
+     if (k == 2 || f > 0.0f)
+         if (phase + radius - UINT32_C(0x20000000) <= width) return 0;
+     return 1;
++#endif
+ }
+ #endif
+ static inline __attribute__((always_inline)) float morph_decoded(uint32_t *ph, float dt, int k, float f, int bl, uint32_t step)

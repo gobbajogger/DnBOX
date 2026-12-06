@@ -1,0 +1,86 @@
+{
+  "clock_mhz": 360,
+  "common": {
+    "break_1": {
+      "name": "break_1",
+      "sha256": "77ae0a208740797b35f5a92164980e8a48b1529e5c003ff9e706481719500cf8"
+    },
+    "break_2": {
+      "name": "break_2",
+      "sha256": "5c87d668124fff63d092acb0493c94515a9010463c148c0fc9bf522bea0ee947"
+    },
+    "effective_arguments": {
+      "name": "effective_arguments",
+      "sha256": "c418b889e621093553a6f6874bdd0f1b18d39d184bab6caaf39b73bd85d7267d"
+    },
+    "effective_flags": {
+      "name": "effective_flags",
+      "sha256": "93e194dc2f2f2060c8b8df1197bbf860b8d4ed47525884187a7e6574db4e0ea1"
+    },
+    "elf": {
+      "name": "elf",
+      "sha256": "78d78c273765823e4708ab6aa0a609685f69da1f091dc0ecd9fb146296e5dbf8"
+    },
+    "firmware": {
+      "name": "firmware",
+      "sha256": "9ef4baa18538eaf496dc64e21c7263c4fd6a2130df2b87890dc02a0e0b99e956"
+    },
+    "loader_reference": {
+      "name": "loader_reference",
+      "sha256": "4d4b567a01a190a3fcdc8fe922fc52180477b213c68154ea720a86ecef711345"
+    },
+    "preset_bank": {
+      "name": "preset_bank",
+      "sha256": "d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43"
+    },
+    "runner": {
+      "name": "runner",
+      "sha256": "14427e2f11259b670a4807efa94317395871f14e11eeeefe3e763cafe2e5ed10"
+    },
+    "transport": {
+      "name": "transport",
+      "sha256": "4e14a645e88846e9e08feff941807adc06409f0fe101d8d66128a6c3455c3e23"
+    }
+  },
+  "model": "pro",
+  "schema": 1,
+  "short": {
+    "artifacts": {
+      "forward_midi": {
+        "name": "forward_midi",
+        "sha256": "2b9a6e228372393849af46b7f8561ff3ab8dd77f7f5443fb36cc2621dd5650a3"
+      },
+      "forward_nor": {
+        "name": "forward_nor",
+        "sha256": "53903fcbe66c6df3c49482685dbb2fe75a624c1c4607998b3b6b10881747438e"
+      },
+      "forward_project": {
+        "name": "forward_project",
+        "sha256": "880582f08656213fd65cb9140b98e8cbc9f07b1dade947449d619e1dbb336e93"
+      },
+      "forward_staged_firmware": {
+        "name": "forward_staged_firmware",
+        "sha256": "f42f3fce6a5d631d5fa00cbff6d437c242f8f6a35fab132bb547882dc962eeb7"
+      },
+      "mirror_midi": {
+        "name": "mirror_midi",
+        "sha256": "b7c5f3dc4f9e04c2c4e144c0c39ba69fc40623ed99bbcf7ee3ddc753edc8a983"
+      },
+      "mirror_nor": {
+        "name": "mirror_nor",
+        "sha256": "f602f20f2f0b7c11275c8fd473e01798e88bb85c2d8df34f2d32eda456187bbc"
+      },
+      "mirror_project": {
+        "name": "mirror_project",
+        "sha256": "210349ee7d29ed5c272c06481a7abb1379eec584390848396c28e7d181eaabbe"
+      },
+      "mirror_staged_firmware": {
+        "name": "mirror_staged_firmware",
+        "sha256": "f42f3fce6a5d631d5fa00cbff6d437c242f8f6a35fab132bb547882dc962eeb7"
+      }
+    },
+    "shot_ms": 4580,
+    "through_edge": 324
+  },
+  "source_commit": "313404e9a8bc0fc3f62d8a0bd7da49c1cf2807d2"
+}

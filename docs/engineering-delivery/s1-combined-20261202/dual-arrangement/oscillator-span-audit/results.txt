@@ -1,0 +1,20 @@
+#657 1 0 [12737644, 16048427, 19084904, 24045470, 28595042, 34005428]
+  n= 1  admitted=97.911%; optimistic guard removals= 0.000%
+  n= 4  admitted=94.778%; optimistic guard removals=71.083%
+  n= 8  admitted=90.603%; optimistic guard removals=79.277%
+  n=15  admitted=83.297%; optimistic guard removals=77.744%
+#657 2 0 [50951240, 64194548, 76340616, 96183136, 114381664, 136023488]
+  n= 1  admitted=91.644%; optimistic guard removals= 0.000%
+  n= 4  admitted=79.117%; optimistic guard removals=59.337%
+  n= 8  admitted=62.417%; optimistic guard removals=54.615%
+  n=15  admitted=33.408%; optimistic guard removals=31.181%
+#900 1 1 [6387126, 8047275, 9569877, 12057289, 14338613, 17051582]
+  n= 1  admitted=98.433%; optimistic guard removals= 0.000%
+  n= 4  admitted=96.079%; optimistic guard removals=72.059%
+  n= 8  admitted=92.938%; optimistic guard removals=81.320%
+  n=15  admitted=87.438%; optimistic guard removals=81.608%
+#900 2 2 [12704099, 16006163, 19034642, 23982146, 28519736, 33915876]
+  n= 1  admitted=97.917%; optimistic guard removals= 0.000%
+  n= 4  admitted=94.794%; optimistic guard removals=71.096%
+  n= 8  admitted=90.628%; optimistic guard removals=79.299%
+  n=15  admitted=83.361%; optimistic guard removals=77.804%

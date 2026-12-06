@@ -1,0 +1,6 @@
+Emulator source d4afcda318d3e66decfc51bf6e24b2272f6bc86b, Linux Rust 1.95.0, passive observer 0..8500 ms.
+75c5b2c4f69fd0017850723ae7cd2d80ee206309480712a4de068a0a1ad06b36  emu/target/release/fm1-live
+beec6b90303f6426f97af96c72c052a1402281c4d508b02db90cc97df19e61e9  emu/target/release/fm1-emu
+3be2748e4581aa9fdee48023e63d8aae00942ef2de01b142cbf385dec17f0532  elite-published.fwsc
+4d4b567a01a190a3fcdc8fe922fc52180477b213c68154ea720a86ecef711345  pro-published.fwsc
+d5e003e878ab46d6051d6cff16be557fbdfde7fccaa9255e4217bb5ffb51fa43  s1-906.pack

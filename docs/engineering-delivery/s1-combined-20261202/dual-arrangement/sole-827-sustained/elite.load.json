@@ -1,0 +1,1 @@
+{"lanes": [{"arp_on": 0, "delay_mix": 0.05512190982699394, "delay_on": 1.0, "kind": 2, "pool_bytes": 2152, "program": 827, "room_mix": 0.1311221420764923, "room_on": 1.0, "roots": [48, 52, 55, 59, 62, 65], "status": 1}, {"kind": 0, "status": 1}], "load_verified": true, "loops": 5, "peak_909_808_A_B_BREAK": [31059, 23233, 7, 7229, 32767], "triggered_909_808": [11, 11]}

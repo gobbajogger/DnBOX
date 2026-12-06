@@ -1,0 +1,45 @@
+pc 0200cc5e # C0/C1 run_job begin, pair by route/order
+pc 01c14ade # C0/C1 run_job begin, pair by route/order (lease alias)
+pc 0200d310 # C0/C1 run_job return, pair by route/order
+pc 01c15190 # C0/C1 run_job return, pair by route/order (lease alias)
+pc 0200cfae # C0/C1 A/B stage wait call
+pc 01c14e2e # C0/C1 A/B stage wait call (lease alias)
+pc 0200cfb2 # C0/C1 A/B stage wait return
+pc 01c14e32 # C0/C1 A/B stage wait return (lease alias)
+pc 0200d0ca # C0/C1 808 stage wait call
+pc 01c14f4a # C0/C1 808 stage wait call (lease alias)
+pc 0200d0ce # C0/C1 808 stage wait return
+pc 01c14f4e # C0/C1 808 stage wait return (lease alias)
+pc 0200d0fa # C0 BREAK private job entry
+pc 01c14f7a # C0 BREAK private job entry (lease alias)
+pc 0200d15a # C0 BREAK ordinary decode call
+pc 01c14fda # C0 BREAK ordinary decode call (lease alias)
+pc 0200d15e # C0 BREAK ordinary decode return
+pc 01c14fde # C0 BREAK ordinary decode return (lease alias)
+pc 0200d17c # C0 BREAK private shape call
+pc 01c14ffc # C0 BREAK private shape call (lease alias)
+pc 0200d180 # C0 BREAK private shape return
+pc 01c15000 # C0 BREAK private shape return (lease alias)
+pc 0200d1b2 # C0 BREAK guarded early decode call
+pc 01c15032 # C0 BREAK guarded early decode call (lease alias)
+pc 0200d1b6 # C0 BREAK guarded early decode return
+pc 01c15036 # C0 BREAK guarded early decode return (lease alias)
+pc 0200d672 # C0 ordered BREAK mix entry (active only)
+pc 01c154f2 # C0 ordered BREAK mix entry (active only) (lease alias)
+pc 0200d6d8 # C0 ordered BREAK mix return (active or silent)
+pc 01c15558 # C0 ordered BREAK mix return (active or silent) (lease alias)
+pc 0200d7ac # C1 peer run_job return, qualify eng_c1_next=3
+pc 01c1562c # C1 peer run_job return, qualify eng_c1_next=3 (lease alias)
+pc 0200d7e0 # C1 peer terminal stage store
+pc 01c15660 # C1 peer terminal stage store (lease alias)
+pc 01c00f98 # C1 mailbox ACK, qualify fn + job generation
+store 01c3b300 # 4 bytes: mailbox job
+store 01c3b308 # 4 bytes: mailbox fn
+store 01c3b344 # 4 bytes: mailbox done
+store 01c3b8f4 # 4 bytes: mix stage
+store 01c3b5f1 # 1 bytes: eng_c1_next
+store 01c3bb70 # 4 bytes: job cost 909
+store 01c3bb74 # 4 bytes: job cost 808
+store 01c3bb78 # 4 bytes: job cost A
+store 01c3bb7c # 4 bytes: job cost B
+store 01c3bb80 # 4 bytes: job cost BREAK

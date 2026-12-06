@@ -1,0 +1,26 @@
+{
+  "pro": {
+    "ramtext.bin": [
+      2748,
+      1899,
+      "80cfa9205a23ccccb85fd1da6944ae49e305285273dafc5d1cfe29c758ec1557"
+    ],
+    "data.bin": [
+      632,
+      178,
+      "0ae8ef9fac16503d021ebb92eed2e00beb13ac08e2614c207de6683671754691"
+    ]
+  },
+  "elite": {
+    "ramtext.bin": [
+      2748,
+      1899,
+      "80cfa9205a23ccccb85fd1da6944ae49e305285273dafc5d1cfe29c758ec1557"
+    ],
+    "data.bin": [
+      632,
+      178,
+      "5bc9c7fed73ff749bea17936fd0326fb9af6dfbf54b92a0f2999f68ced4f54e8"
+    ]
+  }
+}

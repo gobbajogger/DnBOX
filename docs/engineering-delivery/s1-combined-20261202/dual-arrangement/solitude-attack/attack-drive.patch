@@ -1,0 +1,62 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -904,7 +904,13 @@
+ #error "The static serial voice plan assumes the fold stage remains fixed across the span"
+ #endif
+ _Static_assert(sizeof(((s1c *)0)->prepared_voice) == 44, "Late folded span fits the existing padding");
+-static S1_SETUP_LOCAL_INLINE int prepared_attack_stable(const s1u_env *env, unsigned frames);
++#if DNBOX_DIAG_S1_ATTACK_DRIVE
++static __attribute__((noinline)) S1_SETUP_CODE(prepared_attack_stable)
++int prepared_attack_stable(const s1u_env *env, unsigned frames)
++#else
++static S1_SETUP_LOCAL_INLINE int prepared_attack_stable(const s1u_env *env, unsigned frames)
++#endif
++;
+ #ifdef X0X_HOST
+ unsigned s1c_late_fold_admits;
+ int s1c_disable_late_fold;
+@@ -2868,7 +2874,12 @@
+ #endif
+ 
+ #if DNBOX_DIAG_LOWCUT_KERNEL
++#if DNBOX_DIAG_S1_ATTACK_DRIVE
++static __attribute__((noinline)) S1_SETUP_CODE(prepared_attack_stable)
++int prepared_attack_stable(const s1u_env *env, unsigned frames)
++#else
+ static S1_SETUP_LOCAL_INLINE int prepared_attack_stable(const s1u_env *env, unsigned frames)
++#endif
+ {
+     /* Upper bound on the increase even if the two-rounding MAC always rounds up.
+      * Threshold-near spans use the edge renderer at each original sample. */
+@@ -3295,18 +3306,27 @@
+             stable_float_equal(de, fm_mac_add(c1 * s->t[DET2], c2, de)))
+             s->prepared_voice.mode_flags |= 0x80000000u;
+         const float as = P(AS), fs = P(FS);
+-        const int fixed_env = stable_float_equal(as, fm_mac_add(c1 * s->t[AS], c2, as)) &&
+-                              stable_float_equal(fs, fm_mac_add(c1 * s->t[FS], c2, fs));
++        const int fixed_a = stable_float_equal(as, fm_mac_add(c1 * s->t[AS], c2, as));
++        const int fixed_f = stable_float_equal(fs, fm_mac_add(c1 * s->t[FS], c2, fs));
+         for (unsigned j = 0; j < S1C_VOICES; ++j) {
+             s1c_voice *v = &s->v[j];
+             v->fold_stage = 0;
+             /* No in-render sequencer; a held voice in decay has no mode
+              * edge before the next span. Match its two original recurrences. */
+-            if (fixed_env && v->stage == 1 && v->gate == 1.0f &&
++            if (v->stage == 1 && v->gate == 1.0f &&
+                 v->ea.prev == 1.0f && v->ef.prev == 1.0f &&
+-                v->ea.mode == E_DEC && v->ef.mode == E_DEC) {
++#if DNBOX_DIAG_S1_ATTACK_DRIVE
++                (v->ea.mode == E_ATK || fixed_a) && (v->ef.mode == E_ATK || fixed_f) &&
++                prepared_attack_stable(&v->ea, n) && prepared_attack_stable(&v->ef, n)) {
++                /* Attack targets one; decay targets the bit-stable sustain.
++                 * The certified interval cannot cross the original edge. */
++                v->amp_drive = (1.0f - v->ea.a) * (v->ea.mode == E_ATK ? 1.0f : as);
++                v->filter_drive = (1.0f - v->ef.a) * (v->ef.mode == E_ATK ? 1.0f : fs);
++#else
++                fixed_a && fixed_f && v->ea.mode == E_DEC && v->ef.mode == E_DEC) {
+                 v->amp_drive = (1.0f - v->ea.a) * as;
+                 v->filter_drive = (1.0f - v->ef.a) * fs;
++#endif
+                 v->fold_stage = 3;
+             }
+         }

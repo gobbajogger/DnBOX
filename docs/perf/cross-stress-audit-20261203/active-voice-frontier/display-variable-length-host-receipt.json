@@ -1,0 +1,36 @@
+{
+  "scope": "host display tape sizing/parity only; CPU readout fixed in both host fixtures; physical UI/USB and audio timing untested",
+  "canvas_bytes": 6976,
+  "tape_cap": 4096,
+  "variant": "u16 explicit aligned total on TEXT/POLY/TRACE, fixed opcodes unchanged",
+  "checks": 45,
+  "runs": {
+    "warm": {
+      "frames": 700,
+      "frame_sha256": "30d435c1a76d29693bc9d06c523a3f56ea436f9c8ccd13e82f4d9c2cfc7b9860",
+      "worst_route": 1,
+      "worst_frame": 0,
+      "worst_commands_bytes": 3172,
+      "worst_dma_bytes": 0,
+      "worst_joint_bytes": 3172,
+      "margin_at_4096": 924,
+      "max_compact_growth_bytes": 70,
+      "variable_records_in_worst_frame": 32,
+      "dma_tile_metrics_exact": true
+    },
+    "forced": {
+      "frames": 700,
+      "frame_sha256": "30d435c1a76d29693bc9d06c523a3f56ea436f9c8ccd13e82f4d9c2cfc7b9860",
+      "worst_route": 1,
+      "worst_frame": 0,
+      "worst_commands_bytes": 3172,
+      "worst_dma_bytes": 576,
+      "worst_joint_bytes": 3748,
+      "margin_at_4096": 348,
+      "max_compact_growth_bytes": 70,
+      "variable_records_in_worst_frame": 32,
+      "dma_tile_metrics_exact": true
+    }
+  },
+  "patch_sha256": "d3cfb9860d9fcd944b444bddb6060d1fff3b1f9827a61b7bad9552eb9adfaeb5"
+}

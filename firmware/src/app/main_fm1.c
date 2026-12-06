@@ -452,7 +452,7 @@ uint8_t smk_apc_usb_event(uint32_t pkt)
 /* a76: the inbound recorder (app/smk_inlog.h). usb.c and ble.c give it each APC40 LED message that
  * came in. ble.c also gives it the link and notify edges. */
 #include "app/smk_inlog.h"
-static smk_inlog_t smk_inlog_g;   /* in .bss: the Elite pool keeps its 8 KiB headroom (the gate) */
+static smk_inlog_t smk_inlog_g;   /* in .bss: keep the recorder out of the audio pool */
 void smk_inlog(uint32_t src, uint32_t pkt)
 {
     smk_inlog_put(&smk_inlog_g, fm1_ms, src, pkt);
@@ -2581,6 +2581,12 @@ static void fm1_main(void)
     fm1_input_init();
     fm1_adc_init();
 #if BOARD_SMK37
+#if DNBOX_DIAG_SMK_MASTER_SEED
+    /* The SMK's pot is already known here. Do not read the ADC shim: it
+     * consumes encoder detents. Seed both values before audio starts. */
+    knob = smk_master * 16;
+    master_q12 = (uint32_t)(smk_master * smk_master) >> 8;
+#endif
     if (flash_ok)                                   /* the factory key / pad velocity curves (USRTRIM, read only) */
         smk_trim_load(fm1_xip_ptr(SMK_TRIM_FLASH));
 #endif
@@ -2636,6 +2642,9 @@ static void fm1_main(void)
     fm1_timer5_start(isr_timer5, 4);
     fm1_guard_lock_top();
     fm1_irq_enable_all();
+#if DNBOX_DIAG_NATIVE_BLE
+    ble_native_irqs_live();
+#endif
     fm1_delay_ms(30);
 #if BOARD_SMK37
     if ((fm1_in.buttons & FM1_OCT_BOTH) == FM1_OCT_BOTH)

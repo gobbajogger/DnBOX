@@ -1,0 +1,6 @@
+(0, 0) 2313855 41678663 16671465 40.0000% of eligible nominal ticks
+(0, 1) 0 0 0 no visits
+(0, 2) 319146576 3437016659 1374806663 40.0000% of eligible nominal ticks
+(1, 0) 0 0 0 no visits
+(1, 1) 2569606 43006772 17202708 40.0000% of eligible nominal ticks
+(1, 2) 333018256 3823505773 1529402309 40.0000% of eligible nominal ticks

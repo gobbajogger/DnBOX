@@ -1,0 +1,35 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -331,8 +331,32 @@
+     if (k == 0) {
+         float y = shape(0, t, dt, 1, 0.0f);
+         if (f > 0.0f) {
++#if DNBOX_DIAG_S1_COLD_K0_QUIET
++            const uint32_t tbits = ((s1c_fb){.f = t}).u;
++            const uint32_t dtbits = ((s1c_fb){.f = dt}).u;
++            float z;
++            if (tbits <= UINT32_C(0x3f800000) && dtbits <= UINT32_C(0x3e800000)) {
++                /* In the middle half, t is in [1/4,3/4], so original
++                 * blep(t,dt) is zero. Outside, the rounded/wrapped
++                 * square input is in [1/4,3/4], so its BLEP is zero.
++                 * The original strict BLEP bounds make endpoints quiet,
++                 * including dt==1/4. Use the same shifted expression. */
++                z = t < 0.5f ? -1.0f : 1.0f;
++                if (tbits - UINT32_C(0x3e800000) <= UINT32_C(0x00c00000)) {
++                    float u = t + 1.0f - 0.5f;
++                    if (u >= 1.0f) u -= 1.0f;
++                    z += blep(u, dt) - 0.0f;
++                } else {
++                    z += 0.0f - blep(t, dt);
++                }
++            } else {
++                const float b = blep(t, dt);
++                z = shape(1, t, dt, 1, b);
++            }
++#else
+             const float b = blep(t, dt);
+             const float z = shape(1, t, dt, 1, b);
++#endif
+             y += f * (z - y);
+         }
+         return y;

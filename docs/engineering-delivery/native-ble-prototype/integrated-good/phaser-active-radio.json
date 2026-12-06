@@ -1,0 +1,14 @@
+{
+  "package": "cab8a81535c72b1465ca484f92eb4eea004bcef2c9e88415443415642d2f80db",
+  "elf": "17be85d718db859a309339f706476e48cf3119a31fab4ade8a911780bd28569d",
+  "log": "29689576b94cfca1b5f8b9c02f13edf0b626e4dde5bbbdf0a2e4a6b087c8487a",
+  "air": "dbb3ddb590f696d7ecef7f4f4876c7723ff8f2593c183ae565e0182ee4e66660",
+  "frames": 44100,
+  "nonsilent": 32531,
+  "received_connection_events": 32,
+  "midi_fifo": [
+    "0x64249919",
+    "0x00248918"
+  ],
+  "simulation": "functional; not calibrated DMA timing"
+}

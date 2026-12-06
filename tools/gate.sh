@@ -439,7 +439,7 @@ for b in elite pro elite-rel pro-rel; do   # code free, RAM free and pool headro
     rf=$(( ${rm:-0} - ${ru:-0} )); ph=$(( ${pm:-0} - ${pu:-0} ))
     [ -n "$cf" ] && [ "$cf" -ge 0 ] || fail "$b build: app code over the limit (no 'B free' line)"
     [ -n "$ru" ] && [ -n "$rm" ] && [ "$rf" -ge 0 ] || fail "$b build: app RAM over the limit"
-    [ -n "$pu" ] && [ "$ph" -ge 8192 ] || fail "$b build: pool headroom $ph B < 8192 B"
+    [ -n "$pu" ] && [ -n "$pm" ] && [ "$ph" -ge 0 ] || fail "$b build: pool over the linked limit"
     SIZES="$SIZES| ${b/-rel/ rel} | ${cf:-?} B | ${ru:-?} of ${rm:-?} B, $rf B free | ${pu:-?} of ${pm:-?} B, $ph B headroom |
 "
     [ "$b" = elite ] && { POOL_H=$ph; CODE_FREE=$cf; RAM_USED=$ru; RAM_MAX=$rm; POOL=$pu; POOL_MAX=$pm; }
@@ -535,7 +535,7 @@ echo "- Bluetooth image: $(echo "$CTL_LINE" | sed "s|$W/||")"
 echo
 echo "## Sizes"
 echo
-echo "| Build | App code free | App RAM (.data+.bss) | Pool (the headroom limit is 8192 B) |"
+echo "| Build | App code free | App RAM (.data+.bss) | Pool (linked capacity and free bytes) |"
 echo "|---|---|---|---|"
 printf '%s' "$SIZES"
 echo

@@ -1,0 +1,3 @@
+{"model": "pro", "programs": [826, 419], "independent_misses": [309, 309], "matched_full_frames": 1, "earliest_matched": {"frame": 185344, "forward_us": 12613, "mirror_us": 13738, "difference_us": -1125}}
+{"model": "pro", "programs": [17, 346], "independent_misses": [183, 219], "matched_full_frames": 1, "earliest_matched": {"frame": 185344, "forward_us": 12660, "mirror_us": 12478, "difference_us": 182}}
+{"model": "elite", "programs": [826, 419], "independent_misses": [309, 309], "matched_full_frames": 1, "earliest_matched": {"frame": 185344, "forward_us": 12618, "mirror_us": 13709, "difference_us": -1091}}

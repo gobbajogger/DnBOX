@@ -1,0 +1,1 @@
+{"baseline": {"peak_us": 13788, "firmware_xruns": 176, "guard_activations": 1}, "usb_service": {"peak_us": 13790, "firmware_xruns": 176, "guard_activations": 1}, "pcm_equal": true, "nor_equal": true}

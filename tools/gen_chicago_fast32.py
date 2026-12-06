@@ -119,7 +119,7 @@ def encoded_segment(words,nmax,fold_lo=False,hint=None):
             best=hint
     return best
 
-def one(data,start,i,seg,fold_lo=False):
+def one(data,start,i,seg,fold_lo=False,fixed64=False):
     if fold_lo:
         h,base=struct.unpack_from('<BI',data,start);lo=0
     else:
@@ -137,9 +137,17 @@ def one(data,start,i,seg,fold_lo=False):
             z|=(b&127)<<k;k+=7
             if b<128:break
         poly.append((z>>1)^-(z&1))
-    shift=seg.bit_length()-1
+    shift=7 if fixed64 else seg.bit_length()-1
     v=poly[-1]
-    for a in reversed(poly[:-1]):v=a+((v*i)>>shift)
+    for a in reversed(poly[:-1]):
+        mul=v*(i*2 if fixed64 else i)
+        if fixed64 and not -(1<<31)<=mul<(1<<31):
+            raise OverflowError("64-word FAST32 product does not fit immediate shift")
+        v=a+(mul>>shift)
+        if fixed64 and not -(1<<31)<=v<(1<<31):
+            raise OverflowError("64-word FAST32 addition overflow")
+    if fixed64 and q and not -(1<<31)<=v+(1<<(q-1))<(1<<31):
+        raise OverflowError("64-word FAST32 rounding overflow")
     bit=i*w
     if w:
         off=p+bit//8
@@ -180,7 +188,50 @@ def trial(words,step,fold_lo=False,hints=None):
         assert one(table,start,i%bs,bs,fold_lo)==word,(step,i)
     return table,max(map(len,payload)),max(b[0]>>5 for b in payload)
 
-def generate(source, dest, fold_lo=False):
+def fold_fixed64(data, words):
+    """Split only if exact, safely decodable, and a one-byte local index fits."""
+    step,blocks=struct.unpack_from('<HH',data)
+    assert FAST and step==128 and blocks==129 and len(words)==16385
+    base=4+blocks*2
+    old=struct.unpack_from(f'<{blocks}H',data,4)+(len(data)-base,)
+    offsets=[]
+    payload=bytearray()
+    for k in range(blocks):
+        record=data[base+old[k]:base+old[k+1]]
+        tag=0
+        if k+1<blocks:
+            l=k*128
+            sub=[encoded_segment(words[l+i:l+i+64],64,True) for i in (0,64)]
+            if len(sub[0])<=255 and 1+len(sub[0])+len(sub[1])<len(record):
+                try:
+                    for part,n in zip(sub,(l,l+64)):
+                        for i in range(64):
+                            if one(part,0,i,64,True,True)!=words[n+i]:
+                                raise OverflowError("64-word FAST32 exactness mismatch")
+                except OverflowError:
+                    pass
+                else:
+                    record=bytes((len(sub[0]),))+sub[0]+sub[1]
+                    tag=0x8000
+        assert len(payload)<0x8000
+        offsets.append(len(payload)|tag)
+        payload.extend(record)
+    packed=data[:4]+struct.pack(f'<{blocks}H',*offsets)+payload
+    for i,word in enumerate(words):
+        offset=offsets[i>>7]
+        start=base+(offset&0x7fff)
+        ii=i&127
+        if offset&0x8000:
+            value=one(packed,start+1+(packed[start] if ii>=64 else 0),ii&63,64,True,True)
+        else:
+            value=one(packed,start,ii,128,True)
+        assert value==word,(i,value,word)
+    return packed
+
+
+def generate(source, dest, fold_lo=False, fixed64=False):
+    if fixed64 and not (FAST and fold_lo):
+        raise ValueError("fixed64 needs folded FAST32")
     text=Path(source).read_text()
     out=Path(dest)
     out.mkdir(parents=True,exist_ok=True)
@@ -191,6 +242,8 @@ def generate(source, dest, fold_lo=False):
     for name in ('a','e'):
         _,_,words=input_words(text,name)
         data,_,_=trial(words,128,fold_lo,hints.get(name))
+        if fixed64:
+            data=fold_fixed64(data,words)
         (out/f'p_{name}.h').write_text('static const unsigned char p_'+name+'[]={\n'+
             ''.join(','.join(str(x) for x in data[i:i+32])+',\n' for i in range(0,len(data),32))+'};\n')
         print(f'Chicago FAST32 {name}: {len(words)} bit-exact coefficients in {len(data)} B')

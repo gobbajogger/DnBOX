@@ -1,0 +1,12 @@
+# Normalized #303/#649 heavy comparison on the corrected reference
+
+The Pro model runs the original and cold K0 candidate firmware on the same corrected strict emulator, SHA-256 `4e27cbd65e6b5643f7f25978fa6b8e263f7d037e72cca3465dd5e52205eeaa13`. No diagnostic shortcut is armed. Each 8.5-second run uses the pinned same board, supported Bluetooth controller, production project, six sounding roots per lane, actual Delay and Room returns, both sequenced drum kits and BREAK. The matched first fully wet buffer is frame 184832, before guard applies. The lane state captured at its boundaries matches between variants. The **entire captured PCM is byte-identical within each order**, not just a short prefix.
+
+| Pro A / B | First full refill stock → candidate | Peak stock → candidate | Independent misses stock → candidate | Firmware late |
+|---|---:|---:|---:|---:|
+| #303 / #649 | 13.802 → 13.582 ms | 13.802 → 13.582 ms | 310 → 310 | 155 → 155 |
+| #649 / #303 | 12.642 → 12.638 ms | 13.053 → 12.857 ms | 310 → 310 | 155 → 155 |
+
+The first full wet flip still has only 2,048/4,096 bytes ready in all four arms; all eventually use guard. The saved oscillator change cuts peak by 220 µs forward and 196 µs mirrored, but at the first full wet flip the gains differ substantially (220 and 4 µs respectively). It is **not a dropout reduction** on these cases and does not close the 10.809 ms budget. The [older guarded controls](CORRECTED-PEER-OLD-AB.md) no longer reproduce a new aggregate miss on this runner, but are not full-wet qualification. This is a candidate for an isolated, gated source change or other optimization combinations, not a change to the default firmware. No device or hardware claim.
+
+The [launcher](launch-bank-peer-reference.sh) verifies the runner, firmware image and exact saved project. The [scorer](score-bank-pro.py) uses the actual linked ELF from each arm and verifies the staged controller and project, complete DMA edge schedule and workload. The [comparison](bank-peer-reference-comparison.jsonl) includes only first full-wet frames with matched observed start and end state, and records PCM identity across the full run. [Stock #303/#649](proof-bank-peer-reference-stock-303-649.json), [candidate #303/#649](proof-bank-peer-reference-candidate-303-649.json), [stock #649/#303](proof-bank-peer-reference-stock-649-303.json), [candidate #649/#303](proof-bank-peer-reference-candidate-649-303.json). Next profile the remaining critical-path work rather than treating this 220 µs gain as release-ready.

@@ -1,0 +1,40 @@
+--- a/crates/fm1-core/src/lib.rs
++++ b/crates/fm1-core/src/lib.rs
+@@ -116,6 +116,7 @@
+     /// charges a miss (fm1_soc's `XipCache`)
+     #[inline(always)]
+     fn fetch_cost(&mut self, _pc: u32) {}
++    fn observe_dnbox_entry(&mut self, _pc: u32, _regs: &[u32; 16]) {}
+ }
+ 
+ /// The RAM from `pc` to its end, when the bus can show it (its JIT memory map), and pc is in it.
+@@ -967,6 +968,9 @@
+                     // plain micro-op: cannot start or end a pair, block or loop
+                     if COST {
+                         bus.fetch_cost(pc);
++                        if matches!(pc, 0x0200a2c8 | 0x01c12148) {
++                            bus.observe_dnbox_entry(pc, &self.regs);
++                        }
+                     }
+                     pc = self.exec_fast(bus, op.fast, next_pc).unwrap_or(next_pc);
+                     n += 1;
+@@ -978,6 +982,9 @@
+                     sync!();
+                     if COST {
+                         bus.fetch_cost(pc);
++                        if matches!(pc, 0x0200a2c8 | 0x01c12148) {
++                            bus.observe_dnbox_entry(pc, &self.regs);
++                        }
+                     }
+                     // (it counts what it runs in insn_count itself; a swapped pair is two)
+                     let r = self.exec_careful_op(bus, i, careful, next_pc, limit - n);
+@@ -1496,6 +1503,9 @@
+         let (fast, len) = (self.icache[slot].fast, self.icache[slot].len);
+         let named = self.icache_x[slot].map(|x| (x.entry.name, x.win));
+         bus.fetch_cost(pc);
++                        if matches!(pc, 0x0200a2c8 | 0x01c12148) {
++                            bus.observe_dnbox_entry(pc, &self.regs);
++                        }
+         self.step_one(bus)?;
+         let taken = self.pc != pc + len as u32;
+         let c = match (fast, named) {

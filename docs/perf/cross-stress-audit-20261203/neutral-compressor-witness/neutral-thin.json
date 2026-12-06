@@ -1,0 +1,83 @@
+{
+  "cells": {
+    "core0:1c61e88:stage1:stereo": {
+      "calls": 512,
+      "refresh_calls": 128,
+      "coefficient_signature_00000000:00000000:00000000:00000000:00000000:3f800000": 512,
+      "zero_effective_coef": 512,
+      "canonical_state": 512,
+      "normal_or_zero_inputs": 512,
+      "admitted": 512,
+      "admitted_refresh": 128,
+      "matched_return": 512,
+      "exact_neutral_output": 512,
+      "exact_terminal_projection_invariant": 512
+    },
+    "core0:1c61e88:stage2:stereo": {
+      "calls": 512,
+      "refresh_calls": 128,
+      "coefficient_signature_00000000:00000000:00000000:00000000:00000000:3f800000": 512,
+      "zero_effective_coef": 512,
+      "canonical_state": 512,
+      "normal_or_zero_inputs": 512,
+      "admitted": 512,
+      "admitted_refresh": 128,
+      "matched_return": 512,
+      "exact_neutral_output": 512,
+      "exact_terminal_projection_invariant": 512
+    },
+    "core0:1c61e88:stage0:stereo": {
+      "calls": 512,
+      "refresh_calls": 128,
+      "coefficient_signature_00000000:00000000:00000000:00000000:00000000:3f800000": 512,
+      "zero_effective_coef": 512,
+      "canonical_state": 512,
+      "normal_or_zero_inputs": 512,
+      "admitted": 512,
+      "admitted_refresh": 128,
+      "matched_return": 512,
+      "exact_neutral_output": 512,
+      "exact_terminal_projection_invariant": 512
+    },
+    "core1:1c63368:stage1:stereo": {
+      "calls": 512,
+      "refresh_calls": 128,
+      "coefficient_signature_00000000:00000000:00000000:00000000:00000000:3f800000": 512,
+      "zero_effective_coef": 512,
+      "canonical_state": 512,
+      "normal_or_zero_inputs": 512,
+      "admitted": 512,
+      "admitted_refresh": 128,
+      "matched_return": 512,
+      "exact_neutral_output": 512,
+      "exact_terminal_projection_invariant": 512
+    },
+    "core1:1c63368:stage2:stereo": {
+      "calls": 512,
+      "refresh_calls": 128,
+      "coefficient_signature_00000000:00000000:00000000:00000000:00000000:3f800000": 512,
+      "zero_effective_coef": 512,
+      "canonical_state": 512,
+      "normal_or_zero_inputs": 512,
+      "admitted": 512,
+      "admitted_refresh": 128,
+      "matched_return": 512,
+      "exact_neutral_output": 512,
+      "exact_terminal_projection_invariant": 512
+    },
+    "core1:1c63368:stage0:stereo": {
+      "calls": 512,
+      "refresh_calls": 128,
+      "coefficient_signature_00000000:00000000:00000000:00000000:00000000:3f800000": 512,
+      "zero_effective_coef": 512,
+      "canonical_state": 512,
+      "normal_or_zero_inputs": 512,
+      "admitted": 512,
+      "admitted_refresh": 128,
+      "matched_return": 512,
+      "exact_neutral_output": 512,
+      "exact_terminal_projection_invariant": 512
+    }
+  },
+  "pending_at_window_end": []
+}

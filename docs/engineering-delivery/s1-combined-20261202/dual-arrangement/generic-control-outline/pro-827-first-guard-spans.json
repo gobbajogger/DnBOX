@@ -1,0 +1,104 @@
+{
+  "halves_before": 321,
+  "emulated_ms": 4431.642668055556,
+  "last_us": 11251,
+  "instant_pct": 96,
+  "spans": [
+    {
+      "offset": 1898.0,
+      "signal": "eng_job_arg",
+      "eng_c1_mask": 3,
+      "eng_job_arg": 1048102,
+      "bass_A": 1,
+      "bass_B": 1
+    },
+    {
+      "offset": 1898.9069444444444,
+      "signal": "bass_A",
+      "eng_c1_mask": 3,
+      "eng_job_arg": 1048102,
+      "bass_A": 0,
+      "bass_B": 0
+    },
+    {
+      "offset": 2779.6475694444443,
+      "signal": "bass_A",
+      "eng_c1_mask": 3,
+      "eng_job_arg": 1048102,
+      "bass_A": 1,
+      "bass_B": 0
+    },
+    {
+      "offset": 2904.771875,
+      "signal": "bass_B",
+      "eng_c1_mask": 3,
+      "eng_job_arg": 1048102,
+      "bass_A": 1,
+      "bass_B": 1
+    },
+    {
+      "offset": 3111.3635416666666,
+      "signal": "eng_job_arg",
+      "eng_c1_mask": 3,
+      "eng_job_arg": 1048282,
+      "bass_A": 1,
+      "bass_B": 1
+    },
+    {
+      "offset": 3111.4371527777776,
+      "signal": "bass_A",
+      "eng_c1_mask": 3,
+      "eng_job_arg": 1048282,
+      "bass_A": 0,
+      "bass_B": 0
+    },
+    {
+      "offset": 7003.453819444445,
+      "signal": "bass_A",
+      "eng_c1_mask": 3,
+      "eng_job_arg": 1048282,
+      "bass_A": 1,
+      "bass_B": 0
+    },
+    {
+      "offset": 7037.198958333333,
+      "signal": "bass_B",
+      "eng_c1_mask": 3,
+      "eng_job_arg": 1048282,
+      "bass_A": 1,
+      "bass_B": 1
+    },
+    {
+      "offset": 7710.131597222222,
+      "signal": "eng_job_arg",
+      "eng_c1_mask": 3,
+      "eng_job_arg": 1048064,
+      "bass_A": 1,
+      "bass_B": 1
+    },
+    {
+      "offset": 7710.205208333334,
+      "signal": "bass_A",
+      "eng_c1_mask": 3,
+      "eng_job_arg": 1048064,
+      "bass_A": 0,
+      "bass_B": 0
+    },
+    {
+      "offset": 12220.289583333333,
+      "signal": "bass_A",
+      "eng_c1_mask": 3,
+      "eng_job_arg": 1048064,
+      "bass_A": 1,
+      "bass_B": 0
+    },
+    {
+      "offset": 12257.222916666668,
+      "signal": "bass_B",
+      "eng_c1_mask": 3,
+      "eng_job_arg": 1048064,
+      "bass_A": 1,
+      "bass_B": 1
+    }
+  ]
+}

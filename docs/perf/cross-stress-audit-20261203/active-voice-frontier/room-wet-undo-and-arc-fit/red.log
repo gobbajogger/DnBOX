@@ -1,0 +1,6 @@
+In file included from /tmp/dnbox-tape-native-verify/synth-room-wet-undo-host/check.c:7:
+firmware/src/dsp/s1c/s1c.c:1361:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1361 | {
+      | ^
+check: /tmp/dnbox-tape-native-verify/synth-room-wet-undo-host/check.c:160: assert_raw: Assertion `!memcmp(&reference_owner,&owner,sizeof owner)&&!memcmp(reference_arena,arena,sizeof arena)&& !memcmp(reference_spare,spare,sizeof spare)&&!memcmp(wanted_wid,owner.e.wid.buf,WIDEN_BYTES)' failed.
+run: line 17:    24 Aborted                 "$tmp/check" "$pack"

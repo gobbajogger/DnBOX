@@ -1,0 +1,18 @@
+{
+  "dma_refill_verified": false,
+  "dma_traced_halves": 687,
+  "dma_scored_halves": 685,
+  "dma_incomplete_refills": 342,
+  "dma_late_refills": 0,
+  "dma_modified_active_banks": 171,
+  "dma_failed_edge_count": 342,
+  "dma_first_failed_edge": 337,
+  "peak_us": 13017,
+  "guard": 1,
+  "xruns": 172,
+  "s1_hot_delta": "0xffc08d80",
+  "permanent_copy_bytes": 38112,
+  "pcm_sha256": "427ffc893fa9f4338ceb258f6cc242fabb93f99c7133a50a1bb4a10f9506ec30",
+  "ram_sha256": "fe57e9913243de6f35b4cc2b87560f9a18f1ff0a8c509f06c889fa6af921cc6e",
+  "package_sha256": "fd6bd207f84d8bd6fdcbd06ba91b6491b546a4046eb35e4880799b4fb514adfb"
+}

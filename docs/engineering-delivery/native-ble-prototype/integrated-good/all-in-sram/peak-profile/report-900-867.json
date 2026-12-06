@@ -1,0 +1,442 @@
+{
+  "order": "900-867",
+  "peak": {
+    "lo": 18139589425,
+    "hi": 18177087593,
+    "callback": 417,
+    "fw_us": 13017,
+    "hot": 4290809216,
+    "dma_edges": [
+      499
+    ],
+    "failed_edges": [
+      499
+    ],
+    "guard": [
+      1,
+      1
+    ],
+    "xrun": [
+      81,
+      81
+    ],
+    "stages": [
+      {
+        "tick": 18139606953,
+        "kind": "master",
+        "job": 1826,
+        "arg": 0,
+        "fn": "0x200b414",
+        "done": 1826,
+        "mastered": 0,
+        "mask": 10
+      },
+      {
+        "tick": 18139871814,
+        "kind": "mask",
+        "job": 1826,
+        "arg": 0,
+        "fn": "0x200b414",
+        "done": 1826,
+        "mastered": 0,
+        "mask": 10
+      },
+      {
+        "tick": 18139884497,
+        "kind": "submit",
+        "job": 1827,
+        "arg": 0,
+        "fn": "0x200b4f2",
+        "done": 1826,
+        "mastered": 0,
+        "mask": 10
+      },
+      {
+        "tick": 18141546689,
+        "kind": "done",
+        "job": 1827,
+        "arg": 0,
+        "fn": "0x200b4f2",
+        "done": 1827,
+        "mastered": 0,
+        "mask": 10
+      },
+      {
+        "tick": 18141848142,
+        "kind": "master",
+        "job": 1827,
+        "arg": 0,
+        "fn": "0x200b4f2",
+        "done": 1827,
+        "mastered": 20,
+        "mask": 10
+      },
+      {
+        "tick": 18142509259,
+        "kind": "mask",
+        "job": 1827,
+        "arg": 0,
+        "fn": "0x200b4f2",
+        "done": 1827,
+        "mastered": 20,
+        "mask": 10
+      },
+      {
+        "tick": 18142517164,
+        "kind": "submit",
+        "job": 1828,
+        "arg": 0,
+        "fn": "0x200b4f2",
+        "done": 1827,
+        "mastered": 20,
+        "mask": 10
+      },
+      {
+        "tick": 18157660210,
+        "kind": "done",
+        "job": 1828,
+        "arg": 0,
+        "fn": "0x200b4f2",
+        "done": 1828,
+        "mastered": 20,
+        "mask": 10
+      },
+      {
+        "tick": 18157768396,
+        "kind": "submit",
+        "job": 1829,
+        "arg": 0,
+        "fn": "0x200b414",
+        "done": 1828,
+        "mastered": 20,
+        "mask": 10
+      },
+      {
+        "tick": 18158953244,
+        "kind": "done",
+        "job": 1829,
+        "arg": 0,
+        "fn": "0x200b414",
+        "done": 1829,
+        "mastered": 20,
+        "mask": 10
+      },
+      {
+        "tick": 18159002641,
+        "kind": "master",
+        "job": 1829,
+        "arg": 0,
+        "fn": "0x200b414",
+        "done": 1829,
+        "mastered": 256,
+        "mask": 10
+      },
+      {
+        "tick": 18159155345,
+        "kind": "master",
+        "job": 1829,
+        "arg": 0,
+        "fn": "0x200b414",
+        "done": 1829,
+        "mastered": 0,
+        "mask": 10
+      },
+      {
+        "tick": 18159312350,
+        "kind": "mask",
+        "job": 1829,
+        "arg": 0,
+        "fn": "0x200b414",
+        "done": 1829,
+        "mastered": 0,
+        "mask": 10
+      },
+      {
+        "tick": 18159317855,
+        "kind": "submit",
+        "job": 1830,
+        "arg": 0,
+        "fn": "0x200b4f2",
+        "done": 1829,
+        "mastered": 0,
+        "mask": 10
+      },
+      {
+        "tick": 18175516553,
+        "kind": "done",
+        "job": 1830,
+        "arg": 0,
+        "fn": "0x200b4f2",
+        "done": 1830,
+        "mastered": 0,
+        "mask": 10
+      },
+      {
+        "tick": 18175630362,
+        "kind": "submit",
+        "job": 1831,
+        "arg": 0,
+        "fn": "0x200b414",
+        "done": 1830,
+        "mastered": 0,
+        "mask": 10
+      },
+      {
+        "tick": 18176905073,
+        "kind": "done",
+        "job": 1831,
+        "arg": 0,
+        "fn": "0x200b414",
+        "done": 1831,
+        "mastered": 0,
+        "mask": 10
+      },
+      {
+        "tick": 18176945978,
+        "kind": "master",
+        "job": 1831,
+        "arg": 0,
+        "fn": "0x200b414",
+        "done": 1831,
+        "mastered": 256,
+        "mask": 10
+      }
+    ]
+  },
+  "verified_callback_count": 216,
+  "aligned_edges": 388,
+  "all_hashes": {
+    "pcm.raw": "427ffc893fa9f4338ceb258f6cc242fabb93f99c7133a50a1bb4a10f9506ec30",
+    "ram": "fe57e9913243de6f35b4cc2b87560f9a18f1ff0a8c509f06c889fa6af921cc6e",
+    "run.fwsc": "fd6bd207f84d8bd6fdcbd06ba91b6491b546a4046eb35e4880799b4fb514adfb",
+    "dma.jsonl": "1876ec1ffd7a188c11b0914554791e6f67db1f14d99eef01a9bf745ef02f6252",
+    "flash.bin": "11f54826193f115bc5676a3881c6d8412d79ca26f38d580ba8be6eca6d05d27b"
+  },
+  "dma": {
+    "dma_refill_verified": false,
+    "dma_traced_halves": 687,
+    "dma_scored_halves": 685,
+    "dma_incomplete_refills": 342,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 171,
+    "dma_failed_edge_count": 342,
+    "dma_first_failed_edge": 337
+  },
+  "elf_sha256": "b435f812a48c84b8f9c3bb53a80fb35f2ef42dc8f4ae7011b8c105178b0ff840",
+  "cpu_base_charge_us": [
+    12326.031,
+    11947.022
+  ],
+  "cpu_symbol_charge_us": [
+    {
+      "voice_run_generic": 3660.446,
+      "d9_render": 982.948,
+      "finish_room_span": 930.803,
+      "s1c_render": 930.631,
+      "unmapped": 687.544,
+      "plat_cpu2_wait": 686.997,
+      "phaser_ch": 533.333,
+      "d9_render_sd": 334.905,
+      "master_process_st": 309.61,
+      "plat_cpu2_busy": 253.825,
+      "render_sub": 250.098,
+      "s1u_widen_run": 196.667,
+      "d9_render_clap": 194.998,
+      "s1u_phaser_fixed": 187.378,
+      "s1u_lfo_tick": 187.022,
+      "s1u_comp_pair_advance": 162.222,
+      "lfo10_code": 160.089,
+      "d9_emit_block": 149.259,
+      "s1u_comp_pair_refresh": 135.645,
+      "s1u_sin": 119.111,
+      "d9_tom_add_partial": 106.62,
+      "d9_tom_finish_tile": 84.295,
+      "s_step": 76.462,
+      "kit_mono_direct": 71.648,
+      "fm1_input_tick": 71.4,
+      "breaks_render_main": 65.079,
+      "engine_render_output": 64.766,
+      "run_job": 59.337,
+      "scale_glide": 53.7,
+      "d9_tom_seed_partial": 52.19,
+      "fm1_t5w_check": 52.181,
+      "add_glide": 51.908,
+      "d9_tom_stick": 47.396,
+      "fm1_timer5_body": 45.923,
+      "shape_morph": 34.821,
+      "s1u_crush_run": 33.244,
+      "lfo01_code": 27.917,
+      "d9_noise_span": 24.97,
+      "meter": 18.668,
+      "d9_warm": 18.659,
+      "engine_render_setup": 15.008,
+      "fx_reverb": 14.217,
+      "memcpy": 12.659,
+      "fx_delay": 11.07,
+      "smk__pad": 10.191
+    },
+    {
+      "voice_run_generic": 3551.542,
+      "finish_room_span": 931.015,
+      "s1c_render": 930.396,
+      "unmapped": 802.163,
+      "phaser_ch": 533.333,
+      "voice_run": 464.393,
+      "tom_run_generic": 417.978,
+      "fx_reverb": 348.857,
+      "fx_delay": 270.584,
+      "lane_mix": 243.589,
+      "cy_body": 239.308,
+      "bank_block": 211.369,
+      "lfo10_code": 201.6,
+      "cy_combine": 200.811,
+      "s1u_widen_run": 196.667,
+      "s1u_phaser_fixed": 193.067,
+      "s1u_lfo_tick": 187.022,
+      "cy_sustain": 173.71,
+      "s1u_comp_pair_advance": 161.633,
+      "shaper": 141.94,
+      "s1u_comp_pair_refresh": 139.267,
+      "tom_body_run": 132.301,
+      "lane_meter": 124.859,
+      "s1u_sin": 119.111,
+      "cb_run": 111.689,
+      "hat_split_gate": 74.753,
+      "kit_mono_direct": 70.67,
+      "hp1_run": 69.333,
+      "add_glide": 69.029,
+      "run_job": 58.219,
+      "hat_run_split": 54.297,
+      "dl_tap": 51.079,
+      "bank_quiet_four": 50.374,
+      "memcpy": 46.832,
+      "hat_split_shell": 45.729,
+      "fx_psin": 38.608,
+      "d8_render": 38.21,
+      "s1u_crush_run": 33.244,
+      "lfo01_code": 26.382,
+      "fm1_c1_main": 25.633,
+      "bp_set": 24.562,
+      "fxbus_process_st": 23.637,
+      "d8_pan_lanes": 21.22,
+      "sat12_store": 17.254,
+      "x0x_glide_block": 15.843
+    }
+  ],
+  "voice_charge_us": [
+    {
+      "voice_run_generic.oscillator_inline": 1340.809,
+      "voice_run_generic.unattributed": 627.137,
+      "voice_run_generic.other_source": 410.778,
+      "voice_run_generic.filter_and_output": 283.733,
+      "voice_run_generic.fm_inline": 274.133,
+      "voice_run_generic.noise_inline": 178.133,
+      "voice_run_generic.periodic_control_inline": 174.533,
+      "voice_run_generic.env_held_fold_inline": 164.267,
+      "voice_run_generic.sub_inline": 100.922,
+      "voice_run_generic.control_check": 100.667,
+      "voice_run_generic.osc_dispatch": 5.333
+    },
+    {
+      "voice_run_generic.oscillator_inline": 921.067,
+      "voice_run_generic.unattributed": 646.043,
+      "voice_run_generic.other_source": 404.699,
+      "voice_run_generic.env_remaining": 378.667,
+      "voice_run_generic.filter_and_output": 283.733,
+      "voice_run_generic.fm_inline": 274.133,
+      "voice_run_generic.noise_inline": 178.133,
+      "voice_run_generic.periodic_control_inline": 174.533,
+      "voice_run_generic.sub_inline": 107.733,
+      "voice_run_generic.control_check": 100.667,
+      "voice_run_generic.env_held_fold_inline": 76.8,
+      "voice_run_generic.osc_dispatch": 5.333
+    }
+  ],
+  "voice_entry_count": [
+    {
+      "voice_run_generic": 3072,
+      "voice_run_prepared_steady_edge": 0,
+      "voice_run_prepared_edge": 0,
+      "voice_run_prepared": 0
+    },
+    {
+      "voice_run_generic": 3072,
+      "voice_run_prepared_steady_edge": 0,
+      "voice_run_prepared_edge": 0,
+      "voice_run_prepared": 0
+    }
+  ],
+  "debug_line_mapping": {
+    "voice_run_generic": "exact body bytes and symbol bounds matched",
+    "voice_run_prepared_steady_edge": "exact body bytes and symbol bounds matched",
+    "voice_run_prepared_edge": "exact body bytes and symbol bounds matched",
+    "voice_run_prepared": "exact body bytes and symbol bounds matched"
+  },
+  "peer_spans": [
+    {
+      "job": 1827,
+      "function": "core2_jobs",
+      "function_entry": true,
+      "arg": 0,
+      "mask": 10,
+      "submit_us": 102.456,
+      "done_us": 679.606,
+      "remaining_to_callback_end_us": 12340.592
+    },
+    {
+      "job": 1828,
+      "function": "core2_jobs",
+      "function_entry": true,
+      "arg": 0,
+      "mask": 10,
+      "submit_us": 1016.576,
+      "done_us": 6274.578,
+      "remaining_to_callback_end_us": 6745.619
+    },
+    {
+      "job": 1829,
+      "function": "core2_fx",
+      "function_entry": true,
+      "arg": 0,
+      "mask": 10,
+      "submit_us": 6312.143,
+      "done_us": 6723.548,
+      "remaining_to_callback_end_us": 6296.649
+    },
+    {
+      "job": 1830,
+      "function": "core2_jobs",
+      "function_entry": true,
+      "arg": 0,
+      "mask": 10,
+      "submit_us": 6850.149,
+      "done_us": 12474.697,
+      "remaining_to_callback_end_us": 545.5
+    },
+    {
+      "job": 1831,
+      "function": "core2_fx",
+      "function_entry": true,
+      "arg": 0,
+      "mask": 10,
+      "submit_us": 12514.214,
+      "done_us": 12956.822,
+      "remaining_to_callback_end_us": 63.375
+    }
+  ],
+  "post_master_markers": [
+    {
+      "mix_frames": 20,
+      "elapsed_us": 784.277
+    },
+    {
+      "mix_frames": 256,
+      "elapsed_us": 6740.7
+    },
+    {
+      "mix_frames": 256,
+      "elapsed_us": 12971.025
+    }
+  ],
+  "charge_rows": 16671
+}

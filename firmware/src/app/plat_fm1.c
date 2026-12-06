@@ -41,6 +41,20 @@ uint32_t plat_buttons(void)
 }
 
 uint32_t plat_keys(void) { return fm1_in.notes & ((1u << NKEYS) - 1u); }
+#if DNBOX_DIAG_S1_IDLE_MIAMI_PEER && !defined(X0X_HOST)
+#if BOARD_SMK37
+#include "smk_contact_pending.h"
+#endif
+__attribute__((noinline, minsize)) int plat_key_strike_pending(void)
+{
+#if BOARD_SMK37
+    return smk_contact_pending(fm1_in.ks_stab, FM1_NKEY);
+#else
+    return 1; /* No verified two-contact state: keep the original route. */
+#endif
+}
+#endif
+
 #if X0X_DIAG_STATE_TRACE
 uint32_t plat_diag_key_tick(unsigned note)
 {
@@ -306,7 +320,9 @@ int plat_midi_pulse(uint8_t channel, uint8_t note, uint8_t velocity)
         fm1_data_sync(); mo_w += 2u;
         sent |= 1;
     }
-#if X0X_BLE
+#if X0X_BLE && DNBOX_DIAG_NATIVE_BLE
+    if (ble_native_pulse_pair(on,off)) sent |= 2;
+#elif X0X_BLE
     if (!ble_central_role && !smc_ble_role_get() && ble_want && ble_host_on &&
         bleh_notifying(&ble_r.host.h) && ble_r.ow - ble_r.orr <= BLE_OQ - 2u) {
         ble_oq[ble_r.ow % BLE_OQ] = on;

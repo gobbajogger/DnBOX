@@ -1,0 +1,128 @@
+--- a/crates/fm1-core/src/lib.rs
++++ b/crates/fm1-core/src/lib.rs
+@@ -968,7 +968,7 @@
+                     // plain micro-op: cannot start or end a pair, block or loop
+                     if COST {
+                         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a240 | 0x01c120c0 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++                        if matches!(pc, 0x0200a240 | 0x01c120c0 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c | 0x02009432 | 0x02009528 | 0x02009576 | 0x0200952a | 0x02009578 | 0x01c112b2 | 0x01c113a8 | 0x01c113f6 | 0x01c113aa | 0x01c113f8 | 0x0206a5a0 | 0x0206a060 | 0x02016fb8 | 0x02016fbc) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+                     }
+@@ -982,7 +982,7 @@
+                     sync!();
+                     if COST {
+                         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a240 | 0x01c120c0 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++                        if matches!(pc, 0x0200a240 | 0x01c120c0 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c | 0x02009432 | 0x02009528 | 0x02009576 | 0x0200952a | 0x02009578 | 0x01c112b2 | 0x01c113a8 | 0x01c113f6 | 0x01c113aa | 0x01c113f8 | 0x0206a5a0 | 0x0206a060 | 0x02016fb8 | 0x02016fbc) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+                     }
+@@ -1503,7 +1503,7 @@
+         let (fast, len) = (self.icache[slot].fast, self.icache[slot].len);
+         let named = self.icache_x[slot].map(|x| (x.entry.name, x.win));
+         bus.fetch_cost(pc);
+-                        if matches!(pc, 0x0200a240 | 0x01c120c0 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
++                        if matches!(pc, 0x0200a240 | 0x01c120c0 | 0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c | 0x02009432 | 0x02009528 | 0x02009576 | 0x0200952a | 0x02009578 | 0x01c112b2 | 0x01c113a8 | 0x01c113f6 | 0x01c113aa | 0x01c113f8 | 0x0206a5a0 | 0x0206a060 | 0x02016fb8 | 0x02016fbc) {
+                             bus.observe_dnbox_entry(pc, &self.regs);
+                         }
+         self.step_one(bus)?;
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -1352,6 +1352,88 @@
+     (on("FM1_STRICT") || on("FM1_LCD_TIMED")) && !on("FM1_LCD_INSTANT")
+ }
+ 
++impl Soc {
++    // Pro a7af6352... exact image, host-only observation.
++    fn dnbox_arp_tap(&self, pc:u32, regs:&[u32;16]) {
++        static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++        if !*ON.get_or_init(|| std::env::var_os("FM1_DNBOX_ACCEPTED_ARP").is_some()) { return; }
++        static WINDOW: std::sync::OnceLock<Option<(u32,u32)>>=std::sync::OnceLock::new();
++        let Some((first,last))=*WINDOW.get_or_init(|| {
++            let value=std::env::var("FM1_DNBOX_ACCEPTED_ARP_HALVES").ok()?;
++            let (lo,hi)=value.split_once(':')?;
++            let (lo,hi)=(lo.parse::<u32>().ok()?,hi.parse::<u32>().ok()?);
++            (lo<hi).then_some((lo,hi))
++        }) else {return;};
++        #[derive(Clone,Copy,Default)]
++        struct Tap {
++            base:u32, half:u32, lane:u8, len:u32, id:u64,
++            i:Option<u32>, wrapper:u8, pending:Option<(u32,u32)>,
++        }
++        thread_local! {
++            static TAP:std::cell::RefCell<([Tap;2],u64)>=std::cell::RefCell::new(([Tap::default();2],0));
++        }
++        let rd=|p:u32| self.ram.read32(p-RAM_BASE);
++        let half=rd(0x01c7c0dc);
++        if !(first..last).contains(&half) {return;}
++        let pc=if (0x01c08000..0x01c147f4).contains(&pc) {
++            pc.wrapping_sub(rd(0x01c52794))
++        } else { pc };
++        let core=self.core1_charging as usize;
++        TAP.with(|state| {
++            let mut state=state.borrow_mut();
++            if pc==0x02009432 {
++                let lane=match regs[7] {0x01c61e88=>0,0x01c63368=>1,_=>return};
++                let len=regs[4];
++                if len==0 || len>256 || rd(0x01c5278c)!=0 {
++                    eprintln!("dnarp-error,invalid-span-length-or-delay-lease");return;
++                }
++                state.1+=1;
++                let id=state.1;
++                let base=rd(0x01c3b868);
++                state.0[core]=Tap{base,half,lane,len,id,..Tap::default()};
++                eprintln!("dnarp-span,{id},{core},{lane},{half},{base},{len}");
++                return;
++            }
++            let t=&mut state.0[core];
++            match pc {
++                0x02009528 | 0x02009576 => {
++                    if t.id==0 || t.i.is_some() || regs[14]>=t.len ||
++                       regs[7] != (if t.lane==0 {0x01c61e88} else {0x01c63368}) {
++                        eprintln!("dnarp-error,invalid-sequencer-entry"); return;
++                    }
++                    t.i=Some(regs[14]); t.wrapper=0; t.pending=None;
++                }
++                0x0200952a | 0x02009578 => {
++                    if t.pending.is_some() {eprintln!("dnarp-error,unreturned-backend");}
++                    t.i=None; t.wrapper=0; t.pending=None;
++                }
++                0x0206a5a0 | 0x0206a060 if t.i.is_some() => {
++                    t.wrapper=if pc==0x0206a5a0 {1} else {2};
++                }
++                0x02016fb8 if t.i.is_some() && t.wrapper!=0 => {
++                    if t.pending.is_some() || regs[0] != (if t.lane==0 {0x01c61e88} else {0x01c63368}) || regs[1]>127 || regs[2]>127 || (regs[2]==0)!=(t.wrapper==2) {
++                        eprintln!("dnarp-error,invalid-backend-arguments"); return;
++                    }
++                    t.pending=Some((regs[1],regs[2]));
++                }
++                0x02016fbc => {
++                    if let (Some(i),Some((note,velocity)))=(t.i,t.pending.take()) {
++                        if regs[0]!=1 {
++                            eprintln!("dnarp-error,backend-rejected");
++                        } else {
++                            eprintln!("dnarp-event,{},{core},{},{},{},{i},{note},{velocity},{}",
++                                      t.id,t.lane,t.half,t.base,t.wrapper);
++                        }
++                        t.wrapper=0;
++                    }
++                }
++                _ => {}
++            }
++        });
++    }
++
++}
++
+ impl Bus for Soc {
+     fn irq_window(&mut self) {
+         if self.periph.any_pending() {
+@@ -1487,6 +1569,7 @@
+ 
+     #[inline(always)]
+     fn observe_dnbox_entry(&mut self, pc:u32, regs:&[u32;16]) {
++        self.dnbox_arp_tap(pc, regs);
+         if matches!(pc,0x0200951a | 0x01c1139a | 0x0206a01c | 0x0206a55c) {
+             DNBOX_QUIET.with(|p| {
+                 let mut p=p.borrow_mut();

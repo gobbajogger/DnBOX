@@ -1,0 +1,998 @@
+{
+  "dense:base->donor": {
+    "peak_us": [
+      15077,
+      15097
+    ],
+    "xrun": [
+      176,
+      176
+    ],
+    "guard": [
+      1,
+      1
+    ],
+    "pcm": [
+      "fa0bb8b97e5e6cb0806de02ac72f879178dff8d001df99045d56e8b9e218e1ed",
+      "fa0bb8b97e5e6cb0806de02ac72f879178dff8d001df99045d56e8b9e218e1ed"
+    ],
+    "sent_rows": [
+      60,
+      60
+    ],
+    "elf": [
+      "8454e79564d947862fbfd2725585eece751536cd50cc8c0fd292df28c89f2aff",
+      "8dd433e489732d4fc20ecd7421a4e45dd4d47ebedb1fa23c86d15adf75d9acc9"
+    ],
+    "package": [
+      "8aa3416c5acd5602f516b38dbc8b98b258eaee08e1345247e5fb80393cfb44f6",
+      "0241fe9a78eb6f4b0deb0a6527d26bbfff8b1800516bada5233c0ef79a68131f"
+    ],
+    "dma_sha": [
+      "38017ce1d919a109da9ae900a9245f11f03ab3bef31370f301cc6abc4357529a",
+      "acc9f5bc1fa2adbf21a54a3623dd34290d95bccced19ecc4334797560672c6da"
+    ],
+    "ram_sha": [
+      "d003aeb9b636ff4538426937228b9a08d4656638228910c6fbc3a9c2b11a19f4",
+      "7a801af82c153ee591ac8a875dc91d27535edb1956b17e7502aefb39b387783d"
+    ],
+    "nor_sha": [
+      "11f38c04184f0eed47e19891d67ce88c5c861f8680b8f2e41dbb57031c077cfa",
+      "03a1548c42468dd77b3158401c2e7d1c0c484bbe8fe1bcefb27e7463bbe222a5"
+    ],
+    "failed_edges": [
+      352,
+      352
+    ],
+    "scored": [
+      669,
+      669
+    ],
+    "new_failed": [],
+    "recovered": [],
+    "whole_pcm_equal": true,
+    "first_scheduled_edge_shift_ticks": 20844,
+    "identical_relative_cadence": true,
+    "intended_input_sha": "80f4c54fea992b769efb59e179bc9164a09eb59cac1d6954d9cb04753fc752c4",
+    "project_regions_sha": "27f7a819b3daf7046ba791b7c2c4a197b9d6adfae7b0a22b882032810fad5a90",
+    "nor_unchanged": true
+  },
+  "dense:donor->donorosc": {
+    "peak_us": [
+      15097,
+      15018
+    ],
+    "xrun": [
+      176,
+      176
+    ],
+    "guard": [
+      1,
+      1
+    ],
+    "pcm": [
+      "fa0bb8b97e5e6cb0806de02ac72f879178dff8d001df99045d56e8b9e218e1ed",
+      "fa0bb8b97e5e6cb0806de02ac72f879178dff8d001df99045d56e8b9e218e1ed"
+    ],
+    "sent_rows": [
+      60,
+      60
+    ],
+    "elf": [
+      "8dd433e489732d4fc20ecd7421a4e45dd4d47ebedb1fa23c86d15adf75d9acc9",
+      "08e50c3de7ad7ee265bcc48808dd93df4ed3c8b7732df18c8366fecec55baf4f"
+    ],
+    "package": [
+      "0241fe9a78eb6f4b0deb0a6527d26bbfff8b1800516bada5233c0ef79a68131f",
+      "fbb227913242443b1ae0b4d0437a956aabc30ef37f5762b781a6ade8d229e627"
+    ],
+    "dma_sha": [
+      "acc9f5bc1fa2adbf21a54a3623dd34290d95bccced19ecc4334797560672c6da",
+      "accdd52bfd6a6ee8f158da2f2577aecc72835406d7ba993c2f0b8f561acda95a"
+    ],
+    "ram_sha": [
+      "7a801af82c153ee591ac8a875dc91d27535edb1956b17e7502aefb39b387783d",
+      "bd229698d67e0f55fdeec95307a5092d0b9e4f02b4c0a9a953d2be7c3079daf7"
+    ],
+    "nor_sha": [
+      "03a1548c42468dd77b3158401c2e7d1c0c484bbe8fe1bcefb27e7463bbe222a5",
+      "012595deebbe329e37c3082add16c7f550d958835c8c2bded31d3dd5c63a765b"
+    ],
+    "failed_edges": [
+      352,
+      352
+    ],
+    "scored": [
+      669,
+      669
+    ],
+    "new_failed": [],
+    "recovered": [],
+    "whole_pcm_equal": true,
+    "first_scheduled_edge_shift_ticks": -56362,
+    "identical_relative_cadence": true,
+    "intended_input_sha": "80f4c54fea992b769efb59e179bc9164a09eb59cac1d6954d9cb04753fc752c4",
+    "project_regions_sha": "27f7a819b3daf7046ba791b7c2c4a197b9d6adfae7b0a22b882032810fad5a90",
+    "nor_unchanged": true
+  },
+  "dense:base->donorosc": {
+    "peak_us": [
+      15077,
+      15018
+    ],
+    "xrun": [
+      176,
+      176
+    ],
+    "guard": [
+      1,
+      1
+    ],
+    "pcm": [
+      "fa0bb8b97e5e6cb0806de02ac72f879178dff8d001df99045d56e8b9e218e1ed",
+      "fa0bb8b97e5e6cb0806de02ac72f879178dff8d001df99045d56e8b9e218e1ed"
+    ],
+    "sent_rows": [
+      60,
+      60
+    ],
+    "elf": [
+      "8454e79564d947862fbfd2725585eece751536cd50cc8c0fd292df28c89f2aff",
+      "08e50c3de7ad7ee265bcc48808dd93df4ed3c8b7732df18c8366fecec55baf4f"
+    ],
+    "package": [
+      "8aa3416c5acd5602f516b38dbc8b98b258eaee08e1345247e5fb80393cfb44f6",
+      "fbb227913242443b1ae0b4d0437a956aabc30ef37f5762b781a6ade8d229e627"
+    ],
+    "dma_sha": [
+      "38017ce1d919a109da9ae900a9245f11f03ab3bef31370f301cc6abc4357529a",
+      "accdd52bfd6a6ee8f158da2f2577aecc72835406d7ba993c2f0b8f561acda95a"
+    ],
+    "ram_sha": [
+      "d003aeb9b636ff4538426937228b9a08d4656638228910c6fbc3a9c2b11a19f4",
+      "bd229698d67e0f55fdeec95307a5092d0b9e4f02b4c0a9a953d2be7c3079daf7"
+    ],
+    "nor_sha": [
+      "11f38c04184f0eed47e19891d67ce88c5c861f8680b8f2e41dbb57031c077cfa",
+      "012595deebbe329e37c3082add16c7f550d958835c8c2bded31d3dd5c63a765b"
+    ],
+    "failed_edges": [
+      352,
+      352
+    ],
+    "scored": [
+      669,
+      669
+    ],
+    "new_failed": [],
+    "recovered": [],
+    "whole_pcm_equal": true,
+    "first_scheduled_edge_shift_ticks": -35518,
+    "identical_relative_cadence": true,
+    "intended_input_sha": "80f4c54fea992b769efb59e179bc9164a09eb59cac1d6954d9cb04753fc752c4",
+    "project_regions_sha": "27f7a819b3daf7046ba791b7c2c4a197b9d6adfae7b0a22b882032810fad5a90",
+    "nor_unchanged": true
+  },
+  "hard:base->donor": {
+    "peak_us": [
+      12856,
+      12862
+    ],
+    "xrun": [
+      154,
+      155
+    ],
+    "guard": [
+      1,
+      1
+    ],
+    "pcm": [
+      "05315b5fff5d69fab514671c89401b1861d67293c6953a30cf50e825e02b441c",
+      "d339e476aef2a996173b1da0dd82eb29807e3a44e94bb498ed0a98ca89d52854"
+    ],
+    "sent_rows": [
+      12,
+      12
+    ],
+    "elf": [
+      "8454e79564d947862fbfd2725585eece751536cd50cc8c0fd292df28c89f2aff",
+      "8dd433e489732d4fc20ecd7421a4e45dd4d47ebedb1fa23c86d15adf75d9acc9"
+    ],
+    "package": [
+      "8aa3416c5acd5602f516b38dbc8b98b258eaee08e1345247e5fb80393cfb44f6",
+      "0241fe9a78eb6f4b0deb0a6527d26bbfff8b1800516bada5233c0ef79a68131f"
+    ],
+    "dma_sha": [
+      "6f620504d434a45adb337cd91ac5ae62e76ff40277ab602eb32d81229ec6120e",
+      "ed5a025c3ebbf1d23d99a9fbf06724c558db2586a0945cfbf52d29d6939f9370"
+    ],
+    "ram_sha": [
+      "b4ef63fd27e7ce2a33c34396293a1af9785a9aab304aaac79f19a61892da8f26",
+      "1abf1e1d847f0a281239e1fb72da85f329be301d4f1aaf95ae9fd15b425318bf"
+    ],
+    "nor_sha": [
+      "f5d12c801dd78737d5a082dbf6cf62c1a04724b980be32206d6952b7a08518ab",
+      "99fa9ff9df1b551df5d6c95438d9e03e7b6bbd8e96ed3f81bddc8d2a7d6d019a"
+    ],
+    "failed_edges": [
+      307,
+      310
+    ],
+    "scored": [
+      669,
+      669
+    ],
+    "new_failed": [
+      327,
+      328,
+      406,
+      408,
+      425,
+      446,
+      549,
+      605,
+      615,
+      637
+    ],
+    "recovered": [
+      330,
+      411,
+      428,
+      447,
+      609,
+      633,
+      645
+    ],
+    "whole_pcm_equal": false,
+    "first_scheduled_edge_shift_ticks": 19308,
+    "identical_relative_cadence": true,
+    "intended_input_sha": "97b8a9a3385097d0e5ed6a0573818bb58898484038e7833cc7acb2b90f07ba03",
+    "project_regions_sha": "94b27ff3954b60e1276465a6183ae4564d8f8dfe1daaea10f9efb44d71fbe022",
+    "nor_unchanged": true
+  },
+  "hard:donor->donorosc": {
+    "peak_us": [
+      12862,
+      12499
+    ],
+    "xrun": [
+      155,
+      72
+    ],
+    "guard": [
+      1,
+      1
+    ],
+    "pcm": [
+      "d339e476aef2a996173b1da0dd82eb29807e3a44e94bb498ed0a98ca89d52854",
+      "78b12a1f1877cf1128c899d9227dd7cacd6aacb7f6109ad89bc36bbfff6717d0"
+    ],
+    "sent_rows": [
+      12,
+      12
+    ],
+    "elf": [
+      "8dd433e489732d4fc20ecd7421a4e45dd4d47ebedb1fa23c86d15adf75d9acc9",
+      "08e50c3de7ad7ee265bcc48808dd93df4ed3c8b7732df18c8366fecec55baf4f"
+    ],
+    "package": [
+      "0241fe9a78eb6f4b0deb0a6527d26bbfff8b1800516bada5233c0ef79a68131f",
+      "fbb227913242443b1ae0b4d0437a956aabc30ef37f5762b781a6ade8d229e627"
+    ],
+    "dma_sha": [
+      "ed5a025c3ebbf1d23d99a9fbf06724c558db2586a0945cfbf52d29d6939f9370",
+      "028844b1bbb867c48247880cb192107bf285e9702ac8a15dd1535be0297e03fb"
+    ],
+    "ram_sha": [
+      "1abf1e1d847f0a281239e1fb72da85f329be301d4f1aaf95ae9fd15b425318bf",
+      "9bed6e26f6e5b750ce581050cf27aa8bc34098903e3aec151cb720be18cda0ee"
+    ],
+    "nor_sha": [
+      "99fa9ff9df1b551df5d6c95438d9e03e7b6bbd8e96ed3f81bddc8d2a7d6d019a",
+      "75059b58e115e5292745ad39d995812ef31dbbf2074f25568e1d4dbc9d9feedd"
+    ],
+    "failed_edges": [
+      310,
+      142
+    ],
+    "scored": [
+      669,
+      669
+    ],
+    "new_failed": [
+      411,
+      447,
+      606,
+      607,
+      608,
+      609,
+      616,
+      617,
+      618,
+      619,
+      620,
+      621,
+      622,
+      623,
+      624,
+      625,
+      626,
+      627,
+      628,
+      629,
+      630,
+      631,
+      632,
+      633,
+      638,
+      639,
+      640,
+      642,
+      643,
+      644
+    ],
+    "recovered": [
+      320,
+      321,
+      322,
+      323,
+      327,
+      328,
+      331,
+      332,
+      333,
+      334,
+      335,
+      336,
+      337,
+      338,
+      343,
+      344,
+      345,
+      346,
+      347,
+      348,
+      349,
+      350,
+      363,
+      364,
+      365,
+      366,
+      367,
+      368,
+      369,
+      370,
+      371,
+      372,
+      373,
+      374,
+      375,
+      376,
+      377,
+      382,
+      383,
+      384,
+      385,
+      386,
+      387,
+      388,
+      389,
+      390,
+      391,
+      392,
+      393,
+      394,
+      395,
+      396,
+      397,
+      398,
+      399,
+      400,
+      401,
+      402,
+      403,
+      404,
+      405,
+      406,
+      407,
+      408,
+      415,
+      416,
+      417,
+      418,
+      419,
+      420,
+      421,
+      422,
+      425,
+      429,
+      430,
+      431,
+      432,
+      433,
+      434,
+      439,
+      440,
+      441,
+      442,
+      443,
+      444,
+      445,
+      446,
+      449,
+      450,
+      451,
+      452,
+      453,
+      454,
+      455,
+      456,
+      457,
+      458,
+      459,
+      460,
+      461,
+      462,
+      463,
+      464,
+      465,
+      466,
+      467,
+      468,
+      469,
+      472,
+      473,
+      474,
+      475,
+      476,
+      477,
+      478,
+      479,
+      482,
+      483,
+      484,
+      485,
+      486,
+      487,
+      488,
+      489,
+      490,
+      491,
+      492,
+      493,
+      494,
+      495,
+      496,
+      497,
+      498,
+      499,
+      500,
+      501,
+      502,
+      503,
+      504,
+      505,
+      506,
+      507,
+      508,
+      509,
+      510,
+      511,
+      514,
+      515,
+      516,
+      517,
+      518,
+      519,
+      520,
+      521,
+      522,
+      525,
+      526,
+      527,
+      528,
+      529,
+      530,
+      531,
+      532,
+      533,
+      536,
+      537,
+      538,
+      539,
+      540,
+      541,
+      542,
+      543,
+      544,
+      545,
+      546,
+      547,
+      548,
+      549,
+      550,
+      551,
+      552,
+      553,
+      554,
+      555,
+      556,
+      557,
+      558,
+      559,
+      560,
+      561,
+      562,
+      563,
+      564,
+      565,
+      582,
+      583,
+      584,
+      589
+    ],
+    "whole_pcm_equal": false,
+    "first_scheduled_edge_shift_ticks": -56290,
+    "identical_relative_cadence": true,
+    "intended_input_sha": "97b8a9a3385097d0e5ed6a0573818bb58898484038e7833cc7acb2b90f07ba03",
+    "project_regions_sha": "94b27ff3954b60e1276465a6183ae4564d8f8dfe1daaea10f9efb44d71fbe022",
+    "nor_unchanged": true
+  },
+  "hard:base->donorosc": {
+    "peak_us": [
+      12856,
+      12499
+    ],
+    "xrun": [
+      154,
+      72
+    ],
+    "guard": [
+      1,
+      1
+    ],
+    "pcm": [
+      "05315b5fff5d69fab514671c89401b1861d67293c6953a30cf50e825e02b441c",
+      "78b12a1f1877cf1128c899d9227dd7cacd6aacb7f6109ad89bc36bbfff6717d0"
+    ],
+    "sent_rows": [
+      12,
+      12
+    ],
+    "elf": [
+      "8454e79564d947862fbfd2725585eece751536cd50cc8c0fd292df28c89f2aff",
+      "08e50c3de7ad7ee265bcc48808dd93df4ed3c8b7732df18c8366fecec55baf4f"
+    ],
+    "package": [
+      "8aa3416c5acd5602f516b38dbc8b98b258eaee08e1345247e5fb80393cfb44f6",
+      "fbb227913242443b1ae0b4d0437a956aabc30ef37f5762b781a6ade8d229e627"
+    ],
+    "dma_sha": [
+      "6f620504d434a45adb337cd91ac5ae62e76ff40277ab602eb32d81229ec6120e",
+      "028844b1bbb867c48247880cb192107bf285e9702ac8a15dd1535be0297e03fb"
+    ],
+    "ram_sha": [
+      "b4ef63fd27e7ce2a33c34396293a1af9785a9aab304aaac79f19a61892da8f26",
+      "9bed6e26f6e5b750ce581050cf27aa8bc34098903e3aec151cb720be18cda0ee"
+    ],
+    "nor_sha": [
+      "f5d12c801dd78737d5a082dbf6cf62c1a04724b980be32206d6952b7a08518ab",
+      "75059b58e115e5292745ad39d995812ef31dbbf2074f25568e1d4dbc9d9feedd"
+    ],
+    "failed_edges": [
+      307,
+      142
+    ],
+    "scored": [
+      669,
+      669
+    ],
+    "new_failed": [
+      605,
+      606,
+      607,
+      608,
+      615,
+      616,
+      617,
+      618,
+      619,
+      620,
+      621,
+      622,
+      623,
+      624,
+      625,
+      626,
+      627,
+      628,
+      629,
+      630,
+      631,
+      632,
+      637,
+      638,
+      639,
+      640,
+      642,
+      643,
+      644
+    ],
+    "recovered": [
+      320,
+      321,
+      322,
+      323,
+      330,
+      331,
+      332,
+      333,
+      334,
+      335,
+      336,
+      337,
+      338,
+      343,
+      344,
+      345,
+      346,
+      347,
+      348,
+      349,
+      350,
+      363,
+      364,
+      365,
+      366,
+      367,
+      368,
+      369,
+      370,
+      371,
+      372,
+      373,
+      374,
+      375,
+      376,
+      377,
+      382,
+      383,
+      384,
+      385,
+      386,
+      387,
+      388,
+      389,
+      390,
+      391,
+      392,
+      393,
+      394,
+      395,
+      396,
+      397,
+      398,
+      399,
+      400,
+      401,
+      402,
+      403,
+      404,
+      405,
+      407,
+      415,
+      416,
+      417,
+      418,
+      419,
+      420,
+      421,
+      422,
+      428,
+      429,
+      430,
+      431,
+      432,
+      433,
+      434,
+      439,
+      440,
+      441,
+      442,
+      443,
+      444,
+      445,
+      449,
+      450,
+      451,
+      452,
+      453,
+      454,
+      455,
+      456,
+      457,
+      458,
+      459,
+      460,
+      461,
+      462,
+      463,
+      464,
+      465,
+      466,
+      467,
+      468,
+      469,
+      472,
+      473,
+      474,
+      475,
+      476,
+      477,
+      478,
+      479,
+      482,
+      483,
+      484,
+      485,
+      486,
+      487,
+      488,
+      489,
+      490,
+      491,
+      492,
+      493,
+      494,
+      495,
+      496,
+      497,
+      498,
+      499,
+      500,
+      501,
+      502,
+      503,
+      504,
+      505,
+      506,
+      507,
+      508,
+      509,
+      510,
+      511,
+      514,
+      515,
+      516,
+      517,
+      518,
+      519,
+      520,
+      521,
+      522,
+      525,
+      526,
+      527,
+      528,
+      529,
+      530,
+      531,
+      532,
+      533,
+      536,
+      537,
+      538,
+      539,
+      540,
+      541,
+      542,
+      543,
+      544,
+      545,
+      546,
+      547,
+      548,
+      550,
+      551,
+      552,
+      553,
+      554,
+      555,
+      556,
+      557,
+      558,
+      559,
+      560,
+      561,
+      562,
+      563,
+      564,
+      565,
+      582,
+      583,
+      584,
+      589,
+      645
+    ],
+    "whole_pcm_equal": false,
+    "first_scheduled_edge_shift_ticks": -36982,
+    "identical_relative_cadence": true,
+    "intended_input_sha": "97b8a9a3385097d0e5ed6a0573818bb58898484038e7833cc7acb2b90f07ba03",
+    "project_regions_sha": "94b27ff3954b60e1276465a6183ae4564d8f8dfe1daaea10f9efb44d71fbe022",
+    "nor_unchanged": true
+  },
+  "clean:base->donor": {
+    "peak_us": [
+      10138,
+      10059
+    ],
+    "xrun": [
+      0,
+      0
+    ],
+    "guard": [
+      0,
+      0
+    ],
+    "pcm": [
+      "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+      "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed"
+    ],
+    "sent_rows": [
+      6,
+      6
+    ],
+    "elf": [
+      "8454e79564d947862fbfd2725585eece751536cd50cc8c0fd292df28c89f2aff",
+      "8dd433e489732d4fc20ecd7421a4e45dd4d47ebedb1fa23c86d15adf75d9acc9"
+    ],
+    "package": [
+      "8aa3416c5acd5602f516b38dbc8b98b258eaee08e1345247e5fb80393cfb44f6",
+      "0241fe9a78eb6f4b0deb0a6527d26bbfff8b1800516bada5233c0ef79a68131f"
+    ],
+    "dma_sha": [
+      "06d29580b204e65785fd5133352b84212b95d461ff5324b29ac191bd9642ed5e",
+      "8dac9ca7bade89bceeeb6e64bbd0280381cdc59fc46fb372cb1a5b6164a97813"
+    ],
+    "ram_sha": [
+      "cdaab27c1c899c118e6996aa1bd65692662a2445910f8e4f1a1cd7bdab7d3e1d",
+      "0309d2765baecd15658e7cd8fb22fb01c57c755cb5c89b6763bc2d1b6a379e0f"
+    ],
+    "nor_sha": [
+      "60fa4fa3f8f6dd4de6911fc8a37f78efb3e6882e168d695c5f51d0bceab5cddc",
+      "0129aa5cc69bc500c97d95bbb644fe572ce6de047ea257fd4249aea272f41169"
+    ],
+    "failed_edges": [
+      0,
+      0
+    ],
+    "scored": [
+      671,
+      671
+    ],
+    "new_failed": [],
+    "recovered": [],
+    "whole_pcm_equal": true,
+    "first_scheduled_edge_shift_ticks": 56728,
+    "identical_relative_cadence": true,
+    "intended_input_sha": "6c9f0c13da384d8b390aa4442cff645d6a9b652670a08333545be7a582cd0273",
+    "project_regions_sha": "1a38bfb10c592528a4c7807722a78e2d96227a867c52abbb784d430be2627f1e",
+    "nor_unchanged": true
+  },
+  "clean:donor->donorosc": {
+    "peak_us": [
+      10059,
+      10070
+    ],
+    "xrun": [
+      0,
+      0
+    ],
+    "guard": [
+      0,
+      0
+    ],
+    "pcm": [
+      "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+      "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed"
+    ],
+    "sent_rows": [
+      6,
+      6
+    ],
+    "elf": [
+      "8dd433e489732d4fc20ecd7421a4e45dd4d47ebedb1fa23c86d15adf75d9acc9",
+      "08e50c3de7ad7ee265bcc48808dd93df4ed3c8b7732df18c8366fecec55baf4f"
+    ],
+    "package": [
+      "0241fe9a78eb6f4b0deb0a6527d26bbfff8b1800516bada5233c0ef79a68131f",
+      "fbb227913242443b1ae0b4d0437a956aabc30ef37f5762b781a6ade8d229e627"
+    ],
+    "dma_sha": [
+      "8dac9ca7bade89bceeeb6e64bbd0280381cdc59fc46fb372cb1a5b6164a97813",
+      "b25d804fb043c3033ec82f905de6772e93bab786d64ef2b4c31ba408262f741b"
+    ],
+    "ram_sha": [
+      "0309d2765baecd15658e7cd8fb22fb01c57c755cb5c89b6763bc2d1b6a379e0f",
+      "693aad2e4ddefb5d31acb95649f58f95e24cc0560a86701870aaf7953ae109a9"
+    ],
+    "nor_sha": [
+      "0129aa5cc69bc500c97d95bbb644fe572ce6de047ea257fd4249aea272f41169",
+      "e551f37e4ee80250a097f7e6098adb7f325ee58872e4af729a86acfebae36b96"
+    ],
+    "failed_edges": [
+      0,
+      0
+    ],
+    "scored": [
+      671,
+      671
+    ],
+    "new_failed": [],
+    "recovered": [],
+    "whole_pcm_equal": true,
+    "first_scheduled_edge_shift_ticks": -82646,
+    "identical_relative_cadence": true,
+    "intended_input_sha": "6c9f0c13da384d8b390aa4442cff645d6a9b652670a08333545be7a582cd0273",
+    "project_regions_sha": "1a38bfb10c592528a4c7807722a78e2d96227a867c52abbb784d430be2627f1e",
+    "nor_unchanged": true
+  },
+  "clean:base->donorosc": {
+    "peak_us": [
+      10138,
+      10070
+    ],
+    "xrun": [
+      0,
+      0
+    ],
+    "guard": [
+      0,
+      0
+    ],
+    "pcm": [
+      "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+      "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed"
+    ],
+    "sent_rows": [
+      6,
+      6
+    ],
+    "elf": [
+      "8454e79564d947862fbfd2725585eece751536cd50cc8c0fd292df28c89f2aff",
+      "08e50c3de7ad7ee265bcc48808dd93df4ed3c8b7732df18c8366fecec55baf4f"
+    ],
+    "package": [
+      "8aa3416c5acd5602f516b38dbc8b98b258eaee08e1345247e5fb80393cfb44f6",
+      "fbb227913242443b1ae0b4d0437a956aabc30ef37f5762b781a6ade8d229e627"
+    ],
+    "dma_sha": [
+      "06d29580b204e65785fd5133352b84212b95d461ff5324b29ac191bd9642ed5e",
+      "b25d804fb043c3033ec82f905de6772e93bab786d64ef2b4c31ba408262f741b"
+    ],
+    "ram_sha": [
+      "cdaab27c1c899c118e6996aa1bd65692662a2445910f8e4f1a1cd7bdab7d3e1d",
+      "693aad2e4ddefb5d31acb95649f58f95e24cc0560a86701870aaf7953ae109a9"
+    ],
+    "nor_sha": [
+      "60fa4fa3f8f6dd4de6911fc8a37f78efb3e6882e168d695c5f51d0bceab5cddc",
+      "e551f37e4ee80250a097f7e6098adb7f325ee58872e4af729a86acfebae36b96"
+    ],
+    "failed_edges": [
+      0,
+      0
+    ],
+    "scored": [
+      671,
+      671
+    ],
+    "new_failed": [],
+    "recovered": [],
+    "whole_pcm_equal": true,
+    "first_scheduled_edge_shift_ticks": -25918,
+    "identical_relative_cadence": true,
+    "intended_input_sha": "6c9f0c13da384d8b390aa4442cff645d6a9b652670a08333545be7a582cd0273",
+    "project_regions_sha": "1a38bfb10c592528a4c7807722a78e2d96227a867c52abbb784d430be2627f1e",
+    "nor_unchanged": true
+  }
+}

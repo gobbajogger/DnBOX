@@ -1,0 +1,198 @@
+{
+  "dual827": {
+    "control": {
+      "arm_tick": 22453719492,
+      "selector_tick": 23473408196,
+      "peak_us": 16505,
+      "dma_failed_edge_count": 352,
+      "dma_first_failed_edge": 115,
+      "xruns": 176,
+      "guard": 1,
+      "route_counts": {
+        "10": 421
+      },
+      "diag_admissions": 636,
+      "diag_early_commits": 1684,
+      "pcm_sha256": "cfff6376e5aeda9c6b5008b77bda4f95fdd30e9345242be7100e951671c7ea04",
+      "raw_dma_sha256": "818fbd9c4086d2027c14cd727d0ca4fd70bff95303b1f32eceb97aa9044f446b",
+      "dma_scored_halves": 463,
+      "package_sha256": "ecb4219e27f16a8bd2baf0cddf4cbde12de63d076e54bcc6420a488e154a4f0e"
+    },
+    "candidate": {
+      "arm_tick": 22453753046,
+      "selector_tick": 23473319022,
+      "peak_us": 15422,
+      "dma_failed_edge_count": 352,
+      "dma_first_failed_edge": 115,
+      "xruns": 176,
+      "guard": 1,
+      "route_counts": {
+        "10": 422
+      },
+      "diag_admissions": 637,
+      "diag_early_commits": 1665,
+      "pcm_sha256": "cfff6376e5aeda9c6b5008b77bda4f95fdd30e9345242be7100e951671c7ea04",
+      "raw_dma_sha256": "b838ebf958f5d57a11b03859cbd7e7e03e90ba4e9e571b0c76e7ec48dbf49702",
+      "dma_scored_halves": 463,
+      "package_sha256": "d234c16f5dc51815d6bcd0f3d993abff58bcce0e6e00818ea94f0096f641e2f6"
+    },
+    "peak_delta_us": -1083,
+    "dma_arm_delta_ticks": 33554,
+    "new_physical_ids": [],
+    "recovered_physical_ids": [],
+    "full_pcm_exact": true,
+    "pcm_bytes": [
+      954368,
+      954368
+    ],
+    "first_changed_pcm_half": null,
+    "host_midi_sent_bytes_equal": true,
+    "code_layout_is_identical": false,
+    "same_applied_events_proved": false,
+    "e218": [
+      {
+        "seq": 218,
+        "scheduled_tick": 29706588612,
+        "observed_tick": 29706588615,
+        "covered_bytes": 0
+      },
+      {
+        "seq": 218,
+        "scheduled_tick": 29706622166,
+        "observed_tick": 29706622173,
+        "covered_bytes": 0
+      }
+    ]
+  },
+  "657-900": {
+    "control": {
+      "arm_tick": 22475997362,
+      "selector_tick": 23472515916,
+      "peak_us": 16301,
+      "dma_failed_edge_count": 351,
+      "dma_first_failed_edge": 115,
+      "xruns": 176,
+      "guard": 1,
+      "route_counts": {
+        "10": 101,
+        "11": 320
+      },
+      "diag_admissions": 315,
+      "diag_early_commits": 802,
+      "pcm_sha256": "c2b7a55b9d9ebea751ab053409149d5b8e3b47440ee0f79147bd8389d5037586",
+      "raw_dma_sha256": "3320c338fcb2357db5c4c600bfbe020482be32815fc4ecb3c7514969ae5e1ee1",
+      "dma_scored_halves": 462,
+      "package_sha256": "ecb4219e27f16a8bd2baf0cddf4cbde12de63d076e54bcc6420a488e154a4f0e"
+    },
+    "candidate": {
+      "arm_tick": 22476030907,
+      "selector_tick": 23473323710,
+      "peak_us": 15301,
+      "dma_failed_edge_count": 351,
+      "dma_first_failed_edge": 115,
+      "xruns": 176,
+      "guard": 1,
+      "route_counts": {
+        "10": 421
+      },
+      "diag_admissions": 635,
+      "diag_early_commits": 1750,
+      "pcm_sha256": "c2b7a55b9d9ebea751ab053409149d5b8e3b47440ee0f79147bd8389d5037586",
+      "raw_dma_sha256": "70f9d293ee728ffaf87e2b2a5c7a0d744adc030a963274a776563486c9340ea9",
+      "dma_scored_halves": 462,
+      "package_sha256": "d234c16f5dc51815d6bcd0f3d993abff58bcce0e6e00818ea94f0096f641e2f6"
+    },
+    "peak_delta_us": -1000,
+    "dma_arm_delta_ticks": 33545,
+    "new_physical_ids": [],
+    "recovered_physical_ids": [],
+    "full_pcm_exact": true,
+    "pcm_bytes": [
+      952320,
+      952320
+    ],
+    "first_changed_pcm_half": null,
+    "host_midi_sent_bytes_equal": true,
+    "code_layout_is_identical": false,
+    "same_applied_events_proved": false,
+    "e218": [
+      {
+        "seq": 218,
+        "scheduled_tick": 29728866482,
+        "observed_tick": 29728866594,
+        "covered_bytes": 0
+      },
+      {
+        "seq": 218,
+        "scheduled_tick": 29728900027,
+        "observed_tick": 29728901126,
+        "covered_bytes": 0
+      }
+    ]
+  },
+  "900-657": {
+    "control": {
+      "arm_tick": 22476021362,
+      "selector_tick": 23472295709,
+      "peak_us": 16338,
+      "dma_failed_edge_count": 351,
+      "dma_first_failed_edge": 115,
+      "xruns": 176,
+      "guard": 1,
+      "route_counts": {
+        "6": 421
+      },
+      "diag_admissions": 635,
+      "diag_early_commits": 1774,
+      "pcm_sha256": "81974b083707a627d38dad2b3f6e52d1d37ec84286515e8a40987dee79b0b910",
+      "raw_dma_sha256": "ecd4cf74a56c62cea9ec011ea315e16bb0d739d290d00a3228a2f26f87e89029",
+      "dma_scored_halves": 462,
+      "package_sha256": "ecb4219e27f16a8bd2baf0cddf4cbde12de63d076e54bcc6420a488e154a4f0e"
+    },
+    "candidate": {
+      "arm_tick": 22476054907,
+      "selector_tick": 23472138582,
+      "peak_us": 15367,
+      "dma_failed_edge_count": 351,
+      "dma_first_failed_edge": 115,
+      "xruns": 176,
+      "guard": 1,
+      "route_counts": {
+        "10": 421
+      },
+      "diag_admissions": 635,
+      "diag_early_commits": 1334,
+      "pcm_sha256": "81974b083707a627d38dad2b3f6e52d1d37ec84286515e8a40987dee79b0b910",
+      "raw_dma_sha256": "2cc1165415c40ffef65ade7584d391d0a795a7711ec97b6f41f2d7b103d8e6cb",
+      "dma_scored_halves": 462,
+      "package_sha256": "d234c16f5dc51815d6bcd0f3d993abff58bcce0e6e00818ea94f0096f641e2f6"
+    },
+    "peak_delta_us": -971,
+    "dma_arm_delta_ticks": 33545,
+    "new_physical_ids": [],
+    "recovered_physical_ids": [],
+    "full_pcm_exact": true,
+    "pcm_bytes": [
+      952320,
+      952320
+    ],
+    "first_changed_pcm_half": null,
+    "host_midi_sent_bytes_equal": true,
+    "code_layout_is_identical": false,
+    "same_applied_events_proved": false,
+    "e218": [
+      {
+        "seq": 218,
+        "scheduled_tick": 29728890482,
+        "observed_tick": 29728890531,
+        "covered_bytes": 0
+      },
+      {
+        "seq": 218,
+        "scheduled_tick": 29728924027,
+        "observed_tick": 29728924078,
+        "covered_bytes": 0
+      }
+    ]
+  }
+}

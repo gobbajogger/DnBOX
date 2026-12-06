@@ -1,0 +1,13 @@
+--- a/tools/build.py
++++ b/tools/build.py
+@@ -667,7 +667,9 @@
+                                ("common/bin/objcopy", "-O", "binary", "-j", ".ram_text", elf, OUT / "ramtext.bin"),
+                                ("common/bin/objcopy", "-O", "binary", "-j", ".c1_text", elf, OUT / "c1text.bin"),
+                                ("common/bin/objdump", "-t", elf),
+-                               ("common/bin/objdump", "-d", elf),
++                               # Use the native ISA to keep the ROM and transfer checks aligned
++                               # with instruction boundaries (not the vendor default).
++                               ("common/bin/objdump", "-d", "--mcpu=r3", elf),
+                                ("common/bin/objdump", "-d", "-j", ".ram_text", elf))
+     const_bin = OUT / "fittab-const.bin"
+     const_bin.unlink(missing_ok=True)

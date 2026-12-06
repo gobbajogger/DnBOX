@@ -1,0 +1,26 @@
+{
+  "mode": "aa",
+  "shot_ms": 8500,
+  "active_ms": null,
+  "peak_us": 12367,
+  "xrun": 83,
+  "guard": 1,
+  "pcm_sha": "ede61d02bb256d00e3062b131f899f269c175e4d559a18deac4f4397846d8605",
+  "ram_sha": "ea36f4e5c8c8feab93e0067b44c5e3ff275ed2e9591f659b0933a2039cce7efe",
+  "dma_sha": "e518f2514293edfe097b4bd8fcfa05348db2de615c4e5480f1ddfca76d3a76e2",
+  "nor_sha": "d710e2ef2911b2fb2b91a64c5345c1660c953168c7f1bc3d7dea62a3595902a2",
+  "dma": {
+    "dma_refill_verified": false,
+    "dma_traced_halves": 671,
+    "dma_scored_halves": 669,
+    "dma_incomplete_refills": 167,
+    "dma_late_refills": 0,
+    "dma_modified_active_banks": 83,
+    "dma_failed_edge_count": 167,
+    "dma_first_failed_edge": 321
+  },
+  "phase_bins": [],
+  "midi_events": 12,
+  "terminal_bend_damper": "40004000",
+  "conclusion": "terminal controls only; no exhaustive preset coverage"
+}

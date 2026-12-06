@@ -1,0 +1,22 @@
+diff --git a/firmware/src/app/engine.c b/firmware/src/app/engine.c
+index 8de1b953..0c1d6ba5 100644
+--- a/firmware/src/app/engine.c
++++ b/firmware/src/app/engine.c
+@@ -3698,7 +3698,16 @@ FM1_DELAY_CODE(render_sub_jobs) static void render_sub_jobs(float *out_l, float
+             eng_808_no_prefix = 1;
+         else if (c0 + (pre >> 3) < c1)
+             eng_808_no_prefix = 0;
+-        if (eng_808_no_prefix) {
++        /* With all toms and the open hat sounding, the previous normalized
++         * job estimates have not yet seen the newly active lanes. Give the
++         * contiguous prefix to core 0 before core 1 finishes 909. Keep the
++         * original lane/addition order and avoid creating a new worker task. */
++        if (n >= 128u && d808.tom[0].active && d808.tom[1].active &&
++            d808.tom[2].active && d808.oh.active &&
++            original_runtime_s1_early_ok(&original_bass[0]) &&
++            original_runtime_owned(&original_bass[0]) && !engine_bass_preset_pending(0))
++            eng_808_reverse_prefix = D8_LANES_BODY | (7u << 2);
++        else if (eng_808_no_prefix) {
+             eng_808_reverse_prefix = 0;
+             eng_808_no_prefix_frames += n;
+         }

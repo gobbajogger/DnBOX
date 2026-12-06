@@ -1,0 +1,182 @@
+{
+  "case": "p867-900-directpair",
+  "dac_before_either_first_dma_failure_identical": true,
+  "dac_common_both_dma_complete_different_halves": 28,
+  "dac_common_span_different_halves": 245,
+  "dac_first_common_both_dma_complete_difference": 408,
+  "dac_first_different_half": 408,
+  "dac_identical": false,
+  "dma_epoch_delta": -58800,
+  "duration_ms": 8500,
+  "emulated_mhz": 360,
+  "phase_ms": 0,
+  "project_sha256": "b1b92b2a5e37b0a26312dac78e30874c7e9d1f48bf518658a7decd82ab441a04",
+  "rows": {
+    "base": {
+      "dac_halves": 671,
+      "dma": {
+        "dma_failed_edge_count": 309,
+        "dma_first_failed_edge": 320,
+        "dma_incomplete_refills": 309,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 155,
+        "dma_refill_verified": false,
+        "dma_scored_halves": 669,
+        "dma_traced_halves": 671
+      },
+      "dma_epoch_tick": 2050453058,
+      "elf_sha256": "b425f96eaac59b45a0de213bc6500e930f888eb79b15ab60afc51d89bd172342",
+      "guard": 1,
+      "load": {
+        "lanes": [
+          {
+            "arp_on": 0,
+            "delay_mix": 0.39919427037239075,
+            "delay_on": 1.0,
+            "kind": 2,
+            "pool_bytes": 2152,
+            "program": 867,
+            "room_mix": 0.11997634172439575,
+            "room_on": 1.0,
+            "roots": [
+              48,
+              52,
+              55,
+              59,
+              62,
+              65
+            ],
+            "status": 1
+          },
+          {
+            "arp_on": 0,
+            "delay_mix": 0.05685346946120262,
+            "delay_on": 1.0,
+            "kind": 2,
+            "pool_bytes": 2152,
+            "program": 900,
+            "room_mix": 0.05554872378706932,
+            "room_on": 1.0,
+            "roots": [
+              48,
+              52,
+              55,
+              59,
+              62,
+              65
+            ],
+            "status": 1
+          }
+        ],
+        "load_verified": true,
+        "loops": 5,
+        "peak_909_808_A_B_BREAK": [
+          27247,
+          16216,
+          25211,
+          24102,
+          32767
+        ],
+        "triggered_909_808": [
+          11,
+          11
+        ]
+      },
+      "nor_no_writes": true,
+      "nor_unchanged": true,
+      "package_sha256": "54cd3a2c89d724f3b3701daa6de8bd65b8107289e3973079e0489d4a8d9bd6d0",
+      "peak_us": 12876,
+      "sha256": {
+        "dac.s16le": "05315b5fff5d69fab514671c89401b1861d67293c6953a30cf50e825e02b441c",
+        "dma.jsonl": "c3839573e50fff554d29a9382e74dad4b7a2c921067db8aa1b54bbc5dc36af5a",
+        "flash.bin": "281113f45a608f581e4238617843f9275ef3660c0a487bd15f2e2a5f07605149",
+        "ram.bin": "ada6f773a270d9cc3a496a90d07516c665d79aaf372389940aa7c6e1bee527f6",
+        "run.log": "3173a83f199ffdecefdb773f1745b6071bc8d34e3de3f0b5942fb8c09f3fdfbe"
+      },
+      "xrun": 155
+    },
+    "candidate": {
+      "dac_halves": 671,
+      "dma": {
+        "dma_failed_edge_count": 307,
+        "dma_first_failed_edge": 320,
+        "dma_incomplete_refills": 307,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 154,
+        "dma_refill_verified": false,
+        "dma_scored_halves": 669,
+        "dma_traced_halves": 671
+      },
+      "dma_epoch_tick": 2050394258,
+      "elf_sha256": "588ae861e4275a8de663f5c17cf0417f73b9748dfc17987f540577f991a19be2",
+      "guard": 1,
+      "load": {
+        "lanes": [
+          {
+            "arp_on": 0,
+            "delay_mix": 0.39919427037239075,
+            "delay_on": 1.0,
+            "kind": 2,
+            "pool_bytes": 2152,
+            "program": 867,
+            "room_mix": 0.11997634172439575,
+            "room_on": 1.0,
+            "roots": [
+              48,
+              52,
+              55,
+              59,
+              62,
+              65
+            ],
+            "status": 1
+          },
+          {
+            "arp_on": 0,
+            "delay_mix": 0.05685346946120262,
+            "delay_on": 1.0,
+            "kind": 2,
+            "pool_bytes": 2152,
+            "program": 900,
+            "room_mix": 0.05554872378706932,
+            "room_on": 1.0,
+            "roots": [
+              48,
+              52,
+              55,
+              59,
+              62,
+              65
+            ],
+            "status": 1
+          }
+        ],
+        "load_verified": true,
+        "loops": 5,
+        "peak_909_808_A_B_BREAK": [
+          20862,
+          12416,
+          20405,
+          21140,
+          28481
+        ],
+        "triggered_909_808": [
+          11,
+          11
+        ]
+      },
+      "nor_no_writes": true,
+      "nor_unchanged": true,
+      "package_sha256": "60d1f969c023426d395665ef1969c1b26d1c8c26874c6945a3d409c7f4d388db",
+      "peak_us": 12832,
+      "sha256": {
+        "dac.s16le": "3deadf972f8dbcaff9ed20efbbe4ce4ce6b1f2ec1be75f2637cbd97a4c3ef7af",
+        "dma.jsonl": "ac1c722b4c860646054f1e3483ddc30556eb1a7d7a46aba2d17a824bcfe295d0",
+        "flash.bin": "52e617325917bf9c72b900bcafb6ecf8ef2f0f69cae3222c12e82bcf4a94347f",
+        "ram.bin": "a0621e1c572cc68829820a378d166cc4ca93c1e178d01975688eff313f8f5fbd",
+        "run.log": "6f38eb9b03001a6e5d0e7eba668102995ae4d0b908340d43771454868ddb6525"
+      },
+      "xrun": 154
+    }
+  }
+}

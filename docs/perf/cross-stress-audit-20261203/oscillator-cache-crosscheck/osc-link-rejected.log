@@ -1,0 +1,27 @@
+check_locked_settings: 20 settings ok
+In file included from firmware/src/x0x.c:213:
+firmware/src/app/ui.c:7529:15: warning: unused variable 'y0' [-Wunused-variable]
+    int i, x, y0, y1;
+              ^
+1 warning generated.
+firmware/src/dsp/juno6.c:157:29: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+ juno6_envelope_snapshot v={0};
+                            ^
+                            {}
+1 warning generated.
+firmware/src/dsp/s1c/s1c.c:3671:31: warning: unused variable 'comp_stereo' [-Wunused-variable]
+        const s1_comp_pair_fn comp_stereo =
+                              ^
+1 warning generated.
+<workspace>/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: address 0x1c3b3ac of build/nightly-direct-pro/smk37/x0x.elf section `.delay_ring' is not within region `DLYREG'
+<workspace>/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: address 0x1c3b3ac of build/nightly-direct-pro/smk37/x0x.elf section `.delay_ring' is not within region `DLYREG'
+<workspace>/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: prepared voice code exceeds RAMHOT
+<workspace>/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: global delay ring reaches CRT status
+<workspace>/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: audio render buffer reaches CRT status
+<workspace>/prereqs/jieli-linux-toolchains-20260730.1/pi32v2/bin/ld: section .data VMA [0000000001c3b300,0000000001c3b577] overlaps section .delay_ring VMA [0000000001c148ec,0000000001c3b3ab]
+Chicago FAST32 a: 16385 bit-exact coefficients in 4078 B
+loader: image 9400 B at 0x1c0a800, bss end 0x1c0fae0
+loader: ota.bin 8319 B
+Chicago FAST32 e: 16385 bit-exact coefficients in 14399 B
+generate: cached font, drums, and break bank
+build: pi32v2/bin/ld failed

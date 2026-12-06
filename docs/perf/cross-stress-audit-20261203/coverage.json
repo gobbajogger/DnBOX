@@ -1,0 +1,52 @@
+{
+  "certifies_release": false,
+  "comparator_recipes": 19,
+  "comparator_rows": 38,
+  "comparator_rows_by_duration_phase": {
+    "24000ms/+5ms": 10,
+    "8500ms/+0ms": 28
+  },
+  "input_sha256": [
+    "e2098be934955629c37eeee2c9612faea245e16e3b6be48ca6cf8898be4ef353",
+    "f5a699439b52bf04520d6e58a45e697c3ed216c91defb84aa97d667bc1bdd4c5"
+  ],
+  "labeled_authored_cases": [
+    "arp-35-38",
+    "arp-620-900",
+    "arp-900-900"
+  ],
+  "long_cases": [
+    "held-607-518-long-phase5",
+    "held-607-518-six-long-phase0",
+    "held-607-518-six-long-phase5",
+    "held-657-900-long-phase5",
+    "held-827-827-long-phase5",
+    "held-867-460-six-long-phase5",
+    "p627-656-directpair-long-phase5",
+    "p627-chi-long-phase5",
+    "p656-627-directpair-long-phase5",
+    "p827-chi-long-phase5",
+    "p900-chi-long-phase5"
+  ],
+  "native_activity_verified": false,
+  "paired_recipes": 91,
+  "recipe_labels_not_activation": {
+    "Chicago + six held": 2,
+    "authored ARP": 6,
+    "six held + Chicago": 116,
+    "six held + Chicago; saved Delay and Room on": 2,
+    "six held on A; B selected-idle": 2,
+    "six held per lane": 30,
+    "six held per lane; #627 saved wet edit, #827 factory wet": 4,
+    "six held per lane; #655/#460 original factory wet": 4,
+    "six held per lane; factory #656 Delay/Room, factory #627 Room only": 8,
+    "three held per lane": 8
+  },
+  "release_rows": 182,
+  "release_rows_by_duration_phase": {
+    "24000ms/+0ms": 2,
+    "24000ms/+5ms": 20,
+    "8500ms/+0ms": 158,
+    "8500ms/+5ms": 2
+  }
+}

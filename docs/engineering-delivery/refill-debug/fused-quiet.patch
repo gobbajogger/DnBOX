@@ -1,0 +1,21 @@
+--- a/firmware/src/dsp/s1c/s1c.c
++++ b/firmware/src/dsp/s1c/s1c.c
+@@ -411,8 +411,18 @@
+     /* step is ph_inc_bounded(dt) at every caller. At most 1024 phase
+      * units cover conversion, rounded shift, width and truncation errors.
+      * Leave unexpected/large phase steps and kind 0 to their prior path. */
++#if DNBOX_DIAG_S1_K0_SHARED_QUIET
++    /* Consolidate K0 admission with the existing quiet branch, not a
++     * second fast-path dispatch. Modulo doubling aliases half turns:
++     * (phase<<1)+2*radius > 4*radius iff low31(phase+radius)>2*radius. */
++    if ((unsigned)k >= 3u || step > (UINT32_C(1) << 28)) return 0;
++    const uint32_t radius = step + 1024u, width = radius * 2u;
++    if (k == 0)
++        return f > 0.0f && ((phase + radius) & UINT32_C(0x7fffffff)) > width;
++#else
+     if ((unsigned)(k - 1) >= 2u || step > (UINT32_C(1) << 28)) return 0;
+     const uint32_t radius = step + 1024u, width = radius * 2u;
++#endif
+     if (phase + radius <= width) return 0;
+     if (k == 1 && phase + radius - UINT32_C(0x80000000) <= width) return 0;
+     if (k == 2 || f > 0.0f)

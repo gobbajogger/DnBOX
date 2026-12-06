@@ -1,0 +1,51 @@
+{
+  "20-867-900": {
+    "C0_named_wait_call_elapsed_spans_us": [
+      {
+        "elapsed": 1.749,
+        "entry_relative_to_flip": -585.392,
+        "exit_relative_to_flip": -583.644
+      },
+      {
+        "elapsed": 0.082,
+        "entry_relative_to_flip": -50.367,
+        "exit_relative_to_flip": -50.285
+      }
+    ],
+    "C1_generic_flash_stall_ms": 0.016667,
+    "C1_generic_inclusive_service_ms": 1.869899,
+    "C1_other_unattributed_service_ms": 3.188526,
+    "identical_artifacts": {
+      "dma.jsonl": "d337fb2bda0919bffc452046781302ec1dc32e9fb48c72cc6a783d8b40416458",
+      "flash.bin": "e0117f411167e8a05a1d1af5587608ce722efadfa9602783e58f806863c62a8b",
+      "pcm.raw": "48551abc347e1e9aa19df19da296c43beeb619677ee00231b000b22c44e7161e",
+      "ram": "778813759fdd070394f2a6cd4cabde6fb3d5401548c955de598a5de602f23147",
+      "route.trace": "00a59ee40e68fe1e90375c4c272a6d558621b6b1f73554c71ed303cdb2f5e171",
+      "run.fwsc": "ecb4219e27f16a8bd2baf0cddf4cbde12de63d076e54bcc6420a488e154a4f0e"
+    },
+    "limitations": "Generic cost is inclusive within the observed generic function only; remaining C1 service is not assigned. Named C0 wait call spans are wall elapsed, not exclusive blocked time, and do not bound waits in other routines. Core-1 calls can execute at the same core-0 wall tick; service, not wall timestamp delta, measures core-1 work.",
+    "matched_C1_generic_calls": 256
+  },
+  "24-867-900": {
+    "C0_named_wait_call_elapsed_spans_us": [
+      {
+        "elapsed": 1.749,
+        "entry_relative_to_flip": -432.601,
+        "exit_relative_to_flip": -430.852
+      }
+    ],
+    "C1_generic_flash_stall_ms": 0.015833,
+    "C1_generic_inclusive_service_ms": 1.86909,
+    "C1_other_unattributed_service_ms": 3.086214,
+    "identical_artifacts": {
+      "dma.jsonl": "921d00deb6f6bf08061e13981796aa3fd3a05ef552865b95437c14805a565bce",
+      "flash.bin": "e0117f411167e8a05a1d1af5587608ce722efadfa9602783e58f806863c62a8b",
+      "pcm.raw": "48551abc347e1e9aa19df19da296c43beeb619677ee00231b000b22c44e7161e",
+      "ram": "99a30d88d840b01275e38795547829c49d28968eded0af3ec4203fcc2857033f",
+      "route.trace": "ae7030340833ec73d8f2d8053d932d6462d041d183aba4d2e0a9b7627ce8e148",
+      "run.fwsc": "ecb4219e27f16a8bd2baf0cddf4cbde12de63d076e54bcc6420a488e154a4f0e"
+    },
+    "limitations": "Generic cost is inclusive within the observed generic function only; remaining C1 service is not assigned. Named C0 wait call spans are wall elapsed, not exclusive blocked time, and do not bound waits in other routines. Core-1 calls can execute at the same core-0 wall tick; service, not wall timestamp delta, measures core-1 work.",
+    "matched_C1_generic_calls": 256
+  }
+}

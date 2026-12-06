@@ -1,0 +1,528 @@
+--- a/src/package.rs
++++ b/src/package.rs
+@@ -9,6 +9,7 @@
+     /// End of the boot area and the application area (header, keys, code):
+     /// the flash the package owns. A USR resource and data live above it.
+     pub code_end: usize,
++    pub smk37_pro: bool,
+ }
+ 
+ fn slice(data: &[u8], offset: usize, size: usize) -> Result<&[u8], String> {
+@@ -276,11 +277,21 @@
+                 (marker != 0x7d).then(|| marker.wrapping_sub(i as u8 + 1))
+             })
+             .collect();
+-        if !product.starts_with(b"FM-1_")
+-            || product.len() <= 5
+-            || !product[5..].iter().all(u8::is_ascii_digit)
+-        {
+-            return Err("package identity is not FM-1".into());
++        // Keep the existing FM-1 admission, and allow only the exact DnBOX
++        // SMK-37 Pro identity with the proven 20-marker, 0x9d000 layout.
++        // This does not admit stock extended-marker packages or Elite/MKE.
++        let smk37_pro = product == b"SMK-37 Pro_900";
++        let fm1 = product.starts_with(b"FM-1_")
++            && product.len() > 5 && product[5..].iter().all(u8::is_ascii_digit);
++        if !fm1 && !smk37_pro {
++            return Err("unsupported FWSC package identity".into());
++        }
++        if smk37_pro && (0..20).any(|i| {
++            let expected = b"SMK-37 Pro_900".get(i)
++                .map_or(0x7d, |c| c.wrapping_add(i as u8 + 1));
++            raw[i * 48 + 47] != expected
++        }) {
++            return Err("noncanonical SMK-37 Pro package markers".into());
+         }
+         let mut logical = Vec::with_capacity(raw.len() - 20);
+         for block in raw[..960].chunks_exact(48) {
+@@ -296,11 +307,37 @@
+         let count = u16_at(&head, 8)? as usize;
+         let table = slice(&logical, 64, count * 80)?;
+         check(table, u16_at(&head, 2)?, "package file table")?;
++        if smk37_pro && (u32_at(&head, 4)? as usize != logical.len() || count != 4) {
++            return Err("unsupported SMK-37 Pro experimental package geometry".into());
++        }
++        let mut smk_regions = Vec::new();
++        let mut smk_seen = 0u8;
++        let mut smk_previous_end = 0x400;
+         let mut flash = None;
+         let mut usr = None;
+         for stored in table.chunks_exact(80) {
+             let mut e = stored.to_vec();
+             enc(&mut e, 0xffff);
++            if smk37_pro {
++                let ty = u16_at(&e, 0)?;
++                let off = u32_at(&e, 8)? as usize;
++                let size = u32_at(&e, 12)? as usize;
++                let (bit, target) = match (ty, name(&e, 64), size) {
++                    (0, b"flash.bin", 0x9d000) => (1, None),
++                    (100, b"ota.bin", 1..=0x8000) => (2, None),
++                    (101, b"xdata.bin", 0x2000) => (4, Some(0xad000)),
++                    (103, b"fdata.bin", 0x2000) => (8, Some(0xb9000)),
++                    _ => return Err("unsupported SMK-37 Pro package entry".into()),
++                };
++                if smk_seen & bit != 0 || off < smk_previous_end || off % 256 != 0 {
++                    return Err("overlapping, duplicate or misaligned SMK-37 Pro entry".into());
++                }
++                let payload = slice(&logical, off, size)?;
++                check(payload, u16_at(&e, 4)?, "SMK-37 Pro entry")?;
++                smk_seen |= bit;
++                smk_previous_end = off + size;
++                if let Some(target) = target { smk_regions.push((target, payload)); }
++            }
+             if name(&e, 64) == b"flash.bin" {
+                 if flash.is_some() {
+                     return Err("duplicate flash.bin".into());
+@@ -324,6 +361,15 @@
+             }
+         }
+         let mut flash = flash.ok_or("package has no flash.bin")?;
++        if smk37_pro {
++            if smk_seen != 15 || smk_previous_end != logical.len() {
++                return Err("incomplete SMK-37 Pro package layout".into());
++            }
++            flash.resize(1024 * 1024, 0xff);
++            for (at, payload) in smk_regions {
++                flash[at..at + payload.len()].copy_from_slice(payload);
++            }
++        }
+         if flash.len() > 1024 * 1024 {
+             return Err("flash.bin exceeds the FM-1 flash".into());
+         }
+@@ -445,6 +491,7 @@
+                 key,
+                 header,
+                 code_end,
++                smk37_pro,
+             },
+             image,
+         ))
+@@ -452,23 +499,31 @@
+ 
+     pub fn initialize(&self, bus: &mut Bus) -> Result<(), String> {
+         bus.load_flash(&self.flash, self.key);
++        bus.lcd.smk37_pro = self.smk37_pro;
+         // SPL BOOT_DEVICE_INFO (SDK include_lib/system/boot.h). Its fs_info
+         // points to a decoded flash_head; the guest copies it into boot_info.
+         const PARAM: u32 = 0x01c7fe08;
+-        const HEAD: u32 = 0x01c7fe40;
++        // For SMK, reproduce the strict emulator's consecutive SPL record
++        // (six words + decoded flash header), without changing FM-1 boot.
++        let head = if self.smk37_pro { PARAM + 24 } else { 0x01c7fe40 };
+         for (i, &byte) in self.header.iter().enumerate() {
+-            bus.write(HEAD + i as u32, byte as u32, 1)
++            bus.write(head + i as u32, byte as u32, 1)
+                 .map_err(|e| e.to_string())?;
+         }
+         for (offset, value) in [
+-            (0, HEAD),
++            (0, head),
+             (4, 0x4000),
+             (8, 0x02000000),
+-            (12, self.key as u32),
++            (12, self.key as u32 | if self.smk37_pro { 0xf80a0000 } else { 0 }),
+         ] {
+             bus.write(PARAM + offset, value, 4)
+                 .map_err(|e| e.to_string())?;
+         }
++        if self.smk37_pro {
++            for offset in [16, 20] {
++                bus.write(PARAM + offset, u32::MAX, 4).map_err(|e| e.to_string())?;
++            }
++        }
+         Ok(())
+     }
+ }
+--- a/src/decode.rs
++++ b/src/decode.rs
+@@ -558,7 +558,7 @@
+     if matches!(h & 0xfff0, 0xe140 | 0xe150 | 0xe160 | 0xe170) {
+         return Wide::LogicImmediate;
+     }
+-    if h & 0xffe0 == 0xea40 {
++    if h & 0xffc0 == 0xea40 {
+         return Wide::StoreImmediate;
+     }
+     if matches!(h & 0xfff0, 0xe100 | 0xe110 | 0xe120 | 0xe130 | 0xe0e0) {
+--- a/src/extended.rs
++++ b/src/extended.rs
+@@ -992,7 +992,10 @@
+                     op = "logic_immediate";
+                 }
+                 Wide::StoreImmediate => {
+-                    cpu.write(cpu.r[d].wrapping_add((h & 31) * 4), packed(x))?;
++                    // r_i_mov_h_l3/l4 differ in displacement sign.
++                    // E A 6 E in DnBOX stores at r9 - 72, not r9 + 56.
++                    let words = (h & 63) as i32 - if h & 32 != 0 { 64 } else { 0 };
++                    cpu.write(cpu.r[d].wrapping_add((words * 4) as u32), packed(x))?;
+                     op = "store_immediate";
+                 }
+                 Wide::AddImmediate => {
+@@ -1045,7 +1048,10 @@
+                 Wide::BranchCompareFloat => {
+                     let lhs = f32::from_bits(cpu.r[d]);
+                     let rhs = f32::from_bits(cpu.r[n]);
+-                    if !lhs.is_finite() || !rhs.is_finite() {
++                    // Signed infinities are ordered operands; DnBOX's
++                    // isfinite test compares a squared value with +Inf.
++                    // Leave NaN payload behavior outside this narrow port.
++                    if lhs.is_nan() || rhs.is_nan() {
+                         return Err(Box::new(Fault::Access {
+                             pc,
+                             fault: crate::bus::AccessFault {
+@@ -1305,3 +1311,28 @@
+     }
+     Ok(Some((next, op)))
+ }
++
++#[cfg(test)]
++mod dnbox_signed_store_test {
++    #[test]
++    fn real_prologue_store_goes_72_bytes_back() {
++        let bus = crate::bus::Bus::new(vec![0x6e, 0xea, 0xff, 0x93]).unwrap();
++        let mut cpu = crate::cpu::Cpu::new(bus, crate::XIP);
++        cpu.r[9] = crate::RAM + 0x100;
++        assert_eq!(cpu.step().unwrap(), "store_immediate");
++        assert_eq!(cpu.bus.read(crate::RAM + 0xb8, 4).unwrap(), u32::MAX);
++        assert_eq!(cpu.bus.read(crate::RAM + 0x138, 4).unwrap(), 0);
++    }
++    #[test]
++    fn real_miami_cmp_with_positive_infinity() {
++        for (left, taken) in [(0x3f033d6d, false), (0x7f800000, true)] {
++            let bus = crate::bus::Bus::new(vec![0x00, 0xe8, 0x07, 0x38]).unwrap();
++            let mut cpu = crate::cpu::Cpu::new(bus, crate::XIP);
++            cpu.r[0] = 0x7f800000;
++            cpu.r[3] = left;
++            assert_eq!(cpu.step().unwrap(), "branch_compare_float");
++            assert_eq!(cpu.pc, crate::XIP + if taken { 18 } else { 4 });
++        }
++    }
++
++}
+--- a/src/firmware.rs
++++ b/src/firmware.rs
+@@ -102,6 +102,10 @@
+ }
+ 
+ impl Firmware {
++    pub fn is_dnbox_smk37_pro_fixture(&self) -> bool {
++        self.package.as_ref().is_some_and(|p| p.smk37_pro)
++    }
++
+     pub fn load(path: &Path) -> Result<Self, String> {
+         if path
+             .extension()
+--- a/examples/diagnose.rs
++++ b/examples/diagnose.rs
+@@ -34,6 +34,18 @@
+     let firmware = Firmware::load(Path::new(&args[0]))?;
+     let mut cpu = Cpu::new(firmware.bus()?, firmware.entry);
+     cpu.r[0] = 0x01c7_fe08;
++    // Explicit diagnostic gate for the exact DnBOX SMK-37 Pro package.
++    // These are virtual SRAM writes only, at the old BLERAM fixture address.
++    if env::var("DNBOX_NATIVE_BLE_FIXTURE").as_deref() == Ok("1") {
++        if !firmware.is_dnbox_smk37_pro_fixture() {
++            return Err("the DnBOX native BLE fixture requires SMK-37 Pro_900".into());
++        }
++        for (i, value) in [0x4542424e, 0x39565145, 0x31b8ea72, 0xa6cb190d].into_iter().enumerate() {
++            cpu.bus.write(0x01c7d300 + (4 * i) as u32, value, 4)
++                .map_err(|e| e.to_string())?;
++        }
++        eprintln!("DnBOX native BLE emulator SRAM fixture applied");
++    }
+     // Optional: FM1_CPU_MHZ=N issues N million instructions per second of
+     // guest time instead of following the firmware's system clock (24 is
+     // the fixed-clock mode the fork's baselines were measured with).
+--- a/src/bus.rs
++++ b/src/bus.rs
+@@ -825,7 +825,7 @@
+                 };
+                 let iomap = self.lcd.read(crate::lcd::IOMAP).unwrap();
+                 self.shift_spi
+-                    .start(bytes, iomap)
++                    .start(bytes, iomap, self.lcd.smk37_pro)
+                     .map_err(|reason| Self::fault(address, size, "write", reason))?;
+             }
+             return Ok(());
+@@ -915,12 +915,22 @@
+             };
+             let pc_out = self.devices.gpio.read(0x50080).unwrap();
+             let pc_dir = self.devices.gpio.read(0x50088).unwrap();
+-            let selected = pc_dir & 0x180 == 0 && pc_out & 0x80 == 0;
++            let (selected, dc) = if self.lcd.smk37_pro {
++                let pb_out = self.devices.gpio.read(0x50040).unwrap();
++                let pb_dir = self.devices.gpio.read(0x50048).unwrap();
++                (pc_dir & 0x100 == 0 && pc_out & 0x100 == 0 && pb_dir & 0x20 == 0,
++                    pb_out & 0x20 != 0)
++            } else {
++                (pc_dir & 0x180 == 0 && pc_out & 0x80 == 0, pc_out & 0x100 != 0)
++            };
+             return self
+                 .lcd
+-                .write(address, value, selected, pc_out & 0x100 != 0, &bytes)
++                .write(address, value, selected, dc, &bytes)
+                 .map_err(|reason| Self::fault(address, size, "write", reason));
+         }
++        if self.lcd.smk37_pro && address == crate::adc::CONTROL {
++            self.devices.adc.smk_mux = Some(((self.devices.gpio.smk_latched >> 3) & 7) as usize);
++        }
+         if let Some(result) = self.devices.write(address, value, size) {
+             return result.map_err(|reason| Self::fault(address, size, "write", reason));
+         }
+--- a/src/lcd.rs
++++ b/src/lcd.rs
+@@ -23,6 +23,7 @@
+     bgr: bool,
+     registers: [u32; 5],
+     iomap: u32,
++    pub(crate) smk37_pro: bool,
+     gram: Vec<u32>,
+     panel_configuration: [Vec<u8>; 256],
+ }
+@@ -44,6 +45,7 @@
+             bgr: false,
+             registers: [0; 5],
+             iomap: 0,
++            smk37_pro: false,
+             gram: vec![0; WIDTH * GRAM_HEIGHT],
+             panel_configuration: std::array::from_fn(|_| Vec::new()),
+         }
+@@ -110,10 +112,13 @@
+         if index != 2 && index != 4 {
+             return Ok(());
+         }
+-        if self.registers[0] & 0x1fff != 0x21 || self.iomap & 0x10 == 0 {
++        if self.registers[0] & 0x1fff != 0x21
++            || !self.smk37_pro && self.iomap & 0x10 == 0 {
+             return Err("unsupported LCD SPI configuration or pin routing");
+         }
+-        if selected {
++        // SMK group B shifts pad LEDs, not ST7789 data; transfer completion
++        // still happens. Group A actually drives the screen on this board.
++        if selected && (!self.smk37_pro || self.iomap & 0x10 == 0) {
+             if index == 2 {
+                 self.transfer(value as u8, data)?;
+             } else {
+@@ -252,3 +257,21 @@
+         })
+     }
+ }
++
++#[cfg(test)]
++mod dnbox_lcd_route_test {
++    use super::*;
++    #[test]
++    fn smk_spi_group_a_is_lcd_b_is_not() {
++        let mut lcd = Lcd::default();
++        lcd.write(SPI, 0x4021, false, false, &[]).unwrap();
++        assert!(lcd.write(SPI + 8, 0x29, true, false, &[]).is_err());
++        lcd.smk37_pro = true;
++        lcd.write(IOMAP, 0x10, false, false, &[]).unwrap();
++        lcd.write(SPI + 8, 0x29, true, false, &[]).unwrap();
++        assert!(!lcd.display_on);
++        lcd.write(IOMAP, 0, false, false, &[]).unwrap();
++        lcd.write(SPI + 8, 0x29, true, false, &[]).unwrap();
++        assert!(lcd.display_on);
++    }
++}
+--- a/src/shift_spi.rs
++++ b/src/shift_spi.rs
+@@ -50,16 +50,20 @@
+     pub(crate) fn dma_length(&self) -> usize {
+         self.registers[4] as usize
+     }
+-    pub(crate) fn start(&mut self, bytes: &[u8], iomap: u32) -> Result<(), &'static str> {
++    pub(crate) fn start(&mut self, bytes: &[u8], iomap: u32, smk37_pro: bool) -> Result<(), &'static str> {
+         if self.registers[0] & !0x2000 != 0x21 || iomap & 0x20000 == 0 {
+             return Err("unsupported matrix SPI configuration or pin routing");
+         }
+-        if !self.data.is_empty() {
++        if !self.data.is_empty() && !(smk37_pro && bytes.len() == 4) {
+             return Err("matrix SPI transfer already in progress");
+         }
+-        if bytes.is_empty() || bytes.len() > 2 {
+-            return Err("matrix SPI requires one or two serial bytes");
++        if bytes.is_empty() || bytes.len() > 2 && !(smk37_pro && bytes.len() == 4) {
++            return Err("matrix SPI requires one or two bytes (four for SMK-37)");
+         }
++        // SMK DnBOX may re-arm CNT while the preceding mux-select
++        // frame is pending. Strict SMK SPI2 reloads the transfer and its
++        // completion deadline on CNT, keeping the most recent 4-byte frame.
++        self.data.clear();
+         self.data.extend_from_slice(bytes);
+         self.remaining = bytes.len() as u64 * 8 * (self.registers[1] as u64 + 1) * 24_000_000;
+         Ok(())
+@@ -87,3 +91,21 @@
+         self.pending && self.registers[0] & 0x2001 == 0x2001
+     }
+ }
++
++#[cfg(test)]
++mod dnbox_spi2_test {
++    use super::*;
++    #[test]
++    fn smk_may_reload_four_byte_frame_but_fm1_still_rejects_overlap() {
++        let mut smk = ShiftSpi::default();
++        smk.write(BASE, 0x4021);
++        assert!(smk.start(&[7; 4], 0x20000, true).is_ok());
++        assert!(smk.start(&[3; 4], 0x20000, true).is_ok());
++        assert_eq!(smk.advance(1000, 60_000_000).unwrap(), [3; 4]);
++        let mut fm1 = ShiftSpi::default();
++        fm1.write(BASE, 0x4021);
++        assert!(fm1.start(&[7; 4], 0x20000, false).is_err());
++        assert!(fm1.start(&[7; 2], 0x20000, false).is_ok());
++        assert!(fm1.start(&[3; 2], 0x20000, false).is_err());
++    }
++}
+--- a/src/gpio.rs
++++ b/src/gpio.rs
+@@ -13,6 +13,8 @@
+     matrix: [u8; 11],
+     shift: u16,
+     pub latched: u16,
++    smk_shift: u32,
++    pub(crate) smk_latched: u32,
+     previous_driven_a: u32,
+     /// Port A input reads while each matrix column was selected: how many
+     /// times the guest has sampled that column's contacts (encoder pacing).
+@@ -32,6 +34,8 @@
+             matrix: [0; 11],
+             shift: u16::MAX,
+             latched: u16::MAX,
++            smk_shift: u32::MAX,
++            smk_latched: u32::MAX,
+             previous_driven_a: 0,
+             scans: Default::default(),
+             leds: Default::default(),
+@@ -41,6 +45,9 @@
+ 
+ impl Gpio {
+     pub(crate) fn shift_spi(&mut self, bytes: &[u8]) {
++        if let Ok(word) = <[u8; 4]>::try_from(bytes) {
++            self.smk_shift = u32::from_le_bytes(word);
++        }
+         for &byte in bytes {
+             self.shift = (self.shift << 8) | byte as u16;
+         }
+@@ -147,6 +154,7 @@
+             }
+             if driven & 2 != 0 && self.previous_driven_a & 2 == 0 {
+                 self.latched = self.shift;
++                self.smk_latched = self.smk_shift;
+             }
+             self.previous_driven_a = driven;
+         }
+--- a/src/adc.rs
++++ b/src/adc.rs
+@@ -13,6 +13,7 @@
+     sample: u16,
+     wireless_control: u32,
+     pmu_channel: u8,
++    pub(crate) smk_mux: Option<usize>,
+     pub master: u16,
+     pub battery: u16,
+     pub conversions: u64,
+@@ -27,6 +28,7 @@
+             sample: 0,
+             wireless_control: 0,
+             pmu_channel: 0,
++            smk_mux: None,
+             master: 512,
+             battery: 800,
+             conversions: 0,
+@@ -58,6 +60,10 @@
+                 let start = value & 0x50 == 0x50;
+                 if start {
+                     self.sample = match (value >> 8) & 15 {
++                        // Idle analog values and mux wiring match strict SMK
++                        // model. Non-SMK devices still reject channels 1/2/8.
++                        1 | 8 if self.smk_mux.is_some() => 0,
++                        2 if self.smk_mux.is_some() => [0,0,0,0,535,629,985,640][self.smk_mux.unwrap()],
+                         3 => self.battery,
+                         4 => self.master,
+                         // P33 ANA_CON4 mux: WL82 adc_api.c uses CENTER0=800
+@@ -113,3 +119,19 @@
+         }
+     }
+ }
++
++#[cfg(test)]
++mod dnbox_adc_test {
++    use super::*;
++    #[test]
++    fn real_smk_channels_use_latched_idle_mux_only_on_smk() {
++        let mut adc = Adc::default();
++        assert_eq!(adc.write(CONTROL, 0x015d), Some(Err("unsupported ADC channel")));
++        adc.smk_mux = Some(4);
++        for (channel, expected) in [(1, 0), (8, 0), (2, 535)] {
++            assert_eq!(adc.write(CONTROL, 0x005d | (channel << 8)), Some(Ok(())));
++            adc.advance(CONVERSION_TICKS);
++            assert_eq!(adc.read(RESULT), Some(expected));
++        }
++    }
++}
+--- a/src/guards.rs
++++ b/src/guards.rs
+@@ -17,6 +17,10 @@
+                 | 0x1eee248
+                 | 0x1eee340
+                 | 0x1eee348
++                | 0x1eee360 // C0 write-limit violations
++                | 0x1eee364 // C1 write-limit violations
++                | 0x1eee368 // DMA write-limit violations
++                | 0x1eee36c // DMA writer identifier
+                 | 0x1eef0d0
+                 | 0x1eef0d4
+                 | 0x1eef0d8
+@@ -47,6 +51,10 @@
+             return None;
+         }
+         match a {
++            // The functional guard exits the emulator on a modeled violation;
++            // a continuing guest has no stored violation in these registers.
++            0x1eee360 | 0x1eee364 | 0x1eee368 | 0x1eee36c =>
++                return Some(Err("write-limit status is read-only")),
+             0x1eee240 => {
+                 if v == 0xe7 {
+                     self.registers.insert(a, self.value(a) ^ 1);
+--- /dev/null
++++ b/tests/check_smk_admission.py
+@@ -0,0 +1,38 @@
++"""Integration tests for strict SMK-37 Pro admission in patched diagnose."""
++import os
++import pathlib
++import subprocess
++import sys
++import tempfile
++
++exe, pkg, fm1 = map(pathlib.Path, sys.argv[1:])
++raw = pkg.read_bytes()
++def run(path, **env):
++    return subprocess.run([str(exe), str(path), "10"], text=True, capture_output=True, env={**os.environ, **env})
++
++good = run(pkg)
++assert "executed: 10 instructions" in good.stderr and "0x02000120:" in good.stderr, good.stderr
++assert "fixture applied" in run(pkg, DNBOX_NATIVE_BLE_FIXTURE="1").stderr
++assert "requires SMK-37 Pro_900" in run(fm1, DNBOX_NATIVE_BLE_FIXTURE="1").stderr
++with tempfile.TemporaryDirectory() as tmp:
++    path = pathlib.Path(tmp) / "test.fwsc"
++    def reject(data, message):
++        path.write_bytes(data)
++        out = run(path)
++        assert out.returncode and message in out.stderr, out.stderr
++    wrong_id = bytearray(raw)
++    wrong_id[47] ^= 1
++    reject(wrong_id, "unsupported FWSC package identity")
++    bad_marker = bytearray(raw)
++    # Swap one terminal marker with the adjacent internal marker. A loose
++    # decoder ignoring all filler would accept the same textual identity.
++    bad_marker[13 * 48 + 47], bad_marker[14 * 48 + 47] = (
++        bad_marker[14 * 48 + 47], bad_marker[13 * 48 + 47])
++    adjusted = (bad_marker[14 * 48 + 47] + 1) & 255
++    bad_marker[14 * 48 + 47] = adjusted
++    reject(bad_marker, "noncanonical SMK-37 Pro package markers")
++    corrupt_aux = bytearray(raw)
++    corrupt_aux[-1] ^= 1
++    reject(corrupt_aux, "SMK-37 Pro entry checksum mismatch")
++    reject(raw[:-1], "unsupported SMK-37 Pro experimental package geometry")
++print("SMK-37 Pro canonical load and SRAM gate, FM-1 gate denial, model/marker/CRC/truncation rejection pass")

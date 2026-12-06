@@ -1,0 +1,11 @@
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -38,6 +38,6 @@
+     DLYREG (rw)  : ORIGIN = 0x01C08000, LENGTH = 0x332C0
+     STATUS (rw)  : ORIGIN = 0x01C3B2C0, LENGTH = 0x40
+-    RAM    (rw)  : ORIGIN = 0x01C3B300, LENGTH = 0x18600
+-    POOL   (rw)  : ORIGIN = 0x01C53900, LENGTH = 0x20700
++    RAM    (rw)  : ORIGIN = 0x01C3B300, LENGTH = 0x18900
++    POOL   (rw)  : ORIGIN = 0x01C53C00, LENGTH = 0x20400
+     C1STK  (rw)  : ORIGIN = 0x01C74000, LENGTH = 0x1200
+     XPOOL  (rw)  : ORIGIN = 0x01C75200, LENGTH = 0x2400

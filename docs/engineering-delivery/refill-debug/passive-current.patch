@@ -1,0 +1,153 @@
+--- a/crates/fm1-soc/src/lib.rs
++++ b/crates/fm1-soc/src/lib.rs
+@@ -27,6 +27,44 @@
+ 
+ pub mod script;
+ pub mod dnbox_dma;
++struct TimingWatch {
++    pc: Vec<u32>,
++    stores: Vec<u32>,
++    windows: Vec<(u64, u64)>,
++    core1_service: u64,
++    xip_service: [u64; 2],
++}
++impl TimingWatch {
++    fn env() -> Option<Self> {
++        let path = std::env::var_os("DNBOX_TIMING_MAP")?;
++        let map = std::fs::read_to_string(path).unwrap();
++        let mut watch = Self { pc: Vec::new(), stores: Vec::new(), windows: Vec::new(),
++                               core1_service: 0, xip_service: [0; 2] };
++        for line in map.lines().filter(|line| !line.is_empty() && !line.starts_with('#')) {
++            let fields: Vec<_> = line.split_whitespace().collect();
++            match fields[0] {
++                "pc" => watch.pc.push(u32::from_str_radix(fields[1], 16).unwrap()),
++                "store" => watch.stores.push(u32::from_str_radix(fields[1], 16).unwrap()),
++                "ticks" => watch.windows.push((fields[1].parse::<u64>().unwrap(),
++                                               fields[2].parse::<u64>().unwrap())),
++                _ => panic!("invalid timing watch line"),
++            }
++        }
++        watch.pc.sort_unstable();
++        watch.stores.sort_unstable();
++        Some(watch)
++    }
++    #[inline]
++    fn active(&self, now: u64) -> bool {
++        self.windows.iter().any(|&(begin,end)| begin <= now && now < end)
++    }
++
++    fn log(&self, kind: &str, now: u64, core: bool, addr: u32, value: u32) {
++        let c1 = self.core1_service + self.xip_service[1];
++        eprintln!("{kind} {now} {} {addr:08x} {value} {c1} {} {}",
++                  u8::from(core), self.xip_service[0], self.xip_service[1]);
++    }
++}
+ pub mod flaky;
+ pub mod hwdsp;
+ pub mod hweq;
+@@ -263,6 +301,7 @@
+     pub xip: Vec<u8>,
+     pub ram: Ram,
+     pub dnbox_dma_witness: Option<dnbox_dma::Witness>,
++    dnbox_timing_watch: Option<TimingWatch>,
+     pub dnbox_route_probe: Option<(std::collections::BTreeSet<u32>, std::io::BufWriter<std::fs::File>)>,
+     pub lcd: Lcd,
+     /// SPI0 + the external NOR flash (1 MiB; `--flash` image loaded at 0).
+@@ -533,6 +572,7 @@
+             xip,
+             ram: Ram::new(ram_size),
+             dnbox_dma_witness: None,
++            dnbox_timing_watch: TimingWatch::env(),
+             dnbox_route_probe: None,
+             ovl: Ram::new(512 * 1024),
+             sram2: Ram::new(256 * 1024),
+@@ -969,9 +1009,19 @@
+         }
+     }
+ 
++    #[inline(always)]
++    pub(crate) fn observe_core1_instruction_time(&mut self, ticks: u64) {
++        if let Some(watch) = self.dnbox_timing_watch.as_mut() {
++            watch.core1_service += ticks;
++        }
++    }
++
+     /// A flash cache miss's ticks: core 1's own time while it runs, else the clock's
+     #[inline(always)]
+     fn xip_charge(&mut self, t: u64) {
++        if let Some(watch) = self.dnbox_timing_watch.as_mut() {
++            watch.xip_service[self.core1_charging as usize] += t;
++        }
+         if self.core1_charging {
+             self.core1_ticks += t;
+         } else {
+@@ -1312,6 +1362,12 @@
+ 
+     #[inline(always)]
+     fn fetch_cost(&mut self, pc: u32) {
++        if let Some(watch) = &self.dnbox_timing_watch {
++            let now = self.periph.cycles;
++            if watch.active(now) && watch.pc.binary_search(&pc).is_ok() {
++                watch.log("pc", now, self.core1_charging, pc, 0);
++            }
++        }
+         if pc.wrapping_sub(XIP_BASE) < 0x0100_0000 {
+             if let Some(c) = self.xip_cache.as_mut() {
+                 let (m1, m2) = (c.access(pc), c.access(pc.wrapping_add(4)));   /* (a 6-byte one may cross a line) */
+@@ -1335,6 +1391,12 @@
+ 
+     #[inline(always)]
+     fn write8(&mut self, addr: u32, value: u8) {
++        if let Some(watch) = &self.dnbox_timing_watch {
++            let now = self.periph.cycles;
++            if watch.active(now) && watch.stores.binary_search(&addr).is_ok() {
++                watch.log("store", now, self.core1_charging, addr, value as u32);
++            }
++        }
+         let o = addr.wrapping_sub(RAM_BASE);
+         if (o as usize) < self.ram.len() {
+             self.ram.write8(o, value);
+@@ -1346,6 +1408,12 @@
+ 
+     #[inline(always)]
+     fn write16(&mut self, addr: u32, value: u16) {
++        if let Some(watch) = &self.dnbox_timing_watch {
++            let now = self.periph.cycles;
++            if watch.active(now) && watch.stores.binary_search(&addr).is_ok() {
++                watch.log("store", now, self.core1_charging, addr, value as u32);
++            }
++        }
+         if addr & 1 != 0 && self.strict_align && (addr.wrapping_sub(RAM_BASE) as usize) < self.ram.len() {
+             self.misaligned(addr, 2);
+         }
+@@ -1361,6 +1429,12 @@
+ 
+     #[inline(always)]
+     fn write32(&mut self, addr: u32, value: u32) {
++        if let Some(watch) = &self.dnbox_timing_watch {
++            let now = self.periph.cycles;
++            if watch.active(now) && watch.stores.binary_search(&addr).is_ok() {
++                watch.log("store", now, self.core1_charging, addr, value);
++            }
++        }
+         let o = addr.wrapping_sub(RAM_BASE) as usize;
+         if addr & 3 != 0 && self.strict_align && (o & !3) as u64 + 4 <= self.ram.len() as u64 {
+             // the whole word at the aligned-down address, as an FM-1 stores it (pi32v2-isa hw/fm1-2026-11-15-excprobe, group 1;
+--- a/crates/fm1-soc/src/machine.rs
++++ b/crates/fm1-soc/src/machine.rs
+@@ -85,6 +85,7 @@
+         self.stop_at_reset();
+     }
+     fn tick(&mut self) -> bool {
++        self.soc.observe_core1_instruction_time(1);
+         let stall = std::mem::take(&mut self.soc.core1_ticks);
+         self.spent += 1 + stall;
+         self.budget = self.budget.saturating_sub(1 + stall);
+@@ -113,6 +114,7 @@
+         self.budget.saturating_sub(1)
+     }
+     fn add_ticks(&mut self, n: u64) {
++        self.soc.observe_core1_instruction_time(n);
+         let stall = std::mem::take(&mut self.soc.core1_ticks);
+         self.spent += n + stall;
+         self.budget = self.budget.saturating_sub(n + stall);

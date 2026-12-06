@@ -1,0 +1,2093 @@
+{
+  "canonical": {
+    "events": [
+      {
+        "addr": 33636142,
+        "cursor": 163508,
+        "half": 319,
+        "in_audio": 1,
+        "kind": "map",
+        "span": 1048244,
+        "tick": 12672036480,
+        "values": [
+          29766504,
+          4,
+          63,
+          100
+        ]
+      },
+      {
+        "addr": 29604080,
+        "cursor": 163508,
+        "half": 319,
+        "in_audio": 1,
+        "kind": "span",
+        "span": 1048244,
+        "tick": 12672287372,
+        "values": [
+          1048140,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29604080,
+        "cursor": 163584,
+        "half": 319,
+        "in_audio": 1,
+        "kind": "span",
+        "span": 1048140,
+        "tick": 12675979990,
+        "values": [
+          1048064,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29868264,
+        "cursor": 163840,
+        "half": 320,
+        "in_audio": 1,
+        "kind": "audio",
+        "span": 1048064,
+        "tick": 12683906255,
+        "values": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29603548,
+        "cursor": 163840,
+        "half": 320,
+        "in_audio": 0,
+        "kind": "enqueue",
+        "note": 48,
+        "span": 1048064,
+        "tick": 12690130318,
+        "values": [
+          1479577865,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "addr": 29603548,
+        "cursor": 163840,
+        "half": 320,
+        "in_audio": 0,
+        "kind": "enqueue",
+        "note": 52,
+        "span": 1048064,
+        "tick": 12698753737,
+        "values": [
+          1479840009,
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "addr": 29868264,
+        "cursor": 163840,
+        "half": 320,
+        "in_audio": 0,
+        "kind": "audio",
+        "span": 1048064,
+        "tick": 12699292320,
+        "values": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29603552,
+        "cursor": 163840,
+        "half": 320,
+        "in_audio": 1,
+        "kind": "dequeue",
+        "note": 48,
+        "span": 1048064,
+        "tick": 12699375038,
+        "values": [
+          1479577865,
+          0,
+          2,
+          1
+        ]
+      },
+      {
+        "addr": 33636142,
+        "cursor": 163840,
+        "half": 320,
+        "in_audio": 1,
+        "kind": "map",
+        "note": 48,
+        "span": 1048064,
+        "tick": 12699454765,
+        "values": [
+          29761160,
+          0,
+          48,
+          88
+        ]
+      },
+      {
+        "addr": 33624860,
+        "cursor": 163840,
+        "half": 320,
+        "in_audio": 1,
+        "kind": "s1-key",
+        "note": 48,
+        "span": 1048064,
+        "tick": 12699474683,
+        "values": [
+          29761160,
+          48,
+          88,
+          88
+        ]
+      },
+      {
+        "addr": 29603552,
+        "cursor": 163840,
+        "half": 320,
+        "in_audio": 1,
+        "kind": "dequeue",
+        "note": 52,
+        "span": 1048064,
+        "tick": 12699587549,
+        "values": [
+          1479840009,
+          1,
+          2,
+          2
+        ]
+      },
+      {
+        "addr": 33636142,
+        "cursor": 163840,
+        "half": 320,
+        "in_audio": 1,
+        "kind": "map",
+        "note": 52,
+        "span": 1048064,
+        "tick": 12699590679,
+        "values": [
+          29761160,
+          0,
+          52,
+          88
+        ]
+      },
+      {
+        "addr": 33624860,
+        "cursor": 163840,
+        "half": 320,
+        "in_audio": 1,
+        "kind": "s1-key",
+        "note": 52,
+        "span": 1048064,
+        "tick": 12699591397,
+        "values": [
+          29761160,
+          52,
+          88,
+          88
+        ]
+      },
+      {
+        "addr": 29604080,
+        "cursor": 163840,
+        "half": 320,
+        "in_audio": 1,
+        "kind": "span",
+        "span": 1048064,
+        "tick": 12699751773,
+        "values": [
+          1048064,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29604080,
+        "cursor": 164096,
+        "half": 320,
+        "in_audio": 1,
+        "kind": "span",
+        "span": 1048064,
+        "tick": 12713177160,
+        "values": [
+          1048064,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29868264,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "audio",
+        "span": 1048064,
+        "tick": 12724592386,
+        "values": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29603548,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 0,
+        "kind": "enqueue",
+        "note": 55,
+        "span": 1048064,
+        "tick": 12724689635,
+        "values": [
+          1480036617,
+          2,
+          2,
+          3
+        ]
+      },
+      {
+        "addr": 29603548,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 0,
+        "kind": "enqueue",
+        "note": 59,
+        "span": 1048064,
+        "tick": 12727535117,
+        "values": [
+          1480298761,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "addr": 29603548,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 0,
+        "kind": "enqueue",
+        "note": 62,
+        "span": 1048064,
+        "tick": 12727539189,
+        "values": [
+          1480495369,
+          2,
+          4,
+          5
+        ]
+      },
+      {
+        "addr": 29868264,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 0,
+        "kind": "audio",
+        "span": 1048064,
+        "tick": 12732715679,
+        "values": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29603552,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "dequeue",
+        "note": 55,
+        "span": 1048064,
+        "tick": 12732803197,
+        "values": [
+          1480036617,
+          2,
+          5,
+          3
+        ]
+      },
+      {
+        "addr": 33636142,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "map",
+        "note": 55,
+        "span": 1048064,
+        "tick": 12732868727,
+        "values": [
+          29761160,
+          0,
+          55,
+          88
+        ]
+      },
+      {
+        "addr": 33624860,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "s1-key",
+        "note": 55,
+        "span": 1048064,
+        "tick": 12732891045,
+        "values": [
+          29761160,
+          55,
+          88,
+          88
+        ]
+      },
+      {
+        "addr": 29603552,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "dequeue",
+        "note": 59,
+        "span": 1048064,
+        "tick": 12732994775,
+        "values": [
+          1480298761,
+          3,
+          5,
+          4
+        ]
+      },
+      {
+        "addr": 33636142,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "map",
+        "note": 59,
+        "span": 1048064,
+        "tick": 12732997905,
+        "values": [
+          29761160,
+          0,
+          59,
+          88
+        ]
+      },
+      {
+        "addr": 33624860,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "s1-key",
+        "note": 59,
+        "span": 1048064,
+        "tick": 12732998623,
+        "values": [
+          29761160,
+          59,
+          88,
+          88
+        ]
+      },
+      {
+        "addr": 29603552,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "dequeue",
+        "note": 62,
+        "span": 1048064,
+        "tick": 12733051088,
+        "values": [
+          1480495369,
+          4,
+          5,
+          5
+        ]
+      },
+      {
+        "addr": 33636142,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "map",
+        "note": 62,
+        "span": 1048064,
+        "tick": 12733054218,
+        "values": [
+          29761160,
+          0,
+          62,
+          88
+        ]
+      },
+      {
+        "addr": 33624860,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "s1-key",
+        "note": 62,
+        "span": 1048064,
+        "tick": 12733054936,
+        "values": [
+          29761160,
+          62,
+          88,
+          88
+        ]
+      },
+      {
+        "addr": 29604080,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "span",
+        "span": 1048064,
+        "tick": 12733225311,
+        "values": [
+          1048102,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29604080,
+        "cursor": 164390,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "span",
+        "span": 1048102,
+        "tick": 12736049791,
+        "values": [
+          1048282,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29604080,
+        "cursor": 164608,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "span",
+        "span": 1048282,
+        "tick": 12747803065,
+        "values": [
+          1048064,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29868264,
+        "cursor": 164864,
+        "half": 322,
+        "in_audio": 1,
+        "kind": "audio",
+        "span": 1048064,
+        "tick": 12761164441,
+        "values": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29603548,
+        "cursor": 164864,
+        "half": 322,
+        "in_audio": 0,
+        "kind": "enqueue",
+        "note": 65,
+        "span": 1048064,
+        "tick": 12761267821,
+        "values": [
+          1480691977,
+          5,
+          5,
+          6
+        ]
+      },
+      {
+        "addr": 29868264,
+        "cursor": 164864,
+        "half": 322,
+        "in_audio": 0,
+        "kind": "audio",
+        "span": 1048064,
+        "tick": 12766139039,
+        "values": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29603552,
+        "cursor": 164864,
+        "half": 322,
+        "in_audio": 1,
+        "kind": "dequeue",
+        "note": 65,
+        "span": 1048064,
+        "tick": 12766209757,
+        "values": [
+          1480691977,
+          5,
+          6,
+          6
+        ]
+      },
+      {
+        "addr": 33636142,
+        "cursor": 164864,
+        "half": 322,
+        "in_audio": 1,
+        "kind": "map",
+        "note": 65,
+        "span": 1048064,
+        "tick": 12766272887,
+        "values": [
+          29761160,
+          0,
+          65,
+          88
+        ]
+      },
+      {
+        "addr": 33624860,
+        "cursor": 164864,
+        "half": 322,
+        "in_audio": 1,
+        "kind": "s1-key",
+        "note": 65,
+        "span": 1048064,
+        "tick": 12766292805,
+        "values": [
+          29761160,
+          65,
+          88,
+          88
+        ]
+      },
+      {
+        "addr": 29604080,
+        "cursor": 164864,
+        "half": 322,
+        "in_audio": 1,
+        "kind": "span",
+        "span": 1048064,
+        "tick": 12766519934,
+        "values": [
+          1048064,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "note_events": {
+      "dequeue": [
+        {
+          "addr": 29603552,
+          "cursor": 163840,
+          "half": 320,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 48,
+          "span": 1048064,
+          "tick": 12699375038,
+          "values": [
+            1479577865,
+            0,
+            2,
+            1
+          ]
+        },
+        {
+          "addr": 29603552,
+          "cursor": 163840,
+          "half": 320,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 52,
+          "span": 1048064,
+          "tick": 12699587549,
+          "values": [
+            1479840009,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "addr": 29603552,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 55,
+          "span": 1048064,
+          "tick": 12732803197,
+          "values": [
+            1480036617,
+            2,
+            5,
+            3
+          ]
+        },
+        {
+          "addr": 29603552,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 59,
+          "span": 1048064,
+          "tick": 12732994775,
+          "values": [
+            1480298761,
+            3,
+            5,
+            4
+          ]
+        },
+        {
+          "addr": 29603552,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 62,
+          "span": 1048064,
+          "tick": 12733051088,
+          "values": [
+            1480495369,
+            4,
+            5,
+            5
+          ]
+        },
+        {
+          "addr": 29603552,
+          "cursor": 164864,
+          "half": 322,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 65,
+          "span": 1048064,
+          "tick": 12766209757,
+          "values": [
+            1480691977,
+            5,
+            6,
+            6
+          ]
+        }
+      ],
+      "enqueue": [
+        {
+          "addr": 29603548,
+          "cursor": 163840,
+          "half": 320,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 48,
+          "span": 1048064,
+          "tick": 12690130318,
+          "values": [
+            1479577865,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "addr": 29603548,
+          "cursor": 163840,
+          "half": 320,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 52,
+          "span": 1048064,
+          "tick": 12698753737,
+          "values": [
+            1479840009,
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "addr": 29603548,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 55,
+          "span": 1048064,
+          "tick": 12724689635,
+          "values": [
+            1480036617,
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "addr": 29603548,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 59,
+          "span": 1048064,
+          "tick": 12727535117,
+          "values": [
+            1480298761,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "addr": 29603548,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 62,
+          "span": 1048064,
+          "tick": 12727539189,
+          "values": [
+            1480495369,
+            2,
+            4,
+            5
+          ]
+        },
+        {
+          "addr": 29603548,
+          "cursor": 164864,
+          "half": 322,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 65,
+          "span": 1048064,
+          "tick": 12761267821,
+          "values": [
+            1480691977,
+            5,
+            5,
+            6
+          ]
+        }
+      ],
+      "map": [
+        {
+          "addr": 33636142,
+          "cursor": 163840,
+          "half": 320,
+          "in_audio": 1,
+          "kind": "map",
+          "note": 48,
+          "span": 1048064,
+          "tick": 12699454765,
+          "values": [
+            29761160,
+            0,
+            48,
+            88
+          ]
+        },
+        {
+          "addr": 33636142,
+          "cursor": 163840,
+          "half": 320,
+          "in_audio": 1,
+          "kind": "map",
+          "note": 52,
+          "span": 1048064,
+          "tick": 12699590679,
+          "values": [
+            29761160,
+            0,
+            52,
+            88
+          ]
+        },
+        {
+          "addr": 33636142,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "map",
+          "note": 55,
+          "span": 1048064,
+          "tick": 12732868727,
+          "values": [
+            29761160,
+            0,
+            55,
+            88
+          ]
+        },
+        {
+          "addr": 33636142,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "map",
+          "note": 59,
+          "span": 1048064,
+          "tick": 12732997905,
+          "values": [
+            29761160,
+            0,
+            59,
+            88
+          ]
+        },
+        {
+          "addr": 33636142,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "map",
+          "note": 62,
+          "span": 1048064,
+          "tick": 12733054218,
+          "values": [
+            29761160,
+            0,
+            62,
+            88
+          ]
+        },
+        {
+          "addr": 33636142,
+          "cursor": 164864,
+          "half": 322,
+          "in_audio": 1,
+          "kind": "map",
+          "note": 65,
+          "span": 1048064,
+          "tick": 12766272887,
+          "values": [
+            29761160,
+            0,
+            65,
+            88
+          ]
+        }
+      ],
+      "s1-key": [
+        {
+          "addr": 33624860,
+          "cursor": 163840,
+          "half": 320,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 48,
+          "span": 1048064,
+          "tick": 12699474683,
+          "values": [
+            29761160,
+            48,
+            88,
+            88
+          ]
+        },
+        {
+          "addr": 33624860,
+          "cursor": 163840,
+          "half": 320,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 52,
+          "span": 1048064,
+          "tick": 12699591397,
+          "values": [
+            29761160,
+            52,
+            88,
+            88
+          ]
+        },
+        {
+          "addr": 33624860,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 55,
+          "span": 1048064,
+          "tick": 12732891045,
+          "values": [
+            29761160,
+            55,
+            88,
+            88
+          ]
+        },
+        {
+          "addr": 33624860,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 59,
+          "span": 1048064,
+          "tick": 12732998623,
+          "values": [
+            29761160,
+            59,
+            88,
+            88
+          ]
+        },
+        {
+          "addr": 33624860,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 62,
+          "span": 1048064,
+          "tick": 12733054936,
+          "values": [
+            29761160,
+            62,
+            88,
+            88
+          ]
+        },
+        {
+          "addr": 33624860,
+          "cursor": 164864,
+          "half": 322,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 65,
+          "span": 1048064,
+          "tick": 12766292805,
+          "values": [
+            29761160,
+            65,
+            88,
+            88
+          ]
+        }
+      ]
+    },
+    "pcm": {
+      "bounded_window": [
+        640000,
+        690000
+      ],
+      "differing_prefix_bytes": 0,
+      "equal": true,
+      "first_difference_byte": null,
+      "pcm_bytes": 1378304,
+      "pcm_sha256": "5d3dd0824b55dd783f1a2ad39a3f95098c240e8a3b525e8cec4cfed83e860e4a",
+      "reference_bytes": 1378304,
+      "reference_pcm_sha256": "5d3dd0824b55dd783f1a2ad39a3f95098c240e8a3b525e8cec4cfed83e860e4a"
+    },
+    "provenance": {
+      "flash.bin": "caa42819081f95f3b1c599acf9fffe5ab43882466cf3c4363a5716f5b52d1d38",
+      "pcm-comparison.json": "367a56d9077af6f3187fc56b3f5ee72604646c72afa83d7a0b3ae018cd01cf27",
+      "run.log": "2ce4fb9b2e16dc0d02f1cd0690c9dcb7aba66651012c03ccee84d143b750f24d"
+    },
+    "score": {
+      "arm": 2003816655,
+      "cadence": "392c30e4174f572ba60ac0019c1824f2cdc8147134f356a930f0e9398bf3b0a4",
+      "dma": {
+        "dma_failed_edge_count": 0,
+        "dma_first_failed_edge": null,
+        "dma_incomplete_refills": 0,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 0,
+        "dma_refill_verified": true,
+        "dma_scored_halves": 671,
+        "dma_traced_halves": 673,
+        "failed_edges": []
+      },
+      "dma_sha": "d5bf37efd6850c16112a17686f7b8ff19f49c84aae693ce4a812d00a48e1c1d7",
+      "elf": "41f29824c6a676bfd965fdd4ffc96741bfc2f43a39001e10483aeff5c04d7f80",
+      "guard": 0,
+      "input": "c5cad12c530234d026b74142b873b97c9893ba0a2cc97d5e3388e8a73f952212",
+      "nor_sha": "caa42819081f95f3b1c599acf9fffe5ab43882466cf3c4363a5716f5b52d1d38",
+      "nor_unchanged": true,
+      "package": "5761979947f7397d8fa5d58521ead1b52b93df986f9fce72f6a60f7c7fe229a3",
+      "pcm": "5d3dd0824b55dd783f1a2ad39a3f95098c240e8a3b525e8cec4cfed83e860e4a",
+      "peak_us": 10095,
+      "project_regions": "1a38bfb10c592528a4c7807722a78e2d96227a867c52abbb784d430be2627f1e",
+      "ram_sha": "977b62309264ff1b15facf8311394fb8550e0a4be30e6a0945aad7cd2dc1ceb0",
+      "sent_rows": 6,
+      "xrun": 0
+    }
+  },
+  "scalar": {
+    "events": [
+      {
+        "addr": 29604080,
+        "cursor": 163508,
+        "half": 319,
+        "in_audio": 1,
+        "kind": "span",
+        "span": 1048244,
+        "tick": 12672237946,
+        "values": [
+          1048140,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29604080,
+        "cursor": 163584,
+        "half": 319,
+        "in_audio": 1,
+        "kind": "span",
+        "span": 1048140,
+        "tick": 12675901223,
+        "values": [
+          1048064,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29868264,
+        "cursor": 163840,
+        "half": 320,
+        "in_audio": 1,
+        "kind": "audio",
+        "span": 1048064,
+        "tick": 12685319476,
+        "values": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29603548,
+        "cursor": 163840,
+        "half": 320,
+        "in_audio": 0,
+        "kind": "enqueue",
+        "note": 48,
+        "span": 1048064,
+        "tick": 12690147834,
+        "values": [
+          1479577865,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "addr": 29868264,
+        "cursor": 163840,
+        "half": 320,
+        "in_audio": 0,
+        "kind": "audio",
+        "span": 1048064,
+        "tick": 12699325739,
+        "values": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29603552,
+        "cursor": 163840,
+        "half": 320,
+        "in_audio": 1,
+        "kind": "dequeue",
+        "note": 48,
+        "span": 1048064,
+        "tick": 12699415657,
+        "values": [
+          1479577865,
+          0,
+          1,
+          1
+        ]
+      },
+      {
+        "addr": 33636102,
+        "cursor": 163840,
+        "half": 320,
+        "in_audio": 1,
+        "kind": "map",
+        "note": 48,
+        "span": 1048064,
+        "tick": 12699492984,
+        "values": [
+          29761160,
+          0,
+          48,
+          88
+        ]
+      },
+      {
+        "addr": 33624820,
+        "cursor": 163840,
+        "half": 320,
+        "in_audio": 1,
+        "kind": "s1-key",
+        "note": 48,
+        "span": 1048064,
+        "tick": 12699510502,
+        "values": [
+          29761160,
+          48,
+          88,
+          88
+        ]
+      },
+      {
+        "addr": 29604080,
+        "cursor": 163840,
+        "half": 320,
+        "in_audio": 1,
+        "kind": "span",
+        "span": 1048064,
+        "tick": 12699717145,
+        "values": [
+          1048064,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29604080,
+        "cursor": 164096,
+        "half": 320,
+        "in_audio": 1,
+        "kind": "span",
+        "span": 1048064,
+        "tick": 12711089345,
+        "values": [
+          1048064,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29868264,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "audio",
+        "span": 1048064,
+        "tick": 12722235770,
+        "values": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29603548,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 0,
+        "kind": "enqueue",
+        "note": 52,
+        "span": 1048064,
+        "tick": 12722405931,
+        "values": [
+          1479840009,
+          1,
+          1,
+          2
+        ]
+      },
+      {
+        "addr": 29603548,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 0,
+        "kind": "enqueue",
+        "note": 55,
+        "span": 1048064,
+        "tick": 12724672037,
+        "values": [
+          1480036617,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "addr": 29603548,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 0,
+        "kind": "enqueue",
+        "note": 59,
+        "span": 1048064,
+        "tick": 12724673709,
+        "values": [
+          1480298761,
+          1,
+          3,
+          4
+        ]
+      },
+      {
+        "addr": 29603548,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 0,
+        "kind": "enqueue",
+        "note": 62,
+        "span": 1048064,
+        "tick": 12724675381,
+        "values": [
+          1480495369,
+          1,
+          4,
+          5
+        ]
+      },
+      {
+        "addr": 29868264,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 0,
+        "kind": "audio",
+        "span": 1048064,
+        "tick": 12732748922,
+        "values": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29603552,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "dequeue",
+        "note": 52,
+        "span": 1048064,
+        "tick": 12732848440,
+        "values": [
+          1479840009,
+          1,
+          5,
+          2
+        ]
+      },
+      {
+        "addr": 33636102,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "map",
+        "note": 52,
+        "span": 1048064,
+        "tick": 12732904370,
+        "values": [
+          29761160,
+          0,
+          52,
+          88
+        ]
+      },
+      {
+        "addr": 33624820,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "s1-key",
+        "note": 52,
+        "span": 1048064,
+        "tick": 12732921888,
+        "values": [
+          29761160,
+          52,
+          88,
+          88
+        ]
+      },
+      {
+        "addr": 29603552,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "dequeue",
+        "note": 55,
+        "span": 1048064,
+        "tick": 12733030285,
+        "values": [
+          1480036617,
+          2,
+          5,
+          3
+        ]
+      },
+      {
+        "addr": 33636102,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "map",
+        "note": 55,
+        "span": 1048064,
+        "tick": 12733033415,
+        "values": [
+          29761160,
+          0,
+          55,
+          88
+        ]
+      },
+      {
+        "addr": 33624820,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "s1-key",
+        "note": 55,
+        "span": 1048064,
+        "tick": 12733034133,
+        "values": [
+          29761160,
+          55,
+          88,
+          88
+        ]
+      },
+      {
+        "addr": 29603552,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "dequeue",
+        "note": 59,
+        "span": 1048064,
+        "tick": 12733086465,
+        "values": [
+          1480298761,
+          3,
+          5,
+          4
+        ]
+      },
+      {
+        "addr": 33636102,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "map",
+        "note": 59,
+        "span": 1048064,
+        "tick": 12733089595,
+        "values": [
+          29761160,
+          0,
+          59,
+          88
+        ]
+      },
+      {
+        "addr": 33624820,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "s1-key",
+        "note": 59,
+        "span": 1048064,
+        "tick": 12733090313,
+        "values": [
+          29761160,
+          59,
+          88,
+          88
+        ]
+      },
+      {
+        "addr": 29603552,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "dequeue",
+        "note": 62,
+        "span": 1048064,
+        "tick": 12733142778,
+        "values": [
+          1480495369,
+          4,
+          5,
+          5
+        ]
+      },
+      {
+        "addr": 33636102,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "map",
+        "note": 62,
+        "span": 1048064,
+        "tick": 12733145908,
+        "values": [
+          29761160,
+          0,
+          62,
+          88
+        ]
+      },
+      {
+        "addr": 33624820,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "s1-key",
+        "note": 62,
+        "span": 1048064,
+        "tick": 12733146626,
+        "values": [
+          29761160,
+          62,
+          88,
+          88
+        ]
+      },
+      {
+        "addr": 29604080,
+        "cursor": 164352,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "span",
+        "span": 1048064,
+        "tick": 12733322915,
+        "values": [
+          1048102,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29604080,
+        "cursor": 164390,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "span",
+        "span": 1048102,
+        "tick": 12736152563,
+        "values": [
+          1048282,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29604080,
+        "cursor": 164608,
+        "half": 321,
+        "in_audio": 1,
+        "kind": "span",
+        "span": 1048282,
+        "tick": 12747826370,
+        "values": [
+          1048064,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29868264,
+        "cursor": 164864,
+        "half": 322,
+        "in_audio": 1,
+        "kind": "audio",
+        "span": 1048064,
+        "tick": 12761148428,
+        "values": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29603548,
+        "cursor": 164864,
+        "half": 322,
+        "in_audio": 0,
+        "kind": "enqueue",
+        "note": 65,
+        "span": 1048064,
+        "tick": 12761288295,
+        "values": [
+          1480691977,
+          5,
+          5,
+          6
+        ]
+      },
+      {
+        "addr": 29868264,
+        "cursor": 164864,
+        "half": 322,
+        "in_audio": 0,
+        "kind": "audio",
+        "span": 1048064,
+        "tick": 12766172299,
+        "values": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "addr": 29603552,
+        "cursor": 164864,
+        "half": 322,
+        "in_audio": 1,
+        "kind": "dequeue",
+        "note": 65,
+        "span": 1048064,
+        "tick": 12766245417,
+        "values": [
+          1480691977,
+          5,
+          6,
+          6
+        ]
+      },
+      {
+        "addr": 33636102,
+        "cursor": 164864,
+        "half": 322,
+        "in_audio": 1,
+        "kind": "map",
+        "note": 65,
+        "span": 1048064,
+        "tick": 12766298947,
+        "values": [
+          29761160,
+          0,
+          65,
+          88
+        ]
+      },
+      {
+        "addr": 33624820,
+        "cursor": 164864,
+        "half": 322,
+        "in_audio": 1,
+        "kind": "s1-key",
+        "note": 65,
+        "span": 1048064,
+        "tick": 12766314065,
+        "values": [
+          29761160,
+          65,
+          88,
+          88
+        ]
+      },
+      {
+        "addr": 29604080,
+        "cursor": 164864,
+        "half": 322,
+        "in_audio": 1,
+        "kind": "span",
+        "span": 1048064,
+        "tick": 12766533994,
+        "values": [
+          1048064,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "note_events": {
+      "dequeue": [
+        {
+          "addr": 29603552,
+          "cursor": 163840,
+          "half": 320,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 48,
+          "span": 1048064,
+          "tick": 12699415657,
+          "values": [
+            1479577865,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "addr": 29603552,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 52,
+          "span": 1048064,
+          "tick": 12732848440,
+          "values": [
+            1479840009,
+            1,
+            5,
+            2
+          ]
+        },
+        {
+          "addr": 29603552,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 55,
+          "span": 1048064,
+          "tick": 12733030285,
+          "values": [
+            1480036617,
+            2,
+            5,
+            3
+          ]
+        },
+        {
+          "addr": 29603552,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 59,
+          "span": 1048064,
+          "tick": 12733086465,
+          "values": [
+            1480298761,
+            3,
+            5,
+            4
+          ]
+        },
+        {
+          "addr": 29603552,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 62,
+          "span": 1048064,
+          "tick": 12733142778,
+          "values": [
+            1480495369,
+            4,
+            5,
+            5
+          ]
+        },
+        {
+          "addr": 29603552,
+          "cursor": 164864,
+          "half": 322,
+          "in_audio": 1,
+          "kind": "dequeue",
+          "note": 65,
+          "span": 1048064,
+          "tick": 12766245417,
+          "values": [
+            1480691977,
+            5,
+            6,
+            6
+          ]
+        }
+      ],
+      "enqueue": [
+        {
+          "addr": 29603548,
+          "cursor": 163840,
+          "half": 320,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 48,
+          "span": 1048064,
+          "tick": 12690147834,
+          "values": [
+            1479577865,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "addr": 29603548,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 52,
+          "span": 1048064,
+          "tick": 12722405931,
+          "values": [
+            1479840009,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "addr": 29603548,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 55,
+          "span": 1048064,
+          "tick": 12724672037,
+          "values": [
+            1480036617,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "addr": 29603548,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 59,
+          "span": 1048064,
+          "tick": 12724673709,
+          "values": [
+            1480298761,
+            1,
+            3,
+            4
+          ]
+        },
+        {
+          "addr": 29603548,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 62,
+          "span": 1048064,
+          "tick": 12724675381,
+          "values": [
+            1480495369,
+            1,
+            4,
+            5
+          ]
+        },
+        {
+          "addr": 29603548,
+          "cursor": 164864,
+          "half": 322,
+          "in_audio": 0,
+          "kind": "enqueue",
+          "note": 65,
+          "span": 1048064,
+          "tick": 12761288295,
+          "values": [
+            1480691977,
+            5,
+            5,
+            6
+          ]
+        }
+      ],
+      "map": [
+        {
+          "addr": 33636102,
+          "cursor": 163840,
+          "half": 320,
+          "in_audio": 1,
+          "kind": "map",
+          "note": 48,
+          "span": 1048064,
+          "tick": 12699492984,
+          "values": [
+            29761160,
+            0,
+            48,
+            88
+          ]
+        },
+        {
+          "addr": 33636102,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "map",
+          "note": 52,
+          "span": 1048064,
+          "tick": 12732904370,
+          "values": [
+            29761160,
+            0,
+            52,
+            88
+          ]
+        },
+        {
+          "addr": 33636102,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "map",
+          "note": 55,
+          "span": 1048064,
+          "tick": 12733033415,
+          "values": [
+            29761160,
+            0,
+            55,
+            88
+          ]
+        },
+        {
+          "addr": 33636102,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "map",
+          "note": 59,
+          "span": 1048064,
+          "tick": 12733089595,
+          "values": [
+            29761160,
+            0,
+            59,
+            88
+          ]
+        },
+        {
+          "addr": 33636102,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "map",
+          "note": 62,
+          "span": 1048064,
+          "tick": 12733145908,
+          "values": [
+            29761160,
+            0,
+            62,
+            88
+          ]
+        },
+        {
+          "addr": 33636102,
+          "cursor": 164864,
+          "half": 322,
+          "in_audio": 1,
+          "kind": "map",
+          "note": 65,
+          "span": 1048064,
+          "tick": 12766298947,
+          "values": [
+            29761160,
+            0,
+            65,
+            88
+          ]
+        }
+      ],
+      "s1-key": [
+        {
+          "addr": 33624820,
+          "cursor": 163840,
+          "half": 320,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 48,
+          "span": 1048064,
+          "tick": 12699510502,
+          "values": [
+            29761160,
+            48,
+            88,
+            88
+          ]
+        },
+        {
+          "addr": 33624820,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 52,
+          "span": 1048064,
+          "tick": 12732921888,
+          "values": [
+            29761160,
+            52,
+            88,
+            88
+          ]
+        },
+        {
+          "addr": 33624820,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 55,
+          "span": 1048064,
+          "tick": 12733034133,
+          "values": [
+            29761160,
+            55,
+            88,
+            88
+          ]
+        },
+        {
+          "addr": 33624820,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 59,
+          "span": 1048064,
+          "tick": 12733090313,
+          "values": [
+            29761160,
+            59,
+            88,
+            88
+          ]
+        },
+        {
+          "addr": 33624820,
+          "cursor": 164352,
+          "half": 321,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 62,
+          "span": 1048064,
+          "tick": 12733146626,
+          "values": [
+            29761160,
+            62,
+            88,
+            88
+          ]
+        },
+        {
+          "addr": 33624820,
+          "cursor": 164864,
+          "half": 322,
+          "in_audio": 1,
+          "kind": "s1-key",
+          "note": 65,
+          "span": 1048064,
+          "tick": 12766314065,
+          "values": [
+            29761160,
+            65,
+            88,
+            88
+          ]
+        }
+      ]
+    },
+    "pcm": {
+      "bounded_window": [
+        640000,
+        690000
+      ],
+      "differing_prefix_bytes": 221040,
+      "equal": false,
+      "first_difference_byte": 659732,
+      "pcm_bytes": 1378304,
+      "pcm_sha256": "cc5da39e7b8c38bc44ef19ed24aa94bb0e6fe3b40bc3d0955638a3c26f3831fe",
+      "reference_bytes": 1378304,
+      "reference_pcm_sha256": "5d3dd0824b55dd783f1a2ad39a3f95098c240e8a3b525e8cec4cfed83e860e4a"
+    },
+    "provenance": {
+      "flash.bin": "701af93025f314daa75aa98976b4fb08a7543f7a578a5d651abdf0d6579f5128",
+      "pcm-comparison.json": "b7b0944e6393a627ece6f87fbacb4d999933588b3541d96de33a45c093c873b4",
+      "run.log": "01c7aeb919aed22d402991e3ef648649ebff47b40f192c4ba110e5a5fb44b25d"
+    },
+    "score": {
+      "arm": 2003849894,
+      "cadence": "392c30e4174f572ba60ac0019c1824f2cdc8147134f356a930f0e9398bf3b0a4",
+      "dma": {
+        "dma_failed_edge_count": 0,
+        "dma_first_failed_edge": null,
+        "dma_incomplete_refills": 0,
+        "dma_late_refills": 0,
+        "dma_modified_active_banks": 0,
+        "dma_refill_verified": true,
+        "dma_scored_halves": 671,
+        "dma_traced_halves": 673,
+        "failed_edges": []
+      },
+      "dma_sha": "0cacc8f8faabe57d8cfae8c90aa384a2143665e1ad673325693bb9e186454204",
+      "elf": "fcba9eceee1c1f2afd76c00c4dcc6d2071058ecd4598593b18f74a767d9202b2",
+      "guard": 0,
+      "input": "c5cad12c530234d026b74142b873b97c9893ba0a2cc97d5e3388e8a73f952212",
+      "nor_sha": "701af93025f314daa75aa98976b4fb08a7543f7a578a5d651abdf0d6579f5128",
+      "nor_unchanged": true,
+      "package": "960ee990253790284b57e17d562578a64eaea47c58364e3a835ccd33c66e3519",
+      "pcm": "cc5da39e7b8c38bc44ef19ed24aa94bb0e6fe3b40bc3d0955638a3c26f3831fe",
+      "peak_us": 10035,
+      "project_regions": "1a38bfb10c592528a4c7807722a78e2d96227a867c52abbb784d430be2627f1e",
+      "ram_sha": "cc76c34d321e6504c286f42457c83cfd9534df38a9147f4dabe23513029b6ccc",
+      "sent_rows": 6,
+      "xrun": 0
+    }
+  }
+}

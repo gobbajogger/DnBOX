@@ -1,0 +1,14 @@
+In file included from /workspace/scratch/3a7051e761a0/s1-frame-activation/check.c:7:
+firmware/src/dsp/s1c/s1c.c:1341:1: warning: ‘minsize’ attribute directive ignored [-Wattributes]
+ 1341 | {
+      | ^
+generic poly blocks 1021; prepared poly blocks 6; silent frames 672
+attack voice-span admissions 5022; completed attack edges 18
+sparse attack admissions 0
+61908 frames used the exact Room LFO tile
+3fe48bf882a9c921e3bbdf8af9fd923ad1977f1e962eb35810b15a0b997b87f0  -
+In file included from /workspace/scratch/3a7051e761a0/s1-frame-activation/check.c:7:
+/workspace/scratch/3a7051e761a0/s1-frame-activation/overlay/dsp/s1c/s1c.c:6:10: fatal error: s1c.h: No such file or directory
+    6 | #include "s1c.h"
+      |          ^~~~~~~
+compilation terminated.

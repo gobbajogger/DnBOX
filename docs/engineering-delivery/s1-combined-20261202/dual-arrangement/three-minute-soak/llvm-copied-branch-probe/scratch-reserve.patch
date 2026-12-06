@@ -1,0 +1,18 @@
+--- a/firmware/app.ld
++++ b/firmware/app.ld
+@@ -50,6 +50,15 @@
+     .text : {
+         KEEP(*(.text.crt0))
+         . = ALIGN(64);
++        _dnbox_diag_veneer_start = .;
++        LONG(0)
++        . = _dnbox_diag_veneer_start + 0x300;
++        _dnbox_diag_veneer_end = .;
++        _dnbox_diag_fixups_start = .;
++        LONG(0)
++        . = _dnbox_diag_fixups_start + 0xC00;
++        _dnbox_diag_fixups_end = .;
++        . = ALIGN(64);
+         _s1_hot_load = .;
+         *(.text.voice_run_prepared .text.s1u_env_step .text.s1u_ladder_a .text.fm_expf .text.fm_exp2_nf .text.fm_floorf
+ 

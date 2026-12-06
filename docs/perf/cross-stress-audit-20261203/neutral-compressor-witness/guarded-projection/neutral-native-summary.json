@@ -1,0 +1,492 @@
+{
+  "dense": {
+    "compare": {
+      "base to neutral-chicago-base": {
+        "peak_us": [
+          15077,
+          15132
+        ],
+        "xrun": [
+          176,
+          176
+        ],
+        "guard": [
+          1,
+          1
+        ],
+        "bad": [
+          352,
+          352
+        ],
+        "new_failed_edges": [],
+        "recovered_edges": [],
+        "whole_pcm_identical": true,
+        "first_scheduled_edge_offset": 43094,
+        "relative_cadence_same": true
+      },
+      "base to neutral-native": {
+        "peak_us": [
+          15077,
+          15088
+        ],
+        "xrun": [
+          176,
+          176
+        ],
+        "guard": [
+          1,
+          1
+        ],
+        "bad": [
+          352,
+          352
+        ],
+        "new_failed_edges": [],
+        "recovered_edges": [],
+        "whole_pcm_identical": true,
+        "first_scheduled_edge_offset": 10081,
+        "relative_cadence_same": true
+      },
+      "neutral-chicago-base to neutral-native": {
+        "peak_us": [
+          15132,
+          15088
+        ],
+        "xrun": [
+          176,
+          176
+        ],
+        "guard": [
+          1,
+          1
+        ],
+        "bad": [
+          352,
+          352
+        ],
+        "new_failed_edges": [],
+        "recovered_edges": [],
+        "whole_pcm_identical": true,
+        "first_scheduled_edge_offset": -33013,
+        "relative_cadence_same": true
+      }
+    },
+    "images": {
+      "base": {
+        "peak_us": 15077,
+        "xrun": 176,
+        "guard": 1,
+        "pcm": "fa0bb8b97e5e6cb0806de02ac72f879178dff8d001df99045d56e8b9e218e1ed",
+        "elf": "8454e79564d947862fbfd2725585eece751536cd50cc8c0fd292df28c89f2aff",
+        "dma_sha": "38017ce1d919a109da9ae900a9245f11f03ab3bef31370f301cc6abc4357529a",
+        "ram_sha": "d003aeb9b636ff4538426937228b9a08d4656638228910c6fbc3a9c2b11a19f4",
+        "package": "8aa3416c5acd5602f516b38dbc8b98b258eaee08e1345247e5fb80393cfb44f6",
+        "nor_sha": "11f38c04184f0eed47e19891d67ce88c5c861f8680b8f2e41dbb57031c077cfa",
+        "nor_unchanged": true,
+        "project_regions": "27f7a819b3daf7046ba791b7c2c4a197b9d6adfae7b0a22b882032810fad5a90",
+        "arm": 2077788974,
+        "cadence": "5b9ca83a7e61c2c0c8dbe512eaf7cdc95302659423b6e7433f7ba6f62e21a157",
+        "input": "80f4c54fea992b769efb59e179bc9164a09eb59cac1d6954d9cb04753fc752c4",
+        "sent_rows": 60
+      },
+      "neutral-chicago-base": {
+        "peak_us": 15132,
+        "xrun": 176,
+        "guard": 1,
+        "pcm": "fa0bb8b97e5e6cb0806de02ac72f879178dff8d001df99045d56e8b9e218e1ed",
+        "elf": "8bd9cc241e6d1befb94157e65657265585498f30c460c9222890e26b90580e44",
+        "dma_sha": "337b01e4a70dc17a0a9873149374412c1a79109e5d5d5cb5faed65fd7255627d",
+        "ram_sha": "53cfd8ad1956173f28602cc59ace177b9233648aef3ef4308768ccb92d46c138",
+        "package": "24313ecbf6dd105cb912a1aea33186b97e47755b574360fd0ea7e4798da40015",
+        "nor_sha": "d2adb064797caa4023690a6981ed4875061823eabbe2e882ebb442c1a73e130e",
+        "nor_unchanged": true,
+        "project_regions": "27f7a819b3daf7046ba791b7c2c4a197b9d6adfae7b0a22b882032810fad5a90",
+        "arm": 2077832068,
+        "cadence": "5b9ca83a7e61c2c0c8dbe512eaf7cdc95302659423b6e7433f7ba6f62e21a157",
+        "input": "80f4c54fea992b769efb59e179bc9164a09eb59cac1d6954d9cb04753fc752c4",
+        "sent_rows": 60
+      },
+      "neutral-native": {
+        "peak_us": 15088,
+        "xrun": 176,
+        "guard": 1,
+        "pcm": "fa0bb8b97e5e6cb0806de02ac72f879178dff8d001df99045d56e8b9e218e1ed",
+        "elf": "904220ace49b9b2c2f1ca3daf0920e9474ad8022aa16f6e5455b0429eae8982c",
+        "dma_sha": "6b1fce4843114b1d067f8e9b9f246045239cd35e4617b20d98e691d266acda1c",
+        "ram_sha": "1b7bbac091184b017edc621d5cd2345303c3d2b0dc46f531b5af36b370c66e05",
+        "package": "3abac4a4a49ff04bf2cae8c3c017f4531d65842800b1948d54bf5df9e41e80e9",
+        "nor_sha": "4c99df333495e25cbbf66e43a87b845ff5c4f8fd84001058a6ee431c5c6c40db",
+        "nor_unchanged": true,
+        "project_regions": "27f7a819b3daf7046ba791b7c2c4a197b9d6adfae7b0a22b882032810fad5a90",
+        "arm": 2077799055,
+        "cadence": "5b9ca83a7e61c2c0c8dbe512eaf7cdc95302659423b6e7433f7ba6f62e21a157",
+        "input": "80f4c54fea992b769efb59e179bc9164a09eb59cac1d6954d9cb04753fc752c4",
+        "sent_rows": 60
+      }
+    }
+  },
+  "hard": {
+    "compare": {
+      "base to neutral-chicago-base": {
+        "peak_us": [
+          12856,
+          12845
+        ],
+        "xrun": [
+          154,
+          154
+        ],
+        "guard": [
+          1,
+          1
+        ],
+        "bad": [
+          307,
+          309
+        ],
+        "new_failed_edges": [
+          327,
+          328,
+          406,
+          408,
+          425,
+          446,
+          549,
+          605,
+          615
+        ],
+        "recovered_edges": [
+          330,
+          411,
+          428,
+          447,
+          609,
+          633,
+          636
+        ],
+        "whole_pcm_identical": false,
+        "first_scheduled_edge_offset": 41630,
+        "relative_cadence_same": true
+      },
+      "base to neutral-native": {
+        "peak_us": [
+          12856,
+          13022
+        ],
+        "xrun": [
+          154,
+          170
+        ],
+        "guard": [
+          1,
+          1
+        ],
+        "bad": [
+          307,
+          339
+        ],
+        "new_failed_edges": [
+          324,
+          325,
+          326,
+          327,
+          328,
+          329,
+          406,
+          408,
+          409,
+          410,
+          425,
+          426,
+          427,
+          446,
+          549,
+          605,
+          606,
+          607,
+          608,
+          615,
+          616,
+          617,
+          618,
+          619,
+          623,
+          624,
+          625,
+          626,
+          627,
+          628,
+          629,
+          630,
+          637,
+          638,
+          639,
+          640,
+          641,
+          642,
+          643,
+          644
+        ],
+        "recovered_edges": [
+          633,
+          634,
+          635,
+          636,
+          651,
+          653,
+          654,
+          655
+        ],
+        "whole_pcm_identical": false,
+        "first_scheduled_edge_offset": 5281,
+        "relative_cadence_same": true
+      },
+      "neutral-chicago-base to neutral-native": {
+        "peak_us": [
+          12845,
+          13022
+        ],
+        "xrun": [
+          154,
+          170
+        ],
+        "guard": [
+          1,
+          1
+        ],
+        "bad": [
+          309,
+          339
+        ],
+        "new_failed_edges": [
+          324,
+          325,
+          326,
+          329,
+          330,
+          409,
+          410,
+          411,
+          426,
+          427,
+          428,
+          447,
+          606,
+          607,
+          608,
+          609,
+          616,
+          617,
+          618,
+          619,
+          623,
+          624,
+          625,
+          626,
+          627,
+          628,
+          629,
+          630,
+          637,
+          638,
+          639,
+          640,
+          641,
+          642,
+          643,
+          644
+        ],
+        "recovered_edges": [
+          634,
+          635,
+          651,
+          653,
+          654,
+          655
+        ],
+        "whole_pcm_identical": false,
+        "first_scheduled_edge_offset": -36349,
+        "relative_cadence_same": true
+      }
+    },
+    "images": {
+      "base": {
+        "peak_us": 12856,
+        "xrun": 154,
+        "guard": 1,
+        "pcm": "05315b5fff5d69fab514671c89401b1861d67293c6953a30cf50e825e02b441c",
+        "elf": "8454e79564d947862fbfd2725585eece751536cd50cc8c0fd292df28c89f2aff",
+        "dma_sha": "6f620504d434a45adb337cd91ac5ae62e76ff40277ab602eb32d81229ec6120e",
+        "ram_sha": "b4ef63fd27e7ce2a33c34396293a1af9785a9aab304aaac79f19a61892da8f26",
+        "package": "8aa3416c5acd5602f516b38dbc8b98b258eaee08e1345247e5fb80393cfb44f6",
+        "nor_sha": "f5d12c801dd78737d5a082dbf6cf62c1a04724b980be32206d6952b7a08518ab",
+        "nor_unchanged": true,
+        "project_regions": "94b27ff3954b60e1276465a6183ae4564d8f8dfe1daaea10f9efb44d71fbe022",
+        "arm": 2085902787,
+        "cadence": "5b9ca83a7e61c2c0c8dbe512eaf7cdc95302659423b6e7433f7ba6f62e21a157",
+        "input": "97b8a9a3385097d0e5ed6a0573818bb58898484038e7833cc7acb2b90f07ba03",
+        "sent_rows": 12
+      },
+      "neutral-chicago-base": {
+        "peak_us": 12845,
+        "xrun": 154,
+        "guard": 1,
+        "pcm": "3b15bd7a5dc33bacd249a4ab12faee6510b5b114fdfed7a4f2f577d1f59a29bb",
+        "elf": "8bd9cc241e6d1befb94157e65657265585498f30c460c9222890e26b90580e44",
+        "dma_sha": "f5f2845c48761685af8dd54688c791c50c0f20380f01c73148591ddb020bc912",
+        "ram_sha": "8e48a64f112eeb5d7dfaa0104d35818e7a5f62d561013fb8956cef7f04fbb2fc",
+        "package": "24313ecbf6dd105cb912a1aea33186b97e47755b574360fd0ea7e4798da40015",
+        "nor_sha": "43b134ff5a92142573882e7e4fc579baf7891ad2e41b8b164e400c920a6e402e",
+        "nor_unchanged": true,
+        "project_regions": "94b27ff3954b60e1276465a6183ae4564d8f8dfe1daaea10f9efb44d71fbe022",
+        "arm": 2085944417,
+        "cadence": "5b9ca83a7e61c2c0c8dbe512eaf7cdc95302659423b6e7433f7ba6f62e21a157",
+        "input": "97b8a9a3385097d0e5ed6a0573818bb58898484038e7833cc7acb2b90f07ba03",
+        "sent_rows": 12
+      },
+      "neutral-native": {
+        "peak_us": 13022,
+        "xrun": 170,
+        "guard": 1,
+        "pcm": "a44ba9d13ca9d9bf214ff6abd8a0de7a0dc3c346e524bc91ac63259ad2cf17c7",
+        "elf": "904220ace49b9b2c2f1ca3daf0920e9474ad8022aa16f6e5455b0429eae8982c",
+        "dma_sha": "3d3e2ce8ebf984d6333312c306133ce80c5e2961e7ebfb883f75262357b55b7f",
+        "ram_sha": "3fdad728e7cacbbef69dfad90f0be598b42e19cbf5cfed994b35e9329164b8ec",
+        "package": "3abac4a4a49ff04bf2cae8c3c017f4531d65842800b1948d54bf5df9e41e80e9",
+        "nor_sha": "6792dc59b23c50590316f3d6efdba1fce8d220d0cf04e8a82ef75d88d106c064",
+        "nor_unchanged": true,
+        "project_regions": "94b27ff3954b60e1276465a6183ae4564d8f8dfe1daaea10f9efb44d71fbe022",
+        "arm": 2085908068,
+        "cadence": "5b9ca83a7e61c2c0c8dbe512eaf7cdc95302659423b6e7433f7ba6f62e21a157",
+        "input": "97b8a9a3385097d0e5ed6a0573818bb58898484038e7833cc7acb2b90f07ba03",
+        "sent_rows": 12
+      }
+    }
+  },
+  "clean": {
+    "compare": {
+      "base to neutral-chicago-base": {
+        "peak_us": [
+          10138,
+          10119
+        ],
+        "xrun": [
+          0,
+          0
+        ],
+        "guard": [
+          0,
+          0
+        ],
+        "bad": [
+          0,
+          0
+        ],
+        "new_failed_edges": [],
+        "recovered_edges": [],
+        "whole_pcm_identical": true,
+        "first_scheduled_edge_offset": 67094,
+        "relative_cadence_same": true
+      },
+      "base to neutral-native": {
+        "peak_us": [
+          10138,
+          10244
+        ],
+        "xrun": [
+          0,
+          0
+        ],
+        "guard": [
+          0,
+          0
+        ],
+        "bad": [
+          0,
+          0
+        ],
+        "new_failed_edges": [],
+        "recovered_edges": [],
+        "whole_pcm_identical": true,
+        "first_scheduled_edge_offset": 481,
+        "relative_cadence_same": true
+      },
+      "neutral-chicago-base to neutral-native": {
+        "peak_us": [
+          10119,
+          10244
+        ],
+        "xrun": [
+          0,
+          0
+        ],
+        "guard": [
+          0,
+          0
+        ],
+        "bad": [
+          0,
+          0
+        ],
+        "new_failed_edges": [],
+        "recovered_edges": [],
+        "whole_pcm_identical": true,
+        "first_scheduled_edge_offset": -66613,
+        "relative_cadence_same": true
+      }
+    },
+    "images": {
+      "base": {
+        "peak_us": 10138,
+        "xrun": 0,
+        "guard": 0,
+        "pcm": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+        "elf": "8454e79564d947862fbfd2725585eece751536cd50cc8c0fd292df28c89f2aff",
+        "dma_sha": "06d29580b204e65785fd5133352b84212b95d461ff5324b29ac191bd9642ed5e",
+        "ram_sha": "cdaab27c1c899c118e6996aa1bd65692662a2445910f8e4f1a1cd7bdab7d3e1d",
+        "package": "8aa3416c5acd5602f516b38dbc8b98b258eaee08e1345247e5fb80393cfb44f6",
+        "nor_sha": "60fa4fa3f8f6dd4de6911fc8a37f78efb3e6882e168d695c5f51d0bceab5cddc",
+        "nor_unchanged": true,
+        "project_regions": "1a38bfb10c592528a4c7807722a78e2d96227a867c52abbb784d430be2627f1e",
+        "arm": 2003845093,
+        "cadence": "392c30e4174f572ba60ac0019c1824f2cdc8147134f356a930f0e9398bf3b0a4",
+        "input": "6c9f0c13da384d8b390aa4442cff645d6a9b652670a08333545be7a582cd0273",
+        "sent_rows": 6
+      },
+      "neutral-chicago-base": {
+        "peak_us": 10119,
+        "xrun": 0,
+        "guard": 0,
+        "pcm": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+        "elf": "8bd9cc241e6d1befb94157e65657265585498f30c460c9222890e26b90580e44",
+        "dma_sha": "deb539957746aef7de2ccb97a099a33f22bcf8624989267de33be6c3f48311e8",
+        "ram_sha": "90867068c0e7dd16a91ff8f26c3c0149488ee001c276f46d124c0a0a73d8e494",
+        "package": "24313ecbf6dd105cb912a1aea33186b97e47755b574360fd0ea7e4798da40015",
+        "nor_sha": "67ef1e4fc4e02b0e09426f98648d0c457d9dc1fc7f09a8f5e3564324ceea2da9",
+        "nor_unchanged": true,
+        "project_regions": "1a38bfb10c592528a4c7807722a78e2d96227a867c52abbb784d430be2627f1e",
+        "arm": 2003912187,
+        "cadence": "392c30e4174f572ba60ac0019c1824f2cdc8147134f356a930f0e9398bf3b0a4",
+        "input": "6c9f0c13da384d8b390aa4442cff645d6a9b652670a08333545be7a582cd0273",
+        "sent_rows": 6
+      },
+      "neutral-native": {
+        "peak_us": 10244,
+        "xrun": 0,
+        "guard": 0,
+        "pcm": "b350728482c4fca2f2d610bb4be4ba5f5834f0517d415f84a62995977f9589ed",
+        "elf": "904220ace49b9b2c2f1ca3daf0920e9474ad8022aa16f6e5455b0429eae8982c",
+        "dma_sha": "6d5f87d5acfff75db7ba750ad329cc4d807cb2dba71d48c81a90e51cf99d302f",
+        "ram_sha": "f00d1c168e46302aaa0142beddb3605f6e3b5abbea7e79576286335f38d54861",
+        "package": "3abac4a4a49ff04bf2cae8c3c017f4531d65842800b1948d54bf5df9e41e80e9",
+        "nor_sha": "8d6cd7b1898eb87ac46a3a88376ae338cfec1b88e92985423ca5ce1e23d85ef4",
+        "nor_unchanged": true,
+        "project_regions": "1a38bfb10c592528a4c7807722a78e2d96227a867c52abbb784d430be2627f1e",
+        "arm": 2003845574,
+        "cadence": "392c30e4174f572ba60ac0019c1824f2cdc8147134f356a930f0e9398bf3b0a4",
+        "input": "6c9f0c13da384d8b390aa4442cff645d6a9b652670a08333545be7a582cd0273",
+        "sent_rows": 6
+      }
+    }
+  }
+}
