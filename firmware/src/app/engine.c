@@ -3814,6 +3814,42 @@ static __attribute__((noinline, minsize)) void diag_commit_ready_prefix(void)
 }
 #endif
 
+#if DNBOX_DIAG_S1_IDLE_MIAMI_PEER && DNBOX_S1_WORK_SPLIT && X0X_S1C && !defined(X0X_HOST)
+#include "s1_idle_peer_route.h"
+static unsigned idle_miami_peer_plan(unsigned m, unsigned n, unsigned solo)
+{
+    if (n != 256u || (m != (1u << JB_A) && m != (1u << JB_B)) ||
+        seq.playing || solo || project_hold)
+        return m;
+    const unsigned idle = m == (1u << JB_B);
+    const unsigned synth = idle ^ 1u;
+    const original_runtime_part *p = &original_bass[idle], *s = &original_bass[synth];
+    if (p->kind != ORIGINAL_SOUND_MIAMI || p->status != ORIGINAL_RUNTIME_OK ||
+        p->stale_timers || original_quiet_samples[idle] < 512u ||
+        original_switch_gain[idle] != 512u || original_switch_gain[synth] != 512u ||
+        engine_bass_preset_pending(idle) || engine_bass_preset_pending(synth) ||
+        !original_miami_backend_idle(&p->dsp.miami) || !original_runtime_s1_early_ok(s))
+        return m;
+    const s1c *e = &s->dsp.synthone.e;
+    unsigned active = 0;
+    for (unsigned v = 0; v < S1C_VOICES; ++v) {
+        const s1c_voice *voice = &e->v[v];
+        if ((voice->stage == 1 || voice->stage == 2) && voice->root >= 0)
+            active++;
+        else if (voice->stage || voice->root >= 0)
+            return m;
+    }
+    if (active < 3u || drum808_active(&d808) || drum909_active(&d909) || !breaks_silent(&brk))
+        return m;
+    for (unsigned i = 0; i < NPARTS; ++i)
+        if (bfx_hold[i] || FM1_XIP_ENTRY(busfx_settling)(&bfx_st[i]))
+            return m;
+    /* Only mailbox ownership changes. Both parts, all state and the ordered
+     * per-part mix still run. The S1 renderer keeps its own control/RNG gate. */
+    return s1_idle_peer_route(m, 1u << (JB_A + idle), n, S1_PEER_ALL_FACTS);
+}
+#endif
+
 /* one stretch: the jobs split between the cores by plan_pick (see above), each mixed in the
  * order one core always used (909, 808, bass A, bass B, break): the same sums either way */
 FM1_DELAY_CODE(render_sub_jobs) static void render_sub_jobs(float *out_l, float *out_r, uint32_t n, uint32_t offset)
@@ -3838,6 +3874,9 @@ FM1_DELAY_CODE(render_sub_jobs) static void render_sub_jobs(float *out_l, float 
     bass_render_ok[0] = bass_render_ok[1] = 0;
     original_rec_cancel_cut();                        /* both basses' recorder state: here, before the jobs */
     m = plan_pick(n);
+#if DNBOX_DIAG_S1_IDLE_MIAMI_PEER && DNBOX_S1_WORK_SPLIT && X0X_S1C && !defined(X0X_HOST)
+    m = idle_miami_peer_plan(m, n, solo);
+#endif
     eng_c1_mask = (uint8_t)m;
 #if DNBOX_DIAG_LANE_ORDERED_COMMIT && !defined(X0X_HOST)
     eng_diag_commit_phase = 0u;
