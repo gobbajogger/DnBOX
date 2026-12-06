@@ -634,6 +634,10 @@ __attribute__((noinline))
 static void fm1_input_tick(void)
 {
     static const uint8_t CH[3] = {SMK_ADC_PADA, SMK_ADC_PADB, SMK_ADC_MUXC};
+    /* TIMER5 can re-enter shortly after an overdue tick. Leave the entire
+     * matrix/mux pipeline in place until the previous SPI2 word is ready. */
+    if (!(SMK_SPI2_CON & (1u << 15)))
+        return;
     uint32_t col = smk_col, next;
     if (smk_adc_slot != 0xFF) {                              /* the conversion of the last tick */
         if (SMK_ADC_CON & 0x80u) {
