@@ -30,7 +30,21 @@ static uint32_t s1p_get(s1p_bits *b, unsigned n)
 static uint32_t s1p_eg(s1p_bits *b, unsigned k)
 {
     unsigned z = 0;
-    while (!s1p_get(b, 1)) if (++z > 31u) return 0;
+    for (;;) {
+        const s1p_stream *s = b->stream;
+        uint32_t byte = b->at >> 3;
+        unsigned used = b->at & 7u;
+        uint32_t raw = byte < s->split ? s->p[byte] : s->tail[byte - s->split];
+        uint32_t unary = (raw << used) & 255u;
+        unsigned zeros = unary ? (unsigned)__builtin_clz(unary) - 24u : 8u - used;
+        if (z + zeros >= 32u) {
+            b->at += 32u - z;
+            return 0;
+        }
+        z += zeros;
+        b->at += zeros;
+        if (unary) { ++b->at; break; }
+    }
     z += k;
     return ((z < 32u ? 1u << z : 0u) | s1p_get(b, z)) - (1u << k);
 }
