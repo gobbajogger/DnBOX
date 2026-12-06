@@ -194,7 +194,16 @@ static void key_on(s1c *s, int note, int vel)
             int m = (s->play_idx + i) % S1C_VOICES;
             if (s->v[m].root == -1) { idx = m; break; }
         }
-        if (idx < 0) idx = (s->play_idx + 1) % S1C_VOICES;
+        if (idx < 0) {
+            int next = (s->play_idx + 1) % S1C_VOICES;
+            /* Preserve existing round-robin priority unless it would cut a
+             * gated key when a released voice is still available instead. */
+            for (i = 0; i < S1C_VOICES; i++) {
+                int m = (next + i) % S1C_VOICES;
+                if (s->v[m].stage == 2 && s->v[m].gate <= 0.0f) { idx = m; break; }
+            }
+            if (idx < 0) idx = next;
+        }
     }
     s->play_idx = (uint8_t)idx;
     voice_start(&s->v[idx], note, vel, hz);
