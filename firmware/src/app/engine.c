@@ -3821,7 +3821,7 @@ static unsigned idle_miami_peer_plan(unsigned m, unsigned n, unsigned solo)
     if (n != 256u || (m != (1u << JB_A) && m != (1u << JB_B)) ||
         seq.playing || solo || project_hold)
         return m;
-    const unsigned idle = m == (1u << JB_B);
+    const unsigned idle = original_bass[0].kind == ORIGINAL_SOUND_MIAMI ? 0u : 1u;
     const unsigned synth = idle ^ 1u;
     const original_runtime_part *p = &original_bass[idle], *s = &original_bass[synth];
     if (p->kind != ORIGINAL_SOUND_MIAMI || p->status != ORIGINAL_RUNTIME_OK ||
@@ -3844,9 +3844,13 @@ static unsigned idle_miami_peer_plan(unsigned m, unsigned n, unsigned solo)
     for (unsigned i = 0; i < NPARTS; ++i)
         if (bfx_hold[i] || FM1_XIP_ENTRY(busfx_settling)(&bfx_st[i]))
             return m;
+    /* Preserve input-service timing while a strike's velocity is still being
+     * measured across its two matrix contacts. Do not alter the scan curve. */
+    if (plat_key_strike_pending())
+        return m;
     /* Only mailbox ownership changes. Both parts, all state and the ordered
      * per-part mix still run. The S1 renderer keeps its own control/RNG gate. */
-    return s1_idle_peer_route(m, 1u << (JB_A + idle), n, S1_PEER_ALL_FACTS);
+    return s1_idle_peer_route(m, (1u << JB_A) | (1u << JB_B), n, S1_PEER_ALL_FACTS);
 }
 #endif
 

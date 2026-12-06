@@ -41,6 +41,20 @@ uint32_t plat_buttons(void)
 }
 
 uint32_t plat_keys(void) { return fm1_in.notes & ((1u << NKEYS) - 1u); }
+#if DNBOX_DIAG_S1_IDLE_MIAMI_PEER && !defined(X0X_HOST)
+#if BOARD_SMK37
+#include "smk_contact_pending.h"
+#endif
+__attribute__((noinline, minsize)) int plat_key_strike_pending(void)
+{
+#if BOARD_SMK37
+    return smk_contact_pending(fm1_in.ks_stab, FM1_NKEY);
+#else
+    return 1; /* No verified two-contact state: keep the original route. */
+#endif
+}
+#endif
+
 #if X0X_DIAG_STATE_TRACE
 uint32_t plat_diag_key_tick(unsigned note)
 {
