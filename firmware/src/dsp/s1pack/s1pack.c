@@ -15,12 +15,15 @@ static uint32_t s1p_le(const uint8_t *p, unsigned n)
 static uint32_t s1p_get(s1p_bits *b, unsigned n)
 {
     uint32_t v = 0;
-    while (n--) {
+    while (n) {
         uint32_t byte = b->at >> 3;
+        unsigned room = 8u - (b->at & 7u);
+        unsigned take = n < room ? n : room;
         const s1p_stream *s = b->stream;
         uint8_t raw = byte < s->split ? s->p[byte] : s->tail[byte - s->split];
-        v = v << 1 | (uint32_t)(raw >> (7u - (b->at & 7u)) & 1u);
-        b->at++;
+        v = (v << take) | ((raw >> (room - take)) & ((1u << take) - 1u));
+        b->at += take;
+        n -= take;
     }
     return v;
 }
