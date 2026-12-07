@@ -137,15 +137,13 @@ static uint32_t direct_drum(pref_t r,int value)
  for(int y=10;y<=28;y++)for(int x=10;x<36;x++)h=(h^cv_px[y*240+x])*16777619u;
  return h;
 }
-/* Pitch motion occupies rows1..5; a two-row blank gutter keeps the lower
- * amplitude waveform readable at both high TUNE values and throughout a hit. */
-static uint32_t tune_wave_band(pref_t r,int value)
+/* Strip TUNE is the shared R22 TUNE contour (the 909 KICK picture), at the strip
+ * scale; a hit adds the riding cursor and the idle contour returns afterwards. */
+static uint32_t strip_tune_expected(pref_t r,int value)
 {
- direct_drum(r,value);
- /* the gutter holds no solid ink (1ec2d61a8 stroke edges may blend into it) */
- for(int y=16;y<=17;y++)for(int x=10;x<36;x++)CHECK(cv_px[y*240+x]!=swap16(C_HI));
+ cv_begin(240,KNOB_H,C_BLACK);dv_glyph(r,(float)value,11.f,11.f,23.f/32.f,16.f/18.f,C_HI);
  uint32_t h=2166136261u;
- for(int y=18;y<=26;y++)for(int x=10;x<36;x++)h=(h^cv_px[y*240+x])*16777619u;
+ for(int y=10;y<=28;y++)for(int x=10;x<36;x++)h=(h^cv_px[y*240+x])*16777619u;
  return h;
 }
 static void test_tune_band_separation(void)
@@ -153,14 +151,15 @@ static void test_tune_band_separation(void)
  const int pots[2]={96,127};
  for(unsigned i=0;i<2;i++){
   setup(V_PART,PART_808);pref_t r=find_ref(T_808,0,"Tune");CHECK(drum_strip_role(r)==DG_TUNE);
-  pref_set(r,pots[i]);drain_ms(300);tune_wave_band(r,pots[i]);
+  pref_set(r,pots[i]);drain_ms(300);
+  uint32_t idle=direct_drum(r,pots[i]);CHECK(idle==strip_tune_expected(r,pots[i]));
   engine_drum(PART_808,0,1.0f);drain_ms(20);
-  uint32_t age;float first,late;CHECK(engine_drum_view(PART_808,0,&age,&first));
-  uint32_t early=tune_wave_band(r,pots[i]);drain_ms(150);
-  CHECK(engine_drum_view(PART_808,0,&age,&late));CHECK(late<first);
-  CHECK(tune_wave_band(r,pots[i])!=early); /* Lower band still follows the real EG. */
+  uint32_t age;float first;CHECK(engine_drum_view(PART_808,0,&age,&first));
+  CHECK(direct_drum(r,pots[i])!=idle);           /* the hit cursor rides the contour */
+  drain_ms(6000);now_ms++;
+  CHECK(direct_drum(r,pots[i])==idle);
  }
- puts("PASS TUNE pitch/wave gutter at75/100%, idle and real hit decay");
+ puts("PASS strip TUNE is the shared contour at 75/100%, hit cursor, idle restored");
 }
 
 static void test_value_motion_bounds(void)
@@ -346,15 +345,9 @@ static void test_808_circuit_curves(void)
         CHECK(view.level>=0 && view.level<=1);
         int x=33+(int)(194.f*view.elapsed/view.window+.5f);
         int y=194-(int)(41.f*view.level+.5f);
-        if(voice==D8_CP) {
-            /* Stage-only CP and combined MA target rows keep actual level
-             * separate from an edited-target horizontal time coordinate. */
-            drum_curve_t bound;
-            CHECK(engine_drum808_param_curve(D8_CP,2,&bound)==(i==3?D8S_MA:D8S_CP)+1);
-            CHECK(bound.elapsed>=0 && bound.level==view.level);
-            x=230;y=164-(int)((i==3?48.f:20.f)*bound.level+.5f);
-            CHECK(y>=(i==3?116:144) && y<=164);
-        } else CHECK(x>=33 && x<=227 && y>=153 && y<=194);
+        /* 808 HANDCLAP uses the standard page: its live marker rides the
+         * same lower curve as every other timed 808 voice. */
+        CHECK(x>=33 && x<=227 && y>=153 && y<=194);
         if(fb[y*240+x]!=swap16(SOUND_INK))fprintf(stderr,"808_LIVE_MARKER_MISSING voice=%d x=%d y=%d elapsed=%f level=%f\n",voice,x,y,view.elapsed,view.level);
         CHECK(fb[y*240+x]==swap16(SOUND_INK));
         char shot_name[48];snprintf(shot_name,sizeof shot_name,"808-circuit-live-%u-voice%d",i,voice);shot(shot_name);

@@ -146,6 +146,10 @@ static const char *bass_display_name(int bank,int other,int voice)
     return bank?"MIAMI":"CHICAGO";
 }
 #endif
+/* Full drum voice names (KICK, CLOSED HAT), ui_drum_voice.inc; never BD/SD on screen. */
+static const char *dv_voice_name(int t, int v);
+/* TUNE's one R22 picture (the 909 KICK pitch contour), ui_drum_voice.inc. */
+static UI_DRAW void dv_tune_shape(float ox,float oy,float sx,float sy,float p,uint16_t col);
 static const char *part_display(int part)
 {
 #if X0X_BASS_PRESET_PREVIEW
@@ -1315,7 +1319,7 @@ static const char *pref_name(pref_t r)
         return "B CHANCE";
     if (r.kind == R_ENG && (r.a == T_909 || r.a == T_808) && r.b < NDRUM && ui.view == V_MIX && ui.overlay == O_LIST) {
         static char t[24];                             /* MIX's list: whose track ("909 BD LEVEL") */
-        put_s(put_s(put_s(put_s(t, r.a == T_909 ? "909 " : "808 "), engine_voice_name(r.a, r.b)), " "), d ? d->name : "");
+        put_s(put_s(put_s(put_s(t, r.a == T_909 ? "909 " : "808 "), dv_voice_name(r.a, r.b)), " "), d ? d->name : "");
         return t;
     }
     if (r.kind == R_ENG && r.a == T_303) {
@@ -1879,7 +1883,7 @@ static int drum_amp_ref(pref_t r)
     ((r.b==DR_BD && r.c==2) || (r.b==DR_SD && r.c==3)); }
 X0X_COLD static void add_track_pages(page_emitter_t *emit, int t, int v)
 {
-    const char *nm = engine_voice_name(t, v);
+    const char *nm = dv_voice_name(t, v);
     pref_t snd[(NPARAMS_MAX+3)/4*4];
     int rank[NPARAMS_MAX];
     int n = 0, i, j;
@@ -2344,7 +2348,7 @@ static void list_add(pref_t r)
 /* a list section's name: whose values follow */
 static void hdr_name(int g, char *t)
 {
-    const char *who = is_drum() ? engine_voice_name(ui.part == PART_909 ? T_909 : T_808, ui.sel[ui.part]) : part_name(ui.part);
+    const char *who = is_drum() ? dv_voice_name(ui.part == PART_909 ? T_909 : T_808, ui.sel[ui.part]) : part_name(ui.part);
     switch (g) {
     case GR_TRACK: put_s(put_s(t, who), ": TRACK"); break;
     case GR_TMIX: put_s(put_s(t, who), ": TRACK MIX"); break;
@@ -4421,13 +4425,13 @@ static void mute_track(int km, int v)                /* one drum track on / off 
     if (seq.queued_mutes && seq.playing) {
         seq.vmute_q ^= bit;
         if (seq.vmute_q & bit)
-            say(track_muted(km, v) ? "UNMUTE AT BAR " : "MUTE AT BAR ", engine_voice_name(km ? T_808 : T_909, v));
+            say(track_muted(km, v) ? "UNMUTE AT BAR " : "MUTE AT BAR ", dv_voice_name(km ? T_808 : T_909, v));
         else
-            say("CANCELED ", engine_voice_name(km ? T_808 : T_909, v));
+            say("CANCELED ", dv_voice_name(km ? T_808 : T_909, v));
         return;
     }
     seq.vmute ^= bit;
-    say(track_muted(km, v) ? "MUTED " : "UNMUTED ", engine_voice_name(km ? T_808 : T_909, v));
+    say(track_muted(km, v) ? "MUTED " : "UNMUTED ", dv_voice_name(km ? T_808 : T_909, v));
 }
 
 #if BOARD_SMK37 || X0X_HOST
@@ -6186,22 +6190,11 @@ static int matrix_three_rows(void)
 static uint16_t dim(uint16_t c, int t) { return blend(C_BLACK, c, t); }
 
 static int32_t tw(const felucca_font_t *f, const char *s) { return text_w(f, s); }
-/* MIX strip names (38 px pitch): full words unless two neighbours would collide */
+/* MIX strip names (38 px pitch): the full page name in the caption face.
+ * FONT_T CHICAGO is 34 px, so neighbours keep >= 8 px; no short names. */
 static UI_DRAW void mix_strip_names(const char *nm[NPARTS])
 {
     for (int pos = 0; pos < NPARTS; pos++) nm[pos] = part_display(part_at(pos));
-    for (int pos = 0; pos + 1 < NPARTS; pos++)
-        if (tw(&FONT_XS, nm[pos]) / 2 + tw(&FONT_XS, nm[pos + 1]) / 2 + 1 > 38) {   /* >= 1 px apart, different inks */
-            int wide = tw(&FONT_XS, nm[pos]) >= tw(&FONT_XS, nm[pos + 1]) ? pos : pos + 1;
-            nm[wide] = part_s(part_at(wide));
-        }
-}
-/* a part's full name where its column fits it (BREAK, CHICAGO, MIAMI); the short form only
- * where it does not (FINAL-REFERENCES: BRK/CHI/MIA read as cryptic) */
-static UI_DRAW const char *part_fit(int p, const felucca_font_t *f, int width)
-{
-    const char *n = part_display(p);
-    return tw(f, n) <= width ? n : part_s(p);
 }
 
 /* gen_font measures these rows before encoding the bitmap, identically for
@@ -6315,6 +6308,42 @@ static void rframe(int32_t x,int32_t y,int32_t w,int32_t h,int32_t r,uint16_t c)
 static int32_t rad_of(int32_t h) { return h >= 30 ? 6 : h >= 18 ? 4 : h >= 9 ? 3 : 2; }
 static void box(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c) { rbox(x, y, w, h, rad_of(h < w ? h : w), c); }
 static void frame(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c) { rframe(x, y, w, h, rad_of(h < w ? h : w), c); }
+
+/* 1 while this frame draws the knob readout box over the bottom band: a page
+ * panel that the readout's clear cuts off above the box closes there instead,
+ * and a label the box covers is not left as a sliver beside it. */
+static uint8_t readout_box;
+/* 1 when an 8-row line whose top is main-area row y would be cut by that box */
+static UI_DRAW int readout_covers(int y)
+{ return readout_box && y + 8 > BAND_H + 14 && y < BAND_H + 14 + 50; }
+
+/* The foot of a night_panel (edge ring, face inside) whose last row is yb: the
+ * two bottom corners and the bottom edge, over what is already painted above
+ * them. A page panel the readout's clear cuts off closes with it, rounded as
+ * the page's own panel is. */
+static UI_DRAW void panel_foot(int x,int yb)
+{
+    enum { r = RMAX };                                   /* UI_PANEL_RADIUS */
+    int w=240-2*x;                                       /* BREAK GEN x3 w234 ringed; drum MIX x4 w232 fill-only */
+    int fill=x==4;
+    uint16_t face=SOUND_FACE, edge=fill?face:SOUND_EDGE;
+    /* A fill-only panel (drum MIX) already holds its face and the selected
+     * strip's highlight: clip those pixels to the arc, do not refill the
+     * corner with face (that left a square notch in the highlight). A ringed
+     * panel's corner tiles are cleared and drawn again as edge, then face
+     * inset one pixel, the way surface_panel paints them. */
+    for(int side=0;side<2;side++)
+        for(int j=0;j<r;j++)for(int i=0;i<r;i++){
+            uint32_t a=corner_fill_at(r,j,i);
+            int px=side?x+w-1-i:x+i, py=yb-j;
+            px_blend(px,py,C_BLACK,fill?16u-a:16u);
+            if(!fill){
+                px_blend(px,py,edge,a);
+                if(i&&j)px_blend(px,py,face,corner_fill_at(r-1,j-1,i-1));
+            }
+        }
+    if(!fill)cv_rect(x+r,yb,w-2*r,1,edge);
+}
 
 /* an anti-aliased disc of radius r (float) at (cx, cy) */
 static void disc(float cx, float cy, float r, uint16_t c)
@@ -6435,6 +6464,8 @@ static UI_DRAW void ui_pictogram(int x,int y,int glyph,int scale,uint16_t ink)
 #if X0X_CANVAS_TAPE
     if (cv_tape_capturing) { CV_RECORD(CVT_ICON, y, y+9*scale, x,y,glyph,scale,ink); return; }
 #endif
+    /* UI_G_COUNT: a page panel's foot under the readout (panel_foot, last row y+8) */
+    if (glyph==UI_G_COUNT) { panel_foot(x,y+8); return; }
     if ((unsigned)glyph>=UI_G_COUNT || scale<1 || scale>3) return;
     for (int row=0;row<9;row++) {
         uint16_t bits=ui_pictogram_row((unsigned)glyph,(unsigned)row);
@@ -6660,10 +6691,9 @@ static UI_DRAW void draw_header(void)
         int free_mode=ui.view==V_SEQ && is_303() && ui.freeplay[bidx()] && !ui.rec;
         if(ui.view==V_SEQ || ui.view==V_GEN) {
             name=free_mode?bass_header_name():part_display(ui.part);
-            if(ui.view!=V_GEN || engine_bass_bank(bidx())!=ORIGINAL_SOUND_MIAMI) {
-                put_s(put_s(put_s(context_title,name)," "),free_mode?"FREE PLAY":VIEW_N[ui.view]);
-                name=context_title;
-            }
+            /* every lane names its view: MIAMI TB-3PO as CHICAGO TB-3PO */
+            put_s(put_s(put_s(context_title,name)," "),free_mode?"FREE PLAY":VIEW_N[ui.view]);
+            name=context_title;
         }
         int mix_kit=drum_mix_page();
         if(mix_kit>=0)name=pg.title[cur_page()];
@@ -6699,7 +6729,7 @@ static UI_DRAW void draw_header(void)
             int header_part=part_view()?ui.part:PART_909;
             int cue=seq_cue_of(&seq,header_part);
             int pending=cue>=0 && cue!=seq.ppat[header_part] && !seq.song_on;
-            char *end=put_i(put_s(pattern,seq.song_on?"S":"P"),
+            char *end=put_i(put_s(pattern,seq.song_on?"BAR ":"P"),   /* song bar, never "S1" (Synth One) */
                 (seq.song_on?(seq.playing?seq.song_pos:ui.song_sel):seq.ppat[header_part])+1);
             if(pending)put_i(put_s(end,">"),cue+1);
             /* During held-step editing the actual target takes priority over
@@ -7340,7 +7370,9 @@ static UI_DRAW void draw_home_live(int band)
             put_s(put_s(identity,engine),voice?" B":" A");name=identity;
         }
         cv_text(8,y+1,&FONT_T,name,col);
-        cv_text(8,y+11,&FONT_T,range,SOUND_GRAY);
+        /* a pill's range line the readout box would cut through is not left half drawn */
+        if(!readout_covers(y+11+off))
+            cv_text(8,y+11,&FONT_T,range,SOUND_GRAY);
         for(int c=0;c<16;c++) {
             int x=85+c*9,on=(bits>>c)&1u;
             cv_rect(x,y+5,7,10,base+c<len?SOUND_EDGE:SOUND_SIDE);
@@ -7362,7 +7394,9 @@ static UI_DRAW void draw_home(int band)
     int sw=tw(&FONT_T,status)+10;
     rbox(237-sw,3-off,sw,14,7,SOUND_FACE);
     text_r(232,6-off,&FONT_T,status,SOUND_GRAY);
-    rbox(3,20-off,234,112,UI_PANEL_RADIUS,SOUND_FACE);
+    /* under the readout the panel ends, rounded, in the gap above the BREAK row (screen y93):
+     * the 808 cells keep the page's 2 px face margin round their last corner */
+    rbox(3,20-off,234,readout_box?BAND_H-15:112,UI_PANEL_RADIUS,SOUND_FACE);
     for(int c=0;c<16;c++) {
         char n[4];put_i(n,c0+c+1);
         text_c(HOME_X0+5+c*12,24-off,&FONT_T,n,SOUND_GRAY);
@@ -7393,27 +7427,41 @@ static UI_DRAW void draw_home(int band)
 }
 
 /* SONG: a table of bars, twelve rows across the two bands (the first is the heading) */
+/* SONG columns: always the full lane names (CHICAGO, MIAMI, SYNTH ONE), spaced by
+ * their real widths between the bar number and the x2..x8 repeat column. */
+static UI_DRAW void song_columns(int *cx)
+{
+    int w[NPARTS], sum = 0, x = 36, gap;
+    for (int pos = 0; pos < NPARTS; pos++) {
+        w[pos] = tw(&FONT_XS, part_display(part_at(pos)));
+        if (w[pos] < 16) w[pos] = 16;             /* room for "P16" */
+        sum += w[pos];
+    }
+    gap = (224 - x - sum) / (NPARTS - 1);      /* >= 3 px even for two SYNTH ONE lanes */
+    for (int pos = 0; pos < NPARTS; pos++) { cx[pos] = x + w[pos] / 2; x += w[pos] + gap; }
+}
 static UI_DRAW void draw_song(int band)
 {
     const song_t *sg = song();
-    int r, p, top = ui.song_sel > 5 ? ui.song_sel - 5 : 0;
+    int r, p, top = ui.song_sel > 5 ? ui.song_sel - 5 : 0, song_x[NPARTS];
+    song_columns(song_x);
     for (r = 0; r < 6; r++) {
         int row = band * 6 + r, y = r * 11, k = top + row - 1;
         char t[8];
         if (row == 0) {                                /* the heading */
-            cv_text(4, vc(&FONT_XS, y, 11), &FONT_XS, "BAR", C_GRAY);
+            cv_text(8, vc(&FONT_XS, y, 11), &FONT_XS, "BAR", C_GRAY);
             for (int pos = 0; pos < NPARTS; pos++) {
                 p = part_at(pos);
-                text_c(58 + pos * 36, vc(&FONT_XS, y, 11), &FONT_XS, part_fit(p, &FONT_XS, 35), PART_COL[p]);
+                text_c(song_x[pos], vc(&FONT_XS, y, 11), &FONT_XS, part_display(p), PART_COL[p]);
             }
             continue;
         }
         if (k > sg->len || k >= NSONG)
             break;
-        surface_panel(0,y,236,11,k==ui.song_sel,k==ui.song_sel?SOUND_SELECT:SOUND_FACE,
+        surface_panel(3,y,234,11,k==ui.song_sel,k==ui.song_sel?SOUND_SELECT:SOUND_FACE,
                       k==ui.song_sel?SOUND_SELECT_EDGE:SOUND_EDGE,SOUND_SIDE);
         put_i(t, k + 1);
-        cv_text(4, vc(&FONT_XS, y, 11), &FONT_XS, t, k == ui.song_sel ? C_WHITE : C_GRAY);
+        cv_text(8, vc(&FONT_XS, y, 11), &FONT_XS, t, k == ui.song_sel ? C_WHITE : C_GRAY);
         if (seq.song_on && seq.playing && k == seq.song_pos)
             play_icon(26, y + 1, seq.song_rec ? RGB(255, 80, 70) : C_WHITE);
         if (k == sg->len) {                            /* one past the end: where the song grows */
@@ -7425,7 +7473,7 @@ static UI_DRAW void draw_song(int band)
             int muted = sg->bar[k].mute >> p & 1u;
             t[0] = 'P';
             put_i(t + 1, sg->bar[k].pat[p] + 1);
-            text_c(58 + pos * 36, vc(&FONT_XS, y, 11), &FONT_XS, muted ? "-" : t, muted ? C_DIM : PART_COL[p]);
+            text_c(song_x[pos], vc(&FONT_XS, y, 11), &FONT_XS, muted ? "-" : t, muted ? C_DIM : PART_COL[p]);
         }
         if (SONG_REP(&sg->bar[k]) > 1) {               /* a bar played more than once: x2 .. x8 */
             t[0] = 'x';
@@ -7463,7 +7511,7 @@ static UI_DRAW void draw_fx(int band)
     q=put_s(t,"DELAY ");
     if(!delay) {
         pref_value(PR(R_ENG,T_FX,0,FX_DL_TIME),a,u);
-        q=put_s(put_s(q,a),"  ");
+        q=put_s(put_s(q,a)," ");   /* "1/8." is the dotted eighth: keep the period */
     }
     pref_value(PR(R_ENG,T_FX,0,FX_DL_TYPE),a,u);
     put_s(q,a);cv_text(9,96-off,&FONT_S,t,C_HI);
@@ -7656,26 +7704,26 @@ static UI_DRAW void draw_mix(int band)
             if(engine_guard_active())text_r(229,49,&FONT_XS,"GUARD",C_AMB);
             return;
         }
-        if (!master && !wave) {                        /* strip names: full words unless two neighbours collide */
+        if (!master && !wave) {                        /* strip names: full page names, FONT_T */
             const char *nm[NPARTS];
             mix_strip_names(nm);
             for (int pos = 0; pos < NPARTS; pos++) {
                 p = part_at(pos);
-                text_c(6 + pos * 38 + 13, 0, &FONT_XS, nm[pos], part_muted(p) ? C_GRAY : PART_COL[p]);
+                text_c(6 + pos * 38 + 13, 1, &FONT_T, nm[pos], part_muted(p) ? C_GRAY : PART_COL[p]);
             }
         }
         night_panel(0,14,118,31,0);
         night_panel(0,46,240,22,0);
         if ((int)(engine_gr_db() + 0.5f))
-            put_s(put_i(put_s(t, "WET GR -"), (int)(engine_gr_db() + 0.5f)), "dB");
+            put_s(put_i(put_s(t, "WET GR -"), (int)(engine_gr_db() + 0.5f)), " dB");
         else
-            put_s(t, "WET GR 0dB");
+            put_s(t, "WET GR 0 dB");   /* value and unit spaced as on the WAVE tile */
         cv_text(4, 20, &FONT_B, t, engine_gr_db() > 0.5f ? RGB(255, 110, 90) : C_GRAY);
         if (!master) {
             night_panel(120,14,120,31,0);
             pref_value(PR(R_ENG, T_MST, 0, MST_PUMP), a, u);
             q = put_s(put_s(t, "PUMP "), a);
-            put_s(q, u);
+            put_s(u[0] ? put_s(q, " ") : q, u);
             cv_text(124, 20, &FONT_B, t, proj.sound.v[T_MST][0][MST_PUMP] ? C_HI : C_GRAY);
         }
         put_s(put_i(a, (int)plat_cpu_pct()), "%");
@@ -7824,6 +7872,39 @@ static UI_DRAW void draw_perf(int band)
 }
 #endif
 
+/* Where the readout's clear starts in the bottom band (band rows): below
+ * the page row that crosses the band edge, so that row stays whole. */
+static int readout_clear_y(void)
+{
+    if (ui.view == V_FX)
+        return 14 + 3 * 15 + 13 - BAND_H;            /* below the CHICAGO send row */
+#if X0X_UI_PERF
+    if (ui.view == V_PERF)                            /* below the first stage row, clear of the box */
+#if X0X_LCD_TRACE && !defined(X0X_HOST)
+        return 0;                                     /* the trace rows: a different table */
+#else
+        return perf.test < 0 ? 12 : 0;
+#endif
+#endif
+    if (ui.view == V_MIX) {
+        if (drum_mix_page() >= 0)                     /* the fader bank stays down to the box */
+            return 14;
+        /* the channel strips' names stay; MASTER and WAVE start their panels at the band top */
+        return ui.page[V_MIX][0] < MIX_FIRST_KIT_PAGE + NKIT ? 13 : 0;
+    }
+    if (ui.view == V_HOME)                            /* PATTERNS: the panel's foot is in the gap above the BREAK row;
+                                                       * LIVE STEPS: below the BREAK pill, which runs on behind the box whole */
+        return ui.home_live ? 18 + 2 * 24 + 22 - BAND_H : 94 - MAIN_Y - BAND_H;
+    if (ui.view == V_SONG)
+        return 0;
+    if (is_drum())                                    /* the step grid: below the row across the edge */
+        return (BAND_H - 1 + DROW - 1) / DROW * DROW + 1 - BAND_H;
+    if (is_303())                                     /* the roll stays; its caption line goes */
+        return 122 - BAND_H;
+    return 95 - MAIN_Y - BAND_H;                      /* BREAK: below the slice numbers and the panel's foot */
+}
+
+
 /* the readout: the knob being turned, large, across the bottom band */
 static UI_DRAW void draw_readout(void)
 {
@@ -7851,7 +7932,7 @@ static UI_DRAW void draw_readout(void)
 #endif
         nm = caps_of(pref_name(r));
         if (track_page()) {                              /* a track's own: "BD  Tune" */
-            put_s(put_s(put_s(t, engine_voice_name(ui.part == PART_909 ? T_909 : T_808, ui.sel[ui.part])), "  "), nm);
+            put_s(put_s(put_s(t, dv_voice_name(ui.part == PART_909 ? T_909 : T_808, ui.sel[ui.part])), "  "), nm);
             nm = t;
         } else if (in_pattern(r)) {                      /* the pattern's: "P3  LENGTH" (it changes with it) */
             int pp = r.kind == R_DLEN || r.kind == R_DRATE ? r.a : r.kind >= R_BLEN && r.kind <= R_BTRANS ? NKIT + r.a
@@ -7861,6 +7942,12 @@ static UI_DRAW void draw_readout(void)
         }
     }
     pref_value(r, num, unit);
+    /* A master value with no leading number (FILTER "OFF") comes back as a bare unit:
+     * it is the value, in the big face like every other boxed value and the page's own. */
+    if (r.kind == R_ENG && r.a == T_MST && !num[0] && unit[0]) {
+        put_s(num, unit);
+        unit[0] = 0;
+    }
 #if X0X_S1C && X0X_SYNTHONE_PATCH
     if (r.kind == R_S1PATCH && s1_ref_id(r) == S1_EXTRA_MOD_ROUTE) {
         s1_wheel_text(pref_get(r), num);
@@ -7882,7 +7969,8 @@ static UI_DRAW void draw_readout(void)
     {   /* one row: the name on the left, the value (+ unit) on the right, both on the box's middle */
         const int32_t bx = 8, by = 14, bw = 224, bh = 50;
         const felucca_font_t *vf = &FONT_M;           /* (the 31 px face for numbers was dropped: 7.6 KB of flash) */
-        int32_t ly, uw = unit[0] ? tw(&FONT_S, unit) + 3 : 0;
+        const felucca_font_t *uf = unit[0] && unit[1] && unit[2] == 'e' ? &FONT_T : &FONT_S;
+        int32_t ly, uw = unit[0] ? tw(uf, unit) + 3 : 0;
         if ((r.kind == R_ENG && r.a == T_303) || r.kind == R_BENGINE || r.kind == R_BPRESET || r.kind == R_BSTATUS
 #if X0X_S1C && X0X_SYNTHONE_PATCH
             || (r.kind == R_S1PATCH && s1_ref_id(r) == S1_EXTRA_MOD_ROUTE)
@@ -7896,6 +7984,14 @@ static UI_DRAW void draw_readout(void)
             }
         }
         ly = vc(vf, by, bh);
+        /* No page glyph is left sliced around the box: the band is cleared
+         * full width from the first page row the top band does not reach. */
+        int clear_y = readout_clear_y();
+        cv_rect(0, clear_y, 240, BAND_H - clear_y, C_BLACK);
+        /* BREAK GEN: the slice panel ends here; drum MIX: the fader panel ends at the box.
+         * Through ui_pictogram so the production tape records it and paints it on replay. */
+        if ((ui.view == V_GEN && ui.part == PART_BRK) || (ui.view == V_MIX && drum_mix_page() >= 0))
+            ui_pictogram(ui.view == V_MIX ? 4 : 3, clear_y - 9, UI_G_COUNT, 1, 0);
         box(bx, by, bw, bh, C_BLACK);
         frame(bx, by, bw, bh, part_col());
         cv_text(bx + 12, vc(&FONT_B, by, bh), &FONT_B, nm, C_GRAY);
@@ -7903,7 +7999,7 @@ static UI_DRAW void draw_readout(void)
         x = bx + bw - 12 - uw - w;
         cv_text(x, ly, vf, num, C_WHITE);
         if (unit[0])
-            cv_text(bx + bw - 12 - uw + 3, base_y(vf, ly, &FONT_S), &FONT_S, unit, C_GRAY);
+            cv_text(bx + bw - 12 - uw + 3, base_y(vf, ly, uf), uf, unit, C_GRAY);
     }
 }
 
@@ -7997,6 +8093,7 @@ static UI_DRAW void draw_list(int band)
                       sel?part_col():SOUND_EDGE,SOUND_SIDE);
         list_naming = 1;
         const char *row_name = caps_of(pref_name(r));
+        int is_tune = has_bar && name_is(&(x0x_param_t){row_name, 0, 0, 0}, "TUNE");   /* every TUNE row */
         list_naming = 0;
         cv_text(8, vc(sel ? &FONT_B : &FONT_S, y + 1 - inset, 18), sel ? &FONT_B : &FONT_S, row_name, sel ? C_WHITE : C_GRAY);
         y += extra;
@@ -8056,11 +8153,15 @@ static UI_DRAW void draw_list(int band)
                            (unit[0] ? tw(&FONT_XS,unit)+2 : 0);
                 if (tw(nf,num) > room) nf = tw(&FONT_XS,num) <= room ? &FONT_XS : &FONT_T;
             }
-            int32_t ny = vc(nf, y + 1 + inset, 18), ux = (r.kind==R_PARTON?158:226) - tw(&FONT_XS, unit);
-            cv_text(ux, base_y(nf, ny, &FONT_XS), &FONT_XS, unit, sel ? C_WHITE : C_GRAY);
+            /* "steps" in the caps-only T face reads STEPS, as on the SEQ page (cell_value) */
+            const felucca_font_t *uf = unit[0] && unit[1] && unit[2] == 'e' ? &FONT_T : &FONT_XS;
+            int32_t ny = vc(nf, y + 1 + inset, 18), ux = (r.kind==R_PARTON?158:226) - tw(uf, unit);
+            cv_text(ux, base_y(nf, ny, uf), uf, unit, sel ? C_WHITE : C_GRAY);
             text_r(unit[0] ? ux - 2 : ux, ny, nf, num, sel ? C_WHITE : C_HI);
         }
-        if (has_bar) {
+        if (is_tune) {                                 /* TUNE rows (voices, GLOBAL TUNE): the shared TUNE contour */
+            dv_tune_shape(108, y + 4, 1.4f, 1.f, (float)pref_get(r) / d->max, sel ? part_col() : C_DIM);
+        } else if (has_bar) {
             int v = pref_get(r);
             rbox(108, y + 18, 70, 3, 1, C_LINE);
             if (v)
@@ -8114,15 +8215,12 @@ static void cv_capture_modal(cv_modal_scene *s)
 static UI_DRAW void draw_ask(int band, const cv_modal_scene *s)
 {
     uint16_t red = RGB(255, 80, 60);
+    /* One rounded outline from y10 of the first band to y44 of the second. */
+    frame(6, 10 - band * BAND_H, 228, BAND_H + 35, red);
     if (band == 0) {
-        frame(6, 10, 228, 62, red);
-        cv_rect(7, 71, 226, 1, s->bg);
         text_c(120, 24, &FONT_B, s->text.ask[0], s->white);
         text_c(120, 46, &FONT_S, s->text.ask[1], s->gray);
     } else {
-        cv_rect(6, 0, 1, 44, red);
-        cv_rect(233, 0, 1, 44, red);
-        cv_rect(7, 44, 226, 1, red);
         box(22, 10, 92, 24, red);
         text_c(68, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_SEL " YES", s->bg);
         frame(126, 10, 92, 24, s->gray);
@@ -8149,15 +8247,12 @@ static UI_DRAW void draw_help(int band, const cv_modal_scene *s)
 static UI_DRAW void draw_ask(int band)
 {
     uint16_t red = RGB(255, 80, 60);
+    /* One rounded outline from y10 of the first band to y44 of the second. */
+    frame(6, 10 - band * BAND_H, 228, BAND_H + 35, red);
     if (band == 0) {
-        frame(6, 10, 228, 62, red);
-        cv_rect(7, 71, 226, 1, C_BLACK);
         text_c(120, 24, &FONT_B, ui.ask_q[0], C_WHITE);
         text_c(120, 46, &FONT_S, ui.ask_q[1], C_GRAY);
     } else {
-        cv_rect(6, 0, 1, 44, red);
-        cv_rect(233, 0, 1, 44, red);
-        cv_rect(7, 44, 226, 1, red);
         box(22, 10, 92, 24, red);
         text_c(68, vc(&FONT_B, 10, 24), &FONT_B, UI_CAP_SEL " YES", C_BLACK);
         frame(126, 10, 92, 24, C_GRAY);
@@ -8307,6 +8402,9 @@ static UI_DRAW void draw_main(void)
     int envelope = readout && adsr_touch_active();
     if (!readout)
         ui.touched = -1;
+    readout_box = (uint8_t)(readout && !envelope &&
+        !(ui.part==PART_BRK && (ui.view==V_PART || ui.view==V_SEQ)) &&
+        !(ui.view == V_PART && (is_drum() || is_303())));
 #if BOARD_SMK37
     {
         /* Clip mode: the main area shows the clip grid (main_fm1.c smk_clip_lcd_draw).
@@ -8421,9 +8519,7 @@ static UI_DRAW void draw_main(void)
             draw_303(band, ui.view == V_GEN);
         else
             draw_break(band);
-        if (band == 1 && readout && !envelope &&
-            !(ui.part==PART_BRK && (ui.view==V_PART || ui.view==V_SEQ)) &&
-            !(ui.view == V_PART && (is_drum() || is_303())))
+        if (band == 1 && readout_box)
             draw_readout();
 #if X0X_UI_SMALL_CANVAS
 #if X0X_CANVAS_TAPE
@@ -8456,10 +8552,13 @@ static UI_DRAW void draw_main(void)
 /* -------------------------------------------------------------- knob strip --- */
 static void cell_value(int cx, int y, const char *num, const char *unit, uint16_t c)
 {
-    int32_t w = tw(&FONT_B, num) + (unit[0] ? tw(&FONT_XS, unit) + 1 : 0), x = cx - w / 2;
+    /* XS folds a lowercase e to E ("stEps"); the caps-only T face folds the
+     * whole word, so "steps" reads STEPS while the unit string stays "steps". */
+    const felucca_font_t *uf = unit[0] && unit[1] && unit[2] == 'e' ? &FONT_T : &FONT_XS;
+    int32_t w = tw(&FONT_B, num) + (unit[0] ? tw(uf, unit) + 1 : 0), x = cx - w / 2;
     x = cv_text(x, y, &FONT_B, num, c);
     if (unit[0])
-        cv_text(x + 1, base_y(&FONT_B, y, &FONT_XS), &FONT_XS, unit, C_GRAY);
+        cv_text(x + 1, base_y(&FONT_B, y, uf), uf, unit, C_GRAY);
 }
 
 #include "ui_waveform.h"
@@ -8718,6 +8817,7 @@ static UI_DRAW void draw_selector_name(const char *name,int cx,int y,int height,
 #endif
 
 static UI_DRAW void orig_strip_glyph(pref_t r,int val,int gx,int gy,uint16_t col);
+static UI_DRAW void og_octave_stairs(int gx,int gy,int n,int idx,uint16_t col);
 static UI_DRAW void s1_rate_glyph(pref_t r,int val,int x,int y,int width,uint16_t ink);
 #if X0X_SYNTHONE_PATCH
 static UI_DRAW void filter_glyph(int cx,int y,int mode,int cutoff,int resonance,uint16_t col,int floor_depth);
@@ -8799,6 +8899,17 @@ static UI_DRAW void draw_s1_control(pref_t r,int val,int x,int y,int width,int h
        ) {
         matrix_glyph(cx-5,gy+gh/2-5,GL_POWER,ink,active?SOUND_SELECT:SOUND_FACE);
         if(val)cv_rect(cx-9,gy+gh+2,18,2,ink);
+#if X0X_ARP_HOOKS
+    } else if(r.kind==R_ARP && r.a==ARP_F_RANGE) {
+        int n=d->max+1,idx=val;
+        if(idx<0)idx=0; if(n<1)n=1; if(idx>n-1)idx=n-1;
+        og_octave_stairs(cx-13,gy+(gh-18)/2,n,idx,ink);   /* Chicago RANGE stairs, unstretched */
+    } else if(r.kind==R_ARP && r.a==ARP_F_MODE) {
+        if(val>=0 && val<=2)  /* SEQ has no arrow; do not draw BOTH, do not keep the rail */
+            matrix_glyph(cx-5,gy+gh/2-5,val==0?GL_UP:val==1?GL_DOWN:GL_BOTH,ink,active?SOUND_SELECT:SOUND_FACE);
+    } else if(r.kind==R_ARP && r.a==ARP_F_SPEED) {
+        matrix_glyph(cx-5,gy+gh/2-5,GL_CLOCK,ink,active?SOUND_SELECT:SOUND_FACE);
+#endif
     } else if(format==S1_UI_ROUTE) {
         for(int n=0;n<4;n++) {
             int gx=cx-16+n*10;
@@ -8816,6 +8927,8 @@ static UI_DRAW void draw_s1_control(pref_t r,int val,int x,int y,int width,int h
             points[2*n]=cx-16+n;points[2*n+1]=gy+gh*.5f-sample*(gh*.5f-1);
         }
         cv_poly_aa(points,32,ink);
+    } else if(id==3 || id==4) {                  /* OSC TUNE: the shared TUNE contour (DETUNE keeps its rail) */
+        dv_tune_shape((float)cx-16,(float)gy,1.f,gh/13.f,q,ink);
     } else if(id==16 || id==17 || id==115) {
         s1_patch_value cut,res,type;
         if(engine_s1_patch_read(r.b,16,&cut) && engine_s1_patch_read(r.b,17,&res) &&
@@ -8838,7 +8951,7 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
 {
     const x0x_param_t *d=pref_desc(r);
     char num[16],unit[8],value[24];
-    int cx=x+width/2,val,shape=0,mix=0,lv,discrete=0,glyph=GL_NONE,unused=0,orig_glyph=0;
+    int cx=x+width/2,val,shape=0,mix=0,lv,discrete=0,glyph=GL_NONE,unused=0,orig_glyph=0,arp_stairs=0;
     const felucca_font_t *font;
     uint16_t ink=night?(active?SOUND_INK:SOUND_WHITE):(active?C_BLACK:C_WHITE);
     int value_y=height>49?35:26, bar_y=height-4;
@@ -8869,6 +8982,15 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
             if(r.c==16) glyph=GL_CLOCK;
         }
     }
+#if X0X_ARP_HOOKS
+    if(r.kind==R_ARP && engine_bass_sound_bank(&proj.sound,r.b)==ORIGINAL_SOUND_JUNO) {
+        orig_glyph=1;                 /* keep ON / 1 OCT / UP / 1/16; do not rewrite to DN / UP/DN */
+        if(r.a==ARP_F_ON) glyph=GL_POWER;
+        else if(r.a==ARP_F_MODE && val>=0 && val<=2) glyph=val==0?GL_UP:val==1?GL_DOWN:GL_BOTH;
+        else if(r.a==ARP_F_SPEED) glyph=GL_CLOCK;
+        else if(r.a==ARP_F_RANGE) arp_stairs=1;
+    }
+#endif
     if(0) {
         if(r.c>=CHI_ARP_SWITCH && r.c<=CHI_ARP_SPEED) {
             discrete=1;
@@ -8986,12 +9108,25 @@ static UI_DRAW void draw_param_widget(pref_t r, int x, int y, int width, int act
         else if(discrete && r.c==CHI_ARP_RANGE) put_i(num,val+1);
         else if(glyph==GL_DOWN || glyph==GL_UP || glyph==GL_BOTH) put_s(num,glyph==GL_DOWN?"DN":glyph==GL_UP?"UP":"UP/DN");
         put_s(put_s(put_s(value,num),unit[0]?" ":""),unit);
+#if X0X_ARP_HOOKS
+        if(arp_stairs) {
+            int n=d->max+1,idx=val;
+            if(idx<0)idx=0; if(n<1)n=1; if(idx>n-1)idx=n-1;
+            og_octave_stairs(x+3,y+22,n,idx,ink);     /* same stairs as Chicago RANGE, left of the word */
+            font=&FONT_B;                             /* the face this cell already used */
+            {int lane=x+3+26+2, right=x+width-2; /* OG_W: stairs stay 26, word starts after them */
+             if(lane+tw(font,value)<=right) cv_text(lane,y+28,font,value,ink);
+             else strip_value(x+width-14,y+28,num,unit,ink,0);} /* FONT_B does not fit beside 26px stairs; Chicago's right-hand FONT_T lane */
+        } else
+#endif
+        {
         int limit=glyph?39:54;
         font=tw(&FONT_B,value)<=limit?&FONT_B:&FONT_XS;
         if(tw(font,value)>limit) font=&FONT_T;
         int w=tw(font,value), left=cx-(w+(glyph?14:0))/2;
         if(glyph) matrix_glyph(left,y+value_y+1,glyph,ink,night?(active?SOUND_SELECT:SOUND_FACE):(active?col:C_BLACK));
         cv_text(left+(glyph?14:0),y+value_y,font,value,ink);
+        }
         if(!unused) {
             cv_rect(x+8,y+bar_y,width-17,1,night?(active?SOUND_SELECT_SIDE:SOUND_LINE):(active?dim(col,3):C_LINE));
             if(val>0 && d->max) cv_rect(x+8,y+bar_y,1+(width-18)*(val>d->max?d->max:val)/d->max,1,ink);
@@ -9208,30 +9343,28 @@ static UI_DRAW void draw_drum_amp_inline(int p,int active,int y,int h,int level_
     float max_ms=0;
     if(!drum909_param_si(r.b,r.c,127,&max_ms) || max_ms<=0)return;
     float horizon=max_ms+v.target_hold_ms,hold=v.target_hold_ms,decay=v.target_decay_ms;
+    drum909_param_si(r.b,r.c,matrix_value(r),&decay);   /* the committed DECAY, not the engine's last-applied copy */
     int span=214;
     if(level_time<0) { x0=11;top=y+20;y0=y+28;span=215; }
     else if(level_time) { x0=33;top=y+21;y0-=7;span=193;
         cv_rect(x0,(top+y0)/2,194,1,SOUND_LINE);
     }
-#if X0X_CANVAS_TAPE
-    int16_t points[216]; points[0]=top;
-#else
-    int prevx=x0,prevy=top;
-#endif
     cv_rect(x0,y0,span+1,1,SOUND_SELECT_SIDE);
-    for(int x=1;x<=span;x++) {
-        float ms=horizon*x/(float)span;
-        float level=ms<=hold?1.0f:ms>=hold+decay?0.0f:fm_expf(fm_logf(.00001f)*(ms-hold)/decay);
-        int yy=y0-(int)(level*(y0-top)+.5f);
-#if X0X_CANVAS_TAPE
-        points[x]=yy;
-#else
-        cv_line(prevx,prevy,x0+x,yy,ink);prevx=x0+x;prevy=yy;
-#endif
+    /* The same hold+exp law as one antialiased stroke, like every AMP ENVELOPE
+     * graph (dv_curve_row): flat hold, then the decay sampled densest where it
+     * falls fastest, then the floor to the horizon. */
+    float amp_points[2*44];
+    int used=0;
+    amp_points[0]=x0;amp_points[1]=top;used=1;
+    /* level = 1e-5^(u*u), u=i/40: stepped by ratios r^(2i+1), r=1e-5^(1/1600) */
+    float level=1.f,step=.99283025f;
+    for(int i=0;i<=40;i++,level*=step,step*=.9857119f) {
+        float u=(float)i/40.f,ms=hold+decay*u*u;
+        amp_points[2*used]=x0+span*fm_minf(1.f,ms/horizon);
+        amp_points[2*used+1]=y0-level*(y0-top);used++;
     }
-#if X0X_CANVAS_TAPE
-    cv_integer_trace(x0,points,span+1,ink);
-#endif
+    amp_points[2*used]=x0+span;amp_points[2*used+1]=y0;used++;
+    cv_poly_aa(amp_points,used,ink);
     if(level_time<0)return; /* inactive KIT summary shares the curve without axes or a meter */
     if(level_time) {
         cv_text(142,y+3,&FONT_T,"LEVEL/TIME",SOUND_GRAY);
@@ -9243,8 +9376,6 @@ static UI_DRAW void draw_drum_amp_inline(int p,int active,int y,int h,int level_
     } else {
     char label[32];
     int raw=matrix_value(r);
-    physical_stage_label(label,0,'D',raw);
-    text_c(75,y+8,&FONT_T,label,edited?SOUND_INK:SOUND_GRAY);
     dv_readout(label,r,raw);
     int vx=232-tw(&FONT_T,label);
     cv_text(vx,y,&FONT_T,label,edited?SOUND_INK:SOUND_GRAY);
@@ -9274,7 +9405,9 @@ static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
     ui_adsr_t e;
     int k,touched=active && ui.touched>=0 && ui.touched<4 &&
         (int32_t)(ui.touch_until-plat_ms())>0?ui.touched:-1,edited=-1;
-    int x0=13,y0=y+h-5,top=y+22,xs[5];
+    /* A/D/S/R sit 3 blank rows under the row title, as every other row's
+     * labels do; the graph keeps its 3 rows under them. */
+    int x0=13,y0=y+h-5,top=y+25,xs[5];
     uint16_t col=active?matrix_col():SOUND_WHITE,hi=SOUND_INK;   /* inactive: the inactive-row ink */
     float dur[3];
     adsr_values(&e,p);
@@ -9353,11 +9486,11 @@ static UI_DRAW void draw_adsr_inline(int p,int active,int y,int h,int off)
             put_s(end, active ? "" : num);
             /* The selected run's taller value font rises 1 px above the caption;
              * keep it clear of the row header's last ink row. */
-            strip_value(31+e.slot[k]*59,y+(active?9:8)-off,active ? num : label,unit,edited==k?hi:SOUND_GRAY,active ? label : 0);
+            strip_value(31+e.slot[k]*59,y+(active?12:11)-off,active ? num : label,unit,edited==k?hi:SOUND_GRAY,active ? label : 0);
             continue;
         }
         physical_stage_label(label,e.slot[k],"ADSR"[k],matrix_value(pg.r[p][e.slot[k]]));
-        text_c(31+e.slot[k]*59,y+8-off,&FONT_T,label,edited==k?hi:SOUND_GRAY);
+        text_c(31+e.slot[k]*59,y+11-off,&FONT_T,label,edited==k?hi:SOUND_GRAY);
     }
     {   /* Native state1 contains both decay and sustain. Classify within 1% of S.
          * Cursor level is always the live EG; the horizontal axis names stages. */
@@ -9535,6 +9668,8 @@ static UI_DRAW int semantic_amount_glyph(pref_t r,int val,int cx,uint16_t col)
  if(r.kind==R_ENG && r.a==T_MST && r.c==MST_COMP1) {
   int py=48, ratio=engine_master_get(MST_RATIO), mix=engine_master_get(MST_MIX);
   float t=-48.0f+48.0f*engine_master_get(MST_THRESH)/127.0f, slope=1.0f-1.0f/master_comp_ratios[(unsigned)ratio<10u?ratio:0];
+  /* COMP OFF (the same engine pot its readout uses): flat, exactly as FILTER OFF beside it. */
+  if(!engine_master_get(MST_COMP1)){cv_rect(cx-19,46,39,1,C_LINE);cv_rect(cx-19,38,39,1,C_DIM);return 1;}
   cv_line(left,48,cx+18,28,C_LINE);
   for(int i=1;i<=36;i++) {
    float input=-48.0f+48.0f*i/36.0f;
@@ -9622,10 +9757,12 @@ static UI_DRAW int control_glyph(pref_t r,int val,int cx,uint16_t col)
             int x=left+(j%4)*10,y=30+(j/4)*10;
             rbox(x,y,7,7,1,j<=q*7/127?col:C_LINE);
         }
-    } else if(r.kind==R_DRATE || r.kind==R_BRATE) {
+    } else if(r.kind==R_DRATE || r.kind==R_BRATE || r.kind==R_BRKRATE) {
         cv_rect(left,38,37,1,C_LINE);
-        /* Pips show actual step starts within one quarter note (24 clocks). */
-        int ticks=seq_rate_ticks(val);
+        /* Pips show actual step starts within one quarter note (24 clocks).
+         * BREAK stores the same pattern.h RATE_16/8/4 behind its 3 positions (0, 1, 2). */
+        _Static_assert(RATE_4 == RATE_8 + 1, "BREAK RATE positions 1 and 2 are RATE_8 and RATE_4");
+        int ticks=seq_rate_ticks(r.kind==R_BRKRATE?(val?val+RATE_8-1:RATE_16):val);
         for(int tick=0;tick<24;tick+=ticks)
             cv_rect(left+1+(tick*36+12)/24,31,2,15,col);
     } else if(r.kind==R_BDIR) {
@@ -9884,6 +10021,11 @@ static UI_DRAW void juno_strip_glyph(pref_t r, float q, int gx, int gy, uint16_t
         if (wet) cv_rect(gx,bot-4,wet,3,col);
     }
 }
+static UI_DRAW void og_octave_stairs(int gx,int gy,int n,int idx,uint16_t col)
+{
+    int bot=gy+OG_H,sw=OG_W/(n?n:1);
+    for(int k=0;k<n;k++){int h=3+k*(OG_H-3)/(n>1?n-1:1);cv_rect(gx+k*sw,bot-h+1,sw-2,h,k<=idx?col:C_LINE);}
+}
 static UI_DRAW void orig_strip_glyph(pref_t r,int val,int gx,int gy,uint16_t col)
 {
     const x0x_param_t *d=pref_desc(r);
@@ -9955,13 +10097,15 @@ static UI_DRAW void orig_strip_glyph(pref_t r,int val,int gx,int gy,uint16_t col
     } else if(level_role) {                     /* LEVEL / OUTPUT: live segmented meter */
         og_level(gx, gy, q, sounding, amp, col);
     } else if(chi && c==15) {                    /* RANGE: octave stairs */
-        int idx,n=og_states(r,val,&idx),sw=OG_W/(n?n:1);
-        for(int k=0;k<n;k++){int h=3+k*(OG_H-3)/(n>1?n-1:1);cv_rect(gx+k*sw,bot-h+1,sw-2,h,k<=idx?col:C_LINE);}
+        int idx,n=og_states(r,val,&idx);
+        og_octave_stairs(gx,gy,n,idx,col);
     } else if(chi && c==17) {                    /* FX TYPE: recognizable effect picture */
         orig_fx_glyph(val,gx,gy,col);
     } else if(!chi && c==2) {                    /* SUB: osc square + sub-octave square */
         og_sub(gx, gy, 1+(int)(q*6.f+.5f), col);
-    } else if(!chi && (c==3 || c==7)) {          /* PITCH / TUNE: centre needle */
+    } else if(!chi && c==7) {                    /* XMOD TUNE: the shared TUNE contour */
+        dv_tune_shape((float)gx+1,(float)gy+1,23.f/32.f,16.f/18.f,q,col);
+    } else if(!chi && c==3) {                    /* PITCH: centre needle */
         float ang=(q*2-1)*1.05f; int px=gx+12,py=bot;
         cv_rect(px,top-2,1,2,C_LINE);cv_rect(gx+1,bot,OG_W-2,1,C_LINE);
         cv_line(px,py,px+(int)(fm_sinf(ang)*12),py-(int)(fm_cosf(ang)*14),col);
@@ -10047,17 +10191,6 @@ static UI_DRAW int drum_live(pref_t r,uint32_t *age,float *env)
     return any;
 }
 static UI_DRAW float dg_si(pref_t r,int c,int pot){float x=0;(void)engine_param_si(r.a,r.b,c,pot,&x);return x;}
-/* where the value sits in its range on the engine's own axis: log for Hz/ms/ratio */
-static UI_DRAW float dg_pos(pref_t r,int val)
-{
-    const x0x_param_t *d=pref_desc(r);
-    float x=0; int u=engine_param_si(r.a,r.b,r.c,val,&x);
-    if(u==X0X_U_HZ||u==X0X_U_MS||u==X0X_U_S||u==X0X_U_RATIO){
-        float lo=dg_si(r,r.c,0),hi=dg_si(r,r.c,d->max);
-        if(lo>0 && hi>lo && x>0){float p=fm_log2f(x/lo)/fm_log2f(hi/lo);return p<0?0:p>1?1:p;}
-    }
-    return d && d->max?(float)val/d->max:0;
-}
 static UI_DRAW int dg_rnd(int i){uint32_t h=(uint32_t)i*2654435761u;h^=h>>13;return (int)(h%100u);}
 /* an amplitude tail: full at the hit, -60 dB at xe px; live, the part already
  * played goes dim and a playhead stands at the voice's real level */
@@ -10139,9 +10272,10 @@ static UI_DRAW void drum_mix_level(pref_t r, int val)
     int ceiling = (int)(q * 7 + .5f);
     int lit = drum_live(r, &age, &env) ? (int)(q * env * 7 + .5f) : 0;
     for (int i = 0; i < 7; i++) {
-        int h = 5 + i * 23 / 6;
+        /* tallest bar tops out 3 rows under the LEVEL label of the label row */
+        int h = 5 + i * 16 / 6;
         cv_rect(9 + i * 45 / 6, 47 - h, 3, h,
-                i < lit ? C_WHITE : i < ceiling ? DRUM_MIX_ACCENT : RGB(41,56,57));
+                i < lit ? C_WHITE : i < ceiling ? PART_COL[drum_mix_page()] : RGB(41,56,57));   /* the kit's colour */
     }
 }
 
@@ -10151,9 +10285,9 @@ static UI_DRAW void drum_strip_glyph(pref_t r,int val,int gx,int gy,uint16_t col
     float q=d && d->max?(float)val/(float)d->max:0,e=0;
     uint32_t age=0xffffffffu;
     int live=drum_live(r,&age,&e);
-    /* Use the same semantic picture as the R22 part page: Tune fork,
+    /* Use the same semantic picture as the R22 part page: Tune contour,
      * pitched carrier, Depth sweep, rising attack and real tone response. */
-    if(role==DG_BDSWEEP || role==DG_ATTACK || role==DG_LPF) {
+    if(role==DG_BDSWEEP || role==DG_TUNE || role==DG_ATTACK || role==DG_LPF) {
         dv_glyph(r,(float)val,(float)gx+1,(float)gy+1,23.f/32.f,16.f/18.f,col);
         return;
     }
@@ -10175,28 +10309,6 @@ static UI_DRAW void drum_strip_glyph(pref_t r,int val,int gx,int gy,uint16_t col
     case DG_NTAIL: {                             /* 909 SD TONE: the snare noise decay in physical ms plus 24 ms hold */
         float x=dg_si(r,r.c,val);
         dg_tail(gx,gy,dg_tail_px(24.0f+x),live,e,1,live?age/40u:0,col);
-    } break;
-    case DG_TUNE: {                              /* TUNE: a wave whose cycles follow the real pitch; rings on a hit */
-        /* 808 TUNE and the 909 cymbal TUNE are bipolar semitones (pot 64 = 0 st):
-         * a centre mark shows 0, the tick moves both ways and 2 cycles = no shift.
-         * Pitch occupies rows1..5; the wave stays in rows8..16, with a clear
-         * two-row gutter even at maximum live amplitude. Baseline remains18. */
-        float p=dg_pos(r,val),cyc=1.0f+p*2.0f,amp=live?(1.0f+3.0f*e):(1.0f+3.0f*back),ph=0;
-        int wave_mid=gy+12,py=wave_mid; char n0[16],u0[8];
-        pref_value_of(r,0,n0,u0);
-        cv_rect(gx,bot,OG_W,1,C_LINE);
-        if(n0[0]=='-') cv_rect(gx+OG_W/2,bot-3,1,3,C_GRAY);
-        cv_rect(gx+(int)(p*(OG_W-1)+.5f),bot-1,1,2,col);
-        /* A pitch contour is schematic on non-kick voices; only BD909 claims
-         * the measured Hz/time law. It descends toward the tuned floor. */
-        cv_line(gx,top,gx+8,top+3,col);
-        cv_line(gx+8,top+3,right,top+4,col);
-        if(live) {int x=(int)((1.0f-e)*24.0f+.5f);cv_rect(gx+x,top+3,1,2,C_WHITE);}
-        for(int i=0;i<OG_W;i++){
-            int yy=wave_mid-(int)(amp*fm_sinf(6.2831853f*((float)i*cyc/(OG_W-1)+ph))+(.5f));
-            if(i) cv_line(gx+i-1,py,gx+i,yy,col);
-            py=yy;
-        }
     } break;
     case DG_SHELLS: {                            /* 808 SD TONE: the two shell resonators' mix (sd_trigger mix1/mix2) */
         int tp=val;
@@ -10353,14 +10465,14 @@ static UI_DRAW void knob_tag(char *t)
     int g = pg.group[cur_page()], dm = drum_mix_page();
     const char *ti = pg.title[cur_page()];
     if (lock_step() >= 0) {
-        put_i(put_s(put_s(t, is_drum() ? engine_voice_name(ui.part == PART_909 ? T_909 : T_808, ui.sel[ui.part])
+        put_i(put_s(put_s(t, is_drum() ? dv_voice_name(ui.part == PART_909 ? T_909 : T_808, ui.sel[ui.part])
                                         : part_name(ui.part)), " P-LOCK STEP "), lock_step() + 1);
     } else if (ui.view == V_SEQ && is_303() && ui.held_step >= 0) {
         put_i(put_s(put_s(t, part_name(ui.part)), " STEP "), ui.held_step + 1);
     } else if (dm >= 0) {
         int voice=ui.sel[dm], muted=track_muted(dm,voice);
         uint32_t bit=1u<<(dm*NDRUM+voice);
-        put_s(put_s(t,engine_voice_name(dm ? T_808 : T_909,voice)),
+        put_s(put_s(t,dv_voice_name(dm ? T_808 : T_909,voice)),
               seq.vmute_q&bit?(muted?" / Q UNMUTE":" / Q MUTE"):
               (muted||part_muted(dm))?" / MUTE":" / ON");
     }
@@ -10397,6 +10509,32 @@ static UI_DRAW void knob_tag(char *t)
 #if X0X_CANVAS_TAPE
 #include "canvas_tape_replay.h"
 #endif
+/* Column labels stay centred on their control unless that would put one on
+ * the x3/x236 panel border: then it sits inside it, from x8 under the panel
+ * title (as the page's COMPLEXITY does) to x233 (as RETRIG 8X already does),
+ * and a neighbour it would now run into gives way to keep 8 blank px,
+ * clearly more than a word space. Labels that already fit do not move. */
+static UI_DRAW void knob_label_xs(const int32_t w[4], int32_t x[4])
+{
+    enum { LABEL_L = 8, LABEL_R = 234, LABEL_GAP = 8 };
+    int i, j, k;
+    for (i = 0; i < 4; i++) {
+        x[i] = i * 60 + 30 - w[i] / 2;
+        if (w[i] <= 0) continue;
+        if (x[i] < LABEL_L) x[i] = LABEL_L;
+        if (x[i] + w[i] > LABEL_R) x[i] = LABEL_R - w[i];
+    }
+    /* k 0..2: a right-edge label (3..1) pushes left; k 3..5: a left-edge label (0..2) pushes right */
+    for (k = 0; k < 6; k++) {
+        int s = k < 3 ? -1 : 1;
+        i = k < 3 ? 3 - k : k - 3;
+        for (j = i + s; (unsigned)j < 4u && w[j] <= 0; j += s) {}
+        if ((unsigned)j >= 4u || w[i] <= 0) continue;
+        if (s < 0) {
+            if (x[j] + w[j] + LABEL_GAP > x[i] && x[i] + w[i] == LABEL_R) x[j] = x[i] - LABEL_GAP - w[j];
+        } else if (x[i] + w[i] + LABEL_GAP > x[j] && x[i] == LABEL_L) x[j] = x[i] + w[i] + LABEL_GAP;
+    }
+}
 static UI_DRAW void draw_knobs(void)
 {
     static uint32_t last_sig;
@@ -10501,7 +10639,11 @@ static UI_DRAW void draw_knobs(void)
         cv_commit_knobs(3);
         return;
     }
-    uint16_t control_col=mix_kit>=0?DRUM_MIX_ACCENT:part_col();
+    uint16_t control_col=mix_kit>=0?PART_COL[mix_kit]:part_col();   /* the kit's own colour: 808 MIX in 808 red */
+    int32_t label_w[4], label_x[4];
+    for (i = 0; i < 4; i++)
+        label_w[i] = pref_desc(pg.r[pgi][i]) ? tw(&FONT_XS, caps_of(pref_name(pg.r[pgi][i]))) : 0;
+    knob_label_xs(label_w, label_x);
     for (i = 0; i < 4; i++) {
         pref_t r = pg.r[pgi][i];
         const x0x_param_t *d = pref_desc(r);
@@ -10511,7 +10653,7 @@ static UI_DRAW void draw_knobs(void)
         if (!d)
             continue;
         /* Selection is the label/value color; no independent tile or relief. */
-        text_c(cx, vc(&FONT_XS, mix_kit >= 0 && i == 0 ? 66 : 13, 10), &FONT_XS, caps_of(pref_name(r)), touched ? C_WHITE : C_GRAY);
+        cv_text(label_x[i], vc(&FONT_XS, 13, 10), &FONT_XS, caps_of(pref_name(r)), touched ? C_WHITE : C_GRAY);
         val = pref_get(r);
         if (lock_step() >= 0) {                        /* a held step: its own value (amber mark: locked) */
             int lv = lock_of(r, lock_step());
@@ -10547,6 +10689,10 @@ static UI_DRAW void draw_knobs(void)
             cell_value(cx-(r.kind==R_ENG && r.a==T_MST && r.c==MST_PUMP),
                        vc(&FONT_B,53,13),num,unit,touched?C_WHITE:C_HI);
     }
+    /* Help and the SEL list draw this box with the shared strip: the page's
+     * A/B SLICES stay beside RATE there too. */
+    if(ui.part==PART_BRK && ui.view==V_SEQ && (ui.overlay==O_LIST || (ui.overlay==O_NONE && ui.help)))
+        break_seq_page0_slices(BREAK_HELP_DY);
     if(ui.view==V_SEQ && ui.overlay==O_NONE && !ui.help)draw_step_lane();
     cv_commit_knobs(3);
 }

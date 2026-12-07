@@ -43,26 +43,8 @@ static void required_drum_content(const char *screen) {
    }
    if(pg.group[page]==GR_KIT && r.kind==R_ENG && r.b==NDRUM)strcpy(caption,"VELOCITY DEPTH");
   }
-  if(ui.part==PART_808 && ui.sel[PART_808]==D8_CP){
-   if(page==0 && (k==1||k==3)){
-    /* one readout per stage (FINAL-REFERENCES): the physical 99% duration, lettered only in the
-     * shared MARACAS AD row; the knob % only where the owner has no curve */
-    int ma=matrix_value(PR(R_ENG,T_808,D8_CP,4))!=0;
-    const char *title=ma?"MARACAS AD":k==1?"MARACAS ATTACK":"CLAP DECAY";
-    drum_curve_t c;double ms=-1;
-    if(k==1){float m;engine_param_si(T_808,D8_CP,3,matrix_value(r),&m);ms=m;}
-    else if(ma){if(engine_drum808_param_curve_preview(D8_CP,2,1,matrix_value(r),&c)==D8S_MA+1)ms=c.fall*4.60517f;}
-    else ms=350.*pow(8.,matrix_value(r)/127.)*.0385*log(100.);
-    char physical[40],t[24];
-    if(ms<0)snprintf(t,sizeof t,"%d%%",(matrix_value(r)*100+63)/127);
-    else{char *q=t;q=put_d1(q,(float)ms,0);put_s(q,"ms");}
-    if(ma)snprintf(physical,sizeof physical,"%c %s",k==1?'A':'D',t);else snprintf(physical,sizeof physical,"%s",t);
-    const char *required[2]={title,physical};for(int n=0;n<2;n++){presence_checks++;if(!seen_text(required[n])){presence_missing++;printf("MISSING_CONTENT screen=%s kind=bound-stage expected=[%s]\n",screen,required[n]);}}
-    continue;
-   }
-   if(page==0)snprintf(caption,sizeof caption,"%s",k==0?"TUNE":"TYPE");
-   else strcpy(caption,"KIT ACCENT");
-  }
+  /* 808 HANDCLAP uses the standard SOUND/KIT/AMP drum page: the generic caption+glyph+value
+   * checks above/below apply to it like every other 808 voice (bespoke stage rows retired). */
   if(ui.part==PART_909 && ui.sel[PART_909]==DR_BD) {
    /* Approved 909 Kick layout (837530d9): the AMP bank is one physical-knob
     * caption with its value, and the kick KIT row names velocity depth. */
@@ -215,11 +197,7 @@ static void required_drum_pixels(const char *screen) {
   unsigned pixels=0,missing=0,outside=0;int bx0=240,by0=240,bx1=-1,by1=-1;
   int x0=cells==1?6:6+228*k/cells,x1=cells==1?234:6+228*(k+1)/cells;
   if(ui.part!=PART_808&&ui.sel[ui.part]==DR_BD&&KICK_AMP(r)){x0=3;x1=237;height=240-y;} /* 837530d99 lower LEVEL/TIME panel */
-  if(ui.part==PART_808&&ui.sel[PART_808]==D8_CP){
-   if(page==1){x0=103;x1=140;y=177;height=20;}
-   else if(k==0||k==2){x0=k?128:60;x1=k?183:108;y=50;height=26;}
-   else {x0=11;x1=230;if(matrix_value(PR(R_ENG,T_808,D8_CP,4))){y=114;height=52;}else{y=k==1?98:142;height=24;}}
-  }
+  /* 808 HANDCLAP: standard bank cells like every other 808 voice (bespoke stage regions retired). */
   if(ui.part==PART_909&&ui.sel[PART_909]==DR_BD&&drum_amp_ref(r)&&pg.group[page]!=GR_KIT){
    /* Approved 909 Kick AMP: a 32 px K5 DECAY summary bank; its LEVEL/TIME
     * curve fills the lower panel below that bank, inside the screen. */
@@ -292,7 +270,7 @@ static void required_header(const char *screen) {
  int name=0,ctx=0,bpm=0;
  for(unsigned k=0;k<geo_nframe;k++){const geo_label *e=&geo_frame[k];if(e->y>=HDR_H)continue;
   if(e->x<=8&&e->f==&FONT_B)name=1;
-  else if(e->x>=120&&e->x<180&&(e->text[0]=='P'||e->text[0]=='S'||!strncmp(e->text,"STEP",4)))ctx=1;
+  else if(e->x>=120&&e->x<180&&(e->text[0]=='P'||!strncmp(e->text,"BAR ",4)||!strncmp(e->text,"STEP",4)))ctx=1;
   else if(e->x>=150){const char *q=e->text;int d=*q!=0;for(;*q;q++)if(*q<'0'||*q>'9')d=0;if(d)bpm=1;}}
  header_checks++;
  if(!name||!ctx||!bpm){header_bad++;printf("HEADER_MISSING screen=%s name=%d context=%d bpm=%d\n",screen,name,ctx,bpm);}

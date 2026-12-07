@@ -8,8 +8,9 @@ def unapproved_knob_prefix(source):
  # page. Stage captions keep their own stage letter, bound per stage.
  if re.search(r'put_s\(\s*\w+\s*,\s*"K"\s*\)|"K%d|"K[1-8][ A-Z]',source):return True
  adsr='physical_stage_label(label,e.slot[k],"ADSR"[k],matrix_value(pg.r[p][e.slot[k]]));'
- amp="int raw=matrix_value(r);\n    physical_stage_label(label,0,'D',raw);"
- if source.count(adsr)!=1 or source.count(amp)!=1:return True
+ amp_decay='text_r(vx-5,y,&FONT_T,"DECAY",edited?SOUND_INK:SOUND_GRAY);'
+ if source.count(adsr)!=1 or source.count(amp_decay)!=1:return True
+ if "physical_stage_label(label,0,'D',raw);" in source:return True
  if source.count('*end++=stage;*end++=\' \';')!=1:return True
  return source.count('*end++ = "ADSR"[k]; *end++ = \' \';')!=1
 class Copy(unittest.TestCase):
