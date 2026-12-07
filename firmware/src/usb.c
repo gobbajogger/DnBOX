@@ -415,7 +415,14 @@ static void apc40_introduction_reply(void)
  * then CDC's two. A capture-only device (2 alone, up to 0.0.19) is a microphone to iOS: it is never
  * offered as the output, so the iPhone would not take it as its audio interface.
  * bcdDevice: 3.00 MIDI, +0.01 CDC, +0.20 audio in and out (+0.10 was in only; hosts cache
- * descriptors per version) */
+ * descriptors per version). SMK apps add 0.02 for the named MIDI descriptors. */
+#if BOARD_SMK37 && !defined(FELUCCA_LOADER)
+#define USB_MIDI_NAME 3u    /* separate short MIDI label; keep iProduct model-specific */
+#define USB_MIDI_NAME_REV 0x02u
+#else
+#define USB_MIDI_NAME 0u
+#define USB_MIDI_NAME_REV 0x00u
+#endif
 #define CDC_IF (2 + 2 * FELUCCA_UAC)
 #define UAC_AS_IF 2u
 #define UAC_OUT_IF 3u
@@ -423,7 +430,7 @@ static void apc40_introduction_reply(void)
 #define USB_NIF (2 + 2 * FELUCCA_UAC + 2 * FELUCCA_CDC)
 #if FELUCCA_CDC
 static const uint8_t DEV_DESC[18] = {18, 1, 0x00, 0x02, 0xEF, 0x02, 0x01, 64, 0x09, 0x12, 0x01, 0x00,
-                                     0x01 + 0x20 * FELUCCA_UAC, 0x03, 1, 2, 0, 1};   /* misc/IAD */
+                                     0x01 + 0x20 * FELUCCA_UAC + USB_MIDI_NAME_REV, 0x03, 1, 2, 0, 1};   /* misc/IAD */
 static const uint8_t CFG_DESC[] = {
     9, 2, CFG_LEN & 0xFF, CFG_LEN >> 8, USB_NIF, 1, 0, 0x80, 50,
     8, 0x0B, 0, 2 + 2 * FELUCCA_UAC, 1, 1, 0, 0,        /* IAD: audio + MIDI (IF 0-1, 0-3) */
@@ -432,7 +439,7 @@ static const uint8_t CFG_DESC[] = {
 #define FELUCCA_USB_PID 0x0001   /* the update loader is 0x0002 */
 #endif
 static const uint8_t DEV_DESC[18] = {18, 1, 0x10, 0x01, 0, 0, 0, 64, 0x09, 0x12, FELUCCA_USB_PID & 0xFF,
-                                     FELUCCA_USB_PID >> 8, 0x00 + 0x20 * FELUCCA_UAC, 0x03,
+                                     FELUCCA_USB_PID >> 8, 0x00 + 0x20 * FELUCCA_UAC + USB_MIDI_NAME_REV, 0x03,
                                      1, 2, 0, 1};
 static const uint8_t CFG_DESC[] = {
     9, 2, CFG_LEN & 0xFF, CFG_LEN >> 8, USB_NIF, 1, 0, 0x80, 50,
@@ -447,12 +454,12 @@ static const uint8_t CFG_DESC[] = {
 #else
     9, 0x24, 1, 0x00, 0x01, 9, 0, 1, 1,
 #endif
-    9, 4, 1, 0, 2, 1, 3, 0, 0,
+    9, 4, 1, 0, 2, 1, 3, 0, USB_MIDI_NAME,
     7, 0x24, 1, 0x00, 0x01, 0x41, 0x00,
-    6, 0x24, 2, 1, 1, 0,
-    6, 0x24, 2, 2, 2, 0,
-    9, 0x24, 3, 1, 3, 1, 2, 1, 0,
-    9, 0x24, 3, 2, 4, 1, 1, 1, 0,
+    6, 0x24, 2, 1, 1, USB_MIDI_NAME,
+    6, 0x24, 2, 2, 2, USB_MIDI_NAME,
+    9, 0x24, 3, 1, 3, 1, 2, 1, USB_MIDI_NAME,
+    9, 0x24, 3, 2, 4, 1, 1, 1, USB_MIDI_NAME,
     9, 5, 0x01, 2, 64, 0, 0, 0, 0,
     5, 0x25, 1, 1, 1,
     9, 5, 0x81, 2, 64, 0, 0, 0, 0,
@@ -504,6 +511,10 @@ static const uint8_t STR2[] = {30, 3, 'F', 0, 'e', 0, 'l', 0, 'u', 0, 'c', 0, 'c
 static const uint8_t STR2[] = {18, 3, 'X', 0, '0', 0, 'X', 0, ' ', 0, 'F', 0, 'M', 0, '-', 0, '1', 0};   /* legacy */
 #endif
 
+#if USB_MIDI_NAME
+static const uint8_t STR3[] = {12, 3, 'D', 0, 'n', 0, 'B', 0, 'O', 0, 'X', 0};
+#endif
+
 static int get_desc(uint32_t wvalue, const uint8_t **d, uint16_t *l)
 {
     switch (wvalue >> 8) {
@@ -529,6 +540,12 @@ static int get_desc(uint32_t wvalue, const uint8_t **d, uint16_t *l)
             *d = (const uint8_t *)&STR2;
             *l = sizeof STR2;
             return 1;
+#if USB_MIDI_NAME
+        case USB_MIDI_NAME:
+            *d = STR3;
+            *l = sizeof STR3;
+            return 1;
+#endif
         default:
             return 0;
         }

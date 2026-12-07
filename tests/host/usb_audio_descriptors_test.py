@@ -190,9 +190,51 @@ def validate(name, d, expect_cdc):
           f"bcdDevice {u16(dev, 12):04x}")
 
 
+def validate_midi_name(name, d, expected_label, revision, index, vid_pid):
+    dev, cfg, label = d["device"], d["config"], d["string2"]
+    prefix = f"[{name}] "
+    check(u16(dev, 12) == revision, prefix + "descriptor revision")
+    check((u16(dev, 8), u16(dev, 10)) == vid_pid, prefix + "unchanged USB VID/PID")
+    check(dev[15] == 2 and label[2:].decode("utf-16-le") == expected_label,
+          prefix + "product string remains the verified model label")
+    if index:
+        check(d["string3"] == bytes([12, 3]) + "DnBOX".encode("utf-16-le"),
+              prefix + "exact DnBOX MIDI string")
+    else:
+        check(d["string3"] is None, prefix + "legacy or loader has no new string")
+    midi_iface, jack_ids, in_midi, i = [], [], False, 0
+    while i < len(cfg):
+        item = cfg[i:i + cfg[i]]
+        assert len(item) >= 2
+        if item[1] == 4:
+            in_midi = item[5:7] == bytes([1, 3])
+            if in_midi:
+                midi_iface.append(item[-1])
+        elif in_midi and item[1] == 0x24 and item[2] in (2, 3):
+            jack_ids.append(item[-1])
+        i += len(item)
+    check(midi_iface == [index], prefix + "MIDI interface name index")
+    check(jack_ids == [index] * 4, prefix + "MIDI jack name indices")
+
+
 with tempfile.TemporaryDirectory() as tmp:
     validate("release", build_and_dump(["FELUCCA_UAC=1"], tmp), False)
     validate("cdc", build_and_dump(["FELUCCA_UAC=1", "FELUCCA_CDC=1"], tmp), True)
+    for model in ("Elite", "Pro"):
+        defs = ["BOARD_SMK37=1", f"X0X_USB_37{model.upper()}=1", 'X0X_VERSION="0.0.31"']
+        for uac in (0, 1):
+            for cdc in (0, 1):
+                name = f"SMK-37 {model} audio={uac} console={cdc}"
+                data = build_and_dump(defs + [f"FELUCCA_UAC={uac}", f"FELUCCA_CDC={cdc}"], tmp)
+                validate_midi_name(name, data, f"DnBOX 0.0.31 SMK-37 {model}",
+                                   0x0302 + 0x20 * uac + cdc, 3, (0x1209, 1))
+                if uac:
+                    validate(name, data, bool(cdc))
+    validate_midi_name("legacy FM-1", build_and_dump([], tmp),
+                       "X0X FM-1", 0x0300, 0, (0x1209, 1))
+    validate_midi_name("SMK loader", build_and_dump(
+        ["BOARD_SMK37=1", "FELUCCA_LOADER=1", 'SMK_MODEL="SMK-37 Elite"', "FELUCCA_USB_PID=2"], tmp),
+        "SMK-37 Elite Update", 0x0300, 0, (0x1209, 2))
 
 if fails:
     for f in fails:
